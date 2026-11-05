@@ -11,8 +11,15 @@ import { join } from 'node:path';
 
 const sale = (hallazgos: SalidaChequeo['hallazgos'], paso: string): SalidaChequeo => ({ hallazgos, evidencia: hallazgos.length ? `${hallazgos.length} hallazgo(s)` : paso });
 
-/** El nombre de la marca puede traer cifra («Turno 25»): no es un dato, y se quita antes de juzgar. */
-const sinNombre = (p: Paquete, t: string) => t.split(p.ref.marca?.nombre ?? p.ref.inquilino.nombre).join(' ');
+/**
+ * El nombre de la marca y el vocabulario declarado del nicho pueden traer cifra («Turno 25»,
+ * «GS1-128»): no son datos, y se quitan antes de juzgar. La lista sale de la referencia, no del paquete.
+ */
+function sinVocabulario(p: Paquete, t: string): string {
+  const { inquilino: i, marca } = p.ref;
+  const palabras = [marca?.nombre ?? i.nombre, ...i.nichos.flatMap((n) => [n.nombre, ...n.mosaico])].sort((a, b) => b.length - a.length);
+  return palabras.reduce((texto, w) => texto.split(w).join(' '), t);
+}
 
 /** Una promesa no existe textual en la lista aprobada, o la lista no está aprobada. */
 export const claimsAprobados: Chequeo = (ctx) => {
@@ -43,7 +50,7 @@ export const libresSinPromesa: Chequeo = (ctx) => {
   const conDueno = permitidos(p);
   const prohibidas = p.ref.inquilino.voz.nuncaUsa;
   const libres = textosLegibles(p).filter((t) => !conDueno.has(t));
-  const h = libres.flatMap((t) => revisaLibre(sinNombre(p, t), prohibidas).map((v) => hallazgo('libres_sin_promesa', `${v.tipo} («${v.fragmento}») en un texto libre: «${t.slice(0, 120)}»`)));
+  const h = libres.flatMap((t) => revisaLibre(sinVocabulario(p, t), prohibidas).map((v) => hallazgo('libres_sin_promesa', `${v.tipo} («${v.fragmento}») en un texto libre: «${t.slice(0, 120)}»`)));
   return sale(h, `${libres.length} textos libres sin cifra, plazo, garantía, comparativo ni superlativo`);
 };
 
@@ -75,7 +82,7 @@ export const pruebaConFuente: Chequeo = (ctx) => {
   const conDueno = permitidos(p);
   const h = [
     ...textosLegibles(p).filter((t) => !aprobadas.has(t) && RE_PRUEBA.test(t)).map((t) => hallazgo(regla, `prueba sin fuente declarada: «${t.slice(0, 120)}»`)),
-    ...textosLegibles(p).filter((t) => !conDueno.has(t) && /\d/.test(sinNombre(p, t))).map((t) => hallazgo(regla, `cifra sin fuente: «${t.slice(0, 120)}»`)),
+    ...textosLegibles(p).filter((t) => !conDueno.has(t) && /\d/.test(sinVocabulario(p, t))).map((t) => hallazgo(regla, `cifra sin fuente: «${t.slice(0, 120)}»`)),
     ...p.html.elementos.filter((e) => e.etiqueta === 'blockquote' || e.etiqueta === 'cite').map((e) => hallazgo(regla, `<${e.etiqueta}>: una cita necesita una fuente y aquí no hay ninguna declarada`)),
     ...p.html.elementos.filter((e) => e.etiqueta === 'img' && /logo|cliente/i.test(`${e.attrs.alt ?? ''} ${e.attrs.src ?? ''}`)).map((e) => hallazgo(regla, `logo de cliente sin fuente: ${(e.attrs.src ?? '').slice(0, 80)}`)),
   ];
@@ -95,7 +102,7 @@ export const sinCifrasDeEjemplo: Chequeo = (ctx) => {
   return sale(h, ejemplos.length ? `${ejemplos.length} cifras de ejemplo buscadas en ${ctx.archivos.length} archivos, ninguna presente` : 'el inquilino no declara cifras de ejemplo');
 };
 
-const RE_OSCURO = /quedan?\s+(?:\d|pocos|pocas|solo)|[uú]ltim[oa]s\s+(?:lugares|piezas|unidades|horas)|solo\s+hoy|la oferta termina|termina en\s+\d|se acaba|hasta agotar|cupo limitado|antes de que/i;
+const RE_OSCURO = /quedan?\s+(?:\d|pocos|pocas|solo)|[uú]ltim[oa]s\s+(?:lugares|piezas|unidades|horas)|solo\s+hoy|la oferta termina|termina en\s+\d|se acaba|hasta agotar|cupo limitado|antes de que se (?:acabe|agote|termine)/i;
 
 function oscurosEstaticos(p: Paquete): ReturnType<typeof hallazgo>[] {
   const r = 'sin_patrones_oscuros';

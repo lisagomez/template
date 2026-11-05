@@ -88,7 +88,7 @@ export function corrigeMapa(m: Mapa, frase: string): Mapa | null {
   return hay ? { ...m, nichos: m.nichos.map((n) => (coincide(n, renombra[1]!) ? { ...n, nombre: renombra[2]! } : n)) } : null;
 }
 
-const preguntaDeMapa = (m: Mapa) => `Este es el mapa: ${m.madre ? 'una página madre y ' : ''}${m.nichos.length} nichos, en ${m.etapas.length === 1 ? 'una etapa' : `${m.etapas.length} etapas`}.${m.huecos.length ? ` Me faltó saber ${m.huecos.join(', ')}.` : ''} Dime «sí», o corrígelo con una frase: «quita Restaurantes» o «renombra Escuelas a Colegios».`;
+const preguntaDeMapa = (m: Mapa) => `Este es el mapa: ${m.madre ? 'una página madre y ' : ''}${m.nichos.length === 1 ? 'un nicho' : `${m.nichos.length} nichos`}, en ${m.etapas.length === 1 ? 'una etapa' : `${m.etapas.length} etapas`}.${m.huecos.length ? ` Me faltó saber ${m.huecos.join(', ')}.` : ''} Dime «sí», o corrígelo con una frase: «quita Restaurantes» o «renombra Escuelas a Colegios».`;
 
 const CRITERIOS = ['Cada promesa sale textual de la lista aprobada', 'Lo que falta queda POR CONFIRMAR', 'El paquete pasa las reglas del departamento'];
 
@@ -109,98 +109,105 @@ function huecosDe(entrada: Entrada, etapas: readonly Etapa[], perfil: Perfil): s
 
 interface DatosSolicitud { entrada: Entrada; mapa?: Mapa; marca?: MarcaResuelta }
 
-export function departamentoLanding(o: OpcionesDepartamento): Departamento {
-  const intentos = o.intentosMax ?? 3;
+class DepartamentoLanding implements Departamento {
+  readonly nombre = 'landing';
+  private readonly o: OpcionesDepartamento;
+  private readonly intentos: number;
 
-  function perfilDe(inq: Inquilino): Perfil {
-    const p = o.perfiles.get(inq.funnel.perfil);
+  constructor(o: OpcionesDepartamento) {
+    this.o = o;
+    this.intentos = o.intentosMax ?? 3;
+  }
+
+  private perfilDe(inq: Inquilino): Perfil {
+    const p = this.o.perfiles.get(inq.funnel.perfil);
     if (!p) throw new Error(`perfil sin declarar: ${inq.funnel.perfil}`);
     return p;
   }
 
-  function tarea(inq: Inquilino, marca: MarcaResuelta, nicho: Nicho | null, etapa: Etapa, entrada: Entrada): TareaNueva {
+  private tarea(inq: Inquilino, marca: MarcaResuelta, nicho: Nicho | null, etapa: Etapa, entrada: Entrada): TareaNueva {
     const task_id = `lp-${etapa}-${nicho?.slug ?? 'madre'}-${randomUUID().slice(0, 6)}`;
-    const funnel = contextoDe(entrada, etapa, perfilDe(inq));
-    o.expediente.guardaPedido(inq.slug, task_id, { pagina: nicho ? 'nicho' : 'madre', nicho: nicho?.slug ?? null, etapa, anuncio: funnel.anuncio ?? entrada.anuncio ?? null });
+    const funnel = contextoDe(entrada, etapa, this.perfilDe(inq));
+    const hermanas = etapa === 'decide' ? [] : inq.nichos.filter((n) => n.slug !== nicho?.slug).map((n) => n.slug);
+    this.o.expediente.guardaPedido(inq.slug, task_id, { pagina: nicho ? 'nicho' : 'madre', nicho: nicho?.slug ?? null, etapa, anuncio: funnel.anuncio ?? entrada.anuncio ?? null, hermanas });
     return {
       task_id, objetivo: `Landing de ${nicho?.nombre ?? 'la página madre'} para ${inq.nombre}, etapa ${etapa}: ${DEFINICIONES[etapa].trabajo}`, criterios_aceptacion: CRITERIOS,
-      contexto: { inquilino: inq, marca, nicho: nicho?.slug ?? null, etapa, funnel }, limites: { intentos_max: intentos }, clasificacion: inq.clasificacion,
+      contexto: { inquilino: inq, marca, nicho: nicho?.slug ?? null, etapa, funnel }, limites: { intentos_max: this.intentos }, clasificacion: inq.clasificacion,
     };
   }
 
   /** El mapa aprobado manda: un nicho quitado no se genera y uno renombrado cambia su nombre. */
-  function tareas(inq: Inquilino, marca: MarcaResuelta, mapa: Mapa, entrada: Entrada): TareaNueva[] {
+  private tareas(inq: Inquilino, marca: MarcaResuelta, mapa: Mapa, entrada: Entrada): TareaNueva[] {
     const nichos = inq.nichos.flatMap((n) => {
       const delMapa = mapa.nichos.find((x) => x.slug === n.slug);
       return delMapa ? [{ ...n, nombre: delMapa.nombre }] : [];
     });
     const ajustado: Inquilino = { ...inq, nichos };
-    const porNicho = nichos.flatMap((n) => mapa.etapas.map((e) => tarea(ajustado, marca, n, e, entrada)));
-    return [...(mapa.madre ? [tarea(ajustado, marca, null, 'descubre', entrada)] : []), ...porNicho];
+    const porNicho = nichos.flatMap((n) => mapa.etapas.map((e) => this.tarea(ajustado, marca, n, e, entrada)));
+    return [...(mapa.madre ? [this.tarea(ajustado, marca, null, 'descubre', entrada)] : []), ...porNicho];
   }
 
-  function pasoDeMapa(s: Solicitud, inq: Inquilino, marca: MarcaResuelta, entrada: Entrada): PasoDepartamento {
+  private pasoDeMapa(s: Solicitud, inq: Inquilino, marca: MarcaResuelta, entrada: Entrada): PasoDepartamento {
     const etapas = etapasDe(entrada);
-    const mapa = propuestaDeMapa(inq, etapas, huecosDe(entrada, etapas, perfilDe(inq)), entrada.madre !== false);
+    const mapa = propuestaDeMapa(inq, etapas, huecosDe(entrada, etapas, this.perfilDe(inq)), entrada.madre !== false);
     return { tipo: 'pregunta', fase: 'espera_mapa', pregunta: preguntaDeMapa(mapa), vistaPrevia: mapa, datos: { ...s.datos, entrada, mapa, marca } };
   }
 
-  function pasoDeMarca(s: Solicitud, inq: Inquilino, entrada: Entrada): PasoDepartamento {
-    const e = resuelveMarca(inq.marca, o.expediente.leeMarca(inq.slug));
+  private pasoDeMarca(s: Solicitud, inq: Inquilino, entrada: Entrada): PasoDepartamento {
+    const e = resuelveMarca(inq.marca, this.o.expediente.leeMarca(inq.slug));
     if (e.estado === 'ausente') return { tipo: 'pregunta', fase: 'espera_marca', pregunta: PREGUNTA_MARCA, datos: { entrada } };
     if (e.estado === 'sin_confirmar') return { tipo: 'pregunta', fase: 'espera_si_marca', pregunta: preguntaDeConfirmacion(e.marca), vistaPrevia: vistaPrevia(e.marca), datos: { entrada, marca: e.marca } };
-    o.expediente.guardaMarca(inq.slug, e.marca);
-    return pasoDeMapa(s, inq, e.marca, entrada);
+    this.o.expediente.guardaMarca(inq.slug, e.marca);
+    return this.pasoDeMapa(s, inq, e.marca, entrada);
   }
 
-  async function capturaDe(e: Entrada, inq: Inquilino): Promise<MarcaResuelta> {
+  private async capturaDe(e: Entrada, inq: Inquilino): Promise<MarcaResuelta> {
     const c: EntradaMarca = { ...(e.frase ? { frase: e.frase } : {}), ...(e.archivo ? { archivo: e.archivo } : {}) };
     if (!e.liga) return capturaMarca(c, inq);
-    if (!o.leeSitio) throw new Error('Aquí no puedo abrir ligas. Descríbeme tu marca en una frase, como «verde bosque y crema».');
-    return capturaMarca({ html: await o.leeSitio(e.liga), url: e.liga }, inq);
+    if (!this.o.leeSitio) throw new Error('Aquí no puedo abrir ligas. Descríbeme tu marca en una frase, como «verde bosque y crema».');
+    return capturaMarca({ html: await this.o.leeSitio(e.liga), url: e.liga }, inq);
   }
 
-  async function pasoCaptura(s: Solicitud, inq: Inquilino, e: Entrada): Promise<PasoDepartamento> {
+  private async pasoCaptura(s: Solicitud, inq: Inquilino, e: Entrada): Promise<PasoDepartamento> {
     const d = s.datos as unknown as DatosSolicitud;
     try {
-      const marca = await capturaDe(e, inq);
+      const marca = await this.capturaDe(e, inq);
       return { tipo: 'pregunta', fase: 'espera_si_marca', pregunta: preguntaDeConfirmacion(marca), vistaPrevia: vistaPrevia(marca), datos: { ...s.datos, entrada: d.entrada, marca } };
     } catch (err) {
       return { tipo: 'pregunta', fase: 'espera_marca', pregunta: err instanceof Error && err.message.startsWith('Aquí') ? err.message : PREGUNTA_MARCA, datos: s.datos };
     }
   }
 
-  async function pasoSiMarca(s: Solicitud, inq: Inquilino, e: Entrada): Promise<PasoDepartamento> {
+  private async pasoSiMarca(s: Solicitud, inq: Inquilino, e: Entrada): Promise<PasoDepartamento> {
     const d = s.datos as unknown as DatosSolicitud;
     if (SI.test(e.respuesta ?? '')) {
       const marca = confirma(d.marca!);
-      o.expediente.guardaMarca(inq.slug, marca);
-      return pasoDeMapa(s, inq, marca, d.entrada);
+      this.o.expediente.guardaMarca(inq.slug, marca);
+      return this.pasoDeMapa(s, inq, marca, d.entrada);
     }
-    return pasoCaptura(s, inq, { ...e, frase: e.frase ?? e.respuesta });
+    return this.pasoCaptura(s, inq, { ...e, frase: e.frase ?? e.respuesta });
   }
 
-  function pasoMapa(s: Solicitud, inq: Inquilino, e: Entrada): PasoDepartamento {
+  private pasoMapa(s: Solicitud, inq: Inquilino, e: Entrada): PasoDepartamento {
     const d = s.datos as unknown as DatosSolicitud;
     const mapa = d.mapa!;
-    if (SI.test(e.respuesta ?? '')) return { tipo: 'tareas', fase: 'en_trio', datos: s.datos, tareas: tareas(inq, d.marca!, mapa, d.entrada) };
+    if (SI.test(e.respuesta ?? '')) return { tipo: 'tareas', fase: 'en_trio', datos: s.datos, tareas: this.tareas(inq, d.marca!, mapa, d.entrada) };
     const corregido = corrigeMapa(mapa, e.respuesta ?? '');
     if (!corregido) return { tipo: 'pregunta', fase: 'espera_mapa', pregunta: `No entendí esa corrección. ${preguntaDeMapa(mapa)}`, vistaPrevia: mapa, datos: s.datos };
     return { tipo: 'pregunta', fase: 'espera_mapa', pregunta: preguntaDeMapa(corregido), vistaPrevia: corregido, datos: { ...s.datos, mapa: corregido } };
   }
 
-  return {
-    nombre: 'landing',
-    async avanza(s: Solicitud, crudo: Record<string, unknown>): Promise<PasoDepartamento> {
-      const inq = o.inquilino(s.inquilino);
-      if (!inq) return { tipo: 'rechazo', motivo: 'No tengo ese negocio dado de alta.' };
-      const r = esquemaEntrada.safeParse(crudo);
-      if (!r.success) return { tipo: 'rechazo', motivo: 'La solicitud no trae la forma esperada.' };
-      if (s.fase === 'nueva') return pasoDeMarca(s, inq, r.data);
-      if (s.fase === 'espera_marca') return pasoCaptura(s, inq, r.data);
-      if (s.fase === 'espera_si_marca') return pasoSiMarca(s, inq, r.data);
-      if (s.fase === 'espera_mapa') return pasoMapa(s, inq, r.data);
-      return { tipo: 'rechazo', motivo: 'Esta solicitud ya no espera respuesta.' };
-    },
-  };
+  async avanza(s: Solicitud, crudo: Record<string, unknown>): Promise<PasoDepartamento> {
+    const inq = this.o.inquilino(s.inquilino);
+    if (!inq) return { tipo: 'rechazo', motivo: 'No tengo ese negocio dado de alta.' };
+    const r = esquemaEntrada.safeParse(crudo);
+    if (!r.success) return { tipo: 'rechazo', motivo: 'La solicitud no trae la forma esperada.' };
+    if (s.fase === 'nueva') return this.pasoDeMarca(s, inq, r.data);
+    if (s.fase === 'espera_marca') return this.pasoCaptura(s, inq, r.data);
+    if (s.fase === 'espera_si_marca') return this.pasoSiMarca(s, inq, r.data);
+    if (s.fase === 'espera_mapa') return this.pasoMapa(s, inq, r.data);
+    return { tipo: 'rechazo', motivo: 'Esta solicitud ya no espera respuesta.' };
+  }
 }
+
+export const departamentoLanding = (o: OpcionesDepartamento): Departamento => new DepartamentoLanding(o);

@@ -35,7 +35,7 @@ export function medicionSana(m: MarcaResuelta, cambios: Partial<Medicion> = {}):
 }
 
 export interface Escena {
-  readonly volumen: string; readonly rel: string; readonly dir: string; readonly expediente: Expediente; readonly spec: Especificacion; readonly marca: MarcaResuelta; readonly inquilino: string;
+  readonly volumen: string; readonly rel: string; readonly dir: string; readonly rutaExpediente: string; readonly expediente: Expediente; readonly spec: Especificacion; readonly marca: MarcaResuelta; readonly inquilino: string;
 }
 
 /** Un paquete en un volumen, con su expediente al día. */
@@ -47,10 +47,12 @@ export async function escena(slug: string, nichoSlug: string | null, etapa: Etap
   mkdirSync(dir, { recursive: true });
   const spec = await especificacion(slug, nichoSlug, etapa, trucos);
   escribePaquete(dir, renderiza(spec, leeRecursos(spec, REPO)));
-  const expediente = new Expediente(join(raiz, 'expediente'));
+  const rutaExpediente = join(raiz, 'expediente');
+  const expediente = new Expediente(rutaExpediente);
   expediente.guardaMarca(slug, spec.marca);
-  expediente.guardaPedido(slug, 't1', { pagina: nichoSlug ? 'nicho' : 'madre', nicho: nichoSlug, etapa, anuncio: null });
-  return { volumen, rel, dir, expediente, spec, marca: spec.marca, inquilino: slug };
+  const hermanas = etapa === 'decide' ? [] : inquilinos.get(slug)!.nichos.filter((n) => n.slug !== nichoSlug).map((n) => n.slug);
+  expediente.guardaPedido(slug, 't1', { pagina: nichoSlug ? 'nicho' : 'madre', nicho: nichoSlug, etapa, anuncio: null, hermanas });
+  return { volumen, rel, dir, rutaExpediente, expediente, spec, marca: spec.marca, inquilino: slug };
 }
 
 export const reglas = cargaReglas(REGLAS, { chequeos: new Set(Object.keys(CHEQUEOS)), exigidas: EXIGIDAS });
@@ -67,9 +69,11 @@ export function juzga(e: Escena, o: OpcionesJuicio = {}): Promise<Veredicto> {
   return s.juzga({ task_id: 't1', departamento: 'landing', inquilino: e.inquilino, worktree: e.rel, artefactos: { aprobado: true } });
 }
 
-/** Copia una escena para sembrarla sin tocar la original. */
+/** Copia una escena para sembrarla sin tocar la original: volumen y expediente, los dos. */
 export function copia(e: Escena): Escena {
   const v = temporal();
+  const x = temporal();
   cpSync(e.volumen, v, { recursive: true });
-  return { ...e, volumen: v, dir: join(v, e.rel) };
+  cpSync(e.rutaExpediente, x, { recursive: true });
+  return { ...e, volumen: v, dir: join(v, e.rel), rutaExpediente: x, expediente: new Expediente(x) };
 }

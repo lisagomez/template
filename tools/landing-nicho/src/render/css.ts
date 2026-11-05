@@ -43,6 +43,7 @@ h3{font-family:var(--f-titulos);font-weight:700;font-size:1.25rem;line-height:1.
 .promesa{font-weight:600;line-height:1.4}
 .estado{display:flex;flex-wrap:wrap;gap:.25rem .375rem;font-family:var(--f-etiquetas);font-size:.75rem;line-height:1.4;color:var(--texto-suave);margin-top:.5rem}
 .promesa-hero{border-left:3px solid var(--texto);padding-left:.875rem;margin-top:1.5rem;max-width:34rem}
+.estado-solo{margin-top:1rem}
 .hero{display:grid;gap:2.25rem;padding-block:.75rem 3.5rem}
 .hero--corto{padding-bottom:2rem}
 .mosaico{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:4.75rem;gap:.625rem}
@@ -102,6 +103,7 @@ h3{font-family:var(--f-titulos);font-weight:700;font-size:1.25rem;line-height:1.
 @media (min-width:48rem){.migas{display:block}.indice{grid-template-columns:repeat(3,minmax(0,1fr))}.indice li:nth-child(2) .tarjeta-nicho{min-height:16rem}.seccion{padding-block:4.5rem}}
 @media (min-width:60rem){
 .hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;padding-block:2.5rem 5rem}
+.hero--corto{grid-template-columns:minmax(0,48rem);padding-bottom:2.5rem}
 .mosaico{grid-auto-rows:5.5rem;gap:.75rem}
 .tesela{font-size:.8125rem;padding:.875rem}
 .a-s .figura{display:block}.a-s{justify-content:space-between}

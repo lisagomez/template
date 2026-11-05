@@ -70,13 +70,15 @@ export const seoCompleto: Chequeo = (ctx) => {
   const descripcion = el.find((e) => e.etiqueta === 'meta' && e.attrs.name === 'description')?.attrs.content;
   const sitemap = ctx.archivos.includes('sitio/sitemap.xml') ? readFileSync(join(ctx.raiz, 'sitio/sitemap.xml'), 'utf8') : null;
   const migas = p.html.bloquesLd.some((b) => b.includes('BreadcrumbList'));
-  const hermanas = p.spec.pagina === 'nicho' && p.spec.etapa !== 'decide' ? p.spec.seo.hermanas.length : 1;
-  const enlazaNichos = p.spec.pagina === 'madre' ? el.filter((e) => e.etiqueta === 'a' && !/^(?:#|https?:)/.test(e.attrs.href ?? '')).length >= 2 : true;
+  const pedido = p.ref.pedido(ctx.taskId);
+  if (!pedido) return { hallazgos: [], evidencia: `sin pedido en el expediente para ${ctx.taskId}`, noEjecutable: true };
+  const enlaces = el.filter((e) => e.etiqueta === 'a').map((e) => e.attrs.href ?? '');
+  const sinEnlace = pedido.hermanas.filter((s) => !enlaces.some((h) => h.includes(`${s}/`)));
   const h = [
     ...(p.html.titulo ? [] : [hallazgo(r, 'sin título')]), ...(descripcion ? [] : [hallazgo(r, 'sin descripción')]), ...(canonical ? [] : [hallazgo(r, 'sin canonical')]),
     ...(migas ? [] : [hallazgo(r, 'sin migas en JSON-LD')]), ...(sitemap ? [] : [hallazgo(r, 'sin sitemap', 'sitio/sitemap.xml')]),
     ...(p.spec.url.indexable && sitemap && canonical && !sitemap.includes(`<loc>${canonical}</loc>`) ? [hallazgo(r, `el sitemap no lista esta página: ${canonical}`, 'sitio/sitemap.xml')] : []),
-    ...(hermanas === 0 || !enlazaNichos ? [hallazgo(r, 'sin enlace entre nichos')] : []),
+    ...sinEnlace.map((s) => hallazgo(r, `sin enlace al nicho ${s}`)),
     ...(ctx.archivos.includes('sitio/robots.txt') ? [] : [hallazgo(r, 'sin robots.txt', 'sitio/robots.txt')]),
   ];
   return sale(h, `título, descripción, canonical, migas, sitemap y enlaces: ${p.html.titulo.slice(0, 50)}`);

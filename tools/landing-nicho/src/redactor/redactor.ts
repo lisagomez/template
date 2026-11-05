@@ -66,6 +66,8 @@ const PLANTILLAS: readonly (readonly [RegExp, (n: string, p: PeticionCopy) => st
 const REGLAS_PROMPT = [
   'Solo llenas las ranuras. No escribes promesas: esas ya están escritas y se pegan aparte, tal cual.',
   'Escribes la situación de quien lee, preguntas y transiciones. Hablas de lo que le pasa, no de lo que el negocio logra.',
+  'No describas qué hace el producto ni qué consigue quien lo usa: eso lo dicen las promesas. Si una frase solo es cierta gracias al negocio, sobra.',
+  'No digas que algo ya opera, ya funciona o está listo. Quien lee no tiene cómo saberlo, y puede no ser cierto.',
   'Prohibido, en cualquier ranura: cifras y números, plazos («en minutos», «de inmediato»), garantías («aseguramos», «sin errores»), comparativos («mejor», «más rápido», «menos tiempo»), superlativos («el único», «líder», «perfecto») y resultados («ahorras», «reduces», «aumentas», «mejora», «automático»).',
   'Tampoco menciones clientes, casos de éxito, testimonios ni premios.',
   'Usa el lenguaje concreto del nicho: sus documentos, sus objetos, sus momentos del día. Nada de frases de plantilla como «en el mundo actual» o «lleva tu negocio al siguiente nivel».',
@@ -122,7 +124,7 @@ async function llama(o: OpcionesModelo, p: PeticionCopy): Promise<Response> {
     return await (o.fetch ?? fetch)(o.url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${o.llave}` },
-      body: JSON.stringify({ model: o.modelo, max_tokens: o.maxTokens ?? 2000, usage: { include: true }, messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }),
+      body: JSON.stringify({ model: o.modelo, max_tokens: o.maxTokens ?? 2000, reasoning: { enabled: false }, usage: { include: true }, messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }),
     });
   } catch (e) {
     throw new ErrorTransitorio(`sin conexión con el proveedor: ${e instanceof Error ? e.message : String(e)}`);

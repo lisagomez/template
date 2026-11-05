@@ -59,7 +59,7 @@ function ranurasDeEtapa(etapa: Etapa, n: number): Ranura[] {
       ranura('objeciones.titular', 'Título de una sección con las preguntas que alguien que compara opciones haría antes de decidirse.', 50),
       ...Array.from({ length: n }, (_, i) => ranura(`objeciones.${i}.pregunta`, `Pregunta directa de un comprador cuya respuesta sea la promesa número ${i + 2} de la lista. Solo la pregunta.`, 90)),
       ranura('respaldo.titular', 'Título de una sección que dice con honestidad en qué punto está cada cosa.', 50),
-      ranura('respaldo.bajada', 'Una frase que presenta esa sección sin prometer nada.', 120),
+      ranura('respaldo.bajada', 'Una frase que presenta la sección: aquí se lee en qué punto está cada cosa. No digas que algo ya funciona o está listo.', 120),
     ];
   }
   return etapa === 'decide' ? [] : [ranura('hero.titular', 'Frase corta para quien llega en esta etapa. No prometas nada.', 70)];
@@ -69,8 +69,8 @@ function ranurasDeEtapa(etapa: Etapa, n: number): Ranura[] {
 export function ranurasDe(inq: Inquilino, nicho: Nicho | null, etapa: Etapa, marca: MarcaResuelta): Ranura[] {
   const comunes = [
     ranura('seo.titulo', 'Título para el buscador: el nicho y la marca, sin prometer nada.', 60),
-    ranura('seo.descripcion', 'Descripción para el buscador, en una frase, sin prometer nada.', 150),
-    ranura('hero.bajada', 'Dos líneas que siguen al titular y le hablan a quien llega. No digas qué logra el negocio.', 170),
+    ranura('seo.descripcion', 'Descripción para el buscador: de qué trata la página y para quién. No digas qué hace el producto.', 150),
+    ranura('hero.bajada', 'Dos líneas sobre el momento que vive quien llega. No digas qué hace el negocio ni qué gana quien lo contrata.', 170),
     ranura('cierre.titular', 'Título del cierre: invita a dar el siguiente paso, sin presión.', 60),
     ranura('cierre.bajada', 'Una frase que acompaña la invitación del cierre.', 140),
   ];
@@ -121,13 +121,15 @@ function accionDe(inq: Inquilino, r: Registro): AccionPrincipal {
 
 const TONOS: readonly Tesela['tono'][] = ['sutil', 'superficie', 'inverso', 'sutil', 'superficie', 'acento'];
 const ALTOS: readonly Tesela['alto'][] = ['m', 's', 'l', 's', 'm', 's'];
+/** Con pocas teselas el patrón deja huecos: van parejas. */
+const altoDe = (i: number, n: number): Tesela['alto'] => (n <= 3 ? 'm' : ALTOS[i % ALTOS.length]!);
 const FIGURAS_ALTERNAS = ['lista', 'sello'] as const;
 
 function teselas(inq: Inquilino, nicho: Nicho | null, n: number, r: Registro): Tesela[] {
   const fuentes = nicho ? [nicho] : inq.nichos;
   const palabras = fuentes.flatMap((x) => x.mosaico.map((p) => ({ p, figura: x.figura })));
   return palabras.slice(0, n).map((w, i) => ({
-    etiqueta: r.anota('nicho', w.p, 'mosaico declarado del nicho'), tono: TONOS[i % TONOS.length]!, alto: ALTOS[i % ALTOS.length]!,
+    etiqueta: r.anota('nicho', w.p, 'mosaico declarado del nicho'), tono: TONOS[i % TONOS.length]!, alto: altoDe(i, n),
     figura: i % 3 === 1 ? FIGURAS_ALTERNAS[i % 2]! : w.figura,
   }));
 }
@@ -255,7 +257,7 @@ export function generaEspecificacion(e: EntradaGenerador): Especificacion {
   const libre = (id: string) => {
     const t = copy[id];
     if (!t) throw new Error(`ranura sin llenar: ${id}`);
-    return r.anota('libre', t, 'redactor', { ranura: id });
+    return r.anota('libre', t.startsWith('¿') && !t.endsWith('?') ? `${t}?` : t, 'redactor', { ranura: id });
   };
   const c: Contexto = { inq, nicho, etapa, copy, r, claims: claimsDe(inq, nicho), libre, pendientes, marca };
   const ruta = rutaDe(nicho, etapa);

@@ -156,7 +156,7 @@ export function manejadorOrquestador(orq: Orquestador): ManejadorA2A {
     const id = String(p.datos.task_id ?? '');
     const f = await orq.lee(p.inquilino, id);
     if (!f) throw new ContratoInvalido(AJENO);
-    return { estado: 'completada', artefactos: [{ nombre: 'traza', datos: { eventos: await orq.traza(p.inquilino, id), fila: f } }] };
+    return { estado: 'completada', artefactos: [{ nombre: 'traza', datos: { eventos: await orq.traza(p.inquilino, id), fila: f, vigencia: await orq.vigencia(p.inquilino, id) } }] };
   }
   return {
     async atiende(p: PeticionA2A): Promise<RespuestaA2A> {

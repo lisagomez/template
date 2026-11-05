@@ -82,99 +82,111 @@ export function preparaWorkspace(volumen: string, inquilino: string, taskId: str
 
 interface EnCola { tarea: Tarea; transitorios: number }
 
-export function creaEjecutor(o: OpcionesEjecutor): Ejecutor {
-  const reloj = o.reloj ?? Date.now;
-  const dormir = o.dormir ?? dormirDe;
-  const fusible = o.transitoriosMax ?? TRANSITORIOS_MAX;
-  const fila: EnCola[] = [];
-  const estados = new Map<string, EstadoEjecucion>();
-  let bomba: Promise<void> = Promise.resolve();
-  let corriendo = false;
+class EjecutorTrio implements Ejecutor {
+  private readonly o: OpcionesEjecutor;
+  private readonly reloj: () => number;
+  private readonly dormir: (ms: number) => Promise<void>;
+  private readonly fusible: number;
+  private readonly fila: EnCola[] = [];
+  private readonly estados = new Map<string, EstadoEjecucion>();
+  private bomba: Promise<void> = Promise.resolve();
+  private corriendo = false;
 
-  const rutaResultado = (k: string) => join(o.datos, 'resultados', `${k}.json`);
-
-  function registraFallo(t: Tarea, tipo: TipoFallo, motivo: string): void {
-    const fallo = { cuando: new Date(reloj()).toISOString(), inquilino: t.inquilino, task_id: t.task_id, intento: t.intento, tipo, motivo };
-    mkdirSync(o.datos, { recursive: true });
-    appendFileSync(join(o.datos, 'fallos.jsonl'), `${JSON.stringify(fallo)}\n`);
-    console.error(`[ejecutor] FALLO ${t.task_id}#${t.intento} (${tipo}): ${motivo}`);
-    estados.set(clave(t.inquilino ?? '', t.task_id, t.intento), { estado: 'fallo', tipo, motivo });
+  constructor(o: OpcionesEjecutor) {
+    this.o = o;
+    this.reloj = o.reloj ?? Date.now;
+    this.dormir = o.dormir ?? dormirDe;
+    this.fusible = o.transitoriosMax ?? TRANSITORIOS_MAX;
   }
 
-  async function correUna(e: EnCola): Promise<void> {
+  private rutaResultado(k: string): string { return join(this.o.datos, 'resultados', `${k}.json`); }
+  private opcionesContrato() { return this.o.departamentos ? { departamentos: this.o.departamentos } : {}; }
+
+  private registraFallo(t: Tarea, tipo: TipoFallo, motivo: string): void {
+    const fallo = { cuando: new Date(this.reloj()).toISOString(), inquilino: t.inquilino, task_id: t.task_id, intento: t.intento, tipo, motivo };
+    mkdirSync(this.o.datos, { recursive: true });
+    appendFileSync(join(this.o.datos, 'fallos.jsonl'), `${JSON.stringify(fallo)}\n`);
+    console.error(`[ejecutor] FALLO ${t.task_id}#${t.intento} (${tipo}): ${motivo}`);
+    this.estados.set(clave(t.inquilino ?? '', t.task_id, t.intento), { estado: 'fallo', tipo, motivo });
+  }
+
+  private async correUna(e: EnCola): Promise<void> {
     const t = e.tarea;
     const inq = t.inquilino ?? '';
     const k = clave(inq, t.task_id, t.intento);
-    estados.set(k, { estado: 'trabajando' });
+    this.estados.set(k, { estado: 'trabajando' });
     try {
-      const { dir, rel } = preparaWorkspace(o.volumen, inq, t.task_id, t.intento);
-      const medidor = creaMedidor(o.libro, o.topes, { inquilino: inq, taskId: t.task_id, intento: t.intento }, reloj);
-      const s = await o.motor.corre({ tarea: t, dir, medidor });
+      const { dir, rel } = preparaWorkspace(this.o.volumen, inq, t.task_id, t.intento);
+      const medidor = creaMedidor(this.o.libro, this.o.topes, { inquilino: inq, taskId: t.task_id, intento: t.intento }, this.reloj);
+      const s = await this.o.motor.corre({ tarea: t, dir, medidor });
       const resultado = validarResultado({
         task_id: t.task_id, departamento: t.departamento, inquilino: inq, worktree: rel, intento: t.intento,
         archivos: listaArchivos(dir), artefactos: s.artefactos ?? {}, notas: s.notas ?? '',
-      }, o.departamentos ? { departamentos: o.departamentos } : {});
-      const ruta = rutaResultado(k);
+      }, this.opcionesContrato());
+      const ruta = this.rutaResultado(k);
       mkdirSync(dirname(ruta), { recursive: true });
       writeFileSync(ruta, JSON.stringify(resultado));
-      estados.set(k, { estado: 'listo', resultado });
+      this.estados.set(k, { estado: 'listo', resultado });
     } catch (err) {
-      await trataError(e, err);
+      await this.trataError(e, err);
     }
   }
 
-  async function trataError(e: EnCola, err: unknown): Promise<void> {
+  private async trataError(e: EnCola, err: unknown): Promise<void> {
     const t = e.tarea;
     const motivo = err instanceof Error ? err.message : String(err);
-    if (err instanceof TopeAlcanzado) { registraFallo(t, 'tope', motivo); return; }
-    if (!(err instanceof ErrorTransitorio)) { registraFallo(t, 'definitivo', motivo); return; }
+    if (err instanceof TopeAlcanzado) { this.registraFallo(t, 'tope', motivo); return; }
+    if (!(err instanceof ErrorTransitorio)) { this.registraFallo(t, 'definitivo', motivo); return; }
     const n = e.transitorios + 1;
-    if (n > fusible) { registraFallo(t, 'transitorio_agotado', `${n - 1} reintentos seguidos: ${motivo}`); return; }
+    if (n > this.fusible) { this.registraFallo(t, 'transitorio_agotado', `${n - 1} reintentos seguidos: ${motivo}`); return; }
     console.error(`[ejecutor] transitorio ${t.task_id}#${t.intento}: ${motivo}. Reintento ${n}, sin consumir intento`);
-    fila.push({ tarea: t, transitorios: n });
-    await dormir(Math.min(err.esperaMs ?? BACKOFF_BASE_MS * 2 ** (n - 1), ESPERA_MAX_MS));
+    this.fila.push({ tarea: t, transitorios: n });
+    await this.dormir(Math.min(err.esperaMs ?? BACKOFF_BASE_MS * 2 ** (n - 1), ESPERA_MAX_MS));
   }
 
-  async function vaciaFila(): Promise<void> {
-    corriendo = true;
+  private async vaciaFila(): Promise<void> {
+    this.corriendo = true;
     try {
-      for (let e = fila.shift(); e; e = fila.shift()) await correUna(e);
+      for (let e = this.fila.shift(); e; e = this.fila.shift()) await this.correUna(e);
     } finally {
-      corriendo = false;
+      this.corriendo = false;
     }
   }
 
-  function leeDeDisco(k: string): EstadoEjecucion | null {
-    const ruta = rutaResultado(k);
-    if (!existsSync(ruta)) return null;
-    return { estado: 'listo', resultado: validarResultado(JSON.parse(readFileSync(ruta, 'utf8'))) };
+  private leeDeDisco(k: string): EstadoEjecucion | null {
+    const ruta = this.rutaResultado(k);
+    return existsSync(ruta) ? { estado: 'listo', resultado: validarResultado(JSON.parse(readFileSync(ruta, 'utf8'))) } : null;
   }
 
-  function estadoDe(k: string, taskId: string): EstadoEjecucion {
-    const i = fila.findIndex((f) => f.tarea.task_id === taskId);
-    const conocido = estados.get(k);
+  private estadoDe(k: string, taskId: string): EstadoEjecucion {
+    const i = this.fila.findIndex((f) => f.tarea.task_id === taskId);
+    const conocido = this.estados.get(k);
     if (conocido?.estado === 'en_cola' && i >= 0) return { estado: 'en_cola', posicion: i + 1 };
-    return conocido ?? leeDeDisco(k) ?? { estado: 'desconocido' };
+    return conocido ?? this.leeDeDisco(k) ?? { estado: 'desconocido' };
   }
 
-  return {
-    encola(crudo: unknown): EstadoEjecucion {
-      const t = validarTarea(crudo, o.departamentos ? { departamentos: o.departamentos } : {});
-      if (!t.inquilino) throw new ContratoInvalido('tarea: sin inquilino');
-      const k = clave(t.inquilino, t.task_id, t.intento);
-      const previo = estadoDe(k, t.task_id);
-      if (previo.estado !== 'desconocido') return previo;
-      fila.push({ tarea: t, transitorios: 0 });
-      estados.set(k, { estado: 'en_cola', posicion: fila.length });
-      if (!corriendo) bomba = vaciaFila();
-      return { estado: 'en_cola', posicion: fila.length };
-    },
-    estado: (inquilino, taskId, intento) => estadoDe(clave(inquilino, taskId, intento), taskId),
-    async vacia(): Promise<void> {
-      while (corriendo || fila.length > 0) {
-        await bomba;
-        if (!corriendo && fila.length > 0) bomba = vaciaFila();
-      }
-    },
-  };
+  encola(crudo: unknown): EstadoEjecucion {
+    const t = validarTarea(crudo, this.opcionesContrato());
+    if (!t.inquilino) throw new ContratoInvalido('tarea: sin inquilino');
+    const k = clave(t.inquilino, t.task_id, t.intento);
+    const previo = this.estadoDe(k, t.task_id);
+    if (previo.estado !== 'desconocido') return previo;
+    this.fila.push({ tarea: t, transitorios: 0 });
+    this.estados.set(k, { estado: 'en_cola', posicion: this.fila.length });
+    if (!this.corriendo) this.bomba = this.vaciaFila();
+    return { estado: 'en_cola', posicion: this.fila.length };
+  }
+
+  estado(inquilino: string, taskId: string, intento: number): EstadoEjecucion {
+    return this.estadoDe(clave(inquilino, taskId, intento), taskId);
+  }
+
+  async vacia(): Promise<void> {
+    while (this.corriendo || this.fila.length > 0) {
+      await this.bomba;
+      if (!this.corriendo && this.fila.length > 0) this.bomba = this.vaciaFila();
+    }
+  }
 }
+
+export const creaEjecutor = (o: OpcionesEjecutor): Ejecutor => new EjecutorTrio(o);

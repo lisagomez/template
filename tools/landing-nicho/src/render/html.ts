@@ -33,7 +33,7 @@ type DeTipo<T extends Bloque['tipo']> = Extract<Bloque, { tipo: T }>;
 
 function hero(b: DeTipo<'hero'>, spec: Especificacion): string {
   const corto = spec.etapa === 'decide';
-  const promesa = b.promesa ? `<p class="promesa promesa-hero">${esc(b.promesa)}${estado(b.respaldo)}</p>` : (b.respaldo ? `<p class="promesa-hero">${estado(b.respaldo)}</p>` : '');
+  const promesa = b.promesa ? `<p class="promesa promesa-hero">${esc(b.promesa)}${estado(b.respaldo)}</p>` : (b.respaldo ? `<p class="estado-solo">${estado(b.respaldo)}</p>` : '');
   return `<section class="hero marco${corto ? ' hero--corto' : ''}"><div><p class="etiqueta">${esc(b.etiqueta)}</p><h1>${esc(b.titular)}</h1><p class="bajada">${esc(b.bajada)}</p><div class="acciones">${boton(spec.accion)}</div>${promesa}</div>${mosaico(b.teselas)}</section>`;
 }
 

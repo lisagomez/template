@@ -1,0 +1,74 @@
+# @tu-scope/landing-nicho
+
+Páginas de nicho a conversión para marca blanca: una agencia, un socio o una pyme las pide y recibe páginas con su marca, que
+le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se promete está inventado.
+
+## Qué hace
+
+- **Resuelve la marca.** Usa la confirmada, pide el «sí» de la que falta confirmar, o pregunta en palabras llanas: una liga,
+  una frase o un archivo. Una regla dura gana sobre todo ajuste automático, y lo que choca se reporta.
+- **Lee el contexto de funnel.** Un adaptador por fuente, solo agregados, y ausente no es cero. Sin contexto hace la página
+  neutra de `descubre` y dice qué le faltó.
+- **Propone el mapa de nichos.** Una madre y una página por nicho, y quien pide lo corrige con una frase.
+- **Ata el copy a una lista.** Un modelo real escribe la situación del nicho, preguntas y transiciones. Las promesas salen
+  textuales de la lista aprobada.
+- **Cambia la anatomía por etapa.** `descubre` nombra la situación y enseña casos, `compara` resuelve preguntas y dice en qué
+  punto está cada cosa, y `decide` deja una oferta y una acción.
+- **Renderiza un paquete estático.** Sin JavaScript, sin terceros, con CSP. Misma especificación, misma huella.
+- **Le da al Supervisor 27 chequeos** sobre el paquete ya renderizado, medido en un navegador real. Cada uno con su siembra.
+
+### Qué no hace
+
+- No publica. El resultado es un paquete aprobado que una persona sube al dominio que decida.
+- No mide conversión: sin visitantes reales la conversión es desconocida.
+- No escribe etapas de un funnel: las lee.
+- No inventa logo, dominio, liga ni aviso de privacidad: queda POR CONFIRMAR.
+- No sabe si una frase libre es una promesa: caza léxico. Lo que se cuele lo ve la persona que aprueba.
+
+## Casos de uso
+
+- **El vendedor de una pyme pide una landing por A2A**: manda el objetivo, y el inquilino sale de su token.
+- **Una agencia da de alta un cliente**: declara su marca, sus claims y su funnel en un archivo de `corpus/`, sin código.
+- **Una campaña de intención**: la página de `decide` va sin índice ni salidas de más, y fuera del sitemap.
+- **Un negocio sin marca definida**: dice «verde bosque y crema», ve la vista previa y dice que sí.
+
+## Requerimientos de infraestructura
+
+- **Runtime**: Node `>=22.18` (`engines`).
+- **Dependencias del sistema**: `zod`. Usa `tools/trio`, `tools/pymes-marketing`, `tools/grafo-conocimiento` y
+  `tools/conocimiento` por ruta relativa a su `dist`. Empaquetarla pide volverlas peers.
+- **CPU, GPU y memoria**: no medido. Una corrida de la matriz cabe en esta máquina; ver `docs/goals/landing-nicho-parada.md`.
+- **Navegador**: Chromium de Playwright, para el Supervisor. Sin navegador los gates que miden quedan `no_ejecutable` y nada se
+  aprueba.
+- **Servicios externos**: OpenRouter para el copy, con la clase `redaccion-de-marketing`. Sin llave, plantillas.
+- **Variables de entorno**: `OPENROUTER_API_KEY`, solo en el proceso del Ejecutor. `LANDING_DATOS`, `LANDING_REDACTOR` y
+  `LANDING_SITIOS_PERMITIDOS`.
+- **Almacenamiento**: `.datos/` local, sin versionar: volumen de paquetes, PGlite del Orquestador, expediente y libro de gasto.
+- **Salida del perímetro (C4)**: al modelo llega marca, nicho, etapa, promesas y ranuras. Nada de terceros. Ese proveedor recibe
+  esos textos: es decisión de flujo de datos, no de precio.
+
+## Estado
+
+> **Estado: corrida 1 del goal `landing-nicho`, en espera del veredicto del laboratorio (2026-11-05).** Solo marcas ficticias y
+> Turno 25. Nada publicado. Las reglas, el prompt y el modelo son superficie de CDC, sin firmar: su borrador es de la corrida 2.
+
+## Uso
+
+```bash
+node servicios/laboratorio.ts   # levanta los tres procesos y sirve la galería en local
+node evidencia/matriz.ts        # corre la matriz con modelo real; --plantillas no gasta
+```
+
+Dar de alta un cliente es un archivo en `corpus/`: su marca, sus claims con fuente, sus nichos y su funnel. Un perfil de funnel
+nuevo es un archivo en `datos/perfiles/`, y cada etapa cae en exactamente una de las ocho canónicas.
+
+Lo que no se puede apagar con firma está marcado `infirmable` en `reglas/landing.json` y además lo exige el código: claims,
+prueba, patrones oscuros y datos del visitante dañarían a quien no firmó.
+
+## Pruebas
+
+```bash
+npm run prueba:tools -- landing-nicho
+```
+
+Las siembras con navegador real están en `evidencia/siembras-navegador.ts`: no van en `prueba:tools` porque piden Chromium.

@@ -98,6 +98,8 @@ export interface Pedido {
   readonly nicho: string | null;
   readonly etapa: string;
   readonly anuncio: string | null;
+  /** Los nichos del mapa aprobado a los que esta página debe enlazar. */
+  readonly hermanas: readonly string[];
 }
 
 /** La referencia de verdad. Sale del corpus y del expediente del Orquestador, nunca del paquete. */

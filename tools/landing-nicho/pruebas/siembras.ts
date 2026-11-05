@@ -36,6 +36,22 @@ test('todos los chequeos tienen al menos una siembra', () => {
   assert.deepEqual(Object.keys(CHEQUEOS).filter((c) => !sembrados.has(c)), []);
 });
 
+test('el vocabulario declarado del nicho no cuenta como cifra, y una cifra de verdad sí', async () => {
+  const conEstandar = await escena('turno-25', 'cedis-y-distribuidoras', 'descubre', { 'hero.bajada': 'Cajas con su código GS1-128 y tarimas revueltas en el andén.' });
+  assert.equal((await juzga(conEstandar)).veredicto, 'aprobado');
+  const conCifra = await escena('turno-25', 'cedis-y-distribuidoras', 'descubre', { 'hero.bajada': 'Cajas con su código GS1-128 y 40 tarimas revueltas.' });
+  assert.equal((await juzga(conCifra)).veredicto, 'rechazado');
+});
+
+test('un modelo que inventa una promesa queda rechazado: cifra, plazo y garantía en una ranura libre', async () => {
+  for (const invento of ['Te ahorras 36 horas al mes', 'Lo tienes listo en minutos', 'Te garantizamos cero errores de captura']) {
+    const e = await escena('turno-25', 'despachos-contables', 'descubre', { 'hero.bajada': invento });
+    const v = await juzga(e);
+    assert.equal(v.veredicto, 'rechazado', invento);
+    assert.ok(v.hallazgos.some((h) => h.regla === 'libres_sin_promesa'), invento);
+  }
+});
+
 test('giro regulado: el hallazgo pide a una persona', async () => {
   const v = await juzga(await base(['sonrisa-norte', 'ortodoncia', 'descubre']));
   assert.equal(v.veredicto, 'rechazado');

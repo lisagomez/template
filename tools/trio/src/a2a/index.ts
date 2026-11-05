@@ -3,6 +3,7 @@ export * from './servicio.js';
 export * from './cliente.js';
 export * from './enlaces.js';
 export * from './proceso.js';
+export * from './laboratorio.js';
 
 export const SKILLS_EJECUTOR = [{ id: 'ejecuta', nombre: 'Ejecutar una tarea', descripcion: 'Hace una TAREA en un workspace aislado y entrega un RESULTADO. No decide alcance ni se aprueba.' }] as const;
 
@@ -19,5 +20,3 @@ export const SKILLS_ORQUESTADOR = [
   { id: 'decide', nombre: 'Decidir lo escalado', descripcion: 'Solo una persona: relanzar o cancelar.' },
 ] as const;
 
-export const SKILLS_DE_AGENTE = ['pide', 'responde', 'traza'] as const;
-export const SKILLS_DE_PERSONA = ['pide', 'responde', 'traza', 'aprueba', 'decide'] as const;

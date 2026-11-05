@@ -259,6 +259,22 @@
    "cubre": ["src/features/soporte-sap", "scripts/vitrina", "docs/VITRINA-SOPORTE-SAP.md", "scripts/laboratorio-alojado", "docs/MESA-DEL-EXPERTO.md"]
   },
   {
+   "id": "TPL-trio",
+   "nombre": "Trio Orquestador, Ejecutor y Supervisor: contrato en paridad con hermes-os-a2a, Supervisor sin modelo con reglas por departamento, Ejecutor con gasto y fallos en local, Orquestador con reintento y tope, A2A en tres procesos y estado en PGlite con RLS forzada (0.1.0)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "tools/trio", "responsable": "dep-sw",
+   "origen": ["docs/goals/landing-nicho.md", "docs/goals/landing-nicho-triaje.md"],
+   "cubre": ["tools/trio"]
+  },
+  {
+   "id": "TPL-landing-nicho",
+   "nombre": "Landings de nicho a conversion para marca blanca: etapas de funnel adaptadas, resolutor de marca con reglas duras, copy de un modelo atado a promesas aprobadas, render estatico y 27 chequeos del Supervisor sobre el paquete renderizado (0.1.0)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "tools/landing-nicho", "responsable": "dep-sw",
+   "origen": ["docs/goals/landing-nicho.md"],
+   "cubre": ["tools/landing-nicho"]
+  },
+  {
    "id": "TPL-sala-a2a",
    "nombre": "Sala A2A: canales, hilos de un nivel y aprobaciones como fila que ningun componente que ejecuta un modelo puede fabricar; esquema propuesto con su suite de sabotajes S1-S7 (0.1.0)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",

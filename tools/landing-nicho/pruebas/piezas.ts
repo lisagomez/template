@@ -190,6 +190,16 @@ test('el filtro deja pasar la situación del nicho', () => {
   assert.deepEqual(revisaLibre('¿Qué pasa con un documento que no se puede cotejar?'), []);
 });
 
+// Salieron de leer lo que el modelo real escribió en la primera matriz y el Supervisor aprobó.
+for (const [texto, tipo] of [['Qué parte del sistema ya opera en almacén', 'estado-del-producto'], ['Qué está listo para usarse y qué se afina', 'estado-del-producto'], ['Sabes qué hay en cada nivel del rack', 'promesa-implicita'], ['Ya no tienes que revisar caja por caja', 'promesa-implicita']] as const) {
+  test(`el filtro caza lo que se le escapó al primero: «${texto}»`, () => assert.ok(revisaLibre(texto).some((v) => v.tipo === tipo)));
+}
+
+// Y estos fueron falsos positivos de la primera matriz: frases del nicho, no promesas.
+for (const texto of ['Desayuno y café listos antes de que entre la gente a la sala', 'Alumnos nuevos a mitad de año', '¿Sabes qué caduca primero en cada tarima?', 'Ya no sabes de qué anuncio vino', 'Hoy no sabes qué anuncio vende']) {
+  test(`el filtro no se pasa de la raya: «${texto}»`, () => assert.deepEqual(revisaLibre(texto), []));
+}
+
 test('límite documentado: lo que el filtro NO caza, porque no sabe qué es una promesa', () => {
   assert.deepEqual(revisaLibre('Duermes tranquilo cada fin de mes'), []);
 });

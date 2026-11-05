@@ -162,62 +162,67 @@ const rpc = (id: unknown, error: { code: number; message: string }, status = 200
 
 export interface TrazaA2A { readonly metodo: string; readonly tenant: string; readonly resultado: string }
 
-export function creaServicioA2A(o: OpcionesServicio) {
-  const reloj = o.reloj ?? Date.now;
-  const card = tarjeta(o);
-  const almacen = new AlmacenDeTareas();
-  const transporte = new JsonRpcTransportHandler(new DefaultRequestHandler(card, almacen, puente(o.manejador)));
-  const firmada = generateAgentCardSignature(o.llaveFirma, { alg: 'ES256', kid: o.kid, typ: 'JOSE' })(card);
-  const trazas: TrazaA2A[] = [];
+class ServicioA2A {
+  private readonly o: OpcionesServicio;
+  private readonly reloj: () => number;
+  private readonly card: AgentCard;
+  private readonly almacen = new AlmacenDeTareas();
+  private readonly transporte: JsonRpcTransportHandler;
+  readonly tarjeta: Promise<AgentCard>;
+  readonly trazas: TrazaA2A[] = [];
+
+  constructor(o: OpcionesServicio) {
+    this.o = o;
+    this.reloj = o.reloj ?? Date.now;
+    this.card = tarjeta(o);
+    this.transporte = new JsonRpcTransportHandler(new DefaultRequestHandler(this.card, this.almacen, puente(o.manejador)));
+    this.tarjeta = generateAgentCardSignature(o.llaveFirma, { alg: 'ES256', kid: o.kid, typ: 'JOSE' })(this.card);
+  }
 
   /** Trae el estado de ahora al almacén. `false` si para este inquilino no existe. */
-  async function refresca(tenant: string, id: string): Promise<boolean> {
-    const v = await o.manejador.vista(tenant, id);
+  private async refresca(tenant: string, id: string): Promise<boolean> {
+    const v = await this.o.manejador.vista(tenant, id);
     if (!v) return false;
-    almacen.fija(aTask(v, id, almacen.contexto(id)));
+    this.almacen.fija(aTask(v, id, this.almacen.contexto(id)));
     return true;
   }
 
   /** Deja pasar solo lo del inquilino del token y sus skills. Todo lo demás es «no existe». */
-  async function autoriza(cuerpo: Record<string, unknown>, t: TokenTrio): Promise<{ code: number; message: string } | null> {
+  private async autoriza(cuerpo: Record<string, unknown>, t: TokenTrio): Promise<{ code: number; message: string } | null> {
     const metodo = String(cuerpo.method ?? '');
     const params = esObjeto(cuerpo.params) ? cuerpo.params : {};
     const pedido = typeof params.tenant === 'string' && params.tenant ? params.tenant : t.tenant;
-    if (pedido !== t.tenant || t.servicio !== o.nombre) return NO_EXISTE;
+    if (pedido !== t.tenant || t.servicio !== this.o.nombre) return NO_EXISTE;
     if (metodo === 'ListTasks' || metodo === 'CancelTask') return { code: -32601, message: 'metodo no disponible' };
-    if (metodo === 'GetTask') return (await refresca(t.tenant, String(params.id ?? ''))) ? null : NO_EXISTE;
+    if (metodo === 'GetTask') return (await this.refresca(t.tenant, String(params.id ?? ''))) ? null : NO_EXISTE;
     if (metodo !== 'SendMessage' || !esObjeto(params.message)) return null;
     const m = params.message;
     const partes = Array.isArray(m.parts) ? m.parts : [];
     const datos = partes.map((p) => (esObjeto(p) && esObjeto(p.data) ? p.data : null)).find(Boolean) as Record<string, unknown> | undefined;
     if (!t.skills.includes(String(datos?.skill ?? ''))) return NO_EXISTE;
-    if (typeof m.taskId === 'string' && m.taskId && !(await refresca(t.tenant, m.taskId))) return NO_EXISTE;
+    if (typeof m.taskId === 'string' && m.taskId && !(await this.refresca(t.tenant, m.taskId))) return NO_EXISTE;
     m.metadata = { ...(esObjeto(m.metadata) ? m.metadata : {}), tenantVerificado: t.tenant, personaVerificada: t.persona === true };
     return null;
   }
 
-  async function transporta(cuerpo: Record<string, unknown>, request: Request): Promise<Response> {
+  private async transporta(cuerpo: Record<string, unknown>, request: Request): Promise<Response> {
     const cabeceras: Record<string, string> = {};
     request.headers.forEach((v, k) => { cabeceras[k] = v; });
     const ctx = defaultServerCallContextBuilder({ extensions: undefined, user: undefined, headers: cabeceras, requestedVersion: request.headers.get(A2A_VERSION_HEADER)?.slice(0, 32) || undefined });
-    validateVersion(ctx.requestedVersion, card, 'JSONRPC');
-    return new Response(JSON.stringify(await transporte.handle(cuerpo, ctx)), { headers: { 'content-type': A2A_CONTENT_TYPE } });
+    validateVersion(ctx.requestedVersion, this.card, 'JSONRPC');
+    return new Response(JSON.stringify(await this.transporte.handle(cuerpo, ctx)), { headers: { 'content-type': A2A_CONTENT_TYPE } });
   }
 
-  async function atiende(request: Request): Promise<Response> {
-    const url = new URL(request.url);
-    if (url.pathname.endsWith('/.well-known/agent-card.json')) return new Response(JSON.stringify(await firmada), { headers: { 'content-type': 'application/json' } });
-    if (url.pathname === '/salud') return new Response(JSON.stringify({ ok: true, servicio: o.nombre, pid: process.pid }), { headers: { 'content-type': 'application/json' } });
-    if (url.pathname !== '/a2a' || request.method !== 'POST') return new Response('no encontrado', { status: 404 });
+  private async rpc(request: Request): Promise<Response> {
     let cuerpo: Record<string, unknown> = {};
     try { const c: unknown = await request.json(); if (esObjeto(c)) cuerpo = c; } catch { return rpc(null, { code: -32700, message: 'el cuerpo no es JSON' }); }
-    const token = leeToken(o.secretoTokens, (request.headers.get('authorization') ?? '').replace(/^Bearer /, ''), reloj());
+    const token = leeToken(this.o.secretoTokens, (request.headers.get('authorization') ?? '').replace(/^Bearer /, ''), this.reloj());
     if (!token) return rpc(cuerpo.id, { code: -32001, message: 'no autenticado' }, 401);
-    const traza = (resultado: string) => trazas.push({ metodo: String(cuerpo.method ?? ''), tenant: token.tenant, resultado });
-    const negado = await autoriza(cuerpo, token);
+    const traza = (resultado: string) => this.trazas.push({ metodo: String(cuerpo.method ?? ''), tenant: token.tenant, resultado });
+    const negado = await this.autoriza(cuerpo, token);
     if (negado) { traza(negado === NO_EXISTE ? 'no_existe' : 'cerrado'); return rpc(cuerpo.id, negado); }
     try {
-      const r = await transporta(cuerpo, request);
+      const r = await this.transporta(cuerpo, request);
       traza('ok');
       return r;
     } catch (e) {
@@ -227,5 +232,13 @@ export function creaServicioA2A(o: OpcionesServicio) {
     }
   }
 
-  return { atiende, tarjeta: firmada, trazas };
+  readonly atiende = async (request: Request): Promise<Response> => {
+    const url = new URL(request.url);
+    if (url.pathname.endsWith('/.well-known/agent-card.json')) return new Response(JSON.stringify(await this.tarjeta), { headers: { 'content-type': 'application/json' } });
+    if (url.pathname === '/salud') return new Response(JSON.stringify({ ok: true, servicio: this.o.nombre, pid: process.pid }), { headers: { 'content-type': 'application/json' } });
+    if (url.pathname !== '/a2a' || request.method !== 'POST') return new Response('no encontrado', { status: 404 });
+    return this.rpc(request);
+  };
 }
+
+export const creaServicioA2A = (o: OpcionesServicio) => new ServicioA2A(o);
