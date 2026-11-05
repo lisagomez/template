@@ -26,7 +26,14 @@ Cuatro preguntas, y una quinta que surgió al construir:
 - **`tools/landing-nicho`**: ocho etapas canónicas y tres perfiles, resolutor de marca, lector de contexto, redactor con modelo
   real, render estático y 27 chequeos del Supervisor.
 - **31 páginas**: 2 marcas ficticias × 3 nichos × 3 etapas con sus madres, Turno 25 igual, y una sin contexto. Las 31 aprobadas
-  por el Supervisor, y ninguna por una persona: esa es tu parte.
+  por el Supervisor. Ninguna persona ha aprobado ninguna: esa es tu parte.
+
+**Una aprobación que no es tuya.** Para probar la revocación por huella registré yo una aprobación a nombre de «el laboratorio» en
+la página sin contexto de Nogal y Sal, que es ficticia. Por eso esa página consta como concretada y no se puede volver a aprobar. No
+la cuentes como una decisión tuya. Ninguna página de Turno 25 está tocada.
+
+**Lo que no se probó de punta a punta.** La marca cargada entró por una frase, con Faro Textil. La carga desde una liga pasó por
+pruebas unitarias, no por los tres procesos.
 
 Toda la evidencia está en `docs/goals/landing-nicho-evidencia.md`. El mapa de lo que se trajo de Hermes, en
 `docs/goals/landing-nicho-triaje.md`.

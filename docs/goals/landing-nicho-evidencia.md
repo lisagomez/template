@@ -228,3 +228,17 @@ Conflictos reportados: [{"regla":"contraste:acento","detalle":"#ffffff sobre #C4
 Y el Supervisor, con ese conflicto en el expediente: rechazado, escala a una persona: true.
 Hallazgo: contraste:acento: #ffffff sobre #C4E538 da 1.44:1, bajo AA. No se ajusta solo: lo decide una persona
 ```
+
+## Aprobación por huella y revocación al cambiar un byte
+
+Salida de `tools/landing-nicho/evidencia/aprueba.ts`, en los tres procesos, sobre la página sin contexto de Nogal y Sal. Se corrió una vez: repetirla ya no aprueba, porque la tarea quedó concretada. La aprobación la registró el agente con un token de persona, para esta prueba. Las huellas van recortadas.
+
+```
+Huella del veredicto: sha256:bf499acd8ad4…
+Antes de aprobar: sin_aprobar
+Aprobar otra huella: {"ok":false,"motivo":"la huella no es la que juzgó el Supervisor"}
+Aprobar la huella exacta: ok true
+Tras aprobar: vigente
+Tras cambiar un byte de sitio/index.html: revocada
+Con el byte restituido: vigente
+```
