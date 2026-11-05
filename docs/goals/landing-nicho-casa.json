@@ -1,0 +1,130 @@
+{
+  "_comentario": "Insumos de Turno 25 como primer cliente del goal landing-nicho. Aprobados por el laboratorio el 2026-11-05 tal como se propusieron: 10 promesas y 3 nichos, para el laboratorio. Antes de publicar cualquier página hay que revisar cada promesa contra el estado de ese día.",
+  "inquilino": "turno-25",
+  "aprobada": true,
+  "aprobadaPor": "el laboratorio",
+  "fecha": "2026-11-05",
+  "marca": {
+    "fuente": ".claude/design-systems/turno-25/tokens.json",
+    "lema": "Procesos que trabajan solos.",
+    "logo": null,
+    "reglasDuras": [
+      "El naranja ocupa menos del 10 % de una pantalla",
+      "Texto sobre naranja siempre en tinta, nunca blanco",
+      "Neutros cálidos, nada de grises azulados",
+      "El nombre se escribe «Turno 25», con espacio",
+      "Voz cercana y concreta, de tú, sin emoji",
+      "Fuentes autoalojadas: ninguna se pide a Google"
+    ]
+  },
+  "funnel": {
+    "perfil": "consultivo-b2b",
+    "accion": "Agenda un diagnóstico",
+    "datosDeTrafico": null
+  },
+  "claims": [
+    {
+      "id": "G1",
+      "texto": "Transformamos y optimizamos los procesos de pymes e industria pequeña y mediana.",
+      "fuente": "guía de marca v1.0",
+      "respaldo": "declaración de la casa"
+    },
+    {
+      "id": "G2",
+      "texto": "Se configura en tu operación real, no en una demo.",
+      "fuente": "guía de marca v1.0, valor Práctico",
+      "respaldo": "declaración de la casa"
+    },
+    {
+      "id": "G3",
+      "texto": "Si no se mide, no se promete.",
+      "fuente": "guía de marca v1.0, valor Medible",
+      "respaldo": "declaración de la casa"
+    },
+    {
+      "id": "D1",
+      "texto": "Si hay XML, leemos el XML: es el documento fiscal.",
+      "fuente": "tools/extractor-documental",
+      "respaldo": "construido, probado en laboratorio"
+    },
+    {
+      "id": "D2",
+      "texto": "Cada campo llega con la evidencia que lo sostiene, y lo que no se puede cotejar lo revisa una persona.",
+      "fuente": "src/features/a2a/BUSINESS_LOGIC.md",
+      "respaldo": "construido, probado en laboratorio"
+    },
+    {
+      "id": "D3",
+      "texto": "Puede correr en tu propio servidor, sin que tus documentos salgan.",
+      "fuente": "src/features/a2a/BUSINESS_LOGIC.md",
+      "respaldo": "diseñado para eso; sin instalación real todavía"
+    },
+    {
+      "id": "E1",
+      "texto": "Cada caja y cada tarima lleva un código GS1-128 que cualquier lector entiende, con la fecha y el lote dentro.",
+      "fuente": "tools/etiquetas-gs1/README.md",
+      "respaldo": "construido, probado en laboratorio"
+    },
+    {
+      "id": "E2",
+      "texto": "Con un celular sabes qué tienes en la mano y cuánto le queda de vida.",
+      "fuente": "tools/etiquetas-gs1/README.md",
+      "respaldo": "construido, probado en laboratorio"
+    },
+    {
+      "id": "W1",
+      "texto": "El tablero te dice qué vendió cada anuncio: ingresos, pedidos, gasto y costo por venta.",
+      "fuente": "src/features/ventas-whatsapp/README.md",
+      "respaldo": "probado solo contra el simulador de Meta"
+    },
+    {
+      "id": "W2",
+      "texto": "Lo que el agente no debe resolver solo te llega a una bandeja, con la conversación completa.",
+      "fuente": "src/features/ventas-whatsapp/README.md",
+      "respaldo": "probado solo contra el simulador de Meta"
+    }
+  ],
+  "nichos": [
+    {
+      "slug": "despachos-contables",
+      "nombre": "Despachos contables",
+      "situacion": "captura de CFDI y documentos de sus clientes",
+      "claims": [
+        "G2",
+        "G3",
+        "D1",
+        "D2",
+        "D3"
+      ]
+    },
+    {
+      "slug": "cedis-y-distribuidoras",
+      "nombre": "CEDIS y distribuidoras",
+      "situacion": "control de caducidades por caja y por tarima",
+      "claims": [
+        "G2",
+        "G3",
+        "E1",
+        "E2"
+      ]
+    },
+    {
+      "slug": "pymes-que-venden-por-whatsapp",
+      "nombre": "Pymes que venden por WhatsApp",
+      "situacion": "saber qué anuncio vende y no perder conversaciones",
+      "claims": [
+        "G2",
+        "G3",
+        "W1",
+        "W2"
+      ],
+      "nota": "El nicho con menos respaldo: hoy solo corre contra el simulador."
+    }
+  ],
+  "prohibido": [
+    "Las cifras de ejemplo de la guía: 36 horas al mes, 38 → 2 h/mes, 140 facturas, 3,740 horas recuperadas",
+    "Cualquier cifra de resultado: ningún ahorro está medido con un cliente real",
+    "Clientes, logos, casos de éxito o testimonios",
+    "Un logo: aún no existe"
+  ]
+}
