@@ -112,10 +112,10 @@ function seccionHuella(): void {
     return h.digest('hex');
   };
   return void Promise.all([hash(uno), hash(dos)]).then(([a, b]) => {
-    p(`Render 1: \`${a}\``);
-    p(`Render 2: \`${b}\``);
-    p(`Huella del paquete en disco, calculada por el Supervisor: \`${huellaDe(join(r.volumen, f.worktree!))}\``);
-    p(`Huella en el veredicto: \`${f.huella}\``);
+    p(`Render 1: \`sha256:${a}\``);
+    p(`Render 2: \`sha256:${b}\``);
+    p(`Huella del paquete en disco, calculada por el Supervisor: \`sha256:${huellaDe(join(r.volumen, f.worktree!))}\``);
+    p(`Huella en el veredicto: \`sha256:${f.huella}\``);
   });
 }
 

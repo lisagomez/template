@@ -49,7 +49,7 @@ button{font:inherit;font-weight:700;min-height:3rem;padding:.75rem 1.5rem;border
 const hoja = (titulo: string, cuerpo: string) => `<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(titulo)}</title><style>${ESTILO}</style></head><body><header class="marco g"><a class="logo" href="/">Turno 25</a></header><main class="marco">${cuerpo}</main></body></html>`;
 
 function carta(f: FilaGaleria): string {
-  const titulo = `${f.nicho ?? 'Página madre'}${f.sinContexto ? ' (sin contexto)' : ''}`;
+  const titulo = `${legible(f)}${f.sinContexto ? ' (sin contexto)' : ''}`;
   const dato = f.estado === 'aprobada' ? `${f.gatesPasados}/${f.gates} reglas, ${f.intentos} intento(s), US$${f.costoUsd.toFixed(4)}` : `${f.estado}: ${f.motivo ?? ''}`;
   return `<a class="carta" href="/pagina/${esc(f.inquilino)}/${esc(f.task_id)}"><img src="/capturas/${esc(nombreCaptura(f))}-movil.png" alt="" loading="lazy"><div><p class="mono">${esc(ETIQUETA_ETAPA[f.etapa] ?? f.etapa)}</p><h3>${esc(titulo)}</h3><p class="mono">${esc(dato)}</p></div></a>`;
 }
@@ -60,18 +60,28 @@ function indice(m: Matriz): string {
   return hoja('Landings de nicho', `<p class="mono">Parada de la corrida 1. Nada de esto está publicado.</p><h1>Mira las páginas y decide: sigue, ajusta o para</h1><p class="suave">${m.filas.length} páginas, ${aprobadas} aprobadas por el Supervisor. Mira sobre todo las de Turno 25. Abre una para verla en móvil y escritorio, con su huella. <a href="/espera-marca">Así pregunta cuando no hay marca</a>.</p><ul class="preguntas">${PREGUNTAS.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${grupos}`);
 }
 
+/** El nombre legible de un nicho, para quien mira: el slug es cosa del sistema. */
+const legible = (f: FilaGaleria) => (f.nicho ? f.nicho.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()).replace('Cedis', 'CEDIS').replace('whatsapp', 'WhatsApp') : 'Página madre');
+
+/** Lo que dijo quien pide, en palabras: un pedido por A2A viaja como datos. */
+function dicho(texto: string): string {
+  const objetivo = /"objetivo":"([^"]*)"/.exec(texto)?.[1];
+  if (objetivo) return `Pedido por A2A: ${objetivo}`;
+  return /"(?:frase|respuesta)":"([^"]*)"/.exec(texto)?.[1] ?? texto;
+}
+
 const lista = (t: string, xs: readonly string[]) => (xs.length ? `<p class="mono">${esc(t)}</p><ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
 
 function pagina(f: FilaGaleria): string {
   const url = `/sitios/${esc(carpeta(f))}${esc(f.ruta)}`;
   const aprueba = f.estado === 'aprobada' && f.huella ? `<form method="post" action="/aprobar"><input type="hidden" name="inquilino" value="${esc(f.inquilino)}"><input type="hidden" name="task_id" value="${esc(f.task_id)}"><input type="hidden" name="huella" value="${esc(f.huella)}"><button type="submit">Aprobar esta huella</button></form><p class="mono">Aprobar no es publicar. Si cambia un byte, la aprobación se revoca.</p>` : `<p>Estado: ${esc(f.estado)}. ${esc(f.motivo ?? '')}</p>`;
   const naranja = f.naranjaMovilPct === null ? '' : `<p class="mono">Naranja: ${f.naranjaMovilPct.toFixed(2)} % en móvil, ${(f.naranjaEscritorioPct ?? 0).toFixed(2)} % en escritorio.</p>`;
-  return hoja('Espera tu clic', `<p class="mono">Espera tu clic</p><h1>${esc(f.nicho ?? 'Página madre')}: ${esc(ETIQUETA_ETAPA[f.etapa] ?? f.etapa)}</h1><div class="visor"><div><iframe class="movil" src="${url}" title="Móvil"></iframe></div><div><iframe class="escritorio" src="${url}" title="Escritorio"></iframe><p><a href="${url}">Abrir sola</a></p></div></div><div class="panel"><p class="mono">Huella</p><p class="mono">${esc(f.huella ?? 'sin huella')}</p>${lista('POR CONFIRMAR antes de publicar', f.pendientes)}${lista('Lo que le faltó al contexto', f.huecos)}${naranja}${aprueba}</div>`);
+  return hoja('Espera tu clic', `<p class="mono">Espera tu clic</p><h1>${esc(legible(f))}: ${esc(ETIQUETA_ETAPA[f.etapa] ?? f.etapa)}</h1><div class="visor"><div><iframe class="movil" src="${url}" title="Móvil"></iframe></div><div><iframe class="escritorio" src="${url}" title="Escritorio"></iframe><p><a href="${url}">Abrir sola</a></p></div></div><div class="panel"><p class="mono">Huella</p><p class="mono">${esc(f.huella ?? 'sin huella')}</p>${lista('POR CONFIRMAR antes de publicar', f.pendientes)}${lista('Lo que le faltó al contexto', f.huecos)}${naranja}${aprueba}</div>`);
 }
 
 function esperaMarca(): string {
   const c = lee<Conversacion[]>('conversaciones.json').find((x) => x.inquilino === 'faro-textil');
-  const pasos = (c?.conversacion ?? []).map((p) => `<p class="${esc(p.quien)}">${esc(p.quien === 'pide' ? p.texto.replace(/^\{"frase":"(.*)"\}$/, '$1').replace(/^\{"respuesta":"(.*)"\}$/, '$1') : p.texto)}</p>`).join('');
+  const pasos = (c?.conversacion ?? []).map((p) => `<p class="${esc(p.quien)}">${esc(p.quien === 'pide' ? dicho(p.texto) : p.texto)}</p>`).join('');
   return hoja('Sin marca', `<p class="mono">Sin marca: la tarea queda esperando respuesta</p><h1>Pregunta en palabras llanas y espera</h1><p class="suave">Conversación real de Faro Textil con el Orquestador, por A2A. Nunca pide códigos de color.</p><div class="chat">${pasos}</div>`);
 }
 

@@ -23,7 +23,8 @@ try {
   console.log(`\nEstado A2A de la solicitud: ${fin.estado}: ${fin.motivo ?? ''}`);
   const persona = t.cliente({ persona: true });
   const a = await persona.envia('acme', 'aprueba', { task_id: tarea.task_id, huella: tarea.huella, persona: 'el laboratorio' }, { taskId: v.id, contextId: fin.contextId });
-  console.log(`Una persona aprueba la huella: ${JSON.stringify(a.artefactos.aprobacion)}. Estado A2A: ${a.estado}.`);
+  const ok = a.artefactos.aprobacion as { ok: boolean; huella: string };
+  console.log(`Una persona aprueba la huella sha256:${ok.huella}: ok ${String(ok.ok)}. Estado A2A: ${a.estado}.`);
 } finally {
   t.cierra();
 }

@@ -35,37 +35,37 @@
     {
       "id": "casa",
       "label": "Turno 25: marca, promesas con su fuente, nichos y lo prohibido (propuesta sin aprobar)",
-      "estado": "ambar"
+      "estado": "morado"
     },
     {
       "id": "triaje",
       "label": "Mapa Hermes → template: qué se trae, qué se rehace, qué se queda, y cada hueco de las auditorías con su cierre",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "contrato-trio",
       "label": "Contrato TAREA/RESULTADO/VEREDICTO y ciclo de estados en TS, con fixtures de paridad",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "supervisor",
       "label": "Supervisor sin modelo: reglas por departamento, re-ejecución, veredicto estructurado",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "ejecutor",
       "label": "Ejecutor: workspace aislado, motor inyectable, cola, gasto, corrida que sobrevive a la desconexión",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "orquestador",
       "label": "Orquestador: entiende sin LLM, arma contexto, reparte, reintenta con tope, escala",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "servicios-a2a",
       "label": "Tres servicios A2A en procesos separados, con su Agent Card y el inquilino en el token",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "segundo-depto",
@@ -75,57 +75,57 @@
     {
       "id": "etapas",
       "label": "Ocho etapas canónicas y perfiles de funnel con mapeo total",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "contratos-landing",
       "label": "Contratos: especificación declarativa de landing, catálogo de bloques, marca resuelta, contexto de funnel",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "corpus",
       "label": "Corpus sintético: marcas e inquilinos ficticios, nichos, claims, funnels",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "marca-resuelta",
       "label": "Resolutor de marca: existe, se carga o se pregunta; reglas duras por encima del ajuste automático",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "contexto-funnel",
       "label": "Lector de contexto: adaptadores por fuente, ausente ≠ cero, solo agregados",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "redactor",
       "label": "Redactor con modelo real por routing, atado a la lista de promesas",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "generador",
       "label": "Generador: nicho × etapa → especificación, con cada claim trazado",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "render",
       "label": "Render determinista: especificación → paquete estático portable",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "reglas-landing",
       "label": "Reglas y chequeos del departamento landing en el Supervisor",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "depto-landing",
       "label": "Landing de punta a punta por el trío, hasta la aprobación por huella",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "galeria",
       "label": "Galería local de páginas y nota de la parada",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "parada",
@@ -514,42 +514,42 @@
       "sobre": "nodo:triaje",
       "label": "nada se trae a ciegas",
       "referencia": "cada módulo del trío con fila y veredicto; cada hueco de los SDD con cierre o motivo",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L2",
       "sobre": "nodo:contrato-trio",
       "label": "paridad del contrato",
       "referencia": "los casos válidos e inválidos de contrato.py dan el mismo resultado en TS",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L3",
       "sobre": "nodo:supervisor",
       "label": "anti sello de goma",
       "referencia": "gate no corrible = rechazo; regla activa sin runner = no arranca; lo que afirma el Ejecutor no cuenta; cada sabotaje en rojo",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L4",
       "sobre": "nodo:ejecutor",
       "label": "la autopsia del 12 de julio",
       "referencia": "un cliente que cuelga no mata la corrida; el gasto parcial se registra; el fallo se registra en local",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L5",
       "sobre": "nodo:orquestador",
       "label": "reintento con tope",
       "referencia": "tope por tarea y techo por ventana e inquilino; al llegar, escala; nunca concluye que algo está caído por un timeout",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L6",
       "sobre": "nodo:servicios-a2a",
       "label": "independencia e inquilino",
       "referencia": "tres procesos sin memoria compartida; el inquilino sale del token; lo ajeno responde igual que lo que no existe",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L7",
@@ -563,49 +563,49 @@
       "sobre": "nodo:etapas",
       "label": "mapeo total",
       "referencia": "cada etapa de cada perfil cae en exactamente una canónica; la landing nunca escribe etapas",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L9",
       "sobre": "nodo:marca-resuelta",
       "label": "la marca del cliente manda",
       "referencia": "sin confirmar no hay aprobación; una regla dura nunca se ajusta sola: se reporta",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L10",
       "sobre": "nodo:contexto-funnel",
       "label": "ausente no es cero",
       "referencia": "sin contexto, página neutra de descubre con el hueco dicho; ningún dato personal entra",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L11",
       "sobre": "nodo:generador",
       "label": "cada promesa tiene dueño",
       "referencia": "cada claim, precio e imagen del paquete con su procedencia; lo que falta queda POR CONFIRMAR",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L12",
       "sobre": "nodo:render",
       "label": "determinista y portable",
       "referencia": "misma especificación, misma huella; sin dependencias de terceros en tiempo de ejecución",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L13",
       "sobre": "nodo:reglas-landing",
       "label": "cada chequeo se pone rojo",
       "referencia": "una siembra por chequeo, cazada",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L14",
       "sobre": "nodo:depto-landing",
       "label": "matriz nicho × etapa",
       "referencia": "2 marcas ficticias × 3 nichos × 3 etapas, más Turno 25, aprobadas por el Supervisor y con medidas de móvil; naranja bajo 10 % en Turno 25; aislamiento entre inquilinos en verde",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L15",
@@ -633,21 +633,21 @@
       "sobre": "nodo:redactor",
       "label": "el modelo no añade promesas",
       "referencia": "una siembra de modelo que inventa cifra, plazo o garantía queda rechazada; cada llamada con su gasto; tope respetado",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L19",
       "sobre": "nodo:galeria",
       "label": "se ve de verdad",
       "referencia": "cada página servida en local, con captura móvil y escritorio y costo por página medido",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L20",
       "sobre": "nodo:corpus",
       "label": "un ejemplo no es una cifra",
       "referencia": "36 horas, 38 → 2 h/mes, 140 facturas y 3,740 horas no aparecen en ninguna página; siembra cazada",
-      "estado": "gris"
+      "estado": "morado"
     },
     {
       "id": "L21",

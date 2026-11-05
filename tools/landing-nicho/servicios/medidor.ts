@@ -34,8 +34,12 @@ export function sirveCarpeta(raiz: string, puerto = 0): Promise<{ url: string; c
   });
 }
 
-/** Corre en la página: lo que se mide del DOM ya pintado. */
-function medidasDelDom() {
+/**
+ * Corre en la página: lo que se mide del DOM ya pintado. El desborde se compara contra el ancho pedido
+ * y no contra `innerWidth`: en móvil Chrome ensancha el viewport hasta el contenido, y esa comparación
+ * nunca daba rojo. Lo cazó una siembra con navegador real.
+ */
+function medidasDelDom(ancho: number) {
   const rgb = (c: string) => (c.match(/[\d.]+/g) ?? ['0', '0', '0', '0']).map(Number);
   const lum = (c: number[]) => {
     const f = (v: number) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
@@ -72,7 +76,7 @@ function medidasDelDom() {
   }).map((e) => `<${e.tagName.toLowerCase()} class="${e.getAttribute('class') ?? ''}">`);
   const chicos = [...document.querySelectorAll('a,button,input')].filter((e) => visible(e) && !e.classList.contains('saltar') && e.getBoundingClientRect().height < 44).map((e) => `${e.tagName.toLowerCase()} «${(e.textContent ?? '').trim().slice(0, 40)}» de ${Math.round(e.getBoundingClientRect().height)} px`);
   return {
-    desborde: document.documentElement.scrollWidth > innerWidth, ctaFondoPx: cta ? cta.getBoundingClientRect().bottom + scrollY : null,
+    desborde: document.documentElement.scrollWidth > ancho, ctaFondoPx: cta ? cta.getBoundingClientRect().bottom + scrollY : null,
     objetivosChicos: chicos, bajoContraste: bajo, cubreContenido: cubre, altoTotal: document.documentElement.scrollHeight,
   };
 }
@@ -98,7 +102,7 @@ async function vista(ctx: BrowserContext, url: string, lienzo: Page, reglas: rea
   p.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
   await p.goto(url, { waitUntil: 'load', timeout: 30_000 });
   await p.evaluate(() => document.fonts.ready.then(() => true));
-  const { altoTotal, ...m } = await p.evaluate(medidasDelDom);
+  const { altoTotal, ...m } = await p.evaluate(medidasDelDom, ancho);
   const { por, pantallas } = await proporciones(p, lienzo, reglas, alto, altoTotal);
   await p.close();
   return { ancho, alto, ...m, proporciones: por, pantallas };

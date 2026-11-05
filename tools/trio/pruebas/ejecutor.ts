@@ -123,7 +123,7 @@ test('techo por ventana y por inquilino, aparte del tope por tarea', () => {
 });
 
 test('una fila sin costo cierra margen para el tope, aunque el resumen no la sume', () => {
-  const filas = Array.from({ length: 30 }, (_, i) => ({ cuando: '2026-11-05T12:00:00.000Z', inquilino: 'acme', task_id: 'x', intento: 1, clase: 'c', modelo: 'm', uso: null, costoUsd: null, costoProveedorUsd: null }));
+  const filas = Array.from({ length: 30 }, () => ({ cuando: '2026-11-05T12:00:00.000Z', inquilino: 'acme', task_id: 'x', intento: 1, clase: 'c', modelo: 'm', uso: null, costoUsd: null, costoProveedorUsd: null }));
   assert.equal(resumen(filas).usd, 0);
   assert.notEqual(motivoSinMargen(filas, TOPES, { inquilino: 'acme', taskId: 'x' }, Date.parse('2026-11-05T12:01:00.000Z')), null);
 });
