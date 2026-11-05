@@ -1,0 +1,129 @@
+/**
+ * Especificación → HTML. Todo dato pasa por `esc`: nada de lo que venga de una entrada llega crudo.
+ * Sin JavaScript. El contenido se ve primero: no hay modal, muro ni cuenta regresiva que construir.
+ */
+import type { AccionPrincipal, Bloque, Especificacion, Tesela } from '../contratos.js';
+import { FIJOS } from '../generador.js';
+import { figura } from './svg.js';
+
+export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+/** El JSON-LD va en un bloque de datos: `<` escapado para que no pueda cerrar la etiqueta. */
+const jsonSeguro = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c');
+
+/** Ruta relativa entre dos rutas de sitio: el paquete funciona en cualquier dominio. */
+export function relativa(desde: string, hasta: string): string {
+  const a = desde.split('/').filter(Boolean);
+  const b = hasta.split('/').filter(Boolean);
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i += 1;
+  const r = [...a.slice(i).map(() => '..'), ...b.slice(i)].join('/');
+  return r ? `${r}/` : './';
+}
+
+const boton = (a: AccionPrincipal, enCierre = false) => `<a class="boton" data-accion="principal" href="${esc(enCierre && a.porConfirmar ? '#conversion' : a.href)}">${esc(a.etiqueta)}</a>`;
+
+const estado = (respaldo: string | null) => (respaldo ? `<span class="estado"><span>${esc(FIJOS.estado)}</span><span>${esc(respaldo)}</span></span>` : '');
+
+const tesela = (t: Tesela) => `<div class="tesela t-${t.tono} a-${t.alto}">${figura(t.figura)}<span>${esc(t.etiqueta)}</span></div>`;
+
+const mosaico = (ts: readonly Tesela[]) => (ts.length ? `<div class="mosaico" aria-hidden="true">${ts.map(tesela).join('')}</div>` : '');
+
+type DeTipo<T extends Bloque['tipo']> = Extract<Bloque, { tipo: T }>;
+
+function hero(b: DeTipo<'hero'>, spec: Especificacion): string {
+  const corto = spec.etapa === 'decide';
+  const promesa = b.promesa ? `<p class="promesa promesa-hero">${esc(b.promesa)}${estado(b.respaldo)}</p>` : (b.respaldo ? `<p class="promesa-hero">${estado(b.respaldo)}</p>` : '');
+  return `<section class="hero marco${corto ? ' hero--corto' : ''}"><div><p class="etiqueta">${esc(b.etiqueta)}</p><h1>${esc(b.titular)}</h1><p class="bajada">${esc(b.bajada)}</p><div class="acciones">${boton(spec.accion)}</div>${promesa}</div>${mosaico(b.teselas)}</section>`;
+}
+
+function casos(b: DeTipo<'casos'>): string {
+  const items = b.items.map((x) => `<li class="caso"><div class="caso__figura" aria-hidden="true">${figura(x.figura)}<div class="caso__etiquetas">${x.etiquetas.map((e) => `<span>${esc(e)}</span>`).join('')}</div></div><div class="caso__texto"><h3>${esc(x.titulo)}</h3><p class="caso__detalle">${esc(x.detalle)}</p><p class="promesa caso__promesa">${esc(x.promesa)}${estado(x.respaldo)}</p></div></li>`).join('');
+  return `<section class="casos seccion"><div class="marco"><h2>${esc(b.titular)}</h2><ol class="lista-casos">${items}</ol></div></section>`;
+}
+
+function objeciones(b: DeTipo<'objeciones'>): string {
+  const items = b.items.map((x) => `<div class="pregunta"><h3>${esc(x.pregunta)}</h3><p>${esc(x.respuesta)}</p></div>`).join('');
+  return `<section class="seccion"><div class="marco"><h2>${esc(b.titular)}</h2><div class="preguntas">${items}</div></div></section>`;
+}
+
+function respaldo(b: DeTipo<'respaldo'>): string {
+  const items = b.items.map((x) => `<li><p class="promesa">${esc(x.promesa)}${estado(x.respaldo)}</p></li>`).join('');
+  return `<section class="respaldo seccion"><div class="marco"><h2>${esc(b.titular)}</h2><p class="bajada">${esc(b.bajada)}</p><ul class="respaldo__lista">${items}</ul></div></section>`;
+}
+
+const precio = (b: DeTipo<'precio'>) => `<section class="seccion"><div class="marco precio"><p class="etiqueta">${esc(b.titular)}</p><p class="precio__monto">${esc(b.texto)}</p></div></section>`;
+
+const oferta = (b: DeTipo<'oferta'>) => `<section class="marco"><ul class="oferta">${b.items.map((x) => `<li>${figura('sello')}<span>${esc(x)}</span></li>`).join('')}</ul></section>`;
+
+function indice(b: DeTipo<'indice'>, spec: Especificacion): string {
+  const ruta = (r: string) => esc(relativa(spec.url.ruta, r));
+  const selector = b.items.map((x) => `<a href="${ruta(x.ruta)}">${esc(x.nombre)}</a>`).join('');
+  const items = b.items.map((x) => `<li><a class="tarjeta-nicho" href="${ruta(x.ruta)}">${figura(x.figura)}<div><p class="etiqueta">${esc(x.nombre)}</p><h3>${esc(x.titulo)}</h3></div></a></li>`).join('');
+  return `<section class="seccion"><div class="marco"><h2>${esc(b.titular)}</h2><nav class="selector" aria-label="${esc(FIJOS.nichos)}">${selector}</nav><ul class="indice">${items}</ul></div></section>`;
+}
+
+function formulario(f: NonNullable<DeTipo<'cierre'>['formulario']>): string {
+  const campos = f.campos.map((c) => `<div class="campo"><label for="c-${c.nombre}">${esc(c.etiqueta)}</label><input id="c-${c.nombre}" name="${c.nombre}" type="${c.tipo}" autocomplete="${esc(c.autocomplete)}" required></div>`).join('');
+  return `<form class="formulario" method="post" action="${esc(f.action)}">${campos}<button class="boton" data-accion="principal" type="submit">${esc(f.enviar)}</button><p class="aviso"><span>${esc(f.aviso)}</span> <a href="${esc(f.avisoUrl)}">${esc(FIJOS.aviso)}</a></p></form>`;
+}
+
+function cierre(b: DeTipo<'cierre'>, spec: Especificacion): string {
+  const accion = b.formulario ? formulario(b.formulario) : boton(spec.accion, true);
+  const nota = b.nota ? `<p class="nota">${esc(b.nota)}</p>` : '';
+  return `<section class="cierre seccion" id="conversion"><div class="marco cierre__rejilla">${mosaico(b.teselas)}<div class="tarjeta"><h2>${esc(b.titular)}</h2><p class="bajada">${esc(b.bajada)}</p>${accion}${nota}</div></div></section>`;
+}
+
+function bloque(b: Bloque, spec: Especificacion): string {
+  switch (b.tipo) {
+    case 'hero': return hero(b, spec);
+    case 'casos': return casos(b);
+    case 'objeciones': return objeciones(b);
+    case 'respaldo': return respaldo(b);
+    case 'precio': return precio(b);
+    case 'oferta': return oferta(b);
+    case 'indice': return indice(b, spec);
+    case 'cierre': return cierre(b, spec);
+  }
+}
+
+function jsonLd(spec: Especificacion): string {
+  const base = spec.url.canonica.slice(0, spec.url.canonica.length - spec.url.ruta.length);
+  const migas = spec.seo.migas.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: m.nombre, item: `${base}${m.ruta}` }));
+  return jsonSeguro({ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: spec.seo.titulo, description: spec.seo.descripcion, url: spec.url.canonica, inLanguage: 'es-MX' }, { '@type': 'BreadcrumbList', itemListElement: migas }] });
+}
+
+function destinosDeFormulario(spec: Especificacion): string {
+  const c = spec.bloques.find((b) => b.tipo === 'cierre');
+  return c?.tipo === 'cierre' && c.formulario ? ` ${new URL(c.formulario.action).origin}` : '';
+}
+
+function cabeza(spec: Especificacion): string {
+  const csp = `default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self'${destinosDeFormulario(spec)}; base-uri 'none'`;
+  const fuente = spec.marca.tipografia.archivos[0];
+  return [
+    '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    `<meta http-equiv="Content-Security-Policy" content="${esc(csp)}">`,
+    `<title>${esc(spec.seo.titulo)}</title>`, `<meta name="description" content="${esc(spec.seo.descripcion)}">`,
+    `<link rel="canonical" href="${esc(spec.url.canonica)}">`, `<meta name="robots" content="${spec.url.indexable ? 'index,follow' : 'noindex,follow'}">`,
+    fuente ? `<link rel="preload" href="${esc(fuente.destino)}" as="font" type="font/woff2" crossorigin>` : '',
+    '<link rel="stylesheet" href="estilos.css">', `<script type="application/ld+json">${jsonLd(spec)}</script>`,
+  ].filter(Boolean).join('');
+}
+
+function cabecera(spec: Especificacion): string {
+  const ruta = (r: string) => esc(relativa(spec.url.ruta, r));
+  const migas = spec.pagina === 'nicho' && spec.etapa !== 'decide' ? `<nav class="migas" aria-label="${esc(spec.seo.migas[0]?.nombre ?? '')}"><ol>${spec.seo.migas.map((m) => `<li><a href="${ruta(m.ruta)}">${esc(m.nombre)}</a></li>`).join('')}</ol></nav>` : '';
+  return `<header class="marco cabecera"><a class="marca" href="${ruta('/')}">${esc(spec.marca.nombre)}</a>${migas}</header>`;
+}
+
+function pie(spec: Especificacion): string {
+  const ruta = (r: string) => esc(relativa(spec.url.ruta, r));
+  const hermanas = spec.seo.hermanas.length ? `<div><p>${esc(FIJOS.tambien)}</p><nav class="pie__nav" aria-label="${esc(FIJOS.tambien)}">${spec.seo.hermanas.map((h) => `<a href="${ruta(h.ruta)}">${esc(h.nombre)}</a>`).join('')}</nav></div>` : '';
+  const ficticia = spec.ficticia ? `<p>${esc(FIJOS.ficticia)}</p>` : '';
+  return `<footer class="marco pie">${hermanas}<p>${esc(spec.marca.nombre)}</p>${ficticia}</footer>`;
+}
+
+export function pagina(spec: Especificacion): string {
+  return `<!doctype html><html lang="es-MX"><head>${cabeza(spec)}</head><body><a class="saltar" href="#contenido">${esc(FIJOS.saltar)}</a>${cabecera(spec)}<main id="contenido">${spec.bloques.map((b) => bloque(b, spec)).join('')}</main>${pie(spec)}</body></html>\n`;
+}

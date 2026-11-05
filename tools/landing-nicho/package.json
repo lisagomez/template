@@ -1,0 +1,20 @@
+{
+  "name": "@tu-scope/landing-nicho",
+  "version": "0.1.0",
+  "description": "Departamento de landings del trío: páginas de nicho a conversión para marca blanca. Resuelve la marca, lee el contexto de funnel, ata el copy de un modelo a una lista de promesas aprobadas, renderiza un paquete estático y le da al Supervisor sus chequeos. Nada se publica: lo aprobado queda listo para que una persona lo suba.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist", "datos", "reglas", "corpus", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=22.18" },
+  "dependencies": { "zod": "4.6.1" },
+  "scripts": {
+    "build": "npm --prefix ../trio run --silent build && npm --prefix ../pymes-marketing run --silent build && npm --prefix ../grafo-conocimiento run --silent build && npm --prefix ../conocimiento run --silent build && tsc -p tsconfig.json",
+    "preprueba": "npm run build",
+    "prueba": "node --test pruebas/*.ts"
+  }
+}

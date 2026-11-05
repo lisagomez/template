@@ -1,0 +1,26 @@
+{
+  "_comentario": "Lo que Turno 25 necesita y `docs/goals/landing-nicho-casa.json` no trae: datos de forma, ninguna promesa. Las promesas, los nichos y lo prohibido salen de ese archivo, y `aprobada` también: aquí no se cambia. Sin dominio, sin liga de agenda y sin aviso de privacidad: quedan POR CONFIRMAR.",
+  "dominio": null,
+  "voz": { "trato": "tu", "notas": "Cercana y concreta, como quien conoce la operación por dentro. Sin emoji. «Procesos», no «transformación digital».", "nuncaUsa": ["soluciones", "transformación digital", "potenciar", "disruptivo", "de punta"] },
+  "cifrasDeEjemplo": ["36 horas", "38 → 2", "140 facturas", "3,740 horas"],
+  "destino": { "tipo": "agenda", "url": null, "campos": [] },
+  "privacidad": { "responsable": "Turno 25", "finalidad": "agendar tu diagnóstico", "avisoUrl": null },
+  "clasificacion": { "eje_dei": "operacion", "vendible": false },
+  "nichos": {
+    "despachos-contables": { "mosaico": ["CFDI", "XML", "RFC", "Complemento de pago", "Póliza", "Evidencia"], "figura": "documento" },
+    "cedis-y-distribuidoras": { "mosaico": ["GS1-128", "Lote", "Caducidad", "Tarima", "Caja", "Vida útil"], "figura": "codigo" },
+    "pymes-que-venden-por-whatsapp": { "mosaico": ["Anuncio", "Conversación", "Pedido", "Bandeja", "Costo por venta", "Ingresos"], "figura": "conversacion" }
+  },
+  "reglas": [
+    { "tipo": "proporcion-color", "texto": "El naranja ocupa menos del 10 % de una pantalla", "tonoMin": 10, "tonoMax": 40, "saturacionMin": 0.45, "luzMin": 0.3, "luzMax": 0.8, "maxPct": 10 },
+    { "tipo": "color-exacto", "texto": "Texto sobre naranja siempre en tinta, nunca blanco", "rol": "sobreAcento", "hex": "#141312" },
+    { "tipo": "neutros-calidos", "texto": "Neutros cálidos, nada de grises azulados" },
+    { "tipo": "nombre-exacto", "texto": "El nombre se escribe «Turno 25», con espacio", "nombre": "Turno 25", "prohibidos": ["Turno25", "TURNO 25", "turno 25", "Turno-25"] },
+    { "tipo": "sin-emoji", "texto": "Voz cercana y concreta, de tú, sin emoji" },
+    { "tipo": "fuentes-autoalojadas", "texto": "Fuentes autoalojadas: ninguna se pide a Google" }
+  ],
+  "fuentes": [
+    { "familia": "Source Sans 3", "archivo": "src/app/fuentes/source-sans-3-latin-variable.woff2", "destino": "fuentes/source-sans-3-latin-variable.woff2", "peso": "200 900", "licencia": "SIL OFL 1.1" },
+    { "familia": "IBM Plex Mono", "archivo": "src/app/fuentes/ibm-plex-mono-latin-500.woff2", "destino": "fuentes/ibm-plex-mono-latin-500.woff2", "peso": "500", "licencia": "SIL OFL 1.1" }
+  ]
+}

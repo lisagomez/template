@@ -1,0 +1,157 @@
+/**
+ * Lo que se declara y lo que se genera. El agente edita una especificación validada contra un
+ * catálogo de bloques; no dibuja HTML (el patrón de `tools/estudio-dashboards`).
+ *
+ * La anatomía sale de lo observado: una promesa y una acción, casos concretos del nicho, prueba si
+ * la hay, objeciones si se conocen, y la conversión al final sobre un mosaico.
+ */
+import { z } from 'zod';
+import { ETAPAS } from './etapas.js';
+
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/);
+
+/** Una regla dura de marca: gana sobre todo ajuste automático. Lo que choca se reporta. */
+export const esquemaReglaDura = z.discriminatedUnion('tipo', [
+  z.strictObject({ tipo: z.literal('proporcion-color'), texto: z.string(), tonoMin: z.number(), tonoMax: z.number(), saturacionMin: z.number(), luzMin: z.number(), luzMax: z.number(), maxPct: z.number() }),
+  z.strictObject({ tipo: z.literal('color-exacto'), texto: z.string(), rol: z.enum(['acento', 'sobreAcento', 'fondo', 'texto']), hex }),
+  z.strictObject({ tipo: z.literal('nombre-exacto'), texto: z.string(), nombre: z.string(), prohibidos: z.array(z.string()) }),
+  z.strictObject({ tipo: z.literal('sin-emoji'), texto: z.string() }),
+  z.strictObject({ tipo: z.literal('fuentes-autoalojadas'), texto: z.string() }),
+  z.strictObject({ tipo: z.literal('neutros-calidos'), texto: z.string() }),
+  z.strictObject({ tipo: z.literal('declarativa'), texto: z.string() }),
+]);
+export type ReglaDura = z.output<typeof esquemaReglaDura>;
+
+export const esquemaColores = z.strictObject({
+  fondo: hex, superficie: hex, sutil: hex, texto: hex, textoSuave: hex, borde: hex,
+  acento: hex, sobreAcento: hex, acentoSuave: hex, inverso: hex, sobreInverso: hex,
+});
+
+export const esquemaMarca = z.strictObject({
+  nombre: z.string().min(1),
+  lema: z.string().nullable(),
+  /** `null` es un hueco declarado: no se inventa un logo. */
+  logo: z.string().nullable(),
+  colores: esquemaColores,
+  tipografia: z.strictObject({
+    titulos: z.string(), cuerpo: z.string(), etiquetas: z.string(),
+    /** Archivos a copiar al paquete, relativos a la raíz del repo. */
+    archivos: z.array(z.strictObject({ familia: z.string(), archivo: z.string(), destino: z.string(), peso: z.string(), licencia: z.string() })),
+  }),
+  radio: z.string(),
+  origen: z.enum(['guia', 'sitio', 'descripcion', 'archivo']),
+  confirmada: z.boolean(),
+  reglasDuras: z.array(esquemaReglaDura),
+  conflictos: z.array(z.strictObject({ regla: z.string(), detalle: z.string() })),
+  notas: z.array(z.string()),
+});
+export type MarcaResuelta = z.output<typeof esquemaMarca>;
+
+export const esquemaClaim = z.strictObject({ id: z.string(), texto: z.string().min(1), fuente: z.string(), respaldo: z.string() });
+export type Claim = z.output<typeof esquemaClaim>;
+
+export const FIGURAS = ['documento', 'codigo', 'conversacion', 'lista', 'caja', 'plato', 'prenda', 'sello'] as const;
+
+export const esquemaNicho = z.strictObject({
+  slug, nombre: z.string().min(1), situacion: z.string().min(1), claims: z.array(z.string()).min(1),
+  mosaico: z.array(z.string()).default([]),
+  figura: z.enum(FIGURAS).default('documento'),
+  nota: z.string().optional(),
+});
+export type Nicho = z.output<typeof esquemaNicho>;
+
+export const CAMPOS_FORMULARIO = ['nombre', 'correo', 'telefono', 'empresa'] as const;
+
+export const esquemaDestino = z.strictObject({
+  tipo: z.enum(['agenda', 'whatsapp', 'formulario']),
+  /** `null` queda POR CONFIRMAR. */
+  url: z.string().nullable(),
+  campos: z.array(z.enum(CAMPOS_FORMULARIO)).default([]),
+});
+
+export const esquemaInquilino = z.strictObject({
+  slug, nombre: z.string().min(1), ficticia: z.boolean(),
+  /** Las promesas aprobadas. Con `false` las páginas se generan y el Supervisor las rechaza. */
+  aprobada: z.boolean(),
+  dominio: z.string().nullable(),
+  giro: z.string().default('general'),
+  marca: esquemaMarca.nullable(),
+  /** Si el negocio tiene reglas duras antes de cargar su marca, aquí esperan. */
+  reglasDeMarca: z.array(esquemaReglaDura).default([]),
+  funnel: z.strictObject({ perfil: z.string(), accion: z.string().min(1) }),
+  voz: z.strictObject({ trato: z.enum(['tu', 'usted']), notas: z.string(), nuncaUsa: z.array(z.string()).default([]) }),
+  claims: z.array(esquemaClaim).min(1),
+  nichos: z.array(esquemaNicho).min(1),
+  prohibido: z.array(z.string()).default([]),
+  /** Frases de muestra de una guía: no son mediciones y ninguna entra a una página. */
+  cifrasDeEjemplo: z.array(z.string()).default([]),
+  precio: z.strictObject({ confirmado: z.boolean(), texto: z.string(), minMxn: z.number().nullable(), maxMxn: z.number().nullable(), conImpuestos: z.boolean() }).nullable().default(null),
+  destino: esquemaDestino,
+  privacidad: z.strictObject({ responsable: z.string(), finalidad: z.string(), avisoUrl: z.string().nullable() }),
+  clasificacion: z.strictObject({ eje_dei: z.enum(['investigacion', 'desarrollo', 'operacion']), vendible: z.boolean() }),
+  /** Datos públicos del negocio que sí pueden salir en una página. */
+  contactoPublico: z.array(z.string()).default([]),
+});
+export type Inquilino = z.output<typeof esquemaInquilino>;
+
+const texto = z.string().min(1);
+const esquemaAccion = z.strictObject({ etiqueta: texto, href: texto, tipo: z.enum(['agenda', 'whatsapp', 'formulario']), porConfirmar: z.boolean() });
+export type AccionPrincipal = z.output<typeof esquemaAccion>;
+
+const esquemaFormulario = z.strictObject({
+  action: z.string(), campos: z.array(z.strictObject({ nombre: z.enum(CAMPOS_FORMULARIO), etiqueta: texto, tipo: z.enum(['text', 'email', 'tel']), autocomplete: texto })),
+  aviso: texto, avisoUrl: z.string(), enviar: texto,
+});
+
+const esquemaTesela = z.strictObject({ etiqueta: texto, figura: z.enum(FIGURAS), tono: z.enum(['sutil', 'superficie', 'inverso', 'acento']), alto: z.enum(['s', 'm', 'l']) });
+
+export const esquemaBloque = z.discriminatedUnion('tipo', [
+  z.strictObject({ tipo: z.literal('hero'), etiqueta: texto, titular: texto, bajada: texto, promesa: z.string().nullable(), respaldo: z.string().nullable(), teselas: z.array(esquemaTesela) }),
+  z.strictObject({ tipo: z.literal('casos'), titular: texto, items: z.array(z.strictObject({ titulo: texto, detalle: texto, promesa: texto, respaldo: z.string().nullable(), figura: z.enum(FIGURAS), etiquetas: z.array(texto) })) }),
+  z.strictObject({ tipo: z.literal('objeciones'), titular: texto, items: z.array(z.strictObject({ pregunta: texto, respuesta: texto })) }),
+  z.strictObject({ tipo: z.literal('respaldo'), titular: texto, bajada: texto, items: z.array(z.strictObject({ promesa: texto, respaldo: texto })) }),
+  z.strictObject({ tipo: z.literal('precio'), titular: texto, texto, confirmado: z.boolean() }),
+  z.strictObject({ tipo: z.literal('oferta'), items: z.array(texto) }),
+  z.strictObject({ tipo: z.literal('indice'), titular: texto, items: z.array(z.strictObject({ nombre: texto, titulo: texto, ruta: texto, figura: z.enum(FIGURAS) })) }),
+  z.strictObject({ tipo: z.literal('cierre'), titular: texto, bajada: texto, teselas: z.array(esquemaTesela), formulario: esquemaFormulario.nullable(), nota: z.string().nullable() }),
+]);
+export type Bloque = z.output<typeof esquemaBloque>;
+export type Tesela = z.output<typeof esquemaTesela>;
+
+export const TIPOS_PROCEDENCIA = ['promesa', 'libre', 'fijo', 'marca', 'precio', 'respaldo', 'nicho', 'negocio'] as const;
+
+export const esquemaProcedencia = z.strictObject({
+  tipo: z.enum(TIPOS_PROCEDENCIA), texto, fuente: texto,
+  claim: z.string().optional(), ranura: z.string().optional(),
+});
+export type Procedencia = z.output<typeof esquemaProcedencia>;
+
+export const esquemaImagen = z.strictObject({ ref: texto, origen: z.enum(['generada-por-codigo', 'cliente']), licencia: texto, fuente: texto });
+
+export const esquemaEspecificacion = z.strictObject({
+  version: z.literal(1),
+  inquilino: slug,
+  pagina: z.enum(['madre', 'nicho']),
+  nicho: z.string().nullable(),
+  etapa: z.enum(ETAPAS),
+  perfil: z.string(),
+  url: z.strictObject({ canonica: z.string().url(), ruta: z.string(), indexable: z.boolean() }),
+  seo: z.strictObject({
+    titulo: texto, descripcion: texto,
+    migas: z.array(z.strictObject({ nombre: texto, ruta: z.string() })).min(1),
+    hermanas: z.array(z.strictObject({ nombre: texto, ruta: z.string() })),
+    sitemap: z.array(z.string().url()),
+  }),
+  marca: esquemaMarca,
+  accion: esquemaAccion,
+  bloques: z.array(esquemaBloque).min(1),
+  ficticia: z.boolean(),
+  /** Lo que le faltó al contexto: se le dice a quien pidió. Ausente no es cero. */
+  huecos: z.array(z.string()),
+  /** Lo que queda POR CONFIRMAR antes de publicar. */
+  pendientes: z.array(z.string()),
+  procedencia: z.array(esquemaProcedencia),
+  imagenes: z.array(esquemaImagen),
+});
+export type Especificacion = z.output<typeof esquemaEspecificacion>;
