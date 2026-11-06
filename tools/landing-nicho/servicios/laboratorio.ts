@@ -10,6 +10,6 @@ import { levantaLanding } from './levanta.ts';
 
 const puerto = Number(process.argv[2] ?? 4780);
 const lab = await levantaLanding({ redactor: 'plantillas', salida: 'ignore' });
-const { url } = await sirveGaleria({ puerto, persona: lab.cliente({ persona: true }), fuentes: join(REPO, 'src/app/fuentes') });
+const { url } = await sirveGaleria({ puerto, persona: lab.cliente({ persona: true }), fuentes: join(REPO, 'src/app/fuentes'), redactor: 'plantillas' });
 console.log(`galería en ${url}`);
 for (const s of ['SIGINT', 'SIGTERM'] as const) process.on(s, () => { lab.cierra(); process.exit(0); });

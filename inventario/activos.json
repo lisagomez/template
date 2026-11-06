@@ -275,6 +275,14 @@
    "cubre": ["tools/landing-nicho"]
   },
   {
+   "id": "TPL-feature-landing-pages",
+   "nombre": "Vista de landing pages en el panel (/landing-pages): la lista por negocio con su estado y el alta que conversa con el Orquestador del departamento de landings, por la galeria local; nada se publica",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "src/features/landing-pages", "responsable": "dep-sw",
+   "origen": ["docs/goals/landing-nicho.md"],
+   "cubre": ["src/features/landing-pages"]
+  },
+  {
    "id": "TPL-sala-a2a",
    "nombre": "Sala A2A: canales, hilos de un nivel y aprobaciones como fila que ningun componente que ejecuta un modelo puede fabricar; esquema propuesto con su suite de sabotajes S1-S7 (0.1.0)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",

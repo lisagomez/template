@@ -166,6 +166,11 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   '/api/laboratorio/sintetizar-flujo',
   '/api/laboratorio/transcribir',
   '/api/laboratorio/veredictos',
+  // Landing pages (vista del panel del laboratorio). Misma app y mismo puerto. No es una superficie A2A ni va detrás
+  // de este bridge: reenvía a la galería local de tools/landing-nicho, que escucha solo en 127.0.0.1, y en producción
+  // da 503 mientras nadie declare LANDING_LABORATORIO_URL. Fila en docs/REVISION-rutas-publicas.md.
+  '/api/landing-pages',
+  '/api/landing-pages/[inquilino]/[id]',
   // Recepción (goal capa-arbrain, producto sintético). RF-20: misma app y mismo puerto. Solo LEE: devuelve la lectura
   // de solo conteos que declara la composición (enteros por clave y enlaces sin consulta), validada con `validaResumen`
   // de la capa antes de salir; ningún texto. Sin sesión en el laboratorio; en la realidad la lee el job del VPS con un

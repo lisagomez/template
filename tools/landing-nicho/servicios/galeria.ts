@@ -9,13 +9,16 @@ import { extname, join, normalize } from 'node:path';
 import type { ClienteA2A } from '../../trio/dist/a2a/index.js';
 import { esc } from '../dist/index.js';
 import { rutas } from './comun.ts';
+import { creaPanel, nombreCaptura, type OpcionesPanel, type Panel } from './panel.ts';
 
 export interface FilaGaleria {
   inquilino: string; task_id: string; nicho: string | null; etapa: string; ruta: string; estado: string; intentos: number; huella: string | null; motivo: string | null; worktree: string | null;
   gates: number; gatesPasados: number; costoUsd: number; pesoBytes: number | null; naranjaMovilPct: number | null; naranjaEscritorioPct: number | null; lcpMs: number | null; huecos: string[]; pendientes: string[]; sinContexto: boolean;
+  /** Pedida desde el panel: va en su propia carpeta, porque su ruta puede repetir la de una página de la matriz. */
+  lote?: string;
 }
 
-interface Matriz { filas: FilaGaleria[]; solicitudes: { inquilino: string; id: string }[]; gasto: { usd: number; llamadas: number } }
+export interface Matriz { filas: FilaGaleria[]; solicitudes: { inquilino: string; id: string }[]; gasto: { usd: number; llamadas: number } }
 interface Conversacion { inquilino: string; conversacion: { quien: string; texto: string }[] }
 
 const r = rutas();
@@ -26,8 +29,7 @@ const ETIQUETA_ETAPA: Readonly<Record<string, string>> = { descubre: 'Descubre',
 const PREGUNTAS = ['¿Pondrías esta página en tu sitio?', '¿Suena al nicho o a plantilla?', '¿La primera pantalla dice qué haces y para quién?', '¿Se nota el cambio de etapa?'];
 
 const lee = <T>(a: string) => JSON.parse(readFileSync(join(r.salida, a), 'utf8')) as T;
-const carpeta = (f: FilaGaleria) => (f.sinContexto ? `${f.inquilino}-sin-contexto` : f.inquilino);
-const nombreCaptura = (f: FilaGaleria) => `${f.inquilino}--${f.nicho ?? 'madre'}--${f.etapa}${f.sinContexto ? '--sin-contexto' : ''}`;
+const carpeta = (f: FilaGaleria) => f.lote ?? (f.sinContexto ? `${f.inquilino}-sin-contexto` : f.inquilino);
 
 const ESTILO = `:root{--fondo:#F7F7F5;--superficie:#fff;--sutil:#EFEEEB;--texto:#141312;--suave:#5C5953;--borde:#E3E1DD;--acento:#F26419}
 @font-face{font-family:"Source Sans 3";src:url(/fuentes/source-sans-3-latin-variable.woff2) format("woff2");font-weight:200 900;font-display:swap}
@@ -39,7 +41,7 @@ h1{font-weight:800;font-size:clamp(2rem,6vw,3rem);line-height:1.08;letter-spacin
 .preguntas{list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}.preguntas li{background:var(--superficie);border:1px solid var(--borde);border-radius:12px;padding:.75rem 1rem;font-weight:600}
 .rejilla{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));margin-top:1rem}
 .carta{background:var(--superficie);border:1px solid var(--borde);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit}
-.carta img{display:block;width:100%;height:15rem;object-fit:cover;object-position:top;background:var(--sutil)}.carta div{padding:.75rem}.carta h3{margin:0;font-size:1rem;line-height:1.25}
+.carta img,.sin-captura{display:block;width:100%;height:15rem;object-fit:cover;object-position:top;background:var(--sutil)}.sin-captura{display:grid;place-items:center;color:var(--suave)}.carta div{padding:.75rem}.carta h3{margin:0;font-size:1rem;line-height:1.25}
 .visor{display:grid;gap:1rem;grid-template-columns:minmax(0,23.5rem) minmax(0,1fr);align-items:start}@media(max-width:60rem){.visor{grid-template-columns:1fr}}
 iframe{border:1px solid var(--borde);border-radius:12px;background:#fff;width:100%}.movil{height:40rem;max-width:22.5rem}.escritorio{height:40rem}
 .panel{background:var(--superficie);border:1px solid var(--borde);border-radius:12px;padding:1rem;margin-top:1rem;overflow-wrap:anywhere}.panel ul{margin:.25rem 0;padding-left:1.25rem}
@@ -51,12 +53,14 @@ const hoja = (titulo: string, cuerpo: string) => `<!doctype html><html lang="es-
 function carta(f: FilaGaleria): string {
   const titulo = `${legible(f)}${f.sinContexto ? ' (sin contexto)' : ''}`;
   const dato = f.estado === 'aprobada' ? `${f.gatesPasados}/${f.gates} reglas, ${f.intentos} intento(s), US$${f.costoUsd.toFixed(4)}` : `${f.estado}: ${f.motivo ?? ''}`;
-  return `<a class="carta" href="/pagina/${esc(f.inquilino)}/${esc(f.task_id)}"><img src="/capturas/${esc(nombreCaptura(f))}-movil.png" alt="" loading="lazy"><div><p class="mono">${esc(ETIQUETA_ETAPA[f.etapa] ?? f.etapa)}</p><h3>${esc(titulo)}</h3><p class="mono">${esc(dato)}</p></div></a>`;
+  const vista = existsSync(join(r.salida, 'capturas', `${nombreCaptura(f)}-movil.png`)) ? `<img src="/capturas/${esc(nombreCaptura(f))}-movil.png" alt="" loading="lazy">` : '<span class="sin-captura">Ábrela para verla</span>';
+  return `<a class="carta" href="/pagina/${esc(f.inquilino)}/${esc(f.task_id)}">${vista}<div><p class="mono">${esc(ETIQUETA_ETAPA[f.etapa] ?? f.etapa)}</p><h3>${esc(titulo)}</h3><p class="mono">${esc(dato)}</p></div></a>`;
 }
 
 function indice(m: Matriz): string {
   const aprobadas = m.filas.filter((f) => f.estado === 'aprobada').length;
-  const grupos = ORDEN.map((i) => `<h2>${esc(NOMBRES[i] ?? i)}</h2><div class="rejilla">${m.filas.filter((f) => f.inquilino === i).map(carta).join('')}</div>`).join('');
+  const inquilinos = [...ORDEN, ...new Set(m.filas.map((f) => f.inquilino).filter((i) => !ORDEN.includes(i)))];
+  const grupos = inquilinos.map((i) => `<h2>${esc(NOMBRES[i] ?? i)}</h2><div class="rejilla">${m.filas.filter((f) => f.inquilino === i).map(carta).join('')}</div>`).join('');
   return hoja('Landings de nicho', `<p class="mono">Parada de la corrida 1. Nada de esto está publicado.</p><h1>Mira las páginas y decide: sigue, ajusta o para</h1><p class="suave">${m.filas.length} páginas, ${aprobadas} aprobadas por el Supervisor. Mira sobre todo las de Turno 25. Abre una para verla en móvil y escritorio, con su huella. <a href="/espera-marca">Así pregunta cuando no hay marca</a>.</p><ul class="preguntas">${PREGUNTAS.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${grupos}`);
 }
 
@@ -117,24 +121,29 @@ async function aprueba(req: IncomingMessage, res: ServerResponse, m: Matriz, per
   res.end(hoja('Espera tu clic', `<h1>${a?.ok ? 'Aprobada. Nada se publicó' : 'No se aprobó'}</h1><p>${esc(a?.motivo ?? 'La huella quedó registrada a nombre del laboratorio.')}</p><p><a href="/">Volver</a></p>`));
 }
 
-export interface OpcionesGaleria { readonly puerto: number; readonly persona: ClienteA2A; readonly fuentes: string }
+export interface OpcionesGaleria { readonly puerto: number; readonly persona: ClienteA2A; readonly fuentes: string; readonly redactor: OpcionesPanel['redactor'] }
+
+async function atiende(req: IncomingMessage, res: ServerResponse, o: OpcionesGaleria, panel: Panel): Promise<void> {
+  const u = new URL(req.url ?? '/', 'http://127.0.0.1');
+  const p = decodeURIComponent(u.pathname);
+  const html = (t: string) => { res.setHeader('content-type', TIPOS['.html']!); res.end(t); };
+  if (p.startsWith('/api/')) { await panel.atiende(req, res, p, () => lee<Matriz>('matriz.json')); return; }
+  if (p.startsWith('/capturas/')) { sirveArchivo(res, join(r.salida, 'capturas', normalize(p.slice(10)))); return; }
+  if (p.startsWith('/fuentes/')) { sirveArchivo(res, join(o.fuentes, normalize(p.slice(9)))); return; }
+  if (p === '/espera-marca') { html(esperaMarca()); return; }
+  const m = await panel.actual(lee<Matriz>('matriz.json'));
+  const detalle = /^\/pagina\/([^/]+)\/([^/]+)$/.exec(p);
+  if (p === '/') { html(indice(m)); return; }
+  if (detalle) { const f = m.filas.find((x) => x.inquilino === detalle[1] && x.task_id === detalle[2]); if (f) { html(pagina(f)); return; } }
+  if (p === '/aprobar' && req.method === 'POST') { await aprueba(req, res, m, o.persona); return; }
+  if (p.startsWith('/sitios/')) { sirveSitio(res, m, p.slice(7)); return; }
+  res.statusCode = 404;
+  res.end('no encontrado');
+}
 
 export function sirveGaleria(o: OpcionesGaleria): Promise<{ url: string }> {
-  const m = lee<Matriz>('matriz.json');
-  const html = (res: ServerResponse, t: string) => { res.setHeader('content-type', TIPOS['.html']!); res.end(t); };
-  const servidor = createServer((req, res) => {
-    const u = new URL(req.url ?? '/', 'http://127.0.0.1');
-    const p = decodeURIComponent(u.pathname);
-    const detalle = /^\/pagina\/([^/]+)\/([^/]+)$/.exec(p);
-    if (p === '/') { html(res, indice(lee<Matriz>('matriz.json'))); return; }
-    if (p === '/espera-marca') { html(res, esperaMarca()); return; }
-    if (detalle) { const f = m.filas.find((x) => x.inquilino === detalle[1] && x.task_id === detalle[2]); if (f) { html(res, pagina(f)); return; } }
-    if (p === '/aprobar' && req.method === 'POST') { aprueba(req, res, m, o.persona).catch((e: unknown) => { res.statusCode = 500; res.end(String(e)); }); return; }
-    if (p.startsWith('/capturas/')) { sirveArchivo(res, join(r.salida, 'capturas', normalize(p.slice(10)))); return; }
-    if (p.startsWith('/fuentes/')) { sirveArchivo(res, join(o.fuentes, normalize(p.slice(9)))); return; }
-    if (p.startsWith('/sitios/')) { sirveSitio(res, m, p.slice(7)); return; }
-    res.statusCode = 404;
-    res.end('no encontrado');
-  });
-  return new Promise((ok) => { servidor.listen(o.puerto, '127.0.0.1', () => { ok({ url: `http://127.0.0.1:${o.puerto}/` }); }); });
+  const url = `http://127.0.0.1:${o.puerto}`;
+  const panel = creaPanel({ cliente: o.persona, redactor: o.redactor, galeria: url });
+  const servidor = createServer((req, res) => { atiende(req, res, o, panel).catch((e: unknown) => { res.statusCode = 500; res.end(String(e)); }); });
+  return new Promise((ok) => { servidor.listen(o.puerto, '127.0.0.1', () => { ok({ url: `${url}/` }); }); });
 }

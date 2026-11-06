@@ -1,0 +1,38 @@
+{
+  "enchufe": 1,
+  "modulo": "landing-pages",
+  "activo": "TPL-feature-landing-pages",
+  "nombre": "Landing pages",
+  "pantallas": ["/landing-pages", "/landing-pages/nueva"],
+  "ranuras": ["lienzo", "intencion"],
+  "intenciones": [
+    {
+      "id": "landing-pages.abre",
+      "queHace": "Ver las landing pages y en qué estado va cada una.",
+      "ejemplos": [
+        "abre las landing pages",
+        "ver mis landings",
+        "qué páginas de nicho tengo"
+      ],
+      "efecto": "lee",
+      "irreversible": false,
+      "pantalla": "/landing-pages"
+    },
+    {
+      "id": "landing-pages.nueva",
+      "queHace": "Abrir el alta de una landing page nueva.",
+      "ejemplos": [
+        "crea una landing page",
+        "nueva landing page",
+        "quiero una página para un nicho"
+      ],
+      "efecto": "lee",
+      "irreversible": false,
+      "pantalla": "/landing-pages/nueva"
+    }
+  ],
+  "freno": [],
+  "memoria": { "lee": [], "escribe": [] },
+  "sinCapa": "las páginas se piden por A2A al Orquestador y se miran en la galería de tools/landing-nicho; esta vista solo las lista y conversa con él, y la herramienta no la importa",
+  "sale": []
+}

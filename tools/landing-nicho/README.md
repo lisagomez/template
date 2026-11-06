@@ -59,6 +59,9 @@ node servicios/laboratorio.ts   # levanta los tres procesos y sirve la galería 
 node evidencia/matriz.ts        # corre la matriz con modelo real; --plantillas no gasta
 ```
 
+Con la galería arriba, el panel de la app (`/landing-pages`) lista las páginas y pide nuevas: `servicios/panel.ts` conversa con el
+Orquestador, porque los secretos del trío nacen en ese proceso. Ahí el texto sale de plantillas y no gasta. Aprobar sigue en la galería.
+
 Dar de alta un cliente es un archivo en `corpus/`: su marca, sus claims con fuente, sus nichos y su funnel. Un perfil de funnel
 nuevo es un archivo en `datos/perfiles/`, y cada etapa cae en exactamente una de las ocho canónicas.
 

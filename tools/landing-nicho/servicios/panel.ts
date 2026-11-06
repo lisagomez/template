@@ -1,0 +1,226 @@
+/**
+ * El puente del panel de la app. Los secretos del trío nacen al arrancar y solo los tiene este proceso, así que la
+ * app llega aquí, y aquí se conversa con el Orquestador igual que lo haría otro agente por A2A. Crear no es aprobar:
+ * aprobar sigue en «Espera tu clic», con la huella a la vista. Nada de esto sale de 127.0.0.1.
+ */
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { dirname, join } from 'node:path';
+import { z } from 'zod';
+import { LibroDeGasto, listaArchivos, resumen, type Veredicto } from '../../trio/dist/index.js';
+import type { ClienteA2A, VistaTarea } from '../../trio/dist/a2a/index.js';
+import { Expediente, cargaInquilinos, type Especificacion } from '../dist/index.js';
+import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
+import { DATOS, REPO, rutas } from './comun.ts';
+import type { FilaGaleria, Matriz } from './galeria.ts';
+import { capturaPagina, sirveCarpeta } from './medidor.ts';
+
+const texto = (max: number) => z.string().trim().max(max);
+
+export const esquemaPedido = z.strictObject({
+  inquilino: z.string().regex(/^[a-z0-9-]+$/),
+  etapas: z.array(z.enum(['descubre', 'compara', 'decide'])).min(1).max(3),
+  madre: z.boolean(),
+  contexto: z.strictObject({ origen: texto(200), conversion: texto(200), objeciones: z.array(texto(200).min(1)).max(8) }),
+});
+export type PedidoNuevo = z.output<typeof esquemaPedido>;
+
+const esquemaRespuesta = z.strictObject({ texto: texto(200).min(1) });
+
+const sinFunnel = (p: PedidoNuevo) => !p.contexto.origen && !p.contexto.conversion && p.contexto.objeciones.length === 0 && p.etapas.join() === 'descubre';
+
+/** Sin nada del funnel y solo `descubre` va sin contexto: la página neutra, que dice qué le faltó. Otra etapa hay que declararla. */
+export function entradaDe(p: PedidoNuevo): Record<string, unknown> {
+  if (sinFunnel(p)) return { madre: p.madre };
+  const { origen, conversion, objeciones } = p.contexto;
+  const declarado = (etapa: string) => ({ tipo: 'declarado', etapa, ...(origen ? { origen } : {}), ...(conversion ? { conversion } : {}), objeciones });
+  return { madre: p.madre, etapas: p.etapas, contextos: Object.fromEntries(p.etapas.map((e) => [e, declarado(e)])) };
+}
+
+/** Lo que se contesta depende de lo que se espera: sin marca llega una liga o una frase, y lo demás es un «sí» o una corrección. */
+export function respuestaDe(fase: string, respuesta: string): Record<string, unknown> {
+  if (fase !== 'espera_marca') return { respuesta };
+  return /^https?:\/\//i.test(respuesta) ? { liga: respuesta } : { frase: respuesta };
+}
+
+/** Una página pedida aquí puede repetir nicho y etapa de una de la matriz: lleva su lote para no pisarle la captura. */
+export const nombreCaptura = (f: FilaGaleria) => (f.lote ? `${f.lote}--${f.task_id}` : `${f.inquilino}--${f.nicho ?? 'madre'}--${f.etapa}${f.sinContexto ? '--sin-contexto' : ''}`);
+
+/** Qué hace la página, leído de su paquete: con formulario deja datos (Opt-in); sin él lleva a una cita o a WhatsApp (Sales). */
+export const tipoDeHtml = (html: string): 'opt-in' | 'sales' => (/<form[\s>]/.test(html) ? 'opt-in' : 'sales');
+
+/** Una petición de otra página del navegador trae `Origin`; la de la app, servidor a servidor, no. El `Host` frena el rebinding de DNS. */
+export const permitida = (h: IncomingMessage['headers'], galeria: string) => !h.origin && h.host === new URL(galeria).host;
+
+interface Registro { readonly inquilino: string; readonly id: string; readonly contextId: string; readonly sinContexto: boolean }
+interface Traza { fila: { resultado: { worktree: string } | null; veredicto: Veredicto | null } }
+
+export interface OpcionesPanel {
+  readonly cliente: ClienteA2A;
+  /** Lo dice el panel: con plantillas el texto no es de modelo y no se gasta. */
+  readonly redactor: 'modelo' | 'plantillas';
+  readonly galeria: string;
+  readonly datos?: string;
+}
+
+export interface Panel {
+  /** La matriz guardada con el estado vivo del Orquestador y las páginas pedidas desde el panel. */
+  actual(base: Matriz): Promise<Matriz>;
+  atiende(req: IncomingMessage, res: ServerResponse, ruta: string, base: () => Matriz): Promise<void>;
+}
+
+/** `rechazada` también: el Supervisor la devolvió y el Ejecutor puede volver a intentar, con otro paquete. */
+const EN_VUELO = new Set(['recibida', 'en_ejecucion', 'en_revision', 'rechazada']);
+const TOPE_CUERPO = 16_384;
+
+function responde(res: ServerResponse, status: number, cuerpo: unknown): void {
+  res.statusCode = status;
+  res.setHeader('content-type', 'application/json; charset=utf-8');
+  res.end(JSON.stringify(cuerpo));
+}
+
+async function leeJson(req: IncomingMessage): Promise<unknown> {
+  const partes: Buffer[] = [];
+  let largo = 0;
+  for await (const p of req) {
+    largo += (p as Buffer).length;
+    if (largo > TOPE_CUERPO) return null;
+    partes.push(p as Buffer);
+  }
+  try { return JSON.parse(Buffer.concat(partes).toString('utf8')); } catch { return null; }
+}
+
+const pesoDe = (dir: string) => listaArchivos(dir).filter((a) => a.startsWith('sitio/')).reduce((n, a) => n + statSync(join(dir, a)).size, 0);
+
+export function creaPanel(o: OpcionesPanel): Panel {
+  const r = rutas(o.datos ?? DATOS);
+  const expediente = new Expediente(r.expediente);
+  const negocios = cargaInquilinos({ repo: REPO });
+  const archivo = join(r.salida, 'pedidos-del-panel.json');
+  const hechas = new Map<string, FilaGaleria>();
+  const fotos = new Map<string, Promise<void>>();
+  const tipos = new Map<string, 'opt-in' | 'sales'>();
+  const capturas = join(r.salida, 'capturas');
+  const hayCaptura = (f: FilaGaleria) => existsSync(join(capturas, `${nombreCaptura(f)}-escritorio.png`));
+
+  const registrados = (): Registro[] => (existsSync(archivo) ? (JSON.parse(readFileSync(archivo, 'utf8')) as Registro[]) : []);
+  const registra = (s: Registro) => { mkdirSync(dirname(archivo), { recursive: true }); writeFileSync(archivo, JSON.stringify([...registrados(), s], null, 1)); };
+
+  const urlDe = (inquilino: string, taskId: string) => `${o.galeria}/pagina/${inquilino}/${taskId}`;
+  const tituloDe = (inquilino: string, nicho: string | null) => negocios.get(inquilino)?.nichos.find((x) => x.slug === nicho)?.nombre ?? 'Página madre';
+
+  /** Una vez por página. Si la foto falla la card enseña un hueco: una miniatura no detiene nada. */
+  function fotografia(f: FilaGaleria): Promise<void> {
+    if (hayCaptura(f)) return Promise.resolve();
+    const hecha = fotos.get(f.task_id) ?? (async () => {
+      const s = await sirveCarpeta(join(r.volumen, f.worktree!, 'sitio'));
+      try {
+        mkdirSync(capturas, { recursive: true });
+        await capturaPagina(s.url, join(capturas, nombreCaptura(f)));
+      } finally { await s.cierra(); }
+    })().catch(() => undefined);
+    fotos.set(f.task_id, hecha);
+    return hecha;
+  }
+
+  function tipoDe(f: FilaGaleria): 'opt-in' | 'sales' | null {
+    if (!f.worktree) return null;
+    const conocido = tipos.get(f.worktree);
+    if (conocido) return conocido;
+    const pagina = join(r.volumen, f.worktree, 'sitio/index.html');
+    if (!existsSync(pagina)) return null;
+    const tipo = tipoDeHtml(readFileSync(pagina, 'utf8'));
+    tipos.set(f.worktree, tipo);
+    return tipo;
+  }
+
+  function pedidoDe(inquilino: string, v: VistaTarea) {
+    const s = solicitudDe(v);
+    const tareas = s.tareas.map((t) => {
+      const e = expediente.leePedido(inquilino, t.task_id);
+      return { taskId: t.task_id, titulo: tituloDe(inquilino, e?.nicho ?? null), etapa: e?.etapa ?? '', estado: t.estado, motivo: t.motivo, url: urlDe(inquilino, t.task_id) };
+    });
+    return { id: v.id, inquilino, estado: v.estado, fase: s.fase, pregunta: s.pregunta, vistaPrevia: s.vista_previa, rechazo: s.rechazo, tareas };
+  }
+
+  /** La fila de una página pedida aquí. Lo que ya no cambia se guarda; el estado siempre viene del Orquestador. */
+  async function filaDe(s: Registro, t: TareaVista): Promise<FilaGaleria> {
+    const vivo = { estado: t.estado, huella: t.huella, motivo: t.motivo, intentos: t.intentos };
+    const guardada = hechas.get(t.task_id);
+    if (guardada) return { ...guardada, ...vivo };
+    const traza = (await o.cliente.envia(s.inquilino, 'traza', { task_id: t.task_id })).artefactos.traza as unknown as Traza;
+    const worktree = traza.fila.resultado?.worktree ?? null;
+    const dir = worktree ? join(r.volumen, worktree) : null;
+    const archivoSpec = dir ? join(dir, 'revision/especificacion.json') : null;
+    const spec = archivoSpec && existsSync(archivoSpec) ? (JSON.parse(readFileSync(archivoSpec, 'utf8')) as Especificacion) : null;
+    const pedido = expediente.leePedido(s.inquilino, t.task_id);
+    const v = traza.fila.veredicto;
+    const gasto = resumen(new LibroDeGasto(r.gasto).filas().filter((f) => f.task_id === t.task_id && f.inquilino === s.inquilino));
+    const fila: FilaGaleria = {
+      ...vivo, inquilino: s.inquilino, task_id: t.task_id, nicho: pedido?.nicho ?? null, etapa: pedido?.etapa ?? '', ruta: spec?.url.ruta ?? '/', worktree,
+      gates: v?.gates.length ?? 0, gatesPasados: v?.gates.filter((x) => x.estado === 'paso').length ?? 0, costoUsd: gasto.usd, pesoBytes: dir ? pesoDe(dir) : null,
+      naranjaMovilPct: null, naranjaEscritorioPct: null, lcpMs: null, huecos: spec?.huecos ?? [], pendientes: spec?.pendientes ?? [], sinContexto: s.sinContexto, lote: `${s.inquilino}-${s.id.slice(0, 8)}`,
+    };
+    if (spec && !EN_VUELO.has(t.estado)) {
+      hechas.set(t.task_id, fila);
+      await fotografia(fila);
+    }
+    return fila;
+  }
+
+  async function actual(base: Matriz): Promise<Matriz> {
+    const propios = registrados();
+    const leer = async (s: { inquilino: string; id: string }) => ({ s, tareas: await o.cliente.lee(s.inquilino, s.id).then((v) => solicitudDe(v).tareas).catch(() => [] as TareaVista[]) });
+    const vivas = await Promise.all(base.solicitudes.map(leer));
+    const porTarea = new Map(vivas.flatMap(({ s, tareas }) => tareas.map((t) => [`${s.inquilino}/${t.task_id}`, t] as const)));
+    const conEstado = base.filas.map((f) => {
+      const t = porTarea.get(`${f.inquilino}/${f.task_id}`);
+      return t ? { ...f, estado: t.estado, huella: t.huella, motivo: t.motivo, intentos: t.intentos } : f;
+    });
+    const nuevas = await Promise.all((await Promise.all(propios.map(leer))).flatMap(({ s, tareas }) => tareas.map((t) => filaDe(s as Registro, t))));
+    return { ...base, filas: [...conEstado, ...nuevas], solicitudes: [...base.solicitudes, ...propios] };
+  }
+
+  const vistaDeFila = (f: FilaGaleria) => ({
+    inquilino: f.inquilino, negocio: negocios.get(f.inquilino)?.nombre ?? f.inquilino, taskId: f.task_id, titulo: tituloDe(f.inquilino, f.nicho), madre: f.nicho === null, tipo: tipoDe(f),
+    etapa: f.etapa, estado: f.estado, motivo: f.motivo, url: urlDe(f.inquilino, f.task_id), captura: hayCaptura(f) ? `${o.galeria}/capturas/${nombreCaptura(f)}-escritorio.png` : null,
+  });
+
+  async function crea(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const p = esquemaPedido.safeParse(await leeJson(req));
+    if (!p.success) { responde(res, 400, { error: 'El pedido no trae la forma esperada.' }); return; }
+    if (!negocios.has(p.data.inquilino)) { responde(res, 404, { error: 'Ese negocio no está dado de alta.' }); return; }
+    const v = await o.cliente.envia(p.data.inquilino, 'pide', { departamento: 'landing', entrada: entradaDe(p.data) });
+    if (v.estado !== 'rechazada') registra({ inquilino: p.data.inquilino, id: v.id, contextId: v.contextId, sinContexto: sinFunnel(p.data) });
+    responde(res, 201, pedidoDe(p.data.inquilino, v));
+  }
+
+  async function contesta(req: IncomingMessage, res: ServerResponse, inquilino: string, id: string): Promise<void> {
+    const c = esquemaRespuesta.safeParse(await leeJson(req));
+    if (!c.success) { responde(res, 400, { error: 'Escribe una respuesta de hasta 200 caracteres.' }); return; }
+    const antes = await o.cliente.lee(inquilino, id);
+    const entrada = respuestaDe(solicitudDe(antes).fase, c.data.texto);
+    responde(res, 200, pedidoDe(inquilino, await o.cliente.envia(inquilino, 'responde', { entrada }, { taskId: antes.id, contextId: antes.contextId })));
+  }
+
+  async function enruta(req: IncomingMessage, res: ServerResponse, ruta: string, base: () => Matriz): Promise<void> {
+    if (ruta === '/api/panel' && req.method === 'GET') {
+      const m = await actual(base());
+      responde(res, 200, { redactor: o.redactor, negocios: [...negocios.values()].map((n) => ({ slug: n.slug, nombre: n.nombre })), paginas: m.filas.map(vistaDeFila) });
+      return;
+    }
+    if (ruta === '/api/pedidos' && req.method === 'POST') { await crea(req, res); return; }
+    const uno = /^\/api\/pedidos\/([a-z0-9-]+)\/([0-9a-f-]+)$/.exec(ruta);
+    if (uno && req.method === 'GET') { responde(res, 200, pedidoDe(uno[1]!, await o.cliente.lee(uno[1]!, uno[2]!))); return; }
+    if (uno && req.method === 'POST') { await contesta(req, res, uno[1]!, uno[2]!); return; }
+    responde(res, 404, { error: 'no encontrado' });
+  }
+
+  return {
+    actual,
+    async atiende(req, res, ruta, base) {
+      if (!permitida(req.headers, o.galeria)) { responde(res, 403, { error: 'Solo la app de este laboratorio puede pedir aquí.' }); return; }
+      try { await enruta(req, res, ruta, base); } catch (e) { responde(res, 502, { error: e instanceof Error ? e.message : String(e) }); }
+    },
+  };
+}
