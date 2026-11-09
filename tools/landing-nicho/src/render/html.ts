@@ -91,6 +91,31 @@ function cierre(b: DeTipo<'cierre'>, spec: Especificacion): string {
   return `<section class="cierre seccion" id="conversion"><div class="marco cierre__rejilla">${mosaico(b.teselas)}<div class="tarjeta"><h2>${esc(b.titular)}</h2><p class="bajada">${esc(b.bajada)}</p>${accion}${nota}</div></div></section>`;
 }
 
+/** Opciones del render. `marcas` es solo para el lienzo del editor: el paquete que se publica nunca las lleva. */
+export interface OpcionesRender { readonly marcas?: boolean }
+
+/**
+ * Las clases que pide cada ajuste. Solo los valores que cambian algo llevan clase: `izquierda` y el titular `l`
+ * son lo de siempre. El CSS de cada clase lo emite `cssDeAjustes`, y solo el de las que se usan.
+ */
+export function clasesDeAjustes(b: Bloque): string[] {
+  const a = b.ajustes;
+  if (!a) return [];
+  return [
+    a.fondo ? `f-${a.fondo}` : '', a.espacio ? `e-${a.espacio}` : '', a.alineacion === 'centro' ? 'al-centro' : '',
+    a.titular && a.titular !== 'l' ? `tt-${a.titular}` : '', a.columnas ? `col-${a.columnas}` : '',
+  ].filter(Boolean);
+}
+
+/** Cada bloque abre con `<section class="…"`: ahí entran las clases de sus ajustes y, en el lienzo, su marca. */
+function viste(html: string, b: Bloque, i: number, o: OpcionesRender): string {
+  const clases = clasesDeAjustes(b);
+  if (!clases.length && !o.marcas) return html;
+  const extra = clases.length ? ` ${clases.join(' ')}` : '';
+  const marca = o.marcas ? ` data-bloque="${i}" data-tipo="${b.tipo}"` : '';
+  return html.replace(/^<section class="([^"]*)"/, (_, c: string) => `<section class="${c}${extra}"${marca}`);
+}
+
 function bloque(b: Bloque, spec: Especificacion): string {
   switch (b.tipo) {
     case 'hero': return hero(b, spec);
@@ -141,7 +166,8 @@ function pie(spec: Especificacion): string {
   return `<footer class="marco pie">${hermanas}<p>${esc(spec.marca.nombre)}</p>${ficticia}</footer>`;
 }
 
-export function pagina(spec: Especificacion): string {
+export function pagina(spec: Especificacion, o: OpcionesRender = {}): string {
   const clase = `d-${spec.diseno}${abreOscuro(spec.diseno) ? ' oscuro' : ''}`;
-  return `<!doctype html><html lang="es-MX"><head>${cabeza(spec)}</head><body class="${clase}"><a class="saltar" href="#contenido">${esc(FIJOS.saltar)}</a>${cabecera(spec)}<main id="contenido">${spec.bloques.map((b) => bloque(b, spec)).join('')}</main>${pie(spec)}</body></html>\n`;
+  const bloques = spec.bloques.map((b, i) => viste(bloque(b, spec), b, i, o)).join('');
+  return `<!doctype html><html lang="es-MX"><head>${cabeza(spec)}</head><body class="${clase}"><a class="saltar" href="#contenido">${esc(FIJOS.saltar)}</a>${cabecera(spec)}<main id="contenido">${bloques}</main>${pie(spec)}</body></html>\n`;
 }

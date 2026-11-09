@@ -18,6 +18,11 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
 - **Viste la página con uno de cuatro diseños.** Mosaico, portada, video al lado y video al centro cambian la composición y los
   colores de la marca, nunca el texto, y pasan las mismas reglas. Los de video reservan el espacio y lo dejan POR CONFIRMAR.
 - **Le da al Supervisor 27 chequeos** sobre el paquete ya renderizado, medido en un navegador real. Cada uno con su siembra.
+- **Deja editar una página sin regenerarla** (`./editor`, PRP-014). Cada cambio es un parche validado: texto libre que pasa el
+  mismo filtro que el redactor, promesas que se eligen de la lista y no se escriben, bloques que se agregan, quitan y ordenan
+  (la primera pantalla y el cierre no se mueven), figuras, diseño y ajustes de diseño por bloque (fondo, espacio, alineación,
+  tamaño del titular, columnas) de un catálogo cerrado que el render pinta con la marca. Cada parche es una versión: se
+  deshace, se rehace, se vuelve a otra y se comparan dos.
 
 ### Qué no hace
 
@@ -28,6 +33,8 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
 - No incrusta videos de YouTube ni de otra plataforma: cargan rastreadores y la regla `sin_rastreadores` es infirmable. Cómo
   entra el video del negocio (archivo propio en el paquete o liga que sale de la página) está sin decidir.
 - No sabe si una frase libre es una promesa: caza léxico. Lo que se cuele lo ve la persona que aprueba.
+- El editor no toca lo que es dato del negocio: nombre, nichos, precio, acción principal, formulario y aviso se cambian en el
+  inquilino. Tampoco admite colores, tamaños ni fuentes sueltos, ni código: solo valores del catálogo.
 
 ## Casos de uso
 
@@ -35,6 +42,8 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
 - **Una agencia da de alta un cliente**: declara su marca, sus claims y su funnel en un archivo de `corpus/`, sin código.
 - **Una campaña de intención**: la página de `decide` va sin índice ni salidas de más, y fuera del sitemap.
 - **Un negocio sin marca definida**: dice «verde bosque y crema», ve la vista previa y dice que sí.
+- **Una persona corrige una página generada**: cambia un titular, quita un bloque o la pasa a fondo oscuro, sin regenerar y
+  sin poder colar una promesa que no esté en la lista.
 
 ## Requerimientos de infraestructura
 
@@ -73,6 +82,10 @@ nuevo es un archivo en `datos/perfiles/`, y cada etapa cae en exactamente una de
 Lo que no se puede apagar con firma está marcado `infirmable` en `reglas/landing.json` y además lo exige el código: claims,
 prueba, patrones oscuros y datos del visitante dañarían a quien no firmó.
 
+Editar (`@tu-scope/landing-nicho/editor`): `aplicaParche(spec, { inquilino, autor }, parche)` devuelve la especificación nueva o
+el motivo del rechazo; `edita`, `deshaz`, `rehaz` y `vuelveA` llevan el historial, y `ranurasDe(spec)` lista lo editable. El
+lienzo es `renderiza(spec, recursos, { marcas: true })`: el mismo paquete con `data-bloque`, que nunca se aprueba ni se publica.
+
 ## Pruebas
 
 ```bash
@@ -80,3 +93,5 @@ npm run prueba:tools -- landing-nicho
 ```
 
 Las siembras con navegador real están en `evidencia/siembras-navegador.ts`: no van en `prueba:tools` porque piden Chromium.
+Los ajustes de diseño del editor se miden igual en `evidencia/ajustes-navegador.ts` (5 páginas × 4 diseños × ajustes extremos y
+compactos; 40 de 40 aprobadas el 2026-11-09).

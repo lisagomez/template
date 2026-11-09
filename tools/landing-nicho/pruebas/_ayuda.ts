@@ -40,12 +40,17 @@ export interface Escena {
 
 /** Un paquete en un volumen, con su expediente al día. */
 export async function escena(slug: string, nichoSlug: string | null, etapa: Etapa, trucos: Copy = {}, diseno?: Diseno): Promise<Escena> {
+  return escenaDe(await especificacion(slug, nichoSlug, etapa, trucos, diseno));
+}
+
+/** La escena de una especificación ya hecha: la que sale del editor, por ejemplo. */
+export function escenaDe(spec: Especificacion): Escena {
+  const { inquilino: slug, nicho: nichoSlug, etapa } = spec;
   const raiz = temporal();
   const volumen = join(raiz, 'volumen');
   const rel = `${slug}/t1/intento-1`;
   const dir = join(volumen, rel);
   mkdirSync(dir, { recursive: true });
-  const spec = await especificacion(slug, nichoSlug, etapa, trucos, diseno);
   escribePaquete(dir, renderiza(spec, leeRecursos(spec, REPO)));
   const rutaExpediente = join(raiz, 'expediente');
   const expediente = new Expediente(rutaExpediente);

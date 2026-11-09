@@ -1,0 +1,247 @@
+# PRP-014: Editor visual de landings
+
+> **Estado**: APROBADO (2026-11-08, con bloques + ajustes de diseño + sección libre + guardar como bloque) → EN PROGRESO
+> **Fecha**: 2026-11-08
+> **Proyecto**: template · rama `landing/editor-visual` (sobre `landing/trio-nicho`)
+> **Origen**: investigación de ClickFunnels (2026-11-08) + PRP-001 del repo `analisis`, aprobado allá y movido aquí.
+> Decisión del laboratorio del mismo día: **una sola base con el generador de landings** (goal `docs/goals/landing-nicho.md`).
+
+---
+
+## Objetivo
+
+Que una persona del equipo abra cualquier landing (generada por el trío o creada desde cero), la ajuste visualmente
+viendo exactamente el paquete que se va a publicar, la mande revisar con los 27 chequeos, la apruebe por huella y, con
+los gates humanos cerrados, la publique en un dominio propio con un formulario que capture contactos con consentimiento.
+
+## Por Qué
+
+| Problema | Solución |
+|----------|----------|
+| Las landings del trío solo se pueden aprobar o rechazar; corregir una frase obliga a regenerar | Editor sobre la misma especificación: se corrige lo puntual y el resto queda igual |
+| Crear una landing a mano exige saber del formato interno | Editor visual con biblioteca de bloques, cuatro diseños y vista móvil/escritorio |
+| Lo editado a mano podría colar promesas, cifras o patrones oscuros | Cada edición pasa por el mismo esquema, el mismo filtro y el mismo Supervisor que lo generado |
+| Hoy nada se publica ni captura contactos | Publicación del paquete aprobado en dominio propio y formulario con consentimiento, tras C3 y AISIA firmadas |
+
+**Valor de negocio**: Turno 25 (la casa) lanza y ajusta sus landings sin depender de regenerar ni de código, y el mismo
+editor sirve después para los inquilinos de marca blanca.
+
+## Qué
+
+**CDC aplicable**: **no** en las fases 1 a 7. Se reusa la clase `redaccion-de-marketing` de
+`.claude/routing-modelos.json`, ya asignada al departamento de landings. Si se pidiera una clase propia del editor, sería
+un CDC aparte. Las fases 8 y 9 no son CDC: son **gates humanos C3 + C4**.
+
+### Criterios de Éxito
+- [ ] El lienzo del editor muestra el paquete que produce el render (no una imitación). La huella del paquete publicado es idéntica a la de la versión aprobada en el editor
+- [ ] Ninguna edición manual puede crear una promesa fuera de la lista aprobada del inquilino: las ranuras de promesa solo se eligen de la lista, y las libres pasan el mismo filtro léxico que el redactor (siembra por cada vía)
+- [ ] Cada cambio es una versión: se puede deshacer, comparar con otra y volver. Editar después de aprobar revoca la aprobación
+- [ ] Una persona sin conocimientos técnicos ajusta una landing de Turno 25 (texto, orden de bloques, diseño, acción) y la deja aprobada en menos de 10 minutos
+- [ ] Mejorar el diseño no exige código: cada bloque tiene ajustes (variante, fondo, espacio, alineación, tamaño de titular) y la sección libre permite componer filas, columnas y elementos, siempre con colores, tipografías y escalas de la marca; una sección lograda se guarda como bloque reutilizable
+- [ ] El Supervisor corre desde el editor y cada hallazgo apunta al bloque que lo causó
+- [ ] (Tras firma C3 + AISIA) Un envío del formulario publicado registra el contacto con su consentimiento y su origen, sin `service_role`; los contactos se exportan a CSV y se pueden borrar a petición
+- [ ] (Tras gate humano) La landing aprobada abre en el dominio propio con HTTPS, y un dominio no registrado no obtiene certificado
+
+### Comportamiento Esperado (Happy Path)
+1. En **Landing pages** la persona abre una landing de la galería, o pulsa **Nueva**: elige etapa y diseño (plantilla), duplica una existente o pide al trío que la genere.
+2. El editor abre la página tal como se publicará. Al hacer clic en un bloque, el panel lateral muestra sus ranuras. Edita el texto libre, elige la promesa de la lista aprobada, reordena bloques arrastrándolos, agrega uno de la biblioteca, cambia el diseño o la acción principal y mira la vista celular.
+3. Todo se guarda solo como versión. Lo que falta queda marcado **POR CONFIRMAR**.
+4. Pulsa **Revisar**: el Supervisor juzga el paquete renderizado y los hallazgos aparecen sobre los bloques. Corrige, revisa de nuevo y **aprueba** la huella.
+5. Con C3 y AISIA firmadas, **Publicar** sube ese paquete exacto a su dominio. Un visitante deja su correo aceptando el aviso: queda el contacto con su consentimiento y su origen, y el equipo lo ve en **Contactos**.
+
+---
+
+## Contexto
+
+### Lo que ya existe (rama `landing/trio-nicho`, 7 commits, sin PR)
+- `tools/landing-nicho`: contratos Zod (`esquemaEspecificacion`, `esquemaBloque` con `hero`, `casos`, `objeciones`, `respaldo`, `precio`, `oferta`, `indice` y `cierre`), resolutor de marca con reglas duras, lector de contexto, redactor atado a la lista de promesas, generador nicho × etapa, **render determinista a paquete estático** (sin JS, sin terceros, con CSP), **cuatro diseños** (mosaico, portada, video al lado, video al centro) y **27 chequeos** del Supervisor con su siembra. 144 pruebas en verde (2026-11-08).
+- `tools/trio`: Orquestador, Ejecutor y Supervisor por A2A, con el estado protegido por RLS.
+- `src/features/landing-pages` + `src/app/(main)/landing-pages` + `src/app/api/landing-pages/[inquilino]/[id]`: vista del panel con categorías, cards, nueva landing con boceto del diseño. Hoy guarda en archivos (`servicios/panel.ts`).
+- Reúso disponible: `tools/pymes-marketing/aprobacion` (huella SHA-256, revoca al editar), `./visibilidad` (robots con rastreadores de IA, llms.txt, JSON-LD) y el patrón de `tools/estudio-dashboards` (especificación declarativa, parches validados contra el catálogo y versiones).
+- **Pendiente del laboratorio**: el veredicto de la parada (`docs/goals/landing-nicho-parada.md`). Este PRP no depende de la corrida 2 ni la empieza.
+
+### Qué se toma de ClickFunnels y qué no (observado el 2026-11-08)
+| Observado | Se toma | No se toma |
+|---|---|---|
+| Página = árbol JSON con tipos versionados y orden por fractional index | Especificación declarativa versionada (ya existe, con `version: 1`) y orden estable de bloques. El árbol Fila → Columna → Elemento entra **dentro** de un bloque `libre` | Estilos al píxel (hex, px y fuentes sueltas) y código personalizado: rompen las reglas duras de marca y abren la puerta a scripts y rastreadores (infirmable) |
+| Bloques guardados y biblioteca de secciones | "Guardar como bloque" por inquilino | — |
+| Guardar = publicar al instante | — | **Nunca.** Borrador, revisión, aprobación por huella y publicación son pasos distintos |
+| Lienzo en iframe y CSS compilado por nodo | Lienzo en iframe con el paquete real del render | Un segundo render solo para el editor |
+| Estilos por referencia a una guía (paleta, presets de botón) | Marca del inquilino y diseños: el editor no expone colores sueltos | — |
+| Permisos de rastreadores por separado (buscadores, entrenamiento, búsqueda IA, asistentes) | Ajuste por landing, con `./visibilidad` | — |
+| Formulario hacia la misma URL con UTM e id de visitante | UTM de la URL de llegada | Id de visitante persistente ni rastreadores: la regla `sin_rastreadores` es infirmable |
+
+### Arquitectura Propuesta
+```
+tools/landing-nicho/src/editor/        # núcleo sin React/Next/Supabase (subpath ./editor)
+├── parches.ts       # operaciones: mover/agregar/quitar bloque, editar ranura libre, elegir promesa,
+│                    #   diseño, acción, imagen, ajustes de diseño por bloque — validadas con Zod
+│                    #   y con procedencia actualizada
+├── ajustes.ts       # catálogo de ajustes por tipo de bloque (variante, fondo, espacio, alineación,
+│                    #   tamaño de titular): valores cerrados que el render traduce a tokens de marca
+├── libre.ts         # (fase 4) bloque `libre`: filas → columnas → elementos, estilos solo por token
+├── filtro.ts        # el filtro léxico del redactor aplicado a ranuras libres editadas a mano
+├── versiones.ts     # puerto de versiones: deshacer, comparar, volver, fijar aprobada
+└── marcas.ts        # opción del render para el lienzo (data-bloque/data-ranura); nunca en el paquete publicado
+tools/landing-nicho/src/almacen/       # puerto + adaptador de archivo (laboratorio) + adaptador Supabase
+src/features/landing-pages/
+├── components/editor/   # lienzo (iframe srcdoc), panel de ranuras, biblioteca, arrastre, barra
+├── store/               # Zustand: versión actual, selección, historial
+└── services/            # acciones de servidor: guardar parche, revisar, aprobar, publicar
+src/features/landing-pages/contactos/  # (fase 8) listado, export CSV, borrado a petición
+```
+
+**Decisiones clave**
+1. **Un solo render.** El lienzo es el `srcdoc` del paquete que produce `render/paquete.ts`, más marcas de selección que solo existen en modo editor. La huella se calcula siempre sin marcas.
+2. **El overlay vive en el documento padre.** La CSP del paquete bloquea scripts dentro del iframe; el editor escucha el DOM del `srcdoc` (mismo origen) desde fuera, sin inyectar código.
+3. **Edición = parches**, como en estudio-dashboards. Un parche inválido para el esquema o el catálogo se rechaza entero, y cada parche aceptado es una versión.
+4. **Las promesas se eligen, no se escriben.** Las ranuras de promesa muestran la lista aprobada del inquilino; el texto libre pasa el filtro y queda con procedencia `libre` y la persona que lo editó.
+4b. **Libertad de composición, no de materiales.** Ajustes y sección libre eligen entre valores cerrados (paleta, escala tipográfica, escala de espacios, tonos) que el render resuelve con la marca del inquilino. Así una regla dura de marca y el contraste se siguen cumpliendo por construcción, y el Supervisor juzga igual lo compuesto a mano porque mide el paquete ya renderizado.
+5. **Sin `service_role` en ninguna superficie** (C7): el panel usa la sesión del usuario y RLS por membresía al inquilino; el formulario público escribe con un rol dedicado sin bypass de RLS (precedente: propuesta de clínica dental), y las páginas publicadas son archivos estáticos que no leen la base.
+
+### Modelo de Datos
+```sql
+-- Prefijo lp_. Idempotentes (prueba:migraciones las aplica dos veces), RLS en todas, ninguna política para anon,
+-- helpers en esquema privado con search_path fijo (patrón sgi_privado).
+create table if not exists public.lp_inquilino (
+  slug text primary key, nombre text not null, creado_en timestamptz not null default now());
+create table if not exists public.lp_membresia (
+  inquilino text not null references public.lp_inquilino(slug) on delete cascade,
+  usuario uuid not null references auth.users(id) on delete cascade,
+  rol text not null check (rol in ('dueno','editor')), primary key (inquilino, usuario));
+create table if not exists public.lp_landing (
+  id uuid primary key default gen_random_uuid(),
+  inquilino text not null references public.lp_inquilino(slug) on delete cascade,
+  ruta text not null, version_actual int not null default 1,
+  version_aprobada int, huella_aprobada text, aprobada_por uuid references auth.users(id), aprobada_en timestamptz,
+  creado_en timestamptz not null default now(), unique (inquilino, ruta));
+create table if not exists public.lp_version (               -- cada parche aceptado
+  landing uuid not null references public.lp_landing(id) on delete cascade,
+  numero int not null, especificacion jsonb not null, parche jsonb, autor uuid references auth.users(id),
+  creado_en timestamptz not null default now(), primary key (landing, numero));
+create table if not exists public.lp_bloque_guardado (     -- fase 4: "guardar como bloque"
+  id uuid primary key default gen_random_uuid(),
+  inquilino text not null references public.lp_inquilino(slug) on delete cascade,
+  nombre text not null, bloque jsonb not null, autor uuid references auth.users(id),
+  creado_en timestamptz not null default now());
+-- Fase 8 (tras firma): lp_contacto, lp_envio (con utm), lp_consentimiento (append-only, revocable)
+-- Fase 9 (tras gate): lp_dominio (hostname único, estado de verificación)
+-- Políticas: using ((select lp_privado.lp_es_miembro(inquilino))) para authenticated; revoke all from anon.
+```
+Las tablas entran al inventario de respaldo del contrato del producto (§4) en la misma fase que las crea.
+
+---
+
+## Gobernanza
+
+### Modelo de amenazas (C3) — *¿quién nos ataca?*
+- **Activos**: la especificación aprobada (lo que se publica en nombre del inquilino), la lista de promesas, los contactos capturados.
+- **Fronteras**: el panel (sesión), el redactor (salida de modelo), el formulario público (internet, sin sesión) y los dominios propios (TLS bajo demanda).
+- **Atacantes relevantes**: O1 (inyección vía texto de la marca o del contexto hacia el redactor), O3 (fatiga de aprobación: aprobar sin mirar), O4 (bots contra el formulario y emisión de certificados para dominios ajenos), O6 (cuenta del panel comprometida que publica).
+- **Controles**: la aprobación es por huella y se revoca al editar; publicar exige una aprobación vigente; el formulario tiene límite por IP y honeypot, y el TLS bajo demanda pregunta a una lista de dominios registrados. **Abierto a propósito hasta la fase 8**: el documento C3 formal, que se redacta y firma ahí.
+
+### Evaluación de impacto / AISIA (C4) — *¿a quién dañamos sin atacante?*
+- **Partes afectadas**: el visitante de la landing, que no firmó nada, y el inquilino, cuya marca habla.
+- **Daño posible**: una promesa falsa o un patrón oscuro publicado; datos del visitante guardados sin aviso, sin propósito claro o sin forma de borrarlos.
+- **Reversibilidad**: despublicar y volver a una versión es inmediato. Los contactos se borran a petición y el consentimiento se puede revocar.
+- **Decisión**: **mitigar**. Los chequeos infirmables (promesas, patrones oscuros, privacidad) se aplican igual a lo editado a mano. Formulario y publicación quedan detrás de C3 + AISIA firmadas por el laboratorio, con aviso de privacidad real (no POR CONFIRMAR) y retención declarada en el manifiesto del producto.
+
+---
+
+## Blueprint (Assembly Line)
+
+> Solo FASES. Las subtareas se generan al entrar a cada una (mapear contexto → generar subtareas → ejecutar).
+
+### Fase 1: Núcleo de edición
+**Objetivo**: parches validados sobre la especificación (bloques, ranuras libres, promesas de la lista, diseño, acción, imágenes y **ajustes de diseño por bloque** con valores cerrados que el render traduce a tokens de marca), con procedencia actualizada, filtro léxico en lo editado a mano, versiones y marcas del lienzo fuera del paquete publicado.
+**Validación**: pruebas y siembras en `tools/landing-nicho`: una promesa escrita a mano se rechaza, una cifra en una ranura libre se rechaza, un ajuste fuera del catálogo se rechaza, y la misma especificación da la misma huella con y sin pasar por el editor (una especificación sin ajustes se renderiza igual que antes).
+**✅ Cerrada el 2026-11-09.** `tools/landing-nicho/src/editor/` (subpath `./editor`): 12 parches, ranuras por clase, catálogo de ajustes, contenido de bloques nuevos, versiones con deshacer/rehacer/volver/comparar y puerto en memoria. Render: clases de ajuste solo si existen (`render/ajustes.ts` emite solo el CSS usado) y marcas `data-bloque` solo con `{ marcas: true }`. Pruebas: 158/158 (14 nuevas en `pruebas/editor.ts`, con siembras juzgadas por el Supervisor real). Navegador: `evidencia/ajustes-navegador.ts`, 40/40 páginas aprobadas en Chromium con ajustes extremos y compactos. `npm run typecheck`, inventario, READMEs y gobernanza en verde.
+Decisiones tomadas al mapear: la acción principal (texto y destino) sigue siendo dato del negocio y no se edita en la página, porque el formulario repite su etiqueta; "imagen" en esta fase es la figura del catálogo (las imágenes del cliente con licencia necesitan render propio y entran con el lienzo); `acento` no es fondo de sección; los textos de un bloque nuevo nacen POR CONFIRMAR con su pendiente.
+
+### Fase 2: Almacén de landings
+**Objetivo**: puerto de almacén con adaptador de archivo (laboratorio, lo de hoy) y adaptador Supabase (`lp_*` con RLS por membresía y sin `service_role`); el panel actual pasa a usarlo sin cambiar lo que muestra.
+**Validación**: `npm run prueba:migraciones` en verde (idempotencia, RLS, sin SECURITY DEFINER expuesto); un usuario de otro inquilino no ve ni edita la landing; inventario y contrato del producto al día.
+
+### Fase 3: Editor visual
+**Objetivo**: pantalla del editor en el panel: lienzo con el paquete real, selección por clic, panel de ranuras, biblioteca de bloques, arrastrar para reordenar, selector de diseño y acción, vista móvil/escritorio, deshacer/rehacer y autoguardado con control de versión.
+**Validación**: E2E con Playwright: abrir una landing de Turno 25 → cambiar un titular → mover un bloque → recargar (persiste) → deshacer; capturas móvil y escritorio.
+
+### Fase 4: Sección libre y "guardar como bloque"
+**Objetivo**: bloque `libre` con filas → columnas → elementos (titular, texto, imagen, botón, lista, espacio), estilos solo por token de marca, editable en el lienzo; los textos llevan procedencia y filtro como cualquier ranura, y un botón cuenta como acción para el chequeo de conversión. Además, guardar cualquier bloque en la biblioteca del inquilino y reusarlo.
+**Validación**: siembras: un color o tamaño fuera de escala se rechaza, una promesa escrita a mano dentro de la sección libre se rechaza, un segundo CTA principal compuesto a mano queda en rojo en el Supervisor; un bloque guardado se inserta en otra landing con la misma huella de sección.
+
+### Fase 5: Revisión y aprobación en el editor
+**Objetivo**: correr el Supervisor sobre la versión actual desde el editor, ubicar cada hallazgo en su bloque, mostrar lo POR CONFIRMAR, aprobar la huella y revocarla al editar.
+**Validación**: una siembra por familia de chequeo, hecha desde el editor, queda en rojo y señalada en su bloque; aprobar y luego editar deja la aprobación revocada.
+
+### Fase 6: IA desde el editor
+**Objetivo**: pedir al trío una landing (nicho × etapa) y "reescribir este bloque" solo en ranuras libres, atado a la lista de promesas, con gasto registrado y tope (clase `redaccion-de-marketing`).
+**Validación**: generar y reescribir con modelo real o, sin saldo, con el motor determinista; una salida con promesa inventada se rechaza; el gasto queda en la contabilidad, con coste `null` si falta el uso.
+
+### Fase 7: Plantillas
+**Objetivo**: crear desde etapa + diseño (anatomía por etapa), duplicar una landing y usar las páginas de Turno 25 como set inicial.
+**Validación**: crear desde cada etapa y diseño da una especificación válida que el Supervisor puede juzgar.
+
+### Fase 8: Formularios y contactos — GATE HUMANO (C3 + AISIA)
+**Objetivo**: redactar C3, AISIA, el aviso de privacidad y la retención del manifiesto para que el laboratorio los firme. Después: endpoint público del formulario con rol dedicado sin bypass de RLS, consentimiento append-only, límite anti-bots, UTM, y en el panel la lista de contactos con export CSV y borrado a petición.
+**Validación**: sin firma la fase no pasa de los borradores. Con firma: un envío crea contacto y consentimiento, un envío masivo se corta, el borrado elimina el contacto, y no hay `service_role` en la ruta (verificable en código).
+
+### Fase 9: Publicación y dominio propio — GATE HUMANO
+**Objetivo**: publicar el paquete aprobado (huella verificada al copiarlo) como archivos estáticos servidos por Caddy, dominios propios con TLS bajo demanda que pregunta a la lista registrada, robots y sitemap por dominio, despublicar y volver a la versión anterior.
+**Validación**: en un dominio de prueba la página abre con HTTPS y su huella coincide con la aprobada; un dominio no registrado no obtiene certificado; despublicar la retira.
+
+### Fase 10: Validación Final
+**Objetivo**: sistema funcionando de punta a punta.
+**Validación**:
+- [ ] `npm run validate` pasa (typecheck + build + verificador de gobernanza)
+- [ ] `npm --prefix tools/landing-nicho run prueba` en verde, con las siembras nuevas
+- [ ] Playwright: generar → editar → revisar → aprobar → (con gates) publicar → enviar formulario → ver contacto
+- [ ] Criterios de éxito cumplidos
+
+---
+
+## Fuera de alcance
+Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código personalizado, medición de conversión y pruebas A/B (corrida 2 del goal), cobros/checkout, embudos de varios pasos, popups, colaboración en tiempo real y videos de plataformas con rastreadores.
+
+---
+
+## 🧠 Aprendizajes (Self-Annealing / Neural Network)
+
+> Esta sección CRECE con cada error encontrado durante la implementación.
+
+### 2026-11-09: el typecheck de la raíz también compila las pruebas y la evidencia de `tools/`
+- **Error**: `npm --prefix tools/landing-nicho run prueba` pasaba, pero `npm run typecheck` de la raíz falló en `pruebas/editor.ts` (estrechar el tipo de `s.bloques[i]` repitiendo el índice no funciona) y en `evidencia/` (el hallazgo trae `evidencia`, no `detalle`).
+- **Fix**: guardar el bloque en una variable antes de estrechar por `tipo`; usar los campos del tipo `Hallazgo` del trío.
+- **Aplicar en**: toda prueba o script nuevo de `tools/*`: correr también el typecheck de la raíz, no solo la suite de la herramienta.
+
+### 2026-11-09: un PRP nuevo cambia el inventario
+- **Error**: `verifica:inventario` marcó `INVENTARIO.md` divergente tras crear este PRP (TPL-especificaciones pasa de 78 a 79 unidades).
+- **Fix**: `npm run inventario:vista` y versionar el `INVENTARIO.md` regenerado junto con el PRP.
+- **Aplicar en**: cualquier archivo nuevo bajo una fuente del inventario (PRPs, specs, goals, migraciones).
+
+---
+
+## Gotchas
+
+- [ ] Las marcas del lienzo (`data-bloque`, `data-ranura`) jamás llegan al paquete publicado: la huella se calcula sin ellas, con una prueba que lo demuestre
+- [ ] La CSP del paquete bloquea scripts dentro del iframe; el overlay va en el documento padre (el `srcdoc` es del mismo origen)
+- [ ] Caddy manda `X-Frame-Options SAMEORIGIN`; el lienzo usa `srcdoc`, no una URL de otro origen
+- [ ] Las migraciones se aplican a mano y dos veces: `if not exists`, sin datos destructivos, `search_path` fijo en cada función
+- [ ] `prueba:migraciones` rechaza un SECURITY DEFINER en `public` ejecutable por anon o authenticated: los helpers van en `lp_privado`
+- [ ] El Supervisor mide en Chromium: sin navegador, sus gates quedan `no_ejecutable`, que es rechazo y no "pasó"
+- [ ] OpenRouter tenía US$0.21 de saldo el 2026-11-05: sin recarga, la fase 6 se valida con el motor determinista y lo dice
+- [ ] `NEXT_PUBLIC_*` se inlinea en build; Tailwind 3.4 con `@tailwind` y `tailwind-merge@^2` (aprendizajes-stack)
+- [ ] Un hallazgo que pide a una persona (giro regulado) no se puede cerrar desde el editor: escala
+
+## Anti-Patrones
+
+- NO crear nuevos patrones si los existentes funcionan
+- NO ignorar errores de TypeScript
+- NO hardcodear valores (usar constantes)
+- NO omitir validación Zod en inputs de usuario
+- NO tener un render del editor distinto del de publicación
+- NO ofrecer un interruptor para saltarse un chequeo infirmable "porque lo editó una persona"
+
+---
+
+*PRP pendiente aprobación. No se ha modificado código.*

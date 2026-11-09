@@ -10,6 +10,8 @@
  * Los límites de palabra son Unicode a propósito: el `\b` de JavaScript no ve la «ú» y dejaba pasar
  * «único». Lo cazó una siembra.
  */
+import type { Inquilino } from '../contratos.js';
+
 export type TipoViolacion = 'cifra' | 'plazo' | 'garantia' | 'comparativo' | 'superlativo' | 'promesa-implicita' | 'estado-del-producto' | 'prohibido';
 
 export interface Violacion { readonly tipo: TipoViolacion; readonly fragmento: string }
@@ -42,4 +44,13 @@ export function revisaLibre(texto: string, prohibidas: readonly string[] = []): 
     if (texto.toLowerCase().includes(p.toLowerCase())) salida.push({ tipo: 'prohibido', fragmento: p });
   }
   return salida;
+}
+
+/**
+ * El nombre de la marca y el vocabulario declarado del nicho pueden traer cifra («Turno 25», «GS1-128»): no son
+ * datos, y se quitan antes de juzgar. Lo usan el Supervisor y el editor, con la misma lista.
+ */
+export function quitaVocabulario(texto: string, inq: Pick<Inquilino, 'nombre' | 'nichos'>, nombreMarca: string | null): string {
+  const palabras = [nombreMarca ?? inq.nombre, ...inq.nichos.flatMap((n) => [n.nombre, ...n.mosaico])].sort((a, b) => b.length - a.length);
+  return palabras.reduce((t, w) => t.split(w).join(' '), texto);
 }

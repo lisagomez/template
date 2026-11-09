@@ -114,15 +114,37 @@ const esquemaFormulario = z.strictObject({
 
 const esquemaTesela = z.strictObject({ etiqueta: texto, figura: z.enum(FIGURAS), tono: z.enum(['sutil', 'superficie', 'inverso', 'acento']), alto: z.enum(['s', 'm', 'l']) });
 
+/**
+ * Ajustes de diseño de un bloque: valores cerrados que el render traduce a tokens de la marca. Nunca un color,
+ * un tamaño o una fuente sueltos: así una regla dura de la marca y el contraste se cumplen por construcción, y el
+ * Supervisor sigue midiendo el paquete ya renderizado. Qué ajuste admite cada tipo lo dice `editor/ajustes.ts`.
+ * Ausente es «como lo dejó el generador»: una especificación sin ajustes se renderiza igual que antes.
+ */
+export const FONDOS = ['base', 'superficie', 'sutil', 'inverso'] as const;
+export const ESPACIOS = ['s', 'm', 'l'] as const;
+export const ALINEACIONES = ['izquierda', 'centro'] as const;
+export const TAMANOS_TITULAR = ['m', 'l', 'xl'] as const;
+export const COLUMNAS = [1, 2, 3] as const;
+
+export const esquemaAjustes = z.strictObject({
+  fondo: z.enum(FONDOS).optional(),
+  espacio: z.enum(ESPACIOS).optional(),
+  alineacion: z.enum(ALINEACIONES).optional(),
+  titular: z.enum(TAMANOS_TITULAR).optional(),
+  columnas: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+});
+export type Ajustes = z.output<typeof esquemaAjustes>;
+const ajustes = esquemaAjustes.optional();
+
 export const esquemaBloque = z.discriminatedUnion('tipo', [
-  z.strictObject({ tipo: z.literal('hero'), etiqueta: texto, titular: texto, bajada: texto, promesa: z.string().nullable(), respaldo: z.string().nullable(), teselas: z.array(esquemaTesela) }),
-  z.strictObject({ tipo: z.literal('casos'), titular: texto, items: z.array(z.strictObject({ titulo: texto, detalle: texto, promesa: texto, respaldo: z.string().nullable(), figura: z.enum(FIGURAS), etiquetas: z.array(texto) })) }),
-  z.strictObject({ tipo: z.literal('objeciones'), titular: texto, items: z.array(z.strictObject({ pregunta: texto, respuesta: texto })) }),
-  z.strictObject({ tipo: z.literal('respaldo'), titular: texto, bajada: texto, items: z.array(z.strictObject({ promesa: texto, respaldo: texto })) }),
-  z.strictObject({ tipo: z.literal('precio'), titular: texto, texto, confirmado: z.boolean() }),
-  z.strictObject({ tipo: z.literal('oferta'), items: z.array(texto) }),
-  z.strictObject({ tipo: z.literal('indice'), titular: texto, items: z.array(z.strictObject({ nombre: texto, titulo: texto, ruta: texto, figura: z.enum(FIGURAS) })) }),
-  z.strictObject({ tipo: z.literal('cierre'), titular: texto, bajada: texto, teselas: z.array(esquemaTesela), formulario: esquemaFormulario.nullable(), nota: z.string().nullable() }),
+  z.strictObject({ tipo: z.literal('hero'), etiqueta: texto, titular: texto, bajada: texto, promesa: z.string().nullable(), respaldo: z.string().nullable(), teselas: z.array(esquemaTesela), ajustes }),
+  z.strictObject({ tipo: z.literal('casos'), titular: texto, items: z.array(z.strictObject({ titulo: texto, detalle: texto, promesa: texto, respaldo: z.string().nullable(), figura: z.enum(FIGURAS), etiquetas: z.array(texto) })), ajustes }),
+  z.strictObject({ tipo: z.literal('objeciones'), titular: texto, items: z.array(z.strictObject({ pregunta: texto, respuesta: texto })), ajustes }),
+  z.strictObject({ tipo: z.literal('respaldo'), titular: texto, bajada: texto, items: z.array(z.strictObject({ promesa: texto, respaldo: texto })), ajustes }),
+  z.strictObject({ tipo: z.literal('precio'), titular: texto, texto, confirmado: z.boolean(), ajustes }),
+  z.strictObject({ tipo: z.literal('oferta'), items: z.array(texto), ajustes }),
+  z.strictObject({ tipo: z.literal('indice'), titular: texto, items: z.array(z.strictObject({ nombre: texto, titulo: texto, ruta: texto, figura: z.enum(FIGURAS) })), ajustes }),
+  z.strictObject({ tipo: z.literal('cierre'), titular: texto, bajada: texto, teselas: z.array(esquemaTesela), formulario: esquemaFormulario.nullable(), nota: z.string().nullable(), ajustes }),
 ]);
 export type Bloque = z.output<typeof esquemaBloque>;
 export type Tesela = z.output<typeof esquemaTesela>;

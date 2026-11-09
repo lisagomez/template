@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Especificacion } from '../contratos.js';
 import { hojaDeEstilo } from './css.js';
-import { pagina } from './html.js';
+import { pagina, type OpcionesRender } from './html.js';
 
 export type Archivos = ReadonlyMap<string, string | Uint8Array>;
 
@@ -16,11 +16,14 @@ function sitemap(spec: Especificacion): string {
 
 const robots = (spec: Especificacion) => `User-agent: *\nAllow: /\nSitemap: ${spec.seo.sitemap[0]?.replace(/\/$/, '')}/sitemap.xml\n`;
 
-/** Renderiza a memoria. `recursos` son los bytes de las fuentes, ya leídos: esto no toca el disco. */
-export function renderiza(spec: Especificacion, recursos: Readonly<Record<string, Uint8Array>> = {}): Archivos {
+/**
+ * Renderiza a memoria. `recursos` son los bytes de las fuentes, ya leídos: esto no toca el disco.
+ * Con `marcas` es la vista del lienzo del editor y no un paquete: no se aprueba ni se publica.
+ */
+export function renderiza(spec: Especificacion, recursos: Readonly<Record<string, Uint8Array>> = {}, o: OpcionesRender = {}): Archivos {
   const a = new Map<string, string | Uint8Array>([
-    ['sitio/index.html', pagina(spec)],
-    ['sitio/estilos.css', hojaDeEstilo(spec.marca, spec.diseno)],
+    ['sitio/index.html', pagina(spec, o)],
+    ['sitio/estilos.css', hojaDeEstilo(spec.marca, spec.diseno, spec.bloques)],
     ['sitio/robots.txt', robots(spec)],
     ['sitio/sitemap.xml', sitemap(spec)],
     ['revision/especificacion.json', `${JSON.stringify(spec, null, 1)}\n`],

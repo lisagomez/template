@@ -4,22 +4,15 @@
  * no de la etiqueta que le puso el Ejecutor: mentir en la procedencia no abre el filtro.
  */
 import type { Chequeo, SalidaChequeo } from '../../../trio/dist/index.js';
-import { revisaLibre } from '../redactor/filtro.js';
+import { quitaVocabulario, revisaLibre } from '../redactor/filtro.js';
 import { ARCHIVO_HTML, hallazgo, leePaquete, permitidos, textosLegibles, type Paquete } from './lector.js';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const sale = (hallazgos: SalidaChequeo['hallazgos'], paso: string): SalidaChequeo => ({ hallazgos, evidencia: hallazgos.length ? `${hallazgos.length} hallazgo(s)` : paso });
 
-/**
- * El nombre de la marca y el vocabulario declarado del nicho pueden traer cifra («Turno 25»,
- * «GS1-128»): no son datos, y se quitan antes de juzgar. La lista sale de la referencia, no del paquete.
- */
-function sinVocabulario(p: Paquete, t: string): string {
-  const { inquilino: i, marca } = p.ref;
-  const palabras = [marca?.nombre ?? i.nombre, ...i.nichos.flatMap((n) => [n.nombre, ...n.mosaico])].sort((a, b) => b.length - a.length);
-  return palabras.reduce((texto, w) => texto.split(w).join(' '), t);
-}
+/** La lista sale de la referencia, no del paquete. */
+const sinVocabulario = (p: Paquete, t: string) => quitaVocabulario(t, p.ref.inquilino, p.ref.marca?.nombre ?? null);
 
 /** Una promesa no existe textual en la lista aprobada, o la lista no está aprobada. */
 export const claimsAprobados: Chequeo = (ctx) => {

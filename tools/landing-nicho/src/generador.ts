@@ -31,7 +31,10 @@ const AUTOCOMPLETE = { nombre: 'name', correo: 'email', telefono: 'tel', empresa
 
 const esGeneral = (c: Claim) => /declaraci[oó]n/i.test(c.respaldo);
 /** El respaldo se enseña cuando dice en qué punto está de verdad, no cuando es una declaración. */
-const respaldoVisible = (c: Claim) => (/laboratorio|simulador|sin instalaci[oó]n/i.test(c.respaldo) ? c.respaldo : null);
+export const respaldoVisible = (c: Claim) => (/laboratorio|simulador|sin instalaci[oó]n/i.test(c.respaldo) ? c.respaldo : null);
+
+/** Lo que queda pendiente con un diseño de video. El editor lo pone y lo quita al cambiar de diseño. */
+export const PENDIENTE_VIDEO = 'El video: el espacio queda reservado y sin el archivo del negocio la página no se publica';
 
 export function claimsDe(inq: Inquilino, nicho: Nicho | null): Claim[] {
   if (!nicho) return [...inq.claims];
@@ -271,7 +274,7 @@ export function generaEspecificacion(e: EntradaGenerador): Especificacion {
   if (marca.logo === null) pendientes.push('El logo: no existe y no se inventa');
   const diseno = e.diseno ?? 'mosaico';
   if (conVideo(diseno)) {
-    pendientes.push('El video: el espacio queda reservado y sin el archivo del negocio la página no se publica');
+    pendientes.push(PENDIENTE_VIDEO);
     r.anota('fijo', ROTULO_VIDEO, 'lo que falta confirmar');
   }
   r.anota('marca', marca.nombre, 'marca');
