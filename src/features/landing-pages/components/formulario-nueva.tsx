@@ -4,7 +4,9 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '@/shared/components/ui/button';
 import { cn } from '@/shared/utils/cn';
 import { ejemploDe, type ClasePagina } from '../services/categorias';
-import type { Etapa, Panel, PedidoNuevo } from '../services/tipos';
+import { DISENOS, ejemploDeDiseno, type OpcionDiseno } from '../services/disenos';
+import type { Diseno, Etapa, Panel, PedidoNuevo } from '../services/tipos';
+import { Boceto } from './boceto';
 import { Miniatura } from './miniatura';
 
 const OPCIONES: readonly { id: Etapa; nombre: string; hace: string }[] = [
@@ -46,6 +48,39 @@ function Clases({ panel, inquilino, etapas, madre, alCambiarEtapa, alCambiarMadr
   );
 }
 
+interface PropsCardDiseno { o: OpcionDiseno; elegido: boolean; captura: string | null; alElegir: () => void }
+
+function CardDiseno({ o, elegido, captura, alElegir }: PropsCardDiseno) {
+  return (
+    <label className={cn('relative block cursor-pointer space-y-2 rounded-2xl border bg-card p-2 transition-colors duration-200', elegido ? 'border-primary' : 'border-border')} data-prueba="diseno">
+      <input type="radio" name="diseno" value={o.id} className="absolute left-4 top-4 z-10 size-5 accent-primary" checked={elegido} onChange={alElegir} />
+      {captura ? <Miniatura captura={captura} /> : <Boceto diseno={o.id} />}
+      <span className="flex items-center justify-between gap-2 px-1 font-medium">
+        {o.nombre}
+        {o.video ? <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">Video</span> : null}
+      </span>
+      <span className="block px-1 pb-1 text-sm text-muted-foreground">{o.hace}</span>
+    </label>
+  );
+}
+
+interface PropsDisenos { panel: Panel; inquilino: string; diseno: Diseno; alElegir: (d: Diseno) => void }
+
+/** Como en una galería de plantillas: cada diseño con una página real que ya lo usa, o su boceto si todavía no hay. */
+function Disenos({ panel, inquilino, diseno, alElegir }: PropsDisenos) {
+  const elegido = DISENOS.find((o) => o.id === diseno);
+  return (
+    <fieldset className="space-y-2">
+      <legend className="font-medium">¿Qué diseño?</legend>
+      <p className="text-sm text-muted-foreground">Cambia cómo se ve, no lo que dice: el texto y la revisión son los mismos.</p>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-3">
+        {DISENOS.map((o) => <CardDiseno key={o.id} o={o} elegido={o.id === diseno} captura={ejemploDeDiseno(panel.paginas, o.id, inquilino)?.captura ?? null} alElegir={() => { alElegir(o.id); }} />)}
+      </div>
+      {elegido?.video ? <p className="text-sm text-muted-foreground" data-prueba="aviso-video">El espacio del video queda reservado y POR CONFIRMAR: la página no se publica hasta que entregues tu video.</p> : null}
+    </fieldset>
+  );
+}
+
 interface Funnel { origen: string; conversion: string; objeciones: string }
 
 function CamposFunnel({ f, alCambiar }: { f: Funnel; alCambiar: (f: Funnel) => void }) {
@@ -72,11 +107,12 @@ export function Formulario({ panel, ocupado, alPedir }: { panel: Panel; ocupado:
   const [inquilino, setInquilino] = useState('');
   const [etapas, setEtapas] = useState<readonly Etapa[]>(['descubre']);
   const [madre, setMadre] = useState(true);
+  const [diseno, setDiseno] = useState<Diseno>('mosaico');
   const [funnel, setFunnel] = useState<Funnel>({ origen: '', conversion: '', objeciones: '' });
   const alterna = (e: Etapa) => { setEtapas((a) => (a.includes(e) ? a.filter((x) => x !== e) : OPCIONES.map((o) => o.id).filter((x) => x === e || a.includes(x)))); };
   const envia = (ev: FormEvent) => {
     ev.preventDefault();
-    alPedir({ inquilino, etapas, madre, contexto: { origen: funnel.origen.trim(), conversion: funnel.conversion.trim(), objeciones: lineas(funnel.objeciones) } });
+    alPedir({ inquilino, etapas, madre, diseno, contexto: { origen: funnel.origen.trim(), conversion: funnel.conversion.trim(), objeciones: lineas(funnel.objeciones) } });
   };
   return (
     <form className="space-y-6" onSubmit={envia} data-prueba="formulario">
@@ -86,6 +122,7 @@ export function Formulario({ panel, ocupado, alPedir }: { panel: Panel; ocupado:
           {panel.negocios.map((n) => <option key={n.slug} value={n.slug}>{n.nombre}</option>)}
         </select>
       </label>
+      <Disenos panel={panel} inquilino={inquilino} diseno={diseno} alElegir={setDiseno} />
       <Clases panel={panel} inquilino={inquilino} etapas={etapas} madre={madre} alCambiarEtapa={alterna} alCambiarMadre={() => { setMadre((m) => !m); }} />
       <CamposFunnel f={funnel} alCambiar={setFunnel} />
       {panel.redactor === 'plantillas' ? <p className="text-sm text-muted-foreground" data-prueba="plantillas">El texto saldrá de plantillas: esta máquina no llama al modelo y no gasta.</p> : null}

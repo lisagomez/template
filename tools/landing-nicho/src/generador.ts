@@ -10,7 +10,7 @@
 import type { Copy, PeticionCopy, Ranura } from './redactor/redactor.js';
 import type { ContextoFunnel } from './contexto.js';
 import { DEFINICIONES, type Etapa } from './etapas.js';
-import { esquemaEspecificacion, type AccionPrincipal, type Bloque, type Claim, type Especificacion, type Inquilino, type MarcaResuelta, type Nicho, type Procedencia, type Tesela } from './contratos.js';
+import { conVideo, esquemaEspecificacion, type AccionPrincipal, type Diseno, type Bloque, type Claim, type Especificacion, type Inquilino, type MarcaResuelta, type Nicho, type Procedencia, type Tesela } from './contratos.js';
 
 export const DOMINIO_POR_CONFIRMAR = 'https://dominio-por-confirmar.invalid';
 export const POR_CONFIRMAR = 'POR CONFIRMAR';
@@ -18,8 +18,11 @@ export const POR_CONFIRMAR = 'POR CONFIRMAR';
 /** Texto fijo del render. El generador lo registra: nada visible queda sin procedencia. */
 export const FIJOS = {
   saltar: 'Ir al contenido', inicio: 'Inicio', estado: 'Estado:', tambien: 'También trabajamos con', ficticia: 'Marca ficticia: página de laboratorio.',
-  aviso: 'Aviso de privacidad', agenda: 'Liga de agenda', ver: 'Ver cómo funciona', nichos: 'Giros', precio: 'Precio orientativo',
+  aviso: 'Aviso de privacidad', agenda: 'Liga de agenda', ver: 'Ver cómo funciona', nichos: 'Giros', precio: 'Precio orientativo', video: 'Video',
 } as const;
+
+/** Lo que se ve en el espacio de video mientras el negocio no entrega el archivo. */
+export const ROTULO_VIDEO = `${FIJOS.video}: ${POR_CONFIRMAR}`;
 
 const NOMBRE_ETAPA: Readonly<Partial<Record<Etapa, string>>> = { compara: 'Comparar', decide: 'Empezar', conversa: 'Siguiente paso', evalua: 'Para decidir', arranca: 'Qué sigue', recompra: 'De nuevo', retoma: 'Retomar' };
 const ETIQUETA_CAMPO = { nombre: 'Nombre', correo: 'Correo', telefono: 'WhatsApp o teléfono', empresa: 'Empresa' } as const;
@@ -247,6 +250,8 @@ export interface EntradaGenerador {
   readonly etapa: Etapa;
   readonly contexto: ContextoFunnel;
   readonly copy: Copy;
+  /** Sin pedirlo, el de siempre. */
+  readonly diseno?: Diseno;
 }
 
 /** Monta la especificación. Una ranura vacía es un error: no se rellena con nada. */
@@ -264,13 +269,18 @@ export function generaEspecificacion(e: EntradaGenerador): Especificacion {
   const base = inq.dominio ?? DOMINIO_POR_CONFIRMAR;
   if (!inq.dominio) pendientes.push('El dominio');
   if (marca.logo === null) pendientes.push('El logo: no existe y no se inventa');
+  const diseno = e.diseno ?? 'mosaico';
+  if (conVideo(diseno)) {
+    pendientes.push('El video: el espacio queda reservado y sin el archivo del negocio la página no se publica');
+    r.anota('fijo', ROTULO_VIDEO, 'lo que falta confirmar');
+  }
   r.anota('marca', marca.nombre, 'marca');
   const accion = accionDe(inq, r);
   const bloques = [...recetaDe(c), cierre(c, accion)];
   const seo = seoDe(c, ruta, base);
   registraFijos(r, inq, { hermanas: seo.hermanas.length });
   return esquemaEspecificacion.parse({
-    version: 1, inquilino: inq.slug, pagina: nicho ? 'nicho' : 'madre', nicho: nicho?.slug ?? null, etapa, perfil: inq.funnel.perfil,
+    version: 1, inquilino: inq.slug, pagina: nicho ? 'nicho' : 'madre', nicho: nicho?.slug ?? null, etapa, diseno, perfil: inq.funnel.perfil,
     url: { canonica: `${base}${ruta}`, ruta, indexable: DEFINICIONES[etapa].indexable }, seo, marca, accion, bloques, ficticia: inq.ficticia,
     huecos: [...contexto.huecos], pendientes: [...new Set(pendientes)], procedencia: r.lista,
     imagenes: [{ ref: 'figuras SVG en línea', origen: 'generada-por-codigo', licencia: 'propia del generador', fuente: 'render/svg.ts' }],

@@ -125,8 +125,9 @@ export const paginaPedida: Chequeo = (ctx) => {
   const p = leePaquete(ctx);
   const pedido = p.ref.pedido(ctx.taskId);
   if (!pedido) return { hallazgos: [], evidencia: `sin pedido en el expediente para ${ctx.taskId}`, noEjecutable: true };
-  const distinta = pedido.etapa !== p.spec.etapa || pedido.nicho !== p.spec.nicho || p.spec.inquilino !== ctx.inquilino;
-  return sale(distinta ? [hallazgo('pagina_pedida', `se pidió ${pedido.nicho ?? 'la madre'} en ${pedido.etapa} y el paquete es ${p.spec.nicho ?? 'la madre'} en ${p.spec.etapa} de ${p.spec.inquilino}`, 'revision/especificacion.json')] : [], 'el paquete es la página que se pidió');
+  const diseno = pedido.diseno ?? 'mosaico';
+  const distinta = pedido.etapa !== p.spec.etapa || pedido.nicho !== p.spec.nicho || p.spec.inquilino !== ctx.inquilino || diseno !== p.spec.diseno;
+  return sale(distinta ? [hallazgo('pagina_pedida', `se pidió ${pedido.nicho ?? 'la madre'} en ${pedido.etapa} con diseño ${diseno} y el paquete es ${p.spec.nicho ?? 'la madre'} en ${p.spec.etapa} con diseño ${p.spec.diseno} de ${p.spec.inquilino}`, 'revision/especificacion.json')] : [], `el paquete es la página que se pidió, con diseño ${diseno}`);
 };
 
 const formulariosDe = (p: Paquete) => p.html.elementos.filter((e) => e.etiqueta === 'form');

@@ -2,14 +2,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { FilaGaleria } from '../servicios/galeria.ts';
-import { entradaDe, esquemaPedido, nombreCaptura, permitida, respuestaDe, tipoDeHtml, type PedidoNuevo } from '../servicios/panel.ts';
+import { disenoDeHtml, entradaDe, esquemaPedido, nombreCaptura, permitida, respuestaDe, tipoDeHtml, type PedidoNuevo } from '../servicios/panel.ts';
 
 const GALERIA = 'http://127.0.0.1:4780';
 const vacio = { origen: '', conversion: '', objeciones: [] };
-const pedido = (p: Partial<PedidoNuevo> = {}): PedidoNuevo => ({ inquilino: 'turno-25', etapas: ['descubre'], madre: true, contexto: vacio, ...p });
+const pedido = (p: Partial<PedidoNuevo> = {}): PedidoNuevo => ({ inquilino: 'turno-25', etapas: ['descubre'], madre: true, diseno: 'mosaico', contexto: vacio, ...p });
 
 test('sin nada del funnel y solo descubre va sin contexto: la página neutra dice qué le faltó', () => {
-  assert.deepEqual(entradaDe(pedido()), { madre: true });
+  assert.deepEqual(entradaDe(pedido()), { madre: true, diseno: 'mosaico' });
+});
+
+test('el diseño viaja siempre, con contexto o sin él; sin elegirlo es mosaico, y uno ajeno no entra', () => {
+  assert.equal(entradaDe(pedido({ diseno: 'video-central' })).diseno, 'video-central');
+  assert.equal(entradaDe(pedido({ diseno: 'portada', etapas: ['decide'] })).diseno, 'portada');
+  const { diseno: _, ...sinDiseno } = pedido();
+  assert.equal(esquemaPedido.parse(sinDiseno).diseno, 'mosaico');
+  assert.equal(esquemaPedido.safeParse({ ...pedido(), diseno: 'neon' }).success, false);
 });
 
 test('otra etapa sin datos se declara: sin contexto el Orquestador solo haría descubre', () => {
@@ -57,4 +65,10 @@ test('una página pedida aquí no pisa la captura de una de la matriz con el mis
   assert.equal(nombreCaptura(matriz), 'nogal-y-sal--comedores--decide');
   assert.equal(nombreCaptura({ ...matriz, lote: 'nogal-y-sal-1b029fc1' }), 'nogal-y-sal-1b029fc1--lp-1');
   assert.equal(nombreCaptura({ ...matriz, nicho: null, etapa: 'descubre', sinContexto: true }), 'nogal-y-sal--madre--descubre--sin-contexto');
+});
+
+test('el diseño se lee de la clase del cuerpo, y una página de antes es mosaico', () => {
+  assert.equal(disenoDeHtml('<html><body class="d-video-central oscuro"><main></main></body></html>'), 'video-central');
+  assert.equal(disenoDeHtml('<html><body><main></main></body></html>'), 'mosaico');
+  assert.equal(disenoDeHtml('<html><body class="d-neon"></body></html>'), 'mosaico');
 });

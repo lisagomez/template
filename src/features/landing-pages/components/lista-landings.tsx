@@ -10,6 +10,7 @@ import { Button } from '@/shared/components/ui/button';
 import { cn } from '@/shared/utils/cn';
 import { usePanel } from '../hooks/use-panel';
 import { CATEGORIAS, entraEn, type Categoria } from '../services/categorias';
+import { conVideo } from '../services/disenos';
 import type { PaginaLanding } from '../services/tipos';
 import { ETAPAS, EstadoPagina } from './estado-pagina';
 import { Miniatura } from './miniatura';
@@ -80,7 +81,10 @@ function Tarjeta({ p }: { p: PaginaLanding }) {
         <span className="block font-medium group-hover:underline">{p.titulo}</span>
         <span className="block text-sm text-muted-foreground">{p.negocio} · {ETAPAS[p.etapa] ?? p.etapa}</span>
       </a>
-      <span className="mt-2 block"><EstadoPagina estado={p.estado} /></span>
+      <span className="mt-2 flex flex-wrap items-center gap-2">
+        <EstadoPagina estado={p.estado} />
+        {conVideo(p.diseno) ? <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground" data-prueba="con-video">Con video</span> : null}
+      </span>
     </li>
   );
 }

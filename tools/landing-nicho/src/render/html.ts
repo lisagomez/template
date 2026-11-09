@@ -1,10 +1,12 @@
 /**
  * Especificación → HTML. Todo dato pasa por `esc`: nada de lo que venga de una entrada llega crudo.
- * Sin JavaScript. El contenido se ve primero: no hay modal, muro ni cuenta regresiva que construir.
+ * Sin JavaScript. El contenido se ve primero: no hay modal, muro ni cuenta regresiva que construir. El diseño
+ * solo cambia clases: el texto y su orden son los mismos en los cuatro.
  */
-import type { AccionPrincipal, Bloque, Especificacion, Tesela } from '../contratos.js';
-import { FIJOS } from '../generador.js';
-import { figura } from './svg.js';
+import { conVideo, type AccionPrincipal, type Bloque, type Especificacion, type Tesela } from '../contratos.js';
+import { FIJOS, ROTULO_VIDEO } from '../generador.js';
+import { abreOscuro } from './disenos.js';
+import { figura, iconoReproducir } from './svg.js';
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
@@ -29,12 +31,27 @@ const tesela = (t: Tesela) => `<div class="tesela t-${t.tono} a-${t.alto}">${fig
 
 const mosaico = (ts: readonly Tesela[]) => (ts.length ? `<div class="mosaico" aria-hidden="true">${ts.map(tesela).join('')}</div>` : '');
 
+/**
+ * El espacio del video: enseña dónde va y que falta. No es un reproductor ni lo finge: no es enlace ni botón,
+ * y no carga nada. Cuando el negocio entregue su archivo, esto se cambia por el video.
+ */
+const video = () => `<figure class="video"><span class="video__boton" aria-hidden="true">${iconoReproducir}</span><figcaption class="video__rotulo">${esc(ROTULO_VIDEO)}</figcaption></figure>`;
+
+/** Las palabras del mosaico, en fila bajo el video. */
+const chips = (ts: readonly Tesela[]) => (ts.length ? `<ul class="chips">${ts.slice(0, 4).map((t) => `<li>${figura(t.figura)}<span>${esc(t.etiqueta)}</span></li>`).join('')}</ul>` : '');
+
 type DeTipo<T extends Bloque['tipo']> = Extract<Bloque, { tipo: T }>;
 
+/** Lo que acompaña al texto de la primera pantalla: el mosaico, o el espacio del video. */
+function medio(b: DeTipo<'hero'>, spec: Especificacion): string {
+  if (!conVideo(spec.diseno)) return mosaico(b.teselas);
+  return `<div class="hero__medio">${video()}${spec.diseno === 'video-lateral' ? chips(b.teselas) : ''}</div>`;
+}
+
 function hero(b: DeTipo<'hero'>, spec: Especificacion): string {
-  const corto = spec.etapa === 'decide';
+  const m = medio(b, spec);
   const promesa = b.promesa ? `<p class="promesa promesa-hero">${esc(b.promesa)}${estado(b.respaldo)}</p>` : (b.respaldo ? `<p class="estado-solo">${estado(b.respaldo)}</p>` : '');
-  return `<section class="hero marco${corto ? ' hero--corto' : ''}"><div><p class="etiqueta">${esc(b.etiqueta)}</p><h1>${esc(b.titular)}</h1><p class="bajada">${esc(b.bajada)}</p><div class="acciones">${boton(spec.accion)}</div>${promesa}</div>${mosaico(b.teselas)}</section>`;
+  return `<section class="hero marco${m ? '' : ' hero--corto'}"><div class="hero__texto"><p class="etiqueta">${esc(b.etiqueta)}</p><h1>${esc(b.titular)}</h1><p class="bajada">${esc(b.bajada)}</p><div class="acciones">${boton(spec.accion)}</div>${promesa}</div>${m}</section>`;
 }
 
 function casos(b: DeTipo<'casos'>): string {
@@ -125,5 +142,6 @@ function pie(spec: Especificacion): string {
 }
 
 export function pagina(spec: Especificacion): string {
-  return `<!doctype html><html lang="es-MX"><head>${cabeza(spec)}</head><body><a class="saltar" href="#contenido">${esc(FIJOS.saltar)}</a>${cabecera(spec)}<main id="contenido">${spec.bloques.map((b) => bloque(b, spec)).join('')}</main>${pie(spec)}</body></html>\n`;
+  const clase = `d-${spec.diseno}${abreOscuro(spec.diseno) ? ' oscuro' : ''}`;
+  return `<!doctype html><html lang="es-MX"><head>${cabeza(spec)}</head><body class="${clase}"><a class="saltar" href="#contenido">${esc(FIJOS.saltar)}</a>${cabecera(spec)}<main id="contenido">${spec.bloques.map((b) => bloque(b, spec)).join('')}</main>${pie(spec)}</body></html>\n`;
 }

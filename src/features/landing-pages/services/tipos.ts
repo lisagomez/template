@@ -4,6 +4,9 @@ export type Etapa = 'descubre' | 'compara' | 'decide';
 /** Lo que el laboratorio pidió como categorías. La herramienta hoy solo genera `opt-in` y `sales`. */
 export type TipoPagina = 'opt-in' | 'thank-you' | 'sales' | 'order' | 'oto' | 'order-confirmation';
 
+/** Cómo se ve la página. Las de video reservan el espacio y lo dejan POR CONFIRMAR hasta que llegue el archivo. */
+export type Diseno = 'mosaico' | 'portada' | 'video-lateral' | 'video-central';
+
 export interface Negocio { readonly slug: string; readonly nombre: string }
 
 export interface PaginaLanding {
@@ -15,6 +18,8 @@ export interface PaginaLanding {
   readonly madre: boolean;
   /** Qué hace la página en el funnel. Sin dato hasta que el paquete exista: entonces solo está en «My funnels». */
   readonly tipo: TipoPagina | null;
+  /** Sin dato hasta que el paquete exista. */
+  readonly diseno: Diseno | null;
   readonly etapa: string;
   readonly estado: string;
   readonly motivo: string | null;
@@ -33,6 +38,7 @@ export interface PedidoNuevo {
   readonly inquilino: string;
   readonly etapas: readonly Etapa[];
   readonly madre: boolean;
+  readonly diseno: Diseno;
   readonly contexto: { readonly origen: string; readonly conversion: string; readonly objeciones: readonly string[] };
 }
 

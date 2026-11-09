@@ -20,7 +20,7 @@ const robots = (spec: Especificacion) => `User-agent: *\nAllow: /\nSitemap: ${sp
 export function renderiza(spec: Especificacion, recursos: Readonly<Record<string, Uint8Array>> = {}): Archivos {
   const a = new Map<string, string | Uint8Array>([
     ['sitio/index.html', pagina(spec)],
-    ['sitio/estilos.css', hojaDeEstilo(spec.marca)],
+    ['sitio/estilos.css', hojaDeEstilo(spec.marca, spec.diseno)],
     ['sitio/robots.txt', robots(spec)],
     ['sitio/sitemap.xml', sitemap(spec)],
     ['revision/especificacion.json', `${JSON.stringify(spec, null, 1)}\n`],

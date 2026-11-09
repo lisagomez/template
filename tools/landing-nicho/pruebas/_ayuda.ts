@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { LibroDeGasto, cargaReglas, creaMedidor, creaSupervisor, type Veredicto } from '../../trio/dist/index.js';
 import {
   CHEQUEOS, EXIGIDAS, Expediente, capturaMarca, cargaInquilinos, confirma, contextoAusente, creaReferencia, escribePaquete, generaEspecificacion, leeRecursos,
-  peticionDeCopy, redactorPlantillas, renderiza, type ConsultaGiro, type Copy, type Especificacion, type Etapa, type Inquilino, type MarcaResuelta, type Medicion, type Medir, type Pedido,
+  peticionDeCopy, redactorPlantillas, renderiza, type ConsultaGiro, type Copy, type Diseno, type Especificacion, type Etapa, type Inquilino, type MarcaResuelta, type Medicion, type Medir, type Pedido,
 } from '../dist/index.js';
 
 export const REPO = resolve(import.meta.dirname, '../../..');
@@ -17,13 +17,13 @@ const gastoLibre = () => creaMedidor(new LibroDeGasto(join(temporal(), 'gasto.js
 
 export const marcaDe = (i: Inquilino): MarcaResuelta => i.marca ?? confirma(capturaMarca({ frase: 'azul marino y arena' }, i));
 
-export async function especificacion(slug: string, nichoSlug: string | null, etapa: Etapa, trucos: Copy = {}): Promise<Especificacion> {
+export async function especificacion(slug: string, nichoSlug: string | null, etapa: Etapa, trucos: Copy = {}, diseno?: Diseno): Promise<Especificacion> {
   const i = inquilinos.get(slug)!;
   const nicho = nichoSlug ? i.nichos.find((n) => n.slug === nichoSlug)! : null;
   const marca = marcaDe(i);
   const contexto = contextoAusente();
   const copy = await redactorPlantillas.redacta(peticionDeCopy(i, nicho, etapa, marca, contexto, []), gastoLibre());
-  return generaEspecificacion({ inquilino: i, marca, nicho, etapa, contexto, copy: { ...copy, ...trucos } });
+  return generaEspecificacion({ inquilino: i, marca, nicho, etapa, contexto, copy: { ...copy, ...trucos }, ...(diseno ? { diseno } : {}) });
 }
 
 const vista = (ancho: number, alto: number, proporciones: Record<string, number>) => ({ ancho, alto, desborde: false, ctaFondoPx: 340, objetivosChicos: [], bajoContraste: [], cubreContenido: [], proporciones, pantallas: 4 });
@@ -39,19 +39,19 @@ export interface Escena {
 }
 
 /** Un paquete en un volumen, con su expediente al día. */
-export async function escena(slug: string, nichoSlug: string | null, etapa: Etapa, trucos: Copy = {}): Promise<Escena> {
+export async function escena(slug: string, nichoSlug: string | null, etapa: Etapa, trucos: Copy = {}, diseno?: Diseno): Promise<Escena> {
   const raiz = temporal();
   const volumen = join(raiz, 'volumen');
   const rel = `${slug}/t1/intento-1`;
   const dir = join(volumen, rel);
   mkdirSync(dir, { recursive: true });
-  const spec = await especificacion(slug, nichoSlug, etapa, trucos);
+  const spec = await especificacion(slug, nichoSlug, etapa, trucos, diseno);
   escribePaquete(dir, renderiza(spec, leeRecursos(spec, REPO)));
   const rutaExpediente = join(raiz, 'expediente');
   const expediente = new Expediente(rutaExpediente);
   expediente.guardaMarca(slug, spec.marca);
   const hermanas = etapa === 'decide' ? [] : inquilinos.get(slug)!.nichos.filter((n) => n.slug !== nichoSlug).map((n) => n.slug);
-  expediente.guardaPedido(slug, 't1', { pagina: nichoSlug ? 'nicho' : 'madre', nicho: nichoSlug, etapa, anuncio: null, hermanas });
+  expediente.guardaPedido(slug, 't1', { pagina: nichoSlug ? 'nicho' : 'madre', nicho: nichoSlug, etapa, diseno: spec.diseno, anuncio: null, hermanas });
   return { volumen, rel, dir, rutaExpediente, expediente, spec, marca: spec.marca, inquilino: slug };
 }
 

@@ -12,7 +12,7 @@ import { z } from 'zod';
 import type { Departamento, PasoDepartamento, Solicitud, TareaNueva } from '../../trio/dist/index.js';
 import type { Pedido } from './chequeos/lector.js';
 import type { Inquilino, MarcaResuelta, Nicho } from './contratos.js';
-import { esquemaMarca } from './contratos.js';
+import { DISENOS, esquemaMarca } from './contratos.js';
 import { contextoAusente, esquemaFuente, leeContexto, type ContextoFunnel } from './contexto.js';
 import { DEFINICIONES, ETAPAS, type Etapa, type Perfil } from './etapas.js';
 import { claimsDe, rutaDe } from './generador.js';
@@ -43,6 +43,8 @@ const esquemaEntrada = z.looseObject({
   contextos: z.record(z.string(), esquemaFuente).optional(),
   anuncio: z.string().max(200).optional(),
   madre: z.boolean().optional(),
+  /** Cómo se ve. Sin decirlo, mosaico: lo de siempre. */
+  diseno: z.enum(DISENOS).optional(),
   respuesta: z.string().max(400).optional(),
   frase: z.string().max(200).optional(),
   liga: z.string().max(300).optional(),
@@ -129,10 +131,11 @@ class DepartamentoLanding implements Departamento {
     const task_id = `lp-${etapa}-${nicho?.slug ?? 'madre'}-${randomUUID().slice(0, 6)}`;
     const funnel = contextoDe(entrada, etapa, this.perfilDe(inq));
     const hermanas = etapa === 'decide' ? [] : inq.nichos.filter((n) => n.slug !== nicho?.slug).map((n) => n.slug);
-    this.o.expediente.guardaPedido(inq.slug, task_id, { pagina: nicho ? 'nicho' : 'madre', nicho: nicho?.slug ?? null, etapa, anuncio: funnel.anuncio ?? entrada.anuncio ?? null, hermanas });
+    const diseno = entrada.diseno ?? 'mosaico';
+    this.o.expediente.guardaPedido(inq.slug, task_id, { pagina: nicho ? 'nicho' : 'madre', nicho: nicho?.slug ?? null, etapa, diseno, anuncio: funnel.anuncio ?? entrada.anuncio ?? null, hermanas });
     return {
       task_id, objetivo: `Landing de ${nicho?.nombre ?? 'la página madre'} para ${inq.nombre}, etapa ${etapa}: ${DEFINICIONES[etapa].trabajo}`, criterios_aceptacion: CRITERIOS,
-      contexto: { inquilino: inq, marca, nicho: nicho?.slug ?? null, etapa, funnel }, limites: { intentos_max: this.intentos }, clasificacion: inq.clasificacion,
+      contexto: { inquilino: inq, marca, nicho: nicho?.slug ?? null, etapa, diseno, funnel }, limites: { intentos_max: this.intentos }, clasificacion: inq.clasificacion,
     };
   }
 

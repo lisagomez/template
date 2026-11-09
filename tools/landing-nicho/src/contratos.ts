@@ -51,6 +51,14 @@ export type MarcaResuelta = z.output<typeof esquemaMarca>;
 export const esquemaClaim = z.strictObject({ id: z.string(), texto: z.string().min(1), fuente: z.string(), respaldo: z.string() });
 export type Claim = z.output<typeof esquemaClaim>;
 
+/**
+ * Cómo se ve la página, no qué dice: el mismo texto y la misma anatomía en cuatro composiciones. Las de video
+ * reservan el espacio; sin el archivo del negocio queda POR CONFIRMAR y la página no se publica.
+ */
+export const DISENOS = ['mosaico', 'portada', 'video-lateral', 'video-central'] as const;
+export type Diseno = (typeof DISENOS)[number];
+export const conVideo = (d: Diseno) => d === 'video-lateral' || d === 'video-central';
+
 export const FIGURAS = ['documento', 'codigo', 'conversacion', 'lista', 'caja', 'plato', 'prenda', 'sello'] as const;
 
 export const esquemaNicho = z.strictObject({
@@ -135,6 +143,8 @@ export const esquemaEspecificacion = z.strictObject({
   pagina: z.enum(['madre', 'nicho']),
   nicho: z.string().nullable(),
   etapa: z.enum(ETAPAS),
+  /** Las páginas de antes no lo traen: eran mosaico. */
+  diseno: z.enum(DISENOS).default('mosaico'),
   perfil: z.string(),
   url: z.strictObject({ canonica: z.string().url(), ruta: z.string(), indexable: z.boolean() }),
   seo: z.strictObject({

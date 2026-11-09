@@ -15,6 +15,8 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
 - **Cambia la anatomía por etapa.** `descubre` nombra la situación y enseña casos, `compara` resuelve preguntas y dice en qué
   punto está cada cosa, y `decide` deja una oferta y una acción.
 - **Renderiza un paquete estático.** Sin JavaScript, sin terceros, con CSP. Misma especificación, misma huella.
+- **Viste la página con uno de cuatro diseños.** Mosaico, portada, video al lado y video al centro cambian la composición y los
+  colores de la marca, nunca el texto, y pasan las mismas reglas. Los de video reservan el espacio y lo dejan POR CONFIRMAR.
 - **Le da al Supervisor 27 chequeos** sobre el paquete ya renderizado, medido en un navegador real. Cada uno con su siembra.
 
 ### Qué no hace
@@ -23,6 +25,8 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
 - No mide conversión: sin visitantes reales la conversión es desconocida.
 - No escribe etapas de un funnel: las lee.
 - No inventa logo, dominio, liga ni aviso de privacidad: queda POR CONFIRMAR.
+- No incrusta videos de YouTube ni de otra plataforma: cargan rastreadores y la regla `sin_rastreadores` es infirmable. Cómo
+  entra el video del negocio (archivo propio en el paquete o liga que sale de la página) está sin decidir.
 - No sabe si una frase libre es una promesa: caza léxico. Lo que se cuele lo ve la persona que aprueba.
 
 ## Casos de uso
@@ -60,7 +64,8 @@ node evidencia/matriz.ts        # corre la matriz con modelo real; --plantillas 
 ```
 
 Con la galería arriba, el panel de la app (`/landing-pages`) lista las páginas y pide nuevas: `servicios/panel.ts` conversa con el
-Orquestador, porque los secretos del trío nacen en ese proceso. Ahí el texto sale de plantillas y no gasta. Aprobar sigue en la galería.
+Orquestador, porque los secretos del trío nacen en ese proceso. Ahí el texto sale de plantillas y no gasta, y el diseño se elige en una galería con una página real de cada uno. Aprobar sigue
+en la galería.
 
 Dar de alta un cliente es un archivo en `corpus/`: su marca, sus claims con fuente, sus nichos y su funnel. Un perfil de funnel
 nuevo es un archivo en `datos/perfiles/`, y cada etapa cae en exactamente una de las ocho canónicas.

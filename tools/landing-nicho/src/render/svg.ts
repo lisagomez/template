@@ -22,3 +22,6 @@ const FORMAS: Readonly<Record<Figura, string>> = {
 
 /** Una figura en línea, oculta para el lector de pantalla: es adorno. */
 export const figura = (f: Figura, clase = 'figura') => `<svg class="${clase}" viewBox="0 0 60 60" aria-hidden="true" focusable="false">${FORMAS[f]}</svg>`;
+
+/** El triángulo del espacio de video. Adorno: el espacio no se pulsa. */
+export const iconoReproducir = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.7-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg>';

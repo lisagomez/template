@@ -97,6 +97,8 @@ export interface Pedido {
   readonly pagina: 'madre' | 'nicho';
   readonly nicho: string | null;
   readonly etapa: string;
+  /** Los pedidos de antes no lo traen: eran mosaico. */
+  readonly diseno?: string;
   readonly anuncio: string | null;
   /** Los nichos del mapa aprobado a los que esta página debe enlazar. */
   readonly hermanas: readonly string[];

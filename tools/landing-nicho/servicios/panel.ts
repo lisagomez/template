@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import { LibroDeGasto, listaArchivos, resumen, type Veredicto } from '../../trio/dist/index.js';
 import type { ClienteA2A, VistaTarea } from '../../trio/dist/a2a/index.js';
-import { Expediente, cargaInquilinos, type Especificacion } from '../dist/index.js';
+import { DISENOS, Expediente, cargaInquilinos, type Diseno, type Especificacion } from '../dist/index.js';
 import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
 import { DATOS, REPO, rutas } from './comun.ts';
 import type { FilaGaleria, Matriz } from './galeria.ts';
@@ -21,6 +21,8 @@ export const esquemaPedido = z.strictObject({
   inquilino: z.string().regex(/^[a-z0-9-]+$/),
   etapas: z.array(z.enum(['descubre', 'compara', 'decide'])).min(1).max(3),
   madre: z.boolean(),
+  /** Cómo se ve. La app de antes no lo manda: mosaico. */
+  diseno: z.enum(DISENOS).default('mosaico'),
   contexto: z.strictObject({ origen: texto(200), conversion: texto(200), objeciones: z.array(texto(200).min(1)).max(8) }),
 });
 export type PedidoNuevo = z.output<typeof esquemaPedido>;
@@ -31,10 +33,10 @@ const sinFunnel = (p: PedidoNuevo) => !p.contexto.origen && !p.contexto.conversi
 
 /** Sin nada del funnel y solo `descubre` va sin contexto: la página neutra, que dice qué le faltó. Otra etapa hay que declararla. */
 export function entradaDe(p: PedidoNuevo): Record<string, unknown> {
-  if (sinFunnel(p)) return { madre: p.madre };
+  if (sinFunnel(p)) return { madre: p.madre, diseno: p.diseno };
   const { origen, conversion, objeciones } = p.contexto;
   const declarado = (etapa: string) => ({ tipo: 'declarado', etapa, ...(origen ? { origen } : {}), ...(conversion ? { conversion } : {}), objeciones });
-  return { madre: p.madre, etapas: p.etapas, contextos: Object.fromEntries(p.etapas.map((e) => [e, declarado(e)])) };
+  return { madre: p.madre, diseno: p.diseno, etapas: p.etapas, contextos: Object.fromEntries(p.etapas.map((e) => [e, declarado(e)])) };
 }
 
 /** Lo que se contesta depende de lo que se espera: sin marca llega una liga o una frase, y lo demás es un «sí» o una corrección. */
@@ -48,6 +50,12 @@ export const nombreCaptura = (f: FilaGaleria) => (f.lote ? `${f.lote}--${f.task_
 
 /** Qué hace la página, leído de su paquete: con formulario deja datos (Opt-in); sin él lleva a una cita o a WhatsApp (Sales). */
 export const tipoDeHtml = (html: string): 'opt-in' | 'sales' => (/<form[\s>]/.test(html) ? 'opt-in' : 'sales');
+
+/** Cómo se ve, leído de la clase del cuerpo. Las páginas de antes no la llevan: mosaico. */
+export const disenoDeHtml = (html: string): Diseno => {
+  const d = /<body class="d-([a-z-]+)/.exec(html)?.[1];
+  return (DISENOS as readonly string[]).includes(d ?? '') ? (d as Diseno) : 'mosaico';
+};
 
 /** Una petición de otra página del navegador trae `Origin`; la de la app, servidor a servidor, no. El `Host` frena el rebinding de DNS. */
 export const permitida = (h: IncomingMessage['headers'], galeria: string) => !h.origin && h.host === new URL(galeria).host;
@@ -99,7 +107,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const archivo = join(r.salida, 'pedidos-del-panel.json');
   const hechas = new Map<string, FilaGaleria>();
   const fotos = new Map<string, Promise<void>>();
-  const tipos = new Map<string, 'opt-in' | 'sales'>();
+  const leidas = new Map<string, { tipo: 'opt-in' | 'sales'; diseno: Diseno }>();
   const capturas = join(r.salida, 'capturas');
   const hayCaptura = (f: FilaGaleria) => existsSync(join(capturas, `${nombreCaptura(f)}-escritorio.png`));
 
@@ -123,15 +131,16 @@ export function creaPanel(o: OpcionesPanel): Panel {
     return hecha;
   }
 
-  function tipoDe(f: FilaGaleria): 'opt-in' | 'sales' | null {
+  function leidaDe(f: FilaGaleria): { tipo: 'opt-in' | 'sales'; diseno: Diseno } | null {
     if (!f.worktree) return null;
-    const conocido = tipos.get(f.worktree);
-    if (conocido) return conocido;
+    const conocida = leidas.get(f.worktree);
+    if (conocida) return conocida;
     const pagina = join(r.volumen, f.worktree, 'sitio/index.html');
     if (!existsSync(pagina)) return null;
-    const tipo = tipoDeHtml(readFileSync(pagina, 'utf8'));
-    tipos.set(f.worktree, tipo);
-    return tipo;
+    const html = readFileSync(pagina, 'utf8');
+    const leida = { tipo: tipoDeHtml(html), diseno: disenoDeHtml(html) };
+    leidas.set(f.worktree, leida);
+    return leida;
   }
 
   function pedidoDe(inquilino: string, v: VistaTarea) {
@@ -182,7 +191,8 @@ export function creaPanel(o: OpcionesPanel): Panel {
   }
 
   const vistaDeFila = (f: FilaGaleria) => ({
-    inquilino: f.inquilino, negocio: negocios.get(f.inquilino)?.nombre ?? f.inquilino, taskId: f.task_id, titulo: tituloDe(f.inquilino, f.nicho), madre: f.nicho === null, tipo: tipoDe(f),
+    inquilino: f.inquilino, negocio: negocios.get(f.inquilino)?.nombre ?? f.inquilino, taskId: f.task_id, titulo: tituloDe(f.inquilino, f.nicho), madre: f.nicho === null,
+    tipo: leidaDe(f)?.tipo ?? null, diseno: leidaDe(f)?.diseno ?? null,
     etapa: f.etapa, estado: f.estado, motivo: f.motivo, url: urlDe(f.inquilino, f.task_id), captura: hayCaptura(f) ? `${o.galeria}/capturas/${nombreCaptura(f)}-escritorio.png` : null,
   });
 
