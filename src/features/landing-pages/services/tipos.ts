@@ -26,6 +26,8 @@ export interface PaginaLanding {
   readonly url: string;
   /** Sin captura todavía, o si la foto falló. */
   readonly captura: string | null;
+  /** La landing que se edita (PRP-014). Sin dato mientras la página está en vuelo o si el almacén no la aceptó. */
+  readonly landing: string | null;
 }
 
 export interface Panel {

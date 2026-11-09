@@ -9,6 +9,7 @@ export const DATOS = process.env.LANDING_DATOS ?? resolve(import.meta.dirname, '
 export const rutas = (datos = DATOS) => ({
   volumen: join(datos, 'volumen'), ejecutor: join(datos, 'ejecutor'), gasto: join(datos, 'ejecutor', 'gasto.jsonl'),
   pglite: join(datos, 'orquestador', 'pglite'), expediente: join(datos, 'orquestador', 'expediente'), salida: join(datos, 'salida'),
+  landings: join(datos, 'landings'),
 });
 
 /**

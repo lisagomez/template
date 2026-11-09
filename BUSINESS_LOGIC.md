@@ -35,6 +35,7 @@ verificador lo lista aparte, igual que un gate inactivo.
 | Estudio pymes | [`src/features/estudio-pymes/BUSINESS_LOGIC.md`](src/features/estudio-pymes/BUSINESS_LOGIC.md) | `TPL-pymes-marketing` `TPL-feature-estudio-pymes` `TPL-feature-laboratorio-pymes` | hipótesis del 2026-10-02 que consolida lo firmado el 2026-09-26 y el 2026-09-27, sin datos reales; firmado como hipótesis el 2026-10-14, con la AISIA de ventas, contenido, anuncios y visibilidad y la tabla de respaldo |
 | Soporte SAP | [`src/features/soporte-sap/BUSINESS_LOGIC.md`](src/features/soporte-sap/BUSINESS_LOGIC.md) | `TPL-soporte-sap` `TPL-sala-a2a` `TPL-feature-soporte-sap` | construida en laboratorio (corrida A, cerrada por el PRP-010); **C3 v4 y AISIA v3 firmados** por lisagomez el 2026-10-10; opera solo en laboratorio (AISIA §5) |
 | Crecimiento demostrado | [`src/features/crecimiento-demostrado/BUSINESS_LOGIC.md`](src/features/crecimiento-demostrado/BUSINESS_LOGIC.md) | `TPL-crecimiento-demostrado` `TPL-feature-crecimiento-demostrado` | hipótesis del 2026-10-02 con dos pymes sintéticas, sin pyme real ni LLM real; firmado como hipótesis el 2026-10-14, con su AISIA; los prompts entraron apagados (CDC del mismo día) |
+| Landing pages | [`src/features/landing-pages/BUSINESS_LOGIC.md`](src/features/landing-pages/BUSINESS_LOGIC.md) | `TPL-landing-nicho` `TPL-feature-landing-pages` | hipótesis del 2026-11-09 redactada por el agente; firmado como hipótesis el 2026-11-09, con su AISIA y su tabla de respaldo; uso propio de Turno 25, sin cliente real y nada publicado; el formulario y la publicación esperan C3 y AISIA propias (PRP-014, fases 8 y 9) |
 | Sistema integrado ISO (SGI) | pendiente | `TPL-sistema-integrado` `TPL-feature-sgi` `TPL-feature-laboratorio-sgi` | falta: el contrato, antes del estreno con una pyme real (borrador en `.claude/goals/sistema-integrado-iso/propuestas.md`, §20a); datos sintéticos únicamente (PRP-013) |
 | Centro de mando por voz | pendiente | `TPL-feature-centro-de-mando` `TPL-bucle-voz` | falta: que el laboratorio decida si es producto propio o solo la referencia del HUD de business-os (`docs/goals/propuesta-business-os.md`); hasta entonces, solo en laboratorio, solo lectura y con agenda sintética (goal `docs/goals/centro-de-mando-voz.md`) |
 | Portal del paciente para clínicas dentales | pendiente | `TPL-clinica-dental` `TPL-feature-clinica-dental` | falta: `/new-app` con el laboratorio (clínica real, precio, canal) antes de cualquier paciente real; hasta entonces, solo laboratorio con dos clínicas y pacientes sintéticos (goal `docs/goals/clinica-dental.md`; AISIA, C3 y aviso de privacidad en borrador, sin firmar) |
@@ -93,8 +94,9 @@ Aquí va lo que es de todo el servidor o de todo el repo; lo de cada producto va
 [extractor documental](src/features/a2a/BUSINESS_LOGIC.md) (§4),
 [reel del celular](src/features/reel/BUSINESS_LOGIC.md) (§4),
 [estudio pymes](src/features/estudio-pymes/BUSINESS_LOGIC.md) (§4),
-[Soporte SAP](src/features/soporte-sap/BUSINESS_LOGIC.md) (§4) y
-[crecimiento demostrado](src/features/crecimiento-demostrado/BUSINESS_LOGIC.md) (§4).
+[Soporte SAP](src/features/soporte-sap/BUSINESS_LOGIC.md) (§4),
+[crecimiento demostrado](src/features/crecimiento-demostrado/BUSINESS_LOGIC.md) (§4) y
+[landing pages](src/features/landing-pages/BUSINESS_LOGIC.md) (§4).
 
 | Activo | ¿Reconstruible? | Criticidad | Destino |
 |---|---|---|---|

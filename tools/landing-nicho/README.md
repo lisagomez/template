@@ -23,6 +23,10 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
   (la primera pantalla y el cierre no se mueven), figuras, diseño y ajustes de diseño por bloque (fondo, espacio, alineación,
   tamaño del titular, columnas) de un catálogo cerrado que el render pinta con la marca. Cada parche es una versión: se
   deshace, se rehace, se vuelve a otra y se comparan dos.
+- **Guarda las landings y su historial** (`./almacen`, PRP-014). Mismo contrato en archivo (el laboratorio) y en Supabase
+  (tablas `lp_*`, RLS por membresía al negocio, sin `service_role`). La versión nueva es la última + 1: guardar encima de
+  otra pestaña se rechaza. Ninguna versión se reescribe ni se borra, y en Supabase el autor y la hora los pone la base. Cada
+  página terminada del panel entra al almacén con lo que generó el trío como versión 1.
 
 ### Qué no hace
 
@@ -56,7 +60,10 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
 - **Servicios externos**: OpenRouter para el copy, con la clase `redaccion-de-marketing`. Sin llave, plantillas.
 - **Variables de entorno**: `OPENROUTER_API_KEY`, solo en el proceso del Ejecutor. `LANDING_DATOS`, `LANDING_REDACTOR` y
   `LANDING_SITIOS_PERMITIDOS`.
-- **Almacenamiento**: `.datos/` local, sin versionar: volumen de paquetes, PGlite del Orquestador, expediente y libro de gasto.
+- **Almacenamiento**: `.datos/` local, sin versionar: volumen de paquetes, PGlite del Orquestador, expediente, libro de gasto
+  y `landings/` (el almacén del editor en el laboratorio). Fuera del laboratorio, las tablas `lp_*` de
+  `supabase/migrations/20261109100000_lp_landings.sql`, que se aplica a mano. Las altas de negocios y miembros son SQL del
+  operador.
 - **Salida del perímetro (C4)**: al modelo llega marca, nicho, etapa, promesas y ranuras. Nada de terceros. Ese proveedor recibe
   esos textos: es decisión de flujo de datos, no de precio.
 
@@ -86,6 +93,10 @@ Editar (`@tu-scope/landing-nicho/editor`): `aplicaParche(spec, { inquilino, auto
 el motivo del rechazo; `edita`, `deshaz`, `rehaz` y `vuelveA` llevan el historial, y `ranurasDe(spec)` lista lo editable. El
 lienzo es `renderiza(spec, recursos, { marcas: true })`: el mismo paquete con `data-bloque`, que nunca se aprueba ni se publica.
 
+Guardar (`@tu-scope/landing-nicho/almacen`): `almacenArchivo(carpeta)` en el laboratorio, o `almacenSupabase({ rpc: (f, a) =>
+supabase.rpc(f, a) })` con el cliente de la sesión del usuario. `crea` registra una landing con su versión 1 (el mismo `origen`
+devuelve la misma), y `versiones(negocio)` es el historial que usa el editor.
+
 ## Pruebas
 
 ```bash
@@ -95,3 +106,5 @@ npm run prueba:tools -- landing-nicho
 Las siembras con navegador real están en `evidencia/siembras-navegador.ts`: no van en `prueba:tools` porque piden Chromium.
 Los ajustes de diseño del editor se miden igual en `evidencia/ajustes-navegador.ts` (5 páginas × 4 diseños × ajustes extremos y
 compactos; 40 de 40 aprobadas el 2026-11-09).
+El almacén se prueba en `pruebas/almacen.ts`: el mismo contrato en archivo y en Supabase, y el RLS actuando como cada rol en un
+Postgres efímero (PGlite) con la migración aplicada dos veces.

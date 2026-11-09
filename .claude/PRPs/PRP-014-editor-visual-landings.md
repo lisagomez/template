@@ -161,6 +161,8 @@ Decisiones tomadas al mapear: la acción principal (texto y destino) sigue siend
 ### Fase 2: Almacén de landings
 **Objetivo**: puerto de almacén con adaptador de archivo (laboratorio, lo de hoy) y adaptador Supabase (`lp_*` con RLS por membresía y sin `service_role`); el panel actual pasa a usarlo sin cambiar lo que muestra.
 **Validación**: `npm run prueba:migraciones` en verde (idempotencia, RLS, sin SECURITY DEFINER expuesto); un usuario de otro inquilino no ve ni edita la landing; inventario y contrato del producto al día.
+**✅ Cerrada el 2026-11-09.** `tools/landing-nicho/src/almacen/` (subpath `./almacen`): puerto `PuertoAlmacen` (`lista`, `lee`, `crea` idempotente por `origen`, `versiones(negocio)` con el contrato `PuertoVersiones` del editor), adaptador de archivo (versión nueva en exclusiva con `wx`, landing nueva armada en carpeta temporal y renombrada) y adaptador Supabase por RPC sin importar `@supabase/supabase-js` (patrón de `tools/calendario`). Migración `supabase/migrations/20261109100000_lp_landings.sql`: `lp_inquilino`, `lp_membresia`, `lp_landing`, `lp_version`; ayudantes de pertenencia y disparadores en `lp_privado`; la base pone autor y hora, exige versión = última + 1 sobre la landing bloqueada (LP409 con el número actual en `detail`) y rechaza la especificación de otro negocio (LP422); sin `update` ni `delete` para `authenticated`; funciones públicas SECURITY INVOKER y sin `execute` para `anon`. Panel: cada página terminada entra al almacén (`origen = trio:<task_id>`) y su card trae `landing`; lo demás de la vista no cambió. Pruebas: 170/170 (11 en `pruebas/almacen.ts`, el mismo contrato en los dos adaptadores y el RLS actuando como cada rol en PGlite; 1 nueva en `pruebas/panel.ts`). Siembras a mano sobre la migración (política abierta, sin control de versión, autor sin forzar): las tres en rojo. `prueba:migraciones` 13 migraciones en verde y 5/5 siembras; inventario 322 unidades; READMEs conformes. En vivo: 43 de 43 páginas del laboratorio con su landing, y la segunda lectura devuelve las mismas.
+Decisiones tomadas al mapear: la ruta **no** es única por negocio (dos borradores de la misma página conviven; el choque de rutas se revisa al publicar, fase 9); la aprobación (fase 5) y `lp_bloque_guardado` (fase 4) entran con su fase; sin `force row level security`, porque en Supabase el dueño de las funciones SECURITY DEFINER quedaría sujeto a políticas que son solo para `authenticated` y los ayudantes devolverían falso (PGlite corre como superusuario y no lo vería); la landing de la galería se registra al leer el panel, no al terminar la tarea, para cubrir también las páginas de la matriz. **Respaldo**: el contrato del producto (`src/features/landing-pages/BUSINESS_LOGIC.md`, firmado como hipótesis por el laboratorio el 2026-11-09) trae la tabla de respaldo de las `lp_*` (landings e historial: Crítica, en la fila de Supabase del servidor) y lo que tiene que entrar antes de las fases 8 y 9; su fila está en el §1 del índice. La app todavía no usa el adaptador Supabase: lo conecta la fase 3 con la sesión del usuario.
 
 ### Fase 3: Editor visual
 **Objetivo**: pantalla del editor en el panel: lienzo con el paquete real, selección por clic, panel de ranuras, biblioteca de bloques, arrastrar para reordenar, selector de diseño y acción, vista móvil/escritorio, deshacer/rehacer y autoguardado con control de versión.
@@ -219,6 +221,16 @@ Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código persona
 - **Fix**: `npm run inventario:vista` y versionar el `INVENTARIO.md` regenerado junto con el PRP.
 - **Aplicar en**: cualquier archivo nuevo bajo una fuente del inventario (PRPs, specs, goals, migraciones).
 
+### 2026-11-09: una migración nueva necesita dueño en el inventario
+- **Error**: `verifica:inventario` marcó `supabase/migrations/20261109100000_lp_landings.sql` como NUEVO: el patrón `supabase/migrations/*.sql` es fuente del inventario y cada archivo tiene que caer en el `cubre` de un activo.
+- **Fix**: agregarla al `cubre` de `TPL-feature-landing-pages` (la vista que usa las tablas) y `npm run inventario:vista`.
+- **Aplicar en**: toda migración nueva: se da de alta en el activo que la usa en la misma entrega.
+
+### 2026-11-09: PGlite no ve lo que `force row level security` le haría a Supabase
+- **Error evitado**: con RLS forzada, el dueño de las tablas también pasa por las políticas. En PGlite el dueño es superusuario y las salta siempre, así que las pruebas pasarían; en Supabase los ayudantes SECURITY DEFINER correrían como un dueño sin política propia y devolverían falso para todos.
+- **Fix**: RLS sin `force`, como el buzón; las invariantes que importan (autor, versión, negocio) las ponen disparadores, no las políticas.
+- **Aplicar en**: cualquier migración con ayudantes SECURITY DEFINER que lean tablas con RLS.
+
 ---
 
 ## Gotchas
@@ -226,8 +238,8 @@ Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código persona
 - [ ] Las marcas del lienzo (`data-bloque`, `data-ranura`) jamás llegan al paquete publicado: la huella se calcula sin ellas, con una prueba que lo demuestre
 - [ ] La CSP del paquete bloquea scripts dentro del iframe; el overlay va en el documento padre (el `srcdoc` es del mismo origen)
 - [ ] Caddy manda `X-Frame-Options SAMEORIGIN`; el lienzo usa `srcdoc`, no una URL de otro origen
-- [ ] Las migraciones se aplican a mano y dos veces: `if not exists`, sin datos destructivos, `search_path` fijo en cada función
-- [ ] `prueba:migraciones` rechaza un SECURITY DEFINER en `public` ejecutable por anon o authenticated: los helpers van en `lp_privado`
+- [x] Las migraciones se aplican a mano y dos veces: `if not exists`, sin datos destructivos, `search_path` fijo en cada función
+- [x] `prueba:migraciones` rechaza un SECURITY DEFINER en `public` ejecutable por anon o authenticated: los helpers van en `lp_privado`
 - [ ] El Supervisor mide en Chromium: sin navegador, sus gates quedan `no_ejecutable`, que es rechazo y no "pasó"
 - [ ] OpenRouter tenía US$0.21 de saldo el 2026-11-05: sin recarga, la fase 6 se valida con el motor determinista y lo dice
 - [ ] `NEXT_PUBLIC_*` se inlinea en build; Tailwind 3.4 con `@tailwind` y `tailwind-merge@^2` (aprendizajes-stack)

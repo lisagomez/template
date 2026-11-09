@@ -1,0 +1,183 @@
+# BUSINESS_LOGIC.md — Landing pages
+
+> **Hipótesis del 2026-11-09, firmada como hipótesis el mismo día, sin cliente real y con nada publicado.** Redactado por el agente a partir del goal
+> (`docs/goals/landing-nicho.md`), su parada (`docs/goals/landing-nicho-parada.md`), el PRP-014 (editor visual, aprobado
+> el 2026-11-08) y lo construido en `tools/landing-nicho`, `tools/trio` y `src/features/landing-pages`. Lo que ninguna
+> fuente dice va marcado **[supuesto]** o **pendiente**. Cubre `tools/landing-nicho` y `src/features/landing-pages`. El
+> trío (`tools/trio`) es una pieza genérica: hoy su único departamento es este, y no entra en este contrato.
+
+---
+
+## 1. Problema de Negocio
+
+**Dolor:** el negocio necesita una página por nicho y por etapa del funnel, y hacerlas cuesta de tres formas:
+- **A mano**, cada página pide diseño y texto. Con tres nichos y tres etapas ya son nueve páginas más la madre.
+- **Con un generador de texto**, aparecen promesas que el negocio no puede sostener: una cifra de ejemplo, una garantía o un
+  «el mejor». Publicarlas es publicidad engañosa **[supuesto: ante PROFECO]** y daña a quien las cree.
+- **Con un editor tipo ClickFunnels** (observado el 2026-11-08), guardar publica al instante, y los colores sueltos, el
+  código propio y los videos con rastreadores rompen la marca y la privacidad del visitante.
+
+Hasta el PRP-014, las páginas del trío solo se podían aprobar o rechazar: corregir una frase obligaba a regenerar.
+
+**Costo actual:** **pendiente, no medido.** Turno 25 no tiene todavía landings propias publicadas con las que comparar.
+
+## 2. Solución
+
+**Propuesta de valor:** un generador y editor de landings de nicho a conversión. Arma las páginas con la marca del negocio,
+atadas a su lista de promesas aprobadas, para que el equipo las ajuste sin código y sin que nada de lo que prometen esté
+inventado.
+
+**Flujo principal:**
+1. En el panel, la persona pide una landing: negocio, nichos, etapa del funnel y diseño. Otro agente puede pedirla por A2A.
+2. El trío la genera: el Orquestador resuelve la marca y el contexto, el Ejecutor arma la especificación y el paquete
+   estático, y el Supervisor lo juzga ya renderizado con 27 chequeos en un navegador real.
+3. La persona la ajusta en el editor. Cambia textos libres (con el mismo filtro que el modelo), elige promesas de la lista,
+   agrega, quita y ordena bloques, y elige diseño y ajustes de diseño de un catálogo cerrado. Cada cambio es una versión
+   que se deshace, se compara y se recupera.
+4. Pide revisión, ve los hallazgos sobre sus bloques y **aprueba la huella** exacta del paquete. Editar revoca la aprobación.
+5. Con los gates humanos cerrados: **publica** ese paquete exacto en su dominio propio, y el formulario guarda el contacto
+   del visitante con su consentimiento.
+
+**Hoy (2026-11-09):** los pasos 1 y 2 corren en laboratorio, y del paso 3 existen el núcleo de edición y el almacén. La
+pantalla del editor, la aprobación desde el editor, la publicación y el formulario son las fases 3 a 9 del PRP-014.
+
+## 3. Usuario Objetivo
+
+**Rol:** el equipo de **Turno 25**, la casa, que lanza y ajusta las landings de sus propios nichos (por ejemplo, despachos
+contables). Es decisión del laboratorio (2026-11-08, «solo mi negocio») y lo que pide la doctrina de marca blanca: uso propio
+antes de vender.
+
+**Contexto:** quien edita no es técnica. Ve la página tal como se publicará y aprueba desde el panel. El negocio no escribe
+código ni toca el formato interno: su marca, sus promesas con fuente, sus nichos y su funnel se declaran una vez.
+
+**Después [supuesto]:** agencias o pymes de marca blanca, cada una como un negocio con sus miembros. Venderlo así pide
+revisar este contrato: precio, canal y la AISIA de cada uno.
+
+**Quien no es usuario y sí es parte:** el **visitante** de la página, que no firmó nada. Recibe las promesas y, con la fase 8,
+deja sus datos.
+
+## 4. Arquitectura de Datos
+
+**Input:**
+- el corpus del negocio: marca con sus reglas duras, promesas con su fuente y su respaldo, nichos, funnel y lo prohibido;
+- el contexto de funnel declarado, solo en agregados (sin contexto se hace la página neutra de `descubre`);
+- el pedido (nicho, etapa, diseño) y las ediciones de la persona;
+- con la fase 8, lo que el visitante escribe en el formulario.
+
+**Output:**
+- la especificación declarativa de cada página, versionada;
+- el paquete estático (HTML y CSS, sin JavaScript, sin terceros y con CSP), con su huella SHA-256;
+- el veredicto del Supervisor, con regla y evidencia por hallazgo;
+- con la fase 9, la página publicada; con la fase 8, los contactos con su consentimiento y su origen (UTM).
+
+**Storage (Supabase, `supabase/migrations/20261109100000_lp_landings.sql`, aplicada a mano):**
+- `lp_inquilino`: los negocios. Alta del operador con SQL.
+- `lp_membresia`: quién del equipo es dueño o editor de qué negocio. Alta del operador con SQL.
+- `lp_landing`: cada landing con su ruta, su título, su origen (`trio:<tarea>` si la generó el trío) y su versión actual.
+- `lp_version`: el historial, una versión por cambio. No se reescribe ni se borra, y el autor y la hora los pone la base.
+- Con su fase, y no antes: `lp_bloque_guardado` (fase 4), la aprobación (fase 5), `lp_contacto`, `lp_envio` y
+  `lp_consentimiento` (fase 8, tras firma) y `lp_dominio` (fase 9, tras el gate).
+
+En el laboratorio, lo mismo vive en archivos locales sin versionar, junto a los datos de la herramienta.
+
+### Respaldo — qué pierde ESTE producto si arde el servidor
+
+> No hay respaldo implícito. **Lo que no esté en esta tabla ni en la del servidor (§4 del
+> [índice de la raíz](../../../BUSINESS_LOGIC.md)), no se respalda.** El inventario completo, la
+> regla para decidir criticidad y los gates de verificación están en
+> **[`docs/FASE0-INFRAESTRUCTURA.md`](../../../docs/FASE0-INFRAESTRUCTURA.md) §9**. Esta tabla se firma con este contrato.
+
+Regla de criticidad, en una pregunta: **¿se puede reconstruir?**
+Sin pérdida → no se respalda · Con trabajo → respaldo normal · **No** → respaldo inmutable.
+
+| Activo del producto | ¿Reconstruible? | Criticidad | Destino |
+|---|---|---|---|
+| `lp_landing` y `lp_version` (las landings y su historial) | **No.** La versión 1 la rehace el trío, pero las ediciones de una persona y quién hizo qué no se regeneran | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor: PITR del proveedor + dump lógico mensual |
+| `lp_inquilino` y `lp_membresia` | Sí, con trabajo: el operador vuelve a dar de alta negocios y miembros | Media | La misma fila de Supabase |
+| Corpus del negocio (marca, promesas, nichos, funnel) | Sí: está en git | Baja | git |
+| Paquetes renderizados | Sí: el render es determinista y la misma especificación da la misma huella | — | **No se respalda**: se rehace de la versión |
+| Almacén, volumen y gasto del laboratorio | Sí: páginas ficticias y de Turno 25 que se regeneran | — | **No se respalda**: es laboratorio y no vive en el servidor |
+
+**Antes de construirse, no después:**
+- **Contactos, envíos y consentimientos (fase 8).** No se reconstruyen, y el consentimiento es constancia: Crítica, con
+  respaldo inmutable. Hay un choque abierto: un contacto borrado a petición sigue en los respaldos hasta que caducan. La
+  retención del respaldo tiene que estar en el aviso de privacidad y en el manifiesto antes de capturar el primer contacto.
+- **Dominios propios (fase 9).** `lp_dominio` es Media: se vuelve a registrar. Los certificados de esos dominios son Baja,
+  porque Caddy los vuelve a emitir.
+
+**RPO / RTO:** los del servidor, en el §4 del índice de la raíz: desconocidos hasta cerrar GATE 3.
+
+## 5. KPI de Éxito
+
+**Métrica principal del editor** (criterio del PRP-014, aprobado el 2026-11-08): una persona sin conocimientos técnicos
+ajusta una landing de Turno 25 (texto, orden de bloques, diseño) y la deja aprobada **en menos de 10 minutos**. **No medido
+todavía:** se mide con una persona en la validación final del PRP (fase 10).
+
+**Métrica de negocio:** la conversión por nicho × etapa. Es **desconocida**: sin visitantes reales no hay conversión que
+medir. Medirla es la corrida 2 del goal, que espera el veredicto del laboratorio sobre la parada. **Meta: se fija después de
+medir**, no antes.
+
+Ya medido en laboratorio, con marcas ficticias y Turno 25:
+- **Corrida 1 (2026-11-05):** 31 páginas aprobadas por el Supervisor. Desde entonces una persona aprobó en el laboratorio
+  una sola página, de una marca ficticia. Ninguna de Turno 25 tiene aprobación de una persona, y ninguna se publicó.
+- **27 chequeos**, cada uno con su siembra que lo pone en rojo.
+- **Editor y almacén (2026-11-09):** 170 de 170 pruebas, y 40 de 40 páginas aprobadas en un navegador real con los ajustes
+  de diseño más extremos y más compactos.
+
+## 6. Gobernanza (controles C4 y C7)
+
+> Se llena SIEMPRE, aunque el proyecto sea chico. Plantilla completa en
+> `.claude/gobernanza/plantillas/aisia.md`. La pregunta que responde esta sección no es
+> *¿quién nos ataca?* sino **¿a quién dañamos si el sistema opera bien y se equivoca?**
+> Esta AISIA cubre lo construido. El formulario y la publicación llevan la suya, más el modelo de amenazas (C3) formal, que
+> se redactan y firman en las fases 8 y 9 del PRP-014.
+
+| Punto | Respuesta |
+|---|---|
+| **Datos personales que toca** | **Hoy:** las cuentas del equipo, que vienen de la base común de la app, y su id como autor de cada versión. El corpus no lleva datos de terceros. **Con la fase 8:** nombre, correo, teléfono y empresa del visitante que llena el formulario, su consentimiento y el UTM de la URL de llegada. No lleva id de visitante persistente ni rastreadores. |
+| **Partes afectadas** | El **visitante**, que no firmó nada; el negocio cuya marca habla; el equipo que edita y aprueba. |
+| **Daño con el sistema operando bien** | **1. Una promesa que el negocio no puede sostener.** Las promesas salen textuales de la lista aprobada y no se escriben a mano. El texto libre, del modelo o de una persona, pasa un filtro léxico que caza cifras, garantías, comparativos y lo que la marca no usa. **Caza léxico, no significado:** lo que se cuele lo ve la persona que aprueba. **2. Una promesa vieja.** «Construido, probado en laboratorio» puede dejar de ser cierto: antes de publicar se revisa cada promesa contra el estado de ese día. **3. Un patrón oscuro** (urgencia falsa, casilla premarcada): lo rechazan chequeos infirmables, igual en lo editado a mano. **4. Aprobar sin mirar.** La aprobación es por huella y editar la revoca, pero el riesgo de fondo, la fatiga de aprobación, lo sigue cargando la persona. **5. Lo POR CONFIRMAR publicado** (logo, liga, video): queda marcado y a la vista de quien aprueba, pero hoy el Supervisor aprueba una página con pendientes. Solo rechaza un formulario sin aviso de privacidad declarado. Si se publica con pendientes es **pendiente** de decidir en la fase 9, y el aviso tiene que ser real antes del primer contacto (fase 8). **6. Un giro regulado** (salud, finanzas u otro sensible, declarado por negocio): sin regla, en conflicto o en duda, el chequeo no da veredicto y escala a una persona, y eso no se cierra desde el editor. |
+| **Riesgos que ninguna firma autoriza** (límite de C5) | Se **rediseñan**, no se aceptan. Las reglas marcadas infirmables también las exige el código: claims sin fuente, prueba inventada, patrones oscuros, datos del visitante y rastreadores de terceros (`sin_rastreadores`). Tampoco existe publicar al guardar, ni un interruptor para saltarse un chequeo «porque lo editó una persona». Los videos de YouTube u otra plataforma no se incrustan: cargan rastreadores. |
+| **Salida del perímetro** | Al modelo (OpenRouter, clase `redaccion-de-marketing`) llegan la marca, el nicho, la etapa, las promesas y las ranuras que debe llenar. Nada de terceros: los contactos de la fase 8 nunca van al modelo. Ese proveedor recibe esos textos: es decisión de flujo de datos, no de precio. |
+| **Acciones irreversibles** | **Publicar** en un dominio (fase 9, gate humano): despublicar retira la página, pero lo que un visitante ya leyó no se retira. **Guardar un envío del formulario** (fase 8, tras firma). **Emitir un certificado** para un dominio: solo para dominios registrados. Aprobar no publica, y nada de esto existe todavía. |
+| **Vía de apelación humana** | Volver a cualquier versión y despublicar. Editar revoca la aprobación. Con la fase 8, el visitante pide que se borre su contacto y revoca su consentimiento por la vía que dice el aviso de privacidad. El negocio corrige su lista de promesas, y una página con una promesa que ya no está en la lista se rechaza en la siguiente revisión. |
+| **Aislamiento de datos** | RLS por membresía al negocio en toda tabla `lp_*`, sin ninguna política para `anon` y sin `service_role` en ninguna superficie (C7). Los ayudantes de pertenencia viven en un esquema privado que la API no expone, y la base pone el autor y rechaza la página de otro negocio. Lo prueba un Postgres efímero actuando como cada rol. El formulario público (fase 8) escribirá con un rol dedicado sin bypass de RLS, y las páginas publicadas son archivos estáticos que no leen la base. El laboratorio solo atiende en 127.0.0.1 y rechaza otro origen. |
+
+## 7. Especificación Técnica (Para el Agente)
+
+### Tipo de proyecto
+**Tipo:** aplicación: el panel del template, desplegado en el VPS de Hetzner con Caddy (`docs/DEPLOY-HETZNER.md`).
+- **Dominio del panel:** **pendiente**.
+- **Dominios de las landings:** los del negocio, en la fase 9.
+- **Registro:** este contrato. En `project_settings` cuando se configure el despliegue.
+
+### Features (Feature-First)
+- **`tools/landing-nicho`**: el núcleo, sin React, Next ni Supabase. Incluye:
+  - contratos, resolutor de marca, lector de contexto, redactor atado a promesas, generador nicho × etapa, render
+    determinista y los 27 chequeos;
+  - `./editor`: parches, ajustes de diseño y versiones;
+  - `./almacen`: puerto, adaptador de archivo y adaptador Supabase por RPC.
+- **`src/features/landing-pages`** + `/landing-pages`: la lista por negocio, el alta que conversa con el Orquestador y, desde
+  la fase 3, el editor.
+- **`tools/trio`**: Orquestador, Ejecutor y Supervisor por A2A, como pieza genérica.
+
+### Stack confirmado
+- Next.js 16 + React 19 + TypeScript + Tailwind 3.4.
+- Supabase (Auth + Database), con la sesión del usuario y la llave anónima.
+- Zod en toda frontera.
+- Playwright: el Supervisor mide en Chromium, y sin navegador nada se aprueba.
+- **Cobro en línea:** no cobra. Es uso propio **[supuesto: hasta vender la marca blanca]**.
+
+### Próximos pasos
+1. [x] Núcleo de edición (PRP-014 fase 1, 2026-11-09)
+2. [x] Almacén de landings con RLS (fase 2, 2026-11-09)
+3. [ ] Editor visual, sección libre, revisión y aprobación, IA desde el editor y plantillas (fases 3 a 7)
+4. [ ] Formulario y contactos: C3, AISIA, aviso de privacidad y retención, firmados (fase 8, gate humano)
+5. [ ] Publicación y dominio propio (fase 9, gate humano)
+6. [ ] Validación final con una persona midiendo el KPI del editor (fase 10)
+7. [ ] Veredicto del laboratorio sobre la parada de la corrida 1. Con «sigue», la corrida 2 mide conversión
+
+---
+
+**Firma:** lisagomez (responsable del proyecto), como hipótesis · Fecha: 2026-11-09. Firmó tal cual, con los puntos
+**[supuesto]** y **pendiente** abiertos. El de publicar con «POR CONFIRMAR» se decide en la fase 9 (recomendación del agente: no).

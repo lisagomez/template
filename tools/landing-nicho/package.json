@@ -7,7 +7,8 @@
   "private": true,
   "exports": {
     ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
-    "./editor": { "types": "./dist/editor/index.d.ts", "import": "./dist/editor/index.js" }
+    "./editor": { "types": "./dist/editor/index.d.ts", "import": "./dist/editor/index.js" },
+    "./almacen": { "types": "./dist/almacen/index.d.ts", "import": "./dist/almacen/index.js" }
   },
   "files": ["dist", "datos", "reglas", "corpus", "README.md"],
   "sideEffects": false,

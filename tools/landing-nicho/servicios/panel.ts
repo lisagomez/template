@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { LibroDeGasto, listaArchivos, resumen, type Veredicto } from '../../trio/dist/index.js';
 import type { ClienteA2A, VistaTarea } from '../../trio/dist/a2a/index.js';
 import { DISENOS, Expediente, cargaInquilinos, type Diseno, type Especificacion } from '../dist/index.js';
+import { ErrorAlmacen, almacenArchivo, type PuertoAlmacen } from '../dist/almacen/index.js';
 import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
 import { DATOS, REPO, rutas } from './comun.ts';
 import type { FilaGaleria, Matriz } from './galeria.ts';
@@ -69,6 +70,8 @@ export interface OpcionesPanel {
   readonly redactor: 'modelo' | 'plantillas';
   readonly galeria: string;
   readonly datos?: string;
+  /** Dónde quedan las landings que se editan. Sin decirlo, en archivos junto a los datos del laboratorio. */
+  readonly almacen?: PuertoAlmacen;
 }
 
 export interface Panel {
@@ -80,6 +83,25 @@ export interface Panel {
 /** `rechazada` también: el Supervisor la devolvió y el Ejecutor puede volver a intentar, con otro paquete. */
 const EN_VUELO = new Set(['recibida', 'en_ejecucion', 'en_revision', 'rechazada']);
 const TOPE_CUERPO = 16_384;
+
+/**
+ * Una página terminada entra al almacén como landing, y su versión 1 es lo que generó el trío: así se puede editar
+ * sin regenerarla. Con el mismo task cae en la misma landing. Una en vuelo todavía no, y una especificación que el
+ * almacén no acepta se queda sin landing en vez de tumbar el panel.
+ */
+export async function registraLanding(almacen: PuertoAlmacen, volumen: string, f: FilaGaleria, titulo: string, cuando: string): Promise<string | null> {
+  if (!f.worktree || EN_VUELO.has(f.estado)) return null;
+  const archivo = join(volumen, f.worktree, 'revision/especificacion.json');
+  if (!existsSync(archivo)) return null;
+  const especificacion: unknown = JSON.parse(readFileSync(archivo, 'utf8'));
+  try {
+    const l = await almacen.crea({ inquilino: f.inquilino, titulo, origen: `trio:${f.task_id}`, especificacion: especificacion as Especificacion, autor: 'trío', cuando });
+    return l.id;
+  } catch (e) {
+    if (e instanceof ErrorAlmacen) return null;
+    throw e;
+  }
+}
 
 function responde(res: ServerResponse, status: number, cuerpo: unknown): void {
   res.statusCode = status;
@@ -105,6 +127,8 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const expediente = new Expediente(r.expediente);
   const negocios = cargaInquilinos({ repo: REPO });
   const archivo = join(r.salida, 'pedidos-del-panel.json');
+  const almacen = o.almacen ?? almacenArchivo(r.landings);
+  const landings = new Map<string, string>();
   const hechas = new Map<string, FilaGaleria>();
   const fotos = new Map<string, Promise<void>>();
   const leidas = new Map<string, { tipo: 'opt-in' | 'sales'; diseno: Diseno }>();
@@ -190,10 +214,21 @@ export function creaPanel(o: OpcionesPanel): Panel {
     return { ...base, filas: [...conEstado, ...nuevas], solicitudes: [...base.solicitudes, ...propios] };
   }
 
-  const vistaDeFila = (f: FilaGaleria) => ({
+  /** Solo se recuerda la que ya entró: una en vuelo se vuelve a intentar en la siguiente lectura. */
+  async function landingDe(f: FilaGaleria): Promise<string | null> {
+    const clave = `${f.inquilino}/${f.task_id}`;
+    const conocida = landings.get(clave);
+    if (conocida) return conocida;
+    const id = await registraLanding(almacen, r.volumen, f, tituloDe(f.inquilino, f.nicho), new Date().toISOString());
+    if (id) landings.set(clave, id);
+    return id;
+  }
+
+  const vistaDeFila = (f: FilaGaleria, landing: string | null) => ({
     inquilino: f.inquilino, negocio: negocios.get(f.inquilino)?.nombre ?? f.inquilino, taskId: f.task_id, titulo: tituloDe(f.inquilino, f.nicho), madre: f.nicho === null,
     tipo: leidaDe(f)?.tipo ?? null, diseno: leidaDe(f)?.diseno ?? null,
     etapa: f.etapa, estado: f.estado, motivo: f.motivo, url: urlDe(f.inquilino, f.task_id), captura: hayCaptura(f) ? `${o.galeria}/capturas/${nombreCaptura(f)}-escritorio.png` : null,
+    landing,
   });
 
   async function crea(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -216,7 +251,9 @@ export function creaPanel(o: OpcionesPanel): Panel {
   async function enruta(req: IncomingMessage, res: ServerResponse, ruta: string, base: () => Matriz): Promise<void> {
     if (ruta === '/api/panel' && req.method === 'GET') {
       const m = await actual(base());
-      responde(res, 200, { redactor: o.redactor, negocios: [...negocios.values()].map((n) => ({ slug: n.slug, nombre: n.nombre })), paginas: m.filas.map(vistaDeFila) });
+      const ids = await Promise.all(m.filas.map(landingDe));
+      const paginas = m.filas.map((f, i) => vistaDeFila(f, ids[i] ?? null));
+      responde(res, 200, { redactor: o.redactor, negocios: [...negocios.values()].map((n) => ({ slug: n.slug, nombre: n.nombre })), paginas });
       return;
     }
     if (ruta === '/api/pedidos' && req.method === 'POST') { await crea(req, res); return; }

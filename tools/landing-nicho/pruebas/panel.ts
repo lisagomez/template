@@ -2,7 +2,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { FilaGaleria } from '../servicios/galeria.ts';
-import { disenoDeHtml, entradaDe, esquemaPedido, nombreCaptura, permitida, respuestaDe, tipoDeHtml, type PedidoNuevo } from '../servicios/panel.ts';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { almacenArchivo } from '../dist/almacen/index.js';
+import { disenoDeHtml, entradaDe, esquemaPedido, nombreCaptura, permitida, registraLanding, respuestaDe, tipoDeHtml, type PedidoNuevo } from '../servicios/panel.ts';
+import { especificacion, temporal } from './_ayuda.ts';
 
 const GALERIA = 'http://127.0.0.1:4780';
 const vacio = { origen: '', conversion: '', objeciones: [] };
@@ -71,4 +75,25 @@ test('el diseño se lee de la clase del cuerpo, y una página de antes es mosaic
   assert.equal(disenoDeHtml('<html><body class="d-video-central oscuro"><main></main></body></html>'), 'video-central');
   assert.equal(disenoDeHtml('<html><body><main></main></body></html>'), 'mosaico');
   assert.equal(disenoDeHtml('<html><body class="d-neon"></body></html>'), 'mosaico');
+});
+
+test('una página terminada entra al almacén una vez, con lo que generó el trío como versión 1; una en vuelo todavía no', async () => {
+  const volumen = temporal();
+  const almacen = almacenArchivo(temporal());
+  const spec = await especificacion('turno-25', 'despachos-contables', 'compara');
+  const worktree = 'turno-25/lp-compara-1/intento-2';
+  mkdirSync(join(volumen, worktree, 'revision'), { recursive: true });
+  writeFileSync(join(volumen, worktree, 'revision/especificacion.json'), JSON.stringify(spec));
+  const fila = { inquilino: 'turno-25', task_id: 'lp-compara-1', estado: 'aprobada', worktree } as FilaGaleria;
+  const cuando = '2026-11-09T10:00:00.000Z';
+  assert.equal(await registraLanding(almacen, volumen, { ...fila, estado: 'en_revision' }, 'Despachos contables', cuando), null);
+  assert.equal(await registraLanding(almacen, volumen, { ...fila, worktree: null }, 'Despachos contables', cuando), null);
+  const id = await registraLanding(almacen, volumen, fila, 'Despachos contables', cuando);
+  assert.ok(id);
+  assert.equal(await registraLanding(almacen, volumen, fila, 'Despachos contables', cuando), id);
+  const [l] = await almacen.lista('turno-25');
+  assert.deepEqual({ id: l!.id, origen: l!.origen, ruta: l!.ruta, version: l!.version }, { id, origen: 'trio:lp-compara-1', ruta: spec.url.ruta, version: 1 });
+  assert.deepEqual((await almacen.versiones('turno-25').lee(id!))[0]!.especificacion, spec);
+  writeFileSync(join(volumen, worktree, 'revision/especificacion.json'), JSON.stringify({ ...spec, inquilino: 'nogal-y-sal' }));
+  assert.equal(await registraLanding(almacen, volumen, { ...fila, task_id: 'lp-compara-2' }, 'X', cuando), null, 'la de otro negocio no entra y no tumba el panel');
 });

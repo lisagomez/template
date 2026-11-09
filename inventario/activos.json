@@ -276,11 +276,11 @@
   },
   {
    "id": "TPL-feature-landing-pages",
-   "nombre": "Vista de landing pages en el panel (/landing-pages): la lista por negocio con su estado y el alta que conversa con el Orquestador del departamento de landings, por la galeria local; nada se publica",
+   "nombre": "Vista de landing pages en el panel (/landing-pages): la lista por negocio con su estado y el alta que conversa con el Orquestador del departamento de landings, por la galeria local, y el almacen de landings editables en Supabase (tablas lp_* con RLS por membresia, sin service_role; PRP-014); nada se publica",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
    "ubicacion": "src/features/landing-pages", "responsable": "dep-sw",
-   "origen": ["docs/goals/landing-nicho.md"],
-   "cubre": ["src/features/landing-pages"]
+   "origen": ["docs/goals/landing-nicho.md", ".claude/PRPs/PRP-014-editor-visual-landings.md"],
+   "cubre": ["src/features/landing-pages", "supabase/migrations/20261109100000_lp_landings.sql"]
   },
   {
    "id": "TPL-sala-a2a",
