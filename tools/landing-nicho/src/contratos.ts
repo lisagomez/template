@@ -136,6 +136,33 @@ export const esquemaAjustes = z.strictObject({
 export type Ajustes = z.output<typeof esquemaAjustes>;
 const ajustes = esquemaAjustes.optional();
 
+/**
+ * La sección libre: filas de una a tres columnas, y en cada columna elementos de un catálogo cerrado. Como en los
+ * ajustes, el estilo es un token (tamaño, tono, alto) que el render pinta con la marca: ni color, ni medida, ni fuente,
+ * ni código. El botón no lleva texto ni destino propios: es la acción principal del negocio, la misma de toda la
+ * página. La promesa se elige de la lista, como en cualquier otro bloque.
+ */
+export const ELEMENTOS_LIBRES = ['titular', 'texto', 'lista', 'promesa', 'figura', 'boton', 'espacio'] as const;
+export const TAMANOS_TEXTO = ['s', 'm', 'l'] as const;
+export const TONOS_TEXTO = ['texto', 'suave'] as const;
+export const ALTOS_ESPACIO = ['s', 'm', 'l'] as const;
+export const MAX_FILAS = 6;
+export const MAX_POR_COLUMNA = 6;
+export const MAX_LISTA = 8;
+
+export const esquemaElementoLibre = z.discriminatedUnion('tipo', [
+  z.strictObject({ tipo: z.literal('titular'), texto, tamano: z.enum(TAMANOS_TITULAR) }),
+  z.strictObject({ tipo: z.literal('texto'), texto, tamano: z.enum(TAMANOS_TEXTO), tono: z.enum(TONOS_TEXTO) }),
+  z.strictObject({ tipo: z.literal('lista'), items: z.array(texto).min(1).max(MAX_LISTA) }),
+  z.strictObject({ tipo: z.literal('promesa'), texto }),
+  z.strictObject({ tipo: z.literal('figura'), figura: z.enum(FIGURAS) }),
+  z.strictObject({ tipo: z.literal('boton') }),
+  z.strictObject({ tipo: z.literal('espacio'), alto: z.enum(ALTOS_ESPACIO) }),
+]);
+export type ElementoLibre = z.output<typeof esquemaElementoLibre>;
+const esquemaColumna = z.strictObject({ elementos: z.array(esquemaElementoLibre).max(MAX_POR_COLUMNA) });
+const esquemaFila = z.strictObject({ columnas: z.array(esquemaColumna).min(1).max(3) });
+
 export const esquemaBloque = z.discriminatedUnion('tipo', [
   z.strictObject({ tipo: z.literal('hero'), etiqueta: texto, titular: texto, bajada: texto, promesa: z.string().nullable(), respaldo: z.string().nullable(), teselas: z.array(esquemaTesela), ajustes }),
   z.strictObject({ tipo: z.literal('casos'), titular: texto, items: z.array(z.strictObject({ titulo: texto, detalle: texto, promesa: texto, respaldo: z.string().nullable(), figura: z.enum(FIGURAS), etiquetas: z.array(texto) })), ajustes }),
@@ -145,6 +172,7 @@ export const esquemaBloque = z.discriminatedUnion('tipo', [
   z.strictObject({ tipo: z.literal('oferta'), items: z.array(texto), ajustes }),
   z.strictObject({ tipo: z.literal('indice'), titular: texto, items: z.array(z.strictObject({ nombre: texto, titulo: texto, ruta: texto, figura: z.enum(FIGURAS) })), ajustes }),
   z.strictObject({ tipo: z.literal('cierre'), titular: texto, bajada: texto, teselas: z.array(esquemaTesela), formulario: esquemaFormulario.nullable(), nota: z.string().nullable(), ajustes }),
+  z.strictObject({ tipo: z.literal('libre'), filas: z.array(esquemaFila).min(1).max(MAX_FILAS), ajustes }),
 ]);
 export type Bloque = z.output<typeof esquemaBloque>;
 export type Tesela = z.output<typeof esquemaTesela>;

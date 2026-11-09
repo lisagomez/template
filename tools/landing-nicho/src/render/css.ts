@@ -11,6 +11,7 @@ import { contraste, luminancia } from '../../../pymes-marketing/dist/marca/index
 import { mezcla } from '../marca.js';
 import type { Bloque, Diseno, MarcaResuelta } from '../contratos.js';
 import { cssDeAjustes } from './ajustes.js';
+import { cssDeLibre } from './libre.js';
 import { CSS_DISENO } from './disenos.js';
 
 /** Gris claro y cálido: lo pidió el laboratorio el 07/11 para la letra de los botones oscuros. */
@@ -154,6 +155,6 @@ h3{font-family:var(--f-titulos);font-weight:700;font-size:1.25rem;line-height:1.
 
 /** Los ajustes van al final: a igual especificidad ganan sobre la base y el diseño. Sin ajustes, la hoja de siempre. */
 export function hojaDeEstilo(m: MarcaResuelta, d: Diseno = 'mosaico', bloques: readonly Bloque[] = []): string {
-  const ajustes = cssDeAjustes(bloques);
-  return `${fuentes(m)}${variables(m)}\n${BASE}\n${CSS_DISENO[d]}${CSS_DISENO[d] ? '\n' : ''}${ajustes}${ajustes ? '\n' : ''}`;
+  const extra = [cssDeLibre(bloques), cssDeAjustes(bloques)].filter(Boolean).join('\n');
+  return `${fuentes(m)}${variables(m)}\n${BASE}\n${CSS_DISENO[d]}${CSS_DISENO[d] ? '\n' : ''}${extra}${extra ? '\n' : ''}`;
 }

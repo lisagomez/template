@@ -5,6 +5,7 @@
  * de la página entera si no hay ninguna elegida. Lo que no se ofrece aquí no se edita: el botón principal, el precio y
  * el formulario son datos del negocio.
  */
+import { useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
 import type { Parche, Ranura, VistaBloque, VistaEditor } from '../../services/editor';
 
@@ -12,6 +13,7 @@ type Figura = Extract<Parche, { op: 'figura' }>['figura'];
 import { FIGURAS, elementoDe } from '../../services/rotulos';
 import { useEditor } from '../../store/editor';
 import { Ajustes, Campo } from './campos';
+import { PanelLibre } from './panel-libre';
 
 function Aviso() {
   const guardado = useEditor((s) => s.guardado);
@@ -57,6 +59,29 @@ function Elemento({ vista, bloque, elemento, ranuras }: PropsElemento) {
   );
 }
 
+/** Guarda la sección en la biblioteca del negocio con un nombre, para reusarla en otra landing. */
+function GuardarEnBiblioteca({ bloque }: { bloque: VistaBloque }) {
+  const guardaEnBiblioteca = useEditor((s) => s.guardaEnBiblioteca);
+  const [nombre, setNombre] = useState('');
+  const [hecho, setHecho] = useState<string | null>(null);
+  const guarda = async () => {
+    const n = nombre.trim();
+    if (!n) return;
+    if (await guardaEnBiblioteca(bloque.indice, n)) { setHecho(n); setNombre(''); }
+  };
+  return (
+    <form className="space-y-1 border-t border-border pt-3" onSubmit={(e) => { e.preventDefault(); void guarda(); }} data-prueba="guardar-bloque">
+      <label className="block text-sm font-semibold" htmlFor="nombre-bloque">Guardar en la biblioteca</label>
+      <div className="flex gap-2">
+        <input id="nombre-bloque" value={nombre} onChange={(e) => { setNombre(e.target.value); setHecho(null); }} maxLength={80} placeholder="Nombre de la sección"
+          className="min-w-0 flex-1 rounded-md border border-input bg-background px-2 py-1.5 text-sm" />
+        <Button type="submit" variant="outline" size="sm" disabled={!nombre.trim()}>Guardar</Button>
+      </div>
+      {hecho ? <p className="text-xs text-muted-foreground" role="status">«{hecho}» quedó en la biblioteca de este negocio.</p> : null}
+    </form>
+  );
+}
+
 function Seccion({ vista, bloque }: { vista: VistaEditor; bloque: VistaBloque }) {
   const envia = useEditor((s) => s.envia);
   const propias = vista.ranuras.filter((r) => r.bloque === bloque.indice);
@@ -69,14 +94,15 @@ function Seccion({ vista, bloque }: { vista: VistaEditor; bloque: VistaBloque })
         <h2 className="font-semibold">{bloque.nombre}</h2>
         {bloque.fijo ? null : <Button variant="outline" size="sm" onClick={() => { void envia({ tipo: 'parche', parche: { op: 'quita-bloque', bloque: bloque.indice } }, null); }}>Quitar sección</Button>}
       </div>
-      {delBloque.map((r) => <Campo key={r.ruta} ranura={r} vista={vista} />)}
-      {elementos.length ? <ol className="space-y-2">{elementos.map((n) => <Elemento key={n} vista={vista} bloque={bloque} elemento={n} ranuras={propias.filter((r) => elementoDe(r.campo) === n)} />)}</ol> : null}
+      {bloque.tipo === 'libre' ? <PanelLibre vista={vista} bloque={bloque} /> : delBloque.map((r) => <Campo key={r.ruta} ranura={r} vista={vista} />)}
+      {bloque.tipo !== 'libre' && elementos.length ? <ol className="space-y-2">{elementos.map((n) => <Elemento key={n} vista={vista} bloque={bloque} elemento={n} ranuras={propias.filter((r) => elementoDe(r.campo) === n)} />)}</ol> : null}
       {bloque.elementos === null ? null : (
         <Button variant="outline" size="sm" disabled={lleno} onClick={() => { void envia({ tipo: 'parche', parche: { op: 'agrega-elemento', bloque: bloque.indice } }); }}>
           {lleno ? `Ya lleva ${bloque.maxElementos}, el máximo` : 'Agregar elemento'}
         </Button>
       )}
       <Ajustes bloque={bloque} />
+      {bloque.guardable ? <GuardarEnBiblioteca bloque={bloque} /> : null}
     </div>
   );
 }

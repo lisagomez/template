@@ -117,3 +117,23 @@ test('el lienzo es el render del paquete con marcas, con su hoja y sus fuentes; 
     assert.equal((await fetch(e.base.replace(e.id, '10000000-0000-4000-8000-000000000999'))).status, 404);
   } finally { await e.cierra(); }
 });
+
+test('la biblioteca: guardar una sección la deja en la vista, lo fijo no se guarda, y lo guardado se inserta como versión', async () => {
+  const e = await levanta();
+  try {
+    const v1 = await vista(await fetch(e.base));
+    const i = v1.bloques.findIndex((b) => b.guardable);
+    assert.ok(i > 0);
+    const conBloque = await vista(await envia(`${e.base}/biblioteca`, { bloque: i, nombre: 'Casos de despachos' }));
+    assert.deepEqual(conBloque.biblioteca.map((b) => b.nombre), ['Casos de despachos']);
+    assert.equal(conBloque.version.numero, 1, 'guardar en la biblioteca no cambia la landing');
+    const fija = await envia(`${e.base}/biblioteca`, { bloque: 0, nombre: 'Portada' });
+    assert.equal(fija.status, 422);
+    assert.match(((await fija.json()) as { error: string }).error, /no van a la biblioteca/);
+    assert.equal((await envia(`${e.base}/biblioteca`, { bloque: i, nombre: '' })).status, 422);
+    const v2 = await vista(await envia(e.base, { base: 1, accion: { tipo: 'parche', parche: { op: 'inserta-bloque', posicion: 1, bloque: conBloque.biblioteca[0]!.bloque } } }));
+    assert.equal(v2.version.numero, 2);
+    assert.equal(v2.bloques[1]!.tipo, conBloque.biblioteca[0]!.bloque.tipo);
+    assert.deepEqual(v2.historial[0]!.que, 'Insertó un bloque de la biblioteca');
+  } finally { await e.cierra(); }
+});

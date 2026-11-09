@@ -8,7 +8,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname } from 'node:path';
 import { leeRecursos, renderiza, type Archivos, type Inquilino } from '../dist/index.js';
-import { ConflictoDeVersion, guarda, vistaEditor, type Version } from '../dist/editor/index.js';
+import { z } from 'zod';
+import { ConflictoDeVersion, guarda, paraBiblioteca, vistaEditor, type Version } from '../dist/editor/index.js';
 import { ErrorAlmacen, type PuertoAlmacen } from '../dist/almacen/index.js';
 import { leeJson, responde } from './http.ts';
 
@@ -17,7 +18,8 @@ export const AUTOR_LABORATORIO = 'el laboratorio';
 const TIPOS: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
 };
-const RUTA = /^\/api\/landings\/([a-z0-9-]{1,64})\/([0-9a-f-]{36})(?:\/lienzo\/(.+))?$/;
+const RUTA = /^\/api\/landings\/([a-z0-9-]{1,64})\/([0-9a-f-]{36})(?:\/lienzo\/(.+)|\/(biblioteca))?$/;
+const esquemaParaGuardar = z.strictObject({ bloque: z.number().int().min(0).max(99), nombre: z.string().trim().min(1).max(80) });
 const GUARDADOS = 16;
 
 export interface OpcionesEditor {
@@ -73,20 +75,37 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
     }
   }
 
+  /** Guarda en la biblioteca del negocio una sección de la versión actual. La landing no cambia. */
+  async function guardaEnBiblioteca(req: IncomingMessage, res: ServerResponse, negocio: Inquilino, h: readonly Version[]): Promise<boolean> {
+    const p = esquemaParaGuardar.safeParse(await leeJson(req));
+    if (!p.success) { responde(res, 422, { error: 'Ponle un nombre de hasta 80 caracteres a la sección.' }); return false; }
+    const b = paraBiblioteca(h[h.length - 1]!.especificacion.bloques, p.data.bloque);
+    if ('motivo' in b) { responde(res, 422, { error: b.motivo }); return false; }
+    await o.almacen.biblioteca(negocio.slug).guarda({ nombre: p.data.nombre, bloque: b, autor: AUTOR_LABORATORIO, cuando: reloj().toISOString() });
+    return true;
+  }
+
+  const vista = async (landing: Parameters<typeof vistaEditor>[0], h: readonly Version[], negocio: Inquilino) =>
+    vistaEditor(landing, h, negocio, await o.almacen.biblioteca(negocio.slug).lista());
+
   return {
     async atiende(req, res, ruta) {
       const m = RUTA.exec(ruta);
       if (!m) return false;
-      const [, slug, id, archivo] = m as unknown as [string, string, string, string | undefined];
+      const [, slug, id, archivo, biblioteca] = m as unknown as [string, string, string, string | undefined, string | undefined];
       const negocio = o.negocios.get(slug);
       const landing = negocio ? await o.almacen.lee(slug, id) : null;
       if (!negocio || !landing) { responde(res, 404, { error: 'Esa landing no existe.' }); return true; }
       const h = await o.almacen.versiones(slug).lee(id);
       if (archivo !== undefined && req.method === 'GET') { await sirveLienzo(res, id, h, archivo); return true; }
-      if (archivo === undefined && req.method === 'GET') { responde(res, 200, vistaEditor(landing, h, negocio)); return true; }
-      if (archivo === undefined && req.method === 'POST') {
+      if (biblioteca && req.method === 'POST') {
+        if (await guardaEnBiblioteca(req, res, negocio, h)) responde(res, 200, await vista(landing, h, negocio));
+        return true;
+      }
+      if (archivo === undefined && !biblioteca && req.method === 'GET') { responde(res, 200, await vista(landing, h, negocio)); return true; }
+      if (archivo === undefined && !biblioteca && req.method === 'POST') {
         const nueva = await guardaCambio(req, res, negocio, id, h);
-        if (nueva) responde(res, 200, vistaEditor(landing, [...h, nueva], negocio));
+        if (nueva) responde(res, 200, await vista(landing, [...h, nueva], negocio));
         return true;
       }
       responde(res, 405, { error: 'método no permitido' });

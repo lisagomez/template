@@ -4,7 +4,8 @@
  */
 import type { Accion, VistaEditor } from '../../../../tools/landing-nicho/dist/editor/index.js';
 
-export type { Accion, Parche, Ranura, VistaBloque, VistaEditor } from '../../../../tools/landing-nicho/dist/editor/index.js';
+export type { Accion, AccionLibre, Parche, Ranura, VistaBloque, VistaEditor } from '../../../../tools/landing-nicho/dist/editor/index.js';
+export type { Bloque, ElementoLibre } from '../../../../tools/landing-nicho/dist/index.js';
 
 export type ResultadoGuardado =
   | { readonly ok: true; readonly vista: VistaEditor }
@@ -20,6 +21,18 @@ export async function abreLanding(inquilino: string, id: string): Promise<VistaE
   const c = (await r.json().catch(() => null)) as (VistaEditor & { error?: string }) | null;
   if (!r.ok || c === null) throw new Error(c?.error ?? 'No se pudo abrir la landing.');
   return c;
+}
+
+/** Guarda una sección en la biblioteca del negocio. Devuelve la vista con la biblioteca al día, o el motivo. */
+export async function guardaBloque(inquilino: string, id: string, bloque: number, nombre: string): Promise<ResultadoGuardado> {
+  try {
+    const r = await fetch(`${ruta(inquilino, id)}/biblioteca`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bloque, nombre }) });
+    const c = (await r.json().catch(() => null)) as (VistaEditor & { error?: string }) | null;
+    if (r.ok && c !== null) return { ok: true, vista: c };
+    return { ok: false, tipo: r.status === 422 ? 'rechazo' : 'error', mensaje: c?.error ?? 'No se pudo guardar la sección.' };
+  } catch {
+    return { ok: false, tipo: 'error', mensaje: 'Sin conexión con la herramienta de landings.' };
+  }
 }
 
 export async function guardaCambio(inquilino: string, id: string, base: number, accion: Accion): Promise<ResultadoGuardado> {

@@ -6,7 +6,8 @@
 import { z } from 'zod';
 import { DISENOS, FIGURAS, type Ajustes, type Bloque, type Especificacion, type Inquilino } from '../contratos.js';
 import { POR_CONFIRMAR, claimsDe } from '../generador.js';
-import type { Landing } from '../almacen/puerto.js';
+import type { BloqueGuardado, Landing } from '../almacen/puerto.js';
+import { esGuardable } from './biblioteca.js';
 import { AJUSTES_POR_TIPO } from './ajustes.js';
 import { AGREGABLES, CON_ELEMENTOS, MAX_ELEMENTOS } from './contenido.js';
 import { ranurasDe, type Ranura } from './ranuras.js';
@@ -26,7 +27,7 @@ export type Guardado = z.output<typeof esquemaGuardado>;
 
 export const NOMBRES_DE_BLOQUE: Readonly<Record<Bloque['tipo'], string>> = {
   hero: 'Primera pantalla', casos: 'Casos', objeciones: 'Preguntas', respaldo: 'Respaldo', precio: 'Precio',
-  oferta: 'Oferta', indice: 'Índice de nichos', cierre: 'Cierre',
+  oferta: 'Oferta', indice: 'Índice de nichos', cierre: 'Cierre', libre: 'Sección libre',
 };
 
 const QUE: Readonly<Record<Movimiento['op'], string>> = {
@@ -34,6 +35,7 @@ const QUE: Readonly<Record<Movimiento['op'], string>> = {
   'mueve-bloque': 'Movió una sección', 'quita-bloque': 'Quitó una sección', 'agrega-bloque': 'Agregó una sección',
   'agrega-elemento': 'Agregó un elemento', 'quita-elemento': 'Quitó un elemento', 'mueve-elemento': 'Movió un elemento',
   figura: 'Cambió una figura', diseno: 'Cambió el diseño', ajustes: 'Ajustó el diseño de una sección',
+  libre: 'Cambió la sección libre', 'inserta-bloque': 'Insertó un bloque de la biblioteca',
   deshaz: 'Deshizo un cambio', rehaz: 'Rehizo un cambio', vuelve: 'Volvió a una versión anterior',
 };
 
@@ -53,6 +55,8 @@ export interface VistaBloque {
   readonly maxElementos: number;
   /** Si sus elementos llevan figura que se elige. */
   readonly conFigura: boolean;
+  /** Si se puede guardar en la biblioteca del negocio. */
+  readonly guardable: boolean;
 }
 
 export interface VistaEditor {
@@ -66,6 +70,8 @@ export interface VistaEditor {
   readonly ranuras: readonly Ranura[];
   /** Las promesas que se pueden elegir en esta página, de la lista aprobada. */
   readonly promesas: readonly { readonly id: string; readonly texto: string }[];
+  /** Las secciones guardadas del negocio, para insertarlas aquí. Al insertarse se revisan contra esta página. */
+  readonly biblioteca: readonly { readonly id: string; readonly nombre: string; readonly tipo: string; readonly bloque: Bloque }[];
   readonly catalogo: {
     readonly disenos: readonly string[];
     readonly agregables: readonly { readonly tipo: string; readonly nombre: string }[];
@@ -86,12 +92,12 @@ function vistaBloque(b: Bloque, indice: number): VistaBloque {
   return {
     indice, tipo: b.tipo, nombre: NOMBRES_DE_BLOQUE[b.tipo], fijo: b.tipo === 'hero' || b.tipo === 'cierre', catalogo: AJUSTES_POR_TIPO[b.tipo],
     ajustes: b.ajustes ?? {}, elementos: conLista ? (b.items as readonly unknown[]).length : null, maxElementos: MAX_ELEMENTOS,
-    conFigura: b.tipo === 'casos' || b.tipo === 'indice',
+    conFigura: b.tipo === 'casos' || b.tipo === 'indice', guardable: esGuardable(b),
   };
 }
 
 /** Todo lo que pinta el editor, de la última versión del historial. */
-export function vistaEditor(landing: Landing, historial: readonly Version[], inquilino: Inquilino): VistaEditor {
+export function vistaEditor(landing: Landing, historial: readonly Version[], inquilino: Inquilino, biblioteca: readonly BloqueGuardado[] = []): VistaEditor {
   const v = ultima(historial);
   const spec = v.especificacion;
   const nicho = spec.nicho ? inquilino.nichos.find((n) => n.slug === spec.nicho) ?? null : null;
@@ -104,6 +110,7 @@ export function vistaEditor(landing: Landing, historial: readonly Version[], inq
     bloques: spec.bloques.map(vistaBloque),
     ranuras: ranurasDe(spec),
     promesas: claimsDe(inquilino, nicho).map((c) => ({ id: c.id, texto: c.texto })),
+    biblioteca: biblioteca.map((g) => ({ id: g.id, nombre: g.nombre, tipo: NOMBRES_DE_BLOQUE[g.bloque.tipo], bloque: g.bloque })),
     catalogo: { disenos: DISENOS, agregables: AGREGABLES.map((t) => ({ tipo: t, nombre: NOMBRES_DE_BLOQUE[t] })), figuras: FIGURAS, porConfirmar: POR_CONFIRMAR },
   };
 }

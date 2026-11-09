@@ -31,6 +31,11 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
   real se ve en un marco sin scripts, dibujada a su ancho de escritorio o de celular y escalada. Un clic elige la sección,
   se arrastra para reordenar y se agrega de la biblioteca. Cada cambio se guarda solo como versión, con deshacer y rehacer,
   y otra pestaña que guardó encima detiene el editor en vez de pisarla.
+- **Compone secciones libres** (fase 4): filas de una a tres columnas con titular, texto, lista, promesa de la lista, imagen
+  del catálogo, el botón principal y espacio. Cada tamaño, tono y alto es un valor de su catálogo que se pinta con la marca.
+  El botón es la acción principal del negocio, sin texto ni destino propios.
+- **Guarda secciones en la biblioteca del negocio** y las reusa en otra landing. Al insertarse, cada texto y cada promesa se
+  revisan contra la página de destino y la procedencia se rehace; una promesa que ese nicho no tiene no entra.
 
 ### Qué no hace
 
@@ -118,4 +123,7 @@ compactos; 40 de 40 aprobadas el 2026-11-09).
 El almacén se prueba en `pruebas/almacen.ts`: el mismo contrato en archivo y en Supabase, y el RLS actuando como cada rol en un
 Postgres efímero (PGlite) con la migración aplicada dos veces. Las rutas del editor, en `pruebas/editor-laboratorio.ts`, con
 un servidor HTTP en proceso. El recorrido completo en Chromium, con la app y la galería encendidas, está en
-`evidencia/editor-navegador.ts` (17 de 17 el 2026-11-09). Edita una copia de prueba, no las páginas del trío.
+`evidencia/editor-navegador.ts` (22 de 22 el 2026-11-09, con la sección libre y la biblioteca). Edita copias de prueba, no
+las páginas del trío. La sección libre y la biblioteca se prueban en `pruebas/libre.ts`, con siembras juzgadas por el
+Supervisor. En `evidencia/libre-navegador.ts` una sección libre con todos sus elementos se mide con Chromium en 5 páginas,
+4 diseños y fondo claro u oscuro: 40 de 40 aprobadas el 2026-11-09.

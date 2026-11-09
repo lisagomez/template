@@ -11,7 +11,7 @@ export const PENDIENTE_TEXTOS = 'Textos nuevos del editor: quedan POR CONFIRMAR 
 export const PENDIENTE_PRECIO = 'El precio orientativo';
 
 /** Los bloques que una persona puede agregar. Índice y primera pantalla salen del inquilino; el cierre es uno. */
-export const AGREGABLES = ['casos', 'objeciones', 'respaldo', 'oferta', 'precio'] as const;
+export const AGREGABLES = ['casos', 'objeciones', 'respaldo', 'oferta', 'precio', 'libre'] as const;
 export type Agregable = (typeof AGREGABLES)[number];
 
 /** Los que tienen una lista de elementos que se agregan uno por uno. */
@@ -35,7 +35,7 @@ export function anota(spec: Especificacion, p: Procedencia): string {
   return p.texto;
 }
 
-const porConfirmar = (spec: Especificacion): string => {
+export const porConfirmar = (spec: Especificacion): string => {
   if (!spec.pendientes.includes(PENDIENTE_TEXTOS)) spec.pendientes.push(PENDIENTE_TEXTOS);
   return anota(spec, { tipo: 'fijo', texto: POR_CONFIRMAR, fuente: 'lo que falta confirmar' });
 };
@@ -80,7 +80,7 @@ function precioNuevo(ctx: Contexto): Bloque | Fallo {
 }
 
 /** Un bloque nuevo del catálogo, con un elemento para empezar. */
-export function bloqueNuevo(ctx: Contexto, tipo: Agregable): Bloque | Fallo {
+export function bloqueNuevo(ctx: Contexto, tipo: Exclude<Agregable, 'libre'>): Bloque | Fallo {
   if (tipo === 'precio') return precioNuevo(ctx);
   const e = elementoNuevo(ctx, tipo);
   if (esFallo(e)) return e;

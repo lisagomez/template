@@ -23,9 +23,12 @@ const CAMPOS: Readonly<Record<string, string>> = {
   'seo.titulo': 'Título en buscadores', 'seo.descripcion': 'Descripción en buscadores',
 };
 
-/** `items.2.titulo` → «Título»; `items.2` (una oferta) → «Promesa». */
+/** `items.2.titulo` → «Título»; `items.2` (una oferta) → «Promesa»; en la sección libre, «Lo que dice» y «Renglón 3». */
 export function rotuloCampo(campo: string): string {
   if (CAMPOS[campo]) return CAMPOS[campo]!;
+  const renglon = /elementos\.\d+\.items\.(\d+)$/.exec(campo);
+  if (renglon) return `Renglón ${Number(renglon[1]) + 1}`;
+  if (/elementos\.\d+\.texto$/.test(campo)) return 'Lo que dice';
   const ultimo = campo.split('.').at(-1) ?? campo;
   return /^\d+$/.test(ultimo) ? 'Promesa' : CAMPOS[ultimo] ?? ultimo;
 }

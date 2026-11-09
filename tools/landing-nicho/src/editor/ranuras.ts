@@ -23,6 +23,8 @@ const CAMPOS: Readonly<Record<Bloque['tipo'], Readonly<Record<string, ClaseRanur
   oferta: { 'items.*': 'promesa' },
   indice: { titular: 'libre', 'items.*.titulo': 'libre' },
   cierre: { titular: 'libre', bajada: 'libre' },
+  /** El texto de una promesa de la sección libre es de clase `promesa`: lo resuelve `ranura` por el tipo del elemento. */
+  libre: { 'filas.*.columnas.*.elementos.*.texto': 'libre', 'filas.*.columnas.*.elementos.*.items.*': 'libre' },
 };
 
 const CAMPOS_PAGINA: Readonly<Record<string, ClaseRanura>> = { 'seo.titulo': 'libre', 'seo.descripcion': 'libre' };
@@ -76,13 +78,25 @@ export function ranura(spec: Especificacion, ruta: string): Ranura | null {
   const b = spec.bloques[i];
   if (!b) return null;
   const campo = partes.slice(2).join('.');
-  const clase = CAMPOS[b.tipo][patron(campo)];
+  const delElemento = b.tipo === 'libre' ? lee(b, partes.slice(2, 8)) : undefined;
+  const esPromesa = esNodo(delElemento) && !Array.isArray(delElemento) && delElemento.tipo === 'promesa';
+  const clase = esPromesa ? 'promesa' : CAMPOS[b.tipo][patron(campo)];
   const valor = lee(b, partes.slice(2));
   if (!clase || (typeof valor !== 'string' && valor !== null)) return null;
   return { ruta, clase, bloque: i, campo, valor };
 }
 
+/** Las rutas de texto de una sección libre: el texto de titulares, textos y promesas, y cada renglón de una lista. */
+function rutasDeLibre(b: Extract<Bloque, { tipo: 'libre' }>, i: number): string[] {
+  return b.filas.flatMap((f, fi) => f.columnas.flatMap((c, ci) => c.elementos.flatMap((e, ei) => {
+    const base = `bloques.${i}.filas.${fi}.columnas.${ci}.elementos.${ei}`;
+    if (e.tipo === 'titular' || e.tipo === 'texto' || e.tipo === 'promesa') return [`${base}.texto`];
+    return e.tipo === 'lista' ? e.items.map((_, k) => `${base}.items.${k}`) : [];
+  })));
+}
+
 function rutasDeBloque(b: Bloque, i: number): string[] {
+  if (b.tipo === 'libre') return rutasDeLibre(b, i);
   return Object.keys(CAMPOS[b.tipo]).flatMap((c) => {
     if (!c.includes('*')) return [`bloques.${i}.${c}`];
     const items = 'items' in b ? b.items : [];

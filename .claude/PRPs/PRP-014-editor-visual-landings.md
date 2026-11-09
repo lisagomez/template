@@ -173,6 +173,24 @@ Decisiones tomadas al construir: **(1) el lienzo no es `srcdoc`**: la CSP del pa
 ### Fase 4: Sección libre y "guardar como bloque"
 **Objetivo**: bloque `libre` con filas → columnas → elementos (titular, texto, imagen, botón, lista, espacio), estilos solo por token de marca, editable en el lienzo; los textos llevan procedencia y filtro como cualquier ranura, y un botón cuenta como acción para el chequeo de conversión. Además, guardar cualquier bloque en la biblioteca del inquilino y reusarlo.
 **Validación**: siembras: un color o tamaño fuera de escala se rechaza, una promesa escrita a mano dentro de la sección libre se rechaza, un segundo CTA principal compuesto a mano queda en rojo en el Supervisor; un bloque guardado se inserta en otra landing con la misma huella de sección.
+**✅ Cerrada el 2026-11-09.**
+- **Sección libre.** Bloque `libre` en el contrato: filas de 1 a 3 columnas, hasta 6 filas y hasta 6 elementos por columna. Los elementos son titular (m/l/xl), texto (s/m/l, tono normal o suave), lista (hasta 8 renglones), promesa de la lista, imagen (figura del catálogo), botón y espacio (s/m/l). La sección admite fondo, espacio y alineación.
+- **Render.** HTML en `render/html.ts` y CSS solo si la página tiene una (`render/libre.ts`): sin sección libre, la hoja sale idéntica.
+- **Editor.** Un parche `libre` con 10 acciones (`editor/libre.ts`); los textos van por el parche `texto` y las promesas por `promesa`, como en cualquier ranura.
+- **Biblioteca.** `editor/biblioteca.ts`: se guardan casos, objeciones, respaldo, oferta y libre. `inserta-bloque` revisa todo contra la página de destino: esquema, filtro, promesa de la lista de ese nicho, respaldo recalculado y etiquetas declaradas. La procedencia se rehace.
+- **Almacén.** Nueva migración `20261109200000_lp_bloques.sql` (`lp_bloque_guardado`, RLS por membresía, autor y hora de la base, solo tipos guardables). El puerto `biblioteca(negocio)` funciona en archivo y en Supabase.
+- **Pantalla.** Panel de la sección libre, «Guardar en la biblioteca» y «De la biblioteca del negocio» en «Agregar sección». Ruta `…/biblioteca` declarada.
+- **Pruebas.** 186/186: 7 en `pruebas/libre.ts`, con las cuatro siembras del plan juzgadas por el Supervisor; 3 de la biblioteca en el almacén, con su siembra de política abierta en rojo; 1 de la ruta.
+- **Navegador.** `evidencia/libre-navegador.ts`: 40/40 páginas con sección libre aprobadas con Chromium (5 páginas × 4 diseños × fondo claro u oscuro). `evidencia/editor-navegador.ts`: 22/22, con componer, rechazo, guardar e insertar en otra landing igual byte por byte.
+- **Revisiones.** Typecheck, lint, inventario (323), READMEs, gobernanza, enchufes, migraciones (14) y `prueba:a2a` en verde.
+
+Decisiones tomadas al construir:
+- **El botón de la sección libre es la acción principal del negocio**, sin texto ni destino propios. Así cuenta para la conversión y un segundo CTA distinto no se puede componer en el editor; si se cuela en el paquete, `una_accion_principal` lo pone en rojo.
+- **No se tocaron las reglas ni los chequeos del Supervisor.** Lo libre lleva procedencia `libre` y pasa los chequeos de siempre. Sin CDC.
+- **«Editable en el lienzo» es elegir la sección con un clic.** Lo editable va en el panel; editar el texto dentro de la página queda fuera.
+- **Lo que se guarda en la biblioteca.** La primera pantalla, el índice, el precio y el cierre no se guardan: son de cada página o datos del negocio.
+- **Borrar de la biblioteca** entra cuando haga falta.
+- **Respaldo.** La fila de `lp_bloque_guardado` entró a la tabla de respaldo del contrato antes de construirla (Media).
 
 ### Fase 5: Revisión y aprobación en el editor
 **Objetivo**: correr el Supervisor sobre la versión actual desde el editor, ubicar cada hallazgo en su bloque, mostrar lo POR CONFIRMAR, aprobar la huella y revocarla al editar.
@@ -227,6 +245,11 @@ Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código persona
 - **Error**: `verifica:inventario` marcó `supabase/migrations/20261109100000_lp_landings.sql` como NUEVO: el patrón `supabase/migrations/*.sql` es fuente del inventario y cada archivo tiene que caer en el `cubre` de un activo.
 - **Fix**: agregarla al `cubre` de `TPL-feature-landing-pages` (la vista que usa las tablas) y `npm run inventario:vista`.
 - **Aplicar en**: toda migración nueva: se da de alta en el activo que la usa en la misma entrega.
+
+### 2026-11-09: una tabla nueva entra al contrato del producto antes de construirse
+- **Error evitado**: `lp_bloque_guardado` estaba en el contrato como «con su fase», pero fuera de su tabla de respaldo.
+- **Fix**: la fila se agregó (Media, en la fila de Supabase del servidor) en la misma fase que crea la tabla, con su fecha.
+- **Aplicar en**: las fases 5, 8 y 9 (aprobación, contactos y consentimientos, dominios): cada tabla nueva lleva su fila de respaldo antes del código.
 
 ### 2026-11-09: el velo de bienvenida de la capa tapa cualquier recorrido nuevo
 - **Error**: el primer recorrido del editor se colgó: el velo «Hola, soy Brújula» (`data-capa-ranura="primer-arranque"`) interceptaba los clics.

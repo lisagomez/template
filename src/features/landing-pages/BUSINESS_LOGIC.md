@@ -75,8 +75,10 @@ deja sus datos.
 - `lp_membresia`: quién del equipo es dueño o editor de qué negocio. Alta del operador con SQL.
 - `lp_landing`: cada landing con su ruta, su título, su origen (`trio:<tarea>` si la generó el trío) y su versión actual.
 - `lp_version`: el historial, una versión por cambio. No se reescribe ni se borra, y el autor y la hora los pone la base.
-- Con su fase, y no antes: `lp_bloque_guardado` (fase 4), la aprobación (fase 5), `lp_contacto`, `lp_envio` y
-  `lp_consentimiento` (fase 8, tras firma) y `lp_dominio` (fase 9, tras el gate).
+- `lp_bloque_guardado` (`supabase/migrations/20261109200000_lp_bloques.sql`, fase 4): la biblioteca de secciones de cada
+  negocio, con nombre. Al insertarse en una landing se revisa entera contra esa página.
+- Con su fase, y no antes: la aprobación (fase 5), `lp_contacto`, `lp_envio` y `lp_consentimiento` (fase 8, tras firma)
+  y `lp_dominio` (fase 9, tras el gate).
 
 En el laboratorio, lo mismo vive en archivos locales sin versionar, junto a los datos de la herramienta.
 
@@ -94,6 +96,7 @@ Sin pérdida → no se respalda · Con trabajo → respaldo normal · **No** →
 |---|---|---|---|
 | `lp_landing` y `lp_version` (las landings y su historial) | **No.** La versión 1 la rehace el trío, pero las ediciones de una persona y quién hizo qué no se regeneran | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor: PITR del proveedor + dump lógico mensual |
 | `lp_inquilino` y `lp_membresia` | Sí, con trabajo: el operador vuelve a dar de alta negocios y miembros | Media | La misma fila de Supabase |
+| `lp_bloque_guardado` (la biblioteca del negocio; fila agregada el 2026-11-09, antes de construir la fase 4) | Sí, con trabajo: cada sección sigue dentro de las landings que la usan, pero la biblioteca y sus nombres se rehacen a mano | Media | La misma fila de Supabase |
 | Corpus del negocio (marca, promesas, nichos, funnel) | Sí: está en git | Baja | git |
 | Paquetes renderizados | Sí: el render es determinista y la misma especificación da la misma huella | — | **No se respalda**: se rehace de la versión |
 | Almacén, volumen y gasto del laboratorio | Sí: páginas ficticias y de Turno 25 que se regeneran | — | **No se respalda**: es laboratorio y no vive en el servidor |

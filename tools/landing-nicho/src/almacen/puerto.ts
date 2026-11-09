@@ -6,7 +6,8 @@
  * especificación de otro negocio, mal formada o con un movimiento desconocido no cruza en ninguna dirección.
  */
 import { z } from 'zod';
-import { esquemaEspecificacion, type Especificacion } from '../contratos.js';
+import { esquemaBloque, esquemaEspecificacion, type Bloque, type Especificacion } from '../contratos.js';
+import { esGuardable } from '../editor/biblioteca.js';
 import { esquemaParche } from '../editor/parches.js';
 import type { Movimiento, PuertoVersiones, Version } from '../editor/versiones.js';
 
@@ -34,6 +35,29 @@ export interface NuevaLanding {
   readonly cuando: string;
 }
 
+/** Una sección guardada en la biblioteca de un negocio, para reusarla en sus landings. */
+export interface BloqueGuardado {
+  readonly id: string;
+  readonly inquilino: string;
+  readonly nombre: string;
+  readonly bloque: Bloque;
+  /** En Supabase lo pone la base (`auth.uid()`). */
+  readonly autor: string | null;
+  readonly creado: string;
+}
+
+export interface NuevoBloque {
+  readonly nombre: string;
+  readonly bloque: Bloque;
+  readonly autor: string;
+  readonly cuando: string;
+}
+
+export interface Biblioteca {
+  lista(): Promise<readonly BloqueGuardado[]>;
+  guarda(n: NuevoBloque): Promise<BloqueGuardado>;
+}
+
 export interface PuertoAlmacen {
   lista(inquilino: string): Promise<readonly Landing[]>;
   lee(inquilino: string, id: string): Promise<Landing | null>;
@@ -41,6 +65,8 @@ export interface PuertoAlmacen {
   crea(n: NuevaLanding): Promise<Landing>;
   /** El historial de las landings de un negocio, con el contrato del editor (`ConflictoDeVersion` incluido). */
   versiones(inquilino: string): PuertoVersiones;
+  /** Las secciones guardadas del negocio. Solo las de tipo guardable, con nombre. */
+  biblioteca(inquilino: string): Biblioteca;
 }
 
 export type CodigoAlmacen = 'no-existe' | 'otro-negocio' | 'invalida' | 'sin-permiso' | 'base';
@@ -83,7 +109,25 @@ export const esquemaLanding = z.strictObject({
   creada: z.string().min(1),
 });
 
+export const esquemaBloqueGuardado = z.strictObject({
+  id: z.string().regex(UUID),
+  inquilino: z.string().regex(SLUG),
+  nombre: z.string().min(1),
+  bloque: esquemaBloque,
+  autor: z.string().nullable(),
+  creado: z.string().min(1),
+});
+
 export const titulo = z.string().trim().min(1).max(200);
+export const nombreDeBloque = z.string().trim().min(1).max(80);
+
+/** El bloque que se guarda: bien formado y de un tipo que va a la biblioteca. */
+export function bloqueDe(entrada: unknown): Bloque {
+  const r = esquemaBloque.safeParse(entrada);
+  if (!r.success) throw new ErrorAlmacen('invalida', `el bloque no tiene la forma esperada: ${r.error.issues[0]?.message ?? ''}`);
+  if (!esGuardable(r.data)) throw new ErrorAlmacen('invalida', 'ese tipo de sección no va a la biblioteca');
+  return r.data;
+}
 export const origen = z.string().min(1).max(200).nullable();
 
 /** La especificación que se guarda: bien formada y del negocio al que se le guarda. */

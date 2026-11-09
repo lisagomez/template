@@ -12,6 +12,8 @@ import { DISENOS, FIGURAS, conVideo, esquemaEspecificacion, type Bloque, type Es
 import { POR_CONFIRMAR, PENDIENTE_VIDEO, ROTULO_VIDEO, claimsDe } from '../generador.js';
 import { quitaVocabulario, revisaLibre, type Violacion } from '../redactor/filtro.js';
 import { revisaAjustes } from './ajustes.js';
+import { insertaBloque } from './biblioteca.js';
+import { aplicaLibre, esquemaAccionLibre, libreNueva } from './libre.js';
 import {
   AGREGABLES, CON_ELEMENTOS, MAX_ELEMENTOS, PENDIENTE_TEXTOS, anota, anotaPromesa, anotaRespaldo, bloqueNuevo, elementoNuevo, esFallo, falla,
   type ConElementos, type Contexto, type Fallo,
@@ -34,6 +36,9 @@ export const esquemaParche = z.discriminatedUnion('op', [
   z.strictObject({ op: z.literal('figura'), bloque: indice, elemento: indice, figura: z.enum(FIGURAS) }),
   z.strictObject({ op: z.literal('diseno'), diseno: z.enum(DISENOS) }),
   z.strictObject({ op: z.literal('ajustes'), bloque: indice, ajustes: z.unknown() }),
+  z.strictObject({ op: z.literal('libre'), bloque: indice, accion: esquemaAccionLibre }),
+  /** Un bloque entero, de la biblioteca: se revisa como si se escribiera aquí (`editor/biblioteca.ts`). */
+  z.strictObject({ op: z.literal('inserta-bloque'), posicion: indice, bloque: z.unknown() }),
 ]);
 export type Parche = z.output<typeof esquemaParche>;
 
@@ -122,7 +127,7 @@ const quitaBloque: Op<'quita-bloque'> = ({ spec }, p) => {
 };
 
 const agregaBloque: Op<'agrega-bloque'> = (ctx, p) => {
-  const b = bloqueNuevo(ctx, p.tipo);
+  const b = p.tipo === 'libre' ? libreNueva(ctx) : bloqueNuevo(ctx, p.tipo);
   if (esFallo(b)) return b;
   const pos = Math.min(Math.max(p.posicion, 1), ctx.spec.bloques.length - 1);
   ctx.spec.bloques.splice(pos, 0, b);
@@ -192,6 +197,8 @@ const ajustes: Op<'ajustes'> = ({ spec }, p) => {
 const OPERACIONES: { readonly [K in Parche['op']]: Op<K> } = {
   texto, promesa, 'quita-promesa': quitaPromesa, 'mueve-bloque': mueveBloque, 'quita-bloque': quitaBloque, 'agrega-bloque': agregaBloque,
   'agrega-elemento': agregaElemento, 'quita-elemento': quitaElemento, 'mueve-elemento': mueveElemento, figura, diseno, ajustes,
+  libre: (ctx, p) => aplicaLibre(ctx, p.bloque, p.accion),
+  'inserta-bloque': (ctx, p) => insertaBloque(ctx, p.posicion, p.bloque),
 };
 
 /** La primera pantalla primero, el cierre al final, y uno de cada uno; a lo más un precio. */

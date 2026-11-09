@@ -20,17 +20,18 @@ mkdirSync(salida, { recursive: true });
 const resultados: [string, boolean, string][] = [];
 const anota = (paso: string, ok: boolean, detalle = '') => { resultados.push([paso, ok, detalle]); };
 
-/** Una página de Turno 25 con dos secciones que se puedan mover, desde el panel, y su copia de prueba. */
-async function copiaDePrueba(): Promise<{ id: string; original: string }> {
+/** Una página de Turno 25 con dos secciones que se puedan mover, desde el panel, y dos copias de prueba. */
+async function copiaDePrueba(): Promise<{ id: string; otra: string; original: string }> {
   const panel = (await (await fetch(`${app}/api/landing-pages`)).json()) as { paginas: { inquilino: string; landing: string | null; madre: boolean }[] };
   for (const p of panel.paginas.filter((x) => x.inquilino === 'turno-25' && x.landing && !x.madre)) {
     const v = (await (await fetch(`${app}/api/landing-pages/editor/turno-25/${p.landing}`)).json()) as VistaEditor;
     if (v.bloques.filter((b) => !b.fijo).length < 2) continue;
-    const l = await almacenArchivo(rutas().landings).crea({
-      inquilino: 'turno-25', titulo: `${v.landing.titulo} (prueba del editor)`, origen: `prueba:editor-navegador:${Date.now()}`,
-      especificacion: (await almacenArchivo(rutas().landings).versiones('turno-25').lee(p.landing!))[0]!.especificacion, autor: 'evidencia', cuando: new Date().toISOString(),
+    const especificacion = (await almacenArchivo(rutas().landings).versiones('turno-25').lee(p.landing!))[0]!.especificacion;
+    const copia = (sufijo: string) => almacenArchivo(rutas().landings).crea({
+      inquilino: 'turno-25', titulo: `${v.landing.titulo} (prueba del editor ${sufijo})`, origen: `prueba:editor-navegador:${Date.now()}:${sufijo}`,
+      especificacion, autor: 'evidencia', cuando: new Date().toISOString(),
     });
-    return { id: l.id, original: p.landing! };
+    return { id: (await copia('a')).id, otra: (await copia('b')).id, original: p.landing! };
   }
   throw new Error('no hay una página de Turno 25 con dos secciones que se muevan');
 }
@@ -113,7 +114,62 @@ async function rechazos(p: Page) {
   anota('el marco no corre scripts', (await p.getAttribute('[data-prueba="lienzo"]', 'sandbox')) === 'allow-same-origin');
 }
 
+const htmlDe = async (p: Page, i: number) => (await (await lienzo(p)).locator(`[data-bloque="${i}"]`).evaluate((el) => el.outerHTML));
+/** La sección sin lo que es del lienzo: su número, su tipo y el estilo de selección que pinta el editor. */
+const sinLienzo = (html: string) => html.replace(/ data-bloque="\d+"| data-tipo="[a-z]+"| style="[^"]*"/g, '');
+const indiceLibre = (p: Page) => p.$$eval('[data-prueba="seccion"]', (xs) => xs.findIndex((x) => x.getAttribute('data-tipo') === 'libre'));
+
+async function escribeEn(p: Page, ruta: string, texto: string) {
+  const campo = `[data-prueba="campo-texto"][data-ruta="${ruta}"]`;
+  await p.fill(campo, texto);
+  await p.locator(campo).blur();
+}
+
+async function componeLibre(p: Page, url: string): Promise<string> {
+  await p.goto(url);
+  let n = await version(p);
+  await p.locator('[data-prueba="seccion"]').nth(1).locator('button').first().click();
+  await p.selectOption('[data-prueba="agregar-seccion"]', 'libre');
+  await esperaVersion(p, ++n);
+  await p.waitForSelector('[data-prueba="panel-libre"]');
+  const i = await indiceLibre(p);
+  anota('agregar una sección libre la deja elegida, con su panel', i > 1, `sección ${i + 1}`);
+  await escribeEn(p, `bloques.${i}.filas.0.columnas.0.elementos.0.texto`, 'Tu cierre de mes, en orden');
+  await esperaVersion(p, ++n);
+  await p.selectOption('[data-prueba="columnas-libre"]', '2');
+  await esperaVersion(p, ++n);
+  await p.locator('[data-prueba="agrega-elemento-libre"]').nth(1).selectOption('boton');
+  await esperaVersion(p, ++n);
+  await p.selectOption('[data-prueba="elemento-libre"][data-tipo="titular"] [data-prueba="estilo-libre"][data-clave="tamano"]', 'xl');
+  await esperaVersion(p, ++n);
+  const html = await htmlDe(p, i);
+  anota('la sección libre se ve en la página: titular grande, dos columnas y el botón principal', /lt-xl/.test(html) && /c-2/.test(html) && /data-accion="principal"/.test(html) && html.includes('Tu cierre de mes, en orden'));
+  await escribeEn(p, `bloques.${i}.filas.0.columnas.0.elementos.1.texto`, 'Cierra tu mes en 2 días, garantizado');
+  const aviso = await p.waitForSelector('[data-prueba="rechazo"]');
+  anota('dentro de la sección libre, un texto que promete se rechaza', /promete algo/.test((await aviso.textContent()) ?? ''), (await aviso.textContent()) ?? '');
+  await escribeEn(p, `bloques.${i}.filas.0.columnas.0.elementos.1.texto`, 'Revisa cada cliente con calma.');
+  await esperaVersion(p, ++n);
+  await p.fill('#nombre-bloque', 'Cierre de mes');
+  await p.click('[data-prueba="guardar-bloque"] button[type="submit"]');
+  await p.waitForSelector('[data-prueba="guardar-bloque"] [role="status"]');
+  anota('guardar la sección en la biblioteca del negocio', true);
+  await p.screenshot({ path: join(salida, 'editor-libre.png') });
+  return sinLienzo(await htmlDe(p, i));
+}
+
+async function insertaDeLaBiblioteca(p: Page, otra: string, original: string) {
+  await p.goto(otra);
+  const n = await version(p);
+  await p.selectOption('[data-prueba="agregar-seccion"]', { label: 'Cierre de mes · Sección libre' });
+  await esperaVersion(p, n + 1);
+  const j = await indiceLibre(p);
+  const html = sinLienzo(await htmlDe(p, j));
+  anota('la sección guardada entra en otra landing y se ve igual, byte por byte', html === original, `${html.length} caracteres`);
+}
+
 async function conflicto(p: Page, otra: Page, url: string) {
+  await p.goto(url);
+  await version(p);
   await otra.goto(url);
   await version(otra);
   await otra.selectOption('[data-prueba="diseno"]', 'portada');
@@ -123,7 +179,7 @@ async function conflicto(p: Page, otra: Page, url: string) {
   anota('dos pestañas: la segunda que guarda recibe el conflicto y no pisa', /otra pestaña/.test((await c.textContent()) ?? ''), (await c.textContent()) ?? '');
 }
 
-const { id, original } = await copiaDePrueba();
+const { id, otra, original } = await copiaDePrueba();
 const url = `${app}/landing-pages/editor/turno-25/${id}`;
 /** La guía de bienvenida de la capa ya vista, como en los demás recorridos: si no, su velo tapa el editor. */
 const GUIA = ['capa:laboratorio:capa/laboratorio/laboratorio/capa/primer-arranque', JSON.stringify({ version: 1, terminado: true, paso: 4, nivel: 'lo-importante', voz: false })] as const;
@@ -138,7 +194,7 @@ const p = await ctx.newPage();
 const errores: string[] = [];
 /** El aviso de Chromium de que el marco no corrió un `<script>` (el JSON-LD) es el sandbox haciendo su trabajo. */
 const SANDBOX = /frame is sandboxed and the 'allow-scripts' permission is not set/;
-/** Los dos rechazos que este recorrido provoca a propósito: el titular con cifra (422) y el conflicto (409). */
+/** Los tres rechazos que este recorrido provoca a propósito: dos textos que prometen (422) y el conflicto (409). */
 const PROVOCADOS = /Failed to load resource: the server responded with a status of (422|409)/;
 let bloqueados = 0;
 let provocados = 0;
@@ -166,11 +222,12 @@ try {
   const desborda = await movil.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   anota('el editor en un teléfono no desborda a lo ancho', !desborda);
   await movil.screenshot({ path: join(salida, 'editor-telefono.png'), fullPage: true });
+  await insertaDeLaBiblioteca(p, `${app}/landing-pages/editor/turno-25/${otra}`, await componeLibre(p, url));
   await conflicto(p, await ctx.newPage(), url);
 } finally {
   await b.close();
 }
-anota('sin errores en la consola del editor, fuera de los dos rechazos provocados', errores.length === 0 && provocados === 2, errores.slice(0, 3).join(' | ') || `${provocados} rechazos provocados`);
+anota('sin errores en la consola del editor, fuera de los tres rechazos provocados', errores.length === 0 && provocados === 3, errores.slice(0, 3).join(' | ') || `${provocados} rechazos provocados`);
 anota('el sandbox bloqueó los scripts de la página en cada carga del lienzo', bloqueados > 0, `${bloqueados} avisos de Chromium`);
 
 console.log('| Paso | Resultado | Detalle |\n|---|---|---|');

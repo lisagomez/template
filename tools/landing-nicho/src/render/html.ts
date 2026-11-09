@@ -3,7 +3,7 @@
  * Sin JavaScript. El contenido se ve primero: no hay modal, muro ni cuenta regresiva que construir. El diseño
  * solo cambia clases: el texto y su orden son los mismos en los cuatro.
  */
-import { conVideo, type AccionPrincipal, type Bloque, type Especificacion, type Tesela } from '../contratos.js';
+import { conVideo, type AccionPrincipal, type Bloque, type ElementoLibre, type Especificacion, type Tesela } from '../contratos.js';
 import { FIJOS, ROTULO_VIDEO } from '../generador.js';
 import { abreOscuro } from './disenos.js';
 import { figura, iconoReproducir } from './svg.js';
@@ -91,6 +91,24 @@ function cierre(b: DeTipo<'cierre'>, spec: Especificacion): string {
   return `<section class="cierre seccion" id="conversion"><div class="marco cierre__rejilla">${mosaico(b.teselas)}<div class="tarjeta"><h2>${esc(b.titular)}</h2><p class="bajada">${esc(b.bajada)}</p>${accion}${nota}</div></div></section>`;
 }
 
+/** Un elemento de la sección libre. El estilo es una clase de token; el botón es la acción principal del negocio. */
+function elementoLibre(e: ElementoLibre, spec: Especificacion): string {
+  switch (e.tipo) {
+    case 'titular': return `<h2 class="libre__titular${e.tamano === 'l' ? '' : ` lt-${e.tamano}`}">${esc(e.texto)}</h2>`;
+    case 'texto': return `<p class="libre__texto${e.tamano === 'm' ? '' : ` ts-${e.tamano}`}${e.tono === 'suave' ? ' suave' : ''}">${esc(e.texto)}</p>`;
+    case 'lista': return `<ul class="libre__lista">${e.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    case 'promesa': return `<p class="promesa">${esc(e.texto)}</p>`;
+    case 'figura': return `<div class="libre__figura" aria-hidden="true">${figura(e.figura)}</div>`;
+    case 'boton': return `<div class="acciones">${boton(spec.accion, true)}</div>`;
+    case 'espacio': return `<div class="libre__espacio es-${e.alto}" aria-hidden="true"></div>`;
+  }
+}
+
+function libre(b: DeTipo<'libre'>, spec: Especificacion): string {
+  const filas = b.filas.map((f) => `<div class="libre__fila c-${f.columnas.length}">${f.columnas.map((c) => `<div class="libre__columna">${c.elementos.map((e) => elementoLibre(e, spec)).join('')}</div>`).join('')}</div>`).join('');
+  return `<section class="libre seccion"><div class="marco">${filas}</div></section>`;
+}
+
 /** Opciones del render. `marcas` es solo para el lienzo del editor: el paquete que se publica nunca las lleva. */
 export interface OpcionesRender { readonly marcas?: boolean }
 
@@ -126,7 +144,15 @@ function bloque(b: Bloque, spec: Especificacion): string {
     case 'oferta': return oferta(b);
     case 'indice': return indice(b, spec);
     case 'cierre': return cierre(b, spec);
+    case 'libre': return libre(b, spec);
   }
+}
+
+/** El HTML de una sola sección, como sale en el paquete: de él sale la huella de una sección guardada en la biblioteca. */
+export function htmlDeSeccion(spec: Especificacion, i: number): string {
+  const b = spec.bloques[i];
+  if (!b) throw new Error(`la sección ${i} no existe`);
+  return viste(bloque(b, spec), b, i, {});
 }
 
 function jsonLd(spec: Especificacion): string {

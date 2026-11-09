@@ -11,8 +11,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, w
 import { join } from 'node:path';
 import { ConflictoDeVersion, versionInicial } from '../editor/versiones.js';
 import {
-  ErrorAlmacen, SLUG, UUID, especificacionDe, esquemaLanding, esquemaVersion, origen as esquemaOrigen, titulo as esquemaTitulo, versionDe,
-  type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones, type Version,
+  ErrorAlmacen, SLUG, UUID, bloqueDe, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
+  titulo as esquemaTitulo, versionDe, type Biblioteca, type BloqueGuardado, type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones, type Version,
 } from './puerto.js';
 
 type Registro = Omit<Landing, 'version'>;
@@ -89,6 +89,26 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     },
   });
 
+  /** La biblioteca vive en `<negocio>/.biblioteca/`, un archivo por bloque: nunca se confunde con una landing. */
+  const biblioteca = (inquilino: string): Biblioteca => {
+    const dir = join(negocio(inquilino), '.biblioteca');
+    return {
+      async lista() {
+        if (!existsSync(dir)) return [];
+        return readdirSync(dir).filter((f) => /^[0-9a-f-]{36}\.json$/.test(f))
+          .map((f) => esquemaBloqueGuardado.parse(JSON.parse(readFileSync(join(dir, f), 'utf8'))) as BloqueGuardado)
+          .filter((b) => b.inquilino === inquilino)
+          .sort((a, b) => a.creado.localeCompare(b.creado) || a.id.localeCompare(b.id));
+      },
+      async guarda(n) {
+        const g: BloqueGuardado = { id: randomUUID(), inquilino, nombre: nombreDeBloque.parse(n.nombre), bloque: bloqueDe(n.bloque), autor: n.autor, creado: n.cuando };
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, `${g.id}.json`), JSON.stringify(g), { flag: 'wx' });
+        return g;
+      },
+    };
+  };
+
   return {
     async lista(inquilino) {
       const dir = negocio(inquilino);
@@ -99,5 +119,6 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     async lee(inquilino, id) { return lee(inquilino, id); },
     async crea(n) { return crea(n); },
     versiones,
+    biblioteca,
   };
 }

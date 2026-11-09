@@ -19,6 +19,8 @@ export const AJUSTES_POR_TIPO: Readonly<Record<Bloque['tipo'], Catalogo>> = {
   oferta: { columnas: [1, 2, 3] },
   indice: CON_FONDO,
   cierre: { espacio: ESPACIOS, titular: TAMANOS_TITULAR },
+  /** El tamaño de cada titular y las columnas de cada fila se eligen dentro de la sección libre, no aquí. */
+  libre: { fondo: FONDOS, espacio: ESPACIOS, alineacion: ALINEACIONES },
 };
 
 export type ResultadoAjustes = { readonly ok: true; readonly ajustes: Ajustes | undefined } | { readonly ok: false; readonly errores: readonly string[] };

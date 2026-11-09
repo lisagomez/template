@@ -9,8 +9,8 @@
 import { z } from 'zod';
 import { ConflictoDeVersion } from '../editor/versiones.js';
 import {
-  ErrorAlmacen, SLUG, UUID, especificacionDe, esquemaLanding, esquemaVersion, origen as esquemaOrigen, titulo as esquemaTitulo, versionDe,
-  type CodigoAlmacen, type Landing, type PuertoAlmacen, type PuertoVersiones, type Version,
+  ErrorAlmacen, SLUG, UUID, bloqueDe, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
+  titulo as esquemaTitulo, versionDe, type Biblioteca, type BloqueGuardado, type CodigoAlmacen, type Landing, type PuertoAlmacen, type PuertoVersiones, type Version,
 } from './puerto.js';
 
 export interface ErrorRpc { readonly message: string; readonly code?: string; readonly details?: string | null }
@@ -66,6 +66,16 @@ export function almacenSupabase(cliente: ClienteRpc): PuertoAlmacen {
     },
   });
 
+  const biblioteca = (inquilino: string): Biblioteca => ({
+    async lista() {
+      return z.array(esquemaBloqueGuardado).parse((await llamaO('lp_bloques', { p_inquilino: negocio(inquilino) })) ?? []) as BloqueGuardado[];
+    },
+    async guarda(n) {
+      const fila = await llamaO('lp_guarda_bloque', { p_inquilino: negocio(inquilino), p_nombre: nombreDeBloque.parse(n.nombre), p_bloque: bloqueDe(n.bloque) });
+      return esquemaBloqueGuardado.parse(fila) as BloqueGuardado;
+    },
+  });
+
   return {
     async lista(inquilino) {
       return z.array(esquemaLanding).parse((await llamaO('lp_lista', { p_inquilino: negocio(inquilino) })) ?? []);
@@ -84,5 +94,6 @@ export function almacenSupabase(cliente: ClienteRpc): PuertoAlmacen {
       return esquemaLanding.parse(fila);
     },
     versiones,
+    biblioteca,
   };
 }

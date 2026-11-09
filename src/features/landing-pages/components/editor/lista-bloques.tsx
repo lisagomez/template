@@ -31,9 +31,11 @@ function Flecha({ etiqueta, simbolo, activa, alPulsar }: { etiqueta: string; sim
 function Agregar({ vista }: { vista: VistaEditor }) {
   const { seleccion, envia } = useEditor();
   const { min, insertaHasta } = limites(vista);
-  const agrega = (tipo: string) => {
+  const agrega = (valor: string) => {
     const posicion = Math.min(Math.max((seleccion ?? insertaHasta - 1) + 1, min), insertaHasta);
-    void envia({ tipo: 'parche', parche: { op: 'agrega-bloque', tipo: tipo as Agregable, posicion } }, posicion);
+    const guardado = valor.startsWith('guardado:') ? vista.biblioteca.find((g) => `guardado:${g.id}` === valor) : null;
+    const parche: Parche = guardado ? { op: 'inserta-bloque', posicion, bloque: guardado.bloque } : { op: 'agrega-bloque', tipo: valor as Agregable, posicion };
+    void envia({ tipo: 'parche', parche }, posicion);
   };
   return (
     <label className="block space-y-1 text-sm">
@@ -41,9 +43,16 @@ function Agregar({ vista }: { vista: VistaEditor }) {
       <select value="" onChange={(e) => { if (e.target.value) agrega(e.target.value); }} data-prueba="agregar-seccion"
         className="w-full rounded-md border border-input bg-background px-2 py-1.5">
         <option value="">Elige una de la biblioteca…</option>
-        {vista.catalogo.agregables.map((a) => <option key={a.tipo} value={a.tipo}>{a.nombre}</option>)}
+        <optgroup label="Nuevas">
+          {vista.catalogo.agregables.map((a) => <option key={a.tipo} value={a.tipo}>{a.nombre}</option>)}
+        </optgroup>
+        {vista.biblioteca.length ? (
+          <optgroup label="De la biblioteca del negocio">
+            {vista.biblioteca.map((g) => <option key={g.id} value={`guardado:${g.id}`}>{g.nombre} · {g.tipo}</option>)}
+          </optgroup>
+        ) : null}
       </select>
-      <span className="block text-xs text-muted-foreground">Entra después de la sección elegida, con sus textos POR CONFIRMAR.</span>
+      <span className="block text-xs text-muted-foreground">Entra después de la sección elegida. Las nuevas nacen con sus textos POR CONFIRMAR; las de la biblioteca se revisan contra esta página.</span>
     </label>
   );
 }

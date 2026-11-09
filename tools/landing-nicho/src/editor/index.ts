@@ -4,7 +4,9 @@
  * paquete, con marcas que solo existen en la vista del editor.
  */
 export * from './ajustes.js';
+export * from './biblioteca.js';
 export * from './contenido.js';
+export * from './libre.js';
 export * from './parches.js';
 export * from './ranuras.js';
 export * from './versiones.js';

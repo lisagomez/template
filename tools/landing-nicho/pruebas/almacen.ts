@@ -14,7 +14,7 @@ import { ErrorAlmacen, almacenArchivo, almacenSupabase, type ClienteRpc, type Pu
 import type { Especificacion } from '../dist/index.js';
 import { REPO, especificacion, inquilinos, temporal } from './_ayuda.ts';
 
-const SQL = readFileSync(join(REPO, 'supabase/migrations/20261109100000_lp_landings.sql'), 'utf8');
+const SQL = ['20261109100000_lp_landings.sql', '20261109200000_lp_bloques.sql'].map((f) => readFileSync(join(REPO, 'supabase/migrations', f), 'utf8')).join('\n');
 const SUPABASE_MINIMO = `
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema auth;
@@ -84,7 +84,27 @@ const ADAPTADORES: readonly (readonly [string, () => Promise<PuertoAlmacen>])[] 
   ['supabase', async () => almacenSupabase(como(await base(), 'authenticated', ANA))],
 ];
 
+/** Una sección para la biblioteca: los casos de una página de Turno 25. */
+const casosDe = (s: Especificacion) => structuredClone(s.bloques.find((b) => b.tipo === 'casos')!);
+
 for (const [nombre, abre] of ADAPTADORES) {
+  test(`${nombre}: la biblioteca guarda secciones con nombre y las lista; lo fijo o mal formado no entra`, async () => {
+    const a = await abre();
+    const s = await turno();
+    const bib = a.biblioteca('turno-25');
+    assert.deepEqual(await bib.lista(), []);
+    const g = await bib.guarda({ nombre: '  Casos de despachos ', bloque: casosDe(s), autor: 'ana', cuando: CUANDO });
+    assert.equal(g.nombre, 'Casos de despachos');
+    assert.equal(g.bloque.tipo, 'casos');
+    assert.deepEqual((await bib.lista()).map((x) => x.id), [g.id]);
+    assert.deepEqual(await a.biblioteca('nogal-y-sal').lista(), [], 'otro negocio no ve la biblioteca');
+    await assert.rejects(bib.guarda({ nombre: 'Portada', bloque: s.bloques[0]!, autor: 'ana', cuando: CUANDO }), codigo('invalida'));
+    await assert.rejects(bib.guarda({ nombre: 'Rota', bloque: { tipo: 'casos', items: 'x' } as never, autor: 'ana', cuando: CUANDO }), codigo('invalida'));
+    await assert.rejects(bib.guarda({ nombre: '', bloque: casosDe(s), autor: 'ana', cuando: CUANDO }));
+    assert.equal((await bib.lista()).length, 1);
+  });
+
+
   test(`${nombre}: crea con su versión 1, la lista y la lee; el mismo origen devuelve la misma`, async () => {
     const a = await abre();
     const s = await turno();
@@ -192,12 +212,29 @@ test('supabase: anon no ejecuta nada; una versión no se reescribe ni se borra; 
   assert.notEqual(v1!.cuando, CUANDO, 'la hora es de la base, no de quien llama');
 });
 
+test('supabase: la biblioteca de un negocio no la ve ni la llena otro, ni por SQL; autor y hora los pone la base', async () => {
+  const db = await base();
+  const s = await turno();
+  const g = await almacenSupabase(como(db, 'authenticated', ANA)).biblioteca('turno-25').guarda({ nombre: 'Casos', bloque: casosDe(s), autor: 'beto', cuando: CUANDO });
+  assert.equal(g.autor, ANA);
+  assert.notEqual(g.creado, CUANDO);
+  for (const usuario of [BETO, CIRO]) {
+    const otro = almacenSupabase(como(db, 'authenticated', usuario)).biblioteca('turno-25');
+    assert.deepEqual(await otro.lista(), []);
+    await assert.rejects(otro.guarda({ nombre: 'Colado', bloque: casosDe(s), autor: 'x', cuando: CUANDO }), codigo('sin-permiso'));
+    assert.deepEqual((await sqlComo(db, 'authenticated', usuario, 'select count(*)::int as n from lp_bloque_guardado')).rows, [{ n: 0 }]);
+  }
+  await assert.rejects(sqlComo(db, 'authenticated', ANA, `insert into lp_bloque_guardado (inquilino, nombre, bloque) values ('turno-25', 'Portada', '{"tipo":"hero"}')`), /check constraint/);
+  await assert.rejects(sqlComo(db, 'authenticated', ANA, `update lp_bloque_guardado set nombre = 'otro'`), /permission denied/);
+  await assert.rejects(almacenSupabase(como(db, 'anon', null)).biblioteca('turno-25').lista(), codigo('sin-permiso'));
+});
+
 test('supabase: la migración no deja una política abierta ni una para anon', async () => {
   const db = await base();
   const tablas = (await db.query<{ n: string; rls: boolean }>(`select relname as n, relrowsecurity as rls from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relname like 'lp\\_%' order by 1`)).rows;
-  assert.deepEqual(tablas, [{ n: 'lp_inquilino', rls: true }, { n: 'lp_landing', rls: true }, { n: 'lp_membresia', rls: true }, { n: 'lp_version', rls: true }]);
+  assert.deepEqual(tablas, [{ n: 'lp_bloque_guardado', rls: true }, { n: 'lp_inquilino', rls: true }, { n: 'lp_landing', rls: true }, { n: 'lp_membresia', rls: true }, { n: 'lp_version', rls: true }]);
   const politicas = (await db.query<{ roles: string; qual: string | null; check: string | null }>(`select roles::text, qual, with_check as check from pg_policies where tablename like 'lp\\_%'`)).rows;
-  assert.equal(politicas.length, 6);
+  assert.equal(politicas.length, 8);
   assert.ok(politicas.every((p) => p.roles === '{authenticated}'), JSON.stringify(politicas));
   assert.ok(politicas.every((p) => /auth\.uid\(\)|lp_es_miembro|lp_puede_landing/.test(`${p.qual ?? ''}${p.check ?? ''}`)));
   assert.doesNotMatch(SQL.replace(/--.*$/gm, ''), /using\s*\(\s*true\s*\)|service_role/i);
