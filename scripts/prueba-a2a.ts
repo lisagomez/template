@@ -177,6 +177,9 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   '/api/landing-pages/editor/[inquilino]/[id]/lienzo/[...archivo]',
   // Guardar una sección en la biblioteca del negocio (fase 4). Mismo reenvío y mismo cierre.
   '/api/landing-pages/editor/[inquilino]/[id]/biblioteca',
+  // Revisar con el Supervisor y aprobar la huella de la versión actual (fase 5). Mismo reenvío y mismo cierre.
+  '/api/landing-pages/editor/[inquilino]/[id]/revision',
+  '/api/landing-pages/editor/[inquilino]/[id]/aprobacion',
   // Recepción (goal capa-arbrain, producto sintético). RF-20: misma app y mismo puerto. Solo LEE: devuelve la lectura
   // de solo conteos que declara la composición (enteros por clave y enlaces sin consulta), validada con `validaResumen`
   // de la capa antes de salir; ningún texto. Sin sesión en el laboratorio; en la realidad la lee el job del VPS con un

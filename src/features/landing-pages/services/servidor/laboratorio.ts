@@ -15,14 +15,15 @@ function cerrada(p: NextRequest): NextResponse | null {
   return null;
 }
 
-export async function reenvia(p: NextRequest, ruta: string): Promise<NextResponse> {
+/** `espera` en milisegundos: revisar con el Supervisor mide en un navegador real y tarda más que lo demás. */
+export async function reenvia(p: NextRequest, ruta: string, espera = 30_000): Promise<NextResponse> {
   const destino = base();
   const cierre = cerrada(p);
   if (cierre || !destino) return cierre ?? NextResponse.json({ error: 'Las landing pages solo corren en el laboratorio.' }, { status: 503 });
   try {
     const r = await fetch(`${destino}${ruta}`, {
       method: p.method, cache: 'no-store', headers: { 'content-type': 'application/json' },
-      ...(p.method === 'POST' ? { body: await p.text() } : {}), signal: AbortSignal.timeout(30_000),
+      ...(p.method === 'POST' ? { body: await p.text() } : {}), signal: AbortSignal.timeout(espera),
     });
     return new NextResponse(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
   } catch {

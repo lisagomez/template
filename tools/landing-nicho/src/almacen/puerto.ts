@@ -58,6 +58,39 @@ export interface Biblioteca {
   guarda(n: NuevoBloque): Promise<BloqueGuardado>;
 }
 
+/**
+ * Una persona aprobó la huella exacta del paquete de una versión, después de que el Supervisor la aprobara. Solo se
+ * aprueba la versión actual; editar crea otra versión y la aprobación deja de estar vigente.
+ */
+export interface Aprobacion {
+  readonly landing: string;
+  readonly version: number;
+  /** SHA-256 del paquete, la misma que calcula el Supervisor del trío. */
+  readonly huella: string;
+  readonly reglasHuella: string | null;
+  /** Cuántos gates pasó el veredicto que se aprobó. */
+  readonly gates: number;
+  /** En Supabase lo pone la base (`auth.uid()`). */
+  readonly autor: string | null;
+  readonly cuando: string;
+}
+
+export interface NuevaAprobacion {
+  readonly version: number;
+  readonly huella: string;
+  readonly reglasHuella: string | null;
+  readonly gates: number;
+  readonly autor: string;
+  readonly cuando: string;
+}
+
+export interface Aprobaciones {
+  /** Las aprobaciones de la landing, de la primera a la última. */
+  lee(landing: string): Promise<readonly Aprobacion[]>;
+  /** Una versión ya aprobada devuelve su constancia, sea o no la actual. Si no, solo se aprueba la actual: si no, `ConflictoDeVersion`. */
+  aprueba(landing: string, n: NuevaAprobacion): Promise<Aprobacion>;
+}
+
 export interface PuertoAlmacen {
   lista(inquilino: string): Promise<readonly Landing[]>;
   lee(inquilino: string, id: string): Promise<Landing | null>;
@@ -67,6 +100,7 @@ export interface PuertoAlmacen {
   versiones(inquilino: string): PuertoVersiones;
   /** Las secciones guardadas del negocio. Solo las de tipo guardable, con nombre. */
   biblioteca(inquilino: string): Biblioteca;
+  aprobaciones(inquilino: string): Aprobaciones;
 }
 
 export type CodigoAlmacen = 'no-existe' | 'otro-negocio' | 'invalida' | 'sin-permiso' | 'base';
@@ -116,6 +150,22 @@ export const esquemaBloqueGuardado = z.strictObject({
   bloque: esquemaBloque,
   autor: z.string().nullable(),
   creado: z.string().min(1),
+});
+
+export const HUELLA = /^[0-9a-f]{64}$/;
+
+export const esquemaAprobacion = z.strictObject({
+  landing: z.string().regex(UUID),
+  version: numero,
+  huella: z.string().regex(HUELLA),
+  reglasHuella: z.string().nullable(),
+  gates: z.number().int().min(1),
+  autor: z.string().nullable(),
+  cuando: z.string().min(1),
+});
+
+export const esquemaNuevaAprobacion = z.strictObject({
+  version: numero, huella: z.string().regex(HUELLA), reglasHuella: z.string().max(200).nullable(), gates: z.number().int().min(1).max(200), autor: z.string().min(1), cuando: z.string().min(1),
 });
 
 export const titulo = z.string().trim().min(1).max(200);

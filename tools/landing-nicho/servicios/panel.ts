@@ -15,8 +15,9 @@ import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
 import { DATOS, REPO, rutas } from './comun.ts';
 import type { FilaGaleria, Matriz } from './galeria.ts';
 import { creaEditor } from './editor.ts';
+import { creaRevisor } from './revision.ts';
 import { leeJson, responde } from './http.ts';
-import { capturaPagina, sirveCarpeta } from './medidor.ts';
+import { capturaPagina, creaMedidor, sirveCarpeta } from './medidor.ts';
 
 const texto = (max: number) => z.string().trim().max(max);
 
@@ -113,7 +114,8 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const archivo = join(r.salida, 'pedidos-del-panel.json');
   const almacen = o.almacen ?? almacenArchivo(r.landings);
   const landings = new Map<string, string>();
-  const editor = creaEditor({ almacen, negocios, repo: REPO });
+  const revisor = creaRevisor({ repo: REPO, carpeta: join(o.datos ?? DATOS, 'revisiones'), negocios, medir: creaMedidor().medir });
+  const editor = creaEditor({ almacen, negocios, repo: REPO, revisor });
   const hechas = new Map<string, FilaGaleria>();
   const fotos = new Map<string, Promise<void>>();
   const leidas = new Map<string, { tipo: 'opt-in' | 'sales'; diseno: Diseno }>();

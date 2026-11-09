@@ -4,7 +4,7 @@
  * como estaba y dice por qué.
  */
 import { create } from 'zustand';
-import { abreLanding, guardaBloque, guardaCambio, type Accion, type ResultadoGuardado, type VistaEditor } from '../services/editor';
+import { abreLanding, apruebaLanding, guardaBloque, guardaCambio, revisaLanding, type Accion, type ResultadoGuardado, type VistaEditor } from '../services/editor';
 
 export type Dispositivo = 'escritorio' | 'movil';
 
@@ -23,11 +23,17 @@ interface Editor {
   readonly seleccion: number | null;
   readonly dispositivo: Dispositivo;
   readonly guardado: EstadoGuardado;
+  /** Lo que tarda y no es guardar: revisar con el Supervisor o aprobar. */
+  readonly tarea: 'revisando' | 'aprobando' | null;
   abre(inquilino: string, id: string): Promise<void>;
   /** Manda una acción. `seleccion` es el bloque que queda elegido si sale bien (`null` lo suelta). */
   envia(accion: Accion, seleccion?: number | null): Promise<boolean>;
   /** Guarda la sección `indice` en la biblioteca del negocio. La landing no cambia de versión. */
   guardaEnBiblioteca(indice: number, nombre: string): Promise<boolean>;
+  /** El Supervisor juzga la versión actual (navegador real). */
+  revisa(): Promise<boolean>;
+  /** Aprueba la huella de la versión actual, ya revisada y aprobada por el Supervisor. */
+  aprueba(): Promise<boolean>;
   selecciona(indice: number | null): void;
   usaDispositivo(d: Dispositivo): void;
 }
@@ -40,18 +46,18 @@ type Pide = (inquilino: string, id: string, vista: VistaEditor) => Promise<Resul
 type Fija = (parcial: Partial<Editor>) => void;
 
 /** Una petición tras otra: cada una sale con la versión que dejó la anterior. Un conflicto detiene todo hasta recargar. */
-function enCola(get: () => Editor, set: Fija, pide: Pide, seleccion?: number | null): Promise<boolean> {
+function enCola(get: () => Editor, set: Fija, pide: Pide, seleccion?: number | null, tarea: Editor['tarea'] = null): Promise<boolean> {
   const paso = cola.then(async () => {
     const { inquilino, id, vista, guardado } = get();
     if (!inquilino || !id || !vista || guardado.estado === 'conflicto') return false;
-    set({ guardado: { estado: 'guardando' } });
+    set(tarea ? { tarea } : { guardado: { estado: 'guardando' } });
     const r = await pide(inquilino, id, vista);
     if (!r.ok) {
-      set({ guardado: { estado: r.tipo === 'rechazo' ? 'rechazado' : r.tipo, mensaje: r.mensaje } });
+      set({ tarea: null, guardado: { estado: r.tipo === 'rechazo' ? 'rechazado' : r.tipo, mensaje: r.mensaje } });
       return false;
     }
     const elegido = seleccion === undefined ? get().seleccion : seleccion;
-    set({ vista: r.vista, guardado: { estado: 'guardado' }, seleccion: elegido !== null && elegido < r.vista.bloques.length ? elegido : null });
+    set({ tarea: null, vista: r.vista, guardado: { estado: 'guardado' }, seleccion: elegido !== null && elegido < r.vista.bloques.length ? elegido : null });
     return true;
   });
   cola = paso.catch(() => false);
@@ -59,7 +65,7 @@ function enCola(get: () => Editor, set: Fija, pide: Pide, seleccion?: number | n
 }
 
 export const useEditor = create<Editor>((set, get) => ({
-  inquilino: null, id: null, carga: { tipo: 'cargando' }, vista: null, seleccion: null, dispositivo: 'escritorio', guardado: { estado: 'guardado' },
+  inquilino: null, id: null, carga: { tipo: 'cargando' }, vista: null, seleccion: null, dispositivo: 'escritorio', guardado: { estado: 'guardado' }, tarea: null,
 
   async abre(inquilino, id) {
     const misma = get().inquilino === inquilino && get().id === id;
@@ -79,6 +85,14 @@ export const useEditor = create<Editor>((set, get) => ({
 
   guardaEnBiblioteca(indice, nombre) {
     return enCola(get, set, (inquilino, id) => guardaBloque(inquilino, id, indice, nombre));
+  },
+
+  revisa() {
+    return enCola(get, set, (inquilino, id) => revisaLanding(inquilino, id), undefined, 'revisando');
+  },
+
+  aprueba() {
+    return enCola(get, set, (inquilino, id, vista) => apruebaLanding(inquilino, id, vista.version.numero), undefined, 'aprobando');
   },
 
   selecciona(indice) { set({ seleccion: indice }); },

@@ -1,5 +1,6 @@
 /**
- * Las rutas del editor visual en la galería del laboratorio: abrir una landing, guardar un cambio y servir el lienzo.
+ * Las rutas del editor visual en la galería del laboratorio: abrir una landing, guardar un cambio, servir el lienzo,
+ * guardar una sección en la biblioteca, revisar la versión actual con el Supervisor y aprobar su huella.
  * El lienzo es el mismo render del paquete con las marcas de bloque (`{ marcas: true }`), servido como archivos para que
  * su hoja de estilo y sus fuentes carguen por la CSP del propio paquete (`'self'`): no hay un segundo render.
  *
@@ -9,23 +10,27 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname } from 'node:path';
 import { leeRecursos, renderiza, type Archivos, type Inquilino } from '../dist/index.js';
 import { z } from 'zod';
-import { ConflictoDeVersion, guarda, paraBiblioteca, vistaEditor, type Version } from '../dist/editor/index.js';
+import { ConflictoDeVersion, guarda, paraBiblioteca, vistaEditor, type Revision, type Version } from '../dist/editor/index.js';
 import { ErrorAlmacen, type PuertoAlmacen } from '../dist/almacen/index.js';
 import { leeJson, responde } from './http.ts';
+import type { Revisor } from './revision.ts';
 
 export const AUTOR_LABORATORIO = 'el laboratorio';
 
 const TIPOS: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
 };
-const RUTA = /^\/api\/landings\/([a-z0-9-]{1,64})\/([0-9a-f-]{36})(?:\/lienzo\/(.+)|\/(biblioteca))?$/;
+const RUTA = /^\/api\/landings\/([a-z0-9-]{1,64})\/([0-9a-f-]{36})(?:\/lienzo\/(.+)|\/(biblioteca|revision|aprobacion))?$/;
 const esquemaParaGuardar = z.strictObject({ bloque: z.number().int().min(0).max(99), nombre: z.string().trim().min(1).max(80) });
+const esquemaParaAprobar = z.strictObject({ version: z.number().int().min(1) });
 const GUARDADOS = 16;
 
 export interface OpcionesEditor {
   readonly almacen: PuertoAlmacen;
   readonly negocios: ReadonlyMap<string, Inquilino>;
   readonly repo: string;
+  /** El Supervisor del editor. Sin él, revisar y aprobar responden 503: nada se aprueba sin revisión. */
+  readonly revisor?: Revisor;
   readonly reloj?: () => Date;
 }
 
@@ -85,31 +90,71 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
     return true;
   }
 
-  const vista = async (landing: Parameters<typeof vistaEditor>[0], h: readonly Version[], negocio: Inquilino) =>
-    vistaEditor(landing, h, negocio, await o.almacen.biblioteca(negocio.slug).lista());
+  /** La última revisión de cada landing. Solo cuenta si es de la versión actual: editar la deja vieja. */
+  const revisiones = new Map<string, Revision>();
+
+  const vista = async (c: Caso, h: readonly Version[] = c.h) => vistaEditor(c.landing, h, c.negocio, {
+    biblioteca: await o.almacen.biblioteca(c.negocio.slug).lista(),
+    aprobaciones: await o.almacen.aprobaciones(c.negocio.slug).lee(c.id),
+    revision: revisiones.get(c.id) ?? null,
+  });
+
+  async function revisa(c: Caso, res: ServerResponse): Promise<void> {
+    if (!o.revisor) { responde(res, 503, { error: 'El Supervisor del editor no está encendido en esta máquina.' }); return; }
+    const v = c.h[c.h.length - 1]!;
+    revisiones.set(c.id, await o.revisor.revisa(c.id, v.numero, v.especificacion));
+    responde(res, 200, await vista(c));
+  }
+
+  /** Aprobar exige la versión actual y su revisión aprobada, con la huella que el Supervisor juzgó todavía en disco. */
+  async function aprueba(c: Caso, req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const p = esquemaParaAprobar.safeParse(await leeJson(req));
+    if (!p.success) { responde(res, 422, { error: 'Falta la versión que se aprueba.' }); return; }
+    const actual = c.h[c.h.length - 1]!.numero;
+    if (p.data.version !== actual) { responde(res, 409, { error: `la página cambió: tenías la versión ${p.data.version} y ya va en la ${actual}`, actual }); return; }
+    const r = revisiones.get(c.id);
+    if (!o.revisor || !r || r.version !== actual || !r.huella) { responde(res, 422, { error: 'Revisa esta versión antes de aprobarla.' }); return; }
+    if (r.veredicto !== 'aprobado') { responde(res, 422, { error: `La revisión encontró ${r.hallazgos.length} hallazgo(s): corrígelos y revisa otra vez.` }); return; }
+    if (o.revisor.huella(c.negocio.slug, c.id, actual) !== r.huella) { responde(res, 409, { error: 'el paquete cambió después de revisarse: revisa otra vez' }); return; }
+    try {
+      await o.almacen.aprobaciones(c.negocio.slug).aprueba(c.id, { version: actual, huella: r.huella, reglasHuella: r.reglasHuella, gates: r.gates, autor: AUTOR_LABORATORIO, cuando: reloj().toISOString() });
+    } catch (e) {
+      if (e instanceof ConflictoDeVersion) { responde(res, 409, { error: e.message, actual: e.actual }); return; }
+      throw e;
+    }
+    responde(res, 200, await vista(c));
+  }
+
+  async function despacha(c: Caso, req: IncomingMessage, res: ServerResponse, archivo: string | undefined, sub: string | undefined): Promise<void> {
+    const metodo = req.method ?? 'GET';
+    if (archivo !== undefined && metodo === 'GET') { await sirveLienzo(res, c.id, c.h, archivo); return; }
+    if (archivo !== undefined || (sub && metodo !== 'POST')) { responde(res, 405, { error: 'método no permitido' }); return; }
+    if (sub === 'biblioteca') { if (await guardaEnBiblioteca(req, res, c.negocio, c.h)) responde(res, 200, await vista(c)); return; }
+    if (sub === 'revision') { await revisa(c, res); return; }
+    if (sub === 'aprobacion') { await aprueba(c, req, res); return; }
+    if (metodo === 'GET') { responde(res, 200, await vista(c)); return; }
+    if (metodo !== 'POST') { responde(res, 405, { error: 'método no permitido' }); return; }
+    const nueva = await guardaCambio(req, res, c.negocio, c.id, c.h);
+    if (nueva) responde(res, 200, await vista(c, [...c.h, nueva]));
+  }
 
   return {
     async atiende(req, res, ruta) {
       const m = RUTA.exec(ruta);
       if (!m) return false;
-      const [, slug, id, archivo, biblioteca] = m as unknown as [string, string, string, string | undefined, string | undefined];
+      const [, slug, id, archivo, sub] = m as unknown as [string, string, string, string | undefined, string | undefined];
       const negocio = o.negocios.get(slug);
       const landing = negocio ? await o.almacen.lee(slug, id) : null;
       if (!negocio || !landing) { responde(res, 404, { error: 'Esa landing no existe.' }); return true; }
-      const h = await o.almacen.versiones(slug).lee(id);
-      if (archivo !== undefined && req.method === 'GET') { await sirveLienzo(res, id, h, archivo); return true; }
-      if (biblioteca && req.method === 'POST') {
-        if (await guardaEnBiblioteca(req, res, negocio, h)) responde(res, 200, await vista(landing, h, negocio));
-        return true;
-      }
-      if (archivo === undefined && !biblioteca && req.method === 'GET') { responde(res, 200, await vista(landing, h, negocio)); return true; }
-      if (archivo === undefined && !biblioteca && req.method === 'POST') {
-        const nueva = await guardaCambio(req, res, negocio, id, h);
-        if (nueva) responde(res, 200, await vista(landing, [...h, nueva], negocio));
-        return true;
-      }
-      responde(res, 405, { error: 'método no permitido' });
+      await despacha({ negocio, landing, id, h: await o.almacen.versiones(slug).lee(id) }, req, res, archivo, sub);
       return true;
     },
   };
+}
+
+interface Caso {
+  readonly negocio: Inquilino;
+  readonly landing: Parameters<typeof vistaEditor>[0];
+  readonly id: string;
+  readonly h: readonly Version[];
 }

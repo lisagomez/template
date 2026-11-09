@@ -36,6 +36,9 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
   El botón es la acción principal del negocio, sin texto ni destino propios.
 - **Guarda secciones en la biblioteca del negocio** y las reusa en otra landing. Al insertarse, cada texto y cada promesa se
   revisan contra la página de destino y la procedencia se rehace; una promesa que ese nicho no tiene no entra.
+- **Revisa y aprueba desde el editor** (fase 5). El mismo Supervisor del trío (las mismas reglas, los 27 chequeos y el
+  navegador real) juzga el paquete exacto de la versión actual. Cada hallazgo queda señalado en su sección, y lo que falta
+  confirmar se ve aparte. Se aprueba la huella de la versión revisada; editar la deja revocada. Aprobar no publica.
 
 ### Qué no hace
 
@@ -126,4 +129,6 @@ un servidor HTTP en proceso. El recorrido completo en Chromium, con la app y la 
 `evidencia/editor-navegador.ts` (22 de 22 el 2026-11-09, con la sección libre y la biblioteca). Edita copias de prueba, no
 las páginas del trío. La sección libre y la biblioteca se prueban en `pruebas/libre.ts`, con siembras juzgadas por el
 Supervisor. En `evidencia/libre-navegador.ts` una sección libre con todos sus elementos se mide con Chromium en 5 páginas,
-4 diseños y fondo claro u oscuro: 40 de 40 aprobadas el 2026-11-09.
+4 diseños y fondo claro u oscuro: 40 de 40 aprobadas el 2026-11-09. La revisión y la aprobación, en `pruebas/revision.ts`:
+una siembra por familia de chequeo queda en rojo y señalada en su sección, y el ciclo revisar → aprobar → editar. El
+recorrido del editor llegó a 27 de 27 con esos pasos.

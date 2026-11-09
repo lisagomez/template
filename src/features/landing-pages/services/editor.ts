@@ -4,7 +4,7 @@
  */
 import type { Accion, VistaEditor } from '../../../../tools/landing-nicho/dist/editor/index.js';
 
-export type { Accion, AccionLibre, Parche, Ranura, VistaBloque, VistaEditor } from '../../../../tools/landing-nicho/dist/editor/index.js';
+export type { Accion, AccionLibre, HallazgoUbicado, Parche, Ranura, Revision, VistaBloque, VistaEditor } from '../../../../tools/landing-nicho/dist/editor/index.js';
 export type { Bloque, ElementoLibre } from '../../../../tools/landing-nicho/dist/index.js';
 
 export type ResultadoGuardado =
@@ -23,26 +23,22 @@ export async function abreLanding(inquilino: string, id: string): Promise<VistaE
   return c;
 }
 
-/** Guarda una sección en la biblioteca del negocio. Devuelve la vista con la biblioteca al día, o el motivo. */
-export async function guardaBloque(inquilino: string, id: string, bloque: number, nombre: string): Promise<ResultadoGuardado> {
+/** Un POST del editor. 409 es que la página cambió en otra pestaña; 422, que se rechazó con su motivo. */
+async function postea(url: string, cuerpo: unknown, porDefecto: string): Promise<ResultadoGuardado> {
   try {
-    const r = await fetch(`${ruta(inquilino, id)}/biblioteca`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ bloque, nombre }) });
+    const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) });
     const c = (await r.json().catch(() => null)) as (VistaEditor & { error?: string }) | null;
     if (r.ok && c !== null) return { ok: true, vista: c };
-    return { ok: false, tipo: r.status === 422 ? 'rechazo' : 'error', mensaje: c?.error ?? 'No se pudo guardar la sección.' };
+    const tipo = r.status === 409 ? 'conflicto' : r.status === 422 ? 'rechazo' : 'error';
+    return { ok: false, tipo, mensaje: c?.error ?? porDefecto };
   } catch {
     return { ok: false, tipo: 'error', mensaje: 'Sin conexión con la herramienta de landings.' };
   }
 }
 
-export async function guardaCambio(inquilino: string, id: string, base: number, accion: Accion): Promise<ResultadoGuardado> {
-  try {
-    const r = await fetch(ruta(inquilino, id), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ base, accion }) });
-    const c = (await r.json().catch(() => null)) as (VistaEditor & { error?: string }) | null;
-    if (r.ok && c !== null) return { ok: true, vista: c };
-    const tipo = r.status === 409 ? 'conflicto' : r.status === 422 ? 'rechazo' : 'error';
-    return { ok: false, tipo, mensaje: c?.error ?? 'No se pudo guardar el cambio.' };
-  } catch {
-    return { ok: false, tipo: 'error', mensaje: 'Sin conexión con la herramienta de landings.' };
-  }
-}
+export const guardaCambio = (inquilino: string, id: string, base: number, accion: Accion) => postea(ruta(inquilino, id), { base, accion }, 'No se pudo guardar el cambio.');
+/** Guarda una sección en la biblioteca del negocio. Devuelve la vista con la biblioteca al día, o el motivo. */
+export const guardaBloque = (inquilino: string, id: string, bloque: number, nombre: string) => postea(`${ruta(inquilino, id)}/biblioteca`, { bloque, nombre }, 'No se pudo guardar la sección.');
+/** El Supervisor juzga la versión actual en un navegador real: tarda unos segundos. */
+export const revisaLanding = (inquilino: string, id: string) => postea(`${ruta(inquilino, id)}/revision`, {}, 'No se pudo revisar la página.');
+export const apruebaLanding = (inquilino: string, id: string, version: number) => postea(`${ruta(inquilino, id)}/aprobacion`, { version }, 'No se pudo aprobar la página.');

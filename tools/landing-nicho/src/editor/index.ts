@@ -9,6 +9,7 @@ export * from './contenido.js';
 export * from './libre.js';
 export * from './parches.js';
 export * from './ranuras.js';
+export * from './revision.js';
 export * from './versiones.js';
 export * from './sesion.js';
 export { cssDeAjustes, CLASES_DE_AJUSTE } from '../render/ajustes.js';

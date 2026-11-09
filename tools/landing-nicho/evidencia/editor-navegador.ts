@@ -21,7 +21,7 @@ const resultados: [string, boolean, string][] = [];
 const anota = (paso: string, ok: boolean, detalle = '') => { resultados.push([paso, ok, detalle]); };
 
 /** Una página de Turno 25 con dos secciones que se puedan mover, desde el panel, y dos copias de prueba. */
-async function copiaDePrueba(): Promise<{ id: string; otra: string; original: string }> {
+async function copiaDePrueba(): Promise<{ id: string; otra: string; tercera: string; original: string }> {
   const panel = (await (await fetch(`${app}/api/landing-pages`)).json()) as { paginas: { inquilino: string; landing: string | null; madre: boolean }[] };
   for (const p of panel.paginas.filter((x) => x.inquilino === 'turno-25' && x.landing && !x.madre)) {
     const v = (await (await fetch(`${app}/api/landing-pages/editor/turno-25/${p.landing}`)).json()) as VistaEditor;
@@ -31,7 +31,7 @@ async function copiaDePrueba(): Promise<{ id: string; otra: string; original: st
       inquilino: 'turno-25', titulo: `${v.landing.titulo} (prueba del editor ${sufijo})`, origen: `prueba:editor-navegador:${Date.now()}:${sufijo}`,
       especificacion, autor: 'evidencia', cuando: new Date().toISOString(),
     });
-    return { id: (await copia('a')).id, otra: (await copia('b')).id, original: p.landing! };
+    return { id: (await copia('a')).id, otra: (await copia('b')).id, tercera: (await copia('c')).id, original: p.landing! };
   }
   throw new Error('no hay una página de Turno 25 con dos secciones que se muevan');
 }
@@ -167,6 +167,41 @@ async function insertaDeLaBiblioteca(p: Page, otra: string, original: string) {
   anota('la sección guardada entra en otra landing y se ve igual, byte por byte', html === original, `${html.length} caracteres`);
 }
 
+const veredicto = (p: Page) => p.getAttribute('[data-prueba="veredicto"]', 'data-veredicto');
+const estadoAprobacion = (p: Page) => p.getAttribute('[data-prueba="estado-aprobacion"]', 'data-estado');
+
+/** Revisar con el Supervisor real, aprobar la huella, editar (la aprobación queda revocada), y una versión sembrada en rojo. */
+async function revisaYAprueba(p: Page, url: string, id: string) {
+  await p.goto(url);
+  const n = await version(p);
+  await p.click('[data-prueba="revisar"]');
+  await p.waitForFunction(() => document.querySelector('[data-prueba="veredicto"]')?.getAttribute('data-veredicto') !== 'sin-revisar', undefined, { timeout: 120_000 });
+  anota('revisar: el Supervisor juzga la versión actual en un navegador real', (await veredicto(p)) === 'aprobado', (await p.textContent('[data-prueba="veredicto"]')) ?? '');
+  await p.click('[data-prueba="aprobar"]');
+  await p.waitForSelector('[data-prueba="estado-aprobacion"][data-estado="aprobada"]');
+  anota('aprobar deja la huella de esa versión aprobada', true, (await p.textContent('[data-prueba="estado-aprobacion"]')) ?? '');
+  await p.selectOption('[data-prueba="diseno"]', 'portada');
+  await esperaVersion(p, n + 1);
+  anota('editar deja la aprobación revocada y la revisión vieja ya no cuenta', (await estadoAprobacion(p)) === 'revocada' && (await veredicto(p)) === 'sin-revisar');
+  const pv = almacenArchivo(rutas().landings).versiones('turno-25');
+  const h = await pv.lee(id);
+  const sembrada = structuredClone(h[h.length - 1]!.especificacion);
+  const i = sembrada.bloques.findIndex((b) => b.tipo === 'objeciones');
+  const o = sembrada.bloques[i] as Extract<typeof sembrada.bloques[number], { tipo: 'objeciones' }>;
+  o.items[0]!.pregunta = '¿Solo hoy revisan mi caso?';
+  sembrada.procedencia.push({ tipo: 'libre', texto: o.items[0]!.pregunta, fuente: 'una versión vieja', ranura: `bloques.${i}.items.0.pregunta` });
+  await pv.agrega(id, { numero: h.length + 1, especificacion: sembrada, movimiento: { op: 'inicio' }, autor: 'evidencia', cuando: new Date().toISOString(), anterior: h.length, deshecha: null });
+  await p.reload();
+  await version(p);
+  await p.click('[data-prueba="revisar"]');
+  await p.waitForSelector('[data-prueba="veredicto"][data-veredicto="rechazado"]', { timeout: 120_000 });
+  const grupo = await p.getAttribute('[data-prueba="grupo-hallazgos"]', 'data-bloque');
+  const roja = await (await lienzo(p)).getAttribute(`[data-bloque="${i}"]`, 'data-hallazgo');
+  anota('una versión sembrada con urgencia falsa queda en rojo y señalada en su sección', grupo === String(i) && roja === 'si', `sección ${grupo}, marcada en el lienzo: ${roja}`);
+  anota('con hallazgos no se puede aprobar', await p.isDisabled('[data-prueba="aprobar"]'));
+  await p.screenshot({ path: join(salida, 'editor-revision.png') });
+}
+
 async function conflicto(p: Page, otra: Page, url: string) {
   await p.goto(url);
   await version(p);
@@ -179,7 +214,7 @@ async function conflicto(p: Page, otra: Page, url: string) {
   anota('dos pestañas: la segunda que guarda recibe el conflicto y no pisa', /otra pestaña/.test((await c.textContent()) ?? ''), (await c.textContent()) ?? '');
 }
 
-const { id, otra, original } = await copiaDePrueba();
+const { id, otra, tercera, original } = await copiaDePrueba();
 const url = `${app}/landing-pages/editor/turno-25/${id}`;
 /** La guía de bienvenida de la capa ya vista, como en los demás recorridos: si no, su velo tapa el editor. */
 const GUIA = ['capa:laboratorio:capa/laboratorio/laboratorio/capa/primer-arranque', JSON.stringify({ version: 1, terminado: true, paso: 4, nivel: 'lo-importante', voz: false })] as const;
@@ -223,6 +258,7 @@ try {
   anota('el editor en un teléfono no desborda a lo ancho', !desborda);
   await movil.screenshot({ path: join(salida, 'editor-telefono.png'), fullPage: true });
   await insertaDeLaBiblioteca(p, `${app}/landing-pages/editor/turno-25/${otra}`, await componeLibre(p, url));
+  await revisaYAprueba(p, `${app}/landing-pages/editor/turno-25/${tercera}`, tercera);
   await conflicto(p, await ctx.newPage(), url);
 } finally {
   await b.close();

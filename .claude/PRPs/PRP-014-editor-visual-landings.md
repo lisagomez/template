@@ -195,6 +195,20 @@ Decisiones tomadas al construir:
 ### Fase 5: Revisión y aprobación en el editor
 **Objetivo**: correr el Supervisor sobre la versión actual desde el editor, ubicar cada hallazgo en su bloque, mostrar lo POR CONFIRMAR, aprobar la huella y revocarla al editar.
 **Validación**: una siembra por familia de chequeo, hecha desde el editor, queda en rojo y señalada en su bloque; aprobar y luego editar deja la aprobación revocada.
+**✅ Cerrada el 2026-11-09.**
+- **Revisión.** `servicios/revision.ts` arma el mismo Supervisor del trío (reglas, `CHEQUEOS` y medidor con Chromium) sobre el paquete exacto de la versión, en un volumen y un expediente aparte (`.datos/revisiones/`): revisar desde el editor no toca las tareas del trío. Una revisión a la vez.
+- **Hallazgos en su sección.** `editor/revision.ts` (puro) ubica cada hallazgo por el texto que cita (de la última cita a la primera: la primera puede ser la regla misma) y, si no cita, por su regla (acción en la primera pantalla, botón, dato personal). Lo que no se puede ubicar queda en «Toda la página». También arma lo que falta confirmar.
+- **Aprobación.** Nueva migración `20261109300000_lp_aprobaciones.sql` (`lp_aprobacion`): una por versión, solo de la versión actual (LP409), sin reescribirse, y quién y cuándo los pone la base. El puerto `aprobaciones(negocio)` funciona en archivo y en Supabase con la misma semántica: una versión ya aprobada devuelve su constancia; si no, solo se aprueba la actual. La galería aprueba solo con la revisión aprobada de esa versión y la huella revisada todavía en disco. La huella es `huellaDe` del trío.
+- **Vista y pantalla.** La vista trae `revision` (solo si es de la versión actual), `porConfirmar` y `aprobacion` con `vigente`. En la pantalla, el panel «Revisión y aprobación» agrupa los hallazgos por sección (un clic la elige) y el lienzo marca en rojo punteado las secciones con hallazgos. Rutas `…/revision` y `…/aprobacion` declaradas; revisar espera hasta 3 minutos.
+- **Pruebas.** 192/192. En `pruebas/revision.ts`, seis familias sembradas en una versión (claims, texto libre, prueba, patrones oscuros, privacidad, marca) quedan en rojo y en los casos; conversión queda en la primera pantalla y rendimiento en la página entera; más el ciclo completo por las rutas. En `pruebas/almacen.ts`, 3 pruebas nuevas de aprobaciones, con RLS.
+- **Navegador.** `evidencia/editor-navegador.ts`: 27/27, con revisar (27 de 27 chequeos con Chromium), aprobar, editar y ver la aprobación revocada, y una versión sembrada con urgencia falsa en rojo, señalada en «Preguntas» y sin poder aprobarse.
+- **Revisiones.** Typecheck, lint, inventario (324), READMEs, gobernanza, enchufes, migraciones (15) y `prueba:a2a` en verde. La fila de respaldo de `lp_aprobacion` (Crítica) entró al contrato antes de construirla.
+
+Decisiones tomadas al construir:
+- **El límite de la base.** Con la sesión del usuario, la base no puede saber si el Supervisor aprobó una huella: un miembro podría insertar una aprobación por la API sin revisión. Lo cierra la fase 9: publicar vuelve a juzgar el paquete exacto antes de subirlo, y sin ese veredicto no se publica. Queda como gotcha.
+- **Cualquier miembro aprueba** (dueño o editor). Si publicar debe quedar solo para el dueño, es una política de la fase 9.
+- **Desde el editor el pedido va sin anuncio.** Si una landing vino de un anuncio, `promesa_del_anuncio` no se juzga aquí. Leer el pedido original del trío queda pendiente.
+- **Se aprueba con pendientes a la vista.** Si se publica con algo POR CONFIRMAR se decide en la fase 9, como dice el contrato.
 
 ### Fase 6: IA desde el editor
 **Objetivo**: pedir al trío una landing (nicho × etapa) y "reescribir este bloque" solo en ranuras libres, atado a la lista de promesas, con gasto registrado y tope (clase `redaccion-de-marketing`).
@@ -246,6 +260,11 @@ Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código persona
 - **Fix**: agregarla al `cubre` de `TPL-feature-landing-pages` (la vista que usa las tablas) y `npm run inventario:vista`.
 - **Aplicar en**: toda migración nueva: se da de alta en el activo que la usa en la misma entrega.
 
+### 2026-11-09: dos adaptadores, la misma semántica también en los bordes
+- **Error**: aprobar otra vez una versión ya aprobada que ya no es la actual devolvía su constancia en Supabase y daba conflicto en archivo; la prueba pasaba en los dos por cómo estaba escrita.
+- **Fix**: el adaptador de archivo busca primero la constancia, como la función de la base, y la prueba lo afirma de forma explícita.
+- **Aplicar en**: cada operación del puerto: probar el caso borde con una aserción por resultado, no con una cadena que acepta dos caminos.
+
 ### 2026-11-09: una tabla nueva entra al contrato del producto antes de construirse
 - **Error evitado**: `lp_bloque_guardado` estaba en el contrato como «con su fase», pero fuera de su tabla de respaldo.
 - **Fix**: la fila se agregó (Media, en la fila de Supabase del servidor) en la misma fase que crea la tabla, con su fecha.
@@ -283,7 +302,8 @@ Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código persona
 - [ ] El Supervisor mide en Chromium: sin navegador, sus gates quedan `no_ejecutable`, que es rechazo y no "pasó"
 - [ ] OpenRouter tenía US$0.21 de saldo el 2026-11-05: sin recarga, la fase 6 se valida con el motor determinista y lo dice
 - [ ] `NEXT_PUBLIC_*` se inlinea en build; Tailwind 3.4 con `@tailwind` y `tailwind-merge@^2` (aprendizajes-stack)
-- [ ] Un hallazgo que pide a una persona (giro regulado) no se puede cerrar desde el editor: escala
+- [x] Un hallazgo que pide a una persona (giro regulado) no se puede cerrar desde el editor: escala (se marca «lo decide una persona»)
+- [ ] Fase 9: publicar vuelve a juzgar el paquete exacto. La aprobación en `lp_aprobacion` no prueba por sí sola que el Supervisor la aprobó
 
 ## Anti-Patrones
 

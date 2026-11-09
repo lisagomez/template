@@ -6,7 +6,8 @@
 import { z } from 'zod';
 import { DISENOS, FIGURAS, type Ajustes, type Bloque, type Especificacion, type Inquilino } from '../contratos.js';
 import { POR_CONFIRMAR, claimsDe } from '../generador.js';
-import type { BloqueGuardado, Landing } from '../almacen/puerto.js';
+import type { Aprobacion, BloqueGuardado, Landing } from '../almacen/puerto.js';
+import { porConfirmarDe, type PorConfirmar, type Revision } from './revision.js';
 import { esGuardable } from './biblioteca.js';
 import { AJUSTES_POR_TIPO } from './ajustes.js';
 import { AGREGABLES, CON_ELEMENTOS, MAX_ELEMENTOS } from './contenido.js';
@@ -72,6 +73,12 @@ export interface VistaEditor {
   readonly promesas: readonly { readonly id: string; readonly texto: string }[];
   /** Las secciones guardadas del negocio, para insertarlas aquí. Al insertarse se revisan contra esta página. */
   readonly biblioteca: readonly { readonly id: string; readonly nombre: string; readonly tipo: string; readonly bloque: Bloque }[];
+  /** La última revisión del Supervisor, si es de la versión actual. Una de otra versión ya no dice nada de esta. */
+  readonly revision: Revision | null;
+  /** Lo que la página dice que falta, y las ranuras que siguen POR CONFIRMAR. */
+  readonly porConfirmar: PorConfirmar;
+  /** La última aprobación. `vigente` solo si es de la versión actual: editar la deja revocada. */
+  readonly aprobacion: (Aprobacion & { readonly vigente: boolean }) | null;
   readonly catalogo: {
     readonly disenos: readonly string[];
     readonly agregables: readonly { readonly tipo: string; readonly nombre: string }[];
@@ -97,7 +104,16 @@ function vistaBloque(b: Bloque, indice: number): VistaBloque {
 }
 
 /** Todo lo que pinta el editor, de la última versión del historial. */
-export function vistaEditor(landing: Landing, historial: readonly Version[], inquilino: Inquilino, biblioteca: readonly BloqueGuardado[] = []): VistaEditor {
+/** Lo que la vista suma del almacén y del Supervisor, cuando lo hay. */
+export interface ExtraVista {
+  readonly biblioteca?: readonly BloqueGuardado[];
+  readonly aprobaciones?: readonly Aprobacion[];
+  readonly revision?: Revision | null;
+}
+
+export function vistaEditor(landing: Landing, historial: readonly Version[], inquilino: Inquilino, extra: ExtraVista = {}): VistaEditor {
+  const { biblioteca = [], aprobaciones = [], revision = null } = extra;
+  const ultimaAprobacion = aprobaciones[aprobaciones.length - 1];
   const v = ultima(historial);
   const spec = v.especificacion;
   const nicho = spec.nicho ? inquilino.nichos.find((n) => n.slug === spec.nicho) ?? null : null;
@@ -111,6 +127,9 @@ export function vistaEditor(landing: Landing, historial: readonly Version[], inq
     ranuras: ranurasDe(spec),
     promesas: claimsDe(inquilino, nicho).map((c) => ({ id: c.id, texto: c.texto })),
     biblioteca: biblioteca.map((g) => ({ id: g.id, nombre: g.nombre, tipo: NOMBRES_DE_BLOQUE[g.bloque.tipo], bloque: g.bloque })),
+    revision: revision?.version === v.numero ? revision : null,
+    porConfirmar: porConfirmarDe(spec),
+    aprobacion: ultimaAprobacion ? { ...ultimaAprobacion, vigente: ultimaAprobacion.version === v.numero } : null,
     catalogo: { disenos: DISENOS, agregables: AGREGABLES.map((t) => ({ tipo: t, nombre: NOMBRES_DE_BLOQUE[t] })), figuras: FIGURAS, porConfirmar: POR_CONFIRMAR },
   };
 }

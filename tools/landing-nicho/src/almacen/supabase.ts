@@ -9,7 +9,7 @@
 import { z } from 'zod';
 import { ConflictoDeVersion } from '../editor/versiones.js';
 import {
-  ErrorAlmacen, SLUG, UUID, bloqueDe, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
+  ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
   titulo as esquemaTitulo, versionDe, type Biblioteca, type BloqueGuardado, type CodigoAlmacen, type Landing, type PuertoAlmacen, type PuertoVersiones, type Version,
 } from './puerto.js';
 
@@ -76,6 +76,25 @@ export function almacenSupabase(cliente: ClienteRpc): PuertoAlmacen {
     },
   });
 
+  const aprobaciones = (inquilino: string): Aprobaciones => ({
+    async lee(landing) {
+      if (!UUID.test(landing)) return [];
+      return z.array(esquemaAprobacion).parse((await llamaO('lp_aprobaciones', { p_inquilino: negocio(inquilino), p_landing: landing })) ?? []) as Aprobacion[];
+    },
+    async aprueba(landing, entrada) {
+      if (!UUID.test(landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      const n = esquemaNuevaAprobacion.parse(entrada);
+      try {
+        const fila = await llama('lp_aprueba', { p_inquilino: negocio(inquilino), p_landing: landing, p_version: n.version, p_huella: n.huella, p_reglas_huella: n.reglasHuella, p_gates: n.gates });
+        return esquemaAprobacion.parse(fila) as Aprobacion;
+      } catch (e) {
+        if (!(e instanceof FalloRpc)) throw e;
+        if (e.error.code === 'LP409') throw new ConflictoDeVersion(n.version, Number(e.error.details ?? n.version));
+        throw aAlmacen(e);
+      }
+    },
+  });
+
   return {
     async lista(inquilino) {
       return z.array(esquemaLanding).parse((await llamaO('lp_lista', { p_inquilino: negocio(inquilino) })) ?? []);
@@ -95,5 +114,6 @@ export function almacenSupabase(cliente: ClienteRpc): PuertoAlmacen {
     },
     versiones,
     biblioteca,
+    aprobaciones,
   };
 }

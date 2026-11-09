@@ -19,9 +19,12 @@ interface Props {
   readonly seleccion: number | null;
   readonly dispositivo: Dispositivo;
   readonly alElegir: (indice: number) => void;
+  /** Las secciones con hallazgos de la última revisión: se marcan en rojo. */
+  readonly conHallazgos?: readonly number[];
 }
 
 const SELECCION = '3px solid #2563eb';
+const HALLAZGO = '3px dashed #dc2626';
 const ANCHO: Readonly<Record<Dispositivo, number>> = { escritorio: 1280, movil: 390 };
 
 /** El tamaño de la caja, al cambiar: de él salen el ancho real de la página y su escala. */
@@ -46,7 +49,8 @@ function bloqueDe(objetivo: EventTarget | null): number | null {
   return Number.isInteger(n) ? n : null;
 }
 
-export function Lienzo({ inquilino, id, version, seleccion, dispositivo, alElegir }: Props) {
+export function Lienzo({ inquilino, id, version, seleccion, dispositivo, alElegir, conHallazgos = [] }: Props) {
+  const rojas = conHallazgos.join(',');
   const marco = useRef<HTMLIFrameElement>(null);
   const desplazado = useRef(0);
   const { caja, ancho, alto } = useTamano();
@@ -59,13 +63,16 @@ export function Lienzo({ inquilino, id, version, seleccion, dispositivo, alElegi
     const doc = marco.current?.contentDocument;
     if (!doc) return;
     for (const el of doc.querySelectorAll<HTMLElement>('[data-bloque]')) {
-      const elegido = Number(el.dataset.bloque) === seleccion;
-      el.style.outline = elegido ? SELECCION : '';
-      el.style.outlineOffset = elegido ? '-3px' : '';
+      const n = Number(el.dataset.bloque);
+      const elegido = n === seleccion;
+      const conHallazgo = rojas.split(',').includes(String(n));
+      el.style.outline = elegido ? SELECCION : conHallazgo ? HALLAZGO : '';
+      el.style.outlineOffset = elegido || conHallazgo ? '-3px' : '';
+      el.dataset.hallazgo = conHallazgo ? 'si' : '';
       el.style.cursor = 'pointer';
       if (elegido && llevar) el.scrollIntoView({ block: 'nearest' });
     }
-  }, [seleccion]);
+  }, [seleccion, rojas]);
 
   useEffect(() => { pinta(true); }, [pinta]);
 

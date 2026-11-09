@@ -14,7 +14,7 @@ import { ErrorAlmacen, almacenArchivo, almacenSupabase, type ClienteRpc, type Pu
 import type { Especificacion } from '../dist/index.js';
 import { REPO, especificacion, inquilinos, temporal } from './_ayuda.ts';
 
-const SQL = ['20261109100000_lp_landings.sql', '20261109200000_lp_bloques.sql'].map((f) => readFileSync(join(REPO, 'supabase/migrations', f), 'utf8')).join('\n');
+const SQL = ['20261109100000_lp_landings.sql', '20261109200000_lp_bloques.sql', '20261109300000_lp_aprobaciones.sql'].map((f) => readFileSync(join(REPO, 'supabase/migrations', f), 'utf8')).join('\n');
 const SUPABASE_MINIMO = `
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema auth;
@@ -87,7 +87,30 @@ const ADAPTADORES: readonly (readonly [string, () => Promise<PuertoAlmacen>])[] 
 /** Una sección para la biblioteca: los casos de una página de Turno 25. */
 const casosDe = (s: Especificacion) => structuredClone(s.bloques.find((b) => b.tipo === 'casos')!);
 
+const HUELLA = 'a'.repeat(64);
+const aprobacion = (version: number) => ({ version, huella: HUELLA, reglasHuella: 'r1', gates: 27, autor: 'ana', cuando: CUANDO });
+
 for (const [nombre, abre] of ADAPTADORES) {
+  test(`${nombre}: se aprueba solo la versión actual, una vez; editar deja la aprobación en la versión vieja`, async () => {
+    const a = await abre();
+    const l = await a.crea(nueva(await turno()));
+    const ap = a.aprobaciones('turno-25');
+    assert.deepEqual(await ap.lee(l.id), []);
+    const una = await ap.aprueba(l.id, aprobacion(1));
+    assert.deepEqual({ v: una.version, h: una.huella, g: una.gates }, { v: 1, h: HUELLA, g: 27 });
+    assert.deepEqual(await ap.aprueba(l.id, { ...aprobacion(1), huella: 'b'.repeat(64) }), una, 'aprobar otra vez devuelve la que hay');
+    const pv = a.versiones('turno-25');
+    const r = edita(await pv.lee(l.id), ctx, { op: 'diseno', diseno: 'portada' }, CUANDO);
+    assert.ok(r.ok);
+    await pv.agrega(l.id, r.version);
+    assert.deepEqual(await ap.aprueba(l.id, aprobacion(1)), una, 'la versión 1 ya estaba aprobada: es su constancia, no una aprobación nueva');
+    await assert.rejects(ap.aprueba(l.id, aprobacion(3)), (e) => e instanceof ConflictoDeVersion && e.actual === 2);
+    assert.deepEqual((await ap.lee(l.id)).map((x) => x.version), [1]);
+    await assert.rejects(ap.aprueba(l.id, { ...aprobacion(2), huella: 'no-es-huella' }));
+    assert.equal((await ap.aprueba(l.id, aprobacion(2))).version, 2);
+    assert.deepEqual(await a.aprobaciones('nogal-y-sal').lee(l.id), [], 'otro negocio no ve la aprobación');
+  });
+
   test(`${nombre}: la biblioteca guarda secciones con nombre y las lista; lo fijo o mal formado no entra`, async () => {
     const a = await abre();
     const s = await turno();
@@ -229,12 +252,31 @@ test('supabase: la biblioteca de un negocio no la ve ni la llena otro, ni por SQ
   await assert.rejects(almacenSupabase(como(db, 'anon', null)).biblioteca('turno-25').lista(), codigo('sin-permiso'));
 });
 
+test('supabase: otro negocio no ve ni aprueba; quién y cuándo los pone la base; una aprobación no se reescribe', async () => {
+  const db = await base();
+  const ana = almacenSupabase(como(db, 'authenticated', ANA));
+  const l = await ana.crea(nueva(await turno()));
+  const hecha = await ana.aprobaciones('turno-25').aprueba(l.id, { ...aprobacion(1), autor: 'beto' });
+  assert.equal(hecha.autor, ANA);
+  assert.notEqual(hecha.cuando, CUANDO);
+  for (const usuario of [BETO, CIRO]) {
+    const otro = almacenSupabase(como(db, 'authenticated', usuario)).aprobaciones('turno-25');
+    assert.deepEqual(await otro.lee(l.id), []);
+    await assert.rejects(otro.aprueba(l.id, aprobacion(1)), codigo('no-existe'));
+    await assert.rejects(sqlComo(db, 'authenticated', usuario, `insert into lp_aprobacion (landing, version, huella, gates) values ('${l.id}', 1, '${HUELLA}', 1)`), /row-level security|duplicate key/);
+  }
+  for (const sql of [`update lp_aprobacion set huella = '${'c'.repeat(64)}'`, 'delete from lp_aprobacion', `insert into lp_aprobacion (landing, version, huella, gates, aprobada_por) values ('${l.id}', 1, '${HUELLA}', 1, '${BETO}')`]) {
+    await assert.rejects(sqlComo(db, 'authenticated', ANA, sql), /permission denied/, sql);
+  }
+  await assert.rejects(sqlComo(db, 'authenticated', ANA, `insert into lp_aprobacion (landing, version, huella, gates) values ('${l.id}', 1, 'nohex', 1)`), /check constraint/);
+});
+
 test('supabase: la migración no deja una política abierta ni una para anon', async () => {
   const db = await base();
   const tablas = (await db.query<{ n: string; rls: boolean }>(`select relname as n, relrowsecurity as rls from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relname like 'lp\\_%' order by 1`)).rows;
-  assert.deepEqual(tablas, [{ n: 'lp_bloque_guardado', rls: true }, { n: 'lp_inquilino', rls: true }, { n: 'lp_landing', rls: true }, { n: 'lp_membresia', rls: true }, { n: 'lp_version', rls: true }]);
+  assert.deepEqual(tablas, [{ n: 'lp_aprobacion', rls: true }, { n: 'lp_bloque_guardado', rls: true }, { n: 'lp_inquilino', rls: true }, { n: 'lp_landing', rls: true }, { n: 'lp_membresia', rls: true }, { n: 'lp_version', rls: true }]);
   const politicas = (await db.query<{ roles: string; qual: string | null; check: string | null }>(`select roles::text, qual, with_check as check from pg_policies where tablename like 'lp\\_%'`)).rows;
-  assert.equal(politicas.length, 8);
+  assert.equal(politicas.length, 10);
   assert.ok(politicas.every((p) => p.roles === '{authenticated}'), JSON.stringify(politicas));
   assert.ok(politicas.every((p) => /auth\.uid\(\)|lp_es_miembro|lp_puede_landing/.test(`${p.qual ?? ''}${p.check ?? ''}`)));
   assert.doesNotMatch(SQL.replace(/--.*$/gm, ''), /using\s*\(\s*true\s*\)|service_role/i);

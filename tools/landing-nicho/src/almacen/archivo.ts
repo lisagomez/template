@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, w
 import { join } from 'node:path';
 import { ConflictoDeVersion, versionInicial } from '../editor/versiones.js';
 import {
-  ErrorAlmacen, SLUG, UUID, bloqueDe, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
+  ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
   titulo as esquemaTitulo, versionDe, type Biblioteca, type BloqueGuardado, type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones, type Version,
 } from './puerto.js';
 
@@ -109,6 +109,34 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     };
   };
 
+  /** Una aprobación por versión, en `aprobaciones/000005.json`, creada en exclusiva y solo sobre la versión actual. */
+  const aprobaciones = (inquilino: string): Aprobaciones => {
+    const dirDe = (landing: string) => {
+      const d = carpeta(inquilino, landing);
+      if (!d || !lee(inquilino, landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      return join(d, 'aprobaciones');
+    };
+    const leeTodas = (dir: string): Aprobacion[] => (existsSync(dir) ? readdirSync(dir).filter((f) => ES_VERSION.test(f)).sort()
+      .map((f) => esquemaAprobacion.parse(JSON.parse(readFileSync(join(dir, f), 'utf8'))) as Aprobacion) : []);
+    return {
+      async lee(landing) {
+        return carpeta(inquilino, landing) && lee(inquilino, landing) ? leeTodas(dirDe(landing)) : [];
+      },
+      async aprueba(landing, entrada) {
+        const dir = dirDe(landing);
+        const n = esquemaNuevaAprobacion.parse(entrada);
+        const hecha = leeTodas(dir).find((a) => a.version === n.version);
+        if (hecha) return hecha;
+        const actual = ultima(join(dir, '..'));
+        if (n.version !== actual) throw new ConflictoDeVersion(n.version, actual);
+        const a: Aprobacion = { landing, version: n.version, huella: n.huella, reglasHuella: n.reglasHuella, gates: n.gates, autor: n.autor, cuando: n.cuando };
+        mkdirSync(dir, { recursive: true });
+        try { writeFileSync(join(dir, nombreVersion(n.version)), JSON.stringify(a), { flag: 'wx' }); } catch (e) { if (!ocupado(e)) throw e; }
+        return leeTodas(dir).find((x) => x.version === n.version)!;
+      },
+    };
+  };
+
   return {
     async lista(inquilino) {
       const dir = negocio(inquilino);
@@ -120,5 +148,6 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     async crea(n) { return crea(n); },
     versiones,
     biblioteca,
+    aprobaciones,
   };
 }
