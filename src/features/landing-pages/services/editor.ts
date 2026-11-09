@@ -4,7 +4,7 @@
  */
 import type { Accion, VistaEditor } from '../../../../tools/landing-nicho/dist/editor/index.js';
 
-export type { Accion, AccionLibre, HallazgoUbicado, Parche, Ranura, Revision, VistaBloque, VistaEditor } from '../../../../tools/landing-nicho/dist/editor/index.js';
+export type { Accion, AccionLibre, HallazgoUbicado, Parche, Ranura, Revision, TrabajoReescritura, VistaBloque, VistaEditor } from '../../../../tools/landing-nicho/dist/editor/index.js';
 export type { Bloque, ElementoLibre } from '../../../../tools/landing-nicho/dist/index.js';
 
 export type ResultadoGuardado =
@@ -42,3 +42,6 @@ export const guardaBloque = (inquilino: string, id: string, bloque: number, nomb
 /** El Supervisor juzga la versión actual en un navegador real: tarda unos segundos. */
 export const revisaLanding = (inquilino: string, id: string) => postea(`${ruta(inquilino, id)}/revision`, {}, 'No se pudo revisar la página.');
 export const apruebaLanding = (inquilino: string, id: string, version: number) => postea(`${ruta(inquilino, id)}/aprobacion`, { version }, 'No se pudo aprobar la página.');
+/** Le pide al trío los textos de una sección; la propuesta llega después, en la vista. */
+export const reescribeSeccion = (inquilino: string, id: string, bloque: number) => postea(`${ruta(inquilino, id)}/reescritura`, { bloque }, 'No se pudo pedir la reescritura.');
+export const descartaReescritura = (inquilino: string, id: string) => postea(`${ruta(inquilino, id)}/reescritura`, { descarta: true }, 'No se pudo descartar la propuesta.');

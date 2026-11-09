@@ -9,6 +9,7 @@ import { POR_CONFIRMAR, claimsDe } from '../generador.js';
 import type { Aprobacion, BloqueGuardado, Landing } from '../almacen/puerto.js';
 import { porConfirmarDe, type PorConfirmar, type Revision } from './revision.js';
 import { esGuardable } from './biblioteca.js';
+import { esReescribible, type TrabajoReescritura } from './reescritura.js';
 import { AJUSTES_POR_TIPO } from './ajustes.js';
 import { AGREGABLES, CON_ELEMENTOS, MAX_ELEMENTOS } from './contenido.js';
 import { ranurasDe, type Ranura } from './ranuras.js';
@@ -36,7 +37,7 @@ const QUE: Readonly<Record<Movimiento['op'], string>> = {
   'mueve-bloque': 'Movió una sección', 'quita-bloque': 'Quitó una sección', 'agrega-bloque': 'Agregó una sección',
   'agrega-elemento': 'Agregó un elemento', 'quita-elemento': 'Quitó un elemento', 'mueve-elemento': 'Movió un elemento',
   figura: 'Cambió una figura', diseno: 'Cambió el diseño', ajustes: 'Ajustó el diseño de una sección',
-  libre: 'Cambió la sección libre', 'inserta-bloque': 'Insertó un bloque de la biblioteca',
+  libre: 'Cambió la sección libre', 'inserta-bloque': 'Insertó un bloque de la biblioteca', reescritura: 'Reescribió una sección con IA',
   deshaz: 'Deshizo un cambio', rehaz: 'Rehizo un cambio', vuelve: 'Volvió a una versión anterior',
 };
 
@@ -58,6 +59,8 @@ export interface VistaBloque {
   readonly conFigura: boolean;
   /** Si se puede guardar en la biblioteca del negocio. */
   readonly guardable: boolean;
+  /** Si el trío puede reescribir sus textos libres. */
+  readonly reescribible: boolean;
 }
 
 export interface VistaEditor {
@@ -79,6 +82,8 @@ export interface VistaEditor {
   readonly porConfirmar: PorConfirmar;
   /** La última aprobación. `vigente` solo si es de la versión actual: editar la deja revocada. */
   readonly aprobacion: (Aprobacion & { readonly vigente: boolean }) | null;
+  /** La reescritura con IA pedida al trío para esta landing, si hay una. `vigente` si la página no cambió desde que se pidió. */
+  readonly reescritura: (TrabajoReescritura & { readonly vigente: boolean }) | null;
   readonly catalogo: {
     readonly disenos: readonly string[];
     readonly agregables: readonly { readonly tipo: string; readonly nombre: string }[];
@@ -99,7 +104,7 @@ function vistaBloque(b: Bloque, indice: number): VistaBloque {
   return {
     indice, tipo: b.tipo, nombre: NOMBRES_DE_BLOQUE[b.tipo], fijo: b.tipo === 'hero' || b.tipo === 'cierre', catalogo: AJUSTES_POR_TIPO[b.tipo],
     ajustes: b.ajustes ?? {}, elementos: conLista ? (b.items as readonly unknown[]).length : null, maxElementos: MAX_ELEMENTOS,
-    conFigura: b.tipo === 'casos' || b.tipo === 'indice', guardable: esGuardable(b),
+    conFigura: b.tipo === 'casos' || b.tipo === 'indice', guardable: esGuardable(b), reescribible: esReescribible(b),
   };
 }
 
@@ -109,10 +114,11 @@ export interface ExtraVista {
   readonly biblioteca?: readonly BloqueGuardado[];
   readonly aprobaciones?: readonly Aprobacion[];
   readonly revision?: Revision | null;
+  readonly reescritura?: TrabajoReescritura | null;
 }
 
 export function vistaEditor(landing: Landing, historial: readonly Version[], inquilino: Inquilino, extra: ExtraVista = {}): VistaEditor {
-  const { biblioteca = [], aprobaciones = [], revision = null } = extra;
+  const { biblioteca = [], aprobaciones = [], revision = null, reescritura = null } = extra;
   const ultimaAprobacion = aprobaciones[aprobaciones.length - 1];
   const v = ultima(historial);
   const spec = v.especificacion;
@@ -130,6 +136,7 @@ export function vistaEditor(landing: Landing, historial: readonly Version[], inq
     revision: revision?.version === v.numero ? revision : null,
     porConfirmar: porConfirmarDe(spec),
     aprobacion: ultimaAprobacion ? { ...ultimaAprobacion, vigente: ultimaAprobacion.version === v.numero } : null,
+    reescritura: reescritura ? { ...reescritura, vigente: reescritura.version === v.numero } : null,
     catalogo: { disenos: DISENOS, agregables: AGREGABLES.map((t) => ({ tipo: t, nombre: NOMBRES_DE_BLOQUE[t] })), figuras: FIGURAS, porConfirmar: POR_CONFIRMAR },
   };
 }

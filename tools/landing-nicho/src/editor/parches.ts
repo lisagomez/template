@@ -37,6 +37,11 @@ export const esquemaParche = z.discriminatedUnion('op', [
   z.strictObject({ op: z.literal('diseno'), diseno: z.enum(DISENOS) }),
   z.strictObject({ op: z.literal('ajustes'), bloque: indice, ajustes: z.unknown() }),
   z.strictObject({ op: z.literal('libre'), bloque: indice, accion: esquemaAccionLibre }),
+  /** Los textos libres de una sección, reescritos con IA y aceptados por una persona: cada uno pasa el mismo filtro. */
+  z.strictObject({
+    op: z.literal('reescritura'), bloque: indice, tarea: z.string().min(1).max(80),
+    cambios: z.array(z.strictObject({ ruta, texto: z.string().max(400) })).min(1).max(40),
+  }),
   /** Un bloque entero, de la biblioteca: se revisa como si se escribiera aquí (`editor/biblioteca.ts`). */
   z.strictObject({ op: z.literal('inserta-bloque'), posicion: indice, bloque: z.unknown() }),
 ]);
@@ -62,19 +67,33 @@ const normaliza = (t: string) => {
 
 const deTitularPromesa = (b: Bloque, inq: Inquilino) => b.tipo === 'hero' && inq.claims.some((c) => c.texto === b.titular);
 
-const texto: Op<'texto'> = (ctx, p) => {
+/** Escribe un texto libre: pasa el filtro del redactor y queda con su procedencia. Lo comparten `texto` y `reescritura`. */
+function escribeLibre(ctx: Contexto & { autor: string }, ruta: string, crudo: string, fuente: string): Salida {
   const { spec, inquilino: inq } = ctx;
-  const r = ranura(spec, p.ruta);
-  if (!r) return falla(`«${p.ruta}» no es un texto editable`);
+  const r = ranura(spec, ruta);
+  if (!r) return falla(`«${ruta}» no es un texto editable`);
   if (r.clase === 'promesa') return falla('aquí va una promesa de la lista: se elige, no se escribe');
-  const t = normaliza(p.texto);
+  const t = normaliza(crudo);
   if (!t) return falla('un texto no se queda vacío');
   const violaciones = revisaLibre(quitaVocabulario(t, inq, spec.marca.nombre), inq.voz.nuncaUsa);
   if (violaciones.length) return { motivo: `el texto promete algo que no está en la lista: ${violaciones.map((v) => `${v.tipo} («${v.fragmento}»)`).join(', ')}`, violaciones };
   const b = r.bloque === null ? null : spec.bloques[r.bloque]!;
   if (b?.tipo === 'hero' && r.campo === 'titular' && b.promesa === null) b.respaldo = null;
-  escribe(spec, p.ruta, t);
-  anota(spec, { tipo: 'libre', texto: t, fuente: `edición de ${ctx.autor}`, ranura: p.ruta });
+  escribe(spec, ruta, t);
+  anota(spec, { tipo: 'libre', texto: t, fuente, ranura: ruta });
+  return null;
+}
+
+const texto: Op<'texto'> = (ctx, p) => escribeLibre(ctx, p.ruta, p.texto, `edición de ${ctx.autor}`);
+
+/** Todos los cambios son de la misma sección; uno que no pasa tumba el parche entero y dice cuál. */
+const reescritura: Op<'reescritura'> = (ctx, p) => {
+  if (!ctx.spec.bloques[p.bloque]) return falla('esa sección no existe');
+  for (const c of p.cambios) {
+    if (ranura(ctx.spec, c.ruta)?.bloque !== p.bloque) return falla(`«${c.ruta}» no es un texto de esa sección`);
+    const f = escribeLibre(ctx, c.ruta, c.texto, `reescritura con IA (${p.tarea}), aceptada por ${ctx.autor}`);
+    if (f) return { ...f, motivo: `${c.ruta}: ${f.motivo}` };
+  }
   return null;
 };
 
@@ -197,7 +216,7 @@ const ajustes: Op<'ajustes'> = ({ spec }, p) => {
 const OPERACIONES: { readonly [K in Parche['op']]: Op<K> } = {
   texto, promesa, 'quita-promesa': quitaPromesa, 'mueve-bloque': mueveBloque, 'quita-bloque': quitaBloque, 'agrega-bloque': agregaBloque,
   'agrega-elemento': agregaElemento, 'quita-elemento': quitaElemento, 'mueve-elemento': mueveElemento, figura, diseno, ajustes,
-  libre: (ctx, p) => aplicaLibre(ctx, p.bloque, p.accion),
+  libre: (ctx, p) => aplicaLibre(ctx, p.bloque, p.accion), reescritura,
   'inserta-bloque': (ctx, p) => insertaBloque(ctx, p.posicion, p.bloque),
 };
 

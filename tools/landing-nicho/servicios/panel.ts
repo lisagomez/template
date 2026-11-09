@@ -14,7 +14,8 @@ import { ErrorAlmacen, almacenArchivo, type PuertoAlmacen } from '../dist/almace
 import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
 import { DATOS, REPO, rutas } from './comun.ts';
 import type { FilaGaleria, Matriz } from './galeria.ts';
-import { creaEditor } from './editor.ts';
+import { AUTOR_LABORATORIO, creaEditor } from './editor.ts';
+import { creaReescritor } from './reescritura.ts';
 import { creaRevisor } from './revision.ts';
 import { leeJson, responde } from './http.ts';
 import { capturaPagina, creaMedidor, sirveCarpeta } from './medidor.ts';
@@ -115,7 +116,8 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const almacen = o.almacen ?? almacenArchivo(r.landings);
   const landings = new Map<string, string>();
   const revisor = creaRevisor({ repo: REPO, carpeta: join(o.datos ?? DATOS, 'revisiones'), negocios, medir: creaMedidor().medir });
-  const editor = creaEditor({ almacen, negocios, repo: REPO, revisor });
+  const reescritor = creaReescritor({ cliente: o.cliente, negocios, volumen: r.volumen, expediente: r.expediente, gasto: r.gasto, autor: AUTOR_LABORATORIO });
+  const editor = creaEditor({ almacen, negocios, repo: REPO, revisor, reescritor });
   const hechas = new Map<string, FilaGaleria>();
   const fotos = new Map<string, Promise<void>>();
   const leidas = new Map<string, { tipo: 'opt-in' | 'sales'; diseno: Diseno }>();

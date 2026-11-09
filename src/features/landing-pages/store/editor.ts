@@ -4,7 +4,7 @@
  * como estaba y dice por qué.
  */
 import { create } from 'zustand';
-import { abreLanding, apruebaLanding, guardaBloque, guardaCambio, revisaLanding, type Accion, type ResultadoGuardado, type VistaEditor } from '../services/editor';
+import { abreLanding, apruebaLanding, descartaReescritura, guardaBloque, guardaCambio, reescribeSeccion, revisaLanding, type Accion, type ResultadoGuardado, type VistaEditor } from '../services/editor';
 
 export type Dispositivo = 'escritorio' | 'movil';
 
@@ -34,6 +34,11 @@ interface Editor {
   revisa(): Promise<boolean>;
   /** Aprueba la huella de la versión actual, ya revisada y aprobada por el Supervisor. */
   aprueba(): Promise<boolean>;
+  /** Le pide al trío los textos de una sección. La propuesta llega después: `refresca` la trae. */
+  reescribe(indice: number): Promise<boolean>;
+  descartaReescritura(): Promise<boolean>;
+  /** Vuelve a leer la vista sin tocar lo elegido, si la versión no cambió mientras tanto. */
+  refresca(): Promise<void>;
   selecciona(indice: number | null): void;
   usaDispositivo(d: Dispositivo): void;
 }
@@ -93,6 +98,21 @@ export const useEditor = create<Editor>((set, get) => ({
 
   aprueba() {
     return enCola(get, set, (inquilino, id, vista) => apruebaLanding(inquilino, id, vista.version.numero), undefined, 'aprobando');
+  },
+
+  reescribe(indice) {
+    return enCola(get, set, (inquilino, id) => reescribeSeccion(inquilino, id, indice));
+  },
+
+  descartaReescritura() {
+    return enCola(get, set, (inquilino, id) => descartaReescritura(inquilino, id));
+  },
+
+  async refresca() {
+    const { inquilino, id, vista } = get();
+    if (!inquilino || !id || !vista) return;
+    const nueva = await abreLanding(inquilino, id).catch(() => null);
+    if (nueva && get().vista?.version.numero === nueva.version.numero) set({ vista: nueva });
   },
 
   selecciona(indice) { set({ seleccion: indice }); },

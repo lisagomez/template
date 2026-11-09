@@ -213,6 +213,22 @@ Decisiones tomadas al construir:
 ### Fase 6: IA desde el editor
 **Objetivo**: pedir al trío una landing (nicho × etapa) y "reescribir este bloque" solo en ranuras libres, atado a la lista de promesas, con gasto registrado y tope (clase `redaccion-de-marketing`).
 **Validación**: generar y reescribir con modelo real o, sin saldo, con el motor determinista; una salida con promesa inventada se rechaza; el gasto queda en la contabilidad, con coste `null` si falta el uso.
+**✅ Cerrada el 2026-11-09.**
+- **Reescribir con IA.** `servicios/reescritura.ts` le pide al trío, por el flujo de siempre, una página del mismo negocio, nicho, etapa y diseño. Acota el mapa con «quita …» hasta dejar ese nicho, dice «sí» y espera la tarea. El pedido no se registra en el panel.
+- **Propuesta.** `editor/reescritura.ts` (puro) toma de la sección del mismo tipo solo los textos libres. Las promesas no se tocan. Cada texto pasa el filtro del editor y lo que no pasa se descarta con su motivo.
+- **Aceptar.** Es el parche `reescritura`: todos los cambios de una sección, el mismo filtro, una versión «Reescribió una sección con IA» y procedencia «reescritura con IA (tarea), aceptada por …».
+- **Pantalla.** Junto a cada sección reescribible: el avance, la propuesta con antes y después, lo descartado y el gasto, y los botones «Usar estos textos» y «Descartar». Ruta `…/reescritura` declarada.
+- **Gasto y llave.** La llave sigue solo en el Ejecutor, con `TOPES_CORRIDA`. El gasto sale del libro del Ejecutor por la tarea; una llamada sin uso queda en `null` y se dice. El laboratorio enciende el modelo solo con `--modelo`.
+- **Pruebas.** 197/197: 5 en `pruebas/reescritura.ts`, con la promesa inventada descartada y rechazada al aceptar, y un Orquestador de prueba que verifica las respuestas exactas al mapa y el gasto con una fila `null`.
+- **Navegador.** `evidencia/editor-navegador.ts`: 30/30 con plantillas, y otra vez con el modelo real: una llamada de `anthropic/claude-sonnet-5` por la clase `redaccion-de-marketing`, US$0.0083 con su uso (1508 de entrada y 527 de salida), las preguntas reescritas y las respuestas (promesas) intactas.
+- **Revisiones.** Typecheck, lint, inventario, READMEs, gobernanza, enchufes, migraciones y `prueba:a2a` en verde.
+
+Decisiones tomadas al construir:
+- **Sin CDC.** No hay prompt, clase, regla ni skill nuevos: se reusa la generación de página completa y se toma lo de una sección. Cuesta una página por reescritura, alrededor de un centavo, a cambio de no tocar la superficie firmada.
+- **«Pedir al trío una landing (nicho × etapa)» ya existe.** Es «Nueva landing», donde el mapa se corrige con «quita …»; la página queda en el panel con «Editar» (fase 2). No se agregó otra pantalla.
+- **La página madre no se pide sola:** el mapa no se queda sin nichos, así que el trío escribe también un nicho, y la pantalla lo dice.
+- **El contexto va declarado y mínimo** (sin las objeciones del pedido original). La cantidad de preguntas puede cambiar; solo se toman los campos que existen en las dos.
+- **Una propuesta de otra versión no se aplica:** si la página cambió mientras el trío escribía, la pantalla pide otra.
 
 ### Fase 7: Plantillas
 **Objetivo**: crear desde etapa + diseño (anatomía por etapa), duplicar una landing y usar las páginas de Turno 25 como set inicial.

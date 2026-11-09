@@ -14,6 +14,7 @@ import { FIGURAS, elementoDe } from '../../services/rotulos';
 import { useEditor } from '../../store/editor';
 import { Ajustes, Campo } from './campos';
 import { PanelLibre } from './panel-libre';
+import { ReescribeConIA } from './reescribe-con-ia';
 
 function Aviso() {
   const guardado = useEditor((s) => s.guardado);
@@ -102,6 +103,7 @@ function Seccion({ vista, bloque }: { vista: VistaEditor; bloque: VistaBloque })
         </Button>
       )}
       <Ajustes bloque={bloque} />
+      {bloque.reescribible ? <ReescribeConIA vista={vista} bloque={bloque} /> : null}
       {bloque.guardable ? <GuardarEnBiblioteca bloque={bloque} /> : null}
     </div>
   );

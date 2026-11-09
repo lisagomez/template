@@ -39,6 +39,10 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
 - **Revisa y aprueba desde el editor** (fase 5). El mismo Supervisor del trío (las mismas reglas, los 27 chequeos y el
   navegador real) juzga el paquete exacto de la versión actual. Cada hallazgo queda señalado en su sección, y lo que falta
   confirmar se ve aparte. Se aprueba la huella de la versión revisada; editar la deja revocada. Aprobar no publica.
+- **Reescribe una sección con IA** (fase 6). Le pide al trío, por el camino de siempre, una página del mismo nicho, etapa y
+  diseño, y toma de ella solo los textos libres de esa sección. Las promesas siguen siendo las de la lista. Cada texto pasa
+  el filtro del editor, y la persona ve antes y después, lo descartado y lo que costó antes de aceptar. La llave del modelo
+  sigue solo en el Ejecutor, con sus topes de gasto.
 
 ### Qué no hace
 
@@ -87,7 +91,7 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
 ## Uso
 
 ```bash
-node servicios/laboratorio.ts   # levanta los tres procesos y sirve la galería en local
+node servicios/laboratorio.ts   # levanta los tres procesos y sirve la galería en local; con --modelo, el Ejecutor gasta
 node evidencia/matriz.ts        # corre la matriz con modelo real; --plantillas no gasta
 ```
 
@@ -131,4 +135,7 @@ las páginas del trío. La sección libre y la biblioteca se prueban en `pruebas
 Supervisor. En `evidencia/libre-navegador.ts` una sección libre con todos sus elementos se mide con Chromium en 5 páginas,
 4 diseños y fondo claro u oscuro: 40 de 40 aprobadas el 2026-11-09. La revisión y la aprobación, en `pruebas/revision.ts`:
 una siembra por familia de chequeo queda en rojo y señalada en su sección, y el ciclo revisar → aprobar → editar. El
-recorrido del editor llegó a 27 de 27 con esos pasos.
+recorrido del editor llegó a 27 de 27 con esos pasos. La reescritura con IA, en `pruebas/reescritura.ts`: la propuesta, la
+promesa inventada que se descarta y no entra ni al aceptarla, y la conversación con un Orquestador de prueba (acotar el
+mapa, esperar la página, leer el gasto con una llamada sin costo). El recorrido llega a 30 de 30 con plantillas, y otra vez
+con el modelo real el 2026-11-09: una llamada, US$0.0083 en el libro de gasto.

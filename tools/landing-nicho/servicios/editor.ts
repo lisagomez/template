@@ -10,9 +10,10 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname } from 'node:path';
 import { leeRecursos, renderiza, type Archivos, type Inquilino } from '../dist/index.js';
 import { z } from 'zod';
-import { ConflictoDeVersion, guarda, paraBiblioteca, vistaEditor, type Revision, type Version } from '../dist/editor/index.js';
+import { ConflictoDeVersion, esReescribible, guarda, paraBiblioteca, vistaEditor, type Revision, type Version } from '../dist/editor/index.js';
 import { ErrorAlmacen, type PuertoAlmacen } from '../dist/almacen/index.js';
 import { leeJson, responde } from './http.ts';
+import type { Reescritor } from './reescritura.ts';
 import type { Revisor } from './revision.ts';
 
 export const AUTOR_LABORATORIO = 'el laboratorio';
@@ -20,9 +21,10 @@ export const AUTOR_LABORATORIO = 'el laboratorio';
 const TIPOS: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
 };
-const RUTA = /^\/api\/landings\/([a-z0-9-]{1,64})\/([0-9a-f-]{36})(?:\/lienzo\/(.+)|\/(biblioteca|revision|aprobacion))?$/;
+const RUTA = /^\/api\/landings\/([a-z0-9-]{1,64})\/([0-9a-f-]{36})(?:\/lienzo\/(.+)|\/(biblioteca|revision|aprobacion|reescritura))?$/;
 const esquemaParaGuardar = z.strictObject({ bloque: z.number().int().min(0).max(99), nombre: z.string().trim().min(1).max(80) });
 const esquemaParaAprobar = z.strictObject({ version: z.number().int().min(1) });
+const esquemaParaReescribir = z.union([z.strictObject({ bloque: z.number().int().min(0).max(99) }), z.strictObject({ descarta: z.literal(true) })]);
 const GUARDADOS = 16;
 
 export interface OpcionesEditor {
@@ -31,6 +33,8 @@ export interface OpcionesEditor {
   readonly repo: string;
   /** El Supervisor del editor. Sin él, revisar y aprobar responden 503: nada se aprueba sin revisión. */
   readonly revisor?: Revisor;
+  /** Pide al trío los textos de una sección. Sin él, reescribir responde 503. */
+  readonly reescritor?: Reescritor;
   readonly reloj?: () => Date;
 }
 
@@ -97,7 +101,21 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
     biblioteca: await o.almacen.biblioteca(c.negocio.slug).lista(),
     aprobaciones: await o.almacen.aprobaciones(c.negocio.slug).lee(c.id),
     revision: revisiones.get(c.id) ?? null,
+    reescritura: o.reescritor?.lee(c.id) ?? null,
   });
+
+  /** Empieza la reescritura de una sección (en segundo plano) o descarta la que hay. La vista dice cómo va. */
+  async function reescribe(c: Caso, req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (!o.reescritor) { responde(res, 503, { error: 'El trío no está encendido en esta máquina.' }); return; }
+    const p = esquemaParaReescribir.safeParse(await leeJson(req));
+    if (!p.success) { responde(res, 422, { error: 'Falta la sección que se reescribe.' }); return; }
+    if ('descarta' in p.data) { o.reescritor.descarta(c.id); responde(res, 200, await vista(c)); return; }
+    const v = c.h[c.h.length - 1]!;
+    const b = v.especificacion.bloques[p.data.bloque];
+    if (!esReescribible(b)) { responde(res, 422, { error: 'Esta sección no tiene texto que el trío escriba: la sección libre se escribe a mano.' }); return; }
+    o.reescritor.pide(c.id, p.data.bloque, v.numero, v.especificacion);
+    responde(res, 200, await vista(c));
+  }
 
   async function revisa(c: Caso, res: ServerResponse): Promise<void> {
     if (!o.revisor) { responde(res, 503, { error: 'El Supervisor del editor no está encendido en esta máquina.' }); return; }
@@ -132,6 +150,7 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
     if (sub === 'biblioteca') { if (await guardaEnBiblioteca(req, res, c.negocio, c.h)) responde(res, 200, await vista(c)); return; }
     if (sub === 'revision') { await revisa(c, res); return; }
     if (sub === 'aprobacion') { await aprueba(c, req, res); return; }
+    if (sub === 'reescritura') { await reescribe(c, req, res); return; }
     if (metodo === 'GET') { responde(res, 200, await vista(c)); return; }
     if (metodo !== 'POST') { responde(res, 405, { error: 'método no permitido' }); return; }
     const nueva = await guardaCambio(req, res, c.negocio, c.id, c.h);

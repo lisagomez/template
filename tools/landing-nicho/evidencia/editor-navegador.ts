@@ -21,7 +21,7 @@ const resultados: [string, boolean, string][] = [];
 const anota = (paso: string, ok: boolean, detalle = '') => { resultados.push([paso, ok, detalle]); };
 
 /** Una página de Turno 25 con dos secciones que se puedan mover, desde el panel, y dos copias de prueba. */
-async function copiaDePrueba(): Promise<{ id: string; otra: string; tercera: string; original: string }> {
+async function copiaDePrueba(): Promise<{ id: string; otra: string; tercera: string; cuarta: string; original: string }> {
   const panel = (await (await fetch(`${app}/api/landing-pages`)).json()) as { paginas: { inquilino: string; landing: string | null; madre: boolean }[] };
   for (const p of panel.paginas.filter((x) => x.inquilino === 'turno-25' && x.landing && !x.madre)) {
     const v = (await (await fetch(`${app}/api/landing-pages/editor/turno-25/${p.landing}`)).json()) as VistaEditor;
@@ -31,7 +31,7 @@ async function copiaDePrueba(): Promise<{ id: string; otra: string; tercera: str
       inquilino: 'turno-25', titulo: `${v.landing.titulo} (prueba del editor ${sufijo})`, origen: `prueba:editor-navegador:${Date.now()}:${sufijo}`,
       especificacion, autor: 'evidencia', cuando: new Date().toISOString(),
     });
-    return { id: (await copia('a')).id, otra: (await copia('b')).id, tercera: (await copia('c')).id, original: p.landing! };
+    return { id: (await copia('a')).id, otra: (await copia('b')).id, tercera: (await copia('c')).id, cuarta: (await copia('d')).id, original: p.landing! };
   }
   throw new Error('no hay una página de Turno 25 con dos secciones que se muevan');
 }
@@ -202,6 +202,29 @@ async function revisaYAprueba(p: Page, url: string, id: string) {
   await p.screenshot({ path: join(salida, 'editor-revision.png') });
 }
 
+/** Pedir al trío los textos de «Preguntas», ver la propuesta con su gasto y usarla: una versión con la procedencia de la IA. */
+async function reescribeConIA(p: Page, url: string) {
+  await p.goto(url);
+  const n = await version(p);
+  const i = await p.$$eval('[data-prueba="seccion"]', (xs) => xs.findIndex((x) => x.getAttribute('data-tipo') === 'objeciones'));
+  await p.locator('[data-prueba="seccion"]').nth(i).locator('button').first().click();
+  await p.click('[data-prueba="pide-reescritura"]');
+  await p.waitForFunction(() => ['lista', 'fallo'].includes(document.querySelector('[data-prueba="reescribe-ia"]')?.getAttribute('data-estado') ?? ''), undefined, { timeout: 600_000 });
+  const estado = await p.getAttribute('[data-prueba="reescribe-ia"]', 'data-estado');
+  const texto = (await p.textContent('[data-prueba="reescribe-ia"]')) ?? '';
+  anota('pedir textos al trío: el Orquestador, el Ejecutor y el Supervisor devuelven una propuesta', estado === 'lista', texto.slice(0, 160));
+  if (estado !== 'lista') return;
+  const gasto = (await p.textContent('[data-prueba="reescribe-ia"] p.text-xs.text-muted-foreground')) ?? '';
+  anota('la propuesta dice lo que costó (o que no llamó al modelo)', /Costó US\$|Sin llamadas al modelo/.test(texto), gasto);
+  await p.click('[data-prueba="usa-propuesta"]');
+  await esperaVersion(p, n + 1);
+  await p.waitForSelector('[data-prueba="reescribe-ia"][data-estado="nada"]');
+  const historial = await (await fetch(`${app}/api/landing-pages/editor/turno-25/${url.split('/').pop()}`)).json() as VistaEditor;
+  anota('usar la propuesta crea una versión «Reescribió una sección con IA», con la procedencia de la IA', historial.historial[0]?.que === 'Reescribió una sección con IA'
+    && historial.especificacion.procedencia.some((x) => /^reescritura con IA \(lp-/.test(x.fuente)), historial.historial[0]?.que ?? '');
+  await p.screenshot({ path: join(salida, 'editor-reescritura.png') });
+}
+
 async function conflicto(p: Page, otra: Page, url: string) {
   await p.goto(url);
   await version(p);
@@ -214,7 +237,7 @@ async function conflicto(p: Page, otra: Page, url: string) {
   anota('dos pestañas: la segunda que guarda recibe el conflicto y no pisa', /otra pestaña/.test((await c.textContent()) ?? ''), (await c.textContent()) ?? '');
 }
 
-const { id, otra, tercera, original } = await copiaDePrueba();
+const { id, otra, tercera, cuarta, original } = await copiaDePrueba();
 const url = `${app}/landing-pages/editor/turno-25/${id}`;
 /** La guía de bienvenida de la capa ya vista, como en los demás recorridos: si no, su velo tapa el editor. */
 const GUIA = ['capa:laboratorio:capa/laboratorio/laboratorio/capa/primer-arranque', JSON.stringify({ version: 1, terminado: true, paso: 4, nivel: 'lo-importante', voz: false })] as const;
@@ -259,6 +282,7 @@ try {
   await movil.screenshot({ path: join(salida, 'editor-telefono.png'), fullPage: true });
   await insertaDeLaBiblioteca(p, `${app}/landing-pages/editor/turno-25/${otra}`, await componeLibre(p, url));
   await revisaYAprueba(p, `${app}/landing-pages/editor/turno-25/${tercera}`, tercera);
+  await reescribeConIA(p, `${app}/landing-pages/editor/turno-25/${cuarta}`);
   await conflicto(p, await ctx.newPage(), url);
 } finally {
   await b.close();
