@@ -167,6 +167,8 @@ Decisiones tomadas al mapear: la ruta **no** es única por negocio (dos borrador
 ### Fase 3: Editor visual
 **Objetivo**: pantalla del editor en el panel: lienzo con el paquete real, selección por clic, panel de ranuras, biblioteca de bloques, arrastrar para reordenar, selector de diseño y acción, vista móvil/escritorio, deshacer/rehacer y autoguardado con control de versión.
 **Validación**: E2E con Playwright: abrir una landing de Turno 25 → cambiar un titular → mover un bloque → recargar (persiste) → deshacer; capturas móvil y escritorio.
+**✅ Cerrada el 2026-11-09.** Pantalla `/landing-pages/editor/[inquilino]/[id]` (declarada en el enchufe del módulo) con barra (volver, estado de guardado, deshacer, rehacer, diseño, escritorio/celular), lista de secciones (clic, arrastrar, flechas, agregar de la biblioteca), lienzo y panel de la sección (texto libre, promesa de la lista, elementos con su figura y ajustes del catálogo). Estado en Zustand con una cola: cada cambio sale en orden con su `base`. Núcleo puro en `tools/landing-nicho/src/editor/sesion.ts` (`vistaEditor`, `guarda`); rutas de la galería en `servicios/editor.ts`; la app reenvía (`/api/landing-pages/editor/…`, declaradas en `prueba:a2a` y en `docs/REVISION-rutas-publicas.md`). Pruebas: 175/175 (5 nuevas de las rutas con un servidor HTTP real). Navegador (`evidencia/editor-navegador.ts`, sobre una copia de prueba): 17/17, con «Editar» desde la card, titular, arrastre, recarga que persiste, dos deshacer, cifra rechazada, liga que no navega, celular a 390 px por dentro, teléfono sin desborde, conflicto de dos pestañas y consola limpia. Capturas en `.datos/salida/editor/`. Typecheck, lint, inventario, READMEs, gobernanza, enchufes y migraciones en verde.
+Decisiones tomadas al construir: **(1) el lienzo no es `srcdoc`**: la CSP del paquete (`style-src 'self'`, `base-uri 'none'`) resuelve `estilos.css` contra la URL del documento, así que el lienzo se sirve desde una ruta del mismo origen con el HTML byte por byte del render con marcas (lo prueba `editor-laboratorio.ts`); **(2) el marco va con `sandbox="allow-same-origin"`**: sin scripts ni envío de formulario, y el documento padre escucha los clics y pinta la selección por CSSOM; **(3) pantalla completa sobre la capa** (z-50, bajo su velo de z-60): con los paneles de la capa el lienzo quedaba en ~260 px; **(4) la página se dibuja a su ancho real** (1280 o 390) y se escala; **(5) autoguardado = cada cambio es una versión al momento**, el texto al salir del campo; **(6) sin selector de acción**: sigue siendo dato del negocio (fase 1); **(7) solo modo laboratorio**: la app reenvía a la galería y en producción da 503. Conectar el adaptador Supabase con la sesión del usuario queda para cuando haya base con las `lp_*` aplicadas (fase 9 o 10), con el mismo `guarda` puro.
 
 ### Fase 4: Sección libre y "guardar como bloque"
 **Objetivo**: bloque `libre` con filas → columnas → elementos (titular, texto, imagen, botón, lista, espacio), estilos solo por token de marca, editable en el lienzo; los textos llevan procedencia y filtro como cualquier ranura, y un botón cuenta como acción para el chequeo de conversión. Además, guardar cualquier bloque en la biblioteca del inquilino y reusarlo.
@@ -226,6 +228,21 @@ Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código persona
 - **Fix**: agregarla al `cubre` de `TPL-feature-landing-pages` (la vista que usa las tablas) y `npm run inventario:vista`.
 - **Aplicar en**: toda migración nueva: se da de alta en el activo que la usa en la misma entrega.
 
+### 2026-11-09: el velo de bienvenida de la capa tapa cualquier recorrido nuevo
+- **Error**: el primer recorrido del editor se colgó: el velo «Hola, soy Brújula» (`data-capa-ranura="primer-arranque"`) interceptaba los clics.
+- **Fix**: sembrar en `localStorage` la guía ya vista (`capa:laboratorio:capa/laboratorio/laboratorio/capa/primer-arranque`) con `addInitScript`, como `scripts/banco/recorrido.mjs`.
+- **Aplicar en**: todo recorrido de Playwright sobre una pantalla de `(main)`.
+
+### 2026-11-09: un marco con `sandbox` llena la consola de avisos que no son errores
+- **Error**: «Blocked script execution … frame is sandboxed» salía como error de consola en cada carga del lienzo (el JSON-LD es un `<script>`).
+- **Fix**: el recorrido los cuenta aparte como prueba de que el sandbox actúa, y también separa los 422/409 que provoca a propósito.
+- **Aplicar en**: recorridos que vigilan la consola y cargan un marco con `sandbox`.
+
+### 2026-11-09: `dragover` llega antes del siguiente render de React
+- **Error de diseño evitado**: con el índice arrastrado solo en el estado, el primer `dragover` todavía ve `null`, no llama a `preventDefault` y el `drop` no ocurre.
+- **Fix**: el índice va en un `useRef`; el estado solo pinta la opacidad.
+- **Aplicar en**: cualquier arrastrar y soltar con HTML5 en React.
+
 ### 2026-11-09: PGlite no ve lo que `force row level security` le haría a Supabase
 - **Error evitado**: con RLS forzada, el dueño de las tablas también pasa por las políticas. En PGlite el dueño es superusuario y las salta siempre, así que las pruebas pasarían; en Supabase los ayudantes SECURITY DEFINER correrían como un dueño sin política propia y devolverían falso para todos.
 - **Fix**: RLS sin `force`, como el buzón; las invariantes que importan (autor, versión, negocio) las ponen disparadores, no las políticas.
@@ -235,9 +252,9 @@ Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código persona
 
 ## Gotchas
 
-- [ ] Las marcas del lienzo (`data-bloque`, `data-ranura`) jamás llegan al paquete publicado: la huella se calcula sin ellas, con una prueba que lo demuestre
-- [ ] La CSP del paquete bloquea scripts dentro del iframe; el overlay va en el documento padre (el `srcdoc` es del mismo origen)
-- [ ] Caddy manda `X-Frame-Options SAMEORIGIN`; el lienzo usa `srcdoc`, no una URL de otro origen
+- [x] Las marcas del lienzo (`data-bloque`) jamás llegan al paquete publicado: la huella se calcula sin ellas, con una prueba que lo demuestre (fase 1)
+- [x] La CSP del paquete bloquea scripts dentro del iframe; el overlay va en el documento padre (marco del mismo origen con `sandbox="allow-same-origin"`)
+- [x] Caddy manda `X-Frame-Options SAMEORIGIN`; el lienzo es una URL del mismo origen (no `srcdoc`: con `base-uri 'none'` la hoja no cargaría)
 - [x] Las migraciones se aplican a mano y dos veces: `if not exists`, sin datos destructivos, `search_path` fijo en cada función
 - [x] `prueba:migraciones` rechaza un SECURITY DEFINER en `public` ejecutable por anon o authenticated: los helpers van en `lp_privado`
 - [ ] El Supervisor mide en Chromium: sin navegador, sus gates quedan `no_ejecutable`, que es rechazo y no "pasó"

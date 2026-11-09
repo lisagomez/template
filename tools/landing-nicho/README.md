@@ -27,6 +27,10 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
   (tablas `lp_*`, RLS por membresía al negocio, sin `service_role`). La versión nueva es la última + 1: guardar encima de
   otra pestaña se rechaza. Ninguna versión se reescribe ni se borra, y en Supabase el autor y la hora los pone la base. Cada
   página terminada del panel entra al almacén con lo que generó el trío como versión 1.
+- **Tiene pantalla de edición** en el panel (`/landing-pages/editor/<negocio>/<landing>`, «Editar» en cada card). La página
+  real se ve en un marco sin scripts, dibujada a su ancho de escritorio o de celular y escalada. Un clic elige la sección,
+  se arrastra para reordenar y se agrega de la biblioteca. Cada cambio se guarda solo como versión, con deshacer y rehacer,
+  y otra pestaña que guardó encima detiene el editor en vez de pisarla.
 
 ### Qué no hace
 
@@ -97,6 +101,11 @@ Guardar (`@tu-scope/landing-nicho/almacen`): `almacenArchivo(carpeta)` en el lab
 supabase.rpc(f, a) })` con el cliente de la sesión del usuario. `crea` registra una landing con su versión 1 (el mismo `origen`
 devuelve la misma), y `versiones(negocio)` es el historial que usa el editor.
 
+La pantalla del editor habla con la galería (`servicios/editor.ts`): `GET` y `POST /api/landings/<negocio>/<landing>` abren
+la landing y guardan un cambio (`{ base, accion }`, con 409 si `base` ya no es la última), y `…/lienzo/<archivo>` sirve la
+página con marcas, su hoja y sus fuentes desde el render en memoria. Lo puro (`vistaEditor`, `guarda`) vive en `./editor`. En
+el laboratorio no hay sesión y el autor es «el laboratorio»; con Supabase será la sesión del usuario.
+
 ## Pruebas
 
 ```bash
@@ -107,4 +116,6 @@ Las siembras con navegador real están en `evidencia/siembras-navegador.ts`: no 
 Los ajustes de diseño del editor se miden igual en `evidencia/ajustes-navegador.ts` (5 páginas × 4 diseños × ajustes extremos y
 compactos; 40 de 40 aprobadas el 2026-11-09).
 El almacén se prueba en `pruebas/almacen.ts`: el mismo contrato en archivo y en Supabase, y el RLS actuando como cada rol en un
-Postgres efímero (PGlite) con la migración aplicada dos veces.
+Postgres efímero (PGlite) con la migración aplicada dos veces. Las rutas del editor, en `pruebas/editor-laboratorio.ts`, con
+un servidor HTTP en proceso. El recorrido completo en Chromium, con la app y la galería encendidas, está en
+`evidencia/editor-navegador.ts` (17 de 17 el 2026-11-09). Edita una copia de prueba, no las páginas del trío.

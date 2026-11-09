@@ -7,17 +7,43 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 const base = () => process.env.LANDING_LABORATORIO_URL ?? (process.env.NODE_ENV === 'production' ? null : 'http://127.0.0.1:4780');
 
-export async function reenvia(p: NextRequest, ruta: string): Promise<NextResponse> {
-  const destino = base();
-  if (!destino) return NextResponse.json({ error: 'Las landing pages solo corren en el laboratorio.' }, { status: 503 });
+/** Sin galería declarada, o desde otro origen, no se reenvía nada. */
+function cerrada(p: NextRequest): NextResponse | null {
+  if (!base()) return NextResponse.json({ error: 'Las landing pages solo corren en el laboratorio.' }, { status: 503 });
   const origen = p.headers.get('origin');
   if (origen && new URL(origen).host !== p.headers.get('host')) return NextResponse.json({ error: 'origen no permitido' }, { status: 403 });
+  return null;
+}
+
+export async function reenvia(p: NextRequest, ruta: string): Promise<NextResponse> {
+  const destino = base();
+  const cierre = cerrada(p);
+  if (cierre || !destino) return cierre ?? NextResponse.json({ error: 'Las landing pages solo corren en el laboratorio.' }, { status: 503 });
   try {
     const r = await fetch(`${destino}${ruta}`, {
       method: p.method, cache: 'no-store', headers: { 'content-type': 'application/json' },
       ...(p.method === 'POST' ? { body: await p.text() } : {}), signal: AbortSignal.timeout(30_000),
     });
     return new NextResponse(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
+  } catch {
+    return NextResponse.json({ error: 'La galería de landings no está encendida en esta máquina.' }, { status: 503 });
+  }
+}
+
+/**
+ * Un archivo del lienzo del editor (la página, su hoja y sus fuentes), tal cual lo sirve la galería. Se sirve desde este
+ * mismo origen para que la CSP del paquete (`'self'`) deje cargar su estilo: es el render real, no una copia.
+ */
+export async function reenviaArchivo(p: NextRequest, ruta: string): Promise<NextResponse> {
+  const destino = base();
+  const cierre = cerrada(p);
+  if (cierre || !destino) return cierre ?? NextResponse.json({ error: 'Las landing pages solo corren en el laboratorio.' }, { status: 503 });
+  try {
+    const r = await fetch(`${destino}${ruta}`, { cache: 'no-store', signal: AbortSignal.timeout(30_000) });
+    return new NextResponse(await r.arrayBuffer(), {
+      status: r.status,
+      headers: { 'content-type': r.headers.get('content-type') ?? 'application/octet-stream', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
+    });
   } catch {
     return NextResponse.json({ error: 'La galería de landings no está encendida en esta máquina.' }, { status: 503 });
   }

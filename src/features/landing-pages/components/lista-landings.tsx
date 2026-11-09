@@ -84,6 +84,7 @@ function Tarjeta({ p }: { p: PaginaLanding }) {
       <span className="mt-2 flex flex-wrap items-center gap-2">
         <EstadoPagina estado={p.estado} />
         {conVideo(p.diseno) ? <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground" data-prueba="con-video">Con video</span> : null}
+        {p.landing ? <Link href={`/landing-pages/editor/${p.inquilino}/${p.landing}`} className="ml-auto text-sm font-medium underline-offset-4 hover:underline" data-prueba="editar">Editar</Link> : null}
       </span>
     </li>
   );

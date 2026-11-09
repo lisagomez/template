@@ -14,6 +14,8 @@ import { ErrorAlmacen, almacenArchivo, type PuertoAlmacen } from '../dist/almace
 import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
 import { DATOS, REPO, rutas } from './comun.ts';
 import type { FilaGaleria, Matriz } from './galeria.ts';
+import { creaEditor } from './editor.ts';
+import { leeJson, responde } from './http.ts';
 import { capturaPagina, sirveCarpeta } from './medidor.ts';
 
 const texto = (max: number) => z.string().trim().max(max);
@@ -82,7 +84,6 @@ export interface Panel {
 
 /** `rechazada` también: el Supervisor la devolvió y el Ejecutor puede volver a intentar, con otro paquete. */
 const EN_VUELO = new Set(['recibida', 'en_ejecucion', 'en_revision', 'rechazada']);
-const TOPE_CUERPO = 16_384;
 
 /**
  * Una página terminada entra al almacén como landing, y su versión 1 es lo que generó el trío: así se puede editar
@@ -103,23 +104,6 @@ export async function registraLanding(almacen: PuertoAlmacen, volumen: string, f
   }
 }
 
-function responde(res: ServerResponse, status: number, cuerpo: unknown): void {
-  res.statusCode = status;
-  res.setHeader('content-type', 'application/json; charset=utf-8');
-  res.end(JSON.stringify(cuerpo));
-}
-
-async function leeJson(req: IncomingMessage): Promise<unknown> {
-  const partes: Buffer[] = [];
-  let largo = 0;
-  for await (const p of req) {
-    largo += (p as Buffer).length;
-    if (largo > TOPE_CUERPO) return null;
-    partes.push(p as Buffer);
-  }
-  try { return JSON.parse(Buffer.concat(partes).toString('utf8')); } catch { return null; }
-}
-
 const pesoDe = (dir: string) => listaArchivos(dir).filter((a) => a.startsWith('sitio/')).reduce((n, a) => n + statSync(join(dir, a)).size, 0);
 
 export function creaPanel(o: OpcionesPanel): Panel {
@@ -129,6 +113,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const archivo = join(r.salida, 'pedidos-del-panel.json');
   const almacen = o.almacen ?? almacenArchivo(r.landings);
   const landings = new Map<string, string>();
+  const editor = creaEditor({ almacen, negocios, repo: REPO });
   const hechas = new Map<string, FilaGaleria>();
   const fotos = new Map<string, Promise<void>>();
   const leidas = new Map<string, { tipo: 'opt-in' | 'sales'; diseno: Diseno }>();
@@ -260,6 +245,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
     const uno = /^\/api\/pedidos\/([a-z0-9-]+)\/([0-9a-f-]+)$/.exec(ruta);
     if (uno && req.method === 'GET') { responde(res, 200, pedidoDe(uno[1]!, await o.cliente.lee(uno[1]!, uno[2]!))); return; }
     if (uno && req.method === 'POST') { await contesta(req, res, uno[1]!, uno[2]!); return; }
+    if (await editor.atiende(req, res, ruta)) return;
     responde(res, 404, { error: 'no encontrado' });
   }
 

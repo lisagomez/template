@@ -8,5 +8,6 @@ export * from './contenido.js';
 export * from './parches.js';
 export * from './ranuras.js';
 export * from './versiones.js';
+export * from './sesion.js';
 export { cssDeAjustes, CLASES_DE_AJUSTE } from '../render/ajustes.js';
 export { clasesDeAjustes, type OpcionesRender } from '../render/html.js';

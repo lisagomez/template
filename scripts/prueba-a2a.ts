@@ -171,6 +171,10 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   // da 503 mientras nadie declare LANDING_LABORATORIO_URL. Fila en docs/REVISION-rutas-publicas.md.
   '/api/landing-pages',
   '/api/landing-pages/[inquilino]/[id]',
+  // El editor visual (PRP-014 fase 3): abrir y guardar una landing, y los archivos de su lienzo. Mismo reenvío y mismo
+  // cierre: 503 sin LANDING_LABORATORIO_URL en producción.
+  '/api/landing-pages/editor/[inquilino]/[id]',
+  '/api/landing-pages/editor/[inquilino]/[id]/lienzo/[...archivo]',
   // Recepción (goal capa-arbrain, producto sintético). RF-20: misma app y mismo puerto. Solo LEE: devuelve la lectura
   // de solo conteos que declara la composición (enteros por clave y enlaces sin consulta), validada con `validaResumen`
   // de la capa antes de salir; ningún texto. Sin sesión en el laboratorio; en la realidad la lee el job del VPS con un
