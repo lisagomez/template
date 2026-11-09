@@ -182,6 +182,10 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   '/api/landing-pages/editor/[inquilino]/[id]/aprobacion',
   // Pedir al trío los textos de una sección (fase 6): el Orquestador, el Ejecutor con su llave y su tope, el Supervisor.
   '/api/landing-pages/editor/[inquilino]/[id]/reescritura',
+  // Crear desde una plantilla y duplicar una landing (fase 7): la galería arma la página sin el trío y sin gasto.
+  // Mismo reenvío y mismo cierre.
+  '/api/landing-pages/plantilla',
+  '/api/landing-pages/editor/[inquilino]/[id]/copia',
   // Recepción (goal capa-arbrain, producto sintético). RF-20: misma app y mismo puerto. Solo LEE: devuelve la lectura
   // de solo conteos que declara la composición (enteros por clave y enlaces sin consulta), validada con `validaResumen`
   // de la capa antes de salir; ningún texto. Sin sesión en el laboratorio; en la realidad la lee el job del VPS con un

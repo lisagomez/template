@@ -21,8 +21,8 @@ export const entraEn = (id: Categoria) => (p: PaginaLanding) => id === 'my-funne
 /** Las clases que se piden al crear: lo que la herramienta sabe generar. */
 export type ClasePagina = 'madre' | Etapa;
 
-/** Una página real de esa clase, para enseñarla como ejemplo: primero del negocio elegido, si no de cualquiera. */
+/** Una página real de esa clase, para enseñarla como ejemplo: primero del negocio elegido, si no de cualquiera. Solo del trío. */
 export function ejemploDe(paginas: readonly PaginaLanding[], clase: ClasePagina, inquilino: string): PaginaLanding | null {
-  const conFoto = paginas.filter((p) => p.captura && (clase === 'madre' ? p.madre : !p.madre && p.etapa === clase));
+  const conFoto = paginas.filter((p) => p.captura && p.origen === 'trio' && (clase === 'madre' ? p.madre : !p.madre && p.etapa === clase));
   return conFoto.find((p) => p.inquilino === inquilino) ?? conFoto[0] ?? null;
 }

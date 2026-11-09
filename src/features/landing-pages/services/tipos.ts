@@ -7,7 +7,10 @@ export type TipoPagina = 'opt-in' | 'thank-you' | 'sales' | 'order' | 'oto' | 'o
 /** Cómo se ve la página. Las de video reservan el espacio y lo dejan POR CONFIRMAR hasta que llegue el archivo. */
 export type Diseno = 'mosaico' | 'portada' | 'video-lateral' | 'video-central';
 
-export interface Negocio { readonly slug: string; readonly nombre: string }
+export interface Nicho { readonly slug: string; readonly nombre: string }
+
+/** `casa` es Turno 25: el negocio real del laboratorio, y el que va primero. Los demás son marcas ficticias de prueba. */
+export interface Negocio { readonly slug: string; readonly nombre: string; readonly casa: boolean; readonly nichos: readonly Nicho[] }
 
 export interface PaginaLanding {
   readonly inquilino: string;
@@ -28,6 +31,11 @@ export interface PaginaLanding {
   readonly captura: string | null;
   /** La landing que se edita (PRP-014). Sin dato mientras la página está en vuelo o si el almacén no la aceptó. */
   readonly landing: string | null;
+  /**
+   * De dónde salió: el trío (entonces `taskId` es su tarea y `url` su página en la galería), una plantilla o una copia
+   * (entonces `taskId` es la landing, `url` el editor y `estado` es `borrador` o `concretada`).
+   */
+  readonly origen: 'trio' | 'plantilla' | 'copia';
 }
 
 export interface Panel {
@@ -35,6 +43,18 @@ export interface Panel {
   readonly negocios: readonly Negocio[];
   readonly paginas: readonly PaginaLanding[];
 }
+
+/** Crear desde una plantilla: la anatomía de la etapa con el diseño elegido. `pedido` evita crear dos con un doble envío. */
+export interface PedidoPlantilla {
+  readonly inquilino: string;
+  /** `null` es la página madre, que va en `descubre`. */
+  readonly nicho: string | null;
+  readonly etapa: Etapa;
+  readonly diseno: Diseno;
+  readonly pedido: string;
+}
+
+export interface LandingCreada { readonly inquilino: string; readonly id: string; readonly titulo: string }
 
 export interface PedidoNuevo {
   readonly inquilino: string;

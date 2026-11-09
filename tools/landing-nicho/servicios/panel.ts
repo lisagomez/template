@@ -3,18 +3,20 @@
  * app llega aquí, y aquí se conversa con el Orquestador igual que lo haría otro agente por A2A. Crear no es aprobar:
  * aprobar sigue en «Espera tu clic», con la huella a la vista. Nada de esto sale de 127.0.0.1.
  */
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import { LibroDeGasto, listaArchivos, resumen, type Veredicto } from '../../trio/dist/index.js';
 import type { ClienteA2A, VistaTarea } from '../../trio/dist/a2a/index.js';
-import { DISENOS, Expediente, cargaInquilinos, type Diseno, type Especificacion } from '../dist/index.js';
+import { DISENOS, Expediente, cargaInquilinos, escribePaquete, leeRecursos, renderiza, resuelveMarca, type Diseno, type Especificacion } from '../dist/index.js';
 import { ErrorAlmacen, almacenArchivo, type PuertoAlmacen } from '../dist/almacen/index.js';
 import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
 import { DATOS, REPO, rutas } from './comun.ts';
 import type { FilaGaleria, Matriz } from './galeria.ts';
 import { AUTOR_LABORATORIO, creaEditor } from './editor.ts';
+import { creaPlantillas, type LandingPropia } from './plantillas.ts';
 import { creaReescritor } from './reescritura.ts';
 import { creaRevisor } from './revision.ts';
 import { leeJson, responde } from './http.ts';
@@ -118,6 +120,11 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const revisor = creaRevisor({ repo: REPO, carpeta: join(o.datos ?? DATOS, 'revisiones'), negocios, medir: creaMedidor().medir });
   const reescritor = creaReescritor({ cliente: o.cliente, negocios, volumen: r.volumen, expediente: r.expediente, gasto: r.gasto, autor: AUTOR_LABORATORIO });
   const editor = creaEditor({ almacen, negocios, repo: REPO, revisor, reescritor });
+  const marcaDe = (slug: string) => {
+    const e = resuelveMarca(negocios.get(slug)?.marca ?? null, expediente.leeMarca(slug));
+    return e.estado === 'confirmada' ? e.marca : null;
+  };
+  const plantillas = creaPlantillas({ almacen, negocios, marcaDe });
   const hechas = new Map<string, FilaGaleria>();
   const fotos = new Map<string, Promise<void>>();
   const leidas = new Map<string, { tipo: 'opt-in' | 'sales'; diseno: Diseno }>();
@@ -217,8 +224,40 @@ export function creaPanel(o: OpcionesPanel): Panel {
     inquilino: f.inquilino, negocio: negocios.get(f.inquilino)?.nombre ?? f.inquilino, taskId: f.task_id, titulo: tituloDe(f.inquilino, f.nicho), madre: f.nicho === null,
     tipo: leidaDe(f)?.tipo ?? null, diseno: leidaDe(f)?.diseno ?? null,
     etapa: f.etapa, estado: f.estado, motivo: f.motivo, url: urlDe(f.inquilino, f.task_id), captura: hayCaptura(f) ? `${o.galeria}/capturas/${nombreCaptura(f)}-escritorio.png` : null,
-    landing,
+    landing, origen: 'trio' as const,
   });
+
+  /** La foto de una landing creada por una persona, una por versión, de una en una y sin detener el panel: llega en la siguiente lectura. */
+  let colaFotos = Promise.resolve();
+  const fotosPropias = new Set<string>();
+  function fotoDePropia(l: LandingPropia): string | null {
+    const nombre = `landing--${l.id}--v${l.version}`;
+    if (existsSync(join(capturas, `${nombre}-escritorio.png`))) return `${o.galeria}/capturas/${nombre}-escritorio.png`;
+    if (fotosPropias.has(nombre)) return null;
+    fotosPropias.add(nombre);
+    colaFotos = colaFotos.then(async () => {
+      const dir = mkdtempSync(join(tmpdir(), 'landing-foto-'));
+      try {
+        escribePaquete(dir, renderiza(l.especificacion, leeRecursos(l.especificacion, REPO)));
+        const s = await sirveCarpeta(join(dir, 'sitio'));
+        try {
+          mkdirSync(capturas, { recursive: true });
+          await capturaPagina(s.url, join(capturas, nombre));
+        } finally { await s.cierra(); }
+      } finally { rmSync(dir, { recursive: true, force: true }); }
+    }).catch(() => undefined);
+    return null;
+  }
+
+  const vistaDePropia = (l: LandingPropia) => {
+    const spec = l.especificacion;
+    return {
+      inquilino: l.inquilino, negocio: negocios.get(l.inquilino)?.nombre ?? l.inquilino, taskId: l.id, titulo: l.titulo, madre: spec.pagina === 'madre',
+      tipo: spec.bloques.some((b) => b.tipo === 'cierre' && b.formulario !== null) ? 'opt-in' as const : 'sales' as const, diseno: spec.diseno,
+      etapa: spec.etapa, estado: l.aprobada ? 'concretada' : 'borrador', motivo: null, url: `/landing-pages/editor/${l.inquilino}/${l.id}`, captura: fotoDePropia(l),
+      landing: l.id, origen: l.origen,
+    };
+  };
 
   async function crea(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const p = esquemaPedido.safeParse(await leeJson(req));
@@ -241,14 +280,19 @@ export function creaPanel(o: OpcionesPanel): Panel {
     if (ruta === '/api/panel' && req.method === 'GET') {
       const m = await actual(base());
       const ids = await Promise.all(m.filas.map(landingDe));
-      const paginas = m.filas.map((f, i) => vistaDeFila(f, ids[i] ?? null));
-      responde(res, 200, { redactor: o.redactor, negocios: [...negocios.values()].map((n) => ({ slug: n.slug, nombre: n.nombre })), paginas });
+      const propias = (await plantillas.propias()).map(vistaDePropia);
+      const paginas = [...propias, ...m.filas.map((f, i) => vistaDeFila(f, ids[i] ?? null))];
+      // La casa (Turno 25) primero: sus páginas son el punto de partida de las plantillas.
+      const conNichos = [...negocios.values()].sort((a, b) => Number(a.ficticia) - Number(b.ficticia))
+        .map((n) => ({ slug: n.slug, nombre: n.nombre, casa: !n.ficticia, nichos: n.nichos.map((x) => ({ slug: x.slug, nombre: x.nombre })) }));
+      responde(res, 200, { redactor: o.redactor, negocios: conNichos, paginas });
       return;
     }
     if (ruta === '/api/pedidos' && req.method === 'POST') { await crea(req, res); return; }
     const uno = /^\/api\/pedidos\/([a-z0-9-]+)\/([0-9a-f-]+)$/.exec(ruta);
     if (uno && req.method === 'GET') { responde(res, 200, pedidoDe(uno[1]!, await o.cliente.lee(uno[1]!, uno[2]!))); return; }
     if (uno && req.method === 'POST') { await contesta(req, res, uno[1]!, uno[2]!); return; }
+    if (await plantillas.atiende(req, res, ruta)) return;
     if (await editor.atiende(req, res, ruta)) return;
     responde(res, 404, { error: 'no encontrado' });
   }

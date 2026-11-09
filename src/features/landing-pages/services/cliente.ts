@@ -1,5 +1,5 @@
 /** Las llamadas del navegador a la ruta de la app. Un error llega con el motivo que dio el servidor. */
-import type { Panel, Pedido, PedidoNuevo } from './tipos';
+import type { LandingCreada, Panel, Pedido, PedidoNuevo, PedidoPlantilla } from './tipos';
 
 async function pide<T>(ruta: string, init?: RequestInit): Promise<T> {
   const r = await fetch(ruta, init);
@@ -15,3 +15,5 @@ export const leePanel = () => pide<Panel>('/api/landing-pages');
 export const creaPedido = (p: PedidoNuevo) => pide<Pedido>('/api/landing-pages', envio(p));
 export const leePedido = (inquilino: string, id: string) => pide<Pedido>(`/api/landing-pages/${inquilino}/${id}`);
 export const contestaPedido = (inquilino: string, id: string, texto: string) => pide<Pedido>(`/api/landing-pages/${inquilino}/${id}`, envio({ texto }));
+export const creaDesdePlantilla = (p: PedidoPlantilla) => pide<LandingCreada>('/api/landing-pages/plantilla', envio(p));
+export const duplicaLanding = (inquilino: string, id: string, pedido: string) => pide<LandingCreada>(`/api/landing-pages/editor/${inquilino}/${id}/copia`, envio({ pedido }));

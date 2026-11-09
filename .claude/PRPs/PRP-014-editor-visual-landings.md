@@ -233,6 +233,26 @@ Decisiones tomadas al construir:
 ### Fase 7: Plantillas
 **Objetivo**: crear desde etapa + diseño (anatomía por etapa), duplicar una landing y usar las páginas de Turno 25 como set inicial.
 **Validación**: crear desde cada etapa y diseño da una especificación válida que el Supervisor puede juzgar.
+**✅ Cerrada el 2026-11-09.**
+- **Plantilla.** `editor/plantillas.ts` (puro): `especificacionDePlantilla` corre el mismo generador con cada ranura del redactor en POR CONFIRMAR. La anatomía de la etapa (secciones, orden, promesas de la lista, acción, formulario, SEO) sale idéntica a la del trío. La procedencia de esos textos queda como «lo que falta confirmar», no como del redactor, y lleva el pendiente de textos del editor. La madre solo va en Descubre, y sin marca confirmada no hay plantilla.
+- **Duplicar.** Copia la versión actual de una landing del mismo negocio, con «Copia de …». Empieza en la versión 1 y no hereda la aprobación.
+- **Galería.** `servicios/plantillas.ts` con `POST /api/landings/plantilla` y `POST /api/landings/<negocio>/<id>/copia`. El origen lleva un `pedido` (UUID del formulario): `plantilla:<pedido>` y `copia:<id>@<versión>:<pedido>`, así un doble envío cae en la misma landing. `propias()` alimenta el panel. La marca sale del expediente del Orquestador (`resuelveMarca`).
+- **Panel.** Las cards de plantilla y copia van junto a las del trío, con `origen`, «Desde plantilla» o «Copia», y «Borrador» o «Aprobada». Abren el editor en la misma pestaña, y su foto se toma en segundo plano, una por versión. Los negocios llegan con sus nichos y con `casa`, y Turno 25 va primero.
+- **Pantalla.** «Nueva landing» tiene tres caminos: pedirla al trío (lo de antes), desde una plantilla (negocio, página, etapa con la foto de una página real del trío y diseño) y duplicar una página (las de Turno 25 primero). Rutas `…/plantilla` y `…/copia` declaradas en `prueba:a2a` y en la revisión de rutas públicas.
+- **Pruebas.** 204/204. `pruebas/plantillas.ts` cubre:
+  - los 4 negocios × (madre + nichos × 3 etapas) × 4 diseños: anatomía igual a la del trío, textos POR CONFIRMAR, promesas en su lugar y render;
+  - el Supervisor juzga la plantilla entera (27 gates, ninguno sin ejecutar) y, escrita por parches de texto, la aprueba;
+  - lo que no se arma;
+  - las rutas, con idempotencia y negocio ajeno;
+  - aprobar con textos por escribir: 422.
+- **Navegador.** `evidencia/plantillas-navegador.ts`: 17/17 en Chromium con el Supervisor real. Al terminar borra lo que creó. `evidencia/editor-navegador.ts` sigue en 30/30.
+- **Revisiones.** Typecheck, lint (sin avisos nuevos), inventario, READMEs, gobernanza 172/172, enchufes 32/32 y `prueba:a2a` 15/15. Sin migraciones nuevas.
+
+Decisiones tomadas al construir:
+- **«Las páginas de Turno 25 como set inicial».** Turno 25 va primero en los tres caminos. Sus páginas del trío son las fotos de ejemplo de cada etapa y diseño, y las primeras que se ofrecen para duplicar. Usar una página de Turno 25 como molde de **otro** negocio (su estructura con las promesas del otro) no entró: las promesas son de cada negocio y no cruzan. Entra el día que haya un inquilino de marca blanca real.
+- **No se aprueba con textos POR CONFIRMAR.** El Supervisor aprueba una plantilla con todos sus textos en POR CONFIRMAR: no tiene un chequeo para eso, y agregarlo es un CDC. El editor (la galería y el botón) ya no aprueba mientras quede un texto por escribir. Lo que falta del negocio (dominio, logo, video, precio) sigue sin frenar y a la vista, como se decidió en la fase 5.
+- **Sin relleno.** Los textos de la plantilla nacen POR CONFIRMAR, no con las frases del redactor de plantillas: una frase neutra podría aprobarse y publicarse sin que nadie la leyera. Para escribirlos están el editor y «Reescribir con IA».
+- **El panel no lista las copias de prueba** (`prueba:…`): solo plantillas, copias y las del trío.
 
 ### Fase 8: Formularios y contactos — GATE HUMANO (C3 + AISIA)
 **Objetivo**: redactar C3, AISIA, el aviso de privacidad y la retención del manifiesto para que el laboratorio los firme. Después: endpoint público del formulario con rol dedicado sin bypass de RLS, consentimiento append-only, límite anti-bots, UTM, y en el panel la lista de contactos con export CSV y borrado a petición.
@@ -306,6 +326,16 @@ Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código persona
 - **Fix**: RLS sin `force`, como el buzón; las invariantes que importan (autor, versión, negocio) las ponen disparadores, no las políticas.
 - **Aplicar en**: cualquier migración con ayudantes SECURITY DEFINER que lean tablas con RLS.
 
+### 2026-11-09: el Supervisor aprueba una página llena de POR CONFIRMAR
+- **Error evitado**: una plantilla recién creada pasó los 27 chequeos con todos sus textos en POR CONFIRMAR, y el editor la dejaba aprobar.
+- **Fix**: aprobar en el editor exige cero ranuras en POR CONFIRMAR (galería con 422 y botón deshabilitado con el motivo). El Supervisor no se tocó: un chequeo nuevo es CDC.
+- **Aplicar en**: la fase 9. Publicar debe exigir lo mismo o más, y decidir ahí si el Supervisor gana ese chequeo.
+
+### 2026-11-09: en la madre, el titular puede ser el lema de la marca
+- **Error**: la prueba esperaba POR CONFIRMAR en todo texto `libre-o-promesa` que no fuera promesa, y la madre de Nogal y Sal trae su lema.
+- **Fix**: el lema es dato del negocio; la plantilla lo deja y la prueba lo excluye como a las promesas.
+- **Aplicar en**: cualquier recorrido de «lo que escribe una persona»: promesas y lema no cuentan.
+
 ---
 
 ## Gotchas
@@ -320,6 +350,7 @@ Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código persona
 - [ ] `NEXT_PUBLIC_*` se inlinea en build; Tailwind 3.4 con `@tailwind` y `tailwind-merge@^2` (aprendizajes-stack)
 - [x] Un hallazgo que pide a una persona (giro regulado) no se puede cerrar desde el editor: escala (se marca «lo decide una persona»)
 - [ ] Fase 9: publicar vuelve a juzgar el paquete exacto. La aprobación en `lp_aprobacion` no prueba por sí sola que el Supervisor la aprobó
+- [ ] Fase 9: el Supervisor no reprueba POR CONFIRMAR; publicar tiene que exigir que no quede ninguno (el editor ya no aprueba con textos por escribir)
 
 ## Anti-Patrones
 

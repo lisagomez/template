@@ -3,7 +3,8 @@
 /**
  * Revisión y aprobación desde el editor. El Supervisor juzga la versión actual con los mismos chequeos que el trío, en
  * un navegador real; cada hallazgo se señala en su sección, y un clic la elige. Lo que falta confirmar se ve aparte.
- * Aprobar es de la huella exacta de la versión revisada: editar después la deja revocada. Aprobar no publica.
+ * Aprobar es de la huella exacta de la versión revisada: editar después la deja revocada. Aprobar no publica. Con textos
+ * POR CONFIRMAR no se aprueba (el Supervisor no los cuenta como falla); lo que falta del negocio no frena.
  */
 import { Button } from '@/shared/components/ui/button';
 import { cn } from '@/shared/utils/cn';
@@ -77,7 +78,8 @@ export function PanelRevision({ vista }: { vista: VistaEditor }) {
   const { revisa, aprueba, tarea, guardado } = useEditor();
   const r = vista.revision;
   const ocupado = tarea !== null || guardado.estado === 'guardando' || guardado.estado === 'conflicto';
-  const aprobable = r?.veredicto === 'aprobado' && !vista.aprobacion?.vigente;
+  const faltanTextos = vista.porConfirmar.ranuras.length;
+  const aprobable = r?.veredicto === 'aprobado' && !vista.aprobacion?.vigente && faltanTextos === 0;
   return (
     <section className="space-y-3 rounded-lg border border-border p-3" data-prueba="panel-revision">
       <h2 className="font-semibold">Revisión y aprobación</h2>
@@ -89,6 +91,7 @@ export function PanelRevision({ vista }: { vista: VistaEditor }) {
       ) : <p className="text-sm text-muted-foreground" data-prueba="veredicto" data-veredicto="sin-revisar">La versión {vista.version.numero} no se ha revisado.</p>}
       {r && r.hallazgos.length ? <Hallazgos vista={vista} hallazgos={r.hallazgos} /> : null}
       <PorConfirmar vista={vista} />
+      {r?.veredicto === 'aprobado' && faltanTextos ? <p className="text-xs text-amber-800" data-prueba="faltan-textos">Faltan {faltanTextos} texto(s) por escribir: se aprueba cuando estén escritos.</p> : null}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" disabled={ocupado} onClick={() => { void revisa(); }} data-prueba="revisar">
           {tarea === 'revisando' ? 'Revisando en un navegador…' : r ? 'Revisar otra vez' : 'Revisar'}

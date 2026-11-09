@@ -73,17 +73,27 @@ function GrupoFiltros({ titulo, children }: { titulo: string; children: React.Re
   );
 }
 
+const DE_DONDE: Readonly<Record<PaginaLanding['origen'], string | null>> = { trio: null, plantilla: 'Desde plantilla', copia: 'Copia' };
+const chip = 'rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground';
+
+/** La del trío abre su página en la galería; la de plantilla o la copia todavía no tiene una: abre el editor. */
 function Tarjeta({ p }: { p: PaginaLanding }) {
+  const contenido = (
+    <>
+      <Miniatura captura={p.captura} />
+      <span className="block font-medium group-hover:underline">{p.titulo}</span>
+      <span className="block text-sm text-muted-foreground">{p.negocio} · {ETAPAS[p.etapa] ?? p.etapa}</span>
+    </>
+  );
   return (
-    <li data-prueba="pagina">
-      <a href={p.url} target="_blank" rel="noreferrer" className="group block space-y-2">
-        <Miniatura captura={p.captura} />
-        <span className="block font-medium group-hover:underline">{p.titulo}</span>
-        <span className="block text-sm text-muted-foreground">{p.negocio} · {ETAPAS[p.etapa] ?? p.etapa}</span>
-      </a>
+    <li data-prueba="pagina" data-origen={p.origen}>
+      {p.origen === 'trio'
+        ? <a href={p.url} target="_blank" rel="noreferrer" className="group block space-y-2">{contenido}</a>
+        : <Link href={p.url} className="group block space-y-2">{contenido}</Link>}
       <span className="mt-2 flex flex-wrap items-center gap-2">
         <EstadoPagina estado={p.estado} />
-        {conVideo(p.diseno) ? <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground" data-prueba="con-video">Con video</span> : null}
+        {DE_DONDE[p.origen] ? <span className={chip} data-prueba="de-donde">{DE_DONDE[p.origen]}</span> : null}
+        {conVideo(p.diseno) ? <span className={chip} data-prueba="con-video">Con video</span> : null}
         {p.landing ? <Link href={`/landing-pages/editor/${p.inquilino}/${p.landing}`} className="ml-auto text-sm font-medium underline-offset-4 hover:underline" data-prueba="editar">Editar</Link> : null}
       </span>
     </li>

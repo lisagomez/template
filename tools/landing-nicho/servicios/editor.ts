@@ -10,7 +10,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname } from 'node:path';
 import { leeRecursos, renderiza, type Archivos, type Inquilino } from '../dist/index.js';
 import { z } from 'zod';
-import { ConflictoDeVersion, esReescribible, guarda, paraBiblioteca, vistaEditor, type Revision, type Version } from '../dist/editor/index.js';
+import { ConflictoDeVersion, esReescribible, guarda, paraBiblioteca, porConfirmarDe, vistaEditor, type Revision, type Version } from '../dist/editor/index.js';
 import { ErrorAlmacen, type PuertoAlmacen } from '../dist/almacen/index.js';
 import { leeJson, responde } from './http.ts';
 import type { Reescritor } from './reescritura.ts';
@@ -124,12 +124,17 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
     responde(res, 200, await vista(c));
   }
 
-  /** Aprobar exige la versión actual y su revisión aprobada, con la huella que el Supervisor juzgó todavía en disco. */
+  /**
+   * Aprobar exige la versión actual, sin textos POR CONFIRMAR, y su revisión aprobada con la huella que el Supervisor
+   * juzgó todavía en disco. Lo que falta del negocio (dominio, logo, video, precio) no frena: queda a la vista.
+   */
   async function aprueba(c: Caso, req: IncomingMessage, res: ServerResponse): Promise<void> {
     const p = esquemaParaAprobar.safeParse(await leeJson(req));
     if (!p.success) { responde(res, 422, { error: 'Falta la versión que se aprueba.' }); return; }
     const actual = c.h[c.h.length - 1]!.numero;
     if (p.data.version !== actual) { responde(res, 409, { error: `la página cambió: tenías la versión ${p.data.version} y ya va en la ${actual}`, actual }); return; }
+    const faltan = porConfirmarDe(c.h[c.h.length - 1]!.especificacion).ranuras.length;
+    if (faltan) { responde(res, 422, { error: `Faltan ${faltan} texto(s) por escribir: escríbelos antes de aprobar.` }); return; }
     const r = revisiones.get(c.id);
     if (!o.revisor || !r || r.version !== actual || !r.huella) { responde(res, 422, { error: 'Revisa esta versión antes de aprobarla.' }); return; }
     if (r.veredicto !== 'aprobado') { responde(res, 422, { error: `La revisión encontró ${r.hallazgos.length} hallazgo(s): corrígelos y revisa otra vez.` }); return; }

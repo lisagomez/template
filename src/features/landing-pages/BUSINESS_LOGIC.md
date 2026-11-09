@@ -177,7 +177,7 @@ Ya medido en laboratorio, con marcas ficticias y Turno 25:
 ### Próximos pasos
 1. [x] Núcleo de edición (PRP-014 fase 1, 2026-11-09)
 2. [x] Almacén de landings con RLS (fase 2, 2026-11-09)
-3. [ ] Editor visual, sección libre, revisión y aprobación, IA desde el editor y plantillas (fases 3 a 7)
+3. [x] Editor visual, sección libre, revisión y aprobación, IA desde el editor y plantillas (fases 3 a 7, 2026-11-09)
 4. [ ] Formulario y contactos: C3, AISIA, aviso de privacidad y retención, firmados (fase 8, gate humano)
 5. [ ] Publicación y dominio propio (fase 9, gate humano)
 6. [ ] Validación final con una persona midiendo el KPI del editor (fase 10)

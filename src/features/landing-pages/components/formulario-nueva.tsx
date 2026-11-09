@@ -9,14 +9,14 @@ import type { Diseno, Etapa, Panel, PedidoNuevo } from '../services/tipos';
 import { Boceto } from './boceto';
 import { Miniatura } from './miniatura';
 
-const OPCIONES: readonly { id: Etapa; nombre: string; hace: string }[] = [
+export const OPCIONES: readonly { id: Etapa; nombre: string; hace: string }[] = [
   { id: 'descubre', nombre: 'Descubre', hace: 'Nombra la situación del nicho y enseña casos.' },
   { id: 'compara', nombre: 'Compara', hace: 'Resuelve preguntas y dice en qué punto está cada cosa.' },
   { id: 'decide', nombre: 'Decide', hace: 'Deja una oferta y una acción.' },
 ];
 
-const campo = 'w-full rounded-md border border-input bg-background px-3 py-2 text-base';
-const etiqueta = 'block space-y-1 font-medium';
+export const campo = 'w-full rounded-md border border-input bg-background px-3 py-2 text-base';
+export const etiqueta = 'block space-y-1 font-medium';
 
 interface PropsCard { nombre: string; hace: string; elegida: boolean; captura: string | null; alCambiar: () => void }
 
@@ -67,7 +67,7 @@ function CardDiseno({ o, elegido, captura, alElegir }: PropsCardDiseno) {
 interface PropsDisenos { panel: Panel; inquilino: string; diseno: Diseno; alElegir: (d: Diseno) => void }
 
 /** Como en una galería de plantillas: cada diseño con una página real que ya lo usa, o su boceto si todavía no hay. */
-function Disenos({ panel, inquilino, diseno, alElegir }: PropsDisenos) {
+export function Disenos({ panel, inquilino, diseno, alElegir }: PropsDisenos) {
   const elegido = DISENOS.find((o) => o.id === diseno);
   return (
     <fieldset className="space-y-2">

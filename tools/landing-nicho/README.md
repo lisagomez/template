@@ -43,6 +43,11 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
   diseño, y toma de ella solo los textos libres de esa sección. Las promesas siguen siendo las de la lista. Cada texto pasa
   el filtro del editor, y la persona ve antes y después, lo descartado y lo que costó antes de aceptar. La llave del modelo
   sigue solo en el Ejecutor, con sus topes de gasto.
+- **Crea desde una plantilla y duplica** (fase 7), sin el trío y sin gasto. La plantilla es la anatomía de la etapa con la
+  misma receta del generador (las secciones, su orden y las promesas de la lista), el diseño elegido y cada texto libre
+  POR CONFIRMAR; se abre en el editor. Duplicar copia la versión actual de otra landing del mismo negocio, sin su
+  aprobación. Las dos se listan en el panel con su origen. Con textos POR CONFIRMAR no se aprueba, aunque el Supervisor la
+  apruebe: no tiene un chequeo para eso.
 
 ### Qué no hace
 
@@ -139,3 +144,6 @@ recorrido del editor llegó a 27 de 27 con esos pasos. La reescritura con IA, en
 promesa inventada que se descarta y no entra ni al aceptarla, y la conversación con un Orquestador de prueba (acotar el
 mapa, esperar la página, leer el gasto con una llamada sin costo). El recorrido llega a 30 de 30 con plantillas, y otra vez
 con el modelo real el 2026-11-09: una llamada, US$0.0083 en el libro de gasto.
+Las plantillas, en `pruebas/plantillas.ts`: cada etapa y diseño de cada negocio da la anatomía del trío con los textos POR
+CONFIRMAR; el Supervisor la juzga entera y, escrita por el editor, la aprueba; duplicar copia igual y sin aprobación; y las
+rutas. `evidencia/plantillas-navegador.ts` lo recorre en Chromium (17 de 17 el 2026-11-09) y borra lo que crea.

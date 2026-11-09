@@ -8,6 +8,7 @@ export * from './biblioteca.js';
 export * from './contenido.js';
 export * from './libre.js';
 export * from './parches.js';
+export * from './plantillas.js';
 export * from './ranuras.js';
 export * from './reescritura.js';
 export * from './revision.js';

@@ -17,8 +17,11 @@ export const conVideo = (d: Diseno | null) => d === 'video-lateral' || d === 'vi
 
 export const nombreDiseno = (d: Diseno | null) => DISENOS.find((x) => x.id === d)?.nombre ?? null;
 
-/** Una página real con ese diseño, para enseñarla como ejemplo: primero del negocio elegido, si no de cualquiera. */
+/**
+ * Una página real con ese diseño, para enseñarla como ejemplo: primero del negocio elegido, si no de cualquiera. Solo
+ * del trío: una de plantilla puede estar llena de POR CONFIRMAR.
+ */
 export function ejemploDeDiseno(paginas: readonly PaginaLanding[], diseno: Diseno, inquilino: string): PaginaLanding | null {
-  const conFoto = paginas.filter((p) => p.captura && p.diseno === diseno);
+  const conFoto = paginas.filter((p) => p.captura && p.origen === 'trio' && p.diseno === diseno);
   return conFoto.find((p) => p.inquilino === inquilino) ?? conFoto[0] ?? null;
 }
