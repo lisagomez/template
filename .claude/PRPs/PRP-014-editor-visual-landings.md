@@ -33,14 +33,14 @@ editor sirve después para los inquilinos de marca blanca.
 un CDC aparte. Las fases 8 y 9 no son CDC: son **gates humanos C3 + C4**.
 
 ### Criterios de Éxito
-- [ ] El lienzo del editor muestra el paquete que produce el render (no una imitación). La huella del paquete publicado es idéntica a la de la versión aprobada en el editor
-- [ ] Ninguna edición manual puede crear una promesa fuera de la lista aprobada del inquilino: las ranuras de promesa solo se eligen de la lista, y las libres pasan el mismo filtro léxico que el redactor (siembra por cada vía)
-- [ ] Cada cambio es una versión: se puede deshacer, comparar con otra y volver. Editar después de aprobar revoca la aprobación
-- [ ] Una persona sin conocimientos técnicos ajusta una landing de Turno 25 (texto, orden de bloques, diseño, acción) y la deja aprobada en menos de 10 minutos
-- [ ] Mejorar el diseño no exige código: cada bloque tiene ajustes (variante, fondo, espacio, alineación, tamaño de titular) y la sección libre permite componer filas, columnas y elementos, siempre con colores, tipografías y escalas de la marca; una sección lograda se guarda como bloque reutilizable
-- [ ] El Supervisor corre desde el editor y cada hallazgo apunta al bloque que lo causó
-- [ ] (Tras firma C3 + AISIA) Un envío del formulario publicado registra el contacto con su consentimiento y su origen, sin `service_role`; los contactos se exportan a CSV y se pueden borrar a petición
-- [ ] (Tras gate humano) La landing aprobada abre en el dominio propio con HTTPS, y un dominio no registrado no obtiene certificado
+- [x] El lienzo del editor muestra el paquete que produce el render (no una imitación). La huella del paquete publicado es idéntica a la de la versión aprobada en el editor ✅ (fases 3 y 9: el lienzo sirve el render byte por byte, y Caddy sirve por HTTPS la versión aprobada byte por byte)
+- [x] Ninguna edición manual puede crear una promesa fuera de la lista aprobada del inquilino: las ranuras de promesa solo se eligen de la lista, y las libres pasan el mismo filtro léxico que el redactor (siembra por cada vía) ✅ (fases 1 y 4, con siembras juzgadas por el Supervisor)
+- [x] Cada cambio es una versión: se puede deshacer, comparar con otra y volver. Editar después de aprobar revoca la aprobación ✅ (fases 1 y 5)
+- [ ] Una persona sin conocimientos técnicos ajusta una landing de Turno 25 (texto, orden de bloques, diseño, acción) y la deja aprobada en menos de 10 minutos ⏳ **Sin medir con una persona.** El recorrido automático lo hace en minutos, pero el criterio es que lo haga alguien sin conocimientos técnicos: lo mide el laboratorio. La acción principal no se edita en la página: es dato del negocio (decisión de la fase 1)
+- [x] Mejorar el diseño no exige código: cada bloque tiene ajustes (variante, fondo, espacio, alineación, tamaño de titular) y la sección libre permite componer filas, columnas y elementos, siempre con colores, tipografías y escalas de la marca; una sección lograda se guarda como bloque reutilizable ✅ (fases 1 y 4)
+- [x] El Supervisor corre desde el editor y cada hallazgo apunta al bloque que lo causó ✅ (fase 5)
+- [x] (Tras firma C3 + AISIA) Un envío del formulario publicado registra el contacto con su consentimiento y su origen, sin `service_role`; los contactos se exportan a CSV y se pueden borrar a petición ✅ **en el laboratorio** (fase 8): la vista de laboratorio hace de página publicada. Una página publicada con formulario espera el aviso vigente, y la captura real `LANDINGS_CAPTURA_REAL=1`
+- [x] (Tras gate humano) La landing aprobada abre en el dominio propio con HTTPS, y un dominio no registrado no obtiene certificado ✅ **en el laboratorio** (fase 9): Caddy real con certificados de prueba. En internet espera servidor, dominio y `LANDINGS_PUBLICACION_REAL=1`
 
 ### Comportamiento Esperado (Happy Path)
 1. En **Landing pages** la persona abre una landing de la galería, o pulsa **Nueva**: elige etapa y diseño (plantilla), duplica una existente o pide al trío que la genere.
@@ -302,10 +302,12 @@ Decisiones tomadas al construir:
 ### Fase 10: Validación Final
 **Objetivo**: sistema funcionando de punta a punta.
 **Validación**:
-- [ ] `npm run validate` pasa (typecheck + build + verificador de gobernanza)
-- [ ] `npm --prefix tools/landing-nicho run prueba` en verde, con las siembras nuevas
-- [ ] Playwright: generar → editar → revisar → aprobar → (con gates) publicar → enviar formulario → ver contacto
-- [ ] Criterios de éxito cumplidos
+- [x] `npm run validate` pasa (typecheck + build + verificador de gobernanza): **36/36 gates activos y sellado** el 2026-11-10 (árbol `7d643869df2b`), con 12 inactivos declarados
+- [x] `npm --prefix tools/landing-nicho run prueba` en verde, con las siembras nuevas: 239/239 (dentro de `prueba:tools`)
+- [x] Playwright: generar → editar → revisar → aprobar → (con gates) publicar → enviar formulario → ver contacto: `evidencia/recorrido-final.ts`, 12/12. La cadena va en dos caminos, porque una página con formulario no se publica sin aviso vigente (C3 T-22): Nogal y Sal se genera, se edita, se revisa, se aprueba, se publica y Caddy la sirve por HTTPS; Turno 25 recibe el contacto en su vista de laboratorio
+- [ ] Criterios de éxito cumplidos: 7 de 8. Falta el de una persona sin conocimientos técnicos en menos de 10 minutos, que mide el laboratorio
+
+**✅ Cerrada el 2026-11-10** en el laboratorio. El `validate` completo cazó dos cosas que los gates sueltos no veían (los colores fuera de la marca en el editor y un nombre que el verificador lee como identificador de caso), ya corregidas; ver Aprendizajes.
 
 ---
 
@@ -399,6 +401,16 @@ Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código persona
 - **Error evitado**: publicar en un dominio distinto del que declara la página habría servido un canónico y un sitemap que apuntan a otro lado, y reescribirlos habría roto la huella aprobada.
 - **Fix**: solo se publica en el dominio de la URL canónica; las marcas ficticias pasan a `.test` para poder probarse.
 - **Aplicar en**: cambiar el dominio de un negocio pide rehacer sus landings (un parche de dirección es trabajo futuro).
+
+### 2026-11-10: `verify:gobernanza` solo lee lo versionado
+- **Error**: `verify:gobernanza` pasó 172/172 antes del commit de la fase 9 y `validate` lo puso en rojo después: la comprobación de identificadores de caso (`T` seguida de dígitos) lee `git ls-files`, y una prueba nueva tenía una constante con ese nombre (la letra y el número de Turno).
+- **Fix**: la constante se llama `DOMINIO_TURNO`.
+- **Aplicar en**: correr `verify:gobernanza` después de `git add` (o el `validate` completo antes de cerrar), y no nombrar nada `T` + número.
+
+### 2026-11-10: las fases cerraron con gates sueltos, no con `validate`
+- **Error**: de la fase 3 a la 9 se cerró corriendo typecheck, lint, inventario, READMEs, gobernanza y enchufes uno por uno. `revisa:interfaz` (el trinquete de color de la marca) no estaba en esa lista, y los componentes del editor acumularon 45 colores sueltos (`bg-red-50`, `text-amber-900`, dos hex en el lienzo) hasta que lo cazó el `validate` de la fase 10.
+- **Fix**: los estados van con sus tokens (`peligro`, `aviso`, `exito`, `info`, `-suave` y `-texto`), `bg-white` pasa a `bg-card`, y el lienzo lee el color de los tokens del panel (es otro documento y no tiene las clases).
+- **Aplicar en**: cerrar cada fase con `npm run validate` completo, no con una lista de gates escogida a mano.
 
 ## Gotchas
 

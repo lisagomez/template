@@ -18,13 +18,13 @@ function Aprobacion({ vista }: { vista: VistaEditor }) {
   if (!a) return <p className="text-sm text-muted-foreground" data-prueba="estado-aprobacion" data-estado="sin-aprobar">Esta landing no se ha aprobado.</p>;
   if (a.vigente) {
     return (
-      <p className="rounded-md bg-emerald-50 p-2 text-sm text-emerald-900" data-prueba="estado-aprobacion" data-estado="aprobada">
+      <p className="rounded-md bg-exito-suave p-2 text-sm text-exito-texto" data-prueba="estado-aprobacion" data-estado="aprobada">
         Aprobada la versión {a.version}, huella <span className="font-mono">{corta(a.huella)}</span>. Aprobar no publica.
       </p>
     );
   }
   return (
-    <p className="rounded-md bg-amber-50 p-2 text-sm text-amber-900" data-prueba="estado-aprobacion" data-estado="revocada">
+    <p className="rounded-md bg-aviso-suave p-2 text-sm text-aviso-texto" data-prueba="estado-aprobacion" data-estado="revocada">
       La aprobación de la versión {a.version} quedó revocada: la página cambió después. Revisa y aprueba otra vez.
     </p>
   );
@@ -36,14 +36,14 @@ function Hallazgos({ vista, hallazgos }: { vista: VistaEditor; hallazgos: readon
   return (
     <ul className="space-y-2" data-prueba="hallazgos">
       {grupos.map((b) => (
-        <li key={String(b)} className="rounded-md border border-red-200 p-2" data-prueba="grupo-hallazgos" data-bloque={b ?? 'pagina'}>
+        <li key={String(b)} className="rounded-md border border-peligro p-2" data-prueba="grupo-hallazgos" data-bloque={b ?? 'pagina'}>
           {b === null ? <p className="text-sm font-semibold">Toda la página</p> : (
             <button type="button" onClick={() => { selecciona(b); }} className="text-left text-sm font-semibold underline-offset-2 hover:underline">{vista.bloques[b]?.nombre ?? `Sección ${b + 1}`}</button>
           )}
           <ul className="mt-1 space-y-1">
             {hallazgos.filter((h) => h.bloque === b).map((h, i) => (
               <li key={i} className="text-xs">
-                <span className="font-medium">{h.familia}</span>{h.escala ? <span className="ml-1 rounded bg-amber-100 px-1 text-amber-900">lo decide una persona</span> : null}
+                <span className="font-medium">{h.familia}</span>{h.escala ? <span className="ml-1 rounded bg-aviso-suave px-1 text-aviso-texto">lo decide una persona</span> : null}
                 <span className="block text-muted-foreground">{h.evidencia.slice(0, 220)}</span>
               </li>
             ))}
@@ -85,13 +85,13 @@ export function PanelRevision({ vista }: { vista: VistaEditor }) {
       <h2 className="font-semibold">Revisión y aprobación</h2>
       <Aprobacion vista={vista} />
       {r ? (
-        <p className={cn('text-sm', r.veredicto === 'aprobado' ? 'text-emerald-800' : 'text-red-800')} data-prueba="veredicto" data-veredicto={r.veredicto}>
+        <p className={cn('text-sm', r.veredicto === 'aprobado' ? 'text-exito-texto' : 'text-peligro-texto')} data-prueba="veredicto" data-veredicto={r.veredicto}>
           {r.veredicto === 'aprobado' ? `El Supervisor aprobó la versión ${r.version}: ${r.pasados} de ${r.gates} chequeos.` : `El Supervisor encontró ${r.hallazgos.length} hallazgo(s) en la versión ${r.version}.`}
         </p>
       ) : <p className="text-sm text-muted-foreground" data-prueba="veredicto" data-veredicto="sin-revisar">La versión {vista.version.numero} no se ha revisado.</p>}
       {r && r.hallazgos.length ? <Hallazgos vista={vista} hallazgos={r.hallazgos} /> : null}
       <PorConfirmar vista={vista} />
-      {r?.veredicto === 'aprobado' && faltanTextos ? <p className="text-xs text-amber-800" data-prueba="faltan-textos">Faltan {faltanTextos} texto(s) por escribir: se aprueba cuando estén escritos.</p> : null}
+      {r?.veredicto === 'aprobado' && faltanTextos ? <p className="text-xs text-aviso-texto" data-prueba="faltan-textos">Faltan {faltanTextos} texto(s) por escribir: se aprueba cuando estén escritos.</p> : null}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" disabled={ocupado} onClick={() => { void revisa(); }} data-prueba="revisar">
           {tarea === 'revisando' ? 'Revisando en un navegador…' : r ? 'Revisar otra vez' : 'Revisar'}

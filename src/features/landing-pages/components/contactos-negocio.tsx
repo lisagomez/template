@@ -53,7 +53,7 @@ function Fila({ c, confirmando, ocupado, pide, cancela, borra }: PropsFila) {
         {dato('Aviso aceptado', c.envios[c.envios.length - 1]?.aviso ?? null)}
       </dl>
       {confirmando ? (
-        <div role="alertdialog" aria-label="Confirmar el borrado" className="space-y-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+        <div role="alertdialog" aria-label="Confirmar el borrado" className="space-y-3 rounded-md border border-peligro bg-peligro-suave p-3 text-sm text-peligro-texto">
           <p>Se borran el contacto, sus envíos y sus consentimientos. Queda una constancia sin datos personales (cuándo y quién lo borró). <strong>No se puede deshacer.</strong></p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="destructive" size="sm" onClick={borra} disabled={ocupado} data-prueba="confirma-borrado">{ocupado ? 'Borrando…' : 'Sí, borrar'}</Button>
@@ -111,7 +111,7 @@ function Contenido({ inquilino, datos, recarga }: { inquilino: string; datos: Re
     <>
       <p className="text-sm" data-prueba="finalidad">Úsalos solo para {datos.finalidad}. No para publicidad ni para pasarlos a nadie.</p>
       <Exportar hay={datos.contactos.length > 0} ocupado={ocupado} exporta={() => { void corre(() => exportaContactos(inquilino)); }} />
-      {error ? <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-md border border-peligro bg-peligro-suave p-3 text-sm text-peligro-texto">{error}</p> : null}
       <section className="space-y-3" aria-labelledby="titulo-contactos">
         <h2 id="titulo-contactos" className="text-lg font-semibold">Quienes llenaron el formulario <span className="font-mono text-sm text-muted-foreground">{datos.contactos.length}</span></h2>
         {datos.contactos.length ? (

@@ -189,3 +189,7 @@ TXT) y que Turno 25 no se publica sin gastar un juicio. La base, en `pruebas/pub
 rol. `evidencia/publicacion-caddy.ts` lo recorre con un Caddy real en Docker y certificados de prueba (17 de 17 el
 2026-11-10): HTTPS con lo aprobado byte por byte, sin certificado para un dominio ajeno o sin verificar, Host distinto del
 certificado rechazado, reemplazar, volver a la versión 1 y despublicar.
+`evidencia/recorrido-final.ts` es la validación de punta a punta del PRP-014 (12 de 12 el 2026-11-10): el trío genera la
+madre de Nogal y Sal, una persona la edita, el Supervisor la revisa, se aprueba, se publica desde el editor, Caddy la
+sirve por HTTPS byte por byte y se despublica; Turno 25 no se publica, y su formulario recibe un contacto en la vista de
+laboratorio que «Contactos» muestra y borra. Pide la app, la galería recién encendida, Chromium y Docker.

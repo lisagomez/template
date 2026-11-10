@@ -37,7 +37,7 @@ function FilaDominio({ d, ocupado, verifica }: PropsDominio) {
     <li className="space-y-2 p-3" data-prueba="dominio" data-dominio={d.hostname} data-verificado={d.verificado}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="break-all font-mono text-sm">{d.hostname}</span>
-        <span className={d.verificado ? `${chip} border-emerald-300 bg-emerald-50 text-emerald-900` : `${chip} text-muted-foreground`}>{d.verificado ? 'Verificado' : 'Sin verificar'}</span>
+        <span className={d.verificado ? `${chip} border-exito bg-exito-suave text-exito-texto` : `${chip} text-muted-foreground`}>{d.verificado ? 'Verificado' : 'Sin verificar'}</span>
         {d.prueba ? <span className={chip}>De prueba</span> : null}
       </div>
       {d.verificado ? null : d.prueba ? (
@@ -86,7 +86,7 @@ function FilaPublicada({ p, prueba, confirmando, ocupado, pide, cancela, retira 
         <ul className="mt-2 list-inside list-disc space-y-1 text-muted-foreground">{p.promesas.map((x) => <li key={x}>{x}</li>)}</ul>
       </details>
       {confirmando ? (
-        <div role="alertdialog" aria-label="Confirmar despublicar" className="space-y-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+        <div role="alertdialog" aria-label="Confirmar despublicar" className="space-y-3 rounded-md border border-peligro bg-peligro-suave p-3 text-sm text-peligro-texto">
           <p>La página se retira al momento. Lo que un buscador o un visitante ya copió no se retira.</p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="destructive" size="sm" onClick={retira} disabled={ocupado} data-prueba="confirma-despublicar">{ocupado ? 'Retirando…' : 'Sí, despublicar'}</Button>
@@ -132,7 +132,7 @@ function Contenido({ inquilino, datos, recarga }: { inquilino: string; datos: Re
   const retiradas = datos.publicaciones.filter((p) => p.retiro);
   return (
     <>
-      {error ? <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-md border border-peligro bg-peligro-suave p-3 text-sm text-peligro-texto">{error}</p> : null}
       <section className="space-y-3" aria-labelledby="titulo-dominios">
         <h2 id="titulo-dominios" className="text-lg font-semibold">Dominios</h2>
         <p className="max-w-prose text-sm text-muted-foreground">Un dominio nuevo nace sin verificar: no recibe certificado ni páginas hasta probar que es tuyo.</p>

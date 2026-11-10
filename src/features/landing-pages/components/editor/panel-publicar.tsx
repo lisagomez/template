@@ -27,7 +27,7 @@ const ocupadaPor = (activas: readonly Publicacion[], previa: PreviaPublicacion, 
 
 /** `motivos-publicar` es solo lo que devolvió el intento de publicar; los de cada dominio llevan su propio gancho. */
 function Motivos({ motivos, prueba }: { motivos: readonly string[]; prueba: string }) {
-  return <ul className="list-inside list-disc space-y-1 text-xs text-red-900" data-prueba={prueba}>{motivos.map((m) => <li key={m}>{m}</li>)}</ul>;
+  return <ul className="list-inside list-disc space-y-1 text-xs text-peligro-texto" data-prueba={prueba}>{motivos.map((m) => <li key={m}>{m}</li>)}</ul>;
 }
 
 interface PropsFormulario { inquilino: string; landing: string; previa: PreviaPublicacion; activas: readonly Publicacion[]; publicando: boolean; publica: (d: string, promesas: readonly string[], reemplaza: boolean) => void }
@@ -67,7 +67,7 @@ function Formulario({ inquilino, landing, previa, activas, publicando, publica }
         </label>
       </div>
       {ocupada ? (
-        <label className="flex items-start gap-2 rounded-md bg-amber-50 p-2 text-sm text-amber-900">
+        <label className="flex items-start gap-2 rounded-md bg-aviso-suave p-2 text-sm text-aviso-texto">
           <input type="checkbox" checked={reemplaza} onChange={(e) => { setReemplaza(e.target.checked); }} disabled={publicando} className="mt-1" data-prueba="reemplaza" />
           <span>Reemplazar lo publicado en esa dirección (hoy está la versión {ocupada.version}{ocupada.landing === landing ? '' : ' de otra landing'})</span>
         </label>
@@ -83,14 +83,14 @@ function Formulario({ inquilino, landing, previa, activas, publicando, publica }
 function Resultado({ inquilino, r }: { inquilino: string; r: ResultadoPublicar }) {
   if (r.ok) {
     return (
-      <div className="space-y-1 rounded-md bg-emerald-50 p-2 text-sm text-emerald-900">
+      <div className="space-y-1 rounded-md bg-exito-suave p-2 text-sm text-exito-texto">
         <p>Publicada en <span className="break-all font-mono" data-prueba="publicada-url">{r.url}</span></p>
         <Link href={`/landing-pages/publicacion/${inquilino}`} className="underline">Ver lo publicado de este negocio</Link>
       </div>
     );
   }
   return (
-    <div className="space-y-1 rounded-md border border-red-200 bg-red-50 p-2 text-sm text-red-900">
+    <div className="space-y-1 rounded-md border border-peligro bg-peligro-suave p-2 text-sm text-peligro-texto">
       <p className="font-semibold">{r.error}</p>
       <Motivos motivos={r.motivos} prueba="motivos-publicar" />
     </div>
@@ -128,7 +128,7 @@ export function PanelPublicar({ vista }: { vista: VistaEditor }) {
         </>
       ) : null}
       {estado.tipo === 'cargando' ? <p className="text-sm text-muted-foreground" role="status">Preparando la publicación…</p> : null}
-      {estado.tipo === 'fallo' ? <p role="alert" className="text-sm text-red-900">{estado.mensaje}</p> : null}
+      {estado.tipo === 'fallo' ? <p role="alert" className="text-sm text-peligro-texto">{estado.mensaje}</p> : null}
       {estado.tipo === 'listo' || estado.tipo === 'publicando' || estado.tipo === 'hecho' ? (
         <Formulario inquilino={inquilino} landing={id} previa={estado.previa} activas={estado.activas} publicando={estado.tipo === 'publicando'}
           publica={(d, p, r) => { void publica(d, p, r); }} />

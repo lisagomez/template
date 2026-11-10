@@ -211,7 +211,8 @@ Ya medido en laboratorio, con marcas ficticias y Turno 25:
    CDC de dos chequeos del Supervisor, firmados. La captura real espera el aviso vigente y la fase 9
 5. [x] Publicación y dominio propio en el laboratorio (fase 9): revisión 2 del C3 y AISIA de la publicación firmadas el 2026-11-10 y
    construida en el laboratorio (Caddy local, certificados de prueba). Internet espera servidor, dominio y autorización
-6. [ ] Validación final con una persona midiendo el KPI del editor (fase 10)
+6. [ ] Validación final (fase 10): la automática pasó el 2026-11-10 (`validate` 36/36 y el recorrido de punta a punta,
+   12 de 12). Falta que una persona sin conocimientos técnicos mida el KPI del editor: ajustar y aprobar en menos de 10 minutos
 7. [ ] Veredicto del laboratorio sobre la parada de la corrida 1. Con «sigue», la corrida 2 mide conversión
 
 ---

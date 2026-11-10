@@ -33,7 +33,7 @@ const NOGAL = '20000000-0000-4000-8000-0000000000b1';
 const HUELLA = 'a'.repeat(64);
 const HUELLA_3 = 'c'.repeat(64);
 const ABIERTO = { LANDINGS_PUBLICACION_REAL: '1' };
-const T25 = 'turno25.test';
+const DOMINIO_TURNO = 'turno25.test';
 
 const version = (landing: string, n: number, slug: string, canonica: string) =>
   `insert into lp_version (landing, numero, especificacion, movimiento) values ('${landing}', ${n}, '{"inquilino":"${slug}","url":{"canonica":"${canonica}","ruta":"/despachos/compara/"}}', '{"op":"inicio"}');`;
@@ -54,11 +54,11 @@ async function base(): Promise<PGlite> {
     insert into lp_membresia (inquilino, usuario, rol) values ('turno-25', '${ANA}', 'editor'), ('nogal-y-sal', '${BETO}', 'dueno');
     insert into lp_landing (id, inquilino, ruta, titulo) values ('${TURNO}', 'turno-25', '/despachos/compara/', 'Compara'),
       ('${OTRA}', 'turno-25', '/despachos/compara/', 'Otra'), ('${NOGAL}', 'nogal-y-sal', '/despachos/compara/', 'Nogal');
-    ${version(TURNO, 1, 'turno-25', `https://${T25}/despachos/compara/`)} ${aprueba(TURNO, 1, HUELLA)}
-    ${version(TURNO, 2, 'turno-25', `https://${T25}/despachos/compara/`)}
-    ${version(TURNO, 3, 'turno-25', `https://${T25}/despachos/compara/`)} ${aprueba(TURNO, 3, HUELLA_3)}
+    ${version(TURNO, 1, 'turno-25', `https://${DOMINIO_TURNO}/despachos/compara/`)} ${aprueba(TURNO, 1, HUELLA)}
+    ${version(TURNO, 2, 'turno-25', `https://${DOMINIO_TURNO}/despachos/compara/`)}
+    ${version(TURNO, 3, 'turno-25', `https://${DOMINIO_TURNO}/despachos/compara/`)} ${aprueba(TURNO, 3, HUELLA_3)}
     ${version(OTRA, 1, 'turno-25', 'https://otro-dominio.test/despachos/compara/')} ${aprueba(OTRA, 1, HUELLA)}
-    ${version(NOGAL, 1, 'nogal-y-sal', `https://${T25}/despachos/compara/`)} ${aprueba(NOGAL, 1, HUELLA)}
+    ${version(NOGAL, 1, 'nogal-y-sal', `https://${DOMINIO_TURNO}/despachos/compara/`)} ${aprueba(NOGAL, 1, HUELLA)}
   `);
   return db;
 }
@@ -82,7 +82,7 @@ const comoPublicador = (db: PGlite): Consulta => (sql, params) =>
 
 const puerto = (db: PGlite) => publicacionPostgres(comoPublicador(db), ABIERTO);
 const nueva = (o: Partial<NuevaPublicacion> = {}): NuevaPublicacion => ({
-  inquilino: 'turno-25', dominio: T25, ruta: '/despachos/compara/', landing: TURNO, version: 1, huella: HUELLA,
+  inquilino: 'turno-25', dominio: DOMINIO_TURNO, ruta: '/despachos/compara/', landing: TURNO, version: 1, huella: HUELLA,
   promesas: ['Lo construimos contigo'], autor: ANA, cuando: '2026-11-10T10:00:00.000Z', reemplaza: false, ...o,
 });
 const codigo = (c: string) => (e: unknown) => e instanceof ErrorPublicacion && e.codigo === c;
@@ -91,8 +91,8 @@ const cuenta = async (db: PGlite) => Number((await db.query<{ n: number }>('sele
 
 async function conDominio(db: PGlite, verificado = true): Promise<PuertoPublicacion> {
   const p = puerto(db);
-  await p.dominios('turno-25').registra(T25, ANA, '');
-  if (verificado) await p.verifica(T25, '');
+  await p.dominios('turno-25').registra(DOMINIO_TURNO, ANA, '');
+  if (verificado) await p.verifica(DOMINIO_TURNO, '');
   return p;
 }
 
@@ -113,10 +113,10 @@ test('el publicador no lee ni escribe ninguna tabla, ni llama al panel; nadie m�
   await assert.rejects(sqlComo(db, 'lp_publicador', null, `update lp_publicacion set retiro_en = now()`), negado);
   await assert.rejects(sqlComo(db, 'lp_publicador', null, `select public.lp_aprobaciones('turno-25', '${TURNO}')`), negado);
   for (const rol of ['anon', 'authenticated', 'lp_formulario'] as const) {
-    await assert.rejects(sqlComo(db, rol, ANA, `select lp_publicador_api.permitido('${T25}')`), negado, rol);
+    await assert.rejects(sqlComo(db, rol, ANA, `select lp_publicador_api.permitido('${DOMINIO_TURNO}')`), negado, rol);
     await assert.rejects(sqlComo(db, rol, ANA, `select lp_publicador_api.registra_dominio('turno-25', 'y.test', '${ANA}')`), negado, rol);
   }
-  for (const f of [`lp_privado.lp_exige_publicable('turno-25', '${T25}', '${TURNO}', 1, '${HUELLA}')`]) {
+  for (const f of [`lp_privado.lp_exige_publicable('turno-25', '${DOMINIO_TURNO}', '${TURNO}', 1, '${HUELLA}')`]) {
     await assert.rejects(sqlComo(db, 'lp_publicador', null, `select ${f}`), negado);
     await assert.rejects(sqlComo(db, 'authenticated', ANA, `select ${f}`), negado);
   }
@@ -125,24 +125,24 @@ test('el publicador no lee ni escribe ninguna tabla, ni llama al panel; nadie m�
 test('un dominio nace sin verificar, es de un solo negocio y Caddy solo recibe sí cuando está verificado', async () => {
   const db = await base();
   const p = puerto(db);
-  const d = await p.dominios('turno-25').registra(T25, ANA, '');
-  assert.deepEqual([d.hostname, d.inquilino, d.verificado, d.verificadoEn], [T25, 'turno-25', false, null]);
+  const d = await p.dominios('turno-25').registra(DOMINIO_TURNO, ANA, '');
+  assert.deepEqual([d.hostname, d.inquilino, d.verificado, d.verificadoEn], [DOMINIO_TURNO, 'turno-25', false, null]);
   assert.match(d.token, /^[0-9a-f]{32}$/);
-  assert.equal(await p.permitido(T25), false);
-  assert.deepEqual(await p.dominios('turno-25').registra(T25, ANA, ''), d, 'el mismo negocio otra vez: el mismo dominio');
-  await assert.rejects(p.dominios('nogal-y-sal').registra(T25, BETO, ''), codigo('ocupado'));
+  assert.equal(await p.permitido(DOMINIO_TURNO), false);
+  assert.deepEqual(await p.dominios('turno-25').registra(DOMINIO_TURNO, ANA, ''), d, 'el mismo negocio otra vez: el mismo dominio');
+  await assert.rejects(p.dominios('nogal-y-sal').registra(DOMINIO_TURNO, BETO, ''), codigo('ocupado'));
   await assert.rejects(p.dominios('turno-25').registra('No-Valido..test', ANA, ''), codigo('invalida'));
   await assert.rejects(p.dominios('turno-25').registra('z.test', 'no-es-uuid', ''), codigo('invalida'));
   await assert.rejects(p.verifica('desconocido.test', ''), codigo('no-existe'));
-  const v = await p.verifica(T25, '');
+  const v = await p.verifica(DOMINIO_TURNO, '');
   assert.equal(v.verificado, true);
   assert.ok(v.verificadoEn);
-  assert.equal(await p.permitido(T25), true);
+  assert.equal(await p.permitido(DOMINIO_TURNO), true);
   assert.equal(await p.permitido('desconocido.test'), false);
   assert.equal(await p.permitido('NO VALIDO'), false);
-  assert.deepEqual((await p.dominios('turno-25').lista()).map((x) => x.hostname), [T25]);
+  assert.deepEqual((await p.dominios('turno-25').lista()).map((x) => x.hostname), [DOMINIO_TURNO]);
   assert.deepEqual(await p.dominios('nogal-y-sal').lista(), []);
-  assert.equal((await p.dominio(T25))?.verificado, true);
+  assert.equal((await p.dominio(DOMINIO_TURNO))?.verificado, true);
   assert.equal(await p.dominio('desconocido.test'), null);
 });
 
@@ -165,7 +165,7 @@ test('una ruta tiene una sola publicación activa: pisarla hay que pedirlo, y re
   const db = await base();
   const p = await conDominio(db);
   const primera = await p.registra(nueva());
-  assert.deepEqual([primera.dominio, primera.version, primera.huella, primera.autor, primera.retiro], [T25, 1, HUELLA, ANA, null]);
+  assert.deepEqual([primera.dominio, primera.version, primera.huella, primera.autor, primera.retiro], [DOMINIO_TURNO, 1, HUELLA, ANA, null]);
   assert.deepEqual(primera.promesas, ['Lo construimos contigo']);
   await assert.rejects(p.registra(nueva({ version: 3, huella: HUELLA_3 })), codigo('ruta-ocupada'));
   const segunda = await p.registra(nueva({ version: 3, huella: HUELLA_3, reemplaza: true }));
@@ -173,12 +173,12 @@ test('una ruta tiene una sola publicación activa: pisarla hay que pedirlo, y re
   assert.deepEqual(historia.map((x) => x.id), [segunda.id, primera.id], 'de la más reciente a la más vieja');
   assert.equal(historia[1]!.retiro?.motivo, 'reemplazada');
   assert.equal(historia[1]!.retiro?.autor, null);
-  assert.deepEqual((await p.activas(T25)).map((x) => x.id), [segunda.id]);
+  assert.deepEqual((await p.activas(DOMINIO_TURNO)).map((x) => x.id), [segunda.id]);
   assert.equal(await p.retira('nogal-y-sal', segunda.id, BETO, ''), null, 'otro negocio no la retira');
   const retirada = await p.retira('turno-25', segunda.id, ANA, '');
   assert.deepEqual([retirada?.retiro?.motivo, retirada?.retiro?.autor], ['despublicada', ANA]);
   assert.equal(await p.retira('turno-25', segunda.id, ANA, ''), null, 'dos veces: ya estaba retirada');
-  assert.deepEqual(await p.activas(T25), []);
+  assert.deepEqual(await p.activas(DOMINIO_TURNO), []);
   assert.equal(await cuenta(db), 2, 'retirar no borra la historia');
 });
 
@@ -195,7 +195,7 @@ test('un miembro solo lee lo de su negocio y no escribe nada', async () => {
   await assert.rejects(sqlComo(db, 'authenticated', ANA, `insert into lp_dominio (hostname, inquilino) values ('mio.test', 'turno-25')`), negado);
   await assert.rejects(sqlComo(db, 'authenticated', ANA, `update lp_dominio set verificado = true, verificado_en = now()`), negado);
   await assert.rejects(sqlComo(db, 'authenticated', ANA, 'delete from lp_dominio'), negado);
-  await assert.rejects(sqlComo(db, 'authenticated', ANA, `insert into lp_publicacion (inquilino, dominio, ruta, landing, version, huella, autor) values ('turno-25', '${T25}', '/x/', '${TURNO}', 1, '${HUELLA}', '${ANA}')`), negado);
+  await assert.rejects(sqlComo(db, 'authenticated', ANA, `insert into lp_publicacion (inquilino, dominio, ruta, landing, version, huella, autor) values ('turno-25', '${DOMINIO_TURNO}', '/x/', '${TURNO}', 1, '${HUELLA}', '${ANA}')`), negado);
   await assert.rejects(sqlComo(db, 'authenticated', ANA, `update lp_publicacion set retiro_motivo = 'despublicada', retiro_en = now()`), negado);
   await assert.rejects(sqlComo(db, 'authenticated', ANA, 'delete from lp_publicacion'), negado);
 });

@@ -73,8 +73,8 @@ export function ReescribeConIA({ vista, bloque }: { vista: VistaEditor; bloque: 
     <section className="space-y-2 border-t border-border pt-3" data-prueba="reescribe-ia" data-estado={deEsta?.estado ?? 'nada'}>
       <h3 className="text-sm font-semibold">Reescribir con IA</h3>
       {deEsta && EN_CURSO.has(deEsta.estado) ? <p className="text-xs text-muted-foreground" role="status">El trío está escribiendo esta sección: puede tardar un par de minutos.</p> : null}
-      {deEsta?.estado === 'fallo' ? <p className="text-xs text-red-700" role="alert">{deEsta.motivo}</p> : null}
-      {deEsta?.estado === 'lista' && !deEsta.vigente ? <p className="text-xs text-amber-800">La página cambió mientras se reescribía: pide otra vez.</p> : null}
+      {deEsta?.estado === 'fallo' ? <p className="text-xs text-peligro-texto" role="alert">{deEsta.motivo}</p> : null}
+      {deEsta?.estado === 'lista' && !deEsta.vigente ? <p className="text-xs text-aviso-texto">La página cambió mientras se reescribía: pide otra vez.</p> : null}
       {deEsta?.estado === 'lista' && deEsta.vigente ? <Propuesta t={deEsta} bloque={bloque} /> : null}
       {!deEsta || deEsta.estado === 'fallo' || (deEsta.estado === 'lista' && !deEsta.vigente) ? (
         <Button size="sm" variant="outline" disabled={enCurso} onClick={() => { void reescribe(bloque.indice); }} data-prueba="pide-reescritura">

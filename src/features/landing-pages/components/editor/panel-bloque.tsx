@@ -19,7 +19,7 @@ import { ReescribeConIA } from './reescribe-con-ia';
 function Aviso() {
   const guardado = useEditor((s) => s.guardado);
   if (guardado.estado !== 'rechazado' && guardado.estado !== 'error') return null;
-  return <p role="alert" data-prueba="rechazo" className="rounded-md border border-red-300 bg-red-50 p-2 text-sm text-red-800">No se guardó: {guardado.mensaje}</p>;
+  return <p role="alert" data-prueba="rechazo" className="rounded-md border border-peligro bg-peligro-suave p-2 text-sm text-peligro-texto">No se guardó: {guardado.mensaje}</p>;
 }
 
 function figuraDe(vista: VistaEditor, bloque: number, elemento: number): string | null {

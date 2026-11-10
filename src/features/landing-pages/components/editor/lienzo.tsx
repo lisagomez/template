@@ -23,8 +23,10 @@ interface Props {
   readonly conHallazgos?: readonly number[];
 }
 
-const SELECCION = '3px solid #2563eb';
-const HALLAZGO = '3px dashed #dc2626';
+/** El color de un token de la marca, leído del documento del panel: el lienzo es otro documento y no tiene las clases. */
+const token = (nombre: string) => `hsl(${getComputedStyle(document.documentElement).getPropertyValue(`--${nombre}`).trim()})`;
+const bordeElegido = () => `3px solid ${token('info')}`;
+const bordeHallazgo = () => `3px dashed ${token('peligro')}`;
 const ANCHO: Readonly<Record<Dispositivo, number>> = { escritorio: 1280, movil: 390 };
 
 /** El tamaño de la caja, al cambiar: de él salen el ancho real de la página y su escala. */
@@ -66,7 +68,7 @@ export function Lienzo({ inquilino, id, version, seleccion, dispositivo, alElegi
       const n = Number(el.dataset.bloque);
       const elegido = n === seleccion;
       const conHallazgo = rojas.split(',').includes(String(n));
-      el.style.outline = elegido ? SELECCION : conHallazgo ? HALLAZGO : '';
+      el.style.outline = elegido ? bordeElegido() : conHallazgo ? bordeHallazgo() : '';
       el.style.outlineOffset = elegido || conHallazgo ? '-3px' : '';
       el.dataset.hallazgo = conHallazgo ? 'si' : '';
       el.style.cursor = 'pointer';
@@ -102,7 +104,7 @@ export function Lienzo({ inquilino, id, version, seleccion, dispositivo, alElegi
           sandbox="allow-same-origin"
           onLoad={alCargar}
           data-prueba="lienzo"
-          className="absolute top-0 origin-top-left bg-white shadow-sm"
+          className="absolute top-0 origin-top-left bg-card shadow-sm"
           style={{ width: real, height: alto / escala, left: Math.max(0, (ancho - real * escala) / 2), transform: `scale(${escala})` }}
         />
       ) : null}

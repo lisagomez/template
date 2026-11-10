@@ -17,7 +17,7 @@ function Estado({ vista }: { vista: VistaEditor }) {
   if (guardado.estado === 'guardando') return <span data-prueba="estado-guardado" data-estado="guardando" className="text-sm text-muted-foreground">Guardando…</span>;
   if (guardado.estado === 'conflicto') {
     return (
-      <span data-prueba="estado-guardado" data-estado="conflicto" role="alert" className="flex items-center gap-2 text-sm text-red-700">
+      <span data-prueba="estado-guardado" data-estado="conflicto" role="alert" className="flex items-center gap-2 text-sm text-peligro-texto">
         {guardado.mensaje}
         <Button size="sm" variant="outline" onClick={() => { if (inquilino && id) void abre(inquilino, id); }}>Cargar la versión actual</Button>
       </span>

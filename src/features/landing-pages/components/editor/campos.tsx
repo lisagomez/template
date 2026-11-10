@@ -25,10 +25,10 @@ function CampoTexto({ ranura, porConfirmar }: { ranura: Ranura; porConfirmar: st
   };
   return (
     <label className="block space-y-1 text-sm">
-      <span className="font-medium">{rotuloCampo(ranura.campo)}{falta ? <span className="ml-2 text-xs font-semibold text-amber-700">Falta escribirlo</span> : null}</span>
+      <span className="font-medium">{rotuloCampo(ranura.campo)}{falta ? <span className="ml-2 text-xs font-semibold text-aviso-texto">Falta escribirlo</span> : null}</span>
       <textarea value={falta && valor === porConfirmar ? '' : valor} placeholder={falta ? 'Escríbelo aquí' : undefined} rows={ranura.campo.endsWith('titular') ? 2 : 3}
         maxLength={400} onChange={(e) => { setValor(e.target.value); }} onBlur={guarda} data-prueba="campo-texto" data-ruta={ranura.ruta}
-        className={cn(ENTRADA, 'resize-y', falta && 'border-amber-500')} />
+        className={cn(ENTRADA, 'resize-y', falta && 'border-aviso')} />
     </label>
   );
 }
