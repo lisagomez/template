@@ -10,6 +10,7 @@ import { minimizaDatosPersonales } from '../../../pymes-marketing/dist/comun/dat
 import type { Elemento, Paquete } from './lector.js';
 import { hallazgo, leePaquete, textosLegibles } from './lector.js';
 import type { ReglaDura } from '../contratos.js';
+import { CAMPO_CASILLA, CAMPO_TRAMPA } from '../contactos/campos.js';
 
 const sale = (hallazgos: SalidaChequeo['hallazgos'], paso: string): SalidaChequeo => ({ hallazgos, evidencia: hallazgos.length ? `${hallazgos.length} hallazgo(s)` : paso });
 const medicion = (p: Paquete, ctx: ContextoChequeo) => p.ref.medir(ctx.raiz, p.ref.marca?.reglasDuras ?? []);
@@ -131,6 +132,9 @@ export const paginaPedida: Chequeo = (ctx) => {
 };
 
 const formulariosDe = (p: Paquete) => p.html.elementos.filter((e) => e.etiqueta === 'form');
+/** Los dos campos fijos del formulario, que no son datos del negocio, con la forma exacta que les da el render (CDC del 2026-11-10). */
+const esCasilla = (e: Elemento) => e.etiqueta === 'input' && e.attrs.name === CAMPO_CASILLA && e.attrs.type === 'checkbox';
+const esTrampa = (e: Elemento) => e.etiqueta === 'input' && e.attrs.name === CAMPO_TRAMPA && e.attrs.type === 'text' && e.attrs.tabindex === '-1';
 const camposDe = (p: Paquete) => p.html.elementos.filter((e) => (e.etiqueta === 'input' && e.attrs.type !== 'hidden') || e.etiqueta === 'select' || e.etiqueta === 'textarea');
 
 export const formularioConAviso: Chequeo = (ctx) => {
@@ -139,7 +143,13 @@ export const formularioConAviso: Chequeo = (ctx) => {
   if (formulariosDe(p).length === 0) return sale([], 'la página no recoge datos');
   const url = p.ref.inquilino.privacidad.avisoUrl;
   const tiene = url !== null && p.html.elementos.some((e) => e.etiqueta === 'a' && e.attrs.href === url);
-  return sale(tiene ? [] : [hallazgo(r, url ? `el formulario no enlaza el aviso declarado ${url}` : 'hay formulario y el inquilino no declaró aviso de privacidad')], 'el formulario lleva su aviso de privacidad');
+  const casillas = p.html.elementos.filter(esCasilla);
+  const h = [
+    ...(tiene ? [] : [hallazgo(r, url ? `el formulario no enlaza el aviso declarado ${url}` : 'hay formulario y el inquilino no declaró aviso de privacidad')]),
+    ...(casillas.length === 0 ? [hallazgo(r, 'el formulario no lleva la casilla del aviso: sin ella no hay consentimiento')] : []),
+    ...casillas.filter((c) => !('required' in c.attrs)).map(() => hallazgo(r, 'la casilla del aviso no es obligatoria: el formulario se enviaría sin consentimiento')),
+  ];
+  return sale(h, 'el formulario lleva su aviso de privacidad y su casilla');
 };
 
 const RE_DE_MAS = /nacimiento|contrase|password|curp|rfc|edad|sexo|genero|domicilio|ingresos|salud/i;
@@ -149,7 +159,7 @@ export const camposMinimos: Chequeo = (ctx) => {
   const p = leePaquete(ctx);
   const r = 'campos_minimos';
   const declarados = new Set<string>(p.ref.inquilino.destino.campos);
-  const campos = camposDe(p);
+  const campos = camposDe(p).filter((c) => !esCasilla(c) && !esTrampa(c));
   const h = campos.filter((c) => !declarados.has(c.attrs.name ?? '') || RE_DE_MAS.test(`${c.attrs.name ?? ''} ${c.attrs.id ?? ''}`)).map((c) => hallazgo(r, `campo que la conversión no necesita: ${c.attrs.name ?? '(sin nombre)'}`));
   return sale(h, `${campos.length} campo(s), todos declarados`);
 };

@@ -36,6 +36,11 @@ export interface PaginaLanding {
    * (entonces `taskId` es la landing, `url` el editor y `estado` es `borrador` o `concretada`).
    */
   readonly origen: 'trio' | 'plantilla' | 'copia';
+  /**
+   * La vista de laboratorio de una landing del editor con su versión actual aprobada: su propio origen local, con el
+   * formulario que recibe contactos de prueba. `null` (o ausente, en las del trío) mientras no esté aprobada.
+   */
+  readonly vista?: string | null;
 }
 
 export interface Panel {
@@ -94,4 +99,53 @@ export interface Pedido {
   readonly vistaPrevia: unknown;
   readonly rechazo: string | null;
   readonly tareas: readonly TareaPedido[];
+}
+
+/** Los parámetros de campaña de la página desde la que se envió. */
+export type Utm = Partial<Record<'utm_source' | 'utm_medium' | 'utm_campaign' | 'utm_term' | 'utm_content', string>>;
+
+/** Un envío del formulario, con el consentimiento que dio la persona al marcar la casilla. */
+export interface EnvioDeContacto {
+  readonly landing: string;
+  readonly version: number;
+  readonly utm: Utm;
+  /** La versión del aviso de privacidad que aceptó. */
+  readonly aviso: string;
+  readonly finalidad: string;
+  readonly cuando: string;
+}
+
+/** Quien llenó el formulario. Los envíos repetidos de la misma persona se juntan en un contacto. */
+export interface Contacto {
+  readonly id: string;
+  readonly inquilino: string;
+  readonly nombre: string | null;
+  readonly correo: string | null;
+  readonly telefono: string | null;
+  readonly empresa: string | null;
+  readonly creado: string;
+  readonly ultimoEnvio: string;
+  /** Del primero al último. */
+  readonly envios: readonly EnvioDeContacto[];
+}
+
+/** Lo que se hizo con los contactos, sin datos personales. `autor` es `null` cuando lo hizo la retención. */
+export interface EntradaBitacora {
+  readonly accion: 'exporta' | 'borra' | 'purga';
+  readonly cuantos: number;
+  readonly autor: string | null;
+  readonly cuando: string;
+}
+
+export interface RespuestaContactos {
+  /** El nombre del negocio, si la galería lo manda. */
+  readonly negocio?: string;
+  /** Del último envío al primero. */
+  readonly contactos: readonly Contacto[];
+  /** De la más reciente a la más vieja. */
+  readonly bitacora: readonly EntradaBitacora[];
+  /** La única finalidad para la que se pueden usar. */
+  readonly finalidad: string;
+  /** La versión del aviso vigente en el laboratorio; `null` si el negocio no tiene aviso y su página no lleva formulario. */
+  readonly aviso: string | null;
 }

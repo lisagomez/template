@@ -257,6 +257,23 @@ Decisiones tomadas al construir:
 ### Fase 8: Formularios y contactos — GATE HUMANO (C3 + AISIA)
 **Objetivo**: redactar C3, AISIA, el aviso de privacidad y la retención del manifiesto para que el laboratorio los firme. Después: endpoint público del formulario con rol dedicado sin bypass de RLS, consentimiento append-only, límite anti-bots, UTM, y en el panel la lista de contactos con export CSV y borrado a petición.
 **Validación**: sin firma la fase no pasa de los borradores. Con firma: un envío crea contacto y consentimiento, un envío masivo se corta, el borrado elimina el contacto, y no hay `service_role` en la ruta (verificable en código).
+**✍ Firmada el 2026-11-10** por el laboratorio (lisagomez): C3, AISIA y el aviso **como borrador**, con las recomendaciones del agente tal cual (Turno 25 capta con formulario: nombre, correo, empresa y teléfono opcional; una sola finalidad; casilla sin marcar; 12 meses de retención, 20 + 15 días hábiles a petición, copias de 365 días y fuera del archivo legal; sin doble confirmación ni CAPTCHA; 5 por IP por hora y 200 por landing al día; sin guardar la IP). La firma abrió construir y probar en el laboratorio, no captar personas reales.
+**✅ Cerrada el 2026-11-10**, con el CDC de dos chequeos del Supervisor firmado el mismo día (entrada en `.claude/gobernanza/BITACORA-CDC.md`). Solo laboratorio: la captura real espera el aviso vigente, la fase 9 y `LANDINGS_CAPTURA_REAL=1`.
+- **Contrato y render.** `destino.opcionales` (campos que se pueden dejar vacíos) y `privacidad.version` (la versión del aviso; sin ella no hay formulario). Todo formulario lleva la casilla del aviso (`acepto_aviso`, sin marcar y `required`) y un campo trampa (`pagina_web`, fuera de la vista, `aria-hidden` y `tabindex="-1"`), con su procedencia. Un destino de la misma página (`/formulario`) no suma orígenes a la CSP. Turno 25 pasa de una liga de agenda POR CONFIRMAR al formulario firmado, con el aviso en `/aviso-de-privacidad/`. Faro Textil (ficticia) declara la versión de su aviso.
+- **`src/contactos/`** (subpath `./contactos`): puerto con dos mitades (la recepción solo guarda; el panel lista, exporta y borra), lectura del envío (`leeEnvio`: 4 KB, solo las llaves de la página, trampa, casilla, largos, forma de correo y teléfono, el motivo no repite lo escrito), UTM del `Referer`, límite por IP con la IP en hash salado en memoria, CSV neutralizado, retención, adaptador de archivo y los de la base. El gate de la captura real (`LANDINGS_CAPTURA_REAL=1`) lo pone una persona.
+- **Base.** `supabase/migrations/20261110100000_lp_contactos.sql`: `lp_contacto`, `lp_envio`, `lp_consentimiento` (no se edita), `lp_borrado` (constancia sin datos personales) y `lp_bitacora_contactos`; rol `lp_formulario` sin privilegios de tabla que solo ejecuta `lp_recepcion.recibe_envio` (SECURITY DEFINER en un esquema propio: valida la landing y su aprobación, el tope diario con la landing bloqueada, junta repetidos); `purga_contactos` y `reaplica_borrados` solo para el dueño; RLS por membresía y las funciones del panel SECURITY INVOKER.
+- **Laboratorio.** `servicios/contactos.ts`: la **vista de laboratorio** (`http://<negocio>--<landing>.localhost:4780/`) sirve la última versión aprobada en la raíz de su propio origen, como un dominio, sin publicar; recibe `/formulario` y sirve el aviso borrador. Rutas del panel `/api/contactos/<negocio>` (lista), `/exporta` (CSV, a la bitácora) y `/<contacto>` (borrar).
+- **App.** Pantalla «Contactos» por negocio, enlace a la vista de laboratorio en la card aprobada y rutas que reenvían a la galería (en producción, 503).
+- **Pruebas.** 227/227 en la herramienta: 8 en `pruebas/formulario.ts` (render, lectura, UTM, límite, CSV, archivo, retención, vista por HTTP real y `service_role` ausente), 11 en `pruebas/contactos-base.ts` (PGlite actuando como cada rol, con 4 siembras a mano sobre la migración, las cuatro en rojo) y 4 siembras nuevas del Supervisor.
+- **Navegador.** `evidencia/formulario-navegador.ts`: 18/18 con el Supervisor real (plantilla de Turno 25 escrita, revisada y aprobada → vista de laboratorio → sin casilla no se envía, con ella sí y sin repetir lo escrito → «Contactos» → CSV con la fórmula neutralizada → el sexto envío de la hora cortado → borrar a petición y la bitácora). Las de antes, con el formulario nuevo en Turno 25: editor 30/30, plantillas 17/17, ajustes 40/40 y sección libre 40/40.
+- **Revisiones.** Typecheck, lint (64 avisos, los de antes), inventario (325), READMEs, gobernanza 172/172, enchufes 32/32, `prueba:a2a` 15/15 y `prueba:migraciones` (16 migraciones) en verde.
+
+Decisiones tomadas al construir:
+- **La vista de laboratorio por origen propio** (`*.localhost`), no por carpeta: el formulario y el aviso son rutas de la raíz, igual que en el dominio de la fase 9, y la misma página sirve en los dos sin reescribir ligas.
+- **La landing la dice el origen, no un campo oculto**: el envío no trae ids que se puedan cambiar. La versión que recibe es la última aprobada, la que se sirvió.
+- **La constancia del borrado guarda el id del contacto**, no la landing: un contacto puede venir de varias landings, y el id (que fuera de la copia no identifica a nadie) es lo que deja volver a aplicar el borrado al restaurar una copia.
+- **El cambio de dos chequeos del Supervisor es CDC** (`docs/goals/landing-nicho-propuestas/cdc-formulario-supervisor.md`): `formulario_con_aviso` exige la casilla obligatoria y `campos_minimos` exime solo la casilla y la trampa con su forma exacta. Sin él, `campos_minimos` rechaza toda página con formulario. Firmado por el laboratorio con el cierre de la fase.
+- **Brecha que queda en la base**: Postgres le da a todo rol las funciones de `public` que no revocan `execute` a `public`. Las `lp_` lo revocan; `lp_formulario` no tiene privilegios de tabla, así que una función SECURITY INVOKER ajena no le lee nada, y `prueba:migraciones` ya exige que ninguna SECURITY DEFINER de `public` la ejecute `anon`.
 
 ### Fase 9: Publicación y dominio propio — GATE HUMANO
 **Objetivo**: publicar el paquete aprobado (huella verificada al copiarlo) como archivos estáticos servidos por Caddy, dominios propios con TLS bajo demanda que pregunta a la lista registrada, robots y sitemap por dominio, despublicar y volver a la versión anterior.
@@ -337,6 +354,21 @@ Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código persona
 - **Aplicar en**: cualquier recorrido de «lo que escribe una persona»: promesas y lema no cuentan.
 
 ---
+
+### 2026-11-10: el chequeo móvil exige 44 px de alto en todo `input` visible
+- **Error**: la casilla del aviso, nativa y de 22 px, pasó las pruebas con medición sana y el Supervisor real la rechazó en Chromium (`movil_sin_desborde`: «objetivo táctil chico: input de 22 px»).
+- **Fix**: la casilla se dibuja de 24 px y su caja mide 44 de alto; la etiqueta también la marca. Lo cazó la evidencia con navegador, no la suite.
+- **Aplicar en**: todo control nuevo del render: correr la evidencia con el Supervisor real, no solo la suite con medidor inyectado.
+
+### 2026-11-10: con Next en desarrollo, el recorrido abre `localhost`, no `127.0.0.1`
+- **Error**: en `127.0.0.1` Next bloquea `/_next/hmr` por origen cruzado de desarrollo, la pantalla no se hidrata y se queda en «Cargando…».
+- **Fix**: los recorridos de Playwright usan `http://localhost:<puerto>`.
+- **Aplicar en**: toda evidencia contra la app en desarrollo.
+
+### 2026-11-10: un campo fijo del render es un campo para el Supervisor
+- **Error evitado**: la casilla del aviso y el campo trampa son `input` que el negocio no declara: `campos_minimos` habría rechazado toda página con formulario, y relajarlo sin más habría sido un cambio de reglas sin firma.
+- **Fix**: la excepción es exacta (nombre, tipo y `tabindex`), `formulario_con_aviso` gana la exigencia de la casilla, cada lado lleva su siembra y el cambio va como CDC aparte.
+- **Aplicar en**: la fase 9 y todo lo que el render agregue a la página: si toca lo que mide un chequeo, es CDC.
 
 ## Gotchas
 

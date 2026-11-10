@@ -24,7 +24,7 @@
   "cifrasDeEjemplo": [],
   "precio": { "confirmado": false, "texto": "", "minMxn": null, "maxMxn": null, "conImpuestos": false },
   "destino": { "tipo": "formulario", "url": "https://faro-textil.invalid/muestras", "campos": ["nombre", "telefono"] },
-  "privacidad": { "responsable": "Faro Textil", "finalidad": "enviarte tu muestra", "avisoUrl": "https://faro-textil.invalid/aviso-de-privacidad" },
+  "privacidad": { "responsable": "Faro Textil", "finalidad": "enviarte tu muestra", "avisoUrl": "https://faro-textil.invalid/aviso-de-privacidad", "version": "aviso-ficticio-faro-2026-11-05" },
   "clasificacion": { "eje_dei": "desarrollo", "vendible": true },
   "contactoPublico": []
 }

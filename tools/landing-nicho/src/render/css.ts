@@ -133,6 +133,10 @@ h3{font-family:var(--f-titulos);font-weight:700;font-size:1.25rem;line-height:1.
 .campo input{font:inherit;min-height:3rem;width:100%;padding:.5rem .75rem;border:1px solid var(--texto-suave);border-radius:calc(var(--radio)*.6);background:var(--superficie);color:var(--texto)}
 .aviso{font-size:.875rem;color:var(--texto-suave)}
 .aviso a{display:inline-flex;align-items:center;min-height:2.75rem}
+.trampa{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.casilla{display:flex;align-items:center;gap:.625rem;min-height:2.75rem;font-size:.9375rem}
+.casilla input{width:1.5rem;height:2.75rem;margin:0;accent-color:var(--texto);flex:none;cursor:pointer}
+.casilla label{cursor:pointer}
 .pie{border-top:1px solid var(--borde);padding-block:2rem;font-size:.9375rem;color:var(--texto-suave);display:grid;gap:.75rem}
 .pie__nav{display:flex;flex-wrap:wrap;gap:.25rem 1rem}
 .pie__nav a{display:inline-flex;align-items:center;min-height:2.75rem}

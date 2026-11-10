@@ -76,6 +76,8 @@ export const esquemaDestino = z.strictObject({
   /** `null` queda POR CONFIRMAR. */
   url: z.string().nullable(),
   campos: z.array(z.enum(CAMPOS_FORMULARIO)).default([]),
+  /** Los campos que la persona puede dejar vacíos. */
+  opcionales: z.array(z.enum(CAMPOS_FORMULARIO)).default([]),
 });
 
 export const esquemaInquilino = z.strictObject({
@@ -96,7 +98,8 @@ export const esquemaInquilino = z.strictObject({
   cifrasDeEjemplo: z.array(z.string()).default([]),
   precio: z.strictObject({ confirmado: z.boolean(), texto: z.string(), minMxn: z.number().nullable(), maxMxn: z.number().nullable(), conImpuestos: z.boolean() }).nullable().default(null),
   destino: esquemaDestino,
-  privacidad: z.strictObject({ responsable: z.string(), finalidad: z.string(), avisoUrl: z.string().nullable() }),
+  /** `version` es la del aviso que acepta quien marca la casilla: sin ella la página no lleva formulario. */
+  privacidad: z.strictObject({ responsable: z.string(), finalidad: z.string(), avisoUrl: z.string().nullable(), version: z.string().min(1).nullable().default(null) }),
   clasificacion: z.strictObject({ eje_dei: z.enum(['investigacion', 'desarrollo', 'operacion']), vendible: z.boolean() }),
   /** Datos públicos del negocio que sí pueden salir en una página. */
   contactoPublico: z.array(z.string()).default([]),
@@ -108,7 +111,7 @@ const esquemaAccion = z.strictObject({ etiqueta: texto, href: texto, tipo: z.enu
 export type AccionPrincipal = z.output<typeof esquemaAccion>;
 
 const esquemaFormulario = z.strictObject({
-  action: z.string(), campos: z.array(z.strictObject({ nombre: z.enum(CAMPOS_FORMULARIO), etiqueta: texto, tipo: z.enum(['text', 'email', 'tel']), autocomplete: texto })),
+  action: z.string(), campos: z.array(z.strictObject({ nombre: z.enum(CAMPOS_FORMULARIO), etiqueta: texto, tipo: z.enum(['text', 'email', 'tel']), autocomplete: texto, requerido: z.boolean().default(true) })),
   aviso: texto, avisoUrl: z.string(), enviar: texto,
 });
 

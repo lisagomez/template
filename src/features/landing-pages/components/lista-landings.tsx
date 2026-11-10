@@ -11,7 +11,7 @@ import { cn } from '@/shared/utils/cn';
 import { usePanel } from '../hooks/use-panel';
 import { CATEGORIAS, entraEn, type Categoria } from '../services/categorias';
 import { conVideo } from '../services/disenos';
-import type { PaginaLanding } from '../services/tipos';
+import type { Negocio, PaginaLanding } from '../services/tipos';
 import { ETAPAS, EstadoPagina } from './estado-pagina';
 import { Miniatura } from './miniatura';
 
@@ -96,7 +96,30 @@ function Tarjeta({ p }: { p: PaginaLanding }) {
         {conVideo(p.diseno) ? <span className={chip} data-prueba="con-video">Con video</span> : null}
         {p.landing ? <Link href={`/landing-pages/editor/${p.inquilino}/${p.landing}`} className="ml-auto text-sm font-medium underline-offset-4 hover:underline" data-prueba="editar">Editar</Link> : null}
       </span>
+      {p.vista ? (
+        <a href={p.vista} target="_blank" rel="noopener noreferrer" className="mt-1 block text-sm text-muted-foreground underline-offset-4 hover:underline" data-prueba="vista-laboratorio">
+          Abrir la vista de laboratorio <span aria-hidden="true">↗</span>
+        </a>
+      ) : null}
     </li>
+  );
+}
+
+/** Una liga por negocio a sus contactos: quienes llenaron el formulario de sus landings. */
+function LigasContactos({ negocios }: { negocios: readonly Negocio[] }) {
+  return (
+    <nav aria-label="Contactos por negocio" className="min-w-0">
+      <h2 className="mb-1 hidden px-3 text-sm font-semibold xl:block">Contactos</h2>
+      <ul className="flex gap-1 overflow-x-auto pb-1 xl:flex-col xl:overflow-visible xl:pb-0">
+        {negocios.map((n) => (
+          <li key={n.slug} className="shrink-0">
+            <Link href={`/landing-pages/contactos/${n.slug}`} className="block whitespace-nowrap rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors duration-200 hover:bg-muted" data-prueba="contactos-negocio" data-negocio={n.slug}>
+              <span className="xl:hidden">Contactos de </span>{n.nombre}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -112,7 +135,7 @@ function SinResultados({ hayEnCategoria }: { hayEnCategoria: boolean }) {
  * Dos filtros que se cruzan: «Sales» de «Turno 25». Cada cuenta dice cuántas quedarían con el otro filtro puesto.
  * La barra lateral entra hasta `xl`: los paneles de la capa le quitan ancho al lienzo sin que el viewport lo diga.
  */
-function Paginas({ paginas }: { paginas: readonly PaginaLanding[] }) {
+function Paginas({ paginas, negociosConContactos }: { paginas: readonly PaginaLanding[]; negociosConContactos: readonly Negocio[] }) {
   const [categoria, setCategoria] = useState<Categoria>('my-funnels');
   const [negocio, setNegocio] = useState<string | null>(null);
   const deNegocio = (p: PaginaLanding) => negocio === null || p.negocio === negocio;
@@ -129,6 +152,7 @@ function Paginas({ paginas }: { paginas: readonly PaginaLanding[] }) {
           <Filtro nombre="Todos" cuantas={paginas.filter(deCategoria).length} activo={negocio === null} alElegir={() => { setNegocio(null); }} />
           {negocios.map((n) => <Filtro key={n} nombre={n} cuantas={paginas.filter((p) => p.negocio === n && deCategoria(p)).length} activo={negocio === n} alElegir={() => { setNegocio(n); }} />)}
         </GrupoFiltros>
+        <LigasContactos negocios={negociosConContactos} />
       </aside>
       <div className="min-w-0 space-y-4">
         <p className="text-sm text-muted-foreground">Ninguna está publicada: se abren y se aprueban en la galería de esta máquina.</p>
@@ -157,7 +181,7 @@ export function ListaLandings() {
           <p className="mt-1 text-sm">{carga.mensaje} Pídele a tu agente que la levante.</p>
         </div>
       ) : null}
-      {carga.tipo === 'lista' ? (carga.panel.paginas.length ? <Paginas paginas={carga.panel.paginas} /> : <EstadoVacio />) : null}
+      {carga.tipo === 'lista' ? (carga.panel.paginas.length ? <Paginas paginas={carga.panel.paginas} negociosConContactos={carga.panel.negocios} /> : <EstadoVacio />) : null}
     </main>
   );
 }

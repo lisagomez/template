@@ -186,6 +186,12 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   // Mismo reenvío y mismo cierre.
   '/api/landing-pages/plantilla',
   '/api/landing-pages/editor/[inquilino]/[id]/copia',
+  // Los contactos del formulario (fase 8, tras la firma de C3 y AISIA): listar, exportar la hoja (queda en la bitácora)
+  // y borrar a petición (deja constancia sin datos personales). Mismo reenvío y mismo cierre: 503 sin
+  // LANDING_LABORATORIO_URL en producción. En el laboratorio son contactos de prueba.
+  '/api/landing-pages/contactos/[inquilino]',
+  '/api/landing-pages/contactos/[inquilino]/exporta',
+  '/api/landing-pages/contactos/[inquilino]/[id]',
   // Recepción (goal capa-arbrain, producto sintético). RF-20: misma app y mismo puerto. Solo LEE: devuelve la lectura
   // de solo conteos que declara la composición (enteros por clave y enlaces sin consulta), validada con `validaResumen`
   // de la capa antes de salir; ningún texto. Sin sesión en el laboratorio; en la realidad la lee el job del VPS con un

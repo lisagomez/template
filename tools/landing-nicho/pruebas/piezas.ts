@@ -123,14 +123,18 @@ test('cada promesa tiene dueño: todo claim del paquete con su procedencia', asy
   assert.ok(s.imagenes.every((i) => i.licencia && i.fuente));
 });
 
-test('lo que falta queda POR CONFIRMAR: Turno 25 sin dominio, liga, logo ni precio', async () => {
+test('lo que falta queda POR CONFIRMAR: Turno 25 sin dominio, logo ni precio; su acción es el formulario firmado', async () => {
   const s = await especificacion('turno-25', 'despachos-contables', 'compara');
   assert.ok(s.pendientes.includes('El dominio'));
-  assert.ok(s.pendientes.includes('La liga de la acción principal'));
+  // AISIA del 2026-11-10: Turno 25 capta con formulario (nombre, correo, empresa y teléfono opcional), ya no con una liga de agenda.
+  assert.ok(!s.pendientes.includes('La liga de la acción principal'));
+  const f = s.bloques.find((b) => b.tipo === 'cierre')?.formulario;
+  assert.deepEqual(f?.campos.map((c) => [c.nombre, c.requerido]), [['nombre', true], ['correo', true], ['empresa', true], ['telefono', false]]);
+  assert.equal(f?.action, '/formulario');
   assert.ok(s.pendientes.some((p) => p.startsWith('El logo')));
   assert.ok(s.pendientes.includes('El precio orientativo'));
   assert.ok(s.url.canonica.includes('.invalid'), 'ningún dominio inventado');
-  assert.ok(JSON.stringify(s.bloques).includes('POR CONFIRMAR'));
+  assert.ok(!JSON.stringify(s.bloques).includes('Liga de agenda'), 'ya no queda una liga de agenda por confirmar en la página');
 });
 
 test('sin confirmar el precio, Faro Textil dice POR CONFIRMAR en la página', async () => {

@@ -1,10 +1,10 @@
 {
-  "_comentario": "Lo que Turno 25 necesita y `docs/goals/landing-nicho-casa.json` no trae: datos de forma, ninguna promesa. Las promesas, los nichos y lo prohibido salen de ese archivo, y `aprobada` también: aquí no se cambia. Sin dominio, sin liga de agenda y sin aviso de privacidad: quedan POR CONFIRMAR.",
+  "_comentario": "Lo que Turno 25 necesita y `docs/goals/landing-nicho-casa.json` no trae: datos de forma, ninguna promesa. Las promesas, los nichos y lo prohibido salen de ese archivo, y `aprobada` también: aquí no se cambia. Sin dominio: queda POR CONFIRMAR. El formulario (nombre, correo, empresa y teléfono opcional, una sola finalidad) es lo firmado en la AISIA del 2026-11-10. El aviso es el BORRADOR para el abogado (docs/goals/landing-nicho-aviso-privacidad.md): con él solo se capta en el laboratorio, y la captura real espera su revisión, los datos reales del responsable y una página publicada.",
   "dominio": null,
   "voz": { "trato": "tu", "notas": "Cercana y concreta, como quien conoce la operación por dentro. Sin emoji. «Procesos», no «transformación digital».", "nuncaUsa": ["soluciones", "transformación digital", "potenciar", "disruptivo", "de punta"] },
   "cifrasDeEjemplo": ["36 horas", "38 → 2", "140 facturas", "3,740 horas"],
-  "destino": { "tipo": "agenda", "url": null, "campos": [] },
-  "privacidad": { "responsable": "Turno 25", "finalidad": "agendar tu diagnóstico", "avisoUrl": null },
+  "destino": { "tipo": "formulario", "url": "/formulario", "campos": ["nombre", "correo", "empresa", "telefono"], "opcionales": ["telefono"] },
+  "privacidad": { "responsable": "Turno 25", "finalidad": "agendar tu diagnóstico", "avisoUrl": "/aviso-de-privacidad/", "version": "aviso-landings-borrador-2026-11-09" },
   "clasificacion": { "eje_dei": "operacion", "vendible": false },
   "nichos": {
     "despachos-contables": { "mosaico": ["CFDI", "XML", "RFC", "Complemento de pago", "Póliza", "Evidencia"], "figura": "documento" },

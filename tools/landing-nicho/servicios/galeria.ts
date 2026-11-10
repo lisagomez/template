@@ -127,6 +127,7 @@ async function atiende(req: IncomingMessage, res: ServerResponse, o: OpcionesGal
   const u = new URL(req.url ?? '/', 'http://127.0.0.1');
   const p = decodeURIComponent(u.pathname);
   const html = (t: string) => { res.setHeader('content-type', TIPOS['.html']!); res.end(t); };
+  if (await panel.sitio(req, res, p)) return;
   if (p.startsWith('/api/')) { await panel.atiende(req, res, p, () => lee<Matriz>('matriz.json')); return; }
   if (p.startsWith('/capturas/')) { sirveArchivo(res, join(r.salida, 'capturas', normalize(p.slice(10)))); return; }
   if (p.startsWith('/fuentes/')) { sirveArchivo(res, join(o.fuentes, normalize(p.slice(9)))); return; }

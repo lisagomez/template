@@ -5,6 +5,7 @@
  */
 import { conVideo, type AccionPrincipal, type Bloque, type ElementoLibre, type Especificacion, type Tesela } from '../contratos.js';
 import { FIJOS, ROTULO_VIDEO } from '../generador.js';
+import { CAMPO_CASILLA, CAMPO_TRAMPA, VALOR_CASILLA } from '../contactos/campos.js';
 import { abreOscuro } from './disenos.js';
 import { figura, iconoReproducir } from './svg.js';
 
@@ -81,8 +82,13 @@ function indice(b: DeTipo<'indice'>, spec: Especificacion): string {
 }
 
 function formulario(f: NonNullable<DeTipo<'cierre'>['formulario']>): string {
-  const campos = f.campos.map((c) => `<div class="campo"><label for="c-${c.nombre}">${esc(c.etiqueta)}</label><input id="c-${c.nombre}" name="${c.nombre}" type="${c.tipo}" autocomplete="${esc(c.autocomplete)}" required></div>`).join('');
-  return `<form class="formulario" method="post" action="${esc(f.action)}">${campos}<button class="boton" data-accion="principal" type="submit">${esc(f.enviar)}</button><p class="aviso"><span>${esc(f.aviso)}</span> <a href="${esc(f.avisoUrl)}">${esc(FIJOS.aviso)}</a></p></form>`;
+  const campos = f.campos.map((c) => `<div class="campo"><label for="c-${c.nombre}">${esc(c.etiqueta)}</label><input id="c-${c.nombre}" name="${c.nombre}" type="${c.tipo}" autocomplete="${esc(c.autocomplete)}"${c.requerido ? ' required' : ''}></div>`).join('');
+  // El campo trampa: fuera de la vista, del lector de pantalla y del tabulador. Una persona no lo ve; un bot lo llena.
+  const trampa = `<div class="trampa" aria-hidden="true"><label for="c-${CAMPO_TRAMPA}">${esc(FIJOS.trampa)}</label><input id="c-${CAMPO_TRAMPA}" name="${CAMPO_TRAMPA}" type="text" tabindex="-1" autocomplete="off"></div>`;
+  // La casilla nunca viene marcada y sin ella no se envía: es el consentimiento. Se dibuja de 24 px, pero su caja mide
+  // 44 de alto (lo que se toca con el dedo, como pide el chequeo móvil), y su etiqueta también la marca.
+  const casilla = `<div class="casilla"><input id="c-${CAMPO_CASILLA}" name="${CAMPO_CASILLA}" type="checkbox" value="${VALOR_CASILLA}" required><label for="c-${CAMPO_CASILLA}">${esc(FIJOS.casilla)}</label></div>`;
+  return `<form class="formulario" method="post" action="${esc(f.action)}">${campos}${trampa}<p class="aviso"><span>${esc(f.aviso)}</span> <a href="${esc(f.avisoUrl)}">${esc(FIJOS.aviso)}</a></p>${casilla}<button class="boton" data-accion="principal" type="submit">${esc(f.enviar)}</button></form>`;
 }
 
 function cierre(b: DeTipo<'cierre'>, spec: Especificacion): string {
@@ -163,7 +169,8 @@ function jsonLd(spec: Especificacion): string {
 
 function destinosDeFormulario(spec: Especificacion): string {
   const c = spec.bloques.find((b) => b.tipo === 'cierre');
-  return c?.tipo === 'cierre' && c.formulario ? ` ${new URL(c.formulario.action).origin}` : '';
+  // Un destino de la misma página (`/formulario`) ya lo cubre `'self'`: solo un destino absoluto suma su origen.
+  return c?.tipo === 'cierre' && c.formulario && /^https?:\/\//i.test(c.formulario.action) ? ` ${new URL(c.formulario.action).origin}` : '';
 }
 
 function cabeza(spec: Especificacion): string {

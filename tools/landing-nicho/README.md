@@ -48,10 +48,23 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
   POR CONFIRMAR; se abre en el editor. Duplicar copia la versión actual de otra landing del mismo negocio, sin su
   aprobación. Las dos se listan en el panel con su origen. Con textos POR CONFIRMAR no se aprueba, aunque el Supervisor la
   apruebe: no tiene un chequeo para eso.
+- **Recibe el formulario y guarda los contactos** (fase 8, tras la firma de C3 y AISIA del 2026-11-10), solo en el
+  laboratorio y con contactos de prueba. El render pone en todo formulario la casilla del aviso (sin marcar y obligatoria)
+  y un campo trampa contra bots; el teléfono puede ser opcional. Cada landing aprobada se abre en su **vista de
+  laboratorio** (`http://<negocio>--<landing>.localhost:4780/`), que hace de dominio sin publicar nada: ahí el formulario
+  envía a `/formulario` y el aviso vive en `/aviso-de-privacidad/`. La recepción (`servicios/contactos.ts`) lee el envío
+  con tope de 4 KB, 5 envíos por IP por hora (la IP no se guarda), 200 por landing al día, solo los campos de la página y
+  la versión aprobada; no repite lo escrito ni lo registra. En el panel, «Contactos» lista, exporta una hoja CSV que no
+  ejecuta fórmulas (y queda en la bitácora) y borra a petición dejando una constancia sin datos personales. La retención
+  de 12 meses corre sola. El subpath `./contactos` trae el puerto, el adaptador de archivo y los de la base: la recepción
+  con el rol dedicado `lp_formulario`, que solo se construye con `LANDINGS_CAPTURA_REAL=1`, y el panel con la sesión.
+  Ninguno usa `service_role`.
 
 ### Qué no hace
 
 - No publica. El resultado es un paquete aprobado que una persona sube al dominio que decida.
+- No capta personas reales: eso espera el aviso de privacidad revisado por un abogado, una página publicada y una persona
+  que lo declare (`LANDINGS_CAPTURA_REAL=1`).
 - No mide conversión: sin visitantes reales la conversión es desconocida.
 - No escribe etapas de un funnel: las lee.
 - No inventa logo, dominio, liga ni aviso de privacidad: queda POR CONFIRMAR.
@@ -147,3 +160,11 @@ con el modelo real el 2026-11-09: una llamada, US$0.0083 en el libro de gasto.
 Las plantillas, en `pruebas/plantillas.ts`: cada etapa y diseño de cada negocio da la anatomía del trío con los textos POR
 CONFIRMAR; el Supervisor la juzga entera y, escrita por el editor, la aprueba; duplicar copia igual y sin aprobación; y las
 rutas. `evidencia/plantillas-navegador.ts` lo recorre en Chromium (17 de 17 el 2026-11-09) y borra lo que crea.
+El formulario, en `pruebas/formulario.ts`: la página de Turno 25 con la casilla sin marcar, la trampa y el teléfono
+opcional, aprobada por el Supervisor; la lectura del envío (cada rechazo sin repetir lo escrito), el UTM, el límite por
+IP, la hoja CSV, el adaptador de archivo (juntar repetidos, tope diario, borrar con constancia, retención) y la vista de
+laboratorio por HTTP real; y que no hay `service_role` en la recepción. La base, en `pruebas/contactos-base.ts`, sobre
+PGlite actuando como cada rol: `lp_formulario` solo recibe y no lee nada, otro negocio no ve ni borra, los
+consentimientos y las constancias no se editan, la purga a los 12 meses y el gate de la captura real.
+`evidencia/formulario-navegador.ts` lo recorre en Chromium con el Supervisor real (18 de 18 el 2026-11-10) y borra la
+landing que crea; los contactos de prueba los borra desde «Contactos».

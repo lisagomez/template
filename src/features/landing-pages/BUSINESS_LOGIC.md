@@ -79,8 +79,13 @@ deja sus datos.
   negocio, con nombre. Al insertarse en una landing se revisa entera contra esa página.
 - `lp_aprobacion` (`supabase/migrations/20261109300000_lp_aprobaciones.sql`, fase 5): quién aprobó qué huella de qué
   versión, después de que el Supervisor la aprobara. Una por versión, sin reescribirse.
-- Con su fase, y no antes: `lp_contacto`, `lp_envio` y `lp_consentimiento` (fase 8, tras firma) y `lp_dominio` (fase 9,
-  tras el gate).
+- Los contactos (`supabase/migrations/20261110100000_lp_contactos.sql`, fase 8, tras la firma de C3 y AISIA del
+  2026-11-10): `lp_contacto` (una persona por negocio, juntando sus envíos por correo o teléfono), `lp_envio` (cada
+  envío con su landing, su versión y su UTM), `lp_consentimiento` (uno por envío: versión del aviso y finalidad; no se
+  edita), `lp_borrado` (la constancia de cada borrado, sin datos personales: el id del contacto, el motivo, quién y
+  cuándo) y `lp_bitacora_contactos` (exportar, borrar y la retención: quién, cuándo y cuántos). Desde internet se
+  escribe solo por `lp_recepcion.recibe_envio`, con el rol dedicado `lp_formulario`, que no lee ninguna tabla.
+- Con su fase, y no antes: `lp_dominio` (fase 9, tras el gate).
 
 En el laboratorio, lo mismo vive en archivos locales sin versionar, junto a los datos de la herramienta.
 
@@ -100,14 +105,24 @@ Sin pérdida → no se respalda · Con trabajo → respaldo normal · **No** →
 | `lp_inquilino` y `lp_membresia` | Sí, con trabajo: el operador vuelve a dar de alta negocios y miembros | Media | La misma fila de Supabase |
 | `lp_aprobacion` (quién aprobó qué huella; fila agregada el 2026-11-09, antes de construir la fase 5) | **No.** Es constancia de una decisión de una persona: la huella se recalcula, quién la aprobó y cuándo no | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor |
 | `lp_bloque_guardado` (la biblioteca del negocio; fila agregada el 2026-11-09, antes de construir la fase 4) | Sí, con trabajo: cada sección sigue dentro de las landings que la usan, pero la biblioteca y sus nombres se rehacen a mano | Media | La misma fila de Supabase |
+| `lp_contacto`, `lp_envio` y `lp_consentimiento` (los contactos y su constancia; filas agregadas el 2026-11-10, antes de construir la fase 8) | **No.** Lo que dejó una persona y lo que aceptó no se regeneran | **Crítica**, respaldo inmutable | La fila «Supabase (tablas del proyecto)» del servidor. **Retención firmada** (AISIA del 2026-11-10): el contacto se borra solo 12 meses después de su último envío (`lp_privado.purga_contactos`, que agenda una persona); a petición se responde en 20 días hábiles y se borra en 15; las copias caducan en 365 días como máximo y, al restaurar una, se vuelven a aplicar los borrados de la copia más reciente (`lp_privado.reaplica_borrados`); **fuera** del archivo legal de 7 años |
+| `lp_borrado` y `lp_bitacora_contactos` (constancias sin datos personales; fila agregada el 2026-11-10) | **No.** Son la prueba de que se borró y de quién exportó | **Crítica** | La misma fila de Supabase. Sí entran al archivo legal: no llevan datos personales |
 | Corpus del negocio (marca, promesas, nichos, funnel) | Sí: está en git | Baja | git |
 | Paquetes renderizados | Sí: el render es determinista y la misma especificación da la misma huella | — | **No se respalda**: se rehace de la versión |
 | Almacén, volumen y gasto del laboratorio | Sí: páginas ficticias y de Turno 25 que se regeneran | — | **No se respalda**: es laboratorio y no vive en el servidor |
+| Contactos del laboratorio (archivo local) | No hace falta: son contactos de PRUEBA con correos `.invalid` | — | **No se respalda**. La retención de 12 meses corre igual |
 
 **Antes de construirse, no después:**
-- **Contactos, envíos y consentimientos (fase 8).** No se reconstruyen, y el consentimiento es constancia: Crítica, con
-  respaldo inmutable. Hay un choque abierto: un contacto borrado a petición sigue en los respaldos hasta que caducan. La
-  retención del respaldo tiene que estar en el aviso de privacidad y en el manifiesto antes de capturar el primer contacto.
+- **Contactos, envíos y consentimientos (fase 8).** Ya en la tabla de arriba. No se reconstruyen, y el consentimiento es
+  constancia: Crítica, con respaldo inmutable. Un contacto borrado a petición sigue en los respaldos hasta que caducan.
+  **Retención firmada el 2026-11-10** con la AISIA del formulario (`docs/goals/landing-nicho-aisia.md`):
+  - el contacto y sus envíos se borran 12 meses después del último envío;
+  - a petición, se responde en 20 días hábiles y se borra en 15;
+  - las copias caducan en 365 días como máximo, y la lista de borrados se vuelve a aplicar al restaurar;
+  - los contactos quedan fuera del archivo legal de 7 años.
+
+  La misma retención va en el aviso de privacidad (`docs/goals/landing-nicho-aviso-privacidad.md`). En el manifiesto del
+  producto entra cuando el producto tenga uno, antes del primer contacto real.
 - **Dominios propios (fase 9).** `lp_dominio` es Media: se vuelve a registrar. Los certificados de esos dominios son Baja,
   porque Caddy los vuelve a emitir.
 
@@ -136,7 +151,15 @@ Ya medido en laboratorio, con marcas ficticias y Turno 25:
 > `.claude/gobernanza/plantillas/aisia.md`. La pregunta que responde esta sección no es
 > *¿quién nos ataca?* sino **¿a quién dañamos si el sistema opera bien y se equivoca?**
 > Esta AISIA cubre lo construido. El formulario y la publicación llevan la suya, más el modelo de amenazas (C3) formal, que
-> se redactan y firman en las fases 8 y 9 del PRP-014.
+> se redactan y firman en las fases 8 y 9 del PRP-014. **Firmados por el laboratorio el 2026-11-10** (lisagomez), con las
+> recomendaciones del agente tal cual:
+> - el modelo de amenazas: `docs/goals/landing-nicho-c3.md` (editor, formulario y, anticipada, la publicación);
+> - la AISIA del formulario: `docs/goals/landing-nicho-aisia.md`;
+> - el aviso de privacidad: `docs/goals/landing-nicho-aviso-privacidad.md`, aprobado **como borrador**: no es vigente
+>   hasta que lo revise un abogado con los datos reales del responsable.
+>
+> La firma abrió construir y probar el formulario en el laboratorio, no captar personas reales: eso espera el aviso
+> vigente, una página publicada (fase 9) y que una persona declare `LANDINGS_CAPTURA_REAL=1`.
 
 | Punto | Respuesta |
 |---|---|
@@ -178,7 +201,8 @@ Ya medido en laboratorio, con marcas ficticias y Turno 25:
 1. [x] Núcleo de edición (PRP-014 fase 1, 2026-11-09)
 2. [x] Almacén de landings con RLS (fase 2, 2026-11-09)
 3. [x] Editor visual, sección libre, revisión y aprobación, IA desde el editor y plantillas (fases 3 a 7, 2026-11-09)
-4. [ ] Formulario y contactos: C3, AISIA, aviso de privacidad y retención, firmados (fase 8, gate humano)
+4. [x] Formulario y contactos en el laboratorio (fase 8, 2026-11-10): C3, AISIA, aviso (como borrador), retención y el
+   CDC de dos chequeos del Supervisor, firmados. La captura real espera el aviso vigente y la fase 9
 5. [ ] Publicación y dominio propio (fase 9, gate humano)
 6. [ ] Validación final con una persona midiendo el KPI del editor (fase 10)
 7. [ ] Veredicto del laboratorio sobre la parada de la corrida 1. Con «sigue», la corrida 2 mide conversión

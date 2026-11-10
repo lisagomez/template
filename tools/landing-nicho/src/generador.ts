@@ -19,6 +19,7 @@ export const POR_CONFIRMAR = 'POR CONFIRMAR';
 export const FIJOS = {
   saltar: 'Ir al contenido', inicio: 'Inicio', estado: 'Estado:', tambien: 'También trabajamos con', ficticia: 'Marca ficticia: página de laboratorio.',
   aviso: 'Aviso de privacidad', agenda: 'Liga de agenda', ver: 'Ver cómo funciona', nichos: 'Giros', precio: 'Precio orientativo', video: 'Video',
+  casilla: 'Acepto el aviso de privacidad', trampa: 'Deja vacío este campo',
 } as const;
 
 /** Lo que se ve en el espacio de video mientras el negocio no entrega el archivo. */
@@ -148,14 +149,22 @@ interface Contexto {
 function cierre(c: Contexto, accion: AccionPrincipal): Bloque {
   const { inq, r } = c;
   const d = inq.destino;
-  const conForm = d.tipo === 'formulario' && d.url !== null && inq.privacidad.avisoUrl !== null;
+  const conForm = d.tipo === 'formulario' && d.url !== null && inq.privacidad.avisoUrl !== null && inq.privacidad.version !== null;
   const formulario = conForm ? {
     action: d.url!, enviar: accion.etiqueta, avisoUrl: inq.privacidad.avisoUrl!,
     aviso: r.anota('negocio', `${inq.privacidad.responsable} usa estos datos para ${inq.privacidad.finalidad}.`, 'privacidad declarada del negocio'),
-    campos: d.campos.map((nombre) => ({ nombre, etiqueta: r.anota('fijo', ETIQUETA_CAMPO[nombre], 'etiqueta del formulario'), tipo: TIPO_CAMPO[nombre], autocomplete: AUTOCOMPLETE[nombre] })),
+    campos: d.campos.map((nombre) => {
+      const requerido = !d.opcionales.includes(nombre);
+      const etiqueta = requerido ? ETIQUETA_CAMPO[nombre] : `${ETIQUETA_CAMPO[nombre]} (opcional)`;
+      return { nombre, etiqueta: r.anota('fijo', etiqueta, 'etiqueta del formulario'), tipo: TIPO_CAMPO[nombre], autocomplete: AUTOCOMPLETE[nombre], requerido };
+    }),
   } : null;
+  if (formulario) {
+    r.anota('fijo', FIJOS.casilla, 'casilla del aviso: el consentimiento');
+    r.anota('fijo', FIJOS.trampa, 'campo trampa contra bots, fuera de la vista');
+  }
   if (accion.porConfirmar) c.pendientes.push('La liga de la acción principal');
-  if (d.tipo === 'formulario' && !conForm) c.pendientes.push('El aviso de privacidad y el destino del formulario: sin ellos la página no lleva formulario');
+  if (d.tipo === 'formulario' && !conForm) c.pendientes.push('El aviso de privacidad (con su versión) y el destino del formulario: sin ellos la página no lleva formulario');
   const nota = accion.porConfirmar ? `${r.anota('fijo', FIJOS.agenda, 'plantilla')}: ${POR_CONFIRMAR}` : null;
   if (nota) r.anota('fijo', nota, 'lo que falta confirmar');
   return { tipo: 'cierre', titular: c.libre('cierre.titular'), bajada: c.libre('cierre.bajada'), teselas: teselas(inq, c.nicho, 6, r), formulario, nota };
