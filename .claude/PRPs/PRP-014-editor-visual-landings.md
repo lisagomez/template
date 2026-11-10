@@ -278,6 +278,26 @@ Decisiones tomadas al construir:
 ### Fase 9: Publicación y dominio propio — GATE HUMANO
 **Objetivo**: publicar el paquete aprobado (huella verificada al copiarlo) como archivos estáticos servidos por Caddy, dominios propios con TLS bajo demanda que pregunta a la lista registrada, robots y sitemap por dominio, despublicar y volver a la versión anterior.
 **Validación**: en un dominio de prueba la página abre con HTTPS y su huella coincide con la aprobada; un dominio no registrado no obtiene certificado; despublicar la retira.
+**✍ Firmada el 2026-11-10** por el laboratorio (lisagomez): la revisión 2 del C3 y la AISIA de la publicación. La firma abrió construir y probar en el laboratorio, no publicar en internet.
+- **Decisiones del laboratorio** (2026-11-10, antes de redactar): se prueba primero **en el laboratorio** (un Caddy local con certificados de prueba, dominios `.test` y `.localhost`, sin gasto y sin nada en internet); una página **con formulario no se publica** mientras el aviso no esté vigente; **nada se publica con algo POR CONFIRMAR**.
+- **C3, revisión 2** (`docs/goals/landing-nicho-c3.md`): T-17 a T-27 (certificados solo para dominios registrados y verificados, re-juicio y huella al publicar, que cierra T-5, dominio ajeno, ruta pisada, escribir fuera de la carpeta, los tres bloqueos decididos, marca ficticia en dominio real, promesa vieja, despublicar, administración de Caddy).
+- **AISIA de la publicación** (`docs/goals/landing-nicho-aisia-publicacion.md`): quien lee, el negocio, quien publica, dominios ajenos y exclusión. Decisión: mitigar.
+- **Firmar abre** construir y probar en el laboratorio. **No abre** internet: eso pide un servidor contratado, el dominio del negocio apuntado y `LANDINGS_PUBLICACION_REAL=1`, que pone una persona.
+**✅ Cerrada el 2026-11-10 en el laboratorio.** Internet espera un servidor contratado, el dominio del negocio apuntado a él y `LANDINGS_PUBLICACION_REAL=1`; una página con formulario, además, el aviso vigente.
+- **`src/publicacion/`** (subpath `./publicacion`): puerto de dominios y publicaciones; `revisaPublicacion` con cada motivo por el que no se publica (dominio ajeno o sin verificar, la dirección que declara la página, aprobación, re-juicio y huella, nada POR CONFIRMAR, formulario sin aviso vigente, marca ficticia fuera de `.test`/`.localhost`, internet sin `LANDINGS_PUBLICACION_REAL=1`, promesas sin confirmar, ruta ocupada); `armaSitio` y `activaFoto` (la foto entera del dominio y el enlace `actual` cambiado de un golpe, tres fotos guardadas); adaptador de archivo y el de la base.
+- **Contrato y datos.** `privacidad.vigente` (lo declara una persona tras el abogado; sin él no se publica un formulario). Las marcas ficticias pasan de `.invalid` a `.test`, para poder publicarse en el laboratorio.
+- **Base.** `supabase/migrations/20261110200000_lp_publicacion.sql`: `lp_dominio` y `lp_publicacion` (una activa por ruta, nada se borra); rol `lp_publicador` sin privilegios de tabla y su esquema `lp_publicador_api` (registrar, verificar, publicar con aprobación, huella y dirección comprobadas en la base, retirar, `permitido`); los miembros solo leen.
+- **Laboratorio.** `servicios/publicacion.ts`: dominios (alta, verificación por persona en los de prueba y por TXT en los reales), `previa`, publicar (lo barato primero y después el Supervisor real, sin gastar un juicio en lo bloqueado), despublicar y `/caddy/permitido`. `caddy/Caddyfile.laboratorio`: autoridad local, `on_demand` con `ask`, `strict_sni_host`, Host validado, raíz en la foto montada solo para leer, HTML sin caché larga y sin administración.
+- **App.** Pantalla «Publicación» por negocio (dominios con alta y verificación, publicadas con despublicar en dos pasos, historia), panel «Publicar» en el editor cuando la versión actual está aprobada (dominio, motivos por dominio, promesas a confirmar, reemplazar cuando la ruta está ocupada) y rutas que reenvían a la galería (en producción, 503).
+- **Pruebas.** 239/239 en la herramienta: 6 en `pruebas/publicacion.ts` (cada motivo, el sitio y la foto, el registro, la galería por HTTP real con una página sin su versión que no traba el dominio, y Turno 25 bloqueado sin gastar un juicio) y 6 en `pruebas/publicacion-base.ts` (PGlite actuando como cada rol, con 5 siembras a mano sobre la migración, las cinco en rojo).
+- **Navegador.** `evidencia/publicacion-caddy.ts`: 17/17 con un Caddy real en Docker y certificados de prueba (HTTPS byte por byte, sin certificado para un dominio ajeno o sin verificar, Host cruzado con 421, reemplazar, volver a la versión 1, despublicar). `evidencia/publicacion-navegador.ts`: 8/8 desde la pantalla con el Supervisor real. Las de antes: editor 30/30, plantillas 17/17, formulario 18/18, ajustes 40/40 y sección libre 40/40.
+- **Revisiones.** Typecheck, lint (64 avisos, los de antes), inventario (326), READMEs, gobernanza 172/172, enchufes 32/32, `prueba:a2a` 15/15 y `prueba:migraciones` (17 migraciones) en verde.
+
+Decisiones tomadas al construir:
+- **La página declara su dirección y solo se publica ahí**: el dominio elegido tiene que ser el de su URL canónica (que entra en la huella). Una landing de un negocio que cambia de dominio se rehace; Turno 25, con el dominio por confirmar, no se publica.
+- **«POR CONFIRMAR» es lo que se ve**: bloquea lo que la página dice (precio, video) y los textos por escribir. El logo que falta no bloquea: la página muestra el nombre y no un hueco.
+- **Volver a la versión anterior = publicarla otra vez** con todos los controles (T-26), no un atajo.
+- **Fotos, no archivos sueltos**: la raíz de un dominio contiene las carpetas de sus otras páginas, así que renombrar la carpeta de una ruta no es atómico; la foto entera sí.
 
 ### Fase 10: Validación Final
 **Objetivo**: sistema funcionando de punta a punta.
@@ -370,6 +390,16 @@ Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código persona
 - **Fix**: la excepción es exacta (nombre, tipo y `tabindex`), `formulario_con_aviso` gana la exigencia de la casilla, cada lado lleva su siembra y el cambio va como CDC aparte.
 - **Aplicar en**: la fase 9 y todo lo que el render agregue a la página: si toca lo que mide un chequeo, es CDC.
 
+### 2026-11-10: con Caddy, el `Host` puede no ser el dominio del certificado
+- **Error evitado**: con `root * /srv/sitios/{host}/actual`, una conexión TLS válida para un dominio podía pedir otro con la cabecera `Host`, y un `Host` raro llegaría a la ruta de la carpeta.
+- **Fix**: `strict_sni_host on` (un `Host` distinto del SNI recibe 421) y un `Host` que no es un nombre de dominio bien formado recibe 400 antes de tocar la carpeta. La evidencia prueba los dos.
+- **Aplicar en**: el Caddyfile del servidor real de la fase 9 y todo sitio servido por `{host}`.
+
+### 2026-11-10: la URL canónica entra en la huella
+- **Error evitado**: publicar en un dominio distinto del que declara la página habría servido un canónico y un sitemap que apuntan a otro lado, y reescribirlos habría roto la huella aprobada.
+- **Fix**: solo se publica en el dominio de la URL canónica; las marcas ficticias pasan a `.test` para poder probarse.
+- **Aplicar en**: cambiar el dominio de un negocio pide rehacer sus landings (un parche de dirección es trabajo futuro).
+
 ## Gotchas
 
 - [x] Las marcas del lienzo (`data-bloque`) jamás llegan al paquete publicado: la huella se calcula sin ellas, con una prueba que lo demuestre (fase 1)
@@ -381,8 +411,8 @@ Estilos sueltos al píxel (hex, px, fuentes fuera de la marca) y código persona
 - [ ] OpenRouter tenía US$0.21 de saldo el 2026-11-05: sin recarga, la fase 6 se valida con el motor determinista y lo dice
 - [ ] `NEXT_PUBLIC_*` se inlinea en build; Tailwind 3.4 con `@tailwind` y `tailwind-merge@^2` (aprendizajes-stack)
 - [x] Un hallazgo que pide a una persona (giro regulado) no se puede cerrar desde el editor: escala (se marca «lo decide una persona»)
-- [ ] Fase 9: publicar vuelve a juzgar el paquete exacto. La aprobación en `lp_aprobacion` no prueba por sí sola que el Supervisor la aprobó
-- [ ] Fase 9: el Supervisor no reprueba POR CONFIRMAR; publicar tiene que exigir que no quede ninguno (el editor ya no aprueba con textos por escribir)
+- [x] Fase 9: publicar vuelve a juzgar el paquete exacto. La aprobación en `lp_aprobacion` no prueba por sí sola que el Supervisor la aprobó (hecho el 2026-11-10: re-juicio y huella antes de registrar)
+- [x] Fase 9: el Supervisor no reprueba POR CONFIRMAR; publicar tiene que exigir que no quede ninguno (hecho el 2026-11-10 en `revisaPublicacion`, sin tocar el Supervisor)
 
 ## Anti-Patrones
 

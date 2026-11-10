@@ -9,6 +9,14 @@
 > (`docs/goals/landing-nicho-aviso-privacidad.md`), y una página publicada (fase 9).
 >
 > **aprobación humana ☑** · **Aprobado por**: lisagomez
+>
+> **Revisión 2 (2026-11-10): la publicación, con la firma del laboratorio (lisagomez, 2026-11-10).** Reescribe la sección de la fase 9 con las tres
+> decisiones del laboratorio del 2026-11-10: se prueba primero en el laboratorio; una página con formulario no se publica
+> mientras el aviso no esté vigente; nada se publica con algo POR CONFIRMAR. **Qué abre su firma**: construir y probar la
+> publicación en el laboratorio (un Caddy local, dominios de prueba y certificados de prueba). **No abre** publicar en
+> internet: eso pide un servidor contratado, el dominio del negocio apuntado a él y que una persona lo declare
+> (`LANDINGS_PUBLICACION_REAL=1`). Lo de las fases 1 a 8 queda como se firmó. Su AISIA:
+> `docs/goals/landing-nicho-aisia-publicacion.md`.
 
 **Activos que toca** (por daño): (1) los datos de contacto de quien llena el formulario (nombre, correo, teléfono y
 empresa) y su consentimiento; (2) lo que se publica en nombre del negocio: la página aprobada y su lista de promesas;
@@ -58,19 +66,32 @@ aprobó qué.
 | T-15 | **Un consentimiento alterado o perdido** | Las constancias se agregan y no se editan: sin `update` ni `delete`, y la hora la pone la base. El borrado a petición quita contacto, envíos y consentimientos, y deja una constancia sin datos personales (landing, fecha, quién lo hizo). El respaldo es inmutable (Crítica), y la lista de borrados se vuelve a aplicar al restaurar | Un borrado tarda en llegar a las copias lo que dura la copia más larga (ver la AISIA y el aviso) |
 | T-16 | **Un formulario publicado con un aviso de mentira** | El Supervisor ya rechaza un formulario sin aviso declarado (`formulario_con_aviso`). Además, la ruta pública responde 503 mientras una persona no declare cerrado el gate, igual que el portal de la clínica | La variable la pone una persona: el gate es esta firma más la del aviso revisado |
 
-### La publicación (fase 9: anticipada, se revisa en su gate)
+### La publicación (fase 9: revisión 2, firmada el 2026-11-10)
 
-| # | Amenaza | Control | Brecha que queda |
+Publicar = una persona pulsa «Publicar» en una landing aprobada; el sistema vuelve a juzgar el paquete exacto y lo copia
+como archivos estáticos a la carpeta del dominio, que sirve Caddy. Nada se publica al guardar ni al aprobar.
+
+| # | Amenaza | Control que se construye y se prueba | Brecha que queda |
 |---|---|---|---|
-| T-17 | **Certificados para dominios ajenos** (O4) | El TLS bajo demanda le pregunta a la lista de dominios registrados: uno que no está no obtiene certificado | Se construye y se prueba en la fase 9 |
-| T-18 | **Publicar otra cosa que lo aprobado** (O6) | Se publica el paquete con la huella aprobada, juzgado otra vez, sin textos POR CONFIRMAR. Despublicar y volver a la versión anterior son inmediatos | Se construye y se prueba en la fase 9 |
+| T-17 | **Certificados para dominios ajenos** (O4): alguien apunta un dominio al servidor, o lo pide por SNI, para que se le emita un certificado | TLS bajo demanda con `ask`: Caddy pregunta antes de emitir y solo hay certificado para un dominio registrado **y verificado** del negocio. El `ask` responde sin datos y tiene su límite | Lo prueba el laboratorio con certificados de prueba; con certificados reales, en el servidor |
+| T-18 | **Publicar otra cosa que lo aprobado** (O6) | Publicar vuelve a renderizar la versión aprobada, la vuelve a juzgar el Supervisor y exige que la huella sea la aprobada. Así se cierra T-5: una aprobación metida por la API sin revisión no basta para publicar | — |
+| T-19 | **Registrar el dominio de otro** (O6): un miembro da de alta `competencia.com` | Un dominio nuevo nace **sin verificar**: no recibe certificado ni publicaciones hasta probar que el negocio lo controla (un registro TXT en su DNS). En el laboratorio, la verificación la marca una persona | — |
+| T-20 | **Pisar otra página publicada** en la misma ruta del mismo dominio | Una ruta de un dominio tiene una sola publicación activa. Reemplazarla pide decirlo y queda en la historia | — |
+| T-21 | **Escribir fuera de la carpeta del dominio** (una ruta con `..`) | La ruta y el dominio se validan con Zod y la carpeta final se resuelve y se compara. Se copia a una carpeta temporal y se renombra entera: nunca queda una página a medias | — |
+| T-22 | **Un formulario publicado sin aviso vigente** | Lo decidido el 2026-11-10: publicar se niega si la página lleva formulario y el aviso del negocio no está declarado vigente | La declaración la hace una persona tras la revisión del abogado |
+| T-23 | **Algo POR CONFIRMAR publicado** | Lo decidido el 2026-11-10: publicar exige cero textos por escribir, cero pendientes a la vista y que la página no diga «POR CONFIRMAR» | — |
+| T-24 | **Una marca ficticia en un dominio real** | Una marca ficticia solo se publica en dominios de prueba del laboratorio (`.test`, `.localhost`) | — |
+| T-25 | **Una promesa vieja publicada**: era cierta al aprobar y ya no | Antes de publicar se muestran las promesas de la página y la persona confirma que siguen siendo ciertas ese día. Queda en la historia | Confirmarlas sin leerlas es la fatiga de T-3 |
+| T-26 | **Despublicar que no retira** | Despublicar borra la carpeta de la ruta y el HTML se sirve con caché corta. Volver a la versión anterior es publicar otra vez esa versión, con los mismos controles | Lo que un buscador o un visitante ya copió no se retira |
+| T-27 | **La administración de Caddy expuesta** | La API de administración de Caddy no escucha fuera de su contenedor, y la carpeta de sitios la monta solo para leer | — |
 
 **Separaciones que se preservan**:
 - quien redacta (el modelo) no aprueba ni publica;
 - la llave del modelo solo vive en el Ejecutor;
 - la ruta pública del formulario solo inserta y no lee;
 - los contactos no salen al modelo;
-- aprobar, publicar, exportar y borrar un contacto son acciones de una persona.
+- aprobar, publicar, exportar y borrar un contacto son acciones de una persona;
+- quien publica no escribe fuera de la carpeta del dominio, y Caddy solo lee.
 
 ## Lo que se decidió al firmar
 
@@ -83,3 +104,5 @@ Se firmó con las cuatro recomendaciones del agente, tal cual. Cambiar una despu
 4. **No se guarda la IP** del visitante.
 
 Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-10
+
+Revisión 2 (la publicación). Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-10

@@ -192,6 +192,15 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   '/api/landing-pages/contactos/[inquilino]',
   '/api/landing-pages/contactos/[inquilino]/exporta',
   '/api/landing-pages/contactos/[inquilino]/[id]',
+  // La publicación (fase 9, tras la revisión 2 del C3 y la AISIA de la publicación): dominios del negocio (alta y
+  // verificación), lo publicado, la previa de una landing aprobada, publicar (la galería la vuelve a juzgar con el
+  // Supervisor y exige la huella aprobada) y despublicar. Mismo reenvío y mismo cierre: 503 sin LANDING_LABORATORIO_URL
+  // en producción. En el laboratorio se sirve en un Caddy local con certificados de prueba.
+  '/api/landing-pages/publicacion/[inquilino]',
+  '/api/landing-pages/publicacion/[inquilino]/dominios',
+  '/api/landing-pages/publicacion/[inquilino]/dominios/[dominio]/verifica',
+  '/api/landing-pages/publicacion/[inquilino]/[id]',
+  '/api/landing-pages/publicacion/[inquilino]/[id]/previa',
   // Recepción (goal capa-arbrain, producto sintético). RF-20: misma app y mismo puerto. Solo LEE: devuelve la lectura
   // de solo conteos que declara la composición (enteros por clave y enlaces sin consulta), validada con `validaResumen`
   // de la capa antes de salir; ningún texto. Sin sesión en el laboratorio; en la realidad la lee el job del VPS con un

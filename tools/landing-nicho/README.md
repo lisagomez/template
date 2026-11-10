@@ -59,10 +59,24 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
   de 12 meses corre sola. El subpath `./contactos` trae el puerto, el adaptador de archivo y los de la base: la recepción
   con el rol dedicado `lp_formulario`, que solo se construye con `LANDINGS_CAPTURA_REAL=1`, y el panel con la sesión.
   Ninguno usa `service_role`.
+- **Publica en un dominio propio, en el laboratorio** (fase 9, tras la revisión 2 del C3 y la AISIA de la publicación,
+  firmadas el 2026-11-10). Una persona pide publicar una versión aprobada en un dominio verificado del negocio y confirma
+  las promesas de la página; la galería (`servicios/publicacion.ts`) revisa lo que no deja publicar (`src/publicacion/
+  reglas.ts`: dominio de otro o sin verificar, la dirección que declara la página, nada POR CONFIRMAR, nada con
+  formulario sin aviso vigente, marca ficticia solo en `.test` o `.localhost`, ruta ocupada sin decir que se reemplaza),
+  vuelve a juzgar el paquete exacto con el Supervisor real y exige la huella aprobada. Entonces arma la **foto** del
+  dominio (cada página en su ruta, `robots.txt` y `sitemap.xml` del dominio) y cambia el enlace `actual` de un golpe.
+  Despublicar y volver a una versión anterior arman otra foto. Caddy (`caddy/Caddyfile.laboratorio`) sirve las fotos con
+  TLS bajo demanda que pregunta a `/caddy/permitido`: un dominio no registrado o sin verificar no recibe certificado. Un
+  dominio de prueba lo verifica una persona; uno real, su registro TXT. El subpath `./publicacion` trae el puerto, las
+  reglas, el armado del sitio, el adaptador de archivo y el de la base (rol dedicado `lp_publicador`, que solo se
+  construye con `LANDINGS_PUBLICACION_REAL=1`).
 
 ### Qué no hace
 
-- No publica. El resultado es un paquete aprobado que una persona sube al dominio que decida.
+- No publica en internet: en el laboratorio publica en un Caddy local con certificados de prueba. Internet espera un
+  servidor contratado, el dominio del negocio apuntado a él y que una persona lo declare (`LANDINGS_PUBLICACION_REAL=1`).
+  Una página con formulario espera además el aviso vigente.
 - No capta personas reales: eso espera el aviso de privacidad revisado por un abogado, una página publicada y una persona
   que lo declare (`LANDINGS_CAPTURA_REAL=1`).
 - No mide conversión: sin visitantes reales la conversión es desconocida.
@@ -168,3 +182,10 @@ PGlite actuando como cada rol: `lp_formulario` solo recibe y no lee nada, otro n
 consentimientos y las constancias no se editan, la purga a los 12 meses y el gate de la captura real.
 `evidencia/formulario-navegador.ts` lo recorre en Chromium con el Supervisor real (18 de 18 el 2026-11-10) y borra la
 landing que crea; los contactos de prueba los borra desde «Contactos».
+La publicación, en `pruebas/publicacion.ts`: cada motivo por el que no se publica, el sitio de un dominio (rutas, robots,
+sitemap, nada fuera de su carpeta, la foto que se cambia de un golpe y guarda tres), el registro de dominios y
+publicaciones, la galería por HTTP real (publicar, servir byte por byte, responder a Caddy, despublicar, verificar por
+TXT) y que Turno 25 no se publica sin gastar un juicio. La base, en `pruebas/publicacion-base.ts`, actuando como cada
+rol. `evidencia/publicacion-caddy.ts` lo recorre con un Caddy real en Docker y certificados de prueba (17 de 17 el
+2026-11-10): HTTPS con lo aprobado byte por byte, sin certificado para un dominio ajeno o sin verificar, Host distinto del
+certificado rechazado, reemplazar, volver a la versión 1 y despublicar.

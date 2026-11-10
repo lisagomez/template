@@ -3,7 +3,7 @@
   "nombre": "Nogal y Sal",
   "ficticia": true,
   "aprobada": true,
-  "dominio": "https://nogal-y-sal.invalid",
+  "dominio": "https://nogal-y-sal.test",
   "giro": "general",
   "funnel": { "perfil": "venta-por-whatsapp", "accion": "Cotiza por WhatsApp" },
   "voz": { "trato": "tu", "notas": "Cálida y de cocina: habla de comida y de horarios, no de soluciones. Sin emoji.", "nuncaUsa": ["soluciones", "experiencia gastronómica"] },

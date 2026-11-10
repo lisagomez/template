@@ -149,3 +149,63 @@ export interface RespuestaContactos {
   /** La versión del aviso vigente en el laboratorio; `null` si el negocio no tiene aviso y su página no lleva formulario. */
   readonly aviso: string | null;
 }
+
+/** Un dominio del negocio. Nace sin verificar: sin verificar no recibe certificado ni páginas. */
+export interface Dominio {
+  readonly hostname: string;
+  readonly inquilino: string;
+  readonly verificado: boolean;
+  readonly token: string;
+  readonly creado: string;
+  readonly verificadoEn: string | null;
+  /** `.test` o `.localhost`: se verifica a mano en el laboratorio. */
+  readonly prueba: boolean;
+  /** El registro TXT que prueba que el negocio controla un dominio real. */
+  readonly txt: { readonly nombre: string; readonly valor: string };
+}
+
+/** Qué versión de qué landing salió en qué dominio y ruta, quién, cuándo, con qué promesas, y cuándo se retiró. */
+export interface Publicacion {
+  readonly id: string;
+  readonly inquilino: string;
+  readonly dominio: string;
+  readonly ruta: string;
+  readonly landing: string;
+  readonly version: number;
+  readonly huella: string;
+  readonly promesas: readonly string[];
+  readonly autor: string;
+  readonly cuando: string;
+  readonly retiro: { readonly motivo: 'despublicada' | 'reemplazada'; readonly autor: string | null; readonly cuando: string } | null;
+  /** `https://<dominio><ruta>`. */
+  readonly url: string;
+}
+
+export interface RespuestaPublicacion {
+  readonly negocio: string;
+  readonly dominios: readonly Dominio[];
+  /** De la más reciente a la más vieja. */
+  readonly publicaciones: readonly Publicacion[];
+}
+
+/** Lo que hace falta para pedir la publicación de la última versión aprobada de una landing. */
+export interface PreviaPublicacion {
+  readonly version: number;
+  readonly ruta: string;
+  readonly canonica: string;
+  /** Las promesas de la página, tal como las dice: la persona confirma que siguen siendo ciertas. */
+  readonly promesas: readonly string[];
+  /** Cada dominio del negocio con lo que hoy impediría publicar ahí (sin contar lo que ya esté publicado en la ruta). */
+  readonly dominios: readonly { readonly dominio: string; readonly verificado: boolean; readonly prueba: boolean; readonly motivos: readonly string[] }[];
+}
+
+export interface PedidoPublicar {
+  readonly dominio: string;
+  readonly version: number;
+  readonly promesas: readonly string[];
+  readonly reemplaza: boolean;
+}
+
+export type ResultadoPublicar =
+  | { readonly ok: true; readonly url: string; readonly publicacion: Publicacion }
+  | { readonly ok: false; readonly error: string; readonly motivos: readonly string[] };

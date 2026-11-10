@@ -1,5 +1,7 @@
 /** Las llamadas del navegador a la ruta de la app. Un error llega con el motivo que dio el servidor. */
-import type { LandingCreada, Panel, Pedido, PedidoNuevo, PedidoPlantilla, RespuestaContactos } from './tipos';
+import type {
+  Dominio, LandingCreada, Panel, Pedido, PedidoNuevo, PedidoPlantilla, PedidoPublicar, PreviaPublicacion, Publicacion, RespuestaContactos, RespuestaPublicacion, ResultadoPublicar,
+} from './tipos';
 
 async function pide<T>(ruta: string, init?: RequestInit): Promise<T> {
   const r = await fetch(ruta, init);
@@ -39,4 +41,19 @@ export async function exportaContactos(inquilino: string): Promise<void> {
   a.click();
   a.remove();
   setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
+}
+
+const publicacion = (inquilino: string) => `/api/landing-pages/publicacion/${inquilino}`;
+export const leePublicacion = (inquilino: string) => pide<RespuestaPublicacion>(publicacion(inquilino));
+export const agregaDominio = (inquilino: string, hostname: string) => pide<Dominio>(`${publicacion(inquilino)}/dominios`, envio({ hostname }));
+export const verificaDominio = (inquilino: string, hostname: string) => pide<Dominio>(`${publicacion(inquilino)}/dominios/${hostname}/verifica`, { method: 'POST' });
+export const leePrevia = (inquilino: string, landing: string) => pide<PreviaPublicacion>(`${publicacion(inquilino)}/${landing}/previa`);
+export const despublica = (inquilino: string, id: string) => pide<{ publicacion: Publicacion }>(`${publicacion(inquilino)}/${id}`, { method: 'DELETE' });
+
+/** Publicar puede no pasar por razones que la persona tiene que ver una por una: vuelven como lista, no como error. */
+export async function publicaLanding(inquilino: string, landing: string, p: PedidoPublicar): Promise<ResultadoPublicar> {
+  const r = await fetch(`${publicacion(inquilino)}/${landing}`, envio(p));
+  const cuerpo = (await r.json().catch(() => null)) as { url?: string; publicacion?: Publicacion; error?: string; motivos?: string[] } | null;
+  if (r.ok && cuerpo?.url && cuerpo.publicacion) return { ok: true, url: cuerpo.url, publicacion: cuerpo.publicacion };
+  return { ok: false, error: cuerpo?.error ?? 'No se pudo publicar.', motivos: cuerpo?.motivos ?? [] };
 }

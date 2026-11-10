@@ -18,6 +18,9 @@ import type { FilaGaleria, Matriz } from './galeria.ts';
 import { AUTOR_LABORATORIO, creaEditor } from './editor.ts';
 import { creaPlantillas, type LandingPropia } from './plantillas.ts';
 import { creaContactos } from './contactos.ts';
+import { creaPublicacion } from './publicacion.ts';
+import { resolveTxt } from 'node:dns/promises';
+import { publicacionArchivo } from '../dist/publicacion/index.js';
 import { creaReescritor } from './reescritura.ts';
 import { creaRevisor } from './revision.ts';
 import { leeJson, responde } from './http.ts';
@@ -85,7 +88,10 @@ export interface Panel {
   /** La matriz guardada con el estado vivo del Orquestador y las páginas pedidas desde el panel. */
   actual(base: Matriz): Promise<Matriz>;
   atiende(req: IncomingMessage, res: ServerResponse, ruta: string, base: () => Matriz): Promise<void>;
-  /** La vista de laboratorio de una landing aprobada, con su formulario. Pública: no pasa por el candado del panel. */
+  /**
+   * Lo público, que no pasa por el candado del panel: la vista de laboratorio de una landing aprobada (con su formulario)
+   * y lo que pregunta Caddy antes de emitir un certificado.
+   */
   sitio(req: IncomingMessage, res: ServerResponse, ruta: string): Promise<boolean>;
 }
 
@@ -129,6 +135,10 @@ export function creaPanel(o: OpcionesPanel): Panel {
   };
   const plantillas = creaPlantillas({ almacen, negocios, marcaDe });
   const contactos = creaContactos({ almacen, negocios, repo: REPO, raiz: join(o.datos ?? DATOS, 'contactos'), puerto: Number(new URL(o.galeria).port) });
+  const publicacion = creaPublicacion({
+    almacen, negocios, repo: REPO, revisor, resuelveTxt: resolveTxt,
+    puerto: publicacionArchivo(join(o.datos ?? DATOS, 'publicacion')), sitios: join(o.datos ?? DATOS, 'sitios-publicados'),
+  });
   const hechas = new Map<string, FilaGaleria>();
   const fotos = new Map<string, Promise<void>>();
   const leidas = new Map<string, { tipo: 'opt-in' | 'sales'; diseno: Diseno }>();
@@ -299,12 +309,13 @@ export function creaPanel(o: OpcionesPanel): Panel {
     if (await plantillas.atiende(req, res, ruta)) return;
     if (await editor.atiende(req, res, ruta)) return;
     if (await contactos.atiende(req, res, ruta)) return;
+    if (await publicacion.atiende(req, res, ruta)) return;
     responde(res, 404, { error: 'no encontrado' });
   }
 
   return {
     actual,
-    sitio: (req, res, ruta) => contactos.sitio(req, res, ruta),
+    sitio: async (req, res, ruta) => (await contactos.sitio(req, res, ruta)) || publicacion.pregunta(req, res, ruta),
     async atiende(req, res, ruta, base) {
       if (!permitida(req.headers, o.galeria)) { responde(res, 403, { error: 'Solo la app de este laboratorio puede pedir aquí.' }); return; }
       try { await enruta(req, res, ruta, base); } catch (e) { responde(res, 502, { error: e instanceof Error ? e.message : String(e) }); }

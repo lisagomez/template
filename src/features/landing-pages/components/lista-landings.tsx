@@ -105,16 +105,21 @@ function Tarjeta({ p }: { p: PaginaLanding }) {
   );
 }
 
-/** Una liga por negocio a sus contactos: quienes llenaron el formulario de sus landings. */
-function LigasContactos({ negocios }: { negocios: readonly Negocio[] }) {
+interface PropsLigas { negocios: readonly Negocio[]; titulo: string; de: string; seccion: 'contactos' | 'publicacion' }
+
+/**
+ * Una liga por negocio a una de sus pantallas: sus contactos (quienes llenaron el formulario de sus landings) o su
+ * publicación (dominios y lo publicado en ellos).
+ */
+function LigasPorNegocio({ negocios, titulo, de, seccion }: PropsLigas) {
   return (
-    <nav aria-label="Contactos por negocio" className="min-w-0">
-      <h2 className="mb-1 hidden px-3 text-sm font-semibold xl:block">Contactos</h2>
+    <nav aria-label={`${titulo} por negocio`} className="min-w-0">
+      <h2 className="mb-1 hidden px-3 text-sm font-semibold xl:block">{titulo}</h2>
       <ul className="flex gap-1 overflow-x-auto pb-1 xl:flex-col xl:overflow-visible xl:pb-0">
         {negocios.map((n) => (
           <li key={n.slug} className="shrink-0">
-            <Link href={`/landing-pages/contactos/${n.slug}`} className="block whitespace-nowrap rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors duration-200 hover:bg-muted" data-prueba="contactos-negocio" data-negocio={n.slug}>
-              <span className="xl:hidden">Contactos de </span>{n.nombre}
+            <Link href={`/landing-pages/${seccion}/${n.slug}`} className="block whitespace-nowrap rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors duration-200 hover:bg-muted" data-prueba={`${seccion}-negocio`} data-negocio={n.slug}>
+              <span className="xl:hidden">{de} </span>{n.nombre}
             </Link>
           </li>
         ))}
@@ -152,10 +157,11 @@ function Paginas({ paginas, negociosConContactos }: { paginas: readonly PaginaLa
           <Filtro nombre="Todos" cuantas={paginas.filter(deCategoria).length} activo={negocio === null} alElegir={() => { setNegocio(null); }} />
           {negocios.map((n) => <Filtro key={n} nombre={n} cuantas={paginas.filter((p) => p.negocio === n && deCategoria(p)).length} activo={negocio === n} alElegir={() => { setNegocio(n); }} />)}
         </GrupoFiltros>
-        <LigasContactos negocios={negociosConContactos} />
+        <LigasPorNegocio negocios={negociosConContactos} titulo="Contactos" de="Contactos de" seccion="contactos" />
+        <LigasPorNegocio negocios={negociosConContactos} titulo="Publicación" de="Publicación de" seccion="publicacion" />
       </aside>
       <div className="min-w-0 space-y-4">
-        <p className="text-sm text-muted-foreground">Ninguna está publicada: se abren y se aprueban en la galería de esta máquina.</p>
+        <p className="text-sm text-muted-foreground">Ninguna está en internet: se abren, se aprueban y se publican en el laboratorio de esta máquina.</p>
         {visibles.length ? (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(12rem,100%),1fr))] gap-x-5 gap-y-8" data-prueba="cards">
             {visibles.map((p) => <Tarjeta key={`${p.inquilino}/${p.taskId}`} p={p} />)}

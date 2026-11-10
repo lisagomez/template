@@ -3,7 +3,7 @@
   "nombre": "Sonrisa Norte",
   "ficticia": true,
   "aprobada": true,
-  "dominio": "https://sonrisa-norte.invalid",
+  "dominio": "https://sonrisa-norte.test",
   "giro": "salud",
   "funnel": { "perfil": "clinica-con-citas", "accion": "Pide tu cita" },
   "voz": { "trato": "usted", "notas": "Serena y sin alarma. Sin emoji.", "nuncaUsa": [] },

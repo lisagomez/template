@@ -3,7 +3,7 @@
   "nombre": "Faro Textil",
   "ficticia": true,
   "aprobada": true,
-  "dominio": "https://faro-textil.invalid",
+  "dominio": "https://faro-textil.test",
   "giro": "general",
   "funnel": { "perfil": "consultivo-b2b", "accion": "Pide tu muestra" },
   "voz": { "trato": "tu", "notas": "Directa y de taller: habla de tallas, tela y bordado. Sin emoji.", "nuncaUsa": ["soluciones integrales"] },

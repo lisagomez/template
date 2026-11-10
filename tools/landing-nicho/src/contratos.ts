@@ -98,8 +98,12 @@ export const esquemaInquilino = z.strictObject({
   cifrasDeEjemplo: z.array(z.string()).default([]),
   precio: z.strictObject({ confirmado: z.boolean(), texto: z.string(), minMxn: z.number().nullable(), maxMxn: z.number().nullable(), conImpuestos: z.boolean() }).nullable().default(null),
   destino: esquemaDestino,
-  /** `version` es la del aviso que acepta quien marca la casilla: sin ella la página no lleva formulario. */
-  privacidad: z.strictObject({ responsable: z.string(), finalidad: z.string(), avisoUrl: z.string().nullable(), version: z.string().min(1).nullable().default(null) }),
+  /**
+   * `version` es la del aviso que acepta quien marca la casilla: sin ella la página no lleva formulario. `vigente` lo
+   * declara una persona cuando el aviso ya lo revisó un abogado con los datos reales: sin eso, una página con formulario
+   * no se publica (C3 T-22).
+   */
+  privacidad: z.strictObject({ responsable: z.string(), finalidad: z.string(), avisoUrl: z.string().nullable(), version: z.string().min(1).nullable().default(null), vigente: z.boolean().default(false) }),
   clasificacion: z.strictObject({ eje_dei: z.enum(['investigacion', 'desarrollo', 'operacion']), vendible: z.boolean() }),
   /** Datos públicos del negocio que sí pueden salir en una página. */
   contactoPublico: z.array(z.string()).default([]),
