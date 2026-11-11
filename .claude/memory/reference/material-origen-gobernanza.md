@@ -1,5 +1,7 @@
 # Dónde vive el material de origen de la gobernanza
 
+**Al día al:** 2026-08-27
+
 **Ruta:** `/home/gsore/code/a2aboths/businessos/gobernanza/` (proyecto Hermes OS, 9 docs)
 
 > **Disponible en esta máquina** (medido 2026-08-27): la ruta existe y lleva los 9 docs. Se

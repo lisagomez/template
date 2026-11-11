@@ -6007,6 +6007,72 @@ cambia entre periodos; la trayectoria lleva errores por herramienta; y **dos apr
   - `npm run validate`, después del commit y en worktree con `npm ci` real.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-03
 
+### 2026-11-10 — una sola memoria: el índice del proyecto se importa en cada sesión, la memoria automática se consolida en el repo y se apaga, y `revisa:memoria` entra en `validate` — radio: sistema (lo que se carga en cada sesión: `CLAUDE.md`, `settings.json`, `opencode.json`; skill `memory-manager`; presupuesto de contexto; padrón de gates)
+
+- **Qué cambia** (rama `memoria/una-sola`, sobre `main` `e399747`):
+  1. **La memoria automática de Claude Code se consolida en `.claude/memory/`**: sus 50 notas pasan a 54 notas del
+     proyecto, nuevas o como sección de la nota del mismo tema (11 temas estaban repetidos en las dos). Nada se borra:
+     cada nota conserva su texto y la línea que tenía en su índice. 22 notas de goals cerrados van a
+     `MEMORY-archivo.md`, que no se importa; `MEMORY.md` lo nombra en una línea.
+  2. **`CLAUDE.md` importa `@.claude/memory/MEMORY.md`.** Hasta hoy nada lo importaba: ninguna sesión lo leía, aunque
+     el presupuesto lo contaba como «siempre» y el skill decía «se carga al inicio». `opencode.json` lo agrega a sus
+     `instructions`. Gemini sigue con el puntero que ya le pone `sincroniza-gemini.mjs`.
+  3. **`settings.json`: `autoMemoryEnabled: false`**, el Paso 1 del skill `memory-manager` que nunca se ejecutó. Con
+     eso Claude Code deja de leer y de escribir `~/.claude/projects/<proyecto>/memory/` en este repo (la carpeta queda
+     intacta en la máquina).
+  4. **Presupuesto de contexto**: `MEMORY.md` 800 → 1300 y el total 12000 → 12500. El índice se mide aparte y no
+     dentro de `CLAUDE.md` expandido (`lee-instrucciones.mjs`, parámetro `aparte`), para no contarlo dos veces.
+  5. **Gate nuevo `revisa:memoria`** (`validate`, activo): rojo si una nota no está en ningún índice, si un enlace
+     está roto, si falta `**Al día al:**` o si una línea del índice pasa de 200 caracteres; aviso, sin rojo, si una
+     nota del índice lleva más de 30 días sin ponerse al día o cita una caducidad pasada. 8 siembras.
+  6. **Skill `memory-manager`**: el import (Paso 3b), `MEMORY-archivo.md`, la fecha `**Al día al:**`, ganchos de 200
+     caracteres como máximo, «nada se borra: se consolida», nombres que no empiezan por `readme`, y nunca secretos ni
+     casos-trampa (la memoria entra en la sesión fría de la capa B).
+  7. **Auto-blindaje**: una entrada en `.claude/rules/aprendizajes-gobernanza.md` (2625 de 4000 tokens). `README.md`
+     declara el gate; inventario (`TPL-doctrina` cubre el script) y CI regenerados.
+- **Motivo**: el análisis del 2026-11-10, a pedido del laboratorio («¿conviene usar índices?»). Había dos memorias
+  para el mismo proyecto y funcionaban al revés de lo diseñado: la automática cargaba un índice de ~4605 tokens en cada
+  sesión sin que el gate lo midiera, y la del proyecto tenía tope y gate pero nadie la cargaba. Lo pagado de verdad en
+  cada sesión era ~16080 tokens (11479 medidos + 4605); con este cambio, 11772, todos medidos. Había notas viejas
+  (un token con caducidad pasada, firmas de Soporte SAP dadas por pendientes, el repo dado por privado cuando estaba
+  público): quedan corregidas con su fecha o marcadas por el gate.
+- **Contra lo propuesto antes**: la propuesta del 2026-10-25 (`docs/goals/capa-arbrain-propuestas/global/memory-manager.md`,
+  sin aplicar) recomendaba lo contrario, que las dos memorias convivieran y quitar el Paso 1. El laboratorio decidió
+  el 2026-11-10 una sola memoria, tras ver las cifras de arriba. Lo que esa propuesta traía de Arbrain sin depender de
+  su hook (ganchos con tope, «nada se borra», nunca secretos) entra aquí; el índice en capas con hook, no.
+- **Lo que decide el laboratorio al firmar**:
+  1. apagar la memoria automática en este repo (lo que el agente aprenda se guarda en `.claude/memory/`, con diff);
+  2. que el índice entre en cada sesión, también en opencode (+1054 tokens en sus sesiones, que el gate no mide) y en
+     las sesiones frías de la capa B;
+  3. los topes nuevos: 1300 para el índice y 12500 para el total;
+  4. el gate `revisa:memoria` en `validate`, con avisos que no ponen rojo;
+  5. «capa A basta» o la capa B en sesión limpia.
+- **Lo que esta entrada NO aprueba**: borrar la carpeta de la memoria automática, apagarla en otros proyectos o en la
+  configuración global, el índice en capas de Arbrain con su hook, ni volver a verificar una por una las 18 notas que
+  el gate avisa como viejas (se ponen al día cuando se toquen).
+- **Salida del perímetro (C4)**: ninguna. Las notas ya estaban en esta máquina; pasan al repo, privado desde el
+  2026-11-10. Se revisaron sin secretos ni identificadores de caso.
+- **Gate aplicado**: las casillas vacías son del laboratorio.
+  - diff revisado ☑ — `git diff main...memoria/una-sola`: 15 archivos de sistema (201 líneas más y 22 menos) y 56 de
+    memoria (2050 más y 21 menos), enseñado antes de pedir la firma;
+  - regresión capa A ☑ — `C2 capa A (contratos): 172/172 en verde`, con los 30 skills;
+  - `npm run validate` ☑ — en worktree con `npm ci` real, sobre el árbol `b4d4e9412a61`: **37/37 gates activos, 12
+    inactivos declarados, 0 rojos** (la primera corrida cazó una nota llamada `readme-*.md` que `revisa:readmes` tomó por
+    un README; se renombró). Se repite tras el commit de la firma;
+  - `verify:gobernanza` ☑ — 172/172, con los archivos nuevos dentro de `git ls-files`;
+  - `verifica:gates` ☑ — 12 comprobaciones; `verifica:inventario` ☑ — 318 unidades;
+  - `mide:contexto` ☑ — índice 1054 de 1300, total 11772 de 12500;
+  - `revisa:memoria` ☑ — 8 de 8 siembras; 54 notas, 32 en el índice, 0 rojos, 18 avisos;
+  - capa B: no la corre el agente. Cambia lo que se carga en cada sesión y un skill. Decide el laboratorio: «capa A
+    basta» o corrida en sesión limpia ☑;
+  - aprobación humana ☑;
+  - pineo ☑ — sin modelo ni dependencias nuevas.
+- **Regresión** (cómo se corre):
+  - `npm run revisa:memoria` y `npm run mide:contexto`;
+  - `npm run verify:gobernanza`, `npm run regresion` y `npm run regresion -- --trampa` (este último no lo corre el agente);
+  - `npm run validate`, después del commit y en worktree con `npm ci` real.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-10
+
 ### 2026-11-10 — landing-nicho: `formulario_con_aviso` exige la casilla del aviso y `campos_minimos` exime solo la casilla y el campo trampa — radio: herramienta (dos chequeos infirmables del Supervisor de `tools/landing-nicho`, rama `landing/editor-visual`), sin modelo, prompt, skill ni `gates.json`
 
 - **Cambio** (rama `landing/editor-visual`, con el commit de la fase 8 del PRP-014): `tools/landing-nicho/src/chequeos/forma.ts`.

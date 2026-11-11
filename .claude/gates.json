@@ -111,6 +111,17 @@
       "_nota": "ALTA del 2026-09-30. El skill `readme` se firmó el 2026-09-29 (PR #181) sin su gate: el contrato product first dependía de que alguien corriera el auditor. Fuera de `predeploy` a propósito: un README no cambia lo que se despliega. Las carpetas de producto sin README se listan como pendientes y NO ponen el gate en rojo; lo rojo es un README no conforme o sin clasificar."
     },
     {
+      "nombre": "revisa:memoria",
+      "runner": "comando",
+      "comando": "npm run revisa:memoria",
+      "guarda": "la memoria del proyecto (`.claude/memory/`), cuyo índice se importa en cada sesión: que toda nota esté en `MEMORY.md` o en `MEMORY-archivo.md`, que ningún enlace de los índices esté roto, que cada nota diga `**Al día al:**` y que ninguna línea del índice pase de 200 caracteres",
+      "evidencia": "8 siembras cazadas antes de revisar; luego, nota por nota, los rojos y los avisos (notas del índice con más de 30 días sin ponerse al día y fechas de caducidad pasadas); exit 1 si hay algún rojo",
+      "perfiles": ["validate"],
+      "activo": true,
+      "timeout_s": 60,
+      "_nota": "ALTA del 2026-11-10, con el CDC «una sola memoria» (a firmar). Los avisos no ponen rojo a propósito: el tiempo solo no rompe nada, y un gate que se pone rojo por el calendario se termina apagando. Fuera de `predeploy`: la memoria no cambia lo que se despliega."
+    },
+    {
       "nombre": "revisa:interfaz",
       "runner": "comando",
       "comando": "npm run revisa:interfaz",

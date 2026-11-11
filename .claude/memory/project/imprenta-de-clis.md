@@ -1,5 +1,7 @@
 # La imprenta de CLIs — tercera palanca de eficiencia
 
+**Al día al:** 2026-08-27
+
 **Estado (2026-08-25):** medido y cableado. Manifiesto, auditor, medición, skill `cli-audit`
 y reglas inline. Ver `docs/SDD-imprenta-de-clis.md`.
 
