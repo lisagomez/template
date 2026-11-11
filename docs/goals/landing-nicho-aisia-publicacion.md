@@ -1,6 +1,6 @@
 # AISIA — Publicar las landings en un dominio propio
 
-> Fecha: 2026-11-10 · Estado: **con la firma del laboratorio (2026-11-10)** · Revisión: antes de publicar en internet, al vender la marca
+> Fecha: 2026-11-10 · Estado: **con la firma del laboratorio (2026-11-10)**; la publicación, **construida en el laboratorio** el mismo día (fase 9) · Revisión: antes de publicar en internet, al vender la marca
 > blanca, al publicar un giro regulado o tras un incidente.
 >
 > Control **C4**, sobre la plantilla `.claude/gobernanza/plantillas/aisia.md`. PRP-014, fase 9. Hermano: la revisión 2

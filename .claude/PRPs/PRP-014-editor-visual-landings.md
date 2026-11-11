@@ -1,6 +1,9 @@
 # PRP-014: Editor visual de landings
 
-> **Estado**: APROBADO (2026-11-08, con bloques + ajustes de diseño + sección libre + guardar como bloque) → EN PROGRESO
+> **Estado**: **COMPLETADO EN EL LABORATORIO** (2026-11-10). Aprobado el 2026-11-08 (con bloques + ajustes de diseño + sección
+> libre + guardar como bloque); las 10 fases están cerradas en la rama, **sin PR a `main`**. Abierto: el criterio de los
+> 10 minutos con una persona, que mide el laboratorio. Captar contactos reales espera el aviso vigente; publicar en internet,
+> el servidor, el dominio y `LANDINGS_PUBLICACION_REAL=1`.
 > **Fecha**: 2026-11-08
 > **Proyecto**: template · rama `landing/editor-visual` (sobre `landing/trio-nicho`)
 > **Origen**: investigación de ClickFunnels (2026-11-08) + PRP-001 del repo `analisis`, aprobado allá y movido aquí.

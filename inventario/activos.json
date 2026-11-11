@@ -268,7 +268,7 @@
   },
   {
    "id": "TPL-landing-nicho",
-   "nombre": "Landings de nicho a conversion para marca blanca: etapas de funnel adaptadas, resolutor de marca con reglas duras, copy de un modelo atado a promesas aprobadas, render estatico y 27 chequeos del Supervisor sobre el paquete renderizado (0.1.0)",
+   "nombre": "Landings de nicho a conversion para marca blanca: etapas de funnel adaptadas, resolutor de marca con reglas duras, copy de un modelo atado a promesas aprobadas, render estatico, 27 chequeos del Supervisor sobre el paquete renderizado, nucleo del editor, contactos del formulario y publicacion por fotos detras de Caddy (0.1.0)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
    "ubicacion": "tools/landing-nicho", "responsable": "dep-sw",
    "origen": ["docs/goals/landing-nicho.md"],
@@ -276,7 +276,7 @@
   },
   {
    "id": "TPL-feature-landing-pages",
-   "nombre": "Vista de landing pages en el panel (/landing-pages): la lista por negocio con su estado y el alta que conversa con el Orquestador del departamento de landings, por la galeria local, y el almacen de landings editables en Supabase (tablas lp_* con RLS por membresia, sin service_role; PRP-014); nada se publica",
+   "nombre": "Landing pages en el panel (/landing-pages): la lista por negocio con su estado, el alta que conversa con el Orquestador del departamento de landings por la galeria local, el editor visual (secciones, diseno, revision y aprobacion por huella, IA por seccion y plantillas), Contactos y Publicacion, y el almacen en Supabase (tablas lp_* con RLS por membresia, sin service_role; PRP-014); publica solo en el laboratorio",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
    "ubicacion": "src/features/landing-pages", "responsable": "dep-sw",
    "origen": ["docs/goals/landing-nicho.md", ".claude/PRPs/PRP-014-editor-visual-landings.md"],

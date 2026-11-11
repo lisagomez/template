@@ -117,8 +117,12 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
 
 ## Estado
 
-> **Estado: corrida 1 del goal `landing-nicho`, en espera del veredicto del laboratorio (2026-11-05).** Solo marcas ficticias y
-> Turno 25. Nada publicado. Las reglas, el prompt y el modelo son superficie de CDC, sin firmar: su borrador es de la corrida 2.
+> **Estado: el editor de landings, completo en el laboratorio (PRP-014, 10 fases, 2026-11-10).** La corrida 1 del goal
+> `landing-nicho` sigue en espera del veredicto del laboratorio (2026-11-05). Solo marcas ficticias y Turno 25, y nada publicado
+> en internet: el formulario no capta personas reales hasta que el aviso de privacidad esté vigente, la página esté publicada
+> y una persona declare `LANDINGS_CAPTURA_REAL=1`; la publicación sale solo a dominios de prueba hasta tener servidor, dominio
+> y `LANDINGS_PUBLICACION_REAL=1`. Las reglas, el prompt y el modelo son superficie de CDC: el de los dos chequeos del
+> formulario se firmó el 2026-11-10, y el resto sigue en borrador para la corrida 2.
 
 ## Uso
 

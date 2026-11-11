@@ -1,6 +1,6 @@
 # Modelo de amenazas (C3) — Editor de landings, formulario y publicación
 
-> Fecha: 2026-11-09 · Estado: **con la firma del laboratorio (2026-11-10)** · Plantilla `.claude/gobernanza/plantillas/modelo-amenazas.md`.
+> Fecha: 2026-11-09 · Estado: **con la firma del laboratorio (2026-11-10)**; el formulario y la publicación, **construidos en el laboratorio** el mismo día (PRP-014, fases 8 y 9) · Plantilla `.claude/gobernanza/plantillas/modelo-amenazas.md`.
 > PRP-014 (`.claude/PRPs/PRP-014-editor-visual-landings.md`), fase 8. Hermana: la AISIA (`docs/goals/landing-nicho-aisia.md`).
 > **Alcance**: el editor (fases 1 a 7, construido, solo laboratorio), el formulario y los contactos (fase 8, **se construye
 > después de esta firma**) y la publicación (fase 9, anticipada aquí; su gate pide revisar este documento).

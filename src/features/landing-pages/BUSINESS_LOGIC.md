@@ -138,7 +138,7 @@ Sin pérdida → no se respalda · Con trabajo → respaldo normal · **No** →
 
 **Métrica principal del editor** (criterio del PRP-014, aprobado el 2026-11-08): una persona sin conocimientos técnicos
 ajusta una landing de Turno 25 (texto, orden de bloques, diseño) y la deja aprobada **en menos de 10 minutos**. **No medido
-todavía:** se mide con una persona en la validación final del PRP (fase 10).
+todavía:** la fase 10 cerró la validación automática el 2026-11-10 y deja esta medición al laboratorio, con una persona.
 
 **Métrica de negocio:** la conversión por nicho × etapa. Es **desconocida**: sin visitantes reales no hay conversión que
 medir. Medirla es la corrida 2 del goal, que espera el veredicto del laboratorio sobre la parada. **Meta: se fija después de

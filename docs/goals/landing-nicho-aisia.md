@@ -1,6 +1,6 @@
 # AISIA — Formulario y contactos de las landings
 
-> Fecha: 2026-11-09 · Estado: **con la firma del laboratorio (2026-11-10)** · Revisión: antes del primer contacto real, al agregar una
+> Fecha: 2026-11-09 · Estado: **con la firma del laboratorio (2026-11-10)**; el formulario, **construido en el laboratorio** el mismo día (fase 8) · Revisión: antes del primer contacto real, al agregar una
 > finalidad (boletín, publicidad), al mandar correos a los contactos, al vender la marca blanca o tras un incidente.
 >
 > Control **C4**, sobre la plantilla `.claude/gobernanza/plantillas/aisia.md`. PRP-014, fase 8. Hermano: el modelo de
