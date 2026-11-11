@@ -13,7 +13,7 @@ Template **production-ready** para crear aplicaciones SaaS modernas con desarrol
 - Next.js 16 (App Router) + TypeScript
 - Supabase (Database + Auth)
 - Tailwind CSS + shadcn/ui
-- 31 Skills de Claude Code (V4 Skills 2.0)
+- 32 Skills de Claude Code (V4 Skills 2.0)
 - Arquitectura Feature-First optimizada para IA
 - Auto port detection (3000-3006)
 - Capa de gobernanza agentica: 7 controles cableados y auto-verificados
@@ -142,7 +142,7 @@ npm run verifica:generados  # lo generado lleva banner ALTO y coincide con su fu
 > V4 migra TODO a Skills 2.0. Hot reload, auto-discovery, zero config.
 > Cada skill es una carpeta con `SKILL.md` (frontmatter YAML + instrucciones).
 
-Los 31 skills son invocables con `/nombre` y activables por Claude segun
+Los 32 skills son invocables con `/nombre` y activables por Claude segun
 el `description` de su frontmatter.
 
 | Skill | Comando | Descripcion |
@@ -174,6 +174,7 @@ el `description` de su frontmatter.
 | `google-workspace` | `/google-workspace` | Gmail + Calendar via gog CLI |
 | `update-sf` | `/update-sf` | Actualizar a ultima version |
 | `actualizar-capa` | `/actualizar-capa` | Seguir a Arbrain en la capa (se detiene en el CDC) |
+| `actualizar-a2a` | `/actualizar-a2a` | A2A al día: SDK y protocolo (se detiene en el CDC) |
 | `eject-sf` | `/eject-sf` | Remover SaaS Factory del proyecto (DESTRUCTIVO) |
 
 ### Crear un Nuevo Skill
@@ -346,7 +347,7 @@ Sistemas de diseno visuales en `.claude/design-systems/`.
 
 ```
 .claude/
-├── skills/                    # Skills 2.0 (V4) - 31 skills
+├── skills/                    # Skills 2.0 (V4) - 32 skills
 │   ├── new-app/                 # Entrevista de negocio → BUSINESS_LOGIC.md
 │   ├── add-login/               # Auth completo Supabase: login, signup, password reset, profiles, RLS
 │   ├── add-payments/            # Pagos con Polar (MoR): checkout, webhooks, suscripciones
@@ -367,6 +368,7 @@ Sistemas de diseno visuales en `.claude/design-systems/`.
 │   ├── skill-creator/           # Crear nuevos skills
 │   ├── update-sf/               # Actualizar a ultima version
 │   ├── actualizar-capa/         # Seguir a Arbrain en la capa (se detiene en el CDC)
+│   ├── actualizar-a2a/          # A2A al día: SDK y protocolo (se detiene en el CDC)
 │   └── eject-sf/                # Remover SaaS Factory del proyecto (DESTRUCTIVO)
 │
 ├── gobernanza/                # Capa de gobernanza agentica (C1-C7)
