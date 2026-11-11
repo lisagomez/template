@@ -15,5 +15,8 @@ Lo especifico de este arnes, y solo eso:
   arquitectura, flujos, QA). Lo que obliga sigue inline en `AGENTS.md`.
 - **Gobernanza**: `npm run validate` encadena typecheck, lint, build, verificador, regresion,
   auditoria de credenciales y presupuesto de contexto.
-- **Memoria automatica**: vive fuera del repo, en `~/.claude/projects/<proyecto>/memory/`.
-  La memoria **del proyecto**, la que viaja con el codigo, es `.claude/memory/`.
+- **Memoria**: una sola, la del proyecto (`.claude/memory/`); su indice se importa abajo y lo cerrado
+  queda en `MEMORY-archivo.md`. La automatica esta apagada (CDC del 2026-11-10). Entra en la sesion fria
+  de la capa B: ningun caso-trampa en ella. La guarda `npm run revisa:memoria`.
+
+@.claude/memory/MEMORY.md

@@ -70,9 +70,12 @@ try {
 // import se carga en contexto igual que si estuviera pegado. Medir el archivo sin expandir
 // reportaria una caida de ~6700 tokens que NO existe — un ahorro inventado es peor que no
 // medir nada.
+// Lo que el presupuesto ya mide aparte (la memoria del proyecto, que `CLAUDE.md` importa desde el
+// 2026-11-10) no se cuenta dos veces: dentro de quien lo importa queda como su linea `@ruta`.
 const INSTRUCCIONES = new Set(['CLAUDE.md', 'GEMINI.md', 'AGENTS.md']);
+const aparte = (p) => new Set((cfg.niveles?.siempre?.archivos ?? []).filter((a) => a !== p).map((a) => resolve(ruta(a))));
 const lee = (p) => (INSTRUCCIONES.has(p)
-  ? leeConImports(ruta(p))
+  ? leeConImports(ruta(p), 0, aparte(p))
   : existsSync(ruta(p)) ? readFileSync(ruta(p), 'utf8') : null);
 const filas = [];
 const excesos = [];

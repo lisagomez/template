@@ -1,5 +1,7 @@
 # Protocolo de specs (SDD) — estado
 
+**Al día al:** 2026-09-27
+
 **Alta:** 2026-08-30, CDC firmado por lisagomez. **Skill:** `/spec-generator`
 (`.claude/skills/spec-generator/`, con `spec-template.md` propio y enlace vivo en
 `.opencode/skill/`). **Specs:** `.claude/specs/NNN-<nombre>/{spec,plan,tareas}.md`.

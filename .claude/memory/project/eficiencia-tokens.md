@@ -1,5 +1,7 @@
 # Eficiencia de tokens y frescura de versiones — estado
 
+**Al día al:** 2026-09-27
+
 **Spec:** `.claude/specs/002-eficiencia-tokens/spec.md` (compilado por `/goal-compiler`,
 2026-08-23) · **Estado:** los cinco incrementos construidos y con CDC firmado; queda el
 punto 7 de su Definicion de Hecho

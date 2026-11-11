@@ -14,7 +14,9 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 # Memory Manager — Memoria Persistente por Proyecto
 
 > La memoria vive en `.claude/memory/` DENTRO del repo. Versionada en git. El usuario tiene control total.
-> Auto-memory de Claude Code esta DESACTIVADO. Esta skill es el unico mecanismo de memoria.
+> Auto-memory de Claude Code esta DESACTIVADO (`autoMemoryEnabled: false`) y `CLAUDE.md` importa el indice: esta
+> skill es el unico mecanismo de memoria. En este template quedo asi el 2026-11-10 (CDC «una sola memoria»): la
+> automatica se consolido aqui, nota por nota, sin borrar ninguna.
 
 ---
 
@@ -72,6 +74,12 @@ Crear `.claude/memory/MEMORY.md` con el template base si no existe:
 (vacio)
 ```
 
+### Paso 3b: Importar el indice
+
+Agregar `@.claude/memory/MEMORY.md` al final de `CLAUDE.md`. Sin el import, el indice no entra en ninguna sesion y
+la memoria solo existe cuando alguien la pide: en este template paso desde el principio hasta el 2026-11-10. Es un
+CDC (cambia lo que se paga en cada sesion): diff, presupuesto de contexto y firma.
+
 ### Paso 4: Confirmar al usuario
 
 Informar: "Memoria persistente activada. Auto-memory de Claude Code deshabilitada. Tu proyecto ahora guarda conocimiento en `.claude/memory/`, versionado con git."
@@ -82,14 +90,16 @@ Informar: "Memoria persistente activada. Auto-memory de Claude Code deshabilitad
 
 ```
 .claude/memory/
-├── MEMORY.md              <- Indice (max 200 lineas, se carga al inicio)
+├── MEMORY.md              <- Indice (se importa en CLAUDE.md: entra en CADA sesion; tope en presupuesto-contexto.json)
+├── MEMORY-archivo.md      <- Indice de lo cerrado (NO se importa; MEMORY.md lo nombra en una linea)
 ├── user/                  <- Sobre el usuario/equipo (preferencias, como trabajan)
 ├── feedback/              <- Correcciones del usuario (que hacer/no hacer y POR QUE)
 ├── project/               <- Estado de iniciativas en curso (fechas absolutas)
 └── reference/             <- Donde encontrar cosas, patrones descubiertos, soluciones
 ```
 
-La carpeta ES el tipo. No se usa frontmatter en los archivos de memoria.
+La carpeta ES el tipo. No se usa frontmatter en los archivos de memoria. Toda nota lleva, debajo del titulo,
+`**Al dia al:** AAAA-MM-DD` (la ultima vez que se puso al dia), y `npm run revisa:memoria` lo exige.
 
 ---
 
@@ -153,13 +163,19 @@ Crear el archivo en la carpeta correcta segun el tipo:
 | `project/` | Estado de iniciativas en curso (con fechas absolutas, no relativas) |
 | `reference/` | Donde encontrar cosas, patrones, soluciones a problemas recurrentes |
 
-Formato: Markdown plano. Sin frontmatter. Empieza con `# Titulo`.
+Formato: Markdown plano. Sin frontmatter. Empieza con `# Titulo` y, debajo, `**Al día al:** AAAA-MM-DD`. Al
+actualizar una nota, actualizar esa fecha; si solo se corrige una parte, dejar la fecha y anotar la correccion
+fechada (la fecha dice cuando se verifico TODO, no cuando se toco).
+El nombre del archivo nunca empieza por `readme`: `revisa:readmes` lo toma por el README de un producto.
 
 ### Paso 3: Actualizar el indice MEMORY.md
 
-Agregar una linea al indice con link al archivo y descripcion de 1 linea.
-Mantener MEMORY.md bajo 200 lineas.
-Organizar por tema, no cronologicamente.
+Agregar una linea al indice con link al archivo y un gancho corto: de que trata y cuando abrirla (200
+caracteres como maximo; el detalle, las fechas y los numeros de PR van en la nota). Cada token del indice se paga
+en cada sesion. Organizar por tema, no cronologicamente.
+
+Cuando un tema se cierra (goal mergeado, decision tomada, nada abierto que dependa de la memoria), su linea pasa
+de `MEMORY.md` a `MEMORY-archivo.md`. Si se reabre, vuelve. Nada se borra: se consolida.
 
 ### Paso 4: Informar al usuario
 
@@ -175,4 +191,10 @@ Si el usuario revierte el cambio, respetar sin discutir.
 3. **Un archivo por tema.** No mezclar. Si crece mucho, dividir.
 4. **El usuario es el dueno.** El puede borrar, editar, revertir cualquier memoria. Tu no borras sin que lo pida.
 5. **Sin duplicados con CLAUDE.md.** Si algo ya esta en el CLAUDE.md principal, no repetirlo en memoria.
+   Tampoco dos notas del mismo tema: se funden en una.
 6. **Honestidad sobre limites.** Si no tienes algo en memoria, dilo. No inventes.
+7. **Nunca secretos ni casos-trampa.** Ni llaves, tokens o contraseñas, ni nada que nombre o señale un caso del
+   corpus de la capa B: esta memoria se carga tambien en sus sesiones frias.
+8. **La revisa `npm run revisa:memoria`.** Rojo si una nota no esta en ningun indice, si un enlace esta roto, si
+   falta la fecha o si una linea del indice pasa de 200 caracteres. Aviso (no rojo) si una nota del indice lleva
+   mas de 30 dias sin ponerse al dia o cita una fecha de caducidad ya pasada.

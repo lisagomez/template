@@ -1,5 +1,7 @@
 # Turno 25, el banco de motores y las fechas de Ágora — en qué quedamos
 
+**Al día al:** 2026-11-04
+
 **En `main` desde el 2026-11-03**: #293 (pruebas de Ágora), #294 (marca, banco, revisores y skills) y #295 (dos
 arreglos de gobernanza). Lo construido está en el código, en `docs/goals/gradio-marca-turno25-reporte.md` y en la
 bitácora; aquí vive lo que el código no dice.
@@ -25,3 +27,39 @@ bitácora; aquí vive lo que el código no dice.
   sobre PostgreSQL real, muestra en 0 el gasto del mes desde noviembre.
 - **El banco:** llevar la señal de cancelar al propio extractor (hoy el banco la inyecta por `ejecuta`). Y no cierra a
   quien falsea Host y `x-forwarded-for` desde la red: esa barrera es la red (nota C3, en la entrada de la bitácora).
+
+## Turno 25: marca y banco de motores
+
+> Venía de la memoria automática (al día al 2026-11-04). Su línea del índice decía: 03/11: todo MERGEADO (#293 Ágora, #294 marca y banco, #295 gobernanza, #296 memoria del proyecto), CDC con capa A basta; reloj de pruebas de Ágora en #297 (04/11); abierto: v1.1 de la marca
+
+El goal `docs/goals/gradio-marca-turno25.md` (lanzado el 2026-11-02) quedó en `main` el **2026-11-03** en tres PR,
+todos con CDC firmado por el laboratorio cuando tocaba, validate local completo y CI en verde:
+
+- **#293** (`b090955`): `agora/gasto-del-mes`. `main` estaba en rojo desde el 1/11: tres pruebas de Ágora atadas al
+  reloj (la siembra tiene el gasto fijo en octubre, `HOY_DEL_PROTOTIPO`, y la serie de tipos de cambio termina el 28/10).
+  Arreglo solo en pruebas: `gastaHoy` y `tipoDeCambioDeHoy` en `tools/agora/pruebas/_marco.ts`. Ver [agora-a2a-goal](../project/agora-a2a.md).
+- **#294** (`741abd9`): la marca Turno 25 (tokens → shadcn, generador con `--comprueba`), el banco de motores
+  (`tools/banco-motores` + `/laboratorio-banco`, cerrado fuera del laboratorio y de esta máquina, cancelar mata a
+  Tesseract), `revisa:interfaz` y `revisa:voz` en `validate`, y doce skills de terceros (dos cargados, diez en
+  `.claude/estante/`). CDC firmado con «capa A basta» (`cdcae6f`).
+- **#295** (`3039b5f`): dos hallazgos de gobernanza de la firma del #294, CDC firmado con «capa A basta»: el cierre de
+  `regresion -- --trampa` ya no dice «promovible» (no ejecuta casos) y la 6b lee `**Gate aplicado** (…):`. El
+  laboratorio lo mergeó con el CI aún corriendo; el árbol era el validado en local, y el CI salió en verde después.
+
+Lo mismo quedó en la memoria del proyecto (`.claude/memory/project/turno25-marca-y-banco.md` y el primer
+`feedback/firmar-un-cdc.md`), mergeado en **#296** el 2026-11-04 (`f5dab2e`; el índice cabe en 797 de 800 tokens).
+
+Worktrees, ramas locales y temporales de `~/` (propuestas, enlace a la bitácora, cuerpos de PR) borrados.
+
+**Why:** lo que sigue abierto es decisión del laboratorio, no trabajo pendiente del agente.
+
+**How to apply:** si vuelve el tema, lo abierto es:
+- la v1.1 de la marca: subir `fg-3` (4,04:1 en claro; hoy acotado por la regla `sutil-chico`), adoptar los estados
+  oscuros derivados (pasan AA) y las curvas de Emil;
+- las fechas de Ágora: el arreglo de fondo quedó en **#297** (2026-11-04, `dc1c3f0`), un reloj fijo en el arnés de
+  pruebas (`tools/agora/pruebas/_reloj.ts`); siguen con la hora real `agora:pg` y el laboratorio de la app, que muestra
+  en 0 el gasto del mes;
+- llevar la señal de cancelar al propio extractor (hoy el banco la inyecta por `ejecuta`);
+- el banco no cierra a quien falsea Host y `x-forwarded-for` desde la red: la barrera es la red (dicho en la nota C3).
+Lecciones del día: [capa-b-no-la-corre-el-agente](../feedback/firmar-un-cdc.md), [firma-cdc-la-escribe-el-laboratorio](../feedback/firmar-un-cdc.md), [validate-en-worktree](../feedback/validate-en-worktree.md),
+[ci-github-no-bloquea](../reference/ci-github-no-bloquea.md).

@@ -381,6 +381,7 @@ npm run verify:gobernanza   # falla si la capa quedo suelta (172 comprobaciones;
 npm run regresion           # C2 capa A: contratos de los 30 skills
 npm run regresion -- --trampa   # C2 capa B: casos-trampa, para cada CDC
 npm run revisa:readmes      # README product first de tools/ y src/features/ (skill readme); -- --prueba lo prueba
+npm run revisa:memoria      # la memoria del proyecto: toda nota indexada, con «Al día al» y enlaces sanos (8 siembras)
 npm run revisa:interfaz     # movimiento, móvil y color de la marca Turno 25 (skills de Emil Kowalski); -- --prueba lo prueba
 npm run revisa:voz          # la voz de Turno 25 y las señales del humanizer en las superficies de la marca; -- --prueba lo prueba
 npm run marca:genera        # regenera la marca desde .claude/design-systems/turno-25/tokens.json

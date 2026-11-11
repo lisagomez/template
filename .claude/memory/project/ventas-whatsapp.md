@@ -1,0 +1,44 @@
+# Ventas IA WhatsApp: goal construido
+
+**Al día al:** 2026-10-14
+
+> Vendedor con IA en WhatsApp para pymes — goal fases 0-3 CONSTRUIDO el 2026-09-30 en la rama ventas_ia_waba (worktree), mergeado en #195 (01/10); líneas N-01 números y N-02 BSP propio; qué quedó pendiente para el piloto
+>
+> Su línea del índice decía: mergeado en #195 y #198 (01/10; frontera, alta segura, plataforma); fases 0–3 contra simulador de Meta; sin LLM real; D-02 revertida → N-01 números; N-02 BSP propio; pendientes en tools/ventas-whatsapp/piloto/
+
+**2026-09-30:** goal compilado (`docs/goals/ventas-ia-waba.md`, fuente `docs/INVESTIGACION-ventas-ia-whatsapp.md`) y
+CONSTRUIDO en la misma sesión, en el worktree `.claude/worktrees/ventas_ia_waba` (rama `ventas_ia_waba`). **Mergeado a main en el PR #195** (2026-10-01, `e40b665`; validate 28/28 sobre el mismo árbol, ya con el #196). Fila
+pendiente en el índice del portafolio (blueprint).
+
+Qué hay: `tools/ventas-whatsapp` (núcleo sin dependencias + simulador de Meta + laboratorio + `./a2a` con el SDK),
+`src/features/ventas-whatsapp` (panel `/ventas-whatsapp`, `/laboratorio-ventas-whatsapp`, rutas `/api/ventas-whatsapp/*`),
+63 pruebas en la herramienta, e2e por HTTP con capturas (`node tools/ventas-whatsapp/e2e/capturas.mjs`), y el paquete
+del piloto en `tools/ventas-whatsapp/piloto/` (borradores C3 y C4 SIN firmar, propuesta de CDC del routing, decisiones
+abiertas P-01..P-08, REPORTE).
+
+Decisiones del laboratorio: fases 0–3 en laboratorio; SIN LLM real (modelo simulado + adversarial; el real queda «no medido»).
+Segunda vuelta (mismo día): optimización con enrutador determinista (−86 % tokens en A/B con cola larga), cronómetro de
+ventanas, cadena de hashes por inquilino con anclas Ed25519, A2A por propósito (tokens con skills), roadmaps de costos
+(ficticio) y de conversaciones-plantilla generados del código, grafo del producto en `docs/grafos/ventas-ia-waba.json`.
+DESCARTADO por el laboratorio: TypeSafe (D-01). La gestión de teléfonos (D-02) se descartó y **el mismo día se
+revirtió**: es la línea de negocio **N-01** (venta a nombre de la pyme o renta del pool, cuarentena de 90 días que NO
+se firma). Tercera vuelta, a pedido del laboratorio: **BSP propio (N-02)** — Tech Provider para el piloto, Solution
+Partner en la escala (P-10); `src/bsp/` con Embedded Signup (código de 30 s), bóveda, factura por modalidad,
+conciliación y tope de crédito que solo frena marketing. Hallazgo: la línea de crédito de Meta NO admite MXN (riesgo
+cambiario nuestro). P-09 proveedor de números (registro de líneas con identidad del titular, reforma 2025: sin
+verificar). 87 pruebas en la herramienta.
+
+**Why:** ERP D-27 / regla 10 (cliente real para fabricar el pack) y AGENTS.md (canal de chat real exige C3 + C4 + gate).
+**Cuarta vuelta (2026-10-01, mergeada en el PR #198, `bafebe2`; la copia de trabajo ya se borró):** frontera del
+número (contención de contactos nuevos y modo protegido sin modelo, límites ficticios 40/400 por hora; lista de
+bloqueo), alta segura (liga firmada de un uso, origen estricto: la muestra de Meta con `endsWith('facebook.com')`
+deja pasar evilfacebook.com; token a la bóveda solo tras suscribir), altas y pool en archivo, y la página
+`/plataforma-ventas-whatsapp` (token propio, solo laboratorio). Hallazgo: el arnés adversarial era una granja.
+**How to apply:** para seguir: firmar C3/C4, ser Tech Provider (revisión de la app de Meta), elegir proveedor de números (P-09), CDC de `agente-ventas-whatsapp` en routing y corrida real del arnés de 200,
+P-02 vault, P-03 procesador, calibrar los límites de la frontera con el piloto. Hallazgo de la casa sin arreglar: `prueba-tools.mjs`
+cuenta «0 pruebas» porque busca `ℹ pass` y `node --test` sin TTY emite TAP; el veredicto sí sale del exit code
+(demostrado con una siembra). Relacionado: [template-es-para-herramientas-reusables](../project/herramientas-empaquetadas.md), [validate-en-worktree](../feedback/validate-en-worktree.md).
+
+**Contrato de WhatsApp: PENDIENTE por decisión del laboratorio (14/10).** Para cuando se retome con `/new-app`: el material está en `docs/goals/ventas-ia-waba.md`, la investigación y `tools/ventas-whatsapp/piloto/`; solo faltan 5 decisiones del laboratorio: costo actual (ventas perdidas por no contestar), KPI (conversión chat→pago o primera respuesta sin humano, meta tras medir), pyme piloto (P-08), cobro (vendedor, N-01 números, N-02 margen BSP; tarifa oficial MXN P-05; crédito de Meta sin MXN) y retención (P-07, define el respaldo). Conectar un número real exige además firmar C3 y C4 (paso 1 de 13 del checklist).
+
+**2026-10-14:** el conteo TAP de `prueba-tools.mjs` quedó arreglado en el PR #265 (lee `ℹ pass` y `# pass`, suma, y sin resumen dice «sin conteo»). Ojo: `npm run prueba:tools` suelto con `dist/` desfasados da rojo de entorno; `npm run prepara:gate` antes.

@@ -1,5 +1,7 @@
 # Extractor documental — en qué quedamos (2026-09-14)
 
+**Al día al:** 2026-09-27
+
 **Estado**: la spec 010 («el extractor en la infraestructura del cliente») está construida y
 mezclada en `main` por el PR #98 (merge `0281772`, 2026-09-13). Cierra el hilo que empezó en la
 spec 007 y siguió por la 008 (corpus a modelo) y la 009 (identificadores y códigos). El CDC está
