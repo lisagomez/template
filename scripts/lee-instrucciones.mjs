@@ -22,9 +22,11 @@ const MAX_SALTOS = 4;
 /**
  * @param {string} rutaAbsoluta archivo de instrucciones a leer
  * @param {number} profundidad uso interno de la recursion
+ * @param {Set<string>} aparte rutas absolutas que quien llama mide por separado: su import se deja como la
+ *   linea `@ruta`, para no contarlas dos veces (la memoria del proyecto, que CLAUDE.md importa desde el 2026-11-10)
  * @returns {string|null} el contenido con los imports ya expandidos, o null si no existe
  */
-export function leeConImports(rutaAbsoluta, profundidad = 0) {
+export function leeConImports(rutaAbsoluta, profundidad = 0, aparte = new Set()) {
   if (!existsSync(rutaAbsoluta)) return null;
   const contenido = readFileSync(rutaAbsoluta, 'utf8');
   if (profundidad >= MAX_SALTOS) return contenido;
@@ -40,7 +42,9 @@ export function leeConImports(rutaAbsoluta, profundidad = 0) {
       if (dentroDeBloque) return linea;
       const m = linea.match(/^\s*@([^\s`]+)\s*$/);
       if (!m) return linea;
-      const importado = leeConImports(resolve(join(base, m[1])), profundidad + 1);
+      const destino = resolve(join(base, m[1]));
+      if (aparte.has(destino)) return linea;
+      const importado = leeConImports(destino, profundidad + 1, aparte);
       // Un import roto se deja tal cual: que se vea el `@ruta` en vez de desaparecer en
       // silencio, que es como un documento se pudre sin que nadie lo note.
       return importado === null ? linea : importado;

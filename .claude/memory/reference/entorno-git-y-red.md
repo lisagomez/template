@@ -1,5 +1,7 @@
 # Entorno: qué se puede y qué no desde una sesión aquí
 
+**Al día al:** 2026-11-03
+
 Hechos de **esta máquina**, no del template (ver [[gobernanza-agentica]], "Dos ámbitos que
 NO se mezclan"). **Medido el 2026-08-27**, comando a comando, tras encontrar que la versión
 anterior describía OTRA máquina y erraba en casi todos sus puntos.
@@ -102,3 +104,46 @@ contenedor que describía la nota anterior. Se mide el día que haga falta, no a
   lo deja en 6 procesos sin tocar el padrón (Node toma la concurrencia de la afinidad de CPU; `--test-concurrency` no se
   admite en `NODE_OPTIONS`) y terminó en verde cuatro veces seguidas.
 - Node y npm vienen de `~/.hermes/node` (v22.23.0), no de nvm: lo de arriba sobre Node 20 ya no describe esta máquina.
+
+## Entorno local WSL/Docker
+
+> Venía de la memoria automática (al día al 2026-11-04). Su línea del índice decía: Tesseract en ~/.local, compose en ~/.docker, el 3000 lo ocupa otro next-server, sin GPU; reel en el navegador montado en ~/.reel (05/10); `wrangler login` en terminal aparte, no con `!` (21/10); node/npm de todos los proyectos = `~/.hermes/node` (23/10); ventana visible de Playwright por WSLg para que el laboratorio entre a una app ajena (04/11)
+
+Máquina de desarrollo (WSL2 sobre Ubuntu 26.04, 16 hilos, 15 GB, **sin GPU**), medido el 2026-09-13:
+
+- Docker 29 funciona; `docker compose` v5.5.1 vive en `~/.docker/cli-plugins/docker-compose` (lo instalé yo; el `docker-compose` de Docker Desktop en `/mnt/c` no corre en WSL).
+- Tesseract 5.5.0 está en `~/.local/tesseract` (no en PATH): `LD_LIBRARY_PATH=~/.local/tesseract/usr/lib/x86_64-linux-gnu`, `TESSDATA_PREFIX=~/.local/tesseract/usr/share/tesseract-ocr/5/tessdata`, `TESSERACT_CMD=~/.local/tesseract/usr/bin/tesseract`. Los scripts de `medicion/` ya lo asumen.
+- **El puerto 3000 lo ocupa otro `next-server` de otro proyecto** que redirige a `/login?error=config`: arrancar este template con `PORT` libre (3007 sirvió).
+- No hay `OPENROUTER_API_KEY` en el entorno; Hermes se probó con Ollama local (`ollama/ollama:0.12.6`, `qwen2.5:3b`) y exige `model.ollama_num_ctx: 65536` + `model.context_length: 65536` en su config.
+
+- **Probar el reel en el navegador** (montado el 2026-10-05, todo aislado en `~/.reel`): modelos y runtimes del dictado
+  ya están en `tools/dictado/medicion/banco` (`DICTADO_MODELOS=<banco>/modelos`, `DICTADO_RUNTIME=<banco>`; no hace falta
+  `dictado instala` ni bajar 2,5 GB). Python del sistema es 3.14 y sin sudo: OpenCV va en `~/.reel/venv` (Python 3.12 +
+  `opencv-python-headless==4.6.0.66` + `numpy==1.26.4`, lo medido). `~/.reel/bin/{tesseract,python3}` son envoltorios
+  solo para la prueba; `~/.reel/recursos` con YuNet 2022mar y los dos retratos, huellas iguales a `tools/reel/LICENCIAS.md`
+  (Wikimedia: usar `Special:Redirect/file/…&width=800` con User-Agent; el thumb de 800px da error). Clips en
+  `~/.reel/laboratorio/{limpio,dos-hablantes}`; **no correr `reel:laboratorio`** (reescribe `medicion.json` versionado).
+  Arranque: esas tres variables + `REEL_RECURSOS=~/.reel/recursos` + `PATH=~/.reel/bin:$PATH npm run dev -- -p 3007`.
+  Cada recorrido deja una cuenta `reel-prueba-*@example.com` en Supabase (borrarla pide la llave de admin).
+
+- **Playwright (2026-10-15):** el MCP de Playwright pide Chrome en `/opt/google/chrome` y NO está; la librería
+  `playwright` 1.63 del repo sí corre con el Chromium de `~/.cache/ms-playwright`. Recorridos con un script
+  (`chromium.launch()`), como `scripts/calendario/recorrido.ts` o `scripts/sgi/capturas.ts`. `npm run dev` cayó
+  en el 3001 (el 3000 sigue ocupado).
+  **Entrar a una app ajena con la cuenta del laboratorio (2026-11-04):** `npx playwright cli -s=<s> open --browser chromium
+  --headed --persistent --profile <dir del scratchpad> <url>` abre ventana visible por WSLg; el laboratorio entra ahí y yo
+  sigo con `run-code --filename`, sin ver la contraseña. No comparte sesión con Brave. Los artefactos van al scratchpad:
+  `.qa-reports/` NO está en `.gitignore`. Al terminar: `close`, borrar el perfil y los archivos de esa hora en `.playwright-cli/`.
+
+- **`wrangler login` no sirve con `!` (2026-10-21):** no hay `xdg-open` ni `wslview`, así que no abre el navegador, y el
+  `!` pasa a segundo plano a los 120 s sin mostrar la URL: el OAuth vence sin que el laboratorio la vea. Se corre en una
+  terminal WSL aparte (`npx wrangler@4.143.1 login --browser=false`) y la URL se abre a mano en el navegador de Windows;
+  el callback a `localhost:8976` llega a WSL.
+
+- **El `node` de todos los proyectos es el de Hermes (2026-10-23):** `~/.local/bin/{node,npm,npx}` son enlaces a
+  `~/.hermes/node` (v22.23.0; el template exige `>=22.18`). Hermes v0.22+ lo trata como «formato histórico, solo
+  diagnóstico»: no lo usa ni lo borra al actualizar, pero `hermes uninstall` sí lo borra y dejaría sin node a todos los
+  worktrees. En cada `/hermes-update`, comparar `node --version` antes y después. Ver [hermes-local-vs-imagen-produccion](../project/hermes-local-y-hermes-update.md).
+
+**Why:** cada sesión perdía tiempo redescubriendo estas rutas y el redirect fantasma del 3000.
+**How to apply:** antes de medir OCR o probar A2A en local, exportar las tres variables de Tesseract y usar un puerto distinto de 3000. Ver [diff-antes-de-aprobar-un-cdc](../feedback/firmar-un-cdc.md) para el gate de la spec 010.

@@ -1,5 +1,7 @@
 # Analista de producto: en qué quedamos
 
+**Al día al:** 2026-10-06
+
 **Añadido:** 2026-10-06 · **Estado:** construido el 2026-10-02 en la rama `paintpoints`, mergeada en `main` por el
 **PR #214** (2026-10-06). CDC **firmado** el 2026-10-05 («capa A basta», en la bitácora).
 
@@ -26,3 +28,25 @@ citado. Diseño: `docs/SDD-analista-producto.md`; plan: `.claude/PRPs/PRP-009-an
 El ranking pone arriba un producto **interno** (P-02, observatorio de costo) porque lo único medido es lo
 que le duele a la fábrica. El informe recomienda un piloto externo (P-03) con el buzón de CFDI (P-01), y
 P-02 en paralelo como vista sobre datos que ya existen. **La decisión es del laboratorio y sigue abierta.**
+
+## Analista de producto: goal construido y CDC firmado
+
+> Venía de la memoria automática (al día al 2026-10-06). Su línea del índice decía: 02/10 construido en worktree paintpoints; firmado 05/10 (capa A basta, `82c00cb`); mergeado en #214 (06/10); PRP 008→009 + memoria del proyecto mergeados en #215 (06/10); hueco 6b arreglado en #216
+
+Goal `analista-producto` construido el 2026-10-02 en `.claude/worktrees/paintpoints` (rama `paintpoints`,
+último commit `a44786e`, sin push ni PR). `validate` 29/29 tras el último commit. Primera corrida en
+`docs/analisis/2026-10-02/`: el ranking pone arriba el observatorio de costo (P-02) porque lo único medido es
+interno; el laboratorio decide entre piloto externo (P-03 + buzón de CFDI P-01) y abaratar la fábrica.
+
+**Why:** pedido del laboratorio («planea el rol de A2A…»), con análisis + SDD + PRP-008 + skill + contrato A2A.
+
+**How to apply:** CDC firmado por el laboratorio el 2026-10-05 («capa A basta», commit `82c00cb`); PR #214 MERGEADO el 2026-10-06 (`621b6ba`)
+(merge de main en `5df3658`, validate 30/30, MERGEABLE). PRP-008 choca con el de Soporte SAP: renumerar es CDC propio, declarado en el PR. El hueco de la comprobación 6b quedó arreglado en el PR #216, mergeado el 2026-10-06. Dos lecciones ya
+escritas en el PRP-008: el gate va aplicado en la rama (un `prueba-*` sin gate pone rojo `verifica:gates`) y una
+corrida se verifica contra SU commit, no contra el árbol de hoy. Relacionado: [firma-cdc-la-escribe-el-laboratorio](../feedback/firmar-un-cdc.md),
+[validate-en-worktree](../feedback/validate-en-worktree.md).
+
+**2026-10-06, después del merge:** el PRP del analista pasó de 008 a 009 (Soporte SAP tomó el 008 el 04/10 y entró antes),
+CDC firmado por el laboratorio («Firmo y basta la capa A», `79924a1`), junto con la memoria del proyecto en el **PR #215**
+(validate 30/30, MERGEADO el 06/10, `fd4a33d`). Los registros cerrados siguen diciendo PRP-008. Índice de la
+memoria del proyecto: 798 de 800 tokens; la próxima entrada tendrá que podar.

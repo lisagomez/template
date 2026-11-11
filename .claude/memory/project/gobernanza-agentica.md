@@ -1,5 +1,7 @@
 # Capa de gobernanza agéntica — estado
 
+**Al día al:** 2026-09-27
+
 **Adoptada:** 2026-08-23 · **Estado:** construida, cableada y **firmada** (2026-08-23)
 
 ## Qué se hizo

@@ -1,5 +1,7 @@
 # Infraestructura de agentes y respaldos — estado
 
+**Al día al:** 2026-09-14
+
 **Consolidada:** 2026-08-23 · **Estado:** cableada al flujo y **CDC firmado** (2026-08-23);
 **nada provisionado aún**
 

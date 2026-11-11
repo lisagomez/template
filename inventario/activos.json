@@ -357,7 +357,7 @@
    "nombre": "Doctrina de la fabrica: instrucciones del agente, reglas y memoria de proyecto",
    "tipo": "config_agentica", "clase": "CONOCIMIENTO", "estado": "produccion",
    "ubicacion": "AGENTS.md", "responsable": "dep-sw",
-   "cubre": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "opencode.json", ".claude/rules/*", ".claude/memory", "docs/constitution.md", "docs/PORTABILIDAD-ARNESES.md", "docs/plantillas", "scripts/sincroniza-gemini.mjs", "scripts/lee-instrucciones.mjs"]
+   "cubre": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "opencode.json", ".claude/rules/*", ".claude/memory", "docs/constitution.md", "docs/PORTABILIDAD-ARNESES.md", "docs/plantillas", "scripts/sincroniza-gemini.mjs", "scripts/lee-instrucciones.mjs", "scripts/revisa-memoria.mjs"]
   },
   {
    "id": "TPL-especificaciones",

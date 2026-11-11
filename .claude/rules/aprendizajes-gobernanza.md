@@ -130,3 +130,10 @@ opencode cargan siempre (`opencode.json`).
   desde el 06/10, no veía «aprobación humana ☐»: una firma con la casilla vacía pasaba. Ninguna lo aprovechó.
 - **Fix**: el paréntesis es opcional, como en `LINEA_FIRMA`, con una siembra que lo caza y su control.
 - **Aplicar en**: todo patrón sobre texto que escribe una persona: siembra también el formato vecino.
+
+### 2026-11-10: el presupuesto medía una memoria que no se cargaba y no veía la que sí
+- **Error**: `MEMORY.md` del proyecto estaba en el nivel «siempre» con su tope, pero nada lo importaba: ninguna
+  sesión lo leía. Lo que sí entraba, el índice de la memoria automática (~4600 tokens), quedaba fuera del gate.
+- **Fix**: una sola memoria, la del repo, importada desde `CLAUDE.md` y medida una vez (`aparte` en
+  `lee-instrucciones.mjs`); la automática, consolidada y apagada; `revisa:memoria` cuida índice y fechas.
+- **Aplicar en**: todo lo que un presupuesto declara cargado: comprobar que algo lo carga de verdad.

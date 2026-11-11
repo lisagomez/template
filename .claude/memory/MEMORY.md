@@ -1,30 +1,45 @@
 # Memoria del Proyecto — Indice
 
-> Archivos organizados por carpeta (tipo). Max 200 lineas y 800 tokens: **una linea por memoria**,
-> el detalle vive en el archivo. Gestionado por skill memory-manager. Auto-memory DESACTIVADO.
+> Se importa en cada sesión: **una línea por memoria**; el detalle, en su archivo. Lo cerrado, en `MEMORY-archivo.md`.
 
 ## user/ — Sobre el usuario/equipo
 (vacio)
 
-## project/ — Proyectos y decisiones activas
-- [Capa de gobernanza agentica](project/gobernanza-agentica.md) — 7 controles firmados 2026-08-23; capa B medida en frio; deuda del template vs del entorno, no se mezclan.
-- [Infraestructura de agentes y respaldos](project/infraestructura-agentes.md) — Fase 0 (2 verticales, sin chat), imagen pineada por digest; nada provisionado: lo cierra un derivado.
-- [Hermes local y /hermes-update](project/hermes-local-y-hermes-update.md) — el Hermes de ESTA máquina no es el de producción.
-- [Eficiencia de tokens y frescura](project/eficiencia-tokens.md) — 4 sensores en el gate; `AGENTS.md` solo obliga y lo informativo vive en `.claude/rules/`.
-- [La imprenta de CLIs](project/imprenta-de-clis.md) — MCP cuestan 20363 tok/sesion (medido); la libreria publica no publica grados.
-- [El template sirve para dos cosas](project/herramientas-empaquetadas.md) — apps y herramientas; puerta `docs/CREAR-UNA-HERRAMIENTA.md`; PRP-002 en codigo, BD sin aplicar.
-- [El ERP vive en erp/](project/erp-en-el-monorepo.md) — excepcion a `tools/`; marca blanca: `erp/instalacion/`.
-- [Extractor documental: en qué quedamos](project/extractor-documental.md) — spec 010: Tesseract + cola por regla, sin umbral; A2A montado y SIN publicar; falta corpus real y GPU.
-- [Trayectorias: en qué quedamos](project/trayectorias.md) — spec 011; dos CDC promovidos por capa B; el sujeto va sin `git log` porque el historial alcanza el corpus; una tanda cuesta ~20 USD.
-- [Protocolo de specs (SDD)](project/protocolo-de-specs.md) — `/spec-generator` + `.claude/specs/NNN/` + gate `verifica:specs`; C4 en la spec, C3 en el plan; spec o PRP segun se sepa el QUE.
-- [Soporte SAP y el concepto «producto»](project/soporte-sap-y-concepto-producto.md) — en main; CDC A y B firmados; B-3 abierta.
-- [Analista de producto](project/analista-de-producto.md) — en main (#214); PRP-009.
-- [Turno 25 y el banco de motores](project/turno25-marca-y-banco.md) — en main (#293-#297); abierto: marca v1.1.
+## feedback/ — Cómo trabajar aquí
+- [Firmar un CDC](feedback/firmar-un-cdc.md) — la firma es del laboratorio; diff antes del sí; la capa B no la corro yo.
+- [Casos-trampa](feedback/casos-trampa-fuera-de-la-memoria.md) — esta memoria entra en la capa B fría: ningún caso aquí.
+- [Decir «el laboratorio»](feedback/decir-laboratorio.md) — así se nombra a quien decide.
+- [Secretos sin chat](feedback/pasar-secretos-sin-chat.md) — `read -rsp` en terminal aparte; nunca en chat ni memoria.
+- [Push y PR con `!`](feedback/push-y-pr-van-con-bang.md) — auto mode los niega; `!` corto o script en `~/`.
+- [Validate completo antes del PR](feedback/validate-completo-antes-del-pr.md) — tras el commit; [en worktree](feedback/validate-en-worktree.md): `npm ci` y `taskset`.
+- [Rama nueva en worktree](feedback/rama-nueva-en-worktree.md) — si otra sesión escribe en el árbol, ni switch ni stash.
+- [Una prueba no importa lo que vigila](feedback/prueba-que-importa-lo-que-vigila.md) — el camino de los consumidores, y contraprueba.
 
-## feedback/ — Correcciones y preferencias
-- [Firmar un CDC](feedback/firmar-un-cdc.md) — el agente no corre la capa B; simular la firma antes de pedirla.
+## project/ — Iniciativas y decisiones
+- [Gobernanza agéntica](project/gobernanza-agentica.md) — 7 controles firmados el 2026-08-23; capa B en frío.
+- [Infraestructura de agentes](project/infraestructura-agentes.md) — Fase 0, imagen pineada; nada provisionado.
+- [Eficiencia de tokens](project/eficiencia-tokens.md) — 4 sensores en el gate; `AGENTS.md` solo obliga.
+- [Protocolo de specs](project/protocolo-de-specs.md) — `/spec-generator`; C4 en la spec, C3 en el plan.
+- [El template, monorepo privado](project/herramientas-empaquetadas.md) — apps y herramientas; `docs/CREAR-UNA-HERRAMIENTA.md`.
+- [El ERP vive en erp/](project/erp-en-el-monorepo.md) — excepción a `tools/`; marca blanca y `erp_lector`.
+- [Hermes local](project/hermes-local-y-hermes-update.md) — el de ESTA máquina no es el de producción.
+- [Imprenta de CLIs](project/imprenta-de-clis.md) — los MCP cuestan 20363 tok/sesión (medido).
+- [Extractor documental](project/extractor-documental.md) — spec 010; A2A sin publicar; falta corpus real y GPU.
+- [Trayectorias](project/trayectorias.md) — spec 011; una tanda ~20 USD; errores = total ÷ total.
+- [Soporte SAP](project/soporte-sap-y-concepto-producto.md) — en main; B-3 abierta; [vista del experto](project/soporte-sap-vista-experto.md): despliegue.
+- [Turno 25](project/turno25-marca-y-banco.md) — marca única y banco de motores; abierto: marca v1.1.
+- [Editor de landings](project/editor-de-landings.md) — PRP-014 en laboratorio, sin PR a main; pendientes.
+- [Dictado](project/dictado.md) — `tools/dictado` en main; pendientes: empaquetar 0.2.0 y fase 4.
+- [Rutas públicas al desplegar](project/rutas-publicas-al-desplegar.md) — faltan rutas locales y registro.
 
-## reference/ — Donde encontrar cosas
+## reference/ — Dónde están las cosas
+- [Entorno de esta máquina](reference/entorno-git-y-red.md) — `gh` como lisagomez, sin sudo ni GPU, el 3000 ocupado.
+- [Supabase MCP](reference/supabase-mcp.md) — solo lectura; qué proyecto es cuál; token por verificar.
+- [CI de GitHub](reference/ci-github-no-bloquea.md) — informa, no bloquea: `gh pr checks` antes del merge.
 - [Reloj de pruebas en PGlite](reference/reloj-de-pruebas-en-pglite.md) — desplazar `Date.now` mueve la base y el código.
-- [Material de origen de la gobernanza](reference/material-origen-gobernanza.md) — los 9 docs de Hermes OS: que se conservo y que no.
-- [Entorno: que se puede y que no](reference/entorno-git-y-red.md) — ESTA maquina: `gh` como lisagomez, la imprenta SI imprime, sin sudo ni Supabase; validate con `taskset` si falta memoria.
+- [Hablar por voz](reference/hablar-y-escuchar-por-voz.md) — `/dictado` y `npm run en-vivo`.
+- [/update-sf](reference/update-sf-upstream-congelado.md) — upstream congelado; lo local es superconjunto.
+- [Origen de la gobernanza](reference/material-origen-gobernanza.md) — los 9 docs de Hermes OS: qué se conservó.
+
+## Archivo
+- [Goals cerrados](MEMORY-archivo.md) — 22 notas (Soporte SAP, Ágora, clínica, calendario, WhatsApp…): ábrelo al retomar uno.

@@ -22,13 +22,14 @@
       "medido_2026_08_23": 9959,
       "medido_2026_08_26": 8379,
       "_bajada_2026_08_26": "11313 -> 8379 al mover lo informativo de AGENTS.md a .claude/rules/ (nivel condicional). CLAUDE.md expandido: 7480 -> 4546. El presupuesto NO se baja todavia: se deja aire para las reglas nuevas que traiga cada CDC; bajarlo es otra decision.",
-      "presupuesto": 12000,
+      "presupuesto": 12500,
       "por_archivo": {
         "CLAUDE.md": 8000,
-        ".claude/memory/MEMORY.md": 800
+        ".claude/memory/MEMORY.md": 1300
       },
       "medido_2026_09_09": 8908,
       "presupuesto_descripciones": 7000,
+      "_subida_2026_11_10": "CDC «una sola memoria», a firmar por el laboratorio. MEMORY.md 800 -> 1300 y el total 12000 -> 12500. Hasta ese dia el indice del proyecto se medía aqui pero NO se importaba (ninguna sesion lo cargaba), y lo que si se cargaba, el indice de la memoria automatica de Claude Code (~/.claude/projects/), pesaba ~4605 tokens sin que este gate lo viera: lo pagado de verdad era ~16080 (11479 medido + 4605). Ese dia la automatica se consolida en .claude/memory/ y se apaga, CLAUDE.md importa el indice, y este pasa a 1054 tokens con 31 lineas: lo pagado baja a ~11772, todo medido. El indice se mide aparte y no dentro de CLAUDE.md expandido (lee-instrucciones.mjs, `aparte`), para no contarlo dos veces.",
       "_subida_2026_09_09": "3500 -> 7000. Decision del laboratorio: doblar el margen de los seis topes que iban al 85 % o mas, para que el gate deje de frenar el crecimiento. Aqui lo medido era 3335 (95 %) y pasa al 48 %. Se dice sin adornarlo: este tope deja de ser un sensor apretado y no volvera a avisar hasta que las descripciones se dupliquen. La senal util mientras tanto es la CIFRA MEDIDA de cada corrida, no el verde. El total siempre-presente (12000) NO se toca: ahi sigue habiendo margen real que vigilar, y es el techo que de verdad importa."
     },
     "condicional": {
