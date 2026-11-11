@@ -1,0 +1,307 @@
+# Spec 016 — Plano: landings y su video, agent-first, con la persona para ajustar, revisar y aprobar
+
+> **Origen**: el pedido del laboratorio del 2026-11-11. Antes se analizaron qubika.com y el editor abierto de Elementor
+> (informe «Generador Plano») y se alineó esa propuesta con este repo. La entrevista se hizo con `/spec-generator` el
+> mismo día: seis preguntas, cuyas respuestas resume «Usuarios / actores».
+>
+> **Se apoya** en el editor de landings del PRP-014 (mergeado en #300) y en el trío de `tools/trio`, que genera
+> landings por nicho. No los redefine. Esta spec cierra el **QUÉ** de la siguiente versión:
+> - quién entra y qué ve;
+> - qué hace solo el agente y qué decide una persona;
+> - qué video sale de una landing;
+> - qué nunca toca un agente.
+>
+> El cómo va en el PRP-015, que hará de `plan.md`.
+>
+> **Estado: propuesta.** Falta la aprobación del laboratorio. No se pasa al plan sin ella.
+
+## Contexto y objetivo
+
+El editor del PRP-014 cumple siete de sus ocho criterios, pero solo funciona en el laboratorio:
+- no hay sesiones;
+- el estado de la revisión se pierde al reiniciar;
+- los roles existen sin efecto;
+- un cliente no puede entrar a ajustar su página;
+- no hay video.
+
+El trío ya genera landings por nicho que el Supervisor revisa, pero solo lo opera el laboratorio.
+
+Plano junta las dos piezas en un flujo **agent-first**. A partir del brief de un cliente, un agente arma el borrador de
+la landing y un video corto hecho con ella, y los pasa por el Supervisor. Después los deja listos para que una persona
+del laboratorio o del cliente los ajuste, los revise y los apruebe. La persona deja de construir desde cero: decide.
+
+Plano funciona si se cumplen tres cosas:
+- de un brief sale un borrador revisado sin que nadie lo toque;
+- una persona sin conocimientos técnicos lo ajusta y lo aprueba en menos de 10 minutos;
+- ningún agente puede aprobar, publicar ni difundir.
+
+## Usuarios / actores
+
+- **Laboratorio**: el equipo interno. Da de alta clientes, revisa, prueba en el laboratorio y publica.
+- **Cliente** (el primero, Turno 25): una o varias personas de la empresa cliente, con su propia cuenta. Ajustan y
+  aprueban **lo suyo** y no ven nada de otros clientes (respuesta 1 de la entrevista).
+- **Agente**: genera y corrige los borradores y los videos. Puede ser el del trío o uno conectado por MCP o CLI (un
+  agente de HyperFrames, por ejemplo). Llega **hasta el borrador** y nada más (respuesta 6).
+- **Supervisor**: el revisor automático del PRP-014. Juzga todo lo que hace un agente o una persona.
+- **Visitantes de la landing**: no usan Plano, pero dejan sus datos en el formulario. El laboratorio los marcó como
+  la parte que Plano puede dañar funcionando bien (respuesta 5).
+
+Lo que entra en esta versión (respuesta 2):
+- sesión, roles y revisión guardada;
+- historial y comentarios;
+- marca del cliente;
+- IA por sección;
+- imágenes propias;
+- el video hecho con HyperFrames **solo en local** (respuesta 4);
+- Plano operable por agentes con MCP y CLI (respuesta 3).
+
+## Historias de usuario
+
+- H1: Como cliente quiero entregar un brief y recibir un borrador de mi landing ya revisado por el Supervisor, para
+  solo ajustar y aprobar.
+- H2: Como cliente quiero ajustar los textos, las imágenes y el orden de las secciones de mi página sin ver las de
+  otros clientes.
+- H3: Como laboratorio quiero ver las versiones de una página, compararlas y volver a una anterior.
+- H4: Como laboratorio o cliente quiero dejar un comentario en una sección para pedir un cambio.
+- H5: Como cliente quiero que mi página use mis colores, tipografías y espaciados, sin poder salirme de ellos.
+- H6: Como cliente quiero pedir que se reescriba una sola sección a partir de mi brief.
+- H7: Como cliente quiero subir mis fotos y logos y que la página siga pesando lo permitido.
+- H8: Como cliente quiero un video corto hecho con mi landing para publicarlo en redes.
+- H9: Como laboratorio quiero que un agente opere Plano por MCP o CLI con las mismas reglas que la pantalla.
+
+## Requisitos funcionales (criterios de aceptación en EARS)
+
+### Cuentas, clientes y roles
+
+- RF-1: EL SISTEMA exigirá una sesión iniciada para ver o cambiar cualquier página, versión, comentario, imagen o
+  video.
+- RF-2: EL SISTEMA mostrará a cada persona de un cliente solo las páginas, versiones, comentarios, imágenes y videos
+  de ese cliente.
+- RF-3: SI una persona pide una página, una imagen o un video de otro cliente, ENTONCES EL SISTEMA responderá como si
+  no existiera.
+- RF-4: EL SISTEMA reservará aprobar una versión o un video a las personas que tengan en ese cliente el rol que
+  aprueba.
+- RF-5: EL SISTEMA reservará publicar en el dominio del cliente a las personas con el rol que publica.
+- RF-6: EL SISTEMA conservará el estado de revisión de cada versión después de un reinicio.
+
+### El agente genera, la persona decide
+
+- RF-7: CUANDO un cliente entregue un brief, EL SISTEMA generará un borrador de su landing sin intervención de una
+  persona.
+- RF-8: SI el cliente no tiene su marca definida, ENTONCES EL SISTEMA no generará el borrador y dirá qué falta.
+- RF-9: CUANDO el agente termine un borrador, EL SISTEMA lo pasará por el Supervisor antes de mostrarlo como listo
+  para revisar.
+- RF-10: SI el Supervisor rechaza un borrador del agente, ENTONCES EL SISTEMA se lo devolverá al agente con los
+  hallazgos para que lo corrija.
+- RF-11: SI un borrador sigue rechazado después del número máximo de intentos de corrección, ENTONCES EL SISTEMA lo
+  mostrará a una persona como no aprobado y con sus hallazgos.
+- RF-12: SI el agente redacta una promesa que no está en la lista de promesas del cliente, ENTONCES EL SISTEMA la
+  rechazará.
+- RF-13: SI el agente redacta una cifra o un testimonio sin fuente en el brief, ENTONCES EL SISTEMA lo marcará POR
+  CONFIRMAR.
+- RF-14: EL SISTEMA no permitirá que un agente apruebe una versión ni un video.
+- RF-15: EL SISTEMA no permitirá que un agente publique una página, ni en el laboratorio ni en el dominio del
+  cliente.
+- RF-16: EL SISTEMA no permitirá que un agente entregue un video para difundirlo fuera de Plano.
+- RF-17: EL SISTEMA registrará en cada versión si la hizo un agente o una persona, y cuál.
+- RF-18: SI el gasto de IA de un cliente llega a su tope, ENTONCES EL SISTEMA dejará de pedir generaciones para ese
+  cliente y lo dirá.
+
+### Edición y revisión por personas
+
+- RF-19: CUANDO una persona ajuste un texto, una imagen o el orden de las secciones, EL SISTEMA mostrará el cambio en
+  el lienzo con el mismo resultado que tendrá la página publicada.
+- RF-20: CUANDO se guarde una versión nueva, EL SISTEMA la pasará por el Supervisor.
+- RF-21: SI dos autores guardan cambios sobre la misma versión, ENTONCES EL SISTEMA guardará el primero y pedirá al
+  segundo que revise esos cambios antes de guardar el suyo.
+- RF-22: SI una versión cambia después de aprobada, ENTONCES EL SISTEMA pedirá aprobarla de nuevo.
+- RF-23: MIENTRAS una versión tenga algo POR CONFIRMAR, EL SISTEMA no la publicará.
+
+### Historial y comentarios
+
+- RF-24: EL SISTEMA conservará todas las versiones de cada página con su fecha, su autor y el veredicto del
+  Supervisor.
+- RF-25: CUANDO una persona elija dos versiones de una página, EL SISTEMA mostrará qué secciones y qué textos
+  cambiaron entre ellas.
+- RF-26: CUANDO una persona vuelva a una versión anterior, EL SISTEMA creará una versión nueva igual a esa sin borrar
+  las intermedias.
+- RF-27: CUANDO una persona deje un comentario en una sección, EL SISTEMA se lo mostrará a las personas del
+  laboratorio y del cliente de esa página.
+- RF-28: EL SISTEMA reservará cerrar un comentario a las personas.
+
+### Marca del cliente
+
+- RF-29: EL SISTEMA aplicará a cada página los colores, las tipografías, los espaciados y los tamaños de pantalla de
+  la marca de su cliente.
+- RF-30: EL SISTEMA no ofrecerá a una persona ni a un agente colores, tamaños ni tipografías fuera de la marca del
+  cliente.
+- RF-31: DONDE una sección tenga variantes con nombre, EL SISTEMA dejará elegir solo entre esas variantes.
+- RF-32: SI una combinación de colores de la marca no alcanza un contraste de 4,5:1 para texto normal (WCAG 2.2 AA),
+  ENTONCES EL SISTEMA no la ofrecerá para texto.
+
+### IA por sección
+
+- RF-33: CUANDO una persona pida reescribir una sección, EL SISTEMA reescribirá solo esa sección.
+- RF-34: CUANDO el agente reescriba una sección, EL SISTEMA guardará el resultado como borrador.
+- RF-35: SI lo que devuelve el agente no tiene la forma de la sección, ENTONCES EL SISTEMA lo descartará sin cambiar
+  la página y dirá por qué.
+
+### Imágenes propias
+
+- RF-36: CUANDO una persona de un cliente suba una imagen, EL SISTEMA la guardará solo para ese cliente.
+- RF-37: CUANDO se suba una imagen, EL SISTEMA le quitará los metadatos de ubicación y de cámara.
+- RF-38: SI un archivo subido no es una imagen de un formato admitido, ENTONCES EL SISTEMA lo rechazará sin
+  guardarlo.
+- RF-39: CUANDO se suba una imagen, EL SISTEMA propondrá un texto alternativo que una persona puede cambiar.
+- RF-40: SI una imagen haría superar el presupuesto de peso de la página, ENTONCES EL SISTEMA no la pondrá en la
+  página y dirá cuánto lo excede.
+
+### Video hecho con la landing
+
+- RF-41: CUANDO una persona o el agente pida el video de una versión, EL SISTEMA generará un video corto con la
+  marca, los textos y las imágenes de esa versión.
+- RF-42: EL SISTEMA generará cada video en proporción 9:16 y en proporción 16:9.
+- RF-43: EL SISTEMA generará cada video en la máquina de la fábrica, sin enviar el contenido del cliente a ningún
+  servicio externo.
+- RF-44: EL SISTEMA no pondrá en un video datos de los visitantes de la landing.
+- RF-45: MIENTRAS un video no esté aprobado por una persona, EL SISTEMA lo entregará con una marca visible de
+  borrador.
+- RF-46: SI la versión de la que sale un video tiene algo POR CONFIRMAR, ENTONCES EL SISTEMA no permitirá aprobar el
+  video.
+- RF-47: CUANDO cambie la versión de la que salió un video aprobado, EL SISTEMA marcará el video como desactualizado.
+- RF-48: SI falla la generación de un video, ENTONCES EL SISTEMA lo dirá con el motivo y dejará la página sin
+  cambios.
+
+### Agentes por MCP y por CLI
+
+- RF-49: EL SISTEMA ofrecerá por MCP y por CLI las acciones de generar, ajustar, comentar, pedir revisión y pedir un
+  video.
+- RF-50: EL SISTEMA aplicará a un agente conectado por MCP o por CLI los mismos permisos, el mismo Supervisor y los
+  mismos topes de gasto que a la pantalla.
+- RF-51: SI un agente conectado por MCP o por CLI pide aprobar, publicar o entregar un video para difundirlo,
+  ENTONCES EL SISTEMA lo rechazará y lo registrará.
+- RF-52: EL SISTEMA identificará a cada agente conectado con una credencial propia de un solo cliente.
+- RF-53: CUANDO se revoque la credencial de un agente, EL SISTEMA rechazará sus acciones desde ese momento.
+- RF-54: EL SISTEMA registrará cada acción de un agente con su credencial, su fecha y su resultado.
+
+### Los datos de quien deja el formulario
+
+- RF-55: MIENTRAS el aviso de privacidad del cliente no esté vigente, EL SISTEMA no publicará una página suya con
+  formulario.
+- RF-56: EL SISTEMA no dará a ningún agente acceso a los datos que dejan los visitantes.
+- RF-57: EL SISTEMA no usará los datos de los visitantes para generar textos, videos ni ningún otro contenido.
+- RF-58: EL SISTEMA mostrará los datos de los visitantes solo a las personas con el rol que los ve en el cliente
+  dueño de esa landing.
+
+### Publicación
+
+- RF-59: SI una versión no se probó antes en el laboratorio, ENTONCES EL SISTEMA no la publicará en el dominio del
+  cliente.
+- RF-60: CUANDO una persona publique una versión aprobada, EL SISTEMA publicará exactamente lo aprobado, con la misma
+  huella.
+
+## Requisitos no funcionales
+
+- **Las páginas publicadas** mantienen el presupuesto del PRP-014:
+  - 60 KB de HTML, 30 KB de CSS y 200 KB por sitio;
+  - LCP de 2,5 s como máximo y CLS de 0,1 como máximo;
+  - sin JavaScript ni rastreadores.
+- **Accesibilidad**: el editor y las páginas cumplen WCAG 2.2 AA. Cada acción del editor se hace con teclado, salvo
+  confirmar lo irreversible, que pide un clic humano como en la capa.
+- **Tiempo de una persona**: alguien sin conocimientos técnicos ajusta y aprueba un borrador de Turno 25 en menos de
+  10 minutos. Es el criterio heredado del PRP-014, y lo mide el laboratorio.
+- **Gasto**: cada generación queda en la contabilidad con sus topes por tarea, por cliente, total y por hora. Una
+  llamada sin datos de uso queda con coste desconocido, nunca cero.
+- **Perímetro (C4)**: ni el contenido del cliente ni los datos de los visitantes salen hacia un servicio de video. Lo
+  único que sale de la máquina es el texto que va al proveedor del modelo, como en el PRP-014.
+- **Idioma**: español en la interfaz y en los mensajes del sistema.
+
+## Casos límite
+
+- **Un brief vacío o con contradicciones**: el agente no inventa. Lo que falta queda POR CONFIRMAR (RF-13) y lo que
+  no hay se dice (RF-8).
+- **El agente y una persona guardan a la vez** sobre la misma versión: aplica RF-21; ninguno pisa al otro.
+- **Volver a una versión que hoy el Supervisor rechaza**, porque las reglas cambiaron desde entonces: la versión
+  nueva pasa por el Supervisor (RF-20, RF-26) y no queda aprobada por haberlo estado antes.
+- **El tope de gasto se alcanza a mitad de una generación**: lo ya generado queda como borrador incompleto y se dice
+  (RF-18).
+- **El Supervisor no está disponible**: nada se muestra como listo para revisar, porque RF-9 exige su veredicto.
+- **Una imagen enorme, de otro formato o que rompe el presupuesto**: RF-38 y RF-40.
+- **El render del video falla o se interrumpe**: RF-48. La página no cambia.
+- **Se revoca la credencial de un agente en plena tarea**: sus acciones siguientes se rechazan (RF-53). Lo ya hecho
+  queda en el registro (RF-54).
+- **Un cliente con el aviso de privacidad sin vigencia** quiere publicar una página con formulario: RF-55.
+- **Un video aprobado cuya página cambia**: queda desactualizado (RF-47) y hay que aprobar uno nuevo.
+
+## Impacto sobre terceros (control C4)
+
+**Visitantes que dejan sus datos en el formulario** (la parte que marcó el laboratorio). No firmaron nada con
+nosotros: ninguna firma autoriza dañarlos, así que el diseño los protege por construcción. Los daños posibles, sin
+atacante y con todo funcionando, son tres:
+- que sus datos se recojan sin un aviso de privacidad vigente;
+- que los vea quien no debe;
+- que un agente los use para generar contenido.
+
+Lo que los mitiga:
+- sin aviso vigente no se publica ningún formulario (RF-55), que es la regla firmada del 2026-11-10;
+- ningún agente los ve ni los usa (RF-56 y RF-57);
+- solo los ve quien tiene el rol en el cliente dueño (RF-58);
+- nunca salen en un video (RF-44);
+- el perímetro: nada sale hacia un servicio de video.
+
+**Considerados y no marcados por el laboratorio**, con lo que ya los contiene:
+- *Las personas que aparecen en fotos o videos del cliente*: el cliente aprueba cada imagen al usarla, y los
+  metadatos de ubicación se borran (RF-37). Queda una duda abierta sobre su consentimiento.
+- *Los clientes del cliente que deciden por una cifra o una promesa*: las promesas fuera de la lista se rechazan
+  (RF-12), lo que no tiene fuente queda POR CONFIRMAR (RF-13) y nada POR CONFIRMAR se publica (RF-23) ni se aprueba
+  en video (RF-46).
+- *El propio cliente*: nada sale sin la aprobación de una persona (RF-14 a RF-16), y un video en borrador lleva su
+  marca (RF-45).
+
+## Fuera de alcance
+
+- **Video dentro de la landing**: rompe «sin JavaScript» y los 200 KB por sitio.
+- **Generar video con el MCP alojado de HeyGen** o con cualquier servicio externo, y con él los avatares y las voces
+  sintéticas.
+- **Que un agente apruebe, publique en el laboratorio o en un dominio, o difunda un video**: lo hace siempre una
+  persona.
+- **Publicación programada.**
+- **Agencias o terceros que gestionen varios clientes**: solo entran el laboratorio y cada cliente.
+- **Estilos sueltos** (colores, tamaños o tipografías fuera de la marca).
+- **Capas, atajos de teclado y paleta de comandos (⌘K)** como funciones propias del editor. No se preguntaron en la
+  entrevista: entran en otra versión si el laboratorio las pide.
+- **Medir la conversión** y las pruebas A/B. Es la corrida 2 del goal `landing-nicho`, que va aparte.
+- **Cambiar las tres reglas de publicación del 2026-11-10.**
+
+## Criterios de finalización
+
+- Cada RF tiene una prueba automática en verde. El aislamiento entre clientes (RF-2, RF-3, RF-36 y RF-52) se prueba
+  con dos clientes sintéticos y la base con sus políticas reales.
+- **Demo del flujo agent-first**, sin que nadie toque nada: del brief de Turno 25 sale un borrador revisado por el
+  Supervisor y un video 9:16 y otro 16:9, los dos marcados como borrador.
+- **Demo por MCP y CLI**: el mismo flujo, conducido por un agente conectado. Sus intentos de aprobar, publicar o
+  difundir se rechazan y quedan registrados.
+- **Los 10 minutos**: una persona sin conocimientos técnicos ajusta y aprueba ese borrador en menos de 10 minutos,
+  medido por el laboratorio.
+- **Gobernanza firmada antes de usar datos reales**:
+  - el C3 de la subida de imágenes, de la entrada de agentes por MCP y CLI, y del render local;
+  - la AISIA del flujo agent-first sobre el formulario;
+  - el CDC del ruteo «necesito una landing», si se cambia.
+- `npm run validate` en verde.
+
+## Dudas abiertas
+
+- [NECESITA ACLARACIÓN] ¿Cuántos intentos de corrección tiene el agente antes de pasarle un borrador rechazado a una
+  persona (RF-11)? Se propone 3.
+- [NECESITA ACLARACIÓN] ¿Cuánto puede tardar, como máximo, un borrador revisado desde que se entrega el brief?
+- [NECESITA ACLARACIÓN] El video: ¿cuál es su duración máxima y su peso, y lleva audio? Si lleva música, ¿de qué
+  biblioteca, con qué derechos?
+- [NECESITA ACLARACIÓN] ¿El rol que publica (RF-5) lo puede tener alguien del cliente, o solo el laboratorio?
+- [NECESITA ACLARACIÓN] ¿Quién ve los datos de los visitantes (RF-58): solo el cliente, o también el laboratorio para
+  dar soporte?
+- [NECESITA ACLARACIÓN] Las imágenes con personas: ¿el cliente declara al subirlas que tiene su consentimiento? El
+  laboratorio no marcó este daño, pero sin esa declaración la cara de alguien puede terminar en una landing y en un
+  video.
+- [NECESITA ACLARACIÓN] HyperFrames: hay que verificar en su repo su licencia (Apache-2.0 según
+  `.claude/goals/pymes-marketing/propuesta-video.md`, sin verificar) antes de adoptarlo.
+- [NECESITA ACLARACIÓN] ¿Se edita también desde el teléfono, o solo desde una computadora?
