@@ -1,0 +1,30 @@
+{
+  "slug": "faro-textil",
+  "nombre": "Faro Textil",
+  "ficticia": true,
+  "aprobada": true,
+  "dominio": "https://faro-textil.test",
+  "giro": "general",
+  "funnel": { "perfil": "consultivo-b2b", "accion": "Pide tu muestra" },
+  "voz": { "trato": "tu", "notas": "Directa y de taller: habla de tallas, tela y bordado. Sin emoji.", "nuncaUsa": ["soluciones integrales"] },
+  "marca": null,
+  "claims": [
+    { "id": "F1", "texto": "Bordamos tu logotipo en cada prenda, en nuestro propio taller.", "fuente": "corpus ficticio", "respaldo": "dato ficticio del corpus" },
+    { "id": "F2", "texto": "Antes de producir te enviamos una prenda de muestra.", "fuente": "corpus ficticio", "respaldo": "dato ficticio del corpus" },
+    { "id": "F3", "texto": "Tomamos medidas a tu equipo en tu lugar de trabajo.", "fuente": "corpus ficticio", "respaldo": "dato ficticio del corpus" },
+    { "id": "F4", "texto": "Guardamos tu diseño y tus tallas para el siguiente pedido.", "fuente": "corpus ficticio", "respaldo": "dato ficticio del corpus" },
+    { "id": "F5", "texto": "Trabajamos con telas para cocina, para obra y para uso diario.", "fuente": "corpus ficticio", "respaldo": "dato ficticio del corpus" }
+  ],
+  "nichos": [
+    { "slug": "restaurantes", "nombre": "Restaurantes", "situacion": "uniformar a la cocina y a la sala sin que cada turno traiga una prenda distinta", "claims": ["F5", "F1", "F2", "F4"], "mosaico": ["Filipina", "Mandil", "Bordado", "Tallas", "Muestra", "Reposición"], "figura": "prenda" },
+    { "slug": "escuelas-privadas", "nombre": "Escuelas privadas", "situacion": "tener el uniforme completo y parejo antes del inicio de clases", "claims": ["F3", "F1", "F4", "F2"], "mosaico": ["Escudo", "Tallas", "Inicio de clases", "Bordado", "Muestra", "Pedido"], "figura": "sello" },
+    { "slug": "constructoras", "nombre": "Constructoras", "situacion": "que la cuadrilla se distinga en la obra con ropa que aguante", "claims": ["F5", "F3", "F1", "F2"], "mosaico": ["Chaleco", "Camisola", "Obra", "Bordado", "Cuadrilla", "Tallas"], "figura": "prenda" }
+  ],
+  "prohibido": ["Clientes, logos, casos de éxito o testimonios"],
+  "cifrasDeEjemplo": [],
+  "precio": { "confirmado": false, "texto": "", "minMxn": null, "maxMxn": null, "conImpuestos": false },
+  "destino": { "tipo": "formulario", "url": "https://faro-textil.invalid/muestras", "campos": ["nombre", "telefono"] },
+  "privacidad": { "responsable": "Faro Textil", "finalidad": "enviarte tu muestra", "avisoUrl": "https://faro-textil.invalid/aviso-de-privacidad", "version": "aviso-ficticio-faro-2026-11-05" },
+  "clasificacion": { "eje_dei": "desarrollo", "vendible": true },
+  "contactoPublico": []
+}

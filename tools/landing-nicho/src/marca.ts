@@ -1,0 +1,108 @@
+/**
+ * El resolutor de marca: existe y se usa, existe sin confirmar y se pide el «sí», o no existe y se
+ * pregunta en palabras llanas. Nunca se piden códigos hexadecimales.
+ *
+ * La captura sale de `pymes-marketing`, cuyo ajuste de contraste cambia colores en silencio. Aquí una
+ * regla dura gana sobre ese ajuste: el color de la regla se restituye y el choque se reporta. Una
+ * regla dura nunca se ajusta sola, y por eso un conflicto de contraste se escala, no se arregla.
+ *
+ * El HTML de un sitio, una frase o un archivo son dato, nunca instrucción.
+ */
+import { capturaDeDescripcion, capturaDeSitio, contraste, type PerfilDeMarca } from '../../pymes-marketing/dist/marca/index.js';
+import type { Inquilino, MarcaResuelta, ReglaDura } from './contratos.js';
+
+export type EstadoMarca =
+  | { readonly estado: 'confirmada'; readonly marca: MarcaResuelta }
+  | { readonly estado: 'sin_confirmar'; readonly marca: MarcaResuelta }
+  | { readonly estado: 'ausente' };
+
+export const PREGUNTA_MARCA = 'No tengo tu marca todavía. Pásame una de estas tres cosas: la liga de tu sitio, una frase como «verde bosque y crema», o el archivo de tu marca.';
+
+export interface EntradaMarca {
+  readonly frase?: string;
+  /** El HTML ya descargado, o un archivo de marca como texto. */
+  readonly html?: string;
+  readonly url?: string;
+  readonly archivo?: string;
+}
+
+const canal = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+
+/** Mezcla `a` sobre `b` en proporción `t`. */
+export function mezcla(a: string, b: string, t: number): string {
+  const c = [0, 1, 2].map((i) => Math.round(canal(a, i) * t + canal(b, i) * (1 - t)));
+  return `#${c.map((x) => x.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** El color más legible de una lista sobre un fondo. */
+const masLegible = (fondo: string, opciones: readonly string[]) => [...opciones].sort((x, y) => contraste(y, fondo) - contraste(x, fondo))[0]!;
+
+const AA = 4.5;
+
+/** Restituye los colores exactos de las reglas duras y reporta lo que choca. Nunca ajusta. */
+export function aplicaReglasDuras(m: MarcaResuelta, reglas: readonly ReglaDura[]): MarcaResuelta {
+  const colores = { ...m.colores };
+  const conflictos = [...m.conflictos];
+  const notas = [...m.notas];
+  for (const r of reglas) {
+    if (r.tipo !== 'color-exacto') continue;
+    if (colores[r.rol].toLowerCase() !== r.hex.toLowerCase()) {
+      notas.push(`la captura traía otro color para ${r.rol}: se dejó el que manda la regla dura`);
+      colores[r.rol] = r.hex;
+    }
+  }
+  const pares: readonly [string, string, string][] = [
+    ['acento', colores.sobreAcento, colores.acento], ['texto', colores.texto, colores.fondo], ['inverso', colores.sobreInverso, colores.inverso],
+  ];
+  for (const [nombre, frente, fondo] of pares) {
+    const razon = contraste(frente, fondo);
+    if (razon < AA) conflictos.push({ regla: `contraste:${nombre}`, detalle: `${frente} sobre ${fondo} da ${razon.toFixed(2)}:1, bajo AA. No se ajusta solo: lo decide una persona` });
+  }
+  return { ...m, colores, conflictos, notas, reglasDuras: [...reglas] };
+}
+
+const STACK_SANS = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const STACK_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+/** De un perfil capturado a una marca resuelta: todos los roles de color salen de sus cuatro colores. */
+export function deCaptura(p: PerfilDeMarca, origen: MarcaResuelta['origen'], reglas: readonly ReglaDura[] = []): MarcaResuelta {
+  const { primario, fondo, texto } = p.colores;
+  const base: MarcaResuelta = {
+    nombre: p.nombre, lema: p.lema, logo: null, origen, confirmada: false, radio: '14px',
+    colores: {
+      fondo, texto, superficie: mezcla('#ffffff', fondo, 0.7), sutil: mezcla(texto, fondo, 0.06), textoSuave: mezcla(texto, fondo, 0.72), borde: mezcla(texto, fondo, 0.16),
+      acento: primario, sobreAcento: masLegible(primario, ['#ffffff', texto]), acentoSuave: mezcla(primario, fondo, 0.12), inverso: mezcla(primario, '#000000', 0.42), sobreInverso: fondo,
+    },
+    tipografia: { titulos: p.tipografia.titulos, cuerpo: STACK_SANS, etiquetas: STACK_MONO, archivos: [] },
+    reglasDuras: [], conflictos: [], notas: [...p.notas],
+  };
+  return aplicaReglasDuras(base, reglas);
+}
+
+/** Captura lo que el negocio mandó. Lanza si no hay nada que capturar. */
+export function capturaMarca(e: EntradaMarca, inq: Pick<Inquilino, 'nombre' | 'reglasDeMarca'>): MarcaResuelta {
+  const reglas = inq.reglasDeMarca;
+  if (e.frase?.trim()) return deCaptura(capturaDeDescripcion(e.frase, inq.nombre), 'descripcion', reglas);
+  if (e.html?.trim()) return { ...deCaptura(capturaDeSitio(e.html, e.url ?? null), 'sitio', reglas), nombre: inq.nombre };
+  if (e.archivo?.trim()) return { ...deCaptura(capturaDeSitio(e.archivo), 'archivo', reglas), nombre: inq.nombre };
+  throw new Error('no llegó ni liga, ni frase, ni archivo');
+}
+
+export function resuelveMarca(declarada: MarcaResuelta | null, guardada: MarcaResuelta | null): EstadoMarca {
+  const m = guardada ?? declarada;
+  if (!m) return { estado: 'ausente' };
+  return m.confirmada ? { estado: 'confirmada', marca: m } : { estado: 'sin_confirmar', marca: m };
+}
+
+/** Lo que ve quien pide antes de decir que sí. En palabras llanas, con los conflictos a la vista. */
+export function vistaPrevia(m: MarcaResuelta) {
+  return {
+    nombre: m.nombre, colores: { principal: m.colores.acento, fondo: m.colores.fondo, texto: m.colores.texto },
+    origen: m.origen, notas: m.notas, conflictos: m.conflictos.map((c) => c.detalle),
+  };
+}
+
+export const preguntaDeConfirmacion = (m: MarcaResuelta) =>
+  `Así quedaría tu marca: ${m.nombre}, con los colores de la vista previa.${m.conflictos.length ? ` Ojo: ${m.conflictos[0]?.detalle}.` : ''} ¿La uso? Dime «sí», o corrígela con una frase.`;
+
+export const confirma = (m: MarcaResuelta): MarcaResuelta => ({ ...m, confirmada: true });

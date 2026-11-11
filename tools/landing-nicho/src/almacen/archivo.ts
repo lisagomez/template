@@ -1,0 +1,153 @@
+/**
+ * El almacén del laboratorio, en archivos: `<raíz>/<negocio>/<landing>/landing.json` y una versión por archivo en
+ * `versiones/000001.json`. Nada se reescribe: la versión nueva se crea en exclusiva (`wx`), así que dos guardados a
+ * la vez no se pisan y el segundo recibe `ConflictoDeVersion`.
+ *
+ * Una landing con `origen` tiene id derivado de él: registrarla dos veces cae en la misma carpeta. La landing nueva
+ * se arma en una carpeta temporal y se renombra entera, así que nunca queda una a medias.
+ */
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ConflictoDeVersion, versionInicial } from '../editor/versiones.js';
+import {
+  ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
+  titulo as esquemaTitulo, versionDe, type Biblioteca, type BloqueGuardado, type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones, type Version,
+} from './puerto.js';
+
+type Registro = Omit<Landing, 'version'>;
+
+const nombreVersion = (n: number) => `${String(n).padStart(6, '0')}.json`;
+const ES_VERSION = /^\d{6}\.json$/;
+
+/** Un UUID con forma v4 sacado del negocio y el origen: el mismo origen siempre da la misma landing. */
+export function idDeOrigen(inquilino: string, origen: string): string {
+  const h = createHash('sha256').update(`${inquilino}\n${origen}`).digest('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${((parseInt(h[16]!, 16) & 3) | 8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
+const ocupado = (e: unknown) => ['EEXIST', 'ENOTEMPTY'].includes((e as NodeJS.ErrnoException).code ?? '');
+
+export function almacenArchivo(raiz: string): PuertoAlmacen {
+  const negocio = (inquilino: string) => {
+    if (!SLUG.test(inquilino)) throw new ErrorAlmacen('invalida', 'el negocio no tiene un identificador válido');
+    return join(raiz, inquilino);
+  };
+  const carpeta = (inquilino: string, id: string) => (UUID.test(id) ? join(negocio(inquilino), id) : null);
+
+  const numeros = (dir: string) => (existsSync(join(dir, 'versiones')) ? readdirSync(join(dir, 'versiones')).filter((f) => ES_VERSION.test(f)).map((f) => Number(f.slice(0, 6))) : []);
+  const ultima = (dir: string) => Math.max(0, ...numeros(dir));
+
+  function lee(inquilino: string, id: string): Landing | null {
+    const dir = carpeta(inquilino, id);
+    if (!dir || !existsSync(join(dir, 'landing.json'))) return null;
+    const r = JSON.parse(readFileSync(join(dir, 'landing.json'), 'utf8')) as Registro;
+    const l = esquemaLanding.parse({ ...r, version: ultima(dir) });
+    return l.inquilino === inquilino ? l : null;
+  }
+
+  function crea(n: NuevaLanding): Landing {
+    const especificacion = especificacionDe(n.inquilino, n.especificacion);
+    const titulo = esquemaTitulo.parse(n.titulo);
+    const origen = esquemaOrigen.parse(n.origen);
+    const id = origen ? idDeOrigen(n.inquilino, origen) : randomUUID();
+    const existente = lee(n.inquilino, id);
+    if (existente) return existente;
+    const registro: Registro = { id, inquilino: n.inquilino, ruta: especificacion.url.ruta, titulo, origen, creadaPor: n.autor, creada: n.cuando };
+    const temporal = join(negocio(n.inquilino), `.nueva-${randomUUID()}`);
+    mkdirSync(join(temporal, 'versiones'), { recursive: true });
+    writeFileSync(join(temporal, 'landing.json'), JSON.stringify(registro, null, 1));
+    writeFileSync(join(temporal, 'versiones', nombreVersion(1)), JSON.stringify(versionInicial(especificacion, n.autor, n.cuando)));
+    try {
+      renameSync(temporal, join(negocio(n.inquilino), id));
+    } catch (e) {
+      rmSync(temporal, { recursive: true, force: true });
+      if (!ocupado(e)) throw e;
+    }
+    return lee(n.inquilino, id)!;
+  }
+
+  const versiones = (inquilino: string): PuertoVersiones => ({
+    async lee(landing) {
+      const dir = carpeta(inquilino, landing);
+      if (!dir || !lee(inquilino, landing)) return [];
+      return numeros(dir).sort((a, b) => a - b)
+        .map((n) => esquemaVersion.parse(JSON.parse(readFileSync(join(dir, 'versiones', nombreVersion(n)), 'utf8'))) as Version);
+    },
+    async agrega(landing, version) {
+      const dir = carpeta(inquilino, landing);
+      if (!dir || !lee(inquilino, landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      const v = versionDe(inquilino, version);
+      const actual = ultima(dir);
+      if (v.numero !== actual + 1) throw new ConflictoDeVersion(v.numero - 1, actual);
+      try {
+        writeFileSync(join(dir, 'versiones', nombreVersion(v.numero)), JSON.stringify(v), { flag: 'wx' });
+      } catch (e) {
+        if (ocupado(e)) throw new ConflictoDeVersion(v.numero - 1, ultima(dir));
+        throw e;
+      }
+    },
+  });
+
+  /** La biblioteca vive en `<negocio>/.biblioteca/`, un archivo por bloque: nunca se confunde con una landing. */
+  const biblioteca = (inquilino: string): Biblioteca => {
+    const dir = join(negocio(inquilino), '.biblioteca');
+    return {
+      async lista() {
+        if (!existsSync(dir)) return [];
+        return readdirSync(dir).filter((f) => /^[0-9a-f-]{36}\.json$/.test(f))
+          .map((f) => esquemaBloqueGuardado.parse(JSON.parse(readFileSync(join(dir, f), 'utf8'))) as BloqueGuardado)
+          .filter((b) => b.inquilino === inquilino)
+          .sort((a, b) => a.creado.localeCompare(b.creado) || a.id.localeCompare(b.id));
+      },
+      async guarda(n) {
+        const g: BloqueGuardado = { id: randomUUID(), inquilino, nombre: nombreDeBloque.parse(n.nombre), bloque: bloqueDe(n.bloque), autor: n.autor, creado: n.cuando };
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, `${g.id}.json`), JSON.stringify(g), { flag: 'wx' });
+        return g;
+      },
+    };
+  };
+
+  /** Una aprobación por versión, en `aprobaciones/000005.json`, creada en exclusiva y solo sobre la versión actual. */
+  const aprobaciones = (inquilino: string): Aprobaciones => {
+    const dirDe = (landing: string) => {
+      const d = carpeta(inquilino, landing);
+      if (!d || !lee(inquilino, landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      return join(d, 'aprobaciones');
+    };
+    const leeTodas = (dir: string): Aprobacion[] => (existsSync(dir) ? readdirSync(dir).filter((f) => ES_VERSION.test(f)).sort()
+      .map((f) => esquemaAprobacion.parse(JSON.parse(readFileSync(join(dir, f), 'utf8'))) as Aprobacion) : []);
+    return {
+      async lee(landing) {
+        return carpeta(inquilino, landing) && lee(inquilino, landing) ? leeTodas(dirDe(landing)) : [];
+      },
+      async aprueba(landing, entrada) {
+        const dir = dirDe(landing);
+        const n = esquemaNuevaAprobacion.parse(entrada);
+        const hecha = leeTodas(dir).find((a) => a.version === n.version);
+        if (hecha) return hecha;
+        const actual = ultima(join(dir, '..'));
+        if (n.version !== actual) throw new ConflictoDeVersion(n.version, actual);
+        const a: Aprobacion = { landing, version: n.version, huella: n.huella, reglasHuella: n.reglasHuella, gates: n.gates, autor: n.autor, cuando: n.cuando };
+        mkdirSync(dir, { recursive: true });
+        try { writeFileSync(join(dir, nombreVersion(n.version)), JSON.stringify(a), { flag: 'wx' }); } catch (e) { if (!ocupado(e)) throw e; }
+        return leeTodas(dir).find((x) => x.version === n.version)!;
+      },
+    };
+  };
+
+  return {
+    async lista(inquilino) {
+      const dir = negocio(inquilino);
+      if (!existsSync(dir)) return [];
+      return readdirSync(dir).filter((f) => UUID.test(f)).map((id) => lee(inquilino, id)).filter((l): l is Landing => l !== null)
+        .sort((a, b) => a.creada.localeCompare(b.creada) || a.id.localeCompare(b.id));
+    },
+    async lee(inquilino, id) { return lee(inquilino, id); },
+    async crea(n) { return crea(n); },
+    versiones,
+    biblioteca,
+    aprobaciones,
+  };
+}

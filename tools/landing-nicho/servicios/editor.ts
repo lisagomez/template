@@ -1,0 +1,184 @@
+/**
+ * Las rutas del editor visual en la galería del laboratorio: abrir una landing, guardar un cambio, servir el lienzo,
+ * guardar una sección en la biblioteca, revisar la versión actual con el Supervisor y aprobar su huella.
+ * El lienzo es el mismo render del paquete con las marcas de bloque (`{ marcas: true }`), servido como archivos para que
+ * su hoja de estilo y sus fuentes carguen por la CSP del propio paquete (`'self'`): no hay un segundo render.
+ *
+ * En el laboratorio no hay sesión: quien edita es la persona frente a esta máquina, y así queda como autor.
+ */
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { extname } from 'node:path';
+import { leeRecursos, renderiza, type Archivos, type Inquilino } from '../dist/index.js';
+import { z } from 'zod';
+import { ConflictoDeVersion, esReescribible, guarda, paraBiblioteca, porConfirmarDe, vistaEditor, type Revision, type Version } from '../dist/editor/index.js';
+import { ErrorAlmacen, type PuertoAlmacen } from '../dist/almacen/index.js';
+import { leeJson, responde } from './http.ts';
+import type { Reescritor } from './reescritura.ts';
+import type { Revisor } from './revision.ts';
+
+export const AUTOR_LABORATORIO = 'el laboratorio';
+
+const TIPOS: Readonly<Record<string, string>> = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
+};
+const RUTA = /^\/api\/landings\/([a-z0-9-]{1,64})\/([0-9a-f-]{36})(?:\/lienzo\/(.+)|\/(biblioteca|revision|aprobacion|reescritura))?$/;
+const esquemaParaGuardar = z.strictObject({ bloque: z.number().int().min(0).max(99), nombre: z.string().trim().min(1).max(80) });
+const esquemaParaAprobar = z.strictObject({ version: z.number().int().min(1) });
+const esquemaParaReescribir = z.union([z.strictObject({ bloque: z.number().int().min(0).max(99) }), z.strictObject({ descarta: z.literal(true) })]);
+const GUARDADOS = 16;
+
+export interface OpcionesEditor {
+  readonly almacen: PuertoAlmacen;
+  readonly negocios: ReadonlyMap<string, Inquilino>;
+  readonly repo: string;
+  /** El Supervisor del editor. Sin él, revisar y aprobar responden 503: nada se aprueba sin revisión. */
+  readonly revisor?: Revisor;
+  /** Pide al trío los textos de una sección. Sin él, reescribir responde 503. */
+  readonly reescritor?: Reescritor;
+  readonly reloj?: () => Date;
+}
+
+export interface EditorDeLaboratorio {
+  /** Atiende si la ruta es suya; si no, devuelve `false` y no toca la respuesta. */
+  atiende(req: IncomingMessage, res: ServerResponse, ruta: string): Promise<boolean>;
+}
+
+export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
+  const reloj = o.reloj ?? (() => new Date());
+  const lienzos = new Map<string, Archivos>();
+
+  /** Un render por versión: la hoja y las fuentes que pide el lienzo salen del mismo. */
+  function lienzoDe(id: string, v: Version): Archivos {
+    const clave = `${id}@${v.numero}`;
+    const hecho = lienzos.get(clave);
+    if (hecho) return hecho;
+    const a = renderiza(v.especificacion, leeRecursos(v.especificacion, o.repo), { marcas: true });
+    lienzos.set(clave, a);
+    if (lienzos.size > GUARDADOS) lienzos.delete(lienzos.keys().next().value!);
+    return a;
+  }
+
+  async function sirveLienzo(res: ServerResponse, id: string, h: readonly Version[], archivo: string): Promise<void> {
+    const contenido = lienzoDe(id, h[h.length - 1]!).get(`sitio/${archivo}`);
+    if (contenido === undefined) { responde(res, 404, { error: 'ese archivo no es del lienzo' }); return; }
+    res.statusCode = 200;
+    res.setHeader('content-type', TIPOS[extname(archivo)] ?? 'application/octet-stream');
+    res.setHeader('cache-control', 'no-store');
+    res.setHeader('x-content-type-options', 'nosniff');
+    res.end(contenido);
+  }
+
+  async function guardaCambio(req: IncomingMessage, res: ServerResponse, negocio: Inquilino, id: string, h: readonly Version[]): Promise<Version | null> {
+    const r = guarda(h, negocio, await leeJson(req), AUTOR_LABORATORIO, reloj().toISOString());
+    if (!r.ok) {
+      responde(res, r.tipo === 'conflicto' ? 409 : 422, r.tipo === 'conflicto' ? { error: r.motivo, actual: r.actual } : { error: r.motivo });
+      return null;
+    }
+    try {
+      await o.almacen.versiones(negocio.slug).agrega(id, r.version);
+      return r.version;
+    } catch (e) {
+      if (e instanceof ConflictoDeVersion) { responde(res, 409, { error: e.message, actual: e.actual }); return null; }
+      if (e instanceof ErrorAlmacen) { responde(res, 422, { error: e.message }); return null; }
+      throw e;
+    }
+  }
+
+  /** Guarda en la biblioteca del negocio una sección de la versión actual. La landing no cambia. */
+  async function guardaEnBiblioteca(req: IncomingMessage, res: ServerResponse, negocio: Inquilino, h: readonly Version[]): Promise<boolean> {
+    const p = esquemaParaGuardar.safeParse(await leeJson(req));
+    if (!p.success) { responde(res, 422, { error: 'Ponle un nombre de hasta 80 caracteres a la sección.' }); return false; }
+    const b = paraBiblioteca(h[h.length - 1]!.especificacion.bloques, p.data.bloque);
+    if ('motivo' in b) { responde(res, 422, { error: b.motivo }); return false; }
+    await o.almacen.biblioteca(negocio.slug).guarda({ nombre: p.data.nombre, bloque: b, autor: AUTOR_LABORATORIO, cuando: reloj().toISOString() });
+    return true;
+  }
+
+  /** La última revisión de cada landing. Solo cuenta si es de la versión actual: editar la deja vieja. */
+  const revisiones = new Map<string, Revision>();
+
+  const vista = async (c: Caso, h: readonly Version[] = c.h) => vistaEditor(c.landing, h, c.negocio, {
+    biblioteca: await o.almacen.biblioteca(c.negocio.slug).lista(),
+    aprobaciones: await o.almacen.aprobaciones(c.negocio.slug).lee(c.id),
+    revision: revisiones.get(c.id) ?? null,
+    reescritura: o.reescritor?.lee(c.id) ?? null,
+  });
+
+  /** Empieza la reescritura de una sección (en segundo plano) o descarta la que hay. La vista dice cómo va. */
+  async function reescribe(c: Caso, req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (!o.reescritor) { responde(res, 503, { error: 'El trío no está encendido en esta máquina.' }); return; }
+    const p = esquemaParaReescribir.safeParse(await leeJson(req));
+    if (!p.success) { responde(res, 422, { error: 'Falta la sección que se reescribe.' }); return; }
+    if ('descarta' in p.data) { o.reescritor.descarta(c.id); responde(res, 200, await vista(c)); return; }
+    const v = c.h[c.h.length - 1]!;
+    const b = v.especificacion.bloques[p.data.bloque];
+    if (!esReescribible(b)) { responde(res, 422, { error: 'Esta sección no tiene texto que el trío escriba: la sección libre se escribe a mano.' }); return; }
+    o.reescritor.pide(c.id, p.data.bloque, v.numero, v.especificacion);
+    responde(res, 200, await vista(c));
+  }
+
+  async function revisa(c: Caso, res: ServerResponse): Promise<void> {
+    if (!o.revisor) { responde(res, 503, { error: 'El Supervisor del editor no está encendido en esta máquina.' }); return; }
+    const v = c.h[c.h.length - 1]!;
+    revisiones.set(c.id, await o.revisor.revisa(c.id, v.numero, v.especificacion));
+    responde(res, 200, await vista(c));
+  }
+
+  /**
+   * Aprobar exige la versión actual, sin textos POR CONFIRMAR, y su revisión aprobada con la huella que el Supervisor
+   * juzgó todavía en disco. Lo que falta del negocio (dominio, logo, video, precio) no frena: queda a la vista.
+   */
+  async function aprueba(c: Caso, req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const p = esquemaParaAprobar.safeParse(await leeJson(req));
+    if (!p.success) { responde(res, 422, { error: 'Falta la versión que se aprueba.' }); return; }
+    const actual = c.h[c.h.length - 1]!.numero;
+    if (p.data.version !== actual) { responde(res, 409, { error: `la página cambió: tenías la versión ${p.data.version} y ya va en la ${actual}`, actual }); return; }
+    const faltan = porConfirmarDe(c.h[c.h.length - 1]!.especificacion).ranuras.length;
+    if (faltan) { responde(res, 422, { error: `Faltan ${faltan} texto(s) por escribir: escríbelos antes de aprobar.` }); return; }
+    const r = revisiones.get(c.id);
+    if (!o.revisor || !r || r.version !== actual || !r.huella) { responde(res, 422, { error: 'Revisa esta versión antes de aprobarla.' }); return; }
+    if (r.veredicto !== 'aprobado') { responde(res, 422, { error: `La revisión encontró ${r.hallazgos.length} hallazgo(s): corrígelos y revisa otra vez.` }); return; }
+    if (o.revisor.huella(c.negocio.slug, c.id, actual) !== r.huella) { responde(res, 409, { error: 'el paquete cambió después de revisarse: revisa otra vez' }); return; }
+    try {
+      await o.almacen.aprobaciones(c.negocio.slug).aprueba(c.id, { version: actual, huella: r.huella, reglasHuella: r.reglasHuella, gates: r.gates, autor: AUTOR_LABORATORIO, cuando: reloj().toISOString() });
+    } catch (e) {
+      if (e instanceof ConflictoDeVersion) { responde(res, 409, { error: e.message, actual: e.actual }); return; }
+      throw e;
+    }
+    responde(res, 200, await vista(c));
+  }
+
+  async function despacha(c: Caso, req: IncomingMessage, res: ServerResponse, archivo: string | undefined, sub: string | undefined): Promise<void> {
+    const metodo = req.method ?? 'GET';
+    if (archivo !== undefined && metodo === 'GET') { await sirveLienzo(res, c.id, c.h, archivo); return; }
+    if (archivo !== undefined || (sub && metodo !== 'POST')) { responde(res, 405, { error: 'método no permitido' }); return; }
+    if (sub === 'biblioteca') { if (await guardaEnBiblioteca(req, res, c.negocio, c.h)) responde(res, 200, await vista(c)); return; }
+    if (sub === 'revision') { await revisa(c, res); return; }
+    if (sub === 'aprobacion') { await aprueba(c, req, res); return; }
+    if (sub === 'reescritura') { await reescribe(c, req, res); return; }
+    if (metodo === 'GET') { responde(res, 200, await vista(c)); return; }
+    if (metodo !== 'POST') { responde(res, 405, { error: 'método no permitido' }); return; }
+    const nueva = await guardaCambio(req, res, c.negocio, c.id, c.h);
+    if (nueva) responde(res, 200, await vista(c, [...c.h, nueva]));
+  }
+
+  return {
+    async atiende(req, res, ruta) {
+      const m = RUTA.exec(ruta);
+      if (!m) return false;
+      const [, slug, id, archivo, sub] = m as unknown as [string, string, string, string | undefined, string | undefined];
+      const negocio = o.negocios.get(slug);
+      const landing = negocio ? await o.almacen.lee(slug, id) : null;
+      if (!negocio || !landing) { responde(res, 404, { error: 'Esa landing no existe.' }); return true; }
+      await despacha({ negocio, landing, id, h: await o.almacen.versiones(slug).lee(id) }, req, res, archivo, sub);
+      return true;
+    },
+  };
+}
+
+interface Caso {
+  readonly negocio: Inquilino;
+  readonly landing: Parameters<typeof vistaEditor>[0];
+  readonly id: string;
+  readonly h: readonly Version[];
+}

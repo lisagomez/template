@@ -1,0 +1,7 @@
+/**
+ * El almacén de landings (`@tu-scope/landing-nicho/almacen`): el puerto, el adaptador de archivo del laboratorio y
+ * el de Supabase, que corre con la sesión del usuario y el RLS por membresía (sin `service_role`).
+ */
+export * from './puerto.js';
+export { almacenArchivo, idDeOrigen } from './archivo.js';
+export { almacenSupabase, type ClienteRpc, type ErrorRpc } from './supabase.js';

@@ -166,6 +166,41 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   '/api/laboratorio/sintetizar-flujo',
   '/api/laboratorio/transcribir',
   '/api/laboratorio/veredictos',
+  // Landing pages (vista del panel del laboratorio). Misma app y mismo puerto. No es una superficie A2A ni va detrás
+  // de este bridge: reenvía a la galería local de tools/landing-nicho, que escucha solo en 127.0.0.1, y en producción
+  // da 503 mientras nadie declare LANDING_LABORATORIO_URL. Fila en docs/REVISION-rutas-publicas.md.
+  '/api/landing-pages',
+  '/api/landing-pages/[inquilino]/[id]',
+  // El editor visual (PRP-014 fase 3): abrir y guardar una landing, y los archivos de su lienzo. Mismo reenvío y mismo
+  // cierre: 503 sin LANDING_LABORATORIO_URL en producción.
+  '/api/landing-pages/editor/[inquilino]/[id]',
+  '/api/landing-pages/editor/[inquilino]/[id]/lienzo/[...archivo]',
+  // Guardar una sección en la biblioteca del negocio (fase 4). Mismo reenvío y mismo cierre.
+  '/api/landing-pages/editor/[inquilino]/[id]/biblioteca',
+  // Revisar con el Supervisor y aprobar la huella de la versión actual (fase 5). Mismo reenvío y mismo cierre.
+  '/api/landing-pages/editor/[inquilino]/[id]/revision',
+  '/api/landing-pages/editor/[inquilino]/[id]/aprobacion',
+  // Pedir al trío los textos de una sección (fase 6): el Orquestador, el Ejecutor con su llave y su tope, el Supervisor.
+  '/api/landing-pages/editor/[inquilino]/[id]/reescritura',
+  // Crear desde una plantilla y duplicar una landing (fase 7): la galería arma la página sin el trío y sin gasto.
+  // Mismo reenvío y mismo cierre.
+  '/api/landing-pages/plantilla',
+  '/api/landing-pages/editor/[inquilino]/[id]/copia',
+  // Los contactos del formulario (fase 8, tras la firma de C3 y AISIA): listar, exportar la hoja (queda en la bitácora)
+  // y borrar a petición (deja constancia sin datos personales). Mismo reenvío y mismo cierre: 503 sin
+  // LANDING_LABORATORIO_URL en producción. En el laboratorio son contactos de prueba.
+  '/api/landing-pages/contactos/[inquilino]',
+  '/api/landing-pages/contactos/[inquilino]/exporta',
+  '/api/landing-pages/contactos/[inquilino]/[id]',
+  // La publicación (fase 9, tras la revisión 2 del C3 y la AISIA de la publicación): dominios del negocio (alta y
+  // verificación), lo publicado, la previa de una landing aprobada, publicar (la galería la vuelve a juzgar con el
+  // Supervisor y exige la huella aprobada) y despublicar. Mismo reenvío y mismo cierre: 503 sin LANDING_LABORATORIO_URL
+  // en producción. En el laboratorio se sirve en un Caddy local con certificados de prueba.
+  '/api/landing-pages/publicacion/[inquilino]',
+  '/api/landing-pages/publicacion/[inquilino]/dominios',
+  '/api/landing-pages/publicacion/[inquilino]/dominios/[dominio]/verifica',
+  '/api/landing-pages/publicacion/[inquilino]/[id]',
+  '/api/landing-pages/publicacion/[inquilino]/[id]/previa',
   // Recepción (goal capa-arbrain, producto sintético). RF-20: misma app y mismo puerto. Solo LEE: devuelve la lectura
   // de solo conteos que declara la composición (enteros por clave y enlaces sin consulta), validada con `validaResumen`
   // de la capa antes de salir; ningún texto. Sin sesión en el laboratorio; en la realidad la lee el job del VPS con un

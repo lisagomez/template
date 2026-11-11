@@ -1,0 +1,660 @@
+{
+  "slug": "landing-nicho",
+  "titulo": "Trío en el template y landings de nicho a conversión, en dos corridas",
+  "nodos": [
+    {
+      "id": "trio-hermes",
+      "label": "Trío de hermes-os-a2a @97d9f9e: contrato, gates, reglas, Ejecutor, autopsia (solo lectura)",
+      "estado": "morado"
+    },
+    {
+      "id": "auditorias",
+      "label": "SDD de fase 6 y fase 7: los huecos C1-C7 del trío",
+      "estado": "morado"
+    },
+    {
+      "id": "piezas-a2a",
+      "label": "SDK @a2a-js 1.1.0, pasarela y cliente de ventas-whatsapp, sala-a2a, capa",
+      "estado": "morado"
+    },
+    {
+      "id": "piezas-marca",
+      "label": "pymes-marketing (marca, aprobación, visibilidad, redactor) y el formato de marca por cliente de Hermes",
+      "estado": "morado"
+    },
+    {
+      "id": "funnels",
+      "label": "Las 10 etapas de Hermes, atribución de ventas-whatsapp, embudo de clínica, insights de asesor-ventas",
+      "estado": "morado"
+    },
+    {
+      "id": "anatomia",
+      "label": "Anatomía de nicho a conversión observada el 2026-11-05",
+      "estado": "morado"
+    },
+    {
+      "id": "casa",
+      "label": "Turno 25: marca, promesas con su fuente, nichos y lo prohibido (propuesta sin aprobar)",
+      "estado": "morado"
+    },
+    {
+      "id": "triaje",
+      "label": "Mapa Hermes → template: qué se trae, qué se rehace, qué se queda, y cada hueco de las auditorías con su cierre",
+      "estado": "morado"
+    },
+    {
+      "id": "contrato-trio",
+      "label": "Contrato TAREA/RESULTADO/VEREDICTO y ciclo de estados en TS, con fixtures de paridad",
+      "estado": "morado"
+    },
+    {
+      "id": "supervisor",
+      "label": "Supervisor sin modelo: reglas por departamento, re-ejecución, veredicto estructurado",
+      "estado": "morado"
+    },
+    {
+      "id": "ejecutor",
+      "label": "Ejecutor: workspace aislado, motor inyectable, cola, gasto, corrida que sobrevive a la desconexión",
+      "estado": "morado"
+    },
+    {
+      "id": "orquestador",
+      "label": "Orquestador: entiende sin LLM, arma contexto, reparte, reintenta con tope, escala",
+      "estado": "morado"
+    },
+    {
+      "id": "servicios-a2a",
+      "label": "Tres servicios A2A en procesos separados, con su Agent Card y el inquilino en el token",
+      "estado": "morado"
+    },
+    {
+      "id": "segundo-depto",
+      "label": "Departamento software como pura configuración, sin tocar el núcleo",
+      "estado": "gris"
+    },
+    {
+      "id": "etapas",
+      "label": "Ocho etapas canónicas y perfiles de funnel con mapeo total",
+      "estado": "morado"
+    },
+    {
+      "id": "contratos-landing",
+      "label": "Contratos: especificación declarativa de landing, catálogo de bloques, marca resuelta, contexto de funnel",
+      "estado": "morado"
+    },
+    {
+      "id": "corpus",
+      "label": "Corpus sintético: marcas e inquilinos ficticios, nichos, claims, funnels",
+      "estado": "morado"
+    },
+    {
+      "id": "marca-resuelta",
+      "label": "Resolutor de marca: existe, se carga o se pregunta; reglas duras por encima del ajuste automático",
+      "estado": "morado"
+    },
+    {
+      "id": "contexto-funnel",
+      "label": "Lector de contexto: adaptadores por fuente, ausente ≠ cero, solo agregados",
+      "estado": "morado"
+    },
+    {
+      "id": "redactor",
+      "label": "Redactor con modelo real por routing, atado a la lista de promesas",
+      "estado": "morado"
+    },
+    {
+      "id": "generador",
+      "label": "Generador: nicho × etapa → especificación, con cada claim trazado",
+      "estado": "morado"
+    },
+    {
+      "id": "render",
+      "label": "Render determinista: especificación → paquete estático portable",
+      "estado": "morado"
+    },
+    {
+      "id": "reglas-landing",
+      "label": "Reglas y chequeos del departamento landing en el Supervisor",
+      "estado": "morado"
+    },
+    {
+      "id": "depto-landing",
+      "label": "Landing de punta a punta por el trío, hasta la aprobación por huella",
+      "estado": "morado"
+    },
+    {
+      "id": "galeria",
+      "label": "Galería local de páginas y nota de la parada",
+      "estado": "ambar"
+    },
+    {
+      "id": "parada",
+      "label": "Veredicto del laboratorio sobre las páginas: sigue, ajusta o para",
+      "estado": "gris"
+    },
+    {
+      "id": "medicion",
+      "label": "Contrato de eventos propios y tablero nicho × etapa, marcado sintético",
+      "estado": "gris"
+    },
+    {
+      "id": "laboratorio",
+      "label": "Producto compuesto sobre la capa: conversación, lienzo, nichos, Espera tu clic",
+      "estado": "gris"
+    },
+    {
+      "id": "verificacion",
+      "label": "Verificador independiente que intenta romperlo",
+      "estado": "gris"
+    },
+    {
+      "id": "reporte",
+      "label": "Reporte de decisiones y lo que podría estar mal",
+      "estado": "gris"
+    },
+    {
+      "id": "propuestas",
+      "label": "Borradores de CDC, C3, C4/AISIA y riesgos, sin firmar",
+      "estado": "gris"
+    },
+    {
+      "id": "firma",
+      "label": "Firmas del laboratorio",
+      "estado": "gris"
+    }
+  ],
+  "aristas": [
+    {
+      "id": "a1",
+      "from": "trio-hermes",
+      "to": "triaje",
+      "tipo": "agente",
+      "label": "leer el trío módulo por módulo y clasificarlo"
+    },
+    {
+      "id": "a2",
+      "from": "auditorias",
+      "to": "triaje",
+      "tipo": "agente",
+      "label": "convertir cada hueco en requisito con su cierre"
+    },
+    {
+      "id": "a3",
+      "from": "piezas-a2a",
+      "to": "triaje",
+      "tipo": "agente",
+      "label": "marcar lo que ya existe aquí para no duplicarlo"
+    },
+    {
+      "id": "a4",
+      "from": "triaje",
+      "to": "contrato-trio",
+      "tipo": "agente",
+      "label": "portar el contrato y sus transiciones"
+    },
+    {
+      "id": "a5",
+      "from": "contrato-trio",
+      "to": "supervisor",
+      "tipo": "agente",
+      "label": "construir el motor de reglas"
+    },
+    {
+      "id": "a6",
+      "from": "contrato-trio",
+      "to": "ejecutor",
+      "tipo": "agente",
+      "label": "construir el Ejecutor con motor determinista"
+    },
+    {
+      "id": "a7",
+      "from": "contrato-trio",
+      "to": "orquestador",
+      "tipo": "agente",
+      "label": "construir el Orquestador"
+    },
+    {
+      "id": "a8",
+      "from": "supervisor",
+      "to": "servicios-a2a",
+      "tipo": "mixta",
+      "label": "exponer el Supervisor"
+    },
+    {
+      "id": "a9",
+      "from": "ejecutor",
+      "to": "servicios-a2a",
+      "tipo": "mixta",
+      "label": "exponer el Ejecutor"
+    },
+    {
+      "id": "a10",
+      "from": "orquestador",
+      "to": "servicios-a2a",
+      "tipo": "mixta",
+      "label": "exponer el Orquestador"
+    },
+    {
+      "id": "a11",
+      "from": "piezas-a2a",
+      "to": "servicios-a2a",
+      "tipo": "mixta",
+      "label": "reusar SDK, pasarela y cliente"
+    },
+    {
+      "id": "a12",
+      "from": "servicios-a2a",
+      "to": "segundo-depto",
+      "tipo": "mixta",
+      "label": "declarar software leyendo el padrón de gates"
+    },
+    {
+      "id": "a13",
+      "from": "funnels",
+      "to": "etapas",
+      "tipo": "agente",
+      "label": "adaptar las etapas y declarar los perfiles"
+    },
+    {
+      "id": "a14",
+      "from": "anatomia",
+      "to": "etapas",
+      "tipo": "agente",
+      "label": "añadir las etapas previas al lead"
+    },
+    {
+      "id": "a15",
+      "from": "etapas",
+      "to": "contratos-landing",
+      "tipo": "agente",
+      "label": "tipar la etapa en los contratos"
+    },
+    {
+      "id": "a16",
+      "from": "anatomia",
+      "to": "contratos-landing",
+      "tipo": "agente",
+      "label": "convertir la anatomía en catálogo de bloques"
+    },
+    {
+      "id": "a17",
+      "from": "piezas-marca",
+      "to": "contratos-landing",
+      "tipo": "agente",
+      "label": "extender el perfil de marca con reglas duras"
+    },
+    {
+      "id": "a18",
+      "from": "contratos-landing",
+      "to": "corpus",
+      "tipo": "agente",
+      "label": "sembrar el corpus ficticio"
+    },
+    {
+      "id": "a19",
+      "from": "contratos-landing",
+      "to": "marca-resuelta",
+      "tipo": "agente",
+      "label": "construir el resolutor"
+    },
+    {
+      "id": "a20",
+      "from": "piezas-marca",
+      "to": "marca-resuelta",
+      "tipo": "agente",
+      "label": "reusar captura y confirmación, adaptar el formato de Hermes"
+    },
+    {
+      "id": "a21",
+      "from": "contratos-landing",
+      "to": "contexto-funnel",
+      "tipo": "agente",
+      "label": "construir el lector"
+    },
+    {
+      "id": "a22",
+      "from": "funnels",
+      "to": "contexto-funnel",
+      "tipo": "agente",
+      "label": "un adaptador por fuente"
+    },
+    {
+      "id": "a23",
+      "from": "marca-resuelta",
+      "to": "generador",
+      "tipo": "agente",
+      "label": "entra la marca"
+    },
+    {
+      "id": "a24",
+      "from": "contexto-funnel",
+      "to": "generador",
+      "tipo": "agente",
+      "label": "entra el contexto"
+    },
+    {
+      "id": "a25",
+      "from": "contratos-landing",
+      "to": "render",
+      "tipo": "agente",
+      "label": "construir el render"
+    },
+    {
+      "id": "a26",
+      "from": "contratos-landing",
+      "to": "reglas-landing",
+      "tipo": "agente",
+      "label": "escribir los chequeos del departamento"
+    },
+    {
+      "id": "a27",
+      "from": "supervisor",
+      "to": "reglas-landing",
+      "tipo": "agente",
+      "label": "enchufarlos como configuración"
+    },
+    {
+      "id": "a28",
+      "from": "generador",
+      "to": "depto-landing",
+      "tipo": "mixta",
+      "label": "el Ejecutor produce la especificación"
+    },
+    {
+      "id": "a29",
+      "from": "render",
+      "to": "depto-landing",
+      "tipo": "mixta",
+      "label": "el paquete se juzga ya renderizado"
+    },
+    {
+      "id": "a30",
+      "from": "reglas-landing",
+      "to": "depto-landing",
+      "tipo": "mixta",
+      "label": "el Supervisor re-ejecuta"
+    },
+    {
+      "id": "a31",
+      "from": "servicios-a2a",
+      "to": "depto-landing",
+      "tipo": "mixta",
+      "label": "todo viaja por A2A"
+    },
+    {
+      "id": "a32",
+      "from": "corpus",
+      "to": "depto-landing",
+      "tipo": "script",
+      "label": "correr la matriz nicho × etapa"
+    },
+    {
+      "id": "a33",
+      "from": "render",
+      "to": "medicion",
+      "tipo": "agente",
+      "label": "instrumentar con eventos propios"
+    },
+    {
+      "id": "a34",
+      "from": "funnels",
+      "to": "medicion",
+      "tipo": "agente",
+      "label": "reusar la atribución"
+    },
+    {
+      "id": "a35",
+      "from": "depto-landing",
+      "to": "laboratorio",
+      "tipo": "mixta",
+      "label": "montar el producto compuesto"
+    },
+    {
+      "id": "a36",
+      "from": "medicion",
+      "to": "laboratorio",
+      "tipo": "mixta",
+      "label": "el tablero entra al lienzo"
+    },
+    {
+      "id": "a37",
+      "from": "laboratorio",
+      "to": "verificacion",
+      "tipo": "agente",
+      "label": "atacar con contexto limpio"
+    },
+    {
+      "id": "a38",
+      "from": "segundo-depto",
+      "to": "verificacion",
+      "tipo": "agente",
+      "label": "comprobar que el núcleo no cambió"
+    },
+    {
+      "id": "a39",
+      "from": "verificacion",
+      "to": "reporte",
+      "tipo": "agente",
+      "label": "escribir decisiones y riesgos"
+    },
+    {
+      "id": "a40",
+      "from": "verificacion",
+      "to": "propuestas",
+      "tipo": "agente",
+      "label": "redactar los borradores"
+    },
+    {
+      "id": "a41",
+      "from": "propuestas",
+      "to": "firma",
+      "tipo": "manual",
+      "label": "leer y firmar, o devolver"
+    },
+    {
+      "id": "a42",
+      "from": "casa",
+      "to": "corpus",
+      "tipo": "agente",
+      "label": "Turno 25 entra como inquilino real"
+    },
+    {
+      "id": "a43",
+      "from": "contratos-landing",
+      "to": "redactor",
+      "tipo": "agente",
+      "label": "atar el modelo a las ranuras y a la lista de promesas"
+    },
+    {
+      "id": "a44",
+      "from": "redactor",
+      "to": "generador",
+      "tipo": "agente",
+      "label": "entra el copy"
+    },
+    {
+      "id": "a45",
+      "from": "depto-landing",
+      "to": "galeria",
+      "tipo": "script",
+      "label": "servir las páginas y escribir la nota"
+    },
+    {
+      "id": "a46",
+      "from": "galeria",
+      "to": "parada",
+      "tipo": "manual",
+      "label": "mirar las páginas y decidir"
+    },
+    {
+      "id": "a47",
+      "from": "parada",
+      "to": "segundo-depto",
+      "tipo": "mixta",
+      "label": "arrancar solo con el sigue"
+    },
+    {
+      "id": "a48",
+      "from": "parada",
+      "to": "medicion",
+      "tipo": "mixta",
+      "label": "arrancar solo con el sigue"
+    },
+    {
+      "id": "a49",
+      "from": "parada",
+      "to": "laboratorio",
+      "tipo": "mixta",
+      "label": "incorporar lo que pidió el laboratorio"
+    }
+  ],
+  "lazos": [
+    {
+      "id": "L1",
+      "sobre": "nodo:triaje",
+      "label": "nada se trae a ciegas",
+      "referencia": "cada módulo del trío con fila y veredicto; cada hueco de los SDD con cierre o motivo",
+      "estado": "morado"
+    },
+    {
+      "id": "L2",
+      "sobre": "nodo:contrato-trio",
+      "label": "paridad del contrato",
+      "referencia": "los casos válidos e inválidos de contrato.py dan el mismo resultado en TS",
+      "estado": "morado"
+    },
+    {
+      "id": "L3",
+      "sobre": "nodo:supervisor",
+      "label": "anti sello de goma",
+      "referencia": "gate no corrible = rechazo; regla activa sin runner = no arranca; lo que afirma el Ejecutor no cuenta; cada sabotaje en rojo",
+      "estado": "morado"
+    },
+    {
+      "id": "L4",
+      "sobre": "nodo:ejecutor",
+      "label": "la autopsia del 12 de julio",
+      "referencia": "un cliente que cuelga no mata la corrida; el gasto parcial se registra; el fallo se registra en local",
+      "estado": "morado"
+    },
+    {
+      "id": "L5",
+      "sobre": "nodo:orquestador",
+      "label": "reintento con tope",
+      "referencia": "tope por tarea y techo por ventana e inquilino; al llegar, escala; nunca concluye que algo está caído por un timeout",
+      "estado": "morado"
+    },
+    {
+      "id": "L6",
+      "sobre": "nodo:servicios-a2a",
+      "label": "independencia e inquilino",
+      "referencia": "tres procesos sin memoria compartida; el inquilino sale del token; lo ajeno responde igual que lo que no existe",
+      "estado": "morado"
+    },
+    {
+      "id": "L7",
+      "sobre": "nodo:segundo-depto",
+      "label": "departamento es configuración",
+      "referencia": "git diff --stat del núcleo del trío vacío al dar de alta el segundo departamento",
+      "estado": "gris"
+    },
+    {
+      "id": "L8",
+      "sobre": "nodo:etapas",
+      "label": "mapeo total",
+      "referencia": "cada etapa de cada perfil cae en exactamente una canónica; la landing nunca escribe etapas",
+      "estado": "morado"
+    },
+    {
+      "id": "L9",
+      "sobre": "nodo:marca-resuelta",
+      "label": "la marca del cliente manda",
+      "referencia": "sin confirmar no hay aprobación; una regla dura nunca se ajusta sola: se reporta",
+      "estado": "morado"
+    },
+    {
+      "id": "L10",
+      "sobre": "nodo:contexto-funnel",
+      "label": "ausente no es cero",
+      "referencia": "sin contexto, página neutra de descubre con el hueco dicho; ningún dato personal entra",
+      "estado": "morado"
+    },
+    {
+      "id": "L11",
+      "sobre": "nodo:generador",
+      "label": "cada promesa tiene dueño",
+      "referencia": "cada claim, precio e imagen del paquete con su procedencia; lo que falta queda POR CONFIRMAR",
+      "estado": "morado"
+    },
+    {
+      "id": "L12",
+      "sobre": "nodo:render",
+      "label": "determinista y portable",
+      "referencia": "misma especificación, misma huella; sin dependencias de terceros en tiempo de ejecución",
+      "estado": "morado"
+    },
+    {
+      "id": "L13",
+      "sobre": "nodo:reglas-landing",
+      "label": "cada chequeo se pone rojo",
+      "referencia": "una siembra por chequeo, cazada",
+      "estado": "morado"
+    },
+    {
+      "id": "L14",
+      "sobre": "nodo:depto-landing",
+      "label": "matriz nicho × etapa",
+      "referencia": "2 marcas ficticias × 3 nichos × 3 etapas, más Turno 25, aprobadas por el Supervisor y con medidas de móvil; naranja bajo 10 % en Turno 25; aislamiento entre inquilinos en verde",
+      "estado": "morado"
+    },
+    {
+      "id": "L15",
+      "sobre": "nodo:medicion",
+      "label": "honestidad de la cifra",
+      "referencia": "todo dato sintético rotulado; ninguna tasa de conversión presentada como real",
+      "estado": "gris"
+    },
+    {
+      "id": "L16",
+      "sobre": "nodo:laboratorio",
+      "label": "recorrido real",
+      "referencia": "recorrido completo en navegador, cero errores de consola, gates de interfaz y enchufes en verde",
+      "estado": "gris"
+    },
+    {
+      "id": "L17",
+      "sobre": "nodo:verificacion",
+      "label": "anti auto-sello del build",
+      "referencia": "lo roto por el verificador queda arreglado y con prueba, o declarado abierto",
+      "estado": "gris"
+    },
+    {
+      "id": "L18",
+      "sobre": "nodo:redactor",
+      "label": "el modelo no añade promesas",
+      "referencia": "una siembra de modelo que inventa cifra, plazo o garantía queda rechazada; cada llamada con su gasto; tope respetado",
+      "estado": "morado"
+    },
+    {
+      "id": "L19",
+      "sobre": "nodo:galeria",
+      "label": "se ve de verdad",
+      "referencia": "cada página servida en local, con captura móvil y escritorio y costo por página medido",
+      "estado": "morado"
+    },
+    {
+      "id": "L20",
+      "sobre": "nodo:corpus",
+      "label": "un ejemplo no es una cifra",
+      "referencia": "36 horas, 38 → 2 h/mes, 140 facturas y 3,740 horas no aparecen en ninguna página; siembra cazada",
+      "estado": "morado"
+    },
+    {
+      "id": "L21",
+      "sobre": "nodo:parada",
+      "label": "sin el sigue no hay corrida 2",
+      "referencia": "la nota de la parada trae la respuesta del laboratorio antes de tocar segundo departamento, medición o laboratorio",
+      "estado": "gris"
+    }
+  ]
+}

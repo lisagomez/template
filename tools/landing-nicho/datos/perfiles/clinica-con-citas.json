@@ -1,0 +1,14 @@
+{
+  "perfil": "clinica-con-citas",
+  "fuente": "tools/clinica-dental/src/eventos.ts: el contrato de eventos, versión 1",
+  "descripcion": "Funnel de una clínica: de la visita al portal a la cita y su asistencia. Ninguna página lleva datos de salud ni de un paciente.",
+  "etapas": [
+    { "id": "portal_visitado", "canonica": "descubre" },
+    { "id": "registro_iniciado", "canonica": "decide" },
+    { "id": "paciente_registrado", "canonica": "conversa" },
+    { "id": "cita_solicitada", "canonica": "evalua" },
+    { "id": "cita_confirmada", "canonica": "arranca" },
+    { "id": "cita_asistencia", "canonica": "recompra", "nota": "tras la consulta, el siguiente control" },
+    { "id": "cita_cancelada", "canonica": "retoma", "nota": "solo con consentimiento vigente" }
+  ]
+}

@@ -1,0 +1,119 @@
+/**
+ * El almacén en Supabase, por las funciones de `supabase/migrations/20261109100000_lp_landings.sql` (SECURITY
+ * INVOKER: el RLS por membresía aplica siempre). No importa `@supabase/supabase-js`: recibe cualquier cosa con
+ * `rpc`, por ejemplo `{ rpc: (f, a) => supabase.rpc(f, a) }` con el cliente de la SESIÓN del usuario. Con
+ * `service_role` el RLS no aplica: las superficies de negocio no lo usan (C7).
+ *
+ * El autor y la hora de cada versión los pone la base. Lo que vuelve se valida con Zod antes de llegar al editor.
+ */
+import { z } from 'zod';
+import { ConflictoDeVersion } from '../editor/versiones.js';
+import {
+  ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
+  titulo as esquemaTitulo, versionDe, type Biblioteca, type BloqueGuardado, type CodigoAlmacen, type Landing, type PuertoAlmacen, type PuertoVersiones, type Version,
+} from './puerto.js';
+
+export interface ErrorRpc { readonly message: string; readonly code?: string; readonly details?: string | null }
+
+export interface ClienteRpc {
+  rpc(funcion: string, args?: Record<string, unknown>): PromiseLike<{ data: unknown; error: ErrorRpc | null }>;
+}
+
+/** Lo que la base dice, en el error del almacén. LP409 lo traduce `agrega`, que sabe qué versión se esperaba. */
+const CODIGOS: Record<string, CodigoAlmacen> = { LP404: 'no-existe', LP422: 'otro-negocio', '42501': 'sin-permiso', '23514': 'invalida', '22P02': 'invalida' };
+
+class FalloRpc extends Error {
+  constructor(readonly funcion: string, readonly error: ErrorRpc) {
+    super(`${funcion}: ${error.message}`);
+  }
+}
+
+const aAlmacen = (e: FalloRpc) => new ErrorAlmacen(CODIGOS[e.error.code ?? ''] ?? 'base', e.message);
+
+export function almacenSupabase(cliente: ClienteRpc): PuertoAlmacen {
+  async function llama(funcion: string, args: Record<string, unknown>): Promise<unknown> {
+    const { data, error } = await cliente.rpc(funcion, args);
+    if (error) throw new FalloRpc(funcion, error);
+    return data;
+  }
+  const llamaO = (funcion: string, args: Record<string, unknown>) => llama(funcion, args).catch((e: unknown) => {
+    throw e instanceof FalloRpc ? aAlmacen(e) : e;
+  });
+  const negocio = (inquilino: string) => {
+    if (!SLUG.test(inquilino)) throw new ErrorAlmacen('invalida', 'el negocio no tiene un identificador válido');
+    return inquilino;
+  };
+
+  const versiones = (inquilino: string): PuertoVersiones => ({
+    async lee(landing) {
+      if (!UUID.test(landing)) return [];
+      const filas = await llamaO('lp_versiones', { p_inquilino: negocio(inquilino), p_landing: landing });
+      return z.array(esquemaVersion).parse(filas ?? []) as Version[];
+    },
+    async agrega(landing, version) {
+      if (!UUID.test(landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      const v = versionDe(inquilino, version);
+      try {
+        await llama('lp_agrega', {
+          p_inquilino: negocio(inquilino), p_landing: landing, p_numero: v.numero, p_especificacion: v.especificacion,
+          p_movimiento: v.movimiento, p_anterior: v.anterior, p_deshecha: v.deshecha,
+        });
+      } catch (e) {
+        if (!(e instanceof FalloRpc)) throw e;
+        if (e.error.code === 'LP409' || e.error.code === '23505') throw new ConflictoDeVersion(v.numero - 1, Number(e.error.details ?? v.numero));
+        throw aAlmacen(e);
+      }
+    },
+  });
+
+  const biblioteca = (inquilino: string): Biblioteca => ({
+    async lista() {
+      return z.array(esquemaBloqueGuardado).parse((await llamaO('lp_bloques', { p_inquilino: negocio(inquilino) })) ?? []) as BloqueGuardado[];
+    },
+    async guarda(n) {
+      const fila = await llamaO('lp_guarda_bloque', { p_inquilino: negocio(inquilino), p_nombre: nombreDeBloque.parse(n.nombre), p_bloque: bloqueDe(n.bloque) });
+      return esquemaBloqueGuardado.parse(fila) as BloqueGuardado;
+    },
+  });
+
+  const aprobaciones = (inquilino: string): Aprobaciones => ({
+    async lee(landing) {
+      if (!UUID.test(landing)) return [];
+      return z.array(esquemaAprobacion).parse((await llamaO('lp_aprobaciones', { p_inquilino: negocio(inquilino), p_landing: landing })) ?? []) as Aprobacion[];
+    },
+    async aprueba(landing, entrada) {
+      if (!UUID.test(landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      const n = esquemaNuevaAprobacion.parse(entrada);
+      try {
+        const fila = await llama('lp_aprueba', { p_inquilino: negocio(inquilino), p_landing: landing, p_version: n.version, p_huella: n.huella, p_reglas_huella: n.reglasHuella, p_gates: n.gates });
+        return esquemaAprobacion.parse(fila) as Aprobacion;
+      } catch (e) {
+        if (!(e instanceof FalloRpc)) throw e;
+        if (e.error.code === 'LP409') throw new ConflictoDeVersion(n.version, Number(e.error.details ?? n.version));
+        throw aAlmacen(e);
+      }
+    },
+  });
+
+  return {
+    async lista(inquilino) {
+      return z.array(esquemaLanding).parse((await llamaO('lp_lista', { p_inquilino: negocio(inquilino) })) ?? []);
+    },
+    async lee(inquilino, id) {
+      if (!UUID.test(id)) return null;
+      const fila = await llamaO('lp_lee', { p_inquilino: negocio(inquilino), p_landing: id });
+      return fila === null || fila === undefined ? null : esquemaLanding.parse(fila);
+    },
+    async crea(n): Promise<Landing> {
+      const especificacion = especificacionDe(n.inquilino, n.especificacion);
+      const fila = await llamaO('lp_crea', {
+        p_inquilino: n.inquilino, p_ruta: especificacion.url.ruta, p_titulo: esquemaTitulo.parse(n.titulo),
+        p_origen: esquemaOrigen.parse(n.origen), p_especificacion: especificacion,
+      });
+      return esquemaLanding.parse(fila);
+    },
+    versiones,
+    biblioteca,
+    aprobaciones,
+  };
+}

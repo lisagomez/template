@@ -1,0 +1,20 @@
+{
+  "perfil": "consultivo-b2b",
+  "fuente": "hermes-os-a2a@97d9f9e businessos/departamentos/adquisicion-clientes.md §1, más las tres etapas previas al lead",
+  "descripcion": "Venta consultiva: el lead existe hasta que alguien deja sus datos, y de ahí a la firma hay reuniones y propuesta.",
+  "etapas": [
+    { "id": "visitante-frio", "canonica": "descubre", "nota": "buscador, contenido, anuncio amplio; antes de `nuevo`" },
+    { "id": "visitante-tibio", "canonica": "compara", "nota": "conoce el problema y mira opciones; antes de `nuevo`" },
+    { "id": "visitante-caliente", "canonica": "decide", "nota": "oferta, referido, anuncio de intención; su conversión crea `nuevo`" },
+    { "id": "nuevo", "canonica": "conversa" },
+    { "id": "calificado", "canonica": "conversa" },
+    { "id": "contactado", "canonica": "conversa" },
+    { "id": "descubrimiento", "canonica": "evalua" },
+    { "id": "propuesta", "canonica": "evalua" },
+    { "id": "negociacion", "canonica": "evalua" },
+    { "id": "contrato", "canonica": "arranca" },
+    { "id": "onboarding", "canonica": "arranca" },
+    { "id": "ganado", "canonica": "recompra" },
+    { "id": "perdido", "canonica": "retoma" }
+  ]
+}

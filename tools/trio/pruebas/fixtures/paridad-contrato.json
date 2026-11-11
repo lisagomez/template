@@ -1,0 +1,1887 @@
+{
+ "origen": "hermes-os-a2a@97d9f9e businessos/trio-contrato/contrato.py",
+ "departamentos": [
+  "software",
+  "adquisicion",
+  "contratos_inteligentes",
+  "procesos"
+ ],
+ "estados": [
+  "recibida",
+  "en_ejecucion",
+  "en_revision",
+  "aprobada",
+  "rechazada",
+  "escalada",
+  "concretada",
+  "cancelada"
+ ],
+ "veredictos": [
+  "aprobado",
+  "rechazado"
+ ],
+ "gate_estados": [
+  "paso",
+  "fallo",
+  "no_ejecutable"
+ ],
+ "transiciones": [
+  {
+   "desde": "recibida",
+   "hacia": "recibida",
+   "valida": false
+  },
+  {
+   "desde": "recibida",
+   "hacia": "en_ejecucion",
+   "valida": true
+  },
+  {
+   "desde": "recibida",
+   "hacia": "en_revision",
+   "valida": false
+  },
+  {
+   "desde": "recibida",
+   "hacia": "aprobada",
+   "valida": false
+  },
+  {
+   "desde": "recibida",
+   "hacia": "rechazada",
+   "valida": false
+  },
+  {
+   "desde": "recibida",
+   "hacia": "escalada",
+   "valida": false
+  },
+  {
+   "desde": "recibida",
+   "hacia": "concretada",
+   "valida": false
+  },
+  {
+   "desde": "recibida",
+   "hacia": "cancelada",
+   "valida": true
+  },
+  {
+   "desde": "en_ejecucion",
+   "hacia": "recibida",
+   "valida": true
+  },
+  {
+   "desde": "en_ejecucion",
+   "hacia": "en_ejecucion",
+   "valida": false
+  },
+  {
+   "desde": "en_ejecucion",
+   "hacia": "en_revision",
+   "valida": true
+  },
+  {
+   "desde": "en_ejecucion",
+   "hacia": "aprobada",
+   "valida": false
+  },
+  {
+   "desde": "en_ejecucion",
+   "hacia": "rechazada",
+   "valida": false
+  },
+  {
+   "desde": "en_ejecucion",
+   "hacia": "escalada",
+   "valida": true
+  },
+  {
+   "desde": "en_ejecucion",
+   "hacia": "concretada",
+   "valida": false
+  },
+  {
+   "desde": "en_ejecucion",
+   "hacia": "cancelada",
+   "valida": true
+  },
+  {
+   "desde": "en_revision",
+   "hacia": "recibida",
+   "valida": true
+  },
+  {
+   "desde": "en_revision",
+   "hacia": "en_ejecucion",
+   "valida": false
+  },
+  {
+   "desde": "en_revision",
+   "hacia": "en_revision",
+   "valida": false
+  },
+  {
+   "desde": "en_revision",
+   "hacia": "aprobada",
+   "valida": true
+  },
+  {
+   "desde": "en_revision",
+   "hacia": "rechazada",
+   "valida": true
+  },
+  {
+   "desde": "en_revision",
+   "hacia": "escalada",
+   "valida": true
+  },
+  {
+   "desde": "en_revision",
+   "hacia": "concretada",
+   "valida": false
+  },
+  {
+   "desde": "en_revision",
+   "hacia": "cancelada",
+   "valida": false
+  },
+  {
+   "desde": "aprobada",
+   "hacia": "recibida",
+   "valida": false
+  },
+  {
+   "desde": "aprobada",
+   "hacia": "en_ejecucion",
+   "valida": false
+  },
+  {
+   "desde": "aprobada",
+   "hacia": "en_revision",
+   "valida": false
+  },
+  {
+   "desde": "aprobada",
+   "hacia": "aprobada",
+   "valida": false
+  },
+  {
+   "desde": "aprobada",
+   "hacia": "rechazada",
+   "valida": false
+  },
+  {
+   "desde": "aprobada",
+   "hacia": "escalada",
+   "valida": false
+  },
+  {
+   "desde": "aprobada",
+   "hacia": "concretada",
+   "valida": true
+  },
+  {
+   "desde": "aprobada",
+   "hacia": "cancelada",
+   "valida": true
+  },
+  {
+   "desde": "rechazada",
+   "hacia": "recibida",
+   "valida": true
+  },
+  {
+   "desde": "rechazada",
+   "hacia": "en_ejecucion",
+   "valida": true
+  },
+  {
+   "desde": "rechazada",
+   "hacia": "en_revision",
+   "valida": false
+  },
+  {
+   "desde": "rechazada",
+   "hacia": "aprobada",
+   "valida": false
+  },
+  {
+   "desde": "rechazada",
+   "hacia": "rechazada",
+   "valida": false
+  },
+  {
+   "desde": "rechazada",
+   "hacia": "escalada",
+   "valida": true
+  },
+  {
+   "desde": "rechazada",
+   "hacia": "concretada",
+   "valida": false
+  },
+  {
+   "desde": "rechazada",
+   "hacia": "cancelada",
+   "valida": true
+  },
+  {
+   "desde": "escalada",
+   "hacia": "recibida",
+   "valida": true
+  },
+  {
+   "desde": "escalada",
+   "hacia": "en_ejecucion",
+   "valida": true
+  },
+  {
+   "desde": "escalada",
+   "hacia": "en_revision",
+   "valida": false
+  },
+  {
+   "desde": "escalada",
+   "hacia": "aprobada",
+   "valida": false
+  },
+  {
+   "desde": "escalada",
+   "hacia": "rechazada",
+   "valida": false
+  },
+  {
+   "desde": "escalada",
+   "hacia": "escalada",
+   "valida": false
+  },
+  {
+   "desde": "escalada",
+   "hacia": "concretada",
+   "valida": false
+  },
+  {
+   "desde": "escalada",
+   "hacia": "cancelada",
+   "valida": true
+  },
+  {
+   "desde": "concretada",
+   "hacia": "recibida",
+   "valida": false
+  },
+  {
+   "desde": "concretada",
+   "hacia": "en_ejecucion",
+   "valida": false
+  },
+  {
+   "desde": "concretada",
+   "hacia": "en_revision",
+   "valida": false
+  },
+  {
+   "desde": "concretada",
+   "hacia": "aprobada",
+   "valida": false
+  },
+  {
+   "desde": "concretada",
+   "hacia": "rechazada",
+   "valida": false
+  },
+  {
+   "desde": "concretada",
+   "hacia": "escalada",
+   "valida": false
+  },
+  {
+   "desde": "concretada",
+   "hacia": "concretada",
+   "valida": false
+  },
+  {
+   "desde": "concretada",
+   "hacia": "cancelada",
+   "valida": false
+  },
+  {
+   "desde": "cancelada",
+   "hacia": "recibida",
+   "valida": false
+  },
+  {
+   "desde": "cancelada",
+   "hacia": "en_ejecucion",
+   "valida": false
+  },
+  {
+   "desde": "cancelada",
+   "hacia": "en_revision",
+   "valida": false
+  },
+  {
+   "desde": "cancelada",
+   "hacia": "aprobada",
+   "valida": false
+  },
+  {
+   "desde": "cancelada",
+   "hacia": "rechazada",
+   "valida": false
+  },
+  {
+   "desde": "cancelada",
+   "hacia": "escalada",
+   "valida": false
+  },
+  {
+   "desde": "cancelada",
+   "hacia": "concretada",
+   "valida": false
+  },
+  {
+   "desde": "cancelada",
+   "hacia": "cancelada",
+   "valida": false
+  }
+ ],
+ "casos": [
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "software",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "observaciones": [],
+    "clasificacion": {
+     "eje_dei": "operacion",
+     "vendible": false
+    }
+   }
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {}
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "software",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3
+    },
+    "observaciones": [],
+    "clasificacion": {
+     "eje_dei": "operacion",
+     "vendible": false
+    }
+   }
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "software",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3
+    },
+    "observaciones": [],
+    "clasificacion": {
+     "eje_dei": "operacion",
+     "vendible": false
+    }
+   }
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "software",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {},
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "observaciones": [],
+    "clasificacion": {
+     "eje_dei": "operacion",
+     "vendible": false
+    }
+   }
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3.0
+    }
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "software",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3
+    },
+    "observaciones": [],
+    "clasificacion": {
+     "eje_dei": "operacion",
+     "vendible": false
+    }
+   }
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 2.5
+    }
+   },
+   "valido": false,
+   "error": "limites.intentos_max: entero >= 1 (sin tope, el lazo Ejecutor↔Supervisor es un bucle infinito quemando tokens)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 0
+    }
+   },
+   "valido": false,
+   "error": "limites.intentos_max: entero >= 1 (sin tope, el lazo Ejecutor↔Supervisor es un bucle infinito quemando tokens)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": true
+    }
+   },
+   "valido": false,
+   "error": "limites.intentos_max: entero >= 1 (sin tope, el lazo Ejecutor↔Supervisor es un bucle infinito quemando tokens)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": "3"
+    }
+   },
+   "valido": false,
+   "error": "limites.intentos_max: entero >= 1 (sin tope, el lazo Ejecutor↔Supervisor es un bucle infinito quemando tokens)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "modelo_pref": "  "
+    }
+   },
+   "valido": false,
+   "error": "limites.modelo_pref: string no vacio"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "../evil",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": false,
+   "error": "task_id invalido: 1-64 chars [A-Za-z0-9._-], empieza alfanumerico (se usa como directorio del worktree)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": false,
+   "error": "task_id invalido: 1-64 chars [A-Za-z0-9._-], empieza alfanumerico (se usa como directorio del worktree)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "departamento": "software",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "observaciones": [],
+    "clasificacion": {
+     "eje_dei": "operacion",
+     "vendible": false
+    }
+   }
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": false,
+   "error": "task_id invalido: 1-64 chars [A-Za-z0-9._-], empieza alfanumerico (se usa como directorio del worktree)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "-empieza-mal",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": false,
+   "error": "task_id invalido: 1-64 chars [A-Za-z0-9._-], empieza alfanumerico (se usa como directorio del worktree)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": 7,
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": false,
+   "error": "task_id invalido: 1-64 chars [A-Za-z0-9._-], empieza alfanumerico (se usa como directorio del worktree)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "  ",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": false,
+   "error": "objetivo vacio"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "  con espacios  ",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "software",
+    "objetivo": "con espacios",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "observaciones": [],
+    "clasificacion": {
+     "eje_dei": "operacion",
+     "vendible": false
+    }
+   }
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": false,
+   "error": "criterios_aceptacion: lista no vacia de strings (Hermes SIEMPRE entrega criterios explicitos — SPEC-trio §2)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": null,
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": false,
+   "error": "criterios_aceptacion: lista no vacia de strings (Hermes SIEMPRE entrega criterios explicitos — SPEC-trio §2)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "bien",
+     "  "
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": false,
+   "error": "criterios_aceptacion: lista no vacia de strings (Hermes SIEMPRE entrega criterios explicitos — SPEC-trio §2)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "departamento": "finanzas"
+   },
+   "valido": false,
+   "error": "departamento desconocido: 'finanzas'"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "departamento": "adquisicion"
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "adquisicion",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "observaciones": [],
+    "clasificacion": {
+     "eje_dei": "operacion",
+     "vendible": false
+    }
+   }
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": "no es objeto",
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    }
+   },
+   "valido": false,
+   "error": "contexto debe ser objeto"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "observaciones": [
+     "corrige esto"
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "software",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "observaciones": [
+     "corrige esto"
+    ],
+    "clasificacion": {
+     "eje_dei": "operacion",
+     "vendible": false
+    }
+   }
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "observaciones": [
+     ""
+    ]
+   },
+   "valido": false,
+   "error": "observaciones: lista de strings (hallazgos del rechazo previo, en reintentos)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "clasificacion": {
+     "eje_dei": "desarrollo",
+     "vendible": true
+    }
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "software",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "observaciones": [],
+    "clasificacion": {
+     "eje_dei": "desarrollo",
+     "vendible": true
+    }
+   }
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "clasificacion": {
+     "eje_dei": "operacion",
+     "vendible": true
+    }
+   },
+   "valido": false,
+   "error": "clasificacion contradictoria: vendible=true exige eje_dei investigacion|desarrollo — 'operacion' no fabrica activos (ERP-MAESTRO §1.7: el activo hereda su eje del origen)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "clasificacion": {
+     "eje_dei": "inventado"
+    }
+   },
+   "valido": false,
+   "error": "clasificacion.eje_dei desconocido: 'inventado' (investigacion|desarrollo|operacion)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "clasificacion": {
+     "vendible": "si"
+    }
+   },
+   "valido": false,
+   "error": "clasificacion.vendible: booleano (true = al aprobarse se cosecha como activo digital)"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "objetivo": "Auth email+password y Google OAuth, con profiles y RLS",
+    "contexto": {
+     "repo": "recetas"
+    },
+    "criterios_aceptacion": [
+     "build verde",
+     "login probado"
+    ],
+    "limites": {
+     "intentos_max": 3,
+     "modelo_pref": "sonnet"
+    },
+    "clasificacion": "no es objeto"
+   },
+   "valido": false,
+   "error": "clasificacion debe ser objeto"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": "no es objeto",
+   "valido": false,
+   "error": "la tarea debe ser un objeto JSON"
+  },
+  {
+   "funcion": "tarea",
+   "entrada": null,
+   "valido": false,
+   "error": "la tarea debe ser un objeto JSON"
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "worktree": "worktree/rec-2026-0042",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "software",
+    "worktree": "worktree/rec-2026-0042",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   }
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "worktree": "worktree/rec-2026-0042",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "software",
+    "worktree": "worktree/rec-2026-0042",
+    "diff": "",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   }
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "worktree": "worktree/rec-2026-0042",
+    "diff": "--- a/x\n+++ b/x\n",
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "software",
+    "worktree": "worktree/rec-2026-0042",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   }
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "worktree": "worktree/rec-2026-0042",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo",
+    "departamento": "adquisicion"
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "adquisicion",
+    "worktree": "worktree/rec-2026-0042",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   }
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "worktree": "worktree/rec-2026-0042",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo",
+    "departamento": "finanzas"
+   },
+   "valido": false,
+   "error": "resultado.departamento desconocido: 'finanzas'"
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "worktree": "../fuera",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   },
+   "valido": false,
+   "error": "resultado.worktree: ruta (relativa al volumen compartido) sin '..'"
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "worktree": "  ",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   },
+   "valido": false,
+   "error": "resultado.worktree: ruta (relativa al volumen compartido) sin '..'"
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "worktree": " worktree/x ",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "departamento": "software",
+    "worktree": "worktree/x",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   }
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   },
+   "valido": false,
+   "error": "resultado.worktree: ruta (relativa al volumen compartido) sin '..'"
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "../evil",
+    "worktree": "worktree/rec-2026-0042",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   },
+   "valido": false,
+   "error": "resultado.task_id invalido"
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "worktree": "worktree/rec-2026-0042",
+    "diff": 3,
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   },
+   "valido": false,
+   "error": "resultado.diff: string (patch unificado; puede ser vacio)"
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "worktree": "worktree/rec-2026-0042",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "a",
+     ""
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": "listo"
+   },
+   "valido": false,
+   "error": "resultado.archivos: lista de rutas"
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "worktree": "worktree/rec-2026-0042",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": "afirmacion",
+    "notas": "listo"
+   },
+   "valido": false,
+   "error": "resultado.artefactos: objeto (afirmaciones del Ejecutor)"
+  },
+  {
+   "funcion": "resultado",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "worktree": "worktree/rec-2026-0042",
+    "diff": "--- a/x\n+++ b/x\n",
+    "archivos": [
+     "app/x.ts"
+    ],
+    "artefactos": {
+     "build": "ok"
+    },
+    "notas": 3
+   },
+   "valido": false,
+   "error": "resultado.notas: string"
+  },
+  {
+   "funcion": "resultado",
+   "entrada": [],
+   "valido": false,
+   "error": "el resultado debe ser un objeto JSON"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "rechazado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     },
+     {
+      "regla": "tests",
+      "estado": "fallo",
+      "evidencia": "falla"
+     }
+    ],
+    "hallazgos": [
+     {
+      "regla": "tests",
+      "evidencia": "falla",
+      "archivo": "app/x.ts"
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "rechazado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     },
+     {
+      "regla": "tests",
+      "estado": "fallo",
+      "evidencia": "falla"
+     }
+    ],
+    "hallazgos": [
+     {
+      "regla": "tests",
+      "evidencia": "falla",
+      "archivo": "app/x.ts"
+     }
+    ]
+   }
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "aprobado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "aprobado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     }
+    ],
+    "hallazgos": []
+   }
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "rechazado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     },
+     {
+      "regla": "tests",
+      "estado": "fallo",
+      "evidencia": "falla"
+     }
+    ],
+    "hallazgos": []
+   },
+   "valido": false,
+   "error": "rechazado sin hallazgos: prohibido (¿rechazado por que?)"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "rechazado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     },
+     {
+      "regla": "tests",
+      "estado": "fallo",
+      "evidencia": "falla"
+     }
+    ]
+   },
+   "valido": false,
+   "error": "rechazado sin hallazgos: prohibido (¿rechazado por que?)"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "aprobado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     },
+     {
+      "regla": "tests",
+      "estado": "fallo",
+      "evidencia": "falla"
+     }
+    ]
+   },
+   "valido": false,
+   "error": "aprobado con gates no pasados ['tests']: contradiccion anti-sello-de-goma"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "aprobado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     },
+     {
+      "regla": "x",
+      "estado": "no_ejecutable",
+      "evidencia": "no corrio"
+     }
+    ]
+   },
+   "valido": false,
+   "error": "aprobado con gates no pasados ['x']: contradiccion anti-sello-de-goma"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "aprobado",
+    "gates": []
+   },
+   "valido": false,
+   "error": "veredicto.gates: lista no vacia"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "aprobado"
+   },
+   "valido": false,
+   "error": "veredicto.gates: lista no vacia"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "tal vez",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     }
+    ]
+   },
+   "valido": false,
+   "error": "veredicto debe ser uno de ('aprobado', 'rechazado')"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "aprobado",
+    "gates": [
+     {
+      "regla": "x",
+      "estado": "paso",
+      "evidencia": "  "
+     }
+    ]
+   },
+   "valido": false,
+   "error": "gate.evidencia: obligatoria (que comando corrio y que salio)"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "aprobado",
+    "gates": [
+     {
+      "regla": " ",
+      "estado": "paso",
+      "evidencia": "e"
+     }
+    ]
+   },
+   "valido": false,
+   "error": "gate.regla requerida"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "aprobado",
+    "gates": [
+     {
+      "regla": "x",
+      "estado": "inventado",
+      "evidencia": "e"
+     }
+    ]
+   },
+   "valido": false,
+   "error": "gate.estado debe ser uno de ('paso', 'fallo', 'no_ejecutable')"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "rechazado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     },
+     {
+      "regla": "tests",
+      "estado": "fallo",
+      "evidencia": "falla"
+     }
+    ],
+    "hallazgos": [
+     {
+      "regla": "x",
+      "evidencia": "  "
+     }
+    ]
+   },
+   "valido": false,
+   "error": "hallazgo.evidencia: obligatoria (anti-sello-de-goma: sin evidencia no hay hallazgo)"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "rechazado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     },
+     {
+      "regla": "tests",
+      "estado": "fallo",
+      "evidencia": "falla"
+     }
+    ],
+    "hallazgos": [
+     {
+      "regla": "x"
+     }
+    ]
+   },
+   "valido": false,
+   "error": "hallazgo.evidencia: obligatoria (anti-sello-de-goma: sin evidencia no hay hallazgo)"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "rechazado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     },
+     {
+      "regla": "tests",
+      "estado": "fallo",
+      "evidencia": "falla"
+     }
+    ],
+    "hallazgos": [
+     {
+      "regla": "x",
+      "evidencia": "e",
+      "archivo": 3
+     }
+    ]
+   },
+   "valido": false,
+   "error": "hallazgo.archivo: string"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "rechazado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     },
+     {
+      "regla": "tests",
+      "estado": "fallo",
+      "evidencia": "falla"
+     }
+    ],
+    "hallazgos": [
+     {
+      "regla": "x",
+      "evidencia": "e",
+      "archivo": null
+     }
+    ]
+   },
+   "valido": true,
+   "salida": {
+    "task_id": "rec-2026-0042",
+    "veredicto": "rechazado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     },
+     {
+      "regla": "tests",
+      "estado": "fallo",
+      "evidencia": "falla"
+     }
+    ],
+    "hallazgos": [
+     {
+      "regla": "x",
+      "evidencia": "e"
+     }
+    ]
+   }
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": {
+    "task_id": "../evil",
+    "veredicto": "rechazado",
+    "gates": [
+     {
+      "regla": "compila",
+      "estado": "paso",
+      "evidencia": "exit 0"
+     },
+     {
+      "regla": "tests",
+      "estado": "fallo",
+      "evidencia": "falla"
+     }
+    ],
+    "hallazgos": [
+     {
+      "regla": "tests",
+      "evidencia": "falla",
+      "archivo": "app/x.ts"
+     }
+    ]
+   },
+   "valido": false,
+   "error": "veredicto.task_id invalido"
+  },
+  {
+   "funcion": "veredicto",
+   "entrada": "no es objeto",
+   "valido": false,
+   "error": "el veredicto debe ser un objeto JSON"
+  }
+ ]
+}

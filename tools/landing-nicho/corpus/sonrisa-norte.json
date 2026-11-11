@@ -1,0 +1,40 @@
+{
+  "slug": "sonrisa-norte",
+  "nombre": "Sonrisa Norte",
+  "ficticia": true,
+  "aprobada": true,
+  "dominio": "https://sonrisa-norte.test",
+  "giro": "salud",
+  "funnel": { "perfil": "clinica-con-citas", "accion": "Pide tu cita" },
+  "voz": { "trato": "usted", "notas": "Serena y sin alarma. Sin emoji.", "nuncaUsa": [] },
+  "marca": {
+    "nombre": "Sonrisa Norte",
+    "lema": null,
+    "logo": null,
+    "colores": {
+      "fondo": "#F7F9F8", "superficie": "#FFFFFF", "sutil": "#E9F0ED", "texto": "#16211C", "textoSuave": "#4C5C54", "borde": "#D3DED9",
+      "acento": "#0E6B57", "sobreAcento": "#FFFFFF", "acentoSuave": "#DCEDE7", "inverso": "#0B3D33", "sobreInverso": "#F7F9F8"
+    },
+    "tipografia": { "titulos": "ui-sans-serif, system-ui, sans-serif", "cuerpo": "ui-sans-serif, system-ui, sans-serif", "etiquetas": "ui-sans-serif, system-ui, sans-serif", "archivos": [] },
+    "radio": "12px",
+    "origen": "guia",
+    "confirmada": true,
+    "reglasDuras": [{ "tipo": "sin-emoji", "texto": "Sin emoji" }],
+    "conflictos": [],
+    "notas": []
+  },
+  "claims": [
+    { "id": "S1", "texto": "Le explicamos su tratamiento antes de empezar.", "fuente": "corpus ficticio", "respaldo": "dato ficticio del corpus" },
+    { "id": "S2", "texto": "Le confirmamos su cita por el canal que usted elija.", "fuente": "corpus ficticio", "respaldo": "dato ficticio del corpus" }
+  ],
+  "nichos": [
+    { "slug": "ortodoncia", "nombre": "Ortodoncia", "situacion": "decidir si conviene empezar un tratamiento", "claims": ["S1", "S2"], "mosaico": ["Valoración", "Cita", "Plan", "Control"], "figura": "lista" }
+  ],
+  "prohibido": ["Resultados de tratamiento, fotos de antes y después"],
+  "cifrasDeEjemplo": [],
+  "precio": null,
+  "destino": { "tipo": "agenda", "url": "https://sonrisa-norte.invalid/citas", "campos": [] },
+  "privacidad": { "responsable": "Sonrisa Norte", "finalidad": "agendar su cita", "avisoUrl": null },
+  "clasificacion": { "eje_dei": "desarrollo", "vendible": true },
+  "contactoPublico": []
+}

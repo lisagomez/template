@@ -1,0 +1,18 @@
+{
+  "perfil": "venta-por-whatsapp",
+  "fuente": "tools/ventas-whatsapp: el origen de la conversación (anuncio, orgánico, directo), EstadoConversacion y EstadoPedido en src/modelo.ts",
+  "descripcion": "Funnel corto de una pyme: del anuncio o la publicación a la conversación, y de ahí al pedido pagado. La página trabaja antes del primer mensaje.",
+  "etapas": [
+    { "id": "organico", "canonica": "descubre", "nota": "llega por contenido, sin anuncio" },
+    { "id": "directo", "canonica": "compara", "nota": "ya tenía el nombre y vino a mirar" },
+    { "id": "anuncio", "canonica": "decide", "nota": "clic en un anuncio que abre WhatsApp: intención declarada" },
+    { "id": "conversacion", "canonica": "conversa", "nota": "con el agente o con una persona" },
+    { "id": "carrito", "canonica": "evalua" },
+    { "id": "por_pagar", "canonica": "evalua" },
+    { "id": "en_revision", "canonica": "evalua" },
+    { "id": "pagado", "canonica": "arranca" },
+    { "id": "recompra", "canonica": "recompra", "nota": "un pedido pagado que vuelve" },
+    { "id": "fallido", "canonica": "retoma" },
+    { "id": "cancelado", "canonica": "retoma" }
+  ]
+}

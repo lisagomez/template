@@ -21,6 +21,7 @@
   ],
   "modulos": [
     "dashboard",
+    "landing-pages",
     "dictado",
     "centro-de-mando",
     "calendario",

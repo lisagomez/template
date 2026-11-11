@@ -1,0 +1,50 @@
+{
+  "slug": "nogal-y-sal",
+  "nombre": "Nogal y Sal",
+  "ficticia": true,
+  "aprobada": true,
+  "dominio": "https://nogal-y-sal.test",
+  "giro": "general",
+  "funnel": { "perfil": "venta-por-whatsapp", "accion": "Cotiza por WhatsApp" },
+  "voz": { "trato": "tu", "notas": "Cálida y de cocina: habla de comida y de horarios, no de soluciones. Sin emoji.", "nuncaUsa": ["soluciones", "experiencia gastronómica"] },
+  "marca": {
+    "nombre": "Nogal y Sal",
+    "lema": "Comida de casa para gente que trabaja.",
+    "logo": null,
+    "colores": {
+      "fondo": "#FAF6EE", "superficie": "#FFFDF8", "sutil": "#F0E9DA", "texto": "#23201A", "textoSuave": "#5F5848", "borde": "#DDD3BE",
+      "acento": "#2F4A3A", "sobreAcento": "#FFFDF8", "acentoSuave": "#E3EAE3", "inverso": "#2F4A3A", "sobreInverso": "#FAF6EE"
+    },
+    "tipografia": { "titulos": "Georgia, \"Times New Roman\", serif", "cuerpo": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif", "etiquetas": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif", "archivos": [] },
+    "radio": "10px",
+    "origen": "guia",
+    "confirmada": true,
+    "reglasDuras": [
+      { "tipo": "color-exacto", "texto": "El verde nogal es el único color principal", "rol": "acento", "hex": "#2F4A3A" },
+      { "tipo": "nombre-exacto", "texto": "El nombre se escribe «Nogal y Sal»", "nombre": "Nogal y Sal", "prohibidos": ["Nogal & Sal", "Nogal&Sal", "NOGAL Y SAL"] },
+      { "tipo": "sin-emoji", "texto": "Sin emoji" }
+    ],
+    "conflictos": [],
+    "notas": []
+  },
+  "claims": [
+    { "id": "N1", "texto": "Cocinamos el mismo día y entregamos en charolas listas para servir.", "fuente": "corpus ficticio", "respaldo": "dato ficticio del corpus" },
+    { "id": "N2", "texto": "Eliges un menú de la semana y lo ajustamos a tu número de personas.", "fuente": "corpus ficticio", "respaldo": "dato ficticio del corpus" },
+    { "id": "N3", "texto": "Cada charola llega con su lista de ingredientes.", "fuente": "corpus ficticio", "respaldo": "dato ficticio del corpus" },
+    { "id": "N4", "texto": "Facturamos a nombre de tu empresa.", "fuente": "corpus ficticio", "respaldo": "dato ficticio del corpus" },
+    { "id": "N5", "texto": "Montamos y recogemos el servicio en tu sala.", "fuente": "corpus ficticio", "respaldo": "dato ficticio del corpus" },
+    { "id": "N6", "texto": "Tenemos opciones vegetarianas en cada menú.", "fuente": "corpus ficticio", "respaldo": "dato ficticio del corpus" }
+  ],
+  "nichos": [
+    { "slug": "comedores-de-oficina", "nombre": "Comedores de oficina", "situacion": "dar de comer a un equipo sin que alguien pierda la mañana pidiendo", "claims": ["N1", "N2", "N3", "N4"], "mosaico": ["Menú de la semana", "Charolas", "Ingredientes", "Lunes a viernes", "Factura", "Sala de juntas"], "figura": "plato" },
+    { "slug": "capacitaciones-y-juntas", "nombre": "Capacitaciones y juntas", "situacion": "tener desayuno y café listos antes de que entre la gente a la sala", "claims": ["N5", "N1", "N6", "N4"], "mosaico": ["Desayuno", "Café", "Montaje", "Sala", "Coffee break", "Recolección"], "figura": "lista" },
+    { "slug": "eventos-de-empresa", "nombre": "Eventos de empresa", "situacion": "cerrar el mes o el año con una comida sin que el equipo cocine ni lave", "claims": ["N5", "N6", "N2", "N4"], "mosaico": ["Cierre de mes", "Aniversario", "Menú", "Vegetariano", "Montaje", "Factura"], "figura": "plato" }
+  ],
+  "prohibido": ["Clientes, logos, casos de éxito o testimonios"],
+  "cifrasDeEjemplo": [],
+  "precio": { "confirmado": true, "texto": "Desde $185 MXN por persona, IVA incluido.", "minMxn": 150, "maxMxn": 400, "conImpuestos": true },
+  "destino": { "tipo": "whatsapp", "url": "https://wa.me/525500000000", "campos": [] },
+  "privacidad": { "responsable": "Nogal y Sal", "finalidad": "responder tu cotización", "avisoUrl": null },
+  "clasificacion": { "eje_dei": "desarrollo", "vendible": true },
+  "contactoPublico": ["525500000000"]
+}

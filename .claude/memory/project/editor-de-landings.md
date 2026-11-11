@@ -1,9 +1,10 @@
 # Editor de landings (PRP-014): en qué quedamos
 
-**Al día al:** 2026-11-10
+**Al día al:** 2026-11-11
 
 **Añadido:** 2026-11-10 · **Estado:** las 10 fases cerradas en el laboratorio, en la rama `landing/editor-visual`
-(sobre `landing/trio-nicho`). **Ninguna de las dos está en `main`** ni tiene PR. El plan es
+(sobre `landing/trio-nicho`). Las dos van juntas a `main` en un solo PR, preparado el 2026-11-11 con `main` ya
+integrado (la memoria, la de `main`). El plan es
 `.claude/PRPs/PRP-014-editor-visual-landings.md` y el contrato, `src/features/landing-pages/BUSINESS_LOGIC.md`; aquí
 vive lo que el código no dice.
 
@@ -38,12 +39,9 @@ vive lo que el código no dice.
 
 **Los hace el agente cuando se los pidan:**
 
-- El PR que integra `landing/trio-nicho` y `landing/editor-visual` a `main`; el laboratorio lo revisa.
 - Limpiar restos del laboratorio: un pedido viejo del trío esperando el «sí» del mapa, páginas extra de Nogal y Sal
   hechas por el trío y el dominio sin verificar `pendiente.nogal-y-sal.test`.
 - Si se quiere que «necesito una landing» lleve a este editor: redactar el CDC del ruteo de `AGENTS.md`.
-- Al integrar `landing/editor-visual`: con la rama `memoria/una-sola` ya integrada, esta nota y el índice viven en `main`:
-  quedarse con la versión de `main` de `.claude/memory/` y no con la de la rama del editor.
 
 ## Trío y landings de nicho: corrida 1 en la parada
 

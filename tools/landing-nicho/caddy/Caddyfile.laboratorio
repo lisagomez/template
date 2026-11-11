@@ -1,0 +1,40 @@
+# Caddy del LABORATORIO para la publicación de landings (PRP-014, fase 9; C3 revisión 2, T-17, T-26 y T-27).
+# Sirve la foto de cada dominio (`/srv/sitios/<dominio>/actual`, montada solo para leer) con certificados de una
+# autoridad local de prueba: nada sale a internet. Antes de emitir un certificado pregunta a la galería si el dominio
+# está registrado y verificado. Lo levanta `evidencia/publicacion-caddy.ts` con `--network host`, escuchando solo en
+# 127.0.0.1. En el servidor real cambia la autoridad (Let's Encrypt) y el `ask`; eso lo autoriza una persona.
+{
+	admin off
+	default_bind 127.0.0.1
+	http_port {$LP_CADDY_HTTP:8480}
+	https_port {$LP_CADDY_HTTPS:8443}
+	local_certs
+	on_demand_tls {
+		ask {$LP_CADDY_ASK:http://127.0.0.1:4780/caddy/permitido}
+	}
+	servers {
+		strict_sni_host on
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+
+	# Solo un nombre de dominio bien formado llega a la carpeta: nada de `..` ni caracteres raros en el Host.
+	@invalido not header_regexp Host ^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}(?::[0-9]{1,5})?$
+	respond @invalido 400
+
+	root * /srv/sitios/{host}/actual
+	file_server
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	# El HTML no se guarda en caché larga: despublicar retira al momento (T-26).
+	@html path *.html */
+	header @html Cache-Control "no-cache"
+}
