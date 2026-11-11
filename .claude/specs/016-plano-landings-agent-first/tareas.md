@@ -1,0 +1,81 @@
+# Tareas 016 — Plano: landings y su video, agent-first
+
+> Orden por fases del PRP-015. Cada tarea cierra con evidencia pegada en la sesión, no con una promesa, y cada fase con
+> `npm run validate` completo. Todo se construye y se prueba con clientes **sintéticos** y Turno 25 en el laboratorio.
+> Ninguna persona real de un cliente entra antes del gate humano de apertura.
+
+## Fase 0 — Spec, plan y tareas
+
+- [x] **TAR-1 · Spec aprobada** por el laboratorio el 2026-11-11, con ocho dudas abiertas. Licencia de HyperFrames
+      verificada el mismo día (Apache-2.0).
+- [ ] **TAR-2 · PRP-015, plan y tareas aprobados** por el laboratorio.
+
+## Fase 1 — Sesión, roles con efecto y revisión guardada
+
+- [ ] **TAR-3 · Contrato del producto**: las filas de respaldo de `lp_permiso`, `lp_laboratorio` y `lp_revision` en el
+      §4 de `BUSINESS_LOGIC.md`, antes de la migración.
+- [ ] **TAR-4 · Migración** con RLS, permisos `aprueba`, `publica` y `ve_contactos`, y la columna `agente` de
+      `lp_version`. Prueba: dos clientes en PGlite actuando como cada rol, con siembras en rojo.
+- [ ] **TAR-5 · Sesión en `/landing-pages`** (proxy y `conSesion`) y el almacén de Supabase en la app. Lo ajeno da 404.
+- [ ] **TAR-6 · Revisión guardada**: el veredicto con su versión y su huella; la galería reiniciada lo conserva.
+
+## Fase 2 — Historial, comparación y comentarios
+
+- [ ] **TAR-7 · Historial y comparar** con `compara`; volver sin borrar intermedias; conflicto de autores (LP409) que
+      pide revisar los cambios del primero.
+- [ ] **TAR-8 · Comentarios por sección** (`lp_comentario`): los ven el laboratorio y el cliente; solo una persona cierra.
+
+## Fase 3 — Marca completa y lo prohibido (CDC)
+
+- [ ] **TAR-9 · Escala de espacios en la marca** y colores para texto filtrados por contraste 4,5:1.
+- [ ] **TAR-10 · Chequeo `lo_prohibido`** con sus siembras, y su propuesta de CDC con el diff y la capa A.
+- [ ] **TAR-11 · Firma del CDC** por el laboratorio.
+
+## Fase 4 — Agent-first, del brief al borrador revisado
+
+- [ ] **TAR-12 · Brief estructurado** (Zod) → pedido y contexto del trío; sin marca no se genera y se dice qué falta.
+- [ ] **TAR-13 · Corrección, autoría y topes por cliente**: escala tras el máximo de intentos; persona o agente en cada
+      versión; tope cortado a mitad deja un borrador incompleto.
+- [ ] **TAR-14 · Siembra de datos de visitantes**: un marcador en `lp_contacto` no aparece en ninguna llamada al modelo.
+- [ ] **TAR-15 · AISIA** del flujo agent-first sobre el formulario, redactada y firmada.
+
+## Fase 5 — Imágenes propias
+
+- [ ] **TAR-16 · Subida por cliente**: firma del archivo, sin metadatos de ubicación ni de cámara, variantes por peso.
+- [ ] **TAR-17 · Texto alternativo propuesto** desde la sección, POR CONFIRMAR hasta que una persona lo acepte.
+- [ ] **TAR-18 · Render con imágenes del cliente** y el Supervisor real en Chromium.
+- [ ] **TAR-19 · C3 de la subida**, redactado y firmado.
+
+## Fase 6 — Render local con HyperFrames
+
+- [ ] **TAR-20 · `tools/plano-video`** con `hyperframes` exacto (procedencia verificada), navegador por huella,
+      telemetría apagada y render sin red. Prueba: un intento de salir falla a la vista.
+- [ ] **TAR-21 · 9:16 y 16:9, marca de borrador, hoja de cuadros y logo como archivo.**
+- [ ] **TAR-22 · Determinismo**: dos renders de la misma composición, misma huella por cuadro. Falla con motivo.
+- [ ] **TAR-23 · C3 del render local**, redactado y firmado.
+
+## Fase 7 — Agente de video y su Supervisor (CDC)
+
+- [ ] **TAR-24 · Contrato de la composición** y su validador antes de rendir.
+- [ ] **TAR-25 · Agente de video**: tratamiento (idea, motivo, ideas descartadas) y composición; «otra idea» conserva
+      la anterior.
+- [ ] **TAR-26 · Supervisor de video**: destellos, texto quieto, lo prohibido, logo, solo textos de la versión, zona
+      segura y, con sonido, sincronía. Detector y medición calibrados con clips sintéticos.
+- [ ] **TAR-27 · Aprobar el borrador** rinde el final sin marca y lo compara cuadro por cuadro; POR CONFIRMAR bloquea;
+      cambio de versión deja el video desactualizado.
+- [ ] **TAR-28 · Propuesta de CDC** del agente, su clase de ruteo y las reglas de video, y su firma.
+
+## Fase 8 — Agentes por MCP y por CLI
+
+- [ ] **TAR-29 · Credenciales de agente** por cliente, revocables, guardadas como huella; rol `lp_agente` sin contactos.
+- [ ] **TAR-30 · Servidor MCP y CLI `plano`** sobre las mismas rutas; lo prohibido se rechaza y queda en la bitácora.
+- [ ] **TAR-31 · C3 de la entrada de agentes y CDC de la superficie MCP**, firmados.
+
+## Fase 9 — Publicación probada en el laboratorio
+
+- [ ] **TAR-32 · Prueba del laboratorio por huella** y publicar exigiéndola, con el permiso `publica`.
+
+## Fase 10 — Validación final
+
+- [ ] **TAR-33 · Recorrido de punta a punta** en Playwright, por pantalla y por MCP y CLI; `npm run validate` en verde.
+- [ ] **TAR-34 · Los 10 minutos**, medidos por el laboratorio con una persona sin conocimientos técnicos.

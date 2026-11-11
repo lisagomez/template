@@ -18,7 +18,7 @@
 >
 > El cómo va en el PRP-015, que hará de `plan.md`.
 >
-> **Estado: propuesta.** Falta la aprobación del laboratorio. No se pasa al plan sin ella.
+> **Estado: aprobada** por el laboratorio el 2026-11-11, con ocho dudas abiertas. El plan es el PRP-015.
 
 ## Contexto y objetivo
 
@@ -335,8 +335,8 @@ Lo que los mitiga:
 - [NECESITA ACLARACIÓN] Las imágenes con personas: ¿el cliente declara al subirlas que tiene su consentimiento? El
   laboratorio no marcó este daño, pero sin esa declaración la cara de alguien puede terminar en una landing y en un
   video.
-- [NECESITA ACLARACIÓN] HyperFrames: hay que verificar en su repo su licencia (Apache-2.0 según
-  `.claude/goals/pymes-marketing/propuesta-video.md`, sin verificar) antes de adoptarlo.
+- **Resuelta el 2026-11-11**: la licencia de HyperFrames es Apache-2.0, verificada en el `LICENSE` de su repo
+  (`heygen-com/hyperframes`) y en npm (`hyperframes` 0.9.34, con procedencia SLSA).
 - [NECESITA ACLARACIÓN] El modo «libertad total» de god-animation (el agente decide historia, imagen y sonido en
   sesiones largas): ¿entra como opción que pide una persona del laboratorio para una pieza especial, con su propio
   tope de gasto y pasando igual por el Supervisor y la marca, o queda fuera de esta versión? Se propone que entre así

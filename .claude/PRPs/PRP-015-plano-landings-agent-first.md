@@ -1,0 +1,418 @@
+# PRP-015: Plano — landings y su video, agent-first
+
+> **Estado**: PENDIENTE
+> **Fecha**: 2026-11-11
+> **Proyecto**: template · rama `landing/plano-spec` (sobre `main` @ c02a210, con el PRP-014 ya mergeado en #300)
+> **Spec**: `.claude/specs/016-plano-landings-agent-first/spec.md`, aprobada por el laboratorio el 2026-11-11 con ocho
+> dudas abiertas. Cierra el QUÉ, los 69 requisitos y el fuera de alcance; este PRP no los reescribe.
+> **CDC aplicable**: **sí**. Plano cambia comportamiento de agentes en cinco puntos (ver «Gobernanza» → C1): un chequeo
+> nuevo del Supervisor para páginas, un juego de reglas del Supervisor para videos, un agente nuevo que escribe el
+> tratamiento y la composición del video (prompt y clase de ruteo nuevos), la superficie MCP que leen los agentes de
+> fuera y, si el laboratorio lo pide, el modo «libertad total». Cada uno lleva su propuesta de CDC en la fase que lo
+> construye, con el diff y la capa A, y no se cierra la fase sin la firma.
+
+---
+
+## Objetivo
+
+Que de un brief de un cliente salga, sin que nadie toque nada, un borrador de su landing y su video revisados por el
+Supervisor, y que una persona del laboratorio o del cliente, con su cuenta y viendo solo lo suyo, los ajuste, los
+revise y los apruebe. Un agente, sea el del trío o uno conectado por MCP o CLI, llega hasta el borrador y nunca aprueba,
+publica ni difunde. Todo se construye y se prueba **en el laboratorio**.
+
+## Por Qué
+
+| Problema | Solución |
+|----------|----------|
+| El editor del PRP-014 solo funciona en el laboratorio: sin sesiones, autor fijo «el laboratorio», revisión en memoria y roles sin efecto | Sesión en el panel, almacén en la base con RLS, revisión guardada y roles que deciden quién aprueba, publica y ve contactos |
+| La persona construye cada landing aunque el trío ya sepa generarlas | Flujo agent-first: brief → borrador revisado → persona ajusta y aprueba |
+| No hay video, y el oficio de video del template (pymes-marketing, reel) es 9:16 corto y sin agente | Video 9:16 y 16:9 con HyperFrames en local, compuesto por un agente con el oficio de god-animation, juzgado por el Supervisor |
+| Solo el laboratorio opera el trío | MCP y CLI con credencial por cliente, revocable y con bitácora, con los mismos permisos y topes que la pantalla |
+
+**Valor de negocio**: Turno 25 (y después cada cliente) recibe su landing y su video listos para decidir, y la persona
+del cliente los aprueba en menos de 10 minutos sin conocimientos técnicos.
+
+## Qué
+
+Resumen de la spec (los requisitos EARS y el fuera de alcance son los de la spec):
+
+- **Cuentas y aislamiento** (RF-1 a RF-6): sesión obligatoria, cada cliente ve solo lo suyo, lo ajeno «no existe», roles
+  que aprueban y publican, revisión que sobrevive a un reinicio.
+- **El agente genera, la persona decide** (RF-7 a RF-18): brief → borrador → Supervisor → corrección hasta el máximo de
+  intentos → persona. Promesas solo de la lista, cifras y testimonios sin fuente POR CONFIRMAR, autoría registrada, tope
+  de gasto por cliente. Ningún agente aprueba, publica ni difunde.
+- **Edición, historial y comentarios** (RF-19 a RF-28), **marca y lo prohibido** (RF-29 a RF-33), **IA por sección**
+  (RF-34 a RF-36), **imágenes propias** (RF-37 a RF-41).
+- **Video** (RF-42 a RF-57): 9:16 y 16:9 en la máquina de la fábrica, sin datos de visitantes, marca de borrador hasta
+  aprobarse, tratamiento guardado, hoja de cuadros, mismo video para lo mismo, otra idea sin perder la anterior, logo
+  sin redibujar, sonido en su cuadro y tope de destellos.
+- **MCP y CLI** (RF-58 a RF-63), **datos de visitantes** (RF-64 a RF-67), **publicación probada en el laboratorio**
+  (RF-68, RF-69).
+
+### Criterios de Éxito
+- [ ] Cada RF tiene una prueba automática en verde. El aislamiento (RF-2, RF-3, RF-37, RF-61) se prueba con dos clientes
+      sintéticos y la base con sus políticas reales (PGlite actuando como cada rol, como en el PRP-014).
+- [ ] Demo agent-first sin que nadie toque nada: del brief de Turno 25 sale un borrador revisado por el Supervisor y un
+      video 9:16 y otro 16:9, marcados como borrador y con su tratamiento y su hoja de cuadros.
+- [ ] Demo por MCP y por CLI: el mismo flujo conducido por un agente conectado; sus intentos de aprobar, publicar o
+      difundir se rechazan y quedan en la bitácora.
+- [ ] Ningún dato de un visitante aparece en una llamada al modelo, en una composición ni en un cuadro de video (siembra
+      con un marcador único en `lp_contacto`).
+- [ ] Ningún render sale a la red: HyperFrames corre con la telemetría apagada y en un espacio de red sin salida, y una
+      prueba lo demuestra.
+- [ ] Una persona sin conocimientos técnicos ajusta y aprueba un borrador de Turno 25 en menos de 10 minutos, medido por
+      el laboratorio.
+- [ ] Las firmas de la sección «Gobernanza» están en su lugar antes de usar datos reales, y `npm run validate` en verde.
+
+### Comportamiento Esperado (Happy Path)
+1. Una persona de Turno 25 entra con su cuenta y llena el **brief** (qué ofrece, a quién, qué objeciones oye, qué
+   prueba tiene y de dónde sale).
+2. El trío genera el borrador; el Supervisor lo juzga; si lo rechaza, el agente corrige con los hallazgos hasta tres
+   veces (duda abierta: se propone 3, que es el `INTENTOS_MAX_DEFAULT` del trío). Lo que no tiene fuente queda POR
+   CONFIRMAR.
+3. Con el borrador aprobado por el Supervisor, el agente de video escribe un tratamiento (idea, motivo, ideas
+   descartadas) y la composición; HyperFrames la rinde en local en 9:16 y 16:9 con la marca de borrador; el Supervisor
+   de video la juzga por sus cuadros.
+4. La persona ve la landing en el lienzo, comenta, ajusta textos, imágenes y orden, compara versiones y aprueba. Mira el
+   video por su hoja de cuadros, pide «otra idea» si no le gusta y aprueba el que sí.
+5. Una persona del laboratorio prueba la versión aprobada en la vista de laboratorio y la marca como probada; la
+   persona con el rol que publica la publica en el dominio, con las tres reglas del 2026-11-10.
+
+---
+
+## Contexto
+
+### Lo que ya existe (mapeado el 2026-11-11 en `main` @ c02a210)
+
+| Pieza | Dónde | Estado para Plano |
+|---|---|---|
+| Editor: parches, versiones (`vuelveA` y `compara` ya existen), ajustes, sección libre, biblioteca, plantillas, reescritura | `tools/landing-nicho/src/editor/` | Se reusa. `compara` no tiene pantalla todavía |
+| Almacén: puerto con adaptador de archivo (el que usa la app) y de Supabase (solo en pruebas) | `tools/landing-nicho/src/almacen/` | Fase 1 conecta el de Supabase con la sesión |
+| Galería del laboratorio: servicios del editor, revisión, reescritura, contactos, publicación | `tools/landing-nicho/servicios/` (`creaPanel`, `127.0.0.1:4780`) | Autor fijo `AUTOR_LABORATORIO`, revisión en un `Map` en memoria: por eso se pierde al reiniciar |
+| La app reenvía cada ruta de landings a la galería; en producción, 503 | `src/features/landing-pages/services/servidor/laboratorio.ts` | Sin sesión. `src/proxy.ts` no incluye `/landing-pages` |
+| Sesión del usuario (401 sin usuario, 403 con otro Origin) | `src/lib/supabase/sesion.ts` (`conSesion`), login en `src/app/(auth)` | La usan reel, buzón y sgi; landings no |
+| Base: `lp_inquilino`, `lp_membresia` (`dueno`/`editor`, sin efecto), `lp_landing`, `lp_version`, `lp_bloque_guardado`, `lp_aprobacion`, contactos y publicación | `supabase/migrations/20261109…` a `20261110200000…` | Aplicadas a mano. Cualquier miembro aprueba y lee contactos |
+| Marca: colores, tipografías, radio, reglas duras, promesas, `prohibido`, `voz.nuncaUsa`, `privacidad.vigente` | `tools/landing-nicho/src/contratos.ts`, `src/marca.ts`, `corpus/*.json` | Sin escala de espacios en la marca. El contraste se calcula pero no filtra lo que se ofrece. **Ningún chequeo lee `prohibido`** |
+| Supervisor: 28 reglas (27 de código, `tono_de_marca` inactiva) | `tools/landing-nicho/reglas/landing.json`, `src/chequeos/`, motor en `tools/trio/src/supervisor/` | Se reusa; un chequeo nuevo es CDC |
+| Trío con ciclo de corrección (`INTENTOS_MAX_DEFAULT = 3`, escala a persona) | `tools/trio/src/orquestador/orquestador.ts`, `src/contrato.ts` | Cubre RF-9 a RF-11 |
+| Gasto: `LibroDeGasto` con topes por tarea, inquilino, total y ventana; coste `null` sin uso | `tools/trio/src/ejecutor/gasto.ts`, `TOPES_CORRIDA` | Topes fijos; Fase 4 los hace por cliente |
+| Identidad de agentes A2A: token HMAC con inquilino y habilidades, 1 h | `tools/trio/src/a2a/servicio.ts`, `laboratorio.ts` | **No hay revocación**. No hay servidor MCP ni CLI de landings |
+| Imágenes: firma del archivo (JPEG, PNG, WebP; SVG rechazado) y limpieza de EXIF y GPS con `sharp` | `tools/etiquetas-gs1/src/fotos.ts`, `imagenes.ts` | Se reusa la idea y `sharp` (ya en la raíz). Landings no suben imágenes hoy |
+| Video por código: escena, cuadro SVG, hoja de cuadros, sonido sintetizado; render con Chromium + ffmpeg con la red bloqueada | `tools/pymes-marketing/src/video/`, `src/features/estudio-pymes/services/servidor/render-video.ts` | Solo 9:16, 3 a 8 s. Sin 16:9 ni detector de destellos |
+| Hoja de cuadros por ffmpeg | `tools/reel/src/node/ffmpeg.ts` (`hojaDeCuadros`) | Se reusa el patrón |
+| Gate de captura real y de publicación real | `LANDINGS_CAPTURA_REAL`, `LANDINGS_PUBLICACION_REAL`, `revisaPublicacion` | Se conservan. **No existe** «probada en el laboratorio» |
+
+### HyperFrames (verificado el 2026-11-11)
+- Licencia **Apache-2.0** (`LICENSE` de `heygen-com/hyperframes`), paquete npm `hyperframes` 0.9.34 con procedencia SLSA,
+  24,9 MB. Publica casi a diario: se fija **exacto** y se sube con su propio CDC, como el SDK de A2A.
+- Promete render **determinista** («same input, same frames, same output»). Requiere Node 22+ (hay 24) y FFmpeg (hay 6.1.1).
+- **Telemetría encendida por defecto** (PostHog). Se apaga con `HYPERFRAMES_NO_TELEMETRY=1` y `DO_NOT_TRACK=1`, y además
+  el render corre sin red: la variable sola no basta como garantía.
+- El CLI también renderiza en la nube, comparte y baja bloques de un registro: **nada de eso se usa**. Si se quiere un
+  bloque del registro, se copia fijado con su aviso de licencia, nunca se baja al rendir.
+- Baja su navegador con `@puppeteer/browsers`: el navegador se provee antes, fijado por huella, y el render no baja nada.
+
+### god-animation (revisada el 2026-11-11)
+La misma versión del triaje del 2026-09-26 (10/10 huellas). Sin licencia: **entran sus ideas, no su texto ni sus
+scripts**. Lo que aterriza aquí: la biblia antes del código (el tratamiento), la lista de lo prohibido, «no te quedes
+con tu primera idea» (las ideas descartadas), ver con ojos (la hoja de cuadros y un Supervisor aparte), el sonido en el
+mismo reloj que la imagen, el determinismo y la respiración (texto quieto, pocos destellos). La medición de sincronía se
+reescribe y se calibra: en el triaje su versión tenía un sesgo de −80 a −115 ms.
+
+### Arquitectura Propuesta
+```
+src/features/landing-pages/            # la app: sesión, pantallas y rutas (ya existe)
+├── components/plano/                  # brief, comentarios, comparar versiones, imágenes, video, credenciales
+└── services/servidor/                 # rutas con conSesion; a la galería con un token de servidor (inquilino + persona)
+tools/landing-nicho/
+├── src/almacen/                       # + revisiones, comentarios, imágenes, videos, credenciales, bitácora de agentes
+├── src/plano/                         # núcleo puro: brief → pedido, permisos por rol, reglas del agente
+├── src/imagenes/                      # firma, limpieza de metadatos, variantes por peso, texto alternativo propuesto
+└── servicios/                         # la galería: revisión persistida, cola del Supervisor, agente de video
+tools/plano-video/                     # NUEVO: HyperFrames fijado exacto, render aislado, hoja, destellos, sincronía
+├── src/composicion.ts                 # contrato de la composición: solo marca, textos de la versión, imágenes y logo del cliente
+├── src/render.ts                      # HyperFrames sin red ni telemetría, 9:16 y 16:9, marca de borrador
+├── src/revision/                      # reglas del Supervisor de video (destellos, texto quieto, prohibido, logo, zona segura)
+└── pruebas/
+tools/plano-mcp/                       # NUEVO: servidor MCP y CLI `plano`, los dos sobre las mismas rutas de la app
+supabase/migrations/2026111…_lp_plano*.sql
+```
+
+**Decisiones clave**
+1. **Un solo camino para personas y agentes.** La pantalla, el MCP y el CLI llaman a las mismas rutas de la app. Los
+   permisos, el Supervisor y los topes se aplican ahí, no en cada cliente (RF-59).
+2. **Sin `service_role`** (C7). Las personas escriben con su sesión y RLS por membresía. Los agentes escriben con un rol
+   propio (`lp_agente`) que solo ejecuta funciones de `lp_agente_api`, que comprueban la credencial, su inquilino y su
+   revocación en la base: el patrón de `lp_formulario` y `lp_publicador`.
+3. **Aprobar, publicar y entregar un video no existen para un agente.** No están en sus habilidades ni en `lp_agente_api`.
+   Si un agente lo intenta por MCP o CLI, la ruta lo rechaza y lo deja en la bitácora (RF-60).
+4. **La revisión es un dato, no memoria.** Cada veredicto del Supervisor se guarda con la versión y la huella que juzgó
+   (RF-6, RF-24). Cada versión nueva entra a una cola del Supervisor, de una en una, la última primero; ninguna se aprueba
+   sin el veredicto de su huella exacta (RF-20).
+5. **El video se compone por contrato.** El agente escribe el tratamiento y la composición; la composición solo puede usar
+   los tokens de la marca, los textos de esa versión, las imágenes del cliente y el archivo del logo tal cual. Se valida
+   antes de rendir. Una composición guardada se vuelve a rendir sin llamar al modelo: así «mismo tratamiento, mismo
+   video» (RF-53) no depende del modelo.
+6. **El borrador y el final son el mismo render.** Se aprueba el borrador con marca; al aprobar se rinde sin la marca y se
+   compara cuadro por cuadro, fuera de la zona de la marca, contra el borrador revisado. Si algo difiere, no se entrega.
+7. **El render no ve la red.** HyperFrames corre en un espacio de red sin salida (`unshare -rn`, como el triaje de video),
+   con la telemetría apagada, con un tiempo máximo por video y de uno en uno.
+8. **Texto alternativo sin modelo de visión.** Mandar la imagen a un modelo sacaría contenido del cliente del perímetro. El
+   texto alternativo se propone desde el contexto de la sección y queda POR CONFIRMAR hasta que una persona lo acepte.
+9. **El brief se traduce sin modelo.** Es un formulario estructurado (Zod) que se convierte en el pedido y el contexto
+   declarado que el trío ya entiende. Si algún día se quiere interpretar texto libre con un modelo, es un CDC.
+10. **Clientes del laboratorio primero.** Este PRP construye y prueba en el laboratorio con clientes sintéticos y Turno 25.
+    Abrir Plano a personas reales de un cliente pide servidor, base con las migraciones aplicadas y las firmas de la
+    sección «Gobernanza»: es un gate humano, como la publicación real del PRP-014.
+
+### Modelo de Datos
+```sql
+-- Prefijo lp_. Idempotentes, RLS en todas, ninguna política para anon, ayudantes en lp_privado con search_path fijo.
+-- Cada tabla entra a la tabla de respaldo del contrato del producto (BUSINESS_LOGIC.md §4) ANTES de construirse.
+
+-- Fase 1: roles con efecto y revisión guardada
+create table if not exists public.lp_permiso (            -- qué puede cada persona en cada cliente
+  inquilino text not null references public.lp_inquilino(slug) on delete cascade,
+  usuario uuid not null references auth.users(id) on delete cascade,
+  permiso text not null check (permiso in ('aprueba','publica','ve_contactos')),
+  otorgado_por uuid references auth.users(id), otorgado_en timestamptz not null default now(),
+  primary key (inquilino, usuario, permiso));
+create table if not exists public.lp_laboratorio (         -- quién es del laboratorio (prueba y alta de clientes)
+  usuario uuid primary key references auth.users(id) on delete cascade);
+create table if not exists public.lp_revision (            -- el veredicto del Supervisor, por versión y huella
+  landing uuid not null, numero int not null, huella text not null,
+  aprobada boolean not null, veredicto jsonb not null, revisado_en timestamptz not null default now(),
+  primary key (landing, numero, huella), foreign key (landing, numero) references public.lp_version(landing, numero));
+alter table public.lp_version add column if not exists agente uuid;   -- RF-17: autor persona O agente, nunca los dos
+
+-- Fase 2: comentarios
+create table if not exists public.lp_comentario (
+  id uuid primary key default gen_random_uuid(), landing uuid not null references public.lp_landing(id) on delete cascade,
+  numero int not null, bloque text, texto text not null check (length(texto) <= 2000),
+  autor uuid references auth.users(id), agente uuid, creado_en timestamptz not null default now(),
+  cerrado_por uuid references auth.users(id), cerrado_en timestamptz);  -- cerrar: solo personas (RF-28)
+
+-- Fase 4: brief
+create table if not exists public.lp_brief (
+  id uuid primary key default gen_random_uuid(), inquilino text not null references public.lp_inquilino(slug),
+  contenido jsonb not null, autor uuid references auth.users(id), tarea text, creado_en timestamptz not null default now());
+
+-- Fase 5: imágenes (los bytes, en almacenamiento por cliente; aquí, su ficha)
+create table if not exists public.lp_imagen (
+  id uuid primary key default gen_random_uuid(), inquilino text not null references public.lp_inquilino(slug),
+  huella text not null, tipo text not null check (tipo in ('jpeg','png','webp')), ancho int, alto int, peso int,
+  alt text, alt_confirmado_por uuid references auth.users(id), subida_por uuid references auth.users(id),
+  creado_en timestamptz not null default now(), unique (inquilino, huella));
+
+-- Fases 6 y 7: videos
+create table if not exists public.lp_video (
+  id uuid primary key default gen_random_uuid(), landing uuid not null, numero int not null, huella_version text not null,
+  proporcion text not null check (proporcion in ('9:16','16:9')), tratamiento jsonb not null, huella_composicion text not null,
+  huella_borrador text, huella_final text, hoja text,
+  estado text not null check (estado in ('generando','rechazado','listo','aprobado','fallo')), motivo text,
+  autor uuid references auth.users(id), agente uuid,
+  aprobado_por uuid references auth.users(id), aprobado_en timestamptz, creado_en timestamptz not null default now());
+  -- «desactualizado» (RF-48) se calcula: versión actual de la landing distinta de la del video.
+
+-- Fase 8: agentes
+create table if not exists public.lp_credencial_agente (
+  id uuid primary key default gen_random_uuid(), inquilino text not null references public.lp_inquilino(slug),
+  nombre text not null, huella_secreto text not null unique, creada_por uuid references auth.users(id),
+  creada_en timestamptz not null default now(), revocada_por uuid references auth.users(id), revocada_en timestamptz);
+create table if not exists public.lp_bitacora_agente (    -- solo se agrega (RF-63)
+  id bigint generated always as identity primary key, credencial uuid not null references public.lp_credencial_agente(id),
+  accion text not null, objeto text, resultado text not null, en timestamptz not null default now());
+
+-- Fase 9: probada en el laboratorio
+create table if not exists public.lp_prueba_laboratorio (
+  landing uuid not null, numero int not null, huella text not null,
+  probada_por uuid not null references auth.users(id), probada_en timestamptz not null default now(),
+  primary key (landing, numero, huella));
+```
+
+---
+
+## Gobernanza
+
+### Control de cambios de agentes (C1) — lo que firma el laboratorio
+
+| Cambio | Fase | Por qué es CDC | Capa A |
+|---|---|---|---|
+| Chequeo `lo_prohibido` del Supervisor de páginas (lee `inquilino.prohibido`) | 3 | Regla nueva del Supervisor | Siembra por palabra y por variante; páginas de Turno 25 sin cambio de veredicto |
+| Reglas del Supervisor de video (`reglas/video.json`): destellos, texto quieto, lo prohibido, logo exacto, solo textos de la versión, marca de borrador, zona segura y, con sonido, sincronía | 7 | Juego de reglas nuevo | Una siembra por regla |
+| Agente de video: prompt del tratamiento y la composición, y clase de ruteo `composicion-de-video` en `.claude/routing-modelos.json` | 7 | Prompt y ruteo nuevos | Golden de composiciones válidas e inválidas; contrato de la salida |
+| Superficie MCP: nombres y descripciones de herramientas que leen los agentes de fuera | 8 | Texto que dirige a agentes | Contrato: las acciones prohibidas no aparecen; descripciones sin órdenes |
+| Modo «libertad total» de god-animation (si el laboratorio lo pide: duda abierta) | 7 | Prompt y tope propios | Aparte |
+
+Cada propuesta va fuera de la bitácora, con el diff y su capa A, y la capa B la corre el laboratorio o firma «capa A
+basta». El agente que hizo el cambio no corre la capa B.
+
+### Modelo de amenazas (control C3) — *¿quién nos ataca?*
+
+- **Activos**: la versión aprobada (lo que se publica en nombre del cliente), las imágenes y videos de cada cliente, las
+  credenciales de agentes, el gasto de IA y los contactos.
+- **Fronteras nuevas**: cuentas de personas de un cliente; archivos subidos; agentes de fuera por MCP y CLI; la
+  composición escrita por un modelo que se ejecuta en un navegador sin ventana; un paquete npm de terceros que publica a
+  diario.
+- **Atacantes relevantes**:
+  - **O1 inyección**: en el brief, en el texto de una imagen, en lo que manda un agente conectado o en la salida del
+    modelo hacia la composición. Mitiga: el brief es estructurado y se trata como dato; la composición pasa el contrato
+    y rinde sin red.
+  - **O3 fatiga de aprobación**: aprobar el video sin verlo. Mitiga: la hoja de cuadros y el tratamiento van al lado del
+    botón, y el video con algo POR CONFIRMAR no se aprueba.
+  - **O4 denial-of-wallet**: un agente que pide «otra idea» sin fin. Mitiga: topes por cliente, por tarea y por hora, y
+    un render de uno en uno con tiempo máximo.
+  - **O5 cadena de suministro**: HyperFrames y su navegador. Mitiga: versión exacta con procedencia verificada, navegador
+    fijado por huella, telemetría apagada y render sin red.
+  - **O6 compromiso**: una credencial de agente robada. Mitiga: credencial de un solo cliente, guardada como huella,
+    revocable al instante y con bitácora; un agente no puede aprobar ni publicar.
+- **Documento formal**: se redacta y se firma por partes (subida de imágenes en la fase 5, render local en la 6, entrada
+  de agentes en la 8), con la plantilla `.claude/gobernanza/plantillas/modelo-amenazas.md`.
+
+### Evaluación de impacto / AISIA (control C4) — *¿a quién dañamos sin atacante?*
+
+- **Partes afectadas**: los visitantes que dejan sus datos (los que marcó el laboratorio), las personas que salen en
+  fotos del cliente, quien ve el video en redes (fotosensibles), los clientes del cliente y el propio cliente.
+- **Daño posible con todo funcionando**: datos recogidos sin aviso vigente, vistos por quien no debe o usados para generar
+  contenido; una cara sin consentimiento en una landing o un video; destellos que provocan una crisis; una cifra o
+  promesa sin fuente.
+- **Reversibilidad**: despublicar y volver a una versión es inmediato; un video no sale de Plano sin aprobación; los
+  contactos se borran a petición.
+- **Decisión**: **mitigar**. Ningún agente ve los datos de los visitantes (ni la base se los da a `lp_agente`), solo los
+  ve quien tiene el permiso `ve_contactos`, nada publica un formulario sin aviso vigente, ningún video con destellos
+  llega a revisión y lo POR CONFIRMAR no se aprueba ni se publica. La AISIA del flujo agent-first sobre el formulario se
+  redacta en la fase 4 y se firma antes de usar datos reales.
+
+---
+
+## Blueprint (Assembly Line)
+
+> Solo FASES. Las subtareas se generan al entrar a cada una (mapear contexto → generar subtareas → ejecutar). Cada fase
+> cierra con `npm run validate` completo, no con gates escogidos a mano (aprendizaje del PRP-014).
+
+### Fase 1: Sesión, roles con efecto y revisión guardada
+**Objetivo**: `/landing-pages` detrás de la sesión (`src/proxy.ts` y `conSesion`), el almacén de Supabase con la sesión
+del usuario en lugar del de archivo, la galería llamada con un token de servidor (inquilino y persona), permisos
+`aprueba`, `publica` y `ve_contactos` que sí deciden, lo ajeno respondido como inexistente y cada veredicto del Supervisor
+guardado con su versión y su huella. RF-1 a RF-6, RF-24 y RF-67.
+**Validación**: dos clientes sintéticos en PGlite actuando como cada rol: uno no ve ni toca lo del otro (404, no 403);
+sin el permiso no se aprueba, no se publica ni se ven contactos; un reinicio de la galería conserva la revisión. Siembras
+sobre la migración (política abierta, permiso sin comprobar) en rojo.
+
+### Fase 2: Historial, comparación y comentarios
+**Objetivo**: pantalla de historial con fecha, autor (persona o agente) y veredicto; comparar dos versiones con `compara`;
+volver a una sin borrar las intermedias; comentarios por sección que ven el laboratorio y el cliente y que solo cierra
+una persona; el conflicto de dos autores (LP409) pide revisar los cambios del primero; editar lo aprobado pide aprobar
+de nuevo. RF-21, RF-22 y RF-25 a RF-28.
+**Validación**: recorrido de Playwright con dos pestañas y dos personas; un agente que intenta cerrar un comentario
+recibe un rechazo.
+
+### Fase 3: Marca completa y lo prohibido — CDC
+**Objetivo**: escala de espacios en la marca (hoy solo existe como ajuste de bloque); el editor ofrece solo las
+combinaciones de color que alcanzan 4,5:1 para texto; la lista de lo prohibido del cliente se edita en su ficha y la
+juzga un chequeo nuevo del Supervisor. RF-29 a RF-33.
+**Validación**: siembras por color fuera de la marca, contraste bajo y palabra prohibida; las páginas de Turno 25 y de
+los negocios del corpus no cambian de veredicto. **Propuesta de CDC** del chequeo `lo_prohibido` firmada antes de cerrar.
+
+### Fase 4: Agent-first, del brief al borrador revisado
+**Objetivo**: formulario de brief estructurado → pedido y contexto del trío, sin modelo nuevo; sin marca definida no se
+genera y se dice qué falta; el trío corrige con los hallazgos hasta el máximo de intentos y después escala; autoría por
+versión; topes de gasto por cliente configurables en el `LibroDeGasto`; la reescritura por sección queda como borrador.
+RF-7 a RF-15, RF-17 a RF-20, RF-23, RF-34 a RF-36 y RF-66.
+**Validación**: el brief de Turno 25 da un borrador revisado sin intervención (con el motor determinista y, con saldo,
+con el modelo real); una promesa fuera de la lista se rechaza; una cifra sin fuente queda POR CONFIRMAR; el tope cortado a
+mitad deja un borrador incompleto y lo dice; un marcador sembrado en `lp_contacto` no aparece en ninguna llamada al
+modelo. **AISIA** del flujo agent-first sobre el formulario, redactada para firma.
+
+### Fase 5: Imágenes propias — C3 de la subida
+**Objetivo**: subir imágenes por cliente (firma del archivo, solo JPEG, PNG y WebP), quitar metadatos de ubicación y de
+cámara, variantes por peso para que la página quepa en su presupuesto, texto alternativo propuesto desde la sección y
+POR CONFIRMAR hasta que una persona lo acepte, y el render del paquete con imágenes del cliente (hoy solo figuras del
+catálogo). RF-19 y RF-37 a RF-41.
+**Validación**: una foto con GPS sale sin él; un SVG o un archivo disfrazado se rechaza sin guardarse; una imagen que
+rompe los 200 KB no entra y dice cuánto excede; el Supervisor real aprueba la página con imágenes en Chromium. **C3** de
+la subida firmado.
+
+### Fase 6: Render local con HyperFrames — C3 del render
+**Objetivo**: `tools/plano-video` con `hyperframes` fijado exacto, navegador provisto por huella, telemetría apagada y
+render en un espacio de red sin salida; 9:16 y 16:9; marca de borrador; hoja de cuadros; mismo video para la misma
+composición; logo como archivo, nunca redibujado; falla con motivo y sin tocar la página. RF-43, RF-44, RF-46, RF-49,
+RF-52, RF-53 y RF-55.
+**Validación**: dos renders de la misma composición dan la misma huella por cuadro; un intento de salir a la red dentro
+del render falla a la vista; el logo de los cuadros sale de los bytes del archivo subido; un render que excede su tiempo
+se corta y la página no cambia. **C3** del render local firmado.
+
+### Fase 7: Agente de video y su Supervisor — CDC
+**Objetivo**: el agente escribe el tratamiento (idea, motivo, ideas descartadas con su motivo) y la composición bajo el
+contrato; el Supervisor de video la juzga por sus cuadros (destellos, texto quieto al menos 1 s, lo prohibido, logo,
+solo textos de la versión, zona segura); «otra idea» genera un tratamiento nuevo y conserva el anterior; aprobar el
+borrador rinde el final sin marca y lo compara cuadro por cuadro; lo POR CONFIRMAR bloquea la aprobación y un cambio de
+versión deja el video desactualizado. Con sonido (duda abierta), los golpes salen del mismo reloj y se miden. RF-16,
+RF-42, RF-45, RF-47, RF-48, RF-50, RF-51, RF-54, RF-56, RF-57 y la parte de video de RF-14 y RF-33.
+**Validación**: una siembra por regla de video, con el video en rojo y la regla señalada; un video con cuatro destellos
+en un segundo no llega a revisión; un texto de otra versión en la composición se rechaza antes de rendir; el detector de
+destellos y la medición de sincronía se calibran con clips sintéticos de valor conocido. **Propuesta de CDC** del agente,
+su clase de ruteo y las reglas de video, firmada antes de cerrar.
+
+### Fase 8: Agentes por MCP y por CLI — C3 de la entrada de agentes
+**Objetivo**: `tools/plano-mcp` con un servidor MCP y el CLI `plano` sobre las mismas rutas de la app; credenciales de
+agente por cliente (el secreto se muestra una vez y se guarda su huella), revocables al instante; bitácora de cada
+acción; rol `lp_agente` sin acceso a contactos; aprobar, publicar o entregar video rechazados y registrados.
+RF-58 a RF-63, RF-65 y la parte de agentes de RF-14 a RF-16.
+**Validación**: el flujo de la demo conducido por un agente por MCP y por CLI; tras revocar, la acción siguiente se
+rechaza; una credencial de un cliente no ve lo de otro; los tres intentos prohibidos quedan en la bitácora. **C3** de la
+entrada de agentes y **propuesta de CDC** de la superficie MCP, firmados.
+
+### Fase 9: Publicación probada en el laboratorio
+**Objetivo**: registrar que una persona del laboratorio probó la versión aprobada en su vista de laboratorio (con su
+huella), exigirlo para publicar en el dominio del cliente y reservar publicar al permiso `publica`, sin tocar las tres
+reglas del 2026-11-10. RF-5, RF-23, RF-64, RF-68 y RF-69.
+**Validación**: sin la prueba del laboratorio de esa huella no se publica; con ella, Caddy de prueba sirve byte por byte
+lo aprobado; una página con formulario y aviso sin vigencia no se publica.
+
+### Fase 10: Validación Final
+**Objetivo**: Plano funcionando de punta a punta en el laboratorio.
+**Validación**:
+- [ ] `npm run validate` pasa (typecheck + build + verificador de gobernanza)
+- [ ] Playwright: brief → borrador revisado → video → ajustar → comparar → comentar → aprobar → probar en el laboratorio
+      → publicar en un dominio de prueba, y el mismo flujo por MCP y CLI
+- [ ] Criterios de éxito cumplidos; el de los 10 minutos lo mide el laboratorio con una persona
+
+---
+
+## 🧠 Aprendizajes (Self-Annealing / Neural Network)
+
+> Esta sección CRECE con cada error encontrado durante la implementación.
+
+### 2026-11-11: una herramienta de terceros puede hablar por su cuenta
+- **Error evitado**: la spec decía «render solo en local», y HyperFrames manda telemetría a PostHog por defecto.
+- **Fix**: telemetría apagada **y** render sin red; una prueba demuestra que no sale nada.
+- **Aplicar en**: todo paquete que entre a una ruta con datos de un cliente: buscar telemetría antes de adoptarlo.
+
+---
+
+## Gotchas
+
+- [ ] HyperFrames publica casi a diario: fijar exacto y no seguir `latest` (subir es su propio CDC)
+- [ ] El navegador de HyperFrames se baja solo si falta: proveerlo antes, por huella, o el render sin red falla
+- [ ] El Supervisor mide en Chromium: sin navegador, sus reglas quedan `no_ejecutable`, que es rechazo
+- [ ] Una tabla nueva entra al contrato del producto (§4) antes de construirse, y cada migración al `cubre` de su activo
+- [ ] Un PRP, una spec o una migración nuevos cambian el inventario: `npm run inventario:vista` en la misma entrega
+- [ ] Nada se llama `T` + número (el verificador lo lee como caso-trampa): Turno 25 va como `TURNO_25` o `DOMINIO_TURNO`
+- [ ] Los recorridos contra Next en desarrollo abren `localhost`, no `127.0.0.1`
+- [ ] Copiar algo de god-animation, edicion-de-video o sfstudio: no (sin licencia); sus ideas, sí
+
+## Anti-Patrones
+
+- NO crear nuevos patrones si los existentes funcionan
+- NO ignorar errores de TypeScript
+- NO hardcodear valores (usar constantes)
+- NO omitir validación Zod en inputs de usuario
+- NO usar `service_role` en superficies de negocio (control C7: tiene BYPASSRLS)
+- NO editar un skill, un prompt, una regla del Supervisor o el ruteo sin CDC (control C1)
+- NO dar a un agente una ruta que apruebe, publique o entregue, ni «por ahora»
+- NO mandar contenido del cliente a un servicio de video, de imágenes o de visión
+
+---
+
+*PRP pendiente aprobación. No se ha modificado código.*
