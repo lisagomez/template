@@ -1,11 +1,8 @@
 ---
 name: actualizar-capa
-description: "Sigue a Arbrain POR DIFF: trae cada versión FIRMADA, la verifica contra el ancla, enseña qué cambió EN LO ADOPTADO por la capa (no todo el CHANGELOG), lo clasifica por nivel (global, producto, herramienta), propone el realineamiento con el diff delante y SE DETIENE EN EL CDC. Activar cuando digan: actualiza la capa, hay versión nueva de Arbrain, qué trae Arbrain, sigue a Arbrain, ¿la capa está al día?, revisa Arbrain. NO: actualizar el Arbrain personal (eso es el procedimiento oficial del autor), ni aplicar nada sin el CDC firmado."
+description: "Sigue a Arbrain en la capa (tools/capa): trae cada versión FIRMADA, la verifica contra el ancla, enseña qué cambió EN LO ADOPTADO por nivel y SE DETIENE EN EL CDC. Activar: actualiza la capa, mantén Arbrain al día, ¿hay versión nueva de Arbrain?, qué trae Arbrain, ¿la capa está al día? NO: el Arbrain personal (procedimiento del autor) ni aplicar nada sin el CDC firmado."
 allowed-tools: Read, Bash
 ---
-
-<!-- PROPUESTA sin aplicar (goal «capa Arbrain», nodo skill). Aplicarla es un CDC: al firmarlo, este archivo se copia
-a .claude/skills/actualizar-capa/SKILL.md y se borra este comentario. -->
 
 # Actualizar la capa (seguir a Arbrain)
 

@@ -2,8 +2,8 @@
 /**
  * La capa sigue a Arbrain: trae cada versión FIRMADA, enseña qué cambió EN LO ADOPTADO (no todo el CHANGELOG), lo
  * clasifica por nivel (global, producto, herramienta) y por pieza, propone el realineamiento con el diff delante y
- * SE DETIENE EN EL CDC. Es el script de la skill `actualizar-capa` (propuesta en
- * `docs/goals/capa-arbrain-propuestas/skill-actualiza-capa/`); el precedente es `update-sf`.
+ * SE DETIENE EN EL CDC. Es el script de la skill `actualizar-capa` (`.claude/skills/actualizar-capa/`); el
+ * precedente es `update-sf`.
  *
  * Lo que no hace nunca: mover el lock, aplicar un cambio, escribir en el template o en `~/.claude`, editar el ancla,
  * leer de `dani/main` o de `latest`. Las dos instancias personales de Arbrain se actualizan con el procedimiento
