@@ -8,6 +8,8 @@ import { responde } from './http.ts';
 
 export interface Quien {
   readonly usuario: string;
+  /** Un agente (la fase 8) y no una persona: no cierra comentarios, no aprueba ni publica. */
+  readonly agente?: boolean;
   acceso(inquilino: string): Promise<Acceso>;
 }
 

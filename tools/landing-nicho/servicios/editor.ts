@@ -12,7 +12,9 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname } from 'node:path';
 import { leeRecursos, renderiza, type Archivos, type Inquilino } from '../dist/index.js';
 import { z } from 'zod';
-import { ConflictoDeVersion, esReescribible, guarda, paraBiblioteca, porConfirmarDe, vistaEditor, type Revision, type Version } from '../dist/editor/index.js';
+import {
+  ConflictoDeVersion, NOMBRES_DE_BLOQUE, comparaVersiones, esReescribible, guarda, paraBiblioteca, porConfirmarDe, vistaEditor, type Revision, type Version,
+} from '../dist/editor/index.js';
 import { ErrorAlmacen, type Acceso, type PuertoAlmacen } from '../dist/almacen/index.js';
 import { exige, type Quien } from './quien.ts';
 import { leeJson, responde } from './http.ts';
@@ -25,7 +27,8 @@ export const AUTOR_LABORATORIO = 'el laboratorio';
 const TIPOS: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
 };
-const RUTA = /^\/api\/landings\/([a-z0-9-]{1,64})\/([0-9a-f-]{36})(?:\/lienzo\/(.+)|\/(biblioteca|revision|aprobacion|reescritura))?$/;
+const RUTA = /^\/api\/landings\/([a-z0-9-]{1,64})\/([0-9a-f-]{36})(?:\/lienzo\/(.+)|\/(biblioteca|revision|aprobacion|reescritura|comentarios)|\/comentarios\/([0-9a-f-]{36})\/cierre|\/compara\/(\d{1,6})\/(\d{1,6}))?$/;
+const esquemaParaComentar = z.strictObject({ bloque: z.number().int().min(0).max(99).nullable(), texto: z.string().trim().min(1).max(2000) });
 const esquemaParaGuardar = z.strictObject({ bloque: z.number().int().min(0).max(99), nombre: z.string().trim().min(1).max(80) });
 const esquemaParaAprobar = z.strictObject({ version: z.number().int().min(1) });
 const esquemaParaReescribir = z.union([z.strictObject({ bloque: z.number().int().min(0).max(99) }), z.strictObject({ descarta: z.literal(true) })]);
@@ -74,15 +77,18 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
 
   async function guardaCambio(req: IncomingMessage, res: ServerResponse, negocio: Inquilino, id: string, h: readonly Version[], autor: string): Promise<Version | null> {
     const r = guarda(h, negocio, await leeJson(req), autor, reloj().toISOString());
-    if (!r.ok) {
-      responde(res, r.tipo === 'conflicto' ? 409 : 422, r.tipo === 'conflicto' ? { error: r.motivo, actual: r.actual } : { error: r.motivo });
-      return null;
-    }
+    // RF-21: el segundo que guarda sobre la misma versión no pisa al primero; recibe qué cambió para revisarlo antes.
+    if (!r.ok && r.tipo === 'conflicto') { responde(res, 409, { error: r.motivo, actual: r.actual, cambios: comparaVersiones(h, r.base, r.actual) }); return null; }
+    if (!r.ok) { responde(res, 422, { error: r.motivo }); return null; }
     try {
       await o.almacen.versiones(negocio.slug).agrega(id, r.version);
       return r.version;
     } catch (e) {
-      if (e instanceof ConflictoDeVersion) { responde(res, 409, { error: e.message, actual: e.actual }); return null; }
+      if (e instanceof ConflictoDeVersion) {
+        const ahora = await o.almacen.versiones(negocio.slug).lee(id);
+        responde(res, 409, { error: e.message, actual: e.actual, cambios: comparaVersiones(ahora, r.version.numero - 1, e.actual) });
+        return null;
+      }
       if (e instanceof ErrorAlmacen) { responde(res, 422, { error: e.message }); return null; }
       throw e;
     }
@@ -102,13 +108,46 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
   const revisionDe = async (c: Caso, numero: number): Promise<Revision | null> =>
     (await o.almacen.revisiones(c.negocio.slug).lee(c.id)).filter((r) => r.version === numero).at(-1) ?? null;
 
-  const vista = async (c: Caso, h: readonly Version[] = c.h) => vistaEditor(c.landing, h, c.negocio, {
-    biblioteca: await o.almacen.biblioteca(c.negocio.slug).lista(),
-    aprobaciones: await o.almacen.aprobaciones(c.negocio.slug).lee(c.id),
-    revision: await revisionDe(c, h[h.length - 1]!.numero),
-    reescritura: o.reescritor?.lee(c.id) ?? null,
-    permisos: c.acceso.permisos,
-  });
+  const vista = async (c: Caso, h: readonly Version[] = c.h) => {
+    const revisiones = await o.almacen.revisiones(c.negocio.slug).lee(c.id);
+    const actual = h[h.length - 1]!.numero;
+    return vistaEditor(c.landing, h, c.negocio, {
+      biblioteca: await o.almacen.biblioteca(c.negocio.slug).lista(),
+      aprobaciones: await o.almacen.aprobaciones(c.negocio.slug).lee(c.id),
+      revision: revisiones.filter((r) => r.version === actual).at(-1) ?? null,
+      revisiones,
+      comentarios: await o.almacen.comentarios(c.negocio.slug).lista(c.id),
+      reescritura: o.reescritor?.lee(c.id) ?? null,
+      permisos: c.acceso.permisos,
+      yo: c.autor,
+    });
+  };
+
+  /** RF-27: un comentario sobre una sección de la versión actual (o la página), que ven el laboratorio y el cliente. */
+  async function comenta(c: Caso, req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const p = esquemaParaComentar.safeParse(await leeJson(req));
+    if (!p.success) { responde(res, 422, { error: 'Escribe el comentario, de hasta 2000 caracteres.' }); return; }
+    const v = c.h[c.h.length - 1]!;
+    const b = p.data.bloque === null ? null : v.especificacion.bloques[p.data.bloque];
+    if (p.data.bloque !== null && !b) { responde(res, 422, { error: 'Esa sección no está en la página.' }); return; }
+    await o.almacen.comentarios(c.negocio.slug).crea(c.id, {
+      numero: v.numero, bloque: p.data.bloque, seccion: b ? NOMBRES_DE_BLOQUE[b.tipo] : null, texto: p.data.texto,
+      autor: c.quien.agente ? null : c.autor, agente: c.quien.agente ? c.autor : null, cuando: reloj().toISOString(),
+    });
+    responde(res, 200, await vista(c));
+  }
+
+  /** RF-28: cerrar un comentario lo hace una persona; un agente recibe 403. */
+  async function cierra(c: Caso, comentario: string, res: ServerResponse): Promise<void> {
+    if (c.quien.agente) { responde(res, 403, { error: 'Cerrar un comentario lo hace una persona.' }); return; }
+    try {
+      await o.almacen.comentarios(c.negocio.slug).cierra(c.id, comentario, c.autor, reloj().toISOString());
+    } catch (e) {
+      if (e instanceof ErrorAlmacen && e.codigo === 'no-existe') { responde(res, 404, { error: 'Ese comentario no existe.' }); return; }
+      throw e;
+    }
+    responde(res, 200, await vista(c));
+  }
 
   /** Empieza la reescritura de una sección (en segundo plano) o descarta la que hay. La vista dice cómo va. */
   async function reescribe(c: Caso, req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -154,14 +193,24 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
     responde(res, 200, await vista(c));
   }
 
-  async function despacha(c: Caso, req: IncomingMessage, res: ServerResponse, archivo: string | undefined, sub: string | undefined): Promise<void> {
+  async function despacha(c: Caso, req: IncomingMessage, res: ServerResponse, m: Partes): Promise<void> {
+    const { archivo, sub, comentario, a, b } = m;
     const metodo = req.method ?? 'GET';
+    if (a && b) {
+      const comparacion = metodo === 'GET' ? comparaVersiones(c.h, Number(a), Number(b)) : null;
+      if (metodo !== 'GET') responde(res, 405, { error: 'método no permitido' });
+      else if (!comparacion) responde(res, 404, { error: 'Una de esas versiones no existe.' });
+      else responde(res, 200, comparacion);
+      return;
+    }
+    if (comentario) { if (metodo === 'POST') await cierra(c, comentario, res); else responde(res, 405, { error: 'método no permitido' }); return; }
     if (archivo !== undefined && metodo === 'GET') { await sirveLienzo(res, c.id, c.h, archivo); return; }
     if (archivo !== undefined || (sub && metodo !== 'POST')) { responde(res, 405, { error: 'método no permitido' }); return; }
     if (sub === 'biblioteca') { if (await guardaEnBiblioteca(req, res, c.negocio, c.h, c.autor)) responde(res, 200, await vista(c)); return; }
     if (sub === 'revision') { await revisa(c, res); return; }
     if (sub === 'aprobacion') { if (await exige(res, c.quien, c.negocio.slug, 'aprueba')) await aprueba(c, req, res); return; }
     if (sub === 'reescritura') { await reescribe(c, req, res); return; }
+    if (sub === 'comentarios') { await comenta(c, req, res); return; }
     if (metodo === 'GET') { responde(res, 200, await vista(c)); return; }
     if (metodo !== 'POST') { responde(res, 405, { error: 'método no permitido' }); return; }
     const nueva = await guardaCambio(req, res, c.negocio, c.id, c.h, c.autor);
@@ -172,18 +221,20 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
     async atiende(req, res, ruta, quien) {
       const m = RUTA.exec(ruta);
       if (!m) return false;
-      const [, slug, id, archivo, sub] = m as unknown as [string, string, string, string | undefined, string | undefined];
+      const [, slug, id, archivo, sub, comentario, a, b] = m as unknown as [string, string, string, ...(string | undefined)[]];
       const negocio = o.negocios.get(slug);
       if (!negocio) { responde(res, 404, { error: 'Esa landing no existe.' }); return true; }
       if (!(await exige(res, quien, slug, undefined, 'Esa landing no existe.'))) return true;
       const landing = await o.almacen.lee(slug, id);
       if (!landing) { responde(res, 404, { error: 'Esa landing no existe.' }); return true; }
       const caso = { negocio, landing, id, h: await o.almacen.versiones(slug).lee(id), quien, acceso: await quien.acceso(slug), autor: quien.usuario };
-      await despacha(caso, req, res, archivo, sub);
+      await despacha(caso, req, res, { archivo, sub, comentario, a, b });
       return true;
     },
   };
 }
+
+interface Partes { readonly archivo?: string; readonly sub?: string; readonly comentario?: string; readonly a?: string; readonly b?: string }
 
 interface Caso {
   readonly negocio: Inquilino;

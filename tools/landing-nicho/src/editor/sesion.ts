@@ -6,7 +6,8 @@
 import { z } from 'zod';
 import { DISENOS, FIGURAS, type Ajustes, type Bloque, type Especificacion, type Inquilino } from '../contratos.js';
 import { POR_CONFIRMAR, claimsDe } from '../generador.js';
-import type { Aprobacion, BloqueGuardado, Landing, Permiso } from '../almacen/puerto.js';
+import type { Aprobacion, BloqueGuardado, Comentario, Landing, Permiso } from '../almacen/puerto.js';
+import { historialDe, type EntradaHistorial } from './historial.js';
 import { porConfirmarDe, type PorConfirmar, type Revision } from './revision.js';
 import { esGuardable } from './biblioteca.js';
 import { esReescribible, type TrabajoReescritura } from './reescritura.js';
@@ -67,8 +68,12 @@ export interface VistaEditor {
   readonly landing: Landing;
   readonly negocio: string;
   readonly version: { readonly numero: number; readonly autor: string; readonly cuando: string; readonly puedeDeshacer: boolean; readonly puedeRehacer: boolean };
-  /** Lo último primero, hasta 30. */
-  readonly historial: readonly { readonly numero: number; readonly que: string; readonly autor: string; readonly cuando: string }[];
+  /** Todas las versiones, la última primero, con su veredicto y si se aprobó (spec 016, RF-24). */
+  readonly historial: readonly EntradaHistorial[];
+  /** Los comentarios de la landing, los abiertos primero (RF-27). */
+  readonly comentarios: readonly Comentario[];
+  /** Quién mira, para decir «tú». `null` fuera de la galería. */
+  readonly yo: string | null;
   readonly especificacion: Especificacion;
   readonly bloques: readonly VistaBloque[];
   readonly ranuras: readonly Ranura[];
@@ -118,10 +123,14 @@ export interface ExtraVista {
   readonly revision?: Revision | null;
   readonly reescritura?: TrabajoReescritura | null;
   readonly permisos?: readonly Permiso[];
+  /** Todas las revisiones guardadas, para el veredicto de cada versión del historial. */
+  readonly revisiones?: readonly Revision[];
+  readonly comentarios?: readonly Comentario[];
+  readonly yo?: string | null;
 }
 
 export function vistaEditor(landing: Landing, historial: readonly Version[], inquilino: Inquilino, extra: ExtraVista = {}): VistaEditor {
-  const { biblioteca = [], aprobaciones = [], revision = null, reescritura = null, permisos = [] } = extra;
+  const { biblioteca = [], aprobaciones = [], revision = null, reescritura = null, permisos = [], revisiones = [], comentarios = [], yo = null } = extra;
   const ultimaAprobacion = aprobaciones[aprobaciones.length - 1];
   const v = ultima(historial);
   const spec = v.especificacion;
@@ -130,7 +139,9 @@ export function vistaEditor(landing: Landing, historial: readonly Version[], inq
     landing: { ...landing, version: v.numero },
     negocio: inquilino.nombre,
     version: { numero: v.numero, autor: v.autor, cuando: v.cuando, puedeDeshacer: v.anterior !== null, puedeRehacer: v.deshecha !== null },
-    historial: [...historial].reverse().slice(0, 30).map((x) => ({ numero: x.numero, que: queHizo(x.movimiento), autor: x.autor, cuando: x.cuando })),
+    historial: historialDe(historial, revisiones, aprobaciones),
+    comentarios: [...comentarios].sort((x, y) => Number(x.cerrado !== null) - Number(y.cerrado !== null) || y.cuando.localeCompare(x.cuando)),
+    yo,
     especificacion: spec,
     bloques: spec.bloques.map(vistaBloque),
     ranuras: ranurasDe(spec),
@@ -157,7 +168,7 @@ export function aplicaAccion(historial: readonly Version[], inquilino: Inquilino
 
 export type Respuesta =
   | { readonly ok: true; readonly version: Version }
-  | { readonly ok: false; readonly tipo: 'conflicto'; readonly actual: number; readonly motivo: string }
+  | { readonly ok: false; readonly tipo: 'conflicto'; readonly base: number; readonly actual: number; readonly motivo: string }
   | { readonly ok: false; readonly tipo: 'rechazo'; readonly motivo: string };
 
 /** Valida el guardado y lo aplica sobre la última versión, si es la que el editor tenía delante. */
@@ -165,7 +176,7 @@ export function guarda(historial: readonly Version[], inquilino: Inquilino, entr
   const g = esquemaGuardado.safeParse(entrada);
   if (!g.success) return { ok: false, tipo: 'rechazo', motivo: 'el cambio no trae la forma esperada' };
   const actual = ultima(historial).numero;
-  if (g.data.base !== actual) return { ok: false, tipo: 'conflicto', actual, motivo: `la página cambió en otra pestaña: tenías la versión ${g.data.base} y ya va en la ${actual}` };
+  if (g.data.base !== actual) return { ok: false, tipo: 'conflicto', base: g.data.base, actual, motivo: `la página cambió en otra pestaña: tenías la versión ${g.data.base} y ya va en la ${actual}` };
   const r = aplicaAccion(historial, inquilino, g.data.accion, autor, cuando);
   return r.ok ? r : { ok: false, tipo: 'rechazo', motivo: r.motivo };
 }

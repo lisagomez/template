@@ -91,6 +91,6 @@ export function copia(e: Escena): Escena {
  */
 export const laboratorio = quienCon('el laboratorio', ['aprueba', 'publica', 've_contactos']);
 
-export function quienCon(usuario: string, permisos: readonly Permiso[], miembroDe: (inquilino: string) => boolean = () => true): Quien {
-  return { usuario, acceso: async (inquilino) => ({ usuario, miembro: miembroDe(inquilino), laboratorio: false, permisos: miembroDe(inquilino) ? permisos : [] }) };
+export function quienCon(usuario: string, permisos: readonly Permiso[], miembroDe: (inquilino: string) => boolean = () => true, agente = false): Quien {
+  return { usuario, agente, acceso: async (inquilino) => ({ usuario, miembro: miembroDe(inquilino), laboratorio: false, permisos: miembroDe(inquilino) ? permisos : [] }) };
 }

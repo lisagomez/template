@@ -9,11 +9,12 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { z } from 'zod';
 import { ConflictoDeVersion, versionInicial } from '../editor/versiones.js';
 import { accesosArchivo, archivoDeAcceso } from './acceso.js';
 import {
   ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
-  titulo as esquemaTitulo, versionDe, esquemaRevision, type Biblioteca, type BloqueGuardado, type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones,
+  titulo as esquemaTitulo, versionDe, esquemaRevision, esquemaComentario, esquemaNuevoComentario, type Comentario, type Comentarios, type Biblioteca, type BloqueGuardado, type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones,
   type Revision, type Revisiones, type Version,
 } from './puerto.js';
 
@@ -163,6 +164,43 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     };
   };
 
+  /** Los comentarios de una landing en `comentarios.json`, reescrito entero por renombrado al cerrar uno. */
+  const comentarios = (inquilino: string): Comentarios => {
+    const archivoDe = (landing: string) => {
+      const d = carpeta(inquilino, landing);
+      if (!d || !lee(inquilino, landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      return join(d, 'comentarios.json');
+    };
+    const todos = (a: string): Comentario[] => (existsSync(a) ? z.array(esquemaComentario).parse(JSON.parse(readFileSync(a, 'utf8'))) as Comentario[] : []);
+    const escribe = (a: string, cs: readonly Comentario[]) => {
+      const t = `${a}.${randomUUID()}`;
+      writeFileSync(t, JSON.stringify(cs, null, 1));
+      renameSync(t, a);
+    };
+    return {
+      async lista(landing) { return carpeta(inquilino, landing) && lee(inquilino, landing) ? todos(archivoDe(landing)) : []; },
+      async crea(landing, entrada) {
+        const a = archivoDe(landing);
+        const n = esquemaNuevoComentario.parse(entrada);
+        if (!numeros(dirname(a)).includes(n.numero)) throw new ErrorAlmacen('no-existe', 'esa versión no existe');
+        const c = esquemaComentario.parse({ id: randomUUID(), landing, ...n, cerrado: null }) as Comentario;
+        escribe(a, [...todos(a), c]);
+        return c;
+      },
+      async cierra(landing, id, persona, cuando) {
+        if (!persona) throw new ErrorAlmacen('sin-permiso', 'cerrar un comentario lo hace una persona');
+        const a = archivoDe(landing);
+        const cs = todos(a);
+        const c = cs.find((x) => x.id === id);
+        if (!c) throw new ErrorAlmacen('no-existe', 'ese comentario no existe');
+        if (c.cerrado) return c;
+        const cerrado: Comentario = { ...c, cerrado: { por: persona, cuando } };
+        escribe(a, cs.map((x) => (x.id === id ? cerrado : x)));
+        return cerrado;
+      },
+    };
+  };
+
   const acceso = archivoDeAcceso(raiz);
 
   return {
@@ -171,6 +209,7 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     },
     accesos: (inquilino) => accesosArchivo(acceso, inquilino),
     revisiones,
+    comentarios,
     async lista(inquilino) {
       const dir = negocio(inquilino);
       if (!existsSync(dir)) return [];

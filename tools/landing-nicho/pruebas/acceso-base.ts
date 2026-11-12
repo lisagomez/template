@@ -9,79 +9,15 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { PGlite } from '@electric-sql/pglite';
-import { almacenSupabase, type ClienteRpc, type PuertoAlmacen } from '../dist/almacen/index.js';
-import type { Consulta } from '../dist/contactos/postgres.js';
-import { A, ANA, B, BETO, CIRO, LAB, escenarioDeAcceso, escenarioDeRevision, revisionDe } from './_acceso.ts';
-import { REPO, especificacion } from './_ayuda.ts';
+import type { PGlite } from '@electric-sql/pglite';
+import { almacenSupabase } from '../dist/almacen/index.js';
+import { A, ANA, BETO, CIRO, LAB, escenarioDeAcceso, escenarioDeRevision, revisionDe } from './_acceso.ts';
+import { almacenDe, base as baseLp, comoRol, falla, migracion, rpc } from './_base.ts';
+import { especificacion } from './_ayuda.ts';
 
-const DIR = join(REPO, 'supabase/migrations');
 const ESTA = '20261112100000_lp_plano_acceso.sql';
-const MIGRACIONES = readdirSync(DIR).filter((f) => /_lp_.*\.sql$/.test(f)).sort();
-const SUPABASE_MINIMO = `
-create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
-create schema auth;
-create table auth.users (id uuid primary key default gen_random_uuid(), email text);
-create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-grant usage on schema auth to anon, authenticated;
-grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
-`;
+const base = (esta?: string) => baseLp(esta === undefined ? {} : { [ESTA]: esta });
 
-/** Todas las migraciones `lp_` en orden, dos veces; `esta` reemplaza el texto de la de esta fase (para sembrar). */
-async function base(esta = readFileSync(join(DIR, ESTA), 'utf8')): Promise<PGlite> {
-  const sql = MIGRACIONES.map((f) => (f === ESTA ? esta : readFileSync(join(DIR, f), 'utf8'))).join('\n');
-  const db = new PGlite();
-  await db.exec(SUPABASE_MINIMO);
-  await db.exec(sql);
-  await db.exec(sql);
-  await db.exec(`
-    insert into auth.users (id) values ('${LAB}'), ('${ANA}'), ('${BETO}'), ('${CIRO}');
-    insert into lp_inquilino (slug, nombre) values ('${A}', 'Nogal y Sal'), ('${B}', 'Sonrisa Norte');
-    insert into lp_laboratorio (usuario) values ('${LAB}');
-    insert into lp_membresia (inquilino, usuario, rol) values ('${A}', '${LAB}', 'dueno'), ('${B}', '${LAB}', 'dueno'),
-      ('${A}', '${ANA}', 'dueno'), ('${A}', '${BETO}', 'editor'), ('${B}', '${CIRO}', 'dueno');
-  `);
-  return db;
-}
-
-type Rol = 'authenticated' | 'anon' | 'lp_revisor' | 'lp_publicador';
-
-async function comoRol<T>(db: PGlite, rol: Rol, usuario: string | null, f: (tx: Parameters<Parameters<PGlite['transaction']>[0]>[0]) => Promise<T>): Promise<T> {
-  return db.transaction(async (tx) => {
-    await tx.exec(`set local role ${rol}`);
-    await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [usuario ?? '']);
-    return f(tx);
-  });
-}
-
-/** Lo que haría PostgREST con el JWT de la persona. */
-function rpc(db: PGlite, rol: Rol, usuario: string | null): ClienteRpc {
-  return {
-    rpc: async (f, args = {}) => {
-      const nombres = Object.keys(args);
-      const valores = nombres.map((n) => (args[n] !== null && typeof args[n] === 'object' ? JSON.stringify(args[n]) : args[n]));
-      try {
-        const r = await comoRol(db, rol, usuario, async (tx) => (await tx.query<{ r: unknown }>(`select public.${f}(${nombres.map((n, i) => `${n} => $${i + 1}`).join(', ')}) as r`, valores)).rows[0]?.r ?? null);
-        return { data: r, error: null };
-      } catch (e) {
-        const x = e as { message?: string; code?: string; detail?: string };
-        return { data: null, error: { message: x.message ?? String(e), code: x.code, details: x.detail ?? null } };
-      }
-    },
-  };
-}
-
-/** La conexión de un rol dedicado (el revisor, el publicador), con la forma de `pg`. */
-const consulta = (db: PGlite, rol: Rol): Consulta => (sql, params) => comoRol(db, rol, null, async (tx) => tx.query<Record<string, unknown>>(sql, [...params]));
-
-const almacenDe = (db: PGlite) => (usuario: string): PuertoAlmacen => almacenSupabase(rpc(db, 'authenticated', usuario), { revisor: consulta(db, 'lp_revisor') });
-
-async function falla(p: Promise<unknown>): Promise<string> {
-  try { await p; return 'paso'; } catch (e) { return (e as { code?: string }).code ?? 'error'; }
-}
 
 test('la base cumple las mismas reglas que el archivo del laboratorio para dar y quitar permisos', async () => {
   const db = await base();
@@ -169,7 +105,7 @@ const SIEMBRAS: readonly (readonly [string, string, string, string])[] = [
 ];
 
 test('cada siembra sobre la migración rompe la garantía que le toca', async () => {
-  const real = readFileSync(join(DIR, ESTA), 'utf8');
+  const real = migracion(ESTA);
   for (const [nombre, original, sembrado, garantia] of SIEMBRAS) {
     assert.ok(real.includes(original), `${nombre}: la siembra ya no encuentra su texto`);
     const fallos = await rotas(await base(real.replace(original, sembrado)));

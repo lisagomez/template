@@ -139,7 +139,44 @@ export interface Revisiones {
   guarda(landing: string, r: Revision): Promise<Revision>;
 }
 
+/** Un comentario sobre una sección (o la página) de una versión (spec 016, RF-27). Lo cierra solo una persona (RF-28). */
+export interface Comentario {
+  readonly id: string;
+  readonly landing: string;
+  /** La versión en que se dejó. */
+  readonly numero: number;
+  /** El índice de la sección en esa versión, o `null` si es de la página entera. */
+  readonly bloque: number | null;
+  /** El nombre de esa sección cuando se dejó («Casos»). */
+  readonly seccion: string | null;
+  readonly texto: string;
+  /** Quién lo dejó: una persona o un agente (la fase 8), nunca los dos. */
+  readonly autor: string | null;
+  readonly agente: string | null;
+  readonly cuando: string;
+  readonly cerrado: { readonly por: string; readonly cuando: string } | null;
+}
+
+export interface NuevoComentario {
+  readonly numero: number;
+  readonly bloque: number | null;
+  readonly seccion: string | null;
+  readonly texto: string;
+  /** En Supabase lo pone la base (`auth.uid()`). */
+  readonly autor: string | null;
+  readonly agente: string | null;
+  readonly cuando: string;
+}
+
+export interface Comentarios {
+  lista(landing: string): Promise<readonly Comentario[]>;
+  crea(landing: string, n: NuevoComentario): Promise<Comentario>;
+  /** Solo una persona: sin `persona` (un agente), `sin-permiso`. Cerrar uno cerrado devuelve el mismo. */
+  cierra(landing: string, id: string, persona: string | null, cuando: string): Promise<Comentario>;
+}
+
 export interface PuertoAlmacen {
+  comentarios(inquilino: string): Comentarios;
   /** Los negocios de los que la persona es miembro. */
   negociosDe(usuario: string): Promise<readonly string[]>;
   accesos(inquilino: string): Accesos;
@@ -259,6 +296,17 @@ const esquemaHallazgo = z.strictObject({ regla: z.string().min(1), familia: z.st
 export const esquemaRevision = z.strictObject({
   version: numero, huella: z.string().regex(HUELLA).nullable(), reglasHuella: z.string().max(200).nullable(), veredicto: z.enum(['aprobado', 'rechazado']),
   gates: z.number().int().min(0).max(200), pasados: z.number().int().min(0).max(200), hallazgos: z.array(esquemaHallazgo).max(500), cuando: z.string().min(1),
+});
+
+export const textoDeComentario = z.string().trim().min(1).max(2000);
+export const esquemaComentario = z.strictObject({
+  id: z.string().regex(UUID), landing: z.string().regex(UUID), numero, bloque: z.number().int().min(0).max(99).nullable(), seccion: z.string().max(80).nullable(),
+  texto: textoDeComentario, autor: persona.nullable(), agente: persona.nullable(), cuando: z.string().min(1),
+  cerrado: z.strictObject({ por: persona, cuando: z.string().min(1) }).nullable(),
+}).refine((c) => (c.autor === null) !== (c.agente === null), 'un comentario es de una persona o de un agente');
+export const esquemaNuevoComentario = z.strictObject({
+  numero, bloque: z.number().int().min(0).max(99).nullable(), seccion: z.string().max(80).nullable(), texto: textoDeComentario,
+  autor: persona.nullable(), agente: persona.nullable(), cuando: z.string().min(1),
 });
 
 export type { Movimiento, PuertoVersiones, Revision, Version };

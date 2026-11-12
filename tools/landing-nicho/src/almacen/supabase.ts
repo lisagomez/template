@@ -12,7 +12,7 @@ import { ConflictoDeVersion } from '../editor/versiones.js';
 import {
   ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
   titulo as esquemaTitulo, versionDe, type Biblioteca, type BloqueGuardado, type CodigoAlmacen, type Landing, type PuertoAlmacen, type PuertoVersiones, type Version,
-  esquemaAcceso, esquemaMiembro, esquemaMovimientoDePermiso, esquemaPermiso, esquemaRevision, type Accesos, type Miembro, type Revision, type Revisiones,
+  esquemaComentario, esquemaNuevoComentario, type Comentario, type Comentarios, esquemaAcceso, esquemaMiembro, esquemaMovimientoDePermiso, esquemaPermiso, esquemaRevision, type Accesos, type Miembro, type Revision, type Revisiones,
 } from './puerto.js';
 
 export interface ErrorRpc { readonly message: string; readonly code?: string; readonly details?: string | null }
@@ -156,7 +156,26 @@ export function almacenSupabase(cliente: ClienteRpc, opciones: OpcionesSupabase 
     },
   });
 
+  const comentarios = (inquilino: string): Comentarios => ({
+    async lista(landing) {
+      if (!UUID.test(landing)) return [];
+      return z.array(esquemaComentario).parse((await llamaO('lp_comentarios', { p_inquilino: negocio(inquilino), p_landing: landing })) ?? []) as Comentario[];
+    },
+    async crea(landing, entrada) {
+      if (!UUID.test(landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      const n = esquemaNuevoComentario.parse(entrada);
+      const fila = await llamaO('lp_comenta', { p_inquilino: negocio(inquilino), p_landing: landing, p_numero: n.numero, p_bloque: n.bloque, p_seccion: n.seccion, p_texto: n.texto });
+      return esquemaComentario.parse(fila) as Comentario;
+    },
+    async cierra(landing, id, persona) {
+      if (!persona) throw new ErrorAlmacen('sin-permiso', 'cerrar un comentario lo hace una persona');
+      if (!UUID.test(landing) || !UUID.test(id)) throw new ErrorAlmacen('no-existe', 'ese comentario no existe');
+      return esquemaComentario.parse(await llamaO('lp_cierra_comentario', { p_inquilino: negocio(inquilino), p_landing: landing, p_comentario: id })) as Comentario;
+    },
+  });
+
   return {
+    comentarios,
     async negociosDe() {
       return z.array(z.string().regex(SLUG)).parse((await llamaO('lp_mis_negocios', {})) ?? []);
     },
