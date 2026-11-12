@@ -4,14 +4,14 @@
  * editó (`base`): si otra pestaña ya guardó encima, se devuelve el conflicto en vez de pisarla.
  */
 import { z } from 'zod';
-import { DISENOS, FIGURAS, type Ajustes, type Bloque, type Especificacion, type Inquilino } from '../contratos.js';
+import { DISENOS, FIGURAS, type Ajustes, type Bloque, type Especificacion, type Inquilino, type MarcaResuelta } from '../contratos.js';
 import { POR_CONFIRMAR, claimsDe } from '../generador.js';
 import type { Aprobacion, BloqueGuardado, Comentario, Landing, Permiso } from '../almacen/puerto.js';
 import { historialDe, type EntradaHistorial } from './historial.js';
 import { porConfirmarDe, type PorConfirmar, type Revision } from './revision.js';
 import { esGuardable } from './biblioteca.js';
 import { esReescribible, type TrabajoReescritura } from './reescritura.js';
-import { AJUSTES_POR_TIPO } from './ajustes.js';
+import { catalogoPara } from './ajustes.js';
 import { AGREGABLES, CON_ELEMENTOS, MAX_ELEMENTOS } from './contenido.js';
 import { ranurasDe, type Ranura } from './ranuras.js';
 import { deshaz, edita, rehaz, vuelveA, type Movimiento, type ResultadoVersion, type Version } from './versiones.js';
@@ -106,10 +106,10 @@ const ultima = (h: readonly Version[]): Version => {
   return v;
 };
 
-function vistaBloque(b: Bloque, indice: number): VistaBloque {
+function vistaBloque(b: Bloque, indice: number, marca: MarcaResuelta): VistaBloque {
   const conLista = (CON_ELEMENTOS as readonly string[]).includes(b.tipo) && 'items' in b;
   return {
-    indice, tipo: b.tipo, nombre: NOMBRES_DE_BLOQUE[b.tipo], fijo: b.tipo === 'hero' || b.tipo === 'cierre', catalogo: AJUSTES_POR_TIPO[b.tipo],
+    indice, tipo: b.tipo, nombre: NOMBRES_DE_BLOQUE[b.tipo], fijo: b.tipo === 'hero' || b.tipo === 'cierre', catalogo: catalogoPara(b.tipo, marca),
     ajustes: b.ajustes ?? {}, elementos: conLista ? (b.items as readonly unknown[]).length : null, maxElementos: MAX_ELEMENTOS,
     conFigura: b.tipo === 'casos' || b.tipo === 'indice', guardable: esGuardable(b), reescribible: esReescribible(b),
   };
@@ -143,7 +143,7 @@ export function vistaEditor(landing: Landing, historial: readonly Version[], inq
     comentarios: [...comentarios].sort((x, y) => Number(x.cerrado !== null) - Number(y.cerrado !== null) || y.cuando.localeCompare(x.cuando)),
     yo,
     especificacion: spec,
-    bloques: spec.bloques.map(vistaBloque),
+    bloques: spec.bloques.map((b, i) => vistaBloque(b, i, spec.marca)),
     ranuras: ranurasDe(spec),
     promesas: claimsDe(inquilino, nicho).map((c) => ({ id: c.id, texto: c.texto })),
     biblioteca: biblioteca.map((g) => ({ id: g.id, nombre: g.nombre, tipo: NOMBRES_DE_BLOQUE[g.bloque.tipo], bloque: g.bloque })),

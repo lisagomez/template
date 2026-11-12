@@ -28,6 +28,15 @@ export const esquemaColores = z.strictObject({
   acento: hex, sobreAcento: hex, acentoSuave: hex, inverso: hex, sobreInverso: hex,
 });
 
+const medida = z.number().int().min(8).max(200);
+const altoDeSeccion = z.strictObject({ movil: medida, escritorio: medida });
+/**
+ * La escala de espacios de la marca (spec 016, RF-29): el alto de las secciones, en px, para cada tamaño que ofrece el
+ * editor (s, m, l; sin ajuste es m). Ausente: la escala del render, y la página sale igual que siempre, byte por byte.
+ */
+export const esquemaEspacios = z.strictObject({ s: altoDeSeccion, m: altoDeSeccion, l: altoDeSeccion })
+  .refine((e) => e.s.movil <= e.m.movil && e.m.movil <= e.l.movil && e.s.escritorio <= e.m.escritorio && e.m.escritorio <= e.l.escritorio, 'la escala va de chico a grande');
+
 export const esquemaMarca = z.strictObject({
   nombre: z.string().min(1),
   lema: z.string().nullable(),
@@ -40,6 +49,7 @@ export const esquemaMarca = z.strictObject({
     archivos: z.array(z.strictObject({ familia: z.string(), archivo: z.string(), destino: z.string(), peso: z.string(), licencia: z.string() })),
   }),
   radio: z.string(),
+  espacios: esquemaEspacios.optional(),
   origen: z.enum(['guia', 'sitio', 'descripcion', 'archivo']),
   confirmada: z.boolean(),
   reglasDuras: z.array(esquemaReglaDura),

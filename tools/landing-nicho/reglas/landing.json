@@ -12,6 +12,7 @@
     { "regla": "sin_patrones_oscuros", "runner": "chequeo", "chequeo": "sin_patrones_oscuros", "infirmable": true, "timeout_ms": 120000, "descripcion": "Patrones oscuros: cuenta regresiva, escasez falsa, casilla premarcada, muro, salida escondida" },
     { "regla": "marca_confirmada", "runner": "chequeo", "chequeo": "marca_confirmada", "timeout_ms": 120000, "descripcion": "Marca: sin confirmar, o con una regla dura en conflicto" },
     { "regla": "reglas_duras_de_marca", "runner": "chequeo", "chequeo": "reglas_duras_de_marca", "timeout_ms": 120000, "descripcion": "Marca: una regla dura rota, medida píxel a píxel cuando es de proporción" },
+    { "regla": "lo_prohibido", "runner": "chequeo", "chequeo": "lo_prohibido", "timeout_ms": 120000, "descripcion": "Marca: una palabra o frase que la marca no usa, en cualquier texto de la página" },
     { "regla": "contraste_aa", "runner": "chequeo", "chequeo": "contraste_aa", "timeout_ms": 120000, "descripcion": "Marca: el contraste no llega a AA" },
     { "regla": "sin_huellas_ajenas", "runner": "chequeo", "chequeo": "sin_huellas_ajenas", "timeout_ms": 120000, "descripcion": "Huellas: rastro ajeno al inquilino, incluidos metadatos" },
     { "regla": "una_accion_principal", "runner": "chequeo", "chequeo": "una_accion_principal", "timeout_ms": 120000, "descripcion": "Conversión: más de una acción principal" },

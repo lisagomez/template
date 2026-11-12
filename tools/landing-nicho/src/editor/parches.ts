@@ -206,7 +206,7 @@ const diseno: Op<'diseno'> = ({ spec }, p) => {
 const ajustes: Op<'ajustes'> = ({ spec }, p) => {
   const b = spec.bloques[p.bloque];
   if (!b) return falla('ese bloque no existe');
-  const r = revisaAjustes(b.tipo, p.ajustes);
+  const r = revisaAjustes(b.tipo, p.ajustes, spec.marca);
   if (!r.ok) return falla(r.errores.join('; '));
   if (r.ajustes) b.ajustes = r.ajustes;
   else delete b.ajustes;
