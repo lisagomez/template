@@ -551,6 +551,12 @@ lo aprobado; una página con formulario y aviso sin vigencia no se publica.
   y el `not null`. Así la siembra prueba lo que dice.
 - **Aplicar en**: toda garantía que también cubra el RLS: probarla por debajo para que su siembra signifique algo.
 
+### 2026-11-12: el chequeo de tipos corrió antes de la última prueba
+- **Error**: `tsc` del repo pasó, y después se escribió `pruebas/imagenes-galeria.ts`; `node --test` la corre sin revisar
+  tipos, así que el `validate` de `a799f21` se paró en ella (un `Uint8Array` como cuerpo de `fetch`).
+- **Fix**: el cuerpo va como `Blob`. Y el `tsc` del repo se corre después del último archivo, no a mitad.
+- **Aplicar en**: toda fase: `npx tsc --noEmit` justo antes del commit, no antes de las pruebas.
+
 ### 2026-11-12: una aserción sobre toda la página prueba de más
 - **Error**: «la foto va en lugar del mosaico» buscaba el mosaico en todo el HTML, y el cierre también lo lleva.
 - **Fix**: la aserción mira solo la sección de la primera pantalla.

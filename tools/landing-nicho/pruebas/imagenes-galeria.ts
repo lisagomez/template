@@ -32,7 +32,7 @@ test('subir: con la declaración y por una persona del negocio; sin GPS; lo disf
   const srv = createServer((req, res) => { void imagenes.atiende(req, res, new URL(req.url ?? '/', 'http://x').pathname, quien); });
   await new Promise<void>((ok) => { srv.listen(0, '127.0.0.1', ok); });
   const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/api/imagenes/${NEGOCIO}`;
-  const sube = (cuerpo: Uint8Array, personas?: string) => fetch(url, { method: 'POST', body: cuerpo, headers: { 'content-type': 'application/octet-stream', ...(personas ? { 'x-plano-personas': personas } : {}) } });
+  const sube = (cuerpo: Uint8Array, personas?: string) => fetch(url, { method: 'POST', body: new Blob([cuerpo.slice()]), headers: { 'content-type': 'application/octet-stream', ...(personas ? { 'x-plano-personas': personas } : {}) } });
   try {
     const foto = await fotoConGps();
     assert.equal((await sube(foto)).status, 422, 'sin declaración no se sube');
@@ -85,7 +85,7 @@ test('en el editor: la foto se pone y el lienzo la sirve; un agente la pone pero
   const base = `${raiz}/api/landings/${NEGOCIO}/${l.id}`;
   const guarda = (version: number, parche: unknown) => fetch(base, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ base: version, accion: { tipo: 'parche', parche } }) });
   try {
-    const subida = await fetch(`${raiz}/api/imagenes/${NEGOCIO}`, { method: 'POST', body: await fotoConGps(), headers: { 'x-plano-personas': 'ninguna' } });
+    const subida = await fetch(`${raiz}/api/imagenes/${NEGOCIO}`, { method: 'POST', body: new Blob([(await fotoConGps()).slice()]), headers: { 'x-plano-personas': 'ninguna' } });
     const { imagen } = (await subida.json()) as { imagen: { huella: string } };
     quien = AGENTE;
     const puesta = await guarda(1, { op: 'imagen', bloque: 0, huella: imagen.huella });
