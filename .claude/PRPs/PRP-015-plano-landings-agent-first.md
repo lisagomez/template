@@ -405,7 +405,7 @@ su «sí» y el mapa de nichos.
       contactos (RF-65, RF-66).
 - [x] AISIA del flujo agent-first sobre el formulario, redactada fuera del registro
       (`docs/goals/plano-propuestas/aisia-agent-first.md`).
-- [ ] `npm run validate` completo.
+- [x] `npm run validate` completo: 37/37 (2 919 pruebas), sobre `1dfbbe3`, con el árbol limpio y sin editar mientras corría.
 - [ ] **Firma de la AISIA** (TAR-15), antes de usar datos reales.
 
 **Distinto de lo planeado, a propósito:**
