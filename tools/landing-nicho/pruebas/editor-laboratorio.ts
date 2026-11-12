@@ -10,7 +10,7 @@ import { almacenArchivo } from '../dist/almacen/index.js';
 import { leeRecursos, renderiza } from '../dist/index.js';
 import type { VistaEditor } from '../dist/editor/index.js';
 import { creaEditor } from '../servicios/editor.ts';
-import { REPO, especificacion, inquilinos, temporal } from './_ayuda.ts';
+import { REPO, especificacion, inquilinos, temporal, laboratorio } from './_ayuda.ts';
 
 async function levanta(): Promise<{ base: string; id: string; cierra: () => Promise<void> }> {
   const almacen = almacenArchivo(temporal());
@@ -18,7 +18,7 @@ async function levanta(): Promise<{ base: string; id: string; cierra: () => Prom
   const l = await almacen.crea({ inquilino: 'turno-25', titulo: 'Despachos contables', origen: 'trio:t1', especificacion: spec, autor: 'trío', cuando: '2026-11-09T10:00:00.000Z' });
   const editor = creaEditor({ almacen, negocios: inquilinos, repo: REPO, reloj: () => new Date('2026-11-09T11:00:00.000Z') });
   const s: Server = createServer((req, res) => {
-    void editor.atiende(req, res, decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname)).then((suya) => { if (!suya) { res.statusCode = 418; res.end(); } });
+    void editor.atiende(req, res, decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname), laboratorio).then((suya) => { if (!suya) { res.statusCode = 418; res.end(); } });
   });
   await new Promise<void>((ok) => { s.listen(0, '127.0.0.1', ok); });
   const base = `http://127.0.0.1:${(s.address() as AddressInfo).port}/api/landings/turno-25/${l.id}`;

@@ -8,7 +8,8 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { extname, join, normalize } from 'node:path';
 import type { ClienteA2A } from '../../trio/dist/a2a/index.js';
 import { esc } from '../dist/index.js';
-import { rutas } from './comun.ts';
+import { llaveDeGaleria } from '../dist/sesion/index.js';
+import { DATOS, rutas } from './comun.ts';
 import { creaPanel, nombreCaptura, type OpcionesPanel, type Panel } from './panel.ts';
 
 export interface FilaGaleria {
@@ -144,7 +145,9 @@ async function atiende(req: IncomingMessage, res: ServerResponse, o: OpcionesGal
 
 export function sirveGaleria(o: OpcionesGaleria): Promise<{ url: string }> {
   const url = `http://127.0.0.1:${o.puerto}`;
-  const panel = creaPanel({ cliente: o.persona, redactor: o.redactor, galeria: url });
+  // La llave con que la app firma a la persona: la del entorno o, en el laboratorio, la que se crea aquí la primera vez.
+  const llave = llaveDeGaleria(process.env, join(DATOS, 'llave-galeria'), true);
+  const panel = creaPanel({ cliente: o.persona, redactor: o.redactor, galeria: url, llave });
   const servidor = createServer((req, res) => { atiende(req, res, o, panel).catch((e: unknown) => { res.statusCode = 500; res.end(String(e)); }); });
   return new Promise((ok) => { servidor.listen(o.puerto, '127.0.0.1', () => { ok({ url: `${url}/` }); }); });
 }

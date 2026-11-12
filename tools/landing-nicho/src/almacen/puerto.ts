@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { esquemaBloque, esquemaEspecificacion, type Bloque, type Especificacion } from '../contratos.js';
 import { esGuardable } from '../editor/biblioteca.js';
 import { esquemaParche } from '../editor/parches.js';
+import type { Revision } from '../editor/revision.js';
 import type { Movimiento, PuertoVersiones, Version } from '../editor/versiones.js';
 
 export interface Landing {
@@ -91,7 +92,58 @@ export interface Aprobaciones {
   aprueba(landing: string, n: NuevaAprobacion): Promise<Aprobacion>;
 }
 
+export const PERMISOS = ['aprueba', 'publica', 've_contactos'] as const;
+/** Lo que una persona puede en un negocio además de ver y editar (spec 016, RF-4, RF-5 y RF-67). */
+export type Permiso = (typeof PERMISOS)[number];
+
+/** Lo que la persona puede en un negocio. `miembro: false` es «ese negocio no existe para ti» (RF-3). */
+export interface Acceso {
+  readonly usuario: string;
+  readonly miembro: boolean;
+  readonly laboratorio: boolean;
+  readonly permisos: readonly Permiso[];
+}
+
+export interface Miembro {
+  readonly usuario: string;
+  readonly rol: 'dueno' | 'editor';
+  readonly laboratorio: boolean;
+  readonly permisos: readonly Permiso[];
+}
+
+/** Una alta o baja de un permiso: quién, a quién, cuál y cuándo. No se borra. */
+export interface MovimientoDePermiso {
+  readonly usuario: string;
+  readonly permiso: Permiso;
+  readonly accion: 'otorga' | 'retira';
+  readonly por: string | null;
+  readonly cuando: string;
+}
+
+/**
+ * Las personas de un negocio y sus permisos. `por` es quien lo pide: en archivo se juzga con él; en Supabase lo pone la
+ * sesión (`auth.uid()`) y esto se ignora. Sin derecho a hacerlo, `ErrorAlmacen('sin-permiso')`.
+ */
+export interface Accesos {
+  de(usuario: string): Promise<Acceso>;
+  miembros(): Promise<readonly Miembro[]>;
+  agrega(por: string, usuario: string, rol: Miembro['rol']): Promise<readonly Miembro[]>;
+  otorga(por: string, usuario: string, permiso: Permiso): Promise<readonly Miembro[]>;
+  retira(por: string, usuario: string, permiso: Permiso): Promise<readonly Miembro[]>;
+  bitacora(): Promise<readonly MovimientoDePermiso[]>;
+}
+
+/** Los veredictos del Supervisor de una landing, del primero al último. Se agregan, no se reescriben (RF-6, RF-24). */
+export interface Revisiones {
+  lee(landing: string): Promise<readonly Revision[]>;
+  guarda(landing: string, r: Revision): Promise<Revision>;
+}
+
 export interface PuertoAlmacen {
+  /** Los negocios de los que la persona es miembro. */
+  negociosDe(usuario: string): Promise<readonly string[]>;
+  accesos(inquilino: string): Accesos;
+  revisiones(inquilino: string): Revisiones;
   lista(inquilino: string): Promise<readonly Landing[]>;
   lee(inquilino: string, id: string): Promise<Landing | null>;
   /** La crea con su versión 1. Con un `origen` ya registrado devuelve la que existe y no toca nada. */
@@ -197,4 +249,16 @@ export function versionDe(inquilino: string, v: Version): Version {
   return r.data as Version;
 }
 
-export type { Movimiento, PuertoVersiones, Version };
+export const esquemaPermiso = z.enum(PERMISOS);
+const persona = z.string().min(1).max(200);
+export const esquemaAcceso = z.strictObject({ usuario: persona, miembro: z.boolean(), laboratorio: z.boolean(), permisos: z.array(esquemaPermiso) });
+export const esquemaMiembro = z.strictObject({ usuario: persona, rol: z.enum(['dueno', 'editor']), laboratorio: z.boolean(), permisos: z.array(esquemaPermiso) });
+export const esquemaMovimientoDePermiso = z.strictObject({ usuario: persona, permiso: esquemaPermiso, accion: z.enum(['otorga', 'retira']), por: persona.nullable(), cuando: z.string().min(1) });
+
+const esquemaHallazgo = z.strictObject({ regla: z.string().min(1), familia: z.string(), evidencia: z.string(), bloque: z.number().int().min(0).nullable(), escala: z.boolean() });
+export const esquemaRevision = z.strictObject({
+  version: numero, huella: z.string().regex(HUELLA).nullable(), reglasHuella: z.string().max(200).nullable(), veredicto: z.enum(['aprobado', 'rechazado']),
+  gates: z.number().int().min(0).max(200), pasados: z.number().int().min(0).max(200), hallazgos: z.array(esquemaHallazgo).max(500), cuando: z.string().min(1),
+});
+
+export type { Movimiento, PuertoVersiones, Revision, Version };

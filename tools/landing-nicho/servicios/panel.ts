@@ -2,6 +2,9 @@
  * El puente del panel de la app. Los secretos del trío nacen al arrancar y solo los tiene este proceso, así que la
  * app llega aquí, y aquí se conversa con el Orquestador igual que lo haría otro agente por A2A. Crear no es aprobar:
  * aprobar sigue en «Espera tu clic», con la huella a la vista. Nada de esto sale de 127.0.0.1.
+ *
+ * Cada petición trae la persona que firmó la app (`x-plano-persona`, spec 016 RF-1): sin firma válida para ese método y
+ * esa ruta responde 401. Cada persona ve solo los negocios de los que es miembro (RF-2); lo demás no existe (RF-3).
  */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -11,7 +14,10 @@ import { z } from 'zod';
 import { LibroDeGasto, listaArchivos, resumen, type Veredicto } from '../../trio/dist/index.js';
 import type { ClienteA2A, VistaTarea } from '../../trio/dist/a2a/index.js';
 import { DISENOS, Expediente, cargaInquilinos, escribePaquete, leeRecursos, renderiza, resuelveMarca, type Diseno, type Especificacion } from '../dist/index.js';
-import { ErrorAlmacen, almacenArchivo, type PuertoAlmacen } from '../dist/almacen/index.js';
+import { ErrorAlmacen, almacenArchivo, archivoDeAcceso, type ArchivoDeAcceso, type PuertoAlmacen } from '../dist/almacen/index.js';
+import { CABECERA_PERSONA, verificaPersona } from '../dist/sesion/index.js';
+import { creaAcceso } from './acceso.ts';
+import { quienDe, type Quien } from './quien.ts';
 import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
 import { DATOS, REPO, rutas } from './comun.ts';
 import type { FilaGaleria, Matriz } from './galeria.ts';
@@ -82,6 +88,8 @@ export interface OpcionesPanel {
   readonly datos?: string;
   /** Dónde quedan las landings que se editan. Sin decirlo, en archivos junto a los datos del laboratorio. */
   readonly almacen?: PuertoAlmacen;
+  /** La llave con que la app firma a la persona. Sin ella no se atiende nada de `/api/`. */
+  readonly llave: string | null;
 }
 
 export interface Panel {
@@ -125,6 +133,8 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const negocios = cargaInquilinos({ repo: REPO });
   const archivo = join(r.salida, 'pedidos-del-panel.json');
   const almacen = o.almacen ?? almacenArchivo(r.landings);
+  const archivoAcceso: ArchivoDeAcceso | undefined = o.almacen ? undefined : archivoDeAcceso(r.landings);
+  const acceso = creaAcceso({ almacen, negocios, archivo: archivoAcceso });
   const landings = new Map<string, string>();
   const revisor = creaRevisor({ repo: REPO, carpeta: join(o.datos ?? DATOS, 'revisiones'), negocios, medir: creaMedidor().medir });
   const reescritor = creaReescritor({ cliente: o.cliente, negocios, volumen: r.volumen, expediente: r.expediente, gasto: r.gasto, autor: AUTOR_LABORATORIO });
@@ -273,10 +283,10 @@ export function creaPanel(o: OpcionesPanel): Panel {
     };
   };
 
-  async function crea(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  async function crea(req: IncomingMessage, res: ServerResponse, quien: Quien): Promise<void> {
     const p = esquemaPedido.safeParse(await leeJson(req));
     if (!p.success) { responde(res, 400, { error: 'El pedido no trae la forma esperada.' }); return; }
-    if (!negocios.has(p.data.inquilino)) { responde(res, 404, { error: 'Ese negocio no está dado de alta.' }); return; }
+    if (!negocios.has(p.data.inquilino) || !(await quien.acceso(p.data.inquilino)).miembro) { responde(res, 404, { error: 'Ese negocio no está dado de alta.' }); return; }
     const v = await o.cliente.envia(p.data.inquilino, 'pide', { departamento: 'landing', entrada: entradaDe(p.data) });
     if (v.estado !== 'rechazada') registra({ inquilino: p.data.inquilino, id: v.id, contextId: v.contextId, sinContexto: sinFunnel(p.data) });
     responde(res, 201, pedidoDe(p.data.inquilino, v));
@@ -290,35 +300,47 @@ export function creaPanel(o: OpcionesPanel): Panel {
     responde(res, 200, pedidoDe(inquilino, await o.cliente.envia(inquilino, 'responde', { entrada }, { taskId: antes.id, contextId: antes.contextId })));
   }
 
-  async function enruta(req: IncomingMessage, res: ServerResponse, ruta: string, base: () => Matriz): Promise<void> {
+  async function enruta(req: IncomingMessage, res: ServerResponse, ruta: string, base: () => Matriz, quien: Quien): Promise<void> {
     if (ruta === '/api/panel' && req.method === 'GET') {
+      const suyos = new Set((await almacen.negociosDe(quien.usuario)).filter((n) => negocios.has(n)));
       const m = await actual(base());
-      const ids = await Promise.all(m.filas.map(landingDe));
-      const propias = (await plantillas.propias()).map(vistaDePropia);
-      const paginas = [...propias, ...m.filas.map((f, i) => vistaDeFila(f, ids[i] ?? null))];
+      const filas = m.filas.filter((f) => suyos.has(f.inquilino));
+      const ids = await Promise.all(filas.map(landingDe));
+      const propias = (await plantillas.propias([...suyos])).map(vistaDePropia);
+      const paginas = [...propias, ...filas.map((f, i) => vistaDeFila(f, ids[i] ?? null))];
       // La casa (Turno 25) primero: sus páginas son el punto de partida de las plantillas.
-      const conNichos = [...negocios.values()].sort((a, b) => Number(a.ficticia) - Number(b.ficticia))
+      const conNichos = [...negocios.values()].filter((n) => suyos.has(n.slug)).sort((a, b) => Number(a.ficticia) - Number(b.ficticia))
         .map((n) => ({ slug: n.slug, nombre: n.nombre, casa: !n.ficticia, nichos: n.nichos.map((x) => ({ slug: x.slug, nombre: x.nombre })) }));
       responde(res, 200, { redactor: o.redactor, negocios: conNichos, paginas });
       return;
     }
-    if (ruta === '/api/pedidos' && req.method === 'POST') { await crea(req, res); return; }
+    if (ruta === '/api/pedidos' && req.method === 'POST') { await crea(req, res, quien); return; }
     const uno = /^\/api\/pedidos\/([a-z0-9-]+)\/([0-9a-f-]+)$/.exec(ruta);
+    if (uno && (!negocios.has(uno[1]!) || !(await quien.acceso(uno[1]!)).miembro)) { responde(res, 404, { error: 'Ese pedido no existe.' }); return; }
     if (uno && req.method === 'GET') { responde(res, 200, pedidoDe(uno[1]!, await o.cliente.lee(uno[1]!, uno[2]!))); return; }
     if (uno && req.method === 'POST') { await contesta(req, res, uno[1]!, uno[2]!); return; }
-    if (await plantillas.atiende(req, res, ruta)) return;
-    if (await editor.atiende(req, res, ruta)) return;
-    if (await contactos.atiende(req, res, ruta)) return;
-    if (await publicacion.atiende(req, res, ruta)) return;
+    if (await acceso.atiende(req, res, ruta, quien)) return;
+    if (await plantillas.atiende(req, res, ruta, quien)) return;
+    if (await editor.atiende(req, res, ruta, quien)) return;
+    if (await contactos.atiende(req, res, ruta, quien)) return;
+    if (await publicacion.atiende(req, res, ruta, quien)) return;
     responde(res, 404, { error: 'no encontrado' });
   }
+
+  /** La persona que firmó la app para este método y esta ruta, o `null`. */
+  const personaDe = (req: IncomingMessage, ruta: string) => {
+    const valor = req.headers[CABECERA_PERSONA];
+    return o.llave ? verificaPersona(o.llave, Array.isArray(valor) ? undefined : valor, req.method ?? 'GET', ruta) : null;
+  };
 
   return {
     actual,
     sitio: async (req, res, ruta) => (await contactos.sitio(req, res, ruta)) || publicacion.pregunta(req, res, ruta),
     async atiende(req, res, ruta, base) {
       if (!permitida(req.headers, o.galeria)) { responde(res, 403, { error: 'Solo la app de este laboratorio puede pedir aquí.' }); return; }
-      try { await enruta(req, res, ruta, base); } catch (e) { responde(res, 502, { error: e instanceof Error ? e.message : String(e) }); }
+      const persona = personaDe(req, ruta);
+      if (!persona) { responde(res, 401, { error: 'Entra con tu cuenta para ver las landings.' }); return; }
+      try { await enruta(req, res, ruta, base, quienDe(almacen, persona.usuario)); } catch (e) { responde(res, 502, { error: e instanceof Error ? e.message : String(e) }); }
     },
   };
 }

@@ -24,8 +24,8 @@ import {
   ErrorContactos, TOPE_BYTES, aCsv, contactosArchivo, creaLimites, leeEnvio, utmDe, type CampoDeclarado, type ContactosDeArchivo, type EstadoDeVersion,
 } from '../dist/contactos/index.js';
 import { responde } from './http.ts';
+import { exige, type Quien } from './quien.ts';
 
-export const AUTOR = 'el laboratorio';
 const HOST = /^([a-z0-9-]{1,64})--([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.localhost(?::\d+)?$/;
 const API = /^\/api\/contactos\/([a-z0-9-]{1,64})(?:\/(exporta)|\/([0-9a-f-]{36}))?$/;
 const TIPOS: Readonly<Record<string, string>> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
@@ -47,7 +47,7 @@ export interface ContactosDeLaboratorio {
   /** La vista de laboratorio, por el `Host`: es pública (la abre un visitante), así que va antes del candado del panel. */
   sitio(req: IncomingMessage, res: ServerResponse, ruta: string): Promise<boolean>;
   /** Las rutas del panel (`/api/contactos/…`); si no es suya devuelve `false` y no toca la respuesta. */
-  atiende(req: IncomingMessage, res: ServerResponse, ruta: string): Promise<boolean>;
+  atiende(req: IncomingMessage, res: ServerResponse, ruta: string, quien: Quien): Promise<boolean>;
   /** La liga de la vista de laboratorio de una landing aprobada. */
   vistaDe(inquilino: string, landing: string): string;
   readonly puerto: ContactosDeArchivo;
@@ -175,8 +175,10 @@ export function creaContactos(o: OpcionesContactos): ContactosDeLaboratorio {
     sirvePagina(res, s, ruta);
   }
 
-  async function panel(req: IncomingMessage, res: ServerResponse, inquilino: string, accion: string | undefined, id: string | undefined): Promise<void> {
+  /** Los contactos los ve, exporta y borra solo quien tiene el permiso en ese negocio (spec 016, RF-67). */
+  async function panel(req: IncomingMessage, res: ServerResponse, inquilino: string, accion: string | undefined, id: string | undefined, quien: Quien): Promise<void> {
     if (!o.negocios.has(inquilino)) { responde(res, 404, { error: 'Ese negocio no existe.' }); return; }
+    if (!(await exige(res, quien, inquilino, 've_contactos', 'Ese negocio no existe.'))) return;
     const c = puerto.contactos(inquilino);
     if (!accion && !id && req.method === 'GET') {
       await puerto.purga(reloj());
@@ -185,7 +187,7 @@ export function creaContactos(o: OpcionesContactos): ContactosDeLaboratorio {
       return;
     }
     if (accion === 'exporta' && req.method === 'POST') {
-      const csv = aCsv(await c.exporta(AUTOR));
+      const csv = aCsv(await c.exporta(quien.usuario));
       res.setHeader('content-type', 'text/csv; charset=utf-8');
       res.setHeader('content-disposition', `attachment; filename="contactos-${inquilino}-${reloj().toISOString().slice(0, 10)}.csv"`);
       res.setHeader('cache-control', 'no-store');
@@ -193,7 +195,7 @@ export function creaContactos(o: OpcionesContactos): ContactosDeLaboratorio {
       return;
     }
     if (id && req.method === 'DELETE') {
-      const ok = await c.borra(id, AUTOR);
+      const ok = await c.borra(id, quien.usuario);
       responde(res, ok ? 200 : 404, ok ? { borrado: true } : { error: 'Ese contacto ya no existe.' });
       return;
     }
@@ -209,10 +211,10 @@ export function creaContactos(o: OpcionesContactos): ContactosDeLaboratorio {
       await sitio(req, res, h[1]!, h[2]!, ruta);
       return true;
     },
-    async atiende(req, res, ruta) {
+    async atiende(req, res, ruta, quien) {
       const m = API.exec(ruta);
       if (!m) return false;
-      await panel(req, res, m[1]!, m[2], m[3]);
+      await panel(req, res, m[1]!, m[2], m[3], quien);
       return true;
     },
   };

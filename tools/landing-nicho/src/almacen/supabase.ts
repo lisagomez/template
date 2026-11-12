@@ -7,10 +7,12 @@
  * El autor y la hora de cada versión los pone la base. Lo que vuelve se valida con Zod antes de llegar al editor.
  */
 import { z } from 'zod';
+import type { Consulta } from '../contactos/postgres.js';
 import { ConflictoDeVersion } from '../editor/versiones.js';
 import {
   ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
   titulo as esquemaTitulo, versionDe, type Biblioteca, type BloqueGuardado, type CodigoAlmacen, type Landing, type PuertoAlmacen, type PuertoVersiones, type Version,
+  esquemaAcceso, esquemaMiembro, esquemaMovimientoDePermiso, esquemaPermiso, esquemaRevision, type Accesos, type Miembro, type Revision, type Revisiones,
 } from './puerto.js';
 
 export interface ErrorRpc { readonly message: string; readonly code?: string; readonly details?: string | null }
@@ -20,7 +22,9 @@ export interface ClienteRpc {
 }
 
 /** Lo que la base dice, en el error del almacén. LP409 lo traduce `agrega`, que sabe qué versión se esperaba. */
-const CODIGOS: Record<string, CodigoAlmacen> = { LP404: 'no-existe', LP422: 'otro-negocio', '42501': 'sin-permiso', '23514': 'invalida', '22P02': 'invalida' };
+const CODIGOS: Record<string, CodigoAlmacen> = {
+  LP404: 'no-existe', LP422: 'otro-negocio', LP403: 'sin-permiso', '42501': 'sin-permiso', '23514': 'invalida', '22P02': 'invalida', '23503': 'no-existe',
+};
 
 class FalloRpc extends Error {
   constructor(readonly funcion: string, readonly error: ErrorRpc) {
@@ -30,7 +34,17 @@ class FalloRpc extends Error {
 
 const aAlmacen = (e: FalloRpc) => new ErrorAlmacen(CODIGOS[e.error.code ?? ''] ?? 'base', e.message);
 
-export function almacenSupabase(cliente: ClienteRpc): PuertoAlmacen {
+export interface OpcionesSupabase {
+  /**
+   * La conexión del revisor: un usuario de base con login, miembro de `lp_revisor` (sin `bypassrls` ni privilegio
+   * sobre tablas). Sin ella, guardar una revisión responde `sin-permiso`: con la sesión de una persona no se escribe.
+   */
+  readonly revisor?: Consulta;
+}
+
+const filaRevision = z.object({ veredicto: z.unknown() }).loose();
+
+export function almacenSupabase(cliente: ClienteRpc, opciones: OpcionesSupabase = {}): PuertoAlmacen {
   async function llama(funcion: string, args: Record<string, unknown>): Promise<unknown> {
     const { data, error } = await cliente.rpc(funcion, args);
     if (error) throw new FalloRpc(funcion, error);
@@ -95,7 +109,59 @@ export function almacenSupabase(cliente: ClienteRpc): PuertoAlmacen {
     },
   });
 
+  const miembros = (r: unknown) => z.array(esquemaMiembro).parse(r ?? []) as Miembro[];
+  const accesos = (inquilino: string): Accesos => ({
+    async de(usuario) {
+      const a = esquemaAcceso.parse(await llamaO('lp_mi_acceso', { p_inquilino: negocio(inquilino) }));
+      if (a.usuario !== usuario) throw new ErrorAlmacen('sin-permiso', 'la sesión no es de esa persona');
+      return a;
+    },
+    async miembros() { return miembros(await llamaO('lp_miembros', { p_inquilino: negocio(inquilino) })); },
+    async agrega(_por, usuario, rol) {
+      if (!UUID.test(usuario)) throw new ErrorAlmacen('invalida', 'esa persona no tiene un identificador válido');
+      return miembros(await llamaO('lp_agrega_miembro', { p_inquilino: negocio(inquilino), p_usuario: usuario, p_rol: rol }));
+    },
+    async otorga(_por, usuario, permiso) {
+      if (!UUID.test(usuario)) throw new ErrorAlmacen('invalida', 'esa persona no tiene un identificador válido');
+      return miembros(await llamaO('lp_otorga_permiso', { p_inquilino: negocio(inquilino), p_usuario: usuario, p_permiso: esquemaPermiso.parse(permiso) }));
+    },
+    async retira(_por, usuario, permiso) {
+      if (!UUID.test(usuario)) throw new ErrorAlmacen('invalida', 'esa persona no tiene un identificador válido');
+      return miembros(await llamaO('lp_retira_permiso', { p_inquilino: negocio(inquilino), p_usuario: usuario, p_permiso: esquemaPermiso.parse(permiso) }));
+    },
+    async bitacora() {
+      return z.array(esquemaMovimientoDePermiso).parse((await llamaO('lp_bitacora_de_permisos', { p_inquilino: negocio(inquilino) })) ?? []);
+    },
+  });
+
+  /** Se leen con la sesión; se escriben solo con la conexión del revisor. Lo que vuelve es el veredicto tal cual se guardó. */
+  const revisiones = (inquilino: string): Revisiones => ({
+    async lee(landing) {
+      if (!UUID.test(landing)) return [];
+      const filas = z.array(filaRevision).parse((await llamaO('lp_revisiones', { p_inquilino: negocio(inquilino), p_landing: landing })) ?? []);
+      return filas.map((f) => esquemaRevision.parse(f.veredicto) as Revision);
+    },
+    async guarda(landing, r) {
+      if (!opciones.revisor) throw new ErrorAlmacen('sin-permiso', 'solo el revisor guarda una revisión');
+      if (!UUID.test(landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      const v = esquemaRevision.parse(r) as Revision;
+      const sql = 'select lp_revisor_api.guarda_revision($1::text, $2::uuid, $3::int, $4::text, $5::boolean, $6::jsonb) as r';
+      try {
+        await opciones.revisor(sql, [negocio(inquilino), landing, v.version, v.huella, v.veredicto === 'aprobado', JSON.stringify(v)]);
+      } catch (e) {
+        const x = (e ?? {}) as { code?: string; message?: string };
+        throw new ErrorAlmacen(CODIGOS[x.code ?? ''] ?? 'base', x.message ?? 'la base no guardó la revisión');
+      }
+      return v;
+    },
+  });
+
   return {
+    async negociosDe() {
+      return z.array(z.string().regex(SLUG)).parse((await llamaO('lp_mis_negocios', {})) ?? []);
+    },
+    accesos,
+    revisiones,
     async lista(inquilino) {
       return z.array(esquemaLanding).parse((await llamaO('lp_lista', { p_inquilino: negocio(inquilino) })) ?? []);
     },

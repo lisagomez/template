@@ -23,9 +23,9 @@ import {
   type Candidata, type PuertoPublicacion,
 } from '../dist/publicacion/index.js';
 import { leeJson, responde } from './http.ts';
+import { exige, type Quien } from './quien.ts';
 import type { Revisor } from './revision.ts';
 
-export const AUTOR = 'el laboratorio';
 const API = /^\/api\/publicacion\/([a-z0-9-]{1,64})(?:\/(dominios)(?:\/([a-z0-9.-]{1,253})\/(verifica))?|\/([0-9a-f-]{36})(?:\/(previa))?)?$/;
 const esquemaPide = z.strictObject({ dominio: z.string().regex(HOSTNAME), version: z.number().int().min(1), promesas: z.array(z.string().min(1)).max(40), reemplaza: z.boolean().default(false) });
 const esquemaDominioNuevo = z.strictObject({ hostname: z.string().trim().toLowerCase().regex(HOSTNAME) });
@@ -49,7 +49,7 @@ export interface OpcionesPublicacion {
 export interface PublicacionDeLaboratorio {
   /** Lo que pregunta Caddy: va antes del candado del panel y no devuelve datos. */
   pregunta(req: IncomingMessage, res: ServerResponse, ruta: string): Promise<boolean>;
-  atiende(req: IncomingMessage, res: ServerResponse, ruta: string): Promise<boolean>;
+  atiende(req: IncomingMessage, res: ServerResponse, ruta: string, quien: Quien): Promise<boolean>;
 }
 
 interface Version { readonly landing: string; readonly version: number; readonly spec: Especificacion; readonly archivos: Archivos }
@@ -101,7 +101,7 @@ export function creaPublicacion(o: OpcionesPublicacion): PublicacionDeLaboratori
     };
   }
 
-  async function publica(req: IncomingMessage, res: ServerResponse, negocio: Inquilino, landing: string): Promise<void> {
+  async function publica(req: IncomingMessage, res: ServerResponse, negocio: Inquilino, landing: string, autor: string): Promise<void> {
     const p = esquemaPide.safeParse(await leeJson(req));
     if (!p.success) { responde(res, 422, { error: 'Elige el dominio, la versión y confirma las promesas.' }); return; }
     if (!o.revisor) { responde(res, 503, { error: 'El Supervisor no está encendido: nada se publica sin juzgarse otra vez.' }); return; }
@@ -114,7 +114,7 @@ export function creaPublicacion(o: OpcionesPublicacion): PublicacionDeLaboratori
     if (motivos.length) { responde(res, 422, { error: 'No se publicó.', motivos }); return; }
     const pub = await o.puerto.registra({
       inquilino: negocio.slug, dominio: p.data.dominio, ruta: v.spec.url.ruta, landing, version: v.version, huella: r.huella!,
-      promesas: [...p.data.promesas].sort(), autor: AUTOR, cuando: reloj().toISOString(), reemplaza: p.data.reemplaza,
+      promesas: [...p.data.promesas].sort(), autor, cuando: reloj().toISOString(), reemplaza: p.data.reemplaza,
     });
     const avisos = await reconstruye(pub.dominio);
     responde(res, 201, { publicacion: pub, url: `https://${pub.dominio}${pub.ruta}`, avisos });
@@ -134,11 +134,11 @@ export function creaPublicacion(o: OpcionesPublicacion): PublicacionDeLaboratori
     responde(res, 200, { version: v.version, ruta: v.spec.url.ruta, canonica: v.spec.url.canonica, promesas, dominios: porDominio });
   }
 
-  async function dominios(req: IncomingMessage, res: ServerResponse, negocio: Inquilino, host: string | undefined): Promise<void> {
+  async function dominios(req: IncomingMessage, res: ServerResponse, negocio: Inquilino, host: string | undefined, autor: string): Promise<void> {
     if (!host && req.method === 'POST') {
       const p = esquemaDominioNuevo.safeParse(await leeJson(req));
       if (!p.success) { responde(res, 422, { error: 'Escribe un dominio como ejemplo.com, sin https ni rutas.' }); return; }
-      responde(res, 201, await o.puerto.dominios(negocio.slug).registra(p.data.hostname, AUTOR, reloj().toISOString()));
+      responde(res, 201, await o.puerto.dominios(negocio.slug).registra(p.data.hostname, autor, reloj().toISOString()));
       return;
     }
     const d = host ? await o.puerto.dominio(host) : null;
@@ -150,16 +150,20 @@ export function creaPublicacion(o: OpcionesPublicacion): PublicacionDeLaboratori
     responde(res, 200, await o.puerto.verifica(d.hostname, reloj().toISOString()));
   }
 
-  async function enruta(req: IncomingMessage, res: ServerResponse, m: RegExpExecArray): Promise<void> {
+  /** Ver lo publicado y la previa: cualquier miembro. Dar de alta un dominio, publicar y despublicar: el permiso (RF-5). */
+  async function enruta(req: IncomingMessage, res: ServerResponse, m: RegExpExecArray, quien: Quien): Promise<void> {
     const negocio = o.negocios.get(m[1]!);
     if (!negocio) { responde(res, 404, { error: 'Ese negocio no existe.' }); return; }
     // Con dominio, la ruta exige `/verifica`: dar de alta y verificar son los dos POST de `dominios`.
     const [, , esDominios, host, , id, esPrevia] = m;
-    if (esDominios && req.method === 'POST') { await dominios(req, res, negocio, host); return; }
+    const cambia = req.method !== 'GET' && req.method !== 'HEAD';
+    if (!(await exige(res, quien, negocio.slug, cambia ? 'publica' : undefined, 'Ese negocio no existe.'))) return;
+    const autor = quien.usuario;
+    if (esDominios && req.method === 'POST') { await dominios(req, res, negocio, host, autor); return; }
     if (id && esPrevia && req.method === 'GET') { await previa(res, negocio, id); return; }
-    if (id && req.method === 'POST') { await publica(req, res, negocio, id); return; }
+    if (id && req.method === 'POST') { await publica(req, res, negocio, id, autor); return; }
     if (id && req.method === 'DELETE') {
-      const r = await o.puerto.retira(negocio.slug, id, AUTOR, reloj().toISOString());
+      const r = await o.puerto.retira(negocio.slug, id, autor, reloj().toISOString());
       const avisos = r ? await reconstruye(r.dominio) : [];
       responde(res, r ? 200 : 404, r ? { publicacion: r, avisos } : { error: 'Esa publicación no existe o ya está retirada.' });
       return;
@@ -181,11 +185,11 @@ export function creaPublicacion(o: OpcionesPublicacion): PublicacionDeLaboratori
       res.end();
       return true;
     },
-    async atiende(req, res, ruta) {
+    async atiende(req, res, ruta, quien) {
       const m = API.exec(ruta);
       if (!m) return false;
       try {
-        await enruta(req, res, m);
+        await enruta(req, res, m, quien);
       } catch (e) {
         if (!(e instanceof ErrorPublicacion)) throw e;
         responde(res, ESTADO[e.codigo] ?? 422, { error: e.message, motivos: e.motivos });

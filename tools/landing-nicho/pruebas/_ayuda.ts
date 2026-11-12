@@ -7,6 +7,8 @@ import {
   CHEQUEOS, EXIGIDAS, Expediente, capturaMarca, cargaInquilinos, confirma, contextoAusente, creaReferencia, escribePaquete, generaEspecificacion, leeRecursos,
   peticionDeCopy, redactorPlantillas, renderiza, type ConsultaGiro, type Copy, type Diseno, type Especificacion, type Etapa, type Inquilino, type MarcaResuelta, type Medicion, type Medir, type Pedido,
 } from '../dist/index.js';
+import type { Permiso } from '../dist/almacen/index.js';
+import type { Quien } from '../servicios/quien.ts';
 
 export const REPO = resolve(import.meta.dirname, '../../..');
 export const REGLAS = resolve(import.meta.dirname, '../reglas');
@@ -81,4 +83,14 @@ export function copia(e: Escena): Escena {
   cpSync(e.volumen, v, { recursive: true });
   cpSync(e.rutaExpediente, x, { recursive: true });
   return { ...e, volumen: v, dir: join(v, e.rel), rutaExpediente: x, expediente: new Expediente(x) };
+}
+
+/**
+ * La persona de las pruebas de servicios: miembro de todo negocio y con todos los permisos. Se llama como el autor de
+ * antes («el laboratorio») para que las constancias sigan diciendo lo mismo. Las pruebas de permisos usan `quienCon`.
+ */
+export const laboratorio = quienCon('el laboratorio', ['aprueba', 'publica', 've_contactos']);
+
+export function quienCon(usuario: string, permisos: readonly Permiso[], miembroDe: (inquilino: string) => boolean = () => true): Quien {
+  return { usuario, acceso: async (inquilino) => ({ usuario, miembro: miembroDe(inquilino), laboratorio: false, permisos: miembroDe(inquilino) ? permisos : [] }) };
 }

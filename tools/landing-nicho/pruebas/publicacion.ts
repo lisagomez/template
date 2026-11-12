@@ -19,7 +19,7 @@ import {
 } from '../dist/publicacion/index.js';
 import { creaPublicacion } from '../servicios/publicacion.ts';
 import type { Revisor } from '../servicios/revision.ts';
-import { REPO, especificacion, inquilinos, temporal } from './_ayuda.ts';
+import { REPO, especificacion, inquilinos, temporal, laboratorio } from './_ayuda.ts';
 
 const CUANDO = '2026-11-10T12:00:00.000Z';
 const archivosDe = (s: Especificacion) => renderiza(s, leeRecursos(s, REPO));
@@ -150,7 +150,7 @@ test('la galería publica, sirve la foto del dominio, responde a Caddy y despubl
   const g = creaPublicacion({ almacen, negocios: inquilinos, repo: REPO, puerto: publicacionArchivo(temporal()), sitios, revisor: revisorDePrueba(), env: {}, resuelveTxt: async () => txt });
   const srv = createServer((req, res) => {
     const ruta = new URL(req.url ?? '/', 'http://x').pathname;
-    void (async () => { if (await g.pregunta(req, res, ruta)) return; if (await g.atiende(req, res, ruta)) return; res.statusCode = 404; res.end(); })();
+    void (async () => { if (await g.pregunta(req, res, ruta)) return; if (await g.atiende(req, res, ruta, laboratorio)) return; res.statusCode = 404; res.end(); })();
   });
   await new Promise<void>((ok) => { srv.listen(0, '127.0.0.1', ok); });
   const puerto = (srv.address() as { port: number }).port;
@@ -208,7 +208,7 @@ test('Turno 25 no se publica: lleva formulario sin aviso vigente y su dominio es
   let juzgado = false;
   const revisor: Revisor = { ...revisorDePrueba(), revisa: async (...a) => { juzgado = true; return revisorDePrueba().revisa(...a); } };
   const g = creaPublicacion({ almacen, negocios: inquilinos, repo: REPO, puerto, sitios: temporal(), revisor, env: {} });
-  const srv = createServer((req, res) => { void g.atiende(req, res, new URL(req.url ?? '/', 'http://x').pathname); });
+  const srv = createServer((req, res) => { void g.atiende(req, res, new URL(req.url ?? '/', 'http://x').pathname, laboratorio); });
   await new Promise<void>((ok) => { srv.listen(0, '127.0.0.1', ok); });
   try {
     const r = await pide((srv.address() as { port: number }).port, 'POST', `/api/publicacion/turno-25/${l.id}`, { dominio: 'turno25.test', version: 1, promesas: promesasDe(archivosDe(spec)) });

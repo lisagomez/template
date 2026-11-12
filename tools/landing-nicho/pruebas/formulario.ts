@@ -16,7 +16,7 @@ import {
   type CampoDeclarado, type Envio, type EstadoDeVersion,
 } from '../dist/contactos/index.js';
 import { creaContactos } from '../servicios/contactos.ts';
-import { REPO, especificacion, escenaDe, inquilinos, juzga, temporal } from './_ayuda.ts';
+import { REPO, especificacion, escenaDe, inquilinos, juzga, temporal, laboratorio } from './_ayuda.ts';
 
 const CAMPOS_T25: CampoDeclarado[] = [
   { nombre: 'nombre', requerido: true }, { nombre: 'correo', requerido: true }, { nombre: 'empresa', requerido: true }, { nombre: 'telefono', requerido: false },
@@ -159,7 +159,7 @@ test('la vista de laboratorio sirve la versión aprobada, recibe el formulario y
     const ruta = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
     void (async () => {
       if (await c.sitio(req, res, ruta)) return;
-      if (await c.atiende(req, res, ruta)) return;
+      if (await c.atiende(req, res, ruta, laboratorio)) return;
       res.statusCode = 404; res.end();
     })();
   });

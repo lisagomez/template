@@ -7,12 +7,14 @@
  * se arma en una carpeta temporal y se renombra entera, así que nunca queda una a medias.
  */
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { ConflictoDeVersion, versionInicial } from '../editor/versiones.js';
+import { accesosArchivo, archivoDeAcceso } from './acceso.js';
 import {
   ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
-  titulo as esquemaTitulo, versionDe, type Biblioteca, type BloqueGuardado, type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones, type Version,
+  titulo as esquemaTitulo, versionDe, esquemaRevision, type Biblioteca, type BloqueGuardado, type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones,
+  type Revision, type Revisiones, type Version,
 } from './puerto.js';
 
 type Registro = Omit<Landing, 'version'>;
@@ -137,7 +139,38 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     };
   };
 
+  /** Una revisión por línea en `revisiones.jsonl`, solo agregando: lo que juzgó el Supervisor sobrevive al reinicio. */
+  const revisiones = (inquilino: string): Revisiones => {
+    const archivoDe = (landing: string) => {
+      const d = carpeta(inquilino, landing);
+      if (!d || !lee(inquilino, landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      return join(d, 'revisiones.jsonl');
+    };
+    return {
+      async lee(landing) {
+        if (!carpeta(inquilino, landing) || !lee(inquilino, landing)) return [];
+        const a = archivoDe(landing);
+        if (!existsSync(a)) return [];
+        return readFileSync(a, 'utf8').split('\n').filter(Boolean).map((l) => esquemaRevision.parse(JSON.parse(l)) as Revision);
+      },
+      async guarda(landing, r) {
+        const a = archivoDe(landing);
+        const v = esquemaRevision.parse(r) as Revision;
+        if (!numeros(dirname(a)).includes(v.version)) throw new ErrorAlmacen('no-existe', 'esa versión no existe');
+        appendFileSync(a, `${JSON.stringify(v)}\n`);
+        return v;
+      },
+    };
+  };
+
+  const acceso = archivoDeAcceso(raiz);
+
   return {
+    async negociosDe(usuario) {
+      return [...new Set(acceso.lee().miembros.filter((m) => m.usuario === usuario).map((m) => m.inquilino))].sort();
+    },
+    accesos: (inquilino) => accesosArchivo(acceso, inquilino),
+    revisiones,
     async lista(inquilino) {
       const dir = negocio(inquilino);
       if (!existsSync(dir)) return [];
