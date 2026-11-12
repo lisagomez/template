@@ -40,11 +40,11 @@
 
 ## Fase 4 — Agent-first, del brief al borrador revisado
 
-- [ ] **TAR-12 · Brief estructurado** (Zod) → pedido y contexto del trío; sin marca no se genera y se dice qué falta.
-- [ ] **TAR-13 · Corrección, autoría y topes por cliente**: escala tras el máximo de intentos; persona o agente en cada
+- [x] **TAR-12 · Brief estructurado** (Zod) → pedido y contexto del trío; sin marca no se genera y se dice qué falta.
+- [x] **TAR-13 · Corrección, autoría y topes por cliente**: escala tras el máximo de intentos; persona o agente en cada
       versión; tope cortado a mitad deja un borrador incompleto.
-- [ ] **TAR-14 · Siembra de datos de visitantes**: un marcador en `lp_contacto` no aparece en ninguna llamada al modelo.
-- [ ] **TAR-15 · AISIA** del flujo agent-first sobre el formulario, redactada y firmada.
+- [x] **TAR-14 · Siembra de datos de visitantes**: un marcador en `lp_contacto` no aparece en ninguna llamada al modelo.
+- [ ] **TAR-15 · AISIA** del flujo agent-first sobre el formulario, redactada (2026-11-12) y firmada.
 
 ## Fase 5 — Imágenes propias
 

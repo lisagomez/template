@@ -36,6 +36,10 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
   aprobación de cada versión; dos versiones comparadas con los nombres de las secciones y los campos (`comparaVersiones`);
   si dos personas guardan sobre la misma versión, la segunda recibe qué cambió la primera (409 con `cambios`) y la revisa
   antes de seguir. Comentarios por sección de una versión (`comentarios(negocio)`), que cierra solo una persona.
+- **Agent-first** (Plano, fase 4). El brief (`pedidoDeBrief`, sin modelo) trae los nichos, así que el trío genera sin
+  preguntar; sin marca confirmada o sin margen de gasto del negocio (`topeGastoUsd`) no se pide nada y se dice qué falta;
+  lo que el brief trae sin fuente queda POR CONFIRMAR. Un agente no aprueba ni publica, su versión lo dice (`agente`), y
+  cada versión guardada pasa sola por el Supervisor (`revisaSola`).
 - **La marca completa** (Plano, fase 3). `legibilidad(marca)`: qué fondos dejan leer el texto (4,5:1); el editor solo
   ofrece esos y el parche rechaza los demás, venga de una persona o de un agente. Una escala de espacios propia
   (`marca.espacios`, opcional: sin ella la hoja sale igual). Y lo que la marca no usa: el chequeo `lo_prohibido` busca la
@@ -184,7 +188,8 @@ escenario para los dos almacenes (`pruebas/_acceso.ts`). La revisión que sobrev
 comentarios en la galería, en `pruebas/historial.ts`; los comentarios en la base, con cuatro siembras, en
 `pruebas/comentarios-base.ts`. La marca, en `pruebas/marca.ts` (fondos, escala y variantes de `lo_prohibido`) y
 `pruebas/ficha.ts` (la ficha en archivo y en la base, y el Supervisor que caza lo que se le agrega). Que el chequeo nuevo no
-cambie el veredicto de las páginas ya hechas: `node evidencia/lo-prohibido-paginas.ts <volumen>`.
+cambie el veredicto de las páginas ya hechas: `node evidencia/lo-prohibido-paginas.ts <volumen>`. El brief, los topes,
+el agente que no aprueba, la cola del Supervisor y la siembra de un visitante que no llega al modelo, en `pruebas/brief.ts`.
 El almacén se prueba en `pruebas/almacen.ts`: el mismo contrato en archivo y en Supabase, y el RLS actuando como cada rol en un
 Postgres efímero (PGlite) con la migración aplicada dos veces. Las rutas del editor, en `pruebas/editor-laboratorio.ts`, con
 un servidor HTTP en proceso. El recorrido completo en Chromium, con la app y la galería encendidas, está en

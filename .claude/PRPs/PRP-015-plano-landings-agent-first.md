@@ -388,6 +388,34 @@ con el modelo real); una promesa fuera de la lista se rechaza; una cifra sin fue
 mitad deja un borrador incompleto y lo dice; un marcador sembrado en `lp_contacto` no aparece en ninguna llamada al
 modelo. **AISIA** del flujo agent-first sobre el formulario, redactada para firma.
 
+**Subtareas (mapeadas el 2026-11-12, al entrar):** ya existían la corrección con hallazgos y la escalada tras tres
+intentos (RF-9 a RF-11), el rechazo de promesas fuera de la lista (RF-12), la reescritura como propuesta (RF-34 a RF-36) y
+el bloqueo de lo POR CONFIRMAR al publicar (RF-23). Lo que el pedido esperaba de una persona eran tres preguntas: la marca,
+su «sí» y el mapa de nichos.
+- [x] Brief estructurado (`src/plano/brief.ts`), traducido sin modelo: trae los nichos, así que el departamento va
+      directo a tareas (`brief` en la entrada). Lo que trae una cifra, una promesa o un testimonio queda POR CONFIRMAR y
+      no pasa al pedido (RF-13).
+- [x] Sin marca confirmada no se genera y se dice qué falta (RF-8); la marca se define con una frase en su página «Marca»
+      y la confirma una persona.
+- [x] Topes por negocio (`topeGastoUsd` en el corpus, `Topes.porInquilino` en el trío): sin margen no se pide (RF-18).
+- [x] Autoría: la versión de un agente lo dice (`agente`), y el historial también (RF-17).
+- [x] Un agente no aprueba ni publica: 403 aunque traiga permisos (RF-14, RF-15).
+- [x] Cada versión guardada entra sola a la cola del Supervisor, la última primero (RF-20, decisión 4).
+- [x] Siembra: un marcador en los contactos no aparece en ninguna petición al modelo, y el camino al modelo no importa los
+      contactos (RF-65, RF-66).
+- [x] AISIA del flujo agent-first sobre el formulario, redactada fuera del registro
+      (`docs/goals/plano-propuestas/aisia-agent-first.md`).
+- [ ] `npm run validate` completo.
+- [ ] **Firma de la AISIA** (TAR-15), antes de usar datos reales.
+
+**Distinto de lo planeado, a propósito:**
+- `lp_brief` **no se creó**: el brief vive en el registro de pedidos de la galería y nada lo lee después. Entra cuando
+  haga falta (por ejemplo, la fase 8, si un agente de fuera entrega briefs).
+- «El tope cortado a mitad deja un borrador incompleto»: el redactor hace **una** llamada por intento, así que no hay
+  «a mitad» de una página. Si el tope corta en el segundo intento, la tarea escala con «tope: …» y queda el borrador del
+  primero con sus hallazgos. No lo probé de punta a punta con el trío encendido.
+- El brief con el modelo real (el criterio «con saldo») no se corrió: se probó con el motor de plantillas.
+
 ### Fase 5: Imágenes propias — C3 de la subida
 **Objetivo**: subir imágenes por cliente (firma del archivo, solo JPEG, PNG y WebP), quitar metadatos de ubicación y de
 cámara, variantes por peso para que la página quepa en su presupuesto, texto alternativo propuesto desde la sección y
@@ -480,6 +508,12 @@ lo aprobado; una página con formulario y aviso sin vigencia no se publica.
   chequeo de seguridad del entorno y no se ejecutó.
 - **Fix**: el código largo va a un archivo con la herramienta de escribir y se ejecuta aparte.
 - **Aplicar en**: cualquier edición que mueva bloques de SQL o de plantillas.
+
+### 2026-11-12: una validación larga corriendo mientras se edita no prueba la foto que se cree
+- **Error**: el `validate` tras el commit de la firma del CDC siguió corriendo mientras empezaba la fase 4 en el mismo
+  worktree: su verde es de un árbol a medias, no del commit.
+- **Fix**: se dice así y se corre otro completo al cerrar la fase. Mejor: no editar el worktree hasta que termine.
+- **Aplicar en**: todo `validate` que se cite como evidencia de un commit.
 
 ## Gotchas
 
