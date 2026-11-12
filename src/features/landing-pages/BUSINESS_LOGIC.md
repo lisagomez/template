@@ -197,7 +197,9 @@ Ya medido en laboratorio, con marcas ficticias y Turno 25:
 >
 > **Plano** (PRP-015), los borradores que hace un agente sin preguntas, lleva la suya: `docs/goals/plano-aisia-agent-first.md`,
 > **firmada por el laboratorio el 2026-11-12** (lisagomez), decisión «Mitigar». No cubre el video, las imágenes con
-> personas ni los agentes de fuera: cada uno, su evaluación.
+> personas ni los agentes de fuera: cada uno, su evaluación. La subida de fotos lleva su C3: `docs/goals/plano-c3-subida.md`,
+> **firmado el 2026-11-12** (lisagomez) con tres decisiones que se construyen antes de que suba fotos una persona de un
+> cliente real: decodificar en un proceso sin red ni secretos, retirar una foto y topes de subida.
 
 | Punto | Respuesta |
 |---|---|

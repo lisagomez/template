@@ -448,8 +448,13 @@ y videos de ese negocio, y queda quién y cuándo. Sin respuesta, la foto no se 
 - [x] Evidencia: una foto con GPS sale sin él; el Supervisor real aprueba en Chromium una página con fotos
       (`evidencia/imagenes-navegador.ts`: 20 de 20 páginas, 5 negocios × 4 diseños, sin metadatos en sus imágenes; la
       foto con ruido baja sola a 720 o 480 cuando la de 960 no cabe).
-- [x] C3 de la subida, redactado fuera del registro para la firma del laboratorio (`docs/goals/plano-propuestas/c3-subida.md`).
-- [ ] **Firma del C3 de la subida** (TAR-19), con sus tres decisiones.
+- [x] C3 de la subida, redactado fuera del registro y, firmado, en `docs/goals/plano-c3-subida.md`.
+- [x] **Firma del C3 de la subida** (TAR-19): lisagomez (responsable del proyecto), 2026-11-12, con las tres
+      recomendaciones tal cual. Quedan por construir **antes de que suba fotos una persona de un cliente real**:
+      decodificar en un proceso sin red ni secretos, retirar una foto (con bitácora sin la imagen) y los topes (30
+      subidas por persona por hora, 300 fotos por negocio).
+- [ ] `npm run validate` completo sobre la fase 5 (el de `a799f21` se paró en tipos; el de `0b6c04e` lo detuvo la
+      falta de memoria de la máquina).
 
 **Distinto de lo planeado, a propósito:**
 - `lp_imagen` **no lleva el alternativo**: el texto depende del lugar donde va la foto y vive en la versión de la página,

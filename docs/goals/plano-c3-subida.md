@@ -1,7 +1,10 @@
-# Propuesta de C3: la subida de imágenes de Plano
+# Modelo de amenazas (C3) — La subida de imágenes de Plano
 
-> Redactada por el agente el 2026-11-12, en la fase 5 del PRP-015 (Plano), rama `landing/plano-spec`. Va **fuera** del
-> registro: al firmar, el laboratorio la pasa a `docs/goals/plano-c3-subida.md` con su firma y este archivo se borra.
+> Fecha: 2026-11-12 · Estado: **con la firma del laboratorio (2026-11-12)**; la subida, **construida en el laboratorio**
+> en la fase 5 del PRP-015 · Revisión: antes de que suba fotos una persona de un cliente real (con las decisiones de
+> abajo construidas), al usar las fotos en un video (fases 6 y 7) o tras un incidente.
+>
+> **aprobación humana ☑** · **Aprobado por**: lisagomez
 >
 > Control **C3**, sobre la plantilla `.claude/gobernanza/plantillas/modelo-amenazas.md`. Hermanos: el C3 del editor, el
 > formulario y la publicación (`docs/goals/landing-nicho-c3.md`, firmado el 2026-11-10) y la AISIA del flujo agent-first
@@ -57,9 +60,10 @@
 - el original con sus metadatos no se guarda;
 - cada negocio ve solo sus fotos.
 
-## Decisiones que pide la firma
+## Lo que se decidió al firmar
 
-Cada una con la recomendación del agente. Cambiar una después pide revisar este documento.
+Se firmó con las tres recomendaciones del agente, tal cual. Cambiar una después pide revisar este documento. Las tres se
+construyen **antes de que suba fotos una persona de un cliente real**; en el laboratorio no hacen falta.
 
 1. **Decodificar aparte.** Que la foto se decodifique en un proceso sin red y sin los secretos de la galería, como el
    triaje de video (`unshare -rn`). *Recomendación: construirlo antes de que suba fotos una persona de un cliente real;
@@ -70,4 +74,4 @@ Cada una con la recomendación del agente. Cambiar una después pide revisar est
 3. **Topes.** *Recomendación: 30 subidas por persona por hora y 300 fotos por negocio, antes de que suba fotos una
    persona de un cliente real.*
 
-Firmada por: ____________  Rol: ____________  Fecha: ____________
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-12

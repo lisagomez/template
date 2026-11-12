@@ -53,7 +53,8 @@
       Con la declaración de quien sale en la foto (RF-70, decidida el 2026-11-12).
 - [x] **TAR-17 · Texto alternativo propuesto** desde la sección, POR CONFIRMAR hasta que una persona lo acepte.
 - [x] **TAR-18 · Render con imágenes del cliente** y el Supervisor real en Chromium (20 de 20 páginas, 2026-11-12).
-- [ ] **TAR-19 · C3 de la subida**, redactado (2026-11-12) y firmado.
+- [x] **TAR-19 · C3 de la subida**, redactado y firmado por el laboratorio el 2026-11-12 (`docs/goals/plano-c3-subida.md`),
+      con tres decisiones a construir antes de que suba fotos una persona de un cliente real.
 
 ## Fase 6 — Render local con HyperFrames
 

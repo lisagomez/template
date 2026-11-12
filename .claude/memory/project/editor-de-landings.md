@@ -16,7 +16,10 @@ vive lo que el código no dice.
   publicación y el CDC de dos chequeos del Supervisor (capa A basta). El aviso de privacidad se aprobó **solo como
   borrador**: aprobar el texto no lo hace vigente.
 - **Plano (PRP-015), firmado por lisagomez el 2026-11-12:** el CDC del chequeo `lo_prohibido` (capa A basta) y la AISIA
-  del flujo agent-first (`docs/goals/plano-aisia-agent-first.md`, «Mitigar»). Decidido el mismo día: el permiso de
+  del flujo agent-first (`docs/goals/plano-aisia-agent-first.md`, «Mitigar»); y el C3 de la subida de fotos
+  (`docs/goals/plano-c3-subida.md`), con tres cosas a construir antes de que suba fotos alguien de un cliente real:
+  decodificar aparte sin red ni secretos, retirar una foto y topes (30 por persona por hora, 300 por negocio). El permiso
+  de quien sale en una foto se declara al subirla (RF-70). Decidido el mismo día: el permiso de
   publicar puede tenerlo alguien del cliente y solo lo da el laboratorio; el laboratorio ve contactos solo si se lo da
   alguien del cliente que lo tiene. Sigue apagada la escala de espacios de Turno 25: el laboratorio no ha contestado.
 - **Tres reglas de publicación (2026-11-10):** se prueba primero en el laboratorio; una página con formulario no se
