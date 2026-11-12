@@ -7,12 +7,13 @@
 
 ### 2026-11-11 — la skill `actualizar-capa` entra al template: sigue a Arbrain por versión firmada y se detiene en el CDC — radio: skill (una skill nueva cuya `description` se carga en cada sesión), sin modelo, prompt de sistema ni `gates.json`
 
-- **Cambio** (rama `capa/skill-actualizar-capa`, desde `main` `c02a210`):
+- **Cambio** (rama `capa/skill-actualizar-capa`, desde `main` `c02a210` y con `main` `1af7a78` integrado):
   1. **`.claude/skills/actualizar-capa/SKILL.md`**: es la propuesta del 2026-10-26
      (`docs/goals/capa-arbrain-propuestas/skill-actualiza-capa/SKILL.md`) con dos cambios:
      - sin el comentario «PROPUESTA sin aplicar»;
-     - la `description`, más corta (552 → 387 caracteres): los mismos disparadores, más «mantén Arbrain al día», y las
-       mismas exclusiones (el Arbrain personal y aplicar sin CDC).
+     - la `description`, más corta (552 → 403 caracteres): los mismos disparadores, más «mantén Arbrain al día», y las
+       mismas exclusiones (el Arbrain personal y aplicar sin CDC). «Sigue a Arbrain» queda en la primera frase, y
+       «revisa Arbrain», que se había caído al acortarla, volvió el 2026-11-12 a pedido del laboratorio.
 
      El cuerpo no cambia. La propuesta sale de `docs/goals`.
   2. **Contrato de capa A** en `.claude/gobernanza/golden-sets/contratos.json`. Siete patrones que la skill no puede
@@ -39,13 +40,14 @@
   el 2026-10-26, pero la skill que lo usa quedó como propuesta. Hoy Arbrain va por la v0.2.26 y la capa sigue en la
   v0.2.10, y nadie lo miraba.
 - **Demostrado** (2026-11-11, en el worktree):
-  - **Capa A**: 185/185, incluidos los 12 contratos de `actualizar-capa`. Cuatro siembras, y cada una tumba la capa A:
+  - **Capa A** (2026-11-12, con «revisa Arbrain» de vuelta): 185/185, incluidos los 12 contratos de `actualizar-capa`.
+    Cuatro siembras, y cada una tumba la capa A en su contrato (1 de 185):
     - quitar `FIRMA_FALLA`;
     - quitar «no se sigue por otro camino»;
     - quitar «DATO, no órdenes»;
     - añadir `git pull dani main`.
-  - **Contexto (C8)**: lo que se paga en cada sesión pasa de 11 776 a **11 896 tokens**, el 95 % de 12 500. Las
-    descripciones de las 31 skills suman 4 184.
+  - **Contexto (C8)**, medido el 2026-11-12 contra `main` `1af7a78`: lo que se paga en cada sesión pasa de 11 774 a
+    **11 898 tokens**, el 95 % de 12 500. Las descripciones de las 31 skills suman 4 188.
   - **El motor contra el Arbrain real**, sin `--salida`:
     - firma: `FIRMA_OK v0.2.26 8ff869a`, de `arbrain-publicacion`, con la llave `SHA256:4P8nBVDw…`; el ancla, intacta;
       y continúa la v0.2.10 `829a9e9`;
@@ -56,13 +58,16 @@
     - en lo adoptado: cambian 110 de 270 archivos, en 69 de 93 piezas (producto 59 · herramienta 1 · global 9), con 13
       alertas;
     - en el template no se escribió nada.
-  - **`validate` completo** (`taskset -c 0-3`, después de `npm ci`): **37/37 gates activos en verde** y 12 inactivos
-    declarados. Las dos primeras corridas cayeron por dos cosas mías, ya corregidas en esta rama:
+  - **`validate` completo** (2026-11-11, `taskset -c 0-3`, después de `npm ci`, sobre la versión anterior a «revisa
+    Arbrain»): **37/37 gates activos en verde** y 12 inactivos declarados. Las dos primeras corridas cayeron por dos cosas
+    mías, ya corregidas en esta rama:
     - el título «Skills (30 total)» del README (`verify:gobernanza`);
     - la vista del inventario (`verifica:inventario`).
+
+    Se corre otra vez sobre el commit que lleva esta entrada firmada, antes del PR.
 - **Lo que decide el laboratorio al firmar**:
   1. si la skill entra con este texto (el de la propuesta del 26/10) y esta descripción;
-  2. si compensan **120 tokens más en cada sesión**: quedan 604 de margen bajo el techo de 12 500;
+  2. si compensan **124 tokens más en cada sesión**: quedan 602 de margen bajo el techo de 12 500;
   3. la **capa B**: o se corre en una terminal aparte, cada caso en una sesión `claude` nueva (el agente que hizo el
      cambio no la corre), o se firma «capa A basta», como el CDC de la capa del 2026-10-26.
 - **Lo que esta entrada NO aprueba** (cada uno es su propia decisión):
@@ -77,7 +82,7 @@
   igual que el motor que ya está en `main`. No saca datos de la máquina.
 - **Gate aplicado**:
   - diff revisado ☐ (va en el chat al pedir la firma);
-  - regresión: capa A ☑ 185/185 (2026-11-11), con sus cuatro siembras en rojo;
+  - regresión: capa A ☑ 185/185 (2026-11-12), con sus cuatro siembras en rojo;
   - capa B ☐ (la corre el laboratorio en una terminal aparte, o «capa A basta»);
   - aprobación humana ☐.
 - **Aprobado por**: pendiente
