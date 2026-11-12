@@ -18,7 +18,7 @@ segun cual sea:
 | Comando | `npm run configura:deploy` + `npm run deploy` | `npm run empaqueta <nombre>` |
 
 Lo que **no** cambia entre las dos: la capa de gobernanza, el gate `npm run validate`, las
-specs y los 30 skills. Se hereda entero, construyas lo que construyas.
+specs y los 31 skills. Se hereda entero, construyas lo que construyas.
 
 Un mismo repo puede llevar las dos: la app en `src/`, y en `tools/` lo que ya reusaste
 lo bastante como para sacarlo de ahi.
@@ -43,7 +43,7 @@ laboratorio lo prueba aqui y de aqui sale lo que se licencia a clientes. Vive en
 - Supabase (Database + Auth + RLS)
 - Tailwind CSS 3.4 + shadcn/ui **cableado**: tokens en variables CSS, tema claro/oscuro, `cn()` y `Button`
 - Zustand para el estado que comparten los componentes de una feature
-- 30 Skills de Claude Code (V4 Skills 2.0)
+- 31 Skills de Claude Code (V4 Skills 2.0)
 - Specs con requisitos en notacion EARS + `docs/constitution.md`
 - `tools/` + `npm run empaqueta`: el camino de paquete reutilizable, con su integracion probada
 - **Extractor documental** listo para instalar (`tools/extractor-documental/`): OCR, codigos de
@@ -164,7 +164,7 @@ src/
     └── types/
 ```
 
-## Skills (30 total)
+## Skills (31 total)
 
 Invocables con `/nombre`; Claude tambien los activa solo segun la tarea.
 
@@ -196,6 +196,7 @@ Invocables con `/nombre`; Claude tambien los activa solo segun la tarea.
 | `/google-workspace` | Gmail + Calendar via gog CLI |
 | `/cli-audit` | Estado de la imprenta de CLIs y coste en contexto de los MCP |
 | `/update-sf` | Actualizar a ultima version |
+| `/actualizar-capa` | Seguir a Arbrain en la capa: versiones firmadas, diff de lo adoptado, se detiene en el CDC |
 | `/eject-sf` | Remover SaaS Factory (destructivo) |
 | `/humanizer` | Reescribe texto con tono de IA en la voz de quien escribe (vendorizado de blader/humanizer, pineado) |
 | `/emil-design-eng` | El oficio de interfaz y movimiento de Emil Kowalski (vendorizado, pineado); el resto de sus skills, en `.claude/estante/` |
@@ -378,7 +379,7 @@ consultarse y un verificador falla si el papel y el codigo divergen.
 
 ```bash
 npm run verify:gobernanza   # falla si la capa quedo suelta (172 comprobaciones; el propio verificador vigila esta cifra)
-npm run regresion           # C2 capa A: contratos de los 30 skills
+npm run regresion           # C2 capa A: contratos de los 31 skills
 npm run regresion -- --trampa   # C2 capa B: casos-trampa, para cada CDC
 npm run revisa:readmes      # README product first de tools/ y src/features/ (skill readme); -- --prueba lo prueba
 npm run revisa:memoria      # la memoria del proyecto: toda nota indexada, con «Al día al» y enlaces sanos (8 siembras)
@@ -628,7 +629,7 @@ o lo declara no medido y fuera de produccion.
 
 ```
 .claude/
-├── skills/                    # 30 Skills (V4 Skills 2.0)
+├── skills/                    # 31 Skills (V4 Skills 2.0)
 │   └── ai/references/         # AI Templates (11 bloques)
 ├── gobernanza/                # 7 controles, plantillas, registros y golden-sets
 ├── specs/                     # spec.md (EARS) + plan.md + tareas.md, por feature

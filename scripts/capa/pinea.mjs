@@ -75,7 +75,7 @@ function corre() {
   console.log(gris(`  firmada por ${v.principal} (${v.llave}) · ancla ${ancla} · HEAD = ${etiqueta}`));
   const huella = huellaAncla(ancla);
   const lock = {
-    _porque: 'Arbrain pineado para la capa: lo que la capa adopta se lee SOLO de esta etiqueta firmada. Subir de versión es un CDC (skill de actualización, propuesta). El ancla no se edita para que algo pase: si su sha256 cambia, `pinea.mjs --comprueba` falla.',
+    _porque: 'Arbrain pineado para la capa: lo que la capa adopta se lee SOLO de esta etiqueta firmada. Subir de versión es un CDC (skill `actualizar-capa`). El ancla no se edita para que algo pase: si su sha256 cambia, `pinea.mjs --comprueba` falla.',
     fuente: URL_FUENTE,
     espejo: fuente,
     etiqueta,
