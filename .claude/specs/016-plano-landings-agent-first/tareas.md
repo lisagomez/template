@@ -8,7 +8,7 @@
 
 - [x] **TAR-1 · Spec aprobada** por el laboratorio el 2026-11-11, con ocho dudas abiertas. Licencia de HyperFrames
       verificada el mismo día (Apache-2.0).
-- [ ] **TAR-2 · PRP-015, plan y tareas aprobados** por el laboratorio.
+- [x] **TAR-2 · PRP-015, plan y tareas aprobados** por el laboratorio el 2026-11-12.
 
 ## Fase 1 — Sesión, roles con efecto y revisión guardada
 

@@ -1,6 +1,6 @@
 # PRP-015: Plano — landings y su video, agent-first
 
-> **Estado**: PENDIENTE
+> **Estado**: **APROBADO** por el laboratorio el 2026-11-12. En ejecución con el bucle agéntico, fase 1 primero.
 > **Fecha**: 2026-11-11
 > **Proyecto**: template · rama `landing/plano-spec` (sobre `main` @ c02a210, con el PRP-014 ya mergeado en #300)
 > **Spec**: `.claude/specs/016-plano-landings-agent-first/spec.md`, aprobada por el laboratorio el 2026-11-11 con ocho

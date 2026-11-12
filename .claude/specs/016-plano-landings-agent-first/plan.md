@@ -7,7 +7,7 @@
 > Diagnóstico de forma: **LOOP por fases**, un solo ejecutor con el bucle agéntico. El grafo no aporta: cada fase usa lo
 > que deja la anterior (sesión → historial → marca → agente → imágenes → render → agente de video → MCP → publicación).
 >
-> **Estado: pendiente de aprobación del laboratorio.**
+> **Estado: aprobado** por el laboratorio el 2026-11-12, junto con el PRP-015 y las tareas.
 
 ## Módulos y requisitos que cubren
 
