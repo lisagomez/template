@@ -1,6 +1,7 @@
 /** Las llamadas del navegador a la ruta de la app. Un error llega con el motivo que dio el servidor. */
 import type {
-  Dominio, LandingCreada, Panel, Pedido, PedidoNuevo, PedidoPlantilla, PedidoPublicar, PreviaPublicacion, Publicacion, RespuestaContactos, RespuestaPublicacion, ResultadoPublicar,
+  CambioAcceso, Dominio, LandingCreada, MiAcceso, Panel, Pedido, PedidoNuevo, PedidoPlantilla, PedidoPublicar, PreviaPublicacion, Publicacion, RespuestaAcceso, RespuestaContactos,
+  RespuestaPublicacion, ResultadoPublicar,
 } from './tipos';
 
 async function pide<T>(ruta: string, init?: RequestInit): Promise<T> {
@@ -57,3 +58,8 @@ export async function publicaLanding(inquilino: string, landing: string, p: Pedi
   if (r.ok && cuerpo?.url && cuerpo.publicacion) return { ok: true, url: cuerpo.url, publicacion: cuerpo.publicacion };
   return { ok: false, error: cuerpo?.error ?? 'No se pudo publicar.', motivos: cuerpo?.motivos ?? [] };
 }
+
+export const leeMiAcceso = () => pide<MiAcceso>('/api/landing-pages/acceso');
+export const reclamaLaboratorio = () => pide<MiAcceso>('/api/landing-pages/acceso/reclama', envio({}));
+export const leeAcceso = (inquilino: string) => pide<RespuestaAcceso>(`/api/landing-pages/acceso/${inquilino}`);
+export const cambiaAcceso = (inquilino: string, c: CambioAcceso) => pide<RespuestaAcceso>(`/api/landing-pages/acceso/${inquilino}`, envio(c));

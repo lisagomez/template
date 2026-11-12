@@ -79,7 +79,8 @@ export function PanelRevision({ vista }: { vista: VistaEditor }) {
   const r = vista.revision;
   const ocupado = tarea !== null || guardado.estado === 'guardando' || guardado.estado === 'conflicto';
   const faltanTextos = vista.porConfirmar.ranuras.length;
-  const aprobable = r?.veredicto === 'aprobado' && !vista.aprobacion?.vigente && faltanTextos === 0;
+  const puedeAprobar = vista.permisos.includes('aprueba');
+  const aprobable = puedeAprobar && r?.veredicto === 'aprobado' && !vista.aprobacion?.vigente && faltanTextos === 0;
   return (
     <section className="space-y-3 rounded-lg border border-border p-3" data-prueba="panel-revision">
       <h2 className="font-semibold">Revisión y aprobación</h2>
@@ -92,6 +93,7 @@ export function PanelRevision({ vista }: { vista: VistaEditor }) {
       {r && r.hallazgos.length ? <Hallazgos vista={vista} hallazgos={r.hallazgos} /> : null}
       <PorConfirmar vista={vista} />
       {r?.veredicto === 'aprobado' && faltanTextos ? <p className="text-xs text-aviso-texto" data-prueba="faltan-textos">Faltan {faltanTextos} texto(s) por escribir: se aprueba cuando estén escritos.</p> : null}
+      {puedeAprobar ? null : <p className="text-xs text-muted-foreground" data-prueba="sin-permiso-aprobar">Aprobar lo hace quien tiene ese permiso en {vista.negocio}. Lo da el laboratorio.</p>}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" disabled={ocupado} onClick={() => { void revisa(); }} data-prueba="revisar">
           {tarea === 'revisando' ? 'Revisando en un navegador…' : r ? 'Revisar otra vez' : 'Revisar'}

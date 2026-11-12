@@ -209,3 +209,40 @@ export interface PedidoPublicar {
 export type ResultadoPublicar =
   | { readonly ok: true; readonly url: string; readonly publicacion: Publicacion }
   | { readonly ok: false; readonly error: string; readonly motivos: readonly string[] };
+
+/** Plano (spec 016): lo que una persona puede en un negocio además de ver y editar. */
+export type Permiso = 'aprueba' | 'publica' | 've_contactos';
+
+/** Quién soy y qué negocios veo. `hayLaboratorio: false` es el laboratorio vacío, que la primera persona reclama. */
+export interface MiAcceso {
+  readonly usuario: string;
+  readonly laboratorio: boolean;
+  readonly negocios: readonly { readonly slug: string; readonly nombre: string }[];
+  readonly hayLaboratorio: boolean | null;
+}
+
+export interface MiembroNegocio {
+  readonly usuario: string;
+  readonly rol: 'dueno' | 'editor';
+  readonly laboratorio: boolean;
+  readonly permisos: readonly Permiso[];
+}
+
+export interface MovimientoPermiso {
+  readonly usuario: string;
+  readonly permiso: Permiso;
+  readonly accion: 'otorga' | 'retira';
+  readonly por: string | null;
+  readonly cuando: string;
+}
+
+export interface RespuestaAcceso {
+  readonly negocio: string;
+  readonly yo: { readonly usuario: string; readonly laboratorio: boolean; readonly permisos: readonly Permiso[] };
+  readonly miembros: readonly MiembroNegocio[];
+  readonly bitacora: readonly MovimientoPermiso[];
+}
+
+export type CambioAcceso =
+  | { readonly accion: 'otorga' | 'retira'; readonly usuario: string; readonly permiso: Permiso }
+  | { readonly accion: 'agrega'; readonly usuario: string; readonly rol: 'dueno' | 'editor' };

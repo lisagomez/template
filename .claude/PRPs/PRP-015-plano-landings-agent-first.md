@@ -299,6 +299,29 @@ guardado con su versión y su huella. RF-1 a RF-6, RF-24 y RF-67.
 sin el permiso no se aprueba, no se publica ni se ven contactos; un reinicio de la galería conserva la revisión. Siembras
 sobre la migración (política abierta, permiso sin comprobar) en rojo.
 
+**Subtareas (mapeadas el 2026-11-12, al entrar):**
+- [x] Decisiones del laboratorio del 2026-11-12 (dos dudas de la spec): publicar lo puede tener alguien del cliente y lo
+      da solo el laboratorio; ver contactos lo puede tener el laboratorio solo si se lo da alguien del cliente.
+- [x] Contrato: filas de respaldo de `lp_permiso`, `lp_bitacora_permiso`, `lp_laboratorio` y `lp_revision`, y las
+      decisiones, en el §4 de `BUSINESS_LOGIC.md`.
+- [x] Migración `20261112100000_lp_plano_acceso.sql`: permisos por persona y negocio con reglas de quién da qué, bitácora
+      por disparador, la revisión que solo escribe el rol `lp_revisor` y que la aprobación exige con su huella, y los
+      permisos que cierran contactos, aprobar y publicar como **políticas restrictivas y disparadores con nombre propio**
+      (se suman a las del PRP-014 sin reescribirlas).
+- [x] Almacén: `accesos(negocio)`, `negociosDe(persona)` y `revisiones(negocio)` en archivo (mismas reglas, en
+      `.acceso.json`) y en Supabase (con la conexión del revisor aparte).
+- [x] Firma de la persona entre la app y la galería (`./sesion`): HMAC con la llave `LANDING_GALERIA_LLAVE` o la que crea
+      la galería del laboratorio, atada al método y la ruta, un minuto.
+- [x] Galería: 401 sin firma; 404 a lo de otro negocio; 403 con quién lo da sin `aprueba`, `publica` o `ve_contactos`;
+      autor = la persona; panel solo con sus negocios; la revisión guardada en el almacén; el laboratorio vacío se reclama.
+- [x] App: `/landing-pages` y `/api/landing-pages` tras la sesión (proxy y `conSesion` al reenviar); «Personas y
+      permisos» por negocio; quien no es de ningún negocio ve su identificador o reclama el laboratorio vacío; aprobar solo
+      se ofrece con el permiso.
+- [ ] `npm run validate` completo.
+
+**Lo que esta fase no hace:** la galería propia del trío en `127.0.0.1:4780` (la mesa del laboratorio, sin cuentas)
+sigue igual: Plano es la app. Abrir la base real con estas migraciones sigue siendo el gate humano de la decisión 10.
+
 ### Fase 2: Historial, comparación y comentarios
 **Objetivo**: pantalla de historial con fecha, autor (persona o agente) y veredicto; comparar dos versiones con `compara`;
 volver a una sin borrar las intermedias; comentarios por sección que ven el laboratorio y el cliente y que solo cierra
@@ -390,6 +413,19 @@ lo aprobado; una página con formulario y aviso sin vigencia no se publica.
 - **Aplicar en**: todo paquete que entre a una ruta con datos de un cliente: buscar telemetría antes de adoptarlo.
 
 ---
+
+### 2026-11-12: una regla nueva sobre una tabla vieja se suma, no se reescribe
+- **Error evitado**: las migraciones se aplican a mano y se repiten. Reescribir la política «miembro: ver» de los
+  contactos en la migración nueva se deshacía al volver a aplicar la del PRP-014 (que hace `drop policy` y la recrea).
+- **Fix**: los permisos nuevos son políticas `as restrictive` con nombre propio y disparadores aparte
+  (`lp_aprobacion_revisada`, `lp_*_exige_publica`). Las de antes siguen intactas y la regla nueva se suma.
+- **Aplicar en**: toda migración que endurezca una tabla de otra fase.
+
+### 2026-11-12: una siembra que no compila no prueba nada
+- **Error**: dos siembras de `acceso-base.ts` buscaban un texto con un salto de línea distinto o dejaban un paréntesis de
+  más; la prueba cayó por sintaxis, no por la garantía.
+- **Fix**: cada siembra exige primero encontrar su texto en la migración y la prueba dice cuál garantía no cayó.
+- **Aplicar en**: siembras sobre SQL.
 
 ## Gotchas
 

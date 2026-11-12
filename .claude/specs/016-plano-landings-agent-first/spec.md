@@ -18,7 +18,7 @@
 >
 > El cómo va en el PRP-015, que hará de `plan.md`.
 >
-> **Estado: aprobada** por el laboratorio el 2026-11-11, con ocho dudas abiertas. El plan es el PRP-015.
+> **Estado: aprobada** por el laboratorio el 2026-11-11, con ocho dudas abiertas; dos se resolvieron el 2026-11-12. El plan es el PRP-015.
 
 ## Contexto y objetivo
 
@@ -329,9 +329,11 @@ Lo que los mitiga:
 - [NECESITA ACLARACIÓN] ¿Cuánto puede tardar, como máximo, un borrador revisado desde que se entrega el brief?
 - [NECESITA ACLARACIÓN] El video: ¿cuál es su duración máxima y su peso, y lleva audio? Si lleva música, ¿de qué
   biblioteca, con qué derechos?
-- [NECESITA ACLARACIÓN] ¿El rol que publica (RF-5) lo puede tener alguien del cliente, o solo el laboratorio?
-- [NECESITA ACLARACIÓN] ¿Quién ve los datos de los visitantes (RF-67): solo el cliente, o también el laboratorio para
-  dar soporte?
+- **Resuelta el 2026-11-12**: el permiso de publicar (RF-5) lo puede tener alguien del cliente. Lo da solo el
+  laboratorio.
+- **Resuelta el 2026-11-12**: los datos de los visitantes (RF-67) los ven las personas del cliente con el permiso, y
+  también el laboratorio para dar soporte, pero solo si se lo da alguien del cliente que ya lo tiene. Cada alta y baja
+  queda en la bitácora: quién, a quién y cuándo.
 - [NECESITA ACLARACIÓN] Las imágenes con personas: ¿el cliente declara al subirlas que tiene su consentimiento? El
   laboratorio no marcó este daño, pero sin esa declaración la cara de alguien puede terminar en una landing y en un
   video.

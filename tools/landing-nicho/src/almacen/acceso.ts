@@ -110,7 +110,8 @@ export function accesosArchivo(a: ArchivoDeAcceso, inquilino: string, reloj: () 
       })), inquilino);
     },
     async bitacora(): Promise<MovimientoDePermiso[]> {
-      return a.lee().bitacora.filter((b) => b.inquilino === inquilino).reverse().map(({ inquilino: _, ...b }) => b);
+      return a.lee().bitacora.filter((b) => b.inquilino === inquilino).reverse()
+        .map((b) => ({ usuario: b.usuario, permiso: b.permiso, accion: b.accion, por: b.por, cuando: b.cuando }));
     },
   };
 }

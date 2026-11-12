@@ -102,13 +102,11 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
   const revisionDe = async (c: Caso, numero: number): Promise<Revision | null> =>
     (await o.almacen.revisiones(c.negocio.slug).lee(c.id)).filter((r) => r.version === numero).at(-1) ?? null;
 
-  const vista = async (c: Caso, h: readonly Version[] = c.h) => ({
-    ...vistaEditor(c.landing, h, c.negocio, {
-      biblioteca: await o.almacen.biblioteca(c.negocio.slug).lista(),
-      aprobaciones: await o.almacen.aprobaciones(c.negocio.slug).lee(c.id),
-      revision: await revisionDe(c, h[h.length - 1]!.numero),
-      reescritura: o.reescritor?.lee(c.id) ?? null,
-    }),
+  const vista = async (c: Caso, h: readonly Version[] = c.h) => vistaEditor(c.landing, h, c.negocio, {
+    biblioteca: await o.almacen.biblioteca(c.negocio.slug).lista(),
+    aprobaciones: await o.almacen.aprobaciones(c.negocio.slug).lee(c.id),
+    revision: await revisionDe(c, h[h.length - 1]!.numero),
+    reescritura: o.reescritor?.lee(c.id) ?? null,
     permisos: c.acceso.permisos,
   });
 

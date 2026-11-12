@@ -90,8 +90,18 @@ deja sus datos.
   recibe certificado ni páginas hasta verificarse por su TXT) y `lp_publicacion` (qué versión y qué huella salió en qué
   dominio y ruta, con las promesas confirmadas, quién, cuándo y cómo se retiró; una sola activa por ruta y nada se
   borra). Solo escribe el publicador, con el rol dedicado `lp_publicador`, después de volver a juzgar el paquete.
+- Plano (spec 016, PRP-015 fase 1; `supabase/migrations/20261112100000_lp_plano_acceso.sql`): `lp_permiso` (qué puede
+  cada persona en cada negocio además de ver y editar: aprobar, publicar o ver contactos), `lp_bitacora_permiso` (cada
+  alta y baja de un permiso: quién, a quién, cuál y cuándo; no se borra), `lp_laboratorio` (quién es del laboratorio;
+  alta del operador con SQL), `lp_revision` (cada veredicto del Supervisor con la versión y la huella que juzgó; lo
+  escribe solo el revisor, con el rol dedicado `lp_revisor`) y `lp_version.agente` (una versión la hace una persona o un
+  agente, nunca los dos; la llena la fase 8). **Decisiones del laboratorio del 2026-11-12:** aprobar y publicar los da
+  solo el laboratorio, y los puede dar a alguien del cliente; ver contactos lo da el laboratorio o quien ya lo tiene, y
+  el laboratorio lo puede tener para dar soporte solo si se lo da alguien del cliente.
 
-En el laboratorio, lo mismo vive en archivos locales sin versionar, junto a los datos de la herramienta.
+En el laboratorio, lo mismo vive en archivos locales sin versionar, junto a los datos de la herramienta. Quién puede qué
+vive en `.acceso.json`, con las mismas reglas que la base; mientras no tenga a nadie del laboratorio, la primera persona
+con sesión puede quedarse como laboratorio (con Supabase eso no existe).
 
 ### Respaldo — qué pierde ESTE producto si arde el servidor
 
@@ -114,9 +124,13 @@ Sin pérdida → no se respalda · Con trabajo → respaldo normal · **No** →
 | `lp_dominio` (los dominios de cada negocio y su verificación; fila agregada el 2026-11-10) | Sí, con trabajo: se vuelven a dar de alta y a verificar por su TXT | Media | La misma fila de Supabase |
 | Archivos publicados (la foto de cada dominio) y certificados | Sí: la foto se rehace de las versiones publicadas y su huella; Caddy vuelve a emitir los certificados | — | **No se respalda** |
 | `lp_borrado` y `lp_bitacora_contactos` (constancias sin datos personales; fila agregada el 2026-11-10) | **No.** Son la prueba de que se borró y de quién exportó | **Crítica** | La misma fila de Supabase. Sí entran al archivo legal: no llevan datos personales |
+| `lp_bitacora_permiso` (quién dio o quitó qué permiso; fila agregada el 2026-11-12, con la fase 1 de Plano) | **No.** Es la constancia de quién abrió el acceso a datos personales y a publicar | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor. Sin datos personales: entra al archivo legal |
+| `lp_permiso` y `lp_laboratorio` (fila agregada el 2026-11-12) | Sí, con trabajo: el laboratorio vuelve a dar los permisos, guiado por la bitácora | Media | La misma fila de Supabase |
+| `lp_revision` (el veredicto del Supervisor de cada versión con su huella; fila agregada el 2026-11-12) | **No del todo.** El render es determinista, pero las reglas cambian: el veredicto con que se aprobó una huella es constancia, y la base exige uno aprobado para aprobar | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor |
 | Corpus del negocio (marca, promesas, nichos, funnel) | Sí: está en git | Baja | git |
 | Paquetes renderizados | Sí: el render es determinista y la misma especificación da la misma huella | — | **No se respalda**: se rehace de la versión |
 | Almacén, volumen y gasto del laboratorio | Sí: páginas ficticias y de Turno 25 que se regeneran | — | **No se respalda**: es laboratorio y no vive en el servidor |
+| Permisos y revisiones del laboratorio (`.acceso.json` y `revisiones.jsonl`, archivos locales) | Sí: personas y páginas de prueba | — | **No se respalda**: es laboratorio |
 | Contactos del laboratorio (archivo local) | No hace falta: son contactos de PRUEBA con correos `.invalid` | — | **No se respalda**. La retención de 12 meses corre igual |
 
 **Antes de construirse, no después:**
@@ -176,7 +190,7 @@ Ya medido en laboratorio, con marcas ficticias y Turno 25:
 | **Salida del perímetro** | Al modelo (OpenRouter, clase `redaccion-de-marketing`) llegan la marca, el nicho, la etapa, las promesas y las ranuras que debe llenar. Nada de terceros: los contactos de la fase 8 nunca van al modelo. Ese proveedor recibe esos textos: es decisión de flujo de datos, no de precio. |
 | **Acciones irreversibles** | **Publicar** en un dominio (fase 9, gate humano): despublicar retira la página, pero lo que un visitante ya leyó no se retira. **Guardar un envío del formulario** (fase 8, tras firma). **Emitir un certificado** para un dominio: solo para dominios registrados. Aprobar no publica, y nada de esto existe todavía. |
 | **Vía de apelación humana** | Volver a cualquier versión y despublicar. Editar revoca la aprobación. Con la fase 8, el visitante pide que se borre su contacto y revoca su consentimiento por la vía que dice el aviso de privacidad. El negocio corrige su lista de promesas, y una página con una promesa que ya no está en la lista se rechaza en la siguiente revisión. |
-| **Aislamiento de datos** | RLS por membresía al negocio en toda tabla `lp_*`, sin ninguna política para `anon` y sin `service_role` en ninguna superficie (C7). Los ayudantes de pertenencia viven en un esquema privado que la API no expone, y la base pone el autor y rechaza la página de otro negocio. Lo prueba un Postgres efímero actuando como cada rol. El formulario público (fase 8) escribirá con un rol dedicado sin bypass de RLS, y las páginas publicadas son archivos estáticos que no leen la base. El laboratorio solo atiende en 127.0.0.1 y rechaza otro origen. |
+| **Aislamiento de datos** | RLS por membresía al negocio en toda tabla `lp_*`, sin ninguna política para `anon` y sin `service_role` en ninguna superficie (C7). Los ayudantes de pertenencia viven en un esquema privado que la API no expone, y la base pone el autor y rechaza la página de otro negocio. Lo prueba un Postgres efímero actuando como cada rol. El formulario público (fase 8) escribirá con un rol dedicado sin bypass de RLS, y las páginas publicadas son archivos estáticos que no leen la base. El laboratorio solo atiende en 127.0.0.1 y rechaza otro origen. **Desde el 2026-11-12 (Plano):** ser miembro deja ver y editar; ver los contactos, aprobar y publicar piden cada uno su permiso por negocio, también en la base, y la galería solo atiende a la persona que la app firmó con su sesión. |
 
 ## 7. Especificación Técnica (Para el Agente)
 

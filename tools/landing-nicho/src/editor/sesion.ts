@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { DISENOS, FIGURAS, type Ajustes, type Bloque, type Especificacion, type Inquilino } from '../contratos.js';
 import { POR_CONFIRMAR, claimsDe } from '../generador.js';
-import type { Aprobacion, BloqueGuardado, Landing } from '../almacen/puerto.js';
+import type { Aprobacion, BloqueGuardado, Landing, Permiso } from '../almacen/puerto.js';
 import { porConfirmarDe, type PorConfirmar, type Revision } from './revision.js';
 import { esGuardable } from './biblioteca.js';
 import { esReescribible, type TrabajoReescritura } from './reescritura.js';
@@ -84,6 +84,8 @@ export interface VistaEditor {
   readonly aprobacion: (Aprobacion & { readonly vigente: boolean }) | null;
   /** La reescritura con IA pedida al trío para esta landing, si hay una. `vigente` si la página no cambió desde que se pidió. */
   readonly reescritura: (TrabajoReescritura & { readonly vigente: boolean }) | null;
+  /** Lo que la persona puede en este negocio además de editar (spec 016): sin `aprueba`, la pantalla no ofrece aprobar. */
+  readonly permisos: readonly Permiso[];
   readonly catalogo: {
     readonly disenos: readonly string[];
     readonly agregables: readonly { readonly tipo: string; readonly nombre: string }[];
@@ -115,10 +117,11 @@ export interface ExtraVista {
   readonly aprobaciones?: readonly Aprobacion[];
   readonly revision?: Revision | null;
   readonly reescritura?: TrabajoReescritura | null;
+  readonly permisos?: readonly Permiso[];
 }
 
 export function vistaEditor(landing: Landing, historial: readonly Version[], inquilino: Inquilino, extra: ExtraVista = {}): VistaEditor {
-  const { biblioteca = [], aprobaciones = [], revision = null, reescritura = null } = extra;
+  const { biblioteca = [], aprobaciones = [], revision = null, reescritura = null, permisos = [] } = extra;
   const ultimaAprobacion = aprobaciones[aprobaciones.length - 1];
   const v = ultima(historial);
   const spec = v.especificacion;
@@ -137,6 +140,7 @@ export function vistaEditor(landing: Landing, historial: readonly Version[], inq
     porConfirmar: porConfirmarDe(spec),
     aprobacion: ultimaAprobacion ? { ...ultimaAprobacion, vigente: ultimaAprobacion.version === v.numero } : null,
     reescritura: reescritura ? { ...reescritura, vigente: reescritura.version === v.numero } : null,
+    permisos,
     catalogo: { disenos: DISENOS, agregables: AGREGABLES.map((t) => ({ tipo: t, nombre: NOMBRES_DE_BLOQUE[t] })), figuras: FIGURAS, porConfirmar: POR_CONFIRMAR },
   };
 }

@@ -87,7 +87,7 @@ async function galeria(o: { raiz?: string; carpeta?: string; quien?: Quien } = {
   return { almacen, raiz, carpeta, l, s, post, base, cierra: () => new Promise<void>((ok) => { srv.close(() => { ok(); }); }) };
 }
 
-const vista = async (r: Response) => { assert.equal(r.status, 200, await r.clone().text()); return (await r.json()) as VistaEditor & { readonly permisos: readonly string[] }; };
+const vista = async (r: Response) => { assert.equal(r.status, 200, await r.clone().text()); return (await r.json()) as VistaEditor; };
 
 test('no se aprueba sin revisión; se aprueba la huella revisada; editar deja la aprobación revocada', async () => {
   const g = await galeria();

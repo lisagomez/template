@@ -132,7 +132,7 @@ async function rotas(db: PGlite): Promise<string[]> {
   const cuantos = async (u: string) => Number((await comoRol(db, 'authenticated', u, (tx) => tx.query<{ n: number }>('select count(*)::int as n from lp_contacto'))).rows[0]?.n);
   exige('sin el permiso no se ven contactos', (await cuantos(BETO)) === 0);
   exige('con el permiso, sí', (await cuantos(ANA)) === 1);
-  exige('sin el permiso no se exportan', (await falla(rpc(db, 'authenticated', BETO).rpc('lp_exporta_contactos', { p_inquilino: A }).then((r) => { if (r.error) throw r.error; }))) !== 'paso');
+  exige('sin el permiso no se exportan', (await falla(Promise.resolve(rpc(db, 'authenticated', BETO).rpc('lp_exporta_contactos', { p_inquilino: A })).then((r) => { if (r.error) throw r.error; }))) !== 'paso');
   const borra = await comoRol(db, 'authenticated', BETO, (tx) => tx.query(`delete from lp_contacto where inquilino = '${A}'`));
   exige('sin el permiso no se borran', (borra.affectedRows ?? 0) === 0);
 

@@ -280,7 +280,7 @@
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
    "ubicacion": "src/features/landing-pages", "responsable": "dep-sw",
    "origen": ["docs/goals/landing-nicho.md", ".claude/PRPs/PRP-014-editor-visual-landings.md"],
-   "cubre": ["src/features/landing-pages", "supabase/migrations/20261109100000_lp_landings.sql", "supabase/migrations/20261109200000_lp_bloques.sql", "supabase/migrations/20261109300000_lp_aprobaciones.sql", "supabase/migrations/20261110100000_lp_contactos.sql", "supabase/migrations/20261110200000_lp_publicacion.sql"]
+   "cubre": ["src/features/landing-pages", "supabase/migrations/20261109100000_lp_landings.sql", "supabase/migrations/20261109200000_lp_bloques.sql", "supabase/migrations/20261109300000_lp_aprobaciones.sql", "supabase/migrations/20261110100000_lp_contactos.sql", "supabase/migrations/20261110200000_lp_publicacion.sql", "supabase/migrations/20261112100000_lp_plano_acceso.sql"]
   },
   {
    "id": "TPL-sala-a2a",

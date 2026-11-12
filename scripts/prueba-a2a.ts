@@ -201,6 +201,11 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   '/api/landing-pages/publicacion/[inquilino]/dominios/[dominio]/verifica',
   '/api/landing-pages/publicacion/[inquilino]/[id]',
   '/api/landing-pages/publicacion/[inquilino]/[id]/previa',
+  // Plano (spec 016, fase 1): quién soy, el laboratorio vacío que se reclama y las personas de un negocio con sus
+  // permisos. Mismo reenvío con la sesión de la persona; fila en docs/REVISION-rutas-publicas.md.
+  '/api/landing-pages/acceso',
+  '/api/landing-pages/acceso/reclama',
+  '/api/landing-pages/acceso/[inquilino]',
   // Recepción (goal capa-arbrain, producto sintético). RF-20: misma app y mismo puerto. Solo LEE: devuelve la lectura
   // de solo conteos que declara la composición (enteros por clave y enlaces sin consulta), validada con `validaResumen`
   // de la capa antes de salir; ningún texto. Sin sesión en el laboratorio; en la realidad la lee el job del VPS con un
