@@ -36,7 +36,7 @@
 
 - [x] **TAR-9 · Escala de espacios en la marca** y colores para texto filtrados por contraste 4,5:1.
 - [x] **TAR-10 · Chequeo `lo_prohibido`** con sus siembras, y su propuesta de CDC con el diff y la capa A.
-- [ ] **TAR-11 · Firma del CDC** por el laboratorio.
+- [x] **TAR-11 · Firma del CDC** por el laboratorio el 2026-11-12 (lisagomez, capa A basta).
 
 ## Fase 4 — Agent-first, del brief al borrador revisado
 

@@ -370,9 +370,13 @@ un chequeo sin modelo no las juzga. El chequeo juzga lo literal: `voz.nuncaUsa` 
       laboratorio sin cambio de veredicto.
 - [x] La ficha: migración `20261112300000_lp_plano_ficha.sql`, `ficha(negocio)` en archivo y en Supabase, la pantalla
       «Marca» y `revisorConFicha` para que el Supervisor del editor y el de la publicación lean la ficha.
-- [x] Propuesta de CDC: `docs/goals/plano-propuestas/cdc-chequeo-lo-prohibido.md`.
+- [x] Propuesta de CDC, redactada fuera del registro y enseñada con su diff.
 - [x] `npm run validate` completo: 37/37 (2 912 pruebas), sobre `ae7015f`.
-- [ ] **Firma del CDC** por el laboratorio (TAR-11), con el diff a la vista.
+- [x] **Firma del CDC** por el laboratorio (TAR-11) el 2026-11-12, con el diff a la vista: **lisagomez**, capa A basta.
+      La entrada está en `.claude/gobernanza/BITACORA-CDC.md` y la propuesta se borró.
+
+**✅ Fase 3 cerrada el 2026-11-12.** Queda una decisión del laboratorio, sin prisa: encender en Turno 25 la escala de
+espacios de sus tokens.
 
 ### Fase 4: Agent-first, del brief al borrador revisado
 **Objetivo**: formulario de brief estructurado → pedido y contexto del trío, sin modelo nuevo; sin marca definida no se
