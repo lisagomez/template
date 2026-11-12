@@ -2,13 +2,14 @@
 
 /**
  * La barra del editor: volver, deshacer y rehacer, el diseño, celular o escritorio, y si lo último se guardó. Todo
- * se guarda solo; si otra pestaña guardó encima, aquí se pide recargar antes de seguir.
+ * se guarda solo; si otra persona o pestaña guardó encima, aquí se ve qué cambió y se sigue desde ahí (Plano, RF-21).
  */
 import Link from 'next/link';
 import { Button } from '@/shared/components/ui/button';
 import { cn } from '@/shared/utils/cn';
 import { DISENOS } from '../../services/disenos';
-import type { VistaEditor } from '../../services/editor';
+import { nombreDeAutor, type VistaEditor } from '../../services/editor';
+import { Diferencias } from './diferencias';
 import type { Diseno } from '../../services/tipos';
 import { useEditor, type Dispositivo } from '../../store/editor';
 
@@ -16,11 +17,21 @@ function Estado({ vista }: { vista: VistaEditor }) {
   const { guardado, abre, inquilino, id } = useEditor();
   if (guardado.estado === 'guardando') return <span data-prueba="estado-guardado" data-estado="guardando" className="text-sm text-muted-foreground">Guardando…</span>;
   if (guardado.estado === 'conflicto') {
+    // RF-21: lo de quien guardó primero no se pisa; se enseña qué cambió y se sigue desde ahí, ya revisado.
+    const c = guardado.cambios;
     return (
-      <span data-prueba="estado-guardado" data-estado="conflicto" role="alert" className="flex items-center gap-2 text-sm text-peligro-texto">
-        {guardado.mensaje}
-        <Button size="sm" variant="outline" onClick={() => { if (inquilino && id) void abre(inquilino, id); }}>Cargar la versión actual</Button>
-      </span>
+      <div data-prueba="estado-guardado" data-estado="conflicto" role="alert" className="max-w-xl space-y-2 text-sm text-peligro-texto">
+        <p>{guardado.mensaje}</p>
+        {c ? (
+          <details open className="rounded-md border border-border bg-background p-2 text-foreground" data-prueba="cambios-del-otro">
+            <summary className="cursor-pointer">Qué cambió {nombreDeAutor(c.b.autor, vista.yo)} en la versión {c.b.numero}</summary>
+            <Diferencias c={c} />
+          </details>
+        ) : null}
+        <Button size="sm" variant="outline" onClick={() => { if (inquilino && id) void abre(inquilino, id); }} data-prueba="sigue-tras-conflicto">
+          {c ? `Ya lo revisé: seguir desde la versión ${c.b.numero}` : 'Cargar la versión actual'}
+        </Button>
+      </div>
     );
   }
   return <span data-prueba="estado-guardado" data-estado="guardado" className="text-sm text-muted-foreground">Guardado · versión {vista.version.numero}</span>;

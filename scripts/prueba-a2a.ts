@@ -206,6 +206,11 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   '/api/landing-pages/acceso',
   '/api/landing-pages/acceso/reclama',
   '/api/landing-pages/acceso/[inquilino]',
+  // Plano (spec 016, fase 2): dejar y cerrar un comentario por sección, y comparar dos versiones. Mismo reenvío con la
+  // sesión de la persona; fila en docs/REVISION-rutas-publicas.md.
+  '/api/landing-pages/editor/[inquilino]/[id]/comentarios',
+  '/api/landing-pages/editor/[inquilino]/[id]/comentarios/[comentario]/cierre',
+  '/api/landing-pages/editor/[inquilino]/[id]/compara/[a]/[b]',
   // Recepción (goal capa-arbrain, producto sintético). RF-20: misma app y mismo puerto. Solo LEE: devuelve la lectura
   // de solo conteos que declara la composición (enteros por clave y enlaces sin consulta), validada con `validaResumen`
   // de la capa antes de salir; ningún texto. Sin sesión en el laboratorio; en la realidad la lee el job del VPS con un

@@ -333,6 +333,22 @@ de nuevo. RF-21, RF-22 y RF-25 a RF-28.
 **Validación**: recorrido de Playwright con dos pestañas y dos personas; un agente que intenta cerrar un comentario
 recibe un rechazo.
 
+**Subtareas (mapeadas el 2026-11-12, al entrar):** el núcleo ya tenía `compara`, `vuelveA` y la aprobación que se
+revoca al editar (RF-22); faltaba todo en pantalla, el conflicto explicado y los comentarios.
+- [x] Núcleo: `historialDe` (todas las versiones, con veredicto y aprobación) y `comparaVersiones` (secciones y textos con
+      su nombre y su campo). El conflicto trae la versión base para explicarlo.
+- [x] Migración `20261112200000_lp_plano_comentarios.sql`: el comentario lo ven los miembros de la landing, la base firma
+      a quien lo dejó, el texto no se edita y solo una persona lo cierra (disparador y restricción: dos defensas).
+- [x] Almacén: `comentarios(negocio)` en archivo y en Supabase.
+- [x] Galería: comentar, cerrar (403 a un agente), comparar dos versiones y el 409 con `cambios`.
+- [x] App: historial con «Volver a esta» y «Comparar»; comentarios por sección; el conflicto enseña qué cambió quien
+      guardó primero y se sigue desde ahí. Contrato, rutas e inventario al día.
+- [ ] `npm run validate` completo.
+
+**Lo que esta fase no prueba en el navegador:** el recorrido de dos personas con dos cuentas reales. Las dos personas y
+el agente se prueban en la galería con un servidor HTTP de verdad (`pruebas/historial.ts`); el recorrido con cuentas lo
+hace el laboratorio, o una prueba de Playwright cuando haya cuentas de prueba.
+
 ### Fase 3: Marca completa y lo prohibido — CDC
 **Objetivo**: escala de espacios en la marca (hoy solo existe como ajuste de bloque); el editor ofrece solo las
 combinaciones de color que alcanzan 4,5:1 para texto; la lista de lo prohibido del cliente se edita en su ficha y la
@@ -429,6 +445,19 @@ lo aprobado; una página con formulario y aviso sin vigencia no se publica.
   más; la prueba cayó por sintaxis, no por la garantía.
 - **Fix**: cada siembra exige primero encontrar su texto en la migración y la prueba dice cuál garantía no cayó.
 - **Aplicar en**: siembras sobre SQL.
+
+### 2026-11-12: con dos defensas, una siembra tiene que quitar las dos
+- **Error**: la siembra que quitaba el chequeo «solo una persona cierra» no cayó: la restricción de la tabla (quién cerró y
+  cuándo, los dos o ninguno) seguía rechazando el cierre sin persona.
+- **Fix**: las siembras aceptan varios cambios; esa quita el disparador y la restricción. Que cada defensa sola no rompa la
+  garantía es bueno; la siembra prueba que la garantía depende de ellas.
+- **Aplicar en**: toda garantía con defensa en profundidad.
+
+### 2026-11-12: SQL con `$$` dentro de un comando de shell
+- **Error**: un comando con un heredoc de Python que llevaba SQL con `$$` y comillas invertidas no lo pudo analizar el
+  chequeo de seguridad del entorno y no se ejecutó.
+- **Fix**: el código largo va a un archivo con la herramienta de escribir y se ejecuta aparte.
+- **Aplicar en**: cualquier edición que mueva bloques de SQL o de plantillas.
 
 ## Gotchas
 

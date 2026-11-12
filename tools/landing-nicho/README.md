@@ -32,6 +32,10 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
   guarda con su versión y su huella (`revisiones(negocio)`): un reinicio no lo pierde. La app firma para la galería quién
   es la persona (`./sesion`, un minuto, atado al método y la ruta) y la galería responde 401 sin firma, 404 a lo de otro
   negocio y 403 sin el permiso.
+- **Historial, comparación y comentarios** (Plano, fase 2). El historial entero, con el veredicto del Supervisor y la
+  aprobación de cada versión; dos versiones comparadas con los nombres de las secciones y los campos (`comparaVersiones`);
+  si dos personas guardan sobre la misma versión, la segunda recibe qué cambió la primera (409 con `cambios`) y la revisa
+  antes de seguir. Comentarios por sección de una versión (`comentarios(negocio)`), que cierra solo una persona.
 - **Tiene pantalla de edición** en el panel (`/landing-pages/editor/<negocio>/<landing>`, «Editar» en cada card). La página
   real se ve en un marco sin scripts, dibujada a su ancho de escritorio o de celular y escalada. Un clic elige la sección,
   se arrastra para reordenar y se agrega de la biblioteca. Cada cambio se guarda solo como versión, con deshacer y rehacer,
@@ -172,7 +176,9 @@ Los ajustes de diseño del editor se miden igual en `evidencia/ajustes-navegador
 compactos; 40 de 40 aprobadas el 2026-11-09).
 Quién puede qué se prueba en `pruebas/acceso.ts` (archivo, firma y la galería entera) y `pruebas/acceso-base.ts` (todas las
 migraciones `lp_` en PGlite, dos clientes sintéticos con cada rol y nueve siembras sobre la migración), con el mismo
-escenario para los dos almacenes (`pruebas/_acceso.ts`). La revisión que sobrevive al reinicio, en `pruebas/revision.ts`.
+escenario para los dos almacenes (`pruebas/_acceso.ts`). La revisión que sobrevive al reinicio, en `pruebas/revision.ts`. Historial, comparación, conflicto de dos personas y
+comentarios en la galería, en `pruebas/historial.ts`; los comentarios en la base, con cuatro siembras, en
+`pruebas/comentarios-base.ts`.
 El almacén se prueba en `pruebas/almacen.ts`: el mismo contrato en archivo y en Supabase, y el RLS actuando como cada rol en un
 Postgres efímero (PGlite) con la migración aplicada dos veces. Las rutas del editor, en `pruebas/editor-laboratorio.ts`, con
 un servidor HTTP en proceso. El recorrido completo en Chromium, con la app y la galería encendidas, está en

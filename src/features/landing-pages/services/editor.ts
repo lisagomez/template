@@ -2,14 +2,17 @@
  * Las llamadas del editor visual a la ruta de la app. Los tipos son los del núcleo del editor (`tools/landing-nicho`):
  * solo tipos, nada de su código entra al navegador.
  */
-import type { Accion, VistaEditor } from '../../../../tools/landing-nicho/dist/editor/index.js';
+import type { Accion, Comparacion, VistaEditor } from '../../../../tools/landing-nicho/dist/editor/index.js';
 
-export type { Accion, AccionLibre, HallazgoUbicado, Parche, Ranura, Revision, TrabajoReescritura, VistaBloque, VistaEditor } from '../../../../tools/landing-nicho/dist/editor/index.js';
+export type {
+  Accion, AccionLibre, Comparacion, EntradaHistorial, HallazgoUbicado, Parche, Ranura, Revision, TrabajoReescritura, VistaBloque, VistaEditor,
+} from '../../../../tools/landing-nicho/dist/editor/index.js';
+export type ComentarioDeLanding = VistaEditor['comentarios'][number];
 export type { Bloque, ElementoLibre } from '../../../../tools/landing-nicho/dist/index.js';
 
 export type ResultadoGuardado =
   | { readonly ok: true; readonly vista: VistaEditor }
-  | { readonly ok: false; readonly tipo: 'conflicto' | 'rechazo' | 'error'; readonly mensaje: string };
+  | { readonly ok: false; readonly tipo: 'conflicto' | 'rechazo' | 'error'; readonly mensaje: string; readonly cambios?: Comparacion | null };
 
 const ruta = (inquilino: string, id: string) => `/api/landing-pages/editor/${inquilino}/${id}`;
 
@@ -27,10 +30,11 @@ export async function abreLanding(inquilino: string, id: string): Promise<VistaE
 async function postea(url: string, cuerpo: unknown, porDefecto: string): Promise<ResultadoGuardado> {
   try {
     const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) });
-    const c = (await r.json().catch(() => null)) as (VistaEditor & { error?: string }) | null;
+    const c = (await r.json().catch(() => null)) as (VistaEditor & { error?: string; cambios?: Comparacion | null }) | null;
     if (r.ok && c !== null) return { ok: true, vista: c };
     const tipo = r.status === 409 ? 'conflicto' : r.status === 422 ? 'rechazo' : 'error';
-    return { ok: false, tipo, mensaje: c?.error ?? porDefecto };
+    // RF-21: el conflicto trae qué cambió quien guardó primero, para revisarlo antes de seguir.
+    return { ok: false, tipo, mensaje: c?.error ?? porDefecto, cambios: c?.cambios ?? null };
   } catch {
     return { ok: false, tipo: 'error', mensaje: 'Sin conexión con la herramienta de landings.' };
   }
@@ -45,3 +49,26 @@ export const apruebaLanding = (inquilino: string, id: string, version: number) =
 /** Le pide al trío los textos de una sección; la propuesta llega después, en la vista. */
 export const reescribeSeccion = (inquilino: string, id: string, bloque: number) => postea(`${ruta(inquilino, id)}/reescritura`, { bloque }, 'No se pudo pedir la reescritura.');
 export const descartaReescritura = (inquilino: string, id: string) => postea(`${ruta(inquilino, id)}/reescritura`, { descarta: true }, 'No se pudo descartar la propuesta.');
+
+/** Un comentario en una sección de la versión actual (`null`: de la página entera). Lo ven el laboratorio y el cliente. */
+export const comentaSeccion = (inquilino: string, id: string, bloque: number | null, texto: string) => postea(`${ruta(inquilino, id)}/comentarios`, { bloque, texto }, 'No se pudo dejar el comentario.');
+/** Cerrarlo lo hace una persona: queda quién y cuándo. */
+export const cierraComentario = (inquilino: string, id: string, comentario: string) => postea(`${ruta(inquilino, id)}/comentarios/${comentario}/cierre`, {}, 'No se pudo cerrar el comentario.');
+
+/** Qué secciones y textos cambiaron de la versión `a` a la `b`. */
+export async function comparaVersiones(inquilino: string, id: string, a: number, b: number): Promise<Comparacion> {
+  const r = await fetch(`${ruta(inquilino, id)}/compara/${a}/${b}`, { cache: 'no-store' });
+  const c = (await r.json().catch(() => null)) as (Comparacion & { error?: string }) | null;
+  if (!r.ok || c === null) throw new Error(c?.error ?? 'No se pudieron comparar esas versiones.');
+  return c;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** Quién hizo algo, dicho para una persona: «Tú», el trío (un agente) o el identificador corto de otra persona. */
+export function nombreDeAutor(autor: string | null, yo: string | null): string {
+  if (autor === null) return 'un agente';
+  if (autor === yo) return 'Tú';
+  if (autor === 'trío') return 'el trío (agente)';
+  return UUID.test(autor) ? `${autor.slice(0, 8)}…` : autor;
+}
