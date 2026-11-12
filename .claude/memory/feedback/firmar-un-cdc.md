@@ -1,6 +1,6 @@
 # Firmar un CDC: lo que hace el agente y lo que no
 
-**Al día al:** 2026-11-03
+**Al día al:** 2026-11-12
 
 Aprendido el 2026-11-03, al firmar los CDC de #294 y #295. La firma la escribe el laboratorio y el agente prepara la
 propuesta fuera del registro; eso ya está en `.claude/rules/aprendizajes-gobernanza.md`. Aquí va lo que se sumó.
@@ -143,3 +143,17 @@ propuesta, el commit (mensaje neutro: «el CDC de la capa entra a la bitácora»
   y traer `main` a su rama; re-apuntar `~/bitacora-cdc.md` (`ln -sfn`) a la bitácora del worktree que se firma.
 - Tras anexar: `tail -n $(wc -l < propuesta) bitácora | cmp - propuesta`, `verify:gobernanza`, commit, validate, y solo
   entonces borrar la propuesta y su copia.
+
+**2026-11-12 (modo bypass, dos CDC encadenados, #302 y #303):** salió de corrido en el orden de arriba: firmar
+`actualizar-capa`, mergearla, traer `main` a la rama de `actualizar-a2a` y firmar esa. Lo nuevo:
+- **El simulacro también pasa la regla anti-fuga sobre la propuesta**, antes de pedir la firma: el grep de `T` seguida
+  de dígitos y el de hex de 64 (los de [validate-completo-antes-del-pr](../feedback/validate-completo-antes-del-pr.md)).
+  En `docs/goals` nadie la vigila; en la bitácora, `verify:gobernanza` sí. La de `actualizar-a2a` citaba el patrón de
+  fecha que la había tumbado el día anterior (una llave de cierre pegada a la `T` y a dos ceros) y, ya anexada, dio
+  rojo: hubo que cambiar una línea de la entrada firmada, con el visto bueno del laboratorio en el chat y constancia
+  en el commit.
+- **Leer el diff de la `description` contra lo que la propuesta dice de ella.** La de `actualizar-capa` decía «los
+  mismos disparadores» y se había caído «revisa Arbrain»; el laboratorio lo devolvió antes de firmar, y hubo que medir
+  de nuevo capa A, siembras y contexto.
+- **Una propuesta de otro día se re-mide antes de firmar**: contexto contra el `main` del día, capa A con sus siembras y,
+  si hay motor, una corrida en vivo. La firma va sobre las cifras del día, aunque solo se muevan 2 tokens.
