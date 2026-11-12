@@ -157,6 +157,8 @@ export function creaPublicacion(o: OpcionesPublicacion): PublicacionDeLaboratori
     // Con dominio, la ruta exige `/verifica`: dar de alta y verificar son los dos POST de `dominios`.
     const [, , esDominios, host, , id, esPrevia] = m;
     const cambia = req.method !== 'GET' && req.method !== 'HEAD';
+    // RF-15: publicar, despublicar o dar de alta un dominio lo hace una persona. Un agente recibe 403.
+    if (cambia && quien.agente) { responde(res, 403, { error: 'Publicar lo hace una persona.' }); return; }
     if (!(await exige(res, quien, negocio.slug, cambia ? 'publica' : undefined, 'Ese negocio no existe.'))) return;
     const autor = quien.usuario;
     if (esDominios && req.method === 'POST') { await dominios(req, res, negocio, host, autor); return; }

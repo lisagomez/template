@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * El alta de una landing, por uno de tres caminos. Pedirla al trío: el formulario pide solo lo que cambia la página y
- * de ahí en adelante manda el Orquestador, que pregunta lo que le falta, enseña el mapa y reparte; aquí se pinta cada
- * paso. Desde una plantilla, o duplicando una página: se crea al momento, sin el trío ni gasto, y se abre en el editor.
+ * El alta de una landing, por uno de tres caminos. Pedirla al trío con un brief (Plano, spec 016): el formulario trae
+ * todo lo que el Orquestador preguntaba (los nichos incluidos), así que el borrador se genera y se revisa sin que nadie
+ * conteste nada. Sin la marca confirmada o sin margen de gasto, no se pide y se dice qué falta; aquí se pinta el avance. Desde una plantilla, o duplicando una página: se crea al momento, sin el trío ni gasto, y se abre en el editor.
  */
 import Link from 'next/link';
 import { useState } from 'react';
@@ -20,7 +20,7 @@ import { Avance, Conversacion } from './pasos-pedido';
 type Modo = 'trio' | 'plantilla' | 'copia';
 
 const MODOS: readonly { id: Modo; nombre: string; hace: string }[] = [
-  { id: 'trio', nombre: 'Pedirla al trío', hace: 'El trío escribe los textos de cada nicho y el Supervisor los revisa.' },
+  { id: 'trio', nombre: 'Entregar un brief', hace: 'El trío escribe el borrador de cada nicho y el Supervisor lo revisa, sin preguntarte nada.' },
   { id: 'plantilla', nombre: 'Desde una plantilla', hace: 'Eliges página, etapa y diseño; los textos los escribes en el editor.' },
   { id: 'copia', nombre: 'Duplicar una página', hace: 'Copias una que ya tienes y la ajustas en el editor.' },
 ];
@@ -54,6 +54,16 @@ function Modos({ modo, alElegir }: { modo: Modo; alElegir: (m: Modo) => void }) 
   );
 }
 
+/** Lo que el brief traía sin fuente (RF-13): no se usó, y se dice para que alguien lo confirme. */
+function PorConfirmar({ lista }: { lista: readonly string[] }) {
+  return (
+    <div role="note" className="space-y-1 rounded-lg border border-aviso bg-aviso-suave p-3 text-sm text-aviso-texto" data-prueba="por-confirmar">
+      <p className="font-semibold">Del brief quedó POR CONFIRMAR</p>
+      <ul className="list-inside list-disc">{lista.map((x) => <li key={x}>{x}</li>)}</ul>
+    </div>
+  );
+}
+
 /** El camino del trío: el formulario y, con un pedido en curso, su conversación. */
 function PedirAlTrio({ panel, trio }: { panel: Panel; trio: ReturnType<typeof usePedido> }) {
   const { pedido, error, ocupado, crea, contesta, reinicia } = trio;
@@ -63,6 +73,7 @@ function PedirAlTrio({ panel, trio }: { panel: Panel; trio: ReturnType<typeof us
       {!pedido ? <Formulario panel={panel} ocupado={ocupado} alPedir={crea} /> : null}
       {pedido?.rechazo ? <Rechazo motivo={pedido.rechazo} alReiniciar={reinicia} /> : null}
       {pedido?.pregunta ? <Conversacion key={pedido.pregunta} pedido={pedido} ocupado={ocupado} alContestar={contesta} /> : null}
+      {pedido?.porConfirmar?.length ? <PorConfirmar lista={pedido.porConfirmar} /> : null}
       {pedido && !pedido.pregunta && !pedido.rechazo ? <Avance pedido={pedido} /> : null}
     </>
   );

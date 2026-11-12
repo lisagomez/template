@@ -66,3 +66,5 @@ export const cambiaAcceso = (inquilino: string, c: CambioAcceso) => pide<Respues
 
 export const leeMarca = (inquilino: string) => pide<RespuestaMarca>(`/api/landing-pages/marca/${inquilino}`);
 export const guardaFicha = (inquilino: string, nuncaUsa: readonly string[]) => pide<RespuestaMarca>(`/api/landing-pages/marca/${inquilino}`, envio({ nuncaUsa }));
+/** Sin marca confirmada: una frase da una propuesta; con `confirma`, se guarda. */
+export const defineMarca = (inquilino: string, frase: string, confirma: boolean) => pide<RespuestaMarca>(`/api/landing-pages/marca/${inquilino}`, envio({ frase, confirma }));

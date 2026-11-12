@@ -67,6 +67,8 @@ export interface PedidoNuevo {
   readonly madre: boolean;
   readonly diseno: Diseno;
   readonly contexto: { readonly origen: string; readonly conversion: string; readonly objeciones: readonly string[] };
+  /** Plano (spec 016): con los nichos, el pedido es un brief y genera sin preguntar el mapa. */
+  readonly nichos?: readonly string[];
 }
 
 export interface TareaPedido {
@@ -99,6 +101,8 @@ export interface Pedido {
   readonly vistaPrevia: unknown;
   readonly rechazo: string | null;
   readonly tareas: readonly TareaPedido[];
+  /** Lo que el brief traía sin fuente: no se usó y queda POR CONFIRMAR (RF-13). */
+  readonly porConfirmar?: readonly string[];
 }
 
 /** Los parámetros de campaña de la página desde la que se envió. */
@@ -258,4 +262,6 @@ export interface RespuestaMarca {
     readonly tipografia: { readonly titulos: string; readonly cuerpo: string };
   } | null;
   readonly nuncaUsa: { readonly delCorpus: readonly string[]; readonly deLaFicha: readonly string[]; readonly autor: string | null; readonly cuando: string | null };
+  /** Cómo quedaría la marca de una frase, antes de confirmarla. */
+  readonly propuesta?: { readonly colores: { readonly principal: string; readonly fondo: string; readonly texto: string }; readonly pregunta: string } | null;
 }

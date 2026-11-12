@@ -16,6 +16,8 @@ export interface EntradaHistorial {
   readonly numero: number;
   readonly que: string;
   readonly autor: string;
+  /** El agente que la hizo (RF-17), o `null` si la hizo una persona. */
+  readonly agente: string | null;
   readonly cuando: string;
   /** El último veredicto del Supervisor sobre esa versión, o `null` si no se revisó. */
   readonly veredicto: Revision['veredicto'] | null;
@@ -27,7 +29,7 @@ export function historialDe(h: readonly Version[], revisiones: readonly Revision
   const veredicto = new Map(revisiones.map((r) => [r.version, r.veredicto] as const));
   const aprobadas = new Set(aprobaciones.map((a) => a.version));
   return [...h].reverse().map((v) => ({
-    numero: v.numero, que: queHizo(v.movimiento), autor: v.autor, cuando: v.cuando, veredicto: veredicto.get(v.numero) ?? null, aprobada: aprobadas.has(v.numero),
+    numero: v.numero, que: queHizo(v.movimiento), autor: v.autor, agente: v.agente ?? null, cuando: v.cuando, veredicto: veredicto.get(v.numero) ?? null, aprobada: aprobadas.has(v.numero),
   }));
 }
 

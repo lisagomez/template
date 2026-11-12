@@ -27,10 +27,15 @@ export interface Version {
   readonly anterior: number | null;
   /** La versión que se deshizo: a dónde lleva «rehacer». */
   readonly deshecha: number | null;
+  /**
+   * Si la hizo un agente, cuál (spec 016, RF-17): el trío, o uno conectado por MCP o CLI (fase 8). Sin él, la hizo la
+   * persona de `autor`. En la base es `lp_version.agente`, y una versión nunca lleva los dos.
+   */
+  readonly agente?: string;
 }
 
-export const versionInicial = (especificacion: Especificacion, autor: string, cuando: string): Version =>
-  ({ numero: 1, especificacion, movimiento: { op: 'inicio' }, autor, cuando, anterior: null, deshecha: null });
+export const versionInicial = (especificacion: Especificacion, autor: string, cuando: string, agente?: string): Version =>
+  ({ numero: 1, especificacion, movimiento: { op: 'inicio' }, autor, cuando, anterior: null, deshecha: null, ...(agente ? { agente } : {}) });
 
 const ultima = (h: readonly Version[]): Version => {
   const v = h[h.length - 1];

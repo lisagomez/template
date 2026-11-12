@@ -9,7 +9,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
-import { guardaFicha, leeMarca, mensajeDe } from '../services/cliente';
+import { defineMarca, guardaFicha, leeMarca, mensajeDe } from '../services/cliente';
 import type { RespuestaMarca } from '../services/tipos';
 
 const FONDOS: Readonly<Record<string, string>> = { base: 'Fondo de la página', superficie: 'Superficie', sutil: 'Sutil', inverso: 'Inverso (oscuro)' };
@@ -41,6 +41,36 @@ function Lista({ inicial, ocupado, guarda }: { inicial: readonly string[]; ocupa
       </label>
       <Button type="submit" size="sm" disabled={ocupado}>{ocupado ? 'Guardando…' : 'Guardar'}</Button>
     </form>
+  );
+}
+
+/** RF-8: sin marca confirmada no se genera nada. Aquí se define con una frase, se ve cómo quedaría y se confirma. */
+function DefineMarca({ inquilino, alConfirmar }: { inquilino: string; alConfirmar: (r: RespuestaMarca) => void }) {
+  const [frase, setFrase] = useState('');
+  const [propuesta, setPropuesta] = useState<RespuestaMarca['propuesta']>(null);
+  const [error, setError] = useState<string | null>(null);
+  const pide = (confirma: boolean) => {
+    setError(null);
+    defineMarca(inquilino, frase.trim(), confirma).then((r) => { if (confirma) alConfirmar(r); else setPropuesta(r.propuesta ?? null); }, (e: unknown) => { setError(mensajeDe(e)); });
+  };
+  return (
+    <div className="space-y-3 rounded-lg border border-border p-3" data-prueba="define-marca">
+      <p className="text-sm">La marca de este negocio no está confirmada, y sin ella no se genera ningún borrador. Descríbela en una frase, como «azul marino y arena».</p>
+      <div className="flex flex-wrap gap-2">
+        <input className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-base" maxLength={200} value={frase} onChange={(e) => { setFrase(e.target.value); setPropuesta(null); }} />
+        <Button size="sm" variant="outline" disabled={frase.trim().length < 3} onClick={() => { pide(false); }}>Ver cómo quedaría</Button>
+      </div>
+      {propuesta ? (
+        <div className="space-y-2">
+          <ul className="flex gap-2">
+            {Object.entries(propuesta.colores).map(([k, v]) => <li key={k} className="flex items-center gap-1 text-sm"><span aria-hidden="true" className="inline-block size-5 rounded border border-border" style={{ background: v }} />{k}</li>)}
+          </ul>
+          <p className="text-sm text-muted-foreground">{propuesta.pregunta}</p>
+          <Button size="sm" onClick={() => { pide(true); }} data-prueba="confirma-marca">Usar esta marca</Button>
+        </div>
+      ) : null}
+      {error ? <p role="alert" className="text-sm text-aviso-texto">{error}</p> : null}
+    </div>
   );
 }
 
@@ -81,7 +111,7 @@ export function MarcaNegocio({ inquilino }: { inquilino: string }) {
                   Espacios entre secciones: {m.espacios ? `chico ${m.espacios.s.movil} px, medio ${m.espacios.m.movil} px y grande ${m.espacios.l.movil} px en celular` : 'los de siempre: la marca no declara una escala propia'}.
                 </p>
               </>
-            ) : <p className="text-sm text-muted-foreground">La marca de este negocio no está confirmada todavía.</p>}
+            ) : <DefineMarca inquilino={inquilino} alConfirmar={setDatos} />}
           </section>
           <section className="space-y-3">
             <h2 className="font-semibold">Lo que la marca no usa</h2>

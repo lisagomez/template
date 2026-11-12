@@ -29,5 +29,11 @@ export function leeLlave(): string | null {
 /** El tope de la corrida 1, por la contabilidad del repo. El libro sobrevive entre arranques. */
 export const TOPES_CORRIDA = { porTareaUsd: 0.25, porInquilinoUsd: 1.5, totalUsd: 3, ventana: { ms: 3_600_000, usd: 3 }, supuestoSinDatoUsd: 0.05 } as const;
 
+/** Los topes de la corrida con el propio de cada negocio que lo declara en su corpus (`topeGastoUsd`, spec 016 RF-18). */
+export const topesDe = (negocios: ReadonlyMap<string, { readonly topeGastoUsd?: number | undefined }>) => ({
+  ...TOPES_CORRIDA,
+  porInquilino: Object.fromEntries([...negocios].flatMap(([slug, i]) => (i.topeGastoUsd ? [[slug, i.topeGastoUsd] as const] : []))),
+});
+
 export const CLASE = 'redaccion-de-marketing' as const;
 export const URL_MODELO = 'https://openrouter.ai/api/v1/chat/completions';

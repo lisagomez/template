@@ -11,16 +11,19 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
-import { LibroDeGasto, listaArchivos, resumen, type Veredicto } from '../../trio/dist/index.js';
+import { LibroDeGasto, listaArchivos, motivoSinMargen, resumen, type Veredicto } from '../../trio/dist/index.js';
 import type { ClienteA2A, VistaTarea } from '../../trio/dist/a2a/index.js';
-import { DISENOS, Expediente, cargaInquilinos, escribePaquete, leeRecursos, renderiza, resuelveMarca, type Diseno, type Especificacion } from '../dist/index.js';
+import {
+  DISENOS, Expediente, cargaInquilinos, entradaDeContexto, escribePaquete, esquemaBrief, faltaMarca, leeRecursos, pedidoDeBrief, renderiza, resuelveMarca,
+  type Diseno, type Especificacion,
+} from '../dist/index.js';
 import { ErrorAlmacen, almacenArchivo, archivoDeAcceso, type ArchivoDeAcceso, type PuertoAlmacen } from '../dist/almacen/index.js';
 import { CABECERA_PERSONA, verificaPersona } from '../dist/sesion/index.js';
 import { creaAcceso } from './acceso.ts';
 import { creaMarca, revisorConFicha } from './marca.ts';
 import { quienDe, type Quien } from './quien.ts';
 import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
-import { DATOS, REPO, rutas } from './comun.ts';
+import { DATOS, REPO, rutas, topesDe } from './comun.ts';
 import type { FilaGaleria, Matriz } from './galeria.ts';
 import { AUTOR_LABORATORIO, creaEditor } from './editor.ts';
 import { creaPlantillas, type LandingPropia } from './plantillas.ts';
@@ -50,12 +53,7 @@ const esquemaRespuesta = z.strictObject({ texto: texto(200).min(1) });
 const sinFunnel = (p: PedidoNuevo) => !p.contexto.origen && !p.contexto.conversion && p.contexto.objeciones.length === 0 && p.etapas.join() === 'descubre';
 
 /** Sin nada del funnel y solo `descubre` va sin contexto: la página neutra, que dice qué le faltó. Otra etapa hay que declararla. */
-export function entradaDe(p: PedidoNuevo): Record<string, unknown> {
-  if (sinFunnel(p)) return { madre: p.madre, diseno: p.diseno };
-  const { origen, conversion, objeciones } = p.contexto;
-  const declarado = (etapa: string) => ({ tipo: 'declarado', etapa, ...(origen ? { origen } : {}), ...(conversion ? { conversion } : {}), objeciones });
-  return { madre: p.madre, diseno: p.diseno, etapas: p.etapas, contextos: Object.fromEntries(p.etapas.map((e) => [e, declarado(e)])) };
-}
+export const entradaDe = (p: PedidoNuevo): Record<string, unknown> => entradaDeContexto(p.etapas, p.madre, p.diseno, p.contexto);
 
 /** Lo que se contesta depende de lo que se espera: sin marca llega una liga o una frase, y lo demás es un «sí» o una corrección. */
 export function respuestaDe(fase: string, respuesta: string): Record<string, unknown> {
@@ -118,7 +116,7 @@ export async function registraLanding(almacen: PuertoAlmacen, volumen: string, f
   if (!existsSync(archivo)) return null;
   const especificacion: unknown = JSON.parse(readFileSync(archivo, 'utf8'));
   try {
-    const l = await almacen.crea({ inquilino: f.inquilino, titulo, origen: `trio:${f.task_id}`, especificacion: especificacion as Especificacion, autor: 'trío', cuando });
+    const l = await almacen.crea({ inquilino: f.inquilino, titulo, origen: `trio:${f.task_id}`, especificacion: especificacion as Especificacion, autor: 'trío', agente: 'trío', cuando });
     return l.id;
   } catch (e) {
     if (e instanceof ErrorAlmacen) return null;
@@ -141,13 +139,13 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const landings = new Map<string, string>();
   const revisor = revisorConFicha(creaRevisor({ repo: REPO, carpeta: join(o.datos ?? DATOS, 'revisiones'), negocios, medir: creaMedidor().medir }), almacen, corpus, negocios);
   const reescritor = creaReescritor({ cliente: o.cliente, negocios, volumen: r.volumen, expediente: r.expediente, gasto: r.gasto, autor: AUTOR_LABORATORIO });
-  const editor = creaEditor({ almacen, negocios, repo: REPO, revisor, reescritor });
+  const editor = creaEditor({ almacen, negocios, repo: REPO, revisor, reescritor, revisaSola: { esperaMs: 3000 } });
   const marcaDe = (slug: string) => {
     const e = resuelveMarca(negocios.get(slug)?.marca ?? null, expediente.leeMarca(slug));
     return e.estado === 'confirmada' ? e.marca : null;
   };
   const plantillas = creaPlantillas({ almacen, negocios, marcaDe });
-  const marca = creaMarca({ almacen, corpus, negocios, marcaDe });
+  const marca = creaMarca({ almacen, corpus, negocios, marcaDe, guardaMarca: (slug, m) => { expediente.guardaMarca(slug, m); } });
   const contactos = creaContactos({ almacen, negocios, repo: REPO, raiz: join(o.datos ?? DATOS, 'contactos'), puerto: Number(new URL(o.galeria).port) });
   const publicacion = creaPublicacion({
     almacen, negocios, repo: REPO, revisor, resuelveTxt: resolveTxt,
@@ -287,8 +285,30 @@ export function creaPanel(o: OpcionesPanel): Panel {
     };
   };
 
+  /**
+   * Plano (spec 016, RF-7, RF-8, RF-13 y RF-18): el brief genera sin preguntas. Antes de pedir nada se comprueba la marca
+   * confirmada y el margen de gasto del negocio; lo que el brief trae sin fuente queda POR CONFIRMAR y se dice.
+   */
+  async function creaDeBrief(res: ServerResponse, quien: Quien, cuerpo: unknown): Promise<void> {
+    const b = esquemaBrief.safeParse(cuerpo);
+    if (!b.success) { responde(res, 400, { error: 'El brief no trae la forma esperada.' }); return; }
+    const negocio = negocios.get(b.data.inquilino);
+    if (!negocio || !(await quien.acceso(b.data.inquilino)).miembro) { responde(res, 404, { error: 'Ese negocio no está dado de alta.' }); return; }
+    const e = resuelveMarca(negocio.marca, expediente.leeMarca(negocio.slug));
+    if (e.estado !== 'confirmada') { responde(res, 409, { error: faltaMarca(negocio, e.estado), falta: 'marca' }); return; }
+    const sinMargen = motivoSinMargen(new LibroDeGasto(r.gasto).filas(), topesDe(negocios), { inquilino: negocio.slug, taskId: '' }, Date.now());
+    if (sinMargen) { responde(res, 409, { error: `No pido más borradores para ${negocio.nombre}: ${sinMargen}.`, falta: 'gasto' }); return; }
+    const t = pedidoDeBrief(b.data, negocio);
+    if (!t.ok) { responde(res, 422, { error: t.motivo }); return; }
+    const v = await o.cliente.envia(negocio.slug, 'pide', { departamento: 'landing', entrada: t.entrada });
+    if (v.estado !== 'rechazada') registra({ inquilino: negocio.slug, id: v.id, contextId: v.contextId, sinContexto: !('contextos' in t.entrada) });
+    responde(res, 201, { ...pedidoDe(negocio.slug, v), porConfirmar: t.porConfirmar });
+  }
+
   async function crea(req: IncomingMessage, res: ServerResponse, quien: Quien): Promise<void> {
-    const p = esquemaPedido.safeParse(await leeJson(req));
+    const cuerpo = await leeJson(req);
+    if (cuerpo && typeof cuerpo === 'object' && 'nichos' in cuerpo) { await creaDeBrief(res, quien, cuerpo); return; }
+    const p = esquemaPedido.safeParse(cuerpo);
     if (!p.success) { responde(res, 400, { error: 'El pedido no trae la forma esperada.' }); return; }
     if (!negocios.has(p.data.inquilino) || !(await quien.acceso(p.data.inquilino)).miembro) { responde(res, 404, { error: 'Ese negocio no está dado de alta.' }); return; }
     const v = await o.cliente.envia(p.data.inquilino, 'pide', { departamento: 'landing', entrada: entradaDe(p.data) });

@@ -43,6 +43,11 @@ export interface OpcionesEditor {
   /** Pide al trío los textos de una sección. Sin él, reescribir responde 503. */
   readonly reescritor?: Reescritor;
   readonly reloj?: () => Date;
+  /**
+   * Plano (spec 016, RF-20): cada versión que se guarda pasa sola por el Supervisor, de una en una y la última primero,
+   * después de esperar `esperaMs` sin cambios en esa landing. Sin esto, se revisa solo cuando alguien lo pide.
+   */
+  readonly revisaSola?: { readonly esperaMs: number };
 }
 
 export interface EditorDeLaboratorio {
@@ -53,6 +58,7 @@ export interface EditorDeLaboratorio {
 export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
   const reloj = o.reloj ?? (() => new Date());
   const lienzos = new Map<string, Archivos>();
+  const cola = colaDeRevision(o);
 
   /** Un render por versión: la hoja y las fuentes que pide el lienzo salen del mismo. */
   function lienzoDe(id: string, v: Version): Archivos {
@@ -75,13 +81,16 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
     res.end(contenido);
   }
 
-  async function guardaCambio(req: IncomingMessage, res: ServerResponse, negocio: Inquilino, id: string, h: readonly Version[], autor: string): Promise<Version | null> {
-    const r = guarda(h, negocio, await leeJson(req), autor, reloj().toISOString());
+  async function guardaCambio(req: IncomingMessage, res: ServerResponse, negocio: Inquilino, id: string, h: readonly Version[], autor: string, agente?: string): Promise<Version | null> {
+    const g = guarda(h, negocio, await leeJson(req), autor, reloj().toISOString());
+    // RF-17: la versión de un agente lo dice.
+    const r = g.ok && agente ? { ...g, version: { ...g.version, agente } } : g;
     // RF-21: el segundo que guarda sobre la misma versión no pisa al primero; recibe qué cambió para revisarlo antes.
     if (!r.ok && r.tipo === 'conflicto') { responde(res, 409, { error: r.motivo, actual: r.actual, cambios: comparaVersiones(h, r.base, r.actual) }); return null; }
     if (!r.ok) { responde(res, 422, { error: r.motivo }); return null; }
     try {
       await o.almacen.versiones(negocio.slug).agrega(id, r.version);
+      cola.encola(negocio.slug, id);
       return r.version;
     } catch (e) {
       if (e instanceof ConflictoDeVersion) {
@@ -120,6 +129,7 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
       reescritura: o.reescritor?.lee(c.id) ?? null,
       permisos: c.acceso.permisos,
       yo: c.autor,
+      revisionEnCola: cola.espera(c.id),
     });
   };
 
@@ -208,12 +218,14 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
     if (archivo !== undefined || (sub && metodo !== 'POST')) { responde(res, 405, { error: 'método no permitido' }); return; }
     if (sub === 'biblioteca') { if (await guardaEnBiblioteca(req, res, c.negocio, c.h, c.autor)) responde(res, 200, await vista(c)); return; }
     if (sub === 'revision') { await revisa(c, res); return; }
+    // RF-14: aprobar lo hace una persona con el permiso. Un agente recibe 403 aunque traiga permisos.
+    if (sub === 'aprobacion' && c.quien.agente) { responde(res, 403, { error: 'Aprobar lo hace una persona.' }); return; }
     if (sub === 'aprobacion') { if (await exige(res, c.quien, c.negocio.slug, 'aprueba')) await aprueba(c, req, res); return; }
     if (sub === 'reescritura') { await reescribe(c, req, res); return; }
     if (sub === 'comentarios') { await comenta(c, req, res); return; }
     if (metodo === 'GET') { responde(res, 200, await vista(c)); return; }
     if (metodo !== 'POST') { responde(res, 405, { error: 'método no permitido' }); return; }
-    const nueva = await guardaCambio(req, res, c.negocio, c.id, c.h, c.autor);
+    const nueva = await guardaCambio(req, res, c.negocio, c.id, c.h, c.autor, c.quien.agente ? c.autor : undefined);
     if (nueva) responde(res, 200, await vista(c, [...c.h, nueva]));
   }
 
@@ -231,6 +243,51 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
       await despacha(caso, req, res, { archivo, sub, comentario, a, b });
       return true;
     },
+  };
+}
+
+/**
+ * La cola del Supervisor (RF-20, decisión 4 del PRP-015): cada landing con un cambio guardado espera su turno, la última
+ * que cambió primero, y se revisa su versión más reciente si todavía no tiene veredicto. Una a la vez: Chromium es uno.
+ * Un fallo de la revisión no tumba la galería: la versión se queda sin veredicto y se puede revisar a mano.
+ */
+function colaDeRevision(o: OpcionesEditor) {
+  const pendientes = new Map<string, string>();
+  let corriendo: string | null = null;
+  let turno: ReturnType<typeof setTimeout> | null = null;
+
+  async function corre(): Promise<void> {
+    turno = null;
+    const id = [...pendientes.keys()].at(-1);
+    if (!id || !o.revisor) return;
+    const slug = pendientes.get(id)!;
+    pendientes.delete(id);
+    corriendo = id;
+    try {
+      const v = (await o.almacen.versiones(slug).lee(id)).at(-1);
+      const ya = v ? (await o.almacen.revisiones(slug).lee(id)).some((r) => r.version === v.numero) : true;
+      if (v && !ya) await o.almacen.revisiones(slug).guarda(id, await o.revisor.revisa(id, v.numero, v.especificacion));
+    } catch { /* sin veredicto: se revisa a mano */ } finally {
+      corriendo = null;
+      if (pendientes.size) programa();
+    }
+  }
+
+  function programa(): void {
+    if (!o.revisaSola || corriendo || turno) return;
+    turno = setTimeout(() => { void corre(); }, o.revisaSola.esperaMs);
+    turno.unref();
+  }
+
+  return {
+    encola(slug: string, id: string): void {
+      if (!o.revisaSola || !o.revisor) return;
+      pendientes.delete(id);
+      pendientes.set(id, slug);
+      if (turno) { clearTimeout(turno); turno = null; }
+      programa();
+    },
+    espera: (id: string) => pendientes.has(id) || corriendo === id,
   };
 }
 

@@ -34,6 +34,8 @@ export interface FilaGasto {
 export interface Topes {
   readonly porTareaUsd: number;
   readonly porInquilinoUsd: number;
+  /** El tope propio de un inquilino, si lo tiene; si no, `porInquilinoUsd` (Plano, spec 016 RF-18). */
+  readonly porInquilino?: Readonly<Record<string, number>>;
   readonly totalUsd: number;
   readonly ventana: { readonly ms: number; readonly usd: number };
   /** Lo que cuenta para el tope una fila sin costo. El resumen no lo suma: solo cierra margen. */
@@ -86,7 +88,8 @@ export function motivoSinMargen(filas: readonly FilaGasto[], t: Topes, c: Clave,
   const total = paraTope(filas, s);
   if (total >= t.totalUsd) return `tope total alcanzado: US$${total.toFixed(4)} de US$${t.totalUsd}`;
   const inq = paraTope(delInquilino, s);
-  if (inq >= t.porInquilinoUsd) return `tope del inquilino alcanzado: US$${inq.toFixed(4)} de US$${t.porInquilinoUsd}`;
+  const topeInquilino = t.porInquilino?.[c.inquilino] ?? t.porInquilinoUsd;
+  if (inq >= topeInquilino) return `tope del inquilino alcanzado: US$${inq.toFixed(4)} de US$${topeInquilino}`;
   const ventana = paraTope(filas.filter((f) => ahora - Date.parse(f.cuando) < t.ventana.ms), s);
   if (ventana >= t.ventana.usd) return `techo de la ventana alcanzado: US$${ventana.toFixed(4)} de US$${t.ventana.usd}`;
   const tarea = paraTope(delInquilino.filter((f) => f.task_id === c.taskId), s);

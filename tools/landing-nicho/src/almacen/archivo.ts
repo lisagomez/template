@@ -60,7 +60,7 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     const temporal = join(negocio(n.inquilino), `.nueva-${randomUUID()}`);
     mkdirSync(join(temporal, 'versiones'), { recursive: true });
     writeFileSync(join(temporal, 'landing.json'), JSON.stringify(registro, null, 1));
-    writeFileSync(join(temporal, 'versiones', nombreVersion(1)), JSON.stringify(versionInicial(especificacion, n.autor, n.cuando)));
+    writeFileSync(join(temporal, 'versiones', nombreVersion(1)), JSON.stringify(versionInicial(especificacion, n.autor, n.cuando, n.agente)));
     try {
       renameSync(temporal, join(negocio(n.inquilino), id));
     } catch (e) {

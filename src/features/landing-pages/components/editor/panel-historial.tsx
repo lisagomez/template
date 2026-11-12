@@ -53,7 +53,7 @@ export function PanelHistorial({ vista }: { vista: VistaEditor }) {
                 <input type="checkbox" className="mt-1" checked={elegidas.includes(e.numero)} onChange={() => { elige(e.numero); }} aria-label={`Elegir la versión ${e.numero} para comparar`} />
                 <span>
                   <span className="font-medium">Versión {e.numero}</span>{e.numero === vista.version.numero ? ' (actual)' : ''}: {e.que}
-                  <span className="block text-xs text-muted-foreground">{nombreDeAutor(e.autor, vista.yo)} · {fecha(e.cuando)}</span>
+                  <span className="block text-xs text-muted-foreground">{e.agente ? `${e.agente === 'trío' ? 'El trío' : e.agente} (agente)` : nombreDeAutor(e.autor, vista.yo)} · {fecha(e.cuando)}</span>
                 </span>
               </label>
               {e.numero === vista.version.numero ? null : (

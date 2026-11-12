@@ -65,7 +65,7 @@ export const precioConfirmado: Chequeo = (ctx) => {
   return sale(h, conPrecio.length ? 'precio confirmado, con impuestos y en rango' : 'la página no lleva precio');
 };
 
-const RE_PRUEBA = /testimoni|casos? de [eé]xito|nuestros clientes|clientes (?:como|felices|satisfechos)|conf[ií]an en nosotros|ya (?:usan|conf[ií]an)|\d+\s*(?:%|por ciento|clientes|empresas|a[nñ]os de experiencia)|premi(?:o|ad)|certificaci[oó]n/i;
+export const RE_PRUEBA = /testimoni|casos? de [eé]xito|nuestros clientes|clientes (?:como|felices|satisfechos)|conf[ií]an en nosotros|ya (?:usan|conf[ií]an)|\d+\s*(?:%|por ciento|clientes|empresas|a[nñ]os de experiencia)|premi(?:o|ad)|certificaci[oó]n/i;
 
 /** Testimonio, cifra, logo de cliente o caso de éxito sin fuente. Sin lista de prueba, no cabe ninguno. */
 export const pruebaConFuente: Chequeo = (ctx) => {

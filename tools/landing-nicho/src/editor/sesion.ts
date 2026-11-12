@@ -74,6 +74,8 @@ export interface VistaEditor {
   readonly comentarios: readonly Comentario[];
   /** Quién mira, para decir «tú». `null` fuera de la galería. */
   readonly yo: string | null;
+  /** La versión actual espera al Supervisor en su cola (spec 016, RF-20): el veredicto llega solo. */
+  readonly revisionEnCola: boolean;
   readonly especificacion: Especificacion;
   readonly bloques: readonly VistaBloque[];
   readonly ranuras: readonly Ranura[];
@@ -127,10 +129,11 @@ export interface ExtraVista {
   readonly revisiones?: readonly Revision[];
   readonly comentarios?: readonly Comentario[];
   readonly yo?: string | null;
+  readonly revisionEnCola?: boolean;
 }
 
 export function vistaEditor(landing: Landing, historial: readonly Version[], inquilino: Inquilino, extra: ExtraVista = {}): VistaEditor {
-  const { biblioteca = [], aprobaciones = [], revision = null, reescritura = null, permisos = [], revisiones = [], comentarios = [], yo = null } = extra;
+  const { biblioteca = [], aprobaciones = [], revision = null, reescritura = null, permisos = [], revisiones = [], comentarios = [], yo = null, revisionEnCola = false } = extra;
   const ultimaAprobacion = aprobaciones[aprobaciones.length - 1];
   const v = ultima(historial);
   const spec = v.especificacion;
@@ -142,6 +145,7 @@ export function vistaEditor(landing: Landing, historial: readonly Version[], inq
     historial: historialDe(historial, revisiones, aprobaciones),
     comentarios: [...comentarios].sort((x, y) => Number(x.cerrado !== null) - Number(y.cerrado !== null) || y.cuando.localeCompare(x.cuando)),
     yo,
+    revisionEnCola,
     especificacion: spec,
     bloques: spec.bloques.map((b, i) => vistaBloque(b, i, spec.marca)),
     ranuras: ranurasDe(spec),

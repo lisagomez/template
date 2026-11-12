@@ -9,7 +9,7 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
-import { conFicha, legibilidad, type Inquilino } from '../dist/index.js';
+import { capturaMarca, conFicha, confirma, legibilidad, preguntaDeConfirmacion, vistaPrevia, type Inquilino, type MarcaResuelta } from '../dist/index.js';
 import { ErrorAlmacen, esquemaNuncaUsa, type PuertoAlmacen } from '../dist/almacen/index.js';
 import { leeJson, responde } from './http.ts';
 import { exige, type Quien } from './quien.ts';
@@ -17,6 +17,7 @@ import type { Revisor } from './revision.ts';
 
 const RUTA = /^\/api\/marca\/([a-z0-9-]{1,64})$/;
 const esquemaCambio = z.strictObject({ nuncaUsa: z.array(z.string()) });
+const esquemaDefine = z.strictObject({ frase: z.string().trim().min(3).max(200), confirma: z.boolean().default(false) });
 
 /** Antes de juzgar, el negocio que ve el Supervisor se pone al día con su ficha. */
 export function revisorConFicha(revisor: Revisor, almacen: PuertoAlmacen, corpus: ReadonlyMap<string, Inquilino>, negocios: Map<string, Inquilino>): Revisor {
@@ -38,6 +39,8 @@ export interface OpcionesMarca {
   readonly negocios: Map<string, Inquilino>;
   /** La marca resuelta de un negocio, o `null` si no está confirmada. */
   readonly marcaDe: (slug: string) => Inquilino['marca'];
+  /** Guarda la marca confirmada del negocio (el expediente). Sin ella, aquí no se define una marca. */
+  readonly guardaMarca?: (slug: string, m: MarcaResuelta) => void;
   readonly reloj?: () => Date;
 }
 
@@ -55,6 +58,20 @@ export function creaMarca(o: OpcionesMarca) {
     };
   }
 
+  /**
+   * RF-8: sin marca confirmada un brief no genera, y aquí se define. Una frase («azul marino y arena») se captura sin
+   * modelo y se enseña cómo quedaría; solo con `confirma` se guarda, y la confirma una persona. Una marca ya confirmada
+   * no se cambia por aquí: cambiaría todas sus páginas.
+   */
+  async function defineMarca(res: ServerResponse, slug: string, quien: Quien, d: z.output<typeof esquemaDefine>): Promise<void> {
+    if (!o.guardaMarca) { responde(res, 404, { error: 'Aquí no se define la marca.' }); return; }
+    if (o.marcaDe(slug)) { responde(res, 409, { error: 'La marca de este negocio ya está confirmada: cambiarla es otro paso.' }); return; }
+    if (d.confirma && quien.agente) { responde(res, 403, { error: 'Confirmar una marca lo hace una persona.' }); return; }
+    const marca = capturaMarca({ frase: d.frase }, o.corpus.get(slug)!);
+    if (d.confirma) o.guardaMarca(slug, confirma(marca));
+    responde(res, 200, { ...(await vista(slug)), propuesta: d.confirma ? null : { ...vistaPrevia(marca), pregunta: preguntaDeConfirmacion(marca) } });
+  }
+
   return {
     async atiende(req: IncomingMessage, res: ServerResponse, ruta: string, quien: Quien): Promise<boolean> {
       const m = RUTA.exec(ruta);
@@ -63,7 +80,10 @@ export function creaMarca(o: OpcionesMarca) {
       if (!o.corpus.has(slug)) { responde(res, 404, { error: 'Ese negocio no existe.' }); return true; }
       if (!(await exige(res, quien, slug, undefined, 'Ese negocio no existe.'))) return true;
       if (req.method === 'POST') {
-        const c = esquemaCambio.safeParse(await leeJson(req));
+        const cuerpo = await leeJson(req);
+        const define = esquemaDefine.safeParse(cuerpo);
+        if (define.success) { await defineMarca(res, slug, quien, define.data); return true; }
+        const c = esquemaCambio.safeParse(cuerpo);
         const lista = c.success ? esquemaNuncaUsa.safeParse(c.data.nuncaUsa.map((x) => x.trim()).filter(Boolean)) : null;
         if (!lista?.success) { responde(res, 422, { error: 'Hasta 100 palabras o frases, de 1 a 80 caracteres cada una y sin repetir.' }); return true; }
         try {

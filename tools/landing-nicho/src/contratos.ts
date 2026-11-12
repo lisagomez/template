@@ -115,6 +115,8 @@ export const esquemaInquilino = z.strictObject({
    */
   privacidad: z.strictObject({ responsable: z.string(), finalidad: z.string(), avisoUrl: z.string().nullable(), version: z.string().min(1).nullable().default(null), vigente: z.boolean().default(false) }),
   clasificacion: z.strictObject({ eje_dei: z.enum(['investigacion', 'desarrollo', 'operacion']), vendible: z.boolean() }),
+  /** El tope de gasto de IA de este negocio, en dólares (spec 016, RF-18). Sin él, el de la corrida para todos. */
+  topeGastoUsd: z.number().positive().max(100).optional(),
   /** Datos públicos del negocio que sí pueden salir en una página. */
   contactoPublico: z.array(z.string()).default([]),
 });

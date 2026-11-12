@@ -32,6 +32,8 @@ export interface NuevaLanding {
   readonly especificacion: Especificacion;
   /** En archivo queda tal cual; en Supabase lo pone la base (`auth.uid()`) y esto se ignora. */
   readonly autor: string;
+  /** Si la generó un agente, cuál (RF-17): el trío. En Supabase, la versión de un agente entra por su API (fase 8). */
+  readonly agente?: string;
   /** En archivo queda tal cual; en Supabase la hora la pone la base. */
   readonly cuando: string;
 }
@@ -236,6 +238,7 @@ export const esquemaVersion = z.strictObject({
   cuando: z.string().min(1),
   anterior: numero.nullable(),
   deshecha: numero.nullable(),
+  agente: z.string().min(1).max(200).optional(),
 });
 
 export const esquemaLanding = z.strictObject({

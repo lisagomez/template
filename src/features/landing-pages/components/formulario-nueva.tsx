@@ -101,6 +101,23 @@ function CamposFunnel({ f, alCambiar }: { f: Funnel; alCambiar: (f: Funnel) => v
   );
 }
 
+/** Los nichos del negocio que se generan: lo que antes se confirmaba en el mapa. */
+function Nichos({ nichos, elegidos, alCambiar }: { nichos: readonly { slug: string; nombre: string }[]; elegidos: readonly string[]; alCambiar: (l: readonly string[]) => void }) {
+  return (
+    <fieldset className="space-y-2" data-prueba="nichos">
+      <legend className="font-medium">¿Para qué nichos?</legend>
+      <div className="flex flex-wrap gap-3">
+        {nichos.map((n) => (
+          <label key={n.slug} className="flex items-center gap-2 text-sm">
+            <input type="checkbox" className="size-4 accent-primary" checked={elegidos.includes(n.slug)} onChange={() => { alCambiar(elegidos.includes(n.slug) ? elegidos.filter((x) => x !== n.slug) : [...elegidos, n.slug]); }} />
+            {n.nombre}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 const lineas = (t: string) => t.split('\n').map((l) => l.trim().slice(0, 200)).filter(Boolean).slice(0, 8);
 
 export function Formulario({ panel, ocupado, alPedir }: { panel: Panel; ocupado: boolean; alPedir: (p: PedidoNuevo) => void }) {
@@ -109,24 +126,28 @@ export function Formulario({ panel, ocupado, alPedir }: { panel: Panel; ocupado:
   const [madre, setMadre] = useState(true);
   const [diseno, setDiseno] = useState<Diseno>('mosaico');
   const [funnel, setFunnel] = useState<Funnel>({ origen: '', conversion: '', objeciones: '' });
+  const [nichos, setNichos] = useState<readonly string[]>([]);
+  const negocio = panel.negocios.find((n) => n.slug === inquilino);
+  const eligeNegocio = (slug: string) => { setInquilino(slug); setNichos(panel.negocios.find((n) => n.slug === slug)?.nichos.map((x) => x.slug) ?? []); };
   const alterna = (e: Etapa) => { setEtapas((a) => (a.includes(e) ? a.filter((x) => x !== e) : OPCIONES.map((o) => o.id).filter((x) => x === e || a.includes(x)))); };
   const envia = (ev: FormEvent) => {
     ev.preventDefault();
-    alPedir({ inquilino, etapas, madre, diseno, contexto: { origen: funnel.origen.trim(), conversion: funnel.conversion.trim(), objeciones: lineas(funnel.objeciones) } });
+    alPedir({ inquilino, etapas, madre, diseno, nichos, contexto: { origen: funnel.origen.trim(), conversion: funnel.conversion.trim(), objeciones: lineas(funnel.objeciones) } });
   };
   return (
     <form className="space-y-6" onSubmit={envia} data-prueba="formulario">
       <label className={etiqueta}>¿Para qué negocio es?
-        <select className={campo} required value={inquilino} onChange={(e) => { setInquilino(e.target.value); }}>
+        <select className={campo} required value={inquilino} onChange={(e) => { eligeNegocio(e.target.value); }}>
           <option value="" disabled>Elige un negocio</option>
           {panel.negocios.map((n) => <option key={n.slug} value={n.slug}>{n.nombre}</option>)}
         </select>
       </label>
       <Disenos panel={panel} inquilino={inquilino} diseno={diseno} alElegir={setDiseno} />
       <Clases panel={panel} inquilino={inquilino} etapas={etapas} madre={madre} alCambiarEtapa={alterna} alCambiarMadre={() => { setMadre((m) => !m); }} />
+      {negocio ? <Nichos nichos={negocio.nichos} elegidos={nichos} alCambiar={setNichos} /> : null}
       <CamposFunnel f={funnel} alCambiar={setFunnel} />
       {panel.redactor === 'plantillas' ? <p className="text-sm text-muted-foreground" data-prueba="plantillas">El texto saldrá de plantillas: esta máquina no llama al modelo y no gasta.</p> : null}
-      <Button type="submit" disabled={ocupado || etapas.length === 0}>{ocupado ? 'Revisando…' : 'Ver el mapa'}</Button>
+      <Button type="submit" disabled={ocupado || etapas.length === 0 || (!madre && nichos.length === 0)} data-prueba="generar">{ocupado ? 'Pidiendo el borrador…' : 'Generar el borrador'}</Button>
     </form>
   );
 }
