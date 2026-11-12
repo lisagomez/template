@@ -12,12 +12,16 @@
 
 ## Fase 1 — Sesión, roles con efecto y revisión guardada
 
-- [ ] **TAR-3 · Contrato del producto**: las filas de respaldo de `lp_permiso`, `lp_laboratorio` y `lp_revision` en el
+- [x] **TAR-3 · Contrato del producto**: las filas de respaldo de `lp_permiso`, `lp_laboratorio` y `lp_revision` en el
       §4 de `BUSINESS_LOGIC.md`, antes de la migración.
-- [ ] **TAR-4 · Migración** con RLS, permisos `aprueba`, `publica` y `ve_contactos`, y la columna `agente` de
+- [x] **TAR-4 · Migración** con RLS, permisos `aprueba`, `publica` y `ve_contactos`, y la columna `agente` de
       `lp_version`. Prueba: dos clientes en PGlite actuando como cada rol, con siembras en rojo.
-- [ ] **TAR-5 · Sesión en `/landing-pages`** (proxy y `conSesion`) y el almacén de Supabase en la app. Lo ajeno da 404.
-- [ ] **TAR-6 · Revisión guardada**: el veredicto con su versión y su huella; la galería reiniciada lo conserva.
+- [x] **TAR-5 · Sesión en `/landing-pages`** (proxy y `conSesion`) y el almacén de Supabase en la app. Lo ajeno da 404.
+- [x] **TAR-6 · Revisión guardada**: el veredicto con su versión y su huella; la galería reiniciada lo conserva.
+
+> Fase 1 cerrada el 2026-11-12: `npm run validate` 37/37 en verde (2 894 pruebas). En vivo, sin sesión: las pantallas de
+> landings mandan a iniciar sesión (307) y su API responde 401. Lo que falta ver con una cuenta real (entrar, quedarse
+> como laboratorio, dar permisos) lo prueba el laboratorio.
 
 ## Fase 2 — Historial, comparación y comentarios
 

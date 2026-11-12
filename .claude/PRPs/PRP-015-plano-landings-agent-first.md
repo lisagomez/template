@@ -317,7 +317,10 @@ sobre la migración (política abierta, permiso sin comprobar) en rojo.
 - [x] App: `/landing-pages` y `/api/landing-pages` tras la sesión (proxy y `conSesion` al reenviar); «Personas y
       permisos» por negocio; quien no es de ningún negocio ve su identificador o reclama el laboratorio vacío; aprobar solo
       se ofrece con el permiso.
-- [ ] `npm run validate` completo.
+- [x] `npm run validate` completo: 37/37 (2 894 pruebas), tras corregir el único rojo de la primera corrida (un campo con
+      letra de menos de 16 px, que hace zoom en iOS). En vivo sin sesión: 307 a `/login` en las pantallas y 401 en la API.
+
+**✅ Fase 1 cerrada el 2026-11-12.**
 
 **Lo que esta fase no hace:** la galería propia del trío en `127.0.0.1:4780` (la mesa del laboratorio, sin cuentas)
 sigue igual: Plano es la app. Abrir la base real con estas migraciones sigue siendo el gate humano de la decisión 10.
