@@ -275,6 +275,14 @@
    "cubre": ["tools/landing-nicho"]
   },
   {
+   "id": "TPL-plano-video",
+   "nombre": "Video de una landing en Plano: la composicion como dato (escenas con un catalogo cerrado), compilada a HTML sin scripts y rendida en local con HyperFrames 0.9.34 fijado exacto, sin red (unshare), sin llaves y con el navegador fijado por huella; 9:16 y 16:9, marca de borrador, hoja de cuadros y huella de cada cuadro (0.1.0)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "tools/plano-video", "responsable": "dep-sw",
+   "origen": [".claude/PRPs/PRP-015-plano-landings-agent-first.md", ".claude/specs/016-plano-landings-agent-first/spec.md"],
+   "cubre": ["tools/plano-video"]
+  },
+  {
    "id": "TPL-feature-landing-pages",
    "nombre": "Landing pages en el panel (/landing-pages): la lista por negocio con su estado, el alta que conversa con el Orquestador del departamento de landings por la galeria local, el editor visual (secciones, diseno, revision y aprobacion por huella, IA por seccion y plantillas), Contactos y Publicacion, y el almacen en Supabase (tablas lp_* con RLS por membresia, sin service_role; PRP-014); publica solo en el laboratorio",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",

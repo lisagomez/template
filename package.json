@@ -139,6 +139,7 @@
     "axe-core": "4.13.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.0.0",
+    "hyperframes": "0.9.34",
     "js-yaml": "4.3.1",
     "playwright": "1.63.0",
     "postcss": "^8.4.0",

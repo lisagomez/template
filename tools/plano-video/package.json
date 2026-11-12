@@ -1,0 +1,21 @@
+{
+  "name": "@tu-scope/plano-video",
+  "version": "0.1.0",
+  "description": "El video de una landing en Plano (spec 016): una composición que es un dato (escenas con un catálogo cerrado de elementos), compilada a HTML sin scripts y rendida en local con HyperFrames fijado exacto, sin red, sin llaves y con el navegador fijado por huella; 9:16 y 16:9, marca de borrador, hoja de cuadros y huella de cada cuadro.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist", "navegador.json", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=22.18" },
+  "dependencies": { "zod": "4.6.1" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "navegador": "node scripts/navegador.mjs",
+    "preprueba": "npm run build",
+    "prueba": "node --test pruebas/*.ts"
+  }
+}

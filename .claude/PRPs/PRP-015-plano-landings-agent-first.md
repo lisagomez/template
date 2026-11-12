@@ -475,6 +475,45 @@ RF-52, RF-53 y RF-55.
 del render falla a la vista; el logo de los cuadros sale de los bytes del archivo subido; un render que excede su tiempo
 se corta y la página no cambia. **C3** del render local firmado.
 
+**Lo que se vio al entrar** (2026-11-12, leyendo el paquete `hyperframes@0.9.34` como dato, sin instalarlo): no corre
+scripts al instalarse; procedencia SLSA; `latest` ya es 0.9.39 (se queda 0.9.34: subir es su CDC). Lee del entorno llaves
+de terceros (HeyGen, Gemini, ElevenLabs, OpenRouter, Google) y **carga el `.env` del directorio donde corre**; busca
+actualizaciones; manda telemetría a PostHog; baja Chrome 152 si no se le da otro (`HYPERFRAMES_BROWSER_PATH`); y anima con
+GSAP de un CDN salvo que el proyecto lo traiga, aunque también encuentra las animaciones CSS (`@keyframes`). FFmpeg de
+la máquina: 8.0.1. `unshare -rn` funciona.
+
+**Subtareas** (al entrar a la fase, 2026-11-12):
+- [x] `hyperframes` 0.9.34 exacto en la raíz (`--ignore-scripts`): `npm audit signatures` verifica los 522 paquetes (127
+      con procedencia). `npm audit`: un aviso nuevo, moderado, por su `undici` 7.25.0 fijado (proxies y cookies; el render
+      no tiene red).
+- [x] El navegador: `chrome-headless-shell` 152.0.7977.30 (la versión que prueba HyperFrames) bajado una vez a
+      `tools/plano-video/.navegador/` y fijado por su huella (`sha256:…`) en `navegador.json`; el render se niega con otro.
+- [x] **La composición es un dato**, no HTML: escenas con elementos de un catálogo cerrado (texto por su ruta en la
+      versión, foto del negocio por su huella, el logo, la acción principal) y entradas de un catálogo. La compila nuestro
+      código a HTML con animaciones CSS, sin scripts ni GSAP: el modelo de la fase 7 nunca escribe código que corra en el
+      navegador. Un texto que no está en la versión o una foto que no es del negocio no compilan.
+- [x] El render: un proyecto en una carpeta temporal sin `.env`, entorno vacío (sin llaves; telemetría, actualizaciones y
+      `.env` apagados), `unshare -rn` con solo `lo`, de uno en uno, con tiempo máximo que corta el grupo de procesos;
+      9:16 y 16:9; marca de borrador en una zona fija. Antes de rendir se busca toda dirección de red en el proyecto y se
+      rechaza con su motivo. El logo se copia byte por byte.
+- [x] Hoja de cuadros (RF-52) y huella de cada cuadro (`framemd5`) para comparar dos renders (RF-53).
+- [x] Pruebas sin navegador (contrato, compilación, aislamiento, tiempo máximo) y evidencia con navegador: dos renders
+      con la misma huella por cuadro, una salida a la red que no llega (con un servidor testigo), el logo idéntico y un
+      render cortado que no toca la página. `evidencia/render-navegador.ts`: 21 de 21 el 2026-11-12 (240 de 240 cuadros
+      iguales en 9:16 y en 16:9; un render de 8 s tarda unos 20 s).
+- [x] C3 del render local, redactado fuera del registro para la firma del laboratorio (`docs/goals/plano-propuestas/c3-render.md`).
+- [ ] **Firma del C3 del render** (TAR-23), con sus tres decisiones.
+- [ ] `npm run validate` completo.
+
+**Distinto de lo planeado, a propósito:**
+- **El borrador y el final no son idénticos fuera de la franja**, sino iguales salvo la compresión: el video es H.264, con
+  pérdida, y la franja cambia un poco cómo se comprime el resto (PSNR mínima 54,7 dB). Se compara por PSNR por cuadro con
+  umbral de 50 dB, calibrado con un texto cambiado (19,5 y 23,1 dB). La huella exacta queda para «mismo video dos veces».
+- **Sin GSAP**: las entradas son animaciones CSS, que HyperFrames adelanta igual. Así no se trae una librería más ni un CDN.
+- **El logo no se sube todavía**: el render lo recibe como archivo. Guardarlo (sin pasar por WebP, para no cambiarlo) va
+  con la fase 7.
+- `ffmpeg` de la máquina es 8.0.1, no 6.1.1 como decía el PRP: el determinismo se probó con este.
+
 ### Fase 7: Agente de video y su Supervisor — CDC
 **Objetivo**: el agente escribe el tratamiento (idea, motivo, ideas descartadas con su motivo) y la composición bajo el
 contrato; el Supervisor de video la juzga por sus cuadros (destellos, texto quieto al menos 1 s, lo prohibido, logo,
@@ -549,6 +588,33 @@ lo aprobado; una página con formulario y aviso sin vigencia no se publica.
   chequeo de seguridad del entorno y no se ejecutó.
 - **Fix**: el código largo va a un archivo con la herramienta de escribir y se ejecuta aparte.
 - **Aplicar en**: cualquier edición que mueva bloques de SQL o de plantillas.
+
+### 2026-11-12: una huella pública va con su prefijo `sha256:`
+- **Error**: el segundo `validate` de la fase 6 se paró en `audita:secretos`: la huella del navegador en `navegador.json`
+  eran 64 hex sueltos, la forma de un token de Hetzner. La auditoría ya exceptúa `sha256:<hex>`, el ancla pública.
+- **Fix**: `huella: "sha256:<hex>"` en el archivo y en el código. Como la auditoría lee toda la historia, los dos commits
+  locales de la fase (sin subir a ningún remoto) se rehicieron en uno sin ese blob; no era un secreto: nada que rotar.
+- **Aplicar en**: toda huella que se guarde en el repo: siempre `sha256:<hex>`, y `npm run audita:secretos` antes de
+  cerrar la fase.
+
+### 2026-11-12: una herramienta nueva trae su README con las secciones de producto
+- **Error**: el primer `validate` de la fase 6 se paró en `revisa:readmes`: el README de `tools/plano-video` no tenía «Casos de
+  uso» ni «Requerimientos de infraestructura» con sus viñetas (Runtime, Dependencias del sistema, CPU…, Almacenamiento,
+  Salida del perímetro), en ese orden y antes de «Uso».
+- **Fix**: las secciones, con datos medidos (tamaño del video, tiempo de render).
+- **Aplicar en**: toda herramienta nueva en `tools/`: `npm run revisa:readmes` antes del commit.
+
+### 2026-11-12: la tipografía de la marca es una pila CSS, no una familia
+- **Error**: el video pedía «Source Sans 3, ui-sans-serif, …» como familia; el compilador la rechazó por su nombre.
+- **Fix**: se toma la primera familia de la pila (`primeraFamilia`) y el compilador exige que tenga archivo: una fuente de
+  la máquina cambiaría los cuadros de una máquina a otra.
+- **Aplicar en**: todo lo que rinda la marca fuera de la página: fuentes con archivo, nunca del sistema.
+
+### 2026-11-12: comparar dos videos con pérdida pide una tolerancia, no una huella
+- **Error**: «borrador y final iguales fuera de la franja» con `framemd5` dio 240 de 240 distintos.
+- **Fix**: se midió (PSNR 54,7 dB: ruido de compresión) y se compara por PSNR por cuadro con un umbral calibrado contra un
+  cambio real. La huella exacta sí vale entre dos renders iguales.
+- **Aplicar en**: toda comparación de videos o imágenes con pérdida.
 
 ### 2026-11-12: «sin persona» tenía cuatro defensas, no dos
 - **Error**: la siembra que quitaba el disparador y el `not null` de quien sube no cayó: sin `auth.uid()`, la política de

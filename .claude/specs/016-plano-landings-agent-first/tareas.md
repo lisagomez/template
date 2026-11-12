@@ -58,15 +58,16 @@
 
 ## Fase 6 — Render local con HyperFrames
 
-- [ ] **TAR-20 · `tools/plano-video`** con `hyperframes` exacto (procedencia verificada), navegador por huella,
+- [x] **TAR-20 · `tools/plano-video`** con `hyperframes` exacto (procedencia verificada), navegador por huella,
       telemetría apagada y render sin red. Prueba: un intento de salir falla a la vista.
-- [ ] **TAR-21 · 9:16 y 16:9, marca de borrador, hoja de cuadros y logo como archivo.**
-- [ ] **TAR-22 · Determinismo**: dos renders de la misma composición, misma huella por cuadro. Falla con motivo.
-- [ ] **TAR-23 · C3 del render local**, redactado y firmado.
+- [x] **TAR-21 · 9:16 y 16:9, marca de borrador, hoja de cuadros y logo como archivo.**
+- [x] **TAR-22 · Determinismo**: dos renders de la misma composición, misma huella por cuadro. Falla con motivo.
+- [ ] **TAR-23 · C3 del render local**, redactado (2026-11-12) y firmado.
 
 ## Fase 7 — Agente de video y su Supervisor (CDC)
 
-- [ ] **TAR-24 · Contrato de la composición** y su validador antes de rendir.
+- [ ] **TAR-24 · Contrato de la composición** y su validador antes de rendir. El contrato y su compilación entraron
+      adelantados en la fase 6 (`tools/plano-video/src/composicion.ts`, `compila.ts`); falta el validador de las reglas de video.
 - [ ] **TAR-25 · Agente de video**: tratamiento (idea, motivo, ideas descartadas) y composición; «otra idea» conserva
       la anterior.
 - [ ] **TAR-26 · Supervisor de video**: destellos, texto quieto, lo prohibido, logo, solo textos de la versión, zona

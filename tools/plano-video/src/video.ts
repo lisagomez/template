@@ -1,0 +1,41 @@
+/**
+ * Un video de punta a punta (spec 016, fase 6): la composición se compila con su material, el proyecto se escribe en una
+ * carpeta nueva y se revisa, se rinde aislado y se mide. Cada paso que falla lo dice y nada sigue: no queda un video a
+ * medias y la página no cambia (RF-49).
+ */
+import { mkdirSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { compila } from './compila.js';
+import { huellasDeCuadros, mide, type Medida } from './cuadros.js';
+import type { Material, Proporcion } from './composicion.js';
+import { escribeProyecto, revisaProyecto } from './proyecto.js';
+import { rinde, type OpcionesRender } from './render.js';
+
+export interface PideVideo {
+  readonly proporcion: Proporcion;
+  readonly borrador: boolean;
+  /** Una carpeta nueva o vacía: ahí quedan el proyecto y el video. */
+  readonly carpeta: string;
+  readonly tiempoMaximoMs: number;
+  readonly calidad?: OpcionesRender['calidad'];
+  readonly navegador?: OpcionesRender['navegador'];
+}
+
+export type Video =
+  | { readonly ok: true; readonly archivo: string; readonly proyecto: string; readonly medida: Medida; readonly huellas: readonly string[]; readonly ms: number }
+  | { readonly ok: false; readonly motivo: string };
+
+export async function rindeVideo(composicion: unknown, material: Material, p: PideVideo): Promise<Video> {
+  const c = compila(composicion, material, { proporcion: p.proporcion, borrador: p.borrador });
+  if (!c.ok) return c;
+  mkdirSync(p.carpeta, { recursive: true });
+  if (readdirSync(p.carpeta).length) return { ok: false, motivo: 'la carpeta del video tiene que estar vacía' };
+  const proyecto = join(p.carpeta, 'proyecto');
+  escribeProyecto(proyecto, c.compilado);
+  const revision = revisaProyecto(proyecto);
+  if (revision) return { ok: false, motivo: revision };
+  const archivo = join(p.carpeta, `video-${p.proporcion.replace(':', 'x')}${p.borrador ? '-borrador' : ''}.mp4`);
+  const r = await rinde({ proyecto, salida: archivo, tiempoMaximoMs: p.tiempoMaximoMs, ...(p.calidad ? { calidad: p.calidad } : {}), ...(p.navegador ? { navegador: p.navegador } : {}) });
+  if (!r.ok) return r;
+  return { ok: true, archivo, proyecto, medida: await mide(archivo), huellas: await huellasDeCuadros(archivo), ms: r.ms };
+}
