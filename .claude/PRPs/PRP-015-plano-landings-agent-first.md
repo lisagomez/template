@@ -453,8 +453,9 @@ y videos de ese negocio, y queda quién y cuándo. Sin respuesta, la foto no se 
       recomendaciones tal cual. Quedan por construir **antes de que suba fotos una persona de un cliente real**:
       decodificar en un proceso sin red ni secretos, retirar una foto (con bitácora sin la imagen) y los topes (30
       subidas por persona por hora, 300 fotos por negocio).
-- [ ] `npm run validate` completo sobre la fase 5 (el de `a799f21` se paró en tipos; el de `0b6c04e` lo detuvo la
-      falta de memoria de la máquina).
+- [x] `npm run validate` completo: 37/37 (2 932 pruebas), sobre `6ec03ce`, con el árbol limpio y sin editar mientras
+      corría. Antes: el de `a799f21` se paró en tipos (aprendizaje anotado) y el de `0b6c04e` lo detuvo la falta de
+      memoria de la máquina.
 
 **Distinto de lo planeado, a propósito:**
 - `lp_imagen` **no lleva el alternativo**: el texto depende del lugar donde va la foto y vive en la versión de la página,
