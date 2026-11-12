@@ -106,7 +106,7 @@ function Tarjeta({ p }: { p: PaginaLanding }) {
   );
 }
 
-interface PropsLigas { negocios: readonly Negocio[]; titulo: string; de: string; seccion: 'contactos' | 'publicacion' | 'acceso' }
+interface PropsLigas { negocios: readonly Negocio[]; titulo: string; de: string; seccion: 'contactos' | 'publicacion' | 'acceso' | 'marca' }
 
 /**
  * Una liga por negocio a una de sus pantallas: sus contactos (quienes llenaron el formulario de sus landings) o su
@@ -160,6 +160,7 @@ function Paginas({ paginas, negociosConContactos }: { paginas: readonly PaginaLa
         </GrupoFiltros>
         <LigasPorNegocio negocios={negociosConContactos} titulo="Contactos" de="Contactos de" seccion="contactos" />
         <LigasPorNegocio negocios={negociosConContactos} titulo="Publicación" de="Publicación de" seccion="publicacion" />
+        <LigasPorNegocio negocios={negociosConContactos} titulo="Marca" de="Marca de" seccion="marca" />
         <LigasPorNegocio negocios={negociosConContactos} titulo="Personas y permisos" de="Personas de" seccion="acceso" />
       </aside>
       <div className="min-w-0 space-y-4">

@@ -136,3 +136,13 @@ export function legibilidad(m: MarcaResuelta): Legibilidad[] {
 }
 
 export const fondosLegibles = (m: MarcaResuelta) => legibilidad(m).filter((l) => l.legible).map((l) => l.fondo);
+
+/**
+ * El negocio con lo que su ficha agrega a lo que su marca no usa (spec 016, RF-33): la lista del corpus más la de la
+ * ficha, sin repetir. La del corpus no se quita desde la ficha: la aprobó el laboratorio.
+ */
+export function conFicha(i: Inquilino, ficha: { readonly nuncaUsa: readonly string[] } | null): Inquilino {
+  if (!ficha?.nuncaUsa.length) return i;
+  const ya = new Set(i.voz.nuncaUsa.map((x) => x.toLocaleLowerCase('es')));
+  return { ...i, voz: { ...i.voz, nuncaUsa: [...i.voz.nuncaUsa, ...ficha.nuncaUsa.filter((x) => !ya.has(x.toLocaleLowerCase('es')))] } };
+}

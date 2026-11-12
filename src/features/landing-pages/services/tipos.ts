@@ -246,3 +246,16 @@ export interface RespuestaAcceso {
 export type CambioAcceso =
   | { readonly accion: 'otorga' | 'retira'; readonly usuario: string; readonly permiso: Permiso }
   | { readonly accion: 'agrega'; readonly usuario: string; readonly rol: 'dueno' | 'editor' };
+
+/** La marca de un negocio en Plano (fase 3): qué fondos se leen y lo que no usa, del corpus y de su ficha. */
+export interface RespuestaMarca {
+  readonly negocio: string;
+  readonly marca: {
+    readonly nombre: string;
+    readonly colores: Readonly<Record<string, string>>;
+    readonly legibilidad: readonly { readonly fondo: string; readonly contraste: number; readonly legible: boolean }[];
+    readonly espacios: Readonly<Record<'s' | 'm' | 'l', { readonly movil: number; readonly escritorio: number }>> | null;
+    readonly tipografia: { readonly titulos: string; readonly cuerpo: string };
+  } | null;
+  readonly nuncaUsa: { readonly delCorpus: readonly string[]; readonly deLaFicha: readonly string[]; readonly autor: string | null; readonly cuando: string | null };
+}

@@ -12,7 +12,7 @@ import { ConflictoDeVersion } from '../editor/versiones.js';
 import {
   ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
   titulo as esquemaTitulo, versionDe, type Biblioteca, type BloqueGuardado, type CodigoAlmacen, type Landing, type PuertoAlmacen, type PuertoVersiones, type Version,
-  esquemaComentario, esquemaNuevoComentario, type Comentario, type Comentarios, esquemaAcceso, esquemaMiembro, esquemaMovimientoDePermiso, esquemaPermiso, esquemaRevision, type Accesos, type Miembro, type Revision, type Revisiones,
+  esquemaComentario, esquemaNuevoComentario, type Comentario, type Comentarios, esquemaFicha, esquemaNuncaUsa, type Ficha, type Fichas, esquemaAcceso, esquemaMiembro, esquemaMovimientoDePermiso, esquemaPermiso, esquemaRevision, type Accesos, type Miembro, type Revision, type Revisiones,
 } from './puerto.js';
 
 export interface ErrorRpc { readonly message: string; readonly code?: string; readonly details?: string | null }
@@ -174,7 +174,18 @@ export function almacenSupabase(cliente: ClienteRpc, opciones: OpcionesSupabase 
     },
   });
 
+  const ficha = (inquilino: string): Fichas => ({
+    async lee() {
+      const f = await llamaO('lp_lee_ficha', { p_inquilino: negocio(inquilino) });
+      return f === null || f === undefined ? null : esquemaFicha.parse(f) as Ficha;
+    },
+    async guarda(nuncaUsa) {
+      return esquemaFicha.parse(await llamaO('lp_guarda_ficha', { p_inquilino: negocio(inquilino), p_nunca_usa: esquemaNuncaUsa.parse(nuncaUsa) })) as Ficha;
+    },
+  });
+
   return {
+    ficha,
     comentarios,
     async negociosDe() {
       return z.array(z.string().regex(SLUG)).parse((await llamaO('lp_mis_negocios', {})) ?? []);

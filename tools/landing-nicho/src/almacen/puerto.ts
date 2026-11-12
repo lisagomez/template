@@ -175,7 +175,24 @@ export interface Comentarios {
   cierra(landing: string, id: string, persona: string | null, cuando: string): Promise<Comentario>;
 }
 
+/**
+ * La ficha de un negocio (spec 016, RF-33): lo que su marca no usa además de lo que trae el corpus. La edita una persona
+ * del negocio; el Supervisor la suma a la lista del corpus en cada revisión.
+ */
+export interface Ficha {
+  readonly nuncaUsa: readonly string[];
+  /** En Supabase lo pone la base (`auth.uid()`). */
+  readonly autor: string | null;
+  readonly cuando: string;
+}
+
+export interface Fichas {
+  lee(): Promise<Ficha | null>;
+  guarda(nuncaUsa: readonly string[], autor: string, cuando: string): Promise<Ficha>;
+}
+
 export interface PuertoAlmacen {
+  ficha(inquilino: string): Fichas;
   comentarios(inquilino: string): Comentarios;
   /** Los negocios de los que la persona es miembro. */
   negociosDe(usuario: string): Promise<readonly string[]>;
@@ -308,5 +325,10 @@ export const esquemaNuevoComentario = z.strictObject({
   numero, bloque: z.number().int().min(0).max(99).nullable(), seccion: z.string().max(80).nullable(), texto: textoDeComentario,
   autor: persona.nullable(), agente: persona.nullable(), cuando: z.string().min(1),
 });
+
+/** Una entrada de lo que la marca no usa: una palabra o frase, sin repetirse (sin importar mayúsculas). Hasta 100. */
+export const esquemaNuncaUsa = z.array(z.string().trim().min(1).max(80)).max(100)
+  .refine((l) => new Set(l.map((x) => x.toLocaleLowerCase('es'))).size === l.length, 'una palabra o frase repetida');
+export const esquemaFicha = z.strictObject({ nuncaUsa: esquemaNuncaUsa, autor: persona.nullable(), cuando: z.string().min(1) });
 
 export type { Movimiento, PuertoVersiones, Revision, Version };

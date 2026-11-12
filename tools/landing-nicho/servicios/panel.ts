@@ -17,6 +17,7 @@ import { DISENOS, Expediente, cargaInquilinos, escribePaquete, leeRecursos, rend
 import { ErrorAlmacen, almacenArchivo, archivoDeAcceso, type ArchivoDeAcceso, type PuertoAlmacen } from '../dist/almacen/index.js';
 import { CABECERA_PERSONA, verificaPersona } from '../dist/sesion/index.js';
 import { creaAcceso } from './acceso.ts';
+import { creaMarca, revisorConFicha } from './marca.ts';
 import { quienDe, type Quien } from './quien.ts';
 import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
 import { DATOS, REPO, rutas } from './comun.ts';
@@ -130,13 +131,15 @@ const pesoDe = (dir: string) => listaArchivos(dir).filter((a) => a.startsWith('s
 export function creaPanel(o: OpcionesPanel): Panel {
   const r = rutas(o.datos ?? DATOS);
   const expediente = new Expediente(r.expediente);
-  const negocios = cargaInquilinos({ repo: REPO });
+  // El corpus tal cual, y lo que ven los servicios: el corpus con lo que agregó la ficha de cada negocio (fase 3).
+  const corpus = cargaInquilinos({ repo: REPO });
+  const negocios = new Map(corpus);
   const archivo = join(r.salida, 'pedidos-del-panel.json');
   const almacen = o.almacen ?? almacenArchivo(r.landings);
   const archivoAcceso: ArchivoDeAcceso | undefined = o.almacen ? undefined : archivoDeAcceso(r.landings);
   const acceso = creaAcceso({ almacen, negocios, archivo: archivoAcceso });
   const landings = new Map<string, string>();
-  const revisor = creaRevisor({ repo: REPO, carpeta: join(o.datos ?? DATOS, 'revisiones'), negocios, medir: creaMedidor().medir });
+  const revisor = revisorConFicha(creaRevisor({ repo: REPO, carpeta: join(o.datos ?? DATOS, 'revisiones'), negocios, medir: creaMedidor().medir }), almacen, corpus, negocios);
   const reescritor = creaReescritor({ cliente: o.cliente, negocios, volumen: r.volumen, expediente: r.expediente, gasto: r.gasto, autor: AUTOR_LABORATORIO });
   const editor = creaEditor({ almacen, negocios, repo: REPO, revisor, reescritor });
   const marcaDe = (slug: string) => {
@@ -144,6 +147,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
     return e.estado === 'confirmada' ? e.marca : null;
   };
   const plantillas = creaPlantillas({ almacen, negocios, marcaDe });
+  const marca = creaMarca({ almacen, corpus, negocios, marcaDe });
   const contactos = creaContactos({ almacen, negocios, repo: REPO, raiz: join(o.datos ?? DATOS, 'contactos'), puerto: Number(new URL(o.galeria).port) });
   const publicacion = creaPublicacion({
     almacen, negocios, repo: REPO, revisor, resuelveTxt: resolveTxt,
@@ -320,6 +324,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
     if (uno && req.method === 'GET') { responde(res, 200, pedidoDe(uno[1]!, await o.cliente.lee(uno[1]!, uno[2]!))); return; }
     if (uno && req.method === 'POST') { await contesta(req, res, uno[1]!, uno[2]!); return; }
     if (await acceso.atiende(req, res, ruta, quien)) return;
+    if (await marca.atiende(req, res, ruta, quien)) return;
     if (await plantillas.atiende(req, res, ruta, quien)) return;
     if (await editor.atiende(req, res, ruta, quien)) return;
     if (await contactos.atiende(req, res, ruta, quien)) return;

@@ -14,7 +14,7 @@ import { ConflictoDeVersion, versionInicial } from '../editor/versiones.js';
 import { accesosArchivo, archivoDeAcceso } from './acceso.js';
 import {
   ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
-  titulo as esquemaTitulo, versionDe, esquemaRevision, esquemaComentario, esquemaNuevoComentario, type Comentario, type Comentarios, type Biblioteca, type BloqueGuardado, type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones,
+  titulo as esquemaTitulo, versionDe, esquemaRevision, esquemaComentario, esquemaNuevoComentario, esquemaFicha, esquemaNuncaUsa, type Comentario, type Comentarios, type Ficha, type Fichas, type Biblioteca, type BloqueGuardado, type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones,
   type Revision, type Revisiones, type Version,
 } from './puerto.js';
 
@@ -201,6 +201,22 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     };
   };
 
+  /** La ficha del negocio en `<negocio>/.ficha.json`, reescrita entera por renombrado. */
+  const ficha = (inquilino: string): Fichas => {
+    const archivo = () => join(negocio(inquilino), '.ficha.json');
+    return {
+      async lee() { return existsSync(archivo()) ? esquemaFicha.parse(JSON.parse(readFileSync(archivo(), 'utf8'))) as Ficha : null; },
+      async guarda(nuncaUsa, autor, cuando) {
+        const f = esquemaFicha.parse({ nuncaUsa: esquemaNuncaUsa.parse(nuncaUsa), autor, cuando }) as Ficha;
+        mkdirSync(negocio(inquilino), { recursive: true });
+        const t = `${archivo()}.${randomUUID()}`;
+        writeFileSync(t, JSON.stringify(f, null, 1));
+        renameSync(t, archivo());
+        return f;
+      },
+    };
+  };
+
   const acceso = archivoDeAcceso(raiz);
 
   return {
@@ -210,6 +226,7 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     accesos: (inquilino) => accesosArchivo(acceso, inquilino),
     revisiones,
     comentarios,
+    ficha,
     async lista(inquilino) {
       const dir = negocio(inquilino);
       if (!existsSync(dir)) return [];

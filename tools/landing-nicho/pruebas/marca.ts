@@ -5,7 +5,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { catalogoPara, edita, revisaAjustes, versionInicial, vistaEditor, type Landing } from '../dist/editor/index.js';
+import type { Landing } from '../dist/almacen/index.js';
+import { catalogoPara, edita, revisaAjustes, versionInicial, vistaEditor } from '../dist/editor/index.js';
 import { cssDeEspacios, hojaDeEstilo, legibilidad, type MarcaResuelta } from '../dist/index.js';
 import { vetadasEn } from '../dist/chequeos/index.js';
 import { especificacion, inquilinos, marcaDe } from './_ayuda.ts';

@@ -101,6 +101,9 @@ deja sus datos.
 - `lp_comentario` (Plano, fase 2; `supabase/migrations/20261112200000_lp_plano_comentarios.sql`): los comentarios por
   sección de una versión, que ven el laboratorio y el cliente. Su texto no se edita; lo único que cambia es el cierre,
   que hace solo una persona (la base pone quién y cuándo). Ningún comentario va a un modelo.
+- `lp_ficha` (Plano, fase 3; `supabase/migrations/20261112300000_lp_plano_ficha.sql`): la ficha de la marca de cada
+  negocio, con lo que su marca no usa además de lo que trae el corpus. La editan los miembros del negocio; la base pone
+  quién la cambió y cuándo. El Supervisor suma las dos listas en cada revisión (el chequeo `lo_prohibido`).
 
 En el laboratorio, lo mismo vive en archivos locales sin versionar, junto a los datos de la herramienta. Quién puede qué
 vive en `.acceso.json`, con las mismas reglas que la base; mientras no tenga a nadie del laboratorio, la primera persona
@@ -131,10 +134,11 @@ Sin pérdida → no se respalda · Con trabajo → respaldo normal · **No** →
 | `lp_permiso` y `lp_laboratorio` (fila agregada el 2026-11-12) | Sí, con trabajo: el laboratorio vuelve a dar los permisos, guiado por la bitácora | Media | La misma fila de Supabase |
 | `lp_revision` (el veredicto del Supervisor de cada versión con su huella; fila agregada el 2026-11-12) | **No del todo.** El render es determinista, pero las reglas cambian: el veredicto con que se aprobó una huella es constancia, y la base exige uno aprobado para aprobar | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor |
 | `lp_comentario` (los comentarios por sección y quién los cerró; fila agregada el 2026-11-12, con la fase 2 de Plano) | **No.** Lo que escribió una persona no se regenera | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor |
+| `lp_ficha` (lo que la marca de un negocio no usa, además del corpus; fila agregada el 2026-11-12, con la fase 3 de Plano) | Sí, con trabajo: el negocio vuelve a escribir su lista | Media | La misma fila de Supabase |
 | Corpus del negocio (marca, promesas, nichos, funnel) | Sí: está en git | Baja | git |
 | Paquetes renderizados | Sí: el render es determinista y la misma especificación da la misma huella | — | **No se respalda**: se rehace de la versión |
 | Almacén, volumen y gasto del laboratorio | Sí: páginas ficticias y de Turno 25 que se regeneran | — | **No se respalda**: es laboratorio y no vive en el servidor |
-| Permisos, revisiones y comentarios del laboratorio (`.acceso.json`, `revisiones.jsonl` y `comentarios.json`, archivos locales) | Sí: personas y páginas de prueba | — | **No se respalda**: es laboratorio |
+| Permisos, revisiones y comentarios del laboratorio (`.acceso.json`, `revisiones.jsonl`, `comentarios.json` y `.ficha.json`, archivos locales) | Sí: personas y páginas de prueba | — | **No se respalda**: es laboratorio |
 | Contactos del laboratorio (archivo local) | No hace falta: son contactos de PRUEBA con correos `.invalid` | — | **No se respalda**. La retención de 12 meses corre igual |
 
 **Antes de construirse, no después:**

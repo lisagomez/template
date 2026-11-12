@@ -34,8 +34,8 @@
 
 ## Fase 3 — Marca completa y lo prohibido (CDC)
 
-- [ ] **TAR-9 · Escala de espacios en la marca** y colores para texto filtrados por contraste 4,5:1.
-- [ ] **TAR-10 · Chequeo `lo_prohibido`** con sus siembras, y su propuesta de CDC con el diff y la capa A.
+- [x] **TAR-9 · Escala de espacios en la marca** y colores para texto filtrados por contraste 4,5:1.
+- [x] **TAR-10 · Chequeo `lo_prohibido`** con sus siembras, y su propuesta de CDC con el diff y la capa A.
 - [ ] **TAR-11 · Firma del CDC** por el laboratorio.
 
 ## Fase 4 — Agent-first, del brief al borrador revisado

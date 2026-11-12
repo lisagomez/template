@@ -358,6 +358,22 @@ juzga un chequeo nuevo del Supervisor. RF-29 a RF-33.
 **Validación**: siembras por color fuera de la marca, contraste bajo y palabra prohibida; las páginas de Turno 25 y de
 los negocios del corpus no cambian de veredicto. **Propuesta de CDC** del chequeo `lo_prohibido` firmada antes de cerrar.
 
+**Subtareas (mapeadas el 2026-11-12, al entrar):** lo que se encontró al mapear cambió el alcance del chequeo: las
+entradas de `prohibido` del corpus son **categorías** («Clientes, logos, casos de éxito o testimonios»), no palabras, y
+un chequeo sin modelo no las juzga. El chequeo juzga lo literal: `voz.nuncaUsa` más la ficha que edita el negocio.
+- [x] Marca: `legibilidad(marca)`; el editor ofrece solo los fondos con 4,5:1 y el parche rechaza los demás, a una persona
+      o a un agente. Hallazgo real: el fondo sutil de Faro Textil da 4,31:1 y ya no se ofrece.
+- [x] Escala de espacios propia de la marca (`marca.espacios`), opcional: sin ella la hoja sale igual byte por byte.
+      Turno 25 tiene la suya en sus tokens y **no se encendió**: cambiaría sus páginas y su huella; lo decide el
+      laboratorio.
+- [x] Chequeo `lo_prohibido` (variantes de mayúsculas, acentos, plural y género) con tres siembras; 102 páginas del
+      laboratorio sin cambio de veredicto.
+- [x] La ficha: migración `20261112300000_lp_plano_ficha.sql`, `ficha(negocio)` en archivo y en Supabase, la pantalla
+      «Marca» y `revisorConFicha` para que el Supervisor del editor y el de la publicación lean la ficha.
+- [x] Propuesta de CDC: `docs/goals/plano-propuestas/cdc-chequeo-lo-prohibido.md`.
+- [ ] `npm run validate` completo.
+- [ ] **Firma del CDC** por el laboratorio (TAR-11), con el diff a la vista.
+
 ### Fase 4: Agent-first, del brief al borrador revisado
 **Objetivo**: formulario de brief estructurado → pedido y contexto del trío, sin modelo nuevo; sin marca definida no se
 genera y se dice qué falta; el trío corrige con los hallazgos hasta el máximo de intentos y después escala; autoría por
