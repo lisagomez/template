@@ -1,6 +1,6 @@
 ---
 name: actualizar-capa
-description: "Sigue a Arbrain en la capa (tools/capa): trae cada versión FIRMADA, la verifica contra el ancla, enseña qué cambió EN LO ADOPTADO por nivel y SE DETIENE EN EL CDC. Activar: actualiza la capa, mantén Arbrain al día, ¿hay versión nueva de Arbrain?, qué trae Arbrain, ¿la capa está al día? NO: el Arbrain personal (procedimiento del autor) ni aplicar nada sin el CDC firmado."
+description: "Sigue a Arbrain en la capa (tools/capa): trae cada versión FIRMADA, la verifica contra el ancla, enseña qué cambió EN LO ADOPTADO por nivel y SE DETIENE EN EL CDC. Activar: actualiza la capa, mantén Arbrain al día, ¿hay versión nueva de Arbrain?, qué trae Arbrain, revisa Arbrain, ¿la capa está al día? NO: el Arbrain personal (procedimiento del autor) ni aplicar nada sin el CDC firmado."
 allowed-tools: Read, Bash
 ---
 
