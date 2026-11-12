@@ -193,8 +193,51 @@ export interface Fichas {
   guarda(nuncaUsa: readonly string[], autor: string, cuando: string): Promise<Ficha>;
 }
 
+/**
+ * Lo que declara quien sube una foto sobre las personas que se reconocen en ella (spec 016, RF-70, decidido el
+ * 2026-11-12): que no sale nadie reconocible, o que tiene su permiso para páginas y videos de ese negocio. Sin una de
+ * las dos, no se sube.
+ */
+export const PERSONAS_EN_IMAGEN = ['ninguna', 'con-permiso'] as const;
+export type PersonasEnImagen = (typeof PERSONAS_EN_IMAGEN)[number];
+
+export interface VarianteGuardada { readonly ancho: number; readonly alto: number; readonly peso: number }
+
+/** Una imagen de un negocio (RF-37): su ficha, sin los bytes. Ni la ficha ni las variantes cambian: otra foto es otra imagen. */
+export interface FichaImagen {
+  readonly huella: string;
+  /** El formato del archivo que llegó; las variantes son WebP. */
+  readonly formato: 'jpeg' | 'png' | 'webp';
+  readonly ancho: number;
+  readonly alto: number;
+  readonly personas: PersonasEnImagen;
+  /** Quien la subió e hizo la declaración. En Supabase lo pone la base (`auth.uid()`). */
+  readonly subidaPor: string;
+  readonly cuando: string;
+  readonly variantes: readonly VarianteGuardada[];
+}
+
+export interface NuevaImagen {
+  readonly huella: string;
+  readonly formato: FichaImagen['formato'];
+  readonly ancho: number;
+  readonly alto: number;
+  readonly personas: PersonasEnImagen;
+  readonly variantes: readonly (VarianteGuardada & { readonly bytes: Uint8Array })[];
+}
+
+export interface Imagenes {
+  /** La guarda. Si ese negocio ya tiene esa huella, devuelve la que existe y no toca nada. */
+  sube(n: NuevaImagen, autor: string, cuando: string): Promise<FichaImagen>;
+  /** Las del negocio, la más reciente primero. */
+  lista(): Promise<readonly FichaImagen[]>;
+  /** Los bytes de una variante, o `null` si ese negocio no la tiene. */
+  bytes(huella: string, ancho: number): Promise<Uint8Array | null>;
+}
+
 export interface PuertoAlmacen {
   ficha(inquilino: string): Fichas;
+  imagenes(inquilino: string): Imagenes;
   comentarios(inquilino: string): Comentarios;
   /** Los negocios de los que la persona es miembro. */
   negociosDe(usuario: string): Promise<readonly string[]>;
@@ -333,5 +376,21 @@ export const esquemaNuevoComentario = z.strictObject({
 export const esquemaNuncaUsa = z.array(z.string().trim().min(1).max(80)).max(100)
   .refine((l) => new Set(l.map((x) => x.toLocaleLowerCase('es'))).size === l.length, 'una palabra o frase repetida');
 export const esquemaFicha = z.strictObject({ nuncaUsa: esquemaNuncaUsa, autor: persona.nullable(), cuando: z.string().min(1) });
+
+export const HUELLA_IMAGEN = /^sha256:[0-9a-f]{64}$/;
+const esquemaVariante = z.strictObject({ ancho: z.number().int().min(16).max(4000), alto: z.number().int().min(16).max(8000), peso: z.number().int().min(30).max(2_000_000) });
+export const esquemaFichaImagen = z.strictObject({
+  huella: z.string().regex(HUELLA_IMAGEN), formato: z.enum(['jpeg', 'png', 'webp']),
+  ancho: z.number().int().min(16).max(4000), alto: z.number().int().min(16).max(8000),
+  personas: z.enum(PERSONAS_EN_IMAGEN), subidaPor: persona, cuando: z.string().min(1),
+  variantes: z.array(esquemaVariante).min(1).max(8),
+});
+export const esquemaNuevaImagen = z.strictObject({
+  huella: z.string().regex(HUELLA_IMAGEN), formato: z.enum(['jpeg', 'png', 'webp']),
+  ancho: z.number().int().min(16).max(4000), alto: z.number().int().min(16).max(8000),
+  personas: z.enum(PERSONAS_EN_IMAGEN),
+  variantes: z.array(esquemaVariante.extend({ bytes: z.instanceof(Uint8Array) })).min(1).max(8)
+    .refine((vs) => vs.every((v) => v.bytes.length === v.peso), 'el peso de una variante no es el de sus bytes'),
+});
 
 export type { Movimiento, PuertoVersiones, Revision, Version };

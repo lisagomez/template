@@ -45,15 +45,15 @@ export async function escena(slug: string, nichoSlug: string | null, etapa: Etap
   return escenaDe(await especificacion(slug, nichoSlug, etapa, trucos, diseno));
 }
 
-/** La escena de una especificación ya hecha: la que sale del editor, por ejemplo. */
-export function escenaDe(spec: Especificacion): Escena {
+/** La escena de una especificación ya hecha: la que sale del editor, por ejemplo. `imagenes`: los bytes de las suyas. */
+export function escenaDe(spec: Especificacion, imagenes: Readonly<Record<string, Uint8Array>> = {}): Escena {
   const { inquilino: slug, nicho: nichoSlug, etapa } = spec;
   const raiz = temporal();
   const volumen = join(raiz, 'volumen');
   const rel = `${slug}/t1/intento-1`;
   const dir = join(volumen, rel);
   mkdirSync(dir, { recursive: true });
-  escribePaquete(dir, renderiza(spec, leeRecursos(spec, REPO)));
+  escribePaquete(dir, renderiza(spec, { ...leeRecursos(spec, REPO), ...imagenes }));
   const rutaExpediente = join(raiz, 'expediente');
   const expediente = new Expediente(rutaExpediente);
   expediente.guardaMarca(slug, spec.marca);

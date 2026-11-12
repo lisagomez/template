@@ -8,7 +8,9 @@ export type {
   Accion, AccionLibre, Comparacion, EntradaHistorial, HallazgoUbicado, Parche, Ranura, Revision, TrabajoReescritura, VistaBloque, VistaEditor,
 } from '../../../../tools/landing-nicho/dist/editor/index.js';
 export type ComentarioDeLanding = VistaEditor['comentarios'][number];
-export type { Bloque, ElementoLibre } from '../../../../tools/landing-nicho/dist/index.js';
+export type { Bloque, ElementoLibre, ImagenCliente } from '../../../../tools/landing-nicho/dist/index.js';
+export type { FichaImagen as FotoDelNegocio } from '../../../../tools/landing-nicho/dist/almacen/index.js';
+import type { FichaImagen } from '../../../../tools/landing-nicho/dist/almacen/index.js';
 
 export type ResultadoGuardado =
   | { readonly ok: true; readonly vista: VistaEditor }
@@ -61,6 +63,30 @@ export async function comparaVersiones(inquilino: string, id: string, a: number,
   const c = (await r.json().catch(() => null)) as (Comparacion & { error?: string }) | null;
   if (!r.ok || c === null) throw new Error(c?.error ?? 'No se pudieron comparar esas versiones.');
   return c;
+}
+
+const rutaFotos = (inquilino: string) => `/api/landing-pages/imagenes/${inquilino}`;
+
+/** Una variante de una foto del negocio, para verla en el editor (solo la ven sus miembros). */
+export const urlDeFoto = (inquilino: string, huella: string, ancho: number) => `${rutaFotos(inquilino)}/${huella.slice(7)}/${ancho}`;
+
+/** Las fotos que ha subido el negocio, la más reciente primero. */
+export async function fotosDelNegocio(inquilino: string): Promise<FichaImagen[]> {
+  const r = await fetch(rutaFotos(inquilino), { cache: 'no-store' });
+  const c = (await r.json().catch(() => null)) as { imagenes?: FichaImagen[]; error?: string } | null;
+  if (!r.ok || !c?.imagenes) throw new Error(c?.error ?? 'No se pudieron leer las fotos del negocio.');
+  return c.imagenes;
+}
+
+/**
+ * Sube una foto con la declaración de quien la sube (RF-70): `ninguna` si no se reconoce a nadie, `con-permiso` si
+ * tiene el permiso de quien sale. Devuelve la foto guardada, o lanza el motivo en palabras de la galería.
+ */
+export async function subeFoto(inquilino: string, archivo: Blob, personas: 'ninguna' | 'con-permiso'): Promise<FichaImagen> {
+  const r = await fetch(rutaFotos(inquilino), { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'x-plano-personas': personas }, body: archivo });
+  const c = (await r.json().catch(() => null)) as { imagen?: FichaImagen; error?: string } | null;
+  if (!r.ok || !c?.imagen) throw new Error(c?.error ?? 'No se pudo subir la foto.');
+  return c.imagen;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

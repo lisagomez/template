@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { huellaDe } from '../../trio/dist/index.js';
-import { escribePaquete, leeRecursos, renderiza, type Archivos, type Especificacion, type Inquilino } from '../dist/index.js';
+import { escribePaquete, renderiza, type Archivos, type Especificacion, type Inquilino } from '../dist/index.js';
 import type { PuertoAlmacen } from '../dist/almacen/index.js';
 import {
   ErrorPublicacion, HOSTNAME, activaFoto, armaSitio, esDePrueba, nombreTxt, promesasDe, revisaPublicacion, valorTxt,
@@ -25,6 +25,7 @@ import {
 import { leeJson, responde } from './http.ts';
 import { exige, type Quien } from './quien.ts';
 import type { Revisor } from './revision.ts';
+import { recursosDe } from './recursos.ts';
 
 const API = /^\/api\/publicacion\/([a-z0-9-]{1,64})(?:\/(dominios)(?:\/([a-z0-9.-]{1,253})\/(verifica))?|\/([0-9a-f-]{36})(?:\/(previa))?)?$/;
 const esquemaPide = z.strictObject({ dominio: z.string().regex(HOSTNAME), version: z.number().int().min(1), promesas: z.array(z.string().min(1)).max(40), reemplaza: z.boolean().default(false) });
@@ -61,7 +62,7 @@ export function creaPublicacion(o: OpcionesPublicacion): PublicacionDeLaboratori
   async function versionDe(inquilino: string, landing: string, numero: number): Promise<Version | null> {
     if (!(await o.almacen.lee(inquilino, landing))) return null;
     const v = (await o.almacen.versiones(inquilino).lee(landing)).find((x) => x.numero === numero);
-    return v ? { landing, version: numero, spec: v.especificacion, archivos: renderiza(v.especificacion, leeRecursos(v.especificacion, o.repo)) } : null;
+    return v ? { landing, version: numero, spec: v.especificacion, archivos: renderiza(v.especificacion, await recursosDe(v.especificacion, o.repo, o.almacen)) } : null;
   }
 
   function huellaDelPaquete(a: Archivos): string {

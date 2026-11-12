@@ -10,22 +10,24 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname } from 'node:path';
-import { leeRecursos, renderiza, type Archivos, type Inquilino } from '../dist/index.js';
+import { renderiza, type Archivos, type Inquilino } from '../dist/index.js';
 import { z } from 'zod';
 import {
-  ConflictoDeVersion, NOMBRES_DE_BLOQUE, comparaVersiones, esReescribible, guarda, paraBiblioteca, porConfirmarDe, vistaEditor, type Revision, type Version,
+  ConflictoDeVersion, NOMBRES_DE_BLOQUE, comparaVersiones, esReescribible, esRutaDeAlt, esquemaGuardado, guarda, paraBiblioteca, porConfirmarDe, vistaEditor, type Revision, type Version,
 } from '../dist/editor/index.js';
 import { ErrorAlmacen, type Acceso, type PuertoAlmacen } from '../dist/almacen/index.js';
 import { exige, type Quien } from './quien.ts';
 import { leeJson, responde } from './http.ts';
 import type { Reescritor } from './reescritura.ts';
 import type { Revisor } from './revision.ts';
+import { contextoDe, recursosDe } from './recursos.ts';
 
 /** El autor de lo que la galería hace por su cuenta, sin persona (la reescritura que propone el trío). */
 export const AUTOR_LABORATORIO = 'el laboratorio';
 
 const TIPOS: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
+  '.webp': 'image/webp',
 };
 const RUTA = /^\/api\/landings\/([a-z0-9-]{1,64})\/([0-9a-f-]{36})(?:\/lienzo\/(.+)|\/(biblioteca|revision|aprobacion|reescritura|comentarios)|\/comentarios\/([0-9a-f-]{36})\/cierre|\/compara\/(\d{1,6})\/(\d{1,6}))?$/;
 const esquemaParaComentar = z.strictObject({ bloque: z.number().int().min(0).max(99).nullable(), texto: z.string().trim().min(1).max(2000) });
@@ -55,24 +57,32 @@ export interface EditorDeLaboratorio {
   atiende(req: IncomingMessage, res: ServerResponse, ruta: string, quien: Quien): Promise<boolean>;
 }
 
+/** ¿El guardado confirma o escribe el texto alternativo de una foto? */
+function tocaAlt(cuerpo: unknown): boolean {
+  const g = esquemaGuardado.safeParse(cuerpo);
+  if (!g.success || g.data.accion.tipo !== 'parche') return false;
+  const p = g.data.accion.parche as { op?: unknown; ruta?: unknown };
+  return p.op === 'confirma-alt' || (p.op === 'texto' && typeof p.ruta === 'string' && esRutaDeAlt(p.ruta));
+}
+
 export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
   const reloj = o.reloj ?? (() => new Date());
   const lienzos = new Map<string, Archivos>();
   const cola = colaDeRevision(o);
 
-  /** Un render por versión: la hoja y las fuentes que pide el lienzo salen del mismo. */
-  function lienzoDe(id: string, v: Version): Archivos {
+  /** Un render por versión: la hoja, las fuentes y las imágenes que pide el lienzo salen del mismo (RF-19). */
+  async function lienzoDe(id: string, v: Version): Promise<Archivos> {
     const clave = `${id}@${v.numero}`;
     const hecho = lienzos.get(clave);
     if (hecho) return hecho;
-    const a = renderiza(v.especificacion, leeRecursos(v.especificacion, o.repo), { marcas: true });
+    const a = renderiza(v.especificacion, await recursosDe(v.especificacion, o.repo, o.almacen), { marcas: true });
     lienzos.set(clave, a);
     if (lienzos.size > GUARDADOS) lienzos.delete(lienzos.keys().next().value!);
     return a;
   }
 
   async function sirveLienzo(res: ServerResponse, id: string, h: readonly Version[], archivo: string): Promise<void> {
-    const contenido = lienzoDe(id, h[h.length - 1]!).get(`sitio/${archivo}`);
+    const contenido = (await lienzoDe(id, h[h.length - 1]!)).get(`sitio/${archivo}`);
     if (contenido === undefined) { responde(res, 404, { error: 'ese archivo no es del lienzo' }); return; }
     res.statusCode = 200;
     res.setHeader('content-type', TIPOS[extname(archivo)] ?? 'application/octet-stream');
@@ -82,7 +92,10 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
   }
 
   async function guardaCambio(req: IncomingMessage, res: ServerResponse, negocio: Inquilino, id: string, h: readonly Version[], autor: string, agente?: string): Promise<Version | null> {
-    const g = guarda(h, negocio, await leeJson(req), autor, reloj().toISOString());
+    const cuerpo = await leeJson(req);
+    // RF-40: el texto alternativo de una foto lo confirma o lo escribe una persona que la ve; un agente, no.
+    if (agente && tocaAlt(cuerpo)) { responde(res, 403, { error: 'El texto alternativo de una foto lo confirma una persona que la ve.' }); return null; }
+    const g = guarda(h, negocio, cuerpo, autor, reloj().toISOString(), await contextoDe(h[h.length - 1]!.especificacion, o.repo, o.almacen));
     // RF-17: la versión de un agente lo dice.
     const r = g.ok && agente ? { ...g, version: { ...g.version, agente } } : g;
     // RF-21: el segundo que guarda sobre la misma versión no pisa al primero; recibe qué cambió para revisarlo antes.

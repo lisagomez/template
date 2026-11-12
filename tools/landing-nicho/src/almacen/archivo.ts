@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import { ConflictoDeVersion, versionInicial } from '../editor/versiones.js';
 import { accesosArchivo, archivoDeAcceso } from './acceso.js';
+import { imagenesArchivo } from './imagenes-archivo.js';
 import {
   ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
   titulo as esquemaTitulo, versionDe, esquemaRevision, esquemaComentario, esquemaNuevoComentario, esquemaFicha, esquemaNuncaUsa, type Comentario, type Comentarios, type Ficha, type Fichas, type Biblioteca, type BloqueGuardado, type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones,
@@ -227,6 +228,7 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     revisiones,
     comentarios,
     ficha,
+    imagenes: (inquilino) => imagenesArchivo(negocio(inquilino)),
     async lista(inquilino) {
       const dir = negocio(inquilino);
       if (!existsSync(dir)) return [];

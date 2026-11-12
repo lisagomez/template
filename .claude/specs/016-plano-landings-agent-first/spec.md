@@ -222,6 +222,12 @@ Lo que entra en esta versión (respuesta 2):
 - RF-69: CUANDO una persona publique una versión aprobada, EL SISTEMA publicará exactamente lo aprobado, con la misma
   huella.
 
+### Permiso de quien sale en una foto (decidido por el laboratorio el 2026-11-12)
+
+- RF-70: CUANDO una persona de un cliente suba una imagen, EL SISTEMA le pedirá declarar si en ella se reconoce a
+  alguien y, si es así, que tiene su permiso para páginas y videos de ese cliente; sin esa declaración no la guardará,
+  y guardará quién la hizo y cuándo.
+
 ## Requisitos no funcionales
 
 - **Las páginas publicadas** mantienen el presupuesto del PRP-014:
@@ -276,8 +282,9 @@ Lo que los mitiga:
 - el perímetro: nada sale hacia un servicio de video.
 
 **Considerados y no marcados por el laboratorio**, con lo que ya los contiene:
-- *Las personas que aparecen en fotos o videos del cliente*: el cliente aprueba cada imagen al usarla, y los
-  metadatos de ubicación se borran (RF-38). Queda una duda abierta sobre su consentimiento.
+- *Las personas que aparecen en fotos o videos del cliente*: el cliente aprueba cada imagen al usarla, los
+  metadatos de ubicación se borran (RF-38) y quien sube la foto declara que tiene el permiso de quien se reconoce en
+  ella (RF-70, decidido el 2026-11-12).
 - *Los clientes del cliente que deciden por una cifra o una promesa*: las promesas fuera de la lista se rechazan
   (RF-12), lo que no tiene fuente queda POR CONFIRMAR (RF-13) y nada POR CONFIRMAR se publica (RF-23) ni se aprueba
   en video (RF-47).
@@ -334,9 +341,9 @@ Lo que los mitiga:
 - **Resuelta el 2026-11-12**: los datos de los visitantes (RF-67) los ven las personas del cliente con el permiso, y
   también el laboratorio para dar soporte, pero solo si se lo da alguien del cliente que ya lo tiene. Cada alta y baja
   queda en la bitácora: quién, a quién y cuándo.
-- [NECESITA ACLARACIÓN] Las imágenes con personas: ¿el cliente declara al subirlas que tiene su consentimiento? El
-  laboratorio no marcó este daño, pero sin esa declaración la cara de alguien puede terminar en una landing y en un
-  video.
+- **Resuelta el 2026-11-12**: las imágenes con personas. Quien sube la foto declara si se reconoce a alguien y, si es
+  así, que tiene su permiso para páginas y videos de ese cliente; sin esa declaración no se sube, y queda quién la hizo
+  y cuándo (RF-70).
 - **Resuelta el 2026-11-11**: la licencia de HyperFrames es Apache-2.0, verificada en el `LICENSE` de su repo
   (`heygen-com/hyperframes`) y en npm (`hyperframes` 0.9.34, con procedencia SLSA).
 - [NECESITA ACLARACIÓN] El modo «libertad total» de god-animation (el agente decide historia, imagen y sonido en

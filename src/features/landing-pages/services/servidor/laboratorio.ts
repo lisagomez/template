@@ -67,6 +67,32 @@ export async function reenviaDescarga(p: NextRequest, ruta: string): Promise<Nex
   }
 }
 
+/** Lo más que se sube: lo mismo que acepta la galería. */
+export const TOPE_FOTO = 15 * 1024 * 1024;
+export const CABECERA_PERSONAS = 'x-plano-personas';
+
+/**
+ * Una foto que sube una persona (Plano, fase 5): los bytes tal cual y su declaración sobre quien sale en ella (RF-70).
+ * Lo que es la foto, si tiene metadatos y si cabe lo decide la galería; aquí solo el tope y la forma de la declaración.
+ */
+export async function reenviaSubida(p: NextRequest, ruta: string, personas: 'ninguna' | 'con-permiso'): Promise<NextResponse> {
+  const largo = Number(p.headers.get('content-length') ?? '0');
+  if (largo > TOPE_FOTO) return NextResponse.json({ error: 'La foto pesa más de 15 MB.' }, { status: 413 });
+  const a = await abre(p, ruta, 'POST');
+  if (a instanceof NextResponse) return a;
+  const cuerpo = await p.arrayBuffer();
+  if (cuerpo.byteLength > TOPE_FOTO) return NextResponse.json({ error: 'La foto pesa más de 15 MB.' }, { status: 413 });
+  try {
+    const r = await fetch(`${a.destino}${ruta}`, {
+      method: 'POST', cache: 'no-store', body: cuerpo, signal: AbortSignal.timeout(60_000),
+      headers: { 'content-type': 'application/octet-stream', [CABECERA_PERSONA]: a.firma, [CABECERA_PERSONAS]: personas },
+    });
+    return new NextResponse(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
+  } catch {
+    return apagada();
+  }
+}
+
 /**
  * Un archivo del lienzo del editor (la página, su hoja y sus fuentes), tal cual lo sirve la galería. Se sirve desde este
  * mismo origen para que la CSP del paquete (`'self'`) deje cargar su estilo: es el render real, no una copia.

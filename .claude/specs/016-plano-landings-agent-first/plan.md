@@ -17,7 +17,7 @@
 | Historial, comparar, volver, conflicto de autores y comentarios | `components/plano/`, `editor/versiones.ts` (`compara`, `vuelveA`), migración `lp_comentario` | RF-21, RF-22, RF-25 a RF-28 | 2 |
 | Marca: espacios, contraste que filtra lo ofrecido, lo prohibido (CDC) | `src/contratos.ts`, `src/marca.ts`, chequeo `lo_prohibido` | RF-29 a RF-33 | 3 |
 | Brief → borrador revisado, corrección, autoría, topes por cliente, reescritura como borrador | `src/plano/brief.ts`, trío, `LibroDeGasto`, migración `lp_brief` | RF-7 a RF-15, RF-17 a RF-20, RF-23, RF-34 a RF-36, RF-66 | 4 |
-| Imágenes propias por cliente | `src/imagenes/`, render con imágenes, migración `lp_imagen` | RF-19, RF-37 a RF-41 | 5 |
+| Imágenes propias por cliente | `src/imagenes/`, render con imágenes, migración `lp_imagen` | RF-19, RF-37 a RF-41, RF-70 | 5 |
 | Render local con HyperFrames, aislado | `tools/plano-video/src/render.ts`, `composicion.ts` | RF-43, RF-44, RF-46, RF-49, RF-52, RF-53, RF-55 | 6 |
 | Agente de video y Supervisor de video (CDC) | `tools/plano-video/src/revision/`, `reglas/video.json`, agente en la galería, migración `lp_video` | RF-14, RF-16, RF-33, RF-42, RF-45, RF-47, RF-48, RF-50, RF-51, RF-54, RF-56, RF-57 | 7 |
 | MCP y CLI con credencial por cliente, revocación y bitácora | `tools/plano-mcp/`, rol `lp_agente`, `lp_agente_api`, migraciones `lp_credencial_agente`, `lp_bitacora_agente` | RF-14 a RF-16, RF-58 a RF-63, RF-65 | 8 |

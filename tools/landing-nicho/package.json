@@ -11,7 +11,8 @@
     "./almacen": { "types": "./dist/almacen/index.d.ts", "import": "./dist/almacen/index.js" },
     "./contactos": { "types": "./dist/contactos/index.d.ts", "import": "./dist/contactos/index.js" },
     "./publicacion": { "types": "./dist/publicacion/index.d.ts", "import": "./dist/publicacion/index.js" },
-    "./sesion": { "types": "./dist/sesion/index.d.ts", "import": "./dist/sesion/index.js" }
+    "./sesion": { "types": "./dist/sesion/index.d.ts", "import": "./dist/sesion/index.js" },
+    "./imagenes": { "types": "./dist/imagenes/index.d.ts", "import": "./dist/imagenes/index.js" }
   },
   "files": ["dist", "datos", "reglas", "corpus", "README.md"],
   "sideEffects": false,

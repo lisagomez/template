@@ -4,7 +4,7 @@
 > **Fecha**: 2026-11-11
 > **Proyecto**: template · rama `landing/plano-spec` (sobre `main` @ c02a210, con el PRP-014 ya mergeado en #300)
 > **Spec**: `.claude/specs/016-plano-landings-agent-first/spec.md`, aprobada por el laboratorio el 2026-11-11 con ocho
-> dudas abiertas. Cierra el QUÉ, los 69 requisitos y el fuera de alcance; este PRP no los reescribe.
+> dudas abiertas. Cierra el QUÉ, los 69 requisitos (70 desde el 2026-11-12: RF-70, el permiso de quien sale en una foto) y el fuera de alcance; este PRP no los reescribe.
 > **CDC aplicable**: **sí**. Plano cambia comportamiento de agentes en cinco puntos (ver «Gobernanza» → C1): un chequeo
 > nuevo del Supervisor para páginas, un juego de reglas del Supervisor para videos, un agente nuevo que escribe el
 > tratamiento y la composición del video (prompt y clase de ruteo nuevos), la superficie MCP que leen los agentes de
@@ -426,6 +426,40 @@ catálogo). RF-19 y RF-37 a RF-41.
 rompe los 200 KB no entra y dice cuánto excede; el Supervisor real aprueba la página con imágenes en Chromium. **C3** de
 la subida firmado.
 
+**Decisión del laboratorio del 2026-11-12** (duda abierta de la spec): el permiso de las personas que salen en una foto
+**se declara al subirla**. Quien sube contesta si se reconoce a alguien; si sí, declara que tiene su permiso para páginas
+y videos de ese negocio, y queda quién y cuándo. Sin respuesta, la foto no se sube.
+
+**Subtareas** (al entrar a la fase, 2026-11-12):
+- [x] Núcleo `src/imagenes/`: firma del archivo (JPEG, PNG, WebP; SVG y disfrazados fuera), normalización con `sharp`
+      inyectado (orienta y quita todos los metadatos), variantes WebP por ancho (480, 720, 960, 1280) y la elección de la
+      variante que cabe en el presupuesto, con cuánto excede si ninguna cabe (RF-38, RF-39, RF-41).
+- [x] Contrato: la imagen del cliente en la primera pantalla (en vez del mosaico) y como elemento de la sección libre,
+      con su texto alternativo y si una persona lo confirmó; render con `width`/`height`, procedencia `cliente` y los
+      bytes en `sitio/img/`.
+- [x] Parches `imagen`, `quita-imagen` y `confirma-alt`: el alternativo se propone desde la sección y queda POR CONFIRMAR
+      hasta que una persona lo escribe o lo confirma; pasa el filtro de lo libre (RF-40).
+- [x] Almacén: `lp_imagen` (ficha y declaración) y `lp_imagen_variante` (bytes), con RLS por negocio, en archivo y en
+      Supabase; siembras (RF-37).
+- [x] Galería: subir (solo una persona miembro, con la declaración), listar y servir; el lienzo, la revisión, los contactos
+      y la publicación rinden con las imágenes del almacén (RF-19).
+- [x] App: rutas y la foto en el panel de la sección (subir con la pregunta del permiso, elegir de las del negocio,
+      confirmar el alternativo).
+- [x] Evidencia: una foto con GPS sale sin él; el Supervisor real aprueba en Chromium una página con fotos
+      (`evidencia/imagenes-navegador.ts`: 20 de 20 páginas, 5 negocios × 4 diseños, sin metadatos en sus imágenes; la
+      foto con ruido baja sola a 720 o 480 cuando la de 960 no cabe).
+- [x] C3 de la subida, redactado fuera del registro para la firma del laboratorio (`docs/goals/plano-propuestas/c3-subida.md`).
+- [ ] **Firma del C3 de la subida** (TAR-19), con sus tres decisiones.
+
+**Distinto de lo planeado, a propósito:**
+- `lp_imagen` **no lleva el alternativo**: el texto depende del lugar donde va la foto y vive en la versión de la página,
+  que se revisa y se aprueba. Los bytes van en `lp_imagen_variante` (bytea, con RLS por negocio), no en Supabase Storage:
+  así el aislamiento se prueba en PGlite como el resto. Pasar a Storage es parte de llevar Plano a la base real.
+- Una foto **no se borra** todavía: es la decisión 2 del C3.
+- `prueba_con_fuente` marca como «logo de cliente sin fuente» una imagen cuyo alternativo dice «cliente(s)». Es una
+  regla del Supervisor (CDC); se queda como está y quien escribe el alternativo lo ve en el hallazgo.
+- [ ] `npm run validate` completo.
+
 ### Fase 6: Render local con HyperFrames — C3 del render
 **Objetivo**: `tools/plano-video` con `hyperframes` fijado exacto, navegador provisto por huella, telemetría apagada y
 render en un espacio de red sin salida; 9:16 y 16:9; marca de borrador; hoja de cuadros; mismo video para la misma
@@ -509,6 +543,18 @@ lo aprobado; una página con formulario y aviso sin vigencia no se publica.
   chequeo de seguridad del entorno y no se ejecutó.
 - **Fix**: el código largo va a un archivo con la herramienta de escribir y se ejecuta aparte.
 - **Aplicar en**: cualquier edición que mueva bloques de SQL o de plantillas.
+
+### 2026-11-12: «sin persona» tenía cuatro defensas, no dos
+- **Error**: la siembra que quitaba el disparador y el `not null` de quien sube no cayó: sin `auth.uid()`, la política de
+  membresía y la de las variantes también rechazan.
+- **Fix**: la garantía se prueba además «por debajo» (como el dueño de la base, sin RLS), donde solo quedan el disparador
+  y el `not null`. Así la siembra prueba lo que dice.
+- **Aplicar en**: toda garantía que también cubra el RLS: probarla por debajo para que su siembra signifique algo.
+
+### 2026-11-12: una aserción sobre toda la página prueba de más
+- **Error**: «la foto va en lugar del mosaico» buscaba el mosaico en todo el HTML, y el cierre también lo lleva.
+- **Fix**: la aserción mira solo la sección de la primera pantalla.
+- **Aplicar en**: pruebas del render: acotar a la sección que se cambió.
 
 ### 2026-11-12: una validación larga corriendo mientras se edita no prueba la foto que se cree
 - **Error**: el `validate` tras el commit de la firma del CDC siguió corriendo mientras empezaba la fase 4 en el mismo

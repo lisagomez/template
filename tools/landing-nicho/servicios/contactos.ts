@@ -18,17 +18,18 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
-import { leeRecursos, renderiza, type Archivos, type Especificacion, type Inquilino } from '../dist/index.js';
+import { renderiza, type Archivos, type Especificacion, type Inquilino } from '../dist/index.js';
 import type { PuertoAlmacen } from '../dist/almacen/index.js';
 import {
   ErrorContactos, TOPE_BYTES, aCsv, contactosArchivo, creaLimites, leeEnvio, utmDe, type CampoDeclarado, type ContactosDeArchivo, type EstadoDeVersion,
 } from '../dist/contactos/index.js';
 import { responde } from './http.ts';
 import { exige, type Quien } from './quien.ts';
+import { recursosDe } from './recursos.ts';
 
 const HOST = /^([a-z0-9-]{1,64})--([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.localhost(?::\d+)?$/;
 const API = /^\/api\/contactos\/([a-z0-9-]{1,64})(?:\/(exporta)|\/([0-9a-f-]{36}))?$/;
-const TIPOS: Readonly<Record<string, string>> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
+const TIPOS: Readonly<Record<string, string>> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.webp': 'image/webp' };
 /** El aviso de cada negocio que lo tiene redactado. Hoy solo Turno 25, y es el BORRADOR para el abogado. */
 const AVISOS: Readonly<Record<string, string>> = { 'turno-25': 'docs/goals/landing-nicho-aviso-privacidad.md' };
 
@@ -109,21 +110,21 @@ export function creaContactos(o: OpcionesContactos): ContactosDeLaboratorio {
   const puerto = contactosArchivo(o.raiz, { aprobada: estado, reloj });
   void puerto.purga(reloj());
 
-  function archivos(s: Servida): Archivos {
+  async function archivos(s: Servida): Promise<Archivos> {
     const clave = `${s.landing}@${s.version}`;
     const hecho = renders.get(clave);
     if (hecho) return hecho;
-    const a = renderiza(s.spec, leeRecursos(s.spec, o.repo));
+    const a = renderiza(s.spec, await recursosDe(s.spec, o.repo, o.almacen));
     renders.set(clave, a);
     if (renders.size > 16) renders.delete(renders.keys().next().value!);
     return a;
   }
 
-  function sirvePagina(res: ServerResponse, s: Servida, ruta: string): void {
+  async function sirvePagina(res: ServerResponse, s: Servida, ruta: string): Promise<void> {
     const base = s.spec.url.ruta;
     if (!ruta.startsWith(base)) { res.statusCode = 302; res.setHeader('location', base); res.end(); return; }
     const archivo = ruta.slice(base.length) || 'index.html';
-    const contenido = archivos(s).get(`sitio/${archivo}`);
+    const contenido = (await archivos(s)).get(`sitio/${archivo}`);
     if (contenido === undefined) { res.statusCode = 404; res.end('no encontrado'); return; }
     res.setHeader('content-type', TIPOS[extname(archivo)] ?? 'application/octet-stream');
     res.end(contenido);
@@ -172,7 +173,7 @@ export function creaContactos(o: OpcionesContactos): ContactosDeLaboratorio {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.statusCode = 405; res.end(); return; }
     const aviso = ruta === s.negocio.privacidad.avisoUrl ? leeAviso(o.repo, inquilino) : null;
     if (aviso) { res.setHeader('content-type', TIPOS['.html']!); res.end(aviso); return; }
-    sirvePagina(res, s, ruta);
+    await sirvePagina(res, s, ruta);
   }
 
   /** Los contactos los ve, exporta y borra solo quien tiene el permiso en ese negocio (spec 016, RF-67). */

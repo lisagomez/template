@@ -11,7 +11,9 @@ import { join } from 'node:path';
 import { cargaReglas, creaSupervisor, huellaDe } from '../../trio/dist/index.js';
 import { CHEQUEOS, EXIGIDAS, Expediente, creaReferencia, escribePaquete, leeRecursos, renderiza, type Especificacion, type Inquilino, type Medir } from '../dist/index.js';
 import { ubicaHallazgos, type Revision } from '../dist/editor/index.js';
+import type { PuertoAlmacen } from '../dist/almacen/index.js';
 import { REGLAS } from './comun.ts';
+import { recursosDe } from './recursos.ts';
 
 export interface OpcionesRevisor {
   readonly repo: string;
@@ -19,6 +21,8 @@ export interface OpcionesRevisor {
   readonly carpeta: string;
   readonly negocios: ReadonlyMap<string, Inquilino>;
   readonly medir: Medir;
+  /** De donde salen las imágenes del negocio. Sin él, una página con imágenes no se puede revisar (falta la imagen). */
+  readonly almacen?: PuertoAlmacen;
   readonly reglas?: string;
   readonly reloj?: () => Date;
 }
@@ -48,7 +52,7 @@ export function creaRevisor(o: OpcionesRevisor): Revisor {
     const rel = `${spec.inquilino}/${landing}/v${version}`;
     const dir = join(volumen, rel);
     rmSync(dir, { recursive: true, force: true });
-    escribePaquete(dir, renderiza(spec, leeRecursos(spec, o.repo)));
+    escribePaquete(dir, renderiza(spec, o.almacen ? await recursosDe(spec, o.repo, o.almacen) : leeRecursos(spec, o.repo)));
     const taskId = `editor-${landing}-v${version}`;
     const hermanas = spec.etapa === 'decide' ? [] : (o.negocios.get(spec.inquilino)?.nichos ?? []).filter((n) => n.slug !== spec.nicho).map((n) => n.slug);
     expediente.guardaMarca(spec.inquilino, spec.marca);

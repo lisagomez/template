@@ -26,6 +26,7 @@ const CAMPOS: Readonly<Record<string, string>> = {
 /** `items.2.titulo` → «Título»; `items.2` (una oferta) → «Promesa»; en la sección libre, «Lo que dice» y «Renglón 3». */
 export function rotuloCampo(campo: string): string {
   if (CAMPOS[campo]) return CAMPOS[campo]!;
+  if (/(^|\.)imagen\.alt$/.test(campo)) return 'Texto alternativo: lo que escucha quien no ve la foto';
   const renglon = /elementos\.\d+\.items\.(\d+)$/.exec(campo);
   if (renglon) return `Renglón ${Number(renglon[1]) + 1}`;
   if (/elementos\.\d+\.texto$/.test(campo)) return 'Lo que dice';

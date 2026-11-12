@@ -88,6 +88,15 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
   dominio de prueba lo verifica una persona; uno real, su registro TXT. El subpath `./publicacion` trae el puerto, las
   reglas, el armado del sitio, el adaptador de archivo y el de la base (rol dedicado `lp_publicador`, que solo se
   construye con `LANDINGS_PUBLICACION_REAL=1`).
+- **Pone fotos del negocio** (Plano, spec 016 fase 5), en la primera pantalla en lugar del mosaico (salvo en los diseños
+  de video) o como elemento de una sección libre. Quien sube la foto, una persona miembro del negocio, declara si se
+  reconoce a alguien y, si es así, que tiene su permiso; sin eso no se sube (decisión del laboratorio del 2026-11-12). El
+  subpath `./imagenes` decide con los bytes (solo JPEG, PNG y WebP; un SVG o un HTML disfrazado no pasan) y, con `sharp`
+  inyectado, saca variantes WebP de 480 a 1280 px sin EXIF, GPS ni XMP; el original no se guarda. El editor pone la
+  variante más ancha que cabe en los 200 KB de la página o dice cuánto excede, y propone el texto alternativo desde la
+  sección, POR CONFIRMAR hasta que una persona lo escribe o lo confirma. La galería sube, lista y sirve en
+  `/api/imagenes/<negocio>` (`servicios/imagenes.ts`), y el lienzo, la revisión, los contactos y la publicación rinden con
+  los bytes del almacén (`servicios/recursos.ts`).
 
 ### Qué no hace
 
@@ -190,6 +199,10 @@ comentarios en la galería, en `pruebas/historial.ts`; los comentarios en la bas
 `pruebas/ficha.ts` (la ficha en archivo y en la base, y el Supervisor que caza lo que se le agrega). Que el chequeo nuevo no
 cambie el veredicto de las páginas ya hechas: `node evidencia/lo-prohibido-paginas.ts <volumen>`. El brief, los topes,
 el agente que no aprueba, la cola del Supervisor y la siembra de un visitante que no llega al modelo, en `pruebas/brief.ts`.
+Las fotos, en `pruebas/imagenes.ts` (sin GPS y bien orientadas, lo disfrazado fuera, el alternativo, el peso y el
+Supervisor), `pruebas/imagenes-galeria.ts` (subir con la declaración, otro negocio, el lienzo y el agente) y
+`pruebas/imagenes-base.ts` (la migración en PGlite, con seis siembras). Con Chromium, `evidencia/imagenes-navegador.ts`:
+20 de 20 páginas con fotos aprobadas el 2026-11-12, sin metadatos en sus imágenes.
 El almacén se prueba en `pruebas/almacen.ts`: el mismo contrato en archivo y en Supabase, y el RLS actuando como cada rol en un
 Postgres efímero (PGlite) con la migración aplicada dos veces. Las rutas del editor, en `pruebas/editor-laboratorio.ts`, con
 un servidor HTTP en proceso. El recorrido completo en Chromium, con la app y la galería encendidas, está en

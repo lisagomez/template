@@ -12,7 +12,8 @@ import { ConflictoDeVersion } from '../editor/versiones.js';
 import {
   ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
   titulo as esquemaTitulo, versionDe, type Biblioteca, type BloqueGuardado, type CodigoAlmacen, type Landing, type PuertoAlmacen, type PuertoVersiones, type Version,
-  esquemaComentario, esquemaNuevoComentario, type Comentario, type Comentarios, esquemaFicha, esquemaNuncaUsa, type Ficha, type Fichas, esquemaAcceso, esquemaMiembro, esquemaMovimientoDePermiso, esquemaPermiso, esquemaRevision, type Accesos, type Miembro, type Revision, type Revisiones,
+  esquemaComentario, esquemaNuevoComentario, type Comentario, type Comentarios, esquemaFicha, esquemaNuncaUsa, type Ficha, type Fichas,
+  HUELLA_IMAGEN, esquemaFichaImagen, esquemaNuevaImagen, type FichaImagen, type Imagenes, esquemaAcceso, esquemaMiembro, esquemaMovimientoDePermiso, esquemaPermiso, esquemaRevision, type Accesos, type Miembro, type Revision, type Revisiones,
 } from './puerto.js';
 
 export interface ErrorRpc { readonly message: string; readonly code?: string; readonly details?: string | null }
@@ -184,8 +185,30 @@ export function almacenSupabase(cliente: ClienteRpc, opciones: OpcionesSupabase 
     },
   });
 
+  /** Las imágenes: la ficha y las variantes viajan juntas; los bytes, en base64 (RF-37, RF-70). */
+  const imagenes = (inquilino: string): Imagenes => ({
+    async sube(entrada) {
+      const v = esquemaNuevaImagen.safeParse(entrada);
+      if (!v.success) throw new ErrorAlmacen('invalida', `la imagen no es válida: ${v.error.issues[0]?.message ?? ''}`);
+      const n = v.data;
+      return esquemaFichaImagen.parse(await llamaO('lp_sube_imagen', {
+        p_inquilino: negocio(inquilino), p_huella: n.huella, p_formato: n.formato, p_ancho: n.ancho, p_alto: n.alto, p_personas: n.personas,
+        p_variantes: n.variantes.map((x) => ({ ancho: x.ancho, alto: x.alto, peso: x.peso, bytes: Buffer.from(x.bytes).toString('base64') })),
+      })) as FichaImagen;
+    },
+    async lista() {
+      return z.array(esquemaFichaImagen).parse((await llamaO('lp_imagenes', { p_inquilino: negocio(inquilino) })) ?? []) as FichaImagen[];
+    },
+    async bytes(huella, ancho) {
+      if (!HUELLA_IMAGEN.test(huella) || !Number.isInteger(ancho)) return null;
+      const b = await llamaO('lp_bytes_imagen', { p_inquilino: negocio(inquilino), p_huella: huella, p_ancho: ancho });
+      return typeof b === 'string' ? new Uint8Array(Buffer.from(b, 'base64')) : null;
+    },
+  });
+
   return {
     ficha,
+    imagenes,
     comentarios,
     async negociosDe() {
       return z.array(z.string().regex(SLUG)).parse((await llamaO('lp_mis_negocios', {})) ?? []);

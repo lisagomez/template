@@ -13,6 +13,7 @@ import { esGuardable } from './biblioteca.js';
 import { esReescribible, type TrabajoReescritura } from './reescritura.js';
 import { catalogoPara } from './ajustes.js';
 import { AGREGABLES, CON_ELEMENTOS, MAX_ELEMENTOS } from './contenido.js';
+import type { ContextoImagenes } from './imagenes.js';
 import { ranurasDe, type Ranura } from './ranuras.js';
 import { deshaz, edita, rehaz, vuelveA, type Movimiento, type ResultadoVersion, type Version } from './versiones.js';
 
@@ -39,6 +40,7 @@ const QUE: Readonly<Record<Movimiento['op'], string>> = {
   'agrega-elemento': 'Agregó un elemento', 'quita-elemento': 'Quitó un elemento', 'mueve-elemento': 'Movió un elemento',
   figura: 'Cambió una figura', diseno: 'Cambió el diseño', ajustes: 'Ajustó el diseño de una sección',
   libre: 'Cambió la sección libre', 'inserta-bloque': 'Insertó un bloque de la biblioteca', reescritura: 'Reescribió una sección con IA',
+  imagen: 'Puso una foto', 'quita-imagen': 'Quitó la foto de la primera pantalla', 'confirma-alt': 'Confirmó el texto alternativo de una foto',
   deshaz: 'Deshizo un cambio', rehaz: 'Rehizo un cambio', vuelve: 'Volvió a una versión anterior',
 };
 
@@ -160,10 +162,13 @@ export function vistaEditor(landing: Landing, historial: readonly Version[], inq
   };
 }
 
-/** La versión nueva que produce una acción sobre el historial, o el motivo por el que no se puede. */
-export function aplicaAccion(historial: readonly Version[], inquilino: Inquilino, accion: Accion, autor: string, cuando: string): ResultadoVersion {
+/**
+ * La versión nueva que produce una acción sobre el historial, o el motivo por el que no se puede. Con `imagenes`, los
+ * parches pueden poner imágenes del negocio (`editor/imagenes.ts`).
+ */
+export function aplicaAccion(historial: readonly Version[], inquilino: Inquilino, accion: Accion, autor: string, cuando: string, imagenes?: ContextoImagenes): ResultadoVersion {
   switch (accion.tipo) {
-    case 'parche': return edita(historial, { inquilino, autor }, accion.parche, cuando);
+    case 'parche': return edita(historial, { inquilino, autor, ...(imagenes ? { imagenes } : {}) }, accion.parche, cuando);
     case 'deshaz': return deshaz(historial, autor, cuando);
     case 'rehaz': return rehaz(historial, autor, cuando);
     case 'vuelve': return vuelveA(historial, accion.a, autor, cuando);
@@ -176,11 +181,11 @@ export type Respuesta =
   | { readonly ok: false; readonly tipo: 'rechazo'; readonly motivo: string };
 
 /** Valida el guardado y lo aplica sobre la última versión, si es la que el editor tenía delante. */
-export function guarda(historial: readonly Version[], inquilino: Inquilino, entrada: unknown, autor: string, cuando: string): Respuesta {
+export function guarda(historial: readonly Version[], inquilino: Inquilino, entrada: unknown, autor: string, cuando: string, imagenes?: ContextoImagenes): Respuesta {
   const g = esquemaGuardado.safeParse(entrada);
   if (!g.success) return { ok: false, tipo: 'rechazo', motivo: 'el cambio no trae la forma esperada' };
   const actual = ultima(historial).numero;
   if (g.data.base !== actual) return { ok: false, tipo: 'conflicto', base: g.data.base, actual, motivo: `la página cambió en otra pestaña: tenías la versión ${g.data.base} y ya va en la ${actual}` };
-  const r = aplicaAccion(historial, inquilino, g.data.accion, autor, cuando);
+  const r = aplicaAccion(historial, inquilino, g.data.accion, autor, cuando, imagenes);
   return r.ok ? r : { ok: false, tipo: 'rechazo', motivo: r.motivo };
 }

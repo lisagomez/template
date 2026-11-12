@@ -12,6 +12,7 @@ import { mezcla } from '../marca.js';
 import type { Bloque, Diseno, MarcaResuelta } from '../contratos.js';
 import { cssDeAjustes } from './ajustes.js';
 import { cssDeLibre } from './libre.js';
+import { cssDeImagenes } from './imagenes.js';
 import { CSS_DISENO } from './disenos.js';
 
 /** Gris claro y cálido: lo pidió el laboratorio el 07/11 para la letra de los botones oscuros. */
@@ -170,6 +171,6 @@ export function cssDeEspacios(m: MarcaResuelta): string {
 
 /** Los ajustes van al final: a igual especificidad ganan sobre la base y el diseño. Sin ajustes, la hoja de siempre. */
 export function hojaDeEstilo(m: MarcaResuelta, d: Diseno = 'mosaico', bloques: readonly Bloque[] = []): string {
-  const extra = [cssDeLibre(bloques), cssDeAjustes(bloques), cssDeEspacios(m)].filter(Boolean).join('\n');
+  const extra = [cssDeLibre(bloques), cssDeImagenes(bloques), cssDeAjustes(bloques), cssDeEspacios(m)].filter(Boolean).join('\n');
   return `${fuentes(m)}${variables(m)}\n${BASE}\n${CSS_DISENO[d]}${CSS_DISENO[d] ? '\n' : ''}${extra}${extra ? '\n' : ''}`;
 }

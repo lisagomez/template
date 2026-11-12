@@ -14,13 +14,15 @@ import { z } from 'zod';
 import { LibroDeGasto, listaArchivos, motivoSinMargen, resumen, type Veredicto } from '../../trio/dist/index.js';
 import type { ClienteA2A, VistaTarea } from '../../trio/dist/a2a/index.js';
 import {
-  DISENOS, Expediente, cargaInquilinos, entradaDeContexto, escribePaquete, esquemaBrief, faltaMarca, leeRecursos, pedidoDeBrief, renderiza, resuelveMarca,
+  DISENOS, Expediente, cargaInquilinos, entradaDeContexto, escribePaquete, esquemaBrief, faltaMarca, pedidoDeBrief, renderiza, resuelveMarca,
   type Diseno, type Especificacion,
 } from '../dist/index.js';
 import { ErrorAlmacen, almacenArchivo, archivoDeAcceso, type ArchivoDeAcceso, type PuertoAlmacen } from '../dist/almacen/index.js';
 import { CABECERA_PERSONA, verificaPersona } from '../dist/sesion/index.js';
 import { creaAcceso } from './acceso.ts';
 import { creaMarca, revisorConFicha } from './marca.ts';
+import { creaImagenes } from './imagenes.ts';
+import { recursosDe } from './recursos.ts';
 import { quienDe, type Quien } from './quien.ts';
 import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
 import { DATOS, REPO, rutas, topesDe } from './comun.ts';
@@ -137,7 +139,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const archivoAcceso: ArchivoDeAcceso | undefined = o.almacen ? undefined : archivoDeAcceso(r.landings);
   const acceso = creaAcceso({ almacen, negocios, archivo: archivoAcceso });
   const landings = new Map<string, string>();
-  const revisor = revisorConFicha(creaRevisor({ repo: REPO, carpeta: join(o.datos ?? DATOS, 'revisiones'), negocios, medir: creaMedidor().medir }), almacen, corpus, negocios);
+  const revisor = revisorConFicha(creaRevisor({ repo: REPO, carpeta: join(o.datos ?? DATOS, 'revisiones'), negocios, medir: creaMedidor().medir, almacen }), almacen, corpus, negocios);
   const reescritor = creaReescritor({ cliente: o.cliente, negocios, volumen: r.volumen, expediente: r.expediente, gasto: r.gasto, autor: AUTOR_LABORATORIO });
   const editor = creaEditor({ almacen, negocios, repo: REPO, revisor, reescritor, revisaSola: { esperaMs: 3000 } });
   const marcaDe = (slug: string) => {
@@ -146,6 +148,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
   };
   const plantillas = creaPlantillas({ almacen, negocios, marcaDe });
   const marca = creaMarca({ almacen, corpus, negocios, marcaDe, guardaMarca: (slug, m) => { expediente.guardaMarca(slug, m); } });
+  const imagenes = creaImagenes({ almacen, existe: (slug) => corpus.has(slug) });
   const contactos = creaContactos({ almacen, negocios, repo: REPO, raiz: join(o.datos ?? DATOS, 'contactos'), puerto: Number(new URL(o.galeria).port) });
   const publicacion = creaPublicacion({
     almacen, negocios, repo: REPO, revisor, resuelveTxt: resolveTxt,
@@ -264,7 +267,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
     colaFotos = colaFotos.then(async () => {
       const dir = mkdtempSync(join(tmpdir(), 'landing-foto-'));
       try {
-        escribePaquete(dir, renderiza(l.especificacion, leeRecursos(l.especificacion, REPO)));
+        escribePaquete(dir, renderiza(l.especificacion, await recursosDe(l.especificacion, REPO, almacen)));
         const s = await sirveCarpeta(join(dir, 'sitio'));
         try {
           mkdirSync(capturas, { recursive: true });
@@ -345,6 +348,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
     if (uno && req.method === 'POST') { await contesta(req, res, uno[1]!, uno[2]!); return; }
     if (await acceso.atiende(req, res, ruta, quien)) return;
     if (await marca.atiende(req, res, ruta, quien)) return;
+    if (await imagenes.atiende(req, res, ruta, quien)) return;
     if (await plantillas.atiende(req, res, ruta, quien)) return;
     if (await editor.atiende(req, res, ruta, quien)) return;
     if (await contactos.atiende(req, res, ruta, quien)) return;
