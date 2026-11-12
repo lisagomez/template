@@ -371,7 +371,7 @@ un chequeo sin modelo no las juzga. El chequeo juzga lo literal: `voz.nuncaUsa` 
 - [x] La ficha: migración `20261112300000_lp_plano_ficha.sql`, `ficha(negocio)` en archivo y en Supabase, la pantalla
       «Marca» y `revisorConFicha` para que el Supervisor del editor y el de la publicación lean la ficha.
 - [x] Propuesta de CDC: `docs/goals/plano-propuestas/cdc-chequeo-lo-prohibido.md`.
-- [ ] `npm run validate` completo.
+- [x] `npm run validate` completo: 37/37 (2 912 pruebas), sobre `ae7015f`.
 - [ ] **Firma del CDC** por el laboratorio (TAR-11), con el diff a la vista.
 
 ### Fase 4: Agent-first, del brief al borrador revisado

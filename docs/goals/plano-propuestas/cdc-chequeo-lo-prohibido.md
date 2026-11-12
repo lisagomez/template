@@ -59,7 +59,7 @@
 - **Gate aplicado**:
   - diff revisado ☐ (va en el chat al pedir la firma);
   - regresión: la suite de `tools/landing-nicho` ☑, con las tres siembras nuevas en rojo y las 102 páginas del
-    laboratorio sin cambio de veredicto; `npm run validate` completo ☐ (se anota al terminar);
+    laboratorio sin cambio de veredicto; `npm run validate` completo ☑ — 37/37 gates activos en verde, 2 912 pruebas, sobre `ae7015f`;
   - capa B no aplica: sin modelo, prompt ni skill;
   - aprobación humana ☐.
 - **Aprobado por**: pendiente
