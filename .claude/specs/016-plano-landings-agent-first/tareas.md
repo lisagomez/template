@@ -44,7 +44,8 @@
 - [x] **TAR-13 · Corrección, autoría y topes por cliente**: escala tras el máximo de intentos; persona o agente en cada
       versión; tope cortado a mitad deja un borrador incompleto.
 - [x] **TAR-14 · Siembra de datos de visitantes**: un marcador en `lp_contacto` no aparece en ninguna llamada al modelo.
-- [ ] **TAR-15 · AISIA** del flujo agent-first sobre el formulario, redactada (2026-11-12) y firmada.
+- [x] **TAR-15 · AISIA** del flujo agent-first sobre el formulario, redactada y firmada por el laboratorio el
+      2026-11-12 (`docs/goals/plano-aisia-agent-first.md`, decisión «Mitigar»).
 
 ## Fase 5 — Imágenes propias
 

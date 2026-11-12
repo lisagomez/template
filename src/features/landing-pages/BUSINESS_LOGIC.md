@@ -188,6 +188,10 @@ Ya medido en laboratorio, con marcas ficticias y Turno 25:
 >
 > La firma abrió construir y probar el formulario en el laboratorio, no captar personas reales: eso espera el aviso
 > vigente, una página publicada (fase 9) y que una persona declare `LANDINGS_CAPTURA_REAL=1`.
+>
+> **Plano** (PRP-015), los borradores que hace un agente sin preguntas, lleva la suya: `docs/goals/plano-aisia-agent-first.md`,
+> **firmada por el laboratorio el 2026-11-12** (lisagomez), decisión «Mitigar». No cubre el video, las imágenes con
+> personas ni los agentes de fuera: cada uno, su evaluación.
 
 | Punto | Respuesta |
 |---|---|

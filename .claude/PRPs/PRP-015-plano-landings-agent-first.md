@@ -403,10 +403,11 @@ su «sí» y el mapa de nichos.
 - [x] Cada versión guardada entra sola a la cola del Supervisor, la última primero (RF-20, decisión 4).
 - [x] Siembra: un marcador en los contactos no aparece en ninguna petición al modelo, y el camino al modelo no importa los
       contactos (RF-65, RF-66).
-- [x] AISIA del flujo agent-first sobre el formulario, redactada fuera del registro
-      (`docs/goals/plano-propuestas/aisia-agent-first.md`).
+- [x] AISIA del flujo agent-first sobre el formulario, redactada fuera del registro y, firmada, en
+      `docs/goals/plano-aisia-agent-first.md`.
 - [x] `npm run validate` completo: 37/37 (2 919 pruebas), sobre `1dfbbe3`, con el árbol limpio y sin editar mientras corría.
-- [ ] **Firma de la AISIA** (TAR-15), antes de usar datos reales.
+- [x] **Firma de la AISIA** (TAR-15): lisagomez (responsable del proyecto), 2026-11-12, tal cual la propuso el agente,
+      decisión «Mitigar».
 
 **Distinto de lo planeado, a propósito:**
 - `lp_brief` **no se creó**: el brief vive en el registro de pedidos de la galería y nada lo lee después. Entra cuando

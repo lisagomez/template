@@ -1,13 +1,17 @@
-# Propuesta de AISIA: Plano agent-first sobre el formulario
+# AISIA — Plano agent-first sobre el formulario
 
-> Redactada por el agente el 2026-11-12, en la fase 4 del PRP-015 (Plano), rama `landing/plano-spec`. Va **fuera** del
-> registro: al firmar, el laboratorio la pasa a `docs/goals/plano-aisia-agent-first.md` con su firma y este archivo se
-> borra. Se firma **antes de usar datos reales** (RF-66 y la decisión C4 del PRP-015).
+> Fecha: 2026-11-12 · Estado: **con la firma del laboratorio (2026-11-12)**; el flujo, **construido en el laboratorio**
+> en las fases 1 a 4 del PRP-015 · Revisión: antes de usar datos reales de un cliente, al abrir Plano a agentes de fuera
+> (fase 8), al sumar video o imágenes con personas, o tras un incidente.
 >
-> Control **C4**, sobre la plantilla `.claude/gobernanza/plantillas/aisia.md`. Hermanas: la AISIA del formulario
-> (`docs/goals/landing-nicho-aisia.md`, firmada el 2026-11-10) y la de la publicación
+> Control **C4**, sobre la plantilla `.claude/gobernanza/plantillas/aisia.md`. PRP-015 (Plano), fase 4. Hermanas: la
+> AISIA del formulario (`docs/goals/landing-nicho-aisia.md`, firmada el 2026-11-10) y la de la publicación
 > (`docs/goals/landing-nicho-aisia-publicacion.md`). Aquí solo lo que agrega Plano: **los borradores los hace un agente
 > sin que nadie conteste nada**, y una persona solo ajusta, revisa y aprueba.
+>
+> **Decisiones del laboratorio del 2026-11-12** (antes de redactar): el permiso de publicar puede tenerlo alguien del
+> cliente y solo lo da el laboratorio; el laboratorio ve contactos, para dar soporte, solo si se lo da alguien del cliente
+> que lo tiene, y cada alta y baja queda en la bitácora.
 
 ## 1. Partes afectadas
 
@@ -75,4 +79,4 @@ visitante fuera del alcance de cualquier agente.
 (fase 5, duda abierta del consentimiento), los agentes de fuera por MCP y CLI (fase 8, con su C3) y captar personas
 reales (el gate de `LANDINGS_CAPTURA_REAL`).
 
-Firmada por: ____________  Rol: ____________  Fecha: ____________
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-12

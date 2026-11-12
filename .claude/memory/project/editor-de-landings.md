@@ -15,6 +15,10 @@ vive lo que el código no dice.
 - **Firmados por lisagomez el 2026-11-10:** el C3 (con su revisión 2, la publicación), la AISIA del formulario, la de la
   publicación y el CDC de dos chequeos del Supervisor (capa A basta). El aviso de privacidad se aprobó **solo como
   borrador**: aprobar el texto no lo hace vigente.
+- **Plano (PRP-015), firmado por lisagomez el 2026-11-12:** el CDC del chequeo `lo_prohibido` (capa A basta) y la AISIA
+  del flujo agent-first (`docs/goals/plano-aisia-agent-first.md`, «Mitigar»). Decidido el mismo día: el permiso de
+  publicar puede tenerlo alguien del cliente y solo lo da el laboratorio; el laboratorio ve contactos solo si se lo da
+  alguien del cliente que lo tiene. Sigue apagada la escala de espacios de Turno 25: el laboratorio no ha contestado.
 - **Tres reglas de publicación (2026-11-10):** se prueba primero en el laboratorio; una página con formulario no se
   publica mientras el aviso no esté vigente; nada se publica con algo POR CONFIRMAR.
 - Editar, aprobar o publicar una landing es **este editor**. El ruteo de `AGENTS.md` («necesito una landing» →
