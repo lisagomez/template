@@ -25,9 +25,12 @@
 
 ## Fase 2 — Historial, comparación y comentarios
 
-- [ ] **TAR-7 · Historial y comparar** con `compara`; volver sin borrar intermedias; conflicto de autores (LP409) que
+- [x] **TAR-7 · Historial y comparar** con `compara`; volver sin borrar intermedias; conflicto de autores (LP409) que
       pide revisar los cambios del primero.
-- [ ] **TAR-8 · Comentarios por sección** (`lp_comentario`): los ven el laboratorio y el cliente; solo una persona cierra.
+- [x] **TAR-8 · Comentarios por sección** (`lp_comentario`): los ven el laboratorio y el cliente; solo una persona cierra.
+
+> Fase 2 cerrada el 2026-11-12: `npm run validate` 37/37 en verde (2 901 pruebas). Dos personas y un agente probados en la
+> galería con un servidor HTTP de verdad; el recorrido con dos cuentas reales en el navegador lo hace el laboratorio.
 
 ## Fase 3 — Marca completa y lo prohibido (CDC)
 

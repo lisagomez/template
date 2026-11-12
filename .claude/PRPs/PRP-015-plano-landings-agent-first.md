@@ -343,7 +343,9 @@ revoca al editar (RF-22); faltaba todo en pantalla, el conflicto explicado y los
 - [x] Galería: comentar, cerrar (403 a un agente), comparar dos versiones y el 409 con `cambios`.
 - [x] App: historial con «Volver a esta» y «Comparar»; comentarios por sección; el conflicto enseña qué cambió quien
       guardó primero y se sigue desde ahí. Contrato, rutas e inventario al día.
-- [ ] `npm run validate` completo.
+- [x] `npm run validate` completo: 37/37 (2 901 pruebas), a la primera.
+
+**✅ Fase 2 cerrada el 2026-11-12.**
 
 **Lo que esta fase no prueba en el navegador:** el recorrido de dos personas con dos cuentas reales. Las dos personas y
 el agente se prueban en la galería con un servidor HTTP de verdad (`pruebas/historial.ts`); el recorrido con cuentas lo
