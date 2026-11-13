@@ -13,13 +13,15 @@
 import { z } from 'zod';
 
 export interface Hecho {
-  /** `v:<ruta>` para un texto de la versión, `v:accion` para la acción principal y `b:<id>` para el brief. */
+  /** `v:<ruta>` para un texto de la versión, `v:accion` para la acción, `v:marca` para su nombre y `b:<id>` para el brief. */
   readonly id: string;
   readonly texto: string;
   readonly fuente: 'version' | 'brief';
 }
 
 export interface FuentesDeHechos {
+  /** El nombre de la marca: puede llevar cifra («Turno 25») y la voz lo dice. */
+  readonly marca?: string;
   /** Los textos de la versión aprobada, por su ruta. */
   readonly textos: ReadonlyMap<string, string>;
   readonly accion: string;
@@ -28,10 +30,12 @@ export interface FuentesDeHechos {
 }
 
 export const ACCION = 'v:accion';
+export const MARCA = 'v:marca';
 
 export function hechosDe(f: FuentesDeHechos): Hecho[] {
   const hechos: Hecho[] = [...f.textos].filter(([, t]) => t.trim()).map(([ruta, texto]) => ({ id: `v:${ruta}`, texto: texto.trim(), fuente: 'version' as const }));
   hechos.push({ id: ACCION, texto: f.accion.trim(), fuente: 'version' });
+  if (f.marca?.trim()) hechos.push({ id: MARCA, texto: f.marca.trim(), fuente: 'version' });
   for (const b of f.brief ?? []) if (b.texto.trim()) hechos.push({ id: `b:${b.id}`, texto: b.texto.trim(), fuente: 'brief' });
   return hechos;
 }

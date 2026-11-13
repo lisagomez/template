@@ -16,7 +16,7 @@ import { HUELLA_FOTO, material, temporal } from './_ayuda.ts';
 
 const medidor = (): Medidor & { llamadas: number } => { const m = { llamadas: 0, antes() {}, anota() { m.llamadas += 1; } }; return m; };
 const m = material();
-const hechos = (): Hecho[] => hechosDe({ textos: m.textos, accion: m.accion, brief: [{ id: 'clientes', texto: 'Atendemos a 1,200 pacientes al mes' }] });
+const hechos = (): Hecho[] => hechosDe({ marca: m.marca, textos: m.textos, accion: m.accion, brief: [{ id: 'clientes', texto: 'Atendemos a 1,200 pacientes al mes' }] });
 const guion = (frases: Guion['frases']): Guion => esquemaGuion.parse({ version: 1, tratamiento: { idea: 'Una idea de prueba para el guion.', motivo: 'prueba', descartadas: [] }, frases });
 /** El filtro de la marca, como lo inyecta la galería: aquí, solo «garantizado» y «el mejor», y «barato» como prohibida. */
 const revisa = (t: string) => [
@@ -27,7 +27,7 @@ const revisa = (t: string) => [
 
 test('los hechos son solo la versión, la acción y el brief confirmado, cada uno con su id', () => {
   const h = hechos();
-  assert.deepEqual(h.map((x) => x.id), ['v:bloques.0.titular', 'v:bloques.0.bajada', 'v:seo.titulo', ACCION, 'b:clientes']);
+  assert.deepEqual(h.map((x) => x.id), ['v:bloques.0.titular', 'v:bloques.0.bajada', 'v:seo.titulo', ACCION, 'v:marca', 'b:clientes']);
   assert.ok(h.every((x) => x.texto && (x.fuente === 'version' || x.fuente === 'brief')));
 });
 
@@ -59,13 +59,13 @@ test('el respaldo: hecho inexistente, pantalla sin citar, cifra sin hecho, prome
 test('guion ↔ crítico: se corrige con las objeciones y, tras tres rondas, pasa a una persona con lo que se dijo', async () => {
   const pedidos: string[][] = [];
   const terco: Guionista = { nombre: 'terco', async escribe(p) { pedidos.push([...p.objeciones]); return guion([{ texto: 'Resultado garantizado', hechos: ['v:bloques.0.titular'], pantalla: null }, { texto: 'Agenda una llamada', hechos: [ACCION], pantalla: null }]); } };
-  const r = await guionCriticado({ marca: m.marca, voz: { trato: 'tu', nuncaUsa: [] }, hechos: hechos() }, terco, criticoReglas(revisa), medidor(), revisa);
+  const r = await guionCriticado({ marca: m.marca, voz: { trato: 'tu', nuncaUsa: [] }, hechos: hechos(), objeciones: [] }, terco, criticoReglas(revisa), medidor(), revisa);
   assert.equal(r.ok, false);
   assert.equal(r.rondas.length, 3);
   assert.deepEqual(pedidos[0], [], 'la primera vez no hay objeciones');
   assert.ok(pedidos[1]!.some((o) => /garantizado/.test(o)), 'la segunda vez llegan las objeciones de la primera');
   if (!r.ok) assert.match(r.motivo, /tras 3 rondas/);
-  const bueno = await guionCriticado({ marca: m.marca, voz: { trato: 'tu', nuncaUsa: [] }, hechos: hechos() }, guionistaPlantillas, criticoReglas(revisa), medidor(), revisa);
+  const bueno = await guionCriticado({ marca: m.marca, voz: { trato: 'tu', nuncaUsa: [] }, hechos: hechos(), objeciones: [] }, guionistaPlantillas, criticoReglas(revisa), medidor(), revisa);
   assert.ok(bueno.ok && bueno.rondas.length === 1);
 });
 

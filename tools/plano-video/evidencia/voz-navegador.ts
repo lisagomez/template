@@ -32,7 +32,7 @@ const exige = (nombre: string, ok: boolean, detalle = '') => { if (!ok) fallas +
 const n = await compruebaNavegador();
 if (!n.ok) { console.log(`✗ ${n.motivo}`); process.exit(1); }
 const { m } = await turno25();
-const hechos = hechosDe({ textos: m.textos, accion: m.accion });
+const hechos = hechosDe({ marca: m.marca, textos: m.textos, accion: m.accion });
 const g = guionDePlantilla(hechos);
 const motor = cargaMotorDeVoz();
 console.log(`Evidencia en ${SALIDA} · Turno 25 · ${g.frases.length} frases · ${motor.id}\n`);

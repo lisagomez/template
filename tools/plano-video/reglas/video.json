@@ -1,0 +1,17 @@
+{
+  "departamento": "video",
+  "version": "1",
+  "_comentario": "Reglas del Supervisor de video de Plano (spec 016, fase 7). Llega a terceros: a quien ve y oye el video en redes. Cambiar este archivo es CDC y su huella viaja en cada veredicto. Las infirmables no se apagan ni con firma: lo prohíbe el motor del trío y el código del departamento (EXIGIDAS_VIDEO).",
+  "gates": [
+    { "regla": "video_formato", "runner": "chequeo", "chequeo": "video_formato", "infirmable": true, "timeout_ms": 120000, "descripcion": "9:16 y 16:9 a 30 cuadros por segundo, 30 s o menos (RF-71) y una sola pista: la voz (RF-72)" },
+    { "regla": "video_respaldo", "runner": "chequeo", "chequeo": "video_respaldo", "infirmable": true, "timeout_ms": 60000, "descripcion": "Cada frase del guion se apoya en un hecho de la versión aprobada o del brief confirmado, y nada de lo que la marca no usa (RF-75, RF-33)" },
+    { "regla": "video_textos_de_la_version", "runner": "chequeo", "chequeo": "video_textos_de_la_version", "infirmable": true, "timeout_ms": 60000, "descripcion": "En pantalla solo textos de la versión aprobada" },
+    { "regla": "video_logo", "runner": "chequeo", "chequeo": "video_logo", "infirmable": true, "timeout_ms": 60000, "descripcion": "El logo, si va, va byte por byte como lo subió el negocio (RF-55)" },
+    { "regla": "video_borrador", "runner": "chequeo", "chequeo": "video_borrador", "infirmable": true, "timeout_ms": 60000, "descripcion": "El borrador lleva su marca hasta que una persona lo apruebe (RF-46)" },
+    { "regla": "video_voz_dice_el_guion", "runner": "chequeo", "chequeo": "video_voz_dice_el_guion", "infirmable": true, "timeout_ms": 300000, "descripcion": "Oída desde el video, cada escena dice su frase del guion (RF-78)" },
+    { "regla": "video_destellos", "runner": "chequeo", "chequeo": "video_destellos", "infirmable": true, "timeout_ms": 300000, "descripcion": "Tres destellos por segundo como máximo (RF-57, WCAG 2.2 criterio 2.3.1)" },
+    { "regla": "video_texto_quieto", "runner": "chequeo", "chequeo": "video_texto_quieto", "timeout_ms": 60000, "descripcion": "Cada texto queda quieto al menos 1 s para leerlo" },
+    { "regla": "video_voz_en_su_cuadro", "runner": "chequeo", "chequeo": "video_voz_en_su_cuadro", "timeout_ms": 300000, "descripcion": "Cada frase empieza en el cuadro de su escena, a menos de 0,35 s del corte (RF-56)" },
+    { "regla": "video_cola", "runner": "chequeo", "chequeo": "video_cola", "timeout_ms": 60000, "descripcion": "Título, descripción y miniatura listos para quien lo suba (RF-84)" }
+  ]
+}

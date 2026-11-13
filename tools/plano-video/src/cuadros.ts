@@ -9,6 +9,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import type { Zona } from './compila.js';
+import { lineal } from './revision/destellos.js';
 
 const corre = promisify(execFile);
 const FFMPEG = 'ffmpeg';
@@ -32,6 +33,30 @@ export async function sonidoDe(video: string, hz = 16_000): Promise<{ readonly m
   const { stdout } = await corre(FFMPEG, ['-v', 'error', '-nostdin', '-i', video, '-vn', '-ac', '1', '-ar', String(hz), '-f', 'f32le', '-'], { maxBuffer: TOPE, encoding: 'buffer' });
   const b = stdout as unknown as Buffer;
   return { muestras: new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength - (b.byteLength % 4))), hz };
+}
+
+/**
+ * La luminancia relativa de cada cuadro, en la imagen entera y en sus cuatro cuartos (para los destellos). El video se
+ * reduce a 8×8 en gris; cada región es el promedio de sus celdas, linealizado.
+ */
+export async function lumasDe(video: string): Promise<{ readonly fps: number; readonly regiones: Readonly<Record<string, number[]>> }> {
+  const { fps } = await mide(video);
+  const { stdout } = await corre(FFMPEG, ['-v', 'error', '-nostdin', '-i', video, '-an', '-vf', 'scale=8:8:flags=area,format=gray', '-f', 'rawvideo', '-'], { maxBuffer: TOPE, encoding: 'buffer' });
+  const b = stdout as unknown as Buffer;
+  const regiones: Record<string, number[]> = { entera: [], arribaIzquierda: [], arribaDerecha: [], abajoIzquierda: [], abajoDerecha: [] };
+  for (let f = 0; f + 64 <= b.length; f += 64) {
+    const celda = (x: number, y: number) => lineal(b[f + y * 8 + x]!);
+    const promedio = (x0: number, y0: number, x1: number, y1: number) => { let s = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) s += celda(x, y); return s / ((x1 - x0) * (y1 - y0)); };
+    regiones.entera!.push(promedio(0, 0, 8, 8));
+    regiones.arribaIzquierda!.push(promedio(0, 0, 4, 4)); regiones.arribaDerecha!.push(promedio(4, 0, 8, 4));
+    regiones.abajoIzquierda!.push(promedio(0, 4, 4, 8)); regiones.abajoDerecha!.push(promedio(4, 4, 8, 8));
+  }
+  return { fps, regiones };
+}
+
+/** Un cuadro del video, en PNG: la miniatura de la cola de entrega. */
+export async function cuadroEn(video: string, segundo: number, salida: string): Promise<void> {
+  await corre(FFMPEG, ['-v', 'error', '-nostdin', '-y', '-ss', segundo.toFixed(3), '-i', video, '-frames:v', '1', salida], { maxBuffer: TOPE });
 }
 
 async function framemd5(video: string, filtro?: string): Promise<string[]> {

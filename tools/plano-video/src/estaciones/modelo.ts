@@ -170,9 +170,10 @@ export type ResultadoGuion =
  * Guion ↔ crítico (RF-76 y RF-77): el guionista escribe, se comprueba en código (`revisaGuion`) y el crítico fresco lo
  * juzga; con objeciones, se corrige, hasta `rondas` veces. Después pasa a una persona con todo lo que se dijo.
  */
-export async function guionCriticado(p: Omit<PedidoGuion, 'objeciones'>, g: Guionista, c: Critico, medidor: Medidor, revisa: RevisaTexto = () => [], rondas = 3): Promise<ResultadoGuion> {
+export async function guionCriticado(p: PedidoGuion, g: Guionista, c: Critico, medidor: Medidor, revisa: RevisaTexto = () => [], rondas = 3): Promise<ResultadoGuion> {
   const hechas: Ronda[] = [];
-  let objeciones: string[] = [];
+  // Las objeciones de entrada son las del Supervisor en el intento anterior, o la duración que no cupo.
+  let objeciones: string[] = [...p.objeciones];
   for (let n = 1; n <= rondas; n++) {
     const guion = await g.escribe({ ...p, objeciones }, medidor);
     const enCodigo = revisaGuion(guion, p.hechos, revisa).map((o) => o.detalle);

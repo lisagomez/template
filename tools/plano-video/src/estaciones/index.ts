@@ -3,3 +3,6 @@ export * from './guion.js';
 export * from './modelo.js';
 export * from './laminas.js';
 export * from './cola.js';
+export * from './motor.js';
+export * from './departamento.js';
+export * from './trio.js';

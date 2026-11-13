@@ -8,3 +8,5 @@ export * from './render.js';
 export * from './video.js';
 export * from './voz.js';
 export * from './estaciones/index.js';
+export * from './revision/destellos.js';
+export * from './revision/chequeos.js';

@@ -13,6 +13,7 @@
   },
   "files": [
     "dist",
+    "reglas",
     "navegador.json",
     "voz.json",
     "README.md"
