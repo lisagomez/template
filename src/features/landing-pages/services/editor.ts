@@ -10,7 +10,7 @@ export type {
 export type ComentarioDeLanding = VistaEditor['comentarios'][number];
 export type { Bloque, ElementoLibre, ImagenCliente } from '../../../../tools/landing-nicho/dist/index.js';
 export type { FichaImagen as FotoDelNegocio } from '../../../../tools/landing-nicho/dist/almacen/index.js';
-import type { FichaImagen, FichaVideo } from '../../../../tools/landing-nicho/dist/almacen/index.js';
+import type { FichaImagen, FichaVideo, MovimientoDeServicio, ServicioDelNegocio, ServicioExterno } from '../../../../tools/landing-nicho/dist/almacen/index.js';
 
 export type ResultadoGuardado =
   | { readonly ok: true; readonly vista: VistaEditor }
@@ -129,4 +129,47 @@ export function nombreDeAutor(autor: string | null, yo: string | null): string {
   if (autor === yo) return 'Tú';
   if (autor === 'trío') return 'el trío (agente)';
   return UUID.test(autor) ? `${autor.slice(0, 8)}…` : autor;
+}
+
+const rutaExternos = (inquilino: string) => `/api/landing-pages/externos/${inquilino}`;
+
+/** Un servicio externo del video tal como lo ve la pantalla: el registro del negocio y lo que dice el proceso de medios. */
+export type ServicioExternoEnPantalla = ServicioDelNegocio & {
+  readonly nombre: string;
+  readonly estacion: 'voz' | 'laminas' | 'en-camara';
+  readonly sale: string;
+  readonly aQuien: string;
+  readonly sinEl: string;
+  readonly disponible: boolean;
+  readonly topeEfectivoUsdMes: number | null;
+  readonly gastadoUsdMes: number | null;
+  readonly aviso: string | null;
+};
+
+export interface ExternosDelNegocio {
+  /** Si la galería tiene levantado el proceso de medios (el único con las llaves). */
+  readonly medios: boolean;
+  readonly puede: { readonly enciende: boolean; readonly apaga: boolean; readonly tope: boolean };
+  readonly servicios: readonly ServicioExternoEnPantalla[];
+  readonly bitacora: readonly MovimientoDeServicio[];
+}
+
+/** Los servicios externos del video de un negocio (fase 7b). */
+export async function externosDelNegocio(inquilino: string): Promise<ExternosDelNegocio> {
+  const r = await fetch(rutaExternos(inquilino), { cache: 'no-store' });
+  const c = (await r.json().catch(() => null)) as (ExternosDelNegocio & { error?: string }) | null;
+  if (!r.ok || !c?.servicios) throw new Error(c?.error ?? 'No se pudieron leer los servicios externos.');
+  return c;
+}
+
+export type CambioDeExterno =
+  | { readonly accion: 'enciende'; readonly opciones: { readonly voz?: string; readonly avatar?: string }; readonly personas: 'ninguna' | 'con-permiso' }
+  | { readonly accion: 'apaga' }
+  | { readonly accion: 'tope'; readonly topeUsdMes: number | null };
+
+/** Enciende, apaga o fija el tope de un servicio; lanza el motivo en palabras de la galería. */
+export async function cambiaExterno(inquilino: string, servicio: ServicioExterno, cambio: CambioDeExterno): Promise<void> {
+  const r = await fetch(`${rutaExternos(inquilino)}/${servicio}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cambio) });
+  const c = (await r.json().catch(() => null)) as { error?: string } | null;
+  if (!r.ok) throw new Error(c?.error ?? 'No se pudo cambiar el servicio.');
 }

@@ -115,6 +115,14 @@ deja sus datos.
   (borradores con marca, hojas de cuadros, la voz guardada, que no se vuelve a sintetizar). Lo guarda una persona del
   negocio, a su nombre, y no se cambia: otra idea es otro video. Lo único que se agrega, una vez, es la aprobación de una
   persona con el permiso `aprueba`, con los finales sin marca; con ella queda aprobado su guion (RF-85).
+  Desde la fase 7b guarda también qué servicio externo usó (`externos`: la voz de ElevenLabs, la imagen generada) y, si
+  llevó una, la imagen generada, para rendir el final con la misma.
+- `lp_servicio_externo` y `lp_bitacora_servicio` (Plano, fase 7b; `supabase/migrations/20261113200000_lp_plano_servicios.sql`):
+  qué servicio externo del video tiene encendido cada negocio (ElevenLabs, el generador de imágenes de OpenAI, HeyGen),
+  con la voz o el avatar elegidos, la declaración de quien lo encendió si son de una persona real, y el tope del mes que
+  fijó el laboratorio; y la bitácora de quién lo encendió, lo apagó o fijó el tope. **Decisión del laboratorio del
+  2026-11-13**: lo enciende una persona del cliente con permiso de aprobar; lo apaga ella o el laboratorio. El proceso de
+  medios, el único con las llaves, lo lee con su rol `lp_medios` y nada más.
 
 En el laboratorio, lo mismo vive en archivos locales sin versionar, junto a los datos de la herramienta. Quién puede qué
 vive en `.acceso.json`, con las mismas reglas que la base; mientras no tenga a nadie del laboratorio, la primera persona
@@ -148,6 +156,8 @@ Sin pérdida → no se respalda · Con trabajo → respaldo normal · **No** →
 | `lp_ficha` (lo que la marca de un negocio no usa, además del corpus; fila agregada el 2026-11-12, con la fase 3 de Plano) | Sí, con trabajo: el negocio vuelve a escribir su lista | Media | La misma fila de Supabase |
 | `lp_imagen` y `lp_imagen_variante` (las fotos de cada negocio y la declaración de quien las subió; fila agregada el 2026-11-12, con la fase 5 de Plano) | **No del todo.** El negocio puede volver a subir sus fotos, pero la declaración sobre quien sale en ellas, con quién la hizo y cuándo, es constancia | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor. Pueden llevar la cara de alguien: no entran al archivo legal |
 | `lp_video` y `lp_video_archivo` (los videos de cada landing, su guion y quién los aprobó; fila agregada el 2026-11-13, con la fase 7 de Plano) | **No del todo.** El video se puede pedir otra vez, pero la voz no sale idéntica y la aprobación de una persona, con su guion, es constancia de lo que se dijo en nombre del negocio | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor. Pesan: unos 2 MB por video con sus finales |
+| `lp_servicio_externo` y `lp_bitacora_servicio` (qué servicio externo encendió cada negocio, quién y su tope; fila agregada el 2026-11-13, con la fase 7b de Plano) | **No.** Quién permitió mandar el contenido de su negocio a un tercero, y cuándo, es constancia | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor |
+| Bitácora y caché del proceso de medios (`<datos>/medios/`: cada pedido a un servicio externo con su costo, y lo que devolvió por su huella) | **No del todo.** Lo guardado se puede volver a pedir, pero cuesta y no sale idéntico; la bitácora del gasto no se rehace | Media | Hoy en la máquina del laboratorio; antes de un cliente real, en el servidor con su respaldo |
 | Corpus del negocio (marca, promesas, nichos, funnel) | Sí: está en git | Baja | git |
 | Paquetes renderizados | Sí: el render es determinista y la misma especificación da la misma huella | — | **No se respalda**: se rehace de la versión |
 | Almacén, volumen y gasto del laboratorio | Sí: páginas ficticias y de Turno 25 que se regeneran | — | **No se respalda**: es laboratorio y no vive en el servidor |

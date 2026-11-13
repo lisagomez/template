@@ -220,6 +220,9 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   '/api/landing-pages/videos/[inquilino]/[landing]',
   '/api/landing-pages/videos/[inquilino]/[landing]/[video]/aprobacion',
   '/api/landing-pages/videos/[inquilino]/[landing]/[video]/[archivo]',
+  // Plano (spec 016, fase 7b): los servicios externos del video de un negocio (ver; encender, apagar, fijar el tope).
+  '/api/landing-pages/externos/[inquilino]',
+  '/api/landing-pages/externos/[inquilino]/[servicio]',
   // Recepción (goal capa-arbrain, producto sintético). RF-20: misma app y mismo puerto. Solo LEE: devuelve la lectura
   // de solo conteos que declara la composición (enteros por clave y enlaces sin consulta), validada con `validaResumen`
   // de la capa antes de salir; ningún texto. Sin sesión en el laboratorio; en la realidad la lee el job del VPS con un

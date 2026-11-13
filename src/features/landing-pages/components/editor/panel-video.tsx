@@ -9,6 +9,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
+import { PanelExternos } from './panel-externos';
 import { apruebaVideo, pideVideo, urlDeArchivoDeVideo, videosDeLanding, type EncargoDeVideo, type VideoDeLanding, type VistaEditor } from '../../services/editor';
 
 const EN_CURSO = new Set(['recibida', 'en_ejecucion', 'en_revision', 'rechazada']);
@@ -16,6 +17,8 @@ const PALABRAS: Readonly<Record<string, string>> = {
   recibida: 'en cola', en_ejecucion: 'haciéndose: guion, voz y render', en_revision: 'el Supervisor lo revisa', rechazada: 'se corrige y se regraba',
   escalada: 'necesita a una persona', perdido: 'se perdió', aprobada: 'listo, guardándose',
 };
+const NOMBRE: Readonly<Record<string, string>> = { elevenlabs: 'ElevenLabs', 'openai-imagenes': 'El generador de imágenes', heygen: 'HeyGen' };
+const USADO: Readonly<Record<string, string>> = { elevenlabs: 'La voz es de ElevenLabs (sintética)', 'openai-imagenes': 'Lleva una imagen generada por OpenAI', heygen: 'Lleva un avatar de HeyGen' };
 const ESTADO_VIDEO: Readonly<Record<VideoDeLanding['estado'], string>> = { listo: 'Listo para revisar', aprobado: 'Aprobado', desactualizado: 'Desactualizado: la página cambió' };
 
 function Encargo({ e }: { e: EncargoDeVideo }) {
@@ -32,6 +35,11 @@ function Video({ v, url, puedeAprobar, aprobando, aprueba }: { v: VideoDeLanding
   return (
     <li className="space-y-2 rounded-md border border-border p-2" data-prueba="video">
       <p className="text-sm"><span className="font-medium">{ESTADO_VIDEO[v.estado]}</span> · versión {v.version}</p>
+      {v.externos.length ? (
+        <p className="text-xs text-muted-foreground" data-prueba="externos-del-video">
+          {v.externos.map((u) => (u.usado ? USADO[u.servicio] : `${NOMBRE[u.servicio]} no se usó: ${u.motivo ?? 'sin motivo'}`)).join(' · ')}
+        </p>
+      ) : null}
       <video controls preload="metadata" className="w-full rounded" src={url(final ? 'final-9x16.mp4' : 'borrador-9x16.mp4')} data-prueba="reproductor-video" />
       <details className="text-xs">
         <summary className="cursor-pointer">Hoja de cuadros</summary>
@@ -116,6 +124,7 @@ export function PanelVideo({ vista }: { vista: VistaEditor }) {
         {deEstaVersion ? <Button size="sm" variant="outline" disabled={ocupado !== null} onClick={() => { void pide(true); }} data-prueba="otra-idea">Otra idea</Button> : null}
       </div>
       {puedeAprobar ? null : <p className="text-xs text-muted-foreground">Aprobar un video lo hace quien tiene ese permiso en {vista.negocio}.</p>}
+      <PanelExternos inquilino={inquilino} negocio={vista.negocio} />
     </section>
   );
 }
