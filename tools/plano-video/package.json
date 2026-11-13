@@ -16,6 +16,7 @@
     "reglas",
     "navegador.json",
     "voz.json",
+    "externos.json",
     "README.md"
   ],
   "sideEffects": false,

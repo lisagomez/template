@@ -93,7 +93,8 @@ video, hechos, guion, crítico, voz, láminas, en cámara, render por turno y co
 ## Fase 7b — Servicios externos por cliente (C4 y AISIA)
 
 - [ ] **TAR-37 · Permiso por cliente y por servicio**, apagado por defecto, con bitácora y tope de gasto (RF-79, RF-80,
-      RF-83). Lo que sale es solo el guion o la indicación de la estación.
+      RF-83, RF-86 a RF-89). Lo enciende una persona del cliente con permiso de aprobar; lo apaga ella o el laboratorio;
+      el tope lo fija el laboratorio. Lo que sale es solo el guion o la indicación de la estación.
 - [ ] **TAR-38 · Voz con ElevenLabs**, con la misma verificación que la local.
 - [ ] **TAR-39 · En cámara: un clip de alguien del cliente o un avatar de HeyGen**, con la declaración de permiso de la
       persona real (RF-81); el clip se guarda por huella y el render sigue sin red (RF-82).

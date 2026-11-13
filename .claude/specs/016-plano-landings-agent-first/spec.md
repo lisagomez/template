@@ -60,7 +60,7 @@ Lo que entra en esta versión (respuesta 2):
 - el video hecho con HyperFrames **solo en local** (respuesta 4), con el oficio de god-animation: un tratamiento
   antes de la pieza, una hoja de cuadros para revisarla y nada de lo prohibido; de hasta 30 segundos, con la voz de su
   guion, hecho en ocho estaciones y, con el permiso del cliente, con voz, avatar o láminas de servicios externos
-  (decidido el 2026-11-13: RF-71 a RF-85);
+  (decidido el 2026-11-13: RF-71 a RF-89);
 - Plano operable por agentes con MCP y CLI (respuesta 3).
 
 ## Historias de usuario
@@ -266,6 +266,19 @@ de una persona, nada sale.
   una persona lo suba, y no lo subirá a ninguna red.
 - RF-85: CUANDO una persona apruebe un video, EL SISTEMA guardará con la aprobación el guion aprobado.
 
+### Quién enciende un servicio externo (decidido por el laboratorio el 2026-11-13)
+
+Mandar contenido de un cliente fuera de la máquina lo decide el cliente; el gasto, el laboratorio, que paga las llaves.
+
+- RF-86: EL SISTEMA tendrá apagado cada servicio externo de un negocio hasta que lo encienda una persona del cliente con
+  permiso de aprobar, servicio por servicio.
+- RF-87: CUANDO alguien encienda o apague un servicio externo de un negocio, EL SISTEMA lo anotará con quién, cuál y
+  cuándo; apagarlo lo puede también el laboratorio.
+- RF-88: SI el gasto del mes de un servicio externo de un negocio llega al 80 % de su tope, ENTONCES EL SISTEMA lo
+  avisará a las personas del negocio.
+- RF-89: SI un video necesitaría pasar el tope del mes de un servicio externo, ENTONCES EL SISTEMA no llamará a ese
+  servicio, hará esa estación con lo local y lo dirá.
+
 ## Requisitos no funcionales
 
 - **Las páginas publicadas** mantienen el presupuesto del PRP-014:
@@ -386,8 +399,10 @@ Lo que los mitiga:
   en las láminas, mixto: local o, con el permiso del cliente, HeyGen y el generador de imágenes de OpenAI; la voz, local
   (Piper) o ElevenLabs; el guion dice frases nuevas solo si cada una se apoya en un hecho; y Plano deja el video listo
   para que una persona lo suba, sin subirlo.
-- [NECESITA ACLARACIÓN] ¿Quién permite usar un servicio externo con el contenido de un cliente? Se propone: una persona
-  del cliente con permiso de aprobar, servicio por servicio, con bitácora; apagado hasta entonces.
+- **Resuelta el 2026-11-13**: un servicio externo lo enciende una persona del cliente con permiso de aprobar, servicio
+  por servicio, con bitácora; está apagado hasta entonces y apagarlo lo puede también el laboratorio (RF-86, RF-87). El
+  tope de cada servicio lo fija el laboratorio, que paga las llaves; subirlo por encima del de la configuración es una
+  decisión de riesgo firmada (C5). Al 80 % se avisa y al tope se sigue con lo local (RF-88, RF-89).
 - [NECESITA ACLARACIÓN] ¿El video dice que la voz o el avatar son sintéticos? Se decide en la AISIA de los medios
   sintéticos.
 - [NECESITA ACLARACIÓN] La licencia de la voz local (Piper `es_MX-claude-high`) para videos de clientes que pagan: se

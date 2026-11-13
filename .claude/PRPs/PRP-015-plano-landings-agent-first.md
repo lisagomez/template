@@ -4,7 +4,7 @@
 > **Fecha**: 2026-11-11
 > **Proyecto**: template · rama `landing/plano-spec` (sobre `main` @ c02a210, con el PRP-014 ya mergeado en #300)
 > **Spec**: `.claude/specs/016-plano-landings-agent-first/spec.md`, aprobada por el laboratorio el 2026-11-11 con ocho
-> dudas abiertas. Cierra el QUÉ, los 69 requisitos (85 desde el 2026-11-13: RF-70, el permiso de quien sale en una foto, del 2026-11-12; RF-71 a RF-85, el video de hasta 30 s con voz, hecho en ocho estaciones y con servicios externos por cliente) y el fuera de alcance; este PRP no los reescribe.
+> dudas abiertas. Cierra el QUÉ, los 69 requisitos (89 desde el 2026-11-13: RF-70, el permiso de quien sale en una foto, del 2026-11-12; RF-71 a RF-85, el video de hasta 30 s con voz, hecho en ocho estaciones y con servicios externos por cliente; RF-86 a RF-89, quién los enciende y su tope) y el fuera de alcance; este PRP no los reescribe.
 > **CDC aplicable**: **sí**. Plano cambia comportamiento de agentes en cinco puntos (ver «Gobernanza» → C1): un chequeo
 > nuevo del Supervisor para páginas, un juego de reglas del Supervisor para videos, un agente nuevo que escribe el
 > tratamiento y la composición del video (prompt y clase de ruteo nuevos), la superficie MCP que leen los agentes de
