@@ -1,10 +1,21 @@
 # plano-video
 
-El video de una landing en Plano (spec 016, PRP-015 fase 6): un video corto con la marca, los textos y las fotos de una
-versión, en 9:16 y en 16:9, rendido **en la máquina**, sin red y sin llaves.
+El video de una landing en Plano (spec 016, PRP-015 fases 6 y 7): un video corto con la marca, los textos, las fotos y
+la voz de una versión, en 9:16 y en 16:9, hecho **en la máquina**, sin red y sin llaves, en las estaciones de la lámina
+«De un encargo a un video».
 
 ## Qué hace
 
+- **Las estaciones** (`src/estaciones/`, fase 7): los **hechos** (solo lo que dice la versión aprobada y el brief
+  confirmado); el **guion** (cada frase con los hechos que la respaldan, revisado en código: hecho inexistente, cifra o
+  promesa sin hecho, lo prohibido, pantalla sin citar); el **crítico fresco**, que solo ve hechos y frases y manda
+  corregir hasta tres rondas; las **láminas**, que salen del guion (una escena por frase, del largo de su voz más un
+  respiro); y la **cola de entrega** (título, descripción, segundo de la miniatura). Guionista y crítico tienen modelo
+  (clases `guion-de-video` y `critica-de-guion`) y una versión sin modelo que no inventa nada.
+- **La voz** (`voz.ts`): la voz Piper es_MX fijada en `voz.json` graba cada frase, el transcriptor Parakeet la verifica
+  (ninguna cifra distinta; del resto, una palabra de cada diez) y se regraba hasta tres veces. La pista pone cada frase
+  en el primer cuadro de su escena. La voz Piper no sale idéntica dos veces: la pista se guarda por su huella y se reusa,
+  y así el mismo video sale igual.
 - **La composición es un dato.** Escenas en fila (1 a 10 s cada una, hasta 30 s en total, en cuadros enteros a
   30 cuadros por segundo), cada una con un fondo de la marca y hasta cinco elementos de un catálogo cerrado: un texto
   nombrado por su ruta en la versión, una foto del negocio por su huella, el logo y la acción principal. Las entradas son
@@ -29,12 +40,11 @@ versión, en 9:16 y en 16:9, rendido **en la máquina**, sin red y sin llaves.
 
 ### Qué no hace
 
-- No escribe la composición: la de `composicionBase` es una de tres escenas para probar; la del agente es la fase 7.
-- Todavía no lleva sonido: su único sonido será la voz del guion (RF-72, decidido el 2026-11-13), que pone su estación
-  en la fase 7. Hasta entonces la revisión rechaza `<audio>`, `<video>` y todo archivo de audio o video, y un video que
-  sale con una pista de sonido se borra y no se entrega. Dura a lo más 30 s (RF-71).
-- No guarda videos ni los aprueba (fase 7) y no mide destellos (fase 7).
-- No guarda el logo del negocio: lo recibe como archivo. Subirlo es parte de la fase 7.
+- Ningún sonido más que la voz del guion (RF-72): la revisión admite solo esa pista, por su huella y su etiqueta, y
+  rechaza todo otro `<audio>`, `<video>` o archivo de audio o video; un video que sale con otra cantidad de pistas se
+  borra y no se entrega. Dura a lo más 30 s (RF-71).
+- Todavía no (fase 7, en curso): el motor del trío que une las estaciones, el Supervisor de video, guardar y aprobar los
+  videos, la pantalla y el logo subido. Ni servicios externos (fase 7b).
 
 ## Casos de uso
 
@@ -51,10 +61,13 @@ versión, en 9:16 y en 16:9, rendido **en la máquina**, sin red y sin llaves.
 - **Dependencias del sistema**: `hyperframes` 0.9.34 fijado exacto en la raíz del repo, FFmpeg y `ffprobe` (probado con
   8.0.1), `unshare` (util-linux) e `ip` (iproute2). Sin aislamiento el render no corre: nunca corre sin él.
 - **CPU, GPU y memoria**: unos 20 s de CPU por un video de 8 s en 1080×1920, un render a la vez; sin GPU (el navegador
-  va en software).
+  va en software). La voz: unos 1,2 s por tres frases, y el transcriptor pide unos 1,3 GB de memoria mientras corre.
+- **Voz**: `sherpa-onnx-node` 1.13.8 (Apache-2.0), la voz Piper es_MX «claude» high (79 MB; su ficha dice apache-2.0) y
+  el transcriptor Parakeet TDT 0.6B v3 int8 (465 MB, CC-BY-4.0), fijados por huella en `voz.json` y bajados una vez a
+  `.voz/` (fuera de git) con `npm run voz`.
 - **Navegador**: `chrome-headless-shell` 152.0.7977.30, fijado por su huella en `navegador.json`; 261 MB en
   `.navegador/` (fuera de git), bajado una vez con `npm run navegador`.
-- **Servicios externos**: ninguno durante el render. Internet solo para bajar el navegador la primera vez.
+- **Servicios externos**: ninguno. Internet solo para bajar el navegador y la voz la primera vez.
 - **Variables de entorno**: ninguna. El render corre con un entorno nuevo, sin heredar nada del proceso.
 - **Almacenamiento**: cada video en su carpeta: el MP4 (medido: unos 500 KB por un video de 8 s), el proyecto compilado y
   la casa temporal del render, unos 6,5 MB en total. No guarda nada fuera de ella; guardar los videos aprobados es la fase 7.
@@ -65,6 +78,7 @@ versión, en 9:16 y en 16:9, rendido **en la máquina**, sin red y sin llaves.
 
 ```bash
 npm run navegador     # una vez: baja chrome-headless-shell 152.0.7977.30 a .navegador/ y comprueba su huella
+npm run voz           # una vez: baja la voz y el transcriptor fijados en voz.json a .voz/ y comprueba sus huellas
 npm run build
 ```
 
@@ -72,6 +86,18 @@ npm run build
 import { composicionBase, rindeVideo } from '@tu-scope/plano-video';
 const c = composicionBase(material, { titular: 'bloques.0.titular', apoyo: 'bloques.0.bajada', imagen: huella });
 const v = await rindeVideo(c, material, { proporcion: '9:16', borrador: true, carpeta }); // hasta 180 s
+```
+
+Con voz: hechos → guion → voz → láminas → pista → render.
+
+```ts
+import { armaPista, cargaMotorDeVoz, grabaFrases, guionDePlantilla, hechosDe, laminasDe, rindeVideo } from '@tu-scope/plano-video';
+const hechos = hechosDe({ textos: material.textos, accion: material.accion });
+const guion = guionDePlantilla(hechos); // o guionCriticado(…) con guionista y crítico de modelo
+const voz = await grabaFrases(guion.frases.map((f) => f.texto), cargaMotorDeVoz());
+const l = laminasDe(guion, voz.frases.map((f) => f.segundos), material);
+const pista = armaPista(voz.frases, l.inicios, duracion);
+const v = await rindeVideo(l.composicion, material, { proporcion: '9:16', borrador: true, carpeta, voz: { wav: pista.wav, huella: pista.huella, segundos: pista.segundos } });
 ```
 
 Lo que este render puede hacer lo fija su C3 (`docs/goals/plano-c3-render.md`, firmado el 2026-11-13): solo el comando
@@ -82,7 +108,9 @@ archivos propio para el render.
 
 `npm run prueba` (también en `prueba:tools`): el contrato y la compilación, la revisión del proyecto con cada cosa que
 no debe pasar, el entorno sin llaves, la huella del navegador, el corte por tiempo y que desde dentro del aislamiento
-un servidor testigo de la máquina no recibe nada. Usan un CLI falso: no piden navegador.
+un servidor testigo de la máquina no recibe nada; y las estaciones (hechos, respaldo del guion, guion ↔ crítico, láminas,
+cola, la voz dentro del proyecto) y la voz con un motor falso (qué es «dice el guion», regrabar, la pista). Usan un CLI y
+un motor de voz falsos: no piden navegador ni modelos.
 
 Con el navegador y FFmpeg, `node evidencia/render-navegador.ts [carpeta]`: Turno 25 con una foto y un logo, en 9:16 y
 16:9 (26 de 26 el 2026-11-13): dos renders con la misma huella en los 240 cuadros, el borrador que solo cambia en su
@@ -91,3 +119,8 @@ idéntico, un proyecto con una dirección de red que no se rinde y, saltándose 
 aislar, sí), un render cortado que no deja video, ni navegador vivo, ni cambia la página, los videos sin pista de
 sonido, una composición de 32 s que no se rinde, y un proyecto con audio que no pasa la revisión y que, rendido
 saltándosela, sí sale con sonido y el medidor lo ve.
+
+Con la voz, `node evidencia/voz-navegador.ts [carpeta]`: el guion de plantilla de Turno 25 con la voz y el transcriptor
+de verdad (13 de 13 el 2026-11-13): las tres frases grabadas y verificadas al primer intento, una cifra cambiada que no
+pasa, el video con una sola pista que, transcrita desde el MP4, dice la frase de cada escena, cada frase a 40-50 ms del
+corte de su escena, el mismo video (316 cuadros y el mismo sonido) con la voz guardada, y una pista ajena que no se rinde.

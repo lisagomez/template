@@ -122,6 +122,20 @@ export function recortaSilencio(a: Audio, umbral = 0.0056): Audio {
   return { muestras: m.slice(Math.max(0, i - margen), Math.min(m.length, j + 1 + margen)), hz: a.hz };
 }
 
+/** El primer instante entre `desde` y `hasta` (segundos) en que algo suena por encima de -40 dBFS, o `null`. */
+export function primerSonido(a: Audio, desde: number, hasta: number, umbral = 0.01): number | null {
+  const ventana = Math.max(1, Math.round(0.01 * a.hz));
+  for (let i = Math.max(0, Math.round(desde * a.hz)); i + ventana <= Math.min(a.muestras.length, Math.round(hasta * a.hz)); i += ventana) {
+    let suma = 0;
+    for (let j = i; j < i + ventana; j++) suma += a.muestras[j]! * a.muestras[j]!;
+    if (Math.sqrt(suma / ventana) > umbral) return i / a.hz;
+  }
+  return null;
+}
+
+/** Un tramo de un audio, en segundos. */
+export const tramo = (a: Audio, desde: number, hasta: number): Audio => ({ muestras: a.muestras.slice(Math.round(desde * a.hz), Math.round(hasta * a.hz)), hz: a.hz });
+
 export interface FraseGrabada {
   readonly texto: string;
   readonly audio: Audio;

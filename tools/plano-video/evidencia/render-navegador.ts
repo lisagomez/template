@@ -21,16 +21,11 @@ import type { AddressInfo } from 'node:net';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { networkInterfaces, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import sharp from 'sharp';
-import type { Especificacion } from '../../landing-nicho/dist/index.js';
-import { ranurasDe } from '../../landing-nicho/dist/editor/index.js';
-import { preparaImagen } from '../../landing-nicho/dist/imagenes/index.js';
-import { REPO, especificacion } from '../../landing-nicho/pruebas/_ayuda.ts';
-import { fabrica, fotoLisa } from '../../landing-nicho/pruebas/_imagenes.ts';
 import {
   CLI_HYPERFRAMES, LISTA_PROPORCIONES, ZONA_BORRADOR, composicionBase, compruebaNavegador, cuadrosDistintos, entornoDelRender, hojaDeCuadros,
-  UMBRAL_PSNR_DB, comparaFueraDe, mide, primeraFamilia, revisaProyecto, rinde, rindeVideo, type Material,
+  UMBRAL_PSNR_DB, comparaFueraDe, mide, revisaProyecto, rinde, rindeVideo,
 } from '../dist/index.js';
+import { turno25 } from './_turno25.ts';
 
 const SALIDA = process.argv[2] ?? mkdtempSync(join(tmpdir(), 'plano-video-evidencia-'));
 mkdirSync(SALIDA, { recursive: true });
@@ -40,34 +35,11 @@ let fallas = 0;
 const exige = (nombre: string, ok: boolean, detalle = '') => { if (!ok) fallas += 1; console.log(`${ok ? '✓' : '✗'} ${nombre}${detalle ? ` — ${detalle}` : ''}`); };
 const navegadores = () => { try { return execFileSync('pgrep', ['-c', '-f', 'chrome-headless-shell'], { encoding: 'utf8' }).trim(); } catch { return '0'; } };
 
-/** El material de una versión: su marca, sus textos (por ruta), una foto del negocio y el logo tal cual. */
-function materialDe(spec: Especificacion, foto: { huella: string; bytes: Uint8Array; ancho: number; alto: number }, logo: Uint8Array): Material {
-  const c = spec.marca.colores;
-  return {
-    marca: spec.marca.nombre,
-    colores: { fondo: c.fondo, superficie: c.superficie, texto: c.texto, textoSuave: c.textoSuave, acento: c.acento, sobreAcento: c.sobreAcento, inverso: c.inverso, sobreInverso: c.sobreInverso },
-    tipografia: {
-      titulos: primeraFamilia(spec.marca.tipografia.titulos), cuerpo: primeraFamilia(spec.marca.tipografia.cuerpo),
-      fuentes: spec.marca.tipografia.archivos.map((f) => ({ familia: f.familia, peso: f.peso, bytes: new Uint8Array(readFileSync(join(REPO, f.archivo))) })),
-    },
-    textos: new Map(ranurasDe(spec).filter((r) => r.valor !== null).map((r) => [r.ruta, r.valor!])),
-    imagenes: new Map([[foto.huella, { bytes: foto.bytes, ancho: foto.ancho, alto: foto.alto }]]),
-    logo: { bytes: logo, formato: 'png' },
-    accion: spec.accion.etiqueta,
-  };
-}
-
 const n = await compruebaNavegador();
 if (!n.ok) { console.log(`✗ ${n.motivo}`); process.exit(1); }
-const spec = await especificacion('turno-25', 'despachos-contables', 'descubre');
+const { spec, m, logo, huellaFoto } = await turno25();
 const antes = JSON.stringify(spec);
-const p = await preparaImagen(fabrica, await fotoLisa());
-if (!p.ok) throw new Error(p.motivo);
-const v960 = p.imagen.variantes.find((v) => v.ancho === 960)!;
-const logo = new Uint8Array(await sharp({ create: { width: 600, height: 200, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-  .composite([{ input: { create: { width: 560, height: 160, channels: 4, background: { r: 230, g: 120, b: 30, alpha: 1 } } }, left: 20, top: 20 }]).png().toBuffer());
-const m = materialDe(spec, { huella: p.imagen.huella, bytes: v960.bytes, ancho: v960.ancho, alto: v960.alto }, logo);
-const c = composicionBase(m, { titular: 'bloques.0.titular', apoyo: 'bloques.0.bajada', imagen: p.imagen.huella });
+const c = composicionBase(m, { titular: 'bloques.0.titular', apoyo: 'bloques.0.bajada', imagen: huellaFoto });
 console.log(`Evidencia en ${SALIDA} · Turno 25 · ${c.escenas.length} escenas, ${c.escenas.reduce((x, e) => x + e.duracion, 0)} s\n`);
 
 for (const proporcion of LISTA_PROPORCIONES) {

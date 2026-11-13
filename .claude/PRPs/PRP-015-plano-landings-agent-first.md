@@ -522,6 +522,12 @@ la máquina: 8.0.1. `unshare -rn` funciona.
       (428 de 428, 2 min 33 s, 2,2 GB de memoria) y después los 37 gates en su orden con `prueba:tools` sin ella (37 de
       37). Sin sello: el sello lo pone `validate` de una sola vez.
 
+**Distinto de lo planeado, a propósito (fase 7):**
+- **La voz no se vuelve a sintetizar para repetir un video**: la voz Piper no sale idéntica dos veces (ni sin ruido ni
+  con un hilo). La pista se guarda por su huella y se reusa; con ella, el mismo video sale igual cuadro por cuadro.
+- **Las láminas no las escribe un modelo**: salen del guion. El modelo escribe lo que se dice; lo que se ve son textos de
+  la versión, la foto, el logo y la acción.
+
 **Distinto de lo planeado, a propósito:**
 - **El borrador y el final no son idénticos fuera de la franja**, sino iguales salvo la compresión: el video es H.264, con
   pérdida, y la franja cambia un poco cómo se comprime el resto (PSNR mínima 54,7 dB). Se compara por PSNR por cuadro con
@@ -563,15 +569,22 @@ su clase de ruteo y las reglas de video, firmada antes de cerrar.
 - El estudio de pymes ya revisa formato, zona segura y recursos de fuera de una escena: se toman sus ideas.
 
 **Subtareas** (al entrar a la fase, 2026-11-13):
-- [ ] La voz local fijada en `voz.json` (runtime, voz y transcriptor por huella) y bajada una vez.
-- [ ] Estación de voz: frase a frase, cada una en el cuadro de su escena (`momentos.json`), y verificada transcribiéndola
-      (calibrada con una palabra cambiada).
-- [ ] El render con la voz: la revisión admite solo la voz del guion, por su huella; el video sale con una pista y es esa.
-- [ ] Hechos (de la versión y el brief), guion con respaldo por frase y tratamiento; por plantillas sin modelo y por
-      modelo (clase `guion-de-video`).
-- [ ] Crítico fresco (clase `critica-de-guion`): solo ve hechos y guion; hasta tres rondas.
-- [ ] Láminas: la composición sale del guion (una escena por frase; en pantalla, solo textos de la versión).
-- [ ] Cola de entrega: título, descripción y miniatura.
+- [x] La voz local fijada en `voz.json` (runtime, voz y transcriptor por huella) y bajada una vez (`npm run voz`). El
+      release de sherpa-onnx **reemplazó el archivo del transcriptor el 2026-11-07** (otra huella, 465 MB en vez de 640):
+      se fijó el actual y entra a la propuesta de CDC. La ficha de la voz dice apache-2.0.
+- [x] Estación de voz: frase a frase, verificada transcribiéndola (ninguna cifra distinta; una palabra de cada diez) y
+      regrabada hasta tres veces; cada frase en el primer cuadro de su escena (`momentos`). Calibrada con una cifra
+      cambiada, que no pasa.
+- [x] El render con la voz: la revisión admite solo la voz del guion, por su huella y su etiqueta; el video sale con una
+      pista y es esa. `evidencia/voz-navegador.ts`: 13 de 13 el 2026-11-13 (desde el MP4, cada escena dice su frase; cada
+      frase a 40-50 ms del corte; con la voz guardada, los 316 cuadros y el sonido iguales).
+- [x] Hechos (de la versión, la acción y el brief confirmado), guion con respaldo por frase y tratamiento; por
+      plantillas sin modelo y por modelo (clase `guion-de-video`). Falta la corrida con el modelo real.
+- [x] Crítico fresco (clase `critica-de-guion`): solo ve hechos y frases; un «aprobado» con objeciones es rechazo; hasta
+      tres rondas y luego una persona. Falta la corrida con el modelo real.
+- [x] Láminas: la composición sale del guion (una escena por frase, voz más 0,6 s de respiro; en pantalla, solo textos
+      de la versión que la frase cita).
+- [x] Cola de entrega: título, descripción y el segundo de la miniatura, desde los hechos. Falta sacar la imagen.
 - [ ] El motor del trío (un agente por video) y el departamento de video (quien reparte no escribe).
 - [ ] Supervisor de video (`reglas/video.json`), una siembra por regla.
 - [ ] Guardar y aprobar (`lp_video`): el final sin marca comparado con el borrador, POR CONFIRMAR bloquea, versión

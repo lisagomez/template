@@ -27,6 +27,13 @@ export async function mide(video: string): Promise<Medida> {
   return { ancho: s.width, alto: s.height, fps: a! / (b || 1), cuadros: Number(s.nb_read_frames), segundos: Number(j.format.duration), pistasDeSonido };
 }
 
+/** El sonido del video, mono, a `hz` (16 kHz: lo que oye el transcriptor), como muestras de -1 a 1. */
+export async function sonidoDe(video: string, hz = 16_000): Promise<{ readonly muestras: Float32Array; readonly hz: number }> {
+  const { stdout } = await corre(FFMPEG, ['-v', 'error', '-nostdin', '-i', video, '-vn', '-ac', '1', '-ar', String(hz), '-f', 'f32le', '-'], { maxBuffer: TOPE, encoding: 'buffer' });
+  const b = stdout as unknown as Buffer;
+  return { muestras: new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength - (b.byteLength % 4))), hz };
+}
+
 async function framemd5(video: string, filtro?: string): Promise<string[]> {
   const { stdout } = await corre(FFMPEG, ['-v', 'error', '-nostdin', '-i', video, ...(filtro ? ['-vf', filtro] : []), '-an', '-f', 'framemd5', '-'], { maxBuffer: TOPE });
   return stdout.split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split(',').at(-1)!.trim());
