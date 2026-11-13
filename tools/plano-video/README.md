@@ -35,21 +35,28 @@ la voz de una versión, en 9:16 y en 16:9, hecho **en la máquina**, sin red y s
   180 s: se puede pedir menos, nunca más): al pasarse se mata todo el espacio de procesos y no queda video. De uno en uno.
   De HyperFrames solo se usa `render`: ni su nube, ni publicar, ni su registro, ni `capture`.
 - **La marca de borrador** es una franja fija arriba (`ZONA_BORRADOR`); la página se compone igual sin ella.
+- **Los servicios externos** (`src/externos/`, fase 7b), apagados para cada negocio hasta que una persona del cliente con
+  permiso de aprobar los enciende: la **voz** de ElevenLabs (verificada con el transcriptor local, como la local), una
+  **imagen generada** por OpenAI (solo si el negocio no tiene fotos; a WebP sin red) y un **avatar** de HeyGen que dice la
+  voz ya verificada, mudo, en un recuadro que aparta el texto. Las llaves las tiene solo el **proceso de medios**; su
+  **puerta** mira antes de cada llamada si está encendido, que lo que sale sea solo el guion o la indicación (ni correo,
+  ni teléfono, ni dirección web), la caché por huella y por negocio, y el tope del mes (`externos.json`: 5, 5 y 10 USD);
+  y anota la bitácora sin contenido ni llave. Si no se puede, la estación se hace con lo local y se dice.
 - **Ver sin ver entero** (`cuadros.ts`): la huella de cada cuadro (`framemd5`), la hoja de doce cuadros de principio a
   fin, la medida del video y la comparación del borrador con el final fuera de la franja (PSNR por cuadro, umbral 50 dB).
 
 ### Qué no hace
 
 - Ningún sonido más que la voz del guion (RF-72): la revisión admite solo esa pista, por su huella y su etiqueta, y
-  rechaza todo otro `<audio>`, `<video>` o archivo de audio o video; un video que sale con otra cantidad de pistas se
-  borra y no se entrega. Dura a lo más 30 s (RF-71).
+  el avatar, por su huella y su etiqueta **muda**; rechaza todo otro `<audio>`, `<video>` o archivo de audio o video; un
+  video que sale con otra cantidad de pistas se borra y no se entrega. Dura a lo más 30 s (RF-71).
 - **El trío del video** (`trioDeVideo`): quien reparte (el departamento deja la verdad de la versión en su expediente),
   un agente por video (`motorVideo`, en su carpeta) y el **Supervisor de video** (`reglas/video.json`: formato y una
-  pista, respaldo y lo prohibido, textos de la versión, logo, marca de borrador, la voz oída desde el video, cada frase
-  en su cuadro, destellos por WCAG 2.3.1, texto quieto y la cola). Un rechazo vuelve al agente con sus hallazgos; una
+  pista, respaldo y lo prohibido, textos de la versión, logo, imágenes, avatar, marca de borrador, la voz oída desde el
+  video, cada frase en su cuadro, destellos por WCAG 2.3.1, texto quieto y la cola: doce reglas). Un rechazo vuelve al agente con sus hallazgos; una
   persona aprueba la huella exacta.
-- Todavía no (fase 7, en curso): guardar y aprobar los videos en la galería, el final sin marca, la pantalla y el logo
-  subido. Ni servicios externos (fase 7b).
+- Todavía no: el logo subido por el negocio, un clip de alguien del cliente en cámara (pide su C3 de subida de video),
+  ni ninguna llamada a un servicio externo real (sus adaptadores solo se han probado contra uno simulado).
 
 ## Casos de uso
 
@@ -114,8 +121,12 @@ archivos propio para el render.
 `npm run prueba` (también en `prueba:tools`): el contrato y la compilación, la revisión del proyecto con cada cosa que
 no debe pasar, el entorno sin llaves, la huella del navegador, el corte por tiempo y que desde dentro del aislamiento
 un servidor testigo de la máquina no recibe nada; y las estaciones (hechos, respaldo del guion, guion ↔ crítico, láminas,
-cola, la voz dentro del proyecto) y la voz con un motor falso (qué es «dice el guion», regrabar, la pista). Usan un CLI y
-un motor de voz falsos: no piden navegador ni modelos.
+cola, la voz dentro del proyecto) y la voz con un motor falso (qué es «dice el guion», regrabar, la pista); y los
+servicios externos contra un proveedor simulado con testigo (apagado no sale nada, solo el texto de la frase, caché por
+negocio, tamiz, tope y aviso, HeyGen no baja de un dominio ajeno, un fallo no deja ver la llave, el proceso de medios
+exige su secreto), el agente con voz, imagen y avatar externos y su vuelta a lo local, y las reglas `video_imagenes` y
+`video_avatar` con sus siembras (47 de 47 el 2026-11-13). Usan un CLI y un motor de voz falsos: no piden navegador ni
+modelos, ni llaman a ningún servicio.
 
 Con el navegador y FFmpeg, `node evidencia/render-navegador.ts [carpeta]`: Turno 25 con una foto y un logo, en 9:16 y
 16:9 (26 de 26 el 2026-11-13): dos renders con la misma huella en los 240 cuadros, el borrador que solo cambia en su
@@ -131,8 +142,17 @@ pasa, el video con una sola pista que, transcrita desde el MP4, dice la frase de
 corte de su escena, el mismo video (316 cuadros y el mismo sonido) con la voz guardada, y una pista ajena que no se rinde.
 
 De punta a punta, `node evidencia/trio-navegador.ts [carpeta]`: el encargo de Turno 25 por el trío del video en un proceso
-(17 de 17 el 2026-11-13): quien reparte deja la verdad en su expediente, el agente hace el video, el Supervisor aprueba con
-las diez reglas en verde (67 s), una persona aprueba la huella exacta y un byte cambiado la revoca; y, sobre copias del
+(todo en verde el 2026-11-13): quien reparte deja la verdad en su expediente, el agente hace el video, el Supervisor aprueba
+con las doce reglas en verde (68 s), una persona aprueba la huella exacta y un byte cambiado la revoca; y, sobre copias del
 video real, caen una frase que la voz no dice, la voz corrida 0,6 s, cuatro destellos por segundo y un formato que falta,
 mientras dos destellos por segundo pasan.
 
+El avatar con el navegador de verdad, `node evidencia/avatar-navegador.ts [carpeta]` (11 de 11 el 2026-11-13), con un
+clip de prueba que trae su propio tono de 1 kHz: en 9:16 y 16:9, una sola pista y el tono 35 dB debajo de la voz; el
+avatar se ve y se mueve en su recuadro; dos renders con los mismos cuadros; el final es el borrador fuera de la franja
+(PSNR mínima 53,8 dB); y un avatar que sonaría no pasa la revisión.
+
+Con los tres servicios encendidos y simulados en la máquina, `node evidencia/trio-externos-navegador.ts [carpeta]`
+(7 de 7 el 2026-11-13): sobre Turno 25 sin fotos, el Supervisor aprueba con las doce reglas un video con voz externa,
+imagen generada y avatar; a «ElevenLabs» salen solo frases del guion; a «OpenAI», una indicación sin correo, teléfono ni
+dirección; una sola pista y el tono del avatar no se cuela; el mismo encargo otra vez no llama a ningún servicio.

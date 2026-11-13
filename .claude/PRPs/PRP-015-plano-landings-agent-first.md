@@ -623,6 +623,41 @@ cámara, con la declaración de su permiso. RF-79 a RF-83.
 indicación (siembra con datos de visitantes que no salen); volver a rendir no vuelve a llamar al servicio; pasado el
 tope, se detiene y lo dice. **C4** de cada servicio y **AISIA** de los medios sintéticos firmados antes de encenderlos.
 
+**Lo que se vio al entrar (2026-11-13)**: el laboratorio decidió quién enciende cada servicio (una persona del cliente
+con permiso de aprobar; lo apaga ella o el laboratorio; el tope, el laboratorio): RF-86 a RF-89. La galería no tiene
+llaves y el trío del video corre en ella; las llaves de los tres servicios necesitan su propio proceso. HyperFrames
+0.9.34 sí pone un `<video muted>` en la composición, cuadro a cuadro y sin su sonido (experimento con un tono de 1 kHz).
+
+- [x] Spec: RF-86 a RF-89 y la duda de quién enciende, resuelta.
+- [x] La puerta (`tools/plano-video/src/externos/`): encendido → tamiz → caché por huella y negocio → tope → llamada →
+      bitácora sin contenido ni llave; adaptadores de ElevenLabs, OpenAI imágenes y HeyGen (sin probar contra el real);
+      `externos.json` con modelos fijados, precios declarados y topes (5, 5 y 10 USD). Diez pruebas con testigo de red y
+      seis siembras.
+- [x] El proceso de medios (`servicios/medios.ts`), el único con las llaves, en 127.0.0.1 con secreto; se levanta solo
+      con `--medios`. La galería le pide sin llaves (`clienteMedios`).
+- [x] Voz de ElevenLabs verificada como la local; si no dice el guion o no se puede, todo el video con la local y dicho.
+- [x] Imagen generada solo sin fotos del negocio, convertida a WebP sin red; regla `video_imagenes`.
+- [x] Avatar de HeyGen con la voz ya verificada, mudo, en un recuadro que aparta el texto; regla `video_avatar`;
+      `evidencia/avatar-navegador.ts` 11 de 11 (una pista, el tono del clip 35 dB debajo, mismos cuadros, el final es el
+      borrador fuera de la franja).
+- [x] Quién enciende, apaga y fija el tope: archivo, Supabase (`20261113200000_lp_plano_servicios.sql`, rol `lp_medios`,
+      siete siembras), rutas de la galería y de la app, y «Servicios externos del video» en el panel «Video».
+- [x] De punta a punta: `evidencia/trio-externos-navegador.ts` 7 de 7 (doce reglas en verde con los tres servicios
+      simulados en la máquina; el mismo encargo otra vez, cero llamadas).
+- [x] Propuestas fuera de la bitácora: AISIA de los servicios externos (con la salida del perímetro de cada uno), C3 del
+      proceso de medios, revisión 2 del C3 del render y CDC de lo que se les manda.
+- [ ] **Firmas** de las cuatro propuestas (TAR-41) y, con la AISIA, el aviso de contenido sintético (su decisión 1).
+- [ ] `npm run validate` por partes.
+
+**Distinto de lo planeado (fase 7b)**:
+- El clip de alguien del cliente (subido por el negocio) no entra: es una subida de video, con su propio C3. En cámara,
+  por ahora, solo el avatar de HeyGen.
+- La imagen generada entra solo si el negocio no tiene fotos: las suyas van primero.
+- Dos reglas nuevas del Supervisor (de 10 a 12), no previstas: sin ellas, nadie juzgaba una imagen o un video que no son
+  del negocio.
+- El avatar lo hace HeyGen con nuestra voz verificada, no con la suya: así el único sonido sigue siendo una voz que se oyó
+  decir el guion.
+
 ### Fase 8: Agentes por MCP y por CLI — C3 de la entrada de agentes
 **Objetivo**: `tools/plano-mcp` con un servidor MCP y el CLI `plano` sobre las mismas rutas de la app; credenciales de
 agente por cliente (el secreto se muestra una vez y se guarda su huella), revocables al instante; bitácora de cada
