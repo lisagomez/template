@@ -4,7 +4,7 @@
 > **Fecha**: 2026-11-11
 > **Proyecto**: template · rama `landing/plano-spec` (sobre `main` @ c02a210, con el PRP-014 ya mergeado en #300)
 > **Spec**: `.claude/specs/016-plano-landings-agent-first/spec.md`, aprobada por el laboratorio el 2026-11-11 con ocho
-> dudas abiertas. Cierra el QUÉ, los 69 requisitos (72 desde el 2026-11-13: RF-70, el permiso de quien sale en una foto, del 2026-11-12; RF-71 y RF-72, el video de hasta 30 s y sin sonido) y el fuera de alcance; este PRP no los reescribe.
+> dudas abiertas. Cierra el QUÉ, los 69 requisitos (85 desde el 2026-11-13: RF-70, el permiso de quien sale en una foto, del 2026-11-12; RF-71 a RF-85, el video de hasta 30 s con voz, hecho en ocho estaciones y con servicios externos por cliente) y el fuera de alcance; este PRP no los reescribe.
 > **CDC aplicable**: **sí**. Plano cambia comportamiento de agentes en cinco puntos (ver «Gobernanza» → C1): un chequeo
 > nuevo del Supervisor para páginas, un juego de reglas del Supervisor para videos, un agente nuevo que escribe el
 > tratamiento y la composición del video (prompt y clase de ruteo nuevos), la superficie MCP que leen los agentes de
@@ -45,7 +45,7 @@ Resumen de la spec (los requisitos EARS y el fuera de alcance son los de la spec
   (RF-34 a RF-36), **imágenes propias** (RF-37 a RF-41).
 - **Video** (RF-42 a RF-57): 9:16 y 16:9 en la máquina de la fábrica, sin datos de visitantes, marca de borrador hasta
   aprobarse, tratamiento guardado, hoja de cuadros, mismo video para lo mismo, otra idea sin perder la anterior, logo
-  sin redibujar y tope de destellos; de hasta 30 s y sin sonido (RF-71, RF-72, decididos el 2026-11-13).
+  sin redibujar y tope de destellos; de hasta 30 s con la voz de su guion, en ocho estaciones (RF-71 a RF-85, 2026-11-13).
 - **MCP y CLI** (RF-58 a RF-63), **datos de visitantes** (RF-64 a RF-67), **publicación probada en el laboratorio**
   (RF-68, RF-69).
 
@@ -239,8 +239,10 @@ create table if not exists public.lp_prueba_laboratorio (
 | Cambio | Fase | Por qué es CDC | Capa A |
 |---|---|---|---|
 | Chequeo `lo_prohibido` del Supervisor de páginas (lee `inquilino.prohibido`) | 3 | Regla nueva del Supervisor | Siembra por palabra y por variante; páginas de Turno 25 sin cambio de veredicto |
-| Reglas del Supervisor de video (`reglas/video.json`): destellos, texto quieto, lo prohibido, logo exacto, solo textos de la versión, marca de borrador y zona segura (sin sonido: RF-72, 2026-11-13) | 7 | Juego de reglas nuevo | Una siembra por regla |
+| Reglas del Supervisor de video (`reglas/video.json`): destellos, texto quieto, lo prohibido, logo exacto, solo textos de la versión, marca de borrador, zona segura y la voz en el cuadro de su escena (RF-56, RF-72) | 7 | Juego de reglas nuevo | Una siembra por regla |
 | Agente de video: prompt del tratamiento y la composición, y clase de ruteo `composicion-de-video` en `.claude/routing-modelos.json` | 7 | Prompt y ruteo nuevos | Golden de composiciones válidas e inválidas; contrato de la salida |
+| Las estaciones del video (2026-11-13): quien reparte, hechos, guion con respaldo y crítico fresco; sus prompts y clases de ruteo | 7 | Prompts y ruteo nuevos | Golden de guiones con y sin respaldo; siembra: una frase sin hecho, un crítico que ve el razonamiento del guion |
+| Servicios externos: qué se le manda a ElevenLabs, HeyGen y el generador de imágenes | 7b | Salida nueva hacia modelos de terceros | Contrato de lo que sale (solo guion o indicación); siembra con datos de visitantes que no salen |
 | Superficie MCP: nombres y descripciones de herramientas que leen los agentes de fuera | 8 | Texto que dirige a agentes | Contrato: las acciones prohibidas no aparecen; descripciones sin órdenes |
 | Modo «libertad total» de god-animation (si el laboratorio lo pide: duda abierta) | 7 | Prompt y tope propios | Aparte |
 
@@ -272,7 +274,9 @@ basta». El agente que hizo el cambio no corre la capa B.
 ### Evaluación de impacto / AISIA (control C4) — *¿a quién dañamos sin atacante?*
 
 - **Partes afectadas**: los visitantes que dejan sus datos (los que marcó el laboratorio), las personas que salen en
-  fotos del cliente, quien ve el video en redes (fotosensibles), los clientes del cliente y el propio cliente.
+  fotos del cliente, quien ve el video en redes (fotosensibles), los clientes del cliente y el propio cliente. Desde el
+  2026-11-13 (fase 7b), también quien sale en cámara, en un clip o hecho avatar, y quien oye una voz sintética sin
+  saberlo: lo evalúa la AISIA de los medios sintéticos.
 - **Daño posible con todo funcionando**: datos recogidos sin aviso vigente, vistos por quien no debe o usados para generar
   contenido; una cara sin consentimiento en una landing o un video; destellos que provocan una crisis; una cifra o
   promesa sin fuente.
@@ -527,17 +531,33 @@ la máquina: 8.0.1. `unshare -rn` funciona.
   con la fase 7.
 - `ffmpeg` de la máquina es 8.0.1, no 6.1.1 como decía el PRP: el determinismo se probó con este.
 
-### Fase 7: Agente de video y su Supervisor — CDC
+### Fase 7: De un encargo a un video, las estaciones locales — CDC
+**Reorganizada el 2026-11-13** en las ocho estaciones del flujo de Levy (RF-73 a RF-85): el encargo lo pone una persona;
+quien reparte asigna un agente por video con su carpeta; el agente escribe los hechos (solo de la versión y el brief) y
+el guion (cada frase apoyada en un hecho); un crítico fresco lo revisa y, si falla, se corrige y se regraba; la voz
+local se graba y se verifica transcribiéndola; las láminas son la composición de la fase 6; render por turno; y la cola
+deja título, descripción y miniatura para que una persona suba el video aprobado. Lo de servicios externos va en la 7b.
 **Objetivo**: el agente escribe el tratamiento (idea, motivo, ideas descartadas con su motivo) y la composición bajo el
 contrato; el Supervisor de video la juzga por sus cuadros (destellos, texto quieto al menos 1 s, lo prohibido, logo,
 solo textos de la versión, zona segura); «otra idea» genera un tratamiento nuevo y conserva el anterior; aprobar el
 borrador rinde el final sin marca y lo compara cuadro por cuadro; lo POR CONFIRMAR bloquea la aprobación y un cambio de
-versión deja el video desactualizado. Sin sonido (RF-72, decidido el 2026-11-13): la sincronía de RF-56 no entra. RF-16,
-RF-42, RF-45, RF-47, RF-48, RF-50, RF-51, RF-54, RF-56, RF-57 y la parte de video de RF-14 y RF-33.
+versión deja el video desactualizado. Con la voz de su guion (RF-72): cada frase empieza en el cuadro de su escena y se
+mide. RF-16, RF-42, RF-45, RF-47, RF-48, RF-50, RF-51, RF-54, RF-56, RF-57, RF-72 a RF-78, RF-84, RF-85 y la parte de
+video de RF-14 y RF-33.
 **Validación**: una siembra por regla de video, con el video en rojo y la regla señalada; un video con cuatro destellos
 en un segundo no llega a revisión; un texto de otra versión en la composición se rechaza antes de rendir; el detector de
 destellos y la medición de sincronía se calibran con clips sintéticos de valor conocido. **Propuesta de CDC** del agente,
 su clase de ruteo y las reglas de video, firmada antes de cerrar.
+
+### Fase 7b: Servicios externos por cliente — C4 y AISIA
+**Objetivo**: con el permiso de cada cliente, servicio por servicio y apagado por defecto: la voz con ElevenLabs (su
+adaptador ya existe, apagado, en el dictado), en cámara un clip de alguien del cliente o un avatar de HeyGen, y láminas
+con el generador de imágenes de OpenAI. A cada servicio va solo el guion o la indicación de su estación; lo que devuelve
+se guarda por huella y el render sigue sin red y repetible. Tope de gasto por cliente y servicio; una persona real en
+cámara, con la declaración de su permiso. RF-79 a RF-83.
+**Validación**: sin permiso, ninguna llamada sale (testigo de red); con permiso, lo que sale es solo el guion o la
+indicación (siembra con datos de visitantes que no salen); volver a rendir no vuelve a llamar al servicio; pasado el
+tope, se detiene y lo dice. **C4** de cada servicio y **AISIA** de los medios sintéticos firmados antes de encenderlos.
 
 ### Fase 8: Agentes por MCP y por CLI — C3 de la entrada de agentes
 **Objetivo**: `tools/plano-mcp` con un servidor MCP y el CLI `plano` sobre las mismas rutas de la app; credenciales de

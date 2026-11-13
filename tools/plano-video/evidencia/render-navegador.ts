@@ -140,7 +140,7 @@ mkdirSync(join(conSonido, 'assets'));
 execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1', '-y', join(conSonido, 'assets/tono.wav')]);
 writeFileSync(join(conSonido, 'index.html'), `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0}#root{position:relative;width:1080px;height:1920px;background:#222}</style></head><body><div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-duration="1" data-fps="30" data-no-timeline><audio id="tono" class="clip" data-start="0" data-duration="1" data-track-index="0" src="assets/tono.wav"></audio></div></body></html>\n`);
 const motivoSonido = revisaProyecto(conSonido);
-exige('un proyecto con audio no pasa la revisión y dice por qué (RF-72)', motivoSonido !== null && /sin sonido/.test(motivoSonido), motivoSonido ?? '');
+exige('un proyecto con audio no pasa la revisión y dice por qué (RF-72)', motivoSonido !== null && /voz de su guion/.test(motivoSonido), motivoSonido ?? '');
 const sonado = await rinde({ proyecto: conSonido, salida: join(nueva('con-sonido-video'), 'v.mp4'), calidad: 'draft' });
 const pistas = sonado.ok ? (await mide(sonado.archivo)).pistasDeSonido : -1;
 exige('rendido saltándose la revisión, sí sale con sonido y el medidor lo ve (la segunda defensa sirve)', pistas > 0, sonado.ok ? `${pistas} pista(s)` : sonado.motivo);

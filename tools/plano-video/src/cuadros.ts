@@ -4,7 +4,7 @@
  * - la huella de cada cuadro (`framemd5`): dos renders de la misma composición tienen que dar la misma lista;
  * - la huella de cada cuadro con una zona tapada: el borrador y el final, iguales fuera de la marca de borrador;
  * - la hoja de cuadros: doce cuadros repartidos a lo largo de todo el video, en una sola imagen;
- * - lo que mide: ancho, alto, cuadros por segundo, cuántos cuadros y cuántas pistas de sonido (ninguna: RF-72).
+ * - lo que mide: ancho, alto, cuadros por segundo, cuántos cuadros y cuántas pistas de sonido (RF-72: solo la voz del guion; hasta que la ponga su estación, ninguna).
  */
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';

@@ -41,7 +41,7 @@ export async function rindeVideo(composicion: unknown, material: Material, p: Pi
   const medida = await mide(archivo);
   if (medida.pistasDeSonido) {
     rmSync(archivo, { force: true });
-    return { ok: false, motivo: `el video salió con ${medida.pistasDeSonido} pista(s) de sonido y no se entrega: van sin sonido (RF-72)` };
+    return { ok: false, motivo: `el video salió con ${medida.pistasDeSonido} pista(s) de sonido que no puso la estación de la voz, y no se entrega: el único sonido de un video es la voz de su guion, que pone su estación (RF-72)` };
   }
   return { ok: true, archivo, proyecto, medida, huellas: await huellasDeCuadros(archivo), ms: r.ms };
 }

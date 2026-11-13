@@ -30,8 +30,9 @@ versión, en 9:16 y en 16:9, rendido **en la máquina**, sin red y sin llaves.
 ### Qué no hace
 
 - No escribe la composición: la de `composicionBase` es una de tres escenas para probar; la del agente es la fase 7.
-- No lleva sonido (decidido el 2026-11-13, RF-72): la revisión rechaza `<audio>`, `<video>` y todo archivo de audio o
-  video, y un video que sale con una pista de sonido se borra y no se entrega. Dura a lo más 30 s (RF-71).
+- Todavía no lleva sonido: su único sonido será la voz del guion (RF-72, decidido el 2026-11-13), que pone su estación
+  en la fase 7. Hasta entonces la revisión rechaza `<audio>`, `<video>` y todo archivo de audio o video, y un video que
+  sale con una pista de sonido se borra y no se entrega. Dura a lo más 30 s (RF-71).
 - No guarda videos ni los aprueba (fase 7) y no mide destellos (fase 7).
 - No guarda el logo del negocio: lo recibe como archivo. Subirlo es parte de la fase 7.
 

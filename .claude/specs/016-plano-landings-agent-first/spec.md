@@ -58,8 +58,9 @@ Lo que entra en esta versión (respuesta 2):
 - IA por sección;
 - imágenes propias;
 - el video hecho con HyperFrames **solo en local** (respuesta 4), con el oficio de god-animation: un tratamiento
-  antes de la pieza, una hoja de cuadros para revisarla y nada de lo prohibido; de hasta 30 segundos y sin sonido
-  (decidido el 2026-11-13: RF-71 y RF-72);
+  antes de la pieza, una hoja de cuadros para revisarla y nada de lo prohibido; de hasta 30 segundos, con la voz de su
+  guion, hecho en ocho estaciones y, con el permiso del cliente, con voz, avatar o láminas de servicios externos
+  (decidido el 2026-11-13: RF-71 a RF-85);
 - Plano operable por agentes con MCP y CLI (respuesta 3).
 
 ## Historias de usuario
@@ -170,8 +171,8 @@ Lo que entra en esta versión (respuesta 2):
 - RF-42: CUANDO una persona o el agente pida el video de una versión, EL SISTEMA generará un video corto con la
   marca, los textos y las imágenes de esa versión.
 - RF-43: EL SISTEMA generará cada video en proporción 9:16 y en proporción 16:9.
-- RF-44: EL SISTEMA generará cada video en la máquina de la fábrica, sin enviar el contenido del cliente a ningún
-  servicio externo.
+- RF-44: EL SISTEMA rendirá cada video en la máquina de la fábrica, sin red. (Reescrito el 2026-11-13: decía «sin
+  enviar el contenido del cliente a ningún servicio externo»; lo que puede salir, y a dónde, lo dicen RF-79 y RF-80.)
 - RF-45: EL SISTEMA no pondrá en un video datos de los visitantes de la landing.
 - RF-46: MIENTRAS un video no esté aprobado por una persona, EL SISTEMA lo entregará con una marca visible de
   borrador.
@@ -191,7 +192,7 @@ Lo que entra en esta versión (respuesta 2):
   tratamiento y conservará el anterior.
 - RF-55: EL SISTEMA pondrá en un video el logo tal como lo subió el cliente, sin redibujarlo.
 - RF-56: DONDE un video lleve sonido, EL SISTEMA hará caer cada golpe de sonido en el cuadro del cambio de imagen al
-  que pertenece.
+  que pertenece. Con la voz (RF-72), cada frase empieza en el cuadro de su escena.
 - RF-57: SI un video tiene más de tres destellos en algún segundo (WCAG 2.2, criterio 2.3.1), ENTONCES EL SISTEMA no
   lo mostrará como listo para revisar y dirá en qué segundo.
 
@@ -233,7 +234,37 @@ Lo que entra en esta versión (respuesta 2):
 
 - RF-71: SI una composición de video dura más de 30 segundos, ENTONCES EL SISTEMA no la rendirá y dirá que el video
   dura a lo más 30 segundos.
-- RF-72: EL SISTEMA generará cada video sin pista de sonido.
+- RF-72: EL SISTEMA pondrá en cada video la voz de su guion aprobado y ningún otro sonido. (Revisado el mismo día: por
+  la mañana decía «sin pista de sonido».)
+
+### De un encargo a un video, en ocho estaciones (decidido por el laboratorio el 2026-11-13)
+
+El encargo (el brief y la versión aprobada) lo pone una persona; en medio trabaja la máquina: quien reparte, un agente
+por video, hechos, guion, crítico, voz, láminas, quien sale en cámara, render por turno y la cola de entrega. Sin el sí
+de una persona, nada sale.
+
+- RF-73: CUANDO llegue el encargo de un video, EL SISTEMA le asignará un agente propio con su carpeta de trabajo, y el
+  agente que reparte los encargos no escribirá ninguno.
+- RF-74: EL SISTEMA escribirá los hechos de un video solo con lo que dicen la versión aprobada de la página y el brief.
+- RF-75: SI una frase del guion no se apoya en un hecho, ENTONCES EL SISTEMA la rechazará y dirá cuál.
+- RF-76: CUANDO el guion de un video esté escrito, EL SISTEMA lo hará revisar por un crítico que no vio cómo se
+  escribió.
+- RF-77: SI el crítico rechaza el guion, ENTONCES EL SISTEMA lo hará corregir y volver a grabar, hasta el número máximo
+  de intentos de RF-11, y después lo pasará a una persona.
+- RF-78: SI la transcripción de la voz grabada no coincide con el guion, ENTONCES EL SISTEMA no la usará y la volverá a
+  grabar.
+- RF-79: DONDE un cliente lo haya permitido, EL SISTEMA podrá grabar la voz con ElevenLabs, poner en cámara un avatar de
+  HeyGen y generar láminas con el generador de imágenes de OpenAI.
+- RF-80: EL SISTEMA enviará a un servicio externo solo el guion o la indicación de la estación que lo usa, y nunca datos
+  de los visitantes ni de otro cliente.
+- RF-81: SI en cámara aparece una persona real, grabada o hecha avatar, ENTONCES EL SISTEMA exigirá la declaración de su
+  permiso para los videos de ese cliente, como con las fotos (RF-70).
+- RF-82: EL SISTEMA guardará con su huella cada voz, avatar o lámina que devuelva un servicio externo, y la reusará al
+  volver a rendir el mismo video.
+- RF-83: EL SISTEMA aplicará a cada servicio externo un tope de gasto por cliente.
+- RF-84: CUANDO una persona apruebe un video, EL SISTEMA dejará listos su título, su descripción y su miniatura para que
+  una persona lo suba, y no lo subirá a ninguna red.
+- RF-85: CUANDO una persona apruebe un video, EL SISTEMA guardará con la aprobación el guion aprobado.
 
 ## Requisitos no funcionales
 
@@ -303,14 +334,18 @@ Lo que los mitiga:
 ## Fuera de alcance
 
 - **Video dentro de la landing**: rompe «sin JavaScript» y los 200 KB por sitio.
-- **Generar video con el MCP alojado de HeyGen** o con cualquier servicio externo, y con él los avatares y las voces
-  sintéticas.
+- **Rendir fuera de la máquina**: ni la nube de HeyGen ni la de HyperFrames rinden. Los servicios externos solo
+  entregan voz, avatar o láminas a su estación, y el render sigue sin red (revisado el 2026-11-13: antes quedaban
+  fuera los avatares y las voces sintéticas).
+- **Subir el video a redes desde Plano**: lo sube una persona (RF-84).
+- **Música** u otro audio que no sea la voz del guion (RF-72).
 - **Que un agente apruebe, publique en el laboratorio o en un dominio, o difunda un video**: lo hace siempre una
   persona.
 - **Publicación programada.**
 - **De god-animation**:
   - la «pieza viva», un HTML animado que se toca: rompe «sin JavaScript» en la landing;
-  - el modo mixto con imágenes generadas: sacaría contenido del cliente hacia un servicio de imágenes;
+  - el modo mixto con imágenes generadas **sin el permiso del cliente** (con su permiso entra desde el 2026-11-13:
+    RF-79);
   - la galería de videos ajenos, que se bajan para usarlos como referencia;
   - copiar su texto o sus scripts, que no tienen licencia.
 - **Agencias o terceros que gestionen varios clientes**: solo entran el laboratorio y cada cliente.
@@ -332,6 +367,8 @@ Lo que los mitiga:
   medido por el laboratorio.
 - **Gobernanza firmada antes de usar datos reales**:
   - el C3 de la subida de imágenes, de la entrada de agentes por MCP y CLI, y del render local;
+  - la salida del perímetro (C4) de cada servicio externo (ElevenLabs, HeyGen, el generador de imágenes de OpenAI) y la
+    AISIA de los medios sintéticos, antes de encender cada servicio;
   - la AISIA del flujo agent-first sobre el formulario;
   - el CDC del ruteo «necesito una landing», si se cambia.
 - `npm run validate` en verde.
@@ -342,8 +379,19 @@ Lo que los mitiga:
   persona (RF-11)? Se propone 3.
 - [NECESITA ACLARACIÓN] ¿Cuánto puede tardar, como máximo, un borrador revisado desde que se entrega el brief?
 - [NECESITA ACLARACIÓN] El peso máximo del video. Medido en la fase 6: unos 500 KB por 8 segundos en 1080×1920.
-- **Resuelta el 2026-11-13**: el video dura a lo más 30 segundos y va sin sonido (RF-71, RF-72). Sin música no hay
-  biblioteca ni derechos que elegir; RF-56 (cada golpe de sonido en su cuadro) queda para cuando un video lo lleve.
+- **Resuelta el 2026-11-13**: el video dura a lo más 30 segundos (RF-71). Por la mañana se decidió «sin sonido»; por
+  la tarde, que lleva la voz de su guion y ningún otro sonido (RF-72): sin música no hay biblioteca ni derechos que
+  elegir.
+- **Resuelta el 2026-11-13**: el video se hace en ocho estaciones, como el flujo de Levy (RF-73 a RF-85). En cámara y
+  en las láminas, mixto: local o, con el permiso del cliente, HeyGen y el generador de imágenes de OpenAI; la voz, local
+  (Piper) o ElevenLabs; el guion dice frases nuevas solo si cada una se apoya en un hecho; y Plano deja el video listo
+  para que una persona lo suba, sin subirlo.
+- [NECESITA ACLARACIÓN] ¿Quién permite usar un servicio externo con el contenido de un cliente? Se propone: una persona
+  del cliente con permiso de aprobar, servicio por servicio, con bitácora; apagado hasta entonces.
+- [NECESITA ACLARACIÓN] ¿El video dice que la voz o el avatar son sintéticos? Se decide en la AISIA de los medios
+  sintéticos.
+- [NECESITA ACLARACIÓN] La licencia de la voz local (Piper `es_MX-claude-high`) para videos de clientes que pagan: se
+  confirma antes de usarla con un cliente real.
 - **Resuelta el 2026-11-12**: el permiso de publicar (RF-5) lo puede tener alguien del cliente. Lo da solo el
   laboratorio.
 - **Resuelta el 2026-11-12**: los datos de los visitantes (RF-67) los ven las personas del cliente con el permiso, y

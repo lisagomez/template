@@ -67,17 +67,38 @@
       (`docs/goals/plano-c3-render.md`): solo `render` de HyperFrames y 180 s por video, ya en el código; un espacio de
       archivos propio para el render, antes de composiciones de un cliente real.
 
-## Fase 7 — Agente de video y su Supervisor (CDC)
+## Fase 7 — De un encargo a un video: las estaciones locales (CDC)
+
+Reorganizada el 2026-11-13 en las ocho estaciones del flujo de Levy (RF-73 a RF-85): quien reparte, un agente por
+video, hechos, guion, crítico, voz, láminas, en cámara, render por turno y cola de entrega.
 
 - [ ] **TAR-24 · Contrato de la composición** y su validador antes de rendir. El contrato y su compilación entraron
       adelantados en la fase 6 (`tools/plano-video/src/composicion.ts`, `compila.ts`); falta el validador de las reglas de video.
-- [ ] **TAR-25 · Agente de video**: tratamiento (idea, motivo, ideas descartadas) y composición; «otra idea» conserva
-      la anterior.
-- [ ] **TAR-26 · Supervisor de video**: destellos, texto quieto, lo prohibido, logo, solo textos de la versión, zona
-      segura. Detector calibrado con clips sintéticos. Sin sonido (RF-72): la sincronía de RF-56 no entra en esta versión.
+- [ ] **TAR-25 · Quien reparte y un agente por video**, con su carpeta: hechos (solo de la versión y el brief), guion
+      con cada frase apoyada en un hecho, tratamiento (idea, motivo, ideas descartadas) y composición; «otra idea»
+      conserva la anterior. Quien reparte no escribe. RF-51, RF-54, RF-73 a RF-75.
+- [ ] **TAR-26 · Crítico fresco y Supervisor de video**: el guion lo revisa un crítico que no vio cómo se escribió, y
+      se corrige y se regraba hasta el tope de intentos (RF-76, RF-77); los cuadros, por destellos, texto quieto, lo
+      prohibido, logo, solo textos de la versión y zona segura. Detector calibrado con clips sintéticos.
+- [ ] **TAR-35 · Voz local y su verificación**: la voz Piper en la máquina, transcrita y comparada con el guion
+      (RF-78); cada frase empieza en el cuadro de su escena (RF-56, RF-72). La revisión del proyecto admite solo esa voz,
+      por su huella; el C3 del render se revisa con ella.
+- [ ] **TAR-36 · Cola de entrega**: con el video aprobado, título, descripción y miniatura listos para que una persona
+      lo suba; el guion se aprueba con el video (RF-84, RF-85).
 - [ ] **TAR-27 · Aprobar el borrador** rinde el final sin marca y lo compara cuadro por cuadro; POR CONFIRMAR bloquea;
       cambio de versión deja el video desactualizado.
 - [ ] **TAR-28 · Propuesta de CDC** del agente, su clase de ruteo y las reglas de video, y su firma.
+
+## Fase 7b — Servicios externos por cliente (C4 y AISIA)
+
+- [ ] **TAR-37 · Permiso por cliente y por servicio**, apagado por defecto, con bitácora y tope de gasto (RF-79, RF-80,
+      RF-83). Lo que sale es solo el guion o la indicación de la estación.
+- [ ] **TAR-38 · Voz con ElevenLabs**, con la misma verificación que la local.
+- [ ] **TAR-39 · En cámara: un clip de alguien del cliente o un avatar de HeyGen**, con la declaración de permiso de la
+      persona real (RF-81); el clip se guarda por huella y el render sigue sin red (RF-82).
+- [ ] **TAR-40 · Láminas con el generador de imágenes de OpenAI**, desde los hechos, guardadas por huella y juzgadas
+      por el mismo Supervisor.
+- [ ] **TAR-41 · C4 de cada servicio y AISIA de los medios sintéticos**, firmados antes de encender cada uno.
 
 ## Fase 8 — Agentes por MCP y por CLI
 

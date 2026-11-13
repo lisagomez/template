@@ -21,8 +21,10 @@ vive lo que el código no dice.
   decodificar aparte sin red ni secretos, retirar una foto y topes (30 por persona por hora, 300 por negocio). El permiso
   de quien sale en una foto se declara al subirla (RF-70). El 2026-11-13 firmó el C3 del render de videos
   (`docs/goals/plano-c3-render.md`): solo `render` de HyperFrames, 180 s por video y, antes de composiciones de un
-  cliente real, el render en un espacio de archivos propio. Ese día decidió también que el video dura a lo más 30 s y va
-  sin sonido (RF-71, RF-72); el peso máximo sigue abierto. Decidido el 2026-11-12: el permiso de
+  cliente real, el render en un espacio de archivos propio. Ese día decidió también: el video dura a lo más 30 s (RF-71)
+  y, por la tarde, que lleva la voz de su guion (RF-72) y se hace en las ocho estaciones del flujo de Levy (RF-73 a
+  RF-85); en cámara, láminas y voz, mixto: local o, con permiso del cliente, HeyGen, el generador de imágenes de OpenAI
+  y ElevenLabs (fase 7b, con C4 y AISIA); Plano deja el video listo y una persona lo sube. El peso máximo sigue abierto. Decidido el 2026-11-12: el permiso de
   publicar puede tenerlo alguien del cliente y solo lo da el laboratorio; el laboratorio ve contactos solo si se lo da
   alguien del cliente que lo tiene. Sigue apagada la escala de espacios de Turno 25: el laboratorio no ha contestado.
 - **Tres reglas de publicación (2026-11-10):** se prueba primero en el laboratorio; una página con formulario no se

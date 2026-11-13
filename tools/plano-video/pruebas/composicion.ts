@@ -71,9 +71,9 @@ test('la revisión no deja rendir un proyecto que pide algo de fuera, trae algo 
     ['index.html', '<html><body><img src="data:image/png;base64,AAAA"></body></html>', /data:/],
     ['index.html', '<html><body><iframe src="assets/x.html"></iframe></body></html>', /<iframe/],
     ['.env', 'OPENROUTER_API_KEY=algo', /\.env/],
-    ['index.html', '<html><body><audio src="assets/musica.mp3" autoplay></audio></body></html>', /<audio.*sin sonido/],
-    ['index.html', '<html><body><video src="assets/clip.webm"></video></body></html>', /<video.*sin sonido/],
-    ['assets/musica.mp3', 'ID3', /musica\.mp3 es audio o video.*sin sonido/],
+    ['index.html', '<html><body><audio src="assets/musica.mp3" autoplay></audio></body></html>', /<audio.*voz de su guion/],
+    ['index.html', '<html><body><video src="assets/clip.webm"></video></body></html>', /<video.*voz de su guion/],
+    ['assets/musica.mp3', 'ID3', /musica\.mp3 es audio o video.*voz de su guion/],
   ];
   for (const [archivo, contenido, motivo] of casos) {
     const dir = temporal();
