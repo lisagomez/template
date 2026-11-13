@@ -102,7 +102,7 @@ export async function avatarDe(mp4: Uint8Array, dir: string): Promise<AvatarComp
   const ruta = join(dir, 'avatar.mp4');
   writeFileSync(ruta, mp4);
   try {
-    const m = await mide(ruta);
+    const m = await mide(ruta, { aislado: true });
     if (!(m.ancho > 0 && m.alto > 0 && m.segundos > 0)) throw new SinExterno('el avatar no trae imagen');
     return { mp4, huella: huellaDe(mp4), segundos: m.segundos };
   } catch (x) {

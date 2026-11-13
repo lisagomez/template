@@ -9,6 +9,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import type { Zona } from './compila.js';
+import { comandoAislado } from './render.js';
 import { lineal } from './revision/destellos.js';
 
 const corre = promisify(execFile);
@@ -18,12 +19,21 @@ const TOPE = 64 * 1024 * 1024;
 
 export interface Medida { readonly ancho: number; readonly alto: number; readonly fps: number; readonly cuadros: number; readonly segundos: number; readonly pistasDeSonido: number }
 
-export async function mide(video: string): Promise<Medida> {
-  const { stdout } = await corre(FFPROBE, ['-v', 'error', '-select_streams', 'v:0', '-count_frames', '-show_entries', 'stream=width,height,r_frame_rate,nb_read_frames:format=duration', '-of', 'json', video], { maxBuffer: TOPE });
+/**
+ * Lo que mide FFprobe. Con `aislado`, sin red y con sus procesos propios (`unshare`): para un archivo que llegó de fuera
+ * (el avatar de HeyGen), como la imagen generada.
+ */
+export async function mide(video: string, o: { readonly aislado?: boolean } = {}): Promise<Medida> {
+  const probe = (args: string[]) => {
+    if (!o.aislado) return corre(FFPROBE, args, { maxBuffer: TOPE, timeout: 120_000 });
+    const c = comandoAislado([FFPROBE, ...args]);
+    return corre(c.programa, [...c.args], { maxBuffer: TOPE, timeout: 120_000 });
+  };
+  const { stdout } = await probe(['-v', 'error', '-select_streams', 'v:0', '-count_frames', '-show_entries', 'stream=width,height,r_frame_rate,nb_read_frames:format=duration', '-of', 'json', video]);
   const j = JSON.parse(stdout) as { streams: { width: number; height: number; r_frame_rate: string; nb_read_frames: string }[]; format: { duration: string } };
   const s = j.streams[0]!;
   const [a, b] = s.r_frame_rate.split('/').map(Number);
-  const sonido = await corre(FFPROBE, ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', video], { maxBuffer: TOPE });
+  const sonido = await probe(['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', video]);
   const pistasDeSonido = sonido.stdout.split('\n').filter((l) => l.trim()).length;
   return { ancho: s.width, alto: s.height, fps: a! / (b || 1), cuadros: Number(s.nb_read_frames), segundos: Number(j.format.duration), pistasDeSonido };
 }
