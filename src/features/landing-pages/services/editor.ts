@@ -10,7 +10,7 @@ export type {
 export type ComentarioDeLanding = VistaEditor['comentarios'][number];
 export type { Bloque, ElementoLibre, ImagenCliente } from '../../../../tools/landing-nicho/dist/index.js';
 export type { FichaImagen as FotoDelNegocio } from '../../../../tools/landing-nicho/dist/almacen/index.js';
-import type { FichaImagen } from '../../../../tools/landing-nicho/dist/almacen/index.js';
+import type { FichaImagen, FichaVideo } from '../../../../tools/landing-nicho/dist/almacen/index.js';
 
 export type ResultadoGuardado =
   | { readonly ok: true; readonly vista: VistaEditor }
@@ -87,6 +87,38 @@ export async function subeFoto(inquilino: string, archivo: Blob, personas: 'ning
   const c = (await r.json().catch(() => null)) as { imagen?: FichaImagen; error?: string } | null;
   if (!r.ok || !c?.imagen) throw new Error(c?.error ?? 'No se pudo subir la foto.');
   return c.imagen;
+}
+
+const rutaVideos = (inquilino: string, landing: string) => `/api/landing-pages/videos/${inquilino}/${landing}`;
+
+/** Un video guardado de la landing, con su estado: listo para revisar, aprobado o desactualizado (RF-48). */
+export type VideoDeLanding = FichaVideo & { readonly estado: 'listo' | 'aprobado' | 'desactualizado' };
+/** Un video que el trío todavía hace (o que escaló a una persona, con su motivo). */
+export interface EncargoDeVideo { readonly id: string; readonly version: number; readonly cuando: string; readonly estado: string; readonly intentos: number; readonly motivo: string | null }
+
+/** Un archivo de un video (borrador, final, hoja de cuadros, miniatura). */
+export const urlDeArchivoDeVideo = (inquilino: string, landing: string, video: string, archivo: string) => `${rutaVideos(inquilino, landing)}/${video}/${archivo}`;
+
+/** Los videos de una landing y los que se están haciendo. */
+export async function videosDeLanding(inquilino: string, landing: string): Promise<{ videos: VideoDeLanding[]; encargos: EncargoDeVideo[] }> {
+  const r = await fetch(rutaVideos(inquilino, landing), { cache: 'no-store' });
+  const c = (await r.json().catch(() => null)) as { videos?: VideoDeLanding[]; encargos?: EncargoDeVideo[]; error?: string } | null;
+  if (!r.ok || !c?.videos) throw new Error(c?.error ?? 'No se pudieron leer los videos.');
+  return { videos: c.videos, encargos: c.encargos ?? [] };
+}
+
+/** Pide el video de la versión actual; con `otraIdea`, uno distinto de los que ya hay (que se conservan, RF-54). */
+export async function pideVideo(inquilino: string, landing: string, otraIdea: boolean): Promise<void> {
+  const r = await fetch(rutaVideos(inquilino, landing), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ otraIdea }) });
+  const c = (await r.json().catch(() => null)) as { error?: string } | null;
+  if (!r.ok) throw new Error(c?.error ?? 'No se pudo pedir el video.');
+}
+
+/** Aprueba un video: la galería rinde el final sin marca y lo compara con el borrador. Tarda. */
+export async function apruebaVideo(inquilino: string, landing: string, video: string): Promise<void> {
+  const r = await fetch(`${rutaVideos(inquilino, landing)}/${video}/aprobacion`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+  const c = (await r.json().catch(() => null)) as { error?: string } | null;
+  if (!r.ok) throw new Error(c?.error ?? 'No se pudo aprobar el video.');
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

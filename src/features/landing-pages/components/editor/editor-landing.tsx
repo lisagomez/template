@@ -18,6 +18,7 @@ import { PanelComentarios } from './panel-comentarios';
 import { PanelHistorial } from './panel-historial';
 import { PanelPublicar } from './panel-publicar';
 import { PanelRevision } from './panel-revision';
+import { PanelVideo } from './panel-video';
 
 function Marco({ prueba, children }: { prueba: string; children: React.ReactNode }) {
   return <div className="fixed inset-0 z-50 flex flex-col gap-3 overflow-y-auto bg-background p-3 lg:overflow-hidden" data-prueba={prueba}>{children}</div>;
@@ -51,7 +52,7 @@ export function EditorLanding({ inquilino, id }: { inquilino: string; id: string
         </div>
         <aside className="min-w-0 space-y-4 lg:overflow-y-auto lg:pr-1">
           <PanelRevision vista={vista} /><PanelComentarios vista={vista} /><PanelPublicar key={vista.version.numero} vista={vista} /><PanelBloque vista={vista} />
-          <PanelHistorial vista={vista} />
+          <PanelVideo key={`video-${vista.landing.id}`} vista={vista} /><PanelHistorial vista={vista} />
         </aside>
       </div>
     </Marco>
