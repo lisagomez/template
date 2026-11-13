@@ -3,7 +3,7 @@
  * carpeta nueva y se revisa, se rinde aislado y se mide. Cada paso que falla lo dice y nada sigue: no queda un video a
  * medias y la página no cambia (RF-49).
  */
-import { mkdirSync, readdirSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { compila } from './compila.js';
 import { huellasDeCuadros, mide, type Medida } from './cuadros.js';
@@ -38,5 +38,10 @@ export async function rindeVideo(composicion: unknown, material: Material, p: Pi
   const archivo = join(p.carpeta, `video-${p.proporcion.replace(':', 'x')}${p.borrador ? '-borrador' : ''}.mp4`);
   const r = await rinde({ proyecto, salida: archivo, ...(p.tiempoMaximoMs ? { tiempoMaximoMs: p.tiempoMaximoMs } : {}), ...(p.calidad ? { calidad: p.calidad } : {}), ...(p.navegador ? { navegador: p.navegador } : {}) });
   if (!r.ok) return r;
-  return { ok: true, archivo, proyecto, medida: await mide(archivo), huellas: await huellasDeCuadros(archivo), ms: r.ms };
+  const medida = await mide(archivo);
+  if (medida.pistasDeSonido) {
+    rmSync(archivo, { force: true });
+    return { ok: false, motivo: `el video salió con ${medida.pistasDeSonido} pista(s) de sonido y no se entrega: van sin sonido (RF-72)` };
+  }
+  return { ok: true, archivo, proyecto, medida, huellas: await huellasDeCuadros(archivo), ms: r.ms };
 }

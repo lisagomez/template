@@ -6,6 +6,8 @@
  */
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { chmodSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -13,24 +15,37 @@ import { escuchaConversacion } from '../dist/node/index.js';
 
 const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'habla-respuesta.sh');
 
-function corre(puerto: number, entrada: unknown): Promise<{ codigo: number | null; stdout: string; ms: number }> {
+function corre(puerto: number, entrada: unknown, env: Record<string, string> = {}): Promise<{ codigo: number | null; stdout: string; ms: number }> {
   return new Promise((resuelve) => {
     const t0 = performance.now();
-    const hijo = execFile('bash', [script], { env: { ...process.env, DICTADO_CONVERSACION_PUERTO: String(puerto) } }, (_e, stdout) => resuelve({ codigo: hijo.exitCode, stdout, ms: performance.now() - t0 }));
+    const hijo = execFile('bash', [script], { env: { ...process.env, DICTADO_CONVERSACION_PUERTO: String(puerto), ...env } }, (_e, stdout) => resuelve({ codigo: hijo.exitCode, stdout, ms: performance.now() - t0 }));
     hijo.stdin?.end(typeof entrada === 'string' ? entrada : JSON.stringify(entrada));
   });
 }
 
 const respuesta = { session_id: 'x', hook_event_name: 'Stop', last_assistant_message: 'Listo. **Ya está** medido.\n\n- a\n- b\n\n¿Sigo?' };
 
-test('hook: sin dictado en el puerto sale 0, sin stdout y en menos de 100 ms (no arranca node)', async () => {
+/**
+ * Que no arranca node se comprueba con un testigo, no con el reloj: un `node` falso primero en el PATH deja una marca si
+ * alguien lo llama. El tiempo se mide en la mejor de tres corridas: con la máquina cargada (la batería entera de
+ * `validate`), una sola corrida de bash midió 106 ms y puso en rojo una prueba que mide al hook, no a la máquina.
+ */
+test('hook: sin dictado en el puerto sale 0, sin stdout, no arranca node y en menos de 100 ms', async () => {
   const libre = await escuchaConversacion({ puerto: 0, saludo: () => 'off inactivo', alDi: async () => ({ tipo: 'cortado' }), alCalla: () => undefined });
   const puerto = libre.puerto;
   await libre.cierra();
-  const r = await corre(puerto, respuesta);
-  assert.equal(r.codigo, 0);
-  assert.equal(r.stdout, '');
-  assert.ok(r.ms < 100, `${r.ms.toFixed(0)} ms`);
+  const testigo = mkdtempSync(join(tmpdir(), 'hook-habla-'));
+  writeFileSync(join(testigo, 'node'), `#!/bin/sh\ntouch '${join(testigo, 'arranco')}'\n`);
+  chmodSync(join(testigo, 'node'), 0o755);
+  const corridas = [];
+  for (let i = 0; i < 3; i++) corridas.push(await corre(puerto, respuesta, { PATH: `${testigo}:${process.env.PATH ?? ''}` }));
+  for (const r of corridas) {
+    assert.equal(r.codigo, 0);
+    assert.equal(r.stdout, '');
+  }
+  assert.equal(existsSync(join(testigo, 'arranco')), false, 'sin dictado no se arranca node');
+  const mejor = Math.min(...corridas.map((r) => r.ms));
+  assert.ok(mejor < 100, `la mejor de tres: ${mejor.toFixed(0)} ms`);
 });
 
 test('hook: con el dictado escuchando manda el primer parrafo mas la pregunta y sale antes de que termine de sonar', async () => {

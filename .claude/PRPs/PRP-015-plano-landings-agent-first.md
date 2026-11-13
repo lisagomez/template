@@ -4,7 +4,7 @@
 > **Fecha**: 2026-11-11
 > **Proyecto**: template · rama `landing/plano-spec` (sobre `main` @ c02a210, con el PRP-014 ya mergeado en #300)
 > **Spec**: `.claude/specs/016-plano-landings-agent-first/spec.md`, aprobada por el laboratorio el 2026-11-11 con ocho
-> dudas abiertas. Cierra el QUÉ, los 69 requisitos (70 desde el 2026-11-12: RF-70, el permiso de quien sale en una foto) y el fuera de alcance; este PRP no los reescribe.
+> dudas abiertas. Cierra el QUÉ, los 69 requisitos (72 desde el 2026-11-13: RF-70, el permiso de quien sale en una foto, del 2026-11-12; RF-71 y RF-72, el video de hasta 30 s y sin sonido) y el fuera de alcance; este PRP no los reescribe.
 > **CDC aplicable**: **sí**. Plano cambia comportamiento de agentes en cinco puntos (ver «Gobernanza» → C1): un chequeo
 > nuevo del Supervisor para páginas, un juego de reglas del Supervisor para videos, un agente nuevo que escribe el
 > tratamiento y la composición del video (prompt y clase de ruteo nuevos), la superficie MCP que leen los agentes de
@@ -45,7 +45,7 @@ Resumen de la spec (los requisitos EARS y el fuera de alcance son los de la spec
   (RF-34 a RF-36), **imágenes propias** (RF-37 a RF-41).
 - **Video** (RF-42 a RF-57): 9:16 y 16:9 en la máquina de la fábrica, sin datos de visitantes, marca de borrador hasta
   aprobarse, tratamiento guardado, hoja de cuadros, mismo video para lo mismo, otra idea sin perder la anterior, logo
-  sin redibujar, sonido en su cuadro y tope de destellos.
+  sin redibujar y tope de destellos; de hasta 30 s y sin sonido (RF-71, RF-72, decididos el 2026-11-13).
 - **MCP y CLI** (RF-58 a RF-63), **datos de visitantes** (RF-64 a RF-67), **publicación probada en el laboratorio**
   (RF-68, RF-69).
 
@@ -239,7 +239,7 @@ create table if not exists public.lp_prueba_laboratorio (
 | Cambio | Fase | Por qué es CDC | Capa A |
 |---|---|---|---|
 | Chequeo `lo_prohibido` del Supervisor de páginas (lee `inquilino.prohibido`) | 3 | Regla nueva del Supervisor | Siembra por palabra y por variante; páginas de Turno 25 sin cambio de veredicto |
-| Reglas del Supervisor de video (`reglas/video.json`): destellos, texto quieto, lo prohibido, logo exacto, solo textos de la versión, marca de borrador, zona segura y, con sonido, sincronía | 7 | Juego de reglas nuevo | Una siembra por regla |
+| Reglas del Supervisor de video (`reglas/video.json`): destellos, texto quieto, lo prohibido, logo exacto, solo textos de la versión, marca de borrador y zona segura (sin sonido: RF-72, 2026-11-13) | 7 | Juego de reglas nuevo | Una siembra por regla |
 | Agente de video: prompt del tratamiento y la composición, y clase de ruteo `composicion-de-video` en `.claude/routing-modelos.json` | 7 | Prompt y ruteo nuevos | Golden de composiciones válidas e inválidas; contrato de la salida |
 | Superficie MCP: nombres y descripciones de herramientas que leen los agentes de fuera | 8 | Texto que dirige a agentes | Contrato: las acciones prohibidas no aparecen; descripciones sin órdenes |
 | Modo «libertad total» de god-animation (si el laboratorio lo pide: duda abierta) | 7 | Prompt y tope propios | Aparte |
@@ -506,6 +506,13 @@ la máquina: 8.0.1. `unshare -rn` funciona.
       recomendaciones tal cual. En el código desde la firma: de HyperFrames solo `render`, y `TIEMPO_MAXIMO_MS` (180 s,
       se puede pedir menos y nunca más, con su prueba). Queda por construir **antes de rendir composiciones de un
       cliente real**: el render en un espacio de archivos propio (solo el proyecto, el navegador y lo que lee HyperFrames).
+- [x] **Duración y sonido**, decididos por el laboratorio el 2026-11-13: a lo más 30 s y sin sonido (RF-71 y RF-72, nuevos
+      en la spec). `DURACION_MAXIMA_S` deja de ser provisional. Dos defensas para «sin sonido»: la revisión del proyecto
+      rechaza `<audio>`, `<video>`, `<source>`, `<track>` y todo archivo de audio o video, y un video que sale con una
+      pista de sonido se borra y no se entrega (`mide` cuenta las pistas). En HyperFrames 0.9.34, sin elementos de audio
+      el video sale sin pista (no mezcla silencio). Evidencia con navegador: 26 de 26 el 2026-11-13 (los cuatro videos
+      sin pista; 32 s no se rinde; un proyecto con audio no pasa la revisión y, rendido saltándosela, el medidor ve su
+      pista).
 - [ ] `npm run validate` completo.
 
 **Distinto de lo planeado, a propósito:**
@@ -522,7 +529,7 @@ la máquina: 8.0.1. `unshare -rn` funciona.
 contrato; el Supervisor de video la juzga por sus cuadros (destellos, texto quieto al menos 1 s, lo prohibido, logo,
 solo textos de la versión, zona segura); «otra idea» genera un tratamiento nuevo y conserva el anterior; aprobar el
 borrador rinde el final sin marca y lo compara cuadro por cuadro; lo POR CONFIRMAR bloquea la aprobación y un cambio de
-versión deja el video desactualizado. Con sonido (duda abierta), los golpes salen del mismo reloj y se miden. RF-16,
+versión deja el video desactualizado. Sin sonido (RF-72, decidido el 2026-11-13): la sincronía de RF-56 no entra. RF-16,
 RF-42, RF-45, RF-47, RF-48, RF-50, RF-51, RF-54, RF-56, RF-57 y la parte de video de RF-14 y RF-33.
 **Validación**: una siembra por regla de video, con el video en rojo y la regla señalada; un video con cuatro destellos
 en un segundo no llega a revisión; un texto de otra versión en la composición se rechaza antes de rendir; el detector de
@@ -642,6 +649,15 @@ lo aprobado; una página con formulario y aviso sin vigencia no se publica.
   worktree: su verde es de un árbol a medias, no del commit.
 - **Fix**: se dice así y se corre otro completo al cerrar la fase. Mejor: no editar el worktree hasta que termine.
 - **Aplicar en**: todo `validate` que se cite como evidencia de un commit.
+
+### 2026-11-13: una prueba de otra herramienta en rojo, y el resumen sin decir cuál
+- **Error**: el `validate` de `de20329` se paró en `prueba:tools` con «tools/dictado: 1 falladas de 169» y nada más. Sola
+  pasaba 169 de 169, 44 veces seguidas. El resumen filtraba `✖` y `Error:` al principio de la línea, y `node --test` sin
+  terminal escribe TAP (`not ok N - nombre`, con `error:` sangrado): no mostraba ninguna línea.
+- **Fix**: el resumen también muestra `not ok` y `error:`. Con ocho corridas a la vez se reprodujo: la prueba del hook de
+  voz medía una sola corrida de bash contra 100 ms y con la máquina cargada dio 106 (arreglo en el PRP-003).
+- **Aplicar en**: toda prueba roja que no es de la fase: reproducirla con carga antes de llamarla «inestable», y que el
+  resumen nombre la prueba.
 
 ## Gotchas
 

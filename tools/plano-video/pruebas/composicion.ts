@@ -60,7 +60,7 @@ test('solo textos de la versión, fotos del negocio y su logo; tiempos en cuadro
   assert.equal(primeraFamilia('"Source Sans 3", ui-sans-serif, system-ui'), 'Source Sans 3');
 });
 
-test('la revisión no deja rendir un proyecto que pide algo de fuera o trae algo que corre', () => {
+test('la revisión no deja rendir un proyecto que pide algo de fuera, trae algo que corre o algo que suena', () => {
   const casos: [string, string, RegExp][] = [
     ['index.html', '<html><body><img src="https://cdn.ejemplo/x.png"></body></html>', /https:/],
     ['index.html', '<html><body><script>fetch("/x")</script></body></html>', /<script/],
@@ -71,6 +71,9 @@ test('la revisión no deja rendir un proyecto que pide algo de fuera o trae algo
     ['index.html', '<html><body><img src="data:image/png;base64,AAAA"></body></html>', /data:/],
     ['index.html', '<html><body><iframe src="assets/x.html"></iframe></body></html>', /<iframe/],
     ['.env', 'OPENROUTER_API_KEY=algo', /\.env/],
+    ['index.html', '<html><body><audio src="assets/musica.mp3" autoplay></audio></body></html>', /<audio.*sin sonido/],
+    ['index.html', '<html><body><video src="assets/clip.webm"></video></body></html>', /<video.*sin sonido/],
+    ['assets/musica.mp3', 'ID3', /musica\.mp3 es audio o video.*sin sonido/],
   ];
   for (const [archivo, contenido, motivo] of casos) {
     const dir = temporal();

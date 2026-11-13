@@ -4,7 +4,7 @@
  * - la huella de cada cuadro (`framemd5`): dos renders de la misma composición tienen que dar la misma lista;
  * - la huella de cada cuadro con una zona tapada: el borrador y el final, iguales fuera de la marca de borrador;
  * - la hoja de cuadros: doce cuadros repartidos a lo largo de todo el video, en una sola imagen;
- * - lo que mide: ancho, alto, cuadros por segundo y cuántos cuadros.
+ * - lo que mide: ancho, alto, cuadros por segundo, cuántos cuadros y cuántas pistas de sonido (ninguna: RF-72).
  */
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -15,14 +15,16 @@ const FFMPEG = 'ffmpeg';
 const FFPROBE = 'ffprobe';
 const TOPE = 64 * 1024 * 1024;
 
-export interface Medida { readonly ancho: number; readonly alto: number; readonly fps: number; readonly cuadros: number; readonly segundos: number }
+export interface Medida { readonly ancho: number; readonly alto: number; readonly fps: number; readonly cuadros: number; readonly segundos: number; readonly pistasDeSonido: number }
 
 export async function mide(video: string): Promise<Medida> {
   const { stdout } = await corre(FFPROBE, ['-v', 'error', '-select_streams', 'v:0', '-count_frames', '-show_entries', 'stream=width,height,r_frame_rate,nb_read_frames:format=duration', '-of', 'json', video], { maxBuffer: TOPE });
   const j = JSON.parse(stdout) as { streams: { width: number; height: number; r_frame_rate: string; nb_read_frames: string }[]; format: { duration: string } };
   const s = j.streams[0]!;
   const [a, b] = s.r_frame_rate.split('/').map(Number);
-  return { ancho: s.width, alto: s.height, fps: a! / (b || 1), cuadros: Number(s.nb_read_frames), segundos: Number(j.format.duration) };
+  const sonido = await corre(FFPROBE, ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', video], { maxBuffer: TOPE });
+  const pistasDeSonido = sonido.stdout.split('\n').filter((l) => l.trim()).length;
+  return { ancho: s.width, alto: s.height, fps: a! / (b || 1), cuadros: Number(s.nb_read_frames), segundos: Number(j.format.duration), pistasDeSonido };
 }
 
 async function framemd5(video: string, filtro?: string): Promise<string[]> {

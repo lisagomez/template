@@ -60,7 +60,8 @@
 
 - [x] **TAR-20 · `tools/plano-video`** con `hyperframes` exacto (procedencia verificada), navegador por huella,
       telemetría apagada y render sin red. Prueba: un intento de salir falla a la vista.
-- [x] **TAR-21 · 9:16 y 16:9, marca de borrador, hoja de cuadros y logo como archivo.**
+- [x] **TAR-21 · 9:16 y 16:9, marca de borrador, hoja de cuadros y logo como archivo.** A lo más 30 s y sin sonido
+      (RF-71, RF-72, decididos el 2026-11-13): la revisión rechaza audio y un video que sale con sonido no se entrega.
 - [x] **TAR-22 · Determinismo**: dos renders de la misma composición, misma huella por cuadro. Falla con motivo.
 - [x] **TAR-23 · C3 del render local**, redactado el 2026-11-12 y firmado por el laboratorio el 2026-11-13
       (`docs/goals/plano-c3-render.md`): solo `render` de HyperFrames y 180 s por video, ya en el código; un espacio de
@@ -73,7 +74,7 @@
 - [ ] **TAR-25 · Agente de video**: tratamiento (idea, motivo, ideas descartadas) y composición; «otra idea» conserva
       la anterior.
 - [ ] **TAR-26 · Supervisor de video**: destellos, texto quieto, lo prohibido, logo, solo textos de la versión, zona
-      segura y, con sonido, sincronía. Detector y medición calibrados con clips sintéticos.
+      segura. Detector calibrado con clips sintéticos. Sin sonido (RF-72): la sincronía de RF-56 no entra en esta versión.
 - [ ] **TAR-27 · Aprobar el borrador** rinde el final sin marca y lo compara cuadro por cuadro; POR CONFIRMAR bloquea;
       cambio de versión deja el video desactualizado.
 - [ ] **TAR-28 · Propuesta de CDC** del agente, su clase de ruteo y las reglas de video, y su firma.

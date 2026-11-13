@@ -14,7 +14,7 @@ export const PROPORCIONES = { '9:16': { ancho: 1080, alto: 1920 }, '16:9': { anc
 export type Proporcion = keyof typeof PROPORCIONES;
 export const LISTA_PROPORCIONES = Object.keys(PROPORCIONES) as Proporcion[];
 export const FPS = 30;
-/** Provisional: la duración máxima del video es una duda abierta de la spec; la fase 7 la cierra con el laboratorio. */
+/** La duración máxima del video, decidida por el laboratorio el 2026-11-13 (RF-71). Va sin sonido (RF-72). */
 export const DURACION_MAXIMA_S = 30;
 
 export const FONDOS = ['fondo', 'superficie', 'acento', 'inverso'] as const;

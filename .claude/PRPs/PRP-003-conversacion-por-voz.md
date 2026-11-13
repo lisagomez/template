@@ -133,6 +133,14 @@ Sin tablas. Ajustes nuevos en `ajustes.json` (grupo «Conversar con el agente»)
 
 ## 🧠 Aprendizajes
 
+### 2026-11-13: «en menos de 100 ms» medido con una sola corrida mide la máquina, no el hook
+- **Error**: `pruebas/hook-habla.ts` cronometraba una sola corrida de bash. Dentro del `validate` completo dio 106 ms y
+  puso en rojo la batería de herramientas; sola pasa siempre. Con ocho corridas a la vez falló en cinco de ocho.
+- **Fix**: «no arranca node» se prueba con un testigo (un `node` falso primero en el PATH, que deja una marca si alguien
+  lo llama; con el dictado escuchando, la marca sí aparece) y los 100 ms se miden en la mejor de tres corridas.
+- **Aplicar en**: toda prueba con un tope de tiempo: probar lo que el tope quiere decir con un testigo y medir el tiempo
+  en la mejor de varias corridas.
+
 ### 2026-09-23: parar la captura mientras habla el agente no aporta, y la sala también «habla»
 - **Error**: el plan cerraba el micrófono (ffmpeg) antes del primer audio. Medido: la puerta lógica sola ya da 0 fugas de la voz, y parar la captura costaba +210 ms de primer audio y +100 ms de reapertura. Y en el barrido del margen la sala tenía un vídeo sonando: el VAD se abría con él, y por RF-40 el agente esperaba hasta 5 s antes de hablar.
 - **Fix**: solo la puerta lógica; `micDuranteVoz: abierto` queda para la fase 4. La medición separa fuga de la voz (texto parecido a la frase) de texto ajeno de la sala.

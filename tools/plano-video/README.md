@@ -16,7 +16,7 @@ versión, en 9:16 y en 16:9, rendido **en la máquina**, sin red y sin llaves.
   cambiaría los cuadros), los textos de la versión, las fotos del negocio y su logo **byte por byte** (se escala, no se
   redibuja).
 - **El proyecto se revisa antes de rendir** (`revisaProyecto`): ninguna dirección de red, script, marco, enlace,
-  `@import` ni `.env`, y toda ruta dentro de `assets/`.
+  `@import`, `.env` ni nada que suene, y toda ruta dentro de `assets/`.
 - **El render** (`render.ts`) corre HyperFrames 0.9.34 (fijado exacto en la raíz) dentro de
   `unshare -rn --pid --fork --kill-child`: red propia con solo `lo`, procesos propios. El entorno es nuevo (ni una llave
   del proceso) con la telemetría, la búsqueda de actualizaciones y la carga de `.env` apagadas, y el navegador es el
@@ -30,7 +30,9 @@ versión, en 9:16 y en 16:9, rendido **en la máquina**, sin red y sin llaves.
 ### Qué no hace
 
 - No escribe la composición: la de `composicionBase` es una de tres escenas para probar; la del agente es la fase 7.
-- No guarda videos ni los aprueba (fase 7), no lleva sonido (duda abierta de la spec) y no mide destellos (fase 7).
+- No lleva sonido (decidido el 2026-11-13, RF-72): la revisión rechaza `<audio>`, `<video>` y todo archivo de audio o
+  video, y un video que sale con una pista de sonido se borra y no se entrega. Dura a lo más 30 s (RF-71).
+- No guarda videos ni los aprueba (fase 7) y no mide destellos (fase 7).
 - No guarda el logo del negocio: lo recibe como archivo. Subirlo es parte de la fase 7.
 
 ## Casos de uso
@@ -82,7 +84,9 @@ no debe pasar, el entorno sin llaves, la huella del navegador, el corte por tiem
 un servidor testigo de la máquina no recibe nada. Usan un CLI falso: no piden navegador.
 
 Con el navegador y FFmpeg, `node evidencia/render-navegador.ts [carpeta]`: Turno 25 con una foto y un logo, en 9:16 y
-16:9 (21 de 21 el 2026-11-12): dos renders con la misma huella en los 240 cuadros, el borrador que solo cambia en su
+16:9 (26 de 26 el 2026-11-13): dos renders con la misma huella en los 240 cuadros, el borrador que solo cambia en su
 franja (PSNR mínima 54,7 y 53,9 dB fuera de ella; un texto cambiado baja a 19,5 y 23,1), la hoja de cuadros, el logo
 idéntico, un proyecto con una dirección de red que no se rinde y, saltándose la revisión, no llega al testigo (sin
-aislar, sí), y un render cortado que no deja video, ni navegador vivo, ni cambia la página.
+aislar, sí), un render cortado que no deja video, ni navegador vivo, ni cambia la página, los videos sin pista de
+sonido, una composición de 32 s que no se rinde, y un proyecto con audio que no pasa la revisión y que, rendido
+saltándosela, sí sale con sonido y el medidor lo ve.

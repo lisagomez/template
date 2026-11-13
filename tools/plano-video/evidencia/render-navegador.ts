@@ -9,6 +9,8 @@
  *   5. RF-44: un proyecto que pide algo de la red no se rinde (la revisión lo dice); y si se rindiera saltándose la
  *      revisión, el servidor testigo de la máquina no recibe nada, cuando el mismo proyecto sin aislar sí le llega.
  *   6. RF-49: un render que se pasa de tiempo se corta, no deja video, la página no cambia y no queda ningún navegador vivo.
+ *   7. RF-71 y RF-72: una composición de más de 30 s no se rinde; los videos salen sin pista de sonido; un proyecto con
+ *      audio no pasa la revisión, y rendido saltándosela sí sale con sonido (el medidor lo ve: la segunda defensa sirve).
  *
  * Uso: node evidencia/render-navegador.ts [carpeta de salida]
  */
@@ -27,7 +29,7 @@ import { REPO, especificacion } from '../../landing-nicho/pruebas/_ayuda.ts';
 import { fabrica, fotoLisa } from '../../landing-nicho/pruebas/_imagenes.ts';
 import {
   CLI_HYPERFRAMES, LISTA_PROPORCIONES, ZONA_BORRADOR, composicionBase, compruebaNavegador, cuadrosDistintos, entornoDelRender, hojaDeCuadros,
-  UMBRAL_PSNR_DB, comparaFueraDe, primeraFamilia, revisaProyecto, rinde, rindeVideo, type Material,
+  UMBRAL_PSNR_DB, comparaFueraDe, mide, primeraFamilia, revisaProyecto, rinde, rindeVideo, type Material,
 } from '../dist/index.js';
 
 const SALIDA = process.argv[2] ?? mkdtempSync(join(tmpdir(), 'plano-video-evidencia-'));
@@ -76,6 +78,7 @@ for (const proporcion of LISTA_PROPORCIONES) {
   if (!a.ok || !b.ok || !f.ok) { exige(`${proporcion}: los tres renders`, false, [a, b, f].map((x) => (x.ok ? 'ok' : x.motivo)).join(' | ')); continue; }
   const esperado = proporcion === '9:16' ? [1080, 1920] : [1920, 1080];
   exige(`${proporcion}: mide ${esperado.join('×')} a 30 cuadros por segundo, ${a.medida.cuadros} cuadros`, a.medida.ancho === esperado[0] && a.medida.alto === esperado[1] && a.medida.fps === 30 && a.medida.cuadros === 240, `${a.ms} ms`);
+  exige(`${proporcion}: sin pista de sonido, ni el borrador ni el final (RF-72)`, a.medida.pistasDeSonido === 0 && f.medida.pistasDeSonido === 0);
   const distintos = cuadrosDistintos(a.huellas, b.huellas);
   exige(`${proporcion}: dos renders, la misma huella en los ${a.huellas.length} cuadros (RF-53)`, distintos.length === 0 && a.huellas.length === 240, distintos.length ? `difieren ${distintos.length}` : '');
   const zona = ZONA_BORRADOR[proporcion];
@@ -127,6 +130,20 @@ exige('un render que pasa de su tiempo se corta y lo dice (RF-49)', !cortado.ok 
 exige('no deja video', !readdirSync(carpeta).some((a) => a.endsWith('.mp4')));
 exige('no queda ningún navegador vivo', navegadores() === vivosAntes, `antes ${vivosAntes}, después ${navegadores()}`);
 exige('la página no cambió', JSON.stringify(spec) === antes);
+
+// RF-71 y RF-72: duración y sonido, decididos por el laboratorio el 2026-11-13.
+const treintaYDos = { version: 1, escenas: Array.from({ length: 4 }, () => ({ duracion: 8, fondo: 'inverso', elementos: [{ tipo: 'accion' }] })) };
+const largoDeMas = await rindeVideo(treintaYDos, m, { proporcion: '9:16', borrador: true, carpeta: nueva('treinta-y-dos') });
+exige('una composición de 32 s no se rinde y lo dice (RF-71)', !largoDeMas.ok && /a lo más 30 s/.test(largoDeMas.motivo), largoDeMas.ok ? 'se rindió' : largoDeMas.motivo);
+const conSonido = nueva('con-sonido');
+mkdirSync(join(conSonido, 'assets'));
+execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1', '-y', join(conSonido, 'assets/tono.wav')]);
+writeFileSync(join(conSonido, 'index.html'), `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0}#root{position:relative;width:1080px;height:1920px;background:#222}</style></head><body><div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-duration="1" data-fps="30" data-no-timeline><audio id="tono" class="clip" data-start="0" data-duration="1" data-track-index="0" src="assets/tono.wav"></audio></div></body></html>\n`);
+const motivoSonido = revisaProyecto(conSonido);
+exige('un proyecto con audio no pasa la revisión y dice por qué (RF-72)', motivoSonido !== null && /sin sonido/.test(motivoSonido), motivoSonido ?? '');
+const sonado = await rinde({ proyecto: conSonido, salida: join(nueva('con-sonido-video'), 'v.mp4'), calidad: 'draft' });
+const pistas = sonado.ok ? (await mide(sonado.archivo)).pistasDeSonido : -1;
+exige('rendido saltándose la revisión, sí sale con sonido y el medidor lo ve (la segunda defensa sirve)', pistas > 0, sonado.ok ? `${pistas} pista(s)` : sonado.motivo);
 
 console.log(`\n${fallas ? `${fallas} comprobación(es) en rojo` : 'Todo en verde'}. Hojas de cuadros en ${SALIDA}.`);
 process.exit(fallas ? 1 : 0);

@@ -58,7 +58,8 @@ Lo que entra en esta versión (respuesta 2):
 - IA por sección;
 - imágenes propias;
 - el video hecho con HyperFrames **solo en local** (respuesta 4), con el oficio de god-animation: un tratamiento
-  antes de la pieza, una hoja de cuadros para revisarla, el sonido en su cuadro y nada de lo prohibido;
+  antes de la pieza, una hoja de cuadros para revisarla y nada de lo prohibido; de hasta 30 segundos y sin sonido
+  (decidido el 2026-11-13: RF-71 y RF-72);
 - Plano operable por agentes con MCP y CLI (respuesta 3).
 
 ## Historias de usuario
@@ -228,6 +229,12 @@ Lo que entra en esta versión (respuesta 2):
   alguien y, si es así, que tiene su permiso para páginas y videos de ese cliente; sin esa declaración no la guardará,
   y guardará quién la hizo y cuándo.
 
+### Duración y sonido del video (decidido por el laboratorio el 2026-11-13)
+
+- RF-71: SI una composición de video dura más de 30 segundos, ENTONCES EL SISTEMA no la rendirá y dirá que el video
+  dura a lo más 30 segundos.
+- RF-72: EL SISTEMA generará cada video sin pista de sonido.
+
 ## Requisitos no funcionales
 
 - **Las páginas publicadas** mantienen el presupuesto del PRP-014:
@@ -334,8 +341,9 @@ Lo que los mitiga:
 - [NECESITA ACLARACIÓN] ¿Cuántos intentos de corrección tiene el agente antes de pasarle un borrador rechazado a una
   persona (RF-11)? Se propone 3.
 - [NECESITA ACLARACIÓN] ¿Cuánto puede tardar, como máximo, un borrador revisado desde que se entrega el brief?
-- [NECESITA ACLARACIÓN] El video: ¿cuál es su duración máxima y su peso, y lleva audio? Si lleva música, ¿de qué
-  biblioteca, con qué derechos?
+- [NECESITA ACLARACIÓN] El peso máximo del video. Medido en la fase 6: unos 500 KB por 8 segundos en 1080×1920.
+- **Resuelta el 2026-11-13**: el video dura a lo más 30 segundos y va sin sonido (RF-71, RF-72). Sin música no hay
+  biblioteca ni derechos que elegir; RF-56 (cada golpe de sonido en su cuadro) queda para cuando un video lo lleve.
 - **Resuelta el 2026-11-12**: el permiso de publicar (RF-5) lo puede tener alguien del cliente. Lo da solo el
   laboratorio.
 - **Resuelta el 2026-11-12**: los datos de los visitantes (RF-67) los ven las personas del cliente con el permiso, y
