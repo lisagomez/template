@@ -235,9 +235,59 @@ export interface Imagenes {
   bytes(huella: string, ancho: number): Promise<Uint8Array | null>;
 }
 
+/**
+ * Los archivos de un video (spec 016, fase 7): los borradores con su marca, sus hojas de cuadros, su miniatura y la voz
+ * (que no se vuelve a sintetizar: con ella se rinde el final); al aprobarse, los finales sin marca y su miniatura.
+ */
+export const ARCHIVOS_BORRADOR = ['borrador-9x16.mp4', 'borrador-16x9.mp4', 'hoja-9x16.png', 'hoja-16x9.png', 'miniatura-borrador.png', 'voz.wav'] as const;
+export const ARCHIVOS_FINALES = ['final-9x16.mp4', 'final-16x9.mp4', 'miniatura.png'] as const;
+export const ARCHIVOS_VIDEO = [...ARCHIVOS_BORRADOR, ...ARCHIVOS_FINALES] as const;
+export type ArchivoVideo = (typeof ARCHIVOS_VIDEO)[number];
+
+/**
+ * Un video de una landing (RF-42 a RF-54, RF-84, RF-85): lo que el Supervisor de video aprobó, con su guion, su
+ * tratamiento, su cola de entrega y la composición con que se rindió. No se cambia: otra idea es otro video (RF-54). Lo
+ * único que se le agrega, una vez, es la aprobación de una persona con sus finales.
+ */
+export interface FichaVideo {
+  /** El de la tarea del trío. */
+  readonly id: string;
+  readonly landing: string;
+  readonly version: number;
+  /** La huella de la versión de la que salió: si la landing ya va en otra, el video está desactualizado (RF-48). */
+  readonly huellaVersion: string;
+  /** La huella del paquete que juzgó el Supervisor. */
+  readonly huellaPaquete: string;
+  readonly tratamiento: { readonly idea: string; readonly motivo: string; readonly descartadas: readonly { readonly idea: string; readonly motivo: string }[] };
+  readonly guion: readonly { readonly texto: string; readonly hechos: readonly string[]; readonly pantalla: string | null }[];
+  readonly cola: { readonly titulo: string; readonly descripcion: string; readonly segundoMiniatura: number };
+  readonly composicion: unknown;
+  readonly pedidoPor: string;
+  readonly cuando: string;
+  /** Quién lo aprobó y cuándo (y con ello, el guion: RF-85), o `null`. */
+  readonly aprobado: { readonly por: string; readonly cuando: string } | null;
+  readonly archivos: readonly { readonly nombre: ArchivoVideo; readonly peso: number }[];
+}
+
+export type NuevoVideo = Omit<FichaVideo, 'pedidoPor' | 'cuando' | 'aprobado' | 'archivos'> & {
+  readonly archivos: readonly { readonly nombre: (typeof ARCHIVOS_BORRADOR)[number]; readonly bytes: Uint8Array }[];
+};
+
+export interface Videos {
+  /** Lo guarda con sus borradores. El mismo id devuelve el que existe y no toca nada. */
+  guarda(n: NuevoVideo, autor: string, cuando: string): Promise<FichaVideo>;
+  /** Los del negocio, el más reciente primero. */
+  lista(): Promise<readonly FichaVideo[]>;
+  lee(id: string): Promise<FichaVideo | null>;
+  archivo(id: string, nombre: ArchivoVideo): Promise<Uint8Array | null>;
+  /** Una vez: la aprobación de una persona con los finales sin marca y su miniatura. */
+  aprueba(id: string, finales: readonly { readonly nombre: (typeof ARCHIVOS_FINALES)[number]; readonly bytes: Uint8Array }[], autor: string, cuando: string): Promise<FichaVideo>;
+}
+
 export interface PuertoAlmacen {
   ficha(inquilino: string): Fichas;
   imagenes(inquilino: string): Imagenes;
+  videos(inquilino: string): Videos;
   comentarios(inquilino: string): Comentarios;
   /** Los negocios de los que la persona es miembro. */
   negociosDe(usuario: string): Promise<readonly string[]>;
@@ -392,5 +442,34 @@ export const esquemaNuevaImagen = z.strictObject({
   variantes: z.array(esquemaVariante.extend({ bytes: z.instanceof(Uint8Array) })).min(1).max(8)
     .refine((vs) => vs.every((v) => v.bytes.length === v.peso), 'el peso de una variante no es el de sus bytes'),
 });
+
+export const ID_VIDEO = /^video-[a-z0-9-]{1,40}-v[0-9]{1,6}-[0-9a-f]{8}$/;
+const textoCorto = (max: number) => z.string().trim().min(1).max(max);
+export const esquemaFichaVideo = z.strictObject({
+  id: z.string().regex(ID_VIDEO), landing: textoCorto(80), version: z.number().int().min(1),
+  huellaVersion: z.string().regex(HUELLA_IMAGEN), huellaPaquete: z.string().regex(/^[0-9a-f]{64}$/),
+  tratamiento: z.strictObject({ idea: textoCorto(600), motivo: textoCorto(200), descartadas: z.array(z.strictObject({ idea: textoCorto(300), motivo: textoCorto(300) })).max(5) }),
+  guion: z.array(z.strictObject({ texto: textoCorto(200), hechos: z.array(z.string().max(130)).min(1).max(4), pantalla: z.string().max(120).nullable() })).min(1).max(8),
+  cola: z.strictObject({ titulo: textoCorto(100), descripcion: z.string().max(1000), segundoMiniatura: z.number().min(0).max(30) }),
+  composicion: z.unknown(),
+  pedidoPor: persona, cuando: z.string().min(1),
+  aprobado: z.strictObject({ por: persona, cuando: z.string().min(1) }).nullable(),
+  archivos: z.array(z.strictObject({ nombre: z.enum(ARCHIVOS_VIDEO), peso: z.number().int().min(8).max(20_000_000) })).max(ARCHIVOS_VIDEO.length),
+});
+export const esquemaNuevoVideo = esquemaFichaVideo.omit({ pedidoPor: true, cuando: true, aprobado: true, archivos: true }).extend({
+  archivos: z.array(z.strictObject({ nombre: z.enum(ARCHIVOS_BORRADOR), bytes: z.instanceof(Uint8Array) })).min(1).max(ARCHIVOS_BORRADOR.length)
+    .refine((a) => new Set(a.map((x) => x.nombre)).size === a.length, 'un archivo repetido'),
+});
+export const esquemaFinales = z.array(z.strictObject({ nombre: z.enum(ARCHIVOS_FINALES), bytes: z.instanceof(Uint8Array) })).min(1).max(ARCHIVOS_FINALES.length)
+  .refine((a) => new Set(a.map((x) => x.nombre)).size === a.length, 'un archivo repetido');
+
+/** Lo que cada archivo tiene que ser por sus primeros bytes: un MP4 (`ftyp`), un PNG o un WAV. */
+export function formatoDeArchivoVideo(nombre: string, b: Uint8Array): boolean {
+  const ascii = (desde: number, n: number) => Buffer.from(b.subarray(desde, desde + n)).toString('latin1');
+  if (nombre.endsWith('.mp4')) return ascii(4, 4) === 'ftyp';
+  if (nombre.endsWith('.png')) return Buffer.from(b.subarray(0, 8)).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  if (nombre.endsWith('.wav')) return ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WAVE';
+  return false;
+}
 
 export type { Movimiento, PuertoVersiones, Revision, Version };

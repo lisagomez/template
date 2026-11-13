@@ -109,6 +109,12 @@ deja sus datos.
   (`ninguna` o `con-permiso`, **decisión del laboratorio del 2026-11-12**: se declara al subirla, y sin ella no se sube),
   quién y cuándo, que pone la base. Las variantes son WebP sin EXIF, GPS ni XMP; el original no se guarda. Nada de esto
   se cambia después: otra foto es otra imagen. Las ven y las suben los miembros del negocio.
+- `lp_video` y `lp_video_archivo` (Plano, fase 7; `supabase/migrations/20261113100000_lp_plano_videos.sql`): los videos
+  de cada landing que aprobó el Supervisor de video, con su guion (cada frase con los hechos que la respaldan), su
+  tratamiento, su cola de entrega (título, descripción, miniatura), la composición con que se rindieron y sus archivos
+  (borradores con marca, hojas de cuadros, la voz guardada, que no se vuelve a sintetizar). Lo guarda una persona del
+  negocio, a su nombre, y no se cambia: otra idea es otro video. Lo único que se agrega, una vez, es la aprobación de una
+  persona con el permiso `aprueba`, con los finales sin marca; con ella queda aprobado su guion (RF-85).
 
 En el laboratorio, lo mismo vive en archivos locales sin versionar, junto a los datos de la herramienta. Quién puede qué
 vive en `.acceso.json`, con las mismas reglas que la base; mientras no tenga a nadie del laboratorio, la primera persona
@@ -141,6 +147,7 @@ Sin pérdida → no se respalda · Con trabajo → respaldo normal · **No** →
 | `lp_comentario` (los comentarios por sección y quién los cerró; fila agregada el 2026-11-12, con la fase 2 de Plano) | **No.** Lo que escribió una persona no se regenera | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor |
 | `lp_ficha` (lo que la marca de un negocio no usa, además del corpus; fila agregada el 2026-11-12, con la fase 3 de Plano) | Sí, con trabajo: el negocio vuelve a escribir su lista | Media | La misma fila de Supabase |
 | `lp_imagen` y `lp_imagen_variante` (las fotos de cada negocio y la declaración de quien las subió; fila agregada el 2026-11-12, con la fase 5 de Plano) | **No del todo.** El negocio puede volver a subir sus fotos, pero la declaración sobre quien sale en ellas, con quién la hizo y cuándo, es constancia | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor. Pueden llevar la cara de alguien: no entran al archivo legal |
+| `lp_video` y `lp_video_archivo` (los videos de cada landing, su guion y quién los aprobó; fila agregada el 2026-11-13, con la fase 7 de Plano) | **No del todo.** El video se puede pedir otra vez, pero la voz no sale idéntica y la aprobación de una persona, con su guion, es constancia de lo que se dijo en nombre del negocio | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor. Pesan: unos 2 MB por video con sus finales |
 | Corpus del negocio (marca, promesas, nichos, funnel) | Sí: está en git | Baja | git |
 | Paquetes renderizados | Sí: el render es determinista y la misma especificación da la misma huella | — | **No se respalda**: se rehace de la versión |
 | Almacén, volumen y gasto del laboratorio | Sí: páginas ficticias y de Turno 25 que se regeneran | — | **No se respalda**: es laboratorio y no vive en el servidor |

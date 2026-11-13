@@ -22,6 +22,7 @@ import { CABECERA_PERSONA, verificaPersona } from '../dist/sesion/index.js';
 import { creaAcceso } from './acceso.ts';
 import { creaMarca, revisorConFicha } from './marca.ts';
 import { creaImagenes } from './imagenes.ts';
+import { creaVideos } from './videos.ts';
 import { recursosDe } from './recursos.ts';
 import { quienDe, type Quien } from './quien.ts';
 import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
@@ -149,6 +150,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const plantillas = creaPlantillas({ almacen, negocios, marcaDe });
   const marca = creaMarca({ almacen, corpus, negocios, marcaDe, guardaMarca: (slug, m) => { expediente.guardaMarca(slug, m); } });
   const imagenes = creaImagenes({ almacen, existe: (slug) => corpus.has(slug) });
+  const videos = creaVideos({ almacen, negocios, repo: REPO, carpeta: join(o.datos ?? DATOS, 'videos') });
   const contactos = creaContactos({ almacen, negocios, repo: REPO, raiz: join(o.datos ?? DATOS, 'contactos'), puerto: Number(new URL(o.galeria).port) });
   const publicacion = creaPublicacion({
     almacen, negocios, repo: REPO, revisor, resuelveTxt: resolveTxt,
@@ -349,6 +351,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
     if (await acceso.atiende(req, res, ruta, quien)) return;
     if (await marca.atiende(req, res, ruta, quien)) return;
     if (await imagenes.atiende(req, res, ruta, quien)) return;
+    if (await videos.atiende(req, res, ruta, quien)) return;
     if (await plantillas.atiende(req, res, ruta, quien)) return;
     if (await editor.atiende(req, res, ruta, quien)) return;
     if (await contactos.atiende(req, res, ruta, quien)) return;

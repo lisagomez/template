@@ -14,6 +14,7 @@ import {
   titulo as esquemaTitulo, versionDe, type Biblioteca, type BloqueGuardado, type CodigoAlmacen, type Landing, type PuertoAlmacen, type PuertoVersiones, type Version,
   esquemaComentario, esquemaNuevoComentario, type Comentario, type Comentarios, esquemaFicha, esquemaNuncaUsa, type Ficha, type Fichas,
   HUELLA_IMAGEN, esquemaFichaImagen, esquemaNuevaImagen, type FichaImagen, type Imagenes, esquemaAcceso, esquemaMiembro, esquemaMovimientoDePermiso, esquemaPermiso, esquemaRevision, type Accesos, type Miembro, type Revision, type Revisiones,
+  ARCHIVOS_VIDEO, ID_VIDEO, esquemaFichaVideo, esquemaFinales, esquemaNuevoVideo, formatoDeArchivoVideo, type FichaVideo, type Videos,
 } from './puerto.js';
 
 export interface ErrorRpc { readonly message: string; readonly code?: string; readonly details?: string | null }
@@ -206,9 +207,49 @@ export function almacenSupabase(cliente: ClienteRpc, opciones: OpcionesSupabase 
     },
   });
 
+  /** Los videos: la ficha y sus archivos viajan juntos; los bytes, en base64. La aprobación la comprueba la base. */
+  const videos = (inquilino: string): Videos => {
+    const exigeFormato = (archivos: readonly { nombre: string; bytes: Uint8Array }[]) => {
+      const malo = archivos.find((a) => !formatoDeArchivoVideo(a.nombre, a.bytes));
+      if (malo) throw new ErrorAlmacen('invalida', `${malo.nombre} no es lo que dice ser`);
+    };
+    const b64 = (b: Uint8Array) => Buffer.from(b).toString('base64');
+    const lista = async (): Promise<FichaVideo[]> =>
+      z.array(esquemaFichaVideo).parse((await llamaO('lp_videos', { p_inquilino: negocio(inquilino) })) ?? []) as FichaVideo[];
+    return {
+      async guarda(entrada) {
+        const v = esquemaNuevoVideo.safeParse(entrada);
+        if (!v.success) throw new ErrorAlmacen('invalida', `el video no es válido: ${v.error.issues[0]?.message ?? ''}`);
+        const n = v.data;
+        exigeFormato(n.archivos);
+        return esquemaFichaVideo.parse(await llamaO('lp_guarda_video', {
+          p_inquilino: negocio(inquilino), p_id: n.id, p_landing: n.landing, p_version: n.version, p_huella_version: n.huellaVersion, p_huella_paquete: n.huellaPaquete,
+          p_tratamiento: n.tratamiento, p_guion: n.guion, p_cola: n.cola, p_composicion: n.composicion, p_archivos: n.archivos.map((a) => ({ nombre: a.nombre, bytes: b64(a.bytes) })),
+        })) as FichaVideo;
+      },
+      lista,
+      async lee(id) {
+        if (!ID_VIDEO.test(id)) return null;
+        return (await lista()).find((f) => f.id === id) ?? null;
+      },
+      async archivo(id, nombre) {
+        if (!ID_VIDEO.test(id) || !(ARCHIVOS_VIDEO as readonly string[]).includes(nombre)) return null;
+        const b = await llamaO('lp_bytes_video', { p_inquilino: negocio(inquilino), p_id: id, p_nombre: nombre });
+        return typeof b === 'string' ? new Uint8Array(Buffer.from(b, 'base64')) : null;
+      },
+      async aprueba(id, entrada) {
+        const v = esquemaFinales.safeParse(entrada);
+        if (!v.success) throw new ErrorAlmacen('invalida', `los finales no son válidos: ${v.error.issues[0]?.message ?? ''}`);
+        exigeFormato(v.data);
+        return esquemaFichaVideo.parse(await llamaO('lp_aprueba_video', { p_inquilino: negocio(inquilino), p_id: id, p_finales: v.data.map((a) => ({ nombre: a.nombre, bytes: b64(a.bytes) })) })) as FichaVideo;
+      },
+    };
+  };
+
   return {
     ficha,
     imagenes,
+    videos,
     comentarios,
     async negociosDe() {
       return z.array(z.string().regex(SLUG)).parse((await llamaO('lp_mis_negocios', {})) ?? []);
