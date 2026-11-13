@@ -24,7 +24,13 @@ vive lo que el código no dice.
   cliente real, el render en un espacio de archivos propio. Ese día decidió también: el video dura a lo más 30 s (RF-71)
   y, por la tarde, que lleva la voz de su guion (RF-72) y se hace en las ocho estaciones del flujo de Levy (RF-73 a
   RF-85); en cámara, láminas y voz, mixto: local o, con permiso del cliente, HeyGen, el generador de imágenes de OpenAI
-  y ElevenLabs (fase 7b, con C4 y AISIA); Plano deja el video listo y una persona lo sube. El peso máximo sigue abierto. Decidido el 2026-11-12: el permiso de
+  y ElevenLabs (fase 7b, con C4 y AISIA); Plano deja el video listo y una persona lo sube. El peso máximo sigue abierto.
+- **Fase 7 de Plano construida el 2026-11-13, sin firmar todavía:** el video sale en la máquina por el trío (quien reparte,
+  un agente por video, Supervisor de video con 10 reglas) con la voz Piper local verificada por el transcriptor Parakeet.
+  En la galería no hay modelo (no tiene la llave): guion de plantilla y crítico por reglas; los prompts de guionista y
+  crítico esperan su proceso con llave y su capa B. Pendientes de firma: el CDC del video y la revisión 1 del C3 del
+  render. El release de sherpa-onnx reemplazó el archivo del transcriptor el 2026-11-07: la huella que fija el dictado
+  ya no baja (se re-fijó en plano-video; el dictado sigue con la vieja). Decidido el 2026-11-12: el permiso de
   publicar puede tenerlo alguien del cliente y solo lo da el laboratorio; el laboratorio ve contactos solo si se lo da
   alguien del cliente que lo tiene. Sigue apagada la escala de espacios de Turno 25: el laboratorio no ha contestado.
 - **Tres reglas de publicación (2026-11-10):** se prueba primero en el laboratorio; una página con formulario no se

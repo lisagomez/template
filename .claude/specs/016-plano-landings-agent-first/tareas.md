@@ -72,20 +72,20 @@
 Reorganizada el 2026-11-13 en las ocho estaciones del flujo de Levy (RF-73 a RF-85): quien reparte, un agente por
 video, hechos, guion, crítico, voz, láminas, en cámara, render por turno y cola de entrega.
 
-- [ ] **TAR-24 · Contrato de la composición** y su validador antes de rendir. El contrato y su compilación entraron
+- [x] **TAR-24 · Contrato de la composición** y su validador antes de rendir. El contrato y su compilación entraron
       adelantados en la fase 6 (`tools/plano-video/src/composicion.ts`, `compila.ts`); falta el validador de las reglas de video.
-- [ ] **TAR-25 · Quien reparte y un agente por video**, con su carpeta: hechos (solo de la versión y el brief), guion
+- [x] **TAR-25 · Quien reparte y un agente por video**, con su carpeta: hechos (solo de la versión y el brief), guion
       con cada frase apoyada en un hecho, tratamiento (idea, motivo, ideas descartadas) y composición; «otra idea»
       conserva la anterior. Quien reparte no escribe. RF-51, RF-54, RF-73 a RF-75.
-- [ ] **TAR-26 · Crítico fresco y Supervisor de video**: el guion lo revisa un crítico que no vio cómo se escribió, y
+- [x] **TAR-26 · Crítico fresco y Supervisor de video**: el guion lo revisa un crítico que no vio cómo se escribió, y
       se corrige y se regraba hasta el tope de intentos (RF-76, RF-77); los cuadros, por destellos, texto quieto, lo
       prohibido, logo, solo textos de la versión y zona segura. Detector calibrado con clips sintéticos.
-- [ ] **TAR-35 · Voz local y su verificación**: la voz Piper en la máquina, transcrita y comparada con el guion
+- [x] **TAR-35 · Voz local y su verificación**: la voz Piper en la máquina, transcrita y comparada con el guion
       (RF-78); cada frase empieza en el cuadro de su escena (RF-56, RF-72). La revisión del proyecto admite solo esa voz,
       por su huella; el C3 del render se revisa con ella.
-- [ ] **TAR-36 · Cola de entrega**: con el video aprobado, título, descripción y miniatura listos para que una persona
+- [x] **TAR-36 · Cola de entrega**: con el video aprobado, título, descripción y miniatura listos para que una persona
       lo suba; el guion se aprueba con el video (RF-84, RF-85).
-- [ ] **TAR-27 · Aprobar el borrador** rinde el final sin marca y lo compara cuadro por cuadro; POR CONFIRMAR bloquea;
+- [x] **TAR-27 · Aprobar el borrador** rinde el final sin marca y lo compara cuadro por cuadro; POR CONFIRMAR bloquea;
       cambio de versión deja el video desactualizado.
 - [ ] **TAR-28 · Propuesta de CDC** del agente, su clase de ruteo y las reglas de video, y su firma.
 

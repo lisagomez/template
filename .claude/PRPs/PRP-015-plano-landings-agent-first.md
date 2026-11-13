@@ -527,6 +527,12 @@ la máquina: 8.0.1. `unshare -rn` funciona.
   con un hilo). La pista se guarda por su huella y se reusa; con ella, el mismo video sale igual cuadro por cuadro.
 - **Las láminas no las escribe un modelo**: salen del guion. El modelo escribe lo que se dice; lo que se ve son textos de
   la versión, la foto, el logo y la acción.
+- **El crítico fresco es una estación del motor, no una regla del Supervisor**: el Supervisor del trío no tiene runner
+  `modelo`. Juzga antes de la voz, como en la lámina; el Supervisor queda con reglas en código y vuelve a oír el video.
+- **En la galería no hay modelo**: la galería no tiene la llave (solo el proceso del Ejecutor la conoce), así que el
+  trío del video corre ahí con el guion de plantilla y el crítico por reglas. El guionista y el crítico de modelo
+  necesitan su proceso con la llave, como el Ejecutor de landings, y su capa B; quedan inactivos.
+- **El logo no se sube todavía**: el video usa el de la marca del corpus si lo tiene. Subirlo es parte de la apertura.
 
 **Distinto de lo planeado, a propósito:**
 - **El borrador y el final no son idénticos fuera de la franja**, sino iguales salvo la compresión: el video es H.264, con
@@ -592,10 +598,17 @@ su clase de ruteo y las reglas de video, firmada antes de cerrar.
       17 el 2026-11-13: el encargo aprobado por el Supervisor en 67 s con las diez reglas en verde, la persona aprueba la
       huella y un byte cambiado la revoca; caen una frase que la voz no dice, la voz corrida 0,6 s, cuatro destellos por
       segundo y un formato que falta; dos destellos por segundo pasan).
-- [ ] Guardar y aprobar (`lp_video`): el final sin marca comparado con el borrador, POR CONFIRMAR bloquea, versión
-      cambiada deja el video desactualizado, «otra idea» conserva el anterior, el guion se aprueba con el video.
-- [ ] La pantalla: pedir el video, verlo con su hoja de cuadros y su guion, aprobarlo.
-- [ ] Propuesta de CDC (estaciones, prompts, ruteo y reglas de video) y revisión del C3 del render con la voz.
+- [x] Guardar y aprobar (`lp_video` y `lp_video_archivo`, migración `20261113100000_lp_plano_videos.sql`, en archivo y
+      en Supabase): lo guarda una persona a su nombre al mirar (nunca un agente), no se cambia, lo aprueba una persona
+      con `aprueba` una vez y solo entonces entran los finales; el final sin marca se compara con el borrador fuera de
+      su franja; POR CONFIRMAR bloquea; versión cambiada, desactualizado; «otra idea» conserva el anterior; el guion se
+      aprueba con el video. PGlite con seis siembras (una con tres defensas); la galería, 3 pruebas con un trío falso.
+- [x] La pantalla: el panel «Video» del editor (pedir, «otra idea», lo que el trío está haciendo, el reproductor, la
+      hoja de cuadros, el guion y su idea, lo que lleva para subirlo y aprobar). La prueba en navegador, en la fase 10.
+- [x] Propuesta de CDC redactada fuera de la bitácora (`docs/goals/plano-propuestas/cdc-video.md`) con las clases de
+      ruteo `guion-de-video` (capaz) y `critica-de-guion` (razonamiento) ya en `routing-modelos.json`, y la revisión 1
+      del C3 del render con la voz (`docs/goals/plano-propuestas/c3-render-revision-1.md`).
+- [ ] **Firma del CDC del video** (TAR-28) y de la revisión 1 del C3 del render.
 - [ ] `npm run validate` (por partes si la máquina no da).
 
 ### Fase 7b: Servicios externos por cliente — C4 y AISIA
