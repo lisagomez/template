@@ -17,7 +17,8 @@
 --   · Cada movimiento queda en `lp_bitacora_servicio`, que nadie escribe a mano, ni cambia ni borra.
 --   · El proceso de medios lo lee con su rol `lp_medios` (sin login propio, sin `bypassrls`, sin privilegio sobre
 --     ninguna tabla), por `lp_medios_api.servicios`: solo lectura, sin quién lo encendió.
---   · Cada video guarda qué servicio externo usó (`externos`) y, si llevó una, la imagen generada como un archivo más.
+--   · Cada video guarda qué servicio externo usó (`externos`) y, si los llevó, la imagen generada y el avatar como un
+--     archivo más.
 --   · C7: ninguna superficie usa service_role.
 --
 -- Idempotente y no destructiva: se aplica a mano y sin historial, así que repetirla es inocuo.
@@ -63,7 +64,7 @@ begin
 end $$;
 alter table public.lp_video_archivo drop constraint if exists lp_video_archivo_nombre_check;
 alter table public.lp_video_archivo add constraint lp_video_archivo_nombre_check check (nombre in ('borrador-9x16.mp4', 'borrador-16x9.mp4',
-  'hoja-9x16.png', 'hoja-16x9.png', 'miniatura-borrador.png', 'voz.wav', 'imagen-generada.png', 'final-9x16.mp4', 'final-16x9.mp4', 'miniatura.png'));
+  'hoja-9x16.png', 'hoja-16x9.png', 'miniatura-borrador.png', 'voz.wav', 'imagen-generada.png', 'avatar.mp4', 'final-9x16.mp4', 'final-16x9.mp4', 'miniatura.png'));
 
 -- --- Disparadores: lo que no se deja a la app ----------------------------------------------------------------------
 create or replace function lp_privado.lp_servicio_cambio()
@@ -228,8 +229,8 @@ begin
   if exists (select 1 from public.lp_video v where v.inquilino = p_inquilino and v.id = p_id) then
     return (select public.lp_fila_video(v) from public.lp_video v where v.inquilino = p_inquilino and v.id = p_id);
   end if;
-  if jsonb_typeof(p_archivos) is distinct from 'array' or jsonb_array_length(p_archivos) not between 1 and 7 then
-    raise exception 'un video lleva de 1 a 7 borradores' using errcode = '23514';
+  if jsonb_typeof(p_archivos) is distinct from 'array' or jsonb_array_length(p_archivos) not between 1 and 8 then
+    raise exception 'un video lleva de 1 a 8 borradores' using errcode = '23514';
   end if;
   insert into public.lp_video (inquilino, id, landing, version, huella_version, huella_paquete, tratamiento, guion, cola, composicion, externos)
     values (p_inquilino, p_id, p_landing, p_version, p_huella_version, p_huella_paquete, p_tratamiento, p_guion, p_cola, p_composicion, coalesce(p_externos, '[]'::jsonb));

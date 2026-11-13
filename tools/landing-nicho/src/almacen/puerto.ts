@@ -239,7 +239,7 @@ export interface Imagenes {
  * Los archivos de un video (spec 016, fase 7): los borradores con su marca, sus hojas de cuadros, su miniatura y la voz
  * (que no se vuelve a sintetizar: con ella se rinde el final); al aprobarse, los finales sin marca y su miniatura.
  */
-export const ARCHIVOS_BORRADOR = ['borrador-9x16.mp4', 'borrador-16x9.mp4', 'hoja-9x16.png', 'hoja-16x9.png', 'miniatura-borrador.png', 'voz.wav', 'imagen-generada.png'] as const;
+export const ARCHIVOS_BORRADOR = ['borrador-9x16.mp4', 'borrador-16x9.mp4', 'hoja-9x16.png', 'hoja-16x9.png', 'miniatura-borrador.png', 'voz.wav', 'imagen-generada.png', 'avatar.mp4'] as const;
 export const ARCHIVOS_FINALES = ['final-9x16.mp4', 'final-16x9.mp4', 'miniatura.png'] as const;
 export const ARCHIVOS_VIDEO = [...ARCHIVOS_BORRADOR, ...ARCHIVOS_FINALES] as const;
 export type ArchivoVideo = (typeof ARCHIVOS_VIDEO)[number];

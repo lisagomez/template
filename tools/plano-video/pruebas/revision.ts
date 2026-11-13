@@ -82,7 +82,7 @@ const corre = async (nombre: string, ctx: Parameters<Chequeo>[0]) => CHEQUEOS_VI
 
 test('sin expediente no hay contra qué juzgar: el chequeo no es ejecutable, nunca pasado', async () => {
   const { ctx } = paquete();
-  for (const nombre of ['video_respaldo', 'video_logo', 'video_imagenes', 'video_textos_de_la_version', 'video_borrador', 'video_destellos']) {
+  for (const nombre of ['video_respaldo', 'video_logo', 'video_imagenes', 'video_avatar', 'video_textos_de_la_version', 'video_borrador', 'video_destellos']) {
     const r = await corre(nombre, { ...ctx, taskId: 'otra-tarea' });
     assert.equal(r.noEjecutable, true, nombre);
   }
@@ -90,7 +90,7 @@ test('sin expediente no hay contra qué juzgar: el chequeo no es ejecutable, nun
 
 test('el paquete bien hecho pasa los chequeos que no miden el video', async () => {
   const { ctx } = paquete();
-  for (const nombre of ['video_respaldo', 'video_textos_de_la_version', 'video_logo', 'video_imagenes', 'video_texto_quieto', 'video_borrador', 'video_cola']) {
+  for (const nombre of ['video_respaldo', 'video_textos_de_la_version', 'video_logo', 'video_imagenes', 'video_avatar', 'video_texto_quieto', 'video_borrador', 'video_cola']) {
     const r = await corre(nombre, ctx);
     assert.deepEqual(r.hallazgos, [], `${nombre}: ${r.evidencia}`);
     assert.ok(!r.noEjecutable, nombre);

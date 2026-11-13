@@ -6,16 +6,20 @@
  *   - **Voz** (ElevenLabs): cada toma de cada frase se pide aparte y se verifica con el transcriptor LOCAL, igual que la
  *     voz local (RF-78). Si una frase no se puede pedir, o no dice el guion tras sus tomas, TODO el video se graba con
  *     la voz local: no se mezclan dos voces.
+ *   - **En cámara** (HeyGen): un avatar que dice la voz ya grabada y verificada del video, mudo en la composición (el
+ *     único sonido sigue siendo la voz). Si no se puede, el video va solo con láminas.
  *   - **Láminas** (generador de imágenes de OpenAI): solo si el negocio no tiene fotos suyas, una imagen para la escena
  *     que llevaría foto, con una indicación hecha de los hechos que cita esa frase y de los colores de la marca, sin
  *     texto ni personas reconocibles. La imagen se convierte a WebP en la máquina, sin red.
  */
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import type { AvatarCompila } from '../compila.js';
 import type { ColoresVideo, ImagenVideo, Material, Proporcion } from '../composicion.js';
+import { mide } from '../cuadros.js';
 import type { EstadoServicio, MediosExternos } from '../externos/puerta.js';
 import { comandoAislado } from '../render.js';
 import { grabaFrases, type Audio, type MotorDeVoz, type ResultadoGrabacion } from '../voz.js';
@@ -92,6 +96,20 @@ export async function imagenAWebp(png: Uint8Array): Promise<ImagenVideo> {
 }
 
 export const huellaDe = (b: Uint8Array) => `sha256:${createHash('sha256').update(b).digest('hex')}`;
+
+/** El avatar que devolvió HeyGen, escrito en la carpeta de la tarea y medido por FFmpeg: cuánto dura y que trae imagen. */
+export async function avatarDe(mp4: Uint8Array, dir: string): Promise<AvatarCompila> {
+  const ruta = join(dir, 'avatar.mp4');
+  writeFileSync(ruta, mp4);
+  try {
+    const m = await mide(ruta);
+    if (!(m.ancho > 0 && m.alto > 0 && m.segundos > 0)) throw new SinExterno('el avatar no trae imagen');
+    return { mp4, huella: huellaDe(mp4), segundos: m.segundos };
+  } catch (x) {
+    rmSync(ruta, { force: true });
+    throw x instanceof SinExterno ? x : new SinExterno('el avatar no se pudo leer');
+  }
+}
 
 /** Lo que el agente deja escrito de cada servicio externo en `externos.json`; el Supervisor lo comprueba por su lado. */
 export interface UsoExterno {
@@ -176,6 +194,24 @@ export function estacionesExternas(o: OpcionesEstacionesExternas) {
         if (!(x instanceof SinExterno)) throw x;
         usa({ servicio: 'openai-imagenes', usado: false, motivo: x.message });
         return m;
+      }
+    },
+    /** El avatar de HeyGen que dice la voz del video, si el negocio lo encendió; si no se puede, `null` y se dice. */
+    async avatar(pista: { readonly wav: Uint8Array; readonly segundos: number }, duracion: number): Promise<AvatarCompila | null> {
+      if (!o.medios || !listo('heygen')) return null;
+      const r = await o.medios.pide({ servicio: 'heygen', inquilino: o.inquilino, voz: pista.wav, segundos: pista.segundos, proporcion: '9:16' });
+      if (!r.ok) { usa({ servicio: 'heygen', usado: false, motivo: r.motivo }); return null; }
+      try {
+        const a = await avatarDe(r.bytes, o.dir);
+        if (a.segundos + 0.2 < duracion) throw new SinExterno(`el avatar dura ${a.segundos.toFixed(2)} s y el video ${duracion.toFixed(2)} s`);
+        if (r.aviso) avisos.push(r.aviso);
+        usa({ servicio: 'heygen', usado: true, motivo: null, pedido: r.huella, devuelto: a.huella });
+        return a;
+      } catch (x) {
+        if (!(x instanceof SinExterno)) throw x;
+        rmSync(join(o.dir, 'avatar.mp4'), { force: true });
+        usa({ servicio: 'heygen', usado: false, motivo: x.message });
+        return null;
       }
     },
     informe: () => ({ usos: [...usos.values()], avisos: [...new Set(avisos)] }),

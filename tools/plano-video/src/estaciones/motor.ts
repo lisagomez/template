@@ -4,7 +4,8 @@
  *
  *   hechos.json · guion.json · rondas.json (las críticas) · voz.wav · momentos.json · verificacion.json ·
  *   composicion.json · <9x16|16x9>/video-…-borrador.mp4 · hoja-<9x16|16x9>.png · cola.json · miniatura-borrador.png ·
- *   externos.json (qué servicio externo se usó y, si no, por qué) · imagen-generada.png e indicacion-imagen.txt
+ *   externos.json (qué servicio externo se usó y, si no, por qué) · imagen-generada.png e indicacion-imagen.txt ·
+ *   avatar.mp4
  *
  * Con un servicio externo encendido para el negocio (fase 7b), la voz o la imagen se piden al proceso de medios; si no
  * se puede, la estación se hace con lo local y queda dicho en `externos.json` y en las notas (RF-89).
@@ -97,6 +98,7 @@ export function motorVideo(o: OpcionesMotorVideo): Motor {
         }
         const duracion = l.composicion.escenas.reduce((s, x) => s + x.duracion, 0);
         const pista = armaPista(grabadas.frases, l.inicios, duracion);
+        const avatar = await ext.avatar(pista, duracion);
         escribe(dir, 'guion.json', g.guion);
         writeFileSync(join(dir, 'voz.wav'), pista.wav);
         escribe(dir, 'momentos.json', pista.momentos);
@@ -107,7 +109,7 @@ export function motorVideo(o: OpcionesMotorVideo): Motor {
         for (const p of e.proporciones) {
           const carpeta = join(dir, etiqueta(p));
           mkdirSync(carpeta, { recursive: true });
-          const v = await rinde(l.composicion, mat, { proporcion: p, borrador: true, carpeta, voz: { wav: pista.wav, huella: pista.huella, segundos: pista.segundos }, ...(o.navegador ? { navegador: o.navegador } : {}) });
+          const v = await rinde(l.composicion, mat, { proporcion: p, borrador: true, carpeta, voz: { wav: pista.wav, huella: pista.huella, segundos: pista.segundos }, ...(avatar ? { avatar } : {}), ...(o.navegador ? { navegador: o.navegador } : {}) });
           if (!v.ok) throw new Error(`el render en ${p} falló: ${v.motivo}`);
           videos[p] = v.archivo;
           await hojaDeCuadros(v.archivo, join(dir, `hoja-${etiqueta(p)}.png`));

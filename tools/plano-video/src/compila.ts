@@ -27,6 +27,8 @@ export interface Compilado {
   readonly archivos: ReadonlyMap<string, Uint8Array>;
   readonly duracion: number;
   readonly proporcion: Proporcion;
+  /** La huella del avatar que lleva (`assets/avatar.mp4`), o `null` (fase 7b). */
+  readonly avatar: string | null;
   /** La huella de la voz del guion que lleva (`assets/voz.wav`), o `null` si va sin voz. */
   readonly voz: string | null;
 }
@@ -45,6 +47,15 @@ const ENTRADAS = `@keyframes e-aparece{from{opacity:0}to{opacity:1}}
 @keyframes e-sube{from{opacity:0;transform:translateY(48px)}to{opacity:1;transform:none}}
 @keyframes e-desliza{from{opacity:0;transform:translateX(-64px)}to{opacity:1;transform:none}}
 .e-aparece{animation:e-aparece .5s ease-out both}.e-sube{animation:e-sube .5s cubic-bezier(.2,.8,.2,1) both}.e-desliza{animation:e-desliza .5s cubic-bezier(.2,.8,.2,1) both}`;
+
+/** El recuadro del avatar abajo a la derecha; con él, las escenas dejan ese lado libre (abajo en 9:16, a la derecha en 16:9). */
+function avatarCss(p: Proporcion): string {
+  const a = RECUADRO_AVATAR[p];
+  const t = MEDIDAS[p];
+  const aparta = p === '9:16' ? `padding-bottom:${a.alto + a.margen * 2}px` : `padding-right:${a.ancho + a.margen * 2}px`;
+  return `.avatar{position:absolute;right:${a.margen}px;bottom:${a.margen}px;width:${a.ancho}px;height:${a.alto}px;object-fit:cover;border-radius:28px;z-index:5}`
+    + `.con-avatar .escena{${aparta};padding-top:${t.margenY}px}`;
+}
 
 function estilo(m: Material, p: Proporcion, fuentes: string): string {
   const c = m.colores;
@@ -69,6 +80,7 @@ function estilo(m: Material, p: Proporcion, fuentes: string): string {
     '.img{flex:1 1 auto;min-height:0;width:100%;display:flex}.img img{width:100%;height:100%;border-radius:24px}',
     '.a-cubre img{object-fit:cover}.a-contiene img{object-fit:contain}',
     `.logo{max-width:60%;max-height:${Math.round(alto * 0.12)}px;object-fit:contain}`,
+    avatarCss(p),
     `.borrador{position:absolute;left:${z.x}px;top:${z.y}px;width:${z.ancho}px;height:${z.alto}px;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);color:#fff;font:700 ${Math.round(z.alto * 0.34)}px/1 sans-serif;letter-spacing:.12em}`,
     ENTRADAS,
   ].join('\n');
@@ -135,7 +147,19 @@ function fuentesDe(m: Material, archivos: Map<string, Uint8Array>): Paso {
 export interface VozCompila { readonly wav: Uint8Array; readonly huella: string; readonly segundos: number }
 export const RUTA_VOZ = 'assets/voz.wav';
 
-export interface OpcionesCompila { readonly proporcion: Proporcion; readonly borrador: boolean; readonly voz?: VozCompila }
+/**
+ * El avatar en cámara (fase 7b, HeyGen): un clip que dice la misma voz del guion, ya verificada, mudo (su sonido no entra:
+ * el único sonido es la voz, RF-72), en un recuadro que no tapa el texto. Dura lo mismo que el video.
+ */
+export interface AvatarCompila { readonly mp4: Uint8Array; readonly huella: string; readonly segundos: number }
+export const RUTA_AVATAR = 'assets/avatar.mp4';
+/** Dónde va el recuadro del avatar, y cuánto se aparta el texto para no quedar debajo. */
+export const RECUADRO_AVATAR: Readonly<Record<Proporcion, { readonly ancho: number; readonly alto: number; readonly margen: number }>> = {
+  '9:16': { ancho: 324, alto: 576, margen: 48 },
+  '16:9': { ancho: 288, alto: 512, margen: 48 },
+};
+
+export interface OpcionesCompila { readonly proporcion: Proporcion; readonly borrador: boolean; readonly voz?: VozCompila; readonly avatar?: AvatarCompila }
 
 /** Compila una composición (todavía sin validar) con su material. Lo que no cabe en el contrato no compila y dice por qué. */
 export function compila(entrada: unknown, m: Material, o: OpcionesCompila): ResultadoCompila {
@@ -160,11 +184,15 @@ export function compila(entrada: unknown, m: Material, o: OpcionesCompila): Resu
   const duracion = duracionDe(c.data);
   if (o.voz && Math.abs(o.voz.segundos - duracion) > 1 / FPS) return { ok: false, motivo: `la voz dura ${o.voz.segundos.toFixed(2)} s y el video ${duracion.toFixed(2)} s: la pista va del largo del video` };
   if (o.voz) archivos.set(RUTA_VOZ, o.voz.wav);
+  if (o.avatar && !o.voz) return { ok: false, motivo: 'el avatar dice la voz del guion: sin voz no hay avatar' };
+  if (o.avatar && o.avatar.segundos + 0.2 < duracion) return { ok: false, motivo: `el avatar dura ${o.avatar.segundos.toFixed(2)} s y el video ${duracion.toFixed(2)} s: dice toda la voz` };
+  if (o.avatar) archivos.set(RUTA_AVATAR, o.avatar.mp4);
+  const avatar = o.avatar ? `<video id="avatar" class="clip avatar" data-start="0" data-duration="${n(duracion)}" data-track-index="1" src="${RUTA_AVATAR}" muted playsinline></video>` : '';
   const voz = o.voz ? `<audio id="voz" class="clip" data-start="0" data-duration="${n(duracion)}" data-track-index="0" src="${RUTA_VOZ}"></audio>` : '';
   const { ancho, alto } = PROPORCIONES[o.proporcion];
   const borrador = o.borrador ? `<div id="borrador" class="clip borrador" data-start="0" data-duration="${n(duracion)}">${esc(ROTULO_BORRADOR)}</div>` : '';
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(m.marca)}</title><style>${estilo(m, o.proporcion, fuentes.html)}</style></head><body>`
-    + `<div id="root" data-composition-id="root" data-width="${ancho}" data-height="${alto}" data-duration="${n(duracion)}" data-fps="${FPS}" data-no-timeline>`
-    + `${escenas.join('')}${borrador}${voz}</div></body></html>\n`;
-  return { ok: true, compilado: { html, archivos, duracion, proporcion: o.proporcion, voz: o.voz?.huella ?? null } };
+    + `<div id="root"${o.avatar ? ' class="con-avatar"' : ''} data-composition-id="root" data-width="${ancho}" data-height="${alto}" data-duration="${n(duracion)}" data-fps="${FPS}" data-no-timeline>`
+    + `${escenas.join('')}${avatar}${borrador}${voz}</div></body></html>\n`;
+  return { ok: true, compilado: { html, archivos, duracion, proporcion: o.proporcion, voz: o.voz?.huella ?? null, avatar: o.avatar?.huella ?? null } };
 }

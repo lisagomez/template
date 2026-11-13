@@ -10,7 +10,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Chequeo, ContextoChequeo, Hallazgo, SalidaChequeo } from '../../../trio/dist/index.js';
-import { esc, ROTULO_BORRADOR } from '../compila.js';
+import { esc, ROTULO_BORRADOR, RUTA_AVATAR } from '../compila.js';
+import { ETIQUETA_AVATAR } from '../proyecto.js';
 import { DURACION_MAXIMA_S, esquemaComposicion, FPS, PROPORCIONES, type Composicion, type Proporcion } from '../composicion.js';
 import { lumasDe, mide, sonidoDe } from '../cuadros.js';
 import type { ExpedienteVideo, VerdadDelVideo } from '../estaciones/departamento.js';
@@ -153,6 +154,28 @@ export const videoImagenes: Chequeo = async (ctx) => {
   return salida(hallazgos, 'las imágenes son fotos del negocio o la que generó el servicio que encendió, confirmada con el proceso de medios');
 };
 
+/**
+ * El avatar en cámara (fase 7b): si el video lleva uno, es el que devolvió HeyGen para este negocio (lo confirma el
+ * proceso de medios por su lado), va mudo en la composición y es el mismo en cada proporción.
+ */
+export const videoAvatar: Chequeo = async (ctx) => {
+  const c = contexto(ctx); if (esSalida(c)) return c;
+  const con = c.verdad.proporciones.map((p) => ({ p, archivo: join(proyectoDe(ctx.raiz, p), RUTA_AVATAR), html: join(proyectoDe(ctx.raiz, p), 'index.html') })).filter((x) => existsSync(x.archivo));
+  if (con.length === 0) return salida([], 'el video no lleva avatar');
+  const ext = leeJson(ctx.raiz, 'externos.json', (x) => x as { usos?: UsoExterno[] });
+  const uso = (typeof ext === 'string' ? [] : (ext.usos ?? [])).find((u) => u.servicio === 'heygen' && u.usado);
+  if (!uso?.pedido || !uso.devuelto) return salida([h('video_avatar', 'lleva un avatar que no pidió a un servicio que el negocio encendió')], '');
+  const hallazgos: Hallazgo[] = [];
+  for (const x of con) {
+    if (huellaDe(readFileSync(x.archivo)) !== uso.devuelto) hallazgos.push(h('video_avatar', `${x.p}: el avatar no es el que devolvió HeyGen`));
+    const html = existsSync(x.html) ? readFileSync(x.html, 'utf8') : '';
+    if ((html.match(ETIQUETA_AVATAR) ?? []).length !== 1) hallazgos.push(h('video_avatar', `${x.p}: el avatar no va una vez y mudo en la composición`));
+  }
+  if (!c.ref.medios) hallazgos.push(h('video_avatar', 'el Supervisor no tiene cómo confirmar el avatar con el proceso de medios'));
+  else if ((await c.ref.medios.guardado(ctx.inquilino!, 'heygen', uso.pedido).catch(() => null)) !== uso.devuelto) hallazgos.push(h('video_avatar', 'el proceso de medios no guardó ese avatar para este negocio'));
+  return salida(hallazgos, 'el avatar es el que devolvió HeyGen para este negocio, confirmado con el proceso de medios, y va mudo');
+};
+
 export const videoTextoQuieto: Chequeo = (ctx) => {
   const k = composicion(ctx.raiz);
   if (typeof k === 'string') return { hallazgos: [h('video_texto_quieto', k)], evidencia: k };
@@ -253,11 +276,11 @@ export const videoCola: Chequeo = (ctx) => {
 export const CHEQUEOS_VIDEO: Readonly<Record<string, Chequeo>> = {
   video_formato: videoFormato, video_respaldo: videoRespaldo, video_textos_de_la_version: videoTextosDeLaVersion, video_logo: videoLogo,
   video_texto_quieto: videoTextoQuieto, video_borrador: videoBorrador, video_voz_dice_el_guion: videoVozDiceElGuion,
-  video_voz_en_su_cuadro: videoVozEnSuCuadro, video_destellos: videoDestellos, video_cola: videoCola, video_imagenes: videoImagenes,
+  video_voz_en_su_cuadro: videoVozEnSuCuadro, video_destellos: videoDestellos, video_cola: videoCola, video_imagenes: videoImagenes, video_avatar: videoAvatar,
 };
 
 /** Lo que dañaría a quien ve u oye el video sin haber firmado nada: no se apaga ni con firma. */
 export const INFIRMABLES_VIDEO = [
-  'video_formato', 'video_respaldo', 'video_textos_de_la_version', 'video_logo', 'video_imagenes', 'video_borrador', 'video_voz_dice_el_guion', 'video_destellos',
+  'video_formato', 'video_respaldo', 'video_textos_de_la_version', 'video_logo', 'video_imagenes', 'video_avatar', 'video_borrador', 'video_voz_dice_el_guion', 'video_destellos',
 ] as const;
 export const EXIGIDAS_VIDEO = { video: [...INFIRMABLES_VIDEO, 'video_texto_quieto', 'video_voz_en_su_cuadro', 'video_cola'] };

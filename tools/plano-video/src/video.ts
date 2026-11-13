@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { compila } from './compila.js';
 import { huellasDeCuadros, mide, type Medida } from './cuadros.js';
 import type { Material, Proporcion } from './composicion.js';
-import type { VozCompila } from './compila.js';
+import type { AvatarCompila, VozCompila } from './compila.js';
 import { escribeProyecto, revisaProyecto } from './proyecto.js';
 import { rinde, type OpcionesRender } from './render.js';
 
@@ -23,6 +23,8 @@ export interface PideVideo {
   readonly navegador?: OpcionesRender['navegador'];
   /** La voz del guion (RF-72): sin ella el video sale mudo. */
   readonly voz?: VozCompila;
+  /** El avatar en cámara (fase 7b), mudo: dice la misma voz. */
+  readonly avatar?: AvatarCompila;
 }
 
 export type Video =
@@ -30,13 +32,13 @@ export type Video =
   | { readonly ok: false; readonly motivo: string };
 
 export async function rindeVideo(composicion: unknown, material: Material, p: PideVideo): Promise<Video> {
-  const c = compila(composicion, material, { proporcion: p.proporcion, borrador: p.borrador, ...(p.voz ? { voz: p.voz } : {}) });
+  const c = compila(composicion, material, { proporcion: p.proporcion, borrador: p.borrador, ...(p.voz ? { voz: p.voz } : {}), ...(p.avatar ? { avatar: p.avatar } : {}) });
   if (!c.ok) return c;
   mkdirSync(p.carpeta, { recursive: true });
   if (readdirSync(p.carpeta).length) return { ok: false, motivo: 'la carpeta del video tiene que estar vacía' };
   const proyecto = join(p.carpeta, 'proyecto');
   escribeProyecto(proyecto, c.compilado);
-  const revision = revisaProyecto(proyecto, { voz: c.compilado.voz });
+  const revision = revisaProyecto(proyecto, { voz: c.compilado.voz, avatar: c.compilado.avatar });
   if (revision) return { ok: false, motivo: revision };
   const archivo = join(p.carpeta, `video-${p.proporcion.replace(':', 'x')}${p.borrador ? '-borrador' : ''}.mp4`);
   const r = await rinde({ proyecto, salida: archivo, ...(p.tiempoMaximoMs ? { tiempoMaximoMs: p.tiempoMaximoMs } : {}), ...(p.calidad ? { calidad: p.calidad } : {}), ...(p.navegador ? { navegador: p.navegador } : {}) });

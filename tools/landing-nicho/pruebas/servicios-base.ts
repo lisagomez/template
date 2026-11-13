@@ -64,9 +64,9 @@ async function rotas(db: PGlite): Promise<string[]> {
     guion: [{ texto: 'Esto es para despachos contables', hechos: ['v:bloques.0.titular'], pantalla: 'bloques.0.titular' }],
     cola: { titulo: 'Esto es para despachos · Nogal y Sal', descripcion: 'Agenda', segundoMiniatura: 1 }, composicion: { version: 1, escenas: [] },
     externos: [{ servicio: 'openai-imagenes', usado: true, motivo: null }],
-    archivos: [{ nombre: 'borrador-9x16.mp4', bytes: mp4 }, { nombre: 'imagen-generada.png', bytes: png }],
+    archivos: [{ nombre: 'borrador-9x16.mp4', bytes: mp4 }, { nombre: 'imagen-generada.png', bytes: png }, { nombre: 'avatar.mp4', bytes: mp4 }],
   }, ANA, CUANDO).catch(() => null);
-  exige('el video guarda lo que usó de los servicios externos y su imagen generada', v?.externos[0]?.usado === true && v.archivos.some((x) => x.nombre === 'imagen-generada.png'));
+  exige('el video guarda lo que usó de los servicios externos, su imagen generada y su avatar', v?.externos[0]?.usado === true && v.archivos.some((x) => x.nombre === 'imagen-generada.png') && v.archivos.some((x) => x.nombre === 'avatar.mp4'));
   assert.ok(B);
   return fallos;
 }

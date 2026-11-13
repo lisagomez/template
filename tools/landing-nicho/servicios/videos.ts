@@ -25,7 +25,7 @@ import { z } from 'zod';
 import {
   LISTA_PROPORCIONES, UMBRAL_PSNR_DB, ZONA_BORRADOR, cargaMotorDeVoz, comparaFueraDe, compruebaNavegador, criticoReglas, cuadroEn, guionistaPlantillas,
   leeVozFijada, primeraFamilia, RAIZ_HERRAMIENTA as RAIZ_VIDEO, rindeVideo, trioDeVideo, type Encargo, type MaterialDeEncargo, type Material, type Proporcion, type TrioVideo,
-  huellaDe, imagenAWebp, type MediosExternos,
+  avatarDe, huellaDe, imagenAWebp, type MediosExternos,
 } from '../../plano-video/dist/index.js';
 import { imagenesDe, revisaLibre, vetadasEn, type Especificacion, type Inquilino } from '../dist/index.js';
 import { porConfirmarDe, ranurasDe } from '../dist/editor/index.js';
@@ -133,16 +133,20 @@ async function finalesDeVerdad(f: FichaVideo, base: Material, archivo: (n: Archi
   if (!wav) return { ok: false, motivo: 'falta la voz guardada del video' };
   const hz = Buffer.from(wav).readUInt32LE(24);
   const voz = { wav, huella: `sha256:${createHash('sha256').update(wav).digest('hex')}`, segundos: (wav.length - 44) / 2 / hz };
+  // El avatar (fase 7b), el mismo que llevó el borrador: se mide otra vez aquí, sin creerle a nadie cuánto dura.
+  const mp4 = await archivo('avatar.mp4');
   mkdirSync(join(RAIZ_VIDEO, '.renders'), { recursive: true });
   const tmp = mkdtempSync(join(RAIZ_VIDEO, '.renders', 'final-'));
   try {
+    const avatar = mp4 ? await avatarDe(mp4, tmp).catch(() => null) : null;
+    if (mp4 && !avatar) return { ok: false, motivo: 'el avatar guardado del video no se pudo leer' };
     const finales: { nombre: (typeof ARCHIVOS_FINALES)[number]; bytes: Uint8Array }[] = [];
     for (const p of LISTA_PROPORCIONES) {
       const borrador = await archivo(`borrador-${etiqueta(p)}.mp4` as ArchivoVideo);
       if (!borrador) continue;
       const rutaBorrador = join(tmp, `borrador-${etiqueta(p)}.mp4`);
       writeFileSync(rutaBorrador, borrador);
-      const v = await rindeVideo(f.composicion, m, { proporcion: p, borrador: false, carpeta: join(tmp, etiqueta(p)), voz });
+      const v = await rindeVideo(f.composicion, m, { proporcion: p, borrador: false, carpeta: join(tmp, etiqueta(p)), voz, ...(avatar ? { avatar } : {}) });
       if (!v.ok) return { ok: false, motivo: `el final en ${p} no se rindió: ${v.motivo}` };
       const fuera = await comparaFueraDe(rutaBorrador, v.archivo, ZONA_BORRADOR[p as Proporcion]);
       if (fuera.bajo.length || fuera.cuadros === 0) return { ok: false, motivo: `el final en ${p} no es el borrador revisado: ${fuera.bajo.length} cuadros distintos fuera de su franja (PSNR mínima ${fuera.minimo.toFixed(1)} dB, umbral ${UMBRAL_PSNR_DB})` };
@@ -203,7 +207,7 @@ export function creaVideos(o: OpcionesVideos) {
       const fuente: Record<(typeof ARCHIVOS_BORRADOR)[number], string> = {
         'borrador-9x16.mp4': join('9x16', 'video-9x16-borrador.mp4'), 'borrador-16x9.mp4': join('16x9', 'video-16x9-borrador.mp4'),
         'hoja-9x16.png': 'hoja-9x16.png', 'hoja-16x9.png': 'hoja-16x9.png', 'miniatura-borrador.png': 'miniatura-borrador.png', 'voz.wav': 'voz.wav',
-        'imagen-generada.png': 'imagen-generada.png',
+        'imagen-generada.png': 'imagen-generada.png', 'avatar.mp4': 'avatar.mp4',
       };
       const usos = existsSync(join(dir, 'externos.json')) ? ((json('externos.json') as { usos?: { servicio: string; usado: boolean; motivo: string | null }[] }).usos ?? []) : [];
       const nuevo: NuevoVideo = {
