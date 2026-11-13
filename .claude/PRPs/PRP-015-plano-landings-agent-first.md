@@ -647,7 +647,8 @@ llaves y el trío del video corre en ella; las llaves de los tres servicios nece
 - [x] Propuestas fuera de la bitácora: AISIA de los servicios externos (con la salida del perímetro de cada uno), C3 del
       proceso de medios, revisión 2 del C3 del render y CDC de lo que se les manda.
 - [ ] **Firmas** de las cuatro propuestas (TAR-41) y, con la AISIA, el aviso de contenido sintético (su decisión 1).
-- [ ] `npm run validate` por partes.
+- [x] `npm run validate` por partes sobre `89072ef`: 37/37 gates en verde; `prueba:tools`, 24 suites y 2 991 pruebas
+      (soporte-sap sola y las demás en dos tramos, en primer plano).
 
 **Distinto de lo planeado (fase 7b)**:
 - El clip de alguien del cliente (subido por el negocio) no entra: es una subida de video, con su propio C3. En cámara,
