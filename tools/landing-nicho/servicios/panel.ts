@@ -23,6 +23,8 @@ import { creaAcceso } from './acceso.ts';
 import { creaMarca, revisorConFicha } from './marca.ts';
 import { creaImagenes } from './imagenes.ts';
 import { creaVideos } from './videos.ts';
+import { creaExternos } from './externos.ts';
+import type { MediosExternos } from '../../plano-video/dist/index.js';
 import { recursosDe } from './recursos.ts';
 import { quienDe, type Quien } from './quien.ts';
 import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
@@ -92,6 +94,8 @@ export interface OpcionesPanel {
   readonly almacen?: PuertoAlmacen;
   /** La llave con que la app firma a la persona. Sin ella no se atiende nada de `/api/`. */
   readonly llave: string | null;
+  /** El proceso de medios del video (fase 7b): el único con las llaves de los servicios externos. Sin él, todo local. */
+  readonly medios?: MediosExternos | null;
 }
 
 export interface Panel {
@@ -150,7 +154,8 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const plantillas = creaPlantillas({ almacen, negocios, marcaDe });
   const marca = creaMarca({ almacen, corpus, negocios, marcaDe, guardaMarca: (slug, m) => { expediente.guardaMarca(slug, m); } });
   const imagenes = creaImagenes({ almacen, existe: (slug) => corpus.has(slug) });
-  const videos = creaVideos({ almacen, negocios, repo: REPO, carpeta: join(o.datos ?? DATOS, 'videos') });
+  const videos = creaVideos({ almacen, negocios, repo: REPO, carpeta: join(o.datos ?? DATOS, 'videos'), ...(o.medios ? { externos: o.medios } : {}) });
+  const externos = creaExternos({ almacen, negocios, medios: o.medios ?? null });
   const contactos = creaContactos({ almacen, negocios, repo: REPO, raiz: join(o.datos ?? DATOS, 'contactos'), puerto: Number(new URL(o.galeria).port) });
   const publicacion = creaPublicacion({
     almacen, negocios, repo: REPO, revisor, resuelveTxt: resolveTxt,
@@ -352,6 +357,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
     if (await marca.atiende(req, res, ruta, quien)) return;
     if (await imagenes.atiende(req, res, ruta, quien)) return;
     if (await videos.atiende(req, res, ruta, quien)) return;
+    if (await externos.atiende(req, res, ruta, quien)) return;
     if (await plantillas.atiende(req, res, ruta, quien)) return;
     if (await editor.atiende(req, res, ruta, quien)) return;
     if (await contactos.atiende(req, res, ruta, quien)) return;

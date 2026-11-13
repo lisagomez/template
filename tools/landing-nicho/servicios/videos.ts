@@ -13,7 +13,9 @@
  *   difiere, no se aprueba. Con la aprobación queda aprobado su guion.
  *
  * Sin llave de modelo en este proceso (la galería no la conoce): guion de plantilla y crítico por reglas. El guionista y
- * el crítico de modelo van en el proceso del Ejecutor, con su llave, cuando se firme su CDC.
+ * el crítico de modelo van en el proceso del Ejecutor, con su llave, cuando se firme su CDC. Tampoco tiene las de los
+ * servicios externos (fase 7b): la voz de ElevenLabs y la imagen generada se piden al proceso de medios, si se levantó y
+ * si el negocio los encendió; el Supervisor confirma la imagen con ese proceso por su lado.
  */
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -23,6 +25,7 @@ import { z } from 'zod';
 import {
   LISTA_PROPORCIONES, UMBRAL_PSNR_DB, ZONA_BORRADOR, cargaMotorDeVoz, comparaFueraDe, compruebaNavegador, criticoReglas, cuadroEn, guionistaPlantillas,
   leeVozFijada, primeraFamilia, RAIZ_HERRAMIENTA as RAIZ_VIDEO, rindeVideo, trioDeVideo, type Encargo, type MaterialDeEncargo, type Material, type Proporcion, type TrioVideo,
+  huellaDe, imagenAWebp, type MediosExternos,
 } from '../../plano-video/dist/index.js';
 import { imagenesDe, revisaLibre, vetadasEn, type Especificacion, type Inquilino } from '../dist/index.js';
 import { porConfirmarDe, ranurasDe } from '../dist/editor/index.js';
@@ -57,6 +60,8 @@ export interface OpcionesVideos {
   readonly finales?: (f: FichaVideo, m: Material, archivo: (n: ArchivoVideo) => Promise<Uint8Array | null>) => Promise<Finales>;
   /** ¿Está lo que pide un video (la voz y el navegador fijados)? Sin esto, no se encarga y se dice. */
   readonly listo?: () => Promise<string | null>;
+  /** El proceso de medios (fase 7b): voz de ElevenLabs e imagen generada, si el negocio los encendió. Sin él, todo local. */
+  readonly externos?: MediosExternos;
 }
 
 /** El material de una versión: su marca, sus textos por ruta, las fotos del negocio que usa y su logo tal cual. */
@@ -100,8 +105,30 @@ async function materialDeVersion(o: OpcionesVideos, e: Encargo): Promise<Materia
 export const revisaVideo = (texto: string, prohibidas: readonly string[]) =>
   [...revisaLibre(texto, []), ...vetadasEn(texto, prohibidas).map((f) => ({ tipo: 'prohibido', fragmento: f }))];
 
+/** Las huellas de las imágenes que lleva una composición. */
+const imagenesDeComposicion = (c: unknown): string[] => {
+  const escenas = (c as { escenas?: { elementos?: { tipo?: string; huella?: string }[] }[] } | null)?.escenas ?? [];
+  return [...new Set(escenas.flatMap((e) => (e.elementos ?? []).flatMap((x) => (x.tipo === 'imagen' && typeof x.huella === 'string' ? [x.huella] : []))))];
+};
+
+/**
+ * El material del final: el de la versión más la imagen generada que guardó el video (fase 7b), rehecha a WebP en la
+ * máquina y con la misma huella con que se rindió el borrador; si no es esa, no hay final.
+ */
+export async function conImagenGenerada(f: FichaVideo, m: Material, archivo: (n: ArchivoVideo) => Promise<Uint8Array | null>): Promise<Material | string> {
+  const faltan = imagenesDeComposicion(f.composicion).filter((h) => !m.imagenes.has(h));
+  if (faltan.length === 0) return m;
+  const png = await archivo('imagen-generada.png');
+  if (!png || faltan.length > 1) return 'el video lleva una imagen que no es del negocio ni la generada que guardó';
+  const img = await imagenAWebp(png).catch(() => null);
+  if (!img || huellaDe(img.bytes) !== faltan[0]) return 'la imagen generada guardada no es la del borrador';
+  return { ...m, imagenes: new Map([...m.imagenes, [faltan[0]!, img]]) };
+}
+
 /** El final sin marca, con la misma composición y la misma voz, comparado con el borrador fuera de su franja. */
-async function finalesDeVerdad(f: FichaVideo, m: Material, archivo: (n: ArchivoVideo) => Promise<Uint8Array | null>): Promise<Finales> {
+async function finalesDeVerdad(f: FichaVideo, base: Material, archivo: (n: ArchivoVideo) => Promise<Uint8Array | null>): Promise<Finales> {
+  const m = await conImagenGenerada(f, base, archivo);
+  if (typeof m === 'string') return { ok: false, motivo: m };
   const wav = await archivo('voz.wav');
   if (!wav) return { ok: false, motivo: 'falta la voz guardada del video' };
   const hz = Buffer.from(wav).readUInt32LE(24);
@@ -152,6 +179,7 @@ export function creaVideos(o: OpcionesVideos) {
   let trio: TrioVideo | null = null;
   const elTrio = () => (trio ??= (o.trio ?? ((materialDe) => trioDeVideo({
     carpeta: o.carpeta, topes: topesDe(o.negocios), materialDe, guionista: guionistaPlantillas, critico: criticoReglas(), voz: () => cargaMotorDeVoz(), revisa: revisaVideo,
+    ...(o.externos ? { externos: o.externos } : {}),
   })))((e) => materialDeVersion(o, e)));
 
   const actual = async (slug: string, landing: string) => {
@@ -175,10 +203,13 @@ export function creaVideos(o: OpcionesVideos) {
       const fuente: Record<(typeof ARCHIVOS_BORRADOR)[number], string> = {
         'borrador-9x16.mp4': join('9x16', 'video-9x16-borrador.mp4'), 'borrador-16x9.mp4': join('16x9', 'video-16x9-borrador.mp4'),
         'hoja-9x16.png': 'hoja-9x16.png', 'hoja-16x9.png': 'hoja-16x9.png', 'miniatura-borrador.png': 'miniatura-borrador.png', 'voz.wav': 'voz.wav',
+        'imagen-generada.png': 'imagen-generada.png',
       };
+      const usos = existsSync(join(dir, 'externos.json')) ? ((json('externos.json') as { usos?: { servicio: string; usado: boolean; motivo: string | null }[] }).usos ?? []) : [];
       const nuevo: NuevoVideo = {
         id: r.taskId, landing, version: r.version, huellaVersion: encargo?.huellaVersion ?? '', huellaPaquete: fila.huella,
         tratamiento: guion.tratamiento, guion: guion.frases, cola: json('cola.json'), composicion: json('composicion.json'),
+        externos: usos.map((u) => ({ servicio: u.servicio as FichaVideo['externos'][number]['servicio'], usado: u.usado, motivo: u.motivo })),
         archivos: ARCHIVOS_BORRADOR.filter((n) => existsSync(join(dir, fuente[n]))).map((n) => ({ nombre: n, bytes: new Uint8Array(readFileSync(join(dir, fuente[n]))) })),
       };
       await o.almacen.videos(slug).guarda(nuevo, quien.usuario, reloj().toISOString());

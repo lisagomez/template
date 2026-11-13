@@ -30,6 +30,7 @@ const nuevo = (id: string, borrador = mp4): NuevoVideo => ({
   guion: [{ texto: 'Esto es para despachos contables', hechos: ['v:bloques.0.titular'], pantalla: 'bloques.0.titular' }],
   cola: { titulo: 'Esto es para despachos contables · Turno 25', descripcion: 'Agenda un diagnóstico', segundoMiniatura: 1 },
   composicion: { version: 1, escenas: [] },
+  externos: [],
   archivos: [{ nombre: 'borrador-9x16.mp4', bytes: borrador }, { nombre: 'hoja-9x16.png', bytes: png }, { nombre: 'voz.wav', bytes: wav }],
 });
 const finales = [{ nombre: 'final-9x16.mp4' as const, bytes: mp4 }, { nombre: 'miniatura.png' as const, bytes: png }];

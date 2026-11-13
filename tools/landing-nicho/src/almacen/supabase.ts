@@ -15,6 +15,8 @@ import {
   esquemaComentario, esquemaNuevoComentario, type Comentario, type Comentarios, esquemaFicha, esquemaNuncaUsa, type Ficha, type Fichas,
   HUELLA_IMAGEN, esquemaFichaImagen, esquemaNuevaImagen, type FichaImagen, type Imagenes, esquemaAcceso, esquemaMiembro, esquemaMovimientoDePermiso, esquemaPermiso, esquemaRevision, type Accesos, type Miembro, type Revision, type Revisiones,
   ARCHIVOS_VIDEO, ID_VIDEO, esquemaFichaVideo, esquemaFinales, esquemaNuevoVideo, formatoDeArchivoVideo, type FichaVideo, type Videos,
+  SERVICIOS_EXTERNOS, esquemaMovimientoDeServicio, esquemaOpcionesDeServicio, esquemaServicioDelNegocio, faltaAlEncender,
+  type MovimientoDeServicio, type ServicioDelNegocio, type ServicioExterno, type ServiciosExternos,
 } from './puerto.js';
 
 export interface ErrorRpc { readonly message: string; readonly code?: string; readonly details?: string | null }
@@ -186,6 +188,29 @@ export function almacenSupabase(cliente: ClienteRpc, opciones: OpcionesSupabase 
     },
   });
 
+  /** Los servicios externos del video (fase 7b): las reglas de quién enciende, apaga y fija el tope son de la base. */
+  const servicios = (inquilino: string): ServiciosExternos => {
+    const lista = async () => {
+      const filas = z.array(esquemaServicioDelNegocio).parse((await llamaO('lp_servicios_externos', { p_inquilino: negocio(inquilino) })) ?? []);
+      return SERVICIOS_EXTERNOS.map((s) => (filas.find((f) => f.servicio === s) as ServicioDelNegocio | undefined) ?? { servicio: s, encendido: false, opciones: {}, personas: 'ninguna' as const, encendidoPor: null, cuando: null, topeUsdMes: null });
+    };
+    const uno = async (s: ServicioExterno) => (await lista()).find((x) => x.servicio === s)!;
+    return {
+      lista,
+      async bitacora() {
+        return z.array(esquemaMovimientoDeServicio).parse((await llamaO('lp_bitacora_servicios', { p_inquilino: negocio(inquilino) })) ?? []) as MovimientoDeServicio[];
+      },
+      async enciende(s, opciones, personas) {
+        const falta = faltaAlEncender(s, esquemaOpcionesDeServicio.parse(opciones));
+        if (falta) throw new ErrorAlmacen('invalida', falta);
+        await llamaO('lp_enciende_servicio', { p_inquilino: negocio(inquilino), p_servicio: s, p_opciones: opciones, p_personas: personas });
+        return uno(s);
+      },
+      async apaga(s) { await llamaO('lp_apaga_servicio', { p_inquilino: negocio(inquilino), p_servicio: s }); return uno(s); },
+      async fijaTope(s, tope) { await llamaO('lp_tope_servicio', { p_inquilino: negocio(inquilino), p_servicio: s, p_tope: tope }); return uno(s); },
+    };
+  };
+
   /** Las imágenes: la ficha y las variantes viajan juntas; los bytes, en base64 (RF-37, RF-70). */
   const imagenes = (inquilino: string): Imagenes => ({
     async sube(entrada) {
@@ -224,7 +249,7 @@ export function almacenSupabase(cliente: ClienteRpc, opciones: OpcionesSupabase 
         exigeFormato(n.archivos);
         return esquemaFichaVideo.parse(await llamaO('lp_guarda_video', {
           p_inquilino: negocio(inquilino), p_id: n.id, p_landing: n.landing, p_version: n.version, p_huella_version: n.huellaVersion, p_huella_paquete: n.huellaPaquete,
-          p_tratamiento: n.tratamiento, p_guion: n.guion, p_cola: n.cola, p_composicion: n.composicion, p_archivos: n.archivos.map((a) => ({ nombre: a.nombre, bytes: b64(a.bytes) })),
+          p_tratamiento: n.tratamiento, p_guion: n.guion, p_cola: n.cola, p_composicion: n.composicion, p_externos: n.externos, p_archivos: n.archivos.map((a) => ({ nombre: a.nombre, bytes: b64(a.bytes) })),
         })) as FichaVideo;
       },
       lista,
@@ -250,6 +275,7 @@ export function almacenSupabase(cliente: ClienteRpc, opciones: OpcionesSupabase 
     ficha,
     imagenes,
     videos,
+    servicios,
     comentarios,
     async negociosDe() {
       return z.array(z.string().regex(SLUG)).parse((await llamaO('lp_mis_negocios', {})) ?? []);

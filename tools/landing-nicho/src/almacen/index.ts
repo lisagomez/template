@@ -5,4 +5,5 @@
 export * from './puerto.js';
 export { almacenArchivo, idDeOrigen } from './archivo.js';
 export { almacenSupabase, type ClienteRpc, type ErrorRpc, type OpcionesSupabase } from './supabase.js';
+export { permisosDeArchivo, puedeApagar, puedeEncender, puedeFijarTope, serviciosArchivo } from './servicios-archivo.js';
 export { accesoDe, accesosArchivo, archivoDeAcceso, hayLaboratorio, puedeOtorgar, puedeRetirar, reclamaLaboratorio, type ArchivoDeAcceso, type EstadoAcceso } from './acceso.js';

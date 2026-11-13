@@ -7,6 +7,7 @@ import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import type { ClienteA2A } from '../../trio/dist/a2a/index.js';
+import { clienteMedios } from '../../plano-video/dist/index.js';
 import { esc } from '../dist/index.js';
 import { llaveDeGaleria } from '../dist/sesion/index.js';
 import { DATOS, rutas } from './comun.ts';
@@ -122,7 +123,11 @@ async function aprueba(req: IncomingMessage, res: ServerResponse, m: Matriz, per
   res.end(hoja('Espera tu clic', `<h1>${a?.ok ? 'Aprobada. Nada se publicó' : 'No se aprobó'}</h1><p>${esc(a?.motivo ?? 'La huella quedó registrada a nombre del laboratorio.')}</p><p><a href="/">Volver</a></p>`));
 }
 
-export interface OpcionesGaleria { readonly puerto: number; readonly persona: ClienteA2A; readonly fuentes: string; readonly redactor: OpcionesPanel['redactor'] }
+export interface OpcionesGaleria {
+  readonly puerto: number; readonly persona: ClienteA2A; readonly fuentes: string; readonly redactor: OpcionesPanel['redactor'];
+  /** El proceso de medios del video (fase 7b), si se levantó. */
+  readonly medios?: { readonly base: string; readonly secreto: string };
+}
 
 async function atiende(req: IncomingMessage, res: ServerResponse, o: OpcionesGaleria, panel: Panel): Promise<void> {
   const u = new URL(req.url ?? '/', 'http://127.0.0.1');
@@ -147,7 +152,7 @@ export function sirveGaleria(o: OpcionesGaleria): Promise<{ url: string }> {
   const url = `http://127.0.0.1:${o.puerto}`;
   // La llave con que la app firma a la persona: la del entorno o, en el laboratorio, la que se crea aquí la primera vez.
   const llave = llaveDeGaleria(process.env, join(DATOS, 'llave-galeria'), true);
-  const panel = creaPanel({ cliente: o.persona, redactor: o.redactor, galeria: url, llave });
+  const panel = creaPanel({ cliente: o.persona, redactor: o.redactor, galeria: url, llave, medios: o.medios ? clienteMedios(o.medios) : null });
   const servidor = createServer((req, res) => { atiende(req, res, o, panel).catch((e: unknown) => { res.statusCode = 500; res.end(String(e)); }); });
   return new Promise((ok) => { servidor.listen(o.puerto, '127.0.0.1', () => { ok({ url: `${url}/` }); }); });
 }

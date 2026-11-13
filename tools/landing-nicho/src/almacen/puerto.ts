@@ -239,7 +239,7 @@ export interface Imagenes {
  * Los archivos de un video (spec 016, fase 7): los borradores con su marca, sus hojas de cuadros, su miniatura y la voz
  * (que no se vuelve a sintetizar: con ella se rinde el final); al aprobarse, los finales sin marca y su miniatura.
  */
-export const ARCHIVOS_BORRADOR = ['borrador-9x16.mp4', 'borrador-16x9.mp4', 'hoja-9x16.png', 'hoja-16x9.png', 'miniatura-borrador.png', 'voz.wav'] as const;
+export const ARCHIVOS_BORRADOR = ['borrador-9x16.mp4', 'borrador-16x9.mp4', 'hoja-9x16.png', 'hoja-16x9.png', 'miniatura-borrador.png', 'voz.wav', 'imagen-generada.png'] as const;
 export const ARCHIVOS_FINALES = ['final-9x16.mp4', 'final-16x9.mp4', 'miniatura.png'] as const;
 export const ARCHIVOS_VIDEO = [...ARCHIVOS_BORRADOR, ...ARCHIVOS_FINALES] as const;
 export type ArchivoVideo = (typeof ARCHIVOS_VIDEO)[number];
@@ -262,12 +262,16 @@ export interface FichaVideo {
   readonly guion: readonly { readonly texto: string; readonly hechos: readonly string[]; readonly pantalla: string | null }[];
   readonly cola: { readonly titulo: string; readonly descripcion: string; readonly segundoMiniatura: number };
   readonly composicion: unknown;
+  /** Qué servicio externo usó (la voz de ElevenLabs, la imagen generada) y, si no pudo, por qué (fase 7b). */
+  readonly externos: readonly UsoExternoDelVideo[];
   readonly pedidoPor: string;
   readonly cuando: string;
   /** Quién lo aprobó y cuándo (y con ello, el guion: RF-85), o `null`. */
   readonly aprobado: { readonly por: string; readonly cuando: string } | null;
   readonly archivos: readonly { readonly nombre: ArchivoVideo; readonly peso: number }[];
 }
+
+export interface UsoExternoDelVideo { readonly servicio: ServicioExterno; readonly usado: boolean; readonly motivo: string | null }
 
 export type NuevoVideo = Omit<FichaVideo, 'pedidoPor' | 'cuando' | 'aprobado' | 'archivos'> & {
   readonly archivos: readonly { readonly nombre: (typeof ARCHIVOS_BORRADOR)[number]; readonly bytes: Uint8Array }[];
@@ -284,8 +288,76 @@ export interface Videos {
   aprueba(id: string, finales: readonly { readonly nombre: (typeof ARCHIVOS_FINALES)[number]; readonly bytes: Uint8Array }[], autor: string, cuando: string): Promise<FichaVideo>;
 }
 
+/**
+ * Los servicios externos del video de un negocio (spec 016, RF-79 y RF-86 a RF-89, decidido por el laboratorio el
+ * 2026-11-13): apagados hasta que los enciende una persona del cliente con permiso de aprobar, servicio por servicio;
+ * los apaga ella o el laboratorio; el tope lo fija el laboratorio. Cada movimiento queda en la bitácora.
+ *
+ * Si la voz o el avatar son de una persona real (una voz clonada, un avatar hecho de alguien), quien lo enciende declara
+ * que tiene su permiso para los videos de ese negocio (RF-81), como con las fotos (RF-70).
+ */
+export const SERVICIOS_EXTERNOS = ['elevenlabs', 'openai-imagenes', 'heygen'] as const;
+export type ServicioExterno = (typeof SERVICIOS_EXTERNOS)[number];
+
+export interface OpcionesDeServicio { readonly voz?: string; readonly avatar?: string }
+
+export interface ServicioDelNegocio {
+  readonly servicio: ServicioExterno;
+  readonly encendido: boolean;
+  readonly opciones: OpcionesDeServicio;
+  /** Si la voz o el avatar son de una persona real, y entonces quien lo encendió declaró tener su permiso. */
+  readonly personas: PersonasEnImagen;
+  readonly encendidoPor: string | null;
+  readonly cuando: string | null;
+  /** El que fijó el laboratorio; `null`, el de la configuración (nunca más que ese). */
+  readonly topeUsdMes: number | null;
+}
+
+export interface MovimientoDeServicio {
+  readonly servicio: ServicioExterno;
+  readonly accion: 'enciende' | 'apaga' | 'tope';
+  readonly por: string | null;
+  readonly cuando: string;
+  readonly topeUsdMes?: number | null;
+}
+
+export interface ServiciosExternos {
+  /** Los tres, encendidos o no. */
+  lista(): Promise<readonly ServicioDelNegocio[]>;
+  bitacora(): Promise<readonly MovimientoDeServicio[]>;
+  /** Solo una persona del cliente (no del laboratorio) con `aprueba`. */
+  enciende(servicio: ServicioExterno, opciones: OpcionesDeServicio, personas: PersonasEnImagen, por: string, cuando: string): Promise<ServicioDelNegocio>;
+  /** Alguien del cliente con `aprueba`, o el laboratorio. */
+  apaga(servicio: ServicioExterno, por: string, cuando: string): Promise<ServicioDelNegocio>;
+  /** Solo el laboratorio. */
+  fijaTope(servicio: ServicioExterno, topeUsdMes: number | null, por: string, cuando: string): Promise<ServicioDelNegocio>;
+}
+
+export const ID_VOZ_EXTERNA = /^[A-Za-z0-9]{8,40}$/;
+export const ID_AVATAR = /^[A-Za-z0-9_-]{4,80}$/;
+export const esquemaOpcionesDeServicio = z.strictObject({ voz: z.string().regex(ID_VOZ_EXTERNA).optional(), avatar: z.string().regex(ID_AVATAR).optional() });
+
+export const esquemaServicioDelNegocio = z.object({
+  servicio: z.enum(SERVICIOS_EXTERNOS), encendido: z.boolean(), opciones: esquemaOpcionesDeServicio, personas: z.enum(PERSONAS_EN_IMAGEN),
+  encendidoPor: z.string().nullable(), cuando: z.string().nullable(), topeUsdMes: z.number().positive().nullable(),
+});
+export const esquemaMovimientoDeServicio = z.object({
+  servicio: z.enum(SERVICIOS_EXTERNOS), accion: z.enum(['enciende', 'apaga', 'tope']), por: z.string().nullable(), cuando: z.string(),
+  topeUsdMes: z.number().positive().nullable().optional(),
+});
+
+/** Lo que cada servicio necesita que se elija al encenderlo. `null` si está completo. */
+export function faltaAlEncender(servicio: ServicioExterno, o: OpcionesDeServicio): string | null {
+  if (servicio === 'elevenlabs' && !o.voz) return 'falta elegir la voz de ElevenLabs';
+  if (servicio === 'heygen' && !o.avatar) return 'falta elegir el avatar de HeyGen';
+  if (servicio === 'openai-imagenes' && (o.voz || o.avatar)) return 'el generador de imágenes no lleva voz ni avatar';
+  return null;
+}
+
 export interface PuertoAlmacen {
   ficha(inquilino: string): Fichas;
+  /** Los servicios externos del video de ese negocio (fase 7b). */
+  servicios(inquilino: string): ServiciosExternos;
   imagenes(inquilino: string): Imagenes;
   videos(inquilino: string): Videos;
   comentarios(inquilino: string): Comentarios;
@@ -452,6 +524,7 @@ export const esquemaFichaVideo = z.strictObject({
   guion: z.array(z.strictObject({ texto: textoCorto(200), hechos: z.array(z.string().max(130)).min(1).max(4), pantalla: z.string().max(120).nullable() })).min(1).max(8),
   cola: z.strictObject({ titulo: textoCorto(100), descripcion: z.string().max(1000), segundoMiniatura: z.number().min(0).max(30) }),
   composicion: z.unknown(),
+  externos: z.array(z.strictObject({ servicio: z.enum(SERVICIOS_EXTERNOS), usado: z.boolean(), motivo: z.string().max(600).nullable() })).max(3).default([]),
   pedidoPor: persona, cuando: z.string().min(1),
   aprobado: z.strictObject({ por: persona, cuando: z.string().min(1) }).nullable(),
   archivos: z.array(z.strictObject({ nombre: z.enum(ARCHIVOS_VIDEO), peso: z.number().int().min(8).max(20_000_000) })).max(ARCHIVOS_VIDEO.length),

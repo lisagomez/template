@@ -42,7 +42,7 @@ export async function base(reemplazos: Readonly<Record<string, string>> = {}): P
   return db;
 }
 
-export type Rol = 'authenticated' | 'anon' | 'lp_revisor' | 'lp_publicador';
+export type Rol = 'authenticated' | 'anon' | 'lp_revisor' | 'lp_publicador' | 'lp_medios';
 type Tx = Parameters<Parameters<PGlite['transaction']>[0]>[0];
 
 export async function comoRol<T>(db: PGlite, rol: Rol, usuario: string | null, f: (tx: Tx) => Promise<T>): Promise<T> {
