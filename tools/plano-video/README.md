@@ -43,8 +43,13 @@ la voz de una versión, en 9:16 y en 16:9, hecho **en la máquina**, sin red y s
 - Ningún sonido más que la voz del guion (RF-72): la revisión admite solo esa pista, por su huella y su etiqueta, y
   rechaza todo otro `<audio>`, `<video>` o archivo de audio o video; un video que sale con otra cantidad de pistas se
   borra y no se entrega. Dura a lo más 30 s (RF-71).
-- Todavía no (fase 7, en curso): el motor del trío que une las estaciones, el Supervisor de video, guardar y aprobar los
-  videos, la pantalla y el logo subido. Ni servicios externos (fase 7b).
+- **El trío del video** (`trioDeVideo`): quien reparte (el departamento deja la verdad de la versión en su expediente),
+  un agente por video (`motorVideo`, en su carpeta) y el **Supervisor de video** (`reglas/video.json`: formato y una
+  pista, respaldo y lo prohibido, textos de la versión, logo, marca de borrador, la voz oída desde el video, cada frase
+  en su cuadro, destellos por WCAG 2.3.1, texto quieto y la cola). Un rechazo vuelve al agente con sus hallazgos; una
+  persona aprueba la huella exacta.
+- Todavía no (fase 7, en curso): guardar y aprobar los videos en la galería, el final sin marca, la pantalla y el logo
+  subido. Ni servicios externos (fase 7b).
 
 ## Casos de uso
 
@@ -124,3 +129,10 @@ Con la voz, `node evidencia/voz-navegador.ts [carpeta]`: el guion de plantilla d
 de verdad (13 de 13 el 2026-11-13): las tres frases grabadas y verificadas al primer intento, una cifra cambiada que no
 pasa, el video con una sola pista que, transcrita desde el MP4, dice la frase de cada escena, cada frase a 40-50 ms del
 corte de su escena, el mismo video (316 cuadros y el mismo sonido) con la voz guardada, y una pista ajena que no se rinde.
+
+De punta a punta, `node evidencia/trio-navegador.ts [carpeta]`: el encargo de Turno 25 por el trío del video en un proceso
+(17 de 17 el 2026-11-13): quien reparte deja la verdad en su expediente, el agente hace el video, el Supervisor aprueba con
+las diez reglas en verde (67 s), una persona aprueba la huella exacta y un byte cambiado la revoca; y, sobre copias del
+video real, caen una frase que la voz no dice, la voz corrida 0,6 s, cuatro destellos por segundo y un formato que falta,
+mientras dos destellos por segundo pasan.
+

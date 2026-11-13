@@ -91,9 +91,11 @@ async function ejecuta(o: OpcionesRender): Promise<ResultadoRender> {
       cortado = true;
       try { process.kill(-hijo.pid!, 'SIGKILL'); } catch { /* ya terminó */ }
     }, tiempo);
-    hijo.on('error', (e) => { clearTimeout(reloj); listo({ ok: false, motivo: `no se pudo aislar el render: ${e.message}` }); });
+    hijo.on('error', (e) => { clearTimeout(reloj); rmSync(casa, { recursive: true, force: true }); listo({ ok: false, motivo: `no se pudo aislar el render: ${e.message}` }); });
     hijo.on('close', (codigo) => {
       clearTimeout(reloj);
+      // La casa del render es temporal y deja enlaces (el de PulseAudio, con voz): no se queda en el paquete.
+      rmSync(casa, { recursive: true, force: true });
       const ms = Date.now() - inicio;
       if (cortado || codigo !== 0) rmSync(o.salida, { force: true });
       if (cortado) listo({ ok: false, motivo: `el render pasó de ${Math.round(tiempo / 1000)} s y se cortó; no quedó video y la página no cambió` });

@@ -10,7 +10,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { comandoAislado, compruebaNavegador, entornoDelRender, rinde, sha256DeArchivo, TIEMPO_MAXIMO_MS, tiempoDelRender, type NavegadorFijado } from '../dist/index.js';
 import { temporal } from './_ayuda.ts';
 
@@ -76,6 +76,7 @@ test('un render que se pasa de tiempo se corta entero y no deja video; uno que f
   assert.ok(!mal.ok && /falló.*missing thing/.test(mal.motivo), JSON.stringify(mal));
   const bien = await rinde({ proyecto: temporal(), salida: join(temporal(), 'v.mp4'), tiempoMaximoMs: 5000, navegador: n, cli: cliFalso("import { writeFileSync } from 'node:fs'; writeFileSync(salida, 'video');") });
   assert.ok(bien.ok && readFileSync(bien.archivo, 'utf8') === 'video');
+  assert.equal(existsSync(join(dirname(bien.archivo), '.casa-render')), false, 'la casa del render no se queda junto al video');
 });
 
 test('desde dentro del render no se llega a la red: el servidor testigo de la máquina no recibe nada', async () => {

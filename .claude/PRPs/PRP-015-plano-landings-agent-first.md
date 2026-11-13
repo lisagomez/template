@@ -585,8 +585,13 @@ su clase de ruteo y las reglas de video, firmada antes de cerrar.
 - [x] Láminas: la composición sale del guion (una escena por frase, voz más 0,6 s de respiro; en pantalla, solo textos
       de la versión que la frase cita).
 - [x] Cola de entrega: título, descripción y el segundo de la miniatura, desde los hechos. Falta sacar la imagen.
-- [ ] El motor del trío (un agente por video) y el departamento de video (quien reparte no escribe).
-- [ ] Supervisor de video (`reglas/video.json`), una siembra por regla.
+- [x] El motor del trío (un agente por video, en su carpeta por tarea e intento) y el departamento de video (quien
+      reparte deja la verdad en su expediente y no escribe), en un solo proceso (`trioDeVideo`).
+- [x] Supervisor de video (`reglas/video.json`, 10 reglas, 7 infirmables), una siembra por regla: las que no miden el
+      video en `pruebas/revision.ts`; las que lo miden u oyen, sobre el video real en `evidencia/trio-navegador.ts` (17 de
+      17 el 2026-11-13: el encargo aprobado por el Supervisor en 67 s con las diez reglas en verde, la persona aprueba la
+      huella y un byte cambiado la revoca; caen una frase que la voz no dice, la voz corrida 0,6 s, cuatro destellos por
+      segundo y un formato que falta; dos destellos por segundo pasan).
 - [ ] Guardar y aprobar (`lp_video`): el final sin marca comparado con el borrador, POR CONFIRMAR bloquea, versión
       cambiada deja el video desactualizado, «otra idea» conserva el anterior, el guion se aprueba con el video.
 - [ ] La pantalla: pedir el video, verlo con su hoja de cuadros y su guion, aprobarlo.
@@ -725,6 +730,19 @@ lo aprobado; una página con formulario y aviso sin vigencia no se publica.
   voz medía una sola corrida de bash contra 100 ms y con la máquina cargada dio 106 (arreglo en el PRP-003).
 - **Aplicar en**: toda prueba roja que no es de la fase: reproducirla con carga antes de llamarla «inestable», y que el
   resumen nombre la prueba.
+
+### 2026-11-13: un commit que no depende del chequeo de tipos corre aunque falle
+- **Error**: dos veces el mismo día. Primero `tsc; eslint; git commit` (con «;»); después `tsc | tail -3 && … && git
+  commit`: con el tubo, el código que cuenta es el de `tail`, no el de `tsc`. Las dos guardaron errores de tipos.
+- **Fix**: se corrigieron y se rehicieron los commits locales. El chequeo va sin tubo, o con `set -o pipefail`, y el
+  commit después de `&&`.
+- **Aplicar en**: todo commit: `set -o pipefail; npx tsc --noEmit | tail && … && git commit`.
+
+### 2026-11-13: la casa temporal del render dejaba un enlace dentro del paquete
+- **Error**: con voz, el render deja el directorio de PulseAudio como enlace en su casa temporal, que vivía junto al
+  video; el trío, al sacar la huella del paquete, lo leyó como archivo (`EISDIR`) y la corrida escaló.
+- **Fix**: el render borra su casa al terminar, también si falla; la prueba del render lo comprueba.
+- **Aplicar en**: todo proceso que escriba dentro de un paquete que se va a firmar por huella: lo temporal, fuera.
 
 ### 2026-11-13: un validate que el sistema detiene por memoria se corre por partes
 - **Error**: cuatro `validate` seguidos los detuvo la falta de memoria de la máquina, siempre en las pruebas de
