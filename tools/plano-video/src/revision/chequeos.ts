@@ -16,6 +16,8 @@ import { lumasDe, mide, sonidoDe } from '../cuadros.js';
 import type { ExpedienteVideo, VerdadDelVideo } from '../estaciones/departamento.js';
 import { esquemaGuion, revisaGuion, type Guion, type Marcado, type RevisaTexto } from '../estaciones/guion.js';
 import { comparaConGuion, primerSonido, tramo, type Audio, type MotorDeVoz } from '../voz.js';
+import { huellaDe, imagenAWebp, type UsoExterno } from '../estaciones/externos.js';
+import type { MediosExternos } from '../externos/puerta.js';
 import { cuentaDestellos, DESTELLOS_MAXIMOS } from './destellos.js';
 
 export interface ReferenciaVideo {
@@ -27,6 +29,8 @@ export interface ReferenciaVideo {
    * el de las landings (`revisaLibre`) lo inyecta la galería. Sin él, solo se buscan las palabras vetadas tal cual.
    */
   readonly revisa?: (texto: string, prohibidas: readonly string[]) => readonly Marcado[];
+  /** El proceso de medios, para confirmar que una imagen generada es la que guardó para este negocio (fase 7b). */
+  readonly medios?: MediosExternos;
 }
 
 /** Lo que más tarde puede empezar a oírse una frase después del corte de su escena. */
@@ -115,6 +119,38 @@ export const videoLogo: Chequeo = (ctx) => {
     if (huella !== c.verdad.logo) hallazgos.push(h('video_logo', `${p}: el logo del video no es, byte por byte, el del negocio (RF-55)`));
   }
   return salida(hallazgos, 'el logo va tal como lo subió el negocio');
+};
+
+/** Una imagen ajena a las fotos del negocio: ¿la generó un servicio encendido, y es esa? */
+async function imagenGenerada(ctx: ContextoChequeo, c: Contexto, huella: string, usos: readonly UsoExterno[]): Promise<string | null> {
+  const uso = usos.find((u) => u.servicio === 'openai-imagenes' && u.usado && u.imagen === huella);
+  if (!uso?.pedido || !uso.devuelto) return `una imagen (${huella.slice(7, 19)}…) no es una foto del negocio ni una imagen generada por un servicio que encendió`;
+  if (!c.ref.medios) return 'una imagen generada, y el Supervisor no tiene cómo confirmarla con el proceso de medios';
+  const guardada = await c.ref.medios.guardado(ctx.inquilino!, 'openai-imagenes', uso.pedido).catch(() => null);
+  if (guardada !== uso.devuelto) return 'el proceso de medios no guardó esa imagen para este negocio';
+  const png = join(ctx.raiz, 'imagen-generada.png');
+  if (!existsSync(png) || huellaDe(readFileSync(png)) !== uso.devuelto) return 'la imagen generada del paquete no es la que devolvió el servicio';
+  const webp = await imagenAWebp(readFileSync(png)).catch(() => null);
+  if (!webp || huellaDe(webp.bytes) !== huella) return 'la imagen del video no sale de la que devolvió el servicio';
+  return null;
+}
+
+export const videoImagenes: Chequeo = async (ctx) => {
+  const c = contexto(ctx); if (esSalida(c)) return c;
+  const k = composicion(ctx.raiz);
+  if (typeof k === 'string') return { hallazgos: [h('video_imagenes', k)], evidencia: k };
+  const propias = new Set(c.verdad.imagenes);
+  const usadas = [...new Set(k.escenas.flatMap((e) => e.elementos.flatMap((x) => (x.tipo === 'imagen' ? [x.huella] : []))))];
+  const ajenas = usadas.filter((u) => !propias.has(u));
+  if (ajenas.length === 0) return salida([], usadas.length ? 'las imágenes son fotos del negocio' : 'el video no lleva imágenes');
+  const ext = leeJson(ctx.raiz, 'externos.json', (x) => x as { usos?: UsoExterno[] });
+  const usos = typeof ext === 'string' ? [] : (ext.usos ?? []);
+  const hallazgos: Hallazgo[] = [];
+  for (const huella of ajenas) {
+    const malo = await imagenGenerada(ctx, c, huella, usos);
+    if (malo) hallazgos.push(h('video_imagenes', malo, 'composicion.json'));
+  }
+  return salida(hallazgos, 'las imágenes son fotos del negocio o la que generó el servicio que encendió, confirmada con el proceso de medios');
 };
 
 export const videoTextoQuieto: Chequeo = (ctx) => {
@@ -217,11 +253,11 @@ export const videoCola: Chequeo = (ctx) => {
 export const CHEQUEOS_VIDEO: Readonly<Record<string, Chequeo>> = {
   video_formato: videoFormato, video_respaldo: videoRespaldo, video_textos_de_la_version: videoTextosDeLaVersion, video_logo: videoLogo,
   video_texto_quieto: videoTextoQuieto, video_borrador: videoBorrador, video_voz_dice_el_guion: videoVozDiceElGuion,
-  video_voz_en_su_cuadro: videoVozEnSuCuadro, video_destellos: videoDestellos, video_cola: videoCola,
+  video_voz_en_su_cuadro: videoVozEnSuCuadro, video_destellos: videoDestellos, video_cola: videoCola, video_imagenes: videoImagenes,
 };
 
 /** Lo que dañaría a quien ve u oye el video sin haber firmado nada: no se apaga ni con firma. */
 export const INFIRMABLES_VIDEO = [
-  'video_formato', 'video_respaldo', 'video_textos_de_la_version', 'video_logo', 'video_borrador', 'video_voz_dice_el_guion', 'video_destellos',
+  'video_formato', 'video_respaldo', 'video_textos_de_la_version', 'video_logo', 'video_imagenes', 'video_borrador', 'video_voz_dice_el_guion', 'video_destellos',
 ] as const;
 export const EXIGIDAS_VIDEO = { video: [...INFIRMABLES_VIDEO, 'video_texto_quieto', 'video_voz_en_su_cuadro', 'video_cola'] };

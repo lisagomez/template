@@ -4,7 +4,7 @@
  * y FFmpeg: no va en `prueba:tools`.
  *
  *   1. RF-73: el encargo pasa por quien reparte (deja la verdad en su expediente) y un agente hace el video en su carpeta.
- *   2. RF-50: el Supervisor juzga las diez reglas sobre el video de verdad y lo aprueba; queda a la espera de una persona.
+ *   2. RF-50: el Supervisor juzga las once reglas sobre el video de verdad y lo aprueba; queda a la espera de una persona.
  *   3. Una persona aprueba la huella exacta; cambiar un byte del paquete revoca la aprobación.
  *   4. Siembras sobre el video real, una por regla que mide u oye el video: una frase que la voz no dice, la voz corrida
  *      0,6 s, un clip que destella cuatro veces por segundo (y uno de dos que pasa), un formato que falta.
@@ -50,7 +50,7 @@ const taskId = pedido.tareas[0]?.task_id ?? '';
 const fila = await t.orquestador.lee('turno-25', taskId);
 exige('quien reparte crea una tarea y deja la verdad en su expediente (RF-73)', pedido.tareas.length === 1 && t.expediente.lee('turno-25', taskId) !== null, taskId);
 const v = fila?.veredicto as { veredicto: string; gates: { regla: string; estado: string; evidencia: string }[] } | null | undefined;
-exige('el Supervisor juzga las diez reglas sobre el video de verdad y lo aprueba (RF-50)', fila?.estado === 'aprobada' && v?.veredicto === 'aprobado' && v.gates.length === 10 && v.gates.every((g) => g.estado === 'paso'), `${fila?.estado} en ${Math.round((Date.now() - inicio) / 1000)} s, ${fila?.intentos} intento(s)${fila?.motivo ? `: ${fila.motivo}` : ''}`);
+exige('el Supervisor juzga las once reglas sobre el video de verdad y lo aprueba (RF-50)', fila?.estado === 'aprobada' && v?.veredicto === 'aprobado' && v.gates.length === 11 && v.gates.every((g) => g.estado === 'paso'), `${fila?.estado} en ${Math.round((Date.now() - inicio) / 1000)} s, ${fila?.intentos} intento(s)${fila?.motivo ? `: ${fila.motivo}` : ''}`);
 for (const g of v?.gates ?? []) console.log(`    ${g.estado === 'paso' ? '·' : '✗'} ${g.regla}: ${g.evidencia.slice(0, 160)}`);
 const resultado = fila?.resultado as { worktree?: string } | null | undefined;
 const paquete = join(t.volumen, resultado?.worktree ?? '');

@@ -4,10 +4,12 @@
  *
  *   POST /pide            un pedido (JSON) → los bytes (200) o por qué no salió (409, JSON)
  *   GET  /estado/<negocio> cómo está cada servicio para ese negocio
+ *   GET  /guardado/<negocio>/<servicio>/<pedido>  la huella de lo guardado de ese pedido (lo pregunta el Supervisor)
  */
 import { timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
+import type { IdExterno } from './fichas.js';
 import type { EstadoServicio, MediosExternos, PedidoExterno, Respuesta, TipoSalida } from './puerta.js';
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
@@ -52,6 +54,8 @@ export function atiendeMedios(medios: MediosExternos, secreto: string) {
     try {
       const est = /^\/estado\/([a-z0-9][a-z0-9-]{0,62})$/.exec(url.pathname);
       if (req.method === 'GET' && est) return json(res, 200, await medios.estado(est[1]!));
+      const gu = /^\/guardado\/([a-z0-9][a-z0-9-]{0,62})\/(elevenlabs|openai-imagenes|heygen)\/([0-9a-f]{64})$/.exec(url.pathname);
+      if (req.method === 'GET' && gu) return json(res, 200, { huella: await medios.guardado(gu[1]!, gu[2] as IdExterno, gu[3]!) });
       if (req.method !== 'POST' || url.pathname !== '/pide') return json(res, 404, { error: 'no existe' });
       const texto = await cuerpo(req);
       if (texto === null) return json(res, 413, { error: 'el pedido pesa demasiado' });
@@ -89,6 +93,12 @@ export function clienteMedios(o: { readonly base: string; readonly secreto: stri
       const r = await f(`${base}/estado/${inq}`, { headers: cab, signal: AbortSignal.timeout(10_000) });
       if (!r.ok) throw new Error(`el proceso de medios respondió ${r.status}`);
       return esquemaEstado.parse(await r.json()) as EstadoServicio[];
+    },
+    async guardado(inq, servicio, pedido) {
+      if (!SLUG.test(inq) || !/^[0-9a-f]{64}$/.test(pedido)) return null;
+      const r = await f(`${base}/guardado/${inq}/${servicio}/${pedido}`, { headers: cab, signal: AbortSignal.timeout(10_000) });
+      if (!r.ok) throw new Error(`el proceso de medios respondió ${r.status}`);
+      return z.object({ huella: z.string().regex(/^sha256:[0-9a-f]{64}$/).nullable() }).parse(await r.json()).huella;
     },
     async pide(p, senal): Promise<Respuesta> {
       const cuerpo = p.servicio === 'heygen'

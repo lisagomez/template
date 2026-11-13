@@ -90,6 +90,8 @@ export interface EstadoServicio {
 export interface MediosExternos {
   pide(p: PedidoExterno, senal?: AbortSignal): Promise<Respuesta>;
   estado(inquilino: string): Promise<readonly EstadoServicio[]>;
+  /** La huella (`sha256:…`) de lo que este negocio tiene guardado de ese pedido, o `null`: lo pregunta el Supervisor. */
+  guardado(inquilino: string, servicio: IdExterno, pedido: string): Promise<string | null>;
 }
 
 export interface OpcionesPuerta {
@@ -172,6 +174,11 @@ export function creaPuerta(o: OpcionesPuerta): MediosExternos {
       await o.cache.guarda(p.inquilino, p.servicio, huella, salida.bytes);
       await anota('ok', huella, salida.costeUsd, estimado);
       return { ok: true, bytes: salida.bytes, tipo: a.tipo, huella, deCache: false, aviso: avisoDe(ficha.nombre, g + (salida.costeUsd ?? estimado), t) };
+    },
+    async guardado(inquilino, servicio, pedido) {
+      if (!SLUG.test(inquilino) || !/^[0-9a-f]{64}$/.test(pedido)) return null;
+      const b = await o.cache.lee(inquilino, servicio, pedido);
+      return b ? `sha256:${sha(b)}` : null;
     },
     async estado(inquilino) {
       if (!SLUG.test(inquilino)) throw new Error('el negocio no tiene un identificador válido');

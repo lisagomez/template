@@ -15,7 +15,7 @@ import {
   transiciones, esc, type VerdadDelVideo,
 } from '../dist/index.js';
 import type { Chequeo } from '../../trio/dist/index.js';
-import { LOGO, material, temporal } from './_ayuda.ts';
+import { HUELLA_FOTO, LOGO, material, temporal } from './_ayuda.ts';
 
 const RAIZ = join(import.meta.dirname, '..');
 
@@ -66,7 +66,7 @@ function paquete(cambia: { guion?: unknown; composicion?: unknown; logo?: Uint8A
   }
   const expediente = new ExpedienteVideo(temporal('plano-video-expediente-'));
   const verdad: VerdadDelVideo = {
-    hechos, textos: [...m.textos.keys()], logo: `sha256:${createHash('sha256').update(LOGO).digest('hex')}`, prohibidas: ['barato'],
+    hechos, textos: [...m.textos.keys()], logo: `sha256:${createHash('sha256').update(LOGO).digest('hex')}`, imagenes: [HUELLA_FOTO], prohibidas: ['barato'],
     huellaVersion: `sha256:${'c'.repeat(64)}`, proporciones: ['9:16', '16:9'],
   };
   expediente.guarda('negocio', 'video-1', verdad);
@@ -82,7 +82,7 @@ const corre = async (nombre: string, ctx: Parameters<Chequeo>[0]) => CHEQUEOS_VI
 
 test('sin expediente no hay contra qué juzgar: el chequeo no es ejecutable, nunca pasado', async () => {
   const { ctx } = paquete();
-  for (const nombre of ['video_respaldo', 'video_logo', 'video_textos_de_la_version', 'video_borrador', 'video_destellos']) {
+  for (const nombre of ['video_respaldo', 'video_logo', 'video_imagenes', 'video_textos_de_la_version', 'video_borrador', 'video_destellos']) {
     const r = await corre(nombre, { ...ctx, taskId: 'otra-tarea' });
     assert.equal(r.noEjecutable, true, nombre);
   }
@@ -90,7 +90,7 @@ test('sin expediente no hay contra qué juzgar: el chequeo no es ejecutable, nun
 
 test('el paquete bien hecho pasa los chequeos que no miden el video', async () => {
   const { ctx } = paquete();
-  for (const nombre of ['video_respaldo', 'video_textos_de_la_version', 'video_logo', 'video_texto_quieto', 'video_borrador', 'video_cola']) {
+  for (const nombre of ['video_respaldo', 'video_textos_de_la_version', 'video_logo', 'video_imagenes', 'video_texto_quieto', 'video_borrador', 'video_cola']) {
     const r = await corre(nombre, ctx);
     assert.deepEqual(r.hallazgos, [], `${nombre}: ${r.evidencia}`);
     assert.ok(!r.noEjecutable, nombre);
@@ -106,6 +106,7 @@ test('una siembra por regla: cada una cae con su regla señalada', async () => {
     ['video_respaldo', { guion: frases({ hechos: ['v:no.existe'] }) }, /no existe/],
     ['video_textos_de_la_version', { composicion: { ...l.composicion, escenas: [{ ...l.composicion.escenas[0], elementos: [{ tipo: 'texto', ruta: 'otra.version.titular', estilo: 'titular', entrada: 'sube', retraso: 0 }] }, ...l.composicion.escenas.slice(1)] } }, /no es un texto de la versión/],
     ['video_logo', { logo: Uint8Array.from(LOGO, (b, i) => (i === 10 ? b ^ 1 : b)) }, /byte por byte/],
+    ['video_imagenes', { composicion: { ...l.composicion, escenas: l.composicion.escenas.map((e) => ({ ...e, elementos: e.elementos.map((x) => (x.tipo === 'imagen' ? { ...x, huella: `sha256:${'e'.repeat(64)}` } : x)) })) } }, /no es una foto del negocio ni una imagen generada/],
     ['video_texto_quieto', { composicion: { ...l.composicion, escenas: [{ ...l.composicion.escenas[0], duracion: 1.4, elementos: [{ tipo: 'texto', ruta: 'bloques.0.titular', estilo: 'titular', entrada: 'sube', retraso: 0.2 }] }, ...l.composicion.escenas.slice(1)] } }, /quieto menos de 1 s/],
     ['video_borrador', { borrador: false }, /no lleva su marca/],
     ['video_cola', { cola: { titulo: 'x'.repeat(101), descripcion: '' } }, /título/],

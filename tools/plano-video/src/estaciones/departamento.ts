@@ -18,6 +18,8 @@ export const esquemaVerdad = z.strictObject({
   hechos: z.array(z.strictObject({ id: z.string(), texto: z.string(), fuente: z.enum(['version', 'brief']) })),
   textos: z.array(z.string()),
   logo: z.string().regex(/^sha256:[0-9a-f]{64}$/).nullable(),
+  /** Las huellas de las fotos del negocio que puede llevar el video (fase 7b: lo demás tiene que ser generado). */
+  imagenes: z.array(z.string().regex(/^sha256:[0-9a-f]{64}$/)).default([]),
   prohibidas: z.array(z.string()),
   huellaVersion: z.string(),
   proporciones: z.array(z.string()),
@@ -48,7 +50,7 @@ export interface OpcionesDepartamentoVideo {
 
 export const CRITERIOS_VIDEO = [
   'cada frase del guion se apoya en un hecho de la versión aprobada o del brief confirmado',
-  'en pantalla solo salen textos de la versión, sus fotos, su logo tal cual y su acción',
+  'en pantalla solo salen textos de la versión, sus fotos (o la imagen generada por un servicio que el negocio encendió), su logo tal cual y su acción',
   'la voz dice el guion y cada frase empieza en el cuadro de su escena',
   'dura 30 segundos o menos, sin más de tres destellos en ningún segundo',
   'lleva la marca de borrador hasta que una persona lo apruebe',
@@ -71,6 +73,7 @@ export function departamentoVideo(o: OpcionesDepartamentoVideo): Departamento {
         hechos: hechosDe({ marca: m.material.marca, textos: m.material.textos, accion: m.material.accion, brief: m.brief }),
         textos: [...m.material.textos.keys()],
         logo: m.material.logo ? `sha256:${createHash('sha256').update(m.material.logo.bytes).digest('hex')}` : null,
+        imagenes: [...m.material.imagenes.keys()],
         prohibidas: [...m.voz.nuncaUsa],
         huellaVersion: e.data.huellaVersion,
         proporciones: e.data.proporciones,

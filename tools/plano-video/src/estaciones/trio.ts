@@ -5,6 +5,8 @@
  * con sus hallazgos hasta el tope de intentos y luego escala a una persona; una persona aprueba la huella exacta.
  *
  * En proceso porque el video ya pide un render de uno en uno y una voz de 1,3 GB: tres procesos no ganan nada aquí.
+ * Ninguno de los tres tiene llaves: los servicios externos (fase 7b) se piden al proceso de medios (`externos`), que es el
+ * único que las tiene; el Supervisor le pregunta por su lado si una imagen generada es la que guardó para ese negocio.
  */
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -48,7 +50,7 @@ export function trioDeVideo(o: OpcionesTrioVideo): TrioVideo {
   const libro = new LibroDeGasto(join(o.carpeta, 'gasto.jsonl'));
   const ejecutor = creaEjecutor({ motor: motorVideo({ ...o, voz: unaVoz }), volumen, datos: join(o.carpeta, 'ejecutor'), libro, topes: o.topes, departamentos: ['video'] });
   const reglas = cargaReglas(o.reglas ?? join(RAIZ_HERRAMIENTA, 'reglas'), { chequeos: new Set(Object.keys(CHEQUEOS_VIDEO)), exigidas: EXIGIDAS_VIDEO });
-  const supervisor = creaSupervisor({ reglas, chequeos: CHEQUEOS_VIDEO, volumen, referencia: () => ({ expediente, voz: unaVoz, ...(o.revisa ? { revisa: o.revisa } : {}) }) });
+  const supervisor = creaSupervisor({ reglas, chequeos: CHEQUEOS_VIDEO, volumen, referencia: () => ({ expediente, voz: unaVoz, ...(o.revisa ? { revisa: o.revisa } : {}), ...(o.externos ? { medios: o.externos } : {}) }) });
   const puertoE: PuertoEjecutor = { async encarga(t) { ejecutor.encola(t); }, async estado(i, t, n) { return ejecutor.estado(i, t, n); } };
   const puertoS: PuertoSupervisor = { async juzga(_i, r) { return supervisor.juzga(r); }, async huella(_i, w) { return supervisor.huella(w); } };
   const orquestador = creaOrquestador({

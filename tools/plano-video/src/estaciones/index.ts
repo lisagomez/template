@@ -6,3 +6,4 @@ export * from './cola.js';
 export * from './motor.js';
 export * from './departamento.js';
 export * from './trio.js';
+export * from './externos.js';

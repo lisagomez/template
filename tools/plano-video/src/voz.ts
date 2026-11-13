@@ -25,7 +25,8 @@ export interface Audio { readonly muestras: Float32Array; readonly hz: number }
 
 export interface MotorDeVoz {
   readonly id: string;
-  sintetiza(texto: string): Promise<Audio>;
+  /** `toma`: el número de intento de esa frase (una voz externa guarda cada toma por su huella). */
+  sintetiza(texto: string, toma?: number): Promise<Audio>;
   transcribe(a: Audio): Promise<string>;
 }
 
@@ -153,7 +154,7 @@ export async function grabaFrases(textos: readonly string[], motor: MotorDeVoz, 
   for (const [i, texto] of textos.entries()) {
     let ultima: FraseGrabada | null = null;
     for (let n = 1; n <= intentos; n++) {
-      const audio = recortaSilencio(await motor.sintetiza(texto));
+      const audio = recortaSilencio(await motor.sintetiza(texto, n));
       const oido = await motor.transcribe(audio);
       ultima = { texto, audio, segundos: audio.muestras.length / audio.hz, oido, comparacion: comparaConGuion(texto, oido), intentos: n };
       if (ultima.comparacion.dice) break;

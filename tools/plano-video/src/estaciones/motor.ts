@@ -3,7 +3,11 @@
  * carpeta de su tarea e intento, y deja escrito lo de cada una:
  *
  *   hechos.json · guion.json · rondas.json (las críticas) · voz.wav · momentos.json · verificacion.json ·
- *   composicion.json · <9x16|16x9>/video-…-borrador.mp4 · hoja-<9x16|16x9>.png · cola.json · miniatura-borrador.png
+ *   composicion.json · <9x16|16x9>/video-…-borrador.mp4 · hoja-<9x16|16x9>.png · cola.json · miniatura-borrador.png ·
+ *   externos.json (qué servicio externo se usó y, si no, por qué) · imagen-generada.png e indicacion-imagen.txt
+ *
+ * Con un servicio externo encendido para el negocio (fase 7b), la voz o la imagen se piden al proceso de medios; si no
+ * se puede, la estación se hace con lo local y queda dicho en `externos.json` y en las notas (RF-89).
  *
  * Las observaciones del Supervisor del intento anterior llegan al guionista como objeciones: se corrige y se regraba. Si
  * con su voz el guion no cabe (una frase de más de 10 s o más de 30 s en total), vuelve al guionista con eso, hasta dos
@@ -17,8 +21,10 @@ import { LISTA_PROPORCIONES, type Material, type Proporcion } from '../composici
 import { cuadroEn, hojaDeCuadros } from '../cuadros.js';
 import type { OpcionesRender } from '../render.js';
 import { rindeVideo, type PideVideo, type Video } from '../video.js';
-import { armaPista, grabaFrases, type MotorDeVoz } from '../voz.js';
+import type { MediosExternos } from '../externos/puerta.js';
+import { armaPista, type MotorDeVoz } from '../voz.js';
 import { colaDe } from './cola.js';
+import { estacionesExternas } from './externos.js';
 import { hechosDe, type Marcado } from './guion.js';
 import { laminasDe } from './laminas.js';
 import { guionCriticado, type Critico, type Guionista, type VozDeMarca } from './modelo.js';
@@ -55,6 +61,8 @@ export interface OpcionesMotorVideo {
   /** El render (pruebas: uno falso). */
   readonly rinde?: (composicion: unknown, material: Material, p: PideVideo) => Promise<Video>;
   readonly navegador?: OpcionesRender['navegador'];
+  /** El proceso de medios (el único con las llaves). Sin él, todo local. */
+  readonly externos?: MediosExternos;
 }
 
 const escribe = (dir: string, nombre: string, o: unknown) => writeFileSync(join(dir, nombre), `${JSON.stringify(o, null, 2)}\n`);
@@ -68,7 +76,8 @@ export function motorVideo(o: OpcionesMotorVideo): Motor {
       const { material, voz, brief } = await o.materialDe(e);
       const hechos = hechosDe({ marca: material.marca, textos: material.textos, accion: material.accion, brief });
       escribe(dir, 'hechos.json', hechos);
-      const motorVoz = o.voz();
+      const ext = estacionesExternas({ ...(o.externos ? { medios: o.externos } : {}), inquilino: e.inquilino, proporciones: e.proporciones, dir, material, hechos, local: o.voz() });
+      await ext.abre();
       let objeciones = [...tarea.observaciones, ...(e.otraIdea.length ? [`Otra idea: el tratamiento no puede ser ninguno de estos: ${e.otraIdea.map((x) => `«${x}»`).join('; ')}`] : [])];
       const rondas: unknown[] = [];
       for (let vuelta = 1; vuelta <= 3; vuelta++) {
@@ -77,9 +86,10 @@ export function motorVideo(o: OpcionesMotorVideo): Motor {
         rondas.push(...g.rondas.map((r) => ({ frases: r.guion.frases, critica: r.critica, observaciones: r.observaciones })));
         escribe(dir, 'rondas.json', rondas);
         if (!g.ok) throw new Error(g.motivo);
-        const grabadas = await grabaFrases(g.guion.frases.map((f) => f.texto), motorVoz);
+        const grabadas = await ext.graba(g.guion.frases.map((f) => f.texto));
         if (!grabadas.ok) throw new Error(grabadas.motivo);
-        const l = laminasDe(g.guion, grabadas.frases.map((f) => f.segundos), material);
+        const mat = await ext.imagenDe(g.guion);
+        const l = laminasDe(g.guion, grabadas.frases.map((f) => f.segundos), mat);
         if (!l.ok) {
           // No cabe: vuelve al guionista con eso. La voz no se acelera.
           objeciones = [l.motivo];
@@ -97,18 +107,19 @@ export function motorVideo(o: OpcionesMotorVideo): Motor {
         for (const p of e.proporciones) {
           const carpeta = join(dir, etiqueta(p));
           mkdirSync(carpeta, { recursive: true });
-          const v = await rinde(l.composicion, material, { proporcion: p, borrador: true, carpeta, voz: { wav: pista.wav, huella: pista.huella, segundos: pista.segundos }, ...(o.navegador ? { navegador: o.navegador } : {}) });
+          const v = await rinde(l.composicion, mat, { proporcion: p, borrador: true, carpeta, voz: { wav: pista.wav, huella: pista.huella, segundos: pista.segundos }, ...(o.navegador ? { navegador: o.navegador } : {}) });
           if (!v.ok) throw new Error(`el render en ${p} falló: ${v.motivo}`);
           videos[p] = v.archivo;
           await hojaDeCuadros(v.archivo, join(dir, `hoja-${etiqueta(p)}.png`));
         }
+        escribe(dir, 'externos.json', ext.informe());
         const cola = colaDe(material.marca, g.guion, hechos, l.inicios);
         escribe(dir, 'cola.json', cola);
         const primero = videos[e.proporciones[0]!]!;
         await cuadroEn(primero, cola.segundoMiniatura, join(dir, 'miniatura-borrador.png'));
         return {
-          artefactos: { guionista: o.guionista.nombre, critico: o.critico.nombre, voz: motorVoz.id, duracion, huellaVoz: pista.huella, rondas: rondas.length, proporciones: e.proporciones },
-          notas: `${g.guion.frases.length} frases, ${duracion.toFixed(2)} s, ${e.proporciones.join(' y ')}, tras ${rondas.length} ronda(s) de crítica`,
+          artefactos: { guionista: o.guionista.nombre, critico: o.critico.nombre, voz: ext.vozId(), duracion, huellaVoz: pista.huella, rondas: rondas.length, proporciones: e.proporciones, externos: ext.informe().usos.map((u) => ({ servicio: u.servicio, usado: u.usado, motivo: u.motivo })) },
+          notas: [`${g.guion.frases.length} frases, ${duracion.toFixed(2)} s, ${e.proporciones.join(' y ')}, tras ${rondas.length} ronda(s) de crítica`, ...ext.notas()].join('. '),
         };
       }
       throw new Error(`el guion no cupo en el video tras tres vueltas: ${objeciones.join(' · ')}`);
