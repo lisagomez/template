@@ -27,6 +27,8 @@ export interface Compilado {
   readonly archivos: ReadonlyMap<string, Uint8Array>;
   readonly duracion: number;
   readonly proporcion: Proporcion;
+  /** La huella de la voz del guion que lleva (`assets/voz.wav`), o `null` si va sin voz. */
+  readonly voz: string | null;
 }
 export type ResultadoCompila = { readonly ok: true; readonly compilado: Compilado } | { readonly ok: false; readonly motivo: string };
 
@@ -129,7 +131,11 @@ function fuentesDe(m: Material, archivos: Map<string, Uint8Array>): Paso {
   return { ok: true, html: reglas.join('\n') };
 }
 
-export interface OpcionesCompila { readonly proporcion: Proporcion; readonly borrador: boolean }
+/** La voz del guion (RF-72): una pista WAV del largo del video, con su huella. */
+export interface VozCompila { readonly wav: Uint8Array; readonly huella: string; readonly segundos: number }
+export const RUTA_VOZ = 'assets/voz.wav';
+
+export interface OpcionesCompila { readonly proporcion: Proporcion; readonly borrador: boolean; readonly voz?: VozCompila }
 
 /** Compila una composición (todavía sin validar) con su material. Lo que no cabe en el contrato no compila y dice por qué. */
 export function compila(entrada: unknown, m: Material, o: OpcionesCompila): ResultadoCompila {
@@ -152,10 +158,13 @@ export function compila(entrada: unknown, m: Material, o: OpcionesCompila): Resu
     inicio = Math.round((inicio + s.duracion) * FPS) / FPS;
   }
   const duracion = duracionDe(c.data);
+  if (o.voz && Math.abs(o.voz.segundos - duracion) > 1 / FPS) return { ok: false, motivo: `la voz dura ${o.voz.segundos.toFixed(2)} s y el video ${duracion.toFixed(2)} s: la pista va del largo del video` };
+  if (o.voz) archivos.set(RUTA_VOZ, o.voz.wav);
+  const voz = o.voz ? `<audio id="voz" class="clip" data-start="0" data-duration="${n(duracion)}" data-track-index="0" src="${RUTA_VOZ}"></audio>` : '';
   const { ancho, alto } = PROPORCIONES[o.proporcion];
   const borrador = o.borrador ? `<div id="borrador" class="clip borrador" data-start="0" data-duration="${n(duracion)}">${esc(ROTULO_BORRADOR)}</div>` : '';
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(m.marca)}</title><style>${estilo(m, o.proporcion, fuentes.html)}</style></head><body>`
     + `<div id="root" data-composition-id="root" data-width="${ancho}" data-height="${alto}" data-duration="${n(duracion)}" data-fps="${FPS}" data-no-timeline>`
-    + `${escenas.join('')}${borrador}</div></body></html>\n`;
-  return { ok: true, compilado: { html, archivos, duracion, proporcion: o.proporcion } };
+    + `${escenas.join('')}${borrador}${voz}</div></body></html>\n`;
+  return { ok: true, compilado: { html, archivos, duracion, proporcion: o.proporcion, voz: o.voz?.huella ?? null } };
 }

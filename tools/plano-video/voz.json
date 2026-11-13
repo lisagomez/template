@@ -1,0 +1,25 @@
+{
+  "nota": "La voz local de los videos (spec 016, RF-72 y RF-78): el runtime, la voz que habla y el transcriptor que la verifica, fijados por huella como en el dictado (tools/dictado/src/node/pesos.ts). Cambiar uno es un CDC: se edita aquí con su huella nueva.",
+  "runtime": {
+    "paquetes": {
+      "sherpa-onnx-node": "1.13.8",
+      "sherpa-onnx-linux-x64": "1.13.8"
+    },
+    "licencia": "Apache-2.0"
+  },
+  "voz": {
+    "carpeta": "vits-piper-es_MX-claude-high",
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-es_MX-claude-high.tar.bz2",
+    "huella": "sha256:ec33fb689c248fe64810aab564cba97babf0f506672cfd404928d46e751a4721",
+    "mb": 79,
+    "licencia": "Su ficha (MODEL_CARD) dice: datos de HirCoir/Piper-TTS-Spanish, licencia apache-2.0. Se confirma antes de usarla con un cliente real (duda abierta de la spec)."
+  },
+  "transcriptor": {
+    "carpeta": "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
+    "huella": "sha256:1495e91b59d7fc53ddca91f3431758ec99f8fa253fdb0e1e851be0f72b14b0f9",
+    "mb": 465,
+    "licencia": "CC-BY-4.0 (NVIDIA)",
+    "nota": "El release de sherpa-onnx reemplazó este archivo el 2026-11-07 con el mismo nombre (antes sha256:5793d0fd397c…, 640 MB, la huella que fija el dictado). Se fijó de nuevo el 2026-11-13 con el digest que publica GitHub para el archivo actual; entra a la propuesta de CDC de la fase 7."
+  }
+}

@@ -549,6 +549,37 @@ en un segundo no llega a revisión; un texto de otra versión en la composición
 destellos y la medición de sincronía se calibran con clips sintéticos de valor conocido. **Propuesta de CDC** del agente,
 su clase de ruteo y las reglas de video, firmada antes de cerrar.
 
+**Lo que se vio al entrar** (2026-11-13):
+- **El trío ya es la lámina.** El Orquestador reparte y no ejecuta (quien reparte); el Ejecutor trabaja una tarea por vez
+  en su directorio por inquilino, tarea e intento (un agente por video, con su carpeta); el Supervisor juzga de cero sin
+  creerle al Ejecutor; un rechazo vuelve con sus hallazgos hasta el tope y luego escala (se corrige y se regraba); y una
+  persona aprueba la huella exacta (tu sí). El video es un departamento más del trío.
+- **El Supervisor del trío no tiene runner `modelo`** (una regla así no puede estar activa). El crítico fresco va como
+  estación del motor, entre el guion y la voz, como en la lámina: otra llamada al modelo que solo ve los hechos y el
+  guion. El Supervisor queda con reglas en código.
+- **La voz y el transcriptor locales no están en esta máquina.** El dictado los fija por URL y huella: Piper es_MX
+  «claude» high (79 MB), Parakeet TDT 0.6B v3 int8 (640 MB, CC-BY-4.0) y `sherpa-onnx-node` 1.13.8.
+- HyperFrames mezcla el audio de un `<audio>` del proyecto sin red (evidencia de la fase 6: una pista).
+- El estudio de pymes ya revisa formato, zona segura y recursos de fuera de una escena: se toman sus ideas.
+
+**Subtareas** (al entrar a la fase, 2026-11-13):
+- [ ] La voz local fijada en `voz.json` (runtime, voz y transcriptor por huella) y bajada una vez.
+- [ ] Estación de voz: frase a frase, cada una en el cuadro de su escena (`momentos.json`), y verificada transcribiéndola
+      (calibrada con una palabra cambiada).
+- [ ] El render con la voz: la revisión admite solo la voz del guion, por su huella; el video sale con una pista y es esa.
+- [ ] Hechos (de la versión y el brief), guion con respaldo por frase y tratamiento; por plantillas sin modelo y por
+      modelo (clase `guion-de-video`).
+- [ ] Crítico fresco (clase `critica-de-guion`): solo ve hechos y guion; hasta tres rondas.
+- [ ] Láminas: la composición sale del guion (una escena por frase; en pantalla, solo textos de la versión).
+- [ ] Cola de entrega: título, descripción y miniatura.
+- [ ] El motor del trío (un agente por video) y el departamento de video (quien reparte no escribe).
+- [ ] Supervisor de video (`reglas/video.json`), una siembra por regla.
+- [ ] Guardar y aprobar (`lp_video`): el final sin marca comparado con el borrador, POR CONFIRMAR bloquea, versión
+      cambiada deja el video desactualizado, «otra idea» conserva el anterior, el guion se aprueba con el video.
+- [ ] La pantalla: pedir el video, verlo con su hoja de cuadros y su guion, aprobarlo.
+- [ ] Propuesta de CDC (estaciones, prompts, ruteo y reglas de video) y revisión del C3 del render con la voz.
+- [ ] `npm run validate` (por partes si la máquina no da).
+
 ### Fase 7b: Servicios externos por cliente — C4 y AISIA
 **Objetivo**: con el permiso de cada cliente, servicio por servicio y apagado por defecto: la voz con ElevenLabs (su
 adaptador ya existe, apagado, en el dictado), en cámara un clip de alguien del cliente o un avatar de HeyGen, y láminas

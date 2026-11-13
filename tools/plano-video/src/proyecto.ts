@@ -5,9 +5,10 @@
  * de audio o video (RF-72: el único sonido de un video es la voz de su guion, que pone su estación (RF-72)). El compilador no produce nada de eso; si algo lo trae, el
  * render no corre y dice qué encontró. Debajo queda el aislamiento de red del render, por si algo se escapara.
  */
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative } from 'node:path';
-import type { Compilado } from './compila.js';
+import { RUTA_VOZ, type Compilado } from './compila.js';
 
 export function escribeProyecto(dir: string, c: Compilado): void {
   mkdirSync(dir, { recursive: true });
@@ -34,14 +35,28 @@ function archivosDe(dir: string): string[] {
   });
 }
 
-/** Por qué este proyecto no se rinde, o `null` si solo pide lo suyo. */
-export function revisaProyecto(dir: string): string | null {
+/** La única etiqueta de sonido que se admite: la voz del guion, como la escribe `compila`. */
+const ETIQUETA_VOZ = new RegExp(`<audio id="voz" class="clip" data-start="0" data-duration="[0-9.]+" data-track-index="0" src="${RUTA_VOZ}"></audio>`, 'g');
+
+/**
+ * Por qué este proyecto no se rinde, o `null` si solo pide lo suyo. Con `voz` (su huella), admite exactamente esa pista en
+ * `assets/voz.wav` y su etiqueta; cualquier otro sonido se rechaza.
+ */
+export function revisaProyecto(dir: string, o: { readonly voz?: string | null } = {}): string | null {
   for (const archivo of archivosDe(dir)) {
     const rel = relative(dir, archivo);
     if (rel === '.env' || rel.endsWith('/.env')) return `el proyecto trae un .env (${rel})`;
+    if (o.voz && rel === RUTA_VOZ) {
+      const huella = `sha256:${createHash('sha256').update(readFileSync(archivo)).digest('hex')}`;
+      if (huella !== o.voz) return `${rel} no es la voz del guion: su huella no es la grabada`;
+      continue;
+    }
     if (MEDIOS.has(extname(archivo).toLowerCase())) return `${rel} es audio o video: el único sonido de un video es la voz de su guion, que pone su estación (RF-72)`;
     if (!TEXTOS.has(extname(archivo).toLowerCase())) continue;
-    const texto = readFileSync(archivo, 'utf8');
+    const leido = readFileSync(archivo, 'utf8');
+    const etiquetas = o.voz && rel === 'index.html' ? (leido.match(ETIQUETA_VOZ) ?? []).length : 0;
+    if (o.voz && rel === 'index.html' && etiquetas !== 1) return `index.html tiene que llevar la voz del guion una vez, y la lleva ${etiquetas}`;
+    const texto = etiquetas ? leido.replace(ETIQUETA_VOZ, '') : leido;
     const prohibido = PROHIBIDO.exec(texto);
     if (prohibido) return `${rel} pide algo de fuera o que corre en el navegador: «${prohibido[0]}»`;
     const suena = SONIDO.exec(texto);
