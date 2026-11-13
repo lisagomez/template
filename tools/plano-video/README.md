@@ -20,8 +20,9 @@ versión, en 9:16 y en 16:9, rendido **en la máquina**, sin red y sin llaves.
 - **El render** (`render.ts`) corre HyperFrames 0.9.34 (fijado exacto en la raíz) dentro de
   `unshare -rn --pid --fork --kill-child`: red propia con solo `lo`, procesos propios. El entorno es nuevo (ni una llave
   del proceso) con la telemetría, la búsqueda de actualizaciones y la carga de `.env` apagadas, y el navegador es el
-  fijado en `navegador.json`, comprobado por su huella antes de cada render. Con tiempo máximo: al pasarse se mata todo
-  el espacio de procesos y no queda video. De uno en uno.
+  fijado en `navegador.json`, comprobado por su huella antes de cada render. Con tiempo máximo (`TIEMPO_MAXIMO_MS`,
+  180 s: se puede pedir menos, nunca más): al pasarse se mata todo el espacio de procesos y no queda video. De uno en uno.
+  De HyperFrames solo se usa `render`: ni su nube, ni publicar, ni su registro, ni `capture`.
 - **La marca de borrador** es una franja fija arriba (`ZONA_BORRADOR`); la página se compone igual sin ella.
 - **Ver sin ver entero** (`cuadros.ts`): la huella de cada cuadro (`framemd5`), la hoja de doce cuadros de principio a
   fin, la medida del video y la comparación del borrador con el final fuera de la franja (PSNR por cuadro, umbral 50 dB).
@@ -67,8 +68,12 @@ npm run build
 ```ts
 import { composicionBase, rindeVideo } from '@tu-scope/plano-video';
 const c = composicionBase(material, { titular: 'bloques.0.titular', apoyo: 'bloques.0.bajada', imagen: huella });
-const v = await rindeVideo(c, material, { proporcion: '9:16', borrador: true, carpeta, tiempoMaximoMs: 180_000 });
+const v = await rindeVideo(c, material, { proporcion: '9:16', borrador: true, carpeta }); // hasta 180 s
 ```
+
+Lo que este render puede hacer lo fija su C3 (`docs/goals/plano-c3-render.md`, firmado el 2026-11-13): solo el comando
+`render` de HyperFrames, 180 s como máximo por video y, antes de rendir composiciones de un cliente real, un espacio de
+archivos propio para el render.
 
 ## Pruebas
 

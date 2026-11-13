@@ -11,7 +11,7 @@ import type { AddressInfo } from 'node:net';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { join } from 'node:path';
-import { comandoAislado, compruebaNavegador, entornoDelRender, rinde, sha256DeArchivo, type NavegadorFijado } from '../dist/index.js';
+import { comandoAislado, compruebaNavegador, entornoDelRender, rinde, sha256DeArchivo, TIEMPO_MAXIMO_MS, tiempoDelRender, type NavegadorFijado } from '../dist/index.js';
 import { temporal } from './_ayuda.ts';
 
 /** Un navegador falso con su `navegador.json`: lo que se comprueba es la huella, no el programa. */
@@ -52,6 +52,13 @@ test('el navegador se comprueba por su huella: sin él o con otro, no se rinde',
   assert.ok(!falta.ok && /falta el navegador/.test(falta.motivo));
   const r = await rinde({ proyecto: temporal(), salida: join(temporal(), 'v.mp4'), tiempoMaximoMs: 5000, cli: cliFalso('process.exit(0)'), navegador: { fijado: { ...n.fijado, huella: `sha256:${'0'.repeat(64)}` }, raiz: n.raiz } });
   assert.ok(!r.ok && /no es el fijado/.test(r.motivo));
+});
+
+test('el tiempo de un render no pasa del máximo firmado (180 s): se puede pedir menos, nunca más', () => {
+  assert.equal(TIEMPO_MAXIMO_MS, 180_000);
+  assert.equal(tiempoDelRender(), 180_000);
+  assert.equal(tiempoDelRender(5000), 5000);
+  assert.equal(tiempoDelRender(10 * 60_000), 180_000);
 });
 
 test('un render que se pasa de tiempo se corta entero y no deja video; uno que falla dice por qué', async () => {

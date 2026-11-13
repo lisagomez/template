@@ -1,7 +1,11 @@
-# Propuesta de C3: el render local de los videos de Plano
+# Modelo de amenazas (C3) — El render local de los videos de Plano
 
-> Redactada por el agente el 2026-11-12, en la fase 6 del PRP-015 (Plano), rama `landing/plano-spec`. Va **fuera** del
-> registro: al firmar, el laboratorio la pasa a `docs/goals/plano-c3-render.md` con su firma y este archivo se borra.
+> Fecha: 2026-11-12 · Estado: **con la firma del laboratorio (2026-11-13)**; el render, **construido en el laboratorio**
+> en la fase 6 del PRP-015 · Revisión: antes de rendir composiciones de un cliente real (con la decisión 2 construida),
+> al entrar el agente que escribe las composiciones (fase 7), al subir de versión HyperFrames o el navegador, o tras un
+> incidente.
+>
+> **aprobación humana ☑** · **Aprobado por**: lisagomez
 >
 > Control **C3**, sobre la plantilla `.claude/gobernanza/plantillas/modelo-amenazas.md`. Hermanos: el C3 de la subida de
 > imágenes (`docs/goals/plano-c3-subida.md`, firmado el 2026-11-12) y la AISIA del flujo agent-first
@@ -57,9 +61,11 @@ lo traiga. `npm audit` le marca un aviso moderado por su `undici` 7.25.0 fijado 
 - un render que falla no toca la página ni su versión;
 - entregar un video lo decide una persona (fase 7).
 
-## Decisiones que pide la firma
+## Lo que se decidió al firmar
 
-Cada una con la recomendación del agente. Cambiar una después pide revisar este documento.
+Se firmó con las tres recomendaciones del agente, tal cual. Cambiar una después pide revisar este documento. La 1 y la 3
+ya están en el código (`render.ts`: solo se llama a `render`; `TIEMPO_MAXIMO_MS` = 180 s, que se puede pedir menos y
+nunca más). La 2 se construye **antes de rendir composiciones de un cliente real**; en el laboratorio no hace falta.
 
 1. **Lo que pide HyperFrames y no se usa.** *Recomendación: no usar nunca sus comandos de nube, publicación, registro ni
    `capture` (que sí sube por las carpetas buscando un `.env`); si algún día hace falta uno, es un CDC.*
@@ -68,4 +74,4 @@ Cada una con la recomendación del agente. Cambiar una después pide revisar est
    HyperFrames), como la decodificación aparte del C3 de la subida.*
 3. **El tiempo máximo.** *Recomendación: 180 s por video de hasta 30 s; se ajusta con lo que midan los renders reales.*
 
-Firmada por: ____________  Rol: ____________  Fecha: ____________
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-13

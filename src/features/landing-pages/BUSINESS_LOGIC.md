@@ -199,7 +199,10 @@ Ya medido en laboratorio, con marcas ficticias y Turno 25:
 > **firmada por el laboratorio el 2026-11-12** (lisagomez), decisión «Mitigar». No cubre el video, las imágenes con
 > personas ni los agentes de fuera: cada uno, su evaluación. La subida de fotos lleva su C3: `docs/goals/plano-c3-subida.md`,
 > **firmado el 2026-11-12** (lisagomez) con tres decisiones que se construyen antes de que suba fotos una persona de un
-> cliente real: decodificar en un proceso sin red ni secretos, retirar una foto y topes de subida.
+> cliente real: decodificar en un proceso sin red ni secretos, retirar una foto y topes de subida. El render local de
+> los videos lleva el suyo: `docs/goals/plano-c3-render.md`, **firmado el 2026-11-13** (lisagomez): sin red ni llaves,
+> solo el comando `render` de HyperFrames, 180 s por video y, antes de composiciones de un cliente real, un espacio de
+> archivos propio para el render.
 
 | Punto | Respuesta |
 |---|---|

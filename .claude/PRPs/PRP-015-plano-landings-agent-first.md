@@ -501,8 +501,11 @@ la máquina: 8.0.1. `unshare -rn` funciona.
       con la misma huella por cuadro, una salida a la red que no llega (con un servidor testigo), el logo idéntico y un
       render cortado que no toca la página. `evidencia/render-navegador.ts`: 21 de 21 el 2026-11-12 (240 de 240 cuadros
       iguales en 9:16 y en 16:9; un render de 8 s tarda unos 20 s).
-- [x] C3 del render local, redactado fuera del registro para la firma del laboratorio (`docs/goals/plano-propuestas/c3-render.md`).
-- [ ] **Firma del C3 del render** (TAR-23), con sus tres decisiones.
+- [x] C3 del render local, redactado fuera del registro y, firmado, en `docs/goals/plano-c3-render.md`.
+- [x] **Firma del C3 del render** (TAR-23): lisagomez (responsable del proyecto), 2026-11-13, con las tres
+      recomendaciones tal cual. En el código desde la firma: de HyperFrames solo `render`, y `TIEMPO_MAXIMO_MS` (180 s,
+      se puede pedir menos y nunca más, con su prueba). Queda por construir **antes de rendir composiciones de un
+      cliente real**: el render en un espacio de archivos propio (solo el proyecto, el navegador y lo que lee HyperFrames).
 - [ ] `npm run validate` completo.
 
 **Distinto de lo planeado, a propósito:**

@@ -62,7 +62,9 @@
       telemetría apagada y render sin red. Prueba: un intento de salir falla a la vista.
 - [x] **TAR-21 · 9:16 y 16:9, marca de borrador, hoja de cuadros y logo como archivo.**
 - [x] **TAR-22 · Determinismo**: dos renders de la misma composición, misma huella por cuadro. Falla con motivo.
-- [ ] **TAR-23 · C3 del render local**, redactado (2026-11-12) y firmado.
+- [x] **TAR-23 · C3 del render local**, redactado el 2026-11-12 y firmado por el laboratorio el 2026-11-13
+      (`docs/goals/plano-c3-render.md`): solo `render` de HyperFrames y 180 s por video, ya en el código; un espacio de
+      archivos propio para el render, antes de composiciones de un cliente real.
 
 ## Fase 7 — Agente de video y su Supervisor (CDC)
 

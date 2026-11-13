@@ -19,7 +19,16 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { compruebaNavegador, leeNavegadorFijado, RAIZ_HERRAMIENTA, type NavegadorFijado } from './navegador.js';
 
-/** El CLI de HyperFrames instalado (fijado exacto en la raíz del repo). */
+/**
+ * El tiempo máximo de un render: 180 s por un video de hasta 30 s (decisión 3 del C3 del render, firmado el 2026-11-13).
+ * Se puede pedir menos, nunca más; se ajusta con lo que midan los renders reales, revisando el C3.
+ */
+export const TIEMPO_MAXIMO_MS = 180_000;
+
+/** El tiempo que se le da a un render: el pedido, sin pasar del máximo firmado. */
+export const tiempoDelRender = (pedido?: number): number => Math.min(pedido ?? TIEMPO_MAXIMO_MS, TIEMPO_MAXIMO_MS);
+
+/** El CLI de HyperFrames instalado (fijado exacto en la raíz del repo). Solo se usa su `render` (decisión 1 del C3). */
 export const CLI_HYPERFRAMES = join(dirname(createRequire(import.meta.url).resolve('hyperframes/package.json')), 'bin', 'hyperframes.mjs');
 
 /** El entorno completo del render: nada se hereda del proceso. */
@@ -41,7 +50,8 @@ export interface OpcionesRender {
   /** La carpeta con `index.html`, ya revisada. */
   readonly proyecto: string;
   readonly salida: string;
-  readonly tiempoMaximoMs: number;
+  /** Sin pasar de `TIEMPO_MAXIMO_MS`; sin él, ese máximo. */
+  readonly tiempoMaximoMs?: number;
   readonly calidad?: 'draft' | 'standard';
   /** Otro programa en lugar del CLI de HyperFrames (pruebas). Recibe los mismos argumentos. */
   readonly cli?: string;
@@ -67,6 +77,7 @@ async function ejecuta(o: OpcionesRender): Promise<ResultadoRender> {
   const args = [o.cli ?? CLI_HYPERFRAMES, 'render', '-o', o.salida, '--quality', o.calidad ?? 'standard', '--fps', '30', '--workers', '1', '--no-browser-gpu', '--strict'];
   const c = comandoAislado([process.execPath, ...args]);
   const inicio = Date.now();
+  const tiempo = tiempoDelRender(o.tiempoMaximoMs);
   return new Promise<ResultadoRender>((listo) => {
     let salida = '';
     let cortado = false;
@@ -79,13 +90,13 @@ async function ejecuta(o: OpcionesRender): Promise<ResultadoRender> {
     const reloj = setTimeout(() => {
       cortado = true;
       try { process.kill(-hijo.pid!, 'SIGKILL'); } catch { /* ya terminó */ }
-    }, o.tiempoMaximoMs);
+    }, tiempo);
     hijo.on('error', (e) => { clearTimeout(reloj); listo({ ok: false, motivo: `no se pudo aislar el render: ${e.message}` }); });
     hijo.on('close', (codigo) => {
       clearTimeout(reloj);
       const ms = Date.now() - inicio;
       if (cortado || codigo !== 0) rmSync(o.salida, { force: true });
-      if (cortado) listo({ ok: false, motivo: `el render pasó de ${Math.round(o.tiempoMaximoMs / 1000)} s y se cortó; no quedó video y la página no cambió` });
+      if (cortado) listo({ ok: false, motivo: `el render pasó de ${Math.round(tiempo / 1000)} s y se cortó; no quedó video y la página no cambió` });
       else if (codigo !== 0) listo({ ok: false, motivo: `el render falló (salida ${codigo ?? 'sin código'}): ${ultimas(salida) || 'sin detalle'}` });
       else if (!existsSync(o.salida)) listo({ ok: false, motivo: 'el render terminó sin dejar el video' });
       else listo({ ok: true, archivo: o.salida, ms });

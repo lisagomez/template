@@ -16,7 +16,8 @@ export interface PideVideo {
   readonly borrador: boolean;
   /** Una carpeta nueva o vacía: ahí quedan el proyecto y el video. */
   readonly carpeta: string;
-  readonly tiempoMaximoMs: number;
+  /** Sin pasar de `TIEMPO_MAXIMO_MS` (180 s); sin él, ese máximo. */
+  readonly tiempoMaximoMs?: number;
   readonly calidad?: OpcionesRender['calidad'];
   readonly navegador?: OpcionesRender['navegador'];
 }
@@ -35,7 +36,7 @@ export async function rindeVideo(composicion: unknown, material: Material, p: Pi
   const revision = revisaProyecto(proyecto);
   if (revision) return { ok: false, motivo: revision };
   const archivo = join(p.carpeta, `video-${p.proporcion.replace(':', 'x')}${p.borrador ? '-borrador' : ''}.mp4`);
-  const r = await rinde({ proyecto, salida: archivo, tiempoMaximoMs: p.tiempoMaximoMs, ...(p.calidad ? { calidad: p.calidad } : {}), ...(p.navegador ? { navegador: p.navegador } : {}) });
+  const r = await rinde({ proyecto, salida: archivo, ...(p.tiempoMaximoMs ? { tiempoMaximoMs: p.tiempoMaximoMs } : {}), ...(p.calidad ? { calidad: p.calidad } : {}), ...(p.navegador ? { navegador: p.navegador } : {}) });
   if (!r.ok) return r;
   return { ok: true, archivo, proyecto, medida: await mide(archivo), huellas: await huellasDeCuadros(archivo), ms: r.ms };
 }
