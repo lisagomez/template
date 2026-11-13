@@ -643,10 +643,16 @@ llaves y el trío del video corre en ella; las llaves de los tres servicios nece
 - [x] Quién enciende, apaga y fija el tope: archivo, Supabase (`20261113200000_lp_plano_servicios.sql`, rol `lp_medios`,
       siete siembras), rutas de la galería y de la app, y «Servicios externos del video» en el panel «Video».
 - [x] De punta a punta: `evidencia/trio-externos-navegador.ts` 7 de 7 (doce reglas en verde con los tres servicios
-      simulados en la máquina; el mismo encargo otra vez, cero llamadas).
+      simulados en la máquina; el mismo encargo otra vez, cero llamadas); 8 de 8 desde el aviso de contenido sintético.
 - [x] Propuestas fuera de la bitácora: AISIA de los servicios externos (con la salida del perímetro de cada uno), C3 del
       proceso de medios, revisión 2 del C3 del render y CDC de lo que se les manda.
-- [ ] **Firmas** de las cuatro propuestas (TAR-41) y, con la AISIA, el aviso de contenido sintético (su decisión 1).
+- [x] **Firmas** de las cuatro propuestas (TAR-41), el 2026-11-13, con las recomendaciones tal cual: la AISIA
+      (`docs/goals/plano-aisia-servicios-externos.md`), el C3 del proceso de medios
+      (`docs/goals/plano-c3-servicios-externos.md`), la revisión 2 del C3 del render y el CDC en la bitácora.
+- [x] El aviso de contenido sintético (decisión 1 de la AISIA): la descripción para subirlo termina con «La voz de este
+      video se generó con IA» o, con avatar, «La voz y el presentador de este video se generaron con IA», sin cortarse
+      nunca; y «Para subirlo» recuerda marcar la declaración de contenido generado con IA de la red. Prueba en la suite
+      del video (48 de 48) y en la de punta a punta.
 - [x] `npm run validate` por partes sobre `89072ef`: 37/37 gates en verde; `prueba:tools`, 24 suites y 2 991 pruebas
       (soporte-sap sola y las demás en dos tramos, en primer plano).
 

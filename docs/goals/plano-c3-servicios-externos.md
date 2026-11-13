@@ -1,10 +1,15 @@
-# Propuesta de modelo de amenazas (C3) — El proceso de medios y los servicios externos del video (fase 7b)
+# Modelo de amenazas (C3) — El proceso de medios y los servicios externos del video
 
-> Redactada por el agente el 2026-11-13, en la fase 7b del PRP-015, rama `landing/plano-spec`. Control **C3**, sobre
-> `.claude/gobernanza/plantillas/modelo-amenazas.md`. Al firmar, el laboratorio la pasa a
-> `docs/goals/plano-c3-servicios-externos.md` y este archivo se borra. Hermanos: el C3 de la subida
-> (`docs/goals/plano-c3-subida.md`) y el del render (`docs/goals/plano-c3-render.md`, con su revisión 2 propuesta aquí
-> mismo). La AISIA de los mismos servicios cubre el daño sin atacante.
+> Fecha: 2026-11-13 · Estado: **con la firma del laboratorio (2026-11-13)**; el proceso de medios, **construido en el
+> laboratorio** en la fase 7b del PRP-015 · Revisión: antes de encender un servicio para un cliente real (con la
+> decisión 2 construida), al sumar un servicio o cambiar de proveedor, al dejar entrar el clip de una persona del
+> cliente (su propio C3 de subida de video), o tras un incidente.
+>
+> **aprobación humana ☑** · **Aprobado por**: lisagomez
+>
+> Control **C3**, sobre la plantilla `.claude/gobernanza/plantillas/modelo-amenazas.md`. Hermanos: el C3 de la subida
+> (`docs/goals/plano-c3-subida.md`) y el del render (`docs/goals/plano-c3-render.md`, con su revisión 2, firmada el mismo
+> día). La AISIA de los mismos servicios (`docs/goals/plano-aisia-servicios-externos.md`) cubre el daño sin atacante.
 >
 > **Qué abre la firma**: levantar el proceso de medios en el laboratorio (`--medios`) con llaves del laboratorio.
 
@@ -35,12 +40,11 @@ caché por huella → tope del mes → llamada → bitácora (sin contenido ni l
 | S-8 | **Encender sin permiso** (editar el registro) | En Supabase, disparador y RLS (siete siembras); en archivo, `.externos.json` con permisos 0600 y la misma regla en código. El proceso de medios solo lee, con su rol `lp_medios` sin acceso a tablas | En el laboratorio, el usuario de la máquina puede editar el archivo |
 | S-9 | **Un servicio caído o lento** | Plazos por llamada (60 s; 120 s la imagen; 15 min HeyGen), y al fallar, lo local y se dice | — |
 
-## Lo que decide el laboratorio al firmar
+## Lo que decidió el laboratorio al firmar (las tres recomendaciones del agente, tal cual)
 
-1. **Levantar el proceso de medios en el laboratorio**, solo con `--medios` y nunca por defecto. *Recomendación: sí.*
-2. **El registro y la bitácora en archivo.** Hoy el proceso de medios lee `.externos.json` y anota su gasto en
-   `<datos>/medios/`. *Recomendación: así en el laboratorio; antes de un cliente real, que lea de la base con su rol
-   `lp_medios` y que la bitácora del gasto viva en el servidor con su respaldo.*
-3. **Sin confirmación por llamada.** *Recomendación: el tope es la guarda; cada video lo aprueba una persona.*
+1. **El proceso de medios se levanta solo con `--medios`**, nunca por defecto.
+2. **El registro y la bitácora en archivo, en el laboratorio.** Antes de un cliente real, el proceso de medios lee de la
+   base con su rol `lp_medios` y la bitácora del gasto vive en el servidor con su respaldo.
+3. **Sin confirmación por llamada**: el tope es la guarda, y cada video lo aprueba una persona.
 
-Firmada por: ____________  Rol: ____________  Fecha: ____________
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-13

@@ -101,7 +101,8 @@ video, hechos, guion, crítico, voz, láminas, en cámara, render por turno y co
       (2026-11-13); el clip subido por el negocio queda pendiente de su C3 de subida de video.
 - [x] **TAR-40 · Láminas con el generador de imágenes de OpenAI**, desde los hechos, guardadas por huella y juzgadas
       por el mismo Supervisor.
-- [ ] **TAR-41 · C4 de cada servicio y AISIA de los medios sintéticos**, firmados antes de encender cada uno.
+- [x] **TAR-41 · C4 de cada servicio y AISIA de los medios sintéticos**, firmados antes de encender cada uno (firmados el
+  2026-11-13, con el aviso de contenido sintético construido).
 
 ## Fase 8 — Agentes por MCP y por CLI
 

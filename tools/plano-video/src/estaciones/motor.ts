@@ -115,7 +115,8 @@ export function motorVideo(o: OpcionesMotorVideo): Motor {
           await hojaDeCuadros(v.archivo, join(dir, `hoja-${etiqueta(p)}.png`));
         }
         escribe(dir, 'externos.json', ext.informe());
-        const cola = colaDe(material.marca, g.guion, hechos, l.inicios);
+        const usados = new Set(ext.informe().usos.filter((u) => u.usado).map((u) => u.servicio));
+        const cola = colaDe(material.marca, g.guion, hechos, l.inicios, { voz: usados.has('elevenlabs'), avatar: usados.has('heygen') });
         escribe(dir, 'cola.json', cola);
         const primero = videos[e.proporciones[0]!]!;
         await cuadroEn(primero, cola.segundoMiniatura, join(dir, 'miniatura-borrador.png'));

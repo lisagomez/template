@@ -1,10 +1,10 @@
 # Modelo de amenazas (C3) — El render local de los videos de Plano
 
-> Fecha: 2026-11-12 · Estado: **con la firma del laboratorio (2026-11-13)** y su **revisión 1, la voz en el render,
-> firmada el mismo día** (al final); el render, **construido en el laboratorio** en las fases 6 y 7 del PRP-015 ·
-> Revisión: antes de rendir composiciones de un cliente real (con la decisión 2 construida), si un modelo llega a escribir
-> lo que entra a la composición (hoy sale del guion, en código), al subir de versión HyperFrames o el navegador, o tras
-> un incidente.
+> Fecha: 2026-11-12 · Estado: **con la firma del laboratorio (2026-11-13)**, su **revisión 1, la voz en el render**, y su
+> **revisión 2, el avatar y la imagen generada**, firmadas el mismo día (al final); el render, **construido en el
+> laboratorio** en las fases 6, 7 y 7b del PRP-015 · Revisión: antes de rendir composiciones de un cliente real (con la
+> decisión 2 construida), si un modelo llega a escribir lo que entra a la composición (hoy sale del guion, en código), al
+> subir de versión HyperFrames o el navegador, al dejar entrar el clip de una persona del cliente, o tras un incidente.
 >
 > **aprobación humana ☑** · **Aprobado por**: lisagomez
 >
@@ -106,5 +106,36 @@ video de un encargo en ocho estaciones»).
 
 **Lo que se decidió al firmar la revisión**: que el render reciba la voz con estos controles, como recomendó el agente.
 La decisión 2 (espacio de archivos propio antes de un cliente real) sigue pendiente y ahora cubre también R-12.
+
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-13
+
+## Revisión 2 (2026-11-13): el avatar y la imagen generada entran al render
+
+En la fase 7b, con el permiso de cada cliente, el video puede llevar un avatar de HeyGen y una imagen del generador de
+OpenAI (RF-79 a RF-83). Lo que sale a esos servicios está en el C3 de los servicios externos
+(`docs/goals/plano-c3-servicios-externos.md`); aquí, lo que cambia en lo que entra a la composición.
+
+**Qué cambió en el render**:
+
+1. **Entra un video**: el avatar de HeyGen, un MP4 que dice la voz del guion ya grabada y verificada. La revisión del
+   proyecto admite **solo** `assets/avatar.mp4`, comprobado por su huella, y **solo** su etiqueta tal como la escribe la
+   compilación: `<video id="avatar" class="clip avatar" … muted playsinline>`. Sin `muted`, o con otro `<video>` (aunque
+   apunte al mismo archivo), no se rinde. Sin voz no hay avatar, y uno más corto que el video no compila.
+2. **Entra una imagen generada** por OpenAI en el lugar de la foto, convertida a WebP en la máquina sin red; el render ya
+   admitía imágenes de `assets/`.
+3. **Las escenas dejan libre el recuadro del avatar** (abajo en 9:16, a la derecha en 16:9): el texto no queda debajo.
+
+**Amenazas nuevas**:
+
+| # | Amenaza | Control | Brecha que queda |
+|---|---|---|---|
+| R-13 | **El avatar trae su propio sonido** y se mezcla con la voz | Etiqueta muda exacta en la revisión; el Supervisor (`video_avatar`) vuelve a mirar que vaya una vez y muda. Probado con un clip que trae un tono de 1 kHz: en el video queda 35 dB debajo de la voz, y en la banda de 1 kHz igual que la voz sola | — |
+| R-14 | **Un MP4 hecho para atacar** al navegador o a FFmpeg | El navegador del render corre sin red (`unshare -rn`) y con entorno nuevo; FFprobe lo mide sin red y con sus procesos propios | Como R-12: el espacio de archivos propio (decisión 2 del C3) lo cierra del todo |
+| R-15 | **Un avatar que no es el que devolvió HeyGen** | Huella en la revisión del proyecto; el Supervisor la compara con la que confirma el proceso de medios para ese negocio | — |
+| R-16 | **El final no sale igual que el borrador con avatar** (y no se puede aprobar) | Probado: dos renders con el mismo avatar dan los mismos cuadros, y el final es el borrador fuera de la franja (PSNR mínima 53,8 dB) | Si una versión nueva del navegador decodifica distinto, el final no se aprueba: falla cerrado |
+
+**Lo que se decidió al firmar la revisión**: que el render reciba el avatar y la imagen generada con estos controles, como
+recomendó el agente. La decisión 2 (espacio de archivos propio antes de un cliente real) sigue pendiente y ahora cubre
+también R-14.
 
 Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-13

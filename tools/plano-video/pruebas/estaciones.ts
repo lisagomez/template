@@ -8,8 +8,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  ACCION, colaDe, compila, criticoModelo, criticoReglas, escribeProyecto, esquemaGuion, guionCriticado, guionDePlantilla, guionistaPlantillas, hechosDe,
-  laminasDe, MAXIMO_TITULO, promptsCritica, promptsGuion, revisaGuion, revisaProyecto, wavMono16, type Guion, type Guionista, type Hecho,
+  ACCION, avisoSintetico, colaDe, compila, criticoModelo, criticoReglas, escribeProyecto, esquemaGuion, guionCriticado, guionDePlantilla, guionistaPlantillas, hechosDe,
+  laminasDe, MAXIMO_DESCRIPCION, MAXIMO_TITULO, promptsCritica, promptsGuion, revisaGuion, revisaProyecto, wavMono16, type Guion, type Guionista, type Hecho,
 } from '../dist/index.js';
 import type { Medidor } from '../../trio/dist/index.js';
 import { HUELLA_FOTO, material, temporal } from './_ayuda.ts';
@@ -114,6 +114,20 @@ test('la cola de entrega sale de los hechos: título corto, descripción y el se
   assert.ok(c.titulo.length <= MAXIMO_TITULO);
   assert.equal(c.descripcion, 'Agenda en línea <b>para</b> tu equipo & tus pacientes\n\nAgenda una llamada');
   assert.ok(c.segundoMiniatura > 0 && c.segundoMiniatura <= 1);
+});
+
+test('la descripción dice lo que se generó con IA (AISIA, decisión 1), y esa línea no se corta aunque el resto sí', () => {
+  const g = guionDePlantilla(hechos());
+  assert.equal(avisoSintetico({ voz: false, avatar: false }), null);
+  assert.equal(colaDe(m.marca, g, hechos(), [0, 2.5]).descripcion, 'Agenda en línea <b>para</b> tu equipo & tus pacientes\n\nAgenda una llamada');
+  const conVoz = colaDe(m.marca, g, hechos(), [0, 2.5], { voz: true, avatar: false }).descripcion;
+  assert.ok(conVoz.endsWith('\n\nLa voz de este video se generó con IA.'), conVoz);
+  const conAvatar = colaDe(m.marca, g, hechos(), [0, 2.5], { voz: false, avatar: true }).descripcion;
+  assert.ok(conAvatar.endsWith('\n\nLa voz y el presentador de este video se generaron con IA.'), conAvatar);
+  const largos = hechos().map((h) => (h.id === ACCION ? h : { ...h, texto: `${h.texto} ${'palabra '.repeat(200)}`.trim() }));
+  const larga = colaDe(m.marca, g, largos, [0, 2.5], { voz: true, avatar: true }).descripcion;
+  assert.ok(larga.length <= MAXIMO_DESCRIPCION, `${larga.length}`);
+  assert.ok(larga.endsWith('…\n\nLa voz y el presentador de este video se generaron con IA.'), larga.slice(-120));
 });
 
 test('la voz del guion entra al proyecto por su huella: otra pista, otra etiqueta o un largo distinto no pasan', () => {

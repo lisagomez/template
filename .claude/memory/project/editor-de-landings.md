@@ -33,14 +33,17 @@ vive lo que el código no dice.
   ya no baja (se re-fijó en plano-video; el dictado sigue con la vieja). Decidido el 2026-11-12: el permiso de
   publicar puede tenerlo alguien del cliente y solo lo da el laboratorio; el laboratorio ve contactos solo si se lo da
   alguien del cliente que lo tiene. Sigue apagada la escala de espacios de Turno 25: el laboratorio no ha contestado.
-- **Fase 7b de Plano construida el 2026-11-13, sin firmar:** servicios externos del video (ElevenLabs, imágenes de
+- **Fase 7b de Plano construida y firmada el 2026-11-13:** servicios externos del video (ElevenLabs, imágenes de
   OpenAI, avatar de HeyGen), apagados por negocio. Decidido ese día (RF-86 a RF-89): los enciende una persona del
   cliente con permiso de aprobar (el laboratorio no), los apaga ella o el laboratorio, el tope lo fija el laboratorio
   (5, 5 y 10 USD al mes; subirlo es C5). Las llaves las tiene solo el proceso de medios (`--medios`); la galería no.
-  Supervisor de video con 12 reglas (`video_imagenes`, `video_avatar`). Ningún adaptador probado contra el servicio
-  real. Pendientes de firma: AISIA de los servicios externos (con el aviso de contenido sintético), C3 del proceso de
-  medios, revisión 2 del C3 del render y CDC de lo que se les manda. El clip subido por el negocio quedó fuera (pide su
-  C3 de subida de video).
+  Supervisor de video con 12 reglas (`video_imagenes`, `video_avatar`). Firmados con las recomendaciones tal cual: la
+  AISIA de los servicios externos, el C3 del proceso de medios, la revisión 2 del C3 del render y el CDC de lo que se
+  les manda. Aviso de contenido sintético construido: la descripción para subirlo lo dice al final y «Para subirlo»
+  recuerda la declaración de la red. **Ningún adaptador probado contra el servicio real**: la primera llamada real
+  necesita llaves del laboratorio. **Antes de encender uno para un cliente real**: escribir en la AISIA la retención de
+  cada proveedor y que no entrena con la API (decisión 2), y que el proceso de medios lea de la base con `lp_medios`
+  (decisión 2 del C3). El clip subido por el negocio quedó fuera (pide su C3 de subida de video).
 - **Tres reglas de publicación (2026-11-10):** se prueba primero en el laboratorio; una página con formulario no se
   publica mientras el aviso no esté vigente; nada se publica con algo POR CONFIRMAR.
 - Editar, aprobar o publicar una landing es **este editor**. El ruteo de `AGENTS.md` («necesito una landing» →

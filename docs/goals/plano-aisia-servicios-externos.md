@@ -1,10 +1,16 @@
-# Propuesta de AISIA — Los servicios externos del video y los medios sintéticos (fase 7b)
+# AISIA — Los servicios externos del video y los medios sintéticos
 
-> Redactada por el agente el 2026-11-13, en la fase 7b del PRP-015, rama `landing/plano-spec`. Control **C4**, sobre la
-> plantilla `.claude/gobernanza/plantillas/aisia.md`, con la **salida del perímetro de cada servicio**. Al firmar, el
-> laboratorio la pasa a `docs/goals/plano-aisia-servicios-externos.md` con su firma y este archivo se borra.
-> Hermanas: la AISIA del flujo agent-first (`docs/goals/plano-aisia-agent-first.md`, firmada el 2026-11-12) y el C3 de
-> los servicios externos (propuesta en esta misma carpeta).
+> Fecha: 2026-11-13 · Estado: **con la firma del laboratorio (2026-11-13)**; los servicios, **construidos en el
+> laboratorio** en la fase 7b del PRP-015, **apagados** para cada negocio hasta que alguien con permiso los encienda ·
+> Revisión: antes de encender un servicio para un cliente real (con la decisión 2 escrita aquí), al cambiar de modelo o
+> de proveedor, al subir un tope, al dejar entrar el clip de una persona del cliente, o tras un incidente.
+>
+> **aprobación humana ☑** · **Aprobado por**: lisagomez
+>
+> Control **C4**, sobre la plantilla `.claude/gobernanza/plantillas/aisia.md`, con la **salida del perímetro de cada
+> servicio**. Hermanas: la AISIA del flujo agent-first (`docs/goals/plano-aisia-agent-first.md`, firmada el 2026-11-12) y
+> el C3 de los servicios externos (`docs/goals/plano-c3-servicios-externos.md`, firmado el mismo día). Lo que se les
+> manda está en la bitácora de CDC («Plano: lo que el video les manda a los servicios externos», 2026-11-13).
 >
 > **Decisiones del laboratorio del 2026-11-13** (antes de redactar): en cámara, voz y láminas, mixto (local o, con
 > permiso del cliente, HeyGen, ElevenLabs y el generador de imágenes de OpenAI); un servicio lo enciende una persona del
@@ -12,7 +18,7 @@
 > Plano deja el video listo y lo sube una persona.
 >
 > **Qué abre la firma**: encender los servicios en el laboratorio, con clientes sintéticos y Turno 25, con llaves del
-> laboratorio. **No abre** encenderlos para un cliente real: eso pide las decisiones 1 y 2 cumplidas.
+> laboratorio. **No abre** encenderlos para un cliente real: eso pide la decisión 2 cumplida y escrita aquí.
 
 ## Salida del perímetro, servicio por servicio
 
@@ -73,21 +79,21 @@ verificado** qué guarda cada proveedor ni si entrena con lo que recibe por su A
 - **Tope por negocio y servicio**, que fija el laboratorio y no pasa del de la configuración (5, 5 y 10 USD al mes);
   aviso al 80 %; al tope, lo local y se dice. Lo guardado por huella no se vuelve a pagar.
 
-## 5. Lo que decide el laboratorio al firmar
+## 5. Lo que decidió el laboratorio al firmar (las cinco recomendaciones del agente, tal cual)
 
-1. **Avisar que es sintético.** *Recomendación: cuando un video lleva voz de ElevenLabs o un avatar, su descripción lo
-   dice («La voz y el presentador de este video se generaron con IA») y «Para subirlo» le recuerda a la persona marcar
-   la declaración de contenido sintético de la red. En pantalla, no.* (Cierra la duda abierta de la spec; se construye
-   al firmar.)
-2. **Qué guarda cada proveedor.** *Recomendación: firmar para el laboratorio y, antes de encender uno para un cliente
-   real, confirmar y escribir aquí su retención y que no entrena con lo que recibe por la API.*
-3. **Personas reales.** *Recomendación: tal cual, con la declaración al encender.*
-4. **Imágenes generadas.** *Recomendación: tal cual: solo sin fotos del negocio, sin personas reconocibles, y la ve una
-   persona antes de aprobar.*
-5. **Los topes.** *Recomendación: 5, 5 y 10 USD al mes por negocio; subirlos, decisión de riesgo firmada (C5).*
+1. **Avisar que es sintético.** Cuando un video lleva voz de ElevenLabs o un avatar, su descripción lo dice («La voz de
+   este video se generó con IA», o «La voz y el presentador de este video se generaron con IA» si lleva avatar), y
+   «Para subirlo» le recuerda a la persona marcar la declaración de contenido generado con IA de la red. En pantalla, no.
+   **Construido el mismo día**: la línea va al final de la descripción y nunca se corta (se recorta el resto); probado en
+   la suite del video y de punta a punta con los tres servicios simulados. Cierra la duda abierta de la spec.
+2. **Qué guarda cada proveedor.** Firmado para el laboratorio. **Antes de encender uno para un cliente real**, se
+   confirma y se escribe aquí su retención y que no entrena con lo que recibe por la API.
+3. **Personas reales**: solo con la declaración de su permiso al encender (RF-81).
+4. **Imágenes generadas**: solo sin fotos del negocio, sin personas reconocibles, y la ve una persona antes de aprobar.
+5. **Los topes**: 5, 5 y 10 USD al mes por negocio; subirlos es una decisión de riesgo firmada (C5).
 
 ## Decisión
 
-Mitigar: encender en el laboratorio con estas mitigaciones; para un cliente real, las decisiones 1 y 2 cumplidas.
+Mitigar: encender en el laboratorio con estas mitigaciones; para un cliente real, la decisión 2 cumplida.
 
-Firmada por: ____________  Rol: ____________  Fecha: ____________
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-13
