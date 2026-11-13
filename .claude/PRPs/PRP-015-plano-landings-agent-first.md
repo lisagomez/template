@@ -513,7 +513,10 @@ la máquina: 8.0.1. `unshare -rn` funciona.
       el video sale sin pista (no mezcla silencio). Evidencia con navegador: 26 de 26 el 2026-11-13 (los cuatro videos
       sin pista; 32 s no se rinde; un proyecto con audio no pasa la revisión y, rendido saltándosela, el medidor ve su
       pista).
-- [ ] `npm run validate` completo.
+- [x] `npm run validate` completo, **por partes** sobre `1fffdd3` (2026-11-13), porque las corridas de una sola vez
+      las detenía la falta de memoria de la máquina, siempre en las pruebas de soporte-sap: primero soporte-sap sola
+      (428 de 428, 2 min 33 s, 2,2 GB de memoria) y después los 37 gates en su orden con `prueba:tools` sin ella (37 de
+      37). Sin sello: el sello lo pone `validate` de una sola vez.
 
 **Distinto de lo planeado, a propósito:**
 - **El borrador y el final no son idénticos fuera de la franja**, sino iguales salvo la compresión: el video es H.264, con
@@ -658,6 +661,14 @@ lo aprobado; una página con formulario y aviso sin vigencia no se publica.
   voz medía una sola corrida de bash contra 100 ms y con la máquina cargada dio 106 (arreglo en el PRP-003).
 - **Aplicar en**: toda prueba roja que no es de la fase: reproducirla con carga antes de llamarla «inestable», y que el
   resumen nombre la prueba.
+
+### 2026-11-13: un validate que el sistema detiene por memoria se corre por partes
+- **Error**: cuatro `validate` seguidos los detuvo la falta de memoria de la máquina, siempre en las pruebas de
+  soporte-sap (su `node --test` llega a 2,2 GB); ninguno llegó a un rojo de verdad.
+- **Fix**: con el sí del laboratorio, por partes: soporte-sap sola y luego los gates en su orden, con `prueba:tools`
+  sin ella. Verde en 37 de 37 más 428 de 428, unos 13 minutos en total.
+- **Aplicar en**: toda validación en esta máquina con la sesión abierta: si el sistema la detiene, no relanzarla igual;
+  proponer las partes.
 
 ## Gotchas
 
