@@ -1,9 +1,10 @@
 # Modelo de amenazas (C3) — El render local de los videos de Plano
 
-> Fecha: 2026-11-12 · Estado: **con la firma del laboratorio (2026-11-13)**; el render, **construido en el laboratorio**
-> en la fase 6 del PRP-015 · Revisión: antes de rendir composiciones de un cliente real (con la decisión 2 construida),
-> al entrar el agente que escribe las composiciones (fase 7), al subir de versión HyperFrames o el navegador, o tras un
-> incidente.
+> Fecha: 2026-11-12 · Estado: **con la firma del laboratorio (2026-11-13)** y su **revisión 1, la voz en el render,
+> firmada el mismo día** (al final); el render, **construido en el laboratorio** en las fases 6 y 7 del PRP-015 ·
+> Revisión: antes de rendir composiciones de un cliente real (con la decisión 2 construida), si un modelo llega a escribir
+> lo que entra a la composición (hoy sale del guion, en código), al subir de versión HyperFrames o el navegador, o tras
+> un incidente.
 >
 > **aprobación humana ☑** · **Aprobado por**: lisagomez
 >
@@ -73,5 +74,37 @@ nunca más). La 2 se construye **antes de rendir composiciones de un cliente rea
    un cliente real, correrlo también en un espacio de archivos propio (solo el proyecto, el navegador y lo que lee
    HyperFrames), como la decodificación aparte del C3 de la subida.*
 3. **El tiempo máximo.** *Recomendación: 180 s por video de hasta 30 s; se ajusta con lo que midan los renders reales.*
+
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-13
+
+## Revisión 1 (2026-11-13): la voz entra al render
+
+Este documento pedía revisarse «al entrar el agente que escribe las composiciones (fase 7)». En la fase 7 el video lleva
+la voz de su guion (RF-72) y lo hace el trío del video, firmado en su CDC del mismo día (bitácora de CDC, «Plano: el
+video de un encargo en ocho estaciones»).
+
+**Qué cambió en el render**:
+1. **Entra una pista de sonido**: la voz del guion, un WAV grabado en la máquina por la voz local (sin red), del largo
+   del video. La revisión del proyecto admite **solo** ese archivo, comprobado por su huella, y **solo** su etiqueta
+   `<audio id="voz">` tal como la escribe la compilación; cualquier otro `<audio>`, `<video>`, `<source>`, `<track>` o
+   archivo de audio o video se rechaza. Después del render, el video tiene que salir con exactamente una pista; si no,
+   se borra y no se entrega.
+2. **La composición no la escribe un modelo**: las láminas salen del guion, en código (una escena por frase, con textos
+   de la versión). El modelo, cuando lo haya, escribe el guion, que es texto y pasa por el respaldo, el crítico y el
+   Supervisor antes de acercarse al render. La amenaza R-1 (código en la composición) baja: nada escrito por un modelo
+   llega al HTML.
+3. **La casa temporal del render se borra al terminar**, también si falla. Con voz, el navegador crea en ella el
+   directorio de PulseAudio como enlace; quedaba dentro del paquete y el trío lo leía al sacar su huella.
+
+**Amenazas nuevas**:
+
+| # | Amenaza | Control | Brecha que queda |
+|---|---|---|---|
+| R-10 | **Otro sonido en el video** (música sin derechos, un audio inyectado) | La revisión admite solo la voz por su huella y una etiqueta; el video sale con una pista o no se entrega; el Supervisor (`video_formato`) vuelve a contar las pistas | — |
+| R-11 | **La voz no dice el guion** (la voz sintética lee mal una cifra o se salta algo) | Cada frase se transcribe al grabarla y se regraba si no coincide; el Supervisor (`video_voz_dice_el_guion`) vuelve a oír el video escena por escena | Una palabra de cada diez se tolera; una cifra, nunca |
+| R-12 | **El navegador del render busca el audio de la máquina** (PulseAudio) | Sin red (`unshare -rn`) y con un entorno nuevo: no hay servidor de audio que encontrar; lo que crea queda en su casa temporal, que se borra | Con el render corriendo como el usuario de la máquina, el espacio de archivos propio (decisión 2) es lo que lo cierra del todo |
+
+**Lo que se decidió al firmar la revisión**: que el render reciba la voz con estos controles, como recomendó el agente.
+La decisión 2 (espacio de archivos propio antes de un cliente real) sigue pendiente y ahora cubre también R-12.
 
 Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-13

@@ -605,11 +605,13 @@ su clase de ruteo y las reglas de video, firmada antes de cerrar.
       aprueba con el video. PGlite con seis siembras (una con tres defensas); la galería, 3 pruebas con un trío falso.
 - [x] La pantalla: el panel «Video» del editor (pedir, «otra idea», lo que el trío está haciendo, el reproductor, la
       hoja de cuadros, el guion y su idea, lo que lleva para subirlo y aprobar). La prueba en navegador, en la fase 10.
-- [x] Propuesta de CDC redactada fuera de la bitácora (`docs/goals/plano-propuestas/cdc-video.md`) con las clases de
-      ruteo `guion-de-video` (capaz) y `critica-de-guion` (razonamiento) ya en `routing-modelos.json`, y la revisión 1
-      del C3 del render con la voz (`docs/goals/plano-propuestas/c3-render-revision-1.md`).
-- [ ] **Firma del CDC del video** (TAR-28) y de la revisión 1 del C3 del render.
-- [ ] `npm run validate` (por partes si la máquina no da).
+- [x] Propuesta de CDC redactada fuera de la bitácora con las clases de ruteo `guion-de-video` (capaz) y
+      `critica-de-guion` (razonamiento) ya en `routing-modelos.json`, y la revisión 1 del C3 del render con la voz.
+- [x] **Firma del CDC del video** (TAR-28) y de la revisión 1 del C3 del render: lisagomez, 2026-11-13, con las cuatro
+      recomendaciones tal cual y «capa A basta» con los prompts del guionista y del crítico inactivos hasta su capa B.
+      El CDC está en la bitácora; la revisión, al final de `docs/goals/plano-c3-render.md`.
+- [x] `npm run validate` por partes sobre `c50f28e`: 37/37 gates en verde; `prueba:tools`, 24 suites y 2 965 pruebas
+      (soporte-sap sola y las demás en dos tramos, cada tramo en primer plano y en menos de 10 minutos).
 
 ### Fase 7b: Servicios externos por cliente — C4 y AISIA
 **Objetivo**: con el permiso de cada cliente, servicio por servicio y apagado por defecto: la voz con ElevenLabs (su
@@ -764,6 +766,9 @@ lo aprobado; una página con formulario y aviso sin vigencia no se publica.
   sin ella. Verde en 37 de 37 más 428 de 428, unos 13 minutos en total.
 - **Aplicar en**: toda validación en esta máquina con la sesión abierta: si el sistema la detiene, no relanzarla igual;
   proponer las partes.
+- **Y si la detiene incluso por partes** (fase 7: en segundo plano la cortó en soporte-sap, con 12 GB libres y la swap
+  casi llena): en primer plano, en tramos de menos de 10 minutos cada uno: soporte-sap sola (2 min 22 s), los gates
+  sin `prueba:tools` (unos 6 min) y `prueba:tools` en dos mitades (4 min y 2 min 20 s). Verde, sin cortes.
 
 ## Gotchas
 

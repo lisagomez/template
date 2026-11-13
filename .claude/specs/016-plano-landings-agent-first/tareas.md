@@ -87,7 +87,8 @@ video, hechos, guion, crítico, voz, láminas, en cámara, render por turno y co
       lo suba; el guion se aprueba con el video (RF-84, RF-85).
 - [x] **TAR-27 · Aprobar el borrador** rinde el final sin marca y lo compara cuadro por cuadro; POR CONFIRMAR bloquea;
       cambio de versión deja el video desactualizado.
-- [ ] **TAR-28 · Propuesta de CDC** del agente, su clase de ruteo y las reglas de video, y su firma.
+- [x] **TAR-28 · Propuesta de CDC** del agente, su clase de ruteo y las reglas de video, y su firma (lisagomez,
+      2026-11-13; los prompts de modelo, inactivos hasta su capa B).
 
 ## Fase 7b — Servicios externos por cliente (C4 y AISIA)
 
