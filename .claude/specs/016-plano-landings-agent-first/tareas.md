@@ -106,9 +106,11 @@ video, hechos, guion, crítico, voz, láminas, en cámara, render por turno y co
 
 ## Fase 8 — Agentes por MCP y por CLI
 
-- [ ] **TAR-29 · Credenciales de agente** por cliente, revocables, guardadas como huella; rol `lp_agente` sin contactos.
-- [ ] **TAR-30 · Servidor MCP y CLI `plano`** sobre las mismas rutas; lo prohibido se rechaza y queda en la bitácora.
-- [ ] **TAR-31 · C3 de la entrada de agentes y CDC de la superficie MCP**, firmados.
+- [x] **TAR-29 · Credenciales de agente** por cliente, revocables, guardadas como huella; rol `lp_agente` sin contactos.
+  Construida el 2026-11-14 (la da el laboratorio; la revoca él o quien aprueba en el cliente).
+- [x] **TAR-30 · Servidor MCP y CLI `plano`** sobre las mismas rutas; lo prohibido se rechaza y queda en la bitácora.
+  Construida el 2026-11-14; evidencia con la app de verdad, 28 de 28.
+- [ ] **TAR-31 · C3 de la entrada de agentes y CDC de la superficie MCP**, firmados. Redactados el 2026-11-14, sin firmar.
 
 ## Fase 9 — Publicación probada en el laboratorio
 

@@ -155,7 +155,7 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
     if (p.data.bloque !== null && !b) { responde(res, 422, { error: 'Esa sección no está en la página.' }); return; }
     await o.almacen.comentarios(c.negocio.slug).crea(c.id, {
       numero: v.numero, bloque: p.data.bloque, seccion: b ? NOMBRES_DE_BLOQUE[b.tipo] : null, texto: p.data.texto,
-      autor: c.quien.agente ? null : c.autor, agente: c.quien.agente ? c.autor : null, cuando: reloj().toISOString(),
+      autor: c.quien.agente ? null : c.autor, agente: c.quien.agente ? (c.quien.nombre ?? c.autor) : null, cuando: reloj().toISOString(),
     });
     responde(res, 200, await vista(c));
   }
@@ -238,7 +238,8 @@ export function creaEditor(o: OpcionesEditor): EditorDeLaboratorio {
     if (sub === 'comentarios') { await comenta(c, req, res); return; }
     if (metodo === 'GET') { responde(res, 200, await vista(c)); return; }
     if (metodo !== 'POST') { responde(res, 405, { error: 'método no permitido' }); return; }
-    const nueva = await guardaCambio(req, res, c.negocio, c.id, c.h, c.autor, c.quien.agente ? c.autor : undefined);
+    // RF-17: la versión de un agente lleva el nombre de su credencial; el autor es la credencial misma (`agente:<id>`).
+    const nueva = await guardaCambio(req, res, c.negocio, c.id, c.h, c.autor, c.quien.agente ? (c.quien.nombre ?? c.autor) : undefined);
     if (nueva) responde(res, 200, await vista(c, [...c.h, nueva]));
   }
 

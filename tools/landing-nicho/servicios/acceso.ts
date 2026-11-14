@@ -37,7 +37,7 @@ export function creaAcceso(o: OpcionesAcceso): RutasDeAcceso {
   const reloj = o.reloj ?? (() => new Date());
 
   async function yo(res: ServerResponse, quien: Quien): Promise<void> {
-    const negocios = (await o.almacen.negociosDe(quien.usuario)).filter((n) => o.negocios.has(n));
+    const negocios = (await quien.negocios()).filter((n) => o.negocios.has(n));
     const laboratorio = negocios.length ? (await quien.acceso(negocios[0]!)).laboratorio : false;
     responde(res, 200, {
       usuario: quien.usuario, laboratorio, negocios: negocios.map((slug) => ({ slug, nombre: o.negocios.get(slug)!.nombre })),

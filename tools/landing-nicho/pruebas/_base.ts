@@ -42,7 +42,7 @@ export async function base(reemplazos: Readonly<Record<string, string>> = {}): P
   return db;
 }
 
-export type Rol = 'authenticated' | 'anon' | 'lp_revisor' | 'lp_publicador' | 'lp_medios';
+export type Rol = 'authenticated' | 'anon' | 'lp_revisor' | 'lp_publicador' | 'lp_medios' | 'lp_agente';
 type Tx = Parameters<Parameters<PGlite['transaction']>[0]>[0];
 
 export async function comoRol<T>(db: PGlite, rol: Rol, usuario: string | null, f: (tx: Tx) => Promise<T>): Promise<T> {
@@ -73,7 +73,7 @@ export function rpc(db: PGlite, rol: Rol, usuario: string | null): ClienteRpc {
 /** La conexión de un rol dedicado (el revisor, el publicador), con la forma de `pg`. */
 export const consulta = (db: PGlite, rol: Rol): Consulta => (sql, params) => comoRol(db, rol, null, async (tx) => tx.query<Record<string, unknown>>(sql, [...params]));
 
-export const almacenDe = (db: PGlite) => (usuario: string): PuertoAlmacen => almacenSupabase(rpc(db, 'authenticated', usuario), { revisor: consulta(db, 'lp_revisor') });
+export const almacenDe = (db: PGlite) => (usuario: string): PuertoAlmacen => almacenSupabase(rpc(db, 'authenticated', usuario), { revisor: consulta(db, 'lp_revisor'), agente: consulta(db, 'lp_agente') });
 
 /** El código del error (de la base o del almacén), o `paso` si no falló. */
 export async function falla(p: PromiseLike<unknown>): Promise<string> {

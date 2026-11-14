@@ -215,6 +215,8 @@ export function creaContactos(o: OpcionesContactos): ContactosDeLaboratorio {
     async atiende(req, res, ruta, quien) {
       const m = API.exec(ruta);
       if (!m) return false;
+      // RF-65: ningún agente ve los datos que dejan los visitantes, tenga lo que tenga (la entrada ya lo cierra).
+      if (quien.agente) { responde(res, 403, { error: 'Un agente no ve los datos que dejan los visitantes.' }); return true; }
       await panel(req, res, m[1]!, m[2], m[3], quien);
       return true;
     },

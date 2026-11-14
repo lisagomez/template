@@ -17,6 +17,8 @@ import {
   ARCHIVOS_VIDEO, ID_VIDEO, esquemaFichaVideo, esquemaFinales, esquemaNuevoVideo, formatoDeArchivoVideo, type FichaVideo, type Videos,
   SERVICIOS_EXTERNOS, esquemaMovimientoDeServicio, esquemaOpcionesDeServicio, esquemaServicioDelNegocio, faltaAlEncender,
   type MovimientoDeServicio, type ServicioDelNegocio, type ServicioExterno, type ServiciosExternos,
+  HUELLA_CREDENCIAL, esquemaAccionDeAgente, esquemaAgenteConectado, esquemaCredencialDeAgente, esquemaNuevaAccionDeAgente, nombreDeAgente,
+  type AccionDeAgente, type Agentes, type CredencialDeAgente, type EntradaDeAgentes,
 } from './puerto.js';
 
 export interface ErrorRpc { readonly message: string; readonly code?: string; readonly details?: string | null }
@@ -44,6 +46,11 @@ export interface OpcionesSupabase {
    * sobre tablas). Sin ella, guardar una revisión responde `sin-permiso`: con la sesión de una persona no se escribe.
    */
   readonly revisor?: Consulta;
+  /**
+   * La conexión de la galería para los agentes (fase 8): un usuario de base con login, miembro de `lp_agente` (sin
+   * `bypassrls` ni privilegio sobre tablas), que solo ejecuta `lp_agente_api`. Sin ella, ningún agente entra.
+   */
+  readonly agente?: Consulta;
 }
 
 const filaRevision = z.object({ veredicto: z.unknown() }).loose();
@@ -271,11 +278,57 @@ export function almacenSupabase(cliente: ClienteRpc, opciones: OpcionesSupabase 
     };
   };
 
+  /** Las credenciales de agente (fase 8): quién las da y quién las revoca lo decide la base. */
+  const agentes = (inquilino: string): Agentes => ({
+    async lista() {
+      return z.array(esquemaCredencialDeAgente).parse((await llamaO('lp_credenciales_agente', { p_inquilino: negocio(inquilino) })) ?? []) as CredencialDeAgente[];
+    },
+    async emite(nombre, huella) {
+      const n = nombreDeAgente.safeParse(nombre);
+      if (!n.success) throw new ErrorAlmacen('invalida', n.error.issues[0]?.message ?? 'nombre inválido');
+      if (!HUELLA_CREDENCIAL.test(huella)) throw new ErrorAlmacen('invalida', 'la huella del secreto no tiene la forma esperada');
+      try {
+        return esquemaCredencialDeAgente.parse(await llama('lp_emite_credencial', { p_inquilino: negocio(inquilino), p_nombre: n.data, p_huella: huella })) as CredencialDeAgente;
+      } catch (e) {
+        if (e instanceof FalloRpc && e.error.code === '23505') throw new ErrorAlmacen('invalida', 'ya hay una credencial viva con ese nombre en este negocio');
+        throw e instanceof FalloRpc ? aAlmacen(e) : e;
+      }
+    },
+    async revoca(credencial) {
+      if (!UUID.test(credencial)) throw new ErrorAlmacen('no-existe', 'esa credencial no existe');
+      return esquemaCredencialDeAgente.parse(await llamaO('lp_revoca_credencial', { p_inquilino: negocio(inquilino), p_credencial: credencial })) as CredencialDeAgente;
+    },
+    async bitacora() {
+      return z.array(esquemaAccionDeAgente).parse((await llamaO('lp_bitacora_agentes', { p_inquilino: negocio(inquilino) })) ?? []) as AccionDeAgente[];
+    },
+  });
+
+  /** Por donde entra un agente: con la conexión de `lp_agente`, nunca con la sesión de una persona. */
+  const entradaDeAgentes = (): EntradaDeAgentes => {
+    const sin = () => new ErrorAlmacen('sin-permiso', 'sin la conexión de los agentes no entra ninguno');
+    return {
+      async conectado(huella) {
+        if (!opciones.agente) throw sin();
+        if (!HUELLA_CREDENCIAL.test(huella)) return null;
+        const filas = await opciones.agente('select lp_agente_api.conectado($1) as r', [huella]);
+        const r = filas.rows[0]?.r;
+        return r === null || r === undefined ? null : esquemaAgenteConectado.parse(r);
+      },
+      async anota(huella, accion) {
+        if (!opciones.agente) throw sin();
+        const a = esquemaNuevaAccionDeAgente.parse(accion);
+        await opciones.agente('select lp_agente_api.anota($1, $2, $3, $4)', [huella, a.accion, a.objeto, a.resultado]);
+      },
+    };
+  };
+
   return {
     ficha,
     imagenes,
     videos,
     servicios,
+    agentes,
+    entradaDeAgentes,
     comentarios,
     async negociosDe() {
       return z.array(z.string().regex(SLUG)).parse((await llamaO('lp_mis_negocios', {})) ?? []);

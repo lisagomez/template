@@ -22,7 +22,7 @@ import { inquilinos, temporal } from './_ayuda.ts';
 const NEGOCIO = 'turno-25';
 const VOZ = 'VozDePrueba12345';
 const persona = (usuario: string, permisos: ('aprueba')[], laboratorio = false, agente = false): Quien =>
-  ({ usuario, agente, acceso: async (i) => ({ usuario, miembro: i === NEGOCIO, laboratorio, permisos: i === NEGOCIO ? permisos : [] }) });
+  ({ usuario, agente, negocios: async () => [NEGOCIO], acceso: async (i) => ({ usuario, miembro: i === NEGOCIO, laboratorio, permisos: i === NEGOCIO ? permisos : [] }) });
 const ANA = persona('ana', ['aprueba']);
 const BETO = persona('beto', []);
 const LAB = persona('lab', ['aprueba'], true);

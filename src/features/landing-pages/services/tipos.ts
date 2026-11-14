@@ -251,6 +251,37 @@ export type CambioAcceso =
   | { readonly accion: 'otorga' | 'retira'; readonly usuario: string; readonly permiso: Permiso }
   | { readonly accion: 'agrega'; readonly usuario: string; readonly rol: 'dueno' | 'editor' };
 
+/** Una credencial de agente de un negocio (Plano, fase 8). El secreto no viene nunca, salvo en `nueva` al darla. */
+export interface CredencialDeAgente {
+  readonly id: string;
+  readonly nombre: string;
+  readonly creadaPor: string | null;
+  readonly creada: string;
+  readonly revocadaPor: string | null;
+  readonly revocada: string | null;
+}
+
+/** Lo que hizo un agente, con lo que le respondió Plano: también lo rechazado. */
+export interface AccionDeAgente {
+  readonly credencial: string;
+  readonly nombre: string;
+  readonly accion: string;
+  readonly objeto: string | null;
+  readonly resultado: string;
+  readonly cuando: string;
+}
+
+export interface RespuestaAgentes {
+  readonly negocio: string;
+  readonly puede: { readonly emite: boolean; readonly revoca: boolean };
+  readonly credenciales: readonly CredencialDeAgente[];
+  readonly bitacora: readonly AccionDeAgente[];
+  /** Solo en la respuesta de darla: se muestra una vez y no se puede volver a leer. */
+  readonly nueva?: { readonly credencial: CredencialDeAgente; readonly secreto: string };
+}
+
+export type CambioAgentes = { readonly accion: 'emite'; readonly nombre: string } | { readonly accion: 'revoca'; readonly credencial: string };
+
 /** La marca de un negocio en Plano (fase 3): qué fondos se leen y lo que no usa, del corpus y de su ficha. */
 export interface RespuestaMarca {
   readonly negocio: string;

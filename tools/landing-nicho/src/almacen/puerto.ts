@@ -354,10 +354,75 @@ export function faltaAlEncender(servicio: ServicioExterno, o: OpcionesDeServicio
   return null;
 }
 
+/**
+ * Los agentes que operan Plano desde fuera, por MCP o por CLI (fase 8, RF-58 a RF-63). Decisión del laboratorio del
+ * 2026-11-14: la credencial la da **solo el laboratorio**, para un solo negocio; la revoca, al instante, el laboratorio o
+ * una persona de ese negocio con permiso de aprobar; el negocio ve lo que hizo cada agente, también lo rechazado. El
+ * secreto se muestra una vez a quien la da y solo se guarda su huella (SHA-256): ni el almacén ni la base lo conocen.
+ */
+export interface CredencialDeAgente {
+  readonly id: string;
+  readonly nombre: string;
+  readonly creadaPor: string | null;
+  readonly creada: string;
+  readonly revocadaPor: string | null;
+  readonly revocada: string | null;
+}
+
+/** Lo que hizo un agente: la acción, sobre qué, qué le respondió Plano y cuándo. Se agrega; no se cambia ni se borra (RF-63). */
+export interface AccionDeAgente {
+  readonly credencial: string;
+  readonly nombre: string;
+  readonly accion: string;
+  readonly objeto: string | null;
+  readonly resultado: string;
+  readonly cuando: string;
+}
+
+export interface NuevaAccionDeAgente {
+  readonly accion: string;
+  readonly objeto: string | null;
+  readonly resultado: string;
+  readonly cuando: string;
+}
+
+/** La credencial con la que llega un agente, por la huella de su secreto: de qué negocio es y si se revocó. */
+export interface AgenteConectado {
+  readonly credencial: string;
+  readonly inquilino: string;
+  readonly nombre: string;
+  readonly revocada: boolean;
+}
+
+/** Las credenciales de agente de un negocio, para las personas. `por` como en `Accesos`: en Supabase lo pone la sesión. */
+export interface Agentes {
+  lista(): Promise<readonly CredencialDeAgente[]>;
+  /** Solo el laboratorio. Recibe la huella del secreto, nunca el secreto. */
+  emite(nombre: string, huella: string, por: string, cuando: string): Promise<CredencialDeAgente>;
+  /** El laboratorio o una persona del negocio con `aprueba`. Revocar otra vez no cambia la primera. */
+  revoca(credencial: string, por: string, cuando: string): Promise<CredencialDeAgente>;
+  /** Lo que hicieron los agentes del negocio, lo último primero. */
+  bitacora(): Promise<readonly AccionDeAgente[]>;
+}
+
+/**
+ * Por donde entra un agente: su credencial por la huella y la constancia de cada acción. La usa la galería, no una
+ * persona. En Supabase va con el rol `lp_agente`, que solo ejecuta `lp_agente_api` y no lee ninguna tabla.
+ */
+export interface EntradaDeAgentes {
+  conectado(huella: string): Promise<AgenteConectado | null>;
+  /** Con la huella: sin conocerla no se escribe en la bitácora de nadie. */
+  anota(huella: string, a: NuevaAccionDeAgente): Promise<void>;
+}
+
 export interface PuertoAlmacen {
   ficha(inquilino: string): Fichas;
   /** Los servicios externos del video de ese negocio (fase 7b). */
   servicios(inquilino: string): ServiciosExternos;
+  /** Las credenciales de agente de ese negocio y lo que hicieron (fase 8). */
+  agentes(inquilino: string): Agentes;
+  /** Por donde entra un agente (fase 8): la usa la galería. */
+  entradaDeAgentes(): EntradaDeAgentes;
   imagenes(inquilino: string): Imagenes;
   videos(inquilino: string): Videos;
   comentarios(inquilino: string): Comentarios;
@@ -546,3 +611,22 @@ export function formatoDeArchivoVideo(nombre: string, b: Uint8Array): boolean {
 }
 
 export type { Movimiento, PuertoVersiones, Revision, Version };
+
+// --- Fase 8: agentes -----------------------------------------------------------------------------------------------
+export const HUELLA_CREDENCIAL = /^[0-9a-f]{64}$/;
+export const ACCION_DE_AGENTE = /^[a-z-]{1,40}$/;
+/** Las credenciales vivas que puede tener un negocio a la vez. */
+export const MAXIMO_CREDENCIALES = 10;
+export const nombreDeAgente = z.string().trim().min(1, 'ponle un nombre a la credencial').max(60, 'el nombre va de hasta 60 caracteres');
+export const esquemaCredencialDeAgente = z.object({
+  id: z.string().regex(UUID), nombre: z.string().min(1), creadaPor: z.string().nullable(), creada: z.string().min(1),
+  revocadaPor: z.string().nullable(), revocada: z.string().nullable(),
+});
+export const esquemaAccionDeAgente = z.object({
+  credencial: z.string().regex(UUID), nombre: z.string().min(1), accion: z.string().regex(ACCION_DE_AGENTE), objeto: z.string().max(300).nullable(),
+  resultado: z.string().min(1).max(300), cuando: z.string().min(1),
+});
+export const esquemaNuevaAccionDeAgente = z.strictObject({
+  accion: z.string().regex(ACCION_DE_AGENTE), objeto: z.string().max(300).nullable(), resultado: z.string().min(1).max(300), cuando: z.string().min(1),
+});
+export const esquemaAgenteConectado = z.object({ credencial: z.string().regex(UUID), inquilino: z.string().regex(SLUG), nombre: z.string().min(1), revocada: z.boolean() });

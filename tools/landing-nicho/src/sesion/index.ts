@@ -4,7 +4,7 @@
  * La galería lo comprueba antes de atender: sin firma válida no hay persona, y sin persona no se ve ni se cambia nada
  * (spec 016, RF-1). La firma no sirve para otra ruta ni después de vencer. Sin dependencias: HMAC-SHA256 de Node.
  */
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
@@ -17,7 +17,7 @@ const MINIMO_LLAVE = 32;
 export interface Persona { readonly usuario: string }
 
 const b64 = (b: Buffer | string) => Buffer.from(b).toString('base64url');
-const firma = (llave: string, cuerpo: string) => createHmac('sha256', llave).update(`plano.v1.${cuerpo}`).digest();
+const firma = (llave: string, cuerpo: string, clase = '') => createHmac('sha256', llave).update(`plano.v1.${clase}${cuerpo}`).digest();
 
 function exigeLlave(llave: string): string {
   if (llave.length < MINIMO_LLAVE) throw new Error(`la llave de la galería tiene que tener al menos ${MINIMO_LLAVE} caracteres`);
@@ -44,6 +44,61 @@ export function verificaPersona(llave: string, valor: string | undefined, metodo
     if (d.m !== metodo.toUpperCase() || d.r !== ruta) return null;
     if (d.e <= ahora || d.e > ahora + VIDA_MS) return null;
     return { usuario: d.u };
+  } catch {
+    return null;
+  }
+}
+
+// --- Fase 8: un agente que entra por MCP o por CLI ----------------------------------------------------------------
+/**
+ * El agente no tiene sesión: trae su credencial (`Authorization: Bearer plano_ag_…`). La app no la guarda ni la reenvía:
+ * calcula su huella y firma para la galería esa huella, el método, la ruta y el vencimiento, en otra cabecera y con otra
+ * clase de sello, para que la firma de una persona nunca valga como la de un agente ni al revés. La galería busca la
+ * credencial por la huella y decide.
+ */
+export const CABECERA_AGENTE = 'x-plano-agente';
+export const PREFIJO_CREDENCIAL = 'plano_ag_';
+const CREDENCIAL = /^plano_ag_[A-Za-z0-9_-]{43}$/;
+const CLASE_AGENTE = 'agente.';
+
+export interface AgenteFirmado { readonly huella: string }
+
+/** Un secreto nuevo (256 bits) y su huella. El secreto se muestra una vez; se guarda la huella. */
+export function nuevaCredencial(): { secreto: string; huella: string } {
+  const secreto = `${PREFIJO_CREDENCIAL}${randomBytes(32).toString('base64url')}`;
+  return { secreto, huella: huellaDeCredencial(secreto) };
+}
+
+export const huellaDeCredencial = (secreto: string) => createHash('sha256').update(secreto, 'utf8').digest('hex');
+
+/**
+ * El secreto que trae `Authorization`, si tiene la forma de una credencial de agente. `undefined`: no trae ninguna
+ * (es una persona, o nadie); `null`: trae algo que no es una credencial (se rechaza, no se prueba como sesión).
+ */
+export function credencialDe(autorizacion: string | null | undefined): string | null | undefined {
+  if (autorizacion === null || autorizacion === undefined) return undefined;
+  const m = /^Bearer (\S+)$/.exec(autorizacion);
+  return m && CREDENCIAL.test(m[1]!) ? m[1]! : null;
+}
+
+export function firmaAgente(llave: string, huella: string, metodo: string, ruta: string, ahora = Date.now()): string {
+  const cuerpo = b64(JSON.stringify({ g: huella, m: metodo.toUpperCase(), r: ruta, e: ahora + VIDA_MS }));
+  return `${cuerpo}.${b64(firma(exigeLlave(llave), cuerpo, CLASE_AGENTE))}`;
+}
+
+export function verificaAgente(llave: string, valor: string | undefined, metodo: string, ruta: string, ahora = Date.now()): AgenteFirmado | null {
+  if (!valor || valor.length > 2048) return null;
+  const [cuerpo, sello, ...resto] = valor.split('.');
+  if (!cuerpo || !sello || resto.length) return null;
+  const esperado = firma(exigeLlave(llave), cuerpo, CLASE_AGENTE);
+  const dado = Buffer.from(sello, 'base64url');
+  if (dado.length !== esperado.length || !timingSafeEqual(dado, esperado)) return null;
+  try {
+    const d = JSON.parse(Buffer.from(cuerpo, 'base64url').toString('utf8')) as { g?: unknown; m?: unknown; r?: unknown; e?: unknown };
+    if (typeof d.g !== 'string' || !/^[0-9a-f]{64}$/.test(d.g) || typeof d.e !== 'number') return null;
+    if (d.m !== metodo.toUpperCase() || d.r !== ruta) return null;
+    if (d.e <= ahora || d.e > ahora + VIDA_MS) return null;
+    return { huella: d.g };
   } catch {
     return null;
   }

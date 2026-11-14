@@ -406,6 +406,9 @@ Lo que los mitiga:
 - **Resuelta el 2026-11-13** (AISIA de los servicios externos, decisión 1 y su revisión 1): todo video dice al final de
   su descripción qué se generó con IA (la voz siempre, la local también; el presentador y la imagen si los lleva), y
   «Para subirlo» recuerda marcar la declaración de contenido generado con IA de la red; en pantalla, no.
+- **Resuelta el 2026-11-14**: la credencial de un agente (RF-61) la da **solo el laboratorio**, para un solo cliente; el
+  secreto se muestra una vez y se guarda su huella. La revoca, al instante (RF-62), el laboratorio o una persona de ese
+  cliente con permiso de aprobar. El cliente ve la bitácora de lo que hizo cada agente (RF-63), también lo rechazado.
 - [NECESITA ACLARACIÓN] La licencia de la voz local (Piper `es_MX-claude-high`) para videos de clientes que pagan: se
   confirma antes de usarla con un cliente real.
 - **Resuelta el 2026-11-12**: el permiso de publicar (RF-5) lo puede tener alguien del cliente. Lo da solo el

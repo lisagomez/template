@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { ConflictoDeVersion, versionInicial } from '../editor/versiones.js';
 import { accesosArchivo, archivoDeAcceso } from './acceso.js';
 import { serviciosArchivo } from './servicios-archivo.js';
+import { agentesArchivo, entradaArchivo } from './agentes-archivo.js';
 import { imagenesArchivo } from './imagenes-archivo.js';
 import { videosArchivo } from './videos-archivo.js';
 import {
@@ -233,6 +234,8 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     imagenes: (inquilino) => imagenesArchivo(negocio(inquilino)),
     videos: (inquilino) => videosArchivo(negocio(inquilino)),
     servicios: (inquilino) => serviciosArchivo(raiz, acceso, inquilino),
+    agentes: (inquilino) => agentesArchivo(raiz, acceso, inquilino),
+    entradaDeAgentes: () => entradaArchivo(raiz),
     async lista(inquilino) {
       const dir = negocio(inquilino);
       if (!existsSync(dir)) return [];

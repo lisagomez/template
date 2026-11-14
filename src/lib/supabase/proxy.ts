@@ -8,6 +8,9 @@ import { destinoSeguro, esApiProtegida, esRutaDeCuentas, esRutaProtegida } from 
  * `/login?siguiente=…` y una API responde 401 (nunca una redirección que un fetch seguiría a ciegas).
  */
 export async function actualizaSesion(peticion: NextRequest) {
+  // Plano, fase 8: un agente por MCP o por CLI llega a la API de landings con su credencial y sin sesión. Pasa sin
+  // cookies que refrescar; la ruta firma su huella y la galería decide (`laboratorio.ts`). Solo esa API, solo esa forma.
+  if (esCredencialDeAgente(peticion)) return NextResponse.next({ request: peticion });
   let respuesta = NextResponse.next({ request: peticion });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const llave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -41,3 +44,7 @@ export async function actualizaSesion(peticion: NextRequest) {
   }
   return respuesta;
 }
+
+const CREDENCIAL_DE_AGENTE = /^Bearer plano_ag_[A-Za-z0-9_-]{43}$/;
+const esCredencialDeAgente = (p: NextRequest): boolean =>
+  /^\/api\/landing-pages(\/|$)/.test(p.nextUrl.pathname) && CREDENCIAL_DE_AGENTE.test(p.headers.get('authorization') ?? '');

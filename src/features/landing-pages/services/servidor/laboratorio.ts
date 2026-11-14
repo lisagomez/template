@@ -5,11 +5,18 @@
  *
  * Plano (spec 016, RF-1): nada se reenvía sin la sesión de la persona. La app la comprueba con Supabase y firma para la
  * galería quién es, para ese método y esa ruta (`x-plano-persona`, un minuto). La galería decide qué puede.
+ *
+ * Fase 8 (RF-58 a RF-63): un agente por MCP o por CLI llama a estas mismas rutas con su credencial
+ * (`Authorization: Bearer plano_ag_…`), sin sesión. La app no la guarda ni la reenvía: firma su huella para la galería
+ * (`x-plano-agente`), que busca la credencial, la limita a su negocio y a la lista cerrada, y anota cada acción.
+ * Algo en `Authorization` que no es una credencial se rechaza: no se prueba como sesión.
  */
 import { join } from 'node:path';
 import { NextResponse, type NextRequest } from 'next/server';
 import { conSesion } from '@/lib/supabase/sesion';
-import { CABECERA_PERSONA, firmaPersona, llaveDeGaleria } from '../../../../../tools/landing-nicho/dist/sesion/index.js';
+import {
+  CABECERA_AGENTE, CABECERA_PERSONA, credencialDe, firmaAgente, firmaPersona, huellaDeCredencial, llaveDeGaleria,
+} from '../../../../../tools/landing-nicho/dist/sesion/index.js';
 
 const base = () => process.env.LANDING_LABORATORIO_URL ?? (process.env.NODE_ENV === 'production' ? null : 'http://127.0.0.1:4780');
 
@@ -19,17 +26,29 @@ const llave = () => llaveDeGaleria(process.env, process.env.NODE_ENV === 'produc
 
 const apagada = () => NextResponse.json({ error: 'La galería de landings no está encendida en esta máquina.' }, { status: 503 });
 
-/** Sin galería declarada, desde otro origen o sin sesión, no se reenvía nada. Si pasa, la firma de la persona. */
-async function abre(p: NextRequest, ruta: string, metodo = p.method): Promise<{ destino: string; firma: string } | NextResponse> {
+interface Abierta { readonly destino: string; readonly cabecera: string; readonly firma: string }
+
+/**
+ * Sin galería declarada, desde otro origen o sin sesión, no se reenvía nada. Si pasa, la firma de la persona; con una
+ * credencial de agente, la de su huella. Una credencial no viaja en cookies, así que no hace falta el candado de `Origin`
+ * de la sesión, pero una página de otro origen tampoco llega: el navegador no manda `Authorization` sin CORS.
+ */
+async function abre(p: NextRequest, ruta: string, metodo = p.method): Promise<Abierta | NextResponse> {
   const destino = base();
   if (!destino) return NextResponse.json({ error: 'Las landing pages solo corren en el laboratorio.' }, { status: 503 });
+  const credencial = credencialDe(p.headers.get('authorization'));
+  if (credencial === null) return NextResponse.json({ error: 'Esa credencial no tiene la forma de una de Plano.' }, { status: 401 });
+  if (credencial) {
+    const k = llave();
+    return k ? { destino, cabecera: CABECERA_AGENTE, firma: firmaAgente(k, huellaDeCredencial(credencial), metodo, ruta) } : apagada();
+  }
   const origen = p.headers.get('origin');
   if (origen && new URL(origen).host !== p.headers.get('host')) return NextResponse.json({ error: 'origen no permitido' }, { status: 403 });
   const sesion = await conSesion(p, metodo !== 'GET' && metodo !== 'HEAD');
   if (sesion instanceof Response) return sesion as NextResponse;
   const k = llave();
   if (!k) return apagada();
-  return { destino, firma: firmaPersona(k, sesion.usuario.id, metodo, ruta) };
+  return { destino, cabecera: CABECERA_PERSONA, firma: firmaPersona(k, sesion.usuario.id, metodo, ruta) };
 }
 
 /** `espera` en milisegundos: revisar con el Supervisor mide en un navegador real y tarda más que lo demás. */
@@ -38,10 +57,12 @@ export async function reenvia(p: NextRequest, ruta: string, espera = 30_000): Pr
   if (a instanceof NextResponse) return a;
   try {
     const r = await fetch(`${a.destino}${ruta}`, {
-      method: p.method, cache: 'no-store', headers: { 'content-type': 'application/json', [CABECERA_PERSONA]: a.firma },
+      method: p.method, cache: 'no-store', headers: { 'content-type': 'application/json', [a.cabecera]: a.firma },
       ...(p.method === 'POST' ? { body: await p.text() } : {}), signal: AbortSignal.timeout(espera),
     });
-    return new NextResponse(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
+    // `no-store` de la galería (el secreto de una credencial nueva) pasa tal cual.
+    const cache = r.headers.get('cache-control');
+    return new NextResponse(await r.text(), { status: r.status, headers: { 'content-type': 'application/json', ...(cache ? { 'cache-control': cache } : {}) } });
   } catch {
     return apagada();
   }
@@ -56,7 +77,7 @@ export async function reenviaDescarga(p: NextRequest, ruta: string): Promise<Nex
   if (a instanceof NextResponse) return a;
   try {
     const r = await fetch(`${a.destino}${ruta}`, {
-      method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', [CABECERA_PERSONA]: a.firma }, body: '{}', signal: AbortSignal.timeout(30_000),
+      method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', [a.cabecera]: a.firma }, body: '{}', signal: AbortSignal.timeout(30_000),
     });
     const headers: Record<string, string> = { 'content-type': r.headers.get('content-type') ?? 'application/octet-stream', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
     const disposicion = r.headers.get('content-disposition');
@@ -85,7 +106,7 @@ export async function reenviaSubida(p: NextRequest, ruta: string, personas: 'nin
   try {
     const r = await fetch(`${a.destino}${ruta}`, {
       method: 'POST', cache: 'no-store', body: cuerpo, signal: AbortSignal.timeout(60_000),
-      headers: { 'content-type': 'application/octet-stream', [CABECERA_PERSONA]: a.firma, [CABECERA_PERSONAS]: personas },
+      headers: { 'content-type': 'application/octet-stream', [a.cabecera]: a.firma, [CABECERA_PERSONAS]: personas },
     });
     return new NextResponse(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
   } catch {
@@ -101,7 +122,7 @@ export async function reenviaArchivo(p: NextRequest, ruta: string): Promise<Next
   const a = await abre(p, ruta, 'GET');
   if (a instanceof NextResponse) return a;
   try {
-    const r = await fetch(`${a.destino}${ruta}`, { cache: 'no-store', headers: { [CABECERA_PERSONA]: a.firma }, signal: AbortSignal.timeout(30_000) });
+    const r = await fetch(`${a.destino}${ruta}`, { cache: 'no-store', headers: { [a.cabecera]: a.firma }, signal: AbortSignal.timeout(30_000) });
     return new NextResponse(await r.arrayBuffer(), {
       status: r.status,
       headers: { 'content-type': r.headers.get('content-type') ?? 'application/octet-stream', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },

@@ -682,6 +682,45 @@ RF-58 a RF-63, RF-65 y la parte de agentes de RF-14 a RF-16.
 rechaza; una credencial de un cliente no ve lo de otro; los tres intentos prohibidos quedan en la bitácora. **C3** de la
 entrada de agentes y **propuesta de CDC** de la superficie MCP, firmados.
 
+**Decisión del laboratorio del 2026-11-14** (lo que la spec no decía): la credencial la da **solo el laboratorio**, para
+un solo cliente; la revoca, al instante, el laboratorio o una persona del cliente con permiso de aprobar; el cliente ve
+la bitácora de lo que hizo cada agente, también lo rechazado.
+
+**Subtareas** (al entrar a la fase, 2026-11-14):
+- [x] Almacén: `Agentes` (lista, da, revoca, bitácora) y `EntradaDeAgentes` (la credencial por su huella, anotar con la
+      huella), en archivo (`.agentes.json`, 0600) y en Supabase (`20261114100000_lp_plano_agentes.sql`: disparador, RLS,
+      la huella sin privilegio de lectura, rol `lp_agente` que solo ejecuta `lp_agente_api`). Escenario compartido y diez
+      siembras (RF-61 a RF-63, RF-65).
+- [x] Sesión: la credencial (`plano_ag_` y 256 bits), su huella y la firma del agente para la galería, con otra clase de
+      sello que la de una persona (`x-plano-agente`).
+- [x] Galería: la identidad del agente (miembro solo de su negocio, sin permisos, `agente:<credencial>`), la lista
+      cerrada (`servicios/entrada-agente.ts`), la constancia de cada petición antes de terminar la respuesta, las rutas de
+      las credenciales (`servicios/agentes.ts`) y el candado de contactos para agentes. La versión y el comentario de un
+      agente llevan el nombre de su credencial (RF-17).
+- [x] App: la credencial en `abre()` (firma su huella; algo que no es una credencial, 401), el proxy que solo la deja pasar
+      con esa forma en `/api/landing-pages`, la ruta `agentes/[inquilino]` y la sección «Agentes» en «Personas y permisos»
+      (dar con el secreto una sola vez, revocar, bitácora).
+- [x] `tools/plano-mcp`: el servidor MCP por stdio y el CLI `plano`, doce herramientas con zod (el esquema que se anuncia
+      es el que valida), sin aprobar, publicar ni entregar. La credencial no se imprime; sin TLS solo va a esta máquina.
+- [x] Pruebas: `tools/landing-nicho` 311 de 311; `tools/plano-mcp` 6 de 6 (MCP y CLI como procesos aparte).
+- [x] Evidencia con la app de verdad (`tools/plano-mcp/evidencia/agente-en-la-app.ts`, `next start`, trío con plantillas,
+      Supervisor en Chromium, trío del video): 28 de 28. Por MCP el agente genera, abre, ajusta, comenta, pide la revisión
+      y el video; por CLI ve, abre y comenta; aprobar, publicar y descargar el video final, 403; otro negocio, 404;
+      revocada por alguien del cliente, 401 por MCP y CLI; la bitácora con cada paso.
+- [x] Fila en `docs/REVISION-rutas-publicas.md` (la ruta de las credenciales y la entrada con credencial, sin firmar).
+- [x] C3 de la entrada de agentes y CDC de la superficie MCP, redactados fuera del registro
+      (`docs/goals/plano-propuestas/`), **sin firmar**.
+- [x] Visto al validarlo: los negocios sintéticos usan fuentes del sistema sin archivo, y el render del video solo usa las
+      que trae la marca: su video se escala («la familia «Georgia» no tiene archivo»), lo pida una persona o un agente. Es
+      de la fase 7; Turno 25 trae sus fuentes y rinde.
+
+**Distinto de lo planeado, a propósito (fase 8):**
+- En la base, `lp_agente_api` **solo** busca la credencial y anota: las escrituras del agente (versiones, comentarios)
+  pasan por el almacén de la galería, como las de las personas, porque la galería todavía no habla con Supabase (ni
+  con la sesión de una persona). Entran a `lp_agente_api` cuando Plano pase a la base real.
+- La pantalla «Agentes» compila y la llama la ruta que prueban la galería y la evidencia, pero no la vi en un navegador:
+  esta app no tiene sesión de Supabase en la máquina.
+
 ### Fase 9: Publicación probada en el laboratorio
 **Objetivo**: registrar que una persona del laboratorio probó la versión aprobada en su vista de laboratorio (con su
 huella), exigirlo para publicar en el dominio del cliente y reservar publicar al permiso `publica`, sin tocar las tres

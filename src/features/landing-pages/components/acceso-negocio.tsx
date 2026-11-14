@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
 import { cambiaAcceso, leeAcceso, mensajeDe } from '../services/cliente';
+import { AgentesNegocio } from './agentes-negocio';
 import type { CambioAcceso, MiembroNegocio, Permiso, RespuestaAcceso } from '../services/tipos';
 
 const PERMISOS: readonly { id: Permiso; nombre: string }[] = [
@@ -98,6 +99,7 @@ export function AccesoNegocio({ inquilino }: { inquilino: string }) {
               </ul>
             ) : <p className="text-sm text-muted-foreground">Nadie ha dado ni quitado permisos todavía.</p>}
           </section>
+          <AgentesNegocio inquilino={inquilino} />
         </>
       ) : null}
     </main>

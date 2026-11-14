@@ -45,6 +45,13 @@ vive lo que el código no dice.
   necesita llaves del laboratorio. **Antes de encender uno para un cliente real**: escribir en la AISIA la retención de
   cada proveedor y que no entrena con la API (decisión 2), y que el proceso de medios lea de la base con `lp_medios`
   (decisión 2 del C3). El clip subido por el negocio quedó fuera (pide su C3 de subida de video).
+- **Fase 8 de Plano construida el 2026-11-14 (sin firmar):** agentes por MCP y por el CLI `plano` (`tools/plano-mcp`),
+  sobre las mismas rutas de la app con `Authorization: Bearer plano_ag_…`. Decidido ese día: la credencial la da **solo
+  el laboratorio**, para un negocio; la revoca él o alguien del cliente con `aprueba`; el cliente ve la bitácora. La
+  galería limita al agente a su negocio y a una lista cerrada (`servicios/entrada-agente.ts`) y anota todo. Evidencia con
+  la app de verdad 28/28. **Pendiente de firma**: el C3 de la entrada de agentes (recomienda que venzan a los 90 días,
+  600 peticiones por hora por credencial y conectar Plano solo a agentes sin terminal) y el CDC de la superficie MCP,
+  en `docs/goals/plano-propuestas/`. Visto: los negocios sintéticos no traen archivos de fuente y su video se escala.
 - **Tres reglas de publicación (2026-11-10):** se prueba primero en el laboratorio; una página con formulario no se
   publica mientras el aviso no esté vigente; nada se publica con algo POR CONFIRMAR.
 - Editar, aprobar o publicar una landing es **este editor**. El ruteo de `AGENTS.md` («necesito una landing» →

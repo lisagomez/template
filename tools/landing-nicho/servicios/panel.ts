@@ -18,15 +18,17 @@ import {
   type Diseno, type Especificacion,
 } from '../dist/index.js';
 import { ErrorAlmacen, almacenArchivo, archivoDeAcceso, type ArchivoDeAcceso, type PuertoAlmacen } from '../dist/almacen/index.js';
-import { CABECERA_PERSONA, verificaPersona } from '../dist/sesion/index.js';
+import { CABECERA_AGENTE, CABECERA_PERSONA, verificaAgente, verificaPersona } from '../dist/sesion/index.js';
 import { creaAcceso } from './acceso.ts';
 import { creaMarca, revisorConFicha } from './marca.ts';
 import { creaImagenes } from './imagenes.ts';
-import { creaVideos } from './videos.ts';
+import { creaVideos, type OpcionesVideos } from './videos.ts';
+import { creaAgentes } from './agentes.ts';
+import { accionDeAgente, resultadoDe } from './entrada-agente.ts';
 import { creaExternos } from './externos.ts';
 import type { MediosExternos } from '../../plano-video/dist/index.js';
 import { recursosDe } from './recursos.ts';
-import { quienDe, type Quien } from './quien.ts';
+import { quienDe, quienDeAgente, type Quien } from './quien.ts';
 import { solicitudDe, type TareaVista } from '../evidencia/pide.ts';
 import { DATOS, REPO, rutas, topesDe } from './comun.ts';
 import type { FilaGaleria, Matriz } from './galeria.ts';
@@ -96,6 +98,10 @@ export interface OpcionesPanel {
   readonly llave: string | null;
   /** El proceso de medios del video (fase 7b): el único con las llaves de los servicios externos. Sin él, todo local. */
   readonly medios?: MediosExternos | null;
+  /** Las pruebas: medir sin Chromium. Sin decirlo, el medidor real. */
+  readonly medir?: Parameters<typeof creaRevisor>[0]['medir'];
+  /** Las pruebas: un trío del video sin navegador ni voz, y si está listo. */
+  readonly video?: Pick<OpcionesVideos, 'trio' | 'listo' | 'finales'>;
 }
 
 export interface Panel {
@@ -144,7 +150,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const archivoAcceso: ArchivoDeAcceso | undefined = o.almacen ? undefined : archivoDeAcceso(r.landings);
   const acceso = creaAcceso({ almacen, negocios, archivo: archivoAcceso });
   const landings = new Map<string, string>();
-  const revisor = revisorConFicha(creaRevisor({ repo: REPO, carpeta: join(o.datos ?? DATOS, 'revisiones'), negocios, medir: creaMedidor().medir, almacen }), almacen, corpus, negocios);
+  const revisor = revisorConFicha(creaRevisor({ repo: REPO, carpeta: join(o.datos ?? DATOS, 'revisiones'), negocios, medir: o.medir ?? creaMedidor().medir, almacen }), almacen, corpus, negocios);
   const reescritor = creaReescritor({ cliente: o.cliente, negocios, volumen: r.volumen, expediente: r.expediente, gasto: r.gasto, autor: AUTOR_LABORATORIO });
   const editor = creaEditor({ almacen, negocios, repo: REPO, revisor, reescritor, revisaSola: { esperaMs: 3000 } });
   const marcaDe = (slug: string) => {
@@ -154,7 +160,8 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const plantillas = creaPlantillas({ almacen, negocios, marcaDe });
   const marca = creaMarca({ almacen, corpus, negocios, marcaDe, guardaMarca: (slug, m) => { expediente.guardaMarca(slug, m); } });
   const imagenes = creaImagenes({ almacen, existe: (slug) => corpus.has(slug) });
-  const videos = creaVideos({ almacen, negocios, repo: REPO, carpeta: join(o.datos ?? DATOS, 'videos'), ...(o.medios ? { externos: o.medios } : {}) });
+  const videos = creaVideos({ almacen, negocios, repo: REPO, carpeta: join(o.datos ?? DATOS, 'videos'), ...(o.medios ? { externos: o.medios } : {}), ...(o.video ?? {}) });
+  const agentes = creaAgentes({ almacen, negocios });
   const externos = creaExternos({ almacen, negocios, medios: o.medios ?? null });
   const contactos = creaContactos({ almacen, negocios, repo: REPO, raiz: join(o.datos ?? DATOS, 'contactos'), puerto: Number(new URL(o.galeria).port) });
   const publicacion = creaPublicacion({
@@ -336,7 +343,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
 
   async function enruta(req: IncomingMessage, res: ServerResponse, ruta: string, base: () => Matriz, quien: Quien): Promise<void> {
     if (ruta === '/api/panel' && req.method === 'GET') {
-      const suyos = new Set((await almacen.negociosDe(quien.usuario)).filter((n) => negocios.has(n)));
+      const suyos = new Set((await quien.negocios()).filter((n) => negocios.has(n)));
       const m = await actual(base());
       const filas = m.filas.filter((f) => suyos.has(f.inquilino));
       const ids = await Promise.all(filas.map(landingDe));
@@ -353,6 +360,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
     if (uno && (!negocios.has(uno[1]!) || !(await quien.acceso(uno[1]!)).miembro)) { responde(res, 404, { error: 'Ese pedido no existe.' }); return; }
     if (uno && req.method === 'GET') { responde(res, 200, pedidoDe(uno[1]!, await o.cliente.lee(uno[1]!, uno[2]!))); return; }
     if (uno && req.method === 'POST') { await contesta(req, res, uno[1]!, uno[2]!); return; }
+    if (await agentes.atiende(req, res, ruta, quien)) return;
     if (await acceso.atiende(req, res, ruta, quien)) return;
     if (await marca.atiende(req, res, ruta, quien)) return;
     if (await imagenes.atiende(req, res, ruta, quien)) return;
@@ -371,11 +379,42 @@ export function creaPanel(o: OpcionesPanel): Panel {
     return o.llave ? verificaPersona(o.llave, Array.isArray(valor) ? undefined : valor, req.method ?? 'GET', ruta) : null;
   };
 
+  /** El agente que firmó la app para este método y esta ruta (la huella de su credencial), o `null`. */
+  const agenteDe = (req: IncomingMessage, ruta: string) => {
+    const valor = req.headers[CABECERA_AGENTE];
+    return o.llave ? verificaAgente(o.llave, Array.isArray(valor) ? undefined : valor, req.method ?? 'GET', ruta) : null;
+  };
+
+  /**
+   * Un agente (fase 8): su credencial, viva y de un solo negocio (RF-61, RF-62); la lista cerrada de lo que puede
+   * (RF-58, RF-60, RF-65); y cada petición en la bitácora del negocio con su resultado (RF-63), también la rechazada. La
+   * constancia se escribe antes de que termine la respuesta: quien la lee después ya la encuentra.
+   */
+  async function atiendeAgente(req: IncomingMessage, res: ServerResponse, ruta: string, base: () => Matriz): Promise<void> {
+    const firmado = agenteDe(req, ruta);
+    if (!firmado) { responde(res, 401, { error: 'Esa credencial no vale aquí.' }); return; }
+    const entrada = almacen.entradaDeAgentes();
+    const c = await entrada.conectado(firmado.huella);
+    if (!c) { responde(res, 401, { error: 'Esa credencial no existe.' }); return; }
+    const a = accionDeAgente(req.method ?? 'GET', ruta);
+    const anota = (resultado: string) => entrada.anota(firmado.huella, { accion: a.accion, objeto: ruta.slice(0, 300), resultado, cuando: new Date().toISOString() })
+      .catch((e: unknown) => { console.error(`[galería] no quedó en la bitácora una acción de un agente: ${e instanceof Error ? e.message : String(e)}`); });
+    if (c.revocada) { await anota(resultadoDe(401, 'la credencial está revocada')); responde(res, 401, { error: 'Esta credencial se revocó: pide otra al laboratorio.' }); return; }
+    if (!a.abierta) { await anota(resultadoDe(403, a.motivo)); responde(res, 403, { error: a.motivo, accion: a.accion }); return; }
+    const termina = res.end.bind(res) as (...x: unknown[]) => ServerResponse;
+    res.end = ((...x: unknown[]) => { void anota(resultadoDe(res.statusCode)).finally(() => { termina(...x); }); return res; }) as typeof res.end;
+    try { await enruta(req, res, ruta, base, quienDeAgente(c)); } catch (e) { responde(res, 502, { error: e instanceof Error ? e.message : String(e) }); }
+  }
+
   return {
     actual,
     sitio: async (req, res, ruta) => (await contactos.sitio(req, res, ruta)) || publicacion.pregunta(req, res, ruta),
     async atiende(req, res, ruta, base) {
       if (!permitida(req.headers, o.galeria)) { responde(res, 403, { error: 'Solo la app de este laboratorio puede pedir aquí.' }); return; }
+      if (req.headers[CABECERA_AGENTE] !== undefined) {
+        try { await atiendeAgente(req, res, ruta, base); } catch (e) { if (!res.headersSent) responde(res, 503, { error: e instanceof Error ? e.message : String(e) }); }
+        return;
+      }
       const persona = personaDe(req, ruta);
       if (!persona) { responde(res, 401, { error: 'Entra con tu cuenta para ver las landings.' }); return; }
       try { await enruta(req, res, ruta, base, quienDe(almacen, persona.usuario)); } catch (e) { responde(res, 502, { error: e instanceof Error ? e.message : String(e) }); }
