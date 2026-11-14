@@ -759,6 +759,10 @@ RF-64 (con formulario, el aviso vigente) y RF-69 (la huella aprobada, recalculad
       la fase 1 (la galería pide la firma de la persona y la app su sesión); quedan marcadas y las sustituyen la de esta
       fase y la de la fase 10. Dos corridas de la suite de `tools/plano-mcp` no terminaron con sus seis pruebas en verde;
       cinco seguidas después, 3-4 s cada una, sin procesos sueltos: no se reprodujo.
+- [x] `npm run validate` por partes sobre `b49c933`: 37/37 gates en verde; `prueba:tools`, 25 suites y 3 011 pruebas
+      (`plano-mcp` terminó normal en su tramo). Antes, `verifica:gates` en rojo: la evidencia se llamaba
+      `prueba-laboratorio-caddy.ts` y el verificador toma como archivo de pruebas todo lo que empieza con `prueba-`;
+      ahora es `publica-probada-caddy.ts`.
 
 **Distinto de lo planeado (fase 9):**
 - RF-64 (formulario sin aviso vigente) no entra a la evidencia: Turno 25, el único con formulario, no llega a aprobarse
