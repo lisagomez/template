@@ -6,7 +6,7 @@
 > Costo y clasificacion (D+I, defensibilidad) no viven aqui: se calculan con
 > `npm run inventario:exporta` y viajan al ERP (spec 014, repo publico).
 
-**82 activos** cubren **336 unidades** del repo.
+**83 activos** cubren **338 unidades** del repo.
 
 | ID | Activo | Clase | Tipo | Estado | Unidades | Ubicacion |
 | --- | --- | --- | --- | --- | ---: | --- |
@@ -73,7 +73,7 @@
 | TPL-feature-estudio-dashboards | Lienzo de laboratorio del Estudio (/laboratorio-estudio-dashboards): barra de instrucciones con lo que entendio antes de aplicar, rejilla de componentes con procedencia a un clic, mapa de matriz de puntos con lazo y senales enlazadas, ciclo detectar-aprender, versiones y comparacion; ruta /api/estudio-dashboards (503 fuera del laboratorio) y el recorrido Playwright de scripts/estudio-dashboards | PRODUCTO | software | blueprint | 2 | `src/features/estudio-dashboards` |
 | TPL-feature-estudio-pymes | Estudio de marketing para el cliente pyme (usa solo lo que el laboratorio aprobo) | PRODUCTO | software | blueprint | 2 | `src/features/estudio-pymes` |
 | TPL-feature-etiquetas | Interfaz web de etiquetas y expediente (/etiquetas: etiqueta, leer, recibir, escanear, dia, mover, caducidades, conteo, expediente, riesgo, integridad); usa solo lo que aprueba su laboratorio | PRODUCTO | software | beta | 1 | `src/features/etiquetas` |
-| TPL-feature-landing-pages | Landing pages en el panel (/landing-pages): la lista por negocio con su estado, el alta que conversa con el Orquestador del departamento de landings por la galeria local, el editor visual (secciones, diseno, revision y aprobacion por huella, IA por seccion y plantillas), Contactos y Publicacion, y el almacen en Supabase (tablas lp_* con RLS por membresia, sin service_role; PRP-014); publica solo en el laboratorio | PRODUCTO | software | blueprint | 12 | `src/features/landing-pages` |
+| TPL-feature-landing-pages | Landing pages en el panel (/landing-pages): la lista por negocio con su estado, el alta que conversa con el Orquestador del departamento de landings por la galeria local, el editor visual (secciones, diseno, revision y aprobacion por huella, IA por seccion y plantillas), Contactos y Publicacion, y el almacen en Supabase (tablas lp_* con RLS por membresia, sin service_role; PRP-014); publica solo en el laboratorio | PRODUCTO | software | blueprint | 13 | `src/features/landing-pages` |
 | TPL-feature-project-settings | Parametrizacion por tipo de proyecto (Supabase) | PRODUCTO | software | beta | 2 | `src/features/project-settings` |
 | TPL-feature-recepcion | Recepcion: el mostrador de un negocio de servicios ficticio (/recepcion) compuesto en la capa con tools/calendario (agenda, reservas sin doble reserva y cancelar por el freno), sus datos sinteticos, sus intenciones (servicios, horario, horas libres) y la lectura de solo conteos (/api/recepcion/resumen) | PRODUCTO | software | blueprint | 2 | `src/features/recepcion` |
 | TPL-feature-reel | App del reel: cuentas, subida del clip y sala de aprobacion en el celular | PRODUCTO | software | blueprint | 6 | `src/features/reel` |
@@ -83,6 +83,7 @@
 | TPL-grafo-conocimiento | Grafo de conocimiento: motor de reglas con veredicto acotado y fail-safe tipado, en paridad con el de Hermes | PRODUCTO | software | beta | 1 | `tools/grafo-conocimiento` |
 | TPL-landing-nicho | Landings de nicho a conversion para marca blanca: etapas de funnel adaptadas, resolutor de marca con reglas duras, copy de un modelo atado a promesas aprobadas, render estatico, 27 chequeos del Supervisor sobre el paquete renderizado, nucleo del editor, contactos del formulario y publicacion por fotos detras de Caddy (0.1.0) | PRODUCTO | software | blueprint | 1 | `tools/landing-nicho` |
 | TPL-piloto-buzon-cfdi | Piloto del buzón de CFDI en la máquina del despacho: perímetro sin salida, Supabase autohospedado y su gate | PRODUCTO | software | blueprint | 8 | `scripts/buzon` |
+| TPL-plano-mcp | Plano para agentes: servidor MCP por stdio y CLI plano sobre las mismas rutas de la app, con la credencial de un agente de un solo negocio (la da el laboratorio, se revoca al instante, bitacora de cada peticion); generar, ajustar, comentar, pedir revision y pedir video; aprobar, publicar y entregar un video no existen aqui (0.1.0) | PRODUCTO | software | blueprint | 1 | `tools/plano-mcp` |
 | TPL-plano-video | Video de una landing en Plano: la composicion como dato (escenas con un catalogo cerrado), compilada a HTML sin scripts y rendida en local con HyperFrames 0.9.34 fijado exacto, sin red (unshare), sin llaves y con el navegador fijado por huella; 9:16 y 16:9, marca de borrador, hoja de cuadros y huella de cada cuadro (0.1.0) | PRODUCTO | software | blueprint | 1 | `tools/plano-video` |
 | TPL-pymes-marketing | Herramientas de marketing para pymes: marca y voz, ventas, contenido, resenas, visibilidad y pulso | PRODUCTO | software | blueprint | 1 | `tools/pymes-marketing` |
 | TPL-reel | Reel del celular para pymes: cortes, subtitulos, privacidad (caras, pantalla, voces), master determinista y sala | PRODUCTO | software | blueprint | 2 | `tools/reel` |

@@ -206,6 +206,10 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   '/api/landing-pages/acceso',
   '/api/landing-pages/acceso/reclama',
   '/api/landing-pages/acceso/[inquilino]',
+  // Plano (spec 016, fase 8): las credenciales de los agentes de un negocio y su bitácora (dar, solo el laboratorio;
+  // revocar, él o quien aprueba en el negocio). Mismo reenvío con la sesión; un agente con credencial recibe 403 aquí.
+  // Fila en docs/REVISION-rutas-publicas.md.
+  '/api/landing-pages/agentes/[inquilino]',
   // Plano (spec 016, fase 2): dejar y cerrar un comentario por sección, y comparar dos versiones. Mismo reenvío con la
   // sesión de la persona; fila en docs/REVISION-rutas-publicas.md.
   '/api/landing-pages/editor/[inquilino]/[id]/comentarios',

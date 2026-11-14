@@ -4,6 +4,41 @@ Plano para agentes (spec 016, fase 8 del PRP-015): un **servidor MCP** por stdio
 mismas rutas de la app que usa la pantalla (`/api/landing-pages/…`), con la credencial de un agente de **un solo
 negocio**. Sin más dependencias que zod; Node ≥ 22.18 corre los `.ts` tal cual.
 
+## Qué hace
+
+- **Un servidor MCP por stdio** (`src/mcp.ts`, `plano mcp`): JSON-RPC 2.0 de una línea por mensaje (`initialize`,
+  `ping`, `tools/list`, `tools/call`), con doce herramientas. Un error de Plano vuelve como resultado con `isError` y su
+  motivo en palabras.
+- **El CLI `plano`** (`src/cli.ts`): las mismas doce, como comandos, con su salida en JSON y un código de salida.
+- **Un cliente** (`src/cliente.ts`) que solo conoce las rutas `/api/landing-pages/…` de la app y la credencial del
+  entorno. Las herramientas (`src/herramientas.ts`) validan cada entrada con zod (el mismo esquema que anuncia el
+  servidor) y resumen lo que vuelve, sin las direcciones internas de la galería.
+- **Lo que no hace**: no aprueba, no publica, no descarga ni entrega videos, no ve contactos ni toca permisos,
+  credenciales, servicios, fotos o la marca; tampoco decide nada: lo que puede la credencial lo decide Plano. No guarda
+  nada ni habla con la galería, la base o el trío directamente.
+
+## Casos de uso
+
+- **El laboratorio deja a un agente (Hermes, Claude Code) trabajar un negocio**: le da una credencial de ese negocio, el
+  agente genera borradores desde un brief, los ajusta y pide la revisión y el video, y una persona aprueba y publica.
+- **Un guion o una tarea programada** usa el CLI para pedir la revisión de todas las páginas de un negocio o encargar sus
+  videos, con la misma bitácora.
+- **El negocio revisa qué hizo un agente**: en «Personas y permisos», sección «Agentes», ve cada petición con su
+  resultado y revoca la credencial si algo no le gusta.
+
+## Requerimientos de infraestructura
+
+- **Runtime**: Node `>=22.18` (`engines`), que corre los `.ts` quitándoles los tipos, sin compilar.
+- **Dependencias del sistema**: ninguna. Del repo, zod 4 (la de la raíz).
+- **CPU, GPU y memoria**: medido el 2026-11-14, el CLI arranca en 0,13 s con 82 MB de memoria; un proceso por agente
+  conectado, sin GPU. Lo pesado (el trío, el Supervisor en Chromium, el render del video) corre en el laboratorio.
+- **Servicios externos**: ninguno propio; habla solo con la app de Plano (`PLANO_URL`).
+- **Variables de entorno**: `PLANO_CREDENCIAL` (obligatoria; nunca se imprime) y `PLANO_URL` (por omisión
+  `http://localhost:3000`; fuera de esta máquina, solo `https`).
+- **Almacenamiento**: ninguno. Lo que hace el agente queda en Plano (versiones, comentarios, la bitácora del negocio).
+- **Salida del perímetro (C4)**: lo que Plano devuelve (páginas, comentarios, marca, hallazgos) llega al modelo del
+  agente que se conecte; los datos de los visitantes, nunca (RF-65). Ver el C3 de la entrada de agentes.
+
 ## Lo que puede un agente, y lo que no
 
 Puede (RF-58), en su negocio: ver sus páginas, generar borradores desde un brief, abrir una página, ajustar un texto,
