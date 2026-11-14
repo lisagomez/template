@@ -3,8 +3,9 @@
  * descripción y miniatura. Sale de los hechos, sin modelo, para que no diga nada que la página no diga. Plano no lo sube a
  * ninguna red: una persona lo hace con esto en la mano.
  *
- * Si la voz es de ElevenLabs o lleva un avatar de HeyGen, la descripción termina diciéndolo (AISIA de los servicios
- * externos, decisión 1, firmada el 2026-11-13). Esa línea no se corta nunca: se recorta el resto.
+ * La descripción termina diciendo qué se generó con IA (AISIA de los servicios externos, decisión 1 y su revisión 1,
+ * firmadas el 2026-11-13): la voz siempre, sea la local o la de ElevenLabs; el presentador, si lleva avatar; y una
+ * imagen, si lleva la del generador. Esa línea no se corta nunca: se recorta el resto.
  */
 import { ACCION, type Guion, type Hecho } from './guion.js';
 
@@ -18,32 +19,34 @@ export interface Cola {
   readonly segundoMiniatura: number;
 }
 
-/** Lo que el video lleva generado por un servicio externo. */
+/** Lo que el video lleva, además de la voz, generado con IA. La voz lo es siempre: la local también. */
 export interface Sintetico {
-  readonly voz: boolean;
   readonly avatar: boolean;
+  readonly imagen: boolean;
 }
 
-/** La línea que dice qué se generó con IA, o `null` si nada vino de un servicio externo. */
-export function avisoSintetico(s: Sintetico): string | null {
-  if (s.avatar) return 'La voz y el presentador de este video se generaron con IA.';
-  return s.voz ? 'La voz de este video se generó con IA.' : null;
+/** La línea que dice qué se generó con IA. Todo video la lleva. */
+export function avisoSintetico(s: Sintetico): string {
+  const partes = ['la voz', ...(s.avatar ? ['el presentador'] : []), ...(s.imagen ? ['una imagen'] : [])];
+  if (partes.length === 1) return 'La voz de este video se generó con IA.';
+  const lista = `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}`;
+  return `${lista[0]!.toUpperCase()}${lista.slice(1)} de este video se generaron con IA.`;
 }
 
 const corta = (s: string, max: number) => (s.length <= max ? s : `${s.slice(0, max - 1).replace(/\s+\S*$/, '')}…`);
 
-export function colaDe(marca: string, g: Guion, hechos: readonly Hecho[], inicios: readonly number[], sintetico: Sintetico = { voz: false, avatar: false }): Cola {
+export function colaDe(marca: string, g: Guion, hechos: readonly Hecho[], inicios: readonly number[], sintetico: Sintetico = { avatar: false, imagen: false }): Cola {
   const porId = new Map(hechos.map((h) => [h.id, h.texto]));
   const primera = g.frases[0]!;
   const titular = primera.pantalla ? porId.get(`v:${primera.pantalla}`) ?? primera.texto : primera.texto;
   const cuerpo = g.frases.slice(1).map((f) => (f.pantalla ? porId.get(`v:${f.pantalla}`) : null)).filter((t): t is string => !!t);
   const accion = porId.get(ACCION);
   const aviso = avisoSintetico(sintetico);
-  const resto = corta([...cuerpo, ...(accion ? [accion] : [])].join('\n\n'), MAXIMO_DESCRIPCION - (aviso ? aviso.length + 2 : 0));
+  const resto = corta([...cuerpo, ...(accion ? [accion] : [])].join('\n\n'), MAXIMO_DESCRIPCION - aviso.length - 2);
   const segundaEscena = inicios[1] ?? 2;
   return {
     titulo: corta(`${titular} · ${marca}`, MAXIMO_TITULO),
-    descripcion: [resto, aviso].filter((x): x is string => !!x).join('\n\n'),
+    descripcion: resto ? `${resto}\n\n${aviso}` : aviso,
     segundoMiniatura: Math.min(1, Math.max(0, segundaEscena - 0.1)),
   };
 }

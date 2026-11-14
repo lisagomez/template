@@ -10,8 +10,8 @@ la voz de una versión, en 9:16 y en 16:9, hecho **en la máquina**, sin red y s
   confirmado); el **guion** (cada frase con los hechos que la respaldan, revisado en código: hecho inexistente, cifra o
   promesa sin hecho, lo prohibido, pantalla sin citar); el **crítico fresco**, que solo ve hechos y frases y manda
   corregir hasta tres rondas; las **láminas**, que salen del guion (una escena por frase, del largo de su voz más un
-  respiro); y la **cola de entrega** (título, descripción, segundo de la miniatura; si la voz es de ElevenLabs o lleva
-  avatar, la descripción termina diciendo que se generaron con IA, y esa línea no se corta). Guionista y crítico tienen modelo
+  respiro); y la **cola de entrega** (título, descripción, segundo de la miniatura; la descripción termina diciendo qué
+  se generó con IA, la voz siempre y el presentador o la imagen si los lleva, y esa línea no se corta). Guionista y crítico tienen modelo
   (clases `guion-de-video` y `critica-de-guion`) y una versión sin modelo que no inventa nada.
 - **La voz** (`voz.ts`): la voz Piper es_MX fijada en `voz.json` graba cada frase, el transcriptor Parakeet la verifica
   (ninguna cifra distinta; del resto, una palabra de cada diez) y se regraba hasta tres veces. La pista pone cada frase
@@ -144,7 +144,8 @@ corte de su escena, el mismo video (316 cuadros y el mismo sonido) con la voz gu
 
 De punta a punta, `node evidencia/trio-navegador.ts [carpeta]`: el encargo de Turno 25 por el trío del video en un proceso
 (todo en verde el 2026-11-13): quien reparte deja la verdad en su expediente, el agente hace el video, el Supervisor aprueba
-con las doce reglas en verde (68 s), una persona aprueba la huella exacta y un byte cambiado la revoca; y, sobre copias del
+con las doce reglas en verde (68 s), la descripción para subirlo dice que la voz se generó con IA, una persona aprueba la
+huella exacta y un byte cambiado la revoca; y, sobre copias del
 video real, caen una frase que la voz no dice, la voz corrida 0,6 s, cuatro destellos por segundo y un formato que falta,
 mientras dos destellos por segundo pasan.
 
@@ -155,6 +156,6 @@ avatar se ve y se mueve en su recuadro; dos renders con los mismos cuadros; el f
 
 Con los tres servicios encendidos y simulados en la máquina, `node evidencia/trio-externos-navegador.ts [carpeta]`
 (8 de 8 el 2026-11-13): sobre Turno 25 sin fotos, el Supervisor aprueba con las doce reglas un video con voz externa,
-imagen generada y avatar; la descripción para subirlo dice que la voz y el presentador se generaron con IA; a
+imagen generada y avatar; la descripción para subirlo dice que la voz, el presentador y una imagen se generaron con IA; a
 «ElevenLabs» salen solo frases del guion; a «OpenAI», una indicación sin correo, teléfono ni dirección; una sola pista y
 el tono del avatar no se cuela; el mismo encargo otra vez no llama a ningún servicio.

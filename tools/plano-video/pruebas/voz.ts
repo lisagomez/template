@@ -43,6 +43,17 @@ test('«dice el guion»: sin acentos ni puntuación; ninguna cifra distinta y, d
   assert.ok(!comparaConGuion(diez, 'Otra frase que no tiene nada que ver').dice);
 });
 
+test('«dice el guion»: un número dicho con palabra cuenta como su cifra, de los dos lados', () => {
+  // Visto el 2026-11-13: el transcriptor oyó «Agenda 1 diagnóstico.» en el video y «Agenda un diagnóstico.» en la toma.
+  assert.ok(comparaConGuion('Agenda un diagnóstico', 'Agenda 1 diagnóstico.').dice);
+  assert.ok(comparaConGuion('Agenda 1 diagnóstico', 'Agenda un diagnóstico.').dice);
+  assert.ok(comparaConGuion('Desde hace veinte años', 'Desde hace 20 años').dice);
+  assert.ok(comparaConGuion('Una consulta y veintiún días', 'Una consulta y 21 días').dice);
+  const otra = comparaConGuion('Trabajamos con despachos de todo el país desde hace dos años', 'Trabajamos con despachos de todo el país desde hace tres años');
+  assert.ok(!otra.dice && otra.cifrasDistintas.includes('2'), 'otro número dicho con palabra ya no se tolera como una palabra de diez');
+  assert.ok(!comparaConGuion('Desde hace treinta y cinco años', 'Desde hace 35 años').dice, 'un número de varias palabras no se junta: falla cerrado');
+});
+
 test('el silencio de las orillas se quita, con 40 ms de margen', () => {
   const a = recortaSilencio(tono(1, 0.5, 0.7));
   assert.ok(Math.abs(a.muestras.length / HZ - 1.08) < 0.01, `${a.muestras.length / HZ}`);

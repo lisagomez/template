@@ -100,10 +100,28 @@ export const erroresPermitidos = (palabras: number): number => Math.floor(palabr
 
 export interface Comparacion { readonly dice: boolean; readonly errores: number; readonly permitidos: number; readonly cifrasDistintas: readonly string[] }
 
-/** ¿La transcripción dice el guion? Ninguna cifra distinta y, del resto, a lo más una palabra de cada diez. */
+/**
+ * Los números que se dicen con una sola palabra, como cifra. El transcriptor escribe unas veces «un diagnóstico» y otras
+ * «1 diagnóstico» para el mismo audio: los dos lados se leen igual. Un número de varias palabras («treinta y cinco») no
+ * se junta: si el transcriptor lo escribe «35», no pasa (falla cerrado).
+ */
+const CIFRA_DE_PALABRA: Readonly<Record<string, string>> = Object.fromEntries([
+  ...['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince',
+    'dieciseis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiun', 'veintidos', 'veintitres', 'veinticuatro', 'veinticinco',
+    'veintiseis', 'veintisiete', 'veintiocho', 'veintinueve'].map((p, n) => [p, String(n)]),
+  ['uno', '1'], ['una', '1'], ['veintiuno', '21'], ['veintiuna', '21'], ['treinta', '30'], ['cuarenta', '40'], ['cincuenta', '50'],
+  ['sesenta', '60'], ['setenta', '70'], ['ochenta', '80'], ['noventa', '90'], ['cien', '100'], ['mil', '1000'],
+]);
+const comoCifras = (p: readonly string[]) => p.map((x) => CIFRA_DE_PALABRA[x] ?? x);
+
+/**
+ * ¿La transcripción dice el guion? Ninguna cifra distinta y, del resto, a lo más una palabra de cada diez. Un número
+ * dicho con palabra cuenta como su cifra, en el guion y en lo oído: «un» y «1» son lo mismo, y «dos» por «tres» es una
+ * cifra distinta.
+ */
 export function comparaConGuion(guion: string, oido: string): Comparacion {
-  const g = palabrasDe(guion);
-  const o = palabrasDe(oido);
+  const g = comoCifras(palabrasDe(guion));
+  const o = comoCifras(palabrasDe(oido));
   const cifras = (p: readonly string[]) => p.filter((x) => /\d/.test(x));
   const oidas = new Set(cifras(o));
   const cifrasDistintas = [...cifras(g).filter((c) => !oidas.has(c)), ...cifras(o).filter((c) => !cifras(g).includes(c))];

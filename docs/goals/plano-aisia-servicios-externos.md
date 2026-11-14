@@ -1,6 +1,7 @@
 # AISIA — Los servicios externos del video y los medios sintéticos
 
-> Fecha: 2026-11-13 · Estado: **con la firma del laboratorio (2026-11-13)**; los servicios, **construidos en el
+> Fecha: 2026-11-13 · Estado: **con la firma del laboratorio (2026-11-13)** y su **revisión 1, el aviso en todos los
+> videos, firmada el mismo día** (al final); los servicios, **construidos en el
 > laboratorio** en la fase 7b del PRP-015, **apagados** para cada negocio hasta que alguien con permiso los encienda ·
 > Revisión: antes de encender un servicio para un cliente real (con la decisión 2 escrita aquí), al cambiar de modelo o
 > de proveedor, al subir un tope, al dejar entrar el clip de una persona del cliente, o tras un incidente.
@@ -95,5 +96,22 @@ verificado** qué guarda cada proveedor ni si entrena con lo que recibe por su A
 ## Decisión
 
 Mitigar: encender en el laboratorio con estas mitigaciones; para un cliente real, la decisión 2 cumplida.
+
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-13
+
+## Revisión 1 (2026-11-13): el aviso va en todos los videos
+
+Al construir la decisión 1, el agente vio que su recomendación dejaba fuera dos cosas: **la voz local también la genera
+una IA** (Piper), así que un video con la voz local no avisaba nada aunque su voz fuera tan sintética como la de
+ElevenLabs; y **la imagen generada** no se nombraba. El laboratorio decidió ampliar el aviso:
+
+- **todo video** termina su descripción diciendo qué se generó con IA: «La voz de este video se generó con IA», y con
+  avatar o imagen generada, «La voz, el presentador y una imagen de este video se generaron con IA» (solo lo que lleve);
+- «Para subirlo» recuerda en todos los videos marcar la declaración de contenido generado con IA de la red;
+- en pantalla, no.
+
+La línea nunca se corta (se recorta el resto). Probado en la suite del video y de punta a punta: con la voz local, la
+descripción dice «La voz de este video se generó con IA»; con los tres servicios simulados, «La voz, el presentador y una
+imagen de este video se generaron con IA».
 
 Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-13

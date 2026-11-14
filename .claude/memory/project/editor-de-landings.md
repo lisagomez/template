@@ -39,8 +39,9 @@ vive lo que el código no dice.
   (5, 5 y 10 USD al mes; subirlo es C5). Las llaves las tiene solo el proceso de medios (`--medios`); la galería no.
   Supervisor de video con 12 reglas (`video_imagenes`, `video_avatar`). Firmados con las recomendaciones tal cual: la
   AISIA de los servicios externos, el C3 del proceso de medios, la revisión 2 del C3 del render y el CDC de lo que se
-  les manda. Aviso de contenido sintético construido: la descripción para subirlo lo dice al final y «Para subirlo»
-  recuerda la declaración de la red. **Ningún adaptador probado contra el servicio real**: la primera llamada real
+  les manda. Aviso de contenido sintético construido en **todos** los videos (revisión 1 de la AISIA: la voz local
+  también es sintética): la descripción para subirlo lo dice al final y «Para subirlo» recuerda la declaración de la
+  red. Propuesta de CDC sin firmar: en `video_voz_dice_el_guion`, un número dicho con palabra cuenta como su cifra. **Ningún adaptador probado contra el servicio real**: la primera llamada real
   necesita llaves del laboratorio. **Antes de encender uno para un cliente real**: escribir en la AISIA la retención de
   cada proveedor y que no entrena con la API (decisión 2), y que el proceso de medios lea de la base con `lp_medios`
   (decisión 2 del C3). El clip subido por el negocio quedó fuera (pide su C3 de subida de video).

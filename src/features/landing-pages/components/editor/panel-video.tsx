@@ -32,9 +32,11 @@ function Encargo({ e }: { e: EncargoDeVideo }) {
 
 function Video({ v, url, puedeAprobar, aprobando, aprueba }: { v: VideoDeLanding; url: (a: string) => string; puedeAprobar: boolean; aprobando: boolean; aprueba: () => void }) {
   const final = v.archivos.some((a) => a.nombre === 'final-9x16.mp4');
-  // AISIA de los servicios externos, decisión 1 (2026-11-13): la descripción ya lo dice; aquí se recuerda la declaración de la red.
+  // AISIA de los servicios externos, decisión 1 y su revisión 1 (2026-11-13): todo video lleva voz generada con IA, la
+  // local también. La descripción ya lo dice; aquí se recuerda marcar la declaración de la red.
   const usado = (s: string) => v.externos.some((u) => u.servicio === s && u.usado);
-  const sintetico = usado('heygen') ? 'la voz y el presentador' : usado('elevenlabs') ? 'la voz' : null;
+  const partes = ['la voz', ...(usado('heygen') ? ['el presentador'] : []), ...(usado('openai-imagenes') ? ['una imagen'] : [])];
+  const sintetico = partes.length === 1 ? 'la voz' : `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}`;
   return (
     <li className="space-y-2 rounded-md border border-border p-2" data-prueba="video">
       <p className="text-sm"><span className="font-medium">{ESTADO_VIDEO[v.estado]}</span> · versión {v.version}</p>
@@ -58,11 +60,9 @@ function Video({ v, url, puedeAprobar, aprobando, aprueba }: { v: VideoDeLanding
         <summary className="cursor-pointer">Para subirlo</summary>
         <p className="mt-1"><span className="font-medium">Título:</span> {v.cola.titulo}</p>
         <p className="whitespace-pre-line"><span className="font-medium">Descripción:</span> {v.cola.descripcion}</p>
-        {sintetico ? (
-          <p className="mt-1 font-medium" data-prueba="aviso-sintetico">
-            Al subirlo, marca en la red que el video tiene contenido generado con IA: {sintetico}.
-          </p>
-        ) : null}
+        <p className="mt-1 font-medium" data-prueba="aviso-sintetico">
+          Al subirlo, marca en la red que el video tiene contenido generado con IA: {sintetico}.
+        </p>
         {final ? (
           <p className="mt-1 space-x-2">
             <a className="underline" href={url('final-9x16.mp4')} download>Video 9:16</a>

@@ -112,22 +112,24 @@ test('la cola de entrega sale de los hechos: título corto, descripción y el se
   const c = colaDe(m.marca, g, hechos(), [0, 2.5, 5.6]);
   assert.equal(c.titulo, 'Tu recepción, sin filas · Marca de Prueba');
   assert.ok(c.titulo.length <= MAXIMO_TITULO);
-  assert.equal(c.descripcion, 'Agenda en línea <b>para</b> tu equipo & tus pacientes\n\nAgenda una llamada');
+  assert.equal(c.descripcion, 'Agenda en línea <b>para</b> tu equipo & tus pacientes\n\nAgenda una llamada\n\nLa voz de este video se generó con IA.');
   assert.ok(c.segundoMiniatura > 0 && c.segundoMiniatura <= 1);
 });
 
-test('la descripción dice lo que se generó con IA (AISIA, decisión 1), y esa línea no se corta aunque el resto sí', () => {
+test('la descripción dice lo que se generó con IA (AISIA, decisión 1 y su revisión 1), y esa línea no se corta aunque el resto sí', () => {
   const g = guionDePlantilla(hechos());
-  assert.equal(avisoSintetico({ voz: false, avatar: false }), null);
-  assert.equal(colaDe(m.marca, g, hechos(), [0, 2.5]).descripcion, 'Agenda en línea <b>para</b> tu equipo & tus pacientes\n\nAgenda una llamada');
-  const conVoz = colaDe(m.marca, g, hechos(), [0, 2.5], { voz: true, avatar: false }).descripcion;
-  assert.ok(conVoz.endsWith('\n\nLa voz de este video se generó con IA.'), conVoz);
-  const conAvatar = colaDe(m.marca, g, hechos(), [0, 2.5], { voz: false, avatar: true }).descripcion;
-  assert.ok(conAvatar.endsWith('\n\nLa voz y el presentador de este video se generaron con IA.'), conAvatar);
+  assert.equal(avisoSintetico({ avatar: false, imagen: false }), 'La voz de este video se generó con IA.');
+  assert.equal(avisoSintetico({ avatar: true, imagen: false }), 'La voz y el presentador de este video se generaron con IA.');
+  assert.equal(avisoSintetico({ avatar: false, imagen: true }), 'La voz y una imagen de este video se generaron con IA.');
+  assert.equal(avisoSintetico({ avatar: true, imagen: true }), 'La voz, el presentador y una imagen de este video se generaron con IA.');
+  const sinNada = colaDe(m.marca, g, hechos(), [0, 2.5]).descripcion;
+  assert.ok(sinNada.endsWith('Agenda una llamada\n\nLa voz de este video se generó con IA.'), sinNada);
+  const conTodo = colaDe(m.marca, g, hechos(), [0, 2.5], { avatar: true, imagen: true }).descripcion;
+  assert.ok(conTodo.endsWith('\n\nLa voz, el presentador y una imagen de este video se generaron con IA.'), conTodo);
   const largos = hechos().map((h) => (h.id === ACCION ? h : { ...h, texto: `${h.texto} ${'palabra '.repeat(200)}`.trim() }));
-  const larga = colaDe(m.marca, g, largos, [0, 2.5], { voz: true, avatar: true }).descripcion;
+  const larga = colaDe(m.marca, g, largos, [0, 2.5], { avatar: true, imagen: true }).descripcion;
   assert.ok(larga.length <= MAXIMO_DESCRIPCION, `${larga.length}`);
-  assert.ok(larga.endsWith('…\n\nLa voz y el presentador de este video se generaron con IA.'), larga.slice(-120));
+  assert.ok(larga.endsWith('…\n\nLa voz, el presentador y una imagen de este video se generaron con IA.'), larga.slice(-120));
 });
 
 test('la voz del guion entra al proyecto por su huella: otra pista, otra etiqueta o un largo distinto no pasan', () => {

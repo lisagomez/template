@@ -403,9 +403,9 @@ Lo que los mitiga:
   por servicio, con bitácora; está apagado hasta entonces y apagarlo lo puede también el laboratorio (RF-86, RF-87). El
   tope de cada servicio lo fija el laboratorio, que paga las llaves; subirlo por encima del de la configuración es una
   decisión de riesgo firmada (C5). Al 80 % se avisa y al tope se sigue con lo local (RF-88, RF-89).
-- **Resuelta el 2026-11-13** (AISIA de los servicios externos, decisión 1): si la voz es de ElevenLabs o lleva un
-  avatar, la descripción para subirlo lo dice al final y «Para subirlo» recuerda marcar la declaración de contenido
-  generado con IA de la red; en pantalla, no.
+- **Resuelta el 2026-11-13** (AISIA de los servicios externos, decisión 1 y su revisión 1): todo video dice al final de
+  su descripción qué se generó con IA (la voz siempre, la local también; el presentador y la imagen si los lleva), y
+  «Para subirlo» recuerda marcar la declaración de contenido generado con IA de la red; en pantalla, no.
 - [NECESITA ACLARACIÓN] La licencia de la voz local (Piper `es_MX-claude-high`) para videos de clientes que pagan: se
   confirma antes de usarla con un cliente real.
 - **Resuelta el 2026-11-12**: el permiso de publicar (RF-5) lo puede tener alguien del cliente. Lo da solo el

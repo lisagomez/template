@@ -54,6 +54,8 @@ exige('el Supervisor juzga las doce reglas sobre el video de verdad y lo aprueba
 for (const g of v?.gates ?? []) console.log(`    ${g.estado === 'paso' ? '·' : '✗'} ${g.regla}: ${g.evidencia.slice(0, 160)}`);
 const resultado = fila?.resultado as { worktree?: string } | null | undefined;
 const paquete = join(t.volumen, resultado?.worktree ?? '');
+const descripcion = (JSON.parse(readFileSync(join(paquete, 'cola.json'), 'utf8')) as { descripcion: string }).descripcion;
+exige('con la voz local, la descripción para subirlo también dice que la voz se generó con IA', descripcion.endsWith('La voz de este video se generó con IA.'), descripcion.slice(-80));
 
 // 3. La persona aprueba la huella exacta; un byte cambiado la revoca.
 exige('aprobado por el Supervisor no es aprobado: espera a una persona', (await t.orquestador.vigencia('turno-25', taskId)) === 'sin_aprobar');

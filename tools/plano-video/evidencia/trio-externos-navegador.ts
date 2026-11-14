@@ -103,7 +103,7 @@ for (const g of v?.gates ?? []) console.log(`    ${g.estado === 'paso' ? '·' : 
 const usos = (JSON.parse(readFileSync(join(uno.paquete, 'externos.json'), 'utf8')) as { usos: { servicio: string; usado: boolean; motivo: string | null }[] }).usos;
 exige('se usaron los tres: la voz, la imagen y el avatar', ['elevenlabs', 'openai-imagenes', 'heygen'].every((s) => usos.some((u) => u.servicio === s && u.usado)), JSON.stringify(usos));
 const descripcion = (JSON.parse(readFileSync(join(uno.paquete, 'cola.json'), 'utf8')) as { descripcion: string }).descripcion;
-exige('la descripción para subirlo dice que la voz y el presentador se generaron con IA', descripcion.endsWith('La voz y el presentador de este video se generaron con IA.'), descripcion.slice(-90));
+exige('la descripción para subirlo dice que la voz, el presentador y una imagen se generaron con IA', descripcion.endsWith('La voz, el presentador y una imagen de este video se generaron con IA.'), descripcion.slice(-90));
 
 // 2. Qué salió.
 const guion = (JSON.parse(readFileSync(join(uno.paquete, 'guion.json'), 'utf8')) as { frases: { texto: string }[] }).frases.map((f) => f.texto);
