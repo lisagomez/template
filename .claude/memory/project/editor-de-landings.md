@@ -59,6 +59,13 @@ vive lo que el código no dice.
   y a su huella aprobada (RF-68, la regla del 2026-11-10). Sin ella no se publica (reglas de la galería y
   `lp_exige_publicable` en la base). Una versión nueva se prueba otra vez. Evidencia con Caddy real 21/21. Las
   evidencias del PRP-014 (`publicacion-caddy.ts`, `recorrido-final.ts`) ya no corren desde la fase 1. Sigue la fase 10.
+- **Fase 10 de Plano (validación final) el 2026-11-14:** `evidencia/plano-de-punta-a-punta.ts`, 65/65 en Chromium con
+  sesiones de verdad. Para eso, una Supabase LOCAL propia, `plano-lab` (`tools/landing-nicho/laboratorio/supabase`,
+  puertos 5463x, solo auth; la app se construye con su URL y su llave anónima; `supabase start` a `/dev/null`). Las 13
+  migraciones `lp_` entran dos veces en su Postgres. Solo Nogal y Sal se publica de punta a punta (Sonrisa Norte es de
+  salud; Faro Textil y Turno 25 llevan formulario sin aviso vigente). Abierto para decidir: el editor pide revisar otra
+  vez lo que el Supervisor del trío ya aprobó; un brief con parte de los nichos sale rechazado (`seo_completo`). Los
+  10 minutos con una persona los mide el laboratorio.
 - **Tres reglas de publicación (2026-11-10):** se prueba primero en el laboratorio; una página con formulario no se
   publica mientras el aviso no esté vigente; nada se publica con algo POR CONFIRMAR.
 - Editar, aprobar o publicar una landing es **este editor**. El ruteo de `AGENTS.md` («necesito una landing» →
