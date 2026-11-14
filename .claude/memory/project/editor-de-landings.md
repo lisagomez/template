@@ -65,7 +65,8 @@ vive lo que el código no dice.
   migraciones `lp_` entran dos veces en su Postgres. Solo Nogal y Sal se publica de punta a punta (Sonrisa Norte es de
   salud; Faro Textil y Turno 25 llevan formulario sin aviso vigente). Abierto para decidir: el editor pide revisar otra
   vez lo que el Supervisor del trío ya aprobó; un brief con parte de los nichos sale rechazado (`seo_completo`). Los
-  10 minutos con una persona los mide el laboratorio.
+  10 minutos con una persona los mide el laboratorio. `validate` por partes en verde sobre `0485148` (37/37 y 3 011
+  pruebas), en primer plano: en segundo plano el sistema lo cortó por la swap llena.
 - **Tres reglas de publicación (2026-11-10):** se prueba primero en el laboratorio; una página con formulario no se
   publica mientras el aviso no esté vigente; nada se publica con algo POR CONFIRMAR.
 - Editar, aprobar o publicar una landing es **este editor**. El ruteo de `AGENTS.md` («necesito una landing» →

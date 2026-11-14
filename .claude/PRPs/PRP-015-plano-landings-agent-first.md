@@ -773,7 +773,9 @@ RF-64 (con formulario, el aviso vigente) y RF-69 (la huella aprobada, recalculad
 ### Fase 10: Validación Final
 **Objetivo**: Plano funcionando de punta a punta en el laboratorio.
 **Validación**:
-- [ ] `npm run validate` pasa (typecheck + build + verificador de gobernanza)
+- [x] `npm run validate` por partes sobre `0485148`: 37/37 gates en verde; `prueba:tools`, 25 suites y 3 011 pruebas
+      (soporte-sap 428 en 213 s; la primera mitad 768 en 345 s; la segunda en dos tramos, 1 315 en 120 s y 500 en
+      107 s). En segundo plano el sistema la detuvo dos veces por memoria, sin un solo rojo; se corrió en primer plano.
 - [x] Playwright: brief → borrador revisado → video → ajustar → comparar → comentar → aprobar → probar en el laboratorio
       → publicar en un dominio de prueba, y el mismo flujo por MCP y CLI
 - [ ] Criterios de éxito cumplidos; el de los 10 minutos lo mide el laboratorio con una persona
@@ -816,7 +818,10 @@ RF-64 (con formulario, el aviso vigente) y RF-69 (la huella aprobada, recalculad
   la versión (`hechos`, `textos`, logo, imágenes). Sin siembra propia en composición y cuadros.
 - Render sin red: la prueba de la fase 6.
 - Los 10 minutos con una persona: **pendiente, lo mide el laboratorio**.
-- Firmas y `validate`: ver arriba.
+- `validate`: en verde (arriba). Firmas: las de cada fase, todas del laboratorio; esta fase no cambió prompts, modelos,
+  gates ni ruteo, así que no pide una nueva.
+- La build de `validate` reemplaza la de la evidencia: para volver a correr `plano-de-punta-a-punta.ts` hay que
+  construir otra vez con la URL de `plano-lab` (el script lo comprueba y, si no, se detiene y lo dice).
 
 **Visto al validarlo (sin cambiar, para decidir):**
 - El editor dice «La versión 1 no se ha revisado» de un borrador que el Supervisor del trío ya aprobó («Por aprobar»), y
@@ -954,6 +959,10 @@ RF-64 (con formulario, el aviso vigente) y RF-69 (la huella aprobada, recalculad
 - **Y si la detiene incluso por partes** (fase 7: en segundo plano la cortó en soporte-sap, con 12 GB libres y la swap
   casi llena): en primer plano, en tramos de menos de 10 minutos cada uno: soporte-sap sola (2 min 22 s), los gates
   sin `prueba:tools` (unos 6 min) y `prueba:tools` en dos mitades (4 min y 2 min 20 s). Verde, sin cortes.
+- **Fase 10 (2026-11-14)**: la swap llena por procesos de días la cortó dos veces en segundo plano, incluso soporte-sap
+  sola. Con el sí del laboratorio se cerraron una sesión de agente quieta, el gateway de Hermes y un servidor de
+  desarrollo de otro proyecto (de 4 095 a 2 969 MB de swap), y en primer plano pasó todo. La segunda mitad de
+  `prueba:tools` va en dos tramos (`extractor-documental` y `landing-nicho` son las más largas).
 
 ## Gotchas
 
