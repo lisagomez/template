@@ -50,6 +50,8 @@ topes aplicados en Plano y no en cada cliente.
   Supervisor en Chromium y el trío del video: por MCP el agente genera (4 s), abre, ajusta, comenta, pide la revisión y
   el video; por CLI ve, abre y comenta; los tres prohibidos, 403; otro negocio, 404; revocada por alguien del negocio,
   401 por MCP y por CLI; la bitácora con cada paso.
+- `npm run validate` completo por partes sobre `6ad03b2`: 37/37 gates activos en verde; `prueba:tools`, 25 suites y
+  3 008 pruebas.
 
 ## Lo que cuesta o queda abierto
 

@@ -708,6 +708,9 @@ la bitácora de lo que hizo cada agente, también lo rechazado.
       y el video; por CLI ve, abre y comenta; aprobar, publicar y descargar el video final, 403; otro negocio, 404;
       revocada por alguien del cliente, 401 por MCP y CLI; la bitácora con cada paso.
 - [x] Fila en `docs/REVISION-rutas-publicas.md` (la ruta de las credenciales y la entrada con credencial, sin firmar).
+- [x] `npm run validate` por partes sobre `6ad03b2`: 37/37 gates en verde; `prueba:tools`, 25 suites y 3 008 pruebas
+      (soporte-sap sola y las demás en dos tramos, en primer plano). Antes, tres gates en rojo por lo nuevo: el asiento
+      del inventario (la herramienta y la migración), la ruta sin declarar en `prueba:a2a` y el README de `plano-mcp`.
 - [x] C3 de la entrada de agentes y CDC de la superficie MCP, redactados fuera del registro
       (`docs/goals/plano-propuestas/`), **sin firmar**.
 - [x] Visto al validarlo: los negocios sintéticos usan fuentes del sistema sin archivo, y el render del video solo usa las
