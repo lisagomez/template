@@ -244,3 +244,16 @@ certificado rechazado, reemplazar, volver a la versión 1 y despublicar.
 madre de Nogal y Sal, una persona la edita, el Supervisor la revisa, se aprueba, se publica desde el editor, Caddy la
 sirve por HTTPS byte por byte y se despublica; Turno 25 no se publica, y su formulario recibe un contacto en la vista de
 laboratorio que «Contactos» muestra y borra. Pide la app, la galería recién encendida, Chromium y Docker.
+`evidencia/plano-de-punta-a-punta.ts` es la validación final de Plano (PRP-015, fase 10; 65 de 65 el 2026-11-14), en
+Chromium con sesiones de verdad: tres personas sintéticas crean su cuenta en la app; la primera se queda como laboratorio
+y da de alta a las otras con sus permisos. En Nogal y Sal, brief → borradores «Por aprobar» → video → ajustar →
+comparar → comentar → revisar → aprobar → la prueba del laboratorio → publicar en `nogal-y-sal.test`, y Caddy sirve por
+HTTPS byte por byte lo probado. En Faro Textil, un agente por MCP y por el CLI hace lo mismo hasta pedir la revisión;
+aprobar, publicar y dejar la prueba con su credencial dan 403 y quedan en la bitácora; aprobado y probado por personas,
+no se publica: lleva formulario y el aviso no está vigente. Otro agente ajusta una página de Nogal y Sal que sí se
+publica. En Turno 25 sale el video en 9:16 y 16:9 con la marca de borrador, y la página aprobada y probada no se
+publica (dirección canónica por confirmar y formulario sin aviso vigente). Pide la Supabase LOCAL del laboratorio
+(`laboratorio/supabase`, proyecto `plano-lab`, puertos 5463x, solo la auth: `npx -y supabase@2.118.0 start --workdir
+tools/landing-nicho/laboratorio`, con la salida a `/dev/null` porque imprime llaves), la app construida con
+`NEXT_PUBLIC_SUPABASE_URL` y la llave anónima de ese proyecto, Docker con `caddy:2-alpine`, Chromium y la voz local del
+video. Las cuentas sintéticas quedan en esa Supabase (se vacía con `db reset`).

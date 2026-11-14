@@ -15,3 +15,12 @@ export function destinoSeguro(siguiente: unknown): string {
 export const esRutaProtegida = (ruta: string): boolean => /^\/(reel|cuenta|buzon|sgi|landing-pages)(\/|$)/.test(ruta);
 export const esApiProtegida = (ruta: string): boolean => /^\/api\/(reel|sgi|landing-pages)(\/|$)/.test(ruta);
 export const esRutaDeCuentas = (ruta: string): boolean => /^\/(login|signup)(\/|$)/.test(ruta);
+
+/** Para qué es la cuenta, según a dónde se vuelve: lo primero que lee quien entra. Plano no habla de reels. */
+export function paraQueEsLaCuenta(destino: string, modo: 'entrar' | 'crear'): string {
+  if (destino.startsWith('/landing-pages')) {
+    return modo === 'entrar' ? 'Para revisar, aprobar y publicar las landing pages de tu negocio.' : 'Con ella revisas y apruebas las landing pages de tu negocio, y queda constancia de quién hizo qué.';
+  }
+  if (modo === 'crear') return 'Con ella apruebas tus reels y queda constancia de qué aprobaste.';
+  return destino.startsWith('/sgi') ? 'Para tu sistema de gestión ISO 9001 + ISO/IEC 42001.' : 'Para revisar y aprobar tus reels desde el celular.';
+}

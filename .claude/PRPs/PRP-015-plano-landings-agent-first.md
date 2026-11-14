@@ -774,9 +774,63 @@ RF-64 (con formulario, el aviso vigente) y RF-69 (la huella aprobada, recalculad
 **Objetivo**: Plano funcionando de punta a punta en el laboratorio.
 **Validación**:
 - [ ] `npm run validate` pasa (typecheck + build + verificador de gobernanza)
-- [ ] Playwright: brief → borrador revisado → video → ajustar → comparar → comentar → aprobar → probar en el laboratorio
+- [x] Playwright: brief → borrador revisado → video → ajustar → comparar → comentar → aprobar → probar en el laboratorio
       → publicar en un dominio de prueba, y el mismo flujo por MCP y CLI
 - [ ] Criterios de éxito cumplidos; el de los 10 minutos lo mide el laboratorio con una persona
+
+**Subtareas** (2026-11-14):
+- [x] Sesiones de verdad en el navegador: una Supabase LOCAL propia del laboratorio de Plano
+      (`tools/landing-nicho/laboratorio/supabase`, proyecto `plano-lab`, puertos 5463x; solo base, GoTrue, PostgREST y
+      Kong), como la del laboratorio de la clínica. No toca la base compartida ni los stacks `sgi-local` y
+      `clinica-dental-lab`. La app se construye con su URL y su llave anónima (las de demo de todo Supabase local; no se
+      imprimen). Las páginas siguen en el almacén del laboratorio.
+- [x] Las 13 migraciones `lp_`, aplicadas dos veces en ese Postgres de Supabase real (no solo en PGlite): sin error;
+      28 tablas `lp_`, todas con RLS; `anon` sin privilegios en ninguna y sin poder ejecutar ninguna función `lp_`;
+      ninguna función `SECURITY DEFINER` en `public`; los cinco roles de servicio sin `bypassrls`.
+- [x] Evidencia `tools/landing-nicho/evidencia/plano-de-punta-a-punta.ts` (con `_entorno-final.ts`): **65 de 65** el
+      2026-11-14, dos corridas seguidas, 145 s. Tres personas crean su cuenta en la app y recorren la guía de la capa; la
+      primera se queda como laboratorio y da de alta a Ana (Nogal y Sal: aprobar y publicar) y a Tere (Turno 25:
+      aprobar); cada una ve solo su negocio.
+      · Nogal y Sal, en la pantalla: Ana llena el brief (con su funnel) → cuatro páginas «Por aprobar» (el Supervisor
+        del trío) → pide el video → ajusta → compara la 1 con la 2 → comenta → revisa (aprobado) → aprueba → da de alta
+        `nogal-y-sal.test`; sin la prueba no puede publicar ni dejarla; el laboratorio abre su vista y la deja; Ana
+        publica y Caddy sirve por HTTPS **byte por byte** lo probado. Del brief a publicada, 19 s de máquina.
+      · Faro Textil, conducido por un agente: el laboratorio define su marca y da la credencial en la pantalla (se ve
+        una vez); por MCP el brief (madre y tres nichos) y una página, por el CLI el mismo brief y otra página: revisión,
+        video, ajuste, comparación y comentario. Aprobar, publicar y dejar la prueba con la credencial: 403, en rojo en
+        la bitácora de la pantalla. El laboratorio ve lo del agente a su nombre, lo aprueba y lo prueba, y no se publica:
+        lleva formulario y el aviso no está vigente (RF-64). Otro agente, por el CLI en Nogal y Sal, ajusta una página
+        que Ana aprueba, el laboratorio prueba y Ana publica (`/capacitaciones-y-juntas/`), servida byte por byte.
+      · Turno 25: Tere llena el brief → cuatro páginas «Por aprobar» → pide el video → **9:16 y 16:9 con «BORRADOR · sin
+        aprobar» en cada cuadro, su idea y su hoja de cuadros** (el final no se descarga sin aprobar); ajusta, compara,
+        comenta, revisa y aprueba; el laboratorio la prueba, y no se publica: dirección canónica por confirmar y
+        formulario sin aviso vigente (las reglas del 2026-11-10).
+- [x] La pantalla de entrar decía «para revisar tus reels» también al volver a Plano: ahora dice para qué es la cuenta
+      según a dónde vuelve (`paraQueEsLaCuenta`; reels y sistema de gestión, sin cambios).
+
+**Criterios de éxito**, al cerrar la fase:
+- Demo agent-first de Turno 25: sí (borrador revisado, video 9:16 y 16:9 marcado, idea y hoja de cuadros). El video lo
+  pide una persona con un clic o un agente con `plano_pide_video`; no sale solo al terminar el brief.
+- Demo por MCP y por CLI, con los rechazos en la bitácora: sí.
+- Datos de visitantes: las siembras de las fases 3 (modelo) y 7b (servicios externos); el video solo lee los textos de
+  la versión (`hechos`, `textos`, logo, imágenes). Sin siembra propia en composición y cuadros.
+- Render sin red: la prueba de la fase 6.
+- Los 10 minutos con una persona: **pendiente, lo mide el laboratorio**.
+- Firmas y `validate`: ver arriba.
+
+**Visto al validarlo (sin cambiar, para decidir):**
+- El editor dice «La versión 1 no se ha revisado» de un borrador que el Supervisor del trío ya aprobó («Por aprobar»), y
+  aprobar pide revisarlo otra vez en el editor. Es más estricto, no menos; importar la revisión del trío cambiaría qué
+  cuenta para aprobar (superficie de CDC).
+- El Supervisor exige que cada página enlace a las de todos los nichos del negocio: un brief con una parte de los nichos
+  sale rechazado (`seo_completo`). Para un agente que pide un solo nicho, eso es un rechazo sin aviso previo.
+- De los negocios sintéticos, solo Nogal y Sal se publica de punta a punta: Sonrisa Norte es de salud y el Supervisor
+  no la aprueba sin el dictamen de su giro; Faro Textil lleva formulario con un aviso ficticio. Los videos de Nogal y Sal
+  y de Faro Textil se escalan por la fuente sin archivo (Georgia), como en la fase 8.
+- RF-64 sí entra ahora a la evidencia (Turno 25 y Faro Textil), al revés de lo que dijo la fase 9: la página de
+  despachos de Turno 25 llega a aprobarse.
+- Detalles de pantalla: en «Agentes», «La dio 9c57…2aa5» en vez de «tú»; en «Comentarios», «1 abiertos» y debajo «Nadie
+  ha comentado la página» cuando el comentario es de una sección.
 
 ---
 
