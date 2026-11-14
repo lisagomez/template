@@ -657,8 +657,8 @@ llaves y el trío del video corre en ella; las llaves de los tres servicios nece
 - [x] Visto al validarlo: el transcriptor oye «un diagnóstico» en la toma y «1 diagnóstico» en el video, y
       `video_voz_dice_el_guion` lo contaba como cifra distinta. Con la voz guardada de un servicio, los tres intentos
       repiten el mismo audio y el video se escala. Arreglo: un número dicho con una palabra cuenta como su cifra, de los
-      dos lados (49 de 49; los dos videos rechazados, juzgados otra vez, pasan). Cambia una regla infirmable: **propuesta
-      de CDC sin firmar**.
+      dos lados (49 de 49; los dos videos rechazados, juzgados otra vez, pasan). Cambia una regla infirmable: su CDC
+      lo firmó el laboratorio el 2026-11-14, tal cual, en la bitácora.
 - [x] `npm run validate` por partes sobre `89072ef`: 37/37 gates en verde; `prueba:tools`, 24 suites y 2 991 pruebas
       (soporte-sap sola y las demás en dos tramos, en primer plano).
 - [x] Tras las firmas y el aviso, `npm run validate` por partes sobre `2788193`: 37/37 gates en verde; `prueba:tools`,

@@ -6328,3 +6328,43 @@ cambia entre periodos; la trayectoria lleva errores por herramienta; y **dos apr
     indicación de la imagen la juzga el laboratorio con las primeras imágenes reales;
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta con los servicios apagados, 2026-11-13
+
+### 2026-11-14 — Plano: en «la voz dice el guion», un número dicho con palabra cuenta como su cifra — radio: herramientas (`tools/plano-video/src/voz.ts`, `comparaConGuion`, rama `landing/plano-spec`), cómo juzgan la estación de la voz y la regla infirmable `video_voz_dice_el_guion` del Supervisor de video; sin prompts, modelos, ruteo, skill ni `gates.json`
+
+- **Cambio** (commit `6ec9a62`): antes de comparar, los números que se dicen con **una sola palabra** se leen como su
+  cifra, en el guion y en lo que oyó el transcriptor: de «cero» a «veintinueve» (con «un», «uno», «una», «veintiún»),
+  las decenas de «treinta» a «noventa», «cien» y «mil». Lo demás no cambia: ninguna cifra distinta y, del resto, a lo
+  más una palabra de cada diez.
+- **Por qué**: visto el 2026-11-13 al validar el aviso de contenido sintético. El transcriptor oyó «Agenda **un**
+  diagnóstico» en la toma y «Agenda **1** diagnóstico» en el video; la regla contaba «1» contra «un» como cifra
+  distinta, que no se tolera nunca:
+  - con la voz local, el video se rechazó una vez y pasó al regrabar (otra toma, otro audio);
+  - con la voz de un servicio, **guardada por huella** (RF-82), los tres intentos repiten el mismo audio, fallan igual y
+    el video se escala a una persona sin nada mal en él.
+
+  De paso cierra un hueco en sentido contrario: «dos» por «tres» eran dos palabras y, en una frase de diez o más, se
+  toleraban como una palabra cambiada. Ahora son una cifra distinta y no pasan.
+- **Demostrado** (2026-11-13, en el worktree):
+  - `tools/plano-video`, 49 de 49, con una prueba nueva: «un» y «1» de los dos lados; «veinte» y «20»; «veintiún» y
+    «21»; «dos» por «tres» en una frase de doce palabras ya no pasa; «treinta y cinco» contra «35» no pasa (falla
+    cerrado).
+  - Los dos videos rechazados por eso (uno con la voz local y otro con los tres servicios simulados), juzgados otra vez:
+    `video_voz_dice_el_guion` pasa en los dos.
+  - `evidencia/trio-navegador.ts` (todo en verde, aprobado al primer intento) y `evidencia/trio-externos-navegador.ts`
+    (8 de 8, aprobado al primer intento).
+- **Lo que cuesta o queda abierto**:
+  - **Un número de varias palabras no se junta**: si el guion dice «treinta y cinco» y el transcriptor escribe «35», no
+    pasa. Falla cerrado, como antes; el guion de plantilla copia los textos de la página, que suelen traer la cifra.
+  - «Un» y «una» son también artículos: leerlos como «1» de los dos lados no cambia nada cuando las dos frases dicen lo
+    mismo; solo se nota si el transcriptor los cambia por otra cifra, y entonces no debe pasar.
+- **Salida del perímetro (C4)**: ninguna; la comparación corre en la máquina.
+- **Lo que decidió el laboratorio al firmar**: leer así los números dichos con una palabra, en la estación de la voz y
+  en la regla del Supervisor, tal cual (la recomendación del agente).
+- **Gate aplicado**:
+  - diff revisado ☑ (en el chat, en palabras, antes de pedir la firma: el fallo con «un» y «1», por qué se escalaba con
+    la voz guardada, el arreglo de los dos lados y el hueco de «dos» por «tres» que cierra);
+  - regresión ☑: la suite de `tools/plano-video` (49/49), las dos evidencias de punta a punta y `npm run validate`
+    completo por partes sobre `6ec9a62` — 37/37 gates activos en verde; `prueba:tools`, 24 suites y 2 993 pruebas;
+  - capa B: no aplica (sin prompt ni modelo); «capa A basta»;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-14
