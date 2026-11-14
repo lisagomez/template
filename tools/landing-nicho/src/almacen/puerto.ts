@@ -94,6 +94,30 @@ export interface Aprobaciones {
   aprueba(landing: string, n: NuevaAprobacion): Promise<Aprobacion>;
 }
 
+/**
+ * La prueba del laboratorio (Plano, fase 9, RF-68; regla firmada el 2026-11-10: «se prueba primero en el laboratorio»):
+ * una persona del laboratorio abrió la versión aprobada en su vista de laboratorio y dice que la probó. Va atada a la
+ * versión y a la huella que se aprobó: si la página cambia, la prueba no vale para lo nuevo. Sin una prueba de la huella
+ * exacta, nada se publica en un dominio. No se cambia ni se borra.
+ */
+export interface PruebaDeLaboratorio {
+  readonly landing: string;
+  readonly version: number;
+  readonly huella: string;
+  readonly por: string;
+  readonly cuando: string;
+}
+
+export interface PruebasDeLaboratorio {
+  /** Las pruebas de la landing, de la primera a la última. */
+  lee(landing: string): Promise<readonly PruebaDeLaboratorio[]>;
+  /**
+   * Solo una persona del laboratorio, miembro del negocio, sobre una versión aprobada con esa huella. Repetirla devuelve
+   * la primera. `por` como en `Accesos`: en Supabase lo pone la sesión.
+   */
+  registra(landing: string, version: number, huella: string, por: string, cuando: string): Promise<PruebaDeLaboratorio>;
+}
+
 export const PERMISOS = ['aprueba', 'publica', 've_contactos'] as const;
 /** Lo que una persona puede en un negocio además de ver y editar (spec 016, RF-4, RF-5 y RF-67). */
 export type Permiso = (typeof PERMISOS)[number];
@@ -439,6 +463,8 @@ export interface PuertoAlmacen {
   /** Las secciones guardadas del negocio. Solo las de tipo guardable, con nombre. */
   biblioteca(inquilino: string): Biblioteca;
   aprobaciones(inquilino: string): Aprobaciones;
+  /** Las pruebas del laboratorio de las versiones aprobadas (fase 9, RF-68). */
+  pruebas(inquilino: string): PruebasDeLaboratorio;
 }
 
 export type CodigoAlmacen = 'no-existe' | 'otro-negocio' | 'invalida' | 'sin-permiso' | 'base';
@@ -630,3 +656,8 @@ export const esquemaNuevaAccionDeAgente = z.strictObject({
   accion: z.string().regex(ACCION_DE_AGENTE), objeto: z.string().max(300).nullable(), resultado: z.string().min(1).max(300), cuando: z.string().min(1),
 });
 export const esquemaAgenteConectado = z.object({ credencial: z.string().regex(UUID), inquilino: z.string().regex(SLUG), nombre: z.string().min(1), revocada: z.boolean() });
+
+// --- Fase 9: la prueba del laboratorio -------------------------------------------------------------------------------
+export const esquemaPruebaDeLaboratorio = z.object({
+  landing: z.string().regex(UUID), version: z.number().int().min(1), huella: z.string().regex(/^[0-9a-f]{64}$/), por: z.string().min(1), cuando: z.string().min(1),
+});

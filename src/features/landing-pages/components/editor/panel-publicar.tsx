@@ -5,11 +5,15 @@
  * que hoy no se pueden usar dicen por qué), se confirma que las promesas de la página siguen siendo ciertas y, si en esa
  * dirección ya hay otra página publicada, se dice que se reemplaza. La galería la vuelve a juzgar con el Supervisor
  * antes de publicarla: tarda. Lo que impida publicar vuelve como lista, uno por uno.
+ *
+ * Plano, fase 9 (RF-68, la regla del laboratorio del 2026-11-10 «se prueba primero en el laboratorio»): antes, una persona
+ * del laboratorio abre esa versión en su vista de laboratorio y deja constancia de que la probó. Sin eso, ningún dominio
+ * se puede usar, y la lista lo dice.
  */
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
-import { leePrevia, leePublicacion, mensajeDe, publicaLanding } from '../../services/cliente';
+import { leePrevia, leePublicacion, mensajeDe, pruebaEnLaboratorio, publicaLanding } from '../../services/cliente';
 import type { VistaEditor } from '../../services/editor';
 import type { PreviaPublicacion, Publicacion, ResultadoPublicar } from '../../services/tipos';
 
@@ -24,6 +28,29 @@ type Estado =
 /** Otra página (u otra versión) publicada hoy en esa dirección: publicar ahí la reemplaza. */
 const ocupadaPor = (activas: readonly Publicacion[], previa: PreviaPublicacion, landing: string, dominio: string) =>
   activas.find((p) => p.dominio === dominio && p.ruta === previa.ruta && !(p.landing === landing && p.version === previa.version)) ?? null;
+
+const fecha = (iso: string) => new Date(iso).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+
+/** RF-68: la prueba del laboratorio de esta versión, o cómo se hace. */
+function PruebaDelLaboratorio({ previa, probando, prueba }: { previa: PreviaPublicacion; probando: boolean; prueba: () => void }) {
+  const l = previa.laboratorio;
+  if (l.probada) {
+    return <p className="rounded-md bg-exito-suave p-2 text-sm text-exito-texto" data-prueba="probada">Probada en el laboratorio el {fecha(l.probada.cuando)}: la versión {previa.version}, con la huella que se aprobó.</p>;
+  }
+  return (
+    <div className="space-y-2 rounded-md border border-border p-2 text-sm" data-prueba="prueba-laboratorio">
+      <p className="font-semibold">Antes de publicar, el laboratorio la prueba</p>
+      <p className="text-xs text-muted-foreground">
+        Una persona del laboratorio abre la versión {previa.version} en su vista de laboratorio, la recorre, envía su formulario si lo tiene y deja
+        constancia aquí. Si la página cambia, se prueba otra vez.
+      </p>
+      {l.vista ? <a href={l.vista} target="_blank" rel="noreferrer" className="block text-xs underline" data-prueba="vista-laboratorio">Abrir la vista de laboratorio</a> : null}
+      {l.puedeProbar ? (
+        <Button size="sm" variant="outline" disabled={probando} onClick={prueba} data-prueba="la-probe">{probando ? 'Guardando…' : 'La probé en el laboratorio'}</Button>
+      ) : <p className="text-xs text-muted-foreground">La deja alguien del laboratorio.</p>}
+    </div>
+  );
+}
 
 /** `motivos-publicar` es solo lo que devolvió el intento de publicar; los de cada dominio llevan su propio gancho. */
 function Motivos({ motivos, prueba }: { motivos: readonly string[]; prueba: string }) {
@@ -99,6 +126,8 @@ function Resultado({ inquilino, r }: { inquilino: string; r: ResultadoPublicar }
 
 export function PanelPublicar({ vista }: { vista: VistaEditor }) {
   const [estado, setEstado] = useState<Estado>({ tipo: 'cerrado' });
+  const [probando, setProbando] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
   const { inquilino, id } = vista.landing;
   if (!vista.aprobacion?.vigente) return null;
   const abre = async () => {
@@ -118,6 +147,11 @@ export function PanelPublicar({ vista }: { vista: VistaEditor }) {
       .catch((e: unknown): ResultadoPublicar => ({ ok: false, error: mensajeDe(e), motivos: [] }));
     setEstado({ tipo: 'hecho', previa, activas, resultado });
   };
+  const prueba = async (version: number) => {
+    setProbando(true); setAviso(null);
+    try { await pruebaEnLaboratorio(inquilino, id, version); await abre(); } catch (e) { setAviso(mensajeDe(e)); }
+    setProbando(false);
+  };
   return (
     <section className="space-y-3 rounded-lg border border-border p-3" data-prueba="panel-publicar">
       <h2 className="font-semibold">Publicar</h2>
@@ -129,6 +163,10 @@ export function PanelPublicar({ vista }: { vista: VistaEditor }) {
       ) : null}
       {estado.tipo === 'cargando' ? <p className="text-sm text-muted-foreground" role="status">Preparando la publicación…</p> : null}
       {estado.tipo === 'fallo' ? <p role="alert" className="text-sm text-peligro-texto">{estado.mensaje}</p> : null}
+      {aviso ? <p role="alert" className="text-sm text-peligro-texto">{aviso}</p> : null}
+      {estado.tipo === 'listo' || estado.tipo === 'publicando' || estado.tipo === 'hecho' ? (
+        <PruebaDelLaboratorio previa={estado.previa} probando={probando} prueba={() => { void prueba(estado.previa.version); }} />
+      ) : null}
       {estado.tipo === 'listo' || estado.tipo === 'publicando' || estado.tipo === 'hecho' ? (
         <Formulario inquilino={inquilino} landing={id} previa={estado.previa} activas={estado.activas} publicando={estado.tipo === 'publicando'}
           publica={(d, p, r) => { void publica(d, p, r); }} />

@@ -19,6 +19,7 @@ import {
   type MovimientoDeServicio, type ServicioDelNegocio, type ServicioExterno, type ServiciosExternos,
   HUELLA_CREDENCIAL, esquemaAccionDeAgente, esquemaAgenteConectado, esquemaCredencialDeAgente, esquemaNuevaAccionDeAgente, nombreDeAgente,
   type AccionDeAgente, type Agentes, type CredencialDeAgente, type EntradaDeAgentes,
+  esquemaPruebaDeLaboratorio, type PruebaDeLaboratorio, type PruebasDeLaboratorio,
 } from './puerto.js';
 
 export interface ErrorRpc { readonly message: string; readonly code?: string; readonly details?: string | null }
@@ -303,6 +304,18 @@ export function almacenSupabase(cliente: ClienteRpc, opciones: OpcionesSupabase 
     },
   });
 
+  /** La prueba del laboratorio (fase 9): quién la puede hacer y sobre qué lo decide la base. */
+  const pruebas = (inquilino: string): PruebasDeLaboratorio => ({
+    async lee(landing) {
+      if (!UUID.test(landing)) return [];
+      return z.array(esquemaPruebaDeLaboratorio).parse((await llamaO('lp_pruebas_laboratorio', { p_inquilino: negocio(inquilino), p_landing: landing })) ?? []) as PruebaDeLaboratorio[];
+    },
+    async registra(landing, version, huella) {
+      if (!UUID.test(landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      return esquemaPruebaDeLaboratorio.parse(await llamaO('lp_registra_prueba', { p_inquilino: negocio(inquilino), p_landing: landing, p_version: version, p_huella: huella })) as PruebaDeLaboratorio;
+    },
+  });
+
   /** Por donde entra un agente: con la conexión de `lp_agente`, nunca con la sesión de una persona. */
   const entradaDeAgentes = (): EntradaDeAgentes => {
     const sin = () => new ErrorAlmacen('sin-permiso', 'sin la conexión de los agentes no entra ninguno');
@@ -329,6 +342,7 @@ export function almacenSupabase(cliente: ClienteRpc, opciones: OpcionesSupabase 
     servicios,
     agentes,
     entradaDeAgentes,
+    pruebas,
     comentarios,
     async negociosDe() {
       return z.array(z.string().regex(SLUG)).parse((await llamaO('lp_mis_negocios', {})) ?? []);

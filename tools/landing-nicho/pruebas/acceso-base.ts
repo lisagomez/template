@@ -78,6 +78,9 @@ async function rotas(db: PGlite): Promise<string[]> {
   exige('sin el permiso no se registra un dominio', (await dominio(BETO, `beto.${host}`)) !== 'paso');
   exige('con el permiso, sí', (await dominio(ANA, host)) === 'paso');
   await db.exec(`update lp_dominio set verificado = true, verificado_en = now() where hostname = '${host}'`);
+  // Desde la fase 9 publicar pide también la prueba del laboratorio (RF-68): la deja el laboratorio, y así lo único que
+  // sigue faltando es el permiso.
+  await como(LAB).pruebas(A).registra(l.id, 1, h, LAB, '2026-11-14T10:00:00.000Z');
   const publica = (autor: string) => falla(comoRol(db, 'lp_publicador', null, (tx) => tx.query(
     `select lp_publicador_api.registra_publicacion('${A}', '${host}', '${s.url.ruta}', '${l.id}', 1, '${h}', '[]'::jsonb, '${autor}', false)`)));
   exige('sin el permiso no se publica', (await publica(BETO)) === 'LP403');

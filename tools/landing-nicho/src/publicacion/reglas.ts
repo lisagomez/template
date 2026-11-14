@@ -4,12 +4,14 @@
  * confirmó, y devuelve los motivos por los que NO se publica. Sin motivos, se publica.
  *
  * Los tres bloqueos que decidió el laboratorio: nada POR CONFIRMAR, nada con formulario mientras el aviso no esté
- * vigente, y una marca ficticia solo en dominios de prueba. Publicar en un dominio que no es de prueba espera, además, la
+ * vigente, y una marca ficticia solo en dominios de prueba. Y la primera de sus tres reglas del 2026-11-10, «se prueba
+ * primero en el laboratorio» (Plano, fase 9, RF-68): sin la prueba de una persona del laboratorio sobre la huella
+ * aprobada de esa versión, no se publica en ningún dominio. Publicar en un dominio que no es de prueba espera, además, la
  * declaración de una persona (`LANDINGS_PUBLICACION_REAL=1`).
  */
 import type { Especificacion, Inquilino } from '../contratos.js';
 import type { Archivos } from '../render/paquete.js';
-import type { Aprobacion } from '../almacen/puerto.js';
+import type { Aprobacion, PruebaDeLaboratorio } from '../almacen/puerto.js';
 import { porConfirmarDe } from '../editor/revision.js';
 import { RUTA, esDePrueba, publicacionRealAbierta, type Dominio, type Publicacion } from './puerto.js';
 
@@ -22,6 +24,8 @@ export interface Candidata {
   readonly inquilino: Inquilino;
   readonly dominio: Dominio | null;
   readonly aprobacion: Aprobacion | null;
+  /** La prueba del laboratorio de esa versión, si la hay (RF-68). */
+  readonly prueba: PruebaDeLaboratorio | null;
   /** Lo que dijo el Supervisor al juzgar otra vez este paquete exacto. */
   readonly revision: { readonly veredicto: string; readonly huella: string | null; readonly hallazgos: number };
   readonly promesasConfirmadas: readonly string[];
@@ -60,6 +64,9 @@ function delPaquete(c: Candidata): string[] {
   if (!c.aprobacion || c.aprobacion.version !== c.version) return ['Esta versión no está aprobada.'];
   if (c.revision.veredicto !== 'aprobado') m.push(`El Supervisor la rechazó al juzgarla otra vez: ${c.revision.hallazgos} hallazgo(s).`);
   else if (c.revision.huella !== c.aprobacion.huella) m.push('El paquete ya no es el que se aprobó: la huella cambió. Revísala y apruébala otra vez.');
+  if (!c.prueba || c.prueba.version !== c.version || c.prueba.huella !== c.aprobacion.huella) {
+    m.push('Falta que el laboratorio la pruebe: una persona del laboratorio abre esta versión en su vista de laboratorio, la recorre (con su formulario, si lo tiene) y deja constancia.');
+  }
   const faltan = porConfirmarDe(c.spec).ranuras.length;
   if (faltan) m.push(`Faltan ${faltan} texto(s) por escribir.`);
   const html = [...c.archivos.entries()].filter(([k]) => k.startsWith('sitio/') && k.endsWith('.html')).map(([, v]) => texto(v)).join('\n');

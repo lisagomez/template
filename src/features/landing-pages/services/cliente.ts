@@ -49,6 +49,8 @@ export const leePublicacion = (inquilino: string) => pide<RespuestaPublicacion>(
 export const agregaDominio = (inquilino: string, hostname: string) => pide<Dominio>(`${publicacion(inquilino)}/dominios`, envio({ hostname }));
 export const verificaDominio = (inquilino: string, hostname: string) => pide<Dominio>(`${publicacion(inquilino)}/dominios/${hostname}/verifica`, { method: 'POST' });
 export const leePrevia = (inquilino: string, landing: string) => pide<PreviaPublicacion>(`${publicacion(inquilino)}/${landing}/previa`);
+/** RF-68: quien es del laboratorio deja constancia de que probó esa versión en su vista de laboratorio. */
+export const pruebaEnLaboratorio = (inquilino: string, landing: string, version: number) => pide<{ prueba: { version: number; por: string; cuando: string } }>(`${publicacion(inquilino)}/${landing}/prueba`, envio({ version }));
 export const despublica = (inquilino: string, id: string) => pide<{ publicacion: Publicacion }>(`${publicacion(inquilino)}/${id}`, { method: 'DELETE' });
 
 /** Publicar puede no pasar por razones que la persona tiene que ver una por una: vuelven como lista, no como error. */

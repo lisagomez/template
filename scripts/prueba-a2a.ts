@@ -201,6 +201,9 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   '/api/landing-pages/publicacion/[inquilino]/dominios/[dominio]/verifica',
   '/api/landing-pages/publicacion/[inquilino]/[id]',
   '/api/landing-pages/publicacion/[inquilino]/[id]/previa',
+  // Plano (spec 016, fase 9, RF-68): la prueba del laboratorio de una versión aprobada, sin la que no se publica. Mismo
+  // reenvío con la sesión; la deja solo una persona del laboratorio. Fila en docs/REVISION-rutas-publicas.md.
+  '/api/landing-pages/publicacion/[inquilino]/[id]/prueba',
   // Plano (spec 016, fase 1): quién soy, el laboratorio vacío que se reclama y las personas de un negocio con sus
   // permisos. Mismo reenvío con la sesión de la persona; fila en docs/REVISION-rutas-publicas.md.
   '/api/landing-pages/acceso',

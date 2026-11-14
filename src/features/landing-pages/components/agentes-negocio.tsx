@@ -21,7 +21,7 @@ const QUE: Readonly<Record<string, string>> = {
   compara: 'comparó dos versiones', comenta: 'comentó', 'pide-revision': 'pidió la revisión del Supervisor', 'lee-videos': 'miró los videos',
   'pide-video': 'pidió un video', 'lee-fotos': 'miró las fotos', 'lee-foto': 'miró una foto', 'lee-marca': 'miró la marca',
   aprueba: 'intentó aprobar una versión', 'aprueba-video': 'intentó aprobar un video', 'entrega-video': 'intentó descargar un video',
-  publica: 'intentó publicar', 've-contactos': 'intentó ver los contactos', credenciales: 'intentó tocar las credenciales',
+  publica: 'intentó publicar', 'prueba-laboratorio': 'intentó dejar la prueba del laboratorio', 've-contactos': 'intentó ver los contactos', credenciales: 'intentó tocar las credenciales',
   permisos: 'intentó tocar los permisos', servicios: 'intentó tocar los servicios externos', 'sube-foto': 'intentó subir una foto',
   marca: 'intentó cambiar la marca', 'cierra-comentario': 'intentó cerrar un comentario', 'guarda-seccion': 'intentó guardar una sección',
   duplica: 'intentó duplicar una página', otra: 'pidió algo que no está abierto a los agentes',

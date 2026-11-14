@@ -737,6 +737,35 @@ reglas del 2026-11-10. RF-5, RF-23, RF-64, RF-68 y RF-69.
 **Validación**: sin la prueba del laboratorio de esa huella no se publica; con ella, Caddy de prueba sirve byte por byte
 lo aprobado; una página con formulario y aviso sin vigencia no se publica.
 
+**Subtareas** (al entrar a la fase, 2026-11-14): ya estaban RF-5 (publicar pide `publica`), RF-23 (nada POR CONFIRMAR),
+RF-64 (con formulario, el aviso vigente) y RF-69 (la huella aprobada, recalculada al armar el sitio). Faltaba RF-68.
+- [x] Almacén: `PruebasDeLaboratorio` (leer y dejar la prueba), en archivo (`pruebas/000005.json` por versión, creada en
+      exclusiva) y en Supabase (`20261114200000_lp_plano_prueba.sql`): la deja solo una persona del laboratorio, miembro
+      del negocio, sobre una versión con una aprobación de esa huella; quién y cuándo los pone la base; no se cambia ni
+      se borra. `lp_exige_publicable` la exige: sin ella, el publicador no registra la publicación. Seis siembras.
+- [x] Reglas: `revisaPublicacion` no deja publicar sin la prueba de esa versión y esa huella, en ningún dominio.
+- [x] Galería: `POST /api/publicacion/<negocio>/<landing>/prueba` (la versión que sirve la vista de laboratorio, con la
+      huella recalculada del render; no pide `publica`); la previa trae la prueba, la dirección de la vista y si quien
+      mira puede probar; un agente, 403 (`prueba-laboratorio` en la lista cerrada).
+- [x] App: la ruta y, en «Publicar», el bloque «Antes de publicar, el laboratorio la prueba» (abrir la vista y «La probé
+      en el laboratorio»; probada, quién y cuándo). Fila en `docs/REVISION-rutas-publicas.md`.
+- [x] Pruebas: `tools/landing-nicho` 314 de 314 (la prueba en las reglas, en la galería y en la base; la de acceso de la
+      fase 1 deja ahora la prueba antes de publicar).
+- [x] Evidencia `evidencia/prueba-laboratorio-caddy.ts`, 21 de 21, con el trío (plantillas), el Supervisor en Chromium y
+      un Caddy real: sin la prueba, 422 con el motivo; alguien del cliente no la deja; la persona del laboratorio abre la
+      vista y la deja; se publica y por HTTPS se sirve **byte por byte lo que se probó**; sin `publica` no se publica; una
+      versión nueva no se publica con la prueba de la anterior.
+- [x] Visto al validarlo: `evidencia/publicacion-caddy.ts` y `recorrido-final.ts` (PRP-014) ya no corren tal cual desde
+      la fase 1 (la galería pide la firma de la persona y la app su sesión); quedan marcadas y las sustituyen la de esta
+      fase y la de la fase 10. Dos corridas de la suite de `tools/plano-mcp` no terminaron con sus seis pruebas en verde;
+      cinco seguidas después, 3-4 s cada una, sin procesos sueltos: no se reprodujo.
+
+**Distinto de lo planeado (fase 9):**
+- RF-64 (formulario sin aviso vigente) no entra a la evidencia: Turno 25, el único con formulario, no llega a aprobarse
+  con textos POR CONFIRMAR. Lo prueban las reglas («Turno 25 no se publica») y no cambió.
+- La prueba se exige en **todos** los dominios, también los de prueba: el Caddy del laboratorio hace de dominio del
+  cliente.
+
 ### Fase 10: Validación Final
 **Objetivo**: Plano funcionando de punta a punta en el laboratorio.
 **Validación**:

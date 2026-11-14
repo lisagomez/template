@@ -77,7 +77,7 @@ test('la lista cerrada: lo abierto a un agente, y aprobar, publicar y entregar u
   const cerradas: [string, string, string][] = [
     ['POST', `/api/landings/${l}/aprobacion`, 'aprueba'], ['POST', `/api/videos/${l}/video-x-v1-1/aprobacion`, 'aprueba-video'],
     ['GET', `/api/videos/${l}/video-x-v1-1/final-9x16.mp4`, 'entrega-video'], ['GET', `/api/videos/${l}/video-x-v1-1/borrador-9x16.mp4`, 'entrega-video'],
-    ['POST', `/api/publicacion/${l}`, 'publica'], ['GET', `/api/publicacion/${A}`, 'publica'], ['GET', `/api/contactos/${A}`, 've-contactos'],
+    ['POST', `/api/publicacion/${l}/prueba`, 'prueba-laboratorio'], ['POST', `/api/publicacion/${l}`, 'publica'], ['GET', `/api/publicacion/${A}`, 'publica'], ['GET', `/api/contactos/${A}`, 've-contactos'],
     ['POST', `/api/agentes/${A}`, 'credenciales'], ['POST', `/api/acceso/${A}`, 'permisos'], ['POST', `/api/externos/${A}/heygen`, 'servicios'],
     ['POST', `/api/imagenes/${A}`, 'sube-foto'], ['POST', `/api/marca/${A}`, 'marca'], ['POST', `/api/landings/${l}/comentarios/${l.slice(-36)}/cierre`, 'cierra-comentario'],
     ['DELETE', `/api/landings/${l}`, 'otra'], ['GET', '/api/algo-nuevo', 'otra'],

@@ -115,7 +115,8 @@ video, hechos, guion, crítico, voz, láminas, en cámara, render por turno y co
 
 ## Fase 9 — Publicación probada en el laboratorio
 
-- [ ] **TAR-32 · Prueba del laboratorio por huella** y publicar exigiéndola, con el permiso `publica`.
+- [x] **TAR-32 · Prueba del laboratorio por huella** y publicar exigiéndola, con el permiso `publica`. Construida el
+  2026-11-14; evidencia con Caddy real, 21 de 21.
 
 ## Fase 10 — Validación final
 

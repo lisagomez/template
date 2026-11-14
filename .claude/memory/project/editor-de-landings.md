@@ -54,6 +54,11 @@ vive lo que el código no dice.
   por hora por credencial y la bitácora en la base. **Desde ya**: Plano solo se conecta a agentes sin terminal ni
   ejecución de código en la misma sesión (Hermes: perfil aparte, nunca el canal de Telegram). Visto: los negocios
   sintéticos no traen archivos de fuente y su video se escala.
+- **Fase 9 de Plano construida el 2026-11-14:** antes de publicar en cualquier dominio, una persona del laboratorio
+  abre la versión aprobada en su vista de laboratorio y deja constancia («La probé en el laboratorio»), atada a la versión
+  y a su huella aprobada (RF-68, la regla del 2026-11-10). Sin ella no se publica (reglas de la galería y
+  `lp_exige_publicable` en la base). Una versión nueva se prueba otra vez. Evidencia con Caddy real 21/21. Las
+  evidencias del PRP-014 (`publicacion-caddy.ts`, `recorrido-final.ts`) ya no corren desde la fase 1. Sigue la fase 10.
 - **Tres reglas de publicación (2026-11-10):** se prueba primero en el laboratorio; una página con formulario no se
   publica mientras el aviso no esté vigente; nada se publica con algo POR CONFIRMAR.
 - Editar, aprobar o publicar una landing es **este editor**. El ruteo de `AGENTS.md` («necesito una landing» →

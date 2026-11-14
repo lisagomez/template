@@ -88,6 +88,13 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
   dominio de prueba lo verifica una persona; uno real, su registro TXT. El subpath `./publicacion` trae el puerto, las
   reglas, el armado del sitio, el adaptador de archivo y el de la base (rol dedicado `lp_publicador`, que solo se
   construye con `LANDINGS_PUBLICACION_REAL=1`).
+- **Se prueba primero en el laboratorio** (Plano, spec 016 fase 9, RF-68; la regla del laboratorio del 2026-11-10). Antes
+  de publicar en cualquier dominio, una persona del laboratorio abre la versión aprobada en su vista de laboratorio y deja
+  constancia (`POST /api/publicacion/<negocio>/<landing>/prueba`), atada a esa versión y a su huella aprobada, que la
+  galería recalcula del render que sirve la vista. Sin ella, `reglas.ts` no deja publicar y, en la base,
+  `lp_exige_publicable` tampoco (`20261114200000_lp_plano_prueba.sql`). Una versión nueva se prueba otra vez. Probar no
+  pide el permiso de publicar; publicar, sí (RF-5). Evidencia: `evidencia/prueba-laboratorio-caddy.ts` (lo que se sirve
+  por HTTPS es, byte por byte, lo que se probó).
 - **Pone fotos del negocio** (Plano, spec 016 fase 5), en la primera pantalla en lugar del mosaico (salvo en los diseños
   de video) o como elemento de una sección libre. Quien sube la foto, una persona miembro del negocio, declara si se
   reconoce a alguien y, si es así, que tiene su permiso; sin eso no se sube (decisión del laboratorio del 2026-11-12). El

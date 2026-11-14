@@ -12,14 +12,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { huellaDe } from '../../trio/dist/index.js';
 import { escribePaquete, leeRecursos, renderiza, type Archivos, type Especificacion } from '../dist/index.js';
-import { almacenArchivo, type Aprobacion } from '../dist/almacen/index.js';
+import { almacenArchivo, archivoDeAcceso, type Aprobacion } from '../dist/almacen/index.js';
 import {
   ErrorPublicacion, activaFoto, armaSitio, promesasDe, publicacionArchivo, revisaPublicacion, valorTxt, nombreTxt,
   type Candidata, type Dominio,
 } from '../dist/publicacion/index.js';
 import { creaPublicacion } from '../servicios/publicacion.ts';
 import type { Revisor } from '../servicios/revision.ts';
-import { REPO, especificacion, inquilinos, temporal, laboratorio } from './_ayuda.ts';
+import { REPO, especificacion, inquilinos, temporal, laboratorio, quienCon } from './_ayuda.ts';
 
 const CUANDO = '2026-11-10T12:00:00.000Z';
 const archivosDe = (s: Especificacion) => renderiza(s, leeRecursos(s, REPO));
@@ -36,6 +36,7 @@ async function base(slug = 'nogal-y-sal', nicho = 'comedores-de-oficina', etapa:
   const aprobacion: Aprobacion = { landing: '00000000-0000-4000-8000-000000000001', version: 1, huella, reglasHuella: 'r', gates: 27, autor: 'ana', cuando: CUANDO };
   return {
     landing: aprobacion.landing, version: 1, spec, archivos, inquilino: inquilinos.get(slug)!, dominio: dominio(new URL(spec.url.canonica).hostname, slug), aprobacion,
+    prueba: { landing: aprobacion.landing, version: 1, huella, por: 'el laboratorio', cuando: CUANDO },
     revision: { veredicto: 'aprobado', huella, hallazgos: 0 }, promesasConfirmadas: promesasDe(archivos), activa: null, reemplaza: false,
   };
 }
@@ -63,6 +64,10 @@ test('cada motivo por el que NO se publica (C3 T-18 a T-25)', async () => {
   motivo({ ...c, aprobacion: { ...c.aprobacion!, version: 2 } }, /no está aprobada/);
   motivo({ ...c, revision: { veredicto: 'rechazado', huella: c.revision.huella, hallazgos: 2 } }, /la rechazó.*2 hallazgo/);
   motivo({ ...c, revision: { ...c.revision, huella: 'f'.repeat(64) } }, /la huella cambió/);
+  // RF-68: sin la prueba del laboratorio de esa versión y esa huella, no se publica (la regla del 2026-11-10).
+  motivo({ ...c, prueba: null }, /Falta que el laboratorio la pruebe/);
+  motivo({ ...c, prueba: { ...c.prueba!, huella: 'f'.repeat(64) } }, /Falta que el laboratorio la pruebe/);
+  motivo({ ...c, prueba: { ...c.prueba!, version: 2 } }, /Falta que el laboratorio la pruebe/);
   motivo({ ...c, promesasConfirmadas: c.promesasConfirmadas.slice(1) }, /Confirma las promesas/);
   const activa = { id: '00000000-0000-4000-8000-0000000000b1', inquilino: 'nogal-y-sal', dominio: 'nogal-y-sal.test', ruta: c.spec.url.ruta, landing: c.landing, version: 1, huella: c.revision.huella!, promesas: [], autor: 'ana', cuando: CUANDO, retiro: null };
   motivo({ ...c, activa }, /ya está publicada/);
@@ -144,6 +149,12 @@ test('la galería publica, sirve la foto del dominio, responde a Caddy y despubl
   const almacen = almacenArchivo(almacenRaiz);
   const sitios = temporal();
   const spec = await especificacion('nogal-y-sal', 'comedores-de-oficina', 'compara');
+  // El laboratorio de esta prueba: «el laboratorio» (con quien atiende la galería) y ana, del negocio.
+  archivoDeAcceso(almacenRaiz).cambia(() => ({
+    laboratorio: ['el laboratorio'],
+    miembros: [{ inquilino: 'nogal-y-sal', usuario: 'el laboratorio', rol: 'dueno', creado: CUANDO }, { inquilino: 'nogal-y-sal', usuario: 'ana', rol: 'dueno', creado: CUANDO }],
+    permisos: [], bitacora: [],
+  }));
   const l = await almacen.crea({ inquilino: 'nogal-y-sal', titulo: 'Comedores', origen: 'prueba:publica', especificacion: spec, autor: 'ana', cuando: CUANDO });
   await almacen.aprobaciones('nogal-y-sal').aprueba(l.id, { version: 1, huella: huellaDelPaquete(archivosDe(spec)), reglasHuella: 'r', gates: 27, autor: 'ana', cuando: CUANDO });
   const txt: string[][] = [];
@@ -160,9 +171,19 @@ test('la galería publica, sirve la foto del dominio, responde a Caddy y despubl
     assert.equal((await pide(puerto, 'POST', '/api/publicacion/nogal-y-sal/dominios/nogal-y-sal.test/verifica')).status, 200);
     assert.equal((await pide(puerto, 'GET', '/caddy/permitido?domain=nogal-y-sal.test')).status, 200);
     assert.equal((await pide(puerto, 'GET', '/caddy/permitido?domain=ajeno.example')).status, 404);
+    const antes = await pide(puerto, 'GET', `/api/publicacion/nogal-y-sal/${l.id}/previa`);
+    assert.deepEqual((antes.cuerpo.dominios as { motivos: string[] }[])[0]!.motivos.map((m) => /Falta que el laboratorio la pruebe/.test(m)), [true], 'RF-68: sin la prueba, no');
+    assert.deepEqual((antes.cuerpo.laboratorio as { probada: unknown }).probada, null);
+    const sinProbar = await pide(puerto, 'POST', `/api/publicacion/nogal-y-sal/${l.id}`, { dominio: 'nogal-y-sal.test', version: 1, promesas: antes.cuerpo.promesas });
+    assert.deepEqual([sinProbar.status, (sinProbar.cuerpo.motivos as string[]).some((m) => /laboratorio la pruebe/.test(m))], [422, true]);
+    assert.equal((await pide(puerto, 'POST', `/api/publicacion/nogal-y-sal/${l.id}/prueba`, { version: 2 })).status, 409, 'solo la versión que sirve la vista');
+    const probada = await pide(puerto, 'POST', `/api/publicacion/nogal-y-sal/${l.id}/prueba`, { version: 1 });
+    assert.equal(probada.status, 201, JSON.stringify(probada.cuerpo));
+    assert.deepEqual([(probada.cuerpo.prueba as { por: string }).por, (probada.cuerpo.prueba as { huella: string }).huella], ['el laboratorio', huellaDelPaquete(archivosDe(spec))]);
     const previa = await pide(puerto, 'GET', `/api/publicacion/nogal-y-sal/${l.id}/previa`);
     const promesas = previa.cuerpo.promesas as string[];
     assert.deepEqual((previa.cuerpo.dominios as { motivos: string[] }[])[0]!.motivos, []);
+    assert.equal((previa.cuerpo.laboratorio as { probada: { por: string } }).probada.por, 'el laboratorio');
     assert.equal((await pide(puerto, 'POST', `/api/publicacion/nogal-y-sal/${l.id}`, { dominio: 'nogal-y-sal.test', version: 1, promesas: promesas.slice(1) })).status, 422, 'sin confirmar todas las promesas no se publica');
     const r = await pide(puerto, 'POST', `/api/publicacion/nogal-y-sal/${l.id}`, { dominio: 'nogal-y-sal.test', version: 1, promesas });
     assert.equal(r.status, 201, JSON.stringify(r.cuerpo));
@@ -175,6 +196,7 @@ test('la galería publica, sirve la foto del dominio, responde a Caddy y despubl
     const madre = await especificacion('nogal-y-sal', null, 'descubre');
     const lm = await almacen.crea({ inquilino: 'nogal-y-sal', titulo: 'Madre', origen: 'prueba:madre', especificacion: madre, autor: 'ana', cuando: CUANDO });
     await almacen.aprobaciones('nogal-y-sal').aprueba(lm.id, { version: 1, huella: huellaDelPaquete(archivosDe(madre)), reglasHuella: 'r', gates: 27, autor: 'ana', cuando: CUANDO });
+    assert.equal((await pide(puerto, 'POST', `/api/publicacion/nogal-y-sal/${lm.id}/prueba`, { version: 1 })).status, 201);
     const pm = await pide(puerto, 'POST', `/api/publicacion/nogal-y-sal/${lm.id}`, { dominio: 'nogal-y-sal.test', version: 1, promesas: promesasDe(archivosDe(madre)) });
     assert.equal(pm.status, 201, JSON.stringify(pm.cuerpo));
     rmSync(join(almacenRaiz, 'nogal-y-sal', lm.id), { recursive: true, force: true });
@@ -218,5 +240,39 @@ test('Turno 25 no se publica: lleva formulario sin aviso vigente y su dominio es
     assert.equal(juzgado, false, 'lo bloqueado no gasta un juicio del Supervisor');
   } finally {
     srv.close();
+  }
+});
+
+test('la prueba del laboratorio (RF-68): solo una persona del laboratorio, sobre la huella aprobada, y no se cambia', async () => {
+  const raiz = temporal();
+  archivoDeAcceso(raiz).cambia(() => ({
+    laboratorio: ['lab'],
+    miembros: [{ inquilino: 'nogal-y-sal', usuario: 'lab', rol: 'dueno', creado: CUANDO }, { inquilino: 'nogal-y-sal', usuario: 'ana', rol: 'dueno', creado: CUANDO }],
+    permisos: [], bitacora: [],
+  }));
+  const almacen = almacenArchivo(raiz);
+  const spec = await especificacion('nogal-y-sal', 'comedores-de-oficina', 'compara');
+  const l = await almacen.crea({ inquilino: 'nogal-y-sal', titulo: 'Comedores', origen: 'prueba:prueba', especificacion: spec, autor: 'ana', cuando: CUANDO });
+  const huella = huellaDelPaquete(archivosDe(spec));
+  const p = almacen.pruebas('nogal-y-sal');
+  await assert.rejects(p.registra(l.id, 1, huella, 'lab', CUANDO), /aprobación/, 'sin aprobar no hay qué probar');
+  await almacen.aprobaciones('nogal-y-sal').aprueba(l.id, { version: 1, huella, reglasHuella: 'r', gates: 27, autor: 'ana', cuando: CUANDO });
+  await assert.rejects(p.registra(l.id, 1, huella, 'ana', CUANDO), /persona del laboratorio/, 'alguien del cliente no la deja');
+  await assert.rejects(p.registra(l.id, 1, huella, 'ciro', CUANDO), /no existe/, 'para quien no es del negocio, no existe');
+  await assert.rejects(p.registra(l.id, 1, 'f'.repeat(64), 'lab', CUANDO), /aprobación con esa huella/);
+  const hecha = await p.registra(l.id, 1, huella, 'lab', CUANDO);
+  assert.deepEqual([hecha.por, hecha.version, hecha.huella], ['lab', 1, huella]);
+  assert.deepEqual(await p.registra(l.id, 1, huella, 'lab', '2026-11-15T00:00:00.000Z'), hecha, 'repetirla devuelve la primera');
+  assert.deepEqual(await p.lee(l.id), [hecha]);
+
+  // Por la galería: un agente recibe 403 (no es una persona) y alguien del cliente, 403 (no es del laboratorio).
+  const g = creaPublicacion({ almacen, negocios: inquilinos, repo: REPO, puerto: publicacionArchivo(temporal()), sitios: temporal(), revisor: revisorDePrueba(), env: {} });
+  for (const [quien, estado] of [[quienCon('ana', ['aprueba', 'publica']), 403], [quienCon('agente:1', ['publica'], () => true, true), 403]] as const) {
+    const srv = createServer((req, res) => { void g.atiende(req, res, new URL(req.url ?? '/', 'http://x').pathname, quien); });
+    await new Promise<void>((ok) => { srv.listen(0, '127.0.0.1', ok); });
+    try {
+      const r = await pide((srv.address() as { port: number }).port, 'POST', `/api/publicacion/nogal-y-sal/${l.id}/prueba`, { version: 1 });
+      assert.equal(r.status, estado, `${quien.usuario}: ${JSON.stringify(r.cuerpo)}`);
+    } finally { srv.close(); }
   }
 });

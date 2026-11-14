@@ -201,6 +201,11 @@ export interface PreviaPublicacion {
   readonly promesas: readonly string[];
   /** Cada dominio del negocio con lo que hoy impediría publicar ahí (sin contar lo que ya esté publicado en la ruta). */
   readonly dominios: readonly { readonly dominio: string; readonly verificado: boolean; readonly prueba: boolean; readonly motivos: readonly string[] }[];
+  /**
+   * La prueba del laboratorio de esta versión (Plano, fase 9, RF-68): sin ella no se publica. `vista` es la dirección de
+   * la vista de laboratorio (en la máquina del laboratorio); `puedeProbar`, si quien mira es del laboratorio.
+   */
+  readonly laboratorio: { readonly probada: { readonly por: string; readonly cuando: string } | null; readonly vista: string | null; readonly puedeProbar: boolean };
 }
 
 export interface PedidoPublicar {

@@ -167,6 +167,7 @@ export function creaPanel(o: OpcionesPanel): Panel {
   const publicacion = creaPublicacion({
     almacen, negocios, repo: REPO, revisor, resuelveTxt: resolveTxt,
     puerto: publicacionArchivo(join(o.datos ?? DATOS, 'publicacion')), sitios: join(o.datos ?? DATOS, 'sitios-publicados'),
+    vistaDe: contactos.vistaDe,
   });
   const hechas = new Map<string, FilaGaleria>();
   const fotos = new Map<string, Promise<void>>();

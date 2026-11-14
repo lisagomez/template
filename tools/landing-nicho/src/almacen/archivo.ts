@@ -19,7 +19,7 @@ import { videosArchivo } from './videos-archivo.js';
 import {
   ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
   titulo as esquemaTitulo, versionDe, esquemaRevision, esquemaComentario, esquemaNuevoComentario, esquemaFicha, esquemaNuncaUsa, type Comentario, type Comentarios, type Ficha, type Fichas, type Biblioteca, type BloqueGuardado, type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones,
-  type Revision, type Revisiones, type Version,
+  type Revision, type Revisiones, type Version, esquemaPruebaDeLaboratorio, type PruebaDeLaboratorio, type PruebasDeLaboratorio,
 } from './puerto.js';
 
 type Registro = Omit<Landing, 'version'>;
@@ -223,6 +223,44 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
 
   const acceso = archivoDeAcceso(raiz);
 
+  /**
+   * La prueba del laboratorio (fase 9, RF-68), en `pruebas/000005.json`: la misma regla que
+   * `20261114200000_lp_plano_prueba.sql`. Solo una persona del laboratorio, miembro del negocio, sobre una versión con
+   * una aprobación de esa huella; creada en exclusiva, no se cambia.
+   */
+  const pruebas = (inquilino: string): PruebasDeLaboratorio => {
+    const dirDe = (landing: string) => {
+      const d = carpeta(inquilino, landing);
+      if (!d || !lee(inquilino, landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      return join(d, 'pruebas');
+    };
+    const leeTodas = (dir: string): PruebaDeLaboratorio[] => (existsSync(dir) ? readdirSync(dir).filter((f) => ES_VERSION.test(f)).sort()
+      .map((f) => esquemaPruebaDeLaboratorio.parse(JSON.parse(readFileSync(join(dir, f), 'utf8'))) as PruebaDeLaboratorio) : []);
+    return {
+      async lee(landing) {
+        return carpeta(inquilino, landing) && lee(inquilino, landing) ? leeTodas(dirDe(landing)) : [];
+      },
+      async registra(landing, version, huella, por, cuando) {
+        const e = acceso.lee();
+        const miembro = e.miembros.some((m) => m.inquilino === inquilino && m.usuario === por);
+        if (!miembro) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+        if (!e.laboratorio.includes(por)) throw new ErrorAlmacen('sin-permiso', 'la prueba del laboratorio la hace una persona del laboratorio');
+        const dir = dirDe(landing);
+        const hecha = leeTodas(dir).find((p) => p.version === version);
+        if (hecha) {
+          if (hecha.huella !== huella) throw new ErrorAlmacen('invalida', 'esa versión ya se probó con otra huella');
+          return hecha;
+        }
+        const aprobada = (await aprobaciones(inquilino).lee(landing)).some((a) => a.version === version && a.huella === huella);
+        if (!aprobada) throw new ErrorAlmacen('invalida', 'esa versión no tiene una aprobación con esa huella');
+        const p: PruebaDeLaboratorio = esquemaPruebaDeLaboratorio.parse({ landing, version, huella, por, cuando }) as PruebaDeLaboratorio;
+        mkdirSync(dir, { recursive: true });
+        try { writeFileSync(join(dir, nombreVersion(version)), JSON.stringify(p), { flag: 'wx' }); } catch (x) { if (!ocupado(x)) throw x; }
+        return leeTodas(dir).find((x) => x.version === version)!;
+      },
+    };
+  };
+
   return {
     async negociosDe(usuario) {
       return [...new Set(acceso.lee().miembros.filter((m) => m.usuario === usuario).map((m) => m.inquilino))].sort();
@@ -247,5 +285,6 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     versiones,
     biblioteca,
     aprobaciones,
+    pruebas,
   };
 }

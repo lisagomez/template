@@ -49,6 +49,7 @@ const REGLAS: readonly Regla[] = [
   ['*', r(`videos/${V}/video-[a-z0-9-]{1,60}/.{1,40}`), 'entrega-video', 'Un agente no descarga ni entrega un video: lo baja una persona cuando está aprobado.'],
   ['GET', r(`videos/${V}`), 'lee-videos'],
   ['POST', r(`videos/${V}`), 'pide-video'],
+  ['*', r(`publicacion/${L}/prueba`), 'prueba-laboratorio', 'Probar una versión en el laboratorio lo hace una persona del laboratorio.'],
   ['*', /^\/api\/publicacion(\/.*)?$/, 'publica', 'Publicar, despublicar o dar de alta un dominio lo hace una persona con el permiso de publicar.'],
   ['*', /^\/api\/contactos(\/.*)?$/, 've-contactos', 'Un agente no ve los datos que dejan los visitantes.'],
   ['*', /^\/api\/agentes(\/.*)?$/, 'credenciales', 'Las credenciales de los agentes las da y las revoca una persona.'],
