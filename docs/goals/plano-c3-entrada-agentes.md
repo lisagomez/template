@@ -1,9 +1,11 @@
-# Propuesta de modelo de amenazas (C3) — La entrada de agentes por MCP y por CLI
+# Modelo de amenazas (C3) — La entrada de agentes por MCP y por CLI
 
-> Redactada por el agente el 2026-11-14, en la fase 8 del PRP-015 (Plano), rama `landing/plano-spec`. **Sin firmar.** Al
-> firmar, el laboratorio la pasa a `docs/goals/plano-c3-entrada-agentes.md` con su firma y este archivo se borra.
-> Revisión: antes de dar una credencial para un cliente real, al abrir a los agentes una acción nueva, al conectar Plano
-> a un agente con otras herramientas, o tras un incidente.
+> Fecha: 2026-11-14 · Estado: **con la firma del laboratorio (2026-11-14)**; la entrada de agentes, **construida en el
+> laboratorio** en la fase 8 del PRP-015 · Revisión: antes de dar una credencial para un cliente real (con las
+> decisiones 1 y 2 construidas), al abrir a los agentes una acción nueva, al conectar Plano a un agente con otras
+> herramientas, o tras un incidente.
+>
+> **aprobación humana ☑** · **Aprobado por**: lisagomez
 >
 > Control **C3**, sobre la plantilla `.claude/gobernanza/plantillas/modelo-amenazas.md`. Hermanos: el C3 de la subida,
 > el del render y el del proceso de medios. La AISIA del flujo agent-first sobre el formulario
@@ -64,15 +66,14 @@ agente y a su proveedor. Es la misma clase de contenido que hoy ya sale al model
 opera el laboratorio. Los datos de los visitantes no salen: ningún agente los ve (RF-65, probado en la galería, en la
 lista y en la base). **No pide una AISIA nueva**; si un cliente quiere conectar su propio agente, sí.
 
-## Lo que decide el laboratorio al firmar
+## Lo que decidió el laboratorio al firmar (las tres recomendaciones del agente, tal cual)
 
-1. **Que las credenciales venzan.** *Recomendación: que venzan a los 90 días*, con aviso en «Personas y permisos» la
-   semana antes; hoy no vencen. Se construye antes de dar una para un cliente real.
-2. **Un tope de peticiones por credencial y la bitácora en el servidor.** *Recomendación: 600 peticiones por hora por
-   credencial* (al pasarlo, 429 y queda en la bitácora), y antes de un cliente real la bitácora en la base, con su
-   respaldo, en lugar del archivo del laboratorio.
-3. **A qué agentes se conecta Plano.** *Recomendación: solo a agentes sin terminal ni ejecución de código en la misma
-   sesión* (en Hermes, un perfil aparte con solo el MCP de Plano, nunca el canal de Telegram con terminal), porque lo que
-   devuelve Plano lo escriben personas del cliente.
+1. **Las credenciales vencen a los 90 días**, con aviso en «Personas y permisos» la semana antes. Hoy no vencen: se
+   construye antes de dar una para un cliente real.
+2. **Un tope de 600 peticiones por hora por credencial** (al pasarlo, 429 y queda en la bitácora) y, antes de un
+   cliente real, la bitácora en la base, con su respaldo, en lugar del archivo del laboratorio.
+3. **Plano se conecta solo a agentes sin terminal ni ejecución de código en la misma sesión** (en Hermes, un perfil
+   aparte con solo el MCP de Plano, nunca el canal de Telegram con terminal), porque lo que devuelve Plano lo escriben
+   personas del cliente.
 
-Firmada por: ____________  Rol: ____________  Fecha: ____________
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-14

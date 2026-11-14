@@ -711,8 +711,12 @@ la bitácora de lo que hizo cada agente, también lo rechazado.
 - [x] `npm run validate` por partes sobre `6ad03b2`: 37/37 gates en verde; `prueba:tools`, 25 suites y 3 008 pruebas
       (soporte-sap sola y las demás en dos tramos, en primer plano). Antes, tres gates en rojo por lo nuevo: el asiento
       del inventario (la herramienta y la migración), la ruta sin declarar en `prueba:a2a` y el README de `plano-mcp`.
-- [x] C3 de la entrada de agentes y CDC de la superficie MCP, redactados fuera del registro
-      (`docs/goals/plano-propuestas/`), **sin firmar**.
+- [x] C3 de la entrada de agentes y CDC de la superficie MCP, redactados fuera del registro.
+- [x] **Firmas** (TAR-31): lisagomez (responsable del proyecto), 2026-11-14, con las recomendaciones tal cual. El C3, en
+      `docs/goals/plano-c3-entrada-agentes.md`; el CDC, en la bitácora («capa A basta»). Quedan por construir **antes de
+      dar una credencial para un cliente real**: que venzan a los 90 días (con aviso la semana antes), el tope de 600
+      peticiones por hora por credencial y la bitácora en la base. Y desde ya: Plano se conecta solo a agentes sin
+      terminal ni ejecución de código en la misma sesión (en Hermes, un perfil aparte, nunca el canal de Telegram).
 - [x] Visto al validarlo: los negocios sintéticos usan fuentes del sistema sin archivo, y el render del video solo usa las
       que trae la marca: su video se escala («la familia «Georgia» no tiene archivo»), lo pida una persona o un agente. Es
       de la fase 7; Turno 25 trae sus fuentes y rinde.

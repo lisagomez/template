@@ -79,8 +79,9 @@ Como servidor MCP por stdio, con la credencial en su entorno:
 }
 ```
 
-Conéctalo a un agente **sin terminal ni ejecución de código en la misma sesión** (C3 de la entrada de agentes,
-recomendación 3): lo que devuelve Plano lo escriben personas del cliente.
+Conéctalo solo a un agente **sin terminal ni ejecución de código en la misma sesión** (decisión 3 del C3 de la entrada de
+agentes, firmado el 2026-11-14; en Hermes, un perfil aparte con solo este MCP, nunca el canal de Telegram): lo que
+devuelve Plano lo escriben personas del cliente.
 
 ## El CLI
 
