@@ -662,7 +662,7 @@ llaves y el trío del video corre en ella; las llaves de los tres servicios nece
 - [x] `npm run validate` por partes sobre `89072ef`: 37/37 gates en verde; `prueba:tools`, 24 suites y 2 991 pruebas
       (soporte-sap sola y las demás en dos tramos, en primer plano).
 - [x] Tras las firmas y el aviso, `npm run validate` por partes sobre `2788193`: 37/37 gates en verde; `prueba:tools`,
-      24 suites y 2 992 pruebas.
+      24 suites y 2 992 pruebas. Con el aviso en todos los videos y los números dichos, sobre `6ec9a62`: 37/37 y 2 993.
 
 **Distinto de lo planeado (fase 7b)**:
 - El clip de alguien del cliente (subido por el negocio) no entra: es una subida de video, con su propio C3. En cámara,

@@ -35,6 +35,8 @@ toleraban como una palabra cambiada. Ahora son una cifra distinta y no pasan.
   otra vez: `video_voz_dice_el_guion` pasa en los dos.
 - `evidencia/trio-navegador.ts` (todo en verde, aprobado al primer intento) y `evidencia/trio-externos-navegador.ts`
   (8 de 8, aprobado al primer intento).
+- `npm run validate` completo por partes sobre `6ec9a62`: 37/37 gates activos en verde; `prueba:tools`, 24 suites y
+  2 993 pruebas.
 
 ## Lo que cuesta o queda abierto
 
