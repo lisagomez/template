@@ -711,6 +711,8 @@ la bitácora de lo que hizo cada agente, también lo rechazado.
 - [x] `npm run validate` por partes sobre `6ad03b2`: 37/37 gates en verde; `prueba:tools`, 25 suites y 3 008 pruebas
       (soporte-sap sola y las demás en dos tramos, en primer plano). Antes, tres gates en rojo por lo nuevo: el asiento
       del inventario (la herramienta y la migración), la ruta sin declarar en `prueba:a2a` y el README de `plano-mcp`.
+- [x] Tras las firmas, los gates sobre `498c5fd`: 36/36 en verde (solo cambiaron documentos; las suites de herramientas
+      son las de `6ad03b2`).
 - [x] C3 de la entrada de agentes y CDC de la superficie MCP, redactados fuera del registro.
 - [x] **Firmas** (TAR-31): lisagomez (responsable del proyecto), 2026-11-14, con las recomendaciones tal cual. El C3, en
       `docs/goals/plano-c3-entrada-agentes.md`; el CDC, en la bitácora («capa A basta»). Quedan por construir **antes de
