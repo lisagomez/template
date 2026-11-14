@@ -10,6 +10,9 @@
  * borra lo que creó, salvo la página del trío. Con `--deja` lo conserva.
  *
  * Uso: node evidencia/recorrido-final.ts [url de la app] [--deja]
+ *
+ * **Ya no corre tal cual** (visto el 2026-11-14): desde Plano (spec 016, fase 1) las rutas de la app piden sesión, y desde
+ * la fase 9 publicar pide la prueba del laboratorio. La validación final de Plano es la de su fase 10.
  */
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
