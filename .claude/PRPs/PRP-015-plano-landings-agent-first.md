@@ -751,7 +751,7 @@ RF-64 (con formulario, el aviso vigente) y RF-69 (la huella aprobada, recalculad
       en el laboratorio»; probada, quién y cuándo). Fila en `docs/REVISION-rutas-publicas.md`.
 - [x] Pruebas: `tools/landing-nicho` 314 de 314 (la prueba en las reglas, en la galería y en la base; la de acceso de la
       fase 1 deja ahora la prueba antes de publicar).
-- [x] Evidencia `evidencia/prueba-laboratorio-caddy.ts`, 21 de 21, con el trío (plantillas), el Supervisor en Chromium y
+- [x] Evidencia `evidencia/publica-probada-caddy.ts`, 21 de 21, con el trío (plantillas), el Supervisor en Chromium y
       un Caddy real: sin la prueba, 422 con el motivo; alguien del cliente no la deja; la persona del laboratorio abre la
       vista y la deja; se publica y por HTTPS se sirve **byte por byte lo que se probó**; sin `publica` no se publica; una
       versión nueva no se publica con la prueba de la anterior.

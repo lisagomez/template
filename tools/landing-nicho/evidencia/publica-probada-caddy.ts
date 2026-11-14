@@ -14,7 +14,7 @@
  * Supabase. Pide Docker con `caddy:2-alpine` y Chromium. Caddy corre con `--network host`, solo en 127.0.0.1, y monta
  * las fotos solo para leer; al final se apaga y la carpeta se borra (con `--deja` se conserva).
  *
- * Uso: node evidencia/prueba-laboratorio-caddy.ts [--deja]
+ * Uso: node evidencia/publica-probada-caddy.ts [--deja]
  */
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
