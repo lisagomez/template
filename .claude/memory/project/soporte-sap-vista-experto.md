@@ -1,6 +1,6 @@
 # Soporte SAP: vista del experto, goal compilado
 
-**Al día al:** 2026-10-31
+**Al día al:** 2026-11-15
 
 > 20/10: goal compilado de la mesa de pruebas del experto SAP (worktree soporte-experto, rama soporte/vista-experto); el experto ingresa SUS casos; laboratorio alojado en Cloudflare (Access + Worker + Containers), no en local
 >
@@ -114,3 +114,15 @@ el estado del simulador o si cada caso necesita el suyo. Rama borrada aquí y en
 salida 0**. Solo cambió la prueba: no hubo que redesplegar. Pendientes de la mesa, los dos del laboratorio: invitar al
 experto real (su correo en `mesa-personas` + `MESA_EXPERTOS` + redesplegar) y decidir si el estado del simulador se
 comparte o va uno por caso.
+
+**15/11, dos fallos que vio el laboratorio en la mesa alojada, arreglados y redesplegados (#308, `062e1b5`):** el
+explorador de la capa enlazaba «Soporte SAP» a `/soporte-sap` (el enchufe declara las pantallas del laboratorio local, y
+la puerta solo sirve `/mesa/soporte-sap`): «Not Found». La capa acepta un `alcance` y la mesa lo fija por rol (al experto
+tampoco se le ofrece «Laboratorio»). Y «Nuevo caso» no limpiaba el compositor. **Lección:** lo que un enchufe declara no
+existe en cada despliegue; los pasos 27-29 del recorrido lo vigilan. Desplegada: imagen `062e1b59d906`, Worker
+`4a0be8d5`; alojado 29/29 y 0 errores de consola; `mesa-sin-salida` en verde. El recorrido de la conversación pedía «5
+casos» (solo pasaba tras `recorrido-mesa` en el mismo almacén): ahora cuenta los suyos. **Adjuntos** (CSV, .xlsx, PDF):
+construidos en el PR borrador #309, leídos en el navegador y solo lo técnico; **no se integran hasta que el laboratorio
+firme la revisión 15** (`docs/goals/soporte-sap-AISIA-revision-15-adjuntos.md`). Conectar al SAP de un cliente: no, D6;
+reabrirlo es PRP + AISIA. Los números de SAP Note no salen de un adjunto: el filtro trata siete cifras como dato personal.
+
