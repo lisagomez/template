@@ -204,6 +204,24 @@ if (TRAS_REINICIO) {
   const r404w = await p404w.goto(`${base}/mesa/soporte-sap/laboratorio`)
   await captura(p404w, 26, 'con la web dentro, el experto sigue recibiendo 404 en el mapa', async () => r404w?.status() === 404 && !/3797111|La web/.test(await p404w.content()))
 
+  // 11. Lo que enlaza el explorador de la capa existe para quien lo ve. El 2026-11-15, «Soporte SAP» mandaba a
+  // `/soporte-sap`, que la mesa alojada no sirve: la puerta contestaba «Not Found».
+  const EXPLORADOR = '[data-capa-ranura="explorador"]'
+  const enlaces = (p) => p.locator(`${EXPLORADOR} a`).evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''))
+  const vivos = async (hrefs, cabeceras) => (await Promise.all(hrefs.map(async (h) => (await fetch(`${base}${h}`, { headers: cabeceras, redirect: 'manual' })).status))).every((s) => s === 200)
+  await e.goto(`${base}/mesa/soporte-sap`); await e.waitForSelector(sel('compositor'))
+  const delExperto = await enlaces(e)
+  await captura(e, 27, 'el explorador del experto solo enlaza pantallas que existen', async () => delExperto.length > 0 && delExperto.every((h) => h.startsWith('/mesa/soporte-sap')) && !delExperto.some((h) => h.includes('/laboratorio')) && await vivos(delExperto, id.experto), EXPLORADOR)
+  await l.goto(`${base}/mesa/soporte-sap`); await l.waitForSelector(sel('compositor'))
+  const delLaboratorio = await enlaces(l)
+  await captura(l, 28, 'el del laboratorio también, con su vista', async () => delLaboratorio.some((h) => h.endsWith('/laboratorio')) && delLaboratorio.every((h) => h.startsWith('/mesa/soporte-sap')) && await vivos(delLaboratorio, id.laboratorio), EXPLORADOR)
+
+  // 12. «Nuevo caso» abre un lienzo en blanco, también sobre un borrador a medias (el 2026-11-15 no hacía nada).
+  await e.fill(sel('sintoma'), 'un borrador a medias que no se envió')
+  await e.locator(`${sel('ejemplos')} button`, { hasText: 'Uno de nómina' }).click()
+  await e.click(sel('nuevo-caso'))
+  await captura(e, 29, 'nuevo caso: el compositor en blanco y el cursor en «Qué pasa»', async () => (await e.inputValue(sel('sintoma'))) === '' && (await e.inputValue(sel('transaccion'))) === '' && await e.evaluate(() => document.activeElement?.id === 'sintoma'), sel('compositor'))
+
   // 7. Las negativas, por la API.
   const negativas = []
   const pide = async (que, url, cabeceras) => { const r = await fetch(url, { headers: cabeceras, redirect: 'manual' }); negativas.push(`${que}: ${r.status}`); return r.status }

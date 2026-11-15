@@ -19,7 +19,18 @@ import { CapaApp } from './capa-app';
 /** Fuera del componente: si cambiaran en cada render, la capa rehace la conversación y la pierde. */
 const MANEJADORES = manejadoresDeLaMesa(canalHttp(), avisaCasoCorrido);
 
-export function CapaMesa({ children }: { children: ReactNode }) {
+/**
+ * Lo que la mesa sirve, según quién entra. La mesa alojada solo tiene `/mesa/soporte-sap` (el laboratorio local de
+ * `/soporte-sap` no sube: la puerta lo contesta como si no existiera), y su vista de laboratorio es solo del laboratorio.
+ */
+const RAIZ = '/mesa/soporte-sap';
+const deLaMesa = (r: string) => r === RAIZ || r.startsWith(`${RAIZ}/`);
+const ALCANCE = {
+  laboratorio: deLaMesa,
+  experto: (r: string) => deLaMesa(r) && r !== `${RAIZ}/laboratorio` && !r.startsWith(`${RAIZ}/laboratorio/`),
+} as const;
+
+export function CapaMesa({ rol, children }: { rol: 'experto' | 'laboratorio'; children: ReactNode }) {
   const [almacen] = useState(() => new AlmacenCapaDeLaMesa());
-  return <CapaApp composicion={mesa} inquilino="mesa" almacen={almacen} manejadores={MANEJADORES}>{children}</CapaApp>;
+  return <CapaApp composicion={mesa} alcance={ALCANCE[rol]} inquilino="mesa" almacen={almacen} manejadores={MANEJADORES}>{children}</CapaApp>;
 }
