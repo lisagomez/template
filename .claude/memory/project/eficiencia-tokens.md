@@ -1,6 +1,6 @@
 # Eficiencia de tokens y frescura de versiones — estado
 
-**Al día al:** 2026-09-27
+**Al día al:** 2026-11-12
 
 **Spec:** `.claude/specs/002-eficiencia-tokens/spec.md` (compilado por `/goal-compiler`,
 2026-08-23) · **Estado:** los cinco incrementos construidos y con CDC firmado; queda el
@@ -125,3 +125,7 @@ entorno se provisione para cerrar un pendiente del template.
   proyecto con llaves.
 - **Contabilidad contra un proveedor real**: la tabla (con RLS) y leer `usage` de la
   respuesta. La aritmetica, el aviso al 80 % y el hueco declarado ya estan probados aqui.
+
+**Techo de contexto, 2026-11-12:** con `actualizar-capa` (#302) y `actualizar-a2a` (#303), lo que se paga en cada sesión
+es 12 025 de 12 500 tokens (96 %), y quedan 475. Las dos pasaron solas (+124 y +127), pero la próxima skill que entre
+pide subir el techo o adelgazar descripciones, y las dos cosas son CDC.

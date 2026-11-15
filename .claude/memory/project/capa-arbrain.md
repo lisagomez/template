@@ -1,6 +1,6 @@
 # Capa Arbrain: mergeada en #283
 
-**Al día al:** 2026-10-27
+**Al día al:** 2026-11-12
 
 > 25/10: goal en GRAFO (toda herramienta/app/producto se siente como Arbrain); CONSTRUIDO el 25/10 en worktree capa-arbrain, rama capa/arbrain, 2 commits, en GitHub desde el 25/10 (push del laboratorio), PR #283 abierto (sin merge: falta firmar el CDC); CDC FIRMADO el 26/10 (capa A basta, `b956ef7`) y MERGEADO en #283 (`b8274e7`, 26/10); C3 de las instancias FIRMADO el 26/10 (alcance: solo contenedores) y MERGEADO en #284 (`56592f9`); C4 de la voz FIRMADO el 26/10 (ajustado al código antes de firmar) y MERGEADO en #285 (`5114c0e`); AISIA 14 parte 1 FIRMADA el 26/10 (`eebd4d6`) y MERGEADA en #286 (`0591f5c`, 27/10); parte 2 (conteos) propuesta
 >
@@ -47,6 +47,11 @@ se partió al pegarlo). El punto 5 de `cdc-capa.md` dice
   se regeneran con `scripts/capa/recorrido.ts`. C3 de las instancias firmado el 26/10 (`sed --follow-symlinks` por
   un enlace `~/c3.md`; alcance: solo contenedores, encender lo real pide revisión), mergeado en #284 (`56592f9`, 26/10); rama y worktree
   c3-instancias BORRADOS el mismo día (los `!` del laboratorio: el clasificador negó el borrado tras un «continua»). C4 de la voz firmado y mergeado en #285 (`5114c0e`); worktree c4-voz-nube y sus ramas BORRADOS el 27/10. **Revisión 14 de la AISIA, parte 1** (la conversación de la mesa, sin modelo) firmada el 26/10 (fecha elegida por el laboratorio): worktree `aisia-14`, rama `soporte/aisia-14-conversacion`, borrador `925094d` + firma `eebd4d6`, matriz 333/333 (59 min), validate 34/34; push y PR #286 por el laboratorio, MERGEADO el 27/10 (`0591f5c`); worktree aisia-14 y sus ramas BORRADOS el 27/10 (pedido explícito). La parte 2 (conteos hacia el cerebro) se llama así porque el C3 firmado dice «la revisión 14» para los conteos. Sin firmar siguen en `docs/goals/capa-arbrain-propuestas/`: la nota de la parte 2, skill y global. **Ojo**: el código de la conversación ya está en `main`; el próximo deploy de la mesa la sube. Reporte y post-mortem: `docs/goals/capa-arbrain-evidencia/decisiones.md`.
+
+**La skill que la sigue, 2026-11-12:** `actualizar-capa` entró a `main` con su CDC firmado (capa A basta) en el #302
+(`713e8c7`); el laboratorio devolvió «revisa Arbrain» a la `description` antes de firmar. Contra el Arbrain real
+(11/11): firma OK de la v0.2.26 y la capa sigue en la v0.2.10. Subir es su propio CDC, que nadie ha pedido: cambian 110 de
+270 archivos en 69 de 93 piezas, con 13 alertas. La skill lo vuelve a mirar en vivo.
 
 **Why:** existen tres copias divergentes de las skills de Arbrain (proyecto, global y upstream). Además, el instalador
 oficial se detiene en WSL, y Arbrain saca versiones a diario (11 entre el 21 y el 24/10).

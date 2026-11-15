@@ -34,6 +34,8 @@ segun el `description` de su frontmatter.
 | `autoresearch` | `/autoresearch` | Auto-optimizar skills con loop autonomo (patron Karpathy) |
 | `skill-creator` | `/skill-creator` | Crear nuevos skills |
 | `update-sf` | `/update-sf` | Actualizar SaaS Factory a la ultima version |
+| `actualizar-capa` | `/actualizar-capa` | Seguir a Arbrain en la capa: versiones firmadas, diff de lo adoptado, se detiene en el CDC |
+| `actualizar-a2a` | `/actualizar-a2a` | A2A al día: SDK con procedencia verificada, API y protocolo, se detiene en el CDC |
 | `eject-sf` | `/eject-sf` | Remover SaaS Factory del proyecto (DESTRUCTIVO) |
 
 ---

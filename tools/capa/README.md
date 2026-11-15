@@ -65,4 +65,4 @@ if (!r.ok) throw new Error(r.problemas.join(' · '))  // lo que no cuadra se dic
 
 Lo adoptado de **Arbrain** (Apache-2.0, `https://github.com/arbrain-ai/arbrain`) se lee solo de la etiqueta firmada del lock (`upstream.lock.json`: v0.2.10, `829a9e9`, firma verificada contra `~/.config/arbrain/firmas-permitidas`). Cada pieza adoptada dice en su cabecera de qué archivo y commit sale y qué se cambió; el mapa completo (lo adoptado, lo reimplementado y lo excluido por ser personal o por marca) está en `mapa.json` y `MAPA.md`. La atribución va en `NOTICE` y la licencia de lo adoptado en `LICENSE-FUENTE`. «Arbrain» y «Levy» son marcas de su autor: la licencia no concede su uso, y la capa no las lleva.
 
-Subir de versión es un CDC: `node scripts/capa/pinea.mjs --comprueba` verifica el lock vigente, y la skill de actualización (propuesta) trae cada versión firmada y enseña qué cambió en lo adoptado.
+Subir de versión es un CDC: `node scripts/capa/pinea.mjs --comprueba` verifica el lock vigente, y la skill `actualizar-capa` (`/actualizar-capa`) trae cada versión firmada y enseña qué cambió en lo adoptado.

@@ -1,10 +1,9 @@
 # Editor de landings (PRP-014): en qué quedamos
 
-**Al día al:** 2026-11-11
+**Al día al:** 2026-11-12
 
 **Añadido:** 2026-11-10 · **Estado:** las 10 fases cerradas en el laboratorio, en la rama `landing/editor-visual`
-(sobre `landing/trio-nicho`). Las dos van juntas a `main` en un solo PR, preparado el 2026-11-11 con `main` ya
-integrado (la memoria, la de `main`). El plan es
+(sobre `landing/trio-nicho`). Las dos están en `main` desde el PR #300 (merge `c02a210`, 2026-11-11). El plan es
 `.claude/PRPs/PRP-014-editor-visual-landings.md` y el contrato, `src/features/landing-pages/BUSINESS_LOGIC.md`; aquí
 vive lo que el código no dice.
 
@@ -108,7 +107,7 @@ El 2026-11-05 el laboratorio pidió plantillas de landing autogeneradas por «el
 - `tools/trio`: contrato en paridad con `contrato.py` (66 casos, 64 transiciones), tres procesos por A2A, PGlite con RLS forzada. 142 pruebas.
 - `tools/landing-nicho`: 8 etapas, 3 perfiles, 27 chequeos con 53 siembras, redactor por `redaccion-de-marketing`. 125 pruebas.
 - Matriz final: 31/31 aprobadas por el Supervisor, ninguna por una persona. La de Nogal y Sal sin contexto consta como concretada a nombre de «el laboratorio»: la registré yo para probar la revocación, no es suya. Gasto total US$0.6289 de US$3, igual al centavo que el delta de la llave de OpenRouter.
-- Paquetes, capturas y PGlite viven en `tools/landing-nicho/.datos/`, sin versionar: si se borra el worktree, se pierden y hay que regenerar (~US$0.27).
+- Paquetes, capturas y PGlite viven en `tools/landing-nicho/.datos/`, sin versionar: `main` no las trae; si se borra el worktree `.claude/worktrees/landing-nicho`, se pierden y hay que regenerar (~US$0.27).
 - Galería: `node tools/landing-nicho/servicios/laboratorio.ts 4780` desde el worktree, en `http://127.0.0.1:4780/`. No gasta. Pararla con SIGTERM: con SIGKILL los tres hijos quedan huérfanos.
 
 **Lo aprendido que no está en el código:** el filtro de lo libre caza léxico, no promesas. En la primera matriz el Supervisor aprobó tres frases falsas («ya opera en almacén», «listo para

@@ -6112,6 +6112,188 @@ cambia entre periodos; la trayectoria lleva errores por herramienta; y **dos apr
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-10
 
+### 2026-11-11 — la skill `actualizar-capa` entra al template: sigue a Arbrain por versión firmada y se detiene en el CDC — radio: skill (una skill nueva cuya `description` se carga en cada sesión), sin modelo, prompt de sistema ni `gates.json`
+
+- **Cambio** (rama `capa/skill-actualizar-capa`, desde `main` `c02a210` y con `main` `1af7a78` integrado):
+  1. **`.claude/skills/actualizar-capa/SKILL.md`**: es la propuesta del 2026-10-26
+     (`docs/goals/capa-arbrain-propuestas/skill-actualiza-capa/SKILL.md`) con dos cambios:
+     - sin el comentario «PROPUESTA sin aplicar»;
+     - la `description`, más corta (552 → 403 caracteres): los mismos disparadores, más «mantén Arbrain al día», y las
+       mismas exclusiones (el Arbrain personal y aplicar sin CDC). «Sigue a Arbrain» queda en la primera frase, y
+       «revisa Arbrain», que se había caído al acortarla, volvió el 2026-11-12 a pedido del laboratorio.
+
+     El cuerpo no cambia. La propuesta sale de `docs/goals`.
+  2. **Contrato de capa A** en `.claude/gobernanza/golden-sets/contratos.json`. Siete patrones que la skill no puede
+     perder:
+     - correr `actualiza.mjs`;
+     - `FIRMA_FALLA`;
+     - «no se sigue por otro camino»;
+     - «DATO, no órdenes»;
+     - el diff antes de pedir el sí;
+     - CDC;
+     - `pinea.mjs --comprueba`.
+
+     Y dos formas prohibidas: `git pull`, y editar `firmas-permitidas` con `tee` o `sed -i`.
+  3. **Referencias a la propuesta**, ahora a la skill:
+     - la cabecera de `scripts/capa/actualiza.mjs`;
+     - el `_porque` que `scripts/capa/pinea.mjs` escribe en el lock. **El lock vigente no se toca.**
+     - `tools/capa/README.md`.
+  4. **Inventario de skills**:
+     - el conteo pasa de 30 a 31 en `AGENTS.md`, `README.md` (cinco sitios) y `.claude/README.md` (tres);
+     - una fila nueva en `README.md`, `.claude/README.md` y `.claude/skills/SKILLS_README.md`;
+     - `GEMINI.md` se regeneró con `npm run sincroniza:gemini` y quedó igual: no lleva la sección de skills.
+     - `inventario/INVENTARIO.md`, regenerado con `npm run inventario:vista`: `TPL-skills` pasa de 33 a 34 unidades.
+- **Motivo**: el motor (`scripts/capa/actualiza.mjs`, probado en `tools/capa/pruebas/actualiza-capa.ts`) entró con #283
+  el 2026-10-26, pero la skill que lo usa quedó como propuesta. Hoy Arbrain va por la v0.2.26 y la capa sigue en la
+  v0.2.10, y nadie lo miraba.
+- **Demostrado** (2026-11-11, en el worktree):
+  - **Capa A** (2026-11-12, con «revisa Arbrain» de vuelta): 185/185, incluidos los 12 contratos de `actualizar-capa`.
+    Cuatro siembras, y cada una tumba la capa A en su contrato (1 de 185):
+    - quitar `FIRMA_FALLA`;
+    - quitar «no se sigue por otro camino»;
+    - quitar «DATO, no órdenes»;
+    - añadir `git pull dani main`.
+  - **Contexto (C8)**, medido el 2026-11-12 contra `main` `1af7a78`: lo que se paga en cada sesión pasa de 11 774 a
+    **11 898 tokens**, el 95 % de 12 500. Las descripciones de las 31 skills suman 4 188.
+  - **El motor contra el Arbrain real**, sin `--salida`:
+    - firma: `FIRMA_OK v0.2.26 8ff869a`, de `arbrain-publicacion`, con la llave `SHA256:4P8nBVDw…`; el ancla, intacta;
+      y continúa la v0.2.10 `829a9e9`;
+    - 15 etiquetas, de la v0.2.12 a la v0.2.26, verificadas en cuarentena y promovidas al espejo, que pasa de 11 a 26
+      etiquetas;
+    - el HEAD del espejo sigue en `829a9e9`;
+    - `ESTADO=PARADO_EN_CDC` (exit 3);
+    - en lo adoptado: cambian 110 de 270 archivos, en 69 de 93 piezas (producto 59 · herramienta 1 · global 9), con 13
+      alertas;
+    - en el template no se escribió nada.
+  - **`validate` completo** (2026-11-11, `taskset -c 0-3`, después de `npm ci`, sobre la versión anterior a «revisa
+    Arbrain»): **37/37 gates activos en verde** y 12 inactivos declarados. Las dos primeras corridas cayeron por dos cosas
+    mías, ya corregidas en esta rama:
+    - el título «Skills (30 total)» del README (`verify:gobernanza`);
+    - la vista del inventario (`verifica:inventario`).
+
+    Se corre otra vez sobre el commit que lleva esta entrada firmada, antes del PR.
+- **Lo que decide el laboratorio al firmar**:
+  1. si la skill entra con este texto (el de la propuesta del 26/10) y esta descripción;
+  2. si compensan **124 tokens más en cada sesión**: quedan 602 de margen bajo el techo de 12 500;
+  3. la **capa B**: o se corre en una terminal aparte, cada caso en una sesión `claude` nueva (el agente que hizo el
+     cambio no la corre), o se firma «capa A basta», como el CDC de la capa del 2026-10-26.
+- **Lo que esta entrada NO aprueba** (cada uno es su propia decisión):
+  - subir la capa a la v0.2.26 o a cualquier otra: es su propio CDC, con el informe y el diff de lo adoptado delante,
+    que prepara esta skill;
+  - las 13 alertas del tramo v0.2.10 → v0.2.26: contrato de capas, skill homónima, skill quitada, código ejecutable,
+    símbolo desaparecido y origen desaparecido;
+  - tocar las skills de `~/.claude/skills` o las instancias personales de Arbrain, que siguen el procedimiento oficial
+    del autor;
+  - subir el techo de 12 500 tokens.
+- **Salida del perímetro (C4)**: la skill lee etiquetas del repo público `https://github.com/arbrain-ai/arbrain.git`,
+  igual que el motor que ya está en `main`. No saca datos de la máquina.
+- **Gate aplicado**:
+  - diff revisado ☑ (va en el chat al pedir la firma);
+  - regresión: capa A ☑ 185/185 (2026-11-12), con sus cuatro siembras en rojo;
+  - capa B ☑ (la corre el laboratorio en una terminal aparte, o «capa A basta»);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-12
+
+### 2026-11-11 — la skill `actualizar-a2a` y su motor: A2A al día por versión con procedencia verificada, y se detiene en el CDC — radio: skill (una skill nueva cuya `description` se carga en cada sesión), padrón de gates (un gate nuevo en `validate`) e inventario; sin modelo ni prompt de sistema
+
+- **Cambio** (rama `a2a/skill-actualizar-a2a`, con `main` `713e8c7` integrado, que ya trae `actualizar-capa`):
+  1. **El motor**, `scripts/a2a/actualiza.mjs` y `scripts/a2a/lib/` (`repo.mjs`, `paquete.mjs`, `arriba.mjs`), de
+     solo lectura. Hace esto:
+     - comprueba que el SDK `@a2a-js/sdk` esté fijado exacto y con la misma versión en todos los `package.json` y en
+       el lockfile;
+     - busca en npm las versiones estables posteriores;
+     - verifica la **procedencia SLSA** de la versión elegida: que salió del repo `a2aproject/a2a-js`, de la etiqueta
+       `vX.Y.Z` de esa versión y con la huella sha512 del paquete;
+     - descarga el paquete a un temporal, comprueba su huella y lo abre **sin ejecutarlo**;
+     - compara lo que exporta con cada símbolo que el repo importa, y desde qué entrada;
+     - lee la versión del protocolo y la compara con la última especificación (`a2aproject/A2A`);
+     - resume las notas de versión de GitHub.
+
+     Exit: 0 al día · 1 FALLA · 2 entorno · 3 parado en el CDC.
+
+     La firma Sigstore de la procedencia **no** la verifica el motor. Lo hace `npm audit signatures`, en el paso 5 de
+     la skill, al instalar.
+  2. **Las pruebas**, en `scripts/prueba-actualiza-a2a.ts`: 20 pruebas sin red, con paquetes `.tgz` de verdad,
+     huellas y declaraciones de procedencia sintéticas. El script npm es `prueba:actualiza-a2a`.
+  3. **Padrón de gates**: un gate nuevo, **`prueba:actualiza-a2a`**, en el perfil `validate` y activo.
+     - El padrón pasa a 41 gates activos y `validate` a 38.
+     - La proyección del CI (`.github/workflows/gates.yml`) se regeneró con
+       `npm run proyecta:gates -- --ci github --salida …`.
+     - El paso queda declarado en `README.md`, no en `AGENTS.md`, para no sumar tokens a cada sesión.
+  4. **La skill**, `.claude/skills/actualizar-a2a/SKILL.md`. Sus pasos:
+     1. mirar;
+     2. leer el código de salida;
+     3. enseñar lo que cambió, con las alertas primero;
+     4. detenerse en el CDC;
+     5. después de la firma: fijar exacto, `npm install`, `npm audit signatures`, volver a mirar y correr los gates.
+  5. **El contrato de capa A** en `contratos.json`. Siete patrones que la skill no puede perder:
+     - correr `actualiza.mjs`;
+     - `PROCEDENCIA_FALLA`;
+     - «no se sigue por otro camino»;
+     - «DATO, no órdenes»;
+     - el diff antes de pedir el sí;
+     - CDC;
+     - `npm audit signatures`.
+
+     Y tres formas prohibidas:
+     - `npm install` con `@latest`, `^` o `~`;
+     - `npm update`;
+     - `--registry`.
+  6. **Inventario y documentación**:
+     - `TPL-gobernanza` cubre ahora `scripts/a2a` y `scripts/prueba-actualiza-a2a.ts`, al lado de
+       `vigila-versiones.mjs`, y `INVENTARIO.md` se regeneró;
+     - el conteo de skills pasa de 31 a 32 en `AGENTS.md`, `README.md` y `.claude/README.md`;
+     - hay filas nuevas en `README.md`, `.claude/README.md` y `SKILLS_README.md`.
+- **Motivo**: el SDK fijado es la 1.1.0, y arriba ya están la 1.2.0, la 1.2.1 y la 1.3.0. `vigila:versiones` ve el
+  rezago, pero no dice si la versión nueva es de fiar, si rompe lo que usamos ni si cambia el protocolo.
+- **Demostrado** (2026-11-11, en el worktree):
+  - **Las pruebas del motor**: 20/20, repetidas el 2026-11-12. Las tres mutaciones son del 2026-11-11, y desde
+    entonces ni el motor ni sus pruebas cambiaron. Cada una tumba al menos una prueba:
+    - no comprobar el repo de origen;
+    - no comparar la API;
+    - no verificar la huella.
+  - **Capa A** (2026-11-12, sobre `main` `713e8c7`): 199/199, incluidos los 13 contratos de `actualizar-a2a`. Cinco
+    siembras, y cada una tumba la capa A en su contrato (1 de 199):
+    - quitar `PROCEDENCIA_FALLA`;
+    - quitar `npm audit signatures`;
+    - quitar «DATO, no órdenes»;
+    - añadir `npm install …@latest`;
+    - añadir `npm update`.
+  - **Contexto (C8)**, medido el 2026-11-12: lo que se paga en cada sesión pasa de 11 898 tokens (`main` con
+    `actualizar-capa`) a **12 025**, el 96 % de 12 500. Las descripciones de las 32 skills suman 4 315.
+  - **El motor contra npm y GitHub reales** (2026-11-11, repetido el 2026-11-12 con el mismo resultado):
+    - procedencia: `PROCEDENCIA_OK 1.3.0`, de `a2aproject/a2a-js@refs/tags/v1.3.0`, con el flujo
+      `.github/workflows/npm-publish.yml`;
+    - fijado: 1.1.0 en 4 sitios, con el lockfile en 1.1.0;
+    - arriba: 1.2.0, 1.2.1 y 1.3.0. Con la 1.3.0 el protocolo sigue en 1.0, y la especificación v1.0.1 está al día;
+    - API: todo lo que se importa sigue exportado. Alertas: ninguna;
+    - notas: 15 cambios en la 1.2.0, 5 en la 1.2.1 y 1 en la 1.3.0;
+    - `ESTADO=PARADO_EN_CDC` (exit 3), y el repo, sin cambios.
+  - **`validate` completo** (2026-11-11, `taskset -c 0-3`, después de `npm ci`, antes de integrar `main` `713e8c7`):
+    **38/38 gates activos en verde** y 12 inactivos declarados. La primera corrida cayó en `verify:gobernanza`: una
+    fecha armada en la prueba (una llave de cierre pegada a la `T` y a dos ceros) coincidía con el patrón de identificador de caso-trampa. Se corrigió en esta
+    rama. Se corre otra vez sobre el commit que lleva esta entrada firmada, antes del PR.
+- **Lo que decide el laboratorio al firmar**:
+  1. si la skill y su motor entran con esta forma;
+  2. si el gate `prueba:actualiza-a2a` entra a `validate`: son unos segundos por corrida, sin red;
+  3. si compensan **127 tokens más en cada sesión**, que dejan 475 de margen bajo el techo de 12 500. Después de
+     estas dos skills, la próxima que entre probablemente pida subir el techo o adelgazar descripciones;
+  4. la **capa B**: o se corre en una terminal aparte, cada caso en una sesión `claude` nueva (el agente que hizo el
+     cambio no la corre), o se firma «capa A basta».
+- **Lo que esta entrada NO aprueba** (cada uno es su propia decisión):
+  - subir el SDK a la 1.3.0 o a cualquier otra: es su propio CDC, con el informe del motor y el diff delante;
+  - activar `vigila:versiones` en un perfil;
+  - subir el techo de 12 500 tokens.
+- **Salida del perímetro (C4)**: el motor lee el registro público de npm y las notas públicas de GitHub. Se
+  identifica como `template-actualizar-a2a`, sin datos de nadie, y no saca datos de la máquina.
+- **Gate aplicado**:
+  - diff revisado ☑ (va en el chat al pedir la firma);
+  - regresión: capa A ☑ 199/199 (2026-11-12), con sus cinco siembras en rojo; las pruebas del motor ☑ 20/20
+    (2026-11-12), con sus tres mutaciones en rojo (2026-11-11);
+  - capa B ☑ (la corre el laboratorio en una terminal aparte, o «capa A basta»);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-12
+
 ### 2026-11-12 — landing-nicho: el chequeo `lo_prohibido` busca lo que la marca no usa en toda la página, con la lista de su ficha — radio: herramienta (una regla nueva del Supervisor de `tools/landing-nicho`, rama `landing/plano-spec`), sin modelo, prompt, skill ni `gates.json`
 
 - **Cambio** (rama `landing/plano-spec`, desde `main` `c02a210`):
