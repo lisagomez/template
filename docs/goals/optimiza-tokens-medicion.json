@@ -1,0 +1,2282 @@
+{
+ "version": 1,
+ "desde": "2026-10-18T00:00:00.000Z",
+ "corte": "2026-11-15T12:00:00.000Z",
+ "dias": 28.5,
+ "comando": "node docs/goals/optimiza-tokens-mide.mjs",
+ "muestra": {
+  "carpetas": 4,
+  "sesionesLeidas": 29,
+  "sesionesAtribuidas": 25,
+  "sesionesAnterioresAlDesde": 4,
+  "llamadasSinUso": 2,
+  "sesionesSinLlamadas": 4,
+  "sesionesEnWorktrees": 2,
+  "transcriptsDeSubagente": 40,
+  "sesionesConFormaDePeticion": 25,
+  "primeraLlamada": "2026-10-19",
+  "trayectoriasFabrica": 83,
+  "trayectoriasAplicacion": 3
+ },
+ "precios": {
+  "claude-opus-5": {
+   "entrada": 5,
+   "salida": 25,
+   "lectura": 0.5,
+   "w5": 6.25,
+   "w1h": 10
+  },
+  "claude-fable-5-1": {
+   "entrada": 10,
+   "salida": 50,
+   "lectura": 0.25,
+   "w5": 12.5,
+   "w1h": 20
+  },
+  "claude-sonnet-5": {
+   "entrada": 2,
+   "salida": 10,
+   "lectura": 0.2,
+   "w5": 2.5,
+   "w1h": 4
+  },
+  "claude-haiku-4-5-20251001": {
+   "entrada": 1,
+   "salida": 5,
+   "lectura": 0.1,
+   "w5": 1.25,
+   "w1h": 2
+  },
+  "claude-opus-5-5": {
+   "entrada": 4,
+   "salida": 20,
+   "lectura": 0.2,
+   "w5": 5,
+   "w1h": 8
+  },
+  "claude-fable-5": {
+   "entrada": 10,
+   "salida": 50,
+   "lectura": 1,
+   "w5": 12.5,
+   "w1h": 20
+  },
+  "claude-opus-4-8": {
+   "entrada": 5,
+   "salida": 25,
+   "lectura": 0.5,
+   "w5": 6.25,
+   "w1h": 10
+  }
+ },
+ "calibracion": {
+  "global": {
+   "intervalos": 2966,
+   "chars": 11136866,
+   "tokens": 5077483,
+   "ratio": 2.193,
+   "p10": 1.822,
+   "p50": 2.136,
+   "p90": 2.425
+  },
+  "familias": {
+   "bash": {
+    "intervalos": 2198,
+    "chars": 7962373,
+    "tokens": 3733315,
+    "ratio": 2.133,
+    "p10": 1.875,
+    "p50": 2.109,
+    "p90": 2.341
+   },
+   "herramienta:Read": {
+    "intervalos": 106,
+    "chars": 1233554,
+    "tokens": 402021,
+    "ratio": 3.068,
+    "p10": 2.109,
+    "p50": 3.314,
+    "p90": 7.012
+   },
+   "herramienta:Artifact": {
+    "intervalos": 8,
+    "chars": 368153,
+    "tokens": 197969,
+    "ratio": 1.86,
+    "p10": 1.874,
+    "p50": 2.073,
+    "p90": 2.946
+   },
+   "goal-hook": {
+    "intervalos": 328,
+    "chars": 445561,
+    "tokens": 189737,
+    "ratio": 2.348,
+    "p10": 2.321,
+    "p50": 2.349,
+    "p90": 2.382
+   },
+   "laboratorio": {
+    "intervalos": 25,
+    "chars": 243810,
+    "tokens": 113710,
+    "ratio": 2.144,
+    "p10": 2.037,
+    "p50": 2.352,
+    "p90": 2.598
+   },
+   "subagente": {
+    "intervalos": 141,
+    "chars": 192563,
+    "tokens": 105312,
+    "ratio": 1.829,
+    "p10": 1.089,
+    "p50": 1.276,
+    "p90": 2.788
+   },
+   "repo:reglas-por-ruta": {
+    "intervalos": 16,
+    "chars": 133022,
+    "tokens": 60724,
+    "ratio": 2.191,
+    "p10": 2.141,
+    "p50": 2.203,
+    "p90": 2.31
+   },
+   "herramienta:ToolSearch": {
+    "intervalos": 26,
+    "chars": 53642,
+    "tokens": 50883,
+    "ratio": 1.054,
+    "p10": 0.663,
+    "p50": 0.686,
+    "p90": 6.064
+   },
+   "mcp:claude_ai_Claude_Docs": {
+    "intervalos": 6,
+    "chars": 101184,
+    "tokens": 46138,
+    "ratio": 2.193,
+    "p10": 1.965,
+    "p50": 1.995,
+    "p90": 2.703
+   },
+   "arnes-avisos-de-edicion": {
+    "intervalos": 36,
+    "chars": 99537,
+    "tokens": 45700,
+    "ratio": 2.178,
+    "p10": 2.059,
+    "p50": 2.27,
+    "p90": 3.072
+   },
+   "skill-cuerpo": {
+    "intervalos": 9,
+    "chars": 104870,
+    "tokens": 45100,
+    "ratio": 2.325,
+    "p10": 2.224,
+    "p50": 2.292,
+    "p90": 2.715
+   },
+   "herramienta:WebSearch": {
+    "intervalos": 12,
+    "chars": 102838,
+    "tokens": 39780,
+    "ratio": 2.585,
+    "p10": 2.454,
+    "p50": 2.577,
+    "p90": 2.723
+   },
+   "laboratorio-bang-salida": {
+    "intervalos": 15,
+    "chars": 27303,
+    "tokens": 12770,
+    "ratio": 2.138,
+    "p10": 2,
+    "p50": 2.1,
+    "p90": 2.27
+   },
+   "herramienta:Edit": {
+    "intervalos": 11,
+    "chars": 11803,
+    "tokens": 6001,
+    "ratio": 1.967,
+    "p10": 1.465,
+    "p50": 2.028,
+    "p90": 2.095
+   },
+   "herramienta:AskUserQuestion": {
+    "intervalos": 12,
+    "chars": 8227,
+    "tokens": 4609,
+    "ratio": 1.785,
+    "p10": 1.579,
+    "p50": 1.715,
+    "p90": 2.367
+   },
+   "herramienta:Write": {
+    "intervalos": 6,
+    "chars": 5024,
+    "tokens": 2541,
+    "ratio": 1.977,
+    "p10": 1.913,
+    "p50": 2.017,
+    "p90": 2.05
+   }
+  },
+  "prefijoArnes": {
+   "sesiones": 21,
+   "tokensMin": 26631,
+   "tokensMax": 29127,
+   "ratio": 3.051,
+   "p10": 2.921,
+   "p90": 3.14
+  }
+ },
+ "gasto": {
+  "porModelo": {
+   "principal:claude-opus-5-5": {
+    "llamadas": 6637,
+    "entrada": 14810,
+    "w5": 0,
+    "w1h": 20453279,
+    "lectura": 2364067367,
+    "salida": 7940830,
+    "pensamiento": 3053416,
+    "usdCatalogo": 733.9557,
+    "usdReal": 795.3155,
+    "sinPrecio": 0
+   },
+   "subagente:claude-opus-5-5": {
+    "llamadas": 1494,
+    "entrada": 3042,
+    "w5": 6843346,
+    "w1h": 0,
+    "lectura": 374509696,
+    "salida": 1639279,
+    "pensamiento": 869059,
+    "usdCatalogo": 141.9164,
+    "usdReal": 141.9164,
+    "sinPrecio": 0
+   },
+   "subagente:claude-haiku-5-5": {
+    "llamadas": 17,
+    "entrada": 34,
+    "w5": 307926,
+    "w1h": 0,
+    "lectura": 308643,
+    "salida": 15240,
+    "pensamiento": 8777,
+    "usdCatalogo": 0,
+    "usdReal": 0,
+    "sinPrecio": 17
+   },
+   "subagente:claude-sonnet-5-5": {
+    "llamadas": 413,
+    "entrada": 826,
+    "w5": 2641219,
+    "w1h": 0,
+    "lectura": 143216782,
+    "salida": 705178,
+    "pensamiento": 399640,
+    "usdCatalogo": 0,
+    "usdReal": 0,
+    "sinPrecio": 413
+   }
+  },
+  "porClase": {
+   "conversacion": {
+    "llamadas": 2,
+    "entrada": 4,
+    "w5": 0,
+    "w1h": 76565,
+    "lectura": 56073,
+    "salida": 2081,
+    "pensamiento": 1181,
+    "usdCatalogo": 0.4357,
+    "usdReal": 0.6654,
+    "sinPrecio": 0
+   },
+   "implementacion": {
+    "llamadas": 6821,
+    "entrada": 15094,
+    "w5": 5023218,
+    "w1h": 17450293,
+    "lectura": 2189487828,
+    "salida": 7191014,
+    "pensamiento": 2766485,
+    "usdCatalogo": 687.8016,
+    "usdReal": 740.1525,
+    "sinPrecio": 63
+   },
+   "sin-trayectoria": {
+    "llamadas": 1738,
+    "entrada": 3614,
+    "w5": 4769273,
+    "w1h": 2926421,
+    "lectura": 692558587,
+    "salida": 3107432,
+    "pensamiento": 1563226,
+    "usdCatalogo": 187.6349,
+    "usdReal": 196.4141,
+    "sinPrecio": 367
+   }
+  },
+  "porModo": {
+   "interactivo": {
+    "llamadas": 1860,
+    "entrada": 4172,
+    "w5": 0,
+    "w1h": 5275704,
+    "lectura": 443624318,
+    "salida": 1820727,
+    "pensamiento": 800112,
+    "usdCatalogo": 151.5346,
+    "usdReal": 167.3617,
+    "sinPrecio": 0
+   },
+   "goal": {
+    "llamadas": 4777,
+    "entrada": 10638,
+    "w5": 0,
+    "w1h": 15177575,
+    "lectura": 1920443049,
+    "salida": 6120103,
+    "pensamiento": 2253304,
+    "usdCatalogo": 582.4211,
+    "usdReal": 627.9538,
+    "sinPrecio": 0
+   }
+  },
+  "porMes": {
+   "2026-10": {
+    "llamadas": 7249,
+    "entrada": 15690,
+    "w5": 9689211,
+    "w1h": 15477859,
+    "lectura": 2441642610,
+    "salida": 8486803,
+    "pensamiento": 3637711,
+    "usdCatalogo": 726.9238,
+    "usdReal": 773.3573,
+    "sinPrecio": 423
+   },
+   "2026-11": {
+    "llamadas": 1312,
+    "entrada": 3022,
+    "w5": 103280,
+    "w1h": 4975420,
+    "lectura": 440459878,
+    "salida": 1813724,
+    "pensamiento": 693181,
+    "usdCatalogo": 148.9484,
+    "usdReal": 163.8746,
+    "sinPrecio": 7
+   }
+  },
+  "porSemana": {
+   "2026-10-18": {
+    "llamadas": 3775,
+    "entrada": 8370,
+    "w5": 3011922,
+    "w1h": 10360211,
+    "lectura": 1230048519,
+    "salida": 3889906,
+    "pensamiento": 1483980,
+    "usdCatalogo": 386.8925,
+    "usdReal": 417.9731,
+    "sinPrecio": 25
+   },
+   "2026-11-01": {
+    "llamadas": 1131,
+    "entrada": 2594,
+    "w5": 103280,
+    "w1h": 4429397,
+    "lectura": 405231697,
+    "salida": 1689190,
+    "pensamiento": 644810,
+    "usdCatalogo": 136.6802,
+    "usdReal": 149.9684,
+    "sinPrecio": 7
+   },
+   "2026-10-25": {
+    "llamadas": 3474,
+    "entrada": 7320,
+    "w5": 6677289,
+    "w1h": 5117648,
+    "lectura": 1211594091,
+    "salida": 4596897,
+    "pensamiento": 2153731,
+    "usdCatalogo": 340.0313,
+    "usdReal": 355.3843,
+    "sinPrecio": 398
+   },
+   "2026-11-08": {
+    "llamadas": 181,
+    "entrada": 428,
+    "w5": 0,
+    "w1h": 546023,
+    "lectura": 35228181,
+    "salida": 124534,
+    "pensamiento": 48371,
+    "usdCatalogo": 12.2681,
+    "usdReal": 13.9062,
+    "sinPrecio": 0
+   }
+  },
+  "ventana": {
+   "ventana": {
+    "llamadas": 8561,
+    "entrada": 18712,
+    "w5": 9792491,
+    "w1h": 20453279,
+    "lectura": 2882102488,
+    "salida": 10300527,
+    "pensamiento": 4330892,
+    "usdCatalogo": 875.8721,
+    "usdReal": 937.232,
+    "sinPrecio": 430
+   },
+   "ultimos14": {
+    "llamadas": 1312,
+    "entrada": 3022,
+    "w5": 103280,
+    "w1h": 4975420,
+    "lectura": 440459878,
+    "salida": 1813724,
+    "pensamiento": 693181,
+    "usdCatalogo": 148.9484,
+    "usdReal": 163.8746,
+    "sinPrecio": 7
+   }
+  },
+  "porAccion": {
+   "responder-o-razonar": {
+    "llamadas": 895,
+    "entrada": 2351,
+    "w5": 0,
+    "w1h": 1626736,
+    "lectura": 260107271,
+    "salida": 445654,
+    "pensamiento": 96653,
+    "usdCatalogo": 69.0776,
+    "usdReal": 73.9578,
+    "sinPrecio": 0
+   },
+   "explorar": {
+    "llamadas": 2604,
+    "entrada": 5806,
+    "w5": 0,
+    "w1h": 9533233,
+    "lectura": 857795438,
+    "salida": 2343765,
+    "pensamiento": 1450930,
+    "usdCatalogo": 266.1238,
+    "usdReal": 294.7235,
+    "sinPrecio": 0
+   },
+   "editar": {
+    "llamadas": 1574,
+    "entrada": 3261,
+    "w5": 0,
+    "w1h": 4418945,
+    "lectura": 668606472,
+    "salida": 3745942,
+    "pensamiento": 939840,
+    "usdCatalogo": 230.7479,
+    "usdReal": 244.0047,
+    "sinPrecio": 0
+   },
+   "bash-otro": {
+    "llamadas": 225,
+    "entrada": 490,
+    "w5": 0,
+    "w1h": 561019,
+    "lectura": 71160377,
+    "salida": 169024,
+    "pensamiento": 67804,
+    "usdCatalogo": 20.4196,
+    "usdReal": 22.1027,
+    "sinPrecio": 0
+   },
+   "git-y-publicar": {
+    "llamadas": 178,
+    "entrada": 390,
+    "w5": 0,
+    "w1h": 906526,
+    "lectura": 56837532,
+    "salida": 157823,
+    "pensamiento": 74236,
+    "usdCatalogo": 19.0582,
+    "usdReal": 21.7777,
+    "sinPrecio": 0
+   },
+   "verificar-o-ejecutar": {
+    "llamadas": 748,
+    "entrada": 1522,
+    "w5": 0,
+    "w1h": 2302612,
+    "lectura": 285213309,
+    "salida": 734818,
+    "pensamiento": 281330,
+    "usdCatalogo": 83.2582,
+    "usdReal": 90.166,
+    "sinPrecio": 0
+   },
+   "vigilar": {
+    "llamadas": 313,
+    "entrada": 757,
+    "w5": 0,
+    "w1h": 679879,
+    "lectura": 129249404,
+    "salida": 153161,
+    "pensamiento": 58775,
+    "usdCatalogo": 32.3155,
+    "usdReal": 34.3552,
+    "sinPrecio": 0
+   },
+   "otra-herramienta": {
+    "llamadas": 60,
+    "entrada": 147,
+    "w5": 0,
+    "w1h": 247138,
+    "lectura": 20667786,
+    "salida": 87473,
+    "pensamiento": 52818,
+    "usdCatalogo": 7.1193,
+    "usdReal": 7.8607,
+    "sinPrecio": 0
+   },
+   "delegar": {
+    "llamadas": 29,
+    "entrada": 62,
+    "w5": 0,
+    "w1h": 86671,
+    "lectura": 12341674,
+    "salida": 92772,
+    "pensamiento": 25247,
+    "usdCatalogo": 4.7574,
+    "usdReal": 5.0174,
+    "sinPrecio": 0
+   },
+   "mcp": {
+    "llamadas": 11,
+    "entrada": 24,
+    "w5": 0,
+    "w1h": 90520,
+    "lectura": 2088104,
+    "salida": 10398,
+    "pensamiento": 5783,
+    "usdCatalogo": 1.0783,
+    "usdReal": 1.3498,
+    "sinPrecio": 0
+   }
+  },
+  "proyeccionMensualUsd": 986.56,
+  "conciliacion": {
+   "sesionesConTrayectoria": 22,
+   "usdTrayectorias": 634.46,
+   "usdRecalculadoCatalogo": 634.46,
+   "sesionesConCosteDelArnes": 23,
+   "usdSegunArnes": 882.71,
+   "usdRealMismasSesionesConSubagentes": 779.25,
+   "usdRealTodas": 795.32
+  },
+  "aplicacionRuntimeUsd": 0.0158,
+  "trayectoriasPorMes": {
+   "2026-08": {
+    "sesiones": 15,
+    "llamadas": 1659,
+    "lectura": 323433888,
+    "escritura": 4213149,
+    "salida": 1535391,
+    "entrada": 3314,
+    "usd": 226.4506,
+    "sinCoste": 0
+   },
+   "2026-09": {
+    "sesiones": 30,
+    "llamadas": 7347,
+    "lectura": 2963372251,
+    "escritura": 34214840,
+    "salida": 9661238,
+    "entrada": 52590,
+    "usd": 1271.1588,
+    "sinCoste": 4
+   },
+   "2026-10": {
+    "sesiones": 32,
+    "llamadas": 9917,
+    "lectura": 3903619010,
+    "escritura": 33700677,
+    "salida": 11351432,
+    "entrada": 21622,
+    "usd": 1176.3424,
+    "sinCoste": 3
+   },
+   "2026-11": {
+    "sesiones": 6,
+    "llamadas": 838,
+    "lectura": 246630923,
+    "escritura": 2774575,
+    "salida": 1039980,
+    "entrada": 1936,
+    "usd": 84.0063,
+    "sinCoste": 0
+   }
+  },
+  "huecoSegunDoc": {
+   "subagente:claude-haiku-5-5": 0.05,
+   "subagente:claude-sonnet-5-5": 27.98
+  }
+ },
+ "contexto": {
+  "porGrupo": {
+   "texto del laboratorio": {
+    "tokens": 235800.6466,
+    "tokLlamadas": 31330586.1921,
+    "usd": 8.1054
+   },
+   "suelo del arnes": {
+    "tokens": 1058233.7406,
+    "tokLlamadas": 249988705.5392,
+    "usd": 58.252
+   },
+   "suelo de la maquina": {
+    "tokens": 738302.3461,
+    "tokLlamadas": 167834844.0348,
+    "usd": 39.3257
+   },
+   "suelo del repo": {
+    "tokens": 546852.3011,
+    "tokLlamadas": 127467253.1506,
+    "usd": 29.7589
+   },
+   "otras inyecciones del arnes": {
+    "tokens": 496072.5494,
+    "tokLlamadas": 70621601.1566,
+    "usd": 17.9937
+   },
+   "salida del modelo (releida)": {
+    "tokens": 7872598,
+    "tokLlamadas": 912636376,
+    "usd": 243.9335
+   },
+   "salidas de herramientas": {
+    "tokens": 5512528.0012,
+    "tokLlamadas": 720440278.3674,
+    "usd": 187.0858
+   },
+   "hook de /goal": {
+    "tokens": 203028.8843,
+    "tokLlamadas": 28546549.9266,
+    "usd": 7.2929
+   },
+   "repo condicional (reglas por ruta)": {
+    "tokens": 246625.1781,
+    "tokLlamadas": 38488537.9408,
+    "usd": 9.6214
+   },
+   "salidas de subagentes": {
+    "tokens": 149546.7895,
+    "tokLlamadas": 13540459.3933,
+    "usd": 3.8746
+   },
+   "cuerpos de skill invocados": {
+    "tokens": 172643.4625,
+    "tokLlamadas": 23640264.2985,
+    "usd": 6.0747
+   }
+  },
+  "porFuente": {
+   "laboratorio": {
+    "grupo": "texto del laboratorio",
+    "tokens": 212135.6425,
+    "tokLlamadas": 29316191.2992,
+    "usd": 7.5179,
+    "invocaciones": 0,
+    "sesiones": 24
+   },
+   "suelo-arnes:entorno": {
+    "grupo": "suelo del arnes",
+    "tokens": 160336.9444,
+    "tokLlamadas": 28368405.4266,
+    "usd": 6.9243,
+    "invocaciones": 0,
+    "sesiones": 25
+   },
+   "suelo-arnes:herramientas-diferidas": {
+    "grupo": "suelo del arnes",
+    "tokens": 5527.1646,
+    "tokLlamadas": 1098414.112,
+    "usd": 0.2628,
+    "invocaciones": 0,
+    "sesiones": 25
+   },
+   "suelo-maquina:mcp-nombres-diferidos": {
+    "grupo": "suelo de la maquina",
+    "tokens": 147041.9024,
+    "tokLlamadas": 32556023.24,
+    "usd": 7.6581,
+    "invocaciones": 0,
+    "sesiones": 24
+   },
+   "suelo-arnes:agentes": {
+    "grupo": "suelo del arnes",
+    "tokens": 72498.6643,
+    "tokLlamadas": 15692532.8969,
+    "usd": 3.704,
+    "invocaciones": 0,
+    "sesiones": 25
+   },
+   "suelo-maquina:mcp-instrucciones": {
+    "grupo": "suelo de la maquina",
+    "tokens": 74058.1013,
+    "tokLlamadas": 16403442.8971,
+    "usd": 3.8583,
+    "invocaciones": 0,
+    "sesiones": 24
+   },
+   "suelo-repo:skills-repo": {
+    "grupo": "suelo del repo",
+    "tokens": 163860.4681,
+    "tokLlamadas": 35931715.9494,
+    "usd": 8.4645,
+    "invocaciones": 0,
+    "sesiones": 24
+   },
+   "suelo-maquina:skills-usuario": {
+    "grupo": "suelo de la maquina",
+    "tokens": 103169.639,
+    "tokLlamadas": 21943911.4437,
+    "usd": 5.1935,
+    "invocaciones": 0,
+    "sesiones": 25
+   },
+   "suelo-maquina:skills-plugin-small-business": {
+    "grupo": "suelo de la maquina",
+    "tokens": 12332.5215,
+    "tokLlamadas": 2857301.6989,
+    "usd": 0.6677,
+    "invocaciones": 0,
+    "sesiones": 25
+   },
+   "suelo-arnes:skills-arnes": {
+    "grupo": "suelo del arnes",
+    "tokens": 156829.0574,
+    "tokLlamadas": 32853063.5182,
+    "usd": 7.7939,
+    "invocaciones": 0,
+    "sesiones": 25
+   },
+   "suelo-maquina:skills-plugin-anthropic-skills": {
+    "grupo": "suelo de la maquina",
+    "tokens": 15495.4992,
+    "tokLlamadas": 3330689.6982,
+    "usd": 0.787,
+    "invocaciones": 0,
+    "sesiones": 25
+   },
+   "arnes-recordatorios": {
+    "grupo": "otras inyecciones del arnes",
+    "tokens": 162201.0319,
+    "tokLlamadas": 17710365.0271,
+    "usd": 4.8072,
+    "invocaciones": 0,
+    "sesiones": 23
+   },
+   "suelo-maquina:claude-md-padre": {
+    "grupo": "suelo de la maquina",
+    "tokens": 163775.1133,
+    "tokLlamadas": 39419615.777,
+    "usd": 9.1614,
+    "invocaciones": 0,
+    "sesiones": 25
+   },
+   "suelo-repo:instrucciones": {
+    "grupo": "suelo del repo",
+    "tokens": 382991.833,
+    "tokLlamadas": 91535537.2012,
+    "usd": 21.2944,
+    "invocaciones": 0,
+    "sesiones": 25
+   },
+   "suelo-maquina:memoria-automatica": {
+    "grupo": "suelo de la maquina",
+    "tokens": 222429.5695,
+    "tokLlamadas": 51323859.2798,
+    "usd": 11.9997,
+    "invocaciones": 0,
+    "sesiones": 23
+   },
+   "suelo-arnes:system": {
+    "grupo": "suelo del arnes",
+    "tokens": 63297.5418,
+    "tokLlamadas": 12697816.2119,
+    "usd": 3.0333,
+    "invocaciones": 0,
+    "sesiones": 22
+   },
+   "suelo-arnes:herramientas": {
+    "grupo": "suelo del arnes",
+    "tokens": 545438.8979,
+    "tokLlamadas": 108746079.4853,
+    "usd": 26.0036,
+    "invocaciones": 0,
+    "sesiones": 22
+   },
+   "salida-modelo": {
+    "grupo": "salida del modelo (releida)",
+    "tokens": 7872598,
+    "tokLlamadas": 912636376,
+    "usd": 243.9335,
+    "invocaciones": 0,
+    "sesiones": 23
+   },
+   "bash:busqueda": {
+    "grupo": "salidas de herramientas",
+    "tokens": 675025.2004,
+    "tokLlamadas": 94233727.9171,
+    "usd": 24.1119,
+    "invocaciones": 956,
+    "sesiones": 23
+   },
+   "bash:lectura-de-log": {
+    "grupo": "salidas de herramientas",
+    "tokens": 181010.2486,
+    "tokLlamadas": 20520813.5598,
+    "usd": 5.516,
+    "invocaciones": 268,
+    "sesiones": 22
+   },
+   "bash:edicion-por-shell": {
+    "grupo": "salidas de herramientas",
+    "tokens": 335245.3432,
+    "tokLlamadas": 42750894.5966,
+    "usd": 11.1651,
+    "invocaciones": 961,
+    "sesiones": 23
+   },
+   "comandos-slash": {
+    "grupo": "otras inyecciones del arnes",
+    "tokens": 24981.0148,
+    "tokLlamadas": 4562164.8412,
+    "usd": 1.1073,
+    "invocaciones": 0,
+    "sesiones": 15
+   },
+   "goal-hook": {
+    "grupo": "hook de /goal",
+    "tokens": 203028.8843,
+    "tokLlamadas": 28546549.9266,
+    "usd": 7.2929,
+    "invocaciones": 0,
+    "sesiones": 9
+   },
+   "bash:git-log-status": {
+    "grupo": "salidas de herramientas",
+    "tokens": 81943.027,
+    "tokLlamadas": 9747416.6347,
+    "usd": 2.5886,
+    "invocaciones": 159,
+    "sesiones": 19
+   },
+   "herramienta:Read": {
+    "grupo": "salidas de herramientas",
+    "tokens": 577797.0632,
+    "tokLlamadas": 80566893.4673,
+    "usd": 20.6202,
+    "invocaciones": 219,
+    "sesiones": 17
+   },
+   "repo:reglas-por-ruta": {
+    "grupo": "repo condicional (reglas por ruta)",
+    "tokens": 246625.1781,
+    "tokLlamadas": 38488537.9408,
+    "usd": 9.6214,
+    "invocaciones": 0,
+    "sesiones": 20
+   },
+   "bash:lectura-por-rango": {
+    "grupo": "salidas de herramientas",
+    "tokens": 1544283.6885,
+    "tokLlamadas": 210496526.1112,
+    "usd": 54.1447,
+    "invocaciones": 901,
+    "sesiones": 22
+   },
+   "bash:lectura-archivo-entera": {
+    "grupo": "salidas de herramientas",
+    "tokens": 478429.7903,
+    "tokLlamadas": 82771105.8331,
+    "usd": 20.286,
+    "invocaciones": 92,
+    "sesiones": 18
+   },
+   "bash:git-diff": {
+    "grupo": "salidas de herramientas",
+    "tokens": 98126.5655,
+    "tokLlamadas": 9755954.3661,
+    "usd": 2.7166,
+    "invocaciones": 78,
+    "sesiones": 15
+   },
+   "bash:otro": {
+    "grupo": "salidas de herramientas",
+    "tokens": 128533.3839,
+    "tokLlamadas": 10649664.5406,
+    "usd": 3.1325,
+    "invocaciones": 244,
+    "sesiones": 20
+   },
+   "herramienta:ToolSearch": {
+    "grupo": "salidas de herramientas",
+    "tokens": 75780.1627,
+    "tokLlamadas": 9133719.9366,
+    "usd": 2.4178,
+    "invocaciones": 39,
+    "sesiones": 14
+   },
+   "herramienta:WebSearch": {
+    "grupo": "salidas de herramientas",
+    "tokens": 47088.0112,
+    "tokLlamadas": 4671622.803,
+    "usd": 1.3016,
+    "invocaciones": 38,
+    "sesiones": 5
+   },
+   "bash:gh-otro": {
+    "grupo": "salidas de herramientas",
+    "tokens": 35816.1544,
+    "tokLlamadas": 2767101.0069,
+    "usd": 0.8328,
+    "invocaciones": 51,
+    "sesiones": 12
+   },
+   "bash:node-o-script": {
+    "grupo": "salidas de herramientas",
+    "tokens": 314489.5579,
+    "tokLlamadas": 37537832.3041,
+    "usd": 9.9606,
+    "invocaciones": 487,
+    "sesiones": 22
+   },
+   "bash:espera-o-vigilante": {
+    "grupo": "salidas de herramientas",
+    "tokens": 77397.1622,
+    "tokLlamadas": 7441663.1317,
+    "usd": 2.092,
+    "invocaciones": 178,
+    "sesiones": 14
+   },
+   "bash:bucle-o-eco": {
+    "grupo": "salidas de herramientas",
+    "tokens": 242014.582,
+    "tokLlamadas": 26114722.0401,
+    "usd": 7.1107,
+    "invocaciones": 217,
+    "sesiones": 18
+   },
+   "arnes-avisos-de-edicion": {
+    "grupo": "otras inyecciones del arnes",
+    "tokens": 128978.4611,
+    "tokLlamadas": 13274020.326,
+    "usd": 3.6608,
+    "invocaciones": 0,
+    "sesiones": 22
+   },
+   "herramienta:Write": {
+    "grupo": "salidas de herramientas",
+    "tokens": 45884.6396,
+    "tokLlamadas": 5199354.1531,
+    "usd": 1.3978,
+    "invocaciones": 529,
+    "sesiones": 22
+   },
+   "herramienta:Edit": {
+    "grupo": "salidas de herramientas",
+    "tokens": 17443.7778,
+    "tokLlamadas": 1880607.641,
+    "usd": 0.5122,
+    "invocaciones": 217,
+    "sesiones": 17
+   },
+   "bash:git-escritura": {
+    "grupo": "salidas de herramientas",
+    "tokens": 37394.9444,
+    "tokLlamadas": 3616936.8922,
+    "usd": 1.0151,
+    "invocaciones": 135,
+    "sesiones": 16
+   },
+   "bash:npm-otro": {
+    "grupo": "salidas de herramientas",
+    "tokens": 54789.4732,
+    "tokLlamadas": 6076965.9554,
+    "usd": 1.6428,
+    "invocaciones": 126,
+    "sesiones": 14
+   },
+   "subagente": {
+    "grupo": "salidas de subagentes",
+    "tokens": 149546.7895,
+    "tokLlamadas": 13540459.3933,
+    "usd": 3.8746,
+    "invocaciones": 41,
+    "sesiones": 16
+   },
+   "bash:validate": {
+    "grupo": "salidas de herramientas",
+    "tokens": 37868.7434,
+    "tokLlamadas": 2595303.7234,
+    "usd": 0.8144,
+    "invocaciones": 175,
+    "sesiones": 17
+   },
+   "compactacion-resumen": {
+    "grupo": "otras inyecciones del arnes",
+    "tokens": 79823.3431,
+    "tokLlamadas": 15081408.5493,
+    "usd": 3.6389,
+    "invocaciones": 0,
+    "sesiones": 12
+   },
+   "archivos-adjuntos": {
+    "grupo": "otras inyecciones del arnes",
+    "tokens": 95192.9865,
+    "tokLlamadas": 19494506.3821,
+    "usd": 4.6414,
+    "invocaciones": 0,
+    "sesiones": 12
+   },
+   "laboratorio-bang-salida": {
+    "grupo": "texto del laboratorio",
+    "tokens": 23665.0042,
+    "tokLlamadas": 2014394.8929,
+    "usd": 0.5875,
+    "invocaciones": 0,
+    "sesiones": 10
+   },
+   "herramienta:TaskStop": {
+    "grupo": "salidas de herramientas",
+    "tokens": 5714.3713,
+    "tokLlamadas": 967454.6245,
+    "usd": 0.2381,
+    "invocaciones": 15,
+    "sesiones": 7
+   },
+   "bash:procesos": {
+    "grupo": "salidas de herramientas",
+    "tokens": 19545.2735,
+    "tokLlamadas": 2514495.1066,
+    "usd": 0.6554,
+    "invocaciones": 52,
+    "sesiones": 13
+   },
+   "bash:docker": {
+    "grupo": "salidas de herramientas",
+    "tokens": 5107.8962,
+    "tokLlamadas": 578302.5696,
+    "usd": 0.1555,
+    "invocaciones": 16,
+    "sesiones": 7
+   },
+   "bash:lectura-bitacora": {
+    "grupo": "salidas de herramientas",
+    "tokens": 83623.5644,
+    "tokLlamadas": 8960090.3604,
+    "usd": 2.4443,
+    "invocaciones": 138,
+    "sesiones": 12
+   },
+   "bash:gh-pr-checks-o-ci": {
+    "grupo": "salidas de herramientas",
+    "tokens": 12930.1178,
+    "tokLlamadas": 826817.2451,
+    "usd": 0.2662,
+    "invocaciones": 79,
+    "sesiones": 7
+   },
+   "herramienta:AskUserQuestion": {
+    "grupo": "salidas de herramientas",
+    "tokens": 10406.4559,
+    "tokLlamadas": 1192724.114,
+    "usd": 0.3197,
+    "invocaciones": 38,
+    "sesiones": 14
+   },
+   "bash:npm-ci-o-install": {
+    "grupo": "salidas de herramientas",
+    "tokens": 2667.7572,
+    "tokLlamadas": 221475.492,
+    "usd": 0.0651,
+    "invocaciones": 16,
+    "sesiones": 10
+   },
+   "arnes-otros": {
+    "grupo": "otras inyecciones del arnes",
+    "tokens": 4895.712,
+    "tokLlamadas": 499136.031,
+    "usd": 0.138,
+    "invocaciones": 0,
+    "sesiones": 9
+   },
+   "bash:gate-suelto": {
+    "grupo": "salidas de herramientas",
+    "tokens": 8931.0429,
+    "tokLlamadas": 888665.1507,
+    "usd": 0.2474,
+    "invocaciones": 27,
+    "sesiones": 6
+   },
+   "bash:red": {
+    "grupo": "salidas de herramientas",
+    "tokens": 4716.711,
+    "tokLlamadas": 356916.8516,
+    "usd": 0.1082,
+    "invocaciones": 16,
+    "sesiones": 7
+   },
+   "skill-cuerpo": {
+    "grupo": "cuerpos de skill invocados",
+    "tokens": 172643.4625,
+    "tokLlamadas": 23640264.2985,
+    "usd": 6.0747,
+    "invocaciones": 0,
+    "sesiones": 14
+   },
+   "herramienta:Monitor": {
+    "grupo": "salidas de herramientas",
+    "tokens": 5121.27,
+    "tokLlamadas": 528025.8389,
+    "usd": 0.1456,
+    "invocaciones": 45,
+    "sesiones": 8
+   },
+   "herramienta:Skill": {
+    "grupo": "salidas de herramientas",
+    "tokens": 92.8258,
+    "tokLlamadas": 7692.7445,
+    "usd": 0.0023,
+    "invocaciones": 7,
+    "sesiones": 6
+   },
+   "mcp:playwright": {
+    "grupo": "salidas de herramientas",
+    "tokens": 66.2503,
+    "tokLlamadas": 4637.5227,
+    "usd": 0.0014,
+    "invocaciones": 1,
+    "sesiones": 1
+   },
+   "herramienta:PushNotification": {
+    "grupo": "salidas de herramientas",
+    "tokens": 76.9668,
+    "tokLlamadas": 5280.8338,
+    "usd": 0.0017,
+    "invocaciones": 2,
+    "sesiones": 2
+   },
+   "suelo-arnes:sin-forma": {
+    "grupo": "suelo del arnes",
+    "tokens": 54305.4702,
+    "tokLlamadas": 50532393.8882,
+    "usd": 10.5301,
+    "invocaciones": 0,
+    "sesiones": 2
+   },
+   "herramienta:SendFeedback": {
+    "grupo": "salidas de herramientas",
+    "tokens": 233.2453,
+    "tokLlamadas": 5314.4528,
+    "usd": 0.0029,
+    "invocaciones": 4,
+    "sesiones": 4
+   },
+   "herramienta:Artifact": {
+    "grupo": "salidas de herramientas",
+    "tokens": 194857.5773,
+    "tokLlamadas": 30425262.3793,
+    "usd": 7.6049,
+    "invocaciones": 11,
+    "sesiones": 6
+   },
+   "mcp:claude_ai_Claude_Docs": {
+    "grupo": "salidas de herramientas",
+    "tokens": 71474.055,
+    "tokLlamadas": 4382403.3885,
+    "usd": 1.434,
+    "invocaciones": 18,
+    "sesiones": 2
+   },
+   "herramienta:EnterWorktree": {
+    "grupo": "salidas de herramientas",
+    "tokens": 82.9508,
+    "tokLlamadas": 8709.8361,
+    "usd": 0.0024,
+    "invocaciones": 1,
+    "sesiones": 1
+   },
+   "herramienta:TaskCreate": {
+    "grupo": "salidas de herramientas",
+    "tokens": 261.3503,
+    "tokLlamadas": 25089.6274,
+    "usd": 0.0071,
+    "invocaciones": 6,
+    "sesiones": 1
+   },
+   "herramienta:TaskUpdate": {
+    "grupo": "salidas de herramientas",
+    "tokens": 256.7998,
+    "tokLlamadas": 12093.6151,
+    "usd": 0.0044,
+    "invocaciones": 9,
+    "sesiones": 1
+   }
+  },
+  "invalidaciones": {
+   "compactacion": {
+    "veces": 21,
+    "tokens": 829429.1006,
+    "usd": 6.4695
+   },
+   "ttl-1h-vencido": {
+    "veces": 13,
+    "tokens": 3219837,
+    "usd": 25.1147
+   },
+   "otra": {
+    "veces": 2,
+    "tokens": 3753,
+    "usd": 0.0293
+   }
+  },
+  "salidaGeneradaUsd": 158.82,
+  "conciliacion": {
+   "tokLlamadasAtribuidos": 2384535456,
+   "sumaEntradaReal": 2384535456,
+   "diferenciaPct": 0,
+   "contraccion": 0,
+   "salidaNoReleida": 36
+  },
+  "salidaDelModelo": {
+   "pensamiento": {
+    "tokens": 3053416,
+    "usdGenerada": 61.0683,
+    "usdRelectura": 95.5671
+   },
+   "texto": {
+    "tokens": 456729.4714,
+    "usdGenerada": 9.1346,
+    "usdRelectura": 11.7154
+   },
+   "comando-bash": {
+    "tokens": 2543940.5565,
+    "usdGenerada": 50.8788,
+    "usdRelectura": 78.0593
+   },
+   "otra-llamada": {
+    "tokens": 147177.8047,
+    "usdGenerada": 2.9436,
+    "usdRelectura": 4.7433
+   },
+   "contenido-escrito": {
+    "tokens": 1739557.1674,
+    "usdGenerada": 34.7911,
+    "usdRelectura": 53.8481
+   },
+   "sin-bloque-visible": {
+    "tokens": 9,
+    "usdGenerada": 0.0002,
+    "usdRelectura": 0.0004
+   }
+  }
+ },
+ "suelo": {
+  "sesionesConForma": 22,
+  "sesiones": 25,
+  "primeraLlamada": {
+   "min": 724,
+   "mediana": 74219,
+   "max": 82459
+  },
+  "lecturaDeCacheEnLaPrimera": {
+   "conLectura": 21,
+   "valores": [
+    0,
+    26631,
+    27184,
+    27354,
+    27438,
+    27499,
+    28574,
+    28896,
+    29127
+   ]
+  },
+  "porFuente": {
+   "arnes-recordatorios": {
+    "mediana": 0,
+    "actual": 0
+   },
+   "comandos-slash": {
+    "mediana": 41,
+    "actual": 0
+   },
+   "goal-hook": {
+    "mediana": 0,
+    "actual": 0
+   },
+   "laboratorio": {
+    "mediana": 0,
+    "actual": 22
+   },
+   "skill-cuerpo": {
+    "mediana": 0,
+    "actual": 0
+   },
+   "suelo-arnes:agentes": {
+    "mediana": 2106,
+    "actual": 2088
+   },
+   "suelo-arnes:entorno": {
+    "mediana": 1982,
+    "actual": 1910
+   },
+   "suelo-arnes:herramientas": {
+    "mediana": 24683,
+    "actual": 24593
+   },
+   "suelo-arnes:herramientas-diferidas": {
+    "mediana": 134,
+    "actual": 146
+   },
+   "suelo-arnes:skills-arnes": {
+    "mediana": 4286,
+    "actual": 4343
+   },
+   "suelo-arnes:system": {
+    "mediana": 2886,
+    "actual": 2344
+   },
+   "suelo-maquina:claude-md-padre": {
+    "mediana": 4694,
+    "actual": 4661
+   },
+   "suelo-maquina:mcp-instrucciones": {
+    "mediana": 2171,
+    "actual": 3450
+   },
+   "suelo-maquina:mcp-nombres-diferidos": {
+    "mediana": 4243,
+    "actual": 7320
+   },
+   "suelo-maquina:memoria-automatica": {
+    "mediana": 6515,
+    "actual": 0
+   },
+   "suelo-maquina:skills-plugin-anthropic-skills": {
+    "mediana": 462,
+    "actual": 457
+   },
+   "suelo-maquina:skills-plugin-small-business": {
+    "mediana": 415,
+    "actual": 206
+   },
+   "suelo-maquina:skills-usuario": {
+    "mediana": 2989,
+    "actual": 3154
+   },
+   "suelo-repo:instrucciones": {
+    "mediana": 10889,
+    "actual": 12614
+   },
+   "suelo-repo:skills-repo": {
+    "mediana": 5272,
+    "actual": 5147
+   }
+  }
+ },
+ "dinamica": {
+  "curva": {
+   "1": {
+    "sesiones": 25,
+    "p50": 74219,
+    "p90": 81349
+   },
+   "10": {
+    "sesiones": 22,
+    "p50": 120128,
+    "p90": 164324
+   },
+   "50": {
+    "sesiones": 17,
+    "p50": 281802,
+    "p90": 355688
+   },
+   "100": {
+    "sesiones": 15,
+    "p50": 437310,
+    "p90": 538210
+   },
+   "200": {
+    "sesiones": 11,
+    "p50": 649342,
+    "p90": 817212
+   },
+   "400": {
+    "sesiones": 5,
+    "p50": 304335,
+    "p90": 304896
+   },
+   "800": {
+    "sesiones": 2,
+    "p50": 430351,
+    "p90": 276098
+   }
+  },
+  "porLongitud": {
+   "0-100": {
+    "sesiones": 10,
+    "llamadas": 300,
+    "contextoMedio": 150868,
+    "usdPorLlamada": 0.0964,
+    "usdPorSesion": 2.89
+   },
+   "100-300": {
+    "sesiones": 7,
+    "llamadas": 1318,
+    "contextoMedio": 317244,
+    "usdPorLlamada": 0.1223,
+    "usdPorSesion": 23.03
+   },
+   "300-600": {
+    "sesiones": 5,
+    "llamadas": 2167,
+    "contextoMedio": 347216,
+    "usdPorLlamada": 0.1095,
+    "usdPorSesion": 47.48
+   },
+   "600-mas": {
+    "sesiones": 3,
+    "llamadas": 2852,
+    "contextoMedio": 409793,
+    "usdPorLlamada": 0.129,
+    "usdPorSesion": 122.6
+   }
+  },
+  "porTamano": {
+   "0-100k": {
+    "llamadas": 187,
+    "usd": 23.65,
+    "salida": 118024,
+    "usdPorLlamada": 0.1265,
+    "salidaMedia": 631
+   },
+   "100-200k": {
+    "llamadas": 1768,
+    "usd": 122.83,
+    "salida": 1377711,
+    "usdPorLlamada": 0.0695,
+    "salidaMedia": 779
+   },
+   "200-300k": {
+    "llamadas": 1486,
+    "usd": 134.42,
+    "salida": 1680618,
+    "usdPorLlamada": 0.0905,
+    "salidaMedia": 1131
+   },
+   "300-400k": {
+    "llamadas": 883,
+    "usd": 104.8,
+    "salida": 1263598,
+    "usdPorLlamada": 0.1187,
+    "salidaMedia": 1431
+   },
+   "400-500k": {
+    "llamadas": 608,
+    "usd": 86.86,
+    "salida": 1055670,
+    "usdPorLlamada": 0.1429,
+    "salidaMedia": 1736
+   },
+   "500-600k": {
+    "llamadas": 575,
+    "usd": 94.45,
+    "salida": 878236,
+    "usdPorLlamada": 0.1643,
+    "salidaMedia": 1527
+   },
+   "600k+": {
+    "llamadas": 1130,
+    "usd": 228.3,
+    "salida": 1566973,
+    "usdPorLlamada": 0.202,
+    "salidaMedia": 1387
+   }
+  },
+  "compactaciones": {
+   "total": 27,
+   "sesiones": 14,
+   "auto": 27,
+   "manual": 0,
+   "preMedio": 527979,
+   "postMedio": 26160,
+   "llamadasDespuesMedia": 232
+  },
+  "maximoPorSesion": {
+   "min": 61588,
+   "p50": 352780,
+   "max": 965857
+  },
+  "llamadasPorSesion": {
+   "p50": 180,
+   "total": 6637
+  }
+ },
+ "mcp": {
+  "sesionMasReciente": "2026-11-13",
+  "servidores": {
+   "claude.ai claude-docs": {
+    "sesionesPresente": 24,
+    "nombres": 8,
+    "charsNombres": 275,
+    "charsInstrucciones": 1893,
+    "sesionesConUso": 2,
+    "invocaciones": 18,
+    "charsDefinicionMedia": 561,
+    "tokensPorSesion": 989
+   },
+   "next-devtools": {
+    "sesionesPresente": 24,
+    "nombres": 4,
+    "charsNombres": 130,
+    "charsInstrucciones": 0,
+    "sesionesConUso": 0,
+    "invocaciones": 0,
+    "charsDefinicionMedia": null,
+    "tokensPorSesion": 59
+   },
+   "playwright": {
+    "sesionesPresente": 24,
+    "nombres": 24,
+    "charsNombres": 842,
+    "charsInstrucciones": 0,
+    "sesionesConUso": 1,
+    "invocaciones": 1,
+    "charsDefinicionMedia": null,
+    "tokensPorSesion": 384
+   },
+   "plugin-small-business": {
+    "sesionesPresente": 24,
+    "nombres": 136,
+    "charsNombres": 7485,
+    "charsInstrucciones": 1644,
+    "sesionesConUso": 0,
+    "invocaciones": 0,
+    "charsDefinicionMedia": null,
+    "tokensPorSesion": 4163
+   },
+   "rea": {
+    "sesionesPresente": 1,
+    "nombres": 229,
+    "charsNombres": 7059,
+    "charsInstrucciones": 2931,
+    "sesionesConUso": 0,
+    "invocaciones": 0,
+    "charsDefinicionMedia": null,
+    "tokensPorSesion": 4555
+   },
+   "supabase": {
+    "sesionesPresente": 24,
+    "nombres": 13,
+    "charsNombres": 402,
+    "charsInstrucciones": 1153,
+    "sesionesConUso": 0,
+    "invocaciones": 0,
+    "charsDefinicionMedia": null,
+    "tokensPorSesion": 709
+   }
+  }
+ },
+ "tareas": {
+  "bash:busqueda": {
+   "invocaciones": 956,
+   "sesiones": 23,
+   "tokens": 675025,
+   "media": 706,
+   "p50": 409,
+   "p90": 1783,
+   "usd": 24.11,
+   "ahorroUsd": {
+    "200": 18.61,
+    "500": 12.91,
+    "1000": 7.41
+   }
+  },
+  "bash:lectura-de-log": {
+   "invocaciones": 268,
+   "sesiones": 22,
+   "tokens": 181010,
+   "media": 675,
+   "p50": 271,
+   "p90": 1654,
+   "usd": 5.52,
+   "ahorroUsd": {
+    "200": 4.23,
+    "500": 3.16,
+    "1000": 2.06
+   }
+  },
+  "bash:edicion-por-shell": {
+   "invocaciones": 961,
+   "sesiones": 23,
+   "tokens": 335245,
+   "media": 349,
+   "p50": 155,
+   "p90": 907,
+   "usd": 11.17,
+   "ahorroUsd": {
+    "200": 7.3,
+    "500": 4.37,
+    "1000": 2.19
+   }
+  },
+  "bash:git-log-status": {
+   "invocaciones": 159,
+   "sesiones": 19,
+   "tokens": 81943,
+   "media": 515,
+   "p50": 218,
+   "p90": 1274,
+   "usd": 2.59,
+   "ahorroUsd": {
+    "200": 1.95,
+    "500": 1.39,
+    "1000": 0.88
+   }
+  },
+  "herramienta:Read": {
+   "invocaciones": 219,
+   "sesiones": 17,
+   "tokens": 577797,
+   "media": 2638,
+   "p50": 1744,
+   "p90": 5150,
+   "usd": 20.62,
+   "ahorroUsd": {
+    "200": 19.4,
+    "500": 17.62,
+    "1000": 14.82
+   }
+  },
+  "bash:lectura-por-rango": {
+   "invocaciones": 901,
+   "sesiones": 22,
+   "tokens": 1544284,
+   "media": 1714,
+   "p50": 1189,
+   "p90": 3913,
+   "usd": 54.14,
+   "ahorroUsd": {
+    "200": 48.54,
+    "500": 41.04,
+    "1000": 30.76
+   }
+  },
+  "bash:lectura-archivo-entera": {
+   "invocaciones": 92,
+   "sesiones": 18,
+   "tokens": 478430,
+   "media": 5200,
+   "p50": 5098,
+   "p90": 9772,
+   "usd": 20.29,
+   "ahorroUsd": {
+    "200": 19.58,
+    "500": 18.54,
+    "1000": 16.87
+   }
+  },
+  "bash:git-diff": {
+   "invocaciones": 78,
+   "sesiones": 15,
+   "tokens": 98127,
+   "media": 1258,
+   "p50": 666,
+   "p90": 3246,
+   "usd": 2.72,
+   "ahorroUsd": {
+    "200": 2.3,
+    "500": 1.82,
+    "1000": 1.26
+   }
+  },
+  "bash:otro": {
+   "invocaciones": 244,
+   "sesiones": 20,
+   "tokens": 128533,
+   "media": 527,
+   "p50": 174,
+   "p90": 998,
+   "usd": 3.13,
+   "ahorroUsd": {
+    "200": 2.15,
+    "500": 1.46,
+    "1000": 0.89
+   }
+  },
+  "herramienta:ToolSearch": {
+   "invocaciones": 39,
+   "sesiones": 14,
+   "tokens": 75780,
+   "media": 1943,
+   "p50": 1593,
+   "p90": 3016,
+   "usd": 2.42,
+   "ahorroUsd": {
+    "200": 2.17,
+    "500": 1.82,
+    "1000": 1.43
+   }
+  },
+  "herramienta:WebSearch": {
+   "invocaciones": 38,
+   "sesiones": 5,
+   "tokens": 47088,
+   "media": 1239,
+   "p50": 1195,
+   "p90": 1528,
+   "usd": 1.3,
+   "ahorroUsd": {
+    "200": 1.09,
+    "500": 0.78,
+    "1000": 0.26
+   }
+  },
+  "bash:gh-otro": {
+   "invocaciones": 51,
+   "sesiones": 12,
+   "tokens": 35816,
+   "media": 702,
+   "p50": 151,
+   "p90": 1412,
+   "usd": 0.83,
+   "ahorroUsd": {
+    "200": 0.66,
+    "500": 0.53,
+    "1000": 0.38
+   }
+  },
+  "bash:node-o-script": {
+   "invocaciones": 487,
+   "sesiones": 22,
+   "tokens": 314490,
+   "media": 646,
+   "p50": 261,
+   "p90": 1500,
+   "usd": 9.96,
+   "ahorroUsd": {
+    "200": 7.78,
+    "500": 5.75,
+    "1000": 3.89
+   }
+  },
+  "bash:espera-o-vigilante": {
+   "invocaciones": 178,
+   "sesiones": 14,
+   "tokens": 77397,
+   "media": 435,
+   "p50": 200,
+   "p90": 1087,
+   "usd": 2.09,
+   "ahorroUsd": {
+    "200": 1.41,
+    "500": 0.85,
+    "1000": 0.42
+   }
+  },
+  "bash:bucle-o-eco": {
+   "invocaciones": 217,
+   "sesiones": 18,
+   "tokens": 242015,
+   "media": 1115,
+   "p50": 325,
+   "p90": 3514,
+   "usd": 7.11,
+   "ahorroUsd": {
+    "200": 6.11,
+    "500": 5.11,
+    "1000": 3.94
+   }
+  },
+  "herramienta:Write": {
+   "invocaciones": 529,
+   "sesiones": 22,
+   "tokens": 45885,
+   "media": 87,
+   "p50": 89,
+   "p90": 105,
+   "usd": 1.4,
+   "ahorroUsd": {
+    "200": 0,
+    "500": 0,
+    "1000": 0
+   }
+  },
+  "herramienta:Edit": {
+   "invocaciones": 217,
+   "sesiones": 17,
+   "tokens": 17444,
+   "media": 80,
+   "p50": 79,
+   "p90": 99,
+   "usd": 0.51,
+   "ahorroUsd": {
+    "200": 0.01,
+    "500": 0,
+    "1000": 0
+   }
+  },
+  "bash:git-escritura": {
+   "invocaciones": 135,
+   "sesiones": 16,
+   "tokens": 37395,
+   "media": 277,
+   "p50": 114,
+   "p90": 521,
+   "usd": 1.02,
+   "ahorroUsd": {
+    "200": 0.58,
+    "500": 0.4,
+    "1000": 0.23
+   }
+  },
+  "bash:npm-otro": {
+   "invocaciones": 126,
+   "sesiones": 14,
+   "tokens": 54789,
+   "media": 435,
+   "p50": 175,
+   "p90": 906,
+   "usd": 1.64,
+   "ahorroUsd": {
+    "200": 1.07,
+    "500": 0.71,
+    "1000": 0.42
+   }
+  },
+  "bash:validate": {
+   "invocaciones": 175,
+   "sesiones": 17,
+   "tokens": 37869,
+   "media": 216,
+   "p50": 158,
+   "p90": 302,
+   "usd": 0.81,
+   "ahorroUsd": {
+    "200": 0.22,
+    "500": 0.09,
+    "1000": 0.03
+   }
+  },
+  "herramienta:TaskStop": {
+   "invocaciones": 15,
+   "sesiones": 7,
+   "tokens": 5714,
+   "media": 381,
+   "p50": 353,
+   "p90": 602,
+   "usd": 0.24,
+   "ahorroUsd": {
+    "200": 0.12,
+    "500": 0.02,
+    "1000": 0
+   }
+  },
+  "bash:procesos": {
+   "invocaciones": 52,
+   "sesiones": 13,
+   "tokens": 19545,
+   "media": 376,
+   "p50": 189,
+   "p90": 758,
+   "usd": 0.66,
+   "ahorroUsd": {
+    "200": 0.41,
+    "500": 0.23,
+    "1000": 0.11
+   }
+  },
+  "bash:docker": {
+   "invocaciones": 16,
+   "sesiones": 7,
+   "tokens": 5108,
+   "media": 319,
+   "p50": 158,
+   "p90": 723,
+   "usd": 0.16,
+   "ahorroUsd": {
+    "200": 0.09,
+    "500": 0.04,
+    "1000": 0.01
+   }
+  },
+  "bash:lectura-bitacora": {
+   "invocaciones": 138,
+   "sesiones": 12,
+   "tokens": 83624,
+   "media": 606,
+   "p50": 243,
+   "p90": 1671,
+   "usd": 2.44,
+   "ahorroUsd": {
+    "200": 1.84,
+    "500": 1.42,
+    "1000": 1.05
+   }
+  },
+  "bash:gh-pr-checks-o-ci": {
+   "invocaciones": 79,
+   "sesiones": 7,
+   "tokens": 12930,
+   "media": 164,
+   "p50": 97,
+   "p90": 263,
+   "usd": 0.27,
+   "ahorroUsd": {
+    "200": 0.06,
+    "500": 0.03,
+    "1000": 0.03
+   }
+  },
+  "herramienta:AskUserQuestion": {
+   "invocaciones": 38,
+   "sesiones": 14,
+   "tokens": 10406,
+   "media": 274,
+   "p50": 242,
+   "p90": 466,
+   "usd": 0.32,
+   "ahorroUsd": {
+    "200": 0.11,
+    "500": 0.02,
+    "1000": 0
+   }
+  },
+  "bash:npm-ci-o-install": {
+   "invocaciones": 16,
+   "sesiones": 10,
+   "tokens": 2668,
+   "media": 167,
+   "p50": 155,
+   "p90": 242,
+   "usd": 0.07,
+   "ahorroUsd": {
+    "200": 0.01,
+    "500": 0,
+    "1000": 0
+   }
+  },
+  "subagente": {
+   "invocaciones": 41,
+   "sesiones": 16,
+   "tokens": 29323,
+   "media": 715,
+   "p50": 384,
+   "p90": 1606,
+   "usd": 3.87,
+   "ahorroUsd": {
+    "200": 0.9,
+    "500": 0.61,
+    "1000": 0.51
+   }
+  },
+  "bash:gate-suelto": {
+   "invocaciones": 27,
+   "sesiones": 6,
+   "tokens": 8931,
+   "media": 331,
+   "p50": 174,
+   "p90": 698,
+   "usd": 0.25,
+   "ahorroUsd": {
+    "200": 0.14,
+    "500": 0.06,
+    "1000": 0.01
+   }
+  },
+  "bash:red": {
+   "invocaciones": 16,
+   "sesiones": 7,
+   "tokens": 4717,
+   "media": 295,
+   "p50": 228,
+   "p90": 473,
+   "usd": 0.11,
+   "ahorroUsd": {
+    "200": 0.06,
+    "500": 0.02,
+    "1000": 0.01
+   }
+  },
+  "herramienta:Monitor": {
+   "invocaciones": 45,
+   "sesiones": 8,
+   "tokens": 5121,
+   "media": 114,
+   "p50": 104,
+   "p90": 130,
+   "usd": 0.15,
+   "ahorroUsd": {
+    "200": 0,
+    "500": 0,
+    "1000": 0
+   }
+  },
+  "herramienta:Skill": {
+   "invocaciones": 7,
+   "sesiones": 6,
+   "tokens": 93,
+   "media": 13,
+   "p50": 15,
+   "p90": 15,
+   "usd": 0,
+   "ahorroUsd": {
+    "200": 0,
+    "500": 0,
+    "1000": 0
+   }
+  },
+  "mcp:playwright": {
+   "invocaciones": 1,
+   "sesiones": 1,
+   "tokens": 66,
+   "media": 66,
+   "p50": 66,
+   "p90": 66,
+   "usd": 0,
+   "ahorroUsd": {
+    "200": 0,
+    "500": 0,
+    "1000": 0
+   }
+  },
+  "herramienta:PushNotification": {
+   "invocaciones": 2,
+   "sesiones": 2,
+   "tokens": 77,
+   "media": 38,
+   "p50": 45,
+   "p90": 32,
+   "usd": 0,
+   "ahorroUsd": {
+    "200": 0,
+    "500": 0,
+    "1000": 0
+   }
+  },
+  "herramienta:SendFeedback": {
+   "invocaciones": 4,
+   "sesiones": 4,
+   "tokens": 233,
+   "media": 58,
+   "p50": 57,
+   "p90": 57,
+   "usd": 0,
+   "ahorroUsd": {
+    "200": 0,
+    "500": 0,
+    "1000": 0
+   }
+  },
+  "herramienta:Artifact": {
+   "invocaciones": 11,
+   "sesiones": 6,
+   "tokens": 194858,
+   "media": 17714,
+   "p50": 22618,
+   "p90": 36161,
+   "usd": 7.6,
+   "ahorroUsd": {
+    "200": 7.53,
+    "500": 7.44,
+    "1000": 7.28
+   }
+  },
+  "mcp:claude_ai_Claude_Docs": {
+   "invocaciones": 18,
+   "sesiones": 2,
+   "tokens": 71474,
+   "media": 3971,
+   "p50": 3117,
+   "p90": 8490,
+   "usd": 1.43,
+   "ahorroUsd": {
+    "200": 1.36,
+    "500": 1.27,
+    "1000": 1.16
+   }
+  },
+  "herramienta:EnterWorktree": {
+   "invocaciones": 1,
+   "sesiones": 1,
+   "tokens": 83,
+   "media": 83,
+   "p50": 83,
+   "p90": 83,
+   "usd": 0,
+   "ahorroUsd": {
+    "200": 0,
+    "500": 0,
+    "1000": 0
+   }
+  },
+  "herramienta:TaskCreate": {
+   "invocaciones": 6,
+   "sesiones": 1,
+   "tokens": 261,
+   "media": 44,
+   "p50": 43,
+   "p90": 45,
+   "usd": 0.01,
+   "ahorroUsd": {
+    "200": 0,
+    "500": 0,
+    "1000": 0
+   }
+  },
+  "herramienta:TaskUpdate": {
+   "invocaciones": 9,
+   "sesiones": 1,
+   "tokens": 257,
+   "media": 29,
+   "p50": 39,
+   "p90": 40,
+   "usd": 0,
+   "ahorroUsd": {
+    "200": 0,
+    "500": 0,
+    "1000": 0
+   }
+  }
+ },
+ "subagentes": {
+  "transcripts": 40,
+  "llamadas": 1924,
+  "contexto": 527831514,
+  "usdReal": 141.92,
+  "sinPrecio": 430,
+  "contextoMedio": 274341,
+  "primeraLlamadaMediana": 59902
+ },
+ "escenarios": {
+  "compactacion": {
+   "150k": {
+    "baseUsd": 765.11,
+    "conUmbralUsd": 599.5,
+    "ahorroUsd": 165.61,
+    "compactacionesExtra": 219
+   },
+   "200k": {
+    "baseUsd": 765.11,
+    "conUmbralUsd": 552.8,
+    "ahorroUsd": 212.31,
+    "compactacionesExtra": 108
+   },
+   "300k": {
+    "baseUsd": 765.11,
+    "conUmbralUsd": 570.79,
+    "ahorroUsd": 194.32,
+    "compactacionesExtra": 50
+   },
+   "400k": {
+    "baseUsd": 765.11,
+    "conUmbralUsd": 596.74,
+    "ahorroUsd": 168.37,
+    "compactacionesExtra": 23
+   },
+   "600k": {
+    "baseUsd": 765.11,
+    "conUmbralUsd": 656.76,
+    "ahorroUsd": 108.35,
+    "compactacionesExtra": 10
+   },
+   "150k+relee30k": {
+    "baseUsd": 765.11,
+    "conUmbralUsd": 865.25,
+    "ahorroUsd": -100.14,
+    "compactacionesExtra": 426
+   },
+   "200k+relee30k": {
+    "baseUsd": 765.11,
+    "conUmbralUsd": 624.92,
+    "ahorroUsd": 140.19,
+    "compactacionesExtra": 140
+   },
+   "300k+relee30k": {
+    "baseUsd": 765.11,
+    "conUmbralUsd": 596.78,
+    "ahorroUsd": 168.33,
+    "compactacionesExtra": 54
+   },
+   "400k+relee30k": {
+    "baseUsd": 765.11,
+    "conUmbralUsd": 615.07,
+    "ahorroUsd": 150.04,
+    "compactacionesExtra": 26
+   },
+   "600k+relee30k": {
+    "baseUsd": 765.11,
+    "conUmbralUsd": 665.88,
+    "ahorroUsd": 99.23,
+    "compactacionesExtra": 10
+   }
+  },
+  "ttl": {
+   "usdTtl1h": 636.44,
+   "usdTtl5min": 1063.78,
+   "diferenciaUsd": 427.34,
+   "pausasDe5a60min": 272
+  },
+  "delegacion": {
+   "sueloSubagente": 59902,
+   "retornoMedio": 3647,
+   "rachas": 108,
+   "llamadas": 814,
+   "ahorroHiloPrincipalUsd": 160.7,
+   "costeSubagenteUsd": 69.01,
+   "ahorroNetoUsd": 91.69
+  }
+ },
+ "palancas": {
+  "usdPorMillonDeTokensDeSueloYSesion": 54.34,
+  "sesionesPorMes": 26.3,
+  "usdMes": {
+   "compactar-a-300k": 204.55,
+   "compactar-a-300k-relee30k": 177.19,
+   "compactar-a-200k": 223.48,
+   "delegar-rachas-de-exploracion": 96.52,
+   "subagentes-en-sonnet-cota-alta": 74.69,
+   "mcp-rea-fuera-del-proyecto": 6.51,
+   "plugin-small-business-fuera-del-proyecto": 6.25,
+   "mcp-supabase-fuera-del-proyecto": 1.01,
+   "claude-md-padre-excluido": 6.67,
+   "cat-entero-a-rango-1000": 17.76,
+   "read-a-1000": 15.6,
+   "busqueda-a-500": 13.59,
+   "logs-resumidos-a-500": 3.33,
+   "bitacora-por-consulta-a-500": 1.49,
+   "vigilantes-a-500": 0.89,
+   "git-diff-stat-a-500": 1.92,
+   "validate-a-500": 0.09,
+   "gh-checks-a-500": 0.03,
+   "goal-hook-a-la-mitad": 3.84,
+   "skills-repo-recorte-30pct": 2.21,
+   "pensamiento-cota-superior": 164.88,
+   "ttl-5min-en-vez-de-1h": -449.83
+  }
+ }
+}
