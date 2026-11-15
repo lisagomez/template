@@ -14,6 +14,7 @@ const lista = (x: unknown): string[] => (Array.isArray(x) ? x.map(txt) : [])
 const VIA: Readonly<Record<string, string>> = {
   ocr_local: 'la leyó con OCR (Tesseract, dentro del laboratorio)', capa0: 'la leyó por la capa de texto del PDF',
   xml: 'la leyó como CFDI (el XML es el documento fiscal)', sin_extraccion: 'la guardó sin poder leerla',
+  navegador: 'tu navegador la leyó y solo mandó lo técnico',
 }
 
 /** El paso que corresponde a un evento. `null` si el evento no es parte de lo que el experto necesita ver. */
@@ -24,7 +25,7 @@ function paso(e: Evento, i: IncidenciaLab): Omit<PasoMesa, 'clave' | 'quien' | '
     case 'ADJUNTO_LEIDO': {
       if (d['rechazado']) return { etapa: 'evidencia', titulo: 'Revisa la evidencia', entra: txt(d['nombre']), sale: `No la aceptó: ${txt(d['rechazado'])}`, porque: null, detalle: [], tono: 'mal' }
       const a = i.adjuntos.find((x) => x.nombre === d['nombre'])
-      const campos = a && a.aceptado ? a.campos.slice(0, 8).map((c) => `${c.campo}: ${c.valor}`) : []
+      const campos = a && a.aceptado ? a.campos.slice(0, 8).map((c) => `${c.campo}: ${c.valor}`) : lista(d['piezas']).slice(0, 8)
       return { etapa: 'evidencia', titulo: 'Lee la evidencia', entra: txt(d['nombre']), sale: `${VIA[txt(d['via'])] ?? txt(d['via'])}: ${txt(d['campos'])} campos`, porque: a && a.aceptado && a.aviso ? a.aviso : null, detalle: campos, tono: Number(d['campos']) > 0 ? 'bien' : 'aviso' }
     }
     case 'CATEGORIZADA': return {

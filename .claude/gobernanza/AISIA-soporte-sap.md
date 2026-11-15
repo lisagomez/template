@@ -114,6 +114,21 @@
 > entra ningún tercero ni ningún daño nuevo. Cambian la §1, la §4 y la §5, y la matriz gana cinco filas de la AISIA,
 > todas probadas. La parte 2, la lectura de solo conteos de la mesa hacia el cerebro personal del laboratorio, no entra
 > aquí: se firma antes de encenderla, con el VPS decidido. Va firmada al pie.
+>
+> **Revisión 15** (2026-11-15): **los adjuntos del experto, leídos en su
+> navegador**. El experto puede adjuntar a su caso hasta tres archivos (CSV, Excel .xlsx o PDF con capa de texto). El
+> archivo **no se sube**: se lee en su navegador y de él solo sale una **huella técnica**, que es una lista de lo que SÍ
+> entra, no un filtro de lo que parece personal: transacciones (las del catálogo de la mesa, o con una forma que ningún
+> nombre tiene: cifras, `/espacio/`, `S_…`), mensajes (`M7 053`, `CFDI40102`), objetos propios con su módulo (`ZFI_…`) o
+> errores de ABAP (`DBSQL_…`), y cuántas filas, columnas o páginas tiene. Ni celdas, ni encabezados, ni el nombre del
+> archivo. Antes de correr el caso, el experto ve exactamente eso y puede quitarlo. El servidor no le cree a la pantalla:
+> rechaza un adjunto con un campo de más o con un código sin forma técnica, y lo pasa además por el filtro de siempre.
+> Al agente le llega como un documento leído (delimitado, sin decidir urgencia ni impacto, PRP-010 H-24) y la línea de
+> tiempo lo dice. Los números de SAP Note no salen: el filtro trata un número de siete cifras como dato personal. No
+> entra ningún tercero ni ningún daño nuevo; cambia la mitigación de «Lo que escribe el experto, en un tercero», que deja
+> de decir «que no haya archivos». Cambian la §4 y la §5, el C3 cambia el control «La mesa del experto alojada», y la
+> matriz gana tres filas de la AISIA (dos probadas y una brecha) y una del C3. **La conexión al SAP de un cliente no
+> entra**: sigue D6. Va firmada al pie, con el C3.
 
 ## 1. Partes afectadas
 
@@ -458,7 +473,14 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
     superadministrador, y lo que se hace en nombre del cliente (N3) y de la consultora (N2) lo dice la cadena.
   - El filtro del anonimizador mira TODO texto de cada acción antes de que llegue al laboratorio, y lo que escribió el
     experto otra vez antes de guardarse. La pantalla le pide que no escriba nombres de clientes ni de personas.
-  - No se suben archivos: la evidencia son tres muestras sintéticas del catálogo.
+  - No se suben archivos (revisión 15): un CSV, un Excel (.xlsx) o un PDF del experto se lee en SU navegador, y al
+    contenedor solo llega su huella técnica: transacciones, mensajes y objetos con forma de código SAP, y cuántas filas,
+    columnas o páginas tiene. Es una lista de lo que entra, no un filtro de lo que sale: un nombre de empresa no tiene
+    ninguna de esas formas. El servidor rechaza un adjunto con un campo de más o un código sin forma técnica, y lo pasa
+    por el mismo filtro que el texto. La evidencia completa siguen siendo las tres muestras sintéticas del catálogo.
+  - *Brecha* (revisión 15): una palabra que es a la vez transacción del catálogo y parte de un nombre (`SAINT`, `SAT`)
+    sale como transacción. Lo acota que el catálogo es de transacciones de SAP, que el experto ve la huella antes de
+    correr el caso y puede quitar el adjunto, y que sale la palabra suelta, nunca el nombre entero.
   - El laboratorio vive en memoria y se pierde al dormirse el contenedor. Lo que se guarda (los casos del experto, sus
     pasos, su retroalimentación y su correo) va a R2, en la jurisdicción de Estados Unidos, y solo lo lee la identidad
     del laboratorio. Vence a los 180 días (lo decide el laboratorio al firmar) o cuando el laboratorio lo borra. No tiene
@@ -523,7 +545,7 @@ quedan hoy:
 | El dato de terceros que vive de más, o que vuelve | Los originales vencen por contrato y la base decide qué venció; al salir, lo del cliente se congela y se borra tras la gracia, con su export en la mano; el borrado llega a las copias en 12 meses como máximo. Sin N ni gracia en el contrato **no se borra nada**: el producto no ofrece un borrado que nadie fijó. |
 | Una solución mal aplicada en el SAP de un N3 | **No se ofrece** (D6, decidida): el producto no se conecta a ningún SAP ni guarda sus credenciales. La aplica una persona, fuera del producto, con el control de cambios del N3, y la pantalla y el contrato dicen que el antes y el después son del simulador. |
 | El conocimiento de una consultora usado para otra | A medida por defecto. Al núcleo común, solo generalizado y con el consentimiento vigente de la consultora y del cliente de origen (D1): la base lo exige. |
-| Lo que escribe el experto, en un tercero | Lo **reducen** el filtro antes de llegar y antes de guardarse, lo que se le pide en pantalla, que no haya archivos y la identidad de Access: solo entran los correos de la lista, y lo guardado solo lo lee el laboratorio y vence. La conversación de la mesa no cambia nada de eso: no tiene modelo, solo habla con la API de la mesa y no guarda nada en el navegador (revisión 14, parte 1). No es cero: un dato sin forma pasa, y queda declarado. |
+| Lo que escribe el experto, en un tercero | Lo **reducen** el filtro antes de llegar y antes de guardarse, lo que se le pide en pantalla, que de un archivo solo salga su huella técnica, leída en su navegador (revisión 15), y la identidad de Access: solo entran los correos de la lista, y lo guardado solo lo lee el laboratorio y vence. La conversación de la mesa no cambia nada de eso: no tiene modelo, solo habla con la API de la mesa y no guarda nada en el navegador (revisión 14, parte 1). No es cero: un dato sin forma pasa, y queda declarado. |
 | Una hipótesis de un tercero que se vuelve regla | **Se evita**: el candidato va «al experto» siempre, la validación es una propuesta y la regla se firma en `tools/conocimiento` con una fuente citable, que sapstack no es. |
 | Una fuente de la web vieja o secundaria tomada por buena | **Se evita** como la anterior: el candidato va «al experto», validar es una propuesta y una regla se firma con su cita. Además, solo corrobora una fuente que politica-cita admite, y la revisión avisa del Patch Day siguiente sin mover el pin. Que la base lo cubra todo **no** se promete: los huecos quedan declarados por área. |
 | La redacción de SAP o sus términos, pasados por alto | **Se evita**: no se captura lo que el robots.txt o los términos de SAP cierran ni lo que pide S-user; de una SAP Note solo entran el número, el título y el enlace; y el generador se niega si una hipótesis repite ocho palabras de una captura. Lo protegido es la redacción, no los hechos (LFDA, art. 14, fr. I); esto no es asesoría legal. |
@@ -577,3 +599,5 @@ Revisión 12 (una fuente externa de candidatos en la mesa: sapstack, con el C3),
 Revisión 13 (SAP BASIS desde la web como candidatos de la mesa, con el C3), firmada por: lisagomez Rol: responsable del proyecto Fecha: 2026-10-24
 
 Revisión 14, parte 1 (la mesa dentro de la capa común y su conversación, sin modelo), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-10-26
+
+Revisión 15 (los adjuntos del experto, leídos en su navegador, con el C3), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-15

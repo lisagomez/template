@@ -3,6 +3,7 @@
  * PINTA esto: los pasos salen de la cadena de eventos del runtime, y los números del laboratorio, de lo guardado.
  */
 import { z } from 'zod'
+import { ADJUNTO, ADJUNTOS_MAXIMOS } from './adjunto'
 import { ACCION_VALIDA } from './modelo-candidatos'
 
 export const SISTEMAS = ['ECC', 'S4HANA'] as const
@@ -21,6 +22,8 @@ export const ENTRADA = z.object({
   sintoma: z.string().trim().min(10, 'cuéntale al agente qué pasa, en una o dos frases').max(2000),
   intento: z.string().trim().max(1500),
   muestras: z.array(z.string().max(60)).max(3),
+  /** Lo técnico de los archivos del experto, leídos en su navegador (revisión 15). Los casos de antes no lo traen. */
+  adjuntos: z.array(ADJUNTO).max(ADJUNTOS_MAXIMOS).optional(),
 })
 export type EntradaCaso = z.infer<typeof ENTRADA>
 
@@ -96,6 +99,8 @@ export interface MesaVista {
   readonly identidad: { readonly correo: string; readonly rol: 'experto' | 'laboratorio'; readonly prueba: boolean }
   readonly casos: readonly CasoVista[]
   readonly muestras: ReadonlyArray<{ readonly archivo: string; readonly que: string }>
+  /** El catálogo de transacciones de la mesa: con él, un adjunto reconoce las de solo letras (`adjunto.ts`). */
+  readonly transacciones: readonly string[]
   readonly almacen: string
   readonly arranque: string
 }

@@ -2842,4 +2842,31 @@ export const FILAS: readonly Fila[] = [
     comprobacion: prueba('mesa-conversacion.ts', 'mesa · la mesa no lleva voz: no declara motor y guarda datos sensibles, así que la ranura no se llena, tampoco con la nube'),
     sabotaje: { que: 'la composición le da voz a la mesa (el reconocimiento del navegador y la voz del dispositivo)', ediciones: [ed('productos/composiciones/soporte-sap.json', '"no": "en la mesa alojada no cabe un motor local: Parakeet pide ~1,5 GB y la instancia tiene 1 GiB; la voz del navegador manda el audio fuera"', '"stt": "navegador-stt", "tts": "dispositivo", "vad": "silero", "nube": ["navegador-stt"]')] },
   },
+  {
+    id: 'aisia-mesa-adjunto-solo-tecnico', doc: 'AISIA', ref: 'Lo que escribe el experto, en un tercero', estado: 'probado', infirmable: true,
+    afirmacion: 'de un adjunto solo sale su huella técnica, leída en el navegador del experto: transacciones, mensajes y objetos con forma de código SAP; ni personas, ni empresas, ni identificadores, ni el usuario de SAP de alguien (revisión 15)',
+    control: `${ME}/services/adjunto.ts · huellaTecnica y esTransaccion (una lista de lo que entra: una de solo letras, solo si está en el catálogo)`,
+    comprobacion: prueba('mesa-adjuntos.ts', 'adjunto · de un texto solo sale lo técnico, y ningún dato de una persona o una empresa'),
+    sabotaje: { que: 'cualquier palabra en mayúsculas cuenta como transacción', ediciones: [ed(`${ME}/services/adjunto.ts`, 'catalogo.has(t) || TX_CON_CIFRA.test(t)', '/^[A-Z]+$/.test(t) || catalogo.has(t) || TX_CON_CIFRA.test(t)')] },
+  },
+  {
+    id: 'aisia-mesa-adjunto-servidor', doc: 'AISIA', ref: 'Lo que escribe el experto, en un tercero', estado: 'probado', infirmable: true,
+    afirmacion: 'el servidor no le cree a la pantalla: un adjunto con un código sin forma técnica (una palabra de la razón social, un usuario con forma de objeto) se rechaza aunque el filtro de datos personales no lo vea, y el rechazo no repite el dato (revisión 15)',
+    control: `${ME}/services/adjunto.ts · adjuntoFueraDeForma, que llama ${ME}/services/mesa.ts · ingresa antes de levantar el caso`,
+    comprobacion: prueba('mesa-adjuntos.ts', 'adjunto · el servidor no le cree a la pantalla: un código sin forma técnica, un campo de más o demasiados se rechazan'),
+    sabotaje: { que: 'el servidor acepta la huella como la manda la pantalla', ediciones: [ed(`${ME}/services/adjunto.ts`, 'return tx.length || ob.length ? `un adjunto', 'return false ? `un adjunto')] },
+  },
+  {
+    id: 'aisia-mesa-adjunto-palabra-del-catalogo', doc: 'AISIA', ref: 'Lo que escribe el experto, en un tercero', estado: 'brecha', infirmable: true,
+    afirmacion: 'una palabra que es a la vez transacción del catálogo y parte de un nombre (SAINT, SAT) sale de un adjunto como transacción (revisión 15)',
+    control: `${ME}/services/adjunto.ts · el catálogo de transacciones de la mesa`,
+    nota: 'lo acotan que el catálogo es de transacciones de SAP, que sale la palabra suelta y nunca el nombre entero, y que el experto ve la huella antes de correr el caso y puede quitar el adjunto',
+  },
+  {
+    id: 'c3-mesa-adjunto-tope-de-inflado', doc: 'C3', ref: 'La mesa del experto alojada', estado: 'probado',
+    afirmacion: 'un Excel que infla más que su tope no se lee (una bomba ZIP no cuelga el navegador del experto), y lo que no se lee se dice: un .xls viejo, un PDF escaneado, otro tipo, vacío o grande (revisión 15)',
+    control: `${ME}/services/lee-adjunto.ts · inflaRaw con presupuesto (TOPE_INFLADO) y tipoDe por los bytes`,
+    comprobacion: prueba('mesa-adjuntos.ts', 'adjunto · lo que no se lee se dice, y nunca a medias: bomba ZIP, .xls viejo, PDF escaneado, otro tipo, vacío y grande'),
+    sabotaje: { que: 'el inflado no cuenta su presupuesto', ediciones: [ed(`${ME}/services/lee-adjunto.ts`, '    presupuesto.quedan -= value.length\n', '')] },
+  },
 ]
