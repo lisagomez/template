@@ -82,6 +82,15 @@ export function Mesa() {
   const [recien, setRecien] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
+  // «Nuevo caso» abre un lienzo en blanco: el compositor se monta de nuevo (sin el borrador ni los errores de antes).
+  const [lienzo, setLienzo] = useState(0)
+  const nuevo = () => { setAbierto(null); setRecien(null); setLienzo((n) => n + 1) }
+  useEffect(() => {
+    if (!lienzo) return
+    const campo = document.getElementById('sintoma')
+    campo?.scrollIntoView({ block: 'center' })
+    campo?.focus({ preventScroll: true })
+  }, [lienzo])
 
   // El estado lo escribe la promesa: el efecto solo consulta (react-hooks/set-state-in-effect).
   const carga = useCallback(() => {
@@ -126,7 +135,7 @@ export function Mesa() {
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12" data-prueba="mesa">
-      <div className="lg:col-span-3"><Casos casos={vista.casos} abierto={abierto} abre={(id) => { setAbierto(id); setRecien(null) }} nuevo={() => setAbierto(null)} /></div>
+      <div className="lg:col-span-3"><Casos casos={vista.casos} abierto={abierto} abre={(id) => { setAbierto(id); setRecien(null) }} nuevo={nuevo} /></div>
       {caso ? (
         <>
           <div className="space-y-4 lg:col-span-5">
@@ -142,7 +151,7 @@ export function Mesa() {
           </div>
         </>
       ) : (
-        <div className="lg:col-span-9"><Compositor muestras={vista.muestras} corre={corre} revisa={revisa} ocupado={ocupado} /></div>
+        <div className="lg:col-span-9"><Compositor key={lienzo} muestras={vista.muestras} corre={corre} revisa={revisa} ocupado={ocupado} /></div>
       )}
       {aviso ? <div role="alert" className="fixed bottom-4 left-1/2 z-50 max-w-lg -translate-x-1/2 rounded-2xl bg-neutral-900 px-4 py-3 text-sm text-white shadow-lg" data-prueba="aviso">{aviso} <button type="button" className="ml-2 underline" onClick={() => setAviso(null)}>cerrar</button></div> : null}
     </div>

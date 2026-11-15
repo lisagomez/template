@@ -10,7 +10,7 @@
  */
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { AlmacenEnMemoria, compone, type Almacen, type Composicion, type IntencionRuteable, type Manejadores, type ModuloDeVoz } from '../../../tools/capa/dist/index.js';
+import { AlmacenEnMemoria, compone, type Almacen, type Composicion, type IntencionRuteable, type Manejadores, type ModuloDeVoz, type ProductoResuelto } from '../../../tools/capa/dist/index.js';
 import { AlmacenNavegador, CapaProveedor, Ventana, type ComponentesDeModulo } from '../../../tools/capa/dist/react/index.js';
 import { ENCHUFES } from './enchufes';
 
@@ -33,8 +33,19 @@ export function manejadoresDeNavegacion(intenciones: readonly IntencionRuteable[
   }]));
 }
 
+/**
+ * Lo que esta app sirve de verdad. Un enchufe declara todas las pantallas de su módulo, pero no todas existen en cada
+ * despliegue (la mesa alojada solo sirve `/mesa/soporte-sap`): fuera quedan las que aquí no existen y las intenciones
+ * que llevarían a ellas, para que ni el explorador ni la conversación manden a un «Not Found».
+ */
+export function acota(p: ProductoResuelto, alcance: (ruta: string) => boolean): ProductoResuelto {
+  return { ...p, pantallas: p.pantallas.filter((x) => alcance(x.ruta)), intenciones: p.intenciones.filter((i) => !i.pantalla || alcance(i.pantalla)) };
+}
+
 export interface PropsCapaApp {
   composicion: unknown;
+  /** Las rutas que esta app sirve (por defecto, todas las que declaran los enchufes). Estable entre renders. */
+  alcance?: (ruta: string) => boolean;
   inquilino?: string;
   manejadores?: Manejadores;
   componentes?: Readonly<Record<string, ComponentesDeModulo>>;
@@ -48,11 +59,11 @@ function almacenDe(c: Composicion): Almacen {
   return c.memoria.almacen === 'navegador' ? new AlmacenNavegador(`capa:${c.producto}:`) : new AlmacenEnMemoria();
 }
 
-export function CapaApp({ composicion, inquilino = 'laboratorio', manejadores, componentes, voz, almacen, extra, children }: PropsCapaApp) {
+export function CapaApp({ composicion, alcance, inquilino = 'laboratorio', manejadores, componentes, voz, almacen, extra, children }: PropsCapaApp) {
   const ruta = usePathname() ?? '/';
   const router = useRouter();
   const resultado = useMemo(() => compone(composicion, ENCHUFES), [composicion]);
-  const producto = resultado.ok ? resultado.producto : null;
+  const producto = useMemo(() => (!resultado.ok ? null : alcance ? acota(resultado.producto, alcance) : resultado.producto), [resultado, alcance]);
   const elAlmacen = useMemo(() => almacen ?? (producto ? almacenDe(producto.composicion) : new AlmacenEnMemoria()), [almacen, producto]);
   const todos = useMemo(
     () => (producto ? { ...manejadoresDeNavegacion(producto.intenciones, (r) => router.push(r)), ...manejadores } : {}),
