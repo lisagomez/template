@@ -1,9 +1,10 @@
 # Editor de landings (PRP-014): en qué quedamos
 
-**Al día al:** 2026-11-12
+**Al día al:** 2026-11-14
 
 **Añadido:** 2026-11-10 · **Estado:** las 10 fases cerradas en el laboratorio, en la rama `landing/editor-visual`
-(sobre `landing/trio-nicho`). Las dos están en `main` desde el PR #300 (merge `c02a210`, 2026-11-11). El plan es
+(sobre `landing/trio-nicho`). Las dos están en `main` desde el PR #300 (merge `c02a210`, 2026-11-11). **Plano**
+(PRP-015, las 10 fases, rama `landing/plano-spec`) va a `main` por el PR #305, del 2026-11-14. El plan es
 `.claude/PRPs/PRP-014-editor-visual-landings.md` y el contrato, `src/features/landing-pages/BUSINESS_LOGIC.md`; aquí
 vive lo que el código no dice.
 
