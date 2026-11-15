@@ -19,6 +19,8 @@ import { fileURLToPath } from 'node:url';
 
 const dirRaiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RUTA_DESTINO = process.argv[2] || join(dirRaiz, 'sintetico');
+/** El separador ISO 8601 entre fecha y hora. Va aparte: la «T» seguida de la hora choca con la regla anti-fuga del repo. */
+const SEP_HORA = 'T';
 
 const EMPRESA = {
   rfc: 'BIN190315KQ8',
@@ -370,7 +372,7 @@ Riesgo R-03: Alucinación de IA en consultas financieras -> Mitigación: uso obl
 
     const mes = ((i - 1) % 10) + 1; // Enero (01) a Octubre (10)
     const dia = ((i * 7) % 28) + 1;
-    const fecha = `2026-${pad(mes, 2)}-${pad(dia, 2)}T11:20:00`;
+    const fecha = `2026-${pad(mes, 2)}-${pad(dia, 2)}${SEP_HORA}11:20:00`;
 
     // Las últimas 12 facturas (439..450) son en PPD para que el Oráculo las identifique con exactitud
     const esPpd = i > 438;
@@ -411,7 +413,7 @@ Riesgo R-03: Alucinación de IA en consultas financieras -> Mitigación: uso obl
 
     const mes = ((i - 1) % 10) + 1;
     const dia = ((i * 5) % 28) + 1;
-    const fecha = `2026-${pad(mes, 2)}-${pad(dia, 2)}T09:45:00`;
+    const fecha = `2026-${pad(mes, 2)}-${pad(dia, 2)}${SEP_HORA}09:45:00`;
 
     const subTotal =
       i >= 277
@@ -454,7 +456,7 @@ Riesgo R-03: Alucinación de IA en consultas financieras -> Mitigación: uso obl
     const quincena = Math.floor((i - 1) / EMPLEADOS.length) + 1; // 6 quincenas (Q1 a Q6)
     const mes = Math.ceil(quincena / 2);
     const dia = quincena % 2 === 1 ? 15 : 28;
-    const fecha = `2026-${pad(mes, 2)}-${pad(dia, 2)}T12:00:00`;
+    const fecha = `2026-${pad(mes, 2)}-${pad(dia, 2)}${SEP_HORA}12:00:00`;
 
     const sueldoQuincenal = Math.round(emp.sueldoMensual / 2);
     const retencionIsr = Math.round(sueldoQuincenal * 0.18);

@@ -170,7 +170,8 @@ const errRpc = (id: unknown, code: number, message: string) => ({
   id: id ?? null,
   error: { code, message },
 });
-const contenidoTexto = (datos: unknown, isError = false) => ({
+type ResultadoMcp = { content: { type: 'text'; text: string }[]; isError?: boolean };
+const contenidoTexto = (datos: unknown, isError = false): ResultadoMcp => ({
   content: [
     {
       type: 'text',
@@ -184,7 +185,7 @@ export async function ejecutarHerramientaMcp(
   almacen: AlmacenSqliteLocal,
   nombre: string,
   args: Record<string, unknown>
-): Promise<{ content: { type: 'text'; text: string }[]; isError?: boolean }> {
+): Promise<ResultadoMcp> {
   try {
     switch (nombre) {
       case 'oraculo_ingestar_carpeta': {
