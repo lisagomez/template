@@ -126,8 +126,9 @@
 > Al agente le llega como un documento leído (delimitado, sin decidir urgencia ni impacto, PRP-010 H-24) y la línea de
 > tiempo lo dice. Los números de SAP Note no salen: el filtro trata un número de siete cifras como dato personal. No
 > entra ningún tercero ni ningún daño nuevo; cambia la mitigación de «Lo que escribe el experto, en un tercero», que deja
-> de decir «que no haya archivos». Cambian la §4 y la §5, y la matriz gana tres filas de la AISIA (dos probadas y una
-> brecha) y una del C3. **La conexión al SAP de un cliente no entra**: sigue D6. Va firmada al pie.
+> de decir «que no haya archivos». Cambian la §4 y la §5, el C3 cambia el control «La mesa del experto alojada», y la
+> matriz gana tres filas de la AISIA (dos probadas y una brecha) y una del C3. **La conexión al SAP de un cliente no
+> entra**: sigue D6. Va firmada al pie, con el C3.
 
 ## 1. Partes afectadas
 
