@@ -67,6 +67,8 @@ export interface PedidoNuevo {
   readonly madre: boolean;
   readonly diseno: Diseno;
   readonly contexto: { readonly origen: string; readonly conversion: string; readonly objeciones: readonly string[] };
+  /** Plano (spec 016): con los nichos, el pedido es un brief y genera sin preguntar el mapa. */
+  readonly nichos?: readonly string[];
 }
 
 export interface TareaPedido {
@@ -99,6 +101,8 @@ export interface Pedido {
   readonly vistaPrevia: unknown;
   readonly rechazo: string | null;
   readonly tareas: readonly TareaPedido[];
+  /** Lo que el brief traía sin fuente: no se usó y queda POR CONFIRMAR (RF-13). */
+  readonly porConfirmar?: readonly string[];
 }
 
 /** Los parámetros de campaña de la página desde la que se envió. */
@@ -197,6 +201,11 @@ export interface PreviaPublicacion {
   readonly promesas: readonly string[];
   /** Cada dominio del negocio con lo que hoy impediría publicar ahí (sin contar lo que ya esté publicado en la ruta). */
   readonly dominios: readonly { readonly dominio: string; readonly verificado: boolean; readonly prueba: boolean; readonly motivos: readonly string[] }[];
+  /**
+   * La prueba del laboratorio de esta versión (Plano, fase 9, RF-68): sin ella no se publica. `vista` es la dirección de
+   * la vista de laboratorio (en la máquina del laboratorio); `puedeProbar`, si quien mira es del laboratorio.
+   */
+  readonly laboratorio: { readonly probada: { readonly por: string; readonly cuando: string } | null; readonly vista: string | null; readonly puedeProbar: boolean };
 }
 
 export interface PedidoPublicar {
@@ -209,3 +218,86 @@ export interface PedidoPublicar {
 export type ResultadoPublicar =
   | { readonly ok: true; readonly url: string; readonly publicacion: Publicacion }
   | { readonly ok: false; readonly error: string; readonly motivos: readonly string[] };
+
+/** Plano (spec 016): lo que una persona puede en un negocio además de ver y editar. */
+export type Permiso = 'aprueba' | 'publica' | 've_contactos';
+
+/** Quién soy y qué negocios veo. `hayLaboratorio: false` es el laboratorio vacío, que la primera persona reclama. */
+export interface MiAcceso {
+  readonly usuario: string;
+  readonly laboratorio: boolean;
+  readonly negocios: readonly { readonly slug: string; readonly nombre: string }[];
+  readonly hayLaboratorio: boolean | null;
+}
+
+export interface MiembroNegocio {
+  readonly usuario: string;
+  readonly rol: 'dueno' | 'editor';
+  readonly laboratorio: boolean;
+  readonly permisos: readonly Permiso[];
+}
+
+export interface MovimientoPermiso {
+  readonly usuario: string;
+  readonly permiso: Permiso;
+  readonly accion: 'otorga' | 'retira';
+  readonly por: string | null;
+  readonly cuando: string;
+}
+
+export interface RespuestaAcceso {
+  readonly negocio: string;
+  readonly yo: { readonly usuario: string; readonly laboratorio: boolean; readonly permisos: readonly Permiso[] };
+  readonly miembros: readonly MiembroNegocio[];
+  readonly bitacora: readonly MovimientoPermiso[];
+}
+
+export type CambioAcceso =
+  | { readonly accion: 'otorga' | 'retira'; readonly usuario: string; readonly permiso: Permiso }
+  | { readonly accion: 'agrega'; readonly usuario: string; readonly rol: 'dueno' | 'editor' };
+
+/** Una credencial de agente de un negocio (Plano, fase 8). El secreto no viene nunca, salvo en `nueva` al darla. */
+export interface CredencialDeAgente {
+  readonly id: string;
+  readonly nombre: string;
+  readonly creadaPor: string | null;
+  readonly creada: string;
+  readonly revocadaPor: string | null;
+  readonly revocada: string | null;
+}
+
+/** Lo que hizo un agente, con lo que le respondió Plano: también lo rechazado. */
+export interface AccionDeAgente {
+  readonly credencial: string;
+  readonly nombre: string;
+  readonly accion: string;
+  readonly objeto: string | null;
+  readonly resultado: string;
+  readonly cuando: string;
+}
+
+export interface RespuestaAgentes {
+  readonly negocio: string;
+  readonly puede: { readonly emite: boolean; readonly revoca: boolean };
+  readonly credenciales: readonly CredencialDeAgente[];
+  readonly bitacora: readonly AccionDeAgente[];
+  /** Solo en la respuesta de darla: se muestra una vez y no se puede volver a leer. */
+  readonly nueva?: { readonly credencial: CredencialDeAgente; readonly secreto: string };
+}
+
+export type CambioAgentes = { readonly accion: 'emite'; readonly nombre: string } | { readonly accion: 'revoca'; readonly credencial: string };
+
+/** La marca de un negocio en Plano (fase 3): qué fondos se leen y lo que no usa, del corpus y de su ficha. */
+export interface RespuestaMarca {
+  readonly negocio: string;
+  readonly marca: {
+    readonly nombre: string;
+    readonly colores: Readonly<Record<string, string>>;
+    readonly legibilidad: readonly { readonly fondo: string; readonly contraste: number; readonly legible: boolean }[];
+    readonly espacios: Readonly<Record<'s' | 'm' | 'l', { readonly movil: number; readonly escritorio: number }>> | null;
+    readonly tipografia: { readonly titulos: string; readonly cuerpo: string };
+  } | null;
+  readonly nuncaUsa: { readonly delCorpus: readonly string[]; readonly deLaFicha: readonly string[]; readonly autor: string | null; readonly cuando: string | null };
+  /** Cómo quedaría la marca de una frase, antes de confirmarla. */
+  readonly propuesta?: { readonly colores: { readonly principal: string; readonly fondo: string; readonly texto: string }; readonly pregunta: string } | null;
+}

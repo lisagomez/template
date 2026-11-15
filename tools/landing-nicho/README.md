@@ -27,6 +27,23 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
   (tablas `lp_*`, RLS por membresía al negocio, sin `service_role`). La versión nueva es la última + 1: guardar encima de
   otra pestaña se rechaza. Ninguna versión se reescribe ni se borra, y en Supabase el autor y la hora los pone la base. Cada
   página terminada del panel entra al almacén con lo que generó el trío como versión 1.
+- **Dice quién puede qué** (Plano, spec 016 fase 1). Ser miembro de un negocio deja ver y editar; aprobar, publicar y ver
+  contactos son permisos por persona y negocio (`accesos(negocio)`), con su bitácora. Cada veredicto del Supervisor se
+  guarda con su versión y su huella (`revisiones(negocio)`): un reinicio no lo pierde. La app firma para la galería quién
+  es la persona (`./sesion`, un minuto, atado al método y la ruta) y la galería responde 401 sin firma, 404 a lo de otro
+  negocio y 403 sin el permiso.
+- **Historial, comparación y comentarios** (Plano, fase 2). El historial entero, con el veredicto del Supervisor y la
+  aprobación de cada versión; dos versiones comparadas con los nombres de las secciones y los campos (`comparaVersiones`);
+  si dos personas guardan sobre la misma versión, la segunda recibe qué cambió la primera (409 con `cambios`) y la revisa
+  antes de seguir. Comentarios por sección de una versión (`comentarios(negocio)`), que cierra solo una persona.
+- **Agent-first** (Plano, fase 4). El brief (`pedidoDeBrief`, sin modelo) trae los nichos, así que el trío genera sin
+  preguntar; sin marca confirmada o sin margen de gasto del negocio (`topeGastoUsd`) no se pide nada y se dice qué falta;
+  lo que el brief trae sin fuente queda POR CONFIRMAR. Un agente no aprueba ni publica, su versión lo dice (`agente`), y
+  cada versión guardada pasa sola por el Supervisor (`revisaSola`).
+- **La marca completa** (Plano, fase 3). `legibilidad(marca)`: qué fondos dejan leer el texto (4,5:1); el editor solo
+  ofrece esos y el parche rechaza los demás, venga de una persona o de un agente. Una escala de espacios propia
+  (`marca.espacios`, opcional: sin ella la hoja sale igual). Y lo que la marca no usa: el chequeo `lo_prohibido` busca la
+  lista del corpus más la de la ficha del negocio (`ficha(negocio)`, que edita una persona) en todo texto de la página.
 - **Tiene pantalla de edición** en el panel (`/landing-pages/editor/<negocio>/<landing>`, «Editar» en cada card). La página
   real se ve en un marco sin scripts, dibujada a su ancho de escritorio o de celular y escalada. Un clic elige la sección,
   se arrastra para reordenar y se agrega de la biblioteca. Cada cambio se guarda solo como versión, con deshacer y rehacer,
@@ -71,6 +88,22 @@ le hablan a un nicho concreto en su etapa del funnel, y donde nada de lo que se 
   dominio de prueba lo verifica una persona; uno real, su registro TXT. El subpath `./publicacion` trae el puerto, las
   reglas, el armado del sitio, el adaptador de archivo y el de la base (rol dedicado `lp_publicador`, que solo se
   construye con `LANDINGS_PUBLICACION_REAL=1`).
+- **Se prueba primero en el laboratorio** (Plano, spec 016 fase 9, RF-68; la regla del laboratorio del 2026-11-10). Antes
+  de publicar en cualquier dominio, una persona del laboratorio abre la versión aprobada en su vista de laboratorio y deja
+  constancia (`POST /api/publicacion/<negocio>/<landing>/prueba`), atada a esa versión y a su huella aprobada, que la
+  galería recalcula del render que sirve la vista. Sin ella, `reglas.ts` no deja publicar y, en la base,
+  `lp_exige_publicable` tampoco (`20261114200000_lp_plano_prueba.sql`). Una versión nueva se prueba otra vez. Probar no
+  pide el permiso de publicar; publicar, sí (RF-5). Evidencia: `evidencia/publica-probada-caddy.ts` (lo que se sirve
+  por HTTPS es, byte por byte, lo que se probó).
+- **Pone fotos del negocio** (Plano, spec 016 fase 5), en la primera pantalla en lugar del mosaico (salvo en los diseños
+  de video) o como elemento de una sección libre. Quien sube la foto, una persona miembro del negocio, declara si se
+  reconoce a alguien y, si es así, que tiene su permiso; sin eso no se sube (decisión del laboratorio del 2026-11-12). El
+  subpath `./imagenes` decide con los bytes (solo JPEG, PNG y WebP; un SVG o un HTML disfrazado no pasan) y, con `sharp`
+  inyectado, saca variantes WebP de 480 a 1280 px sin EXIF, GPS ni XMP; el original no se guarda. El editor pone la
+  variante más ancha que cabe en los 200 KB de la página o dice cuánto excede, y propone el texto alternativo desde la
+  sección, POR CONFIRMAR hasta que una persona lo escribe o lo confirma. La galería sube, lista y sirve en
+  `/api/imagenes/<negocio>` (`servicios/imagenes.ts`), y el lienzo, la revisión, los contactos y la publicación rinden con
+  los bytes del almacén (`servicios/recursos.ts`).
 
 ### Qué no hace
 
@@ -152,7 +185,9 @@ devuelve la misma), y `versiones(negocio)` es el historial que usa el editor.
 La pantalla del editor habla con la galería (`servicios/editor.ts`): `GET` y `POST /api/landings/<negocio>/<landing>` abren
 la landing y guardan un cambio (`{ base, accion }`, con 409 si `base` ya no es la última), y `…/lienzo/<archivo>` sirve la
 página con marcas, su hoja y sus fuentes desde el render en memoria. Lo puro (`vistaEditor`, `guarda`) vive en `./editor`. En
-el laboratorio no hay sesión y el autor es «el laboratorio»; con Supabase será la sesión del usuario.
+el laboratorio el autor es la persona que firmó la app (`x-plano-persona`, con la llave `LANDING_GALERIA_LLAVE` o, sin
+ella, la que la galería crea al arrancar en `.datos/llave-galeria`); con Supabase, además, la base decide con su sesión.
+Las personas de un negocio y sus permisos: `GET` y `POST /api/acceso/<negocio>`; quién soy: `GET /api/acceso`.
 
 ## Pruebas
 
@@ -163,6 +198,18 @@ npm run prueba:tools -- landing-nicho
 Las siembras con navegador real están en `evidencia/siembras-navegador.ts`: no van en `prueba:tools` porque piden Chromium.
 Los ajustes de diseño del editor se miden igual en `evidencia/ajustes-navegador.ts` (5 páginas × 4 diseños × ajustes extremos y
 compactos; 40 de 40 aprobadas el 2026-11-09).
+Quién puede qué se prueba en `pruebas/acceso.ts` (archivo, firma y la galería entera) y `pruebas/acceso-base.ts` (todas las
+migraciones `lp_` en PGlite, dos clientes sintéticos con cada rol y nueve siembras sobre la migración), con el mismo
+escenario para los dos almacenes (`pruebas/_acceso.ts`). La revisión que sobrevive al reinicio, en `pruebas/revision.ts`. Historial, comparación, conflicto de dos personas y
+comentarios en la galería, en `pruebas/historial.ts`; los comentarios en la base, con cuatro siembras, en
+`pruebas/comentarios-base.ts`. La marca, en `pruebas/marca.ts` (fondos, escala y variantes de `lo_prohibido`) y
+`pruebas/ficha.ts` (la ficha en archivo y en la base, y el Supervisor que caza lo que se le agrega). Que el chequeo nuevo no
+cambie el veredicto de las páginas ya hechas: `node evidencia/lo-prohibido-paginas.ts <volumen>`. El brief, los topes,
+el agente que no aprueba, la cola del Supervisor y la siembra de un visitante que no llega al modelo, en `pruebas/brief.ts`.
+Las fotos, en `pruebas/imagenes.ts` (sin GPS y bien orientadas, lo disfrazado fuera, el alternativo, el peso y el
+Supervisor), `pruebas/imagenes-galeria.ts` (subir con la declaración, otro negocio, el lienzo y el agente) y
+`pruebas/imagenes-base.ts` (la migración en PGlite, con seis siembras). Con Chromium, `evidencia/imagenes-navegador.ts`:
+20 de 20 páginas con fotos aprobadas el 2026-11-12, sin metadatos en sus imágenes.
 El almacén se prueba en `pruebas/almacen.ts`: el mismo contrato en archivo y en Supabase, y el RLS actuando como cada rol en un
 Postgres efímero (PGlite) con la migración aplicada dos veces. Las rutas del editor, en `pruebas/editor-laboratorio.ts`, con
 un servidor HTTP en proceso. El recorrido completo en Chromium, con la app y la galería encendidas, está en
@@ -197,3 +244,16 @@ certificado rechazado, reemplazar, volver a la versión 1 y despublicar.
 madre de Nogal y Sal, una persona la edita, el Supervisor la revisa, se aprueba, se publica desde el editor, Caddy la
 sirve por HTTPS byte por byte y se despublica; Turno 25 no se publica, y su formulario recibe un contacto en la vista de
 laboratorio que «Contactos» muestra y borra. Pide la app, la galería recién encendida, Chromium y Docker.
+`evidencia/plano-de-punta-a-punta.ts` es la validación final de Plano (PRP-015, fase 10; 65 de 65 el 2026-11-14), en
+Chromium con sesiones de verdad: tres personas sintéticas crean su cuenta en la app; la primera se queda como laboratorio
+y da de alta a las otras con sus permisos. En Nogal y Sal, brief → borradores «Por aprobar» → video → ajustar →
+comparar → comentar → revisar → aprobar → la prueba del laboratorio → publicar en `nogal-y-sal.test`, y Caddy sirve por
+HTTPS byte por byte lo probado. En Faro Textil, un agente por MCP y por el CLI hace lo mismo hasta pedir la revisión;
+aprobar, publicar y dejar la prueba con su credencial dan 403 y quedan en la bitácora; aprobado y probado por personas,
+no se publica: lleva formulario y el aviso no está vigente. Otro agente ajusta una página de Nogal y Sal que sí se
+publica. En Turno 25 sale el video en 9:16 y 16:9 con la marca de borrador, y la página aprobada y probada no se
+publica (dirección canónica por confirmar y formulario sin aviso vigente). Pide la Supabase LOCAL del laboratorio
+(`laboratorio/supabase`, proyecto `plano-lab`, puertos 5463x, solo la auth: `npx -y supabase@2.118.0 start --workdir
+tools/landing-nicho/laboratorio`, con la salida a `/dev/null` porque imprime llaves), la app construida con
+`NEXT_PUBLIC_SUPABASE_URL` y la llave anónima de ese proyecto, Docker con `caddy:2-alpine`, Chromium y la voz local del
+video. Las cuentas sintéticas quedan en esa Supabase (se vacía con `db reset`).

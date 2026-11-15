@@ -3,7 +3,7 @@
   "modulo": "landing-pages",
   "activo": "TPL-feature-landing-pages",
   "nombre": "Landing pages",
-  "pantallas": ["/landing-pages", "/landing-pages/nueva", "/landing-pages/editor/[inquilino]/[id]", "/landing-pages/contactos/[inquilino]", "/landing-pages/publicacion/[inquilino]"],
+  "pantallas": ["/landing-pages", "/landing-pages/nueva", "/landing-pages/editor/[inquilino]/[id]", "/landing-pages/contactos/[inquilino]", "/landing-pages/publicacion/[inquilino]", "/landing-pages/acceso/[inquilino]", "/landing-pages/marca/[inquilino]"],
   "ranuras": ["lienzo", "intencion"],
   "intenciones": [
     {

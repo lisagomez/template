@@ -18,17 +18,18 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
-import { leeRecursos, renderiza, type Archivos, type Especificacion, type Inquilino } from '../dist/index.js';
+import { renderiza, type Archivos, type Especificacion, type Inquilino } from '../dist/index.js';
 import type { PuertoAlmacen } from '../dist/almacen/index.js';
 import {
   ErrorContactos, TOPE_BYTES, aCsv, contactosArchivo, creaLimites, leeEnvio, utmDe, type CampoDeclarado, type ContactosDeArchivo, type EstadoDeVersion,
 } from '../dist/contactos/index.js';
 import { responde } from './http.ts';
+import { exige, type Quien } from './quien.ts';
+import { recursosDe } from './recursos.ts';
 
-export const AUTOR = 'el laboratorio';
 const HOST = /^([a-z0-9-]{1,64})--([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.localhost(?::\d+)?$/;
 const API = /^\/api\/contactos\/([a-z0-9-]{1,64})(?:\/(exporta)|\/([0-9a-f-]{36}))?$/;
-const TIPOS: Readonly<Record<string, string>> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
+const TIPOS: Readonly<Record<string, string>> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.webp': 'image/webp' };
 /** El aviso de cada negocio que lo tiene redactado. Hoy solo Turno 25, y es el BORRADOR para el abogado. */
 const AVISOS: Readonly<Record<string, string>> = { 'turno-25': 'docs/goals/landing-nicho-aviso-privacidad.md' };
 
@@ -47,7 +48,7 @@ export interface ContactosDeLaboratorio {
   /** La vista de laboratorio, por el `Host`: es pública (la abre un visitante), así que va antes del candado del panel. */
   sitio(req: IncomingMessage, res: ServerResponse, ruta: string): Promise<boolean>;
   /** Las rutas del panel (`/api/contactos/…`); si no es suya devuelve `false` y no toca la respuesta. */
-  atiende(req: IncomingMessage, res: ServerResponse, ruta: string): Promise<boolean>;
+  atiende(req: IncomingMessage, res: ServerResponse, ruta: string, quien: Quien): Promise<boolean>;
   /** La liga de la vista de laboratorio de una landing aprobada. */
   vistaDe(inquilino: string, landing: string): string;
   readonly puerto: ContactosDeArchivo;
@@ -109,21 +110,21 @@ export function creaContactos(o: OpcionesContactos): ContactosDeLaboratorio {
   const puerto = contactosArchivo(o.raiz, { aprobada: estado, reloj });
   void puerto.purga(reloj());
 
-  function archivos(s: Servida): Archivos {
+  async function archivos(s: Servida): Promise<Archivos> {
     const clave = `${s.landing}@${s.version}`;
     const hecho = renders.get(clave);
     if (hecho) return hecho;
-    const a = renderiza(s.spec, leeRecursos(s.spec, o.repo));
+    const a = renderiza(s.spec, await recursosDe(s.spec, o.repo, o.almacen));
     renders.set(clave, a);
     if (renders.size > 16) renders.delete(renders.keys().next().value!);
     return a;
   }
 
-  function sirvePagina(res: ServerResponse, s: Servida, ruta: string): void {
+  async function sirvePagina(res: ServerResponse, s: Servida, ruta: string): Promise<void> {
     const base = s.spec.url.ruta;
     if (!ruta.startsWith(base)) { res.statusCode = 302; res.setHeader('location', base); res.end(); return; }
     const archivo = ruta.slice(base.length) || 'index.html';
-    const contenido = archivos(s).get(`sitio/${archivo}`);
+    const contenido = (await archivos(s)).get(`sitio/${archivo}`);
     if (contenido === undefined) { res.statusCode = 404; res.end('no encontrado'); return; }
     res.setHeader('content-type', TIPOS[extname(archivo)] ?? 'application/octet-stream');
     res.end(contenido);
@@ -172,11 +173,13 @@ export function creaContactos(o: OpcionesContactos): ContactosDeLaboratorio {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.statusCode = 405; res.end(); return; }
     const aviso = ruta === s.negocio.privacidad.avisoUrl ? leeAviso(o.repo, inquilino) : null;
     if (aviso) { res.setHeader('content-type', TIPOS['.html']!); res.end(aviso); return; }
-    sirvePagina(res, s, ruta);
+    await sirvePagina(res, s, ruta);
   }
 
-  async function panel(req: IncomingMessage, res: ServerResponse, inquilino: string, accion: string | undefined, id: string | undefined): Promise<void> {
+  /** Los contactos los ve, exporta y borra solo quien tiene el permiso en ese negocio (spec 016, RF-67). */
+  async function panel(req: IncomingMessage, res: ServerResponse, inquilino: string, accion: string | undefined, id: string | undefined, quien: Quien): Promise<void> {
     if (!o.negocios.has(inquilino)) { responde(res, 404, { error: 'Ese negocio no existe.' }); return; }
+    if (!(await exige(res, quien, inquilino, 've_contactos', 'Ese negocio no existe.'))) return;
     const c = puerto.contactos(inquilino);
     if (!accion && !id && req.method === 'GET') {
       await puerto.purga(reloj());
@@ -185,7 +188,7 @@ export function creaContactos(o: OpcionesContactos): ContactosDeLaboratorio {
       return;
     }
     if (accion === 'exporta' && req.method === 'POST') {
-      const csv = aCsv(await c.exporta(AUTOR));
+      const csv = aCsv(await c.exporta(quien.usuario));
       res.setHeader('content-type', 'text/csv; charset=utf-8');
       res.setHeader('content-disposition', `attachment; filename="contactos-${inquilino}-${reloj().toISOString().slice(0, 10)}.csv"`);
       res.setHeader('cache-control', 'no-store');
@@ -193,7 +196,7 @@ export function creaContactos(o: OpcionesContactos): ContactosDeLaboratorio {
       return;
     }
     if (id && req.method === 'DELETE') {
-      const ok = await c.borra(id, AUTOR);
+      const ok = await c.borra(id, quien.usuario);
       responde(res, ok ? 200 : 404, ok ? { borrado: true } : { error: 'Ese contacto ya no existe.' });
       return;
     }
@@ -209,10 +212,12 @@ export function creaContactos(o: OpcionesContactos): ContactosDeLaboratorio {
       await sitio(req, res, h[1]!, h[2]!, ruta);
       return true;
     },
-    async atiende(req, res, ruta) {
+    async atiende(req, res, ruta, quien) {
       const m = API.exec(ruta);
       if (!m) return false;
-      await panel(req, res, m[1]!, m[2], m[3]);
+      // RF-65: ningún agente ve los datos que dejan los visitantes, tenga lo que tenga (la entrada ya lo cierra).
+      if (quien.agente) { responde(res, 403, { error: 'Un agente no ve los datos que dejan los visitantes.' }); return true; }
+      await panel(req, res, m[1]!, m[2], m[3], quien);
       return true;
     },
   };

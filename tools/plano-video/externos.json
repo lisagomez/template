@@ -1,0 +1,29 @@
+{
+  "nota": "Los servicios externos del video (spec 016, RF-79 a RF-83 y RF-86 a RF-89). Apagados para cada negocio hasta que una persona del cliente con permiso de aprobar los enciende. Modelos fijados; precios declarados, NO medidos: se confirman en el C4 de cada servicio antes de encenderlo. El tope de cada negocio nunca pasa del de aquí: subirlo es una decisión de riesgo firmada (C5).",
+  "servicios": {
+    "elevenlabs": {
+      "base": "https://api.elevenlabs.io",
+      "llave": "ELEVENLABS_API_KEY",
+      "modelo": "eleven_multilingual_v2",
+      "formato": "pcm_24000",
+      "precio": { "usdPorMilCaracteres": 0.3, "nota": "declarado, no medido: el precio por carácter depende del plan; se toma alto para que el tope corte antes" },
+      "topeUsdMes": 5
+    },
+    "openai-imagenes": {
+      "base": "https://api.openai.com",
+      "llave": "OPENAI_API_KEY",
+      "modelo": "gpt-image-1",
+      "calidad": "medium",
+      "precio": { "usdPorImagen": 0.07, "nota": "declarado, no medido: calidad media en 1024×1536 o 1536×1024" },
+      "topeUsdMes": 5
+    },
+    "heygen": {
+      "base": "https://api.heygen.com",
+      "subida": "https://upload.heygen.com",
+      "llave": "HEYGEN_API_KEY",
+      "descargaDe": ["heygen.ai", "heygen.com"],
+      "precio": { "usdPorMinuto": 3, "nota": "declarado, no medido: créditos por minuto de avatar; se toma alto para que el tope corte antes" },
+      "topeUsdMes": 10
+    }
+  }
+}

@@ -275,12 +275,28 @@
    "cubre": ["tools/landing-nicho"]
   },
   {
+   "id": "TPL-plano-video",
+   "nombre": "Video de una landing en Plano: la composicion como dato (escenas con un catalogo cerrado), compilada a HTML sin scripts y rendida en local con HyperFrames 0.9.34 fijado exacto, sin red (unshare), sin llaves y con el navegador fijado por huella; 9:16 y 16:9, marca de borrador, hoja de cuadros y huella de cada cuadro (0.1.0)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "tools/plano-video", "responsable": "dep-sw",
+   "origen": [".claude/PRPs/PRP-015-plano-landings-agent-first.md", ".claude/specs/016-plano-landings-agent-first/spec.md"],
+   "cubre": ["tools/plano-video"]
+  },
+  {
+   "id": "TPL-plano-mcp",
+   "nombre": "Plano para agentes: servidor MCP por stdio y CLI plano sobre las mismas rutas de la app, con la credencial de un agente de un solo negocio (la da el laboratorio, se revoca al instante, bitacora de cada peticion); generar, ajustar, comentar, pedir revision y pedir video; aprobar, publicar y entregar un video no existen aqui (0.1.0)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "tools/plano-mcp", "responsable": "dep-sw",
+   "origen": [".claude/PRPs/PRP-015-plano-landings-agent-first.md", ".claude/specs/016-plano-landings-agent-first/spec.md"],
+   "cubre": ["tools/plano-mcp"]
+  },
+  {
    "id": "TPL-feature-landing-pages",
    "nombre": "Landing pages en el panel (/landing-pages): la lista por negocio con su estado, el alta que conversa con el Orquestador del departamento de landings por la galeria local, el editor visual (secciones, diseno, revision y aprobacion por huella, IA por seccion y plantillas), Contactos y Publicacion, y el almacen en Supabase (tablas lp_* con RLS por membresia, sin service_role; PRP-014); publica solo en el laboratorio",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
    "ubicacion": "src/features/landing-pages", "responsable": "dep-sw",
    "origen": ["docs/goals/landing-nicho.md", ".claude/PRPs/PRP-014-editor-visual-landings.md"],
-   "cubre": ["src/features/landing-pages", "supabase/migrations/20261109100000_lp_landings.sql", "supabase/migrations/20261109200000_lp_bloques.sql", "supabase/migrations/20261109300000_lp_aprobaciones.sql", "supabase/migrations/20261110100000_lp_contactos.sql", "supabase/migrations/20261110200000_lp_publicacion.sql"]
+   "cubre": ["src/features/landing-pages", "supabase/migrations/20261109100000_lp_landings.sql", "supabase/migrations/20261109200000_lp_bloques.sql", "supabase/migrations/20261109300000_lp_aprobaciones.sql", "supabase/migrations/20261110100000_lp_contactos.sql", "supabase/migrations/20261110200000_lp_publicacion.sql", "supabase/migrations/20261112100000_lp_plano_acceso.sql", "supabase/migrations/20261112200000_lp_plano_comentarios.sql", "supabase/migrations/20261112300000_lp_plano_ficha.sql", "supabase/migrations/20261112400000_lp_plano_imagenes.sql", "supabase/migrations/20261113100000_lp_plano_videos.sql", "supabase/migrations/20261113200000_lp_plano_servicios.sql", "supabase/migrations/20261114100000_lp_plano_agentes.sql", "supabase/migrations/20261114200000_lp_plano_prueba.sql"]
   },
   {
    "id": "TPL-sala-a2a",
@@ -405,7 +421,7 @@
    "ubicacion": ".claude/gates.json", "responsable": "dep-sw",
    "origen": [".claude/goals/manifiesto-de-gates/spec.md", "docs/SDD-fase6-trio-hermes-ejecutor-supervisor.md"],
    "descripcion": "Los gates de validate, predeploy y cdc como dato declarado (runner, que guarda, que evidencia deja, activo/inactivo con motivo y falta), con invariante fail-closed al cargar. `validate` y `predeploy` DERIVAN de aqui en vez de llevar la lista a mano en package.json. Emite tambien la proyeccion que consume reglas/software.toml de hermes-os-a2a, que hoy la transcribe a mano, y el CI de GitHub (D-SS-8). Lleva el registro de artefactos generados que vigila verifica:generados (D-SS-9). Cambiarlo es un CDC (C1).",
-   "cubre": [".claude/gates.json", "scripts/corre-gates.mjs", "scripts/verifica-gates.mjs", "scripts/verifica-generados.mjs", "scripts/proyecta-gates.mjs", "scripts/prueba-tools.mjs", "scripts/prueba-migraciones.mjs"]
+   "cubre": [".claude/gates.json", "scripts/corre-gates.mjs", "scripts/verifica-gates.mjs", "scripts/verifica-generados.mjs", "scripts/proyecta-gates.mjs", "scripts/prueba-tools.mjs", "scripts/prueba-migraciones.mjs", "scripts/prueba-corre-gates.mjs"]
   },
   {
    "id": "TPL-imprenta",

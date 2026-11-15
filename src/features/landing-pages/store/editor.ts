@@ -4,14 +4,17 @@
  * como estaba y dice por qué.
  */
 import { create } from 'zustand';
-import { abreLanding, apruebaLanding, descartaReescritura, guardaBloque, guardaCambio, reescribeSeccion, revisaLanding, type Accion, type ResultadoGuardado, type VistaEditor } from '../services/editor';
+import {
+  abreLanding, apruebaLanding, cierraComentario, comentaSeccion, descartaReescritura, guardaBloque, guardaCambio, reescribeSeccion, revisaLanding,
+  type Accion, type Comparacion, type ResultadoGuardado, type VistaEditor,
+} from '../services/editor';
 
 export type Dispositivo = 'escritorio' | 'movil';
 
 export type EstadoGuardado =
   | { readonly estado: 'guardado' }
   | { readonly estado: 'guardando' }
-  | { readonly estado: 'rechazado' | 'conflicto' | 'error'; readonly mensaje: string };
+  | { readonly estado: 'rechazado' | 'conflicto' | 'error'; readonly mensaje: string; readonly cambios?: Comparacion | null };
 
 export type Carga = { readonly tipo: 'cargando' } | { readonly tipo: 'lista' } | { readonly tipo: 'fallo'; readonly mensaje: string };
 
@@ -37,6 +40,9 @@ interface Editor {
   /** Le pide al trío los textos de una sección. La propuesta llega después: `refresca` la trae. */
   reescribe(indice: number): Promise<boolean>;
   descartaReescritura(): Promise<boolean>;
+  /** Un comentario en la sección `bloque` de la versión actual, o en la página (`null`). */
+  comenta(bloque: number | null, texto: string): Promise<boolean>;
+  cierraComentario(id: string): Promise<boolean>;
   /** Vuelve a leer la vista sin tocar lo elegido, si la versión no cambió mientras tanto. */
   refresca(): Promise<void>;
   selecciona(indice: number | null): void;
@@ -58,7 +64,7 @@ function enCola(get: () => Editor, set: Fija, pide: Pide, seleccion?: number | n
     set(tarea ? { tarea } : { guardado: { estado: 'guardando' } });
     const r = await pide(inquilino, id, vista);
     if (!r.ok) {
-      set({ tarea: null, guardado: { estado: r.tipo === 'rechazo' ? 'rechazado' : r.tipo, mensaje: r.mensaje } });
+      set({ tarea: null, guardado: { estado: r.tipo === 'rechazo' ? 'rechazado' : r.tipo, mensaje: r.mensaje, cambios: r.cambios ?? null } });
       return false;
     }
     const elegido = seleccion === undefined ? get().seleccion : seleccion;
@@ -106,6 +112,14 @@ export const useEditor = create<Editor>((set, get) => ({
 
   descartaReescritura() {
     return enCola(get, set, (inquilino, id) => descartaReescritura(inquilino, id));
+  },
+
+  comenta(bloque, texto) {
+    return enCola(get, set, (inquilino, id) => comentaSeccion(inquilino, id, bloque, texto));
+  },
+
+  cierraComentario(comentario) {
+    return enCola(get, set, (inquilino, id) => cierraComentario(inquilino, id, comentario));
   },
 
   async refresca() {

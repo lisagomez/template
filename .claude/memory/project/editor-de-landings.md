@@ -1,9 +1,10 @@
 # Editor de landings (PRP-014): en qué quedamos
 
-**Al día al:** 2026-11-12
+**Al día al:** 2026-11-14
 
 **Añadido:** 2026-11-10 · **Estado:** las 10 fases cerradas en el laboratorio, en la rama `landing/editor-visual`
-(sobre `landing/trio-nicho`). Las dos están en `main` desde el PR #300 (merge `c02a210`, 2026-11-11). El plan es
+(sobre `landing/trio-nicho`). Las dos están en `main` desde el PR #300 (merge `c02a210`, 2026-11-11). **Plano**
+(PRP-015, las 10 fases, rama `landing/plano-spec`) va a `main` por el PR #305, del 2026-11-14. El plan es
 `.claude/PRPs/PRP-014-editor-visual-landings.md` y el contrato, `src/features/landing-pages/BUSINESS_LOGIC.md`; aquí
 vive lo que el código no dice.
 
@@ -14,6 +15,58 @@ vive lo que el código no dice.
 - **Firmados por lisagomez el 2026-11-10:** el C3 (con su revisión 2, la publicación), la AISIA del formulario, la de la
   publicación y el CDC de dos chequeos del Supervisor (capa A basta). El aviso de privacidad se aprobó **solo como
   borrador**: aprobar el texto no lo hace vigente.
+- **Plano (PRP-015), firmado por lisagomez el 2026-11-12:** el CDC del chequeo `lo_prohibido` (capa A basta) y la AISIA
+  del flujo agent-first (`docs/goals/plano-aisia-agent-first.md`, «Mitigar»); y el C3 de la subida de fotos
+  (`docs/goals/plano-c3-subida.md`), con tres cosas a construir antes de que suba fotos alguien de un cliente real:
+  decodificar aparte sin red ni secretos, retirar una foto y topes (30 por persona por hora, 300 por negocio). El permiso
+  de quien sale en una foto se declara al subirla (RF-70). El 2026-11-13 firmó el C3 del render de videos
+  (`docs/goals/plano-c3-render.md`): solo `render` de HyperFrames, 180 s por video y, antes de composiciones de un
+  cliente real, el render en un espacio de archivos propio. Ese día decidió también: el video dura a lo más 30 s (RF-71)
+  y, por la tarde, que lleva la voz de su guion (RF-72) y se hace en las ocho estaciones del flujo de Levy (RF-73 a
+  RF-85); en cámara, láminas y voz, mixto: local o, con permiso del cliente, HeyGen, el generador de imágenes de OpenAI
+  y ElevenLabs (fase 7b, con C4 y AISIA); Plano deja el video listo y una persona lo sube. El peso máximo sigue abierto.
+- **Fase 7 de Plano construida y firmada el 2026-11-13:** el video sale en la máquina por el trío (quien reparte,
+  un agente por video, Supervisor de video con 10 reglas; 12 desde la 7b) con la voz Piper local verificada por el transcriptor Parakeet.
+  En la galería no hay modelo (no tiene la llave): guion de plantilla y crítico por reglas; los prompts de guionista y
+  crítico quedan inactivos hasta su proceso con llave y su capa B (así lo firmó el laboratorio, con el CDC del video y
+  la revisión 1 del C3 del render). Antes de un cliente real: confirmar la licencia de la voz Piper. El release de sherpa-onnx reemplazó el archivo del transcriptor el 2026-11-07: la huella que fija el dictado
+  ya no baja (se re-fijó en plano-video; el dictado sigue con la vieja). Decidido el 2026-11-12: el permiso de
+  publicar puede tenerlo alguien del cliente y solo lo da el laboratorio; el laboratorio ve contactos solo si se lo da
+  alguien del cliente que lo tiene. Sigue apagada la escala de espacios de Turno 25: el laboratorio no ha contestado.
+- **Fase 7b de Plano construida y firmada el 2026-11-13:** servicios externos del video (ElevenLabs, imágenes de
+  OpenAI, avatar de HeyGen), apagados por negocio. Decidido ese día (RF-86 a RF-89): los enciende una persona del
+  cliente con permiso de aprobar (el laboratorio no), los apaga ella o el laboratorio, el tope lo fija el laboratorio
+  (5, 5 y 10 USD al mes; subirlo es C5). Las llaves las tiene solo el proceso de medios (`--medios`); la galería no.
+  Supervisor de video con 12 reglas (`video_imagenes`, `video_avatar`). Firmados con las recomendaciones tal cual: la
+  AISIA de los servicios externos, el C3 del proceso de medios, la revisión 2 del C3 del render y el CDC de lo que se
+  les manda. Aviso de contenido sintético construido en **todos** los videos (revisión 1 de la AISIA: la voz local
+  también es sintética): la descripción para subirlo lo dice al final y «Para subirlo» recuerda la declaración de la
+  red. CDC firmado el 2026-11-14: en `video_voz_dice_el_guion`, un número dicho con una palabra cuenta como su cifra (los de varias palabras fallan cerrado). **Ningún adaptador probado contra el servicio real**: la primera llamada real
+  necesita llaves del laboratorio. **Antes de encender uno para un cliente real**: escribir en la AISIA la retención de
+  cada proveedor y que no entrena con la API (decisión 2), y que el proceso de medios lea de la base con `lp_medios`
+  (decisión 2 del C3). El clip subido por el negocio quedó fuera (pide su C3 de subida de video).
+- **Fase 8 de Plano construida y firmada el 2026-11-14:** agentes por MCP y por el CLI `plano` (`tools/plano-mcp`),
+  sobre las mismas rutas de la app con `Authorization: Bearer plano_ag_…`. Decidido ese día: la credencial la da **solo
+  el laboratorio**, para un negocio; la revoca él o alguien del cliente con `aprueba`; el cliente ve la bitácora. La
+  galería limita al agente a su negocio y a una lista cerrada (`servicios/entrada-agente.ts`) y anota todo. Evidencia con
+  la app de verdad 28/28. Firmados con las recomendaciones tal cual: el C3 de la entrada de agentes y el CDC de la
+  superficie MCP. **Antes de dar una credencial para un cliente real**: que venzan a los 90 días, tope de 600 peticiones
+  por hora por credencial y la bitácora en la base. **Desde ya**: Plano solo se conecta a agentes sin terminal ni
+  ejecución de código en la misma sesión (Hermes: perfil aparte, nunca el canal de Telegram). Visto: los negocios
+  sintéticos no traen archivos de fuente y su video se escala.
+- **Fase 9 de Plano construida el 2026-11-14:** antes de publicar en cualquier dominio, una persona del laboratorio
+  abre la versión aprobada en su vista de laboratorio y deja constancia («La probé en el laboratorio»), atada a la versión
+  y a su huella aprobada (RF-68, la regla del 2026-11-10). Sin ella no se publica (reglas de la galería y
+  `lp_exige_publicable` en la base). Una versión nueva se prueba otra vez. Evidencia con Caddy real 21/21. Las
+  evidencias del PRP-014 (`publicacion-caddy.ts`, `recorrido-final.ts`) ya no corren desde la fase 1. Sigue la fase 10.
+- **Fase 10 de Plano (validación final) el 2026-11-14:** `evidencia/plano-de-punta-a-punta.ts`, 65/65 en Chromium con
+  sesiones de verdad. Para eso, una Supabase LOCAL propia, `plano-lab` (`tools/landing-nicho/laboratorio/supabase`,
+  puertos 5463x, solo auth; la app se construye con su URL y su llave anónima; `supabase start` a `/dev/null`). Las 13
+  migraciones `lp_` entran dos veces en su Postgres. Solo Nogal y Sal se publica de punta a punta (Sonrisa Norte es de
+  salud; Faro Textil y Turno 25 llevan formulario sin aviso vigente). Abierto para decidir: el editor pide revisar otra
+  vez lo que el Supervisor del trío ya aprobó; un brief con parte de los nichos sale rechazado (`seo_completo`). Los
+  10 minutos con una persona los mide el laboratorio. `validate` por partes en verde sobre `0485148` (37/37 y 3 011
+  pruebas), en primer plano: en segundo plano el sistema lo cortó por la swap llena.
 - **Tres reglas de publicación (2026-11-10):** se prueba primero en el laboratorio; una página con formulario no se
   publica mientras el aviso no esté vigente; nada se publica con algo POR CONFIRMAR.
 - Editar, aprobar o publicar una landing es **este editor**. El ruteo de `AGENTS.md` («necesito una landing» →

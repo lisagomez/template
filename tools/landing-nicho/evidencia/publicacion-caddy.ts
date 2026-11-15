@@ -10,6 +10,9 @@
  * Nada sale a internet. Con `--deja` conserva la landing y lo publicado.
  *
  * Uso: node evidencia/publicacion-caddy.ts [--deja]
+ *
+ * **Ya no corre tal cual** (visto el 2026-11-14): desde Plano (spec 016, fase 1) la galería pide la firma de la persona,
+ * y desde la fase 9 publicar pide la prueba del laboratorio. La de Plano es `evidencia/publica-probada-caddy.ts`.
  */
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';

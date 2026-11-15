@@ -1,6 +1,7 @@
 /** Las llamadas del navegador a la ruta de la app. Un error llega con el motivo que dio el servidor. */
 import type {
-  Dominio, LandingCreada, Panel, Pedido, PedidoNuevo, PedidoPlantilla, PedidoPublicar, PreviaPublicacion, Publicacion, RespuestaContactos, RespuestaPublicacion, ResultadoPublicar,
+  CambioAcceso, Dominio, LandingCreada, MiAcceso, Panel, Pedido, PedidoNuevo, PedidoPlantilla, PedidoPublicar, PreviaPublicacion, Publicacion, RespuestaAcceso, RespuestaContactos,
+  RespuestaMarca, RespuestaPublicacion, ResultadoPublicar, CambioAgentes, RespuestaAgentes,
 } from './tipos';
 
 async function pide<T>(ruta: string, init?: RequestInit): Promise<T> {
@@ -48,6 +49,8 @@ export const leePublicacion = (inquilino: string) => pide<RespuestaPublicacion>(
 export const agregaDominio = (inquilino: string, hostname: string) => pide<Dominio>(`${publicacion(inquilino)}/dominios`, envio({ hostname }));
 export const verificaDominio = (inquilino: string, hostname: string) => pide<Dominio>(`${publicacion(inquilino)}/dominios/${hostname}/verifica`, { method: 'POST' });
 export const leePrevia = (inquilino: string, landing: string) => pide<PreviaPublicacion>(`${publicacion(inquilino)}/${landing}/previa`);
+/** RF-68: quien es del laboratorio deja constancia de que probó esa versión en su vista de laboratorio. */
+export const pruebaEnLaboratorio = (inquilino: string, landing: string, version: number) => pide<{ prueba: { version: number; por: string; cuando: string } }>(`${publicacion(inquilino)}/${landing}/prueba`, envio({ version }));
 export const despublica = (inquilino: string, id: string) => pide<{ publicacion: Publicacion }>(`${publicacion(inquilino)}/${id}`, { method: 'DELETE' });
 
 /** Publicar puede no pasar por razones que la persona tiene que ver una por una: vuelven como lista, no como error. */
@@ -57,3 +60,15 @@ export async function publicaLanding(inquilino: string, landing: string, p: Pedi
   if (r.ok && cuerpo?.url && cuerpo.publicacion) return { ok: true, url: cuerpo.url, publicacion: cuerpo.publicacion };
   return { ok: false, error: cuerpo?.error ?? 'No se pudo publicar.', motivos: cuerpo?.motivos ?? [] };
 }
+
+export const leeMiAcceso = () => pide<MiAcceso>('/api/landing-pages/acceso');
+export const reclamaLaboratorio = () => pide<MiAcceso>('/api/landing-pages/acceso/reclama', envio({}));
+export const leeAcceso = (inquilino: string) => pide<RespuestaAcceso>(`/api/landing-pages/acceso/${inquilino}`);
+export const cambiaAcceso = (inquilino: string, c: CambioAcceso) => pide<RespuestaAcceso>(`/api/landing-pages/acceso/${inquilino}`, envio(c));
+export const leeAgentes = (inquilino: string) => pide<RespuestaAgentes>(`/api/landing-pages/agentes/${inquilino}`);
+export const cambiaAgentes = (inquilino: string, c: CambioAgentes) => pide<RespuestaAgentes>(`/api/landing-pages/agentes/${inquilino}`, envio(c));
+
+export const leeMarca = (inquilino: string) => pide<RespuestaMarca>(`/api/landing-pages/marca/${inquilino}`);
+export const guardaFicha = (inquilino: string, nuncaUsa: readonly string[]) => pide<RespuestaMarca>(`/api/landing-pages/marca/${inquilino}`, envio({ nuncaUsa }));
+/** Sin marca confirmada: una frase da una propuesta; con `confirma`, se guarda. */
+export const defineMarca = (inquilino: string, frase: string, confirma: boolean) => pide<RespuestaMarca>(`/api/landing-pages/marca/${inquilino}`, envio({ frase, confirma }));

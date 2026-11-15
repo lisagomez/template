@@ -9,13 +9,17 @@ import type { AccionLibre, Bloque, ElementoLibre, VistaBloque, VistaEditor } fro
 import { FIGURAS } from '../../services/rotulos';
 import { useEditor } from '../../store/editor';
 import { Campo } from './campos';
+import { FotoEnSeccion } from './foto';
 
 type Libre = Extract<Bloque, { tipo: 'libre' }>;
 type Manda = (a: AccionLibre) => void;
 
 const NOMBRES: Readonly<Record<ElementoLibre['tipo'], string>> = {
   titular: 'Titular', texto: 'Texto', lista: 'Lista', promesa: 'Promesa de la lista', figura: 'Imagen', boton: 'Botón principal', espacio: 'Espacio',
+  imagen: 'Foto del negocio',
 };
+/** Lo que se agrega vacío desde la lista; la foto se pone con su propio control, porque nace con una foto. */
+const AGREGABLES = (Object.keys(NOMBRES) as ElementoLibre['tipo'][]).filter((t): t is Exclude<ElementoLibre['tipo'], 'imagen'> => t !== 'imagen');
 const ESTILOS: Readonly<Partial<Record<ElementoLibre['tipo'], Readonly<Record<string, readonly string[]>>>>> = {
   titular: { tamano: ['m', 'l', 'xl'] }, texto: { tamano: ['s', 'm', 'l'], tono: ['texto', 'suave'] }, espacio: { alto: ['s', 'm', 'l'] },
 };
@@ -53,10 +57,11 @@ function Estilo({ e, manda }: { e: ElementoLibre; manda: (cambio: Record<string,
   );
 }
 
-interface PropsElemento { vista: VistaEditor; base: string; e: ElementoLibre; lugar: { fila: number; columna: number; elemento: number }; total: number; manda: Manda }
+interface PropsElemento { vista: VistaEditor; indice: number; base: string; e: ElementoLibre; lugar: { fila: number; columna: number; elemento: number }; total: number; manda: Manda }
 
-function Contenido({ vista, base, e, lugar, manda }: Omit<PropsElemento, 'total'>) {
+function Contenido({ vista, indice, base, e, lugar, manda }: Omit<PropsElemento, 'total'>) {
   const ranura = (ruta: string) => vista.ranuras.find((r) => r.ruta === ruta);
+  if (e.tipo === 'imagen') return <FotoEnSeccion vista={vista} lugar={{ bloque: indice, ...lugar }} imagen={e.imagen} />;
   if (e.tipo === 'titular' || e.tipo === 'texto' || e.tipo === 'promesa') {
     const r = ranura(`${base}.texto`);
     return r ? <Campo ranura={r} vista={vista} /> : null;
@@ -111,13 +116,14 @@ function Columna({ vista, indice, fila, columna, elementos, manda }: { vista: Vi
       <p className="text-xs text-muted-foreground">Columna {columna + 1}</p>
       <ol className="space-y-2">
         {elementos.map((e, k) => (
-          <Elemento key={`${k}-${e.tipo}`} vista={vista} base={`bloques.${indice}.filas.${fila}.columnas.${columna}.elementos.${k}`} e={e} lugar={{ fila, columna, elemento: k }} total={elementos.length} manda={manda} />
+          <Elemento key={`${k}-${e.tipo}`} vista={vista} indice={indice} base={`bloques.${indice}.filas.${fila}.columnas.${columna}.elementos.${k}`} e={e} lugar={{ fila, columna, elemento: k }} total={elementos.length} manda={manda} />
         ))}
       </ol>
-      <select value="" onChange={(x) => { if (x.target.value) manda({ que: 'agrega-elemento', fila, columna, tipo: x.target.value as ElementoLibre['tipo'] }); }} className={`${SELECT} w-full`} data-prueba="agrega-elemento-libre">
+      <select value="" onChange={(x) => { if (x.target.value) manda({ que: 'agrega-elemento', fila, columna, tipo: x.target.value as (typeof AGREGABLES)[number] }); }} className={`${SELECT} w-full`} data-prueba="agrega-elemento-libre">
         <option value="">Agregar elemento…</option>
-        {(Object.keys(NOMBRES) as ElementoLibre['tipo'][]).map((t) => <option key={t} value={t}>{NOMBRES[t]}</option>)}
+        {AGREGABLES.map((t) => <option key={t} value={t}>{NOMBRES[t]}</option>)}
       </select>
+      <FotoEnSeccion vista={vista} lugar={{ bloque: indice, fila, columna }} />
     </div>
   );
 }

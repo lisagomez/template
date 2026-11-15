@@ -28,6 +28,15 @@ export const esquemaColores = z.strictObject({
   acento: hex, sobreAcento: hex, acentoSuave: hex, inverso: hex, sobreInverso: hex,
 });
 
+const medida = z.number().int().min(8).max(200);
+const altoDeSeccion = z.strictObject({ movil: medida, escritorio: medida });
+/**
+ * La escala de espacios de la marca (spec 016, RF-29): el alto de las secciones, en px, para cada tamaño que ofrece el
+ * editor (s, m, l; sin ajuste es m). Ausente: la escala del render, y la página sale igual que siempre, byte por byte.
+ */
+export const esquemaEspacios = z.strictObject({ s: altoDeSeccion, m: altoDeSeccion, l: altoDeSeccion })
+  .refine((e) => e.s.movil <= e.m.movil && e.m.movil <= e.l.movil && e.s.escritorio <= e.m.escritorio && e.m.escritorio <= e.l.escritorio, 'la escala va de chico a grande');
+
 export const esquemaMarca = z.strictObject({
   nombre: z.string().min(1),
   lema: z.string().nullable(),
@@ -40,6 +49,7 @@ export const esquemaMarca = z.strictObject({
     archivos: z.array(z.strictObject({ familia: z.string(), archivo: z.string(), destino: z.string(), peso: z.string(), licencia: z.string() })),
   }),
   radio: z.string(),
+  espacios: esquemaEspacios.optional(),
   origen: z.enum(['guia', 'sitio', 'descripcion', 'archivo']),
   confirmada: z.boolean(),
   reglasDuras: z.array(esquemaReglaDura),
@@ -105,6 +115,8 @@ export const esquemaInquilino = z.strictObject({
    */
   privacidad: z.strictObject({ responsable: z.string(), finalidad: z.string(), avisoUrl: z.string().nullable(), version: z.string().min(1).nullable().default(null), vigente: z.boolean().default(false) }),
   clasificacion: z.strictObject({ eje_dei: z.enum(['investigacion', 'desarrollo', 'operacion']), vendible: z.boolean() }),
+  /** El tope de gasto de IA de este negocio, en dólares (spec 016, RF-18). Sin él, el de la corrida para todos. */
+  topeGastoUsd: z.number().positive().max(100).optional(),
   /** Datos públicos del negocio que sí pueden salir en una página. */
   contactoPublico: z.array(z.string()).default([]),
 });
@@ -120,6 +132,20 @@ const esquemaFormulario = z.strictObject({
 });
 
 const esquemaTesela = z.strictObject({ etiqueta: texto, figura: z.enum(FIGURAS), tono: z.enum(['sutil', 'superficie', 'inverso', 'acento']), alto: z.enum(['s', 'm', 'l']) });
+
+/**
+ * Una imagen del negocio puesta en la página (spec 016, RF-37 a RF-41): la huella del archivo que subió una persona,
+ * la variante que cabe en el presupuesto de peso (su ancho y su alto) y su texto alternativo. El alternativo lo propone
+ * Plano desde la sección y queda POR CONFIRMAR (`altConfirmado: false`) hasta que una persona lo escribe o lo confirma.
+ */
+export const esquemaImagenCliente = z.strictObject({
+  huella: z.string().regex(/^sha256:[0-9a-f]{64}$/),
+  ancho: z.number().int().min(16).max(4000),
+  alto: z.number().int().min(16).max(8000),
+  alt: texto.max(200),
+  altConfirmado: z.boolean(),
+});
+export type ImagenCliente = z.output<typeof esquemaImagenCliente>;
 
 /**
  * Ajustes de diseño de un bloque: valores cerrados que el render traduce a tokens de la marca. Nunca un color,
@@ -165,13 +191,20 @@ export const esquemaElementoLibre = z.discriminatedUnion('tipo', [
   z.strictObject({ tipo: z.literal('figura'), figura: z.enum(FIGURAS) }),
   z.strictObject({ tipo: z.literal('boton') }),
   z.strictObject({ tipo: z.literal('espacio'), alto: z.enum(ALTOS_ESPACIO) }),
+  /** No está en `ELEMENTOS_LIBRES`: no nace vacía, se pone con el parche `imagen` y una foto del negocio. */
+  z.strictObject({ tipo: z.literal('imagen'), imagen: esquemaImagenCliente }),
 ]);
 export type ElementoLibre = z.output<typeof esquemaElementoLibre>;
 const esquemaColumna = z.strictObject({ elementos: z.array(esquemaElementoLibre).max(MAX_POR_COLUMNA) });
 const esquemaFila = z.strictObject({ columnas: z.array(esquemaColumna).min(1).max(3) });
 
 export const esquemaBloque = z.discriminatedUnion('tipo', [
-  z.strictObject({ tipo: z.literal('hero'), etiqueta: texto, titular: texto, bajada: texto, promesa: z.string().nullable(), respaldo: z.string().nullable(), teselas: z.array(esquemaTesela), ajustes }),
+  z.strictObject({
+    tipo: z.literal('hero'), etiqueta: texto, titular: texto, bajada: texto, promesa: z.string().nullable(), respaldo: z.string().nullable(), teselas: z.array(esquemaTesela),
+    /** Una foto del negocio en lugar del mosaico (solo en los diseños sin video). */
+    imagen: esquemaImagenCliente.optional(),
+    ajustes,
+  }),
   z.strictObject({ tipo: z.literal('casos'), titular: texto, items: z.array(z.strictObject({ titulo: texto, detalle: texto, promesa: texto, respaldo: z.string().nullable(), figura: z.enum(FIGURAS), etiquetas: z.array(texto) })), ajustes }),
   z.strictObject({ tipo: z.literal('objeciones'), titular: texto, items: z.array(z.strictObject({ pregunta: texto, respuesta: texto })), ajustes }),
   z.strictObject({ tipo: z.literal('respaldo'), titular: texto, bajada: texto, items: z.array(z.strictObject({ promesa: texto, respaldo: texto })), ajustes }),

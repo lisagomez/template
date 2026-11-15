@@ -26,6 +26,7 @@
 import { spawnSync } from 'node:child_process';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { correGate, cortaAlInterrumpir } from './lib/corre-gate.mjs';
 import { cargaManifiesto, gatesDelPerfil, inactivos, ManifiestoInvalido } from './lib/gates.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -78,21 +79,14 @@ if (soloLista) {
 console.log(`\nGate \x1b[1m${perfil}\x1b[0m — ${cfg.descripcion}`);
 console.log(gris(`  ${enSuOrden.length} gate(s) activos, derivados de .claude/gates.json\n`));
 
-/** Corre un gate y devuelve su estado. La salida del comando se hereda: se ve en vivo. */
+/**
+ * Corre un gate y devuelve su estado. La salida del comando se hereda: se ve en vivo. El gate va en su propio grupo
+ * de procesos y el tope lo corta entero (`lib/corre-gate.mjs`): uno cortado ya no le deja procesos al siguiente.
+ */
+cortaAlInterrumpir();
 function corre(gate) {
   console.log(`\x1b[1m▸ ${gate.nombre}\x1b[0m ${gris(`$ ${gate.comando}`)}`);
-  const r = spawnSync(gate.comando, {
-    cwd: raiz,
-    shell: true,
-    stdio: 'inherit',
-    timeout: gate.timeout_s * 1000,
-  });
-  if (r.error?.code === 'ETIMEDOUT' || r.signal === 'SIGTERM') {
-    return { estado: 'no_ejecutable', evidencia: `timeout tras ${gate.timeout_s}s` };
-  }
-  if (r.error) return { estado: 'no_ejecutable', evidencia: `${r.error.code ?? r.error.name}: ${r.error.message}` };
-  if (r.status === 0) return { estado: 'paso', evidencia: 'exit 0' };
-  return { estado: 'fallo', evidencia: `exit ${r.status}` };
+  return correGate(gate, { cwd: raiz });
 }
 
 // El atajo del sello: `predeploy` no repite el gate sobre un arbol que YA paso entero.
@@ -102,7 +96,7 @@ const resultados = [];
 let corta = false;
 
 for (const gate of enSuOrden.filter((g) => siempre.includes(g.nombre))) {
-  const r = corre(gate);
+  const r = await corre(gate);
   resultados.push({ gate, ...r });
   if (r.estado !== 'paso' && !sigue) corta = true;
   if (corta) break;
@@ -118,7 +112,7 @@ if (!corta && cfg.atajo === 'sello') {
 
 if (!corta) {
   for (const gate of enSuOrden.filter((g) => !siempre.includes(g.nombre))) {
-    const r = corre(gate);
+    const r = await corre(gate);
     resultados.push({ gate, ...r });
     if (r.estado !== 'paso' && !sigue) break;
   }

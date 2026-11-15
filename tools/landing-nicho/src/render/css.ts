@@ -12,6 +12,7 @@ import { mezcla } from '../marca.js';
 import type { Bloque, Diseno, MarcaResuelta } from '../contratos.js';
 import { cssDeAjustes } from './ajustes.js';
 import { cssDeLibre } from './libre.js';
+import { cssDeImagenes } from './imagenes.js';
 import { CSS_DISENO } from './disenos.js';
 
 /** Gris claro y cálido: lo pidió el laboratorio el 07/11 para la letra de los botones oscuros. */
@@ -157,8 +158,19 @@ h3{font-family:var(--f-titulos);font-weight:700;font-size:1.25rem;line-height:1.
 .cierre .mosaico{grid-auto-rows:5rem}
 }`;
 
+/**
+ * La escala de espacios de la marca, si la declara: el alto de cada sección (sin ajuste es la m) en móvil y desde 48rem.
+ * La primera pantalla conserva el suyo. Va después de los ajustes para ganarles a igual especificidad.
+ */
+export function cssDeEspacios(m: MarcaResuelta): string {
+  const e = m.espacios;
+  if (!e) return '';
+  const regla = (sel: string, t: 's' | 'm' | 'l') => `${sel}{padding-block:${e[t].movil}px}@media (min-width:48rem){${sel}{padding-block:${e[t].escritorio}px}}`;
+  return [regla('.seccion', 'm'), ...(['s', 'm', 'l'] as const).map((t) => regla(`.seccion.e-${t}`, t))].join('\n');
+}
+
 /** Los ajustes van al final: a igual especificidad ganan sobre la base y el diseño. Sin ajustes, la hoja de siempre. */
 export function hojaDeEstilo(m: MarcaResuelta, d: Diseno = 'mosaico', bloques: readonly Bloque[] = []): string {
-  const extra = [cssDeLibre(bloques), cssDeAjustes(bloques)].filter(Boolean).join('\n');
+  const extra = [cssDeLibre(bloques), cssDeImagenes(bloques), cssDeAjustes(bloques), cssDeEspacios(m)].filter(Boolean).join('\n');
   return `${fuentes(m)}${variables(m)}\n${BASE}\n${CSS_DISENO[d]}${CSS_DISENO[d] ? '\n' : ''}${extra}${extra ? '\n' : ''}`;
 }

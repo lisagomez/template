@@ -71,12 +71,12 @@
       "nombre": "verifica:gates",
       "runner": "comando",
       "comando": "npm run verifica:gates",
-      "guarda": "este mismo manifiesto: que cargue fail-closed, que `validate` y `predeploy` sigan derivando de el y no vuelvan a llevar la lista a mano, que todo script con forma de gate este en el padron, y que ningun archivo de pruebas quede huerfano",
-      "evidencia": "una linea por comprobacion con su pista; exit 1 si el padron y el codigo divergen",
+      "guarda": "este mismo manifiesto: que cargue fail-closed, que `validate` y `predeploy` sigan derivando de el y no vuelvan a llevar la lista a mano, que todo script con forma de gate este en el padron, y que ningun archivo de pruebas quede huerfano; y el runner: que el tope de un gate lo corte entero, sin dejarle procesos vivos al siguiente (`scripts/prueba-corre-gates.mjs`)",
+      "evidencia": "una linea por comprobacion con su pista; exit 1 si el padron y el codigo divergen; despues, salida de `node --test` con las cinco pruebas del runner",
       "perfiles": ["validate", "predeploy"],
       "activo": true,
       "timeout_s": 300,
-      "_nota": "Se vigila a si mismo a proposito: un padron que nada obliga a mantener se pudre en silencio, y este padron decide que corre el gate."
+      "_nota": "Se vigila a si mismo a proposito: un padron que nada obliga a mantener se pudre en silencio, y este padron decide que corre el gate. Las pruebas del runner entraron el 2026-11-15 (CDC de esa fecha): en el CI del PR #305 un gate cortado por su tope siguio corriendo y tumbo al siguiente."
     },
     {
       "nombre": "verifica:generados",
@@ -361,8 +361,8 @@
       "cubre": ["tools/*/pruebas/*.ts"],
       "perfiles": ["validate"],
       "activo": true,
-      "timeout_s": 1200,
-      "_nota": "ALTA del 2026-09-26, al cablear este manifiesto. `prepara-gate.mjs` CONSTRUIA las herramientas para que el typecheck de la raiz no fallara, pero nadie corria sus pruebas: 87 archivos y 776 pruebas solo en extractor-documental, fuera del gate. Pasaban las cuatro, pero por suerte, no por gate. Lo cazo la comprobacion de huerfanos de verifica-gates.mjs, no un ojo humano."
+      "timeout_s": 1800,
+      "_nota": "ALTA del 2026-09-26, al cablear este manifiesto. `prepara-gate.mjs` CONSTRUIA las herramientas para que el typecheck de la raiz no fallara, pero nadie corria sus pruebas: 87 archivos y 776 pruebas solo en extractor-documental, fuera del gate. Pasaban las cuatro, pero por suerte, no por gate. Lo cazo la comprobacion de huerfanos de verifica-gates.mjs, no un ojo humano. El tope paso de 1 200 a 1 800 s el 2026-11-15 (CDC de esa fecha): en el CI, `main` ya usaba 1 064 s y con Plano son unos 1 400 (landing-nicho, de 154 a 366 s)."
     },
     {
       "nombre": "prueba:imprenta",

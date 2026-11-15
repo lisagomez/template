@@ -90,8 +90,43 @@ deja sus datos.
   recibe certificado ni páginas hasta verificarse por su TXT) y `lp_publicacion` (qué versión y qué huella salió en qué
   dominio y ruta, con las promesas confirmadas, quién, cuándo y cómo se retiró; una sola activa por ruta y nada se
   borra). Solo escribe el publicador, con el rol dedicado `lp_publicador`, después de volver a juzgar el paquete.
+- Plano (spec 016, PRP-015 fase 1; `supabase/migrations/20261112100000_lp_plano_acceso.sql`): `lp_permiso` (qué puede
+  cada persona en cada negocio además de ver y editar: aprobar, publicar o ver contactos), `lp_bitacora_permiso` (cada
+  alta y baja de un permiso: quién, a quién, cuál y cuándo; no se borra), `lp_laboratorio` (quién es del laboratorio;
+  alta del operador con SQL), `lp_revision` (cada veredicto del Supervisor con la versión y la huella que juzgó; lo
+  escribe solo el revisor, con el rol dedicado `lp_revisor`) y `lp_version.agente` (una versión la hace una persona o un
+  agente, nunca los dos; la llena la fase 8). **Decisiones del laboratorio del 2026-11-12:** aprobar y publicar los da
+  solo el laboratorio, y los puede dar a alguien del cliente; ver contactos lo da el laboratorio o quien ya lo tiene, y
+  el laboratorio lo puede tener para dar soporte solo si se lo da alguien del cliente.
+- `lp_comentario` (Plano, fase 2; `supabase/migrations/20261112200000_lp_plano_comentarios.sql`): los comentarios por
+  sección de una versión, que ven el laboratorio y el cliente. Su texto no se edita; lo único que cambia es el cierre,
+  que hace solo una persona (la base pone quién y cuándo). Ningún comentario va a un modelo.
+- `lp_ficha` (Plano, fase 3; `supabase/migrations/20261112300000_lp_plano_ficha.sql`): la ficha de la marca de cada
+  negocio, con lo que su marca no usa además de lo que trae el corpus. La editan los miembros del negocio; la base pone
+  quién la cambió y cuándo. El Supervisor suma las dos listas en cada revisión (el chequeo `lo_prohibido`).
+- `lp_imagen` y `lp_imagen_variante` (Plano, fase 5; `supabase/migrations/20261112400000_lp_plano_imagenes.sql`): las
+  fotos de cada negocio. La ficha lleva la declaración de quien la subió sobre las personas que se reconocen en ella
+  (`ninguna` o `con-permiso`, **decisión del laboratorio del 2026-11-12**: se declara al subirla, y sin ella no se sube),
+  quién y cuándo, que pone la base. Las variantes son WebP sin EXIF, GPS ni XMP; el original no se guarda. Nada de esto
+  se cambia después: otra foto es otra imagen. Las ven y las suben los miembros del negocio.
+- `lp_video` y `lp_video_archivo` (Plano, fase 7; `supabase/migrations/20261113100000_lp_plano_videos.sql`): los videos
+  de cada landing que aprobó el Supervisor de video, con su guion (cada frase con los hechos que la respaldan), su
+  tratamiento, su cola de entrega (título, descripción, miniatura), la composición con que se rindieron y sus archivos
+  (borradores con marca, hojas de cuadros, la voz guardada, que no se vuelve a sintetizar). Lo guarda una persona del
+  negocio, a su nombre, y no se cambia: otra idea es otro video. Lo único que se agrega, una vez, es la aprobación de una
+  persona con el permiso `aprueba`, con los finales sin marca; con ella queda aprobado su guion (RF-85).
+  Desde la fase 7b guarda también qué servicio externo usó (`externos`: la voz de ElevenLabs, la imagen generada) y, si
+  llevó una, la imagen generada, para rendir el final con la misma.
+- `lp_servicio_externo` y `lp_bitacora_servicio` (Plano, fase 7b; `supabase/migrations/20261113200000_lp_plano_servicios.sql`):
+  qué servicio externo del video tiene encendido cada negocio (ElevenLabs, el generador de imágenes de OpenAI, HeyGen),
+  con la voz o el avatar elegidos, la declaración de quien lo encendió si son de una persona real, y el tope del mes que
+  fijó el laboratorio; y la bitácora de quién lo encendió, lo apagó o fijó el tope. **Decisión del laboratorio del
+  2026-11-13**: lo enciende una persona del cliente con permiso de aprobar; lo apaga ella o el laboratorio. El proceso de
+  medios, el único con las llaves, lo lee con su rol `lp_medios` y nada más.
 
-En el laboratorio, lo mismo vive en archivos locales sin versionar, junto a los datos de la herramienta.
+En el laboratorio, lo mismo vive en archivos locales sin versionar, junto a los datos de la herramienta. Quién puede qué
+vive en `.acceso.json`, con las mismas reglas que la base; mientras no tenga a nadie del laboratorio, la primera persona
+con sesión puede quedarse como laboratorio (con Supabase eso no existe).
 
 ### Respaldo — qué pierde ESTE producto si arde el servidor
 
@@ -114,9 +149,19 @@ Sin pérdida → no se respalda · Con trabajo → respaldo normal · **No** →
 | `lp_dominio` (los dominios de cada negocio y su verificación; fila agregada el 2026-11-10) | Sí, con trabajo: se vuelven a dar de alta y a verificar por su TXT | Media | La misma fila de Supabase |
 | Archivos publicados (la foto de cada dominio) y certificados | Sí: la foto se rehace de las versiones publicadas y su huella; Caddy vuelve a emitir los certificados | — | **No se respalda** |
 | `lp_borrado` y `lp_bitacora_contactos` (constancias sin datos personales; fila agregada el 2026-11-10) | **No.** Son la prueba de que se borró y de quién exportó | **Crítica** | La misma fila de Supabase. Sí entran al archivo legal: no llevan datos personales |
+| `lp_bitacora_permiso` (quién dio o quitó qué permiso; fila agregada el 2026-11-12, con la fase 1 de Plano) | **No.** Es la constancia de quién abrió el acceso a datos personales y a publicar | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor. Sin datos personales: entra al archivo legal |
+| `lp_permiso` y `lp_laboratorio` (fila agregada el 2026-11-12) | Sí, con trabajo: el laboratorio vuelve a dar los permisos, guiado por la bitácora | Media | La misma fila de Supabase |
+| `lp_revision` (el veredicto del Supervisor de cada versión con su huella; fila agregada el 2026-11-12) | **No del todo.** El render es determinista, pero las reglas cambian: el veredicto con que se aprobó una huella es constancia, y la base exige uno aprobado para aprobar | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor |
+| `lp_comentario` (los comentarios por sección y quién los cerró; fila agregada el 2026-11-12, con la fase 2 de Plano) | **No.** Lo que escribió una persona no se regenera | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor |
+| `lp_ficha` (lo que la marca de un negocio no usa, además del corpus; fila agregada el 2026-11-12, con la fase 3 de Plano) | Sí, con trabajo: el negocio vuelve a escribir su lista | Media | La misma fila de Supabase |
+| `lp_imagen` y `lp_imagen_variante` (las fotos de cada negocio y la declaración de quien las subió; fila agregada el 2026-11-12, con la fase 5 de Plano) | **No del todo.** El negocio puede volver a subir sus fotos, pero la declaración sobre quien sale en ellas, con quién la hizo y cuándo, es constancia | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor. Pueden llevar la cara de alguien: no entran al archivo legal |
+| `lp_video` y `lp_video_archivo` (los videos de cada landing, su guion y quién los aprobó; fila agregada el 2026-11-13, con la fase 7 de Plano) | **No del todo.** El video se puede pedir otra vez, pero la voz no sale idéntica y la aprobación de una persona, con su guion, es constancia de lo que se dijo en nombre del negocio | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor. Pesan: unos 2 MB por video con sus finales |
+| `lp_servicio_externo` y `lp_bitacora_servicio` (qué servicio externo encendió cada negocio, quién y su tope; fila agregada el 2026-11-13, con la fase 7b de Plano) | **No.** Quién permitió mandar el contenido de su negocio a un tercero, y cuándo, es constancia | **Crítica** | La fila «Supabase (tablas del proyecto)» del servidor |
+| Bitácora y caché del proceso de medios (`<datos>/medios/`: cada pedido a un servicio externo con su costo, y lo que devolvió por su huella) | **No del todo.** Lo guardado se puede volver a pedir, pero cuesta y no sale idéntico; la bitácora del gasto no se rehace | Media | Hoy en la máquina del laboratorio; antes de un cliente real, en el servidor con su respaldo |
 | Corpus del negocio (marca, promesas, nichos, funnel) | Sí: está en git | Baja | git |
 | Paquetes renderizados | Sí: el render es determinista y la misma especificación da la misma huella | — | **No se respalda**: se rehace de la versión |
 | Almacén, volumen y gasto del laboratorio | Sí: páginas ficticias y de Turno 25 que se regeneran | — | **No se respalda**: es laboratorio y no vive en el servidor |
+| Permisos, revisiones, comentarios y fotos del laboratorio (`.acceso.json`, `revisiones.jsonl`, `comentarios.json`, `.ficha.json` y `.imagenes/`, archivos locales) | Sí: personas, páginas y fotos de prueba | — | **No se respalda**: es laboratorio |
 | Contactos del laboratorio (archivo local) | No hace falta: son contactos de PRUEBA con correos `.invalid` | — | **No se respalda**. La retención de 12 meses corre igual |
 
 **Antes de construirse, no después:**
@@ -166,6 +211,15 @@ Ya medido en laboratorio, con marcas ficticias y Turno 25:
 >
 > La firma abrió construir y probar el formulario en el laboratorio, no captar personas reales: eso espera el aviso
 > vigente, una página publicada (fase 9) y que una persona declare `LANDINGS_CAPTURA_REAL=1`.
+>
+> **Plano** (PRP-015), los borradores que hace un agente sin preguntas, lleva la suya: `docs/goals/plano-aisia-agent-first.md`,
+> **firmada por el laboratorio el 2026-11-12** (lisagomez), decisión «Mitigar». No cubre el video, las imágenes con
+> personas ni los agentes de fuera: cada uno, su evaluación. La subida de fotos lleva su C3: `docs/goals/plano-c3-subida.md`,
+> **firmado el 2026-11-12** (lisagomez) con tres decisiones que se construyen antes de que suba fotos una persona de un
+> cliente real: decodificar en un proceso sin red ni secretos, retirar una foto y topes de subida. El render local de
+> los videos lleva el suyo: `docs/goals/plano-c3-render.md`, **firmado el 2026-11-13** (lisagomez): sin red ni llaves,
+> solo el comando `render` de HyperFrames, 180 s por video y, antes de composiciones de un cliente real, un espacio de
+> archivos propio para el render.
 
 | Punto | Respuesta |
 |---|---|
@@ -173,10 +227,10 @@ Ya medido en laboratorio, con marcas ficticias y Turno 25:
 | **Partes afectadas** | El **visitante**, que no firmó nada; el negocio cuya marca habla; el equipo que edita y aprueba. |
 | **Daño con el sistema operando bien** | **1. Una promesa que el negocio no puede sostener.** Las promesas salen textuales de la lista aprobada y no se escriben a mano. El texto libre, del modelo o de una persona, pasa un filtro léxico que caza cifras, garantías, comparativos y lo que la marca no usa. **Caza léxico, no significado:** lo que se cuele lo ve la persona que aprueba. **2. Una promesa vieja.** «Construido, probado en laboratorio» puede dejar de ser cierto: antes de publicar se revisa cada promesa contra el estado de ese día. **3. Un patrón oscuro** (urgencia falsa, casilla premarcada): lo rechazan chequeos infirmables, igual en lo editado a mano. **4. Aprobar sin mirar.** La aprobación es por huella y editar la revoca, pero el riesgo de fondo, la fatiga de aprobación, lo sigue cargando la persona. **5. Lo POR CONFIRMAR publicado** (logo, liga, video): queda marcado y a la vista de quien aprueba, pero hoy el Supervisor aprueba una página con pendientes. Solo rechaza un formulario sin aviso de privacidad declarado. Si se publica con pendientes es **pendiente** de decidir en la fase 9, y el aviso tiene que ser real antes del primer contacto (fase 8). **6. Un giro regulado** (salud, finanzas u otro sensible, declarado por negocio): sin regla, en conflicto o en duda, el chequeo no da veredicto y escala a una persona, y eso no se cierra desde el editor. |
 | **Riesgos que ninguna firma autoriza** (límite de C5) | Se **rediseñan**, no se aceptan. Las reglas marcadas infirmables también las exige el código: claims sin fuente, prueba inventada, patrones oscuros, datos del visitante y rastreadores de terceros (`sin_rastreadores`). Tampoco existe publicar al guardar, ni un interruptor para saltarse un chequeo «porque lo editó una persona». Los videos de YouTube u otra plataforma no se incrustan: cargan rastreadores. |
-| **Salida del perímetro** | Al modelo (OpenRouter, clase `redaccion-de-marketing`) llegan la marca, el nicho, la etapa, las promesas y las ranuras que debe llenar. Nada de terceros: los contactos de la fase 8 nunca van al modelo. Ese proveedor recibe esos textos: es decisión de flujo de datos, no de precio. |
+| **Salida del perímetro** | Al modelo (OpenRouter, clase `redaccion-de-marketing`) llegan la marca, el nicho, la etapa, las promesas y las ranuras que debe llenar. Nada de terceros: los contactos de la fase 8 nunca van al modelo. Los comentarios de Plano tampoco. Ese proveedor recibe esos textos: es decisión de flujo de datos, no de precio. |
 | **Acciones irreversibles** | **Publicar** en un dominio (fase 9, gate humano): despublicar retira la página, pero lo que un visitante ya leyó no se retira. **Guardar un envío del formulario** (fase 8, tras firma). **Emitir un certificado** para un dominio: solo para dominios registrados. Aprobar no publica, y nada de esto existe todavía. |
 | **Vía de apelación humana** | Volver a cualquier versión y despublicar. Editar revoca la aprobación. Con la fase 8, el visitante pide que se borre su contacto y revoca su consentimiento por la vía que dice el aviso de privacidad. El negocio corrige su lista de promesas, y una página con una promesa que ya no está en la lista se rechaza en la siguiente revisión. |
-| **Aislamiento de datos** | RLS por membresía al negocio en toda tabla `lp_*`, sin ninguna política para `anon` y sin `service_role` en ninguna superficie (C7). Los ayudantes de pertenencia viven en un esquema privado que la API no expone, y la base pone el autor y rechaza la página de otro negocio. Lo prueba un Postgres efímero actuando como cada rol. El formulario público (fase 8) escribirá con un rol dedicado sin bypass de RLS, y las páginas publicadas son archivos estáticos que no leen la base. El laboratorio solo atiende en 127.0.0.1 y rechaza otro origen. |
+| **Aislamiento de datos** | RLS por membresía al negocio en toda tabla `lp_*`, sin ninguna política para `anon` y sin `service_role` en ninguna superficie (C7). Los ayudantes de pertenencia viven en un esquema privado que la API no expone, y la base pone el autor y rechaza la página de otro negocio. Lo prueba un Postgres efímero actuando como cada rol. El formulario público (fase 8) escribirá con un rol dedicado sin bypass de RLS, y las páginas publicadas son archivos estáticos que no leen la base. El laboratorio solo atiende en 127.0.0.1 y rechaza otro origen. **Desde el 2026-11-12 (Plano):** ser miembro deja ver y editar; ver los contactos, aprobar y publicar piden cada uno su permiso por negocio, también en la base, y la galería solo atiende a la persona que la app firmó con su sesión. |
 
 ## 7. Especificación Técnica (Para el Agente)
 

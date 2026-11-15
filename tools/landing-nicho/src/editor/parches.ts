@@ -18,10 +18,12 @@ import {
   AGREGABLES, CON_ELEMENTOS, MAX_ELEMENTOS, PENDIENTE_TEXTOS, anota, anotaPromesa, anotaRespaldo, bloqueNuevo, elementoNuevo, esFallo, falla,
   type ConElementos, type Contexto, type Fallo,
 } from './contenido.js';
+import { colocaImagen, confirmaAlt, esRutaDeAlt, marcaAltEscrito, pendienteDeAlt, quitaImagen, type ContextoImagenes } from './imagenes.js';
 import { escribe, ranura, ranurasDe, textosDe } from './ranuras.js';
 
 const indice = z.number().int().min(0).max(99);
 const ruta = z.string().min(1).max(80);
+const huella = z.string().regex(/^sha256:[0-9a-f]{64}$/);
 
 export const esquemaParche = z.discriminatedUnion('op', [
   z.strictObject({ op: z.literal('texto'), ruta, texto: z.string().max(400) }),
@@ -44,6 +46,11 @@ export const esquemaParche = z.discriminatedUnion('op', [
   }),
   /** Un bloque entero, de la biblioteca: se revisa como si se escribiera aquí (`editor/biblioteca.ts`). */
   z.strictObject({ op: z.literal('inserta-bloque'), posicion: indice, bloque: z.unknown() }),
+  /** Una imagen del negocio en la primera pantalla o en una sección libre (`editor/imagenes.ts`). */
+  z.strictObject({ op: z.literal('imagen'), bloque: indice, huella, fila: indice.optional(), columna: indice.optional(), elemento: indice.optional() }),
+  z.strictObject({ op: z.literal('quita-imagen'), bloque: indice }),
+  /** Una persona deja el texto alternativo propuesto tal como está. */
+  z.strictObject({ op: z.literal('confirma-alt'), ruta }),
 ]);
 export type Parche = z.output<typeof esquemaParche>;
 
@@ -51,6 +58,8 @@ export interface ContextoEdicion {
   readonly inquilino: Inquilino;
   /** Quien edita: queda en la procedencia de lo que escribe. */
   readonly autor: string;
+  /** Las imágenes del negocio y el peso de lo que lleva la página. Sin esto, no se ponen imágenes. */
+  readonly imagenes?: ContextoImagenes;
 }
 
 export type Resultado =
@@ -58,7 +67,8 @@ export type Resultado =
   | { readonly ok: false; readonly motivo: string; readonly violaciones?: readonly Violacion[] };
 
 type Salida = Fallo | (Fallo & { violaciones: readonly Violacion[] }) | null;
-type Op<K extends Parche['op']> = (ctx: Contexto & { autor: string }, p: Extract<Parche, { op: K }>) => Salida;
+type Ctx = Contexto & { autor: string; imagenes?: ContextoImagenes };
+type Op<K extends Parche['op']> = (ctx: Ctx, p: Extract<Parche, { op: K }>) => Salida;
 
 const normaliza = (t: string) => {
   const s = t.replace(/\s+/g, ' ').trim();
@@ -68,7 +78,7 @@ const normaliza = (t: string) => {
 const deTitularPromesa = (b: Bloque, inq: Inquilino) => b.tipo === 'hero' && inq.claims.some((c) => c.texto === b.titular);
 
 /** Escribe un texto libre: pasa el filtro del redactor y queda con su procedencia. Lo comparten `texto` y `reescritura`. */
-function escribeLibre(ctx: Contexto & { autor: string }, ruta: string, crudo: string, fuente: string): Salida {
+function escribeLibre(ctx: Ctx, ruta: string, crudo: string, fuente: string): Salida {
   const { spec, inquilino: inq } = ctx;
   const r = ranura(spec, ruta);
   if (!r) return falla(`«${ruta}» no es un texto editable`);
@@ -84,13 +94,19 @@ function escribeLibre(ctx: Contexto & { autor: string }, ruta: string, crudo: st
   return null;
 }
 
-const texto: Op<'texto'> = (ctx, p) => escribeLibre(ctx, p.ruta, p.texto, `edición de ${ctx.autor}`);
+/** Escribir el alternativo de una foto lo deja confirmado: lo escribió una persona. */
+const texto: Op<'texto'> = (ctx, p) => {
+  const f = escribeLibre(ctx, p.ruta, p.texto, `edición de ${ctx.autor}`);
+  if (!f) marcaAltEscrito(ctx.spec, p.ruta);
+  return f;
+};
 
 /** Todos los cambios son de la misma sección; uno que no pasa tumba el parche entero y dice cuál. */
 const reescritura: Op<'reescritura'> = (ctx, p) => {
   if (!ctx.spec.bloques[p.bloque]) return falla('esa sección no existe');
   for (const c of p.cambios) {
     if (ranura(ctx.spec, c.ruta)?.bloque !== p.bloque) return falla(`«${c.ruta}» no es un texto de esa sección`);
+    if (esRutaDeAlt(c.ruta)) return falla('el texto alternativo de una foto lo escribe una persona que la ve, no la IA');
     const f = escribeLibre(ctx, c.ruta, c.texto, `reescritura con IA (${p.tarea}), aceptada por ${ctx.autor}`);
     if (f) return { ...f, motivo: `${c.ruta}: ${f.motivo}` };
   }
@@ -206,7 +222,7 @@ const diseno: Op<'diseno'> = ({ spec }, p) => {
 const ajustes: Op<'ajustes'> = ({ spec }, p) => {
   const b = spec.bloques[p.bloque];
   if (!b) return falla('ese bloque no existe');
-  const r = revisaAjustes(b.tipo, p.ajustes);
+  const r = revisaAjustes(b.tipo, p.ajustes, spec.marca);
   if (!r.ok) return falla(r.errores.join('; '));
   if (r.ajustes) b.ajustes = r.ajustes;
   else delete b.ajustes;
@@ -218,6 +234,9 @@ const OPERACIONES: { readonly [K in Parche['op']]: Op<K> } = {
   'agrega-elemento': agregaElemento, 'quita-elemento': quitaElemento, 'mueve-elemento': mueveElemento, figura, diseno, ajustes,
   libre: (ctx, p) => aplicaLibre(ctx, p.bloque, p.accion), reescritura,
   'inserta-bloque': (ctx, p) => insertaBloque(ctx, p.posicion, p.bloque),
+  imagen: (ctx, p) => colocaImagen(ctx, p),
+  'quita-imagen': (ctx, p) => quitaImagen(ctx.spec, p.bloque),
+  'confirma-alt': (ctx, p) => confirmaAlt(ctx.spec, p.ruta, ctx.autor),
 };
 
 /** La primera pantalla primero, el cierre al final, y uno de cada uno; a lo más un precio. */
@@ -236,6 +255,7 @@ function limpia(spec: Especificacion): void {
   spec.procedencia = spec.procedencia.filter((x) => !['libre', 'promesa', 'respaldo'].includes(x.tipo) || textos.has(x.texto));
   const faltan = ranurasDe(spec).some((r) => r.clase !== 'promesa' && r.valor === POR_CONFIRMAR);
   if (!faltan) spec.pendientes = spec.pendientes.filter((x) => x !== PENDIENTE_TEXTOS);
+  pendienteDeAlt(spec);
 }
 
 /** Aplica un parche. La especificación de entrada no se toca: sale una nueva, o el motivo del rechazo. */
@@ -246,7 +266,7 @@ export function aplicaParche(spec: Especificacion, ctx: ContextoEdicion, entrada
   const copia = structuredClone(spec);
   const nicho = copia.nicho ? ctx.inquilino.nichos.find((n) => n.slug === copia.nicho) ?? null : null;
   const op = OPERACIONES[p.data.op] as Op<Parche['op']>;
-  const fallo = op({ spec: copia, inquilino: ctx.inquilino, nicho, autor: ctx.autor }, p.data);
+  const fallo = op({ spec: copia, inquilino: ctx.inquilino, nicho, autor: ctx.autor, ...(ctx.imagenes ? { imagenes: ctx.imagenes } : {}) }, p.data);
   if (fallo) return { ok: false, ...fallo };
   const forma = revisaForma(copia);
   if (forma) return { ok: false, motivo: forma };

@@ -1,0 +1,7 @@
+{
+  "nota": "El navegador con que HyperFrames 0.9.34 rinde: chrome-headless-shell 152.0.7977.30, la versión que el paquete prueba (CHROME_VERSION de su motor). Se baja una vez con «npm run navegador» y el render se niega si el binario no tiene esta huella (con su prefijo `sha256:`: es un ancla pública, no un secreto). Cambiarlo es un CDC, como subir HyperFrames.",
+  "version": "152.0.7977.30",
+  "plataforma": "linux64",
+  "archivo": ".navegador/chrome-headless-shell/linux-152.0.7977.30/chrome-headless-shell-linux64/chrome-headless-shell",
+  "huella": "sha256:6642ab58861e8dedcd195e1fe090f76dae4cff8476f971911a11781e7ec7d2da"
+}

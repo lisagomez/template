@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { DISENOS, type Diseno, type Especificacion, type Inquilino, type MarcaResuelta } from '../dist/index.js';
 import { ETAPAS_DE_PLANTILLA, claseDeOrigen, especificacionDePlantilla, origenDeCopia, origenDePlantilla, tituloDePlantilla } from '../dist/editor/index.js';
 import { ErrorAlmacen, type PuertoAlmacen } from '../dist/almacen/index.js';
-import { AUTOR_LABORATORIO } from './editor.ts';
+import { exige, type Quien } from './quien.ts';
 import { leeJson, responde } from './http.ts';
 
 const pedido = z.uuid();
@@ -46,40 +46,42 @@ export interface LandingPropia {
 
 export interface Plantillas {
   /** Atiende si la ruta es suya; si no, devuelve `false` y no toca la respuesta. */
-  atiende(req: IncomingMessage, res: ServerResponse, ruta: string): Promise<boolean>;
-  /** Las de plantilla y las copias de todos los negocios, la más nueva primero. Las del trío las lista el panel por su tarea. */
-  propias(): Promise<LandingPropia[]>;
+  atiende(req: IncomingMessage, res: ServerResponse, ruta: string, quien: Quien): Promise<boolean>;
+  /** Las de plantilla y las copias de esos negocios, la más nueva primero. Las del trío las lista el panel por su tarea. */
+  propias(negocios: readonly string[]): Promise<LandingPropia[]>;
 }
 
 export function creaPlantillas(o: OpcionesPlantillas): Plantillas {
   const reloj = o.reloj ?? (() => new Date());
 
-  async function desdePlantilla(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  async function desdePlantilla(req: IncomingMessage, res: ServerResponse, quien: Quien): Promise<void> {
     const p = esquemaPlantilla.safeParse(await leeJson(req));
     if (!p.success) { responde(res, 422, { error: 'Elige el negocio, la página, la etapa y el diseño.' }); return; }
     const negocio = o.negocios.get(p.data.inquilino);
     if (!negocio) { responde(res, 404, { error: 'Ese negocio no está dado de alta.' }); return; }
+    if (!(await exige(res, quien, negocio.slug, undefined, 'Ese negocio no está dado de alta.'))) return;
     const marca = o.marcaDe(negocio.slug);
     if (!marca) { responde(res, 409, { error: `La marca de ${negocio.nombre} no está confirmada: confírmala pidiendo una landing nueva al trío.` }); return; }
     const spec = especificacionDePlantilla({ inquilino: negocio, marca, nicho: p.data.nicho, etapa: p.data.etapa, diseno: p.data.diseno as Diseno });
     if ('motivo' in spec) { responde(res, 422, { error: spec.motivo }); return; }
     const titulo = tituloDePlantilla(negocio, p.data.nicho);
-    const l = await o.almacen.crea({ inquilino: negocio.slug, titulo, origen: origenDePlantilla(p.data.pedido), especificacion: spec, autor: AUTOR_LABORATORIO, cuando: reloj().toISOString() });
+    const l = await o.almacen.crea({ inquilino: negocio.slug, titulo, origen: origenDePlantilla(p.data.pedido), especificacion: spec, autor: quien.usuario, cuando: reloj().toISOString() });
     responde(res, 201, { inquilino: l.inquilino, id: l.id, titulo: l.titulo });
   }
 
   /** La copia es de la versión actual y del mismo negocio: las promesas de un negocio no cruzan a otro. */
-  async function duplica(req: IncomingMessage, res: ServerResponse, slug: string, id: string): Promise<void> {
+  async function duplica(req: IncomingMessage, res: ServerResponse, slug: string, id: string, quien: Quien): Promise<void> {
     const p = esquemaCopia.safeParse(await leeJson(req));
     if (!p.success) { responde(res, 422, { error: 'Falta el identificador del pedido.' }); return; }
-    const negocio = o.negocios.get(slug);
-    const original = negocio ? await o.almacen.lee(slug, id) : null;
-    if (!negocio || !original) { responde(res, 404, { error: 'Esa landing no existe.' }); return; }
+    if (!o.negocios.has(slug)) { responde(res, 404, { error: 'Esa landing no existe.' }); return; }
+    if (!(await exige(res, quien, slug, undefined, 'Esa landing no existe.'))) return;
+    const original = await o.almacen.lee(slug, id);
+    if (!original) { responde(res, 404, { error: 'Esa landing no existe.' }); return; }
     const h = await o.almacen.versiones(slug).lee(id);
     const actual = h[h.length - 1]!;
     const l = await o.almacen.crea({
       inquilino: slug, titulo: `Copia de ${original.titulo}`.slice(0, 200), origen: origenDeCopia(id, actual.numero, p.data.pedido),
-      especificacion: actual.especificacion, autor: AUTOR_LABORATORIO, cuando: reloj().toISOString(),
+      especificacion: actual.especificacion, autor: quien.usuario, cuando: reloj().toISOString(),
     });
     responde(res, 201, { inquilino: l.inquilino, id: l.id, titulo: l.titulo });
   }
@@ -98,21 +100,21 @@ export function creaPlantillas(o: OpcionesPlantillas): Plantillas {
   }
 
   return {
-    async atiende(req, res, ruta) {
+    async atiende(req, res, ruta, quien) {
       const copia = COPIA.exec(ruta);
       if (ruta !== '/api/landings/plantilla' && !copia) return false;
       if (req.method !== 'POST') { responde(res, 405, { error: 'método no permitido' }); return true; }
       try {
-        if (copia) await duplica(req, res, copia[1]!, copia[2]!);
-        else await desdePlantilla(req, res);
+        if (copia) await duplica(req, res, copia[1]!, copia[2]!, quien);
+        else await desdePlantilla(req, res, quien);
       } catch (e) {
         if (!(e instanceof ErrorAlmacen)) throw e;
         responde(res, 422, { error: e.message });
       }
       return true;
     },
-    async propias() {
-      return (await Promise.all([...o.negocios.keys()].map(propiasDe))).flat().sort((a, b) => b.creada.localeCompare(a.creada));
+    async propias(negocios) {
+      return (await Promise.all(negocios.filter((n) => o.negocios.has(n)).map(propiasDe))).flat().sort((a, b) => b.creada.localeCompare(a.creada));
     },
   };
 }

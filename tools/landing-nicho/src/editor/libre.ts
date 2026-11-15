@@ -38,7 +38,7 @@ type Columna = Libre['filas'][number]['columnas'][number];
 const columnaNueva = (ctx: Contexto): Columna => ({ elementos: [{ tipo: 'texto', texto: porConfirmar(ctx.spec), tamano: 'm', tono: 'texto' }] });
 
 /** Un elemento nuevo: lo que se escribe nace POR CONFIRMAR; la promesa es la primera de la lista que no está en la página. */
-export function elementoLibreNuevo(ctx: Contexto, tipo: ElementoLibre['tipo']): ElementoLibre | Fallo {
+export function elementoLibreNuevo(ctx: Contexto, tipo: (typeof ELEMENTOS_LIBRES)[number]): ElementoLibre | Fallo {
   const { spec } = ctx;
   switch (tipo) {
     case 'titular': return { tipo, texto: porConfirmar(spec), tamano: 'l' };

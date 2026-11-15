@@ -15,7 +15,7 @@ export type ClaseRanura = 'libre' | 'promesa' | 'libre-o-promesa';
 
 /** `*` es la posición de un elemento de la lista. */
 const CAMPOS: Readonly<Record<Bloque['tipo'], Readonly<Record<string, ClaseRanura>>>> = {
-  hero: { titular: 'libre-o-promesa', bajada: 'libre', promesa: 'promesa' },
+  hero: { titular: 'libre-o-promesa', bajada: 'libre', promesa: 'promesa', 'imagen.alt': 'libre' },
   casos: { titular: 'libre', 'items.*.titulo': 'libre', 'items.*.detalle': 'libre', 'items.*.promesa': 'promesa' },
   objeciones: { titular: 'libre', 'items.*.pregunta': 'libre', 'items.*.respuesta': 'promesa' },
   respaldo: { titular: 'libre', bajada: 'libre', 'items.*.promesa': 'promesa' },
@@ -24,7 +24,7 @@ const CAMPOS: Readonly<Record<Bloque['tipo'], Readonly<Record<string, ClaseRanur
   indice: { titular: 'libre', 'items.*.titulo': 'libre' },
   cierre: { titular: 'libre', bajada: 'libre' },
   /** El texto de una promesa de la sección libre es de clase `promesa`: lo resuelve `ranura` por el tipo del elemento. */
-  libre: { 'filas.*.columnas.*.elementos.*.texto': 'libre', 'filas.*.columnas.*.elementos.*.items.*': 'libre' },
+  libre: { 'filas.*.columnas.*.elementos.*.texto': 'libre', 'filas.*.columnas.*.elementos.*.items.*': 'libre', 'filas.*.columnas.*.elementos.*.imagen.alt': 'libre' },
 };
 
 const CAMPOS_PAGINA: Readonly<Record<string, ClaseRanura>> = { 'seo.titulo': 'libre', 'seo.descripcion': 'libre' };
@@ -91,6 +91,7 @@ function rutasDeLibre(b: Extract<Bloque, { tipo: 'libre' }>, i: number): string[
   return b.filas.flatMap((f, fi) => f.columnas.flatMap((c, ci) => c.elementos.flatMap((e, ei) => {
     const base = `bloques.${i}.filas.${fi}.columnas.${ci}.elementos.${ei}`;
     if (e.tipo === 'titular' || e.tipo === 'texto' || e.tipo === 'promesa') return [`${base}.texto`];
+    if (e.tipo === 'imagen') return [`${base}.imagen.alt`];
     return e.tipo === 'lista' ? e.items.map((_, k) => `${base}.items.${k}`) : [];
   })));
 }

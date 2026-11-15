@@ -14,6 +14,7 @@ import { FIGURAS, elementoDe } from '../../services/rotulos';
 import { useEditor } from '../../store/editor';
 import { Ajustes, Campo } from './campos';
 import { PanelLibre } from './panel-libre';
+import { FotoEnSeccion } from './foto';
 import { ReescribeConIA } from './reescribe-con-ia';
 
 function Aviso() {
@@ -83,10 +84,27 @@ function GuardarEnBiblioteca({ bloque }: { bloque: VistaBloque }) {
   );
 }
 
+/** La foto de la primera pantalla, en lugar del mosaico. Con un diseño de video, ahí va el video. */
+function FotoDePortada({ vista, indice }: { vista: VistaEditor; indice: number }) {
+  const envia = useEditor((s) => s.envia);
+  const b = vista.especificacion.bloques[indice];
+  if (b?.tipo !== 'hero') return null;
+  const conVideo = vista.especificacion.diseno === 'video-lateral' || vista.especificacion.diseno === 'video-central';
+  return (
+    <section className="space-y-2 border-t border-border pt-3" data-prueba="foto-portada">
+      <h3 className="text-sm font-semibold">Foto de la primera pantalla</h3>
+      {conVideo ? <p className="text-sm text-muted-foreground">Con un diseño de video, la primera pantalla lleva el video. Cambia el diseño para poner una foto.</p> : (
+        <FotoEnSeccion vista={vista} lugar={{ bloque: indice }} imagen={b.imagen} quitar={() => { void envia({ tipo: 'parche', parche: { op: 'quita-imagen', bloque: indice } }); }} />
+      )}
+    </section>
+  );
+}
+
 function Seccion({ vista, bloque }: { vista: VistaEditor; bloque: VistaBloque }) {
   const envia = useEditor((s) => s.envia);
   const propias = vista.ranuras.filter((r) => r.bloque === bloque.indice);
-  const delBloque = propias.filter((r) => elementoDe(r.campo) === null);
+  // El alternativo de la foto va junto a la foto.
+  const delBloque = propias.filter((r) => elementoDe(r.campo) === null && !r.campo.endsWith('imagen.alt'));
   const elementos = [...new Set(propias.map((r) => elementoDe(r.campo)).filter((n): n is number => n !== null))];
   const lleno = bloque.elementos !== null && bloque.elementos >= bloque.maxElementos;
   return (
@@ -96,6 +114,7 @@ function Seccion({ vista, bloque }: { vista: VistaEditor; bloque: VistaBloque })
         {bloque.fijo ? null : <Button variant="outline" size="sm" onClick={() => { void envia({ tipo: 'parche', parche: { op: 'quita-bloque', bloque: bloque.indice } }, null); }}>Quitar sección</Button>}
       </div>
       {bloque.tipo === 'libre' ? <PanelLibre vista={vista} bloque={bloque} /> : delBloque.map((r) => <Campo key={r.ruta} ranura={r} vista={vista} />)}
+      {bloque.tipo === 'hero' ? <FotoDePortada vista={vista} indice={bloque.indice} /> : null}
       {bloque.tipo !== 'libre' && elementos.length ? <ol className="space-y-2">{elementos.map((n) => <Elemento key={n} vista={vista} bloque={bloque} elemento={n} ranuras={propias.filter((r) => elementoDe(r.campo) === n)} />)}</ol> : null}
       {bloque.elementos === null ? null : (
         <Button variant="outline" size="sm" disabled={lleno} onClick={() => { void envia({ tipo: 'parche', parche: { op: 'agrega-elemento', bloque: bloque.indice } }); }}>

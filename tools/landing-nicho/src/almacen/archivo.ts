@@ -7,12 +7,19 @@
  * se arma en una carpeta temporal y se renombra entera, así que nunca queda una a medias.
  */
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { z } from 'zod';
 import { ConflictoDeVersion, versionInicial } from '../editor/versiones.js';
+import { accesosArchivo, archivoDeAcceso } from './acceso.js';
+import { serviciosArchivo } from './servicios-archivo.js';
+import { agentesArchivo, entradaArchivo } from './agentes-archivo.js';
+import { imagenesArchivo } from './imagenes-archivo.js';
+import { videosArchivo } from './videos-archivo.js';
 import {
   ErrorAlmacen, SLUG, UUID, bloqueDe, esquemaAprobacion, esquemaNuevaAprobacion, type Aprobacion, type Aprobaciones, especificacionDe, esquemaBloqueGuardado, esquemaLanding, esquemaVersion, nombreDeBloque, origen as esquemaOrigen,
-  titulo as esquemaTitulo, versionDe, type Biblioteca, type BloqueGuardado, type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones, type Version,
+  titulo as esquemaTitulo, versionDe, esquemaRevision, esquemaComentario, esquemaNuevoComentario, esquemaFicha, esquemaNuncaUsa, type Comentario, type Comentarios, type Ficha, type Fichas, type Biblioteca, type BloqueGuardado, type Landing, type NuevaLanding, type PuertoAlmacen, type PuertoVersiones,
+  type Revision, type Revisiones, type Version, esquemaPruebaDeLaboratorio, type PruebaDeLaboratorio, type PruebasDeLaboratorio,
 } from './puerto.js';
 
 type Registro = Omit<Landing, 'version'>;
@@ -57,7 +64,7 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     const temporal = join(negocio(n.inquilino), `.nueva-${randomUUID()}`);
     mkdirSync(join(temporal, 'versiones'), { recursive: true });
     writeFileSync(join(temporal, 'landing.json'), JSON.stringify(registro, null, 1));
-    writeFileSync(join(temporal, 'versiones', nombreVersion(1)), JSON.stringify(versionInicial(especificacion, n.autor, n.cuando)));
+    writeFileSync(join(temporal, 'versiones', nombreVersion(1)), JSON.stringify(versionInicial(especificacion, n.autor, n.cuando, n.agente)));
     try {
       renameSync(temporal, join(negocio(n.inquilino), id));
     } catch (e) {
@@ -137,7 +144,136 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     };
   };
 
+  /** Una revisión por línea en `revisiones.jsonl`, solo agregando: lo que juzgó el Supervisor sobrevive al reinicio. */
+  const revisiones = (inquilino: string): Revisiones => {
+    const archivoDe = (landing: string) => {
+      const d = carpeta(inquilino, landing);
+      if (!d || !lee(inquilino, landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      return join(d, 'revisiones.jsonl');
+    };
+    return {
+      async lee(landing) {
+        if (!carpeta(inquilino, landing) || !lee(inquilino, landing)) return [];
+        const a = archivoDe(landing);
+        if (!existsSync(a)) return [];
+        return readFileSync(a, 'utf8').split('\n').filter(Boolean).map((l) => esquemaRevision.parse(JSON.parse(l)) as Revision);
+      },
+      async guarda(landing, r) {
+        const a = archivoDe(landing);
+        const v = esquemaRevision.parse(r) as Revision;
+        if (!numeros(dirname(a)).includes(v.version)) throw new ErrorAlmacen('no-existe', 'esa versión no existe');
+        appendFileSync(a, `${JSON.stringify(v)}\n`);
+        return v;
+      },
+    };
+  };
+
+  /** Los comentarios de una landing en `comentarios.json`, reescrito entero por renombrado al cerrar uno. */
+  const comentarios = (inquilino: string): Comentarios => {
+    const archivoDe = (landing: string) => {
+      const d = carpeta(inquilino, landing);
+      if (!d || !lee(inquilino, landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      return join(d, 'comentarios.json');
+    };
+    const todos = (a: string): Comentario[] => (existsSync(a) ? z.array(esquemaComentario).parse(JSON.parse(readFileSync(a, 'utf8'))) as Comentario[] : []);
+    const escribe = (a: string, cs: readonly Comentario[]) => {
+      const t = `${a}.${randomUUID()}`;
+      writeFileSync(t, JSON.stringify(cs, null, 1));
+      renameSync(t, a);
+    };
+    return {
+      async lista(landing) { return carpeta(inquilino, landing) && lee(inquilino, landing) ? todos(archivoDe(landing)) : []; },
+      async crea(landing, entrada) {
+        const a = archivoDe(landing);
+        const n = esquemaNuevoComentario.parse(entrada);
+        if (!numeros(dirname(a)).includes(n.numero)) throw new ErrorAlmacen('no-existe', 'esa versión no existe');
+        const c = esquemaComentario.parse({ id: randomUUID(), landing, ...n, cerrado: null }) as Comentario;
+        escribe(a, [...todos(a), c]);
+        return c;
+      },
+      async cierra(landing, id, persona, cuando) {
+        if (!persona) throw new ErrorAlmacen('sin-permiso', 'cerrar un comentario lo hace una persona');
+        const a = archivoDe(landing);
+        const cs = todos(a);
+        const c = cs.find((x) => x.id === id);
+        if (!c) throw new ErrorAlmacen('no-existe', 'ese comentario no existe');
+        if (c.cerrado) return c;
+        const cerrado: Comentario = { ...c, cerrado: { por: persona, cuando } };
+        escribe(a, cs.map((x) => (x.id === id ? cerrado : x)));
+        return cerrado;
+      },
+    };
+  };
+
+  /** La ficha del negocio en `<negocio>/.ficha.json`, reescrita entera por renombrado. */
+  const ficha = (inquilino: string): Fichas => {
+    const archivo = () => join(negocio(inquilino), '.ficha.json');
+    return {
+      async lee() { return existsSync(archivo()) ? esquemaFicha.parse(JSON.parse(readFileSync(archivo(), 'utf8'))) as Ficha : null; },
+      async guarda(nuncaUsa, autor, cuando) {
+        const f = esquemaFicha.parse({ nuncaUsa: esquemaNuncaUsa.parse(nuncaUsa), autor, cuando }) as Ficha;
+        mkdirSync(negocio(inquilino), { recursive: true });
+        const t = `${archivo()}.${randomUUID()}`;
+        writeFileSync(t, JSON.stringify(f, null, 1));
+        renameSync(t, archivo());
+        return f;
+      },
+    };
+  };
+
+  const acceso = archivoDeAcceso(raiz);
+
+  /**
+   * La prueba del laboratorio (fase 9, RF-68), en `pruebas/000005.json`: la misma regla que
+   * `20261114200000_lp_plano_prueba.sql`. Solo una persona del laboratorio, miembro del negocio, sobre una versión con
+   * una aprobación de esa huella; creada en exclusiva, no se cambia.
+   */
+  const pruebas = (inquilino: string): PruebasDeLaboratorio => {
+    const dirDe = (landing: string) => {
+      const d = carpeta(inquilino, landing);
+      if (!d || !lee(inquilino, landing)) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+      return join(d, 'pruebas');
+    };
+    const leeTodas = (dir: string): PruebaDeLaboratorio[] => (existsSync(dir) ? readdirSync(dir).filter((f) => ES_VERSION.test(f)).sort()
+      .map((f) => esquemaPruebaDeLaboratorio.parse(JSON.parse(readFileSync(join(dir, f), 'utf8'))) as PruebaDeLaboratorio) : []);
+    return {
+      async lee(landing) {
+        return carpeta(inquilino, landing) && lee(inquilino, landing) ? leeTodas(dirDe(landing)) : [];
+      },
+      async registra(landing, version, huella, por, cuando) {
+        const e = acceso.lee();
+        const miembro = e.miembros.some((m) => m.inquilino === inquilino && m.usuario === por);
+        if (!miembro) throw new ErrorAlmacen('no-existe', 'la landing no existe');
+        if (!e.laboratorio.includes(por)) throw new ErrorAlmacen('sin-permiso', 'la prueba del laboratorio la hace una persona del laboratorio');
+        const dir = dirDe(landing);
+        const hecha = leeTodas(dir).find((p) => p.version === version);
+        if (hecha) {
+          if (hecha.huella !== huella) throw new ErrorAlmacen('invalida', 'esa versión ya se probó con otra huella');
+          return hecha;
+        }
+        const aprobada = (await aprobaciones(inquilino).lee(landing)).some((a) => a.version === version && a.huella === huella);
+        if (!aprobada) throw new ErrorAlmacen('invalida', 'esa versión no tiene una aprobación con esa huella');
+        const p: PruebaDeLaboratorio = esquemaPruebaDeLaboratorio.parse({ landing, version, huella, por, cuando }) as PruebaDeLaboratorio;
+        mkdirSync(dir, { recursive: true });
+        try { writeFileSync(join(dir, nombreVersion(version)), JSON.stringify(p), { flag: 'wx' }); } catch (x) { if (!ocupado(x)) throw x; }
+        return leeTodas(dir).find((x) => x.version === version)!;
+      },
+    };
+  };
+
   return {
+    async negociosDe(usuario) {
+      return [...new Set(acceso.lee().miembros.filter((m) => m.usuario === usuario).map((m) => m.inquilino))].sort();
+    },
+    accesos: (inquilino) => accesosArchivo(acceso, inquilino),
+    revisiones,
+    comentarios,
+    ficha,
+    imagenes: (inquilino) => imagenesArchivo(negocio(inquilino)),
+    videos: (inquilino) => videosArchivo(negocio(inquilino)),
+    servicios: (inquilino) => serviciosArchivo(raiz, acceso, inquilino),
+    agentes: (inquilino) => agentesArchivo(raiz, acceso, inquilino),
+    entradaDeAgentes: () => entradaArchivo(raiz),
     async lista(inquilino) {
       const dir = negocio(inquilino);
       if (!existsSync(dir)) return [];
@@ -149,5 +285,6 @@ export function almacenArchivo(raiz: string): PuertoAlmacen {
     versiones,
     biblioteca,
     aprobaciones,
+    pruebas,
   };
 }

@@ -1,0 +1,16 @@
+{
+  "name": "@tu-scope/plano-mcp",
+  "version": "0.1.0",
+  "description": "Plano para agentes (spec 016, fase 8): un servidor MCP por stdio y el CLI `plano`, los dos sobre las mismas rutas de la app que usa la pantalla, con la credencial de un agente de un solo negocio. Generar, ajustar, comentar, pedir revisión y pedir un video; aprobar, publicar y entregar un video no existen aquí.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "bin": { "plano": "./src/cli.ts" },
+  "files": ["src", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=22.18" },
+  "dependencies": { "zod": "4.6.1" },
+  "scripts": {
+    "prueba": "node --test pruebas/*.ts"
+  }
+}

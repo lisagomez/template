@@ -49,8 +49,14 @@ const esquemaEntrada = z.looseObject({
   frase: z.string().max(200).optional(),
   liga: z.string().max(300).optional(),
   archivo: z.string().max(20_000).optional(),
+  /** Plano (spec 016, RF-7): el brief ya trae los nichos, así que no se pregunta por el mapa ni se espera a nadie. */
+  brief: z.strictObject({ nichos: z.array(z.string().regex(/^[a-z0-9-]{1,64}$/)).max(12) }).optional(),
 });
 type Entrada = z.output<typeof esquemaEntrada>;
+
+/** RF-8: sin marca confirmada, un brief no genera y dice qué falta. */
+export const faltaMarca = (inq: Pick<Inquilino, 'nombre'>, estado: 'ausente' | 'sin_confirmar') =>
+  `Falta la marca de ${inq.nombre}: ${estado === 'ausente' ? 'todavía no tiene una' : 'está sin confirmar'}. Defínela en su página «Marca» y vuelve a entregar el brief.`;
 
 export interface NichoDelMapa { readonly slug: string; readonly nombre: string; readonly promesa: string; readonly titulo: string; readonly url: string }
 export interface Mapa {
@@ -156,8 +162,19 @@ class DepartamentoLanding implements Departamento {
     return { tipo: 'pregunta', fase: 'espera_mapa', pregunta: preguntaDeMapa(mapa), vistaPrevia: mapa, datos: { ...s.datos, entrada, mapa, marca } };
   }
 
+  /** El brief manda sobre el mapa: solo sus nichos, y la madre si la pidió. Sin marca confirmada, rechazo con lo que falta. */
+  private pasoDeBrief(s: Solicitud, inq: Inquilino, e: ReturnType<typeof resuelveMarca>, entrada: Entrada, nichos: readonly string[]): PasoDepartamento {
+    if (e.estado !== 'confirmada') return { tipo: 'rechazo', motivo: faltaMarca(inq, e.estado) };
+    this.o.expediente.guardaMarca(inq.slug, e.marca);
+    const etapas = etapasDe(entrada);
+    const propuesto = propuestaDeMapa(inq, etapas, huecosDe(entrada, etapas, this.perfilDe(inq)), entrada.madre !== false);
+    const mapa: Mapa = { ...propuesto, nichos: propuesto.nichos.filter((n) => nichos.includes(n.slug)) };
+    return { tipo: 'tareas', fase: 'en_trio', datos: { ...s.datos, entrada, mapa, marca: e.marca }, tareas: this.tareas(inq, e.marca, mapa, entrada) };
+  }
+
   private pasoDeMarca(s: Solicitud, inq: Inquilino, entrada: Entrada): PasoDepartamento {
     const e = resuelveMarca(inq.marca, this.o.expediente.leeMarca(inq.slug));
+    if (entrada.brief) return this.pasoDeBrief(s, inq, e, entrada, entrada.brief.nichos);
     if (e.estado === 'ausente') return { tipo: 'pregunta', fase: 'espera_marca', pregunta: PREGUNTA_MARCA, datos: { entrada } };
     if (e.estado === 'sin_confirmar') return { tipo: 'pregunta', fase: 'espera_si_marca', pregunta: preguntaDeConfirmacion(e.marca), vistaPrevia: vistaPrevia(e.marca), datos: { entrada, marca: e.marca } };
     this.o.expediente.guardaMarca(inq.slug, e.marca);

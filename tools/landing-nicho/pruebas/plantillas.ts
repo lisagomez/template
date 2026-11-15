@@ -14,7 +14,7 @@ import { almacenArchivo } from '../dist/almacen/index.js';
 import { creaEditor } from '../servicios/editor.ts';
 import { creaPlantillas } from '../servicios/plantillas.ts';
 import type { Revisor } from '../servicios/revision.ts';
-import { REPO, escenaDe, especificacion, inquilinos, juzga, marcaDe, temporal } from './_ayuda.ts';
+import { REPO, escenaDe, especificacion, inquilinos, juzga, marcaDe, temporal, laboratorio } from './_ayuda.ts';
 
 /** Cada clase de página de un negocio: la madre y cada nicho en cada etapa. */
 const clasesDe = (slug: string): { nicho: string | null; etapa: EtapaDePlantilla }[] => [
@@ -115,8 +115,8 @@ async function levanta(marcas: ReadonlySet<string> = new Set(inquilinos.keys()))
   const s: Server = createServer((req, res) => {
     const ruta = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
     void (async () => {
-      if (await plantillas.atiende(req, res, ruta)) return;
-      if (!(await editor.atiende(req, res, ruta))) { res.statusCode = 418; res.end(); }
+      if (await plantillas.atiende(req, res, ruta, laboratorio)) return;
+      if (!(await editor.atiende(req, res, ruta, laboratorio))) { res.statusCode = 418; res.end(); }
     })();
   });
   await new Promise<void>((ok) => { s.listen(0, '127.0.0.1', ok); });
@@ -145,7 +145,7 @@ test('la galería crea desde plantilla: el mismo pedido cae en la misma landing,
     assert.equal(v.aprobacion, null);
     const otra = await creada(await envia(`${g.base}/plantilla`, { ...pedido, pedido: randomUUID() }));
     assert.notEqual(otra.id, a.id);
-    const propias = await g.plantillas.propias();
+    const propias = await g.plantillas.propias([...inquilinos.keys()]);
     assert.deepEqual(propias.map((p) => p.origen), ['plantilla', 'plantilla']);
   } finally { await g.cierra(); }
 });
@@ -163,7 +163,7 @@ test('la galería no crea lo que no debe: forma inválida, negocio desconocido, 
     assert.equal(await estado({ ...bien, etapa: 'decide' }), 422);
     assert.equal(await estado({ ...bien, inquilino: 'faro-textil' }), 409);
     assert.equal((await fetch(`${g.base}/plantilla`)).status, 405);
-    assert.deepEqual(await g.plantillas.propias(), []);
+    assert.deepEqual(await g.plantillas.propias([...inquilinos.keys()]), []);
   } finally { await g.cierra(); }
 });
 
@@ -189,7 +189,7 @@ test('duplicar copia la versión actual tal cual, sin su aprobación y solo dent
     assert.equal((await envia(`${g.base}/faro-textil/${original.id}/copia`, { pedido: randomUUID() })).status, 404);
     assert.equal((await envia(`${g.base}/turno-25/${randomUUID()}/copia`, { pedido: randomUUID() })).status, 404);
     assert.equal((await envia(`${g.base}/turno-25/${original.id}/copia`, {})).status, 422);
-    const propias = await g.plantillas.propias();
+    const propias = await g.plantillas.propias([...inquilinos.keys()]);
     assert.deepEqual(propias.map((p) => [p.origen, p.titulo, p.aprobada]), [['copia', 'Copia de Original', false]]);
   } finally { await g.cierra(); }
 });

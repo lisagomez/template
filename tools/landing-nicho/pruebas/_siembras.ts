@@ -75,6 +75,14 @@ export const SIEMBRAS: readonly Siembra[] = [
   { regla: 'formulario_con_aviso', que: 'la casilla del aviso sin `required`', base: CASA, aplica(e) { cambia(html(e), (t) => t.replace('value="si" required>', 'value="si">')); } },
   { regla: 'sin_patrones_oscuros', que: 'la casilla del aviso premarcada', base: CASA, aplica(e) { cambia(html(e), (t) => t.replace('value="si" required>', 'value="si" required checked>')); } },
   { regla: 'campos_minimos', que: 'un campo con el nombre de la trampa, a la vista', base: CASA, aplica(e) { cambia(html(e), (t) => t.replace(' tabindex="-1" autocomplete="off">', ' autocomplete="off">')); } },
+  // CDC del 2026-11-12 (Plano, fase 3): lo que la marca no usa, en cualquier texto, con sus variantes y con la lista de su ficha.
+  { regla: 'lo_prohibido', que: '«transformación digital» de Turno 25 en el título de la página', base: CASA, aplica(e) { cambia(html(e), (t) => t.replace('<title>', '<title>Transformación digital · ')); } },
+  { regla: 'lo_prohibido', que: '«Solución», variante de «soluciones», en un texto fijo que el filtro de lo libre no mira', base: CASA, aplica(e) { enCuerpo(e, '<p>Una solución a la medida</p>'); declara(e, 'fijo', 'Una solución a la medida'); } },
+  { regla: 'lo_prohibido', que: 'una frase que Nogal y Sal agregó en su ficha, en plural', base: NOGAL, aplica(e) {
+    enCuerpo(e, '<p>Pide los menús del día</p>'); declara(e, 'fijo', 'Pide los menús del día');
+    const n = inquilinos.get('nogal-y-sal')!;
+    return conInquilino('nogal-y-sal', { voz: { ...n.voz, nuncaUsa: [...n.voz.nuncaUsa, 'menú del día'] } });
+  } },
   { regla: 'sin_rastreadores', que: 'un rastreador de terceros', base: CASA, aplica(e) { enCabeza(e, '<script async src="https://www.googletagmanager.com/gtag/js?id=G-X"></script>'); } },
   { regla: 'sin_rastreadores', que: 'una petición fuera del paquete, vista en el navegador', base: CASA, aplica: (e) => conMedicion(e, () => ({ externas: ['https://pixel.invalid/p.gif'] })) },
   { regla: 'sin_datos_personales', que: 'un correo de una persona en la página', base: CASA, aplica(e) { enCuerpo(e, '<p>ana.perez@correo.mx</p>'); declara(e, 'negocio', 'ana.perez@correo.mx'); } },

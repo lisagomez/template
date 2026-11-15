@@ -12,5 +12,7 @@ export * from './redactor/filtro.js';
 export * from './redactor/redactor.js';
 export * from './render/paquete.js';
 export { pagina, relativa, esc, htmlDeSeccion } from './render/html.js';
-export { GRIS_BOTON, botonSobreOscuro, hojaDeEstilo, textoDeBoton } from './render/css.js';
+export { archivoDeImagen, imagenesDe, procedenciaDeImagenes, type ImagenEnPagina } from './render/imagenes.js';
+export { GRIS_BOTON, botonSobreOscuro, cssDeEspacios, hojaDeEstilo, textoDeBoton } from './render/css.js';
 export * from './chequeos/index.js';
+export * from './plano/brief.js';

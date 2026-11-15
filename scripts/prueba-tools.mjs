@@ -88,7 +88,9 @@ for (const nombre of herramientas) {
     const detalle = falladas === null ? 'salida sin conteo' : `${falladas} falladas de ${(pasadas ?? 0) + falladas}`;
     resultados.push({ nombre, estado: 'fallo', detalle });
     console.log(rojo(`  ✗ ${detalle}`));
-    console.log(salida.split('\n').filter((l) => /^✖|AssertionError|Error:/.test(l)).slice(0, 12).join('\n'));
+    // Sin terminal, `node --test` escribe TAP: la prueba que falló es `not ok N - nombre`, con su `error:` debajo.
+    // Filtrar solo `✖`/`Error:` al principio de la línea no mostraba nada (2026-11-13, tools/dictado).
+    console.log(salida.split('\n').filter((l) => /^\s*not ok |^\s*error: |^✖|AssertionError|Error:/.test(l)).slice(0, 12).join('\n'));
   }
 }
 

@@ -5,12 +5,13 @@ import {
   camposMinimos, contrasteAa, cspPresente, ctaEnPrimeraPantalla, formularioConAviso, marcaConfirmada, paginaPedida, promesaDelAnuncio, reglasDurasDeMarca,
   sinDatosPersonales, sinHuellasAjenas, sinInyeccion, sinRastreadores, unaAccionPrincipal,
 } from './forma.js';
+import { loProhibido } from './prohibido.js';
 import { claimsAprobados, libresSinPromesa, precioConfirmado, pruebaConFuente, sinCifrasDeEjemplo, sinPatronesOscuros, textosConProcedencia } from './promesas.js';
 
 export const CHEQUEOS: Readonly<Record<string, Chequeo>> = {
   claims_aprobados: claimsAprobados, textos_con_procedencia: textosConProcedencia, libres_sin_promesa: libresSinPromesa,
   precio_confirmado: precioConfirmado, prueba_con_fuente: pruebaConFuente, sin_cifras_de_ejemplo: sinCifrasDeEjemplo, sin_patrones_oscuros: sinPatronesOscuros,
-  marca_confirmada: marcaConfirmada, reglas_duras_de_marca: reglasDurasDeMarca, contraste_aa: contrasteAa, sin_huellas_ajenas: sinHuellasAjenas,
+  marca_confirmada: marcaConfirmada, reglas_duras_de_marca: reglasDurasDeMarca, lo_prohibido: loProhibido, contraste_aa: contrasteAa, sin_huellas_ajenas: sinHuellasAjenas,
   una_accion_principal: unaAccionPrincipal, cta_en_primera_pantalla: ctaEnPrimeraPantalla, promesa_del_anuncio: promesaDelAnuncio, pagina_pedida: paginaPedida,
   formulario_con_aviso: formularioConAviso, campos_minimos: camposMinimos, sin_rastreadores: sinRastreadores, sin_datos_personales: sinDatosPersonales,
   sin_inyeccion: sinInyeccion, csp_presente: cspPresente, presupuesto_de_peso: presupuestoDePeso, movil_sin_desborde: movilSinDesborde,
@@ -26,4 +27,5 @@ export const INFIRMABLES = [
 export const EXIGIDAS = { landing: INFIRMABLES };
 
 export * from './lector.js';
+export { formas, vetadasEn } from './prohibido.js';
 export { PRESUPUESTO } from './calidad.js';

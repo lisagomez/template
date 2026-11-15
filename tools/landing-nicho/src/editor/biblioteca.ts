@@ -8,6 +8,7 @@ import { esquemaBloque, type Bloque, type Claim } from '../contratos.js';
 import { POR_CONFIRMAR, claimsDe } from '../generador.js';
 import { quitaVocabulario, revisaLibre, type Violacion } from '../redactor/filtro.js';
 import { anota, anotaPromesa, anotaRespaldo, falla, porConfirmar, type Contexto, type Fallo } from './contenido.js';
+import { revisaImagenesDe, type ContextoImagenes } from './imagenes.js';
 import { ranurasDe, type Ranura } from './ranuras.js';
 
 /** Lo que se guarda en la biblioteca. La primera pantalla y el cierre son de cada página, y el índice y el precio salen del negocio. */
@@ -63,7 +64,7 @@ function revisaEtiquetas(ctx: Contexto, b: Bloque): Fallo | null {
 }
 
 /** Inserta un bloque (de la biblioteca o de donde venga) en `posicion`, revisado entero contra esta página. */
-export function insertaBloque(ctx: Contexto & { autor: string }, posicion: number, entrada: unknown): ConViolaciones | null {
+export function insertaBloque(ctx: Contexto & { autor: string; imagenes?: ContextoImagenes }, posicion: number, entrada: unknown): ConViolaciones | null {
   const v = esquemaBloque.safeParse(entrada);
   if (!v.success) return falla(`el bloque no tiene la forma esperada: ${v.error.issues[0]?.path.join('.') ?? ''} ${v.error.issues[0]?.message ?? ''}`);
   const b = v.data;
@@ -77,5 +78,5 @@ export function insertaBloque(ctx: Contexto & { autor: string }, posicion: numbe
     if (f) return f;
   }
   if (b.tipo === 'respaldo' && b.items.some((x) => !x.respaldo)) return falla('el bloque de respaldo solo lleva promesas con un respaldo que enseñar');
-  return revisaEtiquetas(ctx, b);
+  return revisaImagenesDe(ctx, b) ?? revisaEtiquetas(ctx, b);
 }

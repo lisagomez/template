@@ -6293,3 +6293,395 @@ cambia entre periodos; la trayectoria lleva errores por herramienta; y **dos apr
   - capa B ☑ (la corre el laboratorio en una terminal aparte, o «capa A basta»);
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-12
+
+### 2026-11-12 — landing-nicho: el chequeo `lo_prohibido` busca lo que la marca no usa en toda la página, con la lista de su ficha — radio: herramienta (una regla nueva del Supervisor de `tools/landing-nicho`, rama `landing/plano-spec`), sin modelo, prompt, skill ni `gates.json`
+
+- **Cambio** (rama `landing/plano-spec`, desde `main` `c02a210`):
+  1. **`tools/landing-nicho/src/chequeos/prohibido.ts`** (nuevo): `lo_prohibido` busca cada entrada de lo que la marca
+     no usa en todo texto que lee una persona o un buscador: los visibles, el título, la descripción y los textos
+     alternativos. Compara sin mayúsculas, sin acentos, sin plural y, en palabras de más de cinco letras, sin la vocal de
+     género; palabra por palabra y en orden. El hallazgo dice qué encontró y dónde: «"soluciones", que Turno 25 no usa,
+     en "Una solución a la medida"».
+  2. **La lista** es `voz.nuncaUsa` del corpus más lo que agrega la **ficha** del negocio, que edita una persona del
+     negocio (pantalla «Marca»; `lp_ficha`, migración `20261112300000_lp_plano_ficha.sql`). La del corpus no se quita
+     desde la ficha. La ficha llega al Supervisor del editor y al de la publicación (`servicios/marca.ts`,
+     `revisorConFicha`): antes de cada revisión se lee y el negocio que ve el Supervisor lleva las dos listas.
+  3. **`tools/landing-nicho/reglas/landing.json`**: la regla `lo_prohibido`, después de `reglas_duras_de_marca`, con la
+     familia «Marca». **No es infirmable**: protege al negocio, que es quien firma. Las reglas pasan de 28 a 29 (28 de
+     código y `tono_de_marca`, inactiva), y su huella cambia con ellas.
+  4. **`src/chequeos/index.ts`**: la registra y exporta `vetadasEn` y `formas`.
+  5. **Tres siembras nuevas** en `pruebas/_siembras.ts` (abajo).
+- **Por qué**: la spec 016 (RF-33) pide que un borrador con algo de lo prohibido de la marca se rechace diciendo qué se
+  encontró. Hoy ningún chequeo lee `prohibido`, y `voz.nuncaUsa` solo se busca en los textos **libres**
+  (`libres_sin_promesa`): una promesa, un texto fijo o el título podían decir «soluciones» en Turno 25 y pasar.
+- **Lo que este chequeo NO juzga**: las entradas de `prohibido` del corpus son **categorías**, no palabras («Clientes,
+  logos, casos de éxito o testimonios», «Resultados de tratamiento, fotos de antes y después», «Cualquier cifra de
+  resultado…»). Un chequeo sin modelo no puede juzgarlas; siguen como guía del generador y las cubren en parte sus reglas
+  (`prueba_con_fuente`, `sin_cifras_de_ejemplo`) y la persona que aprueba. Las imágenes («imágenes que no quiere ver») las
+  verá la fase 5, cuando haya imágenes del cliente.
+- **Demostrado** (2026-11-12, en el worktree):
+  - **Siembras**, cada una en rojo en `lo_prohibido`:
+    - «transformación digital» de Turno 25 en el `<title>` de la página;
+    - «Una solución a la medida» (variante de «soluciones») en un texto **fijo**, que el filtro de lo libre no mira;
+    - «Pide los menús del día» con «menú del día» agregado en la ficha de Nogal y Sal (plural y lista de la ficha).
+  - **Las 60 siembras** de la suite, en rojo cada una en su regla, y los cinco controles sin sembrar (tres de Turno 25,
+    Faro Textil y Nogal y Sal) pasan los 28 chequeos de código.
+  - **Variantes y falsos positivos** (`pruebas/marca.ts`): «soluciones» caza «solución» y «SOLUCIÓN»; «disruptivo» caza
+    «disruptivas»; «cliente» caza «clientes»; «potencia» **no** caza «potenciar»; «de punta» **no** caza «al punto»;
+    «soluciones» **no** caza «resoluciones»; «experiencia gastronómica» no caza «la experiencia y lo gastronómico».
+  - **Las páginas que ya existen no cambian de veredicto**: `evidencia/lo-prohibido-paginas.ts` sobre los datos del
+    laboratorio (worktree `landing-nicho`): **102 páginas** (69 del trío con texto de modelo y 33 revisadas desde el
+    editor), **0** con un hallazgo de `lo_prohibido`.
+  - **De punta a punta** (`pruebas/ficha.ts`): una página aprobada por el Supervisor; se agrega una palabra de su título
+    en la ficha; la siguiente revisión la rechaza con `lo_prohibido` y la evidencia nombra la palabra.
+  - La suite de `tools/landing-nicho` y `npm run validate` completo: ver «Gate aplicado».
+- **Lo que cuesta o queda abierto**:
+  - **Falsos positivos posibles**: quitar la vocal de género junta palabras que solo difieren en ella («puntos» y
+    «puntas» comparten «punt»). Por eso solo se quita en palabras de más de cinco letras. Un hallazgo así lo ve la persona
+    en la revisión, con la palabra a la vista, y se corrige la página o la ficha.
+  - **El trío genera con la lista del corpus**: corre en otros procesos y no lee la ficha. Lo que agregó la ficha lo
+    caza la revisión del editor antes de aprobar, y la de la publicación.
+  - Un hallazgo repetido: una palabra del corpus en un texto **libre** la reportan `libres_sin_promesa` y `lo_prohibido`.
+- **Salida del perímetro (C4)**: ninguna. No cambia qué datos salen ni adónde; la ficha no lleva datos personales.
+- **Lo que decide el laboratorio al firmar**: si el Supervisor gana esta regla, con lo literal como alcance (las
+  categorías quedan fuera) y la ficha como fuente de la lista. Sin la firma se revierten la regla, el chequeo y sus
+  siembras; la ficha y su pantalla pueden quedarse, pero nada las juzgaría.
+- **Gate aplicado**:
+  - diff revisado ☑ (en el chat, antes de pedir la firma: el núcleo del chequeo, la línea del archivo de reglas, el
+    registro y las tres siembras);
+  - regresión: la suite de `tools/landing-nicho` ☑, con las tres siembras nuevas en rojo y las 102 páginas del
+    laboratorio sin cambio de veredicto; `npm run validate` completo ☑ — 37/37 gates activos en verde, 2 912 pruebas, sobre `ae7015f`;
+  - capa B no aplica: sin modelo, prompt ni skill;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-12
+
+### 2026-11-13 — Plano: el video de un encargo en ocho estaciones, el Supervisor de video, dos clases de ruteo con sus prompts inactivos y la voz y el transcriptor locales — radio: herramientas (`tools/plano-video` y el servicio de videos de `tools/landing-nicho`, rama `landing/plano-spec`), un juego de reglas nuevo del Supervisor, routing (C8: dos clases nuevas) y dos modelos locales fijados por huella; sin `gates.json` ni skill
+
+- **Cambio** (rama `landing/plano-spec`, fase 7 del PRP-015):
+  1. **Las estaciones del video** (`tools/plano-video/src/estaciones/`), sobre la lámina «De un encargo a un video, ocho
+     estaciones» que eligió el laboratorio el 2026-11-13:
+     - **quien reparte** (`departamentoVideo`): deja en su expediente la verdad de la versión aprobada (sus hechos, sus
+       textos, la huella del logo, lo que la marca no usa) y crea la tarea; no escribe nada;
+     - **un agente por video** (`motorVideo`), en su carpeta por tarea e intento: hechos, guion, crítico fresco, voz
+       verificada, láminas, render en 9:16 y 16:9, hojas de cuadros, cola de entrega y miniatura;
+     - el **trío del video en un proceso** (`trioDeVideo`): Orquestador, Ejecutor y Supervisor, como el trío de landings.
+  2. **El Supervisor de video** (`tools/plano-video/reglas/video.json`, juego de reglas nuevo, 10 reglas; las siete
+     primeras infirmables):
+     - `video_formato`: 9:16 y 16:9 a 30 cuadros por segundo, 30 s o menos (RF-71) y una sola pista, la voz (RF-72);
+     - `video_respaldo`: cada frase se apoya en un hecho de la versión o del brief, y nada de lo que la marca no usa
+       (RF-75, RF-33);
+     - `video_textos_de_la_version`: en pantalla, solo textos de la versión aprobada;
+     - `video_logo`: el logo, si va, byte por byte (RF-55);
+     - `video_borrador`: el borrador lleva su marca (RF-46);
+     - `video_voz_dice_el_guion`: oída desde el video, cada escena dice su frase (RF-78);
+     - `video_destellos`: tres destellos por segundo como máximo, por región (RF-57, WCAG 2.2 criterio 2.3.1);
+     - `video_texto_quieto`: cada texto queda quieto al menos 1 s;
+     - `video_voz_en_su_cuadro`: cada frase empieza a menos de 0,35 s del corte de su escena (RF-56);
+     - `video_cola`: título, descripción y miniatura para quien lo sube (RF-84).
+
+     Cada chequeo lee la verdad del expediente, no lo que el paquete dice de sí mismo; vuelve a medir el video con
+     FFmpeg y a oírlo con el transcriptor. Sin expediente o sin video, el chequeo no es ejecutable y nunca cuenta como
+     pasado.
+  3. **El guionista y el crítico de modelo** (`src/estaciones/modelo.ts`, prompts en `promptsGuion` y `promptsCritica`)
+     y **dos clases de ruteo** en `.claude/routing-modelos.json`: `guion-de-video` (nivel **capaz**, como
+     `redaccion-de-marketing`) y `critica-de-guion` (nivel **razonamiento**: quien juzga no es más débil que quien
+     escribe). El crítico **no ve** el tratamiento ni las rondas anteriores, solo los hechos y las frases; un «aprobado»
+     con objeciones cuenta como rechazo; tres rondas y luego una persona. **No corren en ningún proceso**: la galería no
+     tiene la llave del modelo y usa el guion de plantilla (la voz lee lo que la página ya dice) y el crítico por reglas.
+  4. **La voz y el transcriptor locales** (`tools/plano-video/voz.json`, bajados con `npm run voz`): `sherpa-onnx-node`
+     1.13.8, la voz Piper es_MX «claude» high y el transcriptor Parakeet TDT 0.6B v3 int8, por huella. **El release de
+     sherpa-onnx reemplazó el archivo del transcriptor el 2026-11-07** con el mismo nombre (otra huella, 465 MB en vez de
+     640): se fijó el digest que publica GitHub para el archivo actual. La huella que fija el dictado ya no baja.
+  5. **Los umbrales**, que deciden qué pasa:
+     - «la voz dice el guion»: ninguna cifra distinta y, del resto, a lo más una palabra de cada diez (una palabra
+       cambiada en una frase de diez o más pasa; una cifra cambiada, nunca);
+     - tardanza de la voz, 0,35 s; texto quieto, 1 s; destellos, 3 por segundo;
+     - el final sin marca contra el borrador revisado, PSNR por cuadro fuera de la franja de 50 dB o más (el umbral de
+       la fase 6).
+- **Por qué**: la spec 016 pide el video con voz en ocho estaciones (RF-71 a RF-85, decididos el 2026-11-13), juzgado
+  por un Supervisor antes de mostrarlo (RF-50), sin destellos (RF-57) y con cada frase respaldada (RF-75).
+- **Demostrado** (2026-11-13, en el worktree):
+  - `tools/plano-video`, 28 de 28 pruebas: el respaldo con seis siembras (hecho inexistente, pantalla sin citar, cifra,
+    garantía, superlativo, lo prohibido); guion ↔ crítico (se corrige con las objeciones, tres rondas, el crítico no ve
+    el tratamiento); la voz con un motor falso; el detector de destellos con series de valor conocido; las reglas que
+    cargan con sus exigidas; y una siembra por cada regla que se juzga sin video.
+  - `evidencia/voz-navegador.ts`, 13 de 13: con la voz y el transcriptor de verdad, las frases verificadas al primer
+    intento, una cifra cambiada que no pasa, cada escena del MP4 dice su frase, cada frase a 40-50 ms del corte, y el
+    mismo video (316 cuadros y el mismo sonido) con la voz guardada.
+  - `evidencia/trio-navegador.ts`, 17 de 17: de punta a punta sobre Turno 25, el Supervisor aprueba con las diez reglas
+    en verde (67 s), una persona aprueba la huella exacta y un byte cambiado la revoca; sobre copias del video real caen
+    una frase que la voz no dice, la voz corrida 0,6 s, cuatro destellos por segundo y un formato que falta; dos
+    destellos por segundo pasan.
+  - `tools/landing-nicho`, 295 de 295: la migración de videos con seis siembras y la galería (pedir, recoger, aprobar,
+    desactualizado, POR CONFIRMAR, final distinto del borrador).
+- **Lo que cuesta o queda abierto**:
+  - **Los prompts no se han probado con un modelo.** Quedan inactivos hasta su capa B (un golden de guiones con y sin
+    respaldo y de críticas), que corre el laboratorio cuando el guionista de modelo tenga su proceso con la llave.
+  - **El detector de destellos es un tamiz**, no una certificación: gris de FFmpeg linealizado y cuartos de la imagen
+    como área. Lo calibran clips sintéticos (4 por segundo caen, 2 pasan).
+  - **La voz Piper**: su ficha dice apache-2.0; se confirma su uso comercial antes de un cliente real (duda abierta de
+    la spec). No sale idéntica dos veces: lo repetible es la pista guardada.
+  - **Zona segura de las redes**: no hay regla todavía; las láminas dejan márgenes por construcción.
+- **Salida del perímetro (C4)**: ninguna. La voz, el transcriptor y el render corren en la máquina sin red; la galería
+  no llama a ningún modelo. Los servicios externos (ElevenLabs, HeyGen, el generador de imágenes) son la fase 7b, con su
+  propio C4 y su AISIA.
+- **Lo que decidió el laboratorio al firmar** (las cuatro recomendaciones del agente, tal cual):
+  1. las diez reglas, con las siete infirmables;
+  2. los umbrales de arriba; se ajustan con lo que midan los videos reales, revisando este CDC;
+  3. el transcriptor re-fijado (la huella nueva de Parakeet) y la voz Piper, con su licencia confirmada antes de un
+     cliente real;
+  4. las clases `guion-de-video` (capaz) y `critica-de-guion` (razonamiento), con los prompts inactivos hasta su capa B.
+- **Gate aplicado**:
+  - diff revisado ☑ (en el chat, en palabras, antes de pedir la firma: las estaciones, las diez reglas, los umbrales, la
+    voz y el transcriptor fijados, y las dos clases de ruteo);
+  - regresión ☑: las suites de `tools/plano-video` (28/28) y `tools/landing-nicho` (295/295), y `npm run validate`
+    completo por partes sobre `c50f28e` — 37/37 gates activos en verde; `prueba:tools`, 24 suites y 2 965 pruebas
+    (soporte-sap sola y las demás en dos tramos: la corrida entera la detiene la máquina por memoria);
+  - capa B no corrida por el agente: «capa A basta», con los prompts del guionista y del crítico inactivos hasta su
+    capa B;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta con los prompts inactivos, 2026-11-13
+
+### 2026-11-13 — Plano: lo que el video les manda a los servicios externos (ElevenLabs, OpenAI y HeyGen) y dos reglas del Supervisor de video — radio: herramientas (`tools/plano-video/src/externos/` y `estaciones/externos.ts`, el proceso de medios y el servicio de la galería en `tools/landing-nicho`, rama `landing/plano-spec`), el juego de reglas del Supervisor de video (versión 2, de 10 a 12 reglas), una indicación nueva que sale a un modelo de terceros y tres modelos de terceros fijados; sin `gates.json` ni skill
+
+- **Cambio** (rama `landing/plano-spec`, fase 7b del PRP-015):
+  1. **La puerta de los servicios externos** (`src/externos/puerta.ts`), en el proceso de medios, el único con las
+     llaves: encendido para ese negocio → tamiz de lo que sale (`sale.ts`: ni correo, ni 8 dígitos seguidos, ni
+     dirección web) → caché por huella y por negocio → tope del mes → llamada → bitácora sin contenido ni llave.
+  2. **Lo que sale a cada servicio**, armado en código:
+     - a ElevenLabs, el texto de una frase del guion (`{ text, model_id, voice_settings }`), toma por toma;
+     - a OpenAI, **una indicación nueva** (`indicacionDeImagen`): «Fotografía para el video de <marca>, un negocio
+       real. Lo que la imagen tiene que evocar, dicho por su página: «<hechos que cita la frase>». Luz natural y colores
+       que acompañen a <acento> y <fondo>. Sin texto, sin letras, sin números, sin logotipos y sin personas
+       reconocibles; nada que prometa un resultado.» Solo si el negocio no tiene fotos;
+     - a HeyGen, la voz del video ya grabada y verificada, y el avatar elegido.
+  3. **Lo que vuelve se verifica**: la voz con el transcriptor local, como la local (si no dice el guion tras sus tomas,
+     todo el video con la local); la imagen y el avatar, por su huella.
+  4. **Dos reglas nuevas del Supervisor de video**, las dos infirmables (`reglas/video.json` versión 2, 12 reglas):
+     - `video_imagenes`: cada imagen es una foto del negocio (su huella está en el expediente) o la que generó un
+       servicio que el negocio encendió, confirmada con el proceso de medios y rehecha a WebP por su lado;
+     - `video_avatar`: el avatar, si va, es el que devolvió HeyGen para este negocio, confirmado con el proceso de
+       medios, y va mudo.
+
+     El expediente de quien reparte suma las huellas de las fotos del negocio.
+  5. **Tres modelos de terceros fijados** en `tools/plano-video/externos.json`: `eleven_multilingual_v2` (PCM a 24 kHz),
+     `gpt-image-1` en calidad media y la API v2 de HeyGen; con sus precios **declarados, no medidos**, y los topes de la
+     configuración (5, 5 y 10 USD al mes por negocio).
+- **Por qué**: RF-79 a RF-83 y RF-86 a RF-89 (decididos el 2026-11-13): con el permiso de cada cliente, la voz, la imagen
+  o el avatar pueden venir de un servicio externo; sale solo el guion o la indicación; lo que vuelve se guarda por
+  huella; tope por cliente. El Supervisor tiene que poder juzgar lo que antes no existía: una imagen que no es del
+  negocio y un video dentro del video.
+- **Demostrado** (2026-11-13, en el worktree; ninguna llamada a un servicio real):
+  - `tools/plano-video`, 47 de 47: la puerta contra un proveedor simulado con testigo (apagado no sale nada; solo el
+    texto de la frase; caché por negocio; tamiz; tope y aviso; HeyGen no baja de un dominio ajeno; un fallo no deja ver
+    la llave), seis siembras sobre la puerta; el agente con voz externa, con su vuelta a la local; la imagen generada
+    con su regla y sus siembras; el avatar: compilación, revisión del proyecto y su regla con cinco siembras.
+  - `evidencia/avatar-navegador.ts`, 11 de 11, y `evidencia/trio-externos-navegador.ts`, 7 de 7: el trío de verdad con
+    los tres servicios simulados en la máquina; el Supervisor aprueba con las doce reglas; a «ElevenLabs» salen solo
+    frases del guion; a «OpenAI», una indicación sin datos personales; una sola pista; el mismo encargo otra vez no
+    llama a ningún servicio.
+  - `tools/landing-nicho`, 302 de 302: quién enciende, apaga y fija el tope (archivo, galería y base con siete
+    siembras); el proceso de medios arranca con las llaves que se le dan y nada más.
+- **Lo que cuesta o queda abierto**:
+  - **Ningún adaptador se ha probado contra el servicio real**: las formas de pedido y respuesta salen de su
+    documentación pública y del adaptador del dictado (ElevenLabs). La primera llamada real es la prueba; si la forma
+    no coincide, falla cerrado y el video va con lo local.
+  - **La indicación de la imagen no se ha probado con el modelo**: puede no obedecer «sin texto» o «sin personas
+    reconocibles». La ve una persona antes de aprobar.
+  - **El Supervisor no ve qué muestra la imagen ni el avatar**: solo que son los que se pidieron y sus destellos.
+  - **Un clip de alguien del cliente** (subido por el negocio, sin HeyGen) queda fuera: pide su propio C3 de subida de
+    video.
+- **Salida del perímetro (C4)**: **sí**, servicio por servicio, en la AISIA de los servicios externos
+  (`docs/goals/plano-aisia-servicios-externos.md`, firmada el mismo día), con el C3 del proceso de medios
+  (`docs/goals/plano-c3-servicios-externos.md`) y la revisión 2 del C3 del render.
+- **Lo que decidió el laboratorio al firmar** (las cuatro recomendaciones del agente, tal cual):
+  1. las dos reglas nuevas, infirmables;
+  2. la indicación de la imagen tal cual; se ajusta con lo que muestren las primeras imágenes reales, revisando este
+     CDC;
+  3. el tamiz de lo que sale tal cual, aunque detenga el teléfono del propio negocio (entonces esa estación va con lo
+     local);
+  4. los modelos fijados y sus precios declarados, para el laboratorio; el costo real se mide con las primeras llamadas.
+- **Gate aplicado**:
+  - diff revisado ☑ (en el chat, en palabras, antes de pedir la firma: quién enciende, la puerta, lo que sale a cada
+    servicio, lo que vuelve y cómo se verifica, las dos reglas, los modelos y los topes);
+  - regresión ☑: las suites de `tools/plano-video` (47/47) y `tools/landing-nicho` (302/302), y `npm run validate`
+    completo por partes sobre `89072ef` — 37/37 gates activos en verde; `prueba:tools`, 24 suites y 2 991 pruebas;
+  - capa B no corrida por el agente: «capa A basta» con los servicios apagados hasta encenderlos en el laboratorio; la
+    indicación de la imagen la juzga el laboratorio con las primeras imágenes reales;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta con los servicios apagados, 2026-11-13
+
+### 2026-11-14 — Plano: en «la voz dice el guion», un número dicho con palabra cuenta como su cifra — radio: herramientas (`tools/plano-video/src/voz.ts`, `comparaConGuion`, rama `landing/plano-spec`), cómo juzgan la estación de la voz y la regla infirmable `video_voz_dice_el_guion` del Supervisor de video; sin prompts, modelos, ruteo, skill ni `gates.json`
+
+- **Cambio** (commit `6ec9a62`): antes de comparar, los números que se dicen con **una sola palabra** se leen como su
+  cifra, en el guion y en lo que oyó el transcriptor: de «cero» a «veintinueve» (con «un», «uno», «una», «veintiún»),
+  las decenas de «treinta» a «noventa», «cien» y «mil». Lo demás no cambia: ninguna cifra distinta y, del resto, a lo
+  más una palabra de cada diez.
+- **Por qué**: visto el 2026-11-13 al validar el aviso de contenido sintético. El transcriptor oyó «Agenda **un**
+  diagnóstico» en la toma y «Agenda **1** diagnóstico» en el video; la regla contaba «1» contra «un» como cifra
+  distinta, que no se tolera nunca:
+  - con la voz local, el video se rechazó una vez y pasó al regrabar (otra toma, otro audio);
+  - con la voz de un servicio, **guardada por huella** (RF-82), los tres intentos repiten el mismo audio, fallan igual y
+    el video se escala a una persona sin nada mal en él.
+
+  De paso cierra un hueco en sentido contrario: «dos» por «tres» eran dos palabras y, en una frase de diez o más, se
+  toleraban como una palabra cambiada. Ahora son una cifra distinta y no pasan.
+- **Demostrado** (2026-11-13, en el worktree):
+  - `tools/plano-video`, 49 de 49, con una prueba nueva: «un» y «1» de los dos lados; «veinte» y «20»; «veintiún» y
+    «21»; «dos» por «tres» en una frase de doce palabras ya no pasa; «treinta y cinco» contra «35» no pasa (falla
+    cerrado).
+  - Los dos videos rechazados por eso (uno con la voz local y otro con los tres servicios simulados), juzgados otra vez:
+    `video_voz_dice_el_guion` pasa en los dos.
+  - `evidencia/trio-navegador.ts` (todo en verde, aprobado al primer intento) y `evidencia/trio-externos-navegador.ts`
+    (8 de 8, aprobado al primer intento).
+- **Lo que cuesta o queda abierto**:
+  - **Un número de varias palabras no se junta**: si el guion dice «treinta y cinco» y el transcriptor escribe «35», no
+    pasa. Falla cerrado, como antes; el guion de plantilla copia los textos de la página, que suelen traer la cifra.
+  - «Un» y «una» son también artículos: leerlos como «1» de los dos lados no cambia nada cuando las dos frases dicen lo
+    mismo; solo se nota si el transcriptor los cambia por otra cifra, y entonces no debe pasar.
+- **Salida del perímetro (C4)**: ninguna; la comparación corre en la máquina.
+- **Lo que decidió el laboratorio al firmar**: leer así los números dichos con una palabra, en la estación de la voz y
+  en la regla del Supervisor, tal cual (la recomendación del agente).
+- **Gate aplicado**:
+  - diff revisado ☑ (en el chat, en palabras, antes de pedir la firma: el fallo con «un» y «1», por qué se escalaba con
+    la voz guardada, el arreglo de los dos lados y el hueco de «dos» por «tres» que cierra);
+  - regresión ☑: la suite de `tools/plano-video` (49/49), las dos evidencias de punta a punta y `npm run validate`
+    completo por partes sobre `6ec9a62` — 37/37 gates activos en verde; `prueba:tools`, 24 suites y 2 993 pruebas;
+  - capa B: no aplica (sin prompt ni modelo); «capa A basta»;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-14
+
+### 2026-11-14 — Plano: agentes por MCP y por el CLI `plano`, con la credencial de un negocio, una lista cerrada y bitácora — radio: una superficie nueva para agentes de fuera (`tools/plano-mcp`: servidor MCP por stdio y CLI, doce herramientas con sus descripciones, que lee el modelo del agente), la entrada de agentes en la app y la galería (`servicios/entrada-agente.ts`) y una migración (`20261114100000_lp_plano_agentes.sql`, rol `lp_agente`), rama `landing/plano-spec`; sin prompts, modelos ni ruteo del trío, sin skill ni `gates.json`
+
+- **Cambio** (commits `12bf0ee` y `6ad03b2`):
+  1. **La credencial** (decisión del laboratorio del 2026-11-14): la da solo el laboratorio, para un negocio, en «Personas
+     y permisos» (sección «Agentes»); el secreto se ve una vez y se guarda su huella; la revoca el laboratorio o alguien del
+     negocio con permiso de aprobar; el negocio ve la bitácora de cada agente.
+  2. **La entrada**: el agente llama a las rutas de la app con `Authorization: Bearer plano_ag_…`. El proxy la deja pasar
+     sin sesión solo con esa forma y solo en `/api/landing-pages`; la app firma su huella para la galería; la galería la
+     busca, la limita a su negocio y a la lista cerrada, y anota cada petición con su resultado.
+  3. **La lista cerrada** (`servicios/entrada-agente.ts`): abiertas, `lista`, `genera`, `lee-pedido`, `contesta`, `lee`,
+     `ajusta`, `pide-reescritura`, `lee-lienzo`, `compara`, `comenta`, `pide-revision`, `lee-videos`, `pide-video`,
+     `lee-fotos`, `lee-foto` y `lee-marca`. Cerradas con su nombre: `aprueba`, `aprueba-video`, `entrega-video` (cualquier
+     archivo de un video, también el borrador), `publica`, `ve-contactos`, `credenciales`, `permisos`, `servicios`,
+     `sube-foto`, `marca`, `cierra-comentario`, `guarda-seccion` y `duplica`; lo que no conoce, `otra`.
+  4. **Lo que hace un agente lleva su nombre** (RF-17): la versión que ajusta lleva el nombre de su credencial en `agente`
+     (el autor es la credencial, `agente:<id>`), y su comentario también.
+  5. **`tools/plano-mcp`**: doce herramientas (`plano_paginas`, `plano_genera`, `plano_pedido`, `plano_contesta`,
+     `plano_pagina`, `plano_ajusta`, `plano_reescribe`, `plano_compara`, `plano_comenta`, `plano_revisa`,
+     `plano_pide_video`, `plano_videos`), las mismas como comandos del CLI. Cada entrada se valida con zod y el servidor
+     anuncia ese mismo esquema; lo que vuelve se resume, sin las direcciones internas de la galería. Las instrucciones del
+     servidor y las descripciones dicen que un agente propone y que aprobar, publicar y descargar un video lo hace una
+     persona.
+- **Por qué**: RF-58 a RF-63 y RF-65 (H9: «Como laboratorio quiero que un agente opere Plano por MCP o CLI con las
+  mismas reglas que la pantalla»), y la decisión 1 del PRP-015: un solo camino para personas y agentes, con los
+  permisos, el Supervisor y los topes aplicados en Plano y no en cada cliente.
+- **Demostrado** (2026-11-14, en el worktree):
+  - `tools/landing-nicho`, 311 de 311: el escenario de las credenciales igual en archivo y en la base; la migración con sus
+    garantías y diez siembras; la firma del agente (un minuto, su método y su ruta; la de una persona no vale); la lista
+    cerrada; la galería entera con un agente: genera, lee, ajusta, comenta; aprobar, publicar, entregar un video,
+    contactos y credenciales, 403; otro negocio, 404; revocada, 401; todo en la bitácora.
+  - `tools/plano-mcp`, 6 de 6: el servidor MCP y el CLI como procesos aparte contra la galería en proceso; la credencial no
+    se imprime; sin TLS solo va a esta máquina.
+  - `evidencia/agente-en-la-app.ts`, 28 de 28, **con la app de verdad** (`next start`), el trío con plantillas, el
+    Supervisor en Chromium y el trío del video: por MCP el agente genera (4 s), abre, ajusta, comenta, pide la revisión y
+    el video; por CLI ve, abre y comenta; los tres prohibidos, 403; otro negocio, 404; revocada por alguien del negocio,
+    401 por MCP y por CLI; la bitácora con cada paso.
+  - `npm run validate` completo por partes sobre `6ad03b2`: 37/37 gates activos en verde; `prueba:tools`, 25 suites y
+    3 008 pruebas.
+- **Lo que cuesta o queda abierto**:
+  - **Visto al validarlo**: los negocios sintéticos usan fuentes del sistema sin archivo y el render del video solo usa las
+    que trae la marca; su video se escala con «la familia «Georgia» no tiene archivo», lo pida una persona o un agente. Es
+    de la fase 7; con Turno 25 rinde.
+  - El Supervisor rechazó la página que generó el agente con un solo nicho (`seo_completo`: no enlaza a los otros dos): es
+    la regla de siempre, también para una persona.
+  - Las personas entran a «Agentes» con su sesión; esa pantalla compila y la llama la misma ruta que prueba la galería,
+    pero **no la vi en un navegador** (en esta máquina la app no tiene sesión de Supabase).
+  - Lo que firmó el C3 de la entrada de agentes para antes de un cliente real: que las credenciales venzan a los 90
+    días, el tope de 600 peticiones por hora por credencial y la bitácora en la base.
+- **Salida del perímetro (C4)**: lo que Plano le devuelve a un agente llega al modelo de ese agente: el contenido del
+  negocio, como hoy al modelo del trío. Los datos de los visitantes, nunca (RF-65). Ver el C3 de la entrada de agentes
+  (`docs/goals/plano-c3-entrada-agentes.md`, firmado el mismo día).
+- **Lo que decidió el laboratorio al firmar** (las tres recomendaciones del agente, tal cual):
+  1. la lista cerrada tal cual; abrir una acción más a los agentes es revisar este CDC;
+  2. las doce herramientas y sus descripciones tal cual; se ajustan con lo que hagan los primeros agentes conectados,
+     revisando este CDC;
+  3. el nombre de la credencial en lo que hace el agente (la versión y el comentario), y el autor, la credencial misma.
+- **Gate aplicado**:
+  - diff revisado ☑ (en el chat, en palabras, antes de pedir la firma: quién da y revoca la credencial, el camino por la
+    app, la lista cerrada, la bitácora, las doce herramientas, lo que salió en la evidencia y lo que queda abierto);
+  - regresión ☑: las suites de `tools/landing-nicho` (311/311) y `tools/plano-mcp` (6/6), la evidencia con la app de
+    verdad (28/28) y `npm run validate` completo por partes sobre `6ad03b2` — 37/37 gates activos en verde;
+    `prueba:tools`, 25 suites y 3 008 pruebas;
+  - capa B: no aplica a un prompt del trío (no cambia ninguno); las descripciones las lee el modelo de un agente de fuera y
+    no le abren nada que Plano no compruebe; «capa A basta»;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-14
+
+### 2026-11-15 — el CI instala FFmpeg y deja correr el render sin red, `prueba:tools` sube su tope a 1 800 s, y el runner corta a un gate vencido entero — radio: padrón de gates (`.claude/gates.json`: un tope y lo que corre `verifica:gates`), la proyección del CI (`scripts/lib/ci.mjs` y `.github/workflows/gates.yml`: dos pasos nuevos) y el runner de gates (`scripts/corre-gates.mjs` con `scripts/lib/corre-gate.mjs`), rama `landing/plano-spec` (PR #305); sin modelo, prompt, skill ni ruteo
+
+- **Cambio**:
+  1. **El CI instala FFmpeg** (`ffmpeg` y `ffprobe`) del archivo firmado de Ubuntu 24.04, la misma versión que el runner,
+     con la versión que el archivo tenga ese día; el log la imprime. El video de Plano mide y vuelve a codificar con él.
+  2. **El CI deja crear espacios de nombres sin privilegios** en su máquina desechable
+     (`sysctl kernel.apparmor_restrict_unprivileged_userns=0`). El render de Plano corre dentro de `unshare -rn`, sin
+     red, y nunca corre sin ese aislamiento: en el runner, el AppArmor de Ubuntu 24.04 lo impedía.
+  3. **`prueba:tools` pasa de 1 200 a 1 800 s.** El tope del trabajo del CI, que es la suma de los topes, pasa de 253 a
+     263 minutos.
+  4. **El runner corta a un gate vencido entero.** Cada gate va en su propio grupo de procesos; al vencer, SIGTERM al
+     grupo y SIGKILL a los 10 s si queda alguno. Lo que un gate deja vivo al terminar también se corta, y la evidencia
+     lo dice. Si al runner lo interrumpen, corta al gate en curso. La entrada estándar ya no se hereda.
+  5. **Cinco pruebas del runner** (`scripts/prueba-corre-gates.mjs`), que corre `verifica:gates`, y el inventario las
+     cubre en el activo de los gates.
+- **Por qué** (el CI del PR #305, del 2026-11-15, en rojo con 36 de 38):
+  - `prueba:tools` se cortó a los 1 200 s con soporte-sap a medias. En `main` ya usaba 1 064 s; Plano le suma unos
+    350 (landing-nicho, de 154 a 366 s en el runner). Dentro, cinco pruebas cayeron por el runner, no por el código:
+    tres con `spawnSync ffmpeg ENOENT` y dos con «unshare: write failed /proc/self/uid_map: Operation not permitted».
+    El render hizo lo que dice su C3: no corrió sin aislamiento.
+  - `prueba:buzon` se pasó de sus 120 s (en `main`, 81). El tope de `prueba:tools` solo había matado al `sh` de fuera:
+    soporte-sap siguió corriendo durante el buzón, y el runner de GitHub los encontró al final como «orphan process»
+    (`npm run prueba:tools`, `npm run prueba`, `npm run prueba:buzon`). Las pruebas del buzón seguían saliendo después
+    de «EN ROJO». Era un defecto del runner, y le pasaba igual a `npm run validate` en esta máquina.
+- **Demostrado** (2026-11-15, en el worktree):
+  - las pruebas del runner, 5 de 5. Tres siembras, y cada una las tumba: matar al `sh` y no al grupo (caen 3 de 5), no
+    rematar con SIGKILL a un `sh` que ignora SIGTERM (cae la suya) y la versión anterior del runner, que mata solo al
+    `sh` (la primera siembra);
+  - las pruebas que pedían FFmpeg y aislamiento, con el FFmpeg de Ubuntu 24.04 (6.1.1-3ubuntu5) en un contenedor
+    `ubuntu:24.04`: las de `avatar`, `estaciones-externas` y `render` de `tools/plano-video`, 14 de 14, con «desde dentro
+    del render no se llega a la red»; y `externos` de `tools/landing-nicho`, 5 de 5, con la imagen generada que se
+    rehace a WebP. Aquí estaban probadas con FFmpeg 8.0.1;
+  - `verifica:gates` 12 de 12, y su prueba de la prueba, 9 de 9 siembras cazadas (entre ellas, el padrón cambiado sin
+    regenerar el CI); `npm run regresion`, capa A 199/199;
+  - `npm run validate` con el runner nuevo: los 30 gates que van antes de `prueba:tools`, en verde. El sistema detuvo la
+    corrida por falta de memoria dentro de `prueba:tools` (en landing-nicho), sin un rojo. `prueba:tools` estaba en
+    verde el 2026-11-14 sobre `0485148` (25 suites y 3 011 pruebas), y `tools/` no cambió desde entonces. El
+    `validate` completo con el runner nuevo lo corre el CI del PR #305.
+- **Lo que cuesta o queda abierto**:
+  - **FFmpeg no va fijado por versión**, a diferencia de las actions y Node. Fijarlo por versión rompería el CI con cada
+    parche de seguridad de Ubuntu, que retira la versión anterior de su índice. Queda como el runner: la etiqueta de la
+    versión de Ubuntu, el archivo firmado y la versión impresa en el log.
+  - **El permiso de los espacios de nombres se abre para toda la máquina del CI**, no solo para `unshare`. Un perfil de
+    AppArmor que se lo diera solo a `unshare` sería más estrecho, pero también más frágil, y la máquina es desechable y
+    de un solo trabajo. En esta máquina de trabajo no cambia nada: el kernel de WSL2 no tiene esa restricción.
+  - **Instalar FFmpeg suma uno o dos minutos** a cada corrida del CI.
+  - **`prueba:tools` sigue creciendo con cada herramienta.** Con 1 800 s le quedan unos 400 de margen en el runner. El
+    paso siguiente, cuando haga falta, es partirlo en dos gates, no seguir subiendo el tope.
+  - **La prueba final es el CI del PR #305**, que corre con esta entrada firmada. Si cae, se dice y se revisa esta
+    entrada.
+- **Lo que decidió el laboratorio al firmar** (los cinco puntos tal cual):
+  1. FFmpeg del archivo de Ubuntu, sin fijar la versión, como el runner;
+  2. el permiso de los espacios de nombres en toda la máquina desechable del CI, en vez de un perfil de AppArmor solo
+     para `unshare`;
+  3. el tope de `prueba:tools` en 1 800 s; el del buzón se queda en 120;
+  4. que el runner corte también lo que un gate deja vivo al terminar, no solo al vencer;
+  5. la capa B no aplica: no cambia ningún prompt ni skill. «Capa A basta».
+- **Lo que esta entrada NO aprueba**: FFmpeg ni el render en producción (la imagen no los trae; es su propia decisión,
+  `docs/SDD-generacion-de-contenido.md`); partir `prueba:tools`; cambiar las actions, Node o el runner.
+- **Salida del perímetro (C4)**: el CI baja FFmpeg del archivo público de Ubuntu. No sale ningún dato.
+- **Gate aplicado**:
+  - diff revisado ☑ (en el chat, en palabras, al pedir la firma: los cuatro cambios, lo probado y lo que no se pudo correr aquí);
+  - regresión ☑: capa A 199/199, las pruebas del runner con sus tres siembras en rojo, `verifica:gates` 12/12 con su
+    prueba de la prueba 9/9 y `validate` hasta `prueba:tools`; el completo, en el CI;
+  - capa B: no aplica (ni prompt ni skill);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-15

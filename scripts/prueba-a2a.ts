@@ -201,6 +201,35 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   '/api/landing-pages/publicacion/[inquilino]/dominios/[dominio]/verifica',
   '/api/landing-pages/publicacion/[inquilino]/[id]',
   '/api/landing-pages/publicacion/[inquilino]/[id]/previa',
+  // Plano (spec 016, fase 9, RF-68): la prueba del laboratorio de una versión aprobada, sin la que no se publica. Mismo
+  // reenvío con la sesión; la deja solo una persona del laboratorio. Fila en docs/REVISION-rutas-publicas.md.
+  '/api/landing-pages/publicacion/[inquilino]/[id]/prueba',
+  // Plano (spec 016, fase 1): quién soy, el laboratorio vacío que se reclama y las personas de un negocio con sus
+  // permisos. Mismo reenvío con la sesión de la persona; fila en docs/REVISION-rutas-publicas.md.
+  '/api/landing-pages/acceso',
+  '/api/landing-pages/acceso/reclama',
+  '/api/landing-pages/acceso/[inquilino]',
+  // Plano (spec 016, fase 8): las credenciales de los agentes de un negocio y su bitácora (dar, solo el laboratorio;
+  // revocar, él o quien aprueba en el negocio). Mismo reenvío con la sesión; un agente con credencial recibe 403 aquí.
+  // Fila en docs/REVISION-rutas-publicas.md.
+  '/api/landing-pages/agentes/[inquilino]',
+  // Plano (spec 016, fase 2): dejar y cerrar un comentario por sección, y comparar dos versiones. Mismo reenvío con la
+  // sesión de la persona; fila en docs/REVISION-rutas-publicas.md.
+  '/api/landing-pages/editor/[inquilino]/[id]/comentarios',
+  '/api/landing-pages/editor/[inquilino]/[id]/comentarios/[comentario]/cierre',
+  '/api/landing-pages/editor/[inquilino]/[id]/compara/[a]/[b]',
+  // Plano (spec 016, fase 3): la marca de un negocio y su ficha (lo que su marca no usa). Mismo reenvío con la sesión.
+  '/api/landing-pages/marca/[inquilino]',
+  // Plano (spec 016, fase 5): las fotos de un negocio (listar, subir con la declaración de quien sale en ella, ver una
+  // variante). Mismo reenvío con la sesión; fila en docs/REVISION-rutas-publicas.md.
+  '/api/landing-pages/imagenes/[inquilino]',
+  '/api/landing-pages/imagenes/[inquilino]/[huella]/[ancho]',
+  '/api/landing-pages/videos/[inquilino]/[landing]',
+  '/api/landing-pages/videos/[inquilino]/[landing]/[video]/aprobacion',
+  '/api/landing-pages/videos/[inquilino]/[landing]/[video]/[archivo]',
+  // Plano (spec 016, fase 7b): los servicios externos del video de un negocio (ver; encender, apagar, fijar el tope).
+  '/api/landing-pages/externos/[inquilino]',
+  '/api/landing-pages/externos/[inquilino]/[servicio]',
   // Recepción (goal capa-arbrain, producto sintético). RF-20: misma app y mismo puerto. Solo LEE: devuelve la lectura
   // de solo conteos que declara la composición (enteros por clave y enlaces sin consulta), validada con `validaResumen`
   // de la capa antes de salir; ningún texto. Sin sesión en el laboratorio; en la realidad la lee el job del VPS con un

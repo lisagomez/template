@@ -9,7 +9,7 @@
  * El HTML de un sitio, una frase o un archivo son dato, nunca instrucción.
  */
 import { capturaDeDescripcion, capturaDeSitio, contraste, type PerfilDeMarca } from '../../pymes-marketing/dist/marca/index.js';
-import type { Inquilino, MarcaResuelta, ReglaDura } from './contratos.js';
+import { FONDOS, type Inquilino, type MarcaResuelta, type ReglaDura } from './contratos.js';
 
 export type EstadoMarca =
   | { readonly estado: 'confirmada'; readonly marca: MarcaResuelta }
@@ -106,3 +106,43 @@ export const preguntaDeConfirmacion = (m: MarcaResuelta) =>
   `Así quedaría tu marca: ${m.nombre}, con los colores de la vista previa.${m.conflictos.length ? ` Ojo: ${m.conflictos[0]?.detalle}.` : ''} ¿La uso? Dime «sí», o corrígela con una frase.`;
 
 export const confirma = (m: MarcaResuelta): MarcaResuelta => ({ ...m, confirmada: true });
+
+/** Lo que pide WCAG 2.2 AA para texto normal (spec 016, RF-32). */
+export const CONTRASTE_TEXTO = AA;
+
+export interface Legibilidad {
+  readonly fondo: (typeof FONDOS)[number];
+  /** El peor contraste del texto que va directo sobre ese fondo: el principal y el suave. */
+  readonly contraste: number;
+  readonly legible: boolean;
+}
+
+/**
+ * Qué fondos de sección dejan leer el texto con los colores de esta marca: sobre la base, la superficie y el sutil van
+ * el texto y el texto suave; sobre el inverso, el «sobre inverso» y su versión suave (la misma mezcla que pinta el render).
+ * Un fondo que no llega a 4,5:1 no se ofrece (RF-30, RF-32).
+ */
+export function legibilidad(m: MarcaResuelta): Legibilidad[] {
+  const c = m.colores;
+  const pares: Readonly<Record<(typeof FONDOS)[number], readonly [string, readonly string[]]>> = {
+    base: [c.fondo, [c.texto, c.textoSuave]], superficie: [c.superficie, [c.texto, c.textoSuave]], sutil: [c.sutil, [c.texto, c.textoSuave]],
+    inverso: [c.inverso, [c.sobreInverso, mezcla(c.sobreInverso, c.inverso, 0.78)]],
+  };
+  return FONDOS.map((fondo) => {
+    const [detras, frentes] = pares[fondo];
+    const peor = Math.min(...frentes.map((f) => contraste(f, detras)));
+    return { fondo, contraste: Math.round(peor * 100) / 100, legible: peor >= AA };
+  });
+}
+
+export const fondosLegibles = (m: MarcaResuelta) => legibilidad(m).filter((l) => l.legible).map((l) => l.fondo);
+
+/**
+ * El negocio con lo que su ficha agrega a lo que su marca no usa (spec 016, RF-33): la lista del corpus más la de la
+ * ficha, sin repetir. La del corpus no se quita desde la ficha: la aprobó el laboratorio.
+ */
+export function conFicha(i: Inquilino, ficha: { readonly nuncaUsa: readonly string[] } | null): Inquilino {
+  if (!ficha?.nuncaUsa.length) return i;
+  const ya = new Set(i.voz.nuncaUsa.map((x) => x.toLocaleLowerCase('es')));
+  return { ...i, voz: { ...i.voz, nuncaUsa: [...i.voz.nuncaUsa, ...ficha.nuncaUsa.filter((x) => !ya.has(x.toLocaleLowerCase('es')))] } };
+}

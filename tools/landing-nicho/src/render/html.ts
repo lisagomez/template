@@ -3,10 +3,11 @@
  * Sin JavaScript. El contenido se ve primero: no hay modal, muro ni cuenta regresiva que construir. El diseño
  * solo cambia clases: el texto y su orden son los mismos en los cuatro.
  */
-import { conVideo, type AccionPrincipal, type Bloque, type ElementoLibre, type Especificacion, type Tesela } from '../contratos.js';
+import { conVideo, type AccionPrincipal, type Bloque, type ElementoLibre, type Especificacion, type ImagenCliente, type Tesela } from '../contratos.js';
 import { FIJOS, ROTULO_VIDEO } from '../generador.js';
 import { CAMPO_CASILLA, CAMPO_TRAMPA, VALOR_CASILLA } from '../contactos/campos.js';
 import { abreOscuro } from './disenos.js';
+import { archivoDeImagen } from './imagenes.js';
 import { figura, iconoReproducir } from './svg.js';
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -43,9 +44,16 @@ const chips = (ts: readonly Tesela[]) => (ts.length ? `<ul class="chips">${ts.sl
 
 type DeTipo<T extends Bloque['tipo']> = Extract<Bloque, { tipo: T }>;
 
-/** Lo que acompaña al texto de la primera pantalla: el mosaico, o el espacio del video. */
+/**
+ * Una imagen del negocio con sus medidas (sin salto de diseño al cargar) y su texto alternativo. La de la primera
+ * pantalla se pide primero; las demás, cuando se acercan.
+ */
+const imagen = (i: ImagenCliente, primera: boolean) =>
+  `<img src="${esc(archivoDeImagen(i))}" width="${i.ancho}" height="${i.alto}" alt="${esc(i.alt)}"${primera ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+
+/** Lo que acompaña al texto de la primera pantalla: la foto del negocio o el mosaico, o el espacio del video. */
 function medio(b: DeTipo<'hero'>, spec: Especificacion): string {
-  if (!conVideo(spec.diseno)) return mosaico(b.teselas);
+  if (!conVideo(spec.diseno)) return b.imagen ? `<figure class="hero__foto">${imagen(b.imagen, true)}</figure>` : mosaico(b.teselas);
   return `<div class="hero__medio">${video()}${spec.diseno === 'video-lateral' ? chips(b.teselas) : ''}</div>`;
 }
 
@@ -107,6 +115,7 @@ function elementoLibre(e: ElementoLibre, spec: Especificacion): string {
     case 'figura': return `<div class="libre__figura" aria-hidden="true">${figura(e.figura)}</div>`;
     case 'boton': return `<div class="acciones">${boton(spec.accion, true)}</div>`;
     case 'espacio': return `<div class="libre__espacio es-${e.alto}" aria-hidden="true"></div>`;
+    case 'imagen': return `<figure class="libre__imagen">${imagen(e.imagen, false)}</figure>`;
   }
 }
 

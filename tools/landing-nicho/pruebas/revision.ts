@@ -13,7 +13,8 @@ import { ubicaHallazgos, versionInicial, type VistaEditor } from '../dist/editor
 import { almacenArchivo } from '../dist/almacen/index.js';
 import { creaEditor } from '../servicios/editor.ts';
 import { creaRevisor } from '../servicios/revision.ts';
-import { REPO, escenaDe, especificacion, inquilinos, juzga, medicionSana, temporal } from './_ayuda.ts';
+import { REPO, escenaDe, especificacion, inquilinos, juzga, medicionSana, temporal, laboratorio, quienCon } from './_ayuda.ts';
+import type { Quien } from '../servicios/quien.ts';
 
 const turno = () => especificacion('turno-25', 'despachos-contables', 'descubre');
 const iDe = (s: Especificacion, tipo: Bloque['tipo']) => s.bloques.findIndex((b) => b.tipo === tipo);
@@ -69,17 +70,21 @@ test('una siembra por familia queda en rojo y señalada en la sección que la ca
   assert.ok(rendimiento.length > 0 && rendimiento.every((x) => x.bloque === null), 'Rendimiento: de la página entera');
 });
 
-async function galeria() {
-  const almacen = almacenArchivo(temporal());
+/** Una galería sobre un almacén y una carpeta de revisiones. Con las mismas carpetas es la misma galería reiniciada. */
+async function galeria(o: { raiz?: string; carpeta?: string; quien?: Quien } = {}) {
+  const raiz = o.raiz ?? temporal();
+  const carpeta = o.carpeta ?? temporal();
+  const almacen = almacenArchivo(raiz);
   const s = await turno();
   const l = await almacen.crea({ inquilino: 'turno-25', titulo: 'Despachos contables', origen: 'trio:t1', especificacion: s, autor: 'trío', cuando: '2026-11-09T10:00:00.000Z' });
-  const revisor = creaRevisor({ repo: REPO, carpeta: temporal(), negocios: inquilinos, medir: medir() });
+  const revisor = creaRevisor({ repo: REPO, carpeta, negocios: inquilinos, medir: medir() });
   const editor = creaEditor({ almacen, negocios: inquilinos, repo: REPO, revisor });
-  const srv = createServer((req, res) => { void editor.atiende(req, res, decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname)); });
+  const quien = o.quien ?? laboratorio;
+  const srv = createServer((req, res) => { void editor.atiende(req, res, decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname), quien); });
   await new Promise<void>((ok) => { srv.listen(0, '127.0.0.1', ok); });
   const base = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/api/landings/turno-25/${l.id}`;
   const post = (ruta: string, cuerpo: unknown) => fetch(`${base}${ruta}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) });
-  return { almacen, l, s, post, base, cierra: () => new Promise<void>((ok) => { srv.close(() => { ok(); }); }) };
+  return { almacen, raiz, carpeta, l, s, post, base, cierra: () => new Promise<void>((ok) => { srv.close(() => { ok(); }); }) };
 }
 
 const vista = async (r: Response) => { assert.equal(r.status, 200, await r.clone().text()); return (await r.json()) as VistaEditor; };
@@ -122,4 +127,39 @@ test('una versión con hallazgos no se aprueba, y la revisión los trae señalad
     assert.equal(r.status, 422);
     assert.match(((await r.json()) as { error: string }).error, /hallazgo/);
   } finally { await g.cierra(); }
+});
+
+test('la revisión sobrevive a reiniciar la galería; aprobar pide el permiso y lo de otro negocio no existe (spec 016)', async () => {
+  const g = await galeria();
+  let revisada: VistaEditor;
+  try {
+    revisada = await vista(await g.post('/revision', {}));
+    assert.equal(revisada.revision?.veredicto, 'aprobado');
+  } finally { await g.cierra(); }
+
+  // La misma galería, reiniciada: otro proceso sobre los mismos archivos, con una persona que no aprueba.
+  const sinAprobar = await galeria({ raiz: g.raiz, carpeta: g.carpeta, quien: quienCon('beto', ['ve_contactos']) });
+  try {
+    const v = await vista(await fetch(sinAprobar.base));
+    assert.deepEqual({ veredicto: v.revision?.veredicto, huella: v.revision?.huella }, { veredicto: 'aprobado', huella: revisada.revision!.huella }, 'RF-6: la revisión sigue ahí');
+    assert.deepEqual(v.permisos, ['ve_contactos']);
+    const r = await sinAprobar.post('/aprobacion', { version: 1 });
+    assert.equal(r.status, 403, 'RF-4: sin el permiso no se aprueba');
+    assert.equal(((await r.json()) as { falta: string }).falta, 'aprueba');
+    assert.deepEqual(await g.almacen.aprobaciones('turno-25').lee(g.l.id), [], 'y no quedó aprobada');
+  } finally { await sinAprobar.cierra(); }
+
+  const ajena = await galeria({ raiz: g.raiz, carpeta: g.carpeta, quien: quienCon('ciro', ['aprueba'], (i) => i === 'nogal-y-sal') });
+  try {
+    assert.equal((await fetch(ajena.base)).status, 404, 'RF-3: la de otro negocio no existe');
+    assert.equal((await ajena.post('/aprobacion', { version: 1 })).status, 404);
+    assert.equal((await ajena.post('/revision', {})).status, 404);
+  } finally { await ajena.cierra(); }
+
+  const conPermiso = await galeria({ raiz: g.raiz, carpeta: g.carpeta, quien: quienCon('ana', ['aprueba']) });
+  try {
+    const aprobada = await vista(await conPermiso.post('/aprobacion', { version: 1 }));
+    assert.deepEqual({ huella: aprobada.aprobacion?.huella, autor: (await g.almacen.aprobaciones('turno-25').lee(g.l.id))[0]?.autor }, { huella: revisada.revision!.huella, autor: 'ana' },
+      'se aprueba con la revisión guardada, sin volver a revisar, y la aprobación es de quien aprobó');
+  } finally { await conPermiso.cierra(); }
 });
