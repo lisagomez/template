@@ -246,8 +246,7 @@ despliegue la sube.
 
 ## Los adjuntos del experto (revisión 15 de la AISIA)
 
-Va con la revisión 15 de la AISIA (`docs/goals/soporte-sap-AISIA-revision-15-adjuntos.md`), que **espera la firma**: no
-se despliega antes.
+Va con la revisión 15 de la AISIA, firmada el 2026-11-15, con el C3.
 
 - **Qué hace**: en «Qué pasa», el experto adjunta hasta tres archivos (CSV, Excel .xlsx o PDF con capa de texto). Se leen
   en **su navegador**: el archivo no se sube. De él solo sale su huella técnica (transacciones, mensajes como `M7 053` y
