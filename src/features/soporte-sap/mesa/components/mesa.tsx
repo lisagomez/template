@@ -71,7 +71,7 @@ function Cabecera({ caso }: { caso: CasoVista }) {
       </div>
       <p className="mt-3 text-base text-neutral-900">{e.sintoma}</p>
       {e.intento ? <p className="mt-1 text-sm text-neutral-600">Ya intentaste: {e.intento}</p> : null}
-      {e.adjuntos?.length ? <p className="mt-1 text-sm text-neutral-600" data-prueba="caso-adjuntos">Adjuntaste {e.adjuntos.map((a) => `${a.tipo.toUpperCase()} (${tamanoDe(a)})`).join(', ')}: al agente solo le llegó lo técnico.</p> : null}
+      {e.adjuntos?.length ? <p className="mt-1 text-sm text-muted-foreground" data-prueba="caso-adjuntos">Adjuntaste {e.adjuntos.map((a) => `${a.tipo.toUpperCase()} (${tamanoDe(a)})`).join(', ')}: al agente solo le llegó lo técnico.</p> : null}
       <p className="mt-2 text-xs text-neutral-500">Lo levantó, en tu nombre, el cliente sintético {caso.cliente} de Consultora Andina · {fechaCorta(caso.creado)}</p>
       {!caso.vivo ? <p className="mt-2 rounded-xl bg-neutral-100 p-2 text-xs text-neutral-700" data-prueba="no-vive">El laboratorio se reinició desde que corriste este caso: su línea, tu retro y tu veredicto se guardaron. Para decidir o enseñar, vuelve a correrlo.</p> : null}
     </Celda>
