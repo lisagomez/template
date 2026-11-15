@@ -6,6 +6,7 @@
  * calcula nada, solo se pinta y se manda lo que el experto hace.
  */
 import { useCallback, useEffect, useState } from 'react'
+import { tamanoDe } from '../services/adjunto'
 import { EVENTO_CASO_CORRIDO } from '../services/conversacion'
 import type { CasoVista, EntradaCaso, MesaVista, Veredicto } from '../services/modelo'
 import { Compositor } from './compositor'
@@ -70,6 +71,7 @@ function Cabecera({ caso }: { caso: CasoVista }) {
       </div>
       <p className="mt-3 text-base text-neutral-900">{e.sintoma}</p>
       {e.intento ? <p className="mt-1 text-sm text-neutral-600">Ya intentaste: {e.intento}</p> : null}
+      {e.adjuntos?.length ? <p className="mt-1 text-sm text-neutral-600" data-prueba="caso-adjuntos">Adjuntaste {e.adjuntos.map((a) => `${a.tipo.toUpperCase()} (${tamanoDe(a)})`).join(', ')}: al agente solo le llegó lo técnico.</p> : null}
       <p className="mt-2 text-xs text-neutral-500">Lo levantó, en tu nombre, el cliente sintético {caso.cliente} de Consultora Andina · {fechaCorta(caso.creado)}</p>
       {!caso.vivo ? <p className="mt-2 rounded-xl bg-neutral-100 p-2 text-xs text-neutral-700" data-prueba="no-vive">El laboratorio se reinició desde que corriste este caso: su línea, tu retro y tu veredicto se guardaron. Para decidir o enseñar, vuelve a correrlo.</p> : null}
     </Celda>
@@ -151,7 +153,7 @@ export function Mesa() {
           </div>
         </>
       ) : (
-        <div className="lg:col-span-9"><Compositor key={lienzo} muestras={vista.muestras} corre={corre} revisa={revisa} ocupado={ocupado} /></div>
+        <div className="lg:col-span-9"><Compositor key={lienzo} muestras={vista.muestras} transacciones={vista.transacciones} corre={corre} revisa={revisa} ocupado={ocupado} /></div>
       )}
       {aviso ? <div role="alert" className="fixed bottom-4 left-1/2 z-50 max-w-lg -translate-x-1/2 rounded-2xl bg-neutral-900 px-4 py-3 text-sm text-white shadow-lg" data-prueba="aviso">{aviso} <button type="button" className="ml-2 underline" onClick={() => setAviso(null)}>cerrar</button></div> : null}
     </div>

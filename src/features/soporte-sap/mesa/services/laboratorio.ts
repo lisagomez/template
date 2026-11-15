@@ -3,6 +3,7 @@
  * en un PRP o en reglas firmadas. Cada número sale de los casos guardados: aquí solo se cuentan. Lo de prueba (la
  * automatización con su token) se cuenta aparte, para que no se lea como la opinión del experto.
  */
+import { piezasDe, tamanoDe } from './adjunto'
 import type { AgregadoLaboratorio, CasoMesa, Veredicto } from './modelo'
 import { VEREDICTOS } from './modelo'
 
@@ -49,7 +50,7 @@ export function exportMarkdown(casos: readonly CasoMesa[], ahora: string): strin
   for (const c of casos) {
     const e = c.entrada
     l.push(`### ${c.id} · ${e.sistema} · ${e.modulo}${e.transaccion ? ` · ${e.transaccion}` : ''}${c.por.prueba ? ' · de prueba' : ''}`, '',
-      `- Síntoma: ${e.sintoma}`, `- El agente: ${c.resultado.tipo === 'sin_solucion' ? '«no lo sé»' : `${c.resultado.titulo} (${c.resultado.regla}, grado ${c.resultado.grado})`}`,
+      `- Síntoma: ${e.sintoma}`, ...(e.adjuntos ?? []).map((x) => `- Adjunto ${x.tipo.toUpperCase()} (${tamanoDe(x)}), solo lo técnico: ${piezasDe(x).join(', ') || 'nada técnico'}`), `- El agente: ${c.resultado.tipo === 'sin_solucion' ? '«no lo sé»' : `${c.resultado.titulo} (${c.resultado.regla}, grado ${c.resultado.grado})`}`,
       `- Veredicto del experto: ${veredictoDice(c.retro.veredicto?.valor)}${c.retro.veredicto?.solucion ? ` — solución correcta: ${c.retro.veredicto.solucion}` : ''}${c.retro.veredicto?.nota ? ` — nota: ${c.retro.veredicto.nota}` : ''}`)
     for (const p of c.pasos) {
       const r = c.retro.pasos[p.clave]

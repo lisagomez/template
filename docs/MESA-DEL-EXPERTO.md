@@ -244,6 +244,22 @@ despliegue la sube.
 - **Lo que sigue abierto**: lo que el experto cuente con palabras, sin forma de dato, pasa el filtro igual que en el
   formulario.
 
+## Los adjuntos del experto (revisión 15 de la AISIA)
+
+Va con la revisión 15 de la AISIA (`docs/goals/soporte-sap-AISIA-revision-15-adjuntos.md`), que **espera la firma**: no
+se despliega antes.
+
+- **Qué hace**: en «Qué pasa», el experto adjunta hasta tres archivos (CSV, Excel .xlsx o PDF con capa de texto). Se leen
+  en **su navegador**: el archivo no se sube. De él solo sale su huella técnica (transacciones, mensajes como `M7 053` y
+  objetos `Z…_`/errores de ABAP) y cuántas filas, columnas o páginas tiene; antes de correr el caso la ve y puede quitarla.
+  Al agente le llega como documento leído, y la línea de tiempo dice «tu navegador la leyó y solo mandó lo técnico».
+- **Qué no hace**: no manda celdas, encabezados ni el nombre del archivo; no lee un .xls viejo (se guarda como .xlsx o
+  CSV) ni un PDF escaneado (en el navegador no hay OCR); no manda números de SAP Note (el filtro trata siete cifras como
+  dato personal). No se conecta a ningún SAP: sigue D6.
+- **Dónde vive**: `src/features/soporte-sap/mesa/services/adjunto.ts` (lo que entra, y lo que el servidor vuelve a
+  comprobar), `lee-adjunto.ts` (la lectura en el navegador) y `components/adjuntos.tsx`. Pruebas en
+  `tools/soporte-sap/pruebas/mesa-adjuntos.ts` y pasos 30-31 del recorrido.
+
 ## Apagar
 
 - Sin sesiones, el contenedor **se duerme solo** a los 30 minutos: no corre ni cobra memoria. Al despertar, el
@@ -278,6 +294,8 @@ se conecta a la mesa.** El experto entra por Access, no por Vercel, y la vitrina
   escribe el experto, filtrados.
 - **Un dato sin forma de dato pasa el filtro** (el nombre de una empresa). Se le pide al experto que no lo escriba, y
   queda declarado en la AISIA.
+- **Un adjunto deja salir una palabra suelta** si es a la vez transacción del catálogo y parte de un nombre (`SAINT`,
+  `SAT`). Nunca el nombre entero; el experto la ve antes de correr el caso (brecha de la revisión 15).
 - **Cloudflare ve lo que pasa por la mesa**, porque termina el TLS.
 - **El contenedor se fija en el este de Norteamérica**, que puede incluir Canadá: Containers no ofrece una jurisdicción
   «us». R2 sí la ofrece.
