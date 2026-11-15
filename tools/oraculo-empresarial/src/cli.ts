@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+/**
+ * CLI y Punto de Entrada del Oráculo Empresarial (`oraculo`).
+ * Siguiendo la filosofía CLI-First de Turno 25, expone exactamente las mismas
+ * capacidades por terminal y como servidor MCP por stdio.
+ *
+ * Comandos:
+ *   node src/cli.ts mcp                              -> Inicia servidor MCP por stdio
+ *   node src/cli.ts ingestar <ruta-carpeta> [rfc]    -> Ingesta toda una carpeta empresarial
+ *   node src/cli.ts preguntar "<pregunta>"           -> Consulta al Oráculo con evidencia determinista
+ *   node src/cli.ts radiografia                      -> Muestra el estado financiero, tablas y reglas
+ *   node src/cli.ts sql "<SELECT ...>"               -> Ejecuta SQL de solo lectura sobre la base elástica
+ *   node src/cli.ts reglas [dominio]                 -> Lista las reglas de negocio extraídas
+ *   node src/cli.ts buscar "<texto>"                 -> Búsqueda FTS5 directa
+ *   node src/cli.ts proponer <accion> <desc> <json>  -> Crea propuesta en El Freno
+ *   node src/cli.ts confirmar <id> "<cita>"          -> Confirma propuesta en El Freno
+ */
+import { AlmacenSqliteLocal } from './almacen/sqlite-local.ts';
+import { ingestarCarpetaEmpresa } from './ingesta/ingestar-carpeta.ts';
+import { consultarOraculo } from './motores/oraculo.ts';
+import { ejecutarHerramientaMcp, iniciarServidorMcpStdio } from './mcp.ts';
+
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  const comando = (args[0] || 'ayuda').toLowerCase();
+  const almacen = new AlmacenSqliteLocal();
+
+  switch (comando) {
+    case 'mcp': {
+      await iniciarServidorMcpStdio(almacen);
+      return;
+    }
+
+    case 'ingestar':
+    case 'ingesta': {
+      const rutaCarpeta = args[1];
+      const rfcEmpresa = args[2];
+      if (!rutaCarpeta) {
+        console.error('Uso: node src/cli.ts ingestar <ruta-carpeta> [rfc-empresa]');
+        process.exit(2);
+      }
+      const reporte = ingestarCarpetaEmpresa(almacen, rutaCarpeta, rfcEmpresa);
+      const radiografia = almacen.obtenerRadiografia();
+      console.log(JSON.stringify({ reporteIngesta: reporte, radiografia }, null, 2));
+      return;
+    }
+
+    case 'preguntar':
+    case 'pregunta':
+    case 'consultar': {
+      const pregunta = args.slice(1).join(' ').trim();
+      if (!pregunta) {
+        console.error('Uso: node src/cli.ts preguntar "<tu pregunta sobre la empresa>"');
+        process.exit(2);
+      }
+      const respuesta = consultarOraculo(almacen, pregunta);
+      console.log(JSON.stringify(respuesta, null, 2));
+      return;
+    }
+
+    case 'radiografia':
+    case 'estado':
+    case 'resumen': {
+      console.log(JSON.stringify(almacen.obtenerRadiografia(), null, 2));
+      return;
+    }
+
+    case 'sql': {
+      const sql = args.slice(1).join(' ').trim();
+      if (!sql) {
+        console.error('Uso: node src/cli.ts sql "SELECT * FROM entidades LIMIT 10"');
+        process.exit(2);
+      }
+      const filas = almacen.consultarSqlSoloLectura(sql);
+      console.log(JSON.stringify({ totalFilas: filas.length, filas }, null, 2));
+      return;
+    }
+
+    case 'reglas': {
+      const dominio = args[1];
+      const reglas = almacen.listarReglas(dominio);
+      console.log(JSON.stringify({ totalReglas: reglas.length, reglas }, null, 2));
+      return;
+    }
+
+    case 'buscar': {
+      const texto = args.slice(1).join(' ').trim();
+      if (!texto) {
+        console.error('Uso: node src/cli.ts buscar "<términos>"');
+        process.exit(2);
+      }
+      const impactos = almacen.buscarTexto(texto, 20);
+      console.log(JSON.stringify({ totalImpactos: impactos.length, impactos }, null, 2));
+      return;
+    }
+
+    case 'proponer': {
+      const accion = args[1] || 'registrar_evento';
+      const descripcion = args[2] || '';
+      const jsonDatos = args[3] ? (JSON.parse(args[3]) as Record<string, unknown>) : {};
+      const res = await ejecutarHerramientaMcp(almacen, 'oraculo_proponer_cambio', {
+        accion,
+        descripcion,
+        datosPropuestos: jsonDatos,
+      });
+      console.log(res.content[0].text);
+      return;
+    }
+
+    case 'confirmar': {
+      const idPropuesta = args[1] || '';
+      const citaUsuario = args.slice(2).join(' ');
+      const res = await ejecutarHerramientaMcp(almacen, 'oraculo_confirmar_freno', {
+        idPropuesta,
+        citaUsuario,
+      });
+      console.log(res.content[0].text);
+      return;
+    }
+
+    case 'limpiar':
+    case 'reset': {
+      almacen.db.exec(`
+        DELETE FROM entidades;
+        DELETE FROM eventos;
+        DELETE FROM documentos;
+        DELETE FROM reglas;
+        DELETE FROM propuestas_freno;
+        DELETE FROM indice_busqueda;
+      `);
+      const tablas = almacen.consultarSqlSoloLectura('SELECT nombre_tabla FROM tablas_elasticas');
+      for (const t of tablas) {
+        almacen.db.exec(`DROP TABLE IF EXISTS "${String(t.nombre_tabla)}";`);
+      }
+      almacen.db.exec('DELETE FROM tablas_elasticas;');
+      console.log(JSON.stringify({ ok: true, mensaje: 'Base de datos elástica reiniciada en limpio.' }, null, 2));
+      return;
+    }
+
+    default: {
+      console.log(
+        JSON.stringify(
+          {
+            nombre: 'Oráculo Empresarial (Turno 25)',
+            comandos: {
+              'ingestar <ruta-carpeta> [rfc]': 'Ingesta todos los archivos de la carpeta de la empresa en la base elástica SQLite',
+              'preguntar "<pregunta>"': 'Cruza reglas, finanzas, tablas elásticas y documentos para dar una respuesta determinista',
+              radiografia: 'Muestra el resumen completo financiero, entidades, tablas SQL y cadena SHA-256',
+              'sql "<SELECT ...>"': 'Ejecuta una consulta SQL de solo lectura sobre cualquier tabla base o tabla_<csv>',
+              'reglas [dominio]': 'Lista las reglas de negocio extraídas de los documentos de la empresa',
+              'buscar "<texto>"': 'Búsqueda Full-Text (FTS5) sin acentos en toda la empresa',
+              mcp: 'Inicia el servidor MCP por stdio para Antigravity / Claude Code',
+            },
+          },
+          null,
+          2
+        )
+      );
+    }
+  }
+}
+
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
+});

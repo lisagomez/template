@@ -1,0 +1,10 @@
+{
+  "_nota": "Ejemplo, NO activo. Registrar este servidor en el .mcp.json del proyecto es un CDC (C1): un MCP se paga en contexto en cada sesión, se use o no. Las rutas van absolutas en la máquina donde se registre.",
+  "mcpServers": {
+    "oraculo-empresa": {
+      "command": "node",
+      "args": ["<ruta-absoluta-al-repo>/tools/oraculo-empresarial/src/cli.ts", "mcp"],
+      "env": { "ORACULO_MODO": "local", "ORACULO_HOME": "<ruta-absoluta-al-repo>/tools/oraculo-empresarial/.oraculo" }
+    }
+  }
+}

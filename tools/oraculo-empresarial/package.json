@@ -1,0 +1,24 @@
+{
+  "name": "@tu-scope/oraculo-empresarial",
+  "version": "1.0.0",
+  "description": "Oráculo Empresarial (Turno 25): CLI y servidor MCP por stdio que ingieren la carpeta de una empresa (CFDI XML, CSV, JSON, Markdown, PDF con texto) en una base SQL elástica y responden con un motor determinista, con cita. SQLite local (node:sqlite) por defecto; Cloudflare D1/R2 solo si se configura. Sin dependencias.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "bin": { "oraculo": "./src/cli.ts" },
+  "files": ["src", "demo-empresa", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "prueba": "node --test pruebas/*.ts",
+    "ingestar": "node ./src/cli.ts ingestar",
+    "radiografia": "node ./src/cli.ts radiografia",
+    "preguntar": "node ./src/cli.ts preguntar",
+    "buscar": "node ./src/cli.ts buscar",
+    "sql": "node ./src/cli.ts sql",
+    "reglas": "node ./src/cli.ts reglas",
+    "mcp": "node ./src/cli.ts mcp",
+    "demo": "node ./src/cli.ts ingestar ./demo-empresa && node ./src/cli.ts radiografia",
+    "generar-sintetico": "node ./src/generar-sintetico.ts"
+  }
+}

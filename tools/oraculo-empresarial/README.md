@@ -1,0 +1,99 @@
+# Oráculo Empresarial (Turno 25)
+
+Responde preguntas sobre una empresa (facturación CFDI, gastos, proveedores, inventario, contratos y políticas) a partir de
+SUS documentos, con cifras calculadas y la regla citada, sin que el agente invente un número.
+
+## Qué hace
+
+- **Ingiere la carpeta de una empresa**, recorriéndola entera: CFDI 3.3 y 4.0 en XML, CSV/TSV, JSON, Markdown, TXT y PDF
+  con capa de texto. Deduplica por SHA-256 y crea una tabla SQL por cada archivo tabular (`tabla_*`).
+- **Da la radiografía del negocio**: ingresos, egresos y balance neto de los CFDI, las reglas extraídas de las políticas y la
+  integridad de su cadena de eventos (SHA-256).
+- **Responde una pregunta** con un motor determinista que cruza reglas, finanzas, SQL y búsqueda de texto (FTS5): por
+  ejemplo, si un proveedor está en la lista 69-B del SAT, qué facturas van en PPD o qué lotes están en cuarentena.
+- **Deja que un agente consulte por SQL**, de solo lectura (`SELECT` o `WITH`).
+- **Frena las escrituras**: una regla o una reserva contable se queda como propuesta `PENDIENTE` hasta que una persona la
+  confirma con su código (`CONFIRMAR freno_…`).
+- Todo eso por **CLI** (`node src/cli.ts …`) y por un **servidor MCP** por stdio con las mismas herramientas.
+
+### Qué no hace
+
+- **No está registrado como MCP en este repo**: ni `.mcp.json` ni una skill lo cargan. Registrarlo cambia la superficie
+  de herramientas del agente y es un CDC (C1); el ejemplo está en `integracion/mcp.ejemplo.json`.
+- **No trae el `instalar.sh` del paquete original**: reemplazaba `AGENTS.md`, `CLAUDE.md` y `GEMINI.md` del proyecto donde se
+  corre (las instrucciones de la fábrica) y registraba el MCP en la configuración global de Antigravity.
+- **No lee un PDF escaneado** sin `pdftotext`; no hace OCR.
+- **No da veredicto sin datos**: con la base vacía lo dice (`VACIA_PENDIENTE_INGESTA`) y no responde con suposiciones.
+- No se probó con datos reales: lo probado es la demo y el corpus sintético.
+
+## Casos de uso
+
+- **Quien dirige o administra la empresa**, al preguntar «¿cuánto facturamos y cuál es el balance?»: la cifra calculada
+  de sus CFDI, no estimada.
+- **Quien lleva lo fiscal**, cuando revisa proveedores: si alguno está en la lista 69-B del SAT, cuánto se le compró y qué
+  facturas de gasto rompen la política de efectivo.
+- **Quien opera almacén o cadena de frío**: qué lotes están en cuarentena y por qué, o qué pasó en una cámara en un mes.
+- **Un agente de IA** con el MCP registrado (tras su CDC): responde con las herramientas `oraculo_*` en lugar de inventar.
+
+## Requerimientos de infraestructura
+
+- **Runtime**: Node `>=22.18` (usa `node:sqlite`, experimental en Node 22, y corre TypeScript sin compilar).
+- **Dependencias del sistema**: ninguna obligatoria. `pdftotext` (poppler) para leer PDF; sin él, un PDF no se lee.
+- **CPU, GPU y memoria**: sin GPU. Medido el 2026-11-15 en la máquina del laboratorio (WSL2): ingerir el corpus sintético
+  de 1 000 documentos tardó 6.061 s (real). Memoria: no medido.
+- **Servicios externos**: ninguno en modo `local`. En modo `cloudflare`, la API de Cloudflare D1 (y R2 para los archivos).
+- **Variables de entorno**: `ORACULO_HOME`, `ORACULO_DB_PATH`, `ORACULO_BLOBS_PATH`, `ORACULO_MODO`, `ORACULO_INQUILINO`,
+  `ORACULO_RFC_EMPRESA`; y para el modo nube, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_D1_DATABASE_ID` y
+  `CLOUDFLARE_R2_BUCKET`.
+- **Almacenamiento**: una base SQLite y una bóveda de archivos en `ORACULO_HOME` (por defecto `.oraculo/` dentro de esta
+  carpeta, ignorada por git). `node src/cli.ts limpiar` la vacía.
+- **Salida del perímetro (C4)**: en modo `local`, nada sale de la máquina. En modo `cloudflare` (y con
+  `oraculo_sincronizar_cloudflare`), los datos de la empresa van a Cloudflare: con datos reales eso incluye nómina,
+  contratos y RFC de terceros, y **no tiene decisión C4 ni AISIA**. Hasta tenerlas, solo datos sintéticos.
+
+## Uso
+
+```bash
+cd tools/oraculo-empresarial
+npm run demo                                   # ingiere demo-empresa/ y enseña la radiografía
+npm run generar-sintetico                      # crea sintetico/: 1 000 documentos de una empresa ficticia
+node src/cli.ts ingestar ./sintetico
+node src/cli.ts preguntar "¿Qué proveedores están en la lista 69-B?"
+node src/cli.ts sql "SELECT sku, lote_id, estado_lote FROM tabla_inventario_lotes_gs1 WHERE estado_lote != 'DISPONIBLE'"
+node src/cli.ts reglas
+node src/cli.ts limpiar                        # la base en limpio, para otra empresa
+```
+
+Por MCP (stdio): `node src/cli.ts mcp`. Herramientas: `oraculo_ingestar_carpeta`, `oraculo_preguntar`,
+`oraculo_radiografia`, `oraculo_sql`, `oraculo_reglas`, `oraculo_proponer_cambio`, `oraculo_confirmar_freno` y
+`oraculo_sincronizar_cloudflare`.
+
+## El corpus sintético
+
+`npm run generar-sintetico` escribe en `sintetico/` (ignorada por git) 1 000 documentos de una empresa ficticia: CFDI de
+ingresos, de egresos y de nómina, contratos, tablas operativas, políticas y expedientes de calidad. El generador lleva
+una semilla fija: el 2026-11-15 se regeneró y salió **idéntico byte a byte** al corpus del paquete original (1 000
+archivos, 0 diferencias). Por eso no se guarda en el repo.
+
+## Integración con un agente
+
+`integracion/` guarda, como referencia y sin cargarse solas, lo que el paquete original activaba en el proyecto: las
+instrucciones de agente (su `AGENTS.md`/`GEMINI.md`), su skill y un ejemplo de `.mcp.json`. Activar cualquiera de las tres
+es un CDC (C1): diff, `npm run regresion`, aprobación del laboratorio y entrada en `BITACORA-CDC.md`.
+
+## Pruebas
+
+`npm run prueba` (también la corre `npm run prueba:tools`): de punta a punta, en memoria y por el protocolo MCP. Cubre la
+ingesta de la demo, las tablas elásticas, las cifras deterministas y la cadena SHA-256, la detección de un proveedor en
+69-B y de un CFDI en PPD, las reglas con su cita y el freno de las escrituras.
+
+## Futuro
+
+`PLAN-FUTURO-SAAS-Y-ENCRIPTACION.md`: la arquitectura propuesta para nube, cifrado, Cloudflare propio del cliente (BYOC)
+y suscripciones. Es una propuesta, sin construir.
+
+## Cambios
+
+- **1.0.0** (2026-11-15): entra al template desde el paquete `oraculo-empresarial-turno25.zip`, como herramienta y sin
+  tocar las instrucciones de la fábrica. Las rutas de la máquina de origen se cambiaron por rutas del repo; el corpus
+  sintético se regenera en lugar de guardarse.
