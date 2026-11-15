@@ -6617,3 +6617,71 @@ cambia entre periodos; la trayectoria lleva errores por herramienta; y **dos apr
     no le abren nada que Plano no compruebe; «capa A basta»;
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-14
+
+### 2026-11-15 — el CI instala FFmpeg y deja correr el render sin red, `prueba:tools` sube su tope a 1 800 s, y el runner corta a un gate vencido entero — radio: padrón de gates (`.claude/gates.json`: un tope y lo que corre `verifica:gates`), la proyección del CI (`scripts/lib/ci.mjs` y `.github/workflows/gates.yml`: dos pasos nuevos) y el runner de gates (`scripts/corre-gates.mjs` con `scripts/lib/corre-gate.mjs`), rama `landing/plano-spec` (PR #305); sin modelo, prompt, skill ni ruteo
+
+- **Cambio**:
+  1. **El CI instala FFmpeg** (`ffmpeg` y `ffprobe`) del archivo firmado de Ubuntu 24.04, la misma versión que el runner,
+     con la versión que el archivo tenga ese día; el log la imprime. El video de Plano mide y vuelve a codificar con él.
+  2. **El CI deja crear espacios de nombres sin privilegios** en su máquina desechable
+     (`sysctl kernel.apparmor_restrict_unprivileged_userns=0`). El render de Plano corre dentro de `unshare -rn`, sin
+     red, y nunca corre sin ese aislamiento: en el runner, el AppArmor de Ubuntu 24.04 lo impedía.
+  3. **`prueba:tools` pasa de 1 200 a 1 800 s.** El tope del trabajo del CI, que es la suma de los topes, pasa de 253 a
+     263 minutos.
+  4. **El runner corta a un gate vencido entero.** Cada gate va en su propio grupo de procesos; al vencer, SIGTERM al
+     grupo y SIGKILL a los 10 s si queda alguno. Lo que un gate deja vivo al terminar también se corta, y la evidencia
+     lo dice. Si al runner lo interrumpen, corta al gate en curso. La entrada estándar ya no se hereda.
+  5. **Cinco pruebas del runner** (`scripts/prueba-corre-gates.mjs`), que corre `verifica:gates`, y el inventario las
+     cubre en el activo de los gates.
+- **Por qué** (el CI del PR #305, del 2026-11-15, en rojo con 36 de 38):
+  - `prueba:tools` se cortó a los 1 200 s con soporte-sap a medias. En `main` ya usaba 1 064 s; Plano le suma unos
+    350 (landing-nicho, de 154 a 366 s en el runner). Dentro, cinco pruebas cayeron por el runner, no por el código:
+    tres con `spawnSync ffmpeg ENOENT` y dos con «unshare: write failed /proc/self/uid_map: Operation not permitted».
+    El render hizo lo que dice su C3: no corrió sin aislamiento.
+  - `prueba:buzon` se pasó de sus 120 s (en `main`, 81). El tope de `prueba:tools` solo había matado al `sh` de fuera:
+    soporte-sap siguió corriendo durante el buzón, y el runner de GitHub los encontró al final como «orphan process»
+    (`npm run prueba:tools`, `npm run prueba`, `npm run prueba:buzon`). Las pruebas del buzón seguían saliendo después
+    de «EN ROJO». Era un defecto del runner, y le pasaba igual a `npm run validate` en esta máquina.
+- **Demostrado** (2026-11-15, en el worktree):
+  - las pruebas del runner, 5 de 5. Tres siembras, y cada una las tumba: matar al `sh` y no al grupo (caen 3 de 5), no
+    rematar con SIGKILL a un `sh` que ignora SIGTERM (cae la suya) y la versión anterior del runner, que mata solo al
+    `sh` (la primera siembra);
+  - las pruebas que pedían FFmpeg y aislamiento, con el FFmpeg de Ubuntu 24.04 (6.1.1-3ubuntu5) en un contenedor
+    `ubuntu:24.04`: las de `avatar`, `estaciones-externas` y `render` de `tools/plano-video`, 14 de 14, con «desde dentro
+    del render no se llega a la red»; y `externos` de `tools/landing-nicho`, 5 de 5, con la imagen generada que se
+    rehace a WebP. Aquí estaban probadas con FFmpeg 8.0.1;
+  - `verifica:gates` 12 de 12, y su prueba de la prueba, 9 de 9 siembras cazadas (entre ellas, el padrón cambiado sin
+    regenerar el CI); `npm run regresion`, capa A 199/199;
+  - `npm run validate` con el runner nuevo: los 30 gates que van antes de `prueba:tools`, en verde. El sistema detuvo la
+    corrida por falta de memoria dentro de `prueba:tools` (en landing-nicho), sin un rojo. `prueba:tools` estaba en
+    verde el 2026-11-14 sobre `0485148` (25 suites y 3 011 pruebas), y `tools/` no cambió desde entonces. El
+    `validate` completo con el runner nuevo lo corre el CI del PR #305.
+- **Lo que cuesta o queda abierto**:
+  - **FFmpeg no va fijado por versión**, a diferencia de las actions y Node. Fijarlo por versión rompería el CI con cada
+    parche de seguridad de Ubuntu, que retira la versión anterior de su índice. Queda como el runner: la etiqueta de la
+    versión de Ubuntu, el archivo firmado y la versión impresa en el log.
+  - **El permiso de los espacios de nombres se abre para toda la máquina del CI**, no solo para `unshare`. Un perfil de
+    AppArmor que se lo diera solo a `unshare` sería más estrecho, pero también más frágil, y la máquina es desechable y
+    de un solo trabajo. En esta máquina de trabajo no cambia nada: el kernel de WSL2 no tiene esa restricción.
+  - **Instalar FFmpeg suma uno o dos minutos** a cada corrida del CI.
+  - **`prueba:tools` sigue creciendo con cada herramienta.** Con 1 800 s le quedan unos 400 de margen en el runner. El
+    paso siguiente, cuando haga falta, es partirlo en dos gates, no seguir subiendo el tope.
+  - **La prueba final es el CI del PR #305**, que corre con esta entrada firmada. Si cae, se dice y se revisa esta
+    entrada.
+- **Lo que decidió el laboratorio al firmar** (los cinco puntos tal cual):
+  1. FFmpeg del archivo de Ubuntu, sin fijar la versión, como el runner;
+  2. el permiso de los espacios de nombres en toda la máquina desechable del CI, en vez de un perfil de AppArmor solo
+     para `unshare`;
+  3. el tope de `prueba:tools` en 1 800 s; el del buzón se queda en 120;
+  4. que el runner corte también lo que un gate deja vivo al terminar, no solo al vencer;
+  5. la capa B no aplica: no cambia ningún prompt ni skill. «Capa A basta».
+- **Lo que esta entrada NO aprueba**: FFmpeg ni el render en producción (la imagen no los trae; es su propia decisión,
+  `docs/SDD-generacion-de-contenido.md`); partir `prueba:tools`; cambiar las actions, Node o el runner.
+- **Salida del perímetro (C4)**: el CI baja FFmpeg del archivo público de Ubuntu. No sale ningún dato.
+- **Gate aplicado**:
+  - diff revisado ☑ (en el chat, en palabras, al pedir la firma: los cuatro cambios, lo probado y lo que no se pudo correr aquí);
+  - regresión ☑: capa A 199/199, las pruebas del runner con sus tres siembras en rojo, `verifica:gates` 12/12 con su
+    prueba de la prueba 9/9 y `validate` hasta `prueba:tools`; el completo, en el CI;
+  - capa B: no aplica (ni prompt ni skill);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-15

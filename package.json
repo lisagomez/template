@@ -19,7 +19,7 @@
     "typecheck": "tsc --noEmit",
     "verify:gobernanza": "node scripts/verifica-gobernanza.mjs",
     "verifica:specs": "node scripts/verifica-specs.mjs",
-    "verifica:gates": "node scripts/verifica-gates.mjs",
+    "verifica:gates": "node scripts/verifica-gates.mjs && node --test scripts/prueba-corre-gates.mjs",
     "verifica:generados": "node scripts/verifica-generados.mjs",
     "marca:genera": "node scripts/marca/genera.mjs",
     "marca:comprueba": "node scripts/marca/genera.mjs --comprueba",

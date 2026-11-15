@@ -14,10 +14,23 @@
  * Todo va fijado: las actions por SHA de commit (la etiqueta solo va de comentario), Node por
  * version exacta. El runner `ubuntu-24.04` es una etiqueta de version, no `latest`; GitHub
  * renueva la imagen cada semana y no deja fijarla por digest.
+ *
+ * Lo del sistema (CDC del 2026-11-15, PR #305): el video de Plano (spec 016) mide y vuelve a codificar con FFmpeg, y
+ * rinde dentro de `unshare -rn`, sin red. La imagen del runner no trae FFmpeg y su AppArmor no deja crear espacios de
+ * nombres sin privilegios (`kernel.apparmor_restrict_unprivileged_userns=1`, el valor de Ubuntu 24.04). FFmpeg sale
+ * del archivo firmado de Ubuntu de la misma version que el runner, con la version que ese archivo tenga ese dia, como
+ * la imagen: el log la imprime. El permiso de los espacios de nombres se abre solo en esta maquina desechable; sin el,
+ * el render no corre (nunca corre con red), y sus pruebas caen.
  */
 import { gatesDelPerfil, inactivos, MANIFIESTO } from './gates.mjs';
 
 export const RUTA_GITHUB = '.github/workflows/gates.yml';
+
+/** Lo que las pruebas necesitan del sistema y la imagen del runner no trae. */
+export const SISTEMA = {
+  apt: ['ffmpeg'],
+  sysctl: 'kernel.apparmor_restrict_unprivileged_userns=0',
+};
 
 /** Comprobadas con `git ls-remote` el 2026-10-22: las etiquetas son ligeras y apuntan a estos commits. */
 export const ACCIONES = {
@@ -74,6 +87,11 @@ export function proyectaGithub(manifiesto, paquete, perfil = 'validate') {
     '        with:',
     `          node-version: ${nodeDelMinimo(paquete.engines?.node)}`,
     '          cache: npm',
+    '      # FFmpeg del archivo de Ubuntu: el video de Plano (spec 016) mide y vuelve a codificar con el.',
+    `      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ${SISTEMA.apt.join(' ')} && ffmpeg -version | head -1`,
+    '      # El render de Plano corre sin red, dentro de `unshare -rn`: en esta maquina desechable se deja crear',
+    '      # espacios de nombres sin privilegios, que el AppArmor de Ubuntu 24.04 restringe.',
+    `      - run: sudo sysctl -w ${SISTEMA.sysctl}`,
     '      - run: npm ci --no-audit --no-fund',
     `      - run: node scripts/corre-gates.mjs ${perfil} --sigue`,
   ];

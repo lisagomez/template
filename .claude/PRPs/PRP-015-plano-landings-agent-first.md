@@ -967,6 +967,16 @@ RF-64 (con formulario, el aviso vigente) y RF-69 (la huella aprobada, recalculad
   desarrollo de otro proyecto (de 4 095 a 2 969 MB de swap), y en primer plano pasó todo. La segunda mitad de
   `prueba:tools` va en dos tramos (`extractor-documental` y `landing-nicho` son las más largas).
 
+### 2026-11-15: verde aquí no es verde en el CI, y un gate cortado seguía corriendo
+- **Error**: el CI del PR #305 salió en rojo con lo que aquí pasaba. La máquina de GitHub no tiene FFmpeg y su AppArmor
+  no deja al render aislarse sin red (cinco pruebas); `prueba:tools` pasó de su tope; y el tope mataba solo al `sh` de
+  fuera, así que soporte-sap siguió corriendo y tumbó al buzón, que venía detrás.
+- **Fix** (CDC del 2026-11-15): el CI instala FFmpeg y abre los espacios de nombres en su máquina desechable;
+  `prueba:tools` sube a 1 800 s; el runner corta al grupo de procesos entero, con cinco pruebas y sus siembras.
+- **Aplicar en**: toda dependencia del sistema que una herramienta pida (su README la declara) entra en el mismo
+  cambio al paso del CI que la instala. Antes de pedir un merge, se mira cuánto le queda a cada tope en el CI de
+  `main`, no en esta máquina: el runner de GitHub es más lento.
+
 ## Gotchas
 
 - [ ] HyperFrames publica casi a diario: fijar exacto y no seguir `latest` (subir es su propio CDC)
