@@ -33,9 +33,16 @@ Originales del zip, para comparar:
 | `README-PAQUETE.md` | `sha256:5aa84a00f00967547a03ebf7d34a529bdc2094cd797f70706c12e20c5a389483` |
 | `references/practicas.md` | `sha256:2cc785e3854f0ede32c446a04dff2de1fd22d0db2e2e603c9b52a304209554c8` |
 
+## Para correr los scripts en esta máquina
+
+`hoja.sh` solo pide `ffmpeg`. `sincronia.py` pide además `numpy` y `librosa`, y como el Python del sistema no admite
+paquetes globales viven en un entorno virtual fuera del repo: `~/.venvs/god-animation` (numpy 2.5.4, librosa 1.0.1; las
+versiones exactas de los 26 paquetes, en `requisitos-fijados.txt` a su lado). Se lanza con
+`~/.venvs/god-animation/bin/python sincronia.py <video>`; con `python3` a secas falla. Los dos scripts se probaron el
+2026-11-15 con un video sintético de cortes cada segundo y un golpe en cada uno: 11 cortes, golpe a +34 ms del corte.
+
 ## Lo que queda abierto
 
-- **`sincronia.py` pide `numpy` y `librosa`**, que esta máquina no tiene (`ffmpeg` sí). `hoja.sh` funciona ya.
 - **La skill nombra `edicion-de-video`**, que no existe en este repo: el límite que marca sigue valiendo, pero
   la referencia no lleva a ninguna parte.
 - **La carpeta de trabajo `practicas/<fecha>-<slug>/`** caería en la raíz del repo, y `.gitignore` no excluye los MP4.
