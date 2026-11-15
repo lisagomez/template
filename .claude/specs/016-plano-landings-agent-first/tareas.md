@@ -120,5 +120,7 @@ video, hechos, guion, crítico, voz, láminas, en cámara, render por turno y co
 
 ## Fase 10 — Validación final
 
-- [ ] **TAR-33 · Recorrido de punta a punta** en Playwright, por pantalla y por MCP y CLI; `npm run validate` en verde.
+- [x] **TAR-33 · Recorrido de punta a punta** en Playwright, por pantalla y por MCP y CLI; `npm run validate` en verde.
+  Construido el 2026-11-14: `tools/landing-nicho/evidencia/plano-de-punta-a-punta.ts`, 65 de 65 dos veces, con sesiones
+  de verdad en una Supabase local propia (`plano-lab`); `validate` por partes 37/37 y 3 011 pruebas sobre `0485148`.
 - [ ] **TAR-34 · Los 10 minutos**, medidos por el laboratorio con una persona sin conocimientos técnicos.

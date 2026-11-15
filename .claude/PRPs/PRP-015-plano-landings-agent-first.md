@@ -1,6 +1,9 @@
 # PRP-015: Plano — landings y su video, agent-first
 
-> **Estado**: **APROBADO** por el laboratorio el 2026-11-12. En ejecución con el bucle agéntico, fase 1 primero.
+> **Estado**: **COMPLETADO EN EL LABORATORIO** (2026-11-14). Aprobado el 2026-11-12; las 10 fases están cerradas, con
+> `npm run validate` en verde y el recorrido de punta a punta 65 de 65. Abierto: el criterio de los 10 minutos con una
+> persona (TAR-34), que mide el laboratorio, y lo anotado en «Visto al validarlo» de la fase 10. Ninguna persona real de
+> un cliente entra antes del gate humano de apertura; publicar con formulario espera el aviso vigente.
 > **Fecha**: 2026-11-11
 > **Proyecto**: template · rama `landing/plano-spec` (sobre `main` @ c02a210, con el PRP-014 ya mergeado en #300)
 > **Spec**: `.claude/specs/016-plano-landings-agent-first/spec.md`, aprobada por el laboratorio el 2026-11-11 con ocho

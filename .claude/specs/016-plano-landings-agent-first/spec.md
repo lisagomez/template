@@ -19,6 +19,7 @@
 > El cómo va en el PRP-015, que hará de `plan.md`.
 >
 > **Estado: aprobada** por el laboratorio el 2026-11-11, con ocho dudas abiertas; dos se resolvieron el 2026-11-12. El plan es el PRP-015.
+> **Construida en el laboratorio** el 2026-11-14 (las 10 fases del PRP-015); falta medir los 10 minutos con una persona.
 
 ## Contexto y objetivo
 
