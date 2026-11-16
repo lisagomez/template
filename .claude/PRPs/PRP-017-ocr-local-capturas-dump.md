@@ -3,8 +3,8 @@
 > **Estado**: APROBADO por el laboratorio el 2026-11-16, con las tres recomendaciones: **OCR-1** de una imagen solo
 > sale una transacción del catálogo, corregida si hay una única variante por confusión; **OCR-2** el motor corre aislado
 > con `bwrap` (sin red y sin ver `$HOME`), y sin `bwrap` no hay OCR; **OCR-3** revisión de la AISIA del Oráculo y
-> revisión 17 de la de Soporte SAP, firmadas antes del correo real. En ejecución (bucle agéntico), rama
-> `herramientas/ocr-capturas-dump`.
+> revisión 17 de la de Soporte SAP, firmadas antes del correo real. **Fases 1 a 6 y 8 ejecutadas** (bucle agéntico,
+> rama `herramientas/ocr-capturas-dump`); la **7** (el correo real) espera las dos firmas.
 > **Fecha**: 2026-11-16
 > **Proyecto**: template · `tools/soporte-sap` (`ss-triage --correo`), `tools/oraculo-empresarial` (1.3.0 → 1.4.0) y el
 > motor local de `tools/extractor-documental` (0.9.0 → 0.10.0), sobre `main` @ 26afde8
@@ -46,31 +46,31 @@ matriz sigue siendo la sintética: un caso quiere decir que el dump se parece a 
 
 ### Criterios de Éxito
 
-- [ ] **Sin las variables del motor, nada cambia.** `ss-triage --correo` y `atender` dan lo de hoy, y las pruebas «lo que
+- [x] **Sin las variables del motor, nada cambia.** `ss-triage --correo` y `atender` dan lo de hoy, y las pruebas «lo que
       no se lee se dice…» de `correo.ts` y «atender: un reporte por correo…» de `prueba-acciones.ts` pasan sin tocar sus
       aserciones (`png:imagen-sin-ocr`).
-- [ ] **Con el motor, la captura de hoy sale bien.** La captura sintética de un ST22 en full HD con letra de 12 px da `VA01`
+- [ ] **Con el motor, la captura de hoy sale bien.** *(A medias: `VA01` sí, y nunca `VAO1`; los tres nombres con guion bajo, no con DejaVu Sans Mono, la fuente de la de referencia. Ver «Lo que no se cumple del criterio de éxito» en la fase 1.)* La captura sintética de un ST22 en full HD con letra de 12 px da `VA01`
       (nunca `VAO1`) y los tres nombres con guion bajo enteros. El corpus sintético de la fase 1 queda medido por clase de
       código con el perfil elegido, y las tasas van en este PRP con su fuente.
-- [ ] **De una imagen solo sale la huella.** La prueba siembra en la captura (como texto de un OCR falso y como píxeles en el
+- [x] **De una imagen solo sale la huella.** La prueba siembra en la captura (como texto de un OCR falso y como píxeles en el
       corpus) un nombre, un correo, un RFC, una CURP, un usuario de SAP, un host, un mandante y una instrucción. Ninguno
       aparece en la salida estándar, la de error, el reporte ni la base. Contraprueba: con el texto del OCR en el informe,
       la prueba cae.
-- [ ] **Una transacción leída por OCR sale confirmada o no sale** (si se elige OCR-1a): `VAO1` → `VA01`; `SCC1`/`SCCL`, ambigua,
+- [x] **Una transacción leída por OCR sale confirmada o no sale** (si se elige OCR-1a): `VAO1` → `VA01`; `SCC1`/`SCCL`, ambigua,
       no sale; una que no está en el catálogo no sale; y el informe las cuenta sin decir cuáles.
-- [ ] **Lo que no se lee se sigue diciendo**, con motivos de una lista cerrada en los dos lados: sin motor, fallo o tiempo
+- [x] **Lo que no se lee se sigue diciendo**, con motivos de una lista cerrada en los dos lados: sin motor, fallo o tiempo
       agotado del motor, más imágenes que el tope, más píxeles que el tope y formato que no se lee. Nunca una lectura a
       medias presentada como completa.
-- [ ] **El motor no tiene red ni ve `$HOME`** (si OCR-2a): un motor falso que intenta abrir un socket y leer un archivo
+- [x] **El motor no tiene red ni ve `$HOME`** (si OCR-2a): un motor falso que intenta abrir un socket y leer un archivo
       canario de `$HOME` falla en las dos cosas, y sin `bwrap` no hay OCR y se dice.
-- [ ] **No queda nada en disco.** La imagen que se copia para el motor y los temporales de `pytesseract` viven dentro de la
+- [x] **No queda nada en disco.** La imagen que se copia para el motor y los temporales de `pytesseract` viven dentro de la
       carpeta del correo. No queda nada aunque el motor se mate por tiempo o el Oráculo mate a `ss-triage`.
-- [ ] **El hijo de `atender` recibe `PATH` y, si están, `TESSERACT_CMD`, `TESSDATA_PREFIX` y `LD_LIBRARY_PATH`.** Nada más:
+- [x] **El hijo de `atender` recibe `PATH` y, si están, `TESSERACT_CMD`, `TESSDATA_PREFIX` y `LD_LIBRARY_PATH`.** Nada más:
       ni las llaves de `gog`. Contraprueba: con el entorno entero, la prueba cae.
-- [ ] **El perfil por defecto del motor no cambia.** Es el zonal que usan la ingesta de la app, `ss-ingesta`, el banco y el
+- [x] **El perfil por defecto del motor no cambia.** Es el zonal que usan la ingesta de la app, `ss-ingesta`, el banco y el
       extractor: sus pruebas y `evidencia/documentos.ts` dan lo mismo antes y después.
-- [ ] **Tras las firmas**, `atender DUMP --rehacer` sobre el correo real de las tres PNG, con sus cifras anotadas aquí.
-- [ ] `npm run validate` en verde, corrido después del commit.
+- [ ] **Tras las firmas** *(fase 7, no corrida: espera las firmas)*, `atender DUMP --rehacer` sobre el correo real de las tres PNG, con sus cifras anotadas aquí.
+- [ ] `npm run validate` en verde, corrido después del commit. *(Se corre tras el último commit de esta rama; su cifra va en el informe al laboratorio.)*
 
 ### Comportamiento Esperado (Happy Path)
 
@@ -460,10 +460,12 @@ laboratorio en su terminal (C1 reducido).
 **Objetivo**: el sistema funciona de punta a punta.
 **Validación**:
 - [ ] `npm run validate` en verde (typecheck, lint, build, gobernanza, regresión, fugas…), corrido después del commit.
-- [ ] `npm run prueba:tools` en verde, con las suites del extractor, de Soporte SAP y del Oráculo.
-- [ ] Las contrapruebas de las fases 2 a 5, listadas con su resultado.
-- [ ] Playwright no aplica: no hay pantalla nueva y la mesa no cambia.
-- [ ] Criterios de éxito cumplidos.
+- [x] Las suites del extractor (785/785), de Soporte SAP (456/456) y del Oráculo (22/22) en verde; `prueba:tools` corre
+      dentro de `validate`.
+- [x] Las contrapruebas de las fases 2 a 5, listadas con su resultado (28, en «Ejecución»), y las 16 filas de la matriz.
+- [x] Playwright no aplica: no hay pantalla nueva y la mesa no cambia (`mesa-adjuntos.ts` y `huella.ts` sin tocar sus
+      aserciones).
+- [ ] Criterios de éxito cumplidos: todos menos dos, la captura de referencia (a medias, por su fuente) y la fase 7.
 
 ---
 
@@ -691,6 +693,25 @@ debe** (el mensaje de la aserción).
   rechazadas («ya está firmada o cambió»). La firmada del Oráculo queda sin «propuesta» ni «sin firmar», y la de
   Soporte SAP sin el bloque de la propuesta y con la línea de la revisión 17 al pie.
 
+### Fase 8: validación final
+
+- Suites: extractor 785/785, Soporte SAP 456/456 (con las 11 de `correo.ts` y las 6 de `ocr.ts`), Oráculo 22/22.
+- `verify:gobernanza` 172/172; `revisa:readmes` 40/40; `revisa:memoria` en orden; `verifica:inventario` al día.
+- Simulacro de las firmas en un clon de esta rama: tras correr los dos guiones, `pruebas/firmas.ts` 6/6 contra la
+  AISIA firmada y `verify:gobernanza` 172/172.
+- `npm run validate`: después del último commit, con el árbol limpio; la cifra va en el informe al laboratorio.
+
+### Lo que queda abierto
+
+- **La fase 7**, tras las dos firmas: con las tres variables exportadas, `atender DUMP --rehacer` sobre el correo de las
+  tres PNG, y aquí, solo cifras.
+- **La letra real**: el corpus dice que la monoespaciada rinde menos (63 %) y que DejaVu Sans Mono pierde el guion bajo;
+  la fase 7 dirá cómo son las capturas reales, y si hace falta un perfil 2 (sube `VERSION_DEL_PERFIL`).
+- Pillow y `pytesseract` sin versión fijada en la máquina (brecha `c3-ocr-versiones`).
+- Una imagen pegada en el HTML del cuerpo: no verificado si `gog` la baja como adjunto.
+- `docs/goals/soporte-sap-firmas-matriz.md` (la vista en markdown de la matriz) no se regeneró, como en las revisiones
+  15 y 16: correrla entera son minutos, y las filas nuevas se demostraron con `--filas`.
+
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
@@ -745,49 +766,49 @@ debe** (el mensaje de la aserción).
 ## Gotchas
 
 **El OCR y el filtro**
-- [ ] **`VAO1` tiene forma válida de transacción** (`TX_CON_CIFRA`): el filtro de la revisión 15 la deja pasar. Medido.
-- [ ] **`SCC1`/`SCCL` es el único par del catálogo que choca** bajo una sola confusión (L/1). Ese número depende del
+- [x] **`VAO1` tiene forma válida de transacción** (`TX_CON_CIFRA`): el filtro de la revisión 15 la deja pasar. Medido.
+- [x] **`SCC1`/`SCCL` es el único par del catálogo que choca** bajo una sola confusión (L/1). Ese número depende del
       catálogo: la prueba lo calcula, no lo copia.
-- [ ] **No pasar a mayúsculas el texto del OCR para «arreglar» `vAOL`.** Haría pasar palabras que están en el catálogo
+- [x] **No pasar a mayúsculas el texto del OCR para «arreglar» `vAOL`.** Haría pasar palabras que están en el catálogo
       (`SAINT`, `SAT`): la brecha de la revisión 15, agrandada.
 
 **El perfil**
-- [ ] **Ampliar 3x no basta con la letra real de SAP GUI.** En la full HD de 12 px partió los tres nombres con `_`; con 3x
+- [x] **Ampliar 3x no basta con la letra real de SAP GUI.** En la full HD de 12 px partió los tres nombres con `_`; con 3x
       y Otsu salieron enteros, y con 4x y 5x volvieron a partirse. No es monótono: se elige con el corpus, no con una
       imagen.
-- [ ] **`captura-migo.png` no representa un ST22** (letra de 28 px). Las pruebas pueden usarla, pero el perfil no se mide
+- [x] **`captura-migo.png` no representa un ST22** (letra de 28 px). Las pruebas pueden usarla, pero el perfil no se mide
       con ella.
 
 **El motor (`tesseract.py`)**
-- [ ] **`zonas: []` cae en `ZONAS_MX`.** El perfil «pantalla» necesita un «sin zonas» explícito; si no, busca RFC, CURP y
+- [x] **`zonas: []` cae en `ZONAS_MX`.** El perfil «pantalla» necesita un «sin zonas» explícito; si no, busca RFC, CURP y
       NSS en la pantalla y los escribe en el markdown.
-- [ ] **Pillow corta en 89 MP (`MAX_IMAGE_PIXELS`)**, y una 4K ampliada 3x ya son 75 MP. El tope de píxeles se mira en la
+- [x] **Pillow corta en 89 MP (`MAX_IMAGE_PIXELS`)**, y una 4K ampliada 3x ya son 75 MP. El tope de píxeles se mira en la
       cabecera (`Image.open` es perezoso) antes de `load()`, y con el factor de escala incluido.
-- [ ] **`tipoMimeDe` no conoce TIFF ni BMP**, y un GIF se escribe como `.bin`. Los formatos admitidos son una lista
+- [x] **`tipoMimeDe` no conoce TIFF ni BMP**, y un GIF se escribe como `.bin`. Los formatos admitidos son una lista
       cerrada.
 
 **Temporales y tiempos**
-- [ ] **`pytesseract` escribe la imagen ampliada en `TMPDIR`** (`tess_*_input.png`) y la borra en un `finally`, que un
+- [x] **`pytesseract` escribe la imagen ampliada en `TMPDIR`** (`tess_*_input.png`) y la borra en un `finally`, que un
       SIGKILL no corre. Por eso `TMPDIR` va dentro de la carpeta del correo (o en el `/tmp` de `bwrap`).
-- [ ] **`motorPorProceso` usa `os.tmpdir()` por defecto.** Si el Oráculo mata a `ss-triage` por tiempo, el `finally` no
+- [x] **`motorPorProceso` usa `os.tmpdir()` por defecto.** Si el Oráculo mata a `ss-triage` por tiempo, el `finally` no
       corre: `directorioTemporal` dentro de la carpeta del correo.
-- [ ] **Los 120 s del Oráculo son por correo, no por imagen**: el presupuesto de OCR cabe dentro, con margen.
+- [x] **Los 120 s del Oráculo son por correo, no por imagen**: el presupuesto de OCR cabe dentro, con margen.
 
 **El entorno**
-- [ ] **Las tres variables del motor no están exportadas en el shell del laboratorio.** Sin ellas, todo sigue como hoy y la
+- [x] **Las tres variables del motor no están exportadas en el shell del laboratorio.** Sin ellas, todo sigue como hoy y la
       imagen sale `imagen-sin-ocr`. El README tiene que decir cómo exportarlas, y el resumen tiene que dejar claro que el
       OCR estuvo apagado.
-- [ ] **`pytesseract` vive en `~/.local/lib/python3.14`.** Con `$HOME` oculto en `bwrap` hay que montarlo en lectura, igual
+- [x] **`pytesseract` vive en `~/.local/lib/python3.14`.** Con `$HOME` oculto en `bwrap` hay que montarlo en lectura, igual
       que `~/.local/tesseract`. El arranque de Python dentro de `bwrap` no está medido.
 
 **El contrato con el Oráculo**
-- [ ] **`validaInforme` exige exactamente tres avisos** y un `tipo` de parte de cuatro valores. Se cambian a la vez que
+- [x] **`validaInforme` exige exactamente tres avisos** y un `tipo` de parte de cuatro valores. Se cambian a la vez que
       `ss-triage`: si no, cada correo falla con «no es la permitida».
-- [ ] **El sabotaje de un código que la app o el Oráculo importan ya construido va en su `dist`**, con el texto compilado
+- [x] **El sabotaje de un código que la app o el Oráculo importan ya construido va en su `dist`**, con el texto compilado
       (Aprendizajes del PRP-016).
-- [ ] **Una imagen pegada dentro del HTML del cuerpo** puede no llegar como adjunto (`--sanitize-content` quita el HTML).
+- [ ] *(no verificado: hace falta el `gog` real, y esta ejecución no lo llama; el README del Oráculo lo dice)* **Una imagen pegada dentro del HTML del cuerpo** puede no llegar como adjunto (`--sanitize-content` quita el HTML).
       Verificar en la fase 5 si `gog` la lista; si no la lista, el reporte no la menciona, y eso se dice en el README.
-- [ ] **Node en modo strip-only** no admite «parameter properties» en los `.ts` del Oráculo (aprendizaje del stack).
+- [x] **Node en modo strip-only** no admite «parameter properties» en los `.ts` del Oráculo (aprendizaje del stack).
 
 ## Anti-Patrones
 
@@ -807,4 +828,4 @@ debe** (el mensaje de la aserción).
 
 ---
 
-*PRP pendiente de aprobación. No se ha modificado código.*
+*PRP aprobado el 2026-11-16 y ejecutado en sus fases 1 a 6 y 8; la 7 espera las firmas de la v3 del Oráculo y de la revisión 17 de Soporte SAP.*
