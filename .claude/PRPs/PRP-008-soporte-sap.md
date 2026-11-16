@@ -350,7 +350,12 @@ Las fases las deriva `grafo2plan.py` del grafo (la tabla está en el spec del go
   - La imagen sirve solo la mesa (`LABORATORIO_ALOJADO=1`, horneado en el build): otra página lleva a ella y otra API,
     `/api/soporte-sap` incluida, da 404. Así la ruta de las identidades elegibles no existe en lo alojado.
   - Lo del laboratorio (lo que dijo el experto y su export) solo existe para la identidad del laboratorio.
-  - No se suben archivos: la evidencia son tres muestras del catálogo, que se leen por su nombre exacto.
+  - No se suben archivos: la evidencia completa son tres muestras del catálogo, que se leen por su nombre exacto. Un
+    adjunto del experto (CSV, .xlsx o PDF con capa de texto) se lee en SU navegador, y al contenedor solo llega su huella
+    técnica en JSON, que el servidor vuelve a comprobar: un campo de más o un código sin forma técnica se rechazan
+    (revisión 15 de la AISIA).
+  - Leer un adjunto no cuelga el navegador del experto: un Excel que infla más que su tope (64 MiB) no se lee, y un
+    .xls, un PDF escaneado, un ZIP cifrado o ZIP64 se rechazan diciendo por qué.
   - El despliegue lleva su candado: sube la imagen del commit, sobre la base del OCR pineada por digest y revisada por
     dentro (sin `.env*`, sin el código del repo, sin secretos horneados). La ubicación va fijada, no hay SSH ni URLs de
     vista previa, los secretos no van en `vars` y los registros de las peticiones van apagados. Después de subir, el

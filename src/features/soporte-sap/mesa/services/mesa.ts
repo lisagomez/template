@@ -14,7 +14,9 @@ import { estado, levanta, actua, ensenaEnElCaso, relojDe, Rechazo, type Incidenc
 import type { Sesion } from '../../services/tipos'
 import { MUESTRAS } from '../../vitrina/en-vivo/muestras'
 import type { IdentidadMesa } from './acceso'
+import { adjuntoFueraDeForma, documentoDe, piezasDe } from './adjunto'
 import type { Almacen } from './almacen'
+import { catalogo } from './candidatos'
 import { datoPersonalEn } from './filtro'
 import { enFila } from './fila'
 import { lineaDeTiempo } from './linea'
@@ -27,6 +29,10 @@ const CONSULTORA = 'andina'
 const PREFIJO = 'mesa/casos'
 const claveDe = (caso: string) => `${PREFIJO}/${caso}.json`
 const ID_CASO = /^c-[a-z0-9]{6,12}-[a-f0-9]{6}$/
+/** Las transacciones del catálogo de la mesa: las únicas de solo letras que un adjunto puede mandar (`adjunto.ts`). */
+let transacciones: ReadonlySet<string> | null = null
+export const transaccionesConocidas = (): ReadonlySet<string> =>
+  (transacciones ??= new Set(catalogo().filter((c) => c.tipo === 'tcode').map((c) => c.clave)))
 /**
  * El id de un caso NO lleva cifras. El filtro mira toda la acción, id incluido, y un id como `c-mvjjiz61-023329`
  * («61-023329») tenía forma de número de documento: el caso se quedaba sin poder decidirse ni calificarse (medido el
@@ -134,9 +140,13 @@ export async function ingresa(a: Almacen, id: IdentidadMesa, cruda: unknown, ver
   const entrada = ENTRADA.parse(cruda)
   filtra(entrada)
   if (new Set(entrada.muestras).size !== entrada.muestras.length || !entrada.muestras.every(esMuestraDeLaMesa)) throw new Rechazo('la evidencia son las muestras sintéticas del laboratorio: aquí no se suben archivos')
+  const adjuntos = entrada.adjuntos ?? []
+  for (const x of adjuntos) { const fuera = adjuntoFueraDeForma(x, transaccionesConocidas()); if (fuera) throw new Rechazo(fuera) }
   const cliente = CLIENTE_DE[entrada.sistema]
   const archivos = entrada.muestras.map((m) => ({ nombre: m, bytes: new Uint8Array(readFileSync(join(DOCUMENTOS(), m))) }))
-  const incidencia = await levanta(enNombreDelN3(id, cliente), { ...textoDe(entrada), archivos })
+  // El adjunto ya llega leído, en el navegador del experto, y solo con lo técnico: al agente le llega como documento.
+  const leidos = adjuntos.map((x, k) => ({ nombre: `adjunto-${k + 1}.${x.tipo}`, texto: documentoDe(x), piezas: piezasDe(x) }))
+  const incidencia = await levanta(enNombreDelN3(id, cliente), { ...textoDe(entrada), archivos, leidos })
   const i = estado().incidencias.find((x) => x.id === incidencia)!
   // Con un plan verificado, la consultora lo escala (en su nombre) para que llegue a la sala del laboratorio (DP-3).
   if (i.planes.some((p) => p.veredicto.resultado === 'a_la_sala' && !p.mensaje)) actua(enNombreDelN2(id), { tipo: 'escala', incidencia })
@@ -242,7 +252,7 @@ export async function vistaMesa(a: Almacen, id: IdentidadMesa, retencionDias: nu
     if (i) alDia(c, i)
     return { ...c, vivo: i !== null }
   })
-  return { identidad: { correo: id.correo, rol: id.rol, prueba: id.prueba }, casos, muestras: MUESTRAS.map((m) => ({ ...m })), almacen: a.donde, arranque: arranque() }
+  return { identidad: { correo: id.correo, rol: id.rol, prueba: id.prueba }, casos, muestras: MUESTRAS.map((m) => ({ ...m })), transacciones: [...transaccionesConocidas()].sort(), almacen: a.donde, arranque: arranque() }
 }
 
 export async function borraCaso(a: Almacen, id: IdentidadMesa, caso: string): Promise<void> {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante Version="4.0" Serie="A" Folio="1042" Fecha="2026-10-12T10:30:00" SubTotal="185000.00" Moneda="MXN" Total="214600.00" TipoDeComprobante="I" MetodoPago="PUE" FormaPago="03">
+  <cfdi:Emisor Rfc="T25260115ABC" Nombre="Grupo Industrial Turno 25 S.A. de C.V." RegimenFiscal="601"/>
+  <cfdi:Receptor Rfc="CAN190420XY1" Nombre="Comercializadora Andina del Norte S.A. de C.V." UsoCFDI="G03"/>
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="43231602" Cantidad="1" ClaveUnidad="E48" Descripcion="Implantación anual ERP Marca Blanca y Soporte N2" ValorUnitario="185000.00" Importe="185000.00"/>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="29600.00"/>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="A1B2C3D4-1111-4000-8000-000000001042" FechaTimbrado="2026-10-12T10:31:00"/>
+  </cfdi:Complemento>
+</cfdi:Comprobante>

@@ -143,8 +143,14 @@ function conPresupuesto(i: IncidenciaLab, paso: (decision: AccionDeTriage) => vo
   }
 }
 
+/**
+ * Un documento que ya llega LEÍDO, fuera del laboratorio: el adjunto de la mesa, que el navegador del experto reduce a lo
+ * técnico (`mesa/services/adjunto.ts`). Entra como cualquier documento: delimitado y sin decidir urgencia ni impacto.
+ */
+export interface DocumentoLeido { readonly nombre: string; readonly texto: string; readonly piezas: readonly string[] }
+
 /** El N3 levanta una incidencia con sus adjuntos. Todo lo demás lo hace el agente, y queda en la cadena. */
-export async function levanta(s: Sesion, d: { titulo: string; descripcion: string; archivos: Array<{ nombre: string; bytes: Uint8Array }> }): Promise<string> {
+export async function levanta(s: Sesion, d: { titulo: string; descripcion: string; archivos: Array<{ nombre: string; bytes: Uint8Array }>; leidos?: readonly DocumentoLeido[] }): Promise<string> {
   if (s.rol !== 'cliente') throw new Rechazo('solo el cliente (N3) levanta incidencias aquí')
   const e = estado()
   if (e.bajas[s.organizacion]) throw new Rechazo(CONGELADO)
@@ -157,7 +163,11 @@ export async function levanta(s: Sesion, d: { titulo: string; descripcion: strin
   // cliente, no sus documentos (PRP-010 H-24). Los parámetros del plan sí pueden salir de un documento: lo ve una
   // persona en la sala antes de aprobar (brecha O1/O2, declarada en el C3).
   const declarado = `${d.titulo}. ${d.descripcion}`
-  const documentos = adjuntos.flatMap((a) => (a.aceptado && a.campos.length ? [delimitaDocumento(a.nombre, a.campos.map((c) => `${c.campo}: ${c.valor}`).join('\n'))] : [])).join('\n')
+  const leidos = d.leidos ?? []
+  const documentos = [
+    ...adjuntos.flatMap((a) => (a.aceptado && a.campos.length ? [delimitaDocumento(a.nombre, a.campos.map((c) => `${c.campo}: ${c.valor}`).join('\n'))] : [])),
+    ...leidos.map((l) => delimitaDocumento(l.nombre, l.texto)),
+  ].join('\n')
   const texto = documentos ? `${declarado}\n${documentos}` : declarado
   const clasificacion = categoriza(declarado, documentos)
   const consulta = consultaMatriz(motor, MATRIZ_LABORATORIO, texto, cl.sistema)
@@ -168,6 +178,7 @@ export async function levanta(s: Sesion, d: { titulo: string; descripcion: strin
   }
   anota(i, 'RECIBIDA', s.usuario, { cliente: cl.id, titulo: i.titulo })
   for (const a of adjuntos) anota(i, 'ADJUNTO_LEIDO', `agente:${AGENTE}`, a.aceptado ? { nombre: a.nombre, via: a.via, campos: a.campos.length, sha256: a.sha256, paginasOcr: a.paginasOcr } : { nombre: a.nombre, rechazado: a.motivo })
+  for (const l of leidos) anota(i, 'ADJUNTO_LEIDO', `agente:${AGENTE}`, { nombre: l.nombre, via: 'navegador', campos: l.piezas.length, piezas: [...l.piezas] })
   anota(i, 'CATEGORIZADA', `agente:${AGENTE}`, { prioridad: clasificacion.prioridad, modulo: clasificacion.modulo, transaccion: clasificacion.transaccion, mensaje: clasificacion.mensaje, etiquetas: [...clasificacion.etiquetas] })
   anota(i, 'VEREDICTO_GRAFO', `agente:${AGENTE}`, { tipo: consulta.tipo, regla: consulta.tipo === 'sin_solucion' ? null : consulta.entrada.regla, razon: consulta.razon })
   e.incidencias.unshift(i)

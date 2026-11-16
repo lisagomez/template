@@ -5,8 +5,9 @@
  * el síntoma y lo que ya intentó. Antes de enviar se revisa que ningún texto tenga forma de dato personal; si la tiene,
  * se dice arriba y junto a su campo, sin repetir el dato (patrón de GOV.UK), y no se envía.
  */
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { MODULOS, SISTEMAS, type EntradaCaso } from '../services/modelo'
+import { Adjuntos, type AdjuntoLocal } from './adjuntos'
 import { Boton, Campo, Celda, ENTRADA_CLASE } from './ui'
 
 const VACIA: EntradaCaso = { sistema: 'S4HANA', modulo: 'MM', transaccion: '', mensaje: '', sociedad: '', periodo: '', sintoma: '', intento: '', muestras: [] }
@@ -17,8 +18,9 @@ const EJEMPLOS: ReadonlyArray<{ nombre: string; que: string; entrada: EntradaCas
 ]
 const ETIQUETA: Readonly<Record<string, string>> = { transaccion: 'Transacción', mensaje: 'Mensaje de error', sintoma: 'Qué pasa', intento: 'Lo que ya intentaste', sociedad: 'Sociedad', periodo: 'Periodo' }
 
-export function Compositor({ muestras, corre, revisa, ocupado }: {
+export function Compositor({ muestras, transacciones, corre, revisa, ocupado }: {
   muestras: ReadonlyArray<{ archivo: string; que: string }>
+  transacciones: readonly string[]
   corre: (e: EntradaCaso) => Promise<string | null>
   revisa: (campos: Record<string, string>) => Promise<Record<string, string[]>>
   ocupado: boolean
@@ -26,6 +28,9 @@ export function Compositor({ muestras, corre, revisa, ocupado }: {
   const [e, setE] = useState<EntradaCaso>(VACIA)
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [general, setGeneral] = useState<string | null>(null)
+  const [adjuntos, setAdjuntos] = useState<readonly AdjuntoLocal[]>([])
+  const catalogo = useMemo(() => new Set(transacciones), [transacciones])
+  const leyendo = adjuntos.some((x) => x.leyendo)
   const pon = <K extends keyof EntradaCaso>(k: K, v: EntradaCaso[K]) => setE((x) => ({ ...x, [k]: v }))
   const alterna = (m: string) => pon('muestras', e.muestras.includes(m) ? e.muestras.filter((x) => x !== m) : [...e.muestras, m])
 
@@ -37,9 +42,10 @@ export function Compositor({ muestras, corre, revisa, ocupado }: {
     setErrores(propios)
     if (Object.keys(propios).length) { setGeneral('Hay algo que corregir antes de correr el caso'); return }
     setGeneral(null)
-    const error = await corre(e)
+    const leidos = adjuntos.flatMap((x) => (x.adjunto ? [x.adjunto] : []))
+    const error = await corre(leidos.length ? { ...e, adjuntos: leidos } : e)
     if (error) setGeneral(error)
-    else setE(VACIA)
+    else { setE(VACIA); setAdjuntos([]) }
   }
   const describe = (k: string) => (errores[k] ? `${k}-error` : undefined)
 
@@ -85,13 +91,14 @@ export function Compositor({ muestras, corre, revisa, ocupado }: {
         </div>
         <Campo id="sintoma" etiqueta="Qué pasa" ayuda="El síntoma, como lo vería el usuario: qué hace, qué sale, desde cuándo." error={errores['sintoma']}>
           <textarea id="sintoma" rows={3} value={e.sintoma} onChange={(x) => pon('sintoma', x.target.value)} aria-describedby={describe('sintoma')} className={ENTRADA_CLASE} data-prueba="sintoma" />
+          <Adjuntos lista={adjuntos} cambia={setAdjuntos} catalogo={catalogo} usa={(campo, valor) => pon(campo, valor)} />
         </Campo>
         <Campo id="intento" etiqueta="Lo que ya intentaste (opcional)" error={errores['intento']}>
           <textarea id="intento" rows={2} value={e.intento} onChange={(x) => pon('intento', x.target.value)} aria-describedby={describe('intento')} className={ENTRADA_CLASE} data-prueba="intento" />
         </Campo>
         <fieldset>
-          <legend className="text-sm font-semibold text-neutral-900">Evidencia (opcional)</legend>
-          <p className="text-xs text-neutral-500">Aquí no se suben archivos: elige una de las muestras sintéticas del laboratorio para ver cómo la lee.</p>
+          <legend className="text-sm font-semibold text-neutral-900">Muestras del laboratorio (opcional)</legend>
+          <p className="text-xs text-neutral-500">Documentos sintéticos que el laboratorio lee entero (con OCR, como XML o por su capa de texto). Tus archivos van arriba, en «Qué pasa».</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-3">
             {muestras.map((m) => {
               const on = e.muestras.includes(m.archivo)
@@ -105,7 +112,7 @@ export function Compositor({ muestras, corre, revisa, ocupado }: {
           </div>
         </fieldset>
         <div className="flex items-center gap-3">
-          <Boton tipo="submit" disabled={ocupado} prueba="correr">{ocupado ? 'El agente está trabajando…' : 'Correr el caso'}</Boton>
+          <Boton tipo="submit" disabled={ocupado || leyendo} prueba="correr">{ocupado ? 'El agente está trabajando…' : leyendo ? 'Leyendo tu archivo…' : 'Correr el caso'}</Boton>
           <span className="text-xs text-neutral-500">El agente lo recibe como si lo levantara un cliente sintético.</span>
         </div>
       </form>

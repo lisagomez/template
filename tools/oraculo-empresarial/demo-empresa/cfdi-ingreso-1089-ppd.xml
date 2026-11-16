@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante Version="4.0" Serie="A" Folio="1089" Fecha="2026-11-03T14:15:00" SubTotal="95000.00" Moneda="MXN" Total="110200.00" TipoDeComprobante="I" MetodoPago="PPD" FormaPago="99">
+  <cfdi:Emisor Rfc="T25260115ABC" Nombre="Grupo Industrial Turno 25 S.A. de C.V." RegimenFiscal="601"/>
+  <cfdi:Receptor Rfc="LBO210810ZZ9" Nombre="Logística Boreal de Occidente S.A. de C.V." UsoCFDI="G03"/>
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="81111805" Cantidad="1" ClaveUnidad="E48" Descripcion="Licencia Sistema de Etiquetas GS1-128 y Trazabilidad de Lotes" ValorUnitario="95000.00" Importe="95000.00"/>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="15200.00"/>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="A1B2C3D4-2222-4000-8000-000000001089" FechaTimbrado="2026-11-03T14:16:00"/>
+  </cfdi:Complemento>
+</cfdi:Comprobante>

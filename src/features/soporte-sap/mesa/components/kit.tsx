@@ -20,7 +20,7 @@ const NO_HACE = [
   'No se conecta a tu SAP ni a ningún otro: todo pasa en un simulador (D6).',
   'No aprueba nada sola: decide una persona, con su sesión.',
   'No usa un modelo de IA: el agente es determinista, y por eso dice «no lo sé» cuando no tiene una regla.',
-  'No guarda archivos: la evidencia son tres muestras sintéticas.',
+  'No sube tus archivos: un CSV, un Excel o un PDF se lee en tu navegador y solo se manda lo técnico (transacciones, mensajes y objetos Z), que ves antes de correr el caso. Ni celdas, ni encabezados, ni el nombre del archivo. Un PDF escaneado no se lee: en tu navegador no hay OCR.',
   'Lo que le enseñes no se vuelve regla solo: queda como propuesta, y la firma el laboratorio.',
 ]
 
@@ -49,6 +49,7 @@ export function Kit() {
             <li>Casos raros o mal descritos: ¿dice «no lo sé» en vez de inventar?</li>
             <li>Un caso que te sepas de memoria, para enseñárselo.</li>
             <li>Una muestra de evidencia: ¿lee bien la captura, el CFDI o el PDF?</li>
+            <li>Un export tuyo (CSV, Excel o PDF de un log o un spool): ¿encuentra la transacción y el mensaje?</li>
           </ul>
         </Celda>
         <Celda titulo="Lo que la herramienta NO hace" prueba="no-hace"><ul className="list-disc space-y-1 pl-5 text-sm text-neutral-800">{NO_HACE.map((x) => <li key={x}>{x}</li>)}</ul></Celda>

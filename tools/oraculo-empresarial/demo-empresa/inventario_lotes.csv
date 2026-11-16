@@ -1,0 +1,4 @@
+sku,nombre,categoria,lote,stock_unidades,costo_unitario,fecha_caducidad,ubicacion
+GS1-IMP-ZEBRA,Impresora Industrial Zebra ZT411,Hardware,LOTE-2026-A1,14,24500.00,2030-12-31,Almacen-Monterrey-A1
+GS1-ROLLO-TERM,Rollo Etiqueta Térmica 100x150mm,Consumibles,LOTE-2026-B4,320,185.50,2027-06-30,Almacen-Monterrey-B2
+REACT-KIT-BIO,Reactivo Diagnóstico ELISA 96 Pozos,Biotecnologia,LOTE-2026-C9,45,3800.00,2026-12-01,Camara-Fria-01

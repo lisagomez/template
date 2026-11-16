@@ -222,6 +222,17 @@ if (TRAS_REINICIO) {
   await e.click(sel('nuevo-caso'))
   await captura(e, 29, 'nuevo caso: el compositor en blanco y el cursor en «Qué pasa»', async () => (await e.inputValue(sel('sintoma'))) === '' && (await e.inputValue(sel('transaccion'))) === '' && await e.evaluate(() => document.activeElement?.id === 'sintoma'), sel('compositor'))
 
+  // 13. Un adjunto (revisión 15): el CSV trae a una persona y a su empresa; a la pantalla y al agente solo llega lo técnico.
+  const CSV = 'Usuario;Nombre;Correo;Transacción;Mensaje\nJPEREZ;Juan Pérez;juan.perez@aceros.mx;MIGO;M7053\nJPEREZ;ACEROS DEL NORTE SA DE CV;;MIGO;M7 053\n'
+  const salidas = []
+  e.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/api/mesa/soporte-sap')) salidas.push(r.postData() ?? '') })
+  await e.fill(sel('sintoma'), 'No deja contabilizar la entrada de mercancía; el detalle viene en el archivo.')
+  await e.setInputFiles(sel('adjunta-archivo'), { name: 'export-juan-perez.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV, 'utf8') })
+  await e.waitForSelector(sel('lo-que-se-manda'))
+  await captura(e, 30, 'el adjunto: lo único que se manda, antes de correr', async () => { const t = await texto(e, sel('lo-que-se-manda')); return /MIGO/.test(t) && /M7 053/.test(t) && !/Juan|ACEROS|aceros/.test(t) }, sel('adjuntos'))
+  await e.click(sel('correr')); await termina(e)
+  await captura(e, 31, 'el agente lo leyó como documento: transacción y mensaje del adjunto', async () => /tu navegador/.test(await texto(e, sel('paso-evidencia'))) && /transacción MIGO/.test(await texto(e, sel('paso-entiende'))) && salidas.length > 0 && salidas.every((s) => !/Juan|Pérez|ACEROS|aceros\.mx|export-juan/.test(s)), sel('linea-de-tiempo'))
+
   // 7. Las negativas, por la API.
   const negativas = []
   const pide = async (que, url, cabeceras) => { const r = await fetch(url, { headers: cabeceras, redirect: 'manual' }); negativas.push(`${que}: ${r.status}`); return r.status }
