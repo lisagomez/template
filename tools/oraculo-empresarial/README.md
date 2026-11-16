@@ -102,6 +102,13 @@ node src/cli.ts reglas
 node src/cli.ts limpiar                        # borra la base y las copias de los documentos
 ```
 
+### Conectar la cuenta de Google de la empresa
+
+Con `gog` v0.48.0 instalado y el JSON de un cliente OAuth de escritorio de la empresa (su propio proyecto de Google
+Cloud), `bash conectar-google.sh /ruta/a/client_secret_….json` la conecta **solo lectura**: `gmail.readonly`,
+`calendar.readonly` y `drive.readonly`. Pide el correo y la contraseña del llavero sin mostrarla, y los deja en
+`~/.config/gogcli/oraculo.env` (modo 600), que se carga en cada terminal con `set -a; . ~/.config/gogcli/oraculo.env; set +a`.
+
 ### Las etiquetas de recepción las configura el cliente
 
 Que el correo con facturas llegue etiquetado lo hace Gmail con un filtro que el cliente crea en su cuenta; el Oráculo

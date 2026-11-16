@@ -6,7 +6,7 @@
   "license": "UNLICENSED",
   "private": true,
   "bin": { "oraculo": "./src/cli.ts" },
-  "files": ["src", "demo-empresa", "README.md"],
+  "files": ["src", "demo-empresa", "README.md", "conectar-google.sh"],
   "sideEffects": false,
   "engines": { "node": ">=22.18" },
   "scripts": {
