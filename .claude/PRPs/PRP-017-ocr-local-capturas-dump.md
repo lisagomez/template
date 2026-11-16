@@ -699,7 +699,8 @@ debe** (el mensaje de la aserción).
 - `verify:gobernanza` 172/172; `revisa:readmes` 40/40; `revisa:memoria` en orden; `verifica:inventario` al día.
 - Simulacro de las firmas en un clon de esta rama: tras correr los dos guiones, `pruebas/firmas.ts` 6/6 contra la
   AISIA firmada y `verify:gobernanza` 172/172.
-- `npm run validate`: después del último commit, con el árbol limpio; la cifra va en el informe al laboratorio.
+- `npm run validate`: la primera corrida cayó en `typecheck` (`NODE_ENV`, ver Aprendizajes); arreglado, se corre otra vez
+  después del último commit, con el árbol limpio, y la cifra va en el informe al laboratorio.
 
 ### Lo que queda abierto
 
@@ -758,8 +759,18 @@ debe** (el mensaje de la aserción).
   en su línea de comandos: a veces lo mataba antes de que el motor arrancara.
 - **Fix**: la prueba espera al Tesseract falso (el proceso cuyo `argv[1]` es el binario) y después mata. Tres corridas
   seguidas de la fila, rojas con el sabotaje.
+- **Y reincidió**: el Tesseract falso también contesta `--version` a `ss-triage`, **fuera** del aislamiento, al armar
+  el motor; si la prueba lo veía en ese momento, mataba antes de que hubiera aislamiento, y los sabotajes de esta fila
+  y de `c3-ocr-temporales` no caían (2 de 4 corridas). Ahora espera al falso leyendo la imagen (`argv[2]` no es
+  `--version`), y da 10 s, no 5, para que muera. Cinco corridas seguidas de las dos filas: rojas con su sabotaje.
 - **Aplicar en**: toda prueba que mata un proceso para ver qué queda: esperar a lo que se quiere ver muerto, no a su
-  lanzador.
+  lanzador, ni a otra llamada del mismo binario.
+
+### 2026-11-16: el `validate` cayó en `typecheck` por `NODE_ENV`
+- **Error**: el `tsc` de la herramienta pasaba, pero el de la raíz (con los tipos de Next, que exigen `NODE_ENV` en
+  `ProcessEnv`) rechazó los entornos de lista cerrada de `motor-pantalla.ts`, `evidencia/capturas.ts` y `correo.ts`.
+- **Fix**: un `soloEsto(…)` que lo convierte, como el `soloPath` del Oráculo, y en las pruebas un `Entorno` propio.
+- **Aplicar en**: todo `env` armado a mano en `tools/`: el gate que vale es el `typecheck` de la raíz.
 
 ---
 

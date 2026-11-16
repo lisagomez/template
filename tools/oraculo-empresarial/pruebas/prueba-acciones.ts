@@ -295,7 +295,7 @@ test('atender no se fía de ss-triage con OCR: un tipo desconocido, un motor sin
     ['un motor sin versión exacta', { ...bueno, motorOcr: 'tesseract-5-eng-pantalla-1' }],
     ['un motor que no es el de pantalla', { ...bueno, motorOcr: 'mistral-ocr-latest' }],
     ['una imagen sin motor', { ...bueno, motorOcr: null }],
-    ['una imagen sin los campos de OCR', (() => { const { motorOcr: _m, ocrSinConfirmar: _o, ...x } = bueno; return x; })()],
+    ['una imagen sin los campos de OCR', Object.fromEntries(Object.entries(bueno).filter(([k]) => k !== 'motorOcr' && k !== 'ocrSinConfirmar'))],
     ['lo no confirmado negativo', { ...bueno, ocrSinConfirmar: -1 }],
     ['lo no confirmado como lista', { ...bueno, ocrSinConfirmar: ['PEPJ80'] }],
     ['un aviso de más', { ...bueno, avisos: [...avisos, 'quinto'] }],

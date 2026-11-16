@@ -132,7 +132,7 @@ function unCorreo(dir: string, c: Captura, entorno: Record<string, string>) {
     writeFileSync(join(correo, 'correo.txt'), 'Te mando la captura del dump.')
     copyFileSync(join(dir, c.archivo), join(correo, 'adjuntos', `00-captura.${c.formato}`))
     const t0 = performance.now()
-    const r = spawnSync(process.execPath, [join(RAIZ, 'tools/soporte-sap/clis/ss-triage.mjs'), '--correo', correo], { encoding: 'utf8', env: { PATH: process.env.PATH ?? '', ...entorno }, timeout: 120_000 })
+    const r = spawnSync(process.execPath, [join(RAIZ, 'tools/soporte-sap/clis/ss-triage.mjs'), '--correo', correo], { encoding: 'utf8', env: { PATH: process.env.PATH ?? '', ...entorno } as unknown as NodeJS.ProcessEnv, timeout: 120_000 })
     return { r, segundos: (performance.now() - t0) / 1000, restos: readdirSync(correo).filter((x) => !['adjuntos', 'correo.txt'].includes(x)) }
   } finally {
     rmSync(correo, { recursive: true, force: true })

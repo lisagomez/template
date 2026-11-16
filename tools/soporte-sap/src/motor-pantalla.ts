@@ -108,12 +108,14 @@ export type MotorPorProceso = (o: {
 }) => { readonly modelo: string; extrae(documento: Uint8Array, extra?: { readonly esquemaDeAnotacion?: unknown }): Promise<ReadonlyArray<{ readonly markdown: string }>> }
 
 const sinMotor = (motivo: 'sin-aislamiento' | 'ocr-fallo'): PuertoOcr => ({ motor: null, motivo })
+/** Un entorno de lista cerrada para un hijo. (Los tipos de Next exigen `NODE_ENV` en `ProcessEnv`.) */
+const soloEsto = (x: Readonly<Record<string, string>>) => x as unknown as NodeJS.ProcessEnv
 const SONDA = ['--unshare-all', '--die-with-parent', '--ro-bind', '/usr', '/usr', ...raizDelSistema(), '--', '/usr/bin/true']
 
 /** Dónde está `pytesseract`, sin importarlo (no corre su código fuera del aislamiento). */
 function carpetaDePytesseract(python: string, path: string): string | null {
   const codigo = "import importlib.util as u, sys\ns = u.find_spec('pytesseract')\nsys.stdout.write(s.submodule_search_locations[0] if s and s.submodule_search_locations else '')"
-  try { return execFileSync(python, ['-c', codigo], { encoding: 'utf8', env: { PATH: path }, timeout: 10_000 }).trim() || null } catch { return null }
+  try { return execFileSync(python, ['-c', codigo], { encoding: 'utf8', env: soloEsto({ PATH: path }), timeout: 10_000 }).trim() || null } catch { return null }
 }
 
 /**
@@ -125,11 +127,11 @@ export function puertoDelEntorno(env: NodeJS.ProcessEnv, carpeta: string, script
   const tesseract = env.TESSERACT_CMD
   if (!tesseract) return {}
   const bwrap = buscaEnPath('bwrap', env.PATH)
-  try { if (!bwrap) throw new Error(); execFileSync(bwrap, SONDA, { stdio: 'ignore', env: { PATH: '/usr/bin:/bin' }, timeout: 10_000 }) } catch { return { ocr: sinMotor('sin-aislamiento') } }
+  try { if (!bwrap) throw new Error(); execFileSync(bwrap, SONDA, { stdio: 'ignore', env: soloEsto({ PATH: '/usr/bin:/bin' }), timeout: 10_000 }) } catch { return { ocr: sinMotor('sin-aislamiento') } }
   const tessdata = env.TESSDATA_PREFIX ?? '', bibliotecas = (env.LD_LIBRARY_PATH ?? '').split(delimiter).filter(Boolean)
   const python = buscaEnPath('python3', env.PATH), pytesseract = python ? carpetaDePytesseract(python, env.PATH ?? '') : null
   let version: string | undefined
-  try { version = /^tesseract (\d+\.\d+\.\d+)\s*$/m.exec(execFileSync(tesseract, ['--version'], { encoding: 'utf8', env: { PATH: env.PATH ?? '', TESSDATA_PREFIX: tessdata, LD_LIBRARY_PATH: bibliotecas.join(':') }, timeout: 10_000 }))?.[1] } catch { /* sin versión */ }
+  try { version = /^tesseract (\d+\.\d+\.\d+)\s*$/m.exec(execFileSync(tesseract, ['--version'], { encoding: 'utf8', env: soloEsto({ PATH: env.PATH ?? '', TESSDATA_PREFIX: tessdata, LD_LIBRARY_PATH: bibliotecas.join(':') }), timeout: 10_000 }))?.[1] } catch { /* sin versión */ }
   if (!version || !pytesseract || !existsSync(tessdata) || !existsSync(script)) return { ocr: sinMotor('ocr-fallo') }
   let trabajo: string
   try { trabajo = mkdtempSync(join(carpeta, '.ocr-')) } catch { return { ocr: sinMotor('ocr-fallo') } }
