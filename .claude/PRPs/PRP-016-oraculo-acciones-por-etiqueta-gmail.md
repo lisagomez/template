@@ -456,6 +456,51 @@ permita la decisión C.
 - Contrapruebas (5 de 5): sin la comprobación del catálogo, sin la de recepción → acción, sin la de acción → recepción,
   sin el rechazo de `ingestar-gmail` o con la configuración en 644, cae una prueba de `prueba-acciones.ts`.
 
+### Fase 4 — hecha
+
+- `src/acciones/atender.ts` (listar, bajar, llamar, validar, escribir, saltar, caducar), `src/acciones/triage-sap.ts`
+  (el ejecutor inyectable de `ss-triage`, `ORACULO_SS_TRIAGE` con valor por defecto en el repo, y `validaInforme`), y
+  de `src/ingesta/gmail.ts` sale lo común: `correosEtiquetados` (perezoso: al llegar al tope no baja más hilos),
+  `bajaAdjunto` y `fechaDe`. `ingestar-gmail` usa lo mismo y sus pruebas siguen igual.
+- Decisiones al mapear:
+  - **Por mensaje, no por hilo.** Gmail pone la etiqueta a cada mensaje; si el laboratorio etiqueta la conversación,
+    cada respuesta con el dump citado sale en su propio reporte. No se verificó con el Gmail real (no se toca antes
+    de la firma): se mide en la fase 6.
+  - **El plazo también del lado del correo**: se busca con `newer_than:90d` y un correo de más de 90 días no se
+    analiza (`fueraDePlazo`). Si no, al caducar un reporte el correo seguía etiquetado y se volvía a analizar sin fin.
+    Uno en plazo cuyo reporte caducó sí se vuelve a analizar: quitarle la etiqueta es lo que lo cierra.
+  - El reporte caduca por la fecha del archivo (`mtime`), a los 90 días. En la carpeta de reportes solo se borra lo
+    que tiene nombre de reporte.
+  - Tope: 25 correos por corrida (`CORREOS_POR_CORRIDA`); el resumen dice `quedan: true` si faltaron.
+  - Se bajan hasta 20 adjuntos de 10 MB cada uno; lo demás va a `noLeidos` con su tipo por extensión, nunca con su
+    nombre. Cada adjunto lleva su índice delante: dos con el mismo nombre no se pisan.
+  - `ss-triage` corre con un entorno de solo `PATH`: no hereda las llaves de `gog`.
+  - Un fallo no repite lo que dijo `ss-triage` ni lo que dijo `gog` (podrían citar el correo); `atender` sale con 1 si
+    hubo alguno.
+- `limpiar` borra también los reportes (`reportesBorrados`).
+- `pruebas/prueba-acciones.ts`: 5 pruebas nuevas de `atender` (de punta a punta con el `ss-triage` real y un `gog`
+  falso; dos con un `ss-triage` falso que anota sus argumentos, su entorno y su carpeta) y una de `validaInforme` con la
+  salida real. `npm run prueba:tools -- soporte-sap oraculo-empresarial`: 18 + 444 en verde.
+- Contrapruebas (16 de 16 tumban su prueba; un sabotaje mal escrito de los avisos no cayó y se rehízo: ver
+  Aprendizajes):
+
+  | Sabotaje | Prueba que cae |
+  |---|---|
+  | El asunto en el reporte | «atender: un reporte por correo… nada del correo en la pantalla, el reporte ni la base» |
+  | El reporte en 644 | la misma |
+  | Entra el mensaje sin etiqueta del hilo (`gmail.ts`) | la misma, y la de la segunda corrida |
+  | Se analiza un correo de más de 90 días | la misma, y otras dos |
+  | No se salta lo ya reportado | «la segunda corrida no vuelve a analizar…» y la del tope |
+  | Sin caducidad | «la segunda corrida…» |
+  | `limpiar` no borra los reportes | la misma |
+  | Sin validar la salida de `ss-triage` | «si ss-triage falla o dice de más…» |
+  | La temporal no se borra (`gog.ts`) | la misma |
+  | El error repite la salida de error de `ss-triage` | la misma |
+  | El texto del correo como argumento de `ss-triage` | «el crudo viaja por carpeta… y hay un tope por corrida» |
+  | `ss-triage` hereda el entorno | la misma |
+  | Sin tope por corrida | la misma |
+  | La validación no mira la lista de campos / un código sin forma / los tres avisos | «atender no se fía de ss-triage…» |
+
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
@@ -475,6 +520,12 @@ permita la decisión C.
   `UNCAUGHT_EXCEPTION`). Entran los 12, porque B2 los fijó y un nombre exacto de más no deja pasar a nadie; lo dice el
   código y lo dirá la revisión 16. Lo que falta es al revés: un error real que no está en la lista no sale.
 - **Aplicar en**: toda cifra «medida» de un PRP: decir de dónde sale la muestra.
+
+### 2026-11-16: un sabotaje que no cae puede ser el sabotaje, no la prueba
+- **Error**: `if (a.length !== 3 || …` cambiado por `if (false && …` no tumbó la prueba de los avisos: `false && A || B`
+  sigue evaluando `B`, así que el control seguía vivo.
+- **Fix**: el sabotaje reemplaza la condición entera (`if (false) throw`), y entonces la prueba cae.
+- **Aplicar en**: antes de concluir que una prueba no protege, comprobar que el sabotaje apagó de verdad el control.
 
 ### 2026-11-16: el sabotaje de un código movido a una herramienta va en su `dist`
 - **Error**: la mesa importa `tools/soporte-sap/dist/`, así que sabotear `src/huella.ts` no cambia lo que corre la prueba;

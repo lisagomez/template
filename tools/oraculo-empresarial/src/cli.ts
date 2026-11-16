@@ -31,6 +31,7 @@ import { ingestarGmail } from './ingesta/gmail.ts';
 import { ingestarAgenda } from './ingesta/agenda.ts';
 import { conAccion, configurarAccion, configurarCalendario, configurarEtiquetas, configurarRfc, leerConfiguracion, rutaConfiguracion, type Configuracion } from './configuracion.ts';
 import { consultarOraculo } from './motores/oraculo.ts';
+import { atender, borrarReportes } from './acciones/atender.ts';
 import { ejecutarHerramientaMcp, iniciarServidorMcpStdio } from './mcp.ts';
 
 async function main(): Promise<void> {
@@ -108,6 +109,15 @@ async function main(): Promise<void> {
       console.log(JSON.stringify({ ruta: rutaConfiguracion(almacen), configuracion: leerConfiguracion(almacen) }, null, 2));
       return;
 
+    case 'atender': {
+      // `atender [etiqueta] [--rehacer]`: solo por terminal, como las cargas de Google. No es herramienta MCP.
+      const etiqueta = args.slice(1).filter((a) => !a.startsWith('--')).join(' ').trim() || undefined;
+      const resumen = atender(almacen, { etiqueta, rehacer: args.includes('--rehacer') });
+      console.log(JSON.stringify(resumen, null, 2));
+      if (resumen.fallidos.length) process.exit(1);
+      return;
+    }
+
     case 'preguntar':
     case 'pregunta':
     case 'consultar': {
@@ -184,8 +194,9 @@ async function main(): Promise<void> {
     case 'limpiar':
     case 'reset': {
       const { tablasBorradas, copiasBorradas } = almacen.vaciarTodo();
-      const mensaje = 'Base vaciada y compactada, y borradas las copias que guardó el Oráculo. La carpeta original de la empresa no se toca.';
-      console.log(JSON.stringify({ ok: true, mensaje, tablasBorradas, copiasBorradas }, null, 2));
+      const reportesBorrados = borrarReportes(almacen);
+      const mensaje = 'Base vaciada y compactada, y borradas las copias y los reportes que guardó el Oráculo. La carpeta original de la empresa no se toca.';
+      console.log(JSON.stringify({ ok: true, mensaje, tablasBorradas, copiasBorradas, reportesBorrados }, null, 2));
       return;
     }
 
@@ -201,6 +212,7 @@ async function main(): Promise<void> {
               'configurar rfc|etiquetas|calendario <valor>': 'Guarda el RFC, las etiquetas de recepción de Gmail o el calendario de vencimientos (se comprueban en Google)',
               'configurar accion "<etiqueta>" <accion>': 'Le da a una etiqueta de Gmail una acción del catálogo (triage-sap); su correo ya no se carga en la base',
               configuracion: 'Muestra la configuración guardada',
+              'atender ["<etiqueta>"] [--rehacer]': 'Corre las acciones por etiqueta: un reporte local por correo (para triage-sap, solo la huella técnica); el correo no entra en la base',
               'ingestar-agenda "<calendario>" [desde] [hasta]': 'Los eventos de un calendario (fecha, título y descripción, sin invitados) como tabla, cruzada con las facturas en PPD',
               'preguntar "<pregunta>"': 'Cruza reglas, finanzas, tablas elásticas y documentos para dar una respuesta determinista',
               radiografia: 'Muestra el resumen completo financiero, entidades, tablas SQL y cadena SHA-256',
