@@ -1,6 +1,6 @@
 # Soporte SAP: vista del experto, goal compilado
 
-**Al día al:** 2026-11-15
+**Al día al:** 2026-11-16
 
 > 20/10: goal compilado de la mesa de pruebas del experto SAP (worktree soporte-experto, rama soporte/vista-experto); el experto ingresa SUS casos; laboratorio alojado en Cloudflare (Access + Worker + Containers), no en local
 >
@@ -121,8 +121,10 @@ la puerta solo sirve `/mesa/soporte-sap`): «Not Found». La capa acepta un `alc
 tampoco se le ofrece «Laboratorio»). Y «Nuevo caso» no limpiaba el compositor. **Lección:** lo que un enchufe declara no
 existe en cada despliegue; los pasos 27-29 del recorrido lo vigilan. Desplegada: imagen `062e1b59d906`, Worker
 `4a0be8d5`; alojado 29/29 y 0 errores de consola; `mesa-sin-salida` en verde. El recorrido de la conversación pedía «5
-casos» (solo pasaba tras `recorrido-mesa` en el mismo almacén): ahora cuenta los suyos. **Adjuntos** (CSV, .xlsx, PDF):
-construidos en el PR borrador #309, leídos en el navegador y solo lo técnico; **no se integran hasta que el laboratorio
-firme la revisión 15** (`docs/goals/soporte-sap-AISIA-revision-15-adjuntos.md`). Conectar al SAP de un cliente: no, D6;
+casos» (solo pasaba tras `recorrido-mesa` en el mismo almacén): ahora cuenta los suyos (#310). **Adjuntos** (CSV,
+.xlsx, PDF): leídos en el navegador y solo lo técnico (transacción, mensaje, objeto). La revisión 15 de la AISIA, con su
+C3, la **firmó el laboratorio el 15/11**; mergeados en #309 (`4f1c433`) y desplegados (imagen `4f1c433ced6f`, Worker
+`81fd5c51`). En línea solo se comprobó el texto nuevo del kit (3/3): **el recorrido alojado de 31 pasos, con el adjunto,
+no se corrió** (el laboratorio pidió terminar); es lo primero al retomar. Conectar al SAP de un cliente: no, D6;
 reabrirlo es PRP + AISIA. Los números de SAP Note no salen de un adjunto: el filtro trata siete cifras como dato personal.
 
