@@ -7,7 +7,7 @@
  */
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdirSync, existsSync, copyFileSync } from 'node:fs';
+import { mkdirSync, existsSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type {
@@ -183,6 +183,38 @@ export class AlmacenSqliteLocal {
       copyFileSync(rutaOrigen, rutaDestino);
     }
     return rutaDestino;
+  }
+
+  /**
+   * Borra todo lo cargado, de todos los inquilinos: filas, tablas elásticas, índice de búsqueda y las copias de los
+   * documentos. Borrar filas no basta (medido el 2026-11-16 con la demo): sin `VACUUM`, el RFC 69-B seguía 11 veces en
+   * las páginas libres del archivo; y con la base abierta, sin vaciar el WAL, seguía 214 veces en `-wal`. En
+   * `archivos/` solo se borra lo que tiene nombre de copia (hash + extensión): lo demás no es del Oráculo.
+   */
+  vaciarTodo(): { tablasBorradas: number; copiasBorradas: number } {
+    const tablas = this.consultarSqlSoloLectura('SELECT nombre_tabla FROM tablas_elasticas');
+    this.db.exec(`
+      DELETE FROM entidades;
+      DELETE FROM eventos;
+      DELETE FROM documentos;
+      DELETE FROM reglas;
+      DELETE FROM propuestas_freno;
+      DELETE FROM indice_busqueda;
+    `);
+    for (const t of tablas) this.db.exec(`DROP TABLE IF EXISTS "${String(t.nombre_tabla)}";`);
+    this.db.exec('DELETE FROM tablas_elasticas;');
+    this.db.exec('VACUUM;');
+    this.db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+
+    let copiasBorradas = 0;
+    if (this.rutaDb !== ':memory:' && existsSync(this.rutaBlobs)) {
+      for (const nombre of readdirSync(this.rutaBlobs)) {
+        if (!/^[0-9a-f]{64}\.[a-z0-9]{1,10}$/.test(nombre)) continue;
+        rmSync(join(this.rutaBlobs, nombre));
+        copiasBorradas++;
+      }
+    }
+    return { tablasBorradas: tablas.length, copiasBorradas };
   }
 
   /** Verifica si un archivo con ese hash SHA-256 ya fue ingestado previamente. */
