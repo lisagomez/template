@@ -415,6 +415,36 @@ permita la decisión C.
   | Sin la lista B2 | la misma, y la de la segunda comprobación |
   | La segunda comprobación no cuenta los mensajes | `huella.ts` · la segunda comprobación cuenta lo que no tiene forma… |
 
+### Fase 2 — hecha
+
+- `tools/soporte-sap/src/correo.ts` (de la carpeta del correo al informe) y `src/sistema.ts` (qué sistema nombra);
+  `ss-triage --correo <carpeta>` los usa con la capa 0 del extractor, el catálogo de la mesa y los validadores del
+  anonimizador inyectados. Las importaciones pasan a ser dinámicas: sin `dist`, sale con 3 y dice qué construir.
+- La carpeta es el contrato con el Oráculo: `correo.txt` (asunto y cuerpo, sin remitente) y `adjuntos/`. Un enlace no
+  se sigue y lo que pasa de 10 MB no se abre. El **sistema sale del asunto y del cuerpo**, no de los adjuntos (el
+  lector no devuelve su texto, a propósito).
+- Lo que no se lee va con `tipo` y `motivo` de dos listas cerradas (`TIPOS_NO_LEIDOS`, `MOTIVOS_NO_LEIDO`): el mensaje
+  del lector no sale, porque podría citar algo del archivo. Un error del CLI tampoco repite nada (sale con 4).
+- **Segunda comprobación por código**: forma (`fueraDeForma`) y anonimizador. Medido con la sonda: `Z_PEPJ800101AB1`
+  (un RFC) y `ZFI_5512345678` (un teléfono) tienen forma de objeto y el anonimizador los caza; se descartan y se
+  cuentan (`descartados`), sin decir cuáles. `ZFI_JUAN_PEREZ` pasa: es la brecha del nombre Z ya declarada.
+- La transacción y el mensaje del triage solo salen si están en la huella (fail-closed); el motivo de «sin solución»
+  solo si es un código.
+- `pruebas/correo.ts` (6 pruebas) va aparte de `clis.ts`, que sigue con el manifiesto y `--help`.
+- Contrapruebas (9 de 9 tumban su prueba):
+
+  | Sabotaje (en `dist/`, salvo el último) | Prueba que cae |
+  |---|---|
+  | El asunto entra en el informe | «del correo solo sale la huella…» (y la de lo no leído) |
+  | Los parámetros de la matriz en el triage | «el triage lee la huella como documento…» |
+  | La prioridad calculada en vez de «no evaluada» | la misma |
+  | El texto del correo entra al triage como documento | la misma (el piso de nómina sale del cuerpo) |
+  | Sin el anonimizador en la segunda comprobación | «la segunda comprobación…» y «del correo solo sale la huella…» |
+  | «nombra los dos» con uno solo | «el sistema: …» |
+  | Triage con la huella vacía | «lo que no se lee se dice… nada técnico legible» |
+  | Se sigue un enlace de la carpeta | «un enlace en la carpeta no se sigue…» |
+  | El error del CLI con su mensaje (`ss-triage.mjs`) | la misma |
+
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.

@@ -552,7 +552,7 @@
   },
   {
    "id": "TPL-cli-ss-triage",
-   "nombre": "CLI ss-triage de Soporte SAP: categoriza una incidencia y consulta la matriz sobre el grafo (solo lectura)",
+   "nombre": "CLI ss-triage de Soporte SAP: categoriza una incidencia y consulta la matriz sobre el grafo; --correo devuelve solo la huella técnica de un correo bajado por el Oráculo y su triage (solo lectura)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
    "ubicacion": "tools/soporte-sap/clis/ss-triage.mjs", "responsable": "dep-sw", "producto": "soporte-sap", "grado": "no medido",
    "origen": ["tools/soporte-sap/clis/manifiesto.json"],
