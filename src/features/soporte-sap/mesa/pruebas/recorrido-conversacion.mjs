@@ -163,7 +163,9 @@ const delExpertoEnElNavegador = SUYO.filter((t) => volcado.includes(t))
 await p.reload()
 await p.waitForSelector('[data-capa-ventana="soporte-sap"]'); await p.waitForSelector('[data-prueba="casos"]')
 const casosTrasRecargar = await p.locator('[data-prueba="casos"] li').count()
-await captura(12, 'tras recargar la conversacion se fue y los casos siguen', async () => (await p.locator('[data-capa-ranura="primer-arranque"]').count()) === 0 && (await p.locator('[data-capa-mensaje][data-de="persona"]').count()) === 0 && casosTrasRecargar >= 5)
+// Los casos que había antes de recargar, ni uno menos: la conversación corrió cuatro (pasos 4, 7, 8 y 9). Hasta el
+// 2026-11-15 pedía «5 o más», que solo pasaba si antes había corrido `recorrido-mesa.mjs` en el mismo almacén.
+await captura(12, 'tras recargar la conversacion se fue y los casos siguen', async () => (await p.locator('[data-capa-ranura="primer-arranque"]').count()) === 0 && (await p.locator('[data-capa-mensaje][data-de="persona"]').count()) === 0 && casosTrasRecargar === casosAntesDeBorrar && casosTrasRecargar >= 4)
 
 await navegador.close(); llaves?.close()
 const origenes = [...new Set(peticiones.map((x) => x.origen))]
