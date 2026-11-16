@@ -120,20 +120,9 @@ async function main(): Promise<void> {
 
     case 'limpiar':
     case 'reset': {
-      almacen.db.exec(`
-        DELETE FROM entidades;
-        DELETE FROM eventos;
-        DELETE FROM documentos;
-        DELETE FROM reglas;
-        DELETE FROM propuestas_freno;
-        DELETE FROM indice_busqueda;
-      `);
-      const tablas = almacen.consultarSqlSoloLectura('SELECT nombre_tabla FROM tablas_elasticas');
-      for (const t of tablas) {
-        almacen.db.exec(`DROP TABLE IF EXISTS "${String(t.nombre_tabla)}";`);
-      }
-      almacen.db.exec('DELETE FROM tablas_elasticas;');
-      console.log(JSON.stringify({ ok: true, mensaje: 'Base de datos elástica reiniciada en limpio.' }, null, 2));
+      const { tablasBorradas, copiasBorradas } = almacen.vaciarTodo();
+      const mensaje = 'Base vaciada y compactada, y borradas las copias que guardó el Oráculo. La carpeta original de la empresa no se toca.';
+      console.log(JSON.stringify({ ok: true, mensaje, tablasBorradas, copiasBorradas }, null, 2));
       return;
     }
 

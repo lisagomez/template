@@ -46,7 +46,8 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   `ORACULO_RFC_EMPRESA`; y para el modo nube, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_D1_DATABASE_ID` y
   `CLOUDFLARE_R2_BUCKET`.
 - **Almacenamiento**: una base SQLite y una bóveda de archivos en `ORACULO_HOME` (por defecto `.oraculo/` dentro de esta
-  carpeta, ignorada por git). `node src/cli.ts limpiar` la vacía.
+  carpeta, ignorada por git). `node src/cli.ts limpiar` borra la base, compactándola para que lo borrado no quede
+  en el archivo, y las copias de los documentos; la carpeta original de la empresa no se toca.
 - **Salida del perímetro (C4)**: en modo `local`, nada sale de la máquina. En modo `cloudflare` (y con
   `oraculo_sincronizar_cloudflare`), los datos de la empresa van a Cloudflare: con datos reales eso incluye nómina,
   contratos y RFC de terceros, y **no tiene decisión C4 ni AISIA**. Hasta tenerlas, solo datos sintéticos.
@@ -61,7 +62,7 @@ node src/cli.ts ingestar ./sintetico
 node src/cli.ts preguntar "¿Qué proveedores están en la lista 69-B?"
 node src/cli.ts sql "SELECT sku, lote_id, estado_lote FROM tabla_inventario_lotes_gs1 WHERE estado_lote != 'DISPONIBLE'"
 node src/cli.ts reglas
-node src/cli.ts limpiar                        # la base en limpio, para otra empresa
+node src/cli.ts limpiar                        # borra la base y las copias de los documentos
 ```
 
 Por MCP (stdio): `node src/cli.ts mcp`. Herramientas: `oraculo_ingestar_carpeta`, `oraculo_preguntar`,
@@ -85,7 +86,8 @@ es un CDC (C1): diff, `npm run regresion`, aprobación del laboratorio y entrada
 
 `npm run prueba` (también la corre `npm run prueba:tools`): de punta a punta, en memoria y por el protocolo MCP. Cubre la
 ingesta de la demo, las tablas elásticas, las cifras deterministas y la cadena SHA-256, la detección de un proveedor en
-69-B y de un CFDI en PPD, las reglas con su cita y el freno de las escrituras.
+69-B y de un CFDI en PPD, las reglas con su cita y el freno de las escrituras. Y que `limpiar` no deja rastro: ni
+copias de los documentos ni restos en el archivo de la base o su WAL, por la línea de comandos y con la base abierta.
 
 ## Futuro
 
@@ -94,6 +96,8 @@ y suscripciones. Es una propuesta, sin construir.
 
 ## Cambios
 
+- **1.0.1** (2026-11-16): `limpiar` borra también las copias de los documentos (antes quedaban las 7 de 7 de la
+  demo) y compacta la base, que guardaba lo borrado (el RFC 69-B de la demo, 11 veces). Prueba nueva: `prueba-limpiar.ts`.
 - **1.0.0** (2026-11-15): entra al template desde el paquete `oraculo-empresarial-turno25.zip`, como herramienta y sin
   tocar las instrucciones de la fábrica. Las rutas de la máquina de origen se cambiaron por rutas del repo; el corpus
   sintético se regenera en lugar de guardarse.
