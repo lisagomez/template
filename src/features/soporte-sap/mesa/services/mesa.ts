@@ -14,7 +14,7 @@ import { estado, levanta, actua, ensenaEnElCaso, relojDe, Rechazo, type Incidenc
 import type { Sesion } from '../../services/tipos'
 import { MUESTRAS } from '../../vitrina/en-vivo/muestras'
 import type { IdentidadMesa } from './acceso'
-import { adjuntoFueraDeForma, documentoDe, piezasDe } from './adjunto'
+import { adjuntoFueraDeForma, documentoDe, piezasDe, transaccionesDe } from './adjunto'
 import type { Almacen } from './almacen'
 import { catalogo } from './candidatos'
 import { datoPersonalEn } from './filtro'
@@ -29,10 +29,12 @@ const CONSULTORA = 'andina'
 const PREFIJO = 'mesa/casos'
 const claveDe = (caso: string) => `${PREFIJO}/${caso}.json`
 const ID_CASO = /^c-[a-z0-9]{6,12}-[a-f0-9]{6}$/
-/** Las transacciones del catálogo de la mesa: las únicas de solo letras que un adjunto puede mandar (`adjunto.ts`). */
+/**
+ * Las transacciones del catálogo de la mesa: las únicas de solo letras que un adjunto puede mandar (`adjunto.ts`).
+ * `ss-triage --correo` las saca de los mismos catálogos generados, con la misma función (PRP-016).
+ */
 let transacciones: ReadonlySet<string> | null = null
-export const transaccionesConocidas = (): ReadonlySet<string> =>
-  (transacciones ??= new Set(catalogo().filter((c) => c.tipo === 'tcode').map((c) => c.clave)))
+export const transaccionesConocidas = (): ReadonlySet<string> => (transacciones ??= transaccionesDe(catalogo()))
 /**
  * El id de un caso NO lleva cifras. El filtro mira toda la acción, id incluido, y un id como `c-mvjjiz61-023329`
  * («61-023329») tenía forma de número de documento: el caso se quedaba sin poder decidirse ni calificarse (medido el

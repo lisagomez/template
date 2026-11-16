@@ -255,9 +255,14 @@ Va con la revisión 15 de la AISIA, firmada el 2026-11-15, con el C3.
 - **Qué no hace**: no manda celdas, encabezados ni el nombre del archivo; no lee un .xls viejo (se guarda como .xlsx o
   CSV) ni un PDF escaneado (en el navegador no hay OCR); no manda números de SAP Note (el filtro trata siete cifras como
   dato personal). No se conecta a ningún SAP: sigue D6.
-- **Dónde vive**: `src/features/soporte-sap/mesa/services/adjunto.ts` (lo que entra, y lo que el servidor vuelve a
-  comprobar), `lee-adjunto.ts` (la lectura en el navegador) y `components/adjuntos.tsx`. Pruebas en
-  `tools/soporte-sap/pruebas/mesa-adjuntos.ts` y pasos 30-31 del recorrido.
+- **Los errores de ABAP por su nombre** (PRP-016, decisión B2, va en la revisión 16 de la AISIA, sin firmar): además de
+  los prefijos de siempre (`DBSQL_…`, `CX_SY_…`), entran 12 nombres exactos que no tienen uno, como `TIME_OUT`,
+  `UNCAUGHT_EXCEPTION` o `DBIF_RSQL_SQL_ERROR`. Por su nombre entero, nunca como prefijo: `TIME_OUT_JUAN` no entra.
+- **Dónde vive**: la huella y el lector son UNA sola copia en `tools/soporte-sap/src/huella.ts` y `lee-adjunto.ts`
+  (PRP-016): la misma que usa `ss-triage --correo` con los dumps que el Oráculo baja de Gmail. La mesa los importa en
+  `src/features/soporte-sap/mesa/services/adjunto.ts` (el contrato de lo que viaja, y lo que el servidor vuelve a
+  comprobar), `lee-adjunto.ts` (les pone la capa 0 del PDF) y `components/adjuntos.tsx`. Pruebas en
+  `tools/soporte-sap/pruebas/mesa-adjuntos.ts`, `huella.ts` y pasos 30-31 del recorrido.
 
 ## Apagar
 
