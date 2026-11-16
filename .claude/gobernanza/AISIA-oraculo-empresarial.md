@@ -1,10 +1,10 @@
 # AISIA — Oráculo Empresarial con los datos reales del laboratorio (v1, con el C3 de las cargas de Google)
 
-> Fecha: 2026-11-16 · Estado: propuesta, espera la firma del laboratorio · Revisión: al cargar datos de otra empresa
+> Fecha: 2026-11-16 · Estado: **firmada** por lisagomez el 2026-11-16 · Revisión: al cargar datos de otra empresa
 > (un cliente), al registrar el Oráculo como MCP o darle a un agente una herramienta de carga, al activar el modo
 > `cloudflare`, al ampliar los permisos de `gog`, al cambiar el plazo de retención o tras un incidente.
 >
-> Plantilla: `.claude/gobernanza/plantillas/aisia.md`. Al firmarse, esta propuesta pasa a
+> Plantilla: `.claude/gobernanza/plantillas/aisia.md`. Firmada, vive en
 > `.claude/gobernanza/AISIA-oraculo-empresarial.md`. Cada afirmación de §4 cita la prueba que la sostiene; las
 > contrapruebas (sabotear la protección y ver caer la prueba) se corrieron el 2026-11-16.
 
@@ -107,3 +107,5 @@ mitigaciones de §4.
 
 **No se autoriza**: datos de otra empresa, el modo `cloudflare`, el Oráculo como MCP ni el paquete para empresas con
 datos reales. Cada uno es otra revisión.
+
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-16
