@@ -12,7 +12,8 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { ejecutorTriage, validaInforme } from '../src/acciones/triage-sap.ts';
+import { leerReporte } from '../src/acciones/atender.ts';
+import { ejecutorTriage, enmascaraDelCliente, validaInforme } from '../src/acciones/triage-sap.ts';
 import { instalaGog, llamadas, oraculo, raiz } from './_gog-falso.ts';
 
 const RFC = 'T25260115ABC';
@@ -161,7 +162,7 @@ test('atender: la segunda corrida no vuelve a analizar, --rehacer sí, un report
 }));
 
 /** Un ss-triage falso: anota sus argumentos, su entorno y su carpeta, y contesta lo que diga `modo`. */
-function triageFalso(dir: string, modo: 'falla' | 'campo-de-mas' | 'minimo'): Record<string, string> {
+function triageFalso(dir: string, modo: 'falla' | 'campo-de-mas' | 'minimo' | 'cliente'): Record<string, string> {
   const ruta = join(dir, 'ss-triage-falso.mjs'), log = join(dir, 'triage.log');
   writeFileSync(ruta, `import { appendFileSync, readdirSync, readFileSync } from 'node:fs';
 const carpeta = process.argv[3];
@@ -169,8 +170,10 @@ appendFileSync(${JSON.stringify(log)}, JSON.stringify({ argv: process.argv.slice
 const texto = readFileSync(carpeta + '/correo.txt', 'utf8');
 const avisos = ['matriz sintética', 'grado: no medido', 'D6: nadie aplica nada'];
 const informe = { sistemas: ['ECC'], sistemaPorque: 'lo dice el correo', lectura: 'nada técnico legible', partes: [], noLeidos: [], descartados: 0, triage: [], avisos };
+const parte = { origen: 'cuerpo', tipo: 'texto', filas: null, columnas: null, paginas: null, transacciones: ['ZSD01', '/ACME/CARGA'], mensajes: ['YMM 042'], objetos: ['ZFI_JUAN_PEREZ'] };
+const cliente = { ...informe, lectura: 'con huella', partes: [parte], triage: [{ sistema: 'ECC', modulo: 'SD', transaccion: 'ZSD01', mensaje: 'YMM 042', pisoNomina: false, prioridad: 'no evaluada', matriz: { tipo: 'sin_solucion', motivo: 'sin_regla' } }] };
 if (${JSON.stringify(modo)} === 'falla') { process.stderr.write(texto); process.exit(1); }
-console.log(JSON.stringify(${JSON.stringify(modo)} === 'campo-de-mas' ? { ...informe, asunto: texto.split('\\n')[0] } : informe));
+console.log(JSON.stringify(${JSON.stringify(modo)} === 'campo-de-mas' ? { ...informe, asunto: texto.split('\\n')[0] } : ${JSON.stringify(modo)} === 'cliente' ? cliente : informe));
 `);
   chmodSync(ruta, 0o755);
   return { ORACULO_SS_TRIAGE: ruta, TRIAGE_LOG: log };
@@ -237,4 +240,27 @@ test('atender no se fía de ss-triage: un campo de más, un código sin forma, u
     const x = copia(); rompe(x);
     assert.throws(() => validaInforme(x), (e: Error) => /no es la permitida/.test(e.message) && !/Juan|4711|aceros/.test(e.message), que);
   }
+}));
+
+test('C1 reducido: el resumen de atender enmascara los nombres del cliente, el reporte los guarda y «reporte» solo los enseña en una terminal', () => conDir((dir) => {
+  const casos: Array<[string, string]> = [['VA01', 'VA01'], ['S_ALR_87012357', 'S_ALR_87012357'], ['DBSQL_DUPLICATE_KEY_ERROR', 'DBSQL_DUPLICATE_KEY_ERROR'], ['V1 001', 'V1 001'], ['CFDI40102', 'CFDI40102'],
+    ['ZSD01', 'Z…'], ['ZFI_JUAN_PEREZ', 'Z…'], ['YMM_CARGA', 'Y…'], ['YMM 042', 'Y… 042'], ['ZV 001', 'Z… 001'], ['/ACME/CARGA_PEDIDOS', '/…/…']];
+  for (const [codigo, visto] of casos) assert.equal(enmascaraDelCliente(codigo), visto, codigo);
+  assert.equal(enmascaraDelCliente(null), null);
+  const env = preparaDump(dir, triageFalso(dir, 'cliente'));
+  const r = oraculo(env, 'atender');
+  assert.equal(r.status, 0, r.stderr);
+  for (const nombre of ['ZSD01', 'YMM', 'ZFI_JUAN', 'ACME']) assert.ok(!r.stdout.includes(nombre), `«${nombre}» salió en el resumen`);
+  const s = r.json() as { aviso: string; atendidos: Array<{ id: string; transaccion: string; mensaje: string }> };
+  assert.match(s.aviso, /enmascarados/);
+  assert.deepEqual(s.atendidos.map((a) => [a.id, a.transaccion, a.mensaje]).sort(), [['d1', 'Z…', 'Y… 042'], ['d3', 'Z…', 'Y… 042']]);
+  const entero = readFileSync(join(dirReportes(env), deCorreo(env, 'd1')), 'utf8');
+  for (const nombre of ['ZSD01', '/ACME/CARGA', 'YMM 042', 'ZFI_JUAN_PEREZ']) assert.ok(entero.includes(nombre), `el reporte guarda «${nombre}»`);
+  const fuera = oraculo(env, 'reporte', 'd1');
+  assert.equal(fuera.status, 2, 'con la salida redirigida, como lo corre un agente, no se muestra');
+  assert.equal(fuera.stdout, '');
+  assert.match(fuera.stderr, /terminal propia/);
+  assert.equal(leerReporte(env.ORACULO_HOME!, 'd1'), entero, 'en la terminal, el reporte entero');
+  assert.throws(() => leerReporte(env.ORACULO_HOME!, '../d1'), /no es un ID/);
+  assert.throws(() => leerReporte(env.ORACULO_HOME!, 'd9'), /No hay reporte del correo d9/);
 }));

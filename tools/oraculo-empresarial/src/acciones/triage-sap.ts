@@ -126,6 +126,21 @@ export function validaInforme(x: unknown): InformeValido {
   };
 }
 
+/** Del cliente: su espacio de nombres (Z, Y) o uno registrado (`/ACME/…`; los de SAP no se distinguen y van igual). */
+const DEL_CLIENTE = /^[ZY]/;
+/**
+ * Lo que el agente ve de un código (C1 reducido, PRP-016): el nombre de un desarrollo del cliente es secreto suyo y
+ * puede llevar el de una persona (`ZFI_JUAN_PEREZ` pasa los filtros de la huella), así que va enmascarado. Lo estándar
+ * (`VA01`, `DBSQL_DUPLICATE_KEY_ERROR`, `V1 001`) pasa entero. El reporte guarda el nombre completo.
+ */
+export function enmascaraDelCliente(c: string | null): string | null {
+  if (c === null) return null;
+  if (c.startsWith('/')) return '/…/…';
+  const clase = /^([A-Z][A-Z0-9]{1,3}) (\d{3})$/.exec(c);
+  if (clase) return DEL_CLIENTE.test(clase[1]!) ? `${clase[1]![0]}… ${clase[2]}` : c;
+  return DEL_CLIENTE.test(c) ? `${c[0]}…` : c;
+}
+
 /** El tipo de un adjunto que no se baja, por su extensión y de la lista cerrada: el nombre no sale. */
 export function tipoPorExtension(nombre: string): NoLeido['tipo'] {
   const ext = /\.([a-z0-9]{1,5})$/i.exec(nombre)?.[1]?.toLowerCase() ?? '';

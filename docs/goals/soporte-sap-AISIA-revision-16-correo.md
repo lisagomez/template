@@ -4,7 +4,7 @@
 > metida en su sitio: la cabecera, la §4 y la §5. Al firmarla, el guion de firma la pone en
 > `.claude/gobernanza/AISIA-soporte-sap.md` con la línea de firma al pie y borra esta propuesta. Hasta entonces, la
 > firmada sigue siendo la que rige, y `ss-triage --correo` solo corre con datos sintéticos y un `gog` falso. Antes de
-> firmar, lee «Antes de firmar: C1 y D7», al final de la revisión 16.
+> firmar, lee «C1 reducido y D7», al final de la revisión 16.
 
 > Fecha: 2026-10-09 · Estado: **firmada** por lisagomez el 2026-10-10 · Revisión: al
 > conectar un LLM real, al exponer la sala o el canal N1–N2, al cablear la aplicación de una
@@ -158,18 +158,23 @@
 > P1 sin evidencia leída, Proveedor de modelo) y la §5, y la matriz gana ocho filas de la AISIA (siete probadas y una
 > brecha). Cada mitigación cita su prueba en `tools/soporte-sap/pruebas/huella.ts`,
 > `correo.ts` y `mesa-adjuntos.ts`, y en `tools/oraculo-empresarial/pruebas/prueba-acciones.ts`; las contrapruebas,
-> 35 sabotajes que tumban cada uno su prueba, están en el PRP-016. Va firmada al pie.
+> 43 sabotajes que tumban cada uno su prueba (35 del filtro, el triage y `atender`, y 8 de C1 reducido), están en el
+> PRP-016. Va firmada al pie.
 >
-> *Antes de firmar: C1 y D7.* El laboratorio decidió **C1**: el agente puede leer el resumen y los reportes. La huella
-> no lleva datos personales por construcción (es una lista cerrada de formas de código, comprobada dos veces), pero sí
-> los **nombres de los objetos Z del cliente**, su desarrollo propio. Si el agente corre `atender` o lee un reporte, eso
-> llega al proveedor del modelo. D7 deja ir a un modelo externo «lo anonimizado o generalizado» solo con su decisión C4,
-> **que exige el anonimizador medido (D9) y un contrato sin conservación ni entrenamiento**, y ninguna de las dos está
-> cumplida hoy. Firmar esta revisión con C1 es tomar esa decisión C4 para una clase nueva de dato, la huella técnica,
-> sin esas dos condiciones; y el secreto del N3 está en la §5 entre los riesgos que ninguna firma autoriza. La
-> alternativa que no lo necesita es **C1 reducido**: el agente solo ve el resumen con los objetos Z enmascarados (por
-> ejemplo, «objeto propio de FI») y los reportes enteros solo se leen por terminal. Ese cambio de código no está hecho:
-> lo decide el laboratorio al firmar, y si elige C1 reducido, esta revisión se reescribe antes de la firma.
+> *C1 reducido y D7.* El PRP-016 aprobó **C1** (el agente lee el resumen y los reportes). La huella no lleva datos
+> personales por construcción (es una lista cerrada de formas de código, comprobada dos veces), pero sí los **nombres
+> de los desarrollos del cliente**, y uno puede llevar el de una persona (`ZFI_JUAN_PEREZ` pasa los dos filtros). Con C1
+> llegarían al proveedor del modelo, y D7 deja ir a uno externo «lo anonimizado o generalizado» solo con su decisión C4,
+> **que exige el anonimizador medido (D9) y un contrato sin conservación ni entrenamiento**; ninguna de las dos se
+> cumple hoy, y el secreto del N3 y el dato de sus empleados están en la §5 entre los riesgos que ninguna firma
+> autoriza. Por eso esta revisión no firma C1: firma **C1 reducido**. Del correo de un cliente, el agente solo ve el
+> resumen de `atender`, donde una transacción o un mensaje del cliente va enmascarado (`ZSD01` → `Z…`, `YMM 042` →
+> `Y… 042`, `/ACME/CARGA` → `/…/…`) y lo estándar va entero: el error de ABAP de la lista cerrada, el módulo, la
+> transacción estándar, el sistema y el caso sintético. Eso no lleva texto del cliente y sigue el routing, como dice
+> D7. El reporte entero, con los nombres, lo lee el laboratorio con `reporte <id>` en una terminal propia: con la salida
+> redirigida, que es como lo corre un agente, no se muestra *(`prueba-acciones.ts`: «C1 reducido: el resumen de
+> atender enmascara…», ocho sabotajes)*. *Brecha*: un agente que abre el archivo de un reporte, o que finge una
+> terminal, ve los nombres; lo frena una regla (el agente no abre `reportes/`), no el código.
 
 ## 1. Partes afectadas
 
@@ -511,11 +516,12 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
     privada, y un nombre público es externo diga lo que diga.
   - Un barrido del producto exige que un módulo que importe un SDK de modelo o el `lib/ai` de la app pase por la
     política.
-  - **La huella de un correo y el agente** (revisión 16, decisión C1 del PRP-016): el reporte de `atender` no tiene
-    datos personales por construcción, pero sí los nombres de los objetos Z del cliente. Con C1 el agente puede leer el
-    resumen y los reportes, y entonces esos nombres llegan al proveedor del modelo; ver «Antes de firmar: C1 y D7» en
-    la cabecera. *Brecha*: un nombre Z lo puede elegir quien escribe el correo (`ZFI_REENVIA_TODO_A_X`), o llevar el
-    de una persona (`ZFI_JUAN_PEREZ`, medido: pasa los dos filtros); es dato, no instrucción, y nada actúa sobre él.
+  - **La huella de un correo y el agente** (revisión 16, C1 reducido): el reporte de `atender` no tiene datos
+    personales por construcción, pero sí los nombres de los objetos Z del cliente. El agente solo ve el resumen, con
+    esos nombres enmascarados, y el reporte entero lo lee el laboratorio en su terminal; ver «C1 reducido y D7» en la
+    cabecera. *Brecha*: un nombre Z lo puede elegir quien escribe el correo (`ZFI_REENVIA_TODO_A_X`), o llevar el de
+    una persona (`ZFI_JUAN_PEREZ`, medido: pasa los dos filtros); en el reporte es dato, no instrucción, y nada actúa
+    sobre él. Y un agente que abre el archivo del reporte lo ve: lo frena una regla, no el código.
   - **Brechas**: una dirección privada puede ser un túnel hacia un proveedor externo, y una llamada HTTP escrita a
     mano a la API de un modelo no la ve el barrido. Las revisa el CDC del routing.
   - El contrato (§11) le dice al cliente que su texto no va a un proveedor externo.
@@ -605,7 +611,7 @@ quedan hoy:
 | Riesgo infirmable | Cómo queda |
 |---|---|
 | El dato personal de los empleados y de las contrapartes | Lo **reducen** los controles probados: anonimizador, cuarentena y el cerrojo de la base, que miran las mismas formas. No son cero fugas: **el producto no sale del laboratorio** sin medir el anonimizador sobre un corpus real (D9). |
-| El dato del cliente en un proveedor de modelo | **No se ofrece** para lo crudo (D7, decidida): solo va a un modelo autohospedado, y la política lo exige en el código. Lo anonimizado o generalizado va a uno externo solo con su decisión C4. Hoy no hay modelo. Del correo de un dump solo sale su huella técnica, comprobada dos veces (revisión 16); si el agente la lee (C1), sus objetos Z llegan al proveedor: es la decisión de «Antes de firmar: C1 y D7». |
+| El dato del cliente en un proveedor de modelo | **No se ofrece** para lo crudo (D7, decidida): solo va a un modelo autohospedado, y la política lo exige en el código. Lo anonimizado o generalizado va a uno externo solo con su decisión C4. Hoy no hay modelo. Del correo de un dump solo sale su huella técnica, comprobada dos veces (revisión 16), a un reporte local; al agente, y por él al proveedor, solo llega el resumen con los nombres del cliente enmascarados (C1 reducido, ver «C1 reducido y D7»). |
 | El aviso de privacidad hacia los empleados del N3 | Es redacción legal pendiente: sin él, **el producto no opera con datos reales**. |
 | El secreto del N3 en el núcleo | A medida por defecto. Al núcleo, generalizado y firmado por el superadministrador, y la base lo exige. |
 | La prioridad de una incidencia de nómina | El piso en la base, sin depender del categorizador, y la prioridad que mide el SLA es la que fijó la base. El triage de un dump que llega por correo **no da prioridad** (revisión 16): dice «no evaluada» y marca el piso de nómina. |

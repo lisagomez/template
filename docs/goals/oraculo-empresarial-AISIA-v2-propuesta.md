@@ -29,7 +29,8 @@
     técnica.
   - La cuenta es la del CDC del 2026-11-16 (`gog` v0.48.0, solo lectura, sin `gmail.modify` ni ajustes).
 - **Quién lo usa**: el laboratorio, por terminal; y el agente (Claude Code) cuando el laboratorio le pide consultarlo o
-  correr `atender` (decisión C1, ver §5).
+  correr `atender`. Del correo de un cliente, el agente solo ve el resumen de `atender`, con los nombres del cliente
+  enmascarados; el reporte entero lo lee el laboratorio en su terminal (**C1 reducido**, ver §5).
 - **Fuera de esta AISIA** (no se autoriza): cargar en la base datos de otra empresa; el modo `cloudflare`; el Oráculo
   como MCP registrado; `atender` como herramienta MCP, en una skill o con un cron; otra acción en el catálogo; mandar un
   reporte a un cliente o a cualquier servicio; el paquete para empresas con datos reales.
@@ -48,7 +49,8 @@
 - **Empleados**: su nómina (RFC, CURP, salario) si el laboratorio la pone en una carpeta propia. Por correo no entra.
 - **Personas nombradas** en contratos, políticas o en el título y la descripción de un evento.
 - **Invitados a eventos**: no entran (ni invitados, ni organizador, ni lugar).
-- **El proveedor del modelo**: recibe lo que el agente lee, también el resumen de `atender` y un reporte si los lee (C1).
+- **El proveedor del modelo**: recibe lo que el agente lee; de un correo de un cliente, solo el resumen de `atender`,
+  con los nombres del cliente enmascarados (C1 reducido).
 
 ## 2. Daños posibles SIN atacante
 
@@ -63,7 +65,7 @@
 | **Sistema equivocado** (nuevo) | Una firma o un hilo dicen «migración de ECC a S/4HANA», o el correo no dice el sistema. |
 | **Un dump que pasa por vacío** (nuevo) | Muchas veces el ST22 llega como captura de pantalla: sin huella, el laboratorio puede creer que no hay nada. |
 | **Datos de terceros sin plazo** | Las copias, la base y los reportes se quedan en la máquina hasta que alguien los borra. |
-| **Salida al proveedor del modelo** | Cuando el agente consulta al Oráculo, lo que lee (nombres, RFC, montos, fragmentos de correos) entra en su contexto y va al proveedor del modelo, como cualquier archivo que lee. Con C1, también la huella de un dump: sin datos personales, pero con los objetos Z del cliente. |
+| **Salida al proveedor del modelo** | Cuando el agente consulta al Oráculo, lo que lee (nombres, RFC, montos, fragmentos de correos) entra en su contexto y va al proveedor del modelo, como cualquier archivo que lee. Del correo de un cliente, solo el resumen de `atender`: lo estándar entero y los nombres del cliente enmascarados (C1 reducido). Un agente que abre el archivo de un reporte vería esos nombres: lo impide una regla, no un cerrojo. |
 | **Datos sin cifrar en disco** | La base, las copias y los reportes van en claro: quien tenga la máquina los lee. |
 
 ## 2 bis. Con atacante: el C3 de las cargas de Google y de las acciones
@@ -164,13 +166,16 @@ Las pruebas viven en `tools/oraculo-empresarial/pruebas/` y, las del filtro y el
   etiquetado: quitarle la etiqueta es lo que lo cierra. Los reportes **no se respaldan**.
 - **Salida al proveedor del modelo.** El agente consulta al Oráculo o corre `atender` solo cuando el laboratorio se lo
   pide. Lo que lee no va a la memoria del proyecto, al repo ni a otro servicio (regla de la skill `google-workspace`).
-  Con C1 lee también el resumen de `atender` y los reportes: la huella, sin datos personales, con los objetos Z del
-  cliente (ver §5).
+  De `atender` lee solo el resumen, que enmascara los nombres del cliente (`ZSD01` → `Z…`, `YMM 042` → `Y… 042`,
+  `/ACME/CARGA` → `/…/…`) y deja entero lo estándar; el reporte entero solo lo enseña `reporte <id>` con la salida en
+  una terminal, no redirigida como la corre un agente *(`prueba-acciones.ts`: «C1 reducido: el resumen de atender
+  enmascara…», con ocho sabotajes que la tumban)*. **Brecha**: un agente que abre el archivo del reporte, o que finge
+  una terminal, ve los nombres; lo frena la regla de no abrir reportes (§5), no el código.
 - **Disco**: la base y los reportes viven en la máquina del laboratorio. Que el disco del equipo vaya cifrado **no está
   comprobado**.
 - **Contrapruebas**: seis sabotajes en Drive, doce en Gmail y agenda y cuatro en la configuración (v1); con la v2,
-  veintiún sabotajes en las acciones y `atender` y catorce en el filtro y el triage de Soporte SAP. Cada uno tumba al
-  menos una prueba (tabla en el PRP-016).
+  veintiún sabotajes en las acciones y `atender`, ocho en C1 reducido y catorce en el filtro y el triage de Soporte
+  SAP. Cada uno tumba al menos una prueba (tabla en el PRP-016).
 
 ## 5. Decisión
 
@@ -178,19 +183,24 @@ Las pruebas viven en `tools/oraculo-empresarial/pruebas/` y, las del filtro y el
 mitigaciones de §4. Con la v2, `atender` puede correr sobre los correos de sus clientes que el laboratorio etiquete con
 una etiqueta con acción, y de ellos solo queda la huella técnica en un reporte local de 90 días.
 
-**C1, el agente y los reportes.** El laboratorio decidió que el agente pueda leer el resumen de `atender` y los
-reportes. La huella no lleva datos personales por construcción, pero sí los nombres de los objetos Z del cliente, que
-con C1 llegan al proveedor del modelo. **Antes de firmar**: la AISIA de Soporte SAP (D7) deja ir a un modelo externo lo
+**C1 reducido: el agente ve el resumen, no el reporte.** El PRP-016 aprobó C1 (el agente lee el resumen y los
+reportes). Al redactar esta revisión salió que choca con la AISIA de Soporte SAP: D7 deja ir a un modelo externo lo
 anonimizado o generalizado solo con el anonimizador medido (D9) y un contrato sin conservación ni entrenamiento, que hoy
-no se cumplen, y pone el secreto del N3 entre los riesgos que ninguna firma autoriza. Firmar con C1 es tomar esa
-decisión para la huella técnica sin esas dos condiciones. La alternativa es **C1 reducido**: el agente solo ve el
-resumen con los objetos Z enmascarados y los reportes enteros se leen por terminal; ese cambio no está hecho. Si el
-laboratorio elige C1 reducido, esta propuesta se reescribe antes de firmarla.
+no se cumplen, y el secreto del N3 y el dato de sus empleados están entre los riesgos que **ninguna firma autoriza**,
+porque el daño cae sobre el cliente, que no firma. La huella no lleva datos personales por construcción, pero sí los
+nombres de los desarrollos del cliente, y uno puede llevar el de una persona (`ZFI_JUAN_PEREZ` pasa los filtros). Por
+eso C1 no se firma: se rediseña. Del correo de un cliente, el agente solo ve el resumen de `atender`, con los nombres
+del cliente enmascarados y lo estándar entero (el error de ABAP, el módulo, la transacción estándar, el sistema, el caso
+sintético). El reporte entero lo lee el laboratorio con `reporte <id>` en una terminal propia, y el agente **no abre
+los archivos de `reportes/`** ni corre `reporte`. Esa regla la dice el propio resumen en cada corrida (`aviso`), el
+README y la línea del Oráculo en el índice de la memoria del proyecto, que carga en cada sesión; volverla cerrojo (una
+regla de permisos del arnés) es un CDC aparte.
 
 **Brechas aceptadas**, porque el daño es del laboratorio o no se actúa sin verificar:
 - el sello de un CFDI no se verifica: una decisión sobre una factura se comprueba en el SAT;
 - la base, las copias y los reportes van sin cifrar: depende del disco del equipo;
-- lo que el agente lee va al proveedor del modelo;
+- lo que el agente lee va al proveedor del modelo (de un correo de un cliente, solo el resumen enmascarado);
+- un agente que abre un reporte, o finge una terminal, ve los nombres del cliente: lo frena una regla, no el código;
 - un nombre Z del cliente, o uno elegido por quien escribe, llega al reporte: es dato y nada actúa sobre él;
 - un error de ABAP real que no está en la lista cerrada de Soporte SAP no sale en la huella.
 

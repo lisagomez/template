@@ -8,14 +8,14 @@
  * deja salir (para `triage-sap`, la huella técnica), y los reportes duran `RETENCION_DIAS`: `atender` borra los
  * vencidos al empezar y `limpiar` los borra todos. No se respaldan.
  */
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { AlmacenSqliteLocal } from '../almacen/sqlite-local.ts';
 import { leerConfiguracion } from '../configuracion.ts';
 import { bajaAdjunto, correosEtiquetados, etiquetasPedidas, fechaDe, type MensajeGmail } from '../ingesta/gmail.ts';
-import { conCarpetaTemporal, ejecutorGog, nombreSeguro, type EjecutaGog } from '../ingesta/gog.ts';
+import { conCarpetaTemporal, ejecutorGog, ID_GOOGLE, nombreSeguro, type EjecutaGog } from '../ingesta/gog.ts';
 import { ACCIONES, type Accion } from './catalogo.ts';
-import { FalloDelTriage, ejecutorTriage, tipoPorExtension, validaInforme, type EjecutaTriage, type InformeValido, type NoLeido } from './triage-sap.ts';
+import { FalloDelTriage, ejecutorTriage, enmascaraDelCliente, tipoPorExtension, validaInforme, type EjecutaTriage, type InformeValido, type NoLeido } from './triage-sap.ts';
 
 /** Cuántos correos se analizan por corrida: un filtro amplio no dispara cientos de análisis de golpe. */
 export const CORREOS_POR_CORRIDA = 25;
@@ -27,15 +27,17 @@ export const ADJUNTOS_POR_CORREO = 20;
 const DIA = 24 * 60 * 60 * 1000;
 /** Un reporte del Oráculo: `<fecha>-<id de Gmail>.json`. En la carpeta de reportes, lo demás no es suyo y no se toca. */
 const REPORTE = /^(?:\d{4}-\d{2}-\d{2}|sin-fecha)-([A-Za-z0-9_][A-Za-z0-9_@.-]*)\.json$/;
+/** Lo que dice el resumen sobre lo que no dice (C1 reducido, PRP-016). */
+export const AVISO_DEL_CLIENTE = 'Los nombres del cliente (Z, Y, /espacio/) van enmascarados en este resumen: el reporte entero se lee con «reporte <id>» en una terminal propia, fuera del agente.';
 
 export interface Atendido { id: string; fecha: string; sistemas: string; modulo: string | null; transaccion: string | null; mensaje: string | null; caso: string; noLeidos: string; reporte: string }
 export interface ResumenAtender {
-  etiquetas: string[]; atendidos: Atendido[]; saltados: number; fueraDePlazo: number; caducados: number
+  aviso: string; etiquetas: string[]; atendidos: Atendido[]; saltados: number; fueraDePlazo: number; caducados: number
   fallidos: Array<{ id: string; motivo: string }>; omitidos: Array<{ nombre: string; motivo: string }>; quedan: boolean
 }
 export interface OpcionesAtender { etiqueta?: string; rehacer?: boolean; gog?: EjecutaGog; triage?: EjecutaTriage }
 
-const casaDe = (almacen: AlmacenSqliteLocal): string => {
+export const casaDe = (almacen: AlmacenSqliteLocal): string => {
   if (almacen.rutaDb === ':memory:') throw new Error('Una base en memoria no guarda reportes');
   return dirname(almacen.rutaDb);
 };
@@ -69,14 +71,14 @@ function bajaParaTriage(gog: EjecutaGog, m: MensajeGmail, dir: string): NoLeido[
   return noLeidos;
 }
 
-/** Lo que se dice por pantalla de un reporte: sin nada del correo, solo su huella y su caso. */
+/** Lo que se dice por pantalla de un reporte: sin nada del correo, solo su huella y su caso, y los nombres del cliente enmascarados. */
 function atendidoDe(r: InformeValido & { correo: { id: string; fecha: string } }, ruta: string): Atendido {
   const t = r.triage[0];
   const caso = r.lectura === 'nada técnico legible' ? 'nada técnico legible'
     : [...new Set(r.triage.map((x) => (x.matriz.tipo === 'sin_solucion' ? 'sin caso' : `${x.matriz.regla} (${x.matriz.grado}, caso sintético)`)))].join(' / ');
   return {
-    id: r.correo.id, fecha: r.correo.fecha, sistemas: r.sistemas.join('+'), modulo: t?.modulo ?? null, transaccion: t?.transaccion ?? null,
-    mensaje: t?.mensaje ?? null, caso, noLeidos: r.noLeidos.map((n) => `${n.tipo}: ${n.motivo}`).join(', ') || 'nada', reporte: ruta,
+    id: r.correo.id, fecha: r.correo.fecha, sistemas: r.sistemas.join('+'), modulo: t?.modulo ?? null, transaccion: enmascaraDelCliente(t?.transaccion ?? null),
+    mensaje: enmascaraDelCliente(t?.mensaje ?? null), caso, noLeidos: r.noLeidos.map((n) => `${n.tipo}: ${n.motivo}`).join(', ') || 'nada', reporte: ruta,
   };
 }
 
@@ -110,7 +112,7 @@ function porAtender(almacen: AlmacenSqliteLocal, pedida?: string): Array<[string
 export function atender(almacen: AlmacenSqliteLocal, o: OpcionesAtender = {}): ResumenAtender {
   const gog = o.gog ?? ejecutorGog(), triage = o.triage ?? ejecutorTriage();
   const casa = casaDe(almacen), pedidas = porAtender(almacen, o.etiqueta);
-  const r: ResumenAtender = { etiquetas: pedidas.map(([e]) => e), atendidos: [], saltados: 0, fueraDePlazo: 0, caducados: caducarReportes(casa), fallidos: [], omitidos: [], quedan: false };
+  const r: ResumenAtender = { aviso: AVISO_DEL_CLIENTE, etiquetas: pedidas.map(([e]) => e), atendidos: [], saltados: 0, fueraDePlazo: 0, caducados: caducarReportes(casa), fallidos: [], omitidos: [], quedan: false };
   for (const [nombre, accion] of pedidas) {
     const dir = join(casa, 'reportes', accion);
     mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -125,4 +127,18 @@ export function atender(almacen: AlmacenSqliteLocal, o: OpcionesAtender = {}): R
     }
   }
   return r;
+}
+
+/**
+ * El reporte entero de un correo, con los nombres del cliente que el resumen enmascara. Es para el laboratorio en su
+ * terminal (C1 reducido): el CLI no lo muestra con la salida redirigida, que es como lo corre un agente.
+ */
+export function leerReporte(casa: string, id: string): string {
+  if (!ID_GOOGLE.test(id)) throw new Error('Eso no es un ID de correo de Gmail: el resumen de «atender» lo da en «id».');
+  for (const accion of Object.keys(ACCIONES)) {
+    const dir = join(casa, 'reportes', accion);
+    const f = existsSync(dir) ? readdirSync(dir).find((x) => REPORTE.exec(x)?.[1] === id) : undefined;
+    if (f) return readFileSync(join(dir, f), 'utf8');
+  }
+  throw new Error(`No hay reporte del correo ${id}: no se atendió, o venció a los ${RETENCION_DIAS} días.`);
 }

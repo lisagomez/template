@@ -15,6 +15,7 @@
  *   node src/cli.ts configurar accion <etiqueta> <accion> -> La acción de una etiqueta de Gmail (catálogo cerrado)
  *   node src/cli.ts configuracion                    -> Muestra esa configuración
  *   node src/cli.ts atender [etiqueta] [--rehacer]   -> Corre las acciones por etiqueta: un reporte local por correo
+ *   node src/cli.ts reporte <id>                     -> El reporte entero de un correo, solo en una terminal propia
  *     (las de Google, solo por terminal y solo lectura: no son herramientas MCP, un agente no las dispara)
  *   node src/cli.ts preguntar "<pregunta>"           -> Consulta al Oráculo con evidencia determinista
  *   node src/cli.ts radiografia                      -> Muestra el estado financiero, tablas y reglas
@@ -31,7 +32,7 @@ import { ingestarGmail } from './ingesta/gmail.ts';
 import { ingestarAgenda } from './ingesta/agenda.ts';
 import { conAccion, configurarAccion, configurarCalendario, configurarEtiquetas, configurarRfc, leerConfiguracion, rutaConfiguracion, type Configuracion } from './configuracion.ts';
 import { consultarOraculo } from './motores/oraculo.ts';
-import { atender, borrarReportes } from './acciones/atender.ts';
+import { atender, borrarReportes, casaDe, leerReporte } from './acciones/atender.ts';
 import { ejecutarHerramientaMcp, iniciarServidorMcpStdio } from './mcp.ts';
 
 async function main(): Promise<void> {
@@ -115,6 +116,17 @@ async function main(): Promise<void> {
       const resumen = atender(almacen, { etiqueta, rehacer: args.includes('--rehacer') });
       console.log(JSON.stringify(resumen, null, 2));
       if (resumen.fallidos.length) process.exit(1);
+      return;
+    }
+
+    case 'reporte': {
+      // `reporte <id>`: el reporte entero, con los nombres del cliente que el resumen de `atender` enmascara. Solo en
+      // una terminal: con la salida redirigida, que es como lo corre un agente, no se muestra (C1 reducido, PRP-016).
+      if (!process.stdout.isTTY) {
+        console.error('El reporte entero solo se muestra en una terminal propia: lleva los nombres del cliente, y con la salida redirigida (un agente, una tubería) no sale. El resumen de «atender» los enmascara.');
+        process.exit(2);
+      }
+      console.log(leerReporte(casaDe(almacen), args[1] ?? ''));
       return;
     }
 

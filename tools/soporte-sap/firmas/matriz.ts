@@ -2913,9 +2913,9 @@ export const FILAS: readonly Fila[] = [
   },
   {
     id: 'aisia-correo-nombre-z', doc: 'AISIA', ref: 'Dato del cliente en un proveedor de modelo', estado: 'brecha', infirmable: true,
-    afirmacion: 'un nombre Z del cliente sale en la huella del reporte de un correo: su desarrollo propio, uno que elige quien escribe (ZFI_REENVIA_TODO_A_X) o uno con el nombre de una persona (ZFI_JUAN_PEREZ pasa los dos filtros); con C1, llega al proveedor del modelo (revisión 16)',
+    afirmacion: 'un nombre Z del cliente sale en la huella del reporte de un correo: su desarrollo propio, uno que elige quien escribe (ZFI_REENVIA_TODO_A_X) o uno con el nombre de una persona (ZFI_JUAN_PEREZ pasa los dos filtros); al agente solo le llega enmascarado en el resumen de atender, pero un agente que abre el archivo del reporte lo ve (revisión 16, C1 reducido)',
     control: `${SS}/src/huella.ts · OBJETO (un objeto propio entra por su forma)`,
-    nota: 'lo acotan que el reporte vive en la máquina del laboratorio, que nada actúa sobre él y que es dato, no instrucción; que llegue al proveedor del modelo es la decisión C1 que el laboratorio firma con la revisión 16 (ver «Antes de firmar: C1 y D7»)',
+    nota: 'lo acotan que el reporte vive en la máquina del laboratorio, que nada actúa sobre él y que es dato, no instrucción; el resumen de atender lo enmascara y `reporte <id>` no lo enseña con la salida redirigida (tools/oraculo-empresarial/pruebas/prueba-acciones.ts, «C1 reducido…»), y que el agente no abra reportes es una regla, no un cerrojo (ver «C1 reducido y D7»)',
   },
   {
     id: 'c3-mesa-adjunto-tope-de-inflado', doc: 'C3', ref: 'La mesa del experto alojada', estado: 'probado',

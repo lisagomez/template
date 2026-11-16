@@ -4,8 +4,9 @@
 > Oráculo y una revisión 16 corta de la de Soporte SAP; **B2** una lista cerrada de nombres exactos de error de ABAP,
 > la misma para la mesa y el correo; **C1** el agente puede leer el resumen y los reportes, y lo firma la revisión;
 > **D** los reportes duran 90 días. Ejecutado con el bucle agéntico en la rama `herramientas/oraculo-acciones-etiqueta`:
-> **fases 1 a 4 hechas, fase 5 hasta las dos propuestas de AISIA sin firmar**. La fase 6 (correos reales) espera la
-> firma del laboratorio y su decisión sobre C1 (ver «Ejecución»).
+> **fases 1 a 4 hechas, fase 5 hasta las dos propuestas de AISIA sin firmar**. **C1 pasó a C1 reducido** al ejecutar:
+> choca con D7 de la AISIA de Soporte SAP y con dos infirmables, así que no se firma, se rediseña (ver «Ejecución»).
+> La fase 6 (correos reales) espera las dos firmas del laboratorio.
 > **Fecha**: 2026-11-16
 > **Proyecto**: template · `tools/oraculo-empresarial` (1.2.0 → 1.3.0) y `tools/soporte-sap` (`ss-triage`), sobre
 > `main` @ 0205aec
@@ -514,8 +515,15 @@ permita la decisión C.
 - **Antes de firmar: C1 y D7.** Al redactar la revisión salió un choque que el PRP no veía: la AISIA de Soporte SAP (D7)
   deja ir a un modelo externo lo anonimizado o generalizado solo con el anonimizador medido (D9) y un contrato sin
   conservación ni entrenamiento, y pone el secreto del N3 entre los infirmables. La huella no tiene datos personales,
-  pero sí los objetos Z del cliente, y con C1 el agente los lee. Las dos propuestas lo dicen y ofrecen **C1 reducido**
-  (el agente solo ve el resumen con los Z enmascarados). El código no cambia hasta que el laboratorio decida.
+  pero sí los objetos Z del cliente, y con C1 el agente los lee. **Resuelto con C1 reducido** (2026-11-16): como el
+  daño cae sobre el cliente, que no firma, C1 no es firmable y se rediseña. `atender` enmascara en su resumen las
+  transacciones y los mensajes del cliente (`enmascaraDelCliente` en `src/acciones/triage-sap.ts`: Z, Y y espacio de
+  nombres; lo estándar entero) y dice en `aviso` dónde está lo demás; `reporte <id>` enseña el reporte entero solo con
+  la salida en una terminal. Prueba nueva en `prueba-acciones.ts` («C1 reducido…») y ocho sabotajes, y cada uno la
+  tumba: el resumen sin enmascarar, solo Z sin Y, los espacios de nombres enteros, la clase de mensaje entera, lo
+  estándar enmascarado, `reporte` sin exigir terminal, sin validar el ID y sin el aviso. Las dos propuestas se
+  reescribieron con C1 reducido, y la fila de brecha `aisia-correo-nombre-z` dice que el agente lo ve solo si abre el
+  archivo (regla, no cerrojo; el cerrojo sería una regla de permisos del arnés, un CDC aparte).
 - La matriz gana seis filas del correo (cinco probadas y la brecha del nombre Z) además de las dos de la fase 1, y cada
   probada se demostró con `node tools/soporte-sap/evidencia/firmas.ts --filas …`: verde sin sabotaje y roja con él.
 - **Guiones de firma**, no interactivos, en `~/firma-aisia-oraculo-v2.sh` y `~/firma-aisia-soporte-16.sh`: comprueban
@@ -529,6 +537,13 @@ permita la decisión C.
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
+
+### 2026-11-16: una decisión del PRP puede chocar con una AISIA ya firmada
+- **Error**: el PRP recomendó C1 (el agente lee los reportes) sin cruzarlo con D7 de la AISIA de Soporte SAP ni con sus
+  infirmables; el choque salió al redactar la revisión, con C1 ya aprobado.
+- **Fix**: C1 reducido. Lo que daña a quien no firma no se ofrece como opción de firma: se rediseña y se explica por qué.
+- **Aplicar en**: todo PRP que dé a un agente datos de terceros: leer antes las decisiones de flujo de datos (D7 y
+  similares) y la tabla de infirmables de las AISIA que toca.
 
 ### 2026-11-16: registrar un archivo generado es un CDC del padrón
 - **Error**: el PRP prefería llevar el catálogo de transacciones a la herramienta como un archivo generado, registrado en

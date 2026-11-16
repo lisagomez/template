@@ -105,8 +105,9 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   (`.claude/gobernanza/AISIA-oraculo-empresarial.md`, retención de 90 días). Con datos de otra empresa, no: es otra
   revisión. `atender` no saca nada de la máquina (ni `ss-triage` ni el triage llaman a un servicio), pero lo que trae
   son correos de **clientes del laboratorio** con datos de otra empresa: con correos reales necesita la **v2 de la
-  AISIA**, y la revisión 16 de la de Soporte SAP. Si el agente lee el resumen o un reporte, la huella (con los nombres
-  de los objetos Z del cliente) llega al proveedor del modelo: lo decide esa v2 (C1).
+  AISIA**, y la revisión 16 de la de Soporte SAP. Lo que el agente lee va al proveedor del modelo, así que el resumen
+  de `atender` enmascara los nombres del cliente (`Z…`, `Y…`, `/…/…`) y el reporte entero, que los lleva, solo lo
+  enseña `reporte <id>` en una terminal (C1 reducido). Es una regla, no un cerrojo: un agente que abre el archivo, lo ve.
   Estado de la v2: propuesta, sin firmar (`docs/goals/oraculo-empresarial-AISIA-v2-propuesta.md`).
   Hasta su firma, `atender` solo con datos sintéticos y un `gog` falso.
   En modo `cloudflare` (y con `oraculo_sincronizar_cloudflare`), los datos de la empresa van a Cloudflare: con datos
@@ -132,6 +133,7 @@ node src/cli.ts reglas
 node src/cli.ts configurar accion "DUMP" triage-sap                       # una vez: la etiqueta DUMP tiene acción
 node src/cli.ts atender                                                    # un reporte local por correo con DUMP
 node src/cli.ts atender "DUMP" --rehacer                                   # solo esa etiqueta, y vuelve a analizar
+node src/cli.ts reporte 18c2f0a1b2c3d4e5         # el reporte entero de un correo: solo en tu terminal, no en un agente
 node src/cli.ts limpiar                        # borra la base, las copias de los documentos y los reportes
 ```
 
@@ -165,7 +167,11 @@ externa. La configuración vive en `configuracion.json` junto a la base, modo 60
    etiqueta de recepción no puede tener acción.
 3. **Poner la etiqueta** a un correo con un dump y correr `node src/cli.ts atender`. Por pantalla, una línea por
    correo: el ID de Gmail, la fecha, los sistemas, el módulo, la transacción, el mensaje, el caso de la matriz (o «sin
-   caso», o «nada técnico legible»), lo que no se leyó y la ruta del reporte.
+   caso», o «nada técnico legible»), lo que no se leyó y la ruta del reporte. Una transacción o un mensaje del cliente
+   sale enmascarado (`ZSD01` → `Z…`, `YMM 042` → `Y… 042`, `/ACME/CARGA` → `/…/…`); lo estándar, entero.
+4. **Leer el reporte entero**, con esos nombres, en una terminal propia: `node src/cli.ts reporte <id>`. Con la salida
+   redirigida (un agente, una tubería) no se muestra, porque lo que lee un agente va al proveedor del modelo (C1
+   reducido, PRP-016).
 
 Cada corrida analiza hasta 25 correos (dice `quedan: true` si faltaron), salta los que ya tienen reporte (salvo con
 `--rehacer`) y no analiza los de más de 90 días. La etiqueta se pone por mensaje: si se etiqueta una conversación
@@ -208,7 +214,9 @@ SAP, una razón social, una sociedad, un número de documento y valores de un du
 el cuerpo, el nombre de un adjunto y sus celdas: ninguno sale por pantalla, al reporte ni a la base. También que solo
 lee de Gmail, que el crudo va por carpeta y no por argumento, la temporal borrada tras un fallo, la segunda corrida
 sin trabajo, el tope, la caducidad, `limpiar` y que no se fía de la salida de `ss-triage`. Su contraprueba
-(2026-11-16): veintiún sabotajes, y cada uno tumba al menos una prueba.
+(2026-11-16): veintiún sabotajes, y cada uno tumba al menos una prueba. Y C1 reducido (misma prueba): el resumen
+enmascara los nombres Z, Y y de espacio de nombres y deja entero lo estándar, el reporte los guarda y `reporte` no los
+enseña con la salida redirigida; ocho sabotajes más, y cada uno la tumba.
 
 ## Futuro
 
@@ -220,6 +228,7 @@ y suscripciones. Es una propuesta, sin construir.
 - **1.3.0** (2026-11-16): acciones por etiqueta de Gmail (PRP-016). `configurar accion "<etiqueta>" triage-sap` y
   `atender [etiqueta] [--rehacer]`, que deja un reporte local por correo con la huella técnica y el triage de Soporte
   SAP (`ss-triage --correo`); `limpiar` borra también los reportes; `ingestar-gmail` rechaza una etiqueta con acción.
+  El resumen enmascara los nombres del cliente y `reporte <id>` enseña el reporte entero solo en una terminal.
   De `src/ingesta/gmail.ts` salen `correosEtiquetados`, `bajaAdjunto` y `fechaDe`. Con correos reales, solo tras la
   firma de la v2 de la AISIA. Prueba nueva: `prueba-acciones.ts` (el `gog` falso pasa a `pruebas/_gog-falso.ts`).
 - **1.2.0** (2026-11-16): `ingestar-gmail` (los correos con las etiquetas que elijas, texto y adjuntos) e
