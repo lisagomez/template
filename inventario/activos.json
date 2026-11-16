@@ -292,7 +292,7 @@
   },
   {
    "id": "TPL-oraculo-empresarial",
-   "nombre": "Oraculo Empresarial (Turno 25): CLI y servidor MCP por stdio que ingieren la carpeta de una empresa (CFDI, CSV, JSON, Markdown, PDF con texto) en SQLite elastica y responden con un motor determinista con cita; SQL de solo lectura y freno de escrituras; sin registrar como MCP en el repo (1.0.1)",
+   "nombre": "Oraculo Empresarial (Turno 25): CLI y servidor MCP por stdio que ingieren la carpeta de una empresa (CFDI, CSV, JSON, Markdown, PDF con texto) en SQLite elastica y responden con un motor determinista con cita; SQL de solo lectura y freno de escrituras; carga una carpeta de Google Drive por el CLI gog, solo lectura; sin registrar como MCP en el repo (1.1.0)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
    "ubicacion": "tools/oraculo-empresarial", "responsable": "dep-sw",
    "origen": ["tools/oraculo-empresarial/README.md"],

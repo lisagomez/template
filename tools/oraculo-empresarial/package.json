@@ -1,6 +1,6 @@
 {
   "name": "@tu-scope/oraculo-empresarial",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Oráculo Empresarial (Turno 25): CLI y servidor MCP por stdio que ingieren la carpeta de una empresa (CFDI XML, CSV, JSON, Markdown, PDF con texto) en una base SQL elástica y responden con un motor determinista, con cita. SQLite local (node:sqlite) por defecto; Cloudflare D1/R2 solo si se configura. Sin dependencias.",
   "type": "module",
   "license": "UNLICENSED",

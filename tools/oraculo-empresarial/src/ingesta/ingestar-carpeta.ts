@@ -63,7 +63,9 @@ function listarArchivosRecursivo(directorio: string): string[] {
 export function ingestarCarpetaEmpresa(
   almacen: AlmacenSqliteLocal,
   rutaCarpeta: string,
-  rfcPropioOpcional?: string
+  rfcPropioOpcional?: string,
+  /** Cómo se cita cada archivo (por defecto, su ruta). La carga de Drive cita `drive://<carpeta>/<ruta>`. */
+  etiquetaOrigen: (ruta: string) => string = (ruta) => ruta
 ): ReporteIngestaCarpeta {
   const carpetaAbs = resolve(rutaCarpeta);
   const archivos = listarArchivosRecursivo(carpetaAbs);
@@ -84,6 +86,7 @@ export function ingestarCarpetaEmpresa(
 
   for (const ruta of archivos) {
     const nombreArchivo = basename(ruta);
+    const origen = etiquetaOrigen(ruta);
     const ext = extname(ruta).toLowerCase();
     const stats = statSync(ruta);
 
@@ -121,7 +124,7 @@ export function ingestarCarpetaEmpresa(
         const cfdi = parsearCfdiXml(textoXml);
         if (cfdi) {
           cfdisProcesados++;
-          const esEmitida = rfcEmpresa ? cfdi.emisor.rfc === rfcEmpresa : cfdi.tipoDeComprobante === 'I' && !/gasto|compra|proveedor/i.test(ruta);
+          const esEmitida = rfcEmpresa ? cfdi.emisor.rfc === rfcEmpresa : cfdi.tipoDeComprobante === 'I' && !/gasto|compra|proveedor/i.test(origen);
           const tipoEvento =
             cfdi.tipoDeComprobante === 'N'
               ? 'nomina'
@@ -143,7 +146,7 @@ export function ingestarCarpetaEmpresa(
                 ultimoCfdiFecha: cfdi.fecha,
                 monedaHabitual: cfdi.moneda,
               },
-              origenArchivo: ruta,
+              origenArchivo: origen,
             });
           }
 
@@ -154,7 +157,7 @@ export function ingestarCarpetaEmpresa(
             {
               tipo: 'cfdi_xml',
               nombreArchivo,
-              rutaOriginal: ruta,
+              rutaOriginal: origen,
               hashArchivo: hash,
               tamanoBytes: stats.size,
               fechaDocumento: cfdi.fecha,
@@ -193,7 +196,7 @@ export function ingestarCarpetaEmpresa(
               emisorRfc: cfdi.emisor.rfc,
               receptorRfc: cfdi.receptor.rfc,
             },
-            origenArchivo: ruta,
+            origenArchivo: origen,
           });
 
           if (cfdi.metodoPago === 'PPD') {
@@ -217,7 +220,7 @@ export function ingestarCarpetaEmpresa(
       if (ext === '.csv' || ext === '.tsv') {
         const textoCsv = buffer.toString('utf8');
         const filas = parsearCsv(textoCsv);
-        const ingestaTabla = ingestarTablaEnAlmacen(almacen, ruta, filas);
+        const ingestaTabla = ingestarTablaEnAlmacen(almacen, origen, filas);
 
         if (ingestaTabla.tablaMeta) {
           tablasElasticasCreadas.push(ingestaTabla.tablaMeta.nombreTabla);
@@ -236,7 +239,7 @@ export function ingestarCarpetaEmpresa(
                 nombre,
                 estado: `69-B_${situacion.toUpperCase()}`,
                 datos: f,
-                origenArchivo: ruta,
+                origenArchivo: origen,
               });
             }
           }
@@ -246,7 +249,7 @@ export function ingestarCarpetaEmpresa(
           {
             tipo: 'tabla_csv',
             nombreArchivo,
-            rutaOriginal: ruta,
+            rutaOriginal: origen,
             hashArchivo: hash,
             tamanoBytes: stats.size,
             fechaDocumento: null,
@@ -287,7 +290,7 @@ export function ingestarCarpetaEmpresa(
         if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === 'object' && parsed[0] !== null) {
           const ingestaTabla = ingestarTablaEnAlmacen(
             almacen,
-            ruta,
+            origen,
             parsed as Record<string, string | number | boolean | null>[]
           );
           if (ingestaTabla.tablaMeta) {
@@ -296,7 +299,7 @@ export function ingestarCarpetaEmpresa(
           almacen.guardarDocumento({
             tipo: 'json_tabla',
             nombreArchivo,
-            rutaOriginal: ruta,
+            rutaOriginal: origen,
             hashArchivo: hash,
             tamanoBytes: stats.size,
             fechaDocumento: null,
@@ -321,7 +324,7 @@ export function ingestarCarpetaEmpresa(
                   veredicto: (r.veredicto as 'PERMITIDO' | 'PROHIBIDO' | 'REQUIERE_APROBACION' | 'OBLIGATORIO' | 'INFORMATIVO') ?? 'OBLIGATORIO',
                   explicacion: String(r.explicacion ?? r.titulo),
                   citaTextual: String(r.citaTextual ?? JSON.stringify(r)),
-                  origenArchivo: ruta,
+                  origenArchivo: origen,
                 });
               }
             }
@@ -335,7 +338,7 @@ export function ingestarCarpetaEmpresa(
               clave,
               nombre,
               datos: obj,
-              origenArchivo: ruta,
+              origenArchivo: origen,
             });
           }
 
@@ -344,7 +347,7 @@ export function ingestarCarpetaEmpresa(
             {
               tipo: 'json_documento',
               nombreArchivo,
-              rutaOriginal: ruta,
+              rutaOriginal: origen,
               hashArchivo: hash,
               tamanoBytes: stats.size,
               fechaDocumento: null,
@@ -373,7 +376,7 @@ export function ingestarCarpetaEmpresa(
       if (['.md', '.txt', '.yaml', '.yml', '.pdf', '.html'].includes(ext)) {
         const texto =
           ext === '.pdf' ? extraerTextoPdfLocal(ruta) : buffer.toString('utf8');
-        const procesado = procesarDocumentoTexto(nombreArchivo, ruta, texto);
+        const procesado = procesarDocumentoTexto(nombreArchivo, origen, texto);
 
         for (const regla of procesado.reglasExtraidas) {
           almacen.guardarRegla(regla);
@@ -383,7 +386,7 @@ export function ingestarCarpetaEmpresa(
           {
             tipo: ext === '.pdf' ? 'pdf' : 'documento_conocimiento',
             nombreArchivo,
-            rutaOriginal: ruta,
+            rutaOriginal: origen,
             hashArchivo: hash,
             tamanoBytes: stats.size,
             fechaDocumento: null,
@@ -470,7 +473,7 @@ export function ingestarCarpetaEmpresa(
   const rad = almacen.obtenerRadiografia();
 
   return {
-    carpetaOrigen: carpetaAbs,
+    carpetaOrigen: etiquetaOrigen(carpetaAbs),
     archivosEscaneados: archivos.length,
     archivosNuevosIngestados,
     archivosOmitidosPorDuplicado,
