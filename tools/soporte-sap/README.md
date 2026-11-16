@@ -32,6 +32,12 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
   mesa del experto), lo que no leyó con su tipo y su motivo, y el triage en el sistema que nombra el
   correo (S/4HANA, ECC o los dos), sin prioridad ni parámetros y con tres avisos: matriz sintética, CLI no
   medido y D6. Lo pide el Oráculo con `atender`; el crudo llega por carpeta, nunca por argumento.
+- **Las capturas de ese dump, con OCR local** (PRP-017). Con `TESSERACT_CMD`, `TESSDATA_PREFIX` y
+  `LD_LIBRARY_PATH`, `ss-triage --correo` lee cada PNG, JPEG o WebP del correo (hasta seis) con el Tesseract
+  de la máquina y el perfil «pantalla» del extractor, **dentro de `bwrap`**: sin red, sin ver `$HOME` ni el
+  correo, sin escribir en disco, y muere con `ss-triage`. De la imagen sale su huella, con las transacciones
+  confirmadas por el catálogo de la mesa (`VAO1` → `VA01`; una ambigua o de fuera, no), y un cuarto aviso.
+  Con capturas reales, tras la revisión 17 de la AISIA (sin firmar: `docs/goals/soporte-sap-AISIA-revision-17-ocr.md`).
 
 ### Qué no hace
 
@@ -45,8 +51,12 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
 - No llama a un modelo: el triage y el chat son deterministas; con modelo, el dato saldría del perímetro
   (D7, C4).
 - Del correo de un cliente no devuelve el texto, ni el asunto, ni el nombre o las celdas de un adjunto, y
-  no le da prioridad: la urgencia y el impacto los declara el cliente con palabras que no salen. Una
-  imagen, un PDF escaneado o un .xls viejo no se leen (no hay OCR aquí): se dicen.
+  no le da prioridad: la urgencia y el impacto los declara el cliente con palabras que no salen. Un PDF
+  escaneado o un .xls viejo no se leen, ni una imagen sin el motor, sin `bwrap`, en GIF, TIFF o BMP, más
+  de seis o sobre el tope de píxeles: se dicen con su motivo. Sin `bwrap` no hay OCR: no corre sin aislar.
+- De una captura no saca el texto, ni un mensaje, error o nombre Z que confirme: esos salen como los leyó el
+  OCR (en el corpus sintético sale el 78 % de los códigos, y 16 mal leídos en 33 capturas). No manda una
+  imagen a un motor externo.
 
 ## Casos de uso
 
@@ -68,10 +78,13 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
 - **Runtime**: Node `>=22.18` (`engines`); la capa semántica, Python 3.12 con `requirements.lock`
   (dbt-core 1.12.5, dbt-metricflow 0.15.0) instalado por `uv`.
 - **Dependencias del sistema**: el núcleo, ninguna (el motor de reglas, el lector de documentos y el
-  almacén se inyectan). Para leer imágenes, Tesseract local (`spa`) y Python 3; para la capa semántica,
+  almacén se inyectan). Para leer imágenes, Tesseract local (`spa`; las capturas del correo, `eng`) y
+  Python 3 con Pillow y `pytesseract`, y para las del correo además `bwrap`; para la capa semántica,
   Docker con `postgres@sha256:b0f9…` (el corredor lo levanta y lo tira).
 - **CPU, GPU y memoria**: CPU de aplicación 0.518 ms por incidencia y OCR 0.29 s por página (medidos,
-  2026-10-04, `medicion/estimado.json`); sin GPU. La máquina por tamaño (S, M, L) se deriva en el SDD §14 y
+  2026-10-04, `medicion/estimado.json`); sin GPU. Una captura full HD por el perfil «pantalla», 1,27 s de
+  media; un correo con una, 2,06 s por `ss-triage` y `bwrap`; una 4K, 4,6 s (2026-11-16,
+  `evidencia/capturas.ts`, corpus sintético). La máquina por tamaño (S, M, L) se deriva en el SDD §14 y
   §15. Memoria: no medido.
 - **Servicios externos**: ninguno en el laboratorio. En producción, Supabase (Auth, base y Storage) con la
   propuesta de esquema aplicada (no aplicada todavía).
@@ -100,6 +113,7 @@ una propuesta probada en un Postgres efímero.
 | Triage, matriz sobre el grafo, simulador | `src/categoriza.ts`, `src/matriz.ts`, `src/simulador.ts` |
 | Huella técnica (una copia: mesa y correo) | `src/huella.ts`, `src/lee-adjunto.ts`, `src/catalogo-mesa.ts`, `pruebas/huella.ts` |
 | El correo de un dump (`ss-triage --correo`) | `src/correo.ts`, `src/sistema.ts`, `pruebas/correo.ts` |
+| Sus capturas: OCR aislado y confirmación | `src/motor-pantalla.ts`, `src/confirma-ocr.ts`, `pruebas/ocr.ts`, `documentos/capturas-st22.mjs`, `evidencia/capturas.ts` |
 | Ejecutor → supervisor → sala | `src/enjambre.ts` (la sala es `tools/sala-a2a`) |
 | Ingesta de documentos | `src/ingesta.ts` (el extractor documental se inyecta) |
 | Anonimizador | `src/anonimiza.ts`, `src/lexico.ts`, `pruebas/_adversariales.ts` |

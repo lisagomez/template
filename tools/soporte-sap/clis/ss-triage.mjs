@@ -33,7 +33,7 @@ const ss = await construido('../dist/index.js')
 const { evaluaSeguro } = await construido('../../grafo-conocimiento/dist/index.js')
 const { categoriza, consultaMatriz, conocimientoDeMatriz, extraeParametros, MATRIZ_LABORATORIO, leeArgumentos, ayuda } = ss
 
-export const DESCRIPCION = { nombre: 'ss-triage', que: 'categoriza una incidencia y consulta la matriz sobre el grafo; --correo lee un correo bajado y solo devuelve su huella técnica', uso: 'ss-triage --sistema S4HANA|ECC "texto" · ss-triage --correo <carpeta>', readOnly: true, dryRunPorDefecto: false }
+export const DESCRIPCION = { nombre: 'ss-triage', que: 'categoriza una incidencia y consulta la matriz sobre el grafo; --correo lee un correo bajado (y sus capturas con el OCR local aislado, si hay motor) y solo devuelve su huella técnica', uso: 'ss-triage --sistema S4HANA|ECC "texto" · ss-triage --correo <carpeta>', readOnly: true, dryRunPorDefecto: false }
 
 let a
 try { a = leeArgumentos(process.argv.slice(2), ['sistema', 'correo']) } catch (e) { console.error(`ss-triage: ${e.message}`); process.exit(2) }

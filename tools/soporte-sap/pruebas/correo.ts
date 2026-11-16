@@ -245,12 +245,15 @@ test('ss-triage --correo · si matan a ss-triage, el motor muere con él y no qu
   const m = instalaMotorFalso()
   const tmp = mkdtempSync(join(tmpdir(), 'ss-tmpdir-'))
   const dir = correo('S/4HANA', { 'st22.png': PNG_DE_PRUEBA })
-  const delMotor = () => readdirSync('/proc').filter((p) => /^\d+$/.test(p)).filter((p) => { try { return readFileSync(`/proc/${p}/cmdline`, 'utf8').includes(m.entorno.TESSERACT_CMD!) } catch { return false } })
+  // Los procesos del motor: bwrap (su línea de comandos nombra el binario) y el Tesseract falso (argv[1] es el binario).
+  const procesos = () => readdirSync('/proc').filter((p) => /^\d+$/.test(p)).flatMap((p) => { try { const argv = readFileSync(`/proc/${p}/cmdline`, 'utf8').split('\0'); return argv.some((x) => x.includes(m.entorno.TESSERACT_CMD!)) ? [{ pid: p, argv }] : [] } catch { return [] } })
+  const delMotor = () => procesos().map((x) => x.pid)
+  const leyendo = () => procesos().some((x) => x.argv[1] === m.entorno.TESSERACT_CMD)
   try {
     m.texto('CUELGA')
     const hijo = spawn(process.execPath, [CLI, '--correo', dir], { env: conMotor(m, { TMPDIR: tmp }), stdio: 'ignore' })
-    for (let t = 0; t < 100 && !delMotor().length; t++) await new Promise((r) => setTimeout(r, 100))
-    assert.ok(delMotor().length > 0, 'el motor llegó a correr')
+    for (let t = 0; t < 100 && !leyendo(); t++) await new Promise((r) => setTimeout(r, 100))
+    assert.ok(leyendo(), 'el motor llegó a leer la imagen (el Tesseract falso corre dentro del aislamiento)')
     hijo.kill('SIGKILL')
     await new Promise((r) => hijo.once('exit', r))
     for (let t = 0; t < 50 && delMotor().length; t++) await new Promise((r) => setTimeout(r, 100))

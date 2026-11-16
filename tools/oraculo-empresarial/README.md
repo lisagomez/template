@@ -25,6 +25,11 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   ABAP), lo que no se pudo leer con su tipo y su motivo, el sistema que nombra el correo (S/4HANA, ECC o los dos) y lo
   que dice el triage de Soporte SAP en cada uno. Ni el texto del correo, ni su remitente, ni su asunto, ni el nombre o
   las celdas de un adjunto salen del proceso que los lee.
+- **Lee las capturas de un dump** (1.4.0): con las tres variables del motor exportadas (ver Uso), cada PNG, JPEG o WebP
+  del correo, hasta seis, pasa por el Tesseract de la máquina **dentro de `bwrap`** (sin red, sin ver `$HOME` ni el
+  correo, sin escribir en disco), y de la imagen sale solo su huella técnica, con las transacciones confirmadas por el
+  catálogo de la mesa (`VAO1` → `VA01`). El reporte guarda el motor y cuántas transacciones no se confirmaron; el
+  resumen dice qué se leyó por OCR, o que estuvo apagado.
 - **Da la radiografía del negocio**: ingresos, egresos y balance neto de los CFDI, las reglas extraídas de las políticas y la
   integridad de su cadena de eventos (SHA-256).
 - **Responde una pregunta** con un motor determinista que cruza reglas, finanzas, SQL y búsqueda de texto (FTS5): por
@@ -56,9 +61,13 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   correo, así que el reporte dice «no evaluada» (sí marca el piso de nómina si la huella es de HCM). La matriz del
   triage es la **sintética** del laboratorio: un caso en el reporte quiere decir que el dump se parece a uno de prueba, y
   nadie aplica nada en un SAP desde aquí (D6).
-- **No atiende solo**: `atender` corre cuando el laboratorio lo pide, no con un cron ni con avisos de Gmail. No lee
-  imágenes ni PDF escaneados (sin OCR), ni un `.xls` viejo: los dice. Una huella vacía es «nada técnico legible», nunca
-  «sin solución».
+- **No atiende solo**: `atender` corre cuando el laboratorio lo pide, no con un cron ni con avisos de Gmail. No lee un
+  PDF escaneado ni un `.xls` viejo, ni una imagen sin el motor, sin `bwrap`, en GIF, TIFF o BMP, más de seis por correo
+  o de más de 80 MP a 3x: los dice con su motivo. Una huella vacía es «nada técnico legible», nunca «sin solución».
+- **No lee perfecto una captura**: en el corpus sintético sale el 78 % de los códigos (el 63 % con letra
+  monoespaciada), y un mensaje, un error de ABAP o un nombre Z mal leídos salen así; el reporte lo avisa. Una imagen
+  pegada dentro del HTML del cuerpo puede no llegar como adjunto (`gog` baja el cuerpo saneado): si no llega, el
+  reporte no la menciona. No manda una imagen a ningún motor externo.
 - **No da veredicto sin datos**: con la base vacía lo dice (`VACIA_PENDIENTE_INGESTA`) y no responde con suposiciones.
 - No se probó con datos reales: lo probado es la demo y el corpus sintético.
 
@@ -83,9 +92,11 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   `gog` (probado con la v0.48.0, conectado a la cuenta con permiso de lectura en Drive, Gmail y Calendar) solo para
   `ingestar-drive`, `ingestar-gmail`, `ingestar-agenda` y `atender`. `atender` necesita además `tools/soporte-sap`,
   `tools/grafo-conocimiento` y `tools/extractor-documental` del repo, construidas (`npm run prepara:gate` en la raíz):
-  si faltan, lo dice y no guarda nada.
+  si faltan, lo dice y no guarda nada. Para leer capturas (opcional): Tesseract 5.5.0 con `eng`, `python3` con Pillow y
+  `pytesseract`, y `bwrap` (bubblewrap, probado con la 0.11.1, sin privilegios); sin `bwrap` no hay OCR.
 - **CPU, GPU y memoria**: sin GPU. Medido el 2026-11-15 en la máquina del laboratorio (WSL2): ingerir el corpus sintético
-  de 1 000 documentos tardó 6.061 s (real). Memoria: no medido.
+  de 1 000 documentos tardó 6.061 s (real). Memoria: no medido. Una captura full HD, 1,27 s de OCR de media (2,06 s el
+  correo entero, por `ss-triage` y `bwrap`), y una 4K, 4,6 s (PRP-017, corpus sintético); tope de 15 s por imagen.
 - **Servicios externos**: ninguno en modo `local`. Con `ingestar-drive`, `ingestar-gmail` e `ingestar-agenda`, las APIs de Drive, Gmail y
   Calendar por `gog`. En modo
   `cloudflare`, la API de Cloudflare D1 (y R2 para los archivos).
@@ -93,7 +104,8 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   `ORACULO_RFC_EMPRESA`; y para el modo nube, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_D1_DATABASE_ID` y
   `CLOUDFLARE_R2_BUCKET`. Para Drive, las de `gog`: `GOG_BIN` (su ruta, si no está en el PATH), `GOG_ACCOUNT` y, con su
   llavero de archivo, `GOG_KEYRING_PASSWORD`; el Oráculo no las lee ni las imprime, se las pasa a `gog`.
-  `ORACULO_SS_TRIAGE`, la ruta de `ss-triage` si no es la del repo; corre con un entorno de solo `PATH`.
+  `ORACULO_SS_TRIAGE`, la ruta de `ss-triage` si no es la del repo; corre con `PATH` y, si están, las tres del motor
+  de OCR (`TESSERACT_CMD`, `TESSDATA_PREFIX` y `LD_LIBRARY_PATH`), por lista cerrada: nunca las de `gog`.
 - **Almacenamiento**: una base SQLite y una bóveda de archivos en `ORACULO_HOME` (por defecto `.oraculo/` dentro de esta
   carpeta, ignorada por git). `node src/cli.ts limpiar` borra la base, compactándola para que lo borrado no quede
   en el archivo, y las copias de los documentos; la carpeta original de la empresa no se toca. Los reportes de
@@ -110,6 +122,10 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   enseña `reporte <id>` en una terminal (C1 reducido). Es una regla, no un cerrojo: un agente que abre el archivo, lo ve.
   Estado de la v2: firmada el 2026-11-16 (`.claude/gobernanza/AISIA-oraculo-empresarial.md`).
   `atender` puede correr con los correos reales que el laboratorio etiquete, en su máquina.
+  Las capturas (1.4.0) se leen en la máquina, con el OCR local y aislado: **ninguna imagen ni su texto salen del
+  perímetro**. Con capturas reales necesitan la **v3 de la AISIA** y la revisión 17 de la de Soporte SAP.
+  Estado de la v3: propuesta, sin firmar (`docs/goals/oraculo-empresarial-AISIA-v3-propuesta.md`).
+  Hasta su firma, el OCR solo con capturas sintéticas: no exportes las tres variables al correr `atender`.
   En modo `cloudflare` (y con `oraculo_sincronizar_cloudflare`), los datos de la empresa van a Cloudflare: con datos
   reales eso incluye nómina, contratos y RFC de terceros, y **no tiene decisión C4 ni AISIA**. Hasta tenerlas, solo
   datos sintéticos.
@@ -161,13 +177,25 @@ externa. La configuración vive en `configuracion.json` junto a la base, modo 60
 
 ### Las acciones por etiqueta: DUMP y el triage de Soporte SAP
 
+**Para leer las capturas** (1.4.0), una vez por terminal, antes de `atender` (con el Tesseract extraído en
+`~/.local/tesseract`, como en la máquina del laboratorio; en otra máquina, sus rutas):
+
+```bash
+export TESSERACT_CMD="$HOME/.local/tesseract/usr/bin/tesseract"
+export TESSDATA_PREFIX="$HOME/.local/tesseract/usr/share/tesseract-ocr/5/tessdata"
+export LD_LIBRARY_PATH="$HOME/.local/tesseract/usr/lib/x86_64-linux-gnu"
+```
+
+Sin ellas, el OCR está apagado y el resumen lo dice («apagado»); sin `bwrap`, «sin aislamiento». Son rutas, no
+secretos, y el Oráculo no le pasa a `ss-triage` nada más que ellas y `PATH`.
+
 1. **En Gmail**, crear la etiqueta DUMP (y, si se quiere, un filtro que la ponga, como arriba).
 2. **Decírselo al Oráculo, una vez**: `node src/cli.ts configurar accion "DUMP" triage-sap`. Se comprueba que la
    etiqueta existe y no lleva operadores; la acción tiene que ser del catálogo (hoy, solo `triage-sap`), y una
    etiqueta de recepción no puede tener acción.
 3. **Poner la etiqueta** a un correo con un dump y correr `node src/cli.ts atender`. Por pantalla, una línea por
    correo: el ID de Gmail, la fecha, los sistemas, el módulo, la transacción, el mensaje, el caso de la matriz (o «sin
-   caso», o «nada técnico legible»), lo que no se leyó y la ruta del reporte. Una transacción o un mensaje del cliente
+   caso», o «nada técnico legible»), lo que no se leyó, qué se leyó por OCR y la ruta del reporte. Una transacción o un mensaje del cliente
    sale enmascarado (`ZSD01` → `Z…`, `YMM 042` → `Y… 042`, `/ACME/CARGA` → `/…/…`); lo estándar, entero.
 4. **Leer el reporte entero**, con esos nombres, en una terminal propia: `node src/cli.ts reporte <id>`. Con la salida
    redirigida (un agente, una tubería) no se muestra, porque lo que lee un agente va al proveedor del modelo (C1
@@ -216,7 +244,11 @@ lee de Gmail, que el crudo va por carpeta y no por argumento, la temporal borrad
 sin trabajo, el tope, la caducidad, `limpiar` y que no se fía de la salida de `ss-triage`. Su contraprueba
 (2026-11-16): veintiún sabotajes, y cada uno tumba al menos una prueba. Y C1 reducido (misma prueba): el resumen
 enmascara los nombres Z, Y y de espacio de nombres y deja entero lo estándar, el reporte los guarda y `reporte` no los
-enseña con la salida redirigida; ocho sabotajes más, y cada uno la tumba.
+enseña con la salida redirigida; ocho sabotajes más, y cada uno la tumba. Y el OCR (misma prueba, 1.4.0): `ss-triage`
+recibe `PATH` y las tres variables del motor y nada más, la salida con OCR se valida con sus listas cerradas, y de punta
+a punta, con el `ss-triage` real, `bwrap` real y un Tesseract falso, la captura deja su huella en el reporte v2 sin que
+nada de lo sembrado en ella salga; siete sabotajes, y cada uno tumba la suya (PRP-017). La de punta a punta se salta en
+una máquina sin `bwrap`, python3 o `pytesseract`.
 
 ## Futuro
 

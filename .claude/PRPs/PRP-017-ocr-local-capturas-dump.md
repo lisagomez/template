@@ -651,6 +651,46 @@ debe** (el mensaje de la aserción).
 | S5f | el reporte sin versión | `atender.ts` | «atender: un reporte por correo…» (las claves) |
 | S5g | el resumen no dice que el OCR estuvo apagado | `atender.ts` | «con el motor, la captura…» |
 
+### Fase 6: las revisiones de las AISIA y la documentación ✓ (falta la firma del laboratorio)
+
+- **Propuestas, fuera del registro** (`.claude/gobernanza/` no se tocó):
+  - `docs/goals/oraculo-empresarial-AISIA-v3-propuesta.md`: la v3 entera, que sustituye a la v2 firmada. Cambian el
+    alcance (1.4.0, Tesseract, `bwrap`), la §1 (las personas de una captura), la §2 («Un dump que pasa por vacío» baja,
+    y entra «Un código mal leído tomado por bueno»), el C3 de la §2 bis (la imagen hecha para explotar el
+    decodificador, la bomba y las instrucciones en la imagen; el entorno ya no es solo `PATH`), la §3, la §4 («El crudo
+    no se ve fuera del proceso», «Las capturas, con OCR local y aislado», «Lo que no se lee se dice») y la §5 (tres
+    brechas nuevas, y «leer una imagen con un motor que no sea local o fuera de `bwrap`» entre lo que no se autoriza).
+  - `docs/goals/soporte-sap-AISIA-revision-17-ocr.md`: la AISIA firmada entera con la revisión 17 en su sitio (la
+    cabecera, la §4 «Dato personal», «Solución equivocada» y «P1 sin evidencia leída», y la §5, el infirmable del
+    proveedor de modelo), y el bloque «PROPUESTA… sin firmar» arriba, que el guion borra.
+- **Choque con una AISIA firmada: ninguno.** El OCR es local (fila `c3-datos-ocr-local`: «el OCR es local»), del
+  correo sigue saliendo solo la huella, C1 reducido no cambia (el resumen suma una línea con el id del motor y
+  cifras), y el daño que caería sobre los clientes si un decodificador se explota lo cierra un control (`bwrap`,
+  fail-closed), no una firma: correr sin aislamiento **no se ofrece**. Las dos AISIA firmadas dicen hoy que una imagen
+  no se lee y que `ss-triage` corre con solo `PATH`; con este código ya no es cierto, y por eso las dos revisiones.
+- **Matriz** (`tools/soporte-sap/firmas/matriz.ts`): dieciocho filas nuevas (siete de la AISIA y ocho del C3
+  probadas, tres brechas: `aisia-ocr-mal-leido`, `c3-ocr-exploit-salida`, `c3-ocr-versiones`) y la fila
+  `aisia-correo-lo-no-leido` reescrita (una imagen se dice **sin el motor**; con él, la fila `aisia-ocr-lo-no-leido`).
+  `node tools/soporte-sap/evidencia/firmas.ts --filas <las 19>`: **16/16 probadas, verdes sin sabotaje y rojas con él**,
+  y las tres brechas declaradas. Mientras exista la propuesta de la revisión 17, `pruebas/firmas.ts` compara la
+  matriz con ella: 6/6.
+- `evidencia/firmas.ts`: una prueba **saltada** (una máquina sin `bwrap`, python3 o `pytesseract`) ya no cuenta como
+  verde. Contraprueba: con `PATH` sin `bwrap`, la fila `c3-ocr-sin-red` sale «✗ ROJO (…, 1 saltada)»; sin esta regla
+  salía «✓ verde».
+- **README**: el del Oráculo (1.4.0: qué lee y qué no, el bloque para exportar las tres variables, la salida del
+  perímetro —ninguna imagen ni su texto salen—, el estado de la v3 y sus pruebas), el de Soporte SAP y el del extractor
+  (0.10.0, en su «Estado»: ese README no tiene sección «Cambios»). `npm run revisa:readmes`: 40/40 conformes.
+- El manifiesto de los CLIs y la descripción de `ss-triage`; el inventario (`activos.json` a mano y la vista
+  regenerada; `verifica:inventario` al día); la memoria del Oráculo y su línea del índice.
+- **Guiones de firma no interactivos** (fuera del repo): `~/firma-aisia-oraculo-v3.sh` y `~/firma-aisia-soporte-17.sh`,
+  sobre los del PRP-016. Comprueban que la firmada es la v2 o la revisión 16, que la propuesta está sin firmar (y que
+  la de Soporte SAP lleva la firma de la revisión 16) y que el README lo dice; sustituyen, añaden la línea de firma
+  (lisagomez, responsable del proyecto, la fecha del día), ponen al día las líneas «sin firmar» de los README, dejan
+  todo en `git add` sin commit, y una segunda corrida se rechaza. **Simulacro** en un `git init` del scratchpad con
+  `FIRMA_REPO`: primera corrida, las dos firmadas, seis archivos en el índice y ningún commit; segunda corrida, las dos
+  rechazadas («ya está firmada o cambió»). La firmada del Oráculo queda sin «propuesta» ni «sin firmar», y la de
+  Soporte SAP sin el bloque de la propuesta y con la línea de la revisión 17 al pie.
+
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
@@ -690,6 +730,15 @@ debe** (el mensaje de la aserción).
   `captura`) también dejaba sin parte de imagen al cuarto aviso, y esa otra regla lo rechazaba.
 - **Fix**: el caso lleva una parte de imagen buena y otra de tipo `captura`: viola solo la regla que nombra.
 - **Aplicar en**: toda lista de «malos» de una validación: cada uno rompe UNA regla, y su sabotaje lo comprueba.
+
+### 2026-11-16: la prueba del SIGKILL esperaba a `bwrap`, no al motor
+- **Error**: en una corrida de la matriz, el sabotaje «el motor no muere con ss-triage» no tumbó la prueba, y solo,
+  sí. La prueba mataba a `ss-triage` en cuanto veía un proceso que nombrara el binario del motor, y `bwrap` lo nombra
+  en su línea de comandos: a veces lo mataba antes de que el motor arrancara.
+- **Fix**: la prueba espera al Tesseract falso (el proceso cuyo `argv[1]` es el binario) y después mata. Tres corridas
+  seguidas de la fila, rojas con el sabotaje.
+- **Aplicar en**: toda prueba que mata un proceso para ver qué queda: esperar a lo que se quiere ver muerto, no a su
+  lanzador.
 
 ---
 
