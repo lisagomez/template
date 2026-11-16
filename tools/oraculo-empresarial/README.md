@@ -26,8 +26,8 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   que dice el triage de Soporte SAP en cada uno. Ni el texto del correo, ni su remitente, ni su asunto, ni el nombre o
   las celdas de un adjunto salen del proceso que los lee.
 - **Lee las capturas de un dump** (1.4.0): con las tres variables del motor exportadas (ver Uso), cada PNG, JPEG o WebP
-  del correo, hasta seis, pasa por el Tesseract de la máquina **dentro de `bwrap`** (sin red, sin ver `$HOME` ni el
-  correo, sin escribir en disco), y de la imagen sale solo su huella técnica, con las transacciones confirmadas por el
+  del correo, hasta seis, pasa por el Tesseract de la máquina **dentro de `bwrap`** (sin red, sin ver `$HOME` salvo el
+  Tesseract y `pytesseract` en solo lectura, ni el correo, sin escribir en disco), y de la imagen sale solo su huella técnica, con las transacciones confirmadas por el
   catálogo de la mesa (`VAO1` → `VA01`). El reporte guarda el motor y cuántas transacciones no se confirmaron; el
   resumen dice qué se leyó por OCR, o que estuvo apagado.
 - **Da la radiografía del negocio**: ingresos, egresos y balance neto de los CFDI, las reglas extraídas de las políticas y la

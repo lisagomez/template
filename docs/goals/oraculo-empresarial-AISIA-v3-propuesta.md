@@ -22,7 +22,7 @@
 > con la v2 dio «nada técnico legible» en un correo con tres PNG: el ST22 llega muchas veces como captura. Con las tres
 > variables del motor (`TESSERACT_CMD`, `TESSDATA_PREFIX`, `LD_LIBRARY_PATH`) exportadas en la terminal del
 > laboratorio, `atender` se las pasa a `ss-triage` (y nada más que `PATH`), y `ss-triage` lee cada PNG, JPEG o WebP,
-> hasta seis por correo, con el Tesseract 5.5.0 de la máquina **dentro de `bwrap`**: sin red, sin ver `$HOME` ni el
+> hasta seis por correo, con el Tesseract 5.5.0 de la máquina **dentro de `bwrap`**: sin red, sin ver `$HOME` (salvo, en solo lectura, el Tesseract y `pytesseract`) ni el
 > correo, sin escribir en disco. Sin `bwrap` no hay OCR, y se dice. De la imagen sale solo su huella técnica, con las
 > transacciones confirmadas por el catálogo de la mesa, y el informe lo avisa. Sin las variables, todo es como en la v2.
 > Va con la revisión 17 de la AISIA de Soporte SAP (`docs/goals/soporte-sap-AISIA-revision-17-ocr.md`), que firma la
@@ -103,7 +103,7 @@ correo con acción son **no confiables**.
 | Un adjunto enorme o una bomba ZIP | Más de 50 MB no se baja al cargar; con una acción, más de 10 MB no se baja, ni pasan de 20 adjuntos, y un Excel que infla más que su tope no se lee. |
 | Cientos de correos etiquetados por un filtro amplio | `atender` analiza hasta 25 por corrida, salta lo hecho y no hay modelo que pague tokens. |
 | El texto del correo visto en la lista de procesos | El crudo viaja a `ss-triage` por carpeta, nunca por argumento, y `ss-triage` corre con `PATH` y, si están, las tres variables del motor de OCR: por lista cerrada, nunca las llaves de `gog` ni el resto del entorno (v3). |
-| Una imagen hecha para explotar el decodificador (libpng, libjpeg, Leptonica, Pillow) (v3) | El motor corre dentro de `bwrap`: sin red, sin ver `$HOME` (donde viven las llaves de `gog`, la base y los reportes) ni el resto del correo, con la raíz en solo lectura y un `/tmp` propio en memoria, y muere si muere `ss-triage`. Sin `bwrap` no hay OCR. **Brecha declarada**: un exploit que logre ejecutar código dentro escribe lo que quiera en su salida; eso pasa por la huella (solo códigos con forma) y por la validación del Oráculo. |
+| Una imagen hecha para explotar el decodificador (libpng, libjpeg, Leptonica, Pillow) (v3) | El motor corre dentro de `bwrap`: sin red, sin ver `$HOME` (donde viven las llaves de `gog`, la base y los reportes), salvo en solo lectura el Tesseract y `pytesseract`, ni el resto del correo, con la raíz en solo lectura y un `/tmp` propio en memoria, y muere si muere `ss-triage`. Sin `bwrap` no hay OCR. **Brecha declarada**: un exploit que logre ejecutar código dentro escribe lo que quiera en su salida; eso pasa por la huella (solo códigos con forma) y por la validación del Oráculo. |
 | Una bomba de descompresión, veinte capturas o una imagen que no termina (v3) | Tope de píxeles mirado en la cabecera antes de decodificar (80 MP con la escala), seis imágenes por correo, 15 s por imagen (se mata) y 120 s por correo. Lo que no se lee se dice. |
 | Instrucciones escritas en una captura (v3) | El texto del OCR no sale de `ss-triage`: solo códigos con forma. Es dato, no instrucción. |
 | Una salida de `ss-triage` torcida (un campo de más, un código sin forma) | El Oráculo no le cree: valida cada campo antes de escribir, y si no pasa, no guarda nada y no repite lo que dijo. |
@@ -160,7 +160,7 @@ Las pruebas viven en `tools/oraculo-empresarial/pruebas/` y, las del filtro y el
   `ss-triage` *(«atender: el crudo viaja por carpeta…», «atender: ss-triage recibe PATH y las tres variables del motor,
   por lista cerrada…» y «atender: si ss-triage falla o dice de más…»)*.
 - **Las capturas, con OCR local y aislado** (v3). Con las tres variables, `ss-triage` lee cada PNG, JPEG o WebP, hasta
-  seis por correo, con el Tesseract de la máquina dentro de `bwrap`: sin red, sin ver `$HOME` ni el correo, sin
+  seis por correo, con el Tesseract de la máquina dentro de `bwrap`: sin red, sin ver `$HOME` (salvo, en solo lectura, el Tesseract y `pytesseract`) ni el correo, sin
   escribir en disco, y muere con `ss-triage`; sin `bwrap`, no hay OCR y se dice *(`tools/soporte-sap/pruebas/correo.ts`:
   «el motor corre aislado…», «sin bwrap no hay OCR y se dice…» y «si matan a ss-triage, el motor muere con él…»)*. De
   la imagen solo sale su huella, con las transacciones confirmadas por el catálogo, y nada de lo sembrado en ella sale

@@ -182,7 +182,7 @@
 > cada PNG, JPEG o WebP del correo, hasta seis, con el Tesseract 5.5.0 de la máquina y el perfil «pantalla» del motor
 > local del extractor (ampliar 3x, binarizar y leer como una columna; elegido midiendo 33 capturas sintéticas). **El
 > OCR es local** (como dice la fila «el OCR es local» del C3) **y aislado** (decisión OCR-2): el motor corre dentro de
-> `bwrap`, sin red, sin ver `$HOME` ni el resto del correo, sin escribir en disco, y muere si muere `ss-triage`; sin
+> `bwrap`, sin red, sin ver `$HOME` (salvo, en solo lectura, el Tesseract y `pytesseract`) ni el resto del correo, sin escribir en disco, y muere si muere `ss-triage`; sin
 > `bwrap` no hay OCR, y la imagen se dice (`sin-aislamiento`). Del texto que lee el OCR sale lo mismo que de un texto:
 > la huella técnica de la revisión 15, comprobada dos veces. **Decisión OCR-1**: de una imagen solo sale una
 > transacción del catálogo de la mesa, la leída o la única variante que el OCR confunde con ella (`VAO1` → `VA01`); si

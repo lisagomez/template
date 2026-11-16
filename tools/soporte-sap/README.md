@@ -34,8 +34,8 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
   medido y D6. Lo pide el Oráculo con `atender`; el crudo llega por carpeta, nunca por argumento.
 - **Las capturas de ese dump, con OCR local** (PRP-017). Con `TESSERACT_CMD`, `TESSDATA_PREFIX` y
   `LD_LIBRARY_PATH`, `ss-triage --correo` lee cada PNG, JPEG o WebP del correo (hasta seis) con el Tesseract
-  de la máquina y el perfil «pantalla» del extractor, **dentro de `bwrap`**: sin red, sin ver `$HOME` ni el
-  correo, sin escribir en disco, y muere con `ss-triage`. De la imagen sale su huella, con las transacciones
+  de la máquina y el perfil «pantalla» del extractor, **dentro de `bwrap`**: sin red, sin ver `$HOME` salvo el
+  Tesseract y `pytesseract` en solo lectura, ni el correo, sin escribir en disco, y muere con `ss-triage`. De la imagen sale su huella, con las transacciones
   confirmadas por el catálogo de la mesa (`VAO1` → `VA01`; una ambigua o de fuera, no), y un cuarto aviso.
   Con capturas reales, tras la revisión 17 de la AISIA (sin firmar: `docs/goals/soporte-sap-AISIA-revision-17-ocr.md`).
 
