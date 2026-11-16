@@ -60,13 +60,25 @@ function listarArchivosRecursivo(directorio: string): string[] {
   return resultado.sort();
 }
 
+export interface OpcionesIngesta {
+  /** Cómo se cita cada archivo (por defecto, su ruta): Drive cita `drive://…`, Gmail `gmail://…` y la agenda `agenda://…`. */
+  etiquetaOrigen?: (ruta: string) => string;
+  /**
+   * Fuente externa (correo, agenda): lo que trae se guarda, se consulta y se busca, pero no crea reglas de negocio, ni
+   * entradas de la lista 69-B, ni el perfil de la empresa, y el RFC propio no se adivina: cualquiera puede escribir un
+   * correo, y una regla o un «proveedor en 69-B» falsos cambiarían lo que el Oráculo dice de terceros.
+   */
+  fuenteExterna?: boolean;
+}
+
 export function ingestarCarpetaEmpresa(
   almacen: AlmacenSqliteLocal,
   rutaCarpeta: string,
   rfcPropioOpcional?: string,
-  /** Cómo se cita cada archivo (por defecto, su ruta). La carga de Drive cita `drive://<carpeta>/<ruta>`. */
-  etiquetaOrigen: (ruta: string) => string = (ruta) => ruta
+  opciones: OpcionesIngesta = {}
 ): ReporteIngestaCarpeta {
+  const etiquetaOrigen = opciones.etiquetaOrigen ?? ((ruta: string) => ruta);
+  const externa = opciones.fuenteExterna === true;
   const carpetaAbs = resolve(rutaCarpeta);
   const archivos = listarArchivosRecursivo(carpetaAbs);
 
@@ -80,7 +92,8 @@ export function ingestarCarpetaEmpresa(
 
   // Paso 1: Detectar RFC propio de la empresa si hay un archivo de perfil/config o si se repite en CFDIs
   let rfcEmpresa = (rfcPropioOpcional || process.env.ORACULO_RFC_EMPRESA || '').toUpperCase();
-  if (!rfcEmpresa) {
+  // De una fuente externa no se adivina: quien manda el correo decidiría qué factura es ingreso y cuál egreso.
+  if (!rfcEmpresa && !externa) {
     rfcEmpresa = detectarRfcEmpresaEnArchivos(archivos);
   }
 
@@ -112,6 +125,12 @@ export function ingestarCarpetaEmpresa(
         estado: 'DUPLICADO',
         resumen: `Ya ingestado previamente (${previo.resumen.slice(0, 80)})`,
       });
+      continue;
+    }
+
+    // Una nómina por correo traería RFC, CURP y salario de un empleado: de una fuente externa no se carga ni se copia.
+    if (externa && ext === '.xml' && parsearCfdiXml(buffer.toString('utf8'))?.tipoDeComprobante === 'N') {
+      detalleArchivos.push({ archivo: nombreArchivo, tipo: 'cfdi_xml', estado: 'IGNORADO', resumen: 'CFDI de nómina de una fuente externa: no se carga (son datos de un empleado)' });
       continue;
     }
 
@@ -227,7 +246,7 @@ export function ingestarCarpetaEmpresa(
         }
 
         // Si es una lista 69-B o EFOS, registrarla como alerta/regla
-        if (/69[-_]?b|efos|lista[-_]?negra/i.test(nombreArchivo)) {
+        if (!externa && /69[-_]?b|efos|lista[-_]?negra/i.test(nombreArchivo)) {
           for (const f of filas) {
             const rfc = String(f['rfc'] ?? f['RFC'] ?? Object.values(f)[0] ?? '').trim().toUpperCase();
             const nombre = String(f['nombre'] ?? f['razon_social'] ?? f['contribuyente'] ?? rfc).trim();
@@ -313,7 +332,7 @@ export function ingestarCarpetaEmpresa(
         } else if (typeof parsed === 'object' && parsed !== null) {
           const obj = parsed as Record<string, unknown>;
           // Si tiene una lista de reglas explícitas
-          if (Array.isArray(obj.reglas)) {
+          if (!externa && Array.isArray(obj.reglas)) {
             for (const r of obj.reglas as Record<string, unknown>[]) {
               if (r.codigo && r.titulo) {
                 almacen.guardarRegla({
@@ -330,7 +349,7 @@ export function ingestarCarpetaEmpresa(
             }
           }
           // Si es un perfil o ficha de la empresa
-          if (obj.rfc || obj.razonSocial || obj.nombreEmpresa || obj.empresa) {
+          if (!externa && (obj.rfc || obj.razonSocial || obj.nombreEmpresa || obj.empresa)) {
             const clave = String(obj.rfc ?? 'PERFIL_EMPRESA');
             const nombre = String(obj.razonSocial ?? obj.nombreEmpresa ?? obj.empresa ?? nombreArchivo);
             almacen.guardarEntidad({
@@ -377,6 +396,7 @@ export function ingestarCarpetaEmpresa(
         const texto =
           ext === '.pdf' ? extraerTextoPdfLocal(ruta) : buffer.toString('utf8');
         const procesado = procesarDocumentoTexto(nombreArchivo, origen, texto);
+        if (externa) procesado.reglasExtraidas.length = 0;
 
         for (const regla of procesado.reglasExtraidas) {
           almacen.guardarRegla(regla);

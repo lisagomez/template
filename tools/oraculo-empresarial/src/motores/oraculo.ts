@@ -181,7 +181,7 @@ export function consultarOraculo(almacen: AlmacenSqliteLocal, pregunta: string):
 
   const cfdisPpd = almacen.consultarSqlSoloLectura(
     `
-    SELECT id, fecha, entidad_nombre, monto_centavos, moneda, concepto
+    SELECT id, fecha, entidad_nombre, monto_centavos, moneda, concepto, datos_json
     FROM eventos
     WHERE inquilino = ? AND json_extract(datos_json, '$.metodoPago') = 'PPD'
   `,
@@ -192,6 +192,7 @@ export function consultarOraculo(almacen: AlmacenSqliteLocal, pregunta: string):
       `CFDI PPD pendiente de complemento de pago (REP): ${String(p.entidad_nombre ?? '')} (${String(p.fecha)}) por ${formateaMoneda(Number(p.monto_centavos), String(p.moneda))}`
     );
   }
+  alertasFiscalesYOperativas.push(...cruzarPpdConAgenda(almacen, rad.tablasDisponibles.map((t) => t.nombreTabla), cfdisPpd));
 
   // 4. Buscar entidades coincidentes
   const todasEntidades = almacen.consultarSqlSoloLectura(
@@ -271,6 +272,33 @@ export function consultarOraculo(almacen: AlmacenSqliteLocal, pregunta: string):
     instruccionParaElAgente:
       'Responde de manera directa y concreta usando ÚNICAMENTE las cifras deterministas, las reglas citadas y la evidencia documental devuelta aquí. Si necesitas un filtro o cruce específico sobre alguna de las tablas elásticas listadas, ejecuta `oraculo_sql` con una consulta SELECT.',
   };
+}
+
+const SIN_PESO = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'sa', 'cv', 'rl', 'sab', 'sapi', 'sociedad', 'anonima', 'capital', 'variable', 'responsabilidad', 'limitada', 'grupo', 'servicios', 'comercial', 'mexico']);
+
+/**
+ * Cruza cada factura en PPD con los eventos de la agenda cargada (`tabla_agenda_*`). Un evento la nombra si menciona
+ * su UUID (los 8 primeros caracteres), su serie y folio, el RFC de alguna de las partes, o al menos dos palabras con
+ * peso del nombre de la contraparte. Es una coincidencia de texto, no una prueba: por eso dice «posible».
+ */
+export function cruzarPpdConAgenda(almacen: AlmacenSqliteLocal, tablas: string[], ppd: Record<string, unknown>[]): string[] {
+  const agendas = tablas.filter((t) => /^tabla_agenda_[a-z0-9_]+$/.test(t));
+  if (!agendas.length || !ppd.length) return [];
+  const eventos = agendas.flatMap((t) =>
+    almacen.consultarSqlSoloLectura(`SELECT fecha_inicio, titulo, descripcion FROM "${t}" ORDER BY fecha_inicio`)
+  ).map((e) => ({ fecha: String(e.fecha_inicio ?? '').slice(0, 10), titulo: String(e.titulo ?? ''), texto: ` ${tokenizarSinAcentos(`${String(e.titulo ?? '')} ${String(e.descripcion ?? '')}`).join(' ')} ` }));
+  return ppd.map((p) => {
+    const datos = JSON.parse(String(p.datos_json || '{}')) as Record<string, unknown>;
+    const nombre = String(p.entidad_nombre ?? '');
+    const folio = /^CFDI\s+(\S+):/.exec(String(p.concepto ?? ''))?.[1] ?? '';
+    const claves = [String(datos.uuid ?? '').slice(0, 8), folio, String(datos.emisorRfc ?? ''), String(datos.receptorRfc ?? '')]
+      .map((c) => tokenizarSinAcentos(c).join(' ')).filter((c) => c.length >= 4);
+    const palabras = tokenizarSinAcentos(nombre).filter((w) => w.length >= 4 && !SIN_PESO.has(w));
+    const hallado = eventos.find((e) => claves.some((c) => e.texto.includes(` ${c} `)) || palabras.filter((w) => e.texto.includes(` ${w} `)).length >= 2);
+    return hallado
+      ? `PPD de ${nombre}: posible vencimiento en la agenda el ${hallado.fecha} («${hallado.titulo}»)`
+      : `PPD de ${nombre}: sin vencimiento en la agenda cargada`;
+  });
 }
 
 function tokenizarSinAcentos(texto: string): string[] {
