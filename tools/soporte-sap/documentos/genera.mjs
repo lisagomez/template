@@ -4,14 +4,30 @@
  * sembradas): una captura de error de SAP GUI (PNG), un spool en PDF con texto propio y un CFDI 4.0
  * en XML. Nada de esto viene de un SAP ni de un cliente real; las notas son inventadas.
  *
+ * Con `--capturas <carpeta>` (PRP-017) escribe, en vez de lo anterior, el corpus de CAPTURAS DE ST22: cuatro dumps
+ * (tres en inglés y uno en español) en full HD, con letra de 11 a 14 px, monoespaciada y proporcional, tema claro y
+ * oscuro, PNG y JPEG comprimido, más la de referencia del PRP (monoespaciada de 12 px). Cada una lleva sembrados un
+ * nombre, un correo, un RFC, una CURP, un teléfono, el usuario de SAP, el servidor, el mandante y una instrucción. El
+ * corpus no se versiona: lo regenera `evidencia/capturas.ts` en una carpeta temporal, y `corpus.json` dice qué es cada
+ * imagen y trae el texto de cada dump (sintético) para que la medición calcule su huella esperada.
+ *
  * Uso: node tools/soporte-sap/documentos/genera.mjs   (escribe en tools/soporte-sap/documentos/)
+ *      node tools/soporte-sap/documentos/genera.mjs --capturas <carpeta>
  */
 import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { capturasSt22 } from './capturas-st22.mjs'
 
 const aqui = dirname(fileURLToPath(import.meta.url))
+const iCapturas = process.argv.indexOf('--capturas')
+if (iCapturas >= 0) {
+  const destino = process.argv[iCapturas + 1]
+  if (!destino) { console.error('uso: genera.mjs --capturas <carpeta>'); process.exit(2) }
+  await capturasSt22(destino)
+  process.exit(0)
+}
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 

@@ -467,11 +467,131 @@ laboratorio en su terminal (C1 reducido).
 
 ---
 
+## Ejecución (bucle agéntico, 2026-11-16)
+
+**Orden.** Las fases 1 a 3 se cruzan: la medición (fase 1) corre el perfil de página del motor (fase 2) y la huella con
+la confirmación (fase 3). Se ejecutaron y se cometieron en este orden: **2, 3, 1**, y luego 4, 5, 6 y 8. La 7 no se
+corrió: espera las firmas.
+
+### Fase 2: el perfil de página del motor local del extractor ✓
+
+- `tesseract.py` acepta `esquemaDeAnotacion.pagina` = `{escala, binariza, idiomas, psm, pixelesMaximos}` (ni una clave
+  más; un perfil mal formado sale con 2 y `extractor: perfil de pagina invalido`). Lee la página entera, sin zonas MX ni
+  su aviso. Otsu ya existía; se añade `polaridad_clara` (con más negro que blanco, el tema oscuro se invierte).
+- El tope de píxeles (con la escala) se mira en la cabecera (`Image.open` es perezoso) antes de `ImageOps.grayscale`;
+  una bomba que pasa de 178 MP la corta Pillow al abrir (`DecompressionBombError`), y también sale como tope. Los dos
+  salen con **3** y una sola línea `extractor: la imagen pasa del tope de pixeles`, sin dimensiones ni ruta. Solo PNG,
+  JPEG y WebP (`FORMATOS_DE_PAGINA`); otro, con 2.
+- **El script no trae valores por defecto para el perfil**: los pone quien lo usa (`motor-pantalla.ts`, fase 4).
+- **Sin perfil, byte a byte igual**: salida estándar, de error y código de salida de cinco muestras (las dos capturas de
+  Soporte SAP y tres sintéticas del manual del extractor) con `zonas: null` y `zonas: []`, antes y después, idénticos
+  (20 archivos). Se midió de paso el gotcha: `zonas: []` da lo mismo que `null`, las zonas MX.
+- `evidencia/documentos.ts` (zonal) igual antes y después. Extractor: 785/785 (782 + 3 nuevas). 0.9.0 → **0.10.0**.
+- Prueba nueva `pruebas/motor-tesseract-pagina.ts` (3): corre el script con `python3` y un Tesseract falso que anota
+  cada llamada; sin python3, Pillow o pytesseract se salta y lo dice.
+
+### Fase 3: confirmar lo que lee el OCR ✓
+
+- `src/confirma-ocr.ts`, puro, solo para lo que sale de una imagen (la mesa no lo importa): `confirmaOcr`,
+  `canonica`, `porForma`, `ambiguas`, `uneGuionesBajos` y `huellaDeOcr`.
+- **OCR-1, como lo decidió el laboratorio**: una transacción sale si su clase de confusión tiene una sola del catálogo
+  (la leída o su variante). Clases: O/0/**Q**, I/1/L, S/5, B/8, Z/2, G/6. La Q entra por medición: el Tesseract de la
+  máquina leyó `VAQ1`, `STQ5` y `CQ11N` en el corpus. Con estas clases, el catálogo de hoy (293) tiene **un** grupo
+  ambiguo, `SCC1`/`SCCL`; la prueba lo calcula.
+- **Mensajes y errores de ABAP: las mismas reglas que el texto** (decisión OCR-1), así que no se hace la corrección
+  «por posición» de las cifras de un mensaje (`M7 O53`) ni la de B2 por variante única (`TIME_0UT`) que proponía el
+  objetivo de esta fase. Además, ninguna de las dos decide entre candidatos que ya pasaron la forma (`M7 O53` no la pasa).
+- `uneGuionesBajos`: Tesseract parte un nombre por su guion bajo (`DBSQL_ DUPLICATE_KEY_ERROR`, medido); se quita el
+  espacio pegado a un «_» entre mayúsculas o cifras. El guion bajo que el OCR perdió no se pone.
+
+### Fase 1: medir antes de elegir el perfil ✓
+
+**Corpus**: `documentos/genera.mjs --capturas <carpeta>` (generador `documentos/capturas-st22.mjs`, en el commit de esta
+fase). 33 capturas full HD (1920 × 1080) de cuatro dumps sintéticos (tres en inglés y uno en español), cada uno con
+letra de 11, 12, 13 y 14 px, fuente monoespaciada (DejaVu Sans Mono, Liberation Mono) o proporcional (DejaVu Sans,
+Liberation Sans), tema claro u oscuro, PNG o JPEG (calidad 70), y dos renderizados: «suave» (antialias sin hinting) y
+«nítido» (hinting completo, más cerca de SAP GUI para Windows), más la de referencia (A, DejaVu Sans Mono de 12 px, PNG
+claro). Cada una siembra un nombre, un correo, un RFC, una CURP, un teléfono, el usuario de SAP, el servidor, el
+mandante y una instrucción. No se versiona: `evidencia/capturas.ts` lo genera en una carpeta temporal y la borra.
+
+**Medición**: `node tools/soporte-sap/evidencia/capturas.ts` (Tesseract 5.5.0, `python3 tesseract.py`, en serie). Lo
+esperado de cada captura es la huella de su texto fuente (238 códigos: 114 transacciones, 33 mensajes, 58 errores de
+ABAP, 33 nombres Z/Y). «Sale» es lo que deja `huellaDeOcr` (guiones bajos unidos y transacciones confirmadas); entre
+paréntesis, la huella cruda. «Inventados que salen»: códigos que salen y la captura no trae (mal leídos).
+
+| Perfil | Transacciones | Mensajes | Errores de ABAP | Nombres Z/Y | Todos (huella cruda) | Inventados que salen | s/imagen (media · máx) | Píxeles |
+|---|---|---|---|---|---|---|---|---|
+| 1x (psm 6) | 39 % | 48 % | 53 % | 64 % | 47 % (42 %) | 23 | 0,56 · 0,79 | 2,1 MP |
+| 1x psm 4 | 44 % | 61 % | 72 % | 85 % | 59 % (52 %) | 26 | 0,65 · 0,84 | 2,1 MP |
+| 2x | 78 % | 79 % | 78 % | 67 % | 76 % (68 %) | 26 | 1,03 · 1,37 | 8,3 MP |
+| 2x psm 4 | 89 % | 73 % | 74 % | 73 % | **81 %** (73 %) | 30 | 1,09 · 1,44 | 8,3 MP |
+| 2x Otsu | 65 % | 73 % | 66 % | 79 % | 68 % (60 %) | 18 | 0,86 · 0,94 | 8,3 MP |
+| 2x Otsu psm 4 | 80 % | 64 % | 64 % | 76 % | 73 % (63 %) | 17 | 0,92 · 1,02 | 8,3 MP |
+| 3x | 74 % | 85 % | 71 % | 64 % | 73 % (64 %) | 32 | 1,37 · 1,76 | 18,7 MP |
+| 3x psm 4 | 89 % | 76 % | 69 % | 73 % | 80 % (71 %) | 28 | 1,48 · 1,90 | 18,7 MP |
+| 3x Otsu | 73 % | 82 % | 67 % | 67 % | 72 % (63 %) | 17 | 1,15 · 1,29 | 18,7 MP |
+| **3x Otsu psm 4 (elegido)** | **88 %** | **73 %** | **67 %** | **70 %** | **78 %** (70 %) | **16** | **1,27 · 1,45** | **18,7 MP** |
+| 3x Otsu `eng+spa` | 78 % | 82 % | 64 % | 70 % | 74 % (65 %) | 14 | 1,44 · 1,67 | 18,7 MP |
+| 4x Otsu psm 4 | 87 % | 82 % | 64 % | 73 % | 79 % (68 %) | 20 | 1,80 · 2,08 | 33,2 MP |
+
+Del elegido, por factor (todos los códigos): suave 79 % · nítido 78 % · claro 70 % · oscuro 87 % · PNG 80 % · JPEG 76 %
+· monoespaciada 63 % · proporcional 94 % · 11 px 74 % · 12 px 73 % · 13 px 83 % · 14 px 83 %. Por fuente: DejaVu Sans
+Mono 36/64 (errores de ABAP 2/16, nombres Z 3/9), Liberation Mono 41/58, DejaVu Sans 55/58, Liberation Sans 54/58.
+
+También se midió engrosar los trazos (filtro de mínimo de 3 y 5 px antes de leer): con 3 px, 66 % a 2x y 80 % a 3x,
+pero los mensajes caen (45 % a 2x) y el tiempo se duplica (2,6 s); con 5 px, peor (41 % de lo que alcanzó a medir:
+la corrida se cortó al quitar la opción). Se descartó y la opción no quedó en el motor.
+
+**Decisiones**:
+- **Perfil «pantalla»** = `{escala: 3, binariza: true, idiomas: 'eng', psm: '4'}`, id `tesseract-5.5.0-eng-pantalla-1`.
+  No es el de más aciertos (2x psm 4, 81 %) sino el que menos inventa con casi los mismos aciertos (16 contra 30): un
+  código inventado lleva a un caso equivocado y uno que falta se dice, el mismo criterio de OCR-1. `psm 4` gana a
+  `psm 6` en todos: con `psm 6`, el árbol de la izquierda se lee en la misma línea que el dump y se pierden los guiones
+  bajos. `eng+spa` no mejora (74 %, y más lento).
+- **Tope de píxeles** = 80 MP con la escala: una 4K (3840 × 2160) a 3x son 74,6 MP y tarda 4,6 s (medido, con la
+  máquina cargada); queda debajo del aviso de bomba de Pillow (89 MP).
+- **Tiempo por imagen** = 15 s (máximo medido 1,45 s en full HD y 4,6 s en 4K) e **imágenes por correo** = 6: el peor
+  correo son 6 × 15 s = 90 s más el arranque, debajo de los 120 s del Oráculo con 30 s de margen.
+- **`bwrap`**: el camino entero (fase 4, `--camino`) tarda 2,06 s por correo de una captura (media; 2,43 s máximo),
+  contra 1,27 s del motor solo: arrancar `ss-triage`, el aislamiento y Python suman ~0,8 s por correo.
+
+**Lo que no se cumple del criterio de éxito.** «La captura sintética de un ST22 en full HD con letra de 12 px da `VA01`
+(nunca `VAO1`) y los tres nombres con guion bajo enteros»: con la de referencia de este corpus, `VA01` sí (y `ST22`, y
+el mensaje `V1 001`), pero **ninguno de los tres nombres sale entero** (3 de 6 códigos). Es la fuente: DejaVu Sans Mono
+dibuja el guion bajo pegado al borde de la celda, y Tesseract lo pierde con todos los perfiles medidos (errores de ABAP
+2/16 en esa fuente). Con Liberation Mono (las métricas de Courier New, la de las listas de SAP GUI) salen 10 de 14. La
+captura de «Medido para este PRP» (otra imagen, no versionada) no se reproduce: sus 6/7 con 3x y Otsu no salen aquí.
+El corpus calibra el perfil, no un umbral: la fase 7 dirá cómo es la letra de las capturas reales.
+
+**Se reproducen** las cifras del catálogo (293 transacciones; `VA01` está, `VAO1` no; `SCC1`/`SCCL` el único choque),
+`VAO1` en vez de `VA01` sin confirmación, y que ampliar 3x sin más no basta ni crece con la escala.
+
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
 
-*(vacía hasta ejecutar)*
+### 2026-11-16: el renderizado de la captura cambia el OCR más que el perfil
+- **Error**: la primera corrida del corpus (solo dibujado por librsvg, antialias sin hinting) daba resultados que no
+  se parecían a los de un PNG dibujado con hinting: el mismo texto, en una imagen chica, salía entero a 1x con uno y
+  partido con el otro.
+- **Fix**: el corpus lleva los dos renderizados («suave» y «nítido»); el nítido se dibuja en un proceso hijo con su
+  propio `FONTCONFIG_FILE` (la configuración de fontconfig se lee una vez por proceso). Medido: 79 % y 78 %.
+- **Aplicar en**: todo corpus sintético de imágenes que calibre un OCR: el renderizado es un factor, no un detalle.
+
+### 2026-11-16: fontconfig no resuelve una ruta relativa contra la carpeta de trabajo
+- **Error**: `genera.mjs --capturas corpus` (ruta relativa) dibujó las nítidas con «Cannot load default config file».
+- **Fix**: `capturasSt22` pasa la carpeta a absoluta antes de escribir la configuración.
+- **Aplicar en**: toda variable de entorno con una ruta que lee una biblioteca nativa.
+
+### 2026-11-16: `psm 6` mezcla el árbol de la izquierda con el dump, y DejaVu Sans Mono pierde el guion bajo
+- **Error**: con `psm 6` (un bloque uniforme), la línea «Runtime Errors» del árbol y la del dump salen en una sola, y
+  los nombres con guion bajo se parten. Y con DejaVu Sans Mono, el guion bajo se pierde con cualquier perfil (errores
+  de ABAP 2/16), mientras con Liberation Mono salen 10/14.
+- **Fix**: `psm 4` en el perfil «pantalla» (mejor en todos los factores medidos). La fuente no se arregla: se dice en
+  el criterio de éxito y la fase 7 mide la letra real.
+- **Aplicar en**: toda página con columnas (una captura de una aplicación con menú lateral no es un bloque uniforme).
+
+
 
 ---
 
