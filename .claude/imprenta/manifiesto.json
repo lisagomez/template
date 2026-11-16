@@ -104,10 +104,10 @@
       "slug": "gog",
       "skill": "google-workspace",
       "estado": "cli-oficial",
-      "fuente_de_verdad": "gog CLI (instalado en la maquina del usuario)",
+      "fuente_de_verdad": "gog CLI v0.48.0, fijado (binario oficial de openclaw/gogcli, tarball sha256:8809d2f4fe95a0299b1a2a5c6bc912c4aba4b90a7b5e2c1f5cf11b9945a50004), instalado en la maquina del usuario",
       "vertical": "negocio (correo y calendario propios)",
       "gate": "humano-irreversible",
-      "nota": "Precedente vivo de CLI-sobre-MCP en este repo: el MCP de google-workspace se RETIRO el 2026-08-23 porque el paquete no existia en npm. Nadie midio nunca cuanto ahorra. Enviar correo es irreversible: gate humano."
+      "nota": "Precedente vivo de CLI-sobre-MCP en este repo: el MCP de google-workspace se RETIRO el 2026-08-23 porque el paquete no existia en npm. Nadie midio nunca cuanto ahorra. Enviar correo es irreversible: gate humano. CDC del 2026-11-16: una cuenta (la del laboratorio) con gmail.readonly + gmail.send, calendar y drive.readonly; sin gmail.modify ni permisos de ajustes (filtros, reenvios)."
     },
 
     {

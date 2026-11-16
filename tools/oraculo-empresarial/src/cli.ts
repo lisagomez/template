@@ -7,6 +7,8 @@
  * Comandos:
  *   node src/cli.ts mcp                              -> Inicia servidor MCP por stdio
  *   node src/cli.ts ingestar <ruta-carpeta> [rfc]    -> Ingesta toda una carpeta empresarial
+ *   node src/cli.ts ingestar-drive <carpeta> [rfc]   -> Baja una carpeta de Drive con gog y la ingesta (solo por
+ *                                                       terminal: no es herramienta MCP, un agente no la dispara)
  *   node src/cli.ts preguntar "<pregunta>"           -> Consulta al Oráculo con evidencia determinista
  *   node src/cli.ts radiografia                      -> Muestra el estado financiero, tablas y reglas
  *   node src/cli.ts sql "<SELECT ...>"               -> Ejecuta SQL de solo lectura sobre la base elástica
@@ -17,6 +19,7 @@
  */
 import { AlmacenSqliteLocal } from './almacen/sqlite-local.ts';
 import { ingestarCarpetaEmpresa } from './ingesta/ingestar-carpeta.ts';
+import { ingestarCarpetaDrive } from './ingesta/drive.ts';
 import { consultarOraculo } from './motores/oraculo.ts';
 import { ejecutarHerramientaMcp, iniciarServidorMcpStdio } from './mcp.ts';
 
@@ -42,6 +45,17 @@ async function main(): Promise<void> {
       const reporte = ingestarCarpetaEmpresa(almacen, rutaCarpeta, rfcEmpresa);
       const radiografia = almacen.obtenerRadiografia();
       console.log(JSON.stringify({ reporteIngesta: reporte, radiografia }, null, 2));
+      return;
+    }
+
+    case 'ingestar-drive': {
+      const carpeta = args[1];
+      if (!carpeta) {
+        console.error('Uso: node src/cli.ts ingestar-drive <enlace-o-id-de-la-carpeta> [rfc-empresa]   (necesita gog conectado)');
+        process.exit(2);
+      }
+      const reporte = ingestarCarpetaDrive(almacen, carpeta, args[2]);
+      console.log(JSON.stringify({ ...reporte, radiografia: almacen.obtenerRadiografia() }, null, 2));
       return;
     }
 
@@ -133,6 +147,7 @@ async function main(): Promise<void> {
             nombre: 'Oráculo Empresarial (Turno 25)',
             comandos: {
               'ingestar <ruta-carpeta> [rfc]': 'Ingesta todos los archivos de la carpeta de la empresa en la base elástica SQLite',
+              'ingestar-drive <enlace-o-id> [rfc]': 'Baja una carpeta de Google Drive con gog (solo lectura) y la ingesta; la copia temporal se borra',
               'preguntar "<pregunta>"': 'Cruza reglas, finanzas, tablas elásticas y documentos para dar una respuesta determinista',
               radiografia: 'Muestra el resumen completo financiero, entidades, tablas SQL y cadena SHA-256',
               'sql "<SELECT ...>"': 'Ejecuta una consulta SQL de solo lectura sobre cualquier tabla base o tabla_<csv>',
