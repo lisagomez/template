@@ -3,7 +3,9 @@
 > **Estado**: APROBADO por el laboratorio el 2026-11-16, con las cuatro recomendaciones: **A** la v2 de la AISIA del
 > Oráculo y una revisión 16 corta de la de Soporte SAP; **B2** una lista cerrada de nombres exactos de error de ABAP,
 > la misma para la mesa y el correo; **C1** el agente puede leer el resumen y los reportes, y lo firma la revisión;
-> **D** los reportes duran 90 días. En ejecución (bucle agéntico), rama `herramientas/oraculo-acciones-etiqueta`.
+> **D** los reportes duran 90 días. Ejecutado con el bucle agéntico en la rama `herramientas/oraculo-acciones-etiqueta`:
+> **fases 1 a 4 hechas, fase 5 hasta las dos propuestas de AISIA sin firmar**. La fase 6 (correos reales) espera la
+> firma del laboratorio y su decisión sobre C1 (ver «Ejecución»).
 > **Fecha**: 2026-11-16
 > **Proyecto**: template · `tools/oraculo-empresarial` (1.2.0 → 1.3.0) y `tools/soporte-sap` (`ss-triage`), sobre
 > `main` @ 0205aec
@@ -48,29 +50,29 @@ nómina), y en dejar listo el camino para cuando entren reglas reales firmadas (
 
 ### Criterios de Éxito
 
-- [ ] `configurar accion DUMP triage-sap` guarda la acción solo si la etiqueta existe en Gmail, no lleva operadores de
+- [x] `configurar accion DUMP triage-sap` guarda la acción solo si la etiqueta existe en Gmail, no lleva operadores de
       búsqueda y la acción es del catálogo. Rechaza una etiqueta que ya es de recepción, y `configurar etiquetas`
       rechaza una que tiene acción, porque si no `ingestar-gmail` cargaría el correo entero. Probado con un `gog` falso.
-- [ ] `atender` sin argumentos corre todas las acciones configuradas, y `atender DUMP` solo esa. Baja los correos que
+- [x] `atender` sin argumentos corre todas las acciones configuradas, y `atender DUMP` solo esa. Baja los correos que
       llevan la etiqueta, no el hilo entero. Solo lee: la prueba vigila cada comando que recibe `gog`, siempre con
       `--gmail-no-send`.
-- [ ] Del reporte, de la salida estándar y de la de error **solo sale la huella**. La prueba siembra en el cuerpo, el
+- [x] Del reporte, de la salida estándar y de la de error **solo sale la huella**. La prueba siembra en el cuerpo, el
       asunto, el remitente, el nombre de un adjunto y sus celdas un nombre, un correo, un RFC, una CURP, un usuario de
       SAP, una razón social, una sociedad, un número de documento y el valor de una variable de un dump, y ninguno
       aparece. Contraprueba: meter el asunto, los parámetros de la matriz o una celda en el reporte tumba la prueba.
-- [ ] Sistema: si el correo dice S/4HANA, solo S4HANA; si dice ECC, solo ECC; si nombra los dos o ninguno, ambos. El
+- [x] Sistema: si el correo dice S/4HANA, solo S4HANA; si dice ECC, solo ECC; si nombra los dos o ninguno, ambos. El
       reporte dice por qué: «lo dice el correo», «nombra los dos» o «el correo no lo dice».
-- [ ] El reporte **no da prioridad**. Dice «no evaluada», porque la urgencia y el impacto los declara el cliente con
+- [x] El reporte **no da prioridad**. Dice «no evaluada», porque la urgencia y el impacto los declara el cliente con
       palabras que no salen del correo. Sí marca el piso de nómina cuando la huella es de HCM.
-- [ ] El reporte dice siempre tres avisos: la matriz es la sintética del laboratorio (su fuente es una nota
+- [x] El reporte dice siempre tres avisos: la matriz es la sintética del laboratorio (su fuente es una nota
       `.invalid`), `ss-triage` no está medido y nadie aplica nada en un SAP desde aquí (D6).
-- [ ] Lo que no se lee se dice: una imagen, un HTML, un `.xls`, un PDF escaneado o un archivo de más de 10 MB van al
+- [x] Lo que no se lee se dice: una imagen, un HTML, un `.xls`, un PDF escaneado o un archivo de más de 10 MB van al
       reporte con su tipo y su motivo. Una huella vacía se reporta como «nada técnico legible», nunca como «sin solución».
-- [ ] Correr el comando dos veces no vuelve a analizar un correo que ya tiene reporte (salvo con `--rehacer`), y cada
+- [x] Correr el comando dos veces no vuelve a analizar un correo que ya tiene reporte (salvo con `--rehacer`), y cada
       corrida tiene un tope de correos.
-- [ ] Los reportes caducan al plazo de la AISIA revisada, y `limpiar` los borra con la base. La carpeta temporal con el
+- [x] Los reportes caducan al plazo de la AISIA revisada, y `limpiar` los borra con la base. La carpeta temporal con el
       correo crudo se borra siempre, también cuando algo falla a la mitad.
-- [ ] La mesa del experto se comporta igual que antes: `mesa-adjuntos.ts` y los pasos 30 y 31 de su recorrido siguen
+- [x] La mesa del experto se comporta igual que antes: `mesa-adjuntos.ts` y los pasos 30 y 31 de su recorrido siguen
       en verde después de mover la huella a la herramienta.
 - [ ] Con correos reales, y solo después de la firma, el laboratorio corre el comando sobre su etiqueta DUMP y quedan
       medidas las cifras de la fase 6.
@@ -384,9 +386,9 @@ permita la decisión C.
 **Objetivo**: el sistema funciona de punta a punta.
 **Validación**:
 - [ ] `npm run validate` en verde (typecheck, lint, build, gobernanza, regresión, fugas…), corrido después del commit.
-- [ ] `npm run prueba:tools` en verde, con las suites del Oráculo y de Soporte SAP.
-- [ ] Las contrapruebas de las fases 1 a 4, listadas con su resultado.
-- [ ] Playwright no aplica: no hay pantalla nueva. La mesa se cubre con los pasos 30 y 31 de su recorrido (fase 1).
+- [x] `npm run prueba:tools` en verde, con las suites del Oráculo y de Soporte SAP.
+- [x] Las contrapruebas de las fases 1 a 4, listadas con su resultado.
+- [x] Playwright no aplica: no hay pantalla nueva. La mesa se cubre con los pasos 30 y 31 de su recorrido (fase 1).
 - [ ] Criterios de éxito cumplidos.
 
 ---
@@ -560,26 +562,27 @@ permita la decisión C.
 
 ## Gotchas
 
-- [ ] **Con solo la huella, la prioridad sale siempre P4** (medido). Nunca se muestra como si fuera una prioridad.
-- [ ] **La salida actual de `ss-triage` lleva `parametros`** (sociedad, usuario, RFC, UUID…). En el modo correo no se
+- [x] **Con solo la huella, la prioridad sale siempre P4** (medido). Nunca se muestra como si fuera una prioridad.
+- [x] **La salida actual de `ss-triage` lleva `parametros`** (sociedad, usuario, RFC, UUID…). En el modo correo no se
       calcula.
-- [ ] **La matriz es sintética y vale igual para los dos sistemas**: «ambos» da hoy el mismo resultado dos veces. El
+- [x] **La matriz es sintética y vale igual para los dos sistemas**: «ambos» da hoy el mismo resultado dos veces. El
       reporte puede juntarlos si son idénticos, pero dice que se corrió en los dos.
-- [ ] **«No medido» y producción**: el manifiesto dice que sin grado un CLI no se usa en producción y que adoptarlo es
+- [x] **«No medido» y producción**: el manifiesto dice que sin grado un CLI no se usa en producción y que adoptarlo es
       CDC. Aquí el reporte es análisis interno del laboratorio: nadie lo recibe y nada se aplica. Si un resultado llega
       a un cliente, eso ya es producción: grado + CDC.
-- [ ] **Una etiqueta de recepción y una con acción no pueden ser la misma**: `ingestar-gmail` cargaría el correo entero
+- [x] **Una etiqueta de recepción y una con acción no pueden ser la misma**: `ingestar-gmail` cargaría el correo entero
       en la base.
-- [ ] **«reglas» ya es un comando del Oráculo** (reglas de negocio). En el código esto se llama «acción por etiqueta».
+- [x] **«reglas» ya es un comando del Oráculo** (reglas de negocio). En el código esto se llama «acción por etiqueta».
 - [ ] **En la vista de conversación, Gmail puede poner la etiqueta a todos los mensajes del hilo**, y entonces cada
       respuesta (con el texto citado) se analiza aparte. Verificarlo al mapear la fase 4 y decidir si se agrupa por hilo.
-- [ ] **`--sanitize-content` quita el HTML**: un dump pegado como imagen en el cuerpo no se lee. Un ST22 descargado como
+      *Decidido en la fase 4: por mensaje. Sin verificar con el Gmail real (no se toca antes de la firma): fase 6.*
+- [x] **`--sanitize-content` quita el HTML**: un dump pegado como imagen en el cuerpo no se lee. Un ST22 descargado como
       `.txt` sí, porque `tipoDe` lo trata como CSV.
-- [ ] **`ss-triage` necesita su `dist` y el del grafo**: la prueba del Oráculo los construye o dice qué falta, y nunca
+- [x] **`ss-triage` necesita su `dist` y el del grafo**: la prueba del Oráculo los construye o dice qué falta, y nunca
       pasa en verde sin haberlos corrido.
-- [ ] **Node en modo strip-only** no admite «parameter properties» en los `.ts` del Oráculo (aprendizaje del stack).
-- [ ] **Un ID de Gmail se vuelve nombre de archivo**: se comprueba con `ID_GOOGLE` antes.
-- [ ] **`ORACULO_HOME` lo ignora git**: comprobar que cubre `reportes/`.
+- [x] **Node en modo strip-only** no admite «parameter properties» en los `.ts` del Oráculo (aprendizaje del stack).
+- [x] **Un ID de Gmail se vuelve nombre de archivo**: se comprueba con `ID_GOOGLE` antes.
+- [x] **`ORACULO_HOME` lo ignora git**: comprobar que cubre `reportes/`.
 
 ## Anti-Patrones
 
@@ -599,4 +602,5 @@ permita la decisión C.
 
 ---
 
-*PRP pendiente de aprobación. No se ha modificado código.*
+*PRP aprobado el 2026-11-16 y ejecutado hasta la fase 5 (propuestas sin firmar). La fase 6 espera la firma; la 7 es
+`npm run validate`, corrido después del último commit (su resultado va en el informe de cierre).*
