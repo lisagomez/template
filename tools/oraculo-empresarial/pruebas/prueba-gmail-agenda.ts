@@ -11,39 +11,18 @@
  *     configuración sobrevive a `limpiar`.
  */
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { AlmacenSqliteLocal } from '../src/almacen/sqlite-local.ts';
 import { ingestarCarpetaEmpresa } from '../src/ingesta/ingestar-carpeta.ts';
 import { consultarOraculo } from '../src/motores/oraculo.ts';
+import { instalaGog, llamadas, oraculo, raiz } from './_gog-falso.ts';
 
-const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const demo = (f: string) => join(raiz, 'demo-empresa', f);
 const RFC = 'T25260115ABC';
 
-const GOG_FALSO = `#!/usr/bin/env node
-import { appendFileSync, copyFileSync, readFileSync } from 'node:fs';
-const args = process.argv.slice(2);
-appendFileSync(process.env.GOG_FALSO_LOG, JSON.stringify(args) + '\\n');
-const f = JSON.parse(readFileSync(process.env.GOG_FALSO_DATOS, 'utf8'));
-const valor = (x) => { const i = args.indexOf(x); return i >= 0 ? args[i + 1] : undefined; };
-const sale = (o) => process.stdout.write(JSON.stringify(o));
-const [a, b] = args;
-if (a === 'gmail' && b === 'labels') sale(f.etiquetas);
-else if (a === 'gmail' && b === 'search') {
-  const paginas = f.busquedas[args[2]] ?? [[]];
-  const i = Number(valor('--page') ?? 0);
-  sale({ threads: paginas[i], nextPageToken: i + 1 < paginas.length ? String(i + 1) : '' });
-} else if (a === 'gmail' && b === 'thread') sale({ thread: f.hilos[args[3]], downloaded: [] });
-else if (a === 'gmail' && b === 'attachment') { copyFileSync(f.adjuntos[args[2] + ':' + args[3]], valor('--out')); sale({ path: valor('--out') }); }
-else if (a === 'calendar' && b === 'calendars') sale(f.calendarios);
-else if (a === 'calendar' && b === 'events') sale({ events: f.eventos[valor('--cal')] ?? [], nextPageToken: '' });
-else { process.stderr.write('comando no esperado: ' + args.join(' ')); process.exit(9); }
-`;
 
 function prepara(dir: string): Record<string, string> {
   const escribe = (n: string, t: string) => { const p = join(dir, n); writeFileSync(p, t); return p; };
@@ -83,19 +62,9 @@ function prepara(dir: string): Record<string, string> {
       ],
     },
   };
-  const binario = join(dir, 'gog-falso.mjs');
-  writeFileSync(binario, GOG_FALSO);
-  chmodSync(binario, 0o755);
-  writeFileSync(join(dir, 'datos.json'), JSON.stringify(datos));
-  return { GOG_BIN: binario, GOG_FALSO_DATOS: join(dir, 'datos.json'), GOG_FALSO_LOG: join(dir, 'llamadas.log'), ORACULO_HOME: join(dir, 'home'), ORACULO_DB_PATH: '', ORACULO_BLOBS_PATH: '', ORACULO_RFC_EMPRESA: '' };
+  return instalaGog(dir, datos);
 }
 
-function oraculo(env: Record<string, string>, ...args: string[]) {
-  const r = spawnSync(process.execPath, [join(raiz, 'src', 'cli.ts'), ...args], { cwd: raiz, encoding: 'utf8', env: { ...process.env, ...env } });
-  return { status: r.status, stdout: r.stdout, stderr: r.stderr, json: () => JSON.parse(r.stdout) as Record<string, unknown> };
-}
-const llamadas = (env: Record<string, string>) =>
-  existsSync(env.GOG_FALSO_LOG!) ? readFileSync(env.GOG_FALSO_LOG!, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as string[]) : [];
 const filas = (env: Record<string, string>, sql: string) => (oraculo(env, 'sql', sql).json() as { filas: Record<string, unknown>[] }).filas;
 
 test('ingestar-gmail carga solo lo etiquetado, como fuente externa, y solo lee', () => {

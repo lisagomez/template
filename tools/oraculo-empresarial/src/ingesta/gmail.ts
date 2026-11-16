@@ -24,7 +24,7 @@ export interface ReporteGmail {
   reporteIngesta: ReporteIngestaCarpeta;
 }
 
-const SOLO_LEE = ['--json', '--no-input', '--gmail-no-send'];
+export const SOLO_LEE = ['--json', '--no-input', '--gmail-no-send'];
 const HILOS_MAXIMOS = 500;
 const BYTES_MAXIMOS = 50 * 1024 * 1024;
 /** Un nombre de etiqueta: letras, números, espacio y `_ . & / -`. Sin comillas, paréntesis ni dos puntos, que en la
@@ -32,8 +32,9 @@ const BYTES_MAXIMOS = 50 * 1024 * 1024;
 const ETIQUETA = /^[\p{L}\p{N} _.&/-]{1,100}$/u;
 
 export interface Etiqueta { id: string; name: string }
-interface Adjunto { filename?: string; size?: number; attachmentIndex?: number }
-interface Mensaje { id: string; labelIds?: string[]; internalDate?: number; headers?: Record<string, string>; body?: string; attachments?: Adjunto[] }
+export interface AdjuntoGmail { filename?: string; size?: number; attachmentIndex?: number }
+export interface MensajeGmail { id: string; labelIds?: string[]; internalDate?: number | string; headers?: Record<string, string>; body?: string; attachments?: AdjuntoGmail[] }
+type Mensaje = MensajeGmail;
 
 /** Las etiquetas pedidas, tal como existen en Gmail (sin distinguir mayúsculas). Una que no existe es error. */
 export function etiquetasPedidas(gog: EjecutaGog, nombres: string[]): Etiqueta[] {
@@ -47,8 +48,9 @@ export function etiquetasPedidas(gog: EjecutaGog, nombres: string[]): Etiqueta[]
   });
 }
 
-function hilosCon(gog: EjecutaGog, etiqueta: Etiqueta): string[] {
-  const consulta = `label:${etiqueta.name.replace(/[\s/]+/g, '-')}`;
+/** Los hilos con esa etiqueta, hasta `HILOS_MAXIMOS`. `filtro` acota la búsqueda (`newer_than:90d`). */
+function hilosCon(gog: EjecutaGog, etiqueta: Etiqueta, filtro = ''): string[] {
+  const consulta = `label:${etiqueta.name.replace(/[\s/]+/g, '-')} ${filtro}`.trim();
   const ids: string[] = [];
   let pagina = '';
   do {
@@ -74,12 +76,40 @@ function textoDelCorreo(m: Mensaje, etiquetas: string[]): string {
   ].join('\n');
 }
 
+/** El día de un correo (`AAAA-MM-DD`), o `sin-fecha`. */
+export const fechaDe = (m: Mensaje): string => (m.internalDate && Number.isFinite(Number(m.internalDate)) ? new Date(Number(m.internalDate)).toISOString().slice(0, 10) : 'sin-fecha');
+
+/** Baja un adjunto de un correo a `ruta`, en solo lectura. */
+export function bajaAdjunto(gog: EjecutaGog, idCorreo: string, indice: number, ruta: string): void {
+  gog(['gmail', 'attachment', idCorreo, String(indice), '--use-indexed-attachment-ids', '--out', ruta, ...SOLO_LEE]);
+}
+
+/**
+ * Los correos con alguna de esas etiquetas, hilo por hilo y cada uno una vez. **La etiqueta es el consentimiento**: un
+ * correo sin ella no sale, aunque venga en un hilo que sí la tiene. Perezoso: quien para antes no baja los hilos que
+ * faltan.
+ */
+export function* correosEtiquetados(gog: EjecutaGog, etiquetas: Etiqueta[], omitidos: ReporteGmail['omitidos'], filtro = ''): Generator<{ mensaje: Mensaje; etiquetas: string[] }> {
+  const porId = new Map(etiquetas.map((e) => [e.id, e.name]));
+  const vistos = new Set<string>();
+  for (const hilo of new Set(etiquetas.flatMap((e) => hilosCon(gog, e, filtro)))) {
+    if (!ID_GOOGLE.test(hilo)) { omitidos.push({ nombre: hilo, motivo: 'ID de hilo no reconocido' }); continue; }
+    const r = JSON.parse(gog(['gmail', 'thread', 'get', hilo, '--sanitize-content', '--use-indexed-attachment-ids', ...SOLO_LEE])) as { thread?: { messages?: Mensaje[] } };
+    for (const m of r.thread?.messages ?? []) {
+      const suyas = (m.labelIds ?? []).filter((l) => porId.has(l)).map((l) => porId.get(l)!);
+      if (!suyas.length || vistos.has(m.id)) continue; // sin la etiqueta no entra, aunque venga en el hilo
+      if (!ID_GOOGLE.test(m.id)) { omitidos.push({ nombre: m.id, motivo: 'ID de correo no reconocido' }); continue; }
+      vistos.add(m.id);
+      yield { mensaje: m, etiquetas: suyas };
+    }
+  }
+}
+
 interface Cuenta { correos: number; adjuntos: number; omitidos: ReporteGmail['omitidos'] }
 
 /** Guarda el texto del correo y baja sus adjuntos, cada correo en su propia carpeta. */
 function guardarCorreo(gog: EjecutaGog, m: Mensaje, etiquetas: string[], destino: string, c: Cuenta): void {
-  const fecha = m.internalDate ? new Date(m.internalDate).toISOString().slice(0, 10) : 'sin-fecha';
-  const carpeta = join(destino, `${fecha}-${m.id}`);
+  const carpeta = join(destino, `${fechaDe(m)}-${m.id}`);
   mkdirSync(carpeta, { recursive: true });
   writeFileSync(join(carpeta, 'correo.md'), textoDelCorreo(m, etiquetas));
   c.correos++;
@@ -88,7 +118,7 @@ function guardarCorreo(gog: EjecutaGog, m: Mensaje, etiquetas: string[], destino
     if (!Number.isInteger(a.attachmentIndex)) { c.omitidos.push({ nombre, motivo: 'adjunto sin índice' }); continue; }
     if ((a.size ?? 0) > BYTES_MAXIMOS) { c.omitidos.push({ nombre, motivo: 'pesa más de 50 MB' }); continue; }
     if (nombre === 'correo.md') { c.omitidos.push({ nombre, motivo: 'se llama como el texto del correo' }); continue; }
-    gog(['gmail', 'attachment', m.id, String(a.attachmentIndex), '--use-indexed-attachment-ids', '--out', join(carpeta, nombre), ...SOLO_LEE]);
+    bajaAdjunto(gog, m.id, a.attachmentIndex!, join(carpeta, nombre));
     c.adjuntos++;
   }
 }
@@ -99,22 +129,9 @@ export function ingestarGmail(almacen: AlmacenSqliteLocal, nombres: string[], rf
   if (!rfcEmpresa) throw new Error('Cargar correo necesita el RFC de la empresa (argumento u ORACULO_RFC_EMPRESA): no se adivina de lo que llega de fuera.');
   if (!nombres.length) throw new Error('Indica al menos una etiqueta de Gmail.');
   const etiquetas = etiquetasPedidas(gog, nombres);
-  const porId = new Map(etiquetas.map((e) => [e.id, e.name]));
   return conCarpetaTemporal((temporal) => {
     const c: Cuenta = { correos: 0, adjuntos: 0, omitidos: [] };
-    const vistos = new Set<string>();
-    const hilos = new Set(etiquetas.flatMap((e) => hilosCon(gog, e)));
-    for (const hilo of hilos) {
-      if (!ID_GOOGLE.test(hilo)) { c.omitidos.push({ nombre: hilo, motivo: 'ID de hilo no reconocido' }); continue; }
-      const r = JSON.parse(gog(['gmail', 'thread', 'get', hilo, '--sanitize-content', '--use-indexed-attachment-ids', ...SOLO_LEE])) as { thread?: { messages?: Mensaje[] } };
-      for (const m of r.thread?.messages ?? []) {
-        const suyas = (m.labelIds ?? []).filter((l) => porId.has(l)).map((l) => porId.get(l)!);
-        if (!suyas.length || vistos.has(m.id)) continue; // sin la etiqueta no entra, aunque venga en el hilo
-        if (!ID_GOOGLE.test(m.id)) { c.omitidos.push({ nombre: m.id, motivo: 'ID de correo no reconocido' }); continue; }
-        vistos.add(m.id);
-        guardarCorreo(gog, m, suyas, temporal, c);
-      }
-    }
+    for (const { mensaje, etiquetas: suyas } of correosEtiquetados(gog, etiquetas, c.omitidos)) guardarCorreo(gog, mensaje, suyas, temporal, c);
     const etiquetaOrigen = (ruta: string) => `gmail://${relative(temporal, ruta).split(sep).join('/')}`.replace(/\/$/, '');
     const reporteIngesta = ingestarCarpetaEmpresa(almacen, temporal, rfcEmpresa, { etiquetaOrigen, fuenteExterna: true });
     return { etiquetas: etiquetas.map((e) => e.name), correos: c.correos, adjuntosBajados: c.adjuntos, omitidos: c.omitidos, reporteIngesta };

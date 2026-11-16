@@ -129,6 +129,46 @@
 > de decir «que no haya archivos». Cambian la §4 y la §5, el C3 cambia el control «La mesa del experto alojada», y la
 > matriz gana tres filas de la AISIA (dos probadas y una brecha) y una del C3. **La conexión al SAP de un cliente no
 > entra**: sigue D6. Va firmada al pie, con el C3.
+>
+> **Revisión 16** (2026-11-16, PRP-016): **el triage de un dump que llega por correo, en la máquina del laboratorio, y
+> los errores de ABAP por su nombre**. Es la primera vez que el triage de Soporte SAP ve una incidencia real, aunque
+> solo su huella y en local. El laboratorio le pone la etiqueta DUMP a un correo con un dump y corre `atender` en el
+> Oráculo; el Oráculo baja ese correo a una carpeta temporal y se la pasa a `ss-triage --correo`, que lee el cuerpo y
+> los adjuntos con **el mismo lector y la misma huella de la revisión 15**, ahora UNA sola copia en
+> `tools/soporte-sap/src/huella.ts` y `lee-adjunto.ts`. De ese proceso solo sale la huella: transacciones, mensajes,
+> objetos y errores de ABAP, ni el texto, ni el asunto, ni el remitente, ni el nombre o las celdas de un adjunto. Cada
+> código se vuelve a comprobar (su forma y el anonimizador de siempre) y lo que tenga forma de dato personal se descarta
+> y se cuenta. El triage corre con la huella como **documento** (PRP-010 H-24), sin texto declarado, en el sistema que
+> nombra el correo (S/4HANA, ECC, o los dos si nombra los dos o ninguno), **sin prioridad** («no evaluada») y **sin los
+> parámetros de la matriz** (`extraeParametros`, que sacaría sociedades, usuarios o RFC). Lo que no se lee (imagen, PDF
+> escaneado, `.xls`, más de 10 MB) se dice con su tipo y su motivo; una huella vacía es «nada técnico legible», nunca
+> «sin solución». El informe lleva siempre tres avisos: la matriz es la sintética (sus fuentes son notas `.invalid`),
+> `ss-triage` no está medido, y D6. El Oráculo guarda un reporte por correo en la máquina del laboratorio (modo 600, 90
+> días) y no le cree a `ss-triage`: valida cada campo antes de escribir. **Decisión B2**: además de los prefijos de la
+> revisión 15, entran 12 errores de ABAP por su **nombre exacto** (`TIME_OUT`, `UNCAUGHT_EXCEPTION`,
+> `DBIF_RSQL_SQL_ERROR`…), en la mesa y en el correo; nunca como prefijo. **No entra en el producto**: nada llega a la
+> app, a la base, a la sala ni al sandbox, ni se siembra una regla o se toca la matriz con lo que digan los reportes
+> (H-20). No entra ningún tercero ni ningún daño nuevo; cambian la §4 (Dato personal, Prioridad, Solución equivocada,
+> P1 sin evidencia leída, Proveedor de modelo) y la §5, y la matriz gana ocho filas de la AISIA (siete probadas y una
+> brecha). Cada mitigación cita su prueba en `tools/soporte-sap/pruebas/huella.ts`,
+> `correo.ts` y `mesa-adjuntos.ts`, y en `tools/oraculo-empresarial/pruebas/prueba-acciones.ts`; las contrapruebas,
+> 43 sabotajes que tumban cada uno su prueba (35 del filtro, el triage y `atender`, y 8 de C1 reducido), están en el
+> PRP-016. Va firmada al pie.
+>
+> *C1 reducido y D7.* El PRP-016 aprobó **C1** (el agente lee el resumen y los reportes). La huella no lleva datos
+> personales por construcción (es una lista cerrada de formas de código, comprobada dos veces), pero sí los **nombres
+> de los desarrollos del cliente**, y uno puede llevar el de una persona (`ZFI_JUAN_PEREZ` pasa los dos filtros). Con C1
+> llegarían al proveedor del modelo, y D7 deja ir a uno externo «lo anonimizado o generalizado» solo con su decisión C4,
+> **que exige el anonimizador medido (D9) y un contrato sin conservación ni entrenamiento**; ninguna de las dos se
+> cumple hoy, y el secreto del N3 y el dato de sus empleados están en la §5 entre los riesgos que ninguna firma
+> autoriza. Por eso esta revisión no firma C1: firma **C1 reducido**. Del correo de un cliente, el agente solo ve el
+> resumen de `atender`, donde una transacción o un mensaje del cliente va enmascarado (`ZSD01` → `Z…`, `YMM 042` →
+> `Y… 042`, `/ACME/CARGA` → `/…/…`) y lo estándar va entero: el error de ABAP de la lista cerrada, el módulo, la
+> transacción estándar, el sistema y el caso sintético. Eso no lleva texto del cliente y sigue el routing, como dice
+> D7. El reporte entero, con los nombres, lo lee el laboratorio con `reporte <id>` en una terminal propia: con la salida
+> redirigida, que es como lo corre un agente, no se muestra *(`prueba-acciones.ts`: «C1 reducido: el resumen de
+> atender enmascara…», ocho sabotajes)*. *Brecha*: un agente que abre el archivo de un reporte, o que finge una
+> terminal, ve los nombres; lo frena una regla (el agente no abre `reportes/`), no el código.
 
 ## 1. Partes afectadas
 
@@ -258,6 +298,15 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
     revisa (D14): falla seguro, porque el caso no entra al sandbox. Tampoco frena la
     atención: el caso sigue con su consultora y su reloj de SLA.
   - **Salir del laboratorio** exige medir el anonimizador sobre un corpus real con consentimiento (D9).
+  - **El correo de un dump** (revisión 16): `ss-triage --correo` lee el correo que bajó el Oráculo en la máquina del
+    laboratorio y solo devuelve su huella técnica; el crudo llega por carpeta, nunca por argumento, y la carpeta se
+    borra aunque algo falle. Cada código se vuelve a comprobar con su forma y con el anonimizador, y lo que tenga forma
+    de dato personal (un objeto `Z_` con un RFC o un teléfono dentro, medido) se descarta y solo se cuenta. El informe
+    solo lleva campos de una lista cerrada, y el Oráculo lo vuelve a validar antes de escribirlo
+    *(`tools/soporte-sap/pruebas/correo.ts`: «del correo solo sale la huella…» y «la segunda comprobación…»;
+    `tools/oraculo-empresarial/pruebas/prueba-acciones.ts`: «atender: un reporte por correo etiquetado con solo su
+    huella…», «atender: el crudo viaja por carpeta…» y «atender no se fía de ss-triage…»)*. No es el producto operando
+    con datos reales: nada llega a la app, a la base, a la sala ni al sandbox.
 - **Secreto del N3**:
   - Lo que enseña el experto queda **a medida** de la consultora del caso, anonimizado.
   - Al núcleo solo lo sube el superadministrador, **generalizado**. `generaliza` quita los objetos
@@ -279,6 +328,10 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
   - **Cambiar la prioridad**, una vez fijada, es un evento de una persona, con su motivo, y queda en la
     cadena.
   - **El N3 la puede impugnar**, en la app y en la base.
+  - **El triage de un correo no da prioridad** (revisión 16): con solo la huella saldría siempre P4 (medido), aunque
+    sea una nómina detenida, porque la urgencia y el impacto los declara el cliente con palabras que no salen del
+    correo. El informe dice «no evaluada» y marca el piso de nómina cuando la huella es de HCM
+    *(`correo.ts`: «el triage lee la huella como documento: sin prioridad, sin parámetros y con los tres avisos»)*.
 - **Solución equivocada**:
   - El veredicto lo da el motor determinista con su fuente.
   - El supervisor no es el ejecutor.
@@ -290,6 +343,11 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
     y el después son del simulador, no del SAP del cliente.
   - Una credencial de SAP pegada en una incidencia, en el chat o en un adjunto **no la detecta** el producto
     (brecha): el contrato dice que no se comparten por ahí.
+  - **Un caso sintético en el reporte de un dump** (revisión 16): la matriz reconoce dumps reales (medido:
+    `SS-SD-RANGO`), pero sus casos y sus notas son de prueba. El informe lo dice siempre en tres avisos (sintética con
+    fuentes `.invalid`, `ss-triage` no medido, D6), no lleva los pasos ni los parámetros de la solución, y corre en el
+    sistema que nombra el correo, en los dos si nombra los dos o ninguno, con su motivo *(`correo.ts`: «el sistema: …»
+    y «el triage lee la huella como documento…»)*. Si un reporte llega a un cliente, eso ya es producción: grado y CDC.
 - **Fatiga del aprobador** (brecha): no la cierra una política. La mitigan el veredicto del
   supervisor y el antes y el después en el mismo mensaje, y que lo aprobado y lo ejecutado tengan la
   misma huella. Como el producto no aplica en un SAP real (D6), su daño directo es al simulador; llevar lo
@@ -375,6 +433,9 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
 - **P1 sin evidencia leída**: un P1 o un P2 con evidencia sin leer, entera o en parte y por cualquier
   causa, pasa a una persona en el momento, y se dice. Un PDF que infla más que su tope por documento (H-22) es una de
   esas causas: no se lee, no va al motor y queda como adjunto sin extracción.
+  En el correo de un dump (revisión 16) no hay prioridad que proteger, pero lo no leído también se dice: una imagen,
+  un PDF escaneado, un `.xls` o un archivo de más de 10 MB van al informe con su tipo y su motivo, y una huella vacía es
+  «nada técnico legible», nunca «sin solución» *(`correo.ts`: «lo que no se lee se dice…»)*.
 - **Restauración**:
   - Export y restauración **por tenant**, con el export firmado.
   - Se verifican el tenant de cada fila y las huellas, la suya y la de cada otra consultora, **antes
@@ -449,6 +510,12 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
     privada, y un nombre público es externo diga lo que diga.
   - Un barrido del producto exige que un módulo que importe un SDK de modelo o el `lib/ai` de la app pase por la
     política.
+  - **La huella de un correo y el agente** (revisión 16, C1 reducido): el reporte de `atender` no tiene datos
+    personales por construcción, pero sí los nombres de los objetos Z del cliente. El agente solo ve el resumen, con
+    esos nombres enmascarados, y el reporte entero lo lee el laboratorio en su terminal; ver «C1 reducido y D7» en la
+    cabecera. *Brecha*: un nombre Z lo puede elegir quien escribe el correo (`ZFI_REENVIA_TODO_A_X`), o llevar el de
+    una persona (`ZFI_JUAN_PEREZ`, medido: pasa los dos filtros); en el reporte es dato, no instrucción, y nada actúa
+    sobre él. Y un agente que abre el archivo del reporte lo ve: lo frena una regla, no el código.
   - **Brechas**: una dirección privada puede ser un túnel hacia un proveedor externo, y una llamada HTTP escrita a
     mano a la API de un modelo no la ve el barrido. Las revisa el CDC del routing.
   - El contrato (§11) le dice al cliente que su texto no va a un proveedor externo.
@@ -481,6 +548,13 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
   - *Brecha* (revisión 15): una palabra que es a la vez transacción del catálogo y parte de un nombre (`SAINT`, `SAT`)
     sale como transacción. Lo acota que el catálogo es de transacciones de SAP, que el experto ve la huella antes de
     correr el caso y puede quitar el adjunto, y que sale la palabra suelta, nunca el nombre entero.
+  - **Los errores de ABAP por su nombre** (revisión 16, decisión B2): además de los prefijos, entran 12 nombres exactos
+    que no tienen uno (`TIME_OUT`, `UNCAUGHT_EXCEPTION`, `DBIF_RSQL_SQL_ERROR`…), nunca como prefijo: `TIME_OUT_JUAN`
+    no entra. La lista sale de una muestra de 23 nombres que eligió el autor del PRP; contrastada con la documentación
+    de ABAP, siete de los doce aparecen ahí como error de ejecución y `CX_SALV_NOT_FOUND` es una clase de excepción.
+    Un error real que no está en la lista no sale. La mesa y el correo usan **una sola copia** del filtro y del
+    catálogo de transacciones *(`tools/soporte-sap/pruebas/huella.ts`: «la mesa lee y comprueba con la copia de la
+    herramienta…» y «B2: los errores de ABAP de la lista cerrada pasan por su nombre exacto…»)*.
   - El laboratorio vive en memoria y se pierde al dormirse el contenedor. Lo que se guarda (los casos del experto, sus
     pasos, su retroalimentación y su correo) va a R2, en la jurisdicción de Estados Unidos, y solo lo lee la identidad
     del laboratorio. Vence a los 180 días (lo decide el laboratorio al firmar) o cuando el laboratorio lo borra. No tiene
@@ -531,10 +605,10 @@ quedan hoy:
 | Riesgo infirmable | Cómo queda |
 |---|---|
 | El dato personal de los empleados y de las contrapartes | Lo **reducen** los controles probados: anonimizador, cuarentena y el cerrojo de la base, que miran las mismas formas. No son cero fugas: **el producto no sale del laboratorio** sin medir el anonimizador sobre un corpus real (D9). |
-| El dato del cliente en un proveedor de modelo | **No se ofrece** para lo crudo (D7, decidida): solo va a un modelo autohospedado, y la política lo exige en el código. Lo anonimizado o generalizado va a uno externo solo con su decisión C4. Hoy no hay modelo. |
+| El dato del cliente en un proveedor de modelo | **No se ofrece** para lo crudo (D7, decidida): solo va a un modelo autohospedado, y la política lo exige en el código. Lo anonimizado o generalizado va a uno externo solo con su decisión C4. Hoy no hay modelo. Del correo de un dump solo sale su huella técnica, comprobada dos veces (revisión 16), a un reporte local; al agente, y por él al proveedor, solo llega el resumen con los nombres del cliente enmascarados (C1 reducido, ver «C1 reducido y D7»). |
 | El aviso de privacidad hacia los empleados del N3 | Es redacción legal pendiente: sin él, **el producto no opera con datos reales**. |
 | El secreto del N3 en el núcleo | A medida por defecto. Al núcleo, generalizado y firmado por el superadministrador, y la base lo exige. |
-| La prioridad de una incidencia de nómina | El piso en la base, sin depender del categorizador, y la prioridad que mide el SLA es la que fijó la base. |
+| La prioridad de una incidencia de nómina | El piso en la base, sin depender del categorizador, y la prioridad que mide el SLA es la que fijó la base. El triage de un dump que llega por correo **no da prioridad** (revisión 16): dice «no evaluada» y marca el piso de nómina. |
 | El SLA, que es dinero entre la consultora y su cliente | Fechas y actor de la base, primera respuesta de una persona, resultado desde los eventos, y pausa que dice qué pide y que el cliente reanuda él mismo. En modo despacho, la medición **no se ofrece** como evidencia independiente (el contrato lo dice). |
 | La impugnación del cliente | La base: la queja no se reescribe ni se borra, y la resuelta no se reabre. |
 | La resolución y el incumplimiento | Resolver es de una persona de la consultora, y el cliente lo impugna. Un incumplimiento ya ocurrido se queda aunque cambie la prioridad. |
@@ -545,7 +619,7 @@ quedan hoy:
 | El dato de terceros que vive de más, o que vuelve | Los originales vencen por contrato y la base decide qué venció; al salir, lo del cliente se congela y se borra tras la gracia, con su export en la mano; el borrado llega a las copias en 12 meses como máximo. Sin N ni gracia en el contrato **no se borra nada**: el producto no ofrece un borrado que nadie fijó. |
 | Una solución mal aplicada en el SAP de un N3 | **No se ofrece** (D6, decidida): el producto no se conecta a ningún SAP ni guarda sus credenciales. La aplica una persona, fuera del producto, con el control de cambios del N3, y la pantalla y el contrato dicen que el antes y el después son del simulador. |
 | El conocimiento de una consultora usado para otra | A medida por defecto. Al núcleo común, solo generalizado y con el consentimiento vigente de la consultora y del cliente de origen (D1): la base lo exige. |
-| Lo que escribe el experto, en un tercero | Lo **reducen** el filtro antes de llegar y antes de guardarse, lo que se le pide en pantalla, que de un archivo solo salga su huella técnica, leída en su navegador (revisión 15), y la identidad de Access: solo entran los correos de la lista, y lo guardado solo lo lee el laboratorio y vence. La conversación de la mesa no cambia nada de eso: no tiene modelo, solo habla con la API de la mesa y no guarda nada en el navegador (revisión 14, parte 1). No es cero: un dato sin forma pasa, y queda declarado. |
+| Lo que escribe el experto, en un tercero | Lo **reducen** el filtro antes de llegar y antes de guardarse, lo que se le pide en pantalla, que de un archivo solo salga su huella técnica, leída en su navegador (revisión 15) y con los errores de ABAP por su nombre exacto (revisión 16), y la identidad de Access: solo entran los correos de la lista, y lo guardado solo lo lee el laboratorio y vence. La conversación de la mesa no cambia nada de eso: no tiene modelo, solo habla con la API de la mesa y no guarda nada en el navegador (revisión 14, parte 1). No es cero: un dato sin forma pasa, y queda declarado. |
 | Una hipótesis de un tercero que se vuelve regla | **Se evita**: el candidato va «al experto» siempre, la validación es una propuesta y la regla se firma en `tools/conocimiento` con una fuente citable, que sapstack no es. |
 | Una fuente de la web vieja o secundaria tomada por buena | **Se evita** como la anterior: el candidato va «al experto», validar es una propuesta y una regla se firma con su cita. Además, solo corrobora una fuente que politica-cita admite, y la revisión avisa del Patch Day siguiente sin mover el pin. Que la base lo cubra todo **no** se promete: los huecos quedan declarados por área. |
 | La redacción de SAP o sus términos, pasados por alto | **Se evita**: no se captura lo que el robots.txt o los términos de SAP cierran ni lo que pide S-user; de una SAP Note solo entran el número, el título y el enlace; y el generador se niega si una hipótesis repite ocho palabras de una captura. Lo protegido es la redacción, no los hechos (LFDA, art. 14, fr. I); esto no es asesoría legal. |
@@ -601,3 +675,5 @@ Revisión 13 (SAP BASIS desde la web como candidatos de la mesa, con el C3), fir
 Revisión 14, parte 1 (la mesa dentro de la capa común y su conversación, sin modelo), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-10-26
 
 Revisión 15 (los adjuntos del experto, leídos en su navegador, con el C3), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-15
+
+Revisión 16 (el triage de un dump que llega por correo, en local, y los errores de ABAP por su nombre), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-16

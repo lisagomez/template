@@ -3,7 +3,7 @@
   "producto": "soporte-sap",
   "clis": [
     { "nombre": "ss-reuso", "archivo": "ss-reuso.mjs", "que": "cuenta el reuso desde la matriz dominio × capa del SDD; --escribe reescribe el bloque del SDD", "readOnly": false, "dryRunPorDefecto": true, "grado": "no medido" },
-    { "nombre": "ss-triage", "archivo": "ss-triage.mjs", "que": "categoriza una incidencia y consulta la matriz sobre el grafo", "readOnly": true, "dryRunPorDefecto": false, "grado": "no medido" },
+    { "nombre": "ss-triage", "archivo": "ss-triage.mjs", "que": "categoriza una incidencia y consulta la matriz sobre el grafo; --correo lee un correo bajado por el Oráculo (carpeta, nunca argumento) y solo devuelve su huella técnica y el triage, sin prioridad ni parámetros", "readOnly": true, "dryRunPorDefecto": false, "grado": "no medido" },
     { "nombre": "ss-simulador", "archivo": "ss-simulador.mjs", "que": "estado, simulación y ejecución contra el SAP simulado; ejecutar exige la aprobación de la sala", "readOnly": false, "dryRunPorDefecto": true, "grado": "no medido" },
     { "nombre": "ss-mapea", "archivo": "ss-mapea.mjs", "que": "propone el mapeo de un exporte de tickets y muestra la cuenta", "readOnly": true, "dryRunPorDefecto": false, "grado": "no medido" },
     { "nombre": "ss-cadena", "archivo": "ss-cadena.mjs", "que": "verifica la cadena sha256 de eventos de una incidencia", "readOnly": true, "dryRunPorDefecto": false, "grado": "no medido" },

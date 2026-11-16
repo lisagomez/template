@@ -18,6 +18,13 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
 - **Carga un calendario de vencimientos** (`ingestar-agenda`) como tabla (`tabla_agenda_<calendario>`: fecha de
   inicio y fin, título y descripción; sin invitados ni lugar) y **cruza cada factura en PPD** con sus eventos: «posible
   vencimiento en la agenda el …» si un evento nombra su folio, UUID, RFC o la contraparte, o «sin vencimiento».
+- **Atiende un dump de SAP que llega por correo** (`atender`, 1.3.0). Una etiqueta de Gmail puede tener una **acción**
+  de un catálogo cerrado (`configurar accion "DUMP" triage-sap`). Al correr `atender`, el Oráculo baja cada correo con
+  esa etiqueta a una carpeta temporal, se la pasa a `ss-triage --correo` de `tools/soporte-sap` y guarda un **reporte
+  local** por correo: la huella técnica del cuerpo y de los adjuntos (transacciones, mensajes, objetos y errores de
+  ABAP), lo que no se pudo leer con su tipo y su motivo, el sistema que nombra el correo (S/4HANA, ECC o los dos) y lo
+  que dice el triage de Soporte SAP en cada uno. Ni el texto del correo, ni su remitente, ni su asunto, ni el nombre o
+  las celdas de un adjunto salen del proceso que los lee.
 - **Da la radiografía del negocio**: ingresos, egresos y balance neto de los CFDI, las reglas extraídas de las políticas y la
   integridad de su cadena de eventos (SHA-256).
 - **Responde una pregunta** con un motor determinista que cruza reglas, finanzas, SQL y búsqueda de texto (FTS5): por
@@ -43,6 +50,15 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   se carga ni se copia. El cruce PPD y agenda es una coincidencia de texto: dice «posible».
 - **No lee de Drive** presentaciones, formularios ni dibujos de Google, ni archivos de más de 50 MB: los lista como
   omitidos, con su motivo.
+- **No carga en la base un correo con acción**: `preguntar` y `buscar` no lo ven. Una etiqueta es de recepción o tiene
+  acción, nunca las dos (`configurar` lo rechaza en las dos direcciones, e `ingestar-gmail` no carga una con acción).
+- **No le da prioridad a un dump**: la urgencia y el impacto los declara el cliente con palabras que no salen del
+  correo, así que el reporte dice «no evaluada» (sí marca el piso de nómina si la huella es de HCM). La matriz del
+  triage es la **sintética** del laboratorio: un caso en el reporte quiere decir que el dump se parece a uno de prueba, y
+  nadie aplica nada en un SAP desde aquí (D6).
+- **No atiende solo**: `atender` corre cuando el laboratorio lo pide, no con un cron ni con avisos de Gmail. No lee
+  imágenes ni PDF escaneados (sin OCR), ni un `.xls` viejo: los dice. Una huella vacía es «nada técnico legible», nunca
+  «sin solución».
 - **No da veredicto sin datos**: con la base vacía lo dice (`VACIA_PENDIENTE_INGESTA`) y no responde con suposiciones.
 - No se probó con datos reales: lo probado es la demo y el corpus sintético.
 
@@ -55,6 +71,9 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
 - **Quien lleva lo fiscal**, cuando revisa proveedores: si alguno está en la lista 69-B del SAT, cuánto se le compró y qué
   facturas de gasto rompen la política de efectivo.
 - **Quien opera almacén o cadena de frío**: qué lotes están en cuarentena y por qué, o qué pasó en una cámara en un mes.
+- **Quien da soporte SAP**: etiqueta DUMP el correo con el dump de un cliente y corre `atender`; el reporte le dice de
+  qué transacción, mensaje y objeto se trata, para qué sistema y si se parece a un caso de la matriz, sin abrir el
+  correo en otro lado.
 - **Un agente de IA** con el MCP registrado (tras su CDC): responde con las herramientas `oraculo_*` en lugar de inventar.
 
 ## Requerimientos de infraestructura
@@ -62,7 +81,9 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
 - **Runtime**: Node `>=22.18` (usa `node:sqlite`, experimental en Node 22, y corre TypeScript sin compilar).
 - **Dependencias del sistema**: ninguna obligatoria. `pdftotext` (poppler) para leer PDF; sin él, un PDF no se lee.
   `gog` (probado con la v0.48.0, conectado a la cuenta con permiso de lectura en Drive, Gmail y Calendar) solo para
-  `ingestar-drive`, `ingestar-gmail` e `ingestar-agenda`.
+  `ingestar-drive`, `ingestar-gmail`, `ingestar-agenda` y `atender`. `atender` necesita además `tools/soporte-sap`,
+  `tools/grafo-conocimiento` y `tools/extractor-documental` del repo, construidas (`npm run prepara:gate` en la raíz):
+  si faltan, lo dice y no guarda nada.
 - **CPU, GPU y memoria**: sin GPU. Medido el 2026-11-15 en la máquina del laboratorio (WSL2): ingerir el corpus sintético
   de 1 000 documentos tardó 6.061 s (real). Memoria: no medido.
 - **Servicios externos**: ninguno en modo `local`. Con `ingestar-drive`, `ingestar-gmail` e `ingestar-agenda`, las APIs de Drive, Gmail y
@@ -72,16 +93,26 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   `ORACULO_RFC_EMPRESA`; y para el modo nube, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_D1_DATABASE_ID` y
   `CLOUDFLARE_R2_BUCKET`. Para Drive, las de `gog`: `GOG_BIN` (su ruta, si no está en el PATH), `GOG_ACCOUNT` y, con su
   llavero de archivo, `GOG_KEYRING_PASSWORD`; el Oráculo no las lee ni las imprime, se las pasa a `gog`.
+  `ORACULO_SS_TRIAGE`, la ruta de `ss-triage` si no es la del repo; corre con un entorno de solo `PATH`.
 - **Almacenamiento**: una base SQLite y una bóveda de archivos en `ORACULO_HOME` (por defecto `.oraculo/` dentro de esta
   carpeta, ignorada por git). `node src/cli.ts limpiar` borra la base, compactándola para que lo borrado no quede
-  en el archivo, y las copias de los documentos; la carpeta original de la empresa no se toca.
+  en el archivo, y las copias de los documentos; la carpeta original de la empresa no se toca. Los reportes de
+  `atender` van en `reportes/<acción>/` junto a la base (carpeta 700, archivos 600), duran 90 días (`atender` borra los
+  vencidos al empezar) y `limpiar` los borra todos. **No se respaldan**: no están en ningún inventario de respaldo.
 - **Salida del perímetro (C4)**: en modo `local`, nada sale de la máquina. Las cargas de Google traen a la máquina datos
   de la cuenta de la empresa (con Gmail, también de quien le escribe); a Google solo van las peticiones de lectura.
   Con los datos reales del laboratorio, en su máquina y en modo `local`, lo autoriza la AISIA firmada el 2026-11-16
   (`.claude/gobernanza/AISIA-oraculo-empresarial.md`, retención de 90 días). Con datos de otra empresa, no: es otra
-  revisión. En modo `cloudflare` (y con `oraculo_sincronizar_cloudflare`), los datos de la empresa van a Cloudflare:
-  con datos reales eso incluye nómina, contratos y RFC de terceros, y **no tiene decisión C4 ni AISIA**. Hasta
-  tenerlas, solo datos sintéticos.
+  revisión. `atender` no saca nada de la máquina (ni `ss-triage` ni el triage llaman a un servicio), pero lo que trae
+  son correos de **clientes del laboratorio** con datos de otra empresa: con correos reales necesita la **v2 de la
+  AISIA**, y la revisión 16 de la de Soporte SAP. Lo que el agente lee va al proveedor del modelo, así que el resumen
+  de `atender` enmascara los nombres del cliente (`Z…`, `Y…`, `/…/…`) y el reporte entero, que los lleva, solo lo
+  enseña `reporte <id>` en una terminal (C1 reducido). Es una regla, no un cerrojo: un agente que abre el archivo, lo ve.
+  Estado de la v2: firmada el 2026-11-16 (`.claude/gobernanza/AISIA-oraculo-empresarial.md`).
+  `atender` puede correr con los correos reales que el laboratorio etiquete, en su máquina.
+  En modo `cloudflare` (y con `oraculo_sincronizar_cloudflare`), los datos de la empresa van a Cloudflare: con datos
+  reales eso incluye nómina, contratos y RFC de terceros, y **no tiene decisión C4 ni AISIA**. Hasta tenerlas, solo
+  datos sintéticos.
 
 ## Uso
 
@@ -99,7 +130,11 @@ node src/cli.ts ingestar-agenda 2026-01-01 2026-12-31                     # el c
 node src/cli.ts preguntar "¿Qué proveedores están en la lista 69-B?"
 node src/cli.ts sql "SELECT sku, lote_id, estado_lote FROM tabla_inventario_lotes_gs1 WHERE estado_lote != 'DISPONIBLE'"
 node src/cli.ts reglas
-node src/cli.ts limpiar                        # borra la base y las copias de los documentos
+node src/cli.ts configurar accion "DUMP" triage-sap                       # una vez: la etiqueta DUMP tiene acción
+node src/cli.ts atender                                                    # un reporte local por correo con DUMP
+node src/cli.ts atender "DUMP" --rehacer                                   # solo esa etiqueta, y vuelve a analizar
+node src/cli.ts reporte 18c2f0a1b2c3d4e5         # el reporte entero de un correo: solo en tu terminal, no en un agente
+node src/cli.ts limpiar                        # borra la base, las copias de los documentos y los reportes
 ```
 
 ### Conectar la cuenta de Google de la empresa
@@ -123,6 +158,24 @@ no crea filtros ni etiquetas (no tiene permiso de ajustes, a propósito). En Gma
 
 Un filtro amplio (todo adjunto XML) deja entrar lo que mande cualquiera. Por eso lo que llega por correo es fuente
 externa. La configuración vive en `configuracion.json` junto a la base, modo 600, y `limpiar` no la toca.
+
+### Las acciones por etiqueta: DUMP y el triage de Soporte SAP
+
+1. **En Gmail**, crear la etiqueta DUMP (y, si se quiere, un filtro que la ponga, como arriba).
+2. **Decírselo al Oráculo, una vez**: `node src/cli.ts configurar accion "DUMP" triage-sap`. Se comprueba que la
+   etiqueta existe y no lleva operadores; la acción tiene que ser del catálogo (hoy, solo `triage-sap`), y una
+   etiqueta de recepción no puede tener acción.
+3. **Poner la etiqueta** a un correo con un dump y correr `node src/cli.ts atender`. Por pantalla, una línea por
+   correo: el ID de Gmail, la fecha, los sistemas, el módulo, la transacción, el mensaje, el caso de la matriz (o «sin
+   caso», o «nada técnico legible»), lo que no se leyó y la ruta del reporte. Una transacción o un mensaje del cliente
+   sale enmascarado (`ZSD01` → `Z…`, `YMM 042` → `Y… 042`, `/ACME/CARGA` → `/…/…`); lo estándar, entero.
+4. **Leer el reporte entero**, con esos nombres, en una terminal propia: `node src/cli.ts reporte <id>`. Con la salida
+   redirigida (un agente, una tubería) no se muestra, porque lo que lee un agente va al proveedor del modelo (C1
+   reducido, PRP-016).
+
+Cada corrida analiza hasta 25 correos (dice `quedan: true` si faltaron), salta los que ya tienen reporte (salvo con
+`--rehacer`) y no analiza los de más de 90 días. La etiqueta se pone por mensaje: si se etiqueta una conversación
+entera, cada respuesta con el dump citado sale en su propio reporte.
 
 Por MCP (stdio): `node src/cli.ts mcp`. Herramientas: `oraculo_ingestar_carpeta`, `oraculo_preguntar`,
 `oraculo_radiografia`, `oraculo_sql`, `oraculo_reglas`, `oraculo_proponer_cambio`, `oraculo_confirmar_freno` y
@@ -154,7 +207,16 @@ en un hilo etiquetado, un correo con una «regla», una lista 69-B, un perfil co
 operadores de búsqueda, invitados y lugar en un evento; y el cruce PPD y agenda con coincidencia y sin ella. Su
 contraprueba (2026-11-16): doce sabotajes, uno por protección, y cada uno tumba al menos una prueba. Y `configurar`
 (misma prueba): etiquetas y calendario comprobados en Google, el RFC, el modo 600, las cargas sin argumentos y que
-`limpiar` no borre la configuración; cuatro sabotajes más, y cada uno la tumba.
+`limpiar` no borre la configuración; cuatro sabotajes más, y cada uno la tumba. Y las acciones por etiqueta
+(`prueba-acciones.ts`, 1.3.0): `configurar accion` contra el catálogo y en las dos direcciones del solape, y `atender`
+de punta a punta con el `ss-triage` real y un `gog` falso, con un nombre, un correo, un RFC, una CURP, un usuario de
+SAP, una razón social, una sociedad, un número de documento y valores de un dump sembrados en el asunto, el remitente,
+el cuerpo, el nombre de un adjunto y sus celdas: ninguno sale por pantalla, al reporte ni a la base. También que solo
+lee de Gmail, que el crudo va por carpeta y no por argumento, la temporal borrada tras un fallo, la segunda corrida
+sin trabajo, el tope, la caducidad, `limpiar` y que no se fía de la salida de `ss-triage`. Su contraprueba
+(2026-11-16): veintiún sabotajes, y cada uno tumba al menos una prueba. Y C1 reducido (misma prueba): el resumen
+enmascara los nombres Z, Y y de espacio de nombres y deja entero lo estándar, el reporte los guarda y `reporte` no los
+enseña con la salida redirigida; ocho sabotajes más, y cada uno la tumba.
 
 ## Futuro
 
@@ -163,6 +225,12 @@ y suscripciones. Es una propuesta, sin construir.
 
 ## Cambios
 
+- **1.3.0** (2026-11-16): acciones por etiqueta de Gmail (PRP-016). `configurar accion "<etiqueta>" triage-sap` y
+  `atender [etiqueta] [--rehacer]`, que deja un reporte local por correo con la huella técnica y el triage de Soporte
+  SAP (`ss-triage --correo`); `limpiar` borra también los reportes; `ingestar-gmail` rechaza una etiqueta con acción.
+  El resumen enmascara los nombres del cliente y `reporte <id>` enseña el reporte entero solo en una terminal.
+  De `src/ingesta/gmail.ts` salen `correosEtiquetados`, `bajaAdjunto` y `fechaDe`. Con correos reales, solo tras la
+  firma de la v2 de la AISIA. Prueba nueva: `prueba-acciones.ts` (el `gog` falso pasa a `pruebas/_gog-falso.ts`).
 - **1.2.0** (2026-11-16): `ingestar-gmail` (los correos con las etiquetas que elijas, texto y adjuntos) e
   `ingestar-agenda` (un calendario como tabla), como fuente externa; el motor cruza las facturas en PPD con la agenda.
   `ingestarCarpetaEmpresa` recibe sus opciones en un objeto (`etiquetaOrigen`, `fuenteExterna`). `configurar` guarda el

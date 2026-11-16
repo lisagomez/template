@@ -26,6 +26,12 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
   donde cada punto cita su dato y un modelo de pricing por tier con el costo medido.
 - **Onboarding de datos.** Mapea los exportes de la herramienta de tickets anterior al esquema
   contextual, limpia y enriquece con procedencia; entrada = limpias + revisión + descartadas.
+- **El triage de un dump que llega por correo** (PRP-016, en local). `ss-triage --correo <carpeta>` lee
+  el correo que bajó el Oráculo (su texto y sus adjuntos: CSV o `.txt`, Excel .xlsx y PDF con texto) y
+  solo devuelve su **huella técnica** (transacciones, mensajes, objetos y errores de ABAP, la misma de la
+  mesa del experto), lo que no leyó con su tipo y su motivo, y el triage en el sistema que nombra el
+  correo (S/4HANA, ECC o los dos), sin prioridad ni parámetros y con tres avisos: matriz sintética, CLI no
+  medido y D6. Lo pide el Oráculo con `atender`; el crudo llega por carpeta, nunca por argumento.
 
 ### Qué no hace
 
@@ -38,6 +44,9 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
 - No promete disponibilidad ni RPO/RTO antes de GATE 3.
 - No llama a un modelo: el triage y el chat son deterministas; con modelo, el dato saldría del perímetro
   (D7, C4).
+- Del correo de un cliente no devuelve el texto, ni el asunto, ni el nombre o las celdas de un adjunto, y
+  no le da prioridad: la urgencia y el impacto los declara el cliente con palabras que no salen. Una
+  imagen, un PDF escaneado o un .xls viejo no se leen (no hay OCR aquí): se dicen.
 
 ## Casos de uso
 
@@ -45,6 +54,8 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
   resuelve lo repetido con el plan que ya verificó el supervisor.
 - **Un cliente que impugna una prioridad** la ve calculada con su razón y la impugna; la resuelve su
   consultora, a su nombre.
+- **El laboratorio recibe un dump por correo**: le pone la etiqueta y corre `atender` en el Oráculo; el
+  reporte local le dice de qué transacción, mensaje y objeto se trata y si se parece a un caso de prueba.
 - **Una consultora que migra de su herramienta de tickets** importa su historial con la cuenta cerrada y
   cada valor rastreable a su original.
 - **El laboratorio que vende el producto** ve agregados por consultora y por tamaño, nunca la operación
@@ -87,6 +98,8 @@ una propuesta probada en un Postgres efímero.
 |---|---|
 | Niveles, roles y tenencia; RLS y buckets | `migraciones/propuesta-soporte-sap.sql`, `pruebas/aislamiento.ts`, `pruebas/esquema.ts` |
 | Triage, matriz sobre el grafo, simulador | `src/categoriza.ts`, `src/matriz.ts`, `src/simulador.ts` |
+| Huella técnica (una copia: mesa y correo) | `src/huella.ts`, `src/lee-adjunto.ts`, `src/catalogo-mesa.ts`, `pruebas/huella.ts` |
+| El correo de un dump (`ss-triage --correo`) | `src/correo.ts`, `src/sistema.ts`, `pruebas/correo.ts` |
 | Ejecutor → supervisor → sala | `src/enjambre.ts` (la sala es `tools/sala-a2a`) |
 | Ingesta de documentos | `src/ingesta.ts` (el extractor documental se inyecta) |
 | Anonimizador | `src/anonimiza.ts`, `src/lexico.ts`, `pruebas/_adversariales.ts` |

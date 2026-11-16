@@ -2,22 +2,25 @@
 
 **Al día al:** 2026-11-16
 
-> 15/11: el paquete `oraculo-empresarial-turno25.zip` entró como herramienta en `tools/oraculo-empresarial` (#311,
-> `cdbbbb2`), sin tocar las instrucciones de la fábrica; registrar su MCP es CDC y usarlo con datos reales pide AISIA.
+> 16/11: `tools/oraculo-empresarial` va por la 1.3.0 (PRP-016, rama `herramientas/oraculo-acciones-etiqueta`):
+> `atender` triagea los correos DUMP con `ss-triage --correo`. **El agente no abre `reportes/` ni corre `reporte`**
+> (C1 reducido): llevan los nombres Z del cliente, y lo que lee el agente va al proveedor del modelo.
 
-El laboratorio lo trajo como «la actualización del proyecto con modelo MCP». No lo era: es otro producto (CLI + servidor
-MCP por stdio que ingiere la carpeta de una empresa —CFDI, nómina, contratos, políticas— en SQLite y responde con cifras
-deterministas). Su `instalar.sh` reemplazaba `AGENTS.md`, `CLAUDE.md` y `GEMINI.md` y registraba el MCP en la
-configuración global de Antigravity: **no se trajo**. El laboratorio eligió «como herramienta».
+**Qué es.** CLI + servidor MCP por stdio que ingiere la carpeta de una empresa (CFDI, nómina, contratos, políticas) en
+SQLite y responde con cifras deterministas. Entró el 15/11 (#311) desde el zip `oraculo-empresarial-turno25.zip`, sin
+su `instalar.sh` (reemplazaba `AGENTS.md` y registraba el MCP global). Su skill y su `.mcp.json` viven en `integracion/`
+sin cargarse: registrarlo como MCP es **CDC (C1)**.
 
-**Qué se cambió al integrarlo:** rutas de la máquina de origen (llevaban el usuario de quien lo hizo) por rutas del
-repo; 30 errores de tipos en `mcp.ts` (`type: 'text'` se ensanchaba a `string`); horas ISO del generador con una
-constante para la regla anti-fuga, sin cambiar lo que genera. El corpus sintético (1 000 documentos, semilla fija) **no
-se versiona**: se regeneró idéntico byte a byte. Su instrucción de agente, su skill y un `.mcp.json` de ejemplo viven en
-`integracion/` como referencia, sin cargarse.
+**Versiones.** 1.0.1 `limpiar` sin rastro en el WAL; 1.1.0 Drive; 1.2.0 Gmail por etiquetas de recepción, agenda de
+vencimientos y `configurar` (#314); 1.3.0 acciones por etiqueta y `atender` (PRP-016). El zip para empresas es la 1.2.0,
+con la guía «Oráculo Empresarial: guía para la empresa» en Claude Docs: con demo o datos ficticios hasta tener su AISIA.
 
-**Pendientes, los tres del laboratorio:**
-- Registrarlo como MCP o activar su skill: **CDC (C1)**. Un MCP se paga en cada sesión, se use o no.
-- Datos reales, y sobre todo el modo `cloudflare` (D1/R2): nómina, contratos y RFC de terceros salen del perímetro.
-  **Sin decisión C4 ni AISIA**; hasta tenerlas, solo datos sintéticos (lo dice su README).
-- `PLAN-FUTURO-SAAS-Y-ENCRIPTACION.md` es una propuesta sin construir.
+**Gobernanza.** AISIA v1 firmada el 16/11 (`.claude/gobernanza/AISIA-oraculo-empresarial.md`): datos reales del
+laboratorio, en su máquina, modo `local`, 90 días. Con PRP-016, propuestas sin firmar de la v2 y de la revisión 16 de
+la de Soporte SAP (guiones `~/firma-aisia-oraculo-v2.sh` y `~/firma-aisia-soporte-16.sh`); sin esas firmas, `atender`
+solo con datos sintéticos. **C1 reducido**: el PRP aprobó C1 (el agente lee los reportes), pero choca con D7 y con dos
+infirmables de la AISIA de Soporte SAP, así que el resumen de `atender` enmascara lo del cliente (`Z…`, `Y…`, `/…/…`)
+y `reporte <id>` solo sale en una terminal. Abrir el archivo lo frena esta regla, no el código.
+
+**Pendientes del laboratorio:** firmar las dos propuestas; la fase 6 (primera corrida con correos DUMP reales, solo
+cifras) con su RFC configurado; el modo `cloudflare` y el paquete con datos reales siguen sin AISIA.
