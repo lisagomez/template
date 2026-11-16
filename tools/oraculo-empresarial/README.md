@@ -10,7 +10,8 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
 - **Carga una carpeta de Google Drive** (`ingestar-drive`, con sus subcarpetas) como si fuera local: la baja con el CLI
   `gog` a una carpeta temporal que se borra al terminar, exporta los Docs a Markdown y las Hojas a CSV, y cita cada
   archivo como `drive://<carpeta>/<ruta>`.
-- **Carga los correos de Gmail que marcaste con una etiqueta** (`ingestar-gmail`): el texto de cada correo y sus
+- **Carga los correos de Gmail que llevan las etiquetas de recepción del cliente** (`ingestar-gmail`, con las que
+  guardó `configurar etiquetas`): el texto de cada correo y sus
   adjuntos, citados `gmail://…`. **La etiqueta es el consentimiento**: un correo sin ella no entra, aunque venga en el
   mismo hilo. Entran como **fuente externa**: se consultan y se buscan, pero no crean reglas, ni entradas de la lista
   69-B, ni el perfil de la empresa, y el RFC propio se pide en vez de adivinarlo.
@@ -88,13 +89,31 @@ npm run demo                                   # ingiere demo-empresa/ y enseña
 npm run generar-sintetico                      # crea sintetico/: 1 000 documentos de una empresa ficticia
 node src/cli.ts ingestar ./sintetico
 node src/cli.ts ingestar-drive "https://drive.google.com/drive/folders/<id>" RFC_DE_LA_EMPRESA   # necesita gog
-node src/cli.ts ingestar-gmail "Facturas,Proveedores" RFC_DE_LA_EMPRESA    # los correos con esas etiquetas
-node src/cli.ts ingestar-agenda "Vencimientos" 2026-01-01 2026-12-31       # un calendario, como tabla
+node src/cli.ts configurar rfc RFC_DE_LA_EMPRESA                          # una vez; las etiquetas y el
+node src/cli.ts configurar etiquetas "Facturas recibidas,Proveedores"     # calendario se comprueban en Google
+node src/cli.ts configurar calendario "Vencimientos"
+node src/cli.ts ingestar-gmail                                            # los correos con esas etiquetas
+node src/cli.ts ingestar-agenda 2026-01-01 2026-12-31                     # el calendario, como tabla
 node src/cli.ts preguntar "¿Qué proveedores están en la lista 69-B?"
 node src/cli.ts sql "SELECT sku, lote_id, estado_lote FROM tabla_inventario_lotes_gs1 WHERE estado_lote != 'DISPONIBLE'"
 node src/cli.ts reglas
 node src/cli.ts limpiar                        # borra la base y las copias de los documentos
 ```
+
+### Las etiquetas de recepción las configura el cliente
+
+Que el correo con facturas llegue etiquetado lo hace Gmail con un filtro que el cliente crea en su cuenta; el Oráculo
+no crea filtros ni etiquetas (no tiene permiso de ajustes, a propósito). En Gmail:
+
+1. **Crear la etiqueta**: en la barra lateral, «Etiquetas» → «+» (por ejemplo, «Facturas recibidas»).
+2. **Crear el filtro**: en la búsqueda, «Mostrar opciones de búsqueda»; en «Contiene las palabras», `filename:xml`, y
+   marcar «Tiene archivos adjuntos» (o en «De», las direcciones de los proveedores). «Crear filtro» → «Aplicar la
+   etiqueta: Facturas recibidas» y «Aplicar el filtro también a las conversaciones que coincidan» → «Crear filtro».
+3. **Decírselo al Oráculo**: `node src/cli.ts configurar etiquetas "Facturas recibidas"`. Se comprueba que existe; con
+   operadores de búsqueda o mal escrita, no se guarda.
+
+Un filtro amplio (todo adjunto XML) deja entrar lo que mande cualquiera. Por eso lo que llega por correo es fuente
+externa. La configuración vive en `configuracion.json` junto a la base, modo 600, y `limpiar` no la toca.
 
 Por MCP (stdio): `node src/cli.ts mcp`. Herramientas: `oraculo_ingestar_carpeta`, `oraculo_preguntar`,
 `oraculo_radiografia`, `oraculo_sql`, `oraculo_reglas`, `oraculo_proponer_cambio`, `oraculo_confirmar_freno` y
@@ -124,7 +143,9 @@ omitido con su motivo, un nombre que intenta salirse de la carpeta, que solo lis
 Y `ingestar-gmail` e `ingestar-agenda` (`prueba-gmail-agenda.ts`), con ataques a propósito: un correo sin la etiqueta
 en un hilo etiquetado, un correo con una «regla», una lista 69-B, un perfil con otro RFC y una nómina adjuntos, una «etiqueta» con
 operadores de búsqueda, invitados y lugar en un evento; y el cruce PPD y agenda con coincidencia y sin ella. Su
-contraprueba (2026-11-16): doce sabotajes, uno por protección, y cada uno tumba al menos una prueba.
+contraprueba (2026-11-16): doce sabotajes, uno por protección, y cada uno tumba al menos una prueba. Y `configurar`
+(misma prueba): etiquetas y calendario comprobados en Google, el RFC, el modo 600, las cargas sin argumentos y que
+`limpiar` no borre la configuración; cuatro sabotajes más, y cada uno la tumba.
 
 ## Futuro
 
@@ -135,8 +156,8 @@ y suscripciones. Es una propuesta, sin construir.
 
 - **1.2.0** (2026-11-16): `ingestar-gmail` (los correos con las etiquetas que elijas, texto y adjuntos) e
   `ingestar-agenda` (un calendario como tabla), como fuente externa; el motor cruza las facturas en PPD con la agenda.
-  `ingestarCarpetaEmpresa` recibe sus opciones en un objeto (`etiquetaOrigen`, `fuenteExterna`). Prueba nueva:
-  `prueba-gmail-agenda.ts`.
+  `ingestarCarpetaEmpresa` recibe sus opciones en un objeto (`etiquetaOrigen`, `fuenteExterna`). `configurar` guarda el
+  RFC, las etiquetas de recepción y el calendario del cliente. Prueba nueva: `prueba-gmail-agenda.ts`.
 - **1.1.0** (2026-11-16): `ingestar-drive` carga una carpeta de Google Drive por el CLI `gog`, solo lectura.
   `ingestarCarpetaEmpresa` acepta cómo citar cada archivo (por defecto, su ruta). Prueba nueva: `prueba-drive.ts`.
 - **1.0.1** (2026-11-16): `limpiar` borra también las copias de los documentos (antes quedaban las 7 de 7 de la

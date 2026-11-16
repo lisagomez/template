@@ -31,11 +31,12 @@ const BYTES_MAXIMOS = 50 * 1024 * 1024;
  *  búsqueda de Gmail son operadores: una «etiqueta» como `x OR in:inbox` traería todo el buzón. */
 const ETIQUETA = /^[\p{L}\p{N} _.&/-]{1,100}$/u;
 
-interface Etiqueta { id: string; name: string }
+export interface Etiqueta { id: string; name: string }
 interface Adjunto { filename?: string; size?: number; attachmentIndex?: number }
 interface Mensaje { id: string; labelIds?: string[]; internalDate?: number; headers?: Record<string, string>; body?: string; attachments?: Adjunto[] }
 
-function etiquetasPedidas(gog: EjecutaGog, nombres: string[]): Etiqueta[] {
+/** Las etiquetas pedidas, tal como existen en Gmail (sin distinguir mayúsculas). Una que no existe es error. */
+export function etiquetasPedidas(gog: EjecutaGog, nombres: string[]): Etiqueta[] {
   for (const n of nombres) if (!ETIQUETA.test(n)) throw new Error(`«${n}» no es un nombre de etiqueta que se pueda buscar`);
   const r = JSON.parse(gog(['gmail', 'labels', 'list', '--results-only', ...SOLO_LEE])) as Etiqueta[] | { labels?: Etiqueta[] };
   const todas = Array.isArray(r) ? r : (r.labels ?? []);

@@ -6,11 +6,13 @@
  *     una lista 69-B adjunta y un perfil con otro RFC);
  *   - una «etiqueta» con operadores de búsqueda (`x OR in:inbox`) se rechaza antes de llamar a gog;
  *   - solo lee: gmail con `--gmail-no-send` siempre, y ningún comando que escriba;
- *   - de la agenda no se guardan invitados ni lugar.
+ *   - de la agenda no se guardan invitados ni lugar;
+ *   - el cliente configura una vez sus etiquetas de recepción, su RFC y su calendario (comprobados en Google), y la
+ *     configuración sobrevive a `limpiar`.
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -38,6 +40,7 @@ else if (a === 'gmail' && b === 'search') {
   sale({ threads: paginas[i], nextPageToken: i + 1 < paginas.length ? String(i + 1) : '' });
 } else if (a === 'gmail' && b === 'thread') sale({ thread: f.hilos[args[3]], downloaded: [] });
 else if (a === 'gmail' && b === 'attachment') { copyFileSync(f.adjuntos[args[2] + ':' + args[3]], valor('--out')); sale({ path: valor('--out') }); }
+else if (a === 'calendar' && b === 'calendars') sale(f.calendarios);
 else if (a === 'calendar' && b === 'events') sale({ events: f.eventos[valor('--cal')] ?? [], nextPageToken: '' });
 else { process.stderr.write('comando no esperado: ' + args.join(' ')); process.exit(9); }
 `;
@@ -71,6 +74,7 @@ function prepara(dir: string): Record<string, string> {
       'm1:0': demo('cfdi-ingreso-1089-ppd.xml'), 'm1:1': demo('lista-69b-sat.csv'), 'm2:0': privado,
       'm3:0': perfilAjeno, 'm3:1': demo('cfdi-ingreso-1042.xml'), 'm3:2': demo('cfdi-gasto-proveedor-509.xml'), 'm3:4': nomina,
     },
+    calendarios: [{ id: 'primary', summary: 'Personal' }, { id: 'venc123@group.calendar.google.com', summary: 'Vencimientos' }],
     eventos: {
       Vencimientos: [
         { summary: 'Pago A1089 Logística Boreal', description: 'Complemento REP', location: 'Oficina Norte', attendees: [{ email: 'invitado.secreto@example.com' }], start: { date: '2026-12-05' }, end: { date: '2026-12-06' } },
@@ -176,4 +180,37 @@ test('el cruce PPD y agenda dice «sin vencimiento» cuando ningún evento la no
   almacen.crearTablaElastica('agenda_vencimientos', 'agenda://Vencimientos', [{ fecha_inicio: '2026-12-07', fecha_fin: '', titulo: 'Logística Boreal: pago de la parcialidad', descripcion: '' }]);
   const conNombre = consultarOraculo(almacen, 'pagos').cifrasDeterministas.alertasFiscalesYOperativas;
   assert.ok(conNombre.some((a) => a.includes('posible vencimiento en la agenda el 2026-12-07')), 'dos palabras del nombre bastan');
+});
+
+test('el cliente configura sus etiquetas de recepción, su RFC y su calendario, y las cargas corren sin argumentos', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'oraculo-prueba-config-'));
+  try {
+    const env = prepara(dir);
+    const ruta = join(env.ORACULO_HOME!, 'configuracion.json');
+    assert.match(oraculo(env, 'ingestar-gmail').stderr, /configúralas una vez/);
+    assert.match(oraculo(env, 'configurar', 'etiquetas', 'x OR in:inbox').stderr, /no es un nombre de etiqueta/);
+    assert.equal(llamadas(env).length, 0, 'una etiqueta con operadores no llega a gog');
+    assert.match(oraculo(env, 'configurar', 'etiquetas', 'Facturas Oráculo,Inexistente').stderr, /No existe la etiqueta «Inexistente»/);
+    assert.ok(!existsSync(ruta), 'si una etiqueta no existe, no se guarda nada');
+    assert.match(oraculo(env, 'configurar', 'rfc', 'no-es-rfc').stderr, /no parece un RFC/);
+    assert.match(oraculo(env, 'configurar', 'calendario', 'Otro').stderr, /No existe el calendario/);
+
+    assert.equal(oraculo(env, 'configurar', 'etiquetas', 'facturas oráculo').status, 0);
+    assert.equal(oraculo(env, 'configurar', 'rfc', RFC.toLowerCase()).status, 0);
+    assert.equal(oraculo(env, 'configurar', 'calendario', 'vencimientos').status, 0);
+    const config = (oraculo(env, 'configuracion').json() as { configuracion: unknown }).configuracion;
+    assert.deepEqual(config, { gmail: { etiquetas: ['Facturas Oráculo'] }, rfcEmpresa: RFC, agenda: { calendario: 'Vencimientos' } }, 'como se llaman en Google');
+    assert.equal(statSync(ruta).mode & 0o777, 0o600);
+
+    const gmail = oraculo(env, 'ingestar-gmail');
+    assert.equal(gmail.status, 0, gmail.stderr);
+    assert.equal((gmail.json() as { correos: number }).correos, 2);
+    const agenda = oraculo(env, 'ingestar-agenda', '2026-11-01', '2027-01-31');
+    assert.equal(agenda.status, 0, agenda.stderr);
+    assert.equal((agenda.json() as { calendario: string; eventos: number }).eventos, 2);
+    assert.equal(oraculo(env, 'limpiar').status, 0);
+    assert.deepEqual((oraculo(env, 'configuracion').json() as { configuracion: unknown }).configuracion, config, 'limpiar no toca la configuración');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

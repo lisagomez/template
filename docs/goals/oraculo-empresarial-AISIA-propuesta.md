@@ -69,8 +69,11 @@ Cualquiera puede escribirle al correo del laboratorio. Lo que llega por Gmail o 
 
 ## 4. Mitigaciones
 
-- **La etiqueta es el consentimiento.** Solo entran los correos con la etiqueta que el laboratorio elige. Un correo sin
-  ella no entra, ni se baja su adjunto, aunque venga en el mismo hilo. *(`prueba-gmail-agenda.ts`, prueba 1.)*
+- **La etiqueta es el consentimiento.** Solo entran los correos con las etiquetas de recepción que el laboratorio
+  guarda con `configurar etiquetas`, comprobadas contra Gmail *(prueba 5)*. Un correo sin ellas no entra, ni se baja su
+  adjunto, aunque venga en el mismo hilo *(`prueba-gmail-agenda.ts`, prueba 1)*. Si el laboratorio etiqueta con un
+  filtro de Gmail, el filtro decide: uno amplio (todo adjunto XML) deja entrar lo que mande cualquiera, y por eso lo de
+  fuera es fuente externa.
 - **Minimización.** La agenda guarda solo la fecha, el título y la descripción, sin invitados ni lugar, y descarta lo
   cancelado *(prueba 3)*. Una nómina que llega por correo no se carga ni se copia *(prueba 1)*. El texto de los
   correos llega saneado, sin HTML ni enlaces (`--sanitize-content`).
@@ -89,7 +92,8 @@ Cualquiera puede escribirle al correo del laboratorio. Lo que llega por Gmail o 
   no va a la memoria del proyecto, al repo ni a otro servicio (regla de la skill `google-workspace`). Que el
   proveedor lo reciba es una decisión de flujo que toma el laboratorio aquí, para sus propios datos de negocio.
 - **Disco**: la base vive en la máquina del laboratorio. Que el disco del equipo vaya cifrado **no está comprobado**.
-- **Contrapruebas**: seis sabotajes en Drive y doce en Gmail y agenda; cada uno tumba al menos una prueba.
+- **Contrapruebas**: seis sabotajes en Drive, doce en Gmail y agenda y cuatro en la configuración; cada uno tumba al
+  menos una prueba.
 
 ## 5. Decisión
 

@@ -36,6 +36,16 @@ export function archivoDeAgenda(calendario: string): string {
   return `agenda_${base.replace(/^_+|_+$/g, '').slice(0, 40) || 'calendario'}.csv`;
 }
 
+/** Que el calendario exista en la cuenta, por su nombre o por su ID; devuelve el nombre tal como lo tiene Google. */
+export function calendarioExistente(gog: EjecutaGog, calendario: string): string {
+  if (!CALENDARIO.test(calendario)) throw new Error(`«${calendario}» no es el nombre ni el ID de un calendario`);
+  const r = JSON.parse(gog(['calendar', 'calendars', '--json', '--results-only', '--no-input'])) as { id: string; summary?: string }[] | { calendars?: { id: string; summary?: string }[] };
+  const todos = Array.isArray(r) ? r : (r.calendars ?? []);
+  const c = todos.find((x) => x.id === calendario || x.summary?.toLowerCase() === calendario.toLowerCase());
+  if (!c) throw new Error(`No existe el calendario «${calendario}» en la cuenta`);
+  return c.summary ?? c.id;
+}
+
 /** Baja los eventos del calendario entre dos fechas (por defecto, de un año atrás a un año adelante) y los ingiere. */
 export function ingestarAgenda(almacen: AlmacenSqliteLocal, calendario: string, desde = dia(-365), hasta = dia(365), gog: EjecutaGog = ejecutorGog()): ReporteAgenda {
   if (!CALENDARIO.test(calendario)) throw new Error(`«${calendario}» no es el nombre ni el ID de un calendario`);
