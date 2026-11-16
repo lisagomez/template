@@ -77,9 +77,11 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   en el archivo, y las copias de los documentos; la carpeta original de la empresa no se toca.
 - **Salida del perímetro (C4)**: en modo `local`, nada sale de la máquina. Las cargas de Google traen a la máquina datos
   de la cuenta de la empresa (con Gmail, también de quien le escribe); a Google solo van las peticiones de lectura.
-  Con correos y agenda reales, el Oráculo espera su AISIA: hasta su firma, solo datos de prueba. En modo `cloudflare` (y con
-  `oraculo_sincronizar_cloudflare`), los datos de la empresa van a Cloudflare: con datos reales eso incluye nómina,
-  contratos y RFC de terceros, y **no tiene decisión C4 ni AISIA**. Hasta tenerlas, solo datos sintéticos.
+  Con los datos reales del laboratorio, en su máquina y en modo `local`, lo autoriza la AISIA firmada el 2026-11-16
+  (`.claude/gobernanza/AISIA-oraculo-empresarial.md`, retención de 90 días). Con datos de otra empresa, no: es otra
+  revisión. En modo `cloudflare` (y con `oraculo_sincronizar_cloudflare`), los datos de la empresa van a Cloudflare:
+  con datos reales eso incluye nómina, contratos y RFC de terceros, y **no tiene decisión C4 ni AISIA**. Hasta
+  tenerlas, solo datos sintéticos.
 
 ## Uso
 
