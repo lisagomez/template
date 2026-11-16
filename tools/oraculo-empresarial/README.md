@@ -225,6 +225,13 @@ y suscripciones. Es una propuesta, sin construir.
 
 ## Cambios
 
+- **1.4.0** (2026-11-16): las capturas de un correo con acción se leen con OCR local (PRP-017). `atender` le pasa a
+  `ss-triage` `PATH` y, si están, `TESSERACT_CMD`, `TESSDATA_PREFIX` y `LD_LIBRARY_PATH`, por lista cerrada; con ellas,
+  `ss-triage` lee cada PNG, JPEG o WebP (hasta seis) con el Tesseract de la máquina dentro de `bwrap`, y sin `bwrap` no
+  hay OCR. `validaInforme` acepta los campos nuevos con sus listas cerradas (`motorOcr` pineado, `ocrSinConfirmar`, el
+  tipo `imagen`, los motivos `ocr-fallo`, `ocr-tope`, `pixeles` y `sin-aislamiento`, y el cuarto aviso). El reporte pasa
+  a la versión 2 y el resumen de cada correo dice qué se leyó por OCR (`ocr`). Sin las variables, todo igual que en la
+  1.3.0. Con correos reales, solo tras la firma de la v3 de la AISIA. Tres pruebas nuevas en `prueba-acciones.ts`.
 - **1.3.0** (2026-11-16): acciones por etiqueta de Gmail (PRP-016). `configurar accion "<etiqueta>" triage-sap` y
   `atender [etiqueta] [--rehacer]`, que deja un reporte local por correo con la huella técnica y el triage de Soporte
   SAP (`ss-triage --correo`); `limpiar` borra también los reportes; `ingestar-gmail` rechaza una etiqueta con acción.

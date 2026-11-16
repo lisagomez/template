@@ -566,6 +566,91 @@ El corpus calibra el perfil, no un umbral: la fase 7 dirá cómo es la letra de 
 **Se reproducen** las cifras del catálogo (293 transacciones; `VA01` está, `VAO1` no; `SCC1`/`SCCL` el único choque),
 `VAO1` en vez de `VA01` sin confirmación, y que ampliar 3x sin más no basta ni crece con la escala.
 
+### Fase 4: `ss-triage --correo` lee las imágenes con el motor que le den ✓
+
+- `src/correo.ts`: puerto `ocr` opcional en `informeDeCorreo`. Con él, cada PNG, JPEG o WebP hasta
+  `IMAGENES_POR_CORREO` (6) pasa por el motor, `huellaDeOcr` (guiones bajos unidos y transacciones confirmadas) y la
+  segunda comprobación (`limpia`), y sale como parte `{ origen: 'adjunto', tipo: 'imagen', paginas: 1, … }`. Motivos
+  nuevos de la lista cerrada: `ocr-fallo` (fallo o tiempo agotado), `ocr-tope`, `pixeles`, `sin-aislamiento`;
+  `imagen-sin-ocr` sigue para «sin motor» y para GIF, TIFF y BMP. El informe gana `motorOcr` y `ocrSinConfirmar` **solo
+  con el puerto**, y el cuarto aviso (`AVISO_OCR`) solo si alguna parte salió de una imagen. **Sin el puerto, el informe
+  es el de antes, campo por campo** (las seis pruebas de `correo.ts` del PRP-016 pasan sin tocar sus aserciones).
+- `src/motor-pantalla.ts` (solo Node; no sale en `index.ts` y la mesa no lo importa): `PERFIL_PANTALLA`, el id pineado,
+  `MS_POR_IMAGEN`, `argumentosBwrap` y `puertoDelEntorno`. Sin `TESSERACT_CMD`, no hay puerto. Con él: busca `bwrap` en
+  el `PATH` y lo **sondea** (crear el aislamiento puede estar prohibido aunque el binario exista); si no hay o no
+  funciona, `sin-aislamiento` (OCR-2, fail-closed). Si falta la versión de Tesseract, `pytesseract`, los datos o el
+  script, `ocr-fallo`. `pytesseract` se localiza con `find_spec`, sin importarlo fuera del aislamiento.
+- **El aislamiento** (`bwrap` 0.11.1): raíz vacía, `--unshare-all` (sin red ni nada compartido), `--die-with-parent`,
+  `--new-session`, `--clearenv` y solo las variables que pone el motor; en solo lectura `/usr`, `ld.so.cache`, la carpeta
+  del binario, los datos, las bibliotecas, el paquete `pytesseract`, `tesseract.py` y la carpeta de trabajo; un `/tmp`
+  propio en memoria (ahí escribe `pytesseract`), y **la raíz en solo lectura al final** (`--remount-ro /`): el motor no
+  escribe en disco. La carpeta de trabajo (`.ocr-*`, la imagen y la petición) vive **dentro de la del correo** y
+  `ss-triage` la borra al terminar; si lo matan, queda dentro de la carpeta que el Oráculo borra pase lo que pase.
+- `clis/ss-triage.mjs` arma el puerto con `motorPorProceso` del extractor (inyectado).
+- **Evidencia del camino entero** (`evidencia/capturas.ts --camino`): 33 correos de una captura, por `ss-triage` con solo
+  `PATH` y las tres variables, dentro de `bwrap`, con el Tesseract real: **78 %** de los códigos (lo mismo que el motor
+  solo), 16 inventados, 4 sin confirmar, **2,06 s por correo** (2,43 s máximo), **ninguno** de los 17 datos sembrados ni
+  la instrucción por la salida estándar o la de error, y **nada** en la carpeta del correo además de lo bajado.
+
+### Fase 5: `atender` le pasa el motor ✓
+
+- `triage-sap.ts`: `entornoDelHijo` = `PATH` y, si no están vacías, `TESSERACT_CMD`, `TESSDATA_PREFIX` y
+  `LD_LIBRARY_PATH`, por lista cerrada. `validaInforme` acepta los dos informes: el de siempre (8 campos, 3 avisos) o
+  el de OCR (10 campos: `motorOcr` con forma de id pineado del perfil «pantalla» o `null`, y `ocrSinConfirmar`); tipo de
+  parte `imagen` solo con un motor que corrió; el cuarto aviso, `OCR: …`, solo y siempre con una parte de imagen.
+- `atender.ts`: reporte `version: 2` (la v2 suma los dos campos cuando hubo motor; la v1 se lee igual con `reporte`); el
+  resumen de cada correo gana `ocr`: apagado (sin las variables, con el nombre de las tres), sin aislamiento, el motor
+  no arrancó, o cuántas imágenes se leyeron con qué motor y cuántas transacciones no confirmó el catálogo. Nada del
+  correo. C1 reducido, sin cambios.
+- `_gog-falso.ts` deja las tres variables vacías: si la máquina las exporta, las pruebas de siempre no las ven.
+- Oráculo 1.3.0 → **1.4.0**.
+
+### Pruebas nuevas
+
+| Archivo | Prueba | Corre sin python3/pytesseract/bwrap |
+|---|---|---|
+| `extractor-documental/pruebas/motor-tesseract-pagina.ts` | con el perfil de página, la página entera y sin zonas · una imagen sobre el tope de píxeles no se decodifica · un perfil mal formado, con una clave de más o un formato fuera de la lista no se adivina | no (se saltan) |
+| `soporte-sap/pruebas/ocr.ts` | VAO1 → VA01 y fuera del catálogo no sale · lo que el OCR no distingue no sale · errores, nombres Z y mensajes como en el texto · el guion bajo partido se une · con el puerto, cada imagen dice su motivo y sin el puerto el informe es el de antes · el aislamiento del motor (argumentos) | sí |
+| `soporte-sap/pruebas/correo.ts` | con el motor, de una captura solo sale su huella confirmada · sin bwrap no hay OCR y se dice · el motor corre aislado (red, `$HOME`, el correo, el disco) · lo que no se lee por OCR se dice con su motivo · si matan a `ss-triage`, el motor muere con él | solo «sin bwrap» |
+| `oraculo-empresarial/pruebas/prueba-acciones.ts` | `ss-triage` recibe `PATH` y las tres, nunca las llaves de `gog` · no se fía de `ss-triage` con OCR · con el motor, la captura deja su huella en el reporte v2 | las dos primeras |
+
+### Contrapruebas por sabotaje
+
+Cada una se aplicó sobre lo que corren los consumidores (el `dist` de Soporte SAP; el fuente de `tesseract.py` y del
+Oráculo, que corren sin compilar), se corrió la prueba, cayó, y se restauró. Se comprobó, además, que cae **por lo que
+debe** (el mensaje de la aserción).
+
+| # | Sabotaje | Dónde | Prueba que cae (y por qué) |
+|---|---|---|---|
+| S2a | el perfil no se aplica (cae en las zonas) | `tesseract.py` | «con el perfil de página…» (sale el aviso de las zonas MX) |
+| S2b | sin tope de píxeles | `tesseract.py` | «una imagen sobre el tope…» (sale 2, no 3) |
+| S2c | el tope sin la escala | `tesseract.py` | «una imagen sobre el tope…» (4000 × 4000 pasa y se decodifica) |
+| S2d | la bomba no se trata como tope | `tesseract.py` | «una imagen sobre el tope…» (50 000 × 50 000 sale como fallo) |
+| S2e | el perfil no se valida | `tesseract.py` | «un perfil mal formado…» |
+| S2f | cualquier formato | `tesseract.py` | «un perfil mal formado…» (el GIF se lee) |
+| S3a | sin catálogo | `dist/confirma-ocr.js` | «una transacción leída por OCR sale confirmada…» (sale VAO1) |
+| S3b | la ambigüedad aceptada | `dist/confirma-ocr.js` | «lo que el OCR no distingue…» (sale SCC1) |
+| S3c | confirmar también en el camino del texto | `dist/huella.js` | `mesa-adjuntos.ts` «adjunto · de un texto solo sale lo técnico…» (no sale PC00_M32_CALC) |
+| S3d | la Q no es confusión | `dist/confirma-ocr.js` | «una transacción leída por OCR…» (VAQ1 no se confirma) |
+| S4a | el texto del OCR en el informe | `dist/correo.js` | «con el motor, de una captura…» («Juan» salió) |
+| S4b | sin confirmación en el camino del OCR | `dist/correo.js` | «con el motor, de una captura…» (sale VAO1) |
+| S4c | el guion bajo partido no se une | `dist/confirma-ocr.js` | «con el motor, de una captura…» (el nombre sale partido) |
+| S4d | el motor con red | `dist/motor-pantalla.js` | «el motor corre aislado…» (`ZFI_RED_ABIERTA`) |
+| S4e | el motor ve `$HOME` | `dist/motor-pantalla.js` | «el motor corre aislado…» (`ZFI_CANARIO_LEIDO`) |
+| S4f | la raíz no queda en solo lectura | `dist/motor-pantalla.js` | «el motor corre aislado…» (`ZFI_DISCO_ESCRITO`) |
+| S4g | sin bwrap, no se dice | `dist/motor-pantalla.js` | «sin bwrap no hay OCR y se dice…» |
+| S4h | el motor no muere con `ss-triage` | `dist/motor-pantalla.js` | «si matan a ss-triage…» (el motor sigue vivo) |
+| S4i | la carpeta de trabajo en el `/tmp` del sistema | `dist/motor-pantalla.js` | «si matan a ss-triage…» (queda en el `TMPDIR`) |
+| S4j | sin tope de imágenes | `dist/correo.js` | «lo que no se lee por OCR se dice…» |
+| S4k | sin tope de píxeles en el motor | `tesseract.py` | «lo que no se lee por OCR se dice…» |
+| S5a | el entorno entero al hijo | `triage-sap.ts` | «ss-triage recibe PATH y las tres…» |
+| S5b | el tipo de parte sin lista cerrada | `triage-sap.ts` | «no se fía de ss-triage con OCR» |
+| S5c | el motor sin pinear | `triage-sap.ts` | «no se fía de ss-triage con OCR» (pasa `latest`) |
+| S5d | un aviso de más | `triage-sap.ts` | «no se fía de ss-triage con OCR» |
+| S5e | una imagen sin motor | `triage-sap.ts` | «no se fía de ss-triage con OCR» |
+| S5f | el reporte sin versión | `atender.ts` | «atender: un reporte por correo…» (las claves) |
+| S5g | el resumen no dice que el OCR estuvo apagado | `atender.ts` | «con el motor, la captura…» |
+
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
@@ -592,6 +677,19 @@ El corpus calibra el perfil, no un umbral: la fase 7 dirá cómo es la letra de 
 - **Aplicar en**: toda página con columnas (una captura de una aplicación con menú lateral no es un bloque uniforme).
 
 
+
+### 2026-11-16: dentro de `bwrap`, `/tmp` es un tmpfs propio: un `$HOME` falso bajo `/tmp` se puede escribir
+- **Error**: la prueba del aislamiento dio «el motor logró escribir en disco» con el aislamiento bien puesto. El `$HOME`
+  falso vivía en `/tmp`, y dentro del aislamiento esas carpetas son del `/tmp` en memoria del motor, no del disco.
+- **Fix**: el `$HOME` falso va en `/var/tmp`, como el de verdad va fuera de `/tmp`; y la raíz del aislamiento queda en
+  solo lectura (`--remount-ro /`), así que fuera de su `/tmp` el motor no escribe nada.
+- **Aplicar en**: toda prueba de aislamiento: el canario tiene que vivir donde viviría lo que protege.
+
+### 2026-11-16: un caso malo que viola dos reglas no prueba ninguna
+- **Error**: el sabotaje «el tipo de parte sin lista cerrada» no tumbaba la prueba: el caso (una sola parte, de tipo
+  `captura`) también dejaba sin parte de imagen al cuarto aviso, y esa otra regla lo rechazaba.
+- **Fix**: el caso lleva una parte de imagen buena y otra de tipo `captura`: viola solo la regla que nombra.
+- **Aplicar en**: toda lista de «malos» de una validación: cada uno rompe UNA regla, y su sabotaje lo comprueba.
 
 ---
 
