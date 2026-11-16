@@ -401,7 +401,7 @@ permita la decisión C.
 - **B2**: `ERRORES_ABAP`, los 12 nombres exactos que no pasaban, en la mesa y en el correo (un solo filtro).
 - **El catálogo, sin archivo generado**: registrar uno nuevo en `generados` es cambiar `.claude/gates.json`, y eso es
   CDC del padrón. La herramienta lee los dos catálogos generados que ya carga la mesa (sapstack y la web, datos, no
-  código) con la misma función, `transaccionesDe`, y la prueba `huella.ts` compara los dos conjuntos (289 hoy).
+  código) con la misma función, `transaccionesDe`, y la prueba `huella.ts` compara los dos conjuntos (293 hoy).
 - Validado: `mesa-adjuntos.ts` 7/7 sin tocar sus aserciones; `huella.ts` 3/3; `firmas.ts` 6/6; `npm run build` en verde;
   el recorrido de la mesa en local (`next start` con la identidad local) con los pasos 30 y 31 en verde. Cae el 3
   (OCR): en esta máquina no hay Tesseract, y no toca esta fase.
@@ -444,6 +444,17 @@ permita la decisión C.
   | Triage con la huella vacía | «lo que no se lee se dice… nada técnico legible» |
   | Se sigue un enlace de la carpeta | «un enlace en la carpeta no se sigue…» |
   | El error del CLI con su mensaje (`ss-triage.mjs`) | la misma |
+
+### Fase 3 — hecha
+
+- `src/acciones/catalogo.ts` (el catálogo cerrado: `triage-sap`), `configurarAccion` y `conAccion` en
+  `src/configuracion.ts`, y `configurar accion "<etiqueta>" <accion>` en el CLI. La acción se comprueba antes de llamar
+  a `gog`; la etiqueta, con `etiquetasPedidas` (operadores y existencia), y se guarda como se llama en Gmail.
+- El solape se rechaza en las dos direcciones y, además, **`ingestar-gmail` rechaza una etiqueta con acción** aunque
+  se la pasen por argumento (sin eso, `ingestar-gmail DUMP <rfc>` cargaba el dump entero en la base).
+- El `gog` falso pasa a `pruebas/_gog-falso.ts`, compartido con `prueba-gmail-agenda.ts` (sus aserciones, intactas).
+- Contrapruebas (5 de 5): sin la comprobación del catálogo, sin la de recepción → acción, sin la de acción → recepción,
+  sin el rechazo de `ingestar-gmail` o con la configuración en 644, cae una prueba de `prueba-acciones.ts`.
 
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 

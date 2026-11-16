@@ -12,8 +12,10 @@
  *   node src/cli.ts ingestar-agenda <calendario> [desde] [hasta] -> Los eventos de un calendario, como tabla
  *   node src/cli.ts configurar rfc|etiquetas|calendario <valor>  -> Lo que el cliente decide una vez; con ello,
  *                                                       ingestar-gmail e ingestar-agenda corren sin argumentos
+ *   node src/cli.ts configurar accion <etiqueta> <accion> -> La acción de una etiqueta de Gmail (catálogo cerrado)
  *   node src/cli.ts configuracion                    -> Muestra esa configuración
- *     (las tres, solo por terminal y solo lectura: no son herramientas MCP, un agente no las dispara)
+ *   node src/cli.ts atender [etiqueta] [--rehacer]   -> Corre las acciones por etiqueta: un reporte local por correo
+ *     (las de Google, solo por terminal y solo lectura: no son herramientas MCP, un agente no las dispara)
  *   node src/cli.ts preguntar "<pregunta>"           -> Consulta al Oráculo con evidencia determinista
  *   node src/cli.ts radiografia                      -> Muestra el estado financiero, tablas y reglas
  *   node src/cli.ts sql "<SELECT ...>"               -> Ejecuta SQL de solo lectura sobre la base elástica
@@ -27,7 +29,7 @@ import { ingestarCarpetaEmpresa } from './ingesta/ingestar-carpeta.ts';
 import { ingestarCarpetaDrive } from './ingesta/drive.ts';
 import { ingestarGmail } from './ingesta/gmail.ts';
 import { ingestarAgenda } from './ingesta/agenda.ts';
-import { configurarCalendario, configurarEtiquetas, configurarRfc, leerConfiguracion, rutaConfiguracion, type Configuracion } from './configuracion.ts';
+import { conAccion, configurarAccion, configurarCalendario, configurarEtiquetas, configurarRfc, leerConfiguracion, rutaConfiguracion, type Configuracion } from './configuracion.ts';
 import { consultarOraculo } from './motores/oraculo.ts';
 import { ejecutarHerramientaMcp, iniciarServidorMcpStdio } from './mcp.ts';
 
@@ -74,6 +76,11 @@ async function main(): Promise<void> {
         console.error('Sin etiquetas: configúralas una vez (node src/cli.ts configurar etiquetas "<etiqueta>[,<etiqueta>]") o pásalas: ingestar-gmail "<etiquetas>" <rfc>');
         process.exit(2);
       }
+      const conUna = conAccion(config, etiquetas);
+      if (conUna.length) {
+        console.error(`«${conUna.join('», «')}» tiene una acción: su correo no se carga en la base. Córrela con: node src/cli.ts atender`);
+        process.exit(2);
+      }
       const reporte = ingestarGmail(almacen, etiquetas, args[2] || config.rfcEmpresa);
       console.log(JSON.stringify({ ...reporte, radiografia: almacen.obtenerRadiografia() }, null, 2));
       return;
@@ -94,7 +101,7 @@ async function main(): Promise<void> {
     }
 
     case 'configurar':
-      console.log(JSON.stringify({ ok: true, configuracion: configurar(almacen, args[1], args.slice(2).join(' ').trim()) }, null, 2));
+      console.log(JSON.stringify({ ok: true, configuracion: configurar(almacen, args[1], args.slice(2)) }, null, 2));
       return;
 
     case 'configuracion':
@@ -192,6 +199,7 @@ async function main(): Promise<void> {
               'ingestar-drive <enlace-o-id> [rfc]': 'Baja una carpeta de Google Drive con gog (solo lectura) y la ingesta; la copia temporal se borra',
               'ingestar-gmail "<etiquetas>" <rfc>': 'Los correos de Gmail con esas etiquetas (texto y adjuntos), como fuente externa: no crean reglas ni listas 69-B',
               'configurar rfc|etiquetas|calendario <valor>': 'Guarda el RFC, las etiquetas de recepción de Gmail o el calendario de vencimientos (se comprueban en Google)',
+              'configurar accion "<etiqueta>" <accion>': 'Le da a una etiqueta de Gmail una acción del catálogo (triage-sap); su correo ya no se carga en la base',
               configuracion: 'Muestra la configuración guardada',
               'ingestar-agenda "<calendario>" [desde] [hasta]': 'Los eventos de un calendario (fecha, título y descripción, sin invitados) como tabla, cruzada con las facturas en PPD',
               'preguntar "<pregunta>"': 'Cruza reglas, finanzas, tablas elásticas y documentos para dar una respuesta determinista',
@@ -210,12 +218,14 @@ async function main(): Promise<void> {
   }
 }
 
-/** `configurar rfc|etiquetas|calendario <valor>`: lo que el cliente decide una vez. Etiquetas y calendario se comprueban en Google. */
-function configurar(almacen: AlmacenSqliteLocal, que: string | undefined, valor: string): Configuracion {
+/** `configurar rfc|etiquetas|calendario <valor>` o `configurar accion <etiqueta> <accion>`: lo que el cliente decide una vez. Etiquetas y calendario se comprueban en Google. */
+function configurar(almacen: AlmacenSqliteLocal, que: string | undefined, resto: string[]): Configuracion {
+  const valor = resto.join(' ').trim();
   if (que === 'rfc') return configurarRfc(almacen, valor);
   if (que === 'etiquetas') return configurarEtiquetas(almacen, valor.split(',').map((e) => e.trim()).filter(Boolean));
   if (que === 'calendario') return configurarCalendario(almacen, valor);
-  console.error('Uso: node src/cli.ts configurar rfc <RFC> | etiquetas "<etiqueta>[,<etiqueta>]" | calendario "<nombre>"');
+  if (que === 'accion' && resto.length === 2) return configurarAccion(almacen, resto[0]!, resto[1]!);
+  console.error('Uso: node src/cli.ts configurar rfc <RFC> | etiquetas "<etiqueta>[,<etiqueta>]" | calendario "<nombre>" | accion "<etiqueta>" <accion>');
   process.exit(2);
 }
 
