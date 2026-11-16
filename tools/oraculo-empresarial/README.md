@@ -10,6 +10,13 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
 - **Carga una carpeta de Google Drive** (`ingestar-drive`, con sus subcarpetas) como si fuera local: la baja con el CLI
   `gog` a una carpeta temporal que se borra al terminar, exporta los Docs a Markdown y las Hojas a CSV, y cita cada
   archivo como `drive://<carpeta>/<ruta>`.
+- **Carga los correos de Gmail que marcaste con una etiqueta** (`ingestar-gmail`): el texto de cada correo y sus
+  adjuntos, citados `gmail://…`. **La etiqueta es el consentimiento**: un correo sin ella no entra, aunque venga en el
+  mismo hilo. Entran como **fuente externa**: se consultan y se buscan, pero no crean reglas, ni entradas de la lista
+  69-B, ni el perfil de la empresa, y el RFC propio se pide en vez de adivinarlo.
+- **Carga un calendario de vencimientos** (`ingestar-agenda`) como tabla (`tabla_agenda_<calendario>`: fecha de
+  inicio y fin, título y descripción; sin invitados ni lugar) y **cruza cada factura en PPD** con sus eventos: «posible
+  vencimiento en la agenda el …» si un evento nombra su folio, UUID, RFC o la contraparte, o «sin vencimiento».
 - **Da la radiografía del negocio**: ingresos, egresos y balance neto de los CFDI, las reglas extraídas de las políticas y la
   integridad de su cadena de eventos (SHA-256).
 - **Responde una pregunta** con un motor determinista que cruza reglas, finanzas, SQL y búsqueda de texto (FTS5): por
@@ -26,8 +33,13 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
 - **No trae el `instalar.sh` del paquete original**: reemplazaba `AGENTS.md`, `CLAUDE.md` y `GEMINI.md` del proyecto donde se
   corre (las instrucciones de la fábrica) y registraba el MCP en la configuración global de Antigravity.
 - **No lee un PDF escaneado** sin `pdftotext`; no hace OCR.
-- **No escribe en Google Drive**: solo lista y baja (la prueba vigila que no pida otro comando a `gog`). Tampoco guarda
-  credenciales de Google: las lleva `gog`. `ingestar-drive` va solo por terminal; no es herramienta MCP.
+- **No escribe en Google Drive, Gmail ni Calendar**: solo lista, busca y baja (las pruebas vigilan cada comando que
+  recibe `gog`, y Gmail va siempre con `--gmail-no-send`). No archiva, marca, etiqueta, responde ni envía. Tampoco guarda
+  credenciales de Google: las lleva `gog`. `ingestar-drive`, `ingestar-gmail` e `ingestar-agenda` van solo por
+  terminal; no son herramientas MCP.
+- **No cree lo que llega por correo**: una «regla» escrita en un correo, una lista 69-B adjunta o un perfil con otro RFC
+  no cambian lo que el Oráculo dice. Un CFDI de nómina que llegue por correo (RFC, CURP y salario de un empleado) no
+  se carga ni se copia. El cruce PPD y agenda es una coincidencia de texto: dice «posible».
 - **No lee de Drive** presentaciones, formularios ni dibujos de Google, ni archivos de más de 50 MB: los lista como
   omitidos, con su motivo.
 - **No da veredicto sin datos**: con la base vacía lo dice (`VACIA_PENDIENTE_INGESTA`) y no responde con suposiciones.
@@ -37,6 +49,8 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
 
 - **Quien dirige o administra la empresa**, al preguntar «¿cuánto facturamos y cuál es el balance?»: la cifra calculada
   de sus CFDI, no estimada.
+- **Quien lleva cuentas por cobrar y por pagar**: etiqueta en Gmail los correos con facturas, los carga, y ve qué
+  facturas en PPD tienen su vencimiento en el calendario de pagos y cuáles no.
 - **Quien lleva lo fiscal**, cuando revisa proveedores: si alguno está en la lista 69-B del SAT, cuánto se le compró y qué
   facturas de gasto rompen la política de efectivo.
 - **Quien opera almacén o cadena de frío**: qué lotes están en cuarentena y por qué, o qué pasó en una cámara en un mes.
@@ -46,10 +60,12 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
 
 - **Runtime**: Node `>=22.18` (usa `node:sqlite`, experimental en Node 22, y corre TypeScript sin compilar).
 - **Dependencias del sistema**: ninguna obligatoria. `pdftotext` (poppler) para leer PDF; sin él, un PDF no se lee.
-  `gog` (probado con la v0.48.0, conectado a la cuenta con permiso de Drive) solo para `ingestar-drive`.
+  `gog` (probado con la v0.48.0, conectado a la cuenta con permiso de lectura en Drive, Gmail y Calendar) solo para
+  `ingestar-drive`, `ingestar-gmail` e `ingestar-agenda`.
 - **CPU, GPU y memoria**: sin GPU. Medido el 2026-11-15 en la máquina del laboratorio (WSL2): ingerir el corpus sintético
   de 1 000 documentos tardó 6.061 s (real). Memoria: no medido.
-- **Servicios externos**: ninguno en modo `local`. Con `ingestar-drive`, la API de Google Drive por `gog`. En modo
+- **Servicios externos**: ninguno en modo `local`. Con `ingestar-drive`, `ingestar-gmail` e `ingestar-agenda`, las APIs de Drive, Gmail y
+  Calendar por `gog`. En modo
   `cloudflare`, la API de Cloudflare D1 (y R2 para los archivos).
 - **Variables de entorno**: `ORACULO_HOME`, `ORACULO_DB_PATH`, `ORACULO_BLOBS_PATH`, `ORACULO_MODO`, `ORACULO_INQUILINO`,
   `ORACULO_RFC_EMPRESA`; y para el modo nube, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_D1_DATABASE_ID` y
@@ -58,8 +74,9 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
 - **Almacenamiento**: una base SQLite y una bóveda de archivos en `ORACULO_HOME` (por defecto `.oraculo/` dentro de esta
   carpeta, ignorada por git). `node src/cli.ts limpiar` borra la base, compactándola para que lo borrado no quede
   en el archivo, y las copias de los documentos; la carpeta original de la empresa no se toca.
-- **Salida del perímetro (C4)**: en modo `local`, nada sale de la máquina. `ingestar-drive` trae datos de la cuenta de
-  Drive de la empresa a la máquina; a Google solo van las peticiones de listar y bajar. En modo `cloudflare` (y con
+- **Salida del perímetro (C4)**: en modo `local`, nada sale de la máquina. Las cargas de Google traen a la máquina datos
+  de la cuenta de la empresa (con Gmail, también de quien le escribe); a Google solo van las peticiones de lectura.
+  Con correos y agenda reales, el Oráculo espera su AISIA: hasta su firma, solo datos de prueba. En modo `cloudflare` (y con
   `oraculo_sincronizar_cloudflare`), los datos de la empresa van a Cloudflare: con datos reales eso incluye nómina,
   contratos y RFC de terceros, y **no tiene decisión C4 ni AISIA**. Hasta tenerlas, solo datos sintéticos.
 
@@ -71,6 +88,8 @@ npm run demo                                   # ingiere demo-empresa/ y enseña
 npm run generar-sintetico                      # crea sintetico/: 1 000 documentos de una empresa ficticia
 node src/cli.ts ingestar ./sintetico
 node src/cli.ts ingestar-drive "https://drive.google.com/drive/folders/<id>" RFC_DE_LA_EMPRESA   # necesita gog
+node src/cli.ts ingestar-gmail "Facturas,Proveedores" RFC_DE_LA_EMPRESA    # los correos con esas etiquetas
+node src/cli.ts ingestar-agenda "Vencimientos" 2026-01-01 2026-12-31       # un calendario, como tabla
 node src/cli.ts preguntar "¿Qué proveedores están en la lista 69-B?"
 node src/cli.ts sql "SELECT sku, lote_id, estado_lote FROM tabla_inventario_lotes_gs1 WHERE estado_lote != 'DISPONIBLE'"
 node src/cli.ts reglas
@@ -102,6 +121,10 @@ ingesta de la demo, las tablas elásticas, las cifras deterministas y la cadena 
 copias de los documentos ni restos en el archivo de la base o su WAL, por la línea de comandos y con la base abierta.
 Y `ingestar-drive` contra un `gog` falso (`prueba-drive.ts`): dos páginas, una subcarpeta, Docs y Hojas exportados, lo
 omitido con su motivo, un nombre que intenta salirse de la carpeta, que solo lista y baja, y que la temporal se borra.
+Y `ingestar-gmail` e `ingestar-agenda` (`prueba-gmail-agenda.ts`), con ataques a propósito: un correo sin la etiqueta
+en un hilo etiquetado, un correo con una «regla», una lista 69-B, un perfil con otro RFC y una nómina adjuntos, una «etiqueta» con
+operadores de búsqueda, invitados y lugar en un evento; y el cruce PPD y agenda con coincidencia y sin ella. Su
+contraprueba (2026-11-16): doce sabotajes, uno por protección, y cada uno tumba al menos una prueba.
 
 ## Futuro
 
@@ -110,6 +133,10 @@ y suscripciones. Es una propuesta, sin construir.
 
 ## Cambios
 
+- **1.2.0** (2026-11-16): `ingestar-gmail` (los correos con las etiquetas que elijas, texto y adjuntos) e
+  `ingestar-agenda` (un calendario como tabla), como fuente externa; el motor cruza las facturas en PPD con la agenda.
+  `ingestarCarpetaEmpresa` recibe sus opciones en un objeto (`etiquetaOrigen`, `fuenteExterna`). Prueba nueva:
+  `prueba-gmail-agenda.ts`.
 - **1.1.0** (2026-11-16): `ingestar-drive` carga una carpeta de Google Drive por el CLI `gog`, solo lectura.
   `ingestarCarpetaEmpresa` acepta cómo citar cada archivo (por defecto, su ruta). Prueba nueva: `prueba-drive.ts`.
 - **1.0.1** (2026-11-16): `limpiar` borra también las copias de los documentos (antes quedaban las 7 de 7 de la
