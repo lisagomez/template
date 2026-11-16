@@ -17,16 +17,14 @@ vencimientos y `configurar` (#314); 1.3.0 acciones por etiqueta y `atender` (PRP
 aislado de las capturas, reporte v2 (PRP-017). El zip para empresas es la 1.2.0,
 con la guía «Oráculo Empresarial: guía para la empresa» en Claude Docs: con demo o datos ficticios hasta tener su AISIA.
 
-**Gobernanza.** AISIA v2 firmada el 16/11 (`.claude/gobernanza/AISIA-oraculo-empresarial.md`): datos reales del
-laboratorio y correos DUMP de sus clientes, en su máquina, modo `local`, 90 días, con la revisión 16 de la de Soporte
-SAP. Con PRP-017, propuestas sin firmar de la v3 y de la revisión 17 (`docs/goals/`; guiones
-`~/firma-aisia-oraculo-v3.sh` y `~/firma-aisia-soporte-17.sh`): sin esas firmas, el OCR solo con capturas sintéticas
-(no exportar las tres variables al correr `atender`). **C1 reducido**: el PRP-016 aprobó C1 (el agente lee los reportes), pero choca con D7 y con dos
+**Gobernanza.** AISIA v3 firmada el 16/11 (`.claude/gobernanza/AISIA-oraculo-empresarial.md`): datos reales del
+laboratorio y correos DUMP de sus clientes, con sus capturas leídas por OCR local dentro de `bwrap`, en su máquina,
+modo `local`, 90 días, con la revisión 17 de la de Soporte SAP (firmada el mismo día). **C1 reducido**: el PRP-016 aprobó C1 (el agente lee los reportes), pero choca con D7 y con dos
 infirmables de la AISIA de Soporte SAP, así que el resumen de `atender` enmascara lo del cliente (`Z…`, `Y…`, `/…/…`)
 y `reporte <id>` solo sale en una terminal. Abrir el archivo lo frena esta regla, no el código.
 
 **Medido (PRP-017, corpus sintético de 33 capturas):** sale el 78 % de los códigos (63 % con letra monoespaciada;
 DejaVu Sans Mono pierde el guion bajo), 16 mal leídos, 2,06 s por correo con una captura.
 
-**Pendientes del laboratorio:** firmar la v3 y la revisión 17; luego la fase 7 del PRP-017 (`atender DUMP --rehacer`
+**Pendientes del laboratorio:** la fase 7 del PRP-017 (`atender DUMP --rehacer`
 sobre el correo de las tres PNG, solo cifras); el modo `cloudflare` y el paquete con datos reales siguen sin AISIA.

@@ -124,8 +124,8 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   `atender` puede correr con los correos reales que el laboratorio etiquete, en su máquina.
   Las capturas (1.4.0) se leen en la máquina, con el OCR local y aislado: **ninguna imagen ni su texto salen del
   perímetro**. Con capturas reales necesitan la **v3 de la AISIA** y la revisión 17 de la de Soporte SAP.
-  Estado de la v3: propuesta, sin firmar (`docs/goals/oraculo-empresarial-AISIA-v3-propuesta.md`).
-  Hasta su firma, el OCR solo con capturas sintéticas: no exportes las tres variables al correr `atender`.
+  Estado de la v3: firmada el 2026-11-16 (`.claude/gobernanza/AISIA-oraculo-empresarial.md`).
+  Con las tres variables exportadas, `atender` lee las capturas reales que el laboratorio etiquete, en su máquina.
   En modo `cloudflare` (y con `oraculo_sincronizar_cloudflare`), los datos de la empresa van a Cloudflare: con datos
   reales eso incluye nómina, contratos y RFC de terceros, y **no tiene decisión C4 ni AISIA**. Hasta tenerlas, solo
   datos sintéticos.

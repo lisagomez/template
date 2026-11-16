@@ -37,7 +37,7 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
   de la máquina y el perfil «pantalla» del extractor, **dentro de `bwrap`**: sin red, sin ver `$HOME` salvo el
   Tesseract y `pytesseract` en solo lectura, ni el correo, sin escribir en disco, y muere con `ss-triage`. De la imagen sale su huella, con las transacciones
   confirmadas por el catálogo de la mesa (`VAO1` → `VA01`; una ambigua o de fuera, no), y un cuarto aviso.
-  Con capturas reales, tras la revisión 17 de la AISIA (sin firmar: `docs/goals/soporte-sap-AISIA-revision-17-ocr.md`).
+  Con capturas reales, tras la revisión 17 de la AISIA (firmada el 2026-11-16).
 
 ### Qué no hace
 

@@ -4,7 +4,8 @@
 > sale una transacción del catálogo, corregida si hay una única variante por confusión; **OCR-2** el motor corre aislado
 > con `bwrap` (sin red y sin ver `$HOME`), y sin `bwrap` no hay OCR; **OCR-3** revisión de la AISIA del Oráculo y
 > revisión 17 de la de Soporte SAP, firmadas antes del correo real. **Fases 1 a 6 y 8 ejecutadas** (bucle agéntico,
-> rama `herramientas/ocr-capturas-dump`); la **7** (el correo real) espera las dos firmas.
+> rama `herramientas/ocr-capturas-dump`). **La v3 de la AISIA del Oráculo y la revisión 17 de la de Soporte SAP,
+> firmadas por el laboratorio el 2026-11-16**; la **7** (el correo real) va después del merge.
 > **Fecha**: 2026-11-16
 > **Proyecto**: template · `tools/soporte-sap` (`ss-triage --correo`), `tools/oraculo-empresarial` (1.3.0 → 1.4.0) y el
 > motor local de `tools/extractor-documental` (0.9.0 → 0.10.0), sobre `main` @ 26afde8
