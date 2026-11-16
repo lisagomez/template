@@ -501,6 +501,29 @@ permita la decisión C.
   | Sin tope por corrida | la misma |
   | La validación no mira la lista de campos / un código sin forma / los tres avisos | «atender no se fía de ss-triage…» |
 
+### Fase 5 — hasta las propuestas sin firmar
+
+- **Propuestas, fuera del registro y sin firmar**:
+  - `docs/goals/oraculo-empresarial-AISIA-v2-propuesta.md`: la v2 entera de la AISIA del Oráculo (sustituye a la v1 al
+    firmarse), con el C3 de las acciones en su §2 bis y cada mitigación con la prueba que la sostiene.
+  - `docs/goals/soporte-sap-AISIA-revision-16-correo.md`: la AISIA de Soporte SAP entera con la revisión 16 metida en
+    la cabecera, la §4 y la §5 (el formato de la revisión 15). Mientras exista, `pruebas/firmas.ts` compara la matriz
+    con ella.
+- **Antes de firmar: C1 y D7.** Al redactar la revisión salió un choque que el PRP no veía: la AISIA de Soporte SAP (D7)
+  deja ir a un modelo externo lo anonimizado o generalizado solo con el anonimizador medido (D9) y un contrato sin
+  conservación ni entrenamiento, y pone el secreto del N3 entre los infirmables. La huella no tiene datos personales,
+  pero sí los objetos Z del cliente, y con C1 el agente los lee. Las dos propuestas lo dicen y ofrecen **C1 reducido**
+  (el agente solo ve el resumen con los Z enmascarados). El código no cambia hasta que el laboratorio decida.
+- La matriz gana seis filas del correo (cinco probadas y la brecha del nombre Z) además de las dos de la fase 1, y cada
+  probada se demostró con `node tools/soporte-sap/evidencia/firmas.ts --filas …`: verde sin sabotaje y roja con él.
+- **Guiones de firma**, no interactivos, en `~/firma-aisia-oraculo-v2.sh` y `~/firma-aisia-soporte-16.sh`: comprueban
+  que la propuesta está «sin firmar» y que la firmada es la que sustituyen, cambian el estado, añaden la línea de firma
+  (`2026-11-16`), ponen al día el README del Oráculo y la guía de la mesa, y dejan todo en `git add`, sin commit.
+  Simulados en un `git init` aparte: la primera corrida firma y la segunda se rechaza.
+- README del Oráculo (1.3.0, `configurar accion`, `atender`, infraestructura y salida del perímetro), `package.json`
+  1.3.0, README de Soporte SAP (`ss-triage --correo`), manifiesto de sus CLIs, inventario y `docs/MESA-DEL-EXPERTO.md`
+  (la mesa cambió por B2).
+
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
