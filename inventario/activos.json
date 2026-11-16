@@ -291,6 +291,14 @@
    "cubre": ["tools/plano-mcp"]
   },
   {
+   "id": "TPL-oraculo-empresarial",
+   "nombre": "Oraculo Empresarial (Turno 25): CLI y servidor MCP por stdio que ingieren la carpeta de una empresa (CFDI, CSV, JSON, Markdown, PDF con texto) en SQLite elastica y responden con un motor determinista con cita; SQL de solo lectura y freno de escrituras; sin registrar como MCP en el repo (1.0.0)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "tools/oraculo-empresarial", "responsable": "dep-sw",
+   "origen": ["tools/oraculo-empresarial/README.md"],
+   "cubre": ["tools/oraculo-empresarial"]
+  },
+  {
    "id": "TPL-feature-landing-pages",
    "nombre": "Landing pages en el panel (/landing-pages): la lista por negocio con su estado, el alta que conversa con el Orquestador del departamento de landings por la galeria local, el editor visual (secciones, diseno, revision y aprobacion por huella, IA por seccion y plantillas), Contactos y Publicacion, y el almacen en Supabase (tablas lp_* con RLS por membresia, sin service_role; PRP-014); publica solo en el laboratorio",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",

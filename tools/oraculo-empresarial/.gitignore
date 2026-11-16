@@ -1,0 +1,4 @@
+# La base del Oráculo (SQLite y archivos ingeridos): datos de una empresa, nunca al repo.
+.oraculo/
+# El corpus sintético se regenera idéntico con `npm run generar-sintetico` (semilla fija).
+sintetico/
