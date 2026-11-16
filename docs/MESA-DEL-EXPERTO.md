@@ -255,7 +255,7 @@ Va con la revisión 15 de la AISIA, firmada el 2026-11-15, con el C3.
 - **Qué no hace**: no manda celdas, encabezados ni el nombre del archivo; no lee un .xls viejo (se guarda como .xlsx o
   CSV) ni un PDF escaneado (en el navegador no hay OCR); no manda números de SAP Note (el filtro trata siete cifras como
   dato personal). No se conecta a ningún SAP: sigue D6.
-- **Los errores de ABAP por su nombre** (PRP-016, decisión B2, va en la revisión 16 de la AISIA, sin firmar): además de
+- **Los errores de ABAP por su nombre** (PRP-016, decisión B2, revisión 16 de la AISIA, firmada el 2026-11-16): además de
   los prefijos de siempre (`DBSQL_…`, `CX_SY_…`), entran 12 nombres exactos que no tienen uno, como `TIME_OUT`,
   `UNCAUGHT_EXCEPTION` o `DBIF_RSQL_SQL_ERROR`. Por su nombre entero, nunca como prefijo: `TIME_OUT_JUAN` no entra.
 - **Dónde vive**: la huella y el lector son UNA sola copia en `tools/soporte-sap/src/huella.ts` y `lee-adjunto.ts`

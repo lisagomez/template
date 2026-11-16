@@ -108,8 +108,8 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   AISIA**, y la revisión 16 de la de Soporte SAP. Lo que el agente lee va al proveedor del modelo, así que el resumen
   de `atender` enmascara los nombres del cliente (`Z…`, `Y…`, `/…/…`) y el reporte entero, que los lleva, solo lo
   enseña `reporte <id>` en una terminal (C1 reducido). Es una regla, no un cerrojo: un agente que abre el archivo, lo ve.
-  Estado de la v2: propuesta, sin firmar (`docs/goals/oraculo-empresarial-AISIA-v2-propuesta.md`).
-  Hasta su firma, `atender` solo con datos sintéticos y un `gog` falso.
+  Estado de la v2: firmada el 2026-11-16 (`.claude/gobernanza/AISIA-oraculo-empresarial.md`).
+  `atender` puede correr con los correos reales que el laboratorio etiquete, en su máquina.
   En modo `cloudflare` (y con `oraculo_sincronizar_cloudflare`), los datos de la empresa van a Cloudflare: con datos
   reales eso incluye nómina, contratos y RFC de terceros, y **no tiene decisión C4 ni AISIA**. Hasta tenerlas, solo
   datos sintéticos.
