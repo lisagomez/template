@@ -1,6 +1,6 @@
 # Propuesta de CDC: la skill google-workspace pasa a `gog` fijado con la cuenta del laboratorio, y el Oráculo carga Drive
 
-> **Estado (2026-11-16): propuesta, espera la firma del laboratorio.**
+> **Estado (2026-11-16): firmada por el laboratorio (lisagomez).** La versión firmada es la entrada «2026-11-16 — google-workspace…» de `.claude/gobernanza/BITACORA-CDC.md`. Este archivo ya no se borra.
 >
 > **Propuesta, no entrada de bitácora.** Se redacta fuera de `.claude/gobernanza/BITACORA-CDC.md` (una entrada sin
 > firma tumba `verify:gobernanza`, aprendizaje del 2026-09-20). La firma la escribe el laboratorio.
