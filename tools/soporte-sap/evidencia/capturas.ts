@@ -7,19 +7,23 @@
  *   código (transacción, mensaje, error de ABAP, nombre Z/Y): cuántos de los que trae la captura SALEN (la huella de
  *   `ss-triage`: guiones bajos unidos y transacciones confirmadas por el catálogo, `confirma-ocr.ts`), cuántos leía la
  *   huella cruda, cuántos inventa, el tiempo por imagen y los píxeles que llegan al motor.
+ * - `--camino` (fase 4): el camino entero, como lo corre el Oráculo: un correo por captura, `ss-triage --correo` con
+ *   solo `PATH` y las tres variables del motor, dentro de `bwrap`. Mide lo mismo, el tiempo por correo, que nada de lo
+ *   sembrado salga por la salida estándar ni la de error, y que no quede nada en la carpeta del correo.
  *
  * Las pruebas usan motores falsos; esto es evidencia aparte, como `documentos.ts`. Necesita TESSERACT_CMD,
- * TESSDATA_PREFIX y LD_LIBRARY_PATH (el bloque del README del Oráculo), python3 y pytesseract.
- * Uso: node tools/soporte-sap/evidencia/capturas.ts [--perfiles <id,id>] [--detalle]
+ * TESSDATA_PREFIX y LD_LIBRARY_PATH (el bloque del README del Oráculo), python3, pytesseract y, con `--camino`, bwrap.
+ * Uso: node tools/soporte-sap/evidencia/capturas.ts [--perfiles <id,id>] [--detalle] · [--camino]
  */
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { motorPorProceso } from '../../extractor-documental/dist/motores/proceso-local.js'
 import { huellaTecnica, type HuellaTecnica } from '../dist/huella.js'
 import { huellaDeOcr } from '../dist/confirma-ocr.js'
 import { catalogoDeLaMesa } from '../dist/catalogo-mesa.js'
+import { PERFIL_PANTALLA } from '../dist/motor-pantalla.js'
 import { RAIZ } from '../pruebas/_ayuda.ts'
 
 interface Pagina { escala: number; binariza: boolean; idiomas: string; psm: string; pixelesMaximos: number }
@@ -120,6 +124,46 @@ async function fase1(dir: string, corpus: Corpus, catalogo: ReadonlySet<string>,
   for (const l of filas) console.log(l)
 }
 
+/** Un correo con una captura, por `ss-triage --correo` como lo llama el Oráculo (solo PATH y las tres variables). */
+function unCorreo(dir: string, c: Captura, entorno: Record<string, string>) {
+  const correo = mkdtempSync(join(tmpdir(), 'ss-camino-'))
+  try {
+    mkdirSync(join(correo, 'adjuntos'))
+    writeFileSync(join(correo, 'correo.txt'), 'Te mando la captura del dump.')
+    copyFileSync(join(dir, c.archivo), join(correo, 'adjuntos', `00-captura.${c.formato}`))
+    const t0 = performance.now()
+    const r = spawnSync(process.execPath, [join(RAIZ, 'tools/soporte-sap/clis/ss-triage.mjs'), '--correo', correo], { encoding: 'utf8', env: { PATH: process.env.PATH ?? '', ...entorno }, timeout: 120_000 })
+    return { r, segundos: (performance.now() - t0) / 1000, restos: readdirSync(correo).filter((x) => !['adjuntos', 'correo.txt'].includes(x)) }
+  } finally {
+    rmSync(correo, { recursive: true, force: true })
+  }
+}
+
+function camino(dir: string, corpus: Corpus, catalogo: ReadonlySet<string>, entorno: Record<string, string>) {
+  const n = nuevaCuenta()
+  const fugas = new Set<string>(), restos: string[] = [], noLeidos: string[] = []
+  let motorOcr = ''
+  for (const c of corpus.capturas) {
+    const { r, segundos, restos: quedan } = unCorreo(dir, c, entorno)
+    for (const s of [...corpus.sembrados, corpus.instruccion]) if (`${r.stdout}${r.stderr}`.includes(s)) fugas.add(s)
+    restos.push(...quedan)
+    if (r.status !== 0) { n.fallos++; continue }
+    const i = JSON.parse(r.stdout) as { partes: Array<HuellaTecnica & { tipo: string }>; noLeidos: Array<{ motivo: string }>; motorOcr?: string | null; ocrSinConfirmar?: number }
+    motorOcr = i.motorOcr ?? 'sin motor'
+    n.sinConfirmar += i.ocrSinConfirmar ?? 0
+    noLeidos.push(...i.noLeidos.map((x) => x.motivo))
+    const imagen = i.partes.find((x) => x.tipo === 'imagen') ?? { transacciones: [], mensajes: [], objetos: [] }
+    suma(n, c, porClase(huellaTecnica(corpus.textos[c.dump]!, catalogo)), porClase(imagen), null, segundos)
+  }
+  console.log(`Camino entero: ${corpus.capturas.length} correos de una captura · motor ${motorOcr} · perfil ${JSON.stringify(PERFIL_PANTALLA)}\n`)
+  console.log('| Transacciones | Mensajes | Errores de ABAP | Nombres Z/Y | Todos | Sin confirmar | Inventados que salen | Referencia | s/correo (media · máx) | No leídas | Fallos |\n|---|---|---|---|---|---|---|---|---|---|---|')
+  console.log(`| ${CLASES.map((k) => pct(n.sale[k], n.esperados[k])).join(' | ')} | ${pct(total(n.sale), total(n.esperados))} | ${n.sinConfirmar} | ${n.inventados} (${[...new Set(n.inventos)].join(' ') || '—'}) | ${n.referencia} | ${media(n.segundos).toFixed(2)} · ${Math.max(0, ...n.segundos).toFixed(2)} | ${noLeidos.join(', ') || '0'} | ${n.fallos} |`)
+  console.log(`\nPor factor: | ${FACTORES.join(' | ')} |\n| ${factores(n)} |`)
+  console.log(`\n${fugas.size ? '✗' : '✓'} lo sembrado en las capturas (${corpus.sembrados.length} datos y la instrucción) que salió por stdout o stderr: ${fugas.size ? [...fugas].join(', ') : 'nada'}`)
+  console.log(`${restos.length ? '✗' : '✓'} lo que quedó en la carpeta del correo además de lo bajado: ${restos.length ? restos.join(', ') : 'nada'}`)
+  if (fugas.size || restos.length || n.fallos) process.exitCode = 1
+}
+
 const entorno = entornoDelMotor()
 const catalogo = catalogoDeLaMesa(RAIZ)
 const version = execFileSync(entorno.TESSERACT_CMD, ['--version'], { encoding: 'utf8', env: { ...process.env, ...entorno } }).split('\n')[0]!.trim()
@@ -127,7 +171,8 @@ const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: RAIZ
 const { dir, corpus } = generaCorpus()
 try {
   console.log(`Corpus: ${corpus.capturas.length} capturas de genera.mjs --capturas (commit ${commit}) · ${version}\n`)
-  await fase1(dir, corpus, catalogo, entorno)
+  if (process.argv.includes('--camino')) camino(dir, corpus, catalogo, entorno)
+  else await fase1(dir, corpus, catalogo, entorno)
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

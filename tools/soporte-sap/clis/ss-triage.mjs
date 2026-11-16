@@ -10,10 +10,15 @@
  * `--correo` (PRP-016) lee la carpeta de un correo que bajó el Oráculo (`correo.txt` y `adjuntos/`) y devuelve SOLO
  * su huella técnica, lo que no se leyó y el triage en el sistema que nombre el correo (o en los dos), sin prioridad
  * ni parámetros. El crudo llega por carpeta, nunca por argumento. Si algo falla, el error no repite nada del correo.
+ *
+ * Las capturas (PRP-017): con `TESSERACT_CMD`, `TESSDATA_PREFIX` y `LD_LIBRARY_PATH` en el entorno, cada imagen PNG, JPEG
+ * o WebP pasa por el Tesseract local con el perfil «pantalla», AISLADO con `bwrap` (sin red, sin ver `$HOME`, sin
+ * escribir en disco); sin `bwrap`, no hay OCR y se dice. Su carpeta de trabajo vive dentro de la del correo y se borra
+ * al terminar. Sin esas variables, el informe es el de antes.
  * Exit: 0 · 2 uso · 3 falta construir tools/soporte-sap, tools/grafo-conocimiento o tools/extractor-documental · 4 el
  * correo no se pudo leer.
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -41,18 +46,28 @@ if (a.valores.correo !== undefined) {
   const { catalogoDeLaMesa } = await construido('../dist/catalogo-mesa.js')
   const { cuentaPaginasPdf, leeCapaCero } = await construido('../../extractor-documental/dist/capa-cero.js')
   const { validaRfc, validaCurp, validaNss } = await construido('../../extractor-documental/dist/index.js')
+  const { puertoDelEntorno } = await construido('../dist/motor-pantalla.js')
+  const { motorPorProceso } = await construido('../../extractor-documental/dist/motores/proceso-local.js')
+  const SCRIPT_DEL_MOTOR = join(RAIZ, 'tools', 'extractor-documental', 'motores-locales', 'tesseract.py')
+  let trabajo
+  let salida = 0
   try {
+    const correo = leeCarpetaDeCorreo(a.valores.correo)
+    const conOcr = puertoDelEntorno(process.env, a.valores.correo, SCRIPT_DEL_MOTOR, motorPorProceso)
+    trabajo = conOcr.trabajo
     const puertos = {
       catalogo: catalogoDeLaMesa(RAIZ), capa: { leeCapaCero: (pdf) => leeCapaCero(pdf), cuentaPaginasPdf }, motor, matriz: MATRIZ_LABORATORIO,
-      validadores: { rfc: (x) => validaRfc(x), curp: validaCurp, nss: validaNss },
+      validadores: { rfc: (x) => validaRfc(x), curp: validaCurp, nss: validaNss }, ...(conOcr.ocr ? { ocr: conOcr.ocr } : {}),
     }
-    console.log(JSON.stringify(await informeDeCorreo(leeCarpetaDeCorreo(a.valores.correo), puertos), null, 1))
+    console.log(JSON.stringify(await informeDeCorreo(correo, puertos), null, 1))
   } catch {
     // Sin el mensaje del error: podría citar un nombre de archivo o un pedazo del correo.
     console.error('ss-triage: el correo no se pudo leer')
-    process.exit(4)
+    salida = 4
+  } finally {
+    if (trabajo) rmSync(trabajo, { recursive: true, force: true })
   }
-  process.exit(0)
+  process.exit(salida)
 }
 
 const sistema = a.valores.sistema ?? 'S4HANA'
