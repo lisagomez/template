@@ -1,7 +1,8 @@
 # PRP-018: Que el OCR lea las pantallas reales de ST22, y qué de lo estándar de SAP de una pila entra en la huella
 
 > **Estado**: APROBADO por el laboratorio el 2026-11-16, rama `herramientas/ocr-pantallas-reales`. **En ejecución**
-> (bucle agéntico, fases 1 a 5 y 7; la 6 espera las firmas): ver «Ejecución». Decisiones, las tres recomendadas: **HUELLA-1 = 1a**
+> (bucle agéntico): **fases 1 a 5 y 7 ejecutadas**; la 6 espera las firmas. **La regla no eligió perfil 2**: sigue el
+> perfil 1 (fase 3). Las propuestas de la revisión 18 y de la v4 esperan la firma del laboratorio. Ver «Ejecución». Decisiones, las tres recomendadas: **HUELLA-1 = 1a**
 > (lo estándar por forma, solo en el espacio de nombres de SAP), **HUELLA-2 = 2b** (lo del cliente con esas formas no
 > entra) y **OCR-4 = 4a** (la captura ya compartida como contraste, solo conteos). La regla para elegir el perfil va escrita aquí y se aprueba con el PRP: no se decide después de medir.
 > **Fecha**: 2026-11-16
@@ -46,31 +47,31 @@ con el perfil 2 y la huella nueva.
 
 ### Criterios de Éxito
 
-- [ ] **El corpus nuevo se parece a la pantalla real en lo que decide el perfil.** Medido por conteo de palabras, ordena
+- [x] *(a 3x; a 2x binarizado no: fase 1)* **El corpus nuevo se parece a la pantalla real en lo que decide el perfil.** Medido por conteo de palabras, ordena
       `psm 4`, `6` y `11` como la captura real: `6` y `11` por encima de `4`. Si no los ordena así, se corrige el corpus
       antes de elegir.
-- [ ] **El perfil 2 se elige con la regla escrita en este PRP** (fase 3). La tabla perfil × clase de código de los dos
+- [ ] *(la regla corrió y no eligió ninguno: no hay perfil 2, sigue el 1; la tabla sí está, fase 3)* **El perfil 2 se elige con la regla escrita en este PRP** (fase 3). La tabla perfil × clase de código de los dos
       corpus queda aquí, con tasa, inventados, tiempo, píxeles y fuente (generador y commit). En la captura real lee al
       menos el **80 %** de las palabras (hoy, el 60 %).
-- [ ] **Lo que decida HUELLA-1 sale, y lo que decida HUELLA-2 no.** Una pila inventada de Web Dynpro y una clásica (SD)
+- [x] **Lo que decida HUELLA-1 sale, y lo que decida HUELLA-2 no.** Una pila inventada de Web Dynpro y una clásica (SD)
       dan lo estándar que se aprobó, en la mesa y en el correo, con la misma copia de la huella. Un nombre del cliente con
       esa forma (`ZCL_…`, `SAPLZ…`) sale o no según HUELLA-2.
-- [ ] **Lo que ya salía sigue saliendo.** En una pila de 40 líneas estándar, el error de ABAP y el nombre Z siguen en
+- [x] **Lo que ya salía sigue saliendo.** En una pila de 40 líneas estándar, el error de ABAP y el nombre Z siguen en
       `objetos`, que tiene un tope de 20.
-- [ ] **Una clase o un nombre generado no sale como transacción.** `/IWBEP/CL_MGW_ABS_DATA` sale en `objetos` y
+- [x] **Una clase o un nombre generado no sale como transacción.** `/IWBEP/CL_MGW_ABS_DATA` sale en `objetos` y
       `/1BCWDY/…` no sale. `/UI2/FLP` sigue saliendo como transacción.
-- [ ] **El triage de los casos de hoy no cambia.** `huella.ts`, `mesa-adjuntos.ts`, `correo.ts` y `ocr.ts` pasan sin
+- [x] *(con una aserción tocada en `huella.ts`, la del vecino `CX_SALV_NOT_FOUND_2`, que la decisión 1a hace entrar: fase 2)* **El triage de los casos de hoy no cambia.** `huella.ts`, `mesa-adjuntos.ts`, `correo.ts` y `ocr.ts` pasan sin
       tocar sus aserciones. Lo estándar no elige transacción, mensaje ni módulo (`categoriza`), y la matriz da lo mismo
       para los casos sintéticos.
-- [ ] **De una imagen solo sale la huella.** Las capturas nuevas siembran, como las del PRP-017, un nombre, un correo, un
+- [x] *(por el camino entero: la salida estándar, la de error y el informe; el reporte sale del informe validado)* **De una imagen solo sale la huella.** Las capturas nuevas siembran, como las del PRP-017, un nombre, un correo, un
       RFC, una CURP, un teléfono, el usuario de SAP, el servidor, el mandante y una instrucción, también dentro de la tabla
       de la pila. Nada de eso sale por la salida estándar, la de error, el informe ni el reporte.
-- [ ] **El presupuesto cabe.** Se mide el tiempo por imagen del perfil 2 en la ventana real y en 4K, y 6 imágenes por el
+- [x] *(con el perfil 1, que sigue)* **El presupuesto cabe.** Se mide el tiempo por imagen del perfil 2 en la ventana real y en 4K, y 6 imágenes por el
       tope más el arranque quedan por debajo de los 120 s del Oráculo, con margen.
-- [ ] **Las dos revisiones (18 de Soporte SAP y v4 del Oráculo) quedan firmadas** antes del correo real. Cada fila nueva
+- [ ] *(propuestas listas y simuladas; falta la firma del laboratorio. Las filas, 8/8)* **Las dos revisiones (18 de Soporte SAP y v4 del Oráculo) quedan firmadas** antes del correo real. Cada fila nueva
       de la matriz sale verde sin sabotaje y roja con él.
-- [ ] **Tras las firmas**, `atender DUMP --rehacer` sobre el correo real, con sus cifras anotadas aquí y sin contenido.
-- [ ] **La captura real y su transcripción no entran en el repo ni en un commit**, y se borran al cerrar el PRP (OCR-4).
+- [ ] *(fase 6, no corrida: espera las firmas)* **Tras las firmas**, `atender DUMP --rehacer` sobre el correo real, con sus cifras anotadas aquí y sin contenido.
+- [ ] *(no entraron; se borran al cerrar el PRP, tras la fase 6)* **La captura real y su transcripción no entran en el repo ni en un commit**, y se borran al cerrar el PRP (OCR-4).
 - [ ] `npm run validate` en verde, corrido después del último commit.
 
 ### Comportamiento Esperado (Happy Path)
@@ -694,6 +695,43 @@ queda en un cuarto del tope: `MS_POR_IMAGEN`, `IMAGENES_POR_CORREO` y el tope de
   firmar»; hacen `git mv` a `.claude/gobernanza/`, ponen al día los README y no hacen commit; una segunda corrida se
   rechaza). Su simulacro va en la fase 7.
 - `npm run verify:gobernanza`: 172/172.
+
+### Fase 7: validación final
+
+- **Simulacro de las firmas** en un clon de esta rama (e398f9e) en el scratchpad, con `FIRMA_REPO`: la primera corrida
+  firma las dos (revisión 18 y v4), deja seis archivos en el índice (las dos AISIA, las dos propuestas borradas por el
+  `git mv` y los dos README) y ningún commit; la segunda corrida rechaza las dos («ya está firmada o cambió»). Lo
+  firmado queda sin el bloque de la propuesta, con la línea de la revisión 18 al pie (Soporte SAP) y «firmada» en la
+  cabecera y la firma al pie (Oráculo); los README dicen «firmada» y que `atender` vuelve a correr sobre correos reales.
+  Sobre lo firmado: `pruebas/firmas.ts` 6/6 contra la AISIA firmada y `verify:gobernanza` 172/172.
+- **Suites**: Soporte SAP 463/463 (fase 2) y, con la prueba del perfil, `ocr.ts` 8/8; Oráculo 22/22; extractor 785/785.
+- **Contrapruebas**: once sabotajes (S1 a S7, S4b, S7b, S9 y S9b), cada uno tumba su prueba por el mensaje esperado y,
+  restaurado, vuelve a verde; las ocho filas probadas de la matriz, verdes sin sabotaje y rojas con él.
+- **Playwright no se corrió**: la mesa no cambia de pantalla (su componente pinta los objetos que lleguen), y
+  `src/features/soporte-sap/pruebas/recorrido.mjs` recorre el laboratorio, no los adjuntos de la mesa. Lo que muestra un
+  adjunto con una pila lo prueba `huella.ts` por el camino de la mesa (su lector y su servidor).
+- `npm run validate`, después del último commit y con el árbol limpio: su cifra va en el informe al laboratorio.
+
+### Lo que queda abierto
+
+- **La firma de las dos propuestas** (`~/firma-aisia-soporte-18.sh` y `~/firma-aisia-oraculo-v4.sh`). Hasta entonces,
+  `atender` no corre sobre correos reales y la mesa alojada no se despliega con la huella nueva.
+- **La fase 6**, tras las firmas: `atender DUMP --rehacer` sobre el correo real (con el perfil 1 y la huella nueva), solo
+  cifras; y borrar la captura real y su transcripción del scratchpad (OCR-4).
+- **Sin perfil 2.** El corpus y la captura real no eligen igual entre escalas: lo que más códigos saca del corpus (a 2x)
+  es lo que peor lee la pila real, y lo que mejor la lee (`psm 6` y `psm 11` a 3x) queda a 4-5 puntos del mejor del
+  corpus y baja en el corpus 1. Otra regla, otro corpus o más capturas reales (que no se piden por el chat: OCR-4) son una
+  decisión del laboratorio, en otro PRP.
+- **Lo estándar mal leído** es la mitad de lo que inventa el perfil 1 en el corpus 1 y casi tres cuartos en el 2: no hay
+  catálogo contra el cual confirmarlo. Brecha declarada en la AISIA.
+- **El sufijo del include partido por el OCR** (`====== CM003`) vuelve a dar mensajes falsos (`CM 003`), uno en 28
+  capturas con el perfil 1 y más con `psm 11`: b10527a lo arregla en el texto, no en lo que separa el OCR. No se tocó (la
+  huella es la medida de la fase 3).
+- El texto de la mesa «No encontré nada técnico (transacciones, mensajes u objetos Z)» se queda corto desde B2 y ahora
+  con lo estándar: es copia de pantalla, no se tocó.
+- `docs/goals/soporte-sap-firmas-matriz.md` (la vista de la matriz) no se regeneró, como en las revisiones 15 a 17: las
+  filas nuevas se demostraron con `--filas`.
+- La base de esta rama (b10527a, los sufijos de include) no está en `main`: va en su propio PR o con este.
 
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
