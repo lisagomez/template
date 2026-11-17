@@ -5,7 +5,8 @@
 > con `bwrap` (sin red y sin ver `$HOME`), y sin `bwrap` no hay OCR; **OCR-3** revisión de la AISIA del Oráculo y
 > revisión 17 de la de Soporte SAP, firmadas antes del correo real. **Fases 1 a 6 y 8 ejecutadas** (bucle agéntico,
 > rama `herramientas/ocr-capturas-dump`). **La v3 de la AISIA del Oráculo y la revisión 17 de la de Soporte SAP,
-> firmadas por el laboratorio el 2026-11-16**; la **7** (el correo real) va después del merge.
+> firmadas por el laboratorio el 2026-11-16**; la **7** (el correo real), corrida el 2026-11-16 tras el merge: cifras en
+> «Ejecución». Lo que mostró (una ventana de SAP GUI, no una pantalla full HD) lo sigue el PRP-018.
 > **Fecha**: 2026-11-16
 > **Proyecto**: template · `tools/soporte-sap` (`ss-triage --correo`), `tools/oraculo-empresarial` (1.3.0 → 1.4.0) y el
 > motor local de `tools/extractor-documental` (0.9.0 → 0.10.0), sobre `main` @ 26afde8
@@ -70,7 +71,7 @@ matriz sigue siendo la sintética: un caso quiere decir que el dump se parece a 
       ni las llaves de `gog`. Contraprueba: con el entorno entero, la prueba cae.
 - [x] **El perfil por defecto del motor no cambia.** Es el zonal que usan la ingesta de la app, `ss-ingesta`, el banco y el
       extractor: sus pruebas y `evidencia/documentos.ts` dan lo mismo antes y después.
-- [ ] **Tras las firmas** *(fase 7, no corrida: espera las firmas)*, `atender DUMP --rehacer` sobre el correo real de las tres PNG, con sus cifras anotadas aquí.
+- [x] **Tras las firmas** *(fase 7, corrida el 2026-11-16)*, `atender DUMP --rehacer` sobre el correo real de las tres PNG, con sus cifras anotadas aquí (en «Ejecución»).
 - [ ] `npm run validate` en verde, corrido después del commit. *(Se corre tras el último commit de esta rama; su cifra va en el informe al laboratorio.)*
 
 ### Comportamiento Esperado (Happy Path)
@@ -466,7 +467,8 @@ laboratorio en su terminal (C1 reducido).
 - [x] Las contrapruebas de las fases 2 a 5, listadas con su resultado (28, en «Ejecución»), y las 16 filas de la matriz.
 - [x] Playwright no aplica: no hay pantalla nueva y la mesa no cambia (`mesa-adjuntos.ts` y `huella.ts` sin tocar sus
       aserciones).
-- [ ] Criterios de éxito cumplidos: todos menos dos, la captura de referencia (a medias, por su fuente) y la fase 7.
+- [ ] Criterios de éxito cumplidos: todos menos uno, la captura de referencia (a medias, por su fuente). La fase 7 se
+      corrió tras las firmas (cifras en «Ejecución»).
 
 ---
 
@@ -703,12 +705,30 @@ debe** (el mensaje de la aserción).
 - `npm run validate`: la primera corrida cayó en `typecheck` (`NODE_ENV`, ver Aprendizajes); arreglado, se corre otra vez
   después del último commit, con el árbol limpio, y la cifra va en el informe al laboratorio.
 
+### Fase 7: el correo de las tres PNG, otra vez (tras las firmas) ✓
+
+El 2026-11-16, con las tres variables exportadas, `atender DUMP --rehacer` sobre el correo real. Solo cifras; el reporte
+lo leyó el laboratorio en su terminal (C1 reducido).
+
+| Qué | Cifra |
+|---|---|
+| Imágenes leídas por el OCR | 3 de 3 |
+| Imágenes sin leer | 0 |
+| Transacciones sin confirmar por el catálogo | 7 |
+| Módulo, transacción o mensaje para el triage | ninguno («sin caso») |
+| Tiempo de la corrida | 13 s |
+| Palabras de la pila de llamadas que leyó el perfil 1, en una de las capturas (diagnóstico de conteos) | 60 % |
+| Mensajes falsos en la huella, de los sufijos de include (`…====CM002` → «CM 002») | 3, de una sola pila |
+
+Los tres mensajes falsos se arreglaron en b10527a (el sufijo del include de una clase se quita antes de buscar). Que la
+huella no diera nada para el triage, y que el perfil 1 leyera el 60 % de la pila, abrieron el PRP-018: la captura real es
+una ventana de SAP GUI con la pila en una tabla, no el texto de lista a pantalla completa del corpus de la fase 1.
+
 ### Lo que queda abierto
 
-- **La fase 7**, tras las dos firmas: con las tres variables exportadas, `atender DUMP --rehacer` sobre el correo de las
-  tres PNG, y aquí, solo cifras.
 - **La letra real**: el corpus dice que la monoespaciada rinde menos (63 %) y que DejaVu Sans Mono pierde el guion bajo;
-  la fase 7 dirá cómo son las capturas reales, y si hace falta un perfil 2 (sube `VERSION_DEL_PERFIL`).
+  la fase 7 mostró que la captura real es otra cosa (una ventana con una tabla), y el perfil 2 lo elige el PRP-018 (sube
+  `VERSION_DEL_PERFIL`).
 - Pillow y `pytesseract` sin versión fijada en la máquina (brecha `c3-ocr-versiones`).
 - Una imagen pegada en el HTML del cuerpo: no verificado si `gog` la baja como adjunto.
 - `docs/goals/soporte-sap-firmas-matriz.md` (la vista en markdown de la matriz) no se regeneró, como en las revisiones
