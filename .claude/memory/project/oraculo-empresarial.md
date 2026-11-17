@@ -2,7 +2,7 @@
 
 **Al día al:** 2026-11-16
 
-> 16/11: `tools/oraculo-empresarial` va por la 1.4.0 (PRP-017, rama `herramientas/ocr-capturas-dump`): `atender`
+> 16/11: `tools/oraculo-empresarial` va por la 1.4.0 (PRP-017, en `main`; el PRP-018 no cambia su código): `atender`
 > lee también las capturas de un correo DUMP con el Tesseract local **dentro de `bwrap`**, si están las tres variables
 > del motor. **El agente no abre `reportes/` ni corre `reporte`** (C1 reducido): llevan los nombres Z del cliente, y lo
 > que lee el agente va al proveedor del modelo.
@@ -26,5 +26,16 @@ y `reporte <id>` solo sale en una terminal. Abrir el archivo lo frena esta regla
 **Medido (PRP-017, corpus sintético de 33 capturas):** sale el 78 % de los códigos (63 % con letra monoespaciada;
 DejaVu Sans Mono pierde el guion bajo), 16 mal leídos, 2,06 s por correo con una captura.
 
-**Pendientes del laboratorio:** la fase 7 del PRP-017 (`atender DUMP --rehacer`
-sobre el correo de las tres PNG, solo cifras); el modo `cloudflare` y el paquete con datos reales siguen sin AISIA.
+**Fase 7 del PRP-017 (16/11, correo real, solo cifras):** 3 de 3 imágenes leídas, 0 sin leer, 7 transacciones sin
+confirmar, nada para el triage («sin caso»), 13 s; el perfil 1 leyó el 60 % de la pila de una captura; 3 mensajes falsos
+de sufijos de include (arreglado en b10527a).
+
+**PRP-018 (16/11, rama `herramientas/ocr-pantallas-reales`):** lo estándar de SAP de una pila entra en la huella por su
+forma (HUELLA-1 = 1a; `ZCL_…`/`SAPLZ…` no, 2b). El perfil se re-midió con un corpus de 28 ventanas de SAP GUI contrastado
+por conteos con la captura real: con la regla del PRP **no hubo perfil 2** (los mejores del corpus, a 2x, leen 61-75 %
+de la pila real); sigue `pantalla-1`. Perfil 1: 81 % en el corpus nuevo, 61 % de la pila real.
+
+**Pendientes del laboratorio:** firmar la revisión 18 de Soporte SAP y la v4 de esta AISIA
+(`~/firma-aisia-soporte-18.sh`, `~/firma-aisia-oraculo-v4.sh`); **hasta entonces, `atender` no corre sobre correos
+reales**. Después, la fase 6 del PRP-018 (`atender DUMP --rehacer`, solo cifras) y borrar la captura real y su
+transcripción del scratchpad (OCR-4). El modo `cloudflare` y el paquete con datos reales siguen sin AISIA.

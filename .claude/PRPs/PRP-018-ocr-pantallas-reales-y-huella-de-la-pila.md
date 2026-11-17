@@ -504,8 +504,9 @@ visibles de cada captura sintética, 1416 en las 28). Solo conteos.
 
 - **`src/huella.ts`** (una copia para la mesa y el correo):
   - `esEstandar`: lo estándar por forma (HUELLA-1 = 1a), solo en el espacio de nombres de SAP. `CL_…`, `CX_…` e `IF_…`
-    hasta 30 caracteres (`CLASE_SAP`); las mismas con el espacio de nombres de SAP delante, contando en los 30
-    (`CLASE_CON_NOMBRE`); y `SAPL<grupo>` (hasta 30) y `SAPM<programa>` (hasta 40) sin Z ni Y detrás (`PROGRAMA_SAP`).
+    hasta 30 caracteres (`CLASE_SAP`); las mismas con un espacio de nombres delante, contando en los 30
+    (`CLASE_CON_NOMBRE`; la forma no distingue `/IWBEP/` de un `/ACME/` del cliente: de un texto ya salía, como
+    transacción, y de una captura no salía, porque el catálogo no la confirmaba); y `SAPL<grupo>` (hasta 30) y `SAPM<programa>` (hasta 40) sin Z ni Y detrás (`PROGRAMA_SAP`).
     Un error de ABAP con esa forma (`CX_SY_…`, `CX_SALV_NOT_FOUND`) sigue siendo error (`esPropio`), no estándar.
   - HUELLA-2 = 2b: `ZCL_…`, `YCL_…`, `ZCX_…`, `ZIF_…`, `SAPLZ…`, `SAPLY…` y `SAPMZ…` siguen sin entrar.
   - `TX_CON_NOMBRE` ya no cuenta como transacción una clase (`/IWBEP/CL_…`, que va a `objetos`) ni lo generado (los
@@ -648,6 +649,51 @@ queda en un cuarto del tope: `MS_POR_IMAGEN`, `IMAGENES_POR_CORREO` y el tope de
 |---|---|---|---|
 | S9 | `PERFIL_PANTALLA` con `psm: '6'` sin subir la versión (en el `dist`) | `ocr.ts` · el perfil vigente es el publicado con su versión… | PERFIL_PANTALLA no es el perfil 1 publicado |
 | S9b | `VERSION_DEL_PERFIL = 2` sin registrar el perfil | la misma | PERFIL_PANTALLA no es el perfil 2 publicado |
+
+### Fase 5: las revisiones de las AISIA y la documentación ✓ (falta la firma del laboratorio)
+
+- **Las dos propuestas, fuera del registro** (nada dentro de `.claude/gobernanza/` cambió):
+  - `docs/goals/soporte-sap-AISIA-revision-18-pantallas.md`: la AISIA de Soporte SAP entera con la revisión 18 en su
+    sitio. La cabecera (lo estándar por forma, HUELLA-1 = 1a y 2 = 2b, las clases con espacio de nombres, lo generado, el
+    orden por rango, que lo estándar no elige el triage, y el perfil re-medido sin perfil 2, con sus cifras); en la §4,
+    «Dato personal» (la pila de una captura por el camino entero), «Solución equivocada» (lo estándar en el triage y el
+    perfil re-medido, con sus brechas) y la mesa alojada (lo estándar en la huella de un adjunto y la brecha por forma:
+    `CL_JUAN_PEREZ`, `CL_V_<vista>_CTR` y `/ACME/CL_…`); y en la §5, «El dato del cliente en un proveedor de modelo» y
+    «Lo que escribe el experto, en un tercero».
+  - `docs/goals/oraculo-empresarial-AISIA-v4-propuesta.md`: la v4 del Oráculo. La cabecera, la §2 («Un dump que pasa por
+    vacío» y «Un código mal leído…», con las cifras nuevas), la §2 bis (un nombre elegido por quien escribe, también con
+    forma de clase de SAP), la §3, la §4 (la lista de lo que entra y las contrapruebas) y la §5 (tres brechas nuevas).
+  - Cada afirmación se releyó contra el código. Dos se corrigieron al releer: «el espacio de nombres de SAP» no era
+    exacto para las clases con espacio de nombres (la forma no distingue `/IWBEP/` de un `/ACME/` del cliente, que de un
+    texto ya salía como transacción y de una captura no salía), y «la pila de Web Dynpro» de la captura real no está
+    medida (lo está la pila inventada): se dice así.
+- **La matriz** (`firmas/matriz.ts`): diez filas nuevas, ocho probadas y dos brechas, y la fila `aisia-ocr-mal-leido` se
+  amplía con lo estándar mal leído y sus cifras. `c3-ocr-versiones` no cambia: el id sigue en `pantalla-1`.
+  `node tools/soporte-sap/evidencia/firmas.ts --filas …`: **8/8 probadas, verdes sin sabotaje y rojas con él**.
+
+  | Fila | Estado | Sabotaje (en el `dist`) |
+  |---|---|---|
+  | `aisia-pila-estandar-por-forma` | probado | `esObjeto` sin `esEstandar` |
+  | `aisia-pila-zcl-no-entra` | probado | `CLASE_SAP` con `[ZY]?` delante |
+  | `aisia-pila-saplz-no-entra` | probado | `SAPL` sin `(?![ZY])` |
+  | `aisia-pila-generado-fuera` | probado | `TX_CON_NOMBRE` sin `(?!1)` |
+  | `aisia-pila-clase-con-nombre` | probado | `CLASE_CON_NOMBRE` que no reconoce `CL_`/`CX_`/`IF_` |
+  | `aisia-pila-orden-por-rango` | probado | `rangoDeObjeto` siempre 0 |
+  | `aisia-pila-no-elige-el-triage` | probado | `categoriza` sin `sinEstandar` |
+  | `c3-ocr-perfil-pineado` | probado | `PERFIL_PANTALLA` con `psm: '6'` sin subir la versión |
+  | `aisia-pila-brecha-por-forma` | brecha | — (`CL_JUAN_PEREZ`, `CL_V_<vista>_CTR`, `/ACME/CL_…`) |
+  | `aisia-ocr-perfil-re-medido` | brecha | — (n = 1 y solo conteos) |
+- **Los README**: Soporte SAP (qué hace la pila en la huella, con la revisión 18 «sin firmar»; qué no hace, con las cifras
+  de los dos corpus y de la captura real; dónde está el corpus 2) y Oráculo (las cifras, y «Estado de la v4: propuesta,
+  sin firmar»: hasta su firma, `atender` no corre sobre los correos reales). El Oráculo no cambia de versión: no cambia
+  su código. `npm run revisa:readmes`: 40/40 conformes.
+- **El resto**: la memoria del Oráculo y su línea del índice (`revisa:memoria` en orden), el inventario
+  (`inventario:vista`), y los guiones de firma no interactivos `~/firma-aisia-soporte-18.sh` y
+  `~/firma-aisia-oraculo-v4.sh` (modelo: los de la revisión 17 y la v3; `FIRMA_REPO` por defecto en este worktree;
+  comprueban que la firmada es la revisión 17 / la v3, que la propuesta lleva la firma de la 17 y que el README dice «sin
+  firmar»; hacen `git mv` a `.claude/gobernanza/`, ponen al día los README y no hacen commit; una segunda corrida se
+  rechaza). Su simulacro va en la fase 7.
+- `npm run verify:gobernanza`: 172/172.
 
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 

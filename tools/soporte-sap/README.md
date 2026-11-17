@@ -39,6 +39,12 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
   Tesseract y `pytesseract` en solo lectura, ni el correo, sin escribir en disco, y muere con `ss-triage`. De la imagen sale su huella, con las transacciones
   confirmadas por el catálogo de la mesa (`VAO1` → `VA01`; una ambigua o de fuera, no), y un cuarto aviso.
   Con capturas reales, tras la revisión 17 de la AISIA (firmada el 2026-11-16).
+- **La pila de llamadas en la huella** (PRP-018). De una pila de ST22, en texto o leída de una captura, entra también lo
+  estándar de SAP por su forma y solo en su espacio de nombres: las clases, excepciones e interfaces `CL_…`, `CX_…` e
+  `IF_…` (también con un espacio de nombres delante, `/IWBEP/CL_…`) y los programas `SAPL…` y `SAPM…`, en los objetos y
+  después de los errores de ABAP y los nombres propios. Lo del cliente con esas formas (`ZCL_…`, `SAPLZ…`) no entra, lo
+  que genera SAP (`/1BCWDY/…`) no sale, y lo estándar no elige transacción, mensaje ni módulo en el triage. Es la misma
+  huella en la mesa y en el correo. Con correos, capturas o adjuntos reales, tras la revisión 18 de la AISIA (sin firmar: `docs/goals/soporte-sap-AISIA-revision-18-pantallas.md`).
 
 ### Qué no hace
 
@@ -55,9 +61,12 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
   no le da prioridad: la urgencia y el impacto los declara el cliente con palabras que no salen. Un PDF
   escaneado o un .xls viejo no se leen, ni una imagen sin el motor, sin `bwrap`, en GIF, TIFF o BMP, más
   de seis o sobre el tope de píxeles: se dicen con su motivo. Sin `bwrap` no hay OCR: no corre sin aislar.
-- De una captura no saca el texto, ni un mensaje, error o nombre Z que confirme: esos salen como los leyó el
-  OCR (en el corpus sintético sale el 78 % de los códigos, y 16 mal leídos en 33 capturas). No manda una
-  imagen a un motor externo.
+- De una captura no saca el texto, ni un mensaje, error, nombre Z o nombre estándar que confirme: esos salen
+  como los leyó el OCR. En el corpus de texto a pantalla completa sale el 78 % de los códigos (16 mal leídos en 33
+  capturas); en el de la ventana de SAP GUI con la pila en una tabla, el 81 %, con lo estándar (47 mal leídos en 28);
+  y de la pila de una captura real se leen el 61 % de las palabras (PRP-018). No manda una imagen a un motor externo.
+- No mete en la huella lo del cliente con forma de SAP (`ZCL_…`, `SAPLZ…`), y por su forma deja pasar un nombre
+  escrito como una clase de SAP (`CL_JUAN_PEREZ`): brecha declarada en la AISIA.
 
 ## Casos de uso
 
@@ -114,7 +123,7 @@ una propuesta probada en un Postgres efímero.
 | Triage, matriz sobre el grafo, simulador | `src/categoriza.ts`, `src/matriz.ts`, `src/simulador.ts` |
 | Huella técnica (una copia: mesa y correo) | `src/huella.ts`, `src/lee-adjunto.ts`, `src/catalogo-mesa.ts`, `pruebas/huella.ts` |
 | El correo de un dump (`ss-triage --correo`) | `src/correo.ts`, `src/sistema.ts`, `pruebas/correo.ts` |
-| Sus capturas: OCR aislado y confirmación | `src/motor-pantalla.ts`, `src/confirma-ocr.ts`, `pruebas/ocr.ts`, `documentos/capturas-st22.mjs`, `evidencia/capturas.ts` |
+| Sus capturas: OCR aislado y confirmación | `src/motor-pantalla.ts`, `src/confirma-ocr.ts`, `pruebas/ocr.ts`, `documentos/capturas-st22.mjs` y `ventana-st22.mjs`, `evidencia/capturas.ts` |
 | Ejecutor → supervisor → sala | `src/enjambre.ts` (la sala es `tools/sala-a2a`) |
 | Ingesta de documentos | `src/ingesta.ts` (el extractor documental se inyecta) |
 | Anonimizador | `src/anonimiza.ts`, `src/lexico.ts`, `pruebas/_adversariales.ts` |

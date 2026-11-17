@@ -44,7 +44,11 @@ const OBJETO = new RegExp(`^(?:[ZY](?:${MODULOS})?|DBSQL|SAPSQL|CX_SY|RFC|CALL_F
 export const MENSAJE = /^(?:[A-Z][A-Z0-9]{1,3} \d{3}|CFDI\d{5})$/
 /** Una clase, una excepción o una interfaz de SAP: hasta 30 caracteres, el largo de un nombre de clase. */
 const CLASE_SAP = /^(?:CL|CX|IF)_[A-Z0-9_]{1,27}$/
-/** La misma con el espacio de nombres de SAP delante (`/IWBEP/CL_MGW_ABS_DATA`), que cuenta en los 30. */
+/**
+ * La misma con un espacio de nombres delante (`/IWBEP/CL_MGW_ABS_DATA`), que cuenta en los 30. La forma no distingue uno
+ * de SAP (`/IWBEP/`, `/BOBF/`) del de un cliente (`/ACME/`): esa clase sale como objeto (de un texto salía como
+ * transacción; de una imagen no salía, porque el catálogo no la confirmaba).
+ */
 const CLASE_CON_NOMBRE = /^\/(?!1)[A-Z0-9]{1,10}\/(?:CL|CX|IF)_[A-Z0-9_]{1,27}$/
 /** El programa de un grupo de funciones (`SAPLV45A`, hasta 30) o un module pool (`SAPMV45A`, hasta 40), que no son del cliente. */
 const PROGRAMA_SAP = /^SAP(?:L(?![ZY])[A-Z0-9_]{1,26}|M(?![ZY])[A-Z0-9_]{1,36})$/
@@ -71,8 +75,8 @@ export const esTransaccion = (t: string, catalogo: ReadonlySet<string>): boolean
 /** Lo que ya salía antes del PRP-018: un error de ABAP (por prefijo o de la lista B2) o un nombre propio Z/Y. */
 const esPropio = (t: string): boolean => ERRORES_ABAP.has(t) || (OBJETO.test(t) && !TX_REPORTE.test(t))
 /**
- * Lo estándar de SAP de una pila, por forma (HUELLA-1 = 1a): `CL_…`, `CX_…`, `IF_…` (también con el espacio de nombres de
- * SAP), `SAPL…` y `SAPM…` que no empiezan por Z ni Y. Un error de ABAP con esa forma (`CX_SY_…`, `CX_SALV_NOT_FOUND`)
+ * Lo estándar de SAP de una pila, por forma (HUELLA-1 = 1a): `CL_…`, `CX_…`, `IF_…` (también con un espacio de nombres
+ * delante), `SAPL…` y `SAPM…` que no empiezan por Z ni Y. Un error de ABAP con esa forma (`CX_SY_…`, `CX_SALV_NOT_FOUND`)
  * sigue siendo error, no estándar. Brecha por forma, declarada: un `CL_JUAN_PEREZ` escrito por cualquiera sale.
  */
 export const esEstandar = (t: string): boolean =>
