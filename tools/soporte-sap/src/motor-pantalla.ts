@@ -25,7 +25,12 @@ import type { LecturaOcr, PuertoOcr } from './correo.js'
  * (`psm 4`; con `psm 6` el árbol de la izquierda se mezcla con el dump y se pierden los guiones bajos). Sale el 78 % de
  * los códigos y es el que menos inventa (16 en 33 capturas, contra 30 del de más aciertos, que sale el 81 %): un código
  * inventado lleva a un caso equivocado, uno que falta se dice (OCR-1). Cambiar uno de sus valores cambia lo que se lee:
- * sube `VERSION_DEL_PERFIL`, que va en el id pineado del motor.
+ * sube `VERSION_DEL_PERFIL`, que va en el id pineado del motor (y `pruebas/ocr.ts` ata cada versión a su perfil).
+ *
+ * El PRP-018 lo re-midió con un corpus que se parece a la pantalla real (la ventana de SAP GUI con la pila en una tabla a
+ * rayas, contrastada por conteos con una captura real): los perfiles a 3 puntos o menos del que más códigos saca, todos a
+ * 2x, leen menos del 80 % de las palabras de la pila de la captura real, y la regla del PRP los descarta. Ninguno la pasa:
+ * sigue el perfil 1 (tabla en el PRP-018).
  *
  * El tope de píxeles cuenta la escala: 80 MP deja pasar una captura 4K (3840 × 2160 a 3x son 74,6 MP; 4,6 s medidos) y
  * queda debajo del aviso de bomba de Pillow (89 MP).

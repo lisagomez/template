@@ -625,6 +625,30 @@ al 100 %, 3,30 s; la captura real, 1,1 a 1,2 s. Por el camino entero (fase 4), 1
 correo. 6 imágenes por el tope de 15 s son 90 s más el arranque, debajo de los 120 s del Oráculo, y el peor medido (4K)
 queda en un cuarto del tope: `MS_POR_IMAGEN`, `IMAGENES_POR_CORREO` y el tope de píxeles no se mueven.
 
+### Fase 4: el perfil en `ss-triage` ✓ — sin perfil 2, sin cambio de perfil
+
+- `PERFIL_PANTALLA` y `VERSION_DEL_PERFIL` no cambian (el id sigue en `pantalla-1`). `src/motor-pantalla.ts` dice por qué,
+  con la tabla de la fase 3.
+- **Protección nueva**: `pruebas/ocr.ts` ata cada versión del perfil a sus valores (`PUBLICADOS`): cambiar uno sin subir
+  `VERSION_DEL_PERFIL`, o subirla sin registrar el perfil, tumba «el perfil vigente es el publicado con su versión…».
+- **El camino entero** (`evidencia/capturas.ts --camino`, `ss-triage --correo` con solo `PATH` y las tres variables,
+  dentro de `bwrap`, `taskset -c 0-3`) sobre los dos corpus, con la huella nueva:
+
+  | Corpus | Todos | Estándar | Inventados | Sin confirmar | s/correo (media · máx) | Sembrado en la salida | Restos en la carpeta | Fallos |
+  |---|---|---|---|---|---|---|---|---|
+  | 2 (28 ventanas) | 81 % (332/409) | 79 % (165/209) | 47 | 23 | 1,50 · 2,21 | nada (17 datos, las dos mitades de la instrucción y la instrucción entera) | nada | 0 |
+  | 1 (33 capturas) | 76 % (186/246) | 0 % (0/8) | 32 | 4 | 1,51 · 1,65 | nada (17 datos y la instrucción) | nada | 0 |
+
+  Da lo mismo que la medición por el motor sin `bwrap`: el aislamiento no cambia lo que se lee.
+- Pruebas del Oráculo sin tocar: 22/22. Extractor sin cambios: 785/785.
+
+**Contrapruebas de la fase 4**:
+
+| # | Sabotaje | Prueba que cae | Mensaje |
+|---|---|---|---|
+| S9 | `PERFIL_PANTALLA` con `psm: '6'` sin subir la versión (en el `dist`) | `ocr.ts` · el perfil vigente es el publicado con su versión… | PERFIL_PANTALLA no es el perfil 1 publicado |
+| S9b | `VERSION_DEL_PERFIL = 2` sin registrar el perfil | la misma | PERFIL_PANTALLA no es el perfil 2 publicado |
+
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
