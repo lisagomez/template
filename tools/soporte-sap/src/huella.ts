@@ -64,18 +64,30 @@ function cuenta() {
   return { suma: (x: string) => m.set(x, (m.get(x) ?? 0) + 1), lista: () => [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, POR_CLASE).map(([x]) => x) }
 }
 
+/**
+ * El include de una clase de ABAP: el nombre de la clase rellenado con «=» hasta 30 caracteres y un sufijo de 2 a 5
+ * (`CL_WDR_MAIN_TASK==============CM002`, `…===CP`, `…=CCIMP`). La pila de llamadas de ST22 lo trae en cada línea, y
+ * su sufijo tiene forma de transacción (`CM00V`) o de mensaje (`CM002` salía como «CM 002»): se quita antes de buscar,
+ * y la clase se queda. Un solo «=» cuenta solo si completa los 30 caracteres: así `~transaction=VA01` conserva su
+ * transacción. Dentro del relleno se admite un «-», que es como el OCR lee a veces un «=».
+ */
+const SUFIJO_DE_CLASE = /([A-Za-z0-9_/]+)(=(?:[=-]*=)?)([A-Z0-9]{2,5})(?![A-Za-z0-9_])/g
+export const sinSufijosDeClase = (texto: string): string =>
+  texto.replace(SUFIJO_DE_CLASE, (todo, clase: string, relleno: string) => (relleno.length >= 2 || clase.length + relleno.length === 30 ? `${clase} ` : todo))
+
 /** Lo técnico de un texto: transacciones, mensajes y objetos. Nada más sale de lo leído. */
 export function huellaTecnica(texto: string, catalogo: ReadonlySet<string>): HuellaTecnica {
   const tx = cuenta(), ms = cuenta(), ob = cuenta()
-  for (const m of texto.matchAll(NAMESPACE)) tx.suma(m[0])
+  const limpio = sinSufijosDeClase(texto)
+  for (const m of limpio.matchAll(NAMESPACE)) tx.suma(m[0])
   // Sin los de espacio de nombres: partidos por «/», «/UI2/FLP» dejaría un «UI2» suelto.
-  for (const t of texto.replace(NAMESPACE, ' ').split(/[^A-Za-z0-9_-]+/)) {
+  for (const t of limpio.replace(NAMESPACE, ' ').split(/[^A-Za-z0-9_-]+/)) {
     if (!t || t.length > 42) continue
     if (esTransaccion(t, catalogo)) tx.suma(t)
     else if (esObjeto(t)) ob.suma(t)
   }
-  for (const m of texto.matchAll(/(?<![A-Za-z0-9_/-])([A-Z][A-Z0-9]{1,3}?) ?(\d{3})(?![A-Za-z0-9_])/g)) ms.suma(`${m[1]} ${m[2]}`)
-  for (const m of texto.matchAll(/(?<![A-Za-z0-9])(CFDI\d{5})(?![A-Za-z0-9])/g)) ms.suma(m[1]!)
+  for (const m of limpio.matchAll(/(?<![A-Za-z0-9_/-])([A-Z][A-Z0-9]{1,3}?) ?(\d{3})(?![A-Za-z0-9_])/g)) ms.suma(`${m[1]} ${m[2]}`)
+  for (const m of limpio.matchAll(/(?<![A-Za-z0-9])(CFDI\d{5})(?![A-Za-z0-9])/g)) ms.suma(m[1]!)
   return { transacciones: tx.lista(), mensajes: ms.lista(), objetos: ob.lista() }
 }
 

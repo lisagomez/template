@@ -43,6 +43,28 @@ test('huella · B2: los errores de ABAP de la lista cerrada pasan por su nombre 
   assert.match(adj.adjuntoFueraDeForma({ ...r.adjunto, objetos: ['TIME_OUT_JUAN_PEREZ'] }, CATALOGO) ?? '', /no tienen forma/, 'y rechaza un vecino')
 })
 
+/**
+ * Una pila de llamadas de ST22 en texto, inventada con clases estándar de SAP: cada línea trae el include de su clase
+ * (`…====CP`, `…====CM002`). La tercera, como la deja el OCR: un guion bajo perdido y un «=» del relleno leído «-».
+ */
+const PILA = [
+  '7 METHOD CL_WDR_MAIN_TASK==============CP CL_WDR_MAIN_TASK==============CM00Z 14',
+  'CL_WDR_MAIN_TASK=>IF_WDR_RUNTIME~CREATE',
+  '6 METHOD CL_WDR_CLIENT_ABSTRACT_HTTP===CP CL_WDR_CLIENT_ABSTRACT_HTTP===CM01C 102',
+  '5 METHOD CL_WDR_MAIN TASK==============CP CL_WDR_MAIN_TASK====-==-=====CM019 83',
+  '4 METHOD CL_SALV_TABLE=================CP CL_SALV_TABLE=================CM002 7',
+  `3 METHOD ${'CL_' + 'A'.repeat(26)}=CP ${'CL_' + 'A'.repeat(26)}=CM004 12`,
+  'Transacción VA01 · mensaje V1 001 · ~transaction=ME21N',
+].join('\n')
+
+test('huella · el sufijo del include de una clase (…====CM002) no sale como transacción ni como mensaje, y un «=» suelto no se come una transacción', () => {
+  const h = huella.huellaTecnica(PILA, CATALOGO)
+  assert.deepEqual(h.mensajes, ['V1 001'], 'CM002, CM004 y CM019 salían como los mensajes «CM 002», «CM 004» y «CM 019»')
+  assert.deepEqual([...h.transacciones].sort(), ['ME21N', 'VA01'], 'CM00Z y CM01C salían como transacciones; ME21N va tras un solo «=»')
+  assert.equal(huella.sinSufijosDeClase('CL_WDR_VIEW=>INIT_CONTROLLER'), 'CL_WDR_VIEW=>INIT_CONTROLLER', 'la llamada a un método no se toca')
+  assert.equal(huella.sinSufijosDeClase('CL_HTTP_SERVER================CM00I'), 'CL_HTTP_SERVER ', 'la clase se queda; el sufijo se va')
+})
+
 test('huella · la segunda comprobación cuenta lo que no tiene forma y no lo repite', () => {
   const buena = { transacciones: ['MIGO', 'ME21N'], mensajes: ['M7 053'], objetos: ['ZFI_CIERRE', 'TIME_OUT'] }
   assert.equal(huella.fueraDeForma(buena, CATALOGO), 0)

@@ -29,7 +29,8 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
 - **El triage de un dump que llega por correo** (PRP-016, en local). `ss-triage --correo <carpeta>` lee
   el correo que bajó el Oráculo (su texto y sus adjuntos: CSV o `.txt`, Excel .xlsx y PDF con texto) y
   solo devuelve su **huella técnica** (transacciones, mensajes, objetos y errores de ABAP, la misma de la
-  mesa del experto), lo que no leyó con su tipo y su motivo, y el triage en el sistema que nombra el
+  mesa del experto; el sufijo del include de una clase, `…====CM002` en la pila de llamadas, no cuenta
+  como transacción ni como mensaje), lo que no leyó con su tipo y su motivo, y el triage en el sistema que nombra el
   correo (S/4HANA, ECC o los dos), sin prioridad ni parámetros y con tres avisos: matriz sintética, CLI no
   medido y D6. Lo pide el Oráculo con `atender`; el crudo llega por carpeta, nunca por argumento.
 - **Las capturas de ese dump, con OCR local** (PRP-017). Con `TESSERACT_CMD`, `TESSDATA_PREFIX` y
