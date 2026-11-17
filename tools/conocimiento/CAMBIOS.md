@@ -14,7 +14,7 @@ Nace el dominio `sap-soporte` (D-SS-3) con su primera regla, la F3 de la propues
 documentada del laboratorio sobre la primera incidencia real que atendió el Oráculo, generalizada por el laboratorio:
 sin nombres Z, sociedades, usuarios ni otro dato del cliente.
 
-> **PROPUESTA de la 0.3.0, sin firmar**: la regla nueva cambia un veredicto y la firma el laboratorio.
+**Firmada por el laboratorio el 2026-11-17** (lisagomez, responsable del proyecto), con la regla, su fuente y la paridad re-medida delante.
 
 - **Nueva** `SAP-DUMP-MESSAGE-TYPE-UNKNOWN`, en la categoría nueva `SAP_DUMP_MESSAGE_TYPE_UNKNOWN` (keyword
   `message_type_unknown`), para S/4HANA y ECC, con veredicto `escalar_al_experto`: el caso es conocido, pero la causa de
