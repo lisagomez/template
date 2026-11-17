@@ -42,7 +42,7 @@ borrada (OCR-4); PRP-018 cerrado. **Pendiente:** el modo `cloudflare` y el paque
 
 **Primera regla real (17/11, rama `conocimiento/sap-soporte-primera-regla`):** el laboratorio generalizó el dump (sin
 nombres del cliente; se escaneó por conteos antes de leerlo) y de ahí sale la 0.3.0 de `@tu-scope/conocimiento`: nace
-`sap-soporte` con `SAP-DUMP-MESSAGE-TYPE-UNKNOWN`, al experto, fuente su experiencia en CAMBIOS.md. **Sin firmar**
-(`~/firma-conocimiento-0.3.0.sh`). El triage de los DUMP sigue en la matriz sintética: leer `sap-soporte` es la F4 (PRP +
+`sap-soporte` con `SAP-DUMP-MESSAGE-TYPE-UNKNOWN`, al experto, fuente su experiencia en CAMBIOS.md. **Firmada el 17/11**
+(`b765015`). El triage de los DUMP sigue en la matriz sintética: leer `sap-soporte` es la F4 (PRP +
 AISIA) y además pide una entrada de matriz por regla (sin ella, `regla_sin_caso`). CLI: no, por ahora (un caso, y el
 diagnóstico corre en los sistemas del cliente: D6).
