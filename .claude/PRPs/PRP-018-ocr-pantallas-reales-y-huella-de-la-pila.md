@@ -1,7 +1,7 @@
 # PRP-018: Que el OCR lea las pantallas reales de ST22, y qué de lo estándar de SAP de una pila entra en la huella
 
-> **Estado**: APROBADO por el laboratorio el 2026-11-16, rama `herramientas/ocr-pantallas-reales`. **En ejecución**
-> (bucle agéntico): **fases 1 a 5 y 7 ejecutadas**; la 6 va tras el merge. **La regla no eligió perfil 2**: sigue el
+> **Estado**: APROBADO por el laboratorio el 2026-11-16, rama `herramientas/ocr-pantallas-reales`. **Cerrado**
+> el 2026-11-16: **fases 1 a 7 ejecutadas**, en `main` por el #318 (4f8025f); la 6, tras el merge. **La regla no eligió perfil 2**: sigue el
 > perfil 1 (fase 3). La revisión 18 de Soporte SAP y la v4 del Oráculo, **firmadas por el laboratorio el 2026-11-16**. Ver «Ejecución». Decisiones, las tres recomendadas: **HUELLA-1 = 1a**
 > (lo estándar por forma, solo en el espacio de nombres de SAP), **HUELLA-2 = 2b** (lo del cliente con esas formas no
 > entra) y **OCR-4 = 4a** (la captura ya compartida como contraste, solo conteos). La regla para elegir el perfil va escrita aquí y se aprueba con el PRP: no se decide después de medir.
@@ -70,7 +70,7 @@ con el perfil 2 y la huella nueva.
       tope más el arranque quedan por debajo de los 120 s del Oráculo, con margen.
 - [ ] *(propuestas listas y simuladas; falta la firma del laboratorio. Las filas, 8/8)* **Las dos revisiones (18 de Soporte SAP y v4 del Oráculo) quedan firmadas** antes del correo real. Cada fila nueva
       de la matriz sale verde sin sabotaje y roja con él.
-- [ ] *(fase 6, no corrida: firmas hechas el 2026-11-16, va tras el merge)* **Tras las firmas**, `atender DUMP --rehacer` sobre el correo real, con sus cifras anotadas aquí y sin contenido.
+- [x] *(fase 6, corrida el 2026-11-16 tras el merge del #318: cifras en «Fase 6»)* **Tras las firmas**, `atender DUMP --rehacer` sobre el correo real, con sus cifras anotadas aquí y sin contenido.
 - [ ] *(no entraron; se borran al cerrar el PRP, tras la fase 6)* **La captura real y su transcripción no entran en el repo ni en un commit**, y se borran al cerrar el PRP (OCR-4).
 - [ ] `npm run validate` en verde, corrido después del último commit.
 
@@ -700,6 +700,30 @@ queda en un cuarto del tope: `MS_POR_IMAGEN`, `IMAGENES_POR_CORREO` y el tope de
   rechaza). Su simulacro va en la fase 7.
 - `npm run verify:gobernanza`: 172/172.
 
+### Fase 6: el correo real ✓ (2026-11-16, tras las firmas y el merge del #318)
+
+`atender DUMP --rehacer` en la copia de prueba del Oráculo (1.4.0, al día con `main` en 4f8025f), con el `ss-triage` de
+`main`, las tres variables del motor y `bwrap`. Solo cifras del resumen enmascarado; el agente no abrió el reporte (C1
+reducido).
+
+| | Fase 7 del PRP-017 | Fase 6 del PRP-018 |
+|---|---|---|
+| Imágenes leídas | 3 de 3 | 3 de 3, con `tesseract-5.5.0-eng-pantalla-1` |
+| Sin leer | 0 | 0 |
+| Transacciones sin confirmar | 7 | 2 |
+| Sistemas | S/4HANA y ECC | S/4HANA y ECC |
+| Módulo, transacción, mensaje | ninguno | ninguno |
+| Caso | sin caso | **sin caso** |
+| Tiempo | 13 s | 13,3 s |
+| Fallidos | 0 | 0 |
+
+**Sigue «sin caso», y es lo que se decidió**: la pila de la captura real es toda estándar (14 de 14 códigos, contados en
+la revisión), y lo estándar entra en la huella como objeto pero no elige la transacción, el mensaje ni el módulo del
+triage. La matriz es la sintética: no tiene una regla para esa pila. Qué objetos llevó el reporte no se mide aquí (el
+agente no lo abre); en el contraste por conteos, el perfil 1 saca 13 de esos 14 códigos.
+
+La captura real y su transcripción se borraron del scratchpad al cerrar (OCR-4).
+
 ### Fase 7: validación final
 
 - **Simulacro de las firmas** en un clon de esta rama en el scratchpad (e398f9e, y otra vez en 4eae05b tras precisar dos
@@ -721,8 +745,8 @@ queda en un cuarto del tope: `MS_POR_IMAGEN`, `IMAGENES_POR_CORREO` y el tope de
 
 - ~~La firma de las dos propuestas~~: **firmadas por el laboratorio el 2026-11-16** (`~/firma-aisia-soporte-18.sh` y
   `~/firma-aisia-oraculo-v4.sh`).
-- **La fase 6**, tras las firmas: `atender DUMP --rehacer` sobre el correo real (con el perfil 1 y la huella nueva), solo
-  cifras; y borrar la captura real y su transcripción del scratchpad (OCR-4).
+- ~~La fase 6~~: corrida el 2026-11-16 (ver «Fase 6»), y la captura real y su transcripción, borradas del scratchpad
+  (OCR-4).
 - **Sin perfil 2.** El corpus y la captura real no eligen igual entre escalas: lo que más códigos saca del corpus (a 2x)
   es lo que peor lee la pila real, y lo que mejor la lee (`psm 6` y `psm 11` a 3x) queda a 4-5 puntos del mejor del
   corpus y baja en el corpus 1. Otra regla, otro corpus o más capturas reales (que no se piden por el chat: OCR-4) son una

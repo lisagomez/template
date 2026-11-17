@@ -36,5 +36,6 @@ por conteos con la captura real: con la regla del PRP **no hubo perfil 2** (los 
 de la pila real); sigue `pantalla-1`. Perfil 1: 81 % en el corpus nuevo, 61 % de las palabras de la pila real y 13 de
 sus 14 códigos (todos estándar, 4 mal leídos).
 
-**Pendientes:** la fase 6 del PRP-018 (`atender DUMP --rehacer`, solo cifras) y borrar la captura real y su
-transcripción del scratchpad (OCR-4). El modo `cloudflare` y el paquete con datos reales siguen sin AISIA.
+**Fase 6 del PRP-018 (16/11, correo real tras #318):** 3 de 3 imágenes, 2 transacciones sin confirmar (antes 7),
+sigue «sin caso»: la pila es toda estándar y lo estándar no elige el triage; la matriz es sintética. Captura real
+borrada (OCR-4); PRP-018 cerrado. **Pendiente:** el modo `cloudflare` y el paquete con datos reales siguen sin AISIA.
