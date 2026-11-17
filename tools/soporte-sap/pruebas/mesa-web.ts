@@ -15,6 +15,9 @@ import { join } from 'node:path'
 import { RAIZ, lee } from './_ayuda.ts'
 import { EXPERTO, LAB, GET, POST, importa, pide } from './_mesa.mts'
 import { PROSA, SAPSTACK, capturaSintetica, commitea } from './_web.mts'
+/** Las categorías de sap-soporte firmadas en la última versión que lo trae (la foto de base.json): validar no las mueve. */
+const FIRMADAS: number = JSON.parse(lee('src/features/soporte-sap/mesa/fuentes/base.json')).versiones
+  .find((v: { categoriasSapSoporte: number | null }) => v.categoriasSapSoporte !== null)?.categoriasSapSoporte ?? 0
 
 const WEB = 'src/features/soporte-sap/mesa/fuentes/web'
 const generador = await importa(`${WEB}/generador.mjs`)
@@ -150,7 +153,7 @@ test('web · validar un candidato de la web es una propuesta, y el laboratorio l
   assert.ok(p && p.validaciones.every((v: { estado: string }) => v.estado === 'propuesta'))
   assert.equal(p.candidato.cita.url, c.cita?.url)
   assert.equal(m.fuentes.web.candidatos, GENERADO.candidatos.length)
-  assert.equal(m.metricas.firmados.valor, 0, 'validar no firma')
+  assert.equal(m.metricas.firmados.valor, FIRMADAS, 'validar no firma')
 })
 
 test('web · la mesa no sale a internet: leer candidatos y mapa no pide nada fuera de la llave de Access', async () => {

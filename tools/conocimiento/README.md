@@ -128,6 +128,9 @@ respuestas cambian y exige la firma del laboratorio (`prp-grafo-lee-paquete.md` 
 4. `npm run registra -- [--firmadas CLAVE,...]` añade las huellas de la versión a `versiones.json`,
    un registro de solo añadir.
 5. `npm run prueba`, que también corre dentro de `npm run validate`.
+6. Tras registrar, `node src/features/soporte-sap/mesa/fuentes/extrae.mjs base` desde la raíz (la foto que guarda la
+   mesa de Soporte SAP) y `npm run prueba` en `tools/soporte-sap`: sus pruebas leen este paquete real. En la 0.3.0
+   se olvidó y `prueba:tools` cayó con 3 pruebas en el `validate` de antes del PR.
 
 El **gate de siembra** (`pruebas/gate.ts`, spec 004 RF-12 y RF-14) se pone rojo si:
 

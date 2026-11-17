@@ -2,7 +2,8 @@
  * H-20: el candado del conocimiento de producción. Con incidencias reales, los veredictos salen de
  * `@tu-scope/conocimiento` (versión exacta, registrada, con la huella de cada regla y su dominio), nunca de la matriz
  * sintética; y el código de la matriz no puede subir un veredicto. Aquí no se siembra nada en `tools/conocimiento`: el
- * control positivo usa el paquete real con un dominio existente renombrado.
+ * control positivo usa el paquete real, que trae `sap-soporte` desde la 0.3.0 (firmada el 2026-11-17), y el negativo,
+ * ese mismo paquete sin el dominio.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -19,19 +20,20 @@ const PAQUETE = validaConocimiento(JSON.parse(readFileSync(join(RAIZ, 'tools', '
 const REGISTRO = JSON.parse(readFileSync(join(RAIZ, 'tools', 'conocimiento', 'versiones.json'), 'utf8'))
 const GRAFO = { seleccionaDominios, huellas }
 const VERSION = PAQUETE.version
-/** El paquete real con un dominio existente renombrado a `sap-soporte`: sus reglas conservan la huella registrada. */
-const conDominio = (origen: string): Paquete => ({ ...PAQUETE, dominios: PAQUETE.dominios.map((d) => (d.clave === origen ? { ...d, clave: DOMINIO_SOPORTE_SAP } : d)) })
+/** El paquete real sin el dominio `sap-soporte`, como era hasta la 0.2.0. */
+const sinDominio: Paquete = { ...PAQUETE, dominios: PAQUETE.dominios.filter((d) => d.clave !== DOMINIO_SOPORTE_SAP) }
 
-test('H-20 · hoy el paquete no trae el dominio de Soporte SAP: el producto no arranca con incidencias reales, y lo dice', () => {
-  assert.throws(() => conocimientoDeProduccion(PAQUETE, VERSION, REGISTRO, GRAFO), (e: Error) => e instanceof ConocimientoNoAdmitido
+test('H-20 · un paquete sin el dominio de Soporte SAP no arranca con incidencias reales, y lo dice', () => {
+  assert.ok(PAQUETE.dominios.some((d) => d.clave === DOMINIO_SOPORTE_SAP), 'control: el paquete real lo trae desde la 0.3.0')
+  assert.throws(() => conocimientoDeProduccion(sinDominio, VERSION, REGISTRO, GRAFO), (e: Error) => e instanceof ConocimientoNoAdmitido
     && /no trae el dominio sap-soporte: sus reglas entran con la primera incidencia real, firmadas por el laboratorio/.test(e.message))
 })
 
 test('H-20 · el conocimiento de producción va en su versión exacta y registrada, y con la huella registrada de cada regla', () => {
-  const p = conDominio('mx-drones-de-reparto')
+  const p = PAQUETE
   const propio = conocimientoDeProduccion(p, VERSION, REGISTRO, GRAFO)
   assert.deepEqual(propio.dominios.map((d) => d.clave), [DOMINIO_SOPORTE_SAP], 'control: con el dominio, pasa, y solo ese')
-  assert.ok(propio.reglas.length > 0)
+  assert.deepEqual(propio.reglas.map((r) => r.clave), ['SAP-DUMP-MESSAGE-TYPE-UNKNOWN'], 'la primera regla real, firmada')
   assert.throws(() => conocimientoDeProduccion(p, `^${VERSION}`, REGISTRO, GRAFO), /va exacta/)
   assert.throws(() => conocimientoDeProduccion(p, '0.0.1', REGISTRO, GRAFO), /el producto fijó la 0\.0\.1/)
   assert.throws(() => conocimientoDeProduccion({ ...p, version: '9.9.9' }, '9.9.9', REGISTRO, GRAFO), /no está registrada: no pasó el gate de siembra/)

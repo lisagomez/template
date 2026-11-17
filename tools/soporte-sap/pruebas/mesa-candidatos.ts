@@ -15,6 +15,9 @@ const candidatos = await importa('src/features/soporte-sap/mesa/services/candida
 const { almacenEnDisco } = await importa('src/features/soporte-sap/mesa/services/almacen.ts')
 const generadores = await importa('src/features/soporte-sap/mesa/fuentes/generadores.mjs')
 const CATALOGO = JSON.parse(lee('src/features/soporte-sap/mesa/fuentes/sapstack/candidatos-sapstack.json'))
+/** Las categorías de sap-soporte firmadas en la última versión que lo trae (la foto de base.json): validar no las mueve. */
+const FIRMADAS: number = JSON.parse(lee('src/features/soporte-sap/mesa/fuentes/base.json')).versiones
+  .find((v: { categoriasSapSoporte: number | null }) => v.categoriasSapSoporte !== null)?.categoriasSapSoporte ?? 0
 const FUENTE = JSON.parse(lee('src/features/soporte-sap/mesa/fuentes/sapstack/fuente.json'))
 /** El id de un candidato por su clave (los ids son huellas sin cifras: el filtro revisa toda la acción). */
 const id = (clave: string): string => CATALOGO.candidatos.find((c: { clave: string }) => c.clave === clave).id
@@ -40,9 +43,10 @@ test('mesa · el mapa cuenta lo guardado: sin datos lo dice, y una validación s
   const antes = (await vista(LAB, 'mapa')).cuerpo
   assert.equal(antes.metricas.correctos.valor, 0)
   assert.equal(antes.metricas.alExperto.valor, null, 'sin casos de expertos: sin datos')
-  assert.equal(antes.metricas.firmados.valor, 0)
+  assert.ok(FIRMADAS > 0, 'control: la 0.3.0 trae la primera categoría firmada')
+  assert.equal(antes.metricas.firmados.valor, FIRMADAS)
   assert.equal(antes.fuentes.sapstack.candidatos, CATALOGO.candidatos.length)
-  assert.equal(antes.base.existe, false, 'el dominio sap-soporte todavía no existe')
+  assert.equal(antes.base.existe, true, 'el dominio sap-soporte existe desde la 0.3.0')
   assert.equal((await valida(EXPERTO, { candidato: id('VA01'), valoracion: 'correcto' })).status, 200)
   const despues = (await vista(LAB, 'mapa')).cuerpo
   assert.equal(despues.metricas.correctos.valor, 1)
@@ -58,7 +62,7 @@ test('mesa · una validación del experto es una propuesta: no la firma ni la re
   assert.equal(guardada.estado, 'propuesta')
   assert.deepEqual(readdirSync(join(DIR, 'mesa')).filter((d) => d !== 'casos'), ['validaciones'], 'solo su carpeta del almacén')
   const lab = (await vista(LAB, 'mapa')).cuerpo
-  assert.equal(lab.metricas.firmados.valor, 0, 'validar no firma')
+  assert.equal(lab.metricas.firmados.valor, FIRMADAS, 'validar no firma')
   assert.ok(lab.propuestas.some((p: { candidato: { id: string }; validaciones: Validacion[] }) => p.candidato.id === id('MIRO') && p.validaciones.every((v) => v.estado === 'propuesta')))
   const corrige = await valida(EXPERTO, { candidato: id('2269324'), valoracion: 'corrige' })
   assert.match(corrige.error ?? '', /cómo es lo correcto/, 'corregir pide la corrección')
