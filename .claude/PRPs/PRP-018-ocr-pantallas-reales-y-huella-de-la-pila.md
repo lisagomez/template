@@ -608,6 +608,10 @@ la fase 1). Los tres que pasan el piso en la captura real (`3x-otsu-psm6`, 81 %;
 `3x-otsu-psm11-eng+spa`, 87 %) sacan en el corpus 2 el 82,4, el 81,7 y el 82,9 % de los códigos, a 4,2, 4,9 y 3,7 puntos
 del mejor, y en el corpus 1 el 69,5, el 72,8 y el 73,2 % (el perfil 1, 75,6 %). Sigue el **perfil 1**.
 
+**La huella de la captura real, contada en la revisión** (2026-11-16, por el motor y la huella de la fase 2, solo
+conteos): de sus 14 códigos, todos estándar, el perfil 1 saca 13, con 4 mal leídos y 1 transacción sin confirmar;
+`3x-otsu-psm6`, 14 con 3 mal leídos; `3x-otsu-psm11`, 13 con 5. Las palabras, como arriba: 65, 87 y 90 de 107.
+
 **Lo que dice la tabla, además**:
 - El corpus 2 y la captura real no eligen igual: lo que más códigos saca del corpus (los perfiles a 2x) es lo que peor lee
   la pila real, y lo que mejor la lee (`psm 6` y `psm 11` a 3x, binarizados) queda en el montón del corpus. El corpus

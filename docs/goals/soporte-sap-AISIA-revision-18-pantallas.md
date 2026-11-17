@@ -225,7 +225,7 @@
 > Los cuatro que quedaban a 3 puntos (todos a 2x) leen de la captura real entre el 61 y el 75 %: ninguno llega, y
 > sigue el perfil 1. Con él, en el corpus nuevo sale el 81 % de los códigos (con lo estándar) y 47 mal leídos en 28
 > capturas (34 de ellos, nombres estándar), y de la pila de la captura real lee, por el motor del extractor, el 61 % de
-> las palabras. No entra ningún tercero ni ningún daño nuevo; cambian en la §4 «Dato personal», «Solución equivocada» y
+> las palabras y, con la huella nueva, 13 de sus 14 códigos (todos estándar), con 4 mal leídos. No entra ningún tercero ni ningún daño nuevo; cambian en la §4 «Dato personal», «Solución equivocada» y
 > la mesa alojada («Lo que escribe el experto, en un tercero»), y la §5. La matriz gana diez filas (ocho probadas: siete
 > de la AISIA y una del C3, la que ata el perfil a su versión; y dos brechas), y la fila del mal leído de la revisión 17
 > se amplía. Cada mitigación cita su prueba en `tools/soporte-sap/pruebas/huella.ts`, `categoriza.ts`, `correo.ts` y
