@@ -17,9 +17,9 @@ vencimientos y `configurar` (#314); 1.3.0 acciones por etiqueta y `atender` (PRP
 aislado de las capturas, reporte v2 (PRP-017). El zip para empresas es la 1.2.0,
 con la guía «Oráculo Empresarial: guía para la empresa» en Claude Docs: con demo o datos ficticios hasta tener su AISIA.
 
-**Gobernanza.** AISIA v3 firmada el 16/11 (`.claude/gobernanza/AISIA-oraculo-empresarial.md`): datos reales del
+**Gobernanza.** AISIA v4 firmada el 16/11 (`.claude/gobernanza/AISIA-oraculo-empresarial.md`; la v3, la misma mañana, en git): datos reales del
 laboratorio y correos DUMP de sus clientes, con sus capturas leídas por OCR local dentro de `bwrap`, en su máquina,
-modo `local`, 90 días, con la revisión 17 de la de Soporte SAP (firmada el mismo día). **C1 reducido**: el PRP-016 aprobó C1 (el agente lee los reportes), pero choca con D7 y con dos
+modo `local`, 90 días, con la revisión 18 de la de Soporte SAP (firmada el mismo día): la huella lleva lo estándar de una pila. **C1 reducido**: el PRP-016 aprobó C1 (el agente lee los reportes), pero choca con D7 y con dos
 infirmables de la AISIA de Soporte SAP, así que el resumen de `atender` enmascara lo del cliente (`Z…`, `Y…`, `/…/…`)
 y `reporte <id>` solo sale en una terminal. Abrir el archivo lo frena esta regla, no el código.
 
@@ -33,9 +33,8 @@ de sufijos de include (arreglado en b10527a).
 **PRP-018 (16/11, rama `herramientas/ocr-pantallas-reales`):** lo estándar de SAP de una pila entra en la huella por su
 forma (HUELLA-1 = 1a; `ZCL_…`/`SAPLZ…` no, 2b). El perfil se re-midió con un corpus de 28 ventanas de SAP GUI contrastado
 por conteos con la captura real: con la regla del PRP **no hubo perfil 2** (los mejores del corpus, a 2x, leen 61-75 %
-de la pila real); sigue `pantalla-1`. Perfil 1: 81 % en el corpus nuevo, 61 % de la pila real.
+de la pila real); sigue `pantalla-1`. Perfil 1: 81 % en el corpus nuevo, 61 % de las palabras de la pila real y 13 de
+sus 14 códigos (todos estándar, 4 mal leídos).
 
-**Pendientes del laboratorio:** firmar la revisión 18 de Soporte SAP y la v4 de esta AISIA
-(`~/firma-aisia-soporte-18.sh`, `~/firma-aisia-oraculo-v4.sh`); **hasta entonces, `atender` no corre sobre correos
-reales**. Después, la fase 6 del PRP-018 (`atender DUMP --rehacer`, solo cifras) y borrar la captura real y su
+**Pendientes:** la fase 6 del PRP-018 (`atender DUMP --rehacer`, solo cifras) y borrar la captura real y su
 transcripción del scratchpad (OCR-4). El modo `cloudflare` y el paquete con datos reales siguen sin AISIA.

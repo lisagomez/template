@@ -44,7 +44,7 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
   `IF_…` (también con un espacio de nombres delante, `/IWBEP/CL_…`) y los programas `SAPL…` y `SAPM…`, en los objetos y
   después de los errores de ABAP y los nombres propios. Lo del cliente con esas formas (`ZCL_…`, `SAPLZ…`) no entra, lo
   que genera SAP (`/1BCWDY/…`) no sale, y lo estándar no elige transacción, mensaje ni módulo en el triage. Es la misma
-  huella en la mesa y en el correo. Con correos, capturas o adjuntos reales, tras la revisión 18 de la AISIA (sin firmar: `docs/goals/soporte-sap-AISIA-revision-18-pantallas.md`).
+  huella en la mesa y en el correo. Con correos, capturas o adjuntos reales, tras la revisión 18 de la AISIA (firmada el 2026-11-16).
 
 ### Qué no hace
 

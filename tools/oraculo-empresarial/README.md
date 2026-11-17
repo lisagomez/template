@@ -130,8 +130,8 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   Con las tres variables exportadas, `atender` lee las capturas reales que el laboratorio etiquete, en su máquina.
   Con el PRP-018, la huella del reporte lleva también lo estándar de SAP de una pila de llamadas (`CL_…`, `SAPL…`…), y
   eso pide la **v4 de la AISIA** y la revisión 18 de la de Soporte SAP.
-  Estado de la v4: propuesta, sin firmar (`docs/goals/oraculo-empresarial-AISIA-v4-propuesta.md`).
-  Hasta su firma, no corras `atender` sobre los correos reales: la huella de la pila, solo con correos sintéticos.
+  Estado de la v4: firmada el 2026-11-16 (`.claude/gobernanza/AISIA-oraculo-empresarial.md`).
+  `atender` vuelve a correr sobre los correos reales que el laboratorio etiquete, con la huella de la pila.
   En modo `cloudflare` (y con `oraculo_sincronizar_cloudflare`), los datos de la empresa van a Cloudflare: con datos
   reales eso incluye nómina, contratos y RFC de terceros, y **no tiene decisión C4 ni AISIA**. Hasta tenerlas, solo
   datos sintéticos.

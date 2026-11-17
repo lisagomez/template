@@ -1,8 +1,8 @@
 # PRP-018: Que el OCR lea las pantallas reales de ST22, y qué de lo estándar de SAP de una pila entra en la huella
 
 > **Estado**: APROBADO por el laboratorio el 2026-11-16, rama `herramientas/ocr-pantallas-reales`. **En ejecución**
-> (bucle agéntico): **fases 1 a 5 y 7 ejecutadas**; la 6 espera las firmas. **La regla no eligió perfil 2**: sigue el
-> perfil 1 (fase 3). Las propuestas de la revisión 18 y de la v4 esperan la firma del laboratorio. Ver «Ejecución». Decisiones, las tres recomendadas: **HUELLA-1 = 1a**
+> (bucle agéntico): **fases 1 a 5 y 7 ejecutadas**; la 6 va tras el merge. **La regla no eligió perfil 2**: sigue el
+> perfil 1 (fase 3). La revisión 18 de Soporte SAP y la v4 del Oráculo, **firmadas por el laboratorio el 2026-11-16**. Ver «Ejecución». Decisiones, las tres recomendadas: **HUELLA-1 = 1a**
 > (lo estándar por forma, solo en el espacio de nombres de SAP), **HUELLA-2 = 2b** (lo del cliente con esas formas no
 > entra) y **OCR-4 = 4a** (la captura ya compartida como contraste, solo conteos). La regla para elegir el perfil va escrita aquí y se aprueba con el PRP: no se decide después de medir.
 > **Fecha**: 2026-11-16
@@ -70,7 +70,7 @@ con el perfil 2 y la huella nueva.
       tope más el arranque quedan por debajo de los 120 s del Oráculo, con margen.
 - [ ] *(propuestas listas y simuladas; falta la firma del laboratorio. Las filas, 8/8)* **Las dos revisiones (18 de Soporte SAP y v4 del Oráculo) quedan firmadas** antes del correo real. Cada fila nueva
       de la matriz sale verde sin sabotaje y roja con él.
-- [ ] *(fase 6, no corrida: espera las firmas)* **Tras las firmas**, `atender DUMP --rehacer` sobre el correo real, con sus cifras anotadas aquí y sin contenido.
+- [ ] *(fase 6, no corrida: firmas hechas el 2026-11-16, va tras el merge)* **Tras las firmas**, `atender DUMP --rehacer` sobre el correo real, con sus cifras anotadas aquí y sin contenido.
 - [ ] *(no entraron; se borran al cerrar el PRP, tras la fase 6)* **La captura real y su transcripción no entran en el repo ni en un commit**, y se borran al cerrar el PRP (OCR-4).
 - [ ] `npm run validate` en verde, corrido después del último commit.
 
@@ -429,7 +429,7 @@ sobre los dos corpus.
 ## Ejecución (bucle agéntico, 2026-11-16)
 
 Rama `herramientas/ocr-pantallas-reales` en su worktree, sobre b10527a (`soporte/huella-sufijos-de-clase`). Fases 1 a 5
-y 7; la 6 (el correo real) espera las firmas.
+y 7; la 6 (el correo real) va tras las firmas (hechas el 2026-11-16) y el merge.
 
 ### Fase 1: el corpus con el aspecto de la pantalla real ✓
 
@@ -719,8 +719,8 @@ queda en un cuarto del tope: `MS_POR_IMAGEN`, `IMAGENES_POR_CORREO` y el tope de
 
 ### Lo que queda abierto
 
-- **La firma de las dos propuestas** (`~/firma-aisia-soporte-18.sh` y `~/firma-aisia-oraculo-v4.sh`). Hasta entonces,
-  `atender` no corre sobre correos reales y la mesa alojada no se despliega con la huella nueva.
+- ~~La firma de las dos propuestas~~: **firmadas por el laboratorio el 2026-11-16** (`~/firma-aisia-soporte-18.sh` y
+  `~/firma-aisia-oraculo-v4.sh`).
 - **La fase 6**, tras las firmas: `atender DUMP --rehacer` sobre el correo real (con el perfil 1 y la huella nueva), solo
   cifras; y borrar la captura real y su transcripción del scratchpad (OCR-4).
 - **Sin perfil 2.** El corpus y la captura real no eligen igual entre escalas: lo que más códigos saca del corpus (a 2x)

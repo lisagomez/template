@@ -1,4 +1,4 @@
-# AISIA — Oráculo Empresarial con los datos reales del laboratorio (v3, con el OCR local de las capturas)
+# AISIA — Oráculo Empresarial con los datos reales del laboratorio (v4, con la pila de llamadas en la huella)
 
 > Fecha: 2026-11-16 · Estado: **firmada** por lisagomez el 2026-11-16 · Revisión: al cargar datos de otra empresa en
 > la base, al registrar el Oráculo como MCP o darle a un agente una herramienta de carga o `atender`, al activar el
@@ -7,9 +7,10 @@
 > incidente.
 >
 > Plantilla: `.claude/gobernanza/plantillas/aisia.md`. Firmada, vive en
-> `.claude/gobernanza/AISIA-oraculo-empresarial.md` y sustituye a la v2 (firmada el 2026-11-16), que queda en git, como
-> la v1. Cada afirmación de §4 cita la prueba que la sostiene; las contrapruebas (sabotear la protección y ver caer la
-> prueba) se corrieron el 2026-11-16 y sus tablas están en el PRP-016 y, las de la v3, en el PRP-017.
+> `.claude/gobernanza/AISIA-oraculo-empresarial.md` y sustituye a la v3 (firmada el 2026-11-16), que queda en git, como
+> la v1 y la v2. Cada afirmación de §4 cita la prueba que la sostiene; las contrapruebas (sabotear la protección y ver
+> caer la prueba) se corrieron el 2026-11-16 y sus tablas están en el PRP-016, las de la v3 en el PRP-017 y las de la v4
+> en el PRP-018.
 >
 > **v2** (PRP-016): se cumple el disparador de la v1 «al cargar datos de otra empresa». Una etiqueta de Gmail puede
 > tener una **acción** de un catálogo cerrado, y la primera es `triage-sap`: el laboratorio etiqueta DUMP el correo de un
@@ -26,7 +27,22 @@
 > correo, sin escribir en disco. Sin `bwrap` no hay OCR, y se dice. De la imagen sale solo su huella técnica, con las
 > transacciones confirmadas por el catálogo de la mesa, y el informe lo avisa. Sin las variables, todo es como en la v2.
 > Va con la revisión 17 de la AISIA de Soporte SAP (`.claude/gobernanza/AISIA-soporte-sap.md`), que firma la
-> lectura y la confirmación. Cambian el alcance, la §1, la §2, el C3, la §3, la §4 y la §5.
+> lectura y la confirmación. Cambian el alcance, la §1, la §2, el C3, la §3, la §4 y la §5. Firmada el 2026-11-16.
+>
+> **v4** (PRP-018): **la huella del reporte lleva también lo estándar de SAP de una pila de llamadas**. La fase 7 del
+> PRP-017 corrió `atender` sobre el correo real: sus tres capturas se leyeron, pero la huella no dio nada para el triage
+> («sin caso»). La captura real era una ventana de SAP GUI con la pila de llamadas en una tabla, y de una pila (medido
+> con una de Web Dynpro inventada) no salía nada estándar. Con la revisión 18 de la AISIA de Soporte SAP
+> (`.claude/gobernanza/AISIA-soporte-sap.md`), que firma la lista de lo que entra, la huella lleva por su
+> forma, solo en el espacio de nombres de SAP (lo que no empieza por Z ni Y), las clases, excepciones e interfaces
+> `CL_…`, `CX_…` e `IF_…` (también con un espacio de nombres delante, como `/IWBEP/CL_…`) y los programas `SAPL…` y `SAPM…`. Lo del cliente con esas formas (`ZCL_…`,
+> `SAPLZ…`) no entra; una clase con espacio de nombres (`/IWBEP/CL_…`) deja de contar como transacción; lo que genera SAP
+> (`/1BCWDY/…`) no sale; y lo estándar no elige la transacción, el mensaje ni el módulo del triage. El resumen de
+> `atender` no cambia: no muestra los objetos (C1 reducido). **El perfil del OCR no cambia**: el PRP-018 lo re-midió con
+> un corpus sintético que se parece a la pantalla real, contrastado solo por conteos con la captura que el laboratorio
+> compartió, y con su regla, escrita antes de medir, ninguno de los perfiles que más códigos sacan lee el 80 % de las
+> palabras de la pila real. El reporte sigue en la versión 2, con `motorOcr` en `pantalla-1`. Cambian la §2, el C3, la
+> §3, la §4 y la §5.
 
 ## Alcance
 
@@ -81,8 +97,8 @@
 | **Tomar un caso de prueba por una solución** (nuevo) | La matriz del triage es la sintética del laboratorio y reconoce dumps reales (medido: `SS-SD-RANGO`). Un caso en el reporte se puede leer como la solución del dump del cliente. |
 | **Prioridad falsa** (nuevo) | De la huella sola, la prioridad sale siempre P4 (medido), aunque sea una nómina detenida: la urgencia y el impacto los declara el cliente con palabras que no salen del correo. |
 | **Sistema equivocado** (nuevo) | Una firma o un hilo dicen «migración de ECC a S/4HANA», o el correo no dice el sistema. |
-| **Un dump que pasa por vacío** | Muchas veces el ST22 llega como captura de pantalla. Sin las variables del motor (o sin `bwrap`), no se lee: el resumen lo dice («apagado», «sin aislamiento»). Con el motor, una captura leída a medias da una huella pobre que puede parecer completa: en el corpus sintético salió el 78 % de los códigos (v3, PRP-017). |
-| **Un código mal leído tomado por bueno** (v3) | El OCR confunde caracteres. Una transacción solo sale si el catálogo la confirma (`VAO1` → `VA01`), pero un mensaje, un error de ABAP o un nombre Z mal leídos salen así (`V1 061` por `V1 001`, `ZFI_CIERRE` por `ZFI_CIERRE_MES`): 16 en 33 capturas del corpus. El triage puede apuntar a otro caso. |
+| **Un dump que pasa por vacío** | Muchas veces el ST22 llega como captura de pantalla. Sin las variables del motor (o sin `bwrap`), no se lee: el resumen lo dice («apagado», «sin aislamiento»). Con el motor, una captura leída a medias da una huella pobre que puede parecer completa: en el corpus sintético de texto a pantalla completa salió el 78 % de los códigos (v3, PRP-017); en el de la ventana de SAP GUI con la pila en una tabla, el 81 % con lo estándar, y de la pila de la captura real se leyó el 61 % de las palabras (v4, PRP-018). Sin lo estándar, de una pila de Web Dynpro no salía nada para el triage. |
+| **Un código mal leído tomado por bueno** (v3) | El OCR confunde caracteres. Una transacción solo sale si el catálogo la confirma (`VAO1` → `VA01`), pero un mensaje, un error de ABAP, un nombre Z o, desde la v4, un nombre estándar mal leídos salen así (`V1 061` por `V1 001`, `ZFI_CIERRE` por `ZFI_CIERRE_MES`, `CL_WOR_VIEW` por `CL_WDR_VIEW`): 16 en 33 capturas del primer corpus, 47 en 28 del de la ventana. El triage puede apuntar a otro caso; lo estándar no elige transacción, mensaje ni módulo, pero la matriz lo lee. |
 | **Datos de terceros sin plazo** | Las copias, la base y los reportes se quedan en la máquina hasta que alguien los borra. |
 | **Salida al proveedor del modelo** | Cuando el agente consulta al Oráculo, lo que lee (nombres, RFC, montos, fragmentos de correos) entra en su contexto y va al proveedor del modelo, como cualquier archivo que lee. Del correo de un cliente, solo el resumen de `atender`: lo estándar entero y los nombres del cliente enmascarados (C1 reducido). Un agente que abre el archivo de un reporte vería esos nombres: lo impide una regla, no un cerrojo. |
 | **Datos sin cifrar en disco** | La base, las copias y los reportes van en claro: quien tenga la máquina los lee. |
@@ -107,7 +123,7 @@ correo con acción son **no confiables**.
 | Una bomba de descompresión, veinte capturas o una imagen que no termina (v3) | Tope de píxeles mirado en la cabecera antes de decodificar (80 MP con la escala), seis imágenes por correo, 15 s por imagen (se mata) y 120 s por correo. Lo que no se lee se dice. |
 | Instrucciones escritas en una captura (v3) | El texto del OCR no sale de `ss-triage`: solo códigos con forma. Es dato, no instrucción. |
 | Una salida de `ss-triage` torcida (un campo de más, un código sin forma) | El Oráculo no le cree: valida cada campo antes de escribir, y si no pasa, no guarda nada y no repite lo que dijo. |
-| Un nombre de objeto elegido por quien escribe (`ZFI_REENVIA_TODO_A_X`) | **Brecha declarada**: tiene forma de objeto y llega al reporte. Es dato, no instrucción, y nada actúa sobre él. |
+| Un nombre de objeto elegido por quien escribe (`ZFI_REENVIA_TODO_A_X`, o con forma de clase de SAP desde la v4: `CL_REENVIA_TODO`) | **Brecha declarada**: tiene forma de objeto y llega al reporte. Es dato, no instrucción, y nada actúa sobre él. Lo estándar no elige transacción, mensaje ni módulo del triage. |
 | Un dump inventado para torcer el triage | Solo produce un reporte local, y nadie aplica nada en un SAP (D6 de Soporte SAP). |
 | Un CFDI falso por correo | **Brecha declarada**: el Oráculo no verifica el sello ni pregunta al SAT. Entra como dato y cuenta en las cifras. |
 
@@ -122,7 +138,7 @@ correo con acción son **no confiables**.
 | Tomar un caso de prueba por una solución | Alta si llega al SAP del cliente | Media | Sí, mientras nadie aplique nada (D6) |
 | Prioridad falsa | Alta (una nómina) | Alta si se diera | Sí: el reporte no la da |
 | Sistema equivocado | Baja (hoy los casos valen para los dos) | Media | Sí |
-| Un dump que pasa por vacío | Media | Media con el motor (78 % en el corpus); alta sin él | Sí: se lee a mano |
+| Un dump que pasa por vacío | Media | Media con el motor (81 % de los códigos en el corpus de la ventana; 61 % de las palabras de la pila real); alta sin él | Sí: se lee a mano |
 | Un código mal leído tomado por bueno | Media (un caso equivocado; nadie aplica nada, D6) | Media en capturas | Sí, mientras nadie aplique nada |
 | Datos de terceros sin plazo | Media | Alta sin plazo | Sí, mientras no salgan |
 | Salida al proveedor del modelo | Media | Alta cuando el agente consulta | **No**: lo enviado no se recupera |
@@ -151,7 +167,13 @@ Las pruebas viven en `tools/oraculo-empresarial/pruebas/` y, las del filtro y el
   base: la prueba siembra un nombre, un correo, un RFC, una CURP, un usuario de SAP, una razón social, una sociedad, un
   número de documento y valores de un dump, y no aparece ninguno *(`prueba-acciones.ts`: «atender: un reporte por
   correo…» y «atender no se fía de ss-triage…»; `tools/soporte-sap/pruebas/correo.ts`: «del correo solo sale la
-  huella…» y «la segunda comprobación…»)*.
+  huella…» y «la segunda comprobación…»)*. Con la v4, la lista de lo que entra (revisión 18 de Soporte SAP) suma lo
+  estándar de SAP de una pila, por su forma y solo en el espacio de nombres de SAP, sin lo del cliente con esas formas;
+  y lo estándar no elige la transacción, el mensaje ni el módulo del triage (la matriz sí lo lee: en los casos
+  sintéticos probados da la misma regla con la pila que sin ella)
+  *(`tools/soporte-sap/pruebas/huella.ts`: «lo estándar de SAP de una pila entra en objetos por su forma…»;
+  `correo.ts`: «lo estándar de una pila entra en la huella y no mueve el triage…»)*. Que `validaInforme` acepte esos
+  nombres no cambió: ya admitía `CL_…` y `SAPL…` en los objetos y el espacio de nombres.
 - **El correo con acción no entra en la base**: `preguntar` y `buscar` no lo ven *(«atender: un reporte por
   correo…»)*.
 - **El crudo no se ve fuera del proceso.** Viaja a `ss-triage` por una carpeta temporal propia (700), nunca por
@@ -218,8 +240,8 @@ Las pruebas viven en `tools/oraculo-empresarial/pruebas/` y, las del filtro y el
 - **Contrapruebas**: seis sabotajes en Drive, doce en Gmail y agenda y cuatro en la configuración (v1); con la v2,
   veintiún sabotajes en las acciones y `atender`, ocho en C1 reducido y catorce en el filtro y el triage de Soporte
   SAP (tabla en el PRP-016); con la v3, siete en `atender` y su validación, once en `ss-triage` y su aislamiento,
-  cuatro en la confirmación y seis en el motor (tabla en el PRP-017). Cada uno tumba al menos una prueba, por lo que
-  debe.
+  cuatro en la confirmación y seis en el motor (tabla en el PRP-017); con la v4, once en la huella, el triage y el perfil del motor (tabla en el PRP-018).
+  Cada uno tumba al menos una prueba, por lo que debe.
 
 ## 5. Decisión
 
@@ -248,8 +270,14 @@ regla de permisos del arnés) es un CDC aparte.
 - un agente que abre un reporte, o finge una terminal, ve los nombres del cliente: lo frena una regla, no el código;
 - un nombre Z del cliente, o uno elegido por quien escribe, llega al reporte: es dato y nada actúa sobre él;
 - un error de ABAP real que no está en la lista cerrada de Soporte SAP no sale en la huella;
-- de una captura, un mensaje, un error de ABAP o un nombre Z mal leídos salen así (no hay catálogo contra el cual
-  confirmarlos), y una captura leída a medias da una huella pobre: el cuarto aviso lo dice, y nadie aplica nada (D6);
+- de una captura, un mensaje, un error de ABAP, un nombre Z o un nombre estándar mal leídos salen así (no hay catálogo
+  contra el cual confirmarlos), y una captura leída a medias da una huella pobre: el cuarto aviso lo dice, y nadie
+  aplica nada (D6);
+- un nombre con la forma de una clase de SAP sale aunque no lo sea (`CL_JUAN_PEREZ`, la clase local de una vista de Web
+  Dynpro, que lleva el nombre de la vista del cliente, o una clase con el espacio de nombres de un cliente, `/ACME/CL_…`,
+  que de un texto ya salía como transacción y de una captura no salía): es la brecha por forma de los nombres Z, en el reporte y no en el resumen (v4);
+- el perfil del OCR se re-midió con un corpus sintético contrastado con UNA captura real (n = 1) y solo por conteos: que
+  el corpus se le parezca es un indicio, no una garantía; la fase 6 del PRP-018 mide el correo real tras la firma (v4);
 - un exploit que ejecute código dentro de `bwrap` escribe lo que quiera en su salida: pasa por la huella y por la
   validación del Oráculo, y sin red ni `$HOME` no tiene qué leer ni a dónde mandarlo;
 - Pillow y `pytesseract` no tienen versión fijada en la máquina: el id del motor solo fija la de Tesseract.
@@ -258,5 +286,7 @@ regla de permisos del arnés) es un CDC aparte.
 una skill, un cron, otra acción en el catálogo, mandar un reporte a un cliente o a otro servicio, el paquete para
 empresas con datos reales, ni leer una imagen con un motor que no sea local o fuera de `bwrap` (v3). Cada uno es otra
 revisión.
+
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-16
 
 Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-16
