@@ -543,6 +543,88 @@ restaurado, verde):
 | S7 | `categoriza` sin `sinEstandar` | `categoriza.ts` · lo estándar de SAP no elige… | CL_WDR_RUNTIME_ERROR salía como el mensaje de BASIS |
 | S7b | el mismo | `correo.ts` · lo estándar de una pila entra en la huella y no mueve el triage… | lo estándar cambió la transacción, el mensaje, el módulo o la regla del triage |
 
+### Fase 3: re-medir `psm` 4, 6 y 11 y elegir el perfil 2 ✓ — **no hay perfil 2**
+
+Los 15 perfiles por el motor (`tesseract.py`, sin `bwrap`), con la huella de la fase 2, sobre los dos corpus:
+`evidencia/capturas.ts --perfiles …` en el commit 1ced6d7 (generador de 4540912, sin cambios; lo esperado es la huella
+del texto visible de cada captura). Cuatro procesos a la vez, cada uno en un núcleo (`taskset -c 0` a `3`), así que los
+segundos sirven para comparar perfiles, no son los del motor (esos, abajo). «Inventados» son los códigos que salen y no
+estaban en la captura, de todas las clases; «Sin confirmar», las transacciones que el catálogo no confirmó. La columna de
+la captura real es el contraste de la fase 1 (palabras de la pila, por el motor).
+
+**Corpus 2** (28 ventanas de SAP GUI):
+
+| Perfil | Transacciones | Mensajes | Errores de ABAP | Nombres Z/Y | Estándar | Todos | Sin confirmar | Inventados | s/imagen (media · máx) | Píxeles al motor | Captura real (palabras) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2x-psm4 | 95 % (71/75) | 94 % (17/18) | 100 % (47/47) | 67 % (40/60) | 82 % (171/209) | 85 % (346/409) | 17 | 55 | 6.45 · 13.44 | 8.3 MP | 80/107 (75 %) |
+| 2x-psm6 | 96 % (72/75) | 94 % (17/18) | 100 % (47/47) | 63 % (38/60) | 74 % (154/209) | 80 % (328/409) | 10 | 51 | 6.66 · 14.34 | 8.3 MP | 78/107 (73 %) |
+| 2x-psm11 | 97 % (73/75) | 89 % (16/18) | 100 % (47/47) | 73 % (44/60) | 83 % (174/209) | 87 % (354/409) | 62 | 77 | 7.39 · 14.04 | 8.3 MP | 80/107 (75 %) |
+| 2x-otsu-psm4 | 95 % (71/75) | 94 % (17/18) | 100 % (47/47) | 67 % (40/60) | 84 % (176/209) | 86 % (351/409) | 21 | 50 | 5.07 · 7.59 | 8.3 MP | 65/107 (61 %) |
+| 2x-otsu-psm6 | 95 % (71/75) | 94 % (17/18) | 100 % (47/47) | 62 % (37/60) | 74 % (155/209) | 80 % (327/409) | 20 | 59 | 5.07 · 8.20 | 8.3 MP | 69/107 (64 %) |
+| 2x-otsu-psm11 | 96 % (72/75) | 89 % (16/18) | 100 % (47/47) | 67 % (40/60) | 82 % (171/209) | 85 % (346/409) | 74 | 88 | 6.17 · 13.26 | 8.3 MP | 76/107 (71 %) |
+| 3x-psm4 | 95 % (71/75) | 78 % (14/18) | 100 % (47/47) | 60 % (36/60) | 76 % (158/209) | 80 % (326/409) | 26 | 53 | 7.24 · 15.09 | 18.7 MP | 61/107 (57 %) |
+| 3x-psm6 | 95 % (71/75) | 72 % (13/18) | 100 % (47/47) | 58 % (35/60) | 79 % (166/209) | 81 % (332/409) | 24 | 60 | 7.17 · 13.00 | 18.7 MP | 74/107 (69 %) |
+| 3x-psm11 | 95 % (71/75) | 83 % (15/18) | 100 % (47/47) | 62 % (37/60) | 81 % (169/209) | 83 % (339/409) | 55 | 80 | 9.56 · 17.93 | 18.7 MP | 80/107 (75 %) |
+| **3x-otsu-psm4** (perfil 1) | 95 % (71/75) | 78 % (14/18) | 100 % (47/47) | 58 % (35/60) | 79 % (165/209) | 81 % (332/409) | 23 | 47 | 6.00 · 9.65 | 18.7 MP | 65/107 (61 %) |
+| 3x-otsu-psm6 | 93 % (70/75) | 83 % (15/18) | 98 % (46/47) | 63 % (38/60) | 80 % (168/209) | 82 % (337/409) | 25 | 54 | 5.61 · 9.17 | 18.7 MP | 87/107 (81 %) |
+| 3x-otsu-psm11 | 96 % (72/75) | 78 % (14/18) | 100 % (47/47) | 67 % (40/60) | 77 % (161/209) | 82 % (334/409) | 63 | 90 | 8.14 · 16.70 | 18.7 MP | 90/107 (84 %) |
+| 3x-otsu-psm4-eng+spa | 97 % (73/75) | 83 % (15/18) | 100 % (47/47) | 63 % (38/60) | 78 % (164/209) | 82 % (337/409) | 15 | 40 | 9.60 · 16.93 | 18.7 MP | 62/107 (58 %) |
+| 3x-otsu-psm6-eng+spa | 99 % (74/75) | 89 % (16/18) | 100 % (47/47) | 58 % (35/60) | 78 % (164/209) | 82 % (336/409) | 8 | 54 | 9.10 · 15.15 | 18.7 MP | 82/107 (77 %) |
+| 3x-otsu-psm11-eng+spa | 99 % (74/75) | 78 % (14/18) | 98 % (46/47) | 70 % (42/60) | 78 % (163/209) | 83 % (339/409) | 45 | 91 | 13.29 · 27.11 | 18.7 MP | 93/107 (87 %) |
+
+**Corpus 1** (33 capturas de texto a pantalla completa, PRP-017):
+
+| Perfil | Transacciones | Mensajes | Errores de ABAP | Nombres Z/Y | Estándar | Todos | Sin confirmar | Inventados | s/imagen (media · máx) | Píxeles al motor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2x-psm4 | 89 % (101/114) | 73 % (24/33) | 74 % (43/58) | 73 % (24/33) | 0 % (0/8) | 78 % (192/246) | 1 | 47 | 5.92 · 9.39 | 8.3 MP |
+| 2x-psm6 | 78 % (89/114) | 79 % (26/33) | 78 % (45/58) | 67 % (22/33) | 0 % (0/8) | 74 % (182/246) | 2 | 42 | 5.71 · 9.32 | 8.3 MP |
+| 2x-psm11 | 78 % (89/114) | 67 % (22/33) | 78 % (45/58) | 79 % (26/33) | 0 % (0/8) | 74 % (182/246) | 3 | 44 | 5.83 · 9.68 | 8.3 MP |
+| 2x-otsu-psm4 | 80 % (91/114) | 64 % (21/33) | 64 % (37/58) | 76 % (25/33) | 0 % (0/8) | 71 % (174/246) | 2 | 29 | 4.29 · 5.17 | 8.3 MP |
+| 2x-otsu-psm6 | 65 % (74/114) | 73 % (24/33) | 66 % (38/58) | 79 % (26/33) | 0 % (0/8) | 66 % (162/246) | 4 | 31 | 4.07 · 5.04 | 8.3 MP |
+| 2x-otsu-psm11 | 68 % (78/114) | 55 % (18/33) | 64 % (37/58) | 73 % (24/33) | 0 % (0/8) | 64 % (157/246) | 1 | 28 | 4.18 · 5.41 | 8.3 MP |
+| 3x-psm4 | 89 % (102/114) | 76 % (25/33) | 69 % (40/58) | 73 % (24/33) | 0 % (0/8) | 78 % (191/246) | 4 | 44 | 6.82 · 10.48 | 18.7 MP |
+| 3x-psm6 | 74 % (84/114) | 85 % (28/33) | 71 % (41/58) | 64 % (21/33) | 0 % (0/8) | 71 % (174/246) | 2 | 45 | 6.45 · 10.44 | 18.7 MP |
+| 3x-psm11 | 82 % (94/114) | 82 % (27/33) | 72 % (42/58) | 73 % (24/33) | 0 % (0/8) | 76 % (187/246) | 3 | 47 | 6.59 · 10.47 | 18.7 MP |
+| **3x-otsu-psm4** (perfil 1) | 88 % (100/114) | 73 % (24/33) | 67 % (39/58) | 70 % (23/33) | 0 % (0/8) | 76 % (186/246) | 4 | 32 | 4.91 · 5.88 | 18.7 MP |
+| 3x-otsu-psm6 | 73 % (83/114) | 82 % (27/33) | 67 % (39/58) | 67 % (22/33) | 0 % (0/8) | 70 % (171/246) | 7 | 30 | 4.63 · 5.66 | 18.7 MP |
+| 3x-otsu-psm11 | 80 % (91/114) | 73 % (24/33) | 72 % (42/58) | 67 % (22/33) | 0 % (0/8) | 73 % (179/246) | 3 | 33 | 5.19 · 6.50 | 18.7 MP |
+| 3x-otsu-psm4-eng+spa | 89 % (102/114) | 79 % (26/33) | 69 % (40/58) | 73 % (24/33) | 0 % (0/8) | 78 % (192/246) | 1 | 30 | 6.94 · 8.38 | 18.7 MP |
+| 3x-otsu-psm6-eng+spa | 78 % (89/114) | 82 % (27/33) | 64 % (37/58) | 70 % (23/33) | 0 % (0/8) | 72 % (176/246) | 2 | 28 | 6.64 · 8.60 | 18.7 MP |
+| 3x-otsu-psm11-eng+spa | 80 % (91/114) | 70 % (23/33) | 72 % (42/58) | 73 % (24/33) | 0 % (0/8) | 73 % (180/246) | 1 | 32 | 6.77 · 8.60 | 18.7 MP |
+
+**La regla, tal como estaba escrita antes de medir** (tasa e inventados de todas las clases, lo estándar incluido, en el
+corpus 2):
+
+1. El que más códigos saca es `2x-psm11` (86,6 %, 354 de 409). A 3 puntos o menos: `2x-otsu-psm4` (85,8 %), `2x-psm4`
+   (84,6 %) y `2x-otsu-psm11` (84,6 %). Los cuatro son a 2x.
+2. (Se aplica sobre los que quedan tras el paso 3.)
+3. Se descartan los cuatro: en la captura real leen el 75, el 61, el 75 y el 71 % de las palabras de la pila, debajo del
+   80 %; `2x-otsu-psm11` además baja 11,8 puntos en el corpus 1 respecto del perfil 1 (63,8 contra 75,6 %).
+
+**No queda ninguno: no hay perfil 2.** No se fuerza ni se busca fuera del grupo (la lectura de la regla quedó escrita en
+la fase 1). Los tres que pasan el piso en la captura real (`3x-otsu-psm6`, 81 %; `3x-otsu-psm11`, 84 %;
+`3x-otsu-psm11-eng+spa`, 87 %) sacan en el corpus 2 el 82,4, el 81,7 y el 82,9 % de los códigos, a 4,2, 4,9 y 3,7 puntos
+del mejor, y en el corpus 1 el 69,5, el 72,8 y el 73,2 % (el perfil 1, 75,6 %). Sigue el **perfil 1**.
+
+**Lo que dice la tabla, además**:
+- El corpus 2 y la captura real no eligen igual: lo que más códigos saca del corpus (los perfiles a 2x) es lo que peor lee
+  la pila real, y lo que mejor la lee (`psm 6` y `psm 11` a 3x, binarizados) queda en el montón del corpus. El corpus
+  ordena `psm 4`, `6` y `11` como la real a 3x (fase 1), pero entre escalas no se parece.
+- Lo estándar mal leído sale (no hay catálogo contra el cual confirmarlo): `CL_WOR_…` por `CL_WDR_…`, `SAPMV4SA` por
+  `SAPMV45A`, `SAPMFO5A` por `SAPMF05A`. Con el perfil 1 es la mitad de lo inventado en el corpus 1 (16 de 32; los otros
+  16 son los del PRP-017, sin lo estándar) y casi tres cuartos en el 2 (34 de 47). `SAPMF05A` no lo lee bien ningún
+  perfil (0 de 8).
+- El sufijo del include, partido por el OCR del relleno de «=» (`====== CM003`), vuelve a salir como mensaje (`CM 003`,
+  `CMO 002`) en algunos perfiles (con el perfil 1, uno en las 28 capturas): b10527a lo quita del texto, no de lo que
+  separa el OCR. Queda abierto (ver «Lo que queda abierto»).
+- Errores de ABAP: el 100 % en el corpus 2 con casi todos los perfiles (la cabecera los trae en letra de texto).
+
+**Tiempo y presupuesto, con el perfil que sigue** (motor sin `bwrap`, `taskset -c 0-3`, tres corridas): la ventana de
+referencia de 930 × 660, 1,22 s; una full HD, 1,61 s; una ventana 4K (3840 × 2160, 74,6 MP a 3x) al 200 %, 3,81 s, y
+al 100 %, 3,30 s; la captura real, 1,1 a 1,2 s. Por el camino entero (fase 4), 1,50 s de media y 2,21 s como máximo por
+correo. 6 imágenes por el tope de 15 s son 90 s más el arranque, debajo de los 120 s del Oráculo, y el peor medido (4K)
+queda en un cuarto del tope: `MS_POR_IMAGEN`, `IMAGENES_POR_CORREO` y el tope de píxeles no se mueven.
+
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
