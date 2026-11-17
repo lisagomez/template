@@ -732,7 +732,7 @@ queda en un cuarto del tope: `MS_POR_IMAGEN`, `IMAGENES_POR_CORREO` y el tope de
   con lo estándar: es copia de pantalla, no se tocó.
 - `docs/goals/soporte-sap-firmas-matriz.md` (la vista de la matriz) no se regeneró, como en las revisiones 15 a 17: las
   filas nuevas se demostraron con `--filas`.
-- La base de esta rama (b10527a, los sufijos de include) no está en `main`: va en su propio PR o con este.
+- La base de esta rama (b10527a, los sufijos de include) ya está en `main` (#317, 376c3ad).
 
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
