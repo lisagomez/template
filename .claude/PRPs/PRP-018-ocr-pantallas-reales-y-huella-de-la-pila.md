@@ -698,7 +698,8 @@ queda en un cuarto del tope: `MS_POR_IMAGEN`, `IMAGENES_POR_CORREO` y el tope de
 
 ### Fase 7: validación final
 
-- **Simulacro de las firmas** en un clon de esta rama (e398f9e) en el scratchpad, con `FIRMA_REPO`: la primera corrida
+- **Simulacro de las firmas** en un clon de esta rama en el scratchpad (e398f9e, y otra vez en 4eae05b tras precisar dos
+  frases de las propuestas), con `FIRMA_REPO`: la primera corrida
   firma las dos (revisión 18 y v4), deja seis archivos en el índice (las dos AISIA, las dos propuestas borradas por el
   `git mv` y los dos README) y ningún commit; la segunda corrida rechaza las dos («ya está firmada o cambió»). Lo
   firmado queda sin el bloque de la propuesta, con la línea de la revisión 18 al pie (Soporte SAP) y «firmada» en la
