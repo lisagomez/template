@@ -34,8 +34,8 @@
 > («sin caso»). La captura real era una ventana de SAP GUI con la pila de llamadas en una tabla, y de una pila (medido
 > con una de Web Dynpro inventada) no salía nada estándar. Con la revisión 18 de la AISIA de Soporte SAP
 > (`docs/goals/soporte-sap-AISIA-revision-18-pantallas.md`), que firma la lista de lo que entra, la huella lleva por su
-> forma, solo en el espacio de nombres de SAP, las clases, excepciones e interfaces `CL_…`, `CX_…` e `IF_…` (también con
-> un espacio de nombres delante, como `/IWBEP/CL_…`) y los programas `SAPL…` y `SAPM…`. Lo del cliente con esas formas (`ZCL_…`,
+> forma, solo en el espacio de nombres de SAP (lo que no empieza por Z ni Y), las clases, excepciones e interfaces
+> `CL_…`, `CX_…` e `IF_…` (también con un espacio de nombres delante, como `/IWBEP/CL_…`) y los programas `SAPL…` y `SAPM…`. Lo del cliente con esas formas (`ZCL_…`,
 > `SAPLZ…`) no entra; una clase con espacio de nombres (`/IWBEP/CL_…`) deja de contar como transacción; lo que genera SAP
 > (`/1BCWDY/…`) no sale; y lo estándar no elige la transacción, el mensaje ni el módulo del triage. El resumen de
 > `atender` no cambia: no muestra los objetos (C1 reducido). **El perfil del OCR no cambia**: el PRP-018 lo re-midió con
@@ -169,7 +169,8 @@ Las pruebas viven en `tools/oraculo-empresarial/pruebas/` y, las del filtro y el
   correo…» y «atender no se fía de ss-triage…»; `tools/soporte-sap/pruebas/correo.ts`: «del correo solo sale la
   huella…» y «la segunda comprobación…»)*. Con la v4, la lista de lo que entra (revisión 18 de Soporte SAP) suma lo
   estándar de SAP de una pila, por su forma y solo en el espacio de nombres de SAP, sin lo del cliente con esas formas;
-  y lo estándar no elige la transacción, el mensaje ni el módulo del triage, que con la pila da lo mismo que sin ella
+  y lo estándar no elige la transacción, el mensaje ni el módulo del triage (la matriz sí lo lee: en los casos
+  sintéticos probados da la misma regla con la pila que sin ella)
   *(`tools/soporte-sap/pruebas/huella.ts`: «lo estándar de SAP de una pila entra en objetos por su forma…»;
   `correo.ts`: «lo estándar de una pila entra en la huella y no mueve el triage…»)*. Que `validaInforme` acepte esos
   nombres no cambió: ya admitía `CL_…` y `SAPL…` en los objetos y el espacio de nombres.

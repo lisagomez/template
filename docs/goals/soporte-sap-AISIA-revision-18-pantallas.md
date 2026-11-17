@@ -208,10 +208,11 @@
 > del PRP-017) leyó las tres capturas del correo, pero la huella no dio nada para el triage, y en una de ellas el perfil
 > 1 leyó el 60 % de las palabras de la pila de llamadas. La captura real era una ventana de SAP GUI de 928 × 661 con el
 > árbol de secciones de ST22, la cabecera y la pila de llamadas en una tabla a rayas, y de una pila (medido con una de
-> Web Dynpro inventada) no salía nada estándar. **Decisión HUELLA-1 = 1a**: lo estándar entra en los objetos de la huella por su **forma**, solo en el
-> espacio de nombres de SAP: clases, excepciones e interfaces `CL_…`, `CX_…` e `IF_…` (hasta 30 caracteres, también con
-> un espacio de nombres delante, como `/IWBEP/CL_…`) y los programas `SAPL…` y `SAPM…`, después de los errores de ABAP y los nombres
-> propios, hasta el tope de 20. **Decisión HUELLA-2 = 2b**: lo del cliente con esas formas (`ZCL_…`, `YCL_…`, `ZCX_…`,
+> Web Dynpro inventada) no salía nada estándar. **Decisión HUELLA-1 = 1a**: lo estándar entra en los objetos de la
+> huella por su **forma**, solo en el espacio de nombres de SAP (lo que no empieza por Z ni Y): clases, excepciones e
+> interfaces `CL_…`, `CX_…` e `IF_…` (hasta 30 caracteres, también con un espacio de nombres delante, como
+> `/IWBEP/CL_…`, y ahí la forma no distingue el de SAP del de un cliente) y los programas `SAPL…` y `SAPM…`, después de
+> los errores de ABAP y los nombres propios, hasta el tope de 20. **Decisión HUELLA-2 = 2b**: lo del cliente con esas formas (`ZCL_…`, `YCL_…`, `ZCX_…`,
 > `SAPLZ…`, `SAPMZ…`) no entra. Además, una clase con espacio de nombres (`/IWBEP/CL_…`) deja de salir como
 > transacción y va a los objetos, lo que genera SAP (`/1BCWDY/…`) no sale, y **lo estándar no elige la transacción, el
 > mensaje ni el módulo del triage** (`categoriza`), en la mesa y en el correo. Es una sola copia: la huella de un
@@ -431,12 +432,12 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
     lo dice en su cuarto aviso, y nadie aplica nada (D6).
   - **Lo estándar de una pila de llamadas** (revisión 18, decisión HUELLA-1 = 1a): las clases, las excepciones y las
     interfaces de SAP (`CL_…`, `CX_…`, `IF_…`, también con un espacio de nombres delante) y los programas `SAPL…` y
-    `SAPM…` entran en los objetos de la huella, y el triage los lee. Para que no muevan el caso, **lo estándar no elige la
-    transacción, el mensaje ni el módulo** (`categoriza`): `CL_WDR_RUNTIME_ERROR`, que tiene la forma del mensaje de
-    BASIS, no cuenta, y el triage de un correo da lo mismo con su pila que sin ella *(`categoriza.ts`: «lo estándar de SAP
-    no elige transacción, mensaje ni módulo…»; `correo.ts`: «lo estándar de una pila entra en la huella y no mueve el
-    triage…»)*. Lo que ya salía no deja de salir: en los objetos va primero el error de ABAP y el nombre propio, y
-    después lo estándar, hasta el tope de 20 *(`huella.ts`: «el orden por rango…»)*. Una clase con el espacio de nombres
+    `SAPM…` entran en los objetos de la huella, y el triage los lee. **Lo estándar no elige la transacción, el mensaje ni
+    el módulo** (`categoriza`): `CL_WDR_RUNTIME_ERROR`, que tiene la forma del mensaje de BASIS, no cuenta. La matriz sí
+    lo lee, y en los casos sintéticos probados da la misma regla con la pila que sin ella *(`categoriza.ts`: «lo estándar
+    de SAP no elige transacción, mensaje ni módulo…»; `correo.ts`: «lo estándar de una pila entra en la huella y no mueve
+    el triage…»)*. Lo que ya salía no deja de salir: en los objetos va primero el error de ABAP y el nombre propio, y
+    después lo estándar, hasta el tope de 20 *(`huella.ts`: «el orden por rango…»)*. Una clase con espacio de nombres
     (`/IWBEP/CL_…`) es un objeto, no una transacción que no existe, y lo que genera SAP (`/1BCWDY/…`) no sale ni
     infla las transacciones sin confirmar de una captura *(`huella.ts`: «una clase con espacio de nombres es un objeto…»;
     `ocr.ts`: «de una pila leída por OCR…»)*.
