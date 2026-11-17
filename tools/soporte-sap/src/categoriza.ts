@@ -8,6 +8,7 @@
  * debajo de P2 sin que un humano lo baje. La prioridad mal asignada ahí es daño a terceros.
  */
 import { CONTEXTO_PERSONAL } from './anonimiza.js'
+import { esEstandar } from './huella.js'
 
 export type Prioridad = 'P1' | 'P2' | 'P3' | 'P4'
 
@@ -63,6 +64,14 @@ export function transaccionDe(texto: string): string | null {
   return /(?<![A-Z0-9_])(Z[A-Z0-9_]{2,19})(?![A-Z0-9_])/.exec(texto.toUpperCase())?.[1] ?? null
 }
 
+/**
+ * El texto sin lo estándar de SAP (PRP-018, `esEstandar`): una clase, una interfaz o un programa de SAP de una pila no
+ * elige la transacción, el mensaje ni el módulo. `CL_WDR_RUNTIME_ERROR` tiene la forma del mensaje de BASIS
+ * (`…_ERROR`), y la huella de una pila trae decenas de nombres así.
+ */
+export const sinEstandar = (texto: string): string =>
+  texto.replace(/(?<![A-Za-z0-9_/])(?:\/[A-Z0-9]{1,10}\/)?[A-Z0-9_]+(?![A-Za-z0-9_])/g, (t) => (esEstandar(t) ? ' ' : t))
+
 /** Categoriza el texto de una incidencia (título + descripción + evidencia de adjuntos ya leída). */
 /**
  * `texto` es lo que DECLARA el cliente (título y descripción); `documentos`, lo que se leyó de sus adjuntos. De los
@@ -73,8 +82,9 @@ export function transaccionDe(texto: string): string | null {
 export function categoriza(texto: string, documentos = ''): Clasificacion {
   const razones: string[] = []
   const todo = documentos ? `${texto}\n${documentos}` : texto
-  const transaccion = transaccionDe(todo)
-  const m = mensajeDe(todo)
+  const tecnico = sinEstandar(todo)
+  const transaccion = transaccionDe(tecnico)
+  const m = mensajeDe(tecnico)
   const mensaje = m?.mensaje ?? null
   const moduloMensaje = m?.modulo ?? null
   const modulo = (transaccion && TRANSACCIONES[transaccion]) ?? moduloMensaje ?? (transaccion?.startsWith('Z') ? 'ABAP' : null)

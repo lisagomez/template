@@ -500,6 +500,49 @@ visibles de cada captura sintética, 1416 en las 28). Solo conteos.
   real (6 puntos de `psm 4` a `psm 6`, contra 20). La rejilla marcada y el 100 % son donde `psm 4` cae (60 y 55 %).
 - n = 1: que el corpus ordene como la real es un indicio, no una garantía.
 
+### Fase 2: la huella de la pila ✓
+
+- **`src/huella.ts`** (una copia para la mesa y el correo):
+  - `esEstandar`: lo estándar por forma (HUELLA-1 = 1a), solo en el espacio de nombres de SAP. `CL_…`, `CX_…` e `IF_…`
+    hasta 30 caracteres (`CLASE_SAP`); las mismas con el espacio de nombres de SAP delante, contando en los 30
+    (`CLASE_CON_NOMBRE`); y `SAPL<grupo>` (hasta 30) y `SAPM<programa>` (hasta 40) sin Z ni Y detrás (`PROGRAMA_SAP`).
+    Un error de ABAP con esa forma (`CX_SY_…`, `CX_SALV_NOT_FOUND`) sigue siendo error (`esPropio`), no estándar.
+  - HUELLA-2 = 2b: `ZCL_…`, `YCL_…`, `ZCX_…`, `ZIF_…`, `SAPLZ…`, `SAPLY…` y `SAPMZ…` siguen sin entrar.
+  - `TX_CON_NOMBRE` ya no cuenta como transacción una clase (`/IWBEP/CL_…`, que va a `objetos`) ni lo generado (los
+    espacios de nombres que empiezan por 1, `/1BCWDY/…`, que no sale en ninguna clase). `/UI2/FLP` sigue como transacción.
+  - `objetos` se ordena por rango (`rangoDeObjeto`): primero lo que ya salía, después lo estándar, cada grupo por
+    frecuencia, hasta `POR_CLASE` (20).
+  - `fueraDeForma` y `confirmaOcr` no cambian de código: usan `esObjeto` y `esTransaccion`, que ya llevan las formas nuevas.
+- **`src/categoriza.ts`**: `sinEstandar` quita lo estándar antes de `transaccionDe` y `mensajeDe`. Hacía falta:
+  `CL_WDR_RUNTIME_ERROR` tiene la forma del mensaje de BASIS (`[A-Z]+_[A-Z_]{6,}_ERROR`) y salía como mensaje con módulo
+  BASIS. Vale para la mesa (la app categoriza el documento leído del adjunto) y para el correo.
+- **Pruebas nuevas**: en `huella.ts`, lo estándar de una pila de Web Dynpro y de una de SD (y lo del cliente con esa forma,
+  que no entra), la clase con espacio de nombres y lo generado, y el orden por rango con 40 nombres estándar; en
+  `categoriza.ts`, que lo estándar no elige transacción, mensaje ni módulo; en `correo.ts`, que con una pila el triage de
+  un correo da lo mismo que sin ella (con el dump de siempre, regla `SS-SD-RANGO`, y con uno sin mensaje); en `ocr.ts`,
+  que de una pila leída por OCR lo estándar sale y lo generado no infla «sin confirmar».
+- **Una aserción tocada, y es la decisión**: en `huella.ts` (B2), `CX_SALV_NOT_FOUND_2` estaba entre los vecinos que no
+  entran. Con HUELLA-1 = 1a entra por su forma de excepción de SAP (no por la lista), y la prueba lo dice ahora en una
+  aserción propia. El resto de `huella.ts`, `mesa-adjuntos.ts`, `correo.ts` y `ocr.ts`, sin tocar.
+- **La matriz da lo mismo** para los casos sintéticos: el triage del correo de siempre sigue en `SS-SD-RANGO` con la pila.
+- **Suites**: Soporte SAP 463/463, Oráculo 22/22 y extractor 785/785 (sin cambios en sus fuentes); typecheck de la raíz
+  en verde.
+
+**Contrapruebas** (cada sabotaje en el `dist` que importan los consumidores; cae su prueba y por el mensaje esperado;
+restaurado, verde):
+
+| # | Sabotaje | Prueba que cae | Mensaje |
+|---|---|---|---|
+| S1 | `esObjeto` sin `esEstandar` | `huella.ts` · lo estándar … entra en objetos por su forma | «CL_WDR_DELEGATING_VIEW» (estándar de SAP) no salió |
+| S2 | `CLASE_SAP` admite `Z`/`Y` delante | la misma | «ZCL_SD_PEDIDOS_WD» (del cliente) entró en la huella |
+| S3 | `SAPL` admite `Z`/`Y` detrás | la misma | «SAPLZSD_PEDIDOS» (del cliente) entró en la huella |
+| S4 | `TX_CON_NOMBRE` admite el `1` de lo generado | `huella.ts` · una clase con espacio de nombres… | una clase o un nombre generado salía como transacción |
+| S4b | el mismo | `ocr.ts` · de una pila leída por OCR… | lo generado … se contaban como transacciones sin confirmar |
+| S5 | `CLASE_CON_NOMBRE` deja de reconocer `/X/CL_…` | `huella.ts` · una clase con espacio de nombres… | la clase con espacio de nombres va a objetos |
+| S6 | `rangoDeObjeto` siempre 0 (solo frecuencia) | `huella.ts` · el orden por rango… | el error de ABAP y el nombre Z … quedaban fuera del tope |
+| S7 | `categoriza` sin `sinEstandar` | `categoriza.ts` · lo estándar de SAP no elige… | CL_WDR_RUNTIME_ERROR salía como el mensaje de BASIS |
+| S7b | el mismo | `correo.ts` · lo estándar de una pila entra en la huella y no mueve el triage… | lo estándar cambió la transacción, el mensaje, el módulo o la regla del triage |
+
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.

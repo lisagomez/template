@@ -38,3 +38,14 @@ test('CFDI: el mensaje dice el módulo aunque no haya transacción', () => {
   assert.equal(c.modulo, 'FI-LOC')
   assert.equal(c.urgencia, 2)
 })
+
+test('lo estándar de SAP no elige transacción, mensaje ni módulo (PRP-018): una clase de una pila con forma de mensaje de BASIS no cuenta', () => {
+  const pila = 'Objetos: CL_WDR_RUNTIME_ERROR, /IWBEP/CX_MGW_TECH_ERROR, SAPMV45A, SAPLV45A, CL_HTTP_SERVER.'
+  const sola = categoriza('', pila)
+  assert.deepEqual([sola.transaccion, sola.mensaje, sola.modulo], [null, null, null], 'CL_WDR_RUNTIME_ERROR salía como el mensaje de BASIS')
+  const huella = 'Transacciones: VA01.\nMensajes: V1 001.\nObjetos: DBSQL_DUPLICATE_KEY_ERROR, ZSD_PEDIDOS_CARGA.'
+  const sin = categoriza('', huella), con = categoriza('', huella.replace('ZSD_PEDIDOS_CARGA.', 'ZSD_PEDIDOS_CARGA, CL_WDR_RUNTIME_ERROR, SAPMV45A.'))
+  assert.deepEqual([con.transaccion, con.mensaje, con.modulo, con.prioridad], [sin.transaccion, sin.mensaje, sin.modulo, sin.prioridad], 'lo estándar cambió el triage')
+  // Un error de ABAP con forma de clase (CX_SY_…) sigue contando como antes.
+  assert.equal(categoriza('', 'Objetos: DBSQL_SQL_ERROR, CX_SY_OPEN_SQL_DB.').mensaje, 'DBSQL_SQL_ERROR')
+})

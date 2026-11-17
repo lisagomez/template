@@ -103,6 +103,21 @@ test('ocr · con el puerto, cada imagen dice su motivo de una lista cerrada, hay
   assert.deepEqual([antes.noLeidos, antes.avisos], [[{ tipo: 'png', motivo: 'imagen-sin-ocr' }], [...AVISOS_DEL_TRIAGE]])
 })
 
+test('ocr · de una pila leída por OCR, lo estándar sale en objetos y lo generado (/1BCWDY/…) no infla «sin confirmar» (PRP-018)', async () => {
+  const pila = [
+    '7 METHOD CL_WDR_MAIN_TASK==============CP CL_WDR_MAIN_TASK==============CM00Z 104 CL_WDR_MAIN_TASK=>EXECUTE',
+    '6 METHOD /1BCWDY/0O2TQ8HPMN0D3QZ1XK5N==CP /1BCWDY/B_0O2TQ8HPMN0D3QZ1XK5N 562 CL_V_MAIN_CTR=>WDDOMODIFYVIEW',
+    '5 METHOD /IWBEP/CL_MGW_ABS_DATA========CP /IWBEP/CL_MGW_ABS_DATA========CM00C 77 GET_ENTITYSET',
+    '4 FUNCTION SAPLHTTP_RUNTIME LHTTP_RUNTIMEU02 1154 HTTP_DISPATCH_REQUEST   Runtime Errors OBJECTS_OBJREF_NOT_ASSIGNED',
+  ].join('\n')
+  const i = await informeDeCorreo(correo([['a.png', PNG('PILA')]]), { ...BASE, ocr: falso({ PILA: { texto: pila } }) })
+  const imagen = i.partes.find((x) => x.tipo === 'imagen')!
+  assert.deepEqual(imagen.transacciones, [])
+  assert.deepEqual(imagen.objetos, ['OBJECTS_OBJREF_NOT_ASSIGNED', 'CL_WDR_MAIN_TASK', '/IWBEP/CL_MGW_ABS_DATA', 'CL_V_MAIN_CTR', 'SAPLHTTP_RUNTIME'], 'el error primero; después lo estándar por frecuencia, que pasa la confirmación y la segunda comprobación')
+  assert.equal(i.ocrSinConfirmar, 0, 'lo generado y una clase con espacio de nombres se contaban como transacciones sin confirmar')
+  assert.equal(i.descartados, 0)
+})
+
 test('ocr · el aislamiento del motor: sin red ni nada compartido, raíz de solo lectura, /tmp propio y muere con ss-triage', () => {
   const m = { tesseract: '/h/.local/tesseract/usr/bin/tesseract', tessdata: '/h/.local/tesseract/usr/share/tessdata', bibliotecas: ['/h/.local/tesseract/usr/lib'], pytesseract: '/h/.local/lib/py/pytesseract', script: '/r/tesseract.py', trabajo: '/c/.ocr-1' }
   const a = argumentosBwrap(m)

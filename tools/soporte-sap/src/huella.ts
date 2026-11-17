@@ -15,6 +15,12 @@
  *
  * Los números de SAP Note NO salen: el filtro de la mesa trata un número de siete cifras como dato personal (un
  * teléfono, una cuenta) y rechazaría el caso entero. El filtro no se afloja por esto.
+ *
+ * Lo estándar de SAP de una pila de llamadas (PRP-018, decisión HUELLA-1 = 1a) entra en `objetos` por su forma, solo en
+ * el espacio de nombres de SAP: `esEstandar`. Lo del cliente con esas formas (`ZCL_…`, `SAPLZ…`) no entra (HUELLA-2 =
+ * 2b). Una clase con espacio de nombres (`/IWBEP/CL_MGW_ABS_DATA`) es un objeto, no una transacción, y un nombre que
+ * genera SAP (`/1BCWDY/…`) no sale: no dice nada del caso. En `objetos` va primero lo que ya salía (los errores de ABAP
+ * y los nombres propios) y después lo estándar, cada grupo por frecuencia: una pila larga no desplaza lo de antes.
  */
 
 export const TIPOS_DE_ADJUNTO = ['csv', 'xlsx', 'pdf'] as const
@@ -24,13 +30,24 @@ export const BYTES_MAXIMOS = 10 * 1024 * 1024
 export const POR_CLASE = 20
 
 const TX_CON_CIFRA = /^[A-Z]{2,4}\d{1,2}[A-Z]?$/
-const TX_CON_NOMBRE = /^\/[A-Z0-9]{1,10}\/[A-Z0-9_]{1,30}$/
+/**
+ * Una transacción con espacio de nombres (`/UI2/FLP`): ni una clase (`/IWBEP/CL_…`, que es un objeto) ni un nombre que
+ * genera SAP. Los espacios de nombres que empiezan por 1 son de lo generado (`/1BCWDY/` de Web Dynpro, `/1BCDWB/` de
+ * Smart Forms): no dicen nada del caso, y no salen en ninguna clase.
+ */
+const TX_CON_NOMBRE = /^\/(?!1)[A-Z0-9]{1,10}\/(?!(?:CL|CX|IF)_)[A-Z0-9_]{1,30}$/
 /** Un reporte con transacción propia: `S_ALR_87012357`, `PC00_M32_CALC`. */
 const TX_REPORTE = /^(?:S|[A-Z]{2,4}\d{1,2}[A-Z]?)_[A-Z0-9_]{1,30}$/
 const MODULOS = 'FI|CO|MM|SD|PP|PM|QM|WM|EWM|HR|HCM|PY|PA|BC|CA|PS|LE|TR|AA|GL|AP|AR|BW|CRM|SRM|ABAP'
 /** Un objeto propio (`ZFI_CIERRE`, `Z_REPORTE`) o un error de ABAP (`DBSQL_SQL_ERROR`, `MESSAGE_TYPE_X`). */
 const OBJETO = new RegExp(`^(?:[ZY](?:${MODULOS})?|DBSQL|SAPSQL|CX_SY|RFC|CALL_FUNCTION|MESSAGE_TYPE|CONVT|COMPUTE|ITAB|TSV|SYSTEM|RAISE|DYNPRO|GETWA|ASSIGN|LOAD|SYNTAX)_[A-Z0-9_]{1,40}$`)
 export const MENSAJE = /^(?:[A-Z][A-Z0-9]{1,3} \d{3}|CFDI\d{5})$/
+/** Una clase, una excepción o una interfaz de SAP: hasta 30 caracteres, el largo de un nombre de clase. */
+const CLASE_SAP = /^(?:CL|CX|IF)_[A-Z0-9_]{1,27}$/
+/** La misma con el espacio de nombres de SAP delante (`/IWBEP/CL_MGW_ABS_DATA`), que cuenta en los 30. */
+const CLASE_CON_NOMBRE = /^\/(?!1)[A-Z0-9]{1,10}\/(?:CL|CX|IF)_[A-Z0-9_]{1,27}$/
+/** El programa de un grupo de funciones (`SAPLV45A`, hasta 30) o un module pool (`SAPMV45A`, hasta 40), que no son del cliente. */
+const PROGRAMA_SAP = /^SAP(?:L(?![ZY])[A-Z0-9_]{1,26}|M(?![ZY])[A-Z0-9_]{1,36})$/
 const NAMESPACE = /(?<![A-Za-z0-9_/])\/[A-Z0-9]{1,10}\/[A-Z0-9_]{1,30}(?![A-Za-z0-9_/])/g
 
 /**
@@ -51,18 +68,32 @@ export interface HuellaTecnica { transacciones: string[]; mensajes: string[]; ob
 
 export const esTransaccion = (t: string, catalogo: ReadonlySet<string>): boolean =>
   catalogo.has(t) || TX_CON_CIFRA.test(t) || TX_CON_NOMBRE.test(t) || TX_REPORTE.test(t)
-export const esObjeto = (t: string): boolean => ERRORES_ABAP.has(t) || (OBJETO.test(t) && !TX_REPORTE.test(t))
+/** Lo que ya salía antes del PRP-018: un error de ABAP (por prefijo o de la lista B2) o un nombre propio Z/Y. */
+const esPropio = (t: string): boolean => ERRORES_ABAP.has(t) || (OBJETO.test(t) && !TX_REPORTE.test(t))
+/**
+ * Lo estándar de SAP de una pila, por forma (HUELLA-1 = 1a): `CL_…`, `CX_…`, `IF_…` (también con el espacio de nombres de
+ * SAP), `SAPL…` y `SAPM…` que no empiezan por Z ni Y. Un error de ABAP con esa forma (`CX_SY_…`, `CX_SALV_NOT_FOUND`)
+ * sigue siendo error, no estándar. Brecha por forma, declarada: un `CL_JUAN_PEREZ` escrito por cualquiera sale.
+ */
+export const esEstandar = (t: string): boolean =>
+  !esPropio(t) && (CLASE_SAP.test(t) || (CLASE_CON_NOMBRE.test(t) && t.length <= 30) || PROGRAMA_SAP.test(t))
+export const esObjeto = (t: string): boolean => esPropio(t) || esEstandar(t)
 export const esMensaje = (t: string): boolean => MENSAJE.test(t)
 
 /** Las transacciones de un catálogo de candidatos (el de la mesa): las únicas de solo letras que pasan. */
 export const transaccionesDe = (candidatos: ReadonlyArray<{ readonly tipo: string; readonly clave: string }>): ReadonlySet<string> =>
   new Set(candidatos.filter((c) => c.tipo === 'tcode').map((c) => c.clave))
 
-/** Lo que más se repite primero, hasta `POR_CLASE`. */
-function cuenta() {
+/** Lo que más se repite primero, hasta `POR_CLASE`; con `rango`, primero por rango (el menor), y dentro, por frecuencia. */
+function cuenta(rango: (x: string) => number = () => 0) {
   const m = new Map<string, number>()
-  return { suma: (x: string) => m.set(x, (m.get(x) ?? 0) + 1), lista: () => [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, POR_CLASE).map(([x]) => x) }
+  return {
+    suma: (x: string) => m.set(x, (m.get(x) ?? 0) + 1),
+    lista: () => [...m].sort((a, b) => rango(a[0]) - rango(b[0]) || b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, POR_CLASE).map(([x]) => x),
+  }
 }
+/** El rango de un objeto: 0, lo que ya salía (errores de ABAP y nombres propios); 1, lo estándar de SAP. */
+const rangoDeObjeto = (x: string): number => (esEstandar(x) ? 1 : 0)
 
 /**
  * El include de una clase de ABAP: el nombre de la clase rellenado con «=» hasta 30 caracteres y un sufijo de 2 a 5
@@ -77,9 +108,12 @@ export const sinSufijosDeClase = (texto: string): string =>
 
 /** Lo técnico de un texto: transacciones, mensajes y objetos. Nada más sale de lo leído. */
 export function huellaTecnica(texto: string, catalogo: ReadonlySet<string>): HuellaTecnica {
-  const tx = cuenta(), ms = cuenta(), ob = cuenta()
+  const tx = cuenta(), ms = cuenta(), ob = cuenta(rangoDeObjeto)
   const limpio = sinSufijosDeClase(texto)
-  for (const m of limpio.matchAll(NAMESPACE)) tx.suma(m[0])
+  for (const [t] of limpio.matchAll(NAMESPACE)) {
+    if (esObjeto(t)) ob.suma(t)
+    else if (TX_CON_NOMBRE.test(t)) tx.suma(t)
+  }
   // Sin los de espacio de nombres: partidos por «/», «/UI2/FLP» dejaría un «UI2» suelto.
   for (const t of limpio.replace(NAMESPACE, ' ').split(/[^A-Za-z0-9_-]+/)) {
     if (!t || t.length > 42) continue
