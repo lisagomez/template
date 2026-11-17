@@ -55,6 +55,18 @@
         "no_permitido",
         "dudoso"
       ]
+    },
+    {
+      "codigo": "soporte_sap",
+      "nombre": "Soporte SAP (incidencias de un sistema SAP)",
+      "vocabulario": [
+        "solucion_conocida",
+        "escalar_al_experto"
+      ],
+      "frases": {
+        "solucion_conocida": "hay una solución conocida con su fuente",
+        "escalar_al_experto": "el caso es conocido, pero la causa de fondo varía y la solución la decide el experto"
+      }
     }
   ],
   "categorias": [
@@ -820,6 +832,14 @@
         "delito ambiental",
         "delitos ambientales",
         "profepa"
+      ]
+    },
+    {
+      "clave": "SAP_DUMP_MESSAGE_TYPE_UNKNOWN",
+      "nombre": "Dump de ABAP MESSAGE_TYPE_UNKNOWN",
+      "descripcion": "Un dump MESSAGE_TYPE_UNKNOWN: una instrucción MESSAGE se ejecutó con un tipo de mensaje que no es A, E, I, S, W ni X (típicamente SY-MSGTY vacío). No se puede atrapar con TRY/CATCH ni revisando SY-SUBRC",
+      "keywords": [
+        "message_type_unknown"
       ]
     },
     {

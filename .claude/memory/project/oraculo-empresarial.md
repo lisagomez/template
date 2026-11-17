@@ -1,6 +1,6 @@
 # Oráculo Empresarial: en qué quedamos
 
-**Al día al:** 2026-11-16
+**Al día al:** 2026-11-17
 
 > 16/11: `tools/oraculo-empresarial` va por la 1.4.0 (PRP-017, en `main`; el PRP-018 no cambia su código): `atender`
 > lee también las capturas de un correo DUMP con el Tesseract local **dentro de `bwrap`**, si están las tres variables
@@ -36,5 +36,13 @@ por conteos con la captura real: con la regla del PRP **no hubo perfil 2** (los 
 de la pila real); sigue `pantalla-1`. Perfil 1: 81 % en el corpus nuevo, 61 % de las palabras de la pila real y 13 de
 sus 14 códigos (todos estándar, 4 mal leídos).
 
-**Pendientes:** la fase 6 del PRP-018 (`atender DUMP --rehacer`, solo cifras) y borrar la captura real y su
-transcripción del scratchpad (OCR-4). El modo `cloudflare` y el paquete con datos reales siguen sin AISIA.
+**Fase 6 del PRP-018 (16/11, correo real tras #318):** 3 de 3 imágenes, 2 transacciones sin confirmar (antes 7),
+sigue «sin caso»: la pila es toda estándar y lo estándar no elige el triage; la matriz es sintética. Captura real
+borrada (OCR-4); PRP-018 cerrado. **Pendiente:** el modo `cloudflare` y el paquete con datos reales siguen sin AISIA.
+
+**Primera regla real (17/11, rama `conocimiento/sap-soporte-primera-regla`):** el laboratorio generalizó el dump (sin
+nombres del cliente; se escaneó por conteos antes de leerlo) y de ahí sale la 0.3.0 de `@tu-scope/conocimiento`: nace
+`sap-soporte` con `SAP-DUMP-MESSAGE-TYPE-UNKNOWN`, al experto, fuente su experiencia en CAMBIOS.md. **Firmada el 17/11**
+(`b765015`). El triage de los DUMP sigue en la matriz sintética: leer `sap-soporte` es la F4 (PRP +
+AISIA) y además pide una entrada de matriz por regla (sin ella, `regla_sin_caso`). CLI: no, por ahora (un caso, y el
+diagnóstico corre en los sistemas del cliente: D6).
