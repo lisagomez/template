@@ -15,7 +15,7 @@ import { huellaTecnica } from '../dist/huella.js'
 import { catalogoDeLaMesa } from '../dist/catalogo-mesa.js'
 import { CLASES_DE_CONFUSION, ambiguas, canonica, confirmaOcr, uneGuionesBajos } from '../dist/confirma-ocr.js'
 import { AVISO_OCR, AVISOS_DEL_TRIAGE, IMAGENES_POR_CORREO, informeDeCorreo, type LecturaOcr, type PuertoOcr } from '../dist/correo.js'
-import { argumentosBwrap, idDelMotor } from '../dist/motor-pantalla.js'
+import { PERFIL_PANTALLA, VERSION_DEL_PERFIL, argumentosBwrap, idDelMotor } from '../dist/motor-pantalla.js'
 import { conocimientoDeMatriz, MATRIZ_LABORATORIO } from '../dist/index.js'
 import { evaluaSeguro } from '../../grafo-conocimiento/dist/index.js'
 import { validaCurp, validaNss, validaRfc } from '../../extractor-documental/dist/index.js'
@@ -101,6 +101,36 @@ test('ocr · con el puerto, cada imagen dice su motivo de una lista cerrada, hay
   const antes = await informeDeCorreo(correo([['a.png', PNG('BIEN')]]), BASE)
   assert.deepEqual(Object.keys(antes).sort(), ['avisos', 'descartados', 'lectura', 'noLeidos', 'partes', 'sistemaPorque', 'sistemas', 'triage'], 'sin el puerto, ni un campo nuevo')
   assert.deepEqual([antes.noLeidos, antes.avisos], [[{ tipo: 'png', motivo: 'imagen-sin-ocr' }], [...AVISOS_DEL_TRIAGE]])
+})
+
+test('ocr · de una pila leída por OCR, lo estándar sale en objetos y lo generado (/1BCWDY/…) no infla «sin confirmar» (PRP-018)', async () => {
+  const pila = [
+    '7 METHOD CL_WDR_MAIN_TASK==============CP CL_WDR_MAIN_TASK==============CM00Z 104 CL_WDR_MAIN_TASK=>EXECUTE',
+    '6 METHOD /1BCWDY/0O2TQ8HPMN0D3QZ1XK5N==CP /1BCWDY/B_0O2TQ8HPMN0D3QZ1XK5N 562 CL_V_MAIN_CTR=>WDDOMODIFYVIEW',
+    '5 METHOD /IWBEP/CL_MGW_ABS_DATA========CP /IWBEP/CL_MGW_ABS_DATA========CM00C 77 GET_ENTITYSET',
+    '4 FUNCTION SAPLHTTP_RUNTIME LHTTP_RUNTIMEU02 1154 HTTP_DISPATCH_REQUEST   Runtime Errors OBJECTS_OBJREF_NOT_ASSIGNED',
+  ].join('\n')
+  const i = await informeDeCorreo(correo([['a.png', PNG('PILA')]]), { ...BASE, ocr: falso({ PILA: { texto: pila } }) })
+  const imagen = i.partes.find((x) => x.tipo === 'imagen')!
+  assert.deepEqual(imagen.transacciones, [])
+  assert.deepEqual(imagen.objetos, ['OBJECTS_OBJREF_NOT_ASSIGNED', 'CL_WDR_MAIN_TASK', '/IWBEP/CL_MGW_ABS_DATA', 'CL_V_MAIN_CTR', 'SAPLHTTP_RUNTIME'], 'el error primero; después lo estándar por frecuencia, que pasa la confirmación y la segunda comprobación')
+  assert.equal(i.ocrSinConfirmar, 0, 'lo generado y una clase con espacio de nombres se contaban como transacciones sin confirmar')
+  assert.equal(i.descartados, 0)
+})
+
+/**
+ * Los perfiles publicados, por versión (PRP-018). El id del motor lleva la versión (`…-pantalla-<n>`): cambiar un valor de
+ * `PERFIL_PANTALLA` sin subir `VERSION_DEL_PERFIL` daría el mismo id a otra lectura, y subirla sin registrar aquí el perfil
+ * nuevo lo dejaría sin rastro. El PRP-018 re-midió los perfiles con el corpus de la ventana de SAP GUI y, con su regla,
+ * ninguno pasó: sigue el 1.
+ */
+const PUBLICADOS: Readonly<Record<number, object>> = {
+  1: { escala: 3, binariza: true, idiomas: 'eng', psm: '4', pixelesMaximos: 80_000_000 },
+}
+
+test('ocr · el perfil vigente es el publicado con su versión: cambiar un valor sin subir VERSION_DEL_PERFIL no pasa', () => {
+  assert.deepEqual({ ...PERFIL_PANTALLA }, PUBLICADOS[VERSION_DEL_PERFIL], `PERFIL_PANTALLA no es el perfil ${VERSION_DEL_PERFIL} publicado: un cambio de perfil sube VERSION_DEL_PERFIL y se registra aquí`)
+  assert.equal(idDelMotor('5.5.0'), `tesseract-5.5.0-${PERFIL_PANTALLA.idiomas}-pantalla-${VERSION_DEL_PERFIL}`)
 })
 
 test('ocr · el aislamiento del motor: sin red ni nada compartido, raíz de solo lectura, /tmp propio y muere con ss-triage', () => {

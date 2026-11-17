@@ -9,10 +9,12 @@
  * oscuro, PNG y JPEG comprimido, más la de referencia del PRP (monoespaciada de 12 px). Cada una lleva sembrados un
  * nombre, un correo, un RFC, una CURP, un teléfono, el usuario de SAP, el servidor, el mandante y una instrucción. El
  * corpus no se versiona: lo regenera `evidencia/capturas.ts` en una carpeta temporal, y `corpus.json` dice qué es cada
- * imagen y trae el texto de cada dump (sintético) para que la medición calcule su huella esperada.
+ * imagen y trae el texto de cada dump (sintético) para que la medición calcule su huella esperada. Con `--corpus 2`
+ * (PRP-018) escribe el corpus de la VENTANA de SAP GUI (`ventana-st22.mjs`): el árbol, la cabecera y la pila de llamadas
+ * en una tabla a rayas, en ventanas de ≈930 × 660 a full HD y con el escalado de Windows.
  *
  * Uso: node tools/soporte-sap/documentos/genera.mjs   (escribe en tools/soporte-sap/documentos/)
- *      node tools/soporte-sap/documentos/genera.mjs --capturas <carpeta>
+ *      node tools/soporte-sap/documentos/genera.mjs --capturas <carpeta> [--corpus 2]
  */
 import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -24,8 +26,9 @@ const aqui = dirname(fileURLToPath(import.meta.url))
 const iCapturas = process.argv.indexOf('--capturas')
 if (iCapturas >= 0) {
   const destino = process.argv[iCapturas + 1]
-  if (!destino) { console.error('uso: genera.mjs --capturas <carpeta>'); process.exit(2) }
-  await capturasSt22(destino)
+  const iCorpus = process.argv.indexOf('--corpus'), corpus = iCorpus >= 0 ? Number(process.argv[iCorpus + 1]) : 1
+  if (!destino || ![1, 2].includes(corpus)) { console.error('uso: genera.mjs --capturas <carpeta> [--corpus 2]'); process.exit(2) }
+  await capturasSt22(destino, corpus)
   process.exit(0)
 }
 

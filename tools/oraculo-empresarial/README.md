@@ -64,8 +64,10 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
 - **No atiende solo**: `atender` corre cuando el laboratorio lo pide, no con un cron ni con avisos de Gmail. No lee un
   PDF escaneado ni un `.xls` viejo, ni una imagen sin el motor, sin `bwrap`, en GIF, TIFF o BMP, más de seis por correo
   o de más de 80 MP a 3x: los dice con su motivo. Una huella vacía es «nada técnico legible», nunca «sin solución».
-- **No lee perfecto una captura**: en el corpus sintético sale el 78 % de los códigos (el 63 % con letra
-  monoespaciada), y un mensaje, un error de ABAP o un nombre Z mal leídos salen así; el reporte lo avisa. Una imagen
+- **No lee perfecto una captura**: en el corpus sintético de texto a pantalla completa sale el 78 % de los códigos (el
+  63 % con letra monoespaciada); en el de la ventana de SAP GUI con la pila en una tabla, el 81 %, y de la pila de una
+  captura real se leen el 61 % de las palabras (PRP-018). Un mensaje, un error de ABAP, un nombre Z o un nombre estándar
+  mal leídos salen así; el reporte lo avisa. Una imagen
   pegada dentro del HTML del cuerpo puede no llegar como adjunto (`gog` baja el cuerpo saneado): si no llega, el
   reporte no la menciona. No manda una imagen a ningún motor externo.
 - **No da veredicto sin datos**: con la base vacía lo dice (`VACIA_PENDIENTE_INGESTA`) y no responde con suposiciones.
@@ -126,6 +128,10 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   perímetro**. Con capturas reales necesitan la **v3 de la AISIA** y la revisión 17 de la de Soporte SAP.
   Estado de la v3: firmada el 2026-11-16 (`.claude/gobernanza/AISIA-oraculo-empresarial.md`).
   Con las tres variables exportadas, `atender` lee las capturas reales que el laboratorio etiquete, en su máquina.
+  Con el PRP-018, la huella del reporte lleva también lo estándar de SAP de una pila de llamadas (`CL_…`, `SAPL…`…), y
+  eso pide la **v4 de la AISIA** y la revisión 18 de la de Soporte SAP.
+  Estado de la v4: firmada el 2026-11-16 (`.claude/gobernanza/AISIA-oraculo-empresarial.md`).
+  `atender` vuelve a correr sobre los correos reales que el laboratorio etiquete, con la huella de la pila.
   En modo `cloudflare` (y con `oraculo_sincronizar_cloudflare`), los datos de la empresa van a Cloudflare: con datos
   reales eso incluye nómina, contratos y RFC de terceros, y **no tiene decisión C4 ni AISIA**. Hasta tenerlas, solo
   datos sintéticos.

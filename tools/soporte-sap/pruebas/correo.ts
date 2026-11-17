@@ -130,6 +130,32 @@ test('ss-triage --correo · el triage lee la huella como documento: sin priorida
   assert.ok(nomina.triage.every((x) => x.pisoNomina && x.modulo === 'HCM'), 'una huella de HCM marca el piso de nómina')
 })
 
+/** Una pila de llamadas inventada, como la copia el cliente en un correo: clases y programas estándar de SAP, y lo generado. */
+const PILA_EN_EL_CORREO = [
+  '6 METHOD CL_WDR_MAIN_TASK==============CP CL_WDR_MAIN_TASK==============CM00Z 104 CL_WDR_MAIN_TASK=>EXECUTE',
+  '5 METHOD CL_WDR_RUNTIME_ERROR==========CP CL_WDR_RUNTIME_ERROR==========CM001 12 CL_WDR_RUNTIME_ERROR=>RAISE',
+  '4 METHOD /1BCWDY/0O2TQ8HPMN0D3QZ1XK5N==CP /1BCWDY/B_0O2TQ8HPMN0D3QZ1XK5N 562 CL_V_MAIN_CTR=>WDDOMODIFYVIEW',
+  '3 METHOD /IWBEP/CL_MGW_ABS_DATA========CP /IWBEP/CL_MGW_ABS_DATA========CM00C 77 /IWBEP/CL_MGW_ABS_DATA=>GET_ENTITYSET',
+  '2 FORM SAPMV45A MV45AFZZ 1120 USEREXIT_SAVE_DOCUMENT',
+  '1 FUNCTION SAPLV45A LV45AU01 88 SD_SALES_DOCUMENT_SAVE',
+].join('\n')
+
+test('ss-triage --correo · lo estándar de una pila entra en la huella y no mueve el triage: la misma transacción, el mismo mensaje, el mismo módulo y la misma regla', () => {
+  // Con el dump de siempre (la regla SS-SD-RANGO) y con uno que no trae mensaje: CL_WDR_RUNTIME_ERROR tiene la forma del de BASIS.
+  for (const texto of [`${ASUNTO}\n\n${CUERPO}`, `${ASUNTO}\n\nAl crear el pedido en VA01 sale un dump. Te copio la pila:`]) {
+    const sin = corre(correo(texto)).informe()
+    const r = corre(correo(`${texto}\n${PILA_EN_EL_CORREO}`))
+    assert.equal(r.status, 0, r.stderr)
+    sinPersonales('la salida estándar', r.stdout)
+    const con = r.informe()
+    const cuerpo = con.partes.find((p) => p.origen === 'cuerpo')!
+    for (const x of ['CL_WDR_MAIN_TASK', 'CL_WDR_RUNTIME_ERROR', '/IWBEP/CL_MGW_ABS_DATA', 'SAPMV45A', 'SAPLV45A']) assert.ok(cuerpo.objetos.includes(x), `«${x}» no salió en la huella`)
+    assert.ok(!r.stdout.includes('/1BCWDY/'), 'lo generado no sale')
+    assert.ok(!cuerpo.transacciones.some((t) => t.startsWith('/')), 'una clase con espacio de nombres no es una transacción')
+    assert.deepEqual(con.triage, sin.triage, 'lo estándar cambió la transacción, el mensaje, el módulo o la regla del triage')
+  }
+})
+
 test('ss-triage --correo · lo que no se lee se dice con su tipo y su motivo, y una huella vacía es «nada técnico legible»', () => {
   const r = corre(correo(`${ASUNTO}\n\nTe mando la captura del dump de Juan.`, {
     'st22-juan.png': readFileSync(join(DOCS, 'captura-migo.png')),
