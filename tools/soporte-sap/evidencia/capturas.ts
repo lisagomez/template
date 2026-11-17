@@ -7,8 +7,8 @@
  * que se borra.
  *
  * - Sin opciones (fases 1 y 3): cada perfil de página del motor local del extractor, con `python3 tesseract.py`, sobre los
- *   dos corpus (o el de `--corpus`). Por clase de código (transacción, mensaje, error de ABAP y nombre Z/Y): cuántos
- *   de los que trae la captura SALEN (la huella de `ss-triage`: guiones bajos unidos
+ *   dos corpus (o el de `--corpus`). Por clase de código (transacción, mensaje, error de ABAP, nombre Z/Y y, desde el
+ *   PRP-018, lo estándar de SAP, `esEstandar`): cuántos de los que trae la captura SALEN (la huella de `ss-triage`: guiones bajos unidos
  *   y transacciones confirmadas por el catálogo, `confirma-ocr.ts`), cuántos leía la huella cruda, cuántos inventa, el
  *   tiempo por imagen y los píxeles que llegan al motor.
  * - `--palabras` (PRP-018, fase 1): el diagnóstico de palabras por perfil, el mismo que se corre sobre la captura real
@@ -32,7 +32,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { motorPorProceso } from '../../extractor-documental/dist/motores/proceso-local.js'
-import { huellaTecnica, type HuellaTecnica } from '../dist/huella.js'
+import { esEstandar, huellaTecnica, type HuellaTecnica } from '../dist/huella.js'
 import { huellaDeOcr } from '../dist/confirma-ocr.js'
 import { catalogoDeLaMesa } from '../dist/catalogo-mesa.js'
 import { PERFIL_PANTALLA } from '../dist/motor-pantalla.js'
@@ -85,16 +85,17 @@ function generaCorpus(corpus: number): { dir: string; corpus: Corpus } {
 /** El texto fuente de una captura: en el corpus 2, lo visible de esa ventana; en el 1, el dump entero. */
 const textoDe = (k: Corpus, c: Captura): string => c.texto ?? k.textos![c.dump]!
 
-const CLASES = ['transacciones', 'mensajes', 'errores', 'nombresZ'] as const
+const CLASES = ['transacciones', 'mensajes', 'errores', 'nombresZ', 'estandar'] as const
 type Clase = (typeof CLASES)[number]
 type PorClase = Record<Clase, string[]>
-/** La huella por clase: los objetos se parten en error de ABAP y nombre del cliente (Z o Y). */
+/** La huella por clase: los objetos se parten en error de ABAP, nombre del cliente (Z o Y) y lo estándar de SAP (PRP-018). */
 const porClase = (h: HuellaTecnica): PorClase => ({
   transacciones: h.transacciones, mensajes: h.mensajes,
-  errores: h.objetos.filter((o) => !/^[ZY]/.test(o)), nombresZ: h.objetos.filter((o) => /^[ZY]/.test(o)),
+  errores: h.objetos.filter((o) => !/^[ZY]/.test(o) && !esEstandar(o)), nombresZ: h.objetos.filter((o) => /^[ZY]/.test(o)),
+  estandar: h.objetos.filter((o) => esEstandar(o)),
 })
 
-const cero = (): Record<Clase, number> => ({ transacciones: 0, mensajes: 0, errores: 0, nombresZ: 0 })
+const cero = (): Record<Clase, number> => ({ transacciones: 0, mensajes: 0, errores: 0, nombresZ: 0, estandar: 0 })
 /** Lo que se cuenta de un perfil o del camino: aciertos de lo que sale y de la huella cruda, inventos, tiempo y factores. */
 interface Cuenta {
   sale: Record<Clase, number>; crudo: Record<Clase, number>; esperados: Record<Clase, number>
@@ -150,8 +151,8 @@ async function midePerfil(id: string, dir: string, k: Corpus, catalogo: Readonly
 }
 
 async function porClases(dir: string, k: Corpus, catalogo: ReadonlySet<string>, entorno: Record<string, string>) {
-  console.log('| Perfil | Transacciones | Mensajes | Errores de ABAP | Nombres Z/Y | Todos (huella cruda) | Sin confirmar | Inventados que salen | Referencia (tx · msg · err · Z) | s/imagen (media · máx) | Píxeles al motor | Fallos |')
-  console.log('|---|---|---|---|---|---|---|---|---|---|---|---|')
+  console.log('| Perfil | Transacciones | Mensajes | Errores de ABAP | Nombres Z/Y | Estándar | Todos (huella cruda) | Sin confirmar | Inventados que salen | Referencia (tx · msg · err · Z · est) | s/imagen (media · máx) | Píxeles al motor | Fallos |')
+  console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|')
   const filas: string[] = []
   for (const id of pedidos()) {
     const n = await midePerfil(id, dir, k, catalogo, entorno)
@@ -218,7 +219,7 @@ function camino(dir: string, k: Corpus, catalogo: ReadonlySet<string>, entorno: 
     suma(n, c, porClase(huellaTecnica(textoDe(k, c), catalogo)), porClase(imagen), null, segundos)
   }
   console.log(`Camino entero: ${k.capturas.length} correos de una captura · motor ${motorOcr} · perfil ${JSON.stringify(PERFIL_PANTALLA)}\n`)
-  console.log('| Transacciones | Mensajes | Errores de ABAP | Nombres Z/Y | Todos | Sin confirmar | Inventados que salen | Referencia | s/correo (media · máx) | No leídas | Fallos |\n|---|---|---|---|---|---|---|---|---|---|---|')
+  console.log('| Transacciones | Mensajes | Errores de ABAP | Nombres Z/Y | Estándar | Todos | Sin confirmar | Inventados que salen | Referencia | s/correo (media · máx) | No leídas | Fallos |\n|---|---|---|---|---|---|---|---|---|---|---|---|')
   console.log(`| ${CLASES.map((x) => pct(n.sale[x], n.esperados[x])).join(' | ')} | ${pct(total(n.sale), total(n.esperados))} | ${n.sinConfirmar} | ${n.inventados} (${[...new Set(n.inventos)].join(' ') || '—'}) | ${n.referencia} | ${media(n.segundos).toFixed(2)} · ${Math.max(0, ...n.segundos).toFixed(2)} | ${noLeidos.join(', ') || '0'} | ${n.fallos} |`)
   console.log(`\nPor factor: | ${FACTORES[k.corpus]!.join(' | ')} |\n| ${factores(n, k.corpus)} |`)
   console.log(`\n${fugas.size ? '✗' : '✓'} lo sembrado en las capturas (${k.sembrados.length} datos y la instrucción) que salió por stdout o stderr: ${fugas.size ? [...fugas].join(', ') : 'nada'}`)
