@@ -1,10 +1,12 @@
 /**
  * D-SS-3 y D-SS-2 (2026-10-22): un dominio que nace aquí se declara con su cita y sus fuentes (`politica-cita.mjs`).
  * `sap-soporte` cita `interna`, y sus reglas salen de una SAP Note, de SAP Help o de la experiencia documentada en
- * CAMBIOS.md: de sapstack, nunca por sí solo. Se prueba sobre el conocimiento real con un dominio `sap-soporte` de
- * prueba encima: el contrato lo acepta, y la política dice qué fuente pasa. Ninguna de estas reglas se siembra.
+ * CAMBIOS.md: de sapstack, nunca por sí solo. Se prueba sobre el conocimiento real con reglas de prueba dentro de su
+ * dominio `sap-soporte` (nació en la 0.3.0): el contrato lo acepta, y la política dice qué fuente pasa. Ninguna de estas
+ * reglas se siembra.
  */
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import conocimiento from '../dist/index.js'
 import { validaConocimiento } from '../../grafo-conocimiento/dist/index.js'
@@ -25,19 +27,19 @@ const NOTA = regla('SAP-F110-DME-NOTA', 'SAP Note 1234567, verificada por el exp
 const AYUDA = regla('SAP-F110-DME-AYUDA', 'SAP Help: Payment Medium Workbench', 'https://help.sap.com/docs/SAP_ERP/payment-medium-workbench')
 const EXPERIENCIA = regla('SAP-F110-DME-EXPERIENCIA', 'Experiencia documentada del experto (0.3.0)', 'https://github.com/lisagomez/template/blob/main/tools/conocimiento/CAMBIOS.md#030')
 const SAPSTACK = regla('SAP-F110-DME-SAPSTACK', 'sapstack data/tcodes.yaml:212 (F110, Automatic Payment Run)', 'https://github.com/Fioriuser2021/sapstack/blob/5be80773025a3ace996f02a5b0a8557779eaa334/data/tcodes.yaml#L212')
-const CAMBIOS = [NOTA, AYUDA, EXPERIENCIA, SAPSTACK].map((r) => `- \`${r.clave}\``).join('\n')
+/** El CAMBIOS.md real (donde se anotan y firman las reglas sembradas) más las líneas de las reglas de prueba. */
+const CAMBIOS = [readFileSync(new URL('../CAMBIOS.md', import.meta.url), 'utf8'), ...[NOTA, AYUDA, EXPERIENCIA, SAPSTACK].map((r) => `- \`${r.clave}\``)].join('\n')
 
-/** El conocimiento real con el dominio `sap-soporte` encima, como lo traería su primera versión. */
-const conSapSoporte = (reglas: Regla[], dominio: Partial<Dominio> = {}) => ({
-  ...c,
-  dimensiones: [...c.dimensiones, { codigo: 'soporte_sap', nombre: 'Soporte SAP', vocabulario: ['solucion_conocida', 'escalar_al_experto'] }],
-  dominios: [...c.dominios, {
-    clave: 'sap-soporte', nombre: 'Soporte SAP', jurisdiccion: 'MX', dimension: 'soporte_sap', cita: 'interna' as const, corte: '2026-10-22',
-    procedencia: 'Prueba de la suite: no se siembra.', categorias: ['SAP_F110_DME'], ...dominio,
-  }],
-  categorias: [...c.categorias, { clave: 'SAP_F110_DME', nombre: 'F110 sin DME', keywords: ['f110 dme'], exclusiones: [] }],
-  reglas: [...c.reglas, ...reglas],
-})
+/** El conocimiento real con reglas de prueba dentro de su dominio `sap-soporte`, que `dominio` puede alterar. */
+const conSapSoporte = (reglas: Regla[], dominio: Partial<Dominio> = {}) => {
+  const real = c.dominios.find((d) => d.clave === 'sap-soporte')!
+  return {
+    ...c,
+    dominios: [...c.dominios.filter((d) => d !== real), { ...real, categorias: [...real.categorias, 'SAP_F110_DME'], ...dominio }],
+    categorias: [...c.categorias, { clave: 'SAP_F110_DME', nombre: 'F110 sin DME', keywords: ['f110 dme'], exclusiones: [] }],
+    reglas: [...c.reglas, ...reglas],
+  }
+}
 const motivos = (x: ReturnType<typeof conSapSoporte>, cambios = CAMBIOS) => problemasDeCita(x, cambios).map((p: { clave: string; motivo: string }) => `${p.clave}: ${p.motivo}`)
 
 test('D-SS-3: sap-soporte entra con cita interna y reglas de una SAP Note, de SAP Help o de experiencia documentada', () => {
