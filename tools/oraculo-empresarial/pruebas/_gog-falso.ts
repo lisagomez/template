@@ -35,7 +35,8 @@ export function instalaGog(dir: string, datos: unknown): Record<string, string> 
   writeFileSync(binario, GOG_FALSO);
   chmodSync(binario, 0o755);
   writeFileSync(join(dir, 'datos.json'), JSON.stringify(datos));
-  return { GOG_BIN: binario, GOG_FALSO_DATOS: join(dir, 'datos.json'), GOG_FALSO_LOG: join(dir, 'llamadas.log'), ORACULO_HOME: join(dir, 'home'), ORACULO_DB_PATH: '', ORACULO_BLOBS_PATH: '', ORACULO_RFC_EMPRESA: '' };
+  // Sin las variables del motor de OCR (PRP-017): si la máquina las exporta, en estas pruebas no cuentan salvo que la prueba las ponga.
+  return { GOG_BIN: binario, GOG_FALSO_DATOS: join(dir, 'datos.json'), GOG_FALSO_LOG: join(dir, 'llamadas.log'), ORACULO_HOME: join(dir, 'home'), ORACULO_DB_PATH: '', ORACULO_BLOBS_PATH: '', ORACULO_RFC_EMPRESA: '', TESSERACT_CMD: '', TESSDATA_PREFIX: '', LD_LIBRARY_PATH: '' };
 }
 
 export function oraculo(env: Record<string, string>, ...args: string[]) {

@@ -169,6 +169,32 @@
 > redirigida, que es como lo corre un agente, no se muestra *(`prueba-acciones.ts`: «C1 reducido: el resumen de
 > atender enmascara…», ocho sabotajes)*. *Brecha*: un agente que abre el archivo de un reporte, o que finge una
 > terminal, ve los nombres; lo frena una regla (el agente no abre `reportes/`), no el código.
+>
+> **Revisión 17** (2026-11-16, PRP-017): **las capturas de un dump que llega por correo, leídas con OCR en la máquina
+> del laboratorio**. La primera corrida real de la revisión 16 dio «nada técnico legible» en un correo con tres PNG: el
+> ST22 llega muchas veces como captura. Ahora, con las tres variables del motor exportadas, `ss-triage --correo` lee
+> cada PNG, JPEG o WebP del correo, hasta seis, con el Tesseract 5.5.0 de la máquina y el perfil «pantalla» del motor
+> local del extractor (ampliar 3x, binarizar y leer como una columna; elegido midiendo 33 capturas sintéticas). **El
+> OCR es local** (como dice la fila «el OCR es local» del C3) **y aislado** (decisión OCR-2): el motor corre dentro de
+> `bwrap`, sin red, sin ver `$HOME` (salvo, en solo lectura, el Tesseract y `pytesseract`) ni el resto del correo, sin escribir en disco, y muere si muere `ss-triage`; sin
+> `bwrap` no hay OCR, y la imagen se dice (`sin-aislamiento`). Del texto que lee el OCR sale lo mismo que de un texto:
+> la huella técnica de la revisión 15, comprobada dos veces. **Decisión OCR-1**: de una imagen solo sale una
+> transacción del catálogo de la mesa, la leída o la única variante que el OCR confunde con ella (`VAO1` → `VA01`); si
+> dos del catálogo se leen igual (`SCC1`/`SCCL`) o ninguna, no sale y se cuenta, sin decir cuál. Los errores de ABAP,
+> los nombres Z y los mensajes siguen las reglas del texto: **un mensaje, un error o un nombre Z mal leído sale así**
+> (16 en 33 capturas del corpus), y el informe lleva un cuarto aviso que lo dice. Lo que no se lee sigue diciéndose,
+> con motivos nuevos de la lista cerrada (`ocr-fallo`, `ocr-tope`, `pixeles`, `sin-aislamiento`). Medido sobre el
+> corpus sintético (la letra real la mide la primera corrida tras esta firma): sale el 78 % de los códigos que trae una
+> captura, el 63 % con letra monoespaciada; en 2,1 s por correo; y ningún dato sembrado (nombre, correo, RFC, CURP,
+> teléfono, usuario, servidor, instrucción) sale del proceso. No entra ningún tercero nuevo, pero sí más personas de
+> las mismas (las que aparecen en la pantalla), y ningún daño nuevo: cambian «Dato personal», «Solución equivocada» y
+> «P1 sin evidencia leída» en la §4 y el riesgo infirmable del proveedor de modelo en la §5. En el C3, los controles
+> «Archivos maliciosos y abuso» y «Cadena de suministro» ganan las filas del motor. La matriz gana dieciocho filas
+> (quince probadas: siete de la AISIA y ocho del C3; y tres brechas), y la fila «lo no leído» del correo se reescribe.
+> Cada mitigación cita su prueba en
+> `tools/soporte-sap/pruebas/ocr.ts` y `correo.ts`, en `tools/extractor-documental/pruebas/motor-tesseract-pagina.ts`
+> y en `tools/oraculo-empresarial/pruebas/prueba-acciones.ts`; las contrapruebas, 28 sabotajes que tumban cada uno su
+> prueba, están en el PRP-017. **No entra en el producto**, como la revisión 16. Va firmada al pie.
 
 ## 1. Partes afectadas
 
@@ -307,6 +333,13 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
     `tools/oraculo-empresarial/pruebas/prueba-acciones.ts`: «atender: un reporte por correo etiquetado con solo su
     huella…», «atender: el crudo viaja por carpeta…» y «atender no se fía de ss-triage…»)*. No es el producto operando
     con datos reales: nada llega a la app, a la base, a la sala ni al sandbox.
+  - **Las capturas de un dump** (revisión 17): el OCR lee la pantalla entera, con más personas que un dump en texto. Su
+    texto no sale de `ss-triage`: de la imagen sale solo su huella, confirmada y comprobada como la de un texto, y la
+    prueba siembra en lo que «lee» el motor un nombre, un correo, un RFC, una CURP, un teléfono, el usuario de SAP, el
+    servidor, el mandante y una instrucción, y no sale ninguno *(`correo.ts`: «con el motor, de una captura solo sale su
+    huella confirmada…»)*. La imagen se copia, para el motor, a una carpeta dentro de la del correo, que se borra; el
+    motor no escribe en disco (su `/tmp` es suyo y en memoria) y muere con `ss-triage` *(«si matan a ss-triage, el motor
+    muere con él y no queda nada fuera de la carpeta del correo»)*.
 - **Secreto del N3**:
   - Lo que enseña el experto queda **a medida** de la consultora del caso, anonimizado.
   - Al núcleo solo lo sube el superadministrador, **generalizado**. `generaliza` quita los objetos
@@ -348,6 +381,12 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
     fuentes `.invalid`, `ss-triage` no medido, D6), no lleva los pasos ni los parámetros de la solución, y corre en el
     sistema que nombra el correo, en los dos si nombra los dos o ninguno, con su motivo *(`correo.ts`: «el sistema: …»
     y «el triage lee la huella como documento…»)*. Si un reporte llega a un cliente, eso ya es producción: grado y CDC.
+  - **Un código leído de una captura** (revisión 17, decisión OCR-1): el OCR lee `VA01` como `VAO1`, que tiene forma de
+    transacción. De una imagen, una transacción sale solo si el catálogo de la mesa la confirma: la leída o la única
+    variante que el OCR confunde con ella; una ambigua o de fuera del catálogo no sale y se cuenta *(`ocr.ts`: «una
+    transacción leída por OCR sale confirmada por el catálogo…» y «lo que el OCR no distingue en el catálogo no sale…»)*.
+    *Brecha*: un mensaje, un error de ABAP o un nombre Z mal leídos salen así (16 en 33 capturas del corpus); el informe
+    lo dice en su cuarto aviso, y nadie aplica nada (D6).
 - **Fatiga del aprobador** (brecha): no la cierra una política. La mitigan el veredicto del
   supervisor y el antes y el después en el mismo mensaje, y que lo aprobado y lo ejecutado tengan la
   misma huella. Como el producto no aplica en un SAP real (D6), su daño directo es al simulador; llevar lo
@@ -433,9 +472,14 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
 - **P1 sin evidencia leída**: un P1 o un P2 con evidencia sin leer, entera o en parte y por cualquier
   causa, pasa a una persona en el momento, y se dice. Un PDF que infla más que su tope por documento (H-22) es una de
   esas causas: no se lee, no va al motor y queda como adjunto sin extracción.
-  En el correo de un dump (revisión 16) no hay prioridad que proteger, pero lo no leído también se dice: una imagen,
-  un PDF escaneado, un `.xls` o un archivo de más de 10 MB van al informe con su tipo y su motivo, y una huella vacía es
-  «nada técnico legible», nunca «sin solución» *(`correo.ts`: «lo que no se lee se dice…»)*.
+  En el correo de un dump (revisión 16) no hay prioridad que proteger, pero lo no leído también se dice: un PDF
+  escaneado, un `.xls` o un archivo de más de 10 MB van al informe con su tipo y su motivo, y una huella vacía es
+  «nada técnico legible», nunca «sin solución» *(`correo.ts`: «lo que no se lee se dice…»)*. Una captura se lee con el
+  motor (revisión 17), y si no, se dice por qué: sin motor o en GIF, TIFF o BMP (`imagen-sin-ocr`), sin `bwrap`
+  (`sin-aislamiento`), más de seis (`ocr-tope`), sobre el tope de píxeles (`pixeles`), o si el motor falla o se agota
+  su tiempo (`ocr-fallo`) *(`ocr.ts`: «con el puerto, cada imagen dice su motivo…»; `correo.ts`: «lo que no se lee por
+  OCR se dice con su motivo…»)*. Una captura leída a medias no se presenta como completa: el informe lleva un cuarto
+  aviso, el OCR puede perder o confundir caracteres.
 - **Restauración**:
   - Export y restauración **por tenant**, con el export firmado.
   - Se verifican el tenant de cada fila y las huellas, la suya y la de cada otra consultora, **antes
@@ -605,7 +649,7 @@ quedan hoy:
 | Riesgo infirmable | Cómo queda |
 |---|---|
 | El dato personal de los empleados y de las contrapartes | Lo **reducen** los controles probados: anonimizador, cuarentena y el cerrojo de la base, que miran las mismas formas. No son cero fugas: **el producto no sale del laboratorio** sin medir el anonimizador sobre un corpus real (D9). |
-| El dato del cliente en un proveedor de modelo | **No se ofrece** para lo crudo (D7, decidida): solo va a un modelo autohospedado, y la política lo exige en el código. Lo anonimizado o generalizado va a uno externo solo con su decisión C4. Hoy no hay modelo. Del correo de un dump solo sale su huella técnica, comprobada dos veces (revisión 16), a un reporte local; al agente, y por él al proveedor, solo llega el resumen con los nombres del cliente enmascarados (C1 reducido, ver «C1 reducido y D7»). |
+| El dato del cliente en un proveedor de modelo | **No se ofrece** para lo crudo (D7, decidida): solo va a un modelo autohospedado, y la política lo exige en el código. Lo anonimizado o generalizado va a uno externo solo con su decisión C4. Hoy no hay modelo. Del correo de un dump solo sale su huella técnica, comprobada dos veces (revisión 16), a un reporte local; al agente, y por él al proveedor, solo llega el resumen con los nombres del cliente enmascarados (C1 reducido, ver «C1 reducido y D7»). De sus capturas, igual: las lee un OCR local y aislado, sin red, y de ellas solo sale su huella (revisión 17). Un motor de OCR externo para las capturas **no se ofrece**, ni con decisión C4. |
 | El aviso de privacidad hacia los empleados del N3 | Es redacción legal pendiente: sin él, **el producto no opera con datos reales**. |
 | El secreto del N3 en el núcleo | A medida por defecto. Al núcleo, generalizado y firmado por el superadministrador, y la base lo exige. |
 | La prioridad de una incidencia de nómina | El piso en la base, sin depender del categorizador, y la prioridad que mide el SLA es la que fijó la base. El triage de un dump que llega por correo **no da prioridad** (revisión 16): dice «no evaluada» y marca el piso de nómina. |
@@ -677,3 +721,5 @@ Revisión 14, parte 1 (la mesa dentro de la capa común y su conversación, sin 
 Revisión 15 (los adjuntos del experto, leídos en su navegador, con el C3), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-15
 
 Revisión 16 (el triage de un dump que llega por correo, en local, y los errores de ABAP por su nombre), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-16
+
+Revisión 17 (las capturas de un dump por correo, con OCR local y aislado), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-16

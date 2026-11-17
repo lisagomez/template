@@ -31,7 +31,7 @@
 - [Editor de landings](project/editor-de-landings.md) — PRP-014 en main (#300), Plano (PRP-015) por el #305; los pendientes son del laboratorio.
 - [Dictado](project/dictado.md) — `tools/dictado` en main; pendientes: empaquetar 0.2.0 y fase 4.
 - [Rutas públicas al desplegar](project/rutas-publicas-al-desplegar.md) — faltan rutas locales y registro.
-- [Oráculo Empresarial](project/oraculo-empresarial.md) — 1.3.0 `atender`; el agente no abre `reportes/` (C1 reducido); su MCP es CDC.
+- [Oráculo Empresarial](project/oraculo-empresarial.md) — 1.4.0 OCR en `bwrap` (AISIA v3 firmada); el agente no abre `reportes/`; MCP = CDC.
 
 ## reference/ — Dónde están las cosas
 - [Entorno de esta máquina](reference/entorno-git-y-red.md) — `gh` como lisagomez, sin sudo ni GPU, el 3000 ocupado.
