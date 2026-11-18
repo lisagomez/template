@@ -1,5 +1,8 @@
 # Propuesta de CDC: la línea de Node pasa de 22 a 26
 
+> **Estado (2026-11-18): firmada por el laboratorio (lisagomez), capa A basta.** La versión firmada es la entrada
+> «2026-11-18 — Node: la línea pasa de 22 a 26…» de `.claude/gobernanza/BITACORA-CDC.md`. Este archivo ya no se borra.
+>
 > **Propuesta, no entrada de bitácora.** Se redacta fuera de `.claude/gobernanza/BITACORA-CDC.md` (una entrada sin
 > firma tumba `verify:gobernanza`, aprendizaje del 2026-09-20). La firma la escribe el laboratorio: al firmar, la
 > entrada de abajo se pega al final de la bitácora con las casillas marcadas y su línea «Aprobado por».
