@@ -1,0 +1,457 @@
+{
+  "titulo": "Estudio documental por A2A: de un encargo a un documental de negocios listo para aprobar",
+  "slug": "documental-a2a",
+  "_comentario": "Nodos = ARTEFACTOS; aristas = transformaciones tipadas; lazos = comparadores con referencia. Estados: morado = validado, ambar = existe sin estreno, gris = falta. Spec: docs/goals/documental-a2a.md. Plan: python3 ~/.claude/skills/goal-compiler/scripts/grafo2plan.py docs/goals/documental-a2a-grafo.json",
+  "nodos": [
+    {
+      "id": "contexto",
+      "label": "Insumos del repo: plano-video (voz verificada, estaciones, Supervisor), pymes-marketing/video, reel (QA de máster), sala-a2a, puente A2A, contabilidad, god-animation (estante)",
+      "estado": "morado",
+      "evidencia": "inventario del 2026-11-18 (sesión de compilación)"
+    },
+    {
+      "id": "gobernanza",
+      "label": "Borradores sin firmar: C3 de la superficie A2A, C4/AISIA (hechos sobre terceros, voz e imágenes sintéticas, texto que sale a OpenRouter), CDC (prompts, clases de routing, dependencias)",
+      "estado": "ambar",
+      "evidencia": "borradores C3, C4-AISIA y CDC en docs/goals/documental-a2a-propuestas/, SIN firmar (la firma es del laboratorio)"
+    },
+    {
+      "id": "marca",
+      "label": "Identidad propia del canal (paleta, tipografías con archivo, cortinilla, firma sonora), propuesta y por confirmar",
+      "estado": "ambar",
+      "evidencia": "tools/documental/marca/biblia.md + marca.json: identidad propia «Expediente», por confirmar"
+    },
+    {
+      "id": "superficie",
+      "label": "Superficie A2A local: Agent Card, JSON-RPC, Tasks con progreso por estación, credencial",
+      "estado": "morado",
+      "evidencia": "en vivo: Agent Card servida, 401 sin credencial, 403 fuera de localhost, SendMessage → WORKING, encargo inválido → REJECTED, CancelTask → CANCELED (y el trabajador sale); scripts/prueba-a2a.ts caso 18 en verde"
+    },
+    {
+      "id": "encargo",
+      "label": "Encargo como Task A2A: tema, idioma, duración, ángulo, tope de gasto",
+      "estado": "morado",
+      "evidencia": "tarea 37386175… creada por SendMessage con credencial de agente; progreso por estación visible en GetTask"
+    },
+    {
+      "id": "expediente",
+      "label": "Expediente de hechos: cada hecho con fuente pública, fecha y fragmento citado",
+      "estado": "morado",
+      "evidencia": "8 fuentes (3 Wikipedia por revisión, The Guardian, Time, BBC, CNN), 73 hechos verificados contra el texto literal, 7 descartados; verificador en 0 (tarea 28c25f60…)"
+    },
+    {
+      "id": "guion",
+      "label": "Guion por frases, cada una con los hechos que la respaldan; gancho, actos y capítulos",
+      "estado": "ambar",
+      "evidencia": "existe y verifica en código, pero NO pasó al crítico fresco en 8 encargos (dramatizaba más allá de los hechos); prompt endurecido sin medir: falta saldo"
+    },
+    {
+      "id": "voz",
+      "label": "Pista de voz es_MX por frase, con tiempos y verificada por el transcriptor local",
+      "estado": "morado",
+      "evidencia": "92 frases grabadas con Piper es_MX y verificadas con Parakeet (cifras exactas), con caché por huella; 1 regrabada"
+    },
+    {
+      "id": "escaleta",
+      "label": "Escaleta visual: por frase, tipo de plano, duración y hecho que muestra",
+      "estado": "ambar",
+      "evidencia": "con modelo: por capítulo, sin estreno (sin saldo); sin modelo: escaleta determinista, verificador en 0, 8 tipos de plano"
+    },
+    {
+      "id": "graficos",
+      "label": "Motion graphics por código: datos, mapas, líneas de tiempo, tipografía cinética, citas en pantalla",
+      "estado": "morado",
+      "evidencia": "motor de canvas por código: 12 planos del catálogo, HUD de año, barra de capítulos y sello; rendido en el borrador técnico"
+    },
+    {
+      "id": "imagenes",
+      "label": "Imágenes generadas (OpenRouter, con tope) para lo que no se puede graficar",
+      "estado": "gris",
+      "evidencia": "implementado (generación con tope + revisión visual) y probado en unidad; sin estreno: falta saldo"
+    },
+    {
+      "id": "archivo",
+      "label": "Material de archivo con licencia verificable (licencia, fuente, atribución, huella)",
+      "estado": "gris",
+      "evidencia": "no se usó material de archivo: ni clips ni fotos de terceros (restricción)"
+    },
+    {
+      "id": "sonido",
+      "label": "Música y efectos con licencia o sintetizados en local; curva por acto y ducking bajo la voz",
+      "estado": "morado",
+      "evidencia": "música y efectos sintetizados en la línea de tiempo; sincronía 3,86× (borrador) medida con sincronia.py de god-animation"
+    },
+    {
+      "id": "composicion",
+      "label": "Composición declarativa del documental (línea de tiempo, sin red ni scripts)",
+      "estado": "morado",
+      "evidencia": "107 escenas, 122 golpes, 8,48 min; verificador de pantalla en 0"
+    },
+    {
+      "id": "master",
+      "label": "Máster 16:9 1920×1080, 30 fps, H.264 + AAC 48 kHz, −14 LUFS, 8–12 min",
+      "estado": "morado",
+      "evidencia": "1920×1080, 30 fps, H.264 + AAC 48 kHz, 8,48 min, −14,1 LUFS, pico −1,8 dBTP; 15 259 cuadros en ~8 min con 4 tramos"
+    },
+    {
+      "id": "paquete",
+      "label": "Paquete de entrega: título, descripción con fuentes y declaración de IA, capítulos, miniatura 1280×720, SRT y un short 9:16",
+      "estado": "ambar",
+      "evidencia": "título, descripción con fuentes y declaración de IA, capítulos, SRT, miniatura y short 9:16 generados en el borrador; sin estreno con un guion aprobado"
+    },
+    {
+      "id": "veredicto",
+      "label": "Veredicto del Supervisor de documental (otro contexto, otro modelo)",
+      "estado": "ambar",
+      "evidencia": "reglas en código corridas (12–13 de 14 en el borrador: falla el ritmo de narración del guion podado); Supervisor con modelo sin estreno (sin saldo)"
+    },
+    {
+      "id": "aprobacion",
+      "label": "Aprobación humana de la huella exacta del paquete",
+      "estado": "ambar",
+      "evidencia": "probada en unidad y en la ruta (persona por huella; agente 403); sin estreno sobre un paquete aprobado"
+    },
+    {
+      "id": "respuesta",
+      "label": "Task A2A completada: artefactos, coste y veredicto devueltos a quien encargó",
+      "estado": "gris",
+      "evidencia": "sin un paquete aprobado no hay Task completada con artefactos"
+    },
+    {
+      "id": "publicacion",
+      "label": "Publicación en YouTube: la hace una persona; fuera del goal",
+      "estado": "gris",
+      "evidencia": "fuera del goal: la hace una persona"
+    }
+  ],
+  "aristas": [
+    {
+      "id": "e01",
+      "from": "contexto",
+      "to": "gobernanza",
+      "tipo": "agente",
+      "label": "Redactar C3, C4/AISIA y CDC sin firmar, al día con lo construido"
+    },
+    {
+      "id": "e02",
+      "from": "contexto",
+      "to": "marca",
+      "tipo": "mixta",
+      "label": "Proponer la identidad propia del canal reescribiendo los estilos de god-animation (nada de la marca, voz o cortinilla de otro canal)"
+    },
+    {
+      "id": "e03",
+      "from": "contexto",
+      "to": "superficie",
+      "tipo": "mixta",
+      "label": "Levantar la capacidad A2A local con el SDK fijado"
+    },
+    {
+      "id": "e04",
+      "from": "superficie",
+      "to": "encargo",
+      "tipo": "script",
+      "label": "Un cliente A2A con credencial envía el encargo de prueba"
+    },
+    {
+      "id": "e05",
+      "from": "encargo",
+      "to": "expediente",
+      "tipo": "agente",
+      "label": "Investigar fuentes públicas y extraer hechos citados"
+    },
+    {
+      "id": "e06",
+      "from": "expediente",
+      "to": "guion",
+      "tipo": "agente",
+      "label": "Escribir el guion frase por frase sobre los hechos"
+    },
+    {
+      "id": "e07",
+      "from": "guion",
+      "to": "voz",
+      "tipo": "script",
+      "label": "Grabar cada frase con Piper es_MX y verificarla con Parakeet"
+    },
+    {
+      "id": "e08",
+      "from": "guion",
+      "to": "escaleta",
+      "tipo": "agente",
+      "label": "Dirigir lo visual de cada frase"
+    },
+    {
+      "id": "e09",
+      "from": "voz",
+      "to": "escaleta",
+      "tipo": "script",
+      "label": "Fijar la duración de cada plano con los tiempos reales de la voz"
+    },
+    {
+      "id": "e10",
+      "from": "escaleta",
+      "to": "graficos",
+      "tipo": "mixta",
+      "label": "Animar datos, mapas, líneas de tiempo y tipografía por código, con el oficio de god-animation (el audio como datos)"
+    },
+    {
+      "id": "e11",
+      "from": "escaleta",
+      "to": "imagenes",
+      "tipo": "mixta",
+      "label": "Generar las imágenes que la escaleta pide, tras la puerta de gasto y de contenido"
+    },
+    {
+      "id": "e12",
+      "from": "escaleta",
+      "to": "archivo",
+      "tipo": "agente",
+      "label": "Buscar material de archivo con licencia que permita el uso"
+    },
+    {
+      "id": "e13",
+      "from": "escaleta",
+      "to": "sonido",
+      "tipo": "mixta",
+      "label": "Música por acto y efectos en transiciones, cada golpe programado en el cuadro del corte"
+    },
+    {
+      "id": "e14",
+      "from": "voz",
+      "to": "composicion",
+      "tipo": "script",
+      "label": "Pista de voz a la línea de tiempo"
+    },
+    {
+      "id": "e15",
+      "from": "graficos",
+      "to": "composicion",
+      "tipo": "script",
+      "label": "Gráficos a la línea de tiempo"
+    },
+    {
+      "id": "e16",
+      "from": "imagenes",
+      "to": "composicion",
+      "tipo": "script",
+      "label": "Imágenes a la línea de tiempo"
+    },
+    {
+      "id": "e17",
+      "from": "archivo",
+      "to": "composicion",
+      "tipo": "script",
+      "label": "Archivo con licencia a la línea de tiempo"
+    },
+    {
+      "id": "e18",
+      "from": "sonido",
+      "to": "composicion",
+      "tipo": "script",
+      "label": "Música y efectos a la línea de tiempo"
+    },
+    {
+      "id": "e19",
+      "from": "marca",
+      "to": "composicion",
+      "tipo": "script",
+      "label": "Marca del canal a la línea de tiempo"
+    },
+    {
+      "id": "e20",
+      "from": "composicion",
+      "to": "master",
+      "tipo": "script",
+      "label": "Render sin red, con tiempo máximo, de uno en uno"
+    },
+    {
+      "id": "e21",
+      "from": "master",
+      "to": "paquete",
+      "tipo": "mixta",
+      "label": "Capítulos, miniatura, SRT y short desde el máster"
+    },
+    {
+      "id": "e22",
+      "from": "expediente",
+      "to": "paquete",
+      "tipo": "script",
+      "label": "Fuentes a la descripción"
+    },
+    {
+      "id": "e23",
+      "from": "paquete",
+      "to": "veredicto",
+      "tipo": "agente",
+      "label": "El Supervisor revisa el paquete y el máster contra sus reglas"
+    },
+    {
+      "id": "e24",
+      "from": "veredicto",
+      "to": "aprobacion",
+      "tipo": "manual",
+      "label": "Una persona aprueba la huella exacta (en el laboratorio, una cuenta sintética de prueba)"
+    },
+    {
+      "id": "e25",
+      "from": "aprobacion",
+      "to": "respuesta",
+      "tipo": "script",
+      "label": "La Task pasa a completada con artefactos, coste y veredicto"
+    },
+    {
+      "id": "e26",
+      "from": "aprobacion",
+      "to": "publicacion",
+      "tipo": "manual",
+      "label": "La persona sube el video a YouTube (fuera del goal)"
+    }
+  ],
+  "lazos": [
+    {
+      "id": "l01",
+      "sobre": "nodo:encargo",
+      "label": "Superficie A2A cerrada",
+      "estado": "morado",
+      "referencia": "sin credencial o con credencial revocada: 401; solo localhost; Task con estados y progreso por estación",
+      "evidencia": "401/403 en vivo y en prueba:a2a; X-Forwarded-For de fuera → 403"
+    },
+    {
+      "id": "l02",
+      "sobre": "nodo:encargo",
+      "label": "Tope de gasto por video, fail-closed",
+      "estado": "morado",
+      "referencia": "≤ 5 USD por video; aviso al 80 %; cada llamada en la contabilidad, coste null si falta el uso",
+      "evidencia": "pruebas/gobierno.ts: exigeMargen y el cliente no llama si el tope no alcanza (fetch nunca invocado); filas sin coste cuentan como su estimación"
+    },
+    {
+      "id": "l03",
+      "sobre": "nodo:expediente",
+      "label": "Hechos con fuente",
+      "estado": "morado",
+      "referencia": "0 hechos sin fuente accesible y fragmento citado; cifras idénticas a la fuente; lo que toca la reputación de una persona, con dos fuentes independientes",
+      "evidencia": "73 hechos con fragmento literal; sabotajes hecho sin fuente / fragmento no literal / dos Wikipedias en rojo (pruebas/hechos.ts)"
+    },
+    {
+      "id": "l04",
+      "sobre": "arista:e06",
+      "label": "Crítico fresco + revisión en código",
+      "estado": "morado",
+      "referencia": "el crítico solo ve hechos y frases, ≤ 3 rondas; 0 frases sin hecho; 0 cifras, promesas o atribuciones sin respaldo",
+      "evidencia": "el crítico rechazó 12–13 afirmaciones inventadas por ronda; sabotaje cifra cambiada en rojo; reparación determinista con prueba"
+    },
+    {
+      "id": "l05",
+      "sobre": "nodo:voz",
+      "label": "Voz verificada",
+      "estado": "morado",
+      "referencia": "ninguna cifra distinta; del resto ≤ 1 palabra de cada 10; regraba ≤ 3 veces",
+      "evidencia": "Parakeet verifica cada frase; cifras exactas; nombres propios tolerados (comparaNarracion, con prueba)"
+    },
+    {
+      "id": "l06",
+      "sobre": "nodo:escaleta",
+      "label": "Ritmo y variedad",
+      "estado": "ambar",
+      "referencia": "cambio visual cada 2–6 s de media (en el máster, cortes/min de sincronia.py); ningún plano quieto > 8 s; ≥ 6 tipos de plano; cada dato en pantalla cita su hecho",
+      "evidencia": "cambio visual cada 4,75 s, plano más largo 7,2 s, 8 tipos (borrador); escaleta con modelo sin estreno"
+    },
+    {
+      "id": "l07",
+      "sobre": "nodo:imagenes",
+      "label": "Imágenes sin personas reales ni marcas inventadas",
+      "estado": "ambar",
+      "referencia": "ningún rostro de persona real reconocible, ningún logo ni texto inventado; sabotaje en rojo",
+      "evidencia": "indicaciones que nombran entidades o piden logo/rostro: sabotaje en rojo; revisión visual sin estreno"
+    },
+    {
+      "id": "l08",
+      "sobre": "nodo:composicion",
+      "label": "Licencias y perímetro",
+      "estado": "morado",
+      "referencia": "0 assets sin licencia, fuente y huella registradas; ninguna dirección de red ni script en la composición",
+      "evidencia": "0 assets sin licencia (sin imágenes en el borrador); sabotaje asset sin licencia en rojo; render sin red"
+    },
+    {
+      "id": "l09",
+      "sobre": "nodo:master",
+      "label": "QA técnico del máster",
+      "estado": "morado",
+      "referencia": "ffprobe 1920×1080, 30 fps, H.264 + AAC 48 kHz; −14 ± 1 LUFS integrado, pico ≤ −1 dBTP; 8–12 min; destellos según WCAG 2.3.1",
+      "evidencia": "ffprobe y EBU R128 en regla tras el limitador; destellos 0,5/s"
+    },
+    {
+      "id": "l10",
+      "sobre": "nodo:master",
+      "label": "Rúbrica del género (documental de negocios)",
+      "estado": "ambar",
+      "referencia": "MEDIDA con REA sobre la referencia (148 p/min, prólogo de 36 s, capítulos por año, acto de contrapunto): prólogo ≤ 40 s con tesis, pregunta y salto atrás; 5–7 capítulos por hito; un acto de contrapunto; 140–160 p/min. Ritmo de cortes: referencia DECLARADA, no medida (YouTube bloquea la reproducción automatizada)",
+      "evidencia": "prólogo 21,5 s, 6 capítulos por hito, contrapunto, pero 136 p/min (< 140) con el guion podado"
+    },
+    {
+      "id": "l11",
+      "sobre": "nodo:paquete",
+      "label": "Capítulos, fuentes y declaración de IA",
+      "estado": "ambar",
+      "referencia": "capítulos = tiempos reales del máster; descripción con todas las fuentes y qué se generó con IA; título que el video cumple",
+      "evidencia": "revisaPaquete en 0 en el borrador; sabotajes sin declaración de IA / fuente ausente en rojo"
+    },
+    {
+      "id": "l12",
+      "sobre": "nodo:veredicto",
+      "label": "Anti auto-sello",
+      "estado": "ambar",
+      "referencia": "el Supervisor es otro contexto y otro modelo que quien produjo; un rechazo vuelve a la estación culpable con sus hallazgos",
+      "evidencia": "reglas en código corridas; Supervisor con modelo sin estreno"
+    },
+    {
+      "id": "l13",
+      "sobre": "nodo:aprobacion",
+      "label": "Solo una persona aprueba",
+      "estado": "morado",
+      "referencia": "ningún agente ni rol de servicio inserta la aprobación; cambiar un byte del paquete la revoca",
+      "evidencia": "pruebas/gobierno.ts: agente y servicio no aprueban (AprobacionNoHumana); cambiar un byte revoca; la ruta da 403 a un agente"
+    },
+    {
+      "id": "l14",
+      "sobre": "nodo:master",
+      "label": "Sincronía imagen-sonido (sincronia.py de god-animation)",
+      "estado": "morado",
+      "referencia": "pico de ataque del audio ≥ 2× la media junto al corte (vara del oficio; «occidente» 3,2×, Donald 2,2×); cortes/min reportados",
+      "evidencia": "sincronia.py: pico 3,86–4,29× la media junto al corte (vara ≥ 2×)"
+    }
+  ],
+  "postmortem": [
+    {
+      "hallazgo": "respuestas largas cortadas y vacías (razonamiento oculto)",
+      "elemento": "arista:e05 y e06",
+      "gate": "razonamiento apagado salvo crítico/Supervisor; peticiones por fuente y por capítulo; una respuesta cortada no se cachea"
+    },
+    {
+      "hallazgo": "fuentes recortadas dejaban fuera la crisis",
+      "elemento": "nodo:expediente",
+      "gate": "tramosDeLectura: Wikipedia entera por tramos"
+    },
+    {
+      "hallazgo": "el guionista dramatiza sin hechos",
+      "elemento": "arista:e06 + lazo l04",
+      "gate": "el crítico lo frena (funcionó); prompt endurecido, sin medir"
+    },
+    {
+      "hallazgo": "el año de un capítulo no se verificaba",
+      "elemento": "nodo:guion",
+      "gate": "anio-de-capitulo-sin-hecho + reparación"
+    },
+    {
+      "hallazgo": "el AAC rebasa el pico tras normalizar",
+      "elemento": "nodo:master + lazo l09",
+      "gate": "limitador a 0,68"
+    },
+    {
+      "hallazgo": "saldo de la llave agotado por reintentos",
+      "elemento": "nodo:encargo + lazo l02",
+      "gate": "BLOQUEADO: lo destraba el laboratorio subiendo el límite de la llave"
+    }
+  ]
+}

@@ -28,7 +28,11 @@ export interface MotorDeVoz {
   /** `toma`: el número de intento de esa frase (una voz externa guarda cada toma por su huella). */
   sintetiza(texto: string, toma?: number): Promise<Audio>;
   transcribe(a: Audio): Promise<string>;
+  /** Lo mismo que `transcribe`, con el instante (s) en que empieza cada token: el audio como datos para animar. */
+  transcribeConTiempos?(a: Audio): Promise<TranscripcionConTiempos>;
 }
+
+export interface TranscripcionConTiempos { readonly texto: string; readonly tokens: readonly string[]; readonly tiempos: readonly number[] }
 
 const esquemaPeso = z.looseObject({ carpeta: z.string().regex(/^[\w.-]+$/), url: z.string().url(), huella: z.string().regex(/^sha256:[0-9a-f]{64}$/) });
 export const esquemaVozFijada = z.looseObject({
@@ -45,7 +49,7 @@ interface Sherpa {
   OfflineRecognizer: new (c: Record<string, unknown>) => {
     createStream(): { acceptWaveform(o: { samples: Float32Array; sampleRate: number }): void };
     decodeAsync(s: unknown): Promise<unknown>;
-    getResult(s: unknown): { text: string };
+    getResult(s: unknown): { text: string; tokens?: string[]; timestamps?: number[] };
   };
 }
 
@@ -77,6 +81,13 @@ export function cargaMotorDeVoz(raiz = RAIZ_HERRAMIENTA, hilos = 2): MotorDeVoz 
       s.acceptWaveform({ samples: a.muestras, sampleRate: a.hz });
       await rec.decodeAsync(s);
       return rec.getResult(s).text.trim();
+    },
+    async transcribeConTiempos(a) {
+      const s = rec.createStream();
+      s.acceptWaveform({ samples: a.muestras, sampleRate: a.hz });
+      await rec.decodeAsync(s);
+      const r = rec.getResult(s);
+      return { texto: r.text.trim(), tokens: r.tokens ?? [], tiempos: r.timestamps ?? [] };
     },
   };
 }

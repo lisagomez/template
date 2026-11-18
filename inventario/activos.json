@@ -101,6 +101,22 @@
    "cubre": ["tools/reel", "scripts/reel"]
   },
   {
+   "id": "TPL-documental",
+   "nombre": "Estudio documental por A2A: hechos citados, guion verificado con crítico fresco, voz local, motor de animación por código, QA medido y aprobación humana por huella (0.1.0)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "tools/documental", "responsable": "dep-sw",
+   "origen": ["docs/goals/documental-a2a.md"],
+   "cubre": ["tools/documental", "scripts/documental"]
+  },
+  {
+   "id": "TPL-feature-documental",
+   "nombre": "Superficie A2A del estudio documental (solo localhost): Agent Card, JSON-RPC, tareas largas y aprobación humana",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "src/features/documental", "responsable": "dep-sw",
+   "origen": ["docs/goals/documental-a2a.md"],
+   "cubre": ["src/features/documental"]
+  },
+  {
    "id": "TPL-feature-reel",
    "nombre": "App del reel: cuentas, subida del clip y sala de aprobacion en el celular",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",

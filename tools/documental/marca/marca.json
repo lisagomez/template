@@ -1,0 +1,18 @@
+{
+  "nota": "Identidad del canal «Expediente» (propuesta POR CONFIRMAR por el laboratorio; ver biblia.md). El motor la lee de aquí: cambiarla no toca el código. Las fuentes van por archivo (OFL) para que el cuadro no dependa de la máquina.",
+  "nombre": "Expediente",
+  "estado": "por-confirmar",
+  "laminas": {
+    "carbon": { "fondo": "#101312", "tinta": "#ECE7DD", "tenue": "#8C8A84", "linea": "#2A2E2C" },
+    "papel": { "fondo": "#EFE8DA", "tinta": "#1B1B19", "tenue": "#6F685C", "linea": "#CFC5B2" }
+  },
+  "acentoPorDefecto": "#C8402F",
+  "acentosPermitidos": ["#C8402F", "#2F6FC8", "#2E9B57", "#D08A1E", "#8E5BB0"],
+  "fuentes": {
+    "titular": { "familia": "Source Sans 3", "archivo": "src/app/fuentes/source-sans-3-latin-variable.woff2", "peso": 900, "licencia": "OFL-1.1 (src/app/fuentes/OFL-source-sans-3.txt)" },
+    "texto": { "familia": "Source Sans 3", "archivo": "src/app/fuentes/source-sans-3-latin-variable.woff2", "peso": 400, "licencia": "OFL-1.1 (src/app/fuentes/OFL-source-sans-3.txt)" },
+    "datos": { "familia": "IBM Plex Mono", "archivo": "src/app/fuentes/ibm-plex-mono-latin-500.woff2", "peso": 500, "licencia": "OFL-1.1 (src/app/fuentes/OFL-ibm-plex-mono.txt)" }
+  },
+  "sello": "EXPEDIENTE",
+  "prohibido": ["rostros de personas reales", "logos redibujados", "titulares inventados de medios reales", "neón morado", "cerebros brillantes", "lluvia de Matrix", "destellos de lente", "robots"]
+}

@@ -30,6 +30,7 @@ import { POST as rpcPost } from '../src/app/a2a/route.ts'
 import { extraeConElServicio } from '../src/features/a2a/servicio-extractor.ts'
 import { motivoPublico } from '../src/features/a2a/esquema.ts'
 import { AlmacenDeTareasEfimero } from '../src/features/a2a/almacen-de-tareas.ts'
+import { atiendeDocumental } from '../src/features/documental/services/servidor/a2a.ts'
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SERVICIO = process.env.EXTRACTOR_SERVICIO_URL ?? 'http://127.0.0.1:8081'
@@ -95,6 +96,13 @@ const RUTAS_FUERA_DEL_BRIDGE = [
   // red. Exponerlo exige auth, límite de peticiones y C3 + C4.
   '/api/banco',
   '/api/banco/[id]',
+  // Estudio documental (goal documental-a2a). RF-20: misma app y mismo puerto; es OTRA superficie A2A, no este bridge.
+  // Solo localhost (Host local y sin X-Forwarded-For; si no, 403), credencial Bearer por huella (sin ella, 401),
+  // ListTasks cerrado y sin flujo. La aprobación exige credencial de PERSONA (agente: 403) y la huella exacta.
+  // Exponerla a un socio o a internet exige C3 + C4 firmados.
+  '/api/documental/a2a',
+  '/api/documental/a2a/.well-known/agent-card.json',
+  '/api/documental/aprobacion',
   // Buzón de CFDI del despacho (spec 015). RF-20: misma app y mismo puerto; en el despacho la app no tiene salida
   // a internet (docker-compose.despacho.yml). Todas exigen sesión y ser miembro del despacho (`entra()`), las que
   // escriben, `Origin` del mismo sitio; RLS y disparadores deciden. NO pasan por `src/proxy.ts` a propósito: Next 16
@@ -486,4 +494,15 @@ test('el almacen de tareas es efimero: sin history, con tope y con caducidad', a
   t = 101
   assert.equal(await almacen.load('b'), undefined, 'caducada')
   assert.deepEqual((await almacen.list()).tasks, [])
+})
+
+test('estudio documental: fuera de localhost 403, sin credencial o con una inventada 401 (superficie aparte del bridge)', async () => {
+  const pide = (host: string, auth?: string, cuerpo: unknown = { jsonrpc: '2.0', id: 1, method: 'GetTask', params: { id: 'tarea-000' } }) =>
+    atiendeDocumental(new Request(`http://${host}/api/documental/a2a`, { method: 'POST', headers: { host, 'content-type': 'application/json', [A2A_VERSION_HEADER]: A2A_PROTOCOL_VERSION, ...(auth ? { authorization: `Bearer ${auth}` } : {}) }, body: JSON.stringify(cuerpo) }))
+  process.env.DOCUMENTAL_CARPETA = join(dirname(fileURLToPath(import.meta.url)), '..', '.documental-prueba-inexistente')
+  assert.equal((await pide('app.ejemplo.com')).status, 403, 'solo localhost')
+  const reenviada = await atiendeDocumental(new Request('http://localhost:3000/api/documental/a2a', { method: 'POST', headers: { host: 'localhost:3000', 'x-forwarded-for': '203.0.113.9', 'content-type': 'application/json' }, body: '{}' }))
+  assert.equal(reenviada.status, 403, 'un X-Forwarded-For de fuera no pasa')
+  assert.equal((await pide('localhost:3000')).status, 401, 'sin credencial')
+  assert.equal((await pide('localhost:3000', 'doc_ag_inventado')).status, 401, 'credencial que no existe')
 })
