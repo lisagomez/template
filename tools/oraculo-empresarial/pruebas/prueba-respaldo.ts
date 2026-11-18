@@ -22,8 +22,10 @@ function conCasa<T>(trabajo: (env: Record<string, string>, dir: string) => T): T
   const env = { ORACULO_HOME: join(dir, 'casa'), ORACULO_DB_PATH: '', ORACULO_BLOBS_PATH: '', ORACULO_INQUILINO: '', NODE_NO_WARNINGS: '1' };
   try { return trabajo(env, dir); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
-const json = (r: { status: number | null; stdout: string; stderr: string }) => { assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout) as Record<string, any>; };
-const documentos = (env: Record<string, string>) => json(oraculo(env, 'sql', 'SELECT count(*) AS n FROM documentos')).filas[0].n as number;
+/** Lo que leen estas pruebas de la salida del CLI (cada comando trae una parte). */
+interface Salida { ruta: string; conteos: Record<string, number>; verificada: boolean; previo: string | null; caducados: number; respaldos: unknown[]; filas: Array<{ n: number }> }
+const json = (r: { status: number | null; stdout: string; stderr: string }) => { assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout) as Salida; };
+const documentos = (env: Record<string, string>) => json(oraculo(env, 'sql', 'SELECT count(*) AS n FROM documentos')).filas[0]!.n;
 
 test('respaldar y restaurar: la base vuelve entera tras limpiar, con los conteos comprobados y sin los reportes', () => conCasa((env, dir) => {
   json(oraculo(env, 'ingestar', join(raiz, 'demo-empresa')));
