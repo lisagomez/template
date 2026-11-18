@@ -56,6 +56,7 @@
     "audita:secretos": "node scripts/audita-secretos.mjs",
     "configura:deploy": "node scripts/configura-deploy.mjs",
     "empaqueta": "node scripts/empaqueta-herramienta.mjs",
+    "empaqueta:oraculo": "node scripts/empaqueta-oraculo.mjs",
     "mide:contexto": "node scripts/mide-contexto.mjs",
     "sincroniza:gemini": "node scripts/sincroniza-gemini.mjs",
     "mide:mcp": "node scripts/mide-mcp.mjs",

@@ -1,7 +1,13 @@
 # Oráculo Empresarial: en qué quedamos
 
-**Al día al:** 2026-11-17
+**Al día al:** 2026-11-18
 
+> 18/11: **1.5.0** (rama `herramientas/oraculo-distribucion-y-respaldo`): `npm run empaqueta:oraculo` arma el zip
+> autocontenido para la empresa (el Oráculo + `ss-triage` en un archivo por esbuild + catálogos recortados; lista cerrada;
+> se prueba fuera del repo) porque `atender` fallaba fuera del monorepo y la empresa no debe ver el repo. Casa en
+> `~/.oraculo-empresarial` en la distribución; `respaldar`/`restaurar` (N0, sin reportes, caducan a 90 días, `limpiar`
+> los borra); `conectar` para Claude, Codex y Gemini (solo imprime). La empresa con datos reales necesita su AISIA.
+>
 > 16/11: `tools/oraculo-empresarial` va por la 1.4.0 (PRP-017, en `main`; el PRP-018 no cambia su código): `atender`
 > lee también las capturas de un correo DUMP con el Tesseract local **dentro de `bwrap`**, si están las tres variables
 > del motor. **El agente no abre `reportes/` ni corre `reporte`** (C1 reducido): llevan los nombres Z del cliente, y lo
@@ -14,7 +20,7 @@ sin cargarse: registrarlo como MCP es **CDC (C1)**.
 
 **Versiones.** 1.0.1 `limpiar` sin rastro en el WAL; 1.1.0 Drive; 1.2.0 Gmail por etiquetas de recepción, agenda de
 vencimientos y `configurar` (#314); 1.3.0 acciones por etiqueta y `atender` (PRP-016, #315); 1.4.0 OCR local y
-aislado de las capturas, reporte v2 (PRP-017). El zip para empresas es la 1.2.0,
+aislado de las capturas, reporte v2 (PRP-017). El zip para empresas era la 1.2.0 (desde la 1.5.0 lo arma `empaqueta:oraculo`),
 con la guía «Oráculo Empresarial: guía para la empresa» en Claude Docs: con demo o datos ficticios hasta tener su AISIA.
 
 **Gobernanza.** AISIA v4 firmada el 16/11 (`.claude/gobernanza/AISIA-oraculo-empresarial.md`; la v3, la misma mañana, en git): datos reales del

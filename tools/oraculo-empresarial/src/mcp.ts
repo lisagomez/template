@@ -7,13 +7,15 @@ import { AlmacenSqliteLocal } from './almacen/sqlite-local.ts';
 import { ClienteCloudflareD1, leerConfigCloudflare } from './almacen/cloudflare-d1-r2.ts';
 import { ingestarCarpetaEmpresa } from './ingesta/ingestar-carpeta.ts';
 import { consultarOraculo } from './motores/oraculo.ts';
+import { versionDelOraculo } from './casa.ts';
 
 export const VERSIONES_MCP = ['2025-06-18', '2025-03-26', '2024-11-05'] as const;
 
+// La versión sale del package.json: el cliente del LLM ve cuál corre (antes decía 1.0.0 en todas).
 const INFO_SERVIDOR = {
   name: 'oraculo-empresa',
   title: 'Oráculo Empresarial Determinista (Turno 25)',
-  version: '1.0.0',
+  version: versionDelOraculo(),
 };
 
 const INSTRUCCIONES_ORACULO = [
