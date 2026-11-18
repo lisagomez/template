@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { accessSync, constants, existsSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
 import type { AlmacenSqliteLocal } from './almacen/sqlite-local.ts';
-import { SS_TRIAGE_DEL_REPO } from './acciones/triage-sap.ts';
+import { SS_TRIAGE_DEL_REPO, entornoDelHijo } from './acciones/triage-sap.ts';
 import { raizDistribucion, versionDelOraculo } from './casa.ts';
 import { carpetaDeRespaldos, listarRespaldos } from './respaldo.ts';
 
@@ -23,7 +23,7 @@ const escribible = (dir: string) => { try { accessSync(dir, constants.W_OK); ret
 
 function triageListo(ruta: string): boolean {
   if (!existsSync(ruta)) return false;
-  try { execFileSync(process.execPath, [ruta, '--help'], { stdio: 'ignore', timeout: 20_000, env: { PATH: process.env.PATH ?? '' } }); return true; } catch { return false; }
+  try { execFileSync(process.execPath, [ruta, '--help'], { stdio: 'ignore', timeout: 20_000, env: entornoDelHijo(process.env) }); return true; } catch { return false; }
 }
 
 export function diagnostico(almacen: AlmacenSqliteLocal, env: NodeJS.ProcessEnv = process.env) {
