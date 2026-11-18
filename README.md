@@ -64,11 +64,11 @@ laboratorio lo prueba aqui y de aqui sale lo que se licencia a clientes. Vive en
 
 ### 1. Instalar
 
-Node **22** (declarado en `.nvmrc` y en `engines`; es el mismo `node:22` del `Dockerfile`, y
-`prueba-contabilidad.ts` corre TypeScript directo, que Node 20 no ejecuta).
+Node **26** (declarado en `.nvmrc` y en `engines`; es el mismo `node:26` del `Dockerfile` y el que
+prueba el CI). `npm run actualiza:node` lo mantiene al dia en tu maquina: solo lo cambia con `validate` en verde.
 
 ```bash
-nvm use        # o cualquier Node >= 22.18
+nvm use        # o cualquier Node >= 26.13
 npm install
 ```
 

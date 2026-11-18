@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=22.18"
+    "node": ">=26.13"
   },
   "scripts": {
     "predev": "node scripts/centro-de-mando/prepara-silero.ts",

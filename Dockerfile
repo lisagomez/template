@@ -4,8 +4,12 @@
 # Multi-stage: la imagen final NO contiene codigo fuente ni devDependencies.
 # =============================================================================
 
+# La base va PINEADA por version exacta y digest, la misma linea que `.nvmrc` y `engines` (CDC de la
+# linea 26). Antes era `node:22-alpine`, una etiqueta que se movia sola en cada release: la imagen de
+# produccion cambiaba de Node sin diff ni regresion. Moverla es un CDC (C1).
+
 # ---- Stage 1: dependencias -------------------------------------------------
-FROM node:22-alpine AS deps
+FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS deps
 WORKDIR /app
 # libc6-compat: Next.js/SWC lo necesita en Alpine (musl)
 RUN apk add --no-cache libc6-compat
@@ -14,7 +18,7 @@ RUN npm ci
 
 
 # ---- Stage 2: build --------------------------------------------------------
-FROM node:22-alpine AS builder
+FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS builder
 WORKDIR /app
 RUN apk add --no-cache libc6-compat
 COPY --from=deps /app/node_modules ./node_modules
@@ -48,7 +52,7 @@ RUN npm run build
 
 
 # ---- Stage 3: runtime ------------------------------------------------------
-FROM node:22-alpine AS runner
+FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production \
