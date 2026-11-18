@@ -2,7 +2,7 @@
 
 **Al día al:** 2026-11-18
 
-> 18/11: **1.5.0** (rama `herramientas/oraculo-distribucion-y-respaldo`): `npm run empaqueta:oraculo` arma el zip
+> 18/11: **1.5.0** (#320, sin fusionar): `npm run empaqueta:oraculo` arma el zip
 > autocontenido para la empresa (el Oráculo + `ss-triage` en un archivo por esbuild + catálogos recortados; lista cerrada;
 > se prueba fuera del repo) porque `atender` fallaba fuera del monorepo y la empresa no debe ver el repo. Casa en
 > `~/.oraculo-empresarial` en la distribución; `respaldar`/`restaurar` (N0, sin reportes, caducan a 90 días, `limpiar`
