@@ -1,6 +1,8 @@
 /**
- * La prueba de la distribución del Oráculo, como la vive una empresa: el zip descomprimido en una carpeta que no sabe
- * nada del repo, con otro HOME y sin ninguna variable del Oráculo ni del motor de OCR. Cada paso dice qué comprobó.
+ * La comprobación que corre `scripts/empaqueta-oraculo.mjs` tras armar la distribución del Oráculo. No es una suite de
+ * `node --test`: la que la alcanza en el gate es `tools/oraculo-empresarial/pruebas/prueba-distribucion.ts`.
+ * Prueba la distribución como la vive una empresa: el zip descomprimido en una carpeta que no sabe nada del repo, con
+ * otro HOME y sin ninguna variable del Oráculo ni del motor de OCR. Cada paso dice qué comprobó.
  *
  * Los pasos: versión · `npm run demo` · `diagnostico` (el triage listo y la casa fuera del paquete) · handshake MCP
  * por stdio (versión real, herramientas, una llamada, ni una línea que no sea JSON) · `atender` de punta a punta con

@@ -22,7 +22,11 @@
  * corre: versión, `npm run demo`, `diagnostico`, el handshake MCP, `atender` de punta a punta con un `gog` falso, y
  * respaldar → limpiar → restaurar. Entregar el zip a una empresa es gate humano: este script no publica nada.
  *
- * Uso:  node scripts/empaqueta-oraculo.mjs [--sin-prueba]
+ * La corre también `tools/oraculo-empresarial/pruebas/prueba-distribucion.ts` (y con ella `prueba:tools` en cada
+ * `validate`), con `--salida` a un temporal: si un cambio en Soporte SAP, el grafo o el extractor rompe la distribución,
+ * cae el gate y no el día de la entrega.
+ *
+ * Uso:  node scripts/empaqueta-oraculo.mjs [--sin-prueba] [--salida <carpeta>]
  * Exit: 0 armada y probada · 1 la prueba falla o se coló algo fuera de la lista · 2 no pude armarla.
  */
 import { createHash } from 'node:crypto';
@@ -31,7 +35,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pruebaDistribucion } from './lib/prueba-distribucion-oraculo.mjs';
+import { pruebaDistribucion } from './lib/comprueba-distribucion-oraculo.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const rojo = (s) => `\x1b[31m${s}\x1b[0m`;
@@ -194,6 +198,9 @@ function manifiesto(destino, version) {
 
 async function main() {
   const sinPrueba = process.argv.includes('--sin-prueba');
+  const iSalida = process.argv.indexOf('--salida');
+  const salidaPedida = iSalida > -1 ? process.argv[iSalida + 1] : null;
+  if (iSalida > -1 && (!salidaPedida || salidaPedida.startsWith('--'))) falla('--salida necesita una carpeta', 2);
   compruebaInventario();
   asegurarConstruidas();
   const version = leeJson(`${HERRAMIENTA}/package.json`).version;
@@ -212,7 +219,7 @@ async function main() {
     const m = manifiesto(destino, version);
     writeFileSync(join(destino, 'oraculo-distribucion.json'), JSON.stringify(m, null, 1) + '\n');
 
-    const salida = join(raiz, HERRAMIENTA, 'distribucion');
+    const salida = salidaPedida ? resolve(salidaPedida) : join(raiz, HERRAMIENTA, 'distribucion');
     mkdirSync(salida, { recursive: true });
     const zip = join(salida, `${nombre}.zip`);
     rmSync(zip, { force: true });
