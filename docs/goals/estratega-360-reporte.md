@@ -27,7 +27,7 @@
 | 3 | Marca blanca: el alta del tercer caso (3fb5a4b) toca 2 archivos de `laboratorio/casos/` y ninguno de `src/` | `git show --stat 3fb5a4b`; grep de nombres de caso en `src/` |
 | 4 | Estrategia por caso, distinta, y la misma sin LLM | `pruebas/estrategia.ts` |
 | 5 | dbt y MetricFlow en verde por caso, con las pruebas de puente | `semantica/corre.mjs` |
-| 6 | Revisor sin discrepancias abiertas: 11 en la primera pasada, 4 en la segunda, **0 en la tercera** (commit c70e62e); M4 y P1 aceptadas como simplificaciones declaradas | `docs/goals/estratega-360-revision-contable.md` |
+| 6 | Revisor sin discrepancias abiertas: 11 en la primera pasada, 4 en la segunda, **0 en la tercera** (commit 5cae1bb); M4 y P1 aceptadas como simplificaciones declaradas | `docs/goals/estratega-360-revision-contable.md` |
 | 7 | Capturas a 1360 px claro y 390 px oscuro, 0 errores de consola, sin desborde; tablero entendido y métrica fuera de catálogo rechazada | `docs/goals/estratega-360-capturas/` y su `recorrido.json` (`scripts/estratega-360/capturas.mjs`) |
 | 8 | `validaEnchufe`, `compone`, `verifica:productos`, `verifica:specs`, `inventario:vista` | en la sesión del goal |
 | 9 | `npm ci` y `taskset -c 0-3 npm run validate` tras el commit | en la sesión del goal |

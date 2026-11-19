@@ -1,5 +1,9 @@
 # Estratega 360: revisión contable independiente
 
+> Nota del ejecutor (2026-11-19): la rama local se reescribió después de esta revisión para que las huellas de las semillas
+> usen el formato `sha256:<hex>` del repo (`audita:secretos` las confundía con tokens). Los commits revisados conservan su
+> contenido salvo ese archivo; sus SHA nuevos se citan abajo (73b11fd → 2fbf01e, c70e62e → 5cae1bb).
+
 > Revisor contable independiente, 2026-11-19. Rama `estratega_360`, commit `68f30d9`. No escribí el motor y no
 > edité nada bajo `tools/`. Cada cifra de «mi cifra» sale de un script propio en Python escrito desde el JSON del caso y
 > las fuentes (`cash-inflow-outflow-formula.md`, `ingreso-contratado-formula.md`). Al motor solo lo uso para comparar.
@@ -16,7 +20,7 @@ el FCL consolidados de la red salen 380,000 arriba en 2027).
 - **siguen abiertas 4**: D4 parcial, M1, M2 y P3;
 - **1 nueva**: N1.
 
-**Estado final tras la segunda re-verificación (commit `73b11fd`; sección al final): quedan 4 abiertas, todas menores
+**Estado final tras la segunda re-verificación (commit `2fbf01e`; sección al final): quedan 4 abiertas, todas menores
 o de lectura.**
 
 - P3 sigue abierta (residuo en el taller).
@@ -25,7 +29,7 @@ o de lectura.**
 - Se cierran D4, M1, M2 y N1.
 - Ninguna de las 4 mueve la caja de un libro ni las cifras de la §9, que siguen al peso.
 
-**Estado final tras la tercera re-verificación (commit `c70e62e`; sección al final): 0 discrepancias abiertas.**
+**Estado final tras la tercera re-verificación (commit `5cae1bb`; sección al final): 0 discrepancias abiertas.**
 
 - Se cierran P3, N2, N3 y N4 con evidencia, y lo cerrado antes sigue cerrado.
 - M4 y P1 quedan aceptadas como simplificaciones declaradas.
@@ -458,7 +462,7 @@ Los scripts de esta revisión están en
 
 ---
 
-## Segunda re-verificación (commit `73b11fd`)
+## Segunda re-verificación (commit `2fbf01e`)
 
 **Cómo**: recompilé el motor en mi scratchpad; el JS es idéntico al `dist/` del commit. Corrí los tres casos, más estas
 corridas extra:
@@ -521,7 +525,7 @@ IC de diciembre de 2031 se cobra en 2032 (Ceiba: 1/12 del año, ≈ 9.2 %). Conv
 
 ---
 
-## Tercera re-verificación (commit `c70e62e`)
+## Tercera re-verificación (commit `5cae1bb`)
 
 **Cómo**: recompilé en mi scratchpad; el JS es idéntico al `dist/` del commit. Corrí los tres casos, la red dental con
 `ivaEnFlujo = 1`, la propuesta con y sin IVA, y Ceiba en `compat010`. Corrí la capa en mi copia: semillas idénticas a
