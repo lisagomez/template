@@ -1,6 +1,7 @@
 # Motores de video: la prueba comparativa de la spec 017, medida y a ciegas — Spec del goal
 
-> Compilado con `/goal-compiler` el 2026-11-19 en el worktree `prod_video_a2a`, sobre `origin/main` (`68cd15f`).
+> Compilado con `/goal-compiler` el 2026-11-19 en el worktree `prod_video_a2a`, sobre `origin/main` (`68cd15f`), y traído
+> a `171a859` el mismo día: la línea 26 de Node (#321 y #322).
 > **Entrada**: la spec 017 que escribió el laboratorio con `/spec-generator` el 2026-11-18, en
 > `/mnt/c/Users/gsore/Downloads/spec.md` (`sha256:0ad757aef15575f2f4c85e36a9449bf6c762d7127acb85ed3f00ae4350bb1f35`).
 > Esa spec manda: este documento no cambia ningún requisito. Solo dice cómo se recorre con `/goal` y dónde se detiene.
@@ -24,14 +25,14 @@
 | La spec | Pasa `verifica:specs`: **154/154**, probado en una copia temporal ya borrada. Las diez secciones están, los 40 requisitos usan EARS y las cinco dudas van en «Dudas abiertas». El número 017 está libre en todas las ramas y worktrees. |
 | El protocolo | Cada `.claude/specs/NNN-<nombre>/` lleva `spec.md`, `plan.md` y `tareas.md`. El PRP siguiente es el **019**. El C3 va en el plan y el C4 ya está en la spec (`Impacto sobre terceros`). |
 | GPU local | **No hay cómputo.** Hay una AMD RX 9070 XT en Windows, pero WSL no la usa: sin ROCm, sin CUDA y sin `sudo` (ver la nota de entorno de la memoria). Todo cómputo de video va a RunPod. |
-| Herramientas de la máquina | FFmpeg 8.0.1 y `ffprobe`; Docker 29 sin `sudo`; Node 22.23.5. |
+| Herramientas de la máquina | FFmpeg 8.0.1 y `ffprobe`; Docker 29 sin `sudo`; Node 26.13.1 (`main` exige `>=26.13` desde el #322). |
 | Lo que ya existe en el repo | `tools/banco-motores` (de un esquema Zod saca pantalla y ruta API, con «caso de laboratorio» y datos sintéticos) y su pantalla `src/features/banco`, solo para el laboratorio. También `tools/plano-video` (video local con FFmpeg) y `tools/reel`. Son candidatos a reusar, no una obligación. |
 | El trío | `tools/trio` reparte, ejecuta y juzga en tres roles: Orquestador (única pluma del estado), Ejecutor con motor inyectado y Supervisor que vuelve a correr las reglas. Trae `LibroDeGasto` (anota cada llamada en disco antes de seguir; sin dato guarda `null`; separa tarifa de lo reportado), topes que fallan cerrado, reintento con tope, aprobación por huella exacta y una corrida que sobrevive a un cliente que cuelga. **Su tope mira lo ya gastado, no el clip siguiente**, y **un error transitorio del proveedor no gasta intento**. Construido en laboratorio, sin usuarios reales; su C3, C4 y CDC siguen sin firmar. |
 | A2A | El trío corre como tres procesos A2A en `127.0.0.1`, con Agent Cards firmadas que el cliente verifica antes de delegar, y `@a2a-js/sdk` 1.1.0 fijado. `levantaLaboratorio` genera secretos de un solo uso. `prueba:a2a` exige declarar toda ruta de servidor nueva de `src/app` en `RUTAS_FUERA_DEL_BRIDGE`. |
 | Cron | `cron` está activo en WSL (systemd) y el usuario no tiene crontab. WSL no arranca con Windows: un cron de aquí no corre con la máquina apagada. |
 | Workers AI | El catálogo trae modelos de video cerrados de terceros (Veo 3, Runway Gen-4.5, Kling v3, Seedance 2.0, Vidu Q3 Pro y otros) y también `lightricks/ltx-2-5-fast`, de la familia de uno de los motores a prueba. Visto el 2026-11-19 en `developers.cloudflare.com/ai/models/`. |
 | Cuentas y llaves | **Sin verificar**: la cuenta de RunPod con saldo, el token de Cloudflare (Workers AI y AI Gateway) y su `account_id`. Son dudas abiertas de la spec. |
-| Validate | 38/38 en verde en este worktree el 2026-11-19, con `taskset -c 0-3`, unos 12 minutos. |
+| Validate | Unos 12 minutos con `taskset -c 0-3`. Con más núcleos, el sistema lo ha matado por memoria. Tras traer `main`, `npm ci` otra vez antes de correrlo. |
 
 ## MISION
 
