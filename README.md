@@ -64,11 +64,11 @@ laboratorio lo prueba aqui y de aqui sale lo que se licencia a clientes. Vive en
 
 ### 1. Instalar
 
-Node **22** (declarado en `.nvmrc` y en `engines`; es el mismo `node:22` del `Dockerfile`, y
-`prueba-contabilidad.ts` corre TypeScript directo, que Node 20 no ejecuta).
+Node **26** (declarado en `.nvmrc` y en `engines`; es el mismo `node:26` del `Dockerfile` y el que
+prueba el CI). `npm run actualiza:node` lo mantiene al dia en tu maquina: solo lo cambia con `validate` en verde.
 
 ```bash
-nvm use        # o cualquier Node >= 22.18
+nvm use        # o cualquier Node >= 26.13
 npm install
 ```
 
@@ -281,6 +281,7 @@ npm run erp:control  # la prueba de las pruebas del ERP: 6 mutaciones de las mig
 npm run mide:contexto  # cuanto cuesta el contexto base, contra presupuesto declarado
 npm run verifica:privado  # el repo NO es visible sin credenciales (lleva el ERP). Usa red: va en predeploy y en el hook pre-push si se empuja erp/
 npm run vigila:versiones  # deriva de TODO lo pineado (stack + MCP). Usa red: fuera del gate
+npm run actualiza:node    # el Node de ESTA maquina: revisa; con -- --aplica instala la ultima de la linea (firma verificada), corre validate con ella en un worktree y solo en verde la pone (-- --revierte vuelve)
 npm run verifica:routing  # cada clase de tarea con su nivel de modelo y su precio
 npm run vigila:hermes  # deriva del pineo del agente (semanal, fuera del gate: usa red)
 ```

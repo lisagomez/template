@@ -1,6 +1,6 @@
 # El CI de GitHub informa, no bloquea
 
-**Al día al:** 2026-11-03
+**Al día al:** 2026-11-19
 
 > El CI de GitHub Actions (gates / validate) informa pero no bloquea: plan Free, la regla de rama de main queda «Not enforced» (24/10)
 >
@@ -23,3 +23,9 @@ conteo, no el nombre de la prueba: si se repite, hacer que imprima las `not ok` 
 **03/11:** `gh pr checks <n> --watch` salió una vez enseguida con el check aún `pending` (el #295). Para vigilar, un bucle
 en segundo plano que consulta cada 30 s hasta que el estado deje de ser `pending`. El laboratorio puede mergear con el CI
 corriendo; si lo hace, comparar el árbol del merge con el validado en local (`git rev-parse <sha>^{tree}`).
+
+**19/11 (#324), el bucle que no terminaba:** el `gh` de esta máquina es el 2.46.0 y su `gh pr checks` **no acepta
+`--json`** («unknown flag»). El bucle mandaba el error a `/dev/null`, nunca vio el fin y siguió dando vueltas ~40 min
+después del verde. Lo que sí sirvió (#321 y #322): `gh run list --branch <rama> --json headSha,status,conclusion`,
+filtrando por el `headSha` recién subido —justo tras el push, `gh pr checks` aún enseña el run viejo en rojo— y saliendo
+con `status == completed`. Sin silenciar el stderr: un error de la consulta tiene que cortar el bucle, no parecer `pending`.

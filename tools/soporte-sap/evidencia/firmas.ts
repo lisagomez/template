@@ -27,8 +27,9 @@ function corre(c: Comprobacion): Corrida {
   const salida = `${r.stdout ?? ''}${r.stderr ?? ''}`
   const n = (k: string) => Number(new RegExp(`^# ${k} (\\d+)$`, 'm').exec(salida)?.[1] ?? NaN)
   if (c.tipo === 'prueba') {
-    const tests = n('tests'), fail = n('fail')
-    return { ok: r.status === 0 && tests >= 1 && fail === 0, cae: r.status !== 0 && tests >= 1 && fail >= 1, resumen: `${tests} prueba(s), ${fail} en rojo` }
+    // Una prueba saltada (le falta bwrap, python3 o pytesseract a la máquina) no pasó: no correr no es pasar (PRP-017).
+    const tests = n('tests'), fail = n('fail'), saltadas = n('skipped') || 0
+    return { ok: r.status === 0 && tests >= 1 && fail === 0 && saltadas === 0, cae: r.status !== 0 && tests >= 1 && fail >= 1, resumen: `${tests} prueba(s), ${fail} en rojo${saltadas ? `, ${saltadas} saltada(s)` : ''}` }
   }
   return { ok: r.status === 0, cae: r.status !== 0, resumen: `exit ${r.status}` }
 }

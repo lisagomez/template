@@ -39,7 +39,7 @@ export const ACCIONES = {
 };
 export const RUNNER = 'ubuntu-24.04';
 
-/** `engines.node` (`>=22.18`) como version exacta: el CI prueba el minimo que el repo promete. */
+/** `engines.node` (`>=26.13`) como version exacta: el CI prueba el minimo que el repo promete. */
 export function nodeDelMinimo(engines) {
   const m = /^>=\s*(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(engines ?? '').trim());
   if (!m) throw new Error(`engines.node tiene que ser «>=X.Y»: es «${engines}»`);

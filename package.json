@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=22.18"
+    "node": ">=26.13"
   },
   "scripts": {
     "predev": "node scripts/centro-de-mando/prepara-silero.ts",
@@ -56,6 +56,7 @@
     "audita:secretos": "node scripts/audita-secretos.mjs",
     "configura:deploy": "node scripts/configura-deploy.mjs",
     "empaqueta": "node scripts/empaqueta-herramienta.mjs",
+    "empaqueta:oraculo": "node scripts/empaqueta-oraculo.mjs",
     "mide:contexto": "node scripts/mide-contexto.mjs",
     "sincroniza:gemini": "node scripts/sincroniza-gemini.mjs",
     "mide:mcp": "node scripts/mide-mcp.mjs",
@@ -81,6 +82,7 @@
     "contenido:video": "node scripts/laboratorio-pymes/video.ts",
     "prueba:historial": "node --test src/features/historial/pruebas/*.ts",
     "vigila:versiones": "node scripts/vigila-versiones.mjs",
+    "actualiza:node": "node scripts/actualiza-node.mjs",
     "vigila:hermes": "node scripts/verifica-hermes.mjs",
     "validate": "node scripts/corre-gates.mjs validate",
     "deploy:build": "docker compose --env-file .env.production build",

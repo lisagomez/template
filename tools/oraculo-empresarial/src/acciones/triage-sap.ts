@@ -2,7 +2,8 @@
  * La acción `triage-sap` (PRP-016): el Oráculo le pasa a `ss-triage --correo` (de `tools/soporte-sap`) la carpeta
  * temporal de un correo y recibe su informe. Lo llama por `execFile`, sin shell, como a `gog`: no lo importa, así que
  * sigue sin dependencias y en las pruebas el ejecutor se inyecta. El crudo viaja por carpeta, nunca por argumento (un
- * texto en `argv` se ve en la lista de procesos), y el hijo no hereda el entorno (ahí viven las llaves de `gog`).
+ * texto en `argv` se ve en la lista de procesos), y el hijo no hereda el entorno (ahí viven las llaves de `gog`): recibe
+ * `PATH` y, si están, las tres variables del motor de OCR (PRP-017), por lista cerrada.
  *
  * **No se fía de la salida.** `validaInforme` la compara con la lista de campos permitidos, cada código con su forma y
  * cada valor con su lista cerrada, antes de que nada se escriba. Un error nunca repite lo que dijo `ss-triage`: podría
@@ -22,15 +23,21 @@ export class FalloDelTriage extends Error {}
 /** Dónde está `ss-triage` en el repo; `ORACULO_SS_TRIAGE` lo cambia. */
 export const SS_TRIAGE_DEL_REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'soporte-sap', 'clis', 'ss-triage.mjs');
 const SALIDA_FALTA_CONSTRUIR = 3;
-/** El hijo solo hereda `PATH`: las llaves de `gog` y lo demás del entorno no le hacen falta. (Los tipos de Next exigen `NODE_ENV`.) */
-const soloPath = (env: NodeJS.ProcessEnv) => ({ PATH: env.PATH ?? '' }) as unknown as NodeJS.ProcessEnv;
+/** Las variables del motor de OCR local (PRP-017): las mismas que usan `ss-ingesta`, la app y el banco. */
+export const VARIABLES_DEL_MOTOR = ['TESSERACT_CMD', 'TESSDATA_PREFIX', 'LD_LIBRARY_PATH'] as const;
+/**
+ * El entorno del hijo, por lista cerrada: `PATH` y, si están, las tres del motor. Nada más: las llaves de `gog` y lo
+ * demás del entorno no le hacen falta. Sin las del motor, `ss-triage` no lee imágenes. (Los tipos de Next exigen `NODE_ENV`.)
+ */
+export const entornoDelHijo = (env: NodeJS.ProcessEnv) =>
+  ({ PATH: env.PATH ?? '', ...Object.fromEntries(VARIABLES_DEL_MOTOR.filter((n) => env[n]).map((n) => [n, env[n]])) }) as unknown as NodeJS.ProcessEnv;
 
 export function ejecutorTriage(env: NodeJS.ProcessEnv = process.env): EjecutaTriage {
   const ruta = env.ORACULO_SS_TRIAGE || SS_TRIAGE_DEL_REPO;
   return (carpeta) => {
     if (!existsSync(ruta)) throw new FalloDelTriage(`No se encontró ss-triage en ${ruta}: viene en tools/soporte-sap del repo, o indica su ruta en ORACULO_SS_TRIAGE.`);
     try {
-      return execFileSync(process.execPath, [ruta, '--correo', carpeta], { encoding: 'utf8', env: soloPath(env), timeout: 120_000, maxBuffer: 10 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+      return execFileSync(process.execPath, [ruta, '--correo', carpeta], { encoding: 'utf8', env: entornoDelHijo(env), timeout: 120_000, maxBuffer: 10 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (e) {
       const salida = (e as { status?: number | null }).status;
       if (salida === SALIDA_FALTA_CONSTRUIR) throw new FalloDelTriage('Falta construir tools/soporte-sap, tools/grafo-conocimiento o tools/extractor-documental: corre `npm run prepara:gate` en la raíz del repo.');
@@ -42,18 +49,23 @@ export function ejecutorTriage(env: NodeJS.ProcessEnv = process.env): EjecutaTri
 export const SISTEMAS = ['S4HANA', 'ECC'] as const;
 export const POR_QUE_SISTEMA = ['lo dice el correo', 'nombra los dos', 'el correo no lo dice'] as const;
 export const TIPOS_NO_LEIDOS = ['png', 'jpg', 'gif', 'webp', 'tiff', 'bmp', 'html', 'xls', 'pdf', 'xlsx', 'csv', 'txt', 'zip', 'texto', 'otro'] as const;
-export const MOTIVOS_NO_LEIDO = ['grande', 'vacio', 'imagen-sin-ocr', 'html', 'xls-viejo', 'pdf-sin-texto', 'xlsx-ilegible', 'tipo-no-leido', 'demasiados'] as const;
+export const MOTIVOS_NO_LEIDO = ['grande', 'vacio', 'imagen-sin-ocr', 'html', 'xls-viejo', 'pdf-sin-texto', 'xlsx-ilegible', 'tipo-no-leido', 'demasiados', 'ocr-fallo', 'ocr-tope', 'pixeles', 'sin-aislamiento'] as const;
+export const TIPOS_DE_PARTE = ['texto', 'csv', 'xlsx', 'pdf', 'imagen'] as const;
+/** El id pineado del motor de OCR de `ss-triage`: versión exacta de Tesseract, idiomas y perfil. Un alias no pasa. */
+export const MOTOR_OCR = /^tesseract-\d+\.\d+\.\d+-[a-z]{3}(?:\+[a-z]{3}){0,2}-pantalla-\d+$/;
 const CODIGO = /^(?:\/[A-Z0-9]{1,10}\/[A-Z0-9_]{1,30}|[A-Z][A-Z0-9_-]{0,41})$/;
 const MENSAJE = /^(?:[A-Z][A-Z0-9]{1,3} \d{3}|CFDI\d{5})$/;
 const POR_CLASE = 20;
 
 export type NoLeido = { tipo: (typeof TIPOS_NO_LEIDOS)[number]; motivo: (typeof MOTIVOS_NO_LEIDO)[number] };
-export interface ParteValida { origen: 'cuerpo' | 'adjunto'; tipo: 'texto' | 'csv' | 'xlsx' | 'pdf'; filas: number | null; columnas: number | null; paginas: number | null; transacciones: string[]; mensajes: string[]; objetos: string[] }
+export interface ParteValida { origen: 'cuerpo' | 'adjunto'; tipo: (typeof TIPOS_DE_PARTE)[number]; filas: number | null; columnas: number | null; paginas: number | null; transacciones: string[]; mensajes: string[]; objetos: string[] }
 export type MatrizValida = { tipo: 'solucion' | 'grado_insuficiente'; regla: string; grado: string; fuente: { cita: string; url: string } } | { tipo: 'sin_solucion'; motivo: string };
 export interface TriageValido { sistema: (typeof SISTEMAS)[number]; modulo: string | null; transaccion: string | null; mensaje: string | null; pisoNomina: boolean; prioridad: 'no evaluada'; matriz: MatrizValida }
 export interface InformeValido {
   sistemas: Array<(typeof SISTEMAS)[number]>; sistemaPorque: (typeof POR_QUE_SISTEMA)[number]; lectura: 'con huella' | 'nada técnico legible';
   partes: ParteValida[]; noLeidos: NoLeido[]; descartados: number; triage: TriageValido[]; avisos: string[];
+  /** Solo si `ss-triage` tuvo las variables del motor (PRP-017): el id del motor (`null` si no corrió) y lo no confirmado. */
+  motorOcr?: string | null; ocrSinConfirmar?: number;
 }
 
 const falla = (donde: string) => new FalloDelTriage(`La salida de ss-triage no es la permitida (${donde}): no se guarda nada.`);
@@ -76,7 +88,7 @@ const cifra = (x: unknown, donde: string): number | null => { if (x !== null && 
 function parte(x: unknown): ParteValida {
   const p = objeto(x, ['origen', 'tipo', 'filas', 'columnas', 'paginas', 'transacciones', 'mensajes', 'objetos'], 'una parte');
   return {
-    origen: uno(p.origen, ['cuerpo', 'adjunto'] as const, 'origen'), tipo: uno(p.tipo, ['texto', 'csv', 'xlsx', 'pdf'] as const, 'tipo de una parte'),
+    origen: uno(p.origen, ['cuerpo', 'adjunto'] as const, 'origen'), tipo: uno(p.tipo, TIPOS_DE_PARTE, 'tipo de una parte'),
     filas: cifra(p.filas, 'filas'), columnas: cifra(p.columnas, 'columnas'), paginas: cifra(p.paginas, 'páginas'),
     transacciones: lista(p.transacciones, POR_CLASE, conForma(CODIGO, 'una transacción'), 'transacciones'),
     mensajes: lista(p.mensajes, POR_CLASE, conForma(MENSAJE, 'un mensaje'), 'mensajes'),
@@ -106,23 +118,36 @@ function triage(x: unknown): TriageValido {
   };
 }
 
-/** Los tres avisos, siempre: matriz sintética, CLI no medido y D6. */
-function avisos(x: unknown): string[] {
-  const a = lista(x, 3, conForma(/^[^\n@]{1,400}$/, 'un aviso'), 'avisos');
-  if (a.length !== 3 || !/sintética/.test(a[0]!) || !/no medido/.test(a[1]!) || !/^D6:/.test(a[2]!)) throw falla('los tres avisos');
+/** Los tres avisos, siempre: matriz sintética, CLI no medido y D6. Y el de OCR, cuarto, solo si una parte salió de una imagen. */
+function avisos(x: unknown, deImagen: boolean): string[] {
+  const a = lista(x, 4, conForma(/^[^\n@]{1,400}$/, 'un aviso'), 'avisos');
+  if (a.length !== (deImagen ? 4 : 3) || !/sintética/.test(a[0]!) || !/no medido/.test(a[1]!) || !/^D6:/.test(a[2]!)) throw falla('los avisos');
+  if (deImagen && !/^OCR: /.test(a[3]!)) throw falla('el aviso de OCR');
   return a;
+}
+
+const CAMPOS = ['sistemas', 'sistemaPorque', 'lectura', 'partes', 'noLeidos', 'descartados', 'triage', 'avisos'];
+/** Con OCR, dos campos más; sin él, el informe de siempre. Una parte de imagen solo con un motor que corrió. */
+function ocrDe(i: Record<string, unknown>, partes: ParteValida[]): Pick<InformeValido, 'motorOcr' | 'ocrSinConfirmar'> {
+  if (!('motorOcr' in i)) { if (partes.some((p) => p.tipo === 'imagen')) throw falla('una imagen sin motor'); return {}; }
+  const motorOcr = talVez(MOTOR_OCR, 'el motor de OCR')(i.motorOcr);
+  if (motorOcr === null && partes.some((p) => p.tipo === 'imagen')) throw falla('una imagen sin motor');
+  return { motorOcr, ocrSinConfirmar: cifra(i.ocrSinConfirmar, 'lo no confirmado') ?? (() => { throw falla('lo no confirmado'); })() };
 }
 
 /** La salida de `ss-triage --correo`, solo si trae exactamente los campos permitidos, cada uno con su forma. */
 export function validaInforme(x: unknown): InformeValido {
-  const i = objeto(x, ['sistemas', 'sistemaPorque', 'lectura', 'partes', 'noLeidos', 'descartados', 'triage', 'avisos'], 'el informe');
+  const conOcr = typeof x === 'object' && x !== null && 'motorOcr' in x;
+  const i = objeto(x, conOcr ? [...CAMPOS, 'motorOcr', 'ocrSinConfirmar'] : CAMPOS, 'el informe');
   const sistemas = lista(i.sistemas, 2, (s) => uno(s, SISTEMAS, 'sistemas'), 'sistemas');
   if (!sistemas.length || new Set(sistemas).size !== sistemas.length) throw falla('sistemas');
   const noLeido = (y: unknown): NoLeido => { const n = objeto(y, ['tipo', 'motivo'], 'lo no leído'); return { tipo: uno(n.tipo, TIPOS_NO_LEIDOS, 'tipo no leído'), motivo: uno(n.motivo, MOTIVOS_NO_LEIDO, 'motivo') }; };
+  const partes = lista(i.partes, 41, parte, 'partes');
   return {
     sistemas, sistemaPorque: uno(i.sistemaPorque, POR_QUE_SISTEMA, 'por qué ese sistema'), lectura: uno(i.lectura, ['con huella', 'nada técnico legible'] as const, 'lectura'),
-    partes: lista(i.partes, 41, parte, 'partes'), noLeidos: lista(i.noLeidos, 100, noLeido, 'lo no leído'),
-    descartados: cifra(i.descartados, 'descartados') ?? (() => { throw falla('descartados'); })(), triage: lista(i.triage, 2, triage, 'el triage'), avisos: avisos(i.avisos),
+    partes, noLeidos: lista(i.noLeidos, 100, noLeido, 'lo no leído'),
+    descartados: cifra(i.descartados, 'descartados') ?? (() => { throw falla('descartados'); })(), triage: lista(i.triage, 2, triage, 'el triage'),
+    avisos: avisos(i.avisos, partes.some((p) => p.tipo === 'imagen')), ...ocrDe(i, partes),
   };
 }
 

@@ -10,6 +10,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync, existsSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { casaPorDefecto } from '../casa.ts';
 import type {
   DocumentoEmpresa,
   EntidadEmpresa,
@@ -42,7 +43,8 @@ export class AlmacenSqliteLocal {
 
   constructor(opciones?: { rutaDb?: string; rutaBlobs?: string; inquilino?: string }) {
     const raizPropuesta = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-    const baseDir = process.env.ORACULO_HOME || join(raizPropuesta, '.oraculo');
+    // En la distribución, fuera del paquete (`casa.ts`); en el repo, `.oraculo/` como siempre.
+    const baseDir = process.env.ORACULO_HOME || casaPorDefecto(raizPropuesta);
     this.rutaDb = opciones?.rutaDb || process.env.ORACULO_DB_PATH || join(baseDir, 'empresa.sqlite');
     this.rutaBlobs = opciones?.rutaBlobs || process.env.ORACULO_BLOBS_PATH || join(baseDir, 'archivos');
     this.inquilino = opciones?.inquilino || process.env.ORACULO_INQUILINO || 'empresa-principal';

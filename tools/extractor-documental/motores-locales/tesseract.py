@@ -19,6 +19,16 @@ nadie calibra), y la de cada zona es la MINIMA de sus palabras. No valida el ide
 es de `identificadores-mx.ts`, fuera del motor. Y por stderr solo salen lineas con el prefijo
 `extractor:` y sin ningun valor: es lo unico que el adaptador deja pasar a un error.
 
+PERFIL DE PAGINA (PRP-017). Si la peticion trae `esquemaDeAnotacion.pagina`
+(`{escala, binariza, idiomas, psm, pixelesMaximos}`, ni una clave mas), la pagina se lee ENTERA con esos
+parametros y SIN zonas: ni RFC, ni CURP, ni NSS, ni su aviso, ni `[lecturas por zona]`. Es el
+perfil «pantalla» de `ss-triage --correo` (una captura de ST22: letra de 11 a 14 px), y sus
+valores salen de la medicion de ese PRP, no de aqui: el script no tiene ninguno por defecto. El
+tope de pixeles (con la escala incluida) se mira en la CABECERA, antes de decodificar: una
+imagen que declara 50 000 x 50 000 no llega a `load()`. Pasado el tope sale con codigo 3 y una
+linea `extractor:`; un formato fuera de PNG, JPEG o WebP, con codigo 2. Sin `pagina`, el
+comportamiento es el de siempre, byte a byte.
+
 Dependencias: pytesseract y Pillow. El binario y los datos de idioma los apunta el entorno
 (`LD_LIBRARY_PATH`, `TESSDATA_PREFIX`, `TESSERACT_CMD`).
 """
@@ -345,11 +355,71 @@ def campos_por_zonas(img, lineas, zonas):
     return campos, sin_valor
 
 
+FORMATOS_DE_PAGINA = ('PNG', 'JPEG', 'WEBP')
+PSM_DE_PAGINA = ('3', '4', '6', '11')
+CLAVES_DE_PAGINA = {'escala', 'binariza', 'idiomas', 'psm', 'pixelesMaximos'}
+SALIDA_PIXELES = 3
+
+
+def perfil_de(esquema):
+    """El perfil de pagina de la peticion, validado; `None` si no trae. Uno mal formado no se adivina."""
+    pagina = esquema.get('pagina') if isinstance(esquema, dict) else None
+    if pagina is None:
+        return None
+    entero = lambda v, a, b: isinstance(v, int) and not isinstance(v, bool) and a <= v <= b
+    if not (isinstance(pagina, dict) and entero(pagina.get('escala'), 1, 6) and isinstance(pagina.get('binariza'), bool)
+            and isinstance(pagina.get('idiomas'), str) and re.fullmatch(r'[a-z]{3}(?:\+[a-z]{3}){0,2}', pagina['idiomas'])
+            and pagina.get('psm') in PSM_DE_PAGINA and entero(pagina.get('pixelesMaximos'), 1, 2 ** 31)
+            and set(pagina) == CLAVES_DE_PAGINA):
+        aviso('perfil de pagina invalido')
+        sys.exit(2)
+    return pagina
+
+
+def polaridad_clara(img_binaria):
+    """Tema oscuro: con mas pixeles negros que blancos, el fondo es el negro y se invierte (texto oscuro sobre claro)."""
+    h = img_binaria.histogram()
+    return ImageOps.invert(img_binaria) if h[0] > h[255] else img_binaria
+
+
+def pagina_por_perfil(ruta, perfil):
+    """La pagina entera con el perfil, sin zonas. El tope de pixeles se mira en la cabecera, antes de decodificar."""
+    escala = perfil['escala']
+    try:
+        img = Image.open(ruta)  # perezoso: lee la cabecera, no los pixeles
+    except Image.DecompressionBombError:
+        aviso('la imagen pasa del tope de pixeles')
+        sys.exit(SALIDA_PIXELES)
+    with img:
+        if img.format not in FORMATOS_DE_PAGINA:
+            aviso('formato de imagen no admitido en el perfil de pagina')
+            sys.exit(2)
+        ancho, alto = img.size
+        if ancho * alto * escala * escala > perfil['pixelesMaximos']:
+            aviso('la imagen pasa del tope de pixeles')
+            sys.exit(SALIDA_PIXELES)
+        gris = ImageOps.grayscale(img)
+    if escala > 1:
+        gris = gris.resize((ancho * escala, alto * escala), Image.LANCZOS)
+    if perfil['binariza']:
+        gris = polaridad_clara(otsu(gris))
+    config = f"--psm {perfil['psm']} --oem 1 -l {perfil['idiomas']} -c load_system_dawg=0 -c load_freq_dawg=0"
+    tokens = tokens_de(gris, config)
+    pagina = {'indice': 0, 'markdown': markdown_de(lineas_de(tokens)), 'campos': []}
+    if tokens:
+        pagina['confianza'] = round(sum(t['conf'] for t in tokens) / len(tokens) / 100, 3)
+    return pagina
+
+
 def principal():
     peticion = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
     if peticion.get('tipoMime') == 'application/pdf':
         aviso('este motor lee imagenes; el PDF lo trocea el lote antes de llegar aqui')
         sys.exit(2)
+    perfil = perfil_de(peticion.get('esquemaDeAnotacion'))
+    if perfil is not None:
+        sys.stdout.write(json.dumps({'paginas': [pagina_por_perfil(peticion['imagen'], perfil)]}, ensure_ascii=False))
+        return
     esquema = peticion.get('esquemaDeAnotacion') or {}
     zonas = esquema.get('zonas') if isinstance(esquema, dict) and esquema.get('zonas') else None
     if zonas is None:

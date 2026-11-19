@@ -29,9 +29,22 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
 - **El triage de un dump que llega por correo** (PRP-016, en local). `ss-triage --correo <carpeta>` lee
   el correo que bajó el Oráculo (su texto y sus adjuntos: CSV o `.txt`, Excel .xlsx y PDF con texto) y
   solo devuelve su **huella técnica** (transacciones, mensajes, objetos y errores de ABAP, la misma de la
-  mesa del experto), lo que no leyó con su tipo y su motivo, y el triage en el sistema que nombra el
+  mesa del experto; el sufijo del include de una clase, `…====CM002` en la pila de llamadas, no cuenta
+  como transacción ni como mensaje), lo que no leyó con su tipo y su motivo, y el triage en el sistema que nombra el
   correo (S/4HANA, ECC o los dos), sin prioridad ni parámetros y con tres avisos: matriz sintética, CLI no
   medido y D6. Lo pide el Oráculo con `atender`; el crudo llega por carpeta, nunca por argumento.
+- **Las capturas de ese dump, con OCR local** (PRP-017). Con `TESSERACT_CMD`, `TESSDATA_PREFIX` y
+  `LD_LIBRARY_PATH`, `ss-triage --correo` lee cada PNG, JPEG o WebP del correo (hasta seis) con el Tesseract
+  de la máquina y el perfil «pantalla» del extractor, **dentro de `bwrap`**: sin red, sin ver `$HOME` salvo el
+  Tesseract y `pytesseract` en solo lectura, ni el correo, sin escribir en disco, y muere con `ss-triage`. De la imagen sale su huella, con las transacciones
+  confirmadas por el catálogo de la mesa (`VAO1` → `VA01`; una ambigua o de fuera, no), y un cuarto aviso.
+  Con capturas reales, tras la revisión 17 de la AISIA (firmada el 2026-11-16).
+- **La pila de llamadas en la huella** (PRP-018). De una pila de ST22, en texto o leída de una captura, entra también lo
+  estándar de SAP por su forma y solo en su espacio de nombres: las clases, excepciones e interfaces `CL_…`, `CX_…` e
+  `IF_…` (también con un espacio de nombres delante, `/IWBEP/CL_…`) y los programas `SAPL…` y `SAPM…`, en los objetos y
+  después de los errores de ABAP y los nombres propios. Lo del cliente con esas formas (`ZCL_…`, `SAPLZ…`) no entra, lo
+  que genera SAP (`/1BCWDY/…`) no sale, y lo estándar no elige transacción, mensaje ni módulo en el triage. Es la misma
+  huella en la mesa y en el correo. Con correos, capturas o adjuntos reales, tras la revisión 18 de la AISIA (firmada el 2026-11-16).
 
 ### Qué no hace
 
@@ -45,8 +58,15 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
 - No llama a un modelo: el triage y el chat son deterministas; con modelo, el dato saldría del perímetro
   (D7, C4).
 - Del correo de un cliente no devuelve el texto, ni el asunto, ni el nombre o las celdas de un adjunto, y
-  no le da prioridad: la urgencia y el impacto los declara el cliente con palabras que no salen. Una
-  imagen, un PDF escaneado o un .xls viejo no se leen (no hay OCR aquí): se dicen.
+  no le da prioridad: la urgencia y el impacto los declara el cliente con palabras que no salen. Un PDF
+  escaneado o un .xls viejo no se leen, ni una imagen sin el motor, sin `bwrap`, en GIF, TIFF o BMP, más
+  de seis o sobre el tope de píxeles: se dicen con su motivo. Sin `bwrap` no hay OCR: no corre sin aislar.
+- De una captura no saca el texto, ni un mensaje, error, nombre Z o nombre estándar que confirme: esos salen
+  como los leyó el OCR. En el corpus de texto a pantalla completa sale el 78 % de los códigos (16 mal leídos en 33
+  capturas); en el de la ventana de SAP GUI con la pila en una tabla, el 81 %, con lo estándar (47 mal leídos en 28);
+  y de la pila de una captura real se leen el 61 % de las palabras (PRP-018). No manda una imagen a un motor externo.
+- No mete en la huella lo del cliente con forma de SAP (`ZCL_…`, `SAPLZ…`), y por su forma deja pasar un nombre
+  escrito como una clase de SAP (`CL_JUAN_PEREZ`): brecha declarada en la AISIA.
 
 ## Casos de uso
 
@@ -68,10 +88,13 @@ Lo que compra una consultora (N2) para atender a sus clientes (N3):
 - **Runtime**: Node `>=22.18` (`engines`); la capa semántica, Python 3.12 con `requirements.lock`
   (dbt-core 1.12.5, dbt-metricflow 0.15.0) instalado por `uv`.
 - **Dependencias del sistema**: el núcleo, ninguna (el motor de reglas, el lector de documentos y el
-  almacén se inyectan). Para leer imágenes, Tesseract local (`spa`) y Python 3; para la capa semántica,
+  almacén se inyectan). Para leer imágenes, Tesseract local (`spa`; las capturas del correo, `eng`) y
+  Python 3 con Pillow y `pytesseract`, y para las del correo además `bwrap`; para la capa semántica,
   Docker con `postgres@sha256:b0f9…` (el corredor lo levanta y lo tira).
 - **CPU, GPU y memoria**: CPU de aplicación 0.518 ms por incidencia y OCR 0.29 s por página (medidos,
-  2026-10-04, `medicion/estimado.json`); sin GPU. La máquina por tamaño (S, M, L) se deriva en el SDD §14 y
+  2026-10-04, `medicion/estimado.json`); sin GPU. Una captura full HD por el perfil «pantalla», 1,27 s de
+  media; un correo con una, 2,06 s por `ss-triage` y `bwrap`; una 4K, 4,6 s (2026-11-16,
+  `evidencia/capturas.ts`, corpus sintético). La máquina por tamaño (S, M, L) se deriva en el SDD §14 y
   §15. Memoria: no medido.
 - **Servicios externos**: ninguno en el laboratorio. En producción, Supabase (Auth, base y Storage) con la
   propuesta de esquema aplicada (no aplicada todavía).
@@ -100,6 +123,7 @@ una propuesta probada en un Postgres efímero.
 | Triage, matriz sobre el grafo, simulador | `src/categoriza.ts`, `src/matriz.ts`, `src/simulador.ts` |
 | Huella técnica (una copia: mesa y correo) | `src/huella.ts`, `src/lee-adjunto.ts`, `src/catalogo-mesa.ts`, `pruebas/huella.ts` |
 | El correo de un dump (`ss-triage --correo`) | `src/correo.ts`, `src/sistema.ts`, `pruebas/correo.ts` |
+| Sus capturas: OCR aislado y confirmación | `src/motor-pantalla.ts`, `src/confirma-ocr.ts`, `pruebas/ocr.ts`, `documentos/capturas-st22.mjs` y `ventana-st22.mjs`, `evidencia/capturas.ts` |
 | Ejecutor → supervisor → sala | `src/enjambre.ts` (la sala es `tools/sala-a2a`) |
 | Ingesta de documentos | `src/ingesta.ts` (el extractor documental se inyecta) |
 | Anonimizador | `src/anonimiza.ts`, `src/lexico.ts`, `pruebas/_adversariales.ts` |
