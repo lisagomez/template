@@ -8,7 +8,7 @@
   },
   "asignaciones.csv": {
    "filas": 34,
-   "sha256": "sha256:f52b5aa0aced9e7cf5d2a998fe7dcfd806f0cc2c2ce7972bd9a2c0dbec247ed0"
+   "sha256": "sha256:96999b0ea93ddbc217640579a11f0756683ed7c0a2098761088c04e231f8af9d"
   },
   "canales_atencion.csv": {
    "filas": 12,
@@ -52,7 +52,7 @@
   },
   "motor_equilibrio.csv": {
    "filas": 58,
-   "sha256": "sha256:4b408a2d73ac14d6f3f32225c9945d59b922c8ff7bd435574d9488388dcdeff8"
+   "sha256": "sha256:18df4fc252dc61af438415eeaa4cc098843500d1bc4fb4a273f6f7727bf2a129"
   },
   "motor_eventos.csv": {
    "filas": 240,
@@ -72,11 +72,11 @@
   },
   "motor_pagos_mensual.csv": {
    "filas": 15454,
-   "sha256": "sha256:a151ba9e5773e5bb4ede5f5c2acecbb721e2fb86de8c34c99c8781df5ade083c"
+   "sha256": "sha256:530eac1022afbc215fb060e805d15feeb965d38616a32076fa3c01b2260556da"
   },
   "motor_valor_terminal.csv": {
    "filas": 159,
-   "sha256": "sha256:924567290d7c2ad116012642aa0c5a85eac0b8f57a6cfd76b66adaa5c7f640b4"
+   "sha256": "sha256:de5a86857da94651169c2cc74e887a4fdc4360b2dc0a17f1caff47eacfbc6d13"
   },
   "ofertas.csv": {
    "filas": 14,
@@ -88,11 +88,11 @@
   },
   "partes.csv": {
    "filas": 24,
-   "sha256": "sha256:ad1b170db3275dfd176fd82eecdf303a6f49f7694b2660f256bac100a9287402"
+   "sha256": "sha256:3960661406da12b47eddd5a0993a9a5fe1c2da2af0fc75d399852b5da22d5f39"
   },
   "plan_vida.csv": {
    "filas": 22,
-   "sha256": "sha256:b68df5af9d89f9a51ef83aaa30e5d9beb3a45de7baec5dfc1e39fe9e04658c2f"
+   "sha256": "sha256:b329f5dba660c4974e0900a25bbbc8b233bdd4081ec3674862e8f4d775a4fa86"
   },
   "politica.csv": {
    "filas": 81,
@@ -100,7 +100,7 @@
   },
   "razones_propuesta.csv": {
    "filas": 24,
-   "sha256": "sha256:7a23e9609c3fdfb7155ea2743f8399711f5afbbf156d22991c25cff56b741500"
+   "sha256": "sha256:75194d24ad7edcf0bf5142313d5ef63c88844e3b486fb4e6af800e509064e1c3"
   },
   "segmentos.csv": {
    "filas": 9,
@@ -108,7 +108,7 @@
   },
   "terminos.csv": {
    "filas": 58,
-   "sha256": "sha256:ad75e3ded719676c6b294bc21feea475a0d7c173122c537bf376c5d12904a2e4"
+   "sha256": "sha256:6d0c30ecf70e51dac1d96efe6e136fa330b95332be9de4ead578a89e37861c25"
   },
   "terminos_intercompania.csv": {
    "filas": 32,

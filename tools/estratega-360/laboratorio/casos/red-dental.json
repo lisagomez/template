@@ -971,7 +971,7 @@
    "retencionIsrPct": 0.1
   },
   {
-   "id": "T1",
+   "id": "AT1",
    "nombre": "Despacho contable de la red (ficticio)",
    "tipo": "aliado_transversal",
    "rol": "Contabilidad, nómina y fiscal del HQ y las unidades",
@@ -1051,7 +1051,7 @@
    "nota": "Cobran por lo que atienden; quieren agenda llena"
   },
   {
-   "id": "T1",
+   "id": "AT1",
    "objetivoHoy": 22000,
    "objetivo3a": 30000,
    "patrimonio10a": 0,
@@ -1123,7 +1123,7 @@
    "R"
   ],
   [
-   "T1",
+   "AT1",
    "convenios",
    30,
    "R"

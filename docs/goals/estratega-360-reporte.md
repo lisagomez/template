@@ -27,7 +27,7 @@
 | 3 | Marca blanca: el alta del tercer caso (3fb5a4b) toca 2 archivos de `laboratorio/casos/` y ninguno de `src/` | `git show --stat 3fb5a4b`; grep de nombres de caso en `src/` |
 | 4 | Estrategia por caso, distinta, y la misma sin LLM | `pruebas/estrategia.ts` |
 | 5 | dbt y MetricFlow en verde por caso, con las pruebas de puente | `semantica/corre.mjs` |
-| 6 | Revisor sin discrepancias abiertas | `docs/goals/estratega-360-revision-contable.md` |
+| 6 | Revisor sin discrepancias abiertas: 11 en la primera pasada, 4 en la segunda, **0 en la tercera** (commit c70e62e); M4 y P1 aceptadas como simplificaciones declaradas | `docs/goals/estratega-360-revision-contable.md` |
 | 7 | Capturas a 1360 px claro y 390 px oscuro, 0 errores de consola, sin desborde; tablero entendido y métrica fuera de catálogo rechazada | `docs/goals/estratega-360-capturas/` y su `recorrido.json` (`scripts/estratega-360/capturas.mjs`) |
 | 8 | `validaEnchufe`, `compone`, `verifica:productos`, `verifica:specs`, `inventario:vista` | en la sesión del goal |
 | 9 | `npm ci` y `taskset -c 0-3 npm run validate` tras el commit | en la sesión del goal |
@@ -67,6 +67,9 @@
 | El costo de determinar una estrategia (≈8 s en Ceiba) | Medido; la página lo calcula una vez por proceso |
 | Las reglas «por sembrar» (LISR 140 y 94, LFT 117/127, LIVA 15 XIV, NIF D-1 y B-2, LMV 13, LFPIORPI 25 %, RESICO) | **Pendiente del laboratorio** (TAR-12); nada se sembró |
 
+| La cobranza neta de 2031 sale entre 90 % y 92 %: el horizonte corta las cohortes de fin de año (nota del revisor) | **Declarado**: es lectura, no error; un tablero debe marcar esas cohortes como abiertas |
+| Los identificadores de las partes chocaron con el patrón de los casos-trampa (`\bT\d{1,2}\b`) y tumbaron `verify:gobernanza` en el primer validate | **Resuelto**: `AT1`; ver auto-blindaje abajo |
+
 ## Hallazgos para el laboratorio (fuera de este goal)
 
 - **NOVA**: el paquete del laboratorio dice Nicho, Oferta, Vehículo y **Atención**; el spec de growth-nova (sin commitear
@@ -93,5 +96,9 @@ redactor de razones y, si se quiere entrevista conversada, el de la entrevista. 
    hallazgo se corrige y nadie lo quita. Ese archivo es el lazo que más pagó: **se vuelve regla** del dominio.
 3. **Reglas nuevas.** Las invariantes ahora exigen balance en 0.00, residuo de redondeo ≤ 0.50, caja nunca negativa,
    cohorte ≤ IC × 1.02, FCO de la red sin intercompañía y que ninguna palanca de ningún tipo mueva un mes real.
-4. **Intocable.** El golden de la fuente como prueba del motor sobre el caso (no sobre cifras escritas a mano), la paridad
+4. **Auto-blindaje.** Un id de parte `T1` (el despacho contable transversal) es indistinguible, para el verificador de
+   gobernanza, de un identificador de caso-trampa de la capa B, y el primer `validate` salió en rojo por eso. Regla para
+   todo caso y semilla nuevos: ningún id con la forma `T` + dígitos; se propone anotarla en
+   `.claude/rules/aprendizajes-gobernanza.md` (tocar reglas es decisión del laboratorio).
+5. **Intocable.** El golden de la fuente como prueba del motor sobre el caso (no sobre cifras escritas a mano), la paridad
    que corre el motor viejo junto al nuevo, y el revisor que no escribió el núcleo.

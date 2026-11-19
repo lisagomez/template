@@ -10011,6 +10011,7 @@
   ],
   "participante__participante_id": [
    "A1",
+   "AT1",
    "C1",
    "C2",
    "C3",
@@ -10031,8 +10032,7 @@
    "P09",
    "P10",
    "S1",
-   "S2",
-   "T1"
+   "S2"
   ],
   "participante__prioridad": [
    "None",

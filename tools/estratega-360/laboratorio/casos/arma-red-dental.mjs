@@ -86,7 +86,7 @@ const caso = {
     franquiciatario('F3', 'Dr. Emilio Navarro (ficticio)', 'u-norte', 3200000),
     especialista('E-ZAP', 'Especialistas de Zapopan (ficticios)', 'u-zapopan', 'S-ZAP', 640), especialista('E-CEN', 'Especialistas de Centro (ficticios)', 'u-centro', 'S-CEN', 520),
     especialista('E-NOR', 'Especialistas de Norte (ficticios)', 'u-norte', 'S-NOR', 400),
-    { id: 'T1', nombre: 'Despacho contable de la red (ficticio)', tipo: 'aliado_transversal', rol: 'Contabilidad, nómina y fiscal del HQ y las unidades', libro: 'hq', horasMes: 60, tarifa: 90000, arriesgaCapital: false, fee: 22000, phantom: 0.003 },
+    { id: 'AT1', nombre: 'Despacho contable de la red (ficticio)', tipo: 'aliado_transversal', rol: 'Contabilidad, nómina y fiscal del HQ y las unidades', libro: 'hq', horasMes: 60, tarifa: 90000, arriesgaCapital: false, fee: 22000, phantom: 0.003 },
   ],
   planVida: [
     { id: 'S1', objetivoHoy: 90000, objetivo3a: 160000, patrimonio10a: 20000000, salidaAnios: 10, riesgo: 'medio', prioridad: 'crecimiento', dedicacion: 'completa', nota: 'Quiere 10 unidades y convertir la red en referencia de calidad clínica' },
@@ -95,14 +95,14 @@ const caso = {
     { id: 'F2', objetivoHoy: 95000, objetivo3a: 130000, patrimonio10a: 7000000, salidaAnios: 10, riesgo: 'bajo', prioridad: 'liquidez', dedicacion: 'completa', nota: 'Teme que la regalía suba' },
     { id: 'F3', objetivoHoy: 80000, objetivo3a: 140000, patrimonio10a: 8000000, salidaAnios: 10, riesgo: 'alto', prioridad: 'crecimiento', dedicacion: 'completa', nota: 'Invierte todo en abrir Norte' },
     { id: 'E-ZAP', objetivoHoy: 220000, objetivo3a: 260000, patrimonio10a: 0, salidaAnios: 5, riesgo: 'bajo', prioridad: 'liquidez', dedicacion: 'parcial', nota: 'Cobran por lo que atienden; quieren agenda llena' },
-    { id: 'T1', objetivoHoy: 22000, objetivo3a: 30000, patrimonio10a: 0, salidaAnios: 5, riesgo: 'bajo', prioridad: 'liquidez', dedicacion: 'parcial', nota: 'Fee sin riesgo de capital' },
+    { id: 'AT1', objetivoHoy: 22000, objetivo3a: 30000, patrimonio10a: 0, salidaAnios: 5, riesgo: 'bajo', prioridad: 'liquidez', dedicacion: 'parcial', nota: 'Fee sin riesgo de capital' },
   ],
   areas: [
     { id: 'clinica', nombre: 'Calidad clínica y protocolos', base: 120, por100Clientes: 1, por10Nuevos: 0 },
     { id: 'convenios', nombre: 'Convenios y cobranza a aseguradoras', base: 80, por100Clientes: 1, por10Nuevos: 1 },
     { id: 'operacion', nombre: 'Operación de unidades', base: 160, por100Clientes: 2, por10Nuevos: 1 },
   ],
-  asignaciones: [['S1', 'clinica', 100, 'A'], ['S1', 'convenios', 40, 'R'], ['S2', 'operacion', 120, 'A'], ['S2', 'convenios', 30, 'C'], ['F1', 'operacion', 160, 'R'], ['F2', 'operacion', 160, 'R'], ['T1', 'convenios', 30, 'R']],
+  asignaciones: [['S1', 'clinica', 100, 'A'], ['S1', 'convenios', 40, 'R'], ['S2', 'operacion', 120, 'A'], ['S2', 'convenios', 30, 'C'], ['F1', 'operacion', 160, 'R'], ['F2', 'operacion', 160, 'R'], ['AT1', 'convenios', 30, 'R']],
   gastos: [
     { id: 'hq-nomina', concepto: 'Nómina del HQ (supervisión clínica y soporte)', libro: 'hq', monto: 55000, categoria: 'nomina' },
     { id: 'hq-oficina', concepto: 'Oficina y servicios del HQ', libro: 'hq', monto: 18000, categoria: 'general' },

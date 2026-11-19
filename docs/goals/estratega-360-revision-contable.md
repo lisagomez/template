@@ -25,6 +25,13 @@ o de lectura.**
 - Se cierran D4, M1, M2 y N1.
 - Ninguna de las 4 mueve la caja de un libro ni las cifras de la §9, que siguen al peso.
 
+**Estado final tras la tercera re-verificación (commit `c70e62e`; sección al final): 0 discrepancias abiertas.**
+
+- Se cierran P3, N2, N3 y N4 con evidencia, y lo cerrado antes sigue cerrado.
+- M4 y P1 quedan aceptadas como simplificaciones declaradas.
+- Queda una nota de lectura que no es discrepancia: la tasa de cobranza de 2031 sale baja porque el horizonte corta
+  las cohortes de fin de año.
+
 ## Qué revisé y cómo
 
 | Revisión | Caso | Libros | Meses | Cómo |
@@ -511,3 +518,46 @@ IC de diciembre de 2031 se cobra en 2032 (Ceiba: 1/12 del año, ≈ 9.2 %). Conv
 | Cerradas con evidencia | D1, D2, D3, D4, D5, D6, M1, M2, M3, M5, N1, P2, P4 (13) |
 | Aceptadas como declaradas | M4, P1 (2) |
 | **Abiertas** | **P3, N2, N3, N4 (4)**: ninguna mueve la caja de un libro ni la §9. N4 es la de más peso, porque muestra en la capa un flujo operativo de la red 380,000 arriba en 2027 |
+
+---
+
+## Tercera re-verificación (commit `c70e62e`)
+
+**Cómo**: recompilé en mi scratchpad; el JS es idéntico al `dist/` del commit. Corrí los tres casos, la red dental con
+`ivaEnFlujo = 1`, la propuesta con y sin IVA, y Ceiba en `compat010`. Corrí la capa en mi copia: semillas idénticas a
+las del repo (0 tablas distintas), `dbt build` 167 de 167, MetricFlow validado, cruce por libro 19 de 19. Además
+consulté con `mf query` las métricas consolidadas a precisión completa y las crucé con `consolidado()` del motor y con
+mi cuenta. Scripts nuevos: `tercera.py`, `iva_mecanica_v4.py` y `mf4.csv`, en el mismo directorio.
+
+### Los cuatro puntos que estaban abiertos
+
+| Punto | Estado | Evidencia (mis cifras) |
+|---|---|---|
+| **P3** contraparte del anticipo | ✅ cerrada | Taller: cada anticipo sale a nombre de su pagador (`particulares` y `constructoras`, tipo `cliente`). Por mes y por pagador coincide con mi réplica por línea, peor Δ 0.00. Σ constructoras 8,384,029.19 contra mi 8,384,029.21 (centavos del reparto). Red dental: `anticipo_paciente` / `pacientes` / `paciente`. La caja del taller sigue siendo la suma de sus movimientos (Δ 0.00) |
+| **N2** sensibilidad de IVA | ✅ cerrada | `sensibilidadIva` (2027) = {partes en banda 3 → 3; EBITDA de las unidades **1,356,625 → 913,618**; FCO de la red **976,276 → 506,596**}. Mis cifras: EBITDA 1,356,625.49 → 913,618.40 y FCO de la red 976,276.04 → 506,596.05. El Δ del FCO, −469,679.99, se concilia exacto: −IVA enterado 492,377.19 + ISR y PTU que se dejan de pagar 22,697.20. El puente, que no se podía mover, ya no forma parte de la sensibilidad |
+| **N3** reserva legal | ✅ cerrada | La reserva solo se separa si el acumulado al cierre del año que aprueba la asamblea es positivo. **0 asambleas** de 31 separan reserva o reparten con un cierre ≤ 0. Ceiba 2030-04 (cierre −1,645,575.15) ya no separa los 404,948.51; el taller 2029-04 ya no separa los 50,247.65. Siguen las de Ceiba 2031-04 (490,731.21, cierre 8,169,049.12) y el taller 2030-04 y 2031-04 (65,747.90 y 104,632.34). El dividendo de Ceiba 2031-04 (3,729,557.16) no cambia. En `compat010` la regla vieja reproduce al 0.1.0 (Δ ≤ 0.16) |
+| **N4** consolidado de la capa | ✅ cerrada | Nueva `flujo_operativo_red` y resumen con `ebitda_consolidado`, `margen_ebitda_consolidado_pct` y `flujo_operativo_red`. Red dental 2027 por MetricFlow: flujo operativo de la red **1,791,876.88** (mía 1,791,876.88), EBITDA consolidado **2,099,114.34** (mía igual), margen **9.0460 %** (mío igual). El `flujo_operativo` por libro sigue en 2,171,876.88 y el cruce por libro con el FCO da 19 de 19. En los 19 caso-años, `flujo_operativo_red`, `ebitda_consolidado`, su margen y el IC: MetricFlow = `consolidado()` = mi cuenta, **Δ 0.00** |
+
+### Lo cerrado sigue cerrado
+
+| Comprobación | Resultado |
+|---|---|
+| §9 al peso | 13 de 14 por su campo, y la 14.ª es el honorario devengado (227,995.04 ✓; la caja paga neto de retención por M2). FCO 116,731.51, centavo de reparto ✓ |
+| Identidades en los 6 libros (y en la corrida con IVA) | EBITDA, caja, FCO directo frente a indirecto (con el IVA por pagar en el ΔCT), FCL y resultados con redondeo: Δ ≤ 0.05; descuadre 0; \|redondeo\| ≤ 0.05; sin cajas negativas |
+| D1 / D3 / D4 / D6 | Norte en cero antes de abrir · cohorte 2026-10 de Zapopan 848,768.00, ninguna > 1.02 × IC · líneas del registro = libro (costo 103,900, atención 0) · ortodoncia: Δ 0.00 en IC, aplicados, recibidos y saldo |
+| D2 / N4 | `consolidado()` = FCO de la red sin intercompañía (Δ 0.00) |
+| M1 (`ivaEnFlujo = 1`) | Cargos × 1.16, ΔEBITDA = −16 %, cuota capitalizada en 440,800, el HQ entera al mes siguiente (Δ ≤ 0.02), ΔFCO de la red = −IVA enterado + ISR y PTU ahorrados (exacto). La alerta sigue diciendo 390,818 / 503,807 |
+| M2 | Octubre: honorario neto 205,195.54, retención 22,799.50, CxP 84,200.50 · noviembre: 22,799.50 al SAT |
+| N1 | `cobradoPorCohorte` = mi cuenta (Δ 0.00); taller 99.25 %, Zapopan 98.80 % |
+| Réplicas | Ceiba: 17 partidas × 84 meses (solo `comisiones` −0.01, por presentación) · taller: IC, cobros, anticipos e inventario Δ 0.00 · `compat010` contra 0.1.0: Δ ≤ 0.16 |
+
+### Conteo final
+
+| | Puntos |
+|---|---|
+| Cerradas con evidencia | D1, D2, D3, D4, D5, D6, M1, M2, M3, M5, N1, N2, N3, N4, P2, P3, P4 (17) |
+| Aceptadas como declaradas | M4 (impuestos simplificados: no es cifra fiscal), P1 (fondo como ingreso restringido, no distribuible) (2) |
+| **Abiertas** | **0** |
+
+**Nota de lectura (no es discrepancia)**: la tasa de cobranza de 2031 (90.4 % a 92.1 %) sale baja porque el horizonte
+corta las cohortes de fin de año, que se cobran en 2032. Conviene marcar las cohortes abiertas en el tablero.

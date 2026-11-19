@@ -352,7 +352,7 @@
    "arriesgaCapital": true
   },
   {
-   "id": "T1",
+   "id": "AT1",
    "nombre": "Contadores Asociados (ficticio)",
    "tipo": "aliado_transversal",
    "rol": "Contabilidad, nómina y fiscal",
@@ -409,7 +409,7 @@
    "nota": "Refiere clientes y quiere su parte del proyecto"
   },
   {
-   "id": "T1",
+   "id": "AT1",
    "objetivoHoy": 12000,
    "objetivo3a": 15000,
    "patrimonio10a": 0,
@@ -481,7 +481,7 @@
    "R"
   ],
   [
-   "T1",
+   "AT1",
    "finanzas",
    24,
    "R"

@@ -80,7 +80,7 @@
     {
       "id": "revision-contable",
       "label": "Informe de un revisor que no escribió el núcleo: re-deriva a mano los puentes de los golden y lista discrepancias",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "evidencia",
@@ -376,7 +376,7 @@
       "sobre": "nodo:revision-contable",
       "label": "sin auto-sello",
       "referencia": "el revisor no escribió el núcleo; cero discrepancias abiertas",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "L11",
