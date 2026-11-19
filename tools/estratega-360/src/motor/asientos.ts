@@ -32,26 +32,26 @@ export function asientaCobros(M: Mundo, x: MesLibro, cob: Cobranza, b: Bufer, an
 /** Lo que se compra a crédito: costo variable por categoría (más la variación de inventario), atención y comisiones. */
 export function asientaProveedores(M: Mundo, L: EstadoLibro, x: MesLibro, k: CajaMes, b: Bufer): void {
   const ent = entidadDe(M.S, x.libro)
+  const inventariable = Object.keys(x.T.costoPorCat).find((c) => c === 'insumos' || c === 'materiales') ?? 'costo_directo'
+  // lo comprado por categoría: lo devengado, más la reposición de inventario en la categoría que se inventaría
   const dev: Record<string, number> = { ...x.T.costoPorCat, atencion: x.T.atencion, comisiones: x.comisiones }
+  dev[inventariable] = (dev[inventariable] ?? 0) + k.dInv
   const base = Object.values(dev).reduce((a, v) => a + v, 0)
   const cats = [...new Set([...Object.keys(dev), ...Object.keys(L.cxpPrevPorCat)])]
   const nuevo: Record<string, number> = {}
   for (const c of cats) nuevo[c] = base > 0 ? k.cxp * (dev[c] ?? 0) / base : 0
-  const inventariable = Object.keys(x.T.costoPorCat).find((c) => c === 'insumos' || c === 'materiales') ?? 'costo_directo'
   if (x.registrado) {
     // un cierre registrado solo da la ΔCxP total: el pago se reparte en proporción a lo devengado
-    const total = base - (k.cxp - L.cxpPrev) + k.dInv
+    const total = base - (k.cxp - L.cxpPrev)
     for (const [c, v] of Object.entries(dev)) b.sale({ categoria: c === 'comisiones' ? 'comisiones_partes' : c === 'atencion' ? 'atencion_adquisicion' : c, actividad: 'operacion', contraparte: c === 'comisiones' ? 'partes' : 'proveedores', contraparteTipo: c === 'comisiones' ? 'parte' : 'proveedor', entidad: ent }, base > 0 ? total * v / base : 0)
     L.cxpPrevPorCat = Object.fromEntries(Object.entries(dev).filter(([, v]) => v > 0).map(([c, v]) => [c, k.cxp * v / base]))
     return
   }
   for (const c of cats) {
-    let pagado = (dev[c] ?? 0) - ((nuevo[c] ?? 0) - (L.cxpPrevPorCat[c] ?? 0))
-    if (c === inventariable) pagado += k.dInv
+    const pagado = (dev[c] ?? 0) - ((nuevo[c] ?? 0) - (L.cxpPrevPorCat[c] ?? 0))
     const tipo: ContraparteTipo = c === 'comisiones' ? 'parte' : 'proveedor'
     b.sale({ categoria: c === 'comisiones' ? 'comisiones_partes' : c === 'atencion' ? 'atencion_adquisicion' : c, actividad: 'operacion', contraparte: c === 'comisiones' ? 'partes' : 'proveedores', contraparteTipo: tipo, entidad: ent }, pagado)
   }
-  if (!cats.includes(inventariable) && k.dInv !== 0) b.sale({ categoria: inventariable, actividad: 'operacion', contraparte: 'proveedores', contraparteTipo: 'proveedor', entidad: ent }, k.dInv)
   L.cxpPrevPorCat = Object.fromEntries(Object.entries(nuevo).filter(([, v]) => Math.abs(v) > 1e-9))
 }
 
@@ -65,7 +65,7 @@ export function asientaOperacion(M: Mundo, x: MesLibro, k: CajaMes, b: Bufer, pa
   o('fee_transversales', 'transversales', 'parte', p.costoTransv)
   o('sueldo_operador', 'operadores', 'parte', p.sueldos)
   const retencion = x.registrado ? 0 : p.retenciones
-  o('honorarios', 'especialistas', 'parte', p.honorariosAtencion - retencion)
+  o('honorarios', 'especialistas', 'especialista', p.honorariosAtencion - retencion)
   for (const g of partidas) b.sale({ categoria: g.categoria === 'general' ? 'gastos_generales' : g.categoria, actividad: 'operacion', actividadNif: g.categoria === 'renta' ? 'financiamiento' : 'operacion', contraparte: 'proveedores', contraparteTipo: 'proveedor', entidad: g.entidad }, g.monto)
   o('bono_socios', 'socios', 'parte', k.bonoPagado)
   o('isr', 'sat', 'sat', k.isrPagado)
@@ -77,7 +77,8 @@ export function asientaOperacion(M: Mundo, x: MesLibro, k: CajaMes, b: Bufer, pa
 export function asientaIntercompania(M: Mundo, x: MesLibro, b: Bufer): void {
   for (const c of x.cargos) {
     const inversion = c.concepto === 'cuota_inicial'
-    b.sale({ categoria: c.concepto, actividad: inversion ? 'inversion' : 'operacion', contraparte: c.aEntidad, contraparteTipo: 'intercompania', entidad: c.deEntidad, esIntercompania: true }, c.monto)
+    const tipo = M.S.entidades.find((e) => e.id === c.aEntidad)?.tipo === 'franquiciante' ? 'franquiciante' : 'intercompania'
+    b.sale({ categoria: c.concepto, actividad: inversion ? 'inversion' : 'operacion', contraparte: c.aEntidad, contraparteTipo: tipo, entidad: c.deEntidad, esIntercompania: true }, c.monto)
     if (c.mismoLibro) b.entra({ categoria: c.concepto, actividad: 'operacion', contraparte: c.deEntidad, contraparteTipo: 'intercompania', entidad: c.aEntidad, esIntercompania: true, restringido: c.restringido }, c.monto)
   }
   for (const c of x.recibidos) b.entra({ categoria: c.concepto, actividad: 'operacion', contraparte: c.deEntidad, contraparteTipo: 'intercompania', entidad: entidadDe(M.S, x.libro), esIntercompania: true, restringido: c.restringido }, c.monto)

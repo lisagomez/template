@@ -64,8 +64,8 @@ const caso = {
   ],
   libros: [
     { id: 'hq', nombre: 'HQ franquiciante', entidad: 'HQ', principal: true, accionistas: [], reservaLegal: true, saldosIniciales: { caja: 800000, activoFijo: 400000, ingresoDiferido: 500000, capitalSocial: 1400000 }, salida: { base: 'ebitda12', multiplo: 6 } },
-    libro('u-zapopan', 'Unidad Zapopan', 'U-ZAP', 'F1', { caja: 450000, cxc: 520000, cxcPagadores: { 'aseg-a': 300000, 'aseg-b': 150000, pacientes: 70000 }, cxp: 95000, deuda: 900000, inventario: 52000, activoFijo: 1800000, intangible: 300000, capitalSocial: 2800000 }),
-    libro('u-centro', 'Unidad Centro', 'U-CEN', 'F2', { caja: 380000, cxc: 410000, cxcPagadores: { 'aseg-a': 240000, 'aseg-b': 110000, pacientes: 60000 }, cxp: 80000, deuda: 700000, inventario: 42000, activoFijo: 1500000, intangible: 280000, capitalSocial: 2400000 }),
+    libro('u-zapopan', 'Unidad Zapopan', 'U-ZAP', 'F1', { caja: 450000, cxc: 520000, cxcPagadores: { 'aseg-a': 300000, 'aseg-b': 150000, pacientes: 70000 }, cxp: 95000, deuda: 900000, anticipos: 126000, inventario: 52000, activoFijo: 1800000, intangible: 300000, capitalSocial: 2800000 }),
+    libro('u-centro', 'Unidad Centro', 'U-CEN', 'F2', { caja: 380000, cxc: 410000, cxcPagadores: { 'aseg-a': 240000, 'aseg-b': 110000, pacientes: 60000 }, cxp: 80000, deuda: 700000, anticipos: 90000, inventario: 42000, activoFijo: 1500000, intangible: 280000, capitalSocial: 2400000 }),
     libro('u-norte', 'Unidad Norte', 'U-NOR', 'F3', {}, { desde: '2027-05', cajaMinOperativa: 120000 }),
   ],
   segmentos: [
@@ -117,7 +117,7 @@ const caso = {
   registros: [{
     mes: '2026-10', libro: 'u-zapopan', produccionBruta: 1113828, ajustesContractuales: 247666, castigos: 10394, dCxc: 41500, anticiposRecibidos: 25000, anticiposAplicados: 7000,
     costos: { laboratorio: 60600, insumos: 43300, atencion: 0 }, dCxp: 12000, dInventario: 6000, isrPagado: 15000, capex: 15000, intereses: 6000, amortizacion: 14000,
-    nota: 'Cierre de octubre de 2026 de Zapopan: el ejemplo de la fuente (cash-inflow-outflow-formula.md §9). IC 866,162 sale del prototipo dental; lo demás son supuestos ilustrativos de la fuente.',
+    nota: 'Cierre de octubre de 2026 de Zapopan: el ejemplo de la fuente (cash-inflow-outflow-formula.md §9). IC 866,162 sale del prototipo dental; lo demás son supuestos ilustrativos de la fuente. La ΔCxP del cierre incluye las retenciones por enterar; los 7,000 aplicados salen del saldo inicial de anticipos de ortodoncia (126,000, aplicado en 18 meses).',
   }],
   nova: {
     ofertas: [

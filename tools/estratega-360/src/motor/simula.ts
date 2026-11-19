@@ -13,9 +13,9 @@ import { bonoYResultado, ebitdaMes, impuestos, minoritarios, type MesLibro } fro
 import { aportaciones, capitalTrabajo, dividendos, revolvente } from './caja.js'
 import { Bufer } from './contable.js'
 import { asientaCapitalYDeuda, asientaCobros, asientaIntercompania, asientaOperacion, asientaProveedores, entidadDe } from './asientos.js'
-import { filaFinanzas } from './fila.js'
+import { balance, filaFinanzas } from './fila.js'
 import { valorTerminal } from './terminal.js'
-import { anioDe, meses, mesDe, ord } from './util.js'
+import { anioDe, meses, mesDe, ord, r2 } from './util.js'
 
 function factores(M: Mundo, mes: string, real: boolean): Factores {
   const P = M.S.politica
@@ -64,9 +64,15 @@ function avanzaFase(M: Mundo, L: EstadoLibro, mes: string, T: TotLineas): void {
 
 const VARIABLES = ['costo_directo', 'laboratorio', 'insumos', 'materiales']
 /** Un mes registrado (cierre contable): sus hechos sustituyen a la simulación del libro, y los términos se aplican igual. */
-function aplicaRegistro(T: TotLineas, r: Registro): void {
+function aplicaRegistro(M: Mundo, libro: string, T: TotLineas, r: Registro): void {
   const ic = r.produccionBruta - r.ajustesContractuales
   const escala = T.ingresos > 0 ? ic / T.ingresos : 0
+  // las filas de línea del mes también llevan los hechos del cierre: IC escalado y producción y ajustes del registro, en proporción
+  for (const f of M.filasLinea.filter((x) => x.mes === r.mes && x.libro === libro)) {
+    const peso = T.ingresos > 0 ? f.ingresos / T.ingresos : 0
+    f.ingresos = r2(f.ingresos * escala); f.mrr = r2(f.mrr * escala); f.setup = r2(f.setup * escala)
+    f.produccion_bruta = r2(r.produccionBruta * peso); f.ajustes_contractuales = r2(r.ajustesContractuales * peso); f.costo_directo = 0
+  }
   for (const [k, v] of T.porCobrar) T.porCobrar.set(k, v * escala)
   if (T.porCobrar.size === 0) T.porCobrar.set('__registro', ic)
   T.porSeg.forEach((pv) => { pv.ingresos *= escala; pv.mrr *= escala; pv.directo = 0 })
@@ -78,18 +84,37 @@ function aplicaRegistro(T: TotLineas, r: Registro): void {
 }
 
 /**
- * En un mes registrado los contratos que simuló el embudo no existen (los hechos los sustituyen): se quitan de la cola,
- * y el anticipo neto registrado se aplica en línea en los 12 meses siguientes como servicio ya cobrado.
+ * En un mes registrado los contratos que simuló el embudo no existen (los hechos los sustituyen) y se quitan de la cola.
+ * Lo recibido abre contratos con el anticipo y el calendario de devengo de su monetización (su parte no anticipada va a
+ * CxC); lo aplicado sale del saldo de anticipos que ya había, cuyo calendario se reescala a lo que queda.
  */
 function anticipoRegistrado(M: Mundo, libro: string, mes: string, t: number, r: Registro): void {
-  const neto = r.anticiposRecibidos - r.anticiposAplicados
   const lineas = M.S.lineas.filter((l) => M.S.segmentos.find((g) => g.id === l.segmento)?.libro === libro)
   for (const l of lineas) { const s = M.lineas.get(l.id)!; s.cola = s.cola.filter((c) => c.mesServicio !== mes) }
-  const conAnticipo = lineas.find((l) => l.monetizacion.some((m) => m.anticipoPct > 0))
-  const m = conAnticipo?.monetizacion.find((x) => x.anticipoPct > 0)
-  if (!conAnticipo || !m || neto <= 0) return
-  const s = M.lineas.get(conAnticipo.id)!
-  for (let k = 1; k <= 12; k++) s.cola.push({ t: t + k, ic: neto / 12, anticipoPct: 1, pagador: m.pagador, mesServicio: mes, mon: m.id })
+  const linea = lineas.find((l) => l.monetizacion.some((m) => m.anticipoPct > 0))
+  const m = linea?.monetizacion.find((x) => x.anticipoPct > 0)
+  if (!linea || !m) return
+  const s = M.lineas.get(linea.id)!
+  const n = Math.max(1, m.devengo.meses)
+  const contrato = r.anticiposRecibidos / m.anticipoPct
+  const plan = m.devengo.tipo === 'lineal' ? Array.from({ length: n }, () => contrato / n) : m.devengo.tipo === 'entrega' ? [...Array(m.devengo.meses).fill(0), contrato] : [contrato]
+  plan.forEach((ic, k) => { if (ic > 0) s.cola.push({ t: t + 1 + k, ic, anticipoPct: m.anticipoPct, pagador: m.pagador, mesServicio: mes, mon: m.id }) })
+  const L = M.libros.get(libro)!
+  const restoViejo = L.anticipos + r.anticiposRecibidos - r.anticiposAplicados - r.anticiposRecibidos
+  const viejos = s.cola.filter((c) => c.mesServicio !== mes && c.anticipoPct === 1)
+  const suma = viejos.reduce((a, c) => a + c.ic, 0)
+  for (const c of viejos) c.ic = suma > 0 ? c.ic * Math.max(0, restoViejo) / suma : 0
+}
+
+/** El saldo inicial de anticipos se aplica con el calendario de la monetización que los cobra, como servicio ya pagado. */
+function siembraAnticipos(M: Mundo, libro: string, monto: number, previo: string): void {
+  if (monto <= 0) return
+  const linea = M.S.lineas.find((l) => M.S.segmentos.find((g) => g.id === l.segmento)?.libro === libro && l.monetizacion.some((m) => m.anticipoPct > 0))
+  const m = linea?.monetizacion.find((x) => x.anticipoPct > 0)
+  if (!linea || !m) return
+  const n = m.devengo.tipo === 'lineal' ? Math.max(1, m.devengo.meses) : Math.max(1, m.devengo.meses || 1)
+  const s = M.lineas.get(linea.id)!
+  for (let k = 0; k < n; k++) s.cola.push({ t: k, ic: monto / n, anticipoPct: 1, pagador: m.pagador, mesServicio: previo, mon: m.id })
 }
 
 function nuevoMes(M: Mundo, libro: string, mes: string, t: number, real: boolean, T: TotLineas, reg: Registro | null): MesLibro {
@@ -101,7 +126,7 @@ function nuevoMes(M: Mundo, libro: string, mes: string, t: number, real: boolean
     gastosGenerales: 0, gastoFijo: 0, comisiones: 0, cargos: [], recibidos: [], ingresosInter: 0, cargosInter: 0, gastoFondo: 0, devengoDiferido: 0,
     ebitdaPreBono: 0, bono: 0, ebitda: 0, da: 0, intereses: reg ? reg.intereses : 0, uai: 0, isr: 0, ptu: 0, utilidadNeta: 0, minoritarioAnual: 0,
     capex, capexMant, amortizacionReg: reg ? reg.amortizacion : null, isrPagadoReg: reg ? reg.isrPagado : 0,
-    dCxpReg: reg ? reg.dCxp : null, dInvReg: reg ? reg.dInventario : null,
+    dCxpReg: reg ? reg.dCxp : null, dInvReg: reg ? reg.dInventario : null, redondeo: 0,
   }
 }
 
@@ -112,7 +137,7 @@ function recibeIntercompania(M: Mundo, L: EstadoLibro, x: MesLibro): void {
     if (c.concepto === 'cuota_inicial') { L.diferidos.push({ t: x.t, monto: c.monto, meses: c.devengoMeses ?? 1 }); L.ingresoDiferido += c.monto }
     else x.ingresosInter += c.monto
   }
-  x.devengoDiferido = L.diferidos.filter((d) => x.t >= d.t && x.t < d.t + d.meses).reduce((a, d) => a + d.monto / d.meses, 0)
+  x.devengoDiferido = L.diferidos.filter((d) => x.t > d.t && x.t <= d.t + d.meses).reduce((a, d) => a + d.monto / d.meses, 0)
   L.ingresoDiferido -= x.devengoDiferido
   x.gastoFondo = L.fondoRecaudadoPrev
   L.fondoRecaudadoPrev = x.recibidos.filter((c) => c.restringido).reduce((a, c) => a + c.monto, 0)
@@ -123,7 +148,7 @@ function pasoLibro(M: Mundo, libro: string, mes: string, t: number, real: boolea
   const f = factores(M, mes, real)
   const reg = M.S.registros.find((r) => r.mes === mes && r.libro === libro) ?? null
   const T = operaLineas(M, libro, mes, t, f)
-  if (reg) aplicaRegistro(T, reg)
+  if (reg) aplicaRegistro(M, libro, T, reg)
   convierteJV(M, libro, mes, T, real)
   avanzaFase(M, L, mes, T)
   if (reg) anticipoRegistrado(M, libro, mes, t, reg)
@@ -163,6 +188,10 @@ function cierraMes(M: Mundo, L: EstadoLibro, x: MesLibro, cob: ReturnType<typeof
   L.cxpPrev = k.cxp; L.inventario = k.inventario
   L.anticipos += x.T.anticiposRecibidos - x.T.anticiposAplicados
   L.retencionesPorEnterar = x.registrado ? L.retencionesPorEnterar : x.partes.retenciones
+  // la caja va en centavos y lo devengado no: el residuo del redondeo (≤ 1 peso) va a resultados; más que eso es un error y queda a la vista
+  const bal = balance(L, x.cxc, k.cxp)
+  const residuo = bal.activos - bal.pasivos - bal.capital
+  if (Math.abs(residuo) <= 1) { L.resultados += residuo; x.redondeo = residuo }
   M.finanzas.push(filaFinanzas(M, L, x, k, cob, d, b))
   M.movimientos.push(...b.movs)
   if (Number(x.mes.slice(5, 7)) === 12) {
@@ -196,7 +225,8 @@ function siembraLibro(M: Mundo, L: EstadoLibro, l: Caso['libros'][number], previ
   siembraSaldo(L, M.S, l.id, 0, previo)
   if (s.activoFijo > 0) L.capexHist.push({ t: -1, monto: s.activoFijo })
   if (s.intangible > 0) L.amortHist.push({ t: -1, monto: s.intangible, meses: M.S.politica.calendario.vidaActivoMeses })
-  if (s.ingresoDiferido > 0) L.diferidos.push({ t: 0, monto: s.ingresoDiferido, meses: M.S.politica.calendario.vidaActivoMeses })
+  if (s.ingresoDiferido > 0) L.diferidos.push({ t: -1, monto: s.ingresoDiferido, meses: M.S.politica.calendario.vidaActivoMeses })
+  siembraAnticipos(M, l.id, s.anticipos, previo)
   const activos = s.caja + s.fondoRestringido + s.cxc + s.inventario + s.activoFijo + s.intangible
   const pasivos = s.cxp + s.deuda + s.anticipos + s.ingresoDiferido
   L.resultados = activos - pasivos - s.capitalSocial

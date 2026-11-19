@@ -67,17 +67,27 @@ export function cobra(M: Mundo, L: EstadoLibro, mes: string, t: number, porCobra
   return { cobros, cobroCaja, cobrosAplicados: cobroCaja + aplicados, castigos, cxc: cxcDe(L, c, t), cxcPrev }
 }
 
-/** Un mes registrado: los cobros salen de la identidad con la ΔCxC del cierre; el saldo final se reparte por pagador. */
+/**
+ * Un mes registrado: los cobros salen de la identidad con la ΔCxC del cierre. Lo cobrado liquida primero lo que ya se
+ * debía (primero lo más viejo), con su mes de servicio; lo que sobra es cobro de servicios del mes. El saldo final se
+ * reparte por pagador.
+ */
 export function cobraRegistrado(M: Mundo, L: EstadoLibro, mes: string, t: number, ic: number, castigos: number, dCxc: number, porCobrar: Map<string, number>, aplicados: number): Cobranza {
   const c = M.S
   const cxcPrev = cxcDe(L, c, t - 1)
   const cobrosAplicados = ic - castigos - dCxc
   const cxcFin = cxcPrev + dCxc
+  const cobroCaja = cobrosAplicados - aplicados
   const pesos = [...porCobrar.entries()].filter(([, v]) => v > 0)
   const total = pesos.reduce((a, [, v]) => a + v, 0)
+  const cobros: CobroMes[] = []
+  let resto = cobroCaja
+  for (const b of [...L.cxcBuckets].sort((x, y) => x.t - y.t)) {
+    const pendiente = cxcDe({ ...L, cxcBuckets: [b] }, c, t - 1)
+    const monto = Math.min(resto, pendiente)
+    if (monto > 0) { cobros.push({ pagador: b.pagador, mesServicio: b.mesServicio, monto }); resto -= monto }
+  }
+  for (const [pagador, v] of pesos) if (resto > 0 && total > 0) cobros.push({ pagador, mesServicio: mes, monto: resto * v / total })
   L.cxcBuckets = pesos.map(([pagador, v]) => ({ mesServicio: mes, t: t + 1, ic: total > 0 ? cxcFin * v / total : 0, pagador, saldo: true }))
-  const cobroCaja = cobrosAplicados - aplicados
-  const cobros = pesos.map(([pagador, v]) => ({ pagador, mesServicio: mes, monto: total > 0 ? cobroCaja * v / total : 0 }))
   return { cobros, cobroCaja, cobrosAplicados, castigos, cxc: cxcFin, cxcPrev }
 }
-

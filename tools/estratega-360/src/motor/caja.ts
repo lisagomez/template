@@ -17,9 +17,10 @@ export interface CajaMes {
 /** CxP de lo que se compra a crédito, inventario y los pagos del calendario fiscal. */
 export function capitalTrabajo(M: Mundo, L: EstadoLibro, x: MesLibro): CajaMes {
   const P = M.S.politica, C = P.calendario, mn = mesNum(x.mes)
-  const base = x.T.costoDirecto + x.T.atencion + x.comisiones
-  const cxp = x.dCxpReg !== null ? L.cxpPrev + x.dCxpReg : base * P.dpo / 30
   const inventario = x.dInvReg !== null ? L.inventario + x.dInvReg : x.T.inventarioObjetivo
+  // se compra a crédito lo consumido más lo que se repone de inventario (compras = consumo + ΔInventario)
+  const base = x.T.costoDirecto + x.T.atencion + x.comisiones + (inventario - L.inventario)
+  const cxp = x.dCxpReg !== null ? L.cxpPrev + x.dCxpReg : base * P.dpo / 30
   let isrPagado = 0, ptuPagada = 0, bonoPagado = 0
   if (mn === C.pagoIsr) { isrPagado = L.isrPP; L.isrPP = 0 }
   if (mn === C.pagoPtu) { ptuPagada = L.ptuPP; L.ptuPP = 0 }

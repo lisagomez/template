@@ -50,8 +50,15 @@ function alertas(c: Caso, sim: Simulacion): Alerta[] {
     out.push({ id: `base-${i.id}`, texto: `La regalía ${i.id} se calcula sobre ingresos y el caso cobra anticipos: debe calcularse sobre cobros aplicados a servicios, sin IVA ni anticipos no aplicados.`, dictamen: 'contador' })
   const exentas = c.entidades.filter((e) => e.iva === 'exento').map((e) => e.id)
   const trasladan = new Set(c.entidades.filter((e) => e.iva === 'traslada').map((e) => e.id))
-  for (const i of c.intercompania.filter((x) => exentas.includes(entidadDe(c, x.de)) && trasladan.has(entidadDe(c, x.a))))
-    out.push({ id: `iva-${i.id}`, texto: `${entidadDe(c, i.de)} presta servicios exentos y paga ${i.concepto} a ${entidadDe(c, i.a)}, que traslada IVA: ese IVA no se acredita y es costo de la unidad.`, dictamen: 'contador' })
+  const anio = anioDe(c.corte) + 1
+  const ivaNoAcreditable = c.intercompania.filter((x) => exentas.includes(entidadDe(c, x.de)) && trasladan.has(entidadDe(c, x.a)))
+  if (ivaNoAcreditable.length) {
+    const ents = new Set(ivaNoAcreditable.map((i) => entidadDe(c, i.de)))
+    const base = sim.movimientos.filter((m) => anioDe(m.mes) === anio && m.esIntercompania && m.direccion === 'salida' && ents.has(m.entidad)).reduce((a, m) => a + m.monto, 0)
+    const ebitda = sim.finanzas.filter((f) => anioDe(f.mes) === anio && ents.has(c.libros.find((l) => l.id === f.libro)?.entidad ?? '')).reduce((a, f) => a + f.ebitda, 0)
+    const iva = 0.16 * base
+    out.push({ id: 'iva-no-acreditable', texto: `${[...ents].join(', ')} prestan servicios exentos y pagan regalía, fondo, fee y cuota a una sociedad que traslada IVA: ese 16 % no se acredita y es costo de la unidad. En ${anio} serían ${Math.round(iva).toLocaleString('es-MX')} (${ebitda > 0 ? Math.round(iva / ebitda * 100) : '—'} % del EBITDA de esas unidades), que el plan NO incluye: el motor sigue el ejemplo de la fuente, sin IVA.`, dictamen: 'contador' })
+  }
   for (const s of c.segmentos.filter((x) => x.aliado && c.entidades.find((e) => e.id === x.entidad)?.figura === 'unidad_de_negocio'))
     out.push({ id: `vehiculo-${s.id}`, texto: `${s.nombre} es una unidad de negocio sin personalidad propia: al detonar la conversión del aliado hay que constituir su vehículo (SAPI) antes de formalizar la JV.`, dictamen: 'abogado' })
   if (c.gastos.some((g) => g.categoria === 'renta'))

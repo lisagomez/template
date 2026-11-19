@@ -82,6 +82,8 @@ function honorariosYSueldos(M: Mundo, libro: string, mes: string, T: TotLineas, 
 }
 
 export function pagaPartes(M: Mundo, libro: string, mes: string, L: EstadoLibro, T: TotLineas, cobrosAplicados: number, f: Factores): CostosPartes {
+  const desde = M.S.libros.find((l) => l.id === libro)?.desde
+  if (desde && mes < desde) return { retribSocios: 0, costoSocios: 0, nominaEquipo: 0, nominaAdquisicion: 0, costoTransv: 0, honorariosAtencion: 0, retenciones: 0, sueldos: 0, fte: {} }
   const retribSocios = socios(M, libro, mes, L, T, f.real)
   const eq = equipo(M, libro, L, T, f)
   aliados(M, libro, mes)

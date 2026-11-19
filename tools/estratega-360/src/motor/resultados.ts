@@ -17,7 +17,7 @@ export interface MesLibro {
   ebitdaPreBono: number; bono: number; ebitda: number; da: number; intereses: number; uai: number; isr: number; ptu: number
   utilidadNeta: number; minoritarioAnual: number
   capex: number; capexMant: number; amortizacionReg: number | null; isrPagadoReg: number
-  dCxpReg: number | null; dInvReg: number | null
+  dCxpReg: number | null; dInvReg: number | null; redondeo: number
 }
 
 /** Gasto fijo, comisiones y EBITDA antes de bono (misma suma, en el mismo orden, que el motor 0.1.0). */

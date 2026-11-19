@@ -29,6 +29,8 @@ export interface FilaFinanzas {
   ingreso_diferido: number; fondo_por_aplicar: number; isr_por_pagar: number; ptu_por_pagar: number; bono_por_pagar: number
   retenciones_por_enterar: number; capital_social: number; resultados_acumulados: number; reserva_legal: number
   participacion_no_controladora: number; capital_contable: number; activo_total: number; pasivo_total: number; descuadre: number
+  /** diferencia por redondear al centavo los movimientos de caja, llevada a resultados (≤ 1 peso; más que eso queda como descuadre) */
+  redondeo: number
 }
 
 export interface Pago { mes: string; participante: string; concepto: string; monto: number; libro: string }

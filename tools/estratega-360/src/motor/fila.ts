@@ -7,7 +7,7 @@ import type { Bufer } from './contable.js'
 import type { FilaFinanzas } from './tipos.js'
 import { r2 } from './util.js'
 
-function balance(L: EstadoLibro, cxc: number, cxp: number) {
+export function balance(L: EstadoLibro, cxc: number, cxp: number) {
   const activoFijo = L.activoFijoBruto + L.intangible - L.depAcum
   const activos = L.caja + L.cajaRestringida + cxc + L.inventario + activoFijo
   const pasivos = cxp + L.deuda + L.isrPP + L.ptuPP + L.bonoPP + L.anticipos + L.ingresoDiferido + L.retencionesPorEnterar
@@ -22,7 +22,8 @@ export function filaFinanzas(M: Mundo, L: EstadoLibro, x: MesLibro, k: CajaMes, 
   const T = x.T, p = x.partes, S = M.S
   const bal = balance(L, x.cxc, k.cxp)
   const fco = b.operativo()
-  const servicioDeuda = x.intereses + d.amortizacion
+  // servicio de deuda: intereses y amortización pactada; barrer la revolvente con caja sobrante es decisión, no servicio
+  const servicioDeuda = x.intereses + (x.amortizacionReg ?? 0)
   const ingresos = T.ingresos + x.ingresosInter + x.devengoDiferido
   const costoAtencion = T.costoDirecto + p.honorariosAtencion
   const fte = (id: string) => p.fte[id] ?? 0
@@ -46,6 +47,6 @@ export function filaFinanzas(M: Mundo, L: EstadoLibro, x: MesLibro, k: CajaMes, 
     ingreso_diferido: r2(L.ingresoDiferido), fondo_por_aplicar: r2(sumaCat(b, (c) => c === 'fondo_marketing', 'entrada')), isr_por_pagar: r2(L.isrPP), ptu_por_pagar: r2(L.ptuPP),
     bono_por_pagar: r2(L.bonoPP), retenciones_por_enterar: r2(L.retencionesPorEnterar), capital_social: r2(L.capitalSocial), resultados_acumulados: r2(L.resultados),
     reserva_legal: r2(L.reserva), participacion_no_controladora: r2(L.minoritario), capital_contable: r2(bal.capital), activo_total: r2(bal.activos), pasivo_total: r2(bal.pasivos),
-    descuadre: r2(bal.activos - bal.pasivos - bal.capital),
+    descuadre: r2(bal.activos - bal.pasivos - bal.capital), redondeo: r2(x.redondeo),
   }
 }

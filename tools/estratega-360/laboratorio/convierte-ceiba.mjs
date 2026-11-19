@@ -11,6 +11,9 @@ import { runInNewContext } from 'node:vm'
 const AQUI = dirname(fileURLToPath(import.meta.url))
 const g = {}
 runInNewContext(readFileSync(join(AQUI, '..', 'pruebas', 'paquete-2026-10-28', 'supuestos.js'), 'utf8'), { globalThis: g })
+// la ortografía del texto que lee una persona, con el mismo corrector del paquete (solo texto con espacios; ids y cifras no se tocan)
+runInNewContext(readFileSync(join(AQUI, '..', 'pruebas', 'paquete-2026-10-28', 'acentos.js'), 'utf8'), { globalThis: g })
+const acentua = (x) => (typeof x === 'string' && x.includes(' ') ? g.Acentos.texto(x) : Array.isArray(x) ? x.map(acentua) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, acentua(v)])) : x)
 const S = g.SUPUESTOS
 const P = S.politica
 
@@ -81,5 +84,5 @@ const caso = {
     razones: S.propuesta.razones,
   },
 }
-writeFileSync(join(AQUI, 'casos', 'ceiba.json'), JSON.stringify(caso, null, 1) + '\n')
+writeFileSync(join(AQUI, 'casos', 'ceiba.json'), JSON.stringify(acentua(caso), null, 1) + '\n')
 console.log('casos/ceiba.json escrito')

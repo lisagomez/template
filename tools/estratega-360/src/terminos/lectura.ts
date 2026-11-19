@@ -67,10 +67,14 @@ export function lecturaPartes(sim: Simulacion): { partes: LecturaParte[]; ratioG
 /** Serie consolidada por mes (suma de libros; la intercompañía se cancela en EBITDA). */
 export function consolidado(sim: Simulacion) {
   const porMes = new Map<string, { mes: string; ebitda: number; caja: number; deuda: number; ingresos: number; mrr: number; fco: number; fcl: number; aportaciones_socios: number; capital_contable: number; utilidad_neta: number }>()
+  // el FCO de la red sale de los movimientos de operación SIN intercompañía: una cuota inicial es inversión de quien la paga
+  // y operación de quien la cobra, así que sumar los FCO de los libros la contaría de más
+  const fcoRed = new Map<string, number>()
+  for (const m of sim.movimientos) if (m.actividad === 'operacion' && !m.esIntercompania) fcoRed.set(m.mes, (fcoRed.get(m.mes) ?? 0) + (m.direccion === 'entrada' ? m.monto : -m.monto))
   for (const f of sim.finanzas) {
-    const y = porMes.get(f.mes) ?? { mes: f.mes, ebitda: 0, caja: 0, deuda: 0, ingresos: 0, mrr: 0, fco: 0, fcl: 0, aportaciones_socios: 0, capital_contable: 0, utilidad_neta: 0 }
+    const y = porMes.get(f.mes) ?? { mes: f.mes, ebitda: 0, caja: 0, deuda: 0, ingresos: 0, mrr: 0, fco: fcoRed.get(f.mes) ?? 0, fcl: fcoRed.get(f.mes) ?? 0, aportaciones_socios: 0, capital_contable: 0, utilidad_neta: 0 }
     y.ebitda += f.ebitda - f.intercompania_ingresos + f.intercompania_cargos; y.caja += f.caja; y.deuda += f.deuda
-    y.ingresos += f.ingresos - f.intercompania_ingresos; y.mrr += f.mrr; y.fco += f.fco; y.fcl += f.fcl
+    y.ingresos += f.ingresos - f.intercompania_ingresos; y.mrr += f.mrr; y.fcl -= f.fco - f.fcl
     y.aportaciones_socios += f.aportaciones_socios; y.capital_contable += f.capital_contable; y.utilidad_neta += f.utilidad_neta
     porMes.set(f.mes, y)
   }

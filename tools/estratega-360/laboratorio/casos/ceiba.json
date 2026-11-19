@@ -113,19 +113,19 @@
    "id": "H",
    "nombre": "Ceiba Holding, S.A.P.I. de C.V.",
    "tipo": "holding",
-   "rol": "Tenedora: capital de socios, gobierno, politica de dividendos y bolsa de opciones",
+   "rol": "Tenedora: capital de socios, gobierno, política de dividendos y bolsa de opciones",
    "responsabilidad": "Limitada al pago de sus acciones (LGSM art. 87). No opera ni contrata personal.",
    "figura": "sapi",
    "iva": "traslada"
   },
   {
    "id": "FAB",
-   "nombre": "Ceiba Fabrica, S.A. de C.V.",
+   "nombre": "Ceiba Fábrica, S.A. de C.V.",
    "tipo": "opco",
    "padre": "H",
    "pct": 0.999,
-   "rol": "Desarrolla y opera las herramientas; duena de la propiedad intelectual; licencia a verticales",
-   "responsabilidad": "Responde por SLA tecnico, seguridad y datos personales (LFPDPPP). Contrata desarrollo y soporte.",
+   "rol": "Desarrolla y opera las herramientas; dueña de la propiedad intelectual; licencia a verticales",
+   "responsabilidad": "Responde por SLA técnico, seguridad y datos personales (LFPDPPP). Contrata desarrollo y soporte.",
    "figura": "sa",
    "iva": "traslada"
   },
@@ -136,7 +136,7 @@
    "padre": "H",
    "pct": 0.999,
    "rol": "Vende, factura (CFDI) y atiende a clientes de todas las verticales",
-   "responsabilidad": "Responde ante el cliente por el contrato comercial y la facturacion. Contrata ventas e implementacion.",
+   "responsabilidad": "Responde ante el cliente por el contrato comercial y la facturación. Contrata ventas e implementación.",
    "figura": "sa",
    "iva": "traslada"
   },
@@ -145,8 +145,8 @@
    "nombre": "Ceiba Salud",
    "tipo": "vertical",
    "padre": "H",
-   "rol": "Vehiculo de la vertical Salud (unidad de negocio; JV al convertir)",
-   "responsabilidad": "Antes de convertir: unidad de negocio de Comercial. Despues: SAPI propia con su aliado.",
+   "rol": "Vehículo de la vertical Salud (unidad de negocio; JV al convertir)",
+   "responsabilidad": "Antes de convertir: unidad de negocio de Comercial. Después: SAPI propia con su aliado.",
    "figura": "unidad_de_negocio",
    "iva": "traslada"
   },
@@ -155,7 +155,7 @@
    "nombre": "Ceiba Comercio",
    "tipo": "vertical",
    "padre": "H",
-   "rol": "Vehiculo de la vertical Comercio",
+   "rol": "Vehículo de la vertical Comercio",
    "responsabilidad": "Idem",
    "figura": "unidad_de_negocio",
    "iva": "traslada"
@@ -165,7 +165,7 @@
    "nombre": "Ceiba Industria",
    "tipo": "vertical",
    "padre": "H",
-   "rol": "Vehiculo de la vertical Industria y logistica",
+   "rol": "Vehículo de la vertical Industria y logística",
    "responsabilidad": "Idem",
    "figura": "unidad_de_negocio",
    "iva": "traslada"
@@ -216,7 +216,7 @@
   },
   {
    "id": "V3",
-   "nombre": "Industria y logistica",
+   "nombre": "Industria y logística",
    "libro": "grupo",
    "entidad": "V3",
    "aliado": "P07",
@@ -249,7 +249,7 @@
   {
    "id": "N01",
    "segmento": "V1",
-   "nombre": "Clinicas dentales",
+   "nombre": "Clínicas dentales",
    "lanz": "2025-01",
    "activos0": 6,
    "leads0": 45,
@@ -284,7 +284,7 @@
   {
    "id": "N02",
    "segmento": "V1",
-   "nombre": "Consultorios medicos",
+   "nombre": "Consultorios médicos",
    "lanz": "2025-06",
    "activos0": 0,
    "leads0": 60,
@@ -319,7 +319,7 @@
   {
    "id": "N03",
    "segmento": "V1",
-   "nombre": "Laboratorios clinicos",
+   "nombre": "Laboratorios clínicos",
    "lanz": "2027-01",
    "activos0": 0,
    "leads0": 15,
@@ -627,7 +627,7 @@
    "id": "P01",
    "nombre": "Mariana Ruiz",
    "tipo": "socio_interno",
-   "rol": "Direccion general y estrategia",
+   "rol": "Dirección general y estrategia",
    "libro": "grupo",
    "horasMes": 180,
    "tarifa": 140000,
@@ -651,7 +651,7 @@
    "id": "P02",
    "nombre": "Diego Paredes",
    "tipo": "socio_interno",
-   "rol": "Fabrica y tecnologia",
+   "rol": "Fábrica y tecnología",
    "libro": "grupo",
    "horasMes": 180,
    "tarifa": 130000,
@@ -673,9 +673,9 @@
   },
   {
    "id": "P03",
-   "nombre": "Sofia Lara",
+   "nombre": "Sofía Lara",
    "tipo": "socio_interno",
-   "rol": "Comercial y atencion",
+   "rol": "Comercial y atención",
    "libro": "grupo",
    "horasMes": 160,
    "tarifa": 110000,
@@ -697,7 +697,7 @@
   },
   {
    "id": "P04",
-   "nombre": "Andres Mora",
+   "nombre": "Andrés Mora",
    "tipo": "socio_interno",
    "rol": "Finanzas y cumplimiento (parcial)",
    "libro": "grupo",
@@ -723,7 +723,7 @@
    "id": "P05",
    "nombre": "Dra. Elena Vidal",
    "tipo": "aliado_vertical",
-   "rol": "Lider de vertical Salud: validacion clinica, red de 120 clinicas, soporte nivel 2",
+   "rol": "Líder de vertical Salud: validación clínica, red de 120 clínicas, soporte nivel 2",
    "libro": "grupo",
    "segmento": "V1",
    "horasMes": 40,
@@ -739,9 +739,9 @@
   },
   {
    "id": "P06",
-   "nombre": "Ramiro Perez",
+   "nombre": "Ramiro Pérez",
    "tipo": "aliado_vertical",
-   "rol": "Lider de vertical Comercio: red de 800 tiendas, distribucion, cobranza en campo",
+   "rol": "Líder de vertical Comercio: red de 800 tiendas, distribución, cobranza en campo",
    "libro": "grupo",
    "segmento": "V2",
    "horasMes": 32,
@@ -759,7 +759,7 @@
    "id": "P07",
    "nombre": "Laura Garza",
    "tipo": "aliado_vertical",
-   "rol": "Lider de vertical Industria: consultora ERP con 45 clientes, implementacion",
+   "rol": "Líder de vertical Industria: consultora ERP con 45 clientes, implementación",
    "libro": "grupo",
    "segmento": "V3",
    "horasMes": 48,
@@ -777,7 +777,7 @@
    "id": "P08",
    "nombre": "Faro Marketing",
    "tipo": "aliado_transversal",
-   "rol": "Atencion: contenido, anuncios y medicion para todas las verticales",
+   "rol": "Atención: contenido, anuncios y medición para todas las verticales",
    "libro": "grupo",
    "horasMes": 120,
    "tarifa": 90000,
@@ -838,7 +838,7 @@
    "riesgo": "alto",
    "prioridad": "crecimiento",
    "dedicacion": "completa",
-   "nota": "Quiere construir el grupo y vender una parte en 8-10 anos"
+   "nota": "Quiere construir el grupo y vender una parte en 8-10 años"
   },
   {
    "id": "P02",
@@ -849,7 +849,7 @@
    "riesgo": "medio",
    "prioridad": "equilibrio",
    "dedicacion": "completa",
-   "nota": "Valora autonomia tecnica y que su codigo previo se reconozca"
+   "nota": "Valora autonomía técnica y que su código previo se reconozca"
   },
   {
    "id": "P03",
@@ -882,7 +882,7 @@
    "riesgo": "medio",
    "prioridad": "equilibrio",
    "dedicacion": "parcial",
-   "nota": "Mantiene su clinica; quiere participacion si la vertical crece"
+   "nota": "Mantiene su clínica; quiere participación si la vertical crece"
   },
   {
    "id": "P06",
@@ -893,7 +893,7 @@
    "riesgo": "alto",
    "prioridad": "crecimiento",
    "dedicacion": "parcial",
-   "nota": "Quiere que sus tiendas aliadas vendan mas, no solo comision"
+   "nota": "Quiere que sus tiendas aliadas vendan más, no solo comisión"
   },
   {
    "id": "P07",
@@ -915,7 +915,7 @@
    "riesgo": "bajo",
    "prioridad": "liquidez",
    "dedicacion": "parcial",
-   "nota": "Agencia: prefiere fee estable mas bono por resultados"
+   "nota": "Agencia: prefiere fee estable más bono por resultados"
   },
   {
    "id": "P09",
@@ -937,7 +937,7 @@
    "riesgo": "bajo",
    "prioridad": "liquidez",
    "dedicacion": "parcial",
-   "nota": "Proveedor: fee mas pequena participacion virtual"
+   "nota": "Proveedor: fee más pequeña participación virtual"
   }
  ],
  "areas": [
@@ -950,7 +950,7 @@
   },
   {
    "id": "producto",
-   "nombre": "Producto y fabrica",
+   "nombre": "Producto y fábrica",
    "base": 160,
    "por100Clientes": 10,
    "por10Nuevos": 0
@@ -964,7 +964,7 @@
   },
   {
    "id": "atencion",
-   "nombre": "Atencion y exito de cliente",
+   "nombre": "Atención y éxito de cliente",
    "base": 40,
    "por100Clientes": 14,
    "por10Nuevos": 4
@@ -1333,7 +1333,7 @@
   "ofertas": [
    {
     "id": "O1",
-    "nombre": "Recepcion con voz",
+    "nombre": "Recepción con voz",
     "tipo": "app",
     "modulos": "agenda, voz local, recordatorios",
     "reuso": 0.78
@@ -1342,28 +1342,28 @@
     "id": "O2",
     "nombre": "Ventas por WhatsApp",
     "tipo": "app",
-    "modulos": "catalogo, pedidos, cobranza",
+    "modulos": "catálogo, pedidos, cobranza",
     "reuso": 0.64
    },
    {
     "id": "O3",
     "nombre": "Tablero con agente",
     "tipo": "herramienta",
-    "modulos": "capa semantica, dbt, alertas",
+    "modulos": "capa semántica, dbt, alertas",
     "reuso": 0.81
    },
    {
     "id": "O4",
-    "nombre": "Buzon fiscal CFDI",
+    "nombre": "Buzón fiscal CFDI",
     "tipo": "herramienta",
-    "modulos": "descarga SAT, conciliacion",
+    "modulos": "descarga SAT, conciliación",
     "reuso": 0.7
    },
    {
     "id": "O5",
     "nombre": "Etiquetado GS1",
     "tipo": "herramienta",
-    "modulos": "GTIN, SSCC, impresion",
+    "modulos": "GTIN, SSCC, impresión",
     "reuso": 0.88
    },
    {
@@ -1375,26 +1375,26 @@
    },
    {
     "id": "O7",
-    "nombre": "Implementacion a medida",
+    "nombre": "Implementación a medida",
     "tipo": "servicio",
-    "modulos": "FDE, integraciones, migracion",
+    "modulos": "FDE, integraciones, migración",
     "reuso": 0.3
    }
   ],
   "vehiculos": [
    {
     "id": "VH1",
-    "nombre": "Suscripcion directa (SaaS)",
+    "nombre": "Suscripción directa (SaaS)",
     "comisionCanal": 0
    },
    {
     "id": "VH2",
-    "nombre": "Marca blanca via aliado vertical",
+    "nombre": "Marca blanca vía aliado vertical",
     "comisionCanal": 0.15
    },
    {
     "id": "VH3",
-    "nombre": "Implementacion + suscripcion (FDE)",
+    "nombre": "Implementación + suscripción (FDE)",
     "comisionCanal": 0
    },
    {
@@ -1406,11 +1406,11 @@
   "canales": [
    {
     "id": "A1",
-    "nombre": "Contenido organico"
+    "nombre": "Contenido orgánico"
    },
    {
     "id": "A2",
-    "nombre": "Anuncios de desempeno"
+    "nombre": "Anuncios de desempeño"
    },
    {
     "id": "A3",
@@ -1418,11 +1418,11 @@
    },
    {
     "id": "A4",
-    "nombre": "Prospeccion WhatsApp y correo"
+    "nombre": "Prospección WhatsApp y correo"
    },
    {
     "id": "A5",
-    "nombre": "Eventos y camaras"
+    "nombre": "Eventos y cámaras"
    }
   ],
   "lineaOferta": [
@@ -1710,31 +1710,31 @@
      "P04",
      "P01"
     ],
-    "porque": "La ronda semilla pone precio de mercado al capital; el tiempo debajo de mercado sigue en 2.0 porque es el riesgo que no se puede comprar. Baja a Andres de 1.37 a la banda."
+    "porque": "La ronda semilla pone precio de mercado al capital; el tiempo debajo de mercado sigue en 2.0 porque es el riesgo que no se puede comprar. Baja a Andrés de 1.37 a la banda."
    },
    {
     "palanca": "Salud: rev share 8% a 5% y JV 20% a 14%",
     "quien": [
      "P05"
     ],
-    "porque": "La vertical Salud convierte primero y es la mas grande: con 40 h al mes, 20% la deja 53% arriba del grupo."
+    "porque": "La vertical Salud convierte primero y es la más grande: con 40 h al mes, 20% la deja 53% arriba del grupo."
    },
    {
-    "palanca": "Industria: rev share 10% a 13%, JV 20% a 35% y 40% del setup por implementacion",
+    "palanca": "Industria: rev share 10% a 13%, JV 20% a 35% y 40% del setup por implementación",
     "quien": [
      "P07"
     ],
     "porque": "Laura implementa (45 000 de setup por cliente) y su vertical convierte tarde; sin esto recibe la mitad de lo que aporta."
    },
    {
-    "palanca": "Faro: 1% sin tope a 0.5% con tope de 25 000 al mes y participacion virtual 0.4%",
+    "palanca": "Faro: 1% sin tope a 0.5% con tope de 25 000 al mes y participación virtual 0.4%",
     "quien": [
      "P08"
     ],
-    "porque": "Un porcentaje de ingresos sin tope para un proveedor crece mas rapido que su trabajo: recibia 1.56 veces el valor de mercado de su tiempo."
+    "porque": "Un porcentaje de ingresos sin tope para un proveedor crece más rápido que su trabajo: recibia 1.56 veces el valor de mercado de su tiempo."
    },
    {
-    "palanca": "Ortiz y Nube: participacion virtual 0.5% a 0.10-0.15%; Nube sin % de ingresos",
+    "palanca": "Ortiz y Nube: participación virtual 0.5% a 0.10-0.15%; Nube sin % de ingresos",
     "quien": [
      "P09",
      "P10"

@@ -37,7 +37,7 @@ export const modalidadEsquema = z.enum([
 export type Modalidad = z.infer<typeof modalidadEsquema>
 
 export const contraparteTipoEsquema = z.enum([
-  'cliente', 'aseguradora', 'paciente', 'parte', 'proveedor', 'empleado', 'banco', 'sat', 'intercompania', 'inversionista', 'medios',
+  'cliente', 'aseguradora', 'paciente', 'parte', 'especialista', 'franquiciante', 'proveedor', 'empleado', 'banco', 'sat', 'intercompania', 'inversionista', 'medios',
 ])
 export type ContraparteTipo = z.infer<typeof contraparteTipoEsquema>
 
