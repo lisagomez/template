@@ -1,14 +1,24 @@
 {
   "name": "@tu-scope/oraculo-empresarial",
-  "version": "1.4.0",
-  "description": "Oráculo Empresarial (Turno 25): CLI y servidor MCP por stdio que ingieren la carpeta de una empresa (CFDI XML, CSV, JSON, Markdown, PDF con texto) en una base SQL elástica y responden con un motor determinista, con cita. Con `atender`, las etiquetas de Gmail con acción dejan un reporte local por correo (el triage de Soporte SAP sobre la huella técnica de un dump). SQLite local (node:sqlite) por defecto; Cloudflare D1/R2 solo si se configura. Sin dependencias.",
+  "version": "1.5.0",
+  "description": "Oráculo Empresarial (Turno 25): CLI y servidor MCP por stdio que ingieren la carpeta de una empresa (CFDI XML, CSV, JSON, Markdown, PDF con texto) en una base SQL elástica y responden con un motor determinista, con cita. Con `atender`, las etiquetas de Gmail con acción dejan un reporte local por correo (el triage de Soporte SAP sobre la huella técnica de un dump). SQLite local (node:sqlite) por defecto; Cloudflare D1/R2 solo si se configura. Con respaldo verificado de sus datos, la configuración MCP para Claude, Codex y Gemini, y una distribución autocontenida para la empresa (npm run empaqueta:oraculo en la raíz). Sin dependencias.",
   "type": "module",
   "license": "UNLICENSED",
   "private": true,
-  "bin": { "oraculo": "./src/cli.ts" },
-  "files": ["src", "demo-empresa", "README.md", "conectar-google.sh"],
+  "bin": {
+    "oraculo": "./src/cli.ts"
+  },
+  "files": [
+    "src",
+    "demo-empresa",
+    "README.md",
+    "CAMBIOS.md",
+    "conectar-google.sh"
+  ],
   "sideEffects": false,
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "prueba": "node --test pruebas/*.ts",
     "ingestar": "node ./src/cli.ts ingestar",
@@ -19,6 +29,10 @@
     "reglas": "node ./src/cli.ts reglas",
     "mcp": "node ./src/cli.ts mcp",
     "demo": "node ./src/cli.ts ingestar ./demo-empresa && node ./src/cli.ts radiografia",
-    "generar-sintetico": "node ./src/generar-sintetico.ts"
+    "generar-sintetico": "node ./src/generar-sintetico.ts",
+    "respaldar": "node ./src/cli.ts respaldar",
+    "restaurar": "node ./src/cli.ts restaurar",
+    "conectar": "node ./src/cli.ts conectar",
+    "diagnostico": "node ./src/cli.ts diagnostico"
   }
 }
