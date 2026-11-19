@@ -281,6 +281,7 @@ npm run erp:control  # la prueba de las pruebas del ERP: 6 mutaciones de las mig
 npm run mide:contexto  # cuanto cuesta el contexto base, contra presupuesto declarado
 npm run verifica:privado  # el repo NO es visible sin credenciales (lleva el ERP). Usa red: va en predeploy y en el hook pre-push si se empuja erp/
 npm run vigila:versiones  # deriva de TODO lo pineado (stack + MCP). Usa red: fuera del gate
+npm run actualiza:node    # el Node de ESTA maquina: revisa; con -- --aplica instala la ultima de la linea (firma verificada), corre validate con ella en un worktree y solo en verde la pone (-- --revierte vuelve)
 npm run verifica:routing  # cada clase de tarea con su nivel de modelo y su precio
 npm run vigila:hermes  # deriva del pineo del agente (semanal, fuera del gate: usa red)
 ```

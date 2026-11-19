@@ -82,6 +82,7 @@
     "contenido:video": "node scripts/laboratorio-pymes/video.ts",
     "prueba:historial": "node --test src/features/historial/pruebas/*.ts",
     "vigila:versiones": "node scripts/vigila-versiones.mjs",
+    "actualiza:node": "node scripts/actualiza-node.mjs",
     "vigila:hermes": "node scripts/verifica-hermes.mjs",
     "validate": "node scripts/corre-gates.mjs validate",
     "deploy:build": "docker compose --env-file .env.production build",
