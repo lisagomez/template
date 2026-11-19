@@ -24,6 +24,11 @@
  *   node src/cli.ts buscar "<texto>"                 -> Búsqueda FTS5 directa
  *   node src/cli.ts proponer <accion> <desc> <json>  -> Crea propuesta en El Freno
  *   node src/cli.ts confirmar <id> "<cita>"          -> Confirma propuesta en El Freno
+ *   node src/cli.ts respaldar [carpeta]              -> Respaldo verificado de la base, las copias y la configuración
+ *   node src/cli.ts restaurar <respaldo> [--forzar]  -> Lo restaura y comprueba los conteos (con datos, --forzar)
+ *   node src/cli.ts respaldos [carpeta]              -> Los respaldos que hay, del más nuevo al más viejo
+ *   node src/cli.ts conectar [cliente]               -> La configuración MCP para Claude, Codex o Gemini (solo la imprime)
+ *   node src/cli.ts diagnostico                      -> Qué tiene y qué le falta a esta máquina
  */
 import { AlmacenSqliteLocal } from './almacen/sqlite-local.ts';
 import { ingestarCarpetaEmpresa } from './ingesta/ingestar-carpeta.ts';
@@ -34,6 +39,11 @@ import { conAccion, configurarAccion, configurarCalendario, configurarEtiquetas,
 import { consultarOraculo } from './motores/oraculo.ts';
 import { atender, borrarReportes, casaDe, leerReporte } from './acciones/atender.ts';
 import { ejecutarHerramientaMcp, iniciarServidorMcpStdio } from './mcp.ts';
+import { borrarRespaldos, carpetaDeRespaldos, listarRespaldos, respaldar, restaurar } from './respaldo.ts';
+import { CLIENTES, arranqueDelMcp, esCliente, textoParaConectar } from './conectar.ts';
+import { diagnostico } from './diagnostico.ts';
+import { versionDelOraculo } from './casa.ts';
+import { dirname, resolve } from 'node:path';
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -207,10 +217,53 @@ async function main(): Promise<void> {
     case 'reset': {
       const { tablasBorradas, copiasBorradas } = almacen.vaciarTodo();
       const reportesBorrados = borrarReportes(almacen);
-      const mensaje = 'Base vaciada y compactada, y borradas las copias y los reportes que guardó el Oráculo. La carpeta original de la empresa no se toca.';
-      console.log(JSON.stringify({ ok: true, mensaje, tablasBorradas, copiasBorradas, reportesBorrados }, null, 2));
+      const respaldosBorrados = borrarRespaldos(almacen);
+      const mensaje = 'Base vaciada y compactada, y borradas las copias, los reportes y los respaldos que guardó el Oráculo en su casa. La carpeta original de la empresa no se toca, ni los respaldos copiados a otro sitio.';
+      console.log(JSON.stringify({ ok: true, mensaje, tablasBorradas, copiasBorradas, reportesBorrados, respaldosBorrados }, null, 2));
       return;
     }
+
+    case 'respaldar': {
+      const r = respaldar(almacen, args[1] ? resolve(args[1]) : undefined);
+      console.log(JSON.stringify({ ok: true, ruta: r.ruta, conteos: r.manifiesto.conteos, archivos: r.manifiesto.archivos.length, caducados: r.caducados, fuera: r.manifiesto.fuera }, null, 2));
+      return;
+    }
+
+    case 'restaurar': {
+      const origen = args.slice(1).find((a) => !a.startsWith('--'));
+      if (!origen) {
+        console.error('Uso: node src/cli.ts restaurar <carpeta-del-respaldo> [--forzar]   (los respaldos: node src/cli.ts respaldos)');
+        process.exit(2);
+      }
+      const r = restaurar(almacen, resolve(origen), { forzar: args.includes('--forzar') });
+      console.log(JSON.stringify({ ok: true, verificada: true, ...r }, null, 2));
+      return;
+    }
+
+    case 'respaldos': {
+      const dir = args[1] ? resolve(args[1]) : carpetaDeRespaldos(almacen);
+      console.log(JSON.stringify({ carpeta: dir, respaldos: listarRespaldos(dir) }, null, 2));
+      return;
+    }
+
+    case 'conectar': {
+      const pedido = (args[1] ?? '').toLowerCase();
+      if (pedido && !esCliente(pedido)) {
+        console.error(`Uso: node src/cli.ts conectar [${CLIENTES.join('|')}]   (sin cliente, los cuatro)`);
+        process.exit(2);
+      }
+      process.stdout.write(textoParaConectar(pedido ? [pedido as (typeof CLIENTES)[number]] : CLIENTES, arranqueDelMcp(dirname(almacen.rutaDb))));
+      return;
+    }
+
+    case 'diagnostico':
+      console.log(JSON.stringify(diagnostico(almacen), null, 2));
+      return;
+
+    case 'version':
+    case '--version':
+      console.log(versionDelOraculo());
+      return;
 
     default: {
       console.log(
@@ -231,7 +284,13 @@ async function main(): Promise<void> {
               'sql "<SELECT ...>"': 'Ejecuta una consulta SQL de solo lectura sobre cualquier tabla base o tabla_<csv>',
               'reglas [dominio]': 'Lista las reglas de negocio extraídas de los documentos de la empresa',
               'buscar "<texto>"': 'Búsqueda Full-Text (FTS5) sin acentos en toda la empresa',
-              mcp: 'Inicia el servidor MCP por stdio para Antigravity / Claude Code',
+              'respaldar [carpeta]': 'Respaldo verificado (SHA-256) de la base, las copias y la configuración; sin los reportes; caduca a los 90 días',
+              'restaurar <respaldo> [--forzar]': 'Restaura un respaldo verificado y comprueba los conteos; con datos en la casa pide --forzar y respalda antes',
+              'respaldos [carpeta]': 'Lista los respaldos, del más nuevo al más viejo',
+              'conectar [claude-desktop|claude-code|codex|gemini]': 'Imprime la configuración MCP de ese cliente con las rutas de esta máquina',
+              diagnostico: 'Qué tiene y qué le falta a esta máquina para cada parte del Oráculo',
+              version: 'La versión del Oráculo',
+              mcp: 'Inicia el servidor MCP por stdio (Claude, Codex o Gemini: ver conectar)',
             },
           },
           null,

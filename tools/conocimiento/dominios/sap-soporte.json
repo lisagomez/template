@@ -1,0 +1,65 @@
+{
+  "dominio": {
+    "clave": "sap-soporte",
+    "nombre": "Soporte SAP",
+    "jurisdiccion": "MX",
+    "dimension": "soporte_sap",
+    "cita": "interna",
+    "corte": "2026-11-17",
+    "procedencia": "Experiencia documentada del laboratorio (D-SS-2 y D-SS-3, 2026-10-22): nace con la primera incidencia real que atendió el Oráculo, generalizada por el laboratorio, sin nombres Z, sociedades, usuarios ni otro dato del cliente. Cada regla se anota en CAMBIOS.md, que es donde la firma el laboratorio.",
+    "categorias": [
+      "SAP_DUMP_MESSAGE_TYPE_UNKNOWN"
+    ]
+  },
+  "reglas": [
+    {
+      "clave": "SAP-DUMP-MESSAGE-TYPE-UNKNOWN",
+      "jurisdiccion": "MX",
+      "dimension": "soporte_sap",
+      "titulo": "Dump MESSAGE_TYPE_UNKNOWN: un MESSAGE con SY-MSGTY vacío, a menudo tras una falla de RFC que no llenó SY-MSG*",
+      "texto_resumen": "MESSAGE_TYPE_UNKNOWN sale cuando una instrucción MESSAGE se ejecuta con un tipo que no es A, E, I, S, W ni X, y no se puede atrapar. Una causa vista por el laboratorio: un RFC síncrono (CALL FUNCTION ... DESTINATION) termina en COMMUNICATION_FAILURE o SYSTEM_FAILURE sin la adición MESSAGE, SY-MSG* queda vacío y una clase propia emite el mensaje con esos campos. De fondo, el gateway destino no contestaba (CPI-C 236, CONNECT_TO_REM_GW_PENDING y timeout en dev_rd). Son dos arreglos: la conexión (Basis y redes) y el manejo del error (desarrollo).",
+      "fuente_cita": "Experiencia documentada del experto: diagnóstico del laboratorio sobre un dump real, cruzado con el trace del gateway (CAMBIOS.md, versión 0.3.0)",
+      "fuente_url": "https://github.com/lisagomez/template/blob/main/tools/conocimiento/CAMBIOS.md#030--2026-11-17",
+      "vigente_desde": "2026-11-17",
+      "vigente_hasta": null,
+      "impactos": [
+        {
+          "categoria": "SAP_DUMP_MESSAGE_TYPE_UNKNOWN",
+          "regimen": "ECC",
+          "veredicto_base": "escalar_al_experto",
+          "requisitos": [
+            "Basis y redes: probar la conexión del destino RFC en SM59 desde cada instancia del sistema origen",
+            "Basis y redes: desde el sistema operativo del origen, como <sid>adm, niping -c -H <host_gw_destino> -S 33NN y nslookup <host_gw_destino> (diagnóstico de red con NIPING: SAP Note 500235, número por verificar con usuario S)",
+            "Basis y redes: en el destino, confirmar en SMGW que el gateway está activo y que su IP y su DNS coinciden con lo que resuelve el origen",
+            "Basis y redes: un timeout (y no un «connection refused») apunta a firewall o ACL, ruta, o IP o DNS desactualizados, más que a un gateway apagado; abrir TCP 33NN desde todos los servidores de aplicación del origen hacia el gateway destino",
+            "Desarrollo: en la llamada RFC, EXCEPTIONS communication_failure = 1 MESSAGE lv_msg, system_failure = 2 MESSAGE lv_msg, OTHERS = 3, y devolver lv_msg como mensaje tipo E (SAP Help, CALL FUNCTION DESTINATION)",
+            "Desarrollo: en la clase propia que emite los mensajes, si SY-MSGTY está vacío no ejecutar MESSAGE y registrar un error genérico tipo E",
+            "Desarrollo: si ocurre en una aplicación Web Dynpro (por ejemplo en WDDOINIT), atrapar la excepción y mostrar el mensaje con el message manager, para que el usuario vea «sistema remoto no disponible» en vez del dump",
+            "Desarrollo: antes de transportar, revisar el historial de versiones si el dump marca «Source code changed» en la clase que emite el mensaje",
+            "Verificar: repetir la prueba de SM59, abrir de nuevo la aplicación y revisar ST22 y el trace del gateway (dev_rd)"
+          ],
+          "banderas": [],
+          "parametros": {}
+        },
+        {
+          "categoria": "SAP_DUMP_MESSAGE_TYPE_UNKNOWN",
+          "regimen": "S4HANA",
+          "veredicto_base": "escalar_al_experto",
+          "requisitos": [
+            "Basis y redes: probar la conexión del destino RFC en SM59 desde cada instancia del sistema origen",
+            "Basis y redes: desde el sistema operativo del origen, como <sid>adm, niping -c -H <host_gw_destino> -S 33NN y nslookup <host_gw_destino> (diagnóstico de red con NIPING: SAP Note 500235, número por verificar con usuario S)",
+            "Basis y redes: en el destino, confirmar en SMGW que el gateway está activo y que su IP y su DNS coinciden con lo que resuelve el origen",
+            "Basis y redes: un timeout (y no un «connection refused») apunta a firewall o ACL, ruta, o IP o DNS desactualizados, más que a un gateway apagado; abrir TCP 33NN desde todos los servidores de aplicación del origen hacia el gateway destino",
+            "Desarrollo: en la llamada RFC, EXCEPTIONS communication_failure = 1 MESSAGE lv_msg, system_failure = 2 MESSAGE lv_msg, OTHERS = 3, y devolver lv_msg como mensaje tipo E (SAP Help, CALL FUNCTION DESTINATION)",
+            "Desarrollo: en la clase propia que emite los mensajes, si SY-MSGTY está vacío no ejecutar MESSAGE y registrar un error genérico tipo E",
+            "Desarrollo: si ocurre en una aplicación Web Dynpro (por ejemplo en WDDOINIT), atrapar la excepción y mostrar el mensaje con el message manager, para que el usuario vea «sistema remoto no disponible» en vez del dump",
+            "Desarrollo: antes de transportar, revisar el historial de versiones si el dump marca «Source code changed» en la clase que emite el mensaje",
+            "Verificar: repetir la prueba de SM59, abrir de nuevo la aplicación y revisar ST22 y el trace del gateway (dev_rd)"
+          ],
+          "banderas": [],
+          "parametros": {}
+        }
+      ]
+    }
+  ]
+}

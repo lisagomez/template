@@ -37,7 +37,7 @@ test('el contrato solo reporta lo declarado como pendiente, y nada más', () => 
 test('RF-9: el conteo queda fijado; sembrar o retirar obliga a tocar esta prueba', () => {
   assert.deepEqual(
     { dominios: c.dominios.length, categorias: c.categorias.length, reglas: c.reglas.length },
-    { dominios: 17, categorias: 61, reglas: 99 },
+    { dominios: 18, categorias: 62, reglas: 100 },
   )
 })
 

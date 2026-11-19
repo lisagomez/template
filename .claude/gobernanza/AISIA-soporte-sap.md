@@ -169,6 +169,63 @@
 > redirigida, que es como lo corre un agente, no se muestra *(`prueba-acciones.ts`: «C1 reducido: el resumen de
 > atender enmascara…», ocho sabotajes)*. *Brecha*: un agente que abre el archivo de un reporte, o que finge una
 > terminal, ve los nombres; lo frena una regla (el agente no abre `reportes/`), no el código.
+>
+> **Revisión 17** (2026-11-16, PRP-017): **las capturas de un dump que llega por correo, leídas con OCR en la máquina
+> del laboratorio**. La primera corrida real de la revisión 16 dio «nada técnico legible» en un correo con tres PNG: el
+> ST22 llega muchas veces como captura. Ahora, con las tres variables del motor exportadas, `ss-triage --correo` lee
+> cada PNG, JPEG o WebP del correo, hasta seis, con el Tesseract 5.5.0 de la máquina y el perfil «pantalla» del motor
+> local del extractor (ampliar 3x, binarizar y leer como una columna; elegido midiendo 33 capturas sintéticas). **El
+> OCR es local** (como dice la fila «el OCR es local» del C3) **y aislado** (decisión OCR-2): el motor corre dentro de
+> `bwrap`, sin red, sin ver `$HOME` (salvo, en solo lectura, el Tesseract y `pytesseract`) ni el resto del correo, sin escribir en disco, y muere si muere `ss-triage`; sin
+> `bwrap` no hay OCR, y la imagen se dice (`sin-aislamiento`). Del texto que lee el OCR sale lo mismo que de un texto:
+> la huella técnica de la revisión 15, comprobada dos veces. **Decisión OCR-1**: de una imagen solo sale una
+> transacción del catálogo de la mesa, la leída o la única variante que el OCR confunde con ella (`VAO1` → `VA01`); si
+> dos del catálogo se leen igual (`SCC1`/`SCCL`) o ninguna, no sale y se cuenta, sin decir cuál. Los errores de ABAP,
+> los nombres Z y los mensajes siguen las reglas del texto: **un mensaje, un error o un nombre Z mal leído sale así**
+> (16 en 33 capturas del corpus), y el informe lleva un cuarto aviso que lo dice. Lo que no se lee sigue diciéndose,
+> con motivos nuevos de la lista cerrada (`ocr-fallo`, `ocr-tope`, `pixeles`, `sin-aislamiento`). Medido sobre el
+> corpus sintético (la letra real la mide la primera corrida tras esta firma): sale el 78 % de los códigos que trae una
+> captura, el 63 % con letra monoespaciada; en 2,1 s por correo; y ningún dato sembrado (nombre, correo, RFC, CURP,
+> teléfono, usuario, servidor, instrucción) sale del proceso. No entra ningún tercero nuevo, pero sí más personas de
+> las mismas (las que aparecen en la pantalla), y ningún daño nuevo: cambian «Dato personal», «Solución equivocada» y
+> «P1 sin evidencia leída» en la §4 y el riesgo infirmable del proveedor de modelo en la §5. En el C3, los controles
+> «Archivos maliciosos y abuso» y «Cadena de suministro» ganan las filas del motor. La matriz gana dieciocho filas
+> (quince probadas: siete de la AISIA y ocho del C3; y tres brechas), y la fila «lo no leído» del correo se reescribe.
+> Cada mitigación cita su prueba en
+> `tools/soporte-sap/pruebas/ocr.ts` y `correo.ts`, en `tools/extractor-documental/pruebas/motor-tesseract-pagina.ts`
+> y en `tools/oraculo-empresarial/pruebas/prueba-acciones.ts`; las contrapruebas, 28 sabotajes que tumban cada uno su
+> prueba, están en el PRP-017. **No entra en el producto**, como la revisión 16. Va firmada al pie.
+>
+> **Revisión 18** (2026-11-16, PRP-018): **lo estándar de SAP de una pila de llamadas entra en la huella, y el perfil del
+> OCR se re-mide con capturas que se parecen a la pantalla real**. La primera corrida real de la revisión 17 (fase 7
+> del PRP-017) leyó las tres capturas del correo, pero la huella no dio nada para el triage, y en una de ellas el perfil
+> 1 leyó el 60 % de las palabras de la pila de llamadas. La captura real era una ventana de SAP GUI de 928 × 661 con el
+> árbol de secciones de ST22, la cabecera y la pila de llamadas en una tabla a rayas, y de una pila (medido con una de
+> Web Dynpro inventada) no salía nada estándar. **Decisión HUELLA-1 = 1a**: lo estándar entra en los objetos de la
+> huella por su **forma**, solo en el espacio de nombres de SAP (lo que no empieza por Z ni Y): clases, excepciones e
+> interfaces `CL_…`, `CX_…` e `IF_…` (hasta 30 caracteres, también con un espacio de nombres delante, como
+> `/IWBEP/CL_…`, y ahí la forma no distingue el de SAP del de un cliente) y los programas `SAPL…` y `SAPM…`, después de
+> los errores de ABAP y los nombres propios, hasta el tope de 20. **Decisión HUELLA-2 = 2b**: lo del cliente con esas formas (`ZCL_…`, `YCL_…`, `ZCX_…`,
+> `SAPLZ…`, `SAPMZ…`) no entra. Además, una clase con espacio de nombres (`/IWBEP/CL_…`) deja de salir como
+> transacción y va a los objetos, lo que genera SAP (`/1BCWDY/…`) no sale, y **lo estándar no elige la transacción, el
+> mensaje ni el módulo del triage** (`categoriza`), en la mesa y en el correo. Es una sola copia: la huella de un
+> adjunto de la mesa, que llega al contenedor alojado y a R2, lleva también lo estándar. **El perfil del OCR no cambia**:
+> el PRP-018 dibujó un corpus nuevo de 28 ventanas sintéticas de SAP GUI (tres dumps con su pila, de 930 × 660 a full
+> HD, con el escalado de Windows y la rejilla clara o marcada), lo contrastó con la captura real solo por conteos de
+> palabras (decisión OCR-4: la imagen y su transcripción se quedan en el scratchpad de la sesión, fuera del repo, y se
+> borran al cerrar el PRP), y aplicó una regla escrita antes de medir: de los perfiles a 3 puntos o menos del que más
+> códigos saca en el corpus nuevo, el que menos inventa, con un piso del 80 % de las palabras en la captura real.
+> Los cuatro que quedaban a 3 puntos (todos a 2x) leen de la captura real entre el 61 y el 75 %: ninguno llega, y
+> sigue el perfil 1. Con él, en el corpus nuevo sale el 81 % de los códigos (con lo estándar) y 47 mal leídos en 28
+> capturas (34 de ellos, nombres estándar), y de la pila de la captura real lee, por el motor del extractor, el 61 % de
+> las palabras y, con la huella nueva, 13 de sus 14 códigos (todos estándar), con 4 mal leídos. No entra ningún tercero ni ningún daño nuevo; cambian en la §4 «Dato personal», «Solución equivocada» y
+> la mesa alojada («Lo que escribe el experto, en un tercero»), y la §5. La matriz gana diez filas (ocho probadas: siete
+> de la AISIA y una del C3, la que ata el perfil a su versión; y dos brechas), y la fila del mal leído de la revisión 17
+> se amplía. Cada mitigación cita su prueba en `tools/soporte-sap/pruebas/huella.ts`, `categoriza.ts`, `correo.ts` y
+> `ocr.ts`; las contrapruebas, once sabotajes que tumban cada uno su prueba por el mensaje esperado, están en el PRP-018.
+> La huella y `categoriza` son una sola copia: en el producto, lo estándar tampoco elige la transacción, el mensaje ni el
+> módulo de una incidencia. La lectura de un correo y de sus capturas sigue **sin entrar en el producto**, como en las
+> revisiones 16 y 17. Va firmada al pie.
 
 ## 1. Partes afectadas
 
@@ -307,6 +364,18 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
     `tools/oraculo-empresarial/pruebas/prueba-acciones.ts`: «atender: un reporte por correo etiquetado con solo su
     huella…», «atender: el crudo viaja por carpeta…» y «atender no se fía de ss-triage…»)*. No es el producto operando
     con datos reales: nada llega a la app, a la base, a la sala ni al sandbox.
+  - **Las capturas de un dump** (revisión 17): el OCR lee la pantalla entera, con más personas que un dump en texto. Su
+    texto no sale de `ss-triage`: de la imagen sale solo su huella, confirmada y comprobada como la de un texto, y la
+    prueba siembra en lo que «lee» el motor un nombre, un correo, un RFC, una CURP, un teléfono, el usuario de SAP, el
+    servidor, el mandante y una instrucción, y no sale ninguno *(`correo.ts`: «con el motor, de una captura solo sale su
+    huella confirmada…»)*. La imagen se copia, para el motor, a una carpeta dentro de la del correo, que se borra; el
+    motor no escribe en disco (su `/tmp` es suyo y en memoria) y muere con `ss-triage` *(«si matan a ss-triage, el motor
+    muere con él y no queda nada fuera de la carpeta del correo»)*.
+  - **La pila de una captura** (revisión 18): el corpus de la ventana de SAP GUI siembra el nombre y el correo también
+    dentro de la tabla de la pila. Por el camino entero (`ss-triage --correo` con `bwrap`, el perfil 1 y la huella nueva,
+    sobre las 61 capturas de los dos corpus) no sale nada de lo sembrado y no queda nada en la carpeta del correo
+    *(`tools/soporte-sap/evidencia/capturas.ts --camino`, cifras en el PRP-018; la prueba de la suite sigue siendo «con el
+    motor, de una captura solo sale su huella confirmada…»)*.
 - **Secreto del N3**:
   - Lo que enseña el experto queda **a medida** de la consultora del caso, anonimizado.
   - Al núcleo solo lo sube el superadministrador, **generalizado**. `generaliza` quita los objetos
@@ -348,6 +417,32 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
     fuentes `.invalid`, `ss-triage` no medido, D6), no lleva los pasos ni los parámetros de la solución, y corre en el
     sistema que nombra el correo, en los dos si nombra los dos o ninguno, con su motivo *(`correo.ts`: «el sistema: …»
     y «el triage lee la huella como documento…»)*. Si un reporte llega a un cliente, eso ya es producción: grado y CDC.
+  - **Un código leído de una captura** (revisión 17, decisión OCR-1): el OCR lee `VA01` como `VAO1`, que tiene forma de
+    transacción. De una imagen, una transacción sale solo si el catálogo de la mesa la confirma: la leída o la única
+    variante que el OCR confunde con ella; una ambigua o de fuera del catálogo no sale y se cuenta *(`ocr.ts`: «una
+    transacción leída por OCR sale confirmada por el catálogo…» y «lo que el OCR no distingue en el catálogo no sale…»)*.
+    *Brecha*: un mensaje, un error de ABAP o un nombre Z mal leídos salen así (16 en 33 capturas del corpus); el informe
+    lo dice en su cuarto aviso, y nadie aplica nada (D6).
+  - **Lo estándar de una pila de llamadas** (revisión 18, decisión HUELLA-1 = 1a): las clases, las excepciones y las
+    interfaces de SAP (`CL_…`, `CX_…`, `IF_…`, también con un espacio de nombres delante) y los programas `SAPL…` y
+    `SAPM…` entran en los objetos de la huella, y el triage los lee. **Lo estándar no elige la transacción, el mensaje ni
+    el módulo** (`categoriza`): `CL_WDR_RUNTIME_ERROR`, que tiene la forma del mensaje de BASIS, no cuenta. La matriz sí
+    lo lee, y en los casos sintéticos probados da la misma regla con la pila que sin ella *(`categoriza.ts`: «lo estándar
+    de SAP no elige transacción, mensaje ni módulo…»; `correo.ts`: «lo estándar de una pila entra en la huella y no mueve
+    el triage…»)*. Lo que ya salía no deja de salir: en los objetos va primero el error de ABAP y el nombre propio, y
+    después lo estándar, hasta el tope de 20 *(`huella.ts`: «el orden por rango…»)*. Una clase con espacio de nombres
+    (`/IWBEP/CL_…`) es un objeto, no una transacción que no existe, y lo que genera SAP (`/1BCWDY/…`) no sale ni
+    infla las transacciones sin confirmar de una captura *(`huella.ts`: «una clase con espacio de nombres es un objeto…»;
+    `ocr.ts`: «de una pila leída por OCR…»)*.
+  - **El perfil del OCR, re-medido** (revisión 18): el corpus del PRP-017 era texto de lista a pantalla completa, y la
+    captura real, una ventana con la pila en una tabla. Con un corpus que se le parece (la tabla del PRP-018: el corpus
+    deja `psm 6` y `psm 11` por encima de `psm 4` a 3x, como la real, y no a 2x binarizado), la regla del PRP no eligió
+    otro perfil: los que más códigos sacan leen menos del 80 % de las palabras de la pila real. El perfil queda atado a
+    su versión: cambiar uno de sus valores sin subir la versión del id del motor tumba su prueba *(`ocr.ts`: «el perfil
+    vigente es el publicado con su versión…»)*. *Brecha*: el contraste es con una sola captura real (n = 1) y solo por
+    conteos; y lo estándar mal leído sale así, sin catálogo que lo confirme (`CL_WOR_VIEW` por `CL_WDR_VIEW`,
+    `SAPMFO5A` por `SAPMF05A`): con el perfil 1, 34 de los 47 mal leídos de las 28 capturas del corpus nuevo, y 16 de
+    los 32 de las 33 del primero. El informe lo dice en su cuarto aviso, y nadie aplica nada (D6).
 - **Fatiga del aprobador** (brecha): no la cierra una política. La mitigan el veredicto del
   supervisor y el antes y el después en el mismo mensaje, y que lo aprobado y lo ejecutado tengan la
   misma huella. Como el producto no aplica en un SAP real (D6), su daño directo es al simulador; llevar lo
@@ -433,9 +528,14 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
 - **P1 sin evidencia leída**: un P1 o un P2 con evidencia sin leer, entera o en parte y por cualquier
   causa, pasa a una persona en el momento, y se dice. Un PDF que infla más que su tope por documento (H-22) es una de
   esas causas: no se lee, no va al motor y queda como adjunto sin extracción.
-  En el correo de un dump (revisión 16) no hay prioridad que proteger, pero lo no leído también se dice: una imagen,
-  un PDF escaneado, un `.xls` o un archivo de más de 10 MB van al informe con su tipo y su motivo, y una huella vacía es
-  «nada técnico legible», nunca «sin solución» *(`correo.ts`: «lo que no se lee se dice…»)*.
+  En el correo de un dump (revisión 16) no hay prioridad que proteger, pero lo no leído también se dice: un PDF
+  escaneado, un `.xls` o un archivo de más de 10 MB van al informe con su tipo y su motivo, y una huella vacía es
+  «nada técnico legible», nunca «sin solución» *(`correo.ts`: «lo que no se lee se dice…»)*. Una captura se lee con el
+  motor (revisión 17), y si no, se dice por qué: sin motor o en GIF, TIFF o BMP (`imagen-sin-ocr`), sin `bwrap`
+  (`sin-aislamiento`), más de seis (`ocr-tope`), sobre el tope de píxeles (`pixeles`), o si el motor falla o se agota
+  su tiempo (`ocr-fallo`) *(`ocr.ts`: «con el puerto, cada imagen dice su motivo…»; `correo.ts`: «lo que no se lee por
+  OCR se dice con su motivo…»)*. Una captura leída a medias no se presenta como completa: el informe lleva un cuarto
+  aviso, el OCR puede perder o confundir caracteres.
 - **Restauración**:
   - Export y restauración **por tenant**, con el export firmado.
   - Se verifican el tenant de cada fila y las huellas, la suya y la de cada otra consultora, **antes
@@ -555,6 +655,20 @@ Lo que hace el código hoy. Cada punto tiene sus filas en la matriz.
     Un error real que no está en la lista no sale. La mesa y el correo usan **una sola copia** del filtro y del
     catálogo de transacciones *(`tools/soporte-sap/pruebas/huella.ts`: «la mesa lee y comprueba con la copia de la
     herramienta…» y «B2: los errores de ABAP de la lista cerrada pasan por su nombre exacto…»)*.
+  - **Lo estándar de SAP de una pila** (revisión 18, decisión HUELLA-1 = 1a): la huella de un adjunto lleva también, por
+    su forma y solo en el espacio de nombres de SAP, las clases, las excepciones y las interfaces (`CL_…`, `CX_…`, `IF_…`,
+    hasta 30 caracteres, también con un espacio de nombres delante) y los programas `SAPL…` y `SAPM…`. Llega al contenedor
+    y a R2 como el resto de la huella. Lo del cliente con esas formas (`ZCL_…`, `YCL_…`, `ZCX_…`, `SAPLZ…`, `SAPMZ…`)
+    **no entra** (decisión HUELLA-2 = 2b), y un error de ABAP con esa forma (`CX_SY_…`) sigue siendo error. Es la misma
+    copia para la mesa y el correo *(`tools/soporte-sap/pruebas/huella.ts`: «lo estándar de SAP de una pila entra en
+    objetos por su forma…», con la mesa leyendo un adjunto y su servidor aceptándolo)*.
+  - *Brecha* (revisión 18): la forma no sabe si el nombre es de SAP. Un `CL_JUAN_PEREZ` escrito por cualquiera sale, como
+    sale un `ZFI_JUAN_PEREZ`, y la clase local de una vista de Web Dynpro (`CL_V_<vista>_CTR`) lleva el nombre de la
+    vista del cliente. Tampoco distingue un espacio de nombres de SAP (`/IWBEP/`) del de un cliente (`/ACME/`): una clase
+    `/ACME/CL_…` sale como estándar (de un texto ya salía, como transacción; de una captura no salía, porque el catálogo
+    no la confirmaba). Lo acotan que la forma es estrecha (el prefijo de SAP con su guion bajo, hasta 30 caracteres), que
+    el experto ve la huella antes de correr el caso y puede quitar el adjunto, y que en el correo el resumen del agente
+    no muestra los objetos (C1 reducido).
   - El laboratorio vive en memoria y se pierde al dormirse el contenedor. Lo que se guarda (los casos del experto, sus
     pasos, su retroalimentación y su correo) va a R2, en la jurisdicción de Estados Unidos, y solo lo lee la identidad
     del laboratorio. Vence a los 180 días (lo decide el laboratorio al firmar) o cuando el laboratorio lo borra. No tiene
@@ -605,7 +719,7 @@ quedan hoy:
 | Riesgo infirmable | Cómo queda |
 |---|---|
 | El dato personal de los empleados y de las contrapartes | Lo **reducen** los controles probados: anonimizador, cuarentena y el cerrojo de la base, que miran las mismas formas. No son cero fugas: **el producto no sale del laboratorio** sin medir el anonimizador sobre un corpus real (D9). |
-| El dato del cliente en un proveedor de modelo | **No se ofrece** para lo crudo (D7, decidida): solo va a un modelo autohospedado, y la política lo exige en el código. Lo anonimizado o generalizado va a uno externo solo con su decisión C4. Hoy no hay modelo. Del correo de un dump solo sale su huella técnica, comprobada dos veces (revisión 16), a un reporte local; al agente, y por él al proveedor, solo llega el resumen con los nombres del cliente enmascarados (C1 reducido, ver «C1 reducido y D7»). |
+| El dato del cliente en un proveedor de modelo | **No se ofrece** para lo crudo (D7, decidida): solo va a un modelo autohospedado, y la política lo exige en el código. Lo anonimizado o generalizado va a uno externo solo con su decisión C4. Hoy no hay modelo. Del correo de un dump solo sale su huella técnica, comprobada dos veces (revisión 16), a un reporte local; al agente, y por él al proveedor, solo llega el resumen con los nombres del cliente enmascarados (C1 reducido, ver «C1 reducido y D7»). De sus capturas, igual: las lee un OCR local y aislado, sin red, y de ellas solo sale su huella (revisión 17), también con lo estándar de SAP de la pila, que el resumen no muestra (revisión 18). Un motor de OCR externo para las capturas **no se ofrece**, ni con decisión C4. |
 | El aviso de privacidad hacia los empleados del N3 | Es redacción legal pendiente: sin él, **el producto no opera con datos reales**. |
 | El secreto del N3 en el núcleo | A medida por defecto. Al núcleo, generalizado y firmado por el superadministrador, y la base lo exige. |
 | La prioridad de una incidencia de nómina | El piso en la base, sin depender del categorizador, y la prioridad que mide el SLA es la que fijó la base. El triage de un dump que llega por correo **no da prioridad** (revisión 16): dice «no evaluada» y marca el piso de nómina. |
@@ -619,7 +733,7 @@ quedan hoy:
 | El dato de terceros que vive de más, o que vuelve | Los originales vencen por contrato y la base decide qué venció; al salir, lo del cliente se congela y se borra tras la gracia, con su export en la mano; el borrado llega a las copias en 12 meses como máximo. Sin N ni gracia en el contrato **no se borra nada**: el producto no ofrece un borrado que nadie fijó. |
 | Una solución mal aplicada en el SAP de un N3 | **No se ofrece** (D6, decidida): el producto no se conecta a ningún SAP ni guarda sus credenciales. La aplica una persona, fuera del producto, con el control de cambios del N3, y la pantalla y el contrato dicen que el antes y el después son del simulador. |
 | El conocimiento de una consultora usado para otra | A medida por defecto. Al núcleo común, solo generalizado y con el consentimiento vigente de la consultora y del cliente de origen (D1): la base lo exige. |
-| Lo que escribe el experto, en un tercero | Lo **reducen** el filtro antes de llegar y antes de guardarse, lo que se le pide en pantalla, que de un archivo solo salga su huella técnica, leída en su navegador (revisión 15) y con los errores de ABAP por su nombre exacto (revisión 16), y la identidad de Access: solo entran los correos de la lista, y lo guardado solo lo lee el laboratorio y vence. La conversación de la mesa no cambia nada de eso: no tiene modelo, solo habla con la API de la mesa y no guarda nada en el navegador (revisión 14, parte 1). No es cero: un dato sin forma pasa, y queda declarado. |
+| Lo que escribe el experto, en un tercero | Lo **reducen** el filtro antes de llegar y antes de guardarse, lo que se le pide en pantalla, que de un archivo solo salga su huella técnica, leída en su navegador (revisión 15), con los errores de ABAP por su nombre exacto (revisión 16) y con lo estándar de SAP de una pila por su forma, sin lo del cliente con esas formas (revisión 18), y la identidad de Access: solo entran los correos de la lista, y lo guardado solo lo lee el laboratorio y vence. La conversación de la mesa no cambia nada de eso: no tiene modelo, solo habla con la API de la mesa y no guarda nada en el navegador (revisión 14, parte 1). No es cero: un dato sin forma pasa, y queda declarado. |
 | Una hipótesis de un tercero que se vuelve regla | **Se evita**: el candidato va «al experto» siempre, la validación es una propuesta y la regla se firma en `tools/conocimiento` con una fuente citable, que sapstack no es. |
 | Una fuente de la web vieja o secundaria tomada por buena | **Se evita** como la anterior: el candidato va «al experto», validar es una propuesta y una regla se firma con su cita. Además, solo corrobora una fuente que politica-cita admite, y la revisión avisa del Patch Day siguiente sin mover el pin. Que la base lo cubra todo **no** se promete: los huecos quedan declarados por área. |
 | La redacción de SAP o sus términos, pasados por alto | **Se evita**: no se captura lo que el robots.txt o los términos de SAP cierran ni lo que pide S-user; de una SAP Note solo entran el número, el título y el enlace; y el generador se niega si una hipótesis repite ocho palabras de una captura. Lo protegido es la redacción, no los hechos (LFDA, art. 14, fr. I); esto no es asesoría legal. |
@@ -677,3 +791,7 @@ Revisión 14, parte 1 (la mesa dentro de la capa común y su conversación, sin 
 Revisión 15 (los adjuntos del experto, leídos en su navegador, con el C3), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-15
 
 Revisión 16 (el triage de un dump que llega por correo, en local, y los errores de ABAP por su nombre), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-16
+
+Revisión 17 (las capturas de un dump por correo, con OCR local y aislado), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-16
+
+Revisión 18 (lo estándar de SAP de una pila en la huella, y el perfil del OCR re-medido con la ventana de ST22), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-11-16

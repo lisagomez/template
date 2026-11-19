@@ -30,7 +30,9 @@ const REPORTE = /^(?:\d{4}-\d{2}-\d{2}|sin-fecha)-([A-Za-z0-9_][A-Za-z0-9_@.-]*)
 /** Lo que dice el resumen sobre lo que no dice (C1 reducido, PRP-016). */
 export const AVISO_DEL_CLIENTE = 'Los nombres del cliente (Z, Y, /espacio/) van enmascarados en este resumen: el reporte entero se lee con «reporte <id>» en una terminal propia, fuera del agente.';
 
-export interface Atendido { id: string; fecha: string; sistemas: string; modulo: string | null; transaccion: string | null; mensaje: string | null; caso: string; noLeidos: string; reporte: string }
+export interface Atendido { id: string; fecha: string; sistemas: string; modulo: string | null; transaccion: string | null; mensaje: string | null; caso: string; noLeidos: string; ocr: string; reporte: string }
+/** La versión del reporte: la 2 (PRP-017) suma `motorOcr` y `ocrSinConfirmar` cuando hubo motor de OCR. Las 1 se leen igual. */
+export const VERSION_DEL_REPORTE = 2;
 export interface ResumenAtender {
   aviso: string; etiquetas: string[]; atendidos: Atendido[]; saltados: number; fueraDePlazo: number; caducados: number
   fallidos: Array<{ id: string; motivo: string }>; omitidos: Array<{ nombre: string; motivo: string }>; quedan: boolean
@@ -71,6 +73,14 @@ function bajaParaTriage(gog: EjecutaGog, m: MensajeGmail, dir: string): NoLeido[
   return noLeidos;
 }
 
+/** Qué se leyó por OCR, sin nada del correo: el motor, cuántas imágenes y cuántas transacciones no confirmó el catálogo. */
+function ocrDe(r: InformeValido): string {
+  if (r.motorOcr === undefined) return 'apagado: sin TESSERACT_CMD, TESSDATA_PREFIX y LD_LIBRARY_PATH, las imágenes no se leen (README del Oráculo)';
+  if (r.motorOcr === null) return r.noLeidos.some((n) => n.motivo === 'sin-aislamiento') ? 'sin aislamiento: no hay bwrap, y sin él las imágenes no se leen' : 'el motor no arrancó: las imágenes no se leyeron';
+  const leidas = r.partes.filter((p) => p.tipo === 'imagen').length;
+  return `${leidas} imagen(es) leída(s) con ${r.motorOcr}; ${r.ocrSinConfirmar ?? 0} transacción(es) sin confirmar por el catálogo`;
+}
+
 /** Lo que se dice por pantalla de un reporte: sin nada del correo, solo su huella y su caso, y los nombres del cliente enmascarados. */
 function atendidoDe(r: InformeValido & { correo: { id: string; fecha: string } }, ruta: string): Atendido {
   const t = r.triage[0];
@@ -78,7 +88,7 @@ function atendidoDe(r: InformeValido & { correo: { id: string; fecha: string } }
     : [...new Set(r.triage.map((x) => (x.matriz.tipo === 'sin_solucion' ? 'sin caso' : `${x.matriz.regla} (${x.matriz.grado}, caso sintético)`)))].join(' / ');
   return {
     id: r.correo.id, fecha: r.correo.fecha, sistemas: r.sistemas.join('+'), modulo: t?.modulo ?? null, transaccion: enmascaraDelCliente(t?.transaccion ?? null),
-    mensaje: enmascaraDelCliente(t?.mensaje ?? null), caso, noLeidos: r.noLeidos.map((n) => `${n.tipo}: ${n.motivo}`).join(', ') || 'nada', reporte: ruta,
+    mensaje: enmascaraDelCliente(t?.mensaje ?? null), caso, noLeidos: r.noLeidos.map((n) => `${n.tipo}: ${n.motivo}`).join(', ') || 'nada', ocr: ocrDe(r), reporte: ruta,
   };
 }
 
@@ -91,7 +101,7 @@ function atenderUno(gog: EjecutaGog, triage: EjecutaTriage, m: MensajeGmail, eti
     let salida: unknown;
     try { salida = JSON.parse(triage(tmp)); } catch (e) { throw e instanceof FalloDelTriage ? e : new FalloDelTriage('La salida de ss-triage no es JSON: no se guarda nada.'); }
     const informe = validaInforme(salida);
-    const reporte = { version: 1, accion, etiqueta, correo: { id: m.id, fecha: fechaDe(m) }, ...informe, noLeidos: [...noBajados, ...informe.noLeidos] };
+    const reporte = { version: VERSION_DEL_REPORTE, accion, etiqueta, correo: { id: m.id, fecha: fechaDe(m) }, ...informe, noLeidos: [...noBajados, ...informe.noLeidos] };
     const ruta = join(dir, `${reporte.correo.fecha}-${m.id}.json`);
     rmSync(ruta, { force: true });
     writeFileSync(ruta, `${JSON.stringify(reporte, null, 2)}\n`, { mode: 0o600 });

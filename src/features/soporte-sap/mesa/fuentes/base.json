@@ -1,8 +1,18 @@
 {
   "_ALTO": "ALTO: ARTEFACTO AUTOGENERADO. Si lo editas, tus cambios se pierden en la próxima extracción y la mesa lo rechaza por su huella. La fuente es src/features/soporte-sap/mesa/fuentes/ (extrae.mjs).",
-  "paquete": "@tu-scope/conocimiento@0.2.0",
+  "paquete": "@tu-scope/conocimiento@0.3.0",
   "dominio": "sap-soporte",
   "versiones": [
+    {
+      "version": "0.3.0",
+      "fecha": "2026-11-17",
+      "firmo": "el laboratorio",
+      "firmadas": 0,
+      "reglas": 100,
+      "dominios": 18,
+      "categoriasSapSoporte": 1,
+      "huella": "sha256:11591ce63916"
+    },
     {
       "version": "0.2.0",
       "fecha": "2026-09-27",

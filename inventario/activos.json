@@ -308,11 +308,11 @@
   },
   {
    "id": "TPL-oraculo-empresarial",
-   "nombre": "Oraculo Empresarial (Turno 25): CLI y servidor MCP por stdio que ingieren la carpeta de una empresa (CFDI, CSV, JSON, Markdown, PDF con texto) en SQLite elastica y responden con un motor determinista con cita; SQL de solo lectura y freno de escrituras; carga por el CLI gog, solo lectura, una carpeta de Drive, los correos de Gmail con las etiquetas elegidas (fuente externa: no crean reglas ni listas 69-B) y un calendario de vencimientos, que cruza con las facturas en PPD; con atender, las etiquetas con accion dejan un reporte local por correo con la huella tecnica y el triage de Soporte SAP; sin registrar como MCP en el repo (1.3.0)",
+   "nombre": "Oraculo Empresarial (Turno 25): CLI y servidor MCP por stdio que ingieren la carpeta de una empresa (CFDI, CSV, JSON, Markdown, PDF con texto) en SQLite elastica y responden con un motor determinista con cita; SQL de solo lectura y freno de escrituras; carga por el CLI gog, solo lectura, una carpeta de Drive, los correos de Gmail con las etiquetas elegidas (fuente externa: no crean reglas ni listas 69-B) y un calendario de vencimientos, que cruza con las facturas en PPD; con atender, las etiquetas con accion dejan un reporte local por correo con la huella tecnica y el triage de Soporte SAP, y sus capturas se leen con OCR local y aislado; respaldo verificado de sus datos y la configuracion MCP para Claude, Codex y Gemini; se entrega a la empresa como distribucion autocontenida (npm run empaqueta:oraculo); sin registrar como MCP en el repo (1.5.0)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
    "ubicacion": "tools/oraculo-empresarial", "responsable": "dep-sw",
    "origen": ["tools/oraculo-empresarial/README.md"],
-   "cubre": ["tools/oraculo-empresarial"]
+   "cubre": ["tools/oraculo-empresarial", "scripts/empaqueta-oraculo.mjs"]
   },
   {
    "id": "TPL-feature-landing-pages",
@@ -436,7 +436,7 @@
    "tipo": "software", "clase": "FABRICA", "estado": "produccion",
    "ubicacion": ".claude/gobernanza", "responsable": "dep-sw",
    "origen": [".claude/specs/001-gobernanza-agentica"],
-   "cubre": [".claude/gobernanza", ".claude/settings.json", ".claude/example.mcp.json", ".claude/presupuesto-contexto.json", ".claude/hooks/log-tool-usage.sh", "docs/ALINEACION-GOBERNANZA-hermes-os-a2a.md", "scripts/verifica-gobernanza.mjs", "scripts/audita-secretos.mjs", "scripts/audita-fugas.mjs", "scripts/sello-validate.mjs", "scripts/prepara-gate.mjs", "scripts/mide-contexto.mjs", "scripts/vigila-versiones.mjs", "scripts/a2a", "scripts/prueba-actualiza-a2a.ts", "scripts/lib", "scripts/verifica-privado.mjs", "scripts/verifica-marca-blanca.mjs", "scripts/hooks"]
+   "cubre": [".claude/gobernanza", ".claude/settings.json", ".claude/example.mcp.json", ".claude/presupuesto-contexto.json", ".claude/hooks/log-tool-usage.sh", "docs/ALINEACION-GOBERNANZA-hermes-os-a2a.md", "scripts/verifica-gobernanza.mjs", "scripts/audita-secretos.mjs", "scripts/audita-fugas.mjs", "scripts/sello-validate.mjs", "scripts/prepara-gate.mjs", "scripts/mide-contexto.mjs", "scripts/vigila-versiones.mjs", "scripts/actualiza-node.mjs", "scripts/a2a", "scripts/prueba-actualiza-a2a.ts", "scripts/lib", "scripts/verifica-privado.mjs", "scripts/verifica-marca-blanca.mjs", "scripts/hooks"]
   },
   {
    "id": "TPL-manifiesto-gates",
@@ -568,7 +568,7 @@
   },
   {
    "id": "TPL-cli-ss-triage",
-   "nombre": "CLI ss-triage de Soporte SAP: categoriza una incidencia y consulta la matriz sobre el grafo; --correo devuelve solo la huella técnica de un correo bajado por el Oráculo y su triage (solo lectura)",
+   "nombre": "CLI ss-triage de Soporte SAP: categoriza una incidencia y consulta la matriz sobre el grafo; --correo devuelve solo la huella técnica de un correo bajado por el Oráculo y su triage, y con el motor lee sus capturas con el Tesseract local dentro de bwrap (solo lectura)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
    "ubicacion": "tools/soporte-sap/clis/ss-triage.mjs", "responsable": "dep-sw", "producto": "soporte-sap", "grado": "no medido",
    "origen": ["tools/soporte-sap/clis/manifiesto.json"],

@@ -50,10 +50,10 @@ if (exigido) {
     const cumple = aMaj > maj || (aMaj === maj && aMin >= min);
     if (!cumple) {
       console.error(rojo(`\n✗ Node ${process.version} no cumple engines "${exigido}".`));
-      console.error('  El gate necesita ejecutar scripts .ts sin loader, y eso llega en 22.18.');
-      console.error(`  Sin esto, ${gris('prueba:contabilidad')} muere con ERR_UNKNOWN_FILE_EXTENSION,`);
-      console.error('  que no dice que el problema sea la version.\n');
-      console.error(`  Arreglo:  nvm install ${maj}   ${gris('(el .nvmrc del repo ya pide ' + maj + ')')}\n`);
+      console.error('  Es la linea que fijan .nvmrc, el CI y la imagen de produccion: un verde con otra');
+      console.error('  no dice nada de lo que corre. (Por debajo de 22.18, ademas, los .ts sin loader');
+      console.error(`  revientan con ERR_UNKNOWN_FILE_EXTENSION en ${gris('prueba:contabilidad')}, que no nombra la version.)\n`);
+      console.error(`  Arreglo:  npm run actualiza:node -- --aplica   ${gris('(o nvm install ' + maj + ': el .nvmrc del repo pide ' + maj + ')')}\n`);
       process.exit(1);
     }
     console.log(`  ${verde('✓')} Node ${process.version} cumple engines "${exigido}"`);
