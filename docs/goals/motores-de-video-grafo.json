@@ -1,0 +1,368 @@
+{
+  "slug": "motores-de-video",
+  "titulo": "Spec 017: prueba comparativa de motores de video para el generador de tomas",
+  "nodos": [
+    {
+      "id": "spec",
+      "label": "Spec 017 registrada en .claude/specs/017-motores-de-video/ (texto idéntico, huella verificada)"
+    },
+    {
+      "id": "plan",
+      "label": "plan.md + tareas.md + PRP-019: GPU y región Secure Cloud, referencia de Workers AI, ejecución de motores, modelo de imagen para los fotogramas, apagado sin esta máquina, C3 y costo estimado por toma"
+    },
+    {
+      "id": "regla",
+      "label": "Regla de decisión RF-33/34/35 sellada con huella ANTES de ver un clip"
+    },
+    {
+      "id": "escenas",
+      "label": "10 escenas sintéticas (descripción, 5 s, declaración RF-2) + las 3 verticales elegidas"
+    },
+    {
+      "id": "banco",
+      "label": "Banco de prueba: un departamento de prueba del trío en modo A2A local (127.0.0.1, tarjetas firmadas), con registro por clip, libro de gasto con tope predictivo, apagado que no depende de esta máquina, sincronización y limpieza, empaquetado ciego, plantilla de evaluación e informe; probado contra proveedores simulados"
+    },
+    {
+      "id": "firma",
+      "label": "Gate 1 firmado por el laboratorio: plan + descripciones de las escenas + autorización de hasta 25 USD + llaves presentes"
+    },
+    {
+      "id": "fotogramas",
+      "label": "Fotogramas clave 1280×720 (10) y 720×1280 (3), hechos con un modelo de imagen de Workers AI alojado por Cloudflare"
+    },
+    {
+      "id": "lista",
+      "label": "Gate 2: la lista completa (descripción + fotograma + declaración) aprobada por escrito (RF-3)"
+    },
+    {
+      "id": "motores",
+      "label": "Motores montados en RunPod Secure Cloud: versiones y SHA-256 de cada archivo de pesos (RF-10)"
+    },
+    {
+      "id": "clips",
+      "label": "Clips de los tres motores + registro por clip (RF-11, RF-13 a RF-19)"
+    },
+    {
+      "id": "local",
+      "label": "Clips sincronizados a esta máquina, cada uno con su SHA-256 igual a la de origen"
+    },
+    {
+      "id": "gasto",
+      "label": "Libro de gasto acumulado (fotogramas, GPU, almacenamiento, referencia), cada costo con su origen; desconocido = null"
+    },
+    {
+      "id": "limpieza",
+      "label": "GPU apagada; pesos y clips borrados de RunPod; gasto final registrado"
+    },
+    {
+      "id": "ciego",
+      "label": "Paquete ciego: sin audio, códigos aleatorios, orden aleatorio; correspondencia sellada fuera de la vista"
+    },
+    {
+      "id": "calificaciones",
+      "label": "Calificaciones del laboratorio (4 criterios 1-5 + «lo publicaría tal cual»)"
+    },
+    {
+      "id": "informe",
+      "label": "Informe RF-36 con la recomendación por regla (o la marca de incompleto)"
+    }
+  ],
+  "aristas": [
+    {
+      "id": "e-planea",
+      "label": "escribir plan, tareas y PRP-019 con el C3 y las elecciones que la spec deja al plan",
+      "tipo": "agente",
+      "from": "spec",
+      "to": "plan"
+    },
+    {
+      "id": "e-sella-regla",
+      "label": "escribir la regla como código y publicar su huella",
+      "tipo": "agente",
+      "from": "spec",
+      "to": "regla"
+    },
+    {
+      "id": "e-escenas",
+      "label": "escribir las escenas sintéticas y elegir las verticales",
+      "tipo": "agente",
+      "from": "spec",
+      "to": "escenas"
+    },
+    {
+      "id": "e-banco",
+      "label": "construir el banco con dry-run por defecto y probarlo contra simulados",
+      "tipo": "agente",
+      "from": "plan",
+      "to": "banco"
+    },
+    {
+      "id": "e-firma-plan",
+      "label": "el laboratorio revisa y firma el plan",
+      "tipo": "manual",
+      "from": "plan",
+      "to": "firma"
+    },
+    {
+      "id": "e-firma-escenas",
+      "label": "el laboratorio revisa las descripciones de las escenas",
+      "tipo": "manual",
+      "from": "escenas",
+      "to": "firma"
+    },
+    {
+      "id": "e-firma-banco",
+      "label": "el laboratorio autoriza el gasto y pasa las llaves por terminal",
+      "tipo": "manual",
+      "from": "banco",
+      "to": "firma"
+    },
+    {
+      "id": "e-fotogramas",
+      "label": "generar los fotogramas en Workers AI a través de AI Gateway, dentro del tope",
+      "tipo": "mixta",
+      "from": "firma",
+      "to": "fotogramas"
+    },
+    {
+      "id": "e-fotogramas-escenas",
+      "label": "cada escena aprobada da la descripción de su fotograma",
+      "tipo": "script",
+      "from": "escenas",
+      "to": "fotogramas"
+    },
+    {
+      "id": "e-aprueba-lista",
+      "label": "el laboratorio aprueba la lista completa por escrito (RF-3)",
+      "tipo": "manual",
+      "from": "fotogramas",
+      "to": "lista"
+    },
+    {
+      "id": "e-gasto-fotogramas",
+      "label": "el costo de los fotogramas abre el libro de gasto",
+      "tipo": "script",
+      "from": "fotogramas",
+      "to": "gasto"
+    },
+    {
+      "id": "e-monta",
+      "label": "rentar la GPU en Secure Cloud, armar el apagado autónomo y montar los dos motores abiertos",
+      "tipo": "mixta",
+      "from": "lista",
+      "to": "motores"
+    },
+    {
+      "id": "e-genera",
+      "label": "generar escena por escena, los tres motores antes de la siguiente (RF-12); la referencia a través de AI Gateway",
+      "tipo": "script",
+      "from": "motores",
+      "to": "clips"
+    },
+    {
+      "id": "e-contabiliza",
+      "label": "sumar el costo cobrado después de cada clip",
+      "tipo": "script",
+      "from": "clips",
+      "to": "gasto"
+    },
+    {
+      "id": "e-sincroniza",
+      "label": "traer cada clip al terminarlo y verificar su SHA-256",
+      "tipo": "script",
+      "from": "clips",
+      "to": "local"
+    },
+    {
+      "id": "e-sincronizado-antes",
+      "label": "no se borra en RunPod lo que no está aquí verificado",
+      "tipo": "script",
+      "from": "local",
+      "to": "limpieza"
+    },
+    {
+      "id": "e-limpia",
+      "label": "apagar y borrar al terminar o al detenerse, solo lo que ya está aquí con su huella",
+      "tipo": "script",
+      "from": "gasto",
+      "to": "limpieza"
+    },
+    {
+      "id": "e-empaqueta",
+      "label": "quitar audio, asignar códigos, barajar por escena, sellar la correspondencia",
+      "tipo": "script",
+      "from": "local",
+      "to": "ciego"
+    },
+    {
+      "id": "e-evalua",
+      "label": "el laboratorio califica a ciegas",
+      "tipo": "manual",
+      "from": "ciego",
+      "to": "calificaciones"
+    },
+    {
+      "id": "e-revela",
+      "label": "revelar solo con todo calificado y aplicar la regla sellada",
+      "tipo": "script",
+      "from": "calificaciones",
+      "to": "informe"
+    },
+    {
+      "id": "e-regla-informe",
+      "label": "la regla que se aplica es la sellada, comprobada por huella",
+      "tipo": "script",
+      "from": "regla",
+      "to": "informe"
+    },
+    {
+      "id": "e-cifras",
+      "label": "costo y tiempo por minuto terminado, fallidos y memoria máxima",
+      "tipo": "script",
+      "from": "gasto",
+      "to": "informe"
+    },
+    {
+      "id": "e-limpieza-informe",
+      "label": "el informe registra la limpieza y el gasto final",
+      "tipo": "script",
+      "from": "limpieza",
+      "to": "informe"
+    }
+  ],
+  "lazos": [
+    {
+      "id": "l-huella-spec",
+      "label": "la spec registrada tiene la misma SHA-256 que la de entrada; verifica:specs en verde",
+      "sobre": "nodo:spec",
+      "estado": "pendiente",
+      "referencia": "sha256:0ad757aef15575f2f4c85e36a9449bf6c762d7127acb85ed3f00ae4350bb1f35 y 154/154 medido el 2026-11-19"
+    },
+    {
+      "id": "l-sinteticas",
+      "label": "cada escena declara que no lleva personas reales, marcas, lugares identificables ni voces de terceros",
+      "sobre": "nodo:escenas",
+      "estado": "pendiente",
+      "referencia": "RF-2: 10/10 declaraciones"
+    },
+    {
+      "id": "l-regla-antes",
+      "label": "la huella de la regla se publica antes del primer clip y es la misma al revelar",
+      "sobre": "nodo:regla",
+      "estado": "pendiente",
+      "referencia": "huella pegada en la sesión del tramo A"
+    },
+    {
+      "id": "l-seco",
+      "label": "sin la bandera explícita de gasto, el banco no llama a RunPod ni a Workers AI; se cazan contra simulados las siembras de tope predictivo, error del proveedor contado como fallido, apagado con el orquestador caído, costo nulo, reintento, tarjeta A2A falsa, ceguera y completitud",
+      "sobre": "nodo:banco",
+      "estado": "pendiente",
+      "referencia": "salida de las pruebas del banco, N/N siembras cazadas"
+    },
+    {
+      "id": "l-a2a",
+      "label": "las tres partes del trío solo en 127.0.0.1; el cliente verifica la firma de cada Agent Card antes de delegar; los secretos TRIO_* no se imprimen; la demora de cada salto A2A se registra aparte de RF-13 y RF-14",
+      "sobre": "nodo:banco",
+      "estado": "pendiente",
+      "referencia": "arranque de los tres procesos y verificación de firmas pegados en la sesión"
+    },
+    {
+      "id": "l-fotogramas",
+      "label": "solo modelos alojados por Cloudflare (@cf/), sin tercero; 1280×720 y 720×1280; cada llamada pasa por AI Gateway y su costo entra al libro de gasto",
+      "sobre": "nodo:fotogramas",
+      "estado": "pendiente",
+      "referencia": "registro de AI Gateway y lo cobrado por Cloudflare"
+    },
+    {
+      "id": "l-aprobacion",
+      "label": "ninguna escena sale hacia un motor sin la lista completa aprobada por escrito; solo salen escenas aprobadas y sus fotogramas (RF-3, RF-38)",
+      "sobre": "arista:e-genera",
+      "estado": "pendiente",
+      "referencia": "aprobación escrita del laboratorio en la sesión (gate 2)"
+    },
+    {
+      "id": "l-perimetro",
+      "label": "solo Secure Cloud; si la GPU solo está en Community Cloud, no se usa y se avisa (RF-39); el mismo tipo de GPU para los dos abiertos (RF-7)",
+      "sobre": "arista:e-monta",
+      "estado": "pendiente",
+      "referencia": "tipo de nube y de GPU leídos de la API de RunPod"
+    },
+    {
+      "id": "l-igualdad",
+      "label": "mismas escenas, fotogramas, duración y resolución para los tres; orden por escena; sin fotograma clave en la referencia se marca (RF-8, RF-9, RF-12)",
+      "sobre": "nodo:clips",
+      "estado": "pendiente",
+      "referencia": "registro por clip"
+    },
+    {
+      "id": "l-validez",
+      "label": "fallido = error, sin salida o duración fuera de ±10 %; un solo reintento con semilla nueva registrada (RF-16, RF-17)",
+      "sobre": "nodo:clips",
+      "estado": "pendiente",
+      "referencia": "duración medida contra 5 s"
+    },
+    {
+      "id": "l-tope",
+      "label": "aviso a 20 USD; parada antes del clip que, según el anterior del mismo motor, pasaría de 25 USD; costo desconocido = null, nunca 0 (RF-15, RF-21, RF-22)",
+      "sobre": "nodo:gasto",
+      "estado": "pendiente",
+      "referencia": "lo cobrado según cada proveedor, no la tarifa inicial"
+    },
+    {
+      "id": "l-origen-costo",
+      "label": "cada costo dice de dónde sale: lo cobrado (RunPod, facturación de Cloudflare) o el registro de AI Gateway; una estimación no es lo cobrado",
+      "sobre": "nodo:gasto",
+      "estado": "pendiente",
+      "referencia": "campo de origen en cada asiento del libro"
+    },
+    {
+      "id": "l-inactividad",
+      "label": "GPU encendida sin clip en curso se apaga a los 10 minutos (RF-23), aunque esta máquina, el orquestador o la conexión se caigan",
+      "sobre": "nodo:motores",
+      "estado": "pendiente",
+      "referencia": "vigilante dentro del pod (preferido); siembra en seco con el orquestador muerto; en la corrida, estado del pod en la API"
+    },
+    {
+      "id": "l-sincronizado",
+      "label": "cada clip tiene su copia aquí, con la misma SHA-256 que en RunPod, antes de borrarlo allá",
+      "sobre": "nodo:local",
+      "estado": "pendiente",
+      "referencia": "huella de origen y de destino por clip en el registro"
+    },
+    {
+      "id": "l-limpio",
+      "label": "la API de RunPod confirma 0 pods y 0 volúmenes de la prueba (RF-24)",
+      "sobre": "nodo:limpieza",
+      "estado": "pendiente",
+      "referencia": "salida de la API tras borrar"
+    },
+    {
+      "id": "l-limpio-24h",
+      "label": "a las 24 horas, una comprobación de solo lectura vuelve a confirmar 0 pods y 0 volúmenes y se borra sola",
+      "sobre": "nodo:limpieza",
+      "estado": "pendiente",
+      "referencia": "su salida, pegada en el tramo D"
+    },
+    {
+      "id": "l-ceguera",
+      "label": "sin audio; el código no deriva del motor; orden aleatorio; la correspondencia no aparece en la sesión: solo su huella (RF-25 a RF-28)",
+      "sobre": "nodo:ciego",
+      "estado": "pendiente",
+      "referencia": "huella de la correspondencia pegada antes de evaluar"
+    },
+    {
+      "id": "l-completitud",
+      "label": "si falta una calificación, no se revela (RF-31); la huella de la correspondencia al revelar es la sellada",
+      "sobre": "arista:e-revela",
+      "estado": "pendiente",
+      "referencia": "N clips × 5 respuestas"
+    },
+    {
+      "id": "l-honesto",
+      "label": "el informe dice evaluador único, escenas no ciegas por marca de agua, fps de cada motor, «no cabe» con su memoria, e incompleto si hubo tope (RF-35)",
+      "sobre": "nodo:informe",
+      "estado": "pendiente",
+      "referencia": "casos límite de la spec"
+    }
+  ]
+}
