@@ -16,6 +16,13 @@ const quiere = (p: string) => parte === 'todo' || parte === p
 const fx = await lee<{ expediente: Expediente; descartados: unknown[] }>('expediente')
 const gc = await lee<{ guion: Guion; rondas: Array<{ ronda: number; codigo: Array<{ regla: string; donde: string; detalle: string }>; critico: Array<{ donde: string; detalle: string; bloquea: boolean }>; aprobado: boolean }> }>('guion')
 
+if (quiere('expediente') && fx && !gc) {
+  const x = fx.expediente
+  console.log(`## Expediente: ${x.fuentes.length} fuentes, ${x.hechos.length} hechos verificados, ${fx.descartados.length} descartados · verificador: ${verificaExpediente(x).length} hallazgos`)
+  for (const f of x.fuentes) console.log(`- ${f.id} · ${f.dominio} · ${f.licencia}`)
+  console.log('\n| hecho | fuente · fragmento literal |\n|---|---|')
+  for (const h of x.hechos.filter((y) => /200[34]|crisis|pérdida|quiebra|Knudstorp/i.test(y.texto)).slice(0, 10)) { const r = h.respaldos[0]!; console.log(`| ${h.id}: ${h.texto} | ${x.fuentes.find((z) => z.id === r.fuente)?.dominio} · «${r.fragmento.slice(0, 120)}» |`) }
+}
 if (quiere('expediente') && fx && gc) {
   const x = fx.expediente, g = gc.guion
   console.log(`## Expediente: ${x.fuentes.length} fuentes, ${x.hechos.length} hechos verificados, ${fx.descartados.length} descartados por el verificador`)
