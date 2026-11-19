@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import conocimiento from '../../conocimiento/dist/index.js'
+import conocimiento, { version as versionConocimiento } from '../../conocimiento/dist/index.js'
 import { determina, lecturaFinal, redacta, reglasDeConocimiento, type Estrategia, type Redactor } from '../dist/estrategia/index.js'
 import { caso } from './_casos.ts'
 
@@ -63,7 +63,8 @@ test('cumplimiento: cada término con clave resuelve a una regla de tools/conoci
   assert.ok(reglas, 'el conocimiento no tiene la forma esperada')
   for (const id of IDS) {
     const k = E[id]!.cumplimiento
-    assert.equal(k.version, '0.2.0')
+    // la versión que trae el template, no un literal: el conocimiento avanza por versiones firmadas
+    assert.equal(k.version, versionConocimiento)
     for (const t of k.terminos) {
       if (t.clave) assert.equal(t.estado, 'con_regla', `${id}: ${t.clave} no existe en conocimiento ${k.version}`)
       else { assert.equal(t.estado, 'por_sembrar'); assert.ok(t.citaPorSembrar) }
