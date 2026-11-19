@@ -24,13 +24,26 @@ Los tres casos del laboratorio (Ceiba 360, una red dental sintética y un taller
 
 ## Requerimientos de infraestructura
 
-- **Runtime**: Node `>=22.18`. El núcleo no importa React, Next, Supabase ni otra herramienta; corre igual en el navegador.
-- **CPU y memoria**: una corrida tarda menos de 50 ms (medido el 2026-11-19 en Node 26: ~3 a ~9 ms); determinar una
-  estrategia, de 0.3 a 8 s según el caso.
-- **Capa semántica** (opcional): `uv` y Python 3.12 con `semantica/requirements.lock` (hashes); DuckDB en un archivo, sin
-  Docker. `node semantica/corre.mjs` la construye y la prueba.
+- **Runtime**: Node `>=22.18` (`engines`). El núcleo no importa React, Next, Supabase ni otra herramienta, y corre igual
+  en el navegador.
+- **Dependencias del sistema**: ninguna para el núcleo. La capa semántica (opcional) pide `uv` y Python 3.12 (dbt Core
+  1.12.5, dbt-duckdb 1.11.1, dbt-metricflow 0.15.0, por `semantica/requirements.lock` con hashes); DuckDB en un archivo,
+  sin Docker.
+- **CPU, GPU y memoria**: sin GPU. Una corrida tarda menos de 50 ms (medido el 2026-11-19 en Node 26: ~3 a ~9 ms por
+  caso); determinar una estrategia, de 0.3 a 8 s según el caso; la capa semántica completa, ~31 s con el entorno ya
+  creado. Memoria no medida aparte.
 - **Servicios externos**: ninguno. Las reglas de cumplimiento entran por un puerto (`reglasDeConocimiento` sobre
-  `@tu-scope/conocimiento` en la versión que fije quien lo use).
+  `@tu-scope/conocimiento`, en la versión que fije quien lo use) y el cerebro de lenguaje, si se cablea, se inyecta
+  (`Redactor`); hoy no hay ninguno cableado.
+- **Variables de entorno**: el núcleo no lee ninguna. `semantica/corre.mjs` y `laboratorio/foto-catalogo.mjs` aceptan
+  `E360_DUCKDB` (ruta del almacén) y `E360_DBT_VENV` (entorno de dbt); ninguna es un secreto.
+- **Almacenamiento**: ninguno en el núcleo: un caso entra como JSON y la corrida sale en memoria. La capa semántica
+  escribe sus semillas en `semantica/semillas/` (ignoradas por git salvo sus huellas) y el almacén DuckDB en
+  `~/.cache/estratega-360-semantica/`.
+- **Salida del perímetro (C4)**: nada sale. El núcleo no hace red; el plan de vida de una parte no sale de su caso. Si se
+  cablea el cerebro de lenguaje, recibe solo la plantilla de una razón y las cifras que el motor ya calculó, y esa
+  decisión es un CDC (`docs/goals/estratega-360-propuestas-cdc.md`). MetricFlow intenta consultar pypi.org al
+  arrancar: `corre.mjs` lo corta.
 
 ## Uso
 
