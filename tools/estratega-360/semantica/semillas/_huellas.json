@@ -10,7 +10,7 @@
    "filas": 34,
    "sha256": "sha256:96999b0ea93ddbc217640579a11f0756683ed7c0a2098761088c04e231f8af9d"
   },
-  "canales_atencion.csv": {
+  "canales_adquisicion.csv": {
    "filas": 12,
    "sha256": "sha256:810a2fe8828498c736111819442f06f8b003f44d158df990479d701c649da4d0"
   },
@@ -60,15 +60,15 @@
   },
   "motor_finanzas_mensual.csv": {
    "filas": 2700,
-   "sha256": "sha256:79f245bbea720096b259cbb886c7858ae23ef098c8457fc75b43b5db950a20e8"
+   "sha256": "sha256:8b027e973d5631f32fca36c9d63a4b73dd38f3ee313a8a3d6c087456fb9bd9f0"
   },
   "motor_lineas_mensual.csv": {
    "filas": 14148,
-   "sha256": "sha256:9bfb303564dafd4fde54d51299ddd1a65652708f5ab33d88db771bac55bdeeb0"
+   "sha256": "sha256:ab766284baf8ccf666adc493cadf4fc2f3f04a1dd069ff81ed5ba906a86fe396"
   },
   "motor_movimientos.csv": {
    "filas": 60882,
-   "sha256": "sha256:0515f52a1d48ab72bfb6ef1a40b36993f09bbd2c7d1911141e00bfa709c33579"
+   "sha256": "sha256:74db0504b3c48f9f25f5dedfda8235f84c40c436d763a829e6b7c2c9de7ec959"
   },
   "motor_pagos_mensual.csv": {
    "filas": 15454,
@@ -88,7 +88,7 @@
   },
   "partes.csv": {
    "filas": 24,
-   "sha256": "sha256:3960661406da12b47eddd5a0993a9a5fe1c2da2af0fc75d399852b5da22d5f39"
+   "sha256": "sha256:c64eb9d8242bc11fc54c8c103a47cb6a73041c6a1961a272c95b937d6e8b77f5"
   },
   "plan_vida.csv": {
    "filas": 22,

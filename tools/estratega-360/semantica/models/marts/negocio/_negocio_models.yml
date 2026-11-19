@@ -12,8 +12,8 @@ models:
         data_tests: [{relationships: {arguments: {to: ref('dim_oferta'), field: oferta_key}}}]
       - name: vehiculo_key
         data_tests: [{relationships: {arguments: {to: ref('dim_vehiculo'), field: vehiculo_key}}}]
-  - name: fct_atencion_mensual
+  - name: fct_adquisicion_mensual
     columns:
-      - {name: atencion_mes_id, data_tests: [unique, not_null]}
+      - {name: adquisicion_mes_id, data_tests: [unique, not_null]}
       - name: canal_key
         data_tests: [{relationships: {arguments: {to: ref('dim_canal'), field: canal_key}}}]

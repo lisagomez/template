@@ -1,6 +1,7 @@
 # Plan 017 — Estratega 360 de marca blanca
 
-> **Estado: PROPUESTA, sin aprobar.** La spec dice que el plan y las tareas definitivos se escriben después de firmarla;
+> **Estado: PROPUESTA, sin aprobar.** La spec se firmó el 2026-11-19; este plan sigue esperando su aprobación (TAR-2).
+> La spec dice que el plan y las tareas definitivos se escriben después de firmarla;
 > `verifica:specs` exige los tres archivos, así que este plan describe lo que construyó el prototipo de laboratorio del
 > goal `docs/goals/estratega-360.md` (2026-11-19) y lo deja para que el laboratorio lo apruebe, lo cambie o lo tire.
 >

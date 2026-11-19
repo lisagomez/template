@@ -1,1 +1,1 @@
-select * from {{ ref('stg_canales_atencion') }}
+select * from {{ ref('stg_canales_adquisicion') }}

@@ -19,7 +19,7 @@ export function capitalTrabajo(M: Mundo, L: EstadoLibro, x: MesLibro): CajaMes {
   const P = politicaT(M, x.real), C = P.calendario, mn = mesNum(x.mes)
   const inventario = x.dInvReg !== null ? L.inventario + x.dInvReg : x.T.inventarioObjetivo
   // se compra a crédito lo consumido más lo que se repone de inventario (compras = consumo + ΔInventario)
-  const base = x.T.costoDirecto + x.T.atencion + x.comisiones + (inventario - L.inventario)
+  const base = x.T.costoDirecto + x.T.adquisicion + x.comisiones + (inventario - L.inventario)
   // la ΔCxP de un cierre incluye las retenciones por enterar: la CxP propia es lo demás
   const cxp = x.dCxpReg !== null ? L.cxpPrev + x.dCxpReg - x.partes.retenciones : base * P.dpo / 30
   let isrPagado = 0, ptuPagada = 0, bonoPagado = 0

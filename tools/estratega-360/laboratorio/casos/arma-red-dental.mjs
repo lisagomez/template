@@ -116,7 +116,7 @@ const caso = {
   intercompania: [...inter('u-zapopan'), ...inter('u-centro'), ...inter('u-norte', '2027-07'), { id: 'u-norte-cuota', concepto: 'cuota_inicial', de: 'u-norte', a: 'hq', base: 'unica', monto: 380000, mes: '2027-06', devengoMeses: 120 }],
   registros: [{
     mes: '2026-10', libro: 'u-zapopan', produccionBruta: 1113828, ajustesContractuales: 247666, castigos: 10394, dCxc: 41500, anticiposRecibidos: 25000, anticiposAplicados: 7000,
-    costos: { laboratorio: 60600, insumos: 43300, atencion: 0 }, dCxp: 12000, dInventario: 6000, isrPagado: 15000, capex: 15000, intereses: 6000, amortizacion: 14000,
+    costos: { laboratorio: 60600, insumos: 43300, adquisicion: 0 }, dCxp: 12000, dInventario: 6000, isrPagado: 15000, capex: 15000, intereses: 6000, amortizacion: 14000,
     nota: 'Cierre de octubre de 2026 de Zapopan: el ejemplo de la fuente (cash-inflow-outflow-formula.md §9). IC 866,162 sale del prototipo dental; lo demás son supuestos ilustrativos de la fuente. La ΔCxP del cierre incluye las retenciones por enterar; los 7,000 aplicados salen del saldo inicial de anticipos de ortodoncia (126,000, aplicado en 18 meses).',
   }],
   nova: {

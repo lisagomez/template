@@ -777,7 +777,7 @@
    "id": "P08",
    "nombre": "Faro Marketing",
    "tipo": "aliado_transversal",
-   "rol": "Atención: contenido, anuncios y medición para todas las verticales",
+   "rol": "Adquisición: contenido, anuncios y medición para todas las verticales",
    "libro": "grupo",
    "horasMes": 120,
    "tarifa": 90000,

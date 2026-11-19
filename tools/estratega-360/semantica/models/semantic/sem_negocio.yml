@@ -19,7 +19,7 @@ semantic_models:
       - {name: produccion_bruta_linea_m, agg: sum, expr: produccion_bruta}
       - {name: ajustes_linea_m, agg: sum, expr: ajustes_contractuales}
       - {name: costo_directo_linea_m, agg: sum, expr: costo_directo}
-      - {name: atencion_linea_m, agg: sum, expr: atencion}
+      - {name: adquisicion_linea_m, agg: sum, expr: adquisicion}
       - {name: comisiones_linea_m, agg: sum, expr: comisiones}
       - {name: contribucion_m, agg: sum, expr: contribucion}
       - {name: nuevos_linea_m, agg: sum, expr: nuevos}
@@ -43,12 +43,12 @@ semantic_models:
     measures:
       - {name: ingresos_oferta_m, agg: sum, expr: ingresos}
 
-  - name: atencion_mensual
-    description: "Clientes nuevos y gasto por canal de atención (A de NOVA)."
-    model: ref('fct_atencion_mensual')
+  - name: adquisicion_mensual
+    description: "Clientes nuevos y gasto por canal de adquisición (A de NOVA)."
+    model: ref('fct_adquisicion_mensual')
     defaults: {agg_time_dimension: fecha_mes}
     entities:
-      - {name: atencion_mes, type: primary, expr: atencion_mes_id}
+      - {name: adquisicion_mes, type: primary, expr: adquisicion_mes_id}
       - {name: canal, type: foreign, expr: canal_key}
       - {name: linea, type: foreign, expr: linea_key}
       - {name: corrida, type: foreign, expr: corrida_id}
@@ -57,4 +57,4 @@ semantic_models:
       - {name: fecha_mes, type: time, type_params: {time_granularity: month}}
     measures:
       - {name: nuevos_canal_m, agg: sum, expr: clientes_nuevos}
-      - {name: gasto_canal_m, agg: sum, expr: gasto_atencion}
+      - {name: gasto_canal_m, agg: sum, expr: gasto_adquisicion}

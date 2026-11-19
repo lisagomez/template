@@ -5,7 +5,7 @@ import type { Caso } from '../caso.js'
 export interface FilaLinea {
   mes: string; libro: string; linea_id: string; segmento_id: string; tipo: 'real' | 'plan'
   nuevos: number; bajas: number; activos: number; ticket: number; mrr: number; setup: number; ingresos: number
-  produccion_bruta: number; ajustes_contractuales: number; costo_directo: number; atencion: number
+  produccion_bruta: number; ajustes_contractuales: number; costo_directo: number; adquisicion: number
   comision_origen: number; comision_cro: number; revshare: number; honorario_setup: number
 }
 
@@ -14,7 +14,7 @@ export interface FilaFinanzas {
   mes: string; libro: string; tipo: 'real' | 'plan'; origen: 'simulado' | 'registrado'; fase: string
   clientes_activos: number; clientes_nuevos: number; clientes_bajas: number; mrr: number; ingreso_setup: number
   produccion_bruta: number; ajustes_contractuales: number; ingresos: number; castigos: number
-  costo_directo: number; costo_atencion: number; atencion: number; comisiones_aliados: number; comision_cro: number
+  costo_directo: number; costo_atencion: number; adquisicion: number; comisiones_aliados: number; comision_cro: number
   retribucion_socios: number; nomina_equipo: number; nomina_adquisicion: number; aliados_transversales: number
   gastos_generales: number; intercompania_cargos: number; intercompania_ingresos: number; gasto_fijo: number; opex: number
   bono_socios: number; ebitda: number; depreciacion: number; intereses: number; uai: number; isr: number; ptu: number

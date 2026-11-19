@@ -24,6 +24,8 @@ for (const f of ['supuestos.js', 'motor.js']) runInNewContext(readFileSync(join(
 const V = g.Motor!, S = g.SUPUESTOS!
 const c = caso('ceiba')
 const fmt = (x: number) => `${(x / 1e6).toFixed(2)} M`
+// columnas que el 0.1.0 nombraba distinto: la A de NOVA es Adquisición (laboratorio, 2026-11-19)
+const NOMBRE_NUEVO: Record<string, string> = { atencion: 'adquisicion' }
 
 test('Ceiba: el motor de marca blanca (modo 0.1.0) reproduce el del 28/10 en las seis corridas', () => {
   const tabla: string[] = []
@@ -32,7 +34,7 @@ test('Ceiba: el motor de marca blanca (modo 0.1.0) reproduce el del 28/10 en las
       const a = V.simula(S, { escenario: esc, ajustes: ajV }), b = simula(c, { escenario: esc, ajustes: ajN, compat010: true })
       assert.equal(b.finanzas.length, a.finanzas.length)
       let peor = 0
-      a.finanzas.forEach((fa, i) => { for (const [k, v] of Object.entries(fa)) if (typeof v === 'number') peor = Math.max(peor, Math.abs(v - Number((b.finanzas[i] as unknown as Fila)[k]))) })
+      a.finanzas.forEach((fa, i) => { for (const [k, v] of Object.entries(fa)) if (typeof v === 'number') peor = Math.max(peor, Math.abs(v - Number((b.finanzas[i] as unknown as Fila)[NOMBRE_NUEVO[k] ?? k]))) })
       assert.ok(peor <= 1, `${t}/${esc}: una fila difiere en ${peor}`)
       const La = V.lecturaParticipantes(a).participantes, Lb = lecturaPartes(b).partes
       La.forEach((p, i) => { assert.ok(Math.abs(p.equilibrio - Lb[i]!.equilibrio) < 1e-6); assert.equal(p.banda, Lb[i]!.banda) })

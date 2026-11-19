@@ -1,7 +1,8 @@
 # Estratega 360 de marca blanca — reporte del goal
 
 > Goal: `docs/goals/estratega-360.md` (2026-11-19). Rama `estratega_360` en su worktree; sin push ni PR. Todo con casos
-> FICTICIOS. Spec 017 en BORRADOR, sin firmar.
+> FICTICIOS. Spec 017 en BORRADOR, sin firmar al cerrar el goal; después entró a `main` (#327) y el laboratorio la firmó el
+> 2026-11-19, con NOVA resuelta: la A es de Adquisición.
 
 ## Qué existe ahora
 
@@ -11,7 +12,7 @@
 - **Tres casos** en `tools/estratega-360/laboratorio/casos/`: Grupo Ceiba 360 (el del paquete, ahora datos), una red dental
   sintética sin marca (de las fórmulas; Zapopan oct-2026 registrado) y un taller de cocinas que el núcleo no conocía.
 - **Capa semántica** `tools/estratega-360/semantica/`: dbt + MetricFlow sobre DuckDB (lock con hashes), 58 modelos, 19
-  modelos semánticos, 96 métricas, 79 pruebas. `node tools/estratega-360/semantica/corre.mjs`.
+  modelos semánticos, 97 métricas, 79 pruebas. `node tools/estratega-360/semantica/corre.mjs`.
 - **Lienzo** `/laboratorio-estratega-360`: entrevista, tres relojes, propuestas lado a lado, estructura, tablero con agente
   y cumplimiento. Enchufe registrado; producto `estratega-360` (manifiesto y composición); inventario.
 - **Spec 017** (`.claude/specs/017-estratega-360/`): 43 RF en EARS, C4 en la spec, C3 en el plan; plan y tareas como
@@ -72,8 +73,10 @@
 
 ## Hallazgos para el laboratorio (fuera de este goal)
 
-- **NOVA**: el paquete del laboratorio dice Nicho, Oferta, Vehículo y **Atención**; el spec de growth-nova (sin commitear
-  en la carpeta principal) interpretó **Adquisición**. Aquí se usó la del paquete. Falta decidir cuál manda en el template.
+- **NOVA** (resuelto el 2026-11-19): el paquete decía Nicho, Oferta, Vehículo y **Atención**; el spec de growth-nova
+  interpretó **Adquisición**, y el laboratorio decidió **Adquisición**. El motor (`adquisicion`), la capa semántica
+  (`gasto_adquisicion`, `canales_adquisicion`) y la spec ya lo dicen; «atención» queda solo para la atención clínica
+  (costo de atención) y la de servicio al cliente.
 - **MetricFlow consulta pypi.org en cada invocación** (dbt-metricflow 0.15) y `MF_DISABLE_UPDATE_CHECK` no lo apaga: la
   constante `SIN_TELEMETRIA` de `tools/estudio-dashboards` promete algo que no ocurre. `semantica/corre.mjs` lo corta con un
   proxy muerto y un `TMPDIR` propio. Afecta a las capas semánticas de otras herramientas.

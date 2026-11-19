@@ -88,7 +88,7 @@ export function nichos(c: Caso, sim: Simulacion): Nicho[] {
     const nuevos = rows.reduce((a, f) => a + f.nuevos, 0)
     const ingresos = rows.reduce((a, f) => a + f.ingresos, 0)
     const adq = fin.filter((f) => f.libro === libro).reduce((a, f) => a + f.nomina_adquisicion, 0) * (nuevos / Math.max(1, nuevosLibro.get(libro) ?? 0))
-    const cac = rows.reduce((a, f) => a + f.atencion + f.comision_origen, 0) + adq
+    const cac = rows.reduce((a, f) => a + f.adquisicion + f.comision_origen, 0) + adq
     const activos = rows.reduce((a, f) => a + f.activos, 0) / Math.max(1, rows.length)
     const margen = rows.reduce((a, f) => a + f.ingresos - f.costo_directo - f.revshare - f.comision_cro, 0)
     const margenMensual = l.churn >= 1 ? (nuevos > 0 ? margen / nuevos : 0) : (activos > 0 ? margen / 12 / activos : 0)
