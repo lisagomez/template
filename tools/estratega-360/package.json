@@ -1,0 +1,41 @@
+{
+  "name": "@tu-scope/estratega-360",
+  "version": "0.1.0",
+  "description": "Estratega 360 de marca blanca: un motor determinista que mide un negocio en tres relojes (produccion, devengo y caja), calcula la participacion y la retribucion de cada parte, su indice de equilibrio y su plan de vida, y un estratega que determina por caso las modalidades de ingreso, la estructura, los relojes y las palancas. Un caso es configuracion (JSON validado con Zod), no codigo. Nucleo TypeScript sin React, Next ni Supabase; el cerebro de lenguaje y la consulta de reglas se inyectan.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./semantica": {
+      "types": "./dist/semantica/index.d.ts",
+      "import": "./dist/semantica/index.js"
+    },
+    "./estrategia": {
+      "types": "./dist/estrategia/index.d.ts",
+      "import": "./dist/estrategia/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "semantica/requirements.in",
+    "semantica/requirements.lock",
+    "README.md",
+    "METODO.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "preprueba": "npm run build",
+    "prueba": "node --test pruebas/*.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.1"
+  }
+}

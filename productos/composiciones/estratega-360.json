@@ -1,0 +1,43 @@
+{
+  "composicion": 1,
+  "producto": "estratega-360",
+  "marca": {
+    "nombre": "Estratega 360",
+    "asistente": "Estratega",
+    "acento": "#2b47c9",
+    "saludo": "Te ayudo a negociar términos equilibrados entre socios, aliados y la holding. Cada cifra que te muestro sale del modelo y la puedes mover; nada se firma sin tu cita textual y tu clic."
+  },
+  "funciones": [
+    "intencion",
+    "lienzo",
+    "explorador",
+    "panel",
+    "primer-arranque",
+    "ajustes"
+  ],
+  "modulos": [
+    "estratega-360"
+  ],
+  "ranuras": {
+    "panel": "capa"
+  },
+  "memoria": {
+    "duena": "inquilino",
+    "almacen": "servidor"
+  },
+  "modelo": {
+    "clase": null,
+    "estado": "sin-llm"
+  },
+  "voz": null,
+  "datosSensibles": true,
+  "resumen": {
+    "conteos": [
+      "partes-en-banda",
+      "dictamenes-pendientes"
+    ],
+    "enlaces": [
+      "mesa-de-socios"
+    ]
+  }
+}

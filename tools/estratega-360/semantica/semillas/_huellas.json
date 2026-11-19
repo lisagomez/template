@@ -1,0 +1,122 @@
+{
+ "generado_por": "semantica/genera.mjs",
+ "estratega": true,
+ "archivos": {
+  "areas.csv": {
+   "filas": 12,
+   "sha256": "sha256:3c19126efaf86b1fa8a8f32a98e1d7e9f324a7cacafb09907e75179d976756f0"
+  },
+  "asignaciones.csv": {
+   "filas": 34,
+   "sha256": "sha256:96999b0ea93ddbc217640579a11f0756683ed7c0a2098761088c04e231f8af9d"
+  },
+  "canales_atencion.csv": {
+   "filas": 12,
+   "sha256": "sha256:810a2fe8828498c736111819442f06f8b003f44d158df990479d701c649da4d0"
+  },
+  "casos.csv": {
+   "filas": 3,
+   "sha256": "sha256:664da807e950166f1c81c09a4eb5bdc0cbc5ad0b206c84a04156ae7e8e418797"
+  },
+  "entidades.csv": {
+   "filas": 12,
+   "sha256": "sha256:7cf6255872b66e564d5e8fa53a21dfa6179ddb08c9d167355269e57c87e72cf8"
+  },
+  "intercompania.csv": {
+   "filas": 14,
+   "sha256": "sha256:cf04f5603f1a8a65aa920d7c69b3c78ac6ce5502fd089da01facb0ba3b0a357f"
+  },
+  "libros.csv": {
+   "filas": 6,
+   "sha256": "sha256:dd14fd9eb5295c0f5e3f51dea9ad9ca6428108fb721f9ed70aadfbff42ba8991"
+  },
+  "linea_canal.csv": {
+   "filas": 94,
+   "sha256": "sha256:db36a597fc2057042302fbf2533e99e7b4657532e01cc5c964cdd0218c839acf"
+  },
+  "linea_oferta.csv": {
+   "filas": 55,
+   "sha256": "sha256:64fef60e11e4ce5012137e1da90a4eae3d7f91f9848dfeb275877ae839cbe189"
+  },
+  "lineas.csv": {
+   "filas": 30,
+   "sha256": "sha256:8b9714a1dd1ac1ec646da9bc52ab9655fafa0d8a6e35d479bab87632cd5b32e0"
+  },
+  "monetizaciones.csv": {
+   "filas": 40,
+   "sha256": "sha256:054f85051a293b1b4740e01912fcb837a96dc7de598594e9e4bb506bb485637b"
+  },
+  "motor_cap_table.csv": {
+   "filas": 22,
+   "sha256": "sha256:a22789b46dc8d89ac0d400737b80d6afa68808d7e4635838c55be7282029423e"
+  },
+  "motor_equilibrio.csv": {
+   "filas": 58,
+   "sha256": "sha256:18df4fc252dc61af438415eeaa4cc098843500d1bc4fb4a273f6f7727bf2a129"
+  },
+  "motor_eventos.csv": {
+   "filas": 240,
+   "sha256": "sha256:09f32cf85acd86850a3a50bb1412a3f1c460ad2fe4ab6f0ec9426452530340b2"
+  },
+  "motor_finanzas_mensual.csv": {
+   "filas": 2700,
+   "sha256": "sha256:79f245bbea720096b259cbb886c7858ae23ef098c8457fc75b43b5db950a20e8"
+  },
+  "motor_lineas_mensual.csv": {
+   "filas": 14148,
+   "sha256": "sha256:9bfb303564dafd4fde54d51299ddd1a65652708f5ab33d88db771bac55bdeeb0"
+  },
+  "motor_movimientos.csv": {
+   "filas": 60882,
+   "sha256": "sha256:0515f52a1d48ab72bfb6ef1a40b36993f09bbd2c7d1911141e00bfa709c33579"
+  },
+  "motor_pagos_mensual.csv": {
+   "filas": 15454,
+   "sha256": "sha256:530eac1022afbc215fb060e805d15feeb965d38616a32076fa3c01b2260556da"
+  },
+  "motor_valor_terminal.csv": {
+   "filas": 159,
+   "sha256": "sha256:de5a86857da94651169c2cc74e887a4fdc4360b2dc0a17f1caff47eacfbc6d13"
+  },
+  "ofertas.csv": {
+   "filas": 14,
+   "sha256": "sha256:96b3a2f410da2d5e2f7f1127454f1a4b3929b309a495ea47c8f3f9391a2cfe9c"
+  },
+  "pagadores.csv": {
+   "filas": 7,
+   "sha256": "sha256:f52659b0e7a4598be1be1c46f0d7bc273544fc04da8d29698d326a642d147e7e"
+  },
+  "partes.csv": {
+   "filas": 24,
+   "sha256": "sha256:3960661406da12b47eddd5a0993a9a5fe1c2da2af0fc75d399852b5da22d5f39"
+  },
+  "plan_vida.csv": {
+   "filas": 22,
+   "sha256": "sha256:b329f5dba660c4974e0900a25bbbc8b233bdd4081ec3674862e8f4d775a4fa86"
+  },
+  "politica.csv": {
+   "filas": 81,
+   "sha256": "sha256:c0bda87a6f00deb20b1c01c1b31183cf58e05b49dc70e2e66f32f756f1f506cd"
+  },
+  "razones_propuesta.csv": {
+   "filas": 24,
+   "sha256": "sha256:75194d24ad7edcf0bf5142313d5ef63c88844e3b486fb4e6af800e509064e1c3"
+  },
+  "segmentos.csv": {
+   "filas": 9,
+   "sha256": "sha256:90fc61ccea3c3131a481649fc036f4e4370e95fd0a4c8f8cd2261b9b79a7b73e"
+  },
+  "terminos.csv": {
+   "filas": 58,
+   "sha256": "sha256:6d0c30ecf70e51dac1d96efe6e136fa330b95332be9de4ead578a89e37861c25"
+  },
+  "terminos_intercompania.csv": {
+   "filas": 32,
+   "sha256": "sha256:4ecc5f12c7443ed516186525145d43e96854c680b8ddc9f439017ec9381bbacb"
+  },
+  "vehiculos.csv": {
+   "filas": 11,
+   "sha256": "sha256:d0129049f2f75c33d332b24faef6df5ce5468808e194cda7505e68a76a685067"
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "esquema": "estudio.dashboard/1",
+ "titulo": "Tablero ejecutivo en tres relojes",
+ "filtros": { "periodo": { "desde": "2027-01", "hasta": "2031-12" }, "dimensiones": [] },
+ "componentes": [
+  { "id": "devengo", "tipo": "kpis", "metricas": ["ingreso_contratado", "ebitda", "margen_ebitda_pct"] },
+  { "id": "caja", "tipo": "kpis", "metricas": ["cash_inflow", "cash_outflow", "flujo_operativo", "conversion_a_caja"] }
+ ]
+}

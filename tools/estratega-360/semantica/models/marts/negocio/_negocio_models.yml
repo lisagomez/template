@@ -1,0 +1,19 @@
+version: 2
+models:
+  - name: fct_linea_mensual
+    columns:
+      - {name: linea_mes_id, data_tests: [unique, not_null]}
+      - name: linea_key
+        data_tests: [{relationships: {arguments: {to: ref('dim_linea'), field: linea_key}}}]
+  - name: fct_oferta_mensual
+    columns:
+      - {name: oferta_mes_id, data_tests: [unique, not_null]}
+      - name: oferta_key
+        data_tests: [{relationships: {arguments: {to: ref('dim_oferta'), field: oferta_key}}}]
+      - name: vehiculo_key
+        data_tests: [{relationships: {arguments: {to: ref('dim_vehiculo'), field: vehiculo_key}}}]
+  - name: fct_atencion_mensual
+    columns:
+      - {name: atencion_mes_id, data_tests: [unique, not_null]}
+      - name: canal_key
+        data_tests: [{relationships: {arguments: {to: ref('dim_canal'), field: canal_key}}}]

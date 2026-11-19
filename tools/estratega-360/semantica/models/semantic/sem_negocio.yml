@@ -1,0 +1,60 @@
+version: 2
+
+semantic_models:
+  - name: linea_mensual
+    description: "Clientes, ingresos y contribución por línea de ingreso y mes (N de NOVA)."
+    model: ref('fct_linea_mensual')
+    defaults: {agg_time_dimension: fecha_mes}
+    entities:
+      - {name: linea_mes, type: primary, expr: linea_mes_id}
+      - {name: linea, type: foreign, expr: linea_key}
+      - {name: corrida, type: foreign, expr: corrida_id}
+      - {name: caso, type: foreign, expr: caso_id}
+      - {name: libro, type: foreign, expr: libro_key}
+    dimensions:
+      - {name: fecha_mes, type: time, type_params: {time_granularity: month}}
+      - {name: tipo_dato, type: categorical}
+    measures:
+      - {name: ingresos_linea_m, agg: sum, expr: ingresos}
+      - {name: produccion_bruta_linea_m, agg: sum, expr: produccion_bruta}
+      - {name: ajustes_linea_m, agg: sum, expr: ajustes_contractuales}
+      - {name: costo_directo_linea_m, agg: sum, expr: costo_directo}
+      - {name: atencion_linea_m, agg: sum, expr: atencion}
+      - {name: comisiones_linea_m, agg: sum, expr: comisiones}
+      - {name: contribucion_m, agg: sum, expr: contribucion}
+      - {name: nuevos_linea_m, agg: sum, expr: nuevos}
+      - {name: bajas_linea_m, agg: sum, expr: bajas}
+      - {name: activos_linea_m, agg: sum, expr: activos, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+      - {name: mrr_linea_m, agg: sum, expr: mrr, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+
+  - name: oferta_mensual
+    description: "Ingreso por oferta (O de NOVA) y vehículo (V de NOVA)."
+    model: ref('fct_oferta_mensual')
+    defaults: {agg_time_dimension: fecha_mes}
+    entities:
+      - {name: oferta_mes, type: primary, expr: oferta_mes_id}
+      - {name: oferta, type: foreign, expr: oferta_key}
+      - {name: vehiculo, type: foreign, expr: vehiculo_key}
+      - {name: linea, type: foreign, expr: linea_key}
+      - {name: corrida, type: foreign, expr: corrida_id}
+      - {name: caso, type: foreign, expr: caso_id}
+    dimensions:
+      - {name: fecha_mes, type: time, type_params: {time_granularity: month}}
+    measures:
+      - {name: ingresos_oferta_m, agg: sum, expr: ingresos}
+
+  - name: atencion_mensual
+    description: "Clientes nuevos y gasto por canal de atención (A de NOVA)."
+    model: ref('fct_atencion_mensual')
+    defaults: {agg_time_dimension: fecha_mes}
+    entities:
+      - {name: atencion_mes, type: primary, expr: atencion_mes_id}
+      - {name: canal, type: foreign, expr: canal_key}
+      - {name: linea, type: foreign, expr: linea_key}
+      - {name: corrida, type: foreign, expr: corrida_id}
+      - {name: caso, type: foreign, expr: caso_id}
+    dimensions:
+      - {name: fecha_mes, type: time, type_params: {time_granularity: month}}
+    measures:
+      - {name: nuevos_canal_m, agg: sum, expr: clientes_nuevos}
+      - {name: gasto_canal_m, agg: sum, expr: gasto_atencion}

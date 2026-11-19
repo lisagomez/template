@@ -1,0 +1,56 @@
+{
+  "enchufe": 1,
+  "modulo": "estratega-360",
+  "activo": "TPL-feature-estratega-360",
+  "nombre": "Estratega 360 (lienzo de laboratorio: términos entre socios, aliados y holding)",
+  "pantallas": ["/laboratorio-estratega-360"],
+  "ranuras": ["lienzo", "intencion"],
+  "intenciones": [
+    {
+      "id": "estratega-360.entrevista",
+      "queHace": "Abrir la entrevista de una parte: su plan de vida, el ingreso que necesita y su cobertura con la propuesta.",
+      "ejemplos": ["entrevista a un socio", "cuánto necesita ganar cada socio", "plan de vida de un aliado"],
+      "efecto": "lee",
+      "irreversible": false,
+      "pantalla": "/laboratorio-estratega-360"
+    },
+    {
+      "id": "estratega-360.relojes",
+      "queHace": "Abrir el plan financiero en tres relojes: producción, devengo y caja, con el puente de un mes.",
+      "ejemplos": ["cuánto dinero necesitamos", "cuándo llega la caja", "abre el plan financiero"],
+      "efecto": "lee",
+      "irreversible": false,
+      "pantalla": "/laboratorio-estratega-360"
+    },
+    {
+      "id": "estratega-360.propuestas",
+      "queHace": "Mostrar la estrategia que el agente determinó para cada caso, con sus palancas, razones y efecto sobre todas las partes.",
+      "ejemplos": ["qué términos propone el agente", "quién está desequilibrado", "compara dos casos"],
+      "efecto": "lee",
+      "irreversible": false,
+      "pantalla": "/laboratorio-estratega-360"
+    },
+    {
+      "id": "estratega-360.estructura",
+      "queHace": "Abrir la estructura: sociedades, flujos intercompañía y su eliminación al consolidar.",
+      "ejemplos": ["muéstrame la estructura del grupo", "qué se paga entre sociedades", "quién responde por cada sociedad"],
+      "efecto": "lee",
+      "irreversible": false,
+      "pantalla": "/laboratorio-estratega-360"
+    },
+    {
+      "id": "estratega-360.firma",
+      "queHace": "Enviar el term sheet a firma de las partes.",
+      "ejemplos": ["manda el term sheet a firma", "firmemos los términos", "envía la propuesta a los socios para firmar"],
+      "efecto": "escribe",
+      "irreversible": true,
+      "pantalla": "/laboratorio-estratega-360"
+    }
+  ],
+  "freno": [
+    { "accion": "estratega-360.firma", "porque": "compromete a socios y aliados frente a terceros y no tiene vuelta atrás sin otra negociación" }
+  ],
+  "memoria": { "lee": [], "escribe": [] },
+  "sinCapa": "el núcleo tools/estratega-360 calcula sin la capa (motor y estratega deterministas, sin modelo de lenguaje); la capa le pone la ventana, la intención y el freno de la firma. El plan de vida vive en el estado de la página del laboratorio: la memoria por inquilino (RF-3) está pendiente",
+  "sale": []
+}

@@ -1,0 +1,1763 @@
+{
+ "caso": 1,
+ "id": "red-dental",
+ "nombre": "Red dental multiespecialidad (sintética)",
+ "ficticio": true,
+ "moneda": "MXN",
+ "descripcion": "Red dental SINTÉTICA y sin marca, construida desde las fórmulas de ingreso contratado y de flujo de efectivo: un HQ franquiciante y tres unidades con aseguradoras (tabulador y cápita), privados y ortodoncia con anticipo. Personas ficticias, cifras dummy. Zapopan oct-2026 es un mes registrado con el ejemplo de la fuente.",
+ "semilla": 606,
+ "inicio": "2026-10",
+ "corte": "2026-10",
+ "fin": "2031-12",
+ "politica": {
+  "isr": 0.3,
+  "ptu": 0.1,
+  "isrDividendo": 0.1,
+  "reservaPct": 0.05,
+  "reservaTopePct": 0.2,
+  "payout": 0.6,
+  "cajaMinMeses": 2,
+  "dpo": 20,
+  "inflPrecio": 0.04,
+  "inflCostos": 0.045,
+  "tasaDeuda": 0.16,
+  "wacc": 0.18,
+  "cargaSocios": 1.1,
+  "cargaEquipo": 1.35,
+  "comisionOrigenAliado": 0,
+  "comisionCRO": 0,
+  "ventanaComisionMeses": 12,
+  "bonoPctEbitda": 0,
+  "bonoUmbralMargen": 1,
+  "jvUmbralMrr": 0,
+  "jvMesesSostenidos": 1,
+  "jvTramos": [
+   {
+    "mrr": 0,
+    "pct": 0
+   }
+  ],
+  "ventanaRiesgoMeses": 24,
+  "pool": 0.05,
+  "multiplicadores": {
+   "efectivo": 1.5,
+   "ip": 1.5,
+   "tiempo": 2,
+   "red": 1
+  },
+  "banda": {
+   "min": 0.85,
+   "max": 1.15
+  },
+  "calendario": {
+   "pagoIsr": 3,
+   "pagoPtu": 5,
+   "pagoBono": 2,
+   "asamblea": 4,
+   "vidaActivoMeses": 60
+  },
+  "cajaMinOperativa": 150000
+ },
+ "escenarios": {
+  "base": {
+   "crec": 1,
+   "churn": 1,
+   "precio": 1,
+   "conv": 1
+  },
+  "conservador": {
+   "crec": 0.7,
+   "churn": 1.2,
+   "precio": 0.97,
+   "conv": 0.85
+  },
+  "agresivo": {
+   "crec": 1.3,
+   "churn": 0.9,
+   "precio": 1.03,
+   "conv": 1.1
+  }
+ },
+ "fases": [
+  {
+   "id": "F0",
+   "nombre": "Red en operación",
+   "umbralMrr": 0
+  }
+ ],
+ "entidades": [
+  {
+   "id": "HQ",
+   "nombre": "Red Dental HQ, S.A.P.I. de C.V. (ficticia)",
+   "tipo": "franquiciante",
+   "rol": "Franquiciante: marca, protocolos clínicos, plataforma, convenios con aseguradoras y fondo de marketing",
+   "responsabilidad": "Responde por la marca, el manual y la plataforma; no presta servicios clínicos.",
+   "figura": "sapi",
+   "iva": "traslada"
+  },
+  {
+   "id": "U-ZAP",
+   "nombre": "Unidad Zapopan, S.C. (ficticia)",
+   "tipo": "unidad",
+   "padre": "HQ",
+   "rol": "Clínica franquiciada: atiende, factura y cobra; paga regalía, fondo y fee al HQ",
+   "responsabilidad": "Responde ante pacientes y aseguradoras por la atención y su expediente (NOM-004-SSA3); sus especialistas responden por su acto profesional.",
+   "figura": "sc",
+   "iva": "exento"
+  },
+  {
+   "id": "U-CEN",
+   "nombre": "Unidad Centro, S.C. (ficticia)",
+   "tipo": "unidad",
+   "padre": "HQ",
+   "rol": "Clínica franquiciada: atiende, factura y cobra; paga regalía, fondo y fee al HQ",
+   "responsabilidad": "Responde ante pacientes y aseguradoras por la atención y su expediente (NOM-004-SSA3); sus especialistas responden por su acto profesional.",
+   "figura": "sc",
+   "iva": "exento"
+  },
+  {
+   "id": "U-NOR",
+   "nombre": "Unidad Norte, S.C. (ficticia, abre en 2027)",
+   "tipo": "unidad",
+   "padre": "HQ",
+   "rol": "Clínica franquiciada: atiende, factura y cobra; paga regalía, fondo y fee al HQ",
+   "responsabilidad": "Responde ante pacientes y aseguradoras por la atención y su expediente (NOM-004-SSA3); sus especialistas responden por su acto profesional.",
+   "figura": "sc",
+   "iva": "exento"
+  }
+ ],
+ "libros": [
+  {
+   "id": "hq",
+   "nombre": "HQ franquiciante",
+   "entidad": "HQ",
+   "principal": true,
+   "accionistas": [],
+   "reservaLegal": true,
+   "saldosIniciales": {
+    "caja": 800000,
+    "activoFijo": 400000,
+    "ingresoDiferido": 500000,
+    "capitalSocial": 1400000
+   },
+   "salida": {
+    "base": "ebitda12",
+    "multiplo": 6
+   }
+  },
+  {
+   "id": "u-zapopan",
+   "nombre": "Unidad Zapopan",
+   "entidad": "U-ZAP",
+   "principal": false,
+   "accionistas": [
+    {
+     "parte": "F1",
+     "pct": 1
+    }
+   ],
+   "reservaLegal": false,
+   "saldosIniciales": {
+    "caja": 450000,
+    "cxc": 520000,
+    "cxcPagadores": {
+     "aseg-a": 300000,
+     "aseg-b": 150000,
+     "pacientes": 70000
+    },
+    "cxp": 95000,
+    "deuda": 900000,
+    "anticipos": 126000,
+    "inventario": 52000,
+    "activoFijo": 1800000,
+    "intangible": 300000,
+    "capitalSocial": 2800000
+   },
+   "salida": {
+    "base": "ebitda12",
+    "multiplo": 4
+   }
+  },
+  {
+   "id": "u-centro",
+   "nombre": "Unidad Centro",
+   "entidad": "U-CEN",
+   "principal": false,
+   "accionistas": [
+    {
+     "parte": "F2",
+     "pct": 1
+    }
+   ],
+   "reservaLegal": false,
+   "saldosIniciales": {
+    "caja": 380000,
+    "cxc": 410000,
+    "cxcPagadores": {
+     "aseg-a": 240000,
+     "aseg-b": 110000,
+     "pacientes": 60000
+    },
+    "cxp": 80000,
+    "deuda": 700000,
+    "anticipos": 90000,
+    "inventario": 42000,
+    "activoFijo": 1500000,
+    "intangible": 280000,
+    "capitalSocial": 2400000
+   },
+   "salida": {
+    "base": "ebitda12",
+    "multiplo": 4
+   }
+  },
+  {
+   "id": "u-norte",
+   "nombre": "Unidad Norte",
+   "entidad": "U-NOR",
+   "principal": false,
+   "accionistas": [
+    {
+     "parte": "F3",
+     "pct": 1
+    }
+   ],
+   "reservaLegal": false,
+   "saldosIniciales": {},
+   "salida": {
+    "base": "ebitda12",
+    "multiplo": 4
+   },
+   "desde": "2027-05",
+   "cajaMinOperativa": 120000
+  }
+ ],
+ "segmentos": [
+  {
+   "id": "S-ZAP",
+   "nombre": "Zapopan",
+   "libro": "u-zapopan",
+   "entidad": "U-ZAP",
+   "aliado": null
+  },
+  {
+   "id": "S-CEN",
+   "nombre": "Centro",
+   "libro": "u-centro",
+   "entidad": "U-CEN",
+   "aliado": null
+  },
+  {
+   "id": "S-NOR",
+   "nombre": "Norte",
+   "libro": "u-norte",
+   "entidad": "U-NOR",
+   "aliado": null
+  }
+ ],
+ "pagadores": [
+  {
+   "id": "aseg-a",
+   "nombre": "Aseguradora A (convenio con tabulador)",
+   "tipo": "aseguradora",
+   "curva": [
+    0.1,
+    0.45,
+    0.3,
+    0.1,
+    0.05
+   ],
+   "castigoPct": 0.02
+  },
+  {
+   "id": "aseg-b",
+   "nombre": "Aseguradora B (convenio con tabulador)",
+   "tipo": "aseguradora",
+   "curva": [
+    0.05,
+    0.35,
+    0.35,
+    0.15,
+    0.1
+   ],
+   "castigoPct": 0.03
+  },
+  {
+   "id": "cap-emp",
+   "nombre": "Empresa con contrato de cápita (mes vencido)",
+   "tipo": "empresa",
+   "curva": [
+    0,
+    1
+   ],
+   "castigoPct": 0
+  },
+  {
+   "id": "pacientes",
+   "nombre": "Pacientes (copagos y privados)",
+   "tipo": "paciente",
+   "curva": [
+    0.92,
+    0.08
+   ],
+   "castigoPct": 0.005
+  }
+ ],
+ "lineas": [
+  {
+   "id": "zap-ppo-a",
+   "segmento": "S-ZAP",
+   "nombre": "Asegurados del convenio A (tabulador)",
+   "lanz": "2026-10",
+   "activos0": 700,
+   "leads0": 210,
+   "crec": 0.004,
+   "conv": 0.1,
+   "mercado": 5200,
+   "churn": 0.03,
+   "cac": 350,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "visitas",
+     "nombre": "Producción mensual por asegurado activo",
+     "modalidad": "tabulador",
+     "recurrencia": "mensual",
+     "precio": 650,
+     "ajustePct": 0.25,
+     "pagador": "aseg-a",
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.07
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zap-ppo-b",
+   "segmento": "S-ZAP",
+   "nombre": "Asegurados del convenio B (tabulador)",
+   "lanz": "2026-10",
+   "activos0": 400,
+   "leads0": 130,
+   "crec": 0.004,
+   "conv": 0.1,
+   "mercado": 3500,
+   "churn": 0.035,
+   "cac": 350,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "visitas",
+     "nombre": "Producción mensual por asegurado activo",
+     "modalidad": "tabulador",
+     "recurrencia": "mensual",
+     "precio": 600,
+     "ajustePct": 0.3,
+     "pagador": "aseg-b",
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.07
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zap-capita",
+   "segmento": "S-ZAP",
+   "nombre": "Contrato de cápita de una empresa (miembros × PMPM)",
+   "lanz": "2026-10",
+   "activos0": 3000,
+   "leads0": 90,
+   "crec": 0.002,
+   "conv": 1,
+   "mercado": 4200,
+   "churn": 0.02,
+   "cac": 0,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "pmpm",
+     "nombre": "PMPM (se cobra con o sin uso)",
+     "modalidad": "capita",
+     "recurrencia": "mensual",
+     "precio": 45,
+     "pagador": "cap-emp",
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.03
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zap-privado",
+   "segmento": "S-ZAP",
+   "nombre": "Pacientes privados (lista con descuento)",
+   "lanz": "2026-10",
+   "activos0": 350,
+   "leads0": 140,
+   "crec": 0.006,
+   "conv": 0.09,
+   "mercado": 3000,
+   "churn": 0.04,
+   "cac": 420,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "visitas",
+     "nombre": "Producción mensual por paciente activo",
+     "modalidad": "privado",
+     "recurrencia": "mensual",
+     "precio": 700,
+     "descuentoPct": 0.1,
+     "pagador": "pacientes",
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.08
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zap-orto",
+   "segmento": "S-ZAP",
+   "nombre": "Planes de ortodoncia (anticipo y servicio en 18 meses)",
+   "lanz": "2026-10",
+   "activos0": 0,
+   "leads0": 30,
+   "crec": 0.005,
+   "conv": 0.1,
+   "mercado": 2000,
+   "churn": 1,
+   "cac": 900,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "plan",
+     "nombre": "Plan de ortodoncia",
+     "modalidad": "privado",
+     "recurrencia": "unica",
+     "precio": 38000,
+     "pagador": "pacientes",
+     "anticipoPct": 0.4,
+     "devengo": {
+      "tipo": "lineal",
+      "meses": 18
+     },
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cen-ppo-a",
+   "segmento": "S-CEN",
+   "nombre": "Asegurados del convenio A (tabulador)",
+   "lanz": "2026-10",
+   "activos0": 560,
+   "leads0": 168,
+   "crec": 0.004,
+   "conv": 0.1,
+   "mercado": 4160,
+   "churn": 0.03,
+   "cac": 350,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "visitas",
+     "nombre": "Producción mensual por asegurado activo",
+     "modalidad": "tabulador",
+     "recurrencia": "mensual",
+     "precio": 650,
+     "ajustePct": 0.25,
+     "pagador": "aseg-a",
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.07
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cen-ppo-b",
+   "segmento": "S-CEN",
+   "nombre": "Asegurados del convenio B (tabulador)",
+   "lanz": "2026-10",
+   "activos0": 320,
+   "leads0": 104,
+   "crec": 0.004,
+   "conv": 0.1,
+   "mercado": 2800,
+   "churn": 0.035,
+   "cac": 350,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "visitas",
+     "nombre": "Producción mensual por asegurado activo",
+     "modalidad": "tabulador",
+     "recurrencia": "mensual",
+     "precio": 600,
+     "ajustePct": 0.3,
+     "pagador": "aseg-b",
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.07
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cen-capita",
+   "segmento": "S-CEN",
+   "nombre": "Contrato de cápita de una empresa (miembros × PMPM)",
+   "lanz": "2026-10",
+   "activos0": 2400,
+   "leads0": 72,
+   "crec": 0.002,
+   "conv": 1,
+   "mercado": 3360,
+   "churn": 0.02,
+   "cac": 0,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "pmpm",
+     "nombre": "PMPM (se cobra con o sin uso)",
+     "modalidad": "capita",
+     "recurrencia": "mensual",
+     "precio": 45,
+     "pagador": "cap-emp",
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.03
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cen-privado",
+   "segmento": "S-CEN",
+   "nombre": "Pacientes privados (lista con descuento)",
+   "lanz": "2026-10",
+   "activos0": 280,
+   "leads0": 112,
+   "crec": 0.006,
+   "conv": 0.09,
+   "mercado": 2400,
+   "churn": 0.04,
+   "cac": 420,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "visitas",
+     "nombre": "Producción mensual por paciente activo",
+     "modalidad": "privado",
+     "recurrencia": "mensual",
+     "precio": 700,
+     "descuentoPct": 0.1,
+     "pagador": "pacientes",
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.08
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cen-orto",
+   "segmento": "S-CEN",
+   "nombre": "Planes de ortodoncia (anticipo y servicio en 18 meses)",
+   "lanz": "2026-10",
+   "activos0": 0,
+   "leads0": 24,
+   "crec": 0.005,
+   "conv": 0.1,
+   "mercado": 1600,
+   "churn": 1,
+   "cac": 900,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "plan",
+     "nombre": "Plan de ortodoncia",
+     "modalidad": "privado",
+     "recurrencia": "unica",
+     "precio": 38000,
+     "pagador": "pacientes",
+     "anticipoPct": 0.4,
+     "devengo": {
+      "tipo": "lineal",
+      "meses": 18
+     },
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nor-ppo-a",
+   "segmento": "S-NOR",
+   "nombre": "Asegurados del convenio A (tabulador)",
+   "lanz": "2027-07",
+   "activos0": 420,
+   "leads0": 126,
+   "crec": 0.004,
+   "conv": 0.1,
+   "mercado": 3120,
+   "churn": 0.03,
+   "cac": 350,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "visitas",
+     "nombre": "Producción mensual por asegurado activo",
+     "modalidad": "tabulador",
+     "recurrencia": "mensual",
+     "precio": 650,
+     "ajustePct": 0.25,
+     "pagador": "aseg-a",
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.07
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nor-ppo-b",
+   "segmento": "S-NOR",
+   "nombre": "Asegurados del convenio B (tabulador)",
+   "lanz": "2027-07",
+   "activos0": 240,
+   "leads0": 78,
+   "crec": 0.004,
+   "conv": 0.1,
+   "mercado": 2100,
+   "churn": 0.035,
+   "cac": 350,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "visitas",
+     "nombre": "Producción mensual por asegurado activo",
+     "modalidad": "tabulador",
+     "recurrencia": "mensual",
+     "precio": 600,
+     "ajustePct": 0.3,
+     "pagador": "aseg-b",
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.07
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nor-capita",
+   "segmento": "S-NOR",
+   "nombre": "Contrato de cápita de una empresa (miembros × PMPM)",
+   "lanz": "2027-07",
+   "activos0": 1800,
+   "leads0": 54,
+   "crec": 0.002,
+   "conv": 1,
+   "mercado": 2520,
+   "churn": 0.02,
+   "cac": 0,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "pmpm",
+     "nombre": "PMPM (se cobra con o sin uso)",
+     "modalidad": "capita",
+     "recurrencia": "mensual",
+     "precio": 45,
+     "pagador": "cap-emp",
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.03
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nor-privado",
+   "segmento": "S-NOR",
+   "nombre": "Pacientes privados (lista con descuento)",
+   "lanz": "2027-07",
+   "activos0": 210,
+   "leads0": 84,
+   "crec": 0.006,
+   "conv": 0.09,
+   "mercado": 1800,
+   "churn": 0.04,
+   "cac": 420,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "visitas",
+     "nombre": "Producción mensual por paciente activo",
+     "modalidad": "privado",
+     "recurrencia": "mensual",
+     "precio": 700,
+     "descuentoPct": 0.1,
+     "pagador": "pacientes",
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.08
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nor-orto",
+   "segmento": "S-NOR",
+   "nombre": "Planes de ortodoncia (anticipo y servicio en 18 meses)",
+   "lanz": "2027-07",
+   "activos0": 0,
+   "leads0": 18,
+   "crec": 0.005,
+   "conv": 0.1,
+   "mercado": 1200,
+   "churn": 1,
+   "cac": 900,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "plan",
+     "nombre": "Plan de ortodoncia",
+     "modalidad": "privado",
+     "recurrencia": "unica",
+     "precio": 38000,
+     "pagador": "pacientes",
+     "anticipoPct": 0.4,
+     "devengo": {
+      "tipo": "lineal",
+      "meses": 18
+     },
+     "costosExtra": [
+      {
+       "categoria": "insumos",
+       "pct": 0.05,
+       "inventarioDias": 30
+      },
+      {
+       "categoria": "laboratorio",
+       "pct": 0.1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "partes": [
+  {
+   "id": "S1",
+   "nombre": "Dra. Lucía Herrera (ficticia)",
+   "tipo": "socio_interno",
+   "rol": "Dirección clínica de la red: protocolos, calidad y convenios",
+   "libro": "hq",
+   "horasMes": 160,
+   "tarifa": 140000,
+   "efectivo": 1000000,
+   "ip": 1200000,
+   "red": 500000,
+   "arriesgaCapital": true,
+   "retrib": [
+    45000
+   ],
+   "pesoBono": 0.5
+  },
+  {
+   "id": "S2",
+   "nombre": "Ing. Tomás Rivas (ficticio)",
+   "tipo": "socio_interno",
+   "rol": "Operación de la red y plataforma",
+   "libro": "hq",
+   "horasMes": 160,
+   "tarifa": 120000,
+   "efectivo": 400000,
+   "ip": 600000,
+   "red": 0,
+   "arriesgaCapital": true,
+   "retrib": [
+    40000
+   ],
+   "pesoBono": 0.5
+  },
+  {
+   "id": "F1",
+   "nombre": "Dr. Arturo Méndez (ficticio)",
+   "tipo": "franquiciatario",
+   "rol": "Dueño y director de su unidad",
+   "libro": "u-zapopan",
+   "horasMes": 180,
+   "tarifa": 110000,
+   "efectivo": 2800000,
+   "arriesgaCapital": true,
+   "sueldo": 45000
+  },
+  {
+   "id": "F2",
+   "nombre": "Dra. Sara Ibarra (ficticia)",
+   "tipo": "franquiciatario",
+   "rol": "Dueño y director de su unidad",
+   "libro": "u-centro",
+   "horasMes": 180,
+   "tarifa": 110000,
+   "efectivo": 2400000,
+   "arriesgaCapital": true,
+   "sueldo": 45000
+  },
+  {
+   "id": "F3",
+   "nombre": "Dr. Emilio Navarro (ficticio)",
+   "tipo": "franquiciatario",
+   "rol": "Dueño y director de su unidad",
+   "libro": "u-norte",
+   "horasMes": 180,
+   "tarifa": 110000,
+   "efectivo": 3200000,
+   "arriesgaCapital": true,
+   "sueldo": 45000
+  },
+  {
+   "id": "E-ZAP",
+   "nombre": "Especialistas de Zapopan (ficticios)",
+   "tipo": "especialista",
+   "rol": "Especialistas por honorario: ortodoncia, endodoncia, periodoncia, cirugía",
+   "libro": "u-zapopan",
+   "segmento": "S-ZAP",
+   "horasMes": 640,
+   "tarifa": 60000,
+   "arriesgaCapital": false,
+   "honorarioPct": 0.28,
+   "honorarioBase": "cobros_aplicados",
+   "honorarioCategoria": "costo_atencion",
+   "retencionIsrPct": 0.1
+  },
+  {
+   "id": "E-CEN",
+   "nombre": "Especialistas de Centro (ficticios)",
+   "tipo": "especialista",
+   "rol": "Especialistas por honorario: ortodoncia, endodoncia, periodoncia, cirugía",
+   "libro": "u-centro",
+   "segmento": "S-CEN",
+   "horasMes": 520,
+   "tarifa": 60000,
+   "arriesgaCapital": false,
+   "honorarioPct": 0.28,
+   "honorarioBase": "cobros_aplicados",
+   "honorarioCategoria": "costo_atencion",
+   "retencionIsrPct": 0.1
+  },
+  {
+   "id": "E-NOR",
+   "nombre": "Especialistas de Norte (ficticios)",
+   "tipo": "especialista",
+   "rol": "Especialistas por honorario: ortodoncia, endodoncia, periodoncia, cirugía",
+   "libro": "u-norte",
+   "segmento": "S-NOR",
+   "horasMes": 400,
+   "tarifa": 60000,
+   "arriesgaCapital": false,
+   "honorarioPct": 0.28,
+   "honorarioBase": "cobros_aplicados",
+   "honorarioCategoria": "costo_atencion",
+   "retencionIsrPct": 0.1
+  },
+  {
+   "id": "AT1",
+   "nombre": "Despacho contable de la red (ficticio)",
+   "tipo": "aliado_transversal",
+   "rol": "Contabilidad, nómina y fiscal del HQ y las unidades",
+   "libro": "hq",
+   "horasMes": 60,
+   "tarifa": 90000,
+   "arriesgaCapital": false,
+   "fee": 22000,
+   "phantom": 0.003
+  }
+ ],
+ "planVida": [
+  {
+   "id": "S1",
+   "objetivoHoy": 90000,
+   "objetivo3a": 160000,
+   "patrimonio10a": 20000000,
+   "salidaAnios": 10,
+   "riesgo": "medio",
+   "prioridad": "crecimiento",
+   "dedicacion": "completa",
+   "nota": "Quiere 10 unidades y convertir la red en referencia de calidad clínica"
+  },
+  {
+   "id": "S2",
+   "objetivoHoy": 75000,
+   "objetivo3a": 130000,
+   "patrimonio10a": 12000000,
+   "salidaAnios": 8,
+   "riesgo": "medio",
+   "prioridad": "equilibrio",
+   "dedicacion": "completa",
+   "nota": "Construyó la plataforma; quiere que se reconozca como aportación"
+  },
+  {
+   "id": "F1",
+   "objetivoHoy": 110000,
+   "objetivo3a": 150000,
+   "patrimonio10a": 9000000,
+   "salidaAnios": 12,
+   "riesgo": "medio",
+   "prioridad": "liquidez",
+   "dedicacion": "completa",
+   "nota": "Su unidad es su patrimonio; necesita flujo mensual"
+  },
+  {
+   "id": "F2",
+   "objetivoHoy": 95000,
+   "objetivo3a": 130000,
+   "patrimonio10a": 7000000,
+   "salidaAnios": 10,
+   "riesgo": "bajo",
+   "prioridad": "liquidez",
+   "dedicacion": "completa",
+   "nota": "Teme que la regalía suba"
+  },
+  {
+   "id": "F3",
+   "objetivoHoy": 80000,
+   "objetivo3a": 140000,
+   "patrimonio10a": 8000000,
+   "salidaAnios": 10,
+   "riesgo": "alto",
+   "prioridad": "crecimiento",
+   "dedicacion": "completa",
+   "nota": "Invierte todo en abrir Norte"
+  },
+  {
+   "id": "E-ZAP",
+   "objetivoHoy": 220000,
+   "objetivo3a": 260000,
+   "patrimonio10a": 0,
+   "salidaAnios": 5,
+   "riesgo": "bajo",
+   "prioridad": "liquidez",
+   "dedicacion": "parcial",
+   "nota": "Cobran por lo que atienden; quieren agenda llena"
+  },
+  {
+   "id": "AT1",
+   "objetivoHoy": 22000,
+   "objetivo3a": 30000,
+   "patrimonio10a": 0,
+   "salidaAnios": 5,
+   "riesgo": "bajo",
+   "prioridad": "liquidez",
+   "dedicacion": "parcial",
+   "nota": "Fee sin riesgo de capital"
+  }
+ ],
+ "areas": [
+  {
+   "id": "clinica",
+   "nombre": "Calidad clínica y protocolos",
+   "base": 120,
+   "por100Clientes": 1,
+   "por10Nuevos": 0
+  },
+  {
+   "id": "convenios",
+   "nombre": "Convenios y cobranza a aseguradoras",
+   "base": 80,
+   "por100Clientes": 1,
+   "por10Nuevos": 1
+  },
+  {
+   "id": "operacion",
+   "nombre": "Operación de unidades",
+   "base": 160,
+   "por100Clientes": 2,
+   "por10Nuevos": 1
+  }
+ ],
+ "asignaciones": [
+  [
+   "S1",
+   "clinica",
+   100,
+   "A"
+  ],
+  [
+   "S1",
+   "convenios",
+   40,
+   "R"
+  ],
+  [
+   "S2",
+   "operacion",
+   120,
+   "A"
+  ],
+  [
+   "S2",
+   "convenios",
+   30,
+   "C"
+  ],
+  [
+   "F1",
+   "operacion",
+   160,
+   "R"
+  ],
+  [
+   "F2",
+   "operacion",
+   160,
+   "R"
+  ],
+  [
+   "AT1",
+   "convenios",
+   30,
+   "R"
+  ]
+ ],
+ "gastos": [
+  {
+   "id": "hq-nomina",
+   "concepto": "Nómina del HQ (supervisión clínica y soporte)",
+   "libro": "hq",
+   "monto": 55000,
+   "categoria": "nomina"
+  },
+  {
+   "id": "hq-oficina",
+   "concepto": "Oficina y servicios del HQ",
+   "libro": "hq",
+   "monto": 18000,
+   "categoria": "general"
+  },
+  {
+   "id": "hq-plataforma",
+   "concepto": "Plataforma tecnológica de la red",
+   "libro": "hq",
+   "monto": 15000,
+   "categoria": "general"
+  },
+  {
+   "id": "u-zapopan-renta",
+   "concepto": "Renta del local",
+   "libro": "u-zapopan",
+   "entidad": "U-ZAP",
+   "monto": 85000,
+   "categoria": "renta"
+  },
+  {
+   "id": "u-zapopan-nomina",
+   "concepto": "Nómina de recepción, asistentes y coordinación",
+   "libro": "u-zapopan",
+   "entidad": "U-ZAP",
+   "monto": 105000,
+   "categoria": "nomina"
+  },
+  {
+   "id": "u-zapopan-mkt",
+   "concepto": "Marketing local",
+   "libro": "u-zapopan",
+   "entidad": "U-ZAP",
+   "monto": 30000,
+   "categoria": "marketing"
+  },
+  {
+   "id": "u-zapopan-otros",
+   "concepto": "Servicios, mantenimiento menor y otros",
+   "libro": "u-zapopan",
+   "entidad": "U-ZAP",
+   "monto": 35000,
+   "categoria": "otros"
+  },
+  {
+   "id": "u-centro-renta",
+   "concepto": "Renta del local",
+   "libro": "u-centro",
+   "entidad": "U-CEN",
+   "monto": 68000,
+   "categoria": "renta"
+  },
+  {
+   "id": "u-centro-nomina",
+   "concepto": "Nómina de recepción, asistentes y coordinación",
+   "libro": "u-centro",
+   "entidad": "U-CEN",
+   "monto": 84000,
+   "categoria": "nomina"
+  },
+  {
+   "id": "u-centro-mkt",
+   "concepto": "Marketing local",
+   "libro": "u-centro",
+   "entidad": "U-CEN",
+   "monto": 24000,
+   "categoria": "marketing"
+  },
+  {
+   "id": "u-centro-otros",
+   "concepto": "Servicios, mantenimiento menor y otros",
+   "libro": "u-centro",
+   "entidad": "U-CEN",
+   "monto": 28000,
+   "categoria": "otros"
+  },
+  {
+   "id": "u-norte-renta",
+   "concepto": "Renta del local",
+   "libro": "u-norte",
+   "entidad": "U-NOR",
+   "monto": 59500,
+   "categoria": "renta",
+   "desde": "2027-07"
+  },
+  {
+   "id": "u-norte-nomina",
+   "concepto": "Nómina de recepción, asistentes y coordinación",
+   "libro": "u-norte",
+   "entidad": "U-NOR",
+   "monto": 73500,
+   "categoria": "nomina",
+   "desde": "2027-07"
+  },
+  {
+   "id": "u-norte-mkt",
+   "concepto": "Marketing local",
+   "libro": "u-norte",
+   "entidad": "U-NOR",
+   "monto": 21000,
+   "categoria": "marketing",
+   "desde": "2027-07"
+  },
+  {
+   "id": "u-norte-otros",
+   "concepto": "Servicios, mantenimiento menor y otros",
+   "libro": "u-norte",
+   "entidad": "U-NOR",
+   "monto": 24500,
+   "categoria": "otros",
+   "desde": "2027-07"
+  }
+ ],
+ "equipo": [],
+ "capex": [
+  {
+   "mes": "2027-01",
+   "libro": "u-zapopan",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2028-01",
+   "libro": "u-zapopan",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2029-01",
+   "libro": "u-zapopan",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2030-01",
+   "libro": "u-zapopan",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2031-01",
+   "libro": "u-zapopan",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2027-01",
+   "libro": "u-centro",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2028-01",
+   "libro": "u-centro",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2029-01",
+   "libro": "u-centro",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2030-01",
+   "libro": "u-centro",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2031-01",
+   "libro": "u-centro",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2028-01",
+   "libro": "u-norte",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2029-01",
+   "libro": "u-norte",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2030-01",
+   "libro": "u-norte",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2031-01",
+   "libro": "u-norte",
+   "monto": 120000,
+   "concepto": "Mantenimiento de sillones, rayos X y escáner",
+   "mantenimiento": true
+  },
+  {
+   "mes": "2027-06",
+   "libro": "u-norte",
+   "monto": 2200000,
+   "concepto": "Obra, sillones, rayos X y escáner de Norte",
+   "mantenimiento": false
+  }
+ ],
+ "aportaciones": [
+  {
+   "mes": "2027-05",
+   "libro": "u-norte",
+   "parte": "F3",
+   "monto": 3200000
+  }
+ ],
+ "ronda": null,
+ "intercompania": [
+  {
+   "id": "u-zapopan-regalia",
+   "concepto": "regalia",
+   "de": "u-zapopan",
+   "a": "hq",
+   "base": "cobros_aplicados",
+   "pct": 0.06
+  },
+  {
+   "id": "u-zapopan-fondo",
+   "concepto": "fondo_marketing",
+   "de": "u-zapopan",
+   "a": "hq",
+   "base": "cobros_aplicados",
+   "pct": 0.02,
+   "restringido": true
+  },
+  {
+   "id": "u-zapopan-fee",
+   "concepto": "fee_tecnologico",
+   "de": "u-zapopan",
+   "a": "hq",
+   "base": "fijo",
+   "monto": 9500
+  },
+  {
+   "id": "u-centro-regalia",
+   "concepto": "regalia",
+   "de": "u-centro",
+   "a": "hq",
+   "base": "cobros_aplicados",
+   "pct": 0.06
+  },
+  {
+   "id": "u-centro-fondo",
+   "concepto": "fondo_marketing",
+   "de": "u-centro",
+   "a": "hq",
+   "base": "cobros_aplicados",
+   "pct": 0.02,
+   "restringido": true
+  },
+  {
+   "id": "u-centro-fee",
+   "concepto": "fee_tecnologico",
+   "de": "u-centro",
+   "a": "hq",
+   "base": "fijo",
+   "monto": 9500
+  },
+  {
+   "id": "u-norte-regalia",
+   "concepto": "regalia",
+   "de": "u-norte",
+   "a": "hq",
+   "base": "cobros_aplicados",
+   "pct": 0.06,
+   "desde": "2027-07"
+  },
+  {
+   "id": "u-norte-fondo",
+   "concepto": "fondo_marketing",
+   "de": "u-norte",
+   "a": "hq",
+   "base": "cobros_aplicados",
+   "pct": 0.02,
+   "restringido": true,
+   "desde": "2027-07"
+  },
+  {
+   "id": "u-norte-fee",
+   "concepto": "fee_tecnologico",
+   "de": "u-norte",
+   "a": "hq",
+   "base": "fijo",
+   "monto": 9500,
+   "desde": "2027-07"
+  },
+  {
+   "id": "u-norte-cuota",
+   "concepto": "cuota_inicial",
+   "de": "u-norte",
+   "a": "hq",
+   "base": "unica",
+   "monto": 380000,
+   "mes": "2027-06",
+   "devengoMeses": 120
+  }
+ ],
+ "registros": [
+  {
+   "mes": "2026-10",
+   "libro": "u-zapopan",
+   "produccionBruta": 1113828,
+   "ajustesContractuales": 247666,
+   "castigos": 10394,
+   "dCxc": 41500,
+   "anticiposRecibidos": 25000,
+   "anticiposAplicados": 7000,
+   "costos": {
+    "laboratorio": 60600,
+    "insumos": 43300,
+    "atencion": 0
+   },
+   "dCxp": 12000,
+   "dInventario": 6000,
+   "isrPagado": 15000,
+   "capex": 15000,
+   "intereses": 6000,
+   "amortizacion": 14000,
+   "nota": "Cierre de octubre de 2026 de Zapopan: el ejemplo de la fuente (cash-inflow-outflow-formula.md §9). IC 866,162 sale del prototipo dental; lo demás son supuestos ilustrativos de la fuente. La ΔCxP del cierre incluye las retenciones por enterar; los 7,000 aplicados salen del saldo inicial de anticipos de ortodoncia (126,000, aplicado en 18 meses)."
+  }
+ ],
+ "nova": {
+  "ofertas": [
+   {
+    "id": "OD1",
+    "nombre": "Odontología general y preventiva",
+    "tipo": "servicio",
+    "modulos": "limpieza, resinas, revisión",
+    "reuso": 0.9
+   },
+   {
+    "id": "OD2",
+    "nombre": "Ortodoncia",
+    "tipo": "servicio",
+    "modulos": "brackets, alineadores, retención",
+    "reuso": 0.6
+   },
+   {
+    "id": "OD3",
+    "nombre": "Especialidades",
+    "tipo": "servicio",
+    "modulos": "endodoncia, periodoncia, cirugía",
+    "reuso": 0.5
+   }
+  ],
+  "vehiculos": [
+   {
+    "id": "VD1",
+    "nombre": "Convenio con aseguradora (tabulador)",
+    "comisionCanal": 0
+   },
+   {
+    "id": "VD2",
+    "nombre": "Contrato de cápita con empresa",
+    "comisionCanal": 0
+   },
+   {
+    "id": "VD3",
+    "nombre": "Pago directo del paciente",
+    "comisionCanal": 0.02
+   },
+   {
+    "id": "VD4",
+    "nombre": "Plan con anticipo y financiamiento",
+    "comisionCanal": 0.035
+   }
+  ],
+  "canales": [
+   {
+    "id": "AD1",
+    "nombre": "Directorio de la aseguradora"
+   },
+   {
+    "id": "AD2",
+    "nombre": "Marketing local"
+   },
+   {
+    "id": "AD3",
+    "nombre": "Referidos de pacientes"
+   },
+   {
+    "id": "AD4",
+    "nombre": "Convenio con empresa"
+   }
+  ],
+  "lineaOferta": [
+   [
+    "zap-ppo-a",
+    "OD1",
+    0.7,
+    "VD1"
+   ],
+   [
+    "zap-ppo-a",
+    "OD3",
+    0.3,
+    "VD1"
+   ],
+   [
+    "zap-ppo-b",
+    "OD1",
+    0.7,
+    "VD1"
+   ],
+   [
+    "zap-ppo-b",
+    "OD3",
+    0.3,
+    "VD1"
+   ],
+   [
+    "zap-capita",
+    "OD1",
+    1,
+    "VD2"
+   ],
+   [
+    "zap-privado",
+    "OD1",
+    0.5,
+    "VD3"
+   ],
+   [
+    "zap-privado",
+    "OD3",
+    0.5,
+    "VD3"
+   ],
+   [
+    "zap-orto",
+    "OD2",
+    1,
+    "VD4"
+   ],
+   [
+    "cen-ppo-a",
+    "OD1",
+    0.7,
+    "VD1"
+   ],
+   [
+    "cen-ppo-a",
+    "OD3",
+    0.3,
+    "VD1"
+   ],
+   [
+    "cen-ppo-b",
+    "OD1",
+    0.7,
+    "VD1"
+   ],
+   [
+    "cen-ppo-b",
+    "OD3",
+    0.3,
+    "VD1"
+   ],
+   [
+    "cen-capita",
+    "OD1",
+    1,
+    "VD2"
+   ],
+   [
+    "cen-privado",
+    "OD1",
+    0.5,
+    "VD3"
+   ],
+   [
+    "cen-privado",
+    "OD3",
+    0.5,
+    "VD3"
+   ],
+   [
+    "cen-orto",
+    "OD2",
+    1,
+    "VD4"
+   ],
+   [
+    "nor-ppo-a",
+    "OD1",
+    0.7,
+    "VD1"
+   ],
+   [
+    "nor-ppo-a",
+    "OD3",
+    0.3,
+    "VD1"
+   ],
+   [
+    "nor-ppo-b",
+    "OD1",
+    0.7,
+    "VD1"
+   ],
+   [
+    "nor-ppo-b",
+    "OD3",
+    0.3,
+    "VD1"
+   ],
+   [
+    "nor-capita",
+    "OD1",
+    1,
+    "VD2"
+   ],
+   [
+    "nor-privado",
+    "OD1",
+    0.5,
+    "VD3"
+   ],
+   [
+    "nor-privado",
+    "OD3",
+    0.5,
+    "VD3"
+   ],
+   [
+    "nor-orto",
+    "OD2",
+    1,
+    "VD4"
+   ]
+  ],
+  "lineaCanal": {
+   "zap-ppo-a": {
+    "AD1": 0.6,
+    "AD2": 0.2,
+    "AD3": 0.2
+   },
+   "zap-ppo-b": {
+    "AD1": 0.6,
+    "AD2": 0.2,
+    "AD3": 0.2
+   },
+   "zap-capita": {
+    "AD4": 1
+   },
+   "zap-privado": {
+    "AD2": 0.5,
+    "AD3": 0.5
+   },
+   "zap-orto": {
+    "AD2": 0.4,
+    "AD3": 0.6
+   },
+   "cen-ppo-a": {
+    "AD1": 0.6,
+    "AD2": 0.2,
+    "AD3": 0.2
+   },
+   "cen-ppo-b": {
+    "AD1": 0.6,
+    "AD2": 0.2,
+    "AD3": 0.2
+   },
+   "cen-capita": {
+    "AD4": 1
+   },
+   "cen-privado": {
+    "AD2": 0.5,
+    "AD3": 0.5
+   },
+   "cen-orto": {
+    "AD2": 0.4,
+    "AD3": 0.6
+   },
+   "nor-ppo-a": {
+    "AD1": 0.6,
+    "AD2": 0.2,
+    "AD3": 0.2
+   },
+   "nor-ppo-b": {
+    "AD1": 0.6,
+    "AD2": 0.2,
+    "AD3": 0.2
+   },
+   "nor-capita": {
+    "AD4": 1
+   },
+   "nor-privado": {
+    "AD2": 0.5,
+    "AD3": 0.5
+   },
+   "nor-orto": {
+    "AD2": 0.4,
+    "AD3": 0.6
+   }
+  }
+ },
+ "propuestaReferencia": null
+}

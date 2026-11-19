@@ -1,0 +1,41 @@
+version: 2
+models:
+  - name: metricflow_time_spine
+    description: "Calendario diario de MetricFlow."
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+  - name: dim_caso
+    description: "Cada caso del laboratorio (ficticio) con su calendario: corte, inicio del valor presente y años de lectura."
+    columns:
+      - {name: caso_id, data_tests: [unique, not_null]}
+  - name: dim_corrida
+    description: "Las corridas que escribió el motor: caso × términos × escenario. Toda métrica se lee dentro de una."
+    columns:
+      - {name: corrida_id, data_tests: [unique, not_null]}
+  - name: dim_libro
+    description: "Libros contables de cada caso (holding, unidades, taller…) con sus saldos iniciales."
+    columns:
+      - {name: libro_key, data_tests: [unique, not_null]}
+  - name: dim_entidad
+    columns:
+      - {name: entidad_key, data_tests: [unique, not_null]}
+  - name: dim_linea
+    description: "Líneas de ingreso (N de NOVA; antes 'nicho') con su segmento (antes 'vertical')."
+    columns:
+      - {name: linea_key, data_tests: [unique, not_null]}
+  - name: dim_oferta
+    columns:
+      - {name: oferta_key, data_tests: [unique, not_null]}
+  - name: dim_vehiculo
+    columns:
+      - {name: vehiculo_key, data_tests: [unique, not_null]}
+  - name: dim_canal
+    columns:
+      - {name: canal_key, data_tests: [unique, not_null]}
+  - name: dim_participante
+    description: "Las partes de cada caso (de `terminos`) más quien recibe sin ser parte (el inversionista), con su plan de vida."
+    columns:
+      - {name: participante_key, data_tests: [unique, not_null]}
