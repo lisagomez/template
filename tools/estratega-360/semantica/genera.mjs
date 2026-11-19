@@ -32,7 +32,8 @@ const huellas = {}
 for (const [n, filas] of Object.entries(tablas).sort()) {
   const txt = aCsv(filas)
   writeFileSync(join(SALIDA, `${n}.csv`), txt)
-  huellas[`${n}.csv`] = { filas: filas.length, sha256: createHash('sha256').update(txt).digest('hex') }
+  // `sha256:<hex>`, como el resto del repo: un hex de 64 suelto es indistinguible de un token para audita:secretos
+  huellas[`${n}.csv`] = { filas: filas.length, sha256: `sha256:${createHash('sha256').update(txt).digest('hex')}` }
 }
 writeFileSync(join(SALIDA, '_huellas.json'), JSON.stringify({ generado_por: 'semantica/genera.mjs', estratega: conEstratega, archivos: huellas }, null, 1) + '\n')
 console.log(Object.entries(huellas).map(([k, v]) => `${k.padEnd(30)} ${String(v.filas).padStart(7)} filas`).join('\n'))
