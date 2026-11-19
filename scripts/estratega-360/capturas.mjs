@@ -21,8 +21,12 @@ const PANTALLAS = [
 ]
 const MODOS = [{ id: 'claro-1360', ancho: 1360, alto: 900, esquema: 'light' }, { id: 'oscuro-390', ancho: 390, alto: 844, esquema: 'dark' }]
 
+// el primer arranque de la capa ya visto (igual que scripts/banco/recorrido.mjs): si no, su diálogo tapa el lienzo
+const GUIA = ['capa:laboratorio:capa/laboratorio/laboratorio/capa/primer-arranque', JSON.stringify({ version: 1, terminado: true, paso: 4, nivel: 'lo-importante', voz: false })]
+
 async function pagina(navegador, modo, errores) {
   const ctx = await navegador.newContext({ viewport: { width: modo.ancho, height: modo.alto }, colorScheme: modo.esquema })
+  await ctx.addInitScript(([k, v]) => { try { localStorage.setItem(k, v) } catch { /* sin almacenamiento */ } }, GUIA)
   const p = await ctx.newPage()
   p.on('console', (m) => { if (m.type() === 'error') errores.push(`${modo.id}: ${m.text()}`) })
   p.on('pageerror', (e) => errores.push(`${modo.id}: ${e.message}`))

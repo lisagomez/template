@@ -60,7 +60,7 @@
     {
       "id": "semantica",
       "label": "tools/estratega-360/semantica: dbt + MetricFlow genérico por caso, con métricas de caja y pruebas de puente",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "cumplimiento",
@@ -70,12 +70,12 @@
     {
       "id": "pantallas",
       "label": "src/features/estratega-360 + su ruta: entrevista, términos, estructura, NOVA, plan financiero en tres relojes, cumplimiento y tablero con agente",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "capa-producto",
       "label": "enchufe.json, composición, productos/estratega-360.json e inventario/activos.json",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "revision-contable",
@@ -85,7 +85,7 @@
     {
       "id": "evidencia",
       "label": "docs/goals/estratega-360-reporte.md + capturas + decisiones + lo que podría estar mal + propuestas de CDC fuera del registro",
-      "estado": "gris"
+      "estado": "ambar"
     }
   ],
   "aristas": [
@@ -362,7 +362,7 @@
       "sobre": "nodo:semantica",
       "label": "dbt en verde por caso",
       "referencia": "saldo = inicial + CI − CO (tolerancia 0); puente de cobro ≤ 0.5 % del IC; puente de pago ≤ 1 %; intercompañía suma cero consolidada; SQL = motor; mf validate-configs",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "L9",
@@ -383,14 +383,14 @@
       "sobre": "nodo:pantallas",
       "label": "vistas sin errores",
       "referencia": "Playwright: cada vista sin errores de consola a 1360 px claro y 390 px oscuro",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "L12",
       "sobre": "nodo:capa-producto",
       "label": "la capa lo acepta",
       "referencia": "validaEnchufe y compone en verde; npm run verifica:productos e inventario:vista en verde",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "L13",
