@@ -1,0 +1,1746 @@
+{
+ "caso": 1,
+ "id": "ceiba",
+ "nombre": "Grupo Ceiba 360",
+ "ficticio": true,
+ "moneda": "MXN",
+ "descripcion": "Empresa ficticia con personas ficticias y cifras dummy: un grupo de software por verticales con suscripción, setup, aliados con rev share y conversión a JV. Real (simulado con ruido) hasta septiembre de 2026, plan hasta diciembre de 2031.",
+ "semilla": 360,
+ "inicio": "2025-01",
+ "corte": "2026-09",
+ "fin": "2031-12",
+ "politica": {
+  "isr": 0.3,
+  "ptu": 0.1,
+  "isrDividendo": 0.1,
+  "reservaPct": 0.05,
+  "reservaTopePct": 0.2,
+  "payout": 0.4,
+  "cajaMinMeses": 3,
+  "dpo": 20,
+  "inflPrecio": 0.04,
+  "inflCostos": 0.04,
+  "tasaDeuda": 0.155,
+  "wacc": 0.22,
+  "cargaSocios": 1.1,
+  "cargaEquipo": 1.35,
+  "comisionOrigenAliado": 0.15,
+  "comisionCRO": 0.03,
+  "ventanaComisionMeses": 12,
+  "bonoPctEbitda": 0.1,
+  "bonoUmbralMargen": 0.15,
+  "jvUmbralMrr": 250000,
+  "jvMesesSostenidos": 6,
+  "jvTramos": [
+   {
+    "mrr": 1000000,
+    "pct": 0.35
+   },
+   {
+    "mrr": 500000,
+    "pct": 0.275
+   },
+   {
+    "mrr": 250000,
+    "pct": 0.2
+   }
+  ],
+  "ventanaRiesgoMeses": 24,
+  "pool": 0.1,
+  "multiplicadores": {
+   "efectivo": 2,
+   "ip": 1.5,
+   "tiempo": 2,
+   "red": 1
+  },
+  "banda": {
+   "min": 0.85,
+   "max": 1.15
+  },
+  "calendario": {
+   "pagoIsr": 3,
+   "pagoPtu": 5,
+   "pagoBono": 2,
+   "asamblea": 4,
+   "vidaActivoMeses": 60
+  },
+  "cajaMinOperativa": 150000
+ },
+ "escenarios": {
+  "base": {
+   "crec": 1,
+   "churn": 1,
+   "precio": 1,
+   "conv": 1
+  },
+  "conservador": {
+   "crec": 0.7,
+   "churn": 1.25,
+   "precio": 0.95,
+   "conv": 0.85
+  },
+  "agresivo": {
+   "crec": 1.3,
+   "churn": 0.85,
+   "precio": 1.05,
+   "conv": 1.1
+  }
+ },
+ "fases": [
+  {
+   "id": "F0",
+   "nombre": "Arranque",
+   "umbralMrr": 0
+  },
+  {
+   "id": "F1",
+   "nombre": "Traccion",
+   "umbralMrr": 250000
+  },
+  {
+   "id": "F2",
+   "nombre": "Escala",
+   "umbralMrr": 1000000
+  },
+  {
+   "id": "F3",
+   "nombre": "Mercado",
+   "umbralMrr": 2500000
+  }
+ ],
+ "entidades": [
+  {
+   "id": "H",
+   "nombre": "Ceiba Holding, S.A.P.I. de C.V.",
+   "tipo": "holding",
+   "rol": "Tenedora: capital de socios, gobierno, politica de dividendos y bolsa de opciones",
+   "responsabilidad": "Limitada al pago de sus acciones (LGSM art. 87). No opera ni contrata personal.",
+   "figura": "sapi",
+   "iva": "traslada"
+  },
+  {
+   "id": "FAB",
+   "nombre": "Ceiba Fabrica, S.A. de C.V.",
+   "tipo": "opco",
+   "padre": "H",
+   "pct": 0.999,
+   "rol": "Desarrolla y opera las herramientas; duena de la propiedad intelectual; licencia a verticales",
+   "responsabilidad": "Responde por SLA tecnico, seguridad y datos personales (LFPDPPP). Contrata desarrollo y soporte.",
+   "figura": "sa",
+   "iva": "traslada"
+  },
+  {
+   "id": "COM",
+   "nombre": "Ceiba Comercial, S.A. de C.V.",
+   "tipo": "opco",
+   "padre": "H",
+   "pct": 0.999,
+   "rol": "Vende, factura (CFDI) y atiende a clientes de todas las verticales",
+   "responsabilidad": "Responde ante el cliente por el contrato comercial y la facturacion. Contrata ventas e implementacion.",
+   "figura": "sa",
+   "iva": "traslada"
+  },
+  {
+   "id": "V1",
+   "nombre": "Ceiba Salud",
+   "tipo": "vertical",
+   "padre": "H",
+   "rol": "Vehiculo de la vertical Salud (unidad de negocio; JV al convertir)",
+   "responsabilidad": "Antes de convertir: unidad de negocio de Comercial. Despues: SAPI propia con su aliado.",
+   "figura": "unidad_de_negocio",
+   "iva": "traslada"
+  },
+  {
+   "id": "V2",
+   "nombre": "Ceiba Comercio",
+   "tipo": "vertical",
+   "padre": "H",
+   "rol": "Vehiculo de la vertical Comercio",
+   "responsabilidad": "Idem",
+   "figura": "unidad_de_negocio",
+   "iva": "traslada"
+  },
+  {
+   "id": "V3",
+   "nombre": "Ceiba Industria",
+   "tipo": "vertical",
+   "padre": "H",
+   "rol": "Vehiculo de la vertical Industria y logistica",
+   "responsabilidad": "Idem",
+   "figura": "unidad_de_negocio",
+   "iva": "traslada"
+  },
+  {
+   "id": "V4",
+   "nombre": "Ceiba Despachos",
+   "tipo": "vertical",
+   "padre": "H",
+   "rol": "Vertical Servicios profesionales (sin aliado vertical: lugar abierto)",
+   "responsabilidad": "Unidad de negocio de Comercial.",
+   "figura": "unidad_de_negocio",
+   "iva": "traslada"
+  }
+ ],
+ "libros": [
+  {
+   "id": "grupo",
+   "nombre": "Grupo consolidado (un libro, como el prototipo)",
+   "entidad": "COM",
+   "principal": true,
+   "accionistas": [],
+   "reservaLegal": true,
+   "salida": {
+    "base": "arr",
+    "multiplo": 3
+   }
+  }
+ ],
+ "segmentos": [
+  {
+   "id": "V1",
+   "nombre": "Salud",
+   "libro": "grupo",
+   "entidad": "V1",
+   "aliado": "P05",
+   "revShare": 0.08,
+   "jvFactor": 1
+  },
+  {
+   "id": "V2",
+   "nombre": "Comercio",
+   "libro": "grupo",
+   "entidad": "V2",
+   "aliado": "P06",
+   "revShare": 0.07,
+   "jvFactor": 1
+  },
+  {
+   "id": "V3",
+   "nombre": "Industria y logistica",
+   "libro": "grupo",
+   "entidad": "V3",
+   "aliado": "P07",
+   "revShare": 0.1,
+   "jvFactor": 1
+  },
+  {
+   "id": "V4",
+   "nombre": "Servicios profesionales",
+   "libro": "grupo",
+   "entidad": "V4",
+   "aliado": null,
+   "revShare": 0,
+   "jvFactor": 1
+  }
+ ],
+ "pagadores": [
+  {
+   "id": "clientes",
+   "nombre": "Cuentas PyME (cobro a 30 días)",
+   "tipo": "cliente",
+   "curva": [
+    0,
+    1
+   ],
+   "castigoPct": 0
+  }
+ ],
+ "lineas": [
+  {
+   "id": "N01",
+   "segmento": "V1",
+   "nombre": "Clinicas dentales",
+   "lanz": "2025-01",
+   "activos0": 6,
+   "leads0": 45,
+   "crec": 0.019,
+   "conv": 0.12,
+   "mercado": 8000,
+   "churn": 0.02,
+   "cac": 4200,
+   "shareAliado": 0.45,
+   "monetizacion": [
+    {
+     "id": "cuota",
+     "nombre": "Suscripción mensual",
+     "modalidad": "suscripcion",
+     "recurrencia": "mensual",
+     "precio": 2900,
+     "pagador": "clientes",
+     "costoVarPct": 0.14
+    },
+    {
+     "id": "setup",
+     "nombre": "Implementación",
+     "modalidad": "setup",
+     "recurrencia": "unica",
+     "precio": 6000,
+     "pagador": "clientes",
+     "costoVarPct": 0.35,
+     "implementacion": true
+    }
+   ]
+  },
+  {
+   "id": "N02",
+   "segmento": "V1",
+   "nombre": "Consultorios medicos",
+   "lanz": "2025-06",
+   "activos0": 0,
+   "leads0": 60,
+   "crec": 0.017,
+   "conv": 0.1,
+   "mercado": 15000,
+   "churn": 0.03,
+   "cac": 2100,
+   "shareAliado": 0.35,
+   "monetizacion": [
+    {
+     "id": "cuota",
+     "nombre": "Suscripción mensual",
+     "modalidad": "suscripcion",
+     "recurrencia": "mensual",
+     "precio": 1490,
+     "pagador": "clientes",
+     "costoVarPct": 0.16
+    },
+    {
+     "id": "setup",
+     "nombre": "Implementación",
+     "modalidad": "setup",
+     "recurrencia": "unica",
+     "precio": 2500,
+     "pagador": "clientes",
+     "costoVarPct": 0.35,
+     "implementacion": false
+    }
+   ]
+  },
+  {
+   "id": "N03",
+   "segmento": "V1",
+   "nombre": "Laboratorios clinicos",
+   "lanz": "2027-01",
+   "activos0": 0,
+   "leads0": 15,
+   "crec": 0.015,
+   "conv": 0.08,
+   "mercado": 1200,
+   "churn": 0.015,
+   "cac": 9500,
+   "shareAliado": 0.55,
+   "monetizacion": [
+    {
+     "id": "cuota",
+     "nombre": "Suscripción mensual",
+     "modalidad": "suscripcion",
+     "recurrencia": "mensual",
+     "precio": 5900,
+     "pagador": "clientes",
+     "costoVarPct": 0.12
+    },
+    {
+     "id": "setup",
+     "nombre": "Implementación",
+     "modalidad": "setup",
+     "recurrencia": "unica",
+     "precio": 18000,
+     "pagador": "clientes",
+     "costoVarPct": 0.35,
+     "implementacion": true
+    }
+   ]
+  },
+  {
+   "id": "N04",
+   "segmento": "V2",
+   "nombre": "Abarrotes y conveniencia",
+   "lanz": "2025-03",
+   "activos0": 0,
+   "leads0": 120,
+   "crec": 0.017,
+   "conv": 0.1,
+   "mercado": 20000,
+   "churn": 0.045,
+   "cac": 650,
+   "shareAliado": 0.6,
+   "monetizacion": [
+    {
+     "id": "cuota",
+     "nombre": "Suscripción mensual",
+     "modalidad": "suscripcion",
+     "recurrencia": "mensual",
+     "precio": 990,
+     "pagador": "clientes",
+     "costoVarPct": 0.18
+    }
+   ]
+  },
+  {
+   "id": "N05",
+   "segmento": "V2",
+   "nombre": "Distribuidoras mayoristas",
+   "lanz": "2025-09",
+   "activos0": 0,
+   "leads0": 12,
+   "crec": 0.015,
+   "conv": 0.07,
+   "mercado": 900,
+   "churn": 0.015,
+   "cac": 14000,
+   "shareAliado": 0.4,
+   "monetizacion": [
+    {
+     "id": "cuota",
+     "nombre": "Suscripción mensual",
+     "modalidad": "suscripcion",
+     "recurrencia": "mensual",
+     "precio": 7500,
+     "pagador": "clientes",
+     "costoVarPct": 0.12
+    },
+    {
+     "id": "setup",
+     "nombre": "Implementación",
+     "modalidad": "setup",
+     "recurrencia": "unica",
+     "precio": 25000,
+     "pagador": "clientes",
+     "costoVarPct": 0.35,
+     "implementacion": true
+    }
+   ]
+  },
+  {
+   "id": "N06",
+   "segmento": "V2",
+   "nombre": "Restaurantes",
+   "lanz": "2026-06",
+   "activos0": 0,
+   "leads0": 52,
+   "crec": 0.017,
+   "conv": 0.09,
+   "mercado": 6000,
+   "churn": 0.04,
+   "cac": 2400,
+   "shareAliado": 0.3,
+   "monetizacion": [
+    {
+     "id": "cuota",
+     "nombre": "Suscripción mensual",
+     "modalidad": "suscripcion",
+     "recurrencia": "mensual",
+     "precio": 1890,
+     "pagador": "clientes",
+     "costoVarPct": 0.16
+    },
+    {
+     "id": "setup",
+     "nombre": "Implementación",
+     "modalidad": "setup",
+     "recurrencia": "unica",
+     "precio": 3000,
+     "pagador": "clientes",
+     "costoVarPct": 0.35,
+     "implementacion": false
+    }
+   ]
+  },
+  {
+   "id": "N07",
+   "segmento": "V3",
+   "nombre": "Manufactura con ERP",
+   "lanz": "2025-07",
+   "activos0": 0,
+   "leads0": 9,
+   "crec": 0.014,
+   "conv": 0.06,
+   "mercado": 600,
+   "churn": 0.012,
+   "cac": 26000,
+   "shareAliado": 0.65,
+   "monetizacion": [
+    {
+     "id": "cuota",
+     "nombre": "Suscripción mensual",
+     "modalidad": "suscripcion",
+     "recurrencia": "mensual",
+     "precio": 12500,
+     "pagador": "clientes",
+     "costoVarPct": 0.1
+    },
+    {
+     "id": "setup",
+     "nombre": "Implementación",
+     "modalidad": "setup",
+     "recurrencia": "unica",
+     "precio": 45000,
+     "pagador": "clientes",
+     "costoVarPct": 0.35,
+     "implementacion": true
+    }
+   ]
+  },
+  {
+   "id": "N08",
+   "segmento": "V3",
+   "nombre": "Exportadores (etiquetas GS1)",
+   "lanz": "2026-01",
+   "activos0": 0,
+   "leads0": 16,
+   "crec": 0.015,
+   "conv": 0.08,
+   "mercado": 1500,
+   "churn": 0.018,
+   "cac": 7800,
+   "shareAliado": 0.4,
+   "monetizacion": [
+    {
+     "id": "cuota",
+     "nombre": "Suscripción mensual",
+     "modalidad": "suscripcion",
+     "recurrencia": "mensual",
+     "precio": 4900,
+     "pagador": "clientes",
+     "costoVarPct": 0.12
+    },
+    {
+     "id": "setup",
+     "nombre": "Implementación",
+     "modalidad": "setup",
+     "recurrencia": "unica",
+     "precio": 12000,
+     "pagador": "clientes",
+     "costoVarPct": 0.35,
+     "implementacion": true
+    }
+   ]
+  },
+  {
+   "id": "N09",
+   "segmento": "V3",
+   "nombre": "Transportistas de carga",
+   "lanz": "2027-06",
+   "activos0": 0,
+   "leads0": 20,
+   "crec": 0.015,
+   "conv": 0.07,
+   "mercado": 2000,
+   "churn": 0.025,
+   "cac": 6500,
+   "shareAliado": 0.35,
+   "monetizacion": [
+    {
+     "id": "cuota",
+     "nombre": "Suscripción mensual",
+     "modalidad": "suscripcion",
+     "recurrencia": "mensual",
+     "precio": 3900,
+     "pagador": "clientes",
+     "costoVarPct": 0.14
+    },
+    {
+     "id": "setup",
+     "nombre": "Implementación",
+     "modalidad": "setup",
+     "recurrencia": "unica",
+     "precio": 8000,
+     "pagador": "clientes",
+     "costoVarPct": 0.35,
+     "implementacion": true
+    }
+   ]
+  },
+  {
+   "id": "N10",
+   "segmento": "V4",
+   "nombre": "Despachos contables",
+   "lanz": "2026-04",
+   "activos0": 0,
+   "leads0": 34,
+   "crec": 0.017,
+   "conv": 0.11,
+   "mercado": 6000,
+   "churn": 0.022,
+   "cac": 3200,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "cuota",
+     "nombre": "Suscripción mensual",
+     "modalidad": "suscripcion",
+     "recurrencia": "mensual",
+     "precio": 2490,
+     "pagador": "clientes",
+     "costoVarPct": 0.14
+    },
+    {
+     "id": "setup",
+     "nombre": "Implementación",
+     "modalidad": "setup",
+     "recurrencia": "unica",
+     "precio": 4000,
+     "pagador": "clientes",
+     "costoVarPct": 0.35,
+     "implementacion": false
+    }
+   ]
+  },
+  {
+   "id": "N11",
+   "segmento": "V4",
+   "nombre": "Despachos legales",
+   "lanz": "2027-01",
+   "activos0": 0,
+   "leads0": 16,
+   "crec": 0.015,
+   "conv": 0.09,
+   "mercado": 2500,
+   "churn": 0.02,
+   "cac": 4800,
+   "shareAliado": 0,
+   "monetizacion": [
+    {
+     "id": "cuota",
+     "nombre": "Suscripción mensual",
+     "modalidad": "suscripcion",
+     "recurrencia": "mensual",
+     "precio": 3490,
+     "pagador": "clientes",
+     "costoVarPct": 0.14
+    },
+    {
+     "id": "setup",
+     "nombre": "Implementación",
+     "modalidad": "setup",
+     "recurrencia": "unica",
+     "precio": 6000,
+     "pagador": "clientes",
+     "costoVarPct": 0.35,
+     "implementacion": true
+    }
+   ]
+  }
+ ],
+ "partes": [
+  {
+   "id": "P01",
+   "nombre": "Mariana Ruiz",
+   "tipo": "socio_interno",
+   "rol": "Direccion general y estrategia",
+   "libro": "grupo",
+   "horasMes": 180,
+   "tarifa": 140000,
+   "efectivo": 600000,
+   "ip": 0,
+   "red": 300000,
+   "arriesgaCapital": true,
+   "retrib": [
+    35000,
+    65000,
+    95000,
+    140000
+   ],
+   "pesoBono": 0.3,
+   "comisionCRO": false,
+   "fee": 0,
+   "pct": 0,
+   "phantom": 0
+  },
+  {
+   "id": "P02",
+   "nombre": "Diego Paredes",
+   "tipo": "socio_interno",
+   "rol": "Fabrica y tecnologia",
+   "libro": "grupo",
+   "horasMes": 180,
+   "tarifa": 130000,
+   "efectivo": 150000,
+   "ip": 900000,
+   "red": 0,
+   "arriesgaCapital": true,
+   "retrib": [
+    35000,
+    60000,
+    90000,
+    130000
+   ],
+   "pesoBono": 0.3,
+   "comisionCRO": false,
+   "fee": 0,
+   "pct": 0,
+   "phantom": 0
+  },
+  {
+   "id": "P03",
+   "nombre": "Sofia Lara",
+   "tipo": "socio_interno",
+   "rol": "Comercial y atencion",
+   "libro": "grupo",
+   "horasMes": 160,
+   "tarifa": 110000,
+   "efectivo": 100000,
+   "ip": 0,
+   "red": 400000,
+   "arriesgaCapital": true,
+   "retrib": [
+    25000,
+    45000,
+    70000,
+    110000
+   ],
+   "pesoBono": 0.25,
+   "comisionCRO": true,
+   "fee": 0,
+   "pct": 0,
+   "phantom": 0
+  },
+  {
+   "id": "P04",
+   "nombre": "Andres Mora",
+   "tipo": "socio_interno",
+   "rol": "Finanzas y cumplimiento (parcial)",
+   "libro": "grupo",
+   "horasMes": 60,
+   "tarifa": 120000,
+   "efectivo": 1200000,
+   "ip": 0,
+   "red": 0,
+   "arriesgaCapital": true,
+   "retrib": [
+    0,
+    15000,
+    25000,
+    45000
+   ],
+   "pesoBono": 0.15,
+   "comisionCRO": false,
+   "fee": 0,
+   "pct": 0,
+   "phantom": 0
+  },
+  {
+   "id": "P05",
+   "nombre": "Dra. Elena Vidal",
+   "tipo": "aliado_vertical",
+   "rol": "Lider de vertical Salud: validacion clinica, red de 120 clinicas, soporte nivel 2",
+   "libro": "grupo",
+   "segmento": "V1",
+   "horasMes": 40,
+   "tarifa": 120000,
+   "efectivo": 0,
+   "ip": 0,
+   "red": 600000,
+   "arriesgaCapital": true,
+   "comisionCRO": false,
+   "fee": 0,
+   "pct": 0,
+   "phantom": 0
+  },
+  {
+   "id": "P06",
+   "nombre": "Ramiro Perez",
+   "tipo": "aliado_vertical",
+   "rol": "Lider de vertical Comercio: red de 800 tiendas, distribucion, cobranza en campo",
+   "libro": "grupo",
+   "segmento": "V2",
+   "horasMes": 32,
+   "tarifa": 100000,
+   "efectivo": 0,
+   "ip": 0,
+   "red": 900000,
+   "arriesgaCapital": true,
+   "comisionCRO": false,
+   "fee": 0,
+   "pct": 0,
+   "phantom": 0
+  },
+  {
+   "id": "P07",
+   "nombre": "Laura Garza",
+   "tipo": "aliado_vertical",
+   "rol": "Lider de vertical Industria: consultora ERP con 45 clientes, implementacion",
+   "libro": "grupo",
+   "segmento": "V3",
+   "horasMes": 48,
+   "tarifa": 150000,
+   "efectivo": 0,
+   "ip": 0,
+   "red": 1100000,
+   "arriesgaCapital": true,
+   "comisionCRO": false,
+   "fee": 0,
+   "pct": 0,
+   "phantom": 0
+  },
+  {
+   "id": "P08",
+   "nombre": "Faro Marketing",
+   "tipo": "aliado_transversal",
+   "rol": "Atencion: contenido, anuncios y medicion para todas las verticales",
+   "libro": "grupo",
+   "horasMes": 120,
+   "tarifa": 90000,
+   "efectivo": 0,
+   "ip": 0,
+   "red": 0,
+   "arriesgaCapital": false,
+   "comisionCRO": false,
+   "fee": 20000,
+   "pct": 0.01,
+   "desde": "2025-06",
+   "phantom": 0.01
+  },
+  {
+   "id": "P09",
+   "nombre": "Ortiz y Asociados",
+   "tipo": "aliado_transversal",
+   "rol": "Contable, fiscal y societario del grupo",
+   "libro": "grupo",
+   "horasMes": 40,
+   "tarifa": 95000,
+   "efectivo": 0,
+   "ip": 0,
+   "red": 0,
+   "arriesgaCapital": false,
+   "comisionCRO": false,
+   "fee": 18000,
+   "pct": 0,
+   "desde": "2025-01",
+   "phantom": 0.005
+  },
+  {
+   "id": "P10",
+   "nombre": "Nube Segura",
+   "tipo": "aliado_transversal",
+   "rol": "Infraestructura, respaldo y ciberseguridad",
+   "libro": "grupo",
+   "horasMes": 40,
+   "tarifa": 90000,
+   "efectivo": 0,
+   "ip": 0,
+   "red": 0,
+   "arriesgaCapital": false,
+   "comisionCRO": false,
+   "fee": 15000,
+   "pct": 0.004,
+   "desde": "2025-03",
+   "phantom": 0.005
+  }
+ ],
+ "planVida": [
+  {
+   "id": "P01",
+   "objetivoHoy": 85000,
+   "objetivo3a": 180000,
+   "patrimonio10a": 25000000,
+   "salidaAnios": 9,
+   "riesgo": "alto",
+   "prioridad": "crecimiento",
+   "dedicacion": "completa",
+   "nota": "Quiere construir el grupo y vender una parte en 8-10 anos"
+  },
+  {
+   "id": "P02",
+   "objetivoHoy": 70000,
+   "objetivo3a": 150000,
+   "patrimonio10a": 18000000,
+   "salidaAnios": 10,
+   "riesgo": "medio",
+   "prioridad": "equilibrio",
+   "dedicacion": "completa",
+   "nota": "Valora autonomia tecnica y que su codigo previo se reconozca"
+  },
+  {
+   "id": "P03",
+   "objetivoHoy": 60000,
+   "objetivo3a": 140000,
+   "patrimonio10a": 10000000,
+   "salidaAnios": 8,
+   "riesgo": "medio",
+   "prioridad": "liquidez",
+   "dedicacion": "completa",
+   "nota": "Hipoteca: necesita flujo mensual estable antes que dividendos"
+  },
+  {
+   "id": "P04",
+   "objetivoHoy": 25000,
+   "objetivo3a": 60000,
+   "patrimonio10a": 15000000,
+   "salidaAnios": 6,
+   "riesgo": "medio",
+   "prioridad": "patrimonio",
+   "dedicacion": "parcial",
+   "nota": "Socio capitalista-operador; busca dividendos y salida ordenada"
+  },
+  {
+   "id": "P05",
+   "objetivoHoy": 30000,
+   "objetivo3a": 90000,
+   "patrimonio10a": 6000000,
+   "salidaAnios": 10,
+   "riesgo": "medio",
+   "prioridad": "equilibrio",
+   "dedicacion": "parcial",
+   "nota": "Mantiene su clinica; quiere participacion si la vertical crece"
+  },
+  {
+   "id": "P06",
+   "objetivoHoy": 40000,
+   "objetivo3a": 120000,
+   "patrimonio10a": 8000000,
+   "salidaAnios": 10,
+   "riesgo": "alto",
+   "prioridad": "crecimiento",
+   "dedicacion": "parcial",
+   "nota": "Quiere que sus tiendas aliadas vendan mas, no solo comision"
+  },
+  {
+   "id": "P07",
+   "objetivoHoy": 50000,
+   "objetivo3a": 150000,
+   "patrimonio10a": 12000000,
+   "salidaAnios": 8,
+   "riesgo": "medio",
+   "prioridad": "equilibrio",
+   "dedicacion": "parcial",
+   "nota": "Su consultora sigue operando; teme canibalizar sus servicios"
+  },
+  {
+   "id": "P08",
+   "objetivoHoy": 45000,
+   "objetivo3a": 100000,
+   "patrimonio10a": 3000000,
+   "salidaAnios": 5,
+   "riesgo": "bajo",
+   "prioridad": "liquidez",
+   "dedicacion": "parcial",
+   "nota": "Agencia: prefiere fee estable mas bono por resultados"
+  },
+  {
+   "id": "P09",
+   "objetivoHoy": 18000,
+   "objetivo3a": 35000,
+   "patrimonio10a": 1500000,
+   "salidaAnios": 5,
+   "riesgo": "bajo",
+   "prioridad": "liquidez",
+   "dedicacion": "parcial",
+   "nota": "Despacho: fee, sin riesgo de capital"
+  },
+  {
+   "id": "P10",
+   "objetivoHoy": 15000,
+   "objetivo3a": 40000,
+   "patrimonio10a": 1500000,
+   "salidaAnios": 5,
+   "riesgo": "bajo",
+   "prioridad": "liquidez",
+   "dedicacion": "parcial",
+   "nota": "Proveedor: fee mas pequena participacion virtual"
+  }
+ ],
+ "areas": [
+  {
+   "id": "estrategia",
+   "nombre": "Estrategia y gobierno",
+   "base": 120,
+   "por100Clientes": 2,
+   "por10Nuevos": 0
+  },
+  {
+   "id": "producto",
+   "nombre": "Producto y fabrica",
+   "base": 160,
+   "por100Clientes": 10,
+   "por10Nuevos": 0
+  },
+  {
+   "id": "comercial",
+   "nombre": "Ventas y alianzas",
+   "base": 100,
+   "por100Clientes": 0,
+   "por10Nuevos": 18
+  },
+  {
+   "id": "atencion",
+   "nombre": "Atencion y exito de cliente",
+   "base": 40,
+   "por100Clientes": 14,
+   "por10Nuevos": 4
+  },
+  {
+   "id": "finanzas",
+   "nombre": "Finanzas y cumplimiento",
+   "base": 50,
+   "por100Clientes": 2,
+   "por10Nuevos": 0
+  },
+  {
+   "id": "vertical",
+   "nombre": "Conocimiento de vertical",
+   "base": 60,
+   "por100Clientes": 3,
+   "por10Nuevos": 3
+  }
+ ],
+ "asignaciones": [
+  [
+   "P01",
+   "estrategia",
+   100,
+   "A"
+  ],
+  [
+   "P01",
+   "comercial",
+   40,
+   "R"
+  ],
+  [
+   "P01",
+   "finanzas",
+   20,
+   "C"
+  ],
+  [
+   "P01",
+   "vertical",
+   20,
+   "C"
+  ],
+  [
+   "P02",
+   "producto",
+   160,
+   "A"
+  ],
+  [
+   "P02",
+   "estrategia",
+   20,
+   "C"
+  ],
+  [
+   "P03",
+   "comercial",
+   100,
+   "A"
+  ],
+  [
+   "P03",
+   "atencion",
+   60,
+   "A"
+  ],
+  [
+   "P04",
+   "finanzas",
+   50,
+   "A"
+  ],
+  [
+   "P04",
+   "estrategia",
+   10,
+   "C"
+  ],
+  [
+   "P05",
+   "vertical",
+   25,
+   "R"
+  ],
+  [
+   "P05",
+   "atencion",
+   15,
+   "R"
+  ],
+  [
+   "P06",
+   "vertical",
+   12,
+   "R"
+  ],
+  [
+   "P06",
+   "comercial",
+   20,
+   "R"
+  ],
+  [
+   "P07",
+   "vertical",
+   18,
+   "R"
+  ],
+  [
+   "P07",
+   "comercial",
+   15,
+   "R"
+  ],
+  [
+   "P07",
+   "producto",
+   15,
+   "C"
+  ],
+  [
+   "P08",
+   "comercial",
+   80,
+   "R"
+  ],
+  [
+   "P09",
+   "finanzas",
+   24,
+   "R"
+  ],
+  [
+   "P10",
+   "producto",
+   24,
+   "R"
+  ]
+ ],
+ "gastos": [
+  {
+   "id": "oficina",
+   "concepto": "oficina",
+   "libro": "grupo",
+   "monto": 18000,
+   "categoria": "general"
+  },
+  {
+   "id": "herramientas",
+   "concepto": "herramientas",
+   "libro": "grupo",
+   "monto": 12000,
+   "categoria": "general"
+  },
+  {
+   "id": "seguros",
+   "concepto": "seguros",
+   "libro": "grupo",
+   "monto": 4000,
+   "categoria": "general"
+  },
+  {
+   "id": "cumplimiento",
+   "concepto": "cumplimiento",
+   "libro": "grupo",
+   "monto": 6000,
+   "categoria": "general"
+  },
+  {
+   "id": "infraestructuraBase",
+   "concepto": "infraestructuraBase",
+   "libro": "grupo",
+   "monto": 15000,
+   "categoria": "general"
+  },
+  {
+   "id": "auditoria",
+   "concepto": "Auditoría PLD, cumplimiento y dictámenes",
+   "libro": "grupo",
+   "monto": 60000,
+   "mes": 4,
+   "categoria": "general"
+  }
+ ],
+ "equipo": [
+  {
+   "id": "soporte",
+   "libro": "grupo",
+   "entidad": "FAB",
+   "costo": 28000,
+   "metrica": "activos",
+   "cada": 150,
+   "redondeo": "techo"
+  },
+  {
+   "id": "desarrollo",
+   "libro": "grupo",
+   "entidad": "FAB",
+   "costo": 60000,
+   "metrica": "activos",
+   "cada": 220,
+   "base": 1,
+   "redondeo": "piso"
+  },
+  {
+   "id": "ventas",
+   "libro": "grupo",
+   "costo": 35000,
+   "metrica": "nuevos",
+   "cada": 22,
+   "redondeo": "techo",
+   "minimo": 1,
+   "adquisicion": true
+  },
+  {
+   "id": "implementacion",
+   "libro": "grupo",
+   "costo": 48000,
+   "metrica": "implementaciones",
+   "cada": 8,
+   "redondeo": "techo",
+   "umbral": 0.5,
+   "adquisicion": true
+  },
+  {
+   "id": "gerencias",
+   "libro": "grupo",
+   "costo": 90000,
+   "metrica": "fijo",
+   "porFase": [
+    0,
+    0,
+    1,
+    2
+   ]
+  }
+ ],
+ "capex": [
+  {
+   "mes": "2025-01",
+   "libro": "grupo",
+   "monto": 450000,
+   "concepto": "Plataforma, integraciones y equipo",
+   "mantenimiento": false
+  },
+  {
+   "mes": "2025-07",
+   "libro": "grupo",
+   "monto": 250000,
+   "concepto": "Plataforma, integraciones y equipo",
+   "mantenimiento": false
+  },
+  {
+   "mes": "2026-03",
+   "libro": "grupo",
+   "monto": 300000,
+   "concepto": "Plataforma, integraciones y equipo",
+   "mantenimiento": false
+  },
+  {
+   "mes": "2027-01",
+   "libro": "grupo",
+   "monto": 600000,
+   "concepto": "Plataforma, integraciones y equipo",
+   "mantenimiento": false
+  },
+  {
+   "mes": "2028-01",
+   "libro": "grupo",
+   "monto": 800000,
+   "concepto": "Plataforma, integraciones y equipo",
+   "mantenimiento": false
+  },
+  {
+   "mes": "2029-01",
+   "libro": "grupo",
+   "monto": 900000,
+   "concepto": "Plataforma, integraciones y equipo",
+   "mantenimiento": false
+  },
+  {
+   "mes": "2030-01",
+   "libro": "grupo",
+   "monto": 1000000,
+   "concepto": "Plataforma, integraciones y equipo",
+   "mantenimiento": false
+  },
+  {
+   "mes": "2031-01",
+   "libro": "grupo",
+   "monto": 1100000,
+   "concepto": "Plataforma, integraciones y equipo",
+   "mantenimiento": false
+  }
+ ],
+ "aportaciones": [
+  {
+   "mes": "2025-01",
+   "libro": "grupo",
+   "parte": "P01",
+   "monto": 600000
+  },
+  {
+   "mes": "2025-01",
+   "libro": "grupo",
+   "parte": "P02",
+   "monto": 150000
+  },
+  {
+   "mes": "2025-01",
+   "libro": "grupo",
+   "parte": "P03",
+   "monto": 100000
+  },
+  {
+   "mes": "2025-01",
+   "libro": "grupo",
+   "parte": "P04",
+   "monto": 1200000
+  }
+ ],
+ "ronda": {
+  "mes": "2026-11",
+  "monto": 12000000,
+  "pct": 0.2,
+  "nombre": "Inversionista semilla (por definir)"
+ },
+ "intercompania": [
+  {
+   "id": "licencia-V1",
+   "concepto": "licencia_ip",
+   "de": "V1",
+   "a": "FAB",
+   "base": "ingresos",
+   "pct": 0.12
+  },
+  {
+   "id": "licencia-V2",
+   "concepto": "licencia_ip",
+   "de": "V2",
+   "a": "FAB",
+   "base": "ingresos",
+   "pct": 0.12
+  },
+  {
+   "id": "licencia-V3",
+   "concepto": "licencia_ip",
+   "de": "V3",
+   "a": "FAB",
+   "base": "ingresos",
+   "pct": 0.12
+  },
+  {
+   "id": "licencia-V4",
+   "concepto": "licencia_ip",
+   "de": "V4",
+   "a": "FAB",
+   "base": "ingresos",
+   "pct": 0.12
+  }
+ ],
+ "registros": [],
+ "nova": {
+  "ofertas": [
+   {
+    "id": "O1",
+    "nombre": "Recepcion con voz",
+    "tipo": "app",
+    "modulos": "agenda, voz local, recordatorios",
+    "reuso": 0.78
+   },
+   {
+    "id": "O2",
+    "nombre": "Ventas por WhatsApp",
+    "tipo": "app",
+    "modulos": "catalogo, pedidos, cobranza",
+    "reuso": 0.64
+   },
+   {
+    "id": "O3",
+    "nombre": "Tablero con agente",
+    "tipo": "herramienta",
+    "modulos": "capa semantica, dbt, alertas",
+    "reuso": 0.81
+   },
+   {
+    "id": "O4",
+    "nombre": "Buzon fiscal CFDI",
+    "tipo": "herramienta",
+    "modulos": "descarga SAT, conciliacion",
+    "reuso": 0.7
+   },
+   {
+    "id": "O5",
+    "nombre": "Etiquetado GS1",
+    "tipo": "herramienta",
+    "modulos": "GTIN, SSCC, impresion",
+    "reuso": 0.88
+   },
+   {
+    "id": "O6",
+    "nombre": "Mesa de soporte ERP",
+    "tipo": "producto",
+    "modulos": "mesa experta, extractor, SLA",
+    "reuso": 0.55
+   },
+   {
+    "id": "O7",
+    "nombre": "Implementacion a medida",
+    "tipo": "servicio",
+    "modulos": "FDE, integraciones, migracion",
+    "reuso": 0.3
+   }
+  ],
+  "vehiculos": [
+   {
+    "id": "VH1",
+    "nombre": "Suscripcion directa (SaaS)",
+    "comisionCanal": 0
+   },
+   {
+    "id": "VH2",
+    "nombre": "Marca blanca via aliado vertical",
+    "comisionCanal": 0.15
+   },
+   {
+    "id": "VH3",
+    "nombre": "Implementacion + suscripcion (FDE)",
+    "comisionCanal": 0
+   },
+   {
+    "id": "VH4",
+    "nombre": "Integrador / marketplace",
+    "comisionCanal": 0.2
+   }
+  ],
+  "canales": [
+   {
+    "id": "A1",
+    "nombre": "Contenido organico"
+   },
+   {
+    "id": "A2",
+    "nombre": "Anuncios de desempeno"
+   },
+   {
+    "id": "A3",
+    "nombre": "Referidos de aliados"
+   },
+   {
+    "id": "A4",
+    "nombre": "Prospeccion WhatsApp y correo"
+   },
+   {
+    "id": "A5",
+    "nombre": "Eventos y camaras"
+   }
+  ],
+  "lineaOferta": [
+   [
+    "N01",
+    "O1",
+    0.7,
+    "VH2"
+   ],
+   [
+    "N01",
+    "O3",
+    0.2,
+    "VH1"
+   ],
+   [
+    "N01",
+    "O4",
+    0.1,
+    "VH1"
+   ],
+   [
+    "N02",
+    "O1",
+    0.85,
+    "VH1"
+   ],
+   [
+    "N02",
+    "O4",
+    0.15,
+    "VH1"
+   ],
+   [
+    "N03",
+    "O1",
+    0.4,
+    "VH3"
+   ],
+   [
+    "N03",
+    "O3",
+    0.4,
+    "VH3"
+   ],
+   [
+    "N03",
+    "O7",
+    0.2,
+    "VH3"
+   ],
+   [
+    "N04",
+    "O2",
+    1,
+    "VH2"
+   ],
+   [
+    "N05",
+    "O2",
+    0.45,
+    "VH3"
+   ],
+   [
+    "N05",
+    "O3",
+    0.35,
+    "VH3"
+   ],
+   [
+    "N05",
+    "O7",
+    0.2,
+    "VH3"
+   ],
+   [
+    "N06",
+    "O2",
+    0.7,
+    "VH1"
+   ],
+   [
+    "N06",
+    "O1",
+    0.3,
+    "VH1"
+   ],
+   [
+    "N07",
+    "O6",
+    0.5,
+    "VH4"
+   ],
+   [
+    "N07",
+    "O3",
+    0.25,
+    "VH3"
+   ],
+   [
+    "N07",
+    "O7",
+    0.25,
+    "VH3"
+   ],
+   [
+    "N08",
+    "O5",
+    0.8,
+    "VH1"
+   ],
+   [
+    "N08",
+    "O4",
+    0.2,
+    "VH1"
+   ],
+   [
+    "N09",
+    "O2",
+    0.4,
+    "VH1"
+   ],
+   [
+    "N09",
+    "O4",
+    0.3,
+    "VH1"
+   ],
+   [
+    "N09",
+    "O3",
+    0.3,
+    "VH1"
+   ],
+   [
+    "N10",
+    "O4",
+    0.75,
+    "VH1"
+   ],
+   [
+    "N10",
+    "O3",
+    0.25,
+    "VH1"
+   ],
+   [
+    "N11",
+    "O4",
+    0.4,
+    "VH1"
+   ],
+   [
+    "N11",
+    "O3",
+    0.3,
+    "VH1"
+   ],
+   [
+    "N11",
+    "O1",
+    0.3,
+    "VH1"
+   ]
+  ],
+  "lineaCanal": {
+   "N01": {
+    "A1": 0.2,
+    "A2": 0.25,
+    "A3": 0.4,
+    "A4": 0.1,
+    "A5": 0.05
+   },
+   "N02": {
+    "A1": 0.3,
+    "A2": 0.35,
+    "A3": 0.25,
+    "A4": 0.1,
+    "A5": 0
+   },
+   "N03": {
+    "A1": 0.1,
+    "A2": 0.1,
+    "A3": 0.5,
+    "A4": 0.1,
+    "A5": 0.2
+   },
+   "N04": {
+    "A1": 0.1,
+    "A2": 0.2,
+    "A3": 0.55,
+    "A4": 0.15,
+    "A5": 0
+   },
+   "N05": {
+    "A1": 0.1,
+    "A2": 0.1,
+    "A3": 0.4,
+    "A4": 0.25,
+    "A5": 0.15
+   },
+   "N06": {
+    "A1": 0.25,
+    "A2": 0.4,
+    "A3": 0.2,
+    "A4": 0.15,
+    "A5": 0
+   },
+   "N07": {
+    "A1": 0.1,
+    "A2": 0.05,
+    "A3": 0.6,
+    "A4": 0.1,
+    "A5": 0.15
+   },
+   "N08": {
+    "A1": 0.2,
+    "A2": 0.25,
+    "A3": 0.35,
+    "A4": 0.1,
+    "A5": 0.1
+   },
+   "N09": {
+    "A1": 0.2,
+    "A2": 0.3,
+    "A3": 0.3,
+    "A4": 0.2,
+    "A5": 0
+   },
+   "N10": {
+    "A1": 0.35,
+    "A2": 0.35,
+    "A3": 0,
+    "A4": 0.2,
+    "A5": 0.1
+   },
+   "N11": {
+    "A1": 0.35,
+    "A2": 0.3,
+    "A3": 0,
+    "A4": 0.25,
+    "A5": 0.1
+   }
+  }
+ },
+ "propuestaReferencia": {
+  "origen": "Propuesta del paquete del laboratorio, verificada el 2026-10-28 (motor 0.1.0)",
+  "ajustes": {
+   "multiplicadores": {
+    "efectivo": 1.2
+   },
+   "segmentos": {
+    "V1": {
+     "revShare": 0.05,
+     "jvFactor": 0.7
+    },
+    "V3": {
+     "revShare": 0.13,
+     "jvFactor": 1.75
+    }
+   },
+   "partes": {
+    "P07": {
+     "honorarioPct": 0.4
+    },
+    "P08": {
+     "pct": 0.005,
+     "topeMensual": 25000,
+     "phantom": 0.004
+    },
+    "P09": {
+     "phantom": 0.001
+    },
+    "P10": {
+     "pct": 0,
+     "phantom": 0.0015
+    }
+   }
+  },
+  "razones": [
+   {
+    "palanca": "Multiplicador del efectivo 2.0 a 1.2",
+    "quien": [
+     "P04",
+     "P01"
+    ],
+    "porque": "La ronda semilla pone precio de mercado al capital; el tiempo debajo de mercado sigue en 2.0 porque es el riesgo que no se puede comprar. Baja a Andres de 1.37 a la banda."
+   },
+   {
+    "palanca": "Salud: rev share 8% a 5% y JV 20% a 14%",
+    "quien": [
+     "P05"
+    ],
+    "porque": "La vertical Salud convierte primero y es la mas grande: con 40 h al mes, 20% la deja 53% arriba del grupo."
+   },
+   {
+    "palanca": "Industria: rev share 10% a 13%, JV 20% a 35% y 40% del setup por implementacion",
+    "quien": [
+     "P07"
+    ],
+    "porque": "Laura implementa (45 000 de setup por cliente) y su vertical convierte tarde; sin esto recibe la mitad de lo que aporta."
+   },
+   {
+    "palanca": "Faro: 1% sin tope a 0.5% con tope de 25 000 al mes y participacion virtual 0.4%",
+    "quien": [
+     "P08"
+    ],
+    "porque": "Un porcentaje de ingresos sin tope para un proveedor crece mas rapido que su trabajo: recibia 1.56 veces el valor de mercado de su tiempo."
+   },
+   {
+    "palanca": "Ortiz y Nube: participacion virtual 0.5% a 0.10-0.15%; Nube sin % de ingresos",
+    "quien": [
+     "P09",
+     "P10"
+    ],
+    "porque": "No arriesgan capital: su referencia es el valor de mercado de su tiempo, no el retorno de los socios. Estaban en 1.64 y 2.41."
+   }
+  ]
+ }
+}
