@@ -20,7 +20,7 @@
     },
     {
       "id": "banco",
-      "label": "Banco de prueba: un departamento de prueba del trío en modo A2A local (127.0.0.1, tarjetas firmadas), con registro por clip, libro de gasto con tope predictivo, apagado que no depende de esta máquina, sincronización y limpieza, empaquetado ciego, plantilla de evaluación e informe; probado contra proveedores simulados"
+      "label": "Banco de prueba: un departamento de prueba del trío en modo A2A local (127.0.0.1, tarjetas firmadas), con registro por clip enhebrado por el task_id del trío, libro de gasto con tope predictivo, comando de estado de solo lectura, apagado que no depende de esta máquina, sincronización y limpieza, empaquetado ciego, plantilla de evaluación e informe recalculable; probado contra proveedores simulados"
     },
     {
       "id": "firma",
@@ -65,6 +65,10 @@
     {
       "id": "informe",
       "label": "Informe RF-36 con la recomendación por regla (o la marca de incompleto)"
+    },
+    {
+      "id": "trayectoria",
+      "label": "Trayectoria de la corrida en la línea herramientas (spec 011): forma y agregados por motor, sin la correspondencia; ingresada con trayectorias:ingesta"
     }
   ],
   "aristas": [
@@ -228,6 +232,13 @@
       "tipo": "script",
       "from": "limpieza",
       "to": "informe"
+    },
+    {
+      "id": "e-trayectoria",
+      "label": "escribir la trayectoria de la corrida desde el informe e ingresarla con trayectorias:ingesta",
+      "tipo": "script",
+      "from": "informe",
+      "to": "trayectoria"
     }
   ],
   "lazos": [
@@ -265,6 +276,13 @@
       "sobre": "nodo:banco",
       "estado": "pendiente",
       "referencia": "arranque de los tres procesos y verificación de firmas pegados en la sesión"
+    },
+    {
+      "id": "l-estado",
+      "label": "un comando de solo lectura enseña el avance: clips hechos y pendientes por escena, gasto contra tope con su proyección, último latido del vigilante del pod y últimos fallos; no muestra clips, miniaturas ni archivos, y no llama a nada que cobre",
+      "sobre": "nodo:banco",
+      "estado": "pendiente",
+      "referencia": "su salida contra simulados en el tramo A y al cerrar cada escena en el tramo C"
     },
     {
       "id": "l-fotogramas",
@@ -316,6 +334,13 @@
       "referencia": "campo de origen en cada asiento del libro"
     },
     {
+      "id": "l-hilo",
+      "label": "cada asiento lleva su identificador (la escena en los fotogramas, el task_id del trío en los clips) y el de su origen (el registro de AI Gateway o el job de RunPod); el mismo task_id une registro por clip, traza del trío y correspondencia sellada; el paquete ciego no lo lleva, solo sus códigos",
+      "sobre": "nodo:gasto",
+      "estado": "pendiente",
+      "referencia": "un cruce de registro, libro y traza del trío: 0 asientos o clips sin hilo; siembra de un clip sin asiento cazada"
+    },
+    {
       "id": "l-inactividad",
       "label": "GPU encendida sin clip en curso se apaga a los 10 minutos (RF-23), aunque esta máquina, el orquestador o la conexión se caigan",
       "sobre": "nodo:motores",
@@ -363,6 +388,20 @@
       "sobre": "nodo:informe",
       "estado": "pendiente",
       "referencia": "casos límite de la spec"
+    },
+    {
+      "id": "l-trazable",
+      "label": "cada cifra del informe se recalcula desde el registro por clip y el libro de gasto y da lo mismo; la que no se puede recalcular no entra",
+      "sobre": "nodo:informe",
+      "estado": "pendiente",
+      "referencia": "salida del recálculo; siembra de una cifra alterada cazada en el tramo A"
+    },
+    {
+      "id": "l-trayectoria",
+      "label": "solo forma: agregados por motor (clips intentados y fallidos, tiempos, USD y GPU por minuto, costo null sin dato); nunca la correspondencia, nombres de archivo ni texto de las escenas",
+      "sobre": "nodo:trayectoria",
+      "estado": "pendiente",
+      "referencia": "verifica:trayectorias en verde, dentro del validate"
     }
   ]
 }

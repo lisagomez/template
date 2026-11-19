@@ -29,7 +29,10 @@
 | Lo que ya existe en el repo | `tools/banco-motores` (de un esquema Zod saca pantalla y ruta API, con «caso de laboratorio» y datos sintéticos) y su pantalla `src/features/banco`, solo para el laboratorio. También `tools/plano-video` (video local con FFmpeg) y `tools/reel`. Son candidatos a reusar, no una obligación. |
 | El trío | `tools/trio` reparte, ejecuta y juzga en tres roles: Orquestador (única pluma del estado), Ejecutor con motor inyectado y Supervisor que vuelve a correr las reglas. Trae `LibroDeGasto` (anota cada llamada en disco antes de seguir; sin dato guarda `null`; separa tarifa de lo reportado), topes que fallan cerrado, reintento con tope, aprobación por huella exacta y una corrida que sobrevive a un cliente que cuelga. **Su tope mira lo ya gastado, no el clip siguiente**, y **un error transitorio del proveedor no gasta intento**. Construido en laboratorio, sin usuarios reales; su C3, C4 y CDC siguen sin firmar. |
 | A2A | El trío corre como tres procesos A2A en `127.0.0.1`, con Agent Cards firmadas que el cliente verifica antes de delegar, y `@a2a-js/sdk` 1.1.0 fijado. `levantaLaboratorio` genera secretos de un solo uso. `prueba:a2a` exige declarar toda ruta de servidor nueva de `src/app` en `RUTAS_FUERA_DEL_BRIDGE`. |
+| La traza del trío | El Orquestador anota cada paso de una tarea con su hora: recibida, tarea, resultado, veredicto, escala, espera de una persona, aprobación, fallo de corrida. `traza(inquilino, taskId)` devuelve esa lista. |
 | Cron | `cron` está activo en WSL (systemd) y el usuario no tiene crontab. WSL no arranca con Windows: un cron de aquí no corre con la máquina apagada. |
+| Trayectorias | La spec 011 tiene tres líneas: `fabrica`, `aplicacion` y `herramientas`. Una corrida de medición va en `herramientas`: se escribe una `trayectoria.json` y entra con `npm run trayectorias:ingesta`. `verifica:trayectorias`, dentro del validate, rechaza todo lo que no sea forma: texto, nombres de archivo, campos libres. El hook de cierre, versionado en `.claude/settings.json`, ya captura cada sesión en `fabrica`. |
+| Observabilidad | Nada en el repo usa OpenTelemetry ni un colector de trazas. Lo que hay es el registro de AI Gateway, la consola y la API de RunPod, la traza del trío y su libro de gasto. |
 | Workers AI | El catálogo trae modelos de video cerrados de terceros (Veo 3, Runway Gen-4.5, Kling v3, Seedance 2.0, Vidu Q3 Pro y otros) y también `lightricks/ltx-2-5-fast`, de la familia de uno de los motores a prueba. Visto el 2026-11-19 en `developers.cloudflare.com/ai/models/`. |
 | Cuentas y llaves | **Sin verificar**: la cuenta de RunPod con saldo, el token de Cloudflare (Workers AI y AI Gateway) y su `account_id`. Son dudas abiertas de la spec. |
 | Validate | Unos 12 minutos con `taskset -c 0-3`. Con más núcleos, el sistema lo ha matado por memoria. Tras traer `main`, `npm ci` otra vez antes de correrlo. |
@@ -117,19 +120,54 @@ Los puntos 1 y 2 piden cambiar `tools/trio`: es una herramienta empaquetada, as�
   corre, pero lo urgente ya lo cubrió el vigilante del pod.
 - **Ningún cron lanza un tramo, gasta ni corre una corrida.** Eso se salta el gate humano del gasto.
 
+### Trayectorias, trazabilidad y observabilidad
+
+- **Trazabilidad: un hilo por clip.** El `task_id` del trío identifica cada clip, y ese mismo id aparece en:
+  - el registro por clip;
+  - su asiento del libro de gasto;
+  - la traza del trío;
+  - la invocación en RunPod (o, en la referencia, los metadatos de su llamada a AI Gateway);
+  - la correspondencia sellada.
+
+  Los fotogramas se enhebran por su escena. Cada asiento lleva además la referencia de su origen: el job de RunPod o el
+  registro de AI Gateway. **El paquete ciego no lleva el `task_id`, solo sus códigos**: un id que se repite entre el
+  paquete y el registro rompería la ceguera.
+- **Un informe recalculable.** Cada cifra del informe se vuelve a calcular desde el registro por clip y el libro de
+  gasto, y tiene que dar lo mismo. La que no se puede recalcular no entra al informe.
+- **Observabilidad: un comando de estado, de solo lectura.** El tramo C corre solo y gasta, y hasta ahora solo el
+  vigilante y el tope lo vigilaban. El comando enseña:
+  - clips hechos y pendientes por escena;
+  - el gasto contra el tope, con su proyección;
+  - el último latido del vigilante del pod;
+  - los últimos fallos.
+
+  No muestra clips, miniaturas ni archivos, para no romper la ceguera, y no llama a nada que cobre. En el tramo C se
+  pega su salida al cerrar cada escena.
+- **Trayectorias.** Al terminar el tramo D, la corrida deja su trayectoria en la línea `herramientas` de la spec 011: solo
+  forma, con agregados por motor (clips intentados y fallidos, tiempos, USD y GPU por minuto, costo `null` sin dato). Se
+  escribe después de revelar y nunca lleva la correspondencia, porque queda en git. Las sesiones de cada tramo no hay que
+  añadirlas: el hook de cierre ya las captura en `fabrica`.
+
+**Lo que no se usa, y por qué:**
+- **OpenTelemetry o un colector de trazas**: sería una dependencia nueva para una sola corrida, y el hilo por `task_id`
+  ya da la traza de punta a punta. Si el banco llega a correr seguido, se propone aparte.
+- **Avisos por un canal de chat** (Telegram, Slack…): es superficie de entrada hacia un agente con llaves, y exige C3 y
+  C4. El estado se consulta en esta máquina.
+
 ## GRAFO DEL SISTEMA
 
 Fuente: `docs/goals/motores-de-video-grafo.json`. Los nodos son **artefactos**; las aristas, transformaciones tipadas
 (script, agente, manual, mixta); los lazos, comparadores con su referencia. Todos los estados empiezan en `pendiente` y
 solo pasan a cumplido con evidencia pegada en la sesión.
 
-- **16 nodos**: spec → {plan, regla, escenas} → banco → **firma** → fotogramas → **lista** → motores → clips →
-  {gasto, local} → {limpieza, ciego} → **calificaciones** → informe. `local` son los clips ya traídos a esta máquina.
+- **17 nodos**: spec → {plan, regla, escenas} → banco → **firma** → fotogramas → **lista** → motores → clips →
+  {gasto, local} → {limpieza, ciego} → **calificaciones** → informe → trayectoria. `local` son los clips ya traídos a
+  esta máquina.
 - **Cinco aristas manuales**, que cortan los tramos:
   - tres hacia `firma`: el plan, las descripciones de las escenas, y el gasto con las llaves;
   - una hacia `lista`: la aprobación de RF-3;
   - una hacia `calificaciones`.
-- **19 lazos**:
+- **23 lazos**:
   - **Los que guardan la honestidad de la prueba**: `l-regla-antes` (la regla se sella antes del primer clip),
     `l-ceguera` (la correspondencia nunca aparece en la sesión, solo su huella) y `l-completitud` (sin todas las
     calificaciones no se revela nada).
@@ -137,6 +175,9 @@ solo pasan a cumplido con evidencia pegada en la sesión.
     y `l-limpio-24h`.
   - **Los que guardan los datos y la arquitectura**: `l-sincronizado` (nada se borra allá sin su copia verificada aquí)
     y `l-a2a` (solo `127.0.0.1`, tarjetas firmadas, demora por salto aparte).
+  - **Los que guardan la traza**: `l-hilo` (un `task_id` por clip de punta a punta, fuera del paquete ciego),
+    `l-trazable` (cada cifra del informe se recalcula), `l-estado` (el avance a la vista, sin enseñar clips ni llamar
+    a nada que cobre) y `l-trayectoria` (solo forma, sin la correspondencia).
 - **El libro de gasto se abre en el tramo B**, con el costo de los fotogramas. El plan lo ubica en la fase 8 porque es
   la última que le escribe, pero el tope vale desde el primer centavo.
 
@@ -171,19 +212,20 @@ con dos sustituciones:
 
 #### Fase 2
 
-**→ produce `Banco de prueba: un departamento de prueba del trío en modo A2A local (127.0.0.1, tarjetas firmadas), con registro por clip, libro de gasto con tope predictivo, apagado que no depende de esta máquina, sincronización y limpieza, empaquetado ciego, plantilla de evaluación e informe; probado contra proveedores simulados`**
+**→ produce `Banco de prueba: un departamento de prueba del trío en modo A2A local (127.0.0.1, tarjetas firmadas), con registro por clip enhebrado por el task_id del trío, libro de gasto con tope predictivo, comando de estado de solo lectura, apagado que no depende de esta máquina, sincronización y limpieza, empaquetado ciego, plantilla de evaluación e informe recalculable; probado contra proveedores simulados`**
 - ◆ subagente (modelo según C8) · **construir el banco con dry-run por defecto y probarlo contra simulados** (desde plan.md + tareas.md + PRP-019: GPU y región Secure Cloud, referencia de Workers AI, ejecución de motores, modelo de imagen para los fotogramas, apagado sin esta máquina, C3 y costo estimado por toma)
 
 **Gates al cerrar la fase:**
 - ↻ sin la bandera explícita de gasto, el banco no llama a RunPod ni a Workers AI; se cazan contra simulados las siembras de tope predictivo, error del proveedor contado como fallido, apagado con el orquestador caído, costo nulo, reintento, tarjeta A2A falsa, ceguera y completitud [pendiente] — referencia: salida de las pruebas del banco, N/N siembras cazadas
 - ↻ las tres partes del trío solo en 127.0.0.1; el cliente verifica la firma de cada Agent Card antes de delegar; los secretos TRIO_* no se imprimen; la demora de cada salto A2A se registra aparte de RF-13 y RF-14 [pendiente] — referencia: arranque de los tres procesos y verificación de firmas pegados en la sesión
+- ↻ un comando de solo lectura enseña el avance: clips hechos y pendientes por escena, gasto contra tope con su proyección, último latido del vigilante del pod y últimos fallos; no muestra clips, miniaturas ni archivos, y no llama a nada que cobre [pendiente] — referencia: su salida contra simulados en el tramo A y al cerrar cada escena en el tramo C
 
 #### Fase 3
 
 **→ produce `Gate 1 firmado por el laboratorio: plan + descripciones de las escenas + autorización de hasta 25 USD + llaves presentes`** ⚠ CONVERGENCIA: varias transformaciones al mismo artefacto (mismo worker o merge explícito — un merge que tira una fuente en silencio es EL fallo de grafo)
 - ⏸ checkpoint del laboratorio · **el laboratorio revisa y firma el plan** (desde plan.md + tareas.md + PRP-019: GPU y región Secure Cloud, referencia de Workers AI, ejecución de motores, modelo de imagen para los fotogramas, apagado sin esta máquina, C3 y costo estimado por toma)
 - ⏸ checkpoint del laboratorio · **el laboratorio revisa las descripciones de las escenas** (desde 10 escenas sintéticas (descripción, 5 s, declaración RF-2) + las 3 verticales elegidas)
-- ⏸ checkpoint del laboratorio · **el laboratorio autoriza el gasto y pasa las llaves por terminal** (desde Banco de prueba: un departamento de prueba del trío en modo A2A local (127.0.0.1, tarjetas firmadas), con registro por clip, libro de gasto con tope predictivo, apagado que no depende de esta máquina, sincronización y limpieza, empaquetado ciego, plantilla de evaluación e informe; probado contra proveedores simulados)
+- ⏸ checkpoint del laboratorio · **el laboratorio autoriza el gasto y pasa las llaves por terminal** (desde Banco de prueba: un departamento de prueba del trío en modo A2A local (127.0.0.1, tarjetas firmadas), con registro por clip enhebrado por el task_id del trío, libro de gasto con tope predictivo, comando de estado de solo lectura, apagado que no depende de esta máquina, sincronización y limpieza, empaquetado ciego, plantilla de evaluación e informe recalculable; probado contra proveedores simulados)
 
 #### Fase 4
 
@@ -230,6 +272,7 @@ con dos sustituciones:
 **Gates al cerrar la fase:**
 - ↻ aviso a 20 USD; parada antes del clip que, según el anterior del mismo motor, pasaría de 25 USD; costo desconocido = null, nunca 0 (RF-15, RF-21, RF-22) [pendiente] — referencia: lo cobrado según cada proveedor, no la tarifa inicial
 - ↻ cada costo dice de dónde sale: lo cobrado (RunPod, facturación de Cloudflare) o el registro de AI Gateway; una estimación no es lo cobrado [pendiente] — referencia: campo de origen en cada asiento del libro
+- ↻ cada asiento lleva su identificador (la escena en los fotogramas, el task_id del trío en los clips) y el de su origen (el registro de AI Gateway o el job de RunPod); el mismo task_id une registro por clip, traza del trío y correspondencia sellada; el paquete ciego no lo lleva, solo sus códigos [pendiente] — referencia: un cruce de registro, libro y traza del trío: 0 asientos o clips sin hilo; siembra de un clip sin asiento cazada
 - ↻ cada clip tiene su copia aquí, con la misma SHA-256 que en RunPod, antes de borrarlo allá [pendiente] — referencia: huella de origen y de destino por clip en el registro
 
 #### Fase 9 · ⚡ GRUPOS EN PARALELO
@@ -262,6 +305,15 @@ con dos sustituciones:
 **Gates al cerrar la fase:**
 - ↻ si falta una calificación, no se revela (RF-31); la huella de la correspondencia al revelar es la sellada [pendiente] — referencia: N clips × 5 respuestas
 - ↻ el informe dice evaluador único, escenas no ciegas por marca de agua, fps de cada motor, «no cabe» con su memoria, e incompleto si hubo tope (RF-35) [pendiente] — referencia: casos límite de la spec
+- ↻ cada cifra del informe se recalcula desde el registro por clip y el libro de gasto y da lo mismo; la que no se puede recalcular no entra [pendiente] — referencia: salida del recálculo; siembra de una cifra alterada cazada en el tramo A
+
+#### Fase 12
+
+**→ produce `Trayectoria de la corrida en la línea herramientas (spec 011): forma y agregados por motor, sin la correspondencia; ingresada con trayectorias:ingesta`**
+- ▸ correr script (determinista) · **escribir la trayectoria de la corrida desde el informe e ingresarla con trayectorias:ingesta** (desde Informe RF-36 con la recomendación por regla (o la marca de incompleto))
+
+**Gates al cerrar la fase:**
+- ↻ solo forma: agregados por motor (clips intentados y fallidos, tiempos, USD y GPU por minuto, costo null sin dato); nunca la correspondencia, nombres de archivo ni texto de las escenas [pendiente] — referencia: verifica:trayectorias en verde, dentro del validate
 
 ## LOS CUATRO TRAMOS
 
@@ -270,7 +322,7 @@ con dos sustituciones:
 | **A · En seco** | 1 y 2, y el paquete de firma | **US$0** | ya | el gate 1: el laboratorio firma el plan, las descripciones y el gasto, y pasa las llaves |
 | **B · Fotogramas** | 4 | centavos, dentro del tope | el laboratorio escribió el gate 1 firmado en la sesión | la lista completa entregada para el gate 2 (RF-3) |
 | **C · La corrida** | 6 a 9 | **≤ 25 USD**, contando B | el laboratorio aprobó la lista por escrito | los clips aquí, el paquete ciego entregado y RunPod limpio |
-| **D · Revelar** | 11 (la 10 son las calificaciones del laboratorio) | US$0 | el laboratorio dice que terminó de calificar | el informe RF-36 y la spec cerrada |
+| **D · Revelar** | 11 y 12 (la 10 son las calificaciones del laboratorio) | US$0 | el laboratorio dice que terminó de calificar | el informe RF-36, la trayectoria de la corrida y la spec cerrada |
 
 ## LIBERTAD TECNICA
 
@@ -280,7 +332,9 @@ El ejecutor elige:
   (API directa o CLI, ver CLI-first en «Restricciones»);
 - cómo se ejecutan los motores (ComfyUI, scripts de referencia de cada proyecto o un contenedor propio);
 - el modelo de imagen concreto (entre los alojados por Cloudflare) y la forma de la plantilla de evaluación;
-- cómo se garantiza el apagado sin esta máquina.
+- cómo se garantiza el apagado sin esta máquina;
+- cómo viaja el `task_id` a cada proveedor y la forma del comando de estado (un comando de terminal o una vista de solo
+  lectura).
 
 Las herramientas que nombra este documento (`tools/banco-motores`, `tools/plano-video`, FFmpeg) son sugerencias
 descartables. Lo único que no se elige está en «Restricciones reales».
@@ -296,16 +350,22 @@ Antes del plan, y con fuentes citadas en él:
 2. **RunPod Secure Cloud**:
    - qué GPU tiene memoria de sobra para los dos (LTX-2.5 pide 32 GB) y en qué regiones;
    - de dónde sale **lo cobrado** (no la tarifa) y cómo se apaga y se borra por API;
-   - qué ofrece para que un pod se apague solo, sin depender de quien lo lanzó.
+   - qué ofrece para que un pod se apague solo, sin depender de quien lo lanzó;
+   - cómo se lleva un identificador propio (el `task_id`) en cada invocación, y cómo se lee después.
 3. **Workers AI y AI Gateway**:
    - qué modelos de video tiene el catálogo ese día, con qué precio por clip, si admiten fotograma clave y si pasan la
      petición a un tercero (la spec lo nombra en sus actores);
    - que la referencia sea **cerrada y de otra familia**: `lightricks/ltx-2-5-fast` no sirve de vara;
    - qué modelos de imagen alojados por Cloudflare dan 1280×720 y 720×1280, y su precio;
    - qué registra AI Gateway de cada llamada (tiempo, estado, costo) y para qué modelos informa el costo;
+   - si AI Gateway admite metadatos propios por llamada (para el `task_id` o la escena) y cómo se busca después una
+     llamada en su registro;
    - de dónde sale lo cobrado por Cloudflare (facturación de la cuenta).
-4. **El trío**: su README, `contrato.ts`, `ejecutor/gasto.ts`, `errores.ts` y sus pruebas, antes de proponer cambios.
-5. **Evaluación a ciegas**: cómo se presentan los clips sin sesgo de orden ni de marca. Bastan dos o tres referencias,
+4. **El trío**: su README, `contrato.ts`, `ejecutor/gasto.ts`, `errores.ts`, la traza del Orquestador y sus pruebas,
+   antes de proponer cambios.
+5. **Las trayectorias**: `trayectorias/README.md` y `scripts/trayectorias/formato.mjs`, que dicen qué campos admite una
+   trayectoria y qué rechaza el verificador.
+6. **Evaluación a ciegas**: cómo se presentan los clips sin sesgo de orden ni de marca. Bastan dos o tres referencias,
    como las recomendaciones de evaluación subjetiva de video de la UIT.
 
 Antes de cada edición grande, reafirma en una línea qué nodo del grafo estás produciendo.
@@ -345,6 +405,9 @@ El evaluador de `/goal` solo ve la conversación. Cada punto se demuestra con sa
     - la nube: Community Cloud rechazada;
     - la ceguera: clip sin audio y códigos que no derivan del motor;
     - la revelación: bloqueada si falta una calificación;
+    - el hilo: un clip sin asiento o sin traza, y un `task_id` dentro del paquete ciego;
+    - el informe: una cifra que no sale del registro y el libro;
+  - la salida del **comando de estado** contra los simulados, sin clips ni miniaturas;
   - la prueba de que, **sin la bandera de gasto**, ninguna llamada sale a RunPod ni a Workers AI.
 - **El paquete del gate 1**, pegado en la sesión: qué firma el laboratorio (plan, descripciones, gasto de hasta 25 USD)
   y cómo pasa las llaves por terminal (ver «Restricciones»).
@@ -359,7 +422,8 @@ El evaluador de `/goal` solo ve la conversación. Cada punto se demuestra con sa
 - **El modelo**: su identificador `@cf/` y su versión, y que lo aloja Cloudflare.
 - **Los fotogramas**: los 13 (10 a 1280×720 y 3 a 720×1280), enseñados con capturas o enlaces y con su resolución
   medida.
-- **El gasto**: cada llamada en AI Gateway, el costo por fotograma con su origen y el libro abierto con ese total.
+- **El gasto**: cada llamada en AI Gateway, el costo por fotograma con su origen y el libro abierto con ese total. Cada
+  asiento lleva su escena y la referencia de su llamada en el registro de AI Gateway.
 - **El paquete del gate 2**: la lista completa (descripción, fotograma y declaración RF-2 de cada escena) entregada para
   que el laboratorio la apruebe por escrito.
 - **El cierre**: commit, validate verde después del commit y la lista de lo que podría estar mal.
@@ -374,6 +438,9 @@ El evaluador de `/goal` solo ve la conversación. Cada punto se demuestra con sa
   - «no cabe» con la memoria medida, si pasa.
 - **Los clips**:
   - el registro por clip completo (RF-11, RF-13 y RF-14), con la referencia a través de AI Gateway y la demora A2A aparte;
+  - el hilo de cada clip: su `task_id` en el registro, el libro, la traza del trío y su origen (RunPod o AI Gateway), con
+    el cruce que da 0 clips sin hilo;
+  - la salida del comando de estado al cerrar cada escena;
   - cada clip traído a esta máquina, con su SHA-256 igual a la de origen;
   - fallidos con su costo y su reintento (RF-16 y RF-17);
   - el orden por escena (RF-12) y la marca «sin fotograma clave» donde toque (RF-9).
@@ -400,6 +467,10 @@ El evaluador de `/goal` solo ve la conversación. Cada punto se demuestra con sa
   - la recomendación de RF-33 o RF-34, o la marca de incompleto de RF-35;
   - lo que dice la spec sobre su alcance: evaluador único, escenas no ciegas por marca de agua, gasto final (fotogramas
     incluidos) y, si pasó de 25 USD, por cuánto y por qué.
+- **El recálculo**: cada cifra del informe vuelta a calcular desde el registro por clip y el libro de gasto, con la
+  salida pegada.
+- **La trayectoria**: la de la corrida, en la línea `herramientas`, ingresada con `npm run trayectorias:ingesta`. Solo
+  forma y agregados por motor, sin la correspondencia, y `verifica:trayectorias` en verde.
 - **El cierre de la spec**: `tareas.md` marcado y `verifica:specs` y validate en verde después del commit.
 
 ## COMANDO DE VALIDACION
@@ -429,7 +500,12 @@ Córrelo tras cada cambio grande y pega su salida. Al cerrar un tramo, después 
 - **La ceguera es del laboratorio**:
   - la correspondencia de códigos y motores no aparece en la conversación, en un nombre de archivo que vea el
     evaluador ni en un commit legible antes de revelar; solo su huella;
+  - el `task_id` no entra al paquete ciego, y el comando de estado no enseña clips, miniaturas ni archivos;
   - **tú no calificas** ningún clip ni opinas cuál parece mejor.
+- **Trazas y trayectorias**:
+  - la trayectoria es solo forma: nunca la correspondencia, nombres de archivo ni el texto de las escenas;
+  - se escribe en el tramo D, después de revelar;
+  - ningún aviso sale por un canal de chat externo: eso exige C3 y C4.
 - **Perímetro**:
   - solo Secure Cloud (RF-39) y solo escenas aprobadas y sus fotogramas (RF-38);
   - los fotogramas, solo con modelos alojados por Cloudflare: si un modelo pasa la petición a un tercero, ese tercero no
@@ -475,6 +551,8 @@ Córrelo tras cada cambio grande y pega su salida. Al cerrar un tramo, después 
 - Otra corrida con otros motores (HunyuanVideo, ArtCraft): mismo banco, nueva corrida.
 - Calificar fuera de esta máquina (Tunnel y Access) o archivar los clips en R2: cambian el perímetro o abren superficie.
 - Exponer el departamento por A2A fuera de esta máquina, a un socio o a internet: skill `add-a2a`, gate humano, C3 y C4.
+- Un tablero permanente o trazas distribuidas (OpenTelemetry) para el banco: si llega a correr seguido, con la dependencia
+  nueva propuesta aparte.
 - Un vigía semanal de versiones nuevas de Wan y LTX y del catálogo y los precios de Workers AI, que **propone** otra
   corrida y no la corre: el patrón de `vigila:versiones`, que en el padrón está declarado como gate que solo propone.
 
@@ -487,7 +565,8 @@ Córrelo tras cada cambio grande y pega su salida. Al cerrar un tramo, después 
   una llave, si el apagado autónomo no se puede armar o si la API no confirma la limpieza. Si un clip no se puede traer
   con su huella, detente antes de borrarlo en RunPod y pregunta. Lo que no se pudo borrar se
   nombra; no se da por limpio.
-- **Tramo D**: si falta una calificación, no reveles. Di cuáles faltan y detente.
+- **Tramo D**: si falta una calificación, no reveles. Di cuáles faltan y detente. Si una cifra del informe no se puede
+  recalcular desde el registro y el libro, no la pongas: di cuál y por qué.
 - **Siempre**: una cifra que no se midió es «desconocido», nunca una estimación con cara de dato. Un gate humano se
   espera; no se rodea.
 
@@ -495,11 +574,11 @@ Córrelo tras cada cambio grande y pega su salida. Al cerrar un tramo, después 
 
 Lo que se pega en `/goal` son estos bloques, uno por tramo, **nunca este archivo**. Medidos con `wc -m` el 2026-11-19.
 
-### Tramo A — en seco (1994 caracteres)
+### Tramo A — en seco (2117 caracteres)
 
 ```
 /goal Recorre el TRAMO A (en seco, US$0) de /home/gsore/code/template/.claude/worktrees/prod_video_a2a/docs/goals/motores-de-video.md. Léelo ENTERO, y la spec 017 que cita; antes de cada edición grande, reafirma en una línea qué nodo del grafo produces.
-Outcome: la prueba de motores de video queda lista para firmar: spec 017 registrada, plan con C3, regla sellada, 10 escenas sintéticas y un banco (el trío en A2A local) que mide, topa el gasto, se apaga solo y empaqueta a ciegas, probado contra simulados.
+Outcome: la prueba de motores de video queda lista para firmar: spec 017 registrada, plan con C3, regla sellada, 10 escenas sintéticas y un banco (el trío en A2A local) que mide, topa el gasto, se apaga solo, enhebra cada clip por su task_id, enseña su estado y empaqueta a ciegas, probado contra simulados.
 Libertad técnica salvo las RESTRICCIONES del archivo; el trío es el punto de partida salvo que el plan pruebe que no encaja. Investiga las fuentes oficiales de Wan 2.2, LTX-2.5, RunPod, Workers AI y AI Gateway.
 VALIDA: declara tu comando en el primer checkpoint (con npm run verifica:specs y las pruebas del banco); córrelo tras cada cambio grande y pega su salida.
 HECHO cuando (el evaluador solo ve esta conversación: pega la evidencia):
@@ -507,7 +586,7 @@ HECHO cuando (el evaluador solo ve esta conversación: pega la evidencia):
 - PRP-019 y plan.md resuelven las dudas de plan y los cinco puntos del trío, con fuentes, C3 y costo por toma y fotograma; referencia cerrada, ni Wan ni LTX
 - la huella de la regla RF-33/34/35 pegada
 - las 10 escenas con su declaración RF-2 y las 3 verticales
-- el trío en 127.0.0.1 con firmas de tarjeta verificadas; el banco en verde con las siembras N/N (tope predictivo, error del proveedor como fallido, apagado con el orquestador muerto); sin bandera de gasto nada sale a la nube
+- el trío en 127.0.0.1 con firmas de tarjeta verificadas; el banco en verde con las siembras N/N (tope predictivo, error del proveedor como fallido, apagado con el orquestador muerto, clip sin hilo, cifra no recalculable); la salida del comando de estado; sin bandera de gasto nada sale a la nube
 - el paquete del gate 1 pegado: qué firma el laboratorio y cómo pasa las llaves
 - commit y taskset -c 0-3 npm run validate en verde después del commit
 - la lista de lo que podría estar mal, resuelta o declarada
@@ -532,7 +611,7 @@ RESTRICCIONES: las del archivo; ningún clip; ninguna llamada a RunPod; no cruce
 RED DE SEGURIDAD: si ningún modelo alojado por Cloudflare da las dos resoluciones, o falta una llave, detente y proponlo en la sesión.
 ```
 
-### Tramo C — la corrida (1845 caracteres)
+### Tramo C — la corrida (1947 caracteres)
 
 ```
 /goal Recorre el TRAMO C (la corrida, tope 25 USD contando los fotogramas) de /home/gsore/code/template/.claude/worktrees/prod_video_a2a/docs/goals/motores-de-video.md. Léelo ENTERO, con la spec 017, su plan.md y el PRP-019. Antes de gastar, cita la aprobación escrita de la lista (gate 2) que escribió el laboratorio; si no está, detente.
@@ -542,7 +621,8 @@ HECHO cuando (el evaluador solo ve esta conversación: pega la evidencia):
 - la aprobación del gate 2 citada y las llaves de RunPod confirmadas enmascaradas (presente y largo)
 - GPU, nube SECURE y región leídas de la API; el vigilante del pod armado antes del primer clip, y cómo se comprobó
 - versiones y SHA-256 de cada archivo de pesos
-- el registro por clip completo (referencia por AI Gateway, demora A2A aparte), fallidos con su reintento, orden por escena
+- el registro por clip completo (referencia por AI Gateway, demora A2A aparte), fallidos con su reintento, orden por escena; el hilo de cada task_id con 0 clips sin hilo
+- la salida del comando de estado al cerrar cada escena
 - cada clip aquí con su SHA-256 igual a la de origen
 - el gasto tras cada clip (sumando el del tramo B) y el total según lo cobrado
 - la API confirma 0 pods y 0 volúmenes, y la comprobación de 24 h queda programada (solo lectura, se borra sola)
@@ -552,7 +632,7 @@ RESTRICCIONES: las del archivo; tú no calificas ningún clip; nada se publica; 
 RED DE SEGURIDAD: al tocar el tope, sin Secure Cloud, si un motor no cabe, si falta una llave, si el apagado autónomo no se arma o si un clip no llega con su huella, detente y reporta antes de borrar.
 ```
 
-### Tramo D — revelar (1268 caracteres)
+### Tramo D — revelar (1449 caracteres)
 
 ```
 /goal Recorre el TRAMO D (revelar, US$0) de /home/gsore/code/template/.claude/worktrees/prod_video_a2a/docs/goals/motores-de-video.md. Léelo ENTERO, con la spec 017.
@@ -563,6 +643,7 @@ HECHO cuando (el evaluador solo ve esta conversación: pega la evidencia):
 - la huella de la correspondencia es igual a la del tramo C y la de la regla, igual a la del tramo A
 - la salida de la comprobación de limpieza de 24 h, o si aún no corrió, la API ahora, con 0 pods y 0 volúmenes
 - el informe RF-36 por motor (calificación, distancia a la referencia, costo y tiempo por minuto terminado, fallidos, memoria máxima, licencia y fps), con la recomendación RF-33/34 o la marca RF-35, el gasto final con los fotogramas y lo que la spec pide decir sobre su alcance
+- cada cifra del informe recalculada desde el registro y el libro; la trayectoria de la corrida en la línea herramientas, sin la correspondencia, con verifica:trayectorias en verde
 - tareas.md marcado; verifica:specs y validate en verde después del commit
 RESTRICCIONES: las del archivo; no adoptes, instales ni configures ningún motor.
 RED DE SEGURIDAD: si tras 20 turnos no converges, detente y reporta.
