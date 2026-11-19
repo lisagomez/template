@@ -1,0 +1,7 @@
+export { determina, lecturaFinal, type Estrategia, type PalancaPropuesta, type Efecto, type Plan } from './determina.js'
+export { redacta, cifrasRespaldadas, type Redactor, type PeticionRedaccion } from './redaccion.js'
+export { cumplimiento, DEFINICIONES, type ConsultaReglas, type ReglaCitada, type Termino } from './cumplimiento.js'
+export { palancasDe, busca, type Palanca } from './palancas.js'
+export { VALORIZA, type Modalidad, type Nicho, type Relojes } from './diagnostico.js'
+export type { Estructura, Alerta, Flujo, Beneficiario } from './estructura.js'
+export { reglasDeConocimiento } from './reglas.js'

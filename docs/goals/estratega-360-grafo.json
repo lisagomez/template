@@ -2,70 +2,402 @@
   "slug": "estratega-360",
   "titulo": "Estratega 360 de marca blanca: el agente decide la estrategia por caso y el motor la mide en tres relojes",
   "nodos": [
-    { "id": "prototipo", "label": "Paquete del laboratorio (Downloads/estratega-360): motor.js, supuestos, dbt (93 nodos), tableros, capa, spec borrador y web; verificado fuera del template el 2026-10-28", "estado": "ambar" },
-    { "id": "formulas", "label": "Las dos fórmulas de la red dental: ingreso contratado y cash inflow/outflow, tres relojes, puentes, intercompañía y el ejemplo de Zapopan oct-2026", "estado": "ambar" },
-    { "id": "piezas-template", "label": "Lo que ya existe en main: tools/capa, tools/estudio-dashboards, tools/grafo-conocimiento + tools/conocimiento, contabilidad y routing de modelos, productos/PLANTILLA.md, inventario", "estado": "morado" },
-    { "id": "mapa-piezas", "label": "docs/goals/estratega-360-mapa.md: qué se porta, qué se importa, qué choca (spec 016 tomada, window.claude, DuckDB frente al lock del repo)", "estado": "gris" },
-    { "id": "metodo", "label": "Contrato del método financiero de marca blanca: modalidades de ingreso, tres relojes, CI/CO por actividad, puentes, intercompañía, vista gerencial/NIF, FCL y COC (tipos Zod + documento)", "estado": "gris" },
-    { "id": "spec-017", "label": ".claude/specs/017-estratega-360/spec.md: la spec del paquete con los RF nuevos en EARS (marca blanca, estrategia por caso, caja), en BORRADOR", "estado": "gris" },
-    { "id": "nucleo", "label": "tools/estratega-360/src: el motor generalizado; un caso es configuración, sin React, Next ni Supabase", "estado": "gris" },
-    { "id": "caso-ceiba", "label": "Caso Grupo Ceiba 360 (verticales con MRR, setup, rev share y JV) con su golden y cada delta contra el 28/10 explicado", "estado": "gris" },
-    { "id": "caso-dental", "label": "Red dental sintética sin marca (HQ franquiciante, unidades, especialistas, aseguradoras; tabulador, cápita y privado) con el golden de Zapopan al peso", "estado": "gris" },
-    { "id": "caso-tercero", "label": "Un tercer caso que el núcleo no conoce, con otra forma de ingreso y otra estructura, que entra solo con configuración", "estado": "gris" },
-    { "id": "estratega", "label": "El agente: lee el caso, determina modalidades, estructura, relojes y palancas del catálogo, propone con razón en una frase; el motor pone cada cifra", "estado": "gris" },
-    { "id": "semantica", "label": "tools/estratega-360/semantica: dbt + MetricFlow genérico por caso, con métricas de caja y pruebas de puente", "estado": "gris" },
-    { "id": "cumplimiento", "label": "Cruce de cada término con reglas citadas de tools/conocimiento; lo que no tiene regla queda «por sembrar» y como dictamen pendiente", "estado": "gris" },
-    { "id": "pantallas", "label": "src/features/estratega-360 + su ruta: entrevista, términos, estructura, NOVA, plan financiero en tres relojes, cumplimiento y tablero con agente", "estado": "gris" },
-    { "id": "capa-producto", "label": "enchufe.json, composición, productos/estratega-360.json e inventario/activos.json", "estado": "gris" },
-    { "id": "revision-contable", "label": "Informe de un revisor que no escribió el núcleo: re-deriva a mano los puentes de los golden y lista discrepancias", "estado": "gris" },
-    { "id": "evidencia", "label": "docs/goals/estratega-360-reporte.md + capturas + decisiones + lo que podría estar mal + propuestas de CDC fuera del registro", "estado": "gris" }
+    {
+      "id": "prototipo",
+      "label": "Paquete del laboratorio (Downloads/estratega-360): motor.js, supuestos, dbt (93 nodos), tableros, capa, spec borrador y web; verificado fuera del template el 2026-10-28",
+      "estado": "ambar"
+    },
+    {
+      "id": "formulas",
+      "label": "Las dos fórmulas de la red dental: ingreso contratado y cash inflow/outflow, tres relojes, puentes, intercompañía y el ejemplo de Zapopan oct-2026",
+      "estado": "ambar"
+    },
+    {
+      "id": "piezas-template",
+      "label": "Lo que ya existe en main: tools/capa, tools/estudio-dashboards, tools/grafo-conocimiento + tools/conocimiento, contabilidad y routing de modelos, productos/PLANTILLA.md, inventario",
+      "estado": "morado"
+    },
+    {
+      "id": "mapa-piezas",
+      "label": "docs/goals/estratega-360-mapa.md: qué se porta, qué se importa, qué choca (spec 016 tomada, window.claude, DuckDB frente al lock del repo)",
+      "estado": "ambar"
+    },
+    {
+      "id": "metodo",
+      "label": "Contrato del método financiero de marca blanca: modalidades de ingreso, tres relojes, CI/CO por actividad, puentes, intercompañía, vista gerencial/NIF, FCL y COC (tipos Zod + documento)",
+      "estado": "ambar"
+    },
+    {
+      "id": "spec-017",
+      "label": ".claude/specs/017-estratega-360/spec.md: la spec del paquete con los RF nuevos en EARS (marca blanca, estrategia por caso, caja), en BORRADOR",
+      "estado": "gris"
+    },
+    {
+      "id": "nucleo",
+      "label": "tools/estratega-360/src: el motor generalizado; un caso es configuración, sin React, Next ni Supabase",
+      "estado": "ambar"
+    },
+    {
+      "id": "caso-ceiba",
+      "label": "Caso Grupo Ceiba 360 (verticales con MRR, setup, rev share y JV) con su golden y cada delta contra el 28/10 explicado",
+      "estado": "ambar"
+    },
+    {
+      "id": "caso-dental",
+      "label": "Red dental sintética sin marca (HQ franquiciante, unidades, especialistas, aseguradoras; tabulador, cápita y privado) con el golden de Zapopan al peso",
+      "estado": "ambar"
+    },
+    {
+      "id": "caso-tercero",
+      "label": "Un tercer caso que el núcleo no conoce, con otra forma de ingreso y otra estructura, que entra solo con configuración",
+      "estado": "ambar"
+    },
+    {
+      "id": "estratega",
+      "label": "El agente: lee el caso, determina modalidades, estructura, relojes y palancas del catálogo, propone con razón en una frase; el motor pone cada cifra",
+      "estado": "gris"
+    },
+    {
+      "id": "semantica",
+      "label": "tools/estratega-360/semantica: dbt + MetricFlow genérico por caso, con métricas de caja y pruebas de puente",
+      "estado": "gris"
+    },
+    {
+      "id": "cumplimiento",
+      "label": "Cruce de cada término con reglas citadas de tools/conocimiento; lo que no tiene regla queda «por sembrar» y como dictamen pendiente",
+      "estado": "gris"
+    },
+    {
+      "id": "pantallas",
+      "label": "src/features/estratega-360 + su ruta: entrevista, términos, estructura, NOVA, plan financiero en tres relojes, cumplimiento y tablero con agente",
+      "estado": "gris"
+    },
+    {
+      "id": "capa-producto",
+      "label": "enchufe.json, composición, productos/estratega-360.json e inventario/activos.json",
+      "estado": "gris"
+    },
+    {
+      "id": "revision-contable",
+      "label": "Informe de un revisor que no escribió el núcleo: re-deriva a mano los puentes de los golden y lista discrepancias",
+      "estado": "gris"
+    },
+    {
+      "id": "evidencia",
+      "label": "docs/goals/estratega-360-reporte.md + capturas + decisiones + lo que podría estar mal + propuestas de CDC fuera del registro",
+      "estado": "gris"
+    }
   ],
   "aristas": [
-    { "id": "a1", "from": "prototipo", "to": "mapa-piezas", "tipo": "agente", "label": "inventariar el paquete: qué hace cada pieza y dónde va en el template" },
-    { "id": "a2", "from": "piezas-template", "to": "mapa-piezas", "tipo": "agente", "label": "leer contratos de capa, estudio-dashboards, conocimiento y contabilidad; marcar lo que se importa" },
-    { "id": "a3", "from": "formulas", "to": "metodo", "tipo": "agente", "label": "quitar la marca y generalizar: modalidades, relojes, puentes e intercompañía como contrato" },
-    { "id": "a4", "from": "prototipo", "to": "metodo", "tipo": "agente", "label": "medir qué hace hoy el motor con devengo y caja (CxC, CxP, EBITDA) y dónde mezcla relojes" },
-    { "id": "a5", "from": "mapa-piezas", "to": "spec-017", "tipo": "agente", "label": "renumerar y reubicar la spec del paquete" },
-    { "id": "a6", "from": "metodo", "to": "spec-017", "tipo": "agente", "label": "añadir los RF de caja, marca blanca y estrategia por caso en EARS, con su C4" },
-    { "id": "a7", "from": "metodo", "to": "nucleo", "tipo": "mixta", "label": "implementar el contrato del método con pruebas de identidad" },
-    { "id": "a8", "from": "prototipo", "to": "nucleo", "tipo": "mixta", "label": "portar el motor y sus invariantes (balance, meses reales fijos, banda de equilibrio)" },
-    { "id": "a9", "from": "mapa-piezas", "to": "nucleo", "tipo": "mixta", "label": "respetar fronteras: núcleo puro, lo demás en entry points aparte" },
-    { "id": "a10", "from": "nucleo", "to": "caso-ceiba", "tipo": "mixta", "label": "configurar Ceiba y comparar contra los resultados del 28/10" },
-    { "id": "a11", "from": "nucleo", "to": "caso-dental", "tipo": "mixta", "label": "configurar la red dental y reproducir Zapopan oct-2026" },
-    { "id": "a12", "from": "nucleo", "to": "caso-tercero", "tipo": "mixta", "label": "dar de alta un caso nuevo sin tocar el núcleo" },
-    { "id": "a13", "from": "caso-ceiba", "to": "estratega", "tipo": "agente", "label": "determinar y proponer la estrategia de Ceiba" },
-    { "id": "a14", "from": "caso-dental", "to": "estratega", "tipo": "agente", "label": "determinar y proponer la estrategia de la red dental" },
-    { "id": "a15", "from": "caso-tercero", "to": "estratega", "tipo": "agente", "label": "determinar y proponer la estrategia del tercer caso" },
-    { "id": "a16", "from": "caso-ceiba", "to": "semantica", "tipo": "script", "label": "generar seeds deterministas con huella" },
-    { "id": "a17", "from": "caso-dental", "to": "semantica", "tipo": "script", "label": "generar seeds deterministas con huella" },
-    { "id": "a18", "from": "caso-tercero", "to": "semantica", "tipo": "script", "label": "generar seeds deterministas con huella" },
-    { "id": "a19", "from": "estratega", "to": "cumplimiento", "tipo": "agente", "label": "cruzar cada término propuesto con reglas citadas" },
-    { "id": "a20", "from": "piezas-template", "to": "cumplimiento", "tipo": "script", "label": "consultar el motor de reglas por dominio y versión fijada" },
-    { "id": "a21", "from": "semantica", "to": "pantallas", "tipo": "agente", "label": "tableros y vistas sobre métricas del catálogo" },
-    { "id": "a22", "from": "estratega", "to": "pantallas", "tipo": "agente", "label": "propuesta por caso con razón y efecto sobre todas las partes" },
-    { "id": "a23", "from": "cumplimiento", "to": "pantallas", "tipo": "agente", "label": "lista de cumplimiento con fuente o «por sembrar»" },
-    { "id": "a24", "from": "pantallas", "to": "capa-producto", "tipo": "agente", "label": "declarar enchufe, composición y manifiesto" },
-    { "id": "a25", "from": "spec-017", "to": "capa-producto", "tipo": "agente", "label": "el manifiesto apunta a la spec y a las decisiones" },
-    { "id": "a26", "from": "caso-ceiba", "to": "revision-contable", "tipo": "agente", "label": "revisor aparte re-deriva el golden de Ceiba" },
-    { "id": "a27", "from": "caso-dental", "to": "revision-contable", "tipo": "agente", "label": "revisor aparte re-deriva Zapopan partida por partida" },
-    { "id": "a28", "from": "semantica", "to": "revision-contable", "tipo": "agente", "label": "revisor aparte coteja SQL contra motor" },
-    { "id": "a29", "from": "pantallas", "to": "evidencia", "tipo": "agente", "label": "capturas con Playwright" },
-    { "id": "a30", "from": "revision-contable", "to": "evidencia", "tipo": "agente", "label": "discrepancias y su cierre" },
-    { "id": "a31", "from": "capa-producto", "to": "evidencia", "tipo": "agente", "label": "salida de los verificadores" }
+    {
+      "id": "a1",
+      "from": "prototipo",
+      "to": "mapa-piezas",
+      "tipo": "agente",
+      "label": "inventariar el paquete: qué hace cada pieza y dónde va en el template"
+    },
+    {
+      "id": "a2",
+      "from": "piezas-template",
+      "to": "mapa-piezas",
+      "tipo": "agente",
+      "label": "leer contratos de capa, estudio-dashboards, conocimiento y contabilidad; marcar lo que se importa"
+    },
+    {
+      "id": "a3",
+      "from": "formulas",
+      "to": "metodo",
+      "tipo": "agente",
+      "label": "quitar la marca y generalizar: modalidades, relojes, puentes e intercompañía como contrato"
+    },
+    {
+      "id": "a4",
+      "from": "prototipo",
+      "to": "metodo",
+      "tipo": "agente",
+      "label": "medir qué hace hoy el motor con devengo y caja (CxC, CxP, EBITDA) y dónde mezcla relojes"
+    },
+    {
+      "id": "a5",
+      "from": "mapa-piezas",
+      "to": "spec-017",
+      "tipo": "agente",
+      "label": "renumerar y reubicar la spec del paquete"
+    },
+    {
+      "id": "a6",
+      "from": "metodo",
+      "to": "spec-017",
+      "tipo": "agente",
+      "label": "añadir los RF de caja, marca blanca y estrategia por caso en EARS, con su C4"
+    },
+    {
+      "id": "a7",
+      "from": "metodo",
+      "to": "nucleo",
+      "tipo": "mixta",
+      "label": "implementar el contrato del método con pruebas de identidad"
+    },
+    {
+      "id": "a8",
+      "from": "prototipo",
+      "to": "nucleo",
+      "tipo": "mixta",
+      "label": "portar el motor y sus invariantes (balance, meses reales fijos, banda de equilibrio)"
+    },
+    {
+      "id": "a9",
+      "from": "mapa-piezas",
+      "to": "nucleo",
+      "tipo": "mixta",
+      "label": "respetar fronteras: núcleo puro, lo demás en entry points aparte"
+    },
+    {
+      "id": "a10",
+      "from": "nucleo",
+      "to": "caso-ceiba",
+      "tipo": "mixta",
+      "label": "configurar Ceiba y comparar contra los resultados del 28/10"
+    },
+    {
+      "id": "a11",
+      "from": "nucleo",
+      "to": "caso-dental",
+      "tipo": "mixta",
+      "label": "configurar la red dental y reproducir Zapopan oct-2026"
+    },
+    {
+      "id": "a12",
+      "from": "nucleo",
+      "to": "caso-tercero",
+      "tipo": "mixta",
+      "label": "dar de alta un caso nuevo sin tocar el núcleo"
+    },
+    {
+      "id": "a13",
+      "from": "caso-ceiba",
+      "to": "estratega",
+      "tipo": "agente",
+      "label": "determinar y proponer la estrategia de Ceiba"
+    },
+    {
+      "id": "a14",
+      "from": "caso-dental",
+      "to": "estratega",
+      "tipo": "agente",
+      "label": "determinar y proponer la estrategia de la red dental"
+    },
+    {
+      "id": "a15",
+      "from": "caso-tercero",
+      "to": "estratega",
+      "tipo": "agente",
+      "label": "determinar y proponer la estrategia del tercer caso"
+    },
+    {
+      "id": "a16",
+      "from": "caso-ceiba",
+      "to": "semantica",
+      "tipo": "script",
+      "label": "generar seeds deterministas con huella"
+    },
+    {
+      "id": "a17",
+      "from": "caso-dental",
+      "to": "semantica",
+      "tipo": "script",
+      "label": "generar seeds deterministas con huella"
+    },
+    {
+      "id": "a18",
+      "from": "caso-tercero",
+      "to": "semantica",
+      "tipo": "script",
+      "label": "generar seeds deterministas con huella"
+    },
+    {
+      "id": "a19",
+      "from": "estratega",
+      "to": "cumplimiento",
+      "tipo": "agente",
+      "label": "cruzar cada término propuesto con reglas citadas"
+    },
+    {
+      "id": "a20",
+      "from": "piezas-template",
+      "to": "cumplimiento",
+      "tipo": "script",
+      "label": "consultar el motor de reglas por dominio y versión fijada"
+    },
+    {
+      "id": "a21",
+      "from": "semantica",
+      "to": "pantallas",
+      "tipo": "agente",
+      "label": "tableros y vistas sobre métricas del catálogo"
+    },
+    {
+      "id": "a22",
+      "from": "estratega",
+      "to": "pantallas",
+      "tipo": "agente",
+      "label": "propuesta por caso con razón y efecto sobre todas las partes"
+    },
+    {
+      "id": "a23",
+      "from": "cumplimiento",
+      "to": "pantallas",
+      "tipo": "agente",
+      "label": "lista de cumplimiento con fuente o «por sembrar»"
+    },
+    {
+      "id": "a24",
+      "from": "pantallas",
+      "to": "capa-producto",
+      "tipo": "agente",
+      "label": "declarar enchufe, composición y manifiesto"
+    },
+    {
+      "id": "a25",
+      "from": "spec-017",
+      "to": "capa-producto",
+      "tipo": "agente",
+      "label": "el manifiesto apunta a la spec y a las decisiones"
+    },
+    {
+      "id": "a26",
+      "from": "caso-ceiba",
+      "to": "revision-contable",
+      "tipo": "agente",
+      "label": "revisor aparte re-deriva el golden de Ceiba"
+    },
+    {
+      "id": "a27",
+      "from": "caso-dental",
+      "to": "revision-contable",
+      "tipo": "agente",
+      "label": "revisor aparte re-deriva Zapopan partida por partida"
+    },
+    {
+      "id": "a28",
+      "from": "semantica",
+      "to": "revision-contable",
+      "tipo": "agente",
+      "label": "revisor aparte coteja SQL contra motor"
+    },
+    {
+      "id": "a29",
+      "from": "pantallas",
+      "to": "evidencia",
+      "tipo": "agente",
+      "label": "capturas con Playwright"
+    },
+    {
+      "id": "a30",
+      "from": "revision-contable",
+      "to": "evidencia",
+      "tipo": "agente",
+      "label": "discrepancias y su cierre"
+    },
+    {
+      "id": "a31",
+      "from": "capa-producto",
+      "to": "evidencia",
+      "tipo": "agente",
+      "label": "salida de los verificadores"
+    }
   ],
   "lazos": [
-    { "id": "L1", "sobre": "nodo:mapa-piezas", "label": "nada se reimplementa", "referencia": "capa, estudio-dashboards, conocimiento y contabilidad se importan; cada pieza del paquete tiene fila con destino", "estado": "gris" },
-    { "id": "L2", "sobre": "nodo:metodo", "label": "identidades de cuentas", "referencia": "cobros = IC − castigos − ΔCxC + ΔAnticipos; FCO = EBITDA devengado − ΔCT − impuestos pagados; CI_red = CI_unidades + CI_HQ − intercompañía; probadas con casos sembrados", "estado": "gris" },
-    { "id": "L3", "sobre": "nodo:nucleo", "label": "invariantes del motor", "referencia": "activo = pasivo + capital cada mes de cada corrida; los meses reales no cambian con los términos; misma semilla, mismo resultado; corrida completa < 50 ms", "estado": "gris" },
-    { "id": "L4", "sobre": "nodo:caso-dental", "label": "golden al peso", "referencia": "IC 866,162 → CI operativo 832,268 → EBITDA devengado 149,232 → FCO 116,732 → FCL 81,732; la fórmula vieja da 125,732 y el delta se explica", "estado": "gris" },
-    { "id": "L5", "sobre": "nodo:caso-ceiba", "label": "paridad con el 28/10", "referencia": "10/10 en banda, puente 9.8 M, equilibrio nov-2027, ARR 107 M; o cada delta explicado por partida y por reloj", "estado": "gris" },
-    { "id": "L6", "sobre": "arista:a12", "label": "marca blanca", "referencia": "el commit del tercer caso no toca tools/estratega-360/src; ni Ceiba, ni la red dental, ni su marca aparecen en el núcleo", "estado": "gris" },
-    { "id": "L7", "sobre": "nodo:estratega", "label": "el LLM no da cifras", "referencia": "toda cifra sale del motor; sin LLM la estrategia sale igual (determinista); una métrica fuera de catálogo no se sustituye", "estado": "gris" },
-    { "id": "L8", "sobre": "nodo:semantica", "label": "dbt en verde por caso", "referencia": "saldo = inicial + CI − CO (tolerancia 0); puente de cobro ≤ 0.5 % del IC; puente de pago ≤ 1 %; intercompañía suma cero consolidada; SQL = motor; mf validate-configs", "estado": "gris" },
-    { "id": "L9", "sobre": "nodo:cumplimiento", "label": "toda regla citada existe", "referencia": "cada cita resuelve en tools/conocimiento con su versión; lo que no, «por sembrar»; nada se siembra", "estado": "gris" },
-    { "id": "L10", "sobre": "nodo:revision-contable", "label": "sin auto-sello", "referencia": "el revisor no escribió el núcleo; cero discrepancias abiertas", "estado": "gris" },
-    { "id": "L11", "sobre": "nodo:pantallas", "label": "vistas sin errores", "referencia": "Playwright: cada vista sin errores de consola a 1360 px claro y 390 px oscuro", "estado": "gris" },
-    { "id": "L12", "sobre": "nodo:capa-producto", "label": "la capa lo acepta", "referencia": "validaEnchufe y compone en verde; npm run verifica:productos e inventario:vista en verde", "estado": "gris" },
-    { "id": "L13", "sobre": "nodo:spec-017", "label": "spec íntegra y sin firmar", "referencia": "npm run verifica:specs en verde; estado BORRADOR; C4 en la spec y C3 en el plan", "estado": "gris" }
+    {
+      "id": "L1",
+      "sobre": "nodo:mapa-piezas",
+      "label": "nada se reimplementa",
+      "referencia": "capa, estudio-dashboards, conocimiento y contabilidad se importan; cada pieza del paquete tiene fila con destino",
+      "estado": "ambar"
+    },
+    {
+      "id": "L2",
+      "sobre": "nodo:metodo",
+      "label": "identidades de cuentas",
+      "referencia": "cobros = IC − castigos − ΔCxC + ΔAnticipos; FCO = EBITDA devengado − ΔCT − impuestos pagados; CI_red = CI_unidades + CI_HQ − intercompañía; probadas con casos sembrados",
+      "estado": "ambar"
+    },
+    {
+      "id": "L3",
+      "sobre": "nodo:nucleo",
+      "label": "invariantes del motor",
+      "referencia": "activo = pasivo + capital cada mes de cada corrida; los meses reales no cambian con los términos; misma semilla, mismo resultado; corrida completa < 50 ms",
+      "estado": "ambar"
+    },
+    {
+      "id": "L4",
+      "sobre": "nodo:caso-dental",
+      "label": "golden al peso",
+      "referencia": "IC 866,162 → CI operativo 832,268 → EBITDA devengado 149,232 → FCO 116,732 → FCL 81,732; la fórmula vieja da 125,732 y el delta se explica",
+      "estado": "ambar"
+    },
+    {
+      "id": "L5",
+      "sobre": "nodo:caso-ceiba",
+      "label": "paridad con el 28/10",
+      "referencia": "10/10 en banda, puente 9.8 M, equilibrio nov-2027, ARR 107 M; o cada delta explicado por partida y por reloj",
+      "estado": "ambar"
+    },
+    {
+      "id": "L6",
+      "sobre": "arista:a12",
+      "label": "marca blanca",
+      "referencia": "el commit del tercer caso no toca tools/estratega-360/src; ni Ceiba, ni la red dental, ni su marca aparecen en el núcleo",
+      "estado": "ambar"
+    },
+    {
+      "id": "L7",
+      "sobre": "nodo:estratega",
+      "label": "el LLM no da cifras",
+      "referencia": "toda cifra sale del motor; sin LLM la estrategia sale igual (determinista); una métrica fuera de catálogo no se sustituye",
+      "estado": "gris"
+    },
+    {
+      "id": "L8",
+      "sobre": "nodo:semantica",
+      "label": "dbt en verde por caso",
+      "referencia": "saldo = inicial + CI − CO (tolerancia 0); puente de cobro ≤ 0.5 % del IC; puente de pago ≤ 1 %; intercompañía suma cero consolidada; SQL = motor; mf validate-configs",
+      "estado": "gris"
+    },
+    {
+      "id": "L9",
+      "sobre": "nodo:cumplimiento",
+      "label": "toda regla citada existe",
+      "referencia": "cada cita resuelve en tools/conocimiento con su versión; lo que no, «por sembrar»; nada se siembra",
+      "estado": "gris"
+    },
+    {
+      "id": "L10",
+      "sobre": "nodo:revision-contable",
+      "label": "sin auto-sello",
+      "referencia": "el revisor no escribió el núcleo; cero discrepancias abiertas",
+      "estado": "gris"
+    },
+    {
+      "id": "L11",
+      "sobre": "nodo:pantallas",
+      "label": "vistas sin errores",
+      "referencia": "Playwright: cada vista sin errores de consola a 1360 px claro y 390 px oscuro",
+      "estado": "gris"
+    },
+    {
+      "id": "L12",
+      "sobre": "nodo:capa-producto",
+      "label": "la capa lo acepta",
+      "referencia": "validaEnchufe y compone en verde; npm run verifica:productos e inventario:vista en verde",
+      "estado": "gris"
+    },
+    {
+      "id": "L13",
+      "sobre": "nodo:spec-017",
+      "label": "spec íntegra y sin firmar",
+      "referencia": "npm run verifica:specs en verde; estado BORRADOR; C4 en la spec y C3 en el plan",
+      "estado": "gris"
+    }
   ]
 }
