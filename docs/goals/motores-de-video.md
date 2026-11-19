@@ -1,9 +1,12 @@
-# Motores de video: la prueba comparativa de la spec 017, medida y a ciegas — Spec del goal
+# Motores de video: la prueba comparativa de la spec 018, medida y a ciegas — Spec del goal
 
 > Compilado con `/goal-compiler` el 2026-11-19 en el worktree `prod_video_a2a`, sobre `origin/main` (`68cd15f`), y traído
 > a `171a859` el mismo día: la línea 26 de Node (#321 y #322).
-> **Entrada**: la spec 017 que escribió el laboratorio con `/spec-generator` el 2026-11-18, en
+> **Entrada**: la spec que escribió el laboratorio con `/spec-generator` el 2026-11-18, titulada «Spec 017», en
 > `/mnt/c/Users/gsore/Downloads/spec.md` (`sha256:0ad757aef15575f2f4c85e36a9449bf6c762d7127acb85ed3f00ae4350bb1f35`).
+> **Se registra como la 018** (decisión del laboratorio, 2026-11-19): el 017 lo tomó la rama `estratega_360` esa mañana.
+> Lo registrado es la entrada con «Spec 018» en la línea 1 y nada más
+> (`sha256:e5cbffb1bdca224dff2b709b782ab02febe836ecf6b2c8341bdeff909eec43a0`).
 > Esa spec manda: este documento no cambia ningún requisito. Solo dice cómo se recorre con `/goal` y dónde se detiene.
 >
 > **Forma: GRAFO.** De las cuatro preguntas del diagnóstico, tres dan sí:
@@ -22,7 +25,8 @@
 
 | Qué | Hecho |
 |---|---|
-| La spec | Pasa `verifica:specs`: **154/154**, probado en una copia temporal ya borrada. Las diez secciones están, los 40 requisitos usan EARS y las cinco dudas van en «Dudas abiertas». El número 017 está libre en todas las ramas y worktrees. |
+| La spec | Pasa `verifica:specs`: **154/154**, probado como 017 en una copia temporal ya borrada (el verificador no lee la línea 1). Las diez secciones están, los 40 requisitos usan EARS y las cinco dudas van en «Dudas abiertas». |
+| El número | La rama local `estratega_360`, todavía sin subir, registró `.claude/specs/017-estratega-360` el 2026-11-19 a las 09:04. El 018 está libre en todas las ramas y worktrees. `verifica:specs` exige numeración **correlativa desde 001, sin saltos ni repetidos**, y `main` llega hasta la 016: la 018 solo pasa cuando la 017 ya está en `main`. |
 | El protocolo | Cada `.claude/specs/NNN-<nombre>/` lleva `spec.md`, `plan.md` y `tareas.md`. El PRP siguiente es el **019**. El C3 va en el plan y el C4 ya está en la spec (`Impacto sobre terceros`). |
 | GPU local | **No hay cómputo.** Hay una AMD RX 9070 XT en Windows, pero WSL no la usa: sin ROCm, sin CUDA y sin `sudo` (ver la nota de entorno de la memoria). Todo cómputo de video va a RunPod. |
 | Herramientas de la máquina | FFmpeg 8.0.1 y `ffprobe`; Docker 29 sin `sudo`; Node 26.13.1 (`main` exige `>=26.13` desde el #322). |
@@ -198,13 +202,13 @@ con dos sustituciones:
 #### Fase 1 · ⚡ GRUPOS EN PARALELO
 
 **→ produce `plan.md + tareas.md + PRP-019: GPU y región Secure Cloud, referencia de Workers AI, ejecución de motores, modelo de imagen para los fotogramas, apagado sin esta máquina, C3 y costo estimado por toma`**
-- ◆ subagente (modelo según C8) · **escribir plan, tareas y PRP-019 con el C3 y las elecciones que la spec deja al plan** (desde Spec 017 registrada en .claude/specs/017-motores-de-video/ (texto idéntico, huella verificada))
+- ◆ subagente (modelo según C8) · **escribir plan, tareas y PRP-019 con el C3 y las elecciones que la spec deja al plan** (desde Spec 018 registrada en .claude/specs/018-motores-de-video/ (la entrada con «Spec 018» en la línea 1 y nada más, huella verificada), con 017-estratega-360 ya en main)
 
 **→ produce `Regla de decisión RF-33/34/35 sellada con huella ANTES de ver un clip`**
-- ◆ subagente (modelo según C8) · **escribir la regla como código y publicar su huella** (desde Spec 017 registrada en .claude/specs/017-motores-de-video/ (texto idéntico, huella verificada))
+- ◆ subagente (modelo según C8) · **escribir la regla como código y publicar su huella** (desde Spec 018 registrada en .claude/specs/018-motores-de-video/ (la entrada con «Spec 018» en la línea 1 y nada más, huella verificada), con 017-estratega-360 ya en main)
 
 **→ produce `10 escenas sintéticas (descripción, 5 s, declaración RF-2) + las 3 verticales elegidas`**
-- ◆ subagente (modelo según C8) · **escribir las escenas sintéticas y elegir las verticales** (desde Spec 017 registrada en .claude/specs/017-motores-de-video/ (texto idéntico, huella verificada))
+- ◆ subagente (modelo según C8) · **escribir las escenas sintéticas y elegir las verticales** (desde Spec 018 registrada en .claude/specs/018-motores-de-video/ (la entrada con «Spec 018» en la línea 1 y nada más, huella verificada), con 017-estratega-360 ya en main)
 
 **Gates al cerrar la fase:**
 - ↻ cada escena declara que no lleva personas reales, marcas, lugares identificables ni voces de terceros [pendiente] — referencia: RF-2: 10/10 declaraciones
@@ -319,7 +323,7 @@ con dos sustituciones:
 
 | Tramo | Fases del plan | Gasto | Empieza cuando | Termina en |
 |---|---|---|---|---|
-| **A · En seco** | 1 y 2, y el paquete de firma | **US$0** | ya | el gate 1: el laboratorio firma el plan, las descripciones y el gasto, y pasa las llaves |
+| **A · En seco** | 1 y 2, y el paquete de firma | **US$0** | `main` trae `.claude/specs/017-estratega-360` y se trajo a la rama | el gate 1: el laboratorio firma el plan, las descripciones y el gasto, y pasa las llaves |
 | **B · Fotogramas** | 4 | centavos, dentro del tope | el laboratorio escribió el gate 1 firmado en la sesión | la lista completa entregada para el gate 2 (RF-3) |
 | **C · La corrida** | 6 a 9 | **≤ 25 USD**, contando B | el laboratorio aprobó la lista por escrito | los clips aquí, el paquete ciego entregado y RunPod limpio |
 | **D · Revelar** | 11 y 12 (la 10 son las calificaciones del laboratorio) | US$0 | el laboratorio dice que terminó de calificar | el informe RF-36, la trayectoria de la corrida y la spec cerrada |
@@ -376,8 +380,11 @@ El evaluador de `/goal` solo ve la conversación. Cada punto se demuestra con sa
 
 ### Tramo A — en seco
 
-- **La spec**: `.claude/specs/017-motores-de-video/spec.md` es idéntica a la de entrada (su SHA-256 pegada, igual a la
-  de arriba), con `plan.md` y `tareas.md` al lado, y `npm run verifica:specs` en verde.
+- **La condición de entrada**: `main` traído a la rama, con `.claude/specs/017-estratega-360` dentro; la salida de
+  `ls .claude/specs` pegada.
+- **La spec**: `.claude/specs/018-motores-de-video/spec.md` es la de entrada con «Spec 018» en la línea 1 y nada más:
+  el `diff` contra la entrada pegado, con su única línea, y la SHA-256 pegada, igual a la registrada de arriba. Lleva
+  `plan.md` y `tareas.md` al lado, y `npm run verifica:specs` en verde.
 - **El plan**:
   - `PRP-019` y `plan.md` resuelven las dudas que la spec deja al plan: GPU y región, referencia (cerrada, de otra
     familia, y si admite fotograma), ejecución de los motores, modelo de imagen para los fotogramas y apagado sin esta
@@ -486,7 +493,7 @@ Córrelo tras cada cambio grande y pega su salida. Al cerrar un tramo, después 
 
 ## RESTRICCIONES REALES
 
-- **La spec 017 manda.** Sus 40 requisitos, sus casos límite y su «Fuera de alcance». Si algo de este documento la
+- **La spec 018 manda.** Sus 40 requisitos, sus casos límite y su «Fuera de alcance». Si algo de este documento la
   contradice, gana la spec y lo dices.
 - **Gasto = gate humano.** Rentar una GPU o llamar a un modelo que cobra es una acción con costo: no ocurre sin la firma
   del gate 1 escrita por el laboratorio en la sesión. El banco corre en **dry-run por defecto** y lo que mueve dinero se
@@ -558,7 +565,9 @@ Córrelo tras cada cambio grande y pega su salida. Al cerrar un tramo, después 
 
 ## RED DE SEGURIDAD
 
-- **Tramo A**: si tras 60 turnos no converge, detente y pega el estado de cada nodo y lazo del grafo.
+- **Tramo A**: si `main` no trae `.claude/specs/017-estratega-360`, detente antes de registrar la spec y dilo: la 018
+  dejaría un salto y `verifica:specs` saldría en rojo. No la registres como 017 ni cambies otra spec. Si tras 60 turnos
+  no converge, detente y pega el estado de cada nodo y lazo del grafo.
 - **Tramo B**: si ningún modelo alojado por Cloudflare da las dos resoluciones, o falta una llave, detente y proponlo en
   la sesión. No cambies de método por tu cuenta.
 - **Tramo C**: detente y reporta al tocar el tope, si la GPU solo está en Community Cloud, si un motor no cabe, si falta
@@ -574,15 +583,15 @@ Córrelo tras cada cambio grande y pega su salida. Al cerrar un tramo, después 
 
 Lo que se pega en `/goal` son estos bloques, uno por tramo, **nunca este archivo**. Medidos con `wc -m` el 2026-11-19.
 
-### Tramo A — en seco (2117 caracteres)
+### Tramo A — en seco (2230 caracteres)
 
 ```
-/goal Recorre el TRAMO A (en seco, US$0) de /home/gsore/code/template/.claude/worktrees/prod_video_a2a/docs/goals/motores-de-video.md. Léelo ENTERO, y la spec 017 que cita; antes de cada edición grande, reafirma en una línea qué nodo del grafo produces.
-Outcome: la prueba de motores de video queda lista para firmar: spec 017 registrada, plan con C3, regla sellada, 10 escenas sintéticas y un banco (el trío en A2A local) que mide, topa el gasto, se apaga solo, enhebra cada clip por su task_id, enseña su estado y empaqueta a ciegas, probado contra simulados.
-Libertad técnica salvo las RESTRICCIONES del archivo; el trío es el punto de partida salvo que el plan pruebe que no encaja. Investiga las fuentes oficiales de Wan 2.2, LTX-2.5, RunPod, Workers AI y AI Gateway.
+/goal Recorre el TRAMO A (en seco, US$0) de /home/gsore/code/template/.claude/worktrees/prod_video_a2a/docs/goals/motores-de-video.md. Léelo ENTERO, y la spec que cita; antes de cada edición grande, reafirma en una línea qué nodo del grafo produces. Antes de registrar la spec, trae main: si no trae .claude/specs/017-estratega-360, detente y dilo.
+Outcome: la prueba de motores de video queda lista para firmar: spec 018 registrada, plan con C3, regla sellada, 10 escenas sintéticas y un banco (el trío en A2A local) que mide, topa el gasto, se apaga solo, enhebra cada clip por su task_id, enseña su estado y empaqueta a ciegas, probado contra simulados.
+Libertad técnica salvo las RESTRICCIONES del archivo; el trío es el punto de partida salvo que el plan pruebe que no encaja. Investiga en fuentes oficiales lo que pide INVESTIGA.
 VALIDA: declara tu comando en el primer checkpoint (con npm run verifica:specs y las pruebas del banco); córrelo tras cada cambio grande y pega su salida.
 HECHO cuando (el evaluador solo ve esta conversación: pega la evidencia):
-- la SHA-256 de .claude/specs/017-motores-de-video/spec.md es sha256:0ad757aef15575f2f4c85e36a9449bf6c762d7127acb85ed3f00ae4350bb1f35 y verifica:specs está en verde
+- .claude/specs/018-motores-de-video/spec.md difiere de la entrada solo en la línea 1 (Spec 018), su SHA-256 es sha256:e5cbffb1bdca224dff2b709b782ab02febe836ecf6b2c8341bdeff909eec43a0 y verifica:specs está en verde
 - PRP-019 y plan.md resuelven las dudas de plan y los cinco puntos del trío, con fuentes, C3 y costo por toma y fotograma; referencia cerrada, ni Wan ni LTX
 - la huella de la regla RF-33/34/35 pegada
 - las 10 escenas con su declaración RF-2 y las 3 verticales
@@ -597,7 +606,7 @@ RED DE SEGURIDAD: si tras 60 turnos no converges, detente y pega el estado de ca
 ### Tramo B — fotogramas (1459 caracteres)
 
 ```
-/goal Recorre el TRAMO B (fotogramas, dentro del tope de 25 USD) de /home/gsore/code/template/.claude/worktrees/prod_video_a2a/docs/goals/motores-de-video.md. Léelo ENTERO, con la spec 017, su plan.md y el PRP-019. Antes de gastar, cita la firma del gate 1 que escribió el laboratorio en la sesión; si no está, detente.
+/goal Recorre el TRAMO B (fotogramas, dentro del tope de 25 USD) de /home/gsore/code/template/.claude/worktrees/prod_video_a2a/docs/goals/motores-de-video.md. Léelo ENTERO, con la spec 018, su plan.md y el PRP-019. Antes de gastar, cita la firma del gate 1 que escribió el laboratorio en la sesión; si no está, detente.
 Outcome: las escenas aprobadas tienen su fotograma clave, hecho con un modelo de imagen alojado por Cloudflare, con cada llamada y su costo registrados, y el laboratorio recibe la lista completa para aprobarla.
 VALIDA: el comando declarado en el tramo A; córrelo tras cada cambio grande y pega su salida.
 HECHO cuando (el evaluador solo ve esta conversación: pega la evidencia):
@@ -614,7 +623,7 @@ RED DE SEGURIDAD: si ningún modelo alojado por Cloudflare da las dos resolucion
 ### Tramo C — la corrida (1947 caracteres)
 
 ```
-/goal Recorre el TRAMO C (la corrida, tope 25 USD contando los fotogramas) de /home/gsore/code/template/.claude/worktrees/prod_video_a2a/docs/goals/motores-de-video.md. Léelo ENTERO, con la spec 017, su plan.md y el PRP-019. Antes de gastar, cita la aprobación escrita de la lista (gate 2) que escribió el laboratorio; si no está, detente.
+/goal Recorre el TRAMO C (la corrida, tope 25 USD contando los fotogramas) de /home/gsore/code/template/.claude/worktrees/prod_video_a2a/docs/goals/motores-de-video.md. Léelo ENTERO, con la spec 018, su plan.md y el PRP-019. Antes de gastar, cita la aprobación escrita de la lista (gate 2) que escribió el laboratorio; si no está, detente.
 Outcome: los tres motores generan las mismas escenas aprobadas en igualdad de condiciones, cada clip queda medido, registrado y traído aquí, el gasto no pasa de 25 USD y el laboratorio recibe un paquete ciego listo para calificar.
 VALIDA: el comando declarado en el tramo A; córrelo tras cada cambio grande y pega su salida.
 HECHO cuando (el evaluador solo ve esta conversación: pega la evidencia):
@@ -635,8 +644,8 @@ RED DE SEGURIDAD: al tocar el tope, sin Secure Cloud, si un motor no cabe, si fa
 ### Tramo D — revelar (1449 caracteres)
 
 ```
-/goal Recorre el TRAMO D (revelar, US$0) de /home/gsore/code/template/.claude/worktrees/prod_video_a2a/docs/goals/motores-de-video.md. Léelo ENTERO, con la spec 017.
-Outcome: el informe RF-36 dice, con la regla sellada antes de ver los clips, si se adopta un motor abierto, y la spec 017 queda cerrada.
+/goal Recorre el TRAMO D (revelar, US$0) de /home/gsore/code/template/.claude/worktrees/prod_video_a2a/docs/goals/motores-de-video.md. Léelo ENTERO, con la spec 018.
+Outcome: el informe RF-36 dice, con la regla sellada antes de ver los clips, si se adopta un motor abierto, y la spec 018 queda cerrada.
 VALIDA: el comando declarado en el tramo A; pega su salida.
 HECHO cuando (el evaluador solo ve esta conversación: pega la evidencia):
 - las calificaciones están completas (N clips × 5 respuestas); si falta una, no reveles: di cuáles faltan y detente

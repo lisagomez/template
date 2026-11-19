@@ -1,10 +1,10 @@
 {
   "slug": "motores-de-video",
-  "titulo": "Spec 017: prueba comparativa de motores de video para el generador de tomas",
+  "titulo": "Spec 018: prueba comparativa de motores de video para el generador de tomas",
   "nodos": [
     {
       "id": "spec",
-      "label": "Spec 017 registrada en .claude/specs/017-motores-de-video/ (texto idéntico, huella verificada)"
+      "label": "Spec 018 registrada en .claude/specs/018-motores-de-video/ (la entrada con «Spec 018» en la línea 1 y nada más, huella verificada), con 017-estratega-360 ya en main"
     },
     {
       "id": "plan",
@@ -244,10 +244,10 @@
   "lazos": [
     {
       "id": "l-huella-spec",
-      "label": "la spec registrada tiene la misma SHA-256 que la de entrada; verifica:specs en verde",
+      "label": "la spec registrada solo difiere de la entrada en la línea 1 («Spec 017» → «Spec 018»); main trae 017-estratega-360, así que la numeración no salta; verifica:specs en verde",
       "sobre": "nodo:spec",
       "estado": "pendiente",
-      "referencia": "sha256:0ad757aef15575f2f4c85e36a9449bf6c762d7127acb85ed3f00ae4350bb1f35 y 154/154 medido el 2026-11-19"
+      "referencia": "sha256:e5cbffb1bdca224dff2b709b782ab02febe836ecf6b2c8341bdeff909eec43a0 (entrada: sha256:0ad757aef15575f2f4c85e36a9449bf6c762d7127acb85ed3f00ae4350bb1f35); 154/154 medido como 017 el 2026-11-19"
     },
     {
       "id": "l-sinteticas",
