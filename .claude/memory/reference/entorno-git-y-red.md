@@ -1,6 +1,6 @@
 # Entorno: qué se puede y qué no desde una sesión aquí
 
-**Al día al:** 2026-11-18
+**Al día al:** 2026-11-19
 
 Hechos de **esta máquina**, no del template (ver [[gobernanza-agentica]], "Dos ámbitos que
 NO se mezclan"). **Medido el 2026-08-27**, comando a comando, tras encontrar que la versión
@@ -130,7 +130,7 @@ contenedor que describía la nota anterior. Se mide el día que haga falta, no a
   Claude Code mató dos veces el `validate` en segundo plano por falta de memoria. **`taskset -c 0-5 npm run validate`**
   lo deja en 6 procesos sin tocar el padrón (Node toma la concurrencia de la afinidad de CPU; `--test-concurrency` no se
   admite en `NODE_OPTIONS`) y terminó en verde cuatro veces seguidas.
-- Node y npm vienen de `~/.local/node/<versión>` (v22.23.5 desde el 2026-11-18), no de nvm: lo de arriba sobre Node 20 ya no describe esta máquina.
+- Node y npm vienen de `~/.local/node/<versión>` (v26.13.1 desde el 2026-11-19), no de nvm: lo de arriba sobre Node 20 ya no describe esta máquina.
 
 ## Entorno local WSL/Docker
 
@@ -169,9 +169,11 @@ Máquina de desarrollo (WSL2 sobre Ubuntu 26.04, 16 hilos, 15 GB), medido el 202
   el callback a `localhost:8976` llega a WSL.
 
 - **El `node` de todos los proyectos lo pone `npm run actualiza:node` (2026-11-18):** `~/.local/bin/{node,npm,npx}`
-  apuntan a `~/.local/node/v22.23.5` (firma verificada, `validate` 38/38 en verde con ella antes de cambiar). Hasta ese
-  día eran enlaces a `~/.hermes/node` (v22.23.0), que sigue ahí como la anterior: `npm run actualiza:node -- --revierte`
-  vuelve a ella. Ya no dependen de Hermes: `hermes uninstall` no deja sin node a los worktrees mientras no se revierta.
+  apuntan a `~/.local/node/v26.13.1` desde el 2026-11-19, tras el CDC de la línea 26 (#322): firma verificada y
+  `validate` 38/38 en verde con ella antes de cambiar. La anterior, `~/.local/node/v22.23.5`, sigue ahí:
+  `npm run actualiza:node -- --revierte` vuelve a ella (el typecheck del repo ya pide ≥26.13). Hasta el 2026-11-18
+  eran enlaces a `~/.hermes/node` (v22.23.0); ya no dependen de Hermes: `hermes uninstall` no deja sin node.
+  Lanzar `--aplica` desde un worktree de `origin/main`, no desde el árbol principal: prueba el HEAD de donde corre.
   Estado y registros en `~/.local/node/{estado.json,registros/}`. Ver [hermes-local-vs-imagen-produccion](../project/hermes-local-y-hermes-update.md).
 
 **Why:** cada sesión perdía tiempo redescubriendo estas rutas y el redirect fantasma del 3000.
