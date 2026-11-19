@@ -1,5 +1,5 @@
 {
- "version": "e177426af1b99dcb",
+ "version": "0f1e4aea6b4ac582",
  "metricas": [
   {
    "nombre": "ajustes_contractuales",
@@ -4955,6 +4955,168 @@
    ]
   },
   {
+   "nombre": "flujo_operativo_red",
+   "etiqueta": "Flujo operativo de la red (sin intercompañía)",
+   "descripcion": "Flujo operativo gerencial sin los movimientos entre libros del caso: una cuota inicial es inversión de quien la paga y operación de quien la cobra, así que sumar los flujos de los libros la contaría de más. Es el FCO consolidado.",
+   "tipo": "derived",
+   "expr": "ci_op - co_op",
+   "medida": null,
+   "numerador": null,
+   "denominador": null,
+   "entradas": [
+    {
+     "nombre": "cash_inflow",
+     "alias": "ci_op",
+     "desfase": null
+    },
+    {
+     "nombre": "cash_outflow",
+     "alias": "co_op",
+     "desfase": null
+    }
+   ],
+   "filtro": [],
+   "meta": {
+    "dueno": "Finanzas",
+    "unidad": "MXN",
+    "reloj": "caja"
+   },
+   "agregacion": null,
+   "noAditivaEn": null,
+   "dimensiones": [
+    {
+     "nombre": "caso__caso_nombre",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "caso__moneda",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "corrida__caso__caso_nombre",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "corrida__caso__moneda",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "corrida__caso_id",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "corrida__escenario",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "corrida__terminos",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "entidad__entidad_id",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "entidad__entidad_nombre",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "entidad__tipo_entidad",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "libro__libro_id",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "libro__libro_nombre",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "libro__principal",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "metric_time__month",
+     "tipo": "tiempo",
+     "etiqueta": null
+    },
+    {
+     "nombre": "movimiento__actividad",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "movimiento__actividad_nif",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "movimiento__categoria",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "movimiento__contraparte",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "movimiento__contraparte_tipo",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "movimiento__direccion",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "movimiento__es_anticipo_no_aplicado",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "movimiento__es_intercompania",
+     "tipo": "categorica",
+     "etiqueta": null
+    },
+    {
+     "nombre": "movimiento__fecha_valor",
+     "tipo": "tiempo",
+     "etiqueta": null
+    },
+    {
+     "nombre": "movimiento__mes_cohorte",
+     "tipo": "tiempo",
+     "etiqueta": null
+    },
+    {
+     "nombre": "movimiento__mes_servicio",
+     "tipo": "tiempo",
+     "etiqueta": null
+    },
+    {
+     "nombre": "movimiento__restringido",
+     "tipo": "categorica",
+     "etiqueta": null
+    }
+   ]
+  },
+  {
    "nombre": "gasto_atencion",
    "etiqueta": "Gasto de atención (adquisición)",
    "descripcion": "",
@@ -9717,6 +9879,7 @@
   "movimiento__categoria": [
    "amortizacion_deuda",
    "anticipo_cliente",
+   "anticipo_paciente",
    "aportacion_socios",
    "atencion_adquisicion",
    "bono_socios",

@@ -59,6 +59,16 @@ metrics:
         - {name: cash_inflow, alias: ci_op, filter: "{{ Dimension('movimiento__actividad') }} = 'operacion'"}
         - {name: cash_outflow, alias: co_op, filter: "{{ Dimension('movimiento__actividad') }} = 'operacion'"}
     config: {meta: {dueno: Finanzas, unidad: MXN, reloj: caja}}
+  - name: flujo_operativo_red
+    label: "Flujo operativo de la red (sin intercompañía)"
+    description: "Flujo operativo gerencial sin los movimientos entre libros del caso: una cuota inicial es inversión de quien la paga y operación de quien la cobra, así que sumar los flujos de los libros la contaría de más. Es el FCO consolidado."
+    type: derived
+    type_params:
+      expr: "ci_op - co_op"
+      metrics:
+        - {name: cash_inflow, alias: ci_op, filter: "{{ Dimension('movimiento__actividad') }} = 'operacion' and {{ Dimension('movimiento__es_intercompania') }} = false"}
+        - {name: cash_outflow, alias: co_op, filter: "{{ Dimension('movimiento__actividad') }} = 'operacion' and {{ Dimension('movimiento__es_intercompania') }} = false"}
+    config: {meta: {dueno: Finanzas, unidad: MXN, reloj: caja}}
   - name: flujo_operativo_nif
     label: "Flujo operativo (NIF B-2)"
     description: "Igual, con la clasificación NIF: los pagos de arrendamiento van a financiamiento (NIF D-5)."

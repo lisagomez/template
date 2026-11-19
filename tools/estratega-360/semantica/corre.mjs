@@ -83,7 +83,7 @@ function hallazgos() {
 }
 
 const CONSULTA = {
-  metricas: ['ingreso_contratado', 'ebitda', 'margen_ebitda_pct', 'fco', 'flujo_operativo', 'tasa_cobranza_neta', 'conversion_a_caja'],
+  metricas: ['ingreso_contratado', 'ebitda_consolidado', 'margen_ebitda_consolidado_pct', 'fco', 'flujo_operativo', 'flujo_operativo_red', 'tasa_cobranza_neta', 'conversion_a_caja'],
   por: ['corrida__caso_id', 'metric_time__year'],
   donde: "{{ Dimension('corrida__terminos') }} = 'inicial' and {{ Dimension('corrida__escenario') }} = 'base'",
 }
@@ -99,10 +99,10 @@ const millones = (x) => (x === null ? '—' : (x / 1e6).toFixed(2).padStart(8))
 const pct = (x, escala = 100) => (x === null ? '—' : `${(x * escala).toFixed(1)} %`.padStart(9))
 
 function imprime(filas) {
-  console.log('\n  inicial · base — millones de MXN por año (caso consolidado: todos sus libros)')
+  console.log('\n  inicial · base — millones de MXN por año, consolidado (todos sus libros, sin intercompañía)')
   console.log(`  ${'caso'.padEnd(15)} año   ${'IC'.padStart(8)} ${'EBITDA'.padStart(8)} ${'margen'.padStart(9)} ${'flujo op'.padStart(8)} ${'cobranza'.padStart(9)} ${'conv caja'.padStart(9)}`)
   for (const f of filas) {
-    console.log(`  ${f.caso.padEnd(15)} ${f.anio}  ${millones(f.ingreso_contratado)} ${millones(f.ebitda)} ${pct(f.margen_ebitda_pct, 1)} ${millones(f.flujo_operativo)} ${pct(f.tasa_cobranza_neta)} ${pct(f.conversion_a_caja)}`)
+    console.log(`  ${f.caso.padEnd(15)} ${f.anio}  ${millones(f.ingreso_contratado)} ${millones(f.ebitda_consolidado)} ${pct(f.margen_ebitda_consolidado_pct, 1)} ${millones(f.flujo_operativo_red)} ${pct(f.tasa_cobranza_neta)} ${pct(f.conversion_a_caja)}`)
   }
   const distintos = filas.filter((f) => Math.abs((f.flujo_operativo ?? 0) - (f.fco ?? 0)) > 0.01)
   console.log(`\n  cruce de relojes: flujo_operativo (Σ movimientos) = fco (motor) en ${filas.length - distintos.length} de ${filas.length} filas caso-año`)

@@ -83,6 +83,8 @@ function aplicaRegistro(M: Mundo, libro: string, T: TotLineas, r: Registro): voi
   T.costoDirecto = Object.values(T.costoPorCat).reduce((a, v) => a + v, 0)
   T.atencion = r.costos.atencion ?? 0
   T.anticiposRecibidos = r.anticiposRecibidos; T.anticiposAplicados = r.anticiposAplicados
+  const conAnticipo = M.S.lineas.filter((l) => M.S.segmentos.find((g) => g.id === l.segmento)?.libro === libro).flatMap((l) => l.monetizacion).find((m) => m.anticipoPct > 0)
+  T.anticiposPorPagador = new Map(conAnticipo ? [[conAnticipo.pagador, r.anticiposRecibidos]] : [])
 }
 
 /**

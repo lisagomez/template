@@ -22,7 +22,7 @@ export interface Estrategia {
   terminos: { inicial: { enBanda: number; partes: number; fuera: string[] }; final: { enBanda: number; partes: number; fuera: string[] } }
   propuesta: { ajustes: Ajustes; palancas: PalancaPropuesta[]; razones: { palanca: string; quien: string[]; porque: string }[] }
   /** Si una entidad exenta paga servicios a una que traslada: la propuesta con el IVA no acreditable dentro del flujo. */
-  sensibilidadIva: { enBandaSin: number; enBandaCon: number; puenteSin: number; puenteCon: number } | null
+  sensibilidadIva: { anio: number; enBandaSin: number; enBandaCon: number; ebitdaUnidadesSin: number; ebitdaUnidadesCon: number; fcoRedSin: number; fcoRedCon: number } | null
   /** Quién sigue fuera de banda con la propuesta y por qué: lo que los términos no resuelven es decisión del laboratorio. */
   limites: { parte: string; nombre: string; equilibrio: number; banda: string; porque: string }[]
   plan: { inicial: Plan; propuesta: Plan }; cumplimiento: { version: string | null; terminos: Termino[] }
@@ -88,10 +88,14 @@ function sensibilidadIva(c: Caso, ajustes: Ajustes, enBandaSin: number): Estrate
   const expone = c.intercompania.some((i) => exentas.has(c.libros.find((l) => l.id === i.de)?.entidad ?? c.segmentos.find((s) => s.id === i.de)?.entidad ?? ''))
   if (!expone || c.politica.ivaEnFlujo === 1) return null
   const con = { ...ajustes, politica: { ...(ajustes.politica ?? {}), ivaEnFlujo: 1 } }
-  const sim = simula(c, { ajustes: con })
+  const sin = simula(c, { ajustes }), sim = simula(c, { ajustes: con })
   const { min, max } = c.politica.banda
   const enBandaCon = lecturaPartes(sim).partes.filter((p) => p.equilibrio >= min && p.equilibrio <= max).length
-  return { enBandaSin, enBandaCon, puenteSin: indicadores(simula(c, { ajustes })).maxDeuda, puenteCon: indicadores(sim).maxDeuda }
+  const anio = anioDe(c.corte) + 1
+  const libros = new Set(c.libros.filter((l) => exentas.has(l.entidad)).map((l) => l.id))
+  const ebitda = (s: typeof sim) => s.finanzas.filter((f) => libros.has(f.libro) && anioDe(f.mes) === anio).reduce((a, f) => a + f.ebitda, 0)
+  const fco = (s: typeof sim) => consolidado(s).filter((f) => anioDe(f.mes) === anio).reduce((a, f) => a + f.fco, 0)
+  return { anio, enBandaSin, enBandaCon, ebitdaUnidadesSin: Math.round(ebitda(sin)), ebitdaUnidadesCon: Math.round(ebitda(sim)), fcoRedSin: Math.round(fco(sin)), fcoRedCon: Math.round(fco(sim)) }
 }
 
 export function determina(c: Caso, reglas: ConsultaReglas | null = null): Estrategia {

@@ -56,7 +56,9 @@ export function dividendos(M: Mundo, L: EstadoLibro, x: MesLibro, k: CajaMes): v
   if (mesNum(x.mes) !== P.calendario.asamblea || !L.ultimoAnual) return
   const libroCaso = M.S.libros.find((l) => l.id === x.libro)!
   const un = L.ultimoAnual.utilidadNeta - L.ultimoAnual.minoritario
-  if (libroCaso.reservaLegal && un > 0 && L.resultados - L.minoritario > 0) {
+  // LGSM 18 y 20: la reserva se separa de utilidades del ejercicio que aprueba la asamblea, una vez absorbidas las pérdidas
+  const sinPerdidas = M.compat010 ? L.resultados - L.minoritario > 0 : (L.resultadosCierre ?? 0) > 0
+  if (libroCaso.reservaLegal && un > 0 && sinPerdidas) {
     k.reservaSep = Math.max(0, Math.min(P.reservaPct * un, P.reservaTopePct * L.capitalSocial - L.reserva))
     L.reserva += k.reservaSep
   }

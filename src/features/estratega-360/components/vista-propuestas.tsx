@@ -33,7 +33,7 @@ function Columna({ e }: { e: Estrategia }) {
         </ol>
       </section>
       {e.sensibilidadIva ? (
-        <p className="rounded-lg bg-muted/50 p-2 text-sm" data-prueba="sensibilidad-iva">Si el contador confirma que el IVA de la intercompañía no se acredita: {e.sensibilidadIva.enBandaSin} → {e.sensibilidadIva.enBandaCon} partes en banda y puente {millones(e.sensibilidadIva.puenteSin)} → {millones(e.sensibilidadIva.puenteCon)}.</p>
+        <p className="rounded-lg bg-muted/50 p-2 text-sm" data-prueba="sensibilidad-iva">Si el contador confirma que el IVA de la intercompañía no se acredita, en {e.sensibilidadIva.anio}: EBITDA de las unidades {millones(e.sensibilidadIva.ebitdaUnidadesSin)} → {millones(e.sensibilidadIva.ebitdaUnidadesCon)}, FCO de la red {millones(e.sensibilidadIva.fcoRedSin)} → {millones(e.sensibilidadIva.fcoRedCon)}, partes en banda {e.sensibilidadIva.enBandaSin} → {e.sensibilidadIva.enBandaCon}.</p>
       ) : null}
       {e.limites.length ? (
         <section>

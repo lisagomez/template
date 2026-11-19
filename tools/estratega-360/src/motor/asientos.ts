@@ -26,10 +26,12 @@ export function asientaCobros(M: Mundo, x: MesLibro, cob: Cobranza, b: Bufer, an
     const t = TIPO_COBRO[pg.tipo] ?? { categoria: 'cobro_cliente', tipo: 'cliente' as const }
     b.entra({ categoria: capita ? 'cobro_capita' : t.categoria, actividad: 'operacion', contraparte: pg.id, contraparteTipo: t.tipo, entidad: ent, mesServicio: k.mesServicio }, k.monto)
   }
-  const m = M.S.lineas.filter((l) => M.S.segmentos.find((g) => g.id === l.segmento)?.libro === x.libro).flatMap((l) => l.monetizacion).find((y) => y.anticipoPct > 0)
-  const pg = m ? M.S.pagadores.find((p) => p.id === m.pagador) : undefined
-  const t = pg ? TIPO_COBRO[pg.tipo] ?? { categoria: 'cobro_cliente', tipo: 'cliente' as const } : { categoria: 'cobro_cliente', tipo: 'cliente' as const }
-  b.entra({ categoria: t.tipo === 'paciente' ? 'anticipo_paciente' : 'anticipo_cliente', actividad: 'operacion', contraparte: pg?.id ?? 'clientes', contraparteTipo: t.tipo, entidad: ent, esAnticipoNoAplicado: true }, anticipos)
+  for (const [pagador, monto] of x.T.anticiposPorPagador) {
+    const pg = M.S.pagadores.find((p) => p.id === pagador)
+    const t = (pg && TIPO_COBRO[pg.tipo]) ?? { categoria: 'cobro_cliente', tipo: 'cliente' as const }
+    b.entra({ categoria: t.tipo === 'paciente' ? 'anticipo_paciente' : 'anticipo_cliente', actividad: 'operacion', contraparte: pagador, contraparteTipo: t.tipo, entidad: ent, esAnticipoNoAplicado: true }, monto)
+  }
+  void anticipos
 }
 
 /** Lo que se compra a crédito: costo variable por categoría (más la variación de inventario), atención y comisiones. */

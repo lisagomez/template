@@ -9,14 +9,21 @@ presentación.** Ninguna toca las cifras que la fuente fija al peso: Zapopan, oc
 por partida. Las dos graves eran D1 (la Unidad Norte paga sueldo antes de abrir y tiene caja negativa) y D2 (el FCO y
 el FCL consolidados de la red salen 380,000 arriba en 2027).
 
-**Estado tras la re-verificación del 2026-11-19** (sección al final):
+**Estado tras la re-verificación del 2026-11-19** (sección «Re-verificación»):
 
 - 9 cerradas con evidencia: D1, D2, D3, D5, D6, M3, M5, P2 y P4;
 - 2 aceptadas como declaradas: M4 y P1;
 - **siguen abiertas 4**: D4 parcial, M1, M2 y P3;
 - **1 nueva**: N1.
 
-La §9 sigue al peso.
+**Estado final tras la segunda re-verificación (commit `73b11fd`; sección al final): quedan 4 abiertas, todas menores
+o de lectura.**
+
+- P3 sigue abierta (residuo en el taller).
+- Tres nuevas: N2 (la sensibilidad de IVA no mide lo que el IVA mueve), N3 (la reserva legal se separa con pérdidas
+  sin absorber al cierre) y N4 (la capa semántica resume como «consolidado» una suma por libro).
+- Se cierran D4, M1, M2 y N1.
+- Ninguna de las 4 mueve la caja de un libro ni las cifras de la §9, que siguen al peso.
 
 ## Qué revisé y cómo
 
@@ -438,4 +445,69 @@ Los scripts de esta revisión están en
   `cohortes.py`, `identidades_todas.py`, `ceiba_viejo.py`, `semillas_sql.py`, y `corre.mjs` / `viejo.mjs` para las
   corridas;
 - re-verificación (`VER=v2`): `golden_v2.py`, `reverifica.py`, `reverifica_d.py`, `reverifica_d6.py`,
-  `reverifica_m.py`, `consolidado.mjs` e `iva.mjs`.
+  `reverifica_m.py`, `consolidado.mjs` e `iva.mjs`;
+- segunda re-verificación (`VER=v3`): `segunda.py`, `iva2.mjs`, `iva_mecanica.py`, `cohorte_motor.mjs`, `reales.mjs`,
+  `corre_compat.mjs`, `taller_rep2.py`, `duck.py`, y la copia de la capa en `e360/` con su `e360.duckdb`.
+
+---
+
+## Segunda re-verificación (commit `73b11fd`)
+
+**Cómo**: recompilé el motor en mi scratchpad; el JS es idéntico al `dist/` del commit. Corrí los tres casos, más estas
+corridas extra:
+
+- red dental con `ivaEnFlujo = 1`, y la propuesta del estratega con y sin IVA;
+- Ceiba en modo `compat010`;
+- los tres casos con palancas de política agresivas.
+
+Repetí con mis scripts los cinco puntos abiertos y la regresión completa.
+
+**La capa dbt la corrí sin escribir en `tools/`**. `corre.mjs` no se queda en `~/.cache`: compila a `dist/`,
+regenera `semillas/` y dbt deja `target/` y `logs/` junto a los modelos. Por eso usé una copia en el scratchpad (mi
+`dist`, mis semillas y un DuckDB propio) con el venv del lock en `~/.cache`.
+
+- Mis semillas regeneradas son idénticas a las del repo: 0 tablas distintas por sha256.
+- `dbt build`: PASS 167 de 167 (58 modelos, 79 pruebas, 30 semillas). `mf validate-configs` sin errores. El cruce de
+  flujo operativo contra FCO da 19 de 19.
+
+**Regresión**:
+
+- §9 al peso: 13 de 14 partidas por su campo. El honorario de la §9 (227,995) es el devengado, 227,995.04 ✓; lo que
+  sale de caja en octubre ya es neto de retención (M2).
+- Ceiba: mi réplica coincide en 17 partidas × 84 meses.
+- Taller: la réplica coincide en IC, cobros, anticipos e inventario.
+- Identidades en los 6 libros (y en la corrida con IVA): Δ ≤ 0.05; descuadre 0; |redondeo| ≤ 0.05; ninguna caja negativa.
+- D1, D3, D6 siguen cerradas.
+- Con palancas de política agresivas, los meses reales no cambian en ningún campo (0 de 34 filas reales).
+- En modo `compat010` Ceiba reproduce al 0.1.0 (Δ ≤ 0.16, redondeo). En modo normal la única diferencia de fondo es
+  el dividendo de 2030-04 (1,049,161.74), que LGSM 19 ahora bloquea porque el cierre de 2029 arrastra −1,645,575.15
+  de pérdidas sin absorber. La corrección es buena.
+
+### Los cinco puntos que estaban abiertos
+
+| Punto | Estado | Evidencia (mis cifras) |
+|---|---|---|
+| **D4** líneas del mes registrado | ✅ cerrada | Σ líneas = libro en Zapopan 2026-10: IC Δ −0.01, producción −0.01, ajustes 0.00, **costo directo 103,900.00 = 103,900.00**, **atención 0.00 = 0.00**, comisiones 0 = 0. Cada línea recibe 103,900 × su peso de IC; las 5 coinciden con mi cuenta (orto 1,551.60 contra 1,551.61, redondeo) |
+| **M1** IVA no acreditable | ✅ cerrada | La alerta dice **390,818 (13 %) con los términos iniciales y 503,807 (37 %) con los de la propuesta**: mis cifras (390,817.68 y 503,807.10). Con `ivaEnFlujo = 1`: cargos de las unidades × 1.16 (peor Δ 0.01); ΔEBITDA = −16 % de los cargos; cuota capitalizada en 440,800 con amortización extra de 506.67 al mes; el HQ cobra el 16 %, lo debe en `iva_por_pagar` y lo entera al mes siguiente (Δ ≤ 0.02); ingresos y EBITDA del HQ no cambian. El FCO de la red baja el IVA enterado menos el ISR y la PTU que ahorra: 2027: −378,662.72 + 23,492.69 = **−355,170.03**, y los 23,492.69 son exactamente 58,731.70 (IVA oct–dic 2026) × 40 %. `sensibilidadIva` = {3, 3, 1,586,000, 1,586,000}: la reproduzco, pero ver N2 |
+| **M2** retención en el mes registrado | ✅ cerrada | Octubre: honorario pagado **205,195.54** (90 %), retención por enterar **22,799.50**, CxP propia **84,200.50** = 95,000 + 12,000 − 22,799.50, pago a proveedores 120,699.51 (mía 120,699.50). Noviembre: **22,799.50 al SAT** como `retencion_isr`. FCO de octubre 116,731.51 (el centavo sale del reparto) y §9 al peso |
+| **P3** taxonomía | ⚠️ **sigue abierta (menor)** | Red dental cerrada: 180 anticipos como `anticipo_paciente` / `pacientes` / `paciente`. Pero el motor toma **la primera** monetización con anticipo del libro, y en el taller hay dos pagadores con anticipo: los **8,384,029.21** de anticipos de constructoras (20.4 % del total, en 69 meses) salen con contraparte `particulares`. El tipo coincide (`cliente`); la contraparte no. Arreglo: un asiento de anticipo por pagador |
+| **N1** anticipo en la cohorte | ✅ cerrada | `cobradoPorCohorte(movs, aplicados)` = mi cuenta (Δ 0.00 en los 5 libros). Taller, cohorte 2026-10: **1,018,516.06 / 1,026,233.21 = 99.25 %** (antes 60.0 %). Zapopan: 855,768.00 = IC − castigos (98.80 %). Ninguna cohorte pasa de 1.02 × IC; la tasa mínima hasta 2031-06 es 98.5 % |
+
+### Nuevas
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| **N2** la sensibilidad de IVA no mide lo que el IVA mueve | ⚠️ abierta (menor, estratega) | `sensibilidadIva` compara partes en banda (3 → 3) y puente (1,586,000 → 1,586,000). El puente es la deuda máxima consolidada, y en este caso esa es la deuda **inicial** de Zapopan y Centro (886,000 + 700,000, de 2026-10 a 2027-01): no puede moverse. Mientras tanto, con la propuesta, el **EBITDA 2027 de las unidades cae de 1,356,625.49 a 913,618.40 (−443,007.09, −32.7 %)** = 503,807.10 − 60,800 de la cuota, que se capitaliza. Así como está, la sensibilidad se lee como «el IVA no cambia nada». Debe incluir el EBITDA o el FCL de las unidades expuestas (o la deuda nueva desde el corte) |
+| **N3** reserva legal con pérdidas sin absorber | ⚠️ abierta (menor; criterio de contador o abogado) | El dividendo ya mira el acumulado al cierre (LGSM 19 ✓), pero la reserva se sigue separando con el saldo de abril (`L.resultados` del mes de la asamblea, que ya trae utilidades del año nuevo sin aprobar). Ceiba 2030-04 separa **404,948.51** con un cierre de 2029 de **−1,645,575.15**; el taller, en 2029-04, separa **50,247.65** con −91,423.51. LGSM 18 pide reintegrar la pérdida de capital «antes de hacerse repartición o **asignación** de utilidades». No mueve la caja ni el resultado (es una reclasificación dentro del capital), pero las bases son inconsistentes: abril para la reserva, diciembre para el dividendo |
+| **N4** la capa semántica llama «consolidado» a una suma por libro | ⚠️ abierta (media; capa semántica) | Por SQL sobre el DuckDB: los datos están bien (IC, EBITDA por libro y consolidado, FCO por libro y FCO de la red sin intercompañía son iguales a mi cuenta y a `consolidado()`, con Δ 0.00 en los 19 caso-años). Pero el resumen de `corre.mjs`, bajo el título «caso consolidado: todos sus libros», imprime `ebitda` y `flujo_operativo` **con la intercompañía**. En la red dental 2027: EBITDA 2.22 M contra **2,099,114.34** consolidado (Δ 119,000.02 = devengo diferido del HQ); flujo operativo **2,171,876.88** contra **1,791,876.88** de la red (Δ **380,000**, la cuota: D2 vuelve a aparecer en la capa). El margen mezcla bases: 9.6 % contra 9.05 % consolidado. La capa tiene `ebitda_consolidado`, pero **no tiene un flujo operativo sin intercompañía**. Arreglo: una métrica `flujo_operativo_consolidado` (filtro `es_intercompania = false`) y que el resumen use las consolidadas |
+
+**Nota de lectura (no la cuento)**: la tasa de cobranza de 2031 sale entre 90.4 % y 92.1 % por el corte del horizonte. El
+IC de diciembre de 2031 se cobra en 2032 (Ceiba: 1/12 del año, ≈ 9.2 %). Conviene marcar las cohortes abiertas.
+
+### Conteo final
+
+| | Puntos |
+|---|---|
+| Cerradas con evidencia | D1, D2, D3, D4, D5, D6, M1, M2, M3, M5, N1, P2, P4 (13) |
+| Aceptadas como declaradas | M4, P1 (2) |
+| **Abiertas** | **P3, N2, N3, N4 (4)**: ninguna mueve la caja de un libro ni la §9. N4 es la de más peso, porque muestra en la capa un flujo operativo de la red 380,000 arriba en 2027 |

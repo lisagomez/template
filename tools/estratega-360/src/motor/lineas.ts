@@ -17,6 +17,8 @@ export interface TotLineas {
   costoDirecto: number; costoPorCat: Record<string, number>; consumoInventariable: number; inventarioObjetivo: number
   atencion: number; comOrigen: number; comCRO: number; revShare: number; setups: number
   anticiposRecibidos: number; anticiposAplicados: number
+  /** anticipos recibidos por pagador (cada uno con su contraparte en caja) */
+  anticiposPorPagador: Map<string, number>
   /** IC que queda por cobrar (lo no cubierto por anticipo), por pagador y mes de servicio */
   porCobrar: Map<string, number>
   porSeg: Map<string, { mrr: number; ingresos: number; directo: number; atencion: number; comisiones: number; setup: number }>
@@ -25,7 +27,7 @@ export interface TotLineas {
 const nuevoTot = (): TotLineas => ({
   nuevos: 0, bajas: 0, activos: 0, mrr: 0, setup: 0, ingresos: 0, produccion: 0, ajustes: 0, costoDirecto: 0, costoPorCat: {},
   consumoInventariable: 0, inventarioObjetivo: 0, atencion: 0, comOrigen: 0, comCRO: 0, revShare: 0, setups: 0,
-  anticiposRecibidos: 0, anticiposAplicados: 0, porCobrar: new Map(), porSeg: new Map(),
+  anticiposRecibidos: 0, anticiposAplicados: 0, anticiposPorPagador: new Map(), porCobrar: new Map(), porSeg: new Map(),
 })
 
 const corta = (xs: number[], n: number) => { xs.length = Math.min(n, xs.length) }
@@ -66,6 +68,7 @@ function monetiza(n: Linea, s: EstadoLinea, nuevos: number, t: number, mes: stri
     let ic: number, aplicado = 0
     if (m.recurrencia === 'mensual') { ic = contrato; r.mrr += ic } else {
       r.anticipo += contrato * m.anticipoPct
+      T.anticiposPorPagador.set(m.pagador, (T.anticiposPorPagador.get(m.pagador) ?? 0) + contrato * m.anticipoPct)
       const hoy = programaUnica(m, t, mes, contrato, s)
       ic = hoy.reduce((a, c) => a + c.ic, 0); aplicado = hoy.reduce((a, c) => a + c.ic * c.anticipoPct, 0)
       r.setup += ic
