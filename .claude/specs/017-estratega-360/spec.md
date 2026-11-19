@@ -1,7 +1,7 @@
 # Spec 017 — Estratega 360: términos equilibrados entre socios, aliados y holding, en marca blanca y en tres relojes
 
 > **Estado: aprobada** por el laboratorio el 2026-11-19, con seis dudas abiertas; la de NOVA se resolvió al firmar (la A
-> es de Adquisición). El plan y las tareas siguen como propuesta (TAR-2).
+> es de Adquisición). El plan y las tareas se aprobaron el mismo día (TAR-2).
 >
 > El paquete del laboratorio la llamaba «016»; la 016 ya es `plano-landings-agent-first`, así que va como 017. El texto del paquete está en
 > `docs/goals/estratega-360-fuentes/paquete-spec-borrador.md`; esta versión lo conserva (RF-1 a RF-24) y añade la marca

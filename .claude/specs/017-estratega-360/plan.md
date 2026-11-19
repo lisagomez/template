@@ -1,9 +1,8 @@
 # Plan 017 — Estratega 360 de marca blanca
 
-> **Estado: PROPUESTA, sin aprobar.** La spec se firmó el 2026-11-19; este plan sigue esperando su aprobación (TAR-2).
-> La spec dice que el plan y las tareas definitivos se escriben después de firmarla;
-> `verifica:specs` exige los tres archivos, así que este plan describe lo que construyó el prototipo de laboratorio del
-> goal `docs/goals/estratega-360.md` (2026-11-19) y lo deja para que el laboratorio lo apruebe, lo cambie o lo tire.
+> **Estado: aprobado** por el laboratorio el 2026-11-19 (TAR-2), después de firmar la spec y con los requisitos no
+> funcionales ya ligados a lo que los prueba. Describe lo que construyó el prototipo de laboratorio del goal
+> `docs/goals/estratega-360.md` (2026-11-19), que el laboratorio adopta como plan definitivo.
 >
 > Diagnóstico de forma: **GRAFO** (`docs/goals/estratega-360-grafo.json`): los tres casos se calibran en paralelo
 > sobre el mismo núcleo y convergen en el estratega y la capa semántica, y un revisor contable aparte re-deriva los
@@ -22,7 +21,19 @@
 | Pantallas del laboratorio | `src/features/estratega-360/`, `src/app/(main)/laboratorio-estratega-360/` | RF-1 a RF-4, RF-10, RF-20 a RF-22, RF-27 |
 | Capa: enchufe, composición y manifiesto | `src/features/estratega-360/enchufe.json`, `productos/composiciones/estratega-360.json`, `productos/estratega-360.json` | RF-23, RF-24, RF-27 |
 
-## Decisiones técnicas (del prototipo; cambian con la aprobación)
+## Requisitos no funcionales y qué los prueba
+
+| RNF | Qué lo prueba | Estado |
+|---|---|---|
+| RNF-1 · corrida < 50 ms | `pruebas/invariantes.ts`: la más rápida de 15 corridas por caso | Probado |
+| RNF-2 · métricas en la capa semántica | `semantica/corre.mjs`: `mf validate-configs` contra el almacén | Probado |
+| RNF-3 · paridad SQL = motor | `semantica/tests/assert_paridad_equilibrio.sql` y `assert_paridad_cap_table.sql` | Probado |
+| RNF-4 · núcleo sin dependencias del template | Revisado a mano el 2026-11-19: `src/` solo importa `zod` | **Sin guarda** (TAR-20) |
+| RNF-5 · paridad con el 0.1.0 | `pruebas/paridad-ceiba.ts`: las seis corridas del paquete | Probado |
+| RNF-6 · caja = suma de movimientos | `pruebas/invariantes.ts` (`saldoConcilia` = 0) y `semantica/tests/assert_saldo_caja.sql` | Probado |
+| RNF-7 · estrategia determinista y < 10 s | El determinismo, en `pruebas/estrategia.ts`. El tiempo no: medido el 2026-11-19 en Node 26, Ceiba 7.6 s, red dental 4.4 s y taller 0.4 s | **Tiempo sin guarda** (TAR-20) |
+
+## Decisiones técnicas (aprobadas con el plan el 2026-11-19)
 
 - **El motor se reescribió en TypeScript** en vez de portar `motor.js`: la marca blanca exige libros contables,
   pagadores, anticipos e intercompañía que el 0.1.0 no tenía. La paridad con el 0.1.0 la garantiza una prueba que corre
@@ -48,7 +59,7 @@
 
 ## Lo que firma el laboratorio, y cuándo
 
-1. Esta spec (o sus cambios).
-2. El plan y las tareas, ya con la spec firmada.
+1. Esta spec (o sus cambios). **Firmada el 2026-11-19.**
+2. El plan y las tareas, ya con la spec firmada. **Aprobados el 2026-11-19.**
 3. El CDC del cerebro de lenguaje (clase de routing `agente-estratega` y su prompt), si se cablea.
 4. Los rangos de mercado de las palancas por giro.

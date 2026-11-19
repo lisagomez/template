@@ -2,7 +2,7 @@
 
 > Goal: `docs/goals/estratega-360.md` (2026-11-19). Rama `estratega_360` en su worktree; sin push ni PR. Todo con casos
 > FICTICIOS. Spec 017 en BORRADOR, sin firmar al cerrar el goal; después entró a `main` (#327) y el laboratorio la firmó el
-> 2026-11-19, con NOVA resuelta: la A es de Adquisición.
+> 2026-11-19, con NOVA resuelta: la A es de Adquisición. El mismo día aprobó el plan y las tareas (TAR-2).
 
 ## Qué existe ahora
 

@@ -1,14 +1,14 @@
 # Tareas 017 — Estratega 360 de marca blanca
 
-> **Estado: PROPUESTA, sin aprobar.** La spec la firmó el laboratorio el 2026-11-19; estas tareas siguen sin aprobar
-> (TAR-2). Lo marcado `[x]` lo construyó el prototipo de laboratorio del goal del 2026-11-19 en la rama `estratega_360`,
-> con su evidencia en `docs/goals/estratega-360-reporte.md`. Lo `[ ]` espera una decisión del laboratorio. Todo con casos
-> ficticios.
+> **Estado: aprobadas** por el laboratorio el 2026-11-19 (TAR-2), con la spec ya firmada. Lo marcado `[x]` lo construyó
+> el prototipo de laboratorio del goal del 2026-11-19 (entró a `main` en el #327), con su evidencia en
+> `docs/goals/estratega-360-reporte.md`. Lo `[ ]` sigue abierto: una parte espera una decisión del laboratorio y otra,
+> trabajo (TAR-20). Todo con casos ficticios.
 
 ## Fase 0 — Spec, plan y tareas
 
 - [x] **TAR-1 · Spec firmada** por el laboratorio el 2026-11-19 (y NOVA resuelta: la A es de Adquisición).
-- [ ] **TAR-2 · Plan y tareas aprobados**, ya con la spec firmada.
+- [x] **TAR-2 · Plan y tareas aprobados** por el laboratorio el 2026-11-19, ya con la spec firmada.
 
 ## Fase 1 — Método y núcleo
 
@@ -43,4 +43,8 @@
 ## Fase 6 — Cierre
 
 - [x] **TAR-18 · Revisión contable independiente** sin discrepancias abiertas.
-- [ ] **TAR-19 · PR** (lo abre el laboratorio).
+- [x] **TAR-19 · PR**: #327 (el prototipo) y #329 (spec firmada y la A de Adquisición), mergeados el 2026-11-19 a
+  pedido del laboratorio.
+- [ ] **TAR-20 · Guardas de RNF-4 y RNF-7**: una prueba de que `src/` solo importa `zod`, y una del tiempo de la
+  estrategia. Ceiba tarda 7.6 s contra el tope de 10 s: antes de guardarla, o se acelera la búsqueda o el laboratorio
+  ajusta el tope.
