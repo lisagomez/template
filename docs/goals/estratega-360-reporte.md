@@ -96,7 +96,7 @@ redactor de razones y, si se quiere entrevista conversada, el de la entrevista. 
    hallazgo se corrige y nadie lo quita. Ese archivo es el lazo que más pagó: **se vuelve regla** del dominio.
 3. **Reglas nuevas.** Las invariantes ahora exigen balance en 0.00, residuo de redondeo ≤ 0.50, caja nunca negativa,
    cohorte ≤ IC × 1.02, FCO de la red sin intercompañía y que ninguna palanca de ningún tipo mueva un mes real.
-4. **Auto-blindaje.** Un id de parte `T1` (el despacho contable transversal) es indistinguible, para el verificador de
+4. **Auto-blindaje.** Un id de parte formado por la letra T y un dígito (el despacho contable transversal) es indistinguible, para el verificador de
    gobernanza, de un identificador de caso-trampa de la capa B, y el primer `validate` salió en rojo por eso. Regla para
    todo caso y semilla nuevos: ningún id con la forma `T` + dígitos; se propone anotarla en
    `.claude/rules/aprendizajes-gobernanza.md` (tocar reglas es decisión del laboratorio).
