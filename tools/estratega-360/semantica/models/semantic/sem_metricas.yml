@@ -26,7 +26,7 @@ metrics:
 
   # ---------- Rentabilidad (devengo) ----------
   - {name: costo_directo, label: "Costo directo", type: simple, type_params: {measure: costo_directo_m}, config: {meta: {dueno: Operacion, unidad: MXN}}}
-  - {name: gasto_atencion, label: "Gasto de atención (adquisición)", type: simple, type_params: {measure: atencion_m}, config: {meta: {dueno: Comercial, unidad: MXN}}}
+  - {name: gasto_adquisicion, label: "Gasto de adquisición", type: simple, type_params: {measure: adquisicion_m}, config: {meta: {dueno: Comercial, unidad: MXN}}}
   - {name: comisiones, label: "Comisiones y rev share", type: simple, type_params: {measure: comisiones_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
   - {name: gasto_fijo, label: "Gasto fijo", type: simple, type_params: {measure: gasto_fijo_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
   - {name: retribucion_socios_costo, label: "Costo de retribución fija de socios", type: simple, type_params: {measure: retribucion_socios_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
@@ -46,7 +46,7 @@ metrics:
   - name: cac
     label: "Costo de adquisición por cliente"
     type: derived
-    type_params: {expr: "gasto_atencion / nullif(clientes_nuevos, 0)", metrics: [{name: gasto_atencion}, {name: clientes_nuevos}]}
+    type_params: {expr: "gasto_adquisicion / nullif(clientes_nuevos, 0)", metrics: [{name: gasto_adquisicion}, {name: clientes_nuevos}]}
     config: {meta: {dueno: Comercial, unidad: MXN}}
 
   # ---------- Inversión, capital y caja ----------
@@ -64,7 +64,7 @@ metrics:
 
   # ---------- NOVA (nicho → línea de ingreso; vertical → segmento) ----------
   - {name: ingresos_nicho, label: "Ingresos por línea", description: "El nombre se conserva del prototipo ('nicho'); agrupa por linea__linea_nombre o linea__segmento.", type: simple, type_params: {measure: ingresos_linea_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
-  - {name: contribucion, label: "Contribución", description: "Ingresos menos costo directo, atención y comisiones.", type: simple, type_params: {measure: contribucion_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
+  - {name: contribucion, label: "Contribución", description: "Ingresos menos costo directo, adquisición y comisiones.", type: simple, type_params: {measure: contribucion_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
   - name: margen_contribucion_pct
     label: "Margen de contribución %"
     type: derived
@@ -73,7 +73,7 @@ metrics:
   - {name: clientes_activos_nicho, label: "Clientes activos (línea)", type: simple, type_params: {measure: activos_linea_m}, config: {meta: {dueno: Atencion, unidad: clientes}}}
   - {name: ingresos_oferta, label: "Ingresos por oferta", type: simple, type_params: {measure: ingresos_oferta_m}, config: {meta: {dueno: Operacion, unidad: MXN}}}
   - {name: nuevos_por_canal, label: "Clientes nuevos por canal", type: simple, type_params: {measure: nuevos_canal_m}, config: {meta: {dueno: Comercial, unidad: clientes}}}
-  - {name: gasto_por_canal, label: "Gasto de atención por canal", type: simple, type_params: {measure: gasto_canal_m}, config: {meta: {dueno: Comercial, unidad: MXN}}}
+  - {name: gasto_por_canal, label: "Gasto de adquisición por canal", type: simple, type_params: {measure: gasto_canal_m}, config: {meta: {dueno: Comercial, unidad: MXN}}}
   - name: cac_canal
     label: "CAC por canal"
     type: derived

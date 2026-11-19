@@ -60,7 +60,7 @@ export const lineaEsquema = z.strictObject({
   activos0: monto, leads0: monto,
   /** crecimiento mensual de prospectos, conversión, mercado alcanzable y bajas mensuales */
   crec: z.number().min(-0.5).max(1), conv: pct, mercado: z.number().positive(), churn: pct,
-  /** costo de atención (adquisición) por cliente nuevo */
+  /** costo de adquisición por cliente nuevo (la A de NOVA) */
   cac: monto,
   /** parte de los nuevos que origina el aliado del segmento */
   shareAliado: pct.default(0),

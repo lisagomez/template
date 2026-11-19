@@ -15,18 +15,18 @@ export interface Factores { fPrecio: number; fCosto: number; real: boolean; ruid
 export interface TotLineas {
   nuevos: number; bajas: number; activos: number; mrr: number; setup: number; ingresos: number; produccion: number; ajustes: number
   costoDirecto: number; costoPorCat: Record<string, number>; consumoInventariable: number; inventarioObjetivo: number
-  atencion: number; comOrigen: number; comCRO: number; revShare: number; setups: number
+  adquisicion: number; comOrigen: number; comCRO: number; revShare: number; setups: number
   anticiposRecibidos: number; anticiposAplicados: number
   /** anticipos recibidos por pagador (cada uno con su contraparte en caja) */
   anticiposPorPagador: Map<string, number>
   /** IC que queda por cobrar (lo no cubierto por anticipo), por pagador y mes de servicio */
   porCobrar: Map<string, number>
-  porSeg: Map<string, { mrr: number; ingresos: number; directo: number; atencion: number; comisiones: number; setup: number }>
+  porSeg: Map<string, { mrr: number; ingresos: number; directo: number; adquisicion: number; comisiones: number; setup: number }>
 }
 
 const nuevoTot = (): TotLineas => ({
   nuevos: 0, bajas: 0, activos: 0, mrr: 0, setup: 0, ingresos: 0, produccion: 0, ajustes: 0, costoDirecto: 0, costoPorCat: {},
-  consumoInventariable: 0, inventarioObjetivo: 0, atencion: 0, comOrigen: 0, comCRO: 0, revShare: 0, setups: 0,
+  consumoInventariable: 0, inventarioObjetivo: 0, adquisicion: 0, comOrigen: 0, comCRO: 0, revShare: 0, setups: 0,
   anticiposRecibidos: 0, anticiposAplicados: 0, anticiposPorPagador: new Map(), porCobrar: new Map(), porSeg: new Map(),
 })
 
@@ -114,7 +114,7 @@ function unaLinea(M: Mundo, libro: string, n: Linea, mes: string, t: number, f: 
   const { nuevos, bajas } = clientes(M, n, s, mes, f)
   const mo = monetiza(n, s, nuevos, t, mes, f, T)
   const ingresos = mo.mrr + mo.setup
-  const atencion = nuevos * n.cac * f.fCosto * (f.real ? 1 : M.aj.cac)
+  const adquisicion = nuevos * n.cac * f.fCosto * (f.real ? 1 : M.aj.cac)
   const { ingAli, ingDir } = cohortes(M, n, s, nuevos, f)
   const seg = M.segs.get(n.segmento)!
   const vt = segmentoT(M, n.segmento, f.real)
@@ -128,23 +128,23 @@ function unaLinea(M: Mundo, libro: string, n: Linea, mes: string, t: number, f: 
     mes, libro, linea_id: n.id, segmento_id: n.segmento, tipo: f.real ? 'real' : 'plan', nuevos: r2(nuevos), bajas: r2(bajas), activos: r2(s.activos),
     ticket: r2(n.monetizacion.filter((m) => m.recurrencia === 'mensual').reduce((a, m) => a + m.precio * (1 - m.ajustePct) * (1 - m.descuentoPct), 0) * f.fPrecio),
     mrr: r2(mo.mrr), setup: r2(mo.setup), ingresos: r2(ingresos), produccion_bruta: r2(mo.produccion), ajustes_contractuales: r2(mo.ajustes),
-    costo_directo: r2(mo.costo), atencion: r2(atencion), comision_origen: r2(comOrigen), comision_cro: r2(comCRO), revshare: r2(revShare), honorario_setup: r2(comSetup),
+    costo_directo: r2(mo.costo), adquisicion: r2(adquisicion), comision_origen: r2(comOrigen), comision_cro: r2(comCRO), revshare: r2(revShare), honorario_setup: r2(comSetup),
   }
   M.filasLinea.push(row)
   T.nuevos += nuevos; T.bajas += bajas; T.activos += s.activos; T.mrr += mo.mrr; T.setup += mo.setup; T.ingresos += ingresos
-  T.produccion += mo.produccion; T.ajustes += mo.ajustes; T.costoDirecto += mo.costo; T.atencion += atencion
+  T.produccion += mo.produccion; T.ajustes += mo.ajustes; T.costoDirecto += mo.costo; T.adquisicion += adquisicion
   T.comOrigen += comOrigen + comSetup; T.comCRO += comCRO; T.revShare += revShare
   T.anticiposRecibidos += mo.anticipo; T.anticiposAplicados += mo.aplicado
   if (n.monetizacion.some((m) => m.implementacion)) T.setups += nuevos
-  const pv = T.porSeg.get(n.segmento) ?? { mrr: 0, ingresos: 0, directo: 0, atencion: 0, comisiones: 0, setup: 0 }
-  pv.mrr += mo.mrr; pv.ingresos += ingresos; pv.directo += mo.costo; pv.atencion += atencion; pv.comisiones += comOrigen + comSetup + comCRO + revShare; pv.setup += mo.setup
+  const pv = T.porSeg.get(n.segmento) ?? { mrr: 0, ingresos: 0, directo: 0, adquisicion: 0, comisiones: 0, setup: 0 }
+  pv.mrr += mo.mrr; pv.ingresos += ingresos; pv.directo += mo.costo; pv.adquisicion += adquisicion; pv.comisiones += comOrigen + comSetup + comCRO + revShare; pv.setup += mo.setup
   T.porSeg.set(n.segmento, pv)
 }
 
 /** Todas las líneas de un libro en un mes. */
 export function operaLineas(M: Mundo, libro: string, mes: string, t: number, f: Factores): TotLineas {
   const T = nuevoTot()
-  M.S.segmentos.filter((s) => s.libro === libro).forEach((s) => T.porSeg.set(s.id, { mrr: 0, ingresos: 0, directo: 0, atencion: 0, comisiones: 0, setup: 0 }))
+  M.S.segmentos.filter((s) => s.libro === libro).forEach((s) => T.porSeg.set(s.id, { mrr: 0, ingresos: 0, directo: 0, adquisicion: 0, comisiones: 0, setup: 0 }))
   for (const n of lineasDe(M, libro)) unaLinea(M, libro, n, mes, t, f, T)
   return T
 }

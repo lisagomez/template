@@ -1,5 +1,5 @@
 {
- "version": "0f1e4aea6b4ac582",
+ "version": "2f8acfa9e346bd8e",
  "metricas": [
   {
    "nombre": "ajustes_contractuales",
@@ -691,13 +691,13 @@
    "etiqueta": "Costo de adquisición por cliente",
    "descripcion": "",
    "tipo": "derived",
-   "expr": "gasto_atencion / nullif(clientes_nuevos, 0)",
+   "expr": "gasto_adquisicion / nullif(clientes_nuevos, 0)",
    "medida": null,
    "numerador": null,
    "denominador": null,
    "entradas": [
     {
-     "nombre": "gasto_atencion",
+     "nombre": "gasto_adquisicion",
      "alias": null,
      "desfase": null
     },
@@ -822,7 +822,7 @@
    "noAditivaEn": null,
    "dimensiones": [
     {
-     "nombre": "atencion_mes__fecha_mes",
+     "nombre": "adquisicion_mes__fecha_mes",
      "tipo": "tiempo",
      "etiqueta": null
     },
@@ -3133,7 +3133,7 @@
   {
    "nombre": "contribucion",
    "etiqueta": "Contribución",
-   "descripcion": "Ingresos menos costo directo, atención y comisiones.",
+   "descripcion": "Ingresos menos costo directo, adquisición y comisiones.",
    "tipo": "simple",
    "expr": "contribucion",
    "medida": "contribucion_m",
@@ -5117,12 +5117,12 @@
    ]
   },
   {
-   "nombre": "gasto_atencion",
-   "etiqueta": "Gasto de atención (adquisición)",
+   "nombre": "gasto_adquisicion",
+   "etiqueta": "Gasto de adquisición",
    "descripcion": "",
    "tipo": "simple",
-   "expr": "atencion",
-   "medida": "atencion_m",
+   "expr": "adquisicion",
+   "medida": "adquisicion_m",
    "numerador": null,
    "denominador": null,
    "entradas": [],
@@ -5308,10 +5308,10 @@
   },
   {
    "nombre": "gasto_por_canal",
-   "etiqueta": "Gasto de atención por canal",
+   "etiqueta": "Gasto de adquisición por canal",
    "descripcion": "",
    "tipo": "simple",
-   "expr": "gasto_atencion",
+   "expr": "gasto_adquisicion",
    "medida": "gasto_canal_m",
    "numerador": null,
    "denominador": null,
@@ -5325,7 +5325,7 @@
    "noAditivaEn": null,
    "dimensiones": [
     {
-     "nombre": "atencion_mes__fecha_mes",
+     "nombre": "adquisicion_mes__fecha_mes",
      "tipo": "tiempo",
      "etiqueta": null
     },
@@ -7612,7 +7612,7 @@
    "noAditivaEn": null,
    "dimensiones": [
     {
-     "nombre": "atencion_mes__fecha_mes",
+     "nombre": "adquisicion_mes__fecha_mes",
      "tipo": "tiempo",
      "etiqueta": null
     },
@@ -9877,11 +9877,11 @@
    "operacion"
   ],
   "movimiento__categoria": [
+   "adquisicion",
    "amortizacion_deuda",
    "anticipo_cliente",
    "anticipo_paciente",
    "aportacion_socios",
-   "atencion_adquisicion",
    "bono_socios",
    "capex",
    "capex_mantenimiento",

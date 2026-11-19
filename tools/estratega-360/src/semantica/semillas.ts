@@ -52,7 +52,7 @@ function catalogos(c: Caso): Record<string, Tabla> {
     intercompania: c.intercompania.map((i) => ({ ...k, intercompania_id: i.id, concepto: i.concepto, de_id: i.de, a_id: i.a, base: i.base, pct: i.pct, monto: i.monto, restringido: i.restringido, devengo_meses: i.devengoMeses ?? null, mes: i.mes ? fecha(i.mes) : null, desde: i.desde ? fecha(i.desde) : null })),
     ofertas: c.nova.ofertas.map((o) => ({ ...k, oferta_id: o.id, nombre: o.nombre, tipo: o.tipo, modulos: o.modulos, reuso: o.reuso })),
     vehiculos: c.nova.vehiculos.map((v) => ({ ...k, vehiculo_id: v.id, nombre: v.nombre, comision_canal: v.comisionCanal })),
-    canales_atencion: c.nova.canales.map((x) => ({ ...k, canal_id: x.id, nombre: x.nombre })),
+    canales_adquisicion: c.nova.canales.map((x) => ({ ...k, canal_id: x.id, nombre: x.nombre })),
     linea_oferta: c.nova.lineaOferta.map(([l, o, w, v]) => ({ ...k, linea_id: l, oferta_id: o, peso_ingreso: w, vehiculo_id: v })),
     linea_canal: Object.entries(c.nova.lineaCanal).flatMap(([l, mix]) => Object.entries(mix).map(([canal, w]) => ({ ...k, linea_id: l, canal_id: canal, peso_nuevos: w }))),
   }

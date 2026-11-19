@@ -1472,7 +1472,7 @@
    "costos": {
     "laboratorio": 60600,
     "insumos": 43300,
-    "atencion": 0
+    "adquisicion": 0
    },
    "dCxp": 12000,
    "dInventario": 6000,

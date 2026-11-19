@@ -30,7 +30,7 @@ semantic_models:
       - {name: costo_directo_m, agg: sum, expr: costo_directo}
       - {name: costo_atencion_m, agg: sum, expr: costo_atencion}
       - {name: opex_m, agg: sum, expr: opex}
-      - {name: atencion_m, agg: sum, expr: atencion}
+      - {name: adquisicion_m, agg: sum, expr: adquisicion}
       - {name: comisiones_m, agg: sum, expr: comisiones}
       - {name: gasto_fijo_m, agg: sum, expr: gasto_fijo}
       - {name: retribucion_socios_m, agg: sum, expr: retribucion_socios}

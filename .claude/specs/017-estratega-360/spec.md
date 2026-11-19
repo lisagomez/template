@@ -1,7 +1,9 @@
 # Spec 017 — Estratega 360: términos equilibrados entre socios, aliados y holding, en marca blanca y en tres relojes
 
-> **Estado: BORRADOR para revisión del laboratorio.** Sin firmar. El paquete del laboratorio la llamaba «016»; la 016
-> ya es `plano-landings-agent-first`, así que va como 017. El texto del paquete está en
+> **Estado: aprobada** por el laboratorio el 2026-11-19, con seis dudas abiertas; la de NOVA se resolvió al firmar (la A
+> es de Adquisición). El plan y las tareas siguen como propuesta (TAR-2).
+>
+> El paquete del laboratorio la llamaba «016»; la 016 ya es `plano-landings-agent-first`, así que va como 017. El texto del paquete está en
 > `docs/goals/estratega-360-fuentes/paquete-spec-borrador.md`; esta versión lo conserva (RF-1 a RF-24) y añade la marca
 > blanca, el método de los tres relojes y la estrategia por caso (RF-25 a RF-43), por la decisión del laboratorio del
 > 2026-11-19: las fórmulas de ingreso contratado y de flujo de efectivo se toman en marca blanca para que el agente
@@ -82,9 +84,9 @@ recalcular, que ninguna parte pague la mejora de otra, y que nada se firme sin l
 **Modelo NOVA**
 
 - RF-12: EL SISTEMA modelará por línea de ingreso sus nichos (N), las ofertas que se usan en cada nicho (O), el
-  vehículo de entrega y cobro (V) y la mezcla de canales de atención (A).
-- RF-13: EL SISTEMA mostrará por nicho el CAC cargado (atención, comisiones de origen y nómina de adquisición
-  asignada), el churn, el LTV/CAC y los meses de recuperación.
+  vehículo de entrega y cobro (V) y la mezcla de canales de adquisición (A).
+- RF-13: EL SISTEMA mostrará por nicho el CAC cargado (gasto de adquisición, comisiones de origen y nómina de
+  adquisición asignada), el churn, el LTV/CAC y los meses de recuperación.
 
 **Plan financiero**
 
@@ -220,6 +222,6 @@ Ninguno de estos daños se autoriza con la firma de las partes: se diseñan fuer
 - Dónde vive el almacén de producción (Supabase del inquilino o despacho).
 - Umbral de beneficiario controlador del CFF y la RMF vigente frente al 25 % de la LFPIORPI: cotejar.
 - Vigencia del umbral de 75 millones de asimilados (LISR art. 94).
-- NOVA: el paquete dice «Atención» para la A; el spec de growth-nova (sin commitear) la interpretó como «Adquisición». ¿Cuál manda en el template?
+- **Resuelta el 2026-11-19.** NOVA: la A es de **Adquisición** (decisión del laboratorio); el paquete decía «Atención».
 - Rangos de mercado de las palancas (p. ej. regalía de una red de 4 a 10 %, honorario de especialistas de 18 a 40 %): hoy son supuestos del motor; ¿los fija el laboratorio por giro?
 - El cerebro de lenguaje que redacta razones y conduce la entrevista: su clase de routing y su prompt son CDC (C1); propuesta fuera del registro en `docs/goals/estratega-360-propuestas-cdc.md`.

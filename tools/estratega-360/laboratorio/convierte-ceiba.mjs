@@ -50,7 +50,8 @@ const caso = {
     ],
   })),
   partes: (S.participantes).map((p) => ({
-    id: p.id, nombre: p.nombre, tipo: p.tipo, rol: p.rol, libro: 'grupo', ...(p.vertical ? { segmento: p.vertical } : {}),
+    // la A de NOVA es Adquisición (decisión del laboratorio del 2026-11-19); el paquete del 28/10 decía «Atencion»
+    id: p.id, nombre: p.nombre, tipo: p.tipo, rol: p.rol.replace(/^Atencion:/, 'Adquisición:'), libro: 'grupo', ...(p.vertical ? { segmento: p.vertical } : {}),
     horasMes: p.horasMes, tarifa: p.tarifa, efectivo: p.efectivo ?? 0, ip: p.ip ?? 0, red: p.red ?? 0,
     arriesgaCapital: p.tipo !== 'aliado_transversal',
     ...(p.retrib ? { retrib: p.retrib, pesoBono: p.pesoBono } : {}), comisionCRO: !!p.comisionCRO,

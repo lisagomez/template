@@ -73,7 +73,7 @@ function aplicaRegistro(M: Mundo, libro: string, T: TotLineas, r: Registro): voi
     f.ingresos = r2(f.ingresos * escala); f.mrr = r2(f.mrr * escala); f.setup = r2(f.setup * escala)
     const variables = Object.entries(r.costos).filter(([k]) => VARIABLES.includes(k)).reduce((a, [, v]) => a + v, 0)
     f.produccion_bruta = r2(r.produccionBruta * peso); f.ajustes_contractuales = r2(r.ajustesContractuales * peso); f.costo_directo = r2(variables * peso)
-    f.atencion = r2((r.costos.atencion ?? 0) * peso); f.comision_origen = r2(f.comision_origen * escala); f.comision_cro = r2(f.comision_cro * escala); f.revshare = r2(f.revshare * escala); f.honorario_setup = r2(f.honorario_setup * escala)
+    f.adquisicion = r2((r.costos.adquisicion ?? 0) * peso); f.comision_origen = r2(f.comision_origen * escala); f.comision_cro = r2(f.comision_cro * escala); f.revshare = r2(f.revshare * escala); f.honorario_setup = r2(f.honorario_setup * escala)
   }
   for (const [k, v] of T.porCobrar) T.porCobrar.set(k, v * escala)
   if (T.porCobrar.size === 0) T.porCobrar.set('__registro', ic)
@@ -81,7 +81,7 @@ function aplicaRegistro(M: Mundo, libro: string, T: TotLineas, r: Registro): voi
   T.mrr *= escala; T.setup *= escala; T.ingresos = ic; T.comOrigen *= escala; T.comCRO *= escala; T.revShare *= escala; T.produccion = r.produccionBruta; T.ajustes = r.ajustesContractuales
   T.costoPorCat = Object.fromEntries(Object.entries(r.costos).filter(([k]) => VARIABLES.includes(k)))
   T.costoDirecto = Object.values(T.costoPorCat).reduce((a, v) => a + v, 0)
-  T.atencion = r.costos.atencion ?? 0
+  T.adquisicion = r.costos.adquisicion ?? 0
   T.anticiposRecibidos = r.anticiposRecibidos; T.anticiposAplicados = r.anticiposAplicados
   const conAnticipo = M.S.lineas.filter((l) => M.S.segmentos.find((g) => g.id === l.segmento)?.libro === libro).flatMap((l) => l.monetizacion).find((m) => m.anticipoPct > 0)
   T.anticiposPorPagador = new Map(conAnticipo ? [[conAnticipo.pagador, r.anticiposRecibidos]] : [])

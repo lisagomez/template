@@ -26,7 +26,7 @@ export function ebitdaMes(M: Mundo, L: EstadoLibro, x: MesLibro): void {
   x.gastoFijo = p.costoSocios + p.nominaEquipo + p.costoTransv + x.gastosGenerales + p.sueldos + x.cargosInter + x.gastoFondo
   x.comisiones = T.comOrigen + T.comCRO + T.revShare
   const ingresos = T.ingresos + x.ingresosInter + x.devengoDiferido
-  x.ebitdaPreBono = ingresos - x.castigos - T.costoDirecto - T.atencion - x.comisiones - p.honorariosAtencion - x.gastoFijo
+  x.ebitdaPreBono = ingresos - x.castigos - T.costoDirecto - T.adquisicion - x.comisiones - p.honorariosAtencion - x.gastoFijo
   if (mesNum(x.mes) === 1 || !L.anual) L.anual = { anio: Number(x.mes.slice(0, 4)), ingresos: 0, ebitdaPreBono: 0, uai: 0, vert: {} }
   L.anual.ingresos += ingresos; L.anual.ebitdaPreBono += x.ebitdaPreBono
 }
@@ -83,7 +83,7 @@ export function minoritarios(M: Mundo, L: EstadoLibro, x: MesLibro): void {
     const pv = x.T.porSeg.get(vv.id)!
     const asign = x.T.ingresos > 0 ? x.gastoFijo * pv.ingresos / x.T.ingresos : 0
     const licencia = x.cargos.filter((c) => c.mismoLibro && M.S.intercompania.find((i) => i.id === c.id)?.de === vv.id).reduce((a, c) => a + c.monto, 0)
-    const uv = pv.ingresos - pv.directo - pv.atencion - pv.comisiones - licencia - asign
+    const uv = pv.ingresos - pv.directo - pv.adquisicion - pv.comisiones - licencia - asign
     if (M.segs.get(vv.id)!.convertido) L.anual!.vert[vv.id] = (L.anual!.vert[vv.id] || 0) + uv
   }
 }

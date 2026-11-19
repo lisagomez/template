@@ -1,12 +1,13 @@
 # Tareas 017 — Estratega 360 de marca blanca
 
-> **Estado: PROPUESTA, sin aprobar.** Lo marcado `[x]` lo construyó el prototipo de laboratorio del goal del
-> 2026-11-19 en la rama `estratega_360`, con su evidencia en `docs/goals/estratega-360-reporte.md`. Lo `[ ]` espera la
-> firma de la spec o una decisión del laboratorio. Todo con casos ficticios.
+> **Estado: PROPUESTA, sin aprobar.** La spec la firmó el laboratorio el 2026-11-19; estas tareas siguen sin aprobar
+> (TAR-2). Lo marcado `[x]` lo construyó el prototipo de laboratorio del goal del 2026-11-19 en la rama `estratega_360`,
+> con su evidencia en `docs/goals/estratega-360-reporte.md`. Lo `[ ]` espera una decisión del laboratorio. Todo con casos
+> ficticios.
 
 ## Fase 0 — Spec, plan y tareas
 
-- [ ] **TAR-1 · Spec firmada** por el laboratorio.
+- [x] **TAR-1 · Spec firmada** por el laboratorio el 2026-11-19 (y NOVA resuelta: la A es de Adquisición).
 - [ ] **TAR-2 · Plan y tareas aprobados**, ya con la spec firmada.
 
 ## Fase 1 — Método y núcleo

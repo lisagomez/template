@@ -34,12 +34,12 @@ export function asientaCobros(M: Mundo, x: MesLibro, cob: Cobranza, b: Bufer, an
   void anticipos
 }
 
-/** Lo que se compra a crédito: costo variable por categoría (más la variación de inventario), atención y comisiones. */
+/** Lo que se compra a crédito: costo variable por categoría (más la variación de inventario), adquisición y comisiones. */
 export function asientaProveedores(M: Mundo, L: EstadoLibro, x: MesLibro, k: CajaMes, b: Bufer): void {
   const ent = entidadDe(M.S, x.libro)
   const inventariable = Object.keys(x.T.costoPorCat).find((c) => c === 'insumos' || c === 'materiales') ?? 'costo_directo'
   // lo comprado por categoría: lo devengado, más la reposición de inventario en la categoría que se inventaría
-  const dev: Record<string, number> = { ...x.T.costoPorCat, atencion: x.T.atencion, comisiones: x.comisiones }
+  const dev: Record<string, number> = { ...x.T.costoPorCat, adquisicion: x.T.adquisicion, comisiones: x.comisiones }
   dev[inventariable] = (dev[inventariable] ?? 0) + k.dInv
   const base = Object.values(dev).reduce((a, v) => a + v, 0)
   const cats = [...new Set([...Object.keys(dev), ...Object.keys(L.cxpPrevPorCat)])]
@@ -48,14 +48,14 @@ export function asientaProveedores(M: Mundo, L: EstadoLibro, x: MesLibro, k: Caj
   if (x.registrado) {
     // un cierre registrado solo da la ΔCxP total: el pago se reparte en proporción a lo devengado
     const total = base - (k.cxp - L.cxpPrev)
-    for (const [c, v] of Object.entries(dev)) b.sale({ categoria: c === 'comisiones' ? 'comisiones_partes' : c === 'atencion' ? 'atencion_adquisicion' : c, actividad: 'operacion', contraparte: c === 'comisiones' ? 'partes' : 'proveedores', contraparteTipo: c === 'comisiones' ? 'parte' : 'proveedor', entidad: ent }, base > 0 ? total * v / base : 0)
+    for (const [c, v] of Object.entries(dev)) b.sale({ categoria: c === 'comisiones' ? 'comisiones_partes' : c, actividad: 'operacion', contraparte: c === 'comisiones' ? 'partes' : 'proveedores', contraparteTipo: c === 'comisiones' ? 'parte' : 'proveedor', entidad: ent }, base > 0 ? total * v / base : 0)
     L.cxpPrevPorCat = Object.fromEntries(Object.entries(dev).filter(([, v]) => v > 0).map(([c, v]) => [c, k.cxp * v / base]))
     return
   }
   for (const c of cats) {
     const pagado = (dev[c] ?? 0) - ((nuevo[c] ?? 0) - (L.cxpPrevPorCat[c] ?? 0))
     const tipo: ContraparteTipo = c === 'comisiones' ? 'parte' : 'proveedor'
-    b.sale({ categoria: c === 'comisiones' ? 'comisiones_partes' : c === 'atencion' ? 'atencion_adquisicion' : c, actividad: 'operacion', contraparte: c === 'comisiones' ? 'partes' : 'proveedores', contraparteTipo: tipo, entidad: ent }, pagado)
+    b.sale({ categoria: c === 'comisiones' ? 'comisiones_partes' : c, actividad: 'operacion', contraparte: c === 'comisiones' ? 'partes' : 'proveedores', contraparteTipo: tipo, entidad: ent }, pagado)
   }
   L.cxpPrevPorCat = Object.fromEntries(Object.entries(nuevo).filter(([, v]) => Math.abs(v) > 1e-9))
 }

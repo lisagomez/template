@@ -40,7 +40,7 @@
 | DuckDB del paquete frente a Postgres de `clinica-dental` | DuckDB en un archivo: sin Docker y es lo que usa `estudio-dashboards`. Medido el 2026-11-19: el dbt del paquete sale 93/93 y `mf validate-configs` en verde con este lock (dbt-core 1.12.5, dbt-duckdb 1.11.1, duckdb 2.0.0, metricflow 0.213.0) |
 | Una ruta de API nueva obliga a tocar `scripts/prueba-a2a.ts` | El motor es puro y corre en el navegador (< 50 ms): las vistas no necesitan API |
 | Toda página de `(main)` la declara un enchufe registrado | El enchufe declara `/laboratorio-estratega-360` y se regenera `src/shared/capa/enchufes.ts` |
-| NOVA: el paquete dice **Atención**; growth-nova (sin commitear en la carpeta principal) interpretó **Adquisición** | Manda la del paquete; la discrepancia va al reporte para el laboratorio |
+| NOVA: el paquete dice **Atención**; growth-nova (sin commitear en la carpeta principal) interpretó **Adquisición** | Se usó la del paquete y la discrepancia fue al reporte. **Resuelta el 2026-11-19**: el laboratorio decidió Adquisición |
 | `tools/clinica-dental` parece la red dental de las fórmulas | No lo es (portal del paciente). La red dental es un caso nuevo y sintético del Estratega |
 
 ## Reglas de conocimiento que ya existen (0.2.0) y las que no

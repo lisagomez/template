@@ -11,7 +11,7 @@ select m.caso_id, m.terminos, m.escenario, m.corrida_id, m.libro_id, m.libro_key
        {{ clave('m.caso_id', 'm.terminos', 'm.escenario', 'm.libro_id', 'm.anio') }} as finanzas_anio_id,
        sum(m.produccion_bruta_servicios) as produccion_bruta, sum(m.ajustes_contractuales) as ajustes_contractuales,
        sum(m.ingreso_contratado) as ingreso_contratado, sum(m.ingresos) as ingresos, sum(m.castigos) as castigos,
-       sum(m.costo_directo) as costo_directo, sum(m.atencion) as atencion, sum(m.comisiones) as comisiones,
+       sum(m.costo_directo) as costo_directo, sum(m.adquisicion) as adquisicion, sum(m.comisiones) as comisiones,
        sum(m.gasto_fijo) as gasto_fijo, sum(m.bono_socios) as bono_socios, sum(m.ebitda) as ebitda, sum(m.depreciacion) as depreciacion,
        sum(m.intereses) as intereses, sum(m.isr) as isr, sum(m.ptu) as ptu, sum(m.utilidad_neta) as utilidad_neta, sum(m.capex) as capex,
        sum(m.dividendos_total) as dividendos, sum(m.aportaciones) as aportaciones,
