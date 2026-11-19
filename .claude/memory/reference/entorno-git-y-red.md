@@ -60,7 +60,8 @@ Base: Ubuntu 26.04 LTS sobre **WSL2** (kernel `6.6.87.2-microsoft-standard-WSL2`
   `~/.docker/cli-plugins/docker-compose` (el `docker-compose` del PATH sigue siendo un shim
   de Docker Desktop para Windows que no corre aquí). `docker compose config` y
   `--profile ocr up` se ensayaron en esta máquina; el stack completo con Caddy y dominio sigue
-  siendo cosa del servidor. Sin GPU: `ocr-gpu` no se puede probar aquí.
+  siendo cosa del servidor. `ocr-gpu` no se puede probar aquí: pide NVIDIA y la GPU de esta
+  máquina es AMD, sin cómputo desde WSL (ver «GPU»).
 - **Tesseract 5.5.0** en `~/.local/tesseract` (fuera del PATH): `LD_LIBRARY_PATH`,
   `TESSDATA_PREFIX` y `TESSERACT_CMD` como los ponen los scripts de `medicion/`.
 - **El puerto 3000 lo ocupa otro `next-server`** de otro proyecto y redirige a
@@ -68,6 +69,32 @@ Base: Ubuntu 26.04 LTS sobre **WSL2** (kernel `6.6.87.2-microsoft-standard-WSL2`
 - `sudo` existe y **pide contraseña interactiva**: nada que necesite `apt` se instala desde
   una sesión.
 - Salida HTTPS confirmada (`registry.npmjs.org` → 200).
+
+## GPU (medido el 2026-11-19)
+
+Hasta hoy esta nota decía «sin GPU». **Es falso: hay una AMD Radeon RX 9070 XT** (gfx1201, RDNA4,
+**15,9 GB de VRAM**), pero desde WSL no sirve para cómputo. No sé si ya estaba el 2026-09-13 o si
+entonces solo se buscó con `nvidia-smi`.
+
+- **Windows**: 11 Pro build 26300, Adrenalin **26.10.44** (driver 32.0.31044.16, del
+  2026-09-09), WSL 2.6.3. Se mide con `powershell.exe -NoProfile -Command "Get-CimInstance
+  Win32_VideoController"`. Ojo: su `AdapterRAM` da 4 GB porque es un entero de 32 bits; la VRAM
+  real está en el registro, en `HardwareInformation.qwMemorySize` de la clase de pantalla.
+- **WSL**: la tarjeta llega solo por DirectX (`/dev/dxg`, `libd3d12`, `libdxcore`). No hay
+  `/dev/kfd`, `/dev/dri` ni `/opt/rocm`. CUDA no existe y no va a existir: es AMD. Vulkan no
+  ve la tarjeta.
+- **ROCm en WSL** (consultado el 2026-11-19): la RX 9070 XT está en la matriz WSL de ROCm
+  7.2.1, con Adrenalin ≥26.1.1 (≥26.2.2 para la vía ROCDXG, que es la actual). Ubuntu 26.04
+  **no** aparece en 7.2.1 (solo 22.04 y 24.04). La doc de ROCm 10.2.0 sí lo lista, pero ahí
+  WSL2 es *Technology Preview*. **Instalarlo pide `sudo`** (los paquetes de ROCm por `apt`, y
+  `librocdxg` con `sudo make install` o `dpkg -i`), así que desde una sesión no se puede.
+  Compilar `librocdxg` pide además el Windows SDK, que no está, y `cmake`, que tampoco; `gcc`
+  15.2 sí. El repo `ROCm/librocdxg` está deprecado: el código vive en
+  `ROCm/rocm-systems` (`projects/rocr-runtime/libhsakmt/src/dxg`).
+- **Para el repo**: `ocr-gpu` pinea `vllm/vllm-openai:v0.11.0` con `driver: nvidia`, y
+  `configura:deploy` solo mira `nvidia-smi`. Usar esta tarjeta exige otra imagen de vLLM, y
+  eso es un CDC. vLLM en WSL tiene un fallo conocido (`UVA is not available`, por la memoria
+  fijada) arreglado en el PR #41496 de vLLM.
 
 ## Supabase
 
@@ -109,7 +136,8 @@ contenedor que describía la nota anterior. Se mide el día que haga falta, no a
 
 > Venía de la memoria automática (al día al 2026-11-04). Su línea del índice decía: Tesseract en ~/.local, compose en ~/.docker, el 3000 lo ocupa otro next-server, sin GPU; reel en el navegador montado en ~/.reel (05/10); `wrangler login` en terminal aparte, no con `!` (21/10); node/npm de todos los proyectos = `~/.hermes/node` (23/10); ventana visible de Playwright por WSLg para que el laboratorio entre a una app ajena (04/11)
 
-Máquina de desarrollo (WSL2 sobre Ubuntu 26.04, 16 hilos, 15 GB, **sin GPU**), medido el 2026-09-13:
+Máquina de desarrollo (WSL2 sobre Ubuntu 26.04, 16 hilos, 15 GB), medido el 2026-09-13. Decía
+«sin GPU»; desde el 2026-11-19 se sabe que hay una AMD sin cómputo en WSL (ver «GPU»):
 
 - Docker 29 funciona; `docker compose` v5.5.1 vive en `~/.docker/cli-plugins/docker-compose` (lo instalé yo; el `docker-compose` de Docker Desktop en `/mnt/c` no corre en WSL).
 - Tesseract 5.5.0 está en `~/.local/tesseract` (no en PATH): `LD_LIBRARY_PATH=~/.local/tesseract/usr/lib/x86_64-linux-gnu`, `TESSDATA_PREFIX=~/.local/tesseract/usr/share/tesseract-ocr/5/tessdata`, `TESSERACT_CMD=~/.local/tesseract/usr/bin/tesseract`. Los scripts de `medicion/` ya lo asumen.
