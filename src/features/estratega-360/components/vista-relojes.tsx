@@ -28,7 +28,7 @@ function Lineas({ datos }: { datos: { mes: string; ic: number; caja: number }[] 
   return (
     <svg viewBox="0 0 600 150" className="h-36 w-full" role="img" aria-label="Ingreso contratado frente a lo cobrado, por mes">
       <path d={ruta('ic')} fill="none" stroke="currentColor" strokeWidth="2" className="text-primary" />
-      <path d={ruta('caja')} fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="5 4" className="text-emerald-600 dark:text-emerald-400" />
+      <path d={ruta('caja')} fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="5 4" className="text-exito" />
     </svg>
   );
 }
@@ -118,7 +118,7 @@ export function VistaRelojes({ caso, estrategia }: { caso: Caso; estrategia: Est
         <section className="rounded-xl bg-card p-3 ring-1 ring-border">
           <div className="mb-2 flex items-center justify-between gap-2">
             <h2 className="font-semibold">El puente de un mes</h2>
-            <select className="rounded border border-border bg-card px-2 py-1 text-sm" value={mes} onChange={(e) => setMes(e.target.value)} data-prueba="mes">{s.map((f) => <option key={String(f.mes)}>{String(f.mes)}</option>)}</select>
+            <select className="rounded border border-border bg-card px-2 py-1 text-base" value={mes} onChange={(e) => setMes(e.target.value)} data-prueba="mes">{s.map((f) => <option key={String(f.mes)}>{String(f.mes)}</option>)}</select>
           </div>
           {i >= 0 ? <Puente f={s[i]!} p={s[i - 1] ?? saldoInicial(caso, libro)} /> : null}
           {caso.registros.some((r) => r.mes === mes && (libro === r.libro)) ? <p className="mt-2 text-xs text-muted-foreground">Mes registrado: los hechos del cierre sustituyen a la simulación y los términos se aplican igual.</p> : null}

@@ -12,7 +12,7 @@ export function VistaCumplimiento({ estrategia, version }: { caso: Caso; estrate
         {t.map((x) => (
           <li key={x.id} className="rounded-xl bg-card p-3 ring-1 ring-border">
             <p className="flex items-center justify-between gap-2"><b className="text-sm">{x.termino}</b>
-              <span className={`rounded px-2 text-xs ${x.estado === 'con_regla' ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100' : 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100'}`}>{x.estado === 'con_regla' ? 'regla citada' : x.estado === 'por_sembrar' ? 'por sembrar' : 'regla no disponible'}</span></p>
+              <span className={`rounded px-2 text-xs ${x.estado === 'con_regla' ? 'bg-exito-suave text-exito-texto' : 'bg-aviso-suave text-aviso-texto'}`}>{x.estado === 'con_regla' ? 'regla citada' : x.estado === 'por_sembrar' ? 'por sembrar' : 'regla no disponible'}</span></p>
             {x.regla ? <p className="pt-1 text-xs text-muted-foreground">{x.regla.clave}: {x.regla.cita}{x.regla.vigenteDesde ? ` · vigente desde ${x.regla.vigenteDesde}` : ''}</p> : <p className="pt-1 text-xs text-muted-foreground">Cita por sembrar: {x.citaPorSembrar}</p>}
             {x.hallazgo ? <p className="pt-1 text-sm">{x.hallazgo}</p> : null}
             <p className="pt-1 text-xs text-muted-foreground">Dictamen pendiente: {x.dictamen}</p>

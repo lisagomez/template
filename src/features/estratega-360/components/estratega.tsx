@@ -46,10 +46,10 @@ export function Estratega({ datos }: { datos: DatosLaboratorio }) {
   }, [vista, caso, estrategia, datos]);
   return (
     <div className={oscuro ? 'dark' : ''}>
-      <div className="min-h-screen bg-background text-foreground" data-prueba="estratega">
+      <div className="min-h-dvh bg-background text-foreground" data-prueba="estratega">
         <div className="mx-auto max-w-6xl space-y-4 px-4 py-6">
           <header className="space-y-2">
-            <p className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-100" data-prueba="ficticio">
+            <p className="inline-block rounded-full bg-aviso-suave px-3 py-1 text-xs font-medium text-aviso-texto" data-prueba="ficticio">
               Datos ficticios: empresas, personas y cifras de laboratorio. Ninguna describe a un negocio real.
             </p>
             <h1 className="text-2xl font-bold">Estratega 360</h1>

@@ -55,7 +55,7 @@ export function VistaPropuestas({ datos }: { datos: DatosLaboratorio }) {
   const [a, setA] = useState(datos.estrategias[1]!.caso);
   const [b, setB] = useState(datos.estrategias[2]!.caso);
   const elige = (v: string, set: (x: string) => void, k: string) => (
-    <select className="rounded border border-border bg-card px-2 py-1 text-sm" value={v} onChange={(x) => set(x.target.value)} data-prueba={k}>
+    <select className="rounded border border-border bg-card px-2 py-1 text-base" value={v} onChange={(x) => set(x.target.value)} data-prueba={k}>
       {datos.estrategias.map((e) => <option key={e.caso} value={e.caso}>{e.nombre}</option>)}
     </select>
   );

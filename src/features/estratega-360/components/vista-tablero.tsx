@@ -81,7 +81,7 @@ export function VistaTablero({ caso, estrategia }: { caso: Caso; estrategia: Est
             <button className="rounded bg-primary px-3 py-1 text-primary-foreground" onClick={aplica} data-prueba="aplicar">Aplicar</button>
           </div>
         ) : null}
-        {errores.length ? <ul className="rounded-lg bg-red-50 p-3 text-sm text-red-900 dark:bg-red-950/50 dark:text-red-100" data-prueba="rechazo">{errores.map((e) => <li key={e}>{e}</li>)}<li className="pt-1 text-xs">No se sustituye por otra métrica: si hace falta, se propone al catálogo.</li></ul> : null}
+        {errores.length ? <ul className="rounded-lg bg-peligro-suave p-3 text-sm text-peligro-texto" data-prueba="rechazo">{errores.map((e) => <li key={e}>{e}</li>)}<li className="pt-1 text-xs">No se sustituye por otra métrica: si hace falta, se propone al catálogo.</li></ul> : null}
         <div>
           <h3 className="text-sm font-semibold">Versiones</h3>
           <ul className="text-sm">{versiones.map((v) => <li key={v.n}><button className={`underline-offset-2 ${v.n === abierta ? 'font-semibold' : 'underline'}`} onClick={() => setAbierta(v.n)}>v{v.n}</button> · {v.nota}</li>)}</ul>
