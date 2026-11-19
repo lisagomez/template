@@ -38,6 +38,13 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
 - **Frena las escrituras**: una regla o una reserva contable se queda como propuesta `PENDIENTE` hasta que una persona la
   confirma con su código (`CONFIRMAR freno_…`).
 - Todo eso por **CLI** (`node src/cli.ts …`) y por un **servidor MCP** por stdio con las mismas herramientas.
+- **Respalda lo que guarda** (1.5.0): `respaldar` copia la base (con `VACUUM INTO`, comprobada con `integrity_check`),
+  las copias de los documentos y la configuración, con el SHA-256 de cada archivo; `restaurar` verifica todas las
+  huellas antes de tocar nada y, al terminar, compara los conteos con los del respaldo. Sin los reportes de `atender`.
+- **Se conecta a un cliente de LLM** (1.5.0): `conectar claude-desktop|claude-code|codex|gemini` imprime el bloque de
+  configuración MCP con las rutas de la máquina; `diagnostico` dice qué tiene y qué le falta la máquina.
+- **Se entrega a una empresa sin el repo** (1.5.0): `npm run empaqueta:oraculo` (en la raíz) arma un zip autocontenido
+  con el Oráculo y lo que `atender` usa de Soporte SAP, el grafo y el extractor, y lo prueba fuera del repo.
 
 ### Qué no hace
 
@@ -71,6 +78,11 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   pegada dentro del HTML del cuerpo puede no llegar como adjunto (`gog` baja el cuerpo saneado): si no llega, el
   reporte no la menciona. No manda una imagen a ningún motor externo.
 - **No da veredicto sin datos**: con la base vacía lo dice (`VACIA_PENDIENTE_INGESTA`) y no responde con suposiciones.
+- **No escribe en la configuración de un cliente de LLM**: `conectar` imprime el bloque y quien opera la máquina lo pega.
+- **No cifra los respaldos**, como no cifra la base (AISIA §5), ni los programa: `respaldar` corre cuando se pide. Un
+  respaldo no alarga la retención: caduca a los 90 días y `limpiar` borra los de la casa (no los copiados a otro sitio).
+- **La distribución no lleva el repo**: ni el ERP, ni la memoria, ni la gobernanza, ni las pruebas, ni este README.
+  De Soporte SAP solo va lo que alcanza `ss-triage`, en un archivo (sin su pricing, su FDE ni su laboratorio).
 - No se probó con datos reales: lo probado es la demo y el corpus sintético.
 
 ## Casos de uso
@@ -86,6 +98,11 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   qué transacción, mensaje y objeto se trata, para qué sistema y si se parece a un caso de la matriz, sin abrir el
   correo en otro lado.
 - **Un agente de IA** con el MCP registrado (tras su CDC): responde con las herramientas `oraculo_*` en lugar de inventar.
+- **El laboratorio, al entregar el Oráculo a una empresa**: `npm run empaqueta:oraculo` desde un commit limpio da el zip,
+  su `.sha256` y un manifiesto con la versión de cada pieza; la empresa lo descomprime, corre `npm run diagnostico` y
+  conecta su Claude, Codex o Gemini con `npm run conectar`, sin acceso al repo.
+- **Quien opera la máquina de la empresa**: `npm run respaldar -- /otro/disco` antes de actualizar o cada día, y
+  `restaurar` si la base se daña o se borra por error; la restauración se comprueba sola.
 
 ## Requerimientos de infraestructura
 
@@ -113,6 +130,9 @@ SUS documentos, con cifras calculadas y la regla citada, sin que el agente inven
   en el archivo, y las copias de los documentos; la carpeta original de la empresa no se toca. Los reportes de
   `atender` van en `reportes/<acción>/` junto a la base (carpeta 700, archivos 600), duran 90 días (`atender` borra los
   vencidos al empezar) y `limpiar` los borra todos. **No se respaldan**: no están en ningún inventario de respaldo.
+  En la distribución (1.5.0), sin `ORACULO_HOME` la casa es `~/.oraculo-empresarial`, fuera del paquete, para que
+  cambiar de versión no toque los datos. `respaldar` deja cada respaldo en `respaldos/` junto a la base (o en la carpeta
+  que se le dé), carpeta 700 y archivos 600; lo que guarda está en la tabla de «Respaldo», abajo.
 - **Salida del perímetro (C4)**: en modo `local`, nada sale de la máquina. Las cargas de Google traen a la máquina datos
   de la cuenta de la empresa (con Gmail, también de quien le escribe); a Google solo van las peticiones de lectura.
   Con los datos reales del laboratorio, en su máquina y en modo `local`, lo autoriza la AISIA firmada el 2026-11-16
@@ -157,6 +177,11 @@ node src/cli.ts atender                                                    # un 
 node src/cli.ts atender "DUMP" --rehacer                                   # solo esa etiqueta, y vuelve a analizar
 node src/cli.ts reporte 18c2f0a1b2c3d4e5         # el reporte entero de un correo: solo en tu terminal, no en un agente
 node src/cli.ts limpiar                        # borra la base, las copias de los documentos y los reportes
+node src/cli.ts respaldar /otro/disco          # 1.5.0: respaldo verificado (sin carpeta, en respaldos/ de la casa)
+node src/cli.ts respaldos                      # los que hay, del más nuevo al más viejo
+node src/cli.ts restaurar <carpeta-del-respaldo>   # con datos en la casa, --forzar (y antes respalda lo de ahora)
+node src/cli.ts conectar codex                 # el bloque MCP para Codex; también claude-desktop, claude-code, gemini
+node src/cli.ts diagnostico                    # qué tiene y qué le falta la máquina
 ```
 
 ### Conectar la cuenta de Google de la empresa
@@ -215,6 +240,45 @@ Por MCP (stdio): `node src/cli.ts mcp`. Herramientas: `oraculo_ingestar_carpeta`
 `oraculo_radiografia`, `oraculo_sql`, `oraculo_reglas`, `oraculo_proponer_cambio`, `oraculo_confirmar_freno` y
 `oraculo_sincronizar_cloudflare`.
 
+## Distribución para una empresa (1.5.0)
+
+Hasta la 1.4.0 la empresa recibía un zip con solo esta carpeta (el último, la 1.2.0), y desde la 1.3.0 `atender`
+necesita `ss-triage` de `tools/soporte-sap`, que carga el grafo, el extractor y dos catálogos de la mesa por rutas del
+monorepo: fuera de él, se detenía. `npm run empaqueta:oraculo` (en la raíz; `scripts/empaqueta-oraculo.mjs`) arma
+`distribucion/oraculo-empresarial-<versión>.zip` (ignorada por git) con su `.sha256`:
+
+- esta carpeta sin `pruebas/`, `integracion/`, `.oraculo/`, `sintetico/` ni este README (lleva el del laboratorio);
+- `ss-triage` en **un archivo** por esbuild, con solo lo que usa de Soporte SAP, el grafo, el extractor y zod;
+- el `tesseract.py` del extractor y los dos catálogos de la mesa **recortados** a los códigos de transacción;
+- en la raíz: el lanzador `oraculo.mjs` (comprueba Node y calla el aviso de SQLite), un `package.json` con los
+  `npm run`, la guía `GUIA-EMPRESA.md` como README, `CAMBIOS.md` y `oraculo-distribucion.json`, el manifiesto con la
+  versión de cada pieza, el commit de origen (y si estaba limpio) y el SHA-256 de cada archivo. Su presencia es lo que
+  saca la casa a `~/.oraculo-empresarial`.
+
+Lo vigila una **lista cerrada**: un archivo fuera de ella tumba el empaquetado. Después la prueba descomprime el zip en
+un temporal con otro HOME y sin variables del Oráculo y corre la versión, `npm run demo`, `diagnostico`, el handshake MCP
+(solo JSON-RPC en la salida, la versión real, `tools/list` y una llamada), `atender` de punta a punta con un `gog` falso,
+respaldar → limpiar → restaurar y `conectar`. Medido el 2026-11-18: 40 archivos, 267 KB; los 15 pasos en verde.
+Contraprueba del mismo día: sin los catálogos cae `atender`, y con un archivo de más cae la lista cerrada.
+
+Entregarlo es gate humano: el script no publica ni sube nada. Con datos reales de una empresa hace falta su AISIA
+(la v4 cubre solo los datos del laboratorio, y nombra «registrar el Oráculo como MCP» y «datos de otra empresa» entre
+sus disparadores de revisión): hasta entonces, la demo o datos ficticios, como con la 1.2.0.
+
+### Respaldo
+
+Lo que no está en esta tabla no se respalda (`docs/FASE0-INFRAESTRUCTURA.md` §9). `respaldar` es el nivel N0 (§9.2):
+copia local con la restauración comprobada en cada `restaurar`; llevarla a otro disco es decisión de quien opera la
+máquina. RPO y RTO: **desconocidos** hasta cerrar el GATE 3 en la máquina de la empresa.
+
+| Activo | ¿Reconstruible? | Criticidad | En el respaldo |
+|---|---|---|---|
+| La base (`empresa.sqlite`) | Solo volviendo a ingerir, si la carpeta original y los correos siguen ahí | Media | Sí, con `VACUUM INTO` e `integrity_check` |
+| Las copias de los documentos (`archivos/`) | Igual que la base | Media | Sí |
+| `configuracion.json` (RFC, etiquetas, calendario, acciones) | Sí, a mano | Baja | Sí |
+| Los reportes de `atender` (`reportes/`) | Sí: se rehacen con `atender --rehacer` mientras el correo siga etiquetado | — | **No** (AISIA: no se respaldan) |
+| El código | Sí: el zip de la versión y su `.sha256` | Baja | No |
+
 ## El corpus sintético
 
 `npm run generar-sintetico` escribe en `sintetico/` (ignorada por git) 1 000 documentos de una empresa ficticia: CFDI de
@@ -227,6 +291,8 @@ archivos, 0 diferencias). Por eso no se guarda en el repo.
 `integracion/` guarda, como referencia y sin cargarse solas, lo que el paquete original activaba en el proyecto: las
 instrucciones de agente (su `AGENTS.md`/`GEMINI.md`), su skill y un ejemplo de `.mcp.json`. Activar cualquiera de las tres
 es un CDC (C1): diff, `npm run regresion`, aprobación del laboratorio y entrada en `BITACORA-CDC.md`.
+Fuera del repo, en la máquina de una empresa, el bloque lo da `conectar` (1.5.0) y no sale `integracion/`: las reglas
+de uso que el agente necesita ya viajan en el `initialize` del servidor (`instructions`).
 
 ## Pruebas
 
@@ -255,6 +321,11 @@ recibe `PATH` y las tres variables del motor y nada más, la salida con OCR se v
 a punta, con el `ss-triage` real, `bwrap` real y un Tesseract falso, la captura deja su huella en el reporte v2 sin que
 nada de lo sembrado en ella salga; siete sabotajes, y cada uno tumba la suya (PRP-017). La de punta a punta se salta en
 una máquina sin `bwrap`, python3 o `pytesseract`.
+Y el respaldo (`prueba-respaldo.ts`, 1.5.0): la base vuelve entera tras `limpiar` con los conteos comprobados y sin los
+reportes, archivos en modo 600, un byte cambiado (con el mismo tamaño) lo caza la huella y la casa no se toca, con datos
+pide `--forzar` y respalda antes, caduca a los 90 días y uno vencido no se restaura; la casa sale del paquete en la
+distribución, y `conectar` da JSON y TOML válidos sin ningún secreto del entorno. Su contraprueba (2026-11-18): sin la
+comprobación de la huella cae la del byte cambiado, y sin borrar los respaldos en `limpiar` cae la primera.
 
 ## Futuro
 
@@ -263,6 +334,13 @@ y suscripciones. Es una propuesta, sin construir.
 
 ## Cambios
 
+El resumen para la empresa, que viaja en la distribución, está en `CAMBIOS.md`; aquí, el detalle.
+
+- **1.5.0** (2026-11-18): la distribución autocontenida (`npm run empaqueta:oraculo`, arriba), la casa fuera del paquete
+  en ella (`src/casa.ts`), `respaldar`, `restaurar` y `respaldos` (`src/respaldo.ts`), `conectar` (`src/conectar.ts`),
+  `diagnostico` (`src/diagnostico.ts`) y `version`; `limpiar` borra también los respaldos de la casa, y el servidor MCP
+  informa la versión del `package.json` (decía 1.0.0). Las `instructions` del servidor no cambian. Prueba nueva:
+  `prueba-respaldo.ts`.
 - **1.4.0** (2026-11-16): las capturas de un correo con acción se leen con OCR local (PRP-017). `atender` le pasa a
   `ss-triage` `PATH` y, si están, `TESSERACT_CMD`, `TESSDATA_PREFIX` y `LD_LIBRARY_PATH`, por lista cerrada; con ellas,
   `ss-triage` lee cada PNG, JPEG o WebP (hasta seis) con el Tesseract de la máquina dentro de `bwrap`, y sin `bwrap` no

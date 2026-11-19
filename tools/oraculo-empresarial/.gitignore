@@ -2,3 +2,6 @@
 .oraculo/
 # El corpus sintético se regenera idéntico con `npm run generar-sintetico` (semilla fija).
 sintetico/
+
+# La distribución para la empresa la deja aquí `npm run empaqueta:oraculo` (raíz del repo): no se versiona.
+distribucion/
