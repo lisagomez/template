@@ -19,7 +19,8 @@ test('red dental: el motor reproduce el golden de Zapopan oct-2026 al peso', () 
   const de = (cat: string) => movs.filter((m) => m.categoria === cat).reduce((a, m) => a + m.monto, 0)
   const ventana = {
     ic: z.ingresos, castigos: z.castigos, dCxc: 41500, dAnticipos: z.anticipos_recibidos - z.anticipos_aplicados, ciOperativo: z.cobros_operativos,
-    baseRegalias: z.cobros_aplicados, honorarios: de('honorarios'), costoAtencion: z.costo_atencion, regalia: de('regalia'), fondo: de('fondo_marketing'),
+    // el honorario devengado (bruto): en caja sale neto de la retención de ISR, que se entera al SAT el mes siguiente
+    baseRegalias: z.cobros_aplicados, honorarios: sim.pagos.filter((p) => p.mes === '2026-10' && p.participante === 'E-ZAP' && p.concepto === 'honorario').reduce((a, p) => a + p.monto, 0), costoAtencion: z.costo_atencion, regalia: de('regalia'), fondo: de('fondo_marketing'),
     opex: z.opex, ebitda: z.ebitda, fco: z.fco, coOperativo: z.pagos_operativos, fcl: z.fcl,
   }
   console.log([

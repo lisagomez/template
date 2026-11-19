@@ -1,0 +1,116 @@
+version: 2
+
+# Las métricas del método de tres relojes (docs/goals/estratega-360-fuentes: ingreso-contratado-formula.md y
+# cash-inflow-outflow-formula.md §4 y §7). Producción y devengo agregan por mes de servicio; caja, por fecha valor.
+metrics:
+  # ---------- Devengo: ingreso contratado ----------
+  - {name: ingreso_contratado, label: "Ingreso contratado (IC)", description: "Lo que se tiene derecho a cobrar por lo producido, a tarifa contratada, de servicios a terceros: producción bruta − ajustes contractuales (= ingresos − intercompañía). Consolidable entre libros.", type: simple, type_params: {measure: ingreso_contratado_m}, config: {meta: {dueno: Finanzas, unidad: MXN, reloj: devengo}}}
+  - {name: produccion_bruta, label: "Producción bruta", description: "Lo producido a precio de lista (servicios a terceros).", type: simple, type_params: {measure: produccion_bruta_m}, config: {meta: {dueno: Operacion, unidad: MXN, reloj: produccion}}}
+  - {name: ajustes_contractuales, label: "Ajustes contractuales", description: "Lista → tarifa de convenio, cápita o descuento: contra-ingreso, nunca toca caja.", type: simple, type_params: {measure: ajustes_contractuales_m}, config: {meta: {dueno: Finanzas, unidad: MXN, reloj: devengo}}}
+  - {name: tasa_ajuste, label: "Tasa de ajuste", description: "Ajustes contractuales ÷ producción bruta.", type: ratio, type_params: {numerator: ajustes_contractuales, denominator: produccion_bruta}, config: {meta: {dueno: Finanzas, unidad: fraccion}}}
+  - {name: castigos, label: "Castigos", description: "Denegaciones definitivas e incobrables: se devengaron y no se cobrarán.", type: simple, type_params: {measure: castigos_m}, config: {meta: {dueno: Finanzas, unidad: MXN, reloj: devengo}}}
+  - {name: ingresos_intercompania, label: "Ingresos intercompañía", description: "Lo que un libro cobra a otro (regalías, fondo, fee, licencias, cuota inicial devengada). Se elimina al consolidar.", type: simple, type_params: {measure: ingresos_intercompania_m}, config: {meta: {dueno: Franquicia, unidad: MXN}}}
+  - {name: cargos_intercompania, label: "Cargos intercompañía", type: simple, type_params: {measure: cargos_intercompania_m}, config: {meta: {dueno: Franquicia, unidad: MXN}}}
+  - {name: costo_atencion, label: "Costo de atención", description: "Honorarios, laboratorio e insumos (o el costo directo del caso), devengado.", type: simple, type_params: {measure: costo_atencion_m}, config: {meta: {dueno: Operacion, unidad: MXN}}}
+  - {name: opex, label: "Opex", type: simple, type_params: {measure: opex_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - name: costo_atencion_pct
+    label: "Costo de atención % del IC"
+    type: derived
+    type_params: {expr: "costo_atencion * 100.0 / nullif(ingreso_contratado, 0)", metrics: [{name: costo_atencion}, {name: ingreso_contratado}]}
+    config: {meta: {dueno: Operacion, unidad: "%"}}
+  - {name: ebitda_consolidado, label: "EBITDA consolidado", description: "EBITDA sin la intercompañía (ingresos y cargos entre libros): léase con TODOS los libros de un caso.", type: simple, type_params: {measure: ebitda_sin_intercompania_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - name: margen_ebitda_consolidado_pct
+    label: "Margen EBITDA consolidado %"
+    type: derived
+    type_params: {expr: "ebitda_consolidado * 100.0 / nullif(ingreso_contratado, 0)", metrics: [{name: ebitda_consolidado}, {name: ingreso_contratado}]}
+    config: {meta: {dueno: Finanzas, unidad: "%"}}
+
+  # ---------- Puente devengo → caja (lo que resume el motor) ----------
+  - {name: fco, label: "Flujo de caja operativo (FCO)", description: "EBITDA devengado − ΔCapital de trabajo − impuestos pagados; es el neto de los movimientos operativos (prueba assert_fco_igual_movimientos).", type: simple, type_params: {measure: fco_m}, config: {meta: {dueno: Finanzas, unidad: MXN, reloj: caja}}}
+  - {name: fcl, label: "Flujo de caja libre (FCL)", type: simple, type_params: {measure: fcl_m}, config: {meta: {dueno: Finanzas, unidad: MXN, reloj: caja}}}
+  - {name: cobros_operativos, label: "Cobros operativos", description: "Cobros de terceros del periodo, con anticipos: IC − castigos − ΔCxC + ΔAnticipos.", type: simple, type_params: {measure: cobros_operativos_m}, config: {meta: {dueno: Finanzas, unidad: MXN, reloj: caja}}}
+  - {name: cobros_aplicados, label: "Cobros aplicados a servicios", description: "IC − castigos − ΔCxC: la base de la regalía (sin anticipos no aplicados).", type: simple, type_params: {measure: cobros_aplicados_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: anticipos_recibidos, label: "Anticipos recibidos", type: simple, type_params: {measure: anticipos_recibidos_m}, config: {meta: {dueno: Finanzas, unidad: MXN, reloj: caja}}}
+  - {name: anticipos_aplicados, label: "Anticipos aplicados", type: simple, type_params: {measure: anticipos_aplicados_m}, config: {meta: {dueno: Finanzas, unidad: MXN, reloj: devengo}}}
+  - {name: pagos_operativos, label: "Pagos operativos", type: simple, type_params: {measure: pagos_operativos_m}, config: {meta: {dueno: Finanzas, unidad: MXN, reloj: caja}}}
+  - {name: impuestos_pagados, label: "Impuestos pagados", type: simple, type_params: {measure: impuestos_pagados_m}, config: {meta: {dueno: Cumplimiento, unidad: MXN, reloj: caja}}}
+  - {name: cxc, label: "Cuentas por cobrar", type: simple, type_params: {measure: cxc_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: cxp, label: "Cuentas por pagar", type: simple, type_params: {measure: cxp_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: anticipos, label: "Anticipos de clientes (pasivo)", type: simple, type_params: {measure: anticipos_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: inventario, label: "Inventario", type: simple, type_params: {measure: inventario_m}, config: {meta: {dueno: Operacion, unidad: MXN}}}
+  - {name: ingreso_diferido, label: "Ingreso diferido", type: simple, type_params: {measure: ingreso_diferido_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: caja_restringida, label: "Caja restringida", description: "Saldo del fondo de marketing: recaudado − gastado (≥ 0).", type: simple, type_params: {measure: caja_restringida_m}, config: {meta: {dueno: Franquicia, unidad: MXN}}}
+
+  # ---------- Caja: movimientos de efectivo ----------
+  - {name: cash_inflow, label: "Cash inflow", description: "Entradas de efectivo por fecha valor.", type: simple, type_params: {measure: cash_inflow}, config: {meta: {dueno: Finanzas, unidad: MXN, reloj: caja}}}
+  - {name: cash_outflow, label: "Cash outflow", description: "Salidas de efectivo por fecha valor (magnitud positiva).", type: simple, type_params: {measure: cash_outflow}, config: {meta: {dueno: Finanzas, unidad: MXN, reloj: caja}}}
+  - name: flujo_neto
+    label: "Flujo neto"
+    type: derived
+    type_params: {expr: "cash_inflow - cash_outflow", metrics: [{name: cash_inflow}, {name: cash_outflow}]}
+    config: {meta: {dueno: Finanzas, unidad: MXN, reloj: caja}}
+  - name: flujo_operativo
+    label: "Flujo operativo (gerencial)"
+    description: "Entradas − salidas de actividad de operación, vista gerencial (la renta es operación). Por libro es el fco del motor."
+    type: derived
+    type_params:
+      expr: "ci_op - co_op"
+      metrics:
+        - {name: cash_inflow, alias: ci_op, filter: "{{ Dimension('movimiento__actividad') }} = 'operacion'"}
+        - {name: cash_outflow, alias: co_op, filter: "{{ Dimension('movimiento__actividad') }} = 'operacion'"}
+    config: {meta: {dueno: Finanzas, unidad: MXN, reloj: caja}}
+  - name: flujo_operativo_nif
+    label: "Flujo operativo (NIF B-2)"
+    description: "Igual, con la clasificación NIF: los pagos de arrendamiento van a financiamiento (NIF D-5)."
+    type: derived
+    type_params:
+      expr: "ci_op - co_op"
+      metrics:
+        - {name: cash_inflow, alias: ci_op, filter: "{{ Dimension('movimiento__actividad_nif') }} = 'operacion'"}
+        - {name: cash_outflow, alias: co_op, filter: "{{ Dimension('movimiento__actividad_nif') }} = 'operacion'"}
+    config: {meta: {dueno: Finanzas, unidad: MXN, reloj: caja}}
+  - {name: cobrado_por_cohorte, label: "Cobrado en caja por cohorte", description: "El efectivo cobrado de los servicios de cada mes, agregado por el MES DE SERVICIO de origen (sin anticipos ni intercompañía).", type: simple, type_params: {measure: cobrado_por_cohorte}, config: {meta: {dueno: RCM, unidad: MXN, reloj: caja}}}
+  # El método cuenta como cobrado de una cohorte lo cobrado en caja con ese origen MÁS los anticipos que se aplicaron a
+  # esos servicios. El libro de efectivo no marca cuándo ni a qué mes se aplica un anticipo (todo anticipo llega como
+  # "no aplicado" y sin mes de servicio): mientras no lo haga, los aplicados del mes salen del libro mensual (devengo).
+  - name: cobrado_aplicado_por_cohorte
+    label: "Cobrado aplicado por cohorte"
+    description: "Cobrado en caja por cohorte + anticipos aplicados a los servicios de ese mes."
+    type: derived
+    type_params:
+      expr: "coalesce(cobrado_por_cohorte, 0) + coalesce(anticipos_aplicados, 0)"
+      metrics: [{name: cobrado_por_cohorte}, {name: anticipos_aplicados}]
+    config: {meta: {dueno: RCM, unidad: MXN}}
+  - name: tasa_cobranza_neta
+    label: "Tasa de cobranza neta (por cohorte)"
+    description: "Cobrado aplicado por cohorte ÷ ingreso contratado del mismo mes de servicio (= 1 − castigos cuando la cohorte termina de cobrarse). Meta ≥ 98 % a 120 días."
+    type: derived
+    type_params:
+      expr: "(coalesce(cobrado_por_cohorte, 0) + coalesce(anticipos_aplicados, 0)) / nullif(ingreso_contratado, 0)"
+      metrics: [{name: cobrado_por_cohorte}, {name: anticipos_aplicados}, {name: ingreso_contratado}]
+    config: {meta: {dueno: RCM, unidad: fraccion}}
+  - name: tasa_cobranza_caja
+    label: "Tasa de cobranza en caja (por cohorte)"
+    description: "Solo lo cobrado en caja con origen ÷ IC: sin los anticipos aplicados, que el libro de efectivo no atribuye a un mes."
+    type: ratio
+    type_params: {numerator: cobrado_por_cohorte, denominator: ingreso_contratado}
+    config: {meta: {dueno: RCM, unidad: fraccion}}
+  - name: conversion_a_caja
+    label: "Conversión a caja (por periodo)"
+    description: "Entradas operativas de terceros del periodo (con anticipos) ÷ IC del periodo; puede superar 100 %. Excluye la intercompañía porque el IC también la excluye."
+    type: ratio
+    type_params:
+      numerator: {name: cash_inflow, alias: cobros_terceros, filter: "{{ Dimension('movimiento__actividad') }} = 'operacion' and {{ Dimension('movimiento__es_intercompania') }} = false"}
+      denominator: ingreso_contratado
+    config: {meta: {dueno: Finanzas, unidad: fraccion}}
+
+  # ---------- Partes: lecturas generales ----------
+  - {name: ingreso_mensual_hoy, label: "Ingreso mensual el año siguiente al corte", type: simple, type_params: {measure: ingreso_mensual_hoy_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
+  - {name: ingreso_mensual_3a, label: "Ingreso mensual a 3 años del corte", type: simple, type_params: {measure: ingreso_mensual_3a_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
+  - {name: objetivo_hoy, label: "Objetivo mensual hoy", type: simple, type_params: {measure: objetivo_hoy_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
+  - {name: cobertura_plan_vida_hoy, label: "Cobertura del plan de vida hoy", type: ratio, type_params: {numerator: ingreso_mensual_hoy, denominator: objetivo_hoy}, config: {meta: {dueno: Estrategia, unidad: veces}}}
+  - {name: patrimonio_fin, label: "Patrimonio al fin del horizonte", description: "Valor terminal + dividendos netos de ISR.", type: simple, type_params: {measure: patrimonio_fin_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
+  - {name: patrimonio_objetivo, label: "Patrimonio objetivo a 10 años", type: simple, type_params: {measure: patrimonio_objetivo_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
+  - {name: participacion_holding_pre, label: "Participación en la holding (pre ronda)", type: simple, type_params: {measure: pct_pre_ronda_m}, config: {meta: {dueno: Asamblea, unidad: fraccion}}}
+  - {name: partes_en_banda, label: "Partes en banda", type: simple, type_params: {measure: partes_en_banda_m}, config: {meta: {dueno: Estrategia, unidad: partes}}}
+  - {name: partes, label: "Partes", type: simple, type_params: {measure: partes_m}, config: {meta: {dueno: Estrategia, unidad: partes}}}

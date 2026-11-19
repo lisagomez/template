@@ -10,7 +10,7 @@ import { r2 } from './util.js'
 export function balance(L: EstadoLibro, cxc: number, cxp: number) {
   const activoFijo = L.activoFijoBruto + L.intangible - L.depAcum
   const activos = L.caja + L.cajaRestringida + cxc + L.inventario + activoFijo
-  const pasivos = cxp + L.deuda + L.isrPP + L.ptuPP + L.bonoPP + L.anticipos + L.ingresoDiferido + L.retencionesPorEnterar
+  const pasivos = cxp + L.deuda + L.isrPP + L.ptuPP + L.bonoPP + L.anticipos + L.ingresoDiferido + L.retencionesPorEnterar + L.ivaPorPagar
   const capital = L.capitalSocial + L.resultados
   return { activoFijo, activos, pasivos, capital }
 }
@@ -40,12 +40,13 @@ export function filaFinanzas(M: Mundo, L: EstadoLibro, x: MesLibro, k: CajaMes, 
     capex: r2(x.capex), aportaciones: r2(k.aportaciones), aportaciones_socios: r2(k.aportacionesSocios), dividendos: r2(k.dividendo), dividendos_minoritarios: r2(k.divMinor),
     reserva_separada: r2(k.reservaSep),
     cobros_operativos: r2(cob.cobroCaja + T.anticiposRecibidos), cobros_aplicados: r2(cob.cobrosAplicados), anticipos_recibidos: r2(T.anticiposRecibidos), anticipos_aplicados: r2(T.anticiposAplicados),
-    pagos_operativos: r2(b.movs.filter((m) => m.actividad === 'operacion' && m.direccion === 'salida').reduce((a, m) => a + m.monto, 0)),
+    // sin la intercompañía dentro del mismo libro: sale de una sociedad y entra a otra del libro, y se cancela
+    pagos_operativos: r2(b.movs.filter((m) => m.actividad === 'operacion' && m.direccion === 'salida').reduce((a, m) => a + m.monto, 0) - x.cargos.filter((c) => c.mismoLibro).reduce((a, c) => a + c.monto, 0)),
     impuestos_pagados: r2(k.isrPagado + k.ptuPagada), fco: r2(fco), fcl: r2(fco - x.capexMant - servicioDeuda), servicio_deuda: r2(servicioDeuda),
     caja: r2(L.caja), caja_restringida: r2(L.cajaRestringida), cxc: r2(x.cxc), cxp: r2(k.cxp), anticipos: r2(L.anticipos), inventario: r2(L.inventario),
     capital_trabajo: r2(x.cxc - k.cxp), deuda: r2(L.deuda), disposicion: r2(d.disposicion), amortizacion: r2(d.amortizacion), activo_fijo: r2(bal.activoFijo), intangible: r2(L.intangible),
     ingreso_diferido: r2(L.ingresoDiferido), fondo_por_aplicar: r2(sumaCat(b, (c) => c === 'fondo_marketing', 'entrada')), isr_por_pagar: r2(L.isrPP), ptu_por_pagar: r2(L.ptuPP),
-    bono_por_pagar: r2(L.bonoPP), retenciones_por_enterar: r2(L.retencionesPorEnterar), capital_social: r2(L.capitalSocial), resultados_acumulados: r2(L.resultados),
+    bono_por_pagar: r2(L.bonoPP), retenciones_por_enterar: r2(L.retencionesPorEnterar), iva_por_pagar: r2(L.ivaPorPagar), capital_social: r2(L.capitalSocial), resultados_acumulados: r2(L.resultados),
     reserva_legal: r2(L.reserva), participacion_no_controladora: r2(L.minoritario), capital_contable: r2(bal.capital), activo_total: r2(bal.activos), pasivo_total: r2(bal.pasivos),
     descuadre: r2(bal.activos - bal.pasivos - bal.capital), redondeo: r2(x.redondeo),
   }

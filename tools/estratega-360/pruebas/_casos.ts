@@ -20,5 +20,5 @@ export function corridas(c: Caso): { nombre: string; sim: Simulacion }[] {
   return Object.keys(c.escenarios).flatMap((esc) => [
     { nombre: `inicial/${esc}`, sim: simula(c, { escenario: esc }) },
     ...(aj ? [{ nombre: `propuesta/${esc}`, sim: simula(c, { escenario: esc, ajustes: aj }) }] : []),
-  ])
+  ]).concat(c.entidades.some((e) => e.iva === 'exento') ? [{ nombre: 'iva-en-flujo/base', sim: simula(c, { ajustes: { politica: { ivaEnFlujo: 1 } } }) }] : [])
 }

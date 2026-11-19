@@ -3,7 +3,7 @@
  * paga en febrero), depreciación en línea recta, intereses, ISR con pérdidas por amortizar y PTU, participación no
  * controladora de las JV y utilidad de cada segmento después de su licencia y del gasto fijo asignado.
  */
-import type { EstadoLibro, Mundo } from './mundo.js'
+import { politicaT, type EstadoLibro, type Mundo } from './mundo.js'
 import type { TotLineas } from './lineas.js'
 import type { CostosPartes } from './partes.js'
 import type { Cargo } from './intercompania.js'
@@ -17,7 +17,7 @@ export interface MesLibro {
   ebitdaPreBono: number; bono: number; ebitda: number; da: number; intereses: number; uai: number; isr: number; ptu: number
   utilidadNeta: number; minoritarioAnual: number
   capex: number; capexMant: number; amortizacionReg: number | null; isrPagadoReg: number
-  dCxpReg: number | null; dInvReg: number | null; redondeo: number
+  dCxpReg: number | null; dInvReg: number | null; redondeo: number; ivaEnterado: number
 }
 
 /** Gasto fijo, comisiones y EBITDA antes de bono (misma suma, en el mismo orden, que el motor 0.1.0). */
@@ -32,7 +32,7 @@ export function ebitdaMes(M: Mundo, L: EstadoLibro, x: MesLibro): void {
 }
 
 export function bonoYResultado(M: Mundo, L: EstadoLibro, x: MesLibro): void {
-  const P = M.S.politica
+  const P = politicaT(M, x.real)
   x.bono = 0
   if (mesNum(x.mes) === 12 && L.principal && L.anual) {
     const margen = L.anual.ingresos > 0 ? L.anual.ebitdaPreBono / L.anual.ingresos : 0
@@ -52,7 +52,7 @@ export function bonoYResultado(M: Mundo, L: EstadoLibro, x: MesLibro): void {
 }
 
 export function impuestos(M: Mundo, L: EstadoLibro, x: MesLibro): void {
-  const P = M.S.politica
+  const P = politicaT(M, x.real)
   x.isr = 0; x.ptu = 0
   if (mesNum(x.mes) === 12) {
     const util = L.anual!.uai
@@ -66,7 +66,7 @@ export function impuestos(M: Mundo, L: EstadoLibro, x: MesLibro): void {
 
 /** Participación no controladora (diciembre) y utilidad por segmento convertido a JV. */
 export function minoritarios(M: Mundo, L: EstadoLibro, x: MesLibro): void {
-  const P = M.S.politica
+  const P = politicaT(M, x.real)
   x.minoritarioAnual = 0
   const segs = M.S.segmentos.filter((s) => s.libro === x.libro)
   if (mesNum(x.mes) === 12) {

@@ -34,9 +34,9 @@ const libroDe = (sim: Simulacion, entidad: string): string => {
 
 function fcoIndirecto(f: FilaFinanzas, p: FilaFinanzas | undefined, l: { saldosIniciales: { cxc: number; cxp: number; inventario: number; anticipos: number; ingresoDiferido: number } }): number {
   const s = l.saldosIniciales
-  const prev = p ?? { cxc: s.cxc, cxp: s.cxp, inventario: s.inventario, anticipos: s.anticipos, bono_por_pagar: 0, retenciones_por_enterar: 0, ingreso_diferido: s.ingresoDiferido }
+  const prev = p ?? { cxc: s.cxc, cxp: s.cxp, inventario: s.inventario, anticipos: s.anticipos, bono_por_pagar: 0, retenciones_por_enterar: 0, iva_por_pagar: 0, ingreso_diferido: s.ingresoDiferido }
   const dCT = (f.cxc - prev.cxc) + (f.inventario - prev.inventario) - (f.cxp - prev.cxp) - (f.anticipos - prev.anticipos)
-    - (f.bono_por_pagar - prev.bono_por_pagar) - (f.retenciones_por_enterar - prev.retenciones_por_enterar) - (f.ingreso_diferido - prev.ingreso_diferido)
+    - (f.bono_por_pagar - prev.bono_por_pagar) - (f.retenciones_por_enterar - prev.retenciones_por_enterar) - (f.iva_por_pagar - prev.iva_por_pagar) - (f.ingreso_diferido - prev.ingreso_diferido)
   return f.ebitda - dCT - f.impuestos_pagados
 }
 
@@ -80,7 +80,7 @@ for (const id of casos()) {
     const c = caso(id)
     // palancas de todo tipo, intercompañía incluida: ninguna puede mover un mes real
     const aj = {
-      ...(c.propuestaReferencia?.ajustes ?? {}), politica: { payout: 0.1 },
+      ...(c.propuestaReferencia?.ajustes ?? {}), politica: { payout: 0.1, comisionOrigenAliado: 0.05, cargaSocios: 1.3, dpo: 5 },
       intercompania: Object.fromEntries(c.intercompania.map((i) => [i.id, { pct: Math.min(1, i.pct * 1.5), monto: i.monto * 1.5 }])),
       partes: Object.fromEntries(c.partes.map((p) => [p.id, { honorarioPct: Math.min(1, p.honorarioPct * 1.2), fee: p.fee * 1.3 }])),
     }

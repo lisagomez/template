@@ -26,7 +26,10 @@ export function asientaCobros(M: Mundo, x: MesLibro, cob: Cobranza, b: Bufer, an
     const t = TIPO_COBRO[pg.tipo] ?? { categoria: 'cobro_cliente', tipo: 'cliente' as const }
     b.entra({ categoria: capita ? 'cobro_capita' : t.categoria, actividad: 'operacion', contraparte: pg.id, contraparteTipo: t.tipo, entidad: ent, mesServicio: k.mesServicio }, k.monto)
   }
-  b.entra({ categoria: 'anticipo_cliente', actividad: 'operacion', contraparte: 'clientes', contraparteTipo: 'cliente', entidad: ent, esAnticipoNoAplicado: true }, anticipos)
+  const m = M.S.lineas.filter((l) => M.S.segmentos.find((g) => g.id === l.segmento)?.libro === x.libro).flatMap((l) => l.monetizacion).find((y) => y.anticipoPct > 0)
+  const pg = m ? M.S.pagadores.find((p) => p.id === m.pagador) : undefined
+  const t = pg ? TIPO_COBRO[pg.tipo] ?? { categoria: 'cobro_cliente', tipo: 'cliente' as const } : { categoria: 'cobro_cliente', tipo: 'cliente' as const }
+  b.entra({ categoria: t.tipo === 'paciente' ? 'anticipo_paciente' : 'anticipo_cliente', actividad: 'operacion', contraparte: pg?.id ?? 'clientes', contraparteTipo: t.tipo, entidad: ent, esAnticipoNoAplicado: true }, anticipos)
 }
 
 /** Lo que se compra a crédito: costo variable por categoría (más la variación de inventario), atención y comisiones. */
@@ -64,7 +67,7 @@ export function asientaOperacion(M: Mundo, x: MesLibro, k: CajaMes, b: Bufer, pa
   o('nomina_equipo', 'equipo', 'empleado', p.nominaEquipo)
   o('fee_transversales', 'transversales', 'parte', p.costoTransv)
   o('sueldo_operador', 'operadores', 'parte', p.sueldos)
-  const retencion = x.registrado ? 0 : p.retenciones
+  const retencion = p.retenciones
   o('honorarios', 'especialistas', 'especialista', p.honorariosAtencion - retencion)
   for (const g of partidas) b.sale({ categoria: g.categoria === 'general' ? 'gastos_generales' : g.categoria, actividad: 'operacion', actividadNif: g.categoria === 'renta' ? 'financiamiento' : 'operacion', contraparte: 'proveedores', contraparteTipo: 'proveedor', entidad: g.entidad }, g.monto)
   o('bono_socios', 'socios', 'parte', k.bonoPagado)
@@ -79,9 +82,15 @@ export function asientaIntercompania(M: Mundo, x: MesLibro, b: Bufer): void {
     const inversion = c.concepto === 'cuota_inicial'
     const tipo = M.S.entidades.find((e) => e.id === c.aEntidad)?.tipo === 'franquiciante' ? 'franquiciante' : 'intercompania'
     b.sale({ categoria: c.concepto, actividad: inversion ? 'inversion' : 'operacion', contraparte: c.aEntidad, contraparteTipo: tipo, entidad: c.deEntidad, esIntercompania: true }, c.monto)
+    b.sale({ categoria: 'iva_intercompania', actividad: inversion ? 'inversion' : 'operacion', contraparte: c.aEntidad, contraparteTipo: tipo, entidad: c.deEntidad, esIntercompania: true }, c.iva)
     if (c.mismoLibro) b.entra({ categoria: c.concepto, actividad: 'operacion', contraparte: c.deEntidad, contraparteTipo: 'intercompania', entidad: c.aEntidad, esIntercompania: true, restringido: c.restringido }, c.monto)
   }
-  for (const c of x.recibidos) b.entra({ categoria: c.concepto, actividad: 'operacion', contraparte: c.deEntidad, contraparteTipo: 'intercompania', entidad: entidadDe(M.S, x.libro), esIntercompania: true, restringido: c.restringido }, c.monto)
+  for (const c of x.recibidos) {
+    b.entra({ categoria: c.concepto, actividad: 'operacion', contraparte: c.deEntidad, contraparteTipo: 'intercompania', entidad: entidadDe(M.S, x.libro), esIntercompania: true, restringido: c.restringido }, c.monto)
+    // para quien cobra, el IVA trasladado es flujo de paso operativo (lo entera al SAT el mes siguiente), aunque quien paga lo invierta
+    b.entra({ categoria: 'iva_intercompania', actividad: 'operacion', contraparte: c.deEntidad, contraparteTipo: 'intercompania', entidad: entidadDe(M.S, x.libro), esIntercompania: true }, c.iva)
+  }
+  b.sale({ categoria: 'iva_enterado', actividad: 'operacion', contraparte: 'sat', contraparteTipo: 'sat', entidad: entidadDe(M.S, x.libro) }, x.ivaEnterado)
   b.sale({ categoria: 'gasto_fondo_medios', actividad: 'operacion', contraparte: 'medios', contraparteTipo: 'medios', entidad: entidadDe(M.S, x.libro), restringido: true }, x.gastoFondo)
 }
 

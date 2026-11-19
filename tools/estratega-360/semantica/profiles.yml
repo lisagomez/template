@@ -1,0 +1,10 @@
+# Perfil local: DuckDB en un archivo cuya ruta llega por entorno (la pone corre.mjs, fuera de git, en
+# ~/.cache/estratega-360-semantica/). Sin secretos: no hay ninguno. Para producción se cambia solo este archivo
+# (Postgres/Supabase de solo lectura, BigQuery, Snowflake…); los modelos no cambian.
+estratega_360:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('E360_DUCKDB', 'estratega_360.duckdb') }}"
+      threads: 4

@@ -4,7 +4,7 @@
  */
 import type { Caso, Registro } from '../caso.js'
 import type { Opciones, Simulacion } from './tipos.js'
-import { creaMundo, segmentoT, type EstadoLibro, type Mundo } from './mundo.js'
+import { creaMundo, politicaT, segmentoT, type EstadoLibro, type Mundo } from './mundo.js'
 import { operaLineas, type Factores, type TotLineas } from './lineas.js'
 import { cobra, cobraRegistrado, siembraSaldo } from './cobranza.js'
 import { pagaPartes } from './partes.js'
@@ -18,7 +18,7 @@ import { valorTerminal } from './terminal.js'
 import { anioDe, meses, mesDe, ord, r2 } from './util.js'
 
 function factores(M: Mundo, mes: string, real: boolean): Factores {
-  const P = M.S.politica
+  const P = politicaT(M, real)
   const anioIdx = anioDe(mes) - anioDe(M.S.inicio)
   return {
     fPrecio: Math.pow(1 + P.inflPrecio, anioIdx) * (real ? 1 : M.esc.precio * M.aj.precio),
@@ -39,7 +39,7 @@ function formalizaJV(M: Mundo, mes: string): void {
 
 /** Derecho de conversión: un segmento que sostiene el umbral de MRR los meses pactados convierte su rev share en JV. */
 function convierteJV(M: Mundo, libro: string, mes: string, T: TotLineas, real: boolean): void {
-  const P = M.S.politica
+  const P = politicaT(M, real)
   for (const vv of M.S.segmentos.filter((s) => s.libro === libro)) {
     const v = M.segs.get(vv.id)!
     if (!v.aliado || v.convertido) continue
@@ -71,12 +71,14 @@ function aplicaRegistro(M: Mundo, libro: string, T: TotLineas, r: Registro): voi
   for (const f of M.filasLinea.filter((x) => x.mes === r.mes && x.libro === libro)) {
     const peso = T.ingresos > 0 ? f.ingresos / T.ingresos : 0
     f.ingresos = r2(f.ingresos * escala); f.mrr = r2(f.mrr * escala); f.setup = r2(f.setup * escala)
-    f.produccion_bruta = r2(r.produccionBruta * peso); f.ajustes_contractuales = r2(r.ajustesContractuales * peso); f.costo_directo = 0
+    const variables = Object.entries(r.costos).filter(([k]) => VARIABLES.includes(k)).reduce((a, [, v]) => a + v, 0)
+    f.produccion_bruta = r2(r.produccionBruta * peso); f.ajustes_contractuales = r2(r.ajustesContractuales * peso); f.costo_directo = r2(variables * peso)
+    f.atencion = r2((r.costos.atencion ?? 0) * peso); f.comision_origen = r2(f.comision_origen * escala); f.comision_cro = r2(f.comision_cro * escala); f.revshare = r2(f.revshare * escala); f.honorario_setup = r2(f.honorario_setup * escala)
   }
   for (const [k, v] of T.porCobrar) T.porCobrar.set(k, v * escala)
   if (T.porCobrar.size === 0) T.porCobrar.set('__registro', ic)
   T.porSeg.forEach((pv) => { pv.ingresos *= escala; pv.mrr *= escala; pv.directo = 0 })
-  T.mrr *= escala; T.setup *= escala; T.ingresos = ic; T.produccion = r.produccionBruta; T.ajustes = r.ajustesContractuales
+  T.mrr *= escala; T.setup *= escala; T.ingresos = ic; T.comOrigen *= escala; T.comCRO *= escala; T.revShare *= escala; T.produccion = r.produccionBruta; T.ajustes = r.ajustesContractuales
   T.costoPorCat = Object.fromEntries(Object.entries(r.costos).filter(([k]) => VARIABLES.includes(k)))
   T.costoDirecto = Object.values(T.costoPorCat).reduce((a, v) => a + v, 0)
   T.atencion = r.costos.atencion ?? 0
@@ -126,13 +128,14 @@ function nuevoMes(M: Mundo, libro: string, mes: string, t: number, real: boolean
     gastosGenerales: 0, gastoFijo: 0, comisiones: 0, cargos: [], recibidos: [], ingresosInter: 0, cargosInter: 0, gastoFondo: 0, devengoDiferido: 0,
     ebitdaPreBono: 0, bono: 0, ebitda: 0, da: 0, intereses: reg ? reg.intereses : 0, uai: 0, isr: 0, ptu: 0, utilidadNeta: 0, minoritarioAnual: 0,
     capex, capexMant, amortizacionReg: reg ? reg.amortizacion : null, isrPagadoReg: reg ? reg.isrPagado : 0,
-    dCxpReg: reg ? reg.dCxp : null, dInvReg: reg ? reg.dInventario : null, redondeo: 0,
+    dCxpReg: reg ? reg.dCxp : null, dInvReg: reg ? reg.dInventario : null, redondeo: 0, ivaEnterado: 0,
   }
 }
 
 /** Ingresos de un libro que vienen de otro: regalías, fees y fondo en el mes; la cuota inicial se difiere. */
 function recibeIntercompania(M: Mundo, L: EstadoLibro, x: MesLibro): void {
   x.recibidos = M.recibos.get(x.libro) ?? []
+  x.ivaEnterado = L.ivaPorPagar; L.ivaPorPagar = x.recibidos.reduce((a, c) => a + c.iva, 0)
   for (const c of x.recibidos) {
     if (c.concepto === 'cuota_inicial') { L.diferidos.push({ t: x.t, monto: c.monto, meses: c.devengoMeses ?? 1 }); L.ingresoDiferido += c.monto }
     else x.ingresosInter += c.monto
@@ -160,7 +163,7 @@ function pasoLibro(M: Mundo, libro: string, mes: string, t: number, real: boolea
   x.gastosGenerales = g.total
   x.cargos = cargosQuePaga(M, libro, mes, T, cob.cobrosAplicados, real)
   for (const c of x.cargos.filter((y) => !y.mismoLibro)) {
-    if (c.concepto === 'cuota_inicial') { L.intangible += c.monto; L.amortHist.push({ t, monto: c.monto, meses: c.devengoMeses ?? 1 }) } else x.cargosInter += c.monto
+    if (c.concepto === 'cuota_inicial') { L.intangible += c.monto + c.iva; L.amortHist.push({ t, monto: c.monto + c.iva, meses: c.devengoMeses ?? 1 }) } else x.cargosInter += c.monto + c.iva
     M.recibos.set(c.a, [...(M.recibos.get(c.a) ?? []), c])
   }
   recibeIntercompania(M, L, x)
@@ -187,7 +190,7 @@ function cierraMes(M: Mundo, L: EstadoLibro, x: MesLibro, cob: ReturnType<typeof
   const d = revolvente(M, L, x, b, entidadDe(M.S, x.libro))
   L.cxpPrev = k.cxp; L.inventario = k.inventario
   L.anticipos += x.T.anticiposRecibidos - x.T.anticiposAplicados
-  L.retencionesPorEnterar = x.registrado ? L.retencionesPorEnterar : x.partes.retenciones
+  L.retencionesPorEnterar = x.partes.retenciones
   // la caja va en centavos y lo devengado no: el residuo del redondeo (≤ 1 peso) va a resultados; más que eso es un error y queda a la vista
   const bal = balance(L, x.cxc, k.cxp)
   const residuo = bal.activos - bal.pasivos - bal.capital
@@ -197,6 +200,7 @@ function cierraMes(M: Mundo, L: EstadoLibro, x: MesLibro, cob: ReturnType<typeof
   if (Number(x.mes.slice(5, 7)) === 12) {
     const un = M.finanzas.filter((r) => r.libro === x.libro && anioDe(r.mes) === anioDe(x.mes)).reduce((a, r) => a + r.utilidad_neta, 0)
     L.ultimoAnual = { anio: anioDe(x.mes), utilidadNeta: un, minoritario: x.minoritarioAnual }
+    L.resultadosCierre = L.resultados - L.minoritario
   }
 }
 

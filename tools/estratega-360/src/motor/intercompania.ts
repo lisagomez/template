@@ -23,8 +23,11 @@ export function gastosDelMes(c: Caso, libro: string, mes: string, f: Factores): 
   return { total, partidas }
 }
 
-export interface Cargo { id: string; concepto: string; de: string; a: string; deEntidad: string; aEntidad: string; monto: number; restringido: boolean; devengoMeses: number | null; mismoLibro: boolean }
+export interface Cargo { id: string; concepto: string; de: string; a: string; deEntidad: string; aEntidad: string; monto: number; restringido: boolean; devengoMeses: number | null; mismoLibro: boolean
+  /** IVA que traslada quien cobra y que quien paga, exento, no acredita (costo); 0 si el IVA va fuera del flujo */
+  iva: number }
 
+const ivaDe = (c: Caso, ent: string) => c.entidades.find((e) => e.id === ent)?.iva
 const libroDe = (c: Caso, x: string): string | null => c.libros.find((l) => l.id === x)?.id ?? c.segmentos.find((s) => s.id === x)?.libro ?? null
 const entidadDe = (c: Caso, x: string): string => c.libros.find((l) => l.id === x)?.entidad ?? c.segmentos.find((s) => s.id === x)?.entidad ?? x
 /** El libro que recibe: un libro, o el libro de la entidad (si la entidad es el ancla de un libro o de un segmento). */
@@ -52,6 +55,7 @@ export function cargosQuePaga(M: Mundo, libro: string, mes: string, T: TotLineas
     out.push({
       id: i.id, concepto: i.concepto, de: libro, a: receptor ?? i.a, deEntidad: entidadDe(c, i.de), aEntidad: entidadDe(c, i.a),
       monto, restringido: i.restringido, devengoMeses: i.base === 'unica' ? (i.devengoMeses ?? 1) : null, mismoLibro: receptor === libro,
+      iva: c.politica.ivaEnFlujo && ivaDe(c, entidadDe(c, i.de)) === 'exento' && ivaDe(c, entidadDe(c, i.a)) === 'traslada' ? 0.16 * monto : 0,
     })
   }
   return out

@@ -201,6 +201,8 @@ export const politicaEsquema = z.strictObject({
   banda: z.strictObject({ min: z.number(), max: z.number() }),
   calendario: z.strictObject({ pagoIsr: z.number().int(), pagoPtu: z.number().int(), pagoBono: z.number().int(), asamblea: z.number().int(), vidaActivoMeses: z.number().int().min(1) }),
   cajaMinOperativa: monto,
+  /** 1 = el IVA de la intercompañía entra al flujo: lo que una entidad exenta paga a una que traslada lleva 16 % no acreditable (costo); 0 = fuera, como el ejemplo de la fuente */
+  ivaEnFlujo: z.number().int().min(0).max(1).default(0),
 })
 export type Politica = z.infer<typeof politicaEsquema>
 

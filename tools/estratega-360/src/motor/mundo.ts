@@ -31,6 +31,10 @@ export interface EstadoLibro {
   anual: { anio: number; ingresos: number; ebitdaPreBono: number; uai: number; vert: Record<string, number> } | null
   ultimoAnual: { anio: number; utilidadNeta: number; minoritario: number } | null
   minorPorPagar: Record<string, number>; fondoRecaudadoPrev: number
+  /** resultados acumulados al cierre del último diciembre (lo que la asamblea de abril aprueba) */
+  resultadosCierre: number | null
+  /** IVA trasladado a otra entidad del grupo que se entera al SAT el mes siguiente */
+  ivaPorPagar: number
   /** ingresos diferidos por devengar (cuotas iniciales): mes índice de inicio, monto y meses */
   diferidos: { t: number; monto: number; meses: number }[]
 }
@@ -41,6 +45,8 @@ export interface Mundo {
   S0: Caso; S: Caso; esc: { crec: number; churn: number; precio: number; conv: number }
   aj: { crec: number; churn: number; precio: number; conv: number; cac: number }
   escenario: string; ruido: boolean; rng: () => number; corte: number
+  /** reproduce las reglas del motor 0.1.0 donde el método las corrigió (solo para medir la paridad y su delta) */
+  compat010: boolean
   cap: CapTable; pctBase: Record<string, number>; pctSocio: Record<string, number>; dilucion: number; aportSocios: number
   ronda: Caso['ronda']; libros: Map<string, EstadoLibro>; orden: string[]
   segs: Map<string, EstadoSegmento>; lineas: Map<string, EstadoLinea>
@@ -58,7 +64,7 @@ const estadoLibro = (l: LibroCaso): EstadoLibro => {
     anticipos: s.anticipos, inventario: s.inventario, ingresoDiferido: s.ingresoDiferido, fondoPorAplicar: s.fondoRestringido, retencionesPorEnterar: 0,
     activoFijoBruto: s.activoFijo, depAcum: 0, intangible: s.intangible,
     isrPP: 0, ptuPP: 0, bonoPP: 0, perdidasPend: 0, capexHist: [], amortHist: [], anual: null, ultimoAnual: null,
-    minorPorPagar: {}, fondoRecaudadoPrev: 0, diferidos: [],
+    minorPorPagar: {}, fondoRecaudadoPrev: 0, diferidos: [], resultadosCierre: null, ivaPorPagar: 0,
   }
 }
 
@@ -76,7 +82,7 @@ function ordenLibros(c: Caso): string[] {
   return fuera
 }
 
-export function creaMundo(caso: Caso, o: { escenario?: string; ruido?: boolean; ajustes?: Ajustes; ronda?: Caso['ronda'] }): Mundo {
+export function creaMundo(caso: Caso, o: { escenario?: string; ruido?: boolean; ajustes?: Ajustes; ronda?: Caso['ronda']; compat010?: boolean }): Mundo {
   const S0 = conAjustes(caso, undefined)
   const S = conAjustes(caso, o.ajustes)
   const escenario = o.escenario ?? 'base'
@@ -84,7 +90,7 @@ export function creaMundo(caso: Caso, o: { escenario?: string; ruido?: boolean; 
   const cap = capTable(S, o.ajustes?.multiplicadores)
   const pctBase: Record<string, number> = {}; cap.filas.forEach((f) => { pctBase[f.id] = f.pct })
   const M: Mundo = {
-    S0, S, esc, aj: { crec: 1, churn: 1, precio: 1, conv: 1, cac: 1 }, escenario, ruido: o.ruido ?? true, rng: prng(S.semilla), corte: ord(S.corte),
+    S0, S, esc, aj: { crec: 1, churn: 1, precio: 1, conv: 1, cac: 1 }, escenario, ruido: o.ruido ?? true, rng: prng(S.semilla), corte: ord(S.corte), compat010: o.compat010 ?? false,
     cap, pctBase, pctSocio: { ...pctBase }, dilucion: 1, aportSocios: 0, ronda: o.ronda === undefined ? S.ronda : o.ronda,
     libros: new Map(S.libros.map((l) => [l.id, estadoLibro(l)])), orden: ordenLibros(S),
     segs: new Map(S.segmentos.map((s) => [s.id, { id: s.id, nombre: s.nombre, aliado: s.aliado, sobreUmbral: 0, convertido: false, tramoPct: 0, jvPct: 0, mesConversion: null }])),
@@ -101,6 +107,9 @@ export const lineasDe = (M: Mundo, libro: string): Linea[] => {
   const segs = new Set(M.S.segmentos.filter((s) => s.libro === libro).map((s) => s.id))
   return M.S.lineas.filter((l) => segs.has(l.segmento))
 }
+
+/** La política también es un término: en meses reales rige la inicial, en la proyección la de la corrida. */
+export const politicaT = (M: Mundo, real: boolean) => (real ? M.S0 : M.S).politica
 
 export function pago(M: Mundo, mes: string, libro: string, pid: string, concepto: string, monto: number): void {
   if (Math.abs(monto) > 0.004) M.pagos.push({ mes, participante: pid, concepto, monto: r2(monto), libro })

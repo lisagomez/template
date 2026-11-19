@@ -4,7 +4,7 @@
  * fee con tope de transversales, honorarios de especialistas sobre lo cobrado y sueldo de operadores.
  */
 import type { EstadoLibro, Mundo } from './mundo.js'
-import { pago, parteT } from './mundo.js'
+import { pago, parteT, politicaT } from './mundo.js'
 import type { Factores, TotLineas } from './lineas.js'
 import { ord } from './util.js'
 
@@ -42,7 +42,7 @@ function equipo(M: Mundo, libro: string, L: EstadoLibro, T: TotLineas, f: Factor
     fte[r.id] = n; suma += n * r.costo
     if (r.adquisicion) adq += n * r.costo
   }
-  const P = M.S.politica
+  const P = politicaT(M, f.real)
   return { nomina: suma * f.fCosto * P.cargaEquipo, adquisicion: adq * f.fCosto * P.cargaEquipo, fte }
 }
 
@@ -90,7 +90,7 @@ export function pagaPartes(M: Mundo, libro: string, mes: string, L: EstadoLibro,
   const costoTransv = transversales(M, libro, mes, T, f, f.real)
   const h = honorariosYSueldos(M, libro, mes, T, cobrosAplicados, f, f.real)
   return {
-    retribSocios, costoSocios: retribSocios * M.S.politica.cargaSocios, nominaEquipo: eq.nomina, nominaAdquisicion: eq.adquisicion,
+    retribSocios, costoSocios: retribSocios * politicaT(M, f.real).cargaSocios, nominaEquipo: eq.nomina, nominaAdquisicion: eq.adquisicion,
     costoTransv, honorariosAtencion: h.atencion, retenciones: h.retenciones, sueldos: h.sueldos, fte: eq.fte,
   }
 }

@@ -19,7 +19,7 @@ export interface Estructura {
   rentaAFinanciamientoNif: number; ivaPorFigura: string[]
 }
 
-export function estructura(c: Caso, sim: Simulacion, pctPostRonda: Record<string, number>): Estructura {
+export function estructura(c: Caso, sim: Simulacion, pctPostRonda: Record<string, number>, inicial: Simulacion = sim): Estructura {
   const anio = anioDe(c.corte) + 1
   const movs = sim.movimientos.filter((m) => anioDe(m.mes) === anio)
   const flujos = c.intercompania.map((i) => {
@@ -34,7 +34,7 @@ export function estructura(c: Caso, sim: Simulacion, pctPostRonda: Record<string
   return {
     libros: c.libros.map((l) => ({ id: l.id, nombre: l.nombre, entidad: l.entidad, principal: l.principal, duenos: l.accionistas.length ? l.accionistas.map((a) => `${nombreDe(c, a.parte)} ${Math.round(a.pct * 100)} %`).join(', ') : 'socios internos según la cap table' })),
     entidades: c.entidades.map((e) => ({ id: e.id, nombre: e.nombre, figura: e.figura, iva: e.iva, rol: e.rol, responsabilidad: e.responsabilidad })),
-    flujos, eliminado: { inflow: Math.round(ic.inflow), outflow: Math.round(ic.outflow) }, beneficiarios, alertas: alertas(c, sim),
+    flujos, eliminado: { inflow: Math.round(ic.inflow), outflow: Math.round(ic.outflow) }, beneficiarios, alertas: alertas(c, sim, inicial),
     rentaAFinanciamientoNif: Math.round(renta),
     ivaPorFigura: c.entidades.map((e) => `${e.nombre}: ${e.iva === 'exento' ? 'servicios exentos; el IVA de sus compras no se acredita y se vuelve costo' : e.iva === 'traslada' ? 'traslada 16 %: el IVA entra con el cobro y sale en la declaración (flujo de paso, fuera del IC)' : 'actividades mixtas: prorratear el IVA acreditable'}`),
   }
@@ -43,7 +43,7 @@ export function estructura(c: Caso, sim: Simulacion, pctPostRonda: Record<string
 const entidadDe = (c: Caso, x: string) => c.libros.find((l) => l.id === x)?.entidad ?? c.segmentos.find((s) => s.id === x)?.entidad ?? x
 const nombreDe = (c: Caso, id: string) => c.partes.find((p) => p.id === id)?.nombre ?? id
 
-function alertas(c: Caso, sim: Simulacion): Alerta[] {
+function alertas(c: Caso, sim: Simulacion, inicial: Simulacion): Alerta[] {
   const out: Alerta[] = []
   const conAnticipo = c.lineas.some((l) => l.monetizacion.some((m) => m.anticipoPct > 0))
   for (const i of c.intercompania.filter((x) => x.concepto === 'regalia' && x.base === 'ingresos' && conAnticipo))
@@ -54,10 +54,14 @@ function alertas(c: Caso, sim: Simulacion): Alerta[] {
   const ivaNoAcreditable = c.intercompania.filter((x) => exentas.includes(entidadDe(c, x.de)) && trasladan.has(entidadDe(c, x.a)))
   if (ivaNoAcreditable.length) {
     const ents = new Set(ivaNoAcreditable.map((i) => entidadDe(c, i.de)))
-    const base = sim.movimientos.filter((m) => anioDe(m.mes) === anio && m.esIntercompania && m.direccion === 'salida' && ents.has(m.entidad)).reduce((a, m) => a + m.monto, 0)
-    const ebitda = sim.finanzas.filter((f) => anioDe(f.mes) === anio && ents.has(c.libros.find((l) => l.id === f.libro)?.entidad ?? '')).reduce((a, f) => a + f.ebitda, 0)
-    const iva = 0.16 * base
-    out.push({ id: 'iva-no-acreditable', texto: `${[...ents].join(', ')} prestan servicios exentos y pagan regalía, fondo, fee y cuota a una sociedad que traslada IVA: ese 16 % no se acredita y es costo de la unidad. En ${anio} serían ${Math.round(iva).toLocaleString('es-MX')} (${ebitda > 0 ? Math.round(iva / ebitda * 100) : '—'} % del EBITDA de esas unidades), que el plan NO incluye: el motor sigue el ejemplo de la fuente, sin IVA.`, dictamen: 'contador' })
+    const mide = (s: Simulacion) => {
+      const base = s.movimientos.filter((m) => anioDe(m.mes) === anio && m.esIntercompania && m.direccion === 'salida' && m.categoria !== 'iva_intercompania' && ents.has(m.entidad)).reduce((a, m) => a + m.monto, 0)
+      const ebitda = s.finanzas.filter((f) => anioDe(f.mes) === anio && ents.has(c.libros.find((l) => l.id === f.libro)?.entidad ?? '')).reduce((a, f) => a + f.ebitda, 0)
+      return { iva: 0.16 * base, pct: ebitda > 0 ? Math.round(0.16 * base / ebitda * 100) : null }
+    }
+    const i = mide(inicial), p = mide(sim)
+    const enFlujo = c.politica.ivaEnFlujo === 1
+    out.push({ id: 'iva-no-acreditable', texto: `${[...ents].join(', ')} prestan servicios exentos y pagan regalía, fondo, fee y cuota a una sociedad que traslada IVA: ese 16 % no se acredita y es costo de la unidad. En ${anio}: ${Math.round(i.iva).toLocaleString('es-MX')} con los términos iniciales (${i.pct ?? '—'} % del EBITDA de esas unidades) y ${Math.round(p.iva).toLocaleString('es-MX')} con los de la propuesta (${p.pct ?? '—'} %). ${enFlujo ? 'El plan ya lo incluye.' : 'El plan no lo incluye (el motor sigue el ejemplo de la fuente, sin IVA): la sensibilidad con IVA va en la propuesta.'}`, dictamen: 'contador' })
   }
   for (const s of c.segmentos.filter((x) => x.aliado && c.entidades.find((e) => e.id === x.entidad)?.figura === 'unidad_de_negocio'))
     out.push({ id: `vehiculo-${s.id}`, texto: `${s.nombre} es una unidad de negocio sin personalidad propia: al detonar la conversión del aliado hay que constituir su vehículo (SAPI) antes de formalizar la JV.`, dictamen: 'abogado' })

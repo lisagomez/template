@@ -27,7 +27,7 @@ export interface FilaFinanzas {
   caja: number; caja_restringida: number; cxc: number; cxp: number; anticipos: number; inventario: number
   capital_trabajo: number; deuda: number; disposicion: number; amortizacion: number; activo_fijo: number; intangible: number
   ingreso_diferido: number; fondo_por_aplicar: number; isr_por_pagar: number; ptu_por_pagar: number; bono_por_pagar: number
-  retenciones_por_enterar: number; capital_social: number; resultados_acumulados: number; reserva_legal: number
+  retenciones_por_enterar: number; iva_por_pagar: number; capital_social: number; resultados_acumulados: number; reserva_legal: number
   participacion_no_controladora: number; capital_contable: number; activo_total: number; pasivo_total: number; descuadre: number
   /** diferencia por redondear al centavo los movimientos de caja, llevada a resultados (≤ 1 peso; más que eso queda como descuadre) */
   redondeo: number
@@ -51,4 +51,4 @@ export interface Simulacion {
   aportacionesSocios: number
 }
 
-export interface Opciones { escenario?: string; ruido?: boolean; ajustes?: import('../caso.js').Ajustes; ronda?: Caso['ronda'] | undefined }
+export interface Opciones { escenario?: string; ruido?: boolean; ajustes?: import('../caso.js').Ajustes; ronda?: Caso['ronda'] | undefined; compat010?: boolean }

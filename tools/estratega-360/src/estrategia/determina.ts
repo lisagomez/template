@@ -21,6 +21,8 @@ export interface Estrategia {
   caso: string; nombre: string; modalidades: Modalidad[]; relojes: Relojes; estructura: Estructura; nichos: Nicho[]
   terminos: { inicial: { enBanda: number; partes: number; fuera: string[] }; final: { enBanda: number; partes: number; fuera: string[] } }
   propuesta: { ajustes: Ajustes; palancas: PalancaPropuesta[]; razones: { palanca: string; quien: string[]; porque: string }[] }
+  /** Si una entidad exenta paga servicios a una que traslada: la propuesta con el IVA no acreditable dentro del flujo. */
+  sensibilidadIva: { enBandaSin: number; enBandaCon: number; puenteSin: number; puenteCon: number } | null
   /** Quién sigue fuera de banda con la propuesta y por qué: lo que los términos no resuelven es decisión del laboratorio. */
   limites: { parte: string; nombre: string; equilibrio: number; banda: string; porque: string }[]
   plan: { inicial: Plan; propuesta: Plan }; cumplimiento: { version: string | null; terminos: Termino[] }
@@ -80,6 +82,18 @@ function limites(c: Caso, eq: Record<string, number>, nPalancas: number): Estrat
   })
 }
 
+/** La propuesta con el IVA no acreditable dentro del flujo (si el caso tiene esa exposición y aún no lo incluye). */
+function sensibilidadIva(c: Caso, ajustes: Ajustes, enBandaSin: number): Estrategia['sensibilidadIva'] {
+  const exentas = new Set(c.entidades.filter((e) => e.iva === 'exento').map((e) => e.id))
+  const expone = c.intercompania.some((i) => exentas.has(c.libros.find((l) => l.id === i.de)?.entidad ?? c.segmentos.find((s) => s.id === i.de)?.entidad ?? ''))
+  if (!expone || c.politica.ivaEnFlujo === 1) return null
+  const con = { ...ajustes, politica: { ...(ajustes.politica ?? {}), ivaEnFlujo: 1 } }
+  const sim = simula(c, { ajustes: con })
+  const { min, max } = c.politica.banda
+  const enBandaCon = lecturaPartes(sim).partes.filter((p) => p.equilibrio >= min && p.equilibrio <= max).length
+  return { enBandaSin, enBandaCon, puenteSin: indicadores(simula(c, { ajustes })).maxDeuda, puenteCon: indicadores(sim).maxDeuda }
+}
+
 export function determina(c: Caso, reglas: ConsultaReglas | null = null): Estrategia {
   const base = simula(c, {})
   const r = busca(c)
@@ -93,7 +107,7 @@ export function determina(c: Caso, reglas: ConsultaReglas | null = null): Estrat
   const pctPost: Record<string, number> = {}
   final.capTable.filas.forEach((f) => { pctPost[f.id] = f.pct * final.dilucion })
   return {
-    caso: c.id, nombre: c.nombre, modalidades: modalidades(c, base), relojes: relojes(c, base), estructura: estructura(c, final, pctPost), nichos: nichos(c, base),
+    caso: c.id, nombre: c.nombre, modalidades: modalidades(c, base), relojes: relojes(c, base), estructura: estructura(c, final, pctPost, base), nichos: nichos(c, base), sensibilidadIva: sensibilidadIva(c, ajustes, r.final.enBanda),
     terminos: { inicial: { enBanda: r.inicial.enBanda, partes: Object.keys(r.inicial.eq).length, fuera: r.inicial.fuera }, final: { enBanda: r.final.enBanda, partes: Object.keys(r.final.eq).length, fuera: r.final.fuera } },
     propuesta: { ajustes, palancas, razones: palancas.map((p) => ({ palanca: `${p.palanca}: ${p.de} → ${p.a}`, quien: p.quien, porque: p.porque })) },
     limites: limites(c, r.final.eq, palancasDe(c).length), plan: { inicial: plan(c, {}), propuesta: plan(c, ajustes) }, cumplimiento: cumplimiento(c, final, reglas), redactadoPor: 'plantilla',

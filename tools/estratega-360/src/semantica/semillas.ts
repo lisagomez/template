@@ -41,7 +41,14 @@ function catalogos(c: Caso): Record<string, Tabla> {
     plan_vida: c.planVida.map((x) => ({ ...k, participante_id: x.id, objetivo_mensual_hoy: x.objetivoHoy, objetivo_mensual_3a: x.objetivo3a, patrimonio_objetivo_10a: x.patrimonio10a, horizonte_salida_anios: x.salidaAnios, tolerancia_riesgo: x.riesgo, prioridad: x.prioridad, dedicacion: x.dedicacion, nota: x.nota })),
     areas: c.areas.map((a) => ({ ...k, area_id: a.id, nombre: a.nombre, horas_base: a.base, horas_por_100_clientes: a.por100Clientes, horas_por_10_nuevos: a.por10Nuevos })),
     asignaciones: c.asignaciones.map(([p, a, h, raci]) => ({ ...k, participante_id: p, area_id: a, horas_mes: h, raci })),
-    politica: Object.entries(c.politica).filter(([, v]) => typeof v === 'number').map(([clave, valor]) => ({ ...k, clave, valor: valor as number })),
+    politica: [...Object.entries(c.politica).filter(([, v]) => typeof v === 'number').map(([clave, valor]) => ({ ...k, clave, valor: valor as number })),
+      { ...k, clave: 'banda_min', valor: c.politica.banda.min }, { ...k, clave: 'banda_max', valor: c.politica.banda.max }],
+    partes: c.partes.map((p) => ({
+      ...k, participante_id: p.id, nombre: p.nombre, tipo: p.tipo, rol: p.rol, libro_id: p.libro ?? c.libros.find((l) => l.principal)!.id, segmento_id: p.segmento ?? null,
+      horas_mes: p.horasMes, tarifa_mercado_mensual: p.tarifa, efectivo: p.efectivo, ip: p.ip, red: p.red, arriesga_capital: p.arriesgaCapital,
+      retrib_f0: p.retrib?.[0] ?? 0, retrib_f1: p.retrib?.[1] ?? p.retrib?.[0] ?? 0, retrib_f2: p.retrib?.[2] ?? p.retrib?.[1] ?? p.retrib?.[0] ?? 0, retrib_f3: p.retrib?.[3] ?? p.retrib?.at(-1) ?? 0,
+      peso_bono: p.pesoBono, comision_cro: p.comisionCRO, desde: p.desde ? fecha(p.desde) : null,
+    })),
     intercompania: c.intercompania.map((i) => ({ ...k, intercompania_id: i.id, concepto: i.concepto, de_id: i.de, a_id: i.a, base: i.base, pct: i.pct, monto: i.monto, restringido: i.restringido, devengo_meses: i.devengoMeses ?? null, mes: i.mes ? fecha(i.mes) : null, desde: i.desde ? fecha(i.desde) : null })),
     ofertas: c.nova.ofertas.map((o) => ({ ...k, oferta_id: o.id, nombre: o.nombre, tipo: o.tipo, modulos: o.modulos, reuso: o.reuso })),
     vehiculos: c.nova.vehiculos.map((v) => ({ ...k, vehiculo_id: v.id, nombre: v.nombre, comision_canal: v.comisionCanal })),
@@ -100,6 +107,7 @@ export function semillasDeCaso(c: Caso, estratega?: { ajustes: Ajustes; razones:
     agrega(salidas(c, cs, sim))
     if (cs.escenario !== 'base') continue
     agrega({ terminos: terminos(c, cs.terminos, cs.ajustes) })
+    agrega({ terminos_intercompania: conAjustes(c, cs.ajustes).intercompania.map((i) => ({ caso_id: c.id, terminos: cs.terminos, intercompania_id: i.id, concepto: i.concepto, base: i.base, pct: i.pct, monto: i.monto })) })
     agrega({ motor_cap_table: sim.capTable.filas.map((f) => ({ caso_id: c.id, terminos: cs.terminos, participante_id: f.id, valor_ajustado: f.valorTotal, pct_pre_ronda: +f.pct.toFixed(8), pct_post_ronda: +(f.pct * sim.dilucion).toFixed(8) })) })
     agrega({ motor_equilibrio: lecturaPartes(sim).partes.map((p) => ({ caso_id: c.id, terminos: cs.terminos, participante_id: p.id, vp_recibe: p.vpRecibe, vp_aporta: p.vpAporta, equilibrio: +p.equilibrio.toFixed(6), banda: p.banda, cobertura_hoy: p.coberturaHoy === null ? null : +p.coberturaHoy.toFixed(6), cobertura_3a: p.cobertura3a === null ? null : +p.cobertura3a.toFixed(6) })) })
   }

@@ -131,3 +131,12 @@ public/centro-de-mando/
 .wrangler
 .dev.vars*
 scripts/laboratorio-alojado/node_modules
+
+# La capa semántica del Estratega 360: las semillas se GENERAN (semantica/genera.mjs) y dbt deja sus artefactos;
+# `semillas/_huellas.json` sí se versiona (las huellas sha256 de lo generado).
+tools/estratega-360/semantica/semillas/*.csv
+tools/estratega-360/semantica/target/
+tools/estratega-360/semantica/logs/
+tools/estratega-360/semantica/dbt_packages/
+tools/estratega-360/semantica/.user.yml
+tools/estratega-360/semantica/*.duckdb

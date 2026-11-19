@@ -30,7 +30,7 @@
     {
       "id": "spec-017",
       "label": ".claude/specs/017-estratega-360/spec.md: la spec del paquete con los RF nuevos en EARS (marca blanca, estrategia por caso, caja), en BORRADOR",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "nucleo",
@@ -55,7 +55,7 @@
     {
       "id": "estratega",
       "label": "El agente: lee el caso, determina modalidades, estructura, relojes y palancas del catálogo, propone con razón en una frase; el motor pone cada cifra",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "semantica",
@@ -65,7 +65,7 @@
     {
       "id": "cumplimiento",
       "label": "Cruce de cada término con reglas citadas de tools/conocimiento; lo que no tiene regla queda «por sembrar» y como dictamen pendiente",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "pantallas",
@@ -355,7 +355,7 @@
       "sobre": "nodo:estratega",
       "label": "el LLM no da cifras",
       "referencia": "toda cifra sale del motor; sin LLM la estrategia sale igual (determinista); una métrica fuera de catálogo no se sustituye",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "L8",
@@ -369,7 +369,7 @@
       "sobre": "nodo:cumplimiento",
       "label": "toda regla citada existe",
       "referencia": "cada cita resuelve en tools/conocimiento con su versión; lo que no, «por sembrar»; nada se siembra",
-      "estado": "gris"
+      "estado": "ambar"
     },
     {
       "id": "L10",
@@ -397,7 +397,7 @@
       "sobre": "nodo:spec-017",
       "label": "spec íntegra y sin firmar",
       "referencia": "npm run verifica:specs en verde; estado BORRADOR; C4 en la spec y C3 en el plan",
-      "estado": "gris"
+      "estado": "ambar"
     }
   ]
 }

@@ -1,0 +1,94 @@
+version: 2
+
+# Las lecturas por parte se valúan en un solo instante por caso (`fecha_valuacion`, el mes siguiente al corte):
+# es la dimensión de tiempo que deja a MetricFlow agregarlas; filtrar por periodo no las reparte en el tiempo.
+semantic_models:
+  - name: retribucion
+    description: "Cada pago a cada parte: fijo, sueldo, comisión, rev share, honorario, fee, bono y dividendo."
+    model: ref('fct_retribucion_mensual')
+    defaults: {agg_time_dimension: fecha_mes}
+    entities:
+      - {name: pago, type: primary, expr: pago_id}
+      - {name: participante, type: foreign, expr: participante_key}
+      - {name: corrida, type: foreign, expr: corrida_id}
+      - {name: caso, type: foreign, expr: caso_id}
+      - {name: libro, type: foreign, expr: libro_key}
+    dimensions:
+      - {name: fecha_mes, type: time, type_params: {time_granularity: month}}
+      - {name: concepto, type: categorical}
+      - {name: horizonte, type: categorical}
+    measures:
+      - {name: retribucion_m, agg: sum, expr: monto}
+      - {name: isr_dividendo_m, agg: sum, expr: isr_dividendo_retenido}
+
+  - name: equilibrio
+    description: "Valor presente recibido contra aportado por parte (recibido recalculado; aportado, del motor)."
+    model: ref('fct_equilibrio')
+    defaults: {agg_time_dimension: fecha_valuacion}
+    entities:
+      - {name: equilibrio_fila, type: primary, expr: fila_id}
+      - {name: participante, type: foreign, expr: participante_key}
+      - {name: corrida, type: foreign, expr: corrida_id}
+      - {name: caso, type: foreign, expr: caso_id}
+    dimensions:
+      - {name: fecha_valuacion, type: time, type_params: {time_granularity: month}}
+      - {name: banda, type: categorical}
+      - {name: arriesga_capital, type: categorical}
+    measures:
+      - {name: vp_recibe_m, agg: sum, expr: vp_recibe}
+      - {name: vp_aporta_m, agg: sum, expr: vp_aporta}
+      - {name: equilibrio_m, agg: average, expr: equilibrio}
+      - {name: partes_en_banda_m, agg: sum, expr: "case when banda = 'equilibrado' then 1 else 0 end"}
+      - {name: partes_m, agg: sum, expr: '1'}
+
+  - name: plan_vida
+    description: "Objetivos de vida de cada parte contra lo que el modelo le paga, neto del ISR adicional de dividendos."
+    model: ref('fct_plan_vida')
+    defaults: {agg_time_dimension: fecha_valuacion}
+    entities:
+      - {name: plan_vida_fila, type: primary, expr: fila_id}
+      - {name: participante, type: foreign, expr: participante_key}
+      - {name: corrida, type: foreign, expr: corrida_id}
+      - {name: caso, type: foreign, expr: caso_id}
+    dimensions:
+      - {name: fecha_valuacion, type: time, type_params: {time_granularity: month}}
+    measures:
+      - {name: ingreso_mensual_hoy_m, agg: sum, expr: ingreso_mensual_hoy}
+      - {name: ingreso_mensual_3a_m, agg: sum, expr: ingreso_mensual_3a}
+      - {name: ingreso_mensual_2029_m, agg: sum, expr: ingreso_mensual_2029}
+      - {name: objetivo_hoy_m, agg: sum, expr: objetivo_mensual_hoy}
+      - {name: objetivo_3a_m, agg: sum, expr: objetivo_mensual_3a}
+      - {name: patrimonio_fin_m, agg: sum, expr: patrimonio_fin}
+      - {name: patrimonio_objetivo_m, agg: sum, expr: patrimonio_objetivo_10a}
+
+  - name: cap_table
+    description: "Participación en la holding antes y después de la ronda (escenario base de cada término)."
+    model: ref('fct_cap_table')
+    defaults: {agg_time_dimension: fecha_valuacion}
+    entities:
+      - {name: cap_fila, type: primary, expr: fila_id}
+      - {name: participante, type: foreign, expr: participante_key}
+      - {name: corrida, type: foreign, expr: corrida_id}
+      - {name: caso, type: foreign, expr: caso_id}
+    dimensions:
+      - {name: fecha_valuacion, type: time, type_params: {time_granularity: month}}
+      - {name: clase_cap, type: categorical, expr: clase}
+    measures:
+      - {name: pct_pre_ronda_m, agg: sum, expr: pct_pre_ronda}
+      - {name: pct_post_ronda_m, agg: sum, expr: pct_post_ronda}
+
+  - name: cobertura_areas
+    description: "Horas que el negocio necesita por área contra las comprometidas por socios y aliados."
+    model: ref('fct_cobertura_areas')
+    defaults: {agg_time_dimension: fecha_mes}
+    entities:
+      - {name: cobertura_fila, type: primary, expr: cobertura_id}
+      - {name: corrida, type: foreign, expr: corrida_id}
+      - {name: caso, type: foreign, expr: caso_id}
+    dimensions:
+      - {name: fecha_mes, type: time, type_params: {time_granularity: month}}
+      - {name: area, type: categorical}
+    measures:
+      - {name: horas_requeridas_m, agg: sum, expr: horas_requeridas}
+      - {name: horas_asignadas_m, agg: sum, expr: horas_asignadas}
+      - {name: horas_brecha_m, agg: sum, expr: horas_brecha}

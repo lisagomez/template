@@ -6,7 +6,7 @@
  */
 import type { Linea, Monetizacion } from '../caso.js'
 import type { FilaLinea } from './tipos.js'
-import { lineasDe, parteT, segmentoT, type Cohorte, type EstadoLinea, type Mundo } from './mundo.js'
+import { lineasDe, parteT, politicaT, segmentoT, type Cohorte, type EstadoLinea, type Mundo } from './mundo.js'
 import { acumula, ord, r2 } from './util.js'
 
 export interface Factores { fPrecio: number; fCosto: number; real: boolean; ruido: () => number }
@@ -115,7 +115,7 @@ function unaLinea(M: Mundo, libro: string, n: Linea, mes: string, t: number, f: 
   const { ingAli, ingDir } = cohortes(M, n, s, nuevos, f)
   const seg = M.segs.get(n.segmento)!
   const vt = segmentoT(M, n.segmento, f.real)
-  const P = M.S.politica
+  const P = politicaT(M, f.real)
   const comOrigen = seg.aliado ? P.comisionOrigenAliado * ingAli : 0
   const hayCRO = M.S.partes.some((p) => p.comisionCRO)
   const comCRO = hayCRO ? P.comisionCRO * ingDir : 0

@@ -1,0 +1,70 @@
+version: 2
+
+semantic_models:
+  - name: finanzas
+    description: >
+      Estado de resultados devengado, puente a caja y balance de cada libro, por mes y corrida (reloj de devengo).
+      Los saldos (caja, CxC, MRR, clientes…) son semiaditivos: en un periodo se lee el último mes.
+    model: ref('fct_finanzas_mensual')
+    defaults: {agg_time_dimension: fecha_mes}
+    entities:
+      - {name: finanzas_mes, type: primary, expr: finanzas_mes_id}
+      - {name: corrida, type: foreign, expr: corrida_id}
+      - {name: caso, type: foreign, expr: caso_id}
+      - {name: libro, type: foreign, expr: libro_key}
+    dimensions:
+      - {name: fecha_mes, type: time, type_params: {time_granularity: month}}
+      - {name: tipo_dato, type: categorical}
+      - {name: origen, type: categorical}
+      - {name: fase, type: categorical}
+    measures:
+      # devengo (método: ingreso contratado)
+      - {name: produccion_bruta_m, agg: sum, expr: produccion_bruta_servicios}
+      - {name: ajustes_contractuales_m, agg: sum, expr: ajustes_contractuales}
+      - {name: ingreso_contratado_m, agg: sum, expr: ingreso_contratado}
+      - {name: ingresos_m, agg: sum, expr: ingresos}
+      - {name: ingresos_intercompania_m, agg: sum, expr: intercompania_ingresos}
+      - {name: cargos_intercompania_m, agg: sum, expr: intercompania_cargos}
+      - {name: castigos_m, agg: sum, expr: castigos}
+      - {name: ingreso_setup_m, agg: sum, expr: ingreso_setup}
+      - {name: costo_directo_m, agg: sum, expr: costo_directo}
+      - {name: costo_atencion_m, agg: sum, expr: costo_atencion}
+      - {name: opex_m, agg: sum, expr: opex}
+      - {name: atencion_m, agg: sum, expr: atencion}
+      - {name: comisiones_m, agg: sum, expr: comisiones}
+      - {name: gasto_fijo_m, agg: sum, expr: gasto_fijo}
+      - {name: retribucion_socios_m, agg: sum, expr: retribucion_socios}
+      - {name: nomina_equipo_m, agg: sum, expr: nomina_equipo}
+      - {name: ebitda_m, agg: sum, expr: ebitda}
+      - {name: ebitda_sin_intercompania_m, agg: sum, expr: ebitda_sin_intercompania}
+      - {name: utilidad_neta_m, agg: sum, expr: utilidad_neta}
+      - {name: isr_m, agg: sum, expr: isr}
+      - {name: ptu_m, agg: sum, expr: ptu}
+      - {name: capex_m, agg: sum, expr: capex}
+      - {name: dividendos_m, agg: sum, expr: dividendos_total}
+      - {name: aportaciones_m, agg: sum, expr: aportaciones}
+      - {name: clientes_nuevos_m, agg: sum, expr: clientes_nuevos}
+      - {name: clientes_bajas_m, agg: sum, expr: clientes_bajas}
+      # puente a caja (lo que el motor resume del libro de efectivo)
+      - {name: cobros_operativos_m, agg: sum, expr: cobros_operativos}
+      - {name: cobros_aplicados_m, agg: sum, expr: cobros_aplicados}
+      - {name: anticipos_recibidos_m, agg: sum, expr: anticipos_recibidos}
+      - {name: anticipos_aplicados_m, agg: sum, expr: anticipos_aplicados}
+      - {name: pagos_operativos_m, agg: sum, expr: pagos_operativos}
+      - {name: impuestos_pagados_m, agg: sum, expr: impuestos_pagados}
+      - {name: fco_m, agg: sum, expr: fco}
+      - {name: fcl_m, agg: sum, expr: fcl}
+      # saldos: al cierre del periodo
+      - {name: mrr_m, agg: sum, expr: mrr, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+      - {name: clientes_activos_m, agg: sum, expr: clientes_activos, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+      - {name: caja_m, agg: sum, expr: caja, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+      - {name: caja_restringida_m, agg: sum, expr: caja_restringida, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+      - {name: deuda_m, agg: sum, expr: deuda, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+      - {name: cxc_m, agg: sum, expr: cxc, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+      - {name: cxp_m, agg: sum, expr: cxp, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+      - {name: anticipos_m, agg: sum, expr: anticipos, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+      - {name: inventario_m, agg: sum, expr: inventario, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+      - {name: ingreso_diferido_m, agg: sum, expr: ingreso_diferido, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+      - {name: capital_trabajo_m, agg: sum, expr: capital_trabajo, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+      - {name: capital_contable_m, agg: sum, expr: capital_contable, non_additive_dimension: {name: fecha_mes, window_choice: max}}
+      - {name: reserva_legal_m, agg: sum, expr: reserva_legal, non_additive_dimension: {name: fecha_mes, window_choice: max}}

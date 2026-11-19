@@ -1,0 +1,19 @@
+version: 2
+models:
+  - name: fct_finanzas_mensual
+    description: "Resultados devengados, puente a caja y balance de cada libro por mes y corrida (salida del motor)."
+    columns:
+      - {name: finanzas_mes_id, data_tests: [unique, not_null]}
+      - name: libro_key
+        data_tests: [{relationships: {arguments: {to: ref('dim_libro'), field: libro_key}}}]
+      - name: corrida_id
+        data_tests: [{relationships: {arguments: {to: ref('dim_corrida'), field: corrida_id}}}]
+      - name: tipo_dato
+        data_tests: [{accepted_values: {arguments: {values: ['real', 'plan']}}}]
+  - name: fct_finanzas_anual
+    columns:
+      - {name: finanzas_anio_id, data_tests: [unique, not_null]}
+  - name: fct_puente_devengo_caja
+    description: "Puentes de cobro y de pago y conciliación de caja por libro y mes: lo que leen las pruebas (a), (b) y (c)."
+    columns:
+      - {name: finanzas_mes_id, data_tests: [unique, not_null]}

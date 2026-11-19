@@ -3,7 +3,7 @@
  * con reserva legal (LGSM 19-20) y freno de caja, y el libro de movimientos con su línea revolvente.
  */
 import type { EstadoLibro, Mundo } from './mundo.js'
-import { fijaPct, pago } from './mundo.js'
+import { fijaPct, pago, politicaT } from './mundo.js'
 import type { MesLibro } from './resultados.js'
 import type { Bufer } from './contable.js'
 import { mesNum } from './util.js'
@@ -16,11 +16,12 @@ export interface CajaMes {
 
 /** CxP de lo que se compra a crédito, inventario y los pagos del calendario fiscal. */
 export function capitalTrabajo(M: Mundo, L: EstadoLibro, x: MesLibro): CajaMes {
-  const P = M.S.politica, C = P.calendario, mn = mesNum(x.mes)
+  const P = politicaT(M, x.real), C = P.calendario, mn = mesNum(x.mes)
   const inventario = x.dInvReg !== null ? L.inventario + x.dInvReg : x.T.inventarioObjetivo
   // se compra a crédito lo consumido más lo que se repone de inventario (compras = consumo + ΔInventario)
   const base = x.T.costoDirecto + x.T.atencion + x.comisiones + (inventario - L.inventario)
-  const cxp = x.dCxpReg !== null ? L.cxpPrev + x.dCxpReg : base * P.dpo / 30
+  // la ΔCxP de un cierre incluye las retenciones por enterar: la CxP propia es lo demás
+  const cxp = x.dCxpReg !== null ? L.cxpPrev + x.dCxpReg - x.partes.retenciones : base * P.dpo / 30
   let isrPagado = 0, ptuPagada = 0, bonoPagado = 0
   if (mn === C.pagoIsr) { isrPagado = L.isrPP; L.isrPP = 0 }
   if (mn === C.pagoPtu) { ptuPagada = L.ptuPP; L.ptuPP = 0 }
@@ -31,7 +32,7 @@ export function capitalTrabajo(M: Mundo, L: EstadoLibro, x: MesLibro): CajaMes {
   }
   isrPagado += x.isrPagadoReg; L.isrPP -= x.isrPagadoReg
   L.isrPP += x.isr; L.ptuPP += x.ptu; L.bonoPP += x.bono
-  const retencionEnterada = x.registrado ? 0 : L.retencionesPorEnterar
+  const retencionEnterada = L.retencionesPorEnterar
   return { cxp, dCxp: cxp - L.cxpPrev, inventario, dInv: inventario - L.inventario, isrPagado, ptuPagada, bonoPagado, aportaciones: 0, aportacionesSocios: 0, dividendo: 0, divMinor: 0, reservaSep: 0, retencionEnterada }
 }
 
@@ -51,7 +52,7 @@ export function aportaciones(M: Mundo, L: EstadoLibro, x: MesLibro, k: CajaMes):
 
 /** Asamblea anual: reserva legal, dividendo con freno de caja y dividendos minoritarios de las JV. */
 export function dividendos(M: Mundo, L: EstadoLibro, x: MesLibro, k: CajaMes): void {
-  const P = M.S.politica
+  const P = politicaT(M, x.real)
   if (mesNum(x.mes) !== P.calendario.asamblea || !L.ultimoAnual) return
   const libroCaso = M.S.libros.find((l) => l.id === x.libro)!
   const un = L.ultimoAnual.utilidadNeta - L.ultimoAnual.minoritario
@@ -59,9 +60,15 @@ export function dividendos(M: Mundo, L: EstadoLibro, x: MesLibro, k: CajaMes): v
     k.reservaSep = Math.max(0, Math.min(P.reservaPct * un, P.reservaTopePct * L.capitalSocial - L.reserva))
     L.reserva += k.reservaSep
   }
-  const libres = L.resultados - L.minoritario - L.reserva
+  // LGSM 19: no se reparte mientras el ejercicio que aprueba la asamblea arrastre pérdidas sin absorber; lo
+  // distribuible se acota a las utilidades acumuladas a ese cierre (el modo 0.1.0 miraba el acumulado de abril)
+  const cierre = M.compat010 ? Infinity : (L.resultadosCierre ?? 0) - L.reserva
+  // el saldo del fondo restringido no es distribuible
+  const libres = Math.min(L.resultados - L.minoritario - L.reserva, cierre) - L.cajaRestringida
   const cajaMin = P.cajaMinMeses * x.gastoFijo
-  if (un > 0 && libres > 0) {
+  if (un > 0 && !M.compat010 && (L.resultadosCierre ?? 0) <= 0) {
+    M.eventos.push({ mes: x.mes, tipo: 'dividendo_frenado', ref: x.libro, valor: Math.round(P.payout * un * 100) / 100, texto: `Dividendo frenado por LGSM art. 19: el ejercicio que aprueba la asamblea cierra con pérdidas acumuladas sin absorber (${Math.round(L.resultadosCierre ?? 0).toLocaleString('es-MX')})` })
+  } else if (un > 0 && libres > 0) {
     const propuesto = P.payout * Math.max(0, un - k.reservaSep)
     k.dividendo = Math.max(0, Math.min(propuesto, libres, L.caja - L.deuda - cajaMin))
     if (k.dividendo > 0) repartir(M, L, x, k.dividendo, k.reservaSep)
@@ -90,7 +97,7 @@ function repartir(M: Mundo, L: EstadoLibro, x: MesLibro, d: number, reservaSep: 
 
 /** La línea revolvente: se dispone si la caja baja del mínimo operativo; se amortiza con lo que sobra del colchón. */
 export function revolvente(M: Mundo, L: EstadoLibro, x: MesLibro, b: Bufer, ent: string): { disposicion: number; amortizacion: number } {
-  const P = M.S.politica
+  const P = politicaT(M, x.real)
   let disposicion = 0, amortizacion = 0
   if (x.amortizacionReg !== null) {
     amortizacion = x.amortizacionReg

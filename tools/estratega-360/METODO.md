@@ -57,7 +57,8 @@ saldo del fondo = Σ recaudado − Σ gastado ≥ 0        (efectivo restringido
 Regalía, fee, fondo, licencia y cuota inicial son outflow de quien paga e inflow de quien cobra en el mismo mes. La
 cuota inicial entra completa a caja de quien la cobra y se difiere en su devengo durante el contrato; en quien la paga es
 inversión (intangible que se amortiza). El fondo de marketing se reconoce como ingreso restringido del principal y su
-gasto en medios como gasto suyo; su saldo es efectivo restringido. El FCO de la red se calcula desde los movimientos de
+gasto en medios como gasto suyo; su saldo es efectivo restringido y **no es distribuible**: aunque quede en el capital del
+principal, no entra a la base de dividendos de los socios (el reparto sale de la caja no restringida). El FCO de la red se calcula desde los movimientos de
 operación sin intercompañía.
 
 ## Vistas
@@ -74,7 +75,10 @@ La ΔCxP del cierre incluye las retenciones por enterar.
 
 ## Simplificaciones declaradas
 
-ISR anual sin pagos provisionales ni deducción de la PTU; PTU sobre la utilidad del año; IVA fuera del flujo (cuando una
-entidad exenta paga servicios a una que traslada, el estratega cuantifica el IVA no acreditable y lo deja como dictamen);
+ISR anual sin pagos provisionales ni deducción de la PTU, y PTU sobre la utilidad del año: **no son cifras fiscales**, son
+las del modelo. IVA fuera del flujo por omisión, como el ejemplo de la fuente; con `politica.ivaEnFlujo = 1`, lo que una
+entidad exenta paga a una que traslada lleva 16 % no acreditable (costo o inversión de quien paga) y quien cobra lo entera
+al SAT el mes siguiente. Si el caso tiene esa exposición y no lo incluye, el estratega cuantifica el IVA con los términos
+iniciales y con los de su propuesta, y evalúa la propuesta también con el IVA dentro (sensibilidad);
 propiedad intelectual aportada fuera de balance; valor de salida por múltiplo. Nada de esto sustituye el dictamen de
 abogado y contador.

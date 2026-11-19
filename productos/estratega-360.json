@@ -1,0 +1,219 @@
+{
+ "plantilla": 4,
+ "slug": "estratega-360",
+ "nombre": "Estratega 360",
+ "version": 1,
+ "estado": "blueprint",
+ "indice": "Estratega 360",
+ "contrato": {
+  "ruta": null,
+  "falta": "/new-app con el laboratorio antes de cualquier cliente: negocio real, precio y dónde vive el almacén; hasta entonces, laboratorio con tres casos ficticios (spec 017 en borrador)",
+  "c3": ".claude/specs/017-estratega-360/plan.md",
+  "aisia": ".claude/specs/017-estratega-360/spec.md",
+  "firma": "pendiente del laboratorio: spec 017 en borrador"
+ },
+ "modeloDeNegocio": {
+  "quienPaga": "los socios o la holding que van a formalizar, sumar un aliado o levantar capital",
+  "aQuienSirve": [
+   "socios internos",
+   "aliados verticales y transversales",
+   "franquiciatarios, dueños de unidad y especialistas por honorario",
+   "la holding y sus inversionistas"
+  ],
+  "forma": "B2B con terceros en la mesa",
+  "propuesta": "un agente de marca blanca que determina cómo gana y cómo cobra cada negocio (modalidades, tres relojes, estructura e intercompañía) y propone términos equilibrados con su razón y su cifra: participación, retribución, estructura, NOVA, plan financiero y cumplimiento"
+ },
+ "niveles": [
+  {
+   "id": "N1",
+   "quien": "el laboratorio",
+   "que": "mantiene el motor, el modelo dbt, la capa semántica y las reglas de cumplimiento"
+  },
+  {
+   "id": "N2",
+   "quien": "el despacho, consultor o incubadora que opera la mesa con su marca, o el grupo de socios",
+   "que": "da de alta el caso, conduce la negociación y aprueba con su firma"
+  },
+  {
+   "id": "N3",
+   "quien": "cada parte (socio, aliado, inversionista)",
+   "que": "responde su entrevista, ve su cobertura y firma lo que le toca"
+  }
+ ],
+ "tenencia": {
+  "arbol": [
+   "laboratorio",
+   "despacho",
+   "grupo",
+   "parte"
+  ],
+  "aislamiento": {
+   "control": "hoy el plan de vida vive en el estado de la página del laboratorio y cada parte ve solo su cobertura agregada de las demás (RF-4); la memoria por inquilino y por parte de la capa queda pendiente (TAR-17)",
+   "prueba": null
+  },
+  "falta": "la prueba de aislamiento por parte se escribe con la memoria del inquilino (TAR-17 de la spec 017)"
+ },
+ "roles": [
+  {
+   "id": "parte",
+   "tipo": "persona",
+   "nivel": "N3",
+   "aprueba": true,
+   "que": "responde su entrevista y firma su term sheet con cita textual y clic"
+  },
+  {
+   "id": "mesa",
+   "tipo": "persona",
+   "nivel": "N2",
+   "aprueba": true,
+   "que": "quien conduce la negociación por la holding"
+  },
+  {
+   "id": "estratega",
+   "tipo": "agente",
+   "nivel": "N2",
+   "aprueba": false,
+   "que": "propone palancas con su razón; nunca firma ni envía"
+  }
+ ],
+ "activos": {
+  "propios": [
+   "TPL-estratega-360",
+   "TPL-feature-estratega-360"
+  ],
+  "componentes": [],
+  "base": [
+   {
+    "id": "TPL-app-base",
+    "para": "la app Next.js que monta el lienzo /laboratorio-estratega-360"
+   },
+   {
+    "id": "TPL-capa",
+    "para": "ventana, intención y freno de la firma (validaEnchufe y compone)"
+   },
+   {
+    "id": "TPL-estudio-dashboards",
+    "para": "la validación del tablero con agente contra el catálogo (validaDashboard)"
+   },
+   {
+    "id": "TPL-conocimiento",
+    "para": "las reglas de cumplimiento con fuente citada, en la versión fijada"
+   }
+  ]
+ },
+ "canales": [
+  {
+   "id": "mesa",
+   "tipo": "interno",
+   "que": "/laboratorio-estratega-360: entrevista, tres relojes, propuestas, estructura, tablero y cumplimiento"
+  }
+ ],
+ "terceros": [],
+ "pricing": {
+  "variables": [
+   "partes en la mesa",
+   "sociedades del grupo",
+   "conectores activos"
+  ],
+  "tiers": [
+   "Diagnóstico 360",
+   "Mesa de socios",
+   "Holding"
+  ],
+  "precio": null,
+  "modeloDeCobro": null,
+  "planComercial": null,
+  "quienDecide": "el laboratorio (ERP-7)",
+  "fuente": null,
+  "falta": "sin plan comercial no hay precio: se mide con las primeras cinco entrevistas"
+ },
+ "metricas": {
+  "fuente": "tools/estratega-360/semantica/models/semantic/",
+  "catalogo": "tools/estratega-360/laboratorio/catalogo-semantico.json",
+  "definicionUnica": true,
+  "nota": "el tablero del laboratorio valida contra la foto del catálogo; la paridad SQL = motor la prueba dbt"
+ },
+ "sla": {
+  "aplica": false,
+  "motivo": "nadie contrata un tiempo de respuesta: la negociación avanza al ritmo de las partes"
+ },
+ "entrega": {
+  "modelo": "por decidir",
+  "decision": "sin decisión propia"
+ },
+ "respaldo": {
+  "inventario": null,
+  "falta": "va en el contrato",
+  "procedimiento": "ninguno en laboratorio",
+  "rpoRto": "desconocidos",
+  "gate3": false
+ },
+ "retencion": {
+  "decision": "abierta: la decide el laboratorio con el contrato",
+  "plazos": null,
+  "falta": "sin contrato no hay plazos",
+  "salida": null,
+  "restauracion": null,
+  "bloqueoMaximoDias": null,
+  "archivoLegal": null
+ },
+ "despliegue": {
+  "modos": [
+   "gestionado"
+  ],
+  "tamanos": null,
+  "falta": "sin cliente ni carga medida no hay tamaños: el motor corre en el navegador (menos de 50 ms por corrida) y la capa semántica en DuckDB local; se miden al salir de blueprint",
+  "exige": {
+   "region": {
+    "decision": "sin decisión propia: dónde vive el almacén de producción es una duda abierta de la spec 017",
+    "estado": "abierta",
+    "regiones": []
+   },
+   "respaldo": "inmutable-fuera-de-sitio",
+   "puertos": [
+    80,
+    443
+   ],
+   "docker": true
+  },
+  "opera": {
+   "quien": "por decidir",
+   "decision": "sin decisión propia"
+  },
+  "secretos": []
+ },
+ "reuso": {
+  "matriz": null,
+  "falta": "solo reuso de composición"
+ },
+ "fde": {
+  "aMedida": [
+   "el caso de cada negocio (estructura, partes, líneas, pagadores, costos, intercompañía y política) como JSON validado",
+   "las palancas que la mesa acepta en cada negociación"
+  ],
+  "nucleo": [
+   "el método de los tres relojes",
+   "el motor por libro",
+   "el estratega (diagnóstico, palancas, límites, cumplimiento)",
+   "la capa semántica"
+  ],
+  "vuelta": "una palanca o una forma de cobro que se repite entre casos vuelve al núcleo como tipo genérico por CDC, nunca como código de un caso",
+  "registro": null,
+  "falta": "registro de frontera al salir de blueprint"
+ },
+ "fuera": [
+  "no da asesoría de inversión en valores (LMV art. 225)",
+  "no firma ni envía nada sin cita textual y clic",
+  "no sustituye al abogado ni al contador: marca el dictamen pendiente",
+  "no mueve precios al cliente final ni el nivel de servicio como palanca",
+  "no siembra reglas en el conocimiento",
+  "no usa datos reales en el laboratorio"
+ ],
+ "noCupo": [
+  {
+   "que": "el estado «propuesta del estratega» de una negociación: qué palancas aceptó la mesa y cuáles no, con su razón",
+   "donde": "tools/estratega-360/src/estrategia/determina.ts",
+   "propuesta": "un campo de la plantilla para las decisiones de negociación aceptadas, distinto de la firma"
+  }
+ ]
+}
