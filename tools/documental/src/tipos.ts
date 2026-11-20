@@ -173,3 +173,18 @@ export interface Asset {
   readonly origen: string;
   readonly atribucion?: string;
 }
+
+/** Una frase (o la cabecera) que el crítico no deja pasar y se le pide a una persona, con el motivo y sus hechos. */
+export interface Pendiente {
+  readonly donde: string;
+  readonly texto: string;
+  readonly detalle: string;
+  readonly hechos: readonly string[];
+}
+
+/** Lo que la persona hace con un pendiente: lo reescribe (y puede cambiar sus hechos) o lo quita (`texto` vacío). */
+export interface Edicion {
+  readonly donde: string;
+  readonly texto: string;
+  readonly hechos?: readonly string[];
+}

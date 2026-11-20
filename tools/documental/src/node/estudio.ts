@@ -14,7 +14,8 @@ import type { Estacion, EstadoEstacion } from '../tareas.js';
 import type { Asset, Composicion, Encargo, Escaleta, Expediente, Guion, Hallazgo, Palabra } from '../tipos.js';
 import { escribeJson, leeJsonSiExiste, wav16 } from './archivos.js';
 import { armaPaquete, supervisa, type Paquete } from './entrega.js';
-import { extraeHechos, guionCriticado, haceEscaleta, investiga, revisaGuionEnCodigo, type Contexto, type RondaDeCritica } from './estaciones.js';
+import { EsperaPersona, guionCriticado, type RondaDeCritica } from './ciclo-guion.js';
+import { extraeHechos, haceEscaleta, investiga, revisaGuionEnCodigo, type Contexto } from './estaciones.js';
 import { haceImagenes, type ImagenHecha } from './imagenes.js';
 import { mezclaAudio, unaMaster } from './master.js';
 import { cuadrosDelMaster, destellos, hojaDeCuadros, sincronia, sonda, sonoridad } from './qa.js';
@@ -49,7 +50,9 @@ async function etapa<T>(carpeta: string, nombre: string, d: Dependencias, estaci
     await d.paso(estacion, 'hecha', nota?.(r));
     return r;
   } catch (e) {
-    await d.paso(estacion, 'fallida', (e as Error).message.slice(0, 300));
+    // Esperar a una persona no es una falla: la estación sigue en curso hasta que conteste.
+    if (e instanceof EsperaPersona) await d.paso(estacion, 'en-curso', 'espera a una persona');
+    else await d.paso(estacion, 'fallida', (e as Error).message.slice(0, 300));
     throw e;
   }
 }

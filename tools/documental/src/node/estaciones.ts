@@ -7,10 +7,10 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { cifrasDe } from '../cifras.js';
 import { verificaEscaleta } from '../escaleta.js';
-import { dominioRaiz, porcentajeIncoherente, reparaGuion, verificaEstructura, verificaExpediente, verificaGuion, verificaTextosLibres } from '../hechos.js';
-import { lapsosQueNoCuadran, revisaEstilo, type RevisorDeEstilo } from '../estilo.js';
-import { hechosEnTension, type Tension } from '../tensiones.js';
-import type { Encargo, Escaleta, Expediente, Fuente, Guion, Hallazgo, Hecho } from '../tipos.js';
+import { dominioRaiz, verificaEstructura, verificaExpediente, verificaGuion, verificaTextosLibres } from '../hechos.js';
+import { lapsosQueNoCuadran, type RevisorDeEstilo } from '../estilo.js';
+import type { Tension } from '../tensiones.js';
+import type { Edicion, Encargo, Escaleta, Expediente, Fuente, Guion, Hallazgo, Hecho, Pendiente } from '../tipos.js';
 import { jsonDe, pide, type ConfigLlm, type Precio } from './llm.js';
 import { articuloWikipedia, esMedio, paginaDeMedio } from './fuentes.js';
 
@@ -31,6 +31,11 @@ export interface Contexto {
   readonly tensiones?: readonly Tension[];
   /** Motor de reglas de estilo que inyecta el proyecto: lo que bloquea se arregla antes de pagarle al crítico. */
   readonly estilo?: RevisorDeEstilo;
+  /**
+   * Una persona que resuelve lo último (`ciclo-guion.ts`): recibe los pendientes y devuelve sus ediciones, `null` si no
+   * hay persona, o lanza `EsperaPersona` si todavía no contestó (el encargo queda esperando).
+   */
+  readonly persona?: (pendientes: readonly Pendiente[], vuelta: number) => Promise<readonly Edicion[] | null>;
 }
 
 /** Un hallazgo bloqueante de una ronda anterior, ya con su capítulo (los ids de frase cambian en cada ronda). */
@@ -165,7 +170,7 @@ export function revisaGuionEnCodigo(g: Guion, x: Expediente, minutos: number): H
   return [...verificaGuion(g, x), ...verificaTextosLibres(g, x), ...verificaEstructura(g, palabrasObjetivo(minutos)), ...lapsosQueNoCuadran(g, x)];
 }
 
-interface Esqueleto extends Omit<Guion, 'frases' | 'capitulos'> { capitulos: Array<Guion['capitulos'][number] & { idea: string; hechos: string[] }> }
+export interface Esqueleto extends Omit<Guion, 'frases' | 'capitulos'> { capitulos: Array<Guion['capitulos'][number] & { idea: string; hechos: string[] }> }
 
 /** Palabras por capítulo: el prólogo de 30-40 s, el cierre breve, el resto repartido entre los actos y el contrapunto. */
 export function palabrasPorCapitulo(esq: Esqueleto, total: number): Map<string, number> {
@@ -229,7 +234,7 @@ export function hechosDeReserva(esq: { capitulos: ReadonlyArray<{ id: string; ti
   return reserva;
 }
 
-const cuentaPalabras = (frases: ReadonlyArray<{ texto: string }>): number => frases.reduce((n, f) => n + f.texto.split(/\s+/).filter(Boolean).length, 0);
+export const cuentaPalabras = (frases: ReadonlyArray<{ texto: string }>): number => frases.reduce((n, f) => n + f.texto.split(/\s+/).filter(Boolean).length, 0);
 
 async function escribeCapitulo(c: Esqueleto['capitulos'][number], esq: Esqueleto, x: Expediente, palabras: number, reserva: readonly string[], ctx: Contexto, previo?: { frases: Guion['frases']; hallazgos: readonly Hallazgo[]; memoria?: readonly Recuerdo[] }): Promise<Array<{ texto: string; hechos: string[] }>> {
   const mapa = esq.capitulos.map((k) => `${k.id} (${k.tipo}${k.anio ? `, ${k.anio}` : ''}) ${k.titulo}: ${k.idea}`).join('\n');
@@ -305,109 +310,6 @@ async function corrigeCabecera(e: Encargo, x: Expediente, esq: Esqueleto, hallaz
   return { ...esq, titulo: r.titulo || esq.titulo, tesis: r.tesis || esq.tesis, resumen: r.resumen || esq.resumen, miniatura: r.miniatura || esq.miniatura };
 }
 
-/** Una frase que se apoya en la anterior («Esa decisión…», «Por eso…»): si se quita la anterior, queda colgada. */
-const SE_APOYA = /^[«"¿¡(]?\s*(?:es[ae]s?|est[ae]s?|esto|eso|aquel(?:la|los|las|lo)?|dich[oa]s?|tal(?:es)?|ello|por eso|por ello|por esa razón|así que|de ahí)(?![\p{L}\d])/iu;
-
-/**
- * Las frases que se quitan: las señaladas y, detrás de cada una en su capítulo, hasta 2 que se apoyan en ella. Medido el
- * 2026-11-20 (corrida 0a98163a): podar la frase que presentaba la externalización dejó «Esa externalización…» sin
- * antecedente, y el crítico lo bloqueó.
- */
-export function frasesQueSeQuitan(g: Pick<Guion, 'frases'>, senaladas: ReadonlySet<string>): Set<string> {
-  const out = new Set(senaladas);
-  g.frases.forEach((f, i) => {
-    if (!senaladas.has(f.id)) return; // desde cada señalada, no desde las que arrastra: la cadena no crece sola
-    for (let j = i + 1; j < g.frases.length && j <= i + 2; j++) {
-      const sig = g.frases[j]!;
-      if (sig.capitulo !== f.capitulo || !SE_APOYA.test(sig.texto)) break;
-      out.add(sig.id);
-    }
-  });
-  return out;
-}
-
-/** Quita las frases con hallazgos (y las que se apoyan en ellas) si así el guion queda limpio: quitar no inventa nada. */
-export function podaSiBasta(g: Guion, codigo: readonly Hallazgo[], x: Expediente, minutos: number): Guion | null {
-  const ids = new Set(g.frases.map((f) => f.id));
-  if (!codigo.length || !codigo.every((h) => ids.has(h.donde))) return null;
-  const malas = frasesQueSeQuitan(g, new Set(codigo.map((h) => h.donde)));
-  const podado = { ...g, frases: g.frases.filter((f) => !malas.has(f.id)) };
-  return revisaGuionEnCodigo(reparaGuion(podado, x), x, minutos).length ? null : podado;
-}
-
-/**
- * Frases que, como mucho, se podan al agotar las rondas del crítico. Medido el 2026-11-20 (corrida 33e576f3): tras 6
- * críticas quedaban 2 bloqueantes, los dos en frases (un 600 % que la fuente calcula mal y una fecha añadida). Quitar
- * frases no inventa nada; el crítico revisa una vez más lo que queda y decide él. Con más de 3, el guion tiene un
- * problema de fondo y no se rescata recortando.
- */
-export const PODA_FINAL_MAXIMA = 3;
-
-export interface RondaDeCritica { readonly ronda: number; readonly codigo: readonly Hallazgo[]; readonly critico: readonly Hallazgo[]; readonly aprobado: boolean }
-
-/** El guion no pasó la crítica: el error lleva la última versión y sus rondas (para un borrador técnico, nunca entregable). */
-export class GuionNoAprobado extends Error {
-  readonly ultimo: Guion;
-  readonly rondas: readonly RondaDeCritica[];
-  constructor(rondas: readonly RondaDeCritica[], ultimo: Guion) {
-    super(`el guion no pasó la crítica en ${rondas.filter((r) => !r.codigo.length).length} rondas del crítico (${rondas.length} vueltas con las de código)`);
-    this.name = 'GuionNoAprobado';
-    this.ultimo = ultimo;
-    this.rondas = rondas;
-  }
-}
-
-/**
- * Crítico fresco: solo ve hechos y frases. Hasta 6 rondas del crítico; cada rechazo vuelve al guionista con sus
- * hallazgos, lo que ya se le señaló antes en ese lugar, y los hechos en tensión del expediente.
- * Las reparaciones de código (cifras, largo, estructura) van aparte, con su propio tope: medido el 2026-11-20, el 71 % de
- * las rondas se iban en el código y el crítico veía menos de 2 versiones de 6. Una reparación suele tocar un capítulo
- * (~0,02 USD); el tope de gasto del encargo sigue mandando.
- */
-export async function guionCriticado(e: Encargo, x0: Expediente, ctxBase: Contexto, rondas = 6, reparaciones = 6): Promise<{ guion: Guion; rondas: RondaDeCritica[] }> {
-  // Un expediente reusado puede traer hechos de antes de esta regla: un porcentaje que no cuadra no llega al guionista.
-  const fuera = x0.hechos.filter((h) => porcentajeIncoherente(h.texto));
-  const x: Expediente = fuera.length ? { ...x0, hechos: x0.hechos.filter((h) => !fuera.includes(h)) } : x0;
-  if (fuera.length) ctxBase.log(`hechos fuera por un porcentaje que no cuadra con sus cifras: ${fuera.map((h) => { const p = porcentajeIncoherente(h.texto)!; return `${h.id} (dice ${p.dice} %, dan ${p.dan} %)`; }).join(', ')}`);
-  const ctx: Contexto = { ...ctxBase, tensiones: ctxBase.tensiones ?? hechosEnTension(x) };
-  if (ctx.tensiones!.length) ctx.log(`hechos en tensión: ${ctx.tensiones!.map((t) => `${t.a}↔${t.b}`).join(', ')}`);
-  let g: Guion & { esqueleto?: Esqueleto } = await escribeGuion(e, x, ctx);
-  const historia: RondaDeCritica[] = [];
-  const memoria: Recuerdo[] = [];
-  let criticas = 0, arreglos = 0, extra = 0;
-  for (let n = 1; ; n++) {
-    g = { ...reparaGuion(g, x), esqueleto: g.esqueleto };
-    const codigo = [...revisaGuionEnCodigo(g, x, e.minutos), ...(ctx.estilo ? revisaEstilo(g, x, ctx.estilo) : [])];
-    let critico: Hallazgo[] = [];
-    if (!codigo.length) { criticas++; critico = await critica(g, x, ctx); }
-    const aprobado = codigo.length === 0 && !critico.some((h) => h.bloquea);
-    historia.push({ ronda: n, codigo, critico, aprobado });
-    ctx.log(`crítica ronda ${n}: ${codigo.length} hallazgos de código, ${critico.filter((h) => h.bloquea).length} del crítico que bloquean`);
-    for (const h of [...codigo, ...critico.filter((z) => z.bloquea)].slice(0, 12)) ctx.log(`   · ${h.regla} (${h.donde}): ${h.detalle.slice(0, 200)}`);
-    if (aprobado) return { guion: { titulo: g.titulo, tesis: g.tesis, resumen: g.resumen, miniatura: g.miniatura, acento: g.acento, capitulos: g.capitulos, frases: g.frases }, rondas: historia };
-    if (codigo.length) {
-      const podado = podaSiBasta(g, codigo, x, e.minutos);
-      if (podado) { ctx.log(`   poda: ${codigo.length} frase(s) con hallazgos de código, sin llamar al modelo`); g = { ...podado, esqueleto: g.esqueleto }; continue; }
-      if (arreglos >= reparaciones) break;
-      arreglos++;
-    } else if (criticas >= rondas + extra) {
-      const bloquean = critico.filter((h) => h.bloquea);
-      const podado = extra === 0 && bloquean.length <= PODA_FINAL_MAXIMA ? podaSiBasta(g, bloquean, x, e.minutos) : null;
-      if (!podado) break;
-      extra = 1;
-      const apoyadas = g.frases.length - podado.frases.length - bloquean.length;
-      ctx.log(`   poda final: ${bloquean.length} frase(s) que el crítico bloqueó (${bloquean.map((h) => h.donde).join(', ')})${apoyadas ? ` y ${apoyadas} que se apoyaban en ellas` : ''}, ${cuentaPalabras(podado.frases)} palabras; el crítico revisa una vez más`);
-      g = { ...podado, esqueleto: g.esqueleto };
-      continue;
-    }
-    const bloquean = [...codigo, ...critico.filter((h) => h.bloquea)];
-    const capDe = new Map(g.frases.map((f) => [f.id, f.capitulo]));
-    g = await escribeGuion(e, x, ctx, { guion: g, hallazgos: bloquean, esqueleto: g.esqueleto, memoria: [...memoria] });
-    memoria.push(...bloquean.map((h) => ({ donde: capDe.get(h.donde) ?? h.donde, detalle: h.detalle, ronda: n })));
-  }
-  throw new GuionNoAprobado(historia, { titulo: g.titulo, tesis: g.tesis, resumen: g.resumen, miniatura: g.miniatura, acento: g.acento, capitulos: g.capitulos, frases: g.frases });
-}
-
 /**
  * Tope de salida del crítico. Medido el 2026-11-20: el modelo piensa más de lo que pide `razonamiento` y sus salidas
  * fueron de 6497, 6543, 7040, 7741 y 8000 tokens, esta última cortada con el tope de entonces (8000), lo que tumbó una
@@ -415,13 +317,20 @@ export async function guionCriticado(e: Encargo, x0: Expediente, ctxBase: Contex
  */
 export const MAX_TOKENS_CRITICA = 12000;
 
-export async function critica(g: Guion, x: Expediente, ctx: Contexto): Promise<Hallazgo[]> {
-  const usados = new Set(g.frases.flatMap((f) => f.hechos));
+/**
+ * El crítico fresco. Con `solo`, juzga únicamente esas frases (y la cabecera si está en el conjunto): es la revisión de
+ * lo que editó una persona, y lo que ya se aceptó no se vuelve a juzgar. Sin `solo`, el mensaje es el de siempre.
+ */
+export async function critica(g: Guion, x: Expediente, ctx: Contexto, solo?: ReadonlySet<string>): Promise<Hallazgo[]> {
+  const cabeza = (['titulo', 'tesis', 'resumen'] as const).filter((k) => !solo || solo.has(k));
+  const elegidas = solo ? g.frases.filter((f) => solo.has(f.id)) : g.frases;
+  const usados = new Set((solo && !cabeza.length ? elegidas : g.frases).flatMap((f) => f.hechos));
   const hechos = x.hechos.filter((h) => usados.has(h.id)).map((h) => `${h.id}${h.sensible ? ' [SENSIBLE]' : ''}: ${h.texto}`).join('\n');
-  const frases = [`titulo [todos]: ${g.titulo}`, `tesis [todos]: ${g.tesis}`, `resumen [todos]: ${g.resumen ?? ''}`, ...g.frases.map((f) => `${f.id} [${f.hechos.join(',')}]: ${f.texto}`)].join('\n');
+  const frases = [...cabeza.map((k) => `${k} [todos]: ${k === 'resumen' ? (g.resumen ?? '') : g[k]}`), ...elegidas.map((f) => `${f.id} [${f.hechos.join(',')}]: ${f.texto}`)].join('\n');
   const r = await llama<{ hallazgos: Array<{ frase: string; problema: string; sugerencia?: string; bloquea: boolean }> }>(
     ctx, ctx.modelos.critica, await prompt(ctx, 'critica'), `TÍTULO: ${g.titulo}\n\nHECHOS:\n${hechos}\n\nFRASES:\n${frases}`, MAX_TOKENS_CRITICA, 0.2, 2500);
-  return (r.hallazgos ?? []).map((h) => ({ regla: 'critico', donde: h.frase, detalle: `${h.problema}${h.sugerencia ? ` → ${h.sugerencia}` : ''}`, bloquea: Boolean(h.bloquea) }));
+  const out = (r.hallazgos ?? []).map((h) => ({ regla: 'critico', donde: h.frase, detalle: `${h.problema}${h.sugerencia ? ` → ${h.sugerencia}` : ''}`, bloquea: Boolean(h.bloquea) }));
+  return solo ? out.filter((h) => solo.has(h.donde)) : out;
 }
 
 /** Cuántos planos lleva una frase según lo que dura su voz (uno cada ~5 s, mínimo uno). */

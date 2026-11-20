@@ -30,6 +30,8 @@ export interface Tarea {
   readonly mensaje?: string;
   readonly huellaPaquete?: string;
   readonly artefactos?: Readonly<Record<string, unknown>>;
+  /** Qué espera una tarea en `input-required`: la aprobación del paquete (por defecto) o las ediciones del guion. */
+  readonly espera?: 'aprobacion' | 'ediciones';
 }
 
 const SIGUIENTES: Readonly<Record<EstadoTarea, readonly EstadoTarea[]>> = {

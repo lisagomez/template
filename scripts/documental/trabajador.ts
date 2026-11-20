@@ -12,7 +12,7 @@ import { modeloPara, type ClaseDeTarea } from '../../src/lib/ai/routing.ts'
 import { registraUso, type EventoDeUso, type Registrador } from '../../src/lib/ai/contabilidad.ts'
 import { cargaMotorDeVoz, comparaConGuion, recortaSilencio } from '../../tools/plano-video/dist/index.js'
 import { TopeExcedido, type Encargo, type Gasto } from '../../tools/documental/dist/index.js'
-import { carpetaDeTrabajo, comparaNarracion, creaAlmacen, expedienteReusable, leeJsonSiExiste, produce, reabreDesde, type Contexto, type Modelos } from '../../tools/documental/dist/node/index.js'
+import { carpetaDeTrabajo, comparaNarracion, creaAlmacen, EsperaPersona, expedienteReusable, personaEnCarpeta, leeJsonSiExiste, produce, reabreDesde, type Contexto, type Modelos } from '../../tools/documental/dist/node/index.js'
 
 import { cargaRevisor } from './estilo.ts'
 
@@ -62,6 +62,8 @@ async function contexto(e: Encargo, carpeta: string, notas?: string): Promise<Co
     modelos: await modelos(), prompts: join(RAIZ, 'tools/documental/prompts'), notas,
     // Las reglas de estilo del grafo son una propuesta sin firmar: en producción, solo cuando se piden para medir.
     ...(process.env.DOCUMENTAL_ESTILO === 'propuesta' ? { estilo: cargaRevisor() } : {}),
+    // Una persona al final (propuesta sin firmar): con DOCUMENTAL_PERSONA=1, lo último lo resuelve una persona por A2A.
+    ...(process.env.DOCUMENTAL_PERSONA === '1' ? { persona: personaEnCarpeta(carpeta) } : {}),
     log: (s) => { void appendFile(join(carpeta, 'bitacora.log'), `${new Date().toISOString()} ${s}\n`) },
     llm: {
       llave: llave(), cache: join(carpetaDeTrabajo(), 'cache-llm'), topeUsd: e.topeUsd, gastos,
@@ -129,6 +131,10 @@ async function principal(): Promise<void> {
 }
 
 principal().catch(async (err: Error) => {
+  if (err instanceof EsperaPersona) {
+    await almacen.estado(id, 'input-required', `el guion espera a una persona: ${err.pendientes.length} frase(s) que el crítico no deja pasar (vuelta ${err.vuelta})`, { espera: 'ediciones', artefactos: { vuelta: err.vuelta, pendientes: err.pendientes } })
+    return
+  }
   const bloqueado = err instanceof TopeExcedido ? `BLOQUEADO por tope de gasto: ${err.message}` : err.message
   try { await almacen.estado(id, 'failed', bloqueado.slice(0, 500)) } catch { /* la tarea puede no existir */ }
   console.error(bloqueado)

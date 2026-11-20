@@ -12,3 +12,4 @@ export * from './qa.js';
 export * from './entrega.js';
 export * from './estudio.js';
 export * from './almacen.js';
+export * from './ciclo-guion.js';

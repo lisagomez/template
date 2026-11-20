@@ -417,3 +417,14 @@ red ni costo. **E8 PASA**: atrapa el 29 % de los 129 bloqueantes reales y marca 
 con el revisor, el guion aprueba el 17 %; con el revisor y una persona que resuelve cuando quedan ≤ 3, el 95 %, con 1,29
 USD de media. Suite 58/58; las contrapruebas encontraron dos errores reales (lapsos sin dirección; lapsos fuera del camino
 del ciclo).
+
+**Una persona al final** (sin gastar). Cuando una pasada del crítico deja ≤ 3 bloqueantes y el código está limpio, el
+guion pide a una persona esas frases con el motivo y sus hechos; la tarea queda en `input-required` con el artefacto
+`pendientes`. Solo una credencial de PERSONA responde, en la misma tarea y solo sobre lo pendiente; lo que escribe vuelve
+a pasar por hechos, cifras, lapsos y estilo, y el crítico juzga solo lo editado. Como mucho 2 vueltas. Al reanudar, el
+guion se repite de la caché hasta ese punto. Apagado hasta la firma (`DOCUMENTAL_PERSONA=1`); CLI:
+`node scripts/documental/edita-guion.ts <base> <credencial-de-persona> <tarea> [ediciones.json]`. El ciclo del guion
+pasó a `src/node/ciclo-guion.ts` (tope de 500 líneas). Suite 63/63 y `prueba:a2a` 17/17, cada pieza con su
+contraprueba (la primera prueba A2A encontró un error real: la carpeta de producción podía no existir). **E4 PASA**: con
+el revisor del grafo y la persona encendidos, el guion aprueba el 95 % con 1,29 USD de media (p90 1,92). Falta la firma
+del laboratorio para encenderlos.

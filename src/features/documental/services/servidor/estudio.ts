@@ -17,6 +17,8 @@ export function almacenDocumental(): Almacen {
 
 /** El trabajador corre aparte (detached) y escribe su progreso en el almacén; la petición A2A no lo espera. */
 export function lanzaTrabajador(id: string): void {
+  // Las pruebas de la superficie no lanzan un trabajador real: produciría (y gastaría) de verdad.
+  if (process.env.DOCUMENTAL_SIN_TRABAJADOR === '1') return
   const guion = join(/*turbopackIgnore: true*/ process.cwd(), 'scripts', 'documental', 'trabajador.ts')
   const p = spawn(process.execPath, [/*turbopackIgnore: true*/ guion, id], { cwd: process.cwd(), detached: true, stdio: 'ignore', env: process.env })
   p.unref()

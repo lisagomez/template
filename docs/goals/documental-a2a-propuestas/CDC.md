@@ -26,6 +26,14 @@
     `DOCUMENTAL_ESTILO=propuesta` hasta que el laboratorio lo firme y se siembre en `tools/conocimiento` (dominio +
     versión + CAMBIOS + `npm run registra`). CLI: `scripts/documental/revisa-guion.ts`. Medido (E8): atrapa el 29 % de
     129 bloqueantes reales y marca el 11 % de 391 frases reales.
+  - **Añadido el 2026-11-20 (una persona al final) — cambia el control con el que se aprueba el guion**: cuando una
+    pasada del crítico deja ≤ 3 bloqueantes y el código está limpio, el encargo queda en `input-required` con el artefacto
+    `pendientes`; una credencial de PERSONA (nunca un agente) responde en la misma tarea con sus ediciones, solo sobre lo
+    pendiente; lo editado vuelve a pasar por hechos, cifras, lapsos y estilo, y el crítico juzga SOLO lo editado (lo ya
+    aceptado no se vuelve a juzgar). Como mucho 2 vueltas; si no queda resuelto, no se aprueba. Apagado hasta la firma
+    (`DOCUMENTAL_PERSONA=1`). CLI de la persona: `scripts/documental/edita-guion.ts`. Probado en `prueba:a2a` (un agente
+    no edita; fuera de lo pendiente no se edita). Emulado: con el revisor del grafo, el guion aprueba el 95 % (supuesto:
+    la persona resuelve lo que se le pide).
 - **Por qué**: el laboratorio pidió un generador de documentales por A2A con la calidad del género de la referencia
   (goal `docs/goals/documental-a2a.md`), local primero y en español de 8 a 12 minutos.
 - **Evidencia**: la del goal (suite de la herramienta con sus sabotajes, `prueba:a2a` con el caso del estudio, el primer

@@ -24,7 +24,7 @@ export interface Almacen {
   lee(id: string): Promise<Tarea | null>;
   guarda(t: Tarea): Promise<void>;
   paso(id: string, estacion: Estacion, estado: EstadoEstacion, nota?: string): Promise<Tarea>;
-  estado(id: string, estado: EstadoTarea, mensaje?: string, extra?: Partial<Pick<Tarea, 'huellaPaquete' | 'artefactos'>>): Promise<Tarea>;
+  estado(id: string, estado: EstadoTarea, mensaje?: string, extra?: Partial<Pick<Tarea, 'huellaPaquete' | 'artefactos' | 'espera'>>): Promise<Tarea>;
   carpetaDe(id: string): string;
   aprueba(secreto: string, tarea: string, huellaVista: string, decision: Aprobacion['decision'], motivo?: string): Promise<Aprobacion>;
   aprobaciones(tarea: string): Promise<Aprobacion[]>;

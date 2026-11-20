@@ -5,8 +5,8 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CALIBRACION_DE_LARGO, escribeGuion, frasesQueSeQuitan, pide, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, palabrasPorCapitulo, PODA_FINAL_MAXIMA, type Contexto } from '../dist/node/index.js';
-import { hechosEnTension, porcentajeIncoherente, verificaExpediente, type Encargo, type Expediente, type Gasto } from '../dist/index.js';
+import { CALIBRACION_DE_LARGO, EsperaPersona, escribeGuion, personaEnCarpeta, frasesQueSeQuitan, pide, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, palabrasPorCapitulo, PODA_FINAL_MAXIMA, type Contexto } from '../dist/node/index.js';
+import { hechosEnTension, porcentajeIncoherente, verificaExpediente, type Encargo, type Expediente, type Gasto, type Pendiente } from '../dist/index.js';
 import { expediente, guion } from './_datos.ts';
 
 /** El mensaje del usuario llega como texto o como bloques (prefijo cacheado + lo propio). */
@@ -120,7 +120,7 @@ async function ciclo(veredictos: Array<string | null>, cuantas: (k: number) => n
     } else if (usuario.includes('FRASES:')) {
       // «titulo: …» cae en la cabecera (no se poda); «muchas: …» son 4 frases; «otra: …», la f026; lo demás, la f025.
       const v = veredictos[Math.min(criticas++, veredictos.length - 1)];
-      const donde = !v ? [] : v.startsWith('titulo:') ? ['titulo'] : v.startsWith('muchas:') ? ['f025', 'f026', 'f027', 'f028'] : v.startsWith('otra:') ? ['f026'] : ['f025'];
+      const donde = !v ? [] : v.startsWith('titulo:') ? ['titulo'] : v.startsWith('muchas:') ? ['f025', 'f026', 'f027', 'f028'] : v.startsWith('dos:') ? ['f025', 'f026'] : v.startsWith('otra:') ? ['f026'] : ['f025'];
       contenido = { hallazgos: donde.map((frase) => ({ frase, problema: v, bloquea: true })) };
     } else contenido = { ...ESQUELETO, capitulos: SIETE.map((c) => ({ ...c, idea: 'idea', hechos: ['h3'] })) };
     return new Response(JSON.stringify({ usage: { cost: 0.001 }, choices: [{ message: { content: JSON.stringify(contenido) } }] }));
@@ -335,4 +335,73 @@ test('SABOTAJE lo que bloquea el estilo se resuelve antes de pagarle al crítico
   const r = await guionCriticado(ENCARGO, conTension(), { ...conEstilo.ctx, estilo: revisor });
   assert.ok(conEstilo.pedidos.filter((p) => p.includes('FRASES:')).every((p) => !p.includes('el peor año')), 'con revisor, el crítico ya no la ve');
   assert.deepEqual(r.rondas[0]!.codigo.map((h) => h.regla), ['estilo-sin-respaldo']);
+});
+
+type Pedido = { pendientes: readonly Pendiente[]; vuelta: number };
+const conPersona = (c: Awaited<ReturnType<typeof ciclo>>, responde: (p: Pedido) => Array<{ donde: string; texto: string; hechos?: string[] }> | null) => {
+  const pedidos: Pedido[] = [];
+  return { pedidos, ctx: { ...c.ctx, persona: async (pendientes: Pedido['pendientes'], vuelta: number) => { pedidos.push({ pendientes, vuelta }); return responde({ pendientes, vuelta }); } } };
+};
+const lineasDeFrase = (p: string) => (p.split('FRASES:\n')[1] ?? '').split('\n').filter((l) => /^f\d+ /.test(l));
+
+test('SABOTAJE con ≤ 3 bloqueantes, una persona edita y el crítico revisa solo lo que ella tocó', async () => {
+  const c = await ciclo(['dos: inventa', null]);
+  const p = conPersona(c, () => [{ donde: 'f025', texto: 'El fundador abrió un taller de pino en 1932.' }, { donde: 'f026', texto: '' }]);
+  const r = await guionCriticado(ENCARGO, conTension(), p.ctx);
+  assert.equal(c.criticas(), 2, 'una crítica completa y una de lo editado');
+  assert.deepEqual(p.pedidos.map((x) => [x.vuelta, x.pendientes.map((y) => y.donde)]), [[1, ['f025', 'f026']]]);
+  const acotada = c.pedidos.filter((x) => x.includes('FRASES:')).at(-1)!;
+  assert.deepEqual(lineasDeFrase(acotada).map((l) => l.split(' ')[0]), ['f025'], 'la crítica acotada solo ve la frase editada');
+  assert.equal(r.guion.frases.length, 24 * 7 - 1, 'la quitada se fue');
+  assert.ok(r.guion.frases.some((f) => f.texto === 'El fundador abrió un taller de pino en 1932.'));
+  assert.equal(r.rondas.at(-1)!.aprobado, true);
+});
+
+test('SABOTAJE sin persona el ciclo sigue como siempre; con más de PERSONA_AL_FINAL bloqueantes no se le pregunta', async () => {
+  const c = await ciclo(['dos: inventa', 'dos: inventa', null]);
+  const p = conPersona(c, () => null);
+  const r = await guionCriticado(ENCARGO, conTension(), p.ctx);
+  assert.equal(r.rondas.at(-1)!.aprobado, true);
+  assert.ok(c.pedidos.filter((x) => x.includes('FRASES:')).every((x) => lineasDeFrase(x).length > 100), 'todas las críticas fueron completas');
+  const m = await ciclo(['muchas: inventa', null]);
+  const pm = conPersona(m, () => [{ donde: 'f025', texto: 'x' }]);
+  await guionCriticado(ENCARGO, conTension(), pm.ctx);
+  assert.equal(pm.pedidos.length, 0, 'con 4 bloqueantes no se llama a la persona');
+});
+
+test('SABOTAJE lo que escribe la persona pasa por el código: una cifra sin respaldo vuelve a ella', async () => {
+  const c = await ciclo(['dos: inventa', null]);
+  const p = conPersona(c, ({ vuelta }) => (vuelta === 1
+    ? [{ donde: 'f025', texto: 'En 1999 el taller creció muchísimo.' }, { donde: 'f026', texto: '' }]
+    : [{ donde: 'f025', texto: 'El fundador abrió un taller de roble en 1932.' }]));
+  const r = await guionCriticado(ENCARGO, conTension(), p.ctx);
+  assert.deepEqual(p.pedidos.map((x) => x.vuelta), [1, 2]);
+  assert.match(p.pedidos[1]!.pendientes[0]!.detalle, /1999/);
+  assert.ok(r.guion.frases.some((f) => f.texto.includes('roble')) && !r.guion.frases.some((f) => f.texto.includes('1999')));
+});
+
+test('SABOTAJE solo se aplica lo pendiente; sin respuesta se espera; dos vueltas sin resolver no aprueban', async () => {
+  const c = await ciclo(['dos: inventa', null]);
+  const p = conPersona(c, () => [{ donde: 'f025', texto: 'El fundador abrió un taller de haya en 1932.' }, { donde: 'f001', texto: 'Esto no estaba pendiente.' }, { donde: 'f026', texto: '' }]);
+  const r = await guionCriticado(ENCARGO, conTension(), p.ctx);
+  assert.ok(!r.guion.frases.some((f) => f.texto === 'Esto no estaba pendiente.'), 'una edición fuera de lo pendiente no entra');
+  const e = await ciclo(['dos: inventa']);
+  const espera = { ...e.ctx, persona: async (pend: readonly { donde: string }[], vuelta: number) => { throw new EsperaPersona(pend as never, vuelta); } };
+  await assert.rejects(guionCriticado(ENCARGO, conTension(), espera), (err: unknown) => err instanceof EsperaPersona && err.pendientes.length === 2);
+  const t = await ciclo(['dos: inventa', 'dos: sigue mal']);
+  const terca = conPersona(t, () => [{ donde: 'f025', texto: 'El fundador abrió un taller de olmo en 1932.' }, { donde: 'f026', texto: 'El fundador abrió un taller de abeto en 1932.' }]);
+  await assert.rejects(guionCriticado(ENCARGO, conTension(), terca.ctx), GuionNoAprobado);
+  assert.equal(terca.pedidos.length, 2, 'dos vueltas y no más');
+});
+
+test('SABOTAJE la persona en disco: sin respuesta espera; con la de ESTOS pendientes, sus ediciones; con otra, espera', async () => {
+  const { writeFile } = await import('node:fs/promises');
+  const carpeta = await mkdtemp(join(tmpdir(), 'doc-persona-'));
+  const pend = [{ donde: 'f025', texto: 'Fue el peor año.', detalle: 'superlativo', hechos: ['h1'] }];
+  const hook = personaEnCarpeta(carpeta);
+  await assert.rejects(hook(pend, 1), (e: unknown) => e instanceof EsperaPersona && e.vuelta === 1);
+  await writeFile(join(carpeta, 'ediciones-1.json'), JSON.stringify({ vuelta: 1, pendientes: pend, ediciones: [{ donde: 'f025', texto: 'Fue un año de pérdidas.' }] }));
+  assert.deepEqual(await hook(pend, 1), [{ donde: 'f025', texto: 'Fue un año de pérdidas.' }]);
+  await assert.rejects(hook([{ ...pend[0]!, texto: 'Otra frase.' }], 1), EsperaPersona, 'la respuesta era a otros pendientes');
+  await assert.rejects(hook(pend, 2), EsperaPersona, 'la vuelta 2 tiene su propia respuesta');
 });

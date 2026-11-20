@@ -20,7 +20,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync, existsSync } from 'node:fs'
+import { readdirSync, readFileSync, existsSync, rmSync } from 'node:fs'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { AGENT_CARD_PATH, A2A_CONTENT_TYPE, A2A_PROTOCOL_VERSION, A2A_VERSION_HEADER } from '@a2a-js/sdk'
@@ -31,6 +31,7 @@ import { extraeConElServicio } from '../src/features/a2a/servicio-extractor.ts'
 import { motivoPublico } from '../src/features/a2a/esquema.ts'
 import { AlmacenDeTareasEfimero } from '../src/features/a2a/almacen-de-tareas.ts'
 import { atiendeDocumental } from '../src/features/documental/services/servidor/a2a.ts'
+import { creaAlmacen } from '../tools/documental/dist/node/almacen.js'
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SERVICIO = process.env.EXTRACTOR_SERVICIO_URL ?? 'http://127.0.0.1:8081'
@@ -505,4 +506,38 @@ test('estudio documental: fuera de localhost 403, sin credencial o con una inven
   assert.equal(reenviada.status, 403, 'un X-Forwarded-For de fuera no pasa')
   assert.equal((await pide('localhost:3000')).status, 401, 'sin credencial')
   assert.equal((await pide('localhost:3000', 'doc_ag_inventado')).status, 401, 'credencial que no existe')
+})
+
+test('estudio documental: el guion que espera ediciones lo edita solo una PERSONA, y solo lo pendiente', async () => {
+  // Mismo almacén que la prueba anterior (el del estudio se crea una vez); sin trabajador real: produciría y gastaría.
+  const raizPrueba = join(dirname(fileURLToPath(import.meta.url)), '..', '.documental-prueba-inexistente')
+  process.env.DOCUMENTAL_SIN_TRABAJADOR = '1'
+  const a = creaAlmacen(join(raizPrueba, 'a2a'))
+  try {
+    const persona = await a.creaCredencial('laboratorio', 'persona')
+    const agente = await a.creaCredencial('bot', 'agente')
+    const id = 'tarea-persona-0001'
+    await a.creaTarea(id, 'ctx-persona', { tema: 'Prueba de ediciones del guion', idioma: 'es', minutos: 10, topeUsd: 1 }, 'bot')
+    await a.estado(id, 'working', 'en curso')
+    await a.estado(id, 'input-required', 'espera a una persona', { espera: 'ediciones', artefactos: { vuelta: 1, pendientes: [{ donde: 'f025', texto: 'Fue el peor año.', detalle: 'superlativo', hechos: ['h1'] }] } })
+    const rpc = async (secreto: string, method: string, params: unknown) => (await (await atiendeDocumental(new Request('http://localhost:3000/api/documental/a2a', {
+      method: 'POST', headers: { host: 'localhost:3000', 'content-type': 'application/json', [A2A_VERSION_HEADER]: A2A_PROTOCOL_VERSION, authorization: `Bearer ${secreto}` },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+    }))).json()) as { result?: { task?: { status: { state: string }; artifacts?: Array<{ name: string }> }; status?: { state: string }; artifacts?: Array<{ name: string }> } }
+    const edita = (secreto: string, ediciones: unknown) => rpc(secreto, 'SendMessage', { message: { messageId: crypto.randomUUID(), contextId: 'ctx-persona', taskId: id, role: 'ROLE_USER', parts: [{ data: { ediciones } }] } })
+    const vista = await rpc(agente.secreto, 'GetTask', { id })
+    assert.deepEqual((vista.result?.task ?? vista.result)?.artifacts?.map((x) => x.name), ['pendientes'], 'la tarea enseña lo pendiente')
+    await edita(agente.secreto, [{ donde: 'f025', texto: 'Fue un año de pérdidas.' }])
+    assert.equal((await a.lee(id))?.estado, 'input-required', 'un agente no edita el guion')
+    await edita(persona.secreto, [{ donde: 'f001', texto: 'Otra cosa.' }])
+    assert.equal((await a.lee(id))?.estado, 'input-required', 'fuera de lo pendiente no se edita')
+    assert.ok(!existsSync(join(a.carpetaDe(id), 'ediciones-1.json')))
+    await edita(persona.secreto, [{ donde: 'f025', texto: 'Fue un año de pérdidas.' }])
+    assert.equal((await a.lee(id))?.estado, 'working', 'la persona responde y el estudio sigue')
+    const guardado = JSON.parse(readFileSync(join(a.carpetaDe(id), 'ediciones-1.json'), 'utf8')) as { quien: string; ediciones: Array<{ donde: string }> }
+    assert.deepEqual([guardado.quien, guardado.ediciones.map((x) => x.donde)], ['laboratorio', ['f025']])
+  } finally {
+    rmSync(raizPrueba, { recursive: true, force: true })
+    delete process.env.DOCUMENTAL_SIN_TRABAJADOR
+  }
 })

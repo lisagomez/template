@@ -462,7 +462,7 @@ console.log(`  de una crítica a la siguiente (${p.pares.length} pares: ${p.pare
 console.log(`  en la cabecera cae el ${pct(p.cabecera, 1)} de los bloqueantes · USD: escritura inicial ${p.inicialUsd.toFixed(3)} · reparación de código ${p.codigoUsd.toFixed(3)} · crítico ${p.criticoUsd.toFixed(3)} · reescritura tras el crítico ${p.reescrituraUsd.toFixed(3)}`);
 console.log(`  OJO: con un piso de ${p.piso.toFixed(1)}, una pasada sale limpia el ${pct(Math.exp(-p.piso), 1)} de las veces aunque todo lo anterior esté arreglado.\n`);
 const N = arg('corridas', 20000), S = arg('semilla', 20261120), resto = arg('resto', 0.6), margen = arg('margen', NaN);
-console.log(`Proyección (${N} corridas emuladas, semilla ${S}). La eficacia contra las tensiones es SUPUESTO; «persona al final» es una propuesta, no código.`);
+console.log(`Proyección (${N} corridas emuladas, semilla ${S}). La eficacia contra las tensiones es SUPUESTO, y también que la persona resuelva lo que se le pide. El revisor del grafo y la persona al final están implementados y APAGADOS hasta la firma.`);
 console.log('  escenario                                              aprueba   USD medio   USD p90');
 const base = { rondas: 6, codigoAparte: true, largoYPoda: true, cache: true };
 const escenarios: Escenario[] = [
@@ -470,14 +470,14 @@ const escenarios: Escenario[] = [
   { nombre: 'implementado sin poda final, tensiones al 50 %', ...base, eficacia: 0.5 },
   { nombre: 'implementado con poda final, tensiones al 50 %', ...base, eficacia: 0.5, podaFinal: true },
   { nombre: 'implementado con poda final, tensiones al 100 % (cota)', ...base, eficacia: 1, podaFinal: true },
-  { nombre: 'propuesta: una persona resuelve cuando quedan ≤ 3', ...base, eficacia: 0.5, podaFinal: true, personaAlFinal: true },
+  { nombre: '+ una persona al final (sin firmar)', ...base, eficacia: 0.5, podaFinal: true, personaAlFinal: true },
   { nombre: '+ revisor del grafo (E8), tensiones al 50 %', ...base, eficacia: 0.5, podaFinal: true, grafo: cobertura },
-  { nombre: '+ revisor del grafo y una persona al final', ...base, eficacia: 0.5, podaFinal: true, personaAlFinal: true, grafo: cobertura },
+  { nombre: '+ revisor del grafo y persona al final (sin firmar)', ...base, eficacia: 0.5, podaFinal: true, personaAlFinal: true, grafo: cobertura },
 ];
 const out = escenarios.map((e) => { const x = proyecta(p, e, N, S); console.log(`  ${e.nombre.padEnd(53)} ${pct(x.aprueba, 1).padStart(6)}   ${x.medio.toFixed(2).padStart(8)}   ${x.p90.toFixed(2).padStart(7)}`); return x; });
-const central = out[2]!;
+const central = out[6]!;
 const r4 = central.aprueba >= 0.8;
-console.log(`\nE4 · con todo lo implementado y el supuesto central (50 %), el guion aprueba al menos 8 de cada 10 veces\n  ${veredicto(r4)} (${pct(central.aprueba, 1)})`);
+console.log(`\nE4 · con todo lo implementado ENCENDIDO (grafo y persona, que esperan firma) y el supuesto central (50 %), el guion aprueba al menos 8 de cada 10 veces\n  ${veredicto(r4)} (${pct(central.aprueba, 1)})`);
 const necesita = central.p90 + resto;
 console.log(`\nPresupuesto: guion p90 ${central.p90.toFixed(2)} + resto de la producción ${resto.toFixed(2)} (estimado del spec, no medido) = ${necesita.toFixed(2)} USD${Number.isFinite(margen) ? ` · margen de la llave ${margen.toFixed(2)}: ${veredicto(margen >= necesita).trim()}` : ''}`);
 console.log(`\n${[r1, r2, r3, r4, r5, r6, r7, r8].filter(Boolean).length}/8 evaluaciones pasan`);
