@@ -5,6 +5,7 @@
  "ficticio": true,
  "moneda": "MXN",
  "descripcion": "Empresa ficticia con personas ficticias y cifras dummy: un grupo de software por verticales con suscripción, setup, aliados con rev share y conversión a JV. Real (simulado con ruido) hasta septiembre de 2026, plan hasta diciembre de 2031.",
+ "giro": "software-consultoria",
  "semilla": 360,
  "inicio": "2025-01",
  "corte": "2026-09",

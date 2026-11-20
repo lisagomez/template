@@ -53,10 +53,26 @@ import { determina, reglasDeConocimiento } from '@tu-scope/estratega-360/estrate
 
 const { caso } = validaCaso(json)               // o { ok: false, problemas }
 const sim = simula(caso, { escenario: 'base' })  // finanzas por libro y mes, movimientos de caja, pagos, eventos
-const estrategia = determina(caso, reglasDeConocimiento(conocimiento))
+const estrategia = determina(caso, reglasDeConocimiento(conocimiento), catalogoDeRangos)
 ```
+
+### Rangos de las palancas
+
+La búsqueda solo mueve cada palanca dentro de un rango, y ese rango sale de `laboratorio/rangos.json` (`validaCatalogoRangos`).
+Es un catálogo versionado que firma el laboratorio:
+
+- `giros`: lo que es mercado, por giro (regalías, honorarios, rev share, comisiones). Cada caso declara su `giro`.
+- `politica`: lo que es política del laboratorio y vale para todos los giros (multiplicadores de la cap table,
+  participación virtual).
+- Cada rango lleva `min`, `max`, `fuente` y `fecha`. Con `escala: "relativa"` va en veces el valor vigente del caso.
+- Un caso puede estrechar un rango con su `motivo` (`rangos` en el caso), nunca ensancharlo: si lo intenta, no se
+  aplica y la estrategia lo avisa.
+- Lo que el catálogo no fija usa el supuesto del motor (`RANGOS_MOTOR`). La estrategia lo dice en `rangos` y en cada
+  palanca propuesta, y la página del laboratorio lo muestra: un supuesto no se presenta como mercado.
+- Si el catálogo fija algún rango, tiene que ir firmado (`firma`), o `pruebas/rangos.ts` se pone en rojo.
 
 `npm run prueba` corre las identidades del método, el golden de la fuente, la paridad con el motor del paquete
 (`pruebas/paquete-2026-10-28/`), las invariantes de todo caso del laboratorio, el estratega con el tope de 10 s por
-estrategia (RNF-7, en CPU del hilo), la copia del caso idéntica a la de JSON (`pruebas/clona.ts`) y la guarda del núcleo
+estrategia (RNF-7, en CPU del hilo), los rangos de las palancas (`pruebas/rangos.ts`), la copia del caso idéntica a la de JSON
+(`pruebas/clona.ts`) y la guarda del núcleo
 (`pruebas/nucleo.ts`: desde cada entrada de `exports`, el JS y los tipos solo llegan a `zod`).

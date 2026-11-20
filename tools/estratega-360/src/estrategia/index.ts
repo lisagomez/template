@@ -1,4 +1,4 @@
-export { determina, lecturaFinal, type Estrategia, type PalancaPropuesta, type Efecto, type Plan } from './determina.js'
+export { determina, lecturaFinal, type Estrategia, type PalancaPropuesta, type Efecto, type Plan, type RangoVisible, type ResumenRangos } from './determina.js'
 export { redacta, cifrasRespaldadas, type Redactor, type PeticionRedaccion } from './redaccion.js'
 export { cumplimiento, DEFINICIONES, type ConsultaReglas, type ReglaCitada, type Termino } from './cumplimiento.js'
 export { palancasDe, busca, type Palanca } from './palancas.js'

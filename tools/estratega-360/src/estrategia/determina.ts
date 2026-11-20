@@ -4,16 +4,29 @@
  * de lenguaje. Un cerebro, si se inyecta, solo redacta las razones (`redaccion.ts`); nunca pone una cifra.
  */
 import type { Ajustes, Caso } from '../caso.js'
+import type { CatalogoRangos, OrigenRango, TipoPalanca } from '../rangos.js'
 import { simula } from '../motor/simula.js'
 import { consolidado, indicadores, lecturaPartes } from '../terminos/lectura.js'
 import { anioDe } from '../motor/util.js'
 import { modalidades, nichos, relojes, type Modalidad, type Nicho, type Relojes } from './diagnostico.js'
 import { estructura, type Estructura } from './estructura.js'
-import { busca, formatea, palancasDe, type Paso } from './palancas.js'
+import { busca, formatea, palancasDe, type Palanca, type Paso } from './palancas.js'
 import { cumplimiento, type ConsultaReglas, type Termino } from './cumplimiento.js'
 
 export interface Efecto { parte: string; nombre: string; antes: number; despues: number; bandaAntes: string; bandaDespues: string }
-export interface PalancaPropuesta { id: string; palanca: string; de: string; a: string; quien: string[]; porque: string; efecto: Efecto[]; deudaAntes: number; deudaDespues: number; hechos: Record<string, string> }
+export interface PalancaPropuesta { id: string; palanca: string; de: string; a: string; quien: string[]; porque: string; efecto: Efecto[]; deudaAntes: number; deudaDespues: number; hechos: Record<string, string>; rango: RangoVisible }
+
+/** El rango en que la búsqueda movió una palanca y de dónde salió: del catálogo del laboratorio, del caso o del motor. */
+export interface RangoVisible { tipo: TipoPalanca; texto: string; origen: OrigenRango; fuente: string | null; version: string | null; firmado: boolean }
+
+/** Los rangos con que se determinó la estrategia: qué catálogo, qué giro, y cuántas palancas siguen sin fuente de mercado. */
+export interface ResumenRangos {
+  version: string | null; firmado: boolean; giro: string | null
+  palancas: ({ id: string; palanca: string } & RangoVisible)[]
+  /** palancas con el supuesto del motor: su rango no tiene fuente */
+  sinFuente: number
+  avisos: string[]
+}
 
 export interface Plan { puenteMaximo: number; mesEquilibrio: string | null; cajaMinima: number; tirSocios: number | null; porAnio: { anio: number; ingresos: number; ebitda: number; fco: number; fcl: number }[]; coc: { libro: string; efectivoInvertido: number; coc: number | null }[] }
 
@@ -26,6 +39,7 @@ export interface Estrategia {
   /** Quién sigue fuera de banda con la propuesta y por qué: lo que los términos no resuelven es decisión del laboratorio. */
   limites: { parte: string; nombre: string; equilibrio: number; banda: string; porque: string }[]
   plan: { inicial: Plan; propuesta: Plan }; cumplimiento: { version: string | null; terminos: Termino[] }
+  rangos: ResumenRangos
   redactadoPor: 'plantilla' | string
 }
 
@@ -33,6 +47,17 @@ const nombreDe = (c: Caso, id: string) => c.partes.find((p) => p.id === id)?.nom
 const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 const banda = (c: Caso, x: number) => (x < c.politica.banda.min ? 'debajo' : x > c.politica.banda.max ? 'arriba' : 'en banda')
 const dos = (x: number) => x.toFixed(2)
+const visible = (p: Palanca): RangoVisible => ({ tipo: p.tipo, texto: `${formatea(p, p.min)} a ${formatea(p, p.max)}`, origen: p.rango.origen, fuente: p.rango.fuente, version: p.rango.version, firmado: p.rango.firmado })
+
+function resumenRangos(c: Caso, cat: CatalogoRangos | null, palancas: Palanca[]): ResumenRangos {
+  const avisos = [...new Set(palancas.map((p) => p.rango.aviso).filter((x): x is string => !!x))]
+  if (cat && !c.giro) avisos.unshift(`el caso no declara giro: valen la política del catálogo ${cat.version} y los supuestos del motor`)
+  else if (cat && c.giro && !cat.giros[c.giro]) avisos.unshift(`el giro «${c.giro}» no está en el catálogo ${cat.version}: valen su política y los supuestos del motor`)
+  return {
+    version: cat?.version ?? null, firmado: !!cat?.firma, giro: c.giro ?? null, palancas: palancas.map((p) => ({ id: p.id, palanca: p.etiqueta, ...visible(p) })),
+    sinFuente: palancas.filter((p) => p.rango.origen === 'motor').length, avisos,
+  }
+}
 
 function plan(c: Caso, aj: Ajustes): Plan {
   const sim = simula(c, { ajustes: aj })
@@ -98,13 +123,15 @@ function sensibilidadIva(c: Caso, ajustes: Ajustes, enBandaSin: number): Estrate
   return { anio, enBandaSin, enBandaCon, ebitdaUnidadesSin: Math.round(ebitda(sin)), ebitdaUnidadesCon: Math.round(ebitda(sim)), fcoRedSin: Math.round(fco(sin)), fcoRedCon: Math.round(fco(sim)) }
 }
 
-export function determina(c: Caso, reglas: ConsultaReglas | null = null): Estrategia {
+/** La estrategia de un caso. `rangos` es el catálogo firmado de los rangos de las palancas; sin él, valen los supuestos del motor. */
+export function determina(c: Caso, reglas: ConsultaReglas | null = null, rangos: CatalogoRangos | null = null): Estrategia {
   const base = simula(c, {})
-  const r = busca(c)
+  const disponibles = palancasDe(c, rangos)
+  const r = busca(c, rangos)
   const palancas: PalancaPropuesta[] = r.pasos.map((paso) => {
     const efecto = Object.keys(paso.antes.eq).map((pid) => ({ parte: pid, nombre: nombreDe(c, pid), antes: paso.antes.eq[pid]!, despues: paso.despues.eq[pid]!, bandaAntes: banda(c, paso.antes.eq[pid]!), bandaDespues: banda(c, paso.despues.eq[pid]!) }))
     const x = razon(c, paso, efecto)
-    return { id: paso.palanca.id, palanca: paso.palanca.etiqueta, de: formatea(paso.palanca, paso.de), a: formatea(paso.palanca, paso.a), quien: x.quien, porque: x.porque, efecto, deudaAntes: paso.antes.maxDeuda, deudaDespues: paso.despues.maxDeuda, hechos: x.hechos }
+    return { id: paso.palanca.id, palanca: paso.palanca.etiqueta, de: formatea(paso.palanca, paso.de), a: formatea(paso.palanca, paso.a), quien: x.quien, porque: x.porque, efecto, deudaAntes: paso.antes.maxDeuda, deudaDespues: paso.despues.maxDeuda, hechos: x.hechos, rango: visible(paso.palanca) }
   })
   const ajustes = r.final.ajustes
   const final = simula(c, { ajustes })
@@ -114,7 +141,7 @@ export function determina(c: Caso, reglas: ConsultaReglas | null = null): Estrat
     caso: c.id, nombre: c.nombre, modalidades: modalidades(c, base), relojes: relojes(c, base), estructura: estructura(c, final, pctPost, base), nichos: nichos(c, base), sensibilidadIva: sensibilidadIva(c, ajustes, r.final.enBanda),
     terminos: { inicial: { enBanda: r.inicial.enBanda, partes: Object.keys(r.inicial.eq).length, fuera: r.inicial.fuera }, final: { enBanda: r.final.enBanda, partes: Object.keys(r.final.eq).length, fuera: r.final.fuera } },
     propuesta: { ajustes, palancas, razones: palancas.map((p) => ({ palanca: `${p.palanca}: ${p.de} → ${p.a}`, quien: p.quien, porque: p.porque })) },
-    limites: limites(c, r.final.eq, palancasDe(c).length), plan: { inicial: plan(c, {}), propuesta: plan(c, ajustes) }, cumplimiento: cumplimiento(c, final, reglas), redactadoPor: 'plantilla',
+    limites: limites(c, r.final.eq, disponibles.length), plan: { inicial: plan(c, {}), propuesta: plan(c, ajustes) }, cumplimiento: cumplimiento(c, final, reglas), rangos: resumenRangos(c, rangos, disponibles), redactadoPor: 'plantilla',
   }
 }
 

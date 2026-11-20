@@ -13,17 +13,20 @@ import { fileURLToPath } from 'node:url'
 const AQUI = dirname(fileURLToPath(import.meta.url))
 const RAIZ = join(AQUI, '..')
 const SALIDA = join(AQUI, 'semillas')
-const { validaCaso } = await import(join(RAIZ, 'dist', 'index.js'))
+const { validaCaso, validaCatalogoRangos } = await import(join(RAIZ, 'dist', 'index.js'))
 const { semillasDeCaso, aCsv } = await import(join(RAIZ, 'dist', 'semantica', 'index.js'))
 const conEstratega = !process.argv.includes('--sin-estratega') && existsSync(join(RAIZ, 'dist', 'estrategia', 'index.js'))
 const estrategia = conEstratega ? await import(join(RAIZ, 'dist', 'estrategia', 'index.js')) : null
 
 const dirCasos = join(RAIZ, 'laboratorio', 'casos')
+// los rangos de las palancas que firma el laboratorio (TAR-11), los mismos que usa la página
+const cat = validaCatalogoRangos(JSON.parse(readFileSync(join(RAIZ, 'laboratorio', 'rangos.json'), 'utf8')))
+if (!cat.ok) throw new Error(`laboratorio/rangos.json: ${cat.problemas.join('; ')}`)
 const tablas = {}
 for (const f of readdirSync(dirCasos).filter((x) => x.endsWith('.json')).sort()) {
   const r = validaCaso(JSON.parse(readFileSync(join(dirCasos, f), 'utf8')))
   if (!r.ok) throw new Error(`${f}: ${r.problemas.join('; ')}`)
-  const e = estrategia ? estrategia.determina(r.caso) : null
+  const e = estrategia ? estrategia.determina(r.caso, null, cat.catalogo) : null
   const t = semillasDeCaso(r.caso, e ? { ajustes: e.propuesta.ajustes, razones: e.propuesta.razones } : undefined)
   for (const [n, filas] of Object.entries(t)) (tablas[n] ??= []).push(...filas)
 }
