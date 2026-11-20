@@ -12,6 +12,15 @@ conservan** en la librería (decisión del laboratorio), así que hay 5 en disco
 Volver a usar uno es quitar `deprecated`, y eso es otro CDC. Lo de abajo con fecha anterior
 habla de los cinco: es historia.
 
+**2026-11-20: con Go 1.26.7 ya no se podía imprimir, y nada lo decía.** El `govulncheck` de la
+propia imprenta tumba cualquier CLI recién generado: 11 vulnerabilidades de la librería estándar
+(`net/http`, `crypto/x509`), arregladas entre 1.26.9 y 1.26.11. La 4.35.7 pide Go ≥ 1.26.11 **y
+skills ≥ 3.0.0** (`MinSkillVersion` en su fuente); los instalados son 2.0.0. Binario y skills van
+juntos, y los skills son CDC. Desde aquí lo mantiene `npm run actualiza:imprenta`: versión exacta,
+Go por `GOTOOLCHAIN` dentro de la línea, canario antes de poner y `--revierte`. Probado de punta a
+punta en un HOME aislado (las tres vías y la secuencia del CDC). El upstream instala con
+`@latest`: no se usa su `install.sh`.
+
 ## Lo que hay que recordar
 
 - **Los MCP cuestan 20 363 tokens/sesión** (5 medidos de 9; los otros 4 necesitan
@@ -78,6 +87,7 @@ no se cierra aquí. Eso es del entorno, no deuda del template. Ver [[entorno-git
 npm run mide:mcp          # necesita red; deja artefacto fechado
 node scripts/audita-imprenta.mjs
 npm run mide:contexto     # lee el artefacto, no vuelve a medir
+npm run actualiza:imprenta  # binario + Go; -- --aplica / --revierte / --diff-skills
 ```
 
 ## El caso de estudio que lo motivó

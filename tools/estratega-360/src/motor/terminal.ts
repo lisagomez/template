@@ -31,7 +31,7 @@ export function valorTerminal(M: Mundo): Terminal {
   for (const s of M.S.segmentos.filter((x) => x.libro === principal.id)) {
     const v = M.segs.get(s.id)!
     if (!v.convertido) continue
-    const mrrV = M.filasLinea.filter((x) => x.mes === ultimo && x.segmento_id === s.id).reduce((a, x) => a + x.mrr, 0)
+    const mrrV = (M.filasPorMes.get(ultimo) ?? []).filter((x) => x.segmento_id === s.id).reduce((a, x) => a + x.mrr, 0)
     const val = v.jvPct * (pr.mrrFin > 0 ? mrrV / pr.mrrFin : 0) * pr.ev
     valorMinor += val; if (s.aliado) suma(s.aliado, val)
   }

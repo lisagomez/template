@@ -2,8 +2,8 @@
 
 > **Estado: aprobadas** por el laboratorio el 2026-11-19 (TAR-2), con la spec ya firmada. Lo marcado `[x]` lo construyó
 > el prototipo de laboratorio del goal del 2026-11-19 (entró a `main` en el #327), con su evidencia en
-> `docs/goals/estratega-360-reporte.md`. Lo `[ ]` sigue abierto: una parte espera una decisión del laboratorio y otra,
-> trabajo (TAR-20). Todo con casos ficticios.
+> `docs/goals/estratega-360-reporte.md`. Lo `[ ]` espera una decisión del laboratorio. Todo con
+> casos ficticios.
 
 ## Fase 0 — Spec, plan y tareas
 
@@ -45,6 +45,7 @@
 - [x] **TAR-18 · Revisión contable independiente** sin discrepancias abiertas.
 - [x] **TAR-19 · PR**: #327 (el prototipo) y #329 (spec firmada y la A de Adquisición), mergeados el 2026-11-19 a
   pedido del laboratorio.
-- [ ] **TAR-20 · Guardas de RNF-4 y RNF-7**. La de RNF-4 ya está (`pruebas/nucleo.ts`, 2026-11-20): lo que carga un
-  consumidor, el JS y los tipos, solo depende de `zod`. Falta la del tiempo de la estrategia: Ceiba tarda 7.6 s contra
-  el tope de 10 s, así que antes de guardarla o se acelera la búsqueda o el laboratorio ajusta el tope.
+- [x] **TAR-20 · Guardas de RNF-4 y RNF-7** (2026-11-20). RNF-4 en `pruebas/nucleo.ts`: lo que carga un consumidor,
+  el JS y los tipos, solo depende de `zod`. RNF-7 en `pruebas/estrategia.ts`, en CPU del hilo, después de acelerar la
+  búsqueda sin cambiar una cifra (el laboratorio eligió acelerar antes que mover el tope): Ceiba bajó de 8.0 a 4.0 s
+  contra el tope de 10 s.

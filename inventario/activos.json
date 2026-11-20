@@ -453,7 +453,7 @@
    "tipo": "software", "clase": "FABRICA", "estado": "produccion",
    "ubicacion": ".claude/imprenta", "responsable": "dep-sw",
    "origen": [".claude/specs/003-imprenta-de-clis"],
-   "cubre": [".claude/imprenta", "scripts/audita-imprenta.mjs", "scripts/prueba-imprenta.mjs", "scripts/mide-mcp.mjs"]
+   "cubre": [".claude/imprenta", "scripts/audita-imprenta.mjs", "scripts/prueba-imprenta.mjs", "scripts/mide-mcp.mjs", "scripts/actualiza-imprenta.mjs"]
   },
   {
    "id": "TPL-clis-impresos",

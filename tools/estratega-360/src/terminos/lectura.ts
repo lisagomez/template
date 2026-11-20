@@ -24,14 +24,22 @@ export function lecturaPartes(sim: Simulacion): { partes: LecturaParte[]; ratioG
   const S = sim.caso, P = S.politica
   const tasaMes = Math.pow(1 + P.wacc, 1 / 12) - 1
   const t0 = ord(S.corte) + 1
-  const df = (m: string) => 1 / Math.pow(1 + tasaMes, Math.max(0, ord(m) - t0))
+  const descuentos = new Map<string, number>()
+  const df = (m: string) => {
+    let d = descuentos.get(m)
+    if (d === undefined) { d = 1 / Math.pow(1 + tasaMes, Math.max(0, ord(m) - t0)); descuentos.set(m, d) }
+    return d
+  }
+  // los pagos de cada parte, en el orden en que se hicieron: cada parte no recorre los de todas
+  const pagosDe = new Map<string, Simulacion['pagos']>()
+  for (const y of sim.pagos) { const xs = pagosDe.get(y.participante); if (xs) xs.push(y); else pagosDe.set(y.participante, [y]) }
   const idxFin = ord(S.fin)
   const anioHoy = anioDe(S.corte) + 1, anio3a = anioDe(S.corte) + 3, anioFin = anioDe(S.fin)
   const out = S.partes.map((p) => {
     const pv = S.planVida.find((x) => x.id === p.id)
     const porAnio: Record<number, PorAnio> = {}
     let vpRecibe = 0
-    for (const x of sim.pagos.filter((y) => y.participante === p.id)) {
+    for (const x of pagosDe.get(p.id) ?? []) {
       const a = anioDe(x.mes)
       const y = porAnio[a] ?? (porAnio[a] = vacio())
       y[x.concepto as Concepto] = (y[x.concepto as Concepto] ?? 0) + x.monto
@@ -81,9 +89,13 @@ export function consolidado(sim: Simulacion) {
   return [...porMes.values()]
 }
 
+const deudaMaxima = (serie: ReturnType<typeof consolidado>): number => r2(Math.max(...serie.map((f) => f.deuda)))
+
+/** Solo la deuda puente máxima: lo único de los indicadores que la búsqueda de palancas pide en cada corrida (sin la TIR). */
+export const maxDeuda = (sim: Simulacion): number => deudaMaxima(consolidado(sim))
+
 export function indicadores(sim: Simulacion) {
   const serie = consolidado(sim)
-  const maxDeuda = Math.max(...serie.map((f) => f.deuda))
   const minCaja = Math.min(...serie.map((f) => f.caja))
   const equilibrioMes = serie.find((_f, i) => i >= 3 && serie.slice(i - 2, i + 1).every((x) => x.ebitda > 0))?.mes ?? null
   const socios = new Set(sim.capTable.filas.map((f) => f.id))
@@ -94,5 +106,5 @@ export function indicadores(sim: Simulacion) {
   sim.finanzas.filter((f) => f.libro === principal).forEach((f) => { flujos[f.mes] = -f.aportaciones_socios + (divSocios[f.mes] || 0) })
   flujos[sim.caso.fin] = (flujos[sim.caso.fin] ?? 0) + sim.terminal.equitySocios
   const t = tir(Object.values(flujos))
-  return { maxDeuda: r2(maxDeuda), minCaja: r2(minCaja), equilibrioMes, tirSociosAnual: t == null ? null : Math.pow(1 + t, 12) - 1, arrFin: sim.terminal.arr }
+  return { maxDeuda: deudaMaxima(serie), minCaja: r2(minCaja), equilibrioMes, tirSociosAnual: t == null ? null : Math.pow(1 + t, 12) - 1, arrFin: sim.terminal.arr }
 }

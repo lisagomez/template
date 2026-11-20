@@ -49,7 +49,7 @@ function equipo(M: Mundo, libro: string, L: EstadoLibro, T: TotLineas, f: Factor
 function aliados(M: Mundo, libro: string, mes: string): void {
   for (const p of M.S.partes.filter((x) => x.tipo === 'aliado_vertical' && x.segmento && enLibro(M, x.libro, libro))) {
     let com = 0, rs = 0, hs = 0
-    for (const x of M.filasLinea) if (x.mes === mes && x.segmento_id === p.segmento) { com += x.comision_origen; rs += x.revshare; hs += x.honorario_setup }
+    for (const x of M.filasPorMes.get(mes) ?? []) if (x.segmento_id === p.segmento) { com += x.comision_origen; rs += x.revshare; hs += x.honorario_setup }
     pago(M, mes, libro, p.id, 'comision', com); pago(M, mes, libro, p.id, 'revshare', rs); pago(M, mes, libro, p.id, 'honorario', hs)
   }
 }
