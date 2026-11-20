@@ -158,10 +158,23 @@ export function palabrasPorCapitulo(esq: Esqueleto, total: number): Map<string, 
   return new Map(esq.capitulos.map((c) => [c.id, fijo[c.tipo] ?? Math.round(resto / Math.max(1, cuerpo.length))]));
 }
 
+/**
+ * Lo que el modelo escribe de cero frente a lo que se le pide. Medido el 2026-11-20 (encargo LEGO, 10 min): se pidieron
+ * 1380 palabras y escribió 879 y 842 (≈ 0,63). Al escribir de cero se pide de más para caer dentro de `palabrasObjetivo`;
+ * al corregir no, porque edita su versión anterior y sabe cuántas palabras tenía.
+ */
+export const CALIBRACION_DE_LARGO = 1.5;
+
+const cuentaPalabras = (frases: ReadonlyArray<{ texto: string }>): number => frases.reduce((n, f) => n + f.texto.split(/\s+/).filter(Boolean).length, 0);
+
 async function escribeCapitulo(c: Esqueleto['capitulos'][number], esq: Esqueleto, x: Expediente, palabras: number, ctx: Contexto, previo?: { frases: Guion['frases']; hallazgos: readonly Hallazgo[] }): Promise<Array<{ texto: string; hechos: string[] }>> {
   const mapa = esq.capitulos.map((k) => `${k.id} (${k.tipo}${k.anio ? `, ${k.anio}` : ''}) ${k.titulo}: ${k.idea}`).join('\n');
   let usuario = `TÍTULO: ${esq.titulo}\nTESIS: ${esq.tesis}\n\nESQUELETO:\n${mapa}\n\nESCRIBE EL CAPÍTULO ${c.id} «${c.titulo}» (${c.tipo}${c.anio ? `, ${c.anio}` : ''}): ${c.idea}\nLargo: unas ${palabras} palabras (de ${Math.round(palabras * 0.9)} a ${Math.round(palabras * 1.1)}).\nHechos previstos: ${c.hechos.join(', ')}\n\nHECHOS:\n${bloqueDeHechos(x)}`;
-  if (previo) usuario += `\n\nTU VERSIÓN ANTERIOR (corrígela, conserva lo que está bien):\n${previo.frases.map((f) => `${f.id} [${f.hechos.join(',')}]: ${f.texto}`).join('\n')}\n\nHALLAZGOS QUE HAY QUE RESOLVER:\n${previo.hallazgos.map((h) => `- ${h.donde}: ${h.regla} — ${h.detalle}`).join('\n')}`;
+  if (previo) {
+    const tiene = cuentaPalabras(previo.frases);
+    const falta = tiene < palabras * 0.9 ? `: añade unas ${palabras - tiene} con hechos de la lista que aún no usaste, nunca con relleno` : '';
+    usuario += `\n\nTU VERSIÓN ANTERIOR (corrígela, conserva lo que está bien):\n${previo.frases.map((f) => `${f.id} [${f.hechos.join(',')}]: ${f.texto}`).join('\n')}\n\nHALLAZGOS QUE HAY QUE RESOLVER:\n${previo.hallazgos.map((h) => `- ${h.donde}: ${h.regla} — ${h.detalle}`).join('\n')}\n\nLARGO: tu versión anterior tiene ${tiene} palabras y este capítulo pide unas ${palabras}${falta}. Si quitas una frase por un hallazgo, pon otra con un hecho en su lugar.`;
+  }
   if (ctx.notas) usuario += `\n\nEL SUPERVISOR RECHAZÓ LA VERSIÓN ANTERIOR POR:\n${ctx.notas}`;
   const r = await llama<{ frases: Array<{ texto: string; hechos: string[] }> }>(ctx, ctx.modelos.guion, await prompt(ctx, 'guion-capitulo'), usuario, 5000, 0.7);
   return r.frases ?? [];
@@ -183,10 +196,14 @@ const DEL_ESQUELETO = new Set(['titulo', 'tesis', 'resumen', 'miniatura']);
  */
 export async function escribeGuion(e: Encargo, x: Expediente, ctx: Contexto, previo?: { guion: Guion; hallazgos: readonly Hallazgo[]; esqueleto?: Esqueleto }): Promise<Guion & { esqueleto?: Esqueleto }> {
   const [a, b] = palabrasObjetivo(e.minutos);
-  const reescribe = !previo?.esqueleto || previo.hallazgos.some((h) => ESTRUCTURALES.has(h.regla) || DEL_ESQUELETO.has(h.donde));
-  const esq = reescribe
+  // Solo lo estructural rehace el esqueleto entero. Un hallazgo en el título, la tesis o el resumen corrige esa cabecera
+  // y conserva los capítulos: rehacerlos de cero (así era hasta el 2026-11-20) devolvía un guion nuevo, corto y con
+  // invenciones nuevas en la última ronda.
+  const reescribe = !previo?.esqueleto || previo.hallazgos.some((h) => ESTRUCTURALES.has(h.regla));
+  let esq = reescribe
     ? await llama<Esqueleto>(ctx, ctx.modelos.guion, await prompt(ctx, 'guion-esqueleto', { ACENTOS: ACENTOS.join(', ') }), `Tema del encargo: ${e.tema}\nÁngulo: ${e.angulo ?? 'libre'}\nLargo total: ${a}–${b} palabras.\n\nHECHOS:\n${bloqueDeHechos(x)}${ctx.notas ? `\n\nEL SUPERVISOR RECHAZÓ LA VERSIÓN ANTERIOR POR:\n${ctx.notas}` : ''}${previo && reescribe ? `\n\nHALLAZGOS DE LA VERSIÓN ANTERIOR:\n${previo.hallazgos.map((h) => `- ${h.donde}: ${h.regla} — ${h.detalle}`).join('\n')}` : ''}`, 10000, 0.7)
     : previo.esqueleto!;
+  if (!reescribe && previo?.hallazgos.some((h) => DEL_ESQUELETO.has(h.donde))) esq = await corrigeCabecera(e, x, esq, previo.hallazgos, ctx);
   const largo = palabrasPorCapitulo(esq, Math.round(e.minutos * 60 * 2.3));
   const capDe = new Map(previo?.guion.frases.map((f) => [f.id, f.capitulo]) ?? []);
   const conHallazgos = new Set(previo?.hallazgos.map((h) => capDe.get(h.donde) ?? (h.donde === 'guion' ? '*' : h.donde)) ?? []);
@@ -195,9 +212,22 @@ export async function escribeGuion(e: Encargo, x: Expediente, ctx: Contexto, pre
     const anteriores = previo?.guion.frases.filter((f) => f.capitulo === c.id) ?? [];
     if (!reescribe && !conHallazgos.has(c.id) && !conHallazgos.has('*') && anteriores.length) { porCapitulo.set(c.id, anteriores.map((f) => ({ texto: f.texto, hechos: [...f.hechos] }))); return; }
     const propios = previo?.hallazgos.filter((h) => capDe.get(h.donde) === c.id || h.donde === 'guion') ?? [];
-    porCapitulo.set(c.id, await escribeCapitulo(c, esq, x, largo.get(c.id) ?? 150, ctx, !reescribe && anteriores.length ? { frases: anteriores, hallazgos: propios } : undefined));
+    const corrige = !reescribe && anteriores.length > 0;
+    const objetivo = largo.get(c.id) ?? 150;
+    porCapitulo.set(c.id, await escribeCapitulo(c, esq, x, corrige ? objetivo : Math.round(objetivo * CALIBRACION_DE_LARGO), ctx, corrige ? { frases: anteriores, hallazgos: propios } : undefined));
   }));
   return { ...armaGuion(esq, porCapitulo), esqueleto: esq };
+}
+
+/** Corrige solo título, tesis, resumen y miniatura; los capítulos (ids, idea y hechos) se quedan como estaban. */
+async function corrigeCabecera(e: Encargo, x: Expediente, esq: Esqueleto, hallazgos: readonly Hallazgo[], ctx: Contexto): Promise<Esqueleto> {
+  const propios = hallazgos.filter((h) => DEL_ESQUELETO.has(h.donde));
+  const capitulos = esq.capitulos.map((k) => `${k.id} (${k.tipo}${k.anio ? `, ${k.anio}` : ''}) ${k.titulo}: ${k.idea}`).join('\n');
+  const anterior = `titulo: ${esq.titulo}\ntesis: ${esq.tesis}\nresumen: ${esq.resumen ?? ''}\nminiatura: ${esq.miniatura ?? ''}`;
+  const r = await llama<Partial<Esqueleto>>(ctx, ctx.modelos.guion, await prompt(ctx, 'guion-esqueleto', { ACENTOS: ACENTOS.join(', ') }),
+    `Tema del encargo: ${e.tema}\nÁngulo: ${e.angulo ?? 'libre'}\n\nHECHOS:\n${bloqueDeHechos(x)}\n\nLOS CAPÍTULOS YA ESTÁN ESCRITOS Y NO CAMBIAN:\n${capitulos}\n\nTU CABECERA ANTERIOR:\n${anterior}\n\nCORRIGE SOLO titulo, tesis, resumen y miniatura. Devuelve el objeto con esos cuatro campos. HALLAZGOS:\n${propios.map((h) => `- ${h.donde}: ${h.regla} — ${h.detalle}`).join('\n')}`,
+    4000, 0.4);
+  return { ...esq, titulo: r.titulo || esq.titulo, tesis: r.tesis || esq.tesis, resumen: r.resumen || esq.resumen, miniatura: r.miniatura || esq.miniatura };
 }
 
 export interface RondaDeCritica { readonly ronda: number; readonly codigo: readonly Hallazgo[]; readonly critico: readonly Hallazgo[]; readonly aprobado: boolean }
