@@ -189,7 +189,7 @@ function informa(estado, obj, skills) {
   const goBin = estado.goDelBinario ?? '—';
   console.log('Imprenta de CLIs — cli-printing-press\n');
   console.log(`  instalada    ${estado.version ?? rojo('no instalada')} ${gris(`(compilada con ${goBin})`)}`);
-  console.log(`  ultima v${MAYOR}    ${obj.version} ${gris(`· pide Go >= ${obj.minimo ?? '?'}`)}`);
+  console.log(`  ${PEDIDA ? 'pedida   ' : `ultima v${MAYOR}`}    ${obj.version} ${gris(`· pide Go >= ${obj.minimo ?? '?'}`)}`);
   console.log(`  Go           ${estado.env.GOVERSION} en uso · linea ${obj.linea} · objetivo ${obj.toolchain ?? rojo('ninguno en la linea')}`);
   if (obj.ultimaGo && lineaDeGo(obj.ultimaGo) !== obj.linea) {
     console.log(gris(`               (hay ${obj.ultimaGo}: otra linea, se prueba con un CDC)`));
