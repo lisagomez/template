@@ -9,16 +9,19 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hechosEnTension, type Encargo, type Expediente, type Tension } from '../../tools/documental/dist/index.js';
-import { GuionNoAprobado, guionCriticado, type Contexto } from '../../tools/documental/dist/node/index.js';
+import { GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, HOLGURA_DE_RESERVA, PALABRAS_POR_HECHO, type Contexto } from '../../tools/documental/dist/node/index.js';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DATOS = process.env.DOCUMENTAL_DATOS || join(homedir(), '.documental');
 const arg = (n: string, d: number) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? Number(process.argv[i + 1]) : d; };
 const CABECERA = new Set(['titulo', 'tesis', 'resumen', 'miniatura']);
+/** Desde cuándo rige el prompt de capítulo actual («PARAFRASEA… nunca relleno»): se editó a esa hora del 2026-11-18. */
+const PROMPT_ACTUAL = '2026-11-18T13:41:29Z';
+const RANGO = [1104, 1587] as const;
 
 interface Hallazgo { frase: string; problema: string; sugerencia?: string; bloquea: boolean }
 interface Critica { cuando: number; costo: number; bloquean: Hallazgo[] }
-interface Corrida { id: string; x: Expediente; tensiones: Tension[]; rondas: Array<{ codigo: number; critico: number; cuando: string; podable: boolean }>; criticas: Critica[]; costos: { inicial: number[]; trasCodigo: number[]; trasCritico: number[] } }
+interface Corrida { id: string; x: Expediente; tensiones: Tension[]; rondas: Array<{ codigo: number; critico: number; cuando: string; podable: boolean; evitable: boolean }>; criticas: Critica[]; costos: { inicial: number[]; trasCodigo: number[]; trasCritico: number[] } }
 
 async function leeCorridas(): Promise<Corrida[]> {
   const base = join(DATOS, 'a2a');
@@ -33,7 +36,8 @@ async function leeCorridas(): Promise<Corrida[]> {
     const rondas = bloques.map((b) => {
       const m = /^(\S+) crítica ronda \d+: (\d+) hallazgos de código, (\d+) del crítico/.exec(b)!;
       const donde = [...b.matchAll(/· [a-z-]+ \(([^)]+)\)/g)].map((d) => d[1]!);
-      return { cuando: m[1]!, codigo: Number(m[2]), critico: Number(m[3]), podable: Number(m[2]) > 0 && donde.length > 0 && donde.every((d) => /^f\d+$/.test(d)) };
+      const podable = Number(m[2]) > 0 && donde.length > 0 && donde.every((d) => /^f\d+$/.test(d));
+      return { cuando: m[1]!, codigo: Number(m[2]), critico: Number(m[3]), podable, evitable: podable || (Number(m[2]) > 0 && donde.every((d) => d === 'guion' || /^f\d+$/.test(d)) && / crítica ronda 1:/.test(b) && /largo-fuera-de-rango/.test(b)) };
     });
     if (!rondas.length) continue;
     const escritas = conta.split('\n').filter(Boolean).map((l) => JSON.parse(l) as { tarea: string; costoUsd: number | null; cuando: string }).filter((r) => r.tarea === 'guion-de-video');
@@ -152,7 +156,7 @@ async function e3(c: Corrida, e: Encargo): Promise<boolean> {
   try { await guionCriticado(e, c.x, ctx); return false; } catch (err) { return err instanceof GuionNoAprobado && err.rondas.filter((r) => !r.codigo.length).length === 6; }
 }
 
-export interface Parametros { q: number; qPoda: number; primeras: number[]; tau: number; rT: number; rO: number; criticoUsd: number; inicialUsd: number; codigoUsd: number; reescrituraUsd: number }
+export interface Parametros { q: number; qEvitable: number; primeras: number[]; tau: number; rT: number; rO: number; criticoUsd: number; inicialUsd: number; codigoUsd: number; reescrituraUsd: number }
 
 const media = (v: readonly number[]) => (v.length ? v.reduce((s, x) => s + x, 0) / v.length : NaN);
 
@@ -167,8 +171,8 @@ function mide(corridas: readonly Corrida[]): Parametros {
     const t = (k: Critica) => k.bloquean.filter((h) => tocaTension(h, c.tensiones)).length;
     tA += t(c.criticas[i - 1]!); tB += t(c.criticas[i]!); oA += c.criticas[i - 1]!.bloquean.length - t(c.criticas[i - 1]!); oB += c.criticas[i]!.bloquean.length - t(c.criticas[i]!);
   }
-  const podables = rondas.filter((r) => r.podable).length;
-  return { q: rondas.filter((r) => r.codigo > 0).length / rondas.length, qPoda: (rondas.filter((r) => r.codigo > 0).length - podables) / (rondas.length - podables), primeras: primeras.map((k) => k.bloquean.length), tau: tPrim / primeras.reduce((s, k) => s + k.bloquean.length, 0),
+  const evitables = rondas.filter((r) => r.evitable).length;
+  return { q: rondas.filter((r) => r.codigo > 0).length / rondas.length, qEvitable: (rondas.filter((r) => r.codigo > 0).length - evitables) / (rondas.length - evitables), primeras: primeras.map((k) => k.bloquean.length), tau: tPrim / primeras.reduce((s, k) => s + k.bloquean.length, 0),
     rT: tA ? tB / tA : 1, rO: oA ? oB / oA : 1, criticoUsd: media(corridas.flatMap((c) => c.criticas).filter((k) => k.costo > 0).map((k) => k.costo)),
     inicialUsd: media(conCritica.flatMap((c) => c.costos.inicial)), codigoUsd: media(conCritica.flatMap((c) => c.costos.trasCodigo)), reescrituraUsd: media(conCritica.flatMap((c) => c.costos.trasCritico)) };
 }
@@ -180,7 +184,7 @@ function azar(semilla: number): () => number {
 function poisson(l: number, r: () => number): number { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r(); } while (p > L); return k - 1; }
 const binomial = (n: number, p: number, r: () => number) => Array.from({ length: n }, () => r() < p).filter(Boolean).length;
 
-interface Escenario { nombre: string; rondas: number; codigoAparte: boolean; eficacia: number; poda?: boolean }
+interface Escenario { nombre: string; rondas: number; codigoAparte: boolean; eficacia: number; largoYPoda?: boolean }
 const REPARACIONES = 6;
 
 /**
@@ -190,7 +194,7 @@ const REPARACIONES = 6;
 function unaCorrida(p: Parametros, e: Escenario, r: () => number): { aprobado: boolean; usd: number } {
   let usd = p.inicialUsd, T = -1, O = -1, criticas = 0, arreglos = 0;
   for (let vuelta = 1; ; vuelta++) {
-    if (r() < (e.poda ? p.qPoda : p.q)) {
+    if (r() < (e.largoYPoda ? p.qEvitable : p.q)) {
       if (e.codigoAparte ? arreglos >= REPARACIONES : vuelta >= e.rondas) return { aprobado: false, usd };
       arreglos++; usd += p.codigoUsd; continue;
     }
@@ -210,6 +214,59 @@ function proyecta(p: Parametros, e: Escenario, corridas: number, semilla: number
   return { aprueba: res.filter((x) => x.aprobado).length / corridas, medio: usd.reduce((s, v) => s + v, 0) / corridas, p90: usd[Math.floor(corridas * 0.9)]! };
 }
 
+interface Escritura { id: string; creada: string; x: Expediente; capitulos: Array<{ id: string; tipo: string; anio?: string; hechos: string[] }>; previstos: number; citados: number; palabras: number }
+
+/** Cada guion escrito de cero que quedó grabado: su esqueleto (el último antes de la ronda 1) y sus capítulos. */
+async function leeEscrituras(corridas: readonly Corrida[]): Promise<Escritura[]> {
+  const dir = join(DATOS, 'cache-llm');
+  const cache: Array<{ cuando: number; o: { capitulos?: Escritura['capitulos']; frases?: Array<{ texto: string; hechos?: string[] }> } }> = [];
+  for (const f of (await readdir(dir)).filter((n) => n.startsWith('guion-de-video-') && n.endsWith('.json'))) {
+    const m = /\{[\s\S]*\}/.exec((JSON.parse(await readFile(join(dir, f), 'utf8')) as { texto: string }).texto);
+    try { cache.push({ cuando: (await stat(join(dir, f))).mtime.getTime(), o: JSON.parse(m![0]) }); } catch { /* respuesta cortada: no cuenta */ }
+  }
+  const out: Escritura[] = [];
+  for (const c of corridas) {
+    const t = JSON.parse(await readFile(join(DATOS, 'a2a', 'tareas', `${c.id}.json`), 'utf8')) as { creada: string };
+    const r1 = Date.parse(c.rondas[0]!.cuando) + 1000;
+    const caps = cache.filter((k) => k.cuando >= Date.parse(t.creada) && k.cuando <= r1 && k.o.frases).map((k) => k.o.frases!);
+    // El esqueleto que usó (pudo salir de la caché, con su fecha vieja): el de más hechos previstos entre los citados.
+    const citados = new Set(caps.flat().flatMap((f) => f.hechos ?? []));
+    const coincide = (k: (typeof cache)[number]) => k.o.capitulos!.flatMap((q) => q.hechos).filter((h) => citados.has(h)).length;
+    const esq = cache.filter((k) => k.cuando <= r1 && k.o.capitulos).sort((a, b) => coincide(b) - coincide(a) || b.cuando - a.cuando)[0]?.o.capitulos;
+    if (!esq || !caps.length) continue;
+    out.push({ id: c.id, creada: t.creada, x: c.x, capitulos: esq, previstos: esq.reduce((s, k) => s + k.hechos.length, 0),
+      citados: caps.reduce((s, k) => s + new Set(k.flatMap((f) => f.hechos ?? [])).size, 0), palabras: caps.flat().reduce((s, f) => s + f.texto.split(/\s+/).filter(Boolean).length, 0) });
+  }
+  return out;
+}
+
+/**
+ * E5: con el reparto de reserva, el guion de cero cae en rango. Cotas: el guionista cita al menos el mínimo (o lo
+ * previsto, si es más) y como mucho todo lo que tiene; cada hecho rinde las palabras medidas con el prompt actual.
+ */
+function e5(escrituras: readonly Escritura[], desde: string, rango: readonly [number, number]): boolean {
+  const actuales = escrituras.filter((w) => w.creada >= desde);
+  const porHecho = actuales.map((w) => Math.round((10 * w.palabras) / w.citados) / 10);
+  const [pmin, pmax] = [Math.min(...porHecho), Math.max(...porHecho)];
+  console.log(`  palabras por hecho con el prompt actual (${actuales.length} corridas desde ${desde.slice(0, 16)}): ${porHecho.map((v) => v.toFixed(1)).join(', ')} · tope de hechos ${Math.floor(rango[1] / pmax)}`);
+  for (const w of escrituras) console.log(`  ${w.id.slice(0, 8)}: ${w.previstos} previstos, ${w.citados} citados → ${w.palabras} palabras ${w.palabras >= rango[0] && w.palabras <= rango[1] ? 'en rango' : 'FUERA'}`);
+  const pasan: number[] = [];
+  for (const holgura of [0, 1, 2]) {
+    const cotas = escrituras.map((w) => {
+      const r = hechosDeReserva({ capitulos: w.capitulos }, w.x, holgura, Math.floor(rango[1] / pmax));
+      const bajo = w.capitulos.reduce((s, k) => s + Math.max(k.hechos.length, Math.min(HECHOS_MINIMOS[k.tipo] ?? 5, k.hechos.length + r.get(k.id)!.length)), 0);
+      const alto = w.capitulos.reduce((s, k) => s + k.hechos.length + r.get(k.id)!.length, 0);
+      return [Math.round(bajo * pmin), Math.round(alto * pmax)] as const;
+    });
+    const ok = cotas.every(([a, b]) => a >= rango[0] && b <= rango[1]);
+    console.log(`  holgura ${holgura}${holgura === HOLGURA_DE_RESERVA ? ' (la del código)' : ''}: ${veredicto(ok)} ${cotas.map(([a, b]) => `${a}–${b}`).join(' · ')}`);
+    if (ok) pasan.push(holgura);
+  }
+  const alDia = pmin === PALABRAS_POR_HECHO[0] && pmax === PALABRAS_POR_HECHO[1];
+  console.log(`  ${veredicto(alDia)} PALABRAS_POR_HECHO del código (${PALABRAS_POR_HECHO.join('–')}) coincide con lo medido (${pmin.toFixed(1)}–${pmax.toFixed(1)})`);
+  return alDia && pasan.includes(HOLGURA_DE_RESERVA);
+}
+
 const corridas = await leeCorridas();
 const conCritica = corridas.filter((c) => c.criticas.length);
 console.log(`Datos: ${corridas.length} corridas con rondas, ${conCritica.length} con crítico, ${conCritica.reduce((s, c) => s + c.criticas.length, 0)} críticas reales.\n`);
@@ -224,9 +281,13 @@ if (!dos) console.log('  FALLA: no hay una corrida con dos críticas grabadas');
 const r3 = dos ? await e3(dos, encargo) : false;
 console.log(`\nE3 · un crítico que nunca aprueba frena en su sexta ronda\n  ${veredicto(r3)}\n`);
 
+console.log(`\nE5 · con el reparto de hechos de reserva, el guion de cero cae en rango (${RANGO.join('–')} palabras) en todos los esqueletos grabados`);
+const r5 = e5(await leeEscrituras(corridas), PROMPT_ACTUAL, RANGO);
+console.log(`  ${veredicto(r5)}\n`);
+
 const p = mide(corridas);
 console.log('Medido en las corridas grabadas:');
-console.log(`  vueltas que se van en el código: ${pct(p.q, 1)} (${pct(p.qPoda, 1)} si se podan las que solo traen frases con cifras sin respaldo) · hallazgos de la primera crítica: ${p.primeras.join(', ')} · tocan una tensión: ${pct(p.tau, 1)}`);
+console.log(`  vueltas que se van en el código: ${pct(p.q, 1)} (${pct(p.qEvitable, 1)} sin las podables ni el largo de la ronda 1) · hallazgos de la primera crítica: ${p.primeras.join(', ')} · tocan una tensión: ${pct(p.tau, 1)}`);
 console.log(`  de una crítica a la siguiente (misma corrida): tensión ×${p.rT.toFixed(2)}, lo demás ×${p.rO.toFixed(2)}`);
 console.log(`  USD: escritura inicial ${p.inicialUsd.toFixed(3)} · reparación de código ${p.codigoUsd.toFixed(3)} · crítico ${p.criticoUsd.toFixed(3)} · reescritura tras el crítico ${p.reescrituraUsd.toFixed(3)}`);
 const pares = conCritica.reduce((s, c) => s + Math.max(0, c.criticas.length - 1), 0);
@@ -240,14 +301,14 @@ const escenarios: Escenario[] = [
   { nombre: '6 críticas, código aparte, tensiones al 0 %', rondas: 6, codigoAparte: true, eficacia: 0 },
   { nombre: '6 críticas, código aparte, tensiones al 50 %', rondas: 6, codigoAparte: true, eficacia: 0.5 },
   { nombre: '6 críticas, código aparte, tensiones al 100 % (cota)', rondas: 6, codigoAparte: true, eficacia: 1 },
-  { nombre: '+ poda determinista, tensiones al 50 %', rondas: 6, codigoAparte: true, eficacia: 0.5, poda: true },
-  { nombre: '+ poda determinista, tensiones al 100 % (cota)', rondas: 6, codigoAparte: true, eficacia: 1, poda: true },
+  { nombre: '+ largo (E5) y poda, tensiones al 50 %', rondas: 6, codigoAparte: true, eficacia: 0.5, largoYPoda: true },
+  { nombre: '+ largo (E5) y poda, tensiones al 100 % (cota)', rondas: 6, codigoAparte: true, eficacia: 1, largoYPoda: true },
 ];
 const out = escenarios.map((e) => { const x = proyecta(p, e, N, S); console.log(`  ${e.nombre.padEnd(53)} ${pct(x.aprueba, 1).padStart(6)}   ${x.medio.toFixed(2).padStart(8)}   ${x.p90.toFixed(2).padStart(7)}`); return x; });
-const central = out[3]!;
+const central = out[5]!;
 const r4 = central.aprueba >= 0.8;
-console.log(`\nE4 · con lo implementado y el supuesto central (50 %), el guion aprueba al menos 8 de cada 10 veces\n  ${veredicto(r4)} (${pct(central.aprueba, 1)})`);
+console.log(`\nE4 · con todo lo implementado y el supuesto central (50 %), el guion aprueba al menos 8 de cada 10 veces\n  ${veredicto(r4)} (${pct(central.aprueba, 1)})`);
 const necesita = central.p90 + resto;
 console.log(`\nPresupuesto: guion p90 ${central.p90.toFixed(2)} + resto de la producción ${resto.toFixed(2)} (estimado del spec, no medido) = ${necesita.toFixed(2)} USD${Number.isFinite(margen) ? ` · margen de la llave ${margen.toFixed(2)}: ${veredicto(margen >= necesita).trim()}` : ''}`);
-console.log(`\n${[r1, r2, r3, r4].filter(Boolean).length}/4 evaluaciones pasan`);
-process.exitCode = r1 && r2 && r3 ? 0 : 1;
+console.log(`\n${[r1, r2, r3, r4, r5].filter(Boolean).length}/5 evaluaciones pasan`);
+process.exitCode = r1 && r2 && r3 && r5 ? 0 : 1;

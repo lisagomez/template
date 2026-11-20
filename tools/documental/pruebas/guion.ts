@@ -5,7 +5,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CALIBRACION_DE_LARGO, escribeGuion, GuionNoAprobado, guionCriticado, palabrasPorCapitulo, type Contexto } from '../dist/node/index.js';
+import { CALIBRACION_DE_LARGO, escribeGuion, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, palabrasPorCapitulo, type Contexto } from '../dist/node/index.js';
 import { hechosEnTension, type Encargo, type Expediente, type Gasto } from '../dist/index.js';
 import { expediente, guion } from './_datos.ts';
 
@@ -104,7 +104,8 @@ const palabraUnica = (k: number): string => `${'abcdefghijklmnopqrstuvwxyz'[k % 
 const SIETE = [{ id: 'c0', titulo: 'Prólogo', tipo: 'prologo' }, ...[1, 2, 3, 4].map((i) => ({ id: `c${i}`, titulo: `Acto ${i}`, tipo: 'acto', anio: '1932' })), { id: 'c5', titulo: 'Otra cara', tipo: 'contrapunto' }, { id: 'c6', titulo: 'Cierre', tipo: 'cierre' }];
 
 /** Un ciclo entero con modelo falso: 24 frases por capítulo (pasan el código) y un crítico con guion. */
-async function ciclo(veredictos: Array<string | null>, corto: (k: number) => boolean = () => false): Promise<{ ctx: Contexto; pedidos: string[]; criticas: () => number }> {
+type Frase = { texto: string; hechos: string[] };
+async function ciclo(veredictos: Array<string | null>, cuantas: (k: number) => number = () => 24, extra: (usuario: string) => Frase[] = () => []): Promise<{ ctx: Contexto; pedidos: string[]; criticas: () => number }> {
   const pedidos: string[] = [];
   let capitulos = 0, criticas = 0;
   const falso = (async (_url: unknown, init?: { body?: unknown }) => {
@@ -113,7 +114,7 @@ async function ciclo(veredictos: Array<string | null>, corto: (k: number) => boo
     let contenido: unknown;
     if (usuario.includes('ESCRIBE EL CAPÍTULO')) {
       const k = capitulos++, palo = palabraUnica(k);
-      contenido = { frases: Array.from({ length: corto(k) ? 10 : 24 }, () => ({ texto: `El fundador abrió un taller de ${palo} en 1932.`, hechos: ['h3'] })) };
+      contenido = { frases: [...Array.from({ length: cuantas(k) }, () => ({ texto: `El fundador abrió un taller de ${palo} en 1932.`, hechos: ['h3'] })), ...extra(usuario)] };
     } else if (usuario.includes('FRASES:')) {
       const v = veredictos[Math.min(criticas++, veredictos.length - 1)];
       contenido = { hallazgos: v ? [{ frase: 'f025', problema: v, bloquea: true }] : [] };
@@ -146,13 +147,58 @@ test('SABOTAJE un crítico que nunca aprueba frena en la ronda 6, no en la 4', a
 });
 
 test('SABOTAJE una reparación de código no gasta ronda del crítico: 6 críticas aunque haya rondas de código', async () => {
-  const c = await ciclo(['siempre hay algo'], (k) => k < 7);
+  const c = await ciclo(['siempre hay algo'], (k) => (k < 7 ? 10 : 24));
   await assert.rejects(guionCriticado(ENCARGO, conTension(), c.ctx), (e: unknown) => e instanceof GuionNoAprobado && e.rondas.length === 7 && e.rondas[0]!.codigo.some((h) => h.regla === 'largo-fuera-de-rango') && /6 rondas del crítico \(7 vueltas/.test(e.message));
   assert.equal(c.criticas(), 6);
 });
 
 test('SABOTAJE las reparaciones de código tienen tope: se agotan sin llamar al crítico', async () => {
-  const c = await ciclo([null], () => true);
+  const c = await ciclo([null], () => 10);
   await assert.rejects(guionCriticado(ENCARGO, conTension(), c.ctx), (e: unknown) => e instanceof GuionNoAprobado && e.rondas.length === 7);
   assert.equal(c.criticas(), 0);
+});
+
+test('SABOTAJE los hechos que el esqueleto no previó van, por año, al acto más cercano con hueco; ninguno a dos', () => {
+  const x = conTension();
+  const otros = [['h10', '1934'], ['h11', '1949'], ['h12', '2004'], ['h13', '2005'], ['h14', '']] as const;
+  const xx = { ...x, hechos: [...x.hechos, ...otros.map(([id, anio]) => ({ id, texto: `Un dato de ${anio || 'algún año'}.`, respaldos: x.hechos[0]!.respaldos, ...(anio ? { anio } : {}), sensible: false }))] };
+  const esq = { capitulos: [
+    { id: 'c0', tipo: 'prologo', hechos: ['h1'] }, { id: 'c1', tipo: 'acto', anio: '1932', hechos: ['h3'] },
+    { id: 'c2', tipo: 'acto', anio: '2003', hechos: ['h1', 'h5', 'h6', 'h7', 'h8', 'h9'] }, { id: 'c3', tipo: 'contrapunto', hechos: ['h4'] }, { id: 'c4', tipo: 'cierre', hechos: ['h2'] },
+  ] };
+  const r = hechosDeReserva(esq, xx);
+  assert.deepEqual(r.get('c1'), ['h10', 'h11'], 'los de 1934 y 1949, al acto de 1932');
+  assert.deepEqual(r.get('c2'), ['h12', 'h13'], 'los de 2004 y 2005, al de 2003');
+  assert.deepEqual(r.get('c3'), ['h14'], 'el que no tiene año, al que más le falta');
+  assert.deepEqual([r.get('c0'), r.get('c4')], [[], []], 'el prólogo y el cierre no reciben reserva');
+  const todos = [...r.values()].flat();
+  assert.equal(new Set(todos).size, todos.length);
+  const lleno = hechosDeReserva({ capitulos: [{ id: 'c2', tipo: 'acto', anio: '2003', hechos: Array.from({ length: HECHOS_MINIMOS.acto! + 2 }, (_, i) => `h${i}`) }] }, xx);
+  assert.deepEqual(lleno.get('c2'), [], 'un capítulo que ya llega a su mínimo y su holgura no recibe más');
+});
+
+test('SABOTAJE de cero, cada capítulo recibe sus hechos de reserva y cuántos usar como mínimo', async () => {
+  const d = await contexto(ESQUELETO);
+  const x = { ...expediente(), hechos: [...expediente().hechos, { ...expediente().hechos[2]!, id: 'h10', texto: 'El taller se amplió en 1935.', anio: '1935' }] };
+  await escribeGuion(ENCARGO, x, d.ctx);
+  const c1 = d.pedidos.find((p) => p.includes('ESCRIBE EL CAPÍTULO c1 '))!;
+  assert.match(c1, /Hechos de reserva \(ningún otro capítulo los tiene[^\n]*: h3, h10\n/, 'los libres de 1932 y 1935, al acto de 1932');
+  assert.match(c1, /Usa al menos 3 hechos distintos/, 'el mínimo no pasa de los hechos que tiene: h1 previsto + h3 y h10 de reserva');
+});
+
+test('SABOTAJE una frase con una cifra sin respaldo se poda sin llamar al modelo si el largo aguanta', async () => {
+  const mala = (u: string) => (u.includes('ESCRIBE EL CAPÍTULO c1 ') && !u.includes('TU VERSIÓN ANTERIOR') ? [{ texto: 'En 1999 el taller cerró sus puertas para siempre.', hechos: ['h3'] }] : []);
+  const c = await ciclo([null], () => 24, mala);
+  const r = await guionCriticado(ENCARGO, conTension(), c.ctx);
+  assert.deepEqual(r.rondas.map((x) => [x.codigo.map((h) => h.regla), x.aprobado]), [[['cifra-sin-respaldo'], false], [[], true]]);
+  assert.equal(c.pedidos.filter((p) => p.includes('ESCRIBE EL CAPÍTULO')).length, 7, 'ninguna reescritura');
+  assert.ok(!r.guion.frases.some((f) => f.texto.includes('1999')));
+});
+
+test('SABOTAJE si podar deja el guion corto, se repara con el modelo', async () => {
+  const larga = (u: string) => (u.includes('ESCRIBE EL CAPÍTULO c1 ') && !u.includes('TU VERSIÓN ANTERIOR') ? [{ texto: `En 1999 ${'el taller siguió abierto y '.repeat(8)}nadie supo más.`, hechos: ['h3'] }] : []);
+  const c = await ciclo([null], (k) => (k < 7 ? 17 : 24), larga);
+  const r = await guionCriticado(ENCARGO, conTension(), c.ctx);
+  assert.ok(c.pedidos.filter((p) => p.includes('ESCRIBE EL CAPÍTULO')).length > 7, 'hubo reescritura: podar sola no bastaba');
+  assert.deepEqual(r.rondas.map((x) => x.codigo.map((h) => h.regla)), [['cifra-sin-respaldo'], []], 'sin una vuelta de más por podar a un guion corto');
 });

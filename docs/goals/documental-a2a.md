@@ -343,6 +343,15 @@ E4 **FALLA**: con la eficacia contra las tensiones como supuesto (no hay corrida
 24 % de las veces al 50 % de eficacia y el 50 % como cota con eficacia total; p90 del guion 2,29 USD + ~0,6 del resto.
 Las razones entre críticas salen de **un solo par** de críticas seguidas: es una medida, no una ley.
 
-**Lo que más pesa ahora**, según la emulación: el largo (7 de las 12 vueltas de código; la calibración 1,5 dio 1044
-palabras, aún bajo 1104) y la eficacia real contra las tensiones. Podar en código las frases con cifras sin respaldo
-sube la cota de 50 % a 66 %: está emulado, no implementado.
+**El largo, atacado sin gastar** (mismo día). Los 3 guiones de cero más recientes salieron cortos (1014, 879, 1044) y los 4
+anteriores en rango; un capítulo cita casi exactamente los hechos que el esqueleto le prevé (31/31, 36/36, 34/34…), y con
+el prompt actual cada hecho rinde 27,5–30,7 palabras: el rango pide 41–51 hechos y el esqueleto daba 32–36. Arreglo: los
+hechos que el esqueleto no previó se reparten por año entre los actos hasta su mínimo (`HECHOS_MINIMOS`, 7 por acto) más
+`HOLGURA_DE_RESERVA` (1), con un tope total contado por capítulo; el guionista recibe su reserva y cuántos usar como
+mínimo. Y una vuelta de código que solo trae frases con cifras sin respaldo se poda sin llamar al modelo, si el largo
+aguanta. **E5 PASA**: en los 7 esqueletos grabados el guion de cero cae entre 1155 y 1566 palabras, y las constantes del
+código coinciden con lo medido. Las vueltas de código bajan de 71 % a 57 %.
+
+**Proyección con todo**: aprueba el 80 % con eficacia total contra las tensiones (p90 del guion 1,91 USD) y el 39 % al
+50 % (p90 2,66); **E4 sigue en FALLA** con el supuesto central. Lo que queda abierto no se resuelve sin una corrida: la
+eficacia real contra las tensiones y la razón entre críticas, medida sobre un solo par.

@@ -179,11 +179,55 @@ export function palabrasPorCapitulo(esq: Esqueleto, total: number): Map<string, 
  */
 export const CALIBRACION_DE_LARGO = 1.5;
 
+/**
+ * Hechos mínimos por capítulo para llegar al largo. Medido el 2026-11-20 en el caché: un capítulo cita casi los hechos
+ * que tiene previstos (7 guiones de cero: 31/31, 36/36, 34/34…) y escribe más cuantos más cita (156 capítulos: 2 → 111
+ * palabras, 4 → 140, 7 → 171, 9 → 196). Los 3 guiones de cero más recientes citaron 32–36 hechos y salieron cortos (1014,
+ * 879 y 1044); con el prompt actual cada hecho rinde 27,5–30,7 palabras y el rango pide 41–51.
+ */
+export const HECHOS_MINIMOS: Readonly<Record<string, number>> = { prologo: 2, acto: 7, contrapunto: 7, cierre: 5 };
+/**
+ * Hechos de reserva por encima del mínimo de cada capítulo. Emulado el 2026-11-20 sobre los 7 esqueletos grabados (E5 de
+ * `scripts/documental/emula-guion.ts`): con 0, 1 y 2 el guion de cero cae en rango; con 0 el guionista tendría que usar
+ * todo lo que se le da aunque no encaje, y con 1 le sobra uno para elegir y la cota baja sigue en 1154 de 1104.
+ */
+export const HOLGURA_DE_RESERVA = 1;
+/**
+ * Palabras que rinde cada hecho citado con el prompt de capítulo actual: medido en las 2 corridas desde que rige
+ * (2026-11-20: 879 / 32 y 1044 / 34). El reparto no da más hechos de los que caben bajo el máximo con la cota alta.
+ */
+export const PALABRAS_POR_HECHO: readonly [number, number] = [27.5, 30.7];
+
+/**
+ * Los hechos que el esqueleto no previó, repartidos entre los actos y el contrapunto hasta su mínimo más una holgura, y
+ * sin que el total (previstos más reserva) pase de `tope`: cada uno al capítulo de año más cercano que tenga hueco, o, sin
+ * año, al que más le falte. Ninguno va a dos capítulos.
+ */
+export function hechosDeReserva(esq: { capitulos: ReadonlyArray<{ id: string; tipo: string; anio?: string; hechos: readonly string[] }> }, x: Expediente, holgura = HOLGURA_DE_RESERVA, tope = Infinity): Map<string, string[]> {
+  const usados = new Set(esq.capitulos.flatMap((c) => c.hechos));
+  const reserva = new Map(esq.capitulos.map((c) => [c.id, [] as string[]]));
+  const hueco = (c: (typeof esq.capitulos)[number]) => (HECHOS_MINIMOS[c.tipo] ?? 5) + holgura - c.hechos.length - reserva.get(c.id)!.length;
+  const cuerpo = esq.capitulos.filter((c) => c.tipo === 'acto' || c.tipo === 'contrapunto');
+  let total = esq.capitulos.reduce((n, c) => n + c.hechos.length, 0); // por capítulo: un hecho repetido se dice dos veces
+  for (const h of x.hechos.filter((y) => !usados.has(y.id))) {
+    if (total >= tope) break;
+    const libres = cuerpo.filter((c) => hueco(c) > 0);
+    if (!libres.length) break;
+    const anio = Number(h.anio), fechados = libres.filter((c) => Number(c.anio));
+    const destino = anio && fechados.length
+      ? fechados.reduce((a, b) => (Math.abs(Number(b.anio) - anio) < Math.abs(Number(a.anio) - anio) ? b : a))
+      : libres.reduce((a, b) => (hueco(b) > hueco(a) ? b : a));
+    reserva.get(destino.id)!.push(h.id);
+    total++;
+  }
+  return reserva;
+}
+
 const cuentaPalabras = (frases: ReadonlyArray<{ texto: string }>): number => frases.reduce((n, f) => n + f.texto.split(/\s+/).filter(Boolean).length, 0);
 
-async function escribeCapitulo(c: Esqueleto['capitulos'][number], esq: Esqueleto, x: Expediente, palabras: number, ctx: Contexto, previo?: { frases: Guion['frases']; hallazgos: readonly Hallazgo[]; memoria?: readonly Recuerdo[] }): Promise<Array<{ texto: string; hechos: string[] }>> {
+async function escribeCapitulo(c: Esqueleto['capitulos'][number], esq: Esqueleto, x: Expediente, palabras: number, reserva: readonly string[], ctx: Contexto, previo?: { frases: Guion['frases']; hallazgos: readonly Hallazgo[]; memoria?: readonly Recuerdo[] }): Promise<Array<{ texto: string; hechos: string[] }>> {
   const mapa = esq.capitulos.map((k) => `${k.id} (${k.tipo}${k.anio ? `, ${k.anio}` : ''}) ${k.titulo}: ${k.idea}`).join('\n');
-  let usuario = `TÍTULO: ${esq.titulo}\nTESIS: ${esq.tesis}\n\nESQUELETO:\n${mapa}\n\nESCRIBE EL CAPÍTULO ${c.id} «${c.titulo}» (${c.tipo}${c.anio ? `, ${c.anio}` : ''}): ${c.idea}\nLargo: unas ${palabras} palabras (de ${Math.round(palabras * 0.9)} a ${Math.round(palabras * 1.1)}).\nHechos previstos: ${c.hechos.join(', ')}\n\nHECHOS:\n${bloqueDeHechos(x, ctx.tensiones)}`;
+  let usuario = `TÍTULO: ${esq.titulo}\nTESIS: ${esq.tesis}\n\nESQUELETO:\n${mapa}\n\nESCRIBE EL CAPÍTULO ${c.id} «${c.titulo}» (${c.tipo}${c.anio ? `, ${c.anio}` : ''}): ${c.idea}\nLargo: unas ${palabras} palabras (de ${Math.round(palabras * 0.9)} a ${Math.round(palabras * 1.1)}).\nHechos previstos: ${c.hechos.join(', ')}${reserva.length ? `\nHechos de reserva (ningún otro capítulo los tiene; úsalos para llegar al largo, nunca relleno): ${reserva.join(', ')}` : ''}\nUsa al menos ${Math.min(HECHOS_MINIMOS[c.tipo] ?? 5, c.hechos.length + reserva.length)} hechos distintos: con menos, el capítulo sale corto.\n\nHECHOS:\n${bloqueDeHechos(x, ctx.tensiones)}`;
   if (previo) {
     const tiene = cuentaPalabras(previo.frases);
     const falta = tiene < palabras * 0.9 ? `: añade unas ${palabras - tiene} con hechos de la lista que aún no usaste, nunca con relleno` : '';
@@ -219,6 +263,7 @@ export async function escribeGuion(e: Encargo, x: Expediente, ctx: Contexto, pre
     : previo.esqueleto!;
   if (!reescribe && previo?.hallazgos.some((h) => DEL_ESQUELETO.has(h.donde))) esq = await corrigeCabecera(e, x, esq, previo.hallazgos, ctx, previo.memoria);
   const largo = palabrasPorCapitulo(esq, Math.round(e.minutos * 60 * 2.3));
+  const reserva = hechosDeReserva(esq, x, HOLGURA_DE_RESERVA, Math.floor(b / PALABRAS_POR_HECHO[1]));
   const capDe = new Map(previo?.guion.frases.map((f) => [f.id, f.capitulo]) ?? []);
   const conHallazgos = new Set(previo?.hallazgos.map((h) => capDe.get(h.donde) ?? (h.donde === 'guion' ? '*' : h.donde)) ?? []);
   const porCapitulo = new Map<string, Array<{ texto: string; hechos: string[] }>>();
@@ -228,7 +273,7 @@ export async function escribeGuion(e: Encargo, x: Expediente, ctx: Contexto, pre
     const propios = previo?.hallazgos.filter((h) => capDe.get(h.donde) === c.id || h.donde === 'guion') ?? [];
     const corrige = !reescribe && anteriores.length > 0;
     const objetivo = largo.get(c.id) ?? 150;
-    porCapitulo.set(c.id, await escribeCapitulo(c, esq, x, corrige ? objetivo : Math.round(objetivo * CALIBRACION_DE_LARGO), ctx, corrige ? { frases: anteriores, hallazgos: propios, memoria: previo?.memoria } : undefined));
+    porCapitulo.set(c.id, await escribeCapitulo(c, esq, x, corrige ? objetivo : Math.round(objetivo * CALIBRACION_DE_LARGO), reserva.get(c.id) ?? [], ctx, corrige ? { frases: anteriores, hallazgos: propios, memoria: previo?.memoria } : undefined));
   }));
   return { ...armaGuion(esq, porCapitulo), esqueleto: esq };
 }
@@ -242,6 +287,15 @@ async function corrigeCabecera(e: Encargo, x: Expediente, esq: Esqueleto, hallaz
     `Tema del encargo: ${e.tema}\nÁngulo: ${e.angulo ?? 'libre'}\n\nHECHOS:\n${bloqueDeHechos(x, ctx.tensiones)}\n\nLOS CAPÍTULOS YA ESTÁN ESCRITOS Y NO CAMBIAN:\n${capitulos}\n\nTU CABECERA ANTERIOR:\n${anterior}\n\nCORRIGE SOLO titulo, tesis, resumen y miniatura. Devuelve el objeto con esos cuatro campos. HALLAZGOS:\n${propios.map((h) => `- ${h.donde}: ${h.regla} — ${h.detalle}`).join('\n')}${yaSenalado(memoria, (d) => DEL_ESQUELETO.has(d))}`,
     4000, 0.4);
   return { ...esq, titulo: r.titulo || esq.titulo, tesis: r.tesis || esq.tesis, resumen: r.resumen || esq.resumen, miniatura: r.miniatura || esq.miniatura };
+}
+
+/** Quita las frases con hallazgos de código si así el guion queda limpio: quitar una frase no inventa nada. */
+export function podaSiBasta(g: Guion, codigo: readonly Hallazgo[], x: Expediente, minutos: number): Guion | null {
+  const ids = new Set(g.frases.map((f) => f.id));
+  if (!codigo.length || !codigo.every((h) => ids.has(h.donde))) return null;
+  const malas = new Set(codigo.map((h) => h.donde));
+  const podado = { ...g, frases: g.frases.filter((f) => !malas.has(f.id)) };
+  return revisaGuionEnCodigo(reparaGuion(podado, x), x, minutos).length ? null : podado;
 }
 
 export interface RondaDeCritica { readonly ronda: number; readonly codigo: readonly Hallazgo[]; readonly critico: readonly Hallazgo[]; readonly aprobado: boolean }
@@ -282,7 +336,12 @@ export async function guionCriticado(e: Encargo, x: Expediente, ctxBase: Context
     ctx.log(`crítica ronda ${n}: ${codigo.length} hallazgos de código, ${critico.filter((h) => h.bloquea).length} del crítico que bloquean`);
     for (const h of [...codigo, ...critico.filter((z) => z.bloquea)].slice(0, 12)) ctx.log(`   · ${h.regla} (${h.donde}): ${h.detalle.slice(0, 200)}`);
     if (aprobado) return { guion: { titulo: g.titulo, tesis: g.tesis, resumen: g.resumen, miniatura: g.miniatura, acento: g.acento, capitulos: g.capitulos, frases: g.frases }, rondas: historia };
-    if (codigo.length) { if (arreglos >= reparaciones) break; arreglos++; } else if (criticas >= rondas) break;
+    if (codigo.length) {
+      const podado = podaSiBasta(g, codigo, x, e.minutos);
+      if (podado) { ctx.log(`   poda: ${codigo.length} frase(s) con hallazgos de código, sin llamar al modelo`); g = { ...podado, esqueleto: g.esqueleto }; continue; }
+      if (arreglos >= reparaciones) break;
+      arreglos++;
+    } else if (criticas >= rondas) break;
     const bloquean = [...codigo, ...critico.filter((h) => h.bloquea)];
     const capDe = new Map(g.frases.map((f) => [f.id, f.capitulo]));
     g = await escribeGuion(e, x, ctx, { guion: g, hallazgos: bloquean, esqueleto: g.esqueleto, memoria: [...memoria] });
