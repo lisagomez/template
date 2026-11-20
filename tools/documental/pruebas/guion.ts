@@ -5,8 +5,8 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CALIBRACION_DE_LARGO, escribeGuion, palabrasPorCapitulo, type Contexto } from '../dist/node/index.js';
-import type { Encargo, Gasto } from '../dist/index.js';
+import { CALIBRACION_DE_LARGO, escribeGuion, GuionNoAprobado, guionCriticado, palabrasPorCapitulo, type Contexto } from '../dist/node/index.js';
+import { hechosEnTension, type Encargo, type Expediente, type Gasto } from '../dist/index.js';
 import { expediente, guion } from './_datos.ts';
 
 const PROMPTS = join(dirname(fileURLToPath(import.meta.url)), '..', 'prompts');
@@ -75,4 +75,84 @@ test('SABOTAJE de cero se pide el largo calibrado; al corregir, el justo y cuán
   const p0 = corrige.pedidos.find((p) => p.includes('ESCRIBE EL CAPÍTULO c0'))!;
   assert.match(p0, new RegExp(`Largo: unas ${base} palabras`));
   assert.match(p0, new RegExp(`tu versión anterior tiene 9 palabras y este capítulo pide unas ${base}: añade unas ${base - 9}`));
+});
+
+/** El expediente de prueba con un par en tensión (el de Knudstorp, medido en las corridas reales) y uno que no choca. */
+function conTension(): Expediente {
+  const x = expediente();
+  const r = x.hechos[0]!.respaldos;
+  return { ...x, hechos: [...x.hechos,
+    { id: 'h5', texto: 'En 2004 Knudstorp fue el primer director ajeno a la familia.', respaldos: r, anio: '2004', sensible: false },
+    { id: 'h6', texto: 'Knudstorp fue la segunda persona ajena a la familia en liderar la empresa.', respaldos: r, sensible: false },
+    { id: 'h7', texto: 'En 2005 se vendió el 70% de los parques Legoland y la empresa conserva el 30%.', respaldos: r, anio: '2005', sensible: false },
+    { id: 'h8', texto: 'La empresa vendió los cuatro parques Legoland a Merlin.', respaldos: r, sensible: false },
+    { id: 'h9', texto: 'Knudstorp llegó desde McKinsey en 2001.', respaldos: r, anio: '2001', sensible: false },
+  ] };
+}
+
+test('SABOTAJE los hechos en tensión: «primero» frente a «segunda» y «el 70 %» frente a «los cuatro», nada más', () => {
+  const t = hechosEnTension(conTension());
+  assert.deepEqual(t.map((z) => `${z.a}-${z.b}`), ['h5-h6', 'h7-h8']);
+  assert.deepEqual(t[0]!.nombres, ['Knudstorp']);
+  const comun = conTension();
+  const muchos = { ...comun, hechos: comun.hechos.map((h) => ({ ...h, texto: `${h.texto} Knudstorp.` })) };
+  assert.ok(!hechosEnTension(muchos).some((z) => z.nombres.includes('Knudstorp')), 'un nombre que está en casi todo no empareja');
+});
+
+/** Una palabra distinta en cada llamada (solo letras: una cifra sin respaldo tumbaría el código): la caché no repite. */
+const palabraUnica = (k: number): string => `${'abcdefghijklmnopqrstuvwxyz'[k % 26]}${'x'.repeat(Math.floor(k / 26))}`;
+const SIETE = [{ id: 'c0', titulo: 'Prólogo', tipo: 'prologo' }, ...[1, 2, 3, 4].map((i) => ({ id: `c${i}`, titulo: `Acto ${i}`, tipo: 'acto', anio: '1932' })), { id: 'c5', titulo: 'Otra cara', tipo: 'contrapunto' }, { id: 'c6', titulo: 'Cierre', tipo: 'cierre' }];
+
+/** Un ciclo entero con modelo falso: 24 frases por capítulo (pasan el código) y un crítico con guion. */
+async function ciclo(veredictos: Array<string | null>, corto: (k: number) => boolean = () => false): Promise<{ ctx: Contexto; pedidos: string[]; criticas: () => number }> {
+  const pedidos: string[] = [];
+  let capitulos = 0, criticas = 0;
+  const falso = (async (_url: unknown, init?: { body?: unknown }) => {
+    const usuario = (JSON.parse(String(init?.body)) as { messages: Array<{ content: string }> }).messages[1]!.content;
+    pedidos.push(usuario);
+    let contenido: unknown;
+    if (usuario.includes('ESCRIBE EL CAPÍTULO')) {
+      const k = capitulos++, palo = palabraUnica(k);
+      contenido = { frases: Array.from({ length: corto(k) ? 10 : 24 }, () => ({ texto: `El fundador abrió un taller de ${palo} en 1932.`, hechos: ['h3'] })) };
+    } else if (usuario.includes('FRASES:')) {
+      const v = veredictos[Math.min(criticas++, veredictos.length - 1)];
+      contenido = { hallazgos: v ? [{ frase: 'f025', problema: v, bloquea: true }] : [] };
+    } else contenido = { ...ESQUELETO, capitulos: SIETE.map((c) => ({ ...c, idea: 'idea', hechos: ['h3'] })) };
+    return new Response(JSON.stringify({ usage: { cost: 0.001 }, choices: [{ message: { content: JSON.stringify(contenido) } }] }));
+  }) as typeof fetch;
+  const { ctx } = await contexto();
+  return { ctx: { ...ctx, llm: { ...ctx.llm, fetch: falso } }, pedidos, criticas: () => criticas };
+}
+
+test('SABOTAJE el ciclo recuerda lo señalado en rondas anteriores y el guionista ve los hechos en tensión', async () => {
+  const c = await ciclo(['ERROR-UNO inventa una fecha', 'ERROR-DOS inventa una causa', null]);
+  const r = await guionCriticado(ENCARGO, conTension(), c.ctx);
+  assert.equal(r.rondas.length, 3);
+  const reescrituras = c.pedidos.filter((p) => p.includes('ESCRIBE EL CAPÍTULO c1') && p.includes('TU VERSIÓN ANTERIOR'));
+  assert.equal(reescrituras.length, 2);
+  assert.ok(!reescrituras[0]!.includes('YA TE LO SEÑALARON'), 'en la ronda 1 no hay nada anterior');
+  const memoria = reescrituras[1]!.split('YA TE LO SEÑALARON')[1] ?? '';
+  assert.match(memoria, /ronda 1, c1: ERROR-UNO/, 'la segunda reescritura recuerda la ronda 1');
+  assert.ok(!memoria.includes('ERROR-DOS'), 'lo de esta ronda va en sus hallazgos, no en la memoria');
+  const escritura = c.pedidos.filter((p) => !p.includes('FRASES:'));
+  assert.ok(escritura.length > 0 && escritura.every((p) => p.includes('HECHOS EN TENSIÓN') && p.includes('h5 ↔ h6') && p.includes('h7 ↔ h8')));
+  assert.ok(c.pedidos.filter((p) => p.includes('FRASES:')).every((p) => !p.includes('HECHOS EN TENSIÓN')), 'el crítico sigue viendo solo hechos y frases');
+});
+
+test('SABOTAJE un crítico que nunca aprueba frena en la ronda 6, no en la 4', async () => {
+  const c = await ciclo(['siempre hay algo']);
+  await assert.rejects(guionCriticado(ENCARGO, conTension(), c.ctx), (e: unknown) => e instanceof GuionNoAprobado && e.rondas.length === 6);
+  assert.equal(c.criticas(), 6);
+});
+
+test('SABOTAJE una reparación de código no gasta ronda del crítico: 6 críticas aunque haya rondas de código', async () => {
+  const c = await ciclo(['siempre hay algo'], (k) => k < 7);
+  await assert.rejects(guionCriticado(ENCARGO, conTension(), c.ctx), (e: unknown) => e instanceof GuionNoAprobado && e.rondas.length === 7 && e.rondas[0]!.codigo.some((h) => h.regla === 'largo-fuera-de-rango') && /6 rondas del crítico \(7 vueltas/.test(e.message));
+  assert.equal(c.criticas(), 6);
+});
+
+test('SABOTAJE las reparaciones de código tienen tope: se agotan sin llamar al crítico', async () => {
+  const c = await ciclo([null], () => true);
+  await assert.rejects(guionCriticado(ENCARGO, conTension(), c.ctx), (e: unknown) => e instanceof GuionNoAprobado && e.rondas.length === 7);
+  assert.equal(c.criticas(), 0);
 });

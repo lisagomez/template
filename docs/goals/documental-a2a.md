@@ -315,3 +315,34 @@ la aprobación humana por huella (en pruebas) y 31 pruebas con sus sabotajes. La
 pase al crítico con el prompt endurecido, la escaleta con modelo y las imágenes, el Supervisor con modelo, y la
 aprobación de una persona sobre la huella del paquete. Estado del grafo: `documental-a2a-grafo.json` (9 nodos morados,
 7 ámbar, 4 grises).
+
+## Estado al 2026-11-20: el guion no converge todavía; arreglos medidos y emulados
+
+**Dos encargos con saldo** (límite de la llave subido a 22 USD por el laboratorio): `a81f7ec1` (0,76 USD) y `60b86f97`
+(0,88 USD). Los dos fallaron en el guion: «no pasó la crítica en 4 rondas». El crítico hizo su trabajo: frenó una línea
+de ropa inventada, superlativos sin hecho y fechas cambiadas.
+
+**Causas medidas** sobre el caché de 5 corridas (6 críticas reales, 75 hallazgos bloqueantes, 18 rondas):
+1. El guion de cero salía corto (879 y 842 palabras de 1380 pedidas, ≈ 0,63), y un hallazgo en la tesis rehacía el guion entero.
+2. **Hechos en tensión**: el expediente trae pares ciertos en su alcance que, dichos por separado, se contradicen
+   (h053 «el primer CEO ajeno a la familia» ↔ h065 «la segunda persona ajena»; h054 «vendió los cuatro parques» ↔ h025
+   «el 70 %… conserva el 30 %»). El de Knudstorp salió en las 6 críticas; en la última, 7 de 8 bloqueantes tocaban un par.
+3. **Sin memoria entre rondas**: el guionista solo veía la última crítica y volvía a errores ya señalados.
+4. **El código se comía las rondas**: el 71 % de las vueltas se iban en cifras sin respaldo y largo, y el crítico veía
+   menos de 2 versiones de 4.
+
+**Arreglos** (código, sin tocar prompts): largo calibrado y cabecera sin rehacer capítulos (`b825b1d`); `hechosEnTension`
+en el núcleo (en el expediente real detecta exactamente los dos pares, sin falsos positivos en 74 hechos), memoria de
+rondas por capítulo, 6 rondas del crítico y las reparaciones de código aparte con su tope. Suite 39/39; cada pieza tiene
+su contraprueba (romperla tumba al menos una prueba).
+
+**Emulación sin gastar** (`node scripts/documental/emula-guion.ts --margen <USD>`): reproduce el ciclo con el expediente
+y las críticas reales y evalúa en binario. E1 (el detector encuentra el par que el crítico co-citó una y otra vez),
+E2 (cada reescritura lleva tensiones y memoria; el crítico no las ve) y E3 (frena en la sexta crítica) **PASAN**.
+E4 **FALLA**: con la eficacia contra las tensiones como supuesto (no hay corrida con el arreglo), el guion aprueba el
+24 % de las veces al 50 % de eficacia y el 50 % como cota con eficacia total; p90 del guion 2,29 USD + ~0,6 del resto.
+Las razones entre críticas salen de **un solo par** de críticas seguidas: es una medida, no una ley.
+
+**Lo que más pesa ahora**, según la emulación: el largo (7 de las 12 vueltas de código; la calibración 1,5 dio 1044
+palabras, aún bajo 1104) y la eficacia real contra las tensiones. Podar en código las frases con cifras sin respaldo
+sube la cota de 50 % a 66 %: está emulado, no implementado.

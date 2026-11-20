@@ -10,3 +10,4 @@ export * from './gobierno.js';
 export * from './tareas.js';
 export * from './supervisor.js';
 export * from './escaleta-sin-modelo.js';
+export * from './tensiones.js';
