@@ -842,6 +842,21 @@ cambia; `configura:deploy` escribe en `OCR_GPU_PERFIL` cual de los dos toca.
 | Lote con 1 / 4 / 8 / 16 en vuelo | — | 39 / 84 / 105 / 123 pag/min |
 | CER contra la verdad sintetica | — | 0,0007 de media, 0,0040 la peor |
 
+**PaddleOCR-VL 1.5 en la misma GPU** (commit `1e5216083435c7851caad5d691ef55aab81b5949`, mismo corpus: NO
+CONCLUYENTE). Arranca con el perfil sin cambios y sin `--trust-remote-code`, porque el transformers de la imagen
+ya lo trae. Pero **no sirve con la instruccion del extractor**: a «Transcribe todo el texto…» responde con el
+contenido armado como tabla, de 4 a 6 veces mas largo que la pagina. Con su prompt propio («OCR:») si lee:
+
+| PaddleOCR-VL 1.5 | Con la instruccion del extractor | Con «OCR:» |
+|---|---|---|
+| Pagina en caliente, de una en una | 0,94 s | 0,65 s |
+| Lote con 4 en vuelo | 222 pag/min, de texto inservible | 187 pag/min |
+| CER contra la verdad sintetica | 3,83 de media | 0,027 de media, 0,135 la peor (le faltan ~50 caracteres de una factura) |
+
+En esta muestra GLM-OCR gana en precision, y es el unico que funciona con el motor tal como esta. PaddleOCR-VL es
+unas dos veces mas rapido si recibe su prompt. Darselo pide una instruccion por modelo en `motorCompatible`,
+y eso es cambiar un prompt (CDC). La duda de la spec 010 se cierra midiendo las 100 paginas del corpus real.
+
 ```bash
 docker compose --profile ocr up -d                      # sin GPU
 docker compose --profile ocr --profile ocr-gpu up -d    # con GPU (OCR_GPU_MODELO y OCR_GPU_REVISION)
