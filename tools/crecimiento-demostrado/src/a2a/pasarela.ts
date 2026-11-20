@@ -82,7 +82,15 @@ function autoriza(duenos: ReadonlyMap<string, string>, cuerpo: Record<string, un
   return null;
 }
 
-export function creaPasarela(o: OpcionesPasarela) {
+/** Tipo explícito: desde @a2a-js/sdk 1.2.0 `AgentCard` llega por un trozo intermedio y TypeScript no sabe
+ *  nombrarlo al inferir el tipo para el `.d.ts` (TS2742). */
+export interface Pasarela {
+  atiende(request: Request): Promise<Response>;
+  tarjeta: Promise<AgentCard>;
+  trazas: { metodo: string; tenant: string; resultado: string }[];
+}
+
+export function creaPasarela(o: OpcionesPasarela): Pasarela {
   const reloj = o.reloj ?? Date.now;
   const card = tarjeta(o.base);
   const almacen = new AlmacenPorInquilino();
