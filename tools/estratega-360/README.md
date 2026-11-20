@@ -57,4 +57,5 @@ const estrategia = determina(caso, reglasDeConocimiento(conocimiento))
 ```
 
 `npm run prueba` corre las identidades del método, el golden de la fuente, la paridad con el motor del paquete
-(`pruebas/paquete-2026-10-28/`), las invariantes de todo caso del laboratorio y el estratega.
+(`pruebas/paquete-2026-10-28/`), las invariantes de todo caso del laboratorio, el estratega y la guarda del núcleo
+(`pruebas/nucleo.ts`: desde cada entrada de `exports`, el JS y los tipos solo llegan a `zod`).

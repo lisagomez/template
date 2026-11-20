@@ -45,6 +45,6 @@
 - [x] **TAR-18 · Revisión contable independiente** sin discrepancias abiertas.
 - [x] **TAR-19 · PR**: #327 (el prototipo) y #329 (spec firmada y la A de Adquisición), mergeados el 2026-11-19 a
   pedido del laboratorio.
-- [ ] **TAR-20 · Guardas de RNF-4 y RNF-7**: una prueba de que `src/` solo importa `zod`, y una del tiempo de la
-  estrategia. Ceiba tarda 7.6 s contra el tope de 10 s: antes de guardarla, o se acelera la búsqueda o el laboratorio
-  ajusta el tope.
+- [ ] **TAR-20 · Guardas de RNF-4 y RNF-7**. La de RNF-4 ya está (`pruebas/nucleo.ts`, 2026-11-20): lo que carga un
+  consumidor, el JS y los tipos, solo depende de `zod`. Falta la del tiempo de la estrategia: Ceiba tarda 7.6 s contra
+  el tope de 10 s, así que antes de guardarla o se acelera la búsqueda o el laboratorio ajusta el tope.

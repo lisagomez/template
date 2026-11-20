@@ -1,6 +1,6 @@
 # Entorno: qué se puede y qué no desde una sesión aquí
 
-**Al día al:** 2026-11-19
+**Al día al:** 2026-11-20
 
 Hechos de **esta máquina**, no del template (ver [[gobernanza-agentica]], "Dos ámbitos que
 NO se mezclan"). **Medido el 2026-08-27**, comando a comando, tras encontrar que la versión
@@ -51,9 +51,10 @@ Base: Ubuntu 26.04 LTS sobre **WSL2** (kernel `6.6.87.2-microsoft-standard-WSL2`
   **1.27 la rompe** ([[imprenta-de-clis]]).
 - **La imprenta está completa y aquí SÍ se imprime**: `cli-printing-press` **4.31.1** en
   `~/.local/bin`, 9 skills `/printing-press*` en sesión, y `~/printing-press/library` con los
-  **5 CLIs** (`digitalocean`, `hcloud`, `polar`, `supabase`, `telegram-bot`).
-  `npm run audita:imprenta` sale verde sobre 15 servicios, los 5 en grado **parcial** y el
-  `dogfood FAIL` de `polar` reconocido. No hay `.claude/imprenta/indice.json`: el auditor
+  **5 CLIs** (`digitalocean`, `hcloud`, `polar`, `supabase`, `telegram-bot`). Desde el
+  2026-11-20 solo 2 están declarados (`polar`, `supabase`); los otros tres siguen en disco pero
+  retirados del manifiesto. `npm run audita:imprenta` sale verde con esos 2, en grado
+  **parcial** y con el `dogfood FAIL` de `polar` reconocido. No hay `.claude/imprenta/indice.json`: el auditor
   resuelve por librería.
 - **Docker 29.1.3** en `/usr/bin/docker`, daemon responde, **sin sudo**. **`docker compose`
   v5.5.1 SÍ está desde el 2026-09-13**: instalado como plugin de usuario en
