@@ -1,9 +1,16 @@
 # La imprenta de CLIs — tercera palanca de eficiencia
 
-**Al día al:** 2026-08-27
+**Al día al:** 2026-11-20
 
 **Estado (2026-08-25):** medido y cableado. Manifiesto, auditor, medición, skill `cli-audit`
 y reglas inline. Ver `docs/SDD-imprenta-de-clis.md`.
+
+**2026-11-20: tres CLIs retirados del manifiesto.** `hcloud`, `digitalocean` y `telegram-bot`
+pasan a `deprecated`: el laboratorio no los necesita y nada los usaba. Los binarios **se
+conservan** en la librería (decisión del laboratorio), así que hay 5 en disco y 2 declarados
+(`polar`, `supabase`). Una entrada `deprecated` cuenta como declarada y no sale «SIN DECLARAR».
+Volver a usar uno es quitar `deprecated`, y eso es otro CDC. Lo de abajo con fecha anterior
+habla de los cinco: es historia.
 
 ## Lo que hay que recordar
 
