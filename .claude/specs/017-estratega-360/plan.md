@@ -28,7 +28,7 @@
 | RNF-1 · corrida < 50 ms | `pruebas/invariantes.ts`: la más rápida de 15 corridas por caso | Probado |
 | RNF-2 · métricas en la capa semántica | `semantica/corre.mjs`: `mf validate-configs` contra el almacén | Probado |
 | RNF-3 · paridad SQL = motor | `semantica/tests/assert_paridad_equilibrio.sql` y `assert_paridad_cap_table.sql` | Probado |
-| RNF-4 · núcleo sin dependencias del template | Revisado a mano el 2026-11-19: `src/` solo importa `zod` | **Sin guarda** (TAR-20) |
+| RNF-4 · núcleo sin dependencias del template | `pruebas/nucleo.ts`: el grafo de `dist/` desde cada entrada de `exports`, el JS y los `.d.ts`, solo llega a `zod`; con siembras y contraprueba | Probado (2026-11-20) |
 | RNF-5 · paridad con el 0.1.0 | `pruebas/paridad-ceiba.ts`: las seis corridas del paquete | Probado |
 | RNF-6 · caja = suma de movimientos | `pruebas/invariantes.ts` (`saldoConcilia` = 0) y `semantica/tests/assert_saldo_caja.sql` | Probado |
 | RNF-7 · estrategia determinista y < 10 s | El determinismo, en `pruebas/estrategia.ts`. El tiempo no: medido el 2026-11-19 en Node 26, Ceiba 7.6 s, red dental 4.4 s y taller 0.4 s | **Tiempo sin guarda** (TAR-20) |
