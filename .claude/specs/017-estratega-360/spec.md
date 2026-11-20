@@ -1,7 +1,8 @@
 # Spec 017 — Estratega 360: términos equilibrados entre socios, aliados y holding, en marca blanca y en tres relojes
 
 > **Estado: aprobada** por el laboratorio el 2026-11-19, con seis dudas abiertas; la de NOVA se resolvió al firmar (la A
-> es de Adquisición). El plan y las tareas se aprobaron el mismo día (TAR-2).
+> es de Adquisición). El plan y las tareas se aprobaron el mismo día (TAR-2). El 2026-11-20 se resolvió la de los rangos
+> de las palancas, y quedan cinco.
 >
 > El paquete del laboratorio la llamaba «016»; la 016 ya es `plano-landings-agent-first`, así que va como 017. El texto del paquete está en
 > `docs/goals/estratega-360-fuentes/paquete-spec-borrador.md`; esta versión lo conserva (RF-1 a RF-24) y añade la marca
@@ -223,5 +224,9 @@ Ninguno de estos daños se autoriza con la firma de las partes: se diseñan fuer
 - Umbral de beneficiario controlador del CFF y la RMF vigente frente al 25 % de la LFPIORPI: cotejar.
 - Vigencia del umbral de 75 millones de asimilados (LISR art. 94).
 - **Resuelta el 2026-11-19.** NOVA: la A es de **Adquisición** (decisión del laboratorio); el paquete decía «Atención».
-- Rangos de mercado de las palancas (p. ej. regalía de una red de 4 a 10 %, honorario de especialistas de 18 a 40 %): hoy son supuestos del motor; ¿los fija el laboratorio por giro?
+- **Resuelta el 2026-11-20.** Rangos de las palancas (p. ej. regalía de una red de 4 a 10 %, honorario de especialistas de
+  18 a 40 %): los fija el laboratorio en un catálogo versionado que firma, por giro lo que es mercado y para todos los
+  giros lo que es política suya (multiplicadores de la cap table, participación virtual). Un caso los estrecha con su
+  motivo y nunca los ensancha; sin rango en el catálogo vale el supuesto del motor, y la estrategia lo dice. Los números
+  con su fuente siguen pendientes (TAR-11).
 - El cerebro de lenguaje que redacta razones y conduce la entrevista: su clase de routing y su prompt son CDC (C1); propuesta fuera del registro en `docs/goals/estratega-360-propuestas-cdc.md`.

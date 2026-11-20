@@ -48,6 +48,7 @@ const anual = (libroId, inicio) => Array.from({ length: 6 }, (_, i) => 2026 + i)
 const caso = {
   caso: 1, id: 'red-dental', nombre: 'Red dental multiespecialidad (sintética)', ficticio: true, moneda: 'MXN',
   descripcion: 'Red dental SINTÉTICA y sin marca, construida desde las fórmulas de ingreso contratado y de flujo de efectivo: un HQ franquiciante y tres unidades con aseguradoras (tabulador y cápita), privados y ortodoncia con anticipo. Personas ficticias, cifras dummy. Zapopan oct-2026 es un mes registrado con el ejemplo de la fuente.',
+  giro: 'dental',
   semilla: 606, inicio: '2026-10', corte: '2026-10', fin: '2031-12',
   politica: {
     isr: 0.3, ptu: 0.1, isrDividendo: 0.1, reservaPct: 0.05, reservaTopePct: 0.2, payout: 0.6, cajaMinMeses: 2, dpo: 20, inflPrecio: 0.04, inflCostos: 0.045,

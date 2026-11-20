@@ -21,6 +21,7 @@ const figura = { holding: 'sapi', opco: 'sa', vertical: 'unidad_de_negocio' }
 const caso = {
   caso: 1, id: 'ceiba', nombre: 'Grupo Ceiba 360', ficticio: true, moneda: 'MXN',
   descripcion: 'Empresa ficticia con personas ficticias y cifras dummy: un grupo de software por verticales con suscripción, setup, aliados con rev share y conversión a JV. Real (simulado con ruido) hasta septiembre de 2026, plan hasta diciembre de 2031.',
+  giro: 'software-consultoria',
   semilla: S.semilla, inicio: S.inicio, corte: S.corte, fin: S.fin,
   politica: {
     isr: P.isr, ptu: P.ptu, isrDividendo: P.isrDividendo, reservaPct: P.reservaPct, reservaTopePct: P.reservaTopePct,
