@@ -4,11 +4,12 @@
  * aprobar un guion. No llama a ningún modelo: un modelo falso sirve, ronda por ronda, lo que el crítico real dijo.
  * Uso: node scripts/documental/emula-guion.ts [--corridas 20000] [--semilla 20261120] [--resto 0.6] [--margen <USD>]
  */
-import { mkdtemp, readdir, readFile, stat } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hechosEnTension, TopeExcedido, type Encargo, type Expediente, type Tension } from '../../tools/documental/dist/index.js';
+import { hechosEnTension, lapsoEnAnios, lapsosQueNoCuadran, TopeExcedido, type Encargo, type Expediente, type Tension } from '../../tools/documental/dist/index.js';
+import { cargaRevisor } from './estilo.ts';
 import { modeloPara, type ClaseDeTarea } from '../../src/lib/ai/routing.ts';
 import { escribeGuion, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, HOLGURA_DE_RESERVA, PALABRAS_POR_HECHO, type Contexto } from '../../tools/documental/dist/node/index.js';
 
@@ -208,13 +209,15 @@ function azar(semilla: number): () => number {
 function poisson(l: number, r: () => number): number { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r(); } while (p > L); return k - 1; }
 const binomial = (n: number, p: number, r: () => number) => Array.from({ length: n }, () => r() < p).filter(Boolean).length;
 
-interface Escenario { nombre: string; rondas: number; codigoAparte: boolean; eficacia: number; largoYPoda?: boolean; cache?: boolean; podaFinal?: boolean; personaAlFinal?: boolean }
+interface Escenario { nombre: string; rondas: number; codigoAparte: boolean; eficacia: number; largoYPoda?: boolean; cache?: boolean; podaFinal?: boolean; personaAlFinal?: boolean; grafo?: number }
 const REPARACIONES = 6, PODA_FINAL = 3;
 
 /** Cuántos bloqueantes da una pasada del crítico: la primera, de lo medido; las demás, lo que persiste más el piso. */
 function bloqueantes(p: Parametros, e: Escenario, previos: number, r: () => number): number {
-  if (previos < 0) { const b = p.primeras[Math.floor(r() * p.primeras.length)]!; const t = binomial(b, p.tau, r); return b - t + binomial(t, 1 - e.eficacia, r); }
-  return binomial(previos, p.persiste, r) + poisson(p.piso * (1 - p.tau * e.eficacia), r);
+  // Lo que el revisor del grafo atrapa (`e.grafo`, la cobertura medida en E8) se arregla antes de la crítica.
+  const queda = (b: number) => binomial(b, 1 - (e.grafo ?? 0), r);
+  if (previos < 0) { const b = p.primeras[Math.floor(r() * p.primeras.length)]!; const t = binomial(b, p.tau, r); return queda(b - t + binomial(t, 1 - e.eficacia, r)); }
+  return binomial(previos, p.persiste, r) + queda(poisson(p.piso * (1 - p.tau * e.eficacia), r));
 }
 
 /**
@@ -231,7 +234,7 @@ function unaCorrida(p0: Parametros, e: Escenario, r: () => number): { aprobado: 
       if (e.codigoAparte ? arreglos >= REPARACIONES : vuelta >= e.rondas) return { aprobado: false, usd };
       arreglos++; usd += p.codigoUsd; continue;
     }
-    criticas++; usd += p.criticoUsd; trasPoda = false;
+    criticas++; usd += p.criticoUsd + (e.grafo ? p.codigoUsd * 0.5 : 0); trasPoda = false; // lo que marca el grafo: la mitad se poda gratis
     B = bloqueantes(p, e, B, r);
     if (B === 0) return { aprobado: true, usd };
     if (e.personaAlFinal && B <= PODA_FINAL) return { aprobado: true, usd: usd + p.criticoUsd };
@@ -372,6 +375,56 @@ async function e7(c: Corrida): Promise<boolean> {
   return iguales && !!poda && final.startsWith('pide algo nuevo');
 }
 
+/**
+ * E8: el revisor del grafo (reglas de estilo, dominio PROPUESTO) y los lapsos, sobre datos reales. Cobertura: cuántos
+ * bloqueantes del crítico habría atrapado gratis (cota alta sin apoyo de hechos; baja, con todo el expediente de apoyo).
+ * Falsas alarmas: cuántas frases reales de la última corrida marca con sus propios hechos. Deja un guion de muestra para
+ * el CLI (`revisa-guion.ts`).
+ */
+async function e8(corridas: readonly Corrida[], salida: string): Promise<{ ok: boolean; cobertura: number }> {
+  const revisa = cargaRevisor();
+  const criticas = await leeCriticas();
+  let total = 0, alta = 0, baja = 0, lapsos = 0;
+  for (const k of criticas) {
+    const c = corridas.find((o) => o.criticas.includes(k));
+    const todo = c ? c.x.hechos.map((h) => h.texto).join(' ') : '';
+    for (const h of k.bloquean) {
+      total++;
+      const frag = [...h.problema.matchAll(/[«'"‘“]([^»'"’”]{3,200})[»'"’”]/g)].map((m) => m[1]!).join(' ');
+      if (!frag) continue;
+      if (revisa(frag, '')) alta++;
+      if (revisa(frag, todo)) baja++;
+      if (lapsoEnAnios(frag) !== null) lapsos++;
+    }
+  }
+  const ultima = corridas.filter((c) => c.completa && c.criticas.length).sort((a, b) => a.rondas[0]!.cuando.localeCompare(b.rondas[0]!.cuando)).at(-1)!;
+  const t = JSON.parse(await readFile(join(DATOS, 'a2a', 'tareas', `${ultima.id}.json`), 'utf8')) as { creada: string; actualizada: string };
+  const dir = join(DATOS, 'cache-llm');
+  const caps: Array<{ cuando: number; frases: Array<{ texto: string; hechos: string[] }> }> = [];
+  for (const f of (await readdir(dir)).filter((n) => n.startsWith('guion-de-video-') && n.endsWith('.json'))) {
+    const cuando = (await stat(join(dir, f))).mtime.getTime();
+    if (cuando < Date.parse(t.creada) || cuando > Date.parse(t.actualizada) + 5000) continue;
+    try { const o = JSON.parse(/\{[\s\S]*\}/.exec((JSON.parse(await readFile(join(dir, f), 'utf8')) as { texto: string }).texto)![0]) as { frases?: Array<{ texto: string; hechos?: string[] }> }; if (o.frases) caps.push({ cuando, frases: o.frases.map((x) => ({ texto: x.texto, hechos: x.hechos ?? [] })) }); } catch { /* cortada */ }
+  }
+  caps.sort((a, b) => a.cuando - b.cuando);
+  const textoDe = new Map(ultima.x.hechos.map((h) => [h.id, h.texto]));
+  let frases = 0, marcadas = 0, n = 0;
+  for (const [i, cap] of caps.entries()) {
+    const fr = cap.frases.map((x) => ({ id: `f${++n}`, capitulo: `c${i}`, texto: x.texto, hechos: x.hechos }));
+    const malas = new Set([...lapsosQueNoCuadran({ frases: fr }, ultima.x).map((h) => h.donde), ...fr.filter((x) => revisa(x.texto, x.hechos.map((id) => textoDe.get(id) ?? '').join(' '))).map((x) => x.id)]);
+    frases += fr.length; marcadas += malas.size;
+  }
+  const primero = caps.slice(0, 8).flatMap((cap, i) => cap.frases.map((x, j) => ({ id: `f${i}${String(j).padStart(2, '0')}`, capitulo: `c${i}`, texto: x.texto, hechos: x.hechos })));
+  await writeFile(join(salida, 'guion-muestra.json'), JSON.stringify({ titulo: 'Muestra', tesis: 'Muestra.', acento: '#C8402F', capitulos: [...new Set(primero.map((x) => x.capitulo))].map((id) => ({ id, titulo: id, tipo: 'acto' })), frases: primero }, null, 1));
+  await writeFile(join(salida, 'expediente-muestra.json'), JSON.stringify(ultima.x));
+  const cobertura = total ? baja / total : 0, tasa = frases ? marcadas / frases : 1;
+  console.log(`  el dominio propuesto valida y el motor lo carga (${revisa.length === 2 ? 'revisor listo' : '?'})`);
+  console.log(`  cobertura sobre ${total} bloqueantes del crítico: ${pct(baja / total, 1)}–${pct(alta / total, 1)} por estilo, y ${lapsos} citan un lapso (se comprueban con la cuenta)`);
+  console.log(`  falsas alarmas posibles: marca ${marcadas} de ${frases} frases reales de ${ultima.id.slice(0, 8)} (${pct(tasa, 1)}) con sus propios hechos`);
+  console.log(`  guion de muestra para el CLI: ${join(salida, 'guion-muestra.json')}`);
+  return { ok: cobertura >= 0.25 && tasa <= 0.2, cobertura };
+}
+
 const corridas = await leeCorridas();
 const conCritica = corridas.filter((c) => c.criticas.length);
 console.log(`Datos: ${corridas.length} corridas con rondas, ${conCritica.length} con crítico, ${conCritica.reduce((s, c) => s + c.criticas.length, 0)} críticas reales.\n`);
@@ -397,6 +450,10 @@ console.log('E7 · la última corrida se repite gratis desde la caché hasta la 
 const ultima = corridas.filter((c) => c.criticas.length).sort((a, b) => a.rondas[0]!.cuando.localeCompare(b.rondas[0]!.cuando)).at(-1)!;
 const r7 = await e7(ultima);
 console.log(`  ${veredicto(r7)}\n`);
+console.log('E8 · el revisor del grafo atrapa gratis una parte de lo que bloquea el crítico, sin marcar de más');
+const salida = await mkdtemp(join(tmpdir(), 'emula-e8-'));
+const { ok: r8, cobertura } = await e8(corridas, salida);
+console.log(`  ${veredicto(r8)} (cobertura ≥ 25 % y falsas alarmas ≤ 20 %)\n`);
 
 const p = { ...mide(corridas), ahorroCache };
 console.log('Medido en las corridas grabadas:');
@@ -414,6 +471,8 @@ const escenarios: Escenario[] = [
   { nombre: 'implementado con poda final, tensiones al 50 %', ...base, eficacia: 0.5, podaFinal: true },
   { nombre: 'implementado con poda final, tensiones al 100 % (cota)', ...base, eficacia: 1, podaFinal: true },
   { nombre: 'propuesta: una persona resuelve cuando quedan ≤ 3', ...base, eficacia: 0.5, podaFinal: true, personaAlFinal: true },
+  { nombre: '+ revisor del grafo (E8), tensiones al 50 %', ...base, eficacia: 0.5, podaFinal: true, grafo: cobertura },
+  { nombre: '+ revisor del grafo y una persona al final', ...base, eficacia: 0.5, podaFinal: true, personaAlFinal: true, grafo: cobertura },
 ];
 const out = escenarios.map((e) => { const x = proyecta(p, e, N, S); console.log(`  ${e.nombre.padEnd(53)} ${pct(x.aprueba, 1).padStart(6)}   ${x.medio.toFixed(2).padStart(8)}   ${x.p90.toFixed(2).padStart(7)}`); return x; });
 const central = out[2]!;
@@ -421,5 +480,5 @@ const r4 = central.aprueba >= 0.8;
 console.log(`\nE4 · con todo lo implementado y el supuesto central (50 %), el guion aprueba al menos 8 de cada 10 veces\n  ${veredicto(r4)} (${pct(central.aprueba, 1)})`);
 const necesita = central.p90 + resto;
 console.log(`\nPresupuesto: guion p90 ${central.p90.toFixed(2)} + resto de la producción ${resto.toFixed(2)} (estimado del spec, no medido) = ${necesita.toFixed(2)} USD${Number.isFinite(margen) ? ` · margen de la llave ${margen.toFixed(2)}: ${veredicto(margen >= necesita).trim()}` : ''}`);
-console.log(`\n${[r1, r2, r3, r4, r5, r6, r7].filter(Boolean).length}/7 evaluaciones pasan`);
-process.exitCode = r1 && r2 && r3 && r5 && r6 && r7 ? 0 : 1;
+console.log(`\n${[r1, r2, r3, r4, r5, r6, r7, r8].filter(Boolean).length}/8 evaluaciones pasan`);
+process.exitCode = r1 && r2 && r3 && r5 && r6 && r8 ? 0 : 1;

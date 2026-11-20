@@ -14,6 +14,8 @@ import { cargaMotorDeVoz, comparaConGuion, recortaSilencio } from '../../tools/p
 import { TopeExcedido, type Encargo, type Gasto } from '../../tools/documental/dist/index.js'
 import { carpetaDeTrabajo, comparaNarracion, creaAlmacen, expedienteReusable, leeJsonSiExiste, produce, reabreDesde, type Contexto, type Modelos } from '../../tools/documental/dist/node/index.js'
 
+import { cargaRevisor } from './estilo.ts'
+
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const id = process.argv[2] ?? ''
 const almacen = creaAlmacen(join(carpetaDeTrabajo(), 'a2a'))
@@ -58,6 +60,8 @@ async function contexto(e: Encargo, carpeta: string, notas?: string): Promise<Co
   const clases = new Set<string>(['investigacion-de-hechos', 'guion-de-video', 'critica-de-guion', 'escaleta-de-documental', 'revision-de-imagen', 'supervision-de-documental'])
   return {
     modelos: await modelos(), prompts: join(RAIZ, 'tools/documental/prompts'), notas,
+    // Las reglas de estilo del grafo son una propuesta sin firmar: en producción, solo cuando se piden para medir.
+    ...(process.env.DOCUMENTAL_ESTILO === 'propuesta' ? { estilo: cargaRevisor() } : {}),
     log: (s) => { void appendFile(join(carpeta, 'bitacora.log'), `${new Date().toISOString()} ${s}\n`) },
     llm: {
       llave: llave(), cache: join(carpetaDeTrabajo(), 'cache-llm'), topeUsd: e.topeUsd, gastos,

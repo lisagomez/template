@@ -324,3 +324,15 @@ test('SABOTAJE al podar, se va también la frase que se apoya en la quitada (en 
   assert.deepEqual([...frasesQueSeQuitan(g, new Set(['f1']))], ['f1', 'f2', 'f3'], 'hasta 2 detrás');
   assert.deepEqual([...frasesQueSeQuitan(g, new Set(['f5']))], ['f5'], 'otro capítulo no cuenta');
 });
+
+test('SABOTAJE lo que bloquea el estilo se resuelve antes de pagarle al crítico', async () => {
+  const sinEstilo = await ciclo([null], () => 24, (u) => (u.includes('ESCRIBE EL CAPÍTULO c1 ') && !u.includes('TU VERSIÓN ANTERIOR') ? [{ texto: 'Fue el peor año de la historia en 1932.', hechos: ['h3'] }] : []));
+  await guionCriticado(ENCARGO, conTension(), sinEstilo.ctx);
+  const criticadoSin = sinEstilo.pedidos.filter((p) => p.includes('FRASES:'))[0]!;
+  assert.ok(criticadoSin.includes('el peor año'), 'sin revisor, la frase llega al crítico');
+  const conEstilo = await ciclo([null], () => 24, (u) => (u.includes('ESCRIBE EL CAPÍTULO c1 ') && !u.includes('TU VERSIÓN ANTERIOR') ? [{ texto: 'Fue el peor año de la historia en 1932.', hechos: ['h3'] }] : []));
+  const revisor = (t: string, a: string) => (/peor/.test(t) && !/peor/.test(a) ? { regla: 'Superlativo', palabras: ['peor'] } : null);
+  const r = await guionCriticado(ENCARGO, conTension(), { ...conEstilo.ctx, estilo: revisor });
+  assert.ok(conEstilo.pedidos.filter((p) => p.includes('FRASES:')).every((p) => !p.includes('el peor año')), 'con revisor, el crítico ya no la ve');
+  assert.deepEqual(r.rondas[0]!.codigo.map((h) => h.regla), ['estilo-sin-respaldo']);
+});

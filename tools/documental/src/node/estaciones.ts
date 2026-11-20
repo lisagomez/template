@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { cifrasDe } from '../cifras.js';
 import { verificaEscaleta } from '../escaleta.js';
 import { dominioRaiz, porcentajeIncoherente, reparaGuion, verificaEstructura, verificaExpediente, verificaGuion, verificaTextosLibres } from '../hechos.js';
+import { lapsosQueNoCuadran, revisaEstilo, type RevisorDeEstilo } from '../estilo.js';
 import { hechosEnTension, type Tension } from '../tensiones.js';
 import type { Encargo, Escaleta, Expediente, Fuente, Guion, Hallazgo, Hecho } from '../tipos.js';
 import { jsonDe, pide, type ConfigLlm, type Precio } from './llm.js';
@@ -28,6 +29,8 @@ export interface Contexto {
   readonly notas?: string;
   /** Hechos que dichos por separado se contradicen: el guionista los ve junto a los hechos (`hechosEnTension`). */
   readonly tensiones?: readonly Tension[];
+  /** Motor de reglas de estilo que inyecta el proyecto: lo que bloquea se arregla antes de pagarle al crítico. */
+  readonly estilo?: RevisorDeEstilo;
 }
 
 /** Un hallazgo bloqueante de una ronda anterior, ya con su capítulo (los ids de frase cambian en cada ronda). */
@@ -159,7 +162,7 @@ export function palabrasObjetivo(minutos: number): [number, number] {
 
 /** Hallazgos de código del guion: hechos, cifras, atribución y estructura. */
 export function revisaGuionEnCodigo(g: Guion, x: Expediente, minutos: number): Hallazgo[] {
-  return [...verificaGuion(g, x), ...verificaTextosLibres(g, x), ...verificaEstructura(g, palabrasObjetivo(minutos))];
+  return [...verificaGuion(g, x), ...verificaTextosLibres(g, x), ...verificaEstructura(g, palabrasObjetivo(minutos)), ...lapsosQueNoCuadran(g, x)];
 }
 
 interface Esqueleto extends Omit<Guion, 'frases' | 'capitulos'> { capitulos: Array<Guion['capitulos'][number] & { idea: string; hechos: string[] }> }
@@ -374,7 +377,7 @@ export async function guionCriticado(e: Encargo, x0: Expediente, ctxBase: Contex
   let criticas = 0, arreglos = 0, extra = 0;
   for (let n = 1; ; n++) {
     g = { ...reparaGuion(g, x), esqueleto: g.esqueleto };
-    const codigo = revisaGuionEnCodigo(g, x, e.minutos);
+    const codigo = [...revisaGuionEnCodigo(g, x, e.minutos), ...(ctx.estilo ? revisaEstilo(g, x, ctx.estilo) : [])];
     let critico: Hallazgo[] = [];
     if (!codigo.length) { criticas++; critico = await critica(g, x, ctx); }
     const aprobado = codigo.length === 0 && !critico.some((h) => h.bloquea);

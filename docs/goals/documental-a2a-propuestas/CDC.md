@@ -18,7 +18,14 @@
     y cuántos usar como mínimo; y su mensaje va con los hechos y el esqueleto primero, marcados para la caché del
     proveedor (`cache_control`), y lo propio del capítulo al final. El crítico no cambia de vara (no ve las tensiones) y
     gana tope de salida (`MAX_TOKENS_CRITICA` 12000) sin recortarle el razonamiento. Medido y emulado en
-    `scripts/documental/emula-guion.ts` (E1–E6) y en el «Estado al 2026-11-20» del goal.
+    `scripts/documental/emula-guion.ts` (E1–E8) y en el «Estado al 2026-11-20» del goal.
+  - **Añadido el 2026-11-20 (reglas del grafo)**: un dominio nuevo, `mx-guion-documental`, PROPUESTO y sin firmar en
+    `docs/goals/documental-a2a-propuestas/dominio-guion-documental.json` (4 categorías: superlativo, dramatización,
+    generalización, causa o intención). El motor de `tools/grafo-conocimiento` juzga lo que cada frase agrega a sus
+    hechos y bloquea antes del crítico; los lapsos de tiempo se comprueban en código. El estudio lo usa solo con
+    `DOCUMENTAL_ESTILO=propuesta` hasta que el laboratorio lo firme y se siembre en `tools/conocimiento` (dominio +
+    versión + CAMBIOS + `npm run registra`). CLI: `scripts/documental/revisa-guion.ts`. Medido (E8): atrapa el 29 % de
+    129 bloqueantes reales y marca el 11 % de 391 frases reales.
 - **Por qué**: el laboratorio pidió un generador de documentales por A2A con la calidad del género de la referencia
   (goal `docs/goals/documental-a2a.md`), local primero y en español de 8 a 12 minutos.
 - **Evidencia**: la del goal (suite de la herramienta con sus sabotajes, `prueba:a2a` con el caso del estudio, el primer

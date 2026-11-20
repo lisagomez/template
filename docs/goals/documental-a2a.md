@@ -406,3 +406,14 @@ arreglado. Con todo lo implementado, el guion aprueba el **4–6 %** (E4 FALLA);
 bloqueantes bajaban hasta cero y era optimista. La propuesta «una persona resuelve cuando quedan ≤ 3» (no implementada)
 aprueba el 77 % con ~1,51 USD de media. E7 avisa que relanzar ya no es gratis: quitar h067 cambia lo que lee el guionista
 desde la primera llamada. **Cambiar la regla con la que el crítico aprueba es decisión del laboratorio (CDC).**
+
+**El grafo y el CLI** (sin gastar). Las reglas de estilo pasan a un dominio del grafo de conocimiento, `mx-guion-documental`,
+PROPUESTO y sin firmar: superlativos, dramatización, generalizaciones y causas atribuidas. El motor de
+`tools/grafo-conocimiento` juzga lo que cada frase agrega a sus hechos (las palabras clave que también dice un hecho
+citado se tapan antes), y los lapsos («quince años después», «dos años antes, en 1960») se comprueban con la cuenta, con
+dirección. Todo corre antes del crítico, que es lo que se paga. El estudio lo enciende solo con
+`DOCUMENTAL_ESTILO=propuesta` hasta la firma. CLI: `node scripts/documental/revisa-guion.ts <guion> <expediente>`, sin
+red ni costo. **E8 PASA**: atrapa el 29 % de los 129 bloqueantes reales y marca el 11 % de 391 frases reales. Proyección:
+con el revisor, el guion aprueba el 17 %; con el revisor y una persona que resuelve cuando quedan ≤ 3, el 95 %, con 1,29
+USD de media. Suite 58/58; las contrapruebas encontraron dos errores reales (lapsos sin dirección; lapsos fuera del camino
+del ciclo).
