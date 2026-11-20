@@ -187,21 +187,24 @@ export const CALIBRACION_DE_LARGO = 1.5;
  */
 export const HECHOS_MINIMOS: Readonly<Record<string, number>> = { prologo: 2, acto: 7, contrapunto: 7, cierre: 5 };
 /**
- * Hechos de reserva por encima del mínimo de cada capítulo. Emulado el 2026-11-20 sobre los 7 esqueletos grabados (E5 de
- * `scripts/documental/emula-guion.ts`): con 0, 1 y 2 el guion de cero cae en rango; con 0 el guionista tendría que usar
- * todo lo que se le da aunque no encaje, y con 1 le sobra uno para elegir y la cota baja sigue en 1154 de 1104.
+ * Hechos de reserva por encima del mínimo de cada capítulo. La elige E5 de `scripts/documental/emula-guion.ts` sobre los
+ * esqueletos grabados: con las 3 corridas del prompt actual (2026-11-20) solo 0 deja la cota baja en rango (1205 de 1104);
+ * con 1, una corrida real rindió 26,2 palabras por hecho y la cota baja cae a 1100.
  */
-export const HOLGURA_DE_RESERVA = 1;
+export const HOLGURA_DE_RESERVA = 0;
 /**
- * Palabras que rinde cada hecho citado con el prompt de capítulo actual: medido en las 2 corridas desde que rige
- * (2026-11-20: 879 / 32 y 1044 / 34). El reparto no da más hechos de los que caben bajo el máximo con la cota alta.
+ * Palabras que rinde cada hecho citado con el prompt de capítulo actual: medido en las 3 corridas desde que rige
+ * (2026-11-20: 879 / 32, 1044 / 34 y 1207 / 46). El reparto no da más hechos de los que caben bajo el máximo con la cota
+ * alta. E5 avisa cuando una corrida nueva sale de este rango: entonces se vuelve a medir.
  */
-export const PALABRAS_POR_HECHO: readonly [number, number] = [27.5, 30.7];
+export const PALABRAS_POR_HECHO: readonly [number, number] = [26.2, 30.7];
 
 /**
  * Los hechos que el esqueleto no previó, repartidos entre los actos y el contrapunto hasta su mínimo más una holgura, y
- * sin que el total (previstos más reserva) pase de `tope`: cada uno al capítulo de año más cercano que tenga hueco, o, sin
- * año, al que más le falte. Ninguno va a dos capítulos.
+ * sin que el total (previstos más reserva) pase de `tope`. Un hecho con año va al acto con hueco de año más cercano; sin
+ * año, al que más le falte. Ninguno va a dos capítulos. Emulado el 2026-11-20 (E5): no mandar un hecho a un acto lejano
+ * (más de 15 años, o a ninguno si el suyo está lleno) baja la cota a 1022–1100 palabras, fuera de rango; por eso va al
+ * más cercano con hueco y el guionista lo recibe fechado, para decirlo como salto («años después, en 2005…»).
  */
 export function hechosDeReserva(esq: { capitulos: ReadonlyArray<{ id: string; tipo: string; anio?: string; hechos: readonly string[] }> }, x: Expediente, holgura = HOLGURA_DE_RESERVA, tope = Infinity): Map<string, string[]> {
   const usados = new Set(esq.capitulos.flatMap((c) => c.hechos));
@@ -227,7 +230,7 @@ const cuentaPalabras = (frases: ReadonlyArray<{ texto: string }>): number => fra
 
 async function escribeCapitulo(c: Esqueleto['capitulos'][number], esq: Esqueleto, x: Expediente, palabras: number, reserva: readonly string[], ctx: Contexto, previo?: { frases: Guion['frases']; hallazgos: readonly Hallazgo[]; memoria?: readonly Recuerdo[] }): Promise<Array<{ texto: string; hechos: string[] }>> {
   const mapa = esq.capitulos.map((k) => `${k.id} (${k.tipo}${k.anio ? `, ${k.anio}` : ''}) ${k.titulo}: ${k.idea}`).join('\n');
-  let usuario = `TÍTULO: ${esq.titulo}\nTESIS: ${esq.tesis}\n\nESQUELETO:\n${mapa}\n\nESCRIBE EL CAPÍTULO ${c.id} «${c.titulo}» (${c.tipo}${c.anio ? `, ${c.anio}` : ''}): ${c.idea}\nLargo: unas ${palabras} palabras (de ${Math.round(palabras * 0.9)} a ${Math.round(palabras * 1.1)}).\nHechos previstos: ${c.hechos.join(', ')}${reserva.length ? `\nHechos de reserva (ningún otro capítulo los tiene; úsalos para llegar al largo, nunca relleno): ${reserva.join(', ')}` : ''}\nUsa al menos ${Math.min(HECHOS_MINIMOS[c.tipo] ?? 5, c.hechos.length + reserva.length)} hechos distintos: con menos, el capítulo sale corto.\n\nHECHOS:\n${bloqueDeHechos(x, ctx.tensiones)}`;
+  let usuario = `TÍTULO: ${esq.titulo}\nTESIS: ${esq.tesis}\n\nESQUELETO:\n${mapa}\n\nESCRIBE EL CAPÍTULO ${c.id} «${c.titulo}» (${c.tipo}${c.anio ? `, ${c.anio}` : ''}): ${c.idea}\nLargo: unas ${palabras} palabras (de ${Math.round(palabras * 0.9)} a ${Math.round(palabras * 1.1)}).\nHechos previstos: ${c.hechos.join(', ')}${reserva.length ? `\nHechos de reserva (ningún otro capítulo los tiene; úsalos para llegar al largo, nunca relleno; si su año no es el del capítulo, dilo como salto con su fecha): ${reserva.map((id) => { const a = x.hechos.find((h) => h.id === id)?.anio; return a ? `${id} (${a})` : id; }).join(', ')}` : ''}\nUsa al menos ${Math.min(HECHOS_MINIMOS[c.tipo] ?? 5, c.hechos.length + reserva.length)} hechos distintos: con menos, el capítulo sale corto.\n\nHECHOS:\n${bloqueDeHechos(x, ctx.tensiones)}`;
   if (previo) {
     const tiene = cuentaPalabras(previo.frases);
     const falta = tiene < palabras * 0.9 ? `: añade unas ${palabras - tiene} con hechos de la lista que aún no usaste, nunca con relleno` : '';
@@ -350,12 +353,19 @@ export async function guionCriticado(e: Encargo, x: Expediente, ctxBase: Context
   throw new GuionNoAprobado(historia, { titulo: g.titulo, tesis: g.tesis, resumen: g.resumen, miniatura: g.miniatura, acento: g.acento, capitulos: g.capitulos, frases: g.frases });
 }
 
+/**
+ * Tope de salida del crítico. Medido el 2026-11-20: el modelo piensa más de lo que pide `razonamiento` y sus salidas
+ * fueron de 6497, 6543, 7040, 7741 y 8000 tokens, esta última cortada con el tope de entonces (8000), lo que tumbó una
+ * corrida. Se le da espacio en vez de recortarle el razonamiento: el crítico decide sobre terceros y no se abarata (C8).
+ */
+export const MAX_TOKENS_CRITICA = 12000;
+
 export async function critica(g: Guion, x: Expediente, ctx: Contexto): Promise<Hallazgo[]> {
   const usados = new Set(g.frases.flatMap((f) => f.hechos));
   const hechos = x.hechos.filter((h) => usados.has(h.id)).map((h) => `${h.id}${h.sensible ? ' [SENSIBLE]' : ''}: ${h.texto}`).join('\n');
   const frases = [`titulo [todos]: ${g.titulo}`, `tesis [todos]: ${g.tesis}`, `resumen [todos]: ${g.resumen ?? ''}`, ...g.frases.map((f) => `${f.id} [${f.hechos.join(',')}]: ${f.texto}`)].join('\n');
   const r = await llama<{ hallazgos: Array<{ frase: string; problema: string; sugerencia?: string; bloquea: boolean }> }>(
-    ctx, ctx.modelos.critica, await prompt(ctx, 'critica'), `TÍTULO: ${g.titulo}\n\nHECHOS:\n${hechos}\n\nFRASES:\n${frases}`, 8000, 0.2, 2500);
+    ctx, ctx.modelos.critica, await prompt(ctx, 'critica'), `TÍTULO: ${g.titulo}\n\nHECHOS:\n${hechos}\n\nFRASES:\n${frases}`, MAX_TOKENS_CRITICA, 0.2, 2500);
   return (r.hallazgos ?? []).map((h) => ({ regla: 'critico', donde: h.frase, detalle: `${h.problema}${h.sugerencia ? ` → ${h.sugerencia}` : ''}`, bloquea: Boolean(h.bloquea) }));
 }
 

@@ -355,3 +355,14 @@ código coinciden con lo medido. Las vueltas de código bajan de 71 % a 57 %.
 **Proyección con todo**: aprueba el 80 % con eficacia total contra las tensiones (p90 del guion 1,91 USD) y el 39 % al
 50 % (p90 2,66); **E4 sigue en FALLA** con el supuesto central. Lo que queda abierto no se resuelve sin una corrida: la
 eficacia real contra las tensiones y la razón entre críticas, medida sobre un solo par.
+
+**Corrida de medición `9fed2702`** (tope 1,2 USD, gastó 0,77). Lo que se midió en real: el guion de cero salió en rango a
+la primera (46 hechos, 1207 palabras), la vuelta de código se resolvió podando una frase sin llamar al modelo, y el
+crítico llegó en la ronda 2 con 10 bloqueantes (la primera crítica más baja de las 6 corridas; 2 tocan un par en
+tensión, 8 son invenciones sueltas, «ropa» por tercera corrida). Falló en la segunda crítica: **su respuesta se cortó en
+8000 tokens**. El crítico piensa más de lo que pide `razonamiento` (salidas medidas: 6497, 6543, 7040, 7741 y 8000); el
+tope pasa a `MAX_TOKENS_CRITICA` = 12000, sin recortarle el razonamiento (C8). La corrida movió lo medido: 26,2 palabras
+por hecho, por debajo de lo que tenía el código; E5 lo avisó y con eso `PALABRAS_POR_HECHO` = 26,2–30,7 y
+`HOLGURA_DE_RESERVA` = 0 (con 1 la cota baja caía a 1100). No mandar hechos a actos lejanos se probó y baja la cota a
+1022–1100: la reserva va al acto más cercano con hueco y el guionista la recibe fechada. Margen de la llave tras la
+corrida: ~0,76 USD.

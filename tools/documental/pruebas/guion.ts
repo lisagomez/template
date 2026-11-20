@@ -167,8 +167,8 @@ test('SABOTAJE los hechos que el esqueleto no previó van, por año, al acto má
     { id: 'c2', tipo: 'acto', anio: '2003', hechos: ['h1', 'h5', 'h6', 'h7', 'h8', 'h9'] }, { id: 'c3', tipo: 'contrapunto', hechos: ['h4'] }, { id: 'c4', tipo: 'cierre', hechos: ['h2'] },
   ] };
   const r = hechosDeReserva(esq, xx);
-  assert.deepEqual(r.get('c1'), ['h10', 'h11'], 'los de 1934 y 1949, al acto de 1932');
-  assert.deepEqual(r.get('c2'), ['h12', 'h13'], 'los de 2004 y 2005, al de 2003');
+  assert.deepEqual(r.get('c2'), ['h12'], 'el de 2004, al de 2003, que con él llega a su mínimo');
+  assert.deepEqual(r.get('c1'), ['h10', 'h11', 'h13'], 'los de 1934 y 1949 al de 1932; y el de 2005, con el de 2003 lleno, al más cercano con hueco');
   assert.deepEqual(r.get('c3'), ['h14'], 'el que no tiene año, al que más le falta');
   assert.deepEqual([r.get('c0'), r.get('c4')], [[], []], 'el prólogo y el cierre no reciben reserva');
   const todos = [...r.values()].flat();
@@ -182,7 +182,7 @@ test('SABOTAJE de cero, cada capítulo recibe sus hechos de reserva y cuántos u
   const x = { ...expediente(), hechos: [...expediente().hechos, { ...expediente().hechos[2]!, id: 'h10', texto: 'El taller se amplió en 1935.', anio: '1935' }] };
   await escribeGuion(ENCARGO, x, d.ctx);
   const c1 = d.pedidos.find((p) => p.includes('ESCRIBE EL CAPÍTULO c1 '))!;
-  assert.match(c1, /Hechos de reserva \(ningún otro capítulo los tiene[^\n]*: h3, h10\n/, 'los libres de 1932 y 1935, al acto de 1932');
+  assert.match(c1, /Hechos de reserva \(ningún otro capítulo los tiene[^\n]*dilo como salto con su fecha\): h3 \(1932\), h10 \(1935\)\n/, 'los libres de 1932 y 1935, al acto de 1932, fechados');
   assert.match(c1, /Usa al menos 3 hechos distintos/, 'el mínimo no pasa de los hechos que tiene: h1 previsto + h3 y h10 de reserva');
 });
 
@@ -201,4 +201,18 @@ test('SABOTAJE si podar deja el guion corto, se repara con el modelo', async () 
   const r = await guionCriticado(ENCARGO, conTension(), c.ctx);
   assert.ok(c.pedidos.filter((p) => p.includes('ESCRIBE EL CAPÍTULO')).length > 7, 'hubo reescritura: podar sola no bastaba');
   assert.deepEqual(r.rondas.map((x) => x.codigo.map((h) => h.regla)), [['cifra-sin-respaldo'], []], 'sin una vuelta de más por podar a un guion corto');
+});
+
+test('SABOTAJE el crítico tiene sitio para pensar: su tope pasa con holgura la mayor salida medida (7741 tokens)', async () => {
+  const c = await ciclo([null]);
+  const topes: number[] = [];
+  const fetchOriginal = c.ctx.llm.fetch!;
+  const ctx = { ...c.ctx, llm: { ...c.ctx.llm, fetch: (async (u: unknown, init?: { body?: unknown }) => {
+    const b = JSON.parse(String(init?.body)) as { max_tokens: number; messages: Array<{ content: string }> };
+    if (b.messages[1]!.content.includes('FRASES:')) topes.push(b.max_tokens);
+    return fetchOriginal(u as string, init as RequestInit);
+  }) as typeof fetch } };
+  await guionCriticado(ENCARGO, conTension(), ctx);
+  assert.equal(topes.length, 1);
+  assert.ok(topes[0]! >= 7741 * 1.5, `tope del crítico ${topes[0]}: con 8000 una corrida real se cortó`);
 });
