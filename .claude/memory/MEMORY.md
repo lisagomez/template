@@ -24,7 +24,7 @@
 - [El ERP vive en erp/](project/erp-en-el-monorepo.md) — excepción a `tools/`; marca blanca y `erp_lector`.
 - [Hermes local](project/hermes-local-y-hermes-update.md) — el de ESTA máquina no es el de producción.
 - [Imprenta de CLIs](project/imprenta-de-clis.md) — los MCP cuestan 20363 tok/sesión (medido).
-- [Extractor documental](project/extractor-documental.md) — spec 010; A2A sin publicar; falta corpus real y GPU.
+- [Extractor documental](project/extractor-documental.md) — spec 010; A2A sin publicar; falta corpus real; cola en GPU AMD medida (`ocr-gpu-rocm`).
 - [Trayectorias](project/trayectorias.md) — spec 011; una tanda ~20 USD; errores = total ÷ total.
 - [Soporte SAP](project/soporte-sap-y-concepto-producto.md) — en main; B-3 abierta; [vista del experto](project/soporte-sap-vista-experto.md): despliegue.
 - [Turno 25](project/turno25-marca-y-banco.md) — marca única y banco de motores; abierto: marca v1.1.

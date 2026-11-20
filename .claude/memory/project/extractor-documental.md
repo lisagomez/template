@@ -1,6 +1,6 @@
 # Extractor documental — en qué quedamos (2026-09-14)
 
-**Al día al:** 2026-09-27
+**Al día al:** 2026-11-20
 
 **Estado**: la spec 010 («el extractor en la infraestructura del cliente») está construida y
 mezclada en `main` por el PR #98 (merge `0281772`, 2026-09-13). Cierra el hilo que empezó en la
@@ -49,8 +49,10 @@ lisagomez vía `AskUserQuestion` en plan mode: cerrar la brecha real, sin cotejo
   (`motores-locales/tesseract.py`) lanzado por `proceso-local`.
 - **Hermes consume por un puente MCP→A2A** (`servicio/mcp-para-hermes.mjs`): Hermes no habla A2A
   nativo. Hermes no tiene ninguna llave del extractor.
-- **La GPU es un servicio del VPS**: perfil `ocr-gpu` (vLLM) con reserva de dispositivo, y
-  `configura:deploy` la mide. Sin GPU, el perfil no se levanta y no es error.
+- **La GPU es un servicio del VPS**: perfil `ocr-gpu` (vLLM, NVIDIA) con reserva de dispositivo, y
+  `configura:deploy` la mide. Sin GPU, el perfil no se levanta y no es error. Para una AMD bajo
+  WSL2 está `ocr-gpu-rocm` (CDC del 2026-11-20, PR #335). Los pesos van fijados por commit en
+  `OCR_GPU_REVISION`, y sin él `configura:deploy` no deja desplegar.
 
 ## Gates humanos ABIERTOS (nadie los cierra por su cuenta)
 
@@ -64,12 +66,20 @@ lisagomez vía `AskUserQuestion` en plan mode: cerrar la brecha real, sin cotejo
 
 - **Corpus real del cliente, ≥100 páginas, fuera del repo**: todas las cifras de la 010 son de
   33 páginas sintéticas y van marcadas NO CONCLUYENTES.
-- **Una máquina con GPU** para arrancar `ocr-gpu` y medir la cola: declarado no medido.
+- **La cola en GPU, medida con 6 escaneos (NO CONCLUYENTE)**, en la RX 9070 XT de esta máquina,
+  el 2026-11-20:
+  - GLM-OCR: 1,4 s por página, 84 pág/min con 4 en vuelo y CER 0,0007.
+  - PaddleOCR-VL 1.5: con la instrucción del motor devuelve tablas (CER 3,83). Con «OCR:» lee a
+    0,65 s y CER 0,027, pero darle ese prompt es un CDC.
+  - Detalle en el README del extractor. GLM-OCR contra PaddleOCR-VL se decide con el corpus real.
+  - NVIDIA y AMD en Linux nativo: sin medir.
 - Spec 005: quedan TAR-14 (control negativo del contrato) y TAR-16 (autocrítica).
 
 ## Siguiente paso natural
 
 Cuando el laboratorio aporte el corpus real: `cd tools/extractor-documental && node medicion/servicio.mjs
---via http://<ocr>:8080 --en-vuelo 4` sobre él, y recién entonces decidir si la cola merece GPU.
+--via http://<ocr>:8080 --en-vuelo 4` sobre él, con `--profile ocr --profile ocr-gpu-rocm`. Si
+`ocr` no publica puertos, se corre desde un contenedor `node` dentro de la red `<proyecto>_interna`.
+Recién entonces se decide qué modelo entra en la cola.
 Hermes con modelo local exige `model.context_length` y `model.ollama_num_ctx` a 65536
 (`hermes/config.extractor.yaml`).

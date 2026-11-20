@@ -99,12 +99,22 @@ Decisión del laboratorio: distro aparte, y root en ella con `wsl.exe -d ubuntu-
   wsl.exe -d ubuntu-gpu -u root` funciona sin binfmt, y desde ahí se escribe
   `:WSLInterop:M::MZ::/init:PF` en `/proc/sys/fs/binfmt_misc/register` (y el `python3.14` de la
   principal, si se perdió).
-- **Sin probar**: sin systemd no hay Docker en `ubuntu-gpu`, así que los contenedores ROCm
-  (`--device /dev/dxg` y los montajes de librocdxg) no se han ensayado; tampoco vLLM.
-- **Para el repo**: `ocr-gpu` pinea `vllm/vllm-openai:v0.11.0` con `driver: nvidia`, y
-  `configura:deploy` solo mira `nvidia-smi`. Usar esta tarjeta exige otra imagen de vLLM, y eso
-  es un CDC. vLLM en WSL tiene un fallo conocido (`UVA is not available`) arreglado en el PR
-  #41496 de vLLM. CUDA no existe aquí y no va a existir: es AMD.
+- **Los contenedores ROCm corren en el Docker de la distro principal, sin root** (2026-11-20).
+  `ubuntu-gpu` no tiene Docker (va sin systemd) y no hace falta. Lo que necesita el contenedor:
+  `--device /dev/dxg`, `/usr/lib/wsl/lib/libdxcore.so` y la `librocdxg.so` de rocdxg-roct 1.2.0,
+  extraída con `dpkg-deb -x` en `~/.local/rocdxg/1.2.0/raiz/opt/rocm/lib/` (SHA-256 verificada).
+  Además, `HSA_ENABLE_DXG_DETECTION=1` y **`ROCPROFILER_REGISTER_ENABLED=0`**: sin esta última, el
+  perfilador de ROCm que trae la imagen muere al iniciar con «Found 1 rocprofiler agents and 2 HSA
+  agents», porque en WSL no hay `/sys/class/kfd`. `amd-smi` no funciona en WSL; torch avisa y sigue.
+- **El repo usa esta GPU con el perfil `ocr-gpu-rocm`** (CDC del 2026-11-20, PR #335).
+  - La imagen es `vllm/vllm-openai-rocm:v0.32.0`, por digest. Ocupa unos 30 GB y ya trae el arreglo
+    de vLLM para WSL (PR #41496).
+  - `configura:deploy` lo detecta si `OCR_ROCDXG_LIB` apunta a esa librería.
+  - `ocr-gpu`, el perfil de NVIDIA, no cambia. CUDA aquí no existe y no va a existir: es AMD.
+  - Medido con 6 escaneos: GLM-OCR tarda 1,4 s por página. PaddleOCR-VL 1.5 solo lee con su
+    prompt «OCR:».
+- **Lo que un contenedor escribe en un bind mount queda como root**, y `rm` no lo borra. Se borra
+  con el mismo contenedor: `docker run --rm -v <dir>:/c <imagen> rm -r /c/<carpeta>`.
 
 ## Supabase
 
