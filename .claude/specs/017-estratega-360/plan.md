@@ -16,6 +16,7 @@
 | Caso como configuración y su validación | `tools/estratega-360/src/caso.ts`, `laboratorio/casos/*.json` | RF-25, RF-26 |
 | Motor por libro: líneas, cobranza por pagador, anticipos, inventario, partes, intercompañía, meses registrados, caja en centavos, balance | `tools/estratega-360/src/motor/` | RF-5, RF-6, RF-8, RF-9, RF-11, RF-14 a RF-16, RF-29, RF-32 a RF-36 |
 | Lectura por parte e indicadores | `tools/estratega-360/src/terminos/lectura.ts` | RF-2, RF-6, RF-9, RF-15 |
+| Rangos de las palancas: catálogo por giro y política, lo que estrecha el caso y supuestos del motor | `tools/estratega-360/src/rangos.ts`, `laboratorio/rangos.json` | RF-7, RF-39 |
 | Estratega: diagnóstico, palancas, límites, cumplimiento, redacción inyectada | `tools/estratega-360/src/estrategia/` | RF-7, RF-12, RF-13, RF-17 a RF-19, RF-38 a RF-43 |
 | Capa semántica (dbt + MetricFlow sobre DuckDB) | `tools/estratega-360/semantica/` | RF-20, RF-21, RF-30, RF-31, RNF-2, RNF-3 |
 | Pantallas del laboratorio | `src/features/estratega-360/`, `src/app/(main)/laboratorio-estratega-360/` | RF-1 a RF-4, RF-10, RF-20 a RF-22, RF-27 |
@@ -42,6 +43,9 @@
   cero y las filas difieren del 0.1.0 en menos de un peso.
 - **El estratega es una búsqueda determinista sobre el motor**, no un modelo de lenguaje: cada palanca es una corrida
   completa, y la regla «nadie paga la mejora de otro» (RF-39) es una restricción dura de la búsqueda.
+- **Los rangos de las palancas son datos, no código** (decisión del laboratorio del 2026-11-20): un catálogo versionado
+  que firma el laboratorio, que el núcleo recibe inyectado como las reglas. La búsqueda se mueve dentro del rango
+  resuelto (caso, giro, política o motor) y la estrategia dice de dónde salió cada uno.
 - **La capa semántica usa DuckDB** en un archivo (sin Docker), con el lock con hashes y el venv en
   `~/.cache/estratega-360-semantica/`, como `tools/estudio-dashboards`.
 - **El cumplimiento lee `tools/conocimiento` por un puerto**; el núcleo no importa otra herramienta.
@@ -62,4 +66,4 @@
 1. Esta spec (o sus cambios). **Firmada el 2026-11-19.**
 2. El plan y las tareas, ya con la spec firmada. **Aprobados el 2026-11-19.**
 3. El CDC del cerebro de lenguaje (clase de routing `agente-estratega` y su prompt), si se cablea.
-4. Los rangos de mercado de las palancas por giro.
+4. Los rangos de las palancas por giro y su política, con fuente y fecha por rango, en `laboratorio/rangos.json`.

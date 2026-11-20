@@ -4,67 +4,73 @@
  * que la necesidad de deuda puente crezca más de un 25 %. Cada evaluación es una corrida completa del motor.
  */
 import type { Ajustes, Caso } from '../caso.js'
+import { resuelveRango, type CatalogoRangos, type RangoResuelto, type TipoPalanca } from '../rangos.js'
 import { simula } from '../motor/simula.js'
 import { lecturaPartes, maxDeuda as maxDeudaDe } from '../terminos/lectura.js'
 import { clona } from '../motor/util.js'
 
 export interface Palanca {
-  id: string; objeto: 'multiplicador' | 'segmento' | 'parte' | 'intercompania' | 'red' | 'politica'; objetoId: string; campo: string
-  min: number; max: number; actual: number; etiqueta: string; formato: 'pct' | 'factor' | 'pesos'; afecta: string[]
+  id: string; tipo: TipoPalanca; objeto: 'multiplicador' | 'segmento' | 'parte' | 'intercompania' | 'red' | 'politica'; objetoId: string; campo: string
+  /** entre qué valores la mueve la búsqueda, y de dónde sale ese rango (catálogo del laboratorio, caso o supuesto del motor) */
+  min: number; max: number; rango: RangoResuelto
+  actual: number; etiqueta: string; formato: 'pct' | 'factor' | 'pesos'; afecta: string[]
 }
+type Base = Omit<Palanca, 'tipo' | 'min' | 'max' | 'rango'>
+type Con = (tipo: TipoPalanca, p: Base) => Palanca
 
 export interface Evaluacion { ajustes: Ajustes; eq: Record<string, number>; enBanda: number; fuera: string[]; score: number; maxDeuda: number }
 
 const pctDe = (v: number) => `${(v * 100).toFixed(v < 0.1 ? 1 : 0)} %`
-export const formatea = (p: Palanca, v: number): string => (p.formato === 'pct' ? pctDe(v) : p.formato === 'factor' ? v.toFixed(2) : Math.round(v).toLocaleString('es-MX'))
+export const formatea = (p: Pick<Palanca, 'formato'>, v: number): string => (p.formato === 'pct' ? pctDe(v) : p.formato === 'factor' ? v.toFixed(2) : Math.round(v).toLocaleString('es-MX'))
 
-/** Las palancas que existen en este caso, deducidas de sus partes, segmentos e intercompañía. */
-export function palancasDe(c: Caso): Palanca[] {
+/** Las palancas que existen en este caso, deducidas de sus partes, segmentos e intercompañía, con su rango resuelto. */
+export function palancasDe(c: Caso, rangos: CatalogoRangos | null = null): Palanca[] {
+  const con: Con = (tipo, p) => { const rango = resuelveRango(tipo, p.actual, p.formato, c, rangos); return { ...p, tipo, min: rango.min, max: rango.max, rango } }
   const out: Palanca[] = []
   const socios = c.partes.filter((p) => p.tipo === 'socio_interno').map((p) => p.id)
   const m = c.politica.multiplicadores
   if (socios.length > 1) {
-    out.push({ id: 'mult-efectivo', objeto: 'multiplicador', objetoId: 'efectivo', campo: 'efectivo', min: 1, max: 2.5, actual: m.efectivo, etiqueta: 'Multiplicador del efectivo en la cap table', formato: 'factor', afecta: socios })
-    out.push({ id: 'mult-tiempo', objeto: 'multiplicador', objetoId: 'tiempo', campo: 'tiempo', min: 1.5, max: 3, actual: m.tiempo, etiqueta: 'Multiplicador del tiempo en riesgo', formato: 'factor', afecta: socios })
-    if (c.partes.some((p) => p.ip > 0)) out.push({ id: 'mult-ip', objeto: 'multiplicador', objetoId: 'ip', campo: 'ip', min: 1, max: 2.5, actual: m.ip, etiqueta: 'Multiplicador de la propiedad intelectual', formato: 'factor', afecta: socios })
+    out.push(con('mult-efectivo', { id: 'mult-efectivo', objeto: 'multiplicador', objetoId: 'efectivo', campo: 'efectivo', actual: m.efectivo, etiqueta: 'Multiplicador del efectivo en la cap table', formato: 'factor', afecta: socios }))
+    out.push(con('mult-tiempo', { id: 'mult-tiempo', objeto: 'multiplicador', objetoId: 'tiempo', campo: 'tiempo', actual: m.tiempo, etiqueta: 'Multiplicador del tiempo en riesgo', formato: 'factor', afecta: socios }))
+    if (c.partes.some((p) => p.ip > 0)) out.push(con('mult-ip', { id: 'mult-ip', objeto: 'multiplicador', objetoId: 'ip', campo: 'ip', actual: m.ip, etiqueta: 'Multiplicador de la propiedad intelectual', formato: 'factor', afecta: socios }))
   }
   for (const s of c.segmentos.filter((x) => x.aliado)) {
     const a = s.aliado!
-    if (s.revShare > 0) out.push({ id: `rs-${s.id}`, objeto: 'segmento', objetoId: s.id, campo: 'revShare', min: 0, max: 0.2, actual: s.revShare, etiqueta: `Rev share de ${s.nombre}`, formato: 'pct', afecta: [a, ...socios] })
-    if (c.politica.jvTramos.some((t) => t.pct > 0) && c.politica.jvUmbralMrr < 1e7) out.push({ id: `jv-${s.id}`, objeto: 'segmento', objetoId: s.id, campo: 'jvFactor', min: 0.4, max: 2, actual: s.jvFactor, etiqueta: `Factor de JV de ${s.nombre}`, formato: 'factor', afecta: [a, ...socios] })
+    if (s.revShare > 0) out.push(con('rev-share', { id: `rs-${s.id}`, objeto: 'segmento', objetoId: s.id, campo: 'revShare', actual: s.revShare, etiqueta: `Rev share de ${s.nombre}`, formato: 'pct', afecta: [a, ...socios] }))
+    if (c.politica.jvTramos.some((t) => t.pct > 0) && c.politica.jvUmbralMrr < 1e7) out.push(con('factor-jv', { id: `jv-${s.id}`, objeto: 'segmento', objetoId: s.id, campo: 'jvFactor', actual: s.jvFactor, etiqueta: `Factor de JV de ${s.nombre}`, formato: 'factor', afecta: [a, ...socios] }))
     const conSetup = c.lineas.some((l) => l.segmento === s.id && l.monetizacion.some((x) => x.implementacion && x.recurrencia === 'unica' && x.modalidad === 'setup'))
-    if (conSetup) out.push({ id: `hs-${a}`, objeto: 'parte', objetoId: a, campo: 'honorarioPct', min: 0, max: 0.5, actual: c.partes.find((p) => p.id === a)!.honorarioPct, etiqueta: `Honorario de ${nombre(c, a)} sobre el setup que implementa`, formato: 'pct', afecta: [a, ...socios] })
+    if (conSetup) out.push(con('honorario-setup', { id: `hs-${a}`, objeto: 'parte', objetoId: a, campo: 'honorarioPct', actual: c.partes.find((p) => p.id === a)!.honorarioPct, etiqueta: `Honorario de ${nombre(c, a)} sobre el setup que implementa`, formato: 'pct', afecta: [a, ...socios] }))
   }
-  if (c.segmentos.some((s) => s.aliado) && c.politica.comisionOrigenAliado > 0) out.push({ id: 'com-origen', objeto: 'politica', objetoId: 'comisionOrigenAliado', campo: 'comisionOrigenAliado', min: 0, max: 0.25, actual: c.politica.comisionOrigenAliado, etiqueta: 'Comisión de origen de los aliados', formato: 'pct', afecta: c.segmentos.filter((s) => s.aliado).map((s) => s.aliado!) })
-  for (const p of c.partes) out.push(...palancasDeParte(c, p, socios))
-  out.push(...palancasIntercompania(c))
+  if (c.segmentos.some((s) => s.aliado) && c.politica.comisionOrigenAliado > 0) out.push(con('comision-origen', { id: 'com-origen', objeto: 'politica', objetoId: 'comisionOrigenAliado', campo: 'comisionOrigenAliado', actual: c.politica.comisionOrigenAliado, etiqueta: 'Comisión de origen de los aliados', formato: 'pct', afecta: c.segmentos.filter((s) => s.aliado).map((s) => s.aliado!) }))
+  for (const p of c.partes) out.push(...palancasDeParte(c, p, socios, con))
+  out.push(...palancasIntercompania(c, con))
   return out
 }
 
 const nombre = (c: Caso, id: string) => c.partes.find((p) => p.id === id)?.nombre.replace(/\s*\(fictici[ao]s?\)/, '') ?? id
 
-function palancasDeParte(c: Caso, p: Caso['partes'][number], socios: string[]): Palanca[] {
+function palancasDeParte(c: Caso, p: Caso['partes'][number], socios: string[], con: Con): Palanca[] {
   const out: Palanca[] = []
   const n = nombre(c, p.id)
   if (p.tipo === 'aliado_transversal') {
-    if (p.pct > 0) out.push({ id: `pct-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'pct', min: 0, max: 0.02, actual: p.pct, etiqueta: `% de ingresos de ${n}`, formato: 'pct', afecta: [p.id] })
-    if (p.pct > 0) out.push({ id: `tope-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'topeMensual', min: 5000, max: 60000, actual: p.topeMensual || 60000, etiqueta: `Tope mensual de ${n}`, formato: 'pesos', afecta: [p.id] })
-    out.push({ id: `ph-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'phantom', min: 0, max: 0.01, actual: p.phantom, etiqueta: `Participación virtual de ${n}`, formato: 'pct', afecta: [p.id, ...socios] })
-    if (p.fee > 0) out.push({ id: `fee-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'fee', min: Math.round(p.fee * 0.5), max: Math.round(p.fee * 1.6), actual: p.fee, etiqueta: `Fee mensual de ${n}`, formato: 'pesos', afecta: [p.id] })
+    if (p.pct > 0) out.push(con('pct-ingresos', { id: `pct-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'pct', actual: p.pct, etiqueta: `% de ingresos de ${n}`, formato: 'pct', afecta: [p.id] }))
+    if (p.pct > 0) out.push(con('tope-mensual', { id: `tope-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'topeMensual', actual: p.topeMensual || 60000, etiqueta: `Tope mensual de ${n}`, formato: 'pesos', afecta: [p.id] }))
+    out.push(con('participacion-virtual', { id: `ph-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'phantom', actual: p.phantom, etiqueta: `Participación virtual de ${n}`, formato: 'pct', afecta: [p.id, ...socios] }))
+    if (p.fee > 0) out.push(con('fee-mensual', { id: `fee-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'fee', actual: p.fee, etiqueta: `Fee mensual de ${n}`, formato: 'pesos', afecta: [p.id] }))
   }
-  if (p.tipo === 'especialista' && p.honorarioPct > 0) out.push({ id: `hon-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'honorarioPct', min: 0.18, max: 0.4, actual: p.honorarioPct, etiqueta: `Honorario de ${n} sobre lo cobrado`, formato: 'pct', afecta: [p.id] })
-  if (p.tipo === 'franquiciatario' && p.sueldo > 0) out.push({ id: `sueldo-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'sueldo', min: Math.round(p.sueldo * 0.6), max: Math.round(p.sueldo * 1.8), actual: p.sueldo, etiqueta: `Sueldo de director de ${n}`, formato: 'pesos', afecta: [p.id] })
+  if (p.tipo === 'especialista' && p.honorarioPct > 0) out.push(con('honorario-especialista', { id: `hon-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'honorarioPct', actual: p.honorarioPct, etiqueta: `Honorario de ${n} sobre lo cobrado`, formato: 'pct', afecta: [p.id] }))
+  if (p.tipo === 'franquiciatario' && p.sueldo > 0) out.push(con('sueldo-director', { id: `sueldo-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'sueldo', actual: p.sueldo, etiqueta: `Sueldo de director de ${n}`, formato: 'pesos', afecta: [p.id] }))
   return out
 }
 
 /** La regalía de la red (igual para todas las unidades) y la de cada unidad (p. ej. una regalía de arranque). */
-function palancasIntercompania(c: Caso): Palanca[] {
+function palancasIntercompania(c: Caso, con: Con): Palanca[] {
   const regalias = c.intercompania.filter((i) => i.concepto === 'regalia')
   if (!regalias.length) return []
   const duenos = (ids: string[]) => c.libros.filter((l) => ids.includes(l.id)).flatMap((l) => l.accionistas.map((a) => a.parte))
   const socios = c.partes.filter((p) => p.tipo === 'socio_interno').map((p) => p.id)
-  const red: Palanca = { id: 'regalia-red', objeto: 'red', objetoId: 'regalia', campo: 'pct', min: 0.04, max: 0.1, actual: regalias[0]!.pct, etiqueta: 'Regalía de la red sobre lo cobrado', formato: 'pct', afecta: [...duenos(regalias.map((r) => r.de)), ...socios] }
-  const porUnidad = regalias.map((r): Palanca => ({ id: `regalia-${r.de}`, objeto: 'intercompania', objetoId: r.id, campo: 'pct', min: 0.03, max: 0.1, actual: r.pct, etiqueta: `Regalía de ${c.libros.find((l) => l.id === r.de)?.nombre ?? r.de} (arranque o ajuste propio)`, formato: 'pct', afecta: [...duenos([r.de]), ...socios] }))
+  const red = con('regalia-red', { id: 'regalia-red', objeto: 'red', objetoId: 'regalia', campo: 'pct', actual: regalias[0]!.pct, etiqueta: 'Regalía de la red sobre lo cobrado', formato: 'pct', afecta: [...duenos(regalias.map((r) => r.de)), ...socios] })
+  const porUnidad = regalias.map((r) => con('regalia-unidad', { id: `regalia-${r.de}`, objeto: 'intercompania', objetoId: r.id, campo: 'pct', actual: r.pct, etiqueta: `Regalía de ${c.libros.find((l) => l.id === r.de)?.nombre ?? r.de} (arranque o ajuste propio)`, formato: 'pct', afecta: [...duenos([r.de]), ...socios] }))
   return [red, ...porUnidad]
 }
 
@@ -165,8 +171,8 @@ function mejorCompensado(c: Caso, palancas: Palanca[], actual: Evaluacion, usada
 }
 
 /** Búsqueda: en cada ronda aplica la mejor palanca que no empeore a nadie (o el mejor par compensado); para si nada mejora. */
-export function busca(c: Caso, maxRondas = 8): { inicial: Evaluacion; final: Evaluacion; pasos: Paso[] } {
-  const palancas = palancasDe(c)
+export function busca(c: Caso, rangos: CatalogoRangos | null = null, maxRondas = 8): { inicial: Evaluacion; final: Evaluacion; pasos: Paso[] } {
+  const palancas = palancasDe(c, rangos)
   const inicial = evalua(c, {}, null)
   let actual = { ...inicial, score: evalua(c, {}, inicial.maxDeuda).score }
   const pasos: Paso[] = []

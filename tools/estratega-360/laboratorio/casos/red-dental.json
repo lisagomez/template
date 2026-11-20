@@ -5,6 +5,7 @@
  "ficticio": true,
  "moneda": "MXN",
  "descripcion": "Red dental SINTÉTICA y sin marca, construida desde las fórmulas de ingreso contratado y de flujo de efectivo: un HQ franquiciante y tres unidades con aseguradoras (tabulador y cápita), privados y ortodoncia con anticipo. Personas ficticias, cifras dummy. Zapopan oct-2026 es un mes registrado con el ejemplo de la fuente.",
+ "giro": "dental",
  "semilla": 606,
  "inicio": "2026-10",
  "corte": "2026-10",

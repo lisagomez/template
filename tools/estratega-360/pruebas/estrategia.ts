@@ -8,9 +8,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import conocimiento, { version as versionConocimiento } from '../../conocimiento/dist/index.js'
 import { determina, lecturaFinal, redacta, reglasDeConocimiento, type Estrategia, type Redactor } from '../dist/estrategia/index.js'
-import { caso } from './_casos.ts'
+import { caso, rangosDelLaboratorio } from './_casos.ts'
 
 const reglas = reglasDeConocimiento(conocimiento)
+const rangos = rangosDelLaboratorio()
 const IDS = ['ceiba', 'red-dental', 'taller-cocinas']
 const E: Record<string, Estrategia> = {}
 // RNF-7 se mide en CPU del hilo que determina: es el trabajo de la búsqueda, y no crece porque las otras suites
@@ -21,7 +22,7 @@ const SEGUNDOS: Record<string, { cpu: number; reloj: number }> = {}
 for (const id of IDS) {
   const c = caso(id)
   const cpu0 = cpuHilo(), t0 = performance.now()
-  E[id] = determina(c, reglas)
+  E[id] = determina(c, reglas, rangos)
   SEGUNDOS[id] = { cpu: cpuHilo() - cpu0, reloj: (performance.now() - t0) / 1000 }
 }
 /** El tope de RNF-7 (spec 017). Medido el 2026-11-20 en Node 26: Ceiba 4.0 s (8.0 s antes de acelerar), red dental 4.0 s, taller 0.3 s. */
@@ -62,7 +63,7 @@ test(`RNF-7: cada estrategia se determina en menos de ${TOPE_S} s`, () => {
 })
 
 test('sin cerebro de lenguaje la estrategia es la misma; un cerebro que inventa una cifra se descarta', async () => {
-  const sinLlm = determina(caso('taller-cocinas'), reglas)
+  const sinLlm = determina(caso('taller-cocinas'), reglas, rangos)
   const amable: Redactor = { id: 'doble-amable', redacta: async (p) => `En pocas palabras: ${p.plantilla}` }
   const mentiroso: Redactor = { id: 'doble-mentiroso', redacta: async (p) => `${p.plantilla} Además sube la utilidad un 37 %.` }
   const a = await redacta(sinLlm, amable), b = await redacta(sinLlm, mentiroso)
@@ -75,7 +76,7 @@ test('sin cerebro de lenguaje la estrategia es la misma; un cerebro que inventa 
   assert.ok(a.estrategia.propuesta.palancas.every((p) => p.porque.startsWith('En pocas palabras')))
   assert.equal(b.rechazadas.length, sinLlm.propuesta.palancas.length)
   assert.deepEqual(b.estrategia.propuesta.palancas.map((p) => p.porque), sinLlm.propuesta.palancas.map((p) => p.porque))
-  assert.deepEqual(determina(caso('taller-cocinas'), reglas).propuesta, sinLlm.propuesta)
+  assert.deepEqual(determina(caso('taller-cocinas'), reglas, rangos).propuesta, sinLlm.propuesta)
 })
 
 test('cumplimiento: cada término con clave resuelve a una regla de tools/conocimiento; lo demás queda por sembrar', () => {

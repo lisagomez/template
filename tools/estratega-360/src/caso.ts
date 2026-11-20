@@ -5,6 +5,7 @@
  */
 import { z } from 'zod'
 import { mesEsquema, modalidadEsquema } from './metodo/contrato.js'
+import { giroEsquema, rangoCasoEsquema, tipoPalancaEsquema } from './rangos.js'
 
 const id = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,39}$/)
 const pct = z.number().min(0).max(1)
@@ -218,6 +219,10 @@ export const casoEsquema = z.strictObject({
   caso: z.literal(1),
   id, nombre: texto, ficticio: z.literal(true), moneda: z.literal('MXN'),
   descripcion: texto, semilla: z.number().int(),
+  /** el giro del catálogo de rangos de las palancas (`laboratorio/rangos.json`) */
+  giro: giroEsquema.optional(),
+  /** lo que este caso estrecha de los rangos del catálogo, con su motivo; nunca los ensancha */
+  rangos: z.partialRecord(tipoPalancaEsquema, rangoCasoEsquema).optional(),
   inicio: mesEsquema, corte: mesEsquema, fin: mesEsquema,
   politica: politicaEsquema,
   escenarios: z.record(z.string(), z.strictObject({ crec: z.number(), churn: z.number(), precio: z.number(), conv: z.number() })),

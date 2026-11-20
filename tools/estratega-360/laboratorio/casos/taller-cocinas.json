@@ -5,6 +5,7 @@
  "ficticio": true,
  "moneda": "MXN",
  "descripcion": "Taller FICTICIO de cocinas y closets a la medida: proyectos residenciales con 50 % de anticipo y entrega a dos meses, lotes para constructoras con avance de obra y cobro a 60-90 días, inventario de tableros y herrajes, y pólizas de mantenimiento. Una sola sociedad (SAS) y un despacho de interiorismo que origina clientes.",
+ "giro": "cocinas",
  "semilla": 777,
  "inicio": "2026-01",
  "corte": "2026-09",

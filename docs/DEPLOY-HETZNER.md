@@ -248,6 +248,10 @@ puertos), `ocr-gpu` (vLLM con reserva de dispositivo; exige `OCR_GPU_MODELO` pin
 expuesta a Docker con el NVIDIA Container Toolkit) y `hermes` (Hermes por digest + el puente
 MCP→A2A). `npm run configura:deploy` mide la GPU y escribe `OCR_GPU`, `OCR_CPUS`, `OCR_MEM` y
 `OCR_EN_VUELO`. Sin GPU: `docker compose --profile ocr up -d`. Con GPU: añade `--profile ocr-gpu`.
+Los pesos del modelo van fijados por commit en `OCR_GPU_REVISION`, y `configura:deploy` no deja
+desplegar sin él (2026-11-20). En una máquina de desarrollo con GPU **AMD bajo WSL2** el perfil es
+`ocr-gpu-rocm` (vLLM de ROCm por digest, `/dev/dxg` + ROCDXG en `OCR_ROCDXG_LIB`); el configurador
+escribe cuál toca en `OCR_GPU_PERFIL`.
 El puente A2A (`app:3000/a2a`) solo existe en la red `interna`; **Caddy no lo enruta, y exponerlo
 es gate humano** (C3 + C4). Detalle: `tools/extractor-documental/README.md`, sección «Desplegar
 en el VPS del cliente».

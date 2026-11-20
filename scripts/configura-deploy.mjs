@@ -10,8 +10,9 @@
  *      que nadie lo note — este repo ya se llevo esa leccion con otra cosa. `nproc` y
  *      `/proc/meminfo` no envejecen. Si mañana mueves la app a un servidor mas grande, se
  *      vuelve a correr y ya. **La GPU se mide como un recurso mas del VPS** (spec 010):
- *      `nvidia-smi` si existe, y si el runtime de contenedores la expone. Sin GPU no es un
- *      error: es «ninguna», y el perfil `ocr-gpu` no se levanta.
+ *      NVIDIA con `nvidia-smi` y el runtime de contenedores (perfil `ocr-gpu`), o AMD bajo
+ *      WSL2 con `/dev/dxg` y ROCDXG (perfil `ocr-gpu-rocm`). Sin GPU no es un error: es
+ *      «ninguna», y ningun perfil de GPU se levanta.
  *   2. **Valida `.env.production` antes de que falle el deploy.** Variables ausentes, con
  *      placeholder sin tocar, o incoherentes entre si (el caso clasico: `NEXT_PUBLIC_SITE_URL`
  *      apuntando a un dominio distinto de `DOMAIN`, que rompe los redirects de OAuth **sin
@@ -31,6 +32,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { revisaDespacho, RESERVA_SUPABASE_MB } from './despacho/reglas.mjs';
 import { revisaPerfil } from './despliegue/perfil.mjs';
+import { mideGpu, revisaColaGpu } from './despliegue/gpu.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ruta = (p) => resolve(raiz, p);
@@ -89,31 +91,20 @@ const heapMB = Math.min(Math.floor(appMemMB * 0.75), 6144);
 const appCpus = Math.max(1, Math.round((vcpu - 0.5) * 10) / 10);
 
 // --- 1b. La GPU, como un recurso mas ---------------------------------------
-// Se mide, no se supone. Tres cosas distintas y se dicen por separado: hay driver, hay
-// tarjeta (nombre y memoria), y el runtime de Docker la expone a los contenedores. Con
-// las tres, `ocr-gpu` puede arrancar; con menos, se declara cual falta.
-function mideGpu() {
-  const gpu = { presente: false, nombre: null, vramMB: null, driver: null, runtimeDocker: false, motivo: '' };
-  if (!existsSync('/proc/driver/nvidia/version')) { gpu.motivo = 'sin driver NVIDIA cargado'; return gpu; }
-  gpu.driver = readFileSync('/proc/driver/nvidia/version', 'utf8').split('\n')[0].trim();
-  try {
-    const salida = execFileSync('nvidia-smi', ['--query-gpu=name,memory.total', '--format=csv,noheader,nounits'], { encoding: 'utf8' }).trim().split('\n')[0];
-    const [nombre, vram] = salida.split(',').map((t) => t.trim());
-    gpu.presente = true; gpu.nombre = nombre; gpu.vramMB = Number(vram) || null;
-  } catch { gpu.motivo = 'hay driver pero nvidia-smi no responde'; return gpu; }
-  try {
-    const runtimes = execFileSync('docker', ['info', '--format', '{{json .Runtimes}}'], { encoding: 'utf8' });
-    gpu.runtimeDocker = runtimes.includes('nvidia');
-    if (!gpu.runtimeDocker) gpu.motivo = 'la GPU existe pero Docker no la expone: instala el NVIDIA Container Toolkit';
-  } catch { gpu.motivo = 'no pude preguntar a Docker por sus runtimes'; }
-  return gpu;
-}
-const gpu = mideGpu();
+// Se mide, no se supone (`scripts/despliegue/gpu.mjs`): NVIDIA en el VPS → `ocr-gpu`; AMD bajo
+// WSL2 con ROCDXG → `ocr-gpu-rocm`. Cada camino dice por separado lo que le falta.
+const gpu = mideGpu({
+  existe: existsSync,
+  lee: (r) => readFileSync(r, 'utf8'),
+  ejecuta: (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),
+  valores,
+});
+const perfilGpu = gpu.presente && gpu.runtimeDocker ? gpu.perfil : null;
 
 console.log(`Servidor: ${vcpu} vCPU · ${ramMB} MB RAM · ${swapMB} MB swap`);
 console.log(gpu.presente
-  ? `GPU: ${gpu.nombre} · ${gpu.vramMB} MB · ${gpu.runtimeDocker ? verde('expuesta a Docker') : rojo(gpu.motivo)}`
-  : gris(`GPU: ninguna (${gpu.motivo}). El perfil ocr-gpu no se levanta; la cola de OCR va en CPU.`));
+  ? `GPU: ${gpu.nombre}${gpu.vramMB ? ` · ${gpu.vramMB} MB` : ''} · ${gpu.runtimeDocker ? verde(`expuesta a Docker → perfil ${gpu.perfil}`) : rojo(gpu.motivo)}`
+  : gris(`GPU: ninguna (${gpu.motivo}). Ningun perfil de GPU se levanta; la cola de OCR va en CPU.`));
 if (DESPACHO) console.log('Modo despacho (spec 015): Supabase autohospedado en esta máquina, ningún documento sale de ella.');
 console.log(gris(`Reparto: SO ${RESERVA_SO_MB} MB · Caddy ${CADDY_MEM_MB} MB${DESPACHO ? ` · Supabase ${RESERVA_SUPABASE_MB} MB` : ''} · app ${appMemMB} MB\n`));
 
@@ -171,14 +162,14 @@ if (!existsSync(ruta(ENV))) {
     problemas.push(`NEXT_PUBLIC_SITE_URL no apunta a DOMAIN (${dominio}). Los redirects de OAuth se rompen SIN dar error: ` +
       'el build pasa, el certificado pasa, y el usuario no vuelve del login.');
   }
-  // El extractor: Mistral solo con decision C4 escrita; ocr-gpu solo con modelo pineado y GPU expuesta.
+  // El extractor: Mistral solo con decision C4 escrita; la GPU solo con modelo y revision pineados.
   if (!DESPACHO && valores.get('OCR_RESPALDO') === 'mistral') {
     const decision = valores.get('OCR_DECISION_C4_ARCHIVO');
     if (!decision || !existsSync(decision)) problemas.push('OCR_RESPALDO=mistral manda el documento a un tercero: exige OCR_DECISION_C4_ARCHIVO apuntando a la decision C4 firmada. Sin ella, el servicio lo deja apagado (y con datos de terceros ninguna firma lo autoriza).');
   }
-  const modeloGpu = valores.get('OCR_GPU_MODELO');
-  if (modeloGpu && /(^|[-:@/])(latest|stable|current|default|head)$/i.test(modeloGpu)) problemas.push(`OCR_GPU_MODELO="${modeloGpu}" es un alias autoactualizable: el modelo va pineado (C1).`);
-  if (modeloGpu && !gpu.runtimeDocker) avisos.push(`OCR_GPU_MODELO esta puesto pero esta maquina no expone GPU a Docker (${gpu.motivo}): no levantes el perfil ocr-gpu aqui.`);
+  const cola = revisaColaGpu(valores, gpu);
+  problemas.push(...cola.problemas);
+  avisos.push(...cola.avisos);
   // El puente A2A del extractor: en produccion, sin clave queda APAGADO (503) y Caddy no lo deja entrar
   // desde fuera. Una clave corta es peor que ninguna: abre el puente con algo adivinable. En el despacho
   // no aplica: su compose no le pasa la clave a la app (ni corre puente-hermes), asi que el puente queda
@@ -264,8 +255,9 @@ const bloque = [
   `CADDY_MEM=${CADDY_MEM_MB}M`,
   `CADDY_CPUS=${vcpu <= 2 ? 0.25 : caddyCpus}`,
   `NODE_HEAP_MB=${heapMB}`,
-  `# GPU medida: ${gpu.presente ? `${gpu.nombre}, ${gpu.vramMB} MB, ${gpu.runtimeDocker ? 'expuesta a Docker' : gpu.motivo}` : `ninguna (${gpu.motivo})`}`,
-  `OCR_GPU=${gpu.presente && gpu.runtimeDocker ? 'presente' : 'ninguna'}`,
+  `# GPU medida: ${gpu.presente ? `${gpu.nombre}${gpu.vramMB ? `, ${gpu.vramMB} MB` : ''}, ${gpu.runtimeDocker ? 'expuesta a Docker' : gpu.motivo}` : `ninguna (${gpu.motivo})`}`,
+  `OCR_GPU=${perfilGpu ? 'presente' : 'ninguna'}`,
+  `OCR_GPU_PERFIL=${perfilGpu ?? 'ninguno'}`,
   `OCR_GPU_VRAM_MB=${gpu.vramMB ?? 0}`,
   `OCR_CPUS=${Math.max(1, Math.min(4, vcpu - 1))}`,
   `OCR_MEM=${Math.max(1024, Math.min(4096, Math.floor(appMemMB / 2)))}M`,

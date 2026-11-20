@@ -26,7 +26,10 @@
 
 - [x] **TAR-9 · Diagnóstico, palancas, límites y cumplimiento** con reglas citadas de `tools/conocimiento` (0.2.0 al construirlo; 0.3.0 al traer `main`, con las mismas reglas).
 - [x] **TAR-10 · La misma estrategia sin modelo de lenguaje**, con el guardián de cifras probado.
-- [ ] **TAR-11 · Rangos de mercado de las palancas** por giro, fijados por el laboratorio.
+- [ ] **TAR-11 · Rangos de las palancas** por giro, fijados por el laboratorio. El mecanismo ya está (2026-11-20): el
+  catálogo `laboratorio/rangos.json`, vacío y sin firmar, con los giros dental, software y consultoría y cocinas; cada
+  caso declara su giro y la estrategia dice qué rangos siguen con el supuesto del motor. Faltan los números con su
+  fuente y la firma.
 - [ ] **TAR-12 · Sembrar las reglas que faltan** (LISR 140, LISR 94, LFT 117 y 127, LIVA 15 fr. XIV, NIF D-1, NIF B-2, LMV 13, LFPIORPI 25 %, RESICO): las siembra el laboratorio, con su firma.
 
 ## Fase 4 — Capa semántica
