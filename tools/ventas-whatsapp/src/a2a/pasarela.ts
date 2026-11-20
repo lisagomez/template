@@ -56,7 +56,7 @@ export function tarjetaDeDominio(agente: AgenteDominio, base: string): AgentCard
   };
 }
 
-export const firmaTarjeta = (card: AgentCard, llave: KeyObject, kid: string) => generateAgentCardSignature(llave, { alg: 'ES256', kid, typ: 'JOSE' })(card);
+export const firmaTarjeta = (card: AgentCard, llave: KeyObject, kid: string): Promise<AgentCard> => generateAgentCardSignature(llave, { alg: 'ES256', kid, typ: 'JOSE' })(card);
 
 const ESTADOS: Record<EstadoTarea, TaskState> = {
   TASK_STATE_SUBMITTED: TaskState.TASK_STATE_SUBMITTED, TASK_STATE_WORKING: TaskState.TASK_STATE_WORKING, TASK_STATE_COMPLETED: TaskState.TASK_STATE_COMPLETED,
@@ -153,7 +153,15 @@ const esObjeto = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const rpc = (id: unknown, error: { code: number; message: string }, status = 200) =>
   new Response(JSON.stringify({ jsonrpc: '2.0', id: id ?? null, error }), { status, headers: { 'content-type': A2A_CONTENT_TYPE } });
 
-export function creaPasarelaA2A(o: OpcionesPasarela) {
+/** Tipo explícito: desde @a2a-js/sdk 1.2.0 `AgentCard` llega por un trozo intermedio y TypeScript no sabe
+ *  nombrarlo al inferir el tipo para el `.d.ts` (TS2742). */
+export interface PasarelaA2A {
+  atiende(request: Request): Promise<Response>;
+  trazas: Array<{ dominio: string; metodo: string; tenant: string; resultado: string }>;
+  tarjeta(dominio: string): Promise<AgentCard> | undefined;
+}
+
+export function creaPasarelaA2A(o: OpcionesPasarela): PasarelaA2A {
   const reloj = o.reloj ?? Date.now;
   const montados = new Map<string, { card: Promise<AgentCard>; transporte: JsonRpcTransportHandler; almacen: AlmacenDeTareasPorInquilino }>();
   for (const agente of o.agentes) {

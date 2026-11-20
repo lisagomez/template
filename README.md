@@ -282,6 +282,7 @@ npm run mide:contexto  # cuanto cuesta el contexto base, contra presupuesto decl
 npm run verifica:privado  # el repo NO es visible sin credenciales (lleva el ERP). Usa red: va en predeploy y en el hook pre-push si se empuja erp/
 npm run vigila:versiones  # deriva de TODO lo pineado (stack + MCP). Usa red: fuera del gate
 npm run actualiza:node    # el Node de ESTA maquina: revisa; con -- --aplica instala la ultima de la linea (firma verificada), corre validate con ella en un worktree y solo en verde la pone (-- --revierte vuelve)
+npm run actualiza:a2a     # A2A al dia (SDK @a2a-js/sdk y protocolo): procedencia, huella, API usada y especificacion; NO aplica nada, se detiene en el CDC. Exit 0 al dia · 1 falla · 2 sin red · 3 hay version nueva (-- --version X.Y.Z, -- --json)
 npm run actualiza:imprenta  # cli-printing-press y su Go: revisa; con -- --aplica instala la ultima v4 con el Go de la linea que pide (sum.golang.org), imprime un CLI canario y solo en verde la pone (-- --revierte vuelve). Los skills /printing-press* no los toca: -- --diff-skills saca su diff para el CDC
 npm run verifica:routing  # cada clase de tarea con su nivel de modelo y su precio
 npm run vigila:hermes  # deriva del pineo del agente (semanal, fuera del gate: usa red)
