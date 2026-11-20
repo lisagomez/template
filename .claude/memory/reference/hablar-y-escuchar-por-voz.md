@@ -50,4 +50,4 @@ voz: el envío al terminar el turno y el micrófono callado mientras hablo está
 23/09 (ver [tools-dictado-en-que-quedamos](../project/dictado.md)); la voz sin pedirla (hook `Stop`) está aplicada y promovida el 23/09 (CDC, «capa A basta», PR #144):
 con `conversacion` encendida, el primer párrafo de cada respuesta se OYE, así que ese párrafo son dos o
 tres frases cortas en prosa, y no se llama a `dictado di` a mano en ese modo. Entrenar el motor
-con su voz se descartó aquí: sin GPU usable desde WSL (hay una AMD, ver [entorno](entorno-git-y-red.md)); clonar su voz, no recomendado.
+con su voz se descartó aquí: sin GPU usable entonces (la AMD tiene ROCm desde el 2026-11-20 en la distro `ubuntu-gpu`, ver [entorno](entorno-git-y-red.md)); clonar su voz, no recomendado.

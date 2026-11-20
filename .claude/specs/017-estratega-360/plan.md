@@ -31,7 +31,7 @@
 | RNF-4 · núcleo sin dependencias del template | `pruebas/nucleo.ts`: el grafo de `dist/` desde cada entrada de `exports`, el JS y los `.d.ts`, solo llega a `zod`; con siembras y contraprueba | Probado (2026-11-20) |
 | RNF-5 · paridad con el 0.1.0 | `pruebas/paridad-ceiba.ts`: las seis corridas del paquete | Probado |
 | RNF-6 · caja = suma de movimientos | `pruebas/invariantes.ts` (`saldoConcilia` = 0) y `semantica/tests/assert_saldo_caja.sql` | Probado |
-| RNF-7 · estrategia determinista y < 10 s | El determinismo, en `pruebas/estrategia.ts`. El tiempo no: medido el 2026-11-19 en Node 26, Ceiba 7.6 s, red dental 4.4 s y taller 0.4 s | **Tiempo sin guarda** (TAR-20) |
+| RNF-7 · estrategia determinista y < 10 s | `pruebas/estrategia.ts`: el determinismo, y el tiempo en CPU del hilo que determina (la carga de la máquina no lo infla). Medido el 2026-11-20 en Node 26: Ceiba 4.0 s (8.0 s antes de acelerar la búsqueda), red dental 4.0 s, taller 0.3 s | Probado (2026-11-20) |
 
 ## Decisiones técnicas (aprobadas con el plan el 2026-11-19)
 

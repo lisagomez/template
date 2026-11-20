@@ -324,7 +324,7 @@ Next.js DevTools (`/_next/mcp`), Playwright (CLI preferido; la sintaxis verifica
   no publica ninguno—, asi que instalar es adoptar un CLI **no medido**: el CDC lo puntua en
   local (`/printing-press-import` + `/printing-press-score`) o lo declara no medido y fuera
   de produccion; **3)** ¿conviene imprimir uno? Solo si esa clase
-  de tarea ya se repitio 3+ veces **y** el CLI existe de verdad; **4)** resuelve con el
+  de tarea ya aparecio 1+ veces **y** el CLI existe de verdad; **4)** resuelve con el
   modelo, por `routing-modelos.json`. La
   pregunta "¿que modelo uso?" es la ULTIMA, no la primera. Un MCP se paga en **cada sesion,
   se use o no**; un CLI solo al invocarlo (medido: `docs/SDD-imprenta-de-clis.md`).

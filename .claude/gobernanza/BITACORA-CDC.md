@@ -6809,6 +6809,61 @@ cambia entre periodos; la trayectoria lleva errores por herramienta; y **dos apr
   - aprobación humana ☑ («sí» en el chat, con el diff delante).
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-18
 
+### 2026-11-20 — la imprenta: el escalón 3 de la escalera CLI-first baja de 3+ a 1+ repeticiones, y se retiran tres CLIs que nada usa (`hcloud`, `digitalocean`, `telegram-bot`) — radio: `AGENTS.md` (Reglas de Código, escalera CLI-first) y superficie de herramientas (manifiesto de la imprenta), rama `imprenta/retira-tres-clis`; sin modelo, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. **`AGENTS.md`, escalón 3**: «¿conviene imprimir uno? Solo si esa clase de tarea ya se repitio 3+ veces» pasa a
+     «ya aparecio 1+ veces». El resto de la regla no cambia. `GEMINI.md` se regenera con `sincroniza:gemini`.
+     El «3+ veces» de `crear-herramienta` y `docs/CREAR-UNA-HERRAMIENTA.md` no se toca: trata de empaquetar
+     herramientas, no de imprimir CLIs.
+  2. En `.claude/imprenta/manifiesto.json` los tres pasan a `deprecated: true`, cada uno con una línea `retirado`
+     (fecha y motivo). Las entradas no se borran: el auditor deja de auditarlas y de contarlas, y queda constancia de
+     que existieron y de cómo estaban medidas.
+  3. La memoria se pone al día: `project/imprenta-de-clis.md` y `reference/entorno-git-y-red.md` dicen ahora 2 CLIs
+     declarados y 5 en disco.
+- **Por qué el umbral**: decisión del laboratorio. En la práctica, la tarea en curso ya cuenta como la primera, así que
+  la repetición deja de frenar la impresión. Lo que sigue frenando: los escalones 1 y 2 van antes (el manifiesto y la
+  librería pública), el CLI tiene que existir de verdad, imprimir sigue siendo un CDC (C1) con aprobación humana, y
+  hace falta grado A antes de producción.
+- **Por qué el retiro**: el laboratorio no los necesita, y nada los usaba. Ningún skill los nombra (`skill: null` en
+  los tres), no están en el PATH, el deploy en Hetzner (`npm run deploy`, `docs/DEPLOY-HETZNER.md`) no invoca
+  `hcloud`, y el webhook de Telegram de la clínica dental habla con la Bot API por HTTP sin pasar por el CLI. Ninguno
+  estaba aprobado para producción: a los tres les faltaba `live_api_verification` y `auth_protocol`, y en
+  `digitalocean` y `telegram-bot` la anti-reimplementación salió `skipped` el 2026-08-25 y nunca se cerró.
+- **Los binarios se conservan** en `~/printing-press/library` (163 MB entre los tres), por decisión del laboratorio:
+  no gastan contexto, nada los carga y reimprimir cuesta 30-60 min por CLI. El auditor sigue leyendo la librería, y
+  una entrada `deprecated` cuenta como declarada, así que los tres no salen como «SIN DECLARAR».
+- **Demostrado** (2026-11-20, en esta máquina, sobre la rama):
+  - `audita:imprenta`: verde, exit 0, con 2 CLIs auditados (`polar` y `supabase-data-api`); antes eran 5;
+  - simulacro sin los tres en disco (`CLI_PRESS_LIBRARY` apuntando a una librería con solo `polar` y `supabase`):
+    verde, exit 0. Si un día se borran los binarios, el gate no cambia;
+  - `prueba:imprenta`: núcleo correcto. Sus fixtures usan `hcloud` y `telegram-bot` como datos de prueba, no como
+    CLIs declarados, y no se tocan;
+  - `verify:gobernanza`: 172/172 (la 6k, que vigila la escalera inline, sigue en verde); regresión capa A: 199/199;
+    `mide:contexto` dentro de presupuesto; `revisa:memoria` en orden;
+  - `verifica:generados`: `GEMINI.md` coincide con `AGENTS.md`. El único rojo, `clinica-dental-staging`, es del
+    worktree sin el build de `tools/` (le falta `dist/index.js`), no de este cambio: lo cierra el `validate` completo
+    tras `npm ci`, que se corre después del commit y antes del PR.
+- **Lo que cuesta o queda abierto**:
+  - **Capa B**: la tanda en frío del 2026-08-26 midió la escalera CLI-first. Si algún caso espera el umbral de 3,
+    esta entrada lo cambia. El agente no los ha leído. Se corre en terminal aparte y cada caso en una sesión nueva,
+    o el laboratorio decide «capa A basta».
+  - `AGENTS.md` cambia una línea: la primera sesión tras el merge paga el prefijo entero una vez.
+  - Hetzner se queda sin CLI: aprovisionar o destruir servidores vuelve a la consola o al modelo. Era el único de los
+    tres con dogfood PASS y anti-reimplementación comprobada. Volver a usarlo es quitar `deprecated` con otro CDC; el
+    binario sigue en disco.
+  - Los SDD de la imprenta (`docs/SDD-imprenta-de-clis.md`, `docs/SDD-alineacion-imprenta.md`) siguen hablando de los
+    cinco: son historia fechada y no se reescriben.
+- **Lo que esta entrada NO aprueba**: imprimir ningún CLI concreto; cambiar el umbral de empaquetar herramientas;
+  borrar los binarios de la librería; retirar ningún MCP; tocar `polar` ni `supabase-data-api`.
+- **Gate aplicado**:
+  - diff revisado ☑ (en el chat: una línea de `AGENTS.md` y su reflejo en `GEMINI.md`, seis del manifiesto y las dos
+    notas de memoria);
+  - regresión ☑: capa A 199/199, `verify:gobernanza` 172/172, `audita:imprenta` y `mide:contexto` en verde;
+  - capa B: no la corre el agente; «capa A basta» o la tanda en frío lo decide el laboratorio al firmar;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-20
+
 ### 2026-11-20 — ocr-gpu: la cola de visión fija los pesos por commit, y un perfil `ocr-gpu-rocm` la corre en una GPU AMD bajo WSL2 — radio: el compose de producción (un servicio nuevo con una imagen nueva pineada por digest, y `--revision` en el perfil `ocr-gpu`), `configura:deploy` (mide la GPU AMD en WSL y exige la revisión) y `verify:gobernanza` (3 comprobaciones nuevas), rama `ocr-gpu/rocm-wsl`; sin modelo de agente, prompt, skill, ruteo ni `gates.json`
 
 - **Cambio**:

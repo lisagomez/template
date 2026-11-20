@@ -1,9 +1,56 @@
 /** Utilidades puras del motor: calendario, redondeo y el generador determinista (mulberry32). */
 export const r2 = (x: number): number => Math.round(x * 100) / 100
-export const clona = <T>(o: T): T => JSON.parse(JSON.stringify(o)) as T
+const NO_PLANO = Symbol('no plano'), OMITE = Symbol('omite')
+
+/** Copia un valor con las reglas de JSON (sin `undefined` ni funciones, -0 → 0, NaN e Infinity → null); si no es dato plano, avisa. */
+function copia(v: unknown, enArreglo: boolean, prof: number): unknown {
+  if (v === null) return null
+  switch (typeof v) {
+    case 'string': case 'boolean': return v
+    case 'number': return Number.isFinite(v) ? (v === 0 ? 0 : v) : null
+    case 'undefined': case 'function': case 'symbol': return enArreglo ? null : OMITE
+    case 'object': break
+    default: throw NO_PLANO
+  }
+  if (prof > 200 || typeof (v as { toJSON?: unknown }).toJSON === 'function') throw NO_PLANO
+  if (Array.isArray(v)) {
+    const out: unknown[] = []
+    for (let i = 0; i < v.length; i++) out.push(copia(v[i], true, prof + 1))
+    return out
+  }
+  const proto = Object.getPrototypeOf(v)
+  if (proto !== Object.prototype && proto !== null) throw NO_PLANO
+  const out: Record<string, unknown> = {}
+  for (const k of Object.keys(v)) {
+    if (k === '__proto__') throw NO_PLANO
+    const x = copia((v as Record<string, unknown>)[k], false, prof + 1)
+    if (x !== OMITE) out[k] = x
+  }
+  return out
+}
+
+/**
+ * Copia profunda con el resultado exacto de `JSON.parse(JSON.stringify(o))`, sin pasar por texto: el motor copia el
+ * caso en cada corrida y la búsqueda de palancas corre más de mil. Lo que no es dato plano (fechas, mapas, ciclos) va
+ * por el camino de JSON, con su mismo resultado o su mismo error.
+ */
+export function clona<T>(o: T): T {
+  try {
+    const x = copia(o, false, 0)
+    if (x !== OMITE) return x as T
+  } catch (e) { if (e !== NO_PLANO) throw e }
+  return JSON.parse(JSON.stringify(o)) as T
+}
+
 export const anioDe = (m: string): number => Number(m.slice(0, 4))
 export const mesNum = (m: string): number => Number(m.slice(5, 7))
-export const ord = (m: string): number => anioDe(m) * 12 + mesNum(m) - 1
+const ORD = new Map<string, number>()
+/** Índice del mes desde el año 0; se memoriza porque una corrida lo pide miles de veces sobre los mismos meses. */
+export const ord = (m: string): number => {
+  let i = ORD.get(m)
+  if (i === undefined) { i = anioDe(m) * 12 + mesNum(m) - 1; ORD.set(m, i) }
+  return i
+}
 export const mesDe = (i: number): string => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`
 
 export function meses(inicio: string, fin: string): string[] {

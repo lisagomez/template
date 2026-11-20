@@ -91,12 +91,12 @@ function monetiza(n: Linea, s: EstadoLinea, nuevos: number, t: number, mes: stri
 /** Ingreso de las cohortes de los últimos 12 meses, separando lo que originó el aliado de lo directo. */
 function cohortes(M: Mundo, n: Linea, s: EstadoLinea, nuevos: number, f: Factores): { ingAli: number; ingDir: number } {
   const ventana = M.S.politica.ventanaComisionMeses
-  const ticket = n.monetizacion.filter((m) => m.recurrencia === 'mensual').reduce((a, m) => a + m.precio * (1 - m.ajustePct) * (1 - m.descuentoPct), 0) * f.fPrecio
-  const unico = n.monetizacion.filter((m) => m.recurrencia === 'unica').reduce((a, m) => a + m.precio * (1 - m.ajustePct) * (1 - m.descuentoPct), 0)
+  const ticket = s.ticketNeto * f.fPrecio
+  const unico = s.unicoNeto
   const ali = nuevos * n.shareAliado, dir = nuevos - ali
   s.cohAli.unshift(ali); s.cohDir.unshift(dir); corta(s.cohAli, ventana); corta(s.cohDir, ventana)
   let ingAli = ali * unico * f.fPrecio, ingDir = dir * unico * f.fPrecio
-  for (let k = 0; k < s.cohAli.length; k++) { const sv = Math.pow(1 - n.churn, k) * ticket; ingAli += (s.cohAli[k] || 0) * sv; ingDir += (s.cohDir[k] || 0) * sv }
+  for (let k = 0; k < s.cohAli.length; k++) { const sv = (s.supervivencia[k] ?? Math.pow(1 - n.churn, k)) * ticket; ingAli += (s.cohAli[k] || 0) * sv; ingDir += (s.cohDir[k] || 0) * sv }
   return { ingAli, ingDir }
 }
 
@@ -126,11 +126,13 @@ function unaLinea(M: Mundo, libro: string, n: Linea, mes: string, t: number, f: 
   const comSetup = honorarioSetup(M, n, mo.setup, f.real)
   const row: FilaLinea = {
     mes, libro, linea_id: n.id, segmento_id: n.segmento, tipo: f.real ? 'real' : 'plan', nuevos: r2(nuevos), bajas: r2(bajas), activos: r2(s.activos),
-    ticket: r2(n.monetizacion.filter((m) => m.recurrencia === 'mensual').reduce((a, m) => a + m.precio * (1 - m.ajustePct) * (1 - m.descuentoPct), 0) * f.fPrecio),
+    ticket: r2(s.ticketNeto * f.fPrecio),
     mrr: r2(mo.mrr), setup: r2(mo.setup), ingresos: r2(ingresos), produccion_bruta: r2(mo.produccion), ajustes_contractuales: r2(mo.ajustes),
     costo_directo: r2(mo.costo), adquisicion: r2(adquisicion), comision_origen: r2(comOrigen), comision_cro: r2(comCRO), revshare: r2(revShare), honorario_setup: r2(comSetup),
   }
   M.filasLinea.push(row)
+  const delMes = M.filasPorMes.get(mes)
+  if (delMes) delMes.push(row); else M.filasPorMes.set(mes, [row])
   T.nuevos += nuevos; T.bajas += bajas; T.activos += s.activos; T.mrr += mo.mrr; T.setup += mo.setup; T.ingresos += ingresos
   T.produccion += mo.produccion; T.ajustes += mo.ajustes; T.costoDirecto += mo.costo; T.adquisicion += adquisicion
   T.comOrigen += comOrigen + comSetup; T.comCRO += comCRO; T.revShare += revShare

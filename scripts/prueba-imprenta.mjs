@@ -18,6 +18,10 @@ import {
   normalizaSlug, casa, heredaGrados, escaneaLibreria, localizaLibreria, clasifica, sinDeclarar,
   normalizaGrado,
 } from './lib/imprenta.mjs';
+import {
+  ultimaEstable, goMinimo, lineaDeGo, toolchainObjetivo, riesgosDeProcedencia, difArchivos,
+  minSkillDeFuente, versionDeSkill, skillsDesfasados,
+} from './lib/actualiza-imprenta.mjs';
 
 const verde = (s) => `\x1b[32m${s}\x1b[0m`;
 const rojo = (s) => `\x1b[31m${s}\x1b[0m`;
@@ -241,6 +245,57 @@ comprueba('un grado A con dimensiones sin puntuar se marca PARCIAL',
   clasifica(svcP, { p: { grade: 'A', sinPuntuar: ['auth_protocol'] } }, 'A').parciales.length === 1);
 comprueba('un grado A completo no se marca parcial',
   clasifica(svcP, { p: { grade: 'A', sinPuntuar: [] } }, 'A').parciales.length === 0);
+
+// --- 10. actualiza:imprenta (2026-11-20) -------------------------------------
+// Con Go 1.26.7 la imprenta ya no imprimia: su `govulncheck` tumbaba el CLI generado, y la
+// 4.35.7 pedia Go >= 1.26.11. Y el instalador de upstream hace `@latest`. Cada caso, uno de esos.
+const publicadas = ['v4.31.1', 'v4.35.7', 'v4.36.0-rc1', 'v5.0.0', 'v4.9.9'];
+comprueba('la ultima estable de la v4: ni la rc ni la v5',
+  ultimaEstable(publicadas, 4) === 'v4.35.7', ultimaEstable(publicadas, 4));
+comprueba('compara como version, no como texto (4.35 > 4.9)',
+  ultimaEstable(['v4.9.9', 'v4.35.7'], 4) === 'v4.35.7');
+comprueba('lee el minimo de Go del go.mod, no la linea `toolchain`',
+  goMinimo('module x\n\ngo 1.26.11\n\ntoolchain go1.27.0\n') === '1.26.11');
+const tcs = ['v0.0.1-go1.26.7.linux-amd64', 'v0.0.1-go1.26.11.linux-amd64', 'v0.0.1-go1.26.12.darwin-arm64',
+  'v0.0.1-go1.27.4.linux-amd64', 'v0.0.1-go1.26.13rc1.linux-amd64'];
+const pide = (minimo, actual = 'go1.26.7') =>
+  toolchainObjetivo(tcs, { linea: lineaDeGo(actual), minimo, actual, plataforma: 'linux-amd64' });
+comprueba('Go: el ultimo parche de la linea que cumple el minimo, de esta plataforma y sin rc',
+  pide('1.26.11') === 'go1.26.11', pide('1.26.11'));
+comprueba('Go: nunca salta de linea aunque haya una 1.27 (la 1.27.0 rompio la imprenta)',
+  pide('1.26.6') === 'go1.26.11');
+comprueba('Go: si la linea no llega al minimo, no hay objetivo (es un CDC, no un parche)',
+  pide('1.27.1') === null);
+comprueba('Go: nunca baja del Go que ya esta en uso',
+  toolchainObjetivo(tcs, { linea: '1.26', minimo: '1.26.6', actual: 'go1.26.12', plataforma: 'linux-amd64' }) === null);
+const mod = 'github.com/mvanhorn/cli-printing-press/v4';
+const limpio = { GOSUMDB: 'sum.golang.org', GOFLAGS: '', GOPRIVATE: 'github.com/miempresa/*' };
+comprueba('procedencia: con sum.golang.org y otro GOPRIVATE no hay riesgo',
+  riesgosDeProcedencia(limpio, mod).length === 0);
+comprueba('procedencia: GOSUMDB=off se caza',
+  riesgosDeProcedencia({ ...limpio, GOSUMDB: 'off' }, mod).length === 1);
+comprueba('procedencia: un GONOSUMDB con comodin que cubre el modulo se caza',
+  riesgosDeProcedencia({ ...limpio, GONOSUMDB: 'github.com/mvanhorn/*' }, mod).length === 1);
+comprueba('procedencia: GOFLAGS=-insecure se caza',
+  riesgosDeProcedencia({ ...limpio, GOFLAGS: '-mod=mod -insecure' }, mod).length === 1);
+const dif = difArchivos({ 'a/SKILL.md': '1', 'a/viejo.md': '2', 'b/x': '3' }, { 'a/SKILL.md': '9', 'b/x': '3', 'c/n': '4' });
+comprueba('skills: separa cambiados, nuevos y quitados, y no cuenta los iguales',
+  dif.cambiados.join() === 'a/SKILL.md' && dif.nuevos.join() === 'c/n' && dif.quitados.join() === 'a/viejo.md');
+// La 4.35.7 exige skills >= 3.0.0 y aqui habia 2.0.0: el binario se habria puesto con los skills
+// desfasados, avisando en cada llamada. Binario y skills van juntos (y los skills, por CDC).
+comprueba('lee MinSkillVersion del fuente de la imprenta',
+  minSkillDeFuente('package cli\n\nconst MinSkillVersion = "3.0.0"\n') === '3.0.0');
+comprueba('una version sin la constante no exige skills',
+  minSkillDeFuente('package cli\n') === null && skillsDesfasados('2.0.0', null) === false);
+const skillMd = '---\nname: printing-press\nversion: 2.0.0\nmin-binary-version: "4.0.0"\n---\n\nversion: 9.9.9\n';
+comprueba('lee la version del frontmatter del SKILL.md, no la de su cuerpo',
+  versionDeSkill(skillMd) === '2.0.0', versionDeSkill(skillMd));
+comprueba('skills 2.0.0 contra un minimo 3.0.0: desfasados',
+  skillsDesfasados('2.0.0', '3.0.0') === true);
+comprueba('sin version legible en el SKILL.md cuenta como desfasado, no como al dia',
+  skillsDesfasados(null, '3.0.0') === true);
+comprueba('skills 3.0.0 contra un minimo 3.0.0: compatibles',
+  skillsDesfasados('3.0.0', '3.0.0') === false);
 
 if (fallos > 0) {
   console.log(rojo(`\n✗ ${fallos} caso(s) en rojo. Cada uno es un bug que el origen ya pago:`));

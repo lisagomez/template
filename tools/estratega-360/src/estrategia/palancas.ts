@@ -5,7 +5,7 @@
  */
 import type { Ajustes, Caso } from '../caso.js'
 import { simula } from '../motor/simula.js'
-import { indicadores, lecturaPartes } from '../terminos/lectura.js'
+import { lecturaPartes, maxDeuda as maxDeudaDe } from '../terminos/lectura.js'
 import { clona } from '../motor/util.js'
 
 export interface Palanca {
@@ -102,7 +102,7 @@ export function evalua(c: Caso, aj: Ajustes, deudaBase: number | null): Evaluaci
     if (d > 0) fuera.push(p.id)
     dist += d * d; centro += (p.equilibrio - 1) ** 2
   }
-  const maxDeuda = indicadores(sim).maxDeuda
+  const maxDeuda = maxDeudaDe(sim)
   const exceso = deudaBase && deudaBase > 0 ? Math.max(0, maxDeuda / deudaBase - 1.25) : 0
   // la distancia a la banda pesa más que el conteo: meter a una parte en banda pasándole el exceso a otra no cuenta como mejora
   return { ajustes: aj, eq, enBanda: L.partes.length - fuera.length, fuera, score: 10 * fuera.length + 100 * dist + 0.5 * centro + 50 * exceso, maxDeuda }
