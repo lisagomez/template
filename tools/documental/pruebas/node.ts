@@ -61,3 +61,30 @@ test('el porcentaje se compara por su valor, no por cómo se escribe', async () 
   assert.equal(c('La fabricación vuelve a casa, antes externalizada en un 80 %.', 'La fabricación vuelve a casa, antes externalizada en un 80%.').dice, true);
   assert.equal(c('Creció un 80 %.', 'Creció un 60%.').dice, false);
 });
+
+test('SABOTAJE un encargo repetido reusa el expediente reciente de uno igual; otro encargo o uno viejo, no', async () => {
+  const { mkdtemp, mkdir, writeFile, utimes } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { expedienteReusable } = await import('../dist/node/index.js');
+  const base = await mkdtemp(join(tmpdir(), 'doc-reuso-'));
+  const e = { tema: 'LEGO', idioma: 'es' as const, minutos: 10, angulo: 'crisis', topeUsd: 2 };
+  const pon = async (id: string, encargo: object, diasAtras: number) => {
+    await mkdir(join(base, 'tareas'), { recursive: true });
+    await mkdir(join(base, 'producciones', id), { recursive: true });
+    await writeFile(join(base, 'tareas', `${id}.json`), JSON.stringify({ id, encargo }));
+    const ruta = join(base, 'producciones', id, 'expediente.json');
+    await writeFile(ruta, '{}');
+    const t = (Date.now() - diasAtras * 86_400_000) / 1000;
+    await utimes(ruta, t, t);
+  };
+  await pon('vieja-aaaaaa', e, 9);
+  await pon('solo-vieja-e', { ...e, angulo: 'otro' }, 9);
+  await pon('reciente-bbb', { ...e, topeUsd: 3 }, 1);
+  await pon('otra-cccccc', { ...e, tema: 'Nokia' }, 0);
+  await pon('anterior-dd', e, 2);
+  assert.equal((await expedienteReusable(base, e))?.tarea, 'reciente-bbb', 'el más reciente de un encargo igual; el tope no cuenta');
+  assert.equal(await expedienteReusable(base, { ...e, minutos: 12 }), null, 'otros minutos, otro encargo');
+  assert.equal(await expedienteReusable(base, { ...e, angulo: 'otro' }), null, 'de más de 7 días: se vuelve a investigar');
+  assert.equal(await expedienteReusable(join(base, 'no-existe'), e), null);
+});

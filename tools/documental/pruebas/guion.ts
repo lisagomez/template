@@ -5,7 +5,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CALIBRACION_DE_LARGO, escribeGuion, pide, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, palabrasPorCapitulo, type Contexto } from '../dist/node/index.js';
+import { CALIBRACION_DE_LARGO, escribeGuion, pide, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, palabrasPorCapitulo, PODA_FINAL_MAXIMA, type Contexto } from '../dist/node/index.js';
 import { hechosEnTension, type Encargo, type Expediente, type Gasto } from '../dist/index.js';
 import { expediente, guion } from './_datos.ts';
 
@@ -118,8 +118,10 @@ async function ciclo(veredictos: Array<string | null>, cuantas: (k: number) => n
       const k = capitulos++, palo = palabraUnica(k);
       contenido = { frases: [...Array.from({ length: cuantas(k) }, () => ({ texto: `El fundador abrió un taller de ${palo} en 1932.`, hechos: ['h3'] })), ...extra(usuario)] };
     } else if (usuario.includes('FRASES:')) {
+      // «titulo: …» cae en la cabecera (no se poda); «muchas: …» son 4 frases; «otra: …», la f026; lo demás, la f025.
       const v = veredictos[Math.min(criticas++, veredictos.length - 1)];
-      contenido = { hallazgos: v ? [{ frase: 'f025', problema: v, bloquea: true }] : [] };
+      const donde = !v ? [] : v.startsWith('titulo:') ? ['titulo'] : v.startsWith('muchas:') ? ['f025', 'f026', 'f027', 'f028'] : v.startsWith('otra:') ? ['f026'] : ['f025'];
+      contenido = { hallazgos: donde.map((frase) => ({ frase, problema: v, bloquea: true })) };
     } else contenido = { ...ESQUELETO, capitulos: SIETE.map((c) => ({ ...c, idea: 'idea', hechos: ['h3'] })) };
     return new Response(JSON.stringify({ usage: { cost: 0.001 }, choices: [{ message: { content: JSON.stringify(contenido) } }] }));
   }) as typeof fetch;
@@ -143,15 +145,15 @@ test('SABOTAJE el ciclo recuerda lo señalado en rondas anteriores y el guionist
 });
 
 test('SABOTAJE un crítico que nunca aprueba frena en la ronda 6, no en la 4', async () => {
-  const c = await ciclo(['siempre hay algo']);
-  await assert.rejects(guionCriticado(ENCARGO, conTension(), c.ctx), (e: unknown) => e instanceof GuionNoAprobado && e.rondas.length === 6);
-  assert.equal(c.criticas(), 6);
+  // Con el título bloqueado no se reescribe ningún capítulo: el guion se repite y su crítica sale de la caché local;
+  // por eso se cuentan las rondas del ciclo, no las llamadas.
+  const c = await ciclo(['titulo: siempre hay algo']);
+  await assert.rejects(guionCriticado(ENCARGO, conTension(), c.ctx), (e: unknown) => e instanceof GuionNoAprobado && e.rondas.length === 6 && e.rondas.every((r) => !r.codigo.length));
 });
 
 test('SABOTAJE una reparación de código no gasta ronda del crítico: 6 críticas aunque haya rondas de código', async () => {
-  const c = await ciclo(['siempre hay algo'], (k) => (k < 7 ? 10 : 24));
+  const c = await ciclo(['titulo: siempre hay algo'], (k) => (k < 7 ? 10 : 24));
   await assert.rejects(guionCriticado(ENCARGO, conTension(), c.ctx), (e: unknown) => e instanceof GuionNoAprobado && e.rondas.length === 7 && e.rondas[0]!.codigo.some((h) => h.regla === 'largo-fuera-de-rango') && /6 rondas del crítico \(7 vueltas/.test(e.message));
-  assert.equal(c.criticas(), 6);
 });
 
 test('SABOTAJE las reparaciones de código tienen tope: se agotan sin llamar al crítico', async () => {
@@ -273,4 +275,21 @@ test('SABOTAJE lo que se lee y se escribe en la caché del proveedor queda en el
   await pide({ llave: 'k', cache: await mkdtemp(join(tmpdir(), 'doc-cache-')), topeUsd: 5, gastos, fetch: falso }, { clase: 'guion-de-video', modelo: 'anthropic/x', precio: { entrada: 1, salida: 1 }, sistema: 's', usuario: 'u', prefijo: 'p', maxTokens: 10 });
   assert.equal(gastos[0]!.cacheLeidos, 900);
   assert.equal(gastos[0]!.cacheEscritos, 0);
+});
+
+test('SABOTAJE al agotar las rondas, si quedan pocas frases bloqueadas se podan y el crítico revisa una vez más', async () => {
+  const c = await ciclo(['inventa', 'inventa', 'inventa', 'inventa', 'inventa', 'inventa', null]);
+  const r = await guionCriticado(ENCARGO, conTension(), c.ctx);
+  assert.equal(c.criticas(), 7, 'seis rondas y la revisión de lo podado');
+  assert.equal(r.rondas.at(-1)!.aprobado, true);
+  assert.equal(r.guion.frases.length, 24 * 7 - 1, 'se fue solo la frase bloqueada');
+});
+
+test('SABOTAJE la poda final ocurre una vez, no poda la cabecera ni más de PODA_FINAL_MAXIMA frases', async () => {
+  const una = await ciclo(['inventa', 'inventa', 'inventa', 'inventa', 'inventa', 'inventa', 'otra: inventa']);
+  await assert.rejects(guionCriticado(ENCARGO, conTension(), una.ctx), GuionNoAprobado);
+  assert.equal(una.criticas(), 7, 'una sola poda final: lo que bloquea la revisión de lo podado ya no se poda');
+  const muchas = await ciclo(['muchas: inventa']);
+  await assert.rejects(guionCriticado(ENCARGO, conTension(), muchas.ctx), GuionNoAprobado);
+  assert.equal(muchas.criticas(), 6, `con más de ${PODA_FINAL_MAXIMA} frases bloqueadas no se poda`);
 });

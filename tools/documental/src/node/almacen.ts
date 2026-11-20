@@ -5,10 +5,11 @@
  * - Ningún rol de servicio ni agente tiene camino para escribir una aprobación (el método lo rechaza).
  */
 import { randomBytes } from 'node:crypto';
-import { appendFile, mkdir, readFile } from 'node:fs/promises';
+import { appendFile, mkdir, readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { decide, type Aprobacion, type Rol } from '../gobierno.js';
 import { cambiaEstado, marcaPaso, nuevaTarea, type Estacion, type EstadoEstacion, type EstadoTarea, type Tarea } from '../tareas.js';
+import type { Encargo } from '../tipos.js';
 import { escribeJson, huella, leeJsonSiExiste } from './archivos.js';
 import { huellaActualDelPaquete } from './huella-paquete.js';
 
@@ -30,6 +31,26 @@ export interface Almacen {
 }
 
 const ahora = () => new Date().toISOString();
+
+/**
+ * El expediente más reciente de un encargo igual (tema, ángulo, idioma y minutos; el tope no cuenta) con menos de `dias`
+ * días, o null. Medido el 2026-11-20: entre dos encargos iguales con 40 minutos de diferencia cambió una fuente y el
+ * expediente pasó de 74 a 73 hechos, así que nada de lo ya pagado en la caché del modelo servía. Reusarlo hace
+ * reproducible el reintento y ahorra la investigación; pasados los días, se vuelve a investigar.
+ */
+export async function expedienteReusable(base: string, e: Encargo, ahoraMs = Date.now(), dias = 7): Promise<{ tarea: string; ruta: string } | null> {
+  const igual = (o: Partial<Encargo> | undefined) => !!o && o.tema === e.tema && (o.angulo ?? '') === (e.angulo ?? '') && o.idioma === e.idioma && o.minutos === e.minutos;
+  let mejor: { tarea: string; ruta: string; ms: number } | null = null;
+  for (const f of await readdir(join(/*turbopackIgnore: true*/ base, 'tareas')).catch(() => [] as string[])) {
+    if (!f.endsWith('.json')) continue;
+    const t = await leeJsonSiExiste<Tarea>(join(/*turbopackIgnore: true*/ base, 'tareas', f));
+    if (!t || !igual(t.encargo as Partial<Encargo>)) continue;
+    const ruta = join(/*turbopackIgnore: true*/ base, 'producciones', t.id, 'expediente.json');
+    const ms = await stat(ruta).then((s) => s.mtimeMs, () => null);
+    if (ms !== null && ahoraMs - ms < dias * 86_400_000 && (!mejor || ms > mejor.ms)) mejor = { tarea: t.id, ruta, ms };
+  }
+  return mejor && { tarea: mejor.tarea, ruta: mejor.ruta };
+}
 const valido = (id: string) => /^[A-Za-z0-9_-]{6,80}$/.test(id);
 
 export function creaAlmacen(base: string): Almacen {

@@ -3,7 +3,7 @@
  * Conecta el routing (clase → modelo fijado), la contabilidad, la voz local de plano-video y el estudio.
  * Uso: node scripts/documental/trabajador.ts <id-de-tarea>
  */
-import { appendFile, readFile, writeFile } from 'node:fs/promises'
+import { appendFile, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -12,7 +12,7 @@ import { modeloPara, type ClaseDeTarea } from '../../src/lib/ai/routing.ts'
 import { registraUso, type EventoDeUso, type Registrador } from '../../src/lib/ai/contabilidad.ts'
 import { cargaMotorDeVoz, comparaConGuion, recortaSilencio } from '../../tools/plano-video/dist/index.js'
 import { TopeExcedido, type Encargo, type Gasto } from '../../tools/documental/dist/index.js'
-import { carpetaDeTrabajo, comparaNarracion, creaAlmacen, leeJsonSiExiste, produce, reabreDesde, type Contexto, type Modelos } from '../../tools/documental/dist/node/index.js'
+import { carpetaDeTrabajo, comparaNarracion, creaAlmacen, expedienteReusable, leeJsonSiExiste, produce, reabreDesde, type Contexto, type Modelos } from '../../tools/documental/dist/node/index.js'
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const id = process.argv[2] ?? ''
@@ -94,6 +94,15 @@ async function principal(): Promise<void> {
   const e = t.encargo as Encargo
   const carpeta = almacen.carpetaDe(id)
   await writeFile(join(almacen.base, 'tareas', `${id}.pid`), String(process.pid))
+  // Un encargo igual reciente deja su expediente: el reintento es reproducible y lo ya pagado sale de la caché.
+  if (!existsSync(join(carpeta, 'expediente.json'))) {
+    const previo = await expedienteReusable(almacen.base, e)
+    if (previo) {
+      await mkdir(carpeta, { recursive: true })
+      await copyFile(previo.ruta, join(carpeta, 'expediente.json'))
+      await appendFile(join(carpeta, 'bitacora.log'), `${new Date().toISOString()} expediente reusado de ${previo.tarea}\n`)
+    }
+  }
   let r = await corre(e, carpeta)
   if (r.veredicto.veredicto === 'rechazado') {
     const estaciones = [...r.veredicto.reglas.filter((x) => !x.ok).map((x) => x.estacion), ...r.veredicto.hallazgosModelo.filter((h) => h.bloquea).map((h) => h.donde)]

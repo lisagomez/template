@@ -8,7 +8,8 @@ import { mkdtemp, readdir, readFile, stat } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hechosEnTension, type Encargo, type Expediente, type Tension } from '../../tools/documental/dist/index.js';
+import { hechosEnTension, TopeExcedido, type Encargo, type Expediente, type Tension } from '../../tools/documental/dist/index.js';
+import { modeloPara, type ClaseDeTarea } from '../../src/lib/ai/routing.ts';
 import { escribeGuion, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, HOLGURA_DE_RESERVA, PALABRAS_POR_HECHO, type Contexto } from '../../tools/documental/dist/node/index.js';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -310,6 +311,33 @@ async function parteDeEntrada(corridas: readonly Corrida[]): Promise<number> {
   return entrada / (entrada + 5 * salida);
 }
 
+/**
+ * E7: la última corrida, repetida solo de la caché (sin red y con tope 0): sus vueltas tienen que salir idénticas a las de
+ * su bitácora, y lo único nuevo que pediría el código de hoy es lo que se paga. Así se sabe, antes de gastar, qué cuesta
+ * relanzar el mismo encargo con el expediente reusado.
+ */
+async function e7(c: Corrida): Promise<boolean> {
+  const t = JSON.parse(await readFile(join(DATOS, 'a2a', 'tareas', `${c.id}.json`), 'utf8')) as { encargo: Encargo };
+  const elige = (clase: ClaseDeTarea) => { const m = modeloPara(clase); return { clase, modelo: m.modelo, precio: { entrada: m.precio.entrada, salida: m.precio.salida } }; };
+  const log: string[] = [];
+  const sinRed = (async () => { throw new Error('emulación: esta llamada no estaba en la caché'); }) as typeof fetch;
+  const ctx: Contexto = { log: (l) => log.push(l), prompts: join(RAIZ, 'tools/documental/prompts'),
+    modelos: { investigacion: elige('investigacion-de-hechos'), guion: elige('guion-de-video'), critica: elige('critica-de-guion'), escaleta: elige('escaleta-de-documental'), revisionImagen: elige('revision-de-imagen'), supervisor: elige('supervision-de-documental'), imagen: elige('revision-de-imagen') },
+    llm: { llave: 'emulado', cache: join(DATOS, 'cache-llm'), topeUsd: 0, gastos: [], fetch: sinRed } };
+  let final = 'aprobado de la caché';
+  try { await guionCriticado(t.encargo, c.x, ctx); } catch (err) { final = err instanceof TopeExcedido ? `pide algo nuevo: hasta ${/podría costar ([\d.]+)/.exec(err.message)?.[1] ?? '?'} USD` : (err as Error).message.slice(0, 120); }
+  const rondas = (l: string[]) => l.filter((x) => / ?crítica ronda /.test(x)).map((x) => x.replace(/^.*crítica ronda /, ''));
+  const reales = rondas((await readFile(join(DATOS, 'a2a', 'producciones', c.id, 'bitacora.log'), 'utf8')).split('\n'));
+  const repetidas = rondas(log);
+  const iguales = reales.length > 0 && reales.every((r, i) => repetidas[i] === r);
+  const poda = log.find((l) => l.includes('poda final'));
+  console.log(`  corrida ${c.id.slice(0, 8)}: ${reales.length} vueltas en su bitácora; repetidas de la caché: ${repetidas.length}`);
+  console.log(`  ${veredicto(iguales)} las ${reales.length} vueltas salen idénticas (${reales.map((r) => r.split(':')[0]).join(', ')})`);
+  console.log(`  ${veredicto(!!poda)} ${poda?.trim() ?? 'no hay poda final'}`);
+  console.log(`  y después: ${final}`);
+  return iguales && !!poda && final.startsWith('pide algo nuevo');
+}
+
 const corridas = await leeCorridas();
 const conCritica = corridas.filter((c) => c.criticas.length);
 console.log(`Datos: ${corridas.length} corridas con rondas, ${conCritica.length} con crítico, ${conCritica.reduce((s, c) => s + c.criticas.length, 0)} críticas reales.\n`);
@@ -331,6 +359,10 @@ console.log(`  ${veredicto(r5)}\n`);
 console.log('E6 · la caché del proveedor: el prefijo común de los capítulos se puede cachear');
 const { ok: r6, ahorro: ahorroCache } = await e6(escrituras.filter((w) => w.creada >= PROMPT_ACTUAL).sort((a, b) => a.creada.localeCompare(b.creada)).at(-1)!, await parteDeEntrada(corridas));
 console.log(`  ${veredicto(r6)}\n`);
+console.log('E7 · la última corrida se repite gratis desde la caché hasta la poda final, y solo la revisión extra es nueva');
+const ultima = corridas.filter((c) => c.criticas.length).sort((a, b) => a.rondas[0]!.cuando.localeCompare(b.rondas[0]!.cuando)).at(-1)!;
+const r7 = await e7(ultima);
+console.log(`  ${veredicto(r7)}\n`);
 
 const p = { ...mide(corridas), ahorroCache };
 console.log('Medido en las corridas grabadas:');
@@ -359,5 +391,5 @@ const r4 = central.aprueba >= 0.8;
 console.log(`\nE4 · con todo lo implementado y el supuesto central (50 %), el guion aprueba al menos 8 de cada 10 veces\n  ${veredicto(r4)} (${pct(central.aprueba, 1)})`);
 const necesita = central.p90 + resto;
 console.log(`\nPresupuesto: guion p90 ${central.p90.toFixed(2)} + resto de la producción ${resto.toFixed(2)} (estimado del spec, no medido) = ${necesita.toFixed(2)} USD${Number.isFinite(margen) ? ` · margen de la llave ${margen.toFixed(2)}: ${veredicto(margen >= necesita).trim()}` : ''}`);
-console.log(`\n${[r1, r2, r3, r4, r5, r6].filter(Boolean).length}/6 evaluaciones pasan`);
-process.exitCode = r1 && r2 && r3 && r5 && r6 ? 0 : 1;
+console.log(`\n${[r1, r2, r3, r4, r5, r6, r7].filter(Boolean).length}/7 evaluaciones pasan`);
+process.exitCode = r1 && r2 && r3 && r5 && r6 && r7 ? 0 : 1;

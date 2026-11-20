@@ -375,3 +375,17 @@ caracteres por petición, idéntico en los 8 capítulos y por encima del mínimo
 escribir; en la proyección, el guion medio baja de 1,91 a 1,45 USD (supuesto central) y de 1,41 a 1,07 (cota). Es
 estimado: la próxima corrida lo mide (`cacheLeidos` y `cacheEscritos` en `gasto.json`). El cambio de lo que lee el
 guionista se añadió a la propuesta de CDC, que sigue sin firmar.
+
+**Corrida completa `33e576f3`** (tope 3 USD, gastó 2,11). El largo de cero volvió a caer en rango (54 hechos, 1369
+palabras) y la poda de código funcionó. La caché del proveedor se midió en real: el guionista leyó de ella el 60 % de su
+entrada y cada escritura bajó de ~0,16 a ~0,07 USD; ahora el crítico es el 72 % del gasto (6 revisiones de ~8500 tokens,
+por encima del tope viejo de 8000). El guion no aprobó: 15 → 4 → 4 → 8 → 8 → 2 bloqueantes; los 2 finales, en frases (un
+600 % que la fuente calcula mal y una fecha añadida). Con 6 pares de críticas seguidas, las razones medidas son tensión
+×1,38 y lo demás ×0,50; la proyección con todo lo implementado aprueba el 66–72 % (sin contar la poda final).
+
+**Poda final y expediente reusado.** Al agotar las 6 rondas, si quedan como mucho `PODA_FINAL_MAXIMA` (3) frases
+bloqueadas y ninguna en la cabecera, se quitan y el crítico revisa una vez más; decide él. Y un encargo igual (tema,
+ángulo, idioma y minutos) reusa el expediente de menos de 7 días: entre `9fed2702` y `33e576f3` cambió una fuente y el
+expediente pasó de 74 a 73 hechos, así que nada de lo pagado servía. **E7 PASA**: repetida solo de la caché, sin red y con
+tope 0, la corrida `33e576f3` da sus 8 vueltas idénticas, poda f086 y f052 (1253 palabras) y lo único nuevo es la revisión
+extra del crítico (hasta 0,33 USD). `PALABRAS_POR_HECHO` pasa a 25,4–30,7 con la corrida nueva (E5 lo avisó).

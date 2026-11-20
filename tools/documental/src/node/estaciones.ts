@@ -193,11 +193,11 @@ export const HECHOS_MINIMOS: Readonly<Record<string, number>> = { prologo: 2, ac
  */
 export const HOLGURA_DE_RESERVA = 0;
 /**
- * Palabras que rinde cada hecho citado con el prompt de capítulo actual: medido en las 3 corridas desde que rige
- * (2026-11-20: 879 / 32, 1044 / 34 y 1207 / 46). El reparto no da más hechos de los que caben bajo el máximo con la cota
- * alta. E5 avisa cuando una corrida nueva sale de este rango: entonces se vuelve a medir.
+ * Palabras que rinde cada hecho citado con el prompt de capítulo actual: medido en las 4 corridas desde que rige
+ * (2026-11-20: 879 / 32, 1044 / 34, 1207 / 46 y 1369 / 54). El reparto no da más hechos de los que caben bajo el máximo
+ * con la cota alta. E5 avisa cuando una corrida nueva sale de este rango: entonces se vuelve a medir.
  */
-export const PALABRAS_POR_HECHO: readonly [number, number] = [26.2, 30.7];
+export const PALABRAS_POR_HECHO: readonly [number, number] = [25.4, 30.7];
 
 /**
  * Los hechos que el esqueleto no previó, repartidos entre los actos y el contrapunto hasta su mínimo más una holgura, y
@@ -311,6 +311,14 @@ export function podaSiBasta(g: Guion, codigo: readonly Hallazgo[], x: Expediente
   return revisaGuionEnCodigo(reparaGuion(podado, x), x, minutos).length ? null : podado;
 }
 
+/**
+ * Frases que, como mucho, se podan al agotar las rondas del crítico. Medido el 2026-11-20 (corrida 33e576f3): tras 6
+ * críticas quedaban 2 bloqueantes, los dos en frases (un 600 % que la fuente calcula mal y una fecha añadida). Quitar
+ * frases no inventa nada; el crítico revisa una vez más lo que queda y decide él. Con más de 3, el guion tiene un
+ * problema de fondo y no se rescata recortando.
+ */
+export const PODA_FINAL_MAXIMA = 3;
+
 export interface RondaDeCritica { readonly ronda: number; readonly codigo: readonly Hallazgo[]; readonly critico: readonly Hallazgo[]; readonly aprobado: boolean }
 
 /** El guion no pasó la crítica: el error lleva la última versión y sus rondas (para un borrador técnico, nunca entregable). */
@@ -338,7 +346,7 @@ export async function guionCriticado(e: Encargo, x: Expediente, ctxBase: Context
   let g: Guion & { esqueleto?: Esqueleto } = await escribeGuion(e, x, ctx);
   const historia: RondaDeCritica[] = [];
   const memoria: Recuerdo[] = [];
-  let criticas = 0, arreglos = 0;
+  let criticas = 0, arreglos = 0, extra = 0;
   for (let n = 1; ; n++) {
     g = { ...reparaGuion(g, x), esqueleto: g.esqueleto };
     const codigo = revisaGuionEnCodigo(g, x, e.minutos);
@@ -354,7 +362,15 @@ export async function guionCriticado(e: Encargo, x: Expediente, ctxBase: Context
       if (podado) { ctx.log(`   poda: ${codigo.length} frase(s) con hallazgos de código, sin llamar al modelo`); g = { ...podado, esqueleto: g.esqueleto }; continue; }
       if (arreglos >= reparaciones) break;
       arreglos++;
-    } else if (criticas >= rondas) break;
+    } else if (criticas >= rondas + extra) {
+      const bloquean = critico.filter((h) => h.bloquea);
+      const podado = extra === 0 && bloquean.length <= PODA_FINAL_MAXIMA ? podaSiBasta(g, bloquean, x, e.minutos) : null;
+      if (!podado) break;
+      extra = 1;
+      ctx.log(`   poda final: ${bloquean.length} frase(s) que el crítico bloqueó (${bloquean.map((h) => h.donde).join(', ')}), ${cuentaPalabras(podado.frases)} palabras; el crítico revisa una vez más`);
+      g = { ...podado, esqueleto: g.esqueleto };
+      continue;
+    }
     const bloquean = [...codigo, ...critico.filter((h) => h.bloquea)];
     const capDe = new Map(g.frases.map((f) => [f.id, f.capitulo]));
     g = await escribeGuion(e, x, ctx, { guion: g, hallazgos: bloquean, esqueleto: g.esqueleto, memoria: [...memoria] });
