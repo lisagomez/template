@@ -23,8 +23,8 @@
 - [El template, monorepo privado](project/herramientas-empaquetadas.md) — apps y herramientas; `docs/CREAR-UNA-HERRAMIENTA.md`.
 - [El ERP vive en erp/](project/erp-en-el-monorepo.md) — excepción a `tools/`; marca blanca y `erp_lector`.
 - [Hermes local](project/hermes-local-y-hermes-update.md) — el de ESTA máquina no es el de producción.
-- [Imprenta de CLIs](project/imprenta-de-clis.md) — los MCP cuestan 20363 tok/sesión (medido).
-- [Extractor documental](project/extractor-documental.md) — spec 010; A2A sin publicar; falta corpus real y GPU.
+- [Imprenta de CLIs](project/imprenta-de-clis.md) — MCP 20363 tok/sesión; `actualiza:imprenta`; binario y skills van juntos.
+- [Extractor documental](project/extractor-documental.md) — spec 010; A2A sin publicar; falta corpus real; cola en GPU AMD medida (`ocr-gpu-rocm`).
 - [Trayectorias](project/trayectorias.md) — spec 011; una tanda ~20 USD; errores = total ÷ total.
 - [Soporte SAP](project/soporte-sap-y-concepto-producto.md) — en main; B-3 abierta; [vista del experto](project/soporte-sap-vista-experto.md): despliegue.
 - [Turno 25](project/turno25-marca-y-banco.md) — marca única y banco de motores; abierto: marca v1.1.
@@ -34,9 +34,9 @@
 - [Oráculo Empresarial](project/oraculo-empresarial.md) — 1.5.0: zip autocontenido (`empaqueta:oraculo`), respaldo N0, `conectar`; no abre `reportes/`; MCP = CDC.
 
 ## reference/ — Dónde están las cosas
-- [Entorno de esta máquina](reference/entorno-git-y-red.md) — `gh` como lisagomez, sin sudo, GPU AMD sin cómputo en WSL, el 3000 ocupado.
+- [Entorno de esta máquina](reference/entorno-git-y-red.md) — `gh` como lisagomez, sin sudo, GPU AMD con ROCm solo en la distro `ubuntu-gpu`, el 3000 ocupado.
 - [Supabase MCP](reference/supabase-mcp.md) — solo lectura; qué proyecto es cuál; token por verificar.
-- [CI de GitHub](reference/ci-github-no-bloquea.md) — informa, no bloquea: `gh pr checks` antes del merge.
+- [CI de GitHub](reference/ci-github-no-bloquea.md) — informa, no bloquea: `gh pr checks` antes del merge; vigilar con `gh run list`.
 - [Reloj de pruebas en PGlite](reference/reloj-de-pruebas-en-pglite.md) — desplazar `Date.now` mueve la base y el código.
 - [Hablar por voz](reference/hablar-y-escuchar-por-voz.md) — `/dictado` y `npm run en-vivo`.
 - [/update-sf](reference/update-sf-upstream-congelado.md) — upstream congelado; lo local es superconjunto.

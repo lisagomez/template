@@ -1,0 +1,10 @@
+version: 2
+seeds:
+  - name: hallazgos_motor
+    description: >
+      Descuadres del MOTOR (no de esta capa) ya reportados a quien lo mantiene, uno por fila: la prueba que lo
+      encuentra, el caso, los términos que lo producen (vacío = cualquiera), el libro (vacío = todos) y los meses
+      que cubre (vacío = todos), con el motivo y la cifra.
+      Las pruebas no se rompen por ellos; `hallazgos_vigentes` los avisa (WARN) en cada corrida y
+      `hallazgos_resueltos` falla en cuanto el motor deja de reproducir uno, para que se quite de aquí.
+      NO es un lugar para silenciar fallas de esta capa: una fila nueva exige su hallazgo con caso, libro, mes y cifras.

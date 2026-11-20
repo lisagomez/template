@@ -1,0 +1,41 @@
+version: 2
+
+semantic_models:
+  - name: movimientos_efectivo
+    description: >
+      El reloj de caja (método, cash-inflow-outflow §7): cada movimiento en su fecha valor, ligado a su mes de servicio
+      de origen. Inflow y outflow son magnitudes positivas; flujo_neto = inflow − outflow. `actividad` es la vista
+      gerencial (la renta es operación) y `actividad_nif` la del estado NIF B-2 (la renta va a financiamiento).
+    model: ref('fct_movimientos_efectivo')
+    defaults: {agg_time_dimension: fecha_valor}
+    entities:
+      - {name: movimiento, type: primary, expr: movimiento_id}
+      - {name: corrida, type: foreign, expr: corrida_id}
+      - {name: caso, type: foreign, expr: caso_id}
+      - {name: libro, type: foreign, expr: libro_key}
+      - {name: entidad, type: foreign, expr: entidad_key}
+    dimensions:
+      - {name: fecha_valor, type: time, type_params: {time_granularity: month}}
+      - {name: mes_servicio, type: time, type_params: {time_granularity: month}}
+      # El tiempo del cobrado por cohorte: el mes de servicio; un movimiento sin origen (pago, anticipo, aportación)
+      # cae en su fecha valor, que no suma al cobrado (así ninguna fila queda sin tiempo).
+      - {name: mes_cohorte, type: time, type_params: {time_granularity: month}, expr: "coalesce(mes_servicio, fecha_valor)"}
+      - {name: direccion, type: categorical}
+      - {name: actividad, type: categorical}
+      - {name: actividad_nif, type: categorical}
+      - {name: categoria, type: categorical}
+      - {name: contraparte, type: categorical}
+      - {name: contraparte_tipo, type: categorical}
+      - {name: es_intercompania, type: categorical}
+      - {name: es_anticipo_no_aplicado, type: categorical}
+      - {name: restringido, type: categorical}
+    measures:
+      - {name: cash_inflow, agg: sum, expr: "case when direccion = 'entrada' then monto_mxn end"}
+      - {name: cash_outflow, agg: sum, expr: "case when direccion = 'salida' then monto_mxn end"}
+      # El mismo dinero, agregado por el mes del servicio que lo originó (calidad de cobranza por cohorte): entradas
+      # operativas de terceros con origen en el horizonte del caso, sin anticipos no aplicados (la cartera de antes
+      # del inicio no tiene IC contra el cual medirse).
+      - name: cobrado_por_cohorte
+        agg: sum
+        expr: "case when es_cobro_de_servicio then monto_mxn end"
+        agg_time_dimension: mes_cohorte

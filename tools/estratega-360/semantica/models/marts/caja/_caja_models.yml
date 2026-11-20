@@ -1,0 +1,20 @@
+version: 2
+models:
+  - name: fct_movimientos_efectivo
+    description: "El libro de efectivo del motor, un movimiento por fila (fecha valor, mes de servicio, actividad gerencial y NIF)."
+    columns:
+      - {name: movimiento_id, data_tests: [unique, not_null]}
+      - {name: categoria, data_tests: [not_null]}
+      - {name: fecha_valor, data_tests: [not_null]}
+      - name: direccion
+        data_tests: [{accepted_values: {arguments: {values: ['entrada', 'salida']}}}]
+      - name: actividad
+        data_tests: [{accepted_values: {arguments: {values: ['operacion', 'inversion', 'financiamiento']}}}]
+      - name: actividad_nif
+        data_tests: [{accepted_values: {arguments: {values: ['operacion', 'inversion', 'financiamiento']}}}]
+      - name: libro_key
+        data_tests: [{relationships: {arguments: {to: ref('dim_libro'), field: libro_key}}}]
+      - name: entidad_key
+        data_tests: [{relationships: {arguments: {to: ref('dim_entidad'), field: entidad_key}}}]
+      - name: corrida_id
+        data_tests: [{relationships: {arguments: {to: ref('dim_corrida'), field: corrida_id}}}]

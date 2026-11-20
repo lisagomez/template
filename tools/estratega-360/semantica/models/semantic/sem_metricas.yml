@@ -1,0 +1,105 @@
+version: 2
+
+# Las métricas del prototipo (los nombres que piden los tableros y el prototipo web), generalizadas a varios casos y
+# libros. Cada una tiene dueño y UNA definición; el tablero las pide por nombre y ninguna cifra se calcula fuera.
+# Toda consulta fija la corrida (corrida__terminos, corrida__escenario): ver sem_dimensiones.yml.
+metrics:
+  # ---------- Crecimiento ----------
+  - {name: ingresos, label: "Ingresos (IC del libro)", description: "Ingreso contratado de cada libro, INCLUIDO lo que cobra a otros libros (regalías, fees, licencias); sumado entre libros cuenta la intercompañía dos veces: el consolidado es ingreso_contratado.", type: simple, type_params: {measure: ingresos_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: mrr, label: "MRR", description: "Ingreso recurrente mensual al cierre del periodo.", type: simple, type_params: {measure: mrr_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: arr, label: "ARR", type: derived, type_params: {expr: "mrr * 12", metrics: [{name: mrr}]}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: ingreso_setup, label: "Ingreso por setup", type: simple, type_params: {measure: ingreso_setup_m}, config: {meta: {dueno: Comercial, unidad: MXN}}}
+  - {name: clientes_activos, label: "Clientes activos", type: simple, type_params: {measure: clientes_activos_m}, config: {meta: {dueno: Atencion, unidad: clientes}}}
+  - {name: clientes_nuevos, label: "Clientes nuevos", type: simple, type_params: {measure: clientes_nuevos_m}, config: {meta: {dueno: Comercial, unidad: clientes}}}
+  - {name: clientes_bajas, label: "Bajas", type: simple, type_params: {measure: clientes_bajas_m}, config: {meta: {dueno: Atencion, unidad: clientes}}}
+  - name: churn_pct
+    label: "Churn mensual %"
+    description: "Exacto a grano mes; en periodos largos divide las bajas del periodo entre los activos al cierre."
+    type: derived
+    type_params: {expr: "clientes_bajas * 100.0 / nullif(clientes_activos, 0)", metrics: [{name: clientes_bajas}, {name: clientes_activos}]}
+    config: {meta: {dueno: Atencion, unidad: "%"}}
+  - name: arpa
+    label: "Ingreso mensual por cliente"
+    type: derived
+    type_params: {expr: "mrr / nullif(clientes_activos, 0)", metrics: [{name: mrr}, {name: clientes_activos}]}
+    config: {meta: {dueno: Finanzas, unidad: MXN}}
+
+  # ---------- Rentabilidad (devengo) ----------
+  - {name: costo_directo, label: "Costo directo", type: simple, type_params: {measure: costo_directo_m}, config: {meta: {dueno: Operacion, unidad: MXN}}}
+  - {name: gasto_adquisicion, label: "Gasto de adquisición", type: simple, type_params: {measure: adquisicion_m}, config: {meta: {dueno: Comercial, unidad: MXN}}}
+  - {name: comisiones, label: "Comisiones y rev share", type: simple, type_params: {measure: comisiones_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: gasto_fijo, label: "Gasto fijo", type: simple, type_params: {measure: gasto_fijo_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: retribucion_socios_costo, label: "Costo de retribución fija de socios", type: simple, type_params: {measure: retribucion_socios_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: ebitda, label: "EBITDA devengado", description: "IC − castigos − costo de atención − opex, de cada libro (devengado: nunca sobre lo cobrado). Con todos los libros de un caso, ver ebitda_consolidado.", type: simple, type_params: {measure: ebitda_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - name: margen_ebitda_pct
+    label: "Margen EBITDA % (sobre IC)"
+    description: "EBITDA devengado ÷ ingreso contratado de servicios. Un libro sin servicios propios (la HQ de una franquicia) no tiene margen sobre IC: su EBITDA se lee contra `ingresos`."
+    type: derived
+    type_params: {expr: "ebitda * 100.0 / nullif(ingreso_contratado, 0)", metrics: [{name: ebitda}, {name: ingreso_contratado}]}
+    config: {meta: {dueno: Finanzas, unidad: "%"}}
+  - {name: utilidad_neta, label: "Utilidad neta", type: simple, type_params: {measure: utilidad_neta_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - name: margen_neto_pct
+    label: "Margen neto % (sobre IC)"
+    type: derived
+    type_params: {expr: "utilidad_neta * 100.0 / nullif(ingreso_contratado, 0)", metrics: [{name: utilidad_neta}, {name: ingreso_contratado}]}
+    config: {meta: {dueno: Finanzas, unidad: "%"}}
+  - name: cac
+    label: "Costo de adquisición por cliente"
+    type: derived
+    type_params: {expr: "gasto_adquisicion / nullif(clientes_nuevos, 0)", metrics: [{name: gasto_adquisicion}, {name: clientes_nuevos}]}
+    config: {meta: {dueno: Comercial, unidad: MXN}}
+
+  # ---------- Inversión, capital y caja ----------
+  - {name: capex, label: "Inversión (capex)", type: simple, type_params: {measure: capex_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: caja, label: "Caja al cierre", description: "Incluye la caja restringida (fondo de marketing).", type: simple, type_params: {measure: caja_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: deuda_puente, label: "Financiamiento puente", type: simple, type_params: {measure: deuda_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: capital_trabajo, label: "Capital de trabajo neto", description: "Lo que el motor llama capital de trabajo al cierre.", type: simple, type_params: {measure: capital_trabajo_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: capital_contable, label: "Capital contable", type: simple, type_params: {measure: capital_contable_m}, config: {meta: {dueno: Finanzas, unidad: MXN}}}
+  - {name: reserva_legal, label: "Reserva legal (LGSM 20)", type: simple, type_params: {measure: reserva_legal_m}, config: {meta: {dueno: Cumplimiento, unidad: MXN}}}
+  - {name: dividendos, label: "Dividendos decretados", description: "De cada libro, más los de los minoritarios de las JV.", type: simple, type_params: {measure: dividendos_m}, config: {meta: {dueno: Asamblea, unidad: MXN}}}
+  - {name: aportaciones, label: "Aportaciones de capital", type: simple, type_params: {measure: aportaciones_m}, config: {meta: {dueno: Asamblea, unidad: MXN}}}
+  - {name: isr_ptu, label: "ISR y PTU del ejercicio", type: derived, type_params: {expr: "isr + ptu", metrics: [{name: isr}, {name: ptu}]}, config: {meta: {dueno: Cumplimiento, unidad: MXN}}}
+  - {name: isr, label: "ISR", type: simple, type_params: {measure: isr_m}, config: {meta: {dueno: Cumplimiento, unidad: MXN}}}
+  - {name: ptu, label: "PTU", type: simple, type_params: {measure: ptu_m}, config: {meta: {dueno: Cumplimiento, unidad: MXN}}}
+
+  # ---------- NOVA (nicho → línea de ingreso; vertical → segmento) ----------
+  - {name: ingresos_nicho, label: "Ingresos por línea", description: "El nombre se conserva del prototipo ('nicho'); agrupa por linea__linea_nombre o linea__segmento.", type: simple, type_params: {measure: ingresos_linea_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
+  - {name: contribucion, label: "Contribución", description: "Ingresos menos costo directo, adquisición y comisiones.", type: simple, type_params: {measure: contribucion_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
+  - name: margen_contribucion_pct
+    label: "Margen de contribución %"
+    type: derived
+    type_params: {expr: "contribucion * 100.0 / nullif(ingresos_nicho, 0)", metrics: [{name: contribucion}, {name: ingresos_nicho}]}
+    config: {meta: {dueno: Estrategia, unidad: "%"}}
+  - {name: clientes_activos_nicho, label: "Clientes activos (línea)", type: simple, type_params: {measure: activos_linea_m}, config: {meta: {dueno: Atencion, unidad: clientes}}}
+  - {name: ingresos_oferta, label: "Ingresos por oferta", type: simple, type_params: {measure: ingresos_oferta_m}, config: {meta: {dueno: Operacion, unidad: MXN}}}
+  - {name: nuevos_por_canal, label: "Clientes nuevos por canal", type: simple, type_params: {measure: nuevos_canal_m}, config: {meta: {dueno: Comercial, unidad: clientes}}}
+  - {name: gasto_por_canal, label: "Gasto de adquisición por canal", type: simple, type_params: {measure: gasto_canal_m}, config: {meta: {dueno: Comercial, unidad: MXN}}}
+  - name: cac_canal
+    label: "CAC por canal"
+    type: derived
+    type_params: {expr: "gasto_por_canal / nullif(nuevos_por_canal, 0)", metrics: [{name: gasto_por_canal}, {name: nuevos_por_canal}]}
+    config: {meta: {dueno: Comercial, unidad: MXN}}
+
+  # ---------- Partes de la negociación ----------
+  - {name: retribucion_total, label: "Retribución pagada", type: simple, type_params: {measure: retribucion_m}, config: {meta: {dueno: Asamblea, unidad: MXN}}}
+  - {name: isr_dividendo_retenido, label: "ISR adicional retenido a dividendos (LISR 140)", type: simple, type_params: {measure: isr_dividendo_m}, config: {meta: {dueno: Cumplimiento, unidad: MXN}}}
+  - {name: vp_recibe, label: "VP de lo que recibe", type: simple, type_params: {measure: vp_recibe_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
+  - {name: vp_aporta, label: "VP de lo que aporta", type: simple, type_params: {measure: vp_aporta_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
+  - {name: equilibrio, label: "Índice de equilibrio", description: "1.0 = recibe en proporción a lo que aporta; banda 0.85-1.15. Se lee por parte.", type: simple, type_params: {measure: equilibrio_m}, config: {meta: {dueno: Estrategia, unidad: indice}}}
+  - name: cobertura_plan_vida_3a
+    label: "Cobertura del plan de vida a 3 años"
+    description: "Ingreso mensual a 3 años del corte (neto del ISR de dividendos) ÷ objetivo a 3 años."
+    type: ratio
+    type_params: {numerator: ingreso_mensual_3a, denominator: objetivo_3a}
+    config: {meta: {dueno: Estrategia, unidad: veces}}
+  - {name: ingreso_mensual_2029, label: "Ingreso mensual 2029", description: "Promedio mensual de 2029, el año literal que pide el tablero de socios; el general es ingreso_mensual_3a.", type: simple, type_params: {measure: ingreso_mensual_2029_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
+  - {name: objetivo_3a, label: "Objetivo mensual a 3 años", type: simple, type_params: {measure: objetivo_3a_m}, config: {meta: {dueno: Estrategia, unidad: MXN}}}
+  - {name: participacion_holding, label: "Participación en la holding (post ronda)", type: simple, type_params: {measure: pct_post_ronda_m}, config: {meta: {dueno: Asamblea, unidad: fraccion}}}
+  - {name: horas_brecha, label: "Horas sin cubrir", type: simple, type_params: {measure: horas_brecha_m}, config: {meta: {dueno: Estrategia, unidad: horas}}}
+  - name: cobertura_horas
+    label: "Cobertura de horas por socios y aliados"
+    type: ratio
+    type_params: {numerator: horas_asignadas, denominator: horas_requeridas}
+    config: {meta: {dueno: Estrategia, unidad: veces}}
+  - {name: horas_asignadas, label: "Horas comprometidas", type: simple, type_params: {measure: horas_asignadas_m}, config: {meta: {dueno: Estrategia, unidad: horas}}}
+  - {name: horas_requeridas, label: "Horas que pide el negocio", type: simple, type_params: {measure: horas_requeridas_m}, config: {meta: {dueno: Estrategia, unidad: horas}}}

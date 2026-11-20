@@ -1,0 +1,58 @@
+{
+ "base": "http://localhost:3001/laboratorio-estratega-360",
+ "capturas": [
+  {
+   "archivo": "entrevista-red-dental-claro-1360.png",
+   "desbordeHorizontal": false
+  },
+  {
+   "archivo": "relojes-red-dental-claro-1360.png",
+   "desbordeHorizontal": false
+  },
+  {
+   "archivo": "propuestas-red-dental-claro-1360.png",
+   "desbordeHorizontal": false
+  },
+  {
+   "archivo": "estructura-red-dental-claro-1360.png",
+   "desbordeHorizontal": false
+  },
+  {
+   "archivo": "tablero-taller-cocinas-claro-1360.png",
+   "desbordeHorizontal": false
+  },
+  {
+   "archivo": "cumplimiento-taller-cocinas-claro-1360.png",
+   "desbordeHorizontal": false
+  },
+  {
+   "archivo": "entrevista-red-dental-oscuro-390.png",
+   "desbordeHorizontal": false
+  },
+  {
+   "archivo": "relojes-red-dental-oscuro-390.png",
+   "desbordeHorizontal": false
+  },
+  {
+   "archivo": "propuestas-red-dental-oscuro-390.png",
+   "desbordeHorizontal": false
+  },
+  {
+   "archivo": "estructura-red-dental-oscuro-390.png",
+   "desbordeHorizontal": false
+  },
+  {
+   "archivo": "tablero-taller-cocinas-oscuro-390.png",
+   "desbordeHorizontal": false
+  },
+  {
+   "archivo": "cumplimiento-taller-cocinas-oscuro-390.png",
+   "desbordeHorizontal": false
+  }
+ ],
+ "tablero": {
+  "entendido": "Entendí: tipo tabla · métricas flujo_operativo, ebitda · dimensión libro · periodo 2028-01 a 2028-12Toca: agrega el componente c3_tabla y cambia el periodo. Nada cambia hasta que apliques.Aplicar",
+  "rechazo": "la métrica «nps» no existe en el catálogo; no se inventa: se puede proponerNo se sustituye por otra métrica: si hace falta, se propone al catálogo."
+ },
+ "erroresDeConsola": []
+}

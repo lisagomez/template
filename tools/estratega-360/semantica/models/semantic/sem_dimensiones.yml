@@ -1,0 +1,87 @@
+version: 2
+
+# Los ejes que comparten todos los hechos. Una consulta SIEMPRE fija la corrida:
+#   --where "{{ Dimension('corrida__terminos') }} = 'inicial' and {{ Dimension('corrida__escenario') }} = 'base'"
+# y agrupa o filtra por caso (corrida__caso_id o caso__caso_nombre) y, si quiere, por libro (libro__libro_id).
+# Sin fijar la corrida, MetricFlow SUMA corridas distintas: la cifra no significa nada.
+
+semantic_models:
+  - name: caso
+    description: "Un negocio del laboratorio (ficticio): un caso es configuración."
+    model: ref('dim_caso')
+    entities:
+      - {name: caso, type: primary, expr: caso_id}
+    dimensions:
+      - {name: caso_nombre, type: categorical}
+      - {name: moneda, type: categorical}
+
+  - name: corrida
+    description: "Caso × términos × escenario. Los términos y escenarios existen porque el motor los escribió."
+    model: ref('dim_corrida')
+    entities:
+      - {name: corrida, type: primary, expr: corrida_id}
+      - {name: caso, type: foreign, expr: caso_id}
+    dimensions:
+      - {name: caso_id, type: categorical}
+      - {name: terminos, type: categorical}
+      - {name: escenario, type: categorical}
+
+  - name: libro
+    description: "Libro contable: holding, unidad, taller. El consolidado de un caso es la suma de sus libros."
+    model: ref('dim_libro')
+    entities:
+      - {name: libro, type: primary, expr: libro_key}
+    dimensions:
+      - {name: libro_id, type: categorical}
+      - {name: libro_nombre, type: categorical, expr: nombre}
+      - {name: principal, type: categorical}
+
+  - name: entidad
+    model: ref('dim_entidad')
+    entities:
+      - {name: entidad, type: primary, expr: entidad_key}
+    dimensions:
+      - {name: entidad_id, type: categorical}
+      - {name: entidad_nombre, type: categorical, expr: nombre}
+      - {name: tipo_entidad, type: categorical, expr: tipo}
+
+  - name: linea
+    description: "Línea de ingreso (N de NOVA; en el prototipo, 'nicho') con su segmento (antes 'vertical')."
+    model: ref('dim_linea')
+    entities:
+      - {name: linea, type: primary, expr: linea_key}
+    dimensions:
+      - {name: linea_id, type: categorical}
+      - {name: linea_nombre, type: categorical, expr: linea}
+      - {name: segmento, type: categorical}
+      - {name: segmento_id, type: categorical}
+
+  - name: oferta
+    model: ref('dim_oferta')
+    entities: [{name: oferta, type: primary, expr: oferta_key}]
+    dimensions:
+      - {name: oferta_nombre, type: categorical, expr: oferta}
+      - {name: tipo_oferta, type: categorical}
+
+  - name: vehiculo
+    model: ref('dim_vehiculo')
+    entities: [{name: vehiculo, type: primary, expr: vehiculo_key}]
+    dimensions:
+      - {name: vehiculo_nombre, type: categorical, expr: vehiculo}
+
+  - name: canal
+    model: ref('dim_canal')
+    entities: [{name: canal, type: primary, expr: canal_key}]
+    dimensions:
+      - {name: canal_nombre, type: categorical, expr: canal}
+
+  - name: participante
+    description: "Las partes de la negociación (y el inversionista, que recibe sin ser parte)."
+    model: ref('dim_participante')
+    entities: [{name: participante, type: primary, expr: participante_key}]
+    dimensions:
+      - {name: participante_id, type: categorical}
+      - {name: clase, type: categorical}
+      - {name: prioridad, type: categorical}
+      - {name: tolerancia_riesgo, type: categorical}
+      - {name: dedicacion, type: categorical}

@@ -1,6 +1,6 @@
 # Entorno: qué se puede y qué no desde una sesión aquí
 
-**Al día al:** 2026-11-18
+**Al día al:** 2026-11-20
 
 Hechos de **esta máquina**, no del template (ver [[gobernanza-agentica]], "Dos ámbitos que
 NO se mezclan"). **Medido el 2026-08-27**, comando a comando, tras encontrar que la versión
@@ -47,13 +47,17 @@ Base: Ubuntu 26.04 LTS sobre **WSL2** (kernel `6.6.87.2-microsoft-standard-WSL2`
   seguidas desmentidas por la siguiente medición: **este dato se verifica antes de usarlo,
   no se recuerda.**
   Para cerrar `validate` en esta máquina hace falta un Node ≥22.18 (`nvm install 22`).
-- **Go 1.26.7** en `~/.local/go/bin/go`. Es justo la versión buena: la press exige ≥1.26.6 y
-  **1.27 la rompe** ([[imprenta-de-clis]]).
-- **La imprenta está completa y aquí SÍ se imprime**: `cli-printing-press` **4.31.1** en
+- **Go: `GOTOOLCHAIN=go1.26.11`** en `~/.config/go/env` desde el 2026-11-20; `~/.local/go` sigue
+  en 1.26.7 y cambia solo al toolchain verificado. Con la 1.26.7 a secas el `govulncheck` de la
+  imprenta tumbaba todo CLI nuevo. Lo mueve `npm run actualiza:imprenta` (`--revierte` lo quita);
+  **1.27 la rompió** el 2026-08-25 ([[imprenta-de-clis]]).
+- **La imprenta está completa y aquí SÍ se imprime**: `cli-printing-press` **4.31.1**
+  (recompilada con go1.26.11 el 2026-11-20; la 4.35.7 espera el CDC de los skills 3.0.0) en
   `~/.local/bin`, 9 skills `/printing-press*` en sesión, y `~/printing-press/library` con los
-  **5 CLIs** (`digitalocean`, `hcloud`, `polar`, `supabase`, `telegram-bot`).
-  `npm run audita:imprenta` sale verde sobre 15 servicios, los 5 en grado **parcial** y el
-  `dogfood FAIL` de `polar` reconocido. No hay `.claude/imprenta/indice.json`: el auditor
+  **5 CLIs** (`digitalocean`, `hcloud`, `polar`, `supabase`, `telegram-bot`). Desde el
+  2026-11-20 solo 2 están declarados (`polar`, `supabase`); los otros tres siguen en disco pero
+  retirados del manifiesto. `npm run audita:imprenta` sale verde con esos 2, en grado
+  **parcial** y con el `dogfood FAIL` de `polar` reconocido. No hay `.claude/imprenta/indice.json`: el auditor
   resuelve por librería.
 - **Docker 29.1.3** en `/usr/bin/docker`, daemon responde, **sin sudo**. **`docker compose`
   v5.5.1 SÍ está desde el 2026-09-13**: instalado como plugin de usuario en
@@ -61,7 +65,7 @@ Base: Ubuntu 26.04 LTS sobre **WSL2** (kernel `6.6.87.2-microsoft-standard-WSL2`
   de Docker Desktop para Windows que no corre aquí). `docker compose config` y
   `--profile ocr up` se ensayaron en esta máquina; el stack completo con Caddy y dominio sigue
   siendo cosa del servidor. `ocr-gpu` no se puede probar aquí: pide NVIDIA y la GPU de esta
-  máquina es AMD, sin cómputo desde WSL (ver «GPU»).
+  máquina es AMD, con ROCm solo en la distro `ubuntu-gpu` (ver «GPU»).
 - **Tesseract 5.5.0** en `~/.local/tesseract` (fuera del PATH): `LD_LIBRARY_PATH`,
   `TESSDATA_PREFIX` y `TESSERACT_CMD` como los ponen los scripts de `medicion/`.
 - **El puerto 3000 lo ocupa otro `next-server`** de otro proyecto y redirige a
@@ -70,31 +74,51 @@ Base: Ubuntu 26.04 LTS sobre **WSL2** (kernel `6.6.87.2-microsoft-standard-WSL2`
   una sesión.
 - Salida HTTPS confirmada (`registry.npmjs.org` → 200).
 
-## GPU (medido el 2026-11-19)
+## GPU (medida el 2026-11-19; cómputo habilitado el 2026-11-20)
 
-Hasta hoy esta nota decía «sin GPU». **Es falso: hay una AMD Radeon RX 9070 XT** (gfx1201, RDNA4,
-**15,9 GB de VRAM**), pero desde WSL no sirve para cómputo. No sé si ya estaba el 2026-09-13 o si
-entonces solo se buscó con `nvidia-smi`.
+**AMD Radeon RX 9070 XT** (gfx1201, RDNA4, **15,9 GB de VRAM**). En la distro principal
+(Ubuntu 26.04) **sigue sin cómputo**; el cómputo vive en una **segunda distro, `ubuntu-gpu`**
+(Ubuntu 24.04.5), creada el 2026-11-20 porque ROCm 7.2.1 en WSL solo soporta 22.04 y 24.04.
+Decisión del laboratorio: distro aparte, y root en ella con `wsl.exe -d ubuntu-gpu -u root`
+(sin contraseña; **solo en esa distro**, nunca en la principal, que sigue con `sudo` interactivo).
 
-- **Windows**: 11 Pro build 26300, Adrenalin **26.10.44** (driver 32.0.31044.16, del
-  2026-09-09), WSL 2.6.3. Se mide con `powershell.exe -NoProfile -Command "Get-CimInstance
-  Win32_VideoController"`. Ojo: su `AdapterRAM` da 4 GB porque es un entero de 32 bits; la VRAM
-  real está en el registro, en `HardwareInformation.qwMemorySize` de la clase de pantalla.
-- **WSL**: la tarjeta llega solo por DirectX (`/dev/dxg`, `libd3d12`, `libdxcore`). No hay
-  `/dev/kfd`, `/dev/dri` ni `/opt/rocm`. CUDA no existe y no va a existir: es AMD. Vulkan no
-  ve la tarjeta.
-- **ROCm en WSL** (consultado el 2026-11-19): la RX 9070 XT está en la matriz WSL de ROCm
-  7.2.1, con Adrenalin ≥26.1.1 (≥26.2.2 para la vía ROCDXG, que es la actual). Ubuntu 26.04
-  **no** aparece en 7.2.1 (solo 22.04 y 24.04). La doc de ROCm 10.2.0 sí lo lista, pero ahí
-  WSL2 es *Technology Preview*. **Instalarlo pide `sudo`** (los paquetes de ROCm por `apt`, y
-  `librocdxg` con `sudo make install` o `dpkg -i`), así que desde una sesión no se puede.
-  Compilar `librocdxg` pide además el Windows SDK, que no está, y `cmake`, que tampoco; `gcc`
-  15.2 sí. El repo `ROCm/librocdxg` está deprecado: el código vive en
-  `ROCm/rocm-systems` (`projects/rocr-runtime/libhsakmt/src/dxg`).
-- **Para el repo**: `ocr-gpu` pinea `vllm/vllm-openai:v0.11.0` con `driver: nvidia`, y
-  `configura:deploy` solo mira `nvidia-smi`. Usar esta tarjeta exige otra imagen de vLLM, y
-  eso es un CDC. vLLM en WSL tiene un fallo conocido (`UVA is not available`, por la memoria
-  fijada) arreglado en el PR #41496 de vLLM.
+- **Windows**: 11 Pro build 26300, Adrenalin **26.10.44** (driver 32.0.31044.16), WSL 2.6.3.
+  Se mide con `powershell.exe -NoProfile -Command "Get-CimInstance Win32_VideoController"`; su
+  `AdapterRAM` da 4 GB por ser un entero de 32 bits (la VRAM real está en
+  `HardwareInformation.qwMemorySize` del registro).
+- **La pila de `ubuntu-gpu`** (guía oficial de AMD, vía ROCDXG): ROCm **7.2.1** por
+  `amdgpu-install` y el paquete `rocm` (22 GB en `/opt/rocm-7.2.1`; **sin** `amdgpu-dkms`: el
+  driver es el de Windows) + `rocdxg-roct` **1.2.0** de GitHub, la pareja de ROCm 7.2.x en la
+  matriz de librocdxg (la 1.2.1 ya es para la 7.14), con su SHA-256 verificada contra la
+  publicada + `HSA_ENABLE_DXG_DETECTION=1` (en `/etc/environment`, pero `wsl.exe -u` no pasa
+  por PAM: los scripts lo exportan). Usuario `gsore` con la contraseña bloqueada.
+- **Medido el 2026-11-20**: `rocminfo` ve `gfx1201` con 64 CU. PyTorch
+  `2.9.1+rocm7.2.1.lw.gitff65f5bc` + torchvision `0.24.0+rocm7.2.1.gitb919bd0c` (pineados, de
+  `repo.radeon.com/rocm/manylinux/rocm-rel-7.2.1/`) en `~/venv-rocm`: `is_available()` verdadero,
+  un matmul fp32 difiere de la CPU en 9e-5 como mucho, y fp16 8192×8192 da **102 TFLOPS**.
+- **`ubuntu-gpu` va con `systemd=false`, y así se queda.** `/proc/sys/fs/binfmt_misc` es uno
+  solo para todas las distros: con systemd, arrancar o apagar `ubuntu-gpu` lo vaciaba y la
+  principal perdía la interop (`wsl.exe`, `powershell.exe`, `code`: «Exec format error»).
+  Enmascarar `systemd-binfmt` no bastó. Si vuelve a pasar, `/init /mnt/c/WINDOWS/system32/wsl.exe
+  wsl.exe -d ubuntu-gpu -u root` funciona sin binfmt, y desde ahí se escribe
+  `:WSLInterop:M::MZ::/init:PF` en `/proc/sys/fs/binfmt_misc/register` (y el `python3.14` de la
+  principal, si se perdió).
+- **Los contenedores ROCm corren en el Docker de la distro principal, sin root** (2026-11-20).
+  `ubuntu-gpu` no tiene Docker (va sin systemd) y no hace falta. Lo que necesita el contenedor:
+  `--device /dev/dxg`, `/usr/lib/wsl/lib/libdxcore.so` y la `librocdxg.so` de rocdxg-roct 1.2.0,
+  extraída con `dpkg-deb -x` en `~/.local/rocdxg/1.2.0/raiz/opt/rocm/lib/` (SHA-256 verificada).
+  Además, `HSA_ENABLE_DXG_DETECTION=1` y **`ROCPROFILER_REGISTER_ENABLED=0`**: sin esta última, el
+  perfilador de ROCm que trae la imagen muere al iniciar con «Found 1 rocprofiler agents and 2 HSA
+  agents», porque en WSL no hay `/sys/class/kfd`. `amd-smi` no funciona en WSL; torch avisa y sigue.
+- **El repo usa esta GPU con el perfil `ocr-gpu-rocm`** (CDC del 2026-11-20, PR #335).
+  - La imagen es `vllm/vllm-openai-rocm:v0.32.0`, por digest. Ocupa unos 30 GB y ya trae el arreglo
+    de vLLM para WSL (PR #41496).
+  - `configura:deploy` lo detecta si `OCR_ROCDXG_LIB` apunta a esa librería.
+  - `ocr-gpu`, el perfil de NVIDIA, no cambia. CUDA aquí no existe y no va a existir: es AMD.
+  - Medido con 6 escaneos: GLM-OCR tarda 1,4 s por página. PaddleOCR-VL 1.5 solo lee con su
+    prompt «OCR:».
+- **Lo que un contenedor escribe en un bind mount queda como root**, y `rm` no lo borra. Se borra
+  con el mismo contenedor: `docker run --rm -v <dir>:/c <imagen> rm -r /c/<carpeta>`.
 
 ## Supabase
 
@@ -130,14 +154,14 @@ contenedor que describía la nota anterior. Se mide el día que haga falta, no a
   Claude Code mató dos veces el `validate` en segundo plano por falta de memoria. **`taskset -c 0-5 npm run validate`**
   lo deja en 6 procesos sin tocar el padrón (Node toma la concurrencia de la afinidad de CPU; `--test-concurrency` no se
   admite en `NODE_OPTIONS`) y terminó en verde cuatro veces seguidas.
-- Node y npm vienen de `~/.local/node/<versión>` (v22.23.5 desde el 2026-11-18), no de nvm: lo de arriba sobre Node 20 ya no describe esta máquina.
+- Node y npm vienen de `~/.local/node/<versión>` (v26.13.1 desde el 2026-11-19), no de nvm: lo de arriba sobre Node 20 ya no describe esta máquina.
 
 ## Entorno local WSL/Docker
 
 > Venía de la memoria automática (al día al 2026-11-04). Su línea del índice decía: Tesseract en ~/.local, compose en ~/.docker, el 3000 lo ocupa otro next-server, sin GPU; reel en el navegador montado en ~/.reel (05/10); `wrangler login` en terminal aparte, no con `!` (21/10); node/npm de todos los proyectos = `~/.hermes/node` (23/10); ventana visible de Playwright por WSLg para que el laboratorio entre a una app ajena (04/11)
 
 Máquina de desarrollo (WSL2 sobre Ubuntu 26.04, 16 hilos, 15 GB), medido el 2026-09-13. Decía
-«sin GPU»; desde el 2026-11-19 se sabe que hay una AMD sin cómputo en WSL (ver «GPU»):
+«sin GPU»; hay una AMD, con cómputo solo en la distro `ubuntu-gpu` desde el 2026-11-20 (ver «GPU»):
 
 - Docker 29 funciona; `docker compose` v5.5.1 vive en `~/.docker/cli-plugins/docker-compose` (lo instalé yo; el `docker-compose` de Docker Desktop en `/mnt/c` no corre en WSL).
 - Tesseract 5.5.0 está en `~/.local/tesseract` (no en PATH): `LD_LIBRARY_PATH=~/.local/tesseract/usr/lib/x86_64-linux-gnu`, `TESSDATA_PREFIX=~/.local/tesseract/usr/share/tesseract-ocr/5/tessdata`, `TESSERACT_CMD=~/.local/tesseract/usr/bin/tesseract`. Los scripts de `medicion/` ya lo asumen.
@@ -169,9 +193,11 @@ Máquina de desarrollo (WSL2 sobre Ubuntu 26.04, 16 hilos, 15 GB), medido el 202
   el callback a `localhost:8976` llega a WSL.
 
 - **El `node` de todos los proyectos lo pone `npm run actualiza:node` (2026-11-18):** `~/.local/bin/{node,npm,npx}`
-  apuntan a `~/.local/node/v22.23.5` (firma verificada, `validate` 38/38 en verde con ella antes de cambiar). Hasta ese
-  día eran enlaces a `~/.hermes/node` (v22.23.0), que sigue ahí como la anterior: `npm run actualiza:node -- --revierte`
-  vuelve a ella. Ya no dependen de Hermes: `hermes uninstall` no deja sin node a los worktrees mientras no se revierta.
+  apuntan a `~/.local/node/v26.13.1` desde el 2026-11-19, tras el CDC de la línea 26 (#322): firma verificada y
+  `validate` 38/38 en verde con ella antes de cambiar. La anterior, `~/.local/node/v22.23.5`, sigue ahí:
+  `npm run actualiza:node -- --revierte` vuelve a ella (el typecheck del repo ya pide ≥26.13). Hasta el 2026-11-18
+  eran enlaces a `~/.hermes/node` (v22.23.0); ya no dependen de Hermes: `hermes uninstall` no deja sin node.
+  Lanzar `--aplica` desde un worktree de `origin/main`, no desde el árbol principal: prueba el HEAD de donde corre.
   Estado y registros en `~/.local/node/{estado.json,registros/}`. Ver [hermes-local-vs-imagen-produccion](../project/hermes-local-y-hermes-update.md).
 
 **Why:** cada sesión perdía tiempo redescubriendo estas rutas y el redirect fantasma del 3000.

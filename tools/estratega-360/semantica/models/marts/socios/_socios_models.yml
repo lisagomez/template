@@ -1,0 +1,26 @@
+version: 2
+models:
+  - name: fct_retribucion_mensual
+    columns:
+      - {name: pago_id, data_tests: [unique, not_null]}
+      - name: concepto
+        data_tests: [{accepted_values: {arguments: {values: ['fijo', 'sueldo', 'comision', 'revshare', 'honorario', 'fee', 'bono', 'dividendo']}}}]
+      - name: participante_key
+        data_tests: [{relationships: {arguments: {to: ref('dim_participante'), field: participante_key}}}]
+  - name: fct_equilibrio
+    columns:
+      - {name: fila_id, data_tests: [unique, not_null]}
+      - name: banda
+        data_tests: [{accepted_values: {arguments: {values: ['debajo', 'equilibrado', 'arriba']}}}]
+  - name: fct_cap_table
+    columns:
+      - {name: fila_id, data_tests: [unique, not_null]}
+  - name: fct_plan_vida
+    columns:
+      - {name: fila_id, data_tests: [unique, not_null]}
+  - name: fct_cobertura_areas
+    columns:
+      - {name: cobertura_id, data_tests: [unique, not_null]}
+  - name: fct_eventos
+    columns:
+      - {name: evento_id, data_tests: [unique, not_null]}

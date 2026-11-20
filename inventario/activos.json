@@ -267,6 +267,22 @@
    "cubre": ["src/features/estudio-dashboards", "scripts/estudio-dashboards"]
   },
   {
+   "id": "TPL-estratega-360",
+   "nombre": "Estratega 360 de marca blanca: motor determinista en tres relojes (produccion, devengo, caja), estratega por caso sin LLM, cumplimiento con reglas citadas y capa semantica dbt + MetricFlow sobre DuckDB (0.1.0)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "tools/estratega-360", "responsable": "dep-sw", "producto": "estratega-360",
+   "origen": ["docs/goals/estratega-360.md", ".claude/specs/017-estratega-360/spec.md"],
+   "cubre": ["tools/estratega-360"]
+  },
+  {
+   "id": "TPL-feature-estratega-360",
+   "nombre": "Lienzo de laboratorio del Estratega 360 (/laboratorio-estratega-360): entrevista con la cobertura del plan de vida, tres relojes con el puente de un mes, propuestas de dos casos lado a lado, estructura con la intercompania eliminada, tablero con agente y cumplimiento, sobre tres casos ficticios",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "src/features/estratega-360", "responsable": "dep-sw", "producto": "estratega-360",
+   "origen": ["docs/goals/estratega-360.md"],
+   "cubre": ["src/features/estratega-360", "scripts/estratega-360"]
+  },
+  {
    "id": "TPL-feature-soporte-sap",
    "nombre": "App de Soporte SAP (/soporte-sap: laboratorio, experto, sala y chat del HIL, workspace del consultor y tablero del cliente), su contrato de negocio, su vitrina en Vercel (/vitrina/soporte-sap: los tres niveles, journey, deck, manual y la sección en vivo firmada) y la mesa del experto alojada en Cloudflare (/mesa/soporte-sap: casos propios, línea de tiempo, retro durable)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
@@ -453,7 +469,7 @@
    "tipo": "software", "clase": "FABRICA", "estado": "produccion",
    "ubicacion": ".claude/imprenta", "responsable": "dep-sw",
    "origen": [".claude/specs/003-imprenta-de-clis"],
-   "cubre": [".claude/imprenta", "scripts/audita-imprenta.mjs", "scripts/prueba-imprenta.mjs", "scripts/mide-mcp.mjs"]
+   "cubre": [".claude/imprenta", "scripts/audita-imprenta.mjs", "scripts/prueba-imprenta.mjs", "scripts/mide-mcp.mjs", "scripts/actualiza-imprenta.mjs"]
   },
   {
    "id": "TPL-clis-impresos",

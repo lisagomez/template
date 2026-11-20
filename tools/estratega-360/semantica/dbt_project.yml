@@ -1,0 +1,69 @@
+# La capa semántica del Estratega 360: dbt Core + MetricFlow LOCALES y pineados (requirements.lock) sobre DuckDB en
+# un archivo. Sin servidor ni dbt Cloud: nada sale de la máquina. La corre `corre.mjs`.
+#   semillas (las escribe genera.mjs, TODOS los casos, con caso_id) → staging → intermedio → marts → semántica.
+# Un caso es configuración: aquí no hay ninguna cifra ni ningún caso escrito a mano. Corte, inicio y fin se leen
+# de la semilla `casos`; los términos y el escenario son dimensiones de corrida (no se enumeran en ningún lado).
+name: estratega_360
+version: '0.2.0'
+config-version: 2
+profile: estratega_360
+
+model-paths: ['models']
+# `hallazgos/`: los descuadres del MOTOR ya reportados (no de esta capa). Una prueba que los encuentra no se
+# rompe por ellos, `hallazgos_vigentes` los avisa en cada corrida y `hallazgos_resueltos` exige quitarlos
+# en cuanto el motor deja de reproducirlos (hallazgos/_hallazgos.yml).
+seed-paths: ['semillas', 'hallazgos']
+macro-paths: ['macros']
+test-paths: ['tests']
+analysis-paths: []
+target-path: 'target'
+clean-targets: ['target', 'logs', 'dbt_packages']
+
+vars:
+  # La banda del índice de equilibrio. `politica.banda` es un objeto y la semilla `politica` solo lleva claves
+  # numéricas: mientras no viaje, va aquí (los tres casos usan 0.85-1.15).
+  banda_min: 0.85
+  banda_max: 1.15
+  # Paridad SQL = motor (cap table, equilibrio, cobertura).
+  tolerancia_paridad: 0.0001
+
+seeds:
+  estratega_360:
+    +schema: raw
+    +quote_columns: false
+    casos: {+column_types: {inicio: date, corte: date, fin: date}}
+    entidades: {+column_types: {padre_id: varchar, pct_padre: double}}
+    libros: {+column_types: {desde: date, salida_base: varchar}}
+    segmentos: {+column_types: {aliado_id: varchar}}
+    pagadores: {+column_types: {curva: varchar}}
+    lineas: {+column_types: {lanzamiento: date}}
+    monetizaciones: {+column_types: {pagador_id: varchar, devengo_meses: integer}}
+    intercompania: {+column_types: {pct: double, monto: double, devengo_meses: integer, mes: date, desde: date}}
+    terminos: {+column_types: {honorario_base: varchar}}
+    politica: {+column_types: {valor: double}}
+    plan_vida: {+column_types: {objetivo_mensual_hoy: double, objetivo_mensual_3a: double, patrimonio_objetivo_10a: double}}
+    razones_propuesta: {+column_types: {participantes: varchar}}
+    motor_finanzas_mensual: {+column_types: {mes: date, fase: varchar}}
+    motor_lineas_mensual: {+column_types: {mes: date}}
+    motor_pagos_mensual: {+column_types: {mes: date, monto: double}}
+    motor_eventos: {+column_types: {mes: date, valor: double, ref: varchar}}
+    motor_equilibrio: {+column_types: {cobertura_hoy: double, cobertura_3a: double}}
+    motor_movimientos:
+      +column_types: {fecha_valor: date, mes_servicio: date, monto_mxn: double, monto_firmado_mxn: double, contraparte: varchar}
+    hallazgos_motor: {+column_types: {prueba: varchar, caso_id: varchar, terminos: varchar, libro_id: varchar, desde: date, hasta: date, motivo: varchar}}
+
+models:
+  estratega_360:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      core: {+schema: core}
+      finanzas: {+schema: finanzas}
+      caja: {+schema: caja}
+      negocio: {+schema: negocio}
+      socios: {+schema: socios}

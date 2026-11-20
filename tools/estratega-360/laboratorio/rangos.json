@@ -1,0 +1,12 @@
+{
+ "catalogo": 1,
+ "version": "0.0.0",
+ "descripcion": "Rangos de las palancas por giro (TAR-11 de la spec 017). Vacío hasta que el laboratorio fije cada rango con su fuente y firme la versión; mientras, cada palanca usa el supuesto del motor y la estrategia lo dice. Por giro va lo que es mercado (regalías, honorarios, rev share, comisiones); en «politica», lo que es política del laboratorio para todos los giros (multiplicadores de la cap table, participación virtual).",
+ "firma": null,
+ "politica": {},
+ "giros": {
+  "dental": { "nombre": "Servicios dentales", "rangos": {} },
+  "software-consultoria": { "nombre": "Software y consultoría", "rangos": {} },
+  "cocinas": { "nombre": "Cocinas y closets a la medida", "rangos": {} }
+ }
+}

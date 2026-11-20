@@ -19,6 +19,7 @@ import { estadoCorpus, corpusEnDisco, pruebaCorpusEnDisco, SIEMBRAS_CORPUS } fro
 import { cargaManifiesto, gatesDelPerfil, MANIFIESTO } from './lib/gates.mjs';
 import { revisaFirmas, pruebaFirmas, SIEMBRAS, FECHA_CASILLA } from './lib/firmas.mjs';
 import { pruebaVeredicto, SIEMBRAS_VEREDICTO } from './lib/veredicto-regresion.mjs';
+import { pruebaGpu, SIEMBRAS_GPU, SIEMBRAS_COLA } from './despliegue/gpu.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GOB = '.claude/gobernanza';
@@ -1027,6 +1028,38 @@ comprueba(
   '.env.production.example documenta las variables de tamaño',
   /APP_MEM|NODE_HEAP_MB/.test(lee('.env.production.example') ?? ''),
   'si el ejemplo no las nombra, nadie sabe que existen ni de donde salen',
+);
+
+// --- 6d. La cola de vision en GPU va pineada entera (spec 010) --------------
+// El modelo pineado no basta: un repo de Hugging Face sin revision sigue su rama main y los
+// pesos cambian sin aviso (cerrado el 2026-11-20). Los dos perfiles de GPU pasan la revision,
+// el de AMD va por digest, y `configura:deploy` la exige; sus siembras se corren aqui.
+const servicioDelCompose = (nombre) => {
+  const i = compose.indexOf(`\n  ${nombre}:\n`);
+  if (i < 0) return '';
+  const resto = compose.slice(i + 1);
+  const fin = resto.slice(1).search(/\n {2}[a-z][a-z0-9-]*:\n|\n[a-z]/);
+  return fin < 0 ? resto : resto.slice(0, fin + 1);
+};
+const comunGpu = /\nx-ocr-gpu-comun: &ocr-gpu-comun\n[\s\S]*?\n(?=\S)/.exec(compose)?.[0] ?? '';
+comprueba(
+  'la cola de vision en GPU pasa la revision exacta de los pesos (--revision ${OCR_GPU_REVISION})',
+  /- "--revision"\n\s+- "\$\{OCR_GPU_REVISION:-\}"/.test(comunGpu) &&
+    ['ocr-gpu', 'ocr-gpu-rocm'].every((s) => servicioDelCompose(s).includes('<<: *ocr-gpu-comun')),
+  'sin --revision, OCR_GPU_MODELO sigue la rama main del repo y los pesos cambian sin CDC',
+);
+const rocm = servicioDelCompose('ocr-gpu-rocm');
+comprueba(
+  'ocr-gpu-rocm: imagen por digest, ROCDXG montado y el perfilador de ROCm apagado',
+  /image: [a-z0-9./_-]+:[\w.-]+@sha256:[0-9a-f]{64}\n/.test(rocm) && /\/dev\/dxg/.test(rocm) &&
+    /\$\{OCR_ROCDXG_LIB:-\/dev\/null\}:\/usr\/lib\/librocdxg\.so:ro/.test(rocm) && /ROCPROFILER_REGISTER_ENABLED: "0"/.test(rocm),
+  'sin el perfilador apagado vLLM muere al iniciar en WSL; sin digest, la imagen se mueve sola',
+);
+const siembrasGpu = pruebaGpu();
+comprueba(
+  `configura:deploy mide la GPU y exige la revision: caza sus ${SIEMBRAS_GPU.length + SIEMBRAS_COLA.length} siembras (NVIDIA, AMD en WSL, sin GPU y la cola)`,
+  siembrasGpu.length === 0,
+  `no ve como debe: ${siembrasGpu.join(' | ')}`,
 );
 
 // --- 6c. La auditoria de credenciales existe y esta en la ruta -------------
