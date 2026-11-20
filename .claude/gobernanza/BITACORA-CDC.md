@@ -6863,3 +6863,120 @@ cambia entre periodos; la trayectoria lleva errores por herramienta; y **dos apr
   - capa B: no la corre el agente; «capa A basta» o la tanda en frío lo decide el laboratorio al firmar;
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-20
+
+### 2026-11-20 — A2A: `@a2a-js/sdk` 1.1.0 → 1.3.0, exacta, en la raíz y en tres herramientas, con tipos de retorno explícitos en dos — radio: cómo hablan A2A la app (`src/features/a2a`, `ventas-whatsapp`) y `tools/trio`, `tools/ventas-whatsapp` y `tools/crecimiento-demostrado`; el protocolo no cambia (1.0); sin modelo, prompt, skill, ruteo ni `gates.json`
+
+- **Cambio**: el pin exacto `1.1.0` → `1.3.0` en los cuatro sitios que lista el motor, en el mismo cambio, y el
+  lockfile regenerado con `npm install` en la raíz:
+  1. `package.json` (`dependencies`);
+  2. `tools/trio/package.json` (`peerDependencies`, opcional);
+  3. `tools/ventas-whatsapp/package.json` (`peerDependencies`, opcional);
+  4. `tools/crecimiento-demostrado/package.json` (`peerDependencies`, opcional). Quien instale una de estas tres
+     herramientas recibe desde entonces la 1.3.0 como versión exigida;
+  5. `package-lock.json`: solo la entrada `node_modules/@a2a-js/sdk` y la raíz. No entra ni sale ningún otro paquete;
+  6. **tipos explícitos en dos herramientas** (añadido tras el primer rojo, ver «Demostrado»):
+     - `tools/ventas-whatsapp/src/a2a/pasarela.ts`: la interfaz `PasarelaA2A` como retorno de `creaPasarelaA2A`, y
+       `Promise<AgentCard>` como retorno de `firmaTarjeta`;
+     - `tools/crecimiento-demostrado/src/a2a/pasarela.ts`: la interfaz `Pasarela` como retorno de `creaPasarela`,
+       exportada también desde `src/a2a/index.ts`.
+
+     No cambia la conducta: solo nombra el tipo que antes se infería.
+- **Procedencia** (motor, 2026-11-20): `PROCEDENCIA_OK 1.3.0` · `a2aproject/a2a-js@refs/tags/v1.3.0`, flujo
+  `.github/workflows/npm-publish.yml` · huella `sha512-OpK4nygU…l75yyg==`, la misma del paquete descargado.
+- **Por qué**: van tres versiones por detrás (1.2.0, 1.2.1 y 1.3.0). Entre las correcciones hay tres que tocan
+  seguridad o aislamiento: el cliente ya solo guarda en caché la Agent Card extendida **después** de verificar su
+  firma (1.2.0); el `ExecutionEventBusManager` queda separado por tenant y dueño, como ya lo estaba el `TaskStore`
+  (1.2.0); y el cliente valida la versión JSON-RPC de cada respuesta (1.2.1).
+- **Alertas del motor**: ninguna. Todo lo que el repo importa sigue exportado desde la misma entrada, y el protocolo
+  sigue en 1.0. La especificación va por la v1.0.1 (2026-05-28): al día.
+- **Lo que el motor no vio, y la primera versión de esta propuesta tampoco**: que un símbolo siga exportado no
+  significa que TypeScript sepa nombrarlo al escribir el `.d.ts`. Desde la 1.2.0, la entrada principal reexporta
+  `AgentCard` y los tipos del protocolo a través de un trozo intermedio (`extensions-*.d.ts`) en vez de hacerlo
+  desde el trozo que los declara. Con ese salto de más, toda función exportada cuyo tipo de retorno **se infiere** y
+  contiene una `AgentCard` da `TS2742` al compilar una herramienta con `declaration`. Pasa igual en la 1.2.0, la
+  1.2.1 y la 1.3.0, así que ninguna versión posterior a la 1.1.0 lo evita, y el arreglo tiene que ir en nuestro
+  código. Anotar una variable local no basta (se probó con el `Map` de `creaPasarelaA2A`): hace falta el tipo de
+  retorno explícito en la función exportada.
+- **Revisado a mano, frente a nuestro código** (tipos leídos del paquete, sin ejecutar nada de él):
+  - **`TaskStore`, `AgentExecutor`, `ExecutionEventBus`, `RequestContext` y `JsonRpcTransportHandler`: firmas
+    idénticas.** Los cuatro almacenes propios (`src/features/a2a/almacen-de-tareas.ts` y los de `trio`,
+    `ventas-whatsapp` y `crecimiento-demostrado`) siguen cumpliendo la interfaz. `DefaultRequestHandler` solo suma
+    miembros privados, y la validación de tipos de entrada (1.2.1) es **opcional**: no la activamos.
+  - **«Errores JSON-RPC como HTTP 200» (1.2.1)**: nuestras pasarelas ya responden así (`status = 200` por defecto).
+    La excepción es el `401` de `trio` sin token, que es nuestra capa de autenticación y no cambia. Lo comprueba
+    `prueba:tools -- trio`.
+  - **«Estados terminales protegidos y `cancelTask` atómico» (1.2.0)**: `ventas-whatsapp` publica `CANCELED` en su
+    `cancelTask`. Si la tarea ya terminó, ahora lo frena el SDK. Lo comprueba `prueba:tools -- ventas-whatsapp`.
+  - **«Los metadatos de los eventos pasan a la tarea» (1.2.1)**: nuestros eventos llevan `metadata: undefined`, así que
+    no entra nada nuevo en la tarea. La opacidad del puente la sigue comprobando `prueba:a2a`.
+  - **Lo nuevo de la 1.3.0**: almacenes de tareas en base de datos (`pg`, `kysely`, `mysql2` y `better-sqlite3`,
+    todos opcionales). El `pg` 8.16.3 de la raíz cumple su rango (`^8.0.0`), así que no hay conflicto. No los usamos.
+- **Lo que cambia en la cadena de suministro**: el paquete **trae un ejecutable nuevo**, `a2a-db`
+  (`dist/cli/a2a_db.js`), que npm enlaza en `node_modules/.bin`. No corre al instalar (el paquete no tiene
+  `preinstall`, `install` ni `postinstall`) y nada nuestro lo llama. `npm audit signatures` (paso 5.3) cubre
+  lo que quede instalado.
+- **El diff** (calculado fuera del repo):
+
+  ```diff
+  # package.json · tools/trio/package.json · tools/ventas-whatsapp/package.json · tools/crecimiento-demostrado/package.json
+  -    "@a2a-js/sdk": "1.1.0",
+  +    "@a2a-js/sdk": "1.3.0",
+
+  # package-lock.json
+  -        "@a2a-js/sdk": "1.1.0",
+  +        "@a2a-js/sdk": "1.3.0",
+  …
+       "node_modules/@a2a-js/sdk": {
+  -      "version": "1.1.0",
+  -      "resolved": "https://registry.npmjs.org/@a2a-js/sdk/-/sdk-1.1.0.tgz",
+  -      "integrity": "sha512-/Mhzw9C6VW7pFbY2Rq0pnrjT0Fy9PV0c46A7Gx1ppRlYq2u/6OV/bNRIoVBKChb8UZ8bE0WzzCc0pIr2CdmG+w==",
+  +      "version": "1.3.0",
+  +      "resolved": "https://registry.npmjs.org/@a2a-js/sdk/-/sdk-1.3.0.tgz",
+  +      "integrity": "sha512-OpK4nygUnLKlpTFZlM2IrYu7f3c/B7c4u4Z14+vgMq24lEINTVCxH/BqZx+GL92rNf7CoBL5oTP5UhNsl75yyg==",
+         "license": "Apache-2.0",
+         "dependencies": { "jose": "^6.2.3" },
+  +      "bin": { "a2a-db": "dist/cli/a2a_db.js" },
+         "engines": { "node": ">=20" },
+         "peerDependencies": {
+           "@bufbuild/protobuf": "^2.10.2",
+           "@grpc/grpc-js": "^1.11.0",
+  -        "express": "^4.21.2 || ^5.1.0"
+  +        "better-sqlite3": "^12.0.0 || ^13.0.0",
+  +        "express": "^4.21.2 || ^5.1.0",
+  +        "kysely": "^0.28.17 || ^0.29.0",
+  +        "mysql2": "^3.0.0",
+  +        "pg": "^8.0.0"
+         },
+         "peerDependenciesMeta": { … + better-sqlite3, kysely, mysql2, pg: { "optional": true } }
+  ```
+
+- **Demostrado** (2026-11-20, rama `dependencias/a2a-1.3.0` desde `origin/main` `8a3051a`, en worktree), paso 5 de
+  `/actualizar-a2a`:
+  - el lockfile que deja `npm install` es el mismo diff de arriba, calculado antes en una copia;
+  - `npm audit signatures`: 521 paquetes con firma del registro verificada y 126 con atestación;
+  - `npm run actualiza:a2a`: `AL_DIA`, SDK 1.3.0 y protocolo 1.0;
+  - **primera corrida, solo con los pines: ROJO.** `prueba:a2a` 15/15, `prueba:analista` 7/7 y
+    `prueba:actualiza-a2a` 20/20 pasaron, pero el typecheck falló: `crecimiento-demostrado` (1 error) y
+    `ventas-whatsapp` (3 errores) no compilan, todos `TS2742`. Las 21 pruebas rojas de `ventas-whatsapp` eran
+    consecuencia de lo mismo: sin compilar no hay `dist/`. **Diagnóstico**: el mismo código, compilado contra la 1.1.0
+    instalada en `main`, da 0 errores en las dos herramientas. El rojo es de la subida;
+  - **segunda corrida, con los tipos explícitos del punto 6: VERDE.** Typecheck (con el build de las 28 herramientas)
+    en verde; `prueba:tools -- trio ventas-whatsapp crecimiento-demostrado`: 291 pruebas en verde (142 de `trio` y 96
+    de `ventas-whatsapp`); `prueba:a2a` 15/15; `prueba:analista` 7/7;
+  - **`validate` completo** sobre el commit `f512b1a` (`taskset -c 0-3`): **38/38 gates activos en verde** y 12
+    inactivos declarados, con la capa A **199/199** y la gobernanza 172/172. Después se trajo `main` (`cf43531`, con
+    la entrada de #333 en la bitácora), sin cambios de dependencias.
+
+  Como el protocolo no cambia, `add-a2a` no se toca.
+- **Pendiente para después, fuera de esta entrada**: el motor de `/actualizar-a2a` compara símbolos exportados y no
+  ve una rotura de tipos como esta. Enseñarle a compilar las herramientas consumidoras contra la versión candidata
+  (solo `tsc` sobre los `.d.ts` del paquete, sin ejecutar nada de él) cambia el motor de la skill y es su propio CDC.
+- **Lo que esta entrada NO aprueba**: usar los almacenes en base de datos de la 1.3.0; activar la validación de tipos
+  de entrada; quitar el `401` de `trio`; cualquier versión distinta de la 1.3.0.
+- **Salida del perímetro (C4)**: ninguna nueva. El SDK no llama a nada externo por su cuenta.
+- **Gate aplicado**:
+  - diff revisado ☑ (en el chat: el diff completo, 9 archivos, en dos vueltas: los pines y, tras el rojo, las anotaciones);
+  - regresión ☑: capa A 199/199 y `validate` 38/38 (12 inactivos declarados) sobre `f512b1a`; se repite sobre el commit que lleva esta entrada firmada, antes del PR;
+  - capa B: no se corre, «capa A basta» (decisión del laboratorio: no cambia skills, prompts ni modelo);
+  - aprobación humana ☑ («sí» en el chat a cada diff, con el diff delante).
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-20
