@@ -2,6 +2,7 @@
  * Lazo L7 «el LLM no da cifras» y la estrategia por caso: el estratega determina, para tres casos distintos, tres
  * estrategias distintas; sin cerebro de lenguaje la estrategia es la misma (un cerebro solo reescribe razones, y si
  * inventa una cifra se descarta). Lazo L9: cada término con clave resuelve a una regla de `tools/conocimiento`.
+ * RNF-7: cada estrategia se determina en menos de 10 s; se mide al calcularla, sin corridas de más.
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -11,7 +12,20 @@ import { caso } from './_casos.ts'
 
 const reglas = reglasDeConocimiento(conocimiento)
 const IDS = ['ceiba', 'red-dental', 'taller-cocinas']
-const E: Record<string, Estrategia> = Object.fromEntries(IDS.map((id) => [id, determina(caso(id), reglas)]))
+const E: Record<string, Estrategia> = {}
+// RNF-7 se mide en CPU del hilo que determina: es el trabajo de la búsqueda, y no crece porque las otras suites
+// compartan la máquina (con cuatro núcleos, Ceiba tardaba 4.4 s sola y 7.7 s de reloj junto a ellas). Si el Node
+// que corre las pruebas no da el CPU del hilo, se mide el reloj.
+const cpuHilo = (): number => { const u = process.threadCpuUsage?.(); return u ? (u.user + u.system) / 1e6 : performance.now() / 1000 }
+const SEGUNDOS: Record<string, { cpu: number; reloj: number }> = {}
+for (const id of IDS) {
+  const c = caso(id)
+  const cpu0 = cpuHilo(), t0 = performance.now()
+  E[id] = determina(c, reglas)
+  SEGUNDOS[id] = { cpu: cpuHilo() - cpu0, reloj: (performance.now() - t0) / 1000 }
+}
+/** El tope de RNF-7 (spec 017). Medido el 2026-11-20 en Node 26: Ceiba 4.0 s (8.0 s antes de acelerar), red dental 4.0 s, taller 0.3 s. */
+const TOPE_S = 10
 const pct = (x: number) => `${(x * 100).toFixed(0)} %`
 const m = (x: number) => `${(x / 1e6).toFixed(2)} M`
 
@@ -40,6 +54,11 @@ test('el estratega determina una estrategia distinta para cada caso', () => {
   for (const id of IDS) assert.ok(E[id]!.terminos.final.enBanda >= E[id]!.terminos.inicial.enBanda, `${id}: la propuesta saca a alguien de banda`)
   assert.equal(E.ceiba!.terminos.final.enBanda, 10)
   assert.ok(E['taller-cocinas']!.terminos.final.enBanda === 5)
+})
+
+test(`RNF-7: cada estrategia se determina en menos de ${TOPE_S} s`, () => {
+  console.log(IDS.map((id) => `${id}: ${SEGUNDOS[id]!.cpu.toFixed(2)} s de CPU (${SEGUNDOS[id]!.reloj.toFixed(2)} s de reloj)`).join(' · '))
+  for (const id of IDS) assert.ok(SEGUNDOS[id]!.cpu < TOPE_S, `${id}: la estrategia gastó ${SEGUNDOS[id]!.cpu.toFixed(1)} s de CPU contra el tope de ${TOPE_S} s`)
 })
 
 test('sin cerebro de lenguaje la estrategia es la misma; un cerebro que inventa una cifra se descarta', async () => {

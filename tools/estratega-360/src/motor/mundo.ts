@@ -14,6 +14,8 @@ export interface Cohorte { t: number; ic: number; anticipoPct: number; pagador: 
 
 export interface EstadoLinea {
   activos: number; leads: number; cohAli: number[]; cohDir: number[]
+  /** constantes de la línea en la corrida: cuota mensual y de única vez a precio de lista neto, y supervivencia (1 − churn)^k de cada cohorte */
+  ticketNeto: number; unicoNeto: number; supervivencia: number[]
   /** devengo pendiente de contratos de única vez: (mes índice, IC, fracción anticipada, pagador) */
   cola: Cohorte[]
 }
@@ -50,7 +52,10 @@ export interface Mundo {
   cap: CapTable; pctBase: Record<string, number>; pctSocio: Record<string, number>; dilucion: number; aportSocios: number
   ronda: Caso['ronda']; libros: Map<string, EstadoLibro>; orden: string[]
   segs: Map<string, EstadoSegmento>; lineas: Map<string, EstadoLinea>
-  filasLinea: FilaLinea[]; finanzas: FilaFinanzas[]; pagos: Pago[]; eventos: Evento[]; movimientos: Movimiento[]
+  filasLinea: FilaLinea[]
+  /** las mismas filas de línea, por mes y en el orden en que se escribieron: quien suma un mes no recorre toda la corrida */
+  filasPorMes: Map<string, FilaLinea[]>
+  finanzas: FilaFinanzas[]; pagos: Pago[]; eventos: Evento[]; movimientos: Movimiento[]
   /** cargos intercompañía del mes, por libro que los recibe */
   recibos: Map<string, Cargo[]>
 }
@@ -82,6 +87,11 @@ function ordenLibros(c: Caso): string[] {
   return fuera
 }
 
+const netoDe = (n: Linea, rec: 'mensual' | 'unica') => n.monetizacion.filter((m) => m.recurrencia === rec).reduce((a, m) => a + m.precio * (1 - m.ajustePct) * (1 - m.descuentoPct), 0)
+const constantesLinea = (n: Linea, ventana: number) => ({
+  ticketNeto: netoDe(n, 'mensual'), unicoNeto: netoDe(n, 'unica'), supervivencia: Array.from({ length: Math.max(0, ventana) }, (_, k) => Math.pow(1 - n.churn, k)),
+})
+
 export function creaMundo(caso: Caso, o: { escenario?: string; ruido?: boolean; ajustes?: Ajustes; ronda?: Caso['ronda']; compat010?: boolean }): Mundo {
   const S0 = conAjustes(caso, undefined)
   const S = conAjustes(caso, o.ajustes)
@@ -94,8 +104,8 @@ export function creaMundo(caso: Caso, o: { escenario?: string; ruido?: boolean; 
     cap, pctBase, pctSocio: { ...pctBase }, dilucion: 1, aportSocios: 0, ronda: o.ronda === undefined ? S.ronda : o.ronda,
     libros: new Map(S.libros.map((l) => [l.id, estadoLibro(l)])), orden: ordenLibros(S),
     segs: new Map(S.segmentos.map((s) => [s.id, { id: s.id, nombre: s.nombre, aliado: s.aliado, sobreUmbral: 0, convertido: false, tramoPct: 0, jvPct: 0, mesConversion: null }])),
-    lineas: new Map(S.lineas.map((n) => [n.id, { activos: 0, leads: n.leads0, cohAli: [], cohDir: [], cola: [] }])),
-    filasLinea: [], finanzas: [], pagos: [], eventos: [], movimientos: [], recibos: new Map(),
+    lineas: new Map(S.lineas.map((n) => [n.id, { activos: 0, leads: n.leads0, cohAli: [], cohDir: [], cola: [], ...constantesLinea(n, S.politica.ventanaComisionMeses) }])),
+    filasLinea: [], filasPorMes: new Map(), finanzas: [], pagos: [], eventos: [], movimientos: [], recibos: new Map(),
   }
   return M
 }
