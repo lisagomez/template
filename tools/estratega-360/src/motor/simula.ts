@@ -68,7 +68,7 @@ function aplicaRegistro(M: Mundo, libro: string, T: TotLineas, r: Registro): voi
   const ic = r.produccionBruta - r.ajustesContractuales
   const escala = T.ingresos > 0 ? ic / T.ingresos : 0
   // las filas de línea del mes también llevan los hechos del cierre: IC escalado y producción y ajustes del registro, en proporción
-  for (const f of M.filasLinea.filter((x) => x.mes === r.mes && x.libro === libro)) {
+  for (const f of (M.filasPorMes.get(r.mes) ?? []).filter((x) => x.libro === libro)) {
     const peso = T.ingresos > 0 ? f.ingresos / T.ingresos : 0
     f.ingresos = r2(f.ingresos * escala); f.mrr = r2(f.mrr * escala); f.setup = r2(f.setup * escala)
     const variables = Object.entries(r.costos).filter(([k]) => VARIABLES.includes(k)).reduce((a, [, v]) => a + v, 0)
