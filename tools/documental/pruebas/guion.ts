@@ -5,8 +5,8 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CALIBRACION_DE_LARGO, escribeGuion, pide, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, palabrasPorCapitulo, PODA_FINAL_MAXIMA, type Contexto } from '../dist/node/index.js';
-import { hechosEnTension, type Encargo, type Expediente, type Gasto } from '../dist/index.js';
+import { CALIBRACION_DE_LARGO, escribeGuion, frasesQueSeQuitan, pide, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, palabrasPorCapitulo, PODA_FINAL_MAXIMA, type Contexto } from '../dist/node/index.js';
+import { hechosEnTension, porcentajeIncoherente, verificaExpediente, type Encargo, type Expediente, type Gasto } from '../dist/index.js';
 import { expediente, guion } from './_datos.ts';
 
 /** El mensaje del usuario llega como texto o como bloques (prefijo cacheado + lo propio). */
@@ -292,4 +292,35 @@ test('SABOTAJE la poda final ocurre una vez, no poda la cabecera ni más de PODA
   const muchas = await ciclo(['muchas: inventa']);
   await assert.rejects(guionCriticado(ENCARGO, conTension(), muchas.ctx), GuionNoAprobado);
   assert.equal(muchas.criticas(), 6, `con más de ${PODA_FINAL_MAXIMA} frases bloqueadas no se poda`);
+});
+
+test('SABOTAJE un porcentaje que no cuadra con las cifras del propio hecho se detecta; el redondeo, los años y lo que cuadra, no', () => {
+  assert.deepEqual(porcentajeIncoherente('En 2016, la compañía experimentó un aumento del 600% en su facturación, pasando de 6300 millones a 37900 millones.'), { dice: 600, dan: 502 });
+  assert.equal(porcentajeIncoherente('un aumento del 500 %, pasando de 6300 millones a 37900 millones'), null, 'redondeo');
+  assert.equal(porcentajeIncoherente('las ventas cayeron un 54 % de 9100 a 4200'), null, 'una caída que cuadra');
+  assert.equal(porcentajeIncoherente('las ventas cayeron un 30 % de 2003 a 2004'), null, 'un rango de años no son dos cifras');
+  assert.equal(porcentajeIncoherente('las ventas aumentaron un 32 %'), null, 'sin cifras con qué cotejar');
+  const x = conTension();
+  const malo = { ...x.hechos[0]!, id: 'h20', texto: 'En 2016 la facturación aumentó un 600% pasando de 6300 millones a 37900 millones.' };
+  assert.ok(verificaExpediente({ ...x, hechos: [malo] }).some((h) => h.regla === 'porcentaje-incoherente' && h.donde === 'h20'), 'el verificador lo descarta al investigar');
+});
+
+test('SABOTAJE un expediente reusado con un porcentaje que no cuadra: ese hecho no llega al guionista', async () => {
+  const c = await ciclo([null]);
+  const x = conTension();
+  const malo = { ...x.hechos[0]!, id: 'h20', texto: 'En 2016 la facturación aumentó un 600% pasando de 6300 millones a 37900 millones.', anio: '2016' };
+  await guionCriticado(ENCARGO, { ...x, hechos: [...x.hechos, malo] }, c.ctx);
+  const escritura = c.pedidos.filter((p) => !p.includes('FRASES:'));
+  assert.ok(escritura.length > 0 && escritura.every((p) => !p.includes('h20')));
+});
+
+test('SABOTAJE al podar, se va también la frase que se apoya en la quitada (en su capítulo, hasta 2)', () => {
+  const f = (id: string, capitulo: string, texto: string) => ({ id, capitulo, texto, hechos: ['h3'] });
+  const g = { frases: [
+    f('f1', 'c1', 'La empresa externalizó el 80 % de su fabricación.'), f('f2', 'c1', 'Esa externalización redujo la plantilla.'),
+    f('f3', 'c1', 'Por eso la fábrica de Billund quedó casi vacía.'), f('f4', 'c1', 'Así que nadie esperaba más recortes.'),
+    f('f5', 'c1', 'En 2004 llegó un nuevo director.'), f('f6', 'c2', 'Esa misma semana cambió todo.'),
+  ] };
+  assert.deepEqual([...frasesQueSeQuitan(g, new Set(['f1']))], ['f1', 'f2', 'f3'], 'hasta 2 detrás');
+  assert.deepEqual([...frasesQueSeQuitan(g, new Set(['f5']))], ['f5'], 'otro capítulo no cuenta');
 });

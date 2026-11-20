@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { cifrasDe } from '../cifras.js';
 import { verificaEscaleta } from '../escaleta.js';
-import { dominioRaiz, reparaGuion, verificaEstructura, verificaExpediente, verificaGuion, verificaTextosLibres } from '../hechos.js';
+import { dominioRaiz, porcentajeIncoherente, reparaGuion, verificaEstructura, verificaExpediente, verificaGuion, verificaTextosLibres } from '../hechos.js';
 import { hechosEnTension, type Tension } from '../tensiones.js';
 import type { Encargo, Escaleta, Expediente, Fuente, Guion, Hallazgo, Hecho } from '../tipos.js';
 import { jsonDe, pide, type ConfigLlm, type Precio } from './llm.js';
@@ -302,11 +302,32 @@ async function corrigeCabecera(e: Encargo, x: Expediente, esq: Esqueleto, hallaz
   return { ...esq, titulo: r.titulo || esq.titulo, tesis: r.tesis || esq.tesis, resumen: r.resumen || esq.resumen, miniatura: r.miniatura || esq.miniatura };
 }
 
-/** Quita las frases con hallazgos de código si así el guion queda limpio: quitar una frase no inventa nada. */
+/** Una frase que se apoya en la anterior («Esa decisión…», «Por eso…»): si se quita la anterior, queda colgada. */
+const SE_APOYA = /^[«"¿¡(]?\s*(?:es[ae]s?|est[ae]s?|esto|eso|aquel(?:la|los|las|lo)?|dich[oa]s?|tal(?:es)?|ello|por eso|por ello|por esa razón|así que|de ahí)(?![\p{L}\d])/iu;
+
+/**
+ * Las frases que se quitan: las señaladas y, detrás de cada una en su capítulo, hasta 2 que se apoyan en ella. Medido el
+ * 2026-11-20 (corrida 0a98163a): podar la frase que presentaba la externalización dejó «Esa externalización…» sin
+ * antecedente, y el crítico lo bloqueó.
+ */
+export function frasesQueSeQuitan(g: Pick<Guion, 'frases'>, senaladas: ReadonlySet<string>): Set<string> {
+  const out = new Set(senaladas);
+  g.frases.forEach((f, i) => {
+    if (!senaladas.has(f.id)) return; // desde cada señalada, no desde las que arrastra: la cadena no crece sola
+    for (let j = i + 1; j < g.frases.length && j <= i + 2; j++) {
+      const sig = g.frases[j]!;
+      if (sig.capitulo !== f.capitulo || !SE_APOYA.test(sig.texto)) break;
+      out.add(sig.id);
+    }
+  });
+  return out;
+}
+
+/** Quita las frases con hallazgos (y las que se apoyan en ellas) si así el guion queda limpio: quitar no inventa nada. */
 export function podaSiBasta(g: Guion, codigo: readonly Hallazgo[], x: Expediente, minutos: number): Guion | null {
   const ids = new Set(g.frases.map((f) => f.id));
   if (!codigo.length || !codigo.every((h) => ids.has(h.donde))) return null;
-  const malas = new Set(codigo.map((h) => h.donde));
+  const malas = frasesQueSeQuitan(g, new Set(codigo.map((h) => h.donde)));
   const podado = { ...g, frases: g.frases.filter((f) => !malas.has(f.id)) };
   return revisaGuionEnCodigo(reparaGuion(podado, x), x, minutos).length ? null : podado;
 }
@@ -340,7 +361,11 @@ export class GuionNoAprobado extends Error {
  * las rondas se iban en el código y el crítico veía menos de 2 versiones de 6. Una reparación suele tocar un capítulo
  * (~0,02 USD); el tope de gasto del encargo sigue mandando.
  */
-export async function guionCriticado(e: Encargo, x: Expediente, ctxBase: Contexto, rondas = 6, reparaciones = 6): Promise<{ guion: Guion; rondas: RondaDeCritica[] }> {
+export async function guionCriticado(e: Encargo, x0: Expediente, ctxBase: Contexto, rondas = 6, reparaciones = 6): Promise<{ guion: Guion; rondas: RondaDeCritica[] }> {
+  // Un expediente reusado puede traer hechos de antes de esta regla: un porcentaje que no cuadra no llega al guionista.
+  const fuera = x0.hechos.filter((h) => porcentajeIncoherente(h.texto));
+  const x: Expediente = fuera.length ? { ...x0, hechos: x0.hechos.filter((h) => !fuera.includes(h)) } : x0;
+  if (fuera.length) ctxBase.log(`hechos fuera por un porcentaje que no cuadra con sus cifras: ${fuera.map((h) => { const p = porcentajeIncoherente(h.texto)!; return `${h.id} (dice ${p.dice} %, dan ${p.dan} %)`; }).join(', ')}`);
   const ctx: Contexto = { ...ctxBase, tensiones: ctxBase.tensiones ?? hechosEnTension(x) };
   if (ctx.tensiones!.length) ctx.log(`hechos en tensión: ${ctx.tensiones!.map((t) => `${t.a}↔${t.b}`).join(', ')}`);
   let g: Guion & { esqueleto?: Esqueleto } = await escribeGuion(e, x, ctx);
@@ -367,7 +392,8 @@ export async function guionCriticado(e: Encargo, x: Expediente, ctxBase: Context
       const podado = extra === 0 && bloquean.length <= PODA_FINAL_MAXIMA ? podaSiBasta(g, bloquean, x, e.minutos) : null;
       if (!podado) break;
       extra = 1;
-      ctx.log(`   poda final: ${bloquean.length} frase(s) que el crítico bloqueó (${bloquean.map((h) => h.donde).join(', ')}), ${cuentaPalabras(podado.frases)} palabras; el crítico revisa una vez más`);
+      const apoyadas = g.frases.length - podado.frases.length - bloquean.length;
+      ctx.log(`   poda final: ${bloquean.length} frase(s) que el crítico bloqueó (${bloquean.map((h) => h.donde).join(', ')})${apoyadas ? ` y ${apoyadas} que se apoyaban en ellas` : ''}, ${cuentaPalabras(podado.frases)} palabras; el crítico revisa una vez más`);
       g = { ...podado, esqueleto: g.esqueleto };
       continue;
     }

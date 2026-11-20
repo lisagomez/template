@@ -22,7 +22,11 @@ const RANGO = [1104, 1587] as const;
 
 interface Hallazgo { frase: string; problema: string; sugerencia?: string; bloquea: boolean }
 interface Critica { cuando: number; costo: number; bloquean: Hallazgo[] }
-interface Corrida { id: string; x: Expediente; tensiones: Tension[]; rondas: Array<{ codigo: number; critico: number; cuando: string; podable: boolean; evitable: boolean }>; criticas: Critica[]; costos: { inicial: number[]; trasCodigo: number[]; trasCritico: number[] } }
+interface Corrida { id: string; x: Expediente; tensiones: Tension[];
+  /** Sus críticas grabadas son todas las de su bitácora (una corrida repetida de la caché no graba las que reusó). */
+  completa: boolean;
+  /** Bloqueantes de la revisión que siguió a una poda final, si la hubo. */
+  trasPodaFinal: number | null; rondas: Array<{ codigo: number; critico: number; cuando: string; podable: boolean; evitable: boolean }>; criticas: Critica[]; costos: { inicial: number[]; trasCodigo: number[]; trasCritico: number[] } }
 
 async function leeCorridas(): Promise<Corrida[]> {
   const base = join(DATOS, 'a2a');
@@ -43,7 +47,10 @@ async function leeCorridas(): Promise<Corrida[]> {
     if (!rondas.length) continue;
     const escritas = conta.split('\n').filter(Boolean).map((l) => JSON.parse(l) as { tarea: string; costoUsd: number | null; cuando: string }).filter((r) => r.tarea === 'guion-de-video');
     const desde = Date.parse(t.creada), hasta = Date.parse(t.actualizada) + 5000;
-    out.push({ id: t.id, x, tensiones: hechosEnTension(x), rondas, criticas: criticas.filter((c) => c.cuando >= desde && c.cuando <= hasta), costos: costosPorRonda(rondas, escritas) });
+    const suyas = criticas.filter((c) => c.cuando >= desde && c.cuando <= hasta);
+    const tras = /poda final[^\n]*\n(?:[^\n]*\n)*?\S+ crítica ronda \d+: 0 hallazgos de código, (\d+) del crítico/.exec(bitacora);
+    out.push({ id: t.id, x, tensiones: hechosEnTension(x), rondas, criticas: suyas, costos: costosPorRonda(rondas, escritas),
+      completa: suyas.length === rondas.filter((r) => r.codigo === 0).length, trasPodaFinal: tras ? Number(tras[1]) : null });
   }
   return out;
 }
@@ -158,24 +165,39 @@ async function e3(c: Corrida, e: Encargo): Promise<boolean> {
   try { await guionCriticado(e, c.x, ctx); return false; } catch (err) { return err instanceof GuionNoAprobado && err.rondas.filter((r) => !r.codigo.length).length === 6; }
 }
 
-export interface Parametros { q: number; qEvitable: number; ahorroCache: number; primeras: number[]; tau: number; rT: number; rO: number; criticoUsd: number; inicialUsd: number; codigoUsd: number; reescrituraUsd: number }
+export interface Parametros {
+  q: number; qEvitable: number; ahorroCache: number; primeras: number[]; tau: number;
+  /** De una crítica a la siguiente: la parte de los bloqueantes que sigue (`persiste`) y los nuevos de cada pasada (`piso`). */
+  persiste: number; piso: number; pares: Array<[number, number]>; cabecera: number;
+  criticoUsd: number; inicialUsd: number; codigoUsd: number; reescrituraUsd: number;
+}
 
 const media = (v: readonly number[]) => (v.length ? v.reduce((s, x) => s + x, 0) / v.length : NaN);
 
+/** Ajuste por mínimos cuadrados de y = persiste·x + piso sobre los pares de críticas seguidas (persiste en [0, 1]). */
+function ajustaPiso(pares: ReadonlyArray<[number, number]>): { persiste: number; piso: number } {
+  const mx = media(pares.map(([x]) => x)), my = media(pares.map(([, y]) => y));
+  const vx = pares.reduce((t, [x]) => t + (x - mx) ** 2, 0), cxy = pares.reduce((t, [x, y]) => t + (x - mx) * (y - my), 0);
+  const persiste = Math.min(1, Math.max(0, vx ? cxy / vx : 0));
+  return { persiste, piso: Math.max(0, my - persiste * mx) };
+}
+
 /** Lo medido en las corridas: nada de esto es un supuesto (los supuestos van en los escenarios). */
-function mide(corridas: readonly Corrida[]): Omit<Parametros, 'ahorroCache'> {
+function mide(todas: readonly Corrida[]): Omit<Parametros, 'ahorroCache'> {
+  const corridas = todas.filter((c) => c.completa);
   const rondas = corridas.flatMap((c) => c.rondas);
   const conCritica = corridas.filter((c) => c.criticas.length);
   const primeras = conCritica.map((c) => c.criticas[0]!);
   const tPrim = primeras.reduce((s, k, i) => s + k.bloquean.filter((h) => tocaTension(h, conCritica[i]!.tensiones)).length, 0);
-  let tA = 0, tB = 0, oA = 0, oB = 0;
-  for (const c of corridas) for (let i = 1; i < c.criticas.length; i++) {
-    const t = (k: Critica) => k.bloquean.filter((h) => tocaTension(h, c.tensiones)).length;
-    tA += t(c.criticas[i - 1]!); tB += t(c.criticas[i]!); oA += c.criticas[i - 1]!.bloquean.length - t(c.criticas[i - 1]!); oB += c.criticas[i]!.bloquean.length - t(c.criticas[i]!);
-  }
+  // Tras una poda final no queda nada de lo anterior: lo que encuentre el crítico es piso puro (el par «0 → n»).
+  const pares = [...corridas.flatMap((c) => c.criticas.slice(1).map((k, i) => [c.criticas[i]!.bloquean.length, k.bloquean.length] as [number, number])),
+    ...todas.filter((c) => c.trasPodaFinal !== null).map((c) => [0, c.trasPodaFinal!] as [number, number])];
+  const todos = corridas.flatMap((c) => c.criticas.flatMap((k) => k.bloquean));
   const evitables = rondas.filter((r) => r.evitable).length;
-  return { q: rondas.filter((r) => r.codigo > 0).length / rondas.length, qEvitable: (rondas.filter((r) => r.codigo > 0).length - evitables) / (rondas.length - evitables), primeras: primeras.map((k) => k.bloquean.length), tau: tPrim / primeras.reduce((s, k) => s + k.bloquean.length, 0),
-    rT: tA ? tB / tA : 1, rO: oA ? oB / oA : 1, criticoUsd: media(corridas.flatMap((c) => c.criticas).filter((k) => k.costo > 0).map((k) => k.costo)),
+  return { q: rondas.filter((r) => r.codigo > 0).length / rondas.length, qEvitable: (rondas.filter((r) => r.codigo > 0).length - evitables) / (rondas.length - evitables),
+    primeras: primeras.map((k) => k.bloquean.length), tau: tPrim / primeras.reduce((s, k) => s + k.bloquean.length, 0),
+    ...ajustaPiso(pares), pares, cabecera: todos.filter((h) => CABECERA.has(h.frase)).length / todos.length,
+    criticoUsd: media(corridas.flatMap((c) => c.criticas).filter((k) => k.costo > 0).map((k) => k.costo)),
     inicialUsd: media(conCritica.flatMap((c) => c.costos.inicial)), codigoUsd: media(conCritica.flatMap((c) => c.costos.trasCodigo)), reescrituraUsd: media(conCritica.flatMap((c) => c.costos.trasCritico)) };
 }
 
@@ -186,27 +208,38 @@ function azar(semilla: number): () => number {
 function poisson(l: number, r: () => number): number { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r(); } while (p > L); return k - 1; }
 const binomial = (n: number, p: number, r: () => number) => Array.from({ length: n }, () => r() < p).filter(Boolean).length;
 
-interface Escenario { nombre: string; rondas: number; codigoAparte: boolean; eficacia: number; largoYPoda?: boolean; cache?: boolean }
-const REPARACIONES = 6;
+interface Escenario { nombre: string; rondas: number; codigoAparte: boolean; eficacia: number; largoYPoda?: boolean; cache?: boolean; podaFinal?: boolean; personaAlFinal?: boolean }
+const REPARACIONES = 6, PODA_FINAL = 3;
+
+/** Cuántos bloqueantes da una pasada del crítico: la primera, de lo medido; las demás, lo que persiste más el piso. */
+function bloqueantes(p: Parametros, e: Escenario, previos: number, r: () => number): number {
+  if (previos < 0) { const b = p.primeras[Math.floor(r() * p.primeras.length)]!; const t = binomial(b, p.tau, r); return b - t + binomial(t, 1 - e.eficacia, r); }
+  return binomial(previos, p.persiste, r) + poisson(p.piso * (1 - p.tau * e.eficacia), r);
+}
 
 /**
- * Una corrida emulada, con las mismas reglas que `guionCriticado`: cada vuelta es de código (probabilidad q) o del
- * crítico, que encuentra hallazgos de tensión (T) y lo demás (O). Antes, el código gastaba ronda; ahora va aparte.
+ * Una corrida emulada, con las mismas reglas que `guionCriticado`: cada vuelta es de código (probabilidad q) o del crítico.
+ * Con poda final, al agotar las rondas se quitan hasta 3 frases bloqueadas (si ninguna es de la cabecera) y el crítico
+ * pasa una vez más sobre lo que queda: solo aparecen las del piso. «Persona al final» es una propuesta, no código.
  */
 function unaCorrida(p0: Parametros, e: Escenario, r: () => number): { aprobado: boolean; usd: number } {
   const k = e.cache ? 1 - p0.ahorroCache : 1;
   const p = { ...p0, inicialUsd: p0.inicialUsd * k, codigoUsd: p0.codigoUsd * k, reescrituraUsd: p0.reescrituraUsd * k };
-  let usd = p.inicialUsd, T = -1, O = -1, criticas = 0, arreglos = 0;
+  let usd = p.inicialUsd, B = -1, criticas = 0, arreglos = 0, extra = 0, trasPoda = false;
   for (let vuelta = 1; ; vuelta++) {
-    if (r() < (e.largoYPoda ? p.qEvitable : p.q)) {
+    if (!trasPoda && r() < (e.largoYPoda ? p.qEvitable : p.q)) {
       if (e.codigoAparte ? arreglos >= REPARACIONES : vuelta >= e.rondas) return { aprobado: false, usd };
       arreglos++; usd += p.codigoUsd; continue;
     }
-    criticas++; usd += p.criticoUsd;
-    if (T < 0) { const b = p.primeras[Math.floor(r() * p.primeras.length)]!; T = binomial(b, p.tau, r); O = b - T; } else { T = poisson(p.rT * T, r); O = poisson(p.rO * O, r); }
-    T = binomial(T, 1 - e.eficacia, r);
-    if (T + O === 0) return { aprobado: true, usd };
-    if (e.codigoAparte ? criticas >= e.rondas : vuelta >= e.rondas) return { aprobado: false, usd };
+    criticas++; usd += p.criticoUsd; trasPoda = false;
+    B = bloqueantes(p, e, B, r);
+    if (B === 0) return { aprobado: true, usd };
+    if (e.personaAlFinal && B <= PODA_FINAL) return { aprobado: true, usd: usd + p.criticoUsd };
+    if (e.codigoAparte ? criticas >= e.rondas + extra : vuelta >= e.rondas) {
+      const sinCabecera = Array.from({ length: B }, () => r() >= p.cabecera).every(Boolean);
+      if (e.podaFinal && extra === 0 && B <= PODA_FINAL && sinCabecera) { extra = 1; B = 0; trasPoda = true; continue; }
+      return { aprobado: false, usd };
+    }
     usd += p.reescrituraUsd;
   }
 }
@@ -335,6 +368,7 @@ async function e7(c: Corrida): Promise<boolean> {
   console.log(`  ${veredicto(iguales)} las ${reales.length} vueltas salen idénticas (${reales.map((r) => r.split(':')[0]).join(', ')})`);
   console.log(`  ${veredicto(!!poda)} ${poda?.trim() ?? 'no hay poda final'}`);
   console.log(`  y después: ${final}`);
+  if (!repetidas.length) console.log('  → el código de hoy pide algo distinto desde la primera llamada: relanzar este encargo cuesta un guion entero, no solo lo nuevo');
   return iguales && !!poda && final.startsWith('pide algo nuevo');
 }
 
@@ -367,26 +401,22 @@ console.log(`  ${veredicto(r7)}\n`);
 const p = { ...mide(corridas), ahorroCache };
 console.log('Medido en las corridas grabadas:');
 console.log(`  vueltas que se van en el código: ${pct(p.q, 1)} (${pct(p.qEvitable, 1)} sin las podables ni el largo de la ronda 1) · hallazgos de la primera crítica: ${p.primeras.join(', ')} · tocan una tensión: ${pct(p.tau, 1)}`);
-console.log(`  de una crítica a la siguiente (misma corrida): tensión ×${p.rT.toFixed(2)}, lo demás ×${p.rO.toFixed(2)}`);
-console.log(`  USD: escritura inicial ${p.inicialUsd.toFixed(3)} · reparación de código ${p.codigoUsd.toFixed(3)} · crítico ${p.criticoUsd.toFixed(3)} · reescritura tras el crítico ${p.reescrituraUsd.toFixed(3)}`);
-const pares = conCritica.reduce((s, c) => s + Math.max(0, c.criticas.length - 1), 0);
-console.log(`  OJO: las razones entre críticas salen de ${pares} par(es) de críticas seguidas; es una medida, no una ley.\n`);
+console.log(`  de una crítica a la siguiente (${p.pares.length} pares: ${p.pares.map(([a, b]) => `${a}→${b}`).join(', ')}): sigue el ${pct(p.persiste, 1)} de lo anterior y aparecen ${p.piso.toFixed(1)} nuevos en cada pasada`);
+console.log(`  en la cabecera cae el ${pct(p.cabecera, 1)} de los bloqueantes · USD: escritura inicial ${p.inicialUsd.toFixed(3)} · reparación de código ${p.codigoUsd.toFixed(3)} · crítico ${p.criticoUsd.toFixed(3)} · reescritura tras el crítico ${p.reescrituraUsd.toFixed(3)}`);
+console.log(`  OJO: con un piso de ${p.piso.toFixed(1)}, una pasada sale limpia el ${pct(Math.exp(-p.piso), 1)} de las veces aunque todo lo anterior esté arreglado.\n`);
 const N = arg('corridas', 20000), S = arg('semilla', 20261120), resto = arg('resto', 0.6), margen = arg('margen', NaN);
-console.log(`Proyección (${N} corridas emuladas, semilla ${S}). La eficacia contra las tensiones es SUPUESTO: no hay corrida con el arreglo.`);
+console.log(`Proyección (${N} corridas emuladas, semilla ${S}). La eficacia contra las tensiones es SUPUESTO; «persona al final» es una propuesta, no código.`);
 console.log('  escenario                                              aprueba   USD medio   USD p90');
+const base = { rondas: 6, codigoAparte: true, largoYPoda: true, cache: true };
 const escenarios: Escenario[] = [
   { nombre: 'antes: 4 vueltas, el código las gasta', rondas: 4, codigoAparte: false, eficacia: 0 },
-  { nombre: '6 vueltas, el código las gasta, tensiones al 50 %', rondas: 6, codigoAparte: false, eficacia: 0.5 },
-  { nombre: '6 críticas, código aparte, tensiones al 0 %', rondas: 6, codigoAparte: true, eficacia: 0 },
-  { nombre: '6 críticas, código aparte, tensiones al 50 %', rondas: 6, codigoAparte: true, eficacia: 0.5 },
-  { nombre: '6 críticas, código aparte, tensiones al 100 % (cota)', rondas: 6, codigoAparte: true, eficacia: 1 },
-  { nombre: '+ largo (E5) y poda, tensiones al 50 %', rondas: 6, codigoAparte: true, eficacia: 0.5, largoYPoda: true },
-  { nombre: '+ largo (E5) y poda, tensiones al 100 % (cota)', rondas: 6, codigoAparte: true, eficacia: 1, largoYPoda: true },
-  { nombre: '+ caché (E6, estimada), tensiones al 50 %', rondas: 6, codigoAparte: true, eficacia: 0.5, largoYPoda: true, cache: true },
-  { nombre: '+ caché (E6, estimada), tensiones al 100 % (cota)', rondas: 6, codigoAparte: true, eficacia: 1, largoYPoda: true, cache: true },
+  { nombre: 'implementado sin poda final, tensiones al 50 %', ...base, eficacia: 0.5 },
+  { nombre: 'implementado con poda final, tensiones al 50 %', ...base, eficacia: 0.5, podaFinal: true },
+  { nombre: 'implementado con poda final, tensiones al 100 % (cota)', ...base, eficacia: 1, podaFinal: true },
+  { nombre: 'propuesta: una persona resuelve cuando quedan ≤ 3', ...base, eficacia: 0.5, podaFinal: true, personaAlFinal: true },
 ];
 const out = escenarios.map((e) => { const x = proyecta(p, e, N, S); console.log(`  ${e.nombre.padEnd(53)} ${pct(x.aprueba, 1).padStart(6)}   ${x.medio.toFixed(2).padStart(8)}   ${x.p90.toFixed(2).padStart(7)}`); return x; });
-const central = out[7]!;
+const central = out[2]!;
 const r4 = central.aprueba >= 0.8;
 console.log(`\nE4 · con todo lo implementado y el supuesto central (50 %), el guion aprueba al menos 8 de cada 10 veces\n  ${veredicto(r4)} (${pct(central.aprueba, 1)})`);
 const necesita = central.p90 + resto;

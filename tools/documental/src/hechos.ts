@@ -4,7 +4,7 @@
  * lo sensible lleva dos fuentes de dominios distintos; cada frase cita hechos que existen, sus cifras salen de ellos
  * y, si toca algo sensible, lo atribuye.
  */
-import { cifrasDe, normalizaParaCotejo } from './cifras.js';
+import { cifrasDe, normalizaParaCotejo, valorEscrito } from './cifras.js';
 import type { Expediente, Fuente, Guion, Hallazgo, Hecho } from './tipos.js';
 
 /** Una cifra con escala dicha con palabras («un millón», «dos mil millones») no se puede cotejar: va con dígitos. */
@@ -53,6 +53,27 @@ function verificaSensible(h: Hecho, fuentes: ReadonlyMap<string, Fuente>, out: H
 }
 
 /** Verifica el expediente entero. Lista vacía = cada hecho está probado por su fuente. */
+const ANIO = /^(1[89]|20)\d\d$/;
+const escalaEs = (u?: string) => (!u ? 1 : /mil millones/i.test(u) ? 1e9 : /mill/i.test(u) ? 1e6 : /mil/i.test(u) ? 1e3 : 1);
+
+/**
+ * Un porcentaje de cambio que no cuadra con las dos cifras que da el propio hecho: «un aumento del 600 %, pasando de 6300
+ * millones a 37900 millones» es +502 %. Medido el 2026-11-20: el crítico bloqueó ese dato en 5 de 9 rondas, en frases
+ * distintas, porque el error viene de la fuente. No se sabe cuál de los números está mal, así que el hecho no se usa.
+ * Tolera el redondeo (5 puntos o el 10 %) y no confunde un rango de años («de 2003 a 2004») con dos cifras.
+ */
+export function porcentajeIncoherente(texto: string): { dice: number; dan: number } | null {
+  const p = /(\d+(?:[.,]\d+)?)\s?%/.exec(texto);
+  const r = /\bde\s+(\d[\d.,]*)(\s*(?:mil millones|millones|mill[oó]n|mil)\b)?\s+a\s+(\d[\d.,]*)(\s*(?:mil millones|millones|mill[oó]n|mil)\b)?/i.exec(texto);
+  if (!p || !r) return null;
+  if (!r[2] && !r[4] && ANIO.test(r[1]!) && ANIO.test(r[3]!)) return null;
+  const a = valorEscrito(r[1]!, 'es') * escalaEs(r[2] ?? r[4]), b = valorEscrito(r[3]!, 'es') * escalaEs(r[4] ?? r[2]);
+  if (!(a > 0) || !Number.isFinite(b)) return null;
+  const dice = valorEscrito(p[1]!, 'es') * (/\b(cay|baj|redu|dismin|descen|perdi|recort)/i.test(texto) ? -1 : 1);
+  const dan = Math.round(((b - a) / a) * 100);
+  return Math.abs(dan - dice) > Math.max(5, Math.abs(dice) * 0.1) ? { dice, dan } : null;
+}
+
 export function verificaExpediente(e: Expediente): Hallazgo[] {
   const fuentes = new Map(e.fuentes.map((f) => [f.id, f]));
   const out: Hallazgo[] = [];
@@ -65,6 +86,8 @@ export function verificaExpediente(e: Expediente): Hallazgo[] {
     const respaldo = cifrasDelHecho(h, fuentes);
     for (const c of cifrasDe(h.texto, 'es'))
       if (!respaldo.has(c)) out.push(hallazgo('cifra-sin-respaldo', h.id, `la cifra ${c} del hecho no está en su fragmento`));
+    const pi = porcentajeIncoherente(h.texto);
+    if (pi) out.push(hallazgo('porcentaje-incoherente', h.id, `dice ${pi.dice} % y sus propias cifras dan ${pi.dan} %`));
   }
   return out;
 }

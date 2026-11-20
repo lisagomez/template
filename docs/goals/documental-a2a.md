@@ -389,3 +389,20 @@ bloqueadas y ninguna en la cabecera, se quitan y el crítico revisa una vez más
 expediente pasó de 74 a 73 hechos, así que nada de lo pagado servía. **E7 PASA**: repetida solo de la caché, sin red y con
 tope 0, la corrida `33e576f3` da sus 8 vueltas idénticas, poda f086 y f052 (1253 palabras) y lo único nuevo es la revisión
 extra del crítico (hasta 0,33 USD). `PALABRAS_POR_HECHO` pasa a 25,4–30,7 con la corrida nueva (E5 lo avisó).
+
+**Relanzamiento `0a98163a`** (tope 1,5 USD, gastó 0,32). Con el expediente reusado, 45 de 46 llamadas salieron de la caché
+y la poda final quitó f086 y f052; en la revisión extra el crítico bloqueó 3 frases nuevas: el 600 % en otra frase, «Esa
+externalización» sin antecedente (la dejó colgada la poda) y una atribución que no había bloqueado en la ronda anterior
+sobre el mismo texto. Gasto del día en el estudio: 4,84 USD, sin documental terminado.
+
+**Arreglos sin gastar** (mismo día). `porcentajeIncoherente`: un hecho cuyo porcentaje no cuadra con sus propias cifras
+(h067: dice 600 %, sus cifras dan 502 %) lo descarta el verificador y no llega al guionista aunque el expediente sea
+reusado. `frasesQueSeQuitan`: al podar se va también la frase que se apoya en la quitada («Esa…», «Por eso…»), hasta 2 en
+su capítulo. Suite 53/53 con contraprueba de cada pieza; una de ellas encontró un error real (la cadena crecía sola).
+
+**La emulación, corregida**: con 7 pares de críticas seguidas, cada pasada del crítico conserva el 12 % de lo anterior y
+encuentra **4,4 bloqueantes nuevos** (piso); una pasada sale limpia el ~1 % de las veces aunque todo lo anterior esté
+arreglado. Con todo lo implementado, el guion aprueba el **4–6 %** (E4 FALLA); el 66–72 % que se dio antes suponía que los
+bloqueantes bajaban hasta cero y era optimista. La propuesta «una persona resuelve cuando quedan ≤ 3» (no implementada)
+aprueba el 77 % con ~1,51 USD de media. E7 avisa que relanzar ya no es gratis: quitar h067 cambia lo que lee el guionista
+desde la primera llamada. **Cambiar la regla con la que el crítico aprueba es decisión del laboratorio (CDC).**
