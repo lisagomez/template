@@ -34,18 +34,23 @@ export interface PeticionTexto {
    * razona cuando el prompt invita a pensar, y si el razonamiento agota max_tokens la respuesta llega vacía.
    */
   readonly razonamiento?: number;
+  /**
+   * Texto común a varias peticiones (por ejemplo, los hechos y el esqueleto que leen todos los capítulos). Va primero en el
+   * mensaje y, en modelos de Anthropic, marcado para la caché del proveedor: releerlo cuesta 0,1× en vez de 1×.
+   */
+  readonly prefijo?: string;
 }
 
 export interface Respuesta { readonly texto: string; readonly costoUsd: number | null; readonly deCache: boolean; readonly imagenes: readonly string[] }
 
 interface RespuestaApi {
-  readonly usage?: { readonly cost?: number; readonly prompt_tokens?: number; readonly completion_tokens?: number };
+  readonly usage?: { readonly cost?: number; readonly prompt_tokens?: number; readonly completion_tokens?: number; readonly prompt_tokens_details?: { readonly cached_tokens?: number; readonly cache_write_tokens?: number } };
   readonly error?: { readonly message?: string };
   readonly choices?: ReadonlyArray<{ readonly finish_reason?: string; readonly message?: { readonly content?: unknown; readonly images?: ReadonlyArray<{ readonly image_url?: { readonly url?: string } }> } }>;
 }
 
 function estimado(p: PeticionTexto): number {
-  const entrada = JSON.stringify(p.usuario).length / 3.2 + p.sistema.length / 3.2;
+  const entrada = (JSON.stringify(p.usuario).length + (p.prefijo?.length ?? 0) + p.sistema.length) / 3.2; // sin descontar la caché: estimar de más es fail-closed
   return (entrada * p.precio.entrada + p.maxTokens * p.precio.salida) / 1e6;
 }
 
@@ -53,11 +58,19 @@ async function deCache(ruta: string): Promise<Respuesta | null> {
   try { return { ...(JSON.parse(await readFile(ruta, 'utf8')) as Respuesta), deCache: true }; } catch { return null; }
 }
 
+/** El mensaje del usuario: el prefijo común primero (con su marca de caché en Anthropic) y lo propio después. */
+function contenidoDeUsuario(p: PeticionTexto): PeticionTexto['usuario'] {
+  if (!p.prefijo) return p.usuario;
+  if (!p.modelo.startsWith('anthropic/') && typeof p.usuario === 'string') return `${p.prefijo}\n\n${p.usuario}`;
+  const resto = typeof p.usuario === 'string' ? [{ type: 'text', text: p.usuario }] : p.usuario;
+  return [{ type: 'text', text: p.prefijo, ...(p.modelo.startsWith('anthropic/') ? { cache_control: { type: 'ephemeral' } } : {}) }, ...resto];
+}
+
 /** Una llamada de texto (o con imágenes de entrada). Misma petición, misma respuesta: la caché no vuelve a cobrar. */
 export async function pide(c: ConfigLlm, p: PeticionTexto, extra: Record<string, unknown> = {}): Promise<Respuesta> {
   const base = {
     model: p.modelo, max_tokens: p.maxTokens, temperature: p.temperatura ?? 0.4, usage: { include: true },
-    messages: [{ role: 'system', content: p.sistema }, { role: 'user', content: p.usuario }], ...extra,
+    messages: [{ role: 'system', content: p.sistema }, { role: 'user', content: contenidoDeUsuario(p) }], ...extra,
   };
   const r0 = p.razonamiento ?? 0;
   const cuerpo = p.modelo.startsWith('anthropic/') ? { ...base, reasoning: r0 > 0 ? { max_tokens: r0 } : { enabled: false } } : base;
@@ -80,7 +93,8 @@ export async function pide(c: ConfigLlm, p: PeticionTexto, extra: Record<string,
   });
   const json = (await r.json()) as RespuestaApi;
   const costo = typeof json.usage?.cost === 'number' ? json.usage.cost : null;
-  const tokens = json.usage?.prompt_tokens !== undefined ? { entrada: json.usage.prompt_tokens, salida: json.usage.completion_tokens ?? 0 } : {};
+  const det = json.usage?.prompt_tokens_details;
+  const tokens = json.usage?.prompt_tokens !== undefined ? { entrada: json.usage.prompt_tokens, salida: json.usage.completion_tokens ?? 0, ...(det?.cached_tokens !== undefined ? { cacheLeidos: det.cached_tokens } : {}), ...(det?.cache_write_tokens !== undefined ? { cacheEscritos: det.cache_write_tokens } : {}) } : {};
   const g: Gasto = { clase: p.clase, modelo: p.modelo, costoUsd: costo, estimadoUsd: est, cuando: (c.ahora ?? (() => new Date().toISOString()))(), ...tokens };
   c.gastos.push(g);
   await c.alGastar?.(g);

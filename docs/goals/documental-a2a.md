@@ -366,3 +366,12 @@ por hecho, por debajo de lo que tenía el código; E5 lo avisó y con eso `PALAB
 `HOLGURA_DE_RESERVA` = 0 (con 1 la cota baja caía a 1100). No mandar hechos a actos lejanos se probó y baja la cota a
 1022–1100: la reserva va al acto más cercano con hueco y el guionista la recibe fechada. Margen de la llave tras la
 corrida: ~0,76 USD.
+
+**Caché del proveedor para el guionista** (sin gastar). Hoy el 53 % del gasto era escribir el guion, y de eso más de la
+mitad, releer los mismos hechos en cada capítulo. Ahora el mensaje del capítulo va con los hechos y el esqueleto primero,
+marcados con `cache_control`, y lo propio al final; un capítulo escribe la caché y los demás la leen después (en
+paralelo pagaban todos el prefijo entero). **E6 PASA**: con la corrida `9fed2702`, el prefijo común son 11 529 de ~11 800
+caracteres por petición, idéntico en los 8 capítulos y por encima del mínimo cacheable. Ahorro estimado: 41 % del costo de
+escribir; en la proyección, el guion medio baja de 1,91 a 1,45 USD (supuesto central) y de 1,41 a 1,07 (cota). Es
+estimado: la próxima corrida lo mide (`cacheLeidos` y `cacheEscritos` en `gasto.json`). El cambio de lo que lee el
+guionista se añadió a la propuesta de CDC, que sigue sin firmar.

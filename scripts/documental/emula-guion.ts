@@ -9,7 +9,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hechosEnTension, type Encargo, type Expediente, type Tension } from '../../tools/documental/dist/index.js';
-import { GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, HOLGURA_DE_RESERVA, PALABRAS_POR_HECHO, type Contexto } from '../../tools/documental/dist/node/index.js';
+import { escribeGuion, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, HOLGURA_DE_RESERVA, PALABRAS_POR_HECHO, type Contexto } from '../../tools/documental/dist/node/index.js';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DATOS = process.env.DOCUMENTAL_DATOS || join(homedir(), '.documental');
@@ -112,7 +112,8 @@ async function modeloFalso(x: Expediente, criticasReales: readonly Hallazgo[][])
   const capitulos = [{ id: 'c0', titulo: 'Prólogo', tipo: 'prologo' }, ...[1, 2, 3, 4].map((i) => ({ id: `c${i}`, titulo: `Acto ${i}`, tipo: 'acto' })), { id: 'c5', titulo: 'Otra cara', tipo: 'contrapunto' }, { id: 'c6', titulo: 'Cierre', tipo: 'cierre' }];
   let k = 0, n = 0;
   const falso = (async (_u: unknown, init?: { body?: unknown }) => {
-    const usuario = (JSON.parse(String(init?.body)) as { messages: Array<{ content: string }> }).messages[1]!.content;
+    const c = (JSON.parse(String(init?.body)) as { messages: Array<{ content: unknown }> }).messages[1]!.content;
+    const usuario = typeof c === 'string' ? c : (c as Array<{ text?: string }>).map((b) => b.text ?? '').join('\n\n');
     pedidos.push(usuario);
     const palabra = `${'abcdefghijklmnopqrstuvwxyz'[k % 26]}${'x'.repeat(Math.floor(k / 26))}`;
     const contenido = usuario.includes('ESCRIBE EL CAPÍTULO') ? (k++, { frases: Array.from({ length: 13 }, () => ({ texto: `Aquello ocurrió en ${hecho.anio}, y la historia ${palabra} siguió su curso sin pausa alguna.`, hechos: [hecho.id] })) })
@@ -156,12 +157,12 @@ async function e3(c: Corrida, e: Encargo): Promise<boolean> {
   try { await guionCriticado(e, c.x, ctx); return false; } catch (err) { return err instanceof GuionNoAprobado && err.rondas.filter((r) => !r.codigo.length).length === 6; }
 }
 
-export interface Parametros { q: number; qEvitable: number; primeras: number[]; tau: number; rT: number; rO: number; criticoUsd: number; inicialUsd: number; codigoUsd: number; reescrituraUsd: number }
+export interface Parametros { q: number; qEvitable: number; ahorroCache: number; primeras: number[]; tau: number; rT: number; rO: number; criticoUsd: number; inicialUsd: number; codigoUsd: number; reescrituraUsd: number }
 
 const media = (v: readonly number[]) => (v.length ? v.reduce((s, x) => s + x, 0) / v.length : NaN);
 
 /** Lo medido en las corridas: nada de esto es un supuesto (los supuestos van en los escenarios). */
-function mide(corridas: readonly Corrida[]): Parametros {
+function mide(corridas: readonly Corrida[]): Omit<Parametros, 'ahorroCache'> {
   const rondas = corridas.flatMap((c) => c.rondas);
   const conCritica = corridas.filter((c) => c.criticas.length);
   const primeras = conCritica.map((c) => c.criticas[0]!);
@@ -184,14 +185,16 @@ function azar(semilla: number): () => number {
 function poisson(l: number, r: () => number): number { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r(); } while (p > L); return k - 1; }
 const binomial = (n: number, p: number, r: () => number) => Array.from({ length: n }, () => r() < p).filter(Boolean).length;
 
-interface Escenario { nombre: string; rondas: number; codigoAparte: boolean; eficacia: number; largoYPoda?: boolean }
+interface Escenario { nombre: string; rondas: number; codigoAparte: boolean; eficacia: number; largoYPoda?: boolean; cache?: boolean }
 const REPARACIONES = 6;
 
 /**
  * Una corrida emulada, con las mismas reglas que `guionCriticado`: cada vuelta es de código (probabilidad q) o del
  * crítico, que encuentra hallazgos de tensión (T) y lo demás (O). Antes, el código gastaba ronda; ahora va aparte.
  */
-function unaCorrida(p: Parametros, e: Escenario, r: () => number): { aprobado: boolean; usd: number } {
+function unaCorrida(p0: Parametros, e: Escenario, r: () => number): { aprobado: boolean; usd: number } {
+  const k = e.cache ? 1 - p0.ahorroCache : 1;
+  const p = { ...p0, inicialUsd: p0.inicialUsd * k, codigoUsd: p0.codigoUsd * k, reescrituraUsd: p0.reescrituraUsd * k };
   let usd = p.inicialUsd, T = -1, O = -1, criticas = 0, arreglos = 0;
   for (let vuelta = 1; ; vuelta++) {
     if (r() < (e.largoYPoda ? p.qEvitable : p.q)) {
@@ -267,6 +270,46 @@ function e5(escrituras: readonly Escritura[], desde: string, rango: readonly [nu
   return alDia && pasan.includes(HOLGURA_DE_RESERVA);
 }
 
+/**
+ * E6: la caché del proveedor. Construye las peticiones reales de los capítulos (esqueleto y expediente de una corrida
+ * grabada) y mide qué parte es prefijo común. El ahorro sale de esa estructura y de los precios: es estimado hasta que
+ * una corrida lo registre (`cacheLeidos` en gasto.json).
+ */
+async function e6(w: Escritura, parteEntrada: number): Promise<{ ok: boolean; ahorro: number }> {
+  const cuerpos: Array<Array<{ text: string; cache_control?: unknown }>> = [];
+  let sistema = '';
+  const falso = (async (_u: unknown, init?: { body?: unknown }) => {
+    const b = JSON.parse(String(init?.body)) as { messages: Array<{ content: unknown }> };
+    if (Array.isArray(b.messages[1]!.content)) { cuerpos.push(b.messages[1]!.content as Array<{ text: string }>); sistema = String(b.messages[0]!.content); }
+    const esCapitulo = Array.isArray(b.messages[1]!.content);
+    const contenido = esCapitulo ? { frases: [{ texto: 'x', hechos: [] }] } : { titulo: 't', tesis: 't', resumen: 'r', miniatura: 'm', acento: '#C8402F', capitulos: w.capitulos.map((c) => ({ ...c, titulo: c.id, idea: 'idea' })) };
+    return new Response(JSON.stringify({ usage: { cost: 0 }, choices: [{ message: { content: JSON.stringify(contenido) } }] }));
+  }) as typeof fetch;
+  const m = { clase: 'guion-de-video', modelo: 'anthropic/emulado', precio: { entrada: 0, salida: 0 } };
+  const ctx: Contexto = { llm: { llave: 'emulado', cache: await mkdtemp(join(tmpdir(), 'emula-cache-')), topeUsd: 1, gastos: [], fetch: falso }, modelos: { investigacion: m, guion: m, critica: m, escaleta: m, revisionImagen: m, supervisor: m, imagen: m }, prompts: join(RAIZ, 'tools/documental/prompts'), log: () => {}, tensiones: hechosEnTension(w.x) };
+  await escribeGuion({ tema: 'emulación', idioma: 'es', minutos: 10, topeUsd: 1 }, w.x, ctx);
+  const n = cuerpos.length, comun = cuerpos[0]![0]!.text.length, propio = cuerpos.reduce((t, b) => t + b[1]!.text.length, 0) / n;
+  const identicos = new Set(cuerpos.map((b) => b[0]!.text)).size === 1 && cuerpos.every((b) => b[0]!.cache_control);
+  const tokensComun = Math.floor((sistema.length + comun) / 4); // 4 caracteres por token: cota baja para el mínimo
+  const sin = n * (sistema.length + comun + propio), con = (sistema.length + comun) * (1.25 + (n - 1) * 0.1) + n * propio;
+  const ahorroEntrada = 1 - con / sin;
+  console.log(`  corrida ${w.id.slice(0, 8)}: ${n} capítulos · común ${sistema.length + comun} caracteres (sistema ${sistema.length} + hechos y esqueleto ${comun}) · propio ${Math.round(propio)} por capítulo`);
+  console.log(`  ${veredicto(identicos)} el prefijo es idéntico en los ${n} capítulos y lleva la marca de caché`);
+  console.log(`  ${veredicto(tokensComun >= 1024)} el prefijo pasa el mínimo cacheable de Sonnet 5 (≥ ${tokensComun} tokens de 1024)`);
+  console.log(`  ahorro estimado en una escritura de cero: ${pct(ahorroEntrada, 1)} de la entrada × ${pct(parteEntrada, 1)} que es entrada = ${pct(ahorroEntrada * parteEntrada, 1)} de su costo`);
+  return { ok: identicos && tokensComun >= 1024, ahorro: ahorroEntrada * parteEntrada };
+}
+
+/** Qué parte del costo de escribir es entrada, con los tokens medidos y la razón de precios de Sonnet 5 (1:5). */
+async function parteDeEntrada(corridas: readonly Corrida[]): Promise<number> {
+  let entrada = 0, salida = 0;
+  for (const c of corridas) {
+    const filas = (await readFile(join(DATOS, 'a2a', 'producciones', c.id, 'contabilidad.jsonl'), 'utf8')).split('\n').filter(Boolean).map((l) => JSON.parse(l) as { tarea: string; uso: { entrada: number; salida: number } | null });
+    for (const f of filas) if (f.tarea === 'guion-de-video' && f.uso) { entrada += f.uso.entrada; salida += f.uso.salida; }
+  }
+  return entrada / (entrada + 5 * salida);
+}
+
 const corridas = await leeCorridas();
 const conCritica = corridas.filter((c) => c.criticas.length);
 console.log(`Datos: ${corridas.length} corridas con rondas, ${conCritica.length} con crítico, ${conCritica.reduce((s, c) => s + c.criticas.length, 0)} críticas reales.\n`);
@@ -282,10 +325,14 @@ const r3 = dos ? await e3(dos, encargo) : false;
 console.log(`\nE3 · un crítico que nunca aprueba frena en su sexta ronda\n  ${veredicto(r3)}\n`);
 
 console.log(`\nE5 · con el reparto de hechos de reserva, el guion de cero cae en rango (${RANGO.join('–')} palabras) en todos los esqueletos grabados`);
-const r5 = e5(await leeEscrituras(corridas), PROMPT_ACTUAL, RANGO);
+const escrituras = await leeEscrituras(corridas);
+const r5 = e5(escrituras, PROMPT_ACTUAL, RANGO);
 console.log(`  ${veredicto(r5)}\n`);
+console.log('E6 · la caché del proveedor: el prefijo común de los capítulos se puede cachear');
+const { ok: r6, ahorro: ahorroCache } = await e6(escrituras.filter((w) => w.creada >= PROMPT_ACTUAL).sort((a, b) => a.creada.localeCompare(b.creada)).at(-1)!, await parteDeEntrada(corridas));
+console.log(`  ${veredicto(r6)}\n`);
 
-const p = mide(corridas);
+const p = { ...mide(corridas), ahorroCache };
 console.log('Medido en las corridas grabadas:');
 console.log(`  vueltas que se van en el código: ${pct(p.q, 1)} (${pct(p.qEvitable, 1)} sin las podables ni el largo de la ronda 1) · hallazgos de la primera crítica: ${p.primeras.join(', ')} · tocan una tensión: ${pct(p.tau, 1)}`);
 console.log(`  de una crítica a la siguiente (misma corrida): tensión ×${p.rT.toFixed(2)}, lo demás ×${p.rO.toFixed(2)}`);
@@ -303,12 +350,14 @@ const escenarios: Escenario[] = [
   { nombre: '6 críticas, código aparte, tensiones al 100 % (cota)', rondas: 6, codigoAparte: true, eficacia: 1 },
   { nombre: '+ largo (E5) y poda, tensiones al 50 %', rondas: 6, codigoAparte: true, eficacia: 0.5, largoYPoda: true },
   { nombre: '+ largo (E5) y poda, tensiones al 100 % (cota)', rondas: 6, codigoAparte: true, eficacia: 1, largoYPoda: true },
+  { nombre: '+ caché (E6, estimada), tensiones al 50 %', rondas: 6, codigoAparte: true, eficacia: 0.5, largoYPoda: true, cache: true },
+  { nombre: '+ caché (E6, estimada), tensiones al 100 % (cota)', rondas: 6, codigoAparte: true, eficacia: 1, largoYPoda: true, cache: true },
 ];
 const out = escenarios.map((e) => { const x = proyecta(p, e, N, S); console.log(`  ${e.nombre.padEnd(53)} ${pct(x.aprueba, 1).padStart(6)}   ${x.medio.toFixed(2).padStart(8)}   ${x.p90.toFixed(2).padStart(7)}`); return x; });
-const central = out[5]!;
+const central = out[7]!;
 const r4 = central.aprueba >= 0.8;
 console.log(`\nE4 · con todo lo implementado y el supuesto central (50 %), el guion aprueba al menos 8 de cada 10 veces\n  ${veredicto(r4)} (${pct(central.aprueba, 1)})`);
 const necesita = central.p90 + resto;
 console.log(`\nPresupuesto: guion p90 ${central.p90.toFixed(2)} + resto de la producción ${resto.toFixed(2)} (estimado del spec, no medido) = ${necesita.toFixed(2)} USD${Number.isFinite(margen) ? ` · margen de la llave ${margen.toFixed(2)}: ${veredicto(margen >= necesita).trim()}` : ''}`);
-console.log(`\n${[r1, r2, r3, r4, r5].filter(Boolean).length}/5 evaluaciones pasan`);
-process.exitCode = r1 && r2 && r3 && r5 ? 0 : 1;
+console.log(`\n${[r1, r2, r3, r4, r5, r6].filter(Boolean).length}/6 evaluaciones pasan`);
+process.exitCode = r1 && r2 && r3 && r5 && r6 ? 0 : 1;

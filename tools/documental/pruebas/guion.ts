@@ -5,10 +5,12 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CALIBRACION_DE_LARGO, escribeGuion, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, palabrasPorCapitulo, type Contexto } from '../dist/node/index.js';
+import { CALIBRACION_DE_LARGO, escribeGuion, pide, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, palabrasPorCapitulo, type Contexto } from '../dist/node/index.js';
 import { hechosEnTension, type Encargo, type Expediente, type Gasto } from '../dist/index.js';
 import { expediente, guion } from './_datos.ts';
 
+/** El mensaje del usuario llega como texto o como bloques (prefijo cacheado + lo propio). */
+const textoDe = (c: unknown): string => (typeof c === 'string' ? c : (c as Array<{ text?: string }>).map((b) => b.text ?? '').join('\n\n'));
 const PROMPTS = join(dirname(fileURLToPath(import.meta.url)), '..', 'prompts');
 const ENCARGO: Encargo = { tema: 'prueba', idioma: 'es', minutos: 10, topeUsd: 5 };
 const ESQUELETO = {
@@ -21,8 +23,8 @@ type Previo = NonNullable<Parameters<typeof escribeGuion>[3]>;
 async function contexto(esqueleto: unknown = { ...ESQUELETO, capitulos: [{ id: 'z9', titulo: 'Otro', tipo: 'acto', idea: 'otra', hechos: ['h2'] }] }): Promise<{ ctx: Contexto; pedidos: string[] }> {
   const pedidos: string[] = [];
   const falso = (async (_url: unknown, init?: { body?: unknown }) => {
-    const cuerpo = JSON.parse(String(init?.body)) as { messages: Array<{ content: string }> };
-    const usuario = cuerpo.messages[1]!.content;
+    const cuerpo = JSON.parse(String(init?.body)) as { messages: Array<{ content: unknown }> };
+    const usuario = textoDe(cuerpo.messages[1]!.content);
     pedidos.push(usuario);
     const contenido = usuario.includes('CORRIGE SOLO')
       ? { titulo: 'Prueba corregida', tesis: 'Tesis corregida', resumen: 'Resumen corregido', miniatura: 'Nueva' }
@@ -109,7 +111,7 @@ async function ciclo(veredictos: Array<string | null>, cuantas: (k: number) => n
   const pedidos: string[] = [];
   let capitulos = 0, criticas = 0;
   const falso = (async (_url: unknown, init?: { body?: unknown }) => {
-    const usuario = (JSON.parse(String(init?.body)) as { messages: Array<{ content: string }> }).messages[1]!.content;
+    const usuario = textoDe((JSON.parse(String(init?.body)) as { messages: Array<{ content: unknown }> }).messages[1]!.content);
     pedidos.push(usuario);
     let contenido: unknown;
     if (usuario.includes('ESCRIBE EL CAPÍTULO')) {
@@ -208,11 +210,67 @@ test('SABOTAJE el crítico tiene sitio para pensar: su tope pasa con holgura la 
   const topes: number[] = [];
   const fetchOriginal = c.ctx.llm.fetch!;
   const ctx = { ...c.ctx, llm: { ...c.ctx.llm, fetch: (async (u: unknown, init?: { body?: unknown }) => {
-    const b = JSON.parse(String(init?.body)) as { max_tokens: number; messages: Array<{ content: string }> };
-    if (b.messages[1]!.content.includes('FRASES:')) topes.push(b.max_tokens);
+    const b = JSON.parse(String(init?.body)) as { max_tokens: number; messages: Array<{ content: unknown }> };
+    if (textoDe(b.messages[1]!.content).includes('FRASES:')) topes.push(b.max_tokens);
     return fetchOriginal(u as string, init as RequestInit);
   }) as typeof fetch } };
   await guionCriticado(ENCARGO, conTension(), ctx);
   assert.equal(topes.length, 1);
   assert.ok(topes[0]! >= 7741 * 1.5, `tope del crítico ${topes[0]}: con 8000 una corrida real se cortó`);
+});
+
+/** Un modelo falso que guarda el cuerpo crudo de cada petición y deja pasar un poco de tiempo en cada una. */
+async function crudo(modelo: string, uso: Record<string, unknown> = {}): Promise<{ ctx: Contexto; cuerpos: Array<{ content: unknown }>; eventos: string[] }> {
+  const cuerpos: Array<{ content: unknown }> = [], eventos: string[] = [];
+  let n = 0;
+  const falso = (async (_u: unknown, init?: { body?: unknown }) => {
+    const k = n++, mensaje = (JSON.parse(String(init?.body)) as { messages: Array<{ content: unknown }> }).messages[1]!;
+    cuerpos.push(mensaje);
+    eventos.push(`inicio ${k}`);
+    await new Promise((ok) => setTimeout(ok, 5));
+    eventos.push(`fin ${k}`);
+    const capitulo = textoDe(mensaje.content).includes('ESCRIBE EL CAPÍTULO');
+    const contenido = capitulo ? { frases: [{ texto: `El fundador abrió un taller en 1932 ${'a'.repeat(k + 1)}.`, hechos: ['h3'] }] } : ESQUELETO;
+    return new Response(JSON.stringify({ usage: { cost: 0.001, prompt_tokens: 100, completion_tokens: 10, ...uso }, choices: [{ message: { content: JSON.stringify(contenido) } }] }));
+  }) as typeof fetch;
+  const { ctx } = await contexto();
+  const m = { clase: 'guion-de-video', modelo, precio: { entrada: 1, salida: 1 } };
+  return { cuerpos, eventos, ctx: { ...ctx, llm: { ...ctx.llm, fetch: falso }, modelos: { ...ctx.modelos, guion: m } } };
+}
+
+test('SABOTAJE en Anthropic, los hechos y el esqueleto van primero, marcados para la caché e idénticos en cada capítulo', async () => {
+  const c = await crudo('anthropic/prueba');
+  await escribeGuion(ENCARGO, conTension(), { ...c.ctx, tensiones: hechosEnTension(conTension()) });
+  const caps = c.cuerpos.filter((b) => Array.isArray(b.content)) as Array<{ content: Array<{ text: string; cache_control?: { type: string } }> }>;
+  assert.equal(caps.length, ESQUELETO.capitulos.length, 'cada capítulo, en dos bloques');
+  for (const b of caps) {
+    assert.equal(b.content.length, 2);
+    assert.deepEqual(b.content[0]!.cache_control, { type: 'ephemeral' });
+    assert.match(b.content[0]!.text, /HECHOS:\n[\s\S]*HECHOS EN TENSIÓN/);
+    assert.match(b.content[1]!.text, /^ESCRIBE EL CAPÍTULO/);
+    assert.ok(!b.content[1]!.text.includes('HECHOS:\n'), 'los hechos no se repiten en la parte propia');
+  }
+  assert.equal(new Set(caps.map((b) => b.content[0]!.text)).size, 1, 'el prefijo es el mismo byte a byte');
+  const otro = await crudo('openai/prueba');
+  await escribeGuion(ENCARGO, conTension(), otro.ctx);
+  assert.ok(otro.cuerpos.every((b) => typeof b.content === 'string'), 'fuera de Anthropic, texto plano y sin marca');
+});
+
+test('SABOTAJE el primer capítulo escribe la caché solo; los demás empiezan después de que termine', async () => {
+  const c = await crudo('anthropic/prueba');
+  await escribeGuion(ENCARGO, conTension(), c.ctx);
+  const primero = c.cuerpos.findIndex((b) => textoDe(b.content).includes('ESCRIBE EL CAPÍTULO'));
+  const finPrimero = c.eventos.indexOf(`fin ${primero}`);
+  const otros = c.cuerpos.map((b, k) => (k !== primero && textoDe(b.content).includes('ESCRIBE EL CAPÍTULO') ? c.eventos.indexOf(`inicio ${k}`) : Infinity)).filter(Number.isFinite);
+  assert.ok(otros.length > 1 && otros.every((i) => i > finPrimero), 'ningún capítulo arranca antes de que el primero termine');
+  const enVuelo = c.eventos.reduce<[number, number]>(([a, max], e) => { const v = a + (e.startsWith('inicio') ? 1 : -1); return [v, Math.max(max, v)]; }, [0, 0])[1];
+  assert.ok(enVuelo > 1, 'los demás sí van en paralelo');
+});
+
+test('SABOTAJE lo que se lee y se escribe en la caché del proveedor queda en el gasto', async () => {
+  const gastos: Gasto[] = [];
+  const falso = (async () => new Response(JSON.stringify({ usage: { cost: 0.001, prompt_tokens: 1000, completion_tokens: 10, prompt_tokens_details: { cached_tokens: 900, cache_write_tokens: 0 } }, choices: [{ message: { content: '{}' } }] }))) as typeof fetch;
+  await pide({ llave: 'k', cache: await mkdtemp(join(tmpdir(), 'doc-cache-')), topeUsd: 5, gastos, fetch: falso }, { clase: 'guion-de-video', modelo: 'anthropic/x', precio: { entrada: 1, salida: 1 }, sistema: 's', usuario: 'u', prefijo: 'p', maxTokens: 10 });
+  assert.equal(gastos[0]!.cacheLeidos, 900);
+  assert.equal(gastos[0]!.cacheEscritos, 0);
 });

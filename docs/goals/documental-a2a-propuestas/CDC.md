@@ -13,6 +13,12 @@
   - Un flujo de datos nuevo hacia Google (vía OpenRouter): solo indicaciones visuales en inglés, sin nombres ni marcas.
   - `tools/plano-video`: `MotorDeVoz.transcribeConTiempos?` devuelve los tiempos por token que el transcriptor ya
     calculaba (cambio menor, opcional; sus 49 pruebas siguen en verde).
+  - **Añadido el 2026-11-20, sin tocar los archivos de prompt**: lo que el guionista lee cambia por código. Recibe los
+    hechos en tensión del expediente, lo que el crítico ya le señaló en rondas anteriores, sus hechos de reserva fechados
+    y cuántos usar como mínimo; y su mensaje va con los hechos y el esqueleto primero, marcados para la caché del
+    proveedor (`cache_control`), y lo propio del capítulo al final. El crítico no cambia de vara (no ve las tensiones) y
+    gana tope de salida (`MAX_TOKENS_CRITICA` 12000) sin recortarle el razonamiento. Medido y emulado en
+    `scripts/documental/emula-guion.ts` (E1–E6) y en el «Estado al 2026-11-20» del goal.
 - **Por qué**: el laboratorio pidió un generador de documentales por A2A con la calidad del género de la referencia
   (goal `docs/goals/documental-a2a.md`), local primero y en español de 8 a 12 minutos.
 - **Evidencia**: la del goal (suite de la herramienta con sus sabotajes, `prueba:a2a` con el caso del estudio, el primer

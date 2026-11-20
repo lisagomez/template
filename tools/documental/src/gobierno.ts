@@ -12,6 +12,9 @@ export interface Gasto {
   /** Tokens de entrada y salida que informó el proveedor (para la contabilidad por clase). */
   readonly entrada?: number;
   readonly salida?: number;
+  /** De la entrada, lo que se leyó de la caché del proveedor (0,1×) y lo que se escribió en ella (1,25×). */
+  readonly cacheLeidos?: number;
+  readonly cacheEscritos?: number;
   /** Respuesta servida desde la caché: no se pagó otra vez; aquí va lo que costó la primera vez. */
   readonly deCacheUsd?: number | null;
 }

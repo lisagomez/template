@@ -42,8 +42,8 @@ export async function prompt(ctx: Contexto, nombre: string, vars: Record<string,
   return t;
 }
 
-async function llama<T>(ctx: Contexto, m: ModeloElegido, sistema: string, usuario: string, maxTokens: number, temperatura = 0.4, razonamiento = 0): Promise<T> {
-  const r = await pide(ctx.llm, { clase: m.clase, modelo: m.modelo, precio: m.precio, sistema, usuario, maxTokens, temperatura, razonamiento });
+async function llama<T>(ctx: Contexto, m: ModeloElegido, sistema: string, usuario: string, maxTokens: number, temperatura = 0.4, razonamiento = 0, prefijo = ''): Promise<T> {
+  const r = await pide(ctx.llm, { clase: m.clase, modelo: m.modelo, precio: m.precio, sistema, usuario, maxTokens, temperatura, razonamiento, ...(prefijo ? { prefijo } : {}) });
   return jsonDe<T>(r.texto);
 }
 
@@ -230,14 +230,16 @@ const cuentaPalabras = (frases: ReadonlyArray<{ texto: string }>): number => fra
 
 async function escribeCapitulo(c: Esqueleto['capitulos'][number], esq: Esqueleto, x: Expediente, palabras: number, reserva: readonly string[], ctx: Contexto, previo?: { frases: Guion['frases']; hallazgos: readonly Hallazgo[]; memoria?: readonly Recuerdo[] }): Promise<Array<{ texto: string; hechos: string[] }>> {
   const mapa = esq.capitulos.map((k) => `${k.id} (${k.tipo}${k.anio ? `, ${k.anio}` : ''}) ${k.titulo}: ${k.idea}`).join('\n');
-  let usuario = `TÍTULO: ${esq.titulo}\nTESIS: ${esq.tesis}\n\nESQUELETO:\n${mapa}\n\nESCRIBE EL CAPÍTULO ${c.id} «${c.titulo}» (${c.tipo}${c.anio ? `, ${c.anio}` : ''}): ${c.idea}\nLargo: unas ${palabras} palabras (de ${Math.round(palabras * 0.9)} a ${Math.round(palabras * 1.1)}).\nHechos previstos: ${c.hechos.join(', ')}${reserva.length ? `\nHechos de reserva (ningún otro capítulo los tiene; úsalos para llegar al largo, nunca relleno; si su año no es el del capítulo, dilo como salto con su fecha): ${reserva.map((id) => { const a = x.hechos.find((h) => h.id === id)?.anio; return a ? `${id} (${a})` : id; }).join(', ')}` : ''}\nUsa al menos ${Math.min(HECHOS_MINIMOS[c.tipo] ?? 5, c.hechos.length + reserva.length)} hechos distintos: con menos, el capítulo sale corto.\n\nHECHOS:\n${bloqueDeHechos(x, ctx.tensiones)}`;
+  // Lo común a todos los capítulos va primero y se cachea; lo de este capítulo, al final.
+  const comun = `TÍTULO: ${esq.titulo}\nTESIS: ${esq.tesis}\n\nESQUELETO:\n${mapa}\n\nHECHOS:\n${bloqueDeHechos(x, ctx.tensiones)}`;
+  let usuario = `ESCRIBE EL CAPÍTULO ${c.id} «${c.titulo}» (${c.tipo}${c.anio ? `, ${c.anio}` : ''}): ${c.idea}\nLargo: unas ${palabras} palabras (de ${Math.round(palabras * 0.9)} a ${Math.round(palabras * 1.1)}).\nHechos previstos: ${c.hechos.join(', ')}${reserva.length ? `\nHechos de reserva (ningún otro capítulo los tiene; úsalos para llegar al largo, nunca relleno; si su año no es el del capítulo, dilo como salto con su fecha): ${reserva.map((id) => { const a = x.hechos.find((h) => h.id === id)?.anio; return a ? `${id} (${a})` : id; }).join(', ')}` : ''}\nUsa al menos ${Math.min(HECHOS_MINIMOS[c.tipo] ?? 5, c.hechos.length + reserva.length)} hechos distintos: con menos, el capítulo sale corto.`;
   if (previo) {
     const tiene = cuentaPalabras(previo.frases);
     const falta = tiene < palabras * 0.9 ? `: añade unas ${palabras - tiene} con hechos de la lista que aún no usaste, nunca con relleno` : '';
     usuario += `\n\nTU VERSIÓN ANTERIOR (corrígela, conserva lo que está bien):\n${previo.frases.map((f) => `${f.id} [${f.hechos.join(',')}]: ${f.texto}`).join('\n')}\n\nHALLAZGOS QUE HAY QUE RESOLVER:\n${previo.hallazgos.map((h) => `- ${h.donde}: ${h.regla} — ${h.detalle}`).join('\n')}\n\nLARGO: tu versión anterior tiene ${tiene} palabras y este capítulo pide unas ${palabras}${falta}. Si quitas una frase por un hallazgo, pon otra con un hecho en su lugar.${yaSenalado(previo.memoria, (d) => d === c.id)}`;
   }
   if (ctx.notas) usuario += `\n\nEL SUPERVISOR RECHAZÓ LA VERSIÓN ANTERIOR POR:\n${ctx.notas}`;
-  const r = await llama<{ frases: Array<{ texto: string; hechos: string[] }> }>(ctx, ctx.modelos.guion, await prompt(ctx, 'guion-capitulo'), usuario, 5000, 0.7);
+  const r = await llama<{ frases: Array<{ texto: string; hechos: string[] }> }>(ctx, ctx.modelos.guion, await prompt(ctx, 'guion-capitulo'), usuario, 5000, 0.7, 0, comun);
   return r.frases ?? [];
 }
 
@@ -270,14 +272,22 @@ export async function escribeGuion(e: Encargo, x: Expediente, ctx: Contexto, pre
   const capDe = new Map(previo?.guion.frases.map((f) => [f.id, f.capitulo]) ?? []);
   const conHallazgos = new Set(previo?.hallazgos.map((h) => capDe.get(h.donde) ?? (h.donde === 'guion' ? '*' : h.donde)) ?? []);
   const porCapitulo = new Map<string, Array<{ texto: string; hechos: string[] }>>();
-  await Promise.all(esq.capitulos.map(async (c) => {
+  const llamadas: Array<() => Promise<void>> = [];
+  for (const c of esq.capitulos) {
     const anteriores = previo?.guion.frases.filter((f) => f.capitulo === c.id) ?? [];
-    if (!reescribe && !conHallazgos.has(c.id) && !conHallazgos.has('*') && anteriores.length) { porCapitulo.set(c.id, anteriores.map((f) => ({ texto: f.texto, hechos: [...f.hechos] }))); return; }
-    const propios = previo?.hallazgos.filter((h) => capDe.get(h.donde) === c.id || h.donde === 'guion') ?? [];
-    const corrige = !reescribe && anteriores.length > 0;
-    const objetivo = largo.get(c.id) ?? 150;
-    porCapitulo.set(c.id, await escribeCapitulo(c, esq, x, corrige ? objetivo : Math.round(objetivo * CALIBRACION_DE_LARGO), reserva.get(c.id) ?? [], ctx, corrige ? { frases: anteriores, hallazgos: propios, memoria: previo?.memoria } : undefined));
-  }));
+    if (!reescribe && !conHallazgos.has(c.id) && !conHallazgos.has('*') && anteriores.length) { porCapitulo.set(c.id, anteriores.map((f) => ({ texto: f.texto, hechos: [...f.hechos] }))); continue; }
+    llamadas.push(async () => {
+      const propios = previo?.hallazgos.filter((h) => capDe.get(h.donde) === c.id || h.donde === 'guion') ?? [];
+      const corrige = !reescribe && anteriores.length > 0;
+      const objetivo = largo.get(c.id) ?? 150;
+      porCapitulo.set(c.id, await escribeCapitulo(c, esq, x, corrige ? objetivo : Math.round(objetivo * CALIBRACION_DE_LARGO), reserva.get(c.id) ?? [], ctx, corrige ? { frases: anteriores, hallazgos: propios, memoria: previo?.memoria } : undefined));
+    });
+  }
+  // La caché del proveedor solo se lee cuando la primera respuesta ya empezó: si los capítulos salen todos a la vez,
+  // todos pagan el prefijo entero. Uno va solo y escribe la caché; los demás la leen en paralelo.
+  const [primera, ...resto] = llamadas;
+  if (primera) await primera();
+  await Promise.all(resto.map((f) => f()));
   return { ...armaGuion(esq, porCapitulo), esqueleto: esq };
 }
 
