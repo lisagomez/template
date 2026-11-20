@@ -6863,3 +6863,83 @@ cambia entre periodos; la trayectoria lleva errores por herramienta; y **dos apr
   - capa B: no la corre el agente; «capa A basta» o la tanda en frío lo decide el laboratorio al firmar;
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-20
+
+### 2026-11-20 — ocr-gpu: la cola de visión fija los pesos por commit, y un perfil `ocr-gpu-rocm` la corre en una GPU AMD bajo WSL2 — radio: el compose de producción (un servicio nuevo con una imagen nueva pineada por digest, y `--revision` en el perfil `ocr-gpu`), `configura:deploy` (mide la GPU AMD en WSL y exige la revisión) y `verify:gobernanza` (3 comprobaciones nuevas), rama `ocr-gpu/rocm-wsl`; sin modelo de agente, prompt, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. **`--revision ${OCR_GPU_REVISION}` en la cola de visión.** `OCR_GPU_MODELO` era el nombre de un repo de
+     Hugging Face sin revisión: vLLM bajaba la rama `main`, y los pesos podían cambiar sin diff ni regresión. Los dos
+     perfiles de GPU comparten ahora un bloque `x-ocr-gpu-comun` (comando, salud, registros) que pasa la revisión.
+     `docker compose --profile ocr-gpu config` del servicio NVIDIA da lo mismo que antes, salvo las dos líneas de
+     `--revision`.
+  2. **Perfil nuevo `ocr-gpu-rocm`**: el mismo vLLM en su build de ROCm,
+     `vllm/vllm-openai-rocm:v0.32.0@sha256:14f6a575e1fb0a580b0f633c09e06f648709d60405b85f6a7ff3f80d49f39905`. La GPU
+     llega por `/dev/dxg`, con la `libdxcore.so` de WSL y la `librocdxg.so` de rocdxg-roct 1.2.0 montadas
+     (`OCR_ROCDXG_LIB`). Sin esa variable se monta `/dev/null` y falla cerrado. Lleva dos variables de ROCm:
+     `HSA_ENABLE_DXG_DETECTION=1` y `ROCPROFILER_REGISTER_ENABLED=0`; sin la segunda, el perfilador de la imagen tumba
+     el proceso en WSL. En la red interna responde como `ocr-gpu`, así que `ocr` no cambia. Se levanta uno u otro.
+  3. **`configura:deploy`**: la detección de la GPU sale a `scripts/despliegue/gpu.mjs`, con 12 siembras.
+     - Reconoce AMD en WSL (`/dev/dxg`, DXCore y `OCR_ROCDXG_LIB`) y deja en `OCR_GPU_PERFIL` cuál perfil toca.
+     - Bajo WSL con NVIDIA dice «no medido» en vez de fingir AMD.
+     - Bloquea el deploy si hay `OCR_GPU_MODELO` sin una `OCR_GPU_REVISION` de 40 caracteres.
+  4. **`verify:gobernanza`**, de 172 a 175 comprobaciones:
+     - los dos perfiles pasan `--revision`;
+     - `ocr-gpu-rocm` lleva la imagen por digest, ROCDXG montado y el perfilador apagado;
+     - las 12 siembras.
+     Los dos README que declaran la cifra se actualizan.
+  5. Documentación: `.env.production.example`, el anexo de `docs/DEPLOY-HETZNER.md` y el README del extractor. El
+     README cambia «GPU: no medido» por la medición, marcada como no concluyente.
+- **Por qué**:
+  - La spec 010 deja la cola de visión en GPU «declarada, no medida». Esta máquina tiene una RX 9070 XT (gfx1201,
+    16 GB) que desde el 2026-11-20 calcula con ROCm en WSL (PR #332).
+  - El hueco de la revisión es de C1: el modelo pineado por nombre no fija sus pesos.
+  - La imagen va por digest y no por etiqueta, por la misma regla que la imagen de la app desde el 2026-11-18.
+- **Demostrado** (2026-11-20, en esta máquina):
+  - **El contenedor ve la tarjeta**: vLLM 0.32.0 y torch 2.13 sobre HIP 7.2. `is_available()` da verdadero,
+    `gfx1201`, y un matmul fp16 funciona.
+  - **La cola sola** (GLM-OCR con el commit `2e85a62840ccac27daa451df36c736c4636b8628`, el motor `motorCompatible`
+    del extractor, 6 escaneos sintéticos; NO CONCLUYENTE, hacen falta 100):
+    - en caliente, 1,4 s por página de una en una (p95 2,0 s); en frío, 2,3 s. En CPU (Ollama, 2026-09-11) eran 74 s
+      y entre 150 y 331 s;
+    - con 1, 4, 8 y 16 en vuelo: 39, 84, 105 y 123 pág/min;
+    - CER contra la verdad sintética: 0,0007 de media y 0,0040 la peor; ninguna página vacía.
+  - **El perfil del compose**, con `--profile ocr --profile ocr-gpu-rocm` en un proyecto de prueba:
+    - queda sano en unos 6 minutos, bajando los pesos desde cero;
+    - vLLM arranca con `--revision` y sin `ipc: host`;
+    - el alias `ocr-gpu` responde en la red interna con las mismas cifras;
+    - el servicio `ocr` real, con `OCR_RESPALDO=compatible`, deriva a la cola 3 de 7 escaneos por su regla de
+      identificador faltante, y cada uno tarda entre 2,8 y 3,0 s;
+    - `servicio.mjs --via` da 97,5 % de campos correctos sobre 118, con 13 documentos (NO CONCLUYENTE).
+    La pila de prueba se bajó después.
+  - **`configura:deploy` en esta máquina**, con un `.env` temporal en tres casos:
+    - sin `OCR_ROCDXG_LIB`: «GPU: ninguna», con el motivo;
+    - completo: `OCR_GPU_PERFIL=ocr-gpu-rocm`;
+    - con `OCR_GPU_REVISION=main`: bloquea el deploy.
+  - **Contrapruebas**: quitar `ROCPROFILER_REGISTER_ENABLED`, quitar `--revision` o quitar el digest pone en rojo su
+    comprobación. Las mutaciones del módulo (aceptar cualquier revisión, no distinguir NVIDIA en WSL, no comprobar
+    que la librería exista) las caza una siembra cada una.
+  - Regresión capa A: 199/199. `validate` completo: **38/38 en verde, 0 rojos** (sobre el árbol de esta rama, antes
+    del commit; se repite después del commit, antes del PR).
+- **Lo que cuesta o queda abierto**:
+  - **Solo AMD bajo WSL2.** En Linux nativo (`/dev/kfd` y `/dev/dri`) no está medido y el perfil no lo cubre.
+    NVIDIA bajo WSL tampoco.
+  - **PaddleOCR-VL sin medir en GPU.** La duda de la spec 010 (¿cuál de los dos candidatos gana?) sigue abierta: aquí
+    solo se midió GLM-OCR.
+  - **`OCR_GPU_REVISION` pasa a ser obligatoria**: un `.env.production` con `OCR_GPU_MODELO` y sin ella deja de pasar
+    `configura:deploy` hasta que se le ponga el commit. Hoy ningún despliegue la usa (la GPU no estaba medida).
+  - **La imagen NVIDIA sigue pineada por etiqueta** (`vllm/vllm-openai:v0.11.0`). Pasarla a digest, o subirla de
+    versión, es otro CDC.
+  - **El digest pide mantenimiento**, como el de la imagen de la app: nada vigila hoy las bases de los compose.
+  - `amd-smi` no funciona en WSL con rocdxg 1.2.0 (torch avisa «Can't initialize amdsmi»). La VRAM se lee bien y no
+    afecta al cálculo.
+  - **Coste**: ninguno en contexto. La imagen ocupa unos 30 GB en disco (11,6 GB comprimida) y los pesos de GLM-OCR,
+    2,5 GB.
+- **Lo que esta entrada NO aprueba**: elegir GLM-OCR como modelo de la cola en un despliegue; encender la cola de
+  visión (`OCR_RESPALDO=compatible`) para documentos reales; subir o cambiar la imagen NVIDIA; ROCm en Linux nativo.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - regresión ☑: capa A 199/199 y `validate` 38/38;
+  - capa B: no se corre, «capa A basta» si el laboratorio lo decide al firmar (no cambia skills, prompts ni modelo
+    de agente);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-20

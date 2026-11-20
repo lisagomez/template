@@ -43,14 +43,16 @@ contra los catalogos que el proyecto **ya tiene**.
   pineado, y Docker para el servicio.
 - **CPU, GPU y memoria**: sin GPU (16 hilos, 15 GB): Tesseract por zonas a 251,7 pag/min de reloj con 4 en vuelo
   (2026-09-13, 33 páginas sintéticas: no concluyente) y un motor autohospedado en CPU a ~110 s por página
-  (2026-09-11). GPU: no medido (el perfil `ocr-gpu` está declarado). Memoria del servicio: no medido.
+  (2026-09-11). GPU AMD RX 9070 XT bajo WSL2 (2026-11-20, perfil `ocr-gpu-rocm`, la cola sola con `motorCompatible`):
+  GLM-OCR a 1,4 s por página de una en una y 84 pag/min con 4 en vuelo, CER 0,0007 sobre 6 escaneos (no concluyente).
+  GPU NVIDIA: no medido. Memoria del servicio: no medido.
 - **Servicios externos**: ninguno obligatorio. Opcionales: Supabase (almacenes), un motor compatible con OpenAI
   autohospedado y Mistral, apagado por defecto.
 - **Variables de entorno** (servicio): `EXTRACTOR_PROYECTO`, `EXTRACTOR_PUERTO`, `EXTRACTOR_ESCUCHA`, `EXTRACTOR_PYTHON`,
   `EXTRACTOR_IDIOMA`, `EXTRACTOR_ESPERA_MS`, `EXTRACTOR_BYTES_MAXIMOS`, `EXTRACTOR_EN_VUELO`, `EXTRACTOR_RESPALDO`,
   `EXTRACTOR_RESPALDO_BASE`, `EXTRACTOR_RESPALDO_MODELO`, `EXTRACTOR_RESPALDO_MODO`, `EXTRACTOR_RESPALDO_ESPERA_MS`,
   `EXTRACTOR_RESPALDO_CLAVE`, `EXTRACTOR_MISTRAL_MODELO`, `MISTRAL_API_KEY` y `EXTRACTOR_DECISION_C4`; la demo,
-  `EXTRACTOR_SERVICIO_URL`; el compose del template, `OCR_GPU_MODELO`.
+  `EXTRACTOR_SERVICIO_URL`; el compose del template, `OCR_GPU_MODELO`, `OCR_GPU_REVISION` y, en WSL2, `OCR_ROCDXG_LIB`.
 - **Almacenamiento**: el que se inyecte: tablas de Supabase (esquema en `migraciones/001-extractor-documental.sql`) y un
   bucket privado para los originales, IndexedDB para la cola sin conexión, o el SQLite embebido del banco. El servicio
   deja los documentos en tránsito en un temporal (`--tmpfs`). `corpus/` y `demo/corpus/` no entran a git.
@@ -827,9 +829,38 @@ dispositivo, imagen y modelo pineados, health). `npm run configura:deploy` **mid
 recurso mas: driver, tarjeta y si el runtime de Docker la expone. Sin GPU no es un error: el
 perfil `ocr-gpu` no se levanta y la cola va en CPU bajo la regla medida de la spec 009.
 
+Los pesos van fijados por commit (`OCR_GPU_REVISION`, 40 caracteres): un repo de Hugging Face sin
+revision sigue su rama `main`. Con una GPU **AMD bajo WSL2** el perfil es `ocr-gpu-rocm`: el mismo
+vLLM en su build de ROCm (por digest), la GPU por `/dev/dxg` y la `librocdxg.so` de rocdxg-roct
+1.2.0 en `OCR_ROCDXG_LIB`. Responde como `ocr-gpu` en la red interna, asi que este servicio no
+cambia; `configura:deploy` escribe en `OCR_GPU_PERFIL` cual de los dos toca.
+
+| Medido el 2026-11-20 (RX 9070 XT, GLM-OCR, 6 escaneos: NO CONCLUYENTE) | CPU (Ollama, 2026-09-11) | GPU (`ocr-gpu-rocm`) |
+|---|---|---|
+| Pagina en caliente, de una en una | 74 s | 1,4 s (p95 2,0 s) |
+| Primera pagina en frio | 150-331 s | 2,3 s |
+| Lote con 1 / 4 / 8 / 16 en vuelo | — | 39 / 84 / 105 / 123 pag/min |
+| CER contra la verdad sintetica | — | 0,0007 de media, 0,0040 la peor |
+
+**PaddleOCR-VL 1.5 en la misma GPU** (commit `1e5216083435c7851caad5d691ef55aab81b5949`, mismo corpus: NO
+CONCLUYENTE). Arranca con el perfil sin cambios y sin `--trust-remote-code`, porque el transformers de la imagen
+ya lo trae. Pero **no sirve con la instruccion del extractor**: a «Transcribe todo el texto…» responde con el
+contenido armado como tabla, de 4 a 6 veces mas largo que la pagina. Con su prompt propio («OCR:») si lee:
+
+| PaddleOCR-VL 1.5 | Con la instruccion del extractor | Con «OCR:» |
+|---|---|---|
+| Pagina en caliente, de una en una | 0,94 s | 0,65 s |
+| Lote con 4 en vuelo | 222 pag/min, de texto inservible | 187 pag/min |
+| CER contra la verdad sintetica | 3,83 de media | 0,027 de media, 0,135 la peor (le faltan ~50 caracteres de una factura) |
+
+En esta muestra GLM-OCR gana en precision, y es el unico que funciona con el motor tal como esta. PaddleOCR-VL es
+unas dos veces mas rapido si recibe su prompt. Darselo pide una instruccion por modelo en `motorCompatible`,
+y eso es cambiar un prompt (CDC). La duda de la spec 010 se cierra midiendo las 100 paginas del corpus real.
+
 ```bash
 docker compose --profile ocr up -d                      # sin GPU
-docker compose --profile ocr --profile ocr-gpu up -d    # con GPU (OCR_GPU_MODELO pineado)
+docker compose --profile ocr --profile ocr-gpu up -d    # con GPU (OCR_GPU_MODELO y OCR_GPU_REVISION)
+docker compose --profile ocr --profile ocr-gpu-rocm up -d   # con GPU AMD bajo WSL2
 docker compose --profile ocr --profile hermes up -d     # con Hermes consumiendo por A2A
 ```
 

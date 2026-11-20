@@ -14,6 +14,9 @@
 #   ocr-gpu        la GPU como servicio del VPS: vLLM con el modelo de vision de la cola.
 #                  Reserva de dispositivo, imagen pineada, limites y health. Si la maquina
 #                  no tiene GPU, NO se levanta este perfil y `ocr` sigue solo en CPU
+#   ocr-gpu-rocm   lo mismo con una GPU AMD bajo WSL2 (ROCm por DXCore + ROCDXG). Responde
+#                  como `ocr-gpu` en la red interna: se levanta uno u otro, nunca los dos.
+#                  `configura:deploy` dice cual toca (OCR_GPU_PERFIL)
 #   hermes         Hermes (imagen pineada por digest) + el puente MCP->A2A que consume
 #                  el extractor. Hermes no tiene ninguna llave del extractor
 #   semantica      Soporte SAP: el job de la capa semántica (dbt + MetricFlow, imagen base por
@@ -23,11 +26,50 @@
 #
 #   docker compose --profile ocr up -d                      # sin GPU
 #   docker compose --profile ocr --profile ocr-gpu up -d    # con GPU
+#   docker compose --profile ocr --profile ocr-gpu-rocm up -d   # con GPU AMD en WSL2
 #   docker compose --profile ocr --profile hermes up -d     # con Hermes
 #
 # `interna` es una red SIN salida a internet: por ahi viajan los documentos. El puente
 # A2A (app:3000/a2a) solo existe en esa red; exponerlo por Caddy es gate humano (C3+C4).
 # =============================================================================
+
+# Lo que comparten los dos perfiles de GPU: el mismo vLLM sirviendo el mismo modelo pineado,
+# con la misma salud. Cambia la imagen, como llega el dispositivo y lo que ROCm necesita.
+x-ocr-gpu-comun: &ocr-gpu-comun
+  restart: unless-stopped
+  # OCR_GPU_MODELO y OCR_GPU_REVISION son obligatorios con estos perfiles: el modelo pineado
+  # y el commit EXACTO de sus pesos (un repo de Hugging Face sin revision sigue su rama main).
+  # No se exigen con `:?` porque Compose interpola TODOS los servicios aunque su perfil no este
+  # activo, y un `docker compose --profile ocr up` sin GPU moriria por una variable que no
+  # necesita. Vacios, vLLM falla al arrancar y lo dice; `configura:deploy` rechaza los alias y
+  # una revision que no sea un commit de 40 caracteres.
+  command:
+    - "--model"
+    - "${OCR_GPU_MODELO:-}"
+    - "--revision"
+    - "${OCR_GPU_REVISION:-}"
+    - "--served-model-name"
+    - "${OCR_GPU_MODELO}"
+    - "--max-model-len"
+    - "${OCR_GPU_CONTEXTO:-8192}"
+    - "--gpu-memory-utilization"
+    - "${OCR_GPU_MEMORIA:-0.85}"
+    - "--port"
+    - "8000"
+  expose:
+    - "8000"
+  shm_size: "${OCR_GPU_SHM:-4gb}"
+  healthcheck:
+    test: ["CMD-SHELL", "python3 -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).status==200 else 1)\""]
+    interval: 30s
+    timeout: 10s
+    start_period: 300s
+    retries: 5
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
 
 services:
   app:
@@ -148,32 +190,15 @@ services:
 
   # ---- La GPU como servicio del VPS: vLLM con el modelo de vision de la cola ----
   ocr-gpu:
+    <<: *ocr-gpu-comun
     profiles: ["ocr-gpu"]
-    # PINEADO por tag de release. Cambiarlo es un CDC (C1). El modelo va pineado en OCR_GPU_MODELO.
+    # PINEADO por tag de release. Cambiarlo es un CDC (C1). El modelo va pineado en
+    # OCR_GPU_MODELO y sus pesos en OCR_GPU_REVISION (ver x-ocr-gpu-comun).
     image: vllm/vllm-openai:v0.11.0
-    restart: unless-stopped
-    # OCR_GPU_MODELO es obligatorio con este perfil (pineado, sin alias). No se exige con `:?`
-    # porque Compose interpola TODOS los servicios aunque su perfil no este activo, y un
-    # `docker compose --profile ocr up` sin GPU moriria por una variable que no necesita.
-    # Vacio, vLLM falla al arrancar y lo dice; `configura:deploy` rechaza los alias.
-    command:
-      - "--model"
-      - "${OCR_GPU_MODELO:-}"
-      - "--served-model-name"
-      - "${OCR_GPU_MODELO}"
-      - "--max-model-len"
-      - "${OCR_GPU_CONTEXTO:-8192}"
-      - "--gpu-memory-utilization"
-      - "${OCR_GPU_MEMORIA:-0.85}"
-      - "--port"
-      - "8000"
-    expose:
-      - "8000"
     environment:
       HF_HOME: /modelos
     volumes:
       - ocr_modelos:/modelos
-    shm_size: "${OCR_GPU_SHM:-4gb}"
     deploy:
       resources:
         reservations:
@@ -183,21 +208,46 @@ services:
               capabilities: [gpu]
         limits:
           memory: ${OCR_GPU_MEM:-8G}
-    healthcheck:
-      test: ["CMD-SHELL", "python3 -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).status==200 else 1)\""]
-      interval: 30s
-      timeout: 10s
-      start_period: 300s
-      retries: 5
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
     networks:
       # `web` solo para bajar los pesos la primera vez. Los documentos llegan por `interna`.
       - interna
       - web
+
+  # ---- La misma cola en una GPU AMD bajo WSL2 (ROCm por DXCore + ROCDXG) ------------
+  # Medido el 2026-11-20 en una RX 9070 XT (gfx1201): GLM-OCR a 1,4 s por pagina en caliente y
+  # 84 pag/min con 4 en vuelo, contra 74 s por pagina en CPU (6 escaneos: NO CONCLUYENTE).
+  # Responde como `ocr-gpu` en la red interna, asi que `ocr` no cambia. AMD en Linux nativo
+  # (/dev/kfd y /dev/dri) no esta medido y este perfil no lo cubre.
+  ocr-gpu-rocm:
+    <<: *ocr-gpu-comun
+    profiles: ["ocr-gpu-rocm"]
+    # PINEADO por digest. Cambiarlo es un CDC (C1). La v0.32.0 trae el arreglo de vLLM para la
+    # memoria fijada en WSL (PR #41496, desde la v0.24.0), ROCm 7.2.3 y gfx1201 compilado.
+    image: vllm/vllm-openai-rocm:v0.32.0@sha256:14f6a575e1fb0a580b0f633c09e06f648709d60405b85f6a7ff3f80d49f39905
+    environment:
+      HF_HOME: /modelos
+      # ROCm anterior a la 7.13 solo busca la GPU por DXG con esto.
+      HSA_ENABLE_DXG_DETECTION: "1"
+      # Sin esto, el perfilador de ROCm que trae la imagen no encuentra la GPU de WSL (no hay
+      # /sys/class/kfd) y tumba el proceso al iniciar: «Found 1 rocprofiler agents and 2 HSA agents».
+      ROCPROFILER_REGISTER_ENABLED: "0"
+    devices:
+      - /dev/dxg:/dev/dxg
+    volumes:
+      - ocr_modelos:/modelos
+      - /usr/lib/wsl/lib/libdxcore.so:/usr/lib/libdxcore.so:ro
+      # librocdxg.so de rocdxg-roct 1.2.0, la pareja de ROCm 7.2.x; se extrae sin root con
+      # `dpkg-deb -x`. Sin OCR_ROCDXG_LIB se monta /dev/null y vLLM no encuentra GPU: falla cerrado.
+      - ${OCR_ROCDXG_LIB:-/dev/null}:/usr/lib/librocdxg.so:ro
+    deploy:
+      resources:
+        limits:
+          memory: ${OCR_GPU_MEM:-8G}
+    networks:
+      interna:
+        aliases: [ocr-gpu]
+      # `web` solo para bajar los pesos la primera vez.
+      web: {}
 
   # ---- Hermes como consumidor, por un puente MCP -> A2A -------------------------
   puente-hermes:
