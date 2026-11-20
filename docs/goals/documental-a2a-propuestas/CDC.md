@@ -3,7 +3,7 @@
 > Va aquí, **fuera** del registro (lección del 2026-09-20: una entrada sin firma dentro tumba el gate). Al firmarla el
 > laboratorio, se pega en `.claude/gobernanza/BITACORA-CDC.md` y se borra este archivo.
 
-### 2026-11-18 — Estudio documental por A2A: ocho prompts nuevos, cuatro clases de routing, un modelo de imagen y una superficie A2A local — radio: prompts de estaciones (`tools/documental/prompts/*.md`: investigación, hechos, esqueleto del guion, capítulo del guion, crítica, escaleta, revisión de imagen, Supervisor), el catálogo de routing (`.claude/routing-modelos.json`: `investigacion-de-hechos`, `escaleta-de-documental` y `revision-de-imagen` en `capaz`; `supervision-de-documental` en `razonamiento`), un modelo de imagen fijado fuera del catálogo (`tools/documental/externos.json`: `google/gemini-3.1-flash-image`), una superficie A2A nueva solo en localhost (`/api/documental/a2a`, su Agent Card y `/api/documental/aprobacion`), y un método opcional en `tools/plano-video` (`transcribeConTiempos`), rama `documental/estudio-a2a`; sin skill, sin `gates.json`, sin cambiar modelos existentes
+### 2026-11-20 — Estudio documental por A2A: ocho prompts nuevos, cuatro clases de routing, un modelo de imagen, una superficie A2A local, reglas de estilo del grafo y una persona al final del guion — radio: prompts de estaciones (`tools/documental/prompts/*.md`: investigación, hechos, esqueleto del guion, capítulo del guion, crítica, escaleta, revisión de imagen, Supervisor), el catálogo de routing (`.claude/routing-modelos.json`: `investigacion-de-hechos`, `escaleta-de-documental` y `revision-de-imagen` en `capaz`; `supervision-de-documental` en `razonamiento`), un modelo de imagen fijado fuera del catálogo (`tools/documental/externos.json`: `google/gemini-3.1-flash-image`), una superficie A2A nueva solo en localhost (`/api/documental/a2a`, su Agent Card y `/api/documental/aprobacion`), un método opcional en `tools/plano-video` (`transcribeConTiempos`), el dominio de estilo `mx-guion-documental` (propuesto) y la intervención de una persona en el guion por A2A, rama `documental/estudio-a2a`; sin skill, sin `gates.json`, sin cambiar modelos existentes
 
 - **Qué cambia**:
   - Ocho prompts nuevos que deciden hechos, guion, imágenes y veredicto. Las respuestas largas se parten (una llamada por fuente, por capítulo) para que ninguna se corte. Las salidas no se confían: el código verifica
@@ -36,10 +36,18 @@
     la persona resuelve lo que se le pide).
 - **Por qué**: el laboratorio pidió un generador de documentales por A2A con la calidad del género de la referencia
   (goal `docs/goals/documental-a2a.md`), local primero y en español de 8 a 12 minutos.
-- **Evidencia**: la del goal (suite de la herramienta con sus sabotajes, `prueba:a2a` con el caso del estudio, el primer
-  documental con su QA y su veredicto, y `npm run validate` en el worktree).
+- **Evidencia**: suite de `tools/documental` 63/63 con la contraprueba de cada pieza; `prueba:a2a` 17/17 (incluye que un
+  agente no edita el guion y que fuera de lo pendiente no se edita); la emulación `scripts/documental/emula-guion.ts` sobre
+  las corridas grabadas (E1–E8; E7 avisa que relanzar no es gratis); `npm run validate` en el worktree. **Todavía no hay un
+  documental aprobado**: seis corridas reales (2026-11-18 y 2026-11-20) fallaron en el guion, la última por un crítico que
+  encuentra bloqueantes nuevos en cada pasada; eso es lo que atacan el revisor del grafo y la persona al final, que se
+  encienden con esta firma.
 - **Lo que cuesta o queda abierto**:
-  - Tope de 5 USD por video (fail-closed); el coste medido del primer video está en la evidencia.
+  - Tope de 5 USD por encargo (fail-closed). Gastado en las corridas de prueba del 2026-11-20: 4,84 USD, sin documental
+    aprobado. Emulado con todo encendido: el guion aprueba el 95 % con 1,29 USD de media (p90 1,92), más ~0,6 USD del resto
+    de la producción (estimado, no medido): supuestos declarados, y que la persona resuelva lo que se le pide.
+  - El dominio de estilo se siembra en `tools/conocimiento` en un paso aparte, con su versión, su `CAMBIOS` y su firma de
+    conocimiento; hasta entonces el estudio lo lee de la propuesta.
   - El catálogo de routing no tiene un nivel de imagen: el modelo de imagen vive en `externos.json` con su precio
     declarado; propuesta: un nivel `imagen` en el catálogo, en su propio CDC.
   - La capa B (casos-trampa) no la corre este agente.
@@ -49,4 +57,4 @@
   - diff revisado ☐;
   - regresión ☐ (capa A: `npm run regresion`; capa B: decisión del laboratorio);
   - aprobación humana ☐.
-- **Aprobado por**: (sin firmar)
+- **Aprobado por**: pendiente
