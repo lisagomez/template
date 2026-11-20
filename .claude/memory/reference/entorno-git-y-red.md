@@ -47,8 +47,10 @@ Base: Ubuntu 26.04 LTS sobre **WSL2** (kernel `6.6.87.2-microsoft-standard-WSL2`
   seguidas desmentidas por la siguiente medición: **este dato se verifica antes de usarlo,
   no se recuerda.**
   Para cerrar `validate` en esta máquina hace falta un Node ≥22.18 (`nvm install 22`).
-- **Go 1.26.7** en `~/.local/go/bin/go`. Es justo la versión buena: la press exige ≥1.26.6 y
-  **1.27 la rompe** ([[imprenta-de-clis]]).
+- **Go 1.26.7** en `~/.local/go/bin/go`. **Ya no basta** (2026-11-20): con ella el `govulncheck`
+  de la imprenta tumba todo CLI nuevo, y la 4.35.7 pide ≥1.26.11. `npm run actualiza:imprenta`
+  fija el parche por `GOTOOLCHAIN` sin tocar `~/.local/go`; **1.27 la rompió** el 2026-08-25
+  ([[imprenta-de-clis]]).
 - **La imprenta está completa y aquí SÍ se imprime**: `cli-printing-press` **4.31.1** en
   `~/.local/bin`, 9 skills `/printing-press*` en sesión, y `~/printing-press/library` con los
   **5 CLIs** (`digitalocean`, `hcloud`, `polar`, `supabase`, `telegram-bot`). Desde el
