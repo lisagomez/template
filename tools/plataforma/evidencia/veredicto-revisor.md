@@ -341,3 +341,36 @@ N16 (a), N18, el informe de preflight y la versión del contrato están cerrados
 Lo que el constructor reparó funciona: la misma ruta (con o sin barra, con `..`), una ruta dentro de la otra en los dos sentidos, la celda de origen equivocada (deshace la copia y deja el plano igual) y el traslado bueno (misma huella, celda nueva en el plano, bitácora). La versión coincide (0.4.2) y la suite pasa 36/36. Pero la guarda no cubre los alias por enlace simbólico ni un destino ya ocupado, y en esos casos se borran datos de un tenant.
 
 **Sin bloqueantes, con 1 menor abierto (M6: `mueveTenant` borra con rutas que se pisan por enlace simbólico o con un destino ya ocupado).**
+
+## Sexta comprobación: M6 (2026-11-21)
+
+- **Revisado**: HEAD `009a25ac` (`git show 009a25ac -- tools/plataforma/src tools/plataforma/pruebas`), árbol limpio.
+- **El código nuevo**: rechaza si el destino ya existe (también un enlace roto, por `lstat`); compara rutas **reales** (`realpathSync` del origen y del ancestro existente del destino); y dentro de un `try` copia, verifica la huella, hace el `update` y escribe la bitácora. Si algo falla, borra **solo** la copia que acaba de crear.
+- **Cómo probé**: reproducciones propias de 12:28 a 12:33, solo sobre temporales (plano PGlite sembrado por las pruebas y árboles falsos en el scratchpad). No toqué `~/.t25-lab`.
+
+| # | Reproducción | Resultado |
+|---|---|---|
+| 1 | Misma ruta; con barra final; destino dentro del origen; origen dentro del destino | Rechaza («el destino ya existe» o «se pisan»); origen intacto; plano y bitácora sin cambio |
+| 1 | Destino = enlace simbólico al origen | Rechaza «el destino ya existe»; nada borrado |
+| 1 | **Origen = enlace al destino real** (antes: tenant BORRADO) | **Rechaza** «el destino ya existe — no se borra nada»; los datos reales siguen **intactos**. Cerrado |
+| 1 | **Destino por un padre enlazado = el origen** (antes: tenant BORRADO) | **Rechaza** «el destino ya existe»; **intacto**. Cerrado |
+| 1 | Destino por un padre enlazado que cae **dentro** del origen | Rechaza «se pisan» con las rutas reales; intacto |
+| 1 | Padre **colgante** que apunta dentro del origen (`colgante → t/futuro`, destino `colgante/x`) | Rechaza: `cpSync` no puede crear el directorio por el enlace colgante (ENOENT). Origen intacto; no queda nada |
+| 1 | Destino = **enlace roto** | Rechaza «el destino ya existe» (lo ve `lstat`); el enlace no se toca |
+| 2 | **Destino ya ocupado por otro tenant** (antes: el otro tenant se perdía) | **Rechaza** «el destino ya existe»; los dos árboles **intactos**. Cerrado |
+| 2 | Destino ocupado **y** celda de origen equivocada (antes: el otro tenant BORRADO aunque se rechazara) | **Rechaza** antes de tocar nada; los dos **intactos**. Cerrado |
+| 2 | `desde` = una celda que no es la del tenant | Rechaza «no está en la celda»; la copia se deshace; el plano no cambia |
+| 2 | **`hacia` = una celda que no existe** (antes: quedaba la copia) | Rechaza por la llave foránea y **no queda basura** (el destino no existe después). Cerrado |
+| 2 | Origen que no existe | Rechaza (`realpathSync`, ENOENT) antes de crear nada. Mi arnés lo marca «BORRADO» porque nunca existió |
+| 3 | **Fallo real a media copia**: una FIFO entre 140 archivos. `huellaArbol` la salta (solo lee archivos regulares) y `cpSync` revienta al llegar a ella (`ERR_INTERNAL_ASSERTION`, un fallo del propio Node) | Rechaza; la copia parcial **se borra** (no queda destino); el origen sigue **intacto**; el plano no cambia |
+| 3 | Fallo inyectado en la **bitácora después del `update`**: envolví `base.consulta` para que rechace solo el `insert into t25.bitacora` | Rechaza y la copia nueva se borra; el origen sigue **intacto**. Pero el **plano queda movido** (`pool-1 → pool-2`) **sin la copia en el destino y sin entrada en la bitácora**: el `update` y la bitácora no van en una transacción, y el `catch` no revierte el `update`. No se pierden datos, pero el plano dice una celda cuyo disco no existe y el cambio no deja rastro en la bitácora |
+| 4 | Traslado bueno a una ruta libre | Misma huella; el plano pasa de `pool-1` a `pool-2`; bitácora +1 |
+| 5 | `cd tools/plataforma && npm run prueba` (con el `validate` del constructor en paralelo) | **36/36 en verde**, exit 0, incluida «mover un tenant: el destino NUNCA se borra…»; el árbol siguió limpio |
+
+**M6: cerrado.** Repetí todos los casos que borraban datos en la quinta pasada (origen enlazado, padre enlazado, destino ocupado, destino ocupado con celda equivocada) y la celda inexistente que dejaba basura: ahora se rechazan sin borrar ni dejar nada. Tampoco encontré otra forma de que borre o pierda datos: probé un fallo real a media copia, un enlace roto, un padre colgante y un origen inexistente.
+
+**Nota nueva (N22), consistencia del plano ante un fallo después del `update`.** Si la escritura de la bitácora falla después de `update t25.tenants`, el tenant queda en la celda nueva en el plano, sin la copia en el disco destino y sin registro de quién lo movió. Solo se alcanza con un fallo de la base entre dos sentencias (lo inyecté a mano), y el origen no se pierde. Arreglo: el `update` y la bitácora en una transacción, o revertir el `update` en el `catch`. Queda también el TOCTOU de siempre: entre el chequeo «el destino no existe» y la copia, otro proceso podría crear el destino; en el laboratorio solo mueve el CLI.
+
+### Veredicto de la sexta comprobación
+
+**M6 cerrado. Sin bloqueantes y sin menores abiertos.** Queda una nota nueva (N22: plano movido sin bitácora si falla la base entre el `update` y la escritura de la bitácora).

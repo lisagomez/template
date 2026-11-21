@@ -159,6 +159,7 @@ revisor entró por dos puertas que nadie había sembrado. Por eso el revisor fre
 | 16 | N21: una dorada de 1000 o más que se escribe con más precisión pierde el separador de miles | declarado: cosmético, la cifra es correcta |
 | 17 | El `oraculo-1.6.0.tgz` del registro del laboratorio lleva el contrato anterior a las dos correcciones del CDC (huella `70e367ae…` → `f5914226…`) con el mismo número | declarado: el próximo release debe llevar el Oráculo 1.6.1; con el mismo número y otra huella, su preflight lo frena («huella distinta»), que es lo correcto |
 | 18 | Los `modelos` del `release.json` son los de `.claude/routing-modelos.json`; solo el usado (`claude-haiku-5.5-20261007`) lleva fecha | declarado: el pineado de los otros tres lo vigila el gate C8 del repo, no la plataforma |
+| 19 | N22 del revisor: si la escritura de la bitácora falla justo después de actualizar el plano, `mueveTenant` deshace la copia pero el plano queda con el tenant en la celda nueva, sin datos en ese disco y sin rastro de quién lo movió | declarado: no se pierden datos (el origen queda intacto); el arreglo es una transacción para las dos escrituras |
 
 ## Gasto de LLM
 
@@ -171,10 +172,12 @@ medido (0 sin dato). Tope del goal: 10 USD.
   arreglos y su re-verificación, **«sin bloqueantes»**; segunda comprobación: reabrió un menor (punto 20); tercera:
   **«sin bloqueantes y sin menores abiertos»**; cuarta, sobre `2c8554f9` (N16, N18, el informe de preflight y la
   versión del contrato): **«sin bloqueantes y sin menores abiertos»**, 35/35 y 43/43; deja N19–N21 como notas (riesgos 14–16).
-- **`npm run validate` completo** sobre el commit `2c8554f9`, tras el commit, con `npm ci` y `taskset -c 0-3` (el comando
-  exacto del goal, sin `--sigue`): **38/38 gates activos en verde**, 12 inactivos, 0 rojos; la suite de la plataforma,
-  35 pruebas; la del Oráculo, 27 (`evidencia/validate-final.txt`). El commit que sigue solo añade esta evidencia (sin
-  código); su propio `validate` va en la conversación.
+  Quinta, sobre `b7693a0a` (la guarda de `mueveTenant`): **abrió M6** (enlaces y destino ocupado borraban un tenant).
+  Sexta, sobre `009a25ac`: **M6 cerrado, «sin bloqueantes y sin menores abiertos»**, 36/36; deja N22 (riesgo 19).
+- **`npm run validate` completo** sobre el commit `009a25ac` (el último con código), tras el commit, con `npm ci` y
+  `taskset -c 0-3` (el comando exacto del goal, sin `--sigue`): **38/38 gates activos en verde**, 12 inactivos, 0 rojos;
+  la suite de la plataforma, 36 pruebas; la del Oráculo, 27 (`evidencia/validate-final.txt`). Lo mismo antes sobre
+  `2c8554f9` y `93bded04`. El commit que sigue solo añade esta evidencia; su propio `validate` va en la conversación.
 - Antes, sobre `27fba1a4` (`taskset -c 0-2`, `--sigue`, sin `npm ci`; el evaluador lo marcó con razón): **38/38
   gates activos en verde**, 12 inactivos declarados con su motivo, 0 rojos. La suite de
   la plataforma corrió dentro (`prueba:tools`: 34 pruebas). Los rojos que dio en el camino (gobernanza por el código de

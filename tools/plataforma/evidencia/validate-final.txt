@@ -1,6 +1,6 @@
-# npm ci + taskset -c 0-3 npm run validate sobre 2c8554f9 (2026-11-21)
+# npm ci + taskset -c 0-3 npm run validate sobre 009a25ac (2026-11-21)
 
-added 521 packages, and audited 522 packages in 17s
+added 521 packages, and audited 522 packages in 16s
 
 Gate validate — El gate completo. `npm run validate`: lo que tiene que estar en verde antes de integrar.
 ▸ typecheck $ npm run typecheck
@@ -80,7 +80,7 @@ C2 capa A (contratos): 199/199 en verde — promovible.
 ▸ tools/plano-video $ npm run prueba
   ✓ 49 pruebas
 ▸ tools/plataforma $ npm run prueba
-  ✓ 35 pruebas
+  ✓ 36 pruebas
 ▸ tools/pymes-marketing $ npm run prueba
   ✓ 50 pruebas
 ▸ tools/reel $ npm run prueba
@@ -117,6 +117,6 @@ C2 capa A (contratos): 199/199 en verde — promovible.
     · vigila:hermes — Necesita red.
     · mide:mcp — Es una medicion, no un criterio: no tiene umbral binario que pueda ponerse rojo.
     · prueba:instancias — Necesita Docker y, la primera vez, baja ~350 MB (el programa de la etiqueta firmada) y la imagen pineada de cloudflared: no cabe en el gate de cada integracion.
-✓ validate sellado: arbol 6f59eb85567d (2026-11-21T17:42:12.006Z)
+✓ validate sellado: arbol a42883f6fae7 (2026-11-21T18:43:11.613Z)
 Gate validate en VERDE: 38/38 gates activos pasaron.
 VALIDATE EXIT 0
