@@ -105,7 +105,7 @@
   {
    "id": "cierre",
    "label": "Cierre: reporte de decisiones, evidencia pegada, este grafo con estados honestos, lista de cómo podría estar mal",
-   "estado": "gris"
+   "estado": "morado"
   }
  ],
  "aristas": [
@@ -459,7 +459,7 @@
    "sobre": "nodo:veredicto",
    "label": "validate tras el commit",
    "referencia": "npm run validate completo en verde en el worktree, después del commit",
-   "estado": "gris"
+   "estado": "morado"
   }
  ]
 }

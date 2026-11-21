@@ -1,0 +1,44 @@
+npm run validate -- --sigue (taskset -c 0-2) sobre el commit 27fba1a4, 2026-11-21
+  ✓ typecheck exit 0
+  ✓ lint exit 0
+  ✓ build exit 0
+  ✓ verify:gobernanza exit 0
+  ✓ verifica:gates exit 0
+  ✓ verifica:generados exit 0
+  ✓ verifica:specs exit 0
+  ✓ revisa:readmes exit 0
+  ✓ revisa:memoria exit 0
+  ✓ revisa:interfaz exit 0
+  ✓ revisa:voz exit 0
+  ✓ regresion exit 0
+  ✓ audita:secretos exit 0
+  ✓ mide:contexto exit 0
+  ✓ verifica:routing exit 0
+  ✓ prueba:contabilidad exit 0
+  ✓ prueba:laboratorio exit 0
+  ✓ prueba:laboratorio-pymes exit 0
+  ✓ prueba:laboratorio-sgi exit 0
+  ✓ prueba:historial exit 0
+  ✓ prueba:ajustes exit 0
+  ✓ prueba:etiquetas exit 0
+  ✓ prueba:migraciones exit 0
+  ✓ prueba:trayectorias exit 0
+  ✓ verifica:trayectorias exit 0
+  ✓ verifica:inventario exit 0
+  ✓ verifica:marca-blanca exit 0
+  ✓ verifica:productos exit 0
+  ✓ verifica:enchufes exit 0
+  ✓ prueba:inventario exit 0
+  ✓ prueba:tools exit 0
+  ✓ prueba:imprenta exit 0
+  ✓ audita:imprenta exit 0
+  ✓ audita:fugas exit 0
+  ✓ prueba:a2a exit 0
+  ✓ prueba:actualiza-a2a exit 0
+  ✓ prueba:analista exit 0
+  ✓ prueba:buzon exit 0
+  pasaron: 38   inactivos declarados: 12   rojos: 0
+  Los 12 inactivos NO cuentan como pasados. Estan declarados con motivo:
+Gate validate en VERDE: 38/38 gates activos pasaron.
+▸ tools/plataforma $ npm run prueba
+  ✓ 34 pruebas

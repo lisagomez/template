@@ -146,7 +146,6 @@ export function servidorA2A(o: OpcionesA2A): Server {
     if (url.pathname !== new URL(o.recurso).pathname || req.method !== 'POST') return json(res, 404, {})
     let p: Record<string, unknown>
     try { p = JSON.parse(await cuerpo(req)) as Record<string, unknown> } catch { return json(res, 400, rpc(null, { code: -32700, message: 'JSON inválido' }).cuerpo) }
-    const params = (p['params'] ?? {}) as Record<string, unknown>
     const metodo = String(p['method'] ?? '')
     if (metodo === 'ListTasks') return json(res, 200, rpc(p['id'], { code: -32601, message: 'método no disponible' }).cuerpo)
     await obs.span('invoke_agent t25-plataforma', { 'gen_ai.operation.name': 'invoke_agent', 'gen_ai.agent.name': 't25-plataforma', 'rpc.system': 'jsonrpc', 't25.tenant': c.tenant, 't25.credencial': c.tipo === 'persona' ? 'persona' : c.jti }, async (cab, s) => {

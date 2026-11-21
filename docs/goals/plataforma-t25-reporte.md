@@ -133,9 +133,11 @@ medido (0 sin dato). Tope del goal: 10 USD.
 
 - **Revisor fresco** (`evidencia/veredicto-revisor.md`, escrito por él): primera pasada «con 2 bloqueantes»; tras los
   arreglos y su re-verificación, **«sin bloqueantes»**; los 4 menores que dejó abiertos, cerrados después (punto 18).
-- **`npm run validate` completo** (perfil `validate`, 38 gates activos y 12 inactivos declarados, `taskset -c 0-2`, tras
-  el commit): su resultado está pegado en la conversación del goal; los rojos que dio en el camino (gobernanza por el
-  código de error, README, auditoría de secretos) están en los hallazgos 11–13.
+- **`npm run validate` completo** sobre el commit `27fba1a4` (tras el commit, `taskset -c 0-2`, `--sigue`): **38/38
+  gates activos en verde**, 12 inactivos declarados con su motivo, 0 rojos (`evidencia/validate-final.txt`). La suite de
+  la plataforma corrió dentro (`prueba:tools`: 34 pruebas). Los rojos que dio en el camino (gobernanza por el código de
+  error y por describirlo, README, auditoría de secretos, tipos de la suite de sabotajes) están en los hallazgos 11–13.
+  El commit siguiente solo quita una variable sin usar y cierra este reporte; su `validate` también va en la conversación.
 
 ## Post-mortem al grafo
 
