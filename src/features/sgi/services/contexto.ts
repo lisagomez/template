@@ -70,26 +70,33 @@ export async function estadoDelProyecto(sb: SupabaseClient, proyecto: Proyecto):
 }
 type FilasAprobacion = { objeto_tipo: string; fase: number | null; decision: string; revocada_en: string | null };
 
-/** `null` si quien mira no es miembro (RLS no devuelve la organización). */
-export async function cargaContexto(sb: SupabaseClient, orgId: string): Promise<Contexto | null> {
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) return null;
-  const { data: org } = await sb.from('sgi_organizacion').select('id, nombre, sector, empleados, ubicacion, es_casa, despacho_id, perfil').eq('id', orgId).maybeSingle();
-  if (!org) return null;
-  const [mem, desp, proy, ia] = await Promise.all([
-    sb.from('sgi_membresia').select('rol').eq('organizacion_id', orgId).eq('user_id', user.id),
-    org.despacho_id ? sb.from('sgi_despacho').select('nombre, marca').eq('id', org.despacho_id).maybeSingle() : Promise.resolve({ data: null }),
+/**
+ * `null` si quien mira no es miembro (RLS no devuelve la organización). Tres viajes como mucho: quién mira (se salta si
+ * llega `userId`), lo que solo pide el id de la organización, y lo que pide la organización o el proyecto. Si no hay
+ * organización, lo leído en paralelo se descarta: RLS ya no lo habría devuelto a quien no es miembro.
+ */
+export async function cargaContexto(sb: SupabaseClient, orgId: string, userId?: string): Promise<Contexto | null> {
+  const uid = userId ?? (await sb.auth.getUser()).data.user?.id;
+  if (!uid) return null;
+  const [{ data: org }, mem, proy, ia] = await Promise.all([
+    sb.from('sgi_organizacion').select('id, nombre, sector, empleados, ubicacion, es_casa, despacho_id, perfil').eq('id', orgId).maybeSingle(),
+    sb.from('sgi_membresia').select('rol').eq('organizacion_id', orgId).eq('user_id', uid),
     sb.from('sgi_proyecto').select('id, nombre, ediciones, usa_ia, disena, diagnostico, diagnostico_completo, no_aplica').eq('organizacion_id', orgId).order('creado_en').limit(1).maybeSingle(),
     sb.from('sgi_sistema_ia').select('id, nombre, proposito, papel, proveedor, datos, estado_ciclo').eq('organizacion_id', orgId).order('creado_en'),
   ]);
+  if (!org) return null;
   const proyecto = (proy.data ?? null) as Proyecto | null;
+  const [desp, estado] = await Promise.all([
+    org.despacho_id ? sb.from('sgi_despacho').select('nombre, marca').eq('id', org.despacho_id).maybeSingle() : Promise.resolve({ data: null }),
+    proyecto ? estadoDelProyecto(sb, proyecto) : Promise.resolve(null),
+  ]);
   return {
-    userId: user.id,
+    userId: uid,
     org: org as Organizacion,
     roles: (mem.data ?? []).map((m) => m.rol as Rol),
     despacho: desp.data ? { nombre: String(desp.data.nombre), marca: (desp.data.marca ?? {}) as Marca } : null,
     proyecto,
-    estado: proyecto ? await estadoDelProyecto(sb, proyecto) : null,
+    estado,
     sistemasIA: (ia.data ?? []) as Contexto['sistemasIA'],
   };
 }

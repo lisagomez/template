@@ -15,11 +15,18 @@ export default async function Panel({ searchParams }: { searchParams: Promise<{ 
   const sb = await createClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) redirect('/login?siguiente=/sgi/consultor');
-  const { data: mem } = await sb.from('sgi_membresia').select('organizacion_id').eq('user_id', user.id).eq('rol', 'consultor');
-  const clientes = (await Promise.all((mem ?? []).map((m) => cargaContexto(sb, String(m.organizacion_id))))).filter((c) => c !== null);
-  const { data: desp } = await sb.from('sgi_despacho_miembro').select('despacho_id, sgi_despacho(id, nombre, marca)').eq('user_id', user.id).limit(1).maybeSingle();
-  const despacho = desp?.sgi_despacho as unknown as { id: string; nombre: string; marca: Record<string, string> } | undefined;
-  const { data: plantillas } = despacho ? await sb.from('sgi_plantilla').select('titulo, tipo').eq('despacho_id', despacho.id) : { data: [] };
+  // Dos ramas que no se esperan: los clientes del consultor, y su despacho con sus plantillas.
+  const deClientes = async () => {
+    const { data: mem } = await sb.from('sgi_membresia').select('organizacion_id').eq('user_id', user.id).eq('rol', 'consultor');
+    return (await Promise.all((mem ?? []).map((m) => cargaContexto(sb, String(m.organizacion_id), user.id)))).filter((c) => c !== null);
+  };
+  const delDespacho = async () => {
+    const { data: desp } = await sb.from('sgi_despacho_miembro').select('despacho_id, sgi_despacho(id, nombre, marca)').eq('user_id', user.id).limit(1).maybeSingle();
+    const despacho = desp?.sgi_despacho as unknown as { id: string; nombre: string; marca: Record<string, string> } | undefined;
+    const { data: plantillas } = despacho ? await sb.from('sgi_plantilla').select('titulo, tipo').eq('despacho_id', despacho.id) : { data: [] };
+    return { despacho, plantillas };
+  };
+  const [clientes, { despacho, plantillas }] = await Promise.all([deClientes(), delDespacho()]);
   const marca = despacho?.marca ?? {};
   return (
     <div style={{ ['--sgi-primario' as string]: marca.color_primario ?? '#334155', ['--sgi-acento' as string]: marca.color_acento ?? '#b45309' }} className="min-h-screen bg-gray-50">
