@@ -1,6 +1,6 @@
 {
   "name": "@tu-scope/plataforma",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "La plataforma de producción de Turno 25: contrato único por herramienta (un esquema zod genera tools/list del MCP, --help del CLI y las skills de la Agent Card), plano de control multitenant (tenants, celdas, RBAC común, credenciales de agente, break-glass), release.json firmado con SSH contra un ancla, agente de sync con preflight en sombra y rollback por SLO, trazas OpenTelemetry sin contenido, grafo de soluciones append-only y operación celular. Núcleo sin React, Next, Supabase ni Cloudflare; Postgres (PGlite), MCP remoto, A2A, IdP, web y borde emulado en entry points aparte.",
   "type": "module",
   "license": "UNLICENSED",

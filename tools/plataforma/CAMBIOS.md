@@ -1,5 +1,15 @@
 # Cambios de la plataforma
 
+## 0.4.1 — 2026-11-21 (segunda y tercera comprobación del revisor)
+- Ningún manejador HTTP tumba el proceso (`aguanta`): en el laboratorio el IdP, el MCP, el A2A y la web comparten
+  proceso, y un cuerpo `null` en `/sala/decide` los apagaba a los cuatro. JSON válido que no es objeto → 400.
+- Un JWT con cabecera o claims que no son objeto es mal formado (401), no un 500.
+- El A2A no devuelve el texto interno de una excepción (el SDK lo metía en el resultado): «fallo interno».
+- La congelación también falla cerrada ante un `celda-vista.json` del formato anterior (sin `desde`) que decía
+  congelada. Para salir de ahí, la plataforma publica un estado congelado nuevo y, después, el verde (README).
+- Sabotajes 38 → 43: cuerpo `null` en la sala y en el MCP, el ataque original del dueño de tarea (exige «not found»),
+  JWT con cabecera `null` y parte `null` en A2A.
+
 ## 0.4.0 — 2026-11-21 (revisor fresco del goal plataforma-t25)
 - **A2A**: el permiso de cada herramienta se comprueba en el frente (antes el runtime confiaba en la superficie: un
   agente o un auditor llamaban a `oraculo_sql`, y `oraculo_confirmar_freno` era alcanzable). Una destructiva no la

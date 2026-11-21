@@ -117,6 +117,8 @@ export async function ciclo(dirTenant: string, o: OpcionesCiclo): Promise<Result
   const previa = existsSync(vista) ? (JSON.parse(readFileSync(vista, 'utf8')) as { desde?: string }) : null
   if (celda.motivo === 'sin estado publicado' && previa) celda = { congelada: true, motivo: 'el estado firmado de la celda desapareció del registro: ante la duda, congelada' }
   // Un estado firmado MÁS VIEJO que el ya visto es un replay (un espejo sirviendo el «en verde» de antes): congelada.
+  // Formato anterior sin `desde`: si lo visto decía congelada y ahora llega «en verde», no se puede descartar un replay.
+  else if (previa && !previa.desde && (previa as { congelada?: boolean }).congelada === true && !celda.congelada) celda = { congelada: true, motivo: 'lo visto decía congelada y no trae fecha para descartar un replay: ante la duda, congelada' }
   else if (celda.desde && previa?.desde && celda.desde < previa.desde) celda = { congelada: true, motivo: `estado de celda del ${celda.desde}, más viejo que el ya visto (${previa.desde}): replay, ante la duda congelada` }
   else if (celda.desde) { mkdirSync(join(dirTenant, 'sync'), { recursive: true }); writeFileSync(vista, JSON.stringify({ visto: new Date().toISOString(), desde: celda.desde, congelada: celda.congelada })) }
   if (celda.congelada && v.release.tipo !== 'arreglo') return fin({ estado: 'anillo_congelado', version: v.release.version, instalada, motivo: `anillo congelado: ${celda.motivo} · ${v.release.version} no es un arreglo` })

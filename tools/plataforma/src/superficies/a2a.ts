@@ -19,7 +19,7 @@ import type { HerramientaContrato } from '../contrato/tipos.js'
 import type { Permiso } from '../control/permisos.js'
 import { sinObs, type Obs } from '../obs/traza.js'
 import { aplicaSolucion, decide, proponeSolucion, type Pendiente, type ResultadoTarea, type Sala } from './a2a-solucion.js'
-import { cuerpo, json } from './http.js'
+import { aguanta, cuerpo, esObjeto, json } from './http.js'
 import type { DestinoTenant } from './mcp-remoto.js'
 
 export interface OpcionesA2A { readonly base: Base; readonly emisor: string; readonly recurso: string; readonly llaveIdp: (kid: string) => KeyObject | null; readonly firma: ParLlaves; readonly destino: (t: string) => DestinoTenant | null; readonly sala: Sala; readonly obs?: Obs }
@@ -89,7 +89,7 @@ export function servidorA2A(o: OpcionesA2A): Server {
     async execute(rc, bus) {
       const ctx = peticion.getStore()!
       const c = ctx.claims
-      const parte = rc.userMessage.parts.find((p) => p.content?.$case === 'data')
+      const parte = rc.userMessage.parts.find((p) => p?.content?.$case === 'data')
       const datos = (parte?.content?.$case === 'data' ? parte.content.value : {}) as { skill?: string; datos?: Record<string, unknown> }
       let r: ResultadoTarea
       const d = o.destino(c.tenant)
@@ -125,7 +125,7 @@ export function servidorA2A(o: OpcionesA2A): Server {
   const transporte = new JsonRpcTransportHandler(new DefaultRequestHandler(card, tareas, ejecutor))
   const verifica = (h: string | undefined) => { const t = (h ?? '').replace(/^Bearer\s+/i, ''); return t ? verificaJwt(t, { llave: o.llaveIdp, emisor: o.emisor, audiencia: o.recurso }) : null }
 
-  return createServer(async (req, res) => {
+  return createServer(aguanta(async (req, res) => {
     const url = new URL(req.url ?? '/', o.recurso)
     if (url.pathname === '/.well-known/agent-card.json') return json(res, 200, await firmada)
     if (url.pathname === '/.well-known/jwks.json') return json(res, 200, { keys: [aJwk(o.firma)] })
@@ -139,6 +139,8 @@ export function servidorA2A(o: OpcionesA2A): Server {
       if (c.tipo !== 'persona' || !a.permisos.has('solucion:aplicar')) return json(res, 403, { error: 'solo una persona con solucion:aplicar decide en la sala' })
       let b: { mensaje?: string; accion?: 'aprobar' | 'rechazar' }
       try { b = JSON.parse(await cuerpo(req)) as typeof b } catch { return json(res, 400, { error: 'cuerpo inválido' }) }
+      // `null`, un número o una lista son JSON válido y no son un objeto: 400, no una caída (revisor, M1 b).
+      if (!esObjeto(b)) return json(res, 400, { error: 'el cuerpo tiene que ser un objeto' })
       const r = decide(o.sala, { sub: c.sub, tenant: c.tenant }, String(b.mensaje ?? ''), b.accion === 'rechazar' ? 'rechazar' : 'aprobar')
       if (r.ok) await registra(o.base, c, `sala:${b.accion}`, { mensaje: b.mensaje })
       return json(res, r.ok ? 200 : 400, r)
@@ -146,6 +148,7 @@ export function servidorA2A(o: OpcionesA2A): Server {
     if (url.pathname !== new URL(o.recurso).pathname || req.method !== 'POST') return json(res, 404, {})
     let p: Record<string, unknown>
     try { p = JSON.parse(await cuerpo(req)) as Record<string, unknown> } catch { return json(res, 400, rpc(null, { code: -32700, message: 'JSON inválido' }).cuerpo) }
+    if (!esObjeto(p)) return json(res, 400, rpc(null, { code: -32600, message: 'la petición JSON-RPC tiene que ser un objeto' }).cuerpo)
     const metodo = String(p['method'] ?? '')
     if (metodo === 'ListTasks') return json(res, 200, rpc(p['id'], { code: -32601, message: 'método no disponible' }).cuerpo)
     await obs.span('invoke_agent t25-plataforma', { 'gen_ai.operation.name': 'invoke_agent', 'gen_ai.agent.name': 't25-plataforma', 'rpc.system': 'jsonrpc', 't25.tenant': c.tenant, 't25.credencial': c.tipo === 'persona' ? 'persona' : c.jti }, async (cab, s) => {
@@ -154,11 +157,13 @@ export function servidorA2A(o: OpcionesA2A): Server {
       const ctx = defaultServerCallContextBuilder({ extensions: undefined, user: undefined, headers: cabeceras, requestedVersion: String(req.headers[A2A_VERSION_HEADER.toLowerCase()] ?? '') || undefined })
       try {
         const r = await peticion.run({ claims: c, permisos: a.permisos, traceId: s.traceId, cab }, () => transporte.handle(p as never, ctx))
-        json(res, 200, r, { 'content-type': A2A_CONTENT_TYPE })
+        // El SDK devuelve un fallo interno DENTRO del resultado, con el texto de la excepción: no sale (revisor, N16).
+        const e = (r as { error?: { code?: number } }).error
+        json(res, 200, e?.code === -32603 ? rpc(p['id'], { code: -32603, message: 'fallo interno' }).cuerpo : r, { 'content-type': A2A_CONTENT_TYPE })
       } catch (e) {
         const m = JsonRpcTransportHandler.mapToJSONRPCError(e)
         json(res, 200, rpc(p['id'], { code: m.code, message: m.code === -32603 ? 'fallo interno' : m.message }).cuerpo)
       }
     }, { padre: String(req.headers['traceparent'] ?? ''), tipo: 2 })
-  })
+  }))
 }

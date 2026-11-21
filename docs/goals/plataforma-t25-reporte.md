@@ -20,7 +20,7 @@
 | A2A + sala + grafo de soluciones + runbooks | `src/superficies/a2a*.ts`, `src/grafo` | `f3-a2a-grafo.txt` |
 | Borde emulado (D1 por binding) | `borde/`, `src/borde` | `borde-8-6.md` |
 | Operación §9 | `src/operacion`, `cli-operacion.ts`, `cli-baja-y-salida.ts` | `operacion-9.md`, `operacion-9-salida-y-baja.md`, `f9-anillo-congelado.txt` |
-| Sabotajes | `evidencia/sabotajes.ts` | `sabotajes.md` (38/38 en rojo, con los que reproducen al revisor) |
+| Sabotajes | `evidencia/sabotajes.ts` | `sabotajes.md` (43/43 en rojo, con los que reproducen al revisor) |
 | Veredicto del revisor fresco | `evidencia/veredicto-revisor.md` | su archivo (no lo escribe el constructor) |
 
 ## Decisiones (qué elegí y por qué)
@@ -103,6 +103,20 @@
     laboratorio (sus mensajes en la sala quedan inertes). Los arreglos del colector y del runtime viajan en el próximo
     release: los publicados no se rehacen.
 
+19. **El diff del CDC del Oráculo** (enseñado campo por campo antes de pedir la firma) destapó dos cambios que nadie
+    había buscado: la descripción del campo `pregunta` perdió un ejemplo al pasar al esquema zod, y el generador marcaba
+    `openWorldHint: false` en todas las herramientas, también en la que sale a Cloudflare. → texto restaurado y marca
+    `mundoAbierto` en el contrato (también en `agente_tablero`, que llama a un modelo); commit `72294a11`, con su
+    `validate`. La entrada del CDC (`plataforma-t25-propuestas/cdc-oraculo-contrato.md`) está SIN FIRMAR: la firma es
+    del laboratorio.
+
+20. **La segunda y la tercera comprobación del revisor** (pedidas porque di por cerrados sus 4 menores sin que él lo
+    viera): cerró M1 (a), M2, M3, M4, N9 y N11, y **reabrió M1 (b)**: un cuerpo `null` (JSON válido) en `/sala/decide`
+    pasaba el `try` nuevo y tumbaba el proceso entero del laboratorio. → todos los manejadores van envueltos en
+    `aguanta` y JSON que no es objeto da 400; N13 (vista vieja sin `desde`), N14 (el ataque original exacto), N16 (JWT
+    con cabecera `null` = 500; texto interno del error en A2A) y N18 (la fila exige «not found») cerrados; N17 escrito
+    en el README. Sabotajes 43/43. Tercera comprobación: «sin bloqueantes y sin menores abiertos».
+
 La lección que generaliza: **un sabotaje solo prueba el camino que alguien imaginó**. Mis 29 sabotajes pasaban y el
 revisor entró por dos puertas que nadie había sembrado. Por eso el revisor fresco va DESPUÉS de la suite, no en su lugar.
 
@@ -132,7 +146,8 @@ medido (0 sin dato). Tope del goal: 10 USD.
 ## Validación y veredicto
 
 - **Revisor fresco** (`evidencia/veredicto-revisor.md`, escrito por él): primera pasada «con 2 bloqueantes»; tras los
-  arreglos y su re-verificación, **«sin bloqueantes»**; los 4 menores que dejó abiertos, cerrados después (punto 18).
+  arreglos y su re-verificación, **«sin bloqueantes»**; segunda comprobación: reabrió un menor (punto 20); tercera:
+  **«sin bloqueantes y sin menores abiertos»** (N16 y N18, notas posteriores, cerradas y en los sabotajes).
 - **`npm run validate` completo** sobre el commit `27fba1a4` (tras el commit, `taskset -c 0-2`, `--sigue`): **38/38
   gates activos en verde**, 12 inactivos declarados con su motivo, 0 rojos (`evidencia/validate-final.txt`). La suite de
   la plataforma corrió dentro (`prueba:tools`: 34 pruebas). Los rojos que dio en el camino (gobernanza por el código de

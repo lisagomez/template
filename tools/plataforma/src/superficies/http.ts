@@ -1,6 +1,16 @@
 /** Lo mínimo de HTTP que comparten las superficies (sin dependencias): cuerpo, respuestas, cookies, escapes. */
 import type { IncomingMessage, ServerResponse } from 'node:http'
 
+export const esObjeto = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+/**
+ * Un manejador que NUNCA tumba el proceso: cualquier excepción es un 500 (o se cierra la respuesta si ya empezó). En el
+ * laboratorio el IdP, el MCP, el A2A y la web comparten proceso: una petición mala no puede apagar los cuatro (revisor).
+ */
+export function aguanta(fn: (req: IncomingMessage, res: ServerResponse) => Promise<void>): (req: IncomingMessage, res: ServerResponse) => void {
+  return (req, res) => { fn(req, res).catch(() => { if (!res.headersSent) json(res, 500, { error: 'fallo interno' }); else res.end() }) }
+}
+
 export async function cuerpo(req: IncomingMessage, tope = 64 * 1024): Promise<string> {
   let s = ''
   for await (const c of req) { s += c; if (s.length > tope) throw new Error('cuerpo demasiado grande') }

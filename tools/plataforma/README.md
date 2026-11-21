@@ -27,7 +27,8 @@ aplicada solo con la aprobación de su admin y revertida sola si quema su SLO: e
   ranking entre tenants solo por conteos; regla candidata con 3+ tenants verificados.
 - **Operación**: error budget que congela el anillo, mover un tenant de celda, restaurar una celda, salida de
   Cloudflare desde el mismo release, baja con exportación abierta y constancia, matriz de compatibilidad, costo con
-  `null` donde no hay dato.
+  `null` donde no hay dato. Si una celda quedó «congelada sin fecha» (vista del formato anterior), el agente no
+  acepta ningún verde: la plataforma publica primero un estado congelado firmado nuevo y después el verde.
 - **Borde emulado** (`./borde`): el Oráculo en D1 por binding con Miniflare del wrangler pineado.
 
 ### Qué no hace
@@ -67,7 +68,7 @@ AISIA ni reglas; no usa una cuenta de Cloudflare; no declara RPO/RTO de producci
 
 ## Estado
 
-Blueprint con laboratorio completo (0.3.0). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
+Blueprint con laboratorio completo (0.4.1). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
 Propuestas sin firmar en `docs/goals/plataforma-t25-propuestas/`.
 
 ## Cómo está hecho

@@ -19,7 +19,7 @@ import { CONTRATOS } from '../contratos/index.js'
 import type { HerramientaMcp } from '../contrato/tipos.js'
 import { VERSIONES_MCP } from '../runtime/rpc.js'
 import { sinObs, type Obs } from '../obs/traza.js'
-import { cuerpo, json } from './http.js'
+import { aguanta, cuerpo, esObjeto, json } from './http.js'
 
 export interface DestinoTenant { readonly url: string; readonly secreto: string }
 export interface OpcionesMcpRemoto {
@@ -85,7 +85,7 @@ export function servidorMcpRemoto(o: OpcionesMcpRemoto): Server {
     return { ...r, result: { ...(r.result ?? {}), _meta: { presupuesto: { usoPct: Math.round(uso * 1000) / 10, aviso: g.aviso || uso >= 0.8, costeUsd: coste, sinDato: coste === null, estimadoUsd: estimado } } } }
   }
 
-  return createServer(async (req, res) => {
+  return createServer(aguanta(async (req, res) => {
     const url = new URL(req.url ?? '/', o.recurso)
     if (req.method === 'GET' && url.pathname.startsWith('/.well-known/oauth-protected-resource')) return json(res, 200, metadatosRecurso(o))
     if (url.pathname !== new URL(o.recurso).pathname) return json(res, 404, { error: 'no existe' })
@@ -100,6 +100,7 @@ export function servidorMcpRemoto(o: OpcionesMcpRemoto): Server {
     if (!cubeta.pasa(`cred:${c.jti}`, cuotas.porCredencialMin) || !cubeta.pasa(`tenant:${c.tenant}`, cuotas.porTenantMin)) return json(res, 429, rpc(null, { code: -32002, message: 'cuota excedida' }), { 'retry-after': '60' })
     let p: { id?: unknown; method?: unknown; params?: { name?: unknown; arguments?: unknown; protocolVersion?: unknown } }
     try { p = JSON.parse(await cuerpo(req)) } catch { return json(res, 400, rpc(null, { code: -32700, message: 'JSON inválido' })) }
+    if (!esObjeto(p)) return json(res, 400, rpc(null, { code: -32600, message: 'la petición JSON-RPC tiene que ser un objeto' }))
     const d = o.destino(a.tenant)
     if (!d) return json(res, 503, rpc(p.id, { code: -32004, message: 'el tenant no tiene runtime en su celda' }))
     const metodo = String(p.method ?? '')
@@ -119,5 +120,5 @@ export function servidorMcpRemoto(o: OpcionesMcpRemoto): Server {
       }
       json(res, 200, rpc(p.id, { code: -32601, message: `método no soportado: ${metodo}` }))
     }, { padre: String(req.headers['traceparent'] ?? ''), tipo: 2 })
-  })
+  }))
 }

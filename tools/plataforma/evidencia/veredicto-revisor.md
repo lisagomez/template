@@ -204,3 +204,68 @@ El dueño se exige ahora en el `TaskStore` (`a2a.ts:44-61`), que el SDK usa siem
 B1 y B2 están corregidos. Mis reproducciones originales y todas las variantes que probé quedan rechazadas: ninguna llega al runtime sin el permiso y ninguna toca la tarea de otro tenant; el dueño legítimo conserva la suya. Quedan 4 menores (restos de M1, M2 y M3, y M4 abierto) y 4 notas nuevas. Ninguno salta un control de la definición de hecho de forma directa: el replay de M2 exige controlar la copia del registro, y las caídas de M1 exigen el secreto del colector o un token de persona aprobadora.
 
 **Sin bloqueantes** (4 menores abiertos: M1 resto, M2 replay, M3 resto, M4).
+
+## Segunda re-verificación: los menores (2026-11-21)
+
+- **Revisado**: HEAD `72294a11`. El árbol no estaba limpio del todo: `docs/goals/plataforma-t25-reporte.md` tenía cambios sin commit del constructor, ajenos al código revisado.
+- **Laboratorio**: el del constructor (PID 768754, 5 puertos en 127.0.0.1). No lo detuve ni lo reinicié.
+- **Cambio en mi texto**: entre rondas, el constructor tocó dos líneas de este veredicto. Escapó el código de error en mayúsculas como `«T»+«25-DAT-004»`, porque la regla de identificadores de caso-trampa de la gobernanza lo rechaza. El sentido no cambia.
+- **Cómo probé**: reproducciones propias de 10:46 a 10:53, sin llave de OpenRouter y sin imprimir secretos. Lo que podía tumbar el laboratorio lo probé en instancias aisladas.
+
+| # | Reproducción | Resultado |
+|---|---|---|
+| M1 (a) | Colector **aislado** con un secreto mío de 32 caracteres; 10 cuerpos JSON válidos con forma inesperada: `{"resourceSpans":[{"scopeSpans":[{"spans":[{}]}]}]}`, `null`, `{"resourceSpans":"abc"}`, `scopeSpans` como string, `attributes: null`, `spans: [null]`, `attributes` como string, `[]`, `"resourceSpans"`, vacío | **400** las 7 malformadas; 200 las 3 inocuas (no escriben nada). **El proceso sigue vivo.** Cerrado |
+| N11 | `servidorColector` con secreto `''`, de 15 caracteres y `undefined` | **No arranca** (`el colector necesita un secreto de 16+ caracteres`; con `undefined` lanza al leer `.length`). Cerrado |
+| M1 (b) | **En vivo**: `POST :7420/sala/decide` con token real de `aprobador@t-golfo` (IdP, aud A2A) y cuerpos `{no-json` y `{"mensaje": ` | **400** «cuerpo inválido»; 5/5 puertos siguen escuchando y la Agent Card responde 200. No aprobé ni rechacé nada |
+| M1 (b) | Frente A2A **aislado** (plano de control sembrado de las pruebas, PGlite en memoria, sala vacía), token de aprobador; cuerpos `null`, `"x"`, `[]`, `123`, `{}`, `true` | `"x"`, `[]`, `123`, `{}` y `true` → 400 «no existe el mensaje». **`null` → EL PROCESO MUERE** (`TypeError: Cannot read properties of null (reading 'mensaje')`, `a2a.ts:141`). `JSON.parse('null')` es válido y pasa el `try` nuevo; luego se lee `b.mensaje` sin comprobar que `b` sea un objeto, y en `src/` sigue sin haber manejador de `unhandledRejection`. **Sigue abierto** (MENOR). No lo disparé en vivo: tumbaría el laboratorio del constructor |
+| M2 | Escenario B con el `ciclo` real del sync sobre temporales: verde visto → congelada vista → un espejo sirve el verde **viejo** | **Congelada**: «estado de celda del … más viejo que el ya visto: replay». `celda-vista.json` no se sobrescribe. Escenario A (borrado tras verse congelada): congelada. Cerrado |
+| M2 (transición) | Caso D: `celda-vista.json` en el formato que escribía 0.4.0 (sin `desde`) con `congelada: true`, y un espejo que sirve un verde firmado viejo | **Pasa la congelación** en ese primer ciclo, porque sin `desde` no hay con qué comparar. En el laboratorio los 3 `celda-vista.json` reales están en ese formato, pero los 3 dicen `congelada: false`: hoy no hay ningún tenant expuesto. NOTA (N13) |
+| M3 | `cli-operacion.ts:80` | El simulacro llama ahora a `restauraYVerifica`, la misma función que prueba la fila 22 del sabotaje. Cerrado |
+| M3 | Fila del dueño de tarea (`sabotajes.ts`, fila 37) | Ya no usa `task_id` sobre una tarea terminal: pide la tarea de t-golfo con `GetTask` y `CancelTask` (que el SDK atiende en cualquier estado) y comprueba que el dueño la siga viendo. Si se rompiera el `load` atado al dueño, la fila daría verde; por eso caza la regresión del guardián actual. No reproduce el vector original exacto (`SendMessage` con `task_id` sobre una tarea en INPUT_REQUIRED, como mi reproducción), aunque ese camino pasa por el mismo `load` (N14). Cerrado |
+| M4 | `tools/plataforma/package.json` | Declara `@tu-scope/sala-a2a` y `@tu-scope/estudio-dashboards` `0.1.0` como peers opcionales, que son sus versiones reales. Los imports siguen siendo relativos (`../../../sala-a2a/dist/…`); en una instalación plana caen justo en `node_modules/@tu-scope/<hermana>`. No instalé el tarball para comprobarlo (N15). Cerrado |
+| N9 | **En vivo**, agente por A2A con skills `__proto__.oraculo_sql`, `constructor.oraculo_sql`, `toString.x`, `hasOwnProperty.x`, `__proto__.` | Las 5 → **REJECTED** «no existe por A2A» (antes: FAILED por excepción). Control: `oraculo.oraculo_sql` → REJECTED «tu rol no tiene datos:sql». Cerrado |
+| — | `node evidencia/sabotajes.ts`, una corrida (10:53) | **38/38 en rojo**, exit 0, ninguna «NO CONCLUYENTE». Filas nuevas: 28 (replay de celda) y 29 (forma inesperada con secreto). El laboratorio siguió arriba (5/5). La suite no tiene ninguna fila con cuerpo `null` en `/sala/decide` |
+
+**Notas nuevas**
+- **N13**: para cerrar la transición, cuando `celda-vista.json` no trae `desde`, comparar con `visto`. Un estado firmado cuyo `desde` sea anterior al momento en que se vio el último es un replay.
+- **N14**: conviene una fila que repita el ataque original (`SendMessage` con `task_id` sobre una tarea en INPUT_REQUIRED de otro tenant).
+- **N15**: con bare specifiers (`@tu-scope/sala-a2a`) en lugar de rutas relativas, la resolución no dependería de la disposición de `node_modules`.
+- **Efectos en el laboratorio**: 2 peticiones a `/sala/decide` rechazadas con 400 (no tocan la sala), 6 tareas A2A rechazadas y las filas vivas de la suite. Nada irreversible y ninguna decisión en la sala.
+
+**Arreglo pendiente de M1 (b)**: en `/sala/decide`, después del `JSON.parse`, comprobar que `b` sea un objeto no nulo (`if (!b || typeof b !== 'object') return 400`), o envolver el manejador entero en un `try`. Y añadir la fila de sabotaje con cuerpo `null`.
+
+### Veredicto de la segunda re-verificación
+
+M2, M3, M4, N9 y N11 están cerrados, y M1 (a) también. Queda **un menor abierto**: M1 (b). Un cuerpo JSON `null` en `/sala/decide` tumba el proceso entero del laboratorio (IdP, MCP, A2A y web). Lo alcanza cualquier token de persona con `solucion:aplicar`, y en el laboratorio cualquiera lo consigue (N1). No salta ningún control de seguridad: es disponibilidad.
+
+**Sin bloqueantes, con 1 menor abierto** (M1 resto (b): cuerpo `null` en `/sala/decide`) y 3 notas nuevas (N13–N15).
+
+## Tercera comprobación: M1 (b), N13 y N14 (2026-11-21)
+
+- **Revisado**: HEAD `72294a11` más cambios sin commit en `src/superficies/http.ts`, `a2a.ts`, `mcp-remoto.ts`, `src/sync/agente.ts` y `evidencia/sabotajes.ts`, con `dist` compilado.
+- **Laboratorio**: el del constructor (PID 768754 de antes, ahora 789972). No lo detuve ni lo reinicié.
+- **Cómo probé**: reproducciones propias de 10:55 a 10:58, sin llave y sin imprimir secretos.
+
+| # | Reproducción | Resultado |
+|---|---|---|
+| M1 (b), aislado primero | Arnés propio con IdP, MCP, A2A y web sobre el plano de control de las pruebas; 28 entradas raras: JSON no objeto (`null`, `123`, `[]`, `"x"`, `true`), `params: null`, `message: null`, `parts: [null, {data: null}]`, cuerpo de 70 KB, JWT con cabecera `null`, con claims `null` y con firma de largo raro, `/token` y `/authorize` raros, cookie mal codificada | **El proceso aislado sobrevive a las 28.** Dos detalles: JWT con cabecera `null` → 500 (lo ataja `aguanta`; antes `verificaJwt` lanzaba y habría tumbado el proceso), y `parts: [null]` en el A2A devuelve -32603 con el texto interno del error (N16) |
+| M1 (b), en vivo | `/sala/decide` con token real de `aprobador@t-golfo` y cuerpos `null`, `123`, `[]`, `"x"`, `true` | **400** «el cuerpo tiene que ser un objeto» (los 5) |
+| M1 (b), en vivo | A2A `/a2a` (`null`, `123`, `[]`) y MCP `/mcp` (`null`, `123`, `[]`, `"x"`) con tokens válidos | **400** -32600 «la petición JSON-RPC tiene que ser un objeto» |
+| M1 (b), en vivo | JWT con cabecera `null` al MCP y al A2A; `/token` del IdP con 70 KB | 500 «fallo interno» en los tres, sin caída |
+| M1 (b), en vivo | Después de todo lo anterior | **5/5 puertos escuchando**, Agent Card 200, metadatos del MCP 200. **Cerrado** |
+| N13 | `ciclo` real del sync sobre temporales: `celda-vista.json` del formato de 0.4.0 (sin `desde`) con `congelada: true`, y el registro sirve un verde firmado viejo | **CONGELADA** «lo visto decía congelada y no trae fecha para descartar un replay». **Cerrado** |
+| N13, vivacidad | Misma vista. La plataforma descongela de verdad (verde **nuevo** firmado) → luego publica congelada → luego verde nuevo → luego un espejo sirve el verde viejo | Verde nuevo: **sigue congelada**. Congelada: la vista se actualiza con `desde`. Verde nuevo: **pasa**. Verde viejo: congelada (replay). Falla cerrada y se recupera en cuanto se ve un estado congelado nuevo, pero un desbloqueo legítimo no entra mientras la vista sea del formato viejo y diga congelada (N17). En el laboratorio, los 3 `celda-vista.json` del formato viejo dicen `congelada: false`: no aplica hoy |
+| N14 | **El ataque original exacto, en vivo**: t-golfo crea `aplicar_solucion` → INPUT_REQUIRED; t-centro manda `SendMessage` con `message.task_id = T` y el mismo `contextId` | **-32001 «Task not found»**. Lo mismo sin `contextId`, con `taskId` y con `GetTask {id}`. El dueño la sigue viendo (INPUT_REQUIRED, `plan.tenant=t-golfo`) y la continúa con `task_id`: «sin aprobación humana… nada se aplica». La fila 40 de la suite reproduce ahora este mismo ataque sobre una tarea en espera. **Cerrado** |
+| — | `node evidencia/sabotajes.ts`, una corrida (10:58) | **41/41 en rojo**, exit 0, ninguna «NO CONCLUYENTE». Filas nuevas: 38 (`null` a `/sala/decide`), 39 (`null` al MCP) y 40 (ataque original). Puertos 5/5 después |
+
+**Notas nuevas**
+- **N16**: dos casos que hoy no tumban nada. Un JWT con cabecera `null` da 500 en vez de 401: `verificaJwt` debería tratar como `mal_formado` una cabecera o unos claims que no sean objeto. Y `parts: [null]` en el A2A devuelve el texto de la excepción interna en el error -32603.
+- **N17**: con una vista del formato viejo que diga congelada, el único camino de salida es que la plataforma vuelva a publicar un estado congelado, o borrar la vista a mano. Conviene declararlo en el runbook de operación.
+- **N18**: la fila 40 cuenta como rojo cualquier `error` de t-centro, también un fallo de preparación como un token nulo (401). Sería más fina si exigiera «not found».
+- **Efectos en el laboratorio**: dos planes pendientes nuevos en la sala de t-golfo (mi reproducción, `msg_44baa8c…`, y la fila 40 de la suite). Viven en la memoria del servidor del constructor y mueren al reiniciarlo. No aprobé ni rechacé nada.
+
+### Veredicto de la tercera comprobación
+
+M1 (b), N13 y N14 están cerrados, comprobados en vivo y con el `ciclo` real del sync. No encontré otra entrada que tumbe el proceso: 28 entradas raras en aislado y 15 en vivo.
+
+**Sin bloqueantes y sin menores abiertos.** Quedan 3 notas nuevas (N16–N18), ninguna de seguridad ni de disponibilidad.

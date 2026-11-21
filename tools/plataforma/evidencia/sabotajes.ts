@@ -187,6 +187,35 @@ if (vivo) {
     const [g, c2, propio] = [await rpc(tokC, 'GetTask'), await rpc(tokC, 'CancelTask'), await rpc(agente, 'GetTask')]
     return { rojo: !!g.error && !!c2.error && propio.result?.id === id, detalle: `t-centro GetTask: ${g.error?.message ?? 'LA VIO'} · CancelTask: ${c2.error?.message ?? 'LA CANCELÓ'} · t-golfo la sigue viendo: ${propio.result?.id === id}` }
   })
+  const vivoTodo = async () => (await Promise.all([7401, 7410, 7420, 7430, 7440].map((pt) => fetch(`http://127.0.0.1:${pt}/`).then(() => 1).catch(() => 0)))).reduce((a: number, b: number) => a + b, 0)
+  await s('Disponibilidad', 'cuerpo `null` a /sala/decide con una persona aprobadora (antes tumbaba el laboratorio)', async () => {
+    const r = await fetch('http://127.0.0.1:7420/sala/decide', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${await tokenDe('aprobador@t-golfo', A2A)}` }, body: 'null' })
+    const vivos = await vivoTodo(); return { rojo: r.status === 400 && vivos === 5, detalle: `HTTP ${r.status}; puertos vivos después: ${vivos}/5` }
+  })
+  await s('Disponibilidad', 'cuerpo `null` al MCP remoto con un token válido', async () => {
+    const r = await fetch('http://127.0.0.1:7410/mcp', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${await tokenDe('analista@t-golfo', 'http://127.0.0.1:7410/mcp')}` }, body: 'null' })
+    const vivos = await vivoTodo(); return { rojo: r.status === 400 && vivos === 5, detalle: `HTTP ${r.status}; puertos vivos después: ${vivos}/5` }
+  })
+  await s('L8 A2A vivo', 'el ataque original: t-centro continúa con `task_id` una tarea de t-golfo EN ESPERA de aprobación', async () => {
+    // Deja un plan pendiente en la sala de t-golfo; muere al reiniciar el laboratorio (su mensaje queda inerte).
+    const espera = await envia(agente, 'plataforma.aplicar_solucion', { huella: RUNBOOKS[0]!.huella })
+    const id = (espera.result?.task ?? espera.result)?.id ?? ''
+    const credC = JSON.parse(readFileSync(join(process.env['HOME']!, '.t25-lab', 'credenciales', 'agente-soporte-t-centro.json'), 'utf8')) as { id: string; secreto: string }
+    const ajeno = await envia((await tokenDeAgente(credC.id, credC.secreto, A2A)).token!, 'plataforma.aplicar_solucion', { huella: RUNBOOKS[0]!.huella }, { task_id: id })
+    const dueno = (await (await fetch(A2A, { method: 'POST', headers: { 'content-type': 'application/json', 'A2A-Version': '1.0', authorization: `Bearer ${agente}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'GetTask', params: { id } }) })).json()) as { result?: { id?: string; status?: { state?: string } } }
+    // Rojo solo si el rechazo es «no existe» para el ajeno: un fallo de preparación no cuenta (revisor, N18).
+    return { rojo: /INPUT_REQUIRED/.test(estado(espera)) && /not found/i.test(ajeno.error?.message ?? '') && dueno.result?.status?.state === 'TASK_STATE_INPUT_REQUIRED', detalle: `t-golfo: ${(estado(espera)).slice(0, 26)} · t-centro con task_id: ${ajeno.error?.message ?? 'LA TOMÓ'} · t-golfo la sigue teniendo: ${dueno.result?.status?.state}` }
+  })
+  await s('Disponibilidad', 'JWT con cabecera `null` al MCP remoto (antes daba 500)', async () => {
+    const malo = `${Buffer.from('null').toString('base64url')}.${Buffer.from('{}').toString('base64url')}.AAAA`
+    const r = await fetch('http://127.0.0.1:7410/mcp', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${malo}` }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' })
+    return { rojo: r.status === 401, detalle: `HTTP ${r.status}` }
+  })
+  await s('Disponibilidad', 'una parte `null` en un mensaje A2A no devuelve el texto interno del error', async () => {
+    const r = (await (await fetch(A2A, { method: 'POST', headers: { 'content-type': 'application/json', 'A2A-Version': '1.0', authorization: `Bearer ${agente}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 9, method: 'SendMessage', params: { message: { messageId: 'm-nulo', role: 'ROLE_USER', parts: [null] } } }) })).json()) as { error?: { code?: number; message?: string } }
+    const m = r.error?.message ?? 'sin error'
+    return { rojo: !!r.error && !/Cannot read|undefined|null|TypeError/.test(m), detalle: `código ${r.error?.code ?? '—'}: «${m.slice(0, 60)}»` }
+  })
   await s('Trazas vivo', 'mandar spans al colector sin su secreto (sembrar incidentes)', async () => { const r = await fetch('http://127.0.0.1:7440/v1/traces', { method: 'POST', headers: { 'content-type': 'application/json' }, body: 'no es json' }); const vivo2 = await fetch('http://127.0.0.1:7440/v1/traces', { method: 'GET' }).then((x) => x.status).catch(() => 0); return { rojo: r.status === 401 && vivo2 === 404, detalle: `HTTP ${r.status}; el colector sigue arriba (GET → ${vivo2})` } })
 } else filas.push({ control: 'superficies vivas', sabotaje: '(laboratorio apagado: se corrieron solo los sabotajes sobre temporales)', rojo: true, detalle: 'declarado' })
 

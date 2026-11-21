@@ -52,7 +52,12 @@ function partes(token: string): { cabecera: { kid?: string; alg?: string }; clai
   const [h, c, f] = token.split('.')
   if (!h || !c || !f) return null
   try {
-    return { cabecera: JSON.parse(Buffer.from(h, 'base64url').toString()), claims: JSON.parse(Buffer.from(c, 'base64url').toString()), firmado: `${h}.${c}`, firma: Buffer.from(f, 'base64url') }
+    const cabecera: unknown = JSON.parse(Buffer.from(h, 'base64url').toString())
+    const claims: unknown = JSON.parse(Buffer.from(c, 'base64url').toString())
+    // `null`, un número o una lista son JSON válido: un token así es mal formado (401), no un 500 (revisor, N16).
+    const obj = (v: unknown) => typeof v === 'object' && v !== null && !Array.isArray(v)
+    if (!obj(cabecera) || !obj(claims)) return null
+    return { cabecera: cabecera as { kid?: string; alg?: string }, claims: claims as ClaimsT25, firmado: `${h}.${c}`, firma: Buffer.from(f, 'base64url') }
   } catch { return null }
 }
 
