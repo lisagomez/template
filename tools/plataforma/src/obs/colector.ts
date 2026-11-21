@@ -19,6 +19,8 @@ export interface Guardado extends SpanOtlp { readonly servicio: string }
  * colector comparte proceso con el IdP, el MCP y el A2A del laboratorio.
  */
 export function servidorColector(o: { archivo: string; modo?: 'completo' | 'agregado'; secreto: string }): Server & { descartados: () => number } {
+  // Un secreto vacío comparado con una cabecera vacía da «igual»: sin secreto de verdad, el colector no arranca (revisor).
+  if (o.secreto.length < 16) throw new Error('el colector necesita un secreto de 16+ caracteres')
   mkdirSync(dirname(o.archivo), { recursive: true })
   let descartados = 0
   const s = createServer(async (req, res) => {
@@ -28,6 +30,11 @@ export function servidorColector(o: { archivo: string; modo?: 'completo' | 'agre
     let d
     try { d = JSON.parse(await cuerpo(req, 8 * 1024 * 1024)) as { resourceSpans: { resource: { attributes: { key: string; value: { stringValue?: string } }[] }; scopeSpans: { spans: SpanOtlp[] }[] }[] }
     } catch { return json(res, 400, { error: 'cuerpo OTLP inválido' }) }
+    try { escribe(d) } catch { return json(res, 400, { error: 'cuerpo OTLP con forma inesperada' }) }
+    json(res, 200, { partialSuccess: {} })
+  })
+  /** Un JSON válido con forma inesperada tumbaba el proceso (revisor): cualquier fallo de forma es un 400 arriba. */
+  function escribe(d: { resourceSpans?: { resource: { attributes: { key: string; value: { stringValue?: string } }[] }; scopeSpans: { spans: SpanOtlp[] }[] }[] }): void {
     for (const rs of d.resourceSpans ?? []) {
       const servicio = rs.resource.attributes.find((a) => a.key === 'service.name')?.value.stringValue ?? 'desconocido'
       for (const ss of rs.scopeSpans) for (const sp of ss.spans) {
@@ -38,8 +45,7 @@ export function servidorColector(o: { archivo: string; modo?: 'completo' | 'agre
         appendFileSync(o.archivo, `${JSON.stringify(fila)}\n`)
       }
     }
-    json(res, 200, { partialSuccess: {} })
-  })
+  }
   return Object.assign(s, { descartados: () => descartados })
 }
 

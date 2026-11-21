@@ -1,0 +1,12 @@
+ciclo t-golfo: ESPERANDO_APROBACION · release 1.8.0 · instalada 1.7.0 · 37154 ms
+| Contrato plataforma | ✓ cambio ninguno · 0.3.0 → 0.4.0 |
+ciclo t-golfo: APLICADO · release 1.8.0 · instalada 1.8.0 · 3406 ms
+SLO tras aplicar: 24 solicitudes · error 0.0 % · p95 25 ms · memoria 516 MB en 5 procesos (presupuesto 1536 MB) → dentro del SLO
+ciclo t-centro: ESPERANDO_APROBACION · release 1.8.0 · instalada 1.7.0 · 24620 ms
+| Contrato plataforma | ✓ cambio ninguno · 0.3.0 → 0.4.0 |
+ciclo t-centro: APLICADO · release 1.8.0 · instalada 1.8.0 · 3439 ms
+SLO tras aplicar: 24 solicitudes · error 0.0 % · p95 30 ms · memoria 510 MB en 5 procesos (presupuesto 1536 MB) → dentro del SLO
+ciclo t-norte: ESPERANDO_APROBACION · release 1.8.0 · instalada 1.7.0 · 29942 ms
+| Contrato plataforma | ✓ cambio ninguno · 0.3.0 → 0.4.0 |
+ciclo t-norte: APLICADO · release 1.8.0 · instalada 1.8.0 · 4182 ms
+SLO tras aplicar: 24 solicitudes · error 0.0 % · p95 38 ms · memoria 514 MB en 5 procesos (presupuesto 1536 MB) → dentro del SLO

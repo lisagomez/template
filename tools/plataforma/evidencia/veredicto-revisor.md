@@ -117,3 +117,87 @@ Los runtimes vivos corren desde `ranuras/1.7.0/…`, y lo que emiten es `T25-DAT
 Los gates del constructor se re-ejecutan en verde: suite 34/34, sabotajes 29/29, F2 16/16 y contratos iguales. Mis comprobaciones independientes confirman cinco cosas: el loopback, la fuga 0 por el MCP y la web, que un agente no aprueba, que las trazas no llevan contenido de negocio, que no hay secretos versionados y que la verificación de firmas rechaza cualquier byte alterado. Pero el frente A2A tiene dos caminos que se saltan controles que la definición de hecho y las restricciones dan por cerrados: el RBAC y la aprobación humana de lo irreversible (B1), y el aislamiento entre tenants de las tareas y de su aprobación (B2). Ninguno lo cubre la suite de sabotajes.
 
 **Con 2 bloqueantes** (B1, B2), 5 menores y 8 notas.
+
+## Re-verificación tras los arreglos (2026-11-21)
+
+- **Revisado**: HEAD `73768876` («plataforma 0.4.0: arreglos del revisor fresco») más cambios sin commit.
+  - Me dijeron que solo había uno, en `src/laboratorio/cli-f3.ts`; en el árbol hay además evidencias del constructor sin commit (`f2-mcp-remoto.md`, `f3-a2a-grafo.txt`, `sabotajes.md`, `pool-1.8.0.txt`) y su reporte. Ninguno cambia el código que reviso.
+  - El commit de arreglos incluyó este veredicto tal cual lo escribí: 119 líneas, misma conclusión.
+- **Laboratorio**: el del constructor (PID 525007, puertos 7401/7410/7420/7430/7440 en 127.0.0.1). No lo detuve, no lo reinicié y no toqué procesos ajenos.
+- **Versiones**: t-golfo, t-centro y t-norte en 1.8.0; t-occidente en 1.1.0 (LTS).
+- **Sondas**: horario 09:08–09:10; mismas reglas que antes (sin llave de OpenRouter y sin imprimir secretos).
+
+### B1 (permiso por A2A): **corregido**
+
+El ejecutor (`a2a.ts:95-102`) resuelve ahora la herramienta del contrato. Rechaza si la skill no existe por A2A, si falta el permiso o si una herramienta destructiva no la pide una persona. El único `fetch` al `/mcp` del runtime está detrás de ese chequeo. El otro camino al runtime, `aplicaSolucion`, exige una aprobación humana y que `plan.tenant` sea el tenant del token.
+
+| Reproducción (laboratorio vivo) | Antes | Ahora |
+|---|---|---|
+| agente (`datos:leer`, `cambio:proponer`) → `oraculo.oraculo_sql` | COMPLETED con filas | **REJECTED** «tu rol no tiene datos:sql» |
+| `auditor@t-golfo` → `oraculo.oraculo_sql` | COMPLETED con filas | **REJECTED** «tu rol no tiene datos:sql» |
+| agente → `oraculo.oraculo_confirmar_freno` | llegaba a la herramienta | **REJECTED** «tu rol no tiene cambio:confirmar» |
+| agente → `plataforma.agente_tablero` | llegaba al runtime | **REJECTED** «no existe por A2A» (ahora `superficies: ['mcp']`) |
+| persona `analista` (SÍ tiene `tablero:editar`) → `plataforma.agente_tablero` | — | **REJECTED** «no existe por A2A»: no hay otra vía al LLM sin la guardia de presupuesto |
+| agente → `oraculo.oraculo_sincronizar_cloudflare` | — | **REJECTED** «tu rol no tiene datos:sacar» |
+| 10 variantes del nombre (`estudio.oraculo_sql`, `plataforma.oraculo_sql`, `oraculo..oraculo_sql`, `.oraculo_sql`, `oraculo_sql`, con espacio al final, con mayúscula, `oraculo.oraculo_sql.x`, `__proto__.…`, `constructor.…`) | — | 8 REJECTED. `__proto__` y `constructor` acaban en FAILED «Cannot read properties of undefined (reading 'find')» antes de llegar al runtime (ver N9) |
+| dos partes `data` (la permitida primero, la prohibida después) | — | solo corre la primera (`oraculo_preguntar`) |
+| control: agente → `oraculo_radiografia` (`datos:leer`) | — | COMPLETED, como debe |
+| control: `aprobador@t-golfo` (persona, `cambio:confirmar`) → `oraculo_confirmar_freno` con id inexistente | — | llega a la herramienta («No existe la propuesta»): es una persona con el permiso, como en el MCP |
+
+### B2 (dueño de la tarea A2A): **corregido**
+
+El dueño se exige ahora en el `TaskStore` (`a2a.ts:44-61`), que el SDK usa siempre: `load` solo devuelve la tarea al tenant del token y `save` nunca cambia de dueño. Además, `aplicar_solucion` exige `plan.tenant === c.tenant`. La reproducción usa, como la original, una tarea **en INPUT_REQUIRED** (`aplicar_solucion` de t-golfo, plan `d3c66bb57afc`), no una terminal.
+
+| t-centro intenta… | Resultado |
+|---|---|
+| `SendMessage` con `message.task_id` / `message.taskId` / ambos sin `contextId` / con `params.tenant: 't-golfo'` | **-32001 «Task not found»** (igual que una tarea inexistente) |
+| `SendMessage` con `params.id`/`params.taskId`/`params.task_id` (sin `message.taskId`) | el SDK los ignora y crea una tarea **nueva y propia** de t-centro (su propio plan); no toca la de t-golfo |
+| `SendMessage` con `referenceTaskIds`/`reference_task_ids = [T]` | completa su propia tarea; `load` no le da la referencia ajena |
+| `GetTask {id}`, `GetTask {id, tenant: 't-golfo'}`, `CancelTask {id}` | **-32001 «Task not found»** |
+| `GetTask`/`CancelTask` con `taskId`, `task_id` o `name` | -32602 «Task ID is required» (el SDK solo lee `id`) |
+| `SubscribeToTask {id}` | HTTP 200, cuerpo sin tarea |
+| `Get`/`Create`/`ListTaskPushNotificationConfig(s)` con `taskId`/`task_id` | -32003 «Push Notification is not supported» |
+| `ListTasks` | -32601 «método no disponible» |
+
+**El dueño legítimo** la sigue viendo después de todos los intentos. `GetTask` devuelve INPUT_REQUIRED con el artefacto `plan` (`tenant=t-golfo`). Puede continuarla con `taskId` y con `task_id`: responde «sin aprobación humana para el plan d3c66bb57afc: nada se aplica», así que su plan pendiente sigue intacto tras el `CancelTask` ajeno.
+
+### Menores
+
+- **M1 (colector y caídas): corregido en lo que reporté, con dos restos (MENOR).**
+  - Comprobado en vivo: sin secreto, con cualquiera de 48 caracteres o con cabecera vacía → **401**; cuerpo inválido sin secreto → 401, y el colector sigue arriba (GET → 404).
+  - En una instancia aislada con secreto: cuerpo inválido → **400** y el proceso sigue vivo.
+  - Resto (a): con el secreto, un JSON **válido con forma inesperada** (`{"resourceSpans":[{"scopeSpans":[{"spans":[{}]}]}]}`) todavía tumba el proceso (`TypeError … colector.js:36`). Lo comprobé en una instancia aislada, no en el laboratorio. Lo alcanza un emisor con el secreto, como cualquier runtime.
+  - Resto (b): `/sala/decide` (`a2a.ts:139`) sigue con `JSON.parse` sin `try` y sin manejador global de `unhandledRejection`. Una persona con `solucion:aplicar` que mande un cuerpo inválido tumba el proceso del laboratorio. No lo disparé, porque el laboratorio es del constructor.
+- **M2 (congelación): corregido el borrado; queda abierto el replay (MENOR).** Lo probé con el `ciclo` real del sync sobre temporales, vetando la versión del canal para que un ciclo que pasa la congelación se detenga antes del preflight.
+  - (A) Estado congelado visto y luego **borrado** (estado y firma) → `anillo_congelado`. Está arreglado.
+  - (B) **Replay**: la plataforma publica «en verde» y el tenant lo ve; luego publica «congelada» y el tenant la ve congelada; un espejo vuelve a servir el estado firmado **viejo** «en verde», que aún no caduca porque vale 30 días. Resultado: **pasa la congelación**, y `celda-vista.json` queda sobrescrito con `"congelada": false`. Es el mismo atacante de mi hallazgo original: quien controla la copia del registro. `estadoCelda` no compara el campo `desde` con el último visto. Arreglo: guardar `desde` en `celda-vista.json` y tratar como congelado cualquier estado más viejo que el visto.
+  - (C) Primer contacto sin estado → pasa. Es el límite TOFU (N10).
+- **M3 (oráculo de los sabotajes): corregido en parte (MENOR).**
+  - Una excepción cuenta ahora como «NO CONCLUYENTE» y como fallo (`sabotajes.ts:40-41`). En la corrida no apareció ninguna.
+  - La fila 22 ya restaura de verdad un `.tgz` y compara huellas. Pero lo hace con `restauraYVerifica`, que **solo usa el sabotaje**: el simulacro real (`cli-operacion.ts:79-80`) restaura y compara con su propio código en línea. El sabotaje prueba una función gemela, no la del simulacro.
+  - La fila 35 (`task_id`) usa una tarea **COMPLETED**, y el SDK rechaza por sí solo los mensajes a tareas terminales («is in a terminal state», `dist/server/index.js:2789`). Con el bug original también habría dado rojo; solo el texto del detalle («Task not found» frente a «terminal state») distingue. La fila debería usar una tarea en INPUT_REQUIRED, como mi reproducción.
+- **M4 (dependencia no declarada): sigue abierto (MENOR).** `package.json` solo cambió la versión (0.3.0 → 0.4.0) y no declara `@tu-scope/sala-a2a`; `superficies` la sigue importando por `../../../sala-a2a`.
+- **M5 (runtime vivo distinto de HEAD): resuelto para la pool.** t-golfo, t-centro y t-norte corren 1.8.0, y el error vivo de mis sondas sale `t25-dat-004` (09:08:01). t-occidente sigue en 1.1.0 por diseño (LTS).
+
+### `node evidencia/sabotajes.ts` (una corrida, 09:09)
+
+**36/36 sabotajes en rojo**, exit 0, ninguna fila «NO CONCLUYENTE». Las filas nuevas 31-36 son el A2A con permiso, el `task_id`, el colector sin secreto, la desaparición del estado de celda y la restauración. Las vivas las verifiqué aparte con mis propias reproducciones (arriba). El laboratorio siguió arriba (5 listeners del PID 525007).
+
+### Notas nuevas
+
+- **N9**: `herramientaDe` hace `CONTRATOS[producto]?.herramientas.find(…)`: con `__proto__` o `constructor`, el objeto existe pero no tiene `herramientas`, y lanza. Falla cerrada (no llega al runtime), pero conviene usar `Object.hasOwn(CONTRATOS, producto)`.
+- **N10**: la congelación por desaparición es TOFU. Un tenant que nunca vio el estado de su celda no se protege.
+- **N11**: `servidorColector({ secreto: '' })` acepta peticiones sin secreto (comparar dos buffers vacíos da verdadero). Hoy el único llamador le pasa uno aleatorio de 48 hex, pero el runtime usa `T25_COLECTOR_SECRETO ?? ''` en el emisor, y el mismo patrón en el colector abriría la puerta. El colector debería exigir un mínimo de largo, como el HTTP interno del runtime (≥ 16).
+- **N12, efectos de esta re-verificación en el laboratorio vivo:**
+  - Dos planes **pendientes en la memoria del servidor del constructor**:
+    - t-golfo, mensaje `msg_6e918edf-4c6`, tarea `50f1ab4b…`;
+    - t-centro, mensaje `msg_7d0e62e4-8ba`, creado al ignorar el SDK `params.id`.
+  - Si una persona los aprueba en la sala, se aplicaría `reconstruye_indice` en el runtime de cada tenant. El constructor puede rechazarlos o reiniciar el laboratorio, y con eso desaparecen.
+  - Además: entradas de bitácora en t-golfo y t-centro, y un incidente nuevo en el grafo por el `confirmar_freno` del aprobador con id inexistente.
+  - Nada irreversible ejecutado y ninguna decisión tomada en la sala.
+
+### Veredicto de la re-verificación
+
+B1 y B2 están corregidos. Mis reproducciones originales y todas las variantes que probé quedan rechazadas: ninguna llega al runtime sin el permiso y ninguna toca la tarea de otro tenant; el dueño legítimo conserva la suya. Quedan 4 menores (restos de M1, M2 y M3, y M4 abierto) y 4 notas nuevas. Ninguno salta un control de la definición de hecho de forma directa: el replay de M2 exige controlar la copia del registro, y las caídas de M1 exigen el secreto del colector o un token de persona aprobadora.
+
+**Sin bloqueantes** (4 menores abiertos: M1 resto, M2 replay, M3 resto, M4).

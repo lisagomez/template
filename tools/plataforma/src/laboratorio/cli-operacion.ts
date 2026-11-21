@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { basePglite, migra } from '../base/pglite.js'
-import { costoPorTenant, errorBudget, huellaArbol, matrizCompat, mueveTenant, bytesDe } from '../operacion/operacion.js'
+import { costoPorTenant, errorBudget, huellaArbol, matrizCompat, mueveTenant, bytesDe, restauraYVerifica } from '../operacion/operacion.js'
 import { DORADAS, evaluaDoradas, type DoradasTenant } from '../semantica/doradas.js'
 import { abrePuerto } from '../semantica/capa.js'
 import { enRanura, leeActual, rutas } from '../sync/ranuras.js'
@@ -76,8 +76,9 @@ const msRespaldo = Math.round(performance.now() - tR)
 const despuesDelRespaldo = new Date()
 for (const t of celda1) rmSync(dirDe(t), { recursive: true, force: true }) // la falla: se pierde el disco de la celda
 const tF = performance.now()
-execFileSync('tar', ['-xzf', respaldo, '-C', '/'])
-const restaurado = celda1.map((t) => huellaArbol(dirDe(t)).sha256 === huellas[t])
+// La MISMA función que prueba el sabotaje de la L13: restaurar y comparar con la huella registrada al respaldar.
+const rv = restauraYVerifica(respaldo, '/', Object.fromEntries(celda1.map((t) => [dirDe(t).slice(1), huellas[t]!])))
+const restaurado = celda1.map((t) => !rv.distintas.includes(dirDe(t).slice(1)))
 const dor = await Promise.all(celda1.map((t) => doradasDe(t)))
 const rto = Math.round(performance.now() - tF)
 di(`- respaldo ${(bytesDe(join(DIR_LAB, 'respaldos')) / 1e6).toFixed(0)} MB en ${msRespaldo} ms · disco de la celda borrado · restaurado en ${rto} ms (incluye verificar doradas)`)

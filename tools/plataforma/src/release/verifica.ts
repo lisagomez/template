@@ -17,14 +17,14 @@ export const NS_CANAL = 't25-canal'
 export const NS_CELDA = NS_CANAL
 
 /** El estado firmado de la celda. Sin archivo: no congelada. Con archivo mal firmado o caducado: se trata como congelada. */
-export async function estadoCelda(f: Fuente, celda: string, ancla: readonly Firmante[], ahora = new Date()): Promise<{ congelada: boolean; motivo: string }> {
+export async function estadoCelda(f: Fuente, celda: string, ancla: readonly Firmante[], ahora = new Date()): Promise<{ congelada: boolean; motivo: string; desde?: string }> {
   const [b, sig] = await Promise.all([f.lee(`celdas/${celda}.json`), f.lee(`celdas/${celda}.json.sig`)])
   if (!b) return { congelada: false, motivo: 'sin estado publicado' }
   const v = sig ? verificaSshsig(b, sig.toString(), ancla, NS_CELDA) : { ok: false as const, motivo: 'sin firma' }
   if (!v.ok) return { congelada: true, motivo: `estado de celda sin firma válida (${v.motivo}): ante la duda, congelada` }
   const e = esquemaCelda.safeParse(JSON.parse(b.toString()))
   if (!e.success || new Date(e.data.expira).getTime() <= ahora.getTime()) return { congelada: true, motivo: 'estado de celda fuera de esquema o caducado: ante la duda, congelada' }
-  return { congelada: e.data.congelada, motivo: e.data.motivo }
+  return { congelada: e.data.congelada, motivo: e.data.motivo, desde: e.data.desde }
 }
 
 /** Cómo lee el tenant el registro: de un directorio (laboratorio) o por HTTP a través de la única salida. */

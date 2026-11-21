@@ -62,7 +62,8 @@ class Tareas implements TaskStore {
 /** La herramienta del contrato detrás de una skill `producto.nombre`, o null. */
 function herramientaDe(skill: string): HerramientaContrato | null {
   const [producto, ...resto] = skill.split('.')
-  return CONTRATOS[producto ?? '']?.herramientas.find((h) => h.nombre === resto.join('.')) ?? null
+  if (!producto || !Object.hasOwn(CONTRATOS, producto)) return null // `__proto__`, `constructor`… no son productos (revisor)
+  return CONTRATOS[producto]!.herramientas.find((h) => h.nombre === resto.join('.')) ?? null
 }
 
 const ESTADO = { input_required: TaskState.TASK_STATE_INPUT_REQUIRED, completed: TaskState.TASK_STATE_COMPLETED, rejected: TaskState.TASK_STATE_REJECTED, failed: TaskState.TASK_STATE_FAILED } as const
@@ -136,7 +137,8 @@ export function servidorA2A(o: OpcionesA2A): Server {
     if (url.pathname === '/sala/decide' && req.method === 'POST') {
       // Solo una PERSONA con solucion:aplicar decide; un agente nunca (la sala lo rechaza igual: doble candado).
       if (c.tipo !== 'persona' || !a.permisos.has('solucion:aplicar')) return json(res, 403, { error: 'solo una persona con solucion:aplicar decide en la sala' })
-      const b = JSON.parse(await cuerpo(req)) as { mensaje?: string; accion?: 'aprobar' | 'rechazar' }
+      let b: { mensaje?: string; accion?: 'aprobar' | 'rechazar' }
+      try { b = JSON.parse(await cuerpo(req)) as typeof b } catch { return json(res, 400, { error: 'cuerpo inválido' }) }
       const r = decide(o.sala, { sub: c.sub, tenant: c.tenant }, String(b.mensaje ?? ''), b.accion === 'rechazar' ? 'rechazar' : 'aprobar')
       if (r.ok) await registra(o.base, c, `sala:${b.accion}`, { mensaje: b.mensaje })
       return json(res, r.ok ? 200 : 400, r)

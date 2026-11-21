@@ -27,7 +27,7 @@ const rel = JSON.parse(readFileSync(enRanura(ranura).release, 'utf8')) as Releas
 const dirTableros = rutas(dirTenant).tableros
 const tableros = existsSync(dirTableros) ? Object.fromEntries(readdirSync(dirTableros).filter((a) => a.endsWith('.json')).map((a) => [a.slice(0, -5), JSON.parse(readFileSync(join(dirTableros, a), 'utf8'))])) : {}
 const tenantId = dirTenant.replace(/\/$/, '').split('/').pop() ?? ''
-const obs = trazador({ servicio: 't25-runtime', colector: process.env['T25_COLECTOR'] ?? null, secreto: process.env['T25_COLECTOR_SECRETO'] ?? '', recurso: { 't25.tenant': arg('tenant')!.split('/').pop() ?? '', 't25.release': rel.version } })
+const obs = trazador({ servicio: 't25-runtime', colector: process.env['T25_COLECTOR'] && process.env['T25_COLECTOR_SECRETO'] ? process.env['T25_COLECTOR'] : null, secreto: process.env['T25_COLECTOR_SECRETO'] ?? '', recurso: { 't25.tenant': arg('tenant')!.split('/').pop() ?? '', 't25.release': rel.version } })
 const rt = await abreRuntime(ranura, { obs, datos: arg('datos') ?? rutas(dirTenant).datos, procesos: Number(arg('procesos') ?? rel.runtime.metricflow.procesos), tableros, corte: '2026-09' })
 const info = { nombre: `t25-tenant`, version: rel.version }
 

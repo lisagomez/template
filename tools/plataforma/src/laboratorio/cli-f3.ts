@@ -15,7 +15,7 @@ import { CONTRATOS } from '../contratos/index.js'
 import { leeActual, enRanura, rutas } from '../sync/ranuras.js'
 import { mcp, tokenDe, tokenDeAgente } from './cliente.js'
 import { RECURSO_A2A, RECURSO_MCP } from './servidor.js'
-import { DIR_LAB, DIR_TOOLS } from './tenants.js'
+import { dirDe, DIR_LAB, DIR_TOOLS } from './tenants.js'
 
 type Tarea = { id: string; status: { state: string; message?: { parts: { text?: string }[] } }; artifacts?: { name: string; parts: { data: Record<string, unknown> }[] }[] }
 const a2a = async (token: string | null, metodo: string, params: object) => {
@@ -43,7 +43,7 @@ di(`A2A sin credencial: HTTP ${sin.estado}`)
 
 const tareas: Record<string, string> = {}
 for (const t of ['t-golfo', 't-centro', 't-norte']) {
-  const dir = join(DIR_LAB, 'tenants', t)
+  const dir = dirDe(t) // donde vive HOY (t-norte se movió a pool-1)
   const db = new DatabaseSync(enRanura(rutas(dir).ranura(leeActual(dir)!.version)).oraculoDb)
   db.exec('drop table if exists indice_busqueda'); db.close()
   const cred = JSON.parse(readFileSync(join(DIR_LAB, 'credenciales', `agente-soporte-${t}.json`), 'utf8')) as { id: string; secreto: string }

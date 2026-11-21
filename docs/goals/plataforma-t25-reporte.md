@@ -20,7 +20,8 @@
 | A2A + sala + grafo de soluciones + runbooks | `src/superficies/a2a*.ts`, `src/grafo` | `f3-a2a-grafo.txt` |
 | Borde emulado (D1 por binding) | `borde/`, `src/borde` | `borde-8-6.md` |
 | Operación §9 | `src/operacion`, `cli-operacion.ts`, `cli-baja-y-salida.ts` | `operacion-9.md`, `operacion-9-salida-y-baja.md`, `f9-anillo-congelado.txt` |
-| Sabotajes | `evidencia/sabotajes.ts` | `sabotajes.md` (29/29 en rojo) |
+| Sabotajes | `evidencia/sabotajes.ts` | `sabotajes.md` (38/38 en rojo, con los que reproducen al revisor) |
+| Veredicto del revisor fresco | `evidencia/veredicto-revisor.md` | su archivo (no lo escribe el constructor) |
 
 ## Decisiones (qué elegí y por qué)
 
@@ -81,6 +82,30 @@
     sobre una base que no era la suya, con un diff que habría REVERTIDO trabajo ajeno. Se vio en el log antes de seguir:
     se recompuso sobre `880a0ad` y se rebasó sobre el `origin/main` actual (solo chocó el inventario, resuelto).
 
+### Lo que encontró el revisor fresco (y mis sabotajes no cubrían)
+
+15. **BLOQUEANTE · A2A sin chequeo de permiso**: el runtime confía en la superficie y el frente A2A no comprobaba el
+    permiso de la herramienta: un agente y un auditor ejecutaban `oraculo_sql`, `oraculo_confirmar_freno` era alcanzable
+    y `agente_tablero` llegaba sin la guardia de presupuesto. → el frente comprueba permiso, superficie y efecto (una
+    destructiva no la llama un agente); `agente_tablero` solo por MCP. Plataforma 0.4.0, release 1.8.0.
+16. **BLOQUEANTE · tareas A2A entre tenants**: el dueño se miraba solo en `params.message.taskId`; con `task_id` un
+    tenant tomaba (y le quitaba) la tarea de otro. → el dueño se exige en el almacén de tareas del SDK, por donde pasa
+    cualquier forma de nombrarla; el plan pendiente también se ata al tenant.
+17. Menores: colector sin secreto (sembraba incidentes y un JSON inválido tumbaba el proceso) → secreto + 400; la
+    congelación fallaba abierta si se borraba el estado → cerrada si ya se vio; la suite contaba una excepción como rojo
+    y una fila era tautológica → «no concluyente» y restauración real; dependencia del monorepo sin declarar → en el README.
+18. Re-verificación del revisor (sobre 1.8.0): **B1 y B2 corregidos, sin bloqueantes**, con 4 menores abiertos que también
+    se cerraron: un JSON válido de forma inesperada tumbaba el colector y un cuerpo inválido `/sala/decide` → 400; un
+    espejo que repite el estado «en verde» VIEJO descongelaba la celda → el tenant recuerda el `desde` y un estado más
+    viejo es replay (congelada); el simulacro de restauración usa la misma función que su sabotaje; la fila del dueño usa
+    `GetTask`/`CancelTask`; las herramientas hermanas, declaradas como peers opcionales; `Object.hasOwn` al resolver una
+    skill; un colector con secreto vacío no arranca. Los planes pendientes que dejaron sus sondas murieron al reiniciar el
+    laboratorio (sus mensajes en la sala quedan inertes). Los arreglos del colector y del runtime viajan en el próximo
+    release: los publicados no se rehacen.
+
+La lección que generaliza: **un sabotaje solo prueba el camino que alguien imaginó**. Mis 29 sabotajes pasaban y el
+revisor entró por dos puertas que nadie había sembrado. Por eso el revisor fresco va DESPUÉS de la suite, no en su lugar.
+
 ## Cómo podría estar mal o incompleto (cada una, resuelta o declarada)
 
 | # | Riesgo | Estado |
@@ -106,7 +131,11 @@ medido (0 sin dato). Tope del goal: 10 USD.
 
 ## Validación y veredicto
 
-(se completa con el último `npm run validate` y el veredicto del revisor fresco)
+- **Revisor fresco** (`evidencia/veredicto-revisor.md`, escrito por él): primera pasada «con 2 bloqueantes»; tras los
+  arreglos y su re-verificación, **«sin bloqueantes»**; los 4 menores que dejó abiertos, cerrados después (punto 18).
+- **`npm run validate` completo** (perfil `validate`, 38 gates activos y 12 inactivos declarados, `taskset -c 0-2`, tras
+  el commit): su resultado está pegado en la conversación del goal; los rojos que dio en el camino (gobernanza por el
+  código de error, README, auditoría de secretos) están en los hallazgos 11–13.
 
 ## Post-mortem al grafo
 
@@ -116,6 +145,7 @@ medido (0 sin dato). Tope del goal: 10 USD.
 | Contract saltado sin anotar | lazo L5 | regla en `planMigraciones` + regresión |
 | Dos runtimes por tenant | arista `sync → pool` | guarda en el orquestador |
 | Tarea A2A sin dueño legible | lazo L11 | negar por defecto + sabotaje vivo |
+| A2A sin permiso; `task_id` (revisor) | nodo `a2a`, lazos L8 y L11 | permiso, superficie y efecto en el frente; dueño en el almacén; 7 sabotajes vivos nuevos |
 | Procedencia / inmutabilidad | nodo `release`, lazo L3 | dos rechazos en el constructor + prueba |
 | Telemetría de Miniflare encendida | nodo `borde` | apagada en el adaptador + nota en el CDC 4 |
 | `reset --soft` sobre un `origin/main` que se movió | proceso del ejecutor (fuera del grafo del producto) | antes de aplanar o rebasar, comparar la base del commit con `git merge-base`, nunca suponer que `origin/main` sigue donde estaba |

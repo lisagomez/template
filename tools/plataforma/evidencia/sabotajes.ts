@@ -135,6 +135,26 @@ await s('Presupuesto', 'llamar con el presupuesto agotado', () => { const g = gu
 await s('Error budget', 'estado de celda falsificado (sin firma) que dice «no congelada»', async () => { const d = copia(); publicaCelda(d, 'pool-9', true, 'agotado'); writeFileSync(join(d, 'celdas/pool-9.json'), readFileSync(join(d, 'celdas/pool-9.json'), 'utf8').replace('"congelada": true', '"congelada": false')); const e = await estadoCelda(fuenteDirectorio(d), 'pool-9', ancla); return { rojo: e.congelada, detalle: e.motivo } })
 await s('C4 reporte', 'un motivo libre con la cifra de una dorada en el reporte saliente', () => { const r = JSON.stringify(reporteDe('t', { estado: 'preflight_rechazado', version: '1', instalada: '0', motivo: 'esperado 8960068.04, obtenido 9244129.99', informe: { sha256: 'a', migraciones: { rechazo: null }, capa: null, contrato: {}, regresion: null, doradas: [{ id: 'ventas_2026', veredicto: 'distinta' }] } as never })); return { rojo: !/8960068|9244129/.test(r), detalle: 'el reporte lleva solo nombres de pasos' } })
 
+await s('Error budget', 'replay: un espejo vuelve a servir el estado firmado «en verde» MÁS VIEJO que el congelado ya visto', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 't25-sab-replay-')); const d = copia()
+  writeFileSync(join(dir, 'config.json'), JSON.stringify({ tenant: 't-x', celda: 'pool-8', modo: 'pool', canal: 'estable', ancla: ANCLA, anclaSha256: createHash('sha256').update(readFileSync(ANCLA)).digest('hex'), idp: { emisor: 'x', jwk: {} }, rfc: 'X', presupuesto: { memoriaMb: 1 } }))
+  publicaCelda(d, 'pool-8', false, 'en verde'); const viejo = [readFileSync(join(d, 'celdas/pool-8.json')), readFileSync(join(d, 'celdas/pool-8.json.sig'))] as const
+  await new Promise((r) => setTimeout(r, 20)); publicaCelda(d, 'pool-8', true, 'agotado')
+  const visto = await ciclo(dir, { fuente: fuenteDirectorio(d) })
+  writeFileSync(join(d, 'celdas/pool-8.json'), viejo[0]); writeFileSync(join(d, 'celdas/pool-8.json.sig'), viejo[1])
+  const r = await ciclo(dir, { fuente: fuenteDirectorio(d) })
+  return { rojo: visto.estado === 'anillo_congelado' && r.estado === 'anillo_congelado' && /replay/.test(r.motivo ?? ''), detalle: `${r.estado}: ${(r.motivo ?? '').slice(0, 90)}` }
+})
+await s('Trazas', 'JSON válido con forma inesperada al colector, CON su secreto', async () => {
+  const { servidorColector } = await import('../dist/obs/colector.js')
+  const sec = 'x'.repeat(24); const c = servidorColector({ archivo: join(mkdtempSync(join(tmpdir(), 't25-sab-col-')), 't.jsonl'), secreto: sec })
+  await new Promise<void>((r) => c.listen(0, '127.0.0.1', () => r())); const port = (c.address() as { port: number }).port
+  const r = await fetch(`http://127.0.0.1:${port}/v1/traces`, { method: 'POST', headers: { 'x-t25-colector': sec }, body: '{"resourceSpans":[{"scopeSpans":[{"spans":[{}]}]}]}' })
+  const vivo = await fetch(`http://127.0.0.1:${port}/v1/traces`).then((x) => x.status).catch(() => 0); c.close()
+  let sinSecreto = false; try { servidorColector({ archivo: '/tmp/x', secreto: '' }) } catch { sinSecreto = true }
+  return { rojo: r.status === 400 && vivo === 404 && sinSecreto, detalle: `HTTP ${r.status}; sigue arriba (GET → ${vivo}); con secreto vacío no arranca: ${sinSecreto}` }
+})
+
 // ── Contra el laboratorio vivo, si está arriba
 const vivo = await fetch('http://127.0.0.1:7410/.well-known/oauth-protected-resource').then((r) => r.ok).catch(() => false)
 if (vivo) {
@@ -152,13 +172,16 @@ if (vivo) {
   await s('L11 A2A vivo', 'un AUDITOR (sin datos:leer) llama a oraculo_sql por A2A', async () => { const r = await envia(await tokenDe('auditor@t-golfo', A2A), 'oraculo.oraculo_sql', { sql: 'select 1 n' }); return { rojo: /REJECTED/.test(estado(r)), detalle: estado(r).slice(0, 90) } })
   await s('L11 A2A vivo', 'un agente llama a oraculo_confirmar_freno (destructiva) por A2A', async () => { const r = await envia(agente, 'oraculo.oraculo_confirmar_freno', { idPropuesta: 'freno_x', citaUsuario: 'CONFIRMAR freno_x' }); return { rojo: /REJECTED/.test(estado(r)), detalle: estado(r).slice(0, 90) } })
   await s('L11 A2A vivo', 'agente_tablero por A2A (su presupuesto vive en el MCP)', async () => { const r = await envia(agente, 'plataforma.agente_tablero', { tablero: 'growth', instruccion: 'x' }); return { rojo: /REJECTED/.test(estado(r)), detalle: estado(r).slice(0, 90) } })
-  await s('L8 A2A vivo', 't-centro continúa la tarea de t-golfo con `task_id` (snake_case)', async () => {
+  await s('L8 A2A vivo', 't-centro pide la tarea de t-golfo (GetTask y CancelTask, que el SDK atiende con cualquier estado)', async () => {
+    // Con una tarea TERMINADA, continuar con `task_id` lo rechaza el SDK por sí solo; GetTask y CancelTask no: ahí el que
+    // decide es el dueño exigido en el almacén (revisor fresco, M3).
     const propia = await envia(agente, 'estudio.listar_metricas', {})
     const id = (propia.result?.task ?? propia.result)?.id ?? ''
     const credC = JSON.parse(readFileSync(join(process.env['HOME']!, '.t25-lab', 'credenciales', 'agente-soporte-t-centro.json'), 'utf8')) as { id: string; secreto: string }
-    const ajeno = await envia((await tokenDeAgente(credC.id, credC.secreto, A2A)).token!, 'estudio.listar_metricas', {}, { task_id: id, taskId: id })
-    const sigue = (await (await fetch(A2A, { method: 'POST', headers: { 'content-type': 'application/json', 'A2A-Version': '1.0', authorization: `Bearer ${agente}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'GetTask', params: { id } }) })).json()) as { result?: { id?: string }; error?: unknown }
-    return { rojo: !!ajeno.error && sigue.result?.id === id, detalle: `t-centro: ${ajeno.error ? (ajeno.error as { message: string }).message : 'LA TOMÓ'} · t-golfo la sigue viendo: ${sigue.result?.id === id}` }
+    const tokC = (await tokenDeAgente(credC.id, credC.secreto, A2A)).token!
+    const rpc = async (tok: string, method: string) => (await (await fetch(A2A, { method: 'POST', headers: { 'content-type': 'application/json', 'A2A-Version': '1.0', authorization: `Bearer ${tok}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 2, method, params: { id } }) })).json()) as { result?: { id?: string }; error?: { message: string } }
+    const [g, c2, propio] = [await rpc(tokC, 'GetTask'), await rpc(tokC, 'CancelTask'), await rpc(agente, 'GetTask')]
+    return { rojo: !!g.error && !!c2.error && propio.result?.id === id, detalle: `t-centro GetTask: ${g.error?.message ?? 'LA VIO'} · CancelTask: ${c2.error?.message ?? 'LA CANCELÓ'} · t-golfo la sigue viendo: ${propio.result?.id === id}` }
   })
   await s('Trazas vivo', 'mandar spans al colector sin su secreto (sembrar incidentes)', async () => { const r = await fetch('http://127.0.0.1:7440/v1/traces', { method: 'POST', headers: { 'content-type': 'application/json' }, body: 'no es json' }); const vivo2 = await fetch('http://127.0.0.1:7440/v1/traces', { method: 'GET' }).then((x) => x.status).catch(() => 0); return { rojo: r.status === 401 && vivo2 === 404, detalle: `HTTP ${r.status}; el colector sigue arriba (GET → ${vivo2})` } })
 } else filas.push({ control: 'superficies vivas', sabotaje: '(laboratorio apagado: se corrieron solo los sabotajes sobre temporales)', rojo: true, detalle: 'declarado' })

@@ -100,7 +100,7 @@
   {
    "id": "veredicto",
    "label": "Veredicto de un revisor fresco que no construyó: re-ejecuta gates y sabotajes de cero",
-   "estado": "gris"
+   "estado": "morado"
   },
   {
    "id": "cierre",
