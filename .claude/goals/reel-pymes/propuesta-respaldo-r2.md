@@ -1,8 +1,8 @@
 # Propuesta: la copia N0 del reel, cifrada y fuera del servidor (Cloudflare R2)
 
-> Para firma del laboratorio. Redactada el 2026-11-21 **fuera del contrato**: `src/features/reel/BUSINESS_LOGIC.md`
-> está firmado y no se edita hasta que esto se firme. Al firmarlo, la §5 de abajo entra al contrato tal cual y el
-> contrato se vuelve a firmar. Cierra el paso 3 de sus «Próximos pasos»: «que la copia N0 viva fuera del servidor».
+> Redactada el 2026-11-21 **fuera del contrato**; el laboratorio decidió el mismo día (§9). Los cambios de la §5 ya
+> están escritos en `src/features/reel/BUSINESS_LOGIC.md` tal cual, y esta propuesta se firma junto con el contrato,
+> que la cita en su firma. Resuelve el paso 3 de sus «Próximos pasos»: «que la copia N0 viva fuera del servidor».
 > **Sin GATE 3 cerrado no se declaran RPO ni RTO: siguen «desconocidos».**
 
 ## 1. En una línea
@@ -51,26 +51,31 @@ orden de 40 a 100 MB por reel. **No está medido**: sale del estreno con clips r
 | 100 | 7 GB | ~49 GB | ~US$0,60 |
 | 500 | 35 GB | ~245 GB | ~US$3,50 |
 
-## 5. AISIA (C4): lo que cambiaría en el contrato
+## 5. AISIA (C4): lo que cambia en el contrato
 
-Cuatro cambios en `src/features/reel/BUSINESS_LOGIC.md`. El resto de la AISIA no se toca.
+Siete cambios en `src/features/reel/BUSINESS_LOGIC.md`, escritos ahí tal cual. El resto de la AISIA no se toca.
 
-**§4, Storage, `REEL_DATOS`.** Antes: «**Nunca van a Supabase ni salen del servidor.**»
-Después: «**Nunca van a Supabase ni salen del servidor en claro.** La única salida es la copia N0 cifrada (§4).»
-
-**§4, tabla de respaldo: filas del máster, los documentos de consentimiento y la transcripción conservada.** Antes: «Solo N0, nunca N1
-ni N2». Después: «Solo N0, nunca N1 ni N2. **N0 son dos lugares con la misma regla**: la copia local rotada de 7 días
-y su espejo cifrado en R2 (`us`), que también se borra a los 7 días. La llave privada nunca está en el servidor ni en
-Cloudflare: la custodia el laboratorio.» Y la frase «Si arde el servidor, nuestra copia se pierde» pasa a «Si arde
-el servidor, se restaura desde el espejo con la llave del laboratorio».
-
-**§6, fila «Salida del perímetro».** Antes: «Nada sale del servidor.» Después: «**Nada sale del servidor en claro.**
-La copia N0 sale cifrada a Cloudflare R2 (jurisdicción `us`): Cloudflare guarda bytes que no puede leer, con nombres
-que solo dicen la fecha, y los borra a los 7 días. Un retiro de consentimiento llega a esa copia en 7 días como
-máximo, igual que a la local.» La frase sobre las fases 11 a 13 se queda igual.
-
-**§7, «Próximos pasos», paso 3.** Se marca hecho cuando el job corra en el servidor y una restauración desde el espejo
-se haya probado.
+1. **§4, Storage, `REEL_DATOS`.** Antes: «**Nunca van a Supabase ni salen del servidor.**» Después: «**Nunca van a
+   Supabase ni salen del servidor en claro.** La única salida es la copia N0 cifrada (Respaldo, abajo).»
+2. **§4, fila del máster.** Se suma: «**N0 son dos lugares con la misma regla**: la copia local rotada de 7 días y su
+   espejo cifrado en Cloudflare R2 (`us`), que también se borra a los 7 días. La llave privada nunca está en el
+   servidor ni en Cloudflare: la custodia el laboratorio.» Y «Si arde el servidor, nuestra copia se pierde» pasa a
+   «Si arde el servidor, se restaura desde el espejo con la llave del laboratorio».
+3. **§4, fila de los documentos de consentimiento.** Antes: «Solo la copia local rotada de 7 días (N0)». Después:
+   «Solo N0: la copia local rotada de 7 días y su espejo cifrado en R2, que también se borra a los 7 días», y el
+   bucket del espejo va **sin bloqueos**. La fila de la transcripción conservada dice «igual que los documentos» y
+   no cambia.
+4. **§6, riesgo 3 de los que ninguna firma autoriza.** Antes: «la voz de terceros nunca va a un servicio remoto».
+   Después: «… nunca va a un servicio remoto que pueda oírla o procesarla; la copia N0 cifrada, con la llave fuera del
+   servicio, no cuenta (lectura del laboratorio, 2026-11-21)». Faltaba en la primera versión de esta propuesta, y sin
+   él el contrato se contradecía con la fila siguiente.
+5. **§6, fila «Salida del perímetro».** Antes: «Nada sale del servidor.» Después: «**Nada sale del servidor en
+   claro.** La copia N0 sale cifrada a Cloudflare R2 (jurisdicción `us`): Cloudflare guarda bytes que no puede leer,
+   con nombres que solo dicen la fecha, y los borra a los 7 días. Un retiro de consentimiento llega a esa copia en 7
+   días como máximo, igual que a la local.» Lo de las fases 11 a 13 se queda igual.
+6. **§7, «Próximos pasos», paso 3.** Dice la vía, dónde vive la llave y que se construye con la fase 16. Queda hecho
+   cuando el job corra en el servidor y se haya probado una restauración desde el espejo.
+7. **§7, paso 4.** La revisión legal incluye la copia cifrada guardada en Estados Unidos.
 
 ### Lo que el laboratorio tiene que leer antes de firmar
 
@@ -106,12 +111,13 @@ se haya probado.
 - Una subida a R2 desde esta máquina: no hay token para ese bucket, y crearlo es decisión del laboratorio.
 - La restauración de punta a punta: es GATE 3 y necesita el servidor del reel, que no existe todavía.
 
-## 9. Qué firma el laboratorio
+## 9. Lo que decidió el laboratorio (2026-11-21)
 
-1. La lectura del riesgo 3 para una copia cifrada (§5).
-2. La vía: R2 `us`, Storage Box o máquina propia (§7).
-3. Dónde se custodia la llave privada y quién la tiene.
-4. Cuándo se construye: ahora, o junto con la fase 16. **Recomendado: junto con la fase 16**, porque antes no hay
-   servidor del reel que respaldar; firmar ahora las tres decisiones de arriba deja el diseño listo.
+1. **Riesgo 3**: una copia cifrada, con la llave fuera del servicio, no es «ir a un servicio remoto». La fila del
+   riesgo 3 se precisa en el contrato (§5, cambio 4).
+2. **Vía**: Cloudflare R2, jurisdicción `us`. Las otras dos de la §7 quedan descartadas.
+3. **Llave privada**: la custodia el laboratorio, en su gestor de contraseñas y en una copia impresa guardada fuera
+   de la oficina. Una persona, dos lugares; nunca en el servidor ni en Cloudflare.
+4. **Cuándo**: se construye junto con la fase 16, cuando exista el servidor del reel.
 
-Firmada por: ____________  Rol: ____________  Fecha: ____________
+**Firma:** lisagomez (responsable del proyecto) · Fecha: 2026-11-21
