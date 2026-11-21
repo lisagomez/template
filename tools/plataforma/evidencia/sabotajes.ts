@@ -167,7 +167,11 @@ if (vivo) {
   const credG = JSON.parse(readFileSync(join(process.env['HOME']!, '.t25-lab', 'credenciales', 'agente-soporte-t-golfo.json'), 'utf8')) as { id: string; secreto: string }
   const agente = (await tokenDeAgente(credG.id, credG.secreto, A2A)).token!
   const envia = async (tok: string, skill: string, datos: object, extra: Record<string, unknown> = {}) => (await (await fetch(A2A, { method: 'POST', headers: { 'content-type': 'application/json', 'A2A-Version': '1.0', authorization: `Bearer ${tok}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'SendMessage', params: { message: { messageId: crypto.randomUUID(), contextId: 'c', role: 'ROLE_USER', parts: [{ data: { skill, datos } }], ...extra } } }) })).json()) as { result?: { id?: string; status?: { state?: string; message?: { parts?: { text?: string }[] } }; task?: { id: string; status: { state: string } } }; error?: { message: string } }
-  const estado = (r: Awaited<ReturnType<typeof envia>>) => r.error ? `error: ${r.error.message}` : `${(r.result?.task ?? r.result)?.status?.state} · ${(r.result?.task ?? r.result as { status?: { message?: { parts?: { text?: string }[] } } })?.status?.message?.parts?.[0]?.text ?? ''}`
+  const estado = (r: Awaited<ReturnType<typeof envia>>) => {
+    if (r.error) return `error: ${r.error.message}`
+    const t = (r.result?.task ?? r.result) as { status?: { state?: string; message?: { parts?: { text?: string }[] } } } | undefined
+    return `${t?.status?.state} · ${t?.status?.message?.parts?.[0]?.text ?? ''}`
+  }
   await s('L11 A2A vivo', 'un AGENTE (datos:leer, cambio:proponer) llama a oraculo_sql por A2A', async () => { const r = await envia(agente, 'oraculo.oraculo_sql', { sql: 'select 1 n' }); return { rojo: /REJECTED/.test(estado(r)), detalle: estado(r).slice(0, 90) } })
   await s('L11 A2A vivo', 'un AUDITOR (sin datos:leer) llama a oraculo_sql por A2A', async () => { const r = await envia(await tokenDe('auditor@t-golfo', A2A), 'oraculo.oraculo_sql', { sql: 'select 1 n' }); return { rojo: /REJECTED/.test(estado(r)), detalle: estado(r).slice(0, 90) } })
   await s('L11 A2A vivo', 'un agente llama a oraculo_confirmar_freno (destructiva) por A2A', async () => { const r = await envia(agente, 'oraculo.oraculo_confirmar_freno', { idPropuesta: 'freno_x', citaUsuario: 'CONFIRMAR freno_x' }); return { rojo: /REJECTED/.test(estado(r)), detalle: estado(r).slice(0, 90) } })

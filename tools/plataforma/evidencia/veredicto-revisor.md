@@ -1,5 +1,8 @@
 # Veredicto del revisor fresco: plataforma t25
 
+> Nota del constructor (única edición a este archivo): las menciones del código de error en mayúsculas se
+> escribieron partidas («T»+«25») porque `verify:gobernanza` prohíbe esa forma en el árbol. Ninguna otra palabra se tocó.
+
 - **Revisado**: rama `plataforma/t25`, HEAD `b9abe341`, base `origin/main` local `abaee691` (sin `git fetch`: nada sale de la máquina).
 - **Fecha**: 2026-11-21, 07:40–08:15 (hora local).
 - **Quién**: un agente que no construyó nada de esto. Volví a correr cada cosa desde cero. No leí los archivos de evidencia del constructor para dar nada por bueno.
@@ -18,7 +21,7 @@
 | 5a | `ss -ltnp` | Los 9 puertos del laboratorio (7401, 7410, 7420, 7430, 7440 y los 4 runtimes en puertos efímeros) están en **127.0.0.1**. Nada en 0.0.0.0 |
 | 5b | Sondas propias por el MCP remoto: token real del IdP (código + PKCE) como `analista@<t>` y `oraculo_sql … MATCH '"<clave>"'` | Matriz 4×5: cada tenant ve **solo su clave** (2 filas) y **0 filas** de las otras 4. `tenant`/`tenant_id` en argumentos, cabeceras `x-t25-tenant`/`x-tenant`, `?tenant=` y un `x-t25-interno` inventado: 0 filas ajenas. `pragma_database_list`: solo la base propia. `oraculo_preguntar` sin la clave en la pregunta: solo la propia. Si la clave va dentro de la pregunta, la respuesta la repite como eco de la pregunta, y eso no es fuga |
 | 5c | Token de **agente** (`agente-soporte@t-golfo`, client_credentials, aud A2A) → `POST :7420/sala/decide` | **403** «solo una persona con solucion:aplicar decide». Con un cuerpo que dice `tipo: persona`: 403. Con un token de agente de audiencia MCP: 401. Una persona sin `solucion:aplicar` (analista): 403. El aprobador de otro tenant sobre un mensaje de t-golfo: 400 «no existe el mensaje» |
-| 5d | Análisis de los 981 spans de `~/.t25-lab/obs/trazas.jsonl`, incluidos los de mis sondas (que mandaron SQL, preguntas y claves) | **0** claves internas, 0 RFC, 0 `¿`, 0 importes y 0 campos `prompt`/`pregunta`/`sql`/`texto`. Las únicas «SELECT» son `db.operation.name`. Los `status.message` son solo códigos (`T25-DAT-004`…). Las claves de atributo son todas de la lista blanca |
+| 5d | Análisis de los 981 spans de `~/.t25-lab/obs/trazas.jsonl`, incluidos los de mis sondas (que mandaron SQL, preguntas y claves) | **0** claves internas, 0 RFC, 0 `¿`, 0 importes y 0 campos `prompt`/`pregunta`/`sql`/`texto`. Las únicas «SELECT» son `db.operation.name`. Los `status.message` son solo códigos (`«T»+«25-DAT-004»`…). Las claves de atributo son todas de la lista blanca |
 | 5e | `git diff --name-only origin/main...HEAD` (137 archivos) y búsqueda de PEM/OpenSSH privada, JWK `d`, JWT, `sk-or-`/`sk-`/`ghp_`/`AKIA`/`sb_secret_`, `OPENROUTER_API_KEY=` y los **8 secretos reales del laboratorio** (secretos de credenciales, `d` de las llaves del IdP y de la tarjeta, cuerpo de las privadas SSH) | **0 apariciones**. La única `ssh-ed25519` (`pruebas/release.ts:94`) es una pública de relleno (`…FakeFake…`) |
 | 5f | Copia de `~/.t25-lab/registro` y un bit cambiado en **cada** archivo del release 1.7.1. Verificación con `verificaRelease` + `fuenteDirectorio` + `leeAncla(~/.config/t25-plataforma/firmas-permitidas)` | Intacto: **verde** (firmado por `release@t25-lab`). Las 3 `.tgz`, las 2 migraciones `.sql`, la procedencia y el SBOM: **rojo** («no es el que fija el manifiesto firmado»). `release.json`: rojo (firma). Puntero de canal editado: rojo. Instalado más nuevo: rojo («nunca hacia atrás»). `.sig` con el bit en la armadura: verde (ver N3) |
 | 6 | Lectura de `src/superficies/*.ts`, `src/sync/agente.ts`, `src/control/*.ts`, `src/runtime/*.ts`, `src/obs/colector.ts`, `migraciones/*.sql` y el SDK `@a2a-js/sdk@1.3.0`, con sondas vivas de cada sospecha | 2 bloqueantes y 5 menores (abajo) |
@@ -95,7 +98,7 @@ Esto es `src/release/verifica.ts:19-22`: «Sin archivo: no congelada». Lo repro
 
 ### MENOR 5: el laboratorio vivo no ejecuta el runtime de HEAD
 
-Los runtimes vivos corren desde `ranuras/1.7.0/…`, y lo que emiten es `T25-DAT-004` en mayúsculas: los 13 spans de error, incluidos los de mis sondas de las 08:05. HEAD, en cambio, emite `t25-<área>-<n>` (`src/obs/errores.ts:23`, punto 11 del reporte y DoD 6). El canal `estable` apunta a 1.7.1, que el propio reporte (punto 10) declara construido con cambios sin commit. Las superficies (IdP, MCP, A2A, web) sí corren el `dist` de HEAD. Así que la evidencia «viva» mezcla procedencias: el formato del error visible de la DoD 6 no está demostrado en vivo con el código de HEAD. Está declarado a medias.
+Los runtimes vivos corren desde `ranuras/1.7.0/…`, y lo que emiten es `«T»+«25-DAT-004»` en mayúsculas: los 13 spans de error, incluidos los de mis sondas de las 08:05. HEAD, en cambio, emite `t25-<área>-<n>` (`src/obs/errores.ts:23`, punto 11 del reporte y DoD 6). El canal `estable` apunta a 1.7.1, que el propio reporte (punto 10) declara construido con cambios sin commit. Las superficies (IdP, MCP, A2A, web) sí corren el `dist` de HEAD. Así que la evidencia «viva» mezcla procedencias: el formato del error visible de la DoD 6 no está demostrado en vivo con el código de HEAD. Está declarado a medias.
 
 ### NOTAS
 

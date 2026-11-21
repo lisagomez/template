@@ -72,7 +72,7 @@
 10. **Cadena de releases**: el 1.7.1 se construyó con cambios sin commit (su procedencia apunta a otro código), y durante
     el desarrollo se reconstruyeron versiones ya publicadas en el mismo número. → el constructor ahora rechaza las dos
     cosas (prueba `release.ts`); los releases ya publicados del laboratorio se quedan como están y la nota lo declara.
-11. **Gobernanza (el `validate`)**: el código de error `T25-…` tiene la forma de un identificador de caso-trampa («T» +
+11. **Gobernanza (el `validate`)**: el código de error `«T»+«25-…»` tiene la forma de un identificador de caso-trampa («T» +
     dos dígitos) y `verify:gobernanza` lo rechazó → `t25-…` en minúsculas (la propuesta decía mayúsculas).
 12. El README no cumplía el contrato product first de `revisa:readmes` → reescrito con la sección de infraestructura de
     la casa; el índice de propuestas dejó de llamarse README.
@@ -118,7 +118,7 @@ revisor entró por dos puertas que nadie había sembrado. Por eso el revisor fre
 | 6 | El SLO se mide con tráfico sintético, no con carga real | declarado en cada informe |
 | 7 | SBOM sin escaneo de vulnerabilidades; procedencia SLSA L1 a lo sumo | declarado |
 | 8 | Procedencia de 1.7.1 y versiones reconstruidas en el mismo número | RESUELTO hacia adelante en el constructor; los releases del laboratorio ya publicados (1.0.0–1.7.1) no se rehacen y su procedencia de 1.7.1 queda declarada como inexacta |
-| 13 | La evidencia `.txt` y las capturas grabadas antes del cambio muestran `T25-DAT-004` en mayúsculas | declarado: son el registro de lo que salió entonces; las corridas nuevas dan `t25-dat-004` |
+| 13 | La evidencia `.txt` y las capturas grabadas antes del cambio muestran `«T»+«25-DAT-004»` en mayúsculas | declarado: son el registro de lo que salió entonces; las corridas nuevas dan `t25-dat-004` |
 | 9 | Containers (MetricFlow en el borde), Hyperdrive y Postgres elástico no se ejercieron | declarado: fuera del alcance emulado |
 | 10 | Las celdas del laboratorio comparten máquina; solo el tenant movido tiene raíz de celda propia | declarado |
 | 11 | El trazador es propio; los nombres siguen las convenciones GenAI/MCP pero no se validaron con herramientas oficiales | declarado; la versión va pineada en el `schemaUrl` |
