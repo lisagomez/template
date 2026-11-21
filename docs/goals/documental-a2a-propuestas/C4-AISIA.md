@@ -1,8 +1,8 @@
 # AISIA — Estudio documental de negocios (C4)
 
-> Fecha: 2026-11-18 · Estado: **BORRADOR sin firmar** · Revisión: al cambiar de modelo, al encender voz premium o avatar,
+> Fecha: 2026-11-18 · Estado: **firmado el 2026-11-20** · Revisión: al cambiar de modelo, al encender voz premium o avatar,
 > al publicar el primer video, al cambiar la línea editorial, o tras un incidente.
-> Redactada por un agente del goal `docs/goals/documental-a2a.md`. **aprobación humana ☐** · **Aprobado por**: (sin firmar)
+> Redactada por un agente del goal `docs/goals/documental-a2a.md`. **aprobación humana ☑** · **Aprobado por**: **lisagomez** (el laboratorio), 2026-11-20
 
 ## 1. Partes afectadas
 

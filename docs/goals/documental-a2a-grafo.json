@@ -11,9 +11,9 @@
     },
     {
       "id": "gobernanza",
-      "label": "Borradores sin firmar: C3 de la superficie A2A, C4/AISIA (hechos sobre terceros, voz e imágenes sintéticas, texto que sale a OpenRouter), CDC (prompts, clases de routing, dependencias)",
-      "estado": "ambar",
-      "evidencia": "borradores C3, C4-AISIA y CDC en docs/goals/documental-a2a-propuestas/, SIN firmar (la firma es del laboratorio)"
+      "label": "Gobernanza firmada: C3 de la superficie A2A, C4/AISIA (hechos sobre terceros, voz e imágenes sintéticas, texto que sale a OpenRouter), CDC (prompts, clases de routing, dependencias)",
+      "estado": "morado",
+      "evidencia": "firmados por el laboratorio el 2026-11-20: el CDC en .claude/gobernanza/BITACORA-CDC.md (capa A basta; capa B no corrida), C3 y C4-AISIA en docs/goals/documental-a2a-propuestas/; verify:gobernanza 175/175"
     },
     {
       "id": "marca",

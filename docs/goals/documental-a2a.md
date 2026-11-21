@@ -428,3 +428,9 @@ pasó a `src/node/ciclo-guion.ts` (tope de 500 líneas). Suite 63/63 y `prueba:a
 contraprueba (la primera prueba A2A encontró un error real: la carpeta de producción podía no existir). **E4 PASA**: con
 el revisor del grafo y la persona encendidos, el guion aprueba el 95 % con 1,29 USD de media (p90 1,92). Falta la firma
 del laboratorio para encenderlos.
+
+**Firma (2026-11-20).** El laboratorio firmó el CDC (entra a `.claude/gobernanza/BITACORA-CDC.md` con «capa A basta»;
+la capa B no se corrió), la adenda de C3 y la AISIA, tras ver el diff completo. Antes se trajo `main` a la rama
+(`@a2a-js/sdk` 1.3.0): `prueba:a2a` 17/17, suite 63/63, `validate` 38/38. La persona al final ya puede encenderse
+(`DOCUMENTAL_PERSONA=1`); el revisor de estilo sigue con `DOCUMENTAL_ESTILO=propuesta` hasta sembrar el dominio en
+`tools/conocimiento` con su versión, su `CAMBIOS` y su firma de conocimiento.
