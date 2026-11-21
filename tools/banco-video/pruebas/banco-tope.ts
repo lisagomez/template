@@ -32,7 +32,7 @@ before(async () => {
   raiz = temporal('banco-tope-');
   pod = await levantaPodSimulado({ guion, dir: join(raiz, 'pod'), token: TOKEN, motores: ['wan-2.2', 'ltx-2.5'] });
   cf = await levantaCloudflareSimulado({ guion, dir: join(raiz, 'cf'), motorReferencia: 'referencia' });
-  vigilante = spawn('python3', ['-I', VIGILANTE], { env: { PATH: '/usr/bin:/bin', BANCO_DIR: pod.dir, RUNPOD_POD_ID: 'pod-sim', VIGILANTE_PAUSA_S: '1' }, stdio: 'ignore' });
+  vigilante = spawn('python3', ['-I', VIGILANTE], { env: { NODE_ENV: 'test', PATH: '/usr/bin:/bin', BANCO_DIR: pod.dir, RUNPOD_POD_ID: 'pod-sim', VIGILANTE_PAUSA_S: '1' }, stdio: 'ignore' });
   for (let i = 0; i < 50 && !existsSync(join(pod.dir, 'latido.json')); i += 1) await new Promise((r) => { setTimeout(r, 100); });
   lab = await levantaBanco(raiz, { BANCO_VIDEO_POD_TOKEN: TOKEN, BANCO_VIDEO_CF_URL: cf.base });
 });
@@ -71,7 +71,7 @@ test('siembra apagado: con el orquestador MUERTO, el vigilante del pod apaga la 
   writeFileSync(join(bin, 'runpodctl'), `#!/bin/sh\necho "$@" >> "${join(raiz, 'runpodctl.txt')}"\n`);
   chmodSync(join(bin, 'runpodctl'), 0o755);
   const ultima = Date.parse((JSON.parse(readFileSync(join(pod.dir, 'actividad.json'), 'utf8')) as { ultima: string }).ultima) / 1000;
-  const una = (t: number) => JSON.parse(execFileSync('python3', ['-I', VIGILANTE, '--una-vez'], { env: { PATH: `${bin}:/usr/bin:/bin`, BANCO_DIR: pod.dir, RUNPOD_POD_ID: 'pod-sim', VIGILANTE_AHORA: String(t) }, encoding: 'utf8' })) as { apagar: boolean };
+  const una = (t: number) => JSON.parse(execFileSync('python3', ['-I', VIGILANTE, '--una-vez'], { env: { NODE_ENV: 'test', PATH: `${bin}:/usr/bin:/bin`, BANCO_DIR: pod.dir, RUNPOD_POD_ID: 'pod-sim', VIGILANTE_AHORA: String(t) }, encoding: 'utf8' })) as { apagar: boolean };
   assert.equal(una(ultima + 5 * 60).apagar, false);
   assert.equal(una(ultima + 11 * 60).apagar, true);
   assert.equal(readFileSync(join(raiz, 'runpodctl.txt'), 'utf8').trim(), 'pod stop pod-sim');

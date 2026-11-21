@@ -80,60 +80,68 @@ interface TrabajoSim { estado: string; motivo?: string; pared_s?: number; gpu_s?
 
 export interface PodSimulado extends Simulador { readonly dir: string; trabajos(): number; paredTotalS(): number }
 
+interface CuerpoTrabajo { task_id: string; intento: number; motor: string; ancho: number; alto: number; duracion_s: number; escena?: string; formato?: string }
+interface Pod { readonly o: { guion: Guion; dir: string }; readonly remoto: string; readonly trabajos: Map<string, TrabajoSim>; actividad(enCurso: boolean): void }
+
+/** Genera el clip del trabajo según el guion: un fallo sembrado cambia qué sale. */
+async function correTrabajo(p: Pod, id: string, b: CuerpoTrabajo, fallo: string | undefined): Promise<void> {
+  const m = p.o.guion.motores[b.motor];
+  const t = p.trabajos.get(id)!;
+  if (!m || fallo === 'definitivo') { Object.assign(t, { estado: 'fallo', motivo: m ? 'CUDA error: simulado' : `motor desconocido ${b.motor}`, pared_s: m?.pared_s ?? 0 }); p.actividad(false); return; }
+  const ruta = join(p.remoto, 'clips', `${id}.mp4`);
+  const dur = fallo === 'duracion' ? Math.round(b.duracion_s * 0.6) : b.duracion_s;
+  if (fallo !== 'sin_salida') await clipCon(join(p.o.dir, 'cache'), ruta, { ancho: b.ancho, alto: b.alto, fps: m.fps, dur, audio: m.audio }, `task_id=${b.task_id};motor=${b.motor}`);
+  Object.assign(t, { estado: 'listo', pared_s: m.pared_s, gpu_s: m.gpu_s, vram_max_mb: m.vram_max_mb, ...(fallo === 'sin_salida' ? {} : { ruta, sha256: await sha256Archivo(ruta) }), fallo });
+  p.actividad(false);
+}
+
+async function lanzaTrabajo(p: Pod, req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const b = JSON.parse(await cuerpoDe(req)) as CuerpoTrabajo;
+  const fallo = p.o.guion.fallos[`${b.escena}-${b.formato}-${b.motor}#${b.intento}`];
+  if (fallo === 'transitorio') { json(res, 503, { error: 'sin capacidad (simulado)' }); return; }
+  const id = `job-${randomUUID().slice(0, 12)}`;
+  p.trabajos.set(id, { estado: 'trabajando' });
+  p.actividad(true);
+  void correTrabajo(p, id, b, fallo);
+  json(res, 202, { id });
+}
+
+function sirveTrabajo(p: Pod, res: ServerResponse, id: string, clip: boolean): void {
+  const t = p.trabajos.get(id);
+  if (!t) { json(res, 404, { error: 'no existe' }); return; }
+  if (t.fallo === 'cae' && t.estado === 'listo' && !clip) { res.destroy(); return; }
+  if (!clip) { const { ruta: _r, fallo: _f, ...vista } = t; json(res, 200, vista); return; }
+  if (!t.ruta) { json(res, 404, { error: 'sin clip' }); return; }
+  const bytes = readFileSync(t.ruta);
+  res.writeHead(200, { 'content-type': 'video/mp4' });
+  res.end(t.fallo === 'copia_mala' ? Buffer.concat([bytes, Buffer.from('ruido')]) : bytes);
+}
+
+function salud(p: Pod, res: ServerResponse): void {
+  const rl = join(p.o.dir, 'latido.json');
+  const latido = existsSync(rl) ? (JSON.parse(readFileSync(rl, 'utf8')) as { cuando?: string }).cuando ?? null : null;
+  json(res, 200, { latido, ...(JSON.parse(readFileSync(join(p.o.dir, 'actividad.json'), 'utf8')) as object) });
+}
+
 /** El pod: mismo protocolo que `motorPod`. Escribe `actividad.json` como el servidor real, para el vigilante. */
 export async function levantaPodSimulado(o: { guion: Guion; dir: string; token: string; motores?: readonly string[] }): Promise<PodSimulado> {
   const remoto = join(o.dir, 'remoto');
   mkdirSync(join(remoto, 'clips'), { recursive: true });
   mkdirSync(join(remoto, 'pesos'), { recursive: true });
   for (const m of o.motores ?? Object.keys(o.guion.motores)) writeFileSync(join(remoto, 'pesos', `${m}.safetensors`), `pesos simulados de ${m}`); // solo los motores que viven en el pod
-  const trabajos = new Map<string, TrabajoSim>();
-  const actividad = (en_curso: boolean) => writeFileSync(join(o.dir, 'actividad.json'), JSON.stringify({ en_curso, ultima: new Date().toISOString() }));
-  actividad(false);
-  const corre = async (id: string, b: { task_id: string; intento: number; motor: string; ancho: number; alto: number; duracion_s: number; escena?: string; formato?: string }, fallo: string | undefined) => {
-    const m = o.guion.motores[b.motor];
-    const t = trabajos.get(id)!;
-    if (!m || fallo === 'definitivo') { Object.assign(t, { estado: 'fallo', motivo: m ? 'CUDA error: simulado' : `motor desconocido ${b.motor}`, pared_s: m?.pared_s ?? 0 }); actividad(false); return; }
-    const ruta = join(remoto, 'clips', `${id}.mp4`);
-    const dur = fallo === 'duracion' ? Math.round(b.duracion_s * 0.6) : b.duracion_s;
-    if (fallo !== 'sin_salida') await clipCon(join(o.dir, 'cache'), ruta, { ancho: b.ancho, alto: b.alto, fps: m.fps, dur, audio: m.audio }, `task_id=${b.task_id};motor=${b.motor}`);
-    Object.assign(t, { estado: 'listo', pared_s: m.pared_s, gpu_s: m.gpu_s, vram_max_mb: m.vram_max_mb, ...(fallo === 'sin_salida' ? {} : { ruta, sha256: await sha256Archivo(ruta) }), fallo });
-    actividad(false);
-  };
+  const p: Pod = { o, remoto, trabajos: new Map(), actividad: (en_curso) => writeFileSync(join(o.dir, 'actividad.json'), JSON.stringify({ en_curso, ultima: new Date().toISOString() })) };
+  p.actividad(false);
   const sim = await sirve(async (req, res) => {
     if (req.headers.authorization !== `Bearer ${o.token}`) { json(res, 401, { error: 'token' }); return; }
     const url = new URL(req.url ?? '/', 'http://x');
-    if (req.method === 'POST' && url.pathname === '/trabajos') {
-      const b = JSON.parse(await cuerpoDe(req)) as Parameters<typeof corre>[1];
-      const fallo = o.guion.fallos[`${b.escena}-${b.formato}-${b.motor}#${b.intento}`];
-      if (fallo === 'transitorio') { json(res, 503, { error: 'sin capacidad (simulado)' }); return; }
-      const id = `job-${randomUUID().slice(0, 12)}`;
-      trabajos.set(id, { estado: 'trabajando' });
-      actividad(true);
-      void corre(id, b, fallo);
-      json(res, 202, { id });
-      return;
-    }
     const mt = /^\/trabajos\/([^/]+)(\/clip)?$/.exec(url.pathname);
-    if (req.method === 'GET' && mt) {
-      const t = trabajos.get(mt[1] ?? '');
-      if (!t) { json(res, 404, { error: 'no existe' }); return; }
-      if (t.fallo === 'cae' && t.estado === 'listo' && !mt[2]) { res.destroy(); return; }
-      if (!mt[2]) { const { ruta: _r, fallo: _f, ...vista } = t; json(res, 200, vista); return; }
-      if (!t.ruta) { json(res, 404, { error: 'sin clip' }); return; }
-      const bytes = readFileSync(t.ruta);
-      res.writeHead(200, { 'content-type': 'video/mp4' });
-      res.end(t.fallo === 'copia_mala' ? Buffer.concat([bytes, Buffer.from('ruido')]) : bytes);
-      return;
-    }
-    if (req.method === 'GET' && url.pathname === '/salud') {
-      const latido = existsSync(join(o.dir, 'latido.json')) ? (JSON.parse(readFileSync(join(o.dir, 'latido.json'), 'utf8')) as { cuando?: string }).cuando ?? null : null;
-      json(res, 200, { latido, ...(JSON.parse(readFileSync(join(o.dir, 'actividad.json'), 'utf8')) as object) });
-      return;
-    }
-    if (url.pathname === '/archivos') { await archivos(req, res, url, remoto); return; }
-    json(res, 404, { error: 'ruta desconocida' });
+    if (req.method === 'POST' && url.pathname === '/trabajos') await lanzaTrabajo(p, req, res);
+    else if (req.method === 'GET' && mt) sirveTrabajo(p, res, mt[1] ?? '', Boolean(mt[2]));
+    else if (req.method === 'GET' && url.pathname === '/salud') salud(p, res);
+    else if (url.pathname === '/archivos') await archivos(req, res, url, remoto);
+    else json(res, 404, { error: 'ruta desconocida' });
   });
-  return { ...sim, dir: o.dir, trabajos: () => trabajos.size, paredTotalS: () => [...trabajos.values()].reduce((n, t) => n + (t.pared_s ?? 0), 0) };
+  return { ...sim, dir: o.dir, trabajos: () => p.trabajos.size, paredTotalS: () => [...p.trabajos.values()].reduce((n, t) => n + (t.pared_s ?? 0), 0) };
 }
 
 async function archivos(req: IncomingMessage, res: ServerResponse, url: URL, remoto: string): Promise<void> {

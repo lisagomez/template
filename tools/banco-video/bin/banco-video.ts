@@ -62,7 +62,7 @@ async function cmdEnSeco(raiz: string): Promise<void> {
   const token = `simulado-${Date.now()}`;
   const pod = await levantaPodSimulado({ guion: GUION, dir: join(raiz, 'pod-simulado'), token, motores: motores.motores.filter((m) => m.clase === 'abierto').map((m) => m.id) });
   const cf = await levantaCloudflareSimulado({ guion: GUION, dir: join(raiz, 'cloudflare-simulado'), motorReferencia: 'referencia' });
-  const vig = spawn('python3', ['-I', fileURLToPath(new URL('../pod/vigilante.py', import.meta.url))], { env: { PATH: '/usr/bin:/bin', BANCO_DIR: pod.dir, RUNPOD_POD_ID: 'pod-simulado', VIGILANTE_PAUSA_S: '1' }, stdio: 'ignore' });
+  const vig = spawn('python3', ['-I', fileURLToPath(new URL('../pod/vigilante.py', import.meta.url))], { env: { NODE_ENV: 'development', PATH: '/usr/bin:/bin', BANCO_DIR: pod.dir, RUNPOD_POD_ID: 'pod-simulado', VIGILANTE_PAUSA_S: '1' }, stdio: 'ignore' });
   await new Promise((r) => { setTimeout(r, 1500); });
   const s = fileURLToPath(new URL('../servicios/', import.meta.url));
   const lab = await levantaLaboratorio({ scripts: { ejecutor: join(s, 'ejecutor.ts'), supervisor: join(s, 'supervisor.ts'), orquestador: join(s, 'orquestador.ts') }, env: { BANCO_VIDEO_RAIZ: raiz, BANCO_VIDEO_PROVEEDORES: 'simulados', BANCO_VIDEO_POD_TOKEN: token, BANCO_VIDEO_CF_URL: cf.base, BANCO_VIDEO_PAUSA_MS: '50' } });

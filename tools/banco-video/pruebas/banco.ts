@@ -39,7 +39,7 @@ before(async () => {
   pod = await levantaPodSimulado({ guion, dir: join(raiz, 'pod'), token: TOKEN, motores: ['wan-2.2', 'ltx-2.5'] });
   cf = await levantaCloudflareSimulado({ guion, dir: join(raiz, 'cf'), motorReferencia: 'referencia' });
   // El vigilante, como en el pod: un proceso aparte que late cada segundo y que el conductor exige antes del primer clip.
-  vigilante = spawn('python3', ['-I', VIGILANTE], { env: { PATH: '/usr/bin:/bin', BANCO_DIR: pod.dir, RUNPOD_POD_ID: 'pod-sim', VIGILANTE_PAUSA_S: '1' }, stdio: 'ignore' });
+  vigilante = spawn('python3', ['-I', VIGILANTE], { env: { NODE_ENV: 'test', PATH: '/usr/bin:/bin', BANCO_DIR: pod.dir, RUNPOD_POD_ID: 'pod-sim', VIGILANTE_PAUSA_S: '1' }, stdio: 'ignore' });
   for (let i = 0; i < 50 && !(await import('node:fs')).existsSync(join(pod.dir, 'latido.json')); i += 1) await new Promise((r) => { setTimeout(r, 100); });
   lab = await levantaBanco(raiz, { BANCO_VIDEO_POD_TOKEN: TOKEN, BANCO_VIDEO_CF_URL: cf.base });
 });

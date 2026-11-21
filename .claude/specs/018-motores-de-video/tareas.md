@@ -18,7 +18,7 @@
 
 ## Gates humanos
 
-- [ ] **TAR-7** · **Gate 1**: el laboratorio firma el plan (con D-1 a D-9 decididas), las descripciones de las escenas y
+- [ ] **TAR-7** · **Gate 1**: el laboratorio firma el plan (con D-1 a D-10 decididas), las descripciones de las escenas y
   el gasto de hasta 25 USD, y escribe las llaves por terminal.
 
 ## Tramo B · fotogramas (dentro del tope)

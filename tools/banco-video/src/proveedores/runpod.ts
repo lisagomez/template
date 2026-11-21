@@ -40,71 +40,82 @@ export const urlDelPod = (id: string, puerto: number) => `https://${id}-${puerto
 
 const ESTADOS: Readonly<Record<string, EstadoPod>> = { RUNNING: 'encendido', EXITED: 'apagado', TERMINATED: 'borrado', CREATED: 'creando' };
 
-export function nubeRunpod(o: OpcionesRunpod): NubeGpu {
-  const api = async (metodo: string, ruta: string, cuerpo?: unknown): Promise<unknown> => {
-    o.red.exige('RunPod'); // sin bandera de gasto, ni se lee la llave
-    const r = await o.red.pide('RunPod', `${o.base ?? BASE}${ruta}`, {
-      method: metodo,
-      headers: { authorization: `Bearer ${o.llave()}`, 'content-type': 'application/json' },
-      ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
-    });
-    if (!r.ok) throw new Error(`RunPod ${metodo} ${ruta} respondió ${r.status}`);
-    return r.status === 204 ? null : r.json();
-  };
-  const pod = (id: string, ruta: string, init: RequestInit = {}) => o.red.pide('el pod', `${urlDelPod(id, o.puertoPod)}${ruta}`, {
-    ...init, headers: { authorization: `Bearer ${o.tokenPod}`, ...(init.headers ?? {}) },
+/** La API REST v2. Sin bandera de gasto lanza antes de leer la llave. */
+async function api(o: OpcionesRunpod, metodo: string, ruta: string, cuerpo?: unknown): Promise<unknown> {
+  o.red.exige('RunPod');
+  const r = await o.red.pide('RunPod', `${o.base ?? BASE}${ruta}`, {
+    method: metodo,
+    headers: { authorization: `Bearer ${o.llave()}`, 'content-type': 'application/json' },
+    ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
   });
-  // GraphQL `gpuTypes { secureCloud communityCloud }` (documentado en sdks/graphql/manage-pods; sin verificar en respuesta).
-  const disponibilidad = async (gpu: string) => {
-    o.red.exige('RunPod');
-    const r = await o.red.pide('RunPod', o.graphql ?? GRAPHQL, {
-      method: 'POST', headers: { authorization: `Bearer ${o.llave()}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ query: 'query($id:String){ gpuTypes(input:{id:$id}){ id secureCloud communityCloud } }', variables: { id: gpu } }),
-    });
-    const d = (await r.json()) as { data?: { gpuTypes?: { secureCloud?: boolean; communityCloud?: boolean }[] } };
-    const t = d.data?.gpuTypes?.[0];
-    return { secure: t?.secureCloud === true, community: t?.communityCloud === true };
-  };
+  if (!r.ok) throw new Error(`RunPod ${metodo} ${ruta} respondió ${r.status}`);
+  return r.status === 204 ? null : r.json();
+}
+
+/** El servidor del banco dentro del pod, con su token de un solo uso (no la llave de RunPod). */
+const delPod = (o: OpcionesRunpod, id: string, ruta: string, init: RequestInit = {}) => o.red.pide('el pod', `${urlDelPod(id, o.puertoPod)}${ruta}`, {
+  ...init, headers: { authorization: `Bearer ${o.tokenPod}`, ...(init.headers ?? {}) },
+});
+
+/** GraphQL `gpuTypes { secureCloud communityCloud }` (documentado en sdks/graphql/manage-pods; sin verificar en respuesta). */
+async function disponibilidadDe(o: OpcionesRunpod, gpu: string): Promise<{ secure: boolean; community: boolean }> {
+  o.red.exige('RunPod');
+  const r = await o.red.pide('RunPod', o.graphql ?? GRAPHQL, {
+    method: 'POST', headers: { authorization: `Bearer ${o.llave()}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ query: 'query($id:String){ gpuTypes(input:{id:$id}){ id secureCloud communityCloud } }', variables: { id: gpu } }),
+  });
+  const d = (await r.json()) as { data?: { gpuTypes?: { secureCloud?: boolean; communityCloud?: boolean }[] } };
+  const t = d.data?.gpuTypes?.[0];
+  return { secure: t?.secureCloud === true, community: t?.communityCloud === true };
+}
+
+/** RF-39: solo Secure. Si la GPU no está ahí no se crea nada; si el pod sale en otra nube, se termina en el acto. */
+async function creaPod(o: OpcionesRunpod, { nombre, gpu, env }: { nombre: string; gpu: string; env: Readonly<Record<string, string>> }) {
+  const disp = await disponibilidadDe(o, gpu);
+  if (!disp.secure) throw new SoloCommunity(`RF-39: ${gpu} no está en Secure Cloud${disp.community ? ' (solo en Community)' : ''}: no se usa`);
+  // `name`, `cloud`, `gpu {id,count}` y `env` están en la documentación de POST /v2/pods; `image`, `volumeInGb` y `ports`, sin verificar.
+  const r = (await api(o, 'POST', '/pods', { name: nombre, cloud: 'SECURE', gpu: { id: gpu, count: 1 }, env, image: o.imagen, volumeInGb: o.volumenGb, ports: [`${o.puertoPod}/http`] })) as { id?: string; cloud?: string; costPerHr?: number };
+  if (!r.id) throw new Error('RunPod no devolvió el id del pod');
+  if (r.cloud !== 'SECURE') {
+    await api(o, 'POST', `/pods/${r.id}/action`, { action: 'terminate' });
+    throw new SoloCommunity(`RF-39: el pod salió en ${r.cloud ?? 'una nube sin declarar'}, no en SECURE: se terminó`);
+  }
+  return { id: r.id, nube: r.cloud, gpu, tarifaUsdHora: typeof r.costPerHr === 'number' ? r.costPerHr : null };
+}
+
+/** RF-24: lo que queda de la prueba en la nube, por el prefijo de su nombre. */
+async function inventarioDe(o: OpcionesRunpod, prefijo: string): Promise<{ pods: number; volumenes: number }> {
+  const lista = <T>(x: T[] | Record<string, T[] | undefined>): T[] => (Array.isArray(x) ? x : Object.values(x).find(Array.isArray) ?? []);
+  const nuestros = (xs: { name?: string }[]) => xs.filter((x) => x.name?.startsWith(prefijo)).length;
+  const pods = (await api(o, 'GET', '/pods')) as { name?: string }[] | Record<string, { name?: string }[] | undefined>;
+  const vols = (await api(o, 'GET', '/network-volumes')) as { name?: string }[] | Record<string, { name?: string }[] | undefined>;
+  return { pods: nuestros(lista(pods)), volumenes: nuestros(lista(vols)) };
+}
+
+export function nubeRunpod(o: OpcionesRunpod): NubeGpu {
   return {
-    disponibilidad,
-    async crea({ nombre, gpu, env }) {
-      const disp = await disponibilidad(gpu);
-      if (!disp.secure) throw new SoloCommunity(`RF-39: ${gpu} no está en Secure Cloud${disp.community ? ' (solo en Community)' : ''}: no se usa`);
-      // `name`, `cloud`, `gpu {id,count}` y `env` están en la documentación de POST /v2/pods; `image`, `volumeInGb` y `ports`, sin verificar.
-      const r = (await api('POST', '/pods', { name: nombre, cloud: 'SECURE', gpu: { id: gpu, count: 1 }, env, image: o.imagen, volumeInGb: o.volumenGb, ports: [`${o.puertoPod}/http`] })) as { id?: string; cloud?: string; costPerHr?: number };
-      if (!r.id) throw new Error('RunPod no devolvió el id del pod');
-      if (r.cloud !== 'SECURE') {
-        await api('POST', `/pods/${r.id}/action`, { action: 'terminate' });
-        throw new SoloCommunity(`RF-39: el pod salió en ${r.cloud ?? 'una nube sin declarar'}, no en SECURE: se terminó`);
-      }
-      return { id: r.id, nube: r.cloud, gpu, tarifaUsdHora: typeof r.costPerHr === 'number' ? r.costPerHr : null };
-    },
+    disponibilidad: (gpu) => disponibilidadDe(o, gpu),
+    crea: (x) => creaPod(o, x),
     async estado(id) {
-      const r = (await api('GET', `/pods/${id}`)) as { desiredStatus?: string; status?: string };
+      const r = (await api(o, 'GET', `/pods/${id}`)) as { desiredStatus?: string; status?: string };
       return ESTADOS[r.desiredStatus ?? r.status ?? ''] ?? 'creando';
     },
-    async apaga(id) { await api('POST', `/pods/${id}/action`, { action: 'stop' }); },
-    async borra(id) { await api('POST', `/pods/${id}/action`, { action: 'terminate' }); },
+    async apaga(id) { await api(o, 'POST', `/pods/${id}/action`, { action: 'stop' }); },
+    async borra(id) { await api(o, 'POST', `/pods/${id}/action`, { action: 'terminate' }); },
     async archivos(id) {
-      const r = await pod(id, '/archivos');
+      const r = await delPod(o, id, '/archivos');
       if (!r.ok) throw new Error(`el pod no listó sus archivos (${r.status})`);
       return (await r.json()) as ArchivoRemoto[];
     },
     async borraArchivo(id, ruta) {
-      const r = await pod(id, `/archivos?ruta=${encodeURIComponent(ruta)}`, { method: 'DELETE' });
+      const r = await delPod(o, id, `/archivos?ruta=${encodeURIComponent(ruta)}`, { method: 'DELETE' });
       if (!r.ok) throw new Error(`el pod no borró ${ruta} (${r.status})`);
     },
     async cobrado(id) {
-      const r = (await api('GET', `/billing/pods?podId=${encodeURIComponent(id)}&bucketSize=hour`)) as { records?: { totalAmount?: number }[] };
+      const r = (await api(o, 'GET', `/billing/pods?podId=${encodeURIComponent(id)}&bucketSize=hour`)) as { records?: { totalAmount?: number }[] };
       const filas = r.records ?? [];
       return filas.length ? filas.reduce((n, f) => n + (f.totalAmount ?? 0), 0) : null;
     },
-    async inventario(prefijo) {
-      const pods = ((await api('GET', '/pods')) as { name?: string }[] | { pods?: { name?: string }[] });
-      const vols = ((await api('GET', '/network-volumes')) as { name?: string }[] | { networkVolumes?: { name?: string }[] });
-      const lista = <T>(x: T[] | Record<string, T[] | undefined>): T[] => (Array.isArray(x) ? x : Object.values(x).find(Array.isArray) ?? []);
-      const nuestros = (xs: { name?: string }[]) => xs.filter((x) => x.name?.startsWith(prefijo)).length;
-      return { pods: nuestros(lista(pods)), volumenes: nuestros(lista(vols)) };
-    },
+    inventario: (prefijo) => inventarioDe(o, prefijo),
   };
 }

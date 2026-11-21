@@ -176,3 +176,10 @@ Las decide el laboratorio. Cada una lleva una propuesta.
   no hace falta. El del pod lo trae RunPod.
 - **D-9 · Un tope fuera del software**: que el saldo de la cuenta de RunPod no pase de unos 30 USD. Con saldo cero,
   RunPod detiene los pods (docs pods/pricing).
+- **D-10 · El costo de la referencia puede quedar desconocido, y entonces la regla no decide.** AI Gateway calcula el
+  costo por tokens, y para video puede no informarlo. Por decisión del laboratorio del 2026-11-19, eso es «desconocido»,
+  no una estimación. Con un solo clip de la referencia sin costo, su costo por minuto es desconocido y la regla sellada
+  da «sin veredicto»: lo enseñó la corrida en seco. Propuesta: pagar la referencia con los créditos de Unified Billing
+  de AI Gateway, que según su documentación registra el costo siempre. Si aun así falta, se concilia con la facturación
+  de Cloudflare en el tramo D, como prorrateo de lo cobrado, antes de aplicar la regla. Alternativa: aceptar como costo
+  el precio publicado por los segundos pedidos, con origen «tarifa», como se hace con la tarifa del pod.

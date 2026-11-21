@@ -244,7 +244,7 @@ trayectoria de la corrida.
 
 ## Paquete del gate 1 (lo que firma el laboratorio)
 
-1. **El plan**: este PRP y `.claude/specs/018-motores-de-video/plan.md`, con las dudas D-1 a D-9 decididas.
+1. **El plan**: este PRP y `.claude/specs/018-motores-de-video/plan.md`, con las dudas D-1 a D-10 decididas.
 2. **Las escenas**: las 10 de `tools/banco-video/config/escenas.json`, con su declaración RF-2. Verticales: e01, e02 y
    e05. Se pueden leer con `node tools/banco-video/bin/banco-video.ts escenas`.
 3. **El gasto**: autorización de hasta **25 USD para toda la prueba**, fotogramas incluidos. El tope no se negocia en

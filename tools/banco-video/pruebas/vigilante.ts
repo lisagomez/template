@@ -22,7 +22,7 @@ function vuelta(dir: string, t: number, actividad: object | null, extra: Record<
   chmodSync(join(bin, 'runpodctl'), 0o755);
   if (actividad) writeFileSync(join(dir, 'banco', 'actividad.json'), JSON.stringify(actividad));
   const salida = execFileSync('python3', ['-I', VIGILANTE, '--una-vez'], {
-    env: { PATH: `${bin}:/usr/bin:/bin`, BANCO_DIR: join(dir, 'banco'), RUNPOD_POD_ID: 'pod-prueba', VIGILANTE_AHORA: String(t), ...extra }, encoding: 'utf8',
+    env: { NODE_ENV: 'test', PATH: `${bin}:/usr/bin:/bin`, BANCO_DIR: join(dir, 'banco'), RUNPOD_POD_ID: 'pod-prueba', VIGILANTE_AHORA: String(t), ...extra }, encoding: 'utf8',
   });
   return { latido: JSON.parse(salida) as { apagar: boolean; motivo: string; accion?: string }, llamadas: existsSync(join(dir, 'llamadas.txt')) ? readFileSync(join(dir, 'llamadas.txt'), 'utf8') : '' };
 }
@@ -58,7 +58,7 @@ test('sin actividad legible cuenta desde su arranque; y la vida máxima apaga pa
 test('cada vuelta deja su latido, y si no puede apagar lo dice en vez de callar', () => {
   const d = nuevo();
   vuelta(d, INICIO, { en_curso: false, ultima: iso(INICIO) });
-  const sin = execFileSync('python3', ['-I', VIGILANTE, '--una-vez'], { env: { PATH: '/usr/bin:/bin', BANCO_DIR: join(d, 'banco'), RUNPOD_POD_ID: 'p', VIGILANTE_AHORA: String(INICIO + 3600) }, encoding: 'utf8' });
+  const sin = execFileSync('python3', ['-I', VIGILANTE, '--una-vez'], { env: { NODE_ENV: 'test', PATH: '/usr/bin:/bin', BANCO_DIR: join(d, 'banco'), RUNPOD_POD_ID: 'p', VIGILANTE_AHORA: String(INICIO + 3600) }, encoding: 'utf8' });
   assert.match(JSON.parse(sin).accion, /NO SE PUDO APAGAR/);
   assert.equal((JSON.parse(readFileSync(join(d, 'banco', 'latido.json'), 'utf8')) as { cuando: string }).cuando, iso(INICIO + 3600).replace('.000Z', 'Z'));
 });
