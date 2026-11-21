@@ -21,12 +21,15 @@ export default async function Pagina({ params }: { params: Promise<{ id: string 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect(`/login?siguiente=/reel/${id}`);
-  const { data: p } = await supabase.from('reel_proyectos').select('id, titulo, estado').eq('id', id).maybeSingle();
+  // Todo cuelga solo del id: va en un viaje. Si el proyecto no es de quien mira, RLS no devuelve nada y se descarta.
+  const [{ data: p }, { data: v }, { data: registro }, { data: consentimientos }, r] = await Promise.all([
+    supabase.from('reel_proyectos').select('id, titulo, estado').eq('id', id).maybeSingle(),
+    supabase.from('reel_versiones').select('numero, huella').eq('proyecto_id', id).order('numero', { ascending: false }).limit(1).maybeSingle(),
+    supabase.from('reel_aprobaciones').select('decision, version, huella, creado_en, revocada_en, nota').eq('proyecto_id', id).order('creado_en', { ascending: false }),
+    supabase.from('reel_consentimientos').select('id, alias, rol, alcance, vigente_hasta, revocado_en').eq('proyecto_id', id).neq('rol', 'dueno').order('creado_en'),
+    leeJson<ResultadoLocal>(join(carpetaDe(user.id, id), 'resultado.json')),
+  ]);
   if (!p) notFound();
-  const { data: v } = await supabase.from('reel_versiones').select('numero, huella').eq('proyecto_id', id).order('numero', { ascending: false }).limit(1).maybeSingle();
-  const { data: registro } = await supabase.from('reel_aprobaciones').select('decision, version, huella, creado_en, revocada_en, nota').eq('proyecto_id', id).order('creado_en', { ascending: false });
-  const { data: consentimientos } = await supabase.from('reel_consentimientos').select('id, alias, rol, alcance, vigente_hasta, revocado_en').eq('proyecto_id', id).neq('rol', 'dueno').order('creado_en');
-  const r = await leeJson<ResultadoLocal>(join(carpetaDe(user.id, id), 'resultado.json'));
   const obs = [...(r?.observaciones ?? []), ...(r?.master?.qa ?? [])];
   return (
     <main className="mx-auto max-w-lg space-y-3 px-4 py-6">
