@@ -1,0 +1,11 @@
+{
+  "departamento": "prueba-video",
+  "version": "1",
+  "_comentario": "Spec 018. El Supervisor juzga cada intento de clip sin creerle al Ejecutor: mide el clip con ffprobe y compara el registro con lo que encargó el conductor y con la lista aprobada. Solo RF-16 hace fallido un clip (error, sin salida, duración fuera de ±10 %): la resolución y los fps se registran y se informan, no rechazan. Cambiar este archivo cambia qué cuenta como clip válido: es CDC.",
+  "gates": [
+    { "regla": "clip-legible", "runner": "chequeo", "chequeo": "clipLegible", "descripcion": "RF-16: hay un clip.mp4 y ffprobe lo lee como video" },
+    { "regla": "duracion", "runner": "chequeo", "chequeo": "duracion", "descripcion": "RF-16: la duración medida no se aparta más del 10 % de 5 s" },
+    { "regla": "hilo", "runner": "chequeo", "chequeo": "hilo", "descripcion": "el registro del intento lleva el task_id de esta tarea y la toma que se encargó" },
+    { "regla": "perimetro", "runner": "chequeo", "chequeo": "perimetro", "descripcion": "RF-3, RF-38: el fotograma que salió es, byte a byte, el de la lista aprobada" }
+  ]
+}

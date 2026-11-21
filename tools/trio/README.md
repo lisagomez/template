@@ -17,6 +17,9 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
   byte la revoca.
 - **Sobrevive.** La corrida no vive dentro de una petición: un cliente que cuelga no la mata. El gasto se anota llamada por
   llamada y todo fallo se escribe en local antes de viajar.
+- **Topa antes de pasarse.** El motor que sabe cuánto costará lo siguiente lo dice (`medidor.antes({ usd })`) y la llamada
+  no se hace si lo gastado más eso pasaría un tope; sin proyección, el tope mira lo gastado. Cada fila del libro puede decir
+  de dónde sale su costo (`origen`) y dónde comprobarlo (`ref`): una estimación no se confunde con lo cobrado (0.2.0).
 
 ### Qué no hace
 
@@ -36,7 +39,7 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
 ## Requerimientos de infraestructura
 
 - **Runtime**: Node `>=22.18` (`engines`).
-- **Dependencias del sistema**: `zod` en el núcleo. `@a2a-js/sdk` 1.1.0 y `@electric-sql/pglite` 0.5.8 son peers opcionales,
+- **Dependencias del sistema**: `zod` en el núcleo. `@a2a-js/sdk` 1.3.0 y `@electric-sql/pglite` 0.5.8 son peers opcionales,
   solo para `./a2a` y `./pglite`.
 - **CPU, GPU y memoria**: no medido. Sin modelo en el núcleo.
 - **Servicios externos**: ninguno. Lo que salga a la red lo decide el motor que se inyecte.
@@ -49,7 +52,8 @@ Supervisor independiente que re-ejecuta sin creerle a nadie. Un departamento nue
 
 ## Estado
 
-> **Estado: construido en laboratorio, sin usuarios reales (corrida 1 del goal `landing-nicho`, 2026-11-05).** Contrato en
+> **Estado: construido en laboratorio, sin usuarios reales (corrida 1 del goal `landing-nicho`, 2026-11-05; la 0.2.0, del
+> banco de motores de video de la spec 018, 2026-11-21).** Contrato en
 > paridad con `contrato.py` de hermes-os-a2a@97d9f9e: 66 casos y 64 transiciones que genera el propio `contrato.py`. Tres
 > procesos por A2A con sus sabotajes en rojo. C3, C4 y CDC siguen sin firmar: sus borradores son de la corrida 2.
 

@@ -148,3 +148,53 @@ test('TopeAlcanzado es un fallo de tope, no un definitivo', async () => {
   const e = ej.estado('acme', 'demo-1', 1);
   assert.equal(e.estado === 'fallo' && e.tipo, 'tope');
 });
+
+// 0.2.0 — el tope que predice (spec 018, RF-22) y el origen del costo.
+const filaDe = (task_id: string, costoUsd: number | null) =>
+  ({ cuando: '2026-11-05T12:00:00.000Z', inquilino: 'acme', task_id, intento: 1, clase: 'c', modelo: 'm', uso: null, costoUsd, costoProveedorUsd: null });
+
+test('con proyección, el tope se detiene ANTES de la llamada que lo pasaría', () => {
+  const c = { inquilino: 'otro', taskId: 'nueva' };
+  const ahora = Date.parse('2026-11-05T12:01:00.000Z');
+  const gastado = [filaDe('a', 1.2), filaDe('b', 1.2)]; // 2.40 de un total de 3, otros inquilinos
+  const gastadoOtro = gastado.map((f) => ({ ...f, inquilino: 'otro-mas', cuando: '2026-11-05T01:00:00.000Z' })); // fuera de la ventana: solo cuenta el total
+  assert.equal(motivoSinMargen(gastadoOtro, TOPES, c, ahora), null, 'sin proyección hay margen: 2.40 < 3');
+  assert.match(motivoSinMargen(gastadoOtro, TOPES, c, ahora, { usd: 0.7 }) ?? '', /tope total se pasaría/);
+  assert.equal(motivoSinMargen(gastadoOtro, TOPES, c, ahora, { usd: 0.6 }), null, 'llegar justo a 3 no lo pasa');
+});
+
+test('una proyección desconocida cuenta con el supuesto y no abre margen', () => {
+  const t = { ...TOPES, supuestoSinDatoUsd: 0.7 };
+  const filas = [filaDe('a', 1.2), filaDe('b', 1.2)].map((f) => ({ ...f, inquilino: 'otro-mas', cuando: '2026-11-05T01:00:00.000Z' }));
+  assert.match(motivoSinMargen(filas, t, { inquilino: 'otro', taskId: 'n' }, Date.parse('2026-11-05T12:01:00.000Z'), { usd: null }) ?? '', /tope total se pasaría/);
+});
+
+test('el motor que dice lo que costará lo siguiente no llega a llamar si se pasaría', async () => {
+  let llamo = 0;
+  const predice: Motor = { nombre: 'predice', async corre({ medidor }) { for (let i = 0; i < 5; i += 1) { medidor.antes({ usd: 0.4 }); llamo += 1; medidor.anota(llamada); } return {}; } };
+  const { ej, libro } = arma(predice);
+  ej.encola(TAREA);
+  await ej.vacia();
+  const e = ej.estado('acme', 'demo-1', 1);
+  assert.equal(e.estado === 'fallo' && e.tipo, 'tope');
+  assert.equal(llamo, 2, 'con 0.80 gastados, la tercera de 0.40 pasaría el dólar: no se hace (sin proyección se hacían tres)');
+  assert.ok(resumen(libro.filas()).usd <= 1, 'lo gastado nunca pasa el tope por tarea');
+});
+
+test('el libro guarda de dónde sale cada costo y su referencia', async () => {
+  const anota: Motor = { nombre: 'origen', async corre({ medidor, dir }) {
+    medidor.antes();
+    medidor.anota({ ...llamada, origen: 'cobrado', ref: 'job-123' });
+    medidor.anota({ ...llamada, costoUsd: null });
+    writeFileSync(join(dir, 'a'), 'x');
+    return {};
+  } };
+  const { ej, libro } = arma(anota);
+  ej.encola(TAREA);
+  await ej.vacia();
+  const [con, sin] = libro.filas();
+  assert.equal(con?.origen, 'cobrado');
+  assert.equal(con?.ref, 'job-123');
+  assert.equal(sin?.costoUsd, null);
+  assert.equal('origen' in (sin ?? {}), false, 'sin origen declarado, la fila no inventa uno');
+});

@@ -1,4 +1,4 @@
-/** Punto de entrada `./a2a`: aparte del núcleo porque necesita `@a2a-js/sdk` (peer opcional, pineado a 1.1.0). */
+/** Punto de entrada `./a2a`: aparte del núcleo porque necesita `@a2a-js/sdk` (peer opcional, pineado a 1.3.0). */
 export * from './servicio.js';
 export * from './cliente.js';
 export * from './enlaces.js';

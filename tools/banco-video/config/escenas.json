@@ -1,0 +1,98 @@
+{
+  "_comentario": "Spec 018, RF-1 a RF-5. Diez escenas sintéticas de 5 s; `prompt` es lo que reciben los tres motores, igual para todos (RF-8), y `inicio` describe el primer cuadro, del que sale el fotograma clave. Las tres con `vertical: true` se generan también a 720x1280 (RF-5). Cada una lleva su declaración de RF-2. Cambiar este archivo después del gate 2 revoca la aprobación de la lista: la aprobación es por huella.",
+  "version": "1",
+  "duracion_s": 5,
+  "estilo_fotograma": "Photorealistic still photograph, natural light, sharp focus. No text, no letters, no logos, no watermarks, no people, no faces.",
+  "escenas": [
+    {
+      "id": "e01",
+      "titulo": "Vapor de una taza de café",
+      "descripcion": "Una taza de cerámica blanca sin marcas sobre una mesa de madera; el vapor sube despacio y se enrosca. La cámara se acerca muy lento.",
+      "inicio": "A plain white ceramic cup of black coffee on a rustic wooden table, thin steam above the cup, soft morning window light from the left, shallow depth of field.",
+      "prompt": "Thin steam rises slowly from a plain white ceramic cup of black coffee on a rustic wooden table and curls in the soft morning light. The camera slowly pushes in. Calm, realistic motion. No text, no logos, no people.",
+      "vertical": true,
+      "declaracion": { "personas_reales": false, "marcas": false, "lugares_identificables": false, "voces_de_terceros": false, "nota": "Objeto genérico, taza sin marca ni texto." }
+    },
+    {
+      "id": "e02",
+      "titulo": "Tinta azul en un vaso de agua",
+      "descripcion": "Gotas de tinta azul caen en un vaso de agua clara y se abren en nubes que giran. Cámara fija, fondo gris liso.",
+      "inicio": "A clear glass of still water in front of a smooth light gray background, a single drop of deep blue ink just touching the water surface, studio lighting.",
+      "prompt": "Drops of deep blue ink fall into a clear glass of water and bloom into slow swirling clouds against a smooth light gray background. Static camera, studio lighting, fluid realistic motion. No text, no logos, no people.",
+      "vertical": true,
+      "declaracion": { "personas_reales": false, "marcas": false, "lugares_identificables": false, "voces_de_terceros": false, "nota": "Material de estudio, sin objetos reconocibles." }
+    },
+    {
+      "id": "e03",
+      "titulo": "Olas contra rocas al atardecer",
+      "descripcion": "Olas rompen contra unas rocas oscuras genéricas al atardecer. Toma aérea que avanza despacio sobre la costa.",
+      "inicio": "Aerial view of dark generic rocks at the edge of the sea at sunset, white foam around the rocks, warm orange light on the water, no buildings, no land features that identify a place.",
+      "prompt": "Ocean waves crash against dark generic rocks at sunset, white foam spreading over the stones. Slow aerial camera moving forward over the coastline. Warm orange light, realistic water motion. No buildings, no text, no logos, no people.",
+      "vertical": false,
+      "declaracion": { "personas_reales": false, "marcas": false, "lugares_identificables": false, "voces_de_terceros": false, "nota": "Costa genérica, sin edificios ni accidentes reconocibles." }
+    },
+    {
+      "id": "e04",
+      "titulo": "Engranajes de latón girando",
+      "descripcion": "Macro de engranajes de latón de un mecanismo genérico que giran engranados, a velocidad constante. Cámara fija.",
+      "inicio": "Macro close-up of interlocking polished brass gears of a generic mechanism, no engravings, no numbers, dark background, warm side light.",
+      "prompt": "Macro shot of interlocking polished brass gears of a generic mechanism turning smoothly at constant speed, teeth meshing precisely. Static camera, dark background, warm side light. No engravings, no numbers, no text, no logos.",
+      "vertical": false,
+      "declaracion": { "personas_reales": false, "marcas": false, "lugares_identificables": false, "voces_de_terceros": false, "nota": "Mecanismo genérico, sin grabados, números ni marca." }
+    },
+    {
+      "id": "e05",
+      "titulo": "Colibrí frente a una flor roja",
+      "descripcion": "Un colibrí verde se sostiene en el aire frente a una flor roja tubular, aleteando muy rápido, y se acerca a beber. Fondo verde desenfocado.",
+      "inicio": "A green hummingbird hovering in front of a red tubular flower, wings blurred, soft green blurred garden background, natural daylight.",
+      "prompt": "A green hummingbird hovers in front of a red tubular flower with fast beating wings, then moves closer to drink. Soft green blurred background, natural daylight, realistic fast motion. No text, no logos, no people.",
+      "vertical": true,
+      "declaracion": { "personas_reales": false, "marcas": false, "lugares_identificables": false, "voces_de_terceros": false, "nota": "Animal genérico en jardín desenfocado." }
+    },
+    {
+      "id": "e06",
+      "titulo": "Manos amasando pan",
+      "descripcion": "Dos manos genéricas, sin rostro ni rasgos que identifiquen a nadie, amasan una bola de masa sobre una mesa enharinada. Plano cenital cerrado.",
+      "inicio": "Top-down close-up of two generic hands kneading a ball of bread dough on a floured wooden table, only hands and forearms visible, no jewelry, no tattoos, no face.",
+      "prompt": "Top-down close-up of two generic hands kneading a ball of bread dough on a floured wooden table, pressing and folding it. Only hands and forearms visible, no face. Realistic hand motion and anatomy. No jewelry, no tattoos, no text, no logos.",
+      "vertical": false,
+      "declaracion": { "personas_reales": false, "marcas": false, "lugares_identificables": false, "voces_de_terceros": false, "nota": "Manos genéricas sintéticas, sin rostro, joyas ni tatuajes. Prueban deformaciones." }
+    },
+    {
+      "id": "e07",
+      "titulo": "Barco de papel bajo la lluvia",
+      "descripcion": "Un barco de papel blanco sin texto flota en un charco mientras cae lluvia fina; las gotas forman anillos. Cámara baja, casi a ras del agua.",
+      "inicio": "A small folded white paper boat with no writing floating on a puddle on dark asphalt, light rain, small ripples, low camera angle near the water surface, overcast light.",
+      "prompt": "A small folded white paper boat with no writing drifts slowly across a puddle while light rain falls, raindrops making expanding rings around it. Low camera angle near the water surface, overcast light. No text, no logos, no people.",
+      "vertical": false,
+      "declaracion": { "personas_reales": false, "marcas": false, "lugares_identificables": false, "voces_de_terceros": false, "nota": "Objeto genérico sin escritura." }
+    },
+    {
+      "id": "e08",
+      "titulo": "Campo de trigo con viento",
+      "descripcion": "Un campo de trigo dorado se mece con el viento bajo nubes que avanzan. La cámara sube despacio, como en grúa.",
+      "inicio": "A golden wheat field under a blue sky with large white clouds, wheat stalks bending slightly, no fences, no buildings, no roads, afternoon light.",
+      "prompt": "A golden wheat field sways in the wind under large white clouds drifting across a blue sky. The camera slowly rises like a crane shot. Afternoon light, realistic natural motion. No buildings, no roads, no text, no logos, no people.",
+      "vertical": false,
+      "declaracion": { "personas_reales": false, "marcas": false, "lugares_identificables": false, "voces_de_terceros": false, "nota": "Paisaje genérico, sin construcciones ni caminos." }
+    },
+    {
+      "id": "e09",
+      "titulo": "Pieza de ajedrez que cae",
+      "descripcion": "Un rey de ajedrez de madera cae sobre un tablero liso sin marcas, rebota una vez y rueda hasta detenerse. Cámara lateral, cámara lenta.",
+      "inicio": "A wooden chess king piece in mid-air just above a plain wooden chessboard with no markings or letters, side view, soft studio light, dark background.",
+      "prompt": "A wooden chess king piece falls onto a plain wooden chessboard with no markings, bounces once and rolls to a stop. Side view, slow motion, soft studio light, dark background, physically plausible motion. No text, no letters, no logos.",
+      "vertical": false,
+      "declaracion": { "personas_reales": false, "marcas": false, "lugares_identificables": false, "voces_de_terceros": false, "nota": "Pieza y tablero genéricos, sin letras ni números." }
+    },
+    {
+      "id": "e10",
+      "titulo": "Ciudad de juguete al anochecer",
+      "descripcion": "Una ciudad de bloques de madera de juguete sobre una mesa; al caer la luz, las ventanas pintadas se encienden una a una. Cámara que gira despacio.",
+      "inicio": "A small toy city made of plain wooden blocks on a table at dusk, tiny painted windows still dark, warm fading light, no text, no signs, no logos.",
+      "prompt": "A small toy city made of plain wooden blocks on a table at dusk; tiny windows light up one by one as the daylight fades. The camera slowly orbits around the toy city. No text, no signs, no logos, no people.",
+      "vertical": false,
+      "declaracion": { "personas_reales": false, "marcas": false, "lugares_identificables": false, "voces_de_terceros": false, "nota": "Ciudad de juguete ficticia: no es ningún lugar real." }
+    }
+  ]
+}

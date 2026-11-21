@@ -1,0 +1,53 @@
+# Tareas 018 — Prueba comparativa de motores de video
+
+> Plan: `plan.md` · PRP: `.claude/PRPs/PRP-019-prueba-de-motores-de-video.md` · goal: `docs/goals/motores-de-video.md`.
+> Una tarea se marca solo con su evidencia pegada en la sesión de su tramo.
+
+## Tramo A · en seco (US$0) — 2026-11-21
+
+- [x] **TAR-1** · La spec registrada como 018: la de entrada con «Spec 018» en la línea 1 y nada más,
+  `sha256:e5cbffb1bdca224dff2b709b782ab02febe836ecf6b2c8341bdeff909eec43a0`, con la 017 ya en `main`.
+- [x] **TAR-2** · Plan y PRP-019: las dudas de plan resueltas con su fuente, los cinco puntos del trío, el C3 y el costo
+  por toma y por fotograma. **Propuesta, sin firmar**: la firma el laboratorio en el gate 1 (TAR-7).
+- [x] **TAR-3** · La regla RF-32 a RF-35 en código, con casos que pasan y que no, y su sello
+  (`sha256:54a7dc8292a6eb70705b5bd08f027616b3adb6ddcb5347036090b91daf32e043`).
+- [x] **TAR-4** · Las 10 escenas sintéticas con su declaración RF-2 y las 3 verticales (e01, e02 y e05). Pendiente la
+  revisión del laboratorio en el gate 1.
+- [x] **TAR-5** · Trío 0.2.0: el tope que predice y el origen de cada costo, con sus pruebas.
+- [x] **TAR-6** · El banco, probado contra simulados en tres procesos A2A, con las siembras cazadas y el comando de estado.
+
+## Gates humanos
+
+- [ ] **TAR-7** · **Gate 1**: el laboratorio firma el plan (con D-1 a D-9 decididas), las descripciones de las escenas y
+  el gasto de hasta 25 USD, y escribe las llaves por terminal.
+
+## Tramo B · fotogramas (dentro del tope)
+
+- [ ] **TAR-8** · Verificar contra la API real, con la primera llamada de imagen (la más barata):
+  - la ruta de Workers AI y la forma de la respuesta;
+  - que AI Gateway devuelva `cf-aig-log-id` y el costo;
+  - que `@cf/leonardo/lucid-origin` lo aloje Cloudflare.
+- [ ] **TAR-9** · Los 13 fotogramas, la lista completa entregada y su huella esperando el gate 2.
+- [ ] **TAR-10** · **Gate 2**: el laboratorio aprueba la lista por escrito (RF-3).
+
+## Tramo C · la corrida (≤ 25 USD, contando B)
+
+- [ ] **TAR-11** · El servidor del banco dentro del pod, en Python:
+  - habla el protocolo de `src/proveedores/pod.ts`;
+  - escribe la actividad que lee el vigilante;
+  - mide los segundos de GPU y la memoria máxima;
+  - saca la SHA-256 de cada archivo de pesos (RF-10).
+
+  Va sobre una imagen fijada por digest.
+- [ ] **TAR-12** · Verificar RunPod REST v2 campo por campo con lecturas que no cobran. Después, el simulacro del vigilante:
+  con un umbral de 60 s, el pod pasa solo a `EXITED`.
+- [ ] **TAR-13** · Las 39 tomas en orden, con el hilo por `task_id` y el estado pegado al cerrar cada escena.
+- [ ] **TAR-14** · La limpieza con inventario 0 y 0, y la comprobación a las 24 h, de solo lectura y que se borra sola.
+- [ ] **TAR-15** · El paquete ciego entregado y la huella de la correspondencia pegada.
+
+## Tramo D · revelar (US$0)
+
+- [ ] **TAR-16** · Las calificaciones del laboratorio: N clips por 5 respuestas.
+- [ ] **TAR-17** · Revelar, conciliar con la facturación, el informe RF-36 y su recálculo.
+- [ ] **TAR-18** · La trayectoria de la corrida en la línea `herramientas`, solo forma y sin la correspondencia.
+- [ ] **TAR-19** · La spec cerrada: estas tareas marcadas, `verifica:specs` y `validate` en verde.

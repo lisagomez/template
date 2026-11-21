@@ -1,0 +1,9 @@
+{
+  "departamento": "prueba-video-lista",
+  "version": "1",
+  "_comentario": "Spec 018, gate 2 (RF-3). La lista completa: las 10 escenas con su declaración de RF-2 y sus 13 fotogramas a la resolución exacta, hechos con un modelo alojado por Cloudflare. Aprobada por el Supervisor queda esperando al laboratorio, que aprueba su huella exacta; cambiar un byte revoca la aprobación.",
+  "gates": [
+    { "regla": "lista-completa", "runner": "chequeo", "chequeo": "listaCompleta", "descripcion": "RF-1, RF-2, RF-4, RF-5: 10 escenas válidas y 13 fotogramas medidos a 1280x720 y 720x1280" },
+    { "regla": "modelo-cloudflare", "runner": "chequeo", "chequeo": "modeloCloudflare", "descripcion": "los fotogramas salen de un modelo @cf/, alojado por Cloudflare (su asiento en el libro lo cruza el hilo)" }
+  ]
+}

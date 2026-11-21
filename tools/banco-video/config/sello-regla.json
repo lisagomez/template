@@ -1,0 +1,7 @@
+{
+  "archivo": "src/regla.ts",
+  "huella": "sha256:54a7dc8292a6eb70705b5bd08f027616b3adb6ddcb5347036090b91daf32e043",
+  "version": "spec-018-regla-v1",
+  "sellada": "2026-11-21",
+  "nota": "Lazo l-regla-antes: la regla se sella en el tramo A, antes del primer clip, y al revelar (tramo D) se carga solo si su huella es esta. Cambiar src/regla.ts después de sellar pone en rojo pruebas/regla.ts."
+}

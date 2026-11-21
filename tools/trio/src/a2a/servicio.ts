@@ -1,5 +1,5 @@
 /**
- * Un servicio del trío como agente A2A real: SDK oficial 1.1.0, JSON-RPC, protocolo 1.0, Agent Card
+ * Un servicio del trío como agente A2A real: SDK oficial 1.3.0, JSON-RPC, protocolo 1.0, Agent Card
  * firmada. Mismo patrón y mismas reglas que la pasarela de `ventas-whatsapp`:
  *  - el inquilino sale del token, nunca de la petición;
  *  - lo ajeno y lo que está fuera de propósito responden igual que lo que no existe;

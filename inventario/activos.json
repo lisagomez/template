@@ -292,11 +292,19 @@
   },
   {
    "id": "TPL-trio",
-   "nombre": "Trio Orquestador, Ejecutor y Supervisor: contrato en paridad con hermes-os-a2a, Supervisor sin modelo con reglas por departamento, Ejecutor con gasto y fallos en local, Orquestador con reintento y tope, A2A en tres procesos y estado en PGlite con RLS forzada (0.1.0)",
+   "nombre": "Trio Orquestador, Ejecutor y Supervisor: contrato en paridad con hermes-os-a2a, Supervisor sin modelo con reglas por departamento, Ejecutor con gasto y fallos en local, Orquestador con reintento y tope, A2A en tres procesos y estado en PGlite con RLS forzada; tope que predice y origen de cada costo (0.2.0)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
    "ubicacion": "tools/trio", "responsable": "dep-sw",
-   "origen": ["docs/goals/landing-nicho.md", "docs/goals/landing-nicho-triaje.md"],
+   "origen": ["docs/goals/landing-nicho.md", "docs/goals/landing-nicho-triaje.md", "docs/goals/motores-de-video.md"],
    "cubre": ["tools/trio"]
+  },
+  {
+   "id": "TPL-banco-video",
+   "nombre": "Banco de prueba de motores de video (spec 018): departamento DE PRUEBA del trío en A2A local que mide Wan 2.2 y LTX-2.5 en RunPod Secure Cloud contra una referencia cerrada de Workers AI, con tope predictivo, vigilante en el pod, sincronización con huella, paquete ciego, regla sellada e informe recalculable; dry-run por defecto (0.1.0)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "tools/banco-video", "responsable": "dep-sw",
+   "origen": [".claude/specs/018-motores-de-video", ".claude/PRPs/PRP-019-prueba-de-motores-de-video.md", "docs/goals/motores-de-video.md"],
+   "cubre": ["tools/banco-video"]
   },
   {
    "id": "TPL-landing-nicho",

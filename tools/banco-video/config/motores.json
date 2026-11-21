@@ -1,0 +1,61 @@
+{
+  "_comentario": "Los tres motores de la spec 018 (RF-6, RF-7, RF-10). PROPUESTA para el gate 1: la firma el laboratorio con el plan. Pesos y código fijados por revisión exacta (C1); las huellas SHA-256 de cada archivo de pesos se miden al montar en el pod (tramo C) y van al registro, no aquí. Fuentes consultadas el 2026-11-21: ver .claude/specs/018-motores-de-video/plan.md.",
+  "version": "1",
+  "estimado_fotograma_usd": 0.05,
+  "imagen": { "modelo": "@cf/leonardo/lucid-origin", "motivo": "alojado por Cloudflare; acepta width y height hasta 2500, así que da 1280x720 y 720x1280 exactos. SDXL Lightning quedó en desuso el 2026-11-20 y FLUX.1 schnell no acepta tamaño." },
+  "gpu": {
+    "nube": "SECURE",
+    "tipo": "NVIDIA H100 NVL",
+    "memoria_gb": 94,
+    "alternativas": ["NVIDIA H100 PCIe", "NVIDIA A100-SXM4-80GB"],
+    "motivo": "Wan 2.2 I2V-A14B pide al menos 80 GB a 1280x720 (con descarga a CPU) y LTX-2.5 recomienda A100 80 GB o H100: los 94 GB dejan margen sin descargar. La misma GPU para los dos abiertos (RF-7); no se cambia a media prueba."
+  },
+  "motores": [
+    {
+      "id": "wan-2.2",
+      "clase": "abierto",
+      "familia": "wan",
+      "nombre": "Wan 2.2 I2V-A14B",
+      "pesos": "Wan-AI/Wan2.2-I2V-A14B@206a9ee1b7bfaaf8f7e4d81335650533490646a3",
+      "codigo": "Wan-Video/Wan2.2@1ea34ff48f87168174e12956e200b1d908b1c5ff",
+      "licencia": { "nombre": "Apache-2.0", "url": "https://github.com/Wan-Video/Wan2.2/blob/main/LICENSE.txt", "uso_comercial_bajo_10m": true },
+      "acepta_fotograma": true,
+      "resolucion_pedida": { "h": [1280, 720], "v": [720, 1280] },
+      "fps": 16,
+      "cuadros": 81,
+      "parametros": { "task": "i2v-A14B", "sample_steps": 40, "sample_shift": 5.0, "sample_guide_scale": 3.5, "frame_num": 81 },
+      "estimado_primer_clip_usd": 1.6
+    },
+    {
+      "id": "ltx-2.5",
+      "clase": "abierto",
+      "familia": "ltx",
+      "nombre": "LTX-2.5 (destilado)",
+      "pesos": "Lightricks/LTX-2.5@49b093a39c19169a8a81721dcc541e07e945232f",
+      "codigo": "Lightricks/LTX-2@v1.6.2 (f0f2f8607189c78a72420b2b63cb1975b5eca179)",
+      "licencia": { "nombre": "LTX-2.x Community License Agreement (enmendada 2026-11-11)", "url": "https://github.com/Lightricks/LTX-2/blob/main/LICENSE-2_x", "uso_comercial_bajo_10m": true },
+      "acepta_fotograma": true,
+      "resolucion_pedida": { "h": [1280, 720], "v": [720, 1280] },
+      "restriccion_resolucion": "ancho y alto divisibles por 32: 720 no lo es. Lo decide el laboratorio en el gate 1 (ver plan, duda D-1).",
+      "fps": 24,
+      "cuadros": 121,
+      "parametros": { "pipeline": "ltx_pipelines.distilled", "num_frames": 121, "cfg": 1, "pasos": 8 },
+      "estimado_primer_clip_usd": 0.27,
+      "requiere": "repo con acceso restringido en Hugging Face: el laboratorio acepta la licencia y pasa su token por terminal"
+    },
+    {
+      "id": "referencia",
+      "clase": "referencia",
+      "familia": "seedance",
+      "nombre": "Seedance 1.0 Pro Fast (ByteDance), por Workers AI",
+      "modelo": "bytedance/seedance-1-pro-fast",
+      "licencia": { "nombre": "cerrado: términos del proveedor", "url": "https://developers.cloudflare.com/ai/models/bytedance/seedance-1-pro-fast/", "uso_comercial_bajo_10m": null, "nota": "no verificado: la página del modelo solo enlaza los términos del proveedor. Lo confirma el laboratorio en el gate 1 (RF-6)." },
+      "acepta_fotograma": true,
+      "tercero": "ByteDance: Workers AI pasa la petición al proveedor (modelo de terceros del catálogo)",
+      "resolucion_pedida": { "h": [1280, 720], "v": [720, 1280] },
+      "parametros": { "resolution": "720p", "duration": 5 },
+      "precio_publicado_usd_por_s": 0.020592,
+      "estimado_primer_clip_usd": 0.103
+    }
+  ]
+}

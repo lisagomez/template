@@ -1,6 +1,6 @@
 {
   "name": "@tu-scope/trio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "El trío Orquestador, Ejecutor y Supervisor: un agente que entiende y reparte, uno que hace en un workspace aislado y uno independiente que re-ejecuta sin creerle a nadie. Genérico: un departamento nuevo es configuración. El núcleo no sabe de landings, de React ni de Supabase; lo de A2A y PGlite va en puntos de entrada aparte.",
   "type": "module",
   "license": "UNLICENSED",

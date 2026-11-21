@@ -20,6 +20,16 @@
 > deriva de él.
 >
 > **Se recorre en cuatro tramos**, uno por `/goal`, cortados en los gates humanos. Ningún `/goal` cruza un gate.
+>
+> **Al retomar, 2026-11-21, el tramo A quedó hecho y espera el gate 1.** Lo que cambió desde el 19 en `main` (@ db48ea3),
+> sin tocar ningún requisito:
+> - la 017 entró (`017-estratega-360`) y la spec ya está registrada como 018;
+> - `@a2a-js/sdk` pasó a **1.3.0** con su CDC (#334): el banco usa el que fija `main`;
+> - la RX 9070 XT ya calcula con ROCm 7.2.1 en la distro `ubuntu-gpu`. No cambia el plan: la spec pide RunPod Secure
+>   Cloud, y los 16 GB de la tarjeta no alcanzan los 32 GB mínimos de LTX-2.5.
+>
+> Plan y C3: `.claude/specs/018-motores-de-video/plan.md` y `.claude/PRPs/PRP-019-prueba-de-motores-de-video.md`. Banco:
+> `tools/banco-video`.
 
 ## Lo que hay hoy (medido el 2026-11-19)
 
@@ -32,7 +42,7 @@
 | Herramientas de la máquina | FFmpeg 8.0.1 y `ffprobe`; Docker 29 sin `sudo`; Node 26.13.1 (`main` exige `>=26.13` desde el #322). |
 | Lo que ya existe en el repo | `tools/banco-motores` (de un esquema Zod saca pantalla y ruta API, con «caso de laboratorio» y datos sintéticos) y su pantalla `src/features/banco`, solo para el laboratorio. También `tools/plano-video` (video local con FFmpeg) y `tools/reel`. Son candidatos a reusar, no una obligación. |
 | El trío | `tools/trio` reparte, ejecuta y juzga en tres roles: Orquestador (única pluma del estado), Ejecutor con motor inyectado y Supervisor que vuelve a correr las reglas. Trae `LibroDeGasto` (anota cada llamada en disco antes de seguir; sin dato guarda `null`; separa tarifa de lo reportado), topes que fallan cerrado, reintento con tope, aprobación por huella exacta y una corrida que sobrevive a un cliente que cuelga. **Su tope mira lo ya gastado, no el clip siguiente**, y **un error transitorio del proveedor no gasta intento**. Construido en laboratorio, sin usuarios reales; su C3, C4 y CDC siguen sin firmar. |
-| A2A | El trío corre como tres procesos A2A en `127.0.0.1`, con Agent Cards firmadas que el cliente verifica antes de delegar, y `@a2a-js/sdk` 1.1.0 fijado. `levantaLaboratorio` genera secretos de un solo uso. `prueba:a2a` exige declarar toda ruta de servidor nueva de `src/app` en `RUTAS_FUERA_DEL_BRIDGE`. |
+| A2A | El trío corre como tres procesos A2A en `127.0.0.1`, con Agent Cards firmadas que el cliente verifica antes de delegar, y `@a2a-js/sdk` fijado (1.1.0 el 2026-11-19; 1.3.0 desde el #334). `levantaLaboratorio` genera secretos de un solo uso. `prueba:a2a` exige declarar toda ruta de servidor nueva de `src/app` en `RUTAS_FUERA_DEL_BRIDGE`. |
 | La traza del trío | El Orquestador anota cada paso de una tarea con su hora: recibida, tarea, resultado, veredicto, escala, espera de una persona, aprobación, fallo de corrida. `traza(inquilino, taskId)` devuelve esa lista. |
 | Cron | `cron` está activo en WSL (systemd) y el usuario no tiene crontab. WSL no arranca con Windows: un cron de aquí no corre con la máquina apagada. |
 | Trayectorias | La spec 011 tiene tres líneas: `fabrica`, `aplicacion` y `herramientas`. Una corrida de medición va en `herramientas`: se escribe una `trayectoria.json` y entra con `npm run trayectorias:ingesta`. `verifica:trayectorias`, dentro del validate, rechaza todo lo que no sea forma: texto, nombres de archivo, campos libres. El hook de cierre, versionado en `.claude/settings.json`, ya captura cada sesión en `fabrica`. |
@@ -526,7 +536,7 @@ Córrelo tras cada cambio grande y pega su salida. Al cerrar un tramo, después 
   - el banco es un departamento **de prueba**, en el laboratorio: no se llama ni se configura como el generador de
     tomas (RF-37);
   - solo `127.0.0.1`; la firma de cada Agent Card se verifica antes de delegar; los secretos `TRIO_*` no se imprimen;
-  - el SDK queda en 1.1.0: actualizarlo es la skill `actualizar-a2a` y un CDC;
+  - el SDK queda en el que fija `main` (1.3.0 desde el #334): actualizarlo es la skill `actualizar-a2a` y un CDC;
   - una ruta de servidor nueva en `src/app` se declara en `RUTAS_FUERA_DEL_BRIDGE` de `scripts/prueba-a2a.ts`;
   - cambiar `tools/trio` es una versión nueva con sus pruebas.
 - **Crons**: ninguno lanza un tramo, gasta ni corre una corrida. El único que programa la prueba es la comprobación de

@@ -246,43 +246,49 @@
       "id": "l-huella-spec",
       "label": "la spec registrada solo difiere de la entrada en la línea 1 («Spec 017» → «Spec 018»); main trae 017-estratega-360, así que la numeración no salta; verifica:specs en verde",
       "sobre": "nodo:spec",
-      "estado": "pendiente",
-      "referencia": "sha256:e5cbffb1bdca224dff2b709b782ab02febe836ecf6b2c8341bdeff909eec43a0 (entrada: sha256:0ad757aef15575f2f4c85e36a9449bf6c762d7127acb85ed3f00ae4350bb1f35); 154/154 medido como 017 el 2026-11-19"
+      "estado": "cumplido",
+      "referencia": "sha256:e5cbffb1bdca224dff2b709b782ab02febe836ecf6b2c8341bdeff909eec43a0 (entrada: sha256:0ad757aef15575f2f4c85e36a9449bf6c762d7127acb85ed3f00ae4350bb1f35); 154/154 medido como 017 el 2026-11-19",
+      "evidencia": "2026-11-21: .claude/specs/018-motores-de-video/spec.md difiere de la entrada solo en la línea 1; su huella es la registrada; verifica:specs 163/163"
     },
     {
       "id": "l-sinteticas",
       "label": "cada escena declara que no lleva personas reales, marcas, lugares identificables ni voces de terceros",
       "sobre": "nodo:escenas",
-      "estado": "pendiente",
-      "referencia": "RF-2: 10/10 declaraciones"
+      "estado": "cumplido",
+      "referencia": "RF-2: 10/10 declaraciones",
+      "evidencia": "2026-11-21: 10/10 declaraciones RF-2 validadas por esquema (tools/banco-video/pruebas/escenas.ts); verticales e01, e02 y e05"
     },
     {
       "id": "l-regla-antes",
       "label": "la huella de la regla se publica antes del primer clip y es la misma al revelar",
       "sobre": "nodo:regla",
-      "estado": "pendiente",
-      "referencia": "huella pegada en la sesión del tramo A"
+      "estado": "cumplido",
+      "referencia": "huella pegada en la sesión del tramo A",
+      "evidencia": "2026-11-21: tools/banco-video/config/sello-regla.json, sha256:54a7dc8292a6eb70705b5bd08f027616b3adb6ddcb5347036090b91daf32e043; la prueba de la regla falla si cambia sin resellar"
     },
     {
       "id": "l-seco",
       "label": "sin la bandera explícita de gasto, el banco no llama a RunPod ni a Workers AI; se cazan contra simulados las siembras de tope predictivo, error del proveedor contado como fallido, apagado con el orquestador caído, costo nulo, reintento, tarjeta A2A falsa, ceguera y completitud",
       "sobre": "nodo:banco",
-      "estado": "pendiente",
-      "referencia": "salida de las pruebas del banco, N/N siembras cazadas"
+      "estado": "cumplido",
+      "referencia": "salida de las pruebas del banco, N/N siembras cazadas",
+      "evidencia": "2026-11-21: banco 53/53 contra simulados; siembras cazadas en pruebas/red.ts, tope.ts, banco.ts y banco-tope.ts; sin bandera, 0 llamadas y 0 llaves leídas"
     },
     {
       "id": "l-a2a",
       "label": "las tres partes del trío solo en 127.0.0.1; el cliente verifica la firma de cada Agent Card antes de delegar; los secretos TRIO_* no se imprimen; la demora de cada salto A2A se registra aparte de RF-13 y RF-14",
       "sobre": "nodo:banco",
-      "estado": "pendiente",
-      "referencia": "arranque de los tres procesos y verificación de firmas pegados en la sesión"
+      "estado": "cumplido",
+      "referencia": "arranque de los tres procesos y verificación de firmas pegados en la sesión",
+      "evidencia": "2026-11-21: tres procesos en 127.0.0.1 con la firma de cada Agent Card verificada; una tarjeta con firma ajena no recibe trabajo (pruebas/banco.ts)"
     },
     {
       "id": "l-estado",
       "label": "un comando de solo lectura enseña el avance: clips hechos y pendientes por escena, gasto contra tope con su proyección, último latido del vigilante del pod y últimos fallos; no muestra clips, miniaturas ni archivos, y no llama a nada que cobre",
       "sobre": "nodo:banco",
-      "estado": "pendiente",
-      "referencia": "su salida contra simulados en el tramo A y al cerrar cada escena en el tramo C"
+      "estado": "cumplido",
+      "referencia": "su salida contra simulados en el tramo A y al cerrar cada escena en el tramo C",
+      "evidencia": "2026-11-21: bin/banco-video.ts estado contra la corrida en seco: sin clips, miniaturas ni nombres de archivo y sin red"
     },
     {
       "id": "l-fotogramas",

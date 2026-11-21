@@ -1,0 +1,99 @@
+# @tu-scope/banco-video
+
+El banco de prueba de la spec 018: genera las mismas escenas con dos motores de video de pesos abiertos (Wan 2.2 y
+LTX-2.5) en una GPU de RunPod Secure Cloud y con un modelo cerrado de Workers AI como referencia. Mide cuánto cuesta y
+cuánto tarda cada clip, se detiene antes de pasar de 25 USD, deja la nube limpia y entrega un paquete ciego para que el
+laboratorio califique. La recomendación sale de una regla sellada antes de ver un clip. Spec:
+`.claude/specs/018-motores-de-video/` · plan: `PRP-019`.
+
+## Qué hace
+
+- **Topa antes de pasarse.** Antes de cada clip proyecta su costo con el clip anterior del mismo motor, y no lo genera si
+  la suma pasaría de 25 USD (RF-22). Avisa a los 20 (RF-21). El tope es el del trío 0.2.0 y vale desde el primer centavo:
+  fotogramas, GPU con y sin clip, almacenamiento y referencia.
+- **Cuenta todo fallo.** Un error del proveedor, un clip sin salida o una duración fuera de ±10 % es un intento fallido
+  con su costo, y lleva un solo reintento con semilla nueva (RF-16, RF-17). Lo juzga el Supervisor del trío con
+  `ffprobe`, sin creerle al Ejecutor.
+- **Enhebra cada clip.** El `task_id` del trío une el registro por clip, su asiento en el libro de gasto, la traza del
+  Orquestador, el job del pod o el registro de AI Gateway y la correspondencia sellada. El cruce tiene que dar 0 clips
+  sin hilo.
+- **Se apaga solo.** Un vigilante dentro del pod apaga la GPU a los 10 minutos sin clip en curso, aunque esta máquina,
+  el orquestador o la conexión se caigan (RF-23). Además apaga un clip colgado (45 min) y cualquier pod encendido más
+  de 8 h.
+- **No borra lo que no trajo.** Cada clip se trae al terminar, con su SHA-256 comparada con la de origen. Al limpiar
+  (RF-24), un clip sin copia verificada aquí no se borra en RunPod: el pod se apaga sin terminarse y se dice cuál quedó.
+- **Empaqueta a ciegas.** Quita el audio y los metadatos sin recodificar, pone códigos aleatorios y baraja el orden por
+  escena. La correspondencia queda fuera del paquete (0600) y en la sesión solo aparece su huella (RF-25 a RF-28).
+  Antes de entregarlo comprueba que no lleve audio ni ningún `task_id` o id de motor en ningún byte.
+- **Revela solo completo.** Con una calificación de menos no revela nada (RF-31). Después aplica la regla **sellada**
+  (`src/regla.ts`, cargada solo si su huella es la de `config/sello-regla.json`) y arma el informe RF-36. Cada cifra
+  del informe se recalcula desde el registro y el libro.
+- **Enseña su estado sin mirar.** `estado` lee del disco: tomas por escena, gasto contra el tope con su proyección,
+  último latido del vigilante y últimos fallos. No enseña clips ni nombres de archivo y no llama a la red.
+
+### Qué no hace
+
+- **No es el generador de tomas** ni adopta, instala o configura ningún motor (RF-37): adoptar es un CDC con su plan.
+- **No publica** ningún clip (RF-40) y no califica: califica el laboratorio.
+- **No gasta por omisión.** Sin la bandera de gasto (`BANCO_VIDEO_GASTO`, que pone la corrida tras citar la firma del
+  gate 1), ningún adaptador llama a RunPod ni a Workers AI, y tampoco lee una llave.
+- **No sale de Secure Cloud** (RF-39) ni expone el trío fuera de `127.0.0.1`.
+
+## Casos de uso
+
+- **La prueba de la spec 018**: tramo B (los fotogramas para el gate 2), tramo C (la corrida, ≤ 25 USD) y tramo D
+  (revelar e informar). Ver `docs/goals/motores-de-video.md`.
+- **Otra corrida con otro motor o versión** (HunyuanVideo, una LTX nueva): un motor más en `config/motores.json` y
+  la misma spec. Las escenas, la regla y el banco no cambian.
+- **En seco, para ver el banco entero sin gastar**: `en-seco` corre las 39 tomas contra simulados en 127.0.0.1.
+
+## Requerimientos de infraestructura
+
+- **Runtime**: Node `>=22.18` (la máquina usa 26.13.1), con el `tools/trio` construido (lo hace `npm run build`).
+  Python 3 para el vigilante del pod.
+- **Dependencias del sistema**: `zod` 4.6.1; `ffmpeg` y `ffprobe` (libx264 y aac en los simulados); para los tres
+  procesos, `@a2a-js/sdk` 1.3.0 y `@electric-sql/pglite` 0.5.8, que trae la raíz del repo.
+- **CPU, GPU y memoria**: aquí, ninguna GPU; `en-seco` tarda unos 40 s en esta máquina. La corrida real usa una H100 NVL
+  (94 GB) de RunPod Secure Cloud a 3.19 USD/h (precio publicado el 2026-11-21).
+- **Servicios externos**: RunPod (pod y facturación, API REST v2), Cloudflare Workers AI a través de AI Gateway (la
+  referencia `bytedance/seedance-1-pro-fast`, que Workers AI pasa a ByteDance, y los fotogramas con
+  `@cf/leonardo/lucid-origin`) y, desde el pod, Hugging Face y GitHub para bajar pesos y código fijados por revisión.
+- **Variables de entorno**: `BANCO_VIDEO_RAIZ` (datos de la corrida; por omisión `~/.banco-video/<corrida>`),
+  `BANCO_VIDEO_PROVEEDORES` (`simulados` o `reales`), `BANCO_VIDEO_GASTO`, `BANCO_VIDEO_LLAVE_CF` y
+  `BANCO_VIDEO_TOKEN_POD` (RUTAS a archivos 0600, nunca valores), `BANCO_VIDEO_CF_CUENTA`, `BANCO_VIDEO_CF_GATEWAY`.
+  Las `TRIO_*` las genera `levantaLaboratorio`, de un solo uso.
+- **Almacenamiento**: todo fuera del repo, en la raíz de la corrida: registro, libro, encargos, el volumen del trío con
+  los clips, el paquete ciego y, aparte, la correspondencia sellada. 39 clips de 5 s caben en disco local.
+- **Salida del perímetro (C4)**: solo las escenas aprobadas y sus fotogramas, a RunPod Secure Cloud y a Cloudflare (y a
+  ByteDance por la referencia). AI Gateway no guarda el cuerpo de las llamadas (`cf-aig-collect-log-payload: false`).
+
+## Estado
+
+> **Estado: construido y probado en seco, contra simulados (tramo A del goal `motores-de-video`, 2026-11-21).** Los
+> adaptadores reales de RunPod y de Cloudflare **no se han ejecutado contra sus API**: los campos que la documentación
+> no confirmó se verifican en el tramo B (Cloudflare, con el primer fotograma) y en el tramo C (RunPod, antes del primer
+> clip). Falta el servidor del banco dentro del pod (tramo C); su protocolo está en `src/proveedores/pod.ts` y el pod
+> simulado lo habla entero.
+
+## Uso
+
+```bash
+node tools/banco-video/bin/banco-video.ts escenas            # las 10 escenas con su declaración RF-2 (gate 1)
+node tools/banco-video/bin/banco-video.ts sello              # la huella de la regla y si es la sellada
+node tools/banco-video/bin/banco-video.ts en-seco --raiz /tmp/x   # la corrida entera contra simulados, US$0
+node tools/banco-video/bin/banco-video.ts estado --raiz /tmp/x    # solo lectura, sin red
+```
+
+En código: `corre()` lleva la corrida (lista vigente → GPU Secure → vigilante → 39 tomas → limpieza → paquete ciego),
+`revela()` y `armaInforme()` cierran, y `recalcula()` comprueba el informe.
+
+## Pruebas
+
+```bash
+npm run prueba:tools -- banco-video
+```
+
+53 pruebas: la regla con casos que pasan y que no, y su sello; el candado de red; RF-39; el tope predictivo; la ceguera;
+la revelación; el hilo; el informe recalculable; la limpieza con su sincronización y el vigilante en Python con un
+`runpodctl` falso. Dos de punta a punta, en tres procesos A2A: la corrida completa con fallos sembrados, y lo que la
+detiene (el tope, el orquestador muerto y los proveedores reales sin bandera).

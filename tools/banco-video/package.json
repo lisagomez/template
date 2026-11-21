@@ -1,0 +1,20 @@
+{
+  "name": "@tu-scope/banco-video",
+  "version": "0.1.0",
+  "description": "Banco de prueba de motores de video (spec 018): un departamento DE PRUEBA del trío que genera las mismas escenas con dos motores abiertos en RunPod Secure Cloud y una referencia cerrada de Workers AI, mide cada clip, topa el gasto antes de pasarse, empaqueta a ciegas y recomienda con una regla sellada. No es el generador de tomas: no adopta ni configura ningún motor. Dry-run por defecto: sin la bandera de gasto, nada sale a la nube.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist", "config", "reglas", "pod", "servicios", "bin", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=22.18" },
+  "dependencies": { "zod": "4.6.1" },
+  "scripts": {
+    "build": "npm --prefix ../trio run --silent build && tsc -p tsconfig.json",
+    "preprueba": "npm run build",
+    "prueba": "node --test pruebas/*.ts"
+  }
+}
