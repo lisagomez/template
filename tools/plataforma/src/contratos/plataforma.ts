@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import type { Contrato } from '../contrato/tipos.js'
 
-export const VERSION_PLATAFORMA = '0.3.0'
+export const VERSION_PLATAFORMA = '0.4.0'
 
 export const CONTRATO_PLATAFORMA: Contrato = {
   producto: 'plataforma',
@@ -23,6 +23,8 @@ export const CONTRATO_PLATAFORMA: Contrato = {
         aplicar: z.boolean().describe('Guardar la versión nueva (por defecto, en seco).').optional(),
       }).strict(),
       cli: { comando: 'agente', posicionales: ['tablero', 'instruccion'] },
+      // Solo MCP: su presupuesto fail-closed vive en el MCP remoto. Por A2A llegaba al runtime sin guardia (revisor fresco).
+      superficies: ['mcp'],
     },
     {
       nombre: 'aplicar_solucion', titulo: 'Aplicar una solución del grafo', efecto: 'destructiva', permiso: 'cambio:proponer', superficies: ['a2a'],

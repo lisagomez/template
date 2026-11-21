@@ -33,7 +33,7 @@ export function leeTraceparent(h: string | null | undefined): { traceId: string;
   return m && !/^0+$/.test(m[1]!) ? { traceId: m[1]!, spanId: m[2]! } : null
 }
 
-export interface OpcionesTrazador { readonly servicio: string; readonly colector: string | null; readonly recurso?: Record<string, Atributo>; readonly loteMs?: number }
+export interface OpcionesTrazador { readonly servicio: string; readonly colector: string | null; readonly secreto?: string; readonly recurso?: Record<string, Atributo>; readonly loteMs?: number }
 
 /** Un trazador: spans en contexto asíncrono, lote al colector por OTLP/HTTP JSON. `colector: null` = no exporta. */
 export function trazador(o: OpcionesTrazador): Obs & { descartados(): number; vacia(): Promise<void> } {
@@ -45,7 +45,7 @@ export function trazador(o: OpcionesTrazador): Obs & { descartados(): number; va
     const spans = lote; lote = []
     const recurso = { 'service.name': o.servicio, 'telemetry.semconv.version': SEMCONV, ...o.recurso }
     const cuerpo = { resourceSpans: [{ resource: { attributes: Object.entries(recurso).map(([key, v]) => ({ key, value: valor(v) })) }, scopeSpans: [{ scope: { name: 't25.plataforma', version: '0.2.0' }, schemaUrl: SCHEMA_URL, spans }] }] }
-    await fetch(`${o.colector}/v1/traces`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) }).catch(() => { /* la traza nunca tumba la petición */ })
+    await fetch(`${o.colector}/v1/traces`, { method: 'POST', headers: { 'content-type': 'application/json', ...(o.secreto ? { 'x-t25-colector': o.secreto } : {}) }, body: JSON.stringify(cuerpo) }).catch(() => { /* la traza nunca tumba la petición */ })
   }
   const reloj = setInterval(() => void vacia(), o.loteMs ?? 500)
   reloj.unref()

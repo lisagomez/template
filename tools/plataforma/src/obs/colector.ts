@@ -4,6 +4,7 @@
  * una traza. En modo `agregado` (el del tenant en su red) no guarda spans: solo conteos, duraciones y huellas, que son
  * lo único que sube al laboratorio (C4).
  */
+import { timingSafeEqual } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { dirname } from 'node:path'
@@ -12,12 +13,21 @@ import { permitido, type SpanOtlp } from './traza.js'
 
 export interface Guardado extends SpanOtlp { readonly servicio: string }
 
-export function servidorColector(o: { archivo: string; modo?: 'completo' | 'agregado' }): Server & { descartados: () => number } {
+/**
+ * `secreto`: quien manda spans tiene que traerlo en `x-t25-colector` (hallazgo del revisor fresco: sin él, cualquiera en
+ * la máquina sembraba incidentes en el grafo de cualquier tenant). Un cuerpo inválido es un 400, nunca una caída: el
+ * colector comparte proceso con el IdP, el MCP y el A2A del laboratorio.
+ */
+export function servidorColector(o: { archivo: string; modo?: 'completo' | 'agregado'; secreto: string }): Server & { descartados: () => number } {
   mkdirSync(dirname(o.archivo), { recursive: true })
   let descartados = 0
   const s = createServer(async (req, res) => {
     if (req.method !== 'POST' || req.url !== '/v1/traces') return json(res, 404, {})
-    const d = JSON.parse(await cuerpo(req, 8 * 1024 * 1024)) as { resourceSpans: { resource: { attributes: { key: string; value: { stringValue?: string } }[] }; scopeSpans: { spans: SpanOtlp[] }[] }[] }
+    const dado = Buffer.from(String(req.headers['x-t25-colector'] ?? '')); const esperado = Buffer.from(o.secreto)
+    if (dado.length !== esperado.length || !timingSafeEqual(dado, esperado)) return json(res, 401, { error: 'sin el secreto del colector' })
+    let d
+    try { d = JSON.parse(await cuerpo(req, 8 * 1024 * 1024)) as { resourceSpans: { resource: { attributes: { key: string; value: { stringValue?: string } }[] }; scopeSpans: { spans: SpanOtlp[] }[] }[] }
+    } catch { return json(res, 400, { error: 'cuerpo OTLP inválido' }) }
     for (const rs of d.resourceSpans ?? []) {
       const servicio = rs.resource.attributes.find((a) => a.key === 'service.name')?.value.stringValue ?? 'desconocido'
       for (const ss of rs.scopeSpans) for (const sp of ss.spans) {

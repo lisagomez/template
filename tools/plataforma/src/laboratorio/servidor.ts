@@ -20,7 +20,7 @@ import type { Sala } from '../superficies/a2a-solucion.js'
 import { leeSpans } from '../obs/colector.js'
 import { registraIncidente } from '../grafo/soluciones.js'
 import { salaVacia, type EstadoSala } from '../../../sala-a2a/dist/index.js'
-import { createPrivateKey, createPublicKey } from 'node:crypto'
+import { createPrivateKey, createPublicKey, randomBytes } from 'node:crypto'
 import { creaLlaves, type ParLlaves } from '../control/tokens.js'
 import { leeActual, rutas } from '../sync/ranuras.js'
 import { arrancaRuntime, type RuntimeVivo } from '../sync/slo.js'
@@ -31,6 +31,8 @@ export const PUERTOS = { idp: 7401, mcp: 7410, a2a: 7420, web: 7430, colector: 7
 export const RECURSO_MCP = `http://127.0.0.1:${PUERTOS.mcp}/mcp`
 export const RECURSO_A2A = `http://127.0.0.1:${PUERTOS.a2a}/a2a`
 const COLECTOR = `http://127.0.0.1:${PUERTOS.colector}`
+/** El secreto del colector: uno por arranque del laboratorio, lo reciben los emisores (frentes y runtimes) y nadie más. */
+const SECRETO_COLECTOR = randomBytes(24).toString('hex')
 const ROLES = ['admin_org', 'admin_datos', 'analista', 'direccion', 'aprobador', 'auditor'] as const
 const NOMBRES: Record<string, string> = { admin_org: 'Ada (admin de organización)', admin_datos: 'Bruno (admin de datos)', analista: 'Carla (analista)', direccion: 'Diego (dirección)', aprobador: 'Elena (aprobadora)', auditor: 'Fer (auditor)' }
 const ANILLO: Record<string, 'canario' | 'anillo-1' | 'anillo-2' | 'lts'> = { 'pool-1': 'anillo-1', 'pool-2': 'anillo-2', 'silo-occidente': 'lts', 'red-sureste': 'anillo-2' }
@@ -89,7 +91,7 @@ export async function ingiereReportes(base: Base): Promise<number> {
 function orquestador(): { destino: (t: string) => DestinoTenant | null; vigila: () => Promise<string[]>; detiene: () => void } {
   const vivos = new Map<string, { rt: RuntimeVivo; version: string; dir: string }>()
   let ocupado = false
-  const entorno = { T25_COLECTOR: COLECTOR, ...(process.env['OPENROUTER_API_KEY'] ? { OPENROUTER_API_KEY: process.env['OPENROUTER_API_KEY'] } : {}) }
+  const entorno = { T25_COLECTOR: COLECTOR, T25_COLECTOR_SECRETO: SECRETO_COLECTOR, ...(process.env['OPENROUTER_API_KEY'] ? { OPENROUTER_API_KEY: process.env['OPENROUTER_API_KEY'] } : {}) }
   return {
     destino: (t) => { const v = vivos.get(t); return v ? { url: v.rt.url, secreto: v.rt.secreto } : null },
     async vigila() {
@@ -160,12 +162,12 @@ export async function arranca(): Promise<void> {
   const llave = (kid: string) => (kid === llaves.kid ? llaves.publica : null)
   const orq = orquestador()
   console.log(`runtimes: ${(await orq.vigila()).join(' · ')}`)
-  const colector = servidorColector({ archivo: join(DIR_LAB, 'obs', 'trazas.jsonl') })
+  const colector = servidorColector({ archivo: join(DIR_LAB, 'obs', 'trazas.jsonl'), secreto: SECRETO_COLECTOR })
   colector.listen(PUERTOS.colector, '127.0.0.1')
   servidorIdp({ base, llaves, emisor: EMISOR_IDP, recursos: [RECURSO_MCP, RECURSO_A2A], clientes: [{ id: 'web-pool', nombre: 'Web de la pool', redirects: [`http://127.0.0.1:${PUERTOS.web}/callback`] }, { id: 'cli-mcp', nombre: 'Agente del cliente (MCP)', redirects: ['http://127.0.0.1:7499/callback'] }] }).listen(PUERTOS.idp, '127.0.0.1')
-  servidorMcpRemoto({ base, emisor: EMISOR_IDP, recurso: RECURSO_MCP, llave, destino: orq.destino, costeEstimadoAgente: costeEstimado(), obs: trazador({ servicio: 't25-mcp-remoto', colector: COLECTOR }) }).listen(PUERTOS.mcp, '127.0.0.1')
-  servidorWeb({ base, emisor: EMISOR_IDP, recursoMcp: RECURSO_MCP, origen: `http://127.0.0.1:${PUERTOS.web}`, llave, obs: trazador({ servicio: 't25-web', colector: COLECTOR }) }).listen(PUERTOS.web, '127.0.0.1')
-  servidorA2A({ base, emisor: EMISOR_IDP, recurso: RECURSO_A2A, llaveIdp: llave, firma: llavesTarjeta(), destino: orq.destino, sala: salaEnDisco(), obs: trazador({ servicio: 't25-a2a', colector: COLECTOR }) }).listen(PUERTOS.a2a, '127.0.0.1')
+  servidorMcpRemoto({ base, emisor: EMISOR_IDP, recurso: RECURSO_MCP, llave, destino: orq.destino, costeEstimadoAgente: costeEstimado(), obs: trazador({ servicio: 't25-mcp-remoto', colector: COLECTOR, secreto: SECRETO_COLECTOR }) }).listen(PUERTOS.mcp, '127.0.0.1')
+  servidorWeb({ base, emisor: EMISOR_IDP, recursoMcp: RECURSO_MCP, origen: `http://127.0.0.1:${PUERTOS.web}`, llave, obs: trazador({ servicio: 't25-web', colector: COLECTOR, secreto: SECRETO_COLECTOR }) }).listen(PUERTOS.web, '127.0.0.1')
+  servidorA2A({ base, emisor: EMISOR_IDP, recurso: RECURSO_A2A, llaveIdp: llave, firma: llavesTarjeta(), destino: orq.destino, sala: salaEnDisco(), obs: trazador({ servicio: 't25-a2a', colector: COLECTOR, secreto: SECRETO_COLECTOR }) }).listen(PUERTOS.a2a, '127.0.0.1')
   let leidos = 0
   const tic = setInterval(async () => {
     const inc = await ingiereIncidentes(base, leidos).catch(() => ({ nuevos: 0, hasta: leidos }))

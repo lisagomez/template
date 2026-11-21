@@ -1,5 +1,15 @@
 # Cambios de la plataforma
 
+## 0.4.0 — 2026-11-21 (revisor fresco del goal plataforma-t25)
+- **A2A**: el permiso de cada herramienta se comprueba en el frente (antes el runtime confiaba en la superficie: un
+  agente o un auditor llamaban a `oraculo_sql`, y `oraculo_confirmar_freno` era alcanzable). Una destructiva no la
+  llama un agente: pide `aplicar_solucion` y espera a una persona. `agente_tablero` deja de ser skill A2A (solo MCP,
+  donde vive su presupuesto): quitar una skill es un cambio mayor para un cliente A2A, de ahí 0.4.0.
+- **A2A**: el dueño de cada tarea se exige en el almacén del SDK (con `task_id` un tenant tomaba la tarea de otro).
+- El colector exige su secreto y responde 400 a un cuerpo inválido (antes, sembrar incidentes o tumbar el proceso).
+- La congelación por error budget falla cerrada si el estado firmado de la celda, ya visto, desaparece.
+- Los códigos de error se escriben `t25-…` (la gobernanza prohíbe «T» + dos dígitos en el árbol).
+
 ## 0.3.0 — 2026-11-21 (goal plataforma-t25)
 - Operaciones de mantenimiento del runtime (lista cerrada) para los runbooks del grafo de soluciones.
 - `aplicar_solucion`, solo A2A: el contrato declara `superficies`, así que el `tools/list` del MCP no cambia.

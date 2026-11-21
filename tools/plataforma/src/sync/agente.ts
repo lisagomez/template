@@ -111,7 +111,11 @@ export async function ciclo(dirTenant: string, o: OpcionesCiclo): Promise<Result
     return fin({ estado: 'firma_rechazada', version: null, instalada, motivo: `${v.paso}: ${v.motivo}` })
   }
   // Error budget: con la celda congelada solo entra un arreglo. El agente no puede saltarse esto: el estado va firmado.
-  const celda = await estadoCelda(o.fuente, cfg.celda, leeAncla(anclaBytes.toString()))
+  const vista = join(dirTenant, 'sync', 'celda-vista.json')
+  let celda = await estadoCelda(o.fuente, cfg.celda, leeAncla(anclaBytes.toString()))
+  // Un estado de celda que ya se vio y DESAPARECE del registro no vuelve a «no congelada»: falla cerrada (revisor fresco).
+  if (celda.motivo === 'sin estado publicado' && existsSync(vista)) celda = { congelada: true, motivo: 'el estado firmado de la celda desapareció del registro: ante la duda, congelada' }
+  else if (celda.motivo !== 'sin estado publicado') { mkdirSync(join(dirTenant, 'sync'), { recursive: true }); writeFileSync(vista, JSON.stringify({ visto: new Date().toISOString(), congelada: celda.congelada })) }
   if (celda.congelada && v.release.tipo !== 'arreglo') return fin({ estado: 'anillo_congelado', version: v.release.version, instalada, motivo: `anillo congelado: ${celda.motivo} · ${v.release.version} no es un arreglo` })
   const vetados = existsSync(rutaVetados(dirTenant)) ? (JSON.parse(readFileSync(rutaVetados(dirTenant), 'utf8')) as string[]) : []
   if (vetados.includes(v.release.version)) return { estado: 'revertido', version: v.release.version, instalada, motivo: `${v.release.version} se revirtió por SLO y queda vetada: no se reintenta sin un release nuevo` }

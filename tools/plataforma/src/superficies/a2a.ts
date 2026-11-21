@@ -15,6 +15,8 @@ import { aSkills } from '../contrato/generadores.js'
 import { acceso, registra } from '../control/plano.js'
 import { aJwk, verificaJwt, type ClaimsT25, type ParLlaves } from '../control/tokens.js'
 import { CONTRATOS } from '../contratos/index.js'
+import type { HerramientaContrato } from '../contrato/tipos.js'
+import type { Permiso } from '../control/permisos.js'
 import { sinObs, type Obs } from '../obs/traza.js'
 import { aplicaSolucion, decide, proponeSolucion, type Pendiente, type ResultadoTarea, type Sala } from './a2a-solucion.js'
 import { cuerpo, json } from './http.js'
@@ -34,12 +36,33 @@ export function tarjeta(recurso: string): AgentCard {
   } as unknown as AgentCard
 }
 
+/**
+ * El dueño de cada tarea se exige AQUÍ, en el almacén por el que el SDK pasa SIEMPRE (GetTask, CancelTask, continuar con
+ * `taskId` o `task_id`…): no en el parseo de los parámetros, que tiene tantas formas como el SDK acepte (hallazgo del
+ * revisor fresco: con `task_id` un tenant tomaba la tarea de otro). Sin dueño, o de otro tenant: no existe.
+ */
 class Tareas implements TaskStore {
   private readonly t = new Map<string, Task>()
-  readonly duenos = new Map<string, string>()
-  async save(task: Task): Promise<void> { this.t.set(task.id, { ...task, history: [] }) }
-  async load(id: string): Promise<Task | undefined> { return this.t.get(id) }
+  private readonly duenos = new Map<string, string>()
+  private readonly tenantActual: () => string | null
+  constructor(tenantActual: () => string | null) { this.tenantActual = tenantActual }
+  async save(task: Task): Promise<void> {
+    const yo = this.tenantActual(); const dueno = this.duenos.get(task.id)
+    if (!yo || (dueno && dueno !== yo)) throw new Error('tarea o recurso no encontrado')
+    this.duenos.set(task.id, yo)
+    this.t.set(task.id, { ...task, history: [] })
+  }
+  async load(id: string): Promise<Task | undefined> {
+    const yo = this.tenantActual()
+    return yo && this.duenos.get(id) === yo ? this.t.get(id) : undefined
+  }
   async list() { return { tasks: [], nextPageToken: '', pageSize: 0, totalSize: 0 } }
+}
+
+/** La herramienta del contrato detrás de una skill `producto.nombre`, o null. */
+function herramientaDe(skill: string): HerramientaContrato | null {
+  const [producto, ...resto] = skill.split('.')
+  return CONTRATOS[producto ?? '']?.herramientas.find((h) => h.nombre === resto.join('.')) ?? null
 }
 
 const ESTADO = { input_required: TaskState.TASK_STATE_INPUT_REQUIRED, completed: TaskState.TASK_STATE_COMPLETED, rejected: TaskState.TASK_STATE_REJECTED, failed: TaskState.TASK_STATE_FAILED } as const
@@ -49,33 +72,39 @@ function aTask(r: ResultadoTarea, taskId: string, contextId: string, tenant: str
   return { id: taskId, contextId, status: { state: ESTADO[r.estado], message: texto, timestamp: new Date().toISOString() }, artifacts: r.artefactos.map((a, i) => ({ artifactId: `${taskId}-${i}`, name: a.nombre, description: '', parts: [{ content: { $case: 'data', value: a.datos }, metadata: undefined, filename: '', mediaType: 'application/json' }], metadata: undefined, extensions: [] })), history: [], metadata: { tenant } } as unknown as Task
 }
 
-const NO_EXISTE = { code: -32001, message: 'tarea o recurso no encontrado' }
 const rpc = (id: unknown, error: { code: number; message: string }, status = 200) => ({ status, cuerpo: { jsonrpc: '2.0', id: id ?? null, error } })
 
 export function servidorA2A(o: OpcionesA2A): Server {
   const card = tarjeta(o.recurso)
   const firmada = generateAgentCardSignature(o.firma.privada, { alg: 'ES256', kid: o.firma.kid, typ: 'JOSE' })(card)
-  const tareas = new Tareas()
   const pendientes = new Map<string, Pendiente>()
   const obs = o.obs ?? sinObs
   // El token de ESTA petición llega al ejecutor por el contexto asíncrono, nunca por una variable compartida: dos
   // peticiones concurrentes de tenants distintos no pueden cruzarse.
-  const peticion = new AsyncLocalStorage<{ claims: ClaimsT25; traceId: string; cab: Record<string, string> }>()
+  const peticion = new AsyncLocalStorage<{ claims: ClaimsT25; permisos: ReadonlySet<Permiso>; traceId: string; cab: Record<string, string> }>()
+  const tareas = new Tareas(() => peticion.getStore()?.claims.tenant ?? null)
 
   const ejecutor: AgentExecutor = {
     async execute(rc, bus) {
       const ctx = peticion.getStore()!
       const c = ctx.claims
-      // El dueño se anota ANTES de trabajar: si la ejecución falla, la tarea igual queda de su tenant (hallazgo F3).
-      tareas.duenos.set(rc.taskId, c.tenant)
       const parte = rc.userMessage.parts.find((p) => p.content?.$case === 'data')
       const datos = (parte?.content?.$case === 'data' ? parte.content.value : {}) as { skill?: string; datos?: Record<string, unknown> }
       let r: ResultadoTarea
       const d = o.destino(c.tenant)
-      if (!d) r = { estado: 'failed', motivo: 'el tenant no tiene runtime en su celda', artefactos: [] }
+      const h = herramientaDe(String(datos.skill ?? ''))
+      // El permiso se comprueba AQUÍ: el runtime confía en la superficie (hallazgo del revisor fresco: por A2A un agente
+      // o un auditor llamaban a oraculo_sql, y oraculo_confirmar_freno era alcanzable).
+      const negado = !h || (h.superficies && !h.superficies.includes('a2a')) ? `la skill ${String(datos.skill)} no existe por A2A`
+        : !ctx.permisos.has(h.permiso as Permiso) ? `tu rol no tiene ${h.permiso}`
+          : h.efecto === 'destructiva' && h.nombre !== 'aplicar_solucion' && c.tipo !== 'persona' ? 'una herramienta destructiva no la llama un agente por A2A: pide plataforma.aplicar_solucion y espera a una persona en la sala'
+            : null
+      if (negado) r = { estado: 'rejected', motivo: negado, artefactos: [] }
+      else if (!d) r = { estado: 'failed', motivo: 'el tenant no tiene runtime en su celda', artefactos: [] }
       else if (datos.skill === 'plataforma.aplicar_solucion') {
         const previo = pendientes.get(rc.taskId)
-        if (previo) r = await aplicaSolucion(o.base, o.sala, previo, d, ctx)
+        if (previo && previo.plan.tenant !== c.tenant) r = { estado: 'rejected', motivo: 'tarea o recurso no encontrado', artefactos: [] }
+        else if (previo) r = await aplicaSolucion(o.base, o.sala, previo, d, ctx)
         else {
           const p = await proponeSolucion(o.base, o.sala, { tenant: c.tenant, huella: String(datos.datos?.['huella'] ?? ''), tarea: rc.taskId, agente: c.sub })
           if (p.pendiente) pendientes.set(rc.taskId, p.pendiente)
@@ -86,7 +115,6 @@ export function servidorA2A(o: OpcionesA2A): Server {
         const res = (await (await fetch(`${d.url}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-t25-interno': d.secreto, ...ctx.cab }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: nombre, arguments: datos.datos ?? {} } }) })).json()) as { result?: { isError?: boolean; content?: { text: string }[] }; error?: { message: string } }
         r = res.error || res.result?.isError ? { estado: 'failed', motivo: res.error?.message ?? res.result?.content?.[0]?.text ?? 'error', artefactos: [] } : { estado: 'completed', motivo: 'hecho', artefactos: [{ nombre, datos: { texto: res.result?.content?.[0]?.text ?? '' } }] }
       }
-      tareas.duenos.set(rc.taskId, c.tenant)
       await registra(o.base, c, `a2a:${datos.skill ?? 'desconocida'}`, { tarea: rc.taskId, estado: r.estado })
       bus.publish({ kind: 'task', data: aTask(r, rc.taskId, rc.contextId, c.tenant) })
       bus.finished()
@@ -118,16 +146,13 @@ export function servidorA2A(o: OpcionesA2A): Server {
     try { p = JSON.parse(await cuerpo(req)) as Record<string, unknown> } catch { return json(res, 400, rpc(null, { code: -32700, message: 'JSON inválido' }).cuerpo) }
     const params = (p['params'] ?? {}) as Record<string, unknown>
     const metodo = String(p['method'] ?? '')
-    const idTarea = String(params['id'] ?? (params['message'] as { taskId?: string } | undefined)?.taskId ?? '')
     if (metodo === 'ListTasks') return json(res, 200, rpc(p['id'], { code: -32601, message: 'método no disponible' }).cuerpo)
-    // Negar por defecto: una tarea existente sin dueño conocido, o de otro tenant, «no existe».
-    if (idTarea && (await tareas.load(idTarea)) && tareas.duenos.get(idTarea) !== c.tenant) return json(res, 200, rpc(p['id'], NO_EXISTE).cuerpo)
     await obs.span('invoke_agent t25-plataforma', { 'gen_ai.operation.name': 'invoke_agent', 'gen_ai.agent.name': 't25-plataforma', 'rpc.system': 'jsonrpc', 't25.tenant': c.tenant, 't25.credencial': c.tipo === 'persona' ? 'persona' : c.jti }, async (cab, s) => {
       const cabeceras: Record<string, string> = {}
       for (const [k, val] of Object.entries(req.headers)) if (typeof val === 'string') cabeceras[k] = val
       const ctx = defaultServerCallContextBuilder({ extensions: undefined, user: undefined, headers: cabeceras, requestedVersion: String(req.headers[A2A_VERSION_HEADER.toLowerCase()] ?? '') || undefined })
       try {
-        const r = await peticion.run({ claims: c, traceId: s.traceId, cab }, () => transporte.handle(p as never, ctx))
+        const r = await peticion.run({ claims: c, permisos: a.permisos, traceId: s.traceId, cab }, () => transporte.handle(p as never, ctx))
         json(res, 200, r, { 'content-type': A2A_CONTENT_TYPE })
       } catch (e) {
         const m = JsonRpcTransportHandler.mapToJSONRPCError(e)

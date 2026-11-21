@@ -3,6 +3,7 @@
  * medir en E1» siguen siendo `null` aquí: una cifra inventada para que la tabla se vea completa es peor que un hueco.
  */
 import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Base } from '../base/tipos.js'
@@ -29,6 +30,13 @@ export function huellaArbol(dir: string, excluye: RegExp = /(^|\/)(sombra|hogar)
   const archivos = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name).slice(dir.length + 1)).filter((r) => !excluye.test(r)).sort()
   for (const r of archivos) h.update(r).update('\0').update(readFileSync(join(dir, r)))
   return { sha256: h.digest('hex'), archivos: archivos.length }
+}
+
+/** Restaura un respaldo `.tgz` en `raiz` y comprueba la huella de cada árbol contra la registrada al respaldar. */
+export function restauraYVerifica(respaldo: string, raiz: string, esperadas: Readonly<Record<string, string>>): { ok: boolean; distintas: string[] } {
+  execFileSync('tar', ['-xzf', respaldo, '-C', raiz])
+  const distintas = Object.entries(esperadas).filter(([dir, h]) => !existsSync(join(raiz, dir)) || huellaArbol(join(raiz, dir)).sha256 !== h).map(([dir]) => dir)
+  return { ok: distintas.length === 0, distintas }
 }
 
 /** Error budget por celda: los releases revertidos en la ventana (de los reportes del sync en el plano de control). */

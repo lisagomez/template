@@ -46,7 +46,9 @@ AISIA ni reglas; no usa una cuenta de Cloudflare; no declara RPO/RTO de producci
 - **Dependencias del sistema**: `ssh-keygen`, `tar` y `gzip` (firmar y empaquetar releases); Python 3.12 por `uv` con el
   lock del Estudio (dbt-core 1.12.5, dbt-duckdb 1.11.0, MetricFlow 0.213.0) para el preflight y el runtime; Docker
   solo para F1 (imagen `node:26-bookworm-slim` pineada por digest); el borde opcional, `npm ci` en `borde/`
-  (wrangler 4.143.1). El núcleo solo necesita `zod` 4.6.7.
+  (wrangler 4.143.1). El núcleo solo necesita `zod` 4.6.7. Los subpaths `./contratos` y `./superficies` leen el `dist`
+  de `tools/estudio-dashboards` y `tools/sala-a2a` por ruta relativa: solo cargan DENTRO del monorepo, con esas dos
+  herramientas construidas (fuera de él, empaquetarlos exige declararlas como peer: pendiente).
 - **CPU, GPU y memoria**: sin GPU. Un runtime de tenant (proceso + 2 MetricFlow) ocupa ~500 MB de RSS (medido el
   2026-11-21 con `/proc`); con 12 MetricFlow, 2246 MB (el defecto sembrado del release 1.3.0). El preflight construye
   la capa de un tenant en ~6 s y la valida en ~3,5 s. CPU: no medido.

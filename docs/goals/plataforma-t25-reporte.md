@@ -69,7 +69,17 @@
 9. Un commit incluyó `borde/node_modules` y una L9 se marcó morada con la contraprueba en rojo → corregidos antes de
    seguir (el commit se reescribió; L9 se marcó solo tras el verde).
 10. **Cadena de releases**: el 1.7.1 se construyó con cambios sin commit (su procedencia apunta a otro código), y durante
-    el desarrollo se reconstruyeron versiones ya publicadas en el mismo número. → ver «Cómo podría estar mal».
+    el desarrollo se reconstruyeron versiones ya publicadas en el mismo número. → el constructor ahora rechaza las dos
+    cosas (prueba `release.ts`); los releases ya publicados del laboratorio se quedan como están y la nota lo declara.
+11. **Gobernanza (el `validate`)**: el código de error `T25-…` tiene la forma de un identificador de caso-trampa («T» +
+    dos dígitos) y `verify:gobernanza` lo rechazó → `t25-…` en minúsculas (la propuesta decía mayúsculas).
+12. El README no cumplía el contrato product first de `revisa:readmes` → reescrito con la sección de infraestructura de
+    la casa; el índice de propuestas dejó de llamarse README.
+13. `audita:secretos` vio un token en un sha256 sin prefijo (la huella del contrato) en la HISTORIA de la rama → la huella
+    se escribe `sha256:…` y la rama, nunca publicada, se aplanó en un commit para que ese blob no viaje en un clon.
+14. Al aplanar, `origin/main` ya había avanzado (#335–#340, otra sesión): un `reset --soft origin/main` dejó el commit
+    sobre una base que no era la suya, con un diff que habría REVERTIDO trabajo ajeno. Se vio en el log antes de seguir:
+    se recompuso sobre `880a0ad` y se rebasó sobre el `origin/main` actual (solo chocó el inventario, resuelto).
 
 ## Cómo podría estar mal o incompleto (cada una, resuelta o declarada)
 
@@ -82,7 +92,8 @@
 | 5 | Las doradas cubren 6 cifras; el resto solo aparece en el diff semántico | declarado en cada informe |
 | 6 | El SLO se mide con tráfico sintético, no con carga real | declarado en cada informe |
 | 7 | SBOM sin escaneo de vulnerabilidades; procedencia SLSA L1 a lo sumo | declarado |
-| 8 | Procedencia de 1.7.1 y versiones reconstruidas en el mismo número | RESUELTO en el constructor (árbol limpio y versiones inmutables), ver abajo |
+| 8 | Procedencia de 1.7.1 y versiones reconstruidas en el mismo número | RESUELTO hacia adelante en el constructor; los releases del laboratorio ya publicados (1.0.0–1.7.1) no se rehacen y su procedencia de 1.7.1 queda declarada como inexacta |
+| 13 | La evidencia `.txt` y las capturas grabadas antes del cambio muestran `T25-DAT-004` en mayúsculas | declarado: son el registro de lo que salió entonces; las corridas nuevas dan `t25-dat-004` |
 | 9 | Containers (MetricFlow en el borde), Hyperdrive y Postgres elástico no se ejercieron | declarado: fuera del alcance emulado |
 | 10 | Las celdas del laboratorio comparten máquina; solo el tenant movido tiene raíz de celda propia | declarado |
 | 11 | El trazador es propio; los nombres siguen las convenciones GenAI/MCP pero no se validaron con herramientas oficiales | declarado; la versión va pineada en el `schemaUrl` |
@@ -107,5 +118,6 @@ medido (0 sin dato). Tope del goal: 10 USD.
 | Tarea A2A sin dueño legible | lazo L11 | negar por defecto + sabotaje vivo |
 | Procedencia / inmutabilidad | nodo `release`, lazo L3 | dos rechazos en el constructor + prueba |
 | Telemetría de Miniflare encendida | nodo `borde` | apagada en el adaptador + nota en el CDC 4 |
+| `reset --soft` sobre un `origin/main` que se movió | proceso del ejecutor (fuera del grafo del producto) | antes de aplanar o rebasar, comparar la base del commit con `git merge-base`, nunca suponer que `origin/main` sigue donde estaba |
 Lo que funcionó y no se toca: el preflight en sombra con doradas contra un conteo directo; el rollback por puntero; la
 puerta como única salida; la aprobación humana atada al sha256.

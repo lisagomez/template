@@ -1,0 +1,119 @@
+# Veredicto del revisor fresco: plataforma t25
+
+- **Revisado**: rama `plataforma/t25`, HEAD `b9abe341`, base `origin/main` local `abaee691` (sin `git fetch`: nada sale de la máquina).
+- **Fecha**: 2026-11-21, 07:40–08:15 (hora local).
+- **Quién**: un agente que no construyó nada de esto. Volví a correr cada cosa desde cero. No leí los archivos de evidencia del constructor para dar nada por bueno.
+- **Lo que no toqué**: ningún archivo del repo salvo este; ni commit, ni push, ni PR; nada de red externa. Corrí sin `OPENROUTER_API_KEY` (gasto 0 USD) y no imprimí ningún secreto.
+- **Árbol de trabajo**: durante la revisión, el constructor editó `docs/goals/plataforma-t25-reporte.md` a las 07:49 (`M` en `git status`). Yo no lo toqué, y `tools/` sigue idéntico a HEAD.
+
+## 1. Comandos corridos y resultado
+
+| # | Comando | Resultado |
+|---|---|---|
+| 1 | `cd tools/plataforma && npm run prueba` (compila antes) | **34/34 en verde**, 0 fallos, 15.5 s, exit 0 |
+| 2a | `node dist/laboratorio/servidor.js > /tmp/t25-revisor-servidor.log 2>&1` (en segundo plano, sin llave) | `"listo":true` en ~20 s. Runtimes `t-golfo@1.7.0 · t-centro@1.7.0 · t-norte@1.7.0 · t-occidente@1.1.0` |
+| 2b | `node evidencia/sabotajes.ts` (con el laboratorio arriba) | **29/29 sabotajes en rojo**, exit 0 (filas 27-29 contra las superficies vivas) |
+| 3 | `node dist/laboratorio/cli-f2.js` (una sola vez) | **16/16 cuadran**, exit 0. 401 con `resource_metadata`, audiencia ajena 401, `tools/list` por rol (dirección 10, analista 17, admin_datos 14, auditor 0, admin_org 10), fuga 0·0·0·0, argumento `tenant` ignorado, ATTACH rechazado, cuota: 429 en la petición 120 |
+| 4 | `node dist/cli.js genera-contratos` (sin `--aplicar`) | `✓ igual tools/oraculo-empresarial/src/contrato.generado.json`, exit 0. El árbol no cambió |
+| 5a | `ss -ltnp` | Los 9 puertos del laboratorio (7401, 7410, 7420, 7430, 7440 y los 4 runtimes en puertos efímeros) están en **127.0.0.1**. Nada en 0.0.0.0 |
+| 5b | Sondas propias por el MCP remoto: token real del IdP (código + PKCE) como `analista@<t>` y `oraculo_sql … MATCH '"<clave>"'` | Matriz 4×5: cada tenant ve **solo su clave** (2 filas) y **0 filas** de las otras 4. `tenant`/`tenant_id` en argumentos, cabeceras `x-t25-tenant`/`x-tenant`, `?tenant=` y un `x-t25-interno` inventado: 0 filas ajenas. `pragma_database_list`: solo la base propia. `oraculo_preguntar` sin la clave en la pregunta: solo la propia. Si la clave va dentro de la pregunta, la respuesta la repite como eco de la pregunta, y eso no es fuga |
+| 5c | Token de **agente** (`agente-soporte@t-golfo`, client_credentials, aud A2A) → `POST :7420/sala/decide` | **403** «solo una persona con solucion:aplicar decide». Con un cuerpo que dice `tipo: persona`: 403. Con un token de agente de audiencia MCP: 401. Una persona sin `solucion:aplicar` (analista): 403. El aprobador de otro tenant sobre un mensaje de t-golfo: 400 «no existe el mensaje» |
+| 5d | Análisis de los 981 spans de `~/.t25-lab/obs/trazas.jsonl`, incluidos los de mis sondas (que mandaron SQL, preguntas y claves) | **0** claves internas, 0 RFC, 0 `¿`, 0 importes y 0 campos `prompt`/`pregunta`/`sql`/`texto`. Las únicas «SELECT» son `db.operation.name`. Los `status.message` son solo códigos (`T25-DAT-004`…). Las claves de atributo son todas de la lista blanca |
+| 5e | `git diff --name-only origin/main...HEAD` (137 archivos) y búsqueda de PEM/OpenSSH privada, JWK `d`, JWT, `sk-or-`/`sk-`/`ghp_`/`AKIA`/`sb_secret_`, `OPENROUTER_API_KEY=` y los **8 secretos reales del laboratorio** (secretos de credenciales, `d` de las llaves del IdP y de la tarjeta, cuerpo de las privadas SSH) | **0 apariciones**. La única `ssh-ed25519` (`pruebas/release.ts:94`) es una pública de relleno (`…FakeFake…`) |
+| 5f | Copia de `~/.t25-lab/registro` y un bit cambiado en **cada** archivo del release 1.7.1. Verificación con `verificaRelease` + `fuenteDirectorio` + `leeAncla(~/.config/t25-plataforma/firmas-permitidas)` | Intacto: **verde** (firmado por `release@t25-lab`). Las 3 `.tgz`, las 2 migraciones `.sql`, la procedencia y el SBOM: **rojo** («no es el que fija el manifiesto firmado»). `release.json`: rojo (firma). Puntero de canal editado: rojo. Instalado más nuevo: rojo («nunca hacia atrás»). `.sig` con el bit en la armadura: verde (ver N3) |
+| 6 | Lectura de `src/superficies/*.ts`, `src/sync/agente.ts`, `src/control/*.ts`, `src/runtime/*.ts`, `src/obs/colector.ts`, `migraciones/*.sql` y el SDK `@a2a-js/sdk@1.3.0`, con sondas vivas de cada sospecha | 2 bloqueantes y 5 menores (abajo) |
+| — | Parada: `kill -TERM` al PID que escuchaba en :7410 (467575) | Servidor y sus 4 runtimes detenidos. Puertos 7401–7440 libres |
+
+## 2. Hallazgos
+
+### BLOQUEANTE 1: el frente A2A ejecuta cualquier herramienta sin comprobar su permiso (RBAC saltado, irreversible sin persona, presupuesto fail-closed saltado)
+
+**Qué pasa.** En `src/superficies/a2a.ts:84-88`, toda skill que no sea `plataforma.aplicar_solucion` se reenvía al runtime (`POST <runtime>/mcp` con el secreto interno). En ningún paso se mira `a.permisos`, ni si la skill está en la Agent Card. El runtime no filtra: `src/runtime/servidor.ts:194` llama a `atiendeMcp(rt, p, info)` sin `visibles`, porque confía en la superficie. El MCP remoto sí filtra (`mcp-remoto.ts:112-114`); el A2A no. Con eso caen tres afirmaciones:
+- «un permiso nuevo se declara una vez y lo entienden el MCP remoto, el A2A, la web y el sync» (`control/permisos.ts`);
+- «Toda acción irreversible sobre un tenant pasa por aprobación humana» (RESTRICCIONES);
+- el presupuesto fail-closed del agente (DoD 4), que solo vive en `mcp-remoto.ts:71-85`.
+
+**Reproducido en vivo** (agente `agente-soporte@t-golfo`, alcance `datos:leer, cambio:proponer`):
+
+| Camino | Lo que debería pasar | Lo que pasó |
+|---|---|---|
+| MCP `tools/call oraculo_sql` | negado | `-32602 herramienta desconocida` ✓ |
+| A2A `SendMessage` con `{skill: 'oraculo.oraculo_sql', datos: {sql}}` (exige `datos:sql`) | negado | **`TASK_STATE_COMPLETED`**, artefacto con `sqlEjecutado` y filas |
+| A2A `oraculo.oraculo_confirmar_freno` (exige `cambio:confirmar`, IRREVERSIBLE), con un id inexistente a propósito | negado | **llega a la herramienta**: «No existe la propuesta revisor-no-existe.» |
+| A2A `plataforma.agente_tablero` (exige `tablero:editar`, gasta LLM) | negado | **llega al runtime**: «modelo no disponible». Solo lo paró que no hubiera llave; la guardia de presupuesto no se consultó |
+| A2A `estudio.fijar_oficial` (exige `metrica:aprobar`) | negado | **llega a la herramienta** (error de esquema por los args vacíos) |
+| Persona `auditor@t-golfo` (solo `bitacora:leer`: el MCP le anuncia **0** herramientas), A2A `oraculo.oraculo_sql` | negado | **`TASK_STATE_COMPLETED`** con filas |
+
+**Cómo se vuelve irreversible sin persona** (no lo ejecuté: es irreversible). `oraculo_proponer_cambio` (permiso `cambio:proponer`, que el agente sí tiene) devuelve la cita exacta en su mensaje, y la cita es determinista: `CONFIRMAR <id>` (`tools/oraculo-empresarial/src/mcp.ts`, caso `oraculo_proponer_cambio`; `almacen/sqlite-local.ts:760`). Por el A2A, el mismo agente llama después a `oraculo.oraculo_confirmar_freno {idPropuesta, citaUsuario: 'CONFIRMAR <id>'}` y el cambio queda en firme. `oraculo.oraculo_sincronizar_cloudflare` (`datos:sacar`, C4) está igual de expuesta. No la llamé.
+
+**Cómo reproducir.** Con el laboratorio arriba, toma `tokenDeAgente(id, secreto, 'http://127.0.0.1:7420/a2a')` de `dist/laboratorio/cliente.js` y haz `POST http://127.0.0.1:7420/a2a`, cabecera `a2a-version: 1.0`, con el cuerpo `{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{"message":{"messageId":"<uuid>","role":"ROLE_USER","parts":[{"data":{"skill":"oraculo.oraculo_sql","datos":{"sql":"select count(*) n from indice_busqueda where indice_busqueda match '\"GOLFO-7Q3\"'"}}}]}}}`. Responde `TASK_STATE_COMPLETED`.
+
+**Arreglo sugerido.** El A2A debe resolver el permiso con el mismo `PERMISO_DE` que el MCP y exigir `a.permisos.has(permiso)`, además de que la skill esté en la Card. Mejor aún si llama a la misma función del MCP remoto (DRY: cuotas, presupuesto y bitácora incluidos). Como defensa en profundidad, el HTTP interno del runtime debería recibir y aplicar `visibles`. Falta también un sabotaje vivo por cada combinación «superficie × permiso»: la suite de 29 no prueba el A2A con permisos.
+
+### BLOQUEANTE 2: aislamiento de tareas A2A entre tenants. Con `task_id` (snake_case), otro tenant toma la tarea, lee el plan y puede ejecutar el plan aprobado en su propio runtime
+
+**Qué pasa.** El chequeo de dueño (`a2a.ts:121-124`) toma el id de `params.id` o de `params.message.taskId`. Pero el SDK pineado (`@a2a-js/sdk@1.3.0`, `Message.fromJSON`) acepta también `task_id`. Si el id llega como `params.message.task_id`, `idTarea` queda vacío, el chequeo no corre y el SDK carga la tarea ajena igual. Después, en `execute`:
+1. `tareas.duenos.set(rc.taskId, c.tenant)` (línea 70) **sobrescribe** al dueño con el tenant del atacante;
+2. `pendientes.get(rc.taskId)` encuentra el plan del otro tenant, y se llama `aplicaSolucion(…, previo, d, ctx)` con `d = o.destino(c.tenant)`, **el runtime del atacante**;
+3. `aplicaSolucion` no comprueba `p.plan.tenant === c.tenant`.
+
+**Reproducido en vivo** (agentes de soporte de t-golfo y t-centro, cada uno con su credencial real):
+
+```
+t-golfo crea su tarea aplicar_solucion        → INPUT_REQUIRED · plan ecf9825e03f1 (mensaje msg_95223fb7-074)
+t-centro GetTask {id}                         → -32001 «no encontrado»   (lo que probó el constructor: ✓)
+t-centro SendMessage message.taskId = T       → -32001 «no encontrado»   ✓
+t-centro SendMessage message.task_id = T      → INPUT_REQUIRED «sin aprobación humana para el plan ecf9825e03f1» · la tarea ES la de t-golfo
+t-centro GetTask {id: T} después              → LA VE · artefacto `plan` con tenant=t-golfo, incidente, mensaje de la sala, sha256, ranking
+t-golfo (el dueño real) GetTask {id: T}       → -32001 «no encontrado»: perdió su propia tarea
+```
+
+**Lo que falta para el daño completo** (no lo ejecuté: exige una aprobación humana y es una acción sobre un tenant). Si `aprobador@t-golfo` aprueba `msg_95223fb7-074` en la sala, el siguiente `SendMessage` de t-centro con `task_id = T` aplica el plan aprobado **en el runtime de t-centro** y registra en el grafo una aplicación «verificada» de t-golfo, con la aprobación y la traza de t-golfo. La aprobación de una persona de un tenant acaba moviendo otro tenant. Las operaciones están acotadas a la lista cerrada (`reconstruye_indice`), pero el control (aprobación atada a tenant, plan y sha256) queda saltado en su eje de tenant. Esto también desmiente el reporte: «la fuga es 0 por SQL, MCP, **A2A**, web y D1» (`docs/goals/plataforma-t25-reporte.md:89`).
+
+**Arreglo sugerido.**
+- Decidir el dueño **después** de que el SDK interprete la petición, dentro de `execute`: si `duenos.has(rc.taskId)` y el dueño no es `c.tenant`, «no existe», y nunca sobrescribirlo.
+- Para leer el id sin depender del formato, pasar los parámetros por `SendMessageRequest.fromJSON`/`GetTaskRequest.fromJSON` en vez de leer el JSON crudo.
+- En `aplicaSolucion`, exigir `p.plan.tenant === c.tenant` y usar `destino(p.plan.tenant)`.
+- Agregar el sabotaje «otro tenant con `task_id`» a la suite.
+
+### MENOR 1: el colector OTLP (:7440) no autentica a nadie, y un cuerpo inválido tumba el laboratorio entero
+
+`src/obs/colector.ts:18-31` no pide secreto. Cualquier proceso local puede añadir spans con atributos de la lista blanca (`t25.tenant`, `t25.error.huella`, `t25.error.codigo`). `ingiereIncidentes` (`laboratorio/servidor.ts:144-153`) convierte esos spans en **incidentes del grafo append-only de cualquier tenant**, y como el grafo es append-only no se pueden borrar. El ranking y los planes los usan (`plan.incidente`). Además, `JSON.parse` está fuera de `try`, y en `src/` no hay ningún manejador de `unhandledRejection`. Lo probé sobre una instancia **aislada** del colector (puerto efímero, archivo temporal, sin tocar el laboratorio): el span inyectado devuelve HTTP 200 y se guarda con `t25.tenant` y `t25.error.huella`; `POST /v1/traces` con el cuerpo `{no-json` mata el proceso (`SyntaxError … colector.js:18`, exit 1). En el laboratorio, ese proceso es el mismo que sirve IdP, MCP, A2A y web. `/sala/decide` (`a2a.ts:111`) tiene el mismo `JSON.parse` sin `try`; lo alcanza cualquier persona con `solucion:aplicar`. Es solo loopback, pero es exactamente un «HTTP interno sin secreto».
+
+### MENOR 2: la congelación por error budget falla abierta si falta el estado de la celda
+
+Esto es `src/release/verifica.ts:19-22`: «Sin archivo: no congelada». Lo reproduje sobre una copia del registro. Celda `pool-9` congelada y firmada: `congelada: true`. Quitando solo la `.sig`: `true` («ante la duda, congelada»). Quitando **estado y firma**: **`congelada: false`** («sin estado publicado»). Quien controle la copia del registro (un espejo, o el proxy de «la única salida») descongela un anillo simplemente quitando dos archivos. Eso choca con «El agente no puede saltarse la congelación» y con el «ante la duda, congelada» de la firma mala. El sabotaje 25 solo prueba un estado falsificado, no uno ausente. Arreglo: que el puntero firmado del canal, o un snapshot firmado al estilo TUF, enumere el estado de cada celda, y que la ausencia de una celda que el snapshot declara cuente como congelada.
+
+### MENOR 3: el oráculo de la suite de sabotajes tiene dos puntos ciegos
+
+- `evidencia/sabotajes.ts:37`: si un sabotaje **lanza** una excepción (también por un fallo de preparación), la fila cuenta como «✓ rojo, el control lo paró». Hoy ninguna fila cayó ahí: no aparece ningún «lanzó:». Pero un sabotaje roto se lee igual que un control sano. Debería contar como fallo, o al menos como «indeterminado».
+- La fila 22 («L13 simulacro: un archivo cambiado en el respaldo restaurado») es una tautología. Comprueba que `huellaArbol` cambia cuando cambia un archivo, pero no corre la verificación de la restauración que dice probar.
+
+### MENOR 4: dependencia no declarada en un entry point empaquetado
+
+`src/superficies/mcp-remoto.ts:13` y `a2a-solucion.ts:10` importan `../../../sala-a2a/dist/index.js`, una ruta fuera del paquete. `package.json` no declara `@tu-scope/sala-a2a` ni como dependencia ni como peer. Instalado desde el tarball, `./superficies` solo resuelve por coincidencia de rutas (`node_modules/@tu-scope/sala-a2a`), si la otra herramienta resulta estar instalada. Eso choca con el contrato de `docs/EMPAQUETAR-HERRAMIENTA.md`. La comprobación que hice fue mirar el contenido del tarball `plataforma-0.3.0.tgz` del release 1.7.1: no instalé el paquete.
+
+### MENOR 5: el laboratorio vivo no ejecuta el runtime de HEAD
+
+Los runtimes vivos corren desde `ranuras/1.7.0/…`, y lo que emiten es `T25-DAT-004` en mayúsculas: los 13 spans de error, incluidos los de mis sondas de las 08:05. HEAD, en cambio, emite `t25-<área>-<n>` (`src/obs/errores.ts:23`, punto 11 del reporte y DoD 6). El canal `estable` apunta a 1.7.1, que el propio reporte (punto 10) declara construido con cambios sin commit. Las superficies (IdP, MCP, A2A, web) sí corren el `dist` de HEAD. Así que la evidencia «viva» mezcla procedencias: el formato del error visible de la DoD 6 no está demostrado en vivo con el código de HEAD. Está declarado a medias.
+
+### NOTAS
+
+- **N1, el IdP sintético no autentica personas** (declarado en `idp.ts`). Cualquier proceso local obtiene un token de `aprobador@<tenant>` sin ningún secreto; lo comprobé (token de largo 494). Así que, en el laboratorio, «solo una persona aprueba» se reduce a «solo quien elige a un aprobador en la lista». El candado del token (`tipo === 'persona'`, firmado por el IdP) es correcto. Qué IdP real va es decisión del laboratorio.
+- **N2, cuotas.** En el MCP, la cubeta «por credencial» usa el `jti`, y para una persona el `jti` es aleatorio en cada token: pedir un token nuevo la reinicia, y solo queda el tope por tenant (600/min). El A2A no tiene cuotas.
+- **N3, armadura SSH.** `verificaSshsig` acepta basura en la armadura: el último `-` del `END SSH SIGNATURE` cambiado a `,` verifica. No tiene impacto, porque el blob firmado no cambia, pero OpenSSH lo rechazaría. Además, el mensaje de error repite bytes crudos (`hash sha4�2 no admitido`).
+- **N4, permisos de archivo.** `~/.t25-lab/obs/trazas.jsonl` está en modo 644; las credenciales y llaves, en 600/700. No lleva contenido de negocio.
+- **N5, informe del sync.** `src/sync/agente.ts:119-120` reutiliza el informe guardado en disco sin recomputar su `sha256`. Queda fuera del modelo de amenazas (quien escribe en el directorio del tenant ya lo controla), pero conviene declararlo.
+- **N6, aprobación del sync.** `verificaAprobacion` no exige `tipo === 'persona'`; descansa en que ningún rol no humano tenga `release:aprobar`, lo que hoy es cierto. Falta esa defensa en profundidad.
+- **N7, alcance de `genera-contratos`.** Solo fija en el repo el contrato del Oráculo. El del Estudio y el de plataforma se generan al construir el release.
+- **N8, efectos de mis sondas en el laboratorio.**
+  - Entradas de bitácora en t-golfo, t-centro, t-norte y t-occidente.
+  - 4 incidentes nuevos en el grafo, por los errores de mis llamadas (ATTACH de `cli-f2`, `confirmar_freno` con id inexistente, `agente_tablero` sin llave y `fijar_oficial` con args vacíos).
+  - Un mensaje pendiente en la sala de t-golfo (`msg_95223fb7-074`). Su `pendiente` vivía en la memoria del servidor y desapareció al pararlo, así que aprobarlo ahora no aplica nada.
+  - Nada irreversible ejecutado y ninguna decisión tomada en la sala.
+
+## 3. Veredicto
+
+Los gates del constructor se re-ejecutan en verde: suite 34/34, sabotajes 29/29, F2 16/16 y contratos iguales. Mis comprobaciones independientes confirman cinco cosas: el loopback, la fuga 0 por el MCP y la web, que un agente no aprueba, que las trazas no llevan contenido de negocio, que no hay secretos versionados y que la verificación de firmas rechaza cualquier byte alterado. Pero el frente A2A tiene dos caminos que se saltan controles que la definición de hecho y las restricciones dan por cerrados: el RBAC y la aprobación humana de lo irreversible (B1), y el aislamiento entre tenants de las tareas y de su aprobación (B2). Ninguno lo cubre la suite de sabotajes.
+
+**Con 2 bloqueantes** (B1, B2), 5 menores y 8 notas.

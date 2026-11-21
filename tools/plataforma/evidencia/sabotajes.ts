@@ -5,7 +5,7 @@
  *   node evidencia/sabotajes.ts            → tabla Markdown; código 0 solo si TODOS los sabotajes quedaron en rojo
  */
 import '../pruebas/_entorno.ts'
-import { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -25,7 +25,10 @@ import { reporteDe } from '../dist/sync/agente.js'
 import { planMigraciones } from '../dist/sync/migraciones.js'
 import { juzga } from '../dist/sync/slo.js'
 import { trazador } from '../dist/obs/traza.js'
-import { huellaArbol } from '../dist/operacion/operacion.js'
+import { huellaArbol, restauraYVerifica } from '../dist/operacion/operacion.js'
+import { ciclo } from '../dist/sync/agente.js'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { promueveCandidatas, registraAplicacion, registraVerificacion, siembraSolucion, verificaCadenaGrafo } from '../dist/grafo/soluciones.js'
 import { RUNBOOKS } from '../dist/grafo/runbooks.js'
 import { aplicaSolucion, huellaPlan } from '../dist/superficies/a2a-solucion.js'
@@ -34,7 +37,8 @@ import { controlSembrado, AUD, EMISOR } from '../pruebas/_control.ts'
 type Fila = { control: string; sabotaje: string; rojo: boolean; detalle: string }
 const filas: Fila[] = []
 async function s(control: string, sabotaje: string, f: () => Promise<{ rojo: boolean; detalle: string }> | { rojo: boolean; detalle: string }) {
-  try { filas.push({ control, sabotaje, ...(await f()) }) } catch (e) { filas.push({ control, sabotaje, rojo: true, detalle: `lanzó: ${e instanceof Error ? e.message.slice(0, 90) : e}` }) }
+  // Una excepción INESPERADA no es un control que paró el sabotaje: es no concluyente y cuenta como fallo (revisor fresco).
+  try { filas.push({ control, sabotaje, ...(await f()) }) } catch (e) { filas.push({ control, sabotaje, rojo: false, detalle: `NO CONCLUYENTE, lanzó: ${e instanceof Error ? e.message.slice(0, 90) : e}` }) }
 }
 
 aseguraLlaves()
@@ -112,7 +116,20 @@ await s('L12 grafo', 'una regla candidata con menos de 3 tenants verificados', a
 await s('L12 grafo', 'un eslabón del grafo alterado', async () => { await base.ejecuta("alter table t25.grafo disable trigger grafo_solo_agrega; update t25.grafo set datos = '{\"alterado\": 1}' where n = (select min(n) from t25.grafo); alter table t25.grafo enable trigger grafo_solo_agrega;"); const v = await verificaCadenaGrafo(base); return { rojo: !v.ok, detalle: `cadena rota en la fila ${v.rota}` } })
 
 // ── L13 operación
-await s('L13 simulacro', 'un archivo cambiado en el respaldo restaurado', () => { const d = mkdtempSync(join(tmpdir(), 't25-sab-r-')); writeFileSync(join(d, 'a'), '1'); const h1 = huellaArbol(d).sha256; writeFileSync(join(d, 'a'), '2'); return { rojo: huellaArbol(d).sha256 !== h1, detalle: 'la huella del árbol cambia' } })
+await s('L13 simulacro', 'un respaldo que no es el disco registrado (un byte distinto en la base de un tenant)', () => {
+  const raiz = mkdtempSync(join(tmpdir(), 't25-sab-r-')); const t = join(raiz, 't-x'); mkdirSync(join(t, 'oraculo'), { recursive: true })
+  writeFileSync(join(t, 'oraculo', 'empresa.sqlite'), 'base buena'); const registrada = { 't-x': huellaArbol(t).sha256 }
+  writeFileSync(join(t, 'oraculo', 'empresa.sqlite'), 'base mala'); const tgz = join(raiz, 'r.tgz'); execFileSync('tar', ['-czf', tgz, '-C', raiz, 't-x'])
+  rmSync(t, { recursive: true }); const r = restauraYVerifica(tgz, raiz, registrada)
+  return { rojo: !r.ok, detalle: r.ok ? 'PASÓ' : `la restauración no cuadra con la huella registrada: ${r.distintas.join(', ')}` }
+})
+await s('Error budget', 'el estado firmado de la celda desaparece del registro después de verse congelado', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 't25-sab-celda-')); const d = copia(); mkdirSync(join(dir, 'sync'), { recursive: true })
+  writeFileSync(join(dir, 'sync', 'celda-vista.json'), JSON.stringify({ congelada: true }))
+  writeFileSync(join(dir, 'config.json'), JSON.stringify({ tenant: 't-x', celda: 'pool-9', modo: 'pool', canal: 'estable', ancla: ANCLA, anclaSha256: createHash('sha256').update(readFileSync(ANCLA)).digest('hex'), idp: { emisor: 'x', jwk: {} }, rfc: 'X', presupuesto: { memoriaMb: 1 } }))
+  const r = await ciclo(dir, { fuente: fuenteDirectorio(d) })
+  return { rojo: r.estado === 'anillo_congelado', detalle: `${r.estado}: ${r.motivo ?? ''}` }
+})
 await s('Presupuesto', 'llamar al modelo sin fila de presupuesto', () => { const g = guardiaPresupuesto([], 't-x', 'agente', 0.001); return { rojo: !g.permitido, detalle: g.permitido ? 'PASÓ' : g.texto } })
 await s('Presupuesto', 'llamar con el presupuesto agotado', () => { const g = guardiaPresupuesto([{ tenant: 't', claseTarea: 'a', tope: 0.006, gastado: 0.00497 } as never], 't', 'a', 0.0015); return { rojo: !g.permitido, detalle: g.permitido ? 'PASÓ' : g.texto } })
 await s('Error budget', 'estado de celda falsificado (sin firma) que dice «no congelada»', async () => { const d = copia(); publicaCelda(d, 'pool-9', true, 'agotado'); writeFileSync(join(d, 'celdas/pool-9.json'), readFileSync(join(d, 'celdas/pool-9.json'), 'utf8').replace('"congelada": true', '"congelada": false')); const e = await estadoCelda(fuenteDirectorio(d), 'pool-9', ancla); return { rojo: e.congelada, detalle: e.motivo } })
@@ -125,6 +142,25 @@ if (vivo) {
   await s('L8 MCP vivo', 'MCP remoto sin token', async () => { const r = await mcp('http://127.0.0.1:7410/mcp', null, 'tools/list'); return { rojo: r.estado === 401, detalle: `HTTP ${r.estado}` } })
   await s('L8 MCP vivo', 'dirección llama a oraculo_sql', async () => { const r = await mcp('http://127.0.0.1:7410/mcp', await tokenDe('direccion@t-golfo', 'http://127.0.0.1:7410/mcp'), 'tools/call', { name: 'oraculo_sql', arguments: { sql: 'select 1' } }); return { rojo: JSON.stringify(r.cuerpo).includes('desconocida'), detalle: JSON.stringify(r.cuerpo['error'] ?? '').slice(0, 70) } })
   await s('L11 A2A vivo', 'A2A sin credencial', async () => { const r = await fetch('http://127.0.0.1:7420/a2a', { method: 'POST', body: '{}' }); return { rojo: r.status === 401, detalle: `HTTP ${r.status}` } })
+  const { tokenDeAgente } = await import('../dist/laboratorio/cliente.js')
+  const A2A = 'http://127.0.0.1:7420/a2a'
+  const credG = JSON.parse(readFileSync(join(process.env['HOME']!, '.t25-lab', 'credenciales', 'agente-soporte-t-golfo.json'), 'utf8')) as { id: string; secreto: string }
+  const agente = (await tokenDeAgente(credG.id, credG.secreto, A2A)).token!
+  const envia = async (tok: string, skill: string, datos: object, extra: Record<string, unknown> = {}) => (await (await fetch(A2A, { method: 'POST', headers: { 'content-type': 'application/json', 'A2A-Version': '1.0', authorization: `Bearer ${tok}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'SendMessage', params: { message: { messageId: crypto.randomUUID(), contextId: 'c', role: 'ROLE_USER', parts: [{ data: { skill, datos } }], ...extra } } }) })).json()) as { result?: { id?: string; status?: { state?: string; message?: { parts?: { text?: string }[] } }; task?: { id: string; status: { state: string } } }; error?: { message: string } }
+  const estado = (r: Awaited<ReturnType<typeof envia>>) => r.error ? `error: ${r.error.message}` : `${(r.result?.task ?? r.result)?.status?.state} · ${(r.result?.task ?? r.result as { status?: { message?: { parts?: { text?: string }[] } } })?.status?.message?.parts?.[0]?.text ?? ''}`
+  await s('L11 A2A vivo', 'un AGENTE (datos:leer, cambio:proponer) llama a oraculo_sql por A2A', async () => { const r = await envia(agente, 'oraculo.oraculo_sql', { sql: 'select 1 n' }); return { rojo: /REJECTED/.test(estado(r)), detalle: estado(r).slice(0, 90) } })
+  await s('L11 A2A vivo', 'un AUDITOR (sin datos:leer) llama a oraculo_sql por A2A', async () => { const r = await envia(await tokenDe('auditor@t-golfo', A2A), 'oraculo.oraculo_sql', { sql: 'select 1 n' }); return { rojo: /REJECTED/.test(estado(r)), detalle: estado(r).slice(0, 90) } })
+  await s('L11 A2A vivo', 'un agente llama a oraculo_confirmar_freno (destructiva) por A2A', async () => { const r = await envia(agente, 'oraculo.oraculo_confirmar_freno', { idPropuesta: 'freno_x', citaUsuario: 'CONFIRMAR freno_x' }); return { rojo: /REJECTED/.test(estado(r)), detalle: estado(r).slice(0, 90) } })
+  await s('L11 A2A vivo', 'agente_tablero por A2A (su presupuesto vive en el MCP)', async () => { const r = await envia(agente, 'plataforma.agente_tablero', { tablero: 'growth', instruccion: 'x' }); return { rojo: /REJECTED/.test(estado(r)), detalle: estado(r).slice(0, 90) } })
+  await s('L8 A2A vivo', 't-centro continúa la tarea de t-golfo con `task_id` (snake_case)', async () => {
+    const propia = await envia(agente, 'estudio.listar_metricas', {})
+    const id = (propia.result?.task ?? propia.result)?.id ?? ''
+    const credC = JSON.parse(readFileSync(join(process.env['HOME']!, '.t25-lab', 'credenciales', 'agente-soporte-t-centro.json'), 'utf8')) as { id: string; secreto: string }
+    const ajeno = await envia((await tokenDeAgente(credC.id, credC.secreto, A2A)).token!, 'estudio.listar_metricas', {}, { task_id: id, taskId: id })
+    const sigue = (await (await fetch(A2A, { method: 'POST', headers: { 'content-type': 'application/json', 'A2A-Version': '1.0', authorization: `Bearer ${agente}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'GetTask', params: { id } }) })).json()) as { result?: { id?: string }; error?: unknown }
+    return { rojo: !!ajeno.error && sigue.result?.id === id, detalle: `t-centro: ${ajeno.error ? (ajeno.error as { message: string }).message : 'LA TOMÓ'} · t-golfo la sigue viendo: ${sigue.result?.id === id}` }
+  })
+  await s('Trazas vivo', 'mandar spans al colector sin su secreto (sembrar incidentes)', async () => { const r = await fetch('http://127.0.0.1:7440/v1/traces', { method: 'POST', headers: { 'content-type': 'application/json' }, body: 'no es json' }); const vivo2 = await fetch('http://127.0.0.1:7440/v1/traces', { method: 'GET' }).then((x) => x.status).catch(() => 0); return { rojo: r.status === 401 && vivo2 === 404, detalle: `HTTP ${r.status}; el colector sigue arriba (GET → ${vivo2})` } })
 } else filas.push({ control: 'superficies vivas', sabotaje: '(laboratorio apagado: se corrieron solo los sabotajes sobre temporales)', rojo: true, detalle: 'declarado' })
 
 console.log('| # | Control | Sabotaje | El control lo paró | Detalle |\n|---|---|---|---|---|')
