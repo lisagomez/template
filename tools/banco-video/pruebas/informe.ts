@@ -95,3 +95,19 @@ test('siembra hilo: un clip sin asiento en el libro y un intento sin traza se ca
   const huerfano = [...filas, { ...filas[0]!, task_id: 't-nadie' }];
   assert.ok(cruzaHilo(leido, huerfano, trazas, null).hallazgos.some((h) => h.startsWith('t-nadie#1: asiento de clip sin intento')));
 });
+
+test('siembra: una estimación o una tarifa no pasan por lo cobrado; el gasto se informa por su origen', async () => {
+  const { leido, filas } = corrida();
+  const conEstimado: FilaGasto[] = [
+    ...filas,
+    { ...filas[0]!, task_id: 'pod-x', clase: 'gpu_sin_clip', modelo: 'gpu', costoUsd: 0.5, origen: 'estimado', ref: 'pod-x' },
+    { ...filas[0]!, task_id: 'pod-x', clase: 'ajuste_facturacion', modelo: 'gpu', costoUsd: 0.2, origen: 'cobrado', ref: 'pod-x' },
+  ];
+  const regla = await cargaReglaSellada(leeSello().huella);
+  const i = armaInforme({ config: MOTORES, leido, filas: conEstimado, revelado, regla, huellaCorrespondencia: `sha256:${'a'.repeat(64)}` });
+  const por = new Map(i.gasto.porOrigen.map((g) => [g.origen, g]));
+  assert.equal(por.get('cobrado')?.usd, 0.2, 'lo cobrado es solo lo que vino de la facturación');
+  assert.equal(por.get('estimado')?.usd, 0.5);
+  assert.ok((por.get('tarifa')?.usd ?? 0) > 0 && (por.get('registro_pasarela')?.usd ?? 0) > 0);
+  assert.match(informeEnTexto(i), /Gasto por origen:\*\* cobrado US\$0\.2000 \(1\); estimado US\$0\.5000 \(1\);/);
+});

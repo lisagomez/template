@@ -94,7 +94,7 @@ En código: `corre()` lleva la corrida (lista vigente → GPU Secure → vigilan
 npm run prueba:tools -- banco-video
 ```
 
-53 pruebas: la regla con casos que pasan y que no, y su sello; el candado de red; RF-39; el tope predictivo; la ceguera;
+54 pruebas: la regla con casos que pasan y que no, y su sello; el candado de red; RF-39; el tope predictivo; la ceguera;
 la revelación; el hilo; el informe recalculable; la limpieza con su sincronización y el vigilante en Python con un
 `runpodctl` falso. Dos de punta a punta, en tres procesos A2A: la corrida completa con fallos sembrados, y lo que la
 detiene (el tope, el orquestador muerto y los proveedores reales sin bandera).

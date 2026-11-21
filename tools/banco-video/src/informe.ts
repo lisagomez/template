@@ -48,6 +48,18 @@ function filaMotor(e: EntradaInforme, id: string, refCal: number | null) {
   };
 }
 
+/**
+ * El gasto separado por su origen. Una estimación o una tarifa nunca se suman a «cobrado»: lo cobrado es solo lo que
+ * vino de la facturación (`cobrado`, `prorrateo_de_lo_cobrado`). Sin origen declarado, la fila va a «sin origen».
+ */
+export function porOrigen(filas: EntradaInforme['filas']): { origen: string; usd: number | null; filas: number }[] {
+  const origenes = [...new Set(filas.map((f) => f.origen ?? 'sin origen'))].sort();
+  return origenes.map((o) => {
+    const de = filas.filter((f) => (f.origen ?? 'sin origen') === o);
+    return { origen: o, usd: sumaONull(de.map((f) => f.costoUsd)), filas: de.length };
+  });
+}
+
 export function armaInforme(e: EntradaInforme) {
   const ids = e.config.motores.map((m) => m.id);
   const ref = e.config.motores.find((m) => m.clase === 'referencia')!;
@@ -70,6 +82,7 @@ export function armaInforme(e: EntradaInforme) {
       totalUsd: total, conocidoUsd: Math.round(e.filas.reduce((n, f) => n + (f.costoUsd ?? 0), 0) * 1e6) / 1e6,
       filasSinCosto: e.filas.filter((f) => f.costoUsd === null).length, noAtribuible: gastoNoAtribuible(e.filas),
       topeUsd: TOPE_USD, excedidoUsd: total !== null && total > TOPE_USD ? Math.round((total - TOPE_USD) * 1e6) / 1e6 : null,
+      porOrigen: porOrigen(e.filas),
     },
     alcance: {
       evaluadorUnico: true,
@@ -114,6 +127,7 @@ export function informeEnTexto(i: Informe): string {
     `**Recomendación (regla sellada ${i.regla.huella.slice(0, 19)}…):** ${i.recomendacion.tipo}${i.recomendacion.tipo === 'adoptar' ? ` ${i.recomendacion.motor}` : ''}. ${i.recomendacion.razon}.`,
     '',
     `**Gasto final:** ${usd(i.gasto.totalUsd)} de US$${i.gasto.topeUsd}${i.gasto.totalUsd === null ? ` (conocido ${usd(i.gasto.conocidoUsd)}; ${i.gasto.filasSinCosto} asientos sin costo)` : ''}${i.gasto.excedidoUsd !== null ? `, excedido por ${usd(i.gasto.excedidoUsd)}` : ''}.`,
+    `**Gasto por origen:** ${i.gasto.porOrigen.map((g) => `${g.origen} ${usd(g.usd)} (${g.filas})`).join('; ')}. Solo «cobrado» y «prorrateo_de_lo_cobrado» vienen de la facturación.`,
     `**Tomas:** ${i.tomas.horizontalesCompletas} de 10 escenas horizontales completas${i.tomas.detenidaPorTope ? '; la prueba se detuvo por el tope' : ''}.`,
     `**Alcance:** ${i.alcance.nota}${i.alcance.escenasNoCiegas.length ? ` Escenas no ciegas por marca de agua: ${i.alcance.escenasNoCiegas.join(', ')}.` : ''}`,
     '',

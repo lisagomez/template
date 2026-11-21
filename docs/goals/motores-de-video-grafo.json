@@ -272,7 +272,7 @@
       "sobre": "nodo:banco",
       "estado": "cumplido",
       "referencia": "salida de las pruebas del banco, N/N siembras cazadas",
-      "evidencia": "2026-11-21: banco 53/53 contra simulados; siembras cazadas en pruebas/red.ts, tope.ts, banco.ts y banco-tope.ts; sin bandera, 0 llamadas y 0 llaves leídas"
+      "evidencia": "2026-11-21: banco 54/54 contra simulados; siembras cazadas en pruebas/red.ts, tope.ts, banco.ts y banco-tope.ts; sin bandera, 0 llamadas y 0 llaves leídas"
     },
     {
       "id": "l-a2a",
