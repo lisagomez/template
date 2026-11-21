@@ -57,5 +57,4 @@
     género; mide la cadena, no la calidad final.
 11. ~~Los borradores de C3, C4 y CDC están sin firmar~~: firmados por el laboratorio el 2026-11-20 (el CDC en la
     bitácora, con «capa A basta»; C3 y AISIA en `docs/goals/documental-a2a-propuestas/`). El dominio de estilo queda
-    sembrado en `tools/conocimiento` 0.4.0 (rama `documental/correccion-por-frase`), con su firma de conocimiento y su CDC
-    pendientes del laboratorio.
+    sembrado en `tools/conocimiento` 0.4.0, con su CDC y su firma de conocimiento del laboratorio del 2026-11-21.

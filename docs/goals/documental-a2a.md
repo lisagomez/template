@@ -490,5 +490,6 @@ emulación, que fallan igual en `main` que en esta rama: E3 (su última crítica
 E5 (su esqueleto podría dar un guion de cero de hasta 1689 palabras, sobre 1587) y E7 (está a medias). E5 es una señal
 de calibración del largo que queda abierta.
 
-**Pendiente del laboratorio**: el CDC (prompt nuevo, dominio propio declarado y el estilo encendido por defecto) y la
-firma de conocimiento de la 0.4.0 en `CAMBIOS.md`.
+**Firma (2026-11-21).** El laboratorio firmó, tras ver el diff, el CDC (prompt nuevo, dominio propio declarado y el
+estilo encendido por defecto; entra a `.claude/gobernanza/BITACORA-CDC.md` con «capa A basta», la capa B no se corrió)
+y la firma de conocimiento de la 0.4.0 en `tools/conocimiento/CAMBIOS.md`.

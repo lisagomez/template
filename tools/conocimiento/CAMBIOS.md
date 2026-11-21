@@ -14,7 +14,7 @@ Nace el dominio `mx-guion-documental`, con cuatro reglas de estilo para las fras
 ley: es lo que el estudio documental (goal `documental-a2a`) midió que su crítico bloquea, sembrado aquí para que ese
 veredicto lo dé el motor y no un modelo. Lo lee `scripts/documental/estilo.ts`, que fija esta versión.
 
-**Firma del laboratorio: pendiente.**
+**Firmada por el laboratorio el 2026-11-21** (lisagomez, responsable del proyecto).
 
 - **Nueva** la dimensión `estilo-guion` (`bloquea`: «la frase afirma más de lo que dicen sus hechos»).
 - **Nuevas** las categorías `SUPERLATIVO`, `DRAMATIZACION`, `GENERALIZACION` y `CAUSA_O_INTENCION`, con las keywords y
