@@ -1,6 +1,6 @@
 # Entorno: qué se puede y qué no desde una sesión aquí
 
-**Al día al:** 2026-11-20
+**Al día al:** 2026-11-21
 
 Hechos de **esta máquina**, no del template (ver [[gobernanza-agentica]], "Dos ámbitos que
 NO se mezclan"). **Medido el 2026-08-27**, comando a comando, tras encontrar que la versión
@@ -155,6 +155,12 @@ contenedor que describía la nota anterior. Se mide el día que haga falta, no a
   lo deja en 6 procesos sin tocar el padrón (Node toma la concurrencia de la afinidad de CPU; `--test-concurrency` no se
   admite en `NODE_OPTIONS`) y terminó en verde cuatro veces seguidas.
 - Node y npm vienen de `~/.local/node/<versión>` (v26.13.1 desde el 2026-11-19), no de nvm: lo de arriba sobre Node 20 ya no describe esta máquina.
+- **`/tmp` es un tmpfs de 7,8 GB que vive en RAM** (2026-11-21): lo que una prueba deja ahí resta memoria. Ese día
+  `free` daba 0 GB disponibles sin ningún validate corriendo, y Claude Code mató un validate en segundo plano. Eran
+  restos de `tools/banco-video` (rama `prod_video_a2a`): su prueba e2e crea `banco-e2e-*` (~380 MB) y el `after` de
+  `pruebas/banco.ts:46` cierra procesos pero no borra `raiz`; también quedan `banco-tope-*`, `banco-video-*` y
+  `banco-real-*`. Llenaban `/tmp` al 96 %. Borrar solo las que no están abiertas (`lsof +D` por carpeta) devolvió 9 GB.
+  **Antes de culpar al validate por la memoria:** `df -h /tmp` y `du -xsh /tmp/*`.
 
 ## Entorno local WSL/Docker
 
