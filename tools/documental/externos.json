@@ -1,0 +1,12 @@
+{
+  "nota": "Lo que sale de la máquina en el estudio documental (C4) y su tope. Decisión del laboratorio del 2026-11-18: local primero. Texto (encargo, fuentes públicas, guion) y las indicaciones de imagen van a OpenRouter; la voz es local (Piper es_MX de plano-video). Precios declarados del catálogo de OpenRouter del 2026-11-18; el coste real llega en usage.cost y se registra (null si falta, nunca cero). Subir el tope es una decisión de riesgo firmada (C5).",
+  "topeUsdPorVideo": 5,
+  "imagenes": {
+    "modelo": "google/gemini-3.1-flash-image",
+    "clase": "imagen-de-documental",
+    "precio": { "entrada": 0.5, "salida": 3.0 },
+    "maxPorVideo": 14,
+    "sale": "solo la indicación visual en inglés (sin nombres, marcas ni datos de nadie)"
+  },
+  "vozExterna": { "estado": "apagada", "nota": "ElevenLabs y HeyGen de plano-video siguen apagados: entran con llave y C4 firmado, cambiando la voz por configuración." }
+}

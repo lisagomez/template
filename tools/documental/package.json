@@ -1,0 +1,43 @@
+{
+  "name": "@tu-scope/documental",
+  "version": "0.1.0",
+  "description": "Estudio de documentales de negocios por encargo A2A: hechos citados, guion verificado, voz local, motor de animación por código, QA medido y aprobación humana por huella.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "import": "./dist/node/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "motor",
+    "marca",
+    "prompts",
+    "externos.json",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "preprueba": "npm run build",
+    "prueba": "node --test pruebas/*.ts"
+  },
+  "peerDependencies": {
+    "playwright": "1.63.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  }
+}
