@@ -87,3 +87,26 @@ test('bitácora append-only, y la cadena delata una fila alterada con el trigger
   assert.equal(v.ok, false)
   assert.ok(v.rota !== null)
 })
+
+test('mover un tenant: origen y destino que se pisan NO borran nada; una celda equivocada deshace la copia; el traslado bueno cuadra', async () => {
+  const { mkdirSync, mkdtempSync, writeFileSync, existsSync, readFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { mueveTenant } = await import('../dist/operacion/operacion.js')
+  const raiz = mkdtempSync(join(tmpdir(), 't25-mover-'))
+  const viejo = join(raiz, 'pool-2', 't-golfo'); mkdirSync(viejo, { recursive: true }); writeFileSync(join(viejo, 'dato.txt'), 'del tenant')
+  const celda = async () => (await base.consulta<{ celda_id: string }>("select celda_id from t25.tenants where id = 't-golfo'"))[0]!.celda_id
+  const desde = await celda(); const hacia = desde === 'pool-2' ? 'pool-1' : 'pool-2'
+  // 1. La misma ruta (lo que habría hecho repetir el simulacro con el tenant ya movido): rechazado y el dato sigue ahí.
+  await assert.rejects(mueveTenant(base, { tenant: 't-golfo', desde, hacia, dirViejo: viejo, dirNuevo: `${viejo}/`, quien: 'prueba' }), /se pisan/)
+  await assert.rejects(mueveTenant(base, { tenant: 't-golfo', desde, hacia, dirViejo: viejo, dirNuevo: join(viejo, 'dentro'), quien: 'prueba' }), /se pisan/)
+  assert.equal(readFileSync(join(viejo, 'dato.txt'), 'utf8'), 'del tenant')
+  // 2. Una celda de origen que no es la suya: la copia se deshace y el plano no cambia.
+  const nuevo = join(raiz, 'pool-1', 't-golfo')
+  await assert.rejects(mueveTenant(base, { tenant: 't-golfo', desde: 'no-es-la-suya', hacia, dirViejo: viejo, dirNuevo: nuevo, quien: 'prueba' }), /no está en la celda/)
+  assert.equal(existsSync(nuevo), false); assert.equal(await celda(), desde)
+  // 3. El bueno: misma huella, y el plano de control lo registra.
+  const m = await mueveTenant(base, { tenant: 't-golfo', desde, hacia, dirViejo: viejo, dirNuevo: nuevo, quien: 'prueba' })
+  assert.equal(m.antes, m.despues); assert.equal(await celda(), hacia)
+  await base.consulta("update t25.tenants set celda_id = $1 where id = 't-golfo'", [desde])
+})

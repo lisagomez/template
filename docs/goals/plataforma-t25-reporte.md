@@ -123,6 +123,13 @@
     fallaba en `release.ts`, y lo atribuí a un `npm ci` que yo mismo había interrumpido (faltaba `zod`): ese fallo de
     carga escondía el de versión, que solo salió en el `validate` tras el `npm ci` limpio. → contrato a 0.4.1. La
     lección: un rojo «explicado» no se descarta hasta verlo en verde con la causa quitada.
+23. **Al repetir los simulacros de §9 para el cierre**: `mueveTenant` empezaba borrando el destino, así que con origen =
+    destino (repetir el simulacro con el tenant ya movido) **borraba el tenant** antes de copiarlo. → guarda y prueba con
+    contraprueba (0.4.2). El simulacro se repitió en sentido inverso (t-norte de pool-1 a pool-2: queda en pool-2).
+24. **Incidente del laboratorio, mío**: el guion con el que repetí la restauración se cayó DESPUÉS de borrar el disco de
+    t-golfo y t-centro y ANTES de restaurarlo (pasé el `.tgz` a una función que mide directorios). Datos sintéticos: se
+    restauraron del mismo respaldo, tomado segundos antes, y la corrida siguiente lo comprobó (huellas ✓, doradas 6/6).
+    → el guion mide antes de borrar y restaura en un `finally`. Con datos reales esto exigiría el procedimiento de C6.
 
 La lección que generaliza: **un sabotaje solo prueba el camino que alguien imaginó**. Mis 29 sabotajes pasaban y el
 revisor entró por dos puertas que nadie había sembrado. Por eso el revisor fresco va DESPUÉS de la suite, no en su lugar.

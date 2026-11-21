@@ -1,5 +1,11 @@
 # Cambios de la plataforma
 
+## 0.4.2 — 2026-11-21 (al repetir los simulacros de §9 para el cierre)
+- `mueveTenant` rechaza un origen y un destino que se pisan (la misma ruta, o una dentro de la otra): su primer paso
+  borra el destino, así que borraba el tenant ANTES de copiarlo. Y si el tenant no estaba en la celda de origen, deshace
+  la copia en vez de dejar el disco movido y el plano sin cambiar. Prueba con su contraprueba (sin la guarda: `ENOENT`,
+  el directorio del tenant ya no existe).
+
 ## 0.4.1 — 2026-11-21 (segunda y tercera comprobación del revisor)
 - Ningún manejador HTTP tumba el proceso (`aguanta`): en el laboratorio el IdP, el MCP, el A2A y la web comparten
   proceso, y un cuerpo `null` en `/sala/decide` los apagaba a los cuatro. JSON válido que no es objeto → 400.
