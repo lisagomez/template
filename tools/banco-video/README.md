@@ -1,10 +1,9 @@
 # @tu-scope/banco-video
 
-El banco de prueba de la spec 018: genera las mismas escenas con dos motores de video de pesos abiertos (Wan 2.2 y
-LTX-2.5) en una GPU de RunPod Secure Cloud y con un modelo cerrado de Workers AI como referencia. Mide cuánto cuesta y
-cuánto tarda cada clip, se detiene antes de pasar de 25 USD, deja la nube limpia y entrega un paquete ciego para que el
-laboratorio califique. La recomendación sale de una regla sellada antes de ver un clip. Spec:
-`.claude/specs/018-motores-de-video/` · plan: `PRP-019`.
+Genera las mismas escenas con dos motores de video de pesos abiertos (Wan 2.2 y LTX-2.5) en RunPod Secure Cloud y con
+una referencia cerrada de Workers AI. Mide cuánto cuesta y cuánto tarda cada clip, se detiene antes de pasar de 25 USD,
+deja la nube limpia y entrega un paquete ciego para que el laboratorio califique. Recomienda una regla sellada antes de
+ver un clip.
 
 ## Qué hace
 
@@ -68,6 +67,8 @@ laboratorio califique. La recomendación sale de una regla sellada antes de ver 
   ByteDance por la referencia). AI Gateway no guarda el cuerpo de las llamadas (`cf-aig-collect-log-payload: false`).
 
 ## Estado
+
+Spec: `.claude/specs/018-motores-de-video/` · plan y C3: `.claude/PRPs/PRP-019-prueba-de-motores-de-video.md`.
 
 > **Estado: construido y probado en seco, contra simulados (tramo A del goal `motores-de-video`, 2026-11-21).** Los
 > adaptadores reales de RunPod y de Cloudflare **no se han ejecutado contra sus API**: los campos que la documentación
