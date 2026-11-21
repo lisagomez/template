@@ -124,8 +124,11 @@
     carga escondía el de versión, que solo salió en el `validate` tras el `npm ci` limpio. → contrato a 0.4.1. La
     lección: un rojo «explicado» no se descarta hasta verlo en verde con la causa quitada.
 23. **Al repetir los simulacros de §9 para el cierre**: `mueveTenant` empezaba borrando el destino, así que con origen =
-    destino (repetir el simulacro con el tenant ya movido) **borraba el tenant** antes de copiarlo. → guarda y prueba con
-    contraprueba (0.4.2). El simulacro se repitió en sentido inverso (t-norte de pool-1 a pool-2: queda en pool-2).
+    destino (repetir el simulacro con el tenant ya movido) **borraba el tenant** antes de copiarlo. → guarda (0.4.2). El
+    revisor (5.ª comprobación, M6) la rompió con enlaces —un padre enlazado o un origen que es un enlace— y con un destino
+    ocupado por OTRO tenant, que también se borraba: la guarda comparaba rutas como texto. → el destino ya no se borra
+    nunca (si existe, no se mueve), rutas reales, y se deshace solo la copia propia; prueba con sus casos y contraprueba.
+    El simulacro se repitió en sentido inverso (t-norte de pool-1 a pool-2: queda en pool-2).
 24. **Incidente del laboratorio, mío**: el guion con el que repetí la restauración se cayó DESPUÉS de borrar el disco de
     t-golfo y t-centro y ANTES de restaurarlo (pasé el `.tgz` a una función que mide directorios). Datos sintéticos: se
     restauraron del mismo respaldo, tomado segundos antes, y la corrida siguiente lo comprobó (huellas ✓, doradas 6/6).

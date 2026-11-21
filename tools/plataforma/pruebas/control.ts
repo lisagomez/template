@@ -88,8 +88,8 @@ test('bitácora append-only, y la cadena delata una fila alterada con el trigger
   assert.ok(v.rota !== null)
 })
 
-test('mover un tenant: origen y destino que se pisan NO borran nada; una celda equivocada deshace la copia; el traslado bueno cuadra', async () => {
-  const { mkdirSync, mkdtempSync, writeFileSync, existsSync, readFileSync } = await import('node:fs')
+test('mover un tenant: el destino NUNCA se borra (misma ruta, enlaces, padre enlazado, destino de otro tenant); celda equivocada deshace la copia; el bueno cuadra', async () => {
+  const { mkdirSync, mkdtempSync, writeFileSync, existsSync, readFileSync, symlinkSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
   const { join } = await import('node:path')
   const { mueveTenant } = await import('../dist/operacion/operacion.js')
@@ -97,16 +97,28 @@ test('mover un tenant: origen y destino que se pisan NO borran nada; una celda e
   const viejo = join(raiz, 'pool-2', 't-golfo'); mkdirSync(viejo, { recursive: true }); writeFileSync(join(viejo, 'dato.txt'), 'del tenant')
   const celda = async () => (await base.consulta<{ celda_id: string }>("select celda_id from t25.tenants where id = 't-golfo'"))[0]!.celda_id
   const desde = await celda(); const hacia = desde === 'pool-2' ? 'pool-1' : 'pool-2'
-  // 1. La misma ruta (lo que habría hecho repetir el simulacro con el tenant ya movido): rechazado y el dato sigue ahí.
-  await assert.rejects(mueveTenant(base, { tenant: 't-golfo', desde, hacia, dirViejo: viejo, dirNuevo: `${viejo}/`, quien: 'prueba' }), /se pisan/)
-  await assert.rejects(mueveTenant(base, { tenant: 't-golfo', desde, hacia, dirViejo: viejo, dirNuevo: join(viejo, 'dentro'), quien: 'prueba' }), /se pisan/)
-  assert.equal(readFileSync(join(viejo, 'dato.txt'), 'utf8'), 'del tenant')
-  // 2. Una celda de origen que no es la suya: la copia se deshace y el plano no cambia.
+  const mueve = (dirViejo: string, dirNuevo: string, de = desde) => mueveTenant(base, { tenant: 't-golfo', desde: de, hacia, dirViejo, dirNuevo, quien: 'prueba' })
+  const intacto = () => assert.equal(readFileSync(join(viejo, 'dato.txt'), 'utf8'), 'del tenant')
+  // 1. Lo que habría hecho repetir el simulacro con el tenant ya movido, y sus variantes de texto.
+  await assert.rejects(mueve(viejo, viejo), /ya existe/); intacto()
+  await assert.rejects(mueve(viejo, `${viejo}/`), /ya existe/); intacto()
+  await assert.rejects(mueve(viejo, join(viejo, 'dentro')), /se pisan/); intacto()
+  // 2. Enlaces (revisor, M6): el origen es un enlace al destino real; el destino se alcanza por un PADRE enlazado.
+  const enlaceOrigen = join(raiz, 'enlace-al-tenant'); symlinkSync(viejo, enlaceOrigen)
+  await assert.rejects(mueve(enlaceOrigen, viejo), /ya existe/); intacto()
+  const padre = join(raiz, 'pool-enlazado'); symlinkSync(join(raiz, 'pool-2'), padre)
+  await assert.rejects(mueve(viejo, join(padre, 't-golfo')), /ya existe/); intacto()
+  await assert.rejects(mueve(viejo, join(padre, 't-golfo', 'sub')), /se pisan/); intacto()
+  // 3. Un destino ocupado por OTRO tenant: no se toca.
+  const otro = join(raiz, 'pool-1', 't-centro'); mkdirSync(otro, { recursive: true }); writeFileSync(join(otro, 'dato.txt'), 'de t-centro')
+  await assert.rejects(mueve(viejo, otro), /ya existe/)
+  assert.equal(readFileSync(join(otro, 'dato.txt'), 'utf8'), 'de t-centro'); intacto()
+  // 4. Una celda de origen que no es la suya: la copia se deshace y el plano no cambia.
   const nuevo = join(raiz, 'pool-1', 't-golfo')
-  await assert.rejects(mueveTenant(base, { tenant: 't-golfo', desde: 'no-es-la-suya', hacia, dirViejo: viejo, dirNuevo: nuevo, quien: 'prueba' }), /no está en la celda/)
-  assert.equal(existsSync(nuevo), false); assert.equal(await celda(), desde)
-  // 3. El bueno: misma huella, y el plano de control lo registra.
-  const m = await mueveTenant(base, { tenant: 't-golfo', desde, hacia, dirViejo: viejo, dirNuevo: nuevo, quien: 'prueba' })
+  await assert.rejects(mueve(viejo, nuevo, 'no-es-la-suya'), /no está en la celda/)
+  assert.equal(existsSync(nuevo), false); assert.equal(await celda(), desde); intacto()
+  // 5. El bueno: misma huella, y el plano de control lo registra.
+  const m = await mueve(viejo, nuevo)
   assert.equal(m.antes, m.despues); assert.equal(await celda(), hacia)
   await base.consulta("update t25.tenants set celda_id = $1 where id = 't-golfo'", [desde])
 })

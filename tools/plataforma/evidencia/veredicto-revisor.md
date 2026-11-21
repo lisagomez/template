@@ -302,3 +302,42 @@ M1 (b), N13 y N14 están cerrados, comprobados en vivo y con el `ciclo` real del
 N16 (a), N18, el informe de preflight y la versión del contrato están cerrados. N16 (b) está cerrado en el camino que señalé, el error JSON-RPC del A2A. Quedan tres salidas menores de texto interno sin secretos (N19) y dos versiones escritas a mano (N20).
 
 **Sin bloqueantes y sin menores abiertos.** Quedan 3 notas nuevas (N19–N21).
+
+## Quinta comprobación: mover un tenant (2026-11-21)
+
+- **Revisado**: HEAD `b7693a0a` (plataforma 0.4.2), leído con `git show b7693a0a -- tools/plataforma/src`.
+- **Cómo probé**: reproducciones propias de 12:15 a 12:20, **solo sobre temporales**: un plano PGlite sembrado por las pruebas y árboles de tenant falsos en el scratchpad. No toqué `~/.t25-lab`, salvo para leer dónde vive t-norte: en `celdas/pool-2/tenants/t-norte`, intacto.
+- **La guarda nueva**: `resolve()` de las dos rutas; rechaza si son iguales o si una está dentro de la otra, y si `desde === hacia`. Después del `update`, si no se movió exactamente una fila, deshace la copia.
+
+| # | Reproducción (`mueveTenant` de `dist`) | Resultado |
+|---|---|---|
+| 1 | Misma ruta; misma con barra final; misma con `./x/../`; destino dentro del origen; origen dentro del destino | **Rechaza** «origen y destino se pisan»; el origen sigue **intacto**; el plano no cambia; la bitácora no se toca. Cerrado |
+| 1 | Destino = **enlace simbólico** al origen | Mueve: `rmSync` quita solo el enlace, copia a una carpeta real, la huella cuadra y el plano cambia. El origen queda intacto. No se pierde nada |
+| 1 | Origen = **enlace simbólico** al destino real | **No lo detecta**: `rmSync(destino)` **borra los datos reales** del tenant y luego `cpSync` falla con ENOENT. **Origen BORRADO**; el plano no cambia |
+| 1 | Destino por un **directorio padre enlazado** (`alias → celdas/pool-1`, destino `alias/t`, que ES el origen) | **No lo detecta**: **el tenant queda BORRADO** (ENOENT al copiar). Es el bug original (origen = destino) disfrazado de dos rutas distintas: `resolve()` es léxico y no sigue enlaces |
+| 2 | `desde` = una celda que no es la del tenant | **Rechaza** «no está en la celda pool-9»; **deshace la copia** (el destino no queda); el plano no cambia; el origen sigue intacto. Cerrado |
+| 2 | `hacia` = una celda que no existe en el plano | Rechaza por la llave foránea, pero **la copia se queda** en el destino (el `update` lanza antes del chequeo que la deshace). Plano sin cambio, origen intacto. Solo deja basura |
+| 2 | Destino **ya ocupado por otro tenant** | **Mueve encima**: `rmSync` borra al otro tenant y lo sustituye por la copia. **Los datos del otro tenant se pierden** |
+| 2 | Destino ocupado por otro tenant **y** celda de origen equivocada | Rechaza el traslado, pero **el otro tenant queda BORRADO**: el `rmSync` inicial y la «deshecha» de la copia lo quitan los dos |
+| 3 | Traslado bueno a una ruta libre | **Misma huella** (antes = después); el plano pasa de `pool-1` a `pool-2`; **bitácora +1** (`operacion:mover_celda`). Cerrado |
+| 4 | Versiones | `package.json` **0.4.2** = `VERSION_PLATAFORMA` (`src` y `dist`) **0.4.2**. Cerrado |
+| 5 | `cd tools/plataforma && npm run prueba` (con el `validate` del constructor corriendo en paralelo) | **36/36 en verde**, exit 0, incluida la prueba nueva «mover un tenant…»; el árbol siguió limpio |
+
+**Hallazgo (MENOR, abierto) M6: `mueveTenant` sigue pudiendo borrar datos de un tenant.**
+- La guarda compara rutas **léxicamente** (`resolve`), y el `rmSync(dirNuevo)` previo a la copia sigue siendo **incondicional**. Con un enlace simbólico en el origen o en un directorio padre, «origen = destino» no se detecta y el tenant se borra antes de copiarlo. Con un destino que ya existe, se borra lo que hubiera ahí, también si el traslado termina rechazado.
+- **Por qué es menor y no bloqueante**:
+  - `mueveTenant` no se exporta en ningún entry point del paquete;
+  - su único llamador (`cli-operacion.ts:57-60`) arma las dos rutas desde la misma raíz (`dirDe` y `DIR_LAB`) con el id fijo del tenant, así que repetir el simulacro (el caso que destapó el constructor) queda cerrado;
+  - el laboratorio no tiene enlaces simbólicos bajo `~/.t25-lab` (lo comprobé con `find -type l`).
+- **Por qué importa igual**: es una operación irreversible sobre datos de un tenant, y la guarda promete «se rechaza antes de tocar nada». Bastaría con montar la raíz del laboratorio por un enlace (`T25_LAB` una vez con la ruta real y otra con el enlace) para repetir el borrado.
+- **Arreglo sugerido**:
+  - comparar con `realpathSync` (del origen, y del padre existente más cercano del destino);
+  - **negarse si el destino ya existe** en lugar de `rmSync`;
+  - deshacer la copia también cuando falle el `update` (envolver la copia y el `update` en un `try` que solo borre lo que el propio traslado creó);
+  - añadir a la prueba el caso del padre enlazado y el del destino ocupado.
+
+### Veredicto de la quinta comprobación
+
+Lo que el constructor reparó funciona: la misma ruta (con o sin barra, con `..`), una ruta dentro de la otra en los dos sentidos, la celda de origen equivocada (deshace la copia y deja el plano igual) y el traslado bueno (misma huella, celda nueva en el plano, bitácora). La versión coincide (0.4.2) y la suite pasa 36/36. Pero la guarda no cubre los alias por enlace simbólico ni un destino ya ocupado, y en esos casos se borran datos de un tenant.
+
+**Sin bloqueantes, con 1 menor abierto (M6: `mueveTenant` borra con rutas que se pisan por enlace simbólico o con un destino ya ocupado).**

@@ -1,10 +1,11 @@
 # Cambios de la plataforma
 
 ## 0.4.2 — 2026-11-21 (al repetir los simulacros de §9 para el cierre)
-- `mueveTenant` rechaza un origen y un destino que se pisan (la misma ruta, o una dentro de la otra): su primer paso
-  borra el destino, así que borraba el tenant ANTES de copiarlo. Y si el tenant no estaba en la celda de origen, deshace
-  la copia en vez de dejar el disco movido y el plano sin cambiar. Prueba con su contraprueba (sin la guarda: `ENOENT`,
-  el directorio del tenant ya no existe).
+- `mueveTenant` ya no borra NUNCA el destino: su primer paso era `rmSync(destino)`, así que con origen = destino
+  (repetir el simulacro con el tenant ya movido) borraba el tenant antes de copiarlo. Ahora, si el destino existe, no se
+  mueve; las rutas se comparan REALES (un padre enlazado o un origen que es un enlace ya no lo engañan, revisor M6); un
+  destino ocupado por otro tenant no se toca; y si algo falla —también a media copia, o con una celda de origen que no es
+  la suya— se deshace solo la copia nueva. Prueba con los casos del revisor y su contraprueba (`ENOENT`: tenant borrado).
 
 ## 0.4.1 — 2026-11-21 (segunda y tercera comprobación del revisor)
 - Ningún manejador HTTP tumba el proceso (`aguanta`): en el laboratorio el IdP, el MCP, el A2A y la web comparten

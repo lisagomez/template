@@ -4,8 +4,8 @@
  */
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { cpSync, existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
 import type { Base } from '../base/tipos.js'
 import { registraComoDueno } from '../control/plano.js'
 import type { Release } from '../release/manifiesto.js'
@@ -58,19 +58,26 @@ export async function costoPorTenant(base: Base): Promise<{ tenant: string; llmU
  * deja la ubicación nueva; el disco viejo se borra solo después de verificar. La ventana la mide quien llama.
  */
 export async function mueveTenant(base: Base, o: { tenant: string; desde: string; hacia: string; dirViejo: string; dirNuevo: string; quien: string }): Promise<{ antes: string; despues: string; archivos: number }> {
-  // Origen y destino en la misma ruta (o uno dentro del otro): el `rmSync` de abajo borraría el tenant ANTES de copiarlo.
-  // Lo destapó repetir el simulacro con el tenant ya movido; se rechaza antes de tocar nada.
-  const [viejo, nuevo] = [resolve(o.dirViejo), resolve(o.dirNuevo)]
-  if (viejo === nuevo || nuevo.startsWith(`${viejo}/`) || viejo.startsWith(`${nuevo}/`)) throw new Error(`origen y destino se pisan: ${viejo} → ${nuevo}`)
+  // El destino NUNCA se borra: si ya existe (el mismo tenant por otra ruta, un enlace, o el disco de OTRO tenant), no se
+  // mueve. Antes se hacía `rmSync(destino)` y, con origen = destino, borraba el tenant antes de copiarlo (revisor, M6).
+  if (existsSync(o.dirNuevo) || lstatOpcional(o.dirNuevo)) throw new Error(`el destino ya existe: ${o.dirNuevo} — no se borra nada`)
   if (o.desde === o.hacia) throw new Error(`el tenant ya está en ${o.hacia}`)
-  const antes = huellaArbol(o.dirViejo)
-  rmSync(o.dirNuevo, { recursive: true, force: true })
-  cpSync(o.dirViejo, o.dirNuevo, { recursive: true, filter: (s) => !/\/(sombra|hogar)(\/|$)/.test(s) })
-  const despues = huellaArbol(o.dirNuevo)
-  if (antes.sha256 !== despues.sha256) throw new Error(`el traslado no cuadra: ${antes.sha256} ≠ ${despues.sha256}`)
-  const movidos = await base.consulta<{ id: string }>('update t25.tenants set celda_id = $2 where id = $1 and celda_id = $3 returning id', [o.tenant, o.hacia, o.desde])
-  // Si el tenant no estaba en `desde`, el disco se copió pero el plano no cambió: se deshace la copia y se dice.
-  if (movidos.length !== 1) { rmSync(o.dirNuevo, { recursive: true, force: true }); throw new Error(`${o.tenant} no está en la celda ${o.desde}: no se mueve`) }
-  await registraComoDueno(base, o.tenant, o.quien, 'operacion:mover_celda', { desde: o.desde, hacia: o.hacia, huella: despues.sha256, archivos: despues.archivos })
-  return { antes: antes.sha256, despues: despues.sha256, archivos: despues.archivos }
+  // Rutas REALES (siguiendo enlaces): un destino al que se llega por un padre enlazado puede caer dentro del origen.
+  const viejo = realpathSync(o.dirViejo)
+  const nuevo = join(realpathSync(ancestroExistente(dirname(resolve(o.dirNuevo)))), relative(ancestroExistente(dirname(resolve(o.dirNuevo))), resolve(o.dirNuevo)))
+  if (viejo === nuevo || nuevo.startsWith(`${viejo}/`) || viejo.startsWith(`${nuevo}/`)) throw new Error(`origen y destino se pisan: ${viejo} → ${nuevo}`)
+  const antes = huellaArbol(viejo)
+  // A partir de aquí el destino es NUESTRA copia (no existía): si algo falla, también a media copia, se deshace solo ella.
+  try {
+    cpSync(viejo, o.dirNuevo, { recursive: true, filter: (s) => !/\/(sombra|hogar)(\/|$)/.test(s) })
+    const despues = huellaArbol(o.dirNuevo)
+    if (antes.sha256 !== despues.sha256) throw new Error(`el traslado no cuadra: ${antes.sha256} ≠ ${despues.sha256}`)
+    const movidos = await base.consulta<{ id: string }>('update t25.tenants set celda_id = $2 where id = $1 and celda_id = $3 returning id', [o.tenant, o.hacia, o.desde])
+    if (movidos.length !== 1) throw new Error(`${o.tenant} no está en la celda ${o.desde}: no se mueve`)
+    await registraComoDueno(base, o.tenant, o.quien, 'operacion:mover_celda', { desde: o.desde, hacia: o.hacia, huella: despues.sha256, archivos: despues.archivos })
+    return { antes: antes.sha256, despues: despues.sha256, archivos: despues.archivos }
+  } catch (e) { rmSync(o.dirNuevo, { recursive: true, force: true }); throw e }
 }
+
+const lstatOpcional = (p: string) => { try { lstatSync(p); return true } catch { return false } }
+function ancestroExistente(p: string): string { let x = p; while (!existsSync(x) && dirname(x) !== x) x = dirname(x); return x }
