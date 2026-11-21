@@ -60,9 +60,10 @@ async function contexto(e: Encargo, carpeta: string, notas?: string): Promise<Co
   const clases = new Set<string>(['investigacion-de-hechos', 'guion-de-video', 'critica-de-guion', 'escaleta-de-documental', 'revision-de-imagen', 'supervision-de-documental'])
   return {
     modelos: await modelos(), prompts: join(RAIZ, 'tools/documental/prompts'), notas,
-    // Las reglas de estilo del grafo son una propuesta sin firmar: en producción, solo cuando se piden para medir.
-    ...(process.env.DOCUMENTAL_ESTILO === 'propuesta' ? { estilo: cargaRevisor() } : {}),
-    // Una persona al final (propuesta sin firmar): con DOCUMENTAL_PERSONA=1, lo último lo resuelve una persona por A2A.
+    // Las reglas de estilo del grafo (`mx-guion-documental`, sembradas en el conocimiento 0.4.0): encendidas; las apaga
+    // DOCUMENTAL_ESTILO=0. Lo que bloquean se arregla antes de pagarle al crítico.
+    ...(process.env.DOCUMENTAL_ESTILO === '0' ? {} : { estilo: cargaRevisor() }),
+    // Una persona al final (firmada el 2026-11-20): con DOCUMENTAL_PERSONA=1, lo último lo resuelve una persona por A2A.
     ...(process.env.DOCUMENTAL_PERSONA === '1' ? { persona: personaEnCarpeta(carpeta) } : {}),
     log: (s) => { void appendFile(join(carpeta, 'bitacora.log'), `${new Date().toISOString()} ${s}\n`) },
     llm: {

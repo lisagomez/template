@@ -56,5 +56,6 @@
 10. **El borrador técnico usa una escaleta sin modelo y sin imágenes**: se ve más austero que lo que pide la vara del
     género; mide la cadena, no la calidad final.
 11. ~~Los borradores de C3, C4 y CDC están sin firmar~~: firmados por el laboratorio el 2026-11-20 (el CDC en la
-    bitácora, con «capa A basta»; C3 y AISIA en `docs/goals/documental-a2a-propuestas/`). El dominio de estilo sigue
-    sin sembrar en `tools/conocimiento`.
+    bitácora, con «capa A basta»; C3 y AISIA en `docs/goals/documental-a2a-propuestas/`). El dominio de estilo queda
+    sembrado en `tools/conocimiento` 0.4.0 (rama `documental/correccion-por-frase`), con su firma de conocimiento y su CDC
+    pendientes del laboratorio.

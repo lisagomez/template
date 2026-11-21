@@ -508,6 +508,15 @@ test('estudio documental: fuera de localhost 403, sin credencial o con una inven
   assert.equal((await pide('localhost:3000', 'doc_ag_inventado')).status, 401, 'credencial que no existe')
 })
 
+test('estudio documental: el revisor de estilo lee `mx-guion-documental` del conocimiento fijado y juzga lo que la frase agrega', async () => {
+  const { cargaRevisor, VERSION_DEL_ESTILO } = await import('./documental/estilo.ts')
+  const { version } = await import('../tools/conocimiento/dist/index.js')
+  assert.equal(version, VERSION_DEL_ESTILO, 'el conocimiento subió y el estudio no: subir el pin es una decisión, con su diff')
+  const revisa = cargaRevisor()
+  assert.equal(revisa('Fue la mayor pérdida de su historia.', 'En 2004 perdió 174 millones de libras.')?.regla, 'Superlativo o récord')
+  assert.equal(revisa('Fue la mayor pérdida de su historia.', 'Según la empresa, fue la mayor pérdida de su historia.'), null, 'si el hecho lo dice, no es un añadido')
+})
+
 test('estudio documental: el guion que espera ediciones lo edita solo una PERSONA, y solo lo pendiente', async () => {
   // Mismo almacén que la prueba anterior (el del estudio se crea una vez); sin trabajador real: produciría y gastaría.
   const raizPrueba = join(dirname(fileURLToPath(import.meta.url)), '..', '.documental-prueba-inexistente')

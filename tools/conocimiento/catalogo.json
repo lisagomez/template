@@ -67,6 +67,16 @@
         "solucion_conocida": "hay una solución conocida con su fuente",
         "escalar_al_experto": "el caso es conocido, pero la causa de fondo varía y la solución la decide el experto"
       }
+    },
+    {
+      "codigo": "estilo-guion",
+      "nombre": "Lo que una frase de guion afirma de más",
+      "vocabulario": [
+        "bloquea"
+      ],
+      "frases": {
+        "bloquea": "la frase afirma más de lo que dicen sus hechos"
+      }
     }
   ],
   "categorias": [
@@ -1058,6 +1068,101 @@
         "transporte foraneo",
         "kilometraje"
       ]
+    },
+    {
+      "clave": "SUPERLATIVO",
+      "nombre": "Superlativo o récord",
+      "descripcion": "Afirma que algo es lo más, lo único o lo primero",
+      "keywords": [
+        "el peor",
+        "la peor",
+        "los peores",
+        "el mejor",
+        "la mejor",
+        "el mayor",
+        "la mayor",
+        "mas grande",
+        "mas importante",
+        "primera vez",
+        "de su historia",
+        "record",
+        "sin precedentes",
+        "jamas",
+        "el unico",
+        "la unica"
+      ],
+      "exclusiones": [
+        "la mayor parte",
+        "la mayoria"
+      ]
+    },
+    {
+      "clave": "DRAMATIZACION",
+      "nombre": "Dramatización",
+      "descripcion": "Le pone al hecho un drama que el hecho no dice",
+      "keywords": [
+        "colapso",
+        "colapsar",
+        "al borde",
+        "quiebra",
+        "quebrar",
+        "se salvo",
+        "la salvo",
+        "lo salvo",
+        "salvar",
+        "rescate",
+        "rescato",
+        "milagro",
+        "desaparecer",
+        "desaparecio",
+        "conquisto",
+        "conquistar",
+        "imperio",
+        "dinastia",
+        "lo perdio todo",
+        "sobrevivir",
+        "sobrevivio",
+        "ruina",
+        "casi muere",
+        "a punto de morir"
+      ],
+      "exclusiones": []
+    },
+    {
+      "clave": "GENERALIZACION",
+      "nombre": "Generalización",
+      "descripcion": "Habla de todos, nadie, siempre o nunca",
+      "keywords": [
+        "nadie",
+        "todos",
+        "todas",
+        "siempre",
+        "nunca",
+        "cualquier",
+        "ningun",
+        "ninguna"
+      ],
+      "exclusiones": [
+        "todos los anos",
+        "todas las semanas"
+      ]
+    },
+    {
+      "clave": "CAUSA_O_INTENCION",
+      "nombre": "Causa o intención atribuida",
+      "descripcion": "Dice por qué pasó algo o qué quería alguien",
+      "keywords": [
+        "gracias a",
+        "debido a",
+        "provoco",
+        "llevo a",
+        "decidio",
+        "quiso",
+        "su estrategia",
+        "la apuesta",
+        "intento de"
+      ],
+      "exclusiones": []
     }
   ]
 }
