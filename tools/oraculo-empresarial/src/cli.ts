@@ -38,7 +38,7 @@ import { ingestarAgenda } from './ingesta/agenda.ts';
 import { conAccion, configurarAccion, configurarCalendario, configurarEtiquetas, configurarRfc, leerConfiguracion, rutaConfiguracion, type Configuracion } from './configuracion.ts';
 import { consultarOraculo } from './motores/oraculo.ts';
 import { atender, borrarReportes, casaDe, leerReporte } from './acciones/atender.ts';
-import { ejecutarHerramientaMcp, iniciarServidorMcpStdio } from './mcp.ts';
+import { CONTRATO_GENERADO, ejecutarHerramientaMcp, iniciarServidorMcpStdio } from './mcp.ts';
 import { borrarRespaldos, carpetaDeRespaldos, listarRespaldos, respaldar, restaurar } from './respaldo.ts';
 import { CLIENTES, arranqueDelMcp, esCliente, textoParaConectar } from './conectar.ts';
 import { diagnostico } from './diagnostico.ts';
@@ -284,6 +284,8 @@ async function main(): Promise<void> {
               'sql "<SELECT ...>"': 'Ejecuta una consulta SQL de solo lectura sobre cualquier tabla base o tabla_<csv>',
               'reglas [dominio]': 'Lista las reglas de negocio extraídas de los documentos de la empresa',
               'buscar "<texto>"': 'Búsqueda Full-Text (FTS5) sin acentos en toda la empresa',
+              'proponer <accion> "<descripcion>" [json]': 'Propone un cambio al freno (registrar_evento|registrar_entidad|registrar_regla); no escribe en firme',
+              'confirmar <idPropuesta> "<cita>"': 'Confirma una propuesta del freno con la cita exacta del usuario: irreversible',
               'respaldar [carpeta]': 'Respaldo verificado (SHA-256) de la base, las copias y la configuración; sin los reportes; caduca a los 90 días',
               'restaurar <respaldo> [--forzar]': 'Restaura un respaldo verificado y comprueba los conteos; con datos en la casa pide --forzar y respalda antes',
               'respaldos [carpeta]': 'Lista los respaldos, del más nuevo al más viejo',
@@ -291,6 +293,12 @@ async function main(): Promise<void> {
               diagnostico: 'Qué tiene y qué le falta a esta máquina para cada parte del Oráculo',
               version: 'La versión del Oráculo',
               mcp: 'Inicia el servidor MCP por stdio (Claude, Codex o Gemini: ver conectar)',
+            },
+            contrato: {
+              producto: CONTRATO_GENERADO.producto,
+              version: CONTRATO_GENERADO.version,
+              huella: CONTRATO_GENERADO.huella,
+              herramientas: CONTRATO_GENERADO.cli,
             },
           },
           null,

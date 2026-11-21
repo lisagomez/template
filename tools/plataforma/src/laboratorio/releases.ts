@@ -1,0 +1,49 @@
+/**
+ * Los releases del recorrido. Cada uno es una variante declarada, no un parche a mano: qué versión del paquete
+ * semántico (y con qué cambio), qué migraciones, qué runtime. Tres llevan un defecto SEMBRADO a propósito, y su nombre
+ * lo dice: el preflight o el SLO tienen que pararlos.
+ */
+export interface ParcheTexto { readonly archivo: string; readonly busca: string; readonly pon: string }
+
+export interface DefRelease {
+  readonly version: string
+  readonly notas: string
+  readonly minimoInstalado: string | null
+  readonly semantica: { readonly version: string; readonly parches: readonly ParcheTexto[]; readonly explicaciones?: Record<string, string> }
+  readonly migraciones: readonly string[]
+  readonly procesos: number
+  /** Defecto sembrado en el contrato del Oráculo: quita una herramienta y declara una versión menor. */
+  readonly contratoRoto?: { readonly quita: string; readonly versionDeclarada: string }
+  readonly defecto?: 'dorada' | 'slo' | 'contrato'
+  readonly arreglo?: boolean
+}
+
+const METRICA_NUEVA: ParcheTexto = {
+  archivo: 'models/semantic/sem_metricas.yml',
+  busca: '  - name: ticket_promedio\n',
+  pon: '  - name: venta_por_unidad\n    label: "Venta neta por unidad"\n    description: "Ventas netas entre unidades vendidas: precio efectivo promedio."\n    type: ratio\n    type_params:\n      numerator: ventas_netas\n      denominator: unidades\n    meta: {dueno: "Comercial", unidad: "MXN"}\n\n  - name: ticket_promedio\n',
+}
+
+const VENTA_NETA_ROTA: ParcheTexto = {
+  archivo: 'models/semantic/sem_modelos.yml',
+  busca: '      - name: venta_neta\n        agg: sum\n',
+  pon: '      - name: venta_neta\n        agg: sum\n        expr: venta_bruta\n',
+}
+
+export const RELEASES: readonly DefRelease[] = [
+  { version: '1.0.0', notas: 'Primera versión de la plataforma en el tenant: Oráculo 1.6.0 y Estudio 0.1.0 sobre el paquete semántico base 1.0.0.', minimoInstalado: null, semantica: { version: '1.0.0', parches: [] }, migraciones: ['001_expand_legado_resumen'], procesos: 2 },
+  { version: '1.1.0', notas: 'Métrica nueva venta_por_unidad (paquete semántico 1.1.0), anotaciones del analista (expand) y retiro de la tabla de transición de 1.0.0 (contract).', minimoInstalado: '1.0.0', semantica: { version: '1.1.0', parches: [METRICA_NUEVA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2 },
+  { version: '1.2.0', defecto: 'dorada', notas: 'DEFECTO SEMBRADO: la medida venta_neta pasa a sumar la venta bruta. Ninguna explicación: las consultas doradas tienen que pararlo.', minimoInstalado: '1.0.0', semantica: { version: '1.2.0', parches: [METRICA_NUEVA, VENTA_NETA_ROTA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2 },
+  { version: '1.3.0', defecto: 'slo', notas: 'DEFECTO SEMBRADO: el runtime sube MetricFlow a 12 procesos. Pasa el preflight (las cifras no cambian) y revienta el presupuesto de memoria de la celda: el SLO tiene que revertirlo.', minimoInstalado: '1.0.0', semantica: { version: '1.1.0', parches: [METRICA_NUEVA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 12 },
+  { version: '1.4.0', defecto: 'contrato', notas: 'DEFECTO SEMBRADO: el Oráculo quita oraculo_reglas y declara 1.7.0 (menor). Quitar una herramienta es mayor: el preflight de contrato tiene que pararlo.', minimoInstalado: '1.0.0', semantica: { version: '1.1.0', parches: [METRICA_NUEVA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2, contratoRoto: { quita: 'oraculo_reglas', versionDeclarada: '1.7.0' } },
+  { version: '1.6.0', notas: 'Plataforma 0.2.0: el agente de tableros como herramienta del contrato (agente_tablero, añade: menor) y su presupuesto fail-closed en la pool.', minimoInstalado: '1.0.0', semantica: { version: '1.1.1', parches: [METRICA_NUEVA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2 },
+  { version: '1.7.0', notas: 'Plataforma 0.3.0: operaciones de mantenimiento del runtime (lista cerrada) para los runbooks del grafo de soluciones, y la tarea A2A aplicar_solucion (solo A2A: el tools/list del MCP no cambia).', minimoInstalado: '1.0.0', semantica: { version: '1.1.1', parches: [METRICA_NUEVA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2 },
+  { version: '1.7.1', arreglo: true, notas: 'ARREGLO: lo de 1.7.0 como release de tipo arreglo, lo único que entra a un anillo congelado por error budget.', minimoInstalado: '1.0.0', semantica: { version: '1.1.1', parches: [METRICA_NUEVA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2 },
+  { version: '1.5.0', notas: 'Release de cierre tras los tres rechazos: lo de 1.1.0 más una regresión de conducta ampliada; deja el anillo en verde.', minimoInstalado: '1.0.0', semantica: { version: '1.1.1', parches: [METRICA_NUEVA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2 },
+]
+
+export const defRelease = (v: string): DefRelease => {
+  const d = RELEASES.find((r) => r.version === v)
+  if (!d) throw new Error(`no hay release ${v} en el laboratorio`)
+  return d
+}

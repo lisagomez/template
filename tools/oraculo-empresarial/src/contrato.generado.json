@@ -1,0 +1,256 @@
+{
+  "_generado": "ALTO: archivo GENERADO por tools/plataforma (node tools/plataforma/dist/cli.js genera-contratos --aplicar). No se edita a mano: la prueba de contrato lo compara con su fuente zod.",
+  "producto": "oraculo",
+  "version": "1.6.0",
+  "huella": "sha256:70e367ae5bb7c6a02fb674ea776167f1d7af9b2b5a5f8e8ac3215ec9a544b13c",
+  "herramientas": [
+    {
+      "name": "oraculo_ingestar_carpeta",
+      "title": "Ingestar la carpeta de la empresa",
+      "description": "Ingesta recursivamente una carpeta con toda la información de la empresa (XML CFDI, CSV, TSV, JSON, Markdown, TXT, PDF). Crea automáticamente tablas SQL elásticas, extrae clientes/proveedores/productos, calcula ingresos/egresos con cadena SHA-256, extrae reglas de negocio e indexa todo en el buscador FTS5.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rutaCarpeta": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Ruta absoluta o relativa de la carpeta con los archivos de la empresa."
+          },
+          "rfcEmpresa": {
+            "type": "string",
+            "description": "RFC de la empresa (opcional; si se omite, el ingestor lo autodetecta de los CFDIs o del perfil)."
+          }
+        },
+        "required": [
+          "rutaCarpeta"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "oraculo_preguntar",
+      "title": "Preguntar a la empresa",
+      "description": "Motor central del Oráculo: recibe cualquier pregunta sobre la empresa y cruza determinísticamente el Grafo de Reglas, el Libro Financiero de Eventos, las Tablas Elásticas y el buscador documental FTS5 para devolver cifras exactas, veredictos normativos y citas.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pregunta": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Pregunta del usuario sobre la empresa (ej. \"¿Cuánto facturamos?\", \"¿Es deducible X?\", \"¿Qué proveedores tenemos en 69-B?\")."
+          }
+        },
+        "required": [
+          "pregunta"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "oraculo_radiografia",
+      "title": "Radiografía de la empresa",
+      "description": "Devuelve la radiografía completa y actualizada de la empresa: conteo de documentos/entidades/eventos/reglas, ingresos, egresos, balance neto, top clientes, top proveedores, tablas SQL elásticas disponibles e integridad de la cadena SHA-256.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "oraculo_sql",
+      "title": "SQL de solo lectura",
+      "description": "Ejecuta una consulta SQL SELECT de solo lectura directamente sobre la base de datos elástica SQLite. Puedes consultar las tablas base (`entidades`, `eventos`, `documentos`, `reglas`, `tablas_elasticas`) o cualquier tabla dinámica `tabla_<nombre>` creada al ingestar CSVs/JSONs de la empresa.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sql": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Consulta SQL SELECT o WITH de solo lectura."
+          }
+        },
+        "required": [
+          "sql"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "oraculo_reglas",
+      "title": "Reglas de la empresa",
+      "description": "Lista o filtra las reglas y políticas deterministas de la empresa extraídas de sus manuales y documentos, con su veredicto (PERMITIDO, PROHIBIDO, REQUIERE_APROBACION, OBLIGATORIO) y su cita textual.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dominio": {
+            "type": "string",
+            "description": "Dominio opcional para filtrar: fiscal, comercial, rh, operaciones, sla, seguridad, general."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "oraculo_proponer_cambio",
+      "title": "Proponer un cambio al freno",
+      "description": "Propone registrar un nuevo evento, entidad o regla en El Freno (compuerta humana). No escribe en firme hasta que el usuario lo confirme con `oraculo_confirmar_freno`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accion": {
+            "type": "string",
+            "enum": [
+              "registrar_evento",
+              "registrar_entidad",
+              "registrar_regla"
+            ],
+            "description": "Tipo de acción propuesta."
+          },
+          "descripcion": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Descripción clara de lo que se va a registrar."
+          },
+          "datosPropuestos": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Datos estructurados del registro propuesto."
+          }
+        },
+        "required": [
+          "accion",
+          "descripcion",
+          "datosPropuestos"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "oraculo_confirmar_freno",
+      "title": "Confirmar un cambio del freno",
+      "description": "Confirma y ejecuta una propuesta pendiente en El Freno usando la cita exacta autorizada por el usuario (ej. \"CONFIRMAR freno_xxxx\").",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "idPropuesta": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ID de la propuesta en El Freno (ej. freno_a1b2c3d4)."
+          },
+          "citaUsuario": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Cita textual de confirmación dada por el usuario."
+          }
+        },
+        "required": [
+          "idPropuesta",
+          "citaUsuario"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "oraculo_sincronizar_cloudflare",
+      "title": "Sincronizar hacia Cloudflare D1",
+      "description": "Sincroniza la base de datos elástica local hacia Cloudflare D1 usando las credenciales del entorno (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, CLOUDFLARE_D1_DATABASE_ID). Saca datos del perímetro: sin decisión C4 ni AISIA, solo datos sintéticos.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "cli": {
+    "oraculo_ingestar_carpeta": {
+      "comando": "ingestar",
+      "posicionales": [
+        "rutaCarpeta",
+        "rfcEmpresa"
+      ]
+    },
+    "oraculo_preguntar": {
+      "comando": "preguntar",
+      "posicionales": [
+        "pregunta"
+      ]
+    },
+    "oraculo_radiografia": {
+      "comando": "radiografia"
+    },
+    "oraculo_sql": {
+      "comando": "sql",
+      "posicionales": [
+        "sql"
+      ]
+    },
+    "oraculo_reglas": {
+      "comando": "reglas",
+      "posicionales": [
+        "dominio"
+      ]
+    },
+    "oraculo_proponer_cambio": {
+      "comando": "proponer",
+      "posicionales": [
+        "accion",
+        "descripcion",
+        "datosPropuestos"
+      ]
+    },
+    "oraculo_confirmar_freno": {
+      "comando": "confirmar",
+      "posicionales": [
+        "idPropuesta",
+        "citaUsuario"
+      ]
+    },
+    "oraculo_sincronizar_cloudflare": {
+      "comando": null
+    }
+  },
+  "ayuda": "Herramientas del contrato oraculo@1.6.0 (huella 70e367ae5bb7):\n  oraculo_ingestar_carpeta         ingestar <rutaCarpeta> <rfcEmpresa> [escribe: en seco salvo --aplicar] Ingestar la carpeta de la empresa\n  oraculo_preguntar                preguntar <pregunta>               [lee] Preguntar a la empresa\n  oraculo_radiografia              radiografia                        [lee] Radiografía de la empresa\n  oraculo_sql                      sql <sql>                          [lee] SQL de solo lectura\n  oraculo_reglas                   reglas <dominio>                   [lee] Reglas de la empresa\n  oraculo_proponer_cambio          proponer <accion> <descripcion> <datosPropuestos> [escribe: en seco salvo --aplicar] Proponer un cambio al freno\n  oraculo_confirmar_freno          confirmar <idPropuesta> <citaUsuario> [DESTRUCTIVA: exige --aplicar y --confirmada-por] Confirmar un cambio del freno\n  oraculo_sincronizar_cloudflare   (solo MCP/A2A)                     [DESTRUCTIVA: exige --aplicar y --confirmada-por] Sincronizar hacia Cloudflare D1"
+}

@@ -1,0 +1,111 @@
+# Plataforma t25 — reporte de cierre del goal
+
+> Rama `plataforma/t25` (worktree desde `origin/main` en `880a0ad`). Todo en esta máquina, en `127.0.0.1`, con cinco
+> tenants sintéticos derivados de Golfo Norte (ficticia) y uno efímero para la baja. Nada se publicó ni se expuso.
+> Evidencia en `tools/plataforma/evidencia/`; grafo con estados en `plataforma-t25-grafo.json`; propuestas sin firmar
+> en `plataforma-t25-propuestas/`.
+
+## Qué existe ahora
+
+| Pieza | Dónde | Evidencia |
+|---|---|---|
+| Contrato único (zod → MCP, CLI, Agent Card) | `src/contrato`, `src/contratos` | `pruebas/contrato.ts` (7/7) |
+| Plano de control con RLS forzada | `migraciones/001-004`, `src/control` | `pruebas/control.ts` (7/7) |
+| Release firmado + registro + canales + estado de celda | `src/release`, `src/laboratorio/construye-release.ts` | `pruebas/release.ts` (9/9) |
+| Agente de sync (preflight en sombra, aprobación, SLO, rollback) | `src/sync` | `evidencia/f1-recorrido.txt`, `pruebas/sync.ts` (9/9) |
+| Runtime por ranura, MCP stdio, mantenimiento | `src/runtime` | `evidencia/f1-mcp-stdio.txt` |
+| F1 en su red (compose, puerta, registro) | `laboratorio/red`, `src/laboratorio/red.ts` | L7 en este reporte, `f1-recorrido.txt` |
+| IdP, MCP remoto OAuth 2.1, web por rol | `src/superficies` | `f2-mcp-remoto.md` (16/16), `capturas/`, `f2-presupuesto.md` |
+| Trazas OTLP sin contenido, errores t25 | `src/obs` | `otel-trazas.txt` |
+| A2A + sala + grafo de soluciones + runbooks | `src/superficies/a2a*.ts`, `src/grafo` | `f3-a2a-grafo.txt` |
+| Borde emulado (D1 por binding) | `borde/`, `src/borde` | `borde-8-6.md` |
+| Operación §9 | `src/operacion`, `cli-operacion.ts`, `cli-baja-y-salida.ts` | `operacion-9.md`, `operacion-9-salida-y-baja.md`, `f9-anillo-congelado.txt` |
+| Sabotajes | `evidencia/sabotajes.ts` | `sabotajes.md` (29/29 en rojo) |
+
+## Decisiones (qué elegí y por qué)
+
+- **Una herramienta nueva, `tools/plataforma`**, con núcleo sin plataforma (L9 lo prueba) y adaptadores en subpaths. No
+  se tocó `AGENTS.md`, reglas, skills, `gates.json`, `routing-modelos.json`, `settings.json` ni bitácoras.
+- **Contrato**: el zod vive en la plataforma; el Oráculo sigue sin dependencias y lee un JSON GENERADO (la prueba compara
+  lo que corre con la fuente). Del Estudio se reusó `HERRAMIENTAS` tal cual: ningún esquema copiado.
+- **Tokens** ES256 con `node:crypto` (sin `jose`), **firma de releases con SSH** (`ssh-keygen` firma; Node verifica
+  SSHSIG, así el tenant no necesita binarios). Sigstore keyless quedó fuera: publica en un log público.
+- **Releases autocontenidos** (cada producto con sus dependencias pineadas) para que el tenant en su red no necesite red;
+  tar.gz determinista.
+- **Ranuras + puntero atómico**: aplicar es `rename`; revertir, volver a la ranura que nunca se tocó.
+- **Doradas contra un conteo directo propio** (`laboratorio/directo-doradas.py`): el `directo.py` del Estudio está atado
+  al dataset completo de Golfo Norte.
+- **El defecto de SLO es de runtime** (12 MetricFlow): pasa el preflight y quema la memoria de la celda. Es el caso que
+  el preflight NO puede ver, y por eso existe el SLO.
+- **MCP remoto propio** (sin el SDK oficial): resource server con RFC 9728/8707, sin sesión. **Trazador OTel propio**:
+  exporta OTLP estándar sin cargar el SDK en el tenant. **Web BFF en la herramienta, no en Next**: es la consola del
+  laboratorio; la web de producción iría en `src/` (golden path) y hablaría con el mismo MCP remoto.
+- **A2A** con `@a2a-js/sdk` 1.3.0 siguiendo el patrón de `crecimiento-demostrado`; aprobaciones con `tools/sala-a2a`.
+- **Estado de celda firmado bajo `t25-canal`** para no editar el ancla (un ancla editada deja a todos en `ancla_cambiada`).
+- **Miniflare 5** del wrangler pineado, con su convertidor v4 y la telemetría APAGADA (viene encendida).
+
+## Dónde la propuesta estaba mal o desactualizada
+
+- Decía `@a2a-js/sdk` 1.1.0: está en 1.3.0 desde el #334.
+- «Sigstore/cosign»: incompatible con «nada se publica» (keyless sube a un log público). Va SSH; Sigstore, propuesta.
+- «Regresión de conducta (capa A)» en el preflight: la capa A del repo es la de skills; para el tenant se hicieron sondas
+  de conducta propias. La de skills sigue en el `validate`.
+- El preflight no ve fallas de carga: el release 1.3.0 lo prueba. El SLO tras aplicar no es opcional.
+- Contract sin expand en una instalación desde cero: la regla «expand en un release anterior» bloqueaba instalar la
+  última versión. Se refinó (en base nueva se salta y SE ANOTA; ver hallazgos).
+
+## Hallazgos del recorrido (fallas reales que el propio recorrido destapó y se arreglaron)
+
+1. **C4**: el reporte saliente citaba una cifra dorada en su motivo → ahora solo nombres de pasos (prueba en `sync.ts`).
+2. Un contract saltado en la instalación inicial no quedaba anotado y el release siguiente lo reclamaba → se anota
+   (regresión en `sync.ts`); dos tenants instalados con el agente defectuoso se reinstalaron (datos sintéticos; con
+   datos reales haría falta una migración de reparación con runbook).
+3. El orquestador arrancaba dos runtimes por tenant si dos vigilancias se solapaban → una a la vez.
+4. La web leía las columnas de MetricFlow por posición (las tarjetas mostraban cifras cruzadas) → por nombre.
+5. El MCP remoto no propagaba `traceparent` → árbol de punta a punta.
+6. **A2A**: una tarea fallida quedaba sin dueño y otro tenant podía leerla → dueño antes de trabajar, sin dueño = no existe.
+7. Orden de evaluación al publicar en la sala (el canal no existía todavía).
+8. El MCP por stdio cerraba antes de responder lo que tenía en vuelo.
+9. Un commit incluyó `borde/node_modules` y una L9 se marcó morada con la contraprueba en rojo → corregidos antes de
+   seguir (el commit se reescribió; L9 se marcó solo tras el verde).
+10. **Cadena de releases**: el 1.7.1 se construyó con cambios sin commit (su procedencia apunta a otro código), y durante
+    el desarrollo se reconstruyeron versiones ya publicadas en el mismo número. → ver «Cómo podría estar mal».
+
+## Cómo podría estar mal o incompleto (cada una, resuelta o declarada)
+
+| # | Riesgo | Estado |
+|---|---|---|
+| 1 | El IdP es sintético (sin contraseña): el SSO demuestra el flujo, no la autenticación | declarado; IdP real = decisión del laboratorio |
+| 2 | La RLS cubre el plano de control; los datos de producto se aíslan por base (SQLite/DuckDB por tenant) | declarado; la fuga es 0 por SQL, MCP, A2A, web y D1 |
+| 3 | «Cualquier instancia atiende» (MCP sin sesión): el diseño no guarda sesión, pero se probó con UNA instancia | declarado |
+| 4 | Las tareas A2A viven en memoria (la sala sí persiste): reiniciar pierde tareas en curso | declarado |
+| 5 | Las doradas cubren 6 cifras; el resto solo aparece en el diff semántico | declarado en cada informe |
+| 6 | El SLO se mide con tráfico sintético, no con carga real | declarado en cada informe |
+| 7 | SBOM sin escaneo de vulnerabilidades; procedencia SLSA L1 a lo sumo | declarado |
+| 8 | Procedencia de 1.7.1 y versiones reconstruidas en el mismo número | RESUELTO en el constructor (árbol limpio y versiones inmutables), ver abajo |
+| 9 | Containers (MetricFlow en el borde), Hyperdrive y Postgres elástico no se ejercieron | declarado: fuera del alcance emulado |
+| 10 | Las celdas del laboratorio comparten máquina; solo el tenant movido tiene raíz de celda propia | declarado |
+| 11 | El trazador es propio; los nombres siguen las convenciones GenAI/MCP pero no se validaron con herramientas oficiales | declarado; la versión va pineada en el `schemaUrl` |
+| 12 | Rutas absolutas de esta máquina en el compose generado | declarado: lo genera `red.ts` por máquina |
+
+## Gasto de LLM
+
+0,007928 USD en 12 llamadas al agente (9 de t-centro, 3 de t-golfo; la que cortó el presupuesto no llegó al modelo) (`anthropic/claude-haiku-5.5-20261007`, pineado por el release), todas con coste
+medido (0 sin dato). Tope del goal: 10 USD.
+
+## Validación y veredicto
+
+(se completa con el último `npm run validate` y el veredicto del revisor fresco)
+
+## Post-mortem al grafo
+
+| Hallazgo | Elemento del grafo | Qué se volvió |
+|---|---|---|
+| Cifra dorada en el reporte (C4) | arista `sync → otel` / reporte | regla en `motivoSaliente` + prueba |
+| Contract saltado sin anotar | lazo L5 | regla en `planMigraciones` + regresión |
+| Dos runtimes por tenant | arista `sync → pool` | guarda en el orquestador |
+| Tarea A2A sin dueño legible | lazo L11 | negar por defecto + sabotaje vivo |
+| Procedencia / inmutabilidad | nodo `release`, lazo L3 | dos rechazos en el constructor + prueba |
+| Telemetría de Miniflare encendida | nodo `borde` | apagada en el adaptador + nota en el CDC 4 |
+Lo que funcionó y no se toca: el preflight en sombra con doradas contra un conteo directo; el rollback por puntero; la
+puerta como única salida; la aprobación humana atada al sha256.

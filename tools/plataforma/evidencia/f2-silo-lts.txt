@@ -1,0 +1,2 @@
+ciclo t-occidente: APLICADO · release 1.1.0 · instalada 1.1.0 · 2820 ms
+SLO tras aplicar: 24 solicitudes · error 0.0 % · p95 24 ms · memoria 501 MB en 5 procesos (presupuesto 1536 MB) → dentro del SLO

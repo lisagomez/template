@@ -1,0 +1,138 @@
+/**
+ * El frente A2A (SDK @a2a-js/sdk 1.3.0, JSON-RPC, protocolo 1.0) para OTROS agentes. La Agent Card se GENERA del
+ * contrato (las mismas herramientas que el MCP, más las solo-A2A) y va FIRMADA (JWS ES256, llave publicada en
+ * `/.well-known/jwks.json`). Multitenant: el tenant sale del token (audiencia = este frente) y lo ajeno es
+ * indistinguible de lo que no existe. La sala (`/sala`) es donde una PERSONA aprueba o rechaza: un agente no puede.
+ * LOCAL: exponerlo a un partner real es gate humano con C3 + C4.
+ */
+import { AsyncLocalStorage } from 'node:async_hooks'
+import { createServer, type Server } from 'node:http'
+import type { KeyObject } from 'node:crypto'
+import { A2A_CONTENT_TYPE, A2A_PROTOCOL_VERSION, A2A_VERSION_HEADER, Role, TaskState, generateAgentCardSignature, type AgentCard, type Task } from '@a2a-js/sdk'
+import { DefaultRequestHandler, JsonRpcTransportHandler, defaultServerCallContextBuilder, type AgentExecutor, type TaskStore } from '@a2a-js/sdk/server'
+import type { Base } from '../base/tipos.js'
+import { aSkills } from '../contrato/generadores.js'
+import { acceso, registra } from '../control/plano.js'
+import { aJwk, verificaJwt, type ClaimsT25, type ParLlaves } from '../control/tokens.js'
+import { CONTRATOS } from '../contratos/index.js'
+import { sinObs, type Obs } from '../obs/traza.js'
+import { aplicaSolucion, decide, proponeSolucion, type Pendiente, type ResultadoTarea, type Sala } from './a2a-solucion.js'
+import { cuerpo, json } from './http.js'
+import type { DestinoTenant } from './mcp-remoto.js'
+
+export interface OpcionesA2A { readonly base: Base; readonly emisor: string; readonly recurso: string; readonly llaveIdp: (kid: string) => KeyObject | null; readonly firma: ParLlaves; readonly destino: (t: string) => DestinoTenant | null; readonly sala: Sala; readonly obs?: Obs }
+
+export function tarjeta(recurso: string): AgentCard {
+  const skills = Object.values(CONTRATOS).flatMap((c) => aSkills(c))
+  return {
+    name: 't25-plataforma', description: 'La plataforma de Turno 25 para otros agentes: las herramientas del contrato único y tareas largas con aprobación humana. Local: exponerla es gate humano.',
+    supportedInterfaces: [{ url: recurso, protocolBinding: 'JSONRPC', tenant: '', protocolVersion: A2A_PROTOCOL_VERSION }],
+    provider: undefined, version: '0.3.0', capabilities: { streaming: false, pushNotifications: false, extensions: [] },
+    securitySchemes: { oauth: { scheme: { $case: 'httpAuthSecurityScheme', value: { description: 'Token del IdP con audiencia = este frente (RFC 8707); el tenant sale del token.', scheme: 'Bearer', bearerFormat: 'JWT' } } } },
+    securityRequirements: [{ schemes: { oauth: { list: [] } } }], defaultInputModes: ['application/json'], defaultOutputModes: ['application/json'],
+    skills: skills.map((s) => ({ ...s })), signatures: [],
+  } as unknown as AgentCard
+}
+
+class Tareas implements TaskStore {
+  private readonly t = new Map<string, Task>()
+  readonly duenos = new Map<string, string>()
+  async save(task: Task): Promise<void> { this.t.set(task.id, { ...task, history: [] }) }
+  async load(id: string): Promise<Task | undefined> { return this.t.get(id) }
+  async list() { return { tasks: [], nextPageToken: '', pageSize: 0, totalSize: 0 } }
+}
+
+const ESTADO = { input_required: TaskState.TASK_STATE_INPUT_REQUIRED, completed: TaskState.TASK_STATE_COMPLETED, rejected: TaskState.TASK_STATE_REJECTED, failed: TaskState.TASK_STATE_FAILED } as const
+
+function aTask(r: ResultadoTarea, taskId: string, contextId: string, tenant: string): Task {
+  const texto = { messageId: `m-${taskId}-${Date.now()}`, contextId, taskId, role: Role.ROLE_AGENT, parts: [{ content: { $case: 'text', value: r.motivo }, metadata: undefined, filename: '', mediaType: 'text/plain' }], metadata: undefined, extensions: [], referenceTaskIds: [] }
+  return { id: taskId, contextId, status: { state: ESTADO[r.estado], message: texto, timestamp: new Date().toISOString() }, artifacts: r.artefactos.map((a, i) => ({ artifactId: `${taskId}-${i}`, name: a.nombre, description: '', parts: [{ content: { $case: 'data', value: a.datos }, metadata: undefined, filename: '', mediaType: 'application/json' }], metadata: undefined, extensions: [] })), history: [], metadata: { tenant } } as unknown as Task
+}
+
+const NO_EXISTE = { code: -32001, message: 'tarea o recurso no encontrado' }
+const rpc = (id: unknown, error: { code: number; message: string }, status = 200) => ({ status, cuerpo: { jsonrpc: '2.0', id: id ?? null, error } })
+
+export function servidorA2A(o: OpcionesA2A): Server {
+  const card = tarjeta(o.recurso)
+  const firmada = generateAgentCardSignature(o.firma.privada, { alg: 'ES256', kid: o.firma.kid, typ: 'JOSE' })(card)
+  const tareas = new Tareas()
+  const pendientes = new Map<string, Pendiente>()
+  const obs = o.obs ?? sinObs
+  // El token de ESTA petición llega al ejecutor por el contexto asíncrono, nunca por una variable compartida: dos
+  // peticiones concurrentes de tenants distintos no pueden cruzarse.
+  const peticion = new AsyncLocalStorage<{ claims: ClaimsT25; traceId: string; cab: Record<string, string> }>()
+
+  const ejecutor: AgentExecutor = {
+    async execute(rc, bus) {
+      const ctx = peticion.getStore()!
+      const c = ctx.claims
+      // El dueño se anota ANTES de trabajar: si la ejecución falla, la tarea igual queda de su tenant (hallazgo F3).
+      tareas.duenos.set(rc.taskId, c.tenant)
+      const parte = rc.userMessage.parts.find((p) => p.content?.$case === 'data')
+      const datos = (parte?.content?.$case === 'data' ? parte.content.value : {}) as { skill?: string; datos?: Record<string, unknown> }
+      let r: ResultadoTarea
+      const d = o.destino(c.tenant)
+      if (!d) r = { estado: 'failed', motivo: 'el tenant no tiene runtime en su celda', artefactos: [] }
+      else if (datos.skill === 'plataforma.aplicar_solucion') {
+        const previo = pendientes.get(rc.taskId)
+        if (previo) r = await aplicaSolucion(o.base, o.sala, previo, d, ctx)
+        else {
+          const p = await proponeSolucion(o.base, o.sala, { tenant: c.tenant, huella: String(datos.datos?.['huella'] ?? ''), tarea: rc.taskId, agente: c.sub })
+          if (p.pendiente) pendientes.set(rc.taskId, p.pendiente)
+          r = p.resultado
+        }
+      } else {
+        const nombre = String(datos.skill ?? '').split('.').slice(1).join('.')
+        const res = (await (await fetch(`${d.url}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-t25-interno': d.secreto, ...ctx.cab }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: nombre, arguments: datos.datos ?? {} } }) })).json()) as { result?: { isError?: boolean; content?: { text: string }[] }; error?: { message: string } }
+        r = res.error || res.result?.isError ? { estado: 'failed', motivo: res.error?.message ?? res.result?.content?.[0]?.text ?? 'error', artefactos: [] } : { estado: 'completed', motivo: 'hecho', artefactos: [{ nombre, datos: { texto: res.result?.content?.[0]?.text ?? '' } }] }
+      }
+      tareas.duenos.set(rc.taskId, c.tenant)
+      await registra(o.base, c, `a2a:${datos.skill ?? 'desconocida'}`, { tarea: rc.taskId, estado: r.estado })
+      bus.publish({ kind: 'task', data: aTask(r, rc.taskId, rc.contextId, c.tenant) })
+      bus.finished()
+    },
+    async cancelTask(taskId, bus) { pendientes.delete(taskId); bus.publish({ kind: 'statusUpdate', data: { taskId, contextId: '', status: { state: TaskState.TASK_STATE_CANCELED, message: undefined, timestamp: new Date().toISOString() }, metadata: undefined } } as never); bus.finished() },
+  }
+  const transporte = new JsonRpcTransportHandler(new DefaultRequestHandler(card, tareas, ejecutor))
+  const verifica = (h: string | undefined) => { const t = (h ?? '').replace(/^Bearer\s+/i, ''); return t ? verificaJwt(t, { llave: o.llaveIdp, emisor: o.emisor, audiencia: o.recurso }) : null }
+
+  return createServer(async (req, res) => {
+    const url = new URL(req.url ?? '/', o.recurso)
+    if (url.pathname === '/.well-known/agent-card.json') return json(res, 200, await firmada)
+    if (url.pathname === '/.well-known/jwks.json') return json(res, 200, { keys: [aJwk(o.firma)] })
+    const v = verifica(req.headers.authorization)
+    if (!v?.ok) return json(res, 401, { jsonrpc: '2.0', id: null, error: { code: -32001, message: `no autenticado${v ? `: ${v.motivo}` : ''}` } }, { 'www-authenticate': `Bearer resource_metadata="${url.origin}/.well-known/agent-card.json"` })
+    const a = await acceso(o.base, v.claims)
+    if (!a.ok) return json(res, 403, { error: a.motivo })
+    const c = v.claims
+    if (url.pathname === '/sala/decide' && req.method === 'POST') {
+      // Solo una PERSONA con solucion:aplicar decide; un agente nunca (la sala lo rechaza igual: doble candado).
+      if (c.tipo !== 'persona' || !a.permisos.has('solucion:aplicar')) return json(res, 403, { error: 'solo una persona con solucion:aplicar decide en la sala' })
+      const b = JSON.parse(await cuerpo(req)) as { mensaje?: string; accion?: 'aprobar' | 'rechazar' }
+      const r = decide(o.sala, { sub: c.sub, tenant: c.tenant }, String(b.mensaje ?? ''), b.accion === 'rechazar' ? 'rechazar' : 'aprobar')
+      if (r.ok) await registra(o.base, c, `sala:${b.accion}`, { mensaje: b.mensaje })
+      return json(res, r.ok ? 200 : 400, r)
+    }
+    if (url.pathname !== new URL(o.recurso).pathname || req.method !== 'POST') return json(res, 404, {})
+    let p: Record<string, unknown>
+    try { p = JSON.parse(await cuerpo(req)) as Record<string, unknown> } catch { return json(res, 400, rpc(null, { code: -32700, message: 'JSON inválido' }).cuerpo) }
+    const params = (p['params'] ?? {}) as Record<string, unknown>
+    const metodo = String(p['method'] ?? '')
+    const idTarea = String(params['id'] ?? (params['message'] as { taskId?: string } | undefined)?.taskId ?? '')
+    if (metodo === 'ListTasks') return json(res, 200, rpc(p['id'], { code: -32601, message: 'método no disponible' }).cuerpo)
+    // Negar por defecto: una tarea existente sin dueño conocido, o de otro tenant, «no existe».
+    if (idTarea && (await tareas.load(idTarea)) && tareas.duenos.get(idTarea) !== c.tenant) return json(res, 200, rpc(p['id'], NO_EXISTE).cuerpo)
+    await obs.span('invoke_agent t25-plataforma', { 'gen_ai.operation.name': 'invoke_agent', 'gen_ai.agent.name': 't25-plataforma', 'rpc.system': 'jsonrpc', 't25.tenant': c.tenant, 't25.credencial': c.tipo === 'persona' ? 'persona' : c.jti }, async (cab, s) => {
+      const cabeceras: Record<string, string> = {}
+      for (const [k, val] of Object.entries(req.headers)) if (typeof val === 'string') cabeceras[k] = val
+      const ctx = defaultServerCallContextBuilder({ extensions: undefined, user: undefined, headers: cabeceras, requestedVersion: String(req.headers[A2A_VERSION_HEADER.toLowerCase()] ?? '') || undefined })
+      try {
+        const r = await peticion.run({ claims: c, traceId: s.traceId, cab }, () => transporte.handle(p as never, ctx))
+        json(res, 200, r, { 'content-type': A2A_CONTENT_TYPE })
+      } catch (e) {
+        const m = JsonRpcTransportHandler.mapToJSONRPCError(e)
+        json(res, 200, rpc(p['id'], { code: m.code, message: m.code === -32603 ? 'fallo interno' : m.message }).cuerpo)
+      }
+    }, { padre: String(req.headers['traceparent'] ?? ''), tipo: 2 })
+  })
+}

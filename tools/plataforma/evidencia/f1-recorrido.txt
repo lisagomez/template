@@ -1,0 +1,40 @@
+
+════ canal estable → 1.0.0 ════
+ciclo ESPERANDO_APROBACION · release 1.0.0 · instalada — · 14145 ms
+motivo: sin aprobación
+aprobación de t-sureste para 1.0.0: JWT de 599 caracteres (no se imprime)
+ciclo APLICADO · release 1.0.0 · instalada 1.0.0 · 2547 ms
+motivo: aprobado por admin@t-sureste
+SLO tras aplicar: 24 solicitudes · error 0.0 % · p95 15 ms · memoria 495 MB en 5 procesos (presupuesto 1536 MB) → dentro del SLO
+
+════ canal estable → 1.1.0 ════
+ciclo ESPERANDO_APROBACION · release 1.1.0 · instalada 1.0.0 · 13245 ms
+motivo: sin aprobación
+aprobación de t-sureste para 1.1.0: JWT de 599 caracteres (no se imprime)
+ciclo APLICADO · release 1.1.0 · instalada 1.1.0 · 2949 ms
+motivo: aprobado por admin@t-sureste
+SLO tras aplicar: 24 solicitudes · error 0.0 % · p95 17 ms · memoria 493 MB en 5 procesos (presupuesto 1536 MB) → dentro del SLO
+
+════ canal estable → 1.2.0 ════
+ciclo PREFLIGHT_RECHAZADO · release 1.2.0 · instalada 1.1.0 · 14088 ms
+motivo: consulta dorada ventas_2025: esperado 7859810.779299811, obtenido 8017261.59, sin explicación en el release · consulta dorada ventas_2026: esperado 8960068.049699955, obtenido 9244129.99, sin explicación en el release · consulta dorada margen_2026: esperado 23.643291077137327, obtenido 25.989648702462695, sin explicación en el release · consulta dorada ticket_2026: esperado 965.6286291302894, obtenido 996.2420508675505, sin explicación en el release · consulta dorada ecommerce_2026: esperado 10.454083664368726, obtenido 10.454098125463508, sin explicación en el release · regresión: estudio.consulta.dorada_ventas_2026: la herramienta no devuelve la dorada ventas_2026 (8960068.049699955)
+
+════ canal estable → 1.3.0 ════
+ciclo ESPERANDO_APROBACION · release 1.3.0 · instalada 1.1.0 · 15689 ms
+motivo: sin aprobación
+aprobación de t-sureste para 1.3.0: JWT de 599 caracteres (no se imprime)
+ciclo REVERTIDO · release 1.3.0 · instalada 1.1.0 · 3897 ms
+motivo: SLO quemado tras aplicar: memoria 2246 MB (25 procesos) > presupuesto 1536 MB de la celda · aprobado por admin@t-sureste
+SLO tras aplicar: 24 solicitudes · error 0.0 % · p95 16 ms · memoria 2246 MB en 25 procesos (presupuesto 1536 MB) → QUEMADO: memoria 2246 MB (25 procesos) > presupuesto 1536 MB de la celda
+
+════ canal estable → 1.4.0 ════
+ciclo PREFLIGHT_RECHAZADO · release 1.4.0 · instalada 1.1.0 · 13448 ms
+motivo: contrato de oraculo: cambio mayor (se quita oraculo_reglas) y el release declara 1.6.0 → 1.7.0
+
+════ canal estable → 1.5.0 ════
+ciclo ESPERANDO_APROBACION · release 1.5.0 · instalada 1.1.0 · 15366 ms
+motivo: sin aprobación
+aprobación de t-sureste para 1.5.0: JWT de 599 caracteres (no se imprime)
+ciclo APLICADO · release 1.5.0 · instalada 1.5.0 · 2823 ms
+motivo: aprobado por admin@t-sureste
+SLO tras aplicar: 24 solicitudes · error 0.0 % · p95 21 ms · memoria 496 MB en 5 procesos (presupuesto 1536 MB) → dentro del SLO

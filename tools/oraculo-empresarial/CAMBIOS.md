@@ -5,6 +5,15 @@ Una entrada por versión, la más nueva arriba, escrita para quien usa el Orácu
 `oraculo-distribucion.json` la versión de cada pieza que lleva. El detalle técnico de cada versión sigue en la sección
 «Cambios» del README de la herramienta, que no viaja a la empresa.
 
+## 1.6.0 — 2026-11-21 (goal plataforma-t25)
+
+- **Las herramientas salen del contrato único de la plataforma.** El servidor MCP ya no las escribe a mano: lee
+  `src/contrato.generado.json`, que genera `tools/plataforma` desde un esquema zod. El mismo esquema da el `--help` y
+  la Agent Card de A2A. La prueba de contrato de la plataforma da rojo si alguien edita una superficie a mano.
+- Cada herramienta anuncia su efecto (`readOnlyHint`, `destructiveHint`): confirmar el freno y sincronizar hacia
+  Cloudflare son destructivas. Las entradas son estrictas (`additionalProperties: false`): un cliente que mandaba
+  campos de más ahora recibe el esquema exacto. La ayuda del CLI lleva el bloque `contrato` con su huella.
+
 ## 1.5.0 — 2026-11-18
 
 - **Distribución autocontenida para la empresa** (`npm run empaqueta:oraculo`): un zip con el Oráculo y lo que

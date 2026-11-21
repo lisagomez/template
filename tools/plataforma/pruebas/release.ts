@@ -1,0 +1,98 @@
+/**
+ * L3 · firma contra el ancla. Un registro temporal con releases reales del constructor, y cada forma de romperlo:
+ * artefacto cambiado, manifiesto cambiado, firma de una llave fuera del ancla, versión vieja, puntero caducado o que
+ * apunta a otro manifiesto, ruta de versión imposible, ancla cambiada. La verificación de Node dice lo mismo que la de
+ * OpenSSH (`ssh-keygen -Y verify`).
+ */
+import './_entorno.ts'
+import assert from 'node:assert/strict'
+import { appendFileSync, copyFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { construyeRelease, publicaCanal } from '../dist/laboratorio/construye-release.js'
+import { ANCLA, aseguraLlaves, firma, LLAVE_AJENA, verificaConOpenssh } from '../dist/laboratorio/llaves.js'
+import { fuenteDirectorio } from '../dist/release/fuente.js'
+import { leeAncla } from '../dist/release/sshsig.js'
+import { NS_RELEASE, verificaRelease } from '../dist/release/verifica.js'
+import { ciclo } from '../dist/sync/agente.js'
+
+aseguraLlaves()
+const reg = mkdtempSync(join(tmpdir(), 't25-registro-'))
+construyeRelease('1.0.0', { registro: reg, canales: ['estable'] })
+construyeRelease('1.1.0', { registro: reg })
+const ancla = leeAncla(readFileSync(ANCLA, 'utf8'))
+const verifica = (r: string, instalado: string | null = null, version?: string) => verificaRelease(fuenteDirectorio(r), { canal: 'estable', ancla, instalado, ...(version ? { version } : {}) })
+const copia = () => { const d = mkdtempSync(join(tmpdir(), 't25-registro-sab-')); cpSync(reg, d, { recursive: true }); return d }
+
+test('el release del canal verifica, y Node y OpenSSH coinciden', async () => {
+  const v = await verifica(reg)
+  assert.equal(v.ok, true)
+  assert.equal(verificaConOpenssh(join(reg, 'releases', '1.0.0', 'release.json'), NS_RELEASE), true)
+})
+
+test('un artefacto cambiado en el registro no pasa aunque el manifiesto esté bien firmado', async () => {
+  const d = copia()
+  appendFileSync(join(d, 'releases', '1.0.0', 'oraculo-1.6.0.tgz'), Buffer.from([0]))
+  const v = await verifica(d)
+  assert.deepEqual([v.ok, !v.ok && v.paso], [false, 'artefacto'])
+})
+
+test('un manifiesto cambiado después de firmar no pasa (Node y OpenSSH)', async () => {
+  const d = copia()
+  const ruta = join(d, 'releases', '1.0.0', 'release.json')
+  writeFileSync(ruta, readFileSync(ruta, 'utf8').replace('"notas": "', '"notas": "editado: '))
+  const v = await verifica(d)
+  assert.deepEqual([v.ok, !v.ok && v.paso], [false, 'firma'])
+  assert.equal(verificaConOpenssh(ruta, NS_RELEASE), false)
+})
+
+test('firmado con una llave fuera del ancla: rechazado', async () => {
+  const d = copia()
+  const ruta = join(d, 'releases', '1.0.0', 'release.json')
+  rmSync(`${ruta}.sig`)
+  firma(ruta, NS_RELEASE, LLAVE_AJENA)
+  const v = await verifica(d)
+  assert.equal(v.ok, false)
+  assert.match(!v.ok ? v.motivo : '', /no está en el ancla|no corresponde/)
+})
+
+test('nunca hacia atrás: con 1.1.0 instalado, un canal que vuelve a 1.0.0 no se sigue', async () => {
+  const v = await verifica(reg, '1.1.0')
+  assert.deepEqual([v.ok, !v.ok && v.paso], [false, 'version'])
+})
+
+test('ruta de versión imposible: desde un instalado más viejo que el mínimo no se llega', async () => {
+  const v = await verifica(reg, '0.9.0', '1.1.0')
+  assert.equal(v.ok, false)
+  assert.match(!v.ok ? v.motivo : '', /mínimo 1\.0\.0/)
+})
+
+test('un puntero de canal caducado (canal congelado) no se sigue', async () => {
+  const d = copia()
+  publicaCanal(d, 'estable', '1.0.0', undefined, -1)
+  const v = await verifica(d)
+  assert.deepEqual([v.ok, !v.ok && v.paso], [false, 'puntero'])
+})
+
+test('un puntero que apunta a otro manifiesto que el que fija su huella: rechazado', async () => {
+  const d = copia()
+  for (const a of ['release.json', 'release.json.sig']) copyFileSync(join(d, 'releases', '1.1.0', a), join(d, 'releases', '1.0.0', a))
+  const v = await verifica(d)
+  assert.equal(v.ok, false)
+})
+
+test('un release publicado es inmutable: rehacer la misma versión se rechaza', () => {
+  assert.throws(() => construyeRelease('1.0.0', { registro: reg }), /ya está publicado/)
+  const p = JSON.parse(readFileSync(join(reg, 'releases', '1.0.0', 'procedencia.intoto.json'), 'utf8')) as { predicate: { buildDefinition: { externalParameters: { arbolLimpio: boolean } } } }
+  assert.equal(typeof p.predicate.buildDefinition.externalParameters.arbolLimpio, 'boolean')
+})
+
+test('si el ancla cambió desde el alta, el sync no confía en nada', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 't25-tenant-ancla-'))
+  const otra = join(dir, 'ancla-editada')
+  writeFileSync(otra, `${readFileSync(ANCLA, 'utf8')}intruso@x ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFake\n`)
+  writeFileSync(join(dir, 'config.json'), JSON.stringify({ tenant: 't-x', celda: 'c', modo: 'pool', canal: 'estable', ancla: otra, anclaSha256: '0'.repeat(64), idp: { emisor: 'x', jwk: {} }, rfc: 'X', presupuesto: { memoriaMb: 1 } }))
+  const r = await ciclo(dir, { fuente: fuenteDirectorio(reg) })
+  assert.equal(r.estado, 'ancla_cambiada')
+})
