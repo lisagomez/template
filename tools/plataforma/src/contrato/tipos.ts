@@ -27,6 +27,8 @@ export interface HerramientaContrato {
   /** El permiso del catálogo común que la habilita (`control/permisos.ts`). */
   readonly permiso: string
   readonly cli: SuperficieCli
+  /** `true` si habla con algo fuera de la máquina (un servicio externo, un modelo): `openWorldHint` del MCP. */
+  readonly mundoAbierto?: boolean
   /** Dónde se anuncia. Sin el campo: en todas (MCP, CLI, A2A). Una herramienta de orquestación puede ser solo A2A. */
   readonly superficies?: readonly ('mcp' | 'a2a')[]
 }

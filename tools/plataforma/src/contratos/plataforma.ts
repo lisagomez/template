@@ -15,7 +15,7 @@ export const CONTRATO_PLATAFORMA: Contrato = {
   descripcion: 'La capa común de los productos: lo que no es de ninguno en particular.',
   herramientas: [
     {
-      nombre: 'agente_tablero', titulo: 'Editar un tablero con una frase', efecto: 'escribe', permiso: 'tablero:editar',
+      nombre: 'agente_tablero', titulo: 'Editar un tablero con una frase', efecto: 'escribe', permiso: 'tablero:editar', mundoAbierto: true,
       descripcion: 'El agente del Estudio interpreta una instrucción y propone el parche mínimo al tablero, validado por el esquema y el catálogo. En seco salvo `aplicar: true`. Llama al modelo pineado del release y gasta del presupuesto del tenant: sin presupuesto, no llama.',
       entrada: z.object({
         tablero: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,60}$/).describe('Nombre del tablero (growth, ejecutivo…).'),

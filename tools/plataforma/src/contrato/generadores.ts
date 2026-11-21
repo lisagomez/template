@@ -31,7 +31,7 @@ export function aHerramientaMcp(h: HerramientaContrato): HerramientaMcp {
     title: h.titulo,
     description: h.descripcion,
     inputSchema: esquemaEntrada(h),
-    annotations: { readOnlyHint: h.efecto === 'lee', destructiveHint: h.efecto === 'destructiva', openWorldHint: false },
+    annotations: { readOnlyHint: h.efecto === 'lee', destructiveHint: h.efecto === 'destructiva', openWorldHint: h.mundoAbierto === true },
   }
 }
 

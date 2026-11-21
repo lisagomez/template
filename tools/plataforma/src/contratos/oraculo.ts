@@ -27,7 +27,7 @@ export const CONTRATO_ORACULO: Contrato = {
     {
       nombre: 'oraculo_preguntar', titulo: 'Preguntar a la empresa', efecto: 'lee', permiso: 'datos:leer',
       descripcion: 'Motor central del Oráculo: recibe cualquier pregunta sobre la empresa y cruza determinísticamente el Grafo de Reglas, el Libro Financiero de Eventos, las Tablas Elásticas y el buscador documental FTS5 para devolver cifras exactas, veredictos normativos y citas.',
-      entrada: z.object({ pregunta: texto('Pregunta del usuario sobre la empresa (ej. "¿Cuánto facturamos?", "¿Es deducible X?", "¿Qué proveedores tenemos en 69-B?").') }).strict(),
+      entrada: z.object({ pregunta: texto('Pregunta del usuario sobre la empresa (ej. "¿Cuánto facturamos?", "¿Es deducible X?", "¿Qué proveedores tenemos en 69-B?", "¿Cuál es la política de descuentos?").') }).strict(),
       cli: { comando: 'preguntar', posicionales: ['pregunta'] },
     },
     {
@@ -68,7 +68,7 @@ export const CONTRATO_ORACULO: Contrato = {
       cli: { comando: 'confirmar', posicionales: ['idPropuesta', 'citaUsuario'] },
     },
     {
-      nombre: 'oraculo_sincronizar_cloudflare', titulo: 'Sincronizar hacia Cloudflare D1', efecto: 'destructiva', permiso: 'datos:sacar',
+      nombre: 'oraculo_sincronizar_cloudflare', titulo: 'Sincronizar hacia Cloudflare D1', efecto: 'destructiva', permiso: 'datos:sacar', mundoAbierto: true,
       descripcion: 'Sincroniza la base de datos elástica local hacia Cloudflare D1 usando las credenciales del entorno (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, CLOUDFLARE_D1_DATABASE_ID). Saca datos del perímetro: sin decisión C4 ni AISIA, solo datos sintéticos.',
       entrada: z.object({}).strict(),
       cli: { comando: null },
