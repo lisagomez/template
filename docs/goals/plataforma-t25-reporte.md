@@ -116,6 +116,9 @@
     `aguanta` y JSON que no es objeto da 400; N13 (vista vieja sin `desde`), N14 (el ataque original exacto), N16 (JWT
     con cabecera `null` = 500; texto interno del error en A2A) y N18 (la fila exige «not found») cerrados; N17 escrito
     en el README. Sabotajes 43/43. Tercera comprobación: «sin bloqueantes y sin menores abiertos».
+21. **Al pegar el informe de preflight para el cierre**: la dorada de participación e-commerce salía «10.4541 | 10.4541 |
+    ✗ DISTINTA» — la diferencia era real (10.454084 contra 10.454098) y el redondeo la escondía a quien aprueba. → una
+    dorada distinta se escribe con la precisión que la haga visible, con su prueba.
 
 La lección que generaliza: **un sabotaje solo prueba el camino que alguien imaginó**. Mis 29 sabotajes pasaban y el
 revisor entró por dos puertas que nadie había sembrado. Por eso el revisor fresco va DESPUÉS de la suite, no en su lugar.

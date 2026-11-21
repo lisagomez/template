@@ -12,6 +12,7 @@ import { creaLlaves, firmaJwt, aJwk } from '../dist/control/tokens.js'
 import { diffSemantico } from '../dist/semantica/diff.js'
 import { motivoSaliente, reporteDe, verificaAprobacion } from '../dist/sync/agente.js'
 import { aplicaMigraciones, planMigraciones } from '../dist/sync/migraciones.js'
+import { cifrasDorada } from '../dist/sync/informe-md.js'
 import { juzga } from '../dist/sync/slo.js'
 
 const m = (id: string, fase: 'expand' | 'contract', objeto: string, sha = 'a'.repeat(64)) => ({ id, fase, objeto, sha256: sha, archivo: `${id}.sql` })
@@ -102,4 +103,11 @@ test('el reporte saliente nunca lleva una cifra del tenant', () => {
   const rep = JSON.stringify(reporteDe('t-x', r))
   assert.doesNotMatch(rep, /8960068|9244129/)
   assert.match(motivoSaliente(r) ?? '', /doradas_distintas:ventas_2026/)
+})
+
+test('una dorada distinta nunca se pinta con dos cifras iguales (el redondeo escondía 10.454084 contra 10.454098)', () => {
+  const [e, o] = cifrasDorada(10.454083664368726, 10.454098125463508, false)
+  assert.notEqual(e, o)
+  assert.deepEqual(cifrasDorada(10.454083664368726, 10.454098125463508, true), ['10.4541', '10.4541'])
+  assert.deepEqual(cifrasDorada(7859810.779299811, 8017261.59, false), ['7,859,810.78', '8,017,261.59'])
 })

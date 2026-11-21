@@ -1,7 +1,17 @@
 /** El informe de preflight en Markdown: lo que lee el admin del cliente antes de aprobar. */
 import type { Informe } from './preflight.js'
 
-const n = (x: number | null) => (x === null ? 'sin dato' : Math.abs(x) >= 1000 ? x.toLocaleString('es-MX', { maximumFractionDigits: 2 }) : x.toFixed(4))
+const n = (x: number | null, digitos?: number) => (x === null ? 'sin dato' : digitos ? String(Number(x.toPrecision(digitos))) : Math.abs(x) >= 1000 ? x.toLocaleString('es-MX', { maximumFractionDigits: 2 }) : x.toFixed(4))
+
+/**
+ * Esperado y obtenido de una dorada. Si NO son iguales pero el redondeo los pinta iguales, se escriben con la precisión
+ * que haga visible la diferencia: «10.4541 | 10.4541 | ✗ DISTINTA» no se puede aprobar ni rechazar con criterio.
+ */
+export function cifrasDorada(esperado: number | null, obtenido: number | null, igual: boolean): [string, string] {
+  let [e, o] = [n(esperado), n(obtenido)]
+  for (let d = 8; !igual && e === o && esperado !== null && obtenido !== null && d <= 17; d++) [e, o] = [n(esperado, d), n(obtenido, d)]
+  return [e, o]
+}
 
 export function informeMd(i: Informe): string {
   const l: string[] = []
@@ -19,7 +29,7 @@ export function informeMd(i: Informe): string {
   l.push(`| Runtime declarado | MetricFlow ×${i.runtime.metricflow.procesos} · SLO error ≤ ${100 * i.runtime.slo.errorMax} % · memoria ≤ ${i.runtime.slo.memoriaMb} MB · p95 ${i.runtime.slo.p95Ms ?? 'por medir'} |`)
   if (i.doradas.length) {
     l.push('', '| Consulta dorada | Esperado (conteo directo) | Versión nueva (MetricFlow) | Veredicto |', '|---|---|---|---|')
-    for (const d of i.doradas) l.push(`| ${d.texto} | ${n(d.esperado)} | ${n(d.obtenido)} | ${d.veredicto === 'igual' ? '✓ igual' : d.veredicto === 'explicada' ? `≈ explicada: ${d.explicacion}` : '✗ DISTINTA, sin explicación'} |`)
+    for (const d of i.doradas) l.push(`| ${d.texto} | ${cifrasDorada(d.esperado, d.obtenido, d.veredicto === 'igual').join(' | ')} | ${d.veredicto === 'igual' ? '✓ igual' : d.veredicto === 'explicada' ? `≈ explicada: ${d.explicacion}` : '✗ DISTINTA, sin explicación'} |`)
   }
   if (i.motivos.length) l.push('', `**Bloquea:** ${i.motivos.join(' · ')}`)
   l.push('', `_Límites declarados: ${i.limites.join(' ')}_`)

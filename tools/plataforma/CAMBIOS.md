@@ -7,6 +7,8 @@
 - El A2A no devuelve el texto interno de una excepción (el SDK lo metía en el resultado): «fallo interno».
 - La congelación también falla cerrada ante un `celda-vista.json` del formato anterior (sin `desde`) que decía
   congelada. Para salir de ahí, la plataforma publica un estado congelado nuevo y, después, el verde (README).
+- El informe de preflight escribe una dorada DISTINTA con la precisión que haga visible la diferencia (pintaba
+  «10.4541 | 10.4541 | ✗ DISTINTA»: el redondeo escondía 10.454084 contra 10.454098).
 - Sabotajes 38 → 43: cuerpo `null` en la sala y en el MCP, el ataque original del dueño de tarea (exige «not found»),
   JWT con cabecera `null` y parte `null` en A2A.
 
