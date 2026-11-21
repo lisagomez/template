@@ -1,44 +1,122 @@
-npm run validate -- --sigue (taskset -c 0-2) sobre el commit 27fba1a4, 2026-11-21
-  ✓ typecheck exit 0
-  ✓ lint exit 0
-  ✓ build exit 0
-  ✓ verify:gobernanza exit 0
-  ✓ verifica:gates exit 0
-  ✓ verifica:generados exit 0
-  ✓ verifica:specs exit 0
-  ✓ revisa:readmes exit 0
-  ✓ revisa:memoria exit 0
-  ✓ revisa:interfaz exit 0
-  ✓ revisa:voz exit 0
-  ✓ regresion exit 0
-  ✓ audita:secretos exit 0
-  ✓ mide:contexto exit 0
-  ✓ verifica:routing exit 0
-  ✓ prueba:contabilidad exit 0
-  ✓ prueba:laboratorio exit 0
-  ✓ prueba:laboratorio-pymes exit 0
-  ✓ prueba:laboratorio-sgi exit 0
-  ✓ prueba:historial exit 0
-  ✓ prueba:ajustes exit 0
-  ✓ prueba:etiquetas exit 0
-  ✓ prueba:migraciones exit 0
-  ✓ prueba:trayectorias exit 0
-  ✓ verifica:trayectorias exit 0
-  ✓ verifica:inventario exit 0
-  ✓ verifica:marca-blanca exit 0
-  ✓ verifica:productos exit 0
-  ✓ verifica:enchufes exit 0
-  ✓ prueba:inventario exit 0
-  ✓ prueba:tools exit 0
-  ✓ prueba:imprenta exit 0
-  ✓ audita:imprenta exit 0
-  ✓ audita:fugas exit 0
-  ✓ prueba:a2a exit 0
-  ✓ prueba:actualiza-a2a exit 0
-  ✓ prueba:analista exit 0
-  ✓ prueba:buzon exit 0
+# npm ci + taskset -c 0-3 npm run validate sobre 2c8554f9 (2026-11-21)
+
+added 521 packages, and audited 522 packages in 17s
+
+Gate validate — El gate completo. `npm run validate`: lo que tiene que estar en verde antes de integrar.
+▸ typecheck $ npm run typecheck
+▸ lint $ npm run lint
+▸ build $ npm run build
+▸ verify:gobernanza $ npm run verify:gobernanza
+▸ verifica:gates $ npm run verifica:gates
+  ✓ el perfil `validate` tiene gates activos
+  ✓ el perfil `predeploy` tiene gates activos
+  ✓ el perfil `cdc` tiene gates activos
+  41 gates activos, 12 declarados inactivos con motivo, 3 perfiles.
+▸ verifica:generados $ npm run verifica:generados
+▸ verifica:specs $ npm run verifica:specs
+▸ revisa:readmes $ npm run revisa:readmes
+▸ revisa:memoria $ npm run revisa:memoria
+▸ revisa:interfaz $ npm run revisa:interfaz
+▸ revisa:voz $ npm run revisa:voz
+▸ regresion $ npm run regresion
+C2 capa A (contratos): 199/199 en verde — promovible.
+▸ audita:secretos $ npm run audita:secretos
+▸ mide:contexto $ npm run mide:contexto
+▸ verifica:routing $ npm run verifica:routing
+▸ prueba:contabilidad $ npm run prueba:contabilidad
+▸ prueba:laboratorio $ npm run prueba:laboratorio
+▸ prueba:laboratorio-pymes $ npm run prueba:laboratorio-pymes
+▸ prueba:laboratorio-sgi $ npm run prueba:laboratorio-sgi
+▸ prueba:historial $ npm run prueba:historial
+▸ prueba:ajustes $ npm run prueba:ajustes
+▸ prueba:etiquetas $ npm run prueba:etiquetas
+▸ prueba:migraciones $ npm run prueba:migraciones
+▸ prueba:trayectorias $ npm run prueba:trayectorias
+▸ verifica:trayectorias $ npm run verifica:trayectorias
+▸ verifica:inventario $ npm run verifica:inventario
+▸ verifica:marca-blanca $ npm run verifica:marca-blanca
+▸ verifica:productos $ npm run verifica:productos
+▸ verifica:enchufes $ npm run verifica:enchufes
+▸ prueba:inventario $ npm run prueba:inventario
+▸ prueba:tools $ npm run prueba:tools
+▸ tools/agora $ npm run prueba
+  ✓ 135 pruebas
+▸ tools/asesor-ventas $ npm run prueba
+  ✓ 14 pruebas
+▸ tools/banco-motores $ npm run prueba
+  ✓ 12 pruebas
+▸ tools/bucle-voz $ npm run prueba
+  ✓ 95 pruebas
+▸ tools/calendario $ npm run prueba
+  ✓ 79 pruebas
+▸ tools/capa $ npm run prueba
+  ✓ 36 pruebas
+▸ tools/clinica-dental $ npm run prueba
+  ✓ 93 pruebas
+▸ tools/conocimiento $ npm run prueba
+  ✓ 39 pruebas
+▸ tools/crecimiento-demostrado $ npm run prueba
+  ✓ 53 pruebas
+▸ tools/dictado $ npm run prueba
+  ✓ 169 pruebas
+▸ tools/documental $ npm run prueba
+  ✓ 63 pruebas
+▸ tools/estratega-360 $ npm run prueba
+  ✓ 37 pruebas
+▸ tools/estudio-dashboards $ npm run prueba
+  ✓ 45 pruebas
+▸ tools/etiquetas-gs1 $ npm run prueba
+  ✓ 144 pruebas
+▸ tools/extractor-documental $ npm run prueba
+  ✓ 785 pruebas
+▸ tools/grafo-conocimiento $ npm run prueba
+  ✓ 69 pruebas
+▸ tools/landing-nicho $ npm run prueba
+  ✓ 314 pruebas
+▸ tools/oraculo-empresarial $ npm run prueba
+  ✓ 27 pruebas
+▸ tools/plano-mcp $ npm run prueba
+  ✓ 6 pruebas
+▸ tools/plano-video $ npm run prueba
+  ✓ 49 pruebas
+▸ tools/plataforma $ npm run prueba
+  ✓ 35 pruebas
+▸ tools/pymes-marketing $ npm run prueba
+  ✓ 50 pruebas
+▸ tools/reel $ npm run prueba
+  ✓ 19 pruebas
+▸ tools/sala-a2a $ npm run prueba
+  ✓ 20 pruebas
+▸ tools/sistema-integrado $ npm run prueba
+  ✓ 26 pruebas
+▸ tools/soporte-sap $ npm run prueba
+  ✓ 464 pruebas
+▸ tools/trio $ npm run prueba
+  ✓ 142 pruebas
+▸ tools/ventas-whatsapp $ npm run prueba
+  ✓ 96 pruebas
+▸ tools/voz $ npm run prueba
+  ✓ 98 pruebas
+▸ prueba:imprenta $ npm run prueba:imprenta
+▸ audita:imprenta $ npm run audita:imprenta
+▸ audita:fugas $ npm run audita:fugas
+▸ prueba:a2a $ npm run prueba:a2a
+▸ prueba:actualiza-a2a $ npm run prueba:actualiza-a2a
+▸ prueba:analista $ npm run prueba:analista
+▸ prueba:buzon $ npm run prueba:buzon
   pasaron: 38   inactivos declarados: 12   rojos: 0
   Los 12 inactivos NO cuentan como pasados. Estan declarados con motivo:
+    · sgi:rls — Necesita Docker con la Supabase local y crea 7 cuentas sinteticas por corrida: no cabe en el gate de cada integracion.
+    · inventario:valida-erp — Necesita Docker, y el gate corre en maquinas sin Docker (su propia cabecera ya lo declara: «Vive fuera de validate: necesita Docker»).
+    · erp:prueba — Necesita Docker y levanta un Postgres desechable: no cabe en el gate de cada integracion.
+    · agora:pg — Necesita Docker y el laboratorio de Agora levantado (`npm run agora:laboratorio`), como `erp:prueba`: no cabe en el gate de cada integracion.
+    · erp:control — Necesita Docker, igual que `erp:prueba`.
+    · prueba:etiquetas:efimera — Necesita Docker y levanta un Postgres desechable, igual que `erp:prueba`.
+    · prueba:lean-crecimiento — El toolchain de Lean (unos 900 MB) no esta en todas las maquinas ni en CI, y sin el el script sale con 2 («no medido»): activo, pondria en rojo el validate de quien no lo tenga.
+    · vigila:versiones — Necesita red, y PROPONE: mover un pineo es un CDC (C1), nunca una consecuencia automatica de un gate.
+    · vigila:hermes — Necesita red.
+    · mide:mcp — Es una medicion, no un criterio: no tiene umbral binario que pueda ponerse rojo.
+    · prueba:instancias — Necesita Docker y, la primera vez, baja ~350 MB (el programa de la etiqueta firmada) y la imagen pineada de cloudflared: no cabe en el gate de cada integracion.
+✓ validate sellado: arbol 6f59eb85567d (2026-11-21T17:42:12.006Z)
 Gate validate en VERDE: 38/38 gates activos pasaron.
-▸ tools/plataforma $ npm run prueba
-  ✓ 34 pruebas
+VALIDATE EXIT 0

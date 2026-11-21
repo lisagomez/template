@@ -144,6 +144,11 @@ revisor entró por dos puertas que nadie había sembrado. Por eso el revisor fre
 | 10 | Las celdas del laboratorio comparten máquina; solo el tenant movido tiene raíz de celda propia | declarado |
 | 11 | El trazador es propio; los nombres siguen las convenciones GenAI/MCP pero no se validaron con herramientas oficiales | declarado; la versión va pineada en el `schemaUrl` |
 | 12 | Rutas absolutas de esta máquina en el compose generado | declarado: lo genera `red.ts` por máquina |
+| 14 | N19 del revisor: tres caminos todavía devuelven el texto de una excepción (estado de una tarea A2A cuando el ejecutor lanza, «URI malformed» de la web ante una cookie rota, `detalle` del IdP) | declarado: ninguno lleva secretos ni cifras; limpiarlos es el siguiente arreglo |
+| 15 | N20: la Agent Card viva anuncia `0.3.0` y el MCP remoto `0.2.0`, escritos a mano, mientras el paquete es 0.4.1 | declarado: derivarlos de `VERSION_PLATAFORMA` |
+| 16 | N21: una dorada de 1000 o más que se escribe con más precisión pierde el separador de miles | declarado: cosmético, la cifra es correcta |
+| 17 | El `oraculo-1.6.0.tgz` del registro del laboratorio lleva el contrato anterior a las dos correcciones del CDC (huella `70e367ae…` → `f5914226…`) con el mismo número | declarado: el próximo release debe llevar el Oráculo 1.6.1; con el mismo número y otra huella, su preflight lo frena («huella distinta»), que es lo correcto |
+| 18 | Los `modelos` del `release.json` son los de `.claude/routing-modelos.json`; solo el usado (`claude-haiku-5.5-20261007`) lleva fecha | declarado: el pineado de los otros tres lo vigila el gate C8 del repo, no la plataforma |
 
 ## Gasto de LLM
 
@@ -154,9 +159,14 @@ medido (0 sin dato). Tope del goal: 10 USD.
 
 - **Revisor fresco** (`evidencia/veredicto-revisor.md`, escrito por él): primera pasada «con 2 bloqueantes»; tras los
   arreglos y su re-verificación, **«sin bloqueantes»**; segunda comprobación: reabrió un menor (punto 20); tercera:
-  **«sin bloqueantes y sin menores abiertos»** (N16 y N18, notas posteriores, cerradas y en los sabotajes).
-- **`npm run validate` completo** sobre el commit `27fba1a4` (tras el commit, `taskset -c 0-2`, `--sigue`): **38/38
-  gates activos en verde**, 12 inactivos declarados con su motivo, 0 rojos (`evidencia/validate-final.txt`). La suite de
+  **«sin bloqueantes y sin menores abiertos»**; cuarta, sobre `2c8554f9` (N16, N18, el informe de preflight y la
+  versión del contrato): **«sin bloqueantes y sin menores abiertos»**, 35/35 y 43/43; deja N19–N21 como notas (riesgos 14–16).
+- **`npm run validate` completo** sobre el commit `2c8554f9`, tras el commit, con `npm ci` y `taskset -c 0-3` (el comando
+  exacto del goal, sin `--sigue`): **38/38 gates activos en verde**, 12 inactivos, 0 rojos; la suite de la plataforma,
+  35 pruebas; la del Oráculo, 27 (`evidencia/validate-final.txt`). El commit que sigue solo añade esta evidencia (sin
+  código); su propio `validate` va en la conversación.
+- Antes, sobre `27fba1a4` (`taskset -c 0-2`, `--sigue`, sin `npm ci`; el evaluador lo marcó con razón): **38/38
+  gates activos en verde**, 12 inactivos declarados con su motivo, 0 rojos. La suite de
   la plataforma corrió dentro (`prueba:tools`: 34 pruebas). Los rojos que dio en el camino (gobernanza por el código de
   error y por describirlo, README, auditoría de secretos, tipos de la suite de sabotajes) están en los hallazgos 11–13.
   El commit siguiente solo quita una variable sin usar y cierra este reporte; su `validate` también va en la conversación.

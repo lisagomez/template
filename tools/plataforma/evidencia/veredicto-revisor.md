@@ -269,3 +269,36 @@ M2, M3, M4, N9 y N11 están cerrados, y M1 (a) también. Queda **un menor abiert
 M1 (b), N13 y N14 están cerrados, comprobados en vivo y con el `ciclo` real del sync. No encontré otra entrada que tumbe el proceso: 28 entradas raras en aislado y 15 en vivo.
 
 **Sin bloqueantes y sin menores abiertos.** Quedan 3 notas nuevas (N16–N18), ninguna de seguridad ni de disponibilidad.
+
+## Cuarta comprobación: N16, N18 y el informe (2026-11-21)
+
+- **Revisado**: HEAD `2c8554f9`, árbol limpio. Commits nuevos `045efaea`, `b8145070` y `2c8554f9`. Mis secciones anteriores entraron intactas: 65 líneas añadidas, ninguna borrada.
+- **Laboratorio**: el del constructor (PID 928196). No lo detuve, no lo reinicié y no aprobé ni rechacé nada en la sala.
+- **Cómo probé**: reproducciones propias de 11:40 a 11:45, sin llave y sin imprimir secretos.
+
+| # | Reproducción | Resultado |
+|---|---|---|
+| — | `cd tools/plataforma && npm run prueba` | **35/35 en verde**, exit 0; el árbol siguió limpio |
+| N16 (a) | **En vivo**: 7 JWT raros (cabecera `null`, número, lista o cadena; claims `null`, número o lista) al MCP remoto, al A2A, a `/sala/decide` y a la web (como bearer y como cookie) | MCP, A2A y sala: **401 `mal_formado`** en los 7. Web: 200 con la pantalla de entrada (no usa bearer, y una cookie desconocida no abre sesión). Ningún 500 y ningún texto interno. **Cerrado** |
+| N16 (b) | **En vivo**: `SendMessage` con 18 partes raras: `[null]`, `[null, {data:null}]`, 5000 `null`, `[123]`, `["x"]`, `[[]]`, `data` número, cadena o lista, `text` número, `raw`, `url:{}`, `skill:{}`, `parts` que no es lista, mensaje sin `parts`, `metadata` raro, y herramientas permitidas con `datos` raros | Las que el SDK no puede interpretar → **-32603 «fallo interno»**, sin texto de la excepción. El resto → REJECTED «no existe por A2A», o COMPLETED si la herramienta es permitida. Ninguna respuesta lleva `TypeError`, `Cannot read` ni trazas. **Cerrado para el error JSON-RPC del A2A** |
+| N16 (b), otros caminos | Busqué en código y en vivo otras salidas del texto de una excepción | Quedan tres: (1) el **SDK** pone `Agent execution error: <mensaje>` en el **estado de la tarea** cuando el ejecutor lanza (`@a2a-js/sdk/dist/server/index.js:2931/3021/3054`). El frente solo limpia el error -32603, no el estado. Ya lo vi una vez con `__proto__.`, hoy cerrado; no encontré otra excepción del ejecutor que pueda disparar sin tumbar un runtime. (2) La **web** (`web.ts:142`): `fallo: URI malformed` con una cookie mal codificada (en vivo). (3) El **IdP** (`idp.ts:99`): `detalle: cuerpo demasiado grande` (en vivo). En lo que pude disparar no hay secretos ni cifras (N19) |
+| N18 | `evidencia/sabotajes.ts`, fila 40 | Exige ahora `/not found/i.test(ajeno.error?.message)`, además de la tarea en INPUT_REQUIRED y de que el dueño la siga viendo. Un 401 de preparación ya no cuenta como rojo. **Cerrado** |
+| Informe | `informeMd` y `cifrasDorada` (de `dist`) sobre `~/.t25-lab/tenants/t-sureste/sync/informes/1.2.0.json` (6 doradas, rechazado), comparado con el formateo anterior | **Participación e-commerce**: antes `10.4541 \| 10.4541 \| ✗ DISTINTA`; ahora **`10.454084 \| 10.454098 \| ✗ DISTINTA`**. Las otras 4 distintas y la igual (`pedidos`, entero) no cambian. Una igual con decimales conserva 4: el caso sintético `(10.4541, 10.4541, igual)` da `10.4541 \| 10.4541`. **Cerrado**. Detalle cosmético: al ampliar la precisión de una cifra ≥ 1000 se pierde el separador de miles (`1234567.891` frente a `1,234,567.89`) (N21) |
+| Versión | `package.json`, `VERSION_PLATAFORMA` y `CONTRATOS.plataforma.version` en `dist` | Las tres en **0.4.1**. **Cerrado**. Pero la **Agent Card viva** dice `version: 0.3.0` (`a2a.ts:32`, escrito a mano) y el `serverInfo` del MCP remoto dice `0.2.0` (`mcp-remoto.ts:110`): ninguno sigue al paquete (N20) |
+| — | `node evidencia/sabotajes.ts`, una corrida (11:45) | **43/43 en rojo**, exit 0, ninguna «NO CONCLUYENTE». Filas nuevas: 41 (JWT con cabecera `null` → 401) y 42 (parte `null` → «fallo interno»). Puertos 5/5 después |
+
+**Notas nuevas**
+- **N19**: para cerrar del todo la salida de texto interno, hay que limpiar también el estado de la tarea cuando el SDK lo marca `Agent execution error:`, el `fallo: …` de la web y el `detalle` del IdP. Basta con un texto fijo, y el detalle a la bitácora o a la traza.
+- **N20**: la versión de la Agent Card y la del `serverInfo` del MCP deberían salir de `VERSION_PLATAFORMA` (o del `package.json`), como ya hace el contrato.
+- **N21**: conviene conservar el formato de miles al ampliar la precisión en `cifrasDorada`.
+- **Efectos en el laboratorio**:
+  - dos tareas A2A completadas (`oraculo_radiografia` y `oraculo_preguntar` de t-golfo);
+  - un plan pendiente nuevo en la sala de t-golfo, creado por la fila 40 de la suite: vive en la memoria del servidor y muere al reiniciarlo;
+  - entradas de bitácora.
+  - Nada irreversible ejecutado y ninguna decisión en la sala.
+
+### Veredicto de la cuarta comprobación
+
+N16 (a), N18, el informe de preflight y la versión del contrato están cerrados. N16 (b) está cerrado en el camino que señalé, el error JSON-RPC del A2A. Quedan tres salidas menores de texto interno sin secretos (N19) y dos versiones escritas a mano (N20).
+
+**Sin bloqueantes y sin menores abiertos.** Quedan 3 notas nuevas (N19–N21).
