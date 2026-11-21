@@ -11,8 +11,11 @@ YouTube. Spec y grafo: `docs/goals/documental-a2a.md` · identidad del canal (po
   se cotejan por valor entre idiomas («DKK 1.4 billion» = «1400 millones»). Lo que toca la reputación de alguien exige
   dos fuentes de dominios raíz distintos (dos Wikipedias cuentan como una) y se atribuye en el guion.
 - **Guion con crítico fresco**: un guionista escribe sobre los hechos (prólogo con tesis, capítulos por año, contrapunto,
-  cierre); el código revisa que cada frase cite hechos que existen y que sus cifras salgan de ellos; un crítico que solo
-  ve hechos y frases manda corregir hasta tres rondas.
+  cierre); el código revisa que cada frase cite hechos que existen y que sus cifras salgan de ellos, y las reglas de
+  estilo del grafo (`mx-guion-documental`) frenan lo que una frase agrega a sus hechos; un crítico que solo ve hechos y
+  frases manda corregir hasta seis rondas. Al corregir, el guionista toca solo las frases señaladas (y como mucho su
+  vecina): lo demás queda palabra por palabra. Con 3 bloqueantes o menos, lo último lo resuelve una persona por A2A
+  (`DOCUMENTAL_PERSONA=1`).
 - **Voz local verificada**: cada frase se graba con Piper es_MX (de `tools/plano-video`) y el transcriptor local la
   compara con el guion (ninguna cifra distinta); el transcriptor da el instante de cada palabra, y con eso la imagen se
   enciende cuando se dice.
@@ -82,7 +85,7 @@ lanza la superficie A2A (`/api/documental/a2a`) por cada encargo.
 | Render | 15 259 cuadros (8,48 min) en ≈ 8,5 min con 4 tramos, ≈ 30 cuadros/s, sin GPU |
 | Máster | 1920×1080, 30 fps, H.264 + AAC 48 kHz, −14,1 LUFS, pico −1,8 dBTP, destellos ≤ 0,5/s |
 | Sincronía (`sincronia.py`) | pico de ataque 3,9–4,3× la media junto al corte (vara del oficio ≥ 2×) |
-| Guion | no pasó al crítico en 8 encargos: dramatizaba más allá de los hechos; prompt endurecido, sin medir (falta saldo) |
+| Guion | ninguno aprobó solo; la corrida 77404c5f (estilo y persona encendidos) llegó a la persona con 3 frases tras 3 pasadas del crítico, por 1,05 USD |
 
 El primer documental entregable no existe todavía: el saldo de la llave se agotó antes. Lo medido arriba sale de un
 **borrador técnico no entregable** (`scripts/documental/borrador-tecnico.ts`).

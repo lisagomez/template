@@ -10,6 +10,9 @@
  *   es pública. Sus reglas salen de una SAP Note (solo el número y el enlace a SAP for Me), de SAP Help o de la
  *   experiencia documentada en CAMBIOS.md; sapstack, nunca por sí solo (D-SS-2). La suite comprueba la forma de la
  *   fuente, no que sea buena: eso lo decide el laboratorio al firmar.
+ * - `mx-guion-documental` (0.4.0) cita `interna`: sus reglas de estilo salen de lo que midió el estudio documental sobre
+ *   los bloqueantes de su crítico, y esa medición vive en CAMBIOS.md, donde la firma el laboratorio. No dice qué está
+ *   permitido en una ley: dice qué afirma de más una frase de guion frente a sus hechos.
  */
 import { CORTE_HERMES } from '../grafo-conocimiento/dist/index.js'
 
@@ -32,6 +35,12 @@ function fuenteSapSoporte(r) {
   return 'fuente no admitida en sap-soporte: una SAP Note (me.sap.com/notes/N), SAP Help (help.sap.com) o la experiencia documentada en CAMBIOS.md (D-SS-2)'
 }
 
+/** La fuente de una regla de estilo de guion: solo la medición documentada en CAMBIOS.md, o por qué no vale. */
+function fuenteGuionDocumental(r) {
+  if (!EXPERIENCIA.test(r.fuente_url)) return 'fuente no admitida en mx-guion-documental: la medición documentada en CAMBIOS.md'
+  return r.fuente_cita.startsWith('Medición documentada del estudio documental') ? null : 'un enlace a CAMBIOS.md cita «Medición documentada del estudio documental…»'
+}
+
 /** Los dominios que nacen aquí y no en Hermes. Añadir uno es un CDC de la suite. */
 export const DOMINIOS_PROPIOS = {
   'sap-soporte': {
@@ -39,6 +48,12 @@ export const DOMINIOS_PROPIOS = {
     desde: '2026-10-22',
     porque: 'D-SS-3 (docs/goals/soporte-sap-sapstack-propuesta.md §10.2): cita la experiencia del experto, que no es pública',
     fuente: fuenteSapSoporte,
+  },
+  'mx-guion-documental': {
+    cita: 'interna',
+    desde: '2026-11-20',
+    porque: 'goal documental-a2a (CDC del 2026-11-20 y su siembra en la 0.4.0): mide el historial del crítico del estudio, que no es público',
+    fuente: fuenteGuionDocumental,
   },
 }
 

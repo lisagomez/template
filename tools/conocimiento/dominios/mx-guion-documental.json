@@ -1,0 +1,111 @@
+{
+  "dominio": {
+    "clave": "mx-guion-documental",
+    "nombre": "Frases de un guion documental",
+    "jurisdiccion": "MX",
+    "dimension": "estilo-guion",
+    "cita": "interna",
+    "corte": "2026-11-20",
+    "procedencia": "Medición documentada del estudio documental (goal documental-a2a): de 129 bloqueantes del crítico entre el 2026-11-18 y el 2026-11-20, 56 citan un fragmento con una de estas palabras. Se evalúa lo que la frase agrega a sus hechos: una palabra que también dice un hecho citado no cuenta. Cada regla se anota en CAMBIOS.md, que es donde la firma el laboratorio.",
+    "categorias": [
+      "SUPERLATIVO",
+      "DRAMATIZACION",
+      "GENERALIZACION",
+      "CAUSA_O_INTENCION"
+    ]
+  },
+  "reglas": [
+    {
+      "clave": "GUION-SUPERLATIVO",
+      "jurisdiccion": "MX",
+      "dimension": "estilo-guion",
+      "titulo": "Superlativo o récord sin un hecho que lo diga",
+      "texto_resumen": "Una frase del guion no puede añadir superlativo o récord que ninguno de sus hechos dice: se quita o se reescribe con lo que el hecho dice.",
+      "fuente_cita": "Medición documentada del estudio documental: 129 bloqueantes del crítico del 2026-11-18 al 2026-11-20 (CAMBIOS.md, versión 0.4.0)",
+      "fuente_url": "https://github.com/lisagomez/template/blob/main/tools/conocimiento/CAMBIOS.md",
+      "vigente_desde": "2026-11-20",
+      "vigente_hasta": null,
+      "impactos": [
+        {
+          "categoria": "SUPERLATIVO",
+          "regimen": "GENERAL",
+          "veredicto_base": "bloquea",
+          "requisitos": [
+            "Que un hecho citado lo diga, o quitarlo"
+          ],
+          "banderas": [],
+          "parametros": {}
+        }
+      ]
+    },
+    {
+      "clave": "GUION-DRAMATIZACION",
+      "jurisdiccion": "MX",
+      "dimension": "estilo-guion",
+      "titulo": "Dramatización sin un hecho que lo diga",
+      "texto_resumen": "Una frase del guion no puede añadir dramatización que ninguno de sus hechos dice: se quita o se reescribe con lo que el hecho dice.",
+      "fuente_cita": "Medición documentada del estudio documental: 129 bloqueantes del crítico del 2026-11-18 al 2026-11-20 (CAMBIOS.md, versión 0.4.0)",
+      "fuente_url": "https://github.com/lisagomez/template/blob/main/tools/conocimiento/CAMBIOS.md",
+      "vigente_desde": "2026-11-20",
+      "vigente_hasta": null,
+      "impactos": [
+        {
+          "categoria": "DRAMATIZACION",
+          "regimen": "GENERAL",
+          "veredicto_base": "bloquea",
+          "requisitos": [
+            "Que un hecho citado lo diga, o quitarlo"
+          ],
+          "banderas": [],
+          "parametros": {}
+        }
+      ]
+    },
+    {
+      "clave": "GUION-GENERALIZACION",
+      "jurisdiccion": "MX",
+      "dimension": "estilo-guion",
+      "titulo": "Generalización sin un hecho que lo diga",
+      "texto_resumen": "Una frase del guion no puede añadir generalización que ninguno de sus hechos dice: se quita o se reescribe con lo que el hecho dice.",
+      "fuente_cita": "Medición documentada del estudio documental: 129 bloqueantes del crítico del 2026-11-18 al 2026-11-20 (CAMBIOS.md, versión 0.4.0)",
+      "fuente_url": "https://github.com/lisagomez/template/blob/main/tools/conocimiento/CAMBIOS.md",
+      "vigente_desde": "2026-11-20",
+      "vigente_hasta": null,
+      "impactos": [
+        {
+          "categoria": "GENERALIZACION",
+          "regimen": "GENERAL",
+          "veredicto_base": "bloquea",
+          "requisitos": [
+            "Que un hecho citado lo diga, o quitarlo"
+          ],
+          "banderas": [],
+          "parametros": {}
+        }
+      ]
+    },
+    {
+      "clave": "GUION-CAUSA_O_INTENCION",
+      "jurisdiccion": "MX",
+      "dimension": "estilo-guion",
+      "titulo": "Causa o intención atribuida sin un hecho que lo diga",
+      "texto_resumen": "Una frase del guion no puede añadir causa o intención atribuida que ninguno de sus hechos dice: se quita o se reescribe con lo que el hecho dice.",
+      "fuente_cita": "Medición documentada del estudio documental: 129 bloqueantes del crítico del 2026-11-18 al 2026-11-20 (CAMBIOS.md, versión 0.4.0)",
+      "fuente_url": "https://github.com/lisagomez/template/blob/main/tools/conocimiento/CAMBIOS.md",
+      "vigente_desde": "2026-11-20",
+      "vigente_hasta": null,
+      "impactos": [
+        {
+          "categoria": "CAUSA_O_INTENCION",
+          "regimen": "GENERAL",
+          "veredicto_base": "bloquea",
+          "requisitos": [
+            "Que un hecho citado lo diga, o quitarlo"
+          ],
+          "banderas": [],
+          "parametros": {}
+        }
+      ]
+    }
+  ]
+}

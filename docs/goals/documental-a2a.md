@@ -434,3 +434,62 @@ la capa B no se corrió), la adenda de C3 y la AISIA, tras ver el diff completo.
 (`@a2a-js/sdk` 1.3.0): `prueba:a2a` 17/17, suite 63/63, `validate` 38/38. La persona al final ya puede encenderse
 (`DOCUMENTAL_PERSONA=1`); el revisor de estilo sigue con `DOCUMENTAL_ESTILO=propuesta` hasta sembrar el dominio en
 `tools/conocimiento` con su versión, su `CAMBIOS` y su firma de conocimiento.
+
+## Estado al 2026-11-21: el guionista corrige solo lo señalado y el estilo se siembra (rama `documental/correccion-por-frase`)
+
+**Dónde va el gasto.** En la corrida completa `33e576f3` (2,11 USD) el crítico se lleva el 72 % y, de eso, el 85 % es su
+salida (razonamiento). No se recorta: decide sobre terceros (C8).
+
+**Releer todo vale.** Repetida de la caché (46 llamadas, ninguna nueva) con la lógica del ciclo de entonces, desde la
+ronda 2 17 de 29 bloqueantes cayeron en frases que no habían cambiado y que el crítico ya había aprobado. Leídas una a
+una son errores reales que se le escaparon antes («inventó el ladrillo», «la mayor comunidad de fans del mundo» sin «de
+Lego», un «reportadamente» que se cayó, fechas que el hecho no da). Revisar solo lo que cambió bajaría la calidad: se
+descarta. Y un guion aprobado no está libre de errores: cada lectura completa encontró ~3 reales nuevos, así que la
+lectura entera del Supervisor (otro modelo) sigue siendo la segunda barrera.
+
+**Lo que sí sobra: los cambios que nadie pidió.** Al rehacer el capítulo entero, el guionista cambiaba frases sin
+hallazgo, y esas frases nuevas traían bloqueantes nuevos:
+
+| Corrida (repetida de la caché) | Frases cambiadas sin pedirlo | Bloqueantes de las rondas 2+ en ellas |
+|---|---|---|
+| `33e576f3` | 51 de 80 (64 %) | 8 de 29 (28 %); en las pedidas, 3 |
+| `77404c5f` (estilo y persona encendidos) | 7 de 13 (54 %) | 1 de 9 (11 %); en las pedidas, 2 |
+
+La clasificación de «sin pedirlo» es aproximada (parecido de texto > 0,45 con alguna señalada).
+
+**Corrección por frase** (`corrigeSoloLoSenalado` y `corrigeFrases` en `estaciones.ts`, prompt nuevo
+`guion-correccion.md`). Si todo lo de un capítulo cae en frases concretas, el guionista recibe el capítulo como solo
+lectura y devuelve solo los cambios de las señaladas: una frase o dos por señalada, vacío la quita, y como mucho una
+vecina por señalada para que encaje; el código descarta cualquier otro cambio. Sabe cuántas palabras tiene cada
+señalada y pide un largo parecido: la primera versión, sin eso, dejó el guion corto y pagó una vuelta de largo (lo cazó
+la suite). Un hallazgo del capítulo, del guion o estructural sigue rehaciendo como antes. Las reglas duras y el estilo
+del prompt son los del capítulo, byte a byte (una prueba lo exige). El mensaje usa el mismo prefijo cacheado que la
+escritura. Suite 67/67; cada pieza con su contraprueba (cuatro sabotajes, cada uno tumba al menos una prueba).
+
+**El estilo, sembrado** en `tools/conocimiento` 0.4.0: dimensión `estilo-guion`, cuatro categorías y cuatro reglas
+`GUION-*`, dominio propio declarado en `politica-cita.mjs` (su única fuente admitida es la medición anotada en
+`CAMBIOS.md`). Paridad con el motor de Hermes re-medida para la 0.4.0: igual que la 0.3.0 (782 casos: 574 idénticos, 196
+salvo el orden, 12 distintos ya declarados). El estudio lo lee del paquete con la versión FIJADA
+(`VERSION_DEL_ESTILO`, `scripts/documental/estilo.ts`) y lo enciende por defecto (`DOCUMENTAL_ESTILO=0` lo apaga); la
+propuesta se retira. Sobre las 309 frases distintas de las dos corridas, el dominio sembrado da el mismo veredicto que la
+propuesta en 618 de 618 evaluaciones. `prueba:a2a` 18/18 (una nueva: el pin y el juicio del revisor, con contraprueba).
+
+**Proyección** (`emula-guion.ts`, 20 000 corridas, con las dos corridas en los datos). Que el piso baje en la proporción
+medida es SUPUESTO:
+
+| Escenario | Aprueba | USD medio | USD p90 |
+|---|---|---|---|
+| estilo y persona encendidos (hoy) | 93 % | 1,19 | 1,78 |
+| + corrección por frase (piso −24 %, las dos corridas juntas) | 96 % | 1,07 | 1,51 |
+| + corrección por frase, prudente (−11 %, la corrida con menos efecto) | 95 % | 1,13 | 1,68 |
+
+**La corrida `77404c5f`** (lanzada el 2026-11-21 desde otra sesión, con el código de `main`, estilo de la propuesta y
+persona): 3 pasadas del crítico, 1,05 USD, y queda en `input-required` con 3 frases para la persona. Su worktree se dejó
+en el código con el que corrió, para que reanudar repita lo pagado de la caché. Sus datos mueven tres evaluaciones de la
+emulación, que fallan igual en `main` que en esta rama: E3 (su última crítica deja 3 bloqueantes y entra la poda final),
+E5 (su esqueleto podría dar un guion de cero de hasta 1689 palabras, sobre 1587) y E7 (está a medias). E5 es una señal
+de calibración del largo que queda abierta.
+
+**Firma (2026-11-21).** El laboratorio firmó, tras ver el diff, el CDC (prompt nuevo, dominio propio declarado y el
+estilo encendido por defecto; entra a `.claude/gobernanza/BITACORA-CDC.md` con «capa A basta», la capa B no se corrió)
+y la firma de conocimiento de la 0.4.0 en `tools/conocimiento/CAMBIOS.md`.
