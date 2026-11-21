@@ -119,6 +119,10 @@
 21. **Al pegar el informe de preflight para el cierre**: la dorada de participación e-commerce salía «10.4541 | 10.4541 |
     ✗ DISTINTA» — la diferencia era real (10.454084 contra 10.454098) y el redondeo la escondía a quien aprueba. → una
     dorada distinta se escribe con la precisión que la haga visible, con su prueba.
+22. **Un rojo tapado por otro**: subí la plataforma a 0.4.1 sin subir la versión de su contrato. Mi suite local ya
+    fallaba en `release.ts`, y lo atribuí a un `npm ci` que yo mismo había interrumpido (faltaba `zod`): ese fallo de
+    carga escondía el de versión, que solo salió en el `validate` tras el `npm ci` limpio. → contrato a 0.4.1. La
+    lección: un rojo «explicado» no se descarta hasta verlo en verde con la causa quitada.
 
 La lección que generaliza: **un sabotaje solo prueba el camino que alguien imaginó**. Mis 29 sabotajes pasaban y el
 revisor entró por dos puertas que nadie había sembrado. Por eso el revisor fresco va DESPUÉS de la suite, no en su lugar.
