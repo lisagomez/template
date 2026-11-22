@@ -80,7 +80,8 @@ Ver `supabase/migrations/*_reel.sql`. En Supabase solo: proyecto (dueño, títul
 borrado), versión (huella del máster, número), aprobación (quién, cuándo, huella, versión, vigente) y
 consentimiento (persona por alias, alcance, vigencia, revocado, huella del documento). **El video, la
 transcripción y el documento de consentimiento viven en el servidor** (`REEL_DATOS`), nunca en Supabase.
-Respaldo: propuesta aparte (el `BUSINESS_LOGIC.md` firmado no se edita); RPO/RTO desconocidos.
+Respaldo: en el contrato (`src/features/reel/BUSINESS_LOGIC.md` §4), con la copia N0 cifrada en R2 firmada el
+2026-11-21 (`.claude/goals/reel-pymes/propuesta-respaldo-r2.md`); se construye con la fase 16. RPO/RTO desconocidos.
 
 ---
 
@@ -134,7 +135,7 @@ La AISIA completa es la §7 de `propuesta-video.md`, firmada. Aquí, lo que la v
 | 13 | Video generativo | **BLOQUEADA** | el laboratorio, con tope (respuesta 5) |
 | 14 | Reducción de ruido (DeepFilterNet o `afftdn`) | **BLOQUEADA** | el laboratorio: la propuesta la condiciona a firma |
 | 15 | Foto de producto dentro del video | **BLOQUEADA** | el laboratorio (PRP-006 fase 8) |
-| 16 | Render y despliegue en producción | **BLOQUEADA** | el laboratorio: Chromium y ffmpeg en la imagen (PRP-006 fase 10) |
+| 16 | Render y despliegue en producción, con la copia N0 cifrada en R2 | **BLOQUEADA** | el laboratorio: Chromium y ffmpeg en la imagen (PRP-006 fase 10); la copia N0 ya está firmada (2026-11-21) |
 | 17 | Estreno con clips reales | **manual** | el laboratorio graba 2–3 clips suyos y consiente |
 | 18 | Publicar, programar, conectar redes | **FUERA** | siempre el dueño, a mano |
 
@@ -151,6 +152,25 @@ La AISIA completa es la §7 de `propuesta-video.md`, firmada. Aquí, lo que la v
 - [x] `npm run validate` pasa con todo commiteado
 - [x] Playwright confirma cuentas, sala y reel
 - [x] Criterios de éxito cumplidos
+
+### Fase 16: Render y despliegue en producción
+Sigue **BLOQUEADA** hasta su firma. Con ella se construye la copia N0 cifrada fuera del servidor, que el laboratorio
+firmó el 2026-11-21 (`.claude/goals/reel-pymes/propuesta-respaldo-r2.md`, §3: `reel:respaldo`, `reel:restaura`, el
+chequeo de `configura:deploy` y sus pruebas). Lo que ya está y lo que falta de esa copia:
+- [x] **Bucket `reel-n0`**, creado el 2026-11-21 con `npx wrangler@4.143.1 r2 bucket create reel-n0 -J us`:
+  jurisdicción `us`, **sin bloqueos** (`r2 bucket lock list reel-n0 -J us` responde que no hay ninguno) y con la
+  regla `borra-a-los-7-dias` (`r2 bucket lifecycle add reel-n0 borra-a-los-7-dias --expire-days 7 -J us -y`).
+  Cloudflare le suma sola `Default Multipart Abort Rule`, que descarta las subidas a medias a los 7 días. Vacío y sin
+  token cuesta $0.
+- [ ] **Token de API**, lo crea el laboratorio en el panel: R2 → Manage API tokens → Create Account API token,
+  **Object Read & Write** solo para `reel-n0` (borrar tiene que poder). El secreto se ve una vez y va al gestor de
+  contraseñas, nunca al chat. Se crea con la fase, no antes: sin servidor no tiene dónde vivir. Al entrar al servidor
+  es una credencial nueva para C3: quien tome el servidor puede borrar el espejo.
+- [ ] **Llave `age`**, la genera el laboratorio fuera del servidor: la pública va al servidor; la privada, a su gestor
+  de contraseñas y a una copia impresa fuera de la oficina, nunca al servidor ni a Cloudflare.
+- [ ] **Control negativo al revés que N2**, a mano y una vez: con el token, borrar lo recién subido tiene que funcionar.
+- [ ] **Restauración probada desde el espejo**: cierra el paso 3 de los «Próximos pasos» del contrato y es la parte del
+  almacén que le falta a GATE 3.
 
 ---
 
