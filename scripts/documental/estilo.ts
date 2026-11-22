@@ -1,30 +1,37 @@
 /**
- * El revisor de estilo del estudio documental: el motor del grafo de conocimiento sobre el dominio `mx-guion-documental`.
- * A cada frase se le tapan las palabras clave que también dicen sus hechos y el motor juzga lo que queda (lo que la frase
- * agrega): con regla, `bloquea`; sin regla, nada. El veredicto es del motor, nunca de un modelo.
+ * El revisor de estilo del estudio documental: el motor del grafo de conocimiento sobre el dominio `mx-guion-documental`,
+ * sembrado en `tools/conocimiento` 0.4.0. A cada frase se le tapan las palabras clave que también dicen sus hechos y el
+ * motor juzga lo que queda (lo que la frase agrega): con regla, `bloquea`; sin regla, nada. El veredicto es del motor,
+ * nunca de un modelo.
  *
- * El dominio es una PROPUESTA SIN FIRMAR (docs/goals/documental-a2a-propuestas/dominio-guion-documental.json): el CLI y la
- * emulación lo usan para medir; el trabajador solo con DOCUMENTAL_ESTILO=propuesta, hasta que el laboratorio lo firme y se
- * siembre en tools/conocimiento.
+ * La versión va FIJADA (`VERSION_DEL_ESTILO`): si el paquete sube, el revisor no arranca hasta que alguien suba el pin
+ * aquí, con su diff (avisar no es mover). Con `ruta` lee otro archivo de conocimiento: una propuesta, para medirla antes
+ * de sembrarla.
  */
 import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { evaluaSeguro, normaliza, validaConocimiento } from '../../tools/grafo-conocimiento/dist/index.js'
+import conocimiento, { version } from '../../tools/conocimiento/dist/index.js'
+import { evaluaSeguro, normaliza, seleccionaDominios, validaConocimiento } from '../../tools/grafo-conocimiento/dist/index.js'
 import type { RevisorDeEstilo } from '../../tools/documental/dist/index.js'
 
-const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-export const DOMINIO_PROPUESTO = join(RAIZ, 'docs/goals/documental-a2a-propuestas/dominio-guion-documental.json')
+export const DOMINIO_DEL_ESTILO = 'mx-guion-documental'
+export const VERSION_DEL_ESTILO = '0.4.0'
 const CONTEXTO = { jurisdiccion: 'MX', dimension: 'estilo-guion', regimen: 'GENERAL', fecha: '2026-11-20' }
 
 const escapa = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const casa = (texto: string, palabra: string) => new RegExp(`(?<![a-z0-9])${escapa(palabra)}(?![a-z0-9])`).test(texto)
 
-/** Arma el revisor desde un archivo de conocimiento; falla si no valida (un dominio roto no puede juzgar nada). */
-export function cargaRevisor(ruta = DOMINIO_PROPUESTO): RevisorDeEstilo {
-  const v = validaConocimiento(JSON.parse(readFileSync(ruta, 'utf8')))
-  if (!v.conocimiento) throw new Error(`el dominio de estilo no valida: ${ruta}`)
-  const c = v.conocimiento
+/** El conocimiento del que sale el revisor: el paquete en la versión fijada, o el archivo que se le pase. */
+function conocimientoDelEstilo(ruta?: string): unknown {
+  if (ruta) return JSON.parse(readFileSync(ruta, 'utf8'))
+  if (version !== VERSION_DEL_ESTILO) throw new Error(`el estudio fija el conocimiento ${VERSION_DEL_ESTILO} y el paquete trae ${version}: subir el pin es una decisión, con su diff`)
+  return conocimiento
+}
+
+/** Arma el revisor; falla si el conocimiento no valida (un dominio roto no puede juzgar nada). */
+export function cargaRevisor(ruta?: string): RevisorDeEstilo {
+  const v = validaConocimiento(conocimientoDelEstilo(ruta))
+  if (!v.conocimiento) throw new Error(`el conocimiento de estilo no valida: ${ruta ?? `tools/conocimiento ${version}`}`)
+  const c = ruta ? v.conocimiento : seleccionaDominios(v.conocimiento, [DOMINIO_DEL_ESTILO])
   const claves = c.categorias.flatMap((k) => k.keywords.map((w) => normaliza(w)))
   return (texto, apoyo) => {
     const a = normaliza(apoyo)

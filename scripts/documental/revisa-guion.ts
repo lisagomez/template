@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { revisaEstilo, type Expediente, type Guion, type Hallazgo } from '../../tools/documental/dist/index.js'
 import { carpetaDeTrabajo, revisaGuionEnCodigo } from '../../tools/documental/dist/node/index.js'
-import { cargaRevisor, DOMINIO_PROPUESTO } from './estilo.ts'
+import { cargaRevisor, DOMINIO_DEL_ESTILO, VERSION_DEL_ESTILO } from './estilo.ts'
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined }
 const tarea = arg('tarea')
@@ -22,11 +22,11 @@ const crudoG = JSON.parse(await readFile(rutaGuion, 'utf8')) as Guion | { guion:
 const crudoX = JSON.parse(await readFile(rutaExpediente, 'utf8')) as Expediente | { expediente: Expediente }
 const g = 'guion' in crudoG ? crudoG.guion : crudoG
 const x = 'expediente' in crudoX ? crudoX.expediente : crudoX
-const dominio = arg('dominio') ?? DOMINIO_PROPUESTO
+const dominio = arg('dominio')
 
 const grupos: Array<[string, Hallazgo[]]> = [
   ['hechos, cifras, estructura y lapsos', revisaGuionEnCodigo(g, x, Number(arg('minutos') ?? 10))],
-  [`estilo (motor del grafo, ${dominio === DOMINIO_PROPUESTO ? 'dominio PROPUESTO, sin firmar' : dominio})`, revisaEstilo(g, x, cargaRevisor(dominio))],
+  [`estilo (motor del grafo, ${dominio ?? `${DOMINIO_DEL_ESTILO} del conocimiento ${VERSION_DEL_ESTILO}`})`, revisaEstilo(g, x, cargaRevisor(dominio))],
 ]
 const texto = new Map(g.frases.map((f) => [f.id, f.texto]))
 let total = 0

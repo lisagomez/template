@@ -125,7 +125,11 @@ async function modeloFalso(x: Expediente, criticasReales: readonly Hallazgo[][])
     const usuario = typeof c === 'string' ? c : (c as Array<{ text?: string }>).map((b) => b.text ?? '').join('\n\n');
     pedidos.push(usuario);
     const palabra = `${'abcdefghijklmnopqrstuvwxyz'[k % 26]}${'x'.repeat(Math.floor(k / 26))}`;
-    const contenido = usuario.includes('ESCRIBE EL CAPÍTULO') ? (k++, { frases: Array.from({ length: 13 }, () => ({ texto: `Aquello ocurrió en ${hecho.anio}, y la historia ${palabra} siguió su curso sin pausa alguna.`, hechos: [hecho.id] })) })
+    const frase = { texto: `Aquello ocurrió en ${hecho.anio}, y la historia ${palabra} siguió su curso sin pausa alguna.`, hechos: [hecho.id] };
+    // Una corrección por frase sustituye cada señalada por una del mismo largo (las del falso miden lo mismo).
+    const senaladas = [...(usuario.split('HALLAZGOS QUE HAY QUE RESOLVER:')[1] ?? '').matchAll(/^- (f\d+) \(/gm)].map((m) => m[1]!);
+    const contenido = usuario.includes('ESCRIBE EL CAPÍTULO') ? (k++, { frases: Array.from({ length: 13 }, () => frase) })
+      : usuario.includes('CORRIGE ESTAS FRASES') ? (k++, { cambios: senaladas.map((id) => ({ frase: id, nuevas: [frase] })) })
       : usuario.includes('FRASES:') ? { hallazgos: criticasReales[Math.min(n++, criticasReales.length - 1)] }
       : usuario.includes('CORRIGE SOLO') ? { titulo: 'La juguetera', tesis: 'Una empresa puede volver a empezar.', resumen: 'Una empresa vuelve a empezar.', miniatura: 'Volver' }
       : { titulo: 'La juguetera', tesis: 'Una empresa puede volver a empezar.', resumen: 'Una empresa vuelve.', miniatura: 'Volver', acento: '#C8402F', capitulos: capitulos.map((c) => ({ ...c, idea: 'idea', hechos: [hecho.id] })) };
@@ -149,7 +153,7 @@ async function e2(c: Corrida, e: Encargo): Promise<boolean> {
   const segunda = pedidos.slice(pedidos.findIndex((p, i) => p.includes('FRASES:') && pedidos.slice(0, i).some((q) => q.includes('FRASES:'))));
   const enAmbas = [...new Set(b!.bloquean.map((h) => capDe(h.frase)))].filter((k) => a!.bloquean.some((h) => capDe(h.frase) === k));
   const recuerda = enAmbas.every((k) => {
-    const p = segunda.find((q) => (k === 'cabecera' ? q.includes('CORRIGE SOLO') : q.includes(`ESCRIBE EL CAPÍTULO ${k} `)));
+    const p = segunda.find((q) => (k === 'cabecera' ? q.includes('CORRIGE SOLO') : q.includes(`ESCRIBE EL CAPÍTULO ${k} `) || q.includes(`CORRIGE ESTAS FRASES DEL CAPÍTULO ${k} `)));
     const previos = a!.bloquean.filter((h) => capDe(h.frase) === k).slice(-10);
     return p?.includes('YA TE LO SEÑALARON') && previos.every((h) => p.includes(h.problema.slice(0, 60)));
   });
@@ -209,7 +213,7 @@ function azar(semilla: number): () => number {
 function poisson(l: number, r: () => number): number { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r(); } while (p > L); return k - 1; }
 const binomial = (n: number, p: number, r: () => number) => Array.from({ length: n }, () => r() < p).filter(Boolean).length;
 
-interface Escenario { nombre: string; rondas: number; codigoAparte: boolean; eficacia: number; largoYPoda?: boolean; cache?: boolean; podaFinal?: boolean; personaAlFinal?: boolean; grafo?: number }
+interface Escenario { nombre: string; rondas: number; codigoAparte: boolean; eficacia: number; largoYPoda?: boolean; cache?: boolean; podaFinal?: boolean; personaAlFinal?: boolean; grafo?: number; piso?: number }
 const REPARACIONES = 6, PODA_FINAL = 3;
 
 /** Cuántos bloqueantes da una pasada del crítico: la primera, de lo medido; las demás, lo que persiste más el piso. */
@@ -217,7 +221,7 @@ function bloqueantes(p: Parametros, e: Escenario, previos: number, r: () => numb
   // Lo que el revisor del grafo atrapa (`e.grafo`, la cobertura medida en E8) se arregla antes de la crítica.
   const queda = (b: number) => binomial(b, 1 - (e.grafo ?? 0), r);
   if (previos < 0) { const b = p.primeras[Math.floor(r() * p.primeras.length)]!; const t = binomial(b, p.tau, r); return queda(b - t + binomial(t, 1 - e.eficacia, r)); }
-  return binomial(previos, p.persiste, r) + queda(poisson(p.piso * (1 - p.tau * e.eficacia), r));
+  return binomial(previos, p.persiste, r) + queda(poisson(p.piso * (e.piso ?? 1) * (1 - p.tau * e.eficacia), r));
 }
 
 /**
@@ -376,7 +380,7 @@ async function e7(c: Corrida): Promise<boolean> {
 }
 
 /**
- * E8: el revisor del grafo (reglas de estilo, dominio PROPUESTO) y los lapsos, sobre datos reales. Cobertura: cuántos
+ * E8: el revisor del grafo (`mx-guion-documental`, conocimiento 0.4.0) y los lapsos, sobre datos reales. Cobertura: cuántos
  * bloqueantes del crítico habría atrapado gratis (cota alta sin apoyo de hechos; baja, con todo el expediente de apoyo).
  * Falsas alarmas: cuántas frases reales de la última corrida marca con sus propios hechos. Deja un guion de muestra para
  * el CLI (`revisa-guion.ts`).
@@ -418,7 +422,7 @@ async function e8(corridas: readonly Corrida[], salida: string): Promise<{ ok: b
   await writeFile(join(salida, 'guion-muestra.json'), JSON.stringify({ titulo: 'Muestra', tesis: 'Muestra.', acento: '#C8402F', capitulos: [...new Set(primero.map((x) => x.capitulo))].map((id) => ({ id, titulo: id, tipo: 'acto' })), frases: primero }, null, 1));
   await writeFile(join(salida, 'expediente-muestra.json'), JSON.stringify(ultima.x));
   const cobertura = total ? baja / total : 0, tasa = frases ? marcadas / frases : 1;
-  console.log(`  el dominio propuesto valida y el motor lo carga (${revisa.length === 2 ? 'revisor listo' : '?'})`);
+  console.log(`  el dominio sembrado (conocimiento 0.4.0) valida y el motor lo carga (${revisa.length === 2 ? 'revisor listo' : '?'})`);
   console.log(`  cobertura sobre ${total} bloqueantes del crítico: ${pct(baja / total, 1)}–${pct(alta / total, 1)} por estilo, y ${lapsos} citan un lapso (se comprueban con la cuenta)`);
   console.log(`  falsas alarmas posibles: marca ${marcadas} de ${frases} frases reales de ${ultima.id.slice(0, 8)} (${pct(tasa, 1)}) con sus propios hechos`);
   console.log(`  guion de muestra para el CLI: ${join(salida, 'guion-muestra.json')}`);
@@ -462,7 +466,7 @@ console.log(`  de una crítica a la siguiente (${p.pares.length} pares: ${p.pare
 console.log(`  en la cabecera cae el ${pct(p.cabecera, 1)} de los bloqueantes · USD: escritura inicial ${p.inicialUsd.toFixed(3)} · reparación de código ${p.codigoUsd.toFixed(3)} · crítico ${p.criticoUsd.toFixed(3)} · reescritura tras el crítico ${p.reescrituraUsd.toFixed(3)}`);
 console.log(`  OJO: con un piso de ${p.piso.toFixed(1)}, una pasada sale limpia el ${pct(Math.exp(-p.piso), 1)} de las veces aunque todo lo anterior esté arreglado.\n`);
 const N = arg('corridas', 20000), S = arg('semilla', 20261120), resto = arg('resto', 0.6), margen = arg('margen', NaN);
-console.log(`Proyección (${N} corridas emuladas, semilla ${S}). La eficacia contra las tensiones es SUPUESTO, y también que la persona resuelva lo que se le pide. El revisor del grafo y la persona al final están implementados y APAGADOS hasta la firma.`);
+console.log(`Proyección (${N} corridas emuladas, semilla ${S}). La eficacia contra las tensiones es SUPUESTO, y también que la persona resuelva lo que se le pide. La persona al final se enciende con DOCUMENTAL_PERSONA=1; el revisor del grafo, con el conocimiento 0.4.0.`);
 console.log('  escenario                                              aprueba   USD medio   USD p90');
 const base = { rondas: 6, codigoAparte: true, largoYPoda: true, cache: true };
 const escenarios: Escenario[] = [
@@ -470,14 +474,19 @@ const escenarios: Escenario[] = [
   { nombre: 'implementado sin poda final, tensiones al 50 %', ...base, eficacia: 0.5 },
   { nombre: 'implementado con poda final, tensiones al 50 %', ...base, eficacia: 0.5, podaFinal: true },
   { nombre: 'implementado con poda final, tensiones al 100 % (cota)', ...base, eficacia: 1, podaFinal: true },
-  { nombre: '+ una persona al final (sin firmar)', ...base, eficacia: 0.5, podaFinal: true, personaAlFinal: true },
+  { nombre: '+ una persona al final', ...base, eficacia: 0.5, podaFinal: true, personaAlFinal: true },
   { nombre: '+ revisor del grafo (E8), tensiones al 50 %', ...base, eficacia: 0.5, podaFinal: true, grafo: cobertura },
-  { nombre: '+ revisor del grafo y persona al final (sin firmar)', ...base, eficacia: 0.5, podaFinal: true, personaAlFinal: true, grafo: cobertura },
+  { nombre: '+ revisor del grafo y persona al final', ...base, eficacia: 0.5, podaFinal: true, personaAlFinal: true, grafo: cobertura },
+  // Corrección por frase. Medido el 2026-11-21 repitiendo de la caché 33e576f3 y 77404c5f: de los bloqueantes de las rondas
+  // 2 en adelante, 8 de 29 y 1 de 9 cayeron en frases que el guionista cambió sin que se le pidiera (9 de 38 juntas). Que
+  // el piso baje en esa proporción es SUPUESTO: el central, las dos juntas; el prudente, la corrida con menos efecto.
+  { nombre: '+ corrección por frase (SUPUESTO: piso −24 %)', ...base, eficacia: 0.5, podaFinal: true, personaAlFinal: true, grafo: cobertura, piso: 1 - 9 / 38 },
+  { nombre: '+ corrección por frase, prudente (SUPUESTO: −11 %)', ...base, eficacia: 0.5, podaFinal: true, personaAlFinal: true, grafo: cobertura, piso: 1 - 1 / 9 },
 ];
 const out = escenarios.map((e) => { const x = proyecta(p, e, N, S); console.log(`  ${e.nombre.padEnd(53)} ${pct(x.aprueba, 1).padStart(6)}   ${x.medio.toFixed(2).padStart(8)}   ${x.p90.toFixed(2).padStart(7)}`); return x; });
 const central = out[6]!;
 const r4 = central.aprueba >= 0.8;
-console.log(`\nE4 · con todo lo implementado ENCENDIDO (grafo y persona, que esperan firma) y el supuesto central (50 %), el guion aprueba al menos 8 de cada 10 veces\n  ${veredicto(r4)} (${pct(central.aprueba, 1)})`);
+console.log(`\nE4 · con todo lo implementado ENCENDIDO (grafo y persona) y el supuesto central (50 %), el guion aprueba al menos 8 de cada 10 veces\n  ${veredicto(r4)} (${pct(central.aprueba, 1)})`);
 const necesita = central.p90 + resto;
 console.log(`\nPresupuesto: guion p90 ${central.p90.toFixed(2)} + resto de la producción ${resto.toFixed(2)} (estimado del spec, no medido) = ${necesita.toFixed(2)} USD${Number.isFinite(margen) ? ` · margen de la llave ${margen.toFixed(2)}: ${veredicto(margen >= necesita).trim()}` : ''}`);
 console.log(`\n${[r1, r2, r3, r4, r5, r6, r7, r8].filter(Boolean).length}/8 evaluaciones pasan`);

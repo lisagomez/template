@@ -8,6 +8,36 @@ Semver del paquete, según la Fase 0 de PRP-005:
 Mientras la versión sea `0.x`, lo mayor sube la menor. Cada versión lista las reglas añadidas,
 cerradas y cambiadas, y quién firmó lo que cambia un veredicto.
 
+## 0.4.0 — 2026-11-21
+
+Nace el dominio `mx-guion-documental`, con cuatro reglas de estilo para las frases de un guion documental. No sale de una
+ley: es lo que el estudio documental (goal `documental-a2a`) midió que su crítico bloquea, sembrado aquí para que ese
+veredicto lo dé el motor y no un modelo. Lo lee `scripts/documental/estilo.ts`, que fija esta versión.
+
+**Firmada por el laboratorio el 2026-11-21** (lisagomez, responsable del proyecto).
+
+- **Nueva** la dimensión `estilo-guion` (`bloquea`: «la frase afirma más de lo que dicen sus hechos»).
+- **Nuevas** las categorías `SUPERLATIVO`, `DRAMATIZACION`, `GENERALIZACION` y `CAUSA_O_INTENCION`, con las keywords y
+  exclusiones de la propuesta del 2026-11-20, sin cambios.
+- **Nuevas** `GUION-SUPERLATIVO`, `GUION-DRAMATIZACION`, `GUION-GENERALIZACION` y `GUION-CAUSA_O_INTENCION`, todas
+  `bloquea` en el régimen `GENERAL` de MX. Efecto: una frase de guion que agrega una de esas palabras sin que la diga un
+  hecho citado pasa de «sin regla» a «bloquea», y se arregla antes de pagarle al crítico. Ningún otro dominio cambia: la
+  dimensión es nueva.
+- Qué **no** hace: no aprueba un guion. Eso sigue siendo del crítico y del Supervisor, otro modelo; las reglas solo frenan
+  antes lo que el crítico ya bloqueaba.
+
+### Medición documentada del estudio documental (fuente de las reglas `GUION-*`)
+
+- **Qué se midió.** Los bloqueantes del crítico (`critica-de-guion`) en las corridas del estudio: de 129 entre el
+  2026-11-18 y el 2026-11-20, 56 citan un fragmento con una de estas palabras.
+- **Cobertura y falsas alarmas** (E8 de `scripts/documental/emula-guion.ts`). Al 2026-11-20: atrapan el 29 % de los 129
+  bloqueantes y marcan el 11 % de 391 frases reales. Al 2026-11-21, con la corrida 77404c5f: el 27 % de 142 y el 5 % de
+  308 frases.
+- **Cómo se evalúa.** A cada frase se le tapan las palabras clave que también dice alguno de sus hechos citados, y el motor
+  juzga lo que queda: una palabra que dice el hecho no es un añadido.
+- **Sus límites.** Lo que no lleva una de estas palabras (una fecha que pasa de un dato a otro, una cautela que se cae al
+  parafrasear) no lo ve. Lo sigue viendo el crítico.
+
 ## 0.3.0 — 2026-11-17
 
 Nace el dominio `sap-soporte` (D-SS-3) con su primera regla, la F3 de la propuesta de sapstack. Sale de la experiencia

@@ -57,7 +57,7 @@ test('D-SS-2: una regla de sap-soporte que cita a sapstack no se siembra', () =>
 })
 
 test('un dominio sin declarar se mide como migrado de Hermes: con cita interna o un corte nuevo, no pasa', () => {
-  const m = motivos(conSapSoporte([], { clave: 'sap-otro' }), '')
+  const m = motivos(conSapSoporte([], { clave: 'sap-otro' }))
   assert.deepEqual(m.map((x) => x.replace(/:.*$/, '')), ['sap-otro', 'sap-otro'])
   assert.match(m[0]!, /publica/)
   assert.match(m[1]!, /DOMINIOS_PROPIOS/)
@@ -68,6 +68,16 @@ test('sap-soporte no cita publica ni corta antes de nacer', () => {
     'sap-soporte: cita `publica` y su declaración dice `interna`',
     'sap-soporte: corte 2026-09-06 anterior a 2026-10-22, cuando nace el dominio',
   ])
+})
+
+test('mx-guion-documental (0.4.0) cita interna y solo admite la medición documentada en CAMBIOS.md, donde firma el laboratorio', () => {
+  assert.equal(DOMINIOS_PROPIOS['mx-guion-documental'].cita, 'interna')
+  assert.deepEqual(problemasDeCita(c, CAMBIOS), [], 'el conocimiento real pasa')
+  const con = (cambio: Partial<Regla>) => ({ ...c, reglas: c.reglas.map((r) => (r.clave === 'GUION-SUPERLATIVO' ? { ...r, ...cambio } : r)) })
+  const de = (x: typeof c, cambios = CAMBIOS) => problemasDeCita(x, cambios).map((p: { clave: string; motivo: string }) => `${p.clave}: ${p.motivo}`)
+  assert.deepEqual(de(con({ fuente_url: 'https://es.wikipedia.org/wiki/Superlativo' })), ['GUION-SUPERLATIVO: fuente no admitida en mx-guion-documental: la medición documentada en CAMBIOS.md'])
+  assert.deepEqual(de(con({ fuente_cita: 'Lo dijo el crítico' })), ['GUION-SUPERLATIVO: un enlace a CAMBIOS.md cita «Medición documentada del estudio documental…»'])
+  assert.deepEqual(de(c, CAMBIOS.replaceAll('`GUION-SUPERLATIVO`', 'GUION-SUPERLATIVO')), ['GUION-SUPERLATIVO: no aparece en CAMBIOS.md: ahí la anota y la firma el laboratorio'])
 })
 
 test('la cita de una SAP Note nombra la del enlace, la experiencia se cita como tal, otra fuente no vale, y cada regla aparece en CAMBIOS.md', () => {

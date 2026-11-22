@@ -7,7 +7,7 @@ fija la versión exacta. Se lee con `@tu-scope/grafo-conocimiento`.
 ## Qué hace
 
 - Guarda las reglas con las que un proyecto responde «¿esto está permitido?», cada una con su fuente citada, por
-  dominio y versionadas (los 18 dominios de hoy, en «Qué hay»).
+  dominio y versionadas (los 19 dominios de hoy, en «Qué hay»).
 - Deja que cada proyecto elija los dominios que usa y fije la versión exacta, y le avisa de una versión nueva sin
   moverla.
 - Protege el pasado: solo se añade, y lo que cambia un veredicto va firmado.
@@ -66,11 +66,13 @@ const mio = seleccionaDominios(v.conocimiento!, ['mx-drones-de-reparto', 'mx-age
 | `investigacion/` | el método de investigación → regla, y el dictamen de la frontera financiera |
 | `origen/` | la migración única desde Hermes, conservada para auditoría |
 
-18 dominios: drones de reparto, agentes de seguros, logística de carga, comercio exterior, T-MEC,
+19 dominios: drones de reparto, agentes de seguros, logística de carga, comercio exterior, T-MEC,
 corporativo-mercantil, fiduciario-inmobiliario-sucesorio, ambiental, cabildeo y política,
 servicios financieros, propiedad industrial, servicios legales, deducibilidad (MX y CO), registro
-contable, cláusulas contractuales, datos personales en prospección y soporte SAP (`sap-soporte`, desde la
-0.3.0: el único que cita la experiencia documentada del experto, y su primera regla va al experto).
+contable, cláusulas contractuales, datos personales en prospección, soporte SAP (`sap-soporte`, desde la
+0.3.0: el único que cita la experiencia documentada del experto, y su primera regla va al experto) y el estilo de un
+guion documental (`mx-guion-documental`, desde la 0.4.0: no sale de una ley, sino de lo que midió el estudio documental
+sobre los bloqueantes de su crítico).
 
 ## Cómo lo consume un proyecto (y cómo se entera de una versión nueva)
 
@@ -143,12 +145,15 @@ El **gate de siembra** (`pruebas/gate.ts`, spec 004 RF-12 y RF-14) se pone rojo 
 
 La **política de citas** (`politica-cita.mjs`, en la misma suite: `pruebas/conocimiento.ts` y `pruebas/cita.ts`) se
 pone roja si un dominio migrado de Hermes no cita `publica` con el corte de Hermes, o si aparece un dominio nuevo sin
-declarar en `DOMINIOS_PROPIOS`. Declarar uno abre la suite, así que es un **CDC**. El único declarado es `sap-soporte`
-(D-SS-3, 2026-10-22): cita `interna`, corta desde el 2026-10-22, y cada regla suya sale de una SAP Note (solo el
-número y el enlace a `me.sap.com/notes/N`, con el número en la cita), de SAP Help (`help.sap.com`) o de la
-«Experiencia documentada del experto» anotada en `CAMBIOS.md`. **sapstack nunca basta por sí solo** (D-SS-2), y toda
-regla del dominio aparece en `CAMBIOS.md`, donde firma el laboratorio. La suite mira la forma de la fuente, no que
-sea buena: eso lo decide quien firma.
+declarar en `DOMINIOS_PROPIOS`. Declarar uno abre la suite, así que es un **CDC**. Hay dos declarados:
+- `sap-soporte` (D-SS-3, 2026-10-22): cita `interna`, corta desde el 2026-10-22, y cada regla suya sale de una SAP Note
+  (solo el número y el enlace a `me.sap.com/notes/N`, con el número en la cita), de SAP Help (`help.sap.com`) o de la
+  «Experiencia documentada del experto» anotada en `CAMBIOS.md`. **sapstack nunca basta por sí solo** (D-SS-2).
+- `mx-guion-documental` (0.4.0): cita `interna`, corta desde el 2026-11-20, y cada regla suya sale de la «Medición
+  documentada del estudio documental» anotada en `CAMBIOS.md`: no hay otra fuente admitida.
+
+Toda regla de un dominio propio aparece en `CAMBIOS.md`, donde firma el laboratorio. La suite mira la forma de la fuente,
+no que sea buena: eso lo decide quien firma.
 
 Los conflictos de veredicto, el vocabulario por dimensión, las referencias y las cifras sin
 verificar los caza `validaConocimiento`, en la misma suite.
