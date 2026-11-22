@@ -740,6 +740,14 @@
         "comprueba": { "comando": "node scripts/marca/genera.mjs --comprueba" },
         "banner": "ALTO: ARTEFACTO AUTOGENERADO",
         "_nota": "ALTA del 2026-11-02 (goal gradio-marca-turno25), pendiente del CDC del padron. La marca Turno 25: una fuente de tokens y sus proyecciones a CSS (shadcn + marca, claro y .dark) y a TS (Tailwind). El banner va explicito porque el CSS lo lleva en un comentario /* */, que el patron por defecto no reconoce."
+      },
+      {
+        "nombre": "contrato-oraculo",
+        "rutas": ["tools/oraculo-empresarial/src/contrato.generado.json"],
+        "fuentes": ["tools/plataforma/src/contratos/oraculo.ts", "tools/plataforma/src/contrato/generadores.ts", "tools/plataforma/src/contrato/tipos.ts"],
+        "genera": "node tools/plataforma/dist/cli.js genera-contratos --aplicar",
+        "comprueba": { "comando": "node tools/plataforma/dist/cli.js genera-contratos" },
+        "_nota": "ALTA del 2026-11-22 (CDC del padron, goal plataforma-t25): el contrato que el Oraculo lee en lugar de escribir su MCP a mano. Hasta hoy solo lo comparaba la prueba de contrato de tools/plataforma, y su banner iba en `_generado`: el registro no lo veia, ni como artefacto ni como huerfano. La comparacion necesita tools/plataforma/dist, que construye pretypecheck."
       }
     ],
     "fuera": [

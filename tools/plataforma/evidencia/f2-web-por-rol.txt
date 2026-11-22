@@ -1,0 +1,8 @@
+direccion@t-golfo / → 01-direccion-tablero.png · nav: Tablero · Tablero ejecutivo
+direccion@t-golfo /editar → 02-direccion-editar-negado.png · nav: Tablero · Tu rol no tiene tablero:editar: esta vista no es para ti.
+analista@t-golfo /editar → 03-analista-editar.png · nav: Tablero | Editar tablero · Editar el tablero «growth» con una frase
+admin_datos@t-golfo /datos → 04-admin-datos-catalogo.png · nav: Tablero | Gobierno de datos · Gobierno de datos: catálogo de métricas
+auditor@t-golfo / → 05-auditor-bitacora.png · nav: Bitácora · Bitácora del tenant
+auditor@t-golfo /tablero → 06-auditor-tablero-negado.png · nav: Bitácora · Tu rol no tiene datos:leer: esta vista no es para ti.
+admin_org@t-centro / → 07-admin-org-centro-tablero.png · nav: Tablero | Bitácora | Organización · Tablero ejecutivo
+admin_org@t-centro /admin → 08-admin-org-centro-organizacion.png · nav: Tablero | Bitácora | Organización · Organización

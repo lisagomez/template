@@ -1,0 +1,28 @@
+Agent Card: 1 firma(s) · verifica con la llave publicada: sí · alterada verifica: no · skills = contrato (21): sí · incluye plataforma.aplicar_solucion: true
+A2A sin credencial: HTTP 401
+
+── t-golfo · falla sembrada (se pierde el índice FTS) → el agente ve: t25-dat-004 · traza 729787379e92b13614314d03cee9b67d · huella 0af7d3093afe4910
+  A2A SendMessage aplicar_solucion → TASK_STATE_INPUT_REQUIRED · esperando la aprobación de una persona en la sala (mensaje msg_47cd9fc5-ddc, plan 215be3b20e7e) · propone reconstruye-indice@1 (tenants verificados antes: 3)
+  el AGENTE intenta aprobar su propio plan en la sala → HTTP 403 · solo una persona con solucion:aplicar decide en la sala
+  el agente insiste sin aprobación → TASK_STATE_INPUT_REQUIRED · sin aprobación humana para el plan 215be3b20e7e: nada se aplica
+  aprobador@t-golfo (persona) aprueba en la sala el plan 215be3b20e7e → aprobación apr_7f98333f-993
+  el agente vuelve → TASK_STATE_COMPLETED · trace_id bc2df7c730f01402a349888734b9b478 · sha256 215be3b20e7e · aprobación apr_7f98333f-993 de aprobador@t-golfo · verificada (oraculo_preguntar ✓, oraculo_sql ✓)
+  después: oraculo_preguntar → responde con cita
+
+── t-centro · falla sembrada (se pierde el índice FTS) → el agente ve: t25-dat-004 · traza 2edce3a244a937b9b63c229dc2fa3b3d · huella 0af7d3093afe4910
+  A2A SendMessage aplicar_solucion → TASK_STATE_INPUT_REQUIRED · esperando la aprobación de una persona en la sala (mensaje msg_e604a587-aa6, plan 2262b409f90d) · propone reconstruye-indice@1 (tenants verificados antes: 3)
+  el AGENTE intenta aprobar su propio plan en la sala → HTTP 403 · solo una persona con solucion:aplicar decide en la sala
+  el agente insiste sin aprobación → TASK_STATE_INPUT_REQUIRED · sin aprobación humana para el plan 2262b409f90d: nada se aplica
+  aprobador@t-centro (persona) aprueba en la sala el plan 2262b409f90d → aprobación apr_2c181347-4f5
+  el agente vuelve → TASK_STATE_COMPLETED · trace_id b28c4abf5765f80473fc0def1c83b79a · sha256 2262b409f90d · aprobación apr_2c181347-4f5 de aprobador@t-centro · verificada (oraculo_preguntar ✓, oraculo_sql ✓)
+  después: oraculo_preguntar → responde con cita
+
+── t-norte · falla sembrada (se pierde el índice FTS) → el agente ve: t25-dat-004 · traza 154546c54e96d13369ba4fd781d96e49 · huella 0af7d3093afe4910
+  A2A SendMessage aplicar_solucion → TASK_STATE_INPUT_REQUIRED · esperando la aprobación de una persona en la sala (mensaje msg_ffe84ce6-bc6, plan 269e63ea81f6) · propone reconstruye-indice@1 (tenants verificados antes: 3)
+  el AGENTE intenta aprobar su propio plan en la sala → HTTP 403 · solo una persona con solucion:aplicar decide en la sala
+  el agente insiste sin aprobación → TASK_STATE_INPUT_REQUIRED · sin aprobación humana para el plan 269e63ea81f6: nada se aplica
+  aprobador@t-norte (persona) aprueba en la sala el plan 269e63ea81f6 → aprobación apr_fd976291-647
+  el agente vuelve → TASK_STATE_COMPLETED · trace_id adce75dcd338119ddcffed0318f83e49 · sha256 269e63ea81f6 · aprobación apr_fd976291-647 de aprobador@t-norte · verificada (oraculo_preguntar ✓, oraculo_sql ✓)
+  después: oraculo_preguntar → responde con cita
+
+t-golfo pide por A2A la tarea de t-centro (0c36d9ef-6c44-4a6b-b993-0c570bb31205) → Task not found: 0c36d9ef-6c44-4a6b-b993-0c570bb31205
