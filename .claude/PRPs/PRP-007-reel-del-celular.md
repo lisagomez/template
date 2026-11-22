@@ -162,21 +162,23 @@ chequeo de `configura:deploy` y sus pruebas). Lo que ya está y lo que falta de 
   regla `borra-a-los-7-dias` (`r2 bucket lifecycle add reel-n0 borra-a-los-7-dias --expire-days 7 -J us -y`).
   Cloudflare le suma sola `Default Multipart Abort Rule`, que descarta las subidas a medias a los 7 días. Vacío
   cuesta $0.
-- [x] **Token de API**, creado por el laboratorio el 2026-11-21 en el panel: R2 → Manage API tokens → Create Account
-  API token, **Object Read & Write** solo para `reel-n0` (borrar tiene que poder). Llave, secreto y endpoint están en
-  su gestor de contraseñas, nunca en el chat ni en el repo. Probado ese día desde esta máquina con `curl --aws-sigv4`
-  (el secreto por `-K -`, fuera de la lista de procesos): sube 200, lee lo mismo 200, **borra 204**, ya no está 404;
-  `mesa-del-experto` y la lista de buckets, 403. La copia que usó la prueba se borró con `shred -u`. Falta que el
-  laboratorio confirme en el panel que hay **un solo** token para `reel-n0`: en la primera vuelta entraron valores
-  cruzados y uno de 64 caracteres no coincide con el secreto bueno. Al entrar al servidor es una credencial nueva
-  para C3: quien tome el servidor puede borrar el espejo.
+- [x] **Token de API**, rehecho por el laboratorio el 2026-11-22 en el panel: R2 → Manage API tokens → Create Account
+  API token, **Object Read & Write** solo para `reel-n0` (borrar tiene que poder). El del 2026-11-21 está revocado:
+  su llave no llegó al gestor, y Cloudflare enseña llave y secreto una sola vez, al crear el token. Queda **uno
+  solo**. Llave, secreto y endpoint están en el gestor de contraseñas del laboratorio, nunca en el chat ni en el repo.
+  Probado el 2026-11-22 desde esta máquina con los valores copiados **del gestor**, así que la prueba cubre también lo
+  guardado: `curl --aws-sigv4`, el secreto por `-K -` (fuera de la lista de procesos); lista 200, sube 200, lee lo
+  mismo 200, **borra 204**, ya no está 404; `mesa-del-experto` y la lista de buckets, 403. La copia que usó la prueba
+  se borró con `shred -u`. Al entrar al servidor es una credencial nueva para C3: quien tome el servidor puede borrar
+  el espejo.
   **El endpoint lleva `.us.`** (`https://<cuenta>.us.r2.cloudflarestorage.com`): la pantalla del token enseña el
   general de la cuenta, y con ese R2 responde 403 AccessDenied aunque las llaves estén bien. Al construir,
-  `configura:deploy` tiene que exigir `.us.` además de https.
+  `configura:deploy` tiene que exigir `.us.` además de https, y que la llave mida 32 caracteres y el secreto 64: el
+  2026-11-21 entraron valores cruzados y R2 respondió 400 InvalidArgument, sin decir cuál sobraba.
 - [ ] **Llave `age`**, la genera el laboratorio fuera del servidor: la pública va al servidor; la privada, a su gestor
   de contraseñas y a una copia impresa fuera de la oficina, nunca al servidor ni a Cloudflare.
 - [x] **Control negativo al revés que N2**, a mano y una vez: con el token, borrar lo recién subido tiene que funcionar.
-  Hecho el 2026-11-21 (204, arriba). Se repite si el token cambia.
+  Hecho el 2026-11-21 y repetido el 2026-11-22 con el token nuevo (204, arriba). Se repite si el token cambia.
 - [ ] **Restauración probada desde el espejo**: cierra el paso 3 de los «Próximos pasos» del contrato y es la parte del
   almacén que le falta a GATE 3.
 
