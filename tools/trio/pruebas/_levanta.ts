@@ -1,10 +1,10 @@
 /** Levanta los tres procesos de juguete, sobre el laboratorio del paquete. */
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { levantaLaboratorio, type Laboratorio } from '../dist/a2a/index.js';
+import { temporal } from './_ayuda.ts';
 
 const SERVICIOS = fileURLToPath(new URL('./_servicios/', import.meta.url));
 const script = (n: string) => join(SERVICIOS, `${n}.ts`);
@@ -16,7 +16,7 @@ export const lanza = (nombre: string, env: Record<string, string>): ChildProcess
 export type Trio = Laboratorio & { readonly raiz: string; readonly env: Record<string, string> };
 
 export async function levantaTrio(extra: Record<string, string> = {}): Promise<Trio> {
-  const raiz = mkdtempSync(join(tmpdir(), 'trio-3p-'));
+  const raiz = temporal('trio-3p-');
   mkdirSync(join(raiz, 'volumen'));
   mkdirSync(join(raiz, 'reglas'));
   writeFileSync(join(raiz, 'reglas', 'demo.json'), JSON.stringify(REGLAS_DEMO));

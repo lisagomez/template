@@ -63,11 +63,11 @@ test('el porcentaje se compara por su valor, no por cómo se escribe', async () 
 });
 
 test('SABOTAJE un encargo repetido reusa el expediente reciente de uno igual; otro encargo o uno viejo, no', async () => {
-  const { mkdtemp, mkdir, writeFile, utimes } = await import('node:fs/promises');
-  const { tmpdir } = await import('node:os');
+  const { mkdir, writeFile, utimes } = await import('node:fs/promises');
+  const { temporal } = await import('./_temporal.ts');
   const { join } = await import('node:path');
   const { expedienteReusable } = await import('../dist/node/index.js');
-  const base = await mkdtemp(join(tmpdir(), 'doc-reuso-'));
+  const base = temporal('doc-reuso-');
   const e = { tema: 'LEGO', idioma: 'es' as const, minutos: 10, angulo: 'crisis', topeUsd: 2 };
   const pon = async (id: string, encargo: object, diasAtras: number) => {
     await mkdir(join(base, 'tareas'), { recursive: true });

@@ -1,13 +1,13 @@
 /** El guion en dos tiempos, con un modelo falso: qué se le pide y qué se conserva al corregir. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CALIBRACION_DE_LARGO, corrigeSoloLoSenalado, EsperaPersona, escribeGuion, personaEnCarpeta, frasesQueSeQuitan, pide, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, palabrasPorCapitulo, PODA_FINAL_MAXIMA, type Contexto } from '../dist/node/index.js';
 import { hechosEnTension, porcentajeIncoherente, verificaExpediente, type Encargo, type Expediente, type Gasto, type Pendiente } from '../dist/index.js';
 import { expediente, guion } from './_datos.ts';
+import { temporal } from './_temporal.ts';
 
 /** El mensaje del usuario llega como texto o como bloques (prefijo cacheado + lo propio). */
 const textoDe = (c: unknown): string => (typeof c === 'string' ? c : (c as Array<{ text?: string }>).map((b) => b.text ?? '').join('\n\n'));
@@ -39,7 +39,7 @@ async function contexto(esqueleto: unknown = { ...ESQUELETO, capitulos: [{ id: '
   const m = { clase: 'guion-de-video', modelo: 'm', precio: { entrada: 1, salida: 1 } };
   const gastos: Gasto[] = [];
   const ctx: Contexto = {
-    llm: { llave: 'k', cache: await mkdtemp(join(tmpdir(), 'doc-guion-')), topeUsd: 5, gastos, fetch: falso },
+    llm: { llave: 'k', cache: temporal('doc-guion-'), topeUsd: 5, gastos, fetch: falso },
     modelos: { investigacion: m, guion: m, critica: m, escaleta: m, revisionImagen: m, supervisor: m, imagen: m },
     prompts: PROMPTS, log: () => {},
   };
@@ -331,7 +331,7 @@ test('SABOTAJE el primer capítulo escribe la caché solo; los demás empiezan d
 test('SABOTAJE lo que se lee y se escribe en la caché del proveedor queda en el gasto', async () => {
   const gastos: Gasto[] = [];
   const falso = (async () => new Response(JSON.stringify({ usage: { cost: 0.001, prompt_tokens: 1000, completion_tokens: 10, prompt_tokens_details: { cached_tokens: 900, cache_write_tokens: 0 } }, choices: [{ message: { content: '{}' } }] }))) as typeof fetch;
-  await pide({ llave: 'k', cache: await mkdtemp(join(tmpdir(), 'doc-cache-')), topeUsd: 5, gastos, fetch: falso }, { clase: 'guion-de-video', modelo: 'anthropic/x', precio: { entrada: 1, salida: 1 }, sistema: 's', usuario: 'u', prefijo: 'p', maxTokens: 10 });
+  await pide({ llave: 'k', cache: temporal('doc-cache-'), topeUsd: 5, gastos, fetch: falso }, { clase: 'guion-de-video', modelo: 'anthropic/x', precio: { entrada: 1, salida: 1 }, sistema: 's', usuario: 'u', prefijo: 'p', maxTokens: 10 });
   assert.equal(gastos[0]!.cacheLeidos, 900);
   assert.equal(gastos[0]!.cacheEscritos, 0);
 });
@@ -455,7 +455,7 @@ test('SABOTAJE solo se aplica lo pendiente; sin respuesta se espera; dos vueltas
 
 test('SABOTAJE la persona en disco: sin respuesta espera; con la de ESTOS pendientes, sus ediciones; con otra, espera', async () => {
   const { writeFile } = await import('node:fs/promises');
-  const carpeta = await mkdtemp(join(tmpdir(), 'doc-persona-'));
+  const carpeta = temporal('doc-persona-');
   const pend = [{ donde: 'f025', texto: 'Fue el peor año.', detalle: 'superlativo', hechos: ['h1'] }];
   const hook = personaEnCarpeta(carpeta);
   await assert.rejects(hook(pend, 1), (e: unknown) => e instanceof EsperaPersona && e.vuelta === 1);
