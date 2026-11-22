@@ -1,5 +1,5 @@
 {
-  "_generado": "ALTO: archivo GENERADO por tools/plataforma (node tools/plataforma/dist/cli.js genera-contratos --aplicar). No se edita a mano: la prueba de contrato lo compara con su fuente zod.",
+  "_ALTO": "ALTO: ARTEFACTO AUTOGENERADO por tools/plataforma (node tools/plataforma/dist/cli.js genera-contratos --aplicar). No se edita a mano: `verifica:generados` y la prueba de contrato lo comparan con su fuente zod.",
   "producto": "oraculo",
   "version": "1.6.0",
   "huella": "sha256:f5914226f5aa9a39e6e63460f4af91afca090d6b97a8b57e3ee398ccb904ef4d",

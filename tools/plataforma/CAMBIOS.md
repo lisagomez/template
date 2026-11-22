@@ -1,5 +1,10 @@
 # Cambios de la plataforma
 
+## 0.4.3 — 2026-11-22 (CDC del padrón: el contrato generado entra al registro `generados`)
+- El archivo de contrato generado lleva su banner en `_ALTO`, la clave del registro `generados` de `.claude/gates.json`
+  (D-SS-9), y no en `_generado`: con la clave propia, `verifica:generados` no lo veía ni como artefacto ni como
+  huérfano. El `tools/list` y la huella del contrato no cambian (la huella no incluye el banner).
+
 ## 0.4.2 — 2026-11-21 (al repetir los simulacros de §9 para el cierre)
 - `mueveTenant` ya no borra NUNCA el destino: su primer paso era `rmSync(destino)`, así que con origen = destino
   (repetir el simulacro con el tenant ya movido) borraba el tenant antes de copiarlo. Ahora, si el destino existe, no se

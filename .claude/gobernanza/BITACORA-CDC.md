@@ -7162,3 +7162,56 @@ cambia entre periodos; la trayectoria lleva errores por herramienta; y **dos apr
   - regresión ☑ (capa A: `npm run regresion` 199/199; capa B: decisión del laboratorio);
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-22
+
+### 2026-11-22 — el contrato generado del Oráculo entra al registro `generados` del padrón con el banner estándar, en lugar de un gate nuevo — radio: padrón de gates (`.claude/gates.json`: un artefacto nuevo en `generados`; ningún gate nuevo, quitado ni apagado) y el archivo que genera `tools/plataforma` (la clave de su banner), rama `plataforma/t25`; sin modelo, prompt, skill, ruteo ni cambio en la superficie del Oráculo
+
+- **Cambio**:
+  1. `.claude/gates.json`, `generados.artefactos`: `contrato-oraculo`, con ruta
+     `tools/oraculo-empresarial/src/contrato.generado.json` y fuentes `tools/plataforma/src/contratos/oraculo.ts`,
+     `src/contrato/generadores.ts` y `src/contrato/tipos.ts`. Se genera con
+     `node tools/plataforma/dist/cli.js genera-contratos --aplicar`, y se comprueba con el mismo comando en seco, que
+     sale con 1 si el archivo difiere de su fuente.
+  2. `tools/plataforma/src/contrato/generadores.ts`: el banner pasa de `_generado` a `_ALTO`, con la marca «ALTO:
+     ARTEFACTO AUTOGENERADO» que busca el registro. Al regenerar el contrato solo cambia esa línea: el `tools/list` y la
+     huella (`sha256:f5914226f5aa…`) no se mueven.
+  3. `tools/plataforma` pasa de 0.4.2 a 0.4.3 (`package.json`, `VERSION_PLATAFORMA`, README y `CAMBIOS.md`). El Oráculo
+     sigue en 1.6.0, porque su superficie no cambia.
+- **Por qué**: el borrador 3 de `plataforma-t25-propuestas/cdc-propuestas.md` pedía un gate nuevo, `verifica:contratos`.
+  Al prepararlo vi que el padrón ya tiene ese mecanismo (D-SS-9, `verifica:generados`) y que el contrato estaba fuera
+  de él. Solo lo comparaba la prueba de contrato de la plataforma, y como su banner iba en `_generado`, el registro no
+  lo veía ni como artefacto ni como huérfano. Lo medí antes del cambio: `verifica:generados` no mencionaba el archivo
+  ni una vez, y su comprobación «ningún archivo con banner queda fuera del registro» salía en verde. Un gate aparte
+  repetiría lo que el registro ya hace.
+- **Evidencia** (medida el 2026-11-22):
+  - `verifica:generados` pasa de 69 a 73 comprobaciones y de 16 a 17 artefactos, en verde. Las cuatro del artefacto
+    nuevo miran sus rutas, sus fuentes, su banner y que coincida con su fuente.
+  - Contrapruebas, cada una deshecha después y comprobada por sha256:
+    - una descripción editada a mano en el archivo generado da rojo en «coincide con su fuente»;
+    - el banner devuelto a `_generado` da rojo en «lleva el banner»;
+    - el archivo con el banner estándar pero sin registrar da rojo en «ningún archivo con banner queda fuera del
+      registro»;
+    - sin `tools/plataforma/dist`, el comando no arranca y da rojo en «el generador falla».
+  - Lo demás, en verde:
+    - `verifica:gates` (la proyección del CI no cambia) y `verify:gobernanza` 175/175;
+    - el typecheck y el lint de la raíz;
+    - las suites de la plataforma (36/36) y del Oráculo (27/27, más 1 omitida);
+    - la capa A, `npm run regresion`, 199/199;
+    - `npm run validate` sobre el commit, que se pega en la conversación de la firma.
+- **Lo que cuesta o queda abierto**:
+  - Unos 130 ms más en cada `validate` (la comprobación, medida tres veces). No gasta tokens, porque nada de esto se
+    carga en una sesión.
+  - La comprobación necesita `tools/plataforma/dist`, que construye `pretypecheck`. Si se corre `verifica:generados`
+    sola sin construir antes, da rojo y lo dice.
+  - Quedan dos guardas sobre el mismo archivo, a propósito: la del padrón, que es la que se ve en el registro, y la
+    prueba de contrato de la plataforma, que además compara el `tools/list` del servidor corriendo.
+  - Los releases del laboratorio ya publicados llevan el banner viejo y no se rehacen, porque son inmutables.
+- **Lo que esta entrada NO aprueba**:
+  - los otros cinco borradores (2, 4, 5, 6 y 7);
+  - un gate `verifica:contratos`;
+  - registrar un MCP en ningún `.mcp.json`.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - regresión ☑ (capa A: `npm run regresion` 199/199; capa B: decisión del laboratorio. Este cambio no toca skills,
+    prompts ni nada que se cargue en una sesión);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-22

@@ -134,6 +134,12 @@
     restauraron del mismo respaldo, tomado segundos antes, y la corrida siguiente lo comprobó (huellas ✓, doradas 6/6).
     → el guion mide antes de borrar y restaura en un `finally`. Con datos reales esto exigiría el procedimiento de C6.
 
+25. **Al preparar el CDC 3 (después del cierre)**: el borrador pedía un gate nuevo `verifica:contratos` sin saber que el
+    padrón ya tiene un registro de generados (`verifica:generados`, D-SS-9). El contrato del Oráculo estaba fuera de ese
+    registro, y su banner iba en una clave propia (`_generado`), así que ni siquiera la comprobación de huérfanos lo
+    veía. → banner `_ALTO` y artefacto `contrato-oraculo` en `generados`, con cuatro contrapruebas en rojo; el
+    laboratorio lo firmó el 2026-11-22 (plataforma 0.4.3). Escribí el borrador sin mirar qué mecanismo existía ya.
+
 La lección que generaliza: **un sabotaje solo prueba el camino que alguien imaginó**. Mis 29 sabotajes pasaban y el
 revisor entró por dos puertas que nadie había sembrado. Por eso el revisor fresco va DESPUÉS de la suite, no en su lugar.
 

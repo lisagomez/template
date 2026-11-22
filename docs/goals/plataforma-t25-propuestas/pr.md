@@ -1,6 +1,6 @@
 ## Qué trae
 
-`tools/plataforma` (0.4.2): la plataforma de producción de Turno 25 recorrida de punta a punta en el laboratorio, con
+`tools/plataforma` (0.4.3): la plataforma de producción de Turno 25 recorrida de punta a punta en el laboratorio, con
 Estudio + Oráculo y cinco tenants sintéticos. Todo en `127.0.0.1`; nada publicado ni expuesto.
 
 - **Contrato único**: un zod por producto → `tools/list`, `--help` y Agent Card. El Oráculo 1.6.0 lee su contrato
@@ -21,9 +21,9 @@ estar mal). Sabotajes: 43/43 en rojo. Revisor fresco: «sin bloqueantes y sin me
 
 ## Lo que decide el laboratorio
 
-`docs/goals/plataforma-t25-propuestas/`: seis CDC, C3 por superficie, dos AISIA, la entrada del decision tree y la
-primera regla candidata del grafo, sin firmar. El CDC del contrato del Oráculo lo firmó el laboratorio el 2026-11-22 y
-va en `BITACORA-CDC.md`.
+`docs/goals/plataforma-t25-propuestas/`: cinco CDC, C3 por superficie, dos AISIA, la entrada del decision tree y la
+primera regla candidata del grafo, sin firmar. Dos CDC los firmó el laboratorio el 2026-11-22 y van en
+`BITACORA-CDC.md`: el contrato del Oráculo, y el registro de su contrato generado en `generados` del padrón.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

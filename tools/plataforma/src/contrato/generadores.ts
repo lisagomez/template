@@ -78,7 +78,8 @@ export const sinPrefijo = (h: string) => h.replace(/^sha256:/, '')
 /** El archivo que el producto lee en lugar de escribir sus superficies a mano. Lleva banner y huella. */
 export function aArchivoGenerado(c: Contrato): Record<string, unknown> {
   return {
-    _generado: 'ALTO: archivo GENERADO por tools/plataforma (node tools/plataforma/dist/cli.js genera-contratos --aplicar). No se edita a mano: la prueba de contrato lo compara con su fuente zod.',
+    // El banner del registro `generados` de `.claude/gates.json` (D-SS-9): con otra clave, `verifica:generados` no lo veía.
+    _ALTO: 'ALTO: ARTEFACTO AUTOGENERADO por tools/plataforma (node tools/plataforma/dist/cli.js genera-contratos --aplicar). No se edita a mano: `verifica:generados` y la prueba de contrato lo comparan con su fuente zod.',
     producto: c.producto,
     version: c.version,
     // Con prefijo `sha256:`: es un ancla pública, y la auditoría de secretos trata 64 hex sueltos como un token.

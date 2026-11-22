@@ -9,19 +9,21 @@ Lo firmó el laboratorio el 2026-11-22 (capa A basta): la entrada está en `.cla
 («2026-11-21 — el Oráculo 1.6.0 anuncia sus herramientas desde el contrato único de la plataforma»). Su borrador ya no
 vive aquí.
 
-## 2. `tools/plataforma` entra al `validate` — radio: el `validate` (por `prueba:tools`, sin tocar `gates.json`)
+## 2. `tools/plataforma` entra al `validate` — propuesta: cerrarlo SIN entrada (no es CDC)
 
-- **Cambio**: una herramienta nueva con script `prueba`; `prueba:tools` la descubre sola. Suites: contrato, control,
-  release, sync, núcleo (L9). Las que necesitan dbt o Docker NO están en `prueba` (tardan minutos): son evidencia
-  aparte en `tools/plataforma/evidencia/`.
-- **Riesgo**: `pruebas/release.ts` llama a `ssh-keygen` y escribe llaves en un temporal (`_entorno.ts`), nunca en el
-  home. Si una máquina del CI no tiene `ssh-keygen`, esa suite da rojo y lo dice.
+- **Lo que hay**: `prueba:tools` corre `tools/*/pruebas/*.ts` por patrón, así que la plataforma entró sola, como cada
+  herramienta nueva: el `validate` de `0c66d409` corrió sus 36 pruebas. No toca `gates.json` ni nada de la lista de C1
+  en `AGENTS.md` (modelo, skill, prompt, plantilla, `settings.json`, `model`, `.mcp.json`, padrón, imagen).
+- **Lo que cuesta**: 18 s por `validate` (medido dos veces con `taskset -c 0-3`), frente al tope de 1 800 s de
+  `prueba:tools`. `pruebas/release.ts` necesita `ssh-keygen`; si falta, esa suite da rojo y lo dice.
+- **Decide el laboratorio**: cerrarlo así, o pedir la entrada igual.
 
-## 3. Gate nuevo `verifica:contratos` — radio: `gates.json` (CDC por definición)
+## 3. El contrato generado en el registro `generados` — FIRMADO (reescrito)
 
-- **Propuesta**: `node tools/plataforma/dist/cli.js genera-contratos` (sin `--aplicar`) en el perfil `validate`: falla
-  si un archivo de contrato generado no coincide con su fuente zod. Hoy lo cubre `pruebas/contrato.ts`; un gate propio
-  lo haría visible en `npm run gates`. No se aplicó: tocar `gates.json` es un CDC.
+El borrador pedía un gate nuevo `verifica:contratos`. El padrón ya tiene ese mecanismo (`verifica:generados`, D-SS-9) y
+el contrato estaba fuera, con un banner que el registro no veía. Reescrito así, lo firmó el laboratorio el 2026-11-22
+(capa A basta): la entrada está en `.claude/gobernanza/BITACORA-CDC.md` («2026-11-22 — el contrato generado del Oráculo
+entra al registro `generados` del padrón…»).
 
 ## 4. Cloudflare como borde elástico — radio: el golden path (Supabase) y el flujo de datos (C4)
 
