@@ -3,19 +3,11 @@
 Cada una con su radio, lo demostrado y lo que falta. Ninguna se aplica a `gates.json`, `AGENTS.md`, `.claude/rules/`,
 skills, `routing-modelos.json`, `settings.json` ni `.mcp.json`: este goal no los tocó.
 
-## 1. El Oráculo 1.6.0 lee su contrato generado — radio: la superficie MCP y la ayuda del CLI del Oráculo
+## 1. El Oráculo 1.6.0 lee su contrato generado — FIRMADO
 
-- **Cambio**: `tools/oraculo-empresarial/src/mcp.ts` deja de escribir sus ocho herramientas a mano y lee
-  `src/contrato.generado.json`, generado de `tools/plataforma/src/contratos/oraculo.ts` (zod). La ayuda del CLI trae el
-  bloque `contrato` con la huella, y suma `proponer` y `confirmar`, que existían sin anunciarse.
-- **Cambio de conducta visible**: cada herramienta anuncia `title` y `annotations` (`readOnlyHint`, `destructiveHint`);
-  `oraculo_confirmar_freno` y `oraculo_sincronizar_cloudflare` son destructivas; las entradas son estrictas
-  (`additionalProperties: false`). Un cliente que mandaba campos de más ve ahora el esquema exacto. Por eso es menor
-  (1.5.0 → 1.6.0) y no parche.
-- **Demostrado**: `pruebas/contrato.ts` 7/7 (el `tools/list` que CORRE el Oráculo = el contrato; contraprueba con una
-  descripción editada a mano: rojo). Suite del Oráculo 27/27 + 1 omitida, igual que antes.
-- **Falta**: la regresión de skills (`npm run regresion`) la corre el `validate`; la capa B (casos-trampa) la corre el
-  laboratorio en frío.
+Lo firmó el laboratorio el 2026-11-22 (capa A basta): la entrada está en `.claude/gobernanza/BITACORA-CDC.md`
+(«2026-11-21 — el Oráculo 1.6.0 anuncia sus herramientas desde el contrato único de la plataforma»). Su borrador ya no
+vive aquí.
 
 ## 2. `tools/plataforma` entra al `validate` — radio: el `validate` (por `prueba:tools`, sin tocar `gates.json`)
 

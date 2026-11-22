@@ -1,4 +1,4 @@
-# Plataforma t25 — propuestas para el laboratorio (NADA de esto está firmado)
+# Plataforma t25 — propuestas para el laboratorio (nada de lo que queda aquí está firmado)
 
 Borradores que el goal `plataforma-t25` deja listos para decidir. Ninguno entra a un registro de gobernanza: las
 entradas se pegan en `BITACORA-CDC.md`, `REGISTRO-RIESGO.md` o una AISIA solo cuando el laboratorio las firma, y en
@@ -6,7 +6,7 @@ ese momento se borra el borrador (aprendizaje del 2026-09-20: una entrada con «
 
 | Archivo | Qué decide el laboratorio |
 |---|---|
-| `cdc-propuestas.md` | Siete cambios con su radio: el contrato del Oráculo, la plataforma en el `validate`, un gate nuevo, Cloudflare en el golden path, la llave real de releases, publicar el MCP remoto y el A2A, el runtime y los modelos dentro del release |
+| `cdc-propuestas.md` | Seis cambios con su radio (el séptimo, el contrato del Oráculo, se firmó el 2026-11-22 y está en `BITACORA-CDC.md`): la plataforma en el `validate`, un gate nuevo, Cloudflare en el golden path, la llave real de releases, publicar el MCP remoto y el A2A, el runtime y los modelos dentro del release |
 | `c3-modelo-amenazas.md` | El modelo de amenazas de cada superficie nueva (MCP remoto, A2A, web, IdP, sync y registro, puerta, borde) |
 | `aisia-modo-cloudflare.md` | La AISIA del modo `cloudflare` del Oráculo y del borde (Time Travel de 30 días, residencia, credencial de cuenta) |
 | `aisia-plataforma-agentes.md` | La AISIA de lo que deciden los agentes de la plataforma sobre terceros (`agente_tablero`, `aplicar_solucion`) |

@@ -107,8 +107,8 @@
     había buscado: la descripción del campo `pregunta` perdió un ejemplo al pasar al esquema zod, y el generador marcaba
     `openWorldHint: false` en todas las herramientas, también en la que sale a Cloudflare. → texto restaurado y marca
     `mundoAbierto` en el contrato (también en `agente_tablero`, que llama a un modelo); commit `72294a11`, con su
-    `validate`. La entrada del CDC (`plataforma-t25-propuestas/cdc-oraculo-contrato.md`) está SIN FIRMAR: la firma es
-    del laboratorio.
+    `validate`. La entrada del CDC la firmó el laboratorio el 2026-11-22 (capa A basta) y está en `BITACORA-CDC.md`;
+    su borrador se borró de `plataforma-t25-propuestas/`.
 
 20. **La segunda y la tercera comprobación del revisor** (pedidas porque di por cerrados sus 4 menores sin que él lo
     viera): cerró M1 (a), M2, M3, M4, N9 y N11, y **reabrió M1 (b)**: un cuerpo `null` (JSON válido) en `/sala/decide`
