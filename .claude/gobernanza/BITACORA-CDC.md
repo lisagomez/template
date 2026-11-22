@@ -7161,3 +7161,40 @@ cambia entre periodos; la trayectoria lleva errores por herramienta; y **dos apr
   - regresión ☑ (capa A: `npm run regresion`; capa B: decisión del laboratorio);
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-21
+
+### 2026-11-22 — `limpia:tmp`: un gate nuevo, `prueba:limpia-tmp`, en el perfil `validate` — radio: el padrón de gates (`.claude/gates.json`, una entrada nueva) y su proyección al CI (`.github/workflows/gates.yml`: de 38 a 39 gates y el tope del job de 263 a 265 min), rama `scripts/limpia-tmp`; sin modelo, prompt, skill ni routing
+
+- **Qué cambia**:
+  - Gate nuevo `prueba:limpia-tmp`, solo en el perfil `validate` (no en `predeploy`): `node --test
+    scripts/prueba-limpia-tmp.mjs`, 3 pruebas, medio segundo, tope de 120 s. Guarda que `npm run limpia:tmp -- --borra`
+    borre solo las carpetas sueltas de `mkdtemp` y deje lo que un proceso vivo nombra (cwd o entorno), lo tocado hace
+    poco, lo que no tiene esa forma, lo protegido y el destino de un symlink. Trabaja sobre una base de juguete propia:
+    nunca toca el `/tmp` real.
+  - El CI se regenera con `npm run proyecta:gates -- --ci github`: 39 gates y 265 min de tope. Nada más cambia en el
+    workflow.
+  - Llega con el script que vigila (`scripts/limpia-tmp.mjs` y `scripts/lib/limpia-tmp.mjs`), que por sí solo no es
+    CDC: es una herramienta de la máquina de desarrollo, se lanza a mano y por defecto es un simulacro.
+- **Por qué**: en esta máquina `/tmp` es tmpfs y vive en la RAM. El 2026-11-21 los restos de pruebas lo llenaron al
+  96 %, la memoria disponible bajó a 0 y se cayó un validate. El 2026-11-22 ya había 21 946 carpetas sueltas (3,2 GB):
+  `landing-` (15 227), `trio-`, `doc-guion-`, `plano-*`, `t25-*`, `calendario-cli-*` y `banco-*`. Sin gate, la prueba
+  del script queda huérfana y `verifica:gates` la rechaza («ningún archivo de pruebas queda huérfano»). Un script que
+  borra en `/tmp` es justo lo que no puede quedarse sin testigo.
+- **Evidencia**: la prueba pasa 3/3. Contraprueba: sin la protección de los procesos vivos caen 2 de 3. Corrido de
+  verdad el 2026-11-22, primero el simulacro y luego `--borra`: 21 946 carpetas y 3 204 MB; `/tmp` bajó del 48 % al 8 % y
+  la RAM disponible subió 2,2 GB, con un validate corriendo al lado que terminó en verde. `verifica:gates` 12/12 con la
+  entrada nueva; capa A 199/199. `npm run validate` completo en el worktree tras el commit, antes del PR.
+- **Lo que cuesta o queda abierto**:
+  - Medio segundo por validate y 2 min más de tope en el CI.
+  - El script barre, pero no arregla la causa: las pruebas siguen sin borrar lo suyo. Arreglar cada `after` que deja
+    restos va en otros PR, y el de `banco-*` es de la rama `prod_video_a2a`.
+  - No corre solo: se lanza con `npm run limpia:tmp`. Engancharlo al validate, a un cron o a un hook sería otro CDC.
+  - Los procesos de otros usuarios no se ven en `/proc`. Una carpeta tuya que solo usa un proceso ajeno no queda
+    protegida por esa regla; sí por la de los 120 min.
+  - La capa B (casos-trampa) no la corre este agente.
+- **Lo que esta entrada NO aprueba**: borrar en `/tmp` sin que nadie lo lance (validate, cron o hook); meter el gate en
+  `predeploy`; cambiar las pruebas que dejan restos.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - regresión ☑ (capa A: `npm run regresion`; capa B: decisión del laboratorio);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-22

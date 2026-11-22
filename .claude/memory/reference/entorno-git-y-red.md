@@ -160,7 +160,12 @@ contenedor que describía la nota anterior. Se mide el día que haga falta, no a
   restos de `tools/banco-video` (rama `prod_video_a2a`): su prueba e2e crea `banco-e2e-*` (~380 MB) y el `after` de
   `pruebas/banco.ts:46` cierra procesos pero no borra `raiz`; también quedan `banco-tope-*`, `banco-video-*` y
   `banco-real-*`. Llenaban `/tmp` al 96 %. Borrar solo las que no están abiertas (`lsof +D` por carpeta) devolvió 9 GB.
-  **Antes de culpar al validate por la memoria:** `df -h /tmp` y `du -xsh /tmp/*`.
+  Un día después ya había **21 946** carpetas sueltas (3,2 GB) y no eran solo de esa rama: `landing-*` (15 227),
+  `trio-*`, `doc-guion-*`, `plano-*`, `t25-*`, `calendario-cli-*`... muchas pruebas de main crean con `mkdtemp` y no
+  borran. **Se limpia con `npm run limpia:tmp`** (simulacro; `-- --borra` borra): reconoce la forma de `mkdtemp` y
+  deja lo que un proceso nombra (cwd, archivos abiertos, entorno) o se tocó hace menos de 120 min. `du` sobre
+  `/tmp/*` con 20 000 entradas no termina en 2 min; el script tarda 1,5 s.
+  **Antes de culpar al validate por la memoria:** `df -h /tmp` y `npm run limpia:tmp`.
 
 ## Entorno local WSL/Docker
 
