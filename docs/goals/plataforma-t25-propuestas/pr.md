@@ -21,9 +21,11 @@ estar mal). Sabotajes: 43/43 en rojo. Revisor fresco: «sin bloqueantes y sin me
 
 ## Lo que decide el laboratorio
 
-`docs/goals/plataforma-t25-propuestas/`: cinco CDC, C3 por superficie, dos AISIA, la entrada del decision tree y la
-primera regla candidata del grafo, sin firmar. Dos CDC los firmó el laboratorio el 2026-11-22 y van en
-`BITACORA-CDC.md`: el contrato del Oráculo, y el registro de su contrato generado en `generados` del padrón.
+`docs/goals/plataforma-t25-propuestas/`: C3 por superficie, dos AISIA, la entrada del decision tree y la primera regla
+candidata del grafo, sin firmar. De los siete CDC, el laboratorio firmó dos el 2026-11-22 (van en `BITACORA-CDC.md`:
+el contrato del Oráculo, y el registro de su contrato generado en `generados` del padrón), cerró uno sin entrada (la
+plataforma en el `validate`, que no es CDC) y aplazó cuatro con su condición escrita (Cloudflare en el golden path,
+la llave real de releases, publicar el MCP remoto y el A2A, y la guarda del runtime y los modelos en el release).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

@@ -6,7 +6,7 @@ ese momento se borra el borrador (aprendizaje del 2026-09-20: una entrada con «
 
 | Archivo | Qué decide el laboratorio |
 |---|---|
-| `cdc-propuestas.md` | Cinco cambios con su radio (dos ya firmados el 2026-11-22 y en `BITACORA-CDC.md`: el contrato del Oráculo y, reescrito, su registro en `generados`): la plataforma en el `validate` (propuesta: no es CDC), Cloudflare en el golden path, la llave real de releases, publicar el MCP remoto y el A2A, el runtime y los modelos dentro del release |
+| `cdc-propuestas.md` | Cinco cambios con su radio (dos ya firmados el 2026-11-22 y en `BITACORA-CDC.md`: el contrato del Oráculo y, reescrito, su registro en `generados`): la plataforma en el `validate` (cerrado sin entrada: no es CDC), Cloudflare en el golden path, la llave real de releases, publicar el MCP remoto y el A2A, el runtime y los modelos dentro del release |
 | `c3-modelo-amenazas.md` | El modelo de amenazas de cada superficie nueva (MCP remoto, A2A, web, IdP, sync y registro, puerta, borde) |
 | `aisia-modo-cloudflare.md` | La AISIA del modo `cloudflare` del Oráculo y del borde (Time Travel de 30 días, residencia, credencial de cuenta) |
 | `aisia-plataforma-agentes.md` | La AISIA de lo que deciden los agentes de la plataforma sobre terceros (`agente_tablero`, `aplicar_solucion`) |
