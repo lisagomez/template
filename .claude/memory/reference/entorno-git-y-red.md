@@ -165,6 +165,10 @@ contenedor que describía la nota anterior. Se mide el día que haga falta, no a
   borran. **Se limpia con `npm run limpia:tmp`** (simulacro; `-- --borra` borra): reconoce la forma de `mkdtemp` y
   deja lo que un proceso nombra (cwd, archivos abiertos, entorno) o se tocó hace menos de 120 min. `du` sobre
   `/tmp/*` con 20 000 entradas no termina en 2 min; el script tarda 1,5 s.
+  Desde el 2026-11-22 las cinco suites que más dejaban (`landing-nicho`, `plano-video`, `trio`, `documental`,
+  `calendario`) borran lo suyo en el `exit` del proceso: un validate pasó de 852 entradas (50 MB) a 17, que son las
+  cachés de Node y 1 o 2 carpetas de otras herramientas. **Para medir esto, `TMPDIR` propio por validate**: la primera
+  medición contra `/tmp` dio el doble porque la sesión de `plataforma-t25` corría su validate al mismo tiempo.
   **Antes de culpar al validate por la memoria:** `df -h /tmp` y `npm run limpia:tmp`.
 
 ## Entorno local WSL/Docker

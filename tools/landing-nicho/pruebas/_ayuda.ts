@@ -1,5 +1,5 @@
 /** Lo que comparten las suites: un paquete real, un Supervisor real y un medidor de mentiras con forma buena. */
-import { cpSync, mkdtempSync, mkdirSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { LibroDeGasto, cargaReglas, creaMedidor, creaSupervisor, type Veredicto } from '../../trio/dist/index.js';
@@ -12,7 +12,11 @@ import type { Quien } from '../servicios/quien.ts';
 
 export const REPO = resolve(import.meta.dirname, '../../..');
 export const REGLAS = resolve(import.meta.dirname, '../reglas');
-export const temporal = () => mkdtempSync(join(tmpdir(), 'landing-'));
+const creadas: string[] = [];
+// `node --test` corre cada archivo en su propio proceso: al salir se borra lo que creó ese archivo, pase o falle.
+// Sin esto, cada validate dejaba ~1 280 carpetas `landing-` (38 MB) en /tmp, que en la máquina del laboratorio vive en la RAM.
+process.on('exit', () => { for (const d of creadas) rmSync(d, { recursive: true, force: true }); });
+export const temporal = () => { const d = mkdtempSync(join(tmpdir(), 'landing-')); creadas.push(d); return d; };
 export const inquilinos = cargaInquilinos({ repo: REPO });
 
 const gastoLibre = () => creaMedidor(new LibroDeGasto(join(temporal(), 'gasto.jsonl')), { porTareaUsd: 9, porInquilinoUsd: 9, totalUsd: 9, ventana: { ms: 1000, usd: 9 }, supuestoSinDatoUsd: 0 }, { inquilino: 'x', taskId: 'x', intento: 1 }, Date.now);

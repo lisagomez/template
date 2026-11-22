@@ -1,10 +1,13 @@
 /** Lo que comparten las pruebas del video: un material sintético y carpetas temporales. */
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Material } from '../dist/index.js';
 
-export const temporal = (prefijo = 'plano-video-') => mkdtempSync(join(tmpdir(), prefijo));
+const creadas: string[] = [];
+// `node --test` corre cada archivo en su propio proceso: al salir se borra lo que creó ese archivo, pase o falle.
+process.on('exit', () => { for (const d of creadas) rmSync(d, { recursive: true, force: true }); });
+export const temporal = (prefijo = 'plano-video-') => { const d = mkdtempSync(join(tmpdir(), prefijo)); creadas.push(d); return d; };
 
 export const HUELLA_FOTO = `sha256:${'a'.repeat(64)}`;
 /** Bytes que no son una fuente ni una foto de verdad: el compilador no los abre, solo los copia. */

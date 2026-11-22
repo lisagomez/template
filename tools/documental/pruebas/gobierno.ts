@@ -1,11 +1,11 @@
 /** Gobierno: tope de gasto fail-closed, aprobación solo humana por huella, credenciales y licencias. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { AprobacionNoHumana, TopeExcedido, decide, estadoDeGasto, exigeMargen, reglasDelSupervisor, vigente, type Gasto } from '../dist/index.js';
 import { creaAlmacen, huella, pide } from '../dist/node/index.js';
+import { temporal } from './_temporal.ts';
 
 const gasto = (costoUsd: number | null, estimadoUsd = 0.5): Gasto => ({ clase: 'x', modelo: 'm', costoUsd, estimadoUsd, cuando: '' });
 
@@ -19,7 +19,7 @@ test('SABOTAJE tope de gasto: la llamada que lo pasaría no se hace (y lo descon
 });
 
 test('SABOTAJE el cliente de modelos no llama si el tope no alcanza, y la caché no vuelve a cobrar', async () => {
-  const cache = await mkdtemp(join(tmpdir(), 'doc-llm-'));
+  const cache = temporal('doc-llm-');
   let llamadas = 0;
   const falso = (async () => { llamadas++; return new Response(JSON.stringify({ usage: { cost: 0.01, prompt_tokens: 10, completion_tokens: 5 }, choices: [{ message: { content: '{"ok":true}' } }] })); }) as typeof fetch;
   const gastos: Gasto[] = [gasto(4.99)];
@@ -46,7 +46,7 @@ test('SABOTAJE una credencial de agente o de servicio no aprueba; la huella exac
 });
 
 test('almacén: credenciales por huella, revocación, y una aprobación que cae si cambia un byte del paquete', async () => {
-  const base = await mkdtemp(join(tmpdir(), 'doc-alm-'));
+  const base = temporal('doc-alm-');
   const a = creaAlmacen(base);
   const agente = await a.creaCredencial('hermes', 'agente');
   const persona = await a.creaCredencial('laboratorio', 'persona');

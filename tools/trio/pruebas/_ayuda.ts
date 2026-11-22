@@ -1,5 +1,5 @@
 /** Lo que comparten las suites: un departamento de juguete y un trío en proceso. */
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -7,7 +7,10 @@ import {
   type Chequeo, type Departamento, type Motor, type OpcionesOrquestador, type PuertoEjecutor, type PuertoSupervisor, type Topes,
 } from '../dist/index.js';
 
-export const temporal = () => mkdtempSync(join(tmpdir(), 'trio-'));
+const creadas: string[] = [];
+// `node --test` corre cada archivo en su propio proceso: al salir se borra lo que creó ese archivo, pase o falle.
+process.on('exit', () => { for (const d of creadas) rmSync(d, { recursive: true, force: true }); });
+export const temporal = (prefijo = 'trio-') => { const d = mkdtempSync(join(tmpdir(), prefijo)); creadas.push(d); return d; };
 
 export const TOPES: Topes = { porTareaUsd: 1, porInquilinoUsd: 2, totalUsd: 3, ventana: { ms: 3_600_000, usd: 2.5 }, supuestoSinDatoUsd: 0.05 };
 
