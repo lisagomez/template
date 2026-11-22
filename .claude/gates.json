@@ -353,6 +353,16 @@
       "timeout_s": 300
     },
     {
+      "nombre": "prueba:limpia-tmp",
+      "runner": "comando",
+      "comando": "npm run prueba:limpia-tmp",
+      "guarda": "que `limpia:tmp` borre solo las carpetas sueltas de `mkdtemp`: lo que un proceso vivo nombra (cwd o entorno), lo tocado hace poco, lo que no tiene esa forma, lo protegido y el destino de un symlink se quedan. Sobre una base de juguete propia: nunca toca el `/tmp` real",
+      "evidencia": "salida de `node --test`: pruebas pasadas y falladas",
+      "perfiles": ["validate"],
+      "activo": true,
+      "timeout_s": 120
+    },
+    {
       "nombre": "prueba:tools",
       "runner": "comando",
       "comando": "npm run prueba:tools",
