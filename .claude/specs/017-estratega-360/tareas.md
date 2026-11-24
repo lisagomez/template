@@ -62,24 +62,30 @@
 - [x] **TAR-21 · Enmienda de la spec aprobada** por el laboratorio el 2026-11-24 (RF-44 a RF-69, RNF-8 a RNF-10), con
   sus dos dudas resueltas.
 - [x] **TAR-22 · Plan y tareas de la enmienda aprobados** por el laboratorio el 2026-11-24.
-- [ ] **TAR-23 · Golden de la tabla del 2026-11-23**: partes en banda por escenario con la propuesta de cada caso
-  (Ceiba 10/9/9, taller 5/3/3, red dental 3/6/2), como prueba y antes de tocar el motor.
-- [ ] **TAR-24 · Choques y tramos por mes en el motor** (RF-45 a RF-47): esquema con topes, `hasta` de la parte y el
-  multiplicador `cac`. Un escenario sin choques da lo mismo que hoy (TAR-23 y RNF-5), y RNF-1 sigue en pie.
-- [ ] **TAR-25 · Evaluación en todos los escenarios y las dos pérdidas** (RF-44, RF-48, RF-49), con RNF-8 medido en
+- [x] **TAR-23 · Golden de la tabla del 2026-11-23**: partes en banda por escenario con la propuesta de cada caso
+  (Ceiba 10/9/9, taller 5/3/3, red dental 3/6/2), como prueba y antes de tocar el motor. Hecho el 2026-11-24 en
+  `pruebas/escenarios.ts`, commiteado antes del primer cambio al motor.
+- [x] **TAR-24 · Choques y tramos por mes en el motor** (RF-45 a RF-47): esquema con topes, `hasta` de la parte y el
+  multiplicador `cac`. Un escenario sin choques da lo mismo que hoy (TAR-23 y RNF-5), y RNF-1 sigue en pie. Hecho: cinco
+  tipos, invariantes del motor sobre cada uno y sobre todos juntos, y el efecto de cada uno medido el mes en que entra.
+- [x] **TAR-25 · Evaluación en todos los escenarios y las dos pérdidas** (RF-44, RF-48, RF-49), con RNF-8 medido en
   Ceiba.
-- [ ] **TAR-26 · Elección** (RF-50 a RF-58): pesos, tope, sin tope, dominancia, sin recomendación, empates, pesos
+- [x] **TAR-26 · Elección** (RF-50 a RF-58): pesos, tope, sin tope, dominancia, sin recomendación, empates, pesos
   normalizados, peso cero y el registro con cita, probados sobre tablas sembradas.
-- [ ] **TAR-27 · Cadena** (RF-59 a RF-67): lo que gana cada eslabón en otra parte, piso y techo, cadena no viable,
+- [x] **TAR-27 · Cadena** (RF-59 a RF-67): lo que gana cada eslabón en otra parte, piso y techo, cadena no viable,
   marca bajo el piso, su levantamiento y el piso desconocido. Con contraprueba sembrada: una opción bajo el piso de un
   eslabón fuera de la mesa nunca sale recomendada.
-- [ ] **TAR-28 · Búsqueda en todos los escenarios** (RF-68, RF-69), con el presupuesto en corridas fijado midiendo
+- [x] **TAR-28 · Búsqueda en todos los escenarios** (RF-68, RF-69), con el presupuesto en corridas fijado midiendo
   Ceiba; RNF-9, y RNF-10 con un corte forzado dos veces.
-- [ ] **TAR-29 · Choque plantado en el taller**: el estudio de interiorismo que origina los proyectos residenciales se
+- [x] **TAR-29 · Choque plantado en el taller**: el estudio de interiorismo que origina los proyectos residenciales se
   va en 2027-05, ocho meses después del corte. La opción recomendada no es la que solo mira el base, y la estrategia
-  dice por qué; contraprueba sin el choque.
+  dice por qué; contraprueba sin el choque. Hecho: con pesos 40/20/20/20 la recomendada pasa a «la que mejor aguanta el
+  peor escenario» (0.442 contra 0.462) y sin el choque vuelve a la de hoy. El margen es delgado, y la razón no es que la
+  otra aguante mejor la salida del estudio (ahí pierde 0.709 contra 0.639): la salida le quita a la de hoy su ventaja en
+  ese escenario. La explicación lo dice así.
 - [ ] **TAR-30 · Referencias de mercado de lo que gana un eslabón en otra parte**, por giro y tipo de eslabón: el
-  esquema del catálogo las admite; los números con su fuente, y la firma de la versión nueva, son del laboratorio.
-- [ ] **TAR-31 · Vista de escenarios** en la página del laboratorio (opciones, dos pérdidas, peor escenario y marcas),
-  probada con Playwright.
+  esquema del catálogo las admite; los números con su fuente, y la firma de la versión nueva, son del laboratorio. El
+  esquema ya las admite (2026-11-24) y solo se usan con el catálogo firmado; faltan los números y la firma.
+- [x] **TAR-31 · Vista de escenarios** en la página del laboratorio (opciones, dos pérdidas, peor escenario y marcas),
+  probada con Playwright. Hecho: se calcula en el navegador (un worker); `scripts/estratega-360/capturas.mjs --solo-escenarios`.
 - [ ] **TAR-32 · Validate completo** en el worktree, después del commit, y PR.

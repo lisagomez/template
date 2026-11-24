@@ -77,6 +77,21 @@
    "churn": 1,
    "precio": 1.04,
    "conv": 1.1
+  },
+  "sin-estudio": {
+   "crec": 1,
+   "churn": 1,
+   "precio": 1,
+   "conv": 1,
+   "choques": [
+    {
+     "id": "se-va-nogal",
+     "tipo": "sale-aliado",
+     "mes": "2027-05",
+     "parte": "A1",
+     "motivo": "Falla plantada del laboratorio (spec 017, TAR-29): el estudio de interiorismo que origina los proyectos residenciales deja de referirlos ocho meses después del corte."
+    }
+   ]
   }
  },
  "fases": [
@@ -350,7 +365,11 @@
    "horasMes": 16,
    "tarifa": 70000,
    "red": 600000,
-   "arriesgaCapital": true
+   "arriesgaCapital": true,
+   "alternativa": {
+    "mensual": 10000,
+    "fuente": "Dato del caso ficticio: lo que el estudio cobraría al mes por referir y diseñar para otro taller."
+   }
   },
   {
    "id": "AT1",
@@ -361,7 +380,11 @@
    "horasMes": 24,
    "tarifa": 60000,
    "arriesgaCapital": false,
-   "fee": 12000
+   "fee": 12000,
+   "alternativa": {
+    "mensual": 8000,
+    "fuente": "Dato del caso ficticio: la iguala mensual de otro despacho contable por una SAS de este tamaño."
+   }
   }
  ],
  "planVida": [
