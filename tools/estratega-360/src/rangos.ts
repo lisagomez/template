@@ -69,6 +69,8 @@ export const catalogoRangosEsquema = z.strictObject({
   })),
 })
 export type CatalogoRangos = z.infer<typeof catalogoRangosEsquema>
+/** Lo que se escribe en `laboratorio/rangos.json`: lo que tiene valor por defecto puede faltar. */
+export type CatalogoRangosEntrada = z.input<typeof catalogoRangosEsquema>
 
 /** Lo que un caso estrecha: el rango que pacta y por qué. */
 export const rangoCasoEsquema = z.strictObject({ min: z.number(), max: z.number(), motivo: z.string().min(1).max(400) })

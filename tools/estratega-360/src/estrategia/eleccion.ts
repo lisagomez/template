@@ -100,11 +100,11 @@ export function elige(tabla: readonly OpcionEvaluada[], preferencias: Preferenci
   return { opciones: vista, escenarios, cuentan, pesos, topeCaja: tope, recomendada: recomendada?.id ?? null, porque }
 }
 
-/** Huella FNV-1a de 64 bits del registro (sin dependencias: el núcleo solo llega a zod). */
+/** Huella del registro: dos FNV-1a de 32 bits con semillas distintas (sin BigInt ni dependencias: el núcleo solo llega a zod). */
 function huella(x: Omit<Registro, 'huella'>): string {
-  let h = 0xcbf29ce484222325n
-  for (const ch of JSON.stringify([x.tipo, x.opcion, x.eslabon, x.cita, x.autor, x.fecha])) { h ^= BigInt(ch.codePointAt(0)!); h = (h * 0x100000001b3n) & 0xffffffffffffffffn }
-  return h.toString(16).padStart(16, '0')
+  const texto = JSON.stringify([x.tipo, x.opcion, x.eslabon, x.cita, x.autor, x.fecha])
+  const fnv = (semilla: number) => { let h = semilla >>> 0; for (let i = 0; i < texto.length; i++) h = Math.imul(h ^ texto.charCodeAt(i), 16777619) >>> 0; return h.toString(16).padStart(8, '0') }
+  return fnv(0x811c9dc5) + fnv(0x01000193)
 }
 
 const firmaEsquema = z.strictObject({ cita: z.string().trim().min(1, 'sin cita textual no hay registro'), autor: z.string().trim().min(1), fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) })
