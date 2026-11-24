@@ -100,14 +100,120 @@ El piso ya no es `tools/soporte-sap` (7,2 + 1,4 de construir `tools/` = 8,6 min)
 | l05 Siembras del freno | `npm run revisa:binarios` · `-- --calibra 300` | 7/7 (301 KiB fuera = rojo; dentro = verde; otro contenido = rojo; 5×210 KiB = rojo; 4×200 = verde; intermedia = rojo; `en_arbol` = verde); 19 → 10 de 300 PR en rojo |
 | l06 Siembras de selección | `node scripts/ci/plan.mjs --prueba` · `npm run verifica:gates` | trio → trio, plano-video, landing-nicho, plano-mcp; sin dueño → todo; globales → todo; cada una ROJA sin su regla (`dist`, `sinDueno`, `globales`, `literales`) |
 | l07 Sello invalidable | ídem | cambia con una entrada, el comando, la versión de Node o un archivo que falta; de punta a punta: 2.ª corrida «sellados: 2, pasaron: 0» |
-| l08 Shards = serie | `corre-shard.mjs 1..4` ×3 contra `prueba:tools` en serie | ver §6 |
+| l08 Shards = serie | `corre-shard.mjs 1..4` ×3 contra `prueba:tools` en serie | 29/29 suites, mismo resultado y mismo número de pruebas en las 3 corridas (§6) |
 | l09 Ninguna regla deja de disparar | `npm run regresion`, `mide:contexto`, simulacro | capa A 199/199 antes y después; 12 134 → 11 726; mismas 180 entradas y 170 firmas con la bitácora rotada |
-| l10 Mismo veredicto | `node scripts/ci/equivalencia.mjs` | ver §6 |
+| l10 Mismo veredicto | `node scripts/ci/equivalencia.mjs` | mismo veredicto en los 39 gates de la referencia en cada rama; los 2 nuevos pasan (§6) |
 | l11 Firmable | `node scripts/gobernanza/simulacro-paquete.mjs` | 3 propuestas × 3 casos como se espera; bitácora: 0 sin firma; ningún ☐ fuera de «Gate aplicado» |
 
 ## 6. Equivalencia y `validate` tras el commit
 
-<!-- EQUIVALENCIA -->
+Referencia: `validate --sigue` sobre `origin/main` (`d199b790`), 39/39. Cada rama, `taskset -c 0-3 node scripts/corre-gates.mjs
+validate --sigue` **después de su commit**, en su worktree con `npm ci`. Comparación: `node scripts/ci/equivalencia.mjs`.
+
+| Rama | Commit validado | Resultado |
+|---|---|---|
+| `optimiza/repo` | `35a12d5a` | Gate validate en VERDE: 39/39 |
+| `optimiza/higiene` | `b453ff61` | Gate validate en VERDE: 39/39 |
+| `optimiza/binarios` | `7a938362` | Gate validate en VERDE: 41/41 |
+| `optimiza/ci` | `bfa5c013` | Gate validate en VERDE: 41/41 |
+| `optimiza/capturas` | `aac59d69` | Gate validate en VERDE: 41/41 |
+| `optimiza/contexto` | la punta (este commit) | se corre tras este commit; su salida va en la conversación del goal |
+
+Dos rojos en el camino, los dos ya resueltos y los dos vistos por el gate: `audita:secretos` en el primer `validate` de
+`higiene`, de `capturas` y de `binarios` (§8.1), y `tools/conocimiento` 2/40 en `contexto` (`06f098b9`):
+`vigila-versiones.mjs` importaba `lib/bitacora.mjs` y se copia suelto a los consumidores; arreglado en `4c8bb853`.
+
+| Gate | antes | repo | higiene | binarios | ci | capturas |
+|---|---|---|---|---|---|---|
+| typecheck | pasó | pasó | pasó | pasó | pasó | pasó |
+| lint | pasó | pasó | pasó | pasó | pasó | pasó |
+| build | pasó | pasó | pasó | pasó | pasó | pasó |
+| verify:gobernanza | pasó | pasó | pasó | pasó | pasó | pasó |
+| verifica:gates | pasó | pasó | pasó | pasó | pasó | pasó |
+| verifica:generados | pasó | pasó | pasó | pasó | pasó | pasó |
+| verifica:specs | pasó | pasó | pasó | pasó | pasó | pasó |
+| revisa:readmes | pasó | pasó | pasó | pasó | pasó | pasó |
+| revisa:memoria | pasó | pasó | pasó | pasó | pasó | pasó |
+| revisa:interfaz | pasó | pasó | pasó | pasó | pasó | pasó |
+| revisa:voz | pasó | pasó | pasó | pasó | pasó | pasó |
+| regresion | pasó | pasó | pasó | pasó | pasó | pasó |
+| audita:secretos | pasó | pasó | pasó | pasó | pasó | pasó |
+| mide:contexto | pasó | pasó | pasó | pasó | pasó | pasó |
+| verifica:routing | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:contabilidad | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:laboratorio | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:laboratorio-pymes | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:laboratorio-sgi | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:historial | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:ajustes | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:etiquetas | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:migraciones | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:trayectorias | pasó | pasó | pasó | pasó | pasó | pasó |
+| verifica:trayectorias | pasó | pasó | pasó | pasó | pasó | pasó |
+| verifica:inventario | pasó | pasó | pasó | pasó | pasó | pasó |
+| verifica:marca-blanca | pasó | pasó | pasó | pasó | pasó | pasó |
+| verifica:productos | pasó | pasó | pasó | pasó | pasó | pasó |
+| verifica:enchufes | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:inventario | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:limpia-tmp | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:tools | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:imprenta | pasó | pasó | pasó | pasó | pasó | pasó |
+| audita:imprenta | pasó | pasó | pasó | pasó | pasó | pasó |
+| audita:fugas | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:a2a | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:actualiza-a2a | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:analista | pasó | pasó | pasó | pasó | pasó | pasó |
+| prueba:buzon | pasó | pasó | pasó | pasó | pasó | pasó |
+| verifica:evidencia (nuevo) | — | — | — | pasó | pasó | pasó |
+| revisa:binarios (nuevo) | — | — | — | pasó | pasó | pasó |
+| **resumen** | 39 ✓ · 0 ✗ · 12 inactivos · exit 0 | 39 ✓ · 0 ✗ · 12 inactivos · exit 0 | 39 ✓ · 0 ✗ · 12 inactivos · exit 0 | 41 ✓ · 0 ✗ · 12 inactivos · exit 0 | 41 ✓ · 0 ✗ · 12 inactivos · exit 0 | 41 ✓ · 0 ✗ · 12 inactivos · exit 0 |
+
+repo: mismo veredicto en los 39 gates de la referencia; nuevos: ninguno
+
+higiene: mismo veredicto en los 39 gates de la referencia; nuevos: ninguno
+
+binarios: mismo veredicto en los 39 gates de la referencia; nuevos: verifica:evidencia pasó, revisa:binarios pasó
+
+ci: mismo veredicto en los 39 gates de la referencia; nuevos: verifica:evidencia pasó, revisa:binarios pasó
+
+capturas: mismo veredicto en los 39 gates de la referencia; nuevos: verifica:evidencia pasó, revisa:binarios pasó
+
+**Shards = serie (lazo l08)**: la serie es `prueba:tools` dentro del `validate` de `ci`; los shards, `corre-shard.mjs 1..4`
+con el reparto LPT del plan, tres veces sobre el mismo commit (`bfa5c013`), 12/12 trabajos con exit 0.
+
+| Suite | serie (validate de ci) | shards, corrida 1 | shards, corrida 2 | shards, corrida 3 |
+|---|---|---|---|---|
+| agora | pasó · 135 pruebas | pasó · 135 pruebas | pasó · 135 pruebas | pasó · 135 pruebas |
+| asesor-ventas | pasó · 14 pruebas | pasó · 14 pruebas | pasó · 14 pruebas | pasó · 14 pruebas |
+| banco-motores | pasó · 12 pruebas | pasó · 12 pruebas | pasó · 12 pruebas | pasó · 12 pruebas |
+| bucle-voz | pasó · 95 pruebas | pasó · 95 pruebas | pasó · 95 pruebas | pasó · 95 pruebas |
+| calendario | pasó · 79 pruebas | pasó · 79 pruebas | pasó · 79 pruebas | pasó · 79 pruebas |
+| capa | pasó · 36 pruebas | pasó · 36 pruebas | pasó · 36 pruebas | pasó · 36 pruebas |
+| clinica-dental | pasó · 93 pruebas | pasó · 93 pruebas | pasó · 93 pruebas | pasó · 93 pruebas |
+| conocimiento | pasó · 40 pruebas | pasó · 40 pruebas | pasó · 40 pruebas | pasó · 40 pruebas |
+| crecimiento-demostrado | pasó · 53 pruebas | pasó · 53 pruebas | pasó · 53 pruebas | pasó · 53 pruebas |
+| dictado | pasó · 169 pruebas | pasó · 169 pruebas | pasó · 169 pruebas | pasó · 169 pruebas |
+| documental | pasó · 68 pruebas | pasó · 68 pruebas | pasó · 68 pruebas | pasó · 68 pruebas |
+| estratega-360 | pasó · 37 pruebas | pasó · 37 pruebas | pasó · 37 pruebas | pasó · 37 pruebas |
+| estudio-dashboards | pasó · 45 pruebas | pasó · 45 pruebas | pasó · 45 pruebas | pasó · 45 pruebas |
+| etiquetas-gs1 | pasó · 144 pruebas | pasó · 144 pruebas | pasó · 144 pruebas | pasó · 144 pruebas |
+| extractor-documental | pasó · 785 pruebas | pasó · 785 pruebas | pasó · 785 pruebas | pasó · 785 pruebas |
+| grafo-conocimiento | pasó · 69 pruebas | pasó · 69 pruebas | pasó · 69 pruebas | pasó · 69 pruebas |
+| landing-nicho | pasó · 314 pruebas | pasó · 314 pruebas | pasó · 314 pruebas | pasó · 314 pruebas |
+| oraculo-empresarial | pasó · 27 pruebas | pasó · 27 pruebas | pasó · 27 pruebas | pasó · 27 pruebas |
+| plano-mcp | pasó · 6 pruebas | pasó · 6 pruebas | pasó · 6 pruebas | pasó · 6 pruebas |
+| plano-video | pasó · 49 pruebas | pasó · 49 pruebas | pasó · 49 pruebas | pasó · 49 pruebas |
+| plataforma | pasó · 36 pruebas | pasó · 36 pruebas | pasó · 36 pruebas | pasó · 36 pruebas |
+| pymes-marketing | pasó · 50 pruebas | pasó · 50 pruebas | pasó · 50 pruebas | pasó · 50 pruebas |
+| reel | pasó · 19 pruebas | pasó · 19 pruebas | pasó · 19 pruebas | pasó · 19 pruebas |
+| sala-a2a | pasó · 20 pruebas | pasó · 20 pruebas | pasó · 20 pruebas | pasó · 20 pruebas |
+| sistema-integrado | pasó · 26 pruebas | pasó · 26 pruebas | pasó · 26 pruebas | pasó · 26 pruebas |
+| soporte-sap | pasó · 464 pruebas | pasó · 464 pruebas | pasó · 464 pruebas | pasó · 464 pruebas |
+| trio | pasó · 142 pruebas | pasó · 142 pruebas | pasó · 142 pruebas | pasó · 142 pruebas |
+| ventas-whatsapp | pasó · 96 pruebas | pasó · 96 pruebas | pasó · 96 pruebas | pasó · 96 pruebas |
+| voz | pasó · 98 pruebas | pasó · 98 pruebas | pasó · 98 pruebas | pasó · 98 pruebas |
+
+29/29 suites con el mismo resultado y el mismo número de pruebas en serie y en 3 corrida(s) de shards
 
 ## 7. Paquete de firma
 
