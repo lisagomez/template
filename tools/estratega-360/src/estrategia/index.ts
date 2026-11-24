@@ -6,3 +6,4 @@ export { VALORIZA, type Modalidad, type Nicho, type Relojes } from './diagnostic
 export type { Estructura, Alerta, Flujo, Beneficiario } from './estructura.js'
 export { reglasDeConocimiento } from './reglas.js'
 export { tablaEscenarios, enEscenario, peorEscenario, distanciaBanda, type EnEscenario, type OpcionCandidata, type OpcionEvaluada } from './escenarios.js'
+export { elige, registraEleccion, aceptaMarca, preferenciasEsquema, type Eleccion, type OpcionDecidida, type Preferencias, type Marca, type Registro } from './eleccion.js'
