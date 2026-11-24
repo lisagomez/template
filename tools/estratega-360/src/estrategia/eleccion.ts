@@ -36,7 +36,7 @@ const EPS = 1e-9
 const pctTxt = (x: number) => `${(x * 100).toFixed(0)} %`
 
 /** Pesos normalizados, o null si no los hay. Pesos parciales o todos en cero no se adivinan: es un error. */
-function normaliza(escenarios: readonly string[], pesos: Record<string, number> | undefined): Record<string, number> | null {
+export function normaliza(escenarios: readonly string[], pesos: Record<string, number> | undefined): Record<string, number> | null {
   if (!pesos) return null
   const ajenos = Object.keys(pesos).filter((e) => !escenarios.includes(e))
   if (ajenos.length) throw new Error(`pesos de escenarios que el caso no tiene: ${ajenos.join(', ')}`)

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { lecturaPartes, simula, validaCaso, type Ajustes, type Caso, type Simulacion } from '../dist/index.js'
-import { busca, peorEscenario, tablaEscenarios } from '../dist/estrategia/index.js'
+import { busca, estrategiaEnEscenarios, peorEscenario, tablaEscenarios } from '../dist/estrategia/index.js'
 import { caso, DIR_CASOS, rangosDelLaboratorio } from './_casos.ts'
 import { invariantes } from './_invariantes.ts'
 
@@ -148,4 +148,45 @@ test('RNF-8: probar cuatro opciones en todos los escenarios de Ceiba tarda menos
   console.log(`  Ceiba: ${opciones.length} opciones × ${Object.keys(c.escenarios).length} escenarios en ${s.toFixed(2)} s de CPU del hilo`)
   assert.equal(t.length, 4)
   assert.ok(s < 10, `${s.toFixed(2)} s`)
+})
+
+// ── TAR-28: la búsqueda en todos los escenarios ─────────────────────────────────────────────────────────────────
+
+test('TAR-28: con un solo escenario la búsqueda es la de siempre; en varios no sale de los rangos', () => {
+  const c = caso('taller-cocinas')
+  const hoy = busca(c, rangos)
+  assert.equal(hoy.cortada, false); assert.ok(hoy.corridas > 0)
+  const esc = Object.keys(c.escenarios)
+  for (const pesos of [null, { base: 0.5, conservador: 0.3, agresivo: 0.2 }]) {
+    const r = busca(c, rangos, 8, { escenarios: esc, pesos })
+    for (const p of r.pasos) assert.ok(p.a >= p.palanca.min - 1e-9 && p.a <= p.palanca.max + 1e-9, `RF-68: ${p.palanca.id} = ${p.a} fuera de [${p.palanca.min}, ${p.palanca.max}]`)
+    assert.ok(r.final.score <= r.inicial.score, 'la búsqueda no empeora su objetivo')
+  }
+})
+
+test('RNF-10 y RF-69: un corte por presupuesto cae en el mismo lugar dos veces, y la estrategia lo dice', () => {
+  const c = caso('taller-cocinas')
+  const esc = Object.keys(c.escenarios)
+  const a = busca(c, rangos, 8, { escenarios: esc, pesos: null, presupuesto: 60 }), b = busca(c, rangos, 8, { escenarios: esc, pesos: null, presupuesto: 60 })
+  assert.equal(a.cortada, true); assert.ok(a.corridas <= 60)
+  assert.deepEqual(a.final.ajustes, b.final.ajustes); assert.equal(a.corridas, b.corridas)
+  const completa = busca(c, rangos, 8, { escenarios: esc, pesos: null })
+  assert.equal(completa.cortada, false); assert.deepEqual(busca(c, rangos, 8, { escenarios: esc, pesos: null }).final.ajustes, completa.final.ajustes)
+  const e = estrategiaEnEscenarios(c, rangos, {}, { presupuesto: 60 })
+  assert.equal(e.busqueda.cortada, true)
+  assert.match(e.avisos.join(' '), /se cortó al llegar a 60 corridas del motor: entrega la mejor opción que encontró y no terminó/)
+})
+
+test('RNF-9 y RF-67 con Ceiba: la estrategia en todos los escenarios cabe en 60 s; sin lo que ganan sus aliados en otra parte, no recomienda', () => {
+  const c = caso('ceiba')
+  const cpu0 = cpuHilo()
+  const e = estrategiaEnEscenarios(c, rangos, { pesos: { base: 0.5, conservador: 0.3, agresivo: 0.2 } })
+  const s = cpuHilo() - cpu0
+  console.log(`  Ceiba: ${e.busqueda.corridas} corridas de búsqueda, ${s.toFixed(1)} s de CPU del hilo en total; ${e.eleccion.opciones.length} opciones a la vista`)
+  assert.ok(s < 60, `${s.toFixed(1)} s`)
+  assert.equal(e.busqueda.cortada, false)
+  assert.ok(e.eleccion.opciones.length >= 2 && e.eleccion.opciones.length <= 3)
+  assert.equal(e.eleccion.recomendada, null, 'seis aliados sin alternativa declarada: su piso es desconocido')
+  assert.match(e.eleccion.porque, /Ninguna opción se puede recomendar/)
+  assert.ok(e.cadena.every((x) => x.piso === 'desconocido'))
 })
