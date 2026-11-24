@@ -116,7 +116,7 @@ choques tiene que dar exactamente lo mismo que hoy.
   de sala-a2a. Mientras no exista la memoria del inquilino (TAR-17), el registro vive en la página del laboratorio y
   levantar una marca pasa por gate humano.
 
-### Lo que la construcción ajustó (2026-11-24, por confirmar con el laboratorio)
+### Lo que la construcción ajustó (confirmado por el laboratorio el 2026-11-24)
 
 - **La pérdida de caja se mide con la caja neta de deuda puente** (caja − deuda del libro principal al final). La
   revolvente sostiene la caja mínima y lo que falta lo absorbe la deuda: con la caja sola, opciones distintas se veían

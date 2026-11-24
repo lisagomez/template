@@ -13,7 +13,10 @@
 >
 > **Enmienda del 2026-11-24, escenarios y elección (RF-44 a RF-69, RNF-8 a RNF-10): aprobada por el laboratorio
 > el mismo día.** Sale de la entrevista de ese día (seis preguntas, la del daño primero); las dos dudas que dejó las
-> resolvió el laboratorio al aprobarla. Lo que ya estaba aprobado no cambia. Falta enmendar el plan y las tareas.
+> resolvió el laboratorio al aprobarla. Lo que ya estaba aprobado no cambia. El plan y las tareas se aprobaron ese día,
+> y la fase 7 que los construye entró a `main` (#354 y #356). El laboratorio confirmó ese mismo día las cuatro lecturas
+> de la construcción: la caja y el techo netos de deuda puente, la salida de un eslabón y los pesos a medias (glosario y
+> casos límite), y el cálculo de la vista en el navegador (plan).
 
 ## Contexto y objetivo
 
@@ -42,9 +45,12 @@ Los términos de la enmienda:
 - **Choque**: un evento con mes de inicio y tamaño dentro de un escenario. Por ejemplo, que el revendedor se vaya en el mes 8.
 - **Pérdida de equilibrio** de una opción en un escenario: cuánto quedan las partes fuera de la banda de equilibrio.
 - **Pérdida de caja** de una opción en un escenario: cuánta caja del libro principal al final del horizonte deja de
-  tener el negocio frente a la mejor opción de ese escenario.
+  tener el negocio frente a la mejor opción de ese escenario. Se mide neta de deuda puente (caja − deuda): la línea
+  revolvente sostiene la caja mínima, y lo que falta lo absorbe la deuda.
 - **Piso** de un eslabón: el margen mínimo con el que gana igual o más que en otra parte, en el peor escenario con peso.
 - **Techo** de un eslabón: el margen máximo que deja al negocio con su caja mínima pactada, en el peor escenario con peso.
+  Como la revolvente siempre sostiene esa caja, se lee en la deuda puente: el margen más alto con el que la deuda máxima no
+  crece más de un 25 %, la misma tolerancia de RF-39.
 - **En la mesa**: las partes que negocian y firman. Los aliados, proveedores, especialistas y franquiciatarios que no
   participan, y los eslabones futuros, no están en la mesa.
 
@@ -267,6 +273,9 @@ Los términos de la enmienda:
 - Un caso con un solo escenario: no hay elección entre escenarios; la estrategia es la del base y lo dice.
 - Sin pesos, todo escenario cuenta como escenario con peso, para los pisos (RF-65) y para el tope de caja (RF-51).
 - Pesos que no suman uno: se normalizan y se muestran normalizados.
+- Pesos a medias (un escenario sin peso): no se adivinan; ni la elección ni la búsqueda corren, y se dice cuál falta.
+- Se va un eslabón que no es aliado vertical: el motor no sabe qué se pierde con su salida, así que ese choque se
+  plantea como «pide más margen»; la salida modela al aliado vertical, que deja de originar su parte de los clientes.
 - Un escenario con peso cero: se muestra, pero no cuenta para la recomendación ni para los pisos.
 - Un choque que saca a un eslabón en el mes 8: sus términos dejan de correr desde ese mes y la cadena se evalúa sin él.
 - Un eslabón futuro que entra después del horizonte: no entra al cálculo y se dice.

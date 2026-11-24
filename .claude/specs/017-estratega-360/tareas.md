@@ -88,4 +88,6 @@
   esquema ya las admite (2026-11-24) y solo se usan con el catálogo firmado; faltan los números y la firma.
 - [x] **TAR-31 · Vista de escenarios** en la página del laboratorio (opciones, dos pérdidas, peor escenario y marcas),
   probada con Playwright. Hecho: se calcula en el navegador (un worker); `scripts/estratega-360/capturas.mjs --solo-escenarios`.
-- [ ] **TAR-32 · Validate completo** en el worktree, después del commit, y PR.
+- [x] **TAR-32 · Validate completo** en el worktree, después del commit, y PR: #354 (spec, plan y tareas) y #356 (la fase
+  7), los dos con el validate en verde (39 de 39 gates activos) y mergeados el 2026-11-24 a pedido del laboratorio. El CI
+  de GitHub no corrió: la cuenta tenía la facturación detenida.
