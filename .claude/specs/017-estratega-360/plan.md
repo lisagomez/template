@@ -7,6 +7,9 @@
 > Diagnóstico de forma: **GRAFO** (`docs/goals/estratega-360-grafo.json`): los tres casos se calibran en paralelo
 > sobre el mismo núcleo y convergen en el estratega y la capa semántica, y un revisor contable aparte re-deriva los
 > golden. El plan por fases salió de `grafo2plan.py`.
+>
+> **Enmienda del 2026-11-24, escenarios y elección (RF-44 a RF-69, RNF-8 a RNF-10): aprobada** por el laboratorio el mismo día (TAR-22).
+> Las filas y secciones marcadas «enmienda» se suman al plan aprobado; lo aprobado no cambia.
 
 ## Módulos y requisitos que cubren
 
@@ -21,6 +24,15 @@
 | Capa semántica (dbt + MetricFlow sobre DuckDB) | `tools/estratega-360/semantica/` | RF-20, RF-21, RF-30, RF-31, RNF-2, RNF-3 |
 | Pantallas del laboratorio | `src/features/estratega-360/`, `src/app/(main)/laboratorio-estratega-360/` | RF-1 a RF-4, RF-10, RF-20 a RF-22, RF-27 |
 | Capa: enchufe, composición y manifiesto | `src/features/estratega-360/enchufe.json`, `productos/composiciones/estratega-360.json`, `productos/estratega-360.json` | RF-23, RF-24, RF-27 |
+| Enmienda · choques y términos por mes | `src/caso.ts` (choques dentro de cada escenario, `hasta` de la parte, `alternativa`), `src/motor/mundo.ts` (tramos por mes) y los módulos del motor que hoy eligen entre antes y después del corte | RF-45 a RF-47 |
+| Enmienda · evaluación en todos los escenarios y las dos pérdidas | `src/estrategia/escenarios.ts` (nuevo) | RF-44, RF-48, RF-49 |
+| Enmienda · elección: pesos, tope, dominancia, opciones y registro con cita | `src/estrategia/eleccion.ts` (nuevo) | RF-50 a RF-58 |
+| Enmienda · cadena: eslabones futuros, lo que ganarían en otra parte, piso, techo y marca | `src/estrategia/cadena.ts` (nuevo), `src/rangos.ts` (referencias de mercado por giro) | RF-59 a RF-67 |
+| Enmienda · búsqueda en todos los escenarios | `src/estrategia/palancas.ts` (`busca` con objetivo por escenarios y presupuesto en corridas) | RF-68, RF-69 |
+| Enmienda · vista de escenarios | `src/features/estratega-360/components/vista-escenarios.tsx` (nueva) | RF-49, RF-53, RF-56, RF-65 |
+
+La capa semántica no cambia con la enmienda: las pérdidas por escenario no son métricas del tablero con agente. Si el
+laboratorio las quiere en el tablero, entran con RNF-2 en otra enmienda.
 
 ## Requisitos no funcionales y qué los prueba
 
@@ -33,6 +45,12 @@
 | RNF-5 · paridad con el 0.1.0 | `pruebas/paridad-ceiba.ts`: las seis corridas del paquete | Probado |
 | RNF-6 · caja = suma de movimientos | `pruebas/invariantes.ts` (`saldoConcilia` = 0) y `semantica/tests/assert_saldo_caja.sql` | Probado |
 | RNF-7 · estrategia determinista y < 10 s | `pruebas/estrategia.ts`: el determinismo, y el tiempo en CPU del hilo que determina (la carga de la máquina no lo infla). Medido el 2026-11-20 en Node 26: Ceiba 4.0 s (8.0 s antes de acelerar la búsqueda), red dental 4.0 s, taller 0.3 s | Probado (2026-11-20) |
+| RNF-8 · probar las opciones en todos los escenarios < 10 s (enmienda) | `pruebas/escenarios.ts` (nueva): CPU del hilo con Ceiba, todas las opciones candidatas en todos sus escenarios | Por probar |
+| RNF-9 · búsqueda en todos los escenarios ≤ 60 s (enmienda) | `pruebas/escenarios.ts`: CPU del hilo con Ceiba y el presupuesto completo | Por probar |
+| RNF-10 · misma opción en cualquier máquina, también al cortarse (enmienda) | `pruebas/escenarios.ts`: dos corridas con el mismo presupuesto y otras dos con un presupuesto chico que fuerza el corte; cada par da lo mismo | Por probar |
+
+Con los tramos por mes, RNF-1 (corrida < 50 ms) y RNF-5 (paridad con el 0.1.0) se vuelven a correr: un escenario sin
+choques tiene que dar exactamente lo mismo que hoy.
 
 ## Decisiones técnicas (aprobadas con el plan el 2026-11-19)
 
@@ -50,6 +68,54 @@
   `~/.cache/estratega-360-semantica/`, como `tools/estudio-dashboards`.
 - **El cumplimiento lee `tools/conocimiento` por un puerto**; el núcleo no importa otra herramienta.
 
+### Decisiones técnicas de la enmienda (aprobadas el 2026-11-24)
+
+- **Un choque es un ajuste con fecha.** Hoy los términos cambian una sola vez, en el corte: antes se lee el caso sin
+  ajustes y después el ajustado. Un choque generaliza eso: es una transformación del caso, con la misma forma que los
+  ajustes, que vale desde su mes. El motor calcula los tramos una vez por corrida (el corte y cada mes de choque), y cada
+  mes lee el suyo; así RNF-1 sigue en pie.
+- **Cada tipo de RF-46 se traduce a algo que el motor ya entiende:**
+  - Sale un eslabón: `hasta` de la parte, espejo del `desde` que ya existe.
+  - Pide más margen: su término (fee, porcentaje, comisión o regalía) por (1 + tamaño).
+  - Un pagador paga más tarde: su DSO más los días del choque.
+  - Se va el cliente más grande: el segmento o pagador de más ingreso pierde su parte.
+  - Sube el costo de adquisición: el multiplicador `cac` del mundo, que ya existe y hoy vale 1.
+- **Los escenarios de hoy no cambian.** Un escenario sin choques corre igual que antes. La tabla del 2026-11-23 queda
+  como golden antes de tocar el motor (TAR-23), junto a la paridad con el 0.1.0 (RNF-5).
+- **Las dos pérdidas salen de lo que el motor ya mide, y no se suman:**
+  - Equilibrio: la distancia de cada parte a la banda, la misma que usa la búsqueda.
+  - Caja: el saldo del libro principal al final del horizonte, contra la mejor opción del mismo escenario.
+- **La elección es una función pura sobre la tabla opción × escenario:**
+  - Con pesos, gana la menor pérdida esperada de equilibrio, con el tope de caja y los pisos como restricciones duras.
+  - Sin pesos, solo se recomienda por dominancia: igual o mejor en las dos pérdidas y en todos los escenarios.
+  - Los empates los rompe el mejor peor escenario y después el orden de la búsqueda.
+  - Los pesos se normalizan, y un escenario con peso cero no cuenta.
+- **Las opciones candidatas** son cuatro, y se presentan las dos o tres mejores que sean distintas:
+  - la inicial, sin palancas
+  - la de la búsqueda en el base, que es la de hoy
+  - la de la búsqueda en todos los escenarios
+  - la que mejor aguanta el peor escenario
+- **La búsqueda en todos los escenarios** es la misma búsqueda de palancas con otro objetivo:
+  - Con pesos, la pérdida esperada.
+  - Sin pesos, la pérdida del peor escenario. Es minimax y no necesita inventar pesos.
+  - Cada evaluación corre el motor una vez por escenario con peso.
+  - **El presupuesto se cuenta en corridas del motor, no en segundos.** Así un corte da lo mismo en cualquier máquina
+    (RNF-10). El número se fija midiendo Ceiba para no pasar de 60 s (RNF-9).
+- **El piso y el techo se encuentran por bisección** sobre la palanca propia del eslabón (su fee, comisión, rev share o
+  regalía), dentro de su rango del catálogo y en el peor escenario con peso:
+  - El piso es el valor más bajo con el que lo que recibe, a valor presente, iguala lo que ganaría en otra parte.
+  - El techo es el más alto con el que el libro principal no baja de su caja mínima pactada (`cajaMinMeses` y
+    `cajaMinOperativa`).
+- **Lo que un eslabón ganaría en otra parte** se busca en este orden:
+  1. Es un dato de la parte, con valor, unidad y fuente (`alternativa`).
+  2. Si falta, se usa la referencia de mercado del catálogo por giro y tipo de eslabón, dicha como referencia. El
+     catálogo gana una sección de referencias; como cambia su esquema, sale una versión nueva que firma el laboratorio.
+  3. Si no hay ninguna, el piso es desconocido.
+- **El núcleo registra la cita textual, pero no la verifica.** Guarda la elección, y el levantamiento de una marca, con
+  su cita, su autor y su huella. Verificar que quien cita es quien dice ser le toca a la capa, con la sesión y la huella
+  de sala-a2a. Mientras no exista la memoria del inquilino (TAR-17), el registro vive en la página del laboratorio y
+  levantar una marca pasa por gate humano.
+
 ## Modelo de amenazas (control C3)
 
 | Frontera | Amenaza | Control |
@@ -60,6 +126,10 @@
 | Cerebro de lenguaje (si se cablea) | Inyección que intenta cambiar una cifra o una palanca | El cerebro solo redacta; su texto pasa por el guardián de cifras (RF-41); la clase de routing y su prompt son CDC (C1) |
 | Reglas citadas | Una regla editada fuera del registro cambia un veredicto | El conocimiento se fija por versión; nada se siembra desde el estratega |
 | Datos de terceros | Datos reales de pacientes o clientes en un caso | Hoy todo es ficticio; un caso real exige AISIA del despacho y gate humano antes de cargarlo |
+| Choques y pesos (enmienda) | Una parte siembra choques o pesos para que salga la opción que la favorece | Cada choque con su cita, autor y huella; los pesos son solo de quien decide y se muestran junto a la pérdida (RF-53); el piso de quien no está en la mesa es restricción dura y ningún peso lo compensa |
+| Lo que gana un eslabón en otra parte (enmienda) | Quien decide lo subestima para bajar el piso del eslabón | Se exige fuente; sin ella, la referencia firmada del catálogo; sin ninguna, piso desconocido y nada se recomienda (RF-67) |
+| Levantar una marca (enmienda) | Alguien cita en nombre del eslabón para quitarle la marca a una opción | La cita lleva la identidad que verifica la capa; mientras no la haya, gate humano |
+| Búsqueda con presupuesto (enmienda) | Un caso con cientos de escenarios o choques agota el cómputo | Topes en el esquema (escenarios por caso y choques por escenario, fijados al medir RNF-9) y presupuesto en corridas; al cortarse, lo dice (RF-69) |
 
 ## Lo que firma el laboratorio, y cuándo
 
@@ -67,3 +137,7 @@
 2. El plan y las tareas, ya con la spec firmada. **Aprobados el 2026-11-19.**
 3. El CDC del cerebro de lenguaje (clase de routing `agente-estratega` y su prompt), si se cablea.
 4. Los rangos de las palancas por giro y su política, con fuente y fecha por rango, en `laboratorio/rangos.json`.
+5. La enmienda de escenarios de la spec. **Aprobada el 2026-11-24.**
+6. El plan y las tareas de la enmienda. **Aprobados el 2026-11-24 (TAR-22).**
+7. Las referencias de mercado de lo que gana un eslabón en otra parte, por giro y tipo de eslabón, con fuente y fecha,
+   en una versión nueva del catálogo (TAR-30).
