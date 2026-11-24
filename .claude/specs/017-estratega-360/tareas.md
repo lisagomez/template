@@ -4,6 +4,8 @@
 > el prototipo de laboratorio del goal del 2026-11-19 (entró a `main` en el #327), con su evidencia en
 > `docs/goals/estratega-360-reporte.md`. Lo `[ ]` espera una decisión del laboratorio. Todo con
 > casos ficticios.
+>
+> **Enmienda del 2026-11-24 (fase 7, TAR-21 a TAR-32): aprobada** por el laboratorio el mismo día (TAR-22).
 
 ## Fase 0 — Spec, plan y tareas
 
@@ -27,9 +29,11 @@
 - [x] **TAR-9 · Diagnóstico, palancas, límites y cumplimiento** con reglas citadas de `tools/conocimiento` (0.2.0 al construirlo; 0.3.0 al traer `main`, con las mismas reglas).
 - [x] **TAR-10 · La misma estrategia sin modelo de lenguaje**, con el guardián de cifras probado.
 - [ ] **TAR-11 · Rangos de las palancas** por giro, fijados por el laboratorio. El mecanismo ya está (2026-11-20): el
-  catálogo `laboratorio/rangos.json`, vacío y sin firmar, con los giros dental, software y consultoría y cocinas; cada
-  caso declara su giro y la estrategia dice qué rangos siguen con el supuesto del motor. Faltan los números con su
-  fuente y la firma.
+  catálogo `laboratorio/rangos.json`, con los giros dental, software y consultoría y cocinas; cada caso declara su giro
+  y la estrategia dice qué rangos siguen con el supuesto del motor. La 0.1.1, firmada por el laboratorio el 2026-11-24
+  (#353), fija la política de los multiplicadores de la cap table (efectivo de 1 a 4, tiempo fijo en 2), con su fuente;
+  las fuentes del resto están en `docs/goals/estratega-360-rangos-fuentes.md`. Faltan para la 0.2.0: el fee mensual
+  por servicio, los honorarios de especialistas dentales, y las regalías y el rev share.
 - [ ] **TAR-12 · Sembrar las reglas que faltan** (LISR 140, LISR 94, LFT 117 y 127, LIVA 15 fr. XIV, NIF D-1, NIF B-2, LMV 13, LFPIORPI 25 %, RESICO): las siembra el laboratorio, con su firma.
 
 ## Fase 4 — Capa semántica
@@ -52,3 +56,30 @@
   el JS y los tipos, solo depende de `zod`. RNF-7 en `pruebas/estrategia.ts`, en CPU del hilo, después de acelerar la
   búsqueda sin cambiar una cifra (el laboratorio eligió acelerar antes que mover el tope): Ceiba bajó de 8.0 a 4.0 s
   contra el tope de 10 s.
+
+## Fase 7 — Escenarios y elección (enmienda del 2026-11-24)
+
+- [x] **TAR-21 · Enmienda de la spec aprobada** por el laboratorio el 2026-11-24 (RF-44 a RF-69, RNF-8 a RNF-10), con
+  sus dos dudas resueltas.
+- [x] **TAR-22 · Plan y tareas de la enmienda aprobados** por el laboratorio el 2026-11-24.
+- [ ] **TAR-23 · Golden de la tabla del 2026-11-23**: partes en banda por escenario con la propuesta de cada caso
+  (Ceiba 10/9/9, taller 5/3/3, red dental 3/6/2), como prueba y antes de tocar el motor.
+- [ ] **TAR-24 · Choques y tramos por mes en el motor** (RF-45 a RF-47): esquema con topes, `hasta` de la parte y el
+  multiplicador `cac`. Un escenario sin choques da lo mismo que hoy (TAR-23 y RNF-5), y RNF-1 sigue en pie.
+- [ ] **TAR-25 · Evaluación en todos los escenarios y las dos pérdidas** (RF-44, RF-48, RF-49), con RNF-8 medido en
+  Ceiba.
+- [ ] **TAR-26 · Elección** (RF-50 a RF-58): pesos, tope, sin tope, dominancia, sin recomendación, empates, pesos
+  normalizados, peso cero y el registro con cita, probados sobre tablas sembradas.
+- [ ] **TAR-27 · Cadena** (RF-59 a RF-67): lo que gana cada eslabón en otra parte, piso y techo, cadena no viable,
+  marca bajo el piso, su levantamiento y el piso desconocido. Con contraprueba sembrada: una opción bajo el piso de un
+  eslabón fuera de la mesa nunca sale recomendada.
+- [ ] **TAR-28 · Búsqueda en todos los escenarios** (RF-68, RF-69), con el presupuesto en corridas fijado midiendo
+  Ceiba; RNF-9, y RNF-10 con un corte forzado dos veces.
+- [ ] **TAR-29 · Choque plantado en el taller**: el estudio de interiorismo que origina los proyectos residenciales se
+  va en 2027-05, ocho meses después del corte. La opción recomendada no es la que solo mira el base, y la estrategia
+  dice por qué; contraprueba sin el choque.
+- [ ] **TAR-30 · Referencias de mercado de lo que gana un eslabón en otra parte**, por giro y tipo de eslabón: el
+  esquema del catálogo las admite; los números con su fuente, y la firma de la versión nueva, son del laboratorio.
+- [ ] **TAR-31 · Vista de escenarios** en la página del laboratorio (opciones, dos pérdidas, peor escenario y marcas),
+  probada con Playwright.
+- [ ] **TAR-32 · Validate completo** en el worktree, después del commit, y PR.
