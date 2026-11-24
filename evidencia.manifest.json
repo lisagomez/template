@@ -1,0 +1,2142 @@
+{
+  "_ALTO": "Lo escribe `npm run evidencia -- manifiesta|registra|permite`: no se edita a mano. Lo verifica `verifica:evidencia`.",
+  "version": 1,
+  "almacen": {
+    "tipo": "release-github",
+    "repo": "lisagomez/template",
+    "tag": "evidencia-2026-11"
+  },
+  "archivos": [
+    {
+      "ruta": ".claude/goals/contenido-pymes/capturas/1-galeria-carrusel.png",
+      "sha256": "sha256:3bcee22332aab5c67e00975964cfcfae64fb77a001626e9be6c6df49388f920d",
+      "bytes": 68488,
+      "blob": "90f1a4ac991dbfc2471aa2b9c9098233e4f3e9e3"
+    },
+    {
+      "ruta": ".claude/goals/contenido-pymes/capturas/2-galeria-video.png",
+      "sha256": "sha256:4b5d24ed97a55f678201bcbf0d00ebad28f06ea14d8563c0cb56ecd049b1d225",
+      "bytes": 71001,
+      "blob": "c39890306fb212e5e9a270110dcce59cb7ceb95a"
+    },
+    {
+      "ruta": ".claude/goals/contenido-pymes/capturas/3-carrusel.png",
+      "sha256": "sha256:6a439fcf55916207259a6d3551994f89c1ebe74dfd47d1930b037ec9dd1e2cba",
+      "bytes": 30326,
+      "blob": "b747bcc5125289df33da415093058cf23c79d9e3"
+    },
+    {
+      "ruta": ".claude/goals/contenido-pymes/capturas/4-pieza-exportada.png",
+      "sha256": "sha256:384436b8f3755f37c2aee68833e841539dd2f727ae71612aab0d1ba42c529633",
+      "bytes": 99884,
+      "blob": "649b276427238a257487b8d5b51390c8d044c739"
+    },
+    {
+      "ruta": ".claude/goals/contenido-pymes/capturas/5-video-cuadro-inicial.png",
+      "sha256": "sha256:6dd41d73b6f42b1499728fe6b77e1aa910c8aa75b5adde72981369a5c9f7e9ad",
+      "bytes": 14110,
+      "blob": "084f8e531d9337a76b1b0f21007aef55972056f4"
+    },
+    {
+      "ruta": ".claude/goals/contenido-pymes/capturas/6-video-cuadro-final.png",
+      "sha256": "sha256:6156a4465263fb4526d55dfdab0d1160942efd7d380bdd4c3c5f80bb168d1333",
+      "bytes": 22206,
+      "blob": "bb829424f3fe9d33c4c7343b10efa44f574591fc"
+    },
+    {
+      "ruta": ".claude/goals/contenido-pymes/capturas/7-video-mp4.png",
+      "sha256": "sha256:b1693b060d24a816badd9d9e70482531894e2d5818e26ce9fbd68fbd26b29bae",
+      "bytes": 66221,
+      "blob": "0819576b96dc47bbfe27c9c865ad5e384eb9719c"
+    },
+    {
+      "ruta": ".claude/goals/contenido-pymes/capturas/8-aprobar-celular.png",
+      "sha256": "sha256:22215c543e34c70dbe209cbaf7f147ccc86e1926c366dbc9ac8748a06090c0a2",
+      "bytes": 56291,
+      "blob": "f4638ec24d61c568e8d226172a5a5e9c6d0bae38"
+    },
+    {
+      "ruta": ".claude/goals/contenido-pymes/capturas/9-aprobar-huella.png",
+      "sha256": "sha256:d7388ad005dbbe7cd118ea39dc6ea0f54cc63b9b4359531521fe15a9fe2804a4",
+      "bytes": 31251,
+      "blob": "3fcd254c43d10b21a5e596d967f23bfee52ab6ce"
+    },
+    {
+      "ruta": ".claude/goals/pymes-marketing/capturas/1-laboratorio.png",
+      "sha256": "sha256:d1b6b116ca1d9ba7728f3f6b0b2f4b7bab2a897b24d039bad72c10f8ec8b3985",
+      "bytes": 194800,
+      "blob": "97eacabfafa6edd399e4c8b0e5875563c04dba2f"
+    },
+    {
+      "ruta": ".claude/goals/pymes-marketing/capturas/1b-caso-trampa-inyeccion.png",
+      "sha256": "sha256:f0af7da0574764e5fbc8e5821906cb4f7cba28edbae5bbd457ea564c27ed9938",
+      "bytes": 28686,
+      "blob": "68ffe919f7df99429a580a1750f5f104970fc135"
+    },
+    {
+      "ruta": ".claude/goals/pymes-marketing/capturas/2-marca.png",
+      "sha256": "sha256:843b0a9e50b877f1a495b584324cdb4ffca7937a80a68a31ade4c5de47d4b2d6",
+      "bytes": 103269,
+      "blob": "9fd25584b0442b20eb1ac5a0d5105b005e1b337b"
+    },
+    {
+      "ruta": ".claude/goals/pymes-marketing/capturas/3-brief-30-dias.png",
+      "sha256": "sha256:cf7ced50910f6e9b90bf710fce3b6b66bc6300fb88529e86cec3d87a84b141e5",
+      "bytes": 119301,
+      "blob": "0d4d58c91221a1651afd3b7ffd7e8b104c435b4b"
+    },
+    {
+      "ruta": ".claude/goals/pymes-marketing/capturas/4-calendario-pieza.png",
+      "sha256": "sha256:19427e524267bdf02037c0563c71183c84ced52042d4dac5db40ad5ce7f02fa8",
+      "bytes": 79571,
+      "blob": "7d6505e290bcc6737a39fb9cd2117e62503e0442"
+    },
+    {
+      "ruta": ".claude/goals/pymes-marketing/capturas/5-resenas-borradores.png",
+      "sha256": "sha256:d4f8b1c2ea9a3742c40c002122ee8de00288ddf5afca3beadbeb8c04cb96c9dc",
+      "bytes": 324462,
+      "blob": "6c675cf038ee516e3282305f419661b1c16e5107"
+    },
+    {
+      "ruta": ".claude/goals/pymes-marketing/capturas/6-brief-lunes.png",
+      "sha256": "sha256:cdf635af3924f3513c74639cf265a748c802f1898d1fe80a75040486cc4b5dbb",
+      "bytes": 162295,
+      "blob": "2b1c2da4748bf82b56a26f53ed64413c560af292"
+    },
+    {
+      "ruta": ".claude/goals/reel-pymes/capturas/1-ruta-protegida.png",
+      "sha256": "sha256:916ea5260c4c56e202742e2326c13525db2850ef2e54d8899b26f8976d09cbb1",
+      "bytes": 50022,
+      "blob": "ffe5ac3c16510395952ffcff2d692c46680a390a"
+    },
+    {
+      "ruta": ".claude/goals/reel-pymes/capturas/10-editar-revoca.png",
+      "sha256": "sha256:08720cb04d3b2a63f60beb5c1864efbb087f9da45c3347024242645f0fdea487",
+      "bytes": 403547,
+      "blob": "ad984975b27a87a436f556717ccecabb9006e68d"
+    },
+    {
+      "ruta": ".claude/goals/reel-pymes/capturas/11-borrado.png",
+      "sha256": "sha256:ab40d34dcc9c49cf8ecc518ba96a7d19d7bf3a8839d32de94c0b8ad31aec118f",
+      "bytes": 134610,
+      "blob": "b22100d272f66d77cfecafa01fc8fa54ab9685ad"
+    },
+    {
+      "ruta": ".claude/goals/reel-pymes/capturas/2-ruta-existente-estudio.png",
+      "sha256": "sha256:0aeacde8ca89f84111892400f73695e9b17191146dce53ee7a7f1870a6ffe410",
+      "bytes": 729378,
+      "blob": "468b2535147f328aa1314403767fc22e6eca948a"
+    },
+    {
+      "ruta": ".claude/goals/reel-pymes/capturas/3-alta.png",
+      "sha256": "sha256:572c5de9b0b19fce6166e5ada2f5852a2acb3f99b5581dc96ebd641e4260d4b6",
+      "bytes": 75321,
+      "blob": "bf4a488129ec7be1319d31b6b9054b3d44b161cf"
+    },
+    {
+      "ruta": ".claude/goals/reel-pymes/capturas/4-reel-tras-alta.png",
+      "sha256": "sha256:ab40d34dcc9c49cf8ecc518ba96a7d19d7bf3a8839d32de94c0b8ad31aec118f",
+      "bytes": 134610,
+      "blob": "b22100d272f66d77cfecafa01fc8fa54ab9685ad"
+    },
+    {
+      "ruta": ".claude/goals/reel-pymes/capturas/5-salida.png",
+      "sha256": "sha256:916ea5260c4c56e202742e2326c13525db2850ef2e54d8899b26f8976d09cbb1",
+      "bytes": 50022,
+      "blob": "ffe5ac3c16510395952ffcff2d692c46680a390a"
+    },
+    {
+      "ruta": ".claude/goals/reel-pymes/capturas/6-entrada.png",
+      "sha256": "sha256:ab40d34dcc9c49cf8ecc518ba96a7d19d7bf3a8839d32de94c0b8ad31aec118f",
+      "bytes": 134610,
+      "blob": "b22100d272f66d77cfecafa01fc8fa54ab9685ad"
+    },
+    {
+      "ruta": ".claude/goals/reel-pymes/capturas/7-sala.png",
+      "sha256": "sha256:03fdbd6559230ceebb1524517a17d3f2e028161cbdc65733432bd8ce9003f9b5",
+      "bytes": 369998,
+      "blob": "a545c03d79db65ee1a08bcf374fb9885f7fb8733"
+    },
+    {
+      "ruta": ".claude/goals/reel-pymes/capturas/8-sala-version-2.png",
+      "sha256": "sha256:1ebb1fdf8e8b2a1514e5f55dd683bb23d4873807486f2dc9fb2b40cb3e3581d7",
+      "bytes": 373341,
+      "blob": "1f6f6e8f24721a5652ceb70cfa7a2f51fbb8aa18"
+    },
+    {
+      "ruta": ".claude/goals/reel-pymes/capturas/9-aprobado.png",
+      "sha256": "sha256:00a9e12ab49c492b39747587ea0964a8db537cbbfbf78109cb46bd758a8975e7",
+      "bytes": 390422,
+      "blob": "399731deff62fa45727324bddda5d69152990253"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/01-roadmap.png",
+      "sha256": "sha256:b56fca1e18dfb4e5962f2f9b8f5d7fc2af2c7055ee2bb4773da94d67944d1d4e",
+      "bytes": 185981,
+      "blob": "2b6dbbebb58c87eeb07f8f10639b0bdef188b6f4"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/02-evidencia-dos-normas.png",
+      "sha256": "sha256:6c602fd93e4ec0fe738cf0529549b4dab8ee1fe3cc9426e93096e91945967eb6",
+      "bytes": 235880,
+      "blob": "28793d628d60c6122b1b9e3cb4b471090860cdc1"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/03-roadmap-tras-acta.png",
+      "sha256": "sha256:23ca30f04876567e4a8fd9fed2aba0585693172561252b204ff63bf2244d75ff",
+      "bytes": 186675,
+      "blob": "c46feb612311d6d40d80cbc00073a0c1c36c1454"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/04-politica-ia-borrador.png",
+      "sha256": "sha256:a23ecc76cb8c005a26007418d7e0625a19528c950cc691e4da591b8910673dfb",
+      "bytes": 413132,
+      "blob": "219fc8015034d2b30066fc29bd2aab542f96b67f"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/05-politica-rechazada-a-dueno.png",
+      "sha256": "sha256:edbf33579cf14581e4b00b115319d557b7ebc54b5537e719df47add238111cf8",
+      "bytes": 421719,
+      "blob": "cc73d68e50f91e15eaf9cecb8bfaaee966735e46"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/06-politica-ia-aprobada.png",
+      "sha256": "sha256:f68d09162b287ddd9cf1824de9a7016f1c35a287d43e77901c94266cfa05cf08",
+      "bytes": 415651,
+      "blob": "c0a9c31a0cc22ecdab22aef85e72f49b744f8709"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/07-fase-2-cerrada.png",
+      "sha256": "sha256:d7c0700f3f156a69c01b159b313bd8859092f6f5df1a05064680a198277bcde5",
+      "bytes": 237134,
+      "blob": "d6a9612fe70e9fc3128da75be88c16ce33e47afa"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/08-informe-gap.png",
+      "sha256": "sha256:12d2c9548d75a42f502d357f8517ec698cdfe0a2544ca8c09c0d5f5e0d69f37b",
+      "bytes": 995867,
+      "blob": "eb6a21e1b66bf2f2d0e4b26a6e77fded734d606b"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/08a-diagnostico.png",
+      "sha256": "sha256:5cd4c442200084b3b0ef192491a6d73a1343b6789b12c7a4b6c5e9f16f0441e5",
+      "bytes": 1493898,
+      "blob": "7ea3c40061af46fea93b241ce028a37ccc9f467d"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/09-riesgos.png",
+      "sha256": "sha256:528a01121b31f09478011adc44b1e796c1db55ac3d1764335169dc6122375f6a",
+      "bytes": 864381,
+      "blob": "54c8e2dd7bcaa83c4424243699f4e72d7ee113b2"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/10-impacto-ia.png",
+      "sha256": "sha256:b1308ab0ed8ee680eb04ac090e55a955a95181aed4c9648c71d7296454f852c2",
+      "bytes": 1199288,
+      "blob": "a6dfe4c1c1b4b37d544b4ff32d8e9813aa2a0a8c"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/11-soa.png",
+      "sha256": "sha256:defb847eeda98c0ca10efe4c043a84a067ad84b0d94d4c1a22553201ea69774f",
+      "bytes": 591871,
+      "blob": "9ccc7148d3f0b62586e02b218d8298e7cd6d1784"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/12-soa-aprobada.png",
+      "sha256": "sha256:89b25e62ca67ad449e17ec5988f27e9b386d05f5379f56d361ec753b4fa18c49",
+      "bytes": 665384,
+      "blob": "6c242712651d581f0a965d762e5cb2f7e663f685"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/13-capa-nc-cerrada.png",
+      "sha256": "sha256:654eef8cf83b2f544807a5d1786541ec498bbb831bc13a843d188a90088a2235",
+      "bytes": 145283,
+      "blob": "2ffeee0ff75ffb5b3eacf4be772057af7e3ca00a"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/13a-capa-antes.png",
+      "sha256": "sha256:250b274cf915be9c28016d47da9ffcad6ffc99f80868b09fa36cb7091d36f435",
+      "bytes": 156840,
+      "blob": "17057fcb9e6969ae121bb2b94e0091aff3ea8c69"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/14-hallazgo-firmado.png",
+      "sha256": "sha256:b26d007aee36b85a612b044ccd8c337dbd94c9d068f604b755efe19807680a06",
+      "bytes": 466706,
+      "blob": "dfb9b14ad26cbfdee0455e7a6253c764bd0e825b"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/15-panel-consultor.png",
+      "sha256": "sha256:aaa1fc435cd40c1e8e1ff4bdb99491d1c167df999996642fc276893bc03b9507",
+      "bytes": 135150,
+      "blob": "c4dd2493d2913bf01ff9b4132cb9712fdd1a2f1f"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/16-marca-blanca-en-el-cliente.png",
+      "sha256": "sha256:19bd2549cf34037aa8efd0ac35b60fa3eb016fde2ccfa5b9735b58afa73359a5",
+      "bytes": 157301,
+      "blob": "b4ab2c67b787b2bdd7aff17cd5d2c47313856edb"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/17-reporte-de-avance.png",
+      "sha256": "sha256:775844ff1ef2628ddbd365c3c3ed3a12b37b9fa69a6129e32bf4a1f48775c51e",
+      "bytes": 353115,
+      "blob": "d9d71d95cf7b14fc1a22a0e9611297d039e514a0"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/18-modo-pyme.png",
+      "sha256": "sha256:f9332aa57a2233c83323ffe2ef097c27cdd0cb28f7db3bcead21bfdf3a24316c",
+      "bytes": 267248,
+      "blob": "5ec9b7bdaf84d10f78118ac36d9e01cd0060ba2e"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/19-exportar.png",
+      "sha256": "sha256:49b8f0560074bd3047d30f52f3a06ba6b40109e763f483ce11e56612d7aa2136",
+      "bytes": 142296,
+      "blob": "ee51bec183a6d058ed39cfc3f37a04f00cf0d05b"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/20-casa-inventario-ia.png",
+      "sha256": "sha256:377502132527c59518f60e2a3173223d420ab0c8d4847657a359c9724cf98796",
+      "bytes": 293076,
+      "blob": "2a8477b23257945037c3e878c188647d67f41186"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/21-casa-impacto.png",
+      "sha256": "sha256:ef341deb3c8b177559ddccc78eb16837c1328f0c56e60d57dd6ec5378882c6f9",
+      "bytes": 554106,
+      "blob": "ad0ba6e011b62e0516b1628333df117a05e5475a"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/21-casa-soa.png",
+      "sha256": "sha256:8130488eced3b82aaa814ec19fdc201189e53c92ccbd84c51dbefcd3c3db4ebe",
+      "bytes": 397849,
+      "blob": "13a3eb458dc109c613a05d23080f51163b1991b2"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/22-casa-soa-pendiente.png",
+      "sha256": "sha256:00e8150e14f34efc4e32510d05feefb29a6164413503dd45a2afac86bb834522",
+      "bytes": 386483,
+      "blob": "aa45b7f464020de3ded8ed403406bddc6a5846ef"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/23-migracion.png",
+      "sha256": "sha256:399ebe11c9a40948a741fd1e9ec1ff98ff2ddec151334c0f6a915ef276d8472f",
+      "bytes": 132540,
+      "blob": "43c730a60d057932e40ab21da2a68e53c9714b42"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/24-laboratorio.png",
+      "sha256": "sha256:1c9e7007feacac344777e139423a4599b3ae6e01875c0c3e21305f5be7b7b174",
+      "bytes": 2064977,
+      "blob": "30c6fe275e6d8c1b2831cfa77aea810ea7e2f8db"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/politica-de-calidad-v1.docx",
+      "sha256": "sha256:143c676091c77f68c2a187bfcd66979bef534ab9b4b3bc302281e8ad5e4ff196",
+      "bytes": 3392,
+      "blob": "7fc5529dcb47eb1535adf5630d1ca6035adb15b7"
+    },
+    {
+      "ruta": ".claude/goals/sistema-integrado-iso/capturas/politica-de-calidad-v1.pdf",
+      "sha256": "sha256:9a5f6f9e8f917f8ec04f819220d628f04584f0db9a7dfd4b6de3b5d6e4ff90d0",
+      "bytes": 3490,
+      "blob": "aa818ad7a442392a579ec061c234132ff03f7194"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/01-tablero-tabla.png",
+      "sha256": "sha256:5b11b83facc4e4d8843f8aaa2e1402352a18a67584c890610403c6ba43c3025f",
+      "bytes": 372196,
+      "blob": "50ebe8b2b0a198ac591df3e1c1657ae0c4221d07"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/02-tablero-kanban.png",
+      "sha256": "sha256:1df605f512cbfd32bf7e9cc84be4660f7a88b851242a97094f4c9e47bf7c3131",
+      "bytes": 289138,
+      "blob": "1ccd3d687b1738daf6960334800a6c2bb7178820"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/03-tablero-gantt.png",
+      "sha256": "sha256:f96550eb6f7dc02a6d275bbb85253f1caaa74ae07d2548d20301265a5f07ce6b",
+      "bytes": 259905,
+      "blob": "644d73b7f263b1829d7c96b95683ff94492d9f46"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/04-editor-rechazado.png",
+      "sha256": "sha256:2f60fe814faaeade407bd6fbd8f4aaf7c4575e4302c28803a2d5d3f60c070824",
+      "bytes": 268530,
+      "blob": "568c9c50e0e65a56d2780171f02b022958fb9879"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/05-comprometido-antes.png",
+      "sha256": "sha256:25e8a9ed370343bf6307601a298f03f062c169ef530359a81461b509085b4b87",
+      "bytes": 331578,
+      "blob": "dacb269f5666f756f648a14baae7991ddae1069a"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/06-finanzas-aprueba.png",
+      "sha256": "sha256:102f8bef858386975696de7f504e386cf35ce2b1a4b8ab45f33f67a84c40d514",
+      "bytes": 280150,
+      "blob": "3b95ab1c7f2fc49c3c489dcafa0162c69dd4d78b"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/07-comprometido-despues.png",
+      "sha256": "sha256:ee0754f2ec9f28830c330aca36de5ed969691175bba307dcc1a8c8e4d16ab377",
+      "bytes": 331316,
+      "blob": "97ad82ffc7bea46b8688cebf706eea0437c109b7"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/08-costos-por-centro.png",
+      "sha256": "sha256:ee0754f2ec9f28830c330aca36de5ed969691175bba307dcc1a8c8e4d16ab377",
+      "bytes": 331316,
+      "blob": "97ad82ffc7bea46b8688cebf706eea0437c109b7"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/09-gasto-de-agentes-en-mxn.png",
+      "sha256": "sha256:d41d830ba3cf31486b9a6cffd634cc59aa8931435231f5e9952544dfa9ab7d00",
+      "bytes": 427587,
+      "blob": "381340158e5e8fd29eea05d2db1aa1d989bde863"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/10-cierre-por-el-freno.png",
+      "sha256": "sha256:443f2011541a2f14a7eafbb9f7d3bf5ecb952929681dd0a246179dc70c1fa841",
+      "bytes": 259084,
+      "blob": "49a530168710b2f321b373537b5969720ecae8af"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/11-contabilidad-acepta-la-poliza.png",
+      "sha256": "sha256:6713032a62db62706d38f7d52c933cbc628de556ecc289e9c876868972460e9d",
+      "bytes": 353722,
+      "blob": "ef7648db102e8f87f43427c210a5041e7dc53ce7"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/12-socio-revocado-rechazado.png",
+      "sha256": "sha256:6d1678b413724074004dea49743be34418f3ea0970cb5f4942fcf94e085de9a7",
+      "bytes": 367879,
+      "blob": "f0d92c3629b0b5ec104ea5b766d2a93c7d1cd478"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/13-metricas-cuadran.png",
+      "sha256": "sha256:3a77741f8243f308ae016907cfd005953bd93e49f4005b749f845f849f5dd635",
+      "bytes": 296160,
+      "blob": "60f433d3ecdedf9b400e43b9a893ff7c52abbd9a"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/30-intencion-sin-llm.png",
+      "sha256": "sha256:6618fb2447d4c98b386be341d7c4efaac8ab8194b380477b54e1609b9505c327",
+      "bytes": 256262,
+      "blob": "2c51e30403f565ece4982b938c55d3f0a177ad96"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/31-intencion-ambigua.png",
+      "sha256": "sha256:e937880cb01f1f99f9fe4ab1fd162c712fdc10e505dd6580cae0ecf01eb79314",
+      "bytes": 278865,
+      "blob": "4cf450b0d7e2a6da02501d0b416d17aa0ca3f167"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/32-apruebalo-no-aprueba.png",
+      "sha256": "sha256:abdca54fb8fc6c8080737e49c246e411c31be2975dfab4cffea40e37462300f9",
+      "bytes": 304953,
+      "blob": "59e2df1cc61d0ff3d1cb54ba1300f837062bf810"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/33-monto-por-intencion-es-propuesta.png",
+      "sha256": "sha256:470d663d99f02abf92799238d916f4a1e4c70461f13420cc6f1fe20ae90c0627",
+      "bytes": 347228,
+      "blob": "3510d5603db483cfc9a7749776d4249750e44e5f"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/34-freno-del-cierre.png",
+      "sha256": "sha256:160ed98983e38990c21852f513fbc9ab8b748835726da79dee74bb3433bd4afe",
+      "bytes": 244139,
+      "blob": "4b055baf896f524e7c1e949b467bb360492e2e37"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/35-cierre-por-el-freno.png",
+      "sha256": "sha256:3006516d3855b76cf18cba5311c6cdd1a9a5d2d7b136c040a58d7944377fe24d",
+      "bytes": 266483,
+      "blob": "b16f78230a743a643d3c47beec53ce9367154280"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/36-apruebalo-por-voz-no-aprueba.png",
+      "sha256": "sha256:c761a442e3aab2da19a87018bfde15a0c92ced1a49511b9f98c8b0ca182b3fd9",
+      "bytes": 244069,
+      "blob": "ef57831399860b508cb26125cc714333b0aaf206"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/40-segregacion-quitada-aviso-finanzas.png",
+      "sha256": "sha256:a8fa4f0c2afd08a1710f219e430c5fd797e8dfa6fbceb61f34467dca82d75c18",
+      "bytes": 338451,
+      "blob": "2cf4dfff160b0375dd0e56a7fc705b72382b1a96"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/41-poliza-aceptada-sin-segregacion.png",
+      "sha256": "sha256:85d7988fbc379c6b2d66a6dd88d37d38035139bf0ad10c46008616792c6fb0c0",
+      "bytes": 347383,
+      "blob": "9532399a2f484eabf266c04b00190c4b11f02abc"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/intercambio/01-agora.png",
+      "sha256": "sha256:e9ca11a273acec2f141130077be62a31bc0cff59e0d667f1d58c7e530fb5478a",
+      "bytes": 214415,
+      "blob": "b3cd42ed064e17592e9038ca762aff1740d98333"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/intercambio/02-agora_agentes.png",
+      "sha256": "sha256:6e46e0b0430f9a01a90ff368a30add22fc1579449b5fec6925c418ebc19b841f",
+      "bytes": 256194,
+      "blob": "11a6d65c6eabea91c27989f657094b1f490518e8"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/intercambio/03-agora_alta.png",
+      "sha256": "sha256:8dd580e886dc176999ea3bd308df422c8344a3baf774a0b8925acc7efca79955",
+      "bytes": 166785,
+      "blob": "6dcda5ed33089fbe33ec2f3dfcb99f115fce0df3"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/intercambio/04-agora_buzon.png",
+      "sha256": "sha256:1a4b8f7a51b4b34d17de69d0a7fc3a5cc75383b9e62f88bcfe7737b0c32751c4",
+      "bytes": 252253,
+      "blob": "e6c56901473651d1add6bd56898276912efea029"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/intercambio/05-agora_contabilidad.png",
+      "sha256": "sha256:3410d3637ff6a9d4d39e6f026b2e9ab1f939d4ddde0414392fb7afebf6a500a7",
+      "bytes": 199319,
+      "blob": "fe1a26ee49b571bcf0582ac15f07cbb1e19b6d3b"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/intercambio/06-agora_costos.png",
+      "sha256": "sha256:e476557ce8c235a3dd373c41cf75577545dd5a75ee5a486e9e62228aa09c321b",
+      "bytes": 249486,
+      "blob": "3bb3516c4e2acca53bc4499f38dcff2ad4c0ba2d"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/intercambio/07-agora_metricas.png",
+      "sha256": "sha256:e5002b7bb1d0f04b8b0af3468d9ae12ec9c4fe3fdff8d03ced5980c49e0ff325",
+      "bytes": 258722,
+      "blob": "63a2bc59be9d246b8b00cb9e50bf96bd9d0cc34c"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/intercambio/08-agora_tablero.png",
+      "sha256": "sha256:35e3a70546c5834e87e2bbe7a4fa1ceec43759f42893c8a34c7081e950a2e8e5",
+      "bytes": 283113,
+      "blob": "dc0f845f2159a508652ad71c7f760befdc028120"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/recorrido/01-agora.png",
+      "sha256": "sha256:910d92df3d394d1bca7d0d623975ea342330777b026754f1563888f11460a825",
+      "bytes": 207821,
+      "blob": "8508d9e5e20ec95689dfc77a22a64354ea6a54c4"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/recorrido/02-agora_agentes.png",
+      "sha256": "sha256:ec93c6daf61cf39f8a0adbf3cece2fc5a9200a7194340499e2c9be1b7833c747",
+      "bytes": 250749,
+      "blob": "1fd5f7350293fbb0e37d73a8155426baa54606ad"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/recorrido/03-agora_alta.png",
+      "sha256": "sha256:a7c97f90835abecf595f590ed2906ac8e30862818ace10f5347b638629e43f7a",
+      "bytes": 160349,
+      "blob": "2ca67eac9ad9fd2c0dfcf9ba2a2a990e22b45918"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/recorrido/04-agora_buzon.png",
+      "sha256": "sha256:f49fdd3cc291d632809272f82b4f47b221bfcaa1402b58924c9fda0bf03ba705",
+      "bytes": 245300,
+      "blob": "bb4d3dacdddc9040defad3971bec6ff290876d3c"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/recorrido/05-agora_contabilidad.png",
+      "sha256": "sha256:205735cc0b04f7ce2e6b12e05ed9cd4aa49bcd427eb97ba3ab726ca4dd884ced",
+      "bytes": 290442,
+      "blob": "ca5bd1a5e0df4b1ae4de9a7b1ca95cbcd6aa3b54"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/recorrido/06-agora_costos.png",
+      "sha256": "sha256:ecd6689aee782b24fc3186f61c694b0dd9e1555f7e38a8adcfe3299cd48681e2",
+      "bytes": 243046,
+      "blob": "950d44da56013baf06e5c6d15dbee8b4cef57dd1"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/recorrido/07-agora_metricas.png",
+      "sha256": "sha256:a29f549349c2aa8c97b070eb21d09479c8c8dc22922f11f41cd3755eaa3c3d98",
+      "bytes": 252796,
+      "blob": "e55b1849f83109f2887a131b4739e734f971a97a"
+    },
+    {
+      "ruta": "docs/goals/agora-a2a-capturas/recorrido/08-agora_tablero.png",
+      "sha256": "sha256:5891b730f2b5b3216f488a22456ea9bc3ed8c4883fa630de8f53e81f0d399ac7",
+      "bytes": 276450,
+      "blob": "60146cdffae6f0ffa3163e11eac79a86da1bc418"
+    },
+    {
+      "ruta": "docs/goals/calendario-capturas/01-semana-dos-calendarios-y-salud.png",
+      "sha256": "sha256:3f3023662a9a7dd4e14298cd9454c2081c20116de7fcb2cee6cbcdca15b11854",
+      "bytes": 148677,
+      "blob": "dbd82c8f5f0e4556c04ce3c4961156a245d1cc69"
+    },
+    {
+      "ruta": "docs/goals/calendario-capturas/02-serie-antes.png",
+      "sha256": "sha256:3f3023662a9a7dd4e14298cd9454c2081c20116de7fcb2cee6cbcdca15b11854",
+      "bytes": 148677,
+      "blob": "dbd82c8f5f0e4556c04ce3c4961156a245d1cc69"
+    },
+    {
+      "ruta": "docs/goals/calendario-capturas/03-editor-alcance.png",
+      "sha256": "sha256:470b596d7fb5f874d53422aac68a7cc88f0f6283d25bd857f985cac3dfbd4c43",
+      "bytes": 180420,
+      "blob": "9e77f666757b10985ddede3dfd40135a69f26338"
+    },
+    {
+      "ruta": "docs/goals/calendario-capturas/04-serie-despues.png",
+      "sha256": "sha256:0685c59df1f4ed4ad55d5234e3890264177c754113ad4ec42cd126445798dd7a",
+      "bytes": 155028,
+      "blob": "3b2b008d909703e3eea533d60fd9edb9c89ebd94"
+    },
+    {
+      "ruta": "docs/goals/calendario-capturas/05-segundo-cliente-rechazado.png",
+      "sha256": "sha256:d57dd1776e6249bda4eaad8b743df070f4728b331eb4ed15c2be6dc28b721096",
+      "bytes": 171680,
+      "blob": "b51bcc27ffbd6aa9bc417d38497eee4684b3f53d"
+    },
+    {
+      "ruta": "docs/goals/calendario-capturas/06-cita-confirmada.png",
+      "sha256": "sha256:e438bcf23f05003b55644986b5e63fdc4755362a07c34a38e604a07c9ab4534c",
+      "bytes": 173140,
+      "blob": "9eaa563efae98ee40d66c180358d13dcf55642d2"
+    },
+    {
+      "ruta": "docs/goals/calendario-capturas/07-actividad-programada.png",
+      "sha256": "sha256:f980536c052ac32c6c5696e9d037fa8558c5bf194ad79dc280febdd19140593d",
+      "bytes": 189627,
+      "blob": "d2563ad9fa897a361152d94215bafc2571459bf5"
+    },
+    {
+      "ruta": "docs/goals/calendario-capturas/08-solo-actividad.png",
+      "sha256": "sha256:200a2952b15c32922cf1e1f5b735cbfab21474c010ea374eab9dbf6fdd7ce9ec",
+      "bytes": 176315,
+      "blob": "b839c9981be94d81d6d53de7ccd2b05955815b52"
+    },
+    {
+      "ruta": "docs/goals/calendario-capturas/09-credencial-caducada.png",
+      "sha256": "sha256:1dd4ba67ef8ca3db68684ddef7040f9a510e9af633d416a0fc994f7916ca623d",
+      "bytes": 217969,
+      "blob": "b131a9de4c35fdc8eec9bde3e7496135e460cdb4"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/mesa/conversacion-01-primer-arranque-con-la-marca-de-soporte-sap.jpg",
+      "sha256": "sha256:6550e0ffdeafde426468d35702b31cc0a75020237e438ce294730fb9943db255",
+      "bytes": 98699,
+      "blob": "f00056632848ccb097c8d23b78c77bda3ee85434"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/mesa/conversacion-02-la-mesa-con-su-ranura-de-conversacion.jpg",
+      "sha256": "sha256:8d7834d8a20c4a5da6aaf7e52b9f43d86ee1600cee155fe08ca0414d76b2c2e5",
+      "bytes": 110106,
+      "blob": "ef665e1376966cff8b89ea0f9a047d0f472582b3"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/mesa/conversacion-03-prueba-este-caso-pregunta-antes-de-correrlo.jpg",
+      "sha256": "sha256:b849948d1fdba057bc0a96312c6962948bc2538975fe911bbbf91ffdede75db7",
+      "bytes": 105925,
+      "blob": "37658db48d2749cbf4680ea56529a9c9326f119e"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/mesa/conversacion-04-prueba-este-caso-resuelto-sin-llm.jpg",
+      "sha256": "sha256:af996b1d4e428809cad3a897078b134d7f9949385c53bbd3f5d5fa1960af8665",
+      "bytes": 163139,
+      "blob": "880a491fff2f71964eae7fc096b70ede9abd73dc"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/mesa/conversacion-05-por-que-dijiste-no-lo-se-en-el-paso-3.jpg",
+      "sha256": "sha256:b3411152fa74609ffd95c9e1e307ccb6db8a8b2499f297091fb0fdf055d2bf33",
+      "bytes": 171018,
+      "blob": "40e93ee0a89fe88aff46cb2639c2b2656c897e1d"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/mesa/conversacion-06-muestrame-lo-que-te-ense.jpg",
+      "sha256": "sha256:ae53ce06a171638a5a2fab0fcb7874fdde0e592115cccd835dc7a36a1a023abe",
+      "bytes": 158023,
+      "blob": "0258ce7bf6f51a690b779f37f2aaa353972a4056"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/mesa/conversacion-07-prueba-este-caso-con-regla.jpg",
+      "sha256": "sha256:c9e8a4034537ae5c19c60517d7cab1f9787180dace58a2d39947c2aa4ea1d17e",
+      "bytes": 162532,
+      "blob": "bf9092cff9c41e62f2783897b3c1726cc3f00bac"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/mesa/conversacion-08-caso-largo-escrito-antes-del-pedido.jpg",
+      "sha256": "sha256:6549c1a54f478ce78dbdb68fa1c67406a3a251b0125582255c9ea7634d52e05a",
+      "bytes": 143252,
+      "blob": "11aa164023f5433343eafd3b3bbaf740a4167105"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/mesa/conversacion-09-vuelve-a-correr-el-ultimo-caso.jpg",
+      "sha256": "sha256:af20ea90ed8b05de60ae6c9c39383d581e275c8e45683f15adf8f64973470b52",
+      "bytes": 142735,
+      "blob": "52940407aa7d81031165947951dd39de2ec808e2"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/mesa/conversacion-10-un-dato-personal-no-se-corre.jpg",
+      "sha256": "sha256:c1ee6537fe93128599e8ebedba2ad4b00475c093935a04c912c9dfc5b456b014",
+      "bytes": 140361,
+      "blob": "b686ee84979dc61dd2959252178e5fa4585dcab1"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/mesa/conversacion-11-borra-mi-ultimo-caso-no-corre-nada.jpg",
+      "sha256": "sha256:a1b473132fc850e3e206e06a8818a8ee5e14d6e64d0fff24bc46ba1f3d19dfd2",
+      "bytes": 133051,
+      "blob": "b272dc3609045f2dbb74aa64aeb081105280dbf7"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/mesa/conversacion-12-tras-recargar-la-conversacion-se-fue-y-los-casos.jpg",
+      "sha256": "sha256:578236ce74c5e75cd246fad808bf218b6def74c09c9415e5b6a2c364fef1184b",
+      "bytes": 113575,
+      "blob": "9d7ac32635d459134c3ec6c91d3ad350069df6ba"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/01-primer-arranque.png",
+      "sha256": "sha256:26ca8c42c350a4eea42bd2c690698782324b5c06b8266d72524659a67c69ce9e",
+      "bytes": 155197,
+      "blob": "fab9a177f2ea6fc9a983eb3b9f66a005f4e69688"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/02-primer-arranque-cuanto-pregunta.png",
+      "sha256": "sha256:cc9cd372102d554ca6519b17e9b04848566de076fc996a68d77fc3d1080c5da7",
+      "bytes": 162931,
+      "blob": "a72b80fbd49dbd6ccce048539b363913d8d42314"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/03-intencion-calendario.png",
+      "sha256": "sha256:d7e2d6ef332b182dc6638b5b8efe3ec4e7cee4d47f5ce37b26ec0175be5b1ff1",
+      "bytes": 140719,
+      "blob": "26d96fbbbff291af93e515cf830d36c7a8bc814d"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/04-intencion-mostrador.png",
+      "sha256": "sha256:28eb0ea625bfd6497fd34c5ab3be6c5a165367b0171b00a59ea7de110ae9818e",
+      "bytes": 152775,
+      "blob": "90c31712cbda33e7e0b60dbd9b7a3acb915b9afe"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/05-ranura-plan-calendario.png",
+      "sha256": "sha256:dbcdfee5f118778b6f3e5b528062bb1e70710e72d13fc4c188defbdf0d641a2e",
+      "bytes": 13779,
+      "blob": "e32475f02130ad8246c68b3d084bb2ed061ead0d"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/06-memoria-recuerda.png",
+      "sha256": "sha256:592cf5cd806a073b6bf0f7e1265efed483b04a8227953f05ba276e8f92f04fb8",
+      "bytes": 166236,
+      "blob": "d22150944305e4868da0a479fe89c57dae282f2e"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/07-memoria-tras-recargar.png",
+      "sha256": "sha256:3fb94c1a9a56f6f1ec55fc732cc0ccebdd17d43622e405c4ab5f17401caedca3",
+      "bytes": 169394,
+      "blob": "58caf68a10b5bf0033de925afa42b5596af49693"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/08-freno-pide.png",
+      "sha256": "sha256:8e55bd2943ac2ba953a87fbb5f276fbed8afc70d6ef95ed93f6547302a52c8b0",
+      "bytes": 169454,
+      "blob": "ef524f3c26dedda8c563e4a4e5b541811e67fa24"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/09-freno-bloquea.png",
+      "sha256": "sha256:e73f5d8c1c8b34a13bcbb8c52ce5631850a4345992d4f9f2b14a0d22be3911a4",
+      "bytes": 176965,
+      "blob": "a4eda4669977e67c802b5cb685f964291ae96727"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/10-freno-avanza.png",
+      "sha256": "sha256:46680c22e0fadd9a8ef0e7e506128c15e18252cc0cd020ec789ac226cb18b30a",
+      "bytes": 177816,
+      "blob": "425e556b855506a3568513f5d8f730c4503b06d8"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/11-reserva.png",
+      "sha256": "sha256:fdcad8062118e0e2e26fc98e52db19e70eaf2b1e31f19ac9b02c352a9be675a8",
+      "bytes": 173516,
+      "blob": "41c803a01c4009526705145c317965cae5392593"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/12-voz-dictando.png",
+      "sha256": "sha256:244ba55cc5dc23ba1094ccf0ae7abe469b7f7d12ccb239b9d44a60fd39c734b9",
+      "bytes": 159124,
+      "blob": "00d904199d83a14b56d4f8c9e8c52ffa3c295518"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/20-recomposicion-antes.png",
+      "sha256": "sha256:20d00d2e33d3589ed06bd1db9c1e4b9ec69ee1d8d7090cf2c30d586890b416d2",
+      "bytes": 157453,
+      "blob": "13fed76b013d85423744e45cc09fa8bcff3d7ea3"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/21-recomposicion-antes-modulo.png",
+      "sha256": "sha256:de39b5927b25dd1e49f447d81536529a493193dae01e7fdd319d435ed3e81761",
+      "bytes": 169908,
+      "blob": "8f65b3be3e7738647a70d406bb49aeca62cbd38d"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/22-recomposicion-despues.png",
+      "sha256": "sha256:03348b11aea7ab4d945849c33a68d847b436212867f4b60f4751fc0594382e7f",
+      "bytes": 156936,
+      "blob": "4cd56f3ac4ba0e59ba12757d0e6ed3d09d10f31e"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/producto/23-recomposicion-despues-modulo.png",
+      "sha256": "sha256:088e472321a0b50bc4973b8ff5941f5c3a5cc440f9760d8f44cf474ccd7f3a71",
+      "bytes": 171354,
+      "blob": "f7f24899b8dea1d04229edee4483571a6dce40b9"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/recorrido/12-etiquetas.png",
+      "sha256": "sha256:11af0c6d0bcfd314c20929a5ffa4381da7e1b4bdc0654bdf32106ee24a9a926d",
+      "bytes": 136838,
+      "blob": "7ea5f7a2b630399a01988c13354e9825b5dc8b45"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/recorrido/28-laboratorio-calendario.png",
+      "sha256": "sha256:cfb6ce505ab1ccf6e3dcfe1ca5ea1e782a74546e03a5558f1573eb14ba1b4a09",
+      "bytes": 216384,
+      "blob": "24ee92794bcd18eca8df2c4b4548df9a8520b6cc"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/recorrido/41-mesa_soporte-sap.png",
+      "sha256": "sha256:257d6e2fc4fca89b9c8fb8f3c3ed4d223ed05e3306a2dfd762509186fd2b914a",
+      "bytes": 154245,
+      "blob": "ac262ba77dce05f32e9468d9cb2752bff83c1d15"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/voz/01-apagado.png",
+      "sha256": "sha256:e862e36e5e4254baae32d32c09b9abcae27361b0174402cc2a44f8aa4ca4f63e",
+      "bytes": 216431,
+      "blob": "f7f6d44d2b05cfcaac45eb316f3222d3e11ab56c"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/voz/02-escuchando.png",
+      "sha256": "sha256:ccde60a261f432753906e9abbc077f256c884bbb13b28204d3e9cf99ed7d4ca3",
+      "bytes": 215973,
+      "blob": "900cb50875117090a6a5cf380a290d9a56678895"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/voz/03-turno-respondido-en-voz.png",
+      "sha256": "sha256:2456a1806db6f5c8ae1a86427beb21166eb32156b76173cfd81bc0e8c43eea0f",
+      "bytes": 225939,
+      "blob": "b7506c6ac83dcdd9d54658ff9a777c72b20e7c7f"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/voz/04a-hablando.png",
+      "sha256": "sha256:49ade93039f959eced9973f54d474363d0d9faaf3d49df5855c6fc05752e90ec",
+      "bytes": 250541,
+      "blob": "3da108fb6c35c2dc1d017cedd62a5530717c741a"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/voz/04b-interrupcion.png",
+      "sha256": "sha256:4ef8511621e4dcb34003e0ede590802caf1efa910b92c94a0b5aa7a559bb1868",
+      "bytes": 253744,
+      "blob": "6724dcea242f5a7d380c01f0115c629b638be807"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/voz/05a-freno-pide-su-clic.png",
+      "sha256": "sha256:baaa319611af09b9fb7174b97865eb8802d4a38b1b13b8c513c7df38c73c992a",
+      "bytes": 262044,
+      "blob": "27b1dccc30fbf4b6b78c849ae89edde0b79f5ad6"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/voz/05b-decirlo-no-basta.png",
+      "sha256": "sha256:74315abace886e6d6db6f7c71d3ed3596937d3517b3c9d7ca3db757f5b6fc0a1",
+      "bytes": 265846,
+      "blob": "a775c5f2bdeb27a56c610bbca8a11993c8405b10"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/voz/05c-el-clic-si.png",
+      "sha256": "sha256:649d3e8fa65b51017598da12b84b10cd3884b6cd8303993a9c16a1e6e47522d9",
+      "bytes": 253370,
+      "blob": "c675fa06d47e8e296708b4de69ef3e8a8b0b65ca"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/voz/06-apagado-otra-vez.png",
+      "sha256": "sha256:94e5d4405848cb9fcdf3641a042ca13291d72ab22531ba5eb1af8b59a0de5770",
+      "bytes": 262515,
+      "blob": "746f14dce4d8789afbddc5155cc6c07483bffdfa"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/voz/07-teclado-enter.png",
+      "sha256": "sha256:2503b302ba0e4ec0d11a082c5adc16258aa59ed60ebd55234068d9c8bedae27e",
+      "bytes": 265521,
+      "blob": "0552b2368136068f4a942409f0aac16488faf545"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/voz/08-teclado-espacio-y-alt-c.png",
+      "sha256": "sha256:f55028d25309103290c4f5398403475413ac4cc9944b8b55ca80fae6fec96e38",
+      "bytes": 273660,
+      "blob": "16225d2629c6ebeaa65c5ca0b49feddb69b2f195"
+    },
+    {
+      "ruta": "docs/goals/capa-arbrain-capturas/voz/09-recepcion-grabando.png",
+      "sha256": "sha256:49b20a682c8c2dc0d11820df7fe469389ec83535d3aa6bda769c3d61753b8519",
+      "bytes": 151843,
+      "blob": "34628497889cf1a3b19853ea2366154d3d327d95"
+    },
+    {
+      "ruta": "docs/goals/centro-de-mando-voz-capturas/01-reposo.png",
+      "sha256": "sha256:97f7b6a622e1c39904109458bc5ae473505811801666048cfa99879c0fcf0ee1",
+      "bytes": 283891,
+      "blob": "203ce3a92ce595859a800dcda213206630831d14"
+    },
+    {
+      "ruta": "docs/goals/centro-de-mando-voz-capturas/02-escuchando-con-la-onda.png",
+      "sha256": "sha256:62061ddeca1117d897f6d3cbc6455f5eeb6f3d7ac12af5ca7852deb1b5376193",
+      "bytes": 301182,
+      "blob": "b15b1f1302798262709a1dd6f4872a46800bfb11"
+    },
+    {
+      "ruta": "docs/goals/centro-de-mando-voz-capturas/03-pensando.png",
+      "sha256": "sha256:173b7a2e4277c922e1eacd1c711c5830e7c16a500da9dabc90588d795c86dbe4",
+      "bytes": 304352,
+      "blob": "67f875314f8e7737253ebe875df837b660ada18a"
+    },
+    {
+      "ruta": "docs/goals/centro-de-mando-voz-capturas/04-hablando-con-karaoke.png",
+      "sha256": "sha256:9ece87677992150e66f9cb8dc000a541e7bc761d570024c2663ca387d8be8209",
+      "bytes": 375834,
+      "blob": "0659ebb120d3ddd5ac824ba60382a9df03204500"
+    },
+    {
+      "ruta": "docs/goals/centro-de-mando-voz-capturas/05-interrupcion-antes.png",
+      "sha256": "sha256:114812fe3cea3a4326a174a7f05958c22a2bcc63693fd94f7295b2e4595b1a72",
+      "bytes": 378412,
+      "blob": "f2e63a0bc63b62dcd662f62270fa84d93ee79791"
+    },
+    {
+      "ruta": "docs/goals/centro-de-mando-voz-capturas/06-interrupcion-despues.png",
+      "sha256": "sha256:63604f8af22edc628af100b705aed9dd2e7b794e45a2ce1ecf39c0fb1426242a",
+      "bytes": 342225,
+      "blob": "7c1cab77f8a1e97c3756ea36d380ad646897bd94"
+    },
+    {
+      "ruta": "docs/goals/centro-de-mando-voz-capturas/07-orden-sin-llm.png",
+      "sha256": "sha256:07d7901d4008f88abab3e52de3b733cea3dd21b30f9905ac6db838a83b8b56b4",
+      "bytes": 390804,
+      "blob": "e8ce1c81496c4281d4bf1025c6094db358f1dc6b"
+    },
+    {
+      "ruta": "docs/goals/centro-de-mando-voz-capturas/08-conversacion-con-llm.png",
+      "sha256": "sha256:281f448217bdf7ce61ead3f629824885578b68eab3187e72ebd90e52772c2410",
+      "bytes": 403259,
+      "blob": "2af2618c62f6d7125d2da2f97555702d13c313df"
+    },
+    {
+      "ruta": "docs/goals/centro-de-mando-voz-capturas/09-telemetria-por-etapa.png",
+      "sha256": "sha256:a5e78a1a3d710ca62a9122b40157ec62b1df3e137fdc4836752f8c0c0d9e8e61",
+      "bytes": 45466,
+      "blob": "f8e8495cff6f867b8bee7f69d9d2285a940325dd"
+    },
+    {
+      "ruta": "docs/goals/centro-de-mando-voz-capturas/10-telemetria-pantalla-completa.png",
+      "sha256": "sha256:7f2a2d123362989455468b7f61cd977c0c09ceea76458efb392b7171f5898b77",
+      "bytes": 413468,
+      "blob": "87c5b73b3e5e3c8069d9b1572a3cbb1a5060cbcf"
+    },
+    {
+      "ruta": "docs/goals/centro-de-mando-voz-capturas/11-palabra-de-activacion.png",
+      "sha256": "sha256:80ecb07ede514816d2fd77eda547fa234ea515cfcfb86a0349b9569fc19556ab",
+      "bytes": 410176,
+      "blob": "445e94404329ab8bde1cc31e1ec8defbb09c808d"
+    },
+    {
+      "ruta": "docs/goals/centro-de-mando-voz-capturas/12-telefono.png",
+      "sha256": "sha256:84ca45c4706a85cbf8ac8d315fedecc65c6b722f5843046c19af9fc25b94f8f3",
+      "bytes": 208420,
+      "blob": "eec006d60464915a64a332be6a400eb1204b4794"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/celular-01-registro-cuestionario.png",
+      "sha256": "sha256:b42d24b00c0c860565bc5633c1ca3204497b1d4735e5ad2e5dd0bdfe87941b79",
+      "bytes": 257081,
+      "blob": "6c2bfbcb95d933e7218d735ca681e402b2ee1d31"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/celular-02-registro-guia-voz.png",
+      "sha256": "sha256:fffa5bb20673e62760eea05c5987e7b89adf86e3f2f0baeb68005afad9ef1258",
+      "bytes": 67832,
+      "blob": "3e1b155b76023395854cf1166c34fe4aaf99f232"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/celular-03-agenda-hueco-y-avisos.png",
+      "sha256": "sha256:1f36db458ba924b4b3dc9c47b269d2a79f716584b15bf6d0acbb70c2f009e4cc",
+      "bytes": 227262,
+      "blob": "8e6acfc71d97e124494b2016228cc0ee361d36b6"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/celular-04-correo-newsletter.png",
+      "sha256": "sha256:26b548ecda5954700808c1f11ae1fe2ae6e9f3695117050dd1088b84343fff6b",
+      "bytes": 176194,
+      "blob": "21cad929c06e1751135ffec899fd690bc0e4f47f"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/celular-04-correo-recordatorio.png",
+      "sha256": "sha256:c70ba3e3f86f2fef945031a809f18af9e2956307302e08a6545d1bb0826d6c4e",
+      "bytes": 144120,
+      "blob": "9428126109e9f30282d9d20d0f846c8065ae90b8"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/celular-05-telegram-reel.png",
+      "sha256": "sha256:20211f4e9c357018ed58672af1b2190bb293e95084917fb4abb4a2dd27dc94e1",
+      "bytes": 62011,
+      "blob": "00ecdc68bd7f35e10076cc77caf7b73f783945ef"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/celular-06-entrar-y-mis-citas.png",
+      "sha256": "sha256:b2b4411f909514d32e402ed9035d188cad6092900dc7405113205d04f1da4a34",
+      "bytes": 127628,
+      "blob": "f4f090a7f649de246357ded90252586cca1fbe55"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/celular-07-chatbot-texto.png",
+      "sha256": "sha256:80b7bd51efb16dea11e86f8e2853bc2cde2e8aed9cb1cbc11aee832e91c9274f",
+      "bytes": 78252,
+      "blob": "3b0d454ed3e07371fe525232e4e84b93e20a68f1"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/celular-08-chatbot-voz.png",
+      "sha256": "sha256:c1010abb49ba2857e7b6d07152b7d706b583817f28a6b5861ac73fc2c9420d20",
+      "bytes": 74889,
+      "blob": "4bdc2b74af2d65b3bcd6d2ddc71e5c619d0679e0"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/celular-09-urgencia-derivada.png",
+      "sha256": "sha256:80b7bd51efb16dea11e86f8e2853bc2cde2e8aed9cb1cbc11aee832e91c9274f",
+      "bytes": 78252,
+      "blob": "3b0d454ed3e07371fe525232e4e84b93e20a68f1"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/celular-10-tablero-unit-economics.png",
+      "sha256": "sha256:bc74b3685e00f344e0373d60e9e6b622241af032bcbcc411e75dfed83cb6648e",
+      "bytes": 271583,
+      "blob": "34c4a91928f0c0746da3bd100efbe6656891f622"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/celular-11-grafo-de-atencion.png",
+      "sha256": "sha256:d5448116e20a18158399998692ff0ae33bd92305e6815dfc5e67ac091b925db6",
+      "bytes": 96536,
+      "blob": "a552f7afba7c9bb2a61871a33a0ba84cdd30ddc3"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/escritorio-01-registro-cuestionario.png",
+      "sha256": "sha256:d7bed0e890e21b225d65672049ebb21995be8e0c9914ae0360e012cd4bb5bebc",
+      "bytes": 234032,
+      "blob": "9ff84278771e948725a6115ff1374fd70fb490a7"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/escritorio-02-registro-guia-voz.png",
+      "sha256": "sha256:53e51cd9a4e7951aadcf1f2108d7bd808cd5ed58c7a5c3b311319581f829f584",
+      "bytes": 79350,
+      "blob": "a740a25e7990c82bee21c9d15ceb9f97f2de80de"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/escritorio-03-agenda-hueco-y-avisos.png",
+      "sha256": "sha256:af0162391f6a6c87db3a3091cadac74170d2b149c7ee94753a3191f2f10b8e77",
+      "bytes": 243083,
+      "blob": "256e13996f88e4014829d4481c2f30d244d97224"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/escritorio-04-correo-newsletter.png",
+      "sha256": "sha256:b634b365799a8cc852bbe2df4aae29d21957789b06922ced4aace9cf0edade55",
+      "bytes": 233305,
+      "blob": "4b85c0b49ecec94b1e50572dfc602b5bd94749ca"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/escritorio-04-correo-recordatorio.png",
+      "sha256": "sha256:b1765a90190c87c9d9ef9a0b357bdc208bbf1b7b2f3f8528e0b4febe00dfbeb3",
+      "bytes": 212140,
+      "blob": "4a9203c62dec7ff8a6f7d9a422f6e5473fa974a4"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/escritorio-05-telegram-reel.png",
+      "sha256": "sha256:fa792649c5b5f1334f33e8d3f4ec9228a1bc904f26984d2fb904977decf476e5",
+      "bytes": 71684,
+      "blob": "ad81246f1d017e74cf61ebf9afa6a2fe21743ee0"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/escritorio-06-entrar-y-mis-citas.png",
+      "sha256": "sha256:a150a00bdd6889378a63531031e65d38c1e38e3bdf716183a8e617ebfc1a99aa",
+      "bytes": 145151,
+      "blob": "04314ed5382343df8a9d79c8693463d6f614c2ca"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/escritorio-07-chatbot-texto.png",
+      "sha256": "sha256:a6ee4d7a8271310a92ee56026641869046f8a9b8af7fe43095326cb9de306d22",
+      "bytes": 187205,
+      "blob": "0ad28301788431256899ff1e16fdddf0fb0736a6"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/escritorio-08-chatbot-voz.png",
+      "sha256": "sha256:2b7712ddf21353d780543443e9c50b7221ed543e920219ff175259885da07c7e",
+      "bytes": 185944,
+      "blob": "c147380df8b1c65cc4a3354b35fcffb98bbe8822"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/escritorio-09-urgencia-derivada.png",
+      "sha256": "sha256:a6ee4d7a8271310a92ee56026641869046f8a9b8af7fe43095326cb9de306d22",
+      "bytes": 187205,
+      "blob": "0ad28301788431256899ff1e16fdddf0fb0736a6"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/escritorio-10-tablero-unit-economics.png",
+      "sha256": "sha256:477e0535ab9201029896ad24794ae7c2e01a57449b9d649709ff2e98a019a20e",
+      "bytes": 242136,
+      "blob": "2d4c08ad7e1d3cca2f42308ef4256b000b433f35"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-capturas/escritorio-11-grafo-de-atencion.png",
+      "sha256": "sha256:de5eb89bcbd54842306542b1702dc3a6edb3ae5902021aa6e24ac0692d91fb77",
+      "bytes": 140789,
+      "blob": "0f8c751a8f4d078a5a7fd46fec477cae38b7b4f8"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-medicion/reel-colibri.hoja.png",
+      "sha256": "sha256:05681d308e30827ea34eb822889c90b0784b92b088ba4f2b712783654e134d70",
+      "bytes": 418020,
+      "blob": "8ad91f35f5fe255cbc3b09b53e94e3cdff4e1a8f"
+    },
+    {
+      "ruta": "docs/goals/clinica-dental-medicion/reel-maguey.hoja.png",
+      "sha256": "sha256:8927cdcffdc528f068ab46c5ddba39f686ad7c1cf8cd39ce4c8fc9ae0c275f4f",
+      "bytes": 306037,
+      "blob": "de3b4e616bfff79278bee535921d91a8f1726b66"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/cumplimiento-taller-cocinas-claro-1360.png",
+      "sha256": "sha256:0933b7455e795c865e8a1781f486740381af6b5ba710f2614dcb78667a578b75",
+      "bytes": 191571,
+      "blob": "8e2e33bb7e630743c49c3ebd6bf8e762067ec641"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/cumplimiento-taller-cocinas-oscuro-390.png",
+      "sha256": "sha256:61cb46f733dcbfbd07d0a6f396346b691591acb631330e51f7a16439c0b4b28d",
+      "bytes": 74364,
+      "blob": "6ec70246b8aee22b7973d81e7dbf81aa41c9fc02"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/entrevista-red-dental-claro-1360.png",
+      "sha256": "sha256:ba7bb6f5ecf370e417dc71a0b97569bd27cfd96498c000c3318bdbfb7bfade1e",
+      "bytes": 150982,
+      "blob": "8b33fe5b96e41cc85d1eabad8fead33d68a8c8e7"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/entrevista-red-dental-oscuro-390.png",
+      "sha256": "sha256:988e70356d87baf3f8d41172bc38367021704dbab306ddb449c2988d73a28784",
+      "bytes": 59510,
+      "blob": "9c50fba4469066579a551e82718bbc9486e5cfef"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/estructura-red-dental-claro-1360.png",
+      "sha256": "sha256:9eca01758acbaf7f3025079f21e437aa84f47110c19e0e38c9ef1e9d04524f01",
+      "bytes": 163434,
+      "blob": "3b58fc7640323bb13b879abdcb098c852436a655"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/estructura-red-dental-oscuro-390.png",
+      "sha256": "sha256:378dce5a57d0d8478f268810109d7d24deb9747d2331aa5db6642b5b2e99e40b",
+      "bytes": 63156,
+      "blob": "276b218ed078ce331e00694a5837fa13f6d9b1d4"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/propuestas-red-dental-claro-1360.png",
+      "sha256": "sha256:8e41ae4f26d3b8a102fb1edbd043d1ad153c3e33eec7e17806e09c3aa7fe148f",
+      "bytes": 199816,
+      "blob": "43e69b7360b25fe1bd8e666662f7f0875d5defb8"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/propuestas-red-dental-oscuro-390.png",
+      "sha256": "sha256:e15f13dc3ce114ff8867c339b6591a6c80f47c51f3b3b44d6a54e321b88fab94",
+      "bytes": 68829,
+      "blob": "546792efc82e8200f25d80cab4b528f4f710a90c"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/relojes-red-dental-claro-1360.png",
+      "sha256": "sha256:e2c161f4623eed08ec2422ad8b18dba1c6a51d39830d3473658edf45e6a4b3f0",
+      "bytes": 161838,
+      "blob": "90536dcb82f0215e4e72b17ca4839f90be1ef67f"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/relojes-red-dental-oscuro-390.png",
+      "sha256": "sha256:13769f1d2a215e0899caf63f5327895d18b7c97ca993a1a475d29a56e3a1aad1",
+      "bytes": 56638,
+      "blob": "5b7d80e53014b61d8a4469d694435000345c1ffd"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/tablero-aplicado-claro-1360.png",
+      "sha256": "sha256:609fab4fa8e157579c6279801dee8a072cc157fd7561182de891a34a34399f14",
+      "bytes": 141554,
+      "blob": "1018b2614bd895fa6b74880a5399fa5219f9196e"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/tablero-entendido-claro-1360.png",
+      "sha256": "sha256:5520420a506020c795047e5e51b343a36151f1b49ceb56b46f39b2960fc5b47f",
+      "bytes": 143946,
+      "blob": "eee08c0ed2d19339945d5e708d363eddfb11e779"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/tablero-rechazo-claro-1360.png",
+      "sha256": "sha256:af58fd6d81abd87f32ba5e4ea9075d8b3de45726226f59b88b21c1128f3e4be1",
+      "bytes": 159515,
+      "blob": "4597853066695eff6f4c7c1f17e03243bdaad67a"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/tablero-taller-cocinas-claro-1360.png",
+      "sha256": "sha256:a9750a7ecb13e3e6170bc850d3aad075aea8bb25728168eb54630ee865136523",
+      "bytes": 131877,
+      "blob": "859879f45872d6a5a4cb2bd15421d7e10c69be49"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/tablero-taller-cocinas-oscuro-390.png",
+      "sha256": "sha256:a67fe600444de4e8ce0bb4aae4fc8e476cccc111f4c4883c2498bd99aee865c4",
+      "bytes": 57851,
+      "blob": "a5b0c58903293de41fefd61249b4dd46460e2f11"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-1a-antes.png",
+      "sha256": "sha256:4c790ddb11fc8fa3190ab4513692278a0d8a9f5ab67402d065016dea75df6f62",
+      "bytes": 77536,
+      "blob": "03b0a5a3f4d43bc7544120768f0b8a5edc9134a7"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-1b-lo-que-entendi.png",
+      "sha256": "sha256:09261be3e14e2aa8359b1c838e4a5e633b487f3a64dbfb20ccda6de695fb46f3",
+      "bytes": 75733,
+      "blob": "86417372416e0b131455f4795c0510452ae5adda"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-1c-despues.png",
+      "sha256": "sha256:2b2d5fdf89ab3fcfa5fa412ba637ee772533afeb752d63757cb1332050207b72",
+      "bytes": 640639,
+      "blob": "cab068895605ec0f4db90cfea40bb804c0039989"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-2a-lo-que-entendi.png",
+      "sha256": "sha256:26b28e9e039b3cec8b3714ef0f50ec1e981710691c64338801f6c4f7cca429fb",
+      "bytes": 80036,
+      "blob": "9304eb84f396cf47d846c5cd191457a24405e6c9"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-2b-despues.png",
+      "sha256": "sha256:1d148d6ec55e294fbff5c131e4bb6fae13fa5d93899a5ab77f4691379a2ec906",
+      "bytes": 661391,
+      "blob": "a6a31600c959e2cf54a225343f3ec18473534742"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-3a-mapa-arrastrado-acercado.png",
+      "sha256": "sha256:b8776aee3011b727b57bdcb229231a671cf12433f3b5c3c131c42c952f3102b8",
+      "bytes": 60893,
+      "blob": "a6f921c3b8f05741f9f10c3c9e584caa094eaf57"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-3b-seleccion-por-lazo-filtra.png",
+      "sha256": "sha256:5e06679d18959ef4136fe5a2a5f506403184151b4ebecadaa5883f29a867e974",
+      "bytes": 75003,
+      "blob": "3318f28d668bd736c888fc77e9e1df44ff9e5263"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-3c-por-que-estas-bajaron.png",
+      "sha256": "sha256:e5ea0ba447fc595d3736ffdb75bbad7b0671a029980e97129455ea1fc10490d0",
+      "bytes": 83050,
+      "blob": "1cea5d298c6b8b1dd51344aa0f9a82379fb66081"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-3d-hallazgo.png",
+      "sha256": "sha256:2d908bf534c5419d04e8335c55b8eef555a0748f4a63a743e0c3deb309b5dba5",
+      "bytes": 41502,
+      "blob": "3a6df1e280b76396317f99ef3c696135bb902964"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-4-procedencia.png",
+      "sha256": "sha256:73fa5386d4c4a7626797fac647a04e7d98d782b16aa4b7fb2d32dda0f0734e9b",
+      "bytes": 78950,
+      "blob": "01d949510d18add3cc834da5aefb7fc5da414c15"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-5-versiones-comparadas.png",
+      "sha256": "sha256:6b6017b12a2a763f0c3750e6409b1a7e468e30d72db433a7c49a18ef31a08d4a",
+      "bytes": 84296,
+      "blob": "6edfdbc5444acfe1670e1958fce4548b4e0db21e"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-6a-mapa-con-senales.png",
+      "sha256": "sha256:c1b11291acdc85a35144f82067ab23d9071dae8c67ea0c633cf1fa44ce14af1d",
+      "bytes": 60442,
+      "blob": "676d868de201148ab74bc23f4608d72e1d9d0a2d"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-6b-ciclo-detectar-aprender.png",
+      "sha256": "sha256:4ed47433e845f3fffe72e0b170c4369b90287ec8e96df8a7b2e24a306be32b63",
+      "bytes": 262385,
+      "blob": "535639f4876613660481bd20c3956b6e61599541"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/celular-7-sin-metrica.png",
+      "sha256": "sha256:0ec70ef4a4560b0aafe85cba889bbb060e0b6cb791920205a59700fbff07d307",
+      "bytes": 24925,
+      "blob": "f82e4553ac2e5ef845cc44432ed371836aa52ded"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-1a-antes.png",
+      "sha256": "sha256:e0b40f4f5476104238dd4b678bff7d9bf3761e74a17b0da5337ec19d57d9272f",
+      "bytes": 179507,
+      "blob": "0ea094d692917d6ac35b34fe0d922a112c03033a"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-1b-lo-que-entendi.png",
+      "sha256": "sha256:295bc5c7733f0ede8ca1e021c31700226454b707ceeb41a3b198fe39d31c7a0a",
+      "bytes": 833690,
+      "blob": "b23b12d1116e6c0289a47cff3485b15923482cdf"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-1c-despues.png",
+      "sha256": "sha256:c711d571b46358ce6f1cb9a91eed783cbafdb1636dd98be72b14fa86bbcbb674",
+      "bytes": 780346,
+      "blob": "7e9e5337c7dd11589d805875d6efa5c73e5ed89c"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-2a-lo-que-entendi.png",
+      "sha256": "sha256:8314c1f0598b41c11ce95f79bf61569bdfeefb7aef61b90d3d3d3eb06d180f83",
+      "bytes": 190588,
+      "blob": "615e4d6013280a69bc78343487da6a7582e0ad25"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-2b-despues.png",
+      "sha256": "sha256:ec2f7ac268fecb2c69639808fe2e02a5ca06bb7c559c38fa7f7bd00500209aa7",
+      "bytes": 789208,
+      "blob": "7205c47f621aa49b8f9b7451a00dcb5bdc91dd15"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-3a-mapa-arrastrado-acercado.png",
+      "sha256": "sha256:17190952f8a1bfc127697a59a1c6a1e4acf1187c5218d4107ef36de1ce5d785f",
+      "bytes": 118076,
+      "blob": "ffa3a55e7e7b068cb8126c333a41010610484295"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-3b-seleccion-por-lazo-filtra.png",
+      "sha256": "sha256:77a2e1d01c64c20dfb9ae8ea263aa61909fbda620154bc9619431859c856edca",
+      "bytes": 720366,
+      "blob": "e6fd1c04bfee9b39b4c0d3edcec0775f5ed3d179"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-3c-por-que-estas-bajaron.png",
+      "sha256": "sha256:947bfb8652c30a2d53c98c370fce3c3fa3459b40ed671438d69d51962e1acbd6",
+      "bytes": 200554,
+      "blob": "b28ca2f672bc6cbf51435e5e21198a9dd0eae516"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-3d-hallazgo.png",
+      "sha256": "sha256:83d21bdb7f40ddceeff92bdf48fb96fcb6b285c8ae29197aa24305b8a0873c74",
+      "bytes": 40404,
+      "blob": "e7eba305820e7410d002c987bfc038edd5ac48d6"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-4-procedencia.png",
+      "sha256": "sha256:c7a227343690f24a9e0fa584a713d9ddeb105e75a8caf4670c8819b4aa03eb84",
+      "bytes": 70464,
+      "blob": "7cff16ae5b4e78d39a80f27e4f8990f7bba501fd"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-5-versiones-comparadas.png",
+      "sha256": "sha256:f686f90244ab2422966dac016291aeea9d80c58df6cbc34af4f294536e999331",
+      "bytes": 81876,
+      "blob": "fe5f30fba4d4cfb782dbf4d81c4d8ca2a2d99e1a"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-6a-mapa-con-senales.png",
+      "sha256": "sha256:17190952f8a1bfc127697a59a1c6a1e4acf1187c5218d4107ef36de1ce5d785f",
+      "bytes": 118076,
+      "blob": "ffa3a55e7e7b068cb8126c333a41010610484295"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-6b-ciclo-detectar-aprender.png",
+      "sha256": "sha256:7a1473f76716555c2baff175e433b66967846e2f56ea59348285f0364011d4cf",
+      "bytes": 296879,
+      "blob": "e3f2c06bd1c51194dffceb6a1ffeffbd457fc76b"
+    },
+    {
+      "ruta": "docs/goals/estudio-dashboards-capturas/escritorio-7-sin-metrica.png",
+      "sha256": "sha256:61fa2d54d5bfabc3a4cb899f4667b54cf56cababe6e569856cdd23c56da7bf2b",
+      "bytes": 25435,
+      "blob": "e250aca0c727e69abc9c948aefb02578d041538b"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/antes/laboratorio-etiquetas-claro.png",
+      "sha256": "sha256:8a38590a8d63a534c8906c806341039743c1e5fd08a5ade5897fc8c743c22eb7",
+      "bytes": 176504,
+      "blob": "0804e5424fb0e1d824380685e01629f0cd48783b"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/antes/laboratorio-etiquetas-oscuro.png",
+      "sha256": "sha256:2db12d9b5494cb08654b04c97ae2bb91591e0a3b7e6412a25a5c78b6b0824d46",
+      "bytes": 175821,
+      "blob": "bafe68ed6a7fae8cbc57e87de7657619e621cec2"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/antes/laboratorio-pymes-claro.png",
+      "sha256": "sha256:e5b7e6c8a4c983e65b9380d9e8e258dcf84de9c785e5b799a9a87e7fa1accf1f",
+      "bytes": 174866,
+      "blob": "6c1df9a4703bc0001a2b4a567f28855349e3bae6"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/antes/laboratorio-pymes-oscuro.png",
+      "sha256": "sha256:6bb977f2e8985e4cc8bdaf69e7c1de3ed886ea0331ef84f7d7ddead2352e7e5a",
+      "bytes": 173903,
+      "blob": "dde2d6fb39ae7a668e81fc86e7232d4770a90dd4"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/antes/login-claro.png",
+      "sha256": "sha256:b038feb0bb074184a82b4e0c07b855b28c69bd2c068dcc12d00f45dba0399ec9",
+      "bytes": 24378,
+      "blob": "4355cefbb961c673428ab13d862f7b2305d623bd"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/antes/login-oscuro.png",
+      "sha256": "sha256:b17bc55e3ee02185c8f1e08017eea0645d9bffc5c72823e295ea0ec0f6627882",
+      "bytes": 21789,
+      "blob": "9054e49ea3e0e3c4e6f5a5f8cf464c398c87e6ae"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/entrada-invalida-claro-reducido.png",
+      "sha256": "sha256:e1dc5bdb785eb4d4ca4e5833f06502926a43d335461f10119425d23baab1e872",
+      "bytes": 118779,
+      "blob": "dae1739e26d959724f1d3b9ea2f64c8ca259d849"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/entrada-invalida-claro.png",
+      "sha256": "sha256:be6c2a4e237d0ba1daa1d031bf6dcdc95ffe2feb84017f5b8ad87368ff52cced",
+      "bytes": 118774,
+      "blob": "0e4b4ea670f73df90357374642b3380635ce5db3"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/entrada-invalida-oscuro.png",
+      "sha256": "sha256:7098ffad5b7d09eb6294c36f4e774247333bafb5a2b90c5b1c04ffd86c28606f",
+      "bytes": 120903,
+      "blob": "9fd67b6dec9fead9d183d2d8c7e0e031d9589054"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/gs1-digital-link-claro-reducido.png",
+      "sha256": "sha256:7030d14bc7ac762097f47286c6779a3294294d824012d256508f10393075652b",
+      "bytes": 138543,
+      "blob": "faed54d41cf09da35b11141adbbc622e258f15ee"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/gs1-digital-link-claro.png",
+      "sha256": "sha256:7030d14bc7ac762097f47286c6779a3294294d824012d256508f10393075652b",
+      "bytes": 138543,
+      "blob": "faed54d41cf09da35b11141adbbc622e258f15ee"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/gs1-digital-link-oscuro.png",
+      "sha256": "sha256:82da732b391861609e282dbf35c5b03c4d178d6be9e133a0d9eda6fffe3b69ac",
+      "bytes": 141593,
+      "blob": "047b2e7de9d15337cb4812f9aba392479d76841f"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/ocr-factura-claro-reducido.png",
+      "sha256": "sha256:ed58fe7fd56d8acddd5521d9718e57df21c252daa38f8e0ced3b43b07b64e853",
+      "bytes": 142709,
+      "blob": "9377ce514e1abcf50032236850ef36f366dbbf1c"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/ocr-factura-claro.png",
+      "sha256": "sha256:d339b2896362b4d38e7bad2d97385b6f10d1a33db0eb7c4ae120b680b7b15e8b",
+      "bytes": 142713,
+      "blob": "e2faf15b1b038205407efa7a1ec145b9b1e7250b"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/ocr-factura-oscuro.png",
+      "sha256": "sha256:e82f284033b69725af71cdb1450cce261bf2d3a25f532f954fb883b632a617ef",
+      "bytes": 146174,
+      "blob": "a5f45c8e0ffc650ce4ca08487a8a0b6371007749"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/peor-caso-etiquetas-claro-reducido.png",
+      "sha256": "sha256:aef0bcf76b7345cd45c3674e5ddc312463487a43f93be1bc9b46569aebc78a17",
+      "bytes": 127103,
+      "blob": "b04335ae19e55a24b3e572f9f5776d9457f28d2f"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/peor-caso-etiquetas-claro.png",
+      "sha256": "sha256:e5916b466f8ad6c5e3fdd0260313aa59d68b33c20164e8741d162c143cf04262",
+      "bytes": 127106,
+      "blob": "9daed635d86e21c295df9f43891eded0b64ea963"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/peor-caso-etiquetas-oscuro.png",
+      "sha256": "sha256:e9e96c0225c5dde36f79ef5648d5a7052cc80b03523e45552c07378616eca2b9",
+      "bytes": 129834,
+      "blob": "8660ffe918c8f8b46c47d412ffe468bb8b729026"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/peor-caso-nombres-claro-reducido.png",
+      "sha256": "sha256:62ab29e066ba966a5907e350f7402c52b44071c7e7eee2f864364fb8cc792aec",
+      "bytes": 131609,
+      "blob": "0acdb1572c2cb446b41910b91710a9ff09401062"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/peor-caso-nombres-claro.png",
+      "sha256": "sha256:d9ea65c5246c579d88b2b25c0e40685fe7ae42f3285bddf67fdb9aa8a497371e",
+      "bytes": 131611,
+      "blob": "bf3d95aba1480d60bd318453a5e592315d4157ce"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/peor-caso-nombres-oscuro.png",
+      "sha256": "sha256:7fb61283f8dac1e336ab3b8219f94aa9e718e0984e9710827646f83727f65af0",
+      "bytes": 134408,
+      "blob": "7f93c220e0e1a5eb27d80fb1e29e5d6f811eafb8"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/peor-caso-textos-claro-reducido.png",
+      "sha256": "sha256:862db52e5c4ec152c512905127ca1385772a2b6c4b88117a7381c7e7856caab2",
+      "bytes": 127531,
+      "blob": "69094e796967cfe0b854355985600a80b80f7a23"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/peor-caso-textos-claro.png",
+      "sha256": "sha256:5147a38f44e90c6e4b2e59d343870e7916d630528f79d0640389f7b25494cdf8",
+      "bytes": 127535,
+      "blob": "1deda0a9616dafa47cd3ea9cc2f7973c470e9088"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/banco/peor-caso-textos-oscuro.png",
+      "sha256": "sha256:94a9eb43cc03b8a1af03319eca2bafc36a86cc5df47d253f3d78e1c8bb0d41df",
+      "bytes": 130152,
+      "blob": "99f193a2aef65d96e689e8a6ecce155d88b143ae"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/despues/laboratorio-banco-claro.png",
+      "sha256": "sha256:2a7f627bd9b4237b642df73df07c1007d9bec34792014925fcd025287abcf7a5",
+      "bytes": 109711,
+      "blob": "d77820191d43db5e58bb94e776776c61b4d3fa15"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/despues/laboratorio-banco-oscuro.png",
+      "sha256": "sha256:b6bad917bdecfd2a7a6e769a1b88aafad0a2e4008167940b1384318b169f4b65",
+      "bytes": 112185,
+      "blob": "46888e5dc154d90bdd3e7499f7c31c003245fd02"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/despues/laboratorio-etiquetas-claro.png",
+      "sha256": "sha256:65343f2b498452910dc0d8a83da327475de7c801b267cc9dcdffb1af23f2b3e1",
+      "bytes": 131787,
+      "blob": "a241fb4eb6806abb2720b57d1c17fe13e1566615"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/despues/laboratorio-etiquetas-oscuro.png",
+      "sha256": "sha256:ea0b9cd0cdfbb0a99467d23d97bef5834b3342b31a3eac57414273fbc1e533d3",
+      "bytes": 132054,
+      "blob": "15ab7ec311ae52a5b8d1975740041f2d9a1d7336"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/despues/laboratorio-pymes-claro.png",
+      "sha256": "sha256:cb8ada2221d2d32865eb355c8e3a2b5424e9273d82366b0d0838d0a84d90ec16",
+      "bytes": 134302,
+      "blob": "6812b96576c1a9ca906d4ff56ae2bc73317a3308"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/despues/laboratorio-pymes-oscuro.png",
+      "sha256": "sha256:e520106dd881d34c4aeb5ccfeb4a62bc1cfc8cdd24160808d98b853629d4c89f",
+      "bytes": 135057,
+      "blob": "4b272482e68e46ce2c248c3d6bf91de2b3f28f10"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/despues/login-claro.png",
+      "sha256": "sha256:b6e7570fc8cd02059693de1551ff103fee99c46905f55b054da7f9215cf2bb3a",
+      "bytes": 19963,
+      "blob": "7e7a8dab422c3f32f2b620a0ae1d5a7fb43c52c1"
+    },
+    {
+      "ruta": "docs/goals/gradio-marca-turno25-capturas/despues/login-oscuro.png",
+      "sha256": "sha256:a72b1923a3460be06dfd12013f1232b87736347b6ee6a90a1d3645beef92fb63",
+      "bytes": 19381,
+      "blob": "68392822807155a898d91b986a375757fd5ad654"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-01-la-mesa-abre-con-el-compositor-y-el-aviso.jpg",
+      "sha256": "sha256:6c438a14ce98c3604f5f3ec90ccba562886683038bb13ae6baeade77b71d341d",
+      "bytes": 81653,
+      "blob": "1b41e6f9aa4c055754737e6de4aee57f8bb6d178"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-02-caso-conocido-la-l-nea-de-tiempo-y-la-soluci.jpg",
+      "sha256": "sha256:281d23db2f6595662093faa91e3bf26f8309360d6ac6e5895985a7d00d1d1201",
+      "bytes": 129896,
+      "blob": "a28757669196e0ab3f9288e6bc1ba6f26828106b"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-03-la-evidencia-le-da-con-ocr.jpg",
+      "sha256": "sha256:479d7cdeee2433753e61642a850b0aa17f67f726ec51e1c3c4e174ae8598a323",
+      "bytes": 10795,
+      "blob": "4fb1bf29ca999540df84ed962f8e7cfbbdeeeda6"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-04-aprueba-en-la-sala-el-antes-y-el-despu-s-del.jpg",
+      "sha256": "sha256:4852c953b3af4396d61f3b0eb51435a3db91b9ac873a6b6b2be1f4b638615abb",
+      "bytes": 40105,
+      "blob": "f8eec99acc1634524be77bea2e79f5a2b6757227"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-05-retro-por-paso-y-veredicto-del-caso-guardado.jpg",
+      "sha256": "sha256:059fc3915a9a52ab1673004e0c7c660f02ca2989ea90c2a8ec96ddf84279e30c",
+      "bytes": 99678,
+      "blob": "45dc7569b49a7c7ffb0281d423a38c3b2148871c"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-06-no-lo-s-la-ense-anza-y-la-propuesta-de-regla.jpg",
+      "sha256": "sha256:ca778bd084b851f3ac17b3a46240af6a0e6431add81d9228c70b7dc727e4c863",
+      "bytes": 67873,
+      "blob": "cd5e41e473ac928c05a0ff144ac21199b6a984c1"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-07-un-dato-personal-se-rechaza-antes-de-enviars.jpg",
+      "sha256": "sha256:d690fc29a7b29d0ce763c55f7b569cdbfa5a302fdd86ff681b089ba4c5380943",
+      "bytes": 83767,
+      "blob": "bda9a40cb1fe3775882e3a8bacd3037190da2d92"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-08-un-caso-de-n-mina-queda-en-cuarentena.jpg",
+      "sha256": "sha256:a8d1538b950197511726c222607674837e57dde8511f26d63b252c478b37c8d7",
+      "bytes": 23162,
+      "blob": "f2e6f2c82c79b67c6521e35cc2d229df5b766354"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-09-la-mesa-a-ancho-de-tel-fono.jpg",
+      "sha256": "sha256:cde8043ff28240d846b545ef6e215b0f3be2f3cabc58d2085fcfaad29abab7d2",
+      "bytes": 240494,
+      "blob": "9c14ffe634d7412d7a497ed39c0a71e521968296"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-10-lo-que-dijo-el-experto-para-el-laboratorio.jpg",
+      "sha256": "sha256:4c2da96d8336e90333659ecaf976f297d15a112f0ec3261071661bfc86656128",
+      "bytes": 113277,
+      "blob": "2e88acc8b161ff8b6f2da6c4e7442070fbbc2b25"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-11-el-experto-ve-los-candidatos-como-hip-tesis-.jpg",
+      "sha256": "sha256:079c2b1f47f50d5b830ae2159438b7d0b395bcb1f3c2539cc7fa34f55b7fdc86",
+      "bytes": 118719,
+      "blob": "8d5343ed193e02ffc6371c04911c8edf42f2a75c"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-12-antes-la-hip-tesis-de-miro-sin-validar.jpg",
+      "sha256": "sha256:6361536c38ad1bae58f672f156c4bf70229e8aac516ea935b5e2c97ff0306685",
+      "bytes": 25484,
+      "blob": "6883968b20eb086b104b4a036b360d845b8071bf"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-13-despu-s-su-correcci-n-queda-como-propuesta.jpg",
+      "sha256": "sha256:362d8fe6fe8318777134db68170ecd549a81aa0e1f518023c9ac896ccb7e5625",
+      "bytes": 26778,
+      "blob": "2f72b69b01fdda78a7534289807cac2313e436dd"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-14-el-mapa-del-laboratorio-con-sus-conteos-real.jpg",
+      "sha256": "sha256:dd33d2c537a0abceabb59536a5099a7988cca505f01d5f6187eadecc04e6dc6f",
+      "bytes": 166420,
+      "blob": "194eeed8a7f385057141aaeedfcf95abe3be9317"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-15-el-detalle-de-un-nodo-candidatos-por-m-dulo.jpg",
+      "sha256": "sha256:3dcd68a1db87cc65ad0466c28516d4137dbb78a47d57843a4f38fcf57d2551c5",
+      "bytes": 48576,
+      "blob": "931f6cb5ee97277e5ba3ee81c05ed82c1310ee26"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-16-el-laboratorio-ve-la-correcci-n-del-experto-.jpg",
+      "sha256": "sha256:16d8cb32a1ae9e3a3fdbb5e63145bf00dc4ab169de44a33183df2d8efa2a3642",
+      "bytes": 25457,
+      "blob": "e6a3b8029b2ba90c1abf1003f338bb44942920b3"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-17-el-experto-recibe-404-en-el-mapa.jpg",
+      "sha256": "sha256:4101d763c12ebe56e724d43db64ce5b04b91515dd3218269d8fa00f8a6785652",
+      "bytes": 9474,
+      "blob": "09aa17d1b42955c4b7f6275890548ef4deffa7e8"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-18-el-mapa-a-ancho-de-tel-fono.jpg",
+      "sha256": "sha256:716599568cc424713c3752b3abacad84b176318b34107beeed5e896515adff2d",
+      "bytes": 144397,
+      "blob": "fbd447be2831df25eda1f32e0a976fbcd91c3ffb"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-19-el-nodo-de-la-web-en-el-mapa-con-sus-conteos.jpg",
+      "sha256": "sha256:9bd52eddc83a027c96921634d1e45e2ea2b59b943e49b589d10fac2b4b7ed59c",
+      "bytes": 39806,
+      "blob": "b79efd91147e14da89bbef56c39705c90ba18d44"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-20-el-detalle-de-la-web-pins-cruce-y-vigencia.jpg",
+      "sha256": "sha256:394327a795877bd34973bbbd8bc29b43f9b93eb2bd2ece970dba6dcd1c0e10ce",
+      "bytes": 62256,
+      "blob": "f85d5c7544a4f6ce1de42569893f43a45b90b492"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-21-un-candidato-de-la-web-con-su-cita-y-su-fech.jpg",
+      "sha256": "sha256:2338ba6d1696413b6b24b45e84804f9d13b888a0db763e9399fb583294622db3",
+      "bytes": 51043,
+      "blob": "b2a8cfb21e348c74fcfd84a8f5157c2994043475"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-22-un-candidato-de-sapstack-con-su-corroboraci-.jpg",
+      "sha256": "sha256:4f41f9459d82dc6eb60eb261d26423e425b79e10e8cfbc04cbec0b301e936e9e",
+      "bytes": 48703,
+      "blob": "7f38433325b43c1e851119f84bc7eedeeaba8b0f"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-23-antes-el-experto-ante-la-nota-de-seguridad-s.jpg",
+      "sha256": "sha256:2338ba6d1696413b6b24b45e84804f9d13b888a0db763e9399fb583294622db3",
+      "bytes": 51043,
+      "blob": "b2a8cfb21e348c74fcfd84a8f5157c2994043475"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-24-despu-s-su-validaci-n-queda-como-propuesta.jpg",
+      "sha256": "sha256:5d75311ab5b51c21a7dfb4fc77d6675978b6aacb2675d50791facf6a6b23ddc6",
+      "bytes": 46916,
+      "blob": "85de6ff3928e19026685c3759d49c369d6e3df33"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-25-el-laboratorio-ve-la-validaci-n-de-la-web-co.jpg",
+      "sha256": "sha256:77ff6ddf6afe5e5c52a52bebf265f5ad044b82b68db1301f81fd286ee109fe2d",
+      "bytes": 28381,
+      "blob": "b7eba7e727c8bf39c1abdfd39b93bb2e7b7686a3"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-26-con-la-web-dentro-el-experto-sigue-recibiend.jpg",
+      "sha256": "sha256:4101d763c12ebe56e724d43db64ce5b04b91515dd3218269d8fa00f8a6785652",
+      "bytes": 9474,
+      "blob": "09aa17d1b42955c4b7f6275890548ef4deffa7e8"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-alojada/mesa-01-la-mesa-abre-con-el-compositor-y-el-aviso.jpg",
+      "sha256": "sha256:e95b7c6bcfe4e95c737af2baacc6486059bf86a243bfc017ef2f547c9211e4d3",
+      "bytes": 99365,
+      "blob": "e3dd165236519bee26081244d4d044ed1e48626d"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-alojada/mesa-02-caso-conocido-la-l-nea-de-tiempo-y-la-soluci.jpg",
+      "sha256": "sha256:999345070265b4d43dd6f066d47c43628884179da2ee1c4c269d6bea5db5debc",
+      "bytes": 147386,
+      "blob": "db045adc79e612a4322301a6176c7d44ed6eb5bc"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-alojada/mesa-03-la-evidencia-le-da-con-ocr.jpg",
+      "sha256": "sha256:69cd96e2a40b3098dc273ec980b45334d0fb44f2a31de0b0f793e871934fce2c",
+      "bytes": 10829,
+      "blob": "4d28d55792218a6bf1eae306b85367be3a964185"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-alojada/mesa-04-aprueba-en-la-sala-el-antes-y-el-despu-s-del.jpg",
+      "sha256": "sha256:4852c953b3af4396d61f3b0eb51435a3db91b9ac873a6b6b2be1f4b638615abb",
+      "bytes": 40105,
+      "blob": "f8eec99acc1634524be77bea2e79f5a2b6757227"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-alojada/mesa-05-retro-por-paso-y-veredicto-del-caso-guardado.jpg",
+      "sha256": "sha256:e7e2798122b5e060dd0756fc74cc8721d30f29e34a8c70c9dd44671f733ae6a9",
+      "bytes": 110681,
+      "blob": "c6db2a699b674a77ff9c99c20c68fe86bd9efe88"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-alojada/mesa-06-no-lo-s-la-ense-anza-y-la-propuesta-de-regla.jpg",
+      "sha256": "sha256:b27423f23517abde288f8e06a5e173b3d16438e94556b2229068fc9f703f951f",
+      "bytes": 67951,
+      "blob": "261fb1d505e183c2bfe74ec10939319da82520ce"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-alojada/mesa-07-un-dato-personal-se-rechaza-antes-de-enviars.jpg",
+      "sha256": "sha256:221ea5b033933e99e07dc3ea716857bc1e1644be65361a1ef8420b5545775e29",
+      "bytes": 83779,
+      "blob": "8bad80774b1969bd3d8eb54e07edece90d98d98a"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-alojada/mesa-08-un-caso-de-n-mina-queda-en-cuarentena.jpg",
+      "sha256": "sha256:a8d1538b950197511726c222607674837e57dde8511f26d63b252c478b37c8d7",
+      "bytes": 23162,
+      "blob": "f2e6f2c82c79b67c6521e35cc2d229df5b766354"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-alojada/mesa-09-la-mesa-a-ancho-de-tel-fono.jpg",
+      "sha256": "sha256:81134760213e313d4ec094be7bc5d25f4578bf6869a65fc8a204df15e7b3a5dc",
+      "bytes": 252502,
+      "blob": "abc24059ce0b1dd5837fb543c2d4b53342dc039f"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-alojada/mesa-10-lo-que-dijo-el-experto-para-el-laboratorio.jpg",
+      "sha256": "sha256:9686db0a497a68670030309d98c01278550f214e5c6dc947cc6c0bd287052fa4",
+      "bytes": 183006,
+      "blob": "e1e0b7869fe06e6cef3509eab458ce66f82ccfe9"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-alojada/mesa-20-tras-dormir-o-redesplegar-el-caso-sigue-con-.jpg",
+      "sha256": "sha256:13f2df21d77fc6819da5774254020f1c466d844bfe3ada8301676e51afb32b56",
+      "bytes": 157700,
+      "blob": "f9c5b1db1701f229624bdc73cc5d4f6d52937234"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-docker/mesa-01-la-mesa-abre-con-el-compositor-y-el-aviso.jpg",
+      "sha256": "sha256:087a6dbd67354519b89841faf7da66f96c1ed41cfd2abe2eff8458801bd735bc",
+      "bytes": 80127,
+      "blob": "217fae1fb48d764cae8b94f3d073b6f7ee2b1072"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-docker/mesa-02-caso-conocido-la-l-nea-de-tiempo-y-la-soluci.jpg",
+      "sha256": "sha256:17a51656cf4e6024d2e4d65115aba6703e1dc44108a2cfa5943532b2c6631ac5",
+      "bytes": 128473,
+      "blob": "abe8b1b5f60e4c3abf6a65e889f884e946da83be"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-docker/mesa-03-la-evidencia-le-da-con-ocr.jpg",
+      "sha256": "sha256:69cd96e2a40b3098dc273ec980b45334d0fb44f2a31de0b0f793e871934fce2c",
+      "bytes": 10829,
+      "blob": "4d28d55792218a6bf1eae306b85367be3a964185"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-docker/mesa-04-aprueba-en-la-sala-el-antes-y-el-despu-s-del.jpg",
+      "sha256": "sha256:4852c953b3af4396d61f3b0eb51435a3db91b9ac873a6b6b2be1f4b638615abb",
+      "bytes": 40105,
+      "blob": "f8eec99acc1634524be77bea2e79f5a2b6757227"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-docker/mesa-05-retro-por-paso-y-veredicto-del-caso-guardado.jpg",
+      "sha256": "sha256:84104a738363c3a5f64d7190e09f6c0bcf4122d271650079a3a794172079cbb5",
+      "bytes": 98301,
+      "blob": "dafc2953caaed105b00b913be3f567199cfe0d7a"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-docker/mesa-06-no-lo-s-la-ense-anza-y-la-propuesta-de-regla.jpg",
+      "sha256": "sha256:ca778bd084b851f3ac17b3a46240af6a0e6431add81d9228c70b7dc727e4c863",
+      "bytes": 67873,
+      "blob": "cd5e41e473ac928c05a0ff144ac21199b6a984c1"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-docker/mesa-07-un-dato-personal-se-rechaza-antes-de-enviars.jpg",
+      "sha256": "sha256:d690fc29a7b29d0ce763c55f7b569cdbfa5a302fdd86ff681b089ba4c5380943",
+      "bytes": 83767,
+      "blob": "bda9a40cb1fe3775882e3a8bacd3037190da2d92"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-docker/mesa-08-un-caso-de-n-mina-queda-en-cuarentena.jpg",
+      "sha256": "sha256:a8d1538b950197511726c222607674837e57dde8511f26d63b252c478b37c8d7",
+      "bytes": 23162,
+      "blob": "f2e6f2c82c79b67c6521e35cc2d229df5b766354"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-docker/mesa-09-la-mesa-a-ancho-de-tel-fono.jpg",
+      "sha256": "sha256:967a23270a338f06f30d35af6889ad8fd76d8450480d72ba0f64552107481fae",
+      "bytes": 236885,
+      "blob": "832392e0a4f7614a1c088e3cdc38b849527255fc"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-docker/mesa-10-lo-que-dijo-el-experto-para-el-laboratorio.jpg",
+      "sha256": "sha256:8e764784f35bb1e06a7e77758f0227ff31f58901a7331df2617002502fe9af64",
+      "bytes": 111068,
+      "blob": "43ca070e481f2d26f798bec8c1c1e261fe718b05"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/mesa-docker/mesa-20-tras-dormir-o-redesplegar-el-caso-sigue-con-.jpg",
+      "sha256": "sha256:68074a22721a0746916f3c53adb7d69b1adb49bcefda4530798a829a70bf461d",
+      "bytes": 143015,
+      "blob": "fe35de69714b78b03876e1314391490df466da0e"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-01-n3-levanta-una-incidencia-con-adjuntos.jpg",
+      "sha256": "sha256:0a9f253e7e5b3aa04ed46fe861dc9b8f89dc61a70dcd6430822caeb098229c48",
+      "bytes": 345876,
+      "blob": "6a2144a34bbad5d68e7acbbc1774f3a295e2c782"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-02-evidencia-extraida-por-campo-y-en-revisi.jpg",
+      "sha256": "sha256:8d344c1f79e0027bd98f7763dcd5930f15d860cec8152d382581a8b5acd4fe1d",
+      "bytes": 74408,
+      "blob": "759e24d9be2ee41cae837bff614d3d287bcd059d"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-03-el-agente-categoriza-con-la-evidencia-y-.jpg",
+      "sha256": "sha256:35c0a0ae1610bced2623b9a7f28f046ffd6f8ab00a81c56ea6eae24c797976de",
+      "bytes": 166537,
+      "blob": "f6f09fc5ba2e2715a11eba7aa78fed1c9c38c3f1"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-04-5-aprobado-por-el-hil-y-aplicado-al-simula.jpg",
+      "sha256": "sha256:d53a38b2be95fca834b8aca2fb092566e63ed57966e02c66548b710a4774625f",
+      "bytes": 32358,
+      "blob": "43d2d2ac7c22c67f7aba0ff81ce271aff8c1aad2"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-04-plan-del-caso-conocido-en-la-sala-con-ve.jpg",
+      "sha256": "sha256:bec7432d996f2489cb2e8c2fe41d32191e0ce2262a43e397742073dfb4c088e1",
+      "bytes": 22570,
+      "blob": "a147f4beeddf0aa5ed463f73ab1fab77d1f512c3"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-05-caso-desconocido-anonimizado-al-sandbox-.jpg",
+      "sha256": "sha256:607660dbbfadaa901cb9c593ea5a0aacce692b554f48be1fde3eae3c011cc604",
+      "bytes": 128258,
+      "blob": "a4d43528662e44468e434a7bedc9b82cb8f8ff78"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-06-a-revision-el-agente-corrige-y-propone-l.jpg",
+      "sha256": "sha256:8503dd0b633035550f7c1687ff279b761a16a80815c5287a20f33094ac814846",
+      "bytes": 53581,
+      "blob": "6e987c48dc9cce9c047d53d1295b3b641ea00245"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-07-workspace-del-consultor-con-sla-y-horas.jpg",
+      "sha256": "sha256:f746d3239a9f3424b64530204f9f60ce64e84597e8e2937ce01384f60c769681",
+      "bytes": 46319,
+      "blob": "57489559983d273e6c132dc61c76ad157d6071df"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-08-tablero-del-n3-con-metricas-y-foda-que-c.jpg",
+      "sha256": "sha256:49acf8eea04ca2ca86431f05400577f6266de8cc6723b0b0c0dcfc9f110a7069",
+      "bytes": 41664,
+      "blob": "36d76d6042e1ad631d25480fc6c3d1f9f4bd1284"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-09-5-vista-del-experto.jpg",
+      "sha256": "sha256:3132f6ebaaa17c117b2179e03b00b38c676f447ede70c2cf104a75a505fd51aa",
+      "bytes": 146307,
+      "blob": "43597614706f5fc4c1afba496cba5e507fe7b143"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-09-vista-del-superadministrador.jpg",
+      "sha256": "sha256:f0d6f62b935c063993491c78c99d8b7e93eaef756117387e8a12722883d575ab",
+      "bytes": 159077,
+      "blob": "5ab3e7d289f3ceddd8ab6ae85bb99e30f6821868"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-10-5-la-v2-se-aprueba-en-la-sala-con-la-sesio.jpg",
+      "sha256": "sha256:23d565243090771724934f86706d1eb2ad997624dbfed83c4e2186fa36d3a65f",
+      "bytes": 66794,
+      "blob": "233eefa3de984f1ebfc5cc35b19b4008fab2d9c6"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-10-chat-del-hil-metrica-con-definicion-y-pe.jpg",
+      "sha256": "sha256:23f523cc751415c2398850ed97070b81937f11bf1b6d1f7e3327cc346d7cae93",
+      "bytes": 35760,
+      "blob": "fbf0368d9870f01ce257143babd73897ddaac14e"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-11-5-incumplimiento-de-sla-con-su-evidencia.jpg",
+      "sha256": "sha256:0996a0e54e36cad584033800309c552f9ed7b3afcc4ceb8639d1be62a7b7d324",
+      "bytes": 40001,
+      "blob": "66236cae2875f73a456f655f26498d7ee4ea1af1"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-11-reloj-de-una-incidencia-corre-se-pausa-y.jpg",
+      "sha256": "sha256:2abcbea948fa8b1f17ede2206f634fbe47c5a087aa42a9a66197e3bee6553199",
+      "bytes": 19367,
+      "blob": "4266251a5863186940e15af910d43aa5f72e16a1"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-12-5-accionables-con-impacto-en-mxn-en-el-tab.jpg",
+      "sha256": "sha256:b773a9d883df48bae35051f8a672f8da6df8f7c9b8a237910c2d2a42a42a6a30",
+      "bytes": 54769,
+      "blob": "b23c84591285549a6ab8aea164d7dbc220a09563"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/paso-12-accionables-con-impacto-en-mxn-en-el-tab.jpg",
+      "sha256": "sha256:7ac45f2e88d0038f967edf700f4fc95dec5801e89d4c7403ba2e1dacaa47cbf7",
+      "bytes": 153649,
+      "blob": "8b3cfcf41ca10c22fe947381f06b52fa81e3ceb8"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/vercel/01-inicio.jpg",
+      "sha256": "sha256:cefa44a317bcf161e7ec43b086d081e2b8ed04479a51f45cbcfb8c70a286f8dc",
+      "bytes": 128711,
+      "blob": "e01001542ab98f9110dd113e30f54d7410e69e8d"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/vercel/02-nivel-n3.jpg",
+      "sha256": "sha256:181717fb43a38fe454d9a6cb51ecfe741e186b3a3a0f7a88f49a9c93d17b6601",
+      "bytes": 131146,
+      "blob": "9df5f1cd1fbc5d881dd61f7c922171c6712aa651"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/vercel/03-nivel-n2.jpg",
+      "sha256": "sha256:4a056cef99761d752252cd330f8c5e222db7f8d1f118152bd209eb9f2cec7c1a",
+      "bytes": 123325,
+      "blob": "bea70223eb7578d2a5298b13f9d316f466c570c0"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/vercel/04-nivel-n1.jpg",
+      "sha256": "sha256:5652bf96aee69204c2a9b9f31a8ce08ea072deea4e500f249af5d97bdc70c6ec",
+      "bytes": 137569,
+      "blob": "1d269f051d814b23ad0ac98279671ce57a42a2f6"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/vercel/05-journey.jpg",
+      "sha256": "sha256:e1721d6d97133e08d984ba720580f45e2936e8b668bcb0abf1731415d6fed073",
+      "bytes": 118092,
+      "blob": "2fb51c875b7166279acbca25c0a15572636ccf97"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/vercel/06-deck.jpg",
+      "sha256": "sha256:7a817989e67300a3a48fba1a1ffa6dc58c252168c2bf2bce0ec2e4adde08a90c",
+      "bytes": 68633,
+      "blob": "db9a21ba33c148578aba0a2717cbeed5fb679a89"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/vercel/07-manual-n3.jpg",
+      "sha256": "sha256:d708942df91b0dfa2b107d37f23b6a30926d4ab8c430b2beac7b63dc59a8d767",
+      "bytes": 236224,
+      "blob": "a6f380b7b02cc676f7fc751fb99f1b9cab67e529"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/vercel/08-manual-n2.jpg",
+      "sha256": "sha256:423c5e8229f9d1e7d09546f66b79d6334fcb3e920432435965d0e069c86dbc02",
+      "bytes": 210209,
+      "blob": "acb5d8bcbcea69dafb8e68ba3bf11fe5fa2600ee"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/vercel/09-manual-n1.jpg",
+      "sha256": "sha256:f9f4fc9e0bfc7d814b0bd5930e0596edfbbb065a8d927c53b4af89ec0524588a",
+      "bytes": 149737,
+      "blob": "469eb0a86395d6697e19a7718b2029989f3a8ea9"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/vercel/10-en-vivo-n3.jpg",
+      "sha256": "sha256:f3e99274482b926003523bf8b836f3d715080c98b467d3a63ba9ebc816fa92a2",
+      "bytes": 380193,
+      "blob": "1bf9819ba1ae7229e196027c5e061d8ebdfd6584"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/vercel/11-en-vivo-n2.jpg",
+      "sha256": "sha256:8255ec9aef33f5db85f8895f260bdff0ce8d2a9a8dfa58198a156ae45018d39e",
+      "bytes": 111187,
+      "blob": "d83adbc4017a51bae1241bc6e045c0da1870b1d5"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/vercel/12-en-vivo-sala.jpg",
+      "sha256": "sha256:71fe36c7de75edc30ae1a64cbe99a23c8f1168226b2329db8058ca2ad640ad8c",
+      "bytes": 24136,
+      "blob": "b05aeb326ba5b913f43c13a8598ed191218f6781"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-capturas/vercel/13-en-vivo-apagado.jpg",
+      "sha256": "sha256:af5a50dc6799dc22417cd82c6c0712da577975a07ecbf817c09fa5150a0a1f38",
+      "bytes": 73812,
+      "blob": "8f60cd6cf93b6ec6580096f28b8033e4a50d28ac"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-01-la-mesa-abre-con-el-compositor-y-el-aviso.jpg",
+      "sha256": "sha256:eb9979315737db55304bcb8fcc87fa4db729c69219af5d811f77add251394cf8",
+      "bytes": 81123,
+      "blob": "0af0667c94b09eba44c040376d81310956ecb9d5"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-02-caso-conocido-la-l-nea-de-tiempo-y-la-soluci.jpg",
+      "sha256": "sha256:9726d9fb14615c5a060a1a8d6539d39c7ff5584e8d5b5306ca79b48268df222d",
+      "bytes": 129439,
+      "blob": "617f00fe72af9207f8ed0b365a78d8ea6ac5fc0d"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-03-la-evidencia-le-da-con-ocr.jpg",
+      "sha256": "sha256:69cd96e2a40b3098dc273ec980b45334d0fb44f2a31de0b0f793e871934fce2c",
+      "bytes": 10829,
+      "blob": "4d28d55792218a6bf1eae306b85367be3a964185"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-04-aprueba-en-la-sala-el-antes-y-el-despu-s-del.jpg",
+      "sha256": "sha256:4852c953b3af4396d61f3b0eb51435a3db91b9ac873a6b6b2be1f4b638615abb",
+      "bytes": 40105,
+      "blob": "f8eec99acc1634524be77bea2e79f5a2b6757227"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-05-retro-por-paso-y-veredicto-del-caso-guardado.jpg",
+      "sha256": "sha256:28cff8ac6f42975a5b34094bb4cee508fea309cd1ee70268490bee8c30f82996",
+      "bytes": 99216,
+      "blob": "e25c9523eb041bcd37c5655e9870f60dc533d153"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-06-no-lo-s-la-ense-anza-y-la-propuesta-de-regla.jpg",
+      "sha256": "sha256:ca778bd084b851f3ac17b3a46240af6a0e6431add81d9228c70b7dc727e4c863",
+      "bytes": 67873,
+      "blob": "cd5e41e473ac928c05a0ff144ac21199b6a984c1"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-07-un-dato-personal-se-rechaza-antes-de-enviars.jpg",
+      "sha256": "sha256:d690fc29a7b29d0ce763c55f7b569cdbfa5a302fdd86ff681b089ba4c5380943",
+      "bytes": 83767,
+      "blob": "bda9a40cb1fe3775882e3a8bacd3037190da2d92"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-08-un-caso-de-n-mina-queda-en-cuarentena.jpg",
+      "sha256": "sha256:a8d1538b950197511726c222607674837e57dde8511f26d63b252c478b37c8d7",
+      "bytes": 23162,
+      "blob": "f2e6f2c82c79b67c6521e35cc2d229df5b766354"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-09-la-mesa-a-ancho-de-tel-fono.jpg",
+      "sha256": "sha256:829ddd8110123b03ab4ad57f2aa17fb848e7dfcfa3a63a9585b9a7e46c2656e5",
+      "bytes": 240238,
+      "blob": "95ff816d5e16345b493cb3b1d9409a828347aa85"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-10-lo-que-dijo-el-experto-para-el-laboratorio.jpg",
+      "sha256": "sha256:3e7b09b0be3505ba32cb628b8348dd426e31111818ef5da23c53325ee58a8470",
+      "bytes": 112878,
+      "blob": "8fa80c67b8855ee236e2707d3f03dd45da835c72"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-11-el-experto-ve-los-candidatos-como-hip-tesis-.jpg",
+      "sha256": "sha256:7f880f1cc3dd9a737b4fa4b31ea804262642a984d33ac70d4af82bb27f00adc7",
+      "bytes": 119570,
+      "blob": "ca497f998053864f80682e9d72ada9d364950685"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-12-antes-la-hip-tesis-de-miro-sin-validar.jpg",
+      "sha256": "sha256:dcce2b19bd4b343b03b600a84d97e3a287893081f888d1b9166ab75118cb7983",
+      "bytes": 24981,
+      "blob": "64ad2cdddfd4d91b2e6317181571abae47676747"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-13-despu-s-su-correcci-n-queda-como-propuesta.jpg",
+      "sha256": "sha256:f6637e5973f8b0455250ab0eb3308783b0a2b2734cdd1ff3a11117a19df9ccf1",
+      "bytes": 26338,
+      "blob": "31f804ebe530b886d8b3d70fef24f7288f84a416"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-14-el-mapa-del-laboratorio-con-sus-conteos-real.jpg",
+      "sha256": "sha256:36654a3d192dca6583ccbedeb0be773b0c534c755cd75bda43a87d25b540f5b3",
+      "bytes": 147028,
+      "blob": "4e704d1ed2a62b25e0a639056778a3b405253407"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-15-el-detalle-de-un-nodo-candidatos-por-m-dulo.jpg",
+      "sha256": "sha256:a65fa1bf63d2921357d45fc5280afc9a108742dd25e16157b04c13e0ed6a6e89",
+      "bytes": 48515,
+      "blob": "5c5b9a3ab93811d00afe672c5c4093769c20c85c"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-16-el-laboratorio-ve-la-correcci-n-del-experto-.jpg",
+      "sha256": "sha256:36e79e67c2235aa68fa911e088267c885cb483465845ec133aabe75f8ff7c4c2",
+      "bytes": 25458,
+      "blob": "7685002d492b2133b5afc1b7ef70add35e6f7c37"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-17-el-experto-recibe-404-en-el-mapa.jpg",
+      "sha256": "sha256:010017cb70e91c66dc50e4a80f14458d8db82acb6ab5deac02308dc131bcabd4",
+      "bytes": 8938,
+      "blob": "7e83d8f0ca15caf353c976ffea6802cbf59d0f26"
+    },
+    {
+      "ruta": "docs/goals/soporte-sap-sapstack-capturas/mesa-18-el-mapa-a-ancho-de-tel-fono.jpg",
+      "sha256": "sha256:294f0e9d6719c33477ac77fccf349966de150da530f4257d4c93df4b4f667a65",
+      "bytes": 129078,
+      "blob": "b3307a6aab3bc7d1d5629935273ae58ebe2787de"
+    }
+  ],
+  "en_arbol": []
+}

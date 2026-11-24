@@ -331,6 +331,43 @@
       "_nota": "ALTA del 2026-10-04 (corrida B de Soporte SAP: el concepto en productos/CONCEPTO.md, la plantilla en productos/PLANTILLA.md). Fuera de predeploy a proposito: un manifiesto no cambia lo que se despliega. Los productos sin manifiesto se listan como pendientes y NO ponen el gate en rojo."
     },
     {
+      "nombre": "verifica:evidencia",
+      "runner": "comando",
+      "comando": "npm run verifica:evidencia",
+      "guarda": "la evidencia de goals que vive fuera del arbol (`evidencia.manifest.json`, goal optimiza-repo): que el manifiesto este bien formado (ruta, sha256, bytes, blob; solo evidencia de docs/goals/ y .claude/goals/; `en_arbol` con motivo), que su almacen sea un release del MISMO repo y nada mas (el perimetro), que lo versionado y lo restaurado tengan el sha256 del manifiesto, que ningun Markdown enlace una imagen de la evidencia que no este ni en el arbol ni en el manifiesto, y que cada siembra tumbe su regla",
+      "evidencia": "las siembras cazadas (14), los errores con su ruta, y el recuento: N en el manifiesto, cuantos fuera del arbol y cuantos restaurados aqui; exit 1 si algo cae o una siembra no muerde",
+      "cubre": [
+        "scripts/evidencia.mjs",
+        "scripts/lib/evidencia.mjs",
+        "scripts/lib/siembras-evidencia.mjs",
+        "evidencia.manifest.json"
+      ],
+      "perfiles": [
+        "validate"
+      ],
+      "activo": true,
+      "timeout_s": 120,
+      "_nota": "ALTA del 2026-11-24 (goal optimiza-repo, nodo almacen-evidencia), propuesta en docs/goals/optimiza-repo-cdc-binarios.md. Sin red: no baja el release, revisa lo que hay en el clon."
+    },
+    {
+      "nombre": "revisa:binarios",
+      "runner": "comando",
+      "comando": "npm run revisa:binarios",
+      "guarda": "el crecimiento del pack (goal optimiza-repo, nodo freno-binarios): que un cambio no meta al pack un binario de mas de 300 KiB ni mas de 1 MiB de binarios en total, contando TODOS los blobs de la rama sobre su base (tambien las versiones intermedias que no quedaron en su arbol) y lo que hay sin commitear, salvo lo exento por `evidencia.manifest.json` con el mismo sha256; y que cada siembra del freno de su veredicto",
+      "evidencia": "la base, cuantos binarios nuevos al pack y cuantos sin exencion, las siembras (7/7) y cada binario que pasa del umbral con su remedio (`evidencia -- registra` o `evidencia -- permite`); exit 1 si se pasa o una siembra no muerde",
+      "cubre": [
+        "scripts/revisa-binarios.mjs",
+        "scripts/lib/pack.mjs",
+        "scripts/lib/binarios.mjs"
+      ],
+      "perfiles": [
+        "validate"
+      ],
+      "activo": true,
+      "timeout_s": 120,
+      "_nota": "ALTA del 2026-11-24 (goal optimiza-repo, nodo freno-binarios), propuesta en docs/goals/optimiza-repo-cdc-binarios.md. Umbrales calibrados contra los 300 ultimos PR de main: 19 en rojo sin exencion, 10 (3,3 %) con el manifiesto. Fuera de predeploy: en el servidor no hay base contra la que medir."
+    },
+    {
       "nombre": "verifica:enchufes",
       "runner": "comando",
       "comando": "npm run verifica:enchufes",
