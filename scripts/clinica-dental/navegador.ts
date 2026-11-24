@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { instalaMicrofonoFalso } from '../centro-de-mando/microfono-falso.ts';
 import { BASE } from './servidor.ts';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 export const CAPTURAS = join(process.cwd(), 'docs/goals/clinica-dental-capturas');
 mkdirSync(CAPTURAS, { recursive: true });
@@ -59,8 +60,8 @@ const OCULTA_DEV = 'nextjs-portal, [data-nextjs-toast], #__next-build-watcher { 
 export async function captura(p: Page, vista: Vista, nombre: string, completa = false): Promise<string> {
   await p.addStyleTag({ content: OCULTA_DEV }).catch(() => undefined);
   await p.waitForTimeout(250);
-  const ruta = join(CAPTURAS, `${vista}-${nombre}.png`);
-  await p.screenshot({ path: ruta, fullPage: completa });
+  const ruta = join(CAPTURAS, `${vista}-${nombre}.webp`);
+  await p.screenshot({ fullPage: completa }).then((b) => guardaCaptura(b, ruta));
   return ruta;
 }
 

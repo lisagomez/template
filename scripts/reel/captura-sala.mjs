@@ -16,6 +16,7 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const URL = process.env.URL ?? 'http://localhost:3000';
 const OUT = process.env.OUT ?? join(tmpdir(), `reel-captura-sala-${new Date().toISOString().slice(0, 10)}`);
@@ -37,7 +38,7 @@ const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, device
 const p = await ctx.newPage();
 p.on('console', (m) => { if (m.type() === 'error') r.erroresDeConsola.push(`${new globalThis.URL(p.url()).pathname} :: ${m.text().replace(/\s+/g, ' ').slice(0, 600)}`); });
 p.on('dialog', (d) => d.accept());
-const foto = async (n) => { await p.waitForLoadState('networkidle').catch(() => {}); await p.waitForTimeout(800); await p.screenshot({ path: join(OUT, `${n}.png`), fullPage: true }); };
+const foto = async (n) => { await p.waitForLoadState('networkidle').catch(() => {}); await p.waitForTimeout(800); await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(OUT, `${n}.webp`))); };
 const paso = (que, dato) => { r.pasos.push({ que, ...dato }); console.log(que, JSON.stringify(dato)); };
 const comprueba = (que, cond) => { if (!cond) r.fallos.push(que); console.log(`${cond ? '✓' : '✗'} ${que}`); };
 const texto = async (sel) => (await p.$(sel)) ? (await p.textContent(sel)) ?? '' : '';

@@ -11,6 +11,7 @@ import { chromium, type Page } from 'playwright'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import pg from 'pg'
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const RAIZ = resolve(import.meta.dirname, '../..')
 const [URL = 'http://localhost:3021', CARPETA = join(RAIZ, 'docs/goals/agora-a2a-capturas')] = process.argv.slice(2)
@@ -42,7 +43,7 @@ async function dile(p: Page, texto: string): Promise<string> {
   await p.waitForTimeout(600)
   return (await p.locator('[data-capa-mensaje][data-de="asistente"]').last().innerText()).trim()
 }
-const captura = (p: Page, nombre: string) => p.screenshot({ path: join(CARPETA, `${nombre}.png`) })
+const captura = (p: Page, nombre: string) => p.screenshot().then((b) => guardaCaptura(b, join(CARPETA, `${nombre}.webp`)))
 
 // 1. Una intención sin LLM: la lleva a su pantalla.
 {

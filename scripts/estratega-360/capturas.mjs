@@ -9,6 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const SALIDA = join(RAIZ, 'docs', 'goals', 'estratega-360-capturas')
@@ -39,17 +40,17 @@ async function tablero(navegador, errores) {
   await p.fill('[data-prueba="instruccion"]', 'muestra flujo operativo y ebitda por libro en 2028')
   await p.click('[data-prueba="entender"]')
   await p.waitForSelector('[data-prueba="entendido"]')
-  await p.screenshot({ path: join(SALIDA, 'tablero-entendido-claro-1360.png'), fullPage: true })
+  await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(SALIDA, 'tablero-entendido-claro-1360.webp')))
   const entendido = await p.textContent('[data-prueba="entendido"]')
   await p.click('[data-prueba="aplicar"]')
   await p.waitForTimeout(300)
-  await p.screenshot({ path: join(SALIDA, 'tablero-aplicado-claro-1360.png'), fullPage: true })
+  await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(SALIDA, 'tablero-aplicado-claro-1360.webp')))
   await p.fill('[data-prueba="instruccion"]', 'muestra nps por libro')
   await p.click('[data-prueba="entender"]')
   await p.click('[data-prueba="aplicar"]')
   await p.waitForSelector('[data-prueba="rechazo"]')
   const rechazo = await p.textContent('[data-prueba="rechazo"]')
-  await p.screenshot({ path: join(SALIDA, 'tablero-rechazo-claro-1360.png'), fullPage: true })
+  await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(SALIDA, 'tablero-rechazo-claro-1360.webp')))
   await ctx.close()
   return { entendido, rechazo }
 }
@@ -62,8 +63,8 @@ for (const modo of MODOS) {
   for (const [vista, caso] of PANTALLAS) {
     await p.goto(`${BASE}?vista=${vista}&caso=${caso}`, { waitUntil: 'networkidle', timeout: 180000 })
     await p.waitForSelector(`[data-prueba="vista-${vista}"]`)
-    const archivo = `${vista}-${caso}-${modo.id}.png`
-    await p.screenshot({ path: join(SALIDA, archivo), fullPage: true })
+    const archivo = `${vista}-${caso}-${modo.id}.webp`
+    await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(SALIDA, archivo)))
     const anchoDoc = await p.evaluate(() => document.documentElement.scrollWidth)
     hechas.push({ archivo, desbordeHorizontal: anchoDoc > modo.ancho + 1 })
   }

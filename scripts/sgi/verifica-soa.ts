@@ -5,6 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { chromium, type Page } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const BASE = arg('base') ?? 'http://localhost:3012';
@@ -37,7 +38,7 @@ await dir.locator('select[name=rol]').selectOption('alta_direccion');
 const antes = dir.url();
 await dir.locator('[data-prueba=aprobar]').click();
 await dir.waitForURL((u) => u.href !== antes && /(aviso|error)=/.test(u.href));
-await dir.screenshot({ path: '.claude/goals/sistema-integrado-iso/capturas/12-soa-aprobada.png', fullPage: true });
+await dir.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, '.claude/goals/sistema-integrado-iso/capturas/12-soa-aprobada.webp'));
 const aps = await dir.locator('[data-prueba=aprobaciones]').innerText();
 const ok = [
   [filas >= 1, `${filas} controles decididos en la tabla`],
