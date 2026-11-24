@@ -172,8 +172,9 @@ extractor gana un disparador, «miles de documentos → modelo E-R», porque ya 
 - `scripts/gobernanza/rota-bitacora.mjs`: dry-run por defecto, `--escribir` para escribir. La próxima rotación es el
   mismo comando, con su CDC. Una entrada tardía de un trimestre ya rotado se queda en la vigente: un rotado no se reabre.
 - **Lectores reapuntados**: `verify:gobernanza` 6 (la marca append-only, también en el rotado), 6b (las firmas, sobre
-  el texto completo) y 6b-bis, nueva (no-pérdida y sus 11 siembras); `verifica-routing` y `vigila-versiones` (el
-  modelo pineado, que sigue en la cabecera vigente); el analista (`verifica-evidencia`): un rotado es `registro`, y una
+  el texto completo) y 6b-bis, nueva (no-pérdida y sus 11 siembras); `verifica-routing` (el modelo pineado,
+  que sigue en la cabecera vigente); `vigila-versiones` NO, a propósito: se copia suelto a los proyectos consumidores
+  (lo prueba `tools/conocimiento`, RF-16, que cayó en el validate al importar `lib/bitacora.mjs`) y lee la misma fila; el analista (`verifica-evidencia`): un rotado es `registro`, y una
   cita a `BITACORA-CDC.md` se lee completa, también con número de línea; y el clasificador de
   `docs/goals/optimiza-tokens-lee.mjs`, para que abrir `bitacora-cdc/` cuente como lectura de la bitácora. Solo la
   nombran en texto, y no cambian: `regresion-skills`, `capa/lib/informe.mjs` y `verifica-hermes`.
@@ -338,8 +339,9 @@ Se pega al final de `.claude/gobernanza/BITACORA-CDC.md` al firmar, con la fecha
      `bitacora-cdc/2026-trimestre-3.md`; la vigente queda con cabecera, modelo pineado, formato, índice y las 54 del
      trimestre en curso. Huellas en `bitacora-cdc/indice.json`.
   3. `scripts/lib/bitacora.mjs` (bitácora completa, no-pérdida, rotación) y `scripts/gobernanza/rota-bitacora.mjs`;
-     lectores reapuntados: `verify:gobernanza` 6, 6b y 6b-bis (nueva), `verifica-routing`, `vigila-versiones` y el
-     analista (`verifica-evidencia`).
+     lectores reapuntados: `verify:gobernanza` 6, 6b y 6b-bis (nueva), `verifica-routing` y el analista
+     (`verifica-evidencia`). `vigila-versiones` NO se reapunta: se copia suelto a los proyectos consumidores (lo
+     prueba `tools/conocimiento`, RF-16) y la fila «Agente de la fábrica» que lee sigue en la cabecera del vigente.
 - **Motivo**: el contexto fijo iba al 97 % del tope (12 134 de 12 500) con el CDC-4 de optimiza-tokens por entrar, y la
   bitácora pesaba 608 104 bytes y se abre en cada firma.
 - **Medición**: `mide:contexto` 12 134 → 11 726 tokens (`CLAUDE.md` expandido 6 653 → 6 245; `GEMINI.md` 6 106 → 5 697).
