@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { lecturaPartes, simula, validaCaso, type Ajustes, type Caso, type Simulacion } from '../dist/index.js'
-import { busca } from '../dist/estrategia/index.js'
+import { busca, peorEscenario, tablaEscenarios } from '../dist/estrategia/index.js'
 import { caso, DIR_CASOS, rangosDelLaboratorio } from './_casos.ts'
 import { invariantes } from './_invariantes.ts'
 
@@ -108,4 +108,44 @@ test('TAR-24: lo que hace cada choque, medido el mes en que entra', () => {
 test('TAR-24: un escenario sin choques corre exactamente igual que antes', () => {
   const c = valido(tallerCon({ igual: { ...PAREJO, choques: [] } }))
   assert.deepEqual(simula(c, { escenario: 'igual' }).finanzas, simula(c, { escenario: 'base' }).finanzas)
+})
+
+// ── TAR-25: evaluación en todos los escenarios y las dos pérdidas ─────────────────────────────────────────────────
+
+const cpuHilo = (): number => { const u = process.threadCpuUsage?.(); return u ? (u.user + u.system) / 1e6 : performance.now() / 1000 }
+
+test('TAR-25: cada opción en cada escenario, con su pérdida de equilibrio y de caja por separado y su peor escenario', () => {
+  const c = caso('taller-cocinas')
+  const propuesta = busca(c, rangos).final.ajustes
+  const t = tablaEscenarios(c, [{ id: 'inicial', nombre: 'Sin palancas', ajustes: {} }, { id: 'hoy', nombre: 'La de hoy', ajustes: propuesta }])
+  const hoy = t.find((o) => o.id === 'hoy')!
+  assert.deepEqual(hoy.porEscenario.map((x) => x.escenario), Object.keys(c.escenarios), 'RF-44: todos los escenarios, no solo el base')
+  assert.deepEqual(hoy.porEscenario.map((x) => x.enBanda), [5, 3, 3], 'la tabla del 2026-11-23')
+  const base = hoy.porEscenario[0]!
+  assert.equal(base.perdidaEquilibrio, 0, 'todos en banda: sin pérdida de equilibrio')
+  for (const x of hoy.porEscenario.slice(1)) assert.ok(x.perdidaEquilibrio > 0)
+  // la pérdida de caja es contra la mejor opción del mismo escenario: alguna tiene cero y ninguna es negativa
+  for (let i = 0; i < hoy.porEscenario.length; i++) {
+    const ps = t.map((o) => o.porEscenario[i]!.perdidaCaja)
+    assert.ok(ps.every((p) => p >= 0) && ps.some((p) => p === 0))
+  }
+  // RF-48: dos números, nunca uno solo que los mezcle
+  assert.deepEqual(Object.keys(base).filter((k) => /perdida/i.test(k)).sort(), ['perdidaCaja', 'perdidaEquilibrio'])
+  // RF-49: el peor escenario es el de más pérdida de equilibrio, y entre los que cuentan
+  const peor = peorEscenario(hoy)
+  assert.equal(peor.perdidaEquilibrio, Math.max(...hoy.porEscenario.map((x) => x.perdidaEquilibrio)))
+  assert.equal(peorEscenario(hoy, ['base']).escenario, 'base')
+  console.log(`  taller, la de hoy: ${hoy.porEscenario.map((x) => `${x.escenario} ${x.enBanda}/${x.partes} (eq ${x.perdidaEquilibrio.toFixed(3)}, caja −${Math.round(x.perdidaCaja).toLocaleString('es-MX')})`).join(' · ')}; peor: ${peor.escenario}`)
+})
+
+test('RNF-8: probar cuatro opciones en todos los escenarios de Ceiba tarda menos de 10 s', () => {
+  const c = caso('ceiba')
+  const propuesta = busca(c, rangos).final.ajustes
+  const opciones = [{}, propuesta, { ...propuesta, multiplicadores: { efectivo: 2 } }, { politica: { comisionOrigenAliado: 0.1 } }].map((ajustes, i) => ({ id: `o${i}`, nombre: `opción ${i}`, ajustes }))
+  const cpu0 = cpuHilo()
+  const t = tablaEscenarios(c, opciones)
+  const s = cpuHilo() - cpu0
+  console.log(`  Ceiba: ${opciones.length} opciones × ${Object.keys(c.escenarios).length} escenarios en ${s.toFixed(2)} s de CPU del hilo`)
+  assert.equal(t.length, 4)
+  assert.ok(s < 10, `${s.toFixed(2)} s`)
 })
