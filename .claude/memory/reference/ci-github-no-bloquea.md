@@ -1,6 +1,6 @@
 # El CI de GitHub informa, no bloquea
 
-**Al día al:** 2026-11-19
+**Al día al:** 2026-11-24
 
 > El CI de GitHub Actions (gates / validate) informa pero no bloquea: plan Free, la regla de rama de main queda «Not enforced» (24/10)
 >
@@ -29,3 +29,10 @@ corriendo; si lo hace, comparar el árbol del merge con el validado en local (`g
 después del verde. Lo que sí sirvió (#321 y #322): `gh run list --branch <rama> --json headSha,status,conclusion`,
 filtrando por el `headSha` recién subido —justo tras el push, `gh pr checks` aún enseña el run viejo en rojo— y saliendo
 con `status == completed`. Sin silenciar el stderr: un error de la consulta tiene que cortar el bucle, no parecer `pending`.
+
+**24/11 (#355), rojo en 3–5 s y sin log:** el job no llegó a arrancar. `--log-failed` sale vacío; la causa la da la
+anotación de `gh run view <id>`: «The job was not started because recent account payments have failed or your spending
+limit needs to be increased». Desde las 11:00 UTC de ese día salía igual en todas las ramas. Ese rojo no dice nada
+del código: la señal es el validate local, y arreglar el pago (Billing & plans) le toca al laboratorio. Ese mismo día
+el vigilante repitió el error del 19/11 (`gh pr checks --json` con el stderr a `/dev/null`) y dio vueltas 80 min. Vale la
+receta de `gh run list`.

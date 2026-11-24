@@ -37,7 +37,7 @@
 ## reference/ — Dónde están las cosas
 - [Entorno de esta máquina](reference/entorno-git-y-red.md) — `gh` como lisagomez, sin sudo, GPU AMD con ROCm solo en la distro `ubuntu-gpu`, el 3000 ocupado, `/tmp` en RAM.
 - [Supabase MCP](reference/supabase-mcp.md) — solo lectura; qué proyecto es cuál; token por verificar.
-- [CI de GitHub](reference/ci-github-no-bloquea.md) — informa, no bloquea: `gh pr checks` antes del merge; vigilar con `gh run list`.
+- [CI de GitHub](reference/ci-github-no-bloquea.md) — informa, no bloquea: `gh pr checks` antes del merge; vigilar con `gh run list`; rojo en 3 s sin log = pago.
 - [Reloj de pruebas en PGlite](reference/reloj-de-pruebas-en-pglite.md) — desplazar `Date.now` mueve la base y el código.
 - [Hablar por voz](reference/hablar-y-escuchar-por-voz.md) — `/dictado` y `npm run en-vivo`.
 - [/update-sf](reference/update-sf-upstream-congelado.md) — upstream congelado; lo local es superconjunto.
