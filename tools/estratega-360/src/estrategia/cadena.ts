@@ -12,7 +12,7 @@ import type { CatalogoRangos } from '../rangos.js'
 import { simula } from '../motor/simula.js'
 import { lecturaPartes, maxDeuda } from '../terminos/lectura.js'
 import { ord } from '../motor/util.js'
-import { conPalanca, palancasDe, valorDe, type Palanca } from './palancas.js'
+import { conPalanca, formatea, palancasDe, valorDe, type Palanca } from './palancas.js'
 import type { Marca } from './eleccion.js'
 import type { OpcionEvaluada } from './escenarios.js'
 
@@ -114,7 +114,7 @@ export function pisoYTecho(c: Caso, ajustes: Ajustes, e: Eslabon, escenarios: re
   const viable = techo !== null && piso!.valor <= techo.valor + 1e-12
   return {
     ...base, piso, techo, viable,
-    texto: viable ? `${e.nombre}: su ${pl.etiqueta.toLowerCase()} puede ir de ${piso!.valor.toFixed(4)} (piso, ${piso!.escenario}) a ${techo!.valor.toFixed(4)} (techo, ${techo!.escenario})`
-      : `${e.nombre}: su piso (${piso!.valor.toFixed(4)}, ${piso!.escenario}) queda arriba de su techo (${techo ? `${techo.valor.toFixed(4)}, ${techo.escenario}` : 'ninguno'}); la cadena no es viable como está diseñada`,
+    texto: viable ? `${e.nombre}: su ${pl.etiqueta.toLowerCase()} puede ir de ${formatea(pl, piso!.valor)} (piso, ${piso!.escenario}) a ${formatea(pl, techo!.valor)} (techo, ${techo!.escenario}); hoy es ${formatea(pl, valorDe(pl, ajustes))}`
+      : `${e.nombre}: su piso (${formatea(pl, piso!.valor)}, ${piso!.escenario}) queda arriba de su techo (${techo ? `${formatea(pl, techo.valor)}, ${techo.escenario}` : 'ninguno'}); la cadena no es viable como está diseñada`,
   }
 }

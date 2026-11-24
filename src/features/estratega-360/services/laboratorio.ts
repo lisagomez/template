@@ -26,6 +26,6 @@ export function datosLaboratorio(): DatosLaboratorio {
     if (!r.ok) throw new Error(`caso inválido: ${r.problemas.join('; ')}`);
     return r.caso;
   });
-  cache = { casos, estrategias: casos.map((c) => determina(c, reglas, rangos)), versionReglas: reglas?.version ?? null };
+  cache = { casos, estrategias: casos.map((c) => determina(c, reglas, rangos)), versionReglas: reglas?.version ?? null, rangos };
   return cache;
 }
