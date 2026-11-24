@@ -45,9 +45,9 @@ laboratorio las quiere en el tablero, entran con RNF-2 en otra enmienda.
 | RNF-5 · paridad con el 0.1.0 | `pruebas/paridad-ceiba.ts`: las seis corridas del paquete | Probado |
 | RNF-6 · caja = suma de movimientos | `pruebas/invariantes.ts` (`saldoConcilia` = 0) y `semantica/tests/assert_saldo_caja.sql` | Probado |
 | RNF-7 · estrategia determinista y < 10 s | `pruebas/estrategia.ts`: el determinismo, y el tiempo en CPU del hilo que determina (la carga de la máquina no lo infla). Medido el 2026-11-20 en Node 26: Ceiba 4.0 s (8.0 s antes de acelerar la búsqueda), red dental 4.0 s, taller 0.3 s | Probado (2026-11-20) |
-| RNF-8 · probar las opciones en todos los escenarios < 10 s (enmienda) | `pruebas/escenarios.ts` (nueva): CPU del hilo con Ceiba, todas las opciones candidatas en todos sus escenarios | Por probar |
-| RNF-9 · búsqueda en todos los escenarios ≤ 60 s (enmienda) | `pruebas/escenarios.ts`: CPU del hilo con Ceiba y el presupuesto completo | Por probar |
-| RNF-10 · misma opción en cualquier máquina, también al cortarse (enmienda) | `pruebas/escenarios.ts`: dos corridas con el mismo presupuesto y otras dos con un presupuesto chico que fuerza el corte; cada par da lo mismo | Por probar |
+| RNF-8 · probar las opciones en todos los escenarios < 10 s (enmienda) | `pruebas/escenarios.ts`: CPU del hilo con Ceiba, cuatro opciones en sus tres escenarios. Medido: 0.04 s | Probado (2026-11-24) |
+| RNF-9 · búsqueda en todos los escenarios ≤ 60 s (enmienda) | `pruebas/escenarios.ts`: CPU del hilo con Ceiba, la estrategia en escenarios completa. Medido: 26.4 s y 7 266 corridas (tope 8 000) | Probado (2026-11-24) |
+| RNF-10 · misma opción en cualquier máquina, también al cortarse (enmienda) | `pruebas/escenarios.ts`: dos corridas completas y dos con un presupuesto de 60 corridas que fuerza el corte; cada par da lo mismo | Probado (2026-11-24) |
 
 Con los tramos por mes, RNF-1 (corrida < 50 ms) y RNF-5 (paridad con el 0.1.0) se vuelven a correr: un escenario sin
 choques tiene que dar exactamente lo mismo que hoy.
@@ -115,6 +115,23 @@ choques tiene que dar exactamente lo mismo que hoy.
   su cita, su autor y su huella. Verificar que quien cita es quien dice ser le toca a la capa, con la sesión y la huella
   de sala-a2a. Mientras no exista la memoria del inquilino (TAR-17), el registro vive en la página del laboratorio y
   levantar una marca pasa por gate humano.
+
+### Lo que la construcción ajustó (2026-11-24, por confirmar con el laboratorio)
+
+- **La pérdida de caja se mide con la caja neta de deuda puente** (caja − deuda del libro principal al final). La
+  revolvente sostiene la caja mínima y lo que falta lo absorbe la deuda: con la caja sola, opciones distintas se veían
+  iguales. La spec dice «caja del libro principal»; esto es una lectura de ella, no un cambio.
+- **El techo se lee en la deuda puente**, por la misma razón: el valor más alto con el que la deuda máxima no crece más
+  de un 25 % (la tolerancia que ya usa RF-39), en vez de «no bajar de la caja mínima pactada», que la revolvente
+  siempre cumple.
+- **`sale-aliado` modela la salida de un aliado vertical con segmento**: deja de originar su parte de los clientes nuevos
+  y de cobrar. Para los demás eslabones, el motor no sabe qué se pierde con su salida; se usa `pide-margen`.
+- **El piso de un eslabón no aplica en el escenario donde ese eslabón se va**: su salida es el choque.
+- **La vista se calcula en el navegador, en un Web Worker**: con Ceiba son ~30 s de CPU, y en el servidor sería una ruta
+  pública que cualquiera podría poner a calcular, o un minuto más de build.
+- **La búsqueda rechaza pesos a medias**, igual que la elección: un peso faltante daba un objetivo NaN sin aviso.
+- **Lección**: `tsc … | head` devuelve el código de salida de `head`; un commit pasó con dos errores de tipos. Se mide
+  con la salida a un archivo o con `PIPESTATUS`.
 
 ## Modelo de amenazas (control C3)
 
