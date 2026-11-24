@@ -5,6 +5,9 @@ aplicada solo con la aprobación de su admin y revertida sola si quema su SLO: e
 
 ## Qué hace
 
+Es para el laboratorio de Turno 25, que construye y firma los releases; para el admin de cada cliente, que los aprueba;
+y para los usuarios y agentes del cliente, que consultan los productos (hoy, el Oráculo y el Estudio de dashboards).
+
 - **Contrato único**: un esquema zod por producto genera el `tools/list` del MCP (stdio y remoto), el `--help` del CLI
   y las skills de la Agent Card de A2A. La prueba de contrato lee la superficie que CORRE, no el archivo.
 - **Plano de control** (Postgres, PGlite en el laboratorio): celdas, tenants, RBAC común con catálogo de permisos,
@@ -35,11 +38,22 @@ aplicada solo con la aprobación de su admin y revertida sola si quema su SLO: e
 No publica nada ni expone nada fuera de loopback; no tiene IdP real (el sintético no autentica personas); no firma CDC,
 AISIA ni reglas; no usa una cuenta de Cloudflare; no declara RPO/RTO de producción (los medidos son del laboratorio).
 
+Tampoco se instala fuera de este monorepo todavía (ver «Instalación»), y en 0.4.4 no hay una vista web para que el
+admin apruebe un release: en el laboratorio, la aprobación la emite `cli-sync aprueba` con el IdP sintético.
+
 ## Casos de uso
 
 - Llevar el Estudio y el Oráculo a un cliente **en su red** (F1): `docker compose` con redes `internal: true`.
 - Una **pool** multitenant (F2) con SSO, MCP remoto y web por rol; un **silo** por su anillo LTS.
 - Que un **agente partner** pida por A2A aplicar el arreglo de un error, con una persona aprobando (F3).
+- El **admin de un cliente** lee qué cambia en sus cifras (doradas, diff semántico, contrato) antes de aprobar una
+  actualización. Si al aplicarla se degrada el servicio, vuelve sola a la versión anterior.
+- Un **usuario de la pool** entra con el SSO de su empresa y solo ve lo que su rol permite (dirección, analista,
+  admin de datos, auditor, admin de organización); nunca ve nada de otro tenant.
+- El **laboratorio** sigue una petición de punta a punta en una sola traza sin texto de negocio. Cuando un error ya
+  se resolvió en otros tenants, el grafo le propone esa solución, ordenada por éxito verificado.
+- La **plataforma** mueve un tenant de celda, restaura una celda o da de baja un tenant con exportación y constancia,
+  como operación probada y no como favor manual.
 
 ## Requerimientos de infraestructura
 
@@ -62,14 +76,138 @@ AISIA ni reglas; no usa una cuenta de Cloudflare; no declara RPO/RTO de producci
 - **Almacenamiento**: por tenant, 50–150 MB (ranuras con productos, capa dbt y DuckDB) en `<lab>/tenants/<id>`; el
   registro de releases (~2,5 MB por release) en `<lab>/registro`; el plano de control (PGlite) en `<lab>/control/pg`;
   llaves y ancla fuera del repo. Se borra quitando `<lab>` y `~/.config/t25-plataforma`.
+  Medido el 2026-11-24: un laboratorio de cero con los cinco tenants derivados, un release y dos tenants aplicados
+  ocupa 180 MB.
 - **Salida del perímetro (C4)**: hacia OpenRouter, solo el catálogo de métricas, la especificación del tablero y la
   instrucción (texto sintético en el laboratorio); del tenant en su red, solo el reporte del sync (estados, huellas y
   conteos, nunca cifras). Ninguna traza lleva contenido. Con datos reales, antes, su AISIA.
+
+## Instalación
+
+Es un paquete **privado** del monorepo (`"private": true`): no está en ningún registro, y publicarlo es gate humano.
+Todo se corre desde este repo.
+
+1. **Lo del sistema**: Node `>=22.18`, `uv` (instala por su cuenta el Python 3.12 del lock), `ssh-keygen`, `tar` y
+   `gzip`. Docker solo si vas a probar F1.
+2. **Los datos sintéticos**: los CSV de Golfo Norte (empresa ficticia) viven fuera de git, en
+   `.datos/estudio-dashboards/golfo_norte/data/raw/` del checkout principal; también sirven desde un worktree. Si
+   están en otro sitio, apúntalos con `ESTUDIO_GN_DATOS`. Sin ellos no se deriva ningún tenant.
+3. **Construir**, desde la raíz del repo:
+   ```bash
+   npm ci
+   npm run prepara:gate      # construye tools/ en orden de dependencias: Estudio y sala-a2a antes que la plataforma
+   ```
+   Para reconstruir solo esta herramienta: `cd tools/plataforma && npm run build`.
+4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 41 pruebas (en verde el 2026-11-24).
+5. **El entorno de Python** se crea solo la primera vez que el preflight lo necesita (`uv venv` + `uv pip sync` con
+   hashes), en `~/.cache/estudio-dashboards-semantica/venv-<huella del lock>`.
+
+Las llaves del laboratorio (la de releases y el ancla `firmas-permitidas`) se crean solas la primera vez que se
+construye un release, en `~/.config/t25-plataforma/` con permisos 0600 y 0700. La privada nunca se imprime ni entra
+a git.
+
+## Uso
+
+Todo lo que sigue corre en `tools/plataforma`. Con `T25_LAB` y `T25_LLAVES` apuntando a otra carpeta, tienes un
+laboratorio aparte que no toca el de `~/.t25-lab`.
+
+### Quién usa qué
+
+| Quién | Qué usa | Dónde |
+|---|---|---|
+| El laboratorio | `t25` (contratos), `cli-release` (construir, firmar, publicar en canal), los recorridos y los sabotajes | esta carpeta |
+| El admin de un cliente | el informe de preflight y su aprobación (`cli-sync informe` / `aprueba` en el laboratorio) | su tenant |
+| El agente de sync | `cli-agente.js`, autocontenido, un ciclo por invocación | el tenant (F1: su red) |
+| Los usuarios de la pool | la web por rol y el MCP remoto, con el SSO | `127.0.0.1:7430` y `:7410` |
+| Un agente partner | el frente A2A y su Agent Card firmada | `127.0.0.1:7420` |
+
+### La CLI `t25`
+
+```bash
+node dist/cli.js ayuda oraculo        # las herramientas del contrato (también: estudio, plataforma)
+node dist/cli.js genera-contratos     # en seco: ✓ igual / ✗ difiere; con --aplicar, escribe
+```
+
+### Un tenant de cero a su primera versión
+
+Corrido de punta a punta el 2026-11-24, en un laboratorio vacío (tiempos de esta máquina):
+
+```bash
+node dist/laboratorio/cli-tenants.js                                  # 5 tenants sintéticos + L2 (~9 s)
+node dist/laboratorio/cli-release.js construye 1.0.0 --canal estable  # release firmado y publicado (~2 s)
+node dist/laboratorio/cli-release.js verifica estable                 # firma contra el ancla: "ok": true
+node dist/laboratorio/cli-sync.js alta todos                          # config, ancla fijada y doradas de cada tenant
+node dist/laboratorio/cli-sync.js ciclo t-sureste                     # ESPERANDO_APROBACION (~19 s de preflight)
+node dist/laboratorio/cli-sync.js informe t-sureste 1.0.0             # lo que lee el admin antes de aprobar
+node dist/laboratorio/cli-sync.js aprueba t-sureste 1.0.0             # el admin firma la huella de ESE informe
+node dist/laboratorio/cli-sync.js ciclo t-sureste                     # APLICADO + SLO tras aplicar
+node dist/laboratorio/cli-sync.js estado t-sureste                    # versión instalada y reportes
+```
+
+Los tenants son `t-golfo`, `t-centro` y `t-norte` (pool, canal `estable`), `t-occidente` (silo, canal `lts`) y
+`t-sureste` (en su red). Los canales son `lab`, `canario`, `estable` y `lts`. `ciclo` acepta `--registro <dir>` y
+`--version <v>`, y con `--informe` imprime el informe. El resto de releases del recorrido (1.1.0 a 1.8.0, tres con un
+defecto sembrado a propósito) está declarado en `src/laboratorio/releases.ts`.
+
+### El agente de sync en el tenant
+
+En el tenant, el agente va sin el repo, con su `dist` y `zod`. `alta` lo deja en `<lab>/tenants/<id>/agente`:
+
+```bash
+node agente/dist/sync/cli-agente.js --tenant <dir> --registro <url|dir> [--reportes <url|dir>] [--informe]
+```
+
+Hace un ciclo por invocación; lo dispara un temporizador del cliente o una persona. Es lo único de la plataforma que
+el tenant tiene fuera de una ranura, y no se actualiza solo: actualizarlo es una operación aparte. Para F1, `node
+dist/laboratorio/red.js t-sureste` escribe `<lab>/red/t-sureste/compose.yml`: el tenant, la puerta (la única salida) y el
+registro, en dos redes `internal: true` y sin ningún puerto hacia el host.
+
+### La pool en marcha
+
+```bash
+node dist/laboratorio/servidor.js
+```
+
+Levanta el IdP sintético (`:7401`), el MCP remoto (`:7410`), el A2A (`:7420`), la web por rol (`:7430`) y el colector
+OTLP (`:7440`), más un runtime por cada tenant de pool o silo con una versión aplicada. Todo en `127.0.0.1`. Cuando
+está listo imprime `{"listo":true,"puertos":{…}}` (en 7 s con un tenant aplicado, el 2026-11-24). Se para con
+`kill -TERM` a su PID. Exponer cualquiera de esos puertos es gate humano (C3 + C4).
+
+### Los recorridos y los sabotajes
+
+| Qué | Comando | Necesita |
+|---|---|---|
+| F2: OAuth 2.1, filtro por rol, fuga entre tenants, cuotas | `node dist/laboratorio/cli-f2.js` | la pool en marcha |
+| F3: Agent Card, A2A, sala y grafo de soluciones | `node dist/laboratorio/cli-f3.js` | la pool en marcha |
+| §9: compatibilidad, error budget, mover tenant, restaurar | `node dist/laboratorio/cli-operacion.js` | la pool **detenida** |
+| Salida de Cloudflare y baja de un tenant | `node dist/laboratorio/cli-baja-y-salida.js` | la pool **detenida** |
+| Borde emulado (D1, R2, Durable Object) | `cd borde && npm ci`, luego `node dist/laboratorio/cli-borde.js` | — |
+| Cada control roto a propósito (43, todos en rojo) | `npm run sabotajes` | la pool en marcha |
+
+Los recorridos completos, con sus salidas, están en `evidencia/` y en el reporte del goal. Asumen el laboratorio del
+recorrido entero (los cinco tenants al día), no el de un solo release.
+
+### Como librería
+
+```ts
+import { aAyuda } from '@tu-scope/plataforma'                 // contrato: tipos, generadores, comparador, permisos
+import { CONTRATOS } from '@tu-scope/plataforma/contratos'    // oraculo, estudio, plataforma
+```
+
+`./pglite` da el plano de control sobre PGlite y `./borde`, el adaptador D1. **`./superficies` está roto en 0.4.4**:
+apunta a `dist/superficies/index.js`, que no existe. Nadie lo importa hoy; las superficies se importan por su módulo.
+
+### Limpiar
+
+Se borra quitando `<lab>` (por defecto `~/.t25-lab`) y `~/.config/t25-plataforma`. Nada queda en el repo.
 
 ## Estado
 
 Blueprint con laboratorio completo (0.4.4). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
 Propuestas sin firmar en `docs/goals/plataforma-t25-propuestas/`.
+
+El diseño y el porqué están en `docs/SDD-plataforma-t25.md`; el plan de lo que falta, en
+`.claude/PRPs/PRP-020-plataforma-t25.md`; el QUÉ, en la spec 018 (`.claude/specs/018-plataforma-t25/`).
 
 ## Cómo está hecho
 
@@ -77,3 +215,7 @@ Núcleo (`.`) sin React, Next, Supabase ni Cloudflare (prueba L9); adaptadores e
 `./borde` y `./contratos`. Pruebas: `npm run prueba` (contrato, control, release, sync, núcleo). Sabotajes:
 `node evidencia/sabotajes.ts`. Laboratorio: `dist/laboratorio/*.js` (tenants, releases, sync, servidor, F2, F3, borde,
 operación).
+
+## Cambios
+
+`CAMBIOS.md`, versión por versión.
