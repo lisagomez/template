@@ -1,7 +1,7 @@
 # Estratega 360 — fuentes para los rangos de las palancas (TAR-11, paso 2)
 
 > **Estado: borrador para el laboratorio, 2026-11-21.** De aquí, solo los multiplicadores están en
-> `laboratorio/rangos.json` (versión 0.1.0, firmada por el laboratorio el 2026-11-24); lo demás sigue fuera. Esta tabla junta
+> `laboratorio/rangos.json` (versión 0.1.1, firmada por el laboratorio el 2026-11-24); lo demás sigue fuera. Esta tabla junta
 > lo que dicen las fuentes públicas para cada palanca, para que el laboratorio fije cada rango (mínimo, máximo,
 > fuente, fecha) y firme la versión. Las cifras son de las fuentes; donde no hay fuente, se dice. Ningún rango de
 > aquí lo propone el modelo.
@@ -80,7 +80,15 @@ búsqueda deja los mismos ajustes, la misma cap table y el mismo puente, y solo 
 (Ceiba 23 → 21, la red dental 15 → 13, el taller 6 → 4). En Ceiba y en el taller la búsqueda baja el efectivo a 1,
 el piso, con el tiempo en 2: proporción de **0.5**, al revés de Slicing Pie. Si el laboratorio quiere que el efectivo
 pese más que el tiempo, lo que falta es subir el piso del efectivo (con el tiempo en 2, un piso de 2 da proporción 1),
-no el techo. Las semillas de la capa semántica no cambian.
+no el techo. Las semillas de la capa semántica no cambian. La 0.1.0 la firmó el laboratorio el 2026-11-24.
+
+**Decidido el 2026-11-24:** el tiempo queda fijo en 2, el de Slicing Pie para lo no monetario, y el efectivo va de 1
+a 4, así que caben los números literales de Slicing Pie (4 : 2). La proporción efectivo : tiempo va de 0.5 a 2, y el
+peso del dinero frente al tiempo lo pone solo el efectivo. Catálogo 0.1.1. **No cambia ninguna propuesta:** en las
+tres estrategias la búsqueda deja los mismos ajustes, la misma cap table, el mismo puente y las mismas palancas sin
+fuente (Ceiba 21, la red dental 13, el taller 4). Los tres casos ya traían el tiempo en 2 y la búsqueda nunca lo
+movía; sigue bajando el efectivo a 1 en Ceiba y en el taller. El piso del efectivo, que es lo que haría pesar más el
+dinero, sigue en 1. Las semillas de la capa semántica no cambian. La 0.1.1 la firmó el laboratorio el 2026-11-24.
 
 1. **Multiplicadores.** Opción a: tomar la proporción de Slicing Pie y abrir el rango para que quepa (por ejemplo,
    efectivo hasta 3 con tiempo en 1.5). Opción b: dejarlos como política propia, con el motivo escrito en la
