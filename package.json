@@ -60,6 +60,7 @@
     "empaqueta": "node scripts/empaqueta-herramienta.mjs",
     "empaqueta:oraculo": "node scripts/empaqueta-oraculo.mjs",
     "mide:contexto": "node scripts/mide-contexto.mjs",
+    "linea-base": "node scripts/linea-base.mjs",
     "sincroniza:gemini": "node scripts/sincroniza-gemini.mjs",
     "mide:mcp": "node scripts/mide-mcp.mjs",
     "audita:imprenta": "node scripts/audita-imprenta.mjs",
