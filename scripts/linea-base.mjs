@@ -22,6 +22,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esBinario, esEvidencia, MIB } from './lib/binarios.mjs';
 import { duracionesDelLog } from './lib/log-ci.mjs';
+import { cambiosBinarios } from './lib/pack.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(raiz, 'node_modules/.cache/linea-base');
@@ -92,31 +93,6 @@ function midHistoria(sha, oidsArbol) {
       binarios_muertos: acc.muertos[0], binarios_muertos_mib: mib(acc.muertos[1]), binarios_muertos_disco_mib: mib(acc.muertos[2]),
     },
   };
-}
-
-/**
- * Lo que cada commit de primer padre (un PR, en `main`) metió al pack: TODOS los blobs binarios alcanzables desde él
- * y no desde su primer padre, también las versiones intermedias que el PR recapturó y ya no están en su árbol. Medir
- * solo el diff final no las ve: en los 300 últimos de `main` el diff da 0 modificaciones binarias y la historia, 189.
- * Una recaptura es una versión intermedia (no quedó en el árbol) o el reemplazo de una ruta que ya existía.
- */
-export function cambiosBinarios(sha, n, meta) {
-  const commits = git(['rev-list', '--first-parent', '-n', String(n), sha]).split('\n').filter(Boolean);
-  return commits.map((c) => {
-    const padres = git(['rev-list', '--parents', '-n', '1', c]).trim().split(' ').slice(1);
-    const rango = padres.length ? [c, `^${padres[0]}`] : [c];
-    const nuevos = git(['rev-list', '--objects', ...rango]).split('\n').filter(Boolean)
-      .map((l) => { const i = l.indexOf(' '); return { oid: l.slice(0, i), ruta: l.slice(i + 1) }; })
-      .filter((o) => o.ruta && esBinario(o.ruta) && meta.get(o.oid)?.tipo === 'blob');
-    if (!nuevos.length) return { commit: c, merge: padres.length > 1, cambios: [] };
-    const arbol = new Set(git(['ls-tree', '-r', c]).split('\n').map((l) => l.split(/\s+/)[2]));
-    const antes = padres.length ? new Set(git(['ls-tree', '-r', '--name-only', padres[0]]).split('\n')) : new Set();
-    const cambios = nuevos.map((o) => ({
-      ruta: o.ruta, bytes: meta.get(o.oid).crudo, evidencia: esEvidencia(o.ruta),
-      estado: !arbol.has(o.oid) ? 'intermedia' : antes.has(o.ruta) ? 'reemplazo' : 'alta',
-    }));
-    return { commit: c, merge: padres.length > 1, cambios };
-  });
 }
 
 function midRecaptura(porCommit) {
@@ -211,7 +187,7 @@ const sha = git(['rev-parse', `${arg('ref', 'origin/main')}^{commit}`]).trim();
 const n = Number(arg('commits', '300'));
 const arbol = midArbol(sha);
 const historia = midHistoria(sha, arbol.oids);
-const porCommit = cambiosBinarios(sha, n, historia.meta);
+const porCommit = cambiosBinarios(git, sha, n, historia.meta);
 const ci = midCI(arg('corrida', '45047019316'), sha);
 const cifras = { ref: sha, arbol: arbol.cifras, historia: historia.cifras, recaptura: midRecaptura(porCommit), ci, contexto: midContexto(sha) };
 const huella = createHash('sha256').update(JSON.stringify(cifras)).digest('hex');
