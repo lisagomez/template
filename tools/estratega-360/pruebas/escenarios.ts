@@ -5,9 +5,12 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { lecturaPartes, simula, type Ajustes, type Caso } from '../dist/index.js'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { lecturaPartes, simula, validaCaso, type Ajustes, type Caso, type Simulacion } from '../dist/index.js'
 import { busca } from '../dist/estrategia/index.js'
-import { caso, rangosDelLaboratorio } from './_casos.ts'
+import { caso, DIR_CASOS, rangosDelLaboratorio } from './_casos.ts'
+import { invariantes } from './_invariantes.ts'
 
 const rangos = rangosDelLaboratorio()
 
@@ -30,4 +33,79 @@ test('TAR-23: la tabla del 2026-11-23 (partes en banda por escenario con la prop
     const aj = busca(c, rangos).final.ajustes
     for (const [esc, n] of Object.entries(esperado)) assert.equal(enBanda(c, aj, esc), n, `${id} · ${esc}`)
   }
+})
+
+// ── TAR-24: choques y tramos por mes ────────────────────────────────────────────────────────────────────────────
+
+const crudo = (id: string): Record<string, unknown> & { escenarios: Record<string, unknown> } => JSON.parse(readFileSync(join(DIR_CASOS, `${id}.json`), 'utf8'))
+const PAREJO = { crec: 1, churn: 1, precio: 1, conv: 1 }
+/** El taller con escenarios extra (los del caso se conservan); devuelve el resultado de validarlo. */
+const tallerCon = (extra: Record<string, unknown>) => { const x = crudo('taller-cocinas'); x.escenarios = { ...x.escenarios, ...extra }; return validaCaso(x) }
+const valido = (r: ReturnType<typeof validaCaso>): Caso => { if (!r.ok) throw new Error(r.problemas.join('; ')); return r.caso }
+const MES = '2027-05' // ocho meses después del corte del taller (2026-09)
+/** El taller con un escenario más, parejo, que trae estos choques (el tope es de seis escenarios y el taller trae tres). */
+const conChoques = (esc: string, choques: unknown[]) => valido(tallerCon({ [esc]: { ...PAREJO, choques } }))
+const ch = (tipo: string, resto: Record<string, unknown>) => ({ id: tipo, tipo, mes: MES, motivo: `prueba: ${tipo}`, ...resto })
+const TODOS = [
+  ch('sale-aliado', { parte: 'A1' }), ch('pide-margen', { parte: 'AT1', pct: 0.25 }), ch('paga-tarde', { pagador: 'constructoras', meses: 2 }),
+  ch('pierde-cliente', { segmento: 'CON', pct: 0.5 }), ch('sube-cac', { pct: 1 }),
+]
+
+test('TAR-24: un choque fuera de la proyección, mal referido o repetido no corre, y dice qué falta', () => {
+  const r = tallerCon({
+    malo: { ...PAREJO, choques: [
+      { ...ch('sube-cac', { pct: 0.1 }), mes: '2026-09' },
+      ch('sale-aliado', { parte: 'AT1' }), { ...ch('pide-margen', { parte: 'C1', pct: 0.1 }), id: 'margen-socio' },
+      { ...ch('paga-tarde', { pagador: 'nadie', meses: 1 }) }, ch('pierde-cliente', { segmento: 'XX', pct: 0.2 }),
+      { ...ch('sube-cac', { pct: 0.2 }), mes: '2027-06' },
+    ] },
+  })
+  assert.equal(r.ok, false)
+  const p = r.ok ? '' : r.problemas.join('\n')
+  for (const esperado of ['cae fuera de la proyección', 'el motor modela la salida de un aliado vertical', 'pide margen un aliado o un especialista', '«nadie» no existe', '«XX» no existe', 'id repetido']) assert.match(p, new RegExp(esperado), p)
+  assert.equal(tallerCon(Object.fromEntries(['a', 'b', 'c', 'd'].map((k) => [k, PAREJO]))).ok, false, 'siete escenarios pasan del tope')
+})
+
+const filasAntes = (sim: Simulacion) => sim.finanzas.filter((f) => f.mes < MES)
+
+test('TAR-24: cada tipo de choque, y todos juntos, cuadran con los invariantes del motor y no tocan los meses anteriores', () => {
+  const base = simula(caso('taller-cocinas'), { escenario: 'base' })
+  for (const [esc, choques] of [...TODOS.map((x) => [x.tipo, [x]] as const), ['todos', TODOS] as const]) {
+    const c = conChoques(esc, [...choques])
+    const sim = simula(c, { escenario: esc })
+    invariantes(c, `taller/${esc}`, sim)
+    assert.deepEqual(filasAntes(sim), filasAntes(base), `${esc}: un choque de ${MES} movió un mes anterior`)
+    assert.notDeepEqual(sim.finanzas, base.finanzas, `${esc}: el choque no movió nada`)
+  }
+})
+
+test('TAR-24: lo que hace cada choque, medido el mes en que entra', () => {
+  const base = simula(caso('taller-cocinas'), { escenario: 'base' })
+  const corre = (tipo: string) => simula(conChoques(tipo, TODOS.filter((x) => x.tipo === tipo)), { escenario: tipo })
+  const de = (s: Simulacion, linea: string) => s.lineas.find((f) => f.mes === MES && f.linea_id === linea)!
+  // el aliado se va: los clientes que originaba (35 % de cocinas residenciales) no llegan y deja de cobrar
+  const sa = corre('sale-aliado')
+  assert.ok(Math.abs(de(sa, 'cocinas-res').nuevos / de(base, 'cocinas-res').nuevos - 0.65) < 0.001)
+  const pagosA1 = (s: Simulacion, despues: boolean) => s.pagos.filter((x) => x.participante === 'A1' && (x.mes >= MES) === despues).reduce((a, x) => a + x.monto, 0)
+  assert.equal(pagosA1(sa, true), 0); assert.ok(pagosA1(sa, false) > 0 && pagosA1(base, true) > 0)
+  const A1 = (s: Simulacion) => lecturaPartes(s).partes.find((x) => x.id === 'A1')!
+  assert.ok(A1(sa).vpAporta < A1(base).vpAporta, 'el tiempo del aliado deja de contar al irse')
+  // el contador pide 25 % más
+  const fee = (s: Simulacion) => s.pagos.find((x) => x.participante === 'AT1' && x.mes === MES && x.concepto === 'fee')!.monto
+  assert.ok(Math.abs(fee(corre('pide-margen')) / fee(base) - 1.25) < 1e-3)
+  // las constructoras pagan dos meses más tarde lo que se factura desde el choque; lo que ya se debía, igual
+  const primerCobro = (s: Simulacion, servicio: string) => s.movimientos.filter((m) => /^cobro_/.test(m.categoria) && m.contraparte === 'constructoras' && m.mesServicio === servicio).map((m) => m.mes).sort()[0]
+  const pt = corre('paga-tarde')
+  assert.equal(primerCobro(base, MES), '2027-06'); assert.equal(primerCobro(pt, MES), '2027-08')
+  assert.equal(primerCobro(pt, '2027-04'), primerCobro(base, '2027-04'))
+  // se va el cliente más grande de constructoras: el segmento pierde la mitad de sus clientes
+  const r = de(corre('pierde-cliente'), 'cocinas-con').activos / de(base, 'cocinas-con').activos
+  assert.ok(r > 0.4 && r < 0.6, `activos ${r.toFixed(3)} del base`)
+  // adquirir cuesta el doble (la fila va redondeada al centavo)
+  assert.ok(Math.abs(de(corre('sube-cac'), 'cocinas-res').adquisicion / de(base, 'cocinas-res').adquisicion - 2) < 1e-3)
+})
+
+test('TAR-24: un escenario sin choques corre exactamente igual que antes', () => {
+  const c = valido(tallerCon({ igual: { ...PAREJO, choques: [] } }))
+  assert.deepEqual(simula(c, { escenario: 'igual' }).finanzas, simula(c, { escenario: 'base' }).finanzas)
 })
