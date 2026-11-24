@@ -37,7 +37,8 @@ const cierres = (texto) =>
   [...texto.matchAll(CIERRA)].map((m) => m[1]).filter((p) => p.length >= PREFIJO_MINIMO);
 
 /**
- * Revisa un registro (`BITACORA-CDC.md` o `REGISTRO-RIESGO.md`). Solo mira las entradas reales,
+ * Revisa un registro (`REGISTRO-RIESGO.md`, o la bitacora CDC COMPLETA de `lib/bitacora.mjs`: el archivo
+ * vigente solo trae el trimestre en curso). Solo mira las entradas reales,
  * tras `## Entradas`: la plantilla del bloque `## Formato` nace vacia a proposito.
  * Devuelve `null` si el registro perdio esa seccion.
  */
@@ -55,6 +56,9 @@ export function revisaFirmas(contenido, { desde = FECHA_CASILLA } = {}) {
     casillaVacia: entradas
       .filter((e) => e.firmada && e.titulo.slice(0, 10) >= desde && casillaVacia(e.texto))
       .map((e) => e.titulo),
+    // Cuantas mira y cuantas da por firmadas: el simulacro de una rotacion compara las dos cifras, no solo los huecos.
+    total: entradas.length,
+    firmadas: entradas.filter((e) => e.firmada).length,
   };
 }
 

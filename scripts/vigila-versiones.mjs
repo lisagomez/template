@@ -25,6 +25,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { textoCompleto, leeDisco } from './lib/bitacora.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ruta = (p) => join(raiz, p);
@@ -143,9 +144,13 @@ for (const o of objetivos.filter((x) => x.imagen)) {
   sinVerificar.push(`${o.nombre} (${o.origen}) es una imagen de contenedor: la vigila \`npm run vigila:hermes\`, no este script`);
 }
 // El modelo pineado no tiene registro publico que consultar sin credenciales.
-const bitacora = existsSync(ruta('.claude/gobernanza/BITACORA-CDC.md'))
-  ? readFileSync(ruta('.claude/gobernanza/BITACORA-CDC.md'), 'utf8')
-  : '';
+// La bitacora se lee entera (`lib/bitacora.mjs`), no solo el archivo vigente.
+let bitacora = '';
+try {
+  bitacora = textoCompleto(leeDisco(raiz)) ?? '';
+} catch (e) {
+  sinVerificar.push(`la bitacora CDC completa no se pudo leer (${e.message}): el modelo pineado queda sin listar`);
+}
 const modelo = bitacora.match(/\|\s*Agente de la f[aá]brica\s*\|\s*`([^`]+)`/)?.[1];
 if (modelo) {
   sinVerificar.push(`modelo \`${modelo}\` (BITACORA-CDC.md): no hay registro publico que consultar sin credenciales — se revisa a mano en cada CDC de radio sistema`);

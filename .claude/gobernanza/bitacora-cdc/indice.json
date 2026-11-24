@@ -1,0 +1,30 @@
+{
+  "_comentario": "Huellas de la bitacora CDC rotada. Lo escribe scripts/gobernanza/rota-bitacora.mjs y lo comprueba verify:gobernanza (scripts/lib/bitacora.mjs): no se edita a mano.",
+  "rotaciones": [
+    {
+      "fecha": "2026-11-24",
+      "base": "51e9c3bf",
+      "secuencia": {
+        "entradas": 180,
+        "bytes": 606506,
+        "huella": "sha256:63ec3b6d56e245a7325c63694781a0f4e282200d0b45ebdb394c0328afbd23f2"
+      },
+      "archivos": [
+        "2026-trimestre-3.md"
+      ]
+    }
+  ],
+  "archivos": [
+    {
+      "trimestre": "2026-trimestre-3",
+      "archivo": "2026-trimestre-3.md",
+      "entradas": 126,
+      "desde": "2026-08-23",
+      "hasta": "2026-09-30",
+      "primera": "2026-08-23 — adopción de la capa de gobernanza — radio: plantilla",
+      "ultima": "2026-09-30 — `BUSINESS_LOGIC.md` por producto: la raíz pasa a índice del portafolio → CDC PROMOVIDO — radio: skill (1), plantilla (1), regla (1), contratos C2 (1), verificador de gobernanza",
+      "bytes": 340852,
+      "huella": "sha256:dabe2eea5b1049070159953e741cc40d063825b44af403c239165fd6802b91a8"
+    }
+  ]
+}
