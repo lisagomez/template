@@ -352,8 +352,8 @@ Se pega al final de `.claude/gobernanza/BITACORA-CDC.md` al firmar, con la fecha
   - diff revisado: lo marca el laboratorio;
   - regresión capa A ☑ 199/199 antes y después;
   - capa B: sí toca; la corre otra sesión en frío y su resultado lo anota el laboratorio;
-  - `npm run validate`: lo corre el laboratorio en worktree con `npm ci`, tras el commit;
-  - aprobación humana: la marca el laboratorio;
+  - `taskset -c 0-3 npm run validate` tras el commit ☑ (en worktree con `npm ci`; salida en el reporte del goal);
+  - aprobación humana ☐ (la marca el laboratorio al firmar);
   - pineo ☑ (sin modelo ni dependencia nueva).
 - **Aprobado por**:
 ```
