@@ -16,6 +16,7 @@ import { acceso, anotaGasto, filaPresupuesto, registra } from '../control/plano.
 import type { Permiso } from '../control/permisos.js'
 import { verificaJwt, type ClaimsT25 } from '../control/tokens.js'
 import { CONTRATOS } from '../contratos/index.js'
+import { VERSION_PLATAFORMA } from '../contratos/plataforma.js'
 import type { HerramientaMcp } from '../contrato/tipos.js'
 import { VERSIONES_MCP } from '../runtime/rpc.js'
 import { sinObs, type Obs } from '../obs/traza.js'
@@ -107,7 +108,7 @@ export function servidorMcpRemoto(o: OpcionesMcpRemoto): Server {
     await obs.span(`mcp ${metodo}`, { 't25.tenant': a.tenant, 't25.celda': a.celda, 't25.rol': c.roles.join(','), 't25.credencial': c.tipo === 'persona' ? 'persona' : c.jti, 'mcp.method.name': metodo, 'gen_ai.tool.name': String(p.params?.name ?? '') }, async (cab) => {
       if (metodo === 'initialize') {
         const pedida = String(p.params?.protocolVersion ?? '')
-        return json(res, 200, { jsonrpc: '2.0', id: p.id, result: { protocolVersion: (VERSIONES_MCP as readonly string[]).includes(pedida) ? pedida : VERSIONES_MCP[0], capabilities: { tools: { listChanged: false } }, serverInfo: { name: 't25-mcp-remoto', version: '0.2.0' } } })
+        return json(res, 200, { jsonrpc: '2.0', id: p.id, result: { protocolVersion: (VERSIONES_MCP as readonly string[]).includes(pedida) ? pedida : VERSIONES_MCP[0], capabilities: { tools: { listChanged: false } }, serverInfo: { name: 't25-mcp-remoto', version: VERSION_PLATAFORMA } } })
       }
       if (metodo.startsWith('notifications/')) { res.writeHead(202); res.end(); return }
       const lista = (await alRuntime(d, { jsonrpc: '2.0', id: 0, method: 'tools/list' }, cab)).result?.['tools'] as HerramientaMcp[] | undefined ?? []

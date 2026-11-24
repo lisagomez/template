@@ -68,7 +68,7 @@ AISIA ni reglas; no usa una cuenta de Cloudflare; no declara RPO/RTO de producci
 
 ## Estado
 
-Blueprint con laboratorio completo (0.4.3). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
+Blueprint con laboratorio completo (0.4.4). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
 Propuestas sin firmar en `docs/goals/plataforma-t25-propuestas/`.
 
 ## Cómo está hecho

@@ -1,5 +1,17 @@
 # Cambios de la plataforma
 
+## 0.4.4 — 2026-11-24 (las notas N19, N20 y N22 del revisor fresco)
+- **N19**: ninguna superficie devuelve el texto de una excepción. Si el ejecutor A2A lanza (el runtime caído, una
+  respuesta que no es JSON), la tarea ya no dice `Agent execution error: <mensaje>`: `execute` no lanza nunca y el estado
+  lleva el error t25 (`t25-<área>-<n> · traza <id>`), con su código y su huella en el span. La web, ante una cookie mal
+  codificada, da «fallo interno» y no «fallo: URI malformed»; el IdP, un 500 sin `detalle`.
+- **N20**: la Agent Card (antes `0.3.0`), el `serverInfo` del MCP remoto (antes `0.2.0`) y el `scope` de las trazas OTLP
+  (antes `0.2.0`, el tercero, que el revisor no nombró) salen de `VERSION_PLATAFORMA`.
+- **N22**: `mueveTenant` cambia la celda en el plano y escribe la bitácora en UNA transacción: si la bitácora falla, el
+  tenant no queda en la celda nueva sin rastro de quién lo movió, y la copia se deshace.
+- Pruebas nuevas (`pruebas/superficies.ts`, y un caso más en `pruebas/control.ts`) contra los servidores reales en
+  puertos efímeros; cada una cae con su arreglo quitado (contraprueba, archivo por archivo).
+
 ## 0.4.3 — 2026-11-22 (CDC del padrón: el contrato generado entra al registro `generados`)
 - El archivo de contrato generado lleva su banner en `_ALTO`, la clave del registro `generados` de `.claude/gates.json`
   (D-SS-9), y no en `_generado`: con la clave propia, `verifica:generados` no lo veía ni como artefacto ni como
