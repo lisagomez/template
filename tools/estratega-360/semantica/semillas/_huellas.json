@@ -55,28 +55,28 @@
    "sha256": "sha256:18df4fc252dc61af438415eeaa4cc098843500d1bc4fb4a273f6f7727bf2a129"
   },
   "motor_eventos.csv": {
-   "filas": 240,
-   "sha256": "sha256:09f32cf85acd86850a3a50bb1412a3f1c460ad2fe4ab6f0ec9426452530340b2"
+   "filas": 256,
+   "sha256": "sha256:3d610e8e69c129fae09e226f20faa8700051c7c6bc97ab35fa18ebf9087b7b9f"
   },
   "motor_finanzas_mensual.csv": {
-   "filas": 2700,
-   "sha256": "sha256:8b027e973d5631f32fca36c9d63a4b73dd38f3ee313a8a3d6c087456fb9bd9f0"
+   "filas": 2844,
+   "sha256": "sha256:bba14f1e9c8415b5cb30c6549e1e354582ec4c3e002aa7acb1d6b6f378f40549"
   },
   "motor_lineas_mensual.csv": {
-   "filas": 14148,
-   "sha256": "sha256:ab766284baf8ccf666adc493cadf4fc2f3f04a1dd069ff81ed5ba906a86fe396"
+   "filas": 14718,
+   "sha256": "sha256:ae4e9900ae13ea5663ff3ea4538b31c00e6e8ba1b5587a87fb23b60b6100f2c2"
   },
   "motor_movimientos.csv": {
-   "filas": 60882,
-   "sha256": "sha256:74db0504b3c48f9f25f5dedfda8235f84c40c436d763a829e6b7c2c9de7ec959"
+   "filas": 63934,
+   "sha256": "sha256:0ae43e69a5eb835780587eb3924678082d834e20f9041299bce166046702b0d6"
   },
   "motor_pagos_mensual.csv": {
-   "filas": 15454,
-   "sha256": "sha256:530eac1022afbc215fb060e805d15feeb965d38616a32076fa3c01b2260556da"
+   "filas": 15936,
+   "sha256": "sha256:aa6aa3016f4872f03f6c94720baeda1e27b7b59a52ea986aab39fb314c501e65"
   },
   "motor_valor_terminal.csv": {
-   "filas": 159,
-   "sha256": "sha256:de5a86857da94651169c2cc74e887a4fdc4360b2dc0a17f1caff47eacfbc6d13"
+   "filas": 167,
+   "sha256": "sha256:4a3f6e90cc198424fa375929d18fc87e430e8b59176878a47cf0b98d5315e0bf"
   },
   "ofertas.csv": {
    "filas": 14,

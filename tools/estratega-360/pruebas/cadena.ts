@@ -42,7 +42,7 @@ test('RF-59: los eslabones son las partes fuera de la mesa; el caso puede declar
 })
 
 test('RF-60 y RF-61 (TAR-30): manda la entrevista con su fuente; si no, la referencia del catálogo FIRMADO, dicha como referencia', () => {
-  const c = taller({ A1: alt(10000) })
+  const c = taller({ A1: alt(10000), AT1: { alternativa: undefined } })
   const p = (id: string) => c.partes.find((x) => x.id === id)!
   assert.deepEqual(alternativaDe(c, p('A1'), conReferencia(true)), { mensual: 10000, origen: 'entrevista', fuente: 'dato del caso ficticio (prueba)' })
   const ref = alternativaDe(c, p('AT1'), conReferencia(true))!
@@ -60,7 +60,8 @@ test('RF-65 y RF-67: marca bajo el piso por escenario; sin lo que ganaría en ot
   const m = marcasDe(c, inicial(c), rangos).inicial!
   assert.deepEqual(m.map((x) => `${x.eslabon}:${x.escenario}:${x.motivo}`), ['A1:conservador:bajo-piso'])
   assert.match(m[0]!.texto, /Estudio Nogal Interiorismo queda debajo de su piso en conservador/)
-  const sin = marcasDe(taller({ A1: alt(10000) }), inicial(taller({ A1: alt(10000) })), rangos).inicial!
+  const sinDato = { A1: alt(10000), AT1: { alternativa: undefined } }
+  const sin = marcasDe(taller(sinDato), inicial(taller(sinDato)), rangos).inicial!
   assert.deepEqual(sin.map((x) => `${x.eslabon}:${x.escenario}:${x.motivo}`), ['AT1:null:piso-desconocido'])
 })
 
@@ -86,5 +87,6 @@ test('RF-62 a RF-64: piso y techo sobre la palanca propia, en el peor escenario;
   const nv = pisoYTecho(caro, {}, eslabonesDe(caro, rangos).find((e) => e.id === 'AT1')!, esc)
   assert.equal(nv.piso, null); assert.equal(nv.viable, false); assert.match(nv.texto, /no es viable como está diseñada/)
   // sin el dato, desconocido
-  assert.equal(pisoYTecho(taller(), {}, eslabonesDe(taller(), rangos).find((e) => e.id === 'AT1')!, esc).piso, 'desconocido')
+  const sinDato = taller({ AT1: { alternativa: undefined } })
+  assert.equal(pisoYTecho(sinDato, {}, eslabonesDe(sinDato, rangos).find((e) => e.id === 'AT1')!, esc).piso, 'desconocido')
 })

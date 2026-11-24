@@ -6,7 +6,7 @@
 import type { Ajustes, Caso } from '../caso.js'
 import type { CatalogoRangos } from '../rangos.js'
 import { busca } from './palancas.js'
-import { tablaEscenarios, peorEscenario, type OpcionCandidata, type OpcionEvaluada } from './escenarios.js'
+import { tablaEscenarios, type OpcionCandidata, type OpcionEvaluada } from './escenarios.js'
 import { elige, normaliza, type Eleccion, type Marca, type Preferencias, type Registro } from './eleccion.js'
 import { eslabonesDe, marcasDe, pisoYTecho, type PisoTecho } from './cadena.js'
 
@@ -51,14 +51,28 @@ export function estrategiaEnEscenarios(c: Caso, rangos: CatalogoRangos | null, p
   const foco = eleccion.opciones.find((x) => x.id === eleccion.recomendada) ?? eleccion.opciones[0]
   const ajustesFoco: Ajustes = tabla.find((x) => x.id === foco?.id)?.ajustes ?? {}
   const cadena = eslabonesDe(c, rangos).map((e) => pisoYTecho(c, ajustesFoco, e, cuentan))
-  return { escenarios, tabla, marcas, eleccion, cadena, frenteAHoy: frente(tabla, eleccion, cuentan), busqueda, avisos }
+  return { escenarios, tabla, marcas, eleccion, cadena, frenteAHoy: frente(c, tabla, eleccion), busqueda, avisos }
 }
 
-/** Por qué la recomendada no es la de hoy: en el peor escenario de la de hoy, cuánto pierde cada una. */
-function frente(tabla: readonly OpcionEvaluada[], e: Eleccion, cuentan: readonly string[]): string | null {
+/**
+ * Por qué la recomendada no es la de hoy, sin adornar: dónde se separan más (con pesos, el escenario que más aporta a
+ * la diferencia de pérdida esperada; sin pesos, donde la de hoy pierde más que la recomendada) y qué pasa en cada
+ * escenario que trae choques, con su motivo.
+ */
+function frente(c: Caso, tabla: readonly OpcionEvaluada[], e: Eleccion): string | null {
   const rec = tabla.find((x) => x.id === e.recomendada), hoy = tabla.find((x) => x.id === 'hoy')
   if (!rec || !hoy || rec.id === 'hoy' || JSON.stringify(rec.ajustes) === JSON.stringify(hoy.ajustes)) return null
-  const p = peorEscenario(hoy, cuentan)
-  const r = rec.porEscenario.find((x) => x.escenario === p.escenario)!
-  return `La de hoy solo mira el base: en ${p.escenario} deja ${p.enBanda} de ${p.partes} partes dentro de lo justo (pérdida de equilibrio ${p.perdidaEquilibrio.toFixed(3)}); ${rec.nombre.toLowerCase()} deja ${r.enBanda} de ${r.partes} (${r.perdidaEquilibrio.toFixed(3)}).`
+  const en = (o: OpcionEvaluada, s: string) => o.porEscenario.find((x) => x.escenario === s)!.perdidaEquilibrio
+  const w = (s: string) => (e.pesos ? e.pesos[s]! : 1)
+  const donde = [...e.cuentan].sort((a, b) => w(b) * (en(hoy, b) - en(rec, b)) - w(a) * (en(hoy, a) - en(rec, a)))[0]!
+  const nombre = rec.nombre.toLowerCase(), f = (x: number) => x.toFixed(3)
+  const partes = [e.pesos
+    ? `Con tus pesos, la de hoy espera una pérdida de equilibrio de ${f(e.cuentan.reduce((a, s) => a + w(s) * en(hoy, s), 0))} y ${nombre}, ${f(e.cuentan.reduce((a, s) => a + w(s) * en(rec, s), 0))}.`
+    : 'Sin pesos, la de hoy no es igual o mejor que la recomendada en todos los escenarios.',
+  `Donde más se separan es ${donde}: la de hoy pierde ${f(en(hoy, donde))} y ${nombre}, ${f(en(rec, donde))}.`]
+  for (const s of e.cuentan.filter((x) => (c.escenarios[x]?.choques.length ?? 0) > 0)) {
+    const ch = c.escenarios[s]!.choques
+    partes.push(`En ${s} (${ch.map((x) => x.motivo).join('; ')}) la de hoy pierde ${f(en(hoy, s))} y ${nombre}, ${f(en(rec, s))}.`)
+  }
+  return partes.join(' ')
 }

@@ -214,6 +214,8 @@ export function busca(c: Caso, rangos: CatalogoRangos | null = null, maxRondas =
   const palancas = palancasDe(c, rangos)
   const varios = o.escenarios !== undefined
   const escenarios = o.escenarios ?? []
+  const sinPeso = o.pesos ? escenarios.filter((s) => !(typeof o.pesos![s] === 'number' && Number.isFinite(o.pesos![s]))) : []
+  if (sinPeso.length) throw new Error(`faltan los pesos de: ${sinPeso.join(', ')} (un peso que no se dio no se inventa)`)
   let corridas = 0, cortada = false
   const porEval = varios ? escenarios.length : 1
   const queda = () => { const ok = o.presupuesto === undefined || corridas + porEval <= o.presupuesto; if (!ok) cortada = true; return ok }

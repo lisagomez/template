@@ -120,10 +120,10 @@ test('TAR-25: cada opción en cada escenario, con su pérdida de equilibrio y de
   const t = tablaEscenarios(c, [{ id: 'inicial', nombre: 'Sin palancas', ajustes: {} }, { id: 'hoy', nombre: 'La de hoy', ajustes: propuesta }])
   const hoy = t.find((o) => o.id === 'hoy')!
   assert.deepEqual(hoy.porEscenario.map((x) => x.escenario), Object.keys(c.escenarios), 'RF-44: todos los escenarios, no solo el base')
-  assert.deepEqual(hoy.porEscenario.map((x) => x.enBanda), [5, 3, 3], 'la tabla del 2026-11-23')
+  assert.deepEqual(hoy.porEscenario.slice(0, 3).map((x) => x.enBanda), [5, 3, 3], 'la tabla del 2026-11-23')
   const base = hoy.porEscenario[0]!
   assert.equal(base.perdidaEquilibrio, 0, 'todos en banda: sin pérdida de equilibrio')
-  for (const x of hoy.porEscenario.slice(1)) assert.ok(x.perdidaEquilibrio > 0)
+  for (const x of hoy.porEscenario.slice(1, 3)) assert.ok(x.perdidaEquilibrio > 0)
   // la pérdida de caja es contra la mejor opción del mismo escenario: alguna tiene cero y ninguna es negativa
   for (let i = 0; i < hoy.porEscenario.length; i++) {
     const ps = t.map((o) => o.porEscenario[i]!.perdidaCaja)
@@ -156,7 +156,8 @@ test('TAR-28: con un solo escenario la búsqueda es la de siempre; en varios no 
   const c = caso('taller-cocinas')
   const hoy = busca(c, rangos)
   assert.equal(hoy.cortada, false); assert.ok(hoy.corridas > 0)
-  const esc = Object.keys(c.escenarios)
+  const esc = ['base', 'conservador', 'agresivo']
+  assert.throws(() => busca(c, rangos, 8, { escenarios: Object.keys(c.escenarios), pesos: { base: 0.5, conservador: 0.3, agresivo: 0.2 } }), /faltan los pesos de: sin-estudio/)
   for (const pesos of [null, { base: 0.5, conservador: 0.3, agresivo: 0.2 }]) {
     const r = busca(c, rangos, 8, { escenarios: esc, pesos })
     for (const p of r.pasos) assert.ok(p.a >= p.palanca.min - 1e-9 && p.a <= p.palanca.max + 1e-9, `RF-68: ${p.palanca.id} = ${p.a} fuera de [${p.palanca.min}, ${p.palanca.max}]`)
@@ -189,4 +190,21 @@ test('RNF-9 y RF-67 con Ceiba: la estrategia en todos los escenarios cabe en 60 
   assert.equal(e.eleccion.recomendada, null, 'seis aliados sin alternativa declarada: su piso es desconocido')
   assert.match(e.eleccion.porque, /Ninguna opción se puede recomendar/)
   assert.ok(e.cadena.every((x) => x.piso === 'desconocido'))
+})
+
+// ── TAR-29: la falla plantada del taller ────────────────────────────────────────────────────────────────────────
+
+test('TAR-29: la falla plantada del taller cambia la recomendación y la estrategia dice por qué; sin el choque, vuelve a la de hoy', () => {
+  const pesos = { base: 0.4, conservador: 0.2, agresivo: 0.2, 'sin-estudio': 0.2 }
+  const c = caso('taller-cocinas')
+  assert.equal(c.escenarios['sin-estudio']!.choques[0]!.mes, '2027-05', 'ocho meses después del corte')
+  const e = estrategiaEnEscenarios(c, rangos, { pesos })
+  const rec = e.tabla.find((x) => x.id === e.eleccion.recomendada), hoy = e.tabla.find((x) => x.id === 'hoy')!
+  assert.ok(rec && rec.id !== 'hoy' && JSON.stringify(rec.ajustes) !== JSON.stringify(hoy.ajustes), `recomendó ${e.eleccion.recomendada}`)
+  assert.match(e.frenteAHoy ?? '', /En sin-estudio \(Falla plantada del laboratorio/)
+  console.log(`  ${e.eleccion.porque}\n  ${e.frenteAHoy}`)
+  // contraprueba: el mismo taller con el escenario sin choques (igual al base)
+  const sinChoque = valido(tallerCon({ 'sin-estudio': { ...PAREJO, choques: [] } }))
+  const e2 = estrategiaEnEscenarios(sinChoque, rangos, { pesos })
+  assert.equal(e2.eleccion.recomendada, 'hoy'); assert.equal(e2.frenteAHoy, null)
 })
