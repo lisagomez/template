@@ -4,7 +4,8 @@
  *   - una aprobación se aplica UNA vez, aunque el agente vuelva dos veces a la vez sobre la tarea (revisor fresco,
  *     2026-11-25: con dos peticiones simultáneas se aplicaba dos veces);
  *   - la aprobación va atada a su tarea: la de una tarea no sirve para otra;
- *   - tras reiniciar el frente, la tarea en memoria se pierde y nada se aplica (riesgo 4, aceptado: falla cerrado).
+ *   - tras reiniciar el frente, la tarea en memoria se pierde y nada se aplica (riesgo 4, aceptado: falla cerrado);
+ *   - si el paso corre pero su respuesta no se puede leer, la aplicación queda en el grafo como interrumpida.
  */
 import './_entorno.ts'
 import assert from 'node:assert/strict'
@@ -26,10 +27,11 @@ after(() => { for (const s of abiertos) { s.closeAllConnections(); s.close() } }
 const escucha = async (s: Server) => { abiertos.push(s); await new Promise<void>((r) => s.listen(0, '127.0.0.1', r)); return `http://127.0.0.1:${(s.address() as AddressInfo).port}` }
 
 let aplicaciones = 0
+let respuestaRota = false
 const destino = { secreto: 'prueba', url: await escucha(createServer(async (req, res) => {
   let c = ''; for await (const x of req) c += x
   // El paso tarda: así las dos peticiones a la vez se solapan de verdad.
-  if (req.url === '/mantenimiento') { aplicaciones++; await new Promise((r) => setTimeout(r, 150)); res.end('{"ok":true}'); return }
+  if (req.url === '/mantenimiento') { aplicaciones++; await new Promise((r) => setTimeout(r, 150)); res.end(respuestaRota ? '<html>error</html>' : '{"ok":true}'); return }
   const nombre = (JSON.parse(c) as { params: { name: string } }).params.name
   res.end(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ text: nombre === 'oraculo_sql' ? '{"n": 12}' : 'COM-01' }] } }))
 })) }
@@ -76,4 +78,20 @@ test('la aprobación de una tarea no sirve para otra, y tras reiniciar el frente
   url = await frente() // reinicio: las tareas y los planes en memoria se pierden; la sala, no
   assert.match((await envia(url, uno.t!.id)).r.error?.message ?? '', /Task not found/)
   assert.equal(aplicaciones, antes, 'se aplicó algo sin su tarea')
+})
+
+test('si el paso corre pero su respuesta no se puede leer, queda en el grafo como aplicación interrumpida', async () => {
+  const url = await frente()
+  const { t } = await envia(url); await aprueba(url, t)
+  const [antes, grafoAntes] = [aplicaciones, await enGrafo()]
+  respuestaRota = true
+  try {
+    const r = await envia(url, t!.id)
+    // El agente recibe el error t25 de siempre (N19), no el texto de la excepción.
+    assert.equal(r.t?.status?.state, 'TASK_STATE_FAILED')
+  } finally { respuestaRota = false }
+  assert.equal(aplicaciones - antes, 1, 'el paso no llegó al runtime')
+  assert.equal((await enGrafo()) - grafoAntes, 1, 'el paso corrió y el grafo no lo registra (revisor fresco, 2026-11-25)')
+  const [v] = await base.consulta<{ datos: { ok: boolean; interrumpida?: boolean } }>("select datos from t25.grafo where clase = 'nodo' and tipo = 'verificacion' order by n desc limit 1")
+  assert.deepEqual([v?.datos.ok, v?.datos.interrumpida], [false, true])
 })

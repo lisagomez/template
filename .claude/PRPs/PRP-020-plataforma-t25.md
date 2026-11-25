@@ -345,6 +345,12 @@ informe dice si cambiaron runtime o modelos frente al 1.8.0. La evidencia se sum
   también en `publicaCanal` (el único punto que mueve punteros), falla cerrado si no puede leer un contrato, y el
   defecto sembrado solo deja pasar el Oráculo. `saltoCubre` ya no cuenta una bajada de versión como salto (lo usa
   también el preflight). Tres pruebas nuevas en `pruebas/release.ts`; las tres caen con el constructor de 0.5.0.
+- **Segunda pasada del revisor** (2026-11-25): los tres bloqueantes y los seis menores, cerrados; dos menores nuevos,
+  arreglados en la misma 0.5.1. (1) El 1.4.0 sembrado, tomado como base, impedía promover cualquiera de 1.5.0 a 1.9.0:
+  ya no sirve de base para el Oráculo. Sobre una copia del registro real, el 1.8.0 a LTS y el 2.0.0 pasan, y el 1.9.0
+  y el 1.4.0 se niegan (`evidencia/release-2.0.0.txt`, §4). (2) Si un paso corre pero su respuesta no se lee, la
+  aplicación queda en el grafo como interrumpida: así la entrada firmada del riesgo 4 («solo una caída del proceso deja
+  un paso sin rastro») sigue siendo cierta sin reemplazarla.
 - El 2.0.0 lleva la plataforma 0.5.0, con el preflight que aún contaba una bajada como salto: el próximo release
   lleva la 0.5.1. No se rehace ninguno.
 - **2.0.0**: huella `f5914226…`; runtime, modelos y migraciones iguales al 1.8.0, así que no aplica la condición del
@@ -405,10 +411,12 @@ Con datos reales sin la AISIA firmada, no se hace.
 **Objetivo**: lo que este PRP cierra, de punta a punta.
 **Validación**:
 - [ ] `npm run validate` completo en verde tras el último commit, también en el CI.
-- [ ] `cd tools/plataforma && npm run prueba` y `npm run sabotajes`: pruebas en verde y cada sabotaje en rojo.
-- [ ] Revisor fresco (RNF-7) sobre el código de las fases 9 y 10, que no sea quien lo construyó.
-- [ ] El reporte del goal con los riesgos 4, 16 y 17 en su estado nuevo, y la memoria de la plataforma al día.
-- [ ] Las fases 12 a 15 siguen bloqueadas, con su condición escrita: ninguna se marca hecha sin su firma.
+- [x] `cd tools/plataforma && npm run prueba` y `npm run sabotajes`: 55/55, y 43/43 sabotajes en rojo con el laboratorio
+  arriba (30/30 apagado, tras 0.5.1).
+- [x] Revisor fresco (RNF-7) sobre el código de las fases 9 a 11: dos pasadas el 2026-11-25. La primera, tres bloqueantes
+  y seis menores; la segunda, todo cerrado y dos menores nuevos, arreglados. Todo en 0.5.1, con prueba y contraprueba.
+- [x] El reporte del goal con los riesgos 4, 16 y 17 en su estado nuevo, y la memoria de la plataforma al día.
+- [x] Las fases 12 a 15 siguen bloqueadas, con su condición escrita: ninguna se marca hecha sin su firma.
 
 ---
 

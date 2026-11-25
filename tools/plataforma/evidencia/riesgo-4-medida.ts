@@ -79,8 +79,9 @@ const estado = (r: Respuesta) => r.error ? `error ${r.error.code}: ${r.error.mes
 const plan = (r: Respuesta) => tarea(r)?.artifacts?.[0]?.parts?.[0]?.data as { mensaje?: string; sha256?: string } | undefined
 const sala = () => JSON.parse(readFileSync(rutaSala, 'utf8')) as EstadoSala
 const resumenSala = () => { const s = sala(); return `${s.mensajes.length} mensaje(s), ${s.aprobaciones.length} aprobación(es)` }
-const aprobacionesAplicadas = async () => new Set((await base.consulta<{ a: string }>("select datos->>'aprobacion' a from t25.grafo where clase = 'nodo' and tipo = 'aplicacion'")).map((x) => x.a))
-const aplicacionesEnGrafo = async () => (await aprobacionesAplicadas()).size
+const filasAplicacion = async () => (await base.consulta<{ a: string }>("select datos->>'aprobacion' a from t25.grafo where clase = 'nodo' and tipo = 'aplicacion'")).map((x) => x.a)
+const aprobacionesAplicadas = async () => new Set(await filasAplicacion())
+const aplicacionesEnGrafo = async () => (await filasAplicacion()).length
 
 try {
   di('# Riesgo 4: una aprobación de la sala cuya tarea A2A se perdió al reiniciar')
@@ -143,7 +144,7 @@ try {
   const huerfanas = sala().aprobaciones.filter((x) => x.accion === 'aprobar' && !aplicadas.has(x.id))
   di('')
   di(`Sala al final: ${resumenSala()}; aprobaciones sin aplicación en el grafo: ${huerfanas.length} · aplicaciones en el grafo: ${aplicadas.size}`)
-  comprueba(huerfanas.length === 2 && aplicadas.size === 2, 'las dos aprobaciones de tareas perdidas quedan huérfanas; las otras dos, aplicadas una vez cada una')
+  comprueba(huerfanas.length === 2 && aplicadas.size === 2 && (await aplicacionesEnGrafo()) === 2, 'las dos aprobaciones de tareas perdidas quedan huérfanas; las otras dos, aplicadas una vez cada una (filas del grafo)')
   await cierra(a.s)
 } finally {
   await cierra(runtime)

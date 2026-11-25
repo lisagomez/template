@@ -165,6 +165,18 @@ export function contratosDe(registro: string, version: string): Record<string, C
   return out
 }
 
+/**
+ * Los productos de un release publicado que NO sirven de base: los de un defecto de contrato sembrado (su procedencia
+ * firmada lo dice). Ningún tenant lo tiene instalado, porque el preflight lo rechaza, y como base bloqueaba todo lo que
+ * viniera con un Oráculo más bajo: el 1.4.0 declara 1.7.0 (revisor fresco, 2026-11-25).
+ */
+function sinBase(registro: string, version: string): readonly string[] {
+  const dir = join(registro, 'releases', version)
+  const proc = leeJson<{ procedencia: { archivo: string } }>(join(dir, 'release.json')).procedencia.archivo
+  const defecto = leeJson<{ predicate?: { buildDefinition?: { externalParameters?: { defecto?: string | null } } } }>(join(dir, proc)).predicate?.buildDefinition?.externalParameters?.defecto
+  return defecto === 'contrato' ? ['oraculo'] : []
+}
+
 /** Los releases publicados desde los que un tenant puede llegar a `version`: los anteriores, desde `minimo` si lo hay. */
 function alcanzables(registro: string, version: string, minimo: string | null): string[] {
   const dir = join(registro, 'releases')
@@ -182,9 +194,10 @@ function alcanzables(registro: string, version: string, minimo: string | null): 
 export function revisaSaltos(registro: string, version: string, minimo: string | null, nuevos: Record<string, ContratoProducto>, omite: readonly string[] = []): void {
   for (const v of alcanzables(registro, version, minimo)) {
     const viejos = contratosDe(registro, v)
+    const fuera = sinBase(registro, v)
     for (const [p, n] of Object.entries(nuevos)) {
       const x = viejos[p]
-      if (!x || omite.includes(p)) continue
+      if (!x || omite.includes(p) || fuera.includes(p)) continue
       const { cambio, motivos } = clasifica(x.herramientas, n.herramientas)
       if (!saltoCubre(x.version, n.version, cambio)) throw new Error(`${p}: cambio ${cambio} frente al release ${v} (${motivos.join('; ')}) y ${version} declara ${x.version} → ${n.version}: sube la versión`)
     }
@@ -239,7 +252,7 @@ export function construyeRelease(version: string, o: OpcionesConstruye = {}): Re
   const sucio = execFileSync('git', ['-C', RAIZ, 'status', '--porcelain', '--', 'tools/'], { encoding: 'utf8' }).trim()
   if (sucio && process.env['T25_PERMITE_SUCIO'] !== '1') throw new Error(`hay cambios sin commit en tools/: la procedencia apuntaría a un commit que no es este código\n${sucio.split('\n').slice(0, 5).join('\n')}`)
   // El defecto de contrato sembrado solo toca el Oráculo (`contratoRoto`): los otros productos se siguen revisando.
-  const omite = d.defecto === 'contrato' ? ['oraculo'] : []
+  const omite = d.defecto === 'contrato' && d.contratoRoto ? ['oraculo'] : []
   const inicio = new Date().toISOString()
   const tmp = mkdtempSync(join(tmpdir(), `t25-build-${d.version}-`))
   let release: Release

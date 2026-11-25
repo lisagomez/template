@@ -15,8 +15,15 @@
   separador, al lado de un «1,000». Las dos cifras salen ahora con los mismos dígitos significativos.
 - Un release que falla a media escritura no deja su carpeta en el registro (bloqueaba su número), y `def` exige su misma
   versión. El sabotaje L3 exige que el rechazo sea en el paso `artefacto`.
+- Segunda pasada del revisor: un release sembrado de contrato ya no sirve de base para el producto que rompe (lo dice su
+  procedencia firmada). Tomado como base, el 1.4.0 (Oráculo 1.7.0) impedía promover cualquiera de 1.5.0 a 1.9.0, por
+  ejemplo el 1.8.0 a LTS. Sobre una copia del registro real: el 1.8.0 a LTS y el 2.0.0 pasan; el 1.9.0 y el 1.4.0 se
+  niegan. El defecto sembrado solo omite el Oráculo cuando de verdad trae `contratoRoto`.
+- Si un paso corre en el runtime pero su respuesta no se puede leer, o falla una verificación, la aplicación queda en el
+  grafo como interrumpida, verificada en falso y sin el texto de la excepción; el agente recibe el error t25 de siempre.
+  Solo una caída del proceso deja un paso sin rastro, como dice la entrada firmada del riesgo 4.
 - Cada arreglo, con su prueba y su contraprueba. La medida del riesgo 4 suma el caso de dos peticiones a la vez y
-  comprobaciones que la ponen en rojo. 53/53; sabotajes 30/30 con el laboratorio apagado.
+  comprobaciones que la ponen en rojo. 55/55; sabotajes 30/30 con el laboratorio apagado.
 
 ## 0.5.0 — 2026-11-25 (PRP-020, fase 11: el release que el preflight rechazó)
 - **El constructor no mueve un canal a un release que declara menos cambio de contrato del que trae.** Antes de

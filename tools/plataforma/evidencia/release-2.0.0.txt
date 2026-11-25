@@ -219,3 +219,11 @@ exit=0
 runtimes: t-golfo@2.0.0 · t-centro@2.0.0 · t-norte@2.0.0 · t-occidente@1.1.0
 43/43 sabotajes en rojo
 (tabla en evidencia/sabotajes.md). Al pararlo, 0 puertos abiertos.
+
+## 4. El guarda de 0.5.1 contra una COPIA del registro real (2026-11-25; el original no se tocó)
+
+lts → 1.8.0: publica · lts → 2.0.0: publica · estable → 2.0.0: publica (entre 0.4 y 0.6 s cada una)
+estable → 1.9.0: SE NIEGA · oraculo: cambio mayor frente al release 1.0.0 (oraculo_preguntar: entrada mayor;
+  oraculo_sincronizar_cloudflare: cambia su efecto) y 1.9.0 declara 1.6.0 → 1.6.1: sube la versión
+lab → 1.4.0: SE NIEGA · oraculo: cambio mayor frente al release 1.0.0 (se quita oraculo_reglas) y 1.4.0 declara
+  1.6.0 → 1.7.0: sube la versión (por la CLI, el sembrado solo entra con `construye 1.4.0 --canal`)

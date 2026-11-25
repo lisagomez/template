@@ -20,7 +20,7 @@
 - **Lo que existe y está probado.** El camino completo de un producto (el Oráculo y el Estudio de dashboards) hasta un
   tenant: contrato único, plano de control con RLS forzada, releases firmados, agente de sync con preflight en sombra,
   aprobación humana y rollback por SLO, cuatro superficies (MCP por stdio, MCP remoto OAuth 2.1, A2A con sala de
-  aprobación, web por rol), trazas sin contenido, grafo de soluciones y operación celular. Las pruebas son 53 (0.5.1; 41 en 0.4.4) y
+  aprobación, web por rol), trazas sin contenido, grafo de soluciones y operación celular. Las pruebas son 55 (0.5.1; 41 en 0.4.4) y
   los sabotajes 43, todos en rojo. Un revisor que no construyó nada lo revisó en seis pasadas y cerró «sin bloqueantes
   y sin menores abiertos» (`evidencia/veredicto-revisor.md`).
 - **Lo que no es.** No está en producción ni puede estarlo todavía. El IdP es sintético: demuestra el flujo y no

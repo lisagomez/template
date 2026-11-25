@@ -134,6 +134,15 @@ test('el defecto sembrado pasa al construir, pero ni él ni lo que venga detrás
   assert.throws(() => publicaCanal(otro, 'estable', '1.4.0'), /oraculo: cambio mayor frente al release 1\.0\.0/)
 })
 
+test('un sembrado de contrato no sirve de base: no bloquea lo que viene detrás con un Oráculo más bajo', () => {
+  // En el registro real, el 1.4.0 declara Oráculo 1.7.0 y los de 1.5.0 a 1.9.0 llevan 1.6.x: tomado como base, ya no se
+  // podía publicar ni promover ninguno (revisor fresco, 2026-11-25). Aquí, el sembrado declara un Oráculo más alto que el
+  // del repo, y el release siguiente tiene que publicarse.
+  const d = copia()
+  construyeRelease('1.4.0', { registro: d, def: { ...defRelease('1.4.0'), contratoRoto: { quita: 'oraculo_reglas', versionDeclarada: '9.9.9' } } })
+  assert.equal(construyeRelease('1.5.0', { registro: d, canales: ['estable'] }).version, '1.5.0')
+})
+
 test('si no puede leer el contrato de un release del que se puede llegar, no publica (falla cerrado)', () => {
   const d = copia()
   rmSync(join(d, 'releases', '1.0.0', artefactoOraculo(d)))
