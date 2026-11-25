@@ -1,9 +1,20 @@
 {
  "catalogo": 1,
- "version": "0.0.0",
- "descripcion": "Rangos de las palancas por giro (TAR-11 de la spec 017). Vacío hasta que el laboratorio fije cada rango con su fuente y firme la versión; mientras, cada palanca usa el supuesto del motor y la estrategia lo dice. Por giro va lo que es mercado (regalías, honorarios, rev share, comisiones); en «politica», lo que es política del laboratorio para todos los giros (multiplicadores de la cap table, participación virtual).",
- "firma": null,
- "politica": {},
+ "version": "0.1.1",
+ "descripcion": "Rangos de las palancas por giro (TAR-11 de la spec 017). La 0.1.1 fija solo la política de los multiplicadores de la cap table (efectivo de 1 a 4, tiempo fijo en 2); lo demás sigue con el supuesto del motor y la estrategia lo dice, hasta que el laboratorio lo fije con su fuente y firme la versión. Por giro va lo que es mercado (regalías, honorarios, rev share, comisiones); en «politica», lo que es política del laboratorio para todos los giros (multiplicadores de la cap table, participación virtual).",
+ "firma": {"nombre": "lisagomez", "fecha": "2026-11-24"},
+ "politica": {
+  "mult-efectivo": {
+   "min": 1, "max": 4, "escala": "absoluta",
+   "fuente": "Política del laboratorio: el techo es el 4 de Slicing Pie («I recommend a non-cash multiplier of two (2) and a cash multiplier of four (4).», support.slicingpie.com/portal/kb/articles/multipliers, verificada el 2026-11-21). Con el tiempo fijo en 2, el efectivo en 4 da su proporción de 2; en 1, el tiempo pesa el doble que el dinero.",
+   "fecha": "2026-11-24"
+  },
+  "mult-tiempo": {
+   "min": 2, "max": 2, "escala": "absoluta",
+   "fuente": "Política del laboratorio: fijo en el 2 que Slicing Pie da a lo no monetario; la búsqueda no lo mueve. El peso del dinero frente al tiempo lo pone el efectivo, de 1 a 4: la proporción efectivo : tiempo va de 0.5 a 2, y la de Slicing Pie queda en el techo.",
+   "fecha": "2026-11-24"
+  }
+ },
  "giros": {
   "dental": { "nombre": "Servicios dentales", "rangos": {} },
   "software-consultoria": { "nombre": "Software y consultoría", "rangos": {} },

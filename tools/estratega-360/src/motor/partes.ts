@@ -58,7 +58,7 @@ function transversales(M: Mundo, libro: string, mes: string, T: TotLineas, f: Fa
   let costo = 0
   for (const p0 of M.S.partes.filter((x) => x.tipo === 'aliado_transversal' && enLibro(M, x.libro, libro))) {
     const p = parteT(M, p0.id, real)!
-    if (p.desde && ord(mes) < ord(p.desde)) continue
+    if ((p.desde && ord(mes) < ord(p.desde)) || (p.hasta && mes >= p.hasta)) continue
     const fee = p.fee * f.fCosto, rs = Math.min(p.pct * T.ingresos, p.topeMensual ? p.topeMensual * f.fCosto : Infinity)
     costo += fee + rs; pago(M, mes, libro, p.id, 'fee', fee); pago(M, mes, libro, p.id, 'revshare', rs)
   }
@@ -70,6 +70,7 @@ function honorariosYSueldos(M: Mundo, libro: string, mes: string, T: TotLineas, 
   let atencion = 0, retenciones = 0, sueldos = 0
   for (const p0 of M.S.partes.filter((x) => enLibro(M, x.libro, libro))) {
     const p = parteT(M, p0.id, real)!
+    if (p.hasta && mes >= p.hasta) continue
     if (p.honorarioPct > 0 && p.honorarioBase === 'cobros_aplicados') {
       const peso = p.segmento && T.ingresos > 0 ? (T.porSeg.get(p.segmento)?.ingresos ?? 0) / T.ingresos : 1
       const h = cobrosAplicados * peso * p.honorarioPct

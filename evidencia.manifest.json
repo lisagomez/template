@@ -1136,6 +1136,24 @@
       "blob": "9c50fba4469066579a551e82718bbc9486e5cfef"
     },
     {
+      "ruta": "docs/goals/estratega-360-capturas/escenarios-con-pesos-taller-cocinas-claro-1360.png",
+      "sha256": "sha256:f9c7ef1025e857047bb52f01c28cba0bcdb983af190a27c75e9962b12e3847a3",
+      "bytes": 125715,
+      "blob": "c485c831d9424022d4df0814e539f8b709c7ae9a"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/escenarios-con-pesos-taller-cocinas-oscuro-390.png",
+      "sha256": "sha256:4d8484ba6093e7ea14ce2a8a4ab9c61523212ea1fe0446c58b84c49bb8bef7e4",
+      "bytes": 117396,
+      "blob": "8d90cac6b6de9719b716c2cf1b0d42a42fe48f7d"
+    },
+    {
+      "ruta": "docs/goals/estratega-360-capturas/escenarios-sin-pesos-taller-cocinas-claro-1360.png",
+      "sha256": "sha256:98f8a319c9208d334efd11ed2cb4a5fe70d8b1653434e307643272fdc04d2d28",
+      "bytes": 92065,
+      "blob": "6ba62d73a987434be0cb68bf152c6ace83fe4c2d"
+    },
+    {
       "ruta": "docs/goals/estratega-360-capturas/estructura-red-dental-claro-1360.png",
       "sha256": "sha256:9eca01758acbaf7f3025079f21e437aa84f47110c19e0e38c9ef1e9d04524f01",
       "bytes": 163434,

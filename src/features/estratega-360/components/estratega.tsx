@@ -14,6 +14,7 @@ import { VistaPropuestas } from './vista-propuestas';
 import { VistaEstructura } from './vista-estructura';
 import { VistaTablero } from './vista-tablero';
 import { VistaCumplimiento } from './vista-cumplimiento';
+import { VistaEscenarios } from './vista-escenarios';
 
 const OSCURO = '(prefers-color-scheme: dark)';
 const suscribe = (avisa: () => void) => { const m = window.matchMedia(OSCURO); m.addEventListener('change', avisa); return () => m.removeEventListener('change', avisa); };
@@ -39,6 +40,7 @@ export function Estratega({ datos }: { datos: DatosLaboratorio }) {
   const contenido = useMemo(() => {
     if (vista === 'entrevista') return <VistaEntrevista caso={caso} estrategia={estrategia} />;
     if (vista === 'propuestas') return <VistaPropuestas datos={datos} />;
+    if (vista === 'escenarios') return <VistaEscenarios caso={caso} rangos={datos.rangos} />;
     if (vista === 'estructura') return <VistaEstructura caso={caso} estrategia={estrategia} />;
     if (vista === 'tablero') return <VistaTablero caso={caso} estrategia={estrategia} />;
     if (vista === 'cumplimiento') return <VistaCumplimiento caso={caso} estrategia={estrategia} version={datos.versionReglas} />;
