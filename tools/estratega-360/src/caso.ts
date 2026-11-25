@@ -126,7 +126,9 @@ export const parteEsquema = z.strictObject({
   /** quien arriesga capital se compara contra el grupo que arriesga; quien no, contra el mercado de su tiempo (1.0) */
   arriesgaCapital: z.boolean(),
   retrib: fijoPorFase.optional(), pesoBono: pct.default(0), comisionCRO: z.boolean().default(false),
-  fee: monto.default(0), pct: pct.default(0), topeMensual: monto.default(0), desde: mesEsquema.optional(), phantom: pct.default(0),
+  fee: monto.default(0), pct: pct.default(0), topeMensual: monto.default(0), phantom: pct.default(0),
+  /** primer mes en que participa; si falta, el de apertura de su libro (`entradaDe`) */
+  desde: mesEsquema.optional(),
   /** primer mes en que ya no participa (un eslabón que se va); su tiempo aportado termina el mes anterior */
   hasta: mesEsquema.optional(),
   /** lo que ganaría en otra parte por el mismo aporte, con su fuente (spec 017, RF-60): de aquí sale su piso */
@@ -287,6 +289,16 @@ export function validaCaso(x: unknown): { ok: true; caso: Caso } | { ok: false; 
 
 /** Las partes que negocian y firman: por defecto los socios internos; el caso lo puede declarar por parte. */
 export const enLaMesa = (p: Parte): boolean => p.enLaMesa ?? p.tipo === 'socio_interno'
+
+/**
+ * El mes en que una parte empieza a participar: el suyo si el caso lo dice, y si no, la apertura de su libro. Antes de
+ * que su libro abra el motor no le paga nada, así que tampoco cuentan su tiempo ni lo que ganaría en otra parte. Un
+ * `desde` propio anterior a la apertura vale: es quien trabaja en abrirlo. Sin ninguno de los dos, participa desde antes
+ * del corte.
+ */
+export function entradaDe(c: Pick<Caso, 'libros'>, p: Pick<Parte, 'desde' | 'libro'>): string | undefined {
+  return p.desde ?? c.libros.find((l) => l.id === p.libro)?.desde
+}
 
 const MARGEN_DE = new Set(['aliado_vertical', 'aliado_transversal', 'especialista'])
 

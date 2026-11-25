@@ -96,6 +96,7 @@ export function servidorIdp(o: OpcionesIdp): Server {
         return json(res, 400, { error: 'unsupported_grant_type' })
       }
       json(res, 404, { error: 'no existe' })
-    } catch (e) { json(res, 500, { error: 'fallo interno', detalle: e instanceof Error ? e.message.slice(0, 120) : '' }) }
+    // Sin `detalle`: el texto de la excepción no sale (daba «cuerpo demasiado grande» y cualquier otro; revisor, N19).
+    } catch { json(res, 500, { error: 'fallo interno' }) }
   })
 }
