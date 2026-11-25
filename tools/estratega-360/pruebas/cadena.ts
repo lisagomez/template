@@ -8,8 +8,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { validaCaso, validaCatalogoRangos, type Caso, type CatalogoRangos } from '../dist/index.js'
-import { alternativaDe, eslabonesDe, marcasDe, pisoYTecho, tablaEscenarios } from '../dist/estrategia/index.js'
-import { DIR_CASOS, rangosDelLaboratorio } from './_casos.ts'
+import { alternativaDe, eslabonesDe, marcasDe, pisoYTecho, tablaEscenarios, vpAlternativa } from '../dist/estrategia/index.js'
+import { DIR_CASOS, caso, rangosDelLaboratorio } from './_casos.ts'
 
 const rangos = rangosDelLaboratorio()
 type Crudo = Record<string, unknown> & { partes: Record<string, unknown>[]; escenarios: Record<string, unknown> }
@@ -24,11 +24,14 @@ function taller(partes: Record<string, Record<string, unknown>> = {}, escenarios
 }
 const alt = (mensual: number) => ({ alternativa: { mensual, fuente: 'dato del caso ficticio (prueba)' } })
 const inicial = (c: Caso) => tablaEscenarios(c, [{ id: 'inicial', nombre: 'Sin palancas', ajustes: {} }])
-/** El catálogo del laboratorio con una referencia de mercado para el aliado transversal del giro cocinas. */
-const conReferencia = (firmado: boolean): CatalogoRangos => {
+/**
+ * El catálogo del laboratorio con referencias de mercado de prueba en el giro cocinas: por defecto, 375 por hora para el
+ * aliado transversal (con sus 24 horas, 9 mil al mes). La firma se pone aquí: la prueba no depende de la del laboratorio.
+ */
+const conReferencia = (firmado: boolean, referencias: Record<string, unknown> = { aliado_transversal: { porHora: 375, fuente: 'tabulador de prueba', fecha: '2026-11-24' } }): CatalogoRangos => {
   const x = structuredClone(rangos) as unknown as Record<string, unknown> & { giros: Record<string, Record<string, unknown>>; firma: unknown }
-  x.giros.cocinas!.referencias = { aliado_transversal: { mensual: 9000, fuente: 'tabulador de prueba', fecha: '2026-11-24' } }
-  if (!firmado) x.firma = null
+  x.giros.cocinas!.referencias = referencias
+  x.firma = firmado ? { nombre: 'prueba', fecha: '2026-11-24' } : null
   const r = validaCatalogoRangos(x)
   if (!r.ok) throw new Error(r.problemas.join('; '))
   return r.catalogo
@@ -41,15 +44,92 @@ test('RF-59: los eslabones son las partes fuera de la mesa; el caso puede declar
   assert.equal(a1!.palanca?.id, 'com-origen'); assert.equal(at1!.palanca?.id, 'fee-AT1')
 })
 
+test('la palanca propia sigue la prioridad, y la que no está en ella va al final (no al principio)', () => {
+  const palanca = (id: string) => Object.fromEntries(eslabonesDe(caso(id), rangos).map((e) => [e.id, e.palanca?.id ?? null]))
+  // el sueldo de director lo paga la unidad del propio franquiciatario: su palanca es la regalía que paga a la red
+  assert.deepEqual(palanca('red-dental'), { F1: 'regalia-u-zapopan', F2: 'regalia-u-centro', F3: 'regalia-u-norte', 'E-ZAP': 'hon-E-ZAP', 'E-CEN': 'hon-E-CEN', 'E-NOR': 'hon-E-NOR', AT1: 'fee-AT1' })
+  // un aliado vertical cobra su rev share, no el factor de JV; un transversal, su fee, no su tope mensual
+  assert.deepEqual(palanca('ceiba'), { P05: 'rs-V1', P06: 'rs-V2', P07: 'rs-V3', P08: 'fee-P08', P09: 'fee-P09', P10: 'fee-P10' })
+})
+
+test('RF-62 y RF-63: en lo que paga el eslabón (la regalía de su unidad), el piso de su margen es el valor MÁS ALTO que acepta', () => {
+  const red = (mensual: number) => {
+    const x = JSON.parse(readFileSync(join(DIR_CASOS, 'red-dental.json'), 'utf8')) as { partes: Record<string, unknown>[] }
+    x.partes.find((p) => p.id === 'F1')!.alternativa = { mensual, fuente: 'dato de prueba' }
+    const r = validaCaso(x)
+    if (!r.ok) throw new Error(r.problemas.join('; '))
+    return r.caso
+  }
+  const piso = (mensual: number) => { const c = red(mensual); const e = eslabonesDe(c, rangos).find((x) => x.id === 'F1')!; return { e, r: pisoYTecho(c, {}, e, Object.keys(c.escenarios)) } }
+  const { e, r } = piso(10000)
+  assert.equal(e.palanca?.tipo, 'regalia-unidad')
+  assert.equal(r.viable, true)
+  // con una alternativa baja, aun con la regalía más alta del rango gana más que en otra parte
+  assert.deepEqual(r.piso, { valor: e.palanca!.max, escenario: 'base' })
+  assert.ok(r.techo && r.techo.valor < e.palanca!.max, 'el techo de su margen es la regalía más baja que aguanta la deuda')
+  assert.match(r.texto, /puede ir de .* \(techo de su margen, .*\) a 10 % \(piso de su margen, base\); hoy es 6\.0 %/)
+  const nv = piso(500000).r
+  assert.equal(nv.viable, false); assert.equal(nv.piso, null); assert.match(nv.texto, /ni con el mínimo de su rango gana/)
+})
+
 test('RF-60 y RF-61 (TAR-30): manda la entrevista con su fuente; si no, la referencia del catálogo FIRMADO, dicha como referencia', () => {
   const c = taller({ A1: alt(10000), AT1: { alternativa: undefined } })
   const p = (id: string) => c.partes.find((x) => x.id === id)!
-  assert.deepEqual(alternativaDe(c, p('A1'), conReferencia(true)), { mensual: 10000, origen: 'entrevista', fuente: 'dato del caso ficticio (prueba)' })
+  assert.deepEqual(alternativaDe(c, p('A1'), conReferencia(true)), { mensual: 10000, capital: 0, origen: 'entrevista', fuente: 'dato del caso ficticio (prueba)' })
   const ref = alternativaDe(c, p('AT1'), conReferencia(true))!
-  assert.equal(ref.origen, 'catalogo'); assert.equal(ref.mensual, 9000); assert.match(ref.fuente, /referencia de mercado del catálogo 0\.1\.1/)
+  assert.equal(ref.origen, 'catalogo'); assert.equal(ref.mensual, 9000); assert.equal(ref.capital, 0)
+  assert.match(ref.fuente, new RegExp(`referencia de mercado del catálogo ${rangos.version.replace(/\./g, '\\.')} \\(375 por hora × 24 horas al mes\\): tabulador de prueba`))
   assert.equal(alternativaDe(c, p('AT1'), conReferencia(false)), null, 'una referencia sin la firma del laboratorio no se presenta como mercado')
-  assert.equal(alternativaDe(c, p('AT1'), rangos), null, 'el catálogo firmado de hoy no trae referencias')
-  assert.ok(validaCatalogoRangos(JSON.parse(readFileSync(join(DIR_CASOS, '..', 'rangos.json'), 'utf8'))).ok, 'el catálogo firmado sigue valiendo con el esquema nuevo')
+  assert.equal(alternativaDe(c, p('AT1'), rangos), null, 'el catálogo del laboratorio no trae referencias de cocinas')
+  assert.ok(validaCatalogoRangos(JSON.parse(readFileSync(join(DIR_CASOS, '..', 'rangos.json'), 'utf8'))).ok, 'el catálogo del laboratorio vale con el esquema')
+})
+
+test('TAR-30: la referencia va por hora de aporte, así que escala con las horas del eslabón', () => {
+  const cat = conReferencia(true)
+  const at1 = (horasMes: number) => { const c = taller({ AT1: { alternativa: undefined, horasMes } }); return alternativaDe(c, c.partes.find((x) => x.id === 'AT1')!, cat)! }
+  assert.equal(at1(24).mensual, 9000); assert.equal(at1(48).mensual, 18000, 'el doble de horas, el doble de lo que ganaría')
+  assert.equal(at1(0).mensual, 0)
+})
+
+test('TAR-30: el capital que el eslabón todavía no pone rinde la tasa sin riesgo y vuelve al final de su ventana', () => {
+  const cat = conReferencia(true, { aliado_vertical: { porHora: 500, tasaCapital: 0.06, fuente: 'tasa de prueba', fecha: '2026-11-24' } })
+  // entra el mes siguiente al corte (2026-09): su dinero todavía no está en el taller
+  const c = taller({ A1: { alternativa: undefined, efectivo: 120000, desde: '2026-10' } })
+  const a1 = c.partes.find((x) => x.id === 'A1')!
+  const alt = alternativaDe(c, a1, cat)!
+  assert.equal(alt.mensual, 500 * 16 + 120000 * 0.06 / 12); assert.equal(alt.capital, 120000)
+  assert.match(alt.fuente, /500 por hora × 16 horas al mes, más 6 % anual sobre 120,000 de capital, que vuelve al final/)
+  // a mano: del mes siguiente al corte (2026-10) al fin (2031-12) son 63 meses; el capital vuelve en el último
+  const m = Math.pow(1 + c.politica.wacc, 1 / 12) - 1
+  let esperado = 120000 / Math.pow(1 + m, 62)
+  for (let i = 0; i < 63; i++) esperado += alt.mensual / Math.pow(1 + m, i)
+  assert.ok(Math.abs(vpAlternativa(c, a1, alt) - esperado) < 1e-6, `${vpAlternativa(c, a1, alt)} contra ${esperado}`)
+  // si se va antes, el capital vuelve el mes anterior a su salida
+  const sale = taller({ A1: { alternativa: undefined, efectivo: 120000, desde: '2026-10', hasta: '2027-10' } })
+  let corto = 120000 / Math.pow(1 + m, 11)
+  for (let i = 0; i < 12; i++) corto += alt.mensual / Math.pow(1 + m, i)
+  assert.ok(Math.abs(vpAlternativa(sale, sale.partes.find((x) => x.id === 'A1')!, alt) - corto) < 1e-6)
+  // sin capital no hay nada que devolver, aunque la referencia traiga la tasa
+  const sinCapital = alternativaDe(c, { ...a1, efectivo: 0 }, cat)!
+  assert.equal(sinCapital.capital, 0); assert.equal(sinCapital.mensual, 8000); assert.doesNotMatch(sinCapital.fuente, /capital/)
+  // quien ya metió su dinero (está desde antes del corte) no puede llevárselo a CETES: su capital no cuenta, y se dice
+  const yaInvirtio = taller({ A1: { alternativa: undefined, efectivo: 120000 } })
+  const ya = alternativaDe(yaInvirtio, yaInvirtio.partes.find((x) => x.id === 'A1')!, cat)!
+  assert.equal(ya.capital, 0); assert.equal(ya.mensual, 8000); assert.match(ya.fuente, /su capital \(120,000\) ya está invertido y no cuenta/)
+})
+
+test('TAR-30: el catálogo firmado del laboratorio trae las referencias dentales, y el contable de la red sigue sin ella', () => {
+  assert.ok(rangos.firma, 'la versión con las referencias la firma el laboratorio')
+  const ref = rangos.giros.dental!.referencias
+  assert.equal(ref.especialista?.porHora, 169.9); assert.equal(ref.franquiciatario?.porHora, 123.56); assert.equal(ref.franquiciatario?.tasaCapital, 0.062)
+  const r = validaCaso(JSON.parse(readFileSync(join(DIR_CASOS, 'red-dental.json'), 'utf8')))
+  if (!r.ok) throw new Error(r.problemas.join('; '))
+  const es = Object.fromEntries(eslabonesDe(r.caso, rangos).map((e) => [e.id, e.alternativa]))
+  assert.equal(es['E-ZAP']?.mensual, 169.9 * 640); assert.equal(es['E-NOR']?.mensual, 169.9 * 400)
+  // Zapopan y Centro ya operan: su capital ya está invertido. Norte abre en 2027-05: el suyo todavía puede ir a CETES
+  assert.equal(es.F1?.mensual, 123.56 * 180); assert.equal(es.F1?.capital, 0); assert.equal(es.F2?.capital, 0)
+  assert.equal(es.F3?.mensual, 123.56 * 180 + 3200000 * 0.062 / 12); assert.equal(es.F3?.capital, 3200000)
+  assert.equal(es.AT1, null, 'los aliados transversales no tienen referencia: su piso lo trae la entrevista')
 })
 
 test('RF-65 y RF-67: marca bajo el piso por escenario; sin lo que ganaría en otra parte, el piso es desconocido en todos', () => {

@@ -102,7 +102,8 @@ choques tiene que dar exactamente lo mismo que hoy.
   - **El presupuesto se cuenta en corridas del motor, no en segundos.** Así un corte da lo mismo en cualquier máquina
     (RNF-10). El número se fija midiendo Ceiba para no pasar de 60 s (RNF-9).
 - **El piso y el techo se encuentran por bisección** sobre la palanca propia del eslabón (su fee, comisión, rev share o
-  regalía), dentro de su rango del catálogo y en el peor escenario con peso:
+  regalía), dentro de su rango del catálogo y en el peor escenario con peso. Los dos son de margen: en lo que el eslabón
+  paga (una regalía), el piso es el valor más alto y el techo el más bajo:
   - El piso es el valor más bajo con el que lo que recibe, a valor presente, iguala lo que ganaría en otra parte.
   - El techo es el más alto con el que el libro principal no baja de su caja mínima pactada (`cajaMinMeses` y
     `cajaMinOperativa`).
@@ -110,6 +111,10 @@ choques tiene que dar exactamente lo mismo que hoy.
   1. Es un dato de la parte, con valor, unidad y fuente (`alternativa`).
   2. Si falta, se usa la referencia de mercado del catálogo por giro y tipo de eslabón, dicha como referencia. El
      catálogo gana una sección de referencias; como cambia su esquema, sale una versión nueva que firma el laboratorio.
+     **La referencia va por hora de aporte** y se multiplica por las horas al mes del eslabón: un monto al mes por giro y
+     tipo no escala. Si el eslabón todavía no pone su capital (entra, o abre su libro, después del corte), la referencia
+     trae la tasa sin riesgo, y el capital vuelve en el último mes de su ventana. El ya invertido no cuenta: no se puede
+     llevar a CETES (decidido por el laboratorio el 2026-11-24, TAR-30).
   3. Si no hay ninguna, el piso es desconocido.
 - **El núcleo registra la cita textual, pero no la verifica.** Guarda la elección, y el levantamiento de una marca, con
   su cita, su autor y su huella. Verificar que quien cita es quien dice ser le toca a la capa, con la sesión y la huella
@@ -132,6 +137,13 @@ choques tiene que dar exactamente lo mismo que hoy.
 - **La búsqueda rechaza pesos a medias**, igual que la elección: un peso faltante daba un objetivo NaN sin aviso.
 - **Lección**: `tsc … | head` devuelve el código de salida de `head`; un commit pasó con dos errores de tipos. Se mide
   con la salida a un archivo o con `PIPESTATUS`.
+- **Lo que arregló TAR-30 (2026-11-24)**: la primera referencia de mercado destapó dos errores de la cadena.
+  - La palanca propia ordenaba por la posición en la lista de prioridad, y lo que no estaba en ella (posición −1) iba
+    primero. A los franquiciatarios les tocaba su sueldo de director, que paga su propia unidad. A los verticales de
+    Ceiba les tocaba el factor de JV. Ahora va al final.
+  - El piso y el techo suponían que subir la palanca siempre le da más al eslabón. Con la regalía es al revés.
+  - **Lección**: `indexOf` como clave de orden manda al principio lo que no encuentra. Una prioridad se ordena con lo
+    ausente al final, explícito.
 
 ## Modelo de amenazas (control C3)
 
