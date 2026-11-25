@@ -150,7 +150,7 @@ revisor entró por dos puertas que nadie había sembrado. Por eso el revisor fre
 | 1 | El IdP es sintético (sin contraseña): el SSO demuestra el flujo, no la autenticación | declarado; IdP real = decisión del laboratorio |
 | 2 | La RLS cubre el plano de control; los datos de producto se aíslan por base (SQLite/DuckDB por tenant) | declarado; la fuga es 0 por SQL, MCP, A2A, web y D1 |
 | 3 | «Cualquier instancia atiende» (MCP sin sesión): el diseño no guarda sesión, pero se probó con UNA instancia | declarado |
-| 4 | Las tareas A2A viven en memoria (la sala sí persiste): reiniciar pierde tareas en curso | declarado |
+| 4 | Las tareas A2A viven en memoria (la sala sí persiste): reiniciar pierde tareas en curso | MEDIDO el 2026-11-24 (`tools/plataforma/evidencia/riesgo-4-medida.txt`): nunca se aplica dos veces; la aprobación de una tarea perdida no se usa nunca y queda huérfana en la sala. El laboratorio eligió aceptarlo hasta la fase 13 o la 15 del PRP-020; la entrada espera su firma en `plataforma-t25-propuestas/riesgo-4-tareas-a2a.md` |
 | 5 | Las doradas cubren 6 cifras; el resto solo aparece en el diff semántico | declarado en cada informe |
 | 6 | El SLO se mide con tráfico sintético, no con carga real | declarado en cada informe |
 | 7 | SBOM sin escaneo de vulnerabilidades; procedencia SLSA L1 a lo sumo | declarado |

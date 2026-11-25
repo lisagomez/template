@@ -304,6 +304,14 @@ un tercero, no se firma: se rediseña (límite de C5).
 **Validación**: (a) una prueba que reinicia el frente con una tarea en `input_required` y la recupera solo su dueño; el
 sabotaje del `task_id` de otro tenant sigue en rojo; revisor fresco sobre el cambio. (b) La entrada firmada, y el
 riesgo 4 del reporte apuntándola.
+**Medido el 2026-11-24** (`tools/plataforma/evidencia/riesgo-4-medida.ts` y su `.txt`): el frente real reiniciado sobre
+la misma sala en disco. **Nunca se aplica dos veces.** Una tarea perdida da `Task not found` y una terminada no se puede
+modificar; la aprobación va atada al `taskId` y al sha256 del plan, así que la de una tarea perdida no se usa nunca y
+queda huérfana en la sala (2 de 3 al final de la medida). Falla cerrado: el daño es un arreglo retrasado y una
+aprobación que parece hecha y no lo está. Con tenants sintéticos, propio.
+**Decidido por el laboratorio el 2026-11-24: (b), aceptar.** La entrada está redactada, **sin firma**, en
+`docs/goals/plataforma-t25-propuestas/riesgo-4-tareas-a2a.md`; se pega en `REGISTRO-RIESGO.md` cuando se firme. Su
+vigencia acaba en la fase 13 o la 15: persistir las tareas pasa a ser condición de las dos.
 
 ### Fase 11: Próximo release del laboratorio con el Oráculo 1.6.1
 **Objetivo**: el último release del registro del laboratorio es el 1.8.0 (medido el 2026-11-24), que llevaba la
@@ -327,7 +335,8 @@ Oráculo con su CDC o una regla en `tools/conocimiento` por `npm run registra`. 
 ### Fase 13: Publicar el MCP remoto y el frente A2A (CDC 6) — bloqueada por firma
 **Objetivo**: exponer las superficies fuera de `127.0.0.1` a un cliente o partner real. **Fuera del alcance de la spec
 019**: desbloquearla exige, además de las firmas, enmendar la spec (o una spec nueva) con su QUÉ. Este PRP no la diseña.
-**Desbloquea**: el C3 firmado (con la fila O2 del grafo que hoy falta), la AISIA de los agentes firmada y un IdP real
+**Desbloquea**: las tareas A2A persistidas (fase 10, vía a: la aceptación del riesgo 4 vence aquí), el C3 firmado (con
+la fila O2 del grafo que hoy falta), la AISIA de los agentes firmada y un IdP real
 (OIDC o SAML del cliente, con SCIM). Siguen abiertas dos dudas de la spec: el IdP y el backend de observabilidad de
 producción. Registrar el MCP en un `.mcp.json` es otro CDC.
 **Validación**: la que fije el C3 firmado. Como mínimo, los sabotajes de F2 y F3 re-ejecutados contra la superficie
@@ -348,6 +357,7 @@ Postgres elástico no se ejercieron (riesgo 9).
 **Desbloquea**, en este orden:
 1. Qué producto sale primero y en qué modo (primera duda de la spec).
 2. Su contrato de negocio y su AISIA con `/new-app`, con el inventario de respaldo.
+   Antes, las tareas A2A persistidas si el producto expone el frente A2A (la aceptación del riesgo 4 vence aquí).
 3. El CDC 5, la custodia de la llave real: HSM, llave por persona o firma 2 de 3, y su rotación, que con el ancla
    fijada en cada tenant es una operación con fecha.
 4. El CDC 7: el constructor exige nombrar un CDC firmado si el runtime o los modelos cambian frente al release

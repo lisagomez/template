@@ -1,0 +1,25 @@
+# Riesgo 4: una aprobación de la sala cuya tarea A2A se perdió al reiniciar
+
+## A. Aprobación DESPUÉS del reinicio
+1. El agente pide aplicar_solucion → TASK_STATE_INPUT_REQUIRED · esperando la aprobación de una persona en la sala (mensaje msg_65a28955-33e, plan c8cb489808af) (tarea 38673254, mensaje msg_65a28955-33e)
+2. Reinicio del frente: tareas y planes pendientes en memoria se pierden; la sala en disco queda (1 mensaje(s), 0 aprobación(es))
+3. Una persona aprueba el mensaje en la sala → HTTP 200 {"ok":true,"id":"apr_ca8f7dd1-309"} (1 mensaje(s), 1 aprobación(es))
+4. El agente vuelve sobre la MISMA tarea → error -32001: Task not found: 38673254-d141-4036-be89-bfb572fedc30
+5. GetTask de esa tarea → error -32001: Task not found: 38673254-d141-4036-be89-bfb572fedc30
+   aplicaciones en el runtime: 0 · aplicaciones en el grafo: 0
+6. El agente pide de nuevo (tarea nueva) → TASK_STATE_INPUT_REQUIRED · esperando la aprobación de una persona en la sala (mensaje msg_efaefbea-fee, plan 19fc3846ab09) (tarea 6ed0dcfd, mensaje msg_efaefbea-fee, plan 19fc3846ab09)
+   la aprobación del paso 3 sirve para este plan: no (2 mensaje(s), 1 aprobación(es))
+   aplicaciones en el runtime: 0
+
+## B. Aprobación ANTES del reinicio
+1. Una persona aprueba el plan de la tarea 6ed0dcfd → HTTP 200
+2. Reinicio del frente antes de que el agente vuelva
+3. El agente vuelve sobre esa tarea → error -32001: Task not found: 6ed0dcfd-93fa-4910-85d2-9d86fd492ed5
+   aplicaciones en el runtime: 0 · aplicaciones en el grafo: 0
+
+## C. Control sin reinicio, y la tarea ya terminada
+1. Pedir, aprobar y volver sin reiniciar → TASK_STATE_COMPLETED · aplicada y verificada reconstruye-indice@1 · aplicaciones en el runtime: 1
+2. El agente vuelve OTRA VEZ sobre la tarea ya completada → error -32004: Task 334d55d4-ef2c-475f-8c67-5a1b527bd68f is in a terminal state (3) and cannot be modified. · aplicaciones en el runtime: 1
+3. Tras otro reinicio, sobre esa misma tarea → error -32001: Task not found: 334d55d4-ef2c-475f-8c67-5a1b527bd68f · aplicaciones en el runtime: 1
+
+Sala al final: 3 mensaje(s), 3 aprobación(es); aprobaciones sin aplicación: 2 · aplicaciones en el grafo: 1

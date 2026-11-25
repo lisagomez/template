@@ -12,4 +12,5 @@ ese momento se borra el borrador (aprendizaje del 2026-09-20: una entrada con «
 | `aisia-plataforma-agentes.md` | La AISIA de lo que deciden los agentes de la plataforma sobre terceros (`agente_tablero`, `aplicar_solucion`) |
 | `decision-tree.md` | La entrada propuesta para el decision tree de `AGENTS.md` (este goal no lo toca) |
 | `regla-candidata-reconstruye-indice-1.md` | La primera regla candidata que sacó el grafo de soluciones (3 tenants verificados) |
+| `riesgo-4-tareas-a2a.md` | La entrada de `REGISTRO-RIESGO.md` para aceptar las tareas A2A en memoria (vía b de la fase 10 del PRP-020, elegida el 2026-11-24), con la medida que la sostiene |
 | `push-y-pr.md` | El texto del PR, para que el laboratorio lo abra (el push y el PR no los hace el agente) |
