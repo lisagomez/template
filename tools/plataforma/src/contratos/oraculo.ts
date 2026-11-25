@@ -11,7 +11,7 @@ const texto = (d: string) => z.string().min(1).describe(d)
 
 export const CONTRATO_ORACULO: Contrato = {
   producto: 'oraculo',
-  version: '1.6.0',
+  version: '1.6.1',
   titulo: 'Oráculo Empresarial Determinista (Turno 25)',
   descripcion: 'Ingiere la carpeta de una empresa en una base SQL elástica y responde con un motor determinista, con cita.',
   herramientas: [

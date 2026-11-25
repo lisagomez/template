@@ -5,6 +5,13 @@ Una entrada por versión, la más nueva arriba, escrita para quien usa el Orácu
 `oraculo-distribucion.json` la versión de cada pieza que lleva. El detalle técnico de cada versión sigue en la sección
 «Cambios» del README de la herramienta, que no viaja a la empresa.
 
+## 1.6.1 — 2026-11-24
+
+- **Sin cambios de uso.** Es la 1.6.0 con su contrato corregido (entradas estrictas y efecto de cada herramienta, huella
+  `f5914226f5aa`). Lo que se repartió como 1.6.0 antes del 2026-11-22, como los releases 1.0.0 a 1.8.0 del laboratorio
+  de la plataforma, llevaba el contrato anterior (`70e367ae5bb7`) con el mismo número. Desde esta versión, cada número
+  tiene un solo contrato.
+
 ## 1.6.0 — 2026-11-21 (goal plataforma-t25)
 
 - **Las herramientas salen del contrato único de la plataforma.** El servidor MCP ya no las escribe a mano: lee

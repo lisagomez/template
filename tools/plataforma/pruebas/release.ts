@@ -6,7 +6,7 @@
  */
 import './_entorno.ts'
 import assert from 'node:assert/strict'
-import { appendFileSync, copyFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, copyFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -24,6 +24,8 @@ construyeRelease('1.1.0', { registro: reg })
 const ancla = leeAncla(readFileSync(ANCLA, 'utf8'))
 const verifica = (r: string, instalado: string | null = null, version?: string) => verificaRelease(fuenteDirectorio(r), { canal: 'estable', ancla, instalado, ...(version ? { version } : {}) })
 const copia = () => { const d = mkdtempSync(join(tmpdir(), 't25-registro-sab-')); cpSync(reg, d, { recursive: true }); return d }
+/** El archivo del Oráculo que declara el manifiesto 1.0.0 de un registro: el que el verificador va a comprobar. */
+const artefactoOraculo = (r: string) => (JSON.parse(readFileSync(join(r, 'releases', '1.0.0', 'release.json'), 'utf8')) as { productos: { oraculo: { artefacto: { archivo: string } } } }).productos.oraculo.artefacto.archivo
 
 test('el release del canal verifica, y Node y OpenSSH coinciden', async () => {
   const v = await verifica(reg)
@@ -33,7 +35,11 @@ test('el release del canal verifica, y Node y OpenSSH coinciden', async () => {
 
 test('un artefacto cambiado en el registro no pasa aunque el manifiesto esté bien firmado', async () => {
   const d = copia()
-  appendFileSync(join(d, 'releases', '1.0.0', 'oraculo-1.6.0.tgz'), Buffer.from([0]))
+  // El nombre sale del manifiesto, no de la versión escrita aquí: con el Oráculo en 1.6.1, `oraculo-1.6.0.tgz` era un
+  // archivo NUEVO y el artefacto de verdad quedaba intacto (la prueba pasaba sin probar nada).
+  const tgz = join(d, 'releases', '1.0.0', artefactoOraculo(d))
+  assert.ok(existsSync(tgz), `no existe ${tgz}`)
+  appendFileSync(tgz, Buffer.from([0]))
   const v = await verifica(d)
   assert.deepEqual([v.ok, !v.ok && v.paso], [false, 'artefacto'])
 })

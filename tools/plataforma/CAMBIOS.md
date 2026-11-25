@@ -10,6 +10,12 @@
 - Prueba nueva, `pruebas/paquete.ts`: importa cada entrada de `exports` por el nombre del paquete (el camino de un
   consumidor) y comprueba que esté su `.d.ts`. Otro caso en `pruebas/sync.ts` para N21. Contraprueba: sin el `index`,
   caen 2 de las 6 de `paquete.ts`; sin el arreglo de N21, cae su caso. Las pruebas pasan de 41 a 48.
+- El contrato del Oráculo (`src/contratos/oraculo.ts`) pasa a 1.6.1, el número que corrige el riesgo 17. La huella
+  no cambia (`f5914226f5aa`): solo cambian el número y la ayuda del archivo generado. El catálogo del laboratorio
+  suma el release 1.9.0 (fase 11 del PRP-020).
+- La prueba «un artefacto cambiado en el registro no pasa» y el sabotaje L3 del tgz leen el nombre del artefacto del
+  manifiesto. Tenían escrito `oraculo-1.6.0.tgz`: con el Oráculo en 1.6.1, el byte iba a un archivo nuevo y el
+  artefacto de verdad quedaba intacto. La prueba cayó y así se vio. Si el archivo no existe, ahora lo dicen.
 
 ## 0.4.4 — 2026-11-24 (las notas N19, N20 y N22 del revisor fresco)
 - **N19**: ninguna superficie devuelve el texto de una excepción. Si el ejecutor A2A lanza (el runtime caído, una

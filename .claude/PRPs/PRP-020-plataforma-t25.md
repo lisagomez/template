@@ -394,6 +394,15 @@ Con datos reales sin la AISIA firmada, no se hace.
   para ver quién cita cada número. Así salió el coste real: renumerar la de video rompía su goal.
 - **Aplicar en**: todo choque de numeración entre ramas, y toda afirmación «está publicada»: se mira el remoto.
 
+### 2026-11-24: una prueba con la versión escrita a mano dejó de probar al subir la versión
+- **Error**: `pruebas/release.ts` y el sabotaje L3 añadían un byte a `releases/1.0.0/oraculo-1.6.0.tgz`. Con el
+  Oráculo en 1.6.1 ese archivo ya no existe: `appendFileSync` lo creó nuevo, el artefacto real quedó intacto y la
+  verificación pasó. La prueba cayó (esperaba el rechazo) y así se vio. El sabotaje habría dado «PASÓ».
+- **Fix**: el nombre sale de `release.json` (`productos.oraculo.artefacto.archivo`), y si el archivo no existe, la
+  prueba lo dice en vez de crearlo.
+- **Aplicar en**: toda prueba o sabotaje que rompe un archivo a propósito: se rompe el que el sistema va a leer,
+  tomado de donde él lo toma, y se comprueba que existe antes de romperlo.
+
 ---
 
 ## Gotchas
