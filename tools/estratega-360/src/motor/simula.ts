@@ -4,7 +4,8 @@
  */
 import type { Caso, Registro } from '../caso.js'
 import type { Opciones, Simulacion } from './tipos.js'
-import { creaMundo, politicaT, segmentoT, type EstadoLibro, type Mundo } from './mundo.js'
+import { aliadoSeFue, creaMundo, politicaT, segmentoT, type EstadoLibro, type Mundo } from './mundo.js'
+import { entraTramo } from './choques.js'
 import { operaLineas, type Factores, type TotLineas } from './lineas.js'
 import { cobra, cobraRegistrado, siembraSaldo } from './cobranza.js'
 import { pagaPartes } from './partes.js'
@@ -42,7 +43,7 @@ function convierteJV(M: Mundo, libro: string, mes: string, T: TotLineas, real: b
   const P = politicaT(M, real)
   for (const vv of M.S.segmentos.filter((s) => s.libro === libro)) {
     const v = M.segs.get(vv.id)!
-    if (!v.aliado || v.convertido) continue
+    if (!v.aliado || v.convertido || aliadoSeFue(M, v.id, mes, real)) continue
     const mrr = T.porSeg.get(v.id)?.mrr ?? 0
     v.sobreUmbral = mrr >= P.jvUmbralMrr ? v.sobreUmbral + 1 : 0
     if (v.sobreUmbral < P.jvMesesSostenidos) continue
@@ -213,6 +214,7 @@ export function simula(caso: Caso, o: Opciones = {}): Simulacion {
   for (const l of M.S.libros) siembraLibro(M, M.libros.get(l.id)!, l, previo)
   meses(M.S.inicio, M.S.fin).forEach((mes, t) => {
     const real = ord(mes) <= M.corte
+    if (!real) entraTramo(M, mes)
     if (ord(mes) === M.corte + 1) formalizaJV(M, mes)
     M.recibos = new Map()
     for (const id of M.orden) pasoLibro(M, id, mes, t, real)
