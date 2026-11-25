@@ -1,8 +1,9 @@
 /**
- * El contrato del paquete, por el camino de un consumidor: cada entrada de `exports` se importa por el NOMBRE del
- * paquete (`@tu-scope/plataforma/<subpath>`), que Node resuelve con el mapa de `exports` igual que en un proyecto que
- * la instale. Importar `../dist/<módulo>.js` directo no habría visto que `./superficies` apuntaba a un archivo que no
- * existía (0.4.4): nadie lo importaba por su nombre.
+ * El contrato del paquete, por el camino de un consumidor DENTRO del monorepo: cada entrada de `exports` se importa por
+ * el NOMBRE del paquete (`@tu-scope/plataforma/<subpath>`), que Node resuelve con el mapa de `exports`. Importar
+ * `../dist/<módulo>.js` directo no habría visto que `./superficies` apuntaba a un archivo que no existía (0.4.4).
+ * No prueba el tarball ni la carga fuera del monorepo: `./contratos` y `./superficies` leen el `dist` de sus hermanas
+ * por ruta relativa (README, «Instalación»).
  */
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'

@@ -71,7 +71,10 @@ export function clasifica(antes: readonly HerramientaMcp[], despues: readonly He
 /** ¿El salto de versión declarado cubre el cambio medido? `1.2.3 → 1.3.0` cubre `menor`, no `mayor`. */
 export function saltoCubre(desde: string, hasta: string, cambio: Cambio): boolean {
   const [a, b] = [desde, hasta].map((v) => v.split('.').map(Number)) as [number[], number[]]
-  const salto: Cambio = b[0]! > a[0]! ? 'mayor' : b[1]! > a[1]! ? 'menor' : b[2]! > a[2]! ? 'parche' : 'ninguno'
+  const i = [0, 1, 2].find((k) => a[k] !== b[k])
+  // Hacia atrás no cubre nada: `2.0.0 → 1.7.0` no es un salto «menor» (revisor fresco, 2026-11-25).
+  if (i !== undefined && b[i]! < a[i]!) return false
+  const salto: Cambio = i === 0 ? 'mayor' : i === 1 ? 'menor' : i === 2 ? 'parche' : 'ninguno'
   if (a[0] === 0 && b[0] === 0 && salto === 'menor') return true // 0.x: el menor es el mayor (semver §4)
   return ORDEN.indexOf(salto) >= ORDEN.indexOf(cambio)
 }

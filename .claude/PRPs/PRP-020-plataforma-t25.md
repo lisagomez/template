@@ -305,10 +305,17 @@ un tercero, no se firma: se rediseña (límite de C5).
 sabotaje del `task_id` de otro tenant sigue en rojo; revisor fresco sobre el cambio. (b) La entrada firmada, y el
 riesgo 4 del reporte apuntándola.
 **Medido el 2026-11-24** (`tools/plataforma/evidencia/riesgo-4-medida.ts` y su `.txt`): el frente real reiniciado sobre
-la misma sala en disco. **Nunca se aplica dos veces.** Una tarea perdida da `Task not found` y una terminada no se puede
-modificar; la aprobación va atada al `taskId` y al sha256 del plan, así que la de una tarea perdida no se usa nunca y
-queda huérfana en la sala (2 de 3 al final de la medida). Falla cerrado: el daño es un arreglo retrasado y una
-aprobación que parece hecha y no lo está. Con tenants sintéticos, propio.
+la misma sala en disco. Una tarea perdida da `Task not found` y una terminada no se puede modificar; la aprobación va
+atada al `taskId` y al sha256 del plan, así que la de una tarea perdida no se usa nunca y queda huérfana en la sala.
+Falla cerrado: el daño es un arreglo retrasado y una aprobación que parece hecha y no lo está. Con tenants sintéticos,
+propio.
+**El revisor fresco (2026-11-25) desmintió el «nunca dos veces»**: la medida solo probaba peticiones en serie, y con dos
+a la vez sobre la misma tarea aprobada **una sola aprobación se aplicaba dos veces** (dos nodos en el grafo). Arreglado
+en 0.5.1: la aplicación en curso de cada tarea se toma antes del primer `await` y la segunda petición espera su
+resultado. `pruebas/a2a.ts` lo prueba (contraprueba: «el runtime recibió el paso más de una vez») y la medida tiene
+ahora el caso D, comprobaciones que la ponen en rojo y las huérfanas cruzadas con el grafo (2 de 4). Lo que la medida
+no puede ver: una caída del **proceso** a media aplicación. El revisor la sondeó: el paso corre en el runtime sin quedar
+en el grafo, y la siguiente aplicación exige otra aprobación, así que el paso puede correr dos veces con dos aprobaciones.
 **Decidido por el laboratorio el 2026-11-24: (b), aceptar.** La entrada está redactada, **sin firma**, en
 `docs/goals/plataforma-t25-propuestas/riesgo-4-tareas-a2a.md`; se pega en `REGISTRO-RIESGO.md` cuando se firme. Su
 vigencia acaba en la fase 13 o la 15: persistir las tareas pasa a ser condición de las dos.
@@ -330,6 +337,15 @@ informe dice si cambiaron runtime o modelos frente al 1.8.0. La evidencia se sum
   son un cambio **mayor**, y lo declaraba como parche. Doradas 6/6 iguales. Queda en el registro, inmutable.
 - **Decidido por el laboratorio**: seguir la regla del preflight. Oráculo 2.0.0 y plataforma 0.5.0 (en 0.x el menor es
   el mayor), y el constructor exige la misma regla antes de publicar (0.5.0, con prueba y contraprueba).
+- **El revisor fresco encontró dos huecos en ese guarda** (2026-11-25): solo revisaba los canales pasados al construir
+  (construir sin canal y promover después lo esquivaba), y comparaba con el release al que apunta el canal, no con lo
+  que un tenant puede tener instalado: el 2.0.0 se comparó con el 1.9.0 rechazado y no probó nada. En 0.5.1 compara
+  con **cada release publicado desde el que un tenant puede llegar** (los anteriores, desde `minimoInstalado`), vive
+  también en `publicaCanal` (el único punto que mueve punteros), falla cerrado si no puede leer un contrato, y el
+  defecto sembrado solo deja pasar el Oráculo. `saltoCubre` ya no cuenta una bajada de versión como salto (lo usa
+  también el preflight). Tres pruebas nuevas en `pruebas/release.ts`; las tres caen con el constructor de 0.5.0.
+- El 2.0.0 lleva la plataforma 0.5.0, con el preflight que aún contaba una bajada como salto: el próximo release
+  lleva la 0.5.1. No se rehace ninguno.
 - **2.0.0**: huella `f5914226…`; runtime, modelos y migraciones iguales al 1.8.0, así que no aplica la condición del
   CDC 7. Preflight sin huella distinta y con 6/6 doradas iguales; aprobación del admin sintético sobre su informe;
   aplicado en los tres con el SLO dentro (0 % de error, p95 29–32 ms, unos 510 MB de 1536).
@@ -427,6 +443,16 @@ Con datos reales sin la AISIA firmada, no se hace.
   preflight, y se niega antes de escribir nada (0.5.0).
 - **Aplicar en**: toda regla que se aplica tarde y sobre algo inmutable: se aplica también donde todavía se puede
   corregir, con el mismo código, no con una copia.
+
+### 2026-11-25: el revisor fresco entró por donde la medida y el guarda no miraban
+- **Error**: tres bloqueantes. (1) La medida del riesgo 4 solo probaba peticiones en serie y concluyó «nunca dos
+  veces»: con dos a la vez, una aprobación se aplicaba dos veces. (2) El guarda del constructor solo revisaba los canales
+  pasados al construir. (3) Comparaba contra el puntero del canal, no contra lo que un tenant puede tener instalado.
+  También: fallaba abierto con un tgz ilegible, una bajada de versión contaba como salto y `cifrasDorada` fallaba justo
+  alrededor de 1000. Las pruebas que escribí pasaban: vigilaban el camino que yo imaginé.
+- **Fix**: 0.5.1, cada hallazgo con su prueba y su contraprueba. La entrada del riesgo 4 se reescribió antes de firmarse.
+- **Aplicar en**: una medida que concluye «nunca» prueba también la concurrencia y la caída a medias, y lleva
+  comprobaciones que la pongan en rojo. Un guarda vive en el punto por el que pasa TODO, no en el camino más común.
 
 ---
 

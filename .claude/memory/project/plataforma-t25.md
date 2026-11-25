@@ -38,8 +38,8 @@ El laboratorio vive en `~/.t25-lab` y la llave en `~/.config/t25-plataforma/`, l
 - **Lo decide el laboratorio:** firmar o no los borradores (C3 de cada superficie, AISIA del modo Cloudflare, AISIA de
   los agentes, la entrada del decision tree de `AGENTS.md` y la regla candidata `reconstruye-indice-1`). Sin esas
   firmas, nada sale de loopback.
-- **Riesgo 4 (tareas A2A en memoria)**: medido el 24/11, nunca aplica dos veces; la aprobación de una tarea perdida
-  queda huérfana. El laboratorio eligió aceptarlo hasta la fase 13 o la 15 del PRP-020, y persistir es condición de las
+- **Riesgo 4 (tareas A2A en memoria)**: medido el 24/11; la aprobación de una tarea perdida queda huérfana. El revisor
+  fresco cazó que dos peticiones a la vez aplicaban dos veces: arreglado en 0.5.1. El laboratorio eligió aceptarlo hasta la fase 13 o la 15 del PRP-020, y persistir es condición de las
   dos. Falta su firma: la entrada está en `docs/goals/plataforma-t25-propuestas/riesgo-4-tareas-a2a.md`.
 - **N21 y el subpath `./superficies`**: cerrados en 0.4.5 (24/11, fase 9 del PRP-020). `pruebas/paquete.ts` importa
   cada subpath por el nombre del paquete: así un `exports` que apunta a un archivo inexistente ya no pasa en silencio.

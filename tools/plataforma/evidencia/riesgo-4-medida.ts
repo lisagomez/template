@@ -3,7 +3,9 @@
  * una aprobación de la sala cuya tarea se perdió al reiniciar el frente? ¿Se aplica dos veces, ninguna, o queda
  * huérfana? Esto MIDE, no arregla: corre el frente real (`servidorA2A`) dos veces sobre la misma sala en disco, con un
  * runtime de mentira que cuenta cuántas veces se ejecuta un paso de mantenimiento (= cuántas veces se aplica).
- *   node evidencia/riesgo-4-medida.ts   → el relato en stdout; código 0 si la medida corrió entera
+ *   node evidencia/riesgo-4-medida.ts   → el relato en stdout; código 1 si alguna comprobación no se cumple
+ * Lo que NO puede medir: una caída del PROCESO a media aplicación. Aquí el «reinicio» es otro servidor en el mismo
+ * proceso, y un `execute` en vuelo termina igual (revisor fresco, 2026-11-25).
  * Todo en 127.0.0.1, con el plano de control sembrado de las pruebas (tenants sintéticos).
  */
 import '../pruebas/_entorno.ts'
@@ -29,6 +31,8 @@ const dir = mkdtempSync(join(tmpdir(), 't25-riesgo4-'))
 const rutaSala = join(dir, 'sala.json')
 const lineas: string[] = []
 const di = (s: string) => { lineas.push(s); console.log(s) }
+const fallos: string[] = []
+const comprueba = (ok: boolean, que: string) => { di(`   ${ok ? '✓' : '✗'} ${que}`); if (!ok) fallos.push(que) }
 
 /** La sala como en el laboratorio (`salaEnDisco`): se lee del archivo al arrancar y se reescribe al cambiar. */
 const salaEnDisco = (): Sala => {
@@ -40,7 +44,8 @@ const salaEnDisco = (): Sala => {
 let aplicaciones = 0
 const runtime = createServer(async (req, res) => {
   let c = ''; for await (const x of req) c += x
-  if (req.url === '/mantenimiento') { aplicaciones++; res.end(JSON.stringify({ ok: true })); return }
+  // El paso tarda, como uno de verdad: así dos peticiones a la vez se solapan (caso D).
+  if (req.url === '/mantenimiento') { aplicaciones++; await new Promise((r) => setTimeout(r, 150)); res.end(JSON.stringify({ ok: true })); return }
   const nombre = (JSON.parse(c) as { params: { name: string } }).params.name
   res.end(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ text: nombre === 'oraculo_sql' ? '{"n": 12}' : 'COM-01: descuentos' }] } }))
 })
@@ -74,7 +79,8 @@ const estado = (r: Respuesta) => r.error ? `error ${r.error.code}: ${r.error.mes
 const plan = (r: Respuesta) => tarea(r)?.artifacts?.[0]?.parts?.[0]?.data as { mensaje?: string; sha256?: string } | undefined
 const sala = () => JSON.parse(readFileSync(rutaSala, 'utf8')) as EstadoSala
 const resumenSala = () => { const s = sala(); return `${s.mensajes.length} mensaje(s), ${s.aprobaciones.length} aprobación(es)` }
-const aplicacionesEnGrafo = async () => (await base.consulta<{ n: number }>("select count(*)::int n from t25.grafo where clase = 'nodo' and tipo = 'aplicacion'"))[0]?.n ?? 0
+const aprobacionesAplicadas = async () => new Set((await base.consulta<{ a: string }>("select datos->>'aprobacion' a from t25.grafo where clase = 'nodo' and tipo = 'aplicacion'")).map((x) => x.a))
+const aplicacionesEnGrafo = async () => (await aprobacionesAplicadas()).size
 
 try {
   di('# Riesgo 4: una aprobación de la sala cuya tarea A2A se perdió al reiniciar')
@@ -91,12 +97,13 @@ try {
   const r2 = await envia(a.url, t1)
   di(`4. El agente vuelve sobre la MISMA tarea → ${estado(r2)}`)
   di(`5. GetTask de esa tarea → ${estado(await consulta(a.url, t1))}`)
-  di(`   aplicaciones en el runtime: ${aplicaciones} · aplicaciones en el grafo: ${await aplicacionesEnGrafo()}`)
+  comprueba(aplicaciones === 0 && (await aplicacionesEnGrafo()) === 0, `la aprobación de una tarea perdida no se aplica (runtime ${aplicaciones}, grafo ${await aplicacionesEnGrafo()})`)
   const r3 = await envia(a.url)
   const t3 = tarea(r3)?.id ?? ''; const p3 = plan(r3)
   di(`6. El agente pide de nuevo (tarea nueva) → ${estado(r3)} (tarea ${t3.slice(0, 8)}, mensaje ${p3?.mensaje}, plan ${p3?.sha256?.slice(0, 12)})`)
-  di(`   la aprobación del paso 3 sirve para este plan: ${sala().aprobaciones.some((x) => x.taskId === t3) ? 'SÍ' : 'no'} (${resumenSala()})`)
-  di(`   aplicaciones en el runtime: ${aplicaciones}`)
+  const r3b = await envia(a.url, t3)
+  di(`7. El agente vuelve sobre la tarea nueva sin que nadie la apruebe (la aprobación del paso 3 es de otra tarea) → ${estado(r3b)}`)
+  comprueba(tarea(r3b)?.status?.state === 'TASK_STATE_INPUT_REQUIRED' && aplicaciones === 0, 'la aprobación va atada a su tarea: la de otra no sirve')
 
   di('')
   di('## B. Aprobación ANTES del reinicio')
@@ -106,7 +113,7 @@ try {
   di('2. Reinicio del frente antes de que el agente vuelva')
   const r4 = await envia(a.url, t3)
   di(`3. El agente vuelve sobre esa tarea → ${estado(r4)}`)
-  di(`   aplicaciones en el runtime: ${aplicaciones} · aplicaciones en el grafo: ${await aplicacionesEnGrafo()}`)
+  comprueba(aplicaciones === 0, `aprobar antes del reinicio tampoco aplica nada (runtime ${aplicaciones})`)
 
   di('')
   di('## C. Control sin reinicio, y la tarea ya terminada')
@@ -114,17 +121,34 @@ try {
   await aprueba(a.url, p5?.mensaje ?? '')
   const r6 = await envia(a.url, t5)
   di(`1. Pedir, aprobar y volver sin reiniciar → ${estado(r6)} · aplicaciones en el runtime: ${aplicaciones}`)
+  comprueba(aplicaciones === 1, 'con su tarea viva, la aprobación se aplica una vez')
   const r7 = await envia(a.url, t5)
   di(`2. El agente vuelve OTRA VEZ sobre la tarea ya completada → ${estado(r7)} · aplicaciones en el runtime: ${aplicaciones}`)
+  comprueba(aplicaciones === 1, 'una tarea terminada no se vuelve a aplicar')
   await cierra(a.s); a = await arranca()
   const r8 = await envia(a.url, t5)
   di(`3. Tras otro reinicio, sobre esa misma tarea → ${estado(r8)} · aplicaciones en el runtime: ${aplicaciones}`)
-  const s = sala()
-  const huerfanas = s.aprobaciones.filter((x) => x.accion === 'aprobar' && x.taskId !== t5)
+  comprueba(aplicaciones === 1, 'ni tras un reinicio')
+
   di('')
-  di(`Sala al final: ${resumenSala()}; aprobaciones sin aplicación: ${huerfanas.length} · aplicaciones en el grafo: ${await aplicacionesEnGrafo()}`)
+  di('## D. Dos peticiones A LA VEZ sobre la misma tarea aprobada')
+  const r9 = await envia(a.url); const t9 = tarea(r9)?.id ?? ''
+  await aprueba(a.url, plan(r9)?.mensaje ?? '')
+  const antes = aplicaciones
+  const [d1, d2] = await Promise.all([envia(a.url, t9), envia(a.url, t9)])
+  di(`1. Una aprobación y dos vueltas simultáneas del agente → ${estado(d1)} | ${estado(d2)}`)
+  comprueba(aplicaciones - antes === 1, `se aplica una vez, no dos (runtime +${aplicaciones - antes})`)
+
+  const aplicadas = await aprobacionesAplicadas()
+  const huerfanas = sala().aprobaciones.filter((x) => x.accion === 'aprobar' && !aplicadas.has(x.id))
+  di('')
+  di(`Sala al final: ${resumenSala()}; aprobaciones sin aplicación en el grafo: ${huerfanas.length} · aplicaciones en el grafo: ${aplicadas.size}`)
+  comprueba(huerfanas.length === 2 && aplicadas.size === 2, 'las dos aprobaciones de tareas perdidas quedan huérfanas; las otras dos, aplicadas una vez cada una')
   await cierra(a.s)
 } finally {
   await cierra(runtime)
   rmSync(dir, { recursive: true, force: true })
 }
+di('')
+di(fallos.length ? `✗ ${fallos.length} comprobación(es) no se cumplen` : '✓ todas las comprobaciones se cumplen')
+if (fallos.length) process.exitCode = 1

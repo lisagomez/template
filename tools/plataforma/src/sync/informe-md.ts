@@ -1,19 +1,22 @@
 /** El informe de preflight en Markdown: lo que lee el admin del cliente antes de aprobar. */
 import type { Informe } from './preflight.js'
 
-// Con 1000 o más, el separador de miles se conserva también al subir la precisión (N21): «1234567.891» junto a
-// «1,234,567.89» en el mismo informe parece otra cifra. `maximumSignificantDigits` redondea igual que `toPrecision`.
-const n = (x: number | null, digitos?: number) => (x === null ? 'sin dato'
-  : digitos ? (Math.abs(x) >= 1000 ? x.toLocaleString('es-MX', { maximumSignificantDigits: digitos }) : String(Number(x.toPrecision(digitos))))
-  : Math.abs(x) >= 1000 ? x.toLocaleString('es-MX', { maximumFractionDigits: 2 }) : x.toFixed(4))
+// El formato se elige UNA vez por par y con la cifra ya redondeada (revisor fresco, 2026-11-25): 999.99999 se pintaba
+// «1000.0000», sin separador, al lado de un «1,000». Con 1000 o más, el separador se conserva también al subir la
+// precisión (N21), y las dos cifras salen con los mismos dígitos significativos.
+const grande = (...xs: (number | null)[]) => xs.some((x) => x !== null && Math.abs(Number(x.toFixed(4))) >= 1000)
+const n = (x: number | null, conMiles: boolean, digitos?: number) => (x === null ? 'sin dato'
+  : conMiles ? x.toLocaleString('es-MX', digitos ? { minimumSignificantDigits: digitos, maximumSignificantDigits: digitos } : { maximumFractionDigits: 2 })
+  : digitos ? String(Number(x.toPrecision(digitos))) : x.toFixed(4))
 
 /**
  * Esperado y obtenido de una dorada. Si NO son iguales pero el redondeo los pinta iguales, se escriben con la precisión
  * que haga visible la diferencia: «10.4541 | 10.4541 | ✗ DISTINTA» no se puede aprobar ni rechazar con criterio.
  */
 export function cifrasDorada(esperado: number | null, obtenido: number | null, igual: boolean): [string, string] {
-  let [e, o] = [n(esperado), n(obtenido)]
-  for (let d = 8; !igual && e === o && esperado !== null && obtenido !== null && d <= 17; d++) [e, o] = [n(esperado, d), n(obtenido, d)]
+  const m = grande(esperado, obtenido)
+  let [e, o] = [n(esperado, m), n(obtenido, m)]
+  for (let d = 8; !igual && e === o && esperado !== null && obtenido !== null && d <= 17; d++) [e, o] = [n(esperado, m, d), n(obtenido, m, d)]
   return [e, o]
 }
 

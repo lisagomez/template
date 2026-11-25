@@ -1,5 +1,23 @@
 # Cambios de la plataforma
 
+## 0.5.1 — 2026-11-25 (lo que encontró el revisor fresco en 0.4.5 y 0.5.0)
+- **Una aprobación se aplica una vez, también con dos peticiones a la vez.** El frente A2A aplicaba dos veces una
+  solución con una sola aprobación si el agente volvía dos veces a la vez sobre la tarea: la tarea sigue en
+  input-required hasta que la primera termina. Ahora la aplicación en curso se toma antes del primer `await` y la
+  segunda petición espera su resultado; al terminar, el plan pendiente se borra. Prueba nueva, `pruebas/a2a.ts`.
+- **El guarda de saltos no se esquiva.** Compara con cada release publicado desde el que un tenant puede llegar (los
+  anteriores, desde `minimoInstalado`), no solo con el que apunta el canal: el 2.0.0 se comparó con el 1.9.0 rechazado y
+  no probó nada. Vive también en `publicaCanal`, el único punto que mueve punteros, así que construir sin canal y
+  promover después ya no lo salta. Falla cerrado si no puede leer un contrato (antes lo daba por vacío), y el defecto
+  sembrado solo deja pasar el Oráculo, que es lo que toca.
+- **`saltoCubre` no cuenta una bajada de versión como salto**: `2.0.0 → 1.7.0` daba «menor». Lo usa también el preflight.
+- **`cifrasDorada` elige el formato una vez por par y con la cifra redondeada**: 999.99999 se pintaba «1000.0000», sin
+  separador, al lado de un «1,000». Las dos cifras salen ahora con los mismos dígitos significativos.
+- Un release que falla a media escritura no deja su carpeta en el registro (bloqueaba su número), y `def` exige su misma
+  versión. El sabotaje L3 exige que el rechazo sea en el paso `artefacto`.
+- Cada arreglo, con su prueba y su contraprueba. La medida del riesgo 4 suma el caso de dos peticiones a la vez y
+  comprobaciones que la ponen en rojo. 53/53; sabotajes 30/30 con el laboratorio apagado.
+
 ## 0.5.0 — 2026-11-25 (PRP-020, fase 11: el release que el preflight rechazó)
 - **El constructor no mueve un canal a un release que declara menos cambio de contrato del que trae.** Antes de
   escribir nada en el registro, compara el contrato de cada producto con el que el canal sirve hoy (lo lee del tgz de

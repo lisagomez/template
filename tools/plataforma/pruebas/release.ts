@@ -104,16 +104,38 @@ test('si el ancla cambió desde el alta, el sync no confía en nada', async () =
   assert.equal(r.estado, 'ancla_cambiada')
 })
 
-test('el constructor no mueve un canal a un release que declara menos cambio de contrato del que trae (el 1.9.0)', () => {
+test('ningún release declara menos cambio de contrato del que trae frente a un release del que se puede llegar (el 1.9.0)', () => {
   const d = copia()
   const sirve = (JSON.parse(readFileSync(join(d, 'releases', '1.0.0', 'release.json'), 'utf8')) as { productos: { oraculo: { version: string } } }).productos.oraculo.version
   const [mayor, menor, parche] = sirve.split('.').map(Number) as [number, number, number]
   // El contrato del 1.4.0 (quita oraculo_reglas: cambio mayor) sin su marca de defecto sembrado.
   const variante = (version: string, declarada: string) => ({ ...defRelease('1.4.0'), version, defecto: undefined, contratoRoto: { quita: 'oraculo_reglas', versionDeclarada: declarada } })
-  assert.throws(() => construyeRelease('9.0.0', { registro: d, canales: ['estable'], def: variante('9.0.0', `${mayor}.${menor}.${parche + 1}`) }), /oraculo: cambio mayor frente al 1\.0\.0 del canal estable \(se quita oraculo_reglas\).*sube la versión/)
-  assert.equal(existsSync(join(d, 'releases', '9.0.0')), false, 'dejó un release a medias en el registro')
+  const comoParche = `${mayor}.${menor}.${parche + 1}`
+  // Con canal y SIN canal: construir sin `--canal` y promover después no lo esquiva (revisor fresco, 2026-11-25).
+  for (const canales of [['estable'], []] as const) {
+    assert.throws(() => construyeRelease('9.0.0', { registro: d, canales, def: variante('9.0.0', comoParche) }), /oraculo: cambio mayor frente al release 1\.0\.0 \(se quita oraculo_reglas\).*sube la versión/)
+    assert.equal(existsSync(join(d, 'releases', '9.0.0')), false, 'dejó un release a medias en el registro')
+  }
   // Con el mayor declarado, sí se publica.
   assert.equal(construyeRelease('9.1.0', { registro: d, canales: ['estable'], def: variante('9.1.0', `${mayor + 1}.0.0`) }).productos.oraculo.version, `${mayor + 1}.0.0`)
-  // El defecto SEMBRADO sigue pasando: ese lo tiene que parar el preflight del tenant, no el constructor.
-  assert.equal(construyeRelease('1.4.0', { registro: copia(), canales: ['estable'] }).productos.oraculo.version, '1.7.0')
+})
+
+test('el defecto sembrado pasa al construir, pero ni él ni lo que venga detrás esquivan la regla', () => {
+  const d = copia()
+  // El 1.4.0 sembrado entra al canal: ese lo tiene que parar el preflight del tenant, no el constructor.
+  assert.equal(construyeRelease('1.4.0', { registro: d, canales: ['estable'] }).productos.oraculo.version, '1.7.0')
+  // Lo que viene detrás se compara también con el 1.0.0, que un tenant puede tener instalado: el mismo contrato roto
+  // declarado como parche de 1.7.0 no pasa por estar el sembrado en el canal (revisor fresco, 2026-11-25).
+  const detras = { ...defRelease('1.4.0'), version: '9.2.0', defecto: undefined, contratoRoto: { quita: 'oraculo_reglas', versionDeclarada: '1.7.1' } }
+  assert.throws(() => construyeRelease('9.2.0', { registro: d, def: detras }), /oraculo: cambio mayor frente al release 1\.0\.0/)
+  // Y promover a mano un release que no cubre su salto: `publicaCanal` también lo revisa.
+  const otro = copia()
+  construyeRelease('1.4.0', { registro: otro })
+  assert.throws(() => publicaCanal(otro, 'estable', '1.4.0'), /oraculo: cambio mayor frente al release 1\.0\.0/)
+})
+
+test('si no puede leer el contrato de un release del que se puede llegar, no publica (falla cerrado)', () => {
+  const d = copia()
+  rmSync(join(d, 'releases', '1.0.0', artefactoOraculo(d)))
+  assert.throws(() => publicaCanal(d, 'estable', '1.1.0'), /no se puede leer el contrato de oraculo en el release 1\.0\.0/)
 })

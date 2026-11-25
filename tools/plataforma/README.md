@@ -38,7 +38,7 @@ y para los usuarios y agentes del cliente, que consultan los productos (hoy, el 
 No publica nada ni expone nada fuera de loopback; no tiene IdP real (el sintético no autentica personas); no firma CDC,
 AISIA ni reglas; no usa una cuenta de Cloudflare; no declara RPO/RTO de producción (los medidos son del laboratorio).
 
-Tampoco se instala fuera de este monorepo todavía (ver «Instalación»), y en 0.5.0 no hay una vista web para que el
+Tampoco se instala fuera de este monorepo todavía (ver «Instalación»), y en 0.5.1 no hay una vista web para que el
 admin apruebe un release: en el laboratorio, la aprobación la emite `cli-sync aprueba` con el IdP sintético.
 
 ## Casos de uso
@@ -98,7 +98,7 @@ Todo se corre desde este repo.
    npm run prepara:gate      # construye tools/ en orden de dependencias: Estudio y sala-a2a antes que la plataforma
    ```
    Para reconstruir solo esta herramienta: `cd tools/plataforma && npm run build`.
-4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 49 pruebas (en verde el 2026-11-25; eran 41 en 0.4.4).
+4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 53 pruebas (en verde el 2026-11-25; eran 41 en 0.4.4).
 5. **El entorno de Python** se crea solo la primera vez que el preflight lo necesita (`uv venv` + `uv pip sync` con
    hashes), en `~/.cache/estudio-dashboards-semantica/venv-<huella del lock>`.
 
@@ -148,8 +148,8 @@ Los tenants son `t-golfo`, `t-centro` y `t-norte` (pool, canal `estable`), `t-oc
 `t-sureste` (en su red). Los canales son `lab`, `canario`, `estable` y `lts`. `ciclo` acepta `--registro <dir>` y
 `--version <v>`, y con `--informe` imprime el informe. El resto de releases del recorrido (1.1.0 a 1.8.0, tres con un
 defecto sembrado a propósito, y después 1.9.0 y 2.0.0) está declarado en `src/laboratorio/releases.ts`.
-`construye` se niega a mover un canal a un release que declara menos cambio de contrato del que trae frente al que el
-canal sirve hoy (desde 0.5.0): usa la misma regla que el preflight del tenant.
+`construye` y `canal` se niegan a publicar un release que declara menos cambio de contrato del que trae frente a
+cualquier release desde el que un tenant puede llegar a él (desde 0.5.1): usan la misma regla que el preflight.
 
 ### El agente de sync en el tenant
 
@@ -207,7 +207,7 @@ Se borra quitando `<lab>` (por defecto `~/.t25-lab`) y `~/.config/t25-plataforma
 
 ## Estado
 
-Blueprint con laboratorio completo (0.5.0). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
+Blueprint con laboratorio completo (0.5.1). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
 Propuestas sin firmar en `docs/goals/plataforma-t25-propuestas/`.
 
 El diseño y el porqué están en `docs/SDD-plataforma-t25.md`; el plan de lo que falta, en

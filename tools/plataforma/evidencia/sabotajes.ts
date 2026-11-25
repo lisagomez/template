@@ -64,7 +64,7 @@ const copia = () => { const d = mkdtempSync(join(tmpdir(), 't25-sab-reg-c-')); c
 await s('L3 firma', 'un byte de más en el tgz del Oráculo del registro', async () => {
   const d = copia(); const archivo = (JSON.parse(readFileSync(join(d, 'releases/1.0.0/release.json'), 'utf8')) as { productos: { oraculo: { artefacto: { archivo: string } } } }).productos.oraculo.artefacto.archivo
   const tgz = join(d, 'releases/1.0.0', archivo); if (!existsSync(tgz)) throw new Error(`no existe ${archivo}`)
-  appendFileSync(tgz, 'x'); const v = await ver(d); return { rojo: !v.ok, detalle: v.ok ? 'PASÓ' : `${archivo} · ${v.paso}: ${v.motivo}` }
+  appendFileSync(tgz, 'x'); const v = await ver(d); return { rojo: !v.ok && v.paso === 'artefacto', detalle: v.ok ? 'PASÓ' : `${archivo} · ${v.paso}: ${v.motivo}` }
 })
 await s('L3 firma', 'release.json editado después de firmar', async () => { const d = copia(); const p = join(d, 'releases/1.0.0/release.json'); writeFileSync(p, readFileSync(p, 'utf8').replace('"notas": "', '"notas": "x')); const v = await ver(d); return { rojo: !v.ok, detalle: v.ok ? 'PASÓ' : `${v.paso}: ${v.motivo}` } })
 await s('L3 firma', 'release firmado con una llave fuera del ancla', async () => { const d = copia(); const p = join(d, 'releases/1.0.0/release.json'); rmSync(`${p}.sig`); firma(p, NS_RELEASE, LLAVE_AJENA); const v = await ver(d); return { rojo: !v.ok, detalle: v.ok ? 'PASÓ' : v.motivo } })

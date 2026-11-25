@@ -81,6 +81,9 @@ export function servidorA2A(o: OpcionesA2A): Server {
   const card = tarjeta(o.recurso)
   const firmada = generateAgentCardSignature(o.firma.privada, { alg: 'ES256', kid: o.firma.kid, typ: 'JOSE' })(card)
   const pendientes = new Map<string, Pendiente>()
+  // La aplicación en curso de cada tarea. Dos peticiones a la vez sobre la misma tarea aprobada aplicaban DOS veces con
+  // una sola aprobación: la tarea sigue en input-required hasta que la primera termina (revisor fresco, 2026-11-25).
+  const enCurso = new Map<string, Promise<ResultadoTarea>>()
   const obs = o.obs ?? sinObs
   // El token de ESTA petición llega al ejecutor por el contexto asíncrono, nunca por una variable compartida: dos
   // peticiones concurrentes de tenants distintos no pueden cruzarse.
@@ -105,7 +108,15 @@ export function servidorA2A(o: OpcionesA2A): Server {
     else if (datos.skill === 'plataforma.aplicar_solucion') {
       const previo = pendientes.get(taskId)
       if (previo && previo.plan.tenant !== c.tenant) r = { estado: 'rejected', motivo: 'tarea o recurso no encontrado', artefactos: [] }
-      else if (previo) r = await aplicaSolucion(o.base, o.sala, previo, d, ctx)
+      else if (previo) {
+        // Se toma ANTES del primer `await`: la segunda petición espera el resultado de la primera, no aplica otra vez.
+        let curso = enCurso.get(taskId)
+        if (!curso) {
+          curso = aplicaSolucion(o.base, o.sala, previo, d, ctx).then((x) => { if (x.estado !== 'input_required') pendientes.delete(taskId); return x }).finally(() => enCurso.delete(taskId))
+          enCurso.set(taskId, curso)
+        }
+        r = await curso
+      }
       else {
         const p = await proponeSolucion(o.base, o.sala, { tenant: c.tenant, huella: String(datos.datos?.['huella'] ?? ''), tarea: taskId, agente: c.sub })
         if (p.pendiente) pendientes.set(taskId, p.pendiente)
