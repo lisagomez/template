@@ -7,7 +7,7 @@
  *   su techo (el más alto con el que la deuda puente no crece más de un 25 %), en el peor escenario que cuente;
  * - las marcas de cada opción: bajo su piso en un escenario, o piso desconocido.
  */
-import { enLaMesa, type Ajustes, type Caso, type Parte } from '../caso.js'
+import { enLaMesa, entradaDe, type Ajustes, type Caso, type Parte } from '../caso.js'
 import type { CatalogoRangos } from '../rangos.js'
 import { simula } from '../motor/simula.js'
 import { lecturaPartes, maxDeuda } from '../terminos/lectura.js'
@@ -76,7 +76,8 @@ export function eslabonesDe(c: Caso, rangos: CatalogoRangos | null): Eslabon[] {
 export function vpAlternativa(c: Caso, p: Parte, alt: Pick<AlternativaResuelta, 'mensual' | 'capital'>): number {
   const tasaMes = Math.pow(1 + c.politica.wacc, 1 / 12) - 1
   const t0 = ord(c.corte) + 1
-  const desde = Math.max(t0, p.desde ? ord(p.desde) : t0), hasta = Math.min(ord(c.fin), p.hasta ? ord(p.hasta) - 1 : ord(c.fin))
+  const entrada = entradaDe(c, p)
+  const desde = Math.max(t0, entrada ? ord(entrada) : t0), hasta = Math.min(ord(c.fin), p.hasta ? ord(p.hasta) - 1 : ord(c.fin))
   if (desde > hasta) return 0
   let vp = 0
   for (let i = desde; i <= hasta; i++) vp += alt.mensual / Math.pow(1 + tasaMes, i - t0)

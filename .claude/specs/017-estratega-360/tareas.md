@@ -65,7 +65,8 @@
 - [x] **TAR-22 · Plan y tareas de la enmienda aprobados** por el laboratorio el 2026-11-24.
 - [x] **TAR-23 · Golden de la tabla del 2026-11-23**: partes en banda por escenario con la propuesta de cada caso
   (Ceiba 10/9/9, taller 5/3/3, red dental 3/6/2), como prueba y antes de tocar el motor. Hecho el 2026-11-24 en
-  `pruebas/escenarios.ts`, commiteado antes del primer cambio al motor.
+  `pruebas/escenarios.ts`, commiteado antes del primer cambio al motor. El 2026-11-25 la red dental pasó a 2/7/2: una
+  parte sin mes de entrada propio entra ahora cuando abre su libro (ver el plan).
 - [x] **TAR-24 · Choques y tramos por mes en el motor** (RF-45 a RF-47): esquema con topes, `hasta` de la parte y el
   multiplicador `cac`. Un escenario sin choques da lo mismo que hoy (TAR-23 y RNF-5), y RNF-1 sigue en pie. Hecho: cinco
   tipos, invariantes del motor sobre cada uno y sobre todos juntos, y el efecto de cada uno medido el mes en que entra.
