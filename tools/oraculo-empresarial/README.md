@@ -336,6 +336,10 @@ y suscripciones. Es una propuesta, sin construir.
 
 El resumen para la empresa, que viaja en la distribución, está en `CAMBIOS.md`; aquí, el detalle.
 
+- **2.0.0** (2026-11-25): solo el número, porque el cambio es mayor. Frente al primer contrato de 1.6.0, las entradas
+  estrictas rompen a quien mandaba campos de más y `oraculo_sincronizar_cloudflare` cambia su efecto. La 1.6.1 lo
+  declaraba como parche y el preflight de la plataforma la rechazó (`clasifica` y `saltoCubre` en `tools/plataforma`).
+  La huella sigue siendo `f5914226f5aa`. La lleva el release 2.0.0 del laboratorio.
 - **1.6.1** (2026-11-24): solo el número. La 1.6.0 se repartió con dos contratos distintos (antes y después del CDC del
   2026-11-22); la 1.6.1 es la del contrato corregido (`src/contrato.generado.json`, huella `f5914226f5aa`), y la lleva
   el release 1.9.0 del laboratorio de la plataforma. Herramientas, entradas e `instructions`, iguales.

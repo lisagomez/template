@@ -1,5 +1,19 @@
 # Cambios de la plataforma
 
+## 0.5.0 — 2026-11-25 (PRP-020, fase 11: el release que el preflight rechazó)
+- **El constructor no mueve un canal a un release que declara menos cambio de contrato del que trae.** Antes de
+  escribir nada en el registro, compara el contrato de cada producto con el que el canal sirve hoy (lo lee del tgz de
+  ese release) con `clasifica` y `saltoCubre`, las mismas funciones que el preflight. Si el salto no lo cubre, se niega
+  y dice qué cambió. El 1.9.0 se publicó declarando como parche un cambio mayor, y el preflight lo rechazó en los tres
+  tenants de la pool. Como un release publicado ya no se rehace, el error quedó fijo en el registro. Un defecto de
+  contrato sembrado (`defecto: 'contrato'`, el 1.4.0) sigue pasando a propósito: ese lo tiene que parar el preflight.
+- La versión sube a 0.5.0 porque, frente a la 0.4.0 que tienen instalada los tenants, el contrato de la plataforma
+  cambia de forma mayor (el efecto de `agente_tablero`). En 0.x, el menor es el mayor (semver §4). El catálogo suma el
+  release 2.0.0 (Oráculo 2.0.0 y plataforma 0.5.0), y el contrato del Oráculo pasa a 2.0.0 con la misma huella.
+- `construyeRelease` acepta `def`, una variante declarada fuera del catálogo. Prueba nueva en `pruebas/release.ts`:
+  el cambio mayor declarado como parche no deja nada en el registro, el declarado como mayor sí se publica, y el
+  1.4.0 sembrado pasa. Contraprueba: sin el guarda, la prueba cae («Missing expected exception»).
+
 ## 0.4.5 — 2026-11-24 (PRP-020, fase 9: N21 y el subpath `./superficies`)
 - **N21** (riesgo 16): `cifrasDorada` conserva el separador de miles cuando sube la precisión para separar dos doradas de
   1000 o más que el redondeo pintaba iguales. Antes, «1,234,567.89» contra «1,234,567.89» pasaba a «1234567.891» contra

@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { construyeRelease, publicaCanal } from '../dist/laboratorio/construye-release.js'
+import { defRelease } from '../dist/laboratorio/releases.js'
 import { ANCLA, aseguraLlaves, firma, LLAVE_AJENA, verificaConOpenssh } from '../dist/laboratorio/llaves.js'
 import { fuenteDirectorio } from '../dist/release/fuente.js'
 import { leeAncla } from '../dist/release/sshsig.js'
@@ -101,4 +102,18 @@ test('si el ancla cambió desde el alta, el sync no confía en nada', async () =
   writeFileSync(join(dir, 'config.json'), JSON.stringify({ tenant: 't-x', celda: 'c', modo: 'pool', canal: 'estable', ancla: otra, anclaSha256: '0'.repeat(64), idp: { emisor: 'x', jwk: {} }, rfc: 'X', presupuesto: { memoriaMb: 1 } }))
   const r = await ciclo(dir, { fuente: fuenteDirectorio(reg) })
   assert.equal(r.estado, 'ancla_cambiada')
+})
+
+test('el constructor no mueve un canal a un release que declara menos cambio de contrato del que trae (el 1.9.0)', () => {
+  const d = copia()
+  const sirve = (JSON.parse(readFileSync(join(d, 'releases', '1.0.0', 'release.json'), 'utf8')) as { productos: { oraculo: { version: string } } }).productos.oraculo.version
+  const [mayor, menor, parche] = sirve.split('.').map(Number) as [number, number, number]
+  // El contrato del 1.4.0 (quita oraculo_reglas: cambio mayor) sin su marca de defecto sembrado.
+  const variante = (version: string, declarada: string) => ({ ...defRelease('1.4.0'), version, defecto: undefined, contratoRoto: { quita: 'oraculo_reglas', versionDeclarada: declarada } })
+  assert.throws(() => construyeRelease('9.0.0', { registro: d, canales: ['estable'], def: variante('9.0.0', `${mayor}.${menor}.${parche + 1}`) }), /oraculo: cambio mayor frente al 1\.0\.0 del canal estable \(se quita oraculo_reglas\).*sube la versión/)
+  assert.equal(existsSync(join(d, 'releases', '9.0.0')), false, 'dejó un release a medias en el registro')
+  // Con el mayor declarado, sí se publica.
+  assert.equal(construyeRelease('9.1.0', { registro: d, canales: ['estable'], def: variante('9.1.0', `${mayor + 1}.0.0`) }).productos.oraculo.version, `${mayor + 1}.0.0`)
+  // El defecto SEMBRADO sigue pasando: ese lo tiene que parar el preflight del tenant, no el constructor.
+  assert.equal(construyeRelease('1.4.0', { registro: copia(), canales: ['estable'] }).productos.oraculo.version, '1.7.0')
 })

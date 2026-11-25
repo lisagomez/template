@@ -5,6 +5,16 @@ Una entrada por versión, la más nueva arriba, escrita para quien usa el Orácu
 `oraculo-distribucion.json` la versión de cada pieza que lleva. El detalle técnico de cada versión sigue en la sección
 «Cambios» del README de la herramienta, que no viaja a la empresa.
 
+## 2.0.0 — 2026-11-25
+
+- **Versión mayor sin cambios de uso frente a 1.6.1**: el número dice ahora lo que el contrato ya era. Frente al primer
+  contrato de 1.6.0 (`70e367ae5bb7`), el corregido (`f5914226f5aa`) rompe a quien mandaba campos de más: las entradas son
+  estrictas y esos clientes reciben un error. También cambia el efecto que anuncia `oraculo_sincronizar_cloudflare`. Eso
+  es un cambio mayor y no un parche. La 1.6.1 se publicó en el laboratorio de la plataforma y su preflight la rechazó
+  por eso. El CDC del 2026-11-22 lo había llamado «menor».
+- Si tu cliente de LLM mandaba argumentos que la herramienta no declara, quítalos: el esquema de cada herramienta es el
+  que responde `tools/list`.
+
 ## 1.6.1 — 2026-11-24
 
 - **Sin cambios de uso.** Es la 1.6.0 con su contrato corregido (entradas estrictas y efecto de cada herramienta, huella

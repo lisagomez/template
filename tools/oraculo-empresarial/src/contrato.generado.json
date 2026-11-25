@@ -1,7 +1,7 @@
 {
   "_ALTO": "ALTO: ARTEFACTO AUTOGENERADO por tools/plataforma (node tools/plataforma/dist/cli.js genera-contratos --aplicar). No se edita a mano: `verifica:generados` y la prueba de contrato lo comparan con su fuente zod.",
   "producto": "oraculo",
-  "version": "1.6.1",
+  "version": "2.0.0",
   "huella": "sha256:f5914226f5aa9a39e6e63460f4af91afca090d6b97a8b57e3ee398ccb904ef4d",
   "herramientas": [
     {
@@ -252,5 +252,5 @@
       "comando": null
     }
   },
-  "ayuda": "Herramientas del contrato oraculo@1.6.1 (huella f5914226f5aa):\n  oraculo_ingestar_carpeta         ingestar <rutaCarpeta> <rfcEmpresa> [escribe: en seco salvo --aplicar] Ingestar la carpeta de la empresa\n  oraculo_preguntar                preguntar <pregunta>               [lee] Preguntar a la empresa\n  oraculo_radiografia              radiografia                        [lee] Radiografía de la empresa\n  oraculo_sql                      sql <sql>                          [lee] SQL de solo lectura\n  oraculo_reglas                   reglas <dominio>                   [lee] Reglas de la empresa\n  oraculo_proponer_cambio          proponer <accion> <descripcion> <datosPropuestos> [escribe: en seco salvo --aplicar] Proponer un cambio al freno\n  oraculo_confirmar_freno          confirmar <idPropuesta> <citaUsuario> [DESTRUCTIVA: exige --aplicar y --confirmada-por] Confirmar un cambio del freno\n  oraculo_sincronizar_cloudflare   (solo MCP/A2A)                     [DESTRUCTIVA: exige --aplicar y --confirmada-por] Sincronizar hacia Cloudflare D1"
+  "ayuda": "Herramientas del contrato oraculo@2.0.0 (huella f5914226f5aa):\n  oraculo_ingestar_carpeta         ingestar <rutaCarpeta> <rfcEmpresa> [escribe: en seco salvo --aplicar] Ingestar la carpeta de la empresa\n  oraculo_preguntar                preguntar <pregunta>               [lee] Preguntar a la empresa\n  oraculo_radiografia              radiografia                        [lee] Radiografía de la empresa\n  oraculo_sql                      sql <sql>                          [lee] SQL de solo lectura\n  oraculo_reglas                   reglas <dominio>                   [lee] Reglas de la empresa\n  oraculo_proponer_cambio          proponer <accion> <descripcion> <datosPropuestos> [escribe: en seco salvo --aplicar] Proponer un cambio al freno\n  oraculo_confirmar_freno          confirmar <idPropuesta> <citaUsuario> [DESTRUCTIVA: exige --aplicar y --confirmada-por] Confirmar un cambio del freno\n  oraculo_sincronizar_cloudflare   (solo MCP/A2A)                     [DESTRUCTIVA: exige --aplicar y --confirmada-por] Sincronizar hacia Cloudflare D1"
 }

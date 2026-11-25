@@ -9,7 +9,9 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { clasifica, saltoCubre } from '../contrato/compara.js'
 import { aArchivoGenerado, canonico, sha256, sinPrefijo } from '../contrato/generadores.js'
+import type { HerramientaMcp } from '../contrato/tipos.js'
 import { CONTRATO_ESTUDIO } from '../contratos/estudio.js'
 import { CONTRATO_PLATAFORMA } from '../contratos/plataforma.js'
 import type { Artefacto, Canal, Release } from '../release/manifiesto.js'
@@ -139,11 +141,61 @@ function modelosPineados(): Record<string, string> {
   return Object.fromEntries(Object.entries(r.niveles).map(([n, v]) => [n, v.modelo]))
 }
 
-export interface OpcionesConstruye { readonly registro?: string; readonly canales?: readonly Canal[]; readonly llave?: string; readonly validate?: 'verde' | 'no_corrido'; readonly expiraDias?: number }
+export interface OpcionesConstruye {
+  readonly registro?: string; readonly canales?: readonly Canal[]; readonly llave?: string; readonly validate?: 'verde' | 'no_corrido'; readonly expiraDias?: number
+  /** Una variante declarada fuera del catálogo (pruebas): por omisión, la del catálogo para `version`. */
+  readonly def?: DefRelease
+}
+
+/** Dónde lleva cada producto su contrato generado, dentro de su staging y de su tgz. */
+const CONTRATO_EN: Readonly<Record<string, string>> = { oraculo: 'src/contrato.generado.json', estudio: 'contrato.generado.json', plataforma: 'contrato.generado.json' }
+interface ContratoProducto { readonly version: string; readonly herramientas: readonly HerramientaMcp[] }
+
+/** Los contratos que sirve hoy un canal del registro, leídos del tgz de cada producto de su release. */
+function contratosDelCanal(registro: string, canal: Canal): { version: string; contratos: Record<string, ContratoProducto> } | null {
+  const ruta = join(registro, 'canales', `${canal}.json`)
+  if (!existsSync(ruta)) return null
+  const version = leeJson<{ version: string }>(ruta).version
+  const dir = join(registro, 'releases', version)
+  const contratos: Record<string, ContratoProducto> = {}
+  for (const [p, prod] of Object.entries(leeJson<Release>(join(dir, 'release.json')).productos)) {
+    const r = spawnSync('tar', ['-xzOf', join(dir, prod.artefacto.archivo), `./${CONTRATO_EN[p]}`], { maxBuffer: 64 * 1024 * 1024 })
+    // La plataforma no traía contrato antes de 0.2.0: sin archivo, cero herramientas (como `leeContratos`).
+    contratos[p] = { version: prod.version, herramientas: r.status === 0 ? (JSON.parse(r.stdout.toString('utf8')) as { herramientas: HerramientaMcp[] }).herramientas : [] }
+  }
+  return { version, contratos }
+}
+
+/**
+ * El constructor no mueve un canal a un release cuya versión declarada no cubre su cambio de contrato frente al que el
+ * canal sirve hoy: el preflight de cada tenant lo rechazaría, y un release publicado ya no se rehace (el 1.9.0 del
+ * 2026-11-24 declaró como parche un cambio mayor). Compara con las MISMAS funciones que el preflight. Un defecto de
+ * contrato SEMBRADO (`defecto: 'contrato'`) pasa a propósito: lo tiene que parar el preflight del tenant.
+ */
+function revisaSaltos(registro: string, canales: readonly Canal[], d: DefRelease, nuevos: Record<string, ContratoProducto>): void {
+  if (d.defecto === 'contrato') return
+  for (const c of canales) {
+    const vigente = contratosDelCanal(registro, c)
+    for (const [p, n] of Object.entries(vigente ? nuevos : {})) {
+      const v = vigente!.contratos[p]
+      if (!v) continue
+      const { cambio, motivos } = clasifica(v.herramientas, n.herramientas)
+      if (!saltoCubre(v.version, n.version, cambio)) throw new Error(`${p}: cambio ${cambio} frente al ${vigente!.version} del canal ${c} (${motivos.join('; ')}) y el release declara ${v.version} → ${n.version}: sube la versión`)
+    }
+  }
+}
+
+/** Monta cada producto en `tmp` y revisa sus saltos de contrato ANTES de escribir nada en el registro. */
+function montaProductos(tmp: string, d: DefRelease, registro: string, canales: readonly Canal[]) {
+  const meta = { oraculo: stagingOraculo, estudio: (st: string) => stagingEstudio(st), plataforma: (st: string) => stagingPlataforma(st) } as const
+  const montados = Object.entries(meta).map(([n, f]) => { const st = join(tmp, n); mkdirSync(st, { recursive: true }); return { n, st, m: f(st, d) } })
+  revisaSaltos(registro, canales, d, Object.fromEntries(montados.map(({ n, st, m }) => [n, { version: m.version, herramientas: leeJson<{ herramientas: HerramientaMcp[] }>(join(st, CONTRATO_EN[n]!)).herramientas }])))
+  return montados
+}
 
 /** Construye, firma y publica un release en el registro; mueve los punteros de `canales`. Devuelve el manifiesto. */
 export function construyeRelease(version: string, o: OpcionesConstruye = {}): Release {
-  const d = defRelease(version)
+  const d = o.def ?? defRelease(version)
   const registro = o.registro ?? DIR_REGISTRO
   const dir = join(registro, 'releases', d.version)
   // Un release publicado es INMUTABLE: misma versión, mismos bytes. Rehacerlo en el mismo número cambia lo que un tenant
@@ -152,17 +204,13 @@ export function construyeRelease(version: string, o: OpcionesConstruye = {}): Re
   // La procedencia apunta a un commit: con cambios sin commit en tools/, mentiría (hallazgo: 1.7.1 se construyó así).
   const sucio = execFileSync('git', ['-C', RAIZ, 'status', '--porcelain', '--', 'tools/'], { encoding: 'utf8' }).trim()
   if (sucio && process.env['T25_PERMITE_SUCIO'] !== '1') throw new Error(`hay cambios sin commit en tools/: la procedencia apuntaría a un commit que no es este código\n${sucio.split('\n').slice(0, 5).join('\n')}`)
-  mkdirSync(dir, { recursive: true })
   const inicio = new Date().toISOString()
   const tmp = mkdtempSync(join(tmpdir(), `t25-build-${d.version}-`))
+  let montados: ReturnType<typeof montaProductos>
+  try { montados = montaProductos(tmp, d, registro, o.canales ?? []) } catch (e) { rmSync(tmp, { recursive: true, force: true }); throw e }
+  mkdirSync(dir, { recursive: true })
   const productos: Release['productos'] = {}
-  const meta = { oraculo: stagingOraculo, estudio: (st: string) => stagingEstudio(st), plataforma: (st: string) => stagingPlataforma(st) } as const
-  for (const [n, f] of Object.entries(meta)) {
-    const st = join(tmp, n)
-    mkdirSync(st, { recursive: true })
-    const m = f(st, d)
-    productos[n] = { version: m.version, contrato: { huella: m.huella, herramientas: m.herramientas }, artefacto: tgz(st, join(dir, `${n}-${m.version}.tgz`)) }
-  }
+  for (const { n, st, m } of montados) productos[n] = { version: m.version, contrato: { huella: m.huella, herramientas: m.herramientas }, artefacto: tgz(st, join(dir, `${n}-${m.version}.tgz`)) }
   stagingSemantica(join(tmp, 'semantica'), d)
   const sem = tgz(join(tmp, 'semantica'), join(dir, `semantica-${d.semantica.version}.tgz`))
   const migs = migraciones(dir, d.migraciones)

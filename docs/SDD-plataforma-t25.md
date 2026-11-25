@@ -1,8 +1,8 @@
 # SDD — La plataforma t25 (`tools/plataforma`): llevar un producto a clientes B2B sin romperles sus cifras
 
-> **Estado al 2026-11-24:** `@tu-scope/plataforma` **0.4.5**. Blueprint con el laboratorio completo: **todo escucha en
+> **Estado al 2026-11-24:** `@tu-scope/plataforma` **0.5.0**. Blueprint con el laboratorio completo: **todo escucha en
 > `127.0.0.1`, con tenants sintéticos; no se publicó ni se expuso nada**. En `main` desde el 2026-11-22 (#350, #352);
-> 0.4.4 por el #355; 0.4.5 (N21 y `./superficies`) por la fase 9 del PRP-020.
+> 0.4.4 por el #355; 0.4.5 (N21 y `./superficies`) y 0.5.0 (el guarda de saltos del constructor) por el PRP-020.
 >
 > **Qué es este documento.** El CÓMO y el PORQUÉ del diseño: piezas, fronteras, decisiones y lo que se aprendió al
 > construirlo. El QUÉ (requisitos EARS, actores, impacto C4, fuera de alcance) está en la **spec 019**
@@ -20,7 +20,7 @@
 - **Lo que existe y está probado.** El camino completo de un producto (el Oráculo y el Estudio de dashboards) hasta un
   tenant: contrato único, plano de control con RLS forzada, releases firmados, agente de sync con preflight en sombra,
   aprobación humana y rollback por SLO, cuatro superficies (MCP por stdio, MCP remoto OAuth 2.1, A2A con sala de
-  aprobación, web por rol), trazas sin contenido, grafo de soluciones y operación celular. Las pruebas son 48 (0.4.5; 41 en 0.4.4) y
+  aprobación, web por rol), trazas sin contenido, grafo de soluciones y operación celular. Las pruebas son 49 (0.5.0; 41 en 0.4.4) y
   los sabotajes 43, todos en rojo. Un revisor que no construyó nada lo revisó en seis pasadas y cerró «sin bloqueantes
   y sin menores abiertos» (`evidencia/veredicto-revisor.md`).
 - **Lo que no es.** No está en producción ni puede estarlo todavía. El IdP es sintético: demuestra el flujo y no
@@ -96,6 +96,15 @@ línea de bitácora van **en una sola transacción** (N22).
 ### 2.9 El código de error tenía forma de caso-trampa
 Los errores visibles se escribían `«T»+«25-DAT-004»`. Ese formato («T» y dos dígitos) coincide con el de un
 identificador de caso-trampa, y `verify:gobernanza` lo rechazó. Ahora se escriben en minúsculas: `t25-dat-004`.
+
+### 2.10 El release que todos rechazaron (1.9.0, 2026-11-24)
+El 1.9.0 llevaba el Oráculo 1.6.1, la 1.6.0 con su contrato corregido y la misma huella que firmó el CDC. El preflight lo
+rechazó en los tres tenants de la pool: frente al contrato que tenían instalado (el primero de 1.6.0), las entradas
+estrictas y los efectos nuevos son un cambio **mayor**, y el release lo declaraba como parche. Las doradas salieron 6/6
+iguales: las cifras no cambiaban, y aun así un cliente que mandaba campos de más se habría roto sin aviso. El CDC lo había
+llamado «menor». Como un release publicado no se rehace, el 1.9.0 quedó en el registro, rechazado. **El constructor
+aplica ahora la misma regla antes de publicar** (0.5.0): compara cada contrato con el que el canal sirve hoy, con las
+funciones del preflight, y se niega si el salto no cubre el cambio. El 2.0.0 lleva el Oráculo 2.0.0 y la plataforma 0.5.0.
 
 ## 3. Principios de diseño
 
@@ -182,7 +191,7 @@ CSRF en los POST y CSP. La web de producción iría en `src/` (golden path del r
 
 | Campo | Valor | Nota |
 |---|---|---|
-| Nombre y versión | `@tu-scope/plataforma` 0.4.5 | `private: true`, `UNLICENSED`: no se publica; publicar es gate humano |
+| Nombre y versión | `@tu-scope/plataforma` 0.5.0 | `private: true`, `UNLICENSED`: no se publica; publicar es gate humano |
 | Runtime | Node `>=22.18` | medido con 26.13.1 |
 | Dependencia | `zod` 4.6.7 | la única del núcleo |
 | Peers opcionales | `@a2a-js/sdk` 1.3.0, `@electric-sql/pglite` 0.5.8, `@tu-scope/estudio-dashboards` 0.1.0, `@tu-scope/sala-a2a` 0.1.0 | pineados exactos |
