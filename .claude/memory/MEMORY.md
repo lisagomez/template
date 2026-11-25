@@ -28,6 +28,7 @@
 - [Trayectorias](project/trayectorias.md) — spec 011; una tanda ~20 USD; errores = total ÷ total.
 - [Soporte SAP](project/soporte-sap-y-concepto-producto.md) — en main; B-3 abierta; [vista del experto](project/soporte-sap-vista-experto.md): despliegue.
 - [Turno 25](project/turno25-marca-y-banco.md) — marca única y banco de motores; abierto: marca v1.1.
+- [Plataforma t25](project/plataforma-t25.md) — `tools/plataforma` 0.4.4 (#355); todo en loopback; publicar espera C3, AISIA e IdP real.
 - [Editor de landings](project/editor-de-landings.md) — PRP-014 en main (#300), Plano (PRP-015) por el #305; los pendientes son del laboratorio.
 - [Dictado](project/dictado.md) — `tools/dictado` en main; pendientes: empaquetar 0.2.0 y fase 4.
 - [Rutas públicas al desplegar](project/rutas-publicas-al-desplegar.md) — faltan rutas locales y registro.
@@ -36,7 +37,7 @@
 ## reference/ — Dónde están las cosas
 - [Entorno de esta máquina](reference/entorno-git-y-red.md) — `gh` como lisagomez, sin sudo, GPU AMD con ROCm solo en la distro `ubuntu-gpu`, el 3000 ocupado, `/tmp` en RAM.
 - [Supabase MCP](reference/supabase-mcp.md) — solo lectura; qué proyecto es cuál; token por verificar.
-- [CI de GitHub](reference/ci-github-no-bloquea.md) — informa, no bloquea: `gh pr checks` antes del merge; vigilar con `gh run list`.
+- [CI de GitHub](reference/ci-github-no-bloquea.md) — informa, no bloquea: `gh pr checks` antes del merge; vigilar con `gh run list`; rojo en 3 s sin log = pago.
 - [Reloj de pruebas en PGlite](reference/reloj-de-pruebas-en-pglite.md) — desplazar `Date.now` mueve la base y el código.
 - [Hablar por voz](reference/hablar-y-escuchar-por-voz.md) — `/dictado` y `npm run en-vivo`.
 - [/update-sf](reference/update-sf-upstream-congelado.md) — upstream congelado; lo local es superconjunto.

@@ -1,0 +1,392 @@
+# PRP-020: Plataforma de producción de Turno 25 (`tools/plataforma`)
+
+> **Estado**: PENDIENTE (aprobación del laboratorio). Es un PRP **retroactivo en sus fases 1 a 7**, que construyó el
+> goal `docs/goals/plataforma-t25.md` (en `main` por el #350 y el #352), y **prospectivo de la 8 en adelante**. Las
+> fases 12 a 15 están **bloqueadas por una firma del laboratorio** y no cuentan como hechas, igual que un gate inactivo.
+> **Fecha**: 2026-11-24
+> **Proyecto**: template · rama `plataforma/readme-sdd-prp`, sobre `d9003ab0` (la 0.4.4 del #355, abierto y sin fusionar
+> al 2026-11-24)
+> **Spec**: `.claude/specs/018-plataforma-t25/spec.md`, con su `plan.md` y su `tareas.md`, **aprobadas por el laboratorio
+> el 2026-11-23**. **No está en este árbol**: vive solo en la rama local `specs/018-plataforma` (`0d75fb47`, sin
+> publicar al 2026-11-24). Se lee con `git show specs/018-plataforma:.claude/specs/018-plataforma-t25/spec.md`. Ningún
+> gate comprueba que esta ruta exista (ver Gotchas), así que este PRP no entra a `main` antes que la spec. El número 018
+> también lo usa `018-motores-de-video` en la rama publicada `prod_video_a2a`: el que entre segundo se renumera (fase 8)
+> y esta línea se corrige con él. La spec cierra el QUÉ (56 RF en EARS, 9 RNF, el impacto sobre terceros y el fuera de
+> alcance). Este PRP no los reescribe: los enlaza y cierra el CÓMO.
+> **CDC aplicable**: **no** en las fases 8 a 11: tocan el código de la herramienta y un release del laboratorio, sin
+> modelo, skill, prompt ni plantilla. **Sí** en las fases 12 a 15, cada una con su CDC (C1) propio: la entrada del
+> decision tree de `AGENTS.md`, el CDC 6 (publicar el MCP remoto y el A2A), el CDC 4 (Cloudflare) y los CDC 5 y 7 (la
+> llave real y la guarda de runtime y modelos). Ninguno se aplica sin su firma.
+
+---
+
+## Objetivo
+
+Que `tools/plataforma` quede como el camino documentado y probado por el que un producto de Turno 25 (hoy el Estudio
+y el Oráculo) llega a un cliente B2B y se actualiza sin cambiarle sus cifras. El CÓMO de lo ya construido queda
+registrado; lo pendiente que puede hacer el agente (fases 8 a 11) queda cerrado. Lo que espera una firma queda como
+fase bloqueada, con su condición escrita y sin decidirse.
+
+## Por Qué
+
+| Problema | Solución |
+|----------|----------|
+| La spec 018 registró el QUÉ de forma retroactiva y su `plan.md` dice que «no planea trabajo nuevo»; lo pendiente (TAR-20 a TAR-25, la nota N21, el subpath `./superficies`) no tenía plan | Este PRP: las fases por delante, con su validación y su bloqueo |
+| Lo que espera al laboratorio estaba repartido entre la memoria, el reporte, las propuestas y la spec | Una fase bloqueada por cada firma, con la condición exacta que la desbloquea |
+| Las decisiones de diseño del goal (firma SSH, ranuras, doradas contra conteo directo, MCP y trazador propios) vivían en el reporte, no en un PRP | La sección Contexto las enlaza como el CÓMO vigente |
+
+**Valor de negocio**: no medido. No hay cliente real (la primera duda abierta de la spec es qué producto sale primero
+y en qué modo). Lo que se puede afirmar con evidencia es el valor que la spec declara: ninguna actualización llega a un
+tenant sin su preflight en sombra y la aprobación de su admin, y el rollback por SLO cazó en el laboratorio el defecto
+que el preflight no ve (release 1.3.0, `docs/goals/plataforma-t25-reporte.md`).
+
+## Qué
+
+El QUÉ es el de la spec 018: sus 56 RF, sus 9 RNF, sus casos límite, su impacto sobre terceros y su fuera de alcance.
+Sus criterios de finalización ya se cumplieron en el goal (sabotajes 43/43 en rojo, el revisor fresco «sin bloqueantes
+y sin menores abiertos» en la sexta pasada, `validate` en verde). Este PRP añade los criterios de lo que queda.
+
+### Criterios de Éxito
+
+- [x] Cada RF con su prueba o su recorrido en verde y su sabotaje en rojo (`tools/plataforma/evidencia/sabotajes.md`,
+  43/43 al cierre del goal).
+- [x] Revisor fresco sin bloqueantes ni menores abiertos (`tools/plataforma/evidencia/veredicto-revisor.md`).
+- [x] Riesgos 14, 15 y 19 del reporte (N19, N20, N22) resueltos en 0.4.4, con su prueba y su contraprueba
+  (`tools/plataforma/CAMBIOS.md`). **En `main` solo cuando se fusione el #355.**
+- [ ] La spec 018 en `main` con un número que no choque con `018-motores-de-video`, y `verifica:specs` en verde (fase 8).
+- [ ] N21 (riesgo 16) y el subpath `./superficies` cerrados, cada uno con una prueba que cae al quitar su arreglo (fase 9).
+- [ ] Riesgo 4 (tareas A2A en memoria) cerrado con código o aceptado con firma en `REGISTRO-RIESGO.md` (fase 10).
+- [ ] Un release del laboratorio posterior al 1.8.0 con el Oráculo 1.6.1, aplicado en los tenants sintéticos tras su
+  preflight y la aprobación de su admin (fase 11; TAR-25, riesgo 17).
+- [ ] `npm run validate` completo en verde tras cada commit con código, también en el CI (`gh pr checks`).
+
+Las fases 12 a 15 no son criterio de cierre de este PRP: el PRP se cierra con la 11 y ellas quedan abiertas con su
+bloqueo escrito.
+
+### Comportamiento Esperado (Happy Path)
+
+El de la spec (H1 a H9). En CÓMO, el ciclo de una actualización:
+
+1. El laboratorio describe las herramientas de un producto en un esquema zod; de él salen el `tools/list` del MCP, el
+   `--help` del CLI y las skills de la Agent Card. La prueba de contrato da rojo si una superficie que corre diverge.
+2. El constructor arma `release.json` (versiones exactas, migraciones, paquete semántico, runtime, SLO, modelos
+   pineados, SBOM y procedencia) desde un árbol limpio, lo firma con SSH y lo publica en un canal del registro.
+3. El agente de sync del tenant lo trae por una conexión saliente y lo verifica (SSHSIG contra su ancla, huella por
+   artefacto, nunca hacia atrás).
+4. Prepara una ranura nueva sin tocar la que está en uso y corre en sombra el preflight: migraciones sobre copia,
+   construcción de la capa, modelo semántico, diff con los tableros, doradas contra un conteo directo propio, contrato
+   y sondas de conducta. Escribe el informe.
+5. El admin del tenant aprueba sobre la huella de ese informe. Aplicar es un `rename` atómico del puntero de ranura.
+6. El sync vigila el SLO con tráfico. Si se quema, vuelve el puntero a la ranura que nunca se tocó y lo reporta. Al
+   laboratorio solo salen estados, huellas, conteos y nombres de pasos.
+
+---
+
+## Contexto
+
+### Referencias
+
+- **Spec 018** (rama `specs/018-plataforma`): `spec.md` (el QUÉ), `plan.md` (cada módulo con los RF que cubre y su
+  prueba), `tareas.md` (TAR-1 a TAR-25).
+- **Goal**: `docs/goals/plataforma-t25.md`; plan por fases derivado del grafo en `docs/goals/plataforma-t25-plan.md`
+  (grafo en `plataforma-t25-grafo.json`: 21 nodos, 36 aristas, 14 lazos).
+- **Reporte**: `docs/goals/plataforma-t25-reporte.md`. La tabla «Cómo podría estar mal o incompleto» es la fuente del
+  estado de cada riesgo, y aquí no se copia.
+- **Propuestas sin firmar**: `docs/goals/plataforma-t25-propuestas/` (`INDICE.md`, `cdc-propuestas.md`,
+  `c3-modelo-amenazas.md`, `aisia-plataforma-agentes.md`, `aisia-modo-cloudflare.md`, `decision-tree.md`,
+  `regla-candidata-reconstruye-indice-1.md`).
+- **Herramienta**: `tools/plataforma/README.md` (qué hace, infraestructura medida), `CAMBIOS.md` (0.1.0 a 0.4.4),
+  `evidencia/` (recorridos F1, F2, F3, §8, §9, trazas, sabotajes, veredicto).
+- **Memoria**: `.claude/memory/project/plataforma-t25.md` (lo que decidió el laboratorio el 2026-11-22).
+
+### Contrato de negocio
+
+Ninguno aplica hoy. `TPL-plataforma` es de clase `INFRA` y está en `blueprint` (`inventario/activos.json`), y una
+herramienta no lleva contrato propio (`BUSINESS_LOGIC.md`, cabecera). Los dos productos que lleva, `TPL-oraculo-empresarial`
+y `TPL-estudio-dashboards`, son de clase `PRODUCTO` en `blueprint` y no tienen fila en el §1 del índice. Su contrato y
+su AISIA de proyecto se escriben con `/new-app` antes del primer cliente real (fase 15).
+
+### Arquitectura (existente, no propuesta)
+
+Todo vive en `tools/plataforma` (0.4.4). La tabla módulo → RF → prueba está en el `plan.md` de la spec y no se repite.
+La forma:
+
+```
+tools/plataforma/
+├── src/            núcleo sin React, Next, Supabase ni Cloudflare (prueba L9: pruebas/nucleo.ts)
+│   ├── contrato/  contratos/   esquema zod → MCP, CLI, Agent Card; contrato generado del Oráculo
+│   ├── control/                tenants, celdas, RBAC, credenciales, break-glass (sobre migraciones/)
+│   ├── release/                manifiesto, firma y verificación SSHSIG contra el ancla
+│   ├── sync/  semantica/       agente de sync, preflight en sombra, informe, SLO, rollback, reportero
+│   ├── runtime/                runtime por ranura, MCP stdio, operaciones de mantenimiento (lista cerrada)
+│   ├── superficies/            IdP sintético, MCP remoto OAuth 2.1, web BFF por rol, frente A2A   (subpath ./superficies)
+│   ├── obs/                    trazador OTLP propio, colector, errores t25-<área>-<n>
+│   ├── grafo/                  grafo de soluciones y runbooks, cadena SHA-256
+│   ├── operacion/              celdas, mover tenant, restaurar, error budget, baja, costo, matriz
+│   ├── borde/                  adaptador del borde emulado (subpath ./borde)
+│   └── laboratorio/            CLIs del laboratorio (tenants, releases, sync, F2, F3, borde, operación)
+├── migraciones/    001 a 004 (plano de control en Postgres; PGlite en el laboratorio)
+├── borde/          worker de Miniflare (wrangler 4.143.1 pineado, telemetría apagada)
+├── laboratorio/    doradas por conteo directo, compose de F1 con redes internas y una sola salida
+├── pruebas/        contrato, control, release, sync, superficies, núcleo
+└── evidencia/      recorridos, sabotajes.ts → sabotajes.md, veredicto del revisor
+```
+
+**Decisiones de CÓMO vigentes** (el porqué de cada una está en «Decisiones» del reporte):
+
+- Tokens ES256 con `node:crypto`; releases firmados con SSH (`ssh-keygen` firma y Node verifica SSHSIG, así el tenant no
+  necesita binarios). Sigstore keyless quedó fuera porque publica en un log público.
+- Releases autocontenidos y `tar.gz` determinista; ranuras con puntero atómico.
+- Doradas contra un conteo directo propio (`laboratorio/directo-doradas.py`), no contra el `directo.py` del Estudio.
+- MCP remoto propio (RFC 9728 y 8707, sin sesión) y trazador OTel propio que exporta OTLP estándar.
+- La web es un BFF de laboratorio dentro de la herramienta. La de producción iría en `src/` (golden path) y hablaría con
+  el mismo MCP remoto: **no está construida**.
+- A2A con `@a2a-js/sdk` 1.3.0 y aprobaciones en `tools/sala-a2a`. El dueño de cada tarea se exige en el almacén.
+- El estado de celda se firma bajo `t25-canal` para no editar el ancla.
+
+### Modelo de Datos (existente)
+
+- **Plano de control** (`migraciones/001` a `004`): esquemas `t25` y `t25_priv`; tablas `celdas`, `tenants`,
+  `permisos_rol`, `usuarios`, `credenciales`, `bitacora` (encadenada), `estado_release`, `tableros`, `presupuestos` y
+  `grafo`. RLS habilitada **y forzada** en toda tabla con tenant. Las superficies entran con el rol `t25_superficie` y
+  el sync con `t25_sync`, los dos `nobypassrls`, y el tenant sale del token (`t25_priv.tenant()`). Ninguna superficie
+  usa al dueño de la base (C7).
+- **Datos de producto**: una base por tenant (SQLite y DuckDB en su ranura). No hay RLS ahí: el aislamiento es la base
+  (riesgo 2 del reporte, declarado; fuga 0 medida por SQL, MCP, A2A, web y D1).
+- **Respaldo**: solo el del laboratorio, con RPO/RTO del laboratorio (`evidencia/operacion-9.md`). No hay inventario de
+  respaldo de producción porque no hay datos reales. Con el primer cliente, el inventario va en el contrato de su
+  producto (fase 15).
+- **Lo que podría añadir este PRP**: solo la fase 10, si el laboratorio elige persistir las tareas A2A. Sería una
+  migración `005` de tipo expand, con RLS forzada como el resto.
+
+---
+
+## Gobernanza
+
+### Control de cambios (C1): qué es CDC y en qué estado está
+
+| Cambio | ¿CDC? | Estado al 2026-11-24 |
+|---|---|---|
+| El Oráculo 1.6.0 lee su contrato generado | sí | **firmado** el 2026-11-22 (`BITACORA-CDC.md`) |
+| El contrato generado entra al registro `generados` | sí | **firmado** el 2026-11-22 (`BITACORA-CDC.md`) |
+| La plataforma en el `validate` | no | cerrado sin entrada: `prueba:tools` la corre por patrón |
+| Fases 8 a 11 de este PRP | no | código de la herramienta y un release del laboratorio. Si el release cambia runtime o modelos frente al 1.8.0, se dice en el informe y se aplica la decisión del CDC 7 (abajo) |
+| Entrada del decision tree de `AGENTS.md` | sí | borrador `decision-tree.md`, **sin firma** (fase 12) |
+| CDC 6: publicar MCP remoto y A2A; registrarlos en un `.mcp.json` | sí | **sin firma** (fase 13) |
+| CDC 4: Cloudflare como borde elástico | sí | **sin firma** (fase 14) |
+| CDC 5: llave real de releases | sí | **aplazado** al primer cliente real (fase 15) |
+| CDC 7: guarda de runtime y modelos en el constructor | sí | **aplazado** al primer cliente real. Mientras tanto, preflight, SLO, rollback y aprobación del admin (fase 15) |
+
+### Modelo de amenazas (control C3) — *¿quién nos ataca?*
+
+El modelo de cada superficie está en el borrador `c3-modelo-amenazas.md`, **sin firma**. Ahí, «demostrado» quiere decir
+que hay un sabotaje en rojo o una prueba viva. Este PRP no lo reescribe. Lo resume y añade lo que tocan sus fases.
+
+- **Activos que toca**: datos del tenant (cifras y documentos, hoy sintéticos), credenciales (tokens del IdP, secretos
+  de agente, la llave de releases y la de la Agent Card), la cadena de releases, la bitácora y el grafo, y el
+  presupuesto de LLM.
+- **Fronteras que cruza**: persona → web · agente del cliente → MCP remoto · agente partner → A2A · tenant en su red →
+  puerta → registro · plataforma → runtime (HTTP interno con secreto por arranque) · runtime → OpenRouter (solo
+  `agente_tablero`) · borde emulado.
+- **Atacante relevante**:
+  - **O1**: un agente partner pide por A2A algo destructivo o fuera de su permiso (RF-39, demostrado).
+  - **O2**: el grafo de soluciones. **El borrador C3 no tiene fila para él.** La verificación de una solución la corre
+    el frente A2A contra el runtime del tenant (`src/superficies/a2a-solucion.ts`). Con tenants reales, un runtime que
+    responda en falso sumaría a la tasa de éxito que ven los demás (RF-45, RF-46). No modelado ni medido.
+  - **O3**: la fatiga del admin que aprueba cada release. Mitiga que el informe marque `✗ DISTINTA` con la precisión que
+    la hace visible (RF-20). No se ha medido cuántos informes lee de verdad un admin.
+  - **O4**: abuso de volumen o de presupuesto (cuotas 429 y corte fail-closed, demostrados).
+  - **O5**: la cadena de suministro. Release firmado, huella por artefacto y ancla fijada (demostrado). El SBOM se
+    genera pero **sin escaneo de vulnerabilidades** (riesgo 7), y la procedencia llega a SLSA L1 a lo sumo.
+  - **O6**: el compromiso del runtime o del colector (secreto interno y bind a `127.0.0.1`, implementado).
+- **Controles de las fases 8 a 11**:
+  - Fase 9: no abre fronteras. `./superficies` solo hace importable lo que ya existe.
+  - Fase 10: si se persiste, el dueño de cada tarea se sigue exigiendo **en el almacén**, que es donde el revisor entró
+    con `task_id`. La tabla nueva lleva RLS forzada y el sabotaje del dueño de tarea se corre contra ella.
+  - Fase 11: construir desde árbol limpio (RF-14), firmar y verificar contra el ancla. La llave es la del laboratorio.
+- **Brecha abierta a propósito**: el IdP es sintético (no autentica a nadie), no hay pentest, la llave vive en el disco
+  del laboratorio, el borde no se probó contra Cloudflare real y la fila O2 del grafo falta. Todo en `127.0.0.1` con
+  tenants sintéticos hasta que firmen la fase 13 o la 14.
+
+### Evaluación de impacto / AISIA (control C4) — *¿a quién dañamos sin atacante?*
+
+El impacto sobre terceros de la plataforma lo cierra la spec 018 («Impacto sobre terceros», confirmado por el
+laboratorio al aprobarla el 2026-11-23). Las AISIA de los agentes y del modo Cloudflare están en borrador, **sin firma**.
+
+- **Partes afectadas**: los clientes y sus usuarios finales, que deciden con las cifras. Las personas cuyos datos
+  estarían en un tenant real. Los usuarios a los que el corte de presupuesto les niega el servicio. Los tenants de una
+  celda congelada.
+- **Daño posible con el sistema operando bien**: una actualización correcta en el laboratorio cambia una cifra fuera de
+  las doradas. Las doradas cubren pocas cifras (6 en el laboratorio) y el resto solo aparece en el diff semántico; así
+  lo dice cada informe (riesgo 5). Otro daño: el corte al 100 % deja sin servicio a quien no gastó el presupuesto.
+- **Fases 8 a 11**: datos sintéticos de Golfo Norte (ficticia) y nada sale de `127.0.0.1`. No añaden partes afectadas.
+  Si la fase 10 persiste tareas, el almacén guarda artefactos que pueden llevar cifras del tenant. Con datos reales,
+  entran en el inventario de respaldo y en la AISIA del producto.
+- **Reversibilidad**: un release se revierte solo por SLO o volviendo al puntero anterior, sin tocar la ranura vieja. La
+  vía de apelación es el admin del tenant, que aprueba o no cada release sobre su informe. Un tenant de celda congelada
+  sigue recibiendo arreglos.
+- **Decisión**: la de la spec. Con datos reales sin la AISIA del producto firmada, **no se hace**: es daño sobre quien
+  no firmó y no se cubre con el registro de riesgo (límite de C5). El umbral y el corte del presupuesto con clientes
+  reales los decide la app por plan. La AISIA del modo Cloudflare y la de los agentes: **pendientes del laboratorio**.
+
+---
+
+## Blueprint (Assembly Line)
+
+> Solo FASES. Las subtareas se generan al entrar a cada una (mapear contexto → generar subtareas → ejecutar). Cada fase
+> con código cierra con `npm run validate` completo tras el commit (en worktree: `npm ci` y `taskset`), no con gates
+> escogidos a mano.
+
+### Fases 1 a 7: construidas por el goal (registro, no se rehacen)
+
+| Fase | Objetivo | Validación (evidencia) | Tareas de la spec |
+|---|---|---|---|
+| 1. Cimientos | Tenants sintéticos fijados por sha256, contrato único y plano de control con RLS forzada | `pruebas/contrato.ts`, `pruebas/control.ts` | TAR-3 a TAR-5 |
+| 2. Releases, semántica, borde y A2A | Release firmado con canales y LTS, paquete semántico con doradas, borde emulado, frente A2A con sala | `pruebas/release.ts`, `evidencia/borde-8-6.md`, `f3-a2a-grafo.txt` | TAR-6 a TAR-9 |
+| 3. Sync | Preflight en sombra, aprobación sobre la huella, SLO y rollback | `pruebas/sync.ts`, `evidencia/f1-recorrido.txt` | TAR-10 |
+| 4. Recorridos | F1 en su red (salida bloqueada); F2 pool y silo (SSO, web por rol, MCP remoto, cuotas, presupuesto) | `f1-*.txt`, `f2-*.md`, `f2-*.txt`, `capturas/` | TAR-11, TAR-12 |
+| 5. Observabilidad y grafo | Trazas sin contenido, errores `t25-…`, grafo con candidata en 3+ tenants | `otel-trazas.txt`, `f3-a2a-grafo.txt` | TAR-13, TAR-14 |
+| 6. Operación §9 | Simulacros, error budget, baja, costo y matriz | `operacion-9*.md`, `f9-anillo-congelado.txt` | TAR-15 |
+| 7. Verificación y cierre | Sabotajes, revisor fresco, `validate` en clon limpio, CDC 1 y 3 firmados; después, 0.4.4 (N19, N20, N22) | `sabotajes.md` 43/43, `veredicto-revisor.md`, `validate-final.txt`, `CAMBIOS.md` | TAR-16 a TAR-19 |
+
+### Fase 8: La spec y la 0.4.4 entran a `main`
+**Objetivo**: la spec 018 y el #355 en `main`, con la spec en un número que no choque. Hoy hay dos «018»:
+`018-plataforma-t25` (rama local `specs/018-plataforma`, sin publicar) y `018-motores-de-video` (rama `prod_video_a2a`,
+publicada). `verifica:specs` exige numeración correlativa sin repetidos, así que el que entre segundo se renumera y
+corrige sus referencias. Este PRP corrige su campo **Spec**.
+**Lo decide el laboratorio**: el orden de fusión y, con él, qué spec conserva el 018. Publicar y fusionar es suyo.
+**Validación**: `git cat-file -e origin/main:<ruta de la spec>` existe; `npm run -s verifica:specs` en verde sobre
+`main`; `gh pr checks` del #355 en verde antes de fusionar.
+
+### Fase 9: Lo menor que queda en la herramienta (0.4.5)
+**Objetivo**: cerrar N21 (riesgo 16): `cifrasDorada` (`src/sync/informe-md.ts`) pierde el separador de miles al
+escribir con más precisión una dorada de 1000 o más. Cerrar también el subpath `./superficies`: `package.json` lo
+exporta hacia `dist/superficies/index.js`, que no existe porque no hay `src/superficies/index.ts`. La propuesta es
+crear ese entry point, coherente con «adaptadores en subpaths» del README, en vez de quitar el subpath. La versión sube
+en `package.json` y en `VERSION_PLATAFORMA` a la vez (`pruebas/superficies.ts` compara las superficies con
+`package.json`), con su entrada en `CAMBIOS.md`.
+**Validación**: una prueba que importa **cada** entrada de `exports` desde `dist`, el camino de un consumidor, y cae al
+quitar el `index`. Otra prueba con una dorada ≥ 1000 distinta, que cae al quitar el arreglo. Las dos con su
+contraprueba. `npm run prueba` y los sabotajes de la herramienta en verde y rojo como hoy.
+
+### Fase 10: Riesgo 4, tareas A2A en memoria — bloqueada por una decisión del laboratorio
+**Objetivo**: hoy el almacén `Tareas` de `src/superficies/a2a.ts` es un `Map` en memoria; la sala sí persiste. Antes de
+decidir, medir qué pasa con una aprobación de la sala cuya tarea se perdió al reiniciar: si se puede aplicar dos
+veces, ninguna o se queda huérfana. **No medido.** Con esa medida, el laboratorio elige:
+(a) **persistir**: el almacén en el plano de control (migración `005` expand, RLS forzada) y el dueño exigido en el
+almacén como hoy; o
+(b) **aceptar**: entrada firmada en `REGISTRO-RIESGO.md`, solo si la medida muestra que el daño es propio. Si recae en
+un tercero, no se firma: se rediseña (límite de C5).
+**Validación**: (a) una prueba que reinicia el frente con una tarea en `input_required` y la recupera solo su dueño; el
+sabotaje del `task_id` de otro tenant sigue en rojo; revisor fresco sobre el cambio. (b) La entrada firmada, y el
+riesgo 4 del reporte apuntándola.
+
+### Fase 11: Próximo release del laboratorio con el Oráculo 1.6.1
+**Objetivo**: el último release del registro del laboratorio es el 1.8.0 (medido el 2026-11-24), que llevaba la
+plataforma 0.4.0 (`evidencia/pool-1.8.0.txt`). El `oraculo-1.6.0.tgz` del registro lleva el contrato anterior a las
+correcciones del CDC con el mismo número (riesgo 17). El siguiente release lleva el Oráculo 1.6.1 y la plataforma con lo
+que haya entrado desde 0.4.1. El número del release lo fija el constructor (el siguiente al 1.8.0) y no se rehace
+ninguno publicado. La huella del contrato del Oráculo debe coincidir con `sha256:f5914226…`, la de la entrada firmada en
+`BITACORA-CDC.md`. **Si no coincide, la fase se detiene: es un CDC.**
+**Validación**: construido desde árbol limpio (RF-14) y verificado contra el ancla. En cada tenant sintético, el
+preflight sin «huella distinta», la aprobación del admin sobre su informe (RF-21) y el SLO dentro tras aplicar. El
+informe dice si cambiaron runtime o modelos frente al 1.8.0. La evidencia se suma en `evidencia/`.
+
+### Fase 12: Lo que el laboratorio firma sin cliente — bloqueada por firma
+**Objetivo**: (a) la entrada de la plataforma en el decision tree de `AGENTS.md` (borrador `decision-tree.md`; es CDC
+porque cambia el enrutado del agente). (b) El destino de la regla candidata `reconstruye-indice@1`: un arreglo del
+Oráculo con su CDC o una regla en `tools/conocimiento` por `npm run registra`. Sembrar es del laboratorio.
+**Desbloquea**: la firma del CDC (a) con diff y regresión, y la decisión (b).
+**Validación**: (a) `npm run regresion`, `verify:gobernanza` y `sincroniza:gemini` en verde con la entrada en la bitácora.
+(b) La que fije el destino elegido.
+
+### Fase 13: Publicar el MCP remoto y el frente A2A (CDC 6) — bloqueada por firma
+**Objetivo**: exponer las superficies fuera de `127.0.0.1` a un cliente o partner real. **Fuera del alcance de la spec
+018**: desbloquearla exige, además de las firmas, enmendar la spec (o una spec nueva) con su QUÉ. Este PRP no la diseña.
+**Desbloquea**: el C3 firmado (con la fila O2 del grafo que hoy falta), la AISIA de los agentes firmada y un IdP real
+(OIDC o SAML del cliente, con SCIM). Siguen abiertas dos dudas de la spec: el IdP y el backend de observabilidad de
+producción. Registrar el MCP en un `.mcp.json` es otro CDC.
+**Validación**: la que fije el C3 firmado. Como mínimo, los sabotajes de F2 y F3 re-ejecutados contra la superficie
+publicada y un revisor fresco (RNF-6, RNF-7).
+
+### Fase 14: Cloudflare como borde elástico (CDC 4) — bloqueada por firma
+**Objetivo**: pasar del borde emulado (Miniflare) a una cuenta real. **Fuera del alcance de la spec 018**, con la misma
+condición de enmienda que la fase 13.
+**Desbloquea**: la AISIA del modo Cloudflare firmada (residencia, sin jurisdicción México; Time Travel de 30 días en la
+baja; credencial de cuenta), el C3 y medidas de una cuenta real (coste, latencia desde México, límites). Antes, la duda
+de residencia de la spec: Postgres elástico en una región mexicana o solo el modo en su red. Containers, Hyperdrive y
+Postgres elástico no se ejercieron (riesgo 9).
+**Validación**: la de la AISIA y el C3 firmados. Las mismas respuestas en el borde y fuera de él desde el mismo release
+(RF-49), medido en la cuenta real. La telemetría del proveedor, revisada en cada versión.
+
+### Fase 15: Primer cliente real — bloqueada por la decisión del laboratorio
+**Objetivo**: llevar un producto a un cliente real. **Fuera del alcance de la spec 018** (datos reales, IdP real).
+**Desbloquea**, en este orden:
+1. Qué producto sale primero y en qué modo (primera duda de la spec).
+2. Su contrato de negocio y su AISIA con `/new-app`, con el inventario de respaldo.
+3. El CDC 5, la custodia de la llave real: HSM, llave por persona o firma 2 de 3, y su rotación, que con el ancla
+   fijada en cada tenant es una operación con fecha.
+4. El CDC 7: el constructor exige nombrar un CDC firmado si el runtime o los modelos cambian frente al release
+   anterior del canal.
+5. Los umbrales del presupuesto de celda, la cadencia del canal estable y del LTS, y el calendario de simulacros, que
+   hoy están «por medir».
+
+Con datos reales sin la AISIA firmada, no se hace.
+**Validación**: la que fijen esas firmas. RPO/RTO de producción solo con restauración probada; hasta entonces,
+«desconocidos».
+
+### Fase 16: Validación final (de las fases 8 a 11)
+**Objetivo**: lo que este PRP cierra, de punta a punta.
+**Validación**:
+- [ ] `npm run validate` completo en verde tras el último commit, también en el CI.
+- [ ] `cd tools/plataforma && npm run prueba` y `npm run sabotajes`: pruebas en verde y cada sabotaje en rojo.
+- [ ] Revisor fresco (RNF-7) sobre el código de las fases 9 y 10, que no sea quien lo construyó.
+- [ ] El reporte del goal con los riesgos 4, 16 y 17 en su estado nuevo, y la memoria de la plataforma al día.
+- [ ] Las fases 12 a 15 siguen bloqueadas, con su condición escrita: ninguna se marca hecha sin su firma.
+
+---
+
+## 🧠 Aprendizajes (Self-Annealing / Neural Network)
+
+> Esta sección CRECE con cada error encontrado durante la implementación.
+> El conocimiento persiste para futuros PRPs. El mismo error NUNCA ocurre dos veces.
+
+(vacía: ninguna fase prospectiva ha empezado)
+
+---
+
+## Gotchas
+
+- [ ] **Ningún gate lee el campo `Spec` de un PRP.** `verifica-specs.mjs` solo recorre `.claude/specs/`.
+  `verifica-gobernanza.mjs` solo lee `prp-base.md` dentro de `.claude/PRPs/` (sus tres secciones), y sus referencias
+  por backtick solo las comprueba dentro de `GOBERNANZA.md`. Una ruta a una spec que no existe pasa todos los gates en
+  silencio. Por eso este PRP no se fusiona antes que la spec 018.
+- [ ] **Dos specs «018»** (`plataforma-t25` local, `motores-de-video` publicada). Ver fase 8.
+- [ ] **El inventario va desfasado**: en esta rama `TPL-plataforma` dice `0.3.0`, en `specs/018-plataforma` dice `0.4.3`
+  y añade la spec como origen, y el paquete está en `0.4.4`. Las dos ramas tocan la misma línea.
+- [ ] **«T» seguida de uno o dos dígitos como palabra** tumba `verify:gobernanza` en cualquier archivo versionado (la
+  comprobación 3i). Los códigos van `t25-…` y el nombre, «Turno 25».
+- [ ] **`audita:secretos` lee todas las ramas locales**: un hex de 64 en cualquier documento da rojo. Las huellas se
+  citan con prefijo (`sha256:f5914226…`).
+- [ ] `pruebas/release.ts` necesita `ssh-keygen`. Si falta, la suite da rojo y lo dice.
+- [ ] `./contratos` y `./superficies` importan el `dist` de `tools/estudio-dashboards` y `tools/sala-a2a` por ruta
+  relativa: solo cargan dentro del monorepo y con esas dos herramientas construidas. Empaquetar fuera del monorepo está
+  pendiente (README) y no lo pide ningún consumidor.
+- [ ] El preflight no ve fallas de carga (release 1.3.0): el SLO tras aplicar no es opcional.
+
+## Anti-Patrones
+
+- NO crear nuevos patrones si los existentes funcionan
+- NO ignorar errores de TypeScript
+- NO hardcodear valores (usar constantes): la versión sale de `package.json` y de `VERSION_PLATAFORMA`, que se prueban juntas
+- NO omitir validación Zod en inputs de usuario
+- NO usar `service_role` en superficies de negocio (control C7: tiene BYPASSRLS). Aquí, ninguna superficie entra como dueño de la base
+- NO editar un skill o cambiar de modelo sin CDC (control C1)
+- NO sacar nada de `127.0.0.1` ni usar datos reales antes de las firmas de las fases 13 a 15
+- NO marcar como hecha una fase bloqueada, ni escribir «pendiente» dentro de un registro de gobernanza: la propuesta va
+  fuera y se pega al firmarse
+- NO rehacer un release ya publicado: el siguiente lleva otro número
+
+---
+
+*PRP pendiente de aprobación. No se ha modificado código.*
