@@ -30,8 +30,8 @@
     {
       "id": "almacen-evidencia",
       "label": "Fase 2: evidencia.manifest.json + trae/verifica contra assets de un release del mismo repo privado",
-      "estado": "ambar",
-      "evidencia": "manifiesto + trae/verifica + 355 archivos fuera del árbol; restauración probada en clon limpio (355/355 desde git y desde los assets preparados). Ámbar hasta que el laboratorio suba el release (bash ~/optimiza-repo-pasos.sh sube) y verifique desde él"
+      "estado": "morado",
+      "evidencia": "release evidencia-2026-11 subido por el laboratorio (2026-11-24): 335 assets + SHA256SUMS. Clon limpio de optimiza/binarios (09f014de, main al día) + trae --fuente release, ya sin respaldo en git: 358/358 con sha256 igual; contra origin/main (96b92905) 358 iguales, 0 distintos; antes, desde GitHub con 7a938362: sha256sum -c 332/332 y 355/355"
     },
     {
       "id": "freno-binarios",
@@ -259,7 +259,7 @@
       "label": "Restauración probada",
       "estado": "verde",
       "referencia": "clon limpio + trae: 354 de 354 (o el número re-medido) con sha256 igual; sin esto nada sale del árbol",
-      "evidencia": "clon limpio + trae: 355/355 (git y assets); sha256sum independiente 355/0"
+      "evidencia": "desde el release real, solo el release: 358/358 (09f014de) y 355/355 (7a938362); sha256sum -c 332/332; contra main 358/0. Siembra: con el release inalcanzable el trae viejo daba 355/355 desde git, el nuevo sale en rojo"
     },
     {
       "id": "l04",
@@ -328,6 +328,8 @@
   ],
   "postmortem": [
     "El 2026-11-24 dos veces un hex de 64 sin prefijo (sha256 del manifiesto, luego una huella en el reporte) puso en rojo audita:secretos de todos los worktrees: el auditor recorre todo lo alcanzable desde cualquier rama. Arreglo: prefijo sha256: en el manifiesto y en la salida de linea-base; ramas locales rehechas sin empujar.",
-    "La selección trio → plano-video funcionaba por casualidad (un literal de landing-nicho): la dependencia real (../../trio/dist/…, no versionado) no estaba en el grafo. Arreglo: regla dist con su siembra."
+    "La selección trio → plano-video funcionaba por casualidad (un literal de landing-nicho): la dependencia real (../../trio/dist/…, no versionado) no estaba en el grafo. Arreglo: regla dist con su siembra.",
+    "trae --fuente release caía a la historia de git: en un clon completo «verifica» habría dado 355/355 sin el release (medido con GH_HOST inválido). Arreglo: --fuente release es solo el release.",
+    "main avanzó (d199b790 → 96b92905) con 3 PNG de evidencia versionados y verifica:evidencia siguió en verde: no exigía que TODA la evidencia del índice estuviera en el manifiesto. Arreglo: regla + siembra; los 3 registrados y su escritor en WebP."
   ]
 }

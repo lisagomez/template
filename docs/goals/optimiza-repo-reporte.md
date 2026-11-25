@@ -47,7 +47,8 @@ Claude Opus 5.5 and Claude Sonnet 5.5 are priced at 0.05x the base input price»
    la línea base ven las versiones intermedias, que son un tercio del crecimiento.
 2. **Evidencia: release del mismo repo, con la historia de respaldo.** `trae` baja del release y, si no está, saca cada
    archivo de su blob de git (la historia no se reescribe): la restauración se pudo probar **antes** de la subida, y
-   un clon sirve aunque el release falte. Assets nombrados por sha256 (332 para 355 rutas). Lo restaurado queda
+   un clon sirve aunque el release falte. `trae --fuente release` **no** tiene ese respaldo: es la prueba del almacén
+   (§8.10). Assets nombrados por sha256 (335 para 358 rutas con `main` al día). Lo restaurado queda
    ignorado por un `.gitignore` versionado, no por `.git/info/exclude`, que en un worktree es **compartido con la
    carpeta principal**. Los sha256 llevan prefijo `sha256:` (ver §8.1).
 3. **Freno con dos exenciones en el mismo manifiesto**: evidencia registrada, o un binario que se queda a propósito
@@ -95,7 +96,7 @@ El piso ya no es `tools/soporte-sap` (7,2 + 1,4 de construir `tools/` = 8,6 min)
 |---|---|---|
 | l01 Re-ejecutable | `npm run linea-base` ×2 | salida idéntica, misma huella (antes y después) |
 | l02 Píxel idéntico | `npm run capturas:verifica-pixeles` | 323/323 idénticos (SHA-256 del RGBA), 62,2 → 27,3 MiB; 2.ª escritura igual no escribe, mtime intacto |
-| l03 Restauración probada | clon limpio + `npm run evidencia -- trae` | 355/355 desde la historia y 355/355 desde los assets preparados; `sha256sum` independiente contra `main`: 355 iguales, 0 distintos |
+| l03 Restauración probada | clon limpio de GitHub + `npm run evidencia -- trae --fuente <release bajado>` | **desde el release real** (`evidencia-2026-11`, subido el 2026-11-24): `sha256sum -c` 332/332, nombre = sha256 en los 332, `trae` 355/355 sin la historia, contra `main` 355 iguales y 0 distintos; con `main` al día (`09f014de`, 335 assets) **358/358** solo desde el release y 358 iguales a `96b92905`. Antes de subirlo: 355/355 desde la historia y desde los assets preparados |
 | l04 Perímetro | `npm run verifica:evidencia` | siembras «otro repo», «URL de otro proveedor» y «Supabase Storage» cazadas; un `origin` que no es de GitHub, rechazado |
 | l05 Siembras del freno | `npm run revisa:binarios` · `-- --calibra 300` | 7/7 (301 KiB fuera = rojo; dentro = verde; otro contenido = rojo; 5×210 KiB = rojo; 4×200 = verde; intermedia = rojo; `en_arbol` = verde); 19 → 10 de 300 PR en rojo |
 | l06 Siembras de selección | `node scripts/ci/plan.mjs --prueba` · `npm run verifica:gates` | trio → trio, plano-video, landing-nicho, plano-mcp; sin dueño → todo; globales → todo; cada una ROJA sin su regla (`dist`, `sinDueno`, `globales`, `literales`) |
@@ -254,15 +255,49 @@ entradas propuestas viven fuera, con «Aprobado por» vacío y la casilla de apr
    mientras `AGENTS.md` los sigue llamando obligatorios: lo decide el laboratorio.
 9. **El reparto de shards usa duraciones de una corrida**; si una suite crece, el LPT se vuelve a medir con
    `npm run linea-base` sobre una corrida nueva y se reemplaza `scripts/ci/duraciones.mjs`.
+10. **Resuelto: el paso `verifica` no probaba el release.** `trae --fuente release` armaba sus fuentes como «release
+    y luego git». En un clon completo habría dado 355/355 aunque la descarga fallara: con el release inalcanzable
+    (`GH_HOST` inválido) el código viejo dijo «355/355 … desde git» con exit 0. Ahora `--fuente release` es solo el
+    release y sale en rojo sin él (commit `09f014de`). La prueba del release real la hice bajándolo aparte y
+    restaurando solo desde esa carpeta (l03).
+11. **Resuelto: `main` se movió y el gate no lo vio.** Mientras la pila esperaba, `main` pasó de `d199b790` a
+    `96b92905` (cuatro PR de `estratega-360`). Trajo tres PNG de evidencia versionados antes del `.gitignore` y un
+    escritor que los guardaba en PNG fuera de `guardaCaptura`. Ninguna fusión chocaba en texto, pero
+    `verifica:evidencia` seguía en verde con esos PNG en el árbol. Ahora toda evidencia binaria del índice va al
+    manifiesto o se declara `en_arbol` (siembra + control). Los tres están registrados (358 rutas, 335 assets) y el
+    escritor sale en WebP: píxeles idénticos, −52,9 %. **Va a volver a pasar** cada vez que `main` avance antes de
+    fusionar `binarios`: el gate lo pone en rojo en el PR y se arregla con `manifiesta`, `saca`, `prepara` y subir.
+    Quedan escritores de PNG fuera de las carpetas de evidencia (`scripts/banco/genera-ejemplos.mjs`, de
+    `public/`). No son de esta rama y el freno los ve.
 
 ## 9. Pasos del laboratorio
 
 En este orden (cada uno es un `!` corto; el script está en el home):
 
 1. Leer y firmar las tres propuestas de CDC (§7).
-2. `! bash ~/optimiza-repo-pasos.sh push`
-3. `! bash ~/optimiza-repo-pasos.sh sube` — la evidencia al release `evidencia-2026-11` (332 assets, 64 MiB).
-4. `! bash ~/optimiza-repo-pasos.sh verifica` — clon limpio de GitHub + `trae --fuente release`: 355/355.
+2. `! bash ~/optimiza-repo-pasos.sh push` — hecho el 2026-11-24; repetirlo tras la ronda con `main` al día (§10).
+3. `! bash ~/optimiza-repo-pasos.sh sube` — hecho dos veces el 2026-11-24: 332 assets y, con `main` al día, 335
+   (+ `SHA256SUMS`).
+4. `! bash ~/optimiza-repo-pasos.sh verifica` — clon limpio de GitHub + `trae --fuente release` (ya sin respaldo en
+   git). Lo corrí sobre `09f014de` en local: 358/358. Tras el push lo puedes repetir contra GitHub.
 5. `! bash ~/optimiza-repo-pasos.sh prs` — los seis PR apilados.
 6. Capa B del CDC de contexto en una sesión fría (`regresion -- --trampa`), en otra sesión.
 7. Fusionar en el orden de §7; al fusionar cada CDC, pegar su entrada firmada en la bitácora y borrar la propuesta.
+
+## 10. Ronda con `main` al día (2026-11-24, `96b92905`)
+
+Merges hacia adelante, sin reescribir nada: `main → repo → higiene, binarios → ci → capturas → contexto`. Ninguno
+chocó en texto. Lo que cambió además de los merges: `09f014de` (binarios, §8.10 y §8.11) y `55078cfe` (capturas, el
+escritor de escenarios en WebP). `validate` tras el commit, rama por rama:
+
+| Rama | Punta | `taskset -c 0-3 npm run validate` |
+|---|---|---|
+| `optimiza/repo` | `73a3b99e` | exit 0 · 39 pasaron, 12 inactivos declarados, 0 rojos |
+| `optimiza/higiene` | `0e5e6675` | exit 0 · 39 pasaron, 12 inactivos declarados, 0 rojos |
+| `optimiza/binarios` | `09f014de` | exit 0 · 41 pasaron (los 39 + `revisa:binarios` y `verifica:evidencia`), 12 inactivos, 0 rojos |
+| `optimiza/ci` | `5bcc4977` | exit 0 · 41 pasaron, 12 inactivos declarados, 0 rojos |
+| `optimiza/capturas` | `55078cfe` | exit 0 · 41 pasaron, 12 inactivos declarados, 0 rojos |
+| `optimiza/contexto` | este commit | corre tras el commit (no puede ir dentro de él); su resultado va en el cuerpo del PR |
+
+Los 12 inactivos son los mismos de `main` y cada uno lleva su `motivo` y su `falta`; ninguno se cuenta como pasado.
+
