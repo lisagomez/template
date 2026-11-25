@@ -6,6 +6,7 @@
 import { z } from 'zod'
 import { mesEsquema, modalidadEsquema } from './metodo/contrato.js'
 import { giroEsquema, rangoCasoEsquema, tipoPalancaEsquema } from './rangos.js'
+import { alternativaEsquema, escenarioEsquema, MAX_ESCENARIOS } from './choques.js'
 
 const id = z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,39}$/)
 const pct = z.number().min(0).max(1)
@@ -126,6 +127,12 @@ export const parteEsquema = z.strictObject({
   arriesgaCapital: z.boolean(),
   retrib: fijoPorFase.optional(), pesoBono: pct.default(0), comisionCRO: z.boolean().default(false),
   fee: monto.default(0), pct: pct.default(0), topeMensual: monto.default(0), desde: mesEsquema.optional(), phantom: pct.default(0),
+  /** primer mes en que ya no participa (un eslabón que se va); su tiempo aportado termina el mes anterior */
+  hasta: mesEsquema.optional(),
+  /** lo que ganaría en otra parte por el mismo aporte, con su fuente (spec 017, RF-60): de aquí sale su piso */
+  alternativa: alternativaEsquema.optional(),
+  /** si negocia y firma; por defecto solo los socios internos están en la mesa */
+  enLaMesa: z.boolean().optional(),
   /** honorario sobre una base de su segmento (o de su libro): setup devengado o cobros aplicados */
   honorarioPct: pct.default(0),
   honorarioBase: z.enum(['setup', 'cobros_aplicados']).default('setup'),
@@ -225,7 +232,8 @@ export const casoEsquema = z.strictObject({
   rangos: z.partialRecord(tipoPalancaEsquema, rangoCasoEsquema).optional(),
   inicio: mesEsquema, corte: mesEsquema, fin: mesEsquema,
   politica: politicaEsquema,
-  escenarios: z.record(z.string(), z.strictObject({ crec: z.number(), churn: z.number(), precio: z.number(), conv: z.number() })),
+  escenarios: z.record(z.string(), escenarioEsquema)
+    .refine((e) => Object.keys(e).length <= MAX_ESCENARIOS, `a lo más ${MAX_ESCENARIOS} escenarios`),
   fases: z.array(z.strictObject({ id, nombre: texto, umbralMrr: monto })).min(1),
   entidades: z.array(entidadEsquema).min(1),
   libros: z.array(libroEsquema).min(1),
@@ -273,5 +281,44 @@ export function validaCaso(x: unknown): { ok: true; caso: Caso } | { ok: false; 
   c.equipo.forEach((e) => exige(libros, e.libro, `equipo ${e.id}.libro`))
   c.intercompania.forEach((i) => { if (!libros.has(i.de) && !segs.has(i.de)) problemas.push(`intercompania ${i.id}.de: «${i.de}» no existe`); if (!libros.has(i.a) && !ents.has(i.a)) problemas.push(`intercompania ${i.id}.a: «${i.a}» no existe`) })
   c.registros.forEach((r) => exige(libros, r.libro, `registro ${r.mes}.libro`))
+  problemas.push(...problemasDeChoques(c))
   return problemas.length ? { ok: false, problemas } : { ok: true, caso: c }
+}
+
+/** Las partes que negocian y firman: por defecto los socios internos; el caso lo puede declarar por parte. */
+export const enLaMesa = (p: Parte): boolean => p.enLaMesa ?? p.tipo === 'socio_interno'
+
+const MARGEN_DE = new Set(['aliado_vertical', 'aliado_transversal', 'especialista'])
+
+/** Los choques valen en la proyección (después del corte y hasta el fin) y refieren lo que existe. */
+function problemasDeChoques(c: Caso): string[] {
+  const out: string[] = []
+  const parte = (id: string) => c.partes.find((p) => p.id === id)
+  for (const p of c.partes) if (p.hasta && p.desde && p.hasta <= p.desde) out.push(`parte ${p.id}: hasta (${p.hasta}) no va después de desde (${p.desde})`)
+  for (const [esc, e] of Object.entries(c.escenarios)) {
+    const vistos = new Set<string>()
+    for (const ch of e.choques) {
+      const donde = `escenario ${esc}.choque ${ch.id}`
+      if (vistos.has(ch.id)) out.push(`${donde}: id repetido`)
+      vistos.add(ch.id)
+      if (ch.mes <= c.corte || ch.mes > c.fin) out.push(`${donde}: el mes ${ch.mes} cae fuera de la proyección (${c.corte} < mes ≤ ${c.fin})`)
+      if (ch.tipo === 'sale-aliado') {
+        const p = parte(ch.parte)
+        if (!p) out.push(`${donde}: la parte «${ch.parte}» no existe`)
+        else if (p.tipo !== 'aliado_vertical' || !p.segmento) out.push(`${donde}: el motor modela la salida de un aliado vertical con segmento; «${ch.parte}» es ${p.tipo} (para los demás eslabones, pide-margen)`)
+      }
+      if (ch.tipo === 'pide-margen') {
+        const p = parte(ch.parte)
+        if (!p) out.push(`${donde}: la parte «${ch.parte}» no existe`)
+        else if (!MARGEN_DE.has(p.tipo)) out.push(`${donde}: «${ch.parte}» es ${p.tipo}; pide margen un aliado o un especialista`)
+      }
+      if (ch.tipo === 'paga-tarde') {
+        const pg = c.pagadores.find((x) => x.id === ch.pagador)
+        if (!pg) out.push(`${donde}: el pagador «${ch.pagador}» no existe`)
+        else if (pg.curva.length + ch.meses > 36) out.push(`${donde}: la curva de «${ch.pagador}» corrida ${ch.meses} meses pasa de 36`)
+      }
+      if (ch.tipo === 'pierde-cliente' && !c.segmentos.some((x) => x.id === ch.segmento)) out.push(`${donde}: el segmento «${ch.segmento}» no existe`)
+    }
+  }
+  return out
 }

@@ -93,10 +93,17 @@ export function enlacesDeImagen(rutaMd, texto) {
  * La revisión entera, pura sobre sus entradas (las siembras la llaman con entradas mutadas):
  *   rastreados: Map ruta → sha256 de lo versionado que el manifiesto nombra · enDisco: Map ruta → sha256 de lo restaurado
  *   markdown: [{ ruta, texto }] · existe: (ruta) => boolean en el árbol versionado · ignorados: Set de lo que .gitignore ignora
+ *   versionados: [ruta] de TODA la evidencia binaria del índice, la nombre o no el manifiesto
  */
-export function revisaEvidencia({ manifiesto, repoOrigen, rastreados, enDisco, markdown, existe, ignorados }) {
+export function revisaEvidencia({ manifiesto, repoOrigen, rastreados, enDisco, markdown, existe, ignorados, versionados = [] }) {
   const errores = revisaForma(manifiesto, repoOrigen);
   if (errores.length) return errores;
+  // Ninguna evidencia se queda en el árbol sin decidirlo: la que entra por un merge de main (versionada antes de que
+  // .gitignore la frenara) o con `git add -f` va al manifiesto o se declara `en_arbol` con su motivo.
+  const decididas = new Set([...manifiesto.archivos, ...(manifiesto.en_arbol ?? [])].map((x) => x.ruta));
+  for (const r of versionados.filter((x) => !decididas.has(x))) {
+    errores.push(`${r}: evidencia versionada que el manifiesto no nombra: \`npm run evidencia -- manifiesta\` y \`saca\` (o \`permite\` si se queda a propósito)`);
+  }
   for (const x of manifiesto.archivos) {
     const enArbol = rastreados.get(x.ruta);
     if (enArbol !== undefined && enArbol !== x.sha256) errores.push(`${x.ruta}: versionado con otro contenido que el del manifiesto`);

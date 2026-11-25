@@ -6,7 +6,7 @@
  */
 import type { Linea, Monetizacion } from '../caso.js'
 import type { FilaLinea } from './tipos.js'
-import { lineasDe, parteT, politicaT, segmentoT, type Cohorte, type EstadoLinea, type Mundo } from './mundo.js'
+import { aliadoSeFue, lineasDe, parteT, politicaT, segmentoT, type Cohorte, type EstadoLinea, type Mundo } from './mundo.js'
 import { acumula, ord, r2 } from './util.js'
 
 export interface Factores { fPrecio: number; fCosto: number; real: boolean; ruido: () => number }
@@ -33,12 +33,13 @@ const nuevoTot = (): TotLineas => ({
 const corta = (xs: number[], n: number) => { xs.length = Math.min(n, xs.length) }
 
 /** Clientes del mes: crecen los prospectos, convierten con saturación, se van con churn. Mismo orden del azar. */
-function clientes(M: Mundo, n: Linea, s: EstadoLinea, mes: string, f: Factores): { nuevos: number; bajas: number } {
+function clientes(M: Mundo, n: Linea, s: EstadoLinea, mes: string, f: Factores, fAliado: number): { nuevos: number; bajas: number } {
   if (ord(mes) === ord(n.lanz)) s.activos = n.activos0
   const g = n.crec * (f.real ? 1 : M.esc.crec * M.aj.crec)
   if (ord(mes) > ord(n.lanz)) s.leads = s.leads * (1 + g)
   const sat = Math.max(0, 1 - s.activos / n.mercado)
-  const nuevos = s.leads * n.conv * (f.real ? 1 : M.esc.conv * M.aj.conv) * sat * f.ruido()
+  // si el aliado se fue, los clientes que originaba no llegan (fAliado = 1 − su fracción); con 1, la cifra no cambia
+  const nuevos = s.leads * n.conv * (f.real ? 1 : M.esc.conv * M.aj.conv) * sat * f.ruido() * fAliado
   const churn = n.churn * (f.real ? (M.ruido ? 0.8 + 0.4 * M.rng() : 1) : M.esc.churn * M.aj.churn)
   const bajas = s.activos * churn
   s.activos = s.activos - bajas + nuevos
@@ -89,11 +90,11 @@ function monetiza(n: Linea, s: EstadoLinea, nuevos: number, t: number, mes: stri
 }
 
 /** Ingreso de las cohortes de los últimos 12 meses, separando lo que originó el aliado de lo directo. */
-function cohortes(M: Mundo, n: Linea, s: EstadoLinea, nuevos: number, f: Factores): { ingAli: number; ingDir: number } {
+function cohortes(M: Mundo, n: Linea, s: EstadoLinea, nuevos: number, f: Factores, shareAliado: number): { ingAli: number; ingDir: number } {
   const ventana = M.S.politica.ventanaComisionMeses
   const ticket = s.ticketNeto * f.fPrecio
   const unico = s.unicoNeto
-  const ali = nuevos * n.shareAliado, dir = nuevos - ali
+  const ali = nuevos * shareAliado, dir = nuevos - ali
   s.cohAli.unshift(ali); s.cohDir.unshift(dir); corta(s.cohAli, ventana); corta(s.cohDir, ventana)
   let ingAli = ali * unico * f.fPrecio, ingDir = dir * unico * f.fPrecio
   for (let k = 0; k < s.cohAli.length; k++) { const sv = (s.supervivencia[k] ?? Math.pow(1 - n.churn, k)) * ticket; ingAli += (s.cohAli[k] || 0) * sv; ingDir += (s.cohDir[k] || 0) * sv }
@@ -111,19 +112,20 @@ function unaLinea(M: Mundo, libro: string, n: Linea, mes: string, t: number, f: 
   const s = M.lineas.get(n.id)!
   const ventana = M.S.politica.ventanaComisionMeses
   if (ord(mes) < ord(n.lanz)) { s.cohAli.unshift(0); s.cohDir.unshift(0); corta(s.cohAli, ventana); corta(s.cohDir, ventana); return }
-  const { nuevos, bajas } = clientes(M, n, s, mes, f)
+  const seFue = aliadoSeFue(M, n.segmento, mes, f.real)
+  const { nuevos, bajas } = clientes(M, n, s, mes, f, seFue ? 1 - n.shareAliado : 1)
   const mo = monetiza(n, s, nuevos, t, mes, f, T)
   const ingresos = mo.mrr + mo.setup
   const adquisicion = nuevos * n.cac * f.fCosto * (f.real ? 1 : M.aj.cac)
-  const { ingAli, ingDir } = cohortes(M, n, s, nuevos, f)
+  const { ingAli, ingDir } = cohortes(M, n, s, nuevos, f, seFue ? 0 : n.shareAliado)
   const seg = M.segs.get(n.segmento)!
   const vt = segmentoT(M, n.segmento, f.real)
   const P = politicaT(M, f.real)
-  const comOrigen = seg.aliado ? P.comisionOrigenAliado * ingAli : 0
+  const comOrigen = seg.aliado && !seFue ? P.comisionOrigenAliado * ingAli : 0
   const hayCRO = M.S.partes.some((p) => p.comisionCRO)
   const comCRO = hayCRO ? P.comisionCRO * ingDir : 0
-  const revShare = seg.aliado && !seg.convertido ? ingresos * (vt?.revShare ?? 0) : 0
-  const comSetup = honorarioSetup(M, n, mo.setup, f.real)
+  const revShare = seg.aliado && !seg.convertido && !seFue ? ingresos * (vt?.revShare ?? 0) : 0
+  const comSetup = seFue ? 0 : honorarioSetup(M, n, mo.setup, f.real)
   const row: FilaLinea = {
     mes, libro, linea_id: n.id, segmento_id: n.segmento, tipo: f.real ? 'real' : 'plan', nuevos: r2(nuevos), bajas: r2(bajas), activos: r2(s.activos),
     ticket: r2(s.ticketNeto * f.fPrecio),

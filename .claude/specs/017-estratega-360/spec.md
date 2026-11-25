@@ -10,6 +10,13 @@
 > 2026-11-19: las fórmulas de ingreso contratado y de flujo de efectivo se toman en marca blanca para que el agente
 > determine la estrategia por caso de uso. El prototipo que la sustenta corre tres casos FICTICIOS (Grupo Ceiba 360,
 > una red dental sintética y un taller de cocinas); ninguna cifra describe a una persona o negocio real.
+>
+> **Enmienda del 2026-11-24, escenarios y elección (RF-44 a RF-69, RNF-8 a RNF-10): aprobada por el laboratorio
+> el mismo día.** Sale de la entrevista de ese día (seis preguntas, la del daño primero); las dos dudas que dejó las
+> resolvió el laboratorio al aprobarla. Lo que ya estaba aprobado no cambia. El plan y las tareas se aprobaron ese día,
+> y la fase 7 que los construye entró a `main` (#354 y #356). El laboratorio confirmó ese mismo día las cuatro lecturas
+> de la construcción: la caja y el techo netos de deuda puente, la salida de un eslabón y los pesos a medias (glosario y
+> casos límite), y el cálculo de la vista en el navegador (plan).
 
 ## Contexto y objetivo
 
@@ -25,6 +32,28 @@ presupuesto y lista de cumplimiento.
 El objetivo es que **cada término tenga su razón y su cifra**, que cada cifra salga del motor y se pueda mover y
 recalcular, que ninguna parte pague la mejora de otra, y que nada se firme sin la cita textual y el clic de quien firma.
 
+**Escenarios (enmienda del 2026-11-24).** Hasta aquí la estrategia se elige mirando un solo mundo, el escenario base.
+Cada caso trae además un escenario conservador y uno agresivo, pero nadie los consulta al elegir, y solo mueven la
+demanda de forma pareja (crecimiento, churn, precio y conversión). Medido el 2026-11-23 con la propuesta de cada caso,
+las partes dentro de la banda en base, conservador y agresivo son: Ceiba 10, 9 y 9 de 10; el taller 5, 3 y 3 de 5 (en
+el conservador el socio capitalista baja a 0.43); la red dental 3, 6 y 2 de 9. La propuesta que reparte perfecto en
+base se rompe en cuanto bajan las ventas. Y lo que rompe una cadena de valor casi nunca es la demanda pareja, sino un
+eslabón que se va, que pide más margen o que paga tarde. La enmienda hace que la estrategia se elija mirando todos los
+escenarios, con los pesos que les da quien decide, y que ningún eslabón que no está en la mesa pague esa elección.
+Los términos de la enmienda:
+
+- **Choque**: un evento con mes de inicio y tamaño dentro de un escenario. Por ejemplo, que el revendedor se vaya en el mes 8.
+- **Pérdida de equilibrio** de una opción en un escenario: cuánto quedan las partes fuera de la banda de equilibrio.
+- **Pérdida de caja** de una opción en un escenario: cuánta caja del libro principal al final del horizonte deja de
+  tener el negocio frente a la mejor opción de ese escenario. Se mide neta de deuda puente (caja − deuda): la línea
+  revolvente sostiene la caja mínima, y lo que falta lo absorbe la deuda.
+- **Piso** de un eslabón: el margen mínimo con el que gana igual o más que en otra parte, en el peor escenario con peso.
+- **Techo** de un eslabón: el margen máximo que deja al negocio con su caja mínima pactada, en el peor escenario con peso.
+  Como la revolvente siempre sostiene esa caja, se lee en la deuda puente: el margen más alto con el que la deuda máxima no
+  crece más de un 25 %, la misma tolerancia de RF-39.
+- **En la mesa**: las partes que negocian y firman. Los aliados, proveedores, especialistas y franquiciatarios que no
+  participan, y los eslabones futuros, no están en la mesa.
+
 ## Usuarios / actores
 
 - **Socios internos**: fundadores y operadores con participación en la holding o en el libro principal.
@@ -34,6 +63,7 @@ recalcular, que ninguna parte pague la mejora de otra, y que nada se firme sin l
 - **Especialistas por honorario**: cobran un porcentaje de lo cobrado y no arriesgan capital.
 - **La holding o el principal**: reparte, gobierna y responde ante inversionistas.
 - **El despacho que usa el producto**: un consultor, un despacho o una incubadora que lo opera con su marca.
+- **Eslabones futuros**: partes que quien decide quiere sumar a su cadena de valor y que todavía no existen; no están en la mesa.
 - **El agente** (el Estratega), que determina y propone y nunca firma.
 - **Abogado y contador** de las partes, que dictaminan lo que el agente marca como dictamen pendiente.
 
@@ -48,6 +78,8 @@ recalcular, que ninguna parte pague la mejora de otra, y que nada se firme sin l
 - H7: Como despacho quiero dar de alta un negocio nuevo describiéndolo, sin pedirle a nadie que programe, para atender a un cliente que no se parece a los anteriores.
 - H8: Como franquiciatario quiero ver qué regalía paga mi unidad, sobre qué base y cuándo llega cada peso a mi banco, para negociar sin que me cobren regalía sobre un anticipo.
 - H9: Como quien decide quiero saber qué no resuelven los términos, para no firmar una estructura que ninguna palanca puede equilibrar.
+- H10: Como quien decide quiero comparar dos o tres estrategias en los escenarios que me preocupan, con el peor caso de cada una a la vista, para elegir sabiendo qué arriesgo.
+- H11: Como eslabón que no está en la mesa quiero que ninguna estrategia recomendada me deje ganando menos que en otra parte cuando las cosas salgan mal, para no entrar a una cadena que me va a soltar.
 
 ## Requisitos funcionales (criterios de aceptación en EARS)
 
@@ -165,6 +197,54 @@ recalcular, que ninguna parte pague la mejora de otra, y que nada se firme sin l
 - RF-43: SI una entidad es SAS, ENTONCES EL SISTEMA comparará sus ingresos anuales con el tope vigente de la regla
   citada y verificará que no separe reserva legal.
 
+**Escenarios y elección** (enmienda del 2026-11-24)
+
+- RF-44: EL SISTEMA evaluará cada opción candidata en todos los escenarios del caso, no solo en el base.
+- RF-45: EL SISTEMA aceptará dentro de un escenario choques con mes de inicio y tamaño, además del cambio parejo de
+  crecimiento, churn, precio y conversión.
+- RF-46: EL SISTEMA modelará como choque que un eslabón se vaya, que un eslabón pida más margen, que un pagador alargue
+  su plazo de pago, que se vaya el cliente más grande y que suba el costo de adquisición.
+- RF-47: CUANDO quien decide agregue un choque propio con su mes y su tamaño, EL SISTEMA lo incluirá en el escenario que indique.
+- RF-48: EL SISTEMA medirá por opción y escenario la pérdida de equilibrio y la pérdida de caja sin mezclarlas en un solo número.
+- RF-49: EL SISTEMA mostrará junto a cada opción su peor escenario y qué partes quedan fuera de banda en él.
+- RF-50: CUANDO quien decide dé pesos a los escenarios, EL SISTEMA ordenará las opciones por su pérdida esperada de
+  equilibrio con esos pesos.
+- RF-51: SI la pérdida de caja de una opción en un escenario con peso supera el tope que fijó quien decide, ENTONCES EL
+  SISTEMA no la recomendará y dirá en qué escenario lo supera.
+- RF-52: SI quien decide no fija tope de caja, ENTONCES EL SISTEMA recomendará solo por la pérdida de equilibrio, con
+  la pérdida de caja a la vista y diciendo que no hay tope.
+- RF-53: EL SISTEMA mostrará la pérdida esperada junto a los pesos que la producen, como consecuencia de esos pesos y
+  nunca como pronóstico.
+- RF-54: SI quien decide no da pesos, ENTONCES EL SISTEMA no ordenará las opciones y recomendará una solo si es igual o
+  mejor que las demás en todos los escenarios y en las dos pérdidas.
+- RF-55: SI sin pesos ninguna opción es igual o mejor que las demás en todos los escenarios, ENTONCES EL SISTEMA dirá
+  que sin pesos no hay recomendación.
+- RF-56: EL SISTEMA presentará dos o tres opciones, cada una con lo que gana en su mejor escenario y lo que aguanta en el peor.
+- RF-57: EL SISTEMA no elegirá una opción por quien decide.
+- RF-58: CUANDO quien decide escoja una opción, EL SISTEMA la registrará con su cita textual.
+
+**Cadena de valor** (enmienda del 2026-11-24)
+
+- RF-59: EL SISTEMA aceptará eslabones futuros, cada uno con su mes de entrada y lo que ganaría en otra parte.
+- RF-60: EL SISTEMA tomará lo que un eslabón ganaría en otra parte de lo que diga la entrevista, con su fuente.
+- RF-61: SI la entrevista no lo trae, ENTONCES EL SISTEMA usará la referencia de mercado del catálogo de rangos del giro
+  y dirá que es una referencia.
+- RF-62: EL SISTEMA calculará el piso de cada eslabón.
+- RF-63: EL SISTEMA calculará el techo de cada eslabón.
+- RF-64: SI el piso de un eslabón queda por encima de su techo, ENTONCES EL SISTEMA dirá que la cadena no es viable como
+  está diseñada y en qué escenario se rompe.
+- RF-65: SI una opción deja a un eslabón que no está en la mesa debajo de su piso en un escenario con peso, ENTONCES EL
+  SISTEMA la mostrará marcada con ese eslabón y ese escenario y no la recomendará.
+- RF-66: CUANDO el eslabón marcado acepte esa opción con su cita textual, EL SISTEMA le quitará la marca.
+- RF-67: SI ni la entrevista ni el catálogo dicen lo que un eslabón ganaría en otra parte, ENTONCES EL SISTEMA marcará su piso como desconocido y
+  no recomendará ninguna opción que dependa de él.
+
+**Búsqueda en todos los escenarios** (enmienda del 2026-11-24)
+
+- RF-68: EL SISTEMA buscará la opción de menor pérdida esperada de equilibrio en todos los escenarios con peso, sin
+  salir de los rangos de las palancas.
+- RF-69: SI la búsqueda agota su presupuesto, ENTONCES EL SISTEMA entregará la mejor opción que encontró y dirá que no terminó.
+
 ## Requisitos no funcionales
 
 - RNF-1: Una corrida completa del motor tarda menos de 50 ms (medido el 2026-11-19 en Node 26: ~9 ms la red dental, ~8 ms Ceiba, ~3 ms el taller).
@@ -174,6 +254,10 @@ recalcular, que ninguna parte pague la mejora de otra, y que nada se firme sin l
 - RNF-5: Con los términos y supuestos del paquete del 28/10, el motor de marca blanca reproduce al motor 0.1.0: mismas bandas, eventos y pagos, y cada fila a un peso o menos.
 - RNF-6: La caja de cada libro es exactamente la suma de sus movimientos, al centavo.
 - RNF-7: La estrategia de un caso es determinista y se determina en menos de 10 s en Node.
+- RNF-8: Probar en todos los escenarios de un caso las opciones candidatas tarda menos de 10 s en Node.
+- RNF-9: La búsqueda en todos los escenarios termina o se corta en 60 s o menos en Node con Ceiba, el caso más grande del laboratorio.
+- RNF-10: Con el mismo caso, los mismos choques y los mismos pesos, la búsqueda entrega la misma opción en cualquier
+  máquina, también cuando se corta.
 
 ## Casos límite
 
@@ -186,6 +270,18 @@ recalcular, que ninguna parte pague la mejora de otra, y que nada se firme sin l
 - Un libro que abre después del inicio (una unidad nueva): no opera ni dispone de la línea revolvente antes de su apertura.
 - Una regalía de la red que empeora a una unidad nueva: se compensa con una regalía de arranque propia de esa unidad.
 - Un caso sin intercompañía ni aliados: no hay palancas de esos tipos; el estratega usa las que existen.
+- Un caso con un solo escenario: no hay elección entre escenarios; la estrategia es la del base y lo dice.
+- Sin pesos, todo escenario cuenta como escenario con peso, para los pisos (RF-65) y para el tope de caja (RF-51).
+- Pesos que no suman uno: se normalizan y se muestran normalizados.
+- Pesos a medias (un escenario sin peso): no se adivinan; ni la elección ni la búsqueda corren, y se dice cuál falta.
+- Se va un eslabón que no es aliado vertical: el motor no sabe qué se pierde con su salida, así que ese choque se
+  plantea como «pide más margen»; la salida modela al aliado vertical, que deja de originar su parte de los clientes.
+- Un escenario con peso cero: se muestra, pero no cuenta para la recomendación ni para los pisos.
+- Un choque que saca a un eslabón en el mes 8: sus términos dejan de correr desde ese mes y la cadena se evalúa sin él.
+- Un eslabón futuro que entra después del horizonte: no entra al cálculo y se dice.
+- Dos opciones con la misma pérdida esperada: se recomienda la de mejor peor escenario.
+- Un caso donde ninguna opción deja a todas las partes en banda en ningún escenario (la red dental hoy): se elige por
+  pérdida, no por «todos dentro», y se dice qué partes no resuelve ninguna opción (RF-40).
 
 ## Impacto sobre terceros (control C4)
 
@@ -197,6 +293,10 @@ recalcular, que ninguna parte pague la mejora de otra, y que nada se firme sin l
 | Las partes entre sí | El plan de vida de una se usa como palanca por otra | RF-3 y RF-4: memoria por parte, solo cobertura agregada |
 | Pacientes, clientes finales y aseguradoras | Una estrategia que sube precios o recorta servicio para equilibrar a los socios | El estratega no tiene palancas de precio al cliente final ni de servicio: solo mueve términos entre las partes; un cambio de precio es decisión de la persona |
 | Inversionistas futuros | Cifras de laboratorio leídas como reales | Todo dato dummy se etiqueta como ficticio en cada vista; sin dato real no se publica cifra |
+| Eslabones que no están en la mesa (enmienda de escenarios) | Quien decide casi no le da peso al escenario malo, y la opción óptima aprieta el margen de un aliado o proveedor que se cae justo cuando las cosas salen mal | RF-65 y RF-66: la opción bajo el piso se muestra marcada y nunca se recomienda; solo la cita textual del propio eslabón le quita la marca |
+| Eslabones futuros | Se les diseña un margen con lo que ganarían en otra parte estimado por quien decide, y nunca entran | RF-67: sin esa cifra el piso es desconocido y nada que dependa de él se recomienda |
+| Quien decide | Lee la pérdida esperada de unos pesos puestos a ojo como un pronóstico | RF-53 y RF-54: la pérdida va junto a sus pesos, y sin pesos no se ordenan las opciones |
+| Socios con su dinero en riesgo | La opción que mejor reparte en base los deja muy abajo cuando bajan las ventas (el socio capitalista del taller, en 0.43) | RF-49: el peor escenario de cada opción, con quién queda fuera de banda, siempre a la vista |
 
 Ninguno de estos daños se autoriza con la firma de las partes: se diseñan fuera.
 
@@ -208,6 +308,10 @@ Ninguno de estos daños se autoriza con la firma de las partes: se diseñan fuer
 - Mover precios al cliente final o el nivel de servicio como palanca de equilibrio.
 - Canales externos de chat (Telegram, WhatsApp, Slack) en fase 0.
 - Sembrar reglas en `tools/conocimiento`: lo que falta queda «por sembrar» y lo siembra el laboratorio.
+- Estimar la probabilidad de cada escenario: los pesos los pone quien decide; el sistema no pronostica.
+- Conducir la entrevista que saca los choques (el pre-mortem): es de Growth NOVA; el Estratega recibe los choques y los evalúa.
+- Mezclar la pérdida de equilibrio y la de caja en un solo número.
+- Negociar con un eslabón en nombre de quien decide.
 
 ## Criterios de finalización
 
@@ -216,6 +320,13 @@ Ninguno de estos daños se autoriza con la firma de las partes: se diseñan fuer
 - `dbt build` en verde por caso (saldo al centavo, puentes de cobro y pago, intercompañía consolidada en cero, fondo ≥ 0, paridad SQL = motor, balance, LGSM 19 y 20, propuesta que no saca a nadie de banda) y `mf validate-configs` en verde contra el almacén.
 - `enchufe.json` valida con `validaEnchufe` y la composición con `compone` de `tools/capa`.
 - Un revisor que no escribió el núcleo re-deriva los golden y no deja discrepancias abiertas.
+- Enmienda de escenarios:
+  - Antes de tocar la búsqueda se reproduce la tabla del 2026-11-23: partes en banda por escenario, con la propuesta de cada caso.
+  - Un caso del laboratorio trae un choque plantado (un eslabón se va en el mes 8). La opción recomendada no es la que
+    solo mira el base, y la estrategia dice por qué.
+  - Contraprueba: una opción que deja a un eslabón fuera de la mesa debajo de su piso nunca sale recomendada.
+  - Contraprueba: un eslabón sin lo que ganaría en otra parte deja su piso desconocido y ninguna recomendación.
+  - Se mide RNF-8 y RNF-9 con Ceiba, y RNF-10 corriendo la búsqueda dos veces con un corte forzado.
 
 ## Dudas abiertas
 
@@ -230,3 +341,8 @@ Ninguno de estos daños se autoriza con la firma de las partes: se diseñan fuer
   motivo y nunca los ensancha; sin rango en el catálogo vale el supuesto del motor, y la estrategia lo dice. Los números
   con su fuente siguen pendientes (TAR-11).
 - El cerebro de lenguaje que redacta razones y conduce la entrevista: su clase de routing y su prompt son CDC (C1); propuesta fuera del registro en `docs/goals/estratega-360-propuestas-cdc.md`.
+- **Resuelta el 2026-11-24.** Sin tope de caja: se recomienda solo por equilibrio, con la pérdida de caja a la vista
+  (RF-52). Esa caja es de quien decide, así que no fijar el tope es un riesgo suyo y no cae sobre terceros; la
+  entrevista de Growth NOVA le pregunta el tope.
+- **Resuelta el 2026-11-24.** Lo que gana un eslabón en otra parte: manda la entrevista con su fuente (RF-60); sin ella,
+  la referencia de mercado del catálogo de rangos del giro, dicha como tal (RF-61); sin ninguna, el piso es desconocido (RF-67).

@@ -1,0 +1,16 @@
+{
+ "base": "http://localhost:3017/laboratorio-estratega-360",
+ "escenarios": {
+  "sinPesos": {
+   "recomendada": "ninguna",
+   "porque": "Sin pesos no hay recomendación: ninguna opción es igual o mejor que las demás en todos los escenarios. Da el peso de cada escenario."
+  },
+  "conPesos": {
+   "recomendada": "aguanta",
+   "frenteAHoy": "Con tus pesos, la de hoy espera una pérdida de equilibrio de 0.462 y la que mejor aguanta el peor escenario, 0.442. Donde más se separan es conservador: la de hoy pierde 1.511 y la que mejor aguanta el peor escenario, 0.591. En sin-estudio (Falla plantada del laboratorio (spec 017, TAR-29): el estudio de interiorismo que origina los proyectos residenciales deja de referirlos ocho meses después del corte.) la de hoy pierde 0.639 y la que mejor aguanta el peor escenario, 0.709.",
+   "opciones": 3
+  },
+  "pesosParciales": "faltan los pesos de: conservador, agresivo, sin-estudio (un peso que no se dio no se inventa)"
+ },
+ "erroresDeConsola": []
+}
