@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { validaCaso, validaCatalogoRangos, type Caso, type CatalogoRangos } from '../dist/index.js'
+import { entradaDe, lecturaPartes, ord, simula, validaCaso, validaCatalogoRangos, type Caso, type CatalogoRangos } from '../dist/index.js'
 import { alternativaDe, eslabonesDe, marcasDe, pisoYTecho, tablaEscenarios, vpAlternativa } from '../dist/estrategia/index.js'
 import { DIR_CASOS, caso, rangosDelLaboratorio } from './_casos.ts'
 
@@ -130,6 +130,34 @@ test('TAR-30: el catálogo firmado del laboratorio trae las referencias dentales
   assert.equal(es.F1?.mensual, 123.56 * 180); assert.equal(es.F1?.capital, 0); assert.equal(es.F2?.capital, 0)
   assert.equal(es.F3?.mensual, 123.56 * 180 + 3200000 * 0.062 / 12); assert.equal(es.F3?.capital, 3200000)
   assert.equal(es.AT1, null, 'los aliados transversales no tienen referencia: su piso lo trae la entrevista')
+})
+
+test('una parte sin mes de entrada propio entra cuando abre su libro: antes no cuentan su tiempo ni su alternativa', () => {
+  // Norte abre en 2027-05 y ni su dueño (F3) ni sus especialistas (E-NOR) traen mes propio. El motor ya no les pagaba
+  // nada antes de la apertura, pero su tiempo y lo que ganarían en otra parte contaban desde el corte (2026-11-25).
+  const crudo: Crudo = JSON.parse(readFileSync(join(DIR_CASOS, 'red-dental.json'), 'utf8'))
+  const con = (f: (p: Record<string, unknown>) => Record<string, unknown>): Caso => {
+    const r = validaCaso({ ...crudo, partes: crudo.partes.map(f) })
+    if (!r.ok) throw new Error(r.problemas.join('; '))
+    return r.caso
+  }
+  const implicito = con((p) => p), explicito = con((p) => (p.libro === 'u-norte' ? { ...p, desde: '2027-05' } : p))
+  const antesDeAbrir = con((p) => (p.id === 'F3' ? { ...p, desde: '2027-01' } : p))
+  const parte = (c: Caso, id: string) => c.partes.find((p) => p.id === id)!
+  assert.equal(entradaDe(implicito, parte(implicito, 'F3')), '2027-05'); assert.equal(entradaDe(implicito, parte(implicito, 'E-NOR')), '2027-05')
+  assert.equal(entradaDe(implicito, parte(implicito, 'F1')), undefined, 'Zapopan ya opera: participa desde antes del corte')
+  assert.equal(entradaDe(antesDeAbrir, parte(antesDeAbrir, 'F3')), '2027-01', 'un mes propio anterior a la apertura vale: es quien trabaja en abrirla')
+  // sin mes propio da lo mismo que con el de la apertura, en la lectura de todas las partes y en la alternativa
+  const lee = (c: Caso) => lecturaPartes(simula(c)).partes.map((p) => [p.id, p.vpAporta, p.equilibrio, p.banda])
+  assert.deepEqual(lee(implicito), lee(explicito))
+  const f3 = parte(implicito, 'F3'), tasaMes = Math.pow(1 + implicito.politica.wacc, 1 / 12) - 1, t0 = ord(implicito.corte) + 1
+  let tiempo = 0
+  for (let i = ord('2027-05'); i <= ord(implicito.fin); i++) tiempo += f3.tarifa * (f3.horasMes / 180) / Math.pow(1 + tasaMes, i - t0)
+  const vpAporta = lecturaPartes(simula(implicito)).partes.find((p) => p.id === 'F3')!.vpAporta
+  assert.ok(Math.abs(vpAporta - (f3.efectivo + f3.ip + f3.red + tiempo)) < 0.01, `su tiempo cuenta desde la apertura: ${vpAporta}`)
+  const alternativa = (c: Caso) => vpAlternativa(c, parte(c, 'F3'), eslabonesDe(c, rangos).find((e) => e.id === 'F3')!.alternativa!)
+  assert.equal(alternativa(implicito), alternativa(explicito))
+  assert.ok(alternativa(antesDeAbrir) > alternativa(implicito), 'con su mes propio, cuenta los meses antes de la apertura')
 })
 
 test('RF-65 y RF-67: marca bajo el piso por escenario; sin lo que ganaría en otra parte, el piso es desconocido en todos', () => {

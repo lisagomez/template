@@ -80,16 +80,17 @@ Cuenta hecha con el motor, en el escenario base y con los términos de hoy:
 - **Especialistas:** 169.90 por hora, lo que gana un dentista con posgrado (en el catálogo, 169.9).
 - **Franquiciatarios:** 123.56 por hora por su tiempo (el promedio de la carrera), más el 6.20 % anual sobre su
   capital, y el capital de vuelta al final.
-- **Valor presente:** a la tasa de descuento del caso, con la misma ventana que usa el motor para su tiempo.
+- **Valor presente:** a la tasa de descuento del caso, con la misma ventana que usa el motor para su tiempo. Los de
+  Norte cuentan desde 2027-05, cuando abre su unidad (corregido el 2026-11-25; antes contaban desde el corte).
 
 | Eslabón | Alternativa al mes | Valor presente de la alternativa | Valor presente de lo que recibe | Recibe ÷ alternativa |
 |---|---|---|---|---|
 | Dr. Méndez (Zapopan) | 36,707 | 2,747,408 | 9,168,406 | 3.34 |
 | Dra. Ibarra (Centro) | 34,641 | 2,488,240 | 7,179,943 | 2.89 |
-| Dr. Navarro (Norte) | 38,774 | 3,006,575 | 3,748,475 | **1.25** |
+| Dr. Navarro (Norte) | 38,774 | 2,781,753 | 3,748,475 | **1.35** |
 | Especialistas de Zapopan | 108,736 | 4,562,627 | 11,675,106 | 2.56 |
 | Especialistas de Centro | 88,348 | 3,707,135 | 9,383,071 | 2.53 |
-| Especialistas de Norte | 67,960 | 2,851,642 | 5,665,675 | 1.99 |
+| Especialistas de Norte | 67,960 | 2,457,594 | 5,665,675 | 2.31 |
 
 El franquiciatario de Norte es el más cercano a su piso: una opción que le baje el sueldo de director o que caiga en
 el escenario conservador puede dejarlo debajo. Los especialistas quedan holgados porque el IMCO es un promedio de
@@ -150,7 +151,7 @@ Los dos tienen su prueba de regresión, y su contraprueba falla sin el arreglo.
 Las marcas pasan de «piso desconocido» en los siete a dos en cada opción (la inicial, la de hoy y la que mejor
 aguanta):
 - **Dr. Navarro, bajo su piso en el escenario conservador.** Recibe de 1.2 a 1.7 millones en valor presente, según la
-  opción, contra 3.0 millones de su alternativa.
+  opción, contra 2.8 millones de su alternativa (3.0 antes de la corrección del 2026-11-25, abajo).
 - **El despacho contable, con el piso desconocido.**
 
 Con pesos (50 % el base, 25 % cada uno de los otros) tampoco se recomienda nada: Norte queda bajo su piso en todas las
@@ -162,6 +163,14 @@ escenario conservador, su dueño ganaría más empleado como dentista y con su d
 riesgo, que es la alternativa más baja posible. Aunque el despacho contable tuviera referencia, la red seguiría sin
 recomendar nada mientras ninguna opción le pague a Norte su piso en el conservador.
 
-**Un dato del caso que conviene revisar:** Norte abre en 2027-05, pero su dueño no tiene mes de entrada como parte.
-Por eso su alternativa cuenta desde noviembre de 2026, seis meses en que la red todavía no le paga nada. Son unos
-225 mil en valor presente: no alcanzan a cerrar la brecha, pero inflan su alternativa.
+**El mes de entrada de Norte (corregido el 2026-11-25).** Norte abre en 2027-05, pero ni su dueño ni sus especialistas
+traían mes de entrada como parte. El motor no les pagaba nada antes de la apertura, pero su tiempo aportado y su
+alternativa contaban desde noviembre de 2026. No era un dato que faltara en el caso: el estratega calculaba la misma
+ventana con dos reglas. Ahora una parte sin mes propio entra cuando abre su libro, en los tres cálculos.
+- **Las alternativas bajan:** la del dueño de Norte, de 3.01 a 2.78 millones en valor presente; la de sus
+  especialistas, de 2.85 a 2.46. Su holgura pasa de 1.25 a 1.35 y de 1.99 a 2.31.
+- **La búsqueda propone otra cosa:** con la de hoy, la directora de Centro con 72 mil de sueldo, no 81 mil, y el
+  multiplicador de IP en 1, no en 2.25. Las otras dos opciones con palancas también se mueven.
+- **Ninguna recomendación cambia:** con pesos o sin ellos, Norte sigue bajo su piso en el conservador con todas las
+  opciones. La cadena dice lo mismo que arriba.
+- **Ceiba y el taller quedan iguales:** no tienen libros que abran después del corte.

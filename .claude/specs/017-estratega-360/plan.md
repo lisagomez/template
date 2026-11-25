@@ -144,6 +144,18 @@ choques tiene que dar exactamente lo mismo que hoy.
   - El piso y el techo suponían que subir la palanca siempre le da más al eslabón. Con la regalía es al revés.
   - **Lección**: `indexOf` como clave de orden manda al principio lo que no encuentra. Una prioridad se ordena con lo
     ausente al final, explícito.
+- **La entrada de una parte (2026-11-25)**: si el caso no trae el mes de entrada de una parte, entra cuando abre su
+  libro (`entradaDe`, en el caso). Un mes propio anterior a la apertura vale: es quien trabaja en abrirlo. El motor
+  ya no le pagaba nada a una parte antes de que su libro abriera. Pero su tiempo aportado (la lectura) y lo que ganaría
+  en otra parte (la cadena) solo miraban el mes de la parte, y contaban desde el corte.
+  - En la red dental, Norte abre en 2027-05 y ni su dueño ni sus especialistas traían mes propio. Contaban seis meses
+    de más: su alternativa bajó de 3.01 a 2.78 millones en valor presente, y la de sus especialistas de 2.85 a 2.46.
+  - La búsqueda propone otra cosa: 72 mil de sueldo para la directora de Centro, no 81 mil, y el multiplicador de IP
+    en 1, no en 2.25. La tabla de TAR-23 de la red dental pasa de 3/6/2 a 2/7/2. Ceiba y el taller no cambian.
+  - Ninguna recomendación cambia. Norte sigue bajo su piso en el conservador con todas las opciones.
+  - **Lección**: una misma ventana se calculaba en tres lugares con dos reglas. El motor miraba el libro y la parte;
+    la lectura y la cadena, solo la parte. Una ventana que usan varios cálculos se resuelve en una función y todos la
+    llaman.
 
 ## Modelo de amenazas (control C3)
 

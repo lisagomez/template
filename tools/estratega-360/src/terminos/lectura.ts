@@ -3,6 +3,7 @@
  * recibe ÷ lo que aporta, normalizado contra el grupo que arriesga o contra 1.0 para quien no arriesga capital);
  * y cobertura de su plan de vida. Más los indicadores del plan: deuda puente, mes de equilibrio, TIR de socios.
  */
+import { entradaDe } from '../caso.js'
 import type { Simulacion } from '../motor/tipos.js'
 import { anioDe, ord, r2, tir } from '../motor/util.js'
 
@@ -49,8 +50,10 @@ export function lecturaPartes(sim: Simulacion): { partes: LecturaParte[]; ratioG
     const term = sim.terminal.porParticipante[p.id] || 0
     vpRecibe += term * df(S.fin)
     let vpTiempo = 0
-    // el tiempo cuenta solo mientras la parte participa: desde su entrada y hasta el mes anterior a su salida
-    const iDesde = Math.max(t0, p.desde ? ord(p.desde) : t0), iHasta = Math.min(idxFin, p.hasta ? ord(p.hasta) - 1 : idxFin)
+    // el tiempo cuenta solo mientras la parte participa: desde su entrada (si no la dice, la apertura de su libro) y
+    // hasta el mes anterior a su salida
+    const entrada = entradaDe(S, p)
+    const iDesde = Math.max(t0, entrada ? ord(entrada) : t0), iHasta = Math.min(idxFin, p.hasta ? ord(p.hasta) - 1 : idxFin)
     for (let i = iDesde; i <= iHasta; i++) vpTiempo += p.tarifa * (p.horasMes / 180) / Math.pow(1 + tasaMes, i - t0)
     const vpAporta = (p.efectivo || 0) + (p.ip || 0) + (p.red || 0) + vpTiempo
     const mensual = (a: number) => { const y = porAnio[a]; if (!y) return 0; return (y.fijo + y.comision + y.revshare + y.honorario + y.fee + y.bono + y.dividendo + y.sueldo - y.isrDividendo) / 12 }
