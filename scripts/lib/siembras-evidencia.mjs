@@ -3,7 +3,14 @@
  * Las corre el gate en cada pasada (como `pruebaFirmas` en verify:gobernanza): una regla que deja de cazar su caso se
  * pone roja sola. [nombre, muta(entradas) → entradas, esperaRojo]
  */
-const clona = (e) => ({ ...e, manifiesto: structuredClone(e.manifiesto), rastreados: new Map(e.rastreados), enDisco: new Map(e.enDisco), markdown: [...e.markdown], ignorados: new Set(e.ignorados) });
+const clona = (e) => ({ ...e, manifiesto: structuredClone(e.manifiesto), rastreados: new Map(e.rastreados), enDisco: new Map(e.enDisco), markdown: [...e.markdown], ignorados: new Set(e.ignorados), versionados: [...(e.versionados ?? [])] });
+const NUEVA = 'docs/goals/siembra-capturas/entro-por-un-merge.png';
+const versionaNueva = (decidida) => (e) => {
+  const c = clona(e);
+  c.versionados.push(NUEVA);
+  if (decidida) { c.manifiesto.en_arbol.push({ ruta: NUEVA, sha256: CERO, bytes: 1, motivo: 'siembra: se queda a propósito' }); c.rastreados.set(NUEVA, CERO); }
+  return c;
+};
 const primera = (e) => e.manifiesto.archivos[0];
 const CERO = `sha256:${'0'.repeat(64)}`;
 const conMd = (texto) => (e) => { const c = clona(e); c.markdown.push({ ruta: 'docs/goals/siembra.md', texto }); return c; };
@@ -18,6 +25,8 @@ export const SIEMBRAS_EVIDENCIA = [
   ['almacén con un URL de otro proveedor', (e) => { const c = clona(e); c.manifiesto.almacen.url = 'https://almacen.example.com/evidencia'; return c; }, true],
   ['almacén que no es un release (Supabase Storage)', (e) => { const c = clona(e); c.manifiesto.almacen.tipo = 'supabase-storage'; return c; }, true],
   ['entrada fuera de las carpetas de evidencia', (e) => { const c = clona(e); c.manifiesto.archivos.push({ ...primera(e), ruta: 'public/otra.png' }); return c; }, true],
+  ['evidencia versionada que el manifiesto no nombra (entró por un merge)', versionaNueva(false), true],
+  ['control: evidencia versionada y declarada en_arbol con motivo', versionaNueva(true), false],
   ['binario en el árbol a propósito sin motivo', (e) => { const c = clona(e); c.manifiesto.en_arbol = [{ ruta: 'public/x.png', sha256: CERO, bytes: 1 }]; return c; }, true],
   ['Markdown con una imagen rota', conMd('Mira ![la pantalla](capturas/no-existe.png).'), true],
   ['Markdown con <img> roto', conMd('<img src="otra/no-existe.webp" alt="x">'), true],

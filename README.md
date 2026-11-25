@@ -276,7 +276,7 @@ npm run inventario:valida-erp  # carga el export en un Postgres desechable con e
 npm run verifica:marca-blanca  # todo archivo de erp/ clasificado (erp/entrega.json); ni defendibles ni huellas de la casa en lo que se entrega
 npm run verifica:productos  # cada manifiesto de productos/ contra el indice y el inventario (dueno, composicion, terceros, lo que no se negocia, lo que falta y lo que no cupo); siembra 26 defectos
 npm run verifica:enchufes   # el contrato de modulo de la capa comun (tools/capa): todo activo con pantalla con su enchufe.json, cada ruta con un solo dueno, lo irreversible por el freno y el registro de la app al dia; siembra 10 defectos
-npm run verifica:evidencia  # la evidencia de goals fuera del arbol: evidencia.manifest.json bien formado, solo un release del MISMO repo, sha256 de lo versionado y lo restaurado, ninguna imagen rota; siembra 14 defectos
+npm run verifica:evidencia  # la evidencia de goals fuera del arbol: evidencia.manifest.json bien formado, solo un release del MISMO repo, sha256 de lo versionado y lo restaurado, ninguna evidencia versionada sin manifestar, ninguna imagen rota; siembra 16 casos
 npm run revisa:binarios     # el freno del pack: rojo si la rama mete un binario de mas de 300 KiB o mas de 1 MiB (cuenta tambien las versiones intermedias), salvo lo exento por el manifiesto; siembra 7 casos
 npm run evidencia -- trae   # restaura la evidencia de goals que vive en el release (o, sin el, en la historia) y verifica cada sha256
 npm run erp:prueba   # instala el ERP 2 veces en un Postgres 17 desechable, pruebas de cierre (a)-(j) y esquema ≡ produccion (Docker)

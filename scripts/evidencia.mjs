@@ -7,7 +7,8 @@
  *   permite <ruta> <motivo>  un binario grande que se queda en el árbol a propósito (exención del freno)
  *   prepara <dir>          deja cada asset en <dir>/<sha256>.<ext> y escribe el script de subida para el laboratorio
  *   saca                   saca del índice la evidencia del manifiesto (sigue en disco, en la historia y en el release)
- *   trae [--fuente release|git|<dir>]   restaura lo que falte y verifica cada sha256 (por defecto: release y luego git)
+ *   trae [--fuente release|git|<dir>]   restaura lo que falte y verifica cada sha256 (por defecto: release y luego
+ *                          git; con --fuente, SOLO esa fuente: `--fuente release` es la prueba del almacén)
  *   verifica               el gate `verifica:evidencia`: forma, perímetro, hashes, imágenes rotas y sus siembras
  *
  * La subida al release no la hace este script: la hace el laboratorio con el script que escribe `prepara` (el
@@ -124,8 +125,11 @@ function trae(fuente) {
   if (errores.length) throw new Error(`manifiesto inválido: ${errores[0]}`);
   const idx = indice();
   let directorio = null;
-  if (!fuente || fuente === 'release') directorio = bajaRelease(m.almacen);
-  const fuentes = fuente === 'git' ? ['git'] : fuente && fuente !== 'release' ? [resolve(fuente)] : [directorio, 'git'].filter(Boolean);
+  if (!fuente || fuente === 'release') directorio = bajaRelease(m.almacen, !fuente);
+  // `--fuente release` es la prueba del almacén: sin respaldo en la historia, o un clon completo daría 355/355 aunque
+  // el release no se hubiera bajado. El respaldo en git es solo del uso por defecto.
+  if (fuente === 'release' && !directorio) throw new Error(`el release ${m.almacen.tag} no se pudo bajar, y con --fuente release no se usa la historia`);
+  const fuentes = fuente === 'git' ? ['git'] : fuente === 'release' ? [directorio] : fuente ? [resolve(fuente)] : [directorio, 'git'].filter(Boolean);
   const cuenta = { ya: 0, traidas: 0, fallan: [] };
   for (const x of m.archivos.filter((e) => !idx.has(e.ruta))) {
     const local = bytesDe(x, 'disco');
@@ -142,11 +146,11 @@ function trae(fuente) {
   if (cuenta.fallan.length) process.exit(1);
 }
 
-function bajaRelease({ repo, tag }) {
+function bajaRelease({ repo, tag }, conRespaldo) {
   const dir = join(raiz, 'node_modules/.cache/evidencia', tag);
   mkdirSync(dir, { recursive: true });
   const r = spawnSync('gh', ['release', 'download', tag, '--repo', repo, '--dir', dir, '--skip-existing'], { encoding: 'utf8' });
-  if (r.status !== 0) console.log(gris(`  · el release ${tag} no se pudo bajar (${(r.stderr || '').trim().split('\n')[0] || 'sin gh'}): se sigue con git`));
+  if (r.status !== 0) console.log(gris(`  · el release ${tag} no se pudo bajar (${(r.stderr || '').trim().split('\n')[0] || 'sin gh'})${conRespaldo ? ': se sigue con git' : ''}`));
   return r.status === 0 ? dir : null;
 }
 
@@ -172,7 +176,8 @@ function entradasDeRevision(m) {
   const fueraDelArbol = m.archivos.filter((x) => !idx.has(x.ruta)).map((x) => x.ruta);
   const r = spawnSync('git', ['check-ignore', '--no-index', '--stdin'], { cwd: raiz, input: fueraDelArbol.join('\n'), encoding: 'utf8' });
   const ignorados = new Set((r.stdout ?? '').split('\n').filter(Boolean));
-  return { manifiesto: m, repoOrigen: repoOrigen(), rastreados, enDisco, markdown, existe: (x) => idx.has(x), ignorados };
+  const versionados = [...idx.keys()].filter(esEvidencia);
+  return { manifiesto: m, repoOrigen: repoOrigen(), rastreados, enDisco, markdown, existe: (x) => idx.has(x), ignorados, versionados };
 }
 
 function verifica() {
