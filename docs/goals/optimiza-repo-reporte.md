@@ -241,8 +241,12 @@ entradas propuestas viven fuera, con «Aprobado por» vacío y la casilla de apr
 2. **El selector es prudente por construcción** y solo se probó en sombra simulada. Encontró una dependencia real que
    el grafo no veía (`../../trio/dist/…`, no versionado) y que solo se seleccionaba por casualidad: hay más rutas así.
    Por eso va en sombra, y por eso el paso a `selectivo` es un CDC aparte.
-3. **El workflow no se ha corrido en GitHub** (ámbar): el primer PR de la rama `ci` es su estreno. Si la protección de
-   rama exige el check `validate`, hay que apuntarla a `veredicto`.
+3. **El workflow no se ha corrido en GitHub** (ámbar). El PR de `ci` (#364) no lo estrena: va contra
+   `optimiza/binarios` y `pull_request` solo mira los PR contra `main`. Se lanza a mano con `workflow_dispatch` sobre
+   `optimiza/ci`, que corre todo (§9). Y desde el 24/11, hacia las 11:00 UTC, Actions no arranca ningún job en este
+   repo: «recent account payments have failed» (Billing & plans). Hasta que el laboratorio lo arregle no hay CI para
+   este PR ni para ningún otro, y la señal es el `validate` local. Si la protección de rama exige el check
+   `validate`, hay que apuntarla a `veredicto`.
 4. **+29 % de minutos de runner** a cambio de −67 % de espera. Si el plan de GitHub cobra los minutos, la palanca
    siguiente es partir `resto` y no repetir `prepara-gate` en cada shard.
 5. **La evidencia registrada y aún no subida** solo existe en el disco de quien la tomó (`registra` lo avisa).
@@ -269,20 +273,32 @@ entradas propuestas viven fuera, con «Aprobado por» vacío y la casilla de apr
     fusionar `binarios`: el gate lo pone en rojo en el PR y se arregla con `manifiesta`, `saca`, `prepara` y subir.
     Quedan escritores de PNG fuera de las carpetas de evidencia (`scripts/banco/genera-ejemplos.mjs`, de
     `public/`). No son de esta rama y el freno los ve.
+12. **Resuelto: una vista generada que git mezcló sola.** Con los PR ya abiertos, `main` avanzó otra vez a
+    `f25dff46` (10 commits) y el #361 quedó en conflicto (`inventario/INVENTARIO.md`): un PR con conflicto no lanza
+    `pull_request`. Ese conflicto se resolvió regenerando la vista. Lo traicionero vino en las ramas de abajo: en
+    `binarios`, `ci`, `capturas` y `contexto` git mezcló solo la línea del total y dejó un número viejo (365 donde la
+    vista da 367). `verifica:inventario` la compara y se habría puesto rojo. Arreglado regenerándola en cada merge
+    (`c8af852e` y los merges que siguen). Lección: un generado del registro `generados` no se mezcla, se regenera con
+    su `genera` tras cada merge, aunque git no avise.
 
 ## 9. Pasos del laboratorio
 
 En este orden (cada uno es un `!` corto; el script está en el home):
 
 1. Leer y firmar las tres propuestas de CDC (§7).
-2. `! bash ~/optimiza-repo-pasos.sh push` — hecho el 2026-11-24; repetirlo tras la ronda con `main` al día (§10).
+2. `! bash ~/optimiza-repo-pasos.sh push` — hecho el 2026-11-24 y el 2026-11-25; repetirlo tras cada ronda con
+   `main` al día (§10, §11).
 3. `! bash ~/optimiza-repo-pasos.sh sube` — hecho dos veces el 2026-11-24: 332 assets y, con `main` al día, 335
    (+ `SHA256SUMS`).
 4. `! bash ~/optimiza-repo-pasos.sh verifica` — clon limpio de GitHub + `trae --fuente release` (ya sin respaldo en
-   git). Lo corrí sobre `09f014de` en local: 358/358. Tras el push lo puedes repetir contra GitHub.
-5. `! bash ~/optimiza-repo-pasos.sh prs` — los seis PR apilados.
-6. Capa B del CDC de contexto en una sesión fría (`regresion -- --trampa`), en otra sesión.
-7. Fusionar en el orden de §7; al fusionar cada CDC, pegar su entrada firmada en la bitácora y borrar la propuesta.
+   git). Lo corrió el laboratorio contra GitHub el 2026-11-25, sobre `09f014de`: 358/358 desde el release (la
+   carpeta que bajó, sin «→ git»), 16 siembras, y el clon temporal borrado.
+5. `! bash ~/optimiza-repo-pasos.sh prs` — hecho el 2026-11-25: #361 a #366.
+   `! bash ~/optimiza-repo-pasos.sh cuerpos` pone al día sus cuerpos tras cada ronda (puntas y `validate`).
+6. Arreglar el pago de Actions (§8.3) y luego `! bash ~/optimiza-repo-pasos.sh ci`: el `workflow_dispatch` sobre
+   `optimiza/ci`, la primera corrida del workflow nuevo. En verde, `ci-paralelo` pasa a morado.
+7. Capa B del CDC de contexto en una sesión fría (`regresion -- --trampa`), en otra sesión.
+8. Fusionar en el orden de §7; al fusionar cada CDC, pegar su entrada firmada en la bitácora y borrar la propuesta.
 
 ## 10. Ronda con `main` al día (2026-11-24, `96b92905`)
 
@@ -297,7 +313,14 @@ escritor de escenarios en WebP). `validate` tras el commit, rama por rama:
 | `optimiza/binarios` | `09f014de` | exit 0 · 41 pasaron (los 39 + `revisa:binarios` y `verifica:evidencia`), 12 inactivos, 0 rojos |
 | `optimiza/ci` | `5bcc4977` | exit 0 · 41 pasaron, 12 inactivos declarados, 0 rojos |
 | `optimiza/capturas` | `55078cfe` | exit 0 · 41 pasaron, 12 inactivos declarados, 0 rojos |
-| `optimiza/contexto` | este commit | corre tras el commit (no puede ir dentro de él); su resultado va en el cuerpo del PR |
+| `optimiza/contexto` | `458cc281` | exit 0 · 41 pasaron, 12 inactivos declarados, 0 rojos |
 
 Los 12 inactivos son los mismos de `main` y cada uno lleva su `motivo` y su `falta`; ninguno se cuenta como pasado.
 
+## 11. Segunda ronda con `main` al día (2026-11-25, `f25dff46`)
+
+`main` avanzó 10 commits con los PR ya abiertos (`estratega-360` y `plataforma`). No trajo binarios ni tocó los
+escritores de capturas ni `.gitignore`. Merges hacia adelante en el mismo orden. Choca solo `inventario/INVENTARIO.md`,
+y en todas las ramas la vista sale regenerada (§8.12). Además: `c5a9c1cb` en `ci` corrige en su CDC cómo se estrena el
+workflow (§8.3). El `validate` tras el commit de cada punta va en el cuerpo de su PR (`cuerpos`) y en el commit que
+cierre `ci-paralelo`: no puede ir dentro del commit que valida.

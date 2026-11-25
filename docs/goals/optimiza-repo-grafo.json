@@ -55,7 +55,7 @@
       "id": "ci-paralelo",
       "label": "Fases 3a + 3c + 3d: workflow proyectado desde scripts/lib/ci.mjs con blob:none, matriz LPT de 4, corrida nocturna completa y modo sombra",
       "estado": "ambar",
-      "evidencia": "workflow plan → resto ∥ tools×4 → veredicto, MODO sombra: 32,6 → 10,8 min simulados; shards = serie en local. Ámbar hasta su primera corrida en GitHub (el PR de optimiza/ci)"
+      "evidencia": "workflow plan → resto ∥ tools×4 → veredicto, MODO sombra: 32,6 → 10,8 min simulados; shards = serie en local. Ámbar hasta su primera corrida en GitHub: workflow_dispatch sobre optimiza/ci (el PR va contra optimiza/binarios y pull_request solo mira main), con Actions parado desde el 24/11 por el pago de la cuenta"
     },
     {
       "id": "contexto-fijo",
