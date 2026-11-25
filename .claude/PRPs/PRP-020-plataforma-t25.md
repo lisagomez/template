@@ -57,7 +57,8 @@ y sin menores abiertos» en la sexta pasada, `validate` en verde). Este PRP aña
   2026-11-24), y `verifica:specs` en verde (fase 8).
 - [x] N21 (riesgo 16) y el subpath `./superficies` cerrados, cada uno con una prueba que cae al quitar su arreglo (fase 9,
   0.4.5).
-- [ ] Riesgo 4 (tareas A2A en memoria) cerrado con código o aceptado con firma en `REGISTRO-RIESGO.md` (fase 10).
+- [x] Riesgo 4 (tareas A2A en memoria) cerrado con código o aceptado con firma en `REGISTRO-RIESGO.md` (fase 10):
+  aceptado y firmado el 2026-11-25.
 - [x] Un release del laboratorio posterior al 1.8.0 con el Oráculo de contrato corregido, aplicado en los tenants
   sintéticos tras su preflight y la aprobación de su admin (fase 11; TAR-25, riesgo 17): el 2.0.0, el 2026-11-25.
 - [ ] `npm run validate` completo en verde tras cada commit con código, también en el CI (`gh pr checks`).
@@ -316,9 +317,9 @@ resultado. `pruebas/a2a.ts` lo prueba (contraprueba: «el runtime recibió el pa
 ahora el caso D, comprobaciones que la ponen en rojo y las huérfanas cruzadas con el grafo (2 de 4). Lo que la medida
 no puede ver: una caída del **proceso** a media aplicación. El revisor la sondeó: el paso corre en el runtime sin quedar
 en el grafo, y la siguiente aplicación exige otra aprobación, así que el paso puede correr dos veces con dos aprobaciones.
-**Decidido por el laboratorio el 2026-11-24: (b), aceptar.** La entrada está redactada, **sin firma**, en
-`docs/goals/plataforma-t25-propuestas/riesgo-4-tareas-a2a.md`; se pega en `REGISTRO-RIESGO.md` cuando se firme. Su
-vigencia acaba en la fase 13 o la 15: persistir las tareas pasa a ser condición de las dos.
+**Decidido por el laboratorio el 2026-11-24: (b), aceptar. Firmado el 2026-11-25** en `REGISTRO-RIESGO.md` («Plataforma
+t25 · A2A — las tareas viven en memoria»), con el texto corregido tras el revisor fresco. Su vigencia acaba en la fase
+13 o la 15: persistir las tareas pasa a ser condición de las dos.
 
 ### Fase 11: Próximo release del laboratorio con el Oráculo 1.6.1
 **Objetivo**: el último release del registro del laboratorio es el 1.8.0 (medido el 2026-11-24), que llevaba la

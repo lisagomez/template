@@ -40,7 +40,7 @@ El laboratorio vive en `~/.t25-lab` y la llave en `~/.config/t25-plataforma/`, l
   firmas, nada sale de loopback.
 - **Riesgo 4 (tareas A2A en memoria)**: medido el 24/11; la aprobación de una tarea perdida queda huérfana. El revisor
   fresco cazó que dos peticiones a la vez aplicaban dos veces: arreglado en 0.5.1. El laboratorio eligió aceptarlo hasta la fase 13 o la 15 del PRP-020, y persistir es condición de las
-  dos. Falta su firma: la entrada está en `docs/goals/plataforma-t25-propuestas/riesgo-4-tareas-a2a.md`.
+  dos. Firmado el 25/11 en `REGISTRO-RIESGO.md`.
 - **N21 y el subpath `./superficies`**: cerrados en 0.4.5 (24/11, fase 9 del PRP-020). `pruebas/paquete.ts` importa
   cada subpath por el nombre del paquete: así un `exports` que apunta a un archivo inexistente ya no pasa en silencio.
 - **Release 2.0.0** (25/11): Oráculo 2.0.0 y plataforma 0.5.0, aplicado en t-golfo, t-centro y t-norte. El 1.9.0
