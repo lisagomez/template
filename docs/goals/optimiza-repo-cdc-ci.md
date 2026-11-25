@@ -61,7 +61,9 @@ el comando, la versión de Node o al desaparecer un archivo. `verifica:gates --p
 - **Nombres de los checks:** el check `validate` desaparece; ahora son `plan`, `resto`, `tools (1..4)` y
   `veredicto`. Si una regla de protección de rama exige `validate`, se apunta a `veredicto`.
 - **Lo que solo se prueba en GitHub:** el workflow (ámbar hasta su primera corrida). En local se probó el plan, el
-  reparto, los shards contra la serie y el runner con sus poblaciones.
+  reparto, los shards contra la serie y el runner con sus poblaciones. El PR de esta rama no lo estrena: va contra
+  `optimiza/binarios` y `pull_request` solo mira los PR contra `main`. La primera corrida se lanza a mano,
+  `workflow_dispatch` sobre `optimiza/ci` (corre todo, sin selector), o llega cuando la pila baje a `main`.
 
 ## Entrada propuesta para la bitácora
 
@@ -76,6 +78,6 @@ el comando, la versión de Node o al desaparecer un archivo. `verifica:gates --p
   sombra (−20 % solo, en serie).
 - **Gate aplicado** (la casilla vacía es del laboratorio): diff revisado ☑ · `npm run verifica:gates` con
   `--prueba` 9/9 ☑ · siembras del selector y del sello ☑ · regresión capa A ☑ · `taskset -c 0-3 npm run validate`
-  tras el commit ☑ · shards contra la serie en el mismo commit ☑ · primera corrida en GitHub: la del PR · capa B: no
+  tras el commit ☑ · shards contra la serie en el mismo commit ☑ · primera corrida en GitHub (`workflow_dispatch` sobre `optimiza/ci`) ☐ · capa B: no
   aplica, no cambia la conducta del agente · aprobación humana ☐
 - **Aprobado por**:
