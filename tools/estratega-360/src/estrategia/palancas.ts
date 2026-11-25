@@ -18,7 +18,11 @@ export interface Palanca {
 type Base = Omit<Palanca, 'tipo' | 'min' | 'max' | 'rango'>
 type Con = (tipo: TipoPalanca, p: Base) => Palanca
 
-export interface Evaluacion { ajustes: Ajustes; eq: Record<string, number>; enBanda: number; fuera: string[]; score: number; maxDeuda: number }
+export interface Evaluacion {
+  ajustes: Ajustes; eq: Record<string, number>; enBanda: number; fuera: string[]; score: number; maxDeuda: number
+  /** en varios escenarios: la distancia a la banda de cada parte, esperada (con pesos) o la peor (sin pesos) */
+  d?: Record<string, number>
+}
 
 const pctDe = (v: number) => `${(v * 100).toFixed(v < 0.1 ? 1 : 0)} %`
 export const formatea = (p: Pick<Palanca, 'formato'>, v: number): string => (p.formato === 'pct' ? pctDe(v) : p.formato === 'factor' ? v.toFixed(2) : Math.round(v).toLocaleString('es-MX'))
@@ -95,8 +99,8 @@ export function valorDe(p: Palanca, aj: Ajustes): number {
   return typeof v === 'number' ? v : p.actual
 }
 
-export function evalua(c: Caso, aj: Ajustes, deudaBase: number | null): Evaluacion {
-  const sim = simula(c, { ajustes: aj })
+export function evalua(c: Caso, aj: Ajustes, deudaBase: number | null, escenario?: string): Evaluacion {
+  const sim = simula(c, escenario === undefined ? { ajustes: aj } : { ajustes: aj, escenario })
   const L = lecturaPartes(sim)
   const { min, max } = c.politica.banda
   const eq: Record<string, number> = {}
@@ -117,11 +121,16 @@ export function evalua(c: Caso, aj: Ajustes, deudaBase: number | null): Evaluaci
 const rejilla = (p: Palanca, n = 7) => Array.from({ length: n }, (_, i) => p.min + (p.max - p.min) * i / (n - 1)).map((v) => (p.formato === 'pesos' ? Math.round(v / 500) * 500 : Math.round(v * 10000) / 10000))
 
 /** Nadie paga la mejora de otro: quien ya estaba fuera de banda no se aleja más, y quien estaba en banda no sale. */
+/** Distancia de una parte a la banda en una evaluación: la agregada si viene de varios escenarios. */
+function distDe(c: Caso, e: Evaluacion, id: string): number {
+  if (e.d) return e.d[id] ?? 0
+  const { min, max } = c.politica.banda, x = e.eq[id] ?? 0
+  return x < min ? min - x : x > max ? x - max : 0
+}
+
 function nadieEmpeora(c: Caso, antes: Evaluacion, despues: Evaluacion): boolean {
-  const { min, max } = c.politica.banda
-  const dist = (x: number) => (x < min ? min - x : x > max ? x - max : 0)
   return Object.keys(antes.eq).every((id) => {
-    const a = dist(antes.eq[id]!), d = dist(despues.eq[id] ?? 0)
+    const a = distDe(c, antes, id), d = distDe(c, despues, id)
     return a > 0 ? d <= a + 0.01 : d === 0
   })
 }
@@ -130,23 +139,25 @@ export interface Paso { palanca: Palanca; de: number; a: number; antes: Evaluaci
 
 /** Quién queda peor con un movimiento (las partes que ya estaban fuera y se alejan, o las que salen de banda). */
 function empeoran(c: Caso, antes: Evaluacion, despues: Evaluacion): string[] {
-  const { min, max } = c.politica.banda
-  const dist = (x: number) => (x < min ? min - x : x > max ? x - max : 0)
-  return Object.keys(antes.eq).filter((id) => { const a = dist(antes.eq[id]!), d = dist(despues.eq[id] ?? 0); return a > 0 ? d > a + 0.01 : d > 0 })
+  return Object.keys(antes.eq).filter((id) => { const a = distDe(c, antes, id), d = distDe(c, despues, id); return a > 0 ? d > a + 0.01 : d > 0 })
 }
 
 /** Las palancas propias de una parte: las que solo la tocan a ella (o a su libro). */
 const propiasDe = (palancas: Palanca[], ids: string[]) => palancas.filter((p) => p.afecta.length > 0 && ids.includes(p.afecta[0]!) && p.objeto !== 'red' && p.objeto !== 'multiplicador')
 
 type Candidato = { e: Evaluacion; p: Palanca; v: number; comp?: { p: Palanca; v: number; e: Evaluacion } }
+/** Cómo evalúa la búsqueda una opción y si le queda presupuesto (contado en corridas del motor, no en segundos). */
+interface Ctx { c: Caso; ev: (aj: Ajustes) => Evaluacion; queda: () => boolean }
 
-function mejorSimple(c: Caso, palancas: Palanca[], actual: Evaluacion, usadas: Set<string>, base: number): { mejor: Candidato | null; vetados: Candidato[] } {
+function mejorSimple(x: Ctx, palancas: Palanca[], actual: Evaluacion, usadas: Set<string>): { mejor: Candidato | null; vetados: Candidato[] } {
+  const { c } = x
   let mejor: Candidato | null = null
   const vetados: Candidato[] = []
-  for (const p of palancas.filter((x) => !usadas.has(x.id) && x.afecta.some((id) => actual.fuera.includes(id)))) {
+  for (const p of palancas.filter((y) => !usadas.has(y.id) && y.afecta.some((id) => actual.fuera.includes(id)))) {
     for (const v of rejilla(p)) {
       if (Math.abs(v - valorDe(p, actual.ajustes)) < 1e-9) continue
-      const e = evalua(c, conPalanca(c, actual.ajustes, p, v), base)
+      if (!x.queda()) return { mejor, vetados }
+      const e = x.ev(conPalanca(c, actual.ajustes, p, v))
       if (!nadieEmpeora(c, actual, e)) { if (e.score < actual.score) vetados.push({ e, p, v }); continue }
       if (!mejor || e.score < mejor.e.score - 1e-12) mejor = { e, p, v }
     }
@@ -155,13 +166,15 @@ function mejorSimple(c: Caso, palancas: Palanca[], actual: Evaluacion, usadas: S
 }
 
 /** Mirada a dos pasos: un movimiento vetado se acepta si la palanca propia de quien empeora lo compensa. */
-function mejorCompensado(c: Caso, palancas: Palanca[], actual: Evaluacion, usadas: Set<string>, vetados: Candidato[], base: number): Candidato | null {
+function mejorCompensado(x: Ctx, palancas: Palanca[], actual: Evaluacion, usadas: Set<string>, vetados: Candidato[]): Candidato | null {
+  const { c } = x
   let mejor: Candidato | null = null
   for (const a of vetados.sort((x, y) => x.e.score - y.e.score).slice(0, 3)) {
     const quien = empeoran(c, actual, a.e)
-    for (const b of propiasDe(palancas, quien).filter((x) => !usadas.has(x.id) && x.id !== a.p.id)) {
+    for (const b of propiasDe(palancas, quien).filter((y) => !usadas.has(y.id) && y.id !== a.p.id)) {
       for (const v of rejilla(b)) {
-        const e = evalua(c, conPalanca(c, a.e.ajustes, b, v), base)
+        if (!x.queda()) return mejor
+        const e = x.ev(conPalanca(c, a.e.ajustes, b, v))
         if (!nadieEmpeora(c, actual, e)) continue
         if (!mejor || e.score < mejor.e.score - 1e-12) mejor = { ...a, comp: { p: b, v, e } }
       }
@@ -170,16 +183,56 @@ function mejorCompensado(c: Caso, palancas: Palanca[], actual: Evaluacion, usada
   return mejor
 }
 
-/** Búsqueda: en cada ronda aplica la mejor palanca que no empeore a nadie (o el mejor par compensado); para si nada mejora. */
-export function busca(c: Caso, rangos: CatalogoRangos | null = null, maxRondas = 8): { inicial: Evaluacion; final: Evaluacion; pasos: Paso[] } {
+/** En qué escenarios busca, con qué pesos (null: el peor escenario, minimax) y cuántas corridas del motor puede gastar. */
+export interface OpcionesBusqueda { escenarios?: readonly string[]; pesos?: Record<string, number> | null; presupuesto?: number }
+export interface Busqueda { inicial: Evaluacion; final: Evaluacion; pasos: Paso[]; corridas: number; cortada: boolean }
+
+/** Una opción en varios escenarios: score y distancia por parte esperados (con pesos) o los del peor escenario. */
+function evaluaEscenarios(c: Caso, aj: Ajustes, escenarios: readonly string[], pesos: Record<string, number> | null, deudas: Record<string, number> | null): Evaluacion {
+  const es = escenarios.map((s) => evalua(c, aj, deudas?.[s] ?? null, s))
+  const w = (i: number) => pesos![escenarios[i]!]!
+  const agrega = (xs: number[]) => (pesos ? xs.reduce((a, x, i) => a + w(i) * x, 0) : Math.max(...xs))
+  const { min, max } = c.politica.banda
+  const dist = (x: number) => (x < min ? min - x : x > max ? x - max : 0)
+  const eq: Record<string, number> = {}, d: Record<string, number> = {}
+  for (const id of Object.keys(es[0]!.eq)) {
+    const ds = es.map((e) => dist(e.eq[id] ?? 0))
+    d[id] = agrega(ds)
+    eq[id] = pesos ? es.reduce((a, e, i) => a + w(i) * (e.eq[id] ?? 0), 0) : es[ds.indexOf(Math.max(...ds))]!.eq[id]!
+  }
+  const fuera = Object.keys(d).filter((id) => d[id]! > 0)
+  return { ajustes: aj, eq, d, enBanda: Object.keys(d).length - fuera.length, fuera, score: agrega(es.map((e) => e.score)), maxDeuda: Math.max(...es.map((e) => e.maxDeuda)) }
+}
+
+/**
+ * Búsqueda: en cada ronda aplica la mejor palanca que no empeore a nadie (o el mejor par compensado); para si nada
+ * mejora. Sin `escenarios`, la de siempre, en el base. Con varios, minimiza la pérdida esperada (pesos) o la del peor
+ * escenario (sin pesos), y «nadie empeora» se mide con la distancia agregada. Al agotar el presupuesto se detiene y
+ * lo dice; como se cuenta en corridas, el corte cae en el mismo lugar en cualquier máquina (RNF-10).
+ */
+export function busca(c: Caso, rangos: CatalogoRangos | null = null, maxRondas = 8, o: OpcionesBusqueda = {}): Busqueda {
   const palancas = palancasDe(c, rangos)
-  const inicial = evalua(c, {}, null)
-  let actual = { ...inicial, score: evalua(c, {}, inicial.maxDeuda).score }
+  const varios = o.escenarios !== undefined
+  const escenarios = o.escenarios ?? []
+  const sinPeso = o.pesos ? escenarios.filter((s) => !(typeof o.pesos![s] === 'number' && Number.isFinite(o.pesos![s]))) : []
+  if (sinPeso.length) throw new Error(`faltan los pesos de: ${sinPeso.join(', ')} (un peso que no se dio no se inventa)`)
+  let corridas = 0, cortada = false
+  const porEval = varios ? escenarios.length : 1
+  const queda = () => { const ok = o.presupuesto === undefined || corridas + porEval <= o.presupuesto; if (!ok) cortada = true; return ok }
+  const evalBase = (aj: Ajustes, deudas: Record<string, number> | null, deuda: number | null): Evaluacion => {
+    corridas += porEval
+    return varios ? evaluaEscenarios(c, aj, escenarios, o.pesos ?? null, deudas) : evalua(c, aj, deuda)
+  }
+  const inicial = evalBase({}, null, null)
+  const deudas = varios ? Object.fromEntries(escenarios.map((s) => [s, maxDeudaDe(simula(c, { escenario: s }))])) : null
+  if (varios) corridas += escenarios.length
+  const ctx: Ctx = { c, ev: (aj) => evalBase(aj, deudas, inicial.maxDeuda), queda }
+  let actual = { ...inicial, score: evalBase({}, deudas, inicial.maxDeuda).score }
   const pasos: Paso[] = []
   const usadas = new Set<string>()
-  for (let r = 0; r < maxRondas && actual.fuera.length; r++) {
-    const { mejor, vetados } = mejorSimple(c, palancas, actual, usadas, inicial.maxDeuda)
-    const par = mejorCompensado(c, palancas, actual, usadas, vetados, inicial.maxDeuda)
+  for (let r = 0; r < maxRondas && actual.fuera.length && !cortada; r++) {
+    const { mejor, vetados } = mejorSimple(ctx, palancas, actual, usadas)
+    const par = mejorCompensado(ctx, palancas, actual, usadas, vetados)
     const final = (x: Candidato | null) => x?.comp?.e ?? x?.e
     const elegido = par && (!mejor || final(par)!.score < mejor.e.score - 1e-9) ? par : mejor
     if (!elegido || final(elegido)!.score >= actual.score - 1e-9) break
@@ -191,5 +244,5 @@ export function busca(c: Caso, rangos: CatalogoRangos | null = null, maxRondas =
     }
     actual = final(elegido)!
   }
-  return { inicial, final: actual, pasos }
+  return { inicial, final: actual, pasos, corridas, cortada }
 }

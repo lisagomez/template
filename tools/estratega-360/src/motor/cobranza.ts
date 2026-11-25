@@ -19,14 +19,14 @@ const cola = (curva: readonly number[]): number[] => {
   return s > 0 ? t.map((x) => x / s) : [1]
 }
 
-export const cxcDe = (L: EstadoLibro, c: Caso, t: number): number => {
+/** Un saldo con antigüedad se cobra con la cola de la curva del pagador, sin castigo. */
+const saldoDe = (c: Caso, mesServicio: string, t: number, ic: number, pagador: string): Bucket => ({ mesServicio, t, ic, pagador, saldo: true, curva: cola(curvaDe(c, pagador).curva), castigo: 0 })
+
+export const cxcDe = (L: EstadoLibro, _c: Caso, t: number): number => {
   let total = 0
   for (const b of L.cxcBuckets) {
-    const pg = curvaDe(c, b.pagador)
-    const curva = b.saldo ? cola(pg.curva) : pg.curva
-    const castigo = b.saldo ? 0 : pg.castigoPct
-    const cobrado = curva.slice(0, Math.max(0, t - b.t + 1)).reduce((a, p) => a + p, 0)
-    total += b.ic * (1 - castigo) * (1 - cobrado)
+    const cobrado = b.curva.slice(0, Math.max(0, t - b.t + 1)).reduce((a, p) => a + p, 0)
+    total += b.ic * (1 - b.castigo) * (1 - cobrado)
   }
   return total
 }
@@ -36,8 +36,8 @@ export function siembraSaldo(L: EstadoLibro, c: Caso, libro: string, t0: number,
   const s = c.libros.find((l) => l.id === libro)!.saldosIniciales
   const porPagador = Object.keys(s.cxcPagadores).length ? s.cxcPagadores : null
   const primer = c.lineas.find((l) => c.segmentos.find((g) => g.id === l.segmento)?.libro === libro)?.monetizacion[0]?.pagador
-  if (porPagador) for (const [pg, m] of Object.entries(porPagador)) L.cxcBuckets.push({ mesServicio: mesPrevio, t: t0, ic: m, pagador: pg, saldo: true })
-  else if (s.cxc > 0 && primer) L.cxcBuckets.push({ mesServicio: mesPrevio, t: t0, ic: s.cxc, pagador: primer, saldo: true })
+  if (porPagador) for (const [pg, m] of Object.entries(porPagador)) L.cxcBuckets.push(saldoDe(c, mesPrevio, t0, m, pg))
+  else if (s.cxc > 0 && primer) L.cxcBuckets.push(saldoDe(c, mesPrevio, t0, s.cxc, primer))
   L.cxcSaldo.clear()
 }
 
@@ -48,19 +48,18 @@ export function cobra(M: Mundo, L: EstadoLibro, mes: string, t: number, porCobra
   let castigos = 0
   for (const [pagador, ic] of porCobrar) {
     if (Math.abs(ic) < 1e-12) continue
-    L.cxcBuckets.push({ mesServicio: mes, t, ic, pagador, saldo: false })
-    castigos += ic * curvaDe(c, pagador).castigoPct
+    const pg = curvaDe(c, pagador)
+    L.cxcBuckets.push({ mesServicio: mes, t, ic, pagador, saldo: false, curva: pg.curva, castigo: pg.castigoPct })
+    castigos += ic * pg.castigoPct
   }
   const cobros: CobroMes[] = []
   const vivos: Bucket[] = []
   for (const b of L.cxcBuckets) {
-    const pg = curvaDe(c, b.pagador)
-    const curva = b.saldo ? cola(pg.curva) : pg.curva
     const k = t - b.t
-    const p = curva[k] ?? 0
-    const monto = b.ic * (1 - (b.saldo ? 0 : pg.castigoPct)) * p
+    const p = b.curva[k] ?? 0
+    const monto = b.ic * (1 - b.castigo) * p
     if (monto !== 0) cobros.push({ pagador: b.pagador, mesServicio: b.mesServicio, monto })
-    if (k < curva.length - 1) vivos.push(b)
+    if (k < b.curva.length - 1) vivos.push(b)
   }
   L.cxcBuckets = vivos
   const cobroCaja = cobros.reduce((a, x) => a + x.monto, 0)
@@ -88,6 +87,6 @@ export function cobraRegistrado(M: Mundo, L: EstadoLibro, mes: string, t: number
     if (monto > 0) { cobros.push({ pagador: b.pagador, mesServicio: b.mesServicio, monto }); resto -= monto }
   }
   for (const [pagador, v] of pesos) if (resto > 0 && total > 0) cobros.push({ pagador, mesServicio: mes, monto: resto * v / total })
-  L.cxcBuckets = pesos.map(([pagador, v]) => ({ mesServicio: mes, t: t + 1, ic: total > 0 ? cxcFin * v / total : 0, pagador, saldo: true }))
+  L.cxcBuckets = pesos.map(([pagador, v]) => saldoDe(c, mes, t + 1, total > 0 ? cxcFin * v / total : 0, pagador))
   return { cobros, cobroCaja, cobrosAplicados, castigos, cxc: cxcFin, cxcPrev }
 }
