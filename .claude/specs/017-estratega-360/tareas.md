@@ -32,8 +32,9 @@
   catálogo `laboratorio/rangos.json`, con los giros dental, software y consultoría y cocinas; cada caso declara su giro
   y la estrategia dice qué rangos siguen con el supuesto del motor. La 0.1.1, firmada por el laboratorio el 2026-11-24
   (#353), fija la política de los multiplicadores de la cap table (efectivo de 1 a 4, tiempo fijo en 2), con su fuente;
-  las fuentes del resto están en `docs/goals/estratega-360-rangos-fuentes.md`. Faltan para la 0.2.0: el fee mensual
-  por servicio, los honorarios de especialistas dentales, y las regalías y el rev share.
+  las fuentes del resto están en `docs/goals/estratega-360-rangos-fuentes.md`. La 0.2.0 trae las referencias de
+  TAR-30. Faltan para la siguiente: el fee mensual por servicio, los honorarios de especialistas dentales, y las regalías
+  y el rev share.
 - [ ] **TAR-12 · Sembrar las reglas que faltan** (LISR 140, LISR 94, LFT 117 y 127, LIVA 15 fr. XIV, NIF D-1, NIF B-2, LMV 13, LFPIORPI 25 %, RESICO): las siembra el laboratorio, con su firma.
 
 ## Fase 4 — Capa semántica
@@ -83,9 +84,12 @@
   peor escenario» (0.442 contra 0.462) y sin el choque vuelve a la de hoy. El margen es delgado, y la razón no es que la
   otra aguante mejor la salida del estudio (ahí pierde 0.709 contra 0.639): la salida le quita a la de hoy su ventaja en
   ese escenario. La explicación lo dice así.
-- [ ] **TAR-30 · Referencias de mercado de lo que gana un eslabón en otra parte**, por giro y tipo de eslabón: el
+- [x] **TAR-30 · Referencias de mercado de lo que gana un eslabón en otra parte**, por giro y tipo de eslabón: el
   esquema del catálogo las admite; los números con su fuente, y la firma de la versión nueva, son del laboratorio. El
-  esquema ya las admite (2026-11-24) y solo se usan con el catálogo firmado; faltan los números y la firma.
+  laboratorio decidió el 2026-11-24 que van por hora de aporte, con el capital que todavía no se invierte a la tasa de
+  CETES. El catálogo 0.2.0
+  trae las del giro dental (IMCO y Banxico), y los aliados transversales y verticales quedan sin referencia. Las fuentes
+  están en `docs/goals/estratega-360-referencias-fuentes.md`. La 0.2.0 la firmó el laboratorio el 2026-11-24.
 - [x] **TAR-31 · Vista de escenarios** en la página del laboratorio (opciones, dos pérdidas, peor escenario y marcas),
   probada con Playwright. Hecho: se calcula en el navegador (un worker); `scripts/estratega-360/capturas.mjs --solo-escenarios`.
 - [x] **TAR-32 · Validate completo** en el worktree, después del commit, y PR: #354 (spec, plan y tareas) y #356 (la fase
