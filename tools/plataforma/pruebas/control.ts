@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { comoRol } from '../dist/base/tipos.js'
+import { comoRol, type Base, type Sesion } from '../dist/base/tipos.js'
 import { acceso, emiteCredencial, enruta, registra, revoca, verificaCadena } from '../dist/control/plano.js'
 import { creaLlaves, firmaJwt, verificaJwt, type ClaimsT25 } from '../dist/control/tokens.js'
 import { AUD, controlSembrado, EMISOR } from './_control.ts'
@@ -121,4 +121,30 @@ test('mover un tenant: el destino NUNCA se borra (misma ruta, enlaces, padre enl
   const m = await mueve(viejo, nuevo)
   assert.equal(m.antes, m.despues); assert.equal(await celda(), hacia)
   await base.consulta("update t25.tenants set celda_id = $1 where id = 't-golfo'", [desde])
+})
+
+test('mover un tenant: si la bitácora falla después del update, el plano NO queda movido y la copia se deshace (revisor, N22)', async () => {
+  const { mkdirSync, mkdtempSync, writeFileSync, existsSync, readFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { mueveTenant } = await import('../dist/operacion/operacion.js')
+  const raiz = mkdtempSync(join(tmpdir(), 't25-mover-n22-'))
+  const viejo = join(raiz, 'pool-2', 't-norte'); mkdirSync(viejo, { recursive: true }); writeFileSync(join(viejo, 'dato.txt'), 'de t-norte')
+  const nuevo = join(raiz, 'pool-1', 't-norte')
+  const celda = async () => (await base.consulta<{ celda_id: string }>("select celda_id from t25.tenants where id = 't-norte'"))[0]!.celda_id
+  const filas = async () => Number((await base.consulta<{ n: string }>("select count(*) n from t25.bitacora where tenant_id = 't-norte' and accion = 'operacion:mover_celda'"))[0]!.n)
+  const desde = await celda(); const hacia = desde === 'pool-2' ? 'pool-1' : 'pool-2'; const antes = await filas()
+  // La falla del revisor: la base cae justo en la escritura de la bitácora, por el camino que sea (fuera o dentro de una
+  // transacción). El `update` ya corrió; lo que se prueba es que no se quede solo.
+  const sinBitacora = (s: Sesion): Sesion => ({ consulta: <T>(q: string, p?: readonly unknown[]) => (/insert into t25\.bitacora/.test(q) ? Promise.reject(new Error('falla inyectada en la bitácora')) : s.consulta<T>(q, p)) })
+  const rota: Base = { ...base, ...sinBitacora(base), transaccion: <T>(fn: (s: Sesion) => Promise<T>) => base.transaccion((s) => fn(sinBitacora(s))) }
+  await assert.rejects(mueveTenant(rota, { tenant: 't-norte', desde, hacia, dirViejo: viejo, dirNuevo: nuevo, quien: 'prueba' }), /falla inyectada/)
+  assert.equal(await celda(), desde, 'el plano quedó con el tenant en la celda nueva y sin rastro en la bitácora')
+  assert.equal(await filas(), antes)
+  assert.equal(existsSync(nuevo), false, 'la copia no se deshizo')
+  assert.equal(readFileSync(join(viejo, 'dato.txt'), 'utf8'), 'de t-norte')
+  // Con la base sana, el mismo traslado sí pasa: la transacción no rompió el camino bueno.
+  await mueveTenant(base, { tenant: 't-norte', desde, hacia, dirViejo: viejo, dirNuevo: nuevo, quien: 'prueba' })
+  assert.equal(await celda(), hacia); assert.equal(await filas(), antes + 1)
+  await base.consulta("update t25.tenants set celda_id = $1 where id = 't-norte'", [desde])
 })

@@ -21,10 +21,17 @@ export function enBanda(c: Caso, ajustes: Ajustes | undefined, escenario: string
   return L.partes.filter((p) => p.equilibrio >= min && p.equilibrio <= max).length
 }
 
+/**
+ * Un solo cambio desde el 2026-11-23, el 2026-11-25: la red dental era 3/6/2. Una parte sin mes de entrada propio entra
+ * ahora cuando abre su libro (`entradaDe`), y el dueño y los especialistas de Norte dejan de contar seis meses de tiempo
+ * antes de que la unidad abra. La búsqueda propone entonces otro sueldo para la directora de Centro (72 mil, no 81 mil) y
+ * el multiplicador de IP en 1 (no en 2.25). Con esa propuesta, los especialistas de Norte quedan arriba de la banda en el
+ * base y dentro en el conservador. Ceiba y el taller no tienen libros que abran después del corte, y no cambian.
+ */
 const TABLA_2026_11_23: Record<string, Record<string, number>> = {
   ceiba: { base: 10, conservador: 9, agresivo: 9 },
   'taller-cocinas': { base: 5, conservador: 3, agresivo: 3 },
-  'red-dental': { base: 3, conservador: 6, agresivo: 2 },
+  'red-dental': { base: 2, conservador: 7, agresivo: 2 },
 }
 
 test('TAR-23: la tabla del 2026-11-23 (partes en banda por escenario con la propuesta de hoy) se reproduce', () => {

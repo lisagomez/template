@@ -139,6 +139,7 @@ export function servidorWeb(o: OpcionesWeb): Server {
         if (ruta === '/admin') contenido = await admin(s)
         html(res, 200, pagina(s, ruta, contenido))
       }, { tipo: 2 })
-    } catch (e) { html(res, 500, `<p>fallo: ${esc(e instanceof Error ? e.message : String(e))}</p>`) }
+    // Texto fijo: el de la excepción no sale (una cookie mal codificada daba «fallo: URI malformed»; revisor, N19).
+    } catch { html(res, 500, '<p>fallo interno</p>') }
   })
 }

@@ -15,9 +15,11 @@ import { aSkills } from '../contrato/generadores.js'
 import { acceso, registra } from '../control/plano.js'
 import { aJwk, verificaJwt, type ClaimsT25, type ParLlaves } from '../control/tokens.js'
 import { CONTRATOS } from '../contratos/index.js'
+import { VERSION_PLATAFORMA } from '../contratos/plataforma.js'
 import type { HerramientaContrato } from '../contrato/tipos.js'
 import type { Permiso } from '../control/permisos.js'
-import { sinObs, type Obs } from '../obs/traza.js'
+import { clasificaError, errorVisible } from '../obs/errores.js'
+import { sinObs, type Obs, type SpanVivo } from '../obs/traza.js'
 import { aplicaSolucion, decide, proponeSolucion, type Pendiente, type ResultadoTarea, type Sala } from './a2a-solucion.js'
 import { aguanta, cuerpo, esObjeto, json } from './http.js'
 import type { DestinoTenant } from './mcp-remoto.js'
@@ -29,7 +31,7 @@ export function tarjeta(recurso: string): AgentCard {
   return {
     name: 't25-plataforma', description: 'La plataforma de Turno 25 para otros agentes: las herramientas del contrato único y tareas largas con aprobación humana. Local: exponerla es gate humano.',
     supportedInterfaces: [{ url: recurso, protocolBinding: 'JSONRPC', tenant: '', protocolVersion: A2A_PROTOCOL_VERSION }],
-    provider: undefined, version: '0.3.0', capabilities: { streaming: false, pushNotifications: false, extensions: [] },
+    provider: undefined, version: VERSION_PLATAFORMA, capabilities: { streaming: false, pushNotifications: false, extensions: [] },
     securitySchemes: { oauth: { scheme: { $case: 'httpAuthSecurityScheme', value: { description: 'Token del IdP con audiencia = este frente (RFC 8707); el tenant sale del token.', scheme: 'Bearer', bearerFormat: 'JWT' } } } },
     securityRequirements: [{ schemes: { oauth: { list: [] } } }], defaultInputModes: ['application/json'], defaultOutputModes: ['application/json'],
     skills: skills.map((s) => ({ ...s })), signatures: [],
@@ -82,42 +84,61 @@ export function servidorA2A(o: OpcionesA2A): Server {
   const obs = o.obs ?? sinObs
   // El token de ESTA petición llega al ejecutor por el contexto asíncrono, nunca por una variable compartida: dos
   // peticiones concurrentes de tenants distintos no pueden cruzarse.
-  const peticion = new AsyncLocalStorage<{ claims: ClaimsT25; permisos: ReadonlySet<Permiso>; traceId: string; cab: Record<string, string> }>()
+  type Peticion = { claims: ClaimsT25; permisos: ReadonlySet<Permiso>; traceId: string; cab: Record<string, string>; span: SpanVivo }
+  const peticion = new AsyncLocalStorage<Peticion>()
   const tareas = new Tareas(() => peticion.getStore()?.claims.tenant ?? null)
+
+  /** Lo que decide la tarea. Puede lanzar (el runtime caído, una respuesta que no es JSON): lo ataja `execute`. */
+  async function resuelve(ctx: Peticion, taskId: string, datos: { skill?: string; datos?: Record<string, unknown> }): Promise<ResultadoTarea> {
+    const c = ctx.claims
+    let r: ResultadoTarea
+    const d = o.destino(c.tenant)
+    const h = herramientaDe(String(datos.skill ?? ''))
+    // El permiso se comprueba AQUÍ: el runtime confía en la superficie (hallazgo del revisor fresco: por A2A un agente
+    // o un auditor llamaban a oraculo_sql, y oraculo_confirmar_freno era alcanzable).
+    const negado = !h || (h.superficies && !h.superficies.includes('a2a')) ? `la skill ${String(datos.skill)} no existe por A2A`
+      : !ctx.permisos.has(h.permiso as Permiso) ? `tu rol no tiene ${h.permiso}`
+        : h.efecto === 'destructiva' && h.nombre !== 'aplicar_solucion' && c.tipo !== 'persona' ? 'una herramienta destructiva no la llama un agente por A2A: pide plataforma.aplicar_solucion y espera a una persona en la sala'
+          : null
+    if (negado) r = { estado: 'rejected', motivo: negado, artefactos: [] }
+    else if (!d) r = { estado: 'failed', motivo: 'el tenant no tiene runtime en su celda', artefactos: [] }
+    else if (datos.skill === 'plataforma.aplicar_solucion') {
+      const previo = pendientes.get(taskId)
+      if (previo && previo.plan.tenant !== c.tenant) r = { estado: 'rejected', motivo: 'tarea o recurso no encontrado', artefactos: [] }
+      else if (previo) r = await aplicaSolucion(o.base, o.sala, previo, d, ctx)
+      else {
+        const p = await proponeSolucion(o.base, o.sala, { tenant: c.tenant, huella: String(datos.datos?.['huella'] ?? ''), tarea: taskId, agente: c.sub })
+        if (p.pendiente) pendientes.set(taskId, p.pendiente)
+        r = p.resultado
+      }
+    } else {
+      const nombre = String(datos.skill ?? '').split('.').slice(1).join('.')
+      const res = (await (await fetch(`${d.url}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-t25-interno': d.secreto, ...ctx.cab }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: nombre, arguments: datos.datos ?? {} } }) })).json()) as { result?: { isError?: boolean; content?: { text: string }[] }; error?: { message: string } }
+      r = res.error || res.result?.isError ? { estado: 'failed', motivo: res.error?.message ?? res.result?.content?.[0]?.text ?? 'error', artefactos: [] } : { estado: 'completed', motivo: 'hecho', artefactos: [{ nombre, datos: { texto: res.result?.content?.[0]?.text ?? '' } }] }
+    }
+    await registra(o.base, c, `a2a:${datos.skill ?? 'desconocida'}`, { tarea: taskId, estado: r.estado })
+    return r
+  }
 
   const ejecutor: AgentExecutor = {
     async execute(rc, bus) {
       const ctx = peticion.getStore()!
-      const c = ctx.claims
-      const parte = rc.userMessage.parts.find((p) => p?.content?.$case === 'data')
-      const datos = (parte?.content?.$case === 'data' ? parte.content.value : {}) as { skill?: string; datos?: Record<string, unknown> }
+      let skill = ''
       let r: ResultadoTarea
-      const d = o.destino(c.tenant)
-      const h = herramientaDe(String(datos.skill ?? ''))
-      // El permiso se comprueba AQUÍ: el runtime confía en la superficie (hallazgo del revisor fresco: por A2A un agente
-      // o un auditor llamaban a oraculo_sql, y oraculo_confirmar_freno era alcanzable).
-      const negado = !h || (h.superficies && !h.superficies.includes('a2a')) ? `la skill ${String(datos.skill)} no existe por A2A`
-        : !ctx.permisos.has(h.permiso as Permiso) ? `tu rol no tiene ${h.permiso}`
-          : h.efecto === 'destructiva' && h.nombre !== 'aplicar_solucion' && c.tipo !== 'persona' ? 'una herramienta destructiva no la llama un agente por A2A: pide plataforma.aplicar_solucion y espera a una persona en la sala'
-            : null
-      if (negado) r = { estado: 'rejected', motivo: negado, artefactos: [] }
-      else if (!d) r = { estado: 'failed', motivo: 'el tenant no tiene runtime en su celda', artefactos: [] }
-      else if (datos.skill === 'plataforma.aplicar_solucion') {
-        const previo = pendientes.get(rc.taskId)
-        if (previo && previo.plan.tenant !== c.tenant) r = { estado: 'rejected', motivo: 'tarea o recurso no encontrado', artefactos: [] }
-        else if (previo) r = await aplicaSolucion(o.base, o.sala, previo, d, ctx)
-        else {
-          const p = await proponeSolucion(o.base, o.sala, { tenant: c.tenant, huella: String(datos.datos?.['huella'] ?? ''), tarea: rc.taskId, agente: c.sub })
-          if (p.pendiente) pendientes.set(rc.taskId, p.pendiente)
-          r = p.resultado
-        }
-      } else {
-        const nombre = String(datos.skill ?? '').split('.').slice(1).join('.')
-        const res = (await (await fetch(`${d.url}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-t25-interno': d.secreto, ...ctx.cab }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: nombre, arguments: datos.datos ?? {} } }) })).json()) as { result?: { isError?: boolean; content?: { text: string }[] }; error?: { message: string } }
-        r = res.error || res.result?.isError ? { estado: 'failed', motivo: res.error?.message ?? res.result?.content?.[0]?.text ?? 'error', artefactos: [] } : { estado: 'completed', motivo: 'hecho', artefactos: [{ nombre, datos: { texto: res.result?.content?.[0]?.text ?? '' } }] }
+      try {
+        const parte = rc.userMessage.parts.find((p) => p?.content?.$case === 'data')
+        const datos = (parte?.content?.$case === 'data' ? parte.content.value : {}) as { skill?: string; datos?: Record<string, unknown> }
+        skill = String(datos.skill ?? '')
+        r = await resuelve(ctx, rc.taskId, datos)
+      } catch (e) {
+        // `execute` no lanza nunca: si lanzara, el SDK escribiría `Agent execution error: <mensaje>` en el ESTADO de la
+        // tarea, que sale al agente (revisor, N19). Sale el error t25 (código y traza); la huella, a la traza.
+        const mensaje = e instanceof Error ? e.message : String(e)
+        const cl = clasificaError(skill, mensaje); const ev = errorVisible(cl.area, cl.n, skill, mensaje, ctx.traceId)
+        ctx.span.error(ev.codigo); ctx.span.atributos({ 't25.error.codigo': ev.codigo, 't25.error.huella': ev.huella })
+        r = { estado: 'failed', motivo: ev.texto, artefactos: [] }
       }
-      await registra(o.base, c, `a2a:${datos.skill ?? 'desconocida'}`, { tarea: rc.taskId, estado: r.estado })
-      bus.publish({ kind: 'task', data: aTask(r, rc.taskId, rc.contextId, c.tenant) })
+      bus.publish({ kind: 'task', data: aTask(r, rc.taskId, rc.contextId, ctx.claims.tenant) })
       bus.finished()
     },
     async cancelTask(taskId, bus) { pendientes.delete(taskId); bus.publish({ kind: 'statusUpdate', data: { taskId, contextId: '', status: { state: TaskState.TASK_STATE_CANCELED, message: undefined, timestamp: new Date().toISOString() }, metadata: undefined } } as never); bus.finished() },
@@ -156,7 +177,7 @@ export function servidorA2A(o: OpcionesA2A): Server {
       for (const [k, val] of Object.entries(req.headers)) if (typeof val === 'string') cabeceras[k] = val
       const ctx = defaultServerCallContextBuilder({ extensions: undefined, user: undefined, headers: cabeceras, requestedVersion: String(req.headers[A2A_VERSION_HEADER.toLowerCase()] ?? '') || undefined })
       try {
-        const r = await peticion.run({ claims: c, permisos: a.permisos, traceId: s.traceId, cab }, () => transporte.handle(p as never, ctx))
+        const r = await peticion.run({ claims: c, permisos: a.permisos, traceId: s.traceId, cab, span: s }, () => transporte.handle(p as never, ctx))
         // El SDK devuelve un fallo interno DENTRO del resultado, con el texto de la excepción: no sale (revisor, N16).
         const e = (r as { error?: { code?: number } }).error
         json(res, 200, e?.code === -32603 ? rpc(p['id'], { code: -32603, message: 'fallo interno' }).cuerpo : r, { 'content-type': A2A_CONTENT_TYPE })

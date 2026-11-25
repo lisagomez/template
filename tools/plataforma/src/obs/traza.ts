@@ -10,6 +10,7 @@
  */
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomBytes } from 'node:crypto'
+import { VERSION_PLATAFORMA } from '../contratos/plataforma.js'
 
 export const SEMCONV = '1.37.0'
 export const SCHEMA_URL = `https://opentelemetry.io/schemas/${SEMCONV}`
@@ -44,7 +45,7 @@ export function trazador(o: OpcionesTrazador): Obs & { descartados(): number; va
     if (!o.colector || !lote.length) { lote = []; return }
     const spans = lote; lote = []
     const recurso = { 'service.name': o.servicio, 'telemetry.semconv.version': SEMCONV, ...o.recurso }
-    const cuerpo = { resourceSpans: [{ resource: { attributes: Object.entries(recurso).map(([key, v]) => ({ key, value: valor(v) })) }, scopeSpans: [{ scope: { name: 't25.plataforma', version: '0.2.0' }, schemaUrl: SCHEMA_URL, spans }] }] }
+    const cuerpo = { resourceSpans: [{ resource: { attributes: Object.entries(recurso).map(([key, v]) => ({ key, value: valor(v) })) }, scopeSpans: [{ scope: { name: 't25.plataforma', version: VERSION_PLATAFORMA }, schemaUrl: SCHEMA_URL, spans }] }] }
     await fetch(`${o.colector}/v1/traces`, { method: 'POST', headers: { 'content-type': 'application/json', ...(o.secreto ? { 'x-t25-colector': o.secreto } : {}) }, body: JSON.stringify(cuerpo) }).catch(() => { /* la traza nunca tumba la petición */ })
   }
   const reloj = setInterval(() => void vacia(), o.loteMs ?? 500)

@@ -1,7 +1,9 @@
 # Estratega 360 — fuentes para los rangos de las palancas (TAR-11, paso 2)
 
 > **Estado: borrador para el laboratorio, 2026-11-21.** De aquí, solo los multiplicadores están en
-> `laboratorio/rangos.json` (versión 0.1.1, firmada por el laboratorio el 2026-11-24); lo demás sigue fuera. Esta tabla junta
+> `laboratorio/rangos.json` (desde la 0.1.1, firmada por el laboratorio el 2026-11-24); lo demás sigue fuera. Las
+> referencias de lo que gana un eslabón en otra parte (TAR-30, 0.2.0) tienen su propio documento:
+> `estratega-360-referencias-fuentes.md`. Esta tabla junta
 > lo que dicen las fuentes públicas para cada palanca, para que el laboratorio fije cada rango (mínimo, máximo,
 > fuente, fecha) y firme la versión. Las cifras son de las fuentes; donde no hay fuente, se dice. Ningún rango de
 > aquí lo propone el modelo.
