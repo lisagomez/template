@@ -46,6 +46,14 @@ const rangoCatalogoEsquema = z.strictObject({
 }).refine(ordenado, 'el mínimo pasa del máximo')
 const rangosPorTipo = z.partialRecord(tipoPalancaEsquema, rangoCatalogoEsquema)
 
+/** Tipos de eslabón de la cadena (las partes que no están en la mesa por defecto). */
+export const tipoEslabonEsquema = z.enum(['aliado_vertical', 'aliado_transversal', 'especialista', 'franquiciatario'])
+/**
+ * Referencia de mercado de lo que gana un eslabón en otra parte por el mismo aporte, al mes (spec 017, RF-61). Solo se
+ * usa si el catálogo está firmado, y la estrategia la dice como referencia, no como dato del eslabón.
+ */
+const referenciaEsquema = z.strictObject({ mensual: z.number().nonnegative(), fuente: z.string().min(1).max(400), fecha })
+
 export const catalogoRangosEsquema = z.strictObject({
   catalogo: z.literal(1),
   version: z.string().regex(/^\d+\.\d+\.\d+$/, 'versión X.Y.Z'),
@@ -55,9 +63,14 @@ export const catalogoRangosEsquema = z.strictObject({
   /** lo que es política del laboratorio y vale para todos los giros */
   politica: rangosPorTipo,
   /** lo que es mercado, por giro */
-  giros: z.record(giroEsquema, z.strictObject({ nombre: z.string().min(1), rangos: rangosPorTipo })),
+  giros: z.record(giroEsquema, z.strictObject({
+    nombre: z.string().min(1), rangos: rangosPorTipo,
+    referencias: z.partialRecord(tipoEslabonEsquema, referenciaEsquema).default({}),
+  })),
 })
 export type CatalogoRangos = z.infer<typeof catalogoRangosEsquema>
+/** Lo que se escribe en `laboratorio/rangos.json`: lo que tiene valor por defecto puede faltar. */
+export type CatalogoRangosEntrada = z.input<typeof catalogoRangosEsquema>
 
 /** Lo que un caso estrecha: el rango que pacta y por qué. */
 export const rangoCasoEsquema = z.strictObject({ min: z.number(), max: z.number(), motivo: z.string().min(1).max(400) })

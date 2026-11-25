@@ -49,7 +49,9 @@ export function lecturaPartes(sim: Simulacion): { partes: LecturaParte[]; ratioG
     const term = sim.terminal.porParticipante[p.id] || 0
     vpRecibe += term * df(S.fin)
     let vpTiempo = 0
-    for (let i = t0; i <= idxFin; i++) vpTiempo += p.tarifa * (p.horasMes / 180) / Math.pow(1 + tasaMes, i - t0)
+    // el tiempo cuenta solo mientras la parte participa: desde su entrada y hasta el mes anterior a su salida
+    const iDesde = Math.max(t0, p.desde ? ord(p.desde) : t0), iHasta = Math.min(idxFin, p.hasta ? ord(p.hasta) - 1 : idxFin)
+    for (let i = iDesde; i <= iHasta; i++) vpTiempo += p.tarifa * (p.horasMes / 180) / Math.pow(1 + tasaMes, i - t0)
     const vpAporta = (p.efectivo || 0) + (p.ip || 0) + (p.red || 0) + vpTiempo
     const mensual = (a: number) => { const y = porAnio[a]; if (!y) return 0; return (y.fijo + y.comision + y.revshare + y.honorario + y.fee + y.bono + y.dividendo + y.sueldo - y.isrDividendo) / 12 }
     const divAcum = Object.values(porAnio).reduce((s, y) => s + y.dividendo - y.isrDividendo, 0)

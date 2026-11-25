@@ -2,8 +2,10 @@
 /**
  * Recorrido Playwright del lienzo /laboratorio-estratega-360: cada vista a 1360 px en claro y a 390 px en oscuro,
  * con los errores de consola contados, y el tablero con agente: una instrucción entendida y aplicada, y una métrica
- * fuera de catálogo rechazada. Las capturas van a docs/goals/estratega-360-capturas/.
- *   node scripts/estratega-360/capturas.mjs http://localhost:3001
+ * fuera de catálogo rechazada. Y los escenarios del taller (spec 017, TAR-31): sin pesos no recomienda; con los pesos
+ * de TAR-29 recomienda la que aguanta y explica la falla plantada; con un peso a medias dice qué falta. Las capturas van
+ * a docs/goals/estratega-360-capturas/.
+ *   node scripts/estratega-360/capturas.mjs http://localhost:3001 [--solo-escenarios]
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -55,8 +57,54 @@ async function tablero(navegador, errores) {
   return { entendido, rechazo }
 }
 
+/** Espera a que el cálculo en el navegador termine (listo o error) y devuelve el estado. */
+const calculado = async (p) => { await p.waitForSelector('[data-prueba="escenarios-estado"]:not([data-estado="calculando"])', { timeout: 180000 }); return p.getAttribute('[data-prueba="escenarios-estado"]', 'data-estado') }
+/** La vista entera: la página tiene su propio contenedor con scroll, así que se agranda la ventana antes de capturar. */
+const captura = async (p, archivo) => { const v = p.viewportSize(); await p.setViewportSize({ width: v.width, height: 3200 }); await guardaCaptura(await p.locator('[data-prueba="escenarios"]').screenshot(), join(SALIDA, archivo)); await p.setViewportSize(v) }
+const exige = (ok, texto) => { if (!ok) throw new Error(`escenarios: ${texto}`) }
+
+// espera a la carga, no a la red en reposo: el widget de dictado consulta /api/dictado sin parar y la red nunca descansa
+async function escenarios(navegador, errores) {
+  const url = `${BASE}?vista=escenarios&caso=taller-cocinas`
+  const PESOS = 'base:40,conservador:20,agresivo:20,sin-estudio:20'
+  const fuera = {}
+  let { ctx, p } = await pagina(navegador, MODOS[0], errores)
+  await p.goto(url, { waitUntil: 'load', timeout: 180000 })
+  exige(await calculado(p) === 'listo', 'sin pesos no terminó')
+  fuera.sinPesos = { recomendada: await p.getAttribute('[data-prueba="recomendada"]', 'data-opcion'), porque: await p.textContent('[data-prueba="porque"]') }
+  exige(fuera.sinPesos.recomendada === 'ninguna' && /Sin pesos no hay recomendación/.test(fuera.sinPesos.porque), 'sin pesos recomendó algo')
+  await captura(p, 'escenarios-sin-pesos-taller-cocinas-claro-1360.webp')
+  await p.goto(`${url}&pesos=${PESOS}`, { waitUntil: 'load', timeout: 180000 })
+  exige(await calculado(p) === 'listo', 'con pesos no terminó')
+  fuera.conPesos = { recomendada: await p.getAttribute('[data-prueba="recomendada"]', 'data-opcion'), frenteAHoy: await p.textContent('[data-prueba="frente-a-hoy"]'), opciones: await p.locator('[data-prueba^="opcion-"]').count() }
+  exige(fuera.conPesos.recomendada === 'aguanta', `con los pesos de TAR-29 recomendó ${fuera.conPesos.recomendada}`)
+  exige(/En sin-estudio \(Falla plantada/.test(fuera.conPesos.frenteAHoy ?? ''), 'no explicó la falla plantada')
+  exige(fuera.conPesos.opciones >= 2 && fuera.conPesos.opciones <= 3, `${fuera.conPesos.opciones} opciones a la vista`)
+  await captura(p, 'escenarios-con-pesos-taller-cocinas-claro-1360.webp')
+  // un peso a medias: el núcleo no lo adivina
+  for (const e of ['conservador', 'agresivo', 'sin-estudio']) await p.fill(`[data-prueba="peso-${e}"]`, '')
+  await p.click('[data-prueba="calcular"]')
+  exige(await calculado(p) === 'error', 'un peso a medias no dio error')
+  fuera.pesosParciales = await p.textContent('[data-prueba="escenarios-estado"]')
+  exige(/faltan los pesos de: conservador, agresivo, sin-estudio/.test(fuera.pesosParciales ?? ''), 'el error no dice qué peso falta')
+  await ctx.close();
+  ({ ctx, p } = await pagina(navegador, MODOS[1], errores))
+  await p.goto(`${url}&pesos=${PESOS}`, { waitUntil: 'load', timeout: 180000 })
+  exige(await calculado(p) === 'listo', 'en oscuro a 390 no terminó')
+  await captura(p, 'escenarios-con-pesos-taller-cocinas-oscuro-390.webp')
+  await ctx.close()
+  return fuera
+}
+
 const navegador = await chromium.launch()
 const errores = []
+if (process.argv.includes('--solo-escenarios')) {
+  const e = await escenarios(navegador, errores)
+  await navegador.close()
+  writeFileSync(join(SALIDA, 'escenarios-recorrido.json'), JSON.stringify({ base: BASE, escenarios: e, erroresDeConsola: errores }, null, 1) + '\n')
+  console.log(JSON.stringify({ escenarios: e, erroresDeConsola: errores }, null, 1))
+  process.exit(errores.length ? 1 : 0)
+}
 const hechas = []
 for (const modo of MODOS) {
   const { ctx, p } = await pagina(navegador, modo, errores)
@@ -71,8 +119,9 @@ for (const modo of MODOS) {
   await ctx.close()
 }
 const t = await tablero(navegador, errores)
+const esc = await escenarios(navegador, errores)
 await navegador.close()
-const informe = { base: BASE, capturas: hechas, tablero: t, erroresDeConsola: errores }
+const informe = { base: BASE, capturas: hechas, tablero: t, escenarios: esc, erroresDeConsola: errores }
 writeFileSync(join(SALIDA, 'recorrido.json'), JSON.stringify(informe, null, 1) + '\n')
-console.log(JSON.stringify({ capturas: hechas.length + 3, erroresDeConsola: errores.length, desbordes: hechas.filter((h) => h.desbordeHorizontal).map((h) => h.archivo), tablero: t }, null, 1))
+console.log(JSON.stringify({ capturas: hechas.length + 7, erroresDeConsola: errores.length, desbordes: hechas.filter((h) => h.desbordeHorizontal).map((h) => h.archivo), tablero: t }, null, 1))
 process.exit(errores.length ? 1 : 0)

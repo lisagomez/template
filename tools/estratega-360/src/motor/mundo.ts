@@ -7,6 +7,7 @@ import type { Movimiento } from '../metodo/contrato.js'
 import type { CapTable, Evento, FilaFinanzas, FilaLinea, Pago } from './tipos.js'
 import type { Cargo } from './intercompania.js'
 import { capTable, conAjustes } from './terminos.js'
+import { tramosDe, type Tramo } from './choques.js'
 import { ord, prng, r2 } from './util.js'
 
 export type LibroCasoT = LibroCaso
@@ -20,7 +21,8 @@ export interface EstadoLinea {
   cola: Cohorte[]
 }
 
-export interface Bucket { mesServicio: string; t: number; ic: number; pagador: string; saldo: boolean }
+/** Una cohorte por cobrar lleva la curva y el castigo con que nació: un pagador que paga tarde desde un choque no reescribe lo que ya se debía. */
+export interface Bucket { mesServicio: string; t: number; ic: number; pagador: string; saldo: boolean; curva: readonly number[]; castigo: number }
 
 export interface EstadoLibro {
   id: string; principal: boolean; fase: number
@@ -45,6 +47,8 @@ export interface EstadoSegmento { id: string; nombre: string; aliado: string | n
 
 export interface Mundo {
   S0: Caso; S: Caso; esc: { crec: number; churn: number; precio: number; conv: number }
+  /** la proyección partida por los choques del escenario; vacío si no trae choques */
+  tramos: Tramo[]
   aj: { crec: number; churn: number; precio: number; conv: number; cac: number }
   escenario: string; ruido: boolean; rng: () => number; corte: number
   /** reproduce las reglas del motor 0.1.0 donde el método las corrigió (solo para medir la paridad y su delta) */
@@ -96,11 +100,11 @@ export function creaMundo(caso: Caso, o: { escenario?: string; ruido?: boolean; 
   const S0 = conAjustes(caso, undefined)
   const S = conAjustes(caso, o.ajustes)
   const escenario = o.escenario ?? 'base'
-  const esc = S.escenarios[escenario] ?? S.escenarios.base ?? { crec: 1, churn: 1, precio: 1, conv: 1 }
+  const esc = S.escenarios[escenario] ?? S.escenarios.base ?? { crec: 1, churn: 1, precio: 1, conv: 1, choques: [] }
   const cap = capTable(S, o.ajustes?.multiplicadores)
   const pctBase: Record<string, number> = {}; cap.filas.forEach((f) => { pctBase[f.id] = f.pct })
   const M: Mundo = {
-    S0, S, esc, aj: { crec: 1, churn: 1, precio: 1, conv: 1, cac: 1 }, escenario, ruido: o.ruido ?? true, rng: prng(S.semilla), corte: ord(S.corte), compat010: o.compat010 ?? false,
+    S0, S, esc, tramos: tramosDe(S, esc.choques), aj: { crec: 1, churn: 1, precio: 1, conv: 1, cac: 1 }, escenario, ruido: o.ruido ?? true, rng: prng(S.semilla), corte: ord(S.corte), compat010: o.compat010 ?? false,
     cap, pctBase, pctSocio: { ...pctBase }, dilucion: 1, aportSocios: 0, ronda: o.ronda === undefined ? S.ronda : o.ronda,
     libros: new Map(S.libros.map((l) => [l.id, estadoLibro(l)])), orden: ordenLibros(S),
     segs: new Map(S.segmentos.map((s) => [s.id, { id: s.id, nombre: s.nombre, aliado: s.aliado, sobreUmbral: 0, convertido: false, tramoPct: 0, jvPct: 0, mesConversion: null }])),
@@ -116,6 +120,13 @@ export const segmentoT = (M: Mundo, id: string, real: boolean) => (real ? M.S0 :
 export const lineasDe = (M: Mundo, libro: string): Linea[] => {
   const segs = new Set(M.S.segmentos.filter((s) => s.libro === libro).map((s) => s.id))
   return M.S.lineas.filter((l) => segs.has(l.segmento))
+}
+
+/** Si el aliado de un segmento ya se fue ese mes (un choque `sale-aliado`, o su `hasta` declarado). */
+export const aliadoSeFue = (M: Mundo, seg: string, mes: string, real: boolean): boolean => {
+  const s = segmentoT(M, seg, real)
+  const a = s?.aliado ? parteT(M, s.aliado, real) : undefined
+  return !!a?.hasta && mes >= a.hasta
 }
 
 /** La política también es un término: en meses reales rige la inicial, en la proyección la de la corrida. */

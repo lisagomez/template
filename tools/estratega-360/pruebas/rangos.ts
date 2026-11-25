@@ -8,7 +8,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { RANGOS_MOTOR, validaCaso, validaCatalogoRangos, type Caso, type CatalogoRangos } from '../dist/index.js'
+import { RANGOS_MOTOR, validaCaso, validaCatalogoRangos, type Caso, type CatalogoRangos, type CatalogoRangosEntrada } from '../dist/index.js'
 import { busca, determina, palancasDe } from '../dist/estrategia/index.js'
 import { DIR_CASOS, caso, casos, rangosDelLaboratorio } from './_casos.ts'
 
@@ -20,7 +20,7 @@ const conCambios = (id: string, cambia: (x: Record<string, unknown>) => void): C
   if (!r.ok) throw new Error(r.problemas.join('; '))
   return r.caso
 }
-const catalogo = (x: Partial<CatalogoRangos>): CatalogoRangos => {
+const catalogo = (x: Partial<CatalogoRangosEntrada>): CatalogoRangos => {
   const r = validaCatalogoRangos({ catalogo: 1, version: '9.9.9', descripcion: 'de prueba', firma: null, politica: {}, giros: {}, ...x })
   if (!r.ok) throw new Error(r.problemas.join('; '))
   return r.catalogo
