@@ -43,9 +43,10 @@ El laboratorio vive en `~/.t25-lab` y la llave en `~/.config/t25-plataforma/`, l
   dos. Falta su firma: la entrada está en `docs/goals/plataforma-t25-propuestas/riesgo-4-tareas-a2a.md`.
 - **N21 y el subpath `./superficies`**: cerrados en 0.4.5 (24/11, fase 9 del PRP-020). `pruebas/paquete.ts` importa
   cada subpath por el nombre del paquete: así un `exports` que apunta a un archivo inexistente ya no pasa en silencio.
-- **El próximo release** tiene que llevar el Oráculo 1.6.1: el `oraculo-1.6.0.tgz` del registro del laboratorio lleva
-  el contrato anterior con el mismo número. También lleva los arreglos del colector y del runtime. Los releases ya
-  publicados (1.0.0–1.7.1) no se rehacen.
+- **Release 2.0.0** (25/11): Oráculo 2.0.0 y plataforma 0.5.0, aplicado en t-golfo, t-centro y t-norte. El 1.9.0
+  quedó publicado y rechazado: declaraba como parche un cambio de contrato mayor (el CDC del 22/11 lo llamó «menor»).
+  Desde 0.5.0 el constructor se niega a publicar eso. t-sureste sigue en 1.7.1 (celda congelada hasta el 21/12) y
+  t-occidente en 1.1.0 (LTS). Los releases publicados no se rehacen.
 
 ## Lecciones que generalizan
 

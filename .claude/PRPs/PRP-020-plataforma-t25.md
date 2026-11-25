@@ -58,8 +58,8 @@ y sin menores abiertos» en la sexta pasada, `validate` en verde). Este PRP aña
 - [x] N21 (riesgo 16) y el subpath `./superficies` cerrados, cada uno con una prueba que cae al quitar su arreglo (fase 9,
   0.4.5).
 - [ ] Riesgo 4 (tareas A2A en memoria) cerrado con código o aceptado con firma en `REGISTRO-RIESGO.md` (fase 10).
-- [ ] Un release del laboratorio posterior al 1.8.0 con el Oráculo 1.6.1, aplicado en los tenants sintéticos tras su
-  preflight y la aprobación de su admin (fase 11; TAR-25, riesgo 17).
+- [x] Un release del laboratorio posterior al 1.8.0 con el Oráculo de contrato corregido, aplicado en los tenants
+  sintéticos tras su preflight y la aprobación de su admin (fase 11; TAR-25, riesgo 17): el 2.0.0, el 2026-11-25.
 - [ ] `npm run validate` completo en verde tras cada commit con código, también en el CI (`gh pr checks`).
 
 Las fases 12 a 15 no son criterio de cierre de este PRP: el PRP se cierra con la 11 y ellas quedan abiertas con su
@@ -323,6 +323,21 @@ ninguno publicado. La huella del contrato del Oráculo debe coincidir con `sha25
 **Validación**: construido desde árbol limpio (RF-14) y verificado contra el ancla. En cada tenant sintético, el
 preflight sin «huella distinta», la aprobación del admin sobre su informe (RF-21) y el SLO dentro tras aplicar. El
 informe dice si cambiaron runtime o modelos frente al 1.8.0. La evidencia se suma en `evidencia/`.
+**Hecho el 2026-11-24/25** (`tools/plataforma/evidencia/release-2.0.0.txt`):
+- **1.9.0** (Oráculo 1.6.1, plataforma 0.4.5): construido desde árbol limpio, firma válida en Node y en OpenSSH, huella
+  `f5914226…`. **El preflight lo rechazó** en t-golfo, t-centro y t-norte: frente al contrato instalado (el de 1.8.0),
+  las entradas estrictas de `oraculo_preguntar` y el efecto de `oraculo_sincronizar_cloudflare` y de `agente_tablero`
+  son un cambio **mayor**, y lo declaraba como parche. Doradas 6/6 iguales. Queda en el registro, inmutable.
+- **Decidido por el laboratorio**: seguir la regla del preflight. Oráculo 2.0.0 y plataforma 0.5.0 (en 0.x el menor es
+  el mayor), y el constructor exige la misma regla antes de publicar (0.5.0, con prueba y contraprueba).
+- **2.0.0**: huella `f5914226…`; runtime, modelos y migraciones iguales al 1.8.0, así que no aplica la condición del
+  CDC 7. Preflight sin huella distinta y con 6/6 doradas iguales; aprobación del admin sintético sobre su informe;
+  aplicado en los tres con el SLO dentro (0 % de error, p95 29–32 ms, unos 510 MB de 1536).
+- **No lo recibieron, y es lo correcto**: t-sureste (`ANILLO_CONGELADO`: su celda agotó el error budget y 2.0.0 no es un
+  arreglo; expira el 21/12) y t-occidente (`AL_DIA` en LTS 1.1.0: mover LTS es decisión del laboratorio).
+- Sabotajes con el laboratorio arriba: **43/43 en rojo** (`evidencia/sabotajes.md`). Al pararlo, 0 puertos abiertos.
+- Visto de paso: el puntero de t-norte guardaba en `ranura` la ruta de antes de moverlo de celda. Nadie la lee (todos
+  calculan la ranura desde la carpeta del tenant) y al aplicar 2.0.0 quedó bien. Menor, sin arreglo.
 
 ### Fase 12: Lo que el laboratorio firma sin cliente — bloqueada por firma
 **Objetivo**: (a) la entrada de la plataforma en el decision tree de `AGENTS.md` (borrador `decision-tree.md`; es CDC
@@ -402,6 +417,16 @@ Con datos reales sin la AISIA firmada, no se hace.
   prueba lo dice en vez de crearlo.
 - **Aplicar en**: toda prueba o sabotaje que rompe un archivo a propósito: se rompe el que el sistema va a leer,
   tomado de donde él lo toma, y se comprueba que existe antes de romperlo.
+
+### 2026-11-24: un release que todos los tenants rechazan no se puede retirar
+- **Error**: el 1.9.0 se publicó declarando como parche un cambio de contrato mayor. El preflight lo paró en cada tenant,
+  que es lo que tenía que hacer. Pero un release publicado es inmutable, así que el error quedó fijo en el registro y
+  el siguiente tuvo que llevar otro número. El CDC del 22/11 había llamado «menor» al cambio, y nadie lo midió antes
+  de publicar.
+- **Fix**: el constructor compara cada contrato con el que el canal sirve hoy, con `clasifica` y `saltoCubre` del
+  preflight, y se niega antes de escribir nada (0.5.0).
+- **Aplicar en**: toda regla que se aplica tarde y sobre algo inmutable: se aplica también donde todavía se puede
+  corregir, con el mismo código, no con una copia.
 
 ---
 

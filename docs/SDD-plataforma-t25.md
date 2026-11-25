@@ -259,7 +259,7 @@ llamadas.
 |---|---|---|
 | Firmar el C3, las dos AISIA, la entrada del decision tree y la regla candidata `reconstruye-indice-1` | laboratorio | borradores en `plataforma-t25-propuestas/` |
 | Las dudas abiertas de la spec 019: primer producto y modo, IdP y backend de observabilidad de producción, residencia en México, umbrales de celda, cadencia del canal estable y del LTS, calendario de simulacros | laboratorio | `[NECESITA ACLARACIÓN]` |
-| El próximo release con el Oráculo 1.6.1 (el `oraculo-1.6.0.tgz` del registro lleva el contrato anterior con el mismo número) y los arreglos del colector y del runtime | agente, cuando se pida | pendiente |
+| El release con el Oráculo de contrato corregido | agente | hecho el 2026-11-25: el 2.0.0, aplicado en la pool (§2.10). t-sureste lo recibirá cuando se descongele su celda (21/12) y t-occidente cuando el canal LTS avance |
 | Las hermanas por ruta relativa (`./contratos` y `./superficies` solo cargan dentro del monorepo) | agente | pendiente: ningún consumidor lo pide. El subpath roto se cerró en 0.4.5 |
 
 ## 9. Formas en que esto podría estar mal
