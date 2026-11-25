@@ -2,8 +2,9 @@
 
 **Al día al:** 2026-11-24
 
-> 24/11: **0.4.4** en el #355 (sin fusionar): cierra N19, N20 y N22 del revisor fresco, que eran los riesgos 14, 15 y 19
-> del reporte. Si ya está en `main`, lo abierto es lo del laboratorio, más N21 y el subpath `./superficies`.
+> 24/11: **0.4.4** en `main` (#355, con el #358: README de instalación y uso, SDD y PRP-020). Cierra N19, N20 y N22,
+> los riesgos 14, 15 y 19 del reporte. El laboratorio aprobó el PRP-020 para las fases 8 a 11; las 12 a 15 siguen
+> bloqueadas por firma. El avance de cada fase está en el propio PRP.
 
 **Qué es.** `tools/plataforma`: llevar el Estudio y el Oráculo a clientes B2B (en su red, pool o silo) con contrato
 único, releases firmados, sync con preflight en sombra y rollback por SLO, MCP remoto OAuth 2.1, A2A con sala de
@@ -27,8 +28,10 @@ El laboratorio vive en `~/.t25-lab` y la llave en `~/.config/t25-plataforma/`, l
 - **Publicar el MCP remoto y el A2A**: sin firmar hasta tener el C3, la AISIA de los agentes y un IdP real. Hasta
   entonces, todo en loopback.
 - **La llave real de releases** y **la guarda de runtime y modelos en el release**: se aplazan al primer cliente real.
-- **Spec 018** (retroactiva, de esta plataforma): el laboratorio aprobó la spec, el plan y las tareas el 2026-11-23,
-  en la rama local `specs/018-plataforma`, que al 24/11 seguía sin publicar.
+- **Spec 019** (retroactiva, de esta plataforma): el laboratorio aprobó la spec, el plan y las tareas el 2026-11-23
+  con el número 018. El 24/11 decidió que el 018 se lo queda `018-motores-de-video`, que `main` cita desde el 19/11, y
+  que esta pasa a 019. Va en la rama `specs/019-plataforma` y no entra a `main` antes que la 018 (`verifica:specs` no
+  admite saltos).
 
 ## Abierto
 

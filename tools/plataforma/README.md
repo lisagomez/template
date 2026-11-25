@@ -207,7 +207,7 @@ Blueprint con laboratorio completo (0.4.4). Recorridos y evidencia en `evidencia
 Propuestas sin firmar en `docs/goals/plataforma-t25-propuestas/`.
 
 El diseño y el porqué están en `docs/SDD-plataforma-t25.md`; el plan de lo que falta, en
-`.claude/PRPs/PRP-020-plataforma-t25.md`; el QUÉ, en la spec 018 (`.claude/specs/018-plataforma-t25/`).
+`.claude/PRPs/PRP-020-plataforma-t25.md`; el QUÉ, en la spec 019 (`.claude/specs/019-plataforma-t25/`; hasta que entre a `main`, en la rama `specs/019-plataforma`).
 
 ## Cómo está hecho
 

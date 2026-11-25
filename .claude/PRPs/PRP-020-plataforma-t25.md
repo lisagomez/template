@@ -1,18 +1,18 @@
 # PRP-020: Plataforma de producción de Turno 25 (`tools/plataforma`)
 
-> **Estado**: PENDIENTE (aprobación del laboratorio). Es un PRP **retroactivo en sus fases 1 a 7**, que construyó el
-> goal `docs/goals/plataforma-t25.md` (en `main` por el #350 y el #352), y **prospectivo de la 8 en adelante**. Las
-> fases 12 a 15 están **bloqueadas por una firma del laboratorio** y no cuentan como hechas, igual que un gate inactivo.
+> **Estado**: APROBADO por el laboratorio el 2026-11-24 **para las fases 8 a 11**. Es un PRP **retroactivo en sus fases
+> 1 a 7**, que construyó el goal `docs/goals/plataforma-t25.md` (en `main` por el #350 y el #352), y **prospectivo de la
+> 8 en adelante**. Las fases 12 a 15 siguen **bloqueadas por una firma del laboratorio** y no cuentan como hechas, igual
+> que un gate inactivo: la aprobación de este PRP no las desbloquea.
 > **Fecha**: 2026-11-24
-> **Proyecto**: template · rama `plataforma/readme-sdd-prp`, sobre `d9003ab0` (la 0.4.4 del #355, abierto y sin fusionar
-> al 2026-11-24)
-> **Spec**: `.claude/specs/018-plataforma-t25/spec.md`, con su `plan.md` y su `tareas.md`, **aprobadas por el laboratorio
-> el 2026-11-23**. **No está en este árbol**: vive solo en la rama local `specs/018-plataforma` (`0d75fb47`, sin
-> publicar al 2026-11-24). Se lee con `git show specs/018-plataforma:.claude/specs/018-plataforma-t25/spec.md`. Ningún
-> gate comprueba que esta ruta exista (ver Gotchas), así que este PRP no entra a `main` antes que la spec. El número 018
-> también lo usa `018-motores-de-video` en la rama publicada `prod_video_a2a`: el que entre segundo se renumera (fase 8)
-> y esta línea se corrige con él. La spec cierra el QUÉ (56 RF en EARS, 9 RNF, el impacto sobre terceros y el fuera de
-> alcance). Este PRP no los reescribe: los enlaza y cierra el CÓMO.
+> **Proyecto**: template · la 0.4.4 y este PRP entraron a `main` el 2026-11-24 por el #355, con el #358 dentro
+> **Spec**: `.claude/specs/019-plataforma-t25/spec.md`, con su `plan.md` y su `tareas.md`, **aprobadas por el laboratorio
+> el 2026-11-23** con el número 018. El 2026-11-24 el laboratorio decidió que el 018 se lo queda `018-motores-de-video`,
+> que `main` cita desde el 19/11 (#328), y que esta pasa a **019** (fase 8). **Todavía no está en `main`**:
+> `verifica:specs` no admite saltos y la 019 no entra antes que la 018, que vive solo en la rama local `prod_video_a2a`.
+> Hasta entonces se lee en la rama `specs/019-plataforma`. Ningún gate comprueba que esta ruta exista (ver Gotchas).
+> La spec cierra el QUÉ (56 RF en EARS, 9 RNF, el impacto sobre terceros y el fuera de alcance). Este PRP no los
+> reescribe: los enlaza y cierra el CÓMO.
 > **CDC aplicable**: **no** en las fases 8 a 11: tocan el código de la herramienta y un release del laboratorio, sin
 > modelo, skill, prompt ni plantilla. **Sí** en las fases 12 a 15, cada una con su CDC (C1) propio: la entrada del
 > decision tree de `AGENTS.md`, el CDC 6 (publicar el MCP remoto y el A2A), el CDC 4 (Cloudflare) y los CDC 5 y 7 (la
@@ -31,7 +31,7 @@ fase bloqueada, con su condición escrita y sin decidirse.
 
 | Problema | Solución |
 |----------|----------|
-| La spec 018 registró el QUÉ de forma retroactiva y su `plan.md` dice que «no planea trabajo nuevo»; lo pendiente (TAR-20 a TAR-25, la nota N21, el subpath `./superficies`) no tenía plan | Este PRP: las fases por delante, con su validación y su bloqueo |
+| La spec 019 registró el QUÉ de forma retroactiva y su `plan.md` dice que «no planea trabajo nuevo»; lo pendiente (TAR-20 a TAR-25, la nota N21, el subpath `./superficies`) no tenía plan | Este PRP: las fases por delante, con su validación y su bloqueo |
 | Lo que espera al laboratorio estaba repartido entre la memoria, el reporte, las propuestas y la spec | Una fase bloqueada por cada firma, con la condición exacta que la desbloquea |
 | Las decisiones de diseño del goal (firma SSH, ranuras, doradas contra conteo directo, MCP y trazador propios) vivían en el reporte, no en un PRP | La sección Contexto las enlaza como el CÓMO vigente |
 
@@ -42,7 +42,7 @@ que el preflight no ve (release 1.3.0, `docs/goals/plataforma-t25-reporte.md`).
 
 ## Qué
 
-El QUÉ es el de la spec 018: sus 56 RF, sus 9 RNF, sus casos límite, su impacto sobre terceros y su fuera de alcance.
+El QUÉ es el de la spec 019: sus 56 RF, sus 9 RNF, sus casos límite, su impacto sobre terceros y su fuera de alcance.
 Sus criterios de finalización ya se cumplieron en el goal (sabotajes 43/43 en rojo, el revisor fresco «sin bloqueantes
 y sin menores abiertos» en la sexta pasada, `validate` en verde). Este PRP añade los criterios de lo que queda.
 
@@ -52,8 +52,9 @@ y sin menores abiertos» en la sexta pasada, `validate` en verde). Este PRP aña
   43/43 al cierre del goal).
 - [x] Revisor fresco sin bloqueantes ni menores abiertos (`tools/plataforma/evidencia/veredicto-revisor.md`).
 - [x] Riesgos 14, 15 y 19 del reporte (N19, N20, N22) resueltos en 0.4.4, con su prueba y su contraprueba
-  (`tools/plataforma/CAMBIOS.md`). **En `main` solo cuando se fusione el #355.**
-- [ ] La spec 018 en `main` con un número que no choque con `018-motores-de-video`, y `verifica:specs` en verde (fase 8).
+  (`tools/plataforma/CAMBIOS.md`). En `main` por el #355 el 2026-11-24.
+- [ ] La spec en `main` con un número que no choque con `018-motores-de-video` (019, decidido por el laboratorio el
+  2026-11-24), y `verifica:specs` en verde (fase 8).
 - [ ] N21 (riesgo 16) y el subpath `./superficies` cerrados, cada uno con una prueba que cae al quitar su arreglo (fase 9).
 - [ ] Riesgo 4 (tareas A2A en memoria) cerrado con código o aceptado con firma en `REGISTRO-RIESGO.md` (fase 10).
 - [ ] Un release del laboratorio posterior al 1.8.0 con el Oráculo 1.6.1, aplicado en los tenants sintéticos tras su
@@ -86,7 +87,7 @@ El de la spec (H1 a H9). En CÓMO, el ciclo de una actualización:
 
 ### Referencias
 
-- **Spec 018** (rama `specs/018-plataforma`): `spec.md` (el QUÉ), `plan.md` (cada módulo con los RF que cubre y su
+- **Spec 019** (rama `specs/019-plataforma` hasta que entre a `main`): `spec.md` (el QUÉ), `plan.md` (cada módulo con los RF que cubre y su
   prueba), `tareas.md` (TAR-1 a TAR-25).
 - **Goal**: `docs/goals/plataforma-t25.md`; plan por fases derivado del grafo en `docs/goals/plataforma-t25-plan.md`
   (grafo en `plataforma-t25-grafo.json`: 21 nodos, 36 aristas, 14 lazos).
@@ -210,7 +211,7 @@ que hay un sabotaje en rojo o una prueba viva. Este PRP no lo reescribe. Lo resu
 
 ### Evaluación de impacto / AISIA (control C4) — *¿a quién dañamos sin atacante?*
 
-El impacto sobre terceros de la plataforma lo cierra la spec 018 («Impacto sobre terceros», confirmado por el
+El impacto sobre terceros de la plataforma lo cierra la spec 019 («Impacto sobre terceros», confirmado por el
 laboratorio al aprobarla el 2026-11-23). Las AISIA de los agentes y del modo Cloudflare están en borrador, **sin firma**.
 
 - **Partes afectadas**: los clientes y sus usuarios finales, que deciden con las cifras. Las personas cuyos datos
@@ -250,13 +251,25 @@ laboratorio al aprobarla el 2026-11-23). Las AISIA de los agentes y del modo Clo
 | 7. Verificación y cierre | Sabotajes, revisor fresco, `validate` en clon limpio, CDC 1 y 3 firmados; después, 0.4.4 (N19, N20, N22) | `sabotajes.md` 43/43, `veredicto-revisor.md`, `validate-final.txt`, `CAMBIOS.md` | TAR-16 a TAR-19 |
 
 ### Fase 8: La spec y la 0.4.4 entran a `main`
-**Objetivo**: la spec 018 y el #355 en `main`, con la spec en un número que no choque. Hoy hay dos «018»:
-`018-plataforma-t25` (rama local `specs/018-plataforma`, sin publicar) y `018-motores-de-video` (rama `prod_video_a2a`,
-publicada). `verifica:specs` exige numeración correlativa sin repetidos, así que el que entre segundo se renumera y
-corrige sus referencias. Este PRP corrige su campo **Spec**.
-**Lo decide el laboratorio**: el orden de fusión y, con él, qué spec conserva el 018. Publicar y fusionar es suyo.
-**Validación**: `git cat-file -e origin/main:<ruta de la spec>` existe; `npm run -s verifica:specs` en verde sobre
-`main`; `gh pr checks` del #355 en verde antes de fusionar.
+**Objetivo**: la spec y el #355 en `main`, con la spec en un número que no choque. Había dos «018»:
+`018-plataforma-t25` (rama local `specs/018-plataforma`, sin publicar) y `018-motores-de-video` (rama **local**
+`prod_video_a2a`, también sin publicar, pero citada por su goal `docs/goals/motores-de-video.md`, en `main` desde el
+19/11 por el #328, con su huella y «Spec 018» en la línea 1). `verifica:specs` exige numeración correlativa, sin saltos
+ni repetidos.
+**Decidido por el laboratorio el 2026-11-24**: `018-motores-de-video` conserva el 018 y la de la plataforma pasa a
+`019-plataforma-t25`. Así no se toca el goal de video ni su rama, que es de otra sesión.
+**Hecho**:
+- El #355 entró a `main` el 2026-11-24, con el #358 dentro, en el árbol `cc73840e`: el mismo que pasó el `validate`
+  local (39/39) tras simular la fusión con el `main` de ese momento. El CI no corrió: la cuenta tiene la facturación
+  bloqueada desde las 11:00 UTC de ese día.
+- La spec renumerada, en la rama `specs/019-plataforma` sobre `main`: los tres archivos con su título en 019 y el
+  origen nuevo de `TPL-plataforma` en el inventario.
+- Las referencias del PRP, el SDD, el README y la memoria, ya en 019, y el inventario en la 0.4.4.
+**Lo que queda**: la 019 entra a `main` justo después de `018-motores-de-video`; antes, `verifica:specs` la tumba por el
+salto. Publicar y fusionar es del laboratorio. Cuando entre, se pueden borrar la rama local `specs/018-plataforma` y
+su worktree `spec-plataforma`.
+**Validación**: `git cat-file -e origin/main:.claude/specs/019-plataforma-t25/spec.md` existe y
+`npm run -s verifica:specs` sale en verde sobre `main`.
 
 ### Fase 9: Lo menor que queda en la herramienta (0.4.5)
 **Objetivo**: cerrar N21 (riesgo 16): `cifrasDorada` (`src/sync/informe-md.ts`) pierde el separador de miles al
@@ -302,7 +315,7 @@ Oráculo con su CDC o una regla en `tools/conocimiento` por `npm run registra`. 
 
 ### Fase 13: Publicar el MCP remoto y el frente A2A (CDC 6) — bloqueada por firma
 **Objetivo**: exponer las superficies fuera de `127.0.0.1` a un cliente o partner real. **Fuera del alcance de la spec
-018**: desbloquearla exige, además de las firmas, enmendar la spec (o una spec nueva) con su QUÉ. Este PRP no la diseña.
+019**: desbloquearla exige, además de las firmas, enmendar la spec (o una spec nueva) con su QUÉ. Este PRP no la diseña.
 **Desbloquea**: el C3 firmado (con la fila O2 del grafo que hoy falta), la AISIA de los agentes firmada y un IdP real
 (OIDC o SAML del cliente, con SCIM). Siguen abiertas dos dudas de la spec: el IdP y el backend de observabilidad de
 producción. Registrar el MCP en un `.mcp.json` es otro CDC.
@@ -310,7 +323,7 @@ producción. Registrar el MCP en un `.mcp.json` es otro CDC.
 publicada y un revisor fresco (RNF-6, RNF-7).
 
 ### Fase 14: Cloudflare como borde elástico (CDC 4) — bloqueada por firma
-**Objetivo**: pasar del borde emulado (Miniflare) a una cuenta real. **Fuera del alcance de la spec 018**, con la misma
+**Objetivo**: pasar del borde emulado (Miniflare) a una cuenta real. **Fuera del alcance de la spec 019**, con la misma
 condición de enmienda que la fase 13.
 **Desbloquea**: la AISIA del modo Cloudflare firmada (residencia, sin jurisdicción México; Time Travel de 30 días en la
 baja; credencial de cuenta), el C3 y medidas de una cuenta real (coste, latencia desde México, límites). Antes, la duda
@@ -320,7 +333,7 @@ Postgres elástico no se ejercieron (riesgo 9).
 (RF-49), medido en la cuenta real. La telemetría del proveedor, revisada en cada versión.
 
 ### Fase 15: Primer cliente real — bloqueada por la decisión del laboratorio
-**Objetivo**: llevar un producto a un cliente real. **Fuera del alcance de la spec 018** (datos reales, IdP real).
+**Objetivo**: llevar un producto a un cliente real. **Fuera del alcance de la spec 019** (datos reales, IdP real).
 **Desbloquea**, en este orden:
 1. Qué producto sale primero y en qué modo (primera duda de la spec).
 2. Su contrato de negocio y su AISIA con `/new-app`, con el inventario de respaldo.
@@ -351,7 +364,14 @@ Con datos reales sin la AISIA firmada, no se hace.
 > Esta sección CRECE con cada error encontrado durante la implementación.
 > El conocimiento persiste para futuros PRPs. El mismo error NUNCA ocurre dos veces.
 
-(vacía: ninguna fase prospectiva ha empezado)
+### 2026-11-24: la otra 018 no estaba publicada, y eso cambiaba la decisión
+- **Error**: este PRP decía que `018-motores-de-video` estaba «en la rama publicada `prod_video_a2a`». Se había mirado
+  la rama local: `origin/prod_video_a2a` no la tiene. Lo que sí está en `main` es su goal, que la cita por ruta y
+  huella. Con el dato equivocado, la pregunta al laboratorio («la que entre segunda se renumera») no decía lo que
+  costaba cada opción.
+- **Fix**: antes de preguntar, `git ls-tree` sobre `origin/<rama>` y sobre la local, y `git grep` en `origin/main`
+  para ver quién cita cada número. Así salió el coste real: renumerar la de video rompía su goal.
+- **Aplicar en**: todo choque de numeración entre ramas, y toda afirmación «está publicada»: se mira el remoto.
 
 ---
 
@@ -360,10 +380,13 @@ Con datos reales sin la AISIA firmada, no se hace.
 - [ ] **Ningún gate lee el campo `Spec` de un PRP.** `verifica-specs.mjs` solo recorre `.claude/specs/`.
   `verifica-gobernanza.mjs` solo lee `prp-base.md` dentro de `.claude/PRPs/` (sus tres secciones), y sus referencias
   por backtick solo las comprueba dentro de `GOBERNANZA.md`. Una ruta a una spec que no existe pasa todos los gates en
-  silencio. Por eso este PRP no se fusiona antes que la spec 018.
-- [ ] **Dos specs «018»** (`plataforma-t25` local, `motores-de-video` publicada). Ver fase 8.
-- [ ] **El inventario va desfasado**: en esta rama `TPL-plataforma` dice `0.3.0`, en `specs/018-plataforma` dice `0.4.3`
-  y añade la spec como origen, y el paquete está en `0.4.4`. Las dos ramas tocan la misma línea.
+  silencio. Este PRP entró a `main` antes que su spec (#355), así que su campo **Spec** apunta a una ruta que no existe
+  hasta que entre la 019.
+- [x] **Dos specs «018»**: resuelto el 2026-11-24. El 018 es de `motores-de-video` y la plataforma es 019 (fase 8). La
+  019 no entra antes que la 018: `verifica:specs` no admite saltos.
+- [x] **El inventario iba desfasado** (`TPL-plataforma` en `0.3.0` con el paquete en `0.4.4`): la versión se corrige en
+  esta rama, y el origen nuevo (la spec) entra con la spec, porque `verifica:inventario` exige que cada origen exista
+  (`scripts/inventario/nucleo.mjs`).
 - [ ] **«T» seguida de uno o dos dígitos como palabra** tumba `verify:gobernanza` en cualquier archivo versionado (la
   comprobación 3i). Los códigos van `t25-…` y el nombre, «Turno 25».
 - [ ] **`audita:secretos` lee todas las ramas locales**: un hex de 64 en cualquier documento da rojo. Las huellas se
@@ -389,4 +412,4 @@ Con datos reales sin la AISIA firmada, no se hace.
 
 ---
 
-*PRP pendiente de aprobación. No se ha modificado código.*
+*PRP aprobado el 2026-11-24 para las fases 8 a 11. Las 12 a 15 siguen bloqueadas por firma.*

@@ -5,9 +5,9 @@
 > 0.4.4 por el #355.
 >
 > **Qué es este documento.** El CÓMO y el PORQUÉ del diseño: piezas, fronteras, decisiones y lo que se aprendió al
-> construirlo. El QUÉ (requisitos EARS, actores, impacto C4, fuera de alcance) está en la **spec 018**
-> (`.claude/specs/018-plataforma-t25/`, aprobada por el laboratorio el 2026-11-23; al 24/11 vive en la rama local
-> `specs/018-plataforma`, sin publicar). El plan de trabajo está en `.claude/PRPs/PRP-020-plataforma-t25.md`. Cómo se
+> construirlo. El QUÉ (requisitos EARS, actores, impacto C4, fuera de alcance) está en la **spec 019**
+> (`.claude/specs/019-plataforma-t25/`, aprobada por el laboratorio el 2026-11-23 con el número 018, que el 24/11 se
+> quedó `018-motores-de-video`; hasta que entre a `main`, justo después de aquella, vive en la rama `specs/019-plataforma`). El plan de trabajo está en `.claude/PRPs/PRP-020-plataforma-t25.md`. Cómo se
 > instala y se usa está en `tools/plataforma/README.md`.
 >
 > **Fuentes.** El goal `docs/goals/plataforma-t25.md`, la propuesta del laboratorio
@@ -35,7 +35,7 @@
 Turno 25 tiene productos que funcionan en el laboratorio, pero no tenía el camino por el que un producto llega a un
 cliente B2B y se mantiene vivo ahí. Sin ese camino, cada cliente tendría su copia y sus roles inventados, y las
 actualizaciones a mano podrían cambiarle una cifra sin que nadie lo note. Tampoco quedaría rastro de qué se arregló
-dónde (spec 018, «Contexto y objetivo»).
+dónde (spec 019, «Contexto y objetivo»).
 
 Tres formas de despliegue, las tres en el mismo código:
 
@@ -215,7 +215,7 @@ producción**) y el HTTP interno del runtime (secreto por arranque, bind a `127.
 
 ## 7. Impacto sobre terceros (C4)
 
-La respuesta a «¿a quién daña esto funcionando bien?» está en la spec 018 («Impacto sobre terceros»). En corto:
+La respuesta a «¿a quién daña esto funcionando bien?» está en la spec 019 («Impacto sobre terceros»). En corto:
 
 - Si una actualización le cambia una cifra a un cliente, la frenan el preflight, la aprobación y el SLO. Las doradas
   cubren **6 cifras por tenant**; el resto solo aparece en el diff semántico, y así lo dice cada informe.
@@ -248,7 +248,7 @@ llamadas.
 | Qué | De quién | Estado |
 |---|---|---|
 | Firmar el C3, las dos AISIA, la entrada del decision tree y la regla candidata `reconstruye-indice-1` | laboratorio | borradores en `plataforma-t25-propuestas/` |
-| Las dudas abiertas de la spec 018: primer producto y modo, IdP y backend de observabilidad de producción, residencia en México, umbrales de celda, cadencia del canal estable y del LTS, calendario de simulacros | laboratorio | `[NECESITA ACLARACIÓN]` |
+| Las dudas abiertas de la spec 019: primer producto y modo, IdP y backend de observabilidad de producción, residencia en México, umbrales de celda, cadencia del canal estable y del LTS, calendario de simulacros | laboratorio | `[NECESITA ACLARACIÓN]` |
 | El próximo release con el Oráculo 1.6.1 (el `oraculo-1.6.0.tgz` del registro lleva el contrato anterior con el mismo número) y los arreglos del colector y del runtime | agente, cuando se pida | pendiente |
 | El subpath `./superficies` roto y las hermanas por ruta relativa | agente | pendiente |
 | N21: separador de miles en una dorada escrita con más precisión | agente | cosmético |
