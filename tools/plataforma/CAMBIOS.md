@@ -1,5 +1,16 @@
 # Cambios de la plataforma
 
+## 0.4.5 — 2026-11-24 (PRP-020, fase 9: N21 y el subpath `./superficies`)
+- **N21** (riesgo 16): `cifrasDorada` conserva el separador de miles cuando sube la precisión para separar dos doradas de
+  1000 o más que el redondeo pintaba iguales. Antes, «1,234,567.89» contra «1,234,567.89» pasaba a «1234567.891» contra
+  «1234567.8912». Ahora sale «1,234,567.891» contra «1,234,567.8912». Debajo de 1000 no cambia nada.
+- **`./superficies`**: el subpath apuntaba a `dist/superficies/index.js`, que no existía porque no había
+  `src/superficies/index.ts`. Ahora existe y da los cuatro servidores (IdP, MCP remoto, A2A y web), con `metadatosIdp`,
+  `metadatosRecurso` y `tarjeta`. Los ayudantes HTTP y el plan de solución del grafo siguen siendo internos.
+- Prueba nueva, `pruebas/paquete.ts`: importa cada entrada de `exports` por el nombre del paquete (el camino de un
+  consumidor) y comprueba que esté su `.d.ts`. Otro caso en `pruebas/sync.ts` para N21. Contraprueba: sin el `index`,
+  caen 2 de las 6 de `paquete.ts`; sin el arreglo de N21, cae su caso. Las pruebas pasan de 41 a 48.
+
 ## 0.4.4 — 2026-11-24 (las notas N19, N20 y N22 del revisor fresco)
 - **N19**: ninguna superficie devuelve el texto de una excepción. Si el ejecutor A2A lanza (el runtime caído, una
   respuesta que no es JSON), la tarea ya no dice `Agent execution error: <mensaje>`: `execute` no lanza nunca y el estado

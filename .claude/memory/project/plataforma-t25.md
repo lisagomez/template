@@ -38,9 +38,8 @@ El laboratorio vive en `~/.t25-lab` y la llave en `~/.config/t25-plataforma/`, l
 - **Lo decide el laboratorio:** firmar o no los borradores (C3 de cada superficie, AISIA del modo Cloudflare, AISIA de
   los agentes, la entrada del decision tree de `AGENTS.md` y la regla candidata `reconstruye-indice-1`). Sin esas
   firmas, nada sale de loopback.
-- **Trabajo del agente, cuando se pida:** N21 (separador de miles en `cifrasDorada`, cosmético). El subpath
-  `./superficies` de `package.json` apunta a `dist/superficies/index.js`, que no existe: nadie lo importa, pero falla
-  el día que alguien lo haga.
+- **N21 y el subpath `./superficies`**: cerrados en 0.4.5 (24/11, fase 9 del PRP-020). `pruebas/paquete.ts` importa
+  cada subpath por el nombre del paquete: así un `exports` que apunta a un archivo inexistente ya no pasa en silencio.
 - **El próximo release** tiene que llevar el Oráculo 1.6.1: el `oraculo-1.6.0.tgz` del registro del laboratorio lleva
   el contrato anterior con el mismo número. También lleva los arreglos del colector y del runtime. Los releases ya
   publicados (1.0.0–1.7.1) no se rehacen.

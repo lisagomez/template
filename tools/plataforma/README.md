@@ -38,7 +38,7 @@ y para los usuarios y agentes del cliente, que consultan los productos (hoy, el 
 No publica nada ni expone nada fuera de loopback; no tiene IdP real (el sintético no autentica personas); no firma CDC,
 AISIA ni reglas; no usa una cuenta de Cloudflare; no declara RPO/RTO de producción (los medidos son del laboratorio).
 
-Tampoco se instala fuera de este monorepo todavía (ver «Instalación»), y en 0.4.4 no hay una vista web para que el
+Tampoco se instala fuera de este monorepo todavía (ver «Instalación»), y en 0.4.5 no hay una vista web para que el
 admin apruebe un release: en el laboratorio, la aprobación la emite `cli-sync aprueba` con el IdP sintético.
 
 ## Casos de uso
@@ -98,7 +98,7 @@ Todo se corre desde este repo.
    npm run prepara:gate      # construye tools/ en orden de dependencias: Estudio y sala-a2a antes que la plataforma
    ```
    Para reconstruir solo esta herramienta: `cd tools/plataforma && npm run build`.
-4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 41 pruebas (en verde el 2026-11-24).
+4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 48 pruebas (en verde el 2026-11-24; eran 41 en 0.4.4).
 5. **El entorno de Python** se crea solo la primera vez que el preflight lo necesita (`uv venv` + `uv pip sync` con
    hashes), en `~/.cache/estudio-dashboards-semantica/venv-<huella del lock>`.
 
@@ -194,8 +194,10 @@ import { aAyuda } from '@tu-scope/plataforma'                 // contrato: tipos
 import { CONTRATOS } from '@tu-scope/plataforma/contratos'    // oraculo, estudio, plataforma
 ```
 
-`./pglite` da el plano de control sobre PGlite y `./borde`, el adaptador D1. **`./superficies` está roto en 0.4.4**:
-apunta a `dist/superficies/index.js`, que no existe. Nadie lo importa hoy; las superficies se importan por su módulo.
+`./pglite` da el plano de control sobre PGlite y `./borde`, el adaptador D1. `./superficies` da los cuatro servidores
+(`servidorIdp`, `servidorMcpRemoto`, `servidorA2A`, `servidorWeb`) con `metadatosIdp`, `metadatosRecurso` y `tarjeta`.
+En 0.4.4 apuntaba a `dist/superficies/index.js`, que no existía; desde 0.4.5, `pruebas/paquete.ts` importa cada
+subpath por el nombre del paquete, como un consumidor.
 
 ### Limpiar
 
@@ -203,7 +205,7 @@ Se borra quitando `<lab>` (por defecto `~/.t25-lab`) y `~/.config/t25-plataforma
 
 ## Estado
 
-Blueprint con laboratorio completo (0.4.4). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
+Blueprint con laboratorio completo (0.4.5). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
 Propuestas sin firmar en `docs/goals/plataforma-t25-propuestas/`.
 
 El diseño y el porqué están en `docs/SDD-plataforma-t25.md`; el plan de lo que falta, en

@@ -1,7 +1,11 @@
 /** El informe de preflight en Markdown: lo que lee el admin del cliente antes de aprobar. */
 import type { Informe } from './preflight.js'
 
-const n = (x: number | null, digitos?: number) => (x === null ? 'sin dato' : digitos ? String(Number(x.toPrecision(digitos))) : Math.abs(x) >= 1000 ? x.toLocaleString('es-MX', { maximumFractionDigits: 2 }) : x.toFixed(4))
+// Con 1000 o más, el separador de miles se conserva también al subir la precisión (N21): «1234567.891» junto a
+// «1,234,567.89» en el mismo informe parece otra cifra. `maximumSignificantDigits` redondea igual que `toPrecision`.
+const n = (x: number | null, digitos?: number) => (x === null ? 'sin dato'
+  : digitos ? (Math.abs(x) >= 1000 ? x.toLocaleString('es-MX', { maximumSignificantDigits: digitos }) : String(Number(x.toPrecision(digitos))))
+  : Math.abs(x) >= 1000 ? x.toLocaleString('es-MX', { maximumFractionDigits: 2 }) : x.toFixed(4))
 
 /**
  * Esperado y obtenido de una dorada. Si NO son iguales pero el redondeo los pinta iguales, se escriben con la precisión

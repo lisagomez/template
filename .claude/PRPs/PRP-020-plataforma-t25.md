@@ -55,7 +55,8 @@ y sin menores abiertos» en la sexta pasada, `validate` en verde). Este PRP aña
   (`tools/plataforma/CAMBIOS.md`). En `main` por el #355 el 2026-11-24.
 - [ ] La spec en `main` con un número que no choque con `018-motores-de-video` (019, decidido por el laboratorio el
   2026-11-24), y `verifica:specs` en verde (fase 8).
-- [ ] N21 (riesgo 16) y el subpath `./superficies` cerrados, cada uno con una prueba que cae al quitar su arreglo (fase 9).
+- [x] N21 (riesgo 16) y el subpath `./superficies` cerrados, cada uno con una prueba que cae al quitar su arreglo (fase 9,
+  0.4.5).
 - [ ] Riesgo 4 (tareas A2A en memoria) cerrado con código o aceptado con firma en `REGISTRO-RIESGO.md` (fase 10).
 - [ ] Un release del laboratorio posterior al 1.8.0 con el Oráculo 1.6.1, aplicado en los tenants sintéticos tras su
   preflight y la aprobación de su admin (fase 11; TAR-25, riesgo 17).
@@ -281,6 +282,16 @@ en `package.json` y en `VERSION_PLATAFORMA` a la vez (`pruebas/superficies.ts` c
 **Validación**: una prueba que importa **cada** entrada de `exports` desde `dist`, el camino de un consumidor, y cae al
 quitar el `index`. Otra prueba con una dorada ≥ 1000 distinta, que cae al quitar el arreglo. Las dos con su
 contraprueba. `npm run prueba` y los sabotajes de la herramienta en verde y rojo como hoy.
+**Hecho el 2026-11-24 (0.4.5)**:
+- N21: con 1000 o más, la precisión sube con `toLocaleString('es-MX', { maximumSignificantDigits })`, que redondea igual
+  que `toPrecision` y conserva el separador. Caso nuevo en `pruebas/sync.ts`.
+- `src/superficies/index.ts` da los cuatro servidores con `metadatosIdp`, `metadatosRecurso` y `tarjeta`. Los ayudantes
+  HTTP y el plan de solución siguen internos. `pruebas/paquete.ts` importa cada subpath por **el nombre del paquete**
+  (`@tu-scope/plataforma/<subpath>`): Node lo resuelve con el mapa de `exports`, como en un proyecto que la instale.
+- Contraprueba: sin el `index` (y sin su `dist`), caen 2 de las 6 de `paquete.ts` («falta ./dist/superficies/index.d.ts»).
+  Sin el arreglo de N21, cae su caso («1234567.891» en vez de «1,234,567.891»). Con los dos de vuelta, verde.
+- `npm run prueba`: 48/48 (eran 41). `npm run sabotajes`: 30/30 en rojo con el laboratorio apagado. Los 13 de las
+  superficies vivas se corren en la fase 11, con el laboratorio arriba.
 
 ### Fase 10: Riesgo 4, tareas A2A en memoria — bloqueada por una decisión del laboratorio
 **Objetivo**: hoy el almacén `Tareas` de `src/superficies/a2a.ts` es un `Map` en memoria; la sala sí persiste. Antes de

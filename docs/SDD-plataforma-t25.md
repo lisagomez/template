@@ -1,8 +1,8 @@
 # SDD — La plataforma t25 (`tools/plataforma`): llevar un producto a clientes B2B sin romperles sus cifras
 
-> **Estado al 2026-11-24:** `@tu-scope/plataforma` **0.4.4**. Blueprint con el laboratorio completo: **todo escucha en
+> **Estado al 2026-11-24:** `@tu-scope/plataforma` **0.4.5**. Blueprint con el laboratorio completo: **todo escucha en
 > `127.0.0.1`, con tenants sintéticos; no se publicó ni se expuso nada**. En `main` desde el 2026-11-22 (#350, #352);
-> 0.4.4 por el #355.
+> 0.4.4 por el #355; 0.4.5 (N21 y `./superficies`) por la fase 9 del PRP-020.
 >
 > **Qué es este documento.** El CÓMO y el PORQUÉ del diseño: piezas, fronteras, decisiones y lo que se aprendió al
 > construirlo. El QUÉ (requisitos EARS, actores, impacto C4, fuera de alcance) está en la **spec 019**
@@ -20,7 +20,7 @@
 - **Lo que existe y está probado.** El camino completo de un producto (el Oráculo y el Estudio de dashboards) hasta un
   tenant: contrato único, plano de control con RLS forzada, releases firmados, agente de sync con preflight en sombra,
   aprobación humana y rollback por SLO, cuatro superficies (MCP por stdio, MCP remoto OAuth 2.1, A2A con sala de
-  aprobación, web por rol), trazas sin contenido, grafo de soluciones y operación celular. Las pruebas son 41 (0.4.4) y
+  aprobación, web por rol), trazas sin contenido, grafo de soluciones y operación celular. Las pruebas son 48 (0.4.5; 41 en 0.4.4) y
   los sabotajes 43, todos en rojo. Un revisor que no construyó nada lo revisó en seis pasadas y cerró «sin bloqueantes
   y sin menores abiertos» (`evidencia/veredicto-revisor.md`).
 - **Lo que no es.** No está en producción ni puede estarlo todavía. El IdP es sintético: demuestra el flujo y no
@@ -73,7 +73,8 @@ huellas y conteos** (`motivoSaliente`, prueba en `sync.ts`). Es la regla C4 de t
 ### 2.5 El redondeo escondía una dorada distinta
 El informe mostraba «10.4541 | 10.4541 | ✗ DISTINTA». La diferencia era real (10.454084 contra 10.454098), pero quien
 aprueba no la veía. **Una dorada distinta se escribe con la precisión que la haga visible** (hallazgo 21). Al hacerlo,
-una cifra de 1000 o más pierde el separador de miles: es el N21, cosmético y abierto.
+una cifra de 1000 o más perdía el separador de miles: era el N21, cerrado en 0.4.5 (`maximumSignificantDigits` en vez de
+`toPrecision`).
 
 ### 2.6 Un sabotaje solo prueba el camino que alguien imaginó
 Los 29 sabotajes del constructor pasaban y aun así el revisor fresco entró por dos puertas que nadie había sembrado.
@@ -181,7 +182,7 @@ CSRF en los POST y CSP. La web de producción iría en `src/` (golden path del r
 
 | Campo | Valor | Nota |
 |---|---|---|
-| Nombre y versión | `@tu-scope/plataforma` 0.4.4 | `private: true`, `UNLICENSED`: no se publica; publicar es gate humano |
+| Nombre y versión | `@tu-scope/plataforma` 0.4.5 | `private: true`, `UNLICENSED`: no se publica; publicar es gate humano |
 | Runtime | Node `>=22.18` | medido con 26.13.1 |
 | Dependencia | `zod` 4.6.7 | la única del núcleo |
 | Peers opcionales | `@a2a-js/sdk` 1.3.0, `@electric-sql/pglite` 0.5.8, `@tu-scope/estudio-dashboards` 0.1.0, `@tu-scope/sala-a2a` 0.1.0 | pineados exactos |
@@ -189,7 +190,7 @@ CSRF en los POST y CSP. La web de producción iría en `src/` (golden path del r
 | `.` | `dist/index.js` | contrato (tipos, generadores, comparador) y permisos |
 | `./contratos` | `dist/contratos/index.js` | los contratos de `oraculo`, `estudio` y `plataforma` |
 | `./pglite` | `dist/base/pglite.js` | el plano de control sobre PGlite |
-| `./superficies` | `dist/superficies/index.js` | **roto**: ese archivo no existe (nadie lo importa hoy); las superficies se importan por su módulo |
+| `./superficies` | `dist/superficies/index.js` | los cuatro servidores y sus metadatos; estaba roto hasta 0.4.4 (el archivo no existía). `pruebas/paquete.ts` importa cada subpath por el nombre del paquete |
 | `./borde` | `dist/borde/index.js` | el adaptador D1 |
 
 **Límite conocido.** `./contratos` y las superficies leen el `dist` de `tools/estudio-dashboards` y `tools/sala-a2a` por
@@ -250,8 +251,7 @@ llamadas.
 | Firmar el C3, las dos AISIA, la entrada del decision tree y la regla candidata `reconstruye-indice-1` | laboratorio | borradores en `plataforma-t25-propuestas/` |
 | Las dudas abiertas de la spec 019: primer producto y modo, IdP y backend de observabilidad de producción, residencia en México, umbrales de celda, cadencia del canal estable y del LTS, calendario de simulacros | laboratorio | `[NECESITA ACLARACIÓN]` |
 | El próximo release con el Oráculo 1.6.1 (el `oraculo-1.6.0.tgz` del registro lleva el contrato anterior con el mismo número) y los arreglos del colector y del runtime | agente, cuando se pida | pendiente |
-| El subpath `./superficies` roto y las hermanas por ruta relativa | agente | pendiente |
-| N21: separador de miles en una dorada escrita con más precisión | agente | cosmético |
+| Las hermanas por ruta relativa (`./contratos` y `./superficies` solo cargan dentro del monorepo) | agente | pendiente: ningún consumidor lo pide. El subpath roto se cerró en 0.4.5 |
 
 ## 9. Formas en que esto podría estar mal
 
