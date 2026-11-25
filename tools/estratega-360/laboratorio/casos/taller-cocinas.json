@@ -381,6 +381,8 @@
    "tarifa": 60000,
    "arriesgaCapital": false,
    "fee": 12000,
+   "servicio": "contable",
+   "empresas": 1,
    "alternativa": {
     "mensual": 8000,
     "fuente": "Dato del caso ficticio: la iguala mensual de otro despacho contable por una SAS de este tamaño."

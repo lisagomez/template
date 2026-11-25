@@ -28,13 +28,16 @@
 
 - [x] **TAR-9 · Diagnóstico, palancas, límites y cumplimiento** con reglas citadas de `tools/conocimiento` (0.2.0 al construirlo; 0.3.0 al traer `main`, con las mismas reglas).
 - [x] **TAR-10 · La misma estrategia sin modelo de lenguaje**, con el guardián de cifras probado.
-- [ ] **TAR-11 · Rangos de las palancas** por giro, fijados por el laboratorio. El mecanismo ya está (2026-11-20): el
+- [x] **TAR-11 · Rangos de las palancas** por giro, fijados por el laboratorio. El mecanismo ya está (2026-11-20): el
   catálogo `laboratorio/rangos.json`, con los giros dental, software y consultoría y cocinas; cada caso declara su giro
   y la estrategia dice qué rangos siguen con el supuesto del motor. La 0.1.1, firmada por el laboratorio el 2026-11-24
-  (#353), fija la política de los multiplicadores de la cap table (efectivo de 1 a 4, tiempo fijo en 2), con su fuente;
-  las fuentes del resto están en `docs/goals/estratega-360-rangos-fuentes.md`. La 0.2.0 trae las referencias de
-  TAR-30. Faltan para la siguiente: el fee mensual por servicio, los honorarios de especialistas dentales, y las regalías
-  y el rev share.
+  (#353), fija la política de los multiplicadores de la cap table (efectivo de 1 a 4, tiempo fijo en 2), con su fuente.
+  La 0.2.0 trae las referencias de TAR-30. La 0.3.0, firmada por el laboratorio el 2026-11-25, fija los rangos de
+  mercado que tienen fuente: el fee por servicio (el contable por empresa, el de marketing), el honorario de los
+  especialistas dentales, las regalías, el rev share, la comisión de origen y la participación virtual. Las fuentes y
+  el antes y el después están en `docs/goals/estratega-360-rangos-fuentes.md`. Lo que no tiene fuente sigue con el
+  supuesto del motor y la estrategia lo dice (decisión del 2026-11-22). El dato mexicano de los especialistas lo traen
+  las primeras entrevistas.
 - [ ] **TAR-12 · Sembrar las reglas que faltan** (LISR 140, LISR 94, LFT 117 y 127, LIVA 15 fr. XIV, NIF D-1, NIF B-2, LMV 13, LFPIORPI 25 %, RESICO): las siembra el laboratorio, con su firma.
 
 ## Fase 4 — Capa semántica

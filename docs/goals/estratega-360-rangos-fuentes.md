@@ -1,8 +1,8 @@
 # Estratega 360 — fuentes para los rangos de las palancas (TAR-11, paso 2)
 
-> **Estado: borrador para el laboratorio, 2026-11-21.** De aquí, solo los multiplicadores están en
-> `laboratorio/rangos.json` (desde la 0.1.1, firmada por el laboratorio el 2026-11-24); lo demás sigue fuera. Las
-> referencias de lo que gana un eslabón en otra parte (TAR-30, 0.2.0) tienen su propio documento:
+> **Estado: decidido por el laboratorio el 2026-11-25, y la 0.3.0 de `laboratorio/rangos.json` firmada ese día.** Los
+> rangos con fuente están ahí (abajo, «Decidido el 2026-11-25»); lo que no tiene fuente sigue con el supuesto del motor.
+> Las referencias de lo que gana un eslabón en otra parte (TAR-30, 0.2.0) tienen su propio documento:
 > `estratega-360-referencias-fuentes.md`. Esta tabla junta
 > lo que dicen las fuentes públicas para cada palanca, para que el laboratorio fije cada rango (mínimo, máximo,
 > fuente, fecha) y firme la versión. Las cifras son de las fuentes; donde no hay fuente, se dice. Ningún rango de
@@ -67,6 +67,51 @@ texto). Una cifra no verificada sirve como pista, no para el catálogo.
 |---|---|---|---|---|---|
 | `comision-origen` | Diseñadores de interiores: «equal to 7% of the amount of the purchase, net of taxes», y 10 % sobre lo que pase de 50,000 al año; constructores, inmobiliarias y home stagers: «a referral fee equal to 2%» | [Ethan Allen Trade FAQs](https://www.ethanallen.ca/on/demandware.static/-/Library-Sites-ethanallen-shared/default/dw0205ef1d/pdf/trade/EATrade_FAQs.pdf), 2023, Canadá · verificada | 0–25 % | 8 % | Son muebles, no cocinas. Se paga hasta que el cliente recibe y paga, lo mismo que «sobre lo cobrado». No se encontró un programa de cocinas en México. El «15 % es lo acostumbrado» de un foro de carpinteros no se verificó |
 | `fee-mensual` · contable | Praxium: PYME persona moral «$3,000-7,000»; mediana empresa «$8,000-15,000» | Praxium 2026 · verificada | 0.5–1.6 × vigente | 12,000 por una empresa | El caso queda arriba del rango PYME y dentro del de mediana empresa |
+
+## Decidido el 2026-11-25: los rangos de la 0.3.0
+
+Las nueve fuentes se volvieron a abrir el 2026-11-25, y las citas siguen ahí. De FRANdata se leyó además el promedio
+por sector: va de 4.3 % (fotografía) a 10 % (servicios a empresas), y Health & Fitness está en 5.8 %.
+
+| Palanca | Giro | Rango | De dónde sale |
+|---|---|---|---|
+| `participacion-virtual` | todos (política) | 0 a 1 % | El máximo de FAST. El piso 0 es no darla, porque aquí va encima de un fee |
+| `regalia-red` | dental | 4.3 % a 10 % | El promedio por sector de FRANdata, del más bajo al más alto |
+| `regalia-unidad` | dental | 4 % a 10 % | El arranque del ejemplo escalonado (4 %) y el sector más alto |
+| `honorario-especialista` | dental | 28 % a 45 % | Cain Watters, de la práctica general más baja a la endodoncia más alta. Es referencia de EE. UU. |
+| `fee-contable` | dental y software | 3 a 7 mil por empresa | Praxium, PYME persona moral |
+| `fee-contable` | cocinas | 8 a 15 mil por empresa | Praxium, mediana empresa. El taller paga 12 mil, y su entrevista dice que otro despacho le cobraría 8 mil |
+| `fee-marketing` | software | 8 a 25 mil al mes | Cronoshare |
+| `rev-share` | software | 0 a 20 % | El 20 % de HubSpot es el techo |
+| `comision-origen` | software | 0 a 15 % | El 15 % de Agorapulse es el techo |
+| `comision-origen` | cocinas | 2 % a 10 % | Ethan Allen: 2 % a constructores, 7 % y 10 % a diseñadores |
+
+Donde la fuente mide sobre otra base que el motor (las regalías y el rev share), la cifra se copia tal cual y la fuente
+lo dice. Siguen con el supuesto del motor, sin fuente: el fee de TI (su fuente no dice si es al mes o un solo pago), el
+factor de JV, el honorario de setup, el porcentaje de ingresos y su tope, el sueldo de director y el multiplicador de
+la IP.
+
+**El fee va por servicio.** La parte declara el servicio que presta y, si es el contable, cuántas empresas lleva: en
+Ceiba 3, en la red dental 4 y en el taller 1. Un rango por empresa sin ese dato no se aplica, y la estrategia lo avisa.
+
+### Antes y después (0.2.0 firmada contra 0.3.0 con la firma puesta en memoria)
+
+- **Palancas sin fuente:** en Ceiba bajan de 21 a 12, en la red dental de 13 a 4 y en el taller de 4 a 1.
+- **Ceiba:** la propuesta de hoy baja la comisión de origen a 7.5 % (antes 8.3 %). La opción que mejor aguanta sube el
+  fee de Faro a 22 mil (antes 21 mil). Sigue sin recomendación, porque no se sabe el piso de sus seis aliados.
+- **La red dental:**
+  - La propuesta de hoy ya no sube el fee del contable a 23 mil, porque ese monto no es un paso de la búsqueda en el
+    rango nuevo. Deja el arranque de Norte en 5 % (antes 3 %) y sube el multiplicador del efectivo a 3.
+  - Con esa propuesta, las partes en banda pasan de 2/7/2 a 1/5/1 (base, conservador y agresivo).
+  - El piso de los especialistas sube a 28 %, lo que cobran hoy, y su techo sigue en 33 o 34 % en el conservador.
+  - Sigue sin recomendación: Norte queda bajo su piso en el conservador con todas las opciones.
+- **El taller:**
+  - La comisión de origen de su aliado tiene techo de 10 % (antes 19 %), y la propuesta de hoy la deja en 10 % (antes
+    12.5 %). Con eso queda una parte menos en banda en el base.
+  - El contable va de 8 a 15 mil. Su piso sigue en los 8 mil de su entrevista.
+  - Con pesos (50 % el base, 20 % el conservador, 10 % el agresivo y 20 % sin el estudio), **se recomienda la de hoy, y
+    ya no la que mejor aguanta el peor escenario.** Con los pesos de la prueba de la falla plantada (40/20/20/20), la
+    falla sigue cambiando la recomendación.
 
 ## Lo que decide el laboratorio
 
