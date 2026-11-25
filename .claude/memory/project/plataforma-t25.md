@@ -1,0 +1,54 @@
+# Plataforma t25: en qué quedamos
+
+**Al día al:** 2026-11-24
+
+> 24/11: **0.4.4** en el #355 (sin fusionar): cierra N19, N20 y N22 del revisor fresco, que eran los riesgos 14, 15 y 19
+> del reporte. Si ya está en `main`, lo abierto es lo del laboratorio, más N21 y el subpath `./superficies`.
+
+**Qué es.** `tools/plataforma`: llevar el Estudio y el Oráculo a clientes B2B (en su red, pool o silo) con contrato
+único, releases firmados, sync con preflight en sombra y rollback por SLO, MCP remoto OAuth 2.1, A2A con sala de
+aprobación humana, OTel sin contenido y grafo de soluciones. Goal `docs/goals/plataforma-t25.md`, en `main` desde el
+**2026-11-22** (#350). Es un blueprint con el laboratorio completo: **todo en `127.0.0.1`, con tenants sintéticos;
+no se publicó ni se expuso nada**. El IdP es sintético: demuestra el flujo, no autentica a nadie.
+
+**Dónde mirar.** El estado de cada riesgo está en la tabla «Cómo podría estar mal» de
+`docs/goals/plataforma-t25-reporte.md`, que es la fuente (aquí no se copia). Los borradores sin firmar están en
+`docs/goals/plataforma-t25-propuestas/` (su `INDICE.md`). El veredicto lo escribió el propio revisor en
+`tools/plataforma/evidencia/veredicto-revisor.md`: seis pasadas, cerró «sin bloqueantes y sin menores abiertos».
+El laboratorio vive en `~/.t25-lab` y la llave en `~/.config/t25-plataforma/`, las dos fuera del repo.
+
+## Lo que decidió el laboratorio (2026-11-22)
+
+- **Firmados con «capa A basta»** (en `BITACORA-CDC.md`): el Oráculo 1.6.0 lee su contrato generado, y ese contrato
+  entra al registro `generados` del padrón en vez de crear un gate nuevo.
+- **La plataforma en el `validate`**: cerrado sin entrada, porque no es CDC (`prueba:tools` la corre por patrón).
+- **Cloudflare como borde**: sin firmar hasta tener la AISIA del modo Cloudflare, el C3 y medidas de una cuenta real.
+  Hoy solo está emulado con Miniflare.
+- **Publicar el MCP remoto y el A2A**: sin firmar hasta tener el C3, la AISIA de los agentes y un IdP real. Hasta
+  entonces, todo en loopback.
+- **La llave real de releases** y **la guarda de runtime y modelos en el release**: se aplazan al primer cliente real.
+- **Spec 018** (retroactiva, de esta plataforma): el laboratorio aprobó la spec, el plan y las tareas el 2026-11-23,
+  en la rama local `specs/018-plataforma`, que al 24/11 seguía sin publicar.
+
+## Abierto
+
+- **Lo decide el laboratorio:** firmar o no los borradores (C3 de cada superficie, AISIA del modo Cloudflare, AISIA de
+  los agentes, la entrada del decision tree de `AGENTS.md` y la regla candidata `reconstruye-indice-1`). Sin esas
+  firmas, nada sale de loopback.
+- **Trabajo del agente, cuando se pida:** N21 (separador de miles en `cifrasDorada`, cosmético). El subpath
+  `./superficies` de `package.json` apunta a `dist/superficies/index.js`, que no existe: nadie lo importa, pero falla
+  el día que alguien lo haga.
+- **El próximo release** tiene que llevar el Oráculo 1.6.1: el `oraculo-1.6.0.tgz` del registro del laboratorio lleva
+  el contrato anterior con el mismo número. También lleva los arreglos del colector y del runtime. Los releases ya
+  publicados (1.0.0–1.7.1) no se rehacen.
+
+## Lecciones que generalizan
+
+- **Un sabotaje solo prueba el camino que alguien imaginó.** Los 29 sabotajes pasaban y el revisor entró por dos
+  puertas que nadie había sembrado (A2A sin permiso, `task_id` entre tenants). El revisor fresco va DESPUÉS de la
+  suite, no en su lugar.
+- **Un rojo «explicado» no se descarta** hasta verlo en verde con la causa quitada: un fallo de carga escondió uno de
+  versión (hallazgo 22).
+- **`audita:secretos` lee TODAS las ramas locales**, también las de otras sesiones. El 24/11 dio rojo por un hex de 64
+  en una rama ajena sin publicar (`optimiza/contexto`). Para probar que el rojo no es tuyo, corre la auditoría en
+  `git clone --no-local --single-branch --branch <rama>`: si sale limpio, el rojo es de otra rama, no se toca y se avisa.

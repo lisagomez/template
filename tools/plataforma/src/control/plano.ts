@@ -4,7 +4,7 @@
  * que piden las superficies (¿este token puede entrar?, registrar una acción) va por `comoRol` y RLS.
  */
 import { randomUUID } from 'node:crypto'
-import { comoRol, type Base } from '../base/tipos.js'
+import { comoRol, type Base, type Sesion } from '../base/tipos.js'
 import { permisosDe, ROLES, type Permiso } from './permisos.js'
 import type { ClaimsT25 } from './tokens.js'
 
@@ -81,8 +81,11 @@ export async function registra(base: Base, c: ClaimsT25, accion: string, detalle
   await comoRol(base, 't25_superficie', { ...c }, (s) => s.consulta('insert into t25.bitacora (tenant_id, actor, accion, detalle) values ($1, $2, $3, $4)', [c.tenant, c.sub, accion, detalle]))
 }
 
-/** Lo que registra la plataforma misma (altas, revocaciones, sync): como dueño, nunca desde una superficie. */
-export async function registraComoDueno(base: Base, tenant: string, actor: string, accion: string, detalle: Record<string, unknown>): Promise<void> {
+/**
+ * Lo que registra la plataforma misma (altas, revocaciones, sync): como dueño, nunca desde una superficie. Acepta una
+ * `Sesion` para escribir DENTRO de la transacción de quien llama (mover un tenant: el plano y su rastro, juntos).
+ */
+export async function registraComoDueno(base: Sesion, tenant: string, actor: string, accion: string, detalle: Record<string, unknown>): Promise<void> {
   await base.consulta('insert into t25.bitacora (tenant_id, actor, accion, detalle) values ($1, $2, $3, $4)', [tenant, actor, accion, detalle])
 }
 
