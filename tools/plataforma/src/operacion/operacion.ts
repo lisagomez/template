@@ -72,9 +72,13 @@ export async function mueveTenant(base: Base, o: { tenant: string; desde: string
     cpSync(viejo, o.dirNuevo, { recursive: true, filter: (s) => !/\/(sombra|hogar)(\/|$)/.test(s) })
     const despues = huellaArbol(o.dirNuevo)
     if (antes.sha256 !== despues.sha256) throw new Error(`el traslado no cuadra: ${antes.sha256} ≠ ${despues.sha256}`)
-    const movidos = await base.consulta<{ id: string }>('update t25.tenants set celda_id = $2 where id = $1 and celda_id = $3 returning id', [o.tenant, o.hacia, o.desde])
-    if (movidos.length !== 1) throw new Error(`${o.tenant} no está en la celda ${o.desde}: no se mueve`)
-    await registraComoDueno(base, o.tenant, o.quien, 'operacion:mover_celda', { desde: o.desde, hacia: o.hacia, huella: despues.sha256, archivos: despues.archivos })
+    // El plano y la bitácora, en UNA transacción: si la bitácora falla, el tenant no queda en la celda nueva sin rastro
+    // de quién lo movió (revisor, N22). Un error dentro revierte el `update`, y el `catch` deshace la copia.
+    await base.transaccion(async (s) => {
+      const movidos = await s.consulta<{ id: string }>('update t25.tenants set celda_id = $2 where id = $1 and celda_id = $3 returning id', [o.tenant, o.hacia, o.desde])
+      if (movidos.length !== 1) throw new Error(`${o.tenant} no está en la celda ${o.desde}: no se mueve`)
+      await registraComoDueno(s, o.tenant, o.quien, 'operacion:mover_celda', { desde: o.desde, hacia: o.hacia, huella: despues.sha256, archivos: despues.archivos })
+    })
     return { antes: antes.sha256, despues: despues.sha256, archivos: despues.archivos }
   } catch (e) { rmSync(o.dirNuevo, { recursive: true, force: true }); throw e }
 }

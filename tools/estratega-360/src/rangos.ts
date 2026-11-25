@@ -49,10 +49,17 @@ const rangosPorTipo = z.partialRecord(tipoPalancaEsquema, rangoCatalogoEsquema)
 /** Tipos de eslabón de la cadena (las partes que no están en la mesa por defecto). */
 export const tipoEslabonEsquema = z.enum(['aliado_vertical', 'aliado_transversal', 'especialista', 'franquiciatario'])
 /**
- * Referencia de mercado de lo que gana un eslabón en otra parte por el mismo aporte, al mes (spec 017, RF-61). Solo se
- * usa si el catálogo está firmado, y la estrategia la dice como referencia, no como dato del eslabón.
+ * Referencia de mercado de lo que gana un eslabón en otra parte por el mismo aporte (spec 017, RF-61). Va por hora de
+ * aporte y se multiplica por las horas al mes del eslabón: un monto al mes por giro y tipo no escala, porque dentro de
+ * un tipo hay eslabones de tamaños muy distintos. Si el eslabón todavía no pone su capital (entra, o abre su libro,
+ * después del corte), `tasaCapital` es lo que ese dinero rendiría al año sin arriesgarlo, y el capital vuelve al final;
+ * el que ya está invertido no cuenta (decidido por el laboratorio el 2026-11-24). Solo se usa si el
+ * catálogo está firmado, y la estrategia la dice como referencia, no como dato del eslabón.
  */
-const referenciaEsquema = z.strictObject({ mensual: z.number().nonnegative(), fuente: z.string().min(1).max(400), fecha })
+const referenciaEsquema = z.strictObject({
+  porHora: z.number().nonnegative(), tasaCapital: z.number().min(0).max(1).optional(),
+  fuente: z.string().min(1).max(400), fecha,
+})
 
 export const catalogoRangosEsquema = z.strictObject({
   catalogo: z.literal(1),
