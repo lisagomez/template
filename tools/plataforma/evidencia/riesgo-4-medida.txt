@@ -1,0 +1,35 @@
+# Riesgo 4: una aprobación de la sala cuya tarea A2A se perdió al reiniciar
+
+## A. Aprobación DESPUÉS del reinicio
+1. El agente pide aplicar_solucion → TASK_STATE_INPUT_REQUIRED · esperando la aprobación de una persona en la sala (mensaje msg_85e6b6f0-db1, plan 907ddb6984f9) (tarea ba734552, mensaje msg_85e6b6f0-db1)
+2. Reinicio del frente: tareas y planes pendientes en memoria se pierden; la sala en disco queda (1 mensaje(s), 0 aprobación(es))
+3. Una persona aprueba el mensaje en la sala → HTTP 200 {"ok":true,"id":"apr_6dfd4b35-ac4"} (1 mensaje(s), 1 aprobación(es))
+4. El agente vuelve sobre la MISMA tarea → error -32001: Task not found: ba734552-c793-4b64-8375-a1ac77f17c6c
+5. GetTask de esa tarea → error -32001: Task not found: ba734552-c793-4b64-8375-a1ac77f17c6c
+   ✓ la aprobación de una tarea perdida no se aplica (runtime 0, grafo 0)
+6. El agente pide de nuevo (tarea nueva) → TASK_STATE_INPUT_REQUIRED · esperando la aprobación de una persona en la sala (mensaje msg_7a86146a-024, plan 8fe5989c1ca5) (tarea 2ae4a436, mensaje msg_7a86146a-024, plan 8fe5989c1ca5)
+7. El agente vuelve sobre la tarea nueva sin que nadie la apruebe (la aprobación del paso 3 es de otra tarea) → TASK_STATE_INPUT_REQUIRED · sin aprobación humana para el plan 8fe5989c1ca5: nada se aplica
+   ✓ la aprobación va atada a su tarea: la de otra no sirve
+
+## B. Aprobación ANTES del reinicio
+1. Una persona aprueba el plan de la tarea 2ae4a436 → HTTP 200
+2. Reinicio del frente antes de que el agente vuelva
+3. El agente vuelve sobre esa tarea → error -32001: Task not found: 2ae4a436-589d-40ed-a68f-e13678f2a292
+   ✓ aprobar antes del reinicio tampoco aplica nada (runtime 0)
+
+## C. Control sin reinicio, y la tarea ya terminada
+1. Pedir, aprobar y volver sin reiniciar → TASK_STATE_COMPLETED · aplicada y verificada reconstruye-indice@1 · aplicaciones en el runtime: 1
+   ✓ con su tarea viva, la aprobación se aplica una vez
+2. El agente vuelve OTRA VEZ sobre la tarea ya completada → error -32004: Task 9ea6b566-0881-4fad-8c2e-d4081cf2ae5b is in a terminal state (3) and cannot be modified. · aplicaciones en el runtime: 1
+   ✓ una tarea terminada no se vuelve a aplicar
+3. Tras otro reinicio, sobre esa misma tarea → error -32001: Task not found: 9ea6b566-0881-4fad-8c2e-d4081cf2ae5b · aplicaciones en el runtime: 1
+   ✓ ni tras un reinicio
+
+## D. Dos peticiones A LA VEZ sobre la misma tarea aprobada
+1. Una aprobación y dos vueltas simultáneas del agente → TASK_STATE_COMPLETED · aplicada y verificada reconstruye-indice@1 | TASK_STATE_COMPLETED · aplicada y verificada reconstruye-indice@1
+   ✓ se aplica una vez, no dos (runtime +1)
+
+Sala al final: 4 mensaje(s), 4 aprobación(es); aprobaciones sin aplicación en el grafo: 2 · aplicaciones en el grafo: 2
+   ✓ las dos aprobaciones de tareas perdidas quedan huérfanas; las otras dos, aplicadas una vez cada una (filas del grafo)
+
+✓ todas las comprobaciones se cumplen

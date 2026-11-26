@@ -2,8 +2,9 @@
 
 **Al día al:** 2026-11-24
 
-> 24/11: **0.4.4** en el #355 (sin fusionar): cierra N19, N20 y N22 del revisor fresco, que eran los riesgos 14, 15 y 19
-> del reporte. Si ya está en `main`, lo abierto es lo del laboratorio, más N21 y el subpath `./superficies`.
+> 24/11: **0.4.4** en `main` (#355, con el #358: README de instalación y uso, SDD y PRP-020). Cierra N19, N20 y N22,
+> los riesgos 14, 15 y 19 del reporte. El laboratorio aprobó el PRP-020 para las fases 8 a 11; las 12 a 15 siguen
+> bloqueadas por firma. El avance de cada fase está en el propio PRP.
 
 **Qué es.** `tools/plataforma`: llevar el Estudio y el Oráculo a clientes B2B (en su red, pool o silo) con contrato
 único, releases firmados, sync con preflight en sombra y rollback por SLO, MCP remoto OAuth 2.1, A2A con sala de
@@ -27,20 +28,25 @@ El laboratorio vive en `~/.t25-lab` y la llave en `~/.config/t25-plataforma/`, l
 - **Publicar el MCP remoto y el A2A**: sin firmar hasta tener el C3, la AISIA de los agentes y un IdP real. Hasta
   entonces, todo en loopback.
 - **La llave real de releases** y **la guarda de runtime y modelos en el release**: se aplazan al primer cliente real.
-- **Spec 018** (retroactiva, de esta plataforma): el laboratorio aprobó la spec, el plan y las tareas el 2026-11-23,
-  en la rama local `specs/018-plataforma`, que al 24/11 seguía sin publicar.
+- **Spec 019** (retroactiva, de esta plataforma): el laboratorio aprobó la spec, el plan y las tareas el 2026-11-23
+  con el número 018. El 24/11 decidió que el 018 se lo queda `018-motores-de-video`, que `main` cita desde el 19/11, y
+  que esta pasa a 019. Va en la rama `specs/019-plataforma` y no entra a `main` antes que la 018 (`verifica:specs` no
+  admite saltos).
 
 ## Abierto
 
 - **Lo decide el laboratorio:** firmar o no los borradores (C3 de cada superficie, AISIA del modo Cloudflare, AISIA de
   los agentes, la entrada del decision tree de `AGENTS.md` y la regla candidata `reconstruye-indice-1`). Sin esas
   firmas, nada sale de loopback.
-- **Trabajo del agente, cuando se pida:** N21 (separador de miles en `cifrasDorada`, cosmético). El subpath
-  `./superficies` de `package.json` apunta a `dist/superficies/index.js`, que no existe: nadie lo importa, pero falla
-  el día que alguien lo haga.
-- **El próximo release** tiene que llevar el Oráculo 1.6.1: el `oraculo-1.6.0.tgz` del registro del laboratorio lleva
-  el contrato anterior con el mismo número. También lleva los arreglos del colector y del runtime. Los releases ya
-  publicados (1.0.0–1.7.1) no se rehacen.
+- **Riesgo 4 (tareas A2A en memoria)**: medido el 24/11; la aprobación de una tarea perdida queda huérfana. El revisor
+  fresco cazó que dos peticiones a la vez aplicaban dos veces: arreglado en 0.5.1. El laboratorio eligió aceptarlo hasta la fase 13 o la 15 del PRP-020, y persistir es condición de las
+  dos. Firmado el 25/11 en `REGISTRO-RIESGO.md`.
+- **N21 y el subpath `./superficies`**: cerrados en 0.4.5 (24/11, fase 9 del PRP-020). `pruebas/paquete.ts` importa
+  cada subpath por el nombre del paquete: así un `exports` que apunta a un archivo inexistente ya no pasa en silencio.
+- **Release 2.0.0** (25/11): Oráculo 2.0.0 y plataforma 0.5.0, aplicado en t-golfo, t-centro y t-norte. El 1.9.0
+  quedó publicado y rechazado: declaraba como parche un cambio de contrato mayor (el CDC del 22/11 lo llamó «menor»).
+  Desde 0.5.0 el constructor se niega a publicar eso. t-sureste sigue en 1.7.1 (celda congelada hasta el 21/12) y
+  t-occidente en 1.1.0 (LTS). Los releases publicados no se rehacen.
 
 ## Lecciones que generalizan
 

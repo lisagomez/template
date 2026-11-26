@@ -70,4 +70,9 @@ test('clasificar contratos: quitar o endurecer es mayor, añadir opcional es men
   assert.equal(saltoCubre('1.6.0', '1.7.0', 'mayor'), false)
   assert.equal(saltoCubre('1.6.0', '2.0.0', 'mayor'), true)
   assert.equal(saltoCubre('1.6.0', '1.6.1', 'menor'), false)
+  // Hacia atrás no es un salto: comparar componente a componente daba `2.0.0 → 1.7.0` como «menor» (revisor fresco).
+  assert.equal(saltoCubre('2.0.0', '1.7.0', 'menor'), false)
+  assert.equal(saltoCubre('1.5.3', '1.4.9', 'parche'), false)
+  assert.equal(saltoCubre('0.5.0', '0.4.9', 'ninguno'), false)
+  assert.equal(saltoCubre('2.0.0', '2.0.0', 'ninguno'), true)
 })

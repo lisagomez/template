@@ -111,3 +111,15 @@ test('una dorada distinta nunca se pinta con dos cifras iguales (el redondeo esc
   assert.deepEqual(cifrasDorada(10.454083664368726, 10.454098125463508, true), ['10.4541', '10.4541'])
   assert.deepEqual(cifrasDorada(7859810.779299811, 8017261.59, false), ['7,859,810.78', '8,017,261.59'])
 })
+
+test('una dorada de 1000 o más conserva el separador de miles al subir la precisión (N21)', () => {
+  // Con dos decimales las dos se pintan «1,234,567.89»: la precisión sube hasta separarlas, sin perder las comas.
+  assert.deepEqual(cifrasDorada(1234567.891, 1234567.8912, false), ['1,234,567.8910', '1,234,567.8912'])
+  // La precisión sube solo hasta que se separan: con 9 dígitos ya son distintas.
+  assert.deepEqual(cifrasDorada(-4520.000013, -4520.000019, false), ['-4,520.00001', '-4,520.00002'])
+  // Justo alrededor de 1000: el formato sale de la cifra redondeada y es el mismo para las dos (revisor fresco).
+  assert.deepEqual(cifrasDorada(999.99999, 1000.00001, false), ['999.99999', '1,000.0000'])
+  assert.deepEqual(cifrasDorada(999.99999, 999.99999, true), ['1,000', '1,000'])
+  // Debajo de 1000 no hay separador que conservar: sigue igual que antes.
+  assert.deepEqual(cifrasDorada(10.454083664368726, 10.454098125463508, false), ['10.454084', '10.454098'])
+})

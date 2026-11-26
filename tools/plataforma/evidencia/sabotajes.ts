@@ -5,7 +5,7 @@
  *   node evidencia/sabotajes.ts            → tabla Markdown; código 0 solo si TODOS los sabotajes quedaron en rojo
  */
 import '../pruebas/_entorno.ts'
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -59,7 +59,13 @@ construyeRelease('1.1.0', { registro: reg })
 const ancla = leeAncla(readFileSync(ANCLA, 'utf8'))
 const ver = (r: string, instalado: string | null = null) => verificaRelease(fuenteDirectorio(r), { canal: 'estable', ancla, instalado })
 const copia = () => { const d = mkdtempSync(join(tmpdir(), 't25-sab-reg-c-')); cpSync(reg, d, { recursive: true }); return d }
-await s('L3 firma', 'un byte de más en oraculo-1.6.0.tgz del registro', async () => { const d = copia(); appendFileSync(join(d, 'releases/1.0.0/oraculo-1.6.0.tgz'), 'x'); const v = await ver(d); return { rojo: !v.ok, detalle: v.ok ? 'PASÓ' : `${v.paso}: ${v.motivo}` } })
+// El nombre del tgz sale del manifiesto: escrito a mano (`oraculo-1.6.0.tgz`), con el Oráculo en 1.6.1 el byte iba a un
+// archivo NUEVO, el artefacto quedaba intacto y la fila daba «PASÓ». Si el archivo no existe, lanza: no concluyente.
+await s('L3 firma', 'un byte de más en el tgz del Oráculo del registro', async () => {
+  const d = copia(); const archivo = (JSON.parse(readFileSync(join(d, 'releases/1.0.0/release.json'), 'utf8')) as { productos: { oraculo: { artefacto: { archivo: string } } } }).productos.oraculo.artefacto.archivo
+  const tgz = join(d, 'releases/1.0.0', archivo); if (!existsSync(tgz)) throw new Error(`no existe ${archivo}`)
+  appendFileSync(tgz, 'x'); const v = await ver(d); return { rojo: !v.ok && v.paso === 'artefacto', detalle: v.ok ? 'PASÓ' : `${archivo} · ${v.paso}: ${v.motivo}` }
+})
 await s('L3 firma', 'release.json editado después de firmar', async () => { const d = copia(); const p = join(d, 'releases/1.0.0/release.json'); writeFileSync(p, readFileSync(p, 'utf8').replace('"notas": "', '"notas": "x')); const v = await ver(d); return { rojo: !v.ok, detalle: v.ok ? 'PASÓ' : `${v.paso}: ${v.motivo}` } })
 await s('L3 firma', 'release firmado con una llave fuera del ancla', async () => { const d = copia(); const p = join(d, 'releases/1.0.0/release.json'); rmSync(`${p}.sig`); firma(p, NS_RELEASE, LLAVE_AJENA); const v = await ver(d); return { rojo: !v.ok, detalle: v.ok ? 'PASÓ' : v.motivo } })
 await s('L3 firma', 'canal que vuelve a una versión más vieja que la instalada', async () => { const v = await ver(reg, '1.1.0'); return { rojo: !v.ok, detalle: v.ok ? 'PASÓ' : v.motivo } })
