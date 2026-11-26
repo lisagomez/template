@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { rutas } from '../servicios/comun.ts';
+import { guardaCaptura } from '../../../scripts/lib/captura.mjs';
 
 interface Fila { inquilino: string; task_id: string; nicho: string | null; etapa: string; ruta: string; costoUsd: number; sinContexto: boolean }
 
@@ -28,7 +29,7 @@ for (const f of m.filas) {
   const resp = await p.goto(`${url}/sitios/${carpeta}${f.ruta}`, { waitUntil: 'load' });
   const conEstilo = await p.evaluate(() => getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)');
   const captura = `${f.inquilino}--${f.nicho ?? 'madre'}--${f.etapa}${f.sinContexto ? '--sin-contexto' : ''}`;
-  const capturas = ['movil', 'escritorio'].every((v) => existsSync(join(r.salida, 'capturas', `${captura}-${v}.png`)));
+  const capturas = ['movil', 'escritorio'].every((v) => existsSync(join(r.salida, 'capturas', `${captura}-${v}.webp`)));
   if (resp?.status() === 200 && conEstilo && capturas && f.costoUsd > 0) ok += 1;
   else errores.push(`${carpeta}${f.ruta}: HTTP ${resp?.status()}, estilo ${String(conEstilo)}, capturas ${String(capturas)}, costo ${f.costoUsd}`);
 }
@@ -48,11 +49,11 @@ for (const [nombre, ancho, alto] of [['movil', 360, 640], ['escritorio', 1280, 8
   const c = await b.newContext({ viewport: { width: ancho, height: alto } });
   const q = await c.newPage();
   await q.goto(`${url}/`, { waitUntil: 'load' });
-  await q.screenshot({ path: join(dest, `galeria-indice-${nombre}.png`), fullPage: false });
+  await q.screenshot({ fullPage: false }).then((b) => guardaCaptura(b, join(dest, `galeria-indice-${nombre}.webp`)));
   await q.goto(`${url}/espera-marca`, { waitUntil: 'load' });
-  await q.screenshot({ path: join(dest, `sin-marca-${nombre}.png`), fullPage: true });
+  await q.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(dest, `sin-marca-${nombre}.webp`)));
   await q.goto(`${url}/pagina/${fila.inquilino}/${fila.task_id}`, { waitUntil: 'load' });
-  await q.screenshot({ path: join(dest, `espera-tu-clic-${nombre}.png`), fullPage: true });
+  await q.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(dest, `espera-tu-clic-${nombre}.webp`)));
   await c.close();
 }
 console.log(`Errores de consola y de página: ${errores.length}`);

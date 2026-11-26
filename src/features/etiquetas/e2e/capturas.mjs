@@ -27,6 +27,7 @@ import { flujosConteo } from './flujos-conteo.mjs';
 import { flujosRecibir } from './flujos-recibir.mjs';
 import { codigoAnterior45, flujosZona } from './flujos-zona.mjs';
 import { laboratorio46 } from './flujo-laboratorio.mjs';
+import { guardaCaptura } from '../../../../scripts/lib/captura.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const SALIDA = resolve(process.argv[2] ?? join(raiz, '.datos/capturas'));
@@ -125,8 +126,8 @@ async function compone(numero, titulo, piezas) {
   const p = await (await navegador.newContext({ viewport: { width: 1800, height: 900 } })).newPage();
   const img = (r) => `data:image/png;base64,${readFileSync(r).toString('base64')}`;
   await p.setContent(`<html><body style="margin:0;font-family:system-ui;background:#e5e7eb"><h1 style="margin:12px 16px;font-size:22px">${numero} · ${titulo}</h1><div style="display:flex;gap:16px;align-items:flex-start;padding:0 16px 16px;flex-wrap:wrap">${piezas.map(([rotulo, r]) => `<figure style="margin:0;background:#fff;padding:8px;border-radius:8px;max-width:${rotulo.startsWith('celular') ? 420 : 1100}px"><figcaption style="font-size:13px;color:#374151;margin-bottom:6px">${rotulo}</figcaption><img src="${img(r)}" style="max-width:100%;display:block"></figure>`).join('')}</div></body></html>`);
-  const salida = join(SALIDA, `${numero}-${titulo.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`);
-  await p.screenshot({ path: salida, fullPage: true });
+  const salida = join(SALIDA, `${numero}-${titulo.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.webp`);
+  await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, salida));
   await p.close();
   informe.flujos.push({ numero, titulo, archivo: salida });
   console.log(`✓ ${numero} ${titulo}`);

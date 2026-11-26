@@ -54,7 +54,9 @@ test('el estratega determina una estrategia distinta para cada caso', () => {
   assert.equal(new Set(IDS.map((id) => mods(E[id]!))).size, 3)
   for (const id of IDS) assert.ok(E[id]!.terminos.final.enBanda >= E[id]!.terminos.inicial.enBanda, `${id}: la propuesta saca a alguien de banda`)
   assert.equal(E.ceiba!.terminos.final.enBanda, 10)
-  assert.ok(E['taller-cocinas']!.terminos.final.enBanda === 5)
+  // el taller quedaba con sus 5 partes en banda; desde el catálogo 0.3.0 (2026-11-25) la comisión de origen tiene techo
+  // de 10 % y la propuesta deja 4 (ver TAR-23 en pruebas/escenarios.ts)
+  assert.ok(E['taller-cocinas']!.terminos.final.enBanda === 4)
 })
 
 test(`RNF-7: cada estrategia se determina en menos de ${TOPE_S} s`, () => {

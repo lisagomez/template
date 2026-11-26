@@ -64,6 +64,10 @@ choques tiene que dar exactamente lo mismo que hoy.
 - **Los rangos de las palancas son datos, no código** (decisión del laboratorio del 2026-11-20): un catálogo versionado
   que firma el laboratorio, que el núcleo recibe inyectado como las reglas. La búsqueda se mueve dentro del rango
   resuelto (caso, giro, política o motor) y la estrategia dice de dónde salió cada uno.
+- **El fee de un aliado transversal va por el servicio que presta** (decisión del laboratorio del 2026-11-22): la
+  parte declara su servicio (contable, marketing o TI) y su fee toma el rango de ese servicio. El contable va por
+  empresa, y la parte dice cuántas lleva. Un rango por empresa sin ese dato no se aplica: vale el supuesto del motor, y
+  la estrategia lo avisa. Sin servicio, el fee mensual genérico de siempre.
 - **La capa semántica usa DuckDB** en un archivo (sin Docker), con el lock con hashes y el venv en
   `~/.cache/estratega-360-semantica/`, como `tools/estudio-dashboards`.
 - **El cumplimiento lee `tools/conocimiento` por un puerto**; el núcleo no importa otra herramienta.
@@ -102,7 +106,8 @@ choques tiene que dar exactamente lo mismo que hoy.
   - **El presupuesto se cuenta en corridas del motor, no en segundos.** Así un corte da lo mismo en cualquier máquina
     (RNF-10). El número se fija midiendo Ceiba para no pasar de 60 s (RNF-9).
 - **El piso y el techo se encuentran por bisección** sobre la palanca propia del eslabón (su fee, comisión, rev share o
-  regalía), dentro de su rango del catálogo y en el peor escenario con peso:
+  regalía), dentro de su rango del catálogo y en el peor escenario con peso. Los dos son de margen: en lo que el eslabón
+  paga (una regalía), el piso es el valor más alto y el techo el más bajo:
   - El piso es el valor más bajo con el que lo que recibe, a valor presente, iguala lo que ganaría en otra parte.
   - El techo es el más alto con el que el libro principal no baja de su caja mínima pactada (`cajaMinMeses` y
     `cajaMinOperativa`).
@@ -110,6 +115,10 @@ choques tiene que dar exactamente lo mismo que hoy.
   1. Es un dato de la parte, con valor, unidad y fuente (`alternativa`).
   2. Si falta, se usa la referencia de mercado del catálogo por giro y tipo de eslabón, dicha como referencia. El
      catálogo gana una sección de referencias; como cambia su esquema, sale una versión nueva que firma el laboratorio.
+     **La referencia va por hora de aporte** y se multiplica por las horas al mes del eslabón: un monto al mes por giro y
+     tipo no escala. Si el eslabón todavía no pone su capital (entra, o abre su libro, después del corte), la referencia
+     trae la tasa sin riesgo, y el capital vuelve en el último mes de su ventana. El ya invertido no cuenta: no se puede
+     llevar a CETES (decidido por el laboratorio el 2026-11-24, TAR-30).
   3. Si no hay ninguna, el piso es desconocido.
 - **El núcleo registra la cita textual, pero no la verifica.** Guarda la elección, y el levantamiento de una marca, con
   su cita, su autor y su huella. Verificar que quien cita es quien dice ser le toca a la capa, con la sesión y la huella
@@ -132,6 +141,25 @@ choques tiene que dar exactamente lo mismo que hoy.
 - **La búsqueda rechaza pesos a medias**, igual que la elección: un peso faltante daba un objetivo NaN sin aviso.
 - **Lección**: `tsc … | head` devuelve el código de salida de `head`; un commit pasó con dos errores de tipos. Se mide
   con la salida a un archivo o con `PIPESTATUS`.
+- **Lo que arregló TAR-30 (2026-11-24)**: la primera referencia de mercado destapó dos errores de la cadena.
+  - La palanca propia ordenaba por la posición en la lista de prioridad, y lo que no estaba en ella (posición −1) iba
+    primero. A los franquiciatarios les tocaba su sueldo de director, que paga su propia unidad. A los verticales de
+    Ceiba les tocaba el factor de JV. Ahora va al final.
+  - El piso y el techo suponían que subir la palanca siempre le da más al eslabón. Con la regalía es al revés.
+  - **Lección**: `indexOf` como clave de orden manda al principio lo que no encuentra. Una prioridad se ordena con lo
+    ausente al final, explícito.
+- **La entrada de una parte (2026-11-25)**: si el caso no trae el mes de entrada de una parte, entra cuando abre su
+  libro (`entradaDe`, en el caso). Un mes propio anterior a la apertura vale: es quien trabaja en abrirlo. El motor
+  ya no le pagaba nada a una parte antes de que su libro abriera. Pero su tiempo aportado (la lectura) y lo que ganaría
+  en otra parte (la cadena) solo miraban el mes de la parte, y contaban desde el corte.
+  - En la red dental, Norte abre en 2027-05 y ni su dueño ni sus especialistas traían mes propio. Contaban seis meses
+    de más: su alternativa bajó de 3.01 a 2.78 millones en valor presente, y la de sus especialistas de 2.85 a 2.46.
+  - La búsqueda propone otra cosa: 72 mil de sueldo para la directora de Centro, no 81 mil, y el multiplicador de IP
+    en 1, no en 2.25. La tabla de TAR-23 de la red dental pasa de 3/6/2 a 2/7/2. Ceiba y el taller no cambian.
+  - Ninguna recomendación cambia. Norte sigue bajo su piso en el conservador con todas las opciones.
+  - **Lección**: una misma ventana se calculaba en tres lugares con dos reglas. El motor miraba el libro y la parte;
+    la lectura y la cadena, solo la parte. Una ventana que usan varios cálculos se resuelve en una función y todos la
+    llaman.
 
 ## Modelo de amenazas (control C3)
 
@@ -154,6 +182,7 @@ choques tiene que dar exactamente lo mismo que hoy.
 2. El plan y las tareas, ya con la spec firmada. **Aprobados el 2026-11-19.**
 3. El CDC del cerebro de lenguaje (clase de routing `agente-estratega` y su prompt), si se cablea.
 4. Los rangos de las palancas por giro y su política, con fuente y fecha por rango, en `laboratorio/rangos.json`.
+   **La 0.3.0 la firmó el laboratorio el 2026-11-25** (TAR-11).
 5. La enmienda de escenarios de la spec. **Aprobada el 2026-11-24.**
 6. El plan y las tareas de la enmienda. **Aprobados el 2026-11-24 (TAR-22).**
 7. Las referencias de mercado de lo que gana un eslabón en otra parte, por giro y tipo de eslabón, con fuente y fecha,

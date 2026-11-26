@@ -31,6 +31,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SIEMBRAS } from './siembras.mjs'
+import { textoCompleto, BITACORA } from '../lib/bitacora.mjs'
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const git = (args) => execFileSync('git', args, { cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 })
@@ -38,7 +39,11 @@ const git = (args) => execFileSync('git', args, { cwd: raiz, encoding: 'utf8', s
 export const GRADOS = { declarada: 1, registrada: 2, medida: 3 }
 const NOMBRE_DE_GRADO = ['hipotesis', 'declarada', 'registrada', 'medida']
 const VALOR_POR_TIPO = { archivo: 1, registro: 2, commit: 2, pr: 2, medicion: 3 }
-const REGISTROS = /^\.claude\/gobernanza\/(INCIDENTES|REGISTRO-RIESGO|BITACORA-CDC)\.md$|^\.claude\/rules\/aprendizajes-[\w-]+\.md$/
+// Los trimestres cerrados de la bitacora CDC viven en `bitacora-cdc/` desde el 2026-11-24: siguen siendo registro.
+const REGISTROS = /^\.claude\/gobernanza\/(INCIDENTES|REGISTRO-RIESGO|BITACORA-CDC)\.md$|^\.claude\/gobernanza\/bitacora-cdc\/\d{4}-trimestre-[1-4]\.md$|^\.claude\/rules\/aprendizajes-[\w-]+\.md$/
+/** Lo que dice una ruta en la foto. `BITACORA-CDC.md` se lee COMPLETA (`lib/bitacora.mjs`): una cita a una entrada
+ *  que despues se roto sigue en su sitio, con sus mismas lineas. */
+const textoDe = (repo, ruta) => (ruta === BITACORA ? textoCompleto((r) => (repo.existe(r) ? repo.lee(r) : null)) : repo.lee(ruta))
 /** Las hipotesis con que llego la peticion (el borrador): cada una sale con veredicto. */
 const hipotesisDeEntrada = (a) => (a.peticion?.hipotesis ?? []).map((h) => h.id)
 const VEREDICTOS = new Set(['confirmada', 'refutada', 'parcial', 'sin-evidencia'])
@@ -115,7 +120,9 @@ export function motivoDeCita(ev, corrida, repo) {
     case 'registro': {
       if (ev.tipo === 'registro' && !REGISTROS.test(ev.ruta ?? '')) return `${ev.ruta} no es un registro`
       if (!repo.existe(ev.ruta)) return `${ev.ruta} no existe en el repo`
-      return contiene(repo.lee(ev.ruta), ev.cita, ev.linea) ? null : `${ev.ruta} no dice «${normaliza(ev.cita).slice(0, 60)}»`
+      let texto
+      try { texto = textoDe(repo, ev.ruta) } catch (e) { return `${ev.ruta}: la bitacora rotada no se puede leer (${e.message})` }
+      return contiene(texto, ev.cita, ev.linea) ? null : `${ev.ruta} no dice «${normaliza(ev.cita).slice(0, 60)}»`
     }
     case 'commit': {
       const mensaje = repo.commit(ev.sha)

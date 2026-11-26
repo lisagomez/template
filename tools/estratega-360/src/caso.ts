@@ -126,7 +126,13 @@ export const parteEsquema = z.strictObject({
   /** quien arriesga capital se compara contra el grupo que arriesga; quien no, contra el mercado de su tiempo (1.0) */
   arriesgaCapital: z.boolean(),
   retrib: fijoPorFase.optional(), pesoBono: pct.default(0), comisionCRO: z.boolean().default(false),
-  fee: monto.default(0), pct: pct.default(0), topeMensual: monto.default(0), desde: mesEsquema.optional(), phantom: pct.default(0),
+  fee: monto.default(0), pct: pct.default(0), topeMensual: monto.default(0), phantom: pct.default(0),
+  /** aliado transversal: el servicio que presta; con él, su fee toma el rango de mercado de ese servicio (TAR-11) */
+  servicio: z.enum(['contable', 'marketing', 'ti']).optional(),
+  /** despacho contable: cuántas empresas lleva, porque su rango de mercado va por empresa */
+  empresas: z.number().int().min(1).max(200).optional(),
+  /** primer mes en que participa; si falta, el de apertura de su libro (`entradaDe`) */
+  desde: mesEsquema.optional(),
   /** primer mes en que ya no participa (un eslabón que se va); su tiempo aportado termina el mes anterior */
   hasta: mesEsquema.optional(),
   /** lo que ganaría en otra parte por el mismo aporte, con su fuente (spec 017, RF-60): de aquí sale su piso */
@@ -277,6 +283,10 @@ export function validaCaso(x: unknown): { ok: true; caso: Caso } | { ok: false; 
   c.segmentos.forEach((s) => { exige(libros, s.libro, `segmento ${s.id}.libro`); exige(ents, s.entidad, `segmento ${s.id}.entidad`); exige(partes, s.aliado, `segmento ${s.id}.aliado`) })
   c.lineas.forEach((l) => { exige(segs, l.segmento, `linea ${l.id}.segmento`); l.monetizacion.forEach((m) => exige(pags, m.pagador, `linea ${l.id}.${m.id}.pagador`)) })
   c.partes.forEach((p) => { exige(libros, p.libro, `parte ${p.id}.libro`); exige(segs, p.segmento, `parte ${p.id}.segmento`) })
+  for (const p of c.partes) {
+    if (p.servicio && p.tipo !== 'aliado_transversal') problemas.push(`parte ${p.id}: el servicio solo va en un aliado transversal`)
+    if (p.empresas !== undefined && p.servicio !== 'contable') problemas.push(`parte ${p.id}: las empresas que lleva solo van con el servicio contable`)
+  }
   c.gastos.forEach((g) => exige(libros, g.libro, `gasto ${g.id}.libro`))
   c.equipo.forEach((e) => exige(libros, e.libro, `equipo ${e.id}.libro`))
   c.intercompania.forEach((i) => { if (!libros.has(i.de) && !segs.has(i.de)) problemas.push(`intercompania ${i.id}.de: «${i.de}» no existe`); if (!libros.has(i.a) && !ents.has(i.a)) problemas.push(`intercompania ${i.id}.a: «${i.a}» no existe`) })
@@ -287,6 +297,16 @@ export function validaCaso(x: unknown): { ok: true; caso: Caso } | { ok: false; 
 
 /** Las partes que negocian y firman: por defecto los socios internos; el caso lo puede declarar por parte. */
 export const enLaMesa = (p: Parte): boolean => p.enLaMesa ?? p.tipo === 'socio_interno'
+
+/**
+ * El mes en que una parte empieza a participar: el suyo si el caso lo dice, y si no, la apertura de su libro. Antes de
+ * que su libro abra el motor no le paga nada, así que tampoco cuentan su tiempo ni lo que ganaría en otra parte. Un
+ * `desde` propio anterior a la apertura vale: es quien trabaja en abrirlo. Sin ninguno de los dos, participa desde antes
+ * del corte.
+ */
+export function entradaDe(c: Pick<Caso, 'libros'>, p: Pick<Parte, 'desde' | 'libro'>): string | undefined {
+  return p.desde ?? c.libros.find((l) => l.id === p.libro)?.desde
+}
 
 const MARGEN_DE = new Set(['aliado_vertical', 'aliado_transversal', 'especialista'])
 

@@ -348,7 +348,7 @@
   },
   {
    "id": "TPL-plataforma",
-   "nombre": "Plataforma de produccion Turno 25: contrato unico (zod a MCP, CLI y Agent Card), plano de control multitenant con RLS, release firmado con SSH, agente de sync con preflight en sombra y rollback por SLO, MCP remoto OAuth 2.1, A2A con aprobacion humana, trazas OTLP sin contenido y grafo de soluciones (0.3.0, laboratorio con tenants sinteticos)",
+   "nombre": "Plataforma de produccion Turno 25: contrato unico (zod a MCP, CLI y Agent Card), plano de control multitenant con RLS, release firmado con SSH, agente de sync con preflight en sombra y rollback por SLO, MCP remoto OAuth 2.1, A2A con aprobacion humana, trazas OTLP sin contenido y grafo de soluciones (0.5.1, laboratorio con tenants sinteticos)",
    "tipo": "software", "clase": "INFRA", "estado": "blueprint",
    "ubicacion": "tools/plataforma", "responsable": "dep-sw",
    "origen": ["docs/goals/plataforma-t25.md", "docs/goals/plataforma-t25-propuesta.md", ".claude/specs/019-plataforma-t25/spec.md"],
@@ -460,7 +460,7 @@
    "tipo": "software", "clase": "FABRICA", "estado": "produccion",
    "ubicacion": ".claude/gobernanza", "responsable": "dep-sw",
    "origen": [".claude/specs/001-gobernanza-agentica"],
-   "cubre": [".claude/gobernanza", ".claude/settings.json", ".claude/example.mcp.json", ".claude/presupuesto-contexto.json", ".claude/hooks/log-tool-usage.sh", "docs/ALINEACION-GOBERNANZA-hermes-os-a2a.md", "scripts/verifica-gobernanza.mjs", "scripts/audita-secretos.mjs", "scripts/audita-fugas.mjs", "scripts/sello-validate.mjs", "scripts/prepara-gate.mjs", "scripts/mide-contexto.mjs", "scripts/vigila-versiones.mjs", "scripts/actualiza-node.mjs", "scripts/limpia-tmp.mjs", "scripts/prueba-limpia-tmp.mjs", "scripts/a2a", "scripts/prueba-actualiza-a2a.ts", "scripts/lib", "scripts/verifica-privado.mjs", "scripts/verifica-marca-blanca.mjs", "scripts/hooks"]
+   "cubre": [".claude/gobernanza", ".claude/settings.json", ".claude/example.mcp.json", ".claude/presupuesto-contexto.json", ".claude/hooks/log-tool-usage.sh", "docs/ALINEACION-GOBERNANZA-hermes-os-a2a.md", "scripts/verifica-gobernanza.mjs", "scripts/audita-secretos.mjs", "scripts/audita-fugas.mjs", "scripts/sello-validate.mjs", "scripts/prepara-gate.mjs", "scripts/mide-contexto.mjs", "scripts/linea-base.mjs", "scripts/gobernanza", "scripts/capturas", "scripts/ci", "scripts/prueba-selector.mjs", "scripts/evidencia.mjs", "scripts/revisa-binarios.mjs", "evidencia.manifest.json", "scripts/vigila-versiones.mjs", "scripts/actualiza-node.mjs", "scripts/limpia-tmp.mjs", "scripts/prueba-limpia-tmp.mjs", "scripts/a2a", "scripts/prueba-actualiza-a2a.ts", "scripts/lib", "scripts/verifica-privado.mjs", "scripts/verifica-marca-blanca.mjs", "scripts/hooks"]
   },
   {
    "id": "TPL-manifiesto-gates",

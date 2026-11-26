@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const arg = (nombre, porDefecto) => {
   const i = process.argv.indexOf(`--${nombre}`);
@@ -58,9 +59,9 @@ const abre = async (caso) => {
   await pagina.waitForFunction(() => document.querySelectorAll('[data-estado]').length === 20);
 };
 const captura = async (nombre, selector) => {
-  const ruta = join(SALIDA, `${nombre}.png`);
-  if (selector) await pagina.locator(selector).screenshot({ path: ruta });
-  else await pagina.screenshot({ path: ruta, fullPage: false });
+  const ruta = join(SALIDA, `${nombre}.webp`);
+  if (selector) await pagina.locator(selector).screenshot().then((b) => guardaCaptura(b, ruta));
+  else await pagina.screenshot({ fullPage: false }).then((b) => guardaCaptura(b, ruta));
   console.log(`  captura: ${ruta}`);
 };
 const panel = (n) => pagina.locator(`[data-prueba="panel-${n}"]`);
@@ -72,7 +73,7 @@ await abre();
 resultados.semaforo = await pagina.$$eval('[data-estado]', (els) => els.map((e) => ({ caso: e.id, estado: e.dataset.estado })));
 resultados.resumen = await pagina.locator('[data-prueba="resumen"]').innerText();
 await captura('01-mapa-salas');
-await pagina.screenshot({ path: join(SALIDA, '01b-mapa-completo.png'), fullPage: true });
+await pagina.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(SALIDA, '01b-mapa-completo.webp')));
 
 // (b) notas de voz a texto: antes (audio de muestra) / despues (texto + latencia)
 }

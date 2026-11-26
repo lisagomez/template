@@ -80,16 +80,59 @@ test('el caso estrecha con su motivo; si pide un rango más ancho no se aplica y
   const red = ps.find((p) => p.id === 'regalia-red')!
   assert.deepEqual([red.min, red.max, red.rango.origen, red.rango.fuente, red.rango.aviso], [0.05, 0.07, 'caso', 'contrato de franquicia vigente', null])
   for (const p of ps.filter((x) => x.tipo === 'honorario-especialista')) {
-    assert.deepEqual([p.min, p.max, p.rango.origen], [0.18, 0.4, 'motor'])
-    assert.match(p.rango.aviso ?? '', /más ancho que 0\.18 a 0\.4 \(motor\); no se aplica/)
+    assert.deepEqual([p.min, p.max, p.rango.origen], [0.28, 0.45, 'giro'])
+    assert.match(p.rango.aviso ?? '', /más ancho que 0\.28 a 0\.45 \(giro\); no se aplica/)
   }
 })
 
+type ParteCruda = Record<string, unknown>
+const conDespacho = (cambia: (at1: ParteCruda) => void) => conCambios('taller-cocinas', (x) => cambia((x.partes as ParteCruda[]).find((p) => p.id === 'AT1')!))
+
 test('un rango relativo va por veces el valor vigente del caso, redondeado en pesos', () => {
-  const c = caso('taller-cocinas')
+  const c = conDespacho((at1) => { delete at1.servicio; delete at1.empresas })
   const cat = catalogo({ politica: { 'fee-mensual': { min: 0.8, max: 1.25, escala: 'relativa', ...fuente } } })
   const fee = palancasDe(c, cat).find((p) => p.tipo === 'fee-mensual')!
   assert.deepEqual([fee.min, fee.max, fee.rango.origen], [Math.round(fee.actual * 0.8), Math.round(fee.actual * 1.25), 'politica'])
+})
+
+test('TAR-11: el fee va por el servicio que presta el transversal, y el contable por cada empresa que lleva', () => {
+  const cat = catalogo({ giros: { cocinas: { nombre: 'Cocinas', rangos: { 'fee-contable': { min: 3000, max: 7000, escala: 'por-empresa', ...fuente } } } } })
+  const fee = (c: Caso) => palancasDe(c, cat).find((p) => p.id === 'fee-AT1')!
+  const una = fee(caso('taller-cocinas'))
+  assert.deepEqual([una.tipo, una.min, una.max, una.rango.origen, una.rango.aviso], ['fee-contable', 3000, 7000, 'giro', null])
+  const tres = fee(conDespacho((at1) => { at1.empresas = 3 }))
+  assert.deepEqual([tres.min, tres.max], [9000, 21000], 'con tres empresas, el rango por empresa por tres')
+  // sin decir cuántas lleva, el rango por empresa no se aplica: vale el supuesto del motor, y se avisa
+  const sinCuenta = fee(conDespacho((at1) => { delete at1.empresas }))
+  assert.deepEqual([sinCuenta.tipo, sinCuenta.min, sinCuenta.max, sinCuenta.rango.origen], ['fee-contable', 6000, 19200, 'motor'])
+  assert.match(sinCuenta.rango.aviso ?? '', /lo fija por empresa y la parte no dice cuántas lleva/)
+  // sin servicio, el fee mensual genérico, que el rango contable no toca
+  const generico = fee(conDespacho((at1) => { delete at1.servicio; delete at1.empresas }))
+  assert.deepEqual([generico.tipo, generico.rango.origen], ['fee-mensual', 'motor'])
+  assert.deepEqual(palancasDe(caso('ceiba'), null).filter((p) => p.id.startsWith('fee-')).map((p) => `${p.id}:${p.tipo}`), ['fee-P08:fee-marketing', 'fee-P09:fee-contable', 'fee-P10:fee-ti'])
+  // el servicio es de un transversal, y las empresas que lleva solo van con el contable
+  const malo = (cambia: (x: Record<string, unknown>) => void) => { const x = crudo('taller-cocinas'); cambia(x); const r = validaCaso(x); return r.ok ? [] : r.problemas }
+  const partes = (x: Record<string, unknown>) => x.partes as ParteCruda[]
+  assert.deepEqual(malo((x) => { partes(x).find((p) => p.id === 'A1')!.servicio = 'contable' }), ['parte A1: el servicio solo va en un aliado transversal'])
+  assert.deepEqual(malo((x) => { partes(x).find((p) => p.id === 'AT1')!.servicio = 'ti' }), ['parte AT1: las empresas que lleva solo van con el servicio contable'])
+})
+
+test('TAR-11: la 0.3.0 del laboratorio fija los rangos que tienen fuente, y cada caso los resuelve por su giro', () => {
+  const cat = rangosDelLaboratorio()
+  assert.ok(cat.firma, 'la versión con los rangos de mercado la firma el laboratorio')
+  const de = (id: string) => Object.fromEntries(palancasDe(caso(id), cat).map((p) => [p.id, [p.min, p.max, p.rango.origen]]))
+  const red = de('red-dental')
+  assert.deepEqual(red['regalia-red'], [0.043, 0.1, 'giro']); assert.deepEqual(red['regalia-u-norte'], [0.04, 0.1, 'giro'])
+  assert.deepEqual(red['hon-E-ZAP'], [0.28, 0.45, 'giro'])
+  assert.deepEqual(red['fee-AT1'], [12000, 28000, 'giro'], 'el contable de la red lleva cuatro empresas, de 3 a 7 mil cada una')
+  assert.deepEqual(red['ph-AT1'], [0, 0.01, 'politica'])
+  assert.equal(red['sueldo-F1']![2], 'motor', 'el sueldo de director no tiene fuente: sigue con el supuesto del motor')
+  const ceiba = de('ceiba')
+  assert.deepEqual(ceiba['fee-P08'], [8000, 25000, 'giro']); assert.deepEqual(ceiba['fee-P09'], [9000, 21000, 'giro'])
+  assert.equal(ceiba['fee-P10']![2], 'motor', 'la fuente del fee de TI no dice si es al mes: sigue con el supuesto del motor')
+  assert.deepEqual(ceiba['rs-V1'], [0, 0.2, 'giro']); assert.deepEqual(ceiba['com-origen'], [0, 0.15, 'giro'])
+  const taller = de('taller-cocinas')
+  assert.deepEqual(taller['fee-AT1'], [8000, 15000, 'giro'], 'en cocinas, el de mediana empresa'); assert.deepEqual(taller['com-origen'], [0.02, 0.1, 'giro'])
 })
 
 test('sin giro, o con un giro que el catálogo no tiene, la estrategia lo avisa', () => {

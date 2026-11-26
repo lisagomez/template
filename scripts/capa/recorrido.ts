@@ -19,6 +19,7 @@ import { chromium, type BrowserContext, type Page } from 'playwright';
 import type { Cuenta } from '../sgi/local.ts';
 import type { SiembraDelRecorrido } from './siembra-recorrido.ts';
 import { contexto, DENTRO } from './verifica-enchufes.mjs';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const BASE = arg('base') ?? 'http://localhost:3011';
@@ -140,7 +141,7 @@ async function visita(c: BrowserContext, r: Ruta, n: number): Promise<Resultado>
   const errores: string[] = [];
   p.on('console', (m) => { if (m.type() === 'error') errores.push(m.text().split('\n')[0]!.slice(0, 240)); });
   p.on('pageerror', (e) => errores.push(`pageerror: ${e.message.split('\n')[0]!.slice(0, 240)}`));
-  const captura = `${DIR}/${String(n).padStart(2, '0')}-${r.ruta.replace(/^\//, '').replace(/[[\]]/g, '').replace(/\//g, '_') || 'inicio'}.png`;
+  const captura = `${DIR}/${String(n).padStart(2, '0')}-${r.ruta.replace(/^\//, '').replace(/[[\]]/g, '').replace(/\//g, '_') || 'inicio'}.webp`;
   const res: Resultado = { ruta: r.ruta, visitada: '', modulo: r.modulo, visto: '', ok: false, errores, captura, nota: '' };
   try {
     const destino = await concreta(p, r.ruta);
@@ -154,12 +155,12 @@ async function visita(c: BrowserContext, r: Ruta, n: number): Promise<Resultado>
     const lienzo = (await p.locator('[data-capa-ranura=lienzo]').innerText()).trim().length;
     const estado = respuesta?.status() ?? 0;
     await p.waitForTimeout(400);
-    await p.screenshot({ path: captura });
+    await p.screenshot().then((b) => guardaCaptura(b, captura));
     res.ok = estado < 400 && res.visto === r.modulo && r.modulo !== '' && lienzo > 0 && errores.length === 0;
     res.nota = `HTTP ${estado} · lienzo ${lienzo} caracteres`;
   } catch (e) {
     res.nota = `EXCEPCIÓN: ${e instanceof Error ? e.message.split('\n')[0] : String(e)}`;
-    await p.screenshot({ path: captura }).catch(() => undefined);
+    await p.screenshot().then((b) => guardaCaptura(b, captura)).catch(() => undefined);
   } finally {
     await p.close();
   }

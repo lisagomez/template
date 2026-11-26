@@ -36,3 +36,16 @@ limit needs to be increased». Desde las 11:00 UTC de ese día salía igual en t
 del código: la señal es el validate local, y arreglar el pago (Billing & plans) le toca al laboratorio. Ese mismo día
 el vigilante repitió el error del 19/11 (`gh pr checks --json` con el stderr a `/dev/null`) y dio vueltas 80 min. Vale la
 receta de `gh run list`.
+El 25/11 el laboratorio puso al día el método de pago (Settings → Billing and licensing → Payment information). El
+`gh run rerun` de #361 arrancó a los pocos segundos, sin push nuevo.
+
+**25/11 (#361–#366), lo que pasa con una pila de PR:** `pull_request` solo mira los PR contra `main`, así que uno
+apilado (base `optimiza/…`) no lanza nada. Para probar el workflow de una rama: `gh workflow run gates.yml --ref <rama>`,
+que corre todo (`--todo` fuera de `pull_request`). Y volvió a morder `gh pr edit`: falla por «Projects (classic)» sin
+tocar el cuerpo. Ya está en `.claude/rules/aprendizajes-stack.md` (13/09), con su salida por `gh api -X PATCH`.
+
+**25/11 (#361), el rojo de `tools/dictado` se repitió, ahora con nombre:** `hook: sin dictado en el puerto sale 0…`,
+`write EPIPE`, 1 de 169, en un PR que no toca dictado. El workflow nuevo de `optimiza/ci` pasó esa misma suite a la
+vez. La causa: sin dictado, `scripts/habla-respuesta.sh` sale en su línea 8 sin leer stdin, y la prueba
+(`pruebas/hook-habla.ts`, `corre`) escribe en `hijo.stdin` sin escuchar su `'error'`. Si el hijo ya cerró la tubería,
+el EPIPE queda sin manejar. El hook hace bien en no leer; el arreglo es de la prueba.

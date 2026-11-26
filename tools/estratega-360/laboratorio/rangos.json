@@ -1,8 +1,8 @@
 {
  "catalogo": 1,
- "version": "0.1.1",
- "descripcion": "Rangos de las palancas por giro (TAR-11 de la spec 017). La 0.1.1 fija solo la política de los multiplicadores de la cap table (efectivo de 1 a 4, tiempo fijo en 2); lo demás sigue con el supuesto del motor y la estrategia lo dice, hasta que el laboratorio lo fije con su fuente y firme la versión. Por giro va lo que es mercado (regalías, honorarios, rev share, comisiones); en «politica», lo que es política del laboratorio para todos los giros (multiplicadores de la cap table, participación virtual).",
- "firma": {"nombre": "lisagomez", "fecha": "2026-11-24"},
+ "version": "0.3.0",
+ "descripcion": "Rangos de las palancas por giro (TAR-11 de la spec 017) y referencias de lo que gana un eslabón en otra parte (TAR-30). La 0.1.1 fijó la política de los multiplicadores de la cap table (efectivo de 1 a 4, tiempo fijo en 2). La 0.2.0 añadió las referencias del giro dental, por hora de aporte, y para el franquiciatario el rendimiento sin riesgo de su capital. La 0.3.0 fija los rangos de mercado que tienen fuente verificada: el fee por servicio (el contable por empresa, el de marketing), el honorario de los especialistas dentales, las regalías, el rev share, la comisión de origen y la participación virtual. Lo que no tiene fuente (el fee de TI, el factor de JV, el honorario de setup, el porcentaje de ingresos y su tope, el sueldo de director, la IP) sigue con el supuesto del motor y la estrategia lo dice. Donde la fuente mide sobre otra base que el motor, la cifra se copia tal cual y la fuente lo dice. Por giro va lo que es mercado; en «politica», lo que es política del laboratorio para todos los giros.",
+ "firma": {"nombre": "lisagomez", "fecha": "2026-11-25"},
  "politica": {
   "mult-efectivo": {
    "min": 1, "max": 4, "escala": "absoluta",
@@ -13,11 +13,90 @@
    "min": 2, "max": 2, "escala": "absoluta",
    "fuente": "Política del laboratorio: fijo en el 2 que Slicing Pie da a lo no monetario; la búsqueda no lo mueve. El peso del dinero frente al tiempo lo pone el efectivo, de 1 a 4: la proporción efectivo : tiempo va de 0.5 a 2, y la de Slicing Pie queda en el techo.",
    "fecha": "2026-11-24"
+  },
+  "participacion-virtual": {
+   "min": 0, "max": 0.01, "escala": "absoluta",
+   "fuente": "Founder Institute, FAST v3 (fi.co/fast, julio de 2026): asesor estándar 0.50 %, 0.25 % y 0.10 % en pre-seed, seed y serie A; experto 1.00 %, 0.75 % y 0.50 %. El techo es su máximo. FAST es equity real para un asesor que no cobra; aquí va encima de un fee, así que el piso 0 es no darla.",
+   "fecha": "2026-11-25"
   }
  },
  "giros": {
-  "dental": { "nombre": "Servicios dentales", "rangos": {} },
-  "software-consultoria": { "nombre": "Software y consultoría", "rangos": {} },
-  "cocinas": { "nombre": "Cocinas y closets a la medida", "rangos": {} }
+  "dental": {
+   "nombre": "Servicios dentales",
+   "rangos": {
+    "regalia-red": {
+     "min": 0.043, "max": 0.1, "escala": "absoluta",
+     "fuente": "FRANdata, A Look at Franchise Royalty Fees 2012-2018 (2,425 marcas de EE. UU.): promedio estable de 6 %; por sector, de 4.3 % (fotografía) a 10 % (servicios a empresas), y Health & Fitness 5.8 %. Mide sobre venta bruta y el motor cobra sobre lo cobrado: la cifra se copia tal cual.",
+     "fecha": "2026-11-25"
+    },
+    "regalia-unidad": {
+     "min": 0.04, "max": 0.1, "escala": "absoluta",
+     "fuente": "FRANdata 2018 (la misma): el techo es el sector de mayor promedio (10 %); el piso, el arranque del ejemplo escalonado de Palm Beach Tan («1- 12 months from opening date: 4% of gross sales», luego 5 % y 6 %). Sobre venta bruta; el motor cobra sobre lo cobrado, y se copia tal cual.",
+     "fecha": "2026-11-25"
+    },
+    "honorario-especialista": {
+     "min": 0.28, "max": 0.45, "escala": "absoluta",
+     "fuente": "Cain Watters, Determine Associate Compensation (2021, EE. UU.): «28-35% for general practices, 35-45% for endodontics and 35% and up for periodontic and oral surgery practices», sobre producción ajustada o cobranza. Es referencia de EE. UU.: el dato mexicano lo traen las primeras entrevistas.",
+     "fecha": "2026-11-25"
+    },
+    "fee-contable": {
+     "min": 3000, "max": 7000, "escala": "por-empresa",
+     "fuente": "Praxium, Tabulador de honorarios contables 2026 (10-sep-2026): PYME persona moral «$3,000-7,000» al mes por empresa, antes de IVA, con contabilidad electrónica, pagos provisionales, IVA, DIOT, nómina e IMSS. Lo publica un despacho que vende ese servicio.",
+     "fecha": "2026-11-25"
+    }
+   },
+   "referencias": {
+    "especialista": {
+     "porHora": 169.9,
+     "fuente": "IMCO, Compara Carreras (comparacarreras.imco.org.mx), «Estomatología y odontología general»: ingreso mensual con posgrado de 30,581.45 pesos, entre las 180 horas con que el motor cuenta un tiempo completo. Es el promedio de los dentistas con posgrado, empleados o por su cuenta: no separa especialidades ni a quien cobra por honorario.",
+     "fecha": "2026-11-24"
+    },
+    "franquiciatario": {
+     "porHora": 123.56, "tasaCapital": 0.062,
+     "fuente": "Su tiempo: IMCO, Compara Carreras, «Estomatología y odontología general», ingreso mensual promedio de 22,241.06 pesos entre 180 horas. Su capital, si todavía no lo pone: CETES a 28 días, 6.20 % anual en la subasta que Banxico fecha el 26/11/2026 (cuadro CF107, serie SF43936), y el capital de vuelta al final. Es la tasa sin riesgo, la alternativa más baja posible. El ya invertido no cuenta.",
+     "fecha": "2026-11-24"
+    }
+   }
+  },
+  "software-consultoria": {
+   "nombre": "Software y consultoría",
+   "rangos": {
+    "fee-contable": {
+     "min": 3000, "max": 7000, "escala": "por-empresa",
+     "fuente": "Praxium, Tabulador de honorarios contables 2026 (10-sep-2026): PYME persona moral «$3,000-7,000» al mes por empresa, antes de IVA, con contabilidad electrónica, pagos provisionales, IVA, DIOT, nómina e IMSS. Lo publica un despacho que vende ese servicio.",
+     "fecha": "2026-11-25"
+    },
+    "fee-marketing": {
+     "min": 8000, "max": 25000, "escala": "absoluta",
+     "fuente": "Cronoshare, ¿Cuánto cuesta una agencia de marketing digital? (6-ene-2026): «$8,000 MXN - $25,000 MXN / mes», precio promedio nacional; la calculadora de la misma página dice «IVA incluido». Es el promedio de una plataforma de servicios, no una encuesta.",
+     "fecha": "2026-11-25"
+    },
+    "rev-share": {
+     "min": 0, "max": 0.2, "escala": "absoluta",
+     "fuente": "HubSpot, Solutions Program Policies: «Partner Revenue Share is equal to 20% of the monthly recurring Net Revenue and is paid for up to three (3) years». Es el techo; HubSpot paga sobre lo que trae el partner y el motor sobre todo el ingreso del segmento, y se copia tal cual. El piso 0 es no pagarlo.",
+     "fecha": "2026-11-25"
+    },
+    "comision-origen": {
+     "min": 0, "max": 0.15, "escala": "absoluta",
+     "fuente": "Agorapulse, Referral Partner: «We offer a generous 15% commission on the first year's contract value». Es el techo y el único dato verificado; el piso 0 es no pagar comisión.",
+     "fecha": "2026-11-25"
+    }
+   }
+  },
+  "cocinas": {
+   "nombre": "Cocinas y closets a la medida",
+   "rangos": {
+    "fee-contable": {
+     "min": 8000, "max": 15000, "escala": "por-empresa",
+     "fuente": "Praxium, Tabulador de honorarios contables 2026 (10-sep-2026): mediana empresa «$8,000-15,000» al mes por empresa, antes de IVA. En cocinas va el de mediana y no el de PYME (3-7 mil): el taller del laboratorio paga 12 mil por una SAS, y su entrevista dice que otro despacho le cobraría 8 mil.",
+     "fecha": "2026-11-25"
+    },
+    "comision-origen": {
+     "min": 0.02, "max": 0.1, "escala": "absoluta",
+     "fuente": "Ethan Allen, Trade FAQ (Canadá, 2023): a diseñadores, «a referral fee equal to 7% of the amount of the client's purchase», y 10 % sobre lo que pase de 50 mil al año; a constructores, inmobiliarias y home stagers, 2 %. Se paga hasta que el cliente recibe y paga. Son muebles: no se encontró un programa de cocinas en México.",
+     "fecha": "2026-11-25"
+    }
+   }
+  }
  }
 }

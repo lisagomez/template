@@ -9,13 +9,17 @@ import { z } from 'zod'
 
 export const TIPOS_PALANCA = [
   'mult-efectivo', 'mult-tiempo', 'mult-ip', 'rev-share', 'factor-jv', 'honorario-setup', 'comision-origen', 'pct-ingresos',
-  'tope-mensual', 'participacion-virtual', 'fee-mensual', 'honorario-especialista', 'sueldo-director', 'regalia-red', 'regalia-unidad',
+  'tope-mensual', 'participacion-virtual', 'fee-mensual', 'fee-contable', 'fee-marketing', 'fee-ti', 'honorario-especialista',
+  'sueldo-director', 'regalia-red', 'regalia-unidad',
 ] as const
 export type TipoPalanca = (typeof TIPOS_PALANCA)[number]
 export const tipoPalancaEsquema = z.enum(TIPOS_PALANCA)
 
-/** `absoluta`: el valor tal cual. `relativa`: veces el valor vigente del caso (un fee de 0.5× a 1.6× el que tiene). */
-export type Escala = 'absoluta' | 'relativa'
+/**
+ * `absoluta`: el valor tal cual. `relativa`: veces el valor vigente del caso (un fee de 0.5× a 1.6× el que tiene).
+ * `por-empresa`: por cada empresa que lleva la parte (el fee de un despacho contable que lleva tres empresas).
+ */
+export type Escala = 'absoluta' | 'relativa' | 'por-empresa'
 export interface Rango { min: number; max: number; escala: Escala }
 
 /** Los supuestos del motor: los rangos con que nació el prototipo (2026-11-19), sin fuente de mercado. */
@@ -31,6 +35,9 @@ export const RANGOS_MOTOR: Readonly<Record<TipoPalanca, Rango>> = {
   'tope-mensual': { min: 5000, max: 60000, escala: 'absoluta' },
   'participacion-virtual': { min: 0, max: 0.01, escala: 'absoluta' },
   'fee-mensual': { min: 0.5, max: 1.6, escala: 'relativa' },
+  'fee-contable': { min: 0.5, max: 1.6, escala: 'relativa' },
+  'fee-marketing': { min: 0.5, max: 1.6, escala: 'relativa' },
+  'fee-ti': { min: 0.5, max: 1.6, escala: 'relativa' },
   'honorario-especialista': { min: 0.18, max: 0.4, escala: 'absoluta' },
   'sueldo-director': { min: 0.6, max: 1.8, escala: 'relativa' },
   'regalia-red': { min: 0.04, max: 0.1, escala: 'absoluta' },
@@ -41,7 +48,7 @@ const fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'fecha AAAA-MM-DD')
 export const giroEsquema = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/, 'giro en minúsculas y guiones')
 const ordenado = <T extends { min: number; max: number }>(r: T) => r.min <= r.max
 const rangoCatalogoEsquema = z.strictObject({
-  min: z.number(), max: z.number(), escala: z.enum(['absoluta', 'relativa']).default('absoluta'),
+  min: z.number(), max: z.number(), escala: z.enum(['absoluta', 'relativa', 'por-empresa']).default('absoluta'),
   fuente: z.string().min(1).max(400), fecha,
 }).refine(ordenado, 'el mínimo pasa del máximo')
 const rangosPorTipo = z.partialRecord(tipoPalancaEsquema, rangoCatalogoEsquema)
@@ -49,10 +56,17 @@ const rangosPorTipo = z.partialRecord(tipoPalancaEsquema, rangoCatalogoEsquema)
 /** Tipos de eslabón de la cadena (las partes que no están en la mesa por defecto). */
 export const tipoEslabonEsquema = z.enum(['aliado_vertical', 'aliado_transversal', 'especialista', 'franquiciatario'])
 /**
- * Referencia de mercado de lo que gana un eslabón en otra parte por el mismo aporte, al mes (spec 017, RF-61). Solo se
- * usa si el catálogo está firmado, y la estrategia la dice como referencia, no como dato del eslabón.
+ * Referencia de mercado de lo que gana un eslabón en otra parte por el mismo aporte (spec 017, RF-61). Va por hora de
+ * aporte y se multiplica por las horas al mes del eslabón: un monto al mes por giro y tipo no escala, porque dentro de
+ * un tipo hay eslabones de tamaños muy distintos. Si el eslabón todavía no pone su capital (entra, o abre su libro,
+ * después del corte), `tasaCapital` es lo que ese dinero rendiría al año sin arriesgarlo, y el capital vuelve al final;
+ * el que ya está invertido no cuenta (decidido por el laboratorio el 2026-11-24). Solo se usa si el
+ * catálogo está firmado, y la estrategia la dice como referencia, no como dato del eslabón.
  */
-const referenciaEsquema = z.strictObject({ mensual: z.number().nonnegative(), fuente: z.string().min(1).max(400), fecha })
+const referenciaEsquema = z.strictObject({
+  porHora: z.number().nonnegative(), tasaCapital: z.number().min(0).max(1).optional(),
+  fuente: z.string().min(1).max(400), fecha,
+})
 
 export const catalogoRangosEsquema = z.strictObject({
   catalogo: z.literal(1),
@@ -97,14 +111,21 @@ export interface RangosDelCaso { giro?: string | undefined; rangos?: Partial<Rec
 
 /**
  * El rango de una palanca: el del giro si el catálogo lo fija, si no el de su política, si no el supuesto del motor;
- * y encima, lo que estreche el caso. `actual` es el valor vigente (para los rangos relativos), y en pesos se redondea.
+ * y encima, lo que estreche el caso. `actual` es el valor vigente (para los rangos relativos), `empresas` las que lleva
+ * la parte (para los rangos por empresa), y en pesos se redondea. Un rango por empresa sin saber cuántas lleva no se
+ * aplica: vale el supuesto del motor, y se avisa.
  */
-export function resuelveRango(tipo: TipoPalanca, actual: number, formato: 'pct' | 'factor' | 'pesos', c: RangosDelCaso, cat: CatalogoRangos | null): RangoResuelto {
+export function resuelveRango(tipo: TipoPalanca, actual: number, formato: 'pct' | 'factor' | 'pesos', c: RangosDelCaso, cat: CatalogoRangos | null, empresas?: number): RangoResuelto {
   const deGiro = c.giro ? cat?.giros[c.giro]?.rangos[tipo] : undefined
   const dePolitica = cat?.politica[tipo]
+  if ((deGiro ?? dePolitica)?.escala === 'por-empresa' && !(empresas && empresas > 0)) {
+    const motor = resuelveRango(tipo, actual, formato, c, null)
+    return { ...motor, aviso: motor.aviso ?? `${tipo}: el catálogo ${cat!.version} lo fija por empresa y la parte no dice cuántas lleva; vale el supuesto del motor` }
+  }
   const r = deGiro ?? dePolitica ?? RANGOS_MOTOR[tipo]
   const origen: OrigenRango = deGiro ? 'giro' : dePolitica ? 'politica' : 'motor'
-  const valor = (x: number) => (r.escala === 'relativa' ? (formato === 'pesos' ? Math.round(actual * x) : actual * x) : x)
+  const por = r.escala === 'relativa' ? actual : r.escala === 'por-empresa' ? empresas! : 1
+  const valor = (x: number) => (r.escala === 'absoluta' ? x : formato === 'pesos' ? Math.round(por * x) : por * x)
   const base: RangoResuelto = {
     min: valor(r.min), max: valor(r.max), origen, fuente: deGiro?.fuente ?? dePolitica?.fuente ?? null,
     version: origen === 'motor' ? null : (cat?.version ?? null), firmado: origen !== 'motor' && !!cat?.firma, aviso: null,

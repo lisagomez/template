@@ -28,12 +28,16 @@
 
 - [x] **TAR-9 · Diagnóstico, palancas, límites y cumplimiento** con reglas citadas de `tools/conocimiento` (0.2.0 al construirlo; 0.3.0 al traer `main`, con las mismas reglas).
 - [x] **TAR-10 · La misma estrategia sin modelo de lenguaje**, con el guardián de cifras probado.
-- [ ] **TAR-11 · Rangos de las palancas** por giro, fijados por el laboratorio. El mecanismo ya está (2026-11-20): el
+- [x] **TAR-11 · Rangos de las palancas** por giro, fijados por el laboratorio. El mecanismo ya está (2026-11-20): el
   catálogo `laboratorio/rangos.json`, con los giros dental, software y consultoría y cocinas; cada caso declara su giro
   y la estrategia dice qué rangos siguen con el supuesto del motor. La 0.1.1, firmada por el laboratorio el 2026-11-24
-  (#353), fija la política de los multiplicadores de la cap table (efectivo de 1 a 4, tiempo fijo en 2), con su fuente;
-  las fuentes del resto están en `docs/goals/estratega-360-rangos-fuentes.md`. Faltan para la 0.2.0: el fee mensual
-  por servicio, los honorarios de especialistas dentales, y las regalías y el rev share.
+  (#353), fija la política de los multiplicadores de la cap table (efectivo de 1 a 4, tiempo fijo en 2), con su fuente.
+  La 0.2.0 trae las referencias de TAR-30. La 0.3.0, firmada por el laboratorio el 2026-11-25, fija los rangos de
+  mercado que tienen fuente: el fee por servicio (el contable por empresa, el de marketing), el honorario de los
+  especialistas dentales, las regalías, el rev share, la comisión de origen y la participación virtual. Las fuentes y
+  el antes y el después están en `docs/goals/estratega-360-rangos-fuentes.md`. Lo que no tiene fuente sigue con el
+  supuesto del motor y la estrategia lo dice (decisión del 2026-11-22). El dato mexicano de los especialistas lo traen
+  las primeras entrevistas.
 - [ ] **TAR-12 · Sembrar las reglas que faltan** (LISR 140, LISR 94, LFT 117 y 127, LIVA 15 fr. XIV, NIF D-1, NIF B-2, LMV 13, LFPIORPI 25 %, RESICO): las siembra el laboratorio, con su firma.
 
 ## Fase 4 — Capa semántica
@@ -64,7 +68,8 @@
 - [x] **TAR-22 · Plan y tareas de la enmienda aprobados** por el laboratorio el 2026-11-24.
 - [x] **TAR-23 · Golden de la tabla del 2026-11-23**: partes en banda por escenario con la propuesta de cada caso
   (Ceiba 10/9/9, taller 5/3/3, red dental 3/6/2), como prueba y antes de tocar el motor. Hecho el 2026-11-24 en
-  `pruebas/escenarios.ts`, commiteado antes del primer cambio al motor.
+  `pruebas/escenarios.ts`, commiteado antes del primer cambio al motor. El 2026-11-25 la red dental pasó a 2/7/2: una
+  parte sin mes de entrada propio entra ahora cuando abre su libro (ver el plan).
 - [x] **TAR-24 · Choques y tramos por mes en el motor** (RF-45 a RF-47): esquema con topes, `hasta` de la parte y el
   multiplicador `cac`. Un escenario sin choques da lo mismo que hoy (TAR-23 y RNF-5), y RNF-1 sigue en pie. Hecho: cinco
   tipos, invariantes del motor sobre cada uno y sobre todos juntos, y el efecto de cada uno medido el mes en que entra.
@@ -83,9 +88,12 @@
   peor escenario» (0.442 contra 0.462) y sin el choque vuelve a la de hoy. El margen es delgado, y la razón no es que la
   otra aguante mejor la salida del estudio (ahí pierde 0.709 contra 0.639): la salida le quita a la de hoy su ventaja en
   ese escenario. La explicación lo dice así.
-- [ ] **TAR-30 · Referencias de mercado de lo que gana un eslabón en otra parte**, por giro y tipo de eslabón: el
+- [x] **TAR-30 · Referencias de mercado de lo que gana un eslabón en otra parte**, por giro y tipo de eslabón: el
   esquema del catálogo las admite; los números con su fuente, y la firma de la versión nueva, son del laboratorio. El
-  esquema ya las admite (2026-11-24) y solo se usan con el catálogo firmado; faltan los números y la firma.
+  laboratorio decidió el 2026-11-24 que van por hora de aporte, con el capital que todavía no se invierte a la tasa de
+  CETES. El catálogo 0.2.0
+  trae las del giro dental (IMCO y Banxico), y los aliados transversales y verticales quedan sin referencia. Las fuentes
+  están en `docs/goals/estratega-360-referencias-fuentes.md`. La 0.2.0 la firmó el laboratorio el 2026-11-24.
 - [x] **TAR-31 · Vista de escenarios** en la página del laboratorio (opciones, dos pérdidas, peor escenario y marcas),
   probada con Playwright. Hecho: se calcula en el navegador (un worker); `scripts/estratega-360/capturas.mjs --solo-escenarios`.
 - [x] **TAR-32 · Validate completo** en el worktree, después del commit, y PR: #354 (spec, plan y tareas) y #356 (la fase

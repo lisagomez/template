@@ -11,6 +11,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const SALIDA = join(RAIZ, 'docs', 'goals', 'estratega-360-capturas')
@@ -41,17 +42,17 @@ async function tablero(navegador, errores) {
   await p.fill('[data-prueba="instruccion"]', 'muestra flujo operativo y ebitda por libro en 2028')
   await p.click('[data-prueba="entender"]')
   await p.waitForSelector('[data-prueba="entendido"]')
-  await p.screenshot({ path: join(SALIDA, 'tablero-entendido-claro-1360.png'), fullPage: true })
+  await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(SALIDA, 'tablero-entendido-claro-1360.webp')))
   const entendido = await p.textContent('[data-prueba="entendido"]')
   await p.click('[data-prueba="aplicar"]')
   await p.waitForTimeout(300)
-  await p.screenshot({ path: join(SALIDA, 'tablero-aplicado-claro-1360.png'), fullPage: true })
+  await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(SALIDA, 'tablero-aplicado-claro-1360.webp')))
   await p.fill('[data-prueba="instruccion"]', 'muestra nps por libro')
   await p.click('[data-prueba="entender"]')
   await p.click('[data-prueba="aplicar"]')
   await p.waitForSelector('[data-prueba="rechazo"]')
   const rechazo = await p.textContent('[data-prueba="rechazo"]')
-  await p.screenshot({ path: join(SALIDA, 'tablero-rechazo-claro-1360.png'), fullPage: true })
+  await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(SALIDA, 'tablero-rechazo-claro-1360.webp')))
   await ctx.close()
   return { entendido, rechazo }
 }
@@ -59,7 +60,7 @@ async function tablero(navegador, errores) {
 /** Espera a que el cálculo en el navegador termine (listo o error) y devuelve el estado. */
 const calculado = async (p) => { await p.waitForSelector('[data-prueba="escenarios-estado"]:not([data-estado="calculando"])', { timeout: 180000 }); return p.getAttribute('[data-prueba="escenarios-estado"]', 'data-estado') }
 /** La vista entera: la página tiene su propio contenedor con scroll, así que se agranda la ventana antes de capturar. */
-const captura = async (p, opciones) => { const v = p.viewportSize(); await p.setViewportSize({ width: v.width, height: 3200 }); await p.locator('[data-prueba="escenarios"]').screenshot(opciones); await p.setViewportSize(v) }
+const captura = async (p, archivo) => { const v = p.viewportSize(); await p.setViewportSize({ width: v.width, height: 3200 }); await guardaCaptura(await p.locator('[data-prueba="escenarios"]').screenshot(), join(SALIDA, archivo)); await p.setViewportSize(v) }
 const exige = (ok, texto) => { if (!ok) throw new Error(`escenarios: ${texto}`) }
 
 // espera a la carga, no a la red en reposo: el widget de dictado consulta /api/dictado sin parar y la red nunca descansa
@@ -72,14 +73,14 @@ async function escenarios(navegador, errores) {
   exige(await calculado(p) === 'listo', 'sin pesos no terminó')
   fuera.sinPesos = { recomendada: await p.getAttribute('[data-prueba="recomendada"]', 'data-opcion'), porque: await p.textContent('[data-prueba="porque"]') }
   exige(fuera.sinPesos.recomendada === 'ninguna' && /Sin pesos no hay recomendación/.test(fuera.sinPesos.porque), 'sin pesos recomendó algo')
-  await captura(p, { path: join(SALIDA, 'escenarios-sin-pesos-taller-cocinas-claro-1360.png') })
+  await captura(p, 'escenarios-sin-pesos-taller-cocinas-claro-1360.webp')
   await p.goto(`${url}&pesos=${PESOS}`, { waitUntil: 'load', timeout: 180000 })
   exige(await calculado(p) === 'listo', 'con pesos no terminó')
   fuera.conPesos = { recomendada: await p.getAttribute('[data-prueba="recomendada"]', 'data-opcion'), frenteAHoy: await p.textContent('[data-prueba="frente-a-hoy"]'), opciones: await p.locator('[data-prueba^="opcion-"]').count() }
   exige(fuera.conPesos.recomendada === 'aguanta', `con los pesos de TAR-29 recomendó ${fuera.conPesos.recomendada}`)
   exige(/En sin-estudio \(Falla plantada/.test(fuera.conPesos.frenteAHoy ?? ''), 'no explicó la falla plantada')
   exige(fuera.conPesos.opciones >= 2 && fuera.conPesos.opciones <= 3, `${fuera.conPesos.opciones} opciones a la vista`)
-  await captura(p, { path: join(SALIDA, 'escenarios-con-pesos-taller-cocinas-claro-1360.png') })
+  await captura(p, 'escenarios-con-pesos-taller-cocinas-claro-1360.webp')
   // un peso a medias: el núcleo no lo adivina
   for (const e of ['conservador', 'agresivo', 'sin-estudio']) await p.fill(`[data-prueba="peso-${e}"]`, '')
   await p.click('[data-prueba="calcular"]')
@@ -90,7 +91,7 @@ async function escenarios(navegador, errores) {
   ({ ctx, p } = await pagina(navegador, MODOS[1], errores))
   await p.goto(`${url}&pesos=${PESOS}`, { waitUntil: 'load', timeout: 180000 })
   exige(await calculado(p) === 'listo', 'en oscuro a 390 no terminó')
-  await captura(p, { path: join(SALIDA, 'escenarios-con-pesos-taller-cocinas-oscuro-390.png') })
+  await captura(p, 'escenarios-con-pesos-taller-cocinas-oscuro-390.webp')
   await ctx.close()
   return fuera
 }
@@ -110,8 +111,8 @@ for (const modo of MODOS) {
   for (const [vista, caso] of PANTALLAS) {
     await p.goto(`${BASE}?vista=${vista}&caso=${caso}`, { waitUntil: 'networkidle', timeout: 180000 })
     await p.waitForSelector(`[data-prueba="vista-${vista}"]`)
-    const archivo = `${vista}-${caso}-${modo.id}.png`
-    await p.screenshot({ path: join(SALIDA, archivo), fullPage: true })
+    const archivo = `${vista}-${caso}-${modo.id}.webp`
+    await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(SALIDA, archivo)))
     const anchoDoc = await p.evaluate(() => document.documentElement.scrollWidth)
     hechas.push({ archivo, desbordeHorizontal: anchoDoc > modo.ancho + 1 })
   }

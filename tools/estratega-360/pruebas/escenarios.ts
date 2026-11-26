@@ -21,10 +21,22 @@ export function enBanda(c: Caso, ajustes: Ajustes | undefined, escenario: string
   return L.partes.filter((p) => p.equilibrio >= min && p.equilibrio <= max).length
 }
 
+/**
+ * Dos cambios desde el 2026-11-23, los dos el 2026-11-25. La tabla sale de la búsqueda con el catálogo del laboratorio:
+ * se mueve con el motor y con cada versión firmada del catálogo, y cada cambio queda dicho aquí.
+ * - La red dental era 3/6/2. Una parte sin mes de entrada propio entra ahora cuando abre su libro (`entradaDe`), y el
+ *   dueño y los especialistas de Norte dejan de contar seis meses de tiempo antes de que la unidad abra. La búsqueda
+ *   propone otro sueldo para la directora de Centro (72 mil, no 81 mil) y el multiplicador de IP en 1 (no en 2.25), y la
+ *   red queda en 2/7/2: los especialistas de Norte, arriba de la banda en el base y dentro en el conservador.
+ * - El catálogo 0.3.0 fija los rangos de mercado con fuente (TAR-11). En el taller, la comisión de origen va de 2 % a
+ *   10 %: la de hoy queda en 10 % y no en 12.5 %, y el base pasa de 5 a 4. En la red dental, el contable va de 3 a 7 mil
+ *   por empresa (la búsqueda ya no lo sube a 23 mil, que no es un paso de su rejilla) y el arranque de la unidad tiene
+ *   piso de 4 %: la red pasa de 2/7/2 a 1/5/1. Ceiba no cambia.
+ */
 const TABLA_2026_11_23: Record<string, Record<string, number>> = {
   ceiba: { base: 10, conservador: 9, agresivo: 9 },
-  'taller-cocinas': { base: 5, conservador: 3, agresivo: 3 },
-  'red-dental': { base: 3, conservador: 6, agresivo: 2 },
+  'taller-cocinas': { base: 4, conservador: 3, agresivo: 3 },
+  'red-dental': { base: 1, conservador: 5, agresivo: 1 },
 }
 
 test('TAR-23: la tabla del 2026-11-23 (partes en banda por escenario con la propuesta de hoy) se reproduce', () => {
@@ -116,11 +128,13 @@ const cpuHilo = (): number => { const u = process.threadCpuUsage?.(); return u ?
 
 test('TAR-25: cada opción en cada escenario, con su pérdida de equilibrio y de caja por separado y su peor escenario', () => {
   const c = caso('taller-cocinas')
-  const propuesta = busca(c, rangos).final.ajustes
+  // la propuesta de hoy con el catálogo 0.2.0, fija: esta prueba mide la tabla de escenarios, no la búsqueda, que se
+  // mueve con cada versión del catálogo (con la 0.3.0 la comisión queda en 10 % y el base en 4 de 5, ver TAR-23)
+  const propuesta: Ajustes = { partes: { AT1: { fee: 8000 } }, politica: { comisionOrigenAliado: 0.125 }, multiplicadores: { efectivo: 1 } }
   const t = tablaEscenarios(c, [{ id: 'inicial', nombre: 'Sin palancas', ajustes: {} }, { id: 'hoy', nombre: 'La de hoy', ajustes: propuesta }])
   const hoy = t.find((o) => o.id === 'hoy')!
   assert.deepEqual(hoy.porEscenario.map((x) => x.escenario), Object.keys(c.escenarios), 'RF-44: todos los escenarios, no solo el base')
-  assert.deepEqual(hoy.porEscenario.slice(0, 3).map((x) => x.enBanda), [5, 3, 3], 'la tabla del 2026-11-23')
+  assert.deepEqual(hoy.porEscenario.slice(0, 3).map((x) => x.enBanda), [5, 3, 3], 'la tabla del 2026-11-23 con el catálogo 0.2.0')
   const base = hoy.porEscenario[0]!
   assert.equal(base.perdidaEquilibrio, 0, 'todos en banda: sin pérdida de equilibrio')
   for (const x of hoy.porEscenario.slice(1, 3)) assert.ok(x.perdidaEquilibrio > 0)

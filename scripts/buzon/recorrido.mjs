@@ -10,6 +10,7 @@
 import { chromium } from 'playwright';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const APP = process.env.APP ?? 'http://localhost:3001';
 const SALIDA = process.env.SALIDA;
@@ -20,7 +21,7 @@ const paso = (n, ok, detalle = '') => { pasos.push({ n, ok, detalle }); console.
 
 const navegador = await chromium.launch();
 const pagina = await navegador.newPage({ viewport: { width: 1000, height: 1400 } });
-const foto = (nombre) => pagina.screenshot({ path: join(SALIDA, 'capturas', `${nombre}.png`), fullPage: true });
+const foto = (nombre) => pagina.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(SALIDA, 'capturas', `${nombre}.webp`)));
 try {
   await pagina.goto(`${APP}/buzon`);
   paso('sin sesión, /buzon manda a entrar', pagina.url().includes('/login'));

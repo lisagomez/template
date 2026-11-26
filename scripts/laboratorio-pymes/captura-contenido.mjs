@@ -9,6 +9,7 @@
 import { mkdirSync, writeFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i === -1 ? d : process.argv[i + 1]; };
 const URL_BASE = arg('url', 'http://localhost:3000');
@@ -20,7 +21,7 @@ const pagina = await contexto.newPage();
 const errores = [];
 pagina.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
 pagina.on('pageerror', (e) => errores.push(String(e)));
-const foto = async (loc, nombre) => { await loc.scrollIntoViewIfNeeded(); await loc.screenshot({ path: join(SALIDA, nombre) }); return nombre; };
+const foto = async (loc, nombre) => { await loc.scrollIntoViewIfNeeded(); await loc.screenshot().then((b) => guardaCaptura(b, join(SALIDA, nombre))); return nombre; };
 const hechas = [];
 
 // 1. Galería visual del laboratorio
@@ -28,28 +29,28 @@ await pagina.goto(`${URL_BASE}/laboratorio-pymes`, { waitUntil: 'networkidle' })
 await pagina.getByRole('button', { name: 'Piezas y carruseles' }).first().click();
 await pagina.waitForFunction(() => [...document.querySelectorAll('[data-prueba="compara-visual"]')].every((e) => e.getAttribute('data-diferencia') !== ''), null, { timeout: 30_000 });
 const diferencias = await pagina.locator('[data-prueba="compara-visual"]').evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-diferencia'))));
-hechas.push(await foto(pagina.locator('[data-prueba="caso-piezas-3"]'), '1-galeria-carrusel.png'));
+hechas.push(await foto(pagina.locator('[data-prueba="caso-piezas-3"]'), '1-galeria-carrusel.webp'));
 await pagina.getByRole('button', { name: 'Video por código' }).first().click();
-hechas.push(await foto(pagina.locator('[data-prueba="caso-video-7"]'), '2-galeria-video.png'));
+hechas.push(await foto(pagina.locator('[data-prueba="caso-video-7"]'), '2-galeria-video.webp'));
 const estados = await pagina.locator('[data-estado]').evaluateAll((els) => els.map((e) => e.getAttribute('data-estado')));
 
 // 2. Estudio con el negocio de ejemplo
 await pagina.goto(`${URL_BASE}/estudio`, { waitUntil: 'networkidle' });
 await pagina.locator('[data-prueba="carga-ejemplo"]').click();
 await pagina.locator('[data-prueba="carrusel"]').first().waitFor({ timeout: 60_000 });
-hechas.push(await foto(pagina.locator('[data-prueba="carrusel"]').first(), '3-carrusel.png'));
+hechas.push(await foto(pagina.locator('[data-prueba="carrusel"]').first(), '3-carrusel.webp'));
 const [descarga] = await Promise.all([pagina.waitForEvent('download'), pagina.locator('[data-prueba="descarga-png"]').first().click()]);
 const rutaPng = join(SALIDA, '4-pieza-exportada.png');
 await descarga.saveAs(rutaPng);
 hechas.push('4-pieza-exportada.png');
 const control = pagina.locator('[data-prueba="control-instante"]');
 await control.fill('0'); await pagina.waitForTimeout(200);
-hechas.push(await foto(pagina.locator('[data-prueba="preview-video"]'), '5-video-cuadro-inicial.png'));
+hechas.push(await foto(pagina.locator('[data-prueba="preview-video"]'), '5-video-cuadro-inicial.webp'));
 await control.fill(await control.getAttribute('max')); await pagina.waitForTimeout(200);
-hechas.push(await foto(pagina.locator('[data-prueba="preview-video"]'), '6-video-cuadro-final.png'));
+hechas.push(await foto(pagina.locator('[data-prueba="preview-video"]'), '6-video-cuadro-final.webp'));
 await pagina.locator('[data-prueba="genera-mp4"]').click();
 await pagina.locator('[data-prueba="mp4-listo"]').waitFor({ timeout: 120_000 });
-hechas.push(await foto(pagina.locator('#video'), '7-video-mp4.png'));
+hechas.push(await foto(pagina.locator('#video'), '7-video-mp4.webp'));
 const huellaMp4 = await pagina.locator('[data-prueba="mp4-listo"] p').textContent();
 
 // 3. Aprobación en el celular (navegación dentro de la app: la sesión se conserva)
@@ -65,9 +66,9 @@ await pagina.locator('[data-prueba="item-aprobar"]').nth(3).getByRole('button', 
 await pagina.waitForTimeout(500);
 const tras = await pagina.locator('[data-prueba="item-aprobar"]').evaluateAll((els) => els.slice(0, 4).map((e) => e.getAttribute('data-estado')));
 await pagina.evaluate(() => window.scrollTo(0, 0));
-await pagina.screenshot({ path: join(SALIDA, '8-aprobar-celular.png') });
-hechas.push('8-aprobar-celular.png');
-hechas.push(await foto(pagina.locator('[data-prueba="item-aprobar"]').nth(1), '9-aprobar-huella.png'));
+await pagina.screenshot().then((b) => guardaCaptura(b, join(SALIDA, '8-aprobar-celular.webp')));
+hechas.push('8-aprobar-celular.webp');
+hechas.push(await foto(pagina.locator('[data-prueba="item-aprobar"]').nth(1), '9-aprobar-huella.webp'));
 const resumen = await pagina.locator('[data-prueba="resumen-aprobacion"]').textContent();
 await navegador.close();
 

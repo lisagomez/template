@@ -21,6 +21,12 @@
  *       node scripts/corre-gates.mjs cdc          (lo que exige un CDC y no se paga siempre)
  *       node scripts/corre-gates.mjs <perfil> --sigue   (no para en el primer rojo)
  *       node scripts/corre-gates.mjs <perfil> --lista    (solo enumera, no corre nada)
+ *       --excepto a,b   esos los corre otro trabajo del CI (población «en otro trabajo»)
+ *       --sellos        no repite un gate cuya llave (entradas + comando + Node) ya pasó aquí (población «sellado»)
+ *       SELECCION (env, JSON del plan de CI): en modo `selectivo` lo no elegido no corre («no seleccionado»); en
+ *       `sombra` corre todo y avisa si falla algo que el selector no eligió (un falso verde del selector).
+ * «No seleccionado», «sellado» y «en otro trabajo» NUNCA cuentan como pasados, y una corrida con algo saltado no
+ * escribe el sello del árbol (`predeploy` no puede fiarse de un validate incompleto).
  * Exit: 0 si todo lo activo del perfil paso; 1 en cuanto algo falla o no se puede correr.
  */
 import { spawnSync } from 'node:child_process';
@@ -28,6 +34,9 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { correGate, cortaAlInterrumpir } from './lib/corre-gate.mjs';
 import { cargaManifiesto, gatesDelPerfil, inactivos, ManifiestoInvalido } from './lib/gates.mjs';
+import { MODO_CI } from './lib/ci.mjs';
+import { cuentaPoblaciones } from './lib/poblaciones.mjs';
+import { abreSellos } from './lib/sellos.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const rojo = (s) => `\x1b[31m${s}\x1b[0m`;
@@ -39,6 +48,10 @@ const argv = process.argv.slice(2);
 const perfil = argv.find((a) => !a.startsWith('-'));
 const sigue = argv.includes('--sigue');
 const soloLista = argv.includes('--lista');
+const lista = (n) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1].split(',').filter(Boolean) : []; };
+const excepto = lista('excepto');
+const seleccion = process.env.SELECCION ? JSON.parse(process.env.SELECCION) : null;
+const elegido = (g) => !seleccion || seleccion.todo || seleccion.gates.includes(g.nombre);
 
 if (!perfil) {
   console.error('Uso: node scripts/corre-gates.mjs <perfil> [--sigue] [--lista]');
@@ -66,10 +79,15 @@ try {
 
 const cfg = manifiesto.perfiles[perfil];
 const siempre = cfg.siempre ?? [];
+const enOtroTrabajo = gates.filter((g) => excepto.includes(g.nombre)).map((g) => g.nombre);
+const noSeleccionados = MODO_CI === 'selectivo' ? gates.filter((g) => !excepto.includes(g.nombre) && !elegido(g)).map((g) => g.nombre) : [];
+const aCorrer = gates.filter((g) => !enOtroTrabajo.includes(g.nombre) && !noSeleccionados.includes(g.nombre));
 const enSuOrden = [
-  ...gates.filter((g) => siempre.includes(g.nombre)),
-  ...gates.filter((g) => !siempre.includes(g.nombre)),
+  ...aCorrer.filter((g) => siempre.includes(g.nombre)),
+  ...aCorrer.filter((g) => !siempre.includes(g.nombre)),
 ];
+const sellos = argv.includes('--sellos') ? abreSellos(raiz, manifiesto) : null;
+const sellados = [];
 
 if (soloLista) {
   for (const g of enSuOrden) console.log(`${g.nombre}\t${g.comando}`);
@@ -112,8 +130,10 @@ if (!corta && cfg.atajo === 'sello') {
 
 if (!corta) {
   for (const gate of enSuOrden.filter((g) => !siempre.includes(g.nombre))) {
+    if (sellos?.vigente(gate)) { sellados.push(gate.nombre); console.log(gris(`▸ ${gate.nombre}: sellado (mismas entradas, comando y Node que una corrida verde): no se repite`)); continue; }
     const r = await corre(gate);
     resultados.push({ gate, ...r });
+    if (r.estado === 'paso') sellos?.anota(gate);
     if (r.estado !== 'paso' && !sigue) break;
   }
 }
@@ -122,7 +142,8 @@ if (!corta) {
 const pasaron = resultados.filter((r) => r.estado === 'paso');
 const rojos = resultados.filter((r) => r.estado !== 'paso');
 const apagados = inactivos(manifiesto);
-const pendientes = enSuOrden.length - resultados.length;
+const pendientes = enSuOrden.length - resultados.length - sellados.length;
+const poblaciones = cuentaPoblaciones({ resultados: resultados.map((r) => ({ nombre: r.gate.nombre, estado: r.estado })), noSeleccionados, sellados, enOtroTrabajo });
 
 console.log(`\n${'─'.repeat(72)}`);
 for (const r of pasaron) console.log(`  ${verde('✓')} ${r.gate.nombre} ${gris(r.evidencia)}`);
@@ -134,6 +155,14 @@ if (pendientes > 0) console.log(gris(`  · ${pendientes} gate(s) sin correr: se 
 
 console.log('');
 console.log(`  ${verde(`pasaron: ${pasaron.length}`)}   ${ambar(`inactivos declarados: ${apagados.length}`)}   ${rojos.length ? rojo(`rojos: ${rojos.length}`) : `rojos: 0`}`);
+if (!poblaciones.completo) {
+  console.log(ambar(`  no seleccionados: ${noSeleccionados.length}   sellados: ${sellados.length}   en otro trabajo: ${enOtroTrabajo.length}   — NO cuentan como pasados`));
+}
+if (seleccion && MODO_CI === 'sombra') {
+  const falsos = rojos.filter((r) => !elegido(r.gate)).map((r) => r.gate.nombre);
+  for (const g of falsos) console.log(`::warning title=Falso verde del selector::${g} fallo y el selector no lo habia elegido`);
+  console.log(gris(`  sombra: el selector habria corrido ${gates.filter(elegido).length} de ${gates.length}; falsos verdes: ${falsos.length}`));
+}
 if (apagados.length) {
   console.log(ambar(`\n  Los ${apagados.length} inactivos NO cuentan como pasados. Estan declarados con motivo:`));
   for (const g of apagados) console.log(gris(`    · ${g.nombre} — ${g.motivo.split('.')[0]}.`));
@@ -144,7 +173,7 @@ if (rojos.length > 0) {
   process.exit(1);
 }
 
-if (cfg.cierre === 'sella') {
+if (cfg.cierre === 'sella' && poblaciones.completo) {
   console.log('');
   const s = spawnSync('node', ['scripts/sello-validate.mjs', '--sella'], { cwd: raiz, stdio: 'inherit' });
   if (s.status !== 0) {
@@ -153,5 +182,6 @@ if (cfg.cierre === 'sella') {
   }
 }
 
-console.log(verde(`\nGate ${perfil} en VERDE: ${pasaron.length}/${pasaron.length} gates activos pasaron.`));
+const saltados = gates.length - pasaron.length;
+console.log(verde(`\nGate ${perfil} en VERDE: ${pasaron.length}/${pasaron.length} gates activos pasaron${saltados ? ` (${saltados} sin correr aqui: no cuentan como pasados; el arbol no se sella)` : ''}.`));
 process.exit(0);
