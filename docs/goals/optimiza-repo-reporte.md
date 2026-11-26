@@ -241,12 +241,11 @@ entradas propuestas viven fuera, con «Aprobado por» vacío y la casilla de apr
 2. **El selector es prudente por construcción** y solo se probó en sombra simulada. Encontró una dependencia real que
    el grafo no veía (`../../trio/dist/…`, no versionado) y que solo se seleccionaba por casualidad: hay más rutas así.
    Por eso va en sombra, y por eso el paso a `selectivo` es un CDC aparte.
-3. **El workflow no se ha corrido en GitHub** (ámbar). El PR de `ci` (#364) no lo estrena: va contra
-   `optimiza/binarios` y `pull_request` solo mira los PR contra `main`. Se lanza a mano con `workflow_dispatch` sobre
-   `optimiza/ci`, que corre todo (§9). Y desde el 24/11, hacia las 11:00 UTC, Actions no arranca ningún job en este
-   repo: «recent account payments have failed» (Billing & plans). Hasta que el laboratorio lo arregle no hay CI para
-   este PR ni para ningún otro, y la señal es el `validate` local. Si la protección de rama exige el check
-   `validate`, hay que apuntarla a `veredicto`.
+3. **Resuelto: el workflow ya corrió en GitHub** (§12). El PR de `ci` (#364) no lo estrenaba: va contra
+   `optimiza/binarios` y `pull_request` solo mira los PR contra `main`. Se lanzó con `workflow_dispatch` sobre
+   `optimiza/ci` cuando el laboratorio arregló el pago de Actions, que no arrancaba ningún job desde el 24/11 («recent
+   account payments have failed»). Queda abierto: si la protección de rama exige el check `validate`, hay que
+   apuntarla a `veredicto`.
 4. **+29 % de minutos de runner** a cambio de −67 % de espera. Si el plan de GitHub cobra los minutos, la palanca
    siguiente es partir `resto` y no repetir `prepara-gate` en cada shard.
 5. **La evidencia registrada y aún no subida** solo existe en el disco de quien la tomó (`registra` lo avisa).
@@ -295,8 +294,9 @@ En este orden (cada uno es un `!` corto; el script está en el home):
    carpeta que bajó, sin «→ git»), 16 siembras, y el clon temporal borrado.
 5. `! bash ~/optimiza-repo-pasos.sh prs` — hecho el 2026-11-25: #361 a #366.
    `! bash ~/optimiza-repo-pasos.sh cuerpos` pone al día sus cuerpos tras cada ronda (puntas y `validate`).
-6. Arreglar el pago de Actions (§8.3) y luego `! bash ~/optimiza-repo-pasos.sh ci`: el `workflow_dispatch` sobre
-   `optimiza/ci`, la primera corrida del workflow nuevo. En verde, `ci-paralelo` pasa a morado.
+6. Pago de Actions y `! bash ~/optimiza-repo-pasos.sh ci`: hecho el 2026-11-26, verde (§12). El reintento de #361
+   salió rojo por una prueba intermitente de `tools/dictado` que esta pila no toca (§12):
+   `! gh run rerun 45620879545 --failed --repo lisagomez/template`.
 7. Capa B del CDC de contexto en una sesión fría (`regresion -- --trampa`), en otra sesión.
 8. Fusionar en el orden de §7; al fusionar cada CDC, pegar su entrada firmada en la bitácora y borrar la propuesta.
 
@@ -322,5 +322,38 @@ Los 12 inactivos son los mismos de `main` y cada uno lleva su `motivo` y su `fal
 `main` avanzó 10 commits con los PR ya abiertos (`estratega-360` y `plataforma`). No trajo binarios ni tocó los
 escritores de capturas ni `.gitignore`. Merges hacia adelante en el mismo orden. Choca solo `inventario/INVENTARIO.md`,
 y en todas las ramas la vista sale regenerada (§8.12). Además: `c5a9c1cb` en `ci` corrige en su CDC cómo se estrena el
-workflow (§8.3). El `validate` tras el commit de cada punta va en el cuerpo de su PR (`cuerpos`) y en el commit que
-cierre `ci-paralelo`: no puede ir dentro del commit que valida.
+workflow (§8.3). `taskset -c 0-3 npm run validate` tras el commit de cada punta (las que están en los PR):
+
+| Rama | Punta | `validate` |
+|---|---|---|
+| `optimiza/repo` | `019a808d` | exit 0 · 39 pasaron, 12 inactivos declarados, 0 rojos |
+| `optimiza/higiene` | `a9046fc0` | exit 0 · 39 pasaron, 12 inactivos declarados, 0 rojos |
+| `optimiza/binarios` | `c8af852e` | exit 0 · 41 pasaron, 12 inactivos declarados, 0 rojos |
+| `optimiza/ci` | `c5a9c1cb` | exit 0 · 41 pasaron, 12 inactivos declarados, 0 rojos |
+| `optimiza/capturas` | `925406c8` | exit 0 · 41 pasaron, 12 inactivos declarados, 0 rojos |
+| `optimiza/contexto` | `e2fda5aa` | exit 0 · 41 pasaron, 12 inactivos declarados, 0 rojos |
+
+## 12. Primera corrida del workflow en GitHub (2026-11-26)
+
+Las dos corridas empezaron con un minuto de diferencia, en runners de GitHub. Cada una con el workflow de su rama:
+
+| | `optimiza/ci` · `c5a9c1cb` (nuevo) | #361 · `optimiza/repo` · `019a808d` (el de `main`) |
+|---|---|---|
+| Run | `45743564089` (`workflow_dispatch`) | `45620879545` (reintento de `pull_request`) |
+| Forma | `plan` → `resto` ∥ `tools (1..4)` → `veredicto` | un trabajo `validate`, en serie |
+| Gates | 41 activos: 40 en `resto` + `prueba:tools` en los shards | 39 activos |
+| Reloj | **6 min 19 s** | 21 min 42 s |
+| Minutos de runner | 23,0 (suma de los siete trabajos) | 21,7 |
+| Resultado | verde: 40 pasaron, 12 inactivos, 0 rojos; 29 suites, 3 251 pruebas | rojo: 38 pasaron, 1 rojo (`prueba:tools`) |
+
+- **Reloj −71 %** con dos gates más, y **+6 % de minutos de runner** (la simulación decía −67 % y +29 %). La
+  simulación usó duraciones locales (32,6 → 10,8 min) y GitHub fue más rápido en las dos formas.
+- `plan` sale en 20 s con `blob:none`. Los shards duran 3:24 · 3:56 · 4:21 · 5:12 y `resto` 5:43, así que el camino
+  crítico ya es `resto`, no `tools`. La palanca siguiente es la de §8.4: partir `resto`.
+- En sombra, el selector «habría corrido 41 de 41» (en `workflow_dispatch` corre todo) con 0 falsos verdes. Las tres
+  líneas «Failed to save» son de la caché de npm: varios trabajos quieren guardar la misma clave y gana uno. No son
+  fallas.
+- **El rojo de #361 no es de esta pila:** `tools/dictado`, 1 de 169, `hook: sin dictado en el puerto sale 0…` con
+  `write EPIPE`. Es el mismo intermitente del 31/10 en la memoria del CI, que ahora trae nombre y causa. Sin
+  dictado, `scripts/habla-respuesta.sh` sale sin leer stdin, y la prueba escribe en `hijo.stdin` sin escuchar su
+  `'error'`. La misma suite pasó en el shard 3 de la corrida nueva. El arreglo es de la prueba, en un PR aparte.

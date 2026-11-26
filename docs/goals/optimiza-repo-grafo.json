@@ -54,8 +54,8 @@
     {
       "id": "ci-paralelo",
       "label": "Fases 3a + 3c + 3d: workflow proyectado desde scripts/lib/ci.mjs con blob:none, matriz LPT de 4, corrida nocturna completa y modo sombra",
-      "estado": "ambar",
-      "evidencia": "workflow plan → resto ∥ tools×4 → veredicto, MODO sombra: 32,6 → 10,8 min simulados; shards = serie en local. Ámbar hasta su primera corrida en GitHub: workflow_dispatch sobre optimiza/ci (el PR va contra optimiza/binarios y pull_request solo mira main), con Actions parado desde el 24/11 por el pago de la cuenta"
+      "estado": "morado",
+      "evidencia": "primera corrida en GitHub (2026-11-26, run 45743564089, workflow_dispatch sobre optimiza/ci en c5a9c1cb): verde de punta a punta en 6 min 19 s de reloj. plan 20 s (blob:none, selección todo) → resto 5:43 (40 pasaron, 12 inactivos, 0 rojos, prueba:tools en otro trabajo) ∥ tools 1..4 = 3:56 · 3:24 · 5:12 · 4:21 (29 suites, 3 251 pruebas, 0 rojas) → veredicto 4 s. Sombra: el selector habría corrido 41 de 41, 0 falsos verdes. A la vez, el workflow en serie de main sobre #361 (019a808d, 39 gates): 21 min 42 s → −71 % de reloj; minutos de runner 23,0 contra 21,7 (+6 %; simulado +29 %). Simulado antes: 32,6 → 10,8 min. La nocturna la proyecta ci.mjs solo en modo selectivo."
     },
     {
       "id": "contexto-fijo",
