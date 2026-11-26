@@ -33,7 +33,7 @@ const nombreDe = (p: Parte) => p.nombre.replace(/\s*\(fictici[ao]s?\)/, '')
  * no están en la lista van al final: el sueldo de director de un franquiciatario lo paga su propia unidad, así que
  * subirlo le pasa el dinero de un bolsillo suyo a otro, y el factor de JV o el tope mensual no son su pago principal.
  */
-const PRIORIDAD = ['rev-share', 'fee-mensual', 'pct-ingresos', 'honorario-especialista', 'honorario-setup', 'comision-origen', 'regalia-unidad', 'participacion-virtual']
+const PRIORIDAD = ['rev-share', 'fee-mensual', 'fee-contable', 'fee-marketing', 'fee-ti', 'pct-ingresos', 'honorario-especialista', 'honorario-setup', 'comision-origen', 'regalia-unidad', 'participacion-virtual']
 const rango = (tipo: string) => { const i = PRIORIDAD.indexOf(tipo); return i < 0 ? PRIORIDAD.length : i }
 
 export function alternativaDe(c: Caso, p: Parte, rangos: CatalogoRangos | null): AlternativaResuelta | null {

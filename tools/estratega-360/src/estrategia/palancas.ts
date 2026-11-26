@@ -16,7 +16,7 @@ export interface Palanca {
   actual: number; etiqueta: string; formato: 'pct' | 'factor' | 'pesos'; afecta: string[]
 }
 type Base = Omit<Palanca, 'tipo' | 'min' | 'max' | 'rango'>
-type Con = (tipo: TipoPalanca, p: Base) => Palanca
+type Con = (tipo: TipoPalanca, p: Base, empresas?: number) => Palanca
 
 export interface Evaluacion {
   ajustes: Ajustes; eq: Record<string, number>; enBanda: number; fuera: string[]; score: number; maxDeuda: number
@@ -29,7 +29,7 @@ export const formatea = (p: Pick<Palanca, 'formato'>, v: number): string => (p.f
 
 /** Las palancas que existen en este caso, deducidas de sus partes, segmentos e intercompañía, con su rango resuelto. */
 export function palancasDe(c: Caso, rangos: CatalogoRangos | null = null): Palanca[] {
-  const con: Con = (tipo, p) => { const rango = resuelveRango(tipo, p.actual, p.formato, c, rangos); return { ...p, tipo, min: rango.min, max: rango.max, rango } }
+  const con: Con = (tipo, p, empresas) => { const rango = resuelveRango(tipo, p.actual, p.formato, c, rangos, empresas); return { ...p, tipo, min: rango.min, max: rango.max, rango } }
   const out: Palanca[] = []
   const socios = c.partes.filter((p) => p.tipo === 'socio_interno').map((p) => p.id)
   const m = c.politica.multiplicadores
@@ -60,7 +60,9 @@ function palancasDeParte(c: Caso, p: Caso['partes'][number], socios: string[], c
     if (p.pct > 0) out.push(con('pct-ingresos', { id: `pct-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'pct', actual: p.pct, etiqueta: `% de ingresos de ${n}`, formato: 'pct', afecta: [p.id] }))
     if (p.pct > 0) out.push(con('tope-mensual', { id: `tope-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'topeMensual', actual: p.topeMensual || 60000, etiqueta: `Tope mensual de ${n}`, formato: 'pesos', afecta: [p.id] }))
     out.push(con('participacion-virtual', { id: `ph-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'phantom', actual: p.phantom, etiqueta: `Participación virtual de ${n}`, formato: 'pct', afecta: [p.id, ...socios] }))
-    if (p.fee > 0) out.push(con('fee-mensual', { id: `fee-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'fee', actual: p.fee, etiqueta: `Fee mensual de ${n}`, formato: 'pesos', afecta: [p.id] }))
+    // con el servicio que presta, el rango de mercado de ese servicio; sin él, el fee mensual genérico
+    const tipo: TipoPalanca = p.servicio ? `fee-${p.servicio}` : 'fee-mensual'
+    if (p.fee > 0) out.push(con(tipo, { id: `fee-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'fee', actual: p.fee, etiqueta: `Fee mensual de ${n}`, formato: 'pesos', afecta: [p.id] }, p.empresas))
   }
   if (p.tipo === 'especialista' && p.honorarioPct > 0) out.push(con('honorario-especialista', { id: `hon-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'honorarioPct', actual: p.honorarioPct, etiqueta: `Honorario de ${n} sobre lo cobrado`, formato: 'pct', afecta: [p.id] }))
   if (p.tipo === 'franquiciatario' && p.sueldo > 0) out.push(con('sueldo-director', { id: `sueldo-${p.id}`, objeto: 'parte', objetoId: p.id, campo: 'sueldo', actual: p.sueldo, etiqueta: `Sueldo de director de ${n}`, formato: 'pesos', afecta: [p.id] }))

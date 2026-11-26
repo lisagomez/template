@@ -64,6 +64,10 @@ choques tiene que dar exactamente lo mismo que hoy.
 - **Los rangos de las palancas son datos, no código** (decisión del laboratorio del 2026-11-20): un catálogo versionado
   que firma el laboratorio, que el núcleo recibe inyectado como las reglas. La búsqueda se mueve dentro del rango
   resuelto (caso, giro, política o motor) y la estrategia dice de dónde salió cada uno.
+- **El fee de un aliado transversal va por el servicio que presta** (decisión del laboratorio del 2026-11-22): la
+  parte declara su servicio (contable, marketing o TI) y su fee toma el rango de ese servicio. El contable va por
+  empresa, y la parte dice cuántas lleva. Un rango por empresa sin ese dato no se aplica: vale el supuesto del motor, y
+  la estrategia lo avisa. Sin servicio, el fee mensual genérico de siempre.
 - **La capa semántica usa DuckDB** en un archivo (sin Docker), con el lock con hashes y el venv en
   `~/.cache/estratega-360-semantica/`, como `tools/estudio-dashboards`.
 - **El cumplimiento lee `tools/conocimiento` por un puerto**; el núcleo no importa otra herramienta.
@@ -178,6 +182,7 @@ choques tiene que dar exactamente lo mismo que hoy.
 2. El plan y las tareas, ya con la spec firmada. **Aprobados el 2026-11-19.**
 3. El CDC del cerebro de lenguaje (clase de routing `agente-estratega` y su prompt), si se cablea.
 4. Los rangos de las palancas por giro y su política, con fuente y fecha por rango, en `laboratorio/rangos.json`.
+   **La 0.3.0 la firmó el laboratorio el 2026-11-25** (TAR-11).
 5. La enmienda de escenarios de la spec. **Aprobada el 2026-11-24.**
 6. El plan y las tareas de la enmienda. **Aprobados el 2026-11-24 (TAR-22).**
 7. Las referencias de mercado de lo que gana un eslabón en otra parte, por giro y tipo de eslabón, con fuente y fecha,
