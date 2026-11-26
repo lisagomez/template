@@ -1,0 +1,229 @@
+# Fase 11 del PRP-020: el release con el Oráculo corregido (2026-11-24/25, laboratorio en ~/.t25-lab)
+
+Todo en 127.0.0.1 con tenants sintéticos. Las aprobaciones son del admin sintético de cada tenant (cli-sync aprueba,
+IdP del laboratorio); el JWT no se imprime.
+
+## 1. Release 1.9.0 (Oráculo 1.6.1, plataforma 0.4.5): publicado y RECHAZADO por el preflight
+
+$ node dist/laboratorio/cli-release.js construye 1.9.0 --canal estable
+release 1.9.0: oraculo@1.6.1 · estudio@0.1.0 · plataforma@0.4.5 · semántica 1.1.1 · migraciones 002_expand_anotaciones, 003_contract_legado_resumen · MetricFlow ×2
+firma de OpenSSH (ssh-keygen -Y verify): válida
+exit=0
+
+$ node dist/laboratorio/cli-release.js verifica estable
+{
+ "ok": true,
+ "version": "1.9.0",
+ "principal": "release@t25-lab",
+ "artefactos": [
+  "oraculo-1.6.1.tgz",
+  "estudio-0.1.0.tgz",
+  "plataforma-0.4.5.tgz",
+  "semantica-1.1.1.tgz",
+  "sbom.cdx.json",
+  "procedencia.intoto.json",
+  "002_expand_anotaciones.sql",
+  "003_contract_legado_resumen.sql"
+ ]
+}
+exit=0
+
+$ node dist/laboratorio/cli-sync.js ciclo t-golfo --informe
+ciclo t-golfo: PREFLIGHT_RECHAZADO · release 1.9.0 · instalada 1.8.0 · 15457 ms
+motivo: contrato de oraculo: cambio mayor (oraculo_preguntar: entrada mayor; oraculo_sincronizar_cloudflare: cambia su efecto) y el release declara 1.6.0 → 1.6.1 · contrato de plataforma: cambio mayor (agente_tablero: cambia su efecto) y el release declara 0.4.0 → 0.4.5
+| Contrato oraculo | ✗ cambio mayor · 1.6.0 → 1.6.1 · oraculo_preguntar: entrada mayor; oraculo_sincronizar_cloudflare: cambia su efecto |
+| Contrato estudio | ✓ cambio ninguno · 0.1.0 → 0.1.0 |
+| Contrato plataforma | ✗ cambio mayor · 0.4.0 → 0.4.5 · agente_tablero: cambia su efecto |
+exit=0
+$ node dist/laboratorio/cli-sync.js ciclo t-centro --informe
+ciclo t-centro: PREFLIGHT_RECHAZADO · release 1.9.0 · instalada 1.8.0 · 14329 ms
+motivo: contrato de oraculo: cambio mayor (oraculo_preguntar: entrada mayor; oraculo_sincronizar_cloudflare: cambia su efecto) y el release declara 1.6.0 → 1.6.1 · contrato de plataforma: cambio mayor (agente_tablero: cambia su efecto) y el release declara 0.4.0 → 0.4.5
+| Contrato oraculo | ✗ cambio mayor · 1.6.0 → 1.6.1 · oraculo_preguntar: entrada mayor; oraculo_sincronizar_cloudflare: cambia su efecto |
+| Contrato estudio | ✓ cambio ninguno · 0.1.0 → 0.1.0 |
+| Contrato plataforma | ✗ cambio mayor · 0.4.0 → 0.4.5 · agente_tablero: cambia su efecto |
+exit=0
+$ node dist/laboratorio/cli-sync.js ciclo t-norte --informe
+ciclo t-norte: PREFLIGHT_RECHAZADO · release 1.9.0 · instalada 1.8.0 · 14395 ms
+motivo: contrato de oraculo: cambio mayor (oraculo_preguntar: entrada mayor; oraculo_sincronizar_cloudflare: cambia su efecto) y el release declara 1.6.0 → 1.6.1 · contrato de plataforma: cambio mayor (agente_tablero: cambia su efecto) y el release declara 0.4.0 → 0.4.5
+| Contrato oraculo | ✗ cambio mayor · 1.6.0 → 1.6.1 · oraculo_preguntar: entrada mayor; oraculo_sincronizar_cloudflare: cambia su efecto |
+| Contrato estudio | ✓ cambio ninguno · 0.1.0 → 0.1.0 |
+| Contrato plataforma | ✗ cambio mayor · 0.4.0 → 0.4.5 · agente_tablero: cambia su efecto |
+exit=0
+$ node dist/laboratorio/cli-sync.js ciclo t-sureste --informe
+ciclo t-sureste: ANILLO_CONGELADO · release 1.9.0 · instalada 1.7.1 · 20 ms
+motivo: anillo congelado: error budget agotado: 1 release(s) revertido(s) por SLO en 30 días · 1.9.0 no es un arreglo
+exit=0
+$ node dist/laboratorio/cli-sync.js ciclo t-occidente --informe
+ciclo t-occidente: AL_DIA · release 1.1.0 · instalada 1.1.0 · 16 ms
+exit=0
+
+## 2. Release 2.0.0 (Oráculo 2.0.0, plataforma 0.5.0)
+
+$ node dist/laboratorio/cli-release.js construye 2.0.0 --canal estable
+release 2.0.0: oraculo@2.0.0 · estudio@0.1.0 · plataforma@0.5.0 · semántica 1.1.1 · migraciones 002_expand_anotaciones, 003_contract_legado_resumen · MetricFlow ×2
+firma de OpenSSH (ssh-keygen -Y verify): válida
+exit=0
+
+$ node dist/laboratorio/cli-release.js verifica estable
+{
+ "ok": true,
+ "version": "2.0.0",
+ "principal": "release@t25-lab",
+ "artefactos": [
+  "oraculo-2.0.0.tgz",
+  "estudio-0.1.0.tgz",
+  "plataforma-0.5.0.tgz",
+  "semantica-1.1.1.tgz",
+  "sbom.cdx.json",
+  "procedencia.intoto.json",
+  "002_expand_anotaciones.sql",
+  "003_contract_legado_resumen.sql"
+ ]
+}
+exit=0
+
+Frente al 1.8.0: runtime, modelos y migraciones iguales; huella del contrato del Oráculo f5914226f5aa (la de BITACORA-CDC).
+
+### Preflight
+
+$ node dist/laboratorio/cli-sync.js ciclo t-golfo --informe
+ciclo t-golfo: ESPERANDO_APROBACION · release 2.0.0 · instalada 1.8.0 · 14898 ms
+motivo: sin aprobación
+
+## Preflight t-golfo: 1.8.0 → 2.0.0 — **APLICABLE**
+Firmado por `release@t25-lab` · informe `073d97b961458f5a` · Oráculo 2.0.0 y plataforma 0.5.0: lo mismo que 1.9.0 con los números que cubren su cambio. Frente al contrato que tienen instalado los tenants (el de 1.8.0), el del Oráculo cambia de forma mayor (entradas estrictas: un cliente que mandaba campos de más recibe un error; y el efecto de oraculo_sincronizar_cloudflare), y el de la plataforma también (el efecto de agente_tablero). El preflight rechazó 1.9.0 porque los declaraba como parche. Runtime, semántica y migraciones, los de 1.8.0.
+
+| Paso | Resultado |
+|---|---|
+| Migraciones | ✓ aplica — · ya estaban 002_expand_anotaciones, 003_contract_legado_resumen |
+| dbt build + test | ✓ Done. PASS=67 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=67 (6562 ms) |
+| MetricFlow validate-configs | ✓ Successfully validated the semantics of built manifest (ERRORS: 0, FUTURE_ERRORS: 0, WARNINGS: 0) (3802 ms) |
+| Diff semántico | agregadas: — · quitadas: — · cambiadas: — · tableros tocados: — |
+| Contrato oraculo | ✓ cambio mayor · 1.6.0 → 2.0.0 · oraculo_preguntar: entrada mayor; oraculo_sincronizar_cloudflare: cambia su efecto |
+| Contrato estudio | ✓ cambio ninguno · 0.1.0 → 0.1.0 |
+| Contrato plataforma | ✓ cambio mayor · 0.4.0 → 0.5.0 · agente_tablero: cambia su efecto |
+| Regresión de conducta | ✓ 5/5 casos |
+| Runtime declarado | MetricFlow ×2 · SLO error ≤ 1 % · memoria ≤ 1536 MB · p95 por medir |
+
+| Consulta dorada | Esperado (conteo directo) | Versión nueva (MetricFlow) | Veredicto |
+|---|---|---|---|
+| Ventas netas ene–sep 2025 | 20,063,778.36 | 20,063,778.36 | ✓ igual |
+| Ventas netas ene–sep 2026 | 23,498,096.83 | 23,498,096.83 | ✓ igual |
+| Margen bruto % ene–sep 2026 | 23.8991 | 23.8991 | ✓ igual |
+| Pedidos completados ene–sep 2026 | 23,292 | 23,292 | ✓ igual |
+| Ticket promedio ene–sep 2026 | 1,008.85 | 1,008.85 | ✓ igual |
+| Participación e-commerce % ene–sep 2026 | 10.4229 | 10.4229 | ✓ igual |
+
+_Límites declarados: El preflight comprueba CORRECCIÓN (cifras, contrato, migraciones, conducta) sobre una copia, sin la carga real: la latencia y la memoria bajo carga las vigila el SLO después de aplicar. Las consultas doradas cubren seis cifras de ventas y pedidos; una métrica que ninguna toca solo aparece en el diff semántico._
+exit=0
+
+$ node dist/laboratorio/cli-sync.js ciclo t-centro --informe
+ciclo t-centro: ESPERANDO_APROBACION · release 2.0.0 · instalada 1.8.0 · 14259 ms
+motivo: sin aprobación
+
+## Preflight t-centro: 1.8.0 → 2.0.0 — **APLICABLE**
+Firmado por `release@t25-lab` · informe `117207fa1dd1ada8` · Oráculo 2.0.0 y plataforma 0.5.0: lo mismo que 1.9.0 con los números que cubren su cambio. Frente al contrato que tienen instalado los tenants (el de 1.8.0), el del Oráculo cambia de forma mayor (entradas estrictas: un cliente que mandaba campos de más recibe un error; y el efecto de oraculo_sincronizar_cloudflare), y el de la plataforma también (el efecto de agente_tablero). El preflight rechazó 1.9.0 porque los declaraba como parche. Runtime, semántica y migraciones, los de 1.8.0.
+
+| Paso | Resultado |
+|---|---|
+| Migraciones | ✓ aplica — · ya estaban 002_expand_anotaciones, 003_contract_legado_resumen |
+| dbt build + test | ✓ Done. PASS=67 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=67 (6170 ms) |
+| MetricFlow validate-configs | ✓ Successfully validated the semantics of built manifest (ERRORS: 0, FUTURE_ERRORS: 0, WARNINGS: 0) (3407 ms) |
+| Diff semántico | agregadas: — · quitadas: — · cambiadas: — · tableros tocados: — |
+| Contrato oraculo | ✓ cambio mayor · 1.6.0 → 2.0.0 · oraculo_preguntar: entrada mayor; oraculo_sincronizar_cloudflare: cambia su efecto |
+| Contrato estudio | ✓ cambio ninguno · 0.1.0 → 0.1.0 |
+| Contrato plataforma | ✓ cambio mayor · 0.4.0 → 0.5.0 · agente_tablero: cambia su efecto |
+| Regresión de conducta | ✓ 5/5 casos |
+| Runtime declarado | MetricFlow ×2 · SLO error ≤ 1 % · memoria ≤ 1536 MB · p95 por medir |
+
+| Consulta dorada | Esperado (conteo directo) | Versión nueva (MetricFlow) | Veredicto |
+|---|---|---|---|
+| Ventas netas ene–sep 2025 | 12,580,678.68 | 12,580,678.68 | ✓ igual |
+| Ventas netas ene–sep 2026 | 16,689,490.44 | 16,689,490.44 | ✓ igual |
+| Margen bruto % ene–sep 2026 | 23.9179 | 23.9179 | ✓ igual |
+| Pedidos completados ene–sep 2026 | 16,060 | 16,060 | ✓ igual |
+| Ticket promedio ene–sep 2026 | 1,039.2 | 1,039.2 | ✓ igual |
+| Participación e-commerce % ene–sep 2026 | 9.6219 | 9.6219 | ✓ igual |
+
+_Límites declarados: El preflight comprueba CORRECCIÓN (cifras, contrato, migraciones, conducta) sobre una copia, sin la carga real: la latencia y la memoria bajo carga las vigila el SLO después de aplicar. Las consultas doradas cubren seis cifras de ventas y pedidos; una métrica que ninguna toca solo aparece en el diff semántico._
+exit=0
+
+$ node dist/laboratorio/cli-sync.js ciclo t-norte --informe
+ciclo t-norte: ESPERANDO_APROBACION · release 2.0.0 · instalada 1.8.0 · 12965 ms
+motivo: sin aprobación
+
+## Preflight t-norte: 1.8.0 → 2.0.0 — **APLICABLE**
+Firmado por `release@t25-lab` · informe `504b4a699ebafba7` · Oráculo 2.0.0 y plataforma 0.5.0: lo mismo que 1.9.0 con los números que cubren su cambio. Frente al contrato que tienen instalado los tenants (el de 1.8.0), el del Oráculo cambia de forma mayor (entradas estrictas: un cliente que mandaba campos de más recibe un error; y el efecto de oraculo_sincronizar_cloudflare), y el de la plataforma también (el efecto de agente_tablero). El preflight rechazó 1.9.0 porque los declaraba como parche. Runtime, semántica y migraciones, los de 1.8.0.
+
+| Paso | Resultado |
+|---|---|
+| Migraciones | ✓ aplica — · ya estaban 002_expand_anotaciones, 003_contract_legado_resumen |
+| dbt build + test | ✓ Done. PASS=67 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=67 (5401 ms) |
+| MetricFlow validate-configs | ✓ Successfully validated the semantics of built manifest (ERRORS: 0, FUTURE_ERRORS: 0, WARNINGS: 0) (3114 ms) |
+| Diff semántico | agregadas: — · quitadas: — · cambiadas: — · tableros tocados: — |
+| Contrato oraculo | ✓ cambio mayor · 1.6.0 → 2.0.0 · oraculo_preguntar: entrada mayor; oraculo_sincronizar_cloudflare: cambia su efecto |
+| Contrato estudio | ✓ cambio ninguno · 0.1.0 → 0.1.0 |
+| Contrato plataforma | ✓ cambio mayor · 0.4.0 → 0.5.0 · agente_tablero: cambia su efecto |
+| Regresión de conducta | ✓ 5/5 casos |
+| Runtime declarado | MetricFlow ×2 · SLO error ≤ 1 % · memoria ≤ 1536 MB · p95 por medir |
+
+| Consulta dorada | Esperado (conteo directo) | Versión nueva (MetricFlow) | Veredicto |
+|---|---|---|---|
+| Ventas netas ene–sep 2025 | 11,662,938.14 | 11,662,938.14 | ✓ igual |
+| Ventas netas ene–sep 2026 | 13,931,687.21 | 13,931,687.21 | ✓ igual |
+| Margen bruto % ene–sep 2026 | 23.7904 | 23.7904 | ✓ igual |
+| Pedidos completados ene–sep 2026 | 13,612 | 13,612 | ✓ igual |
+| Ticket promedio ene–sep 2026 | 1,023.49 | 1,023.49 | ✓ igual |
+| Participación e-commerce % ene–sep 2026 | 9.8893 | 9.8893 | ✓ igual |
+
+_Límites declarados: El preflight comprueba CORRECCIÓN (cifras, contrato, migraciones, conducta) sobre una copia, sin la carga real: la latencia y la memoria bajo carga las vigila el SLO después de aplicar. Las consultas doradas cubren seis cifras de ventas y pedidos; una métrica que ninguna toca solo aparece en el diff semántico._
+exit=0
+
+$ node dist/laboratorio/cli-sync.js ciclo t-sureste --informe
+ciclo t-sureste: ANILLO_CONGELADO · release 2.0.0 · instalada 1.7.1 · 25 ms
+motivo: anillo congelado: error budget agotado: 1 release(s) revertido(s) por SLO en 30 días · 2.0.0 no es un arreglo
+exit=0
+
+$ node dist/laboratorio/cli-sync.js ciclo t-occidente --informe
+ciclo t-occidente: AL_DIA · release 1.1.0 · instalada 1.1.0 · 16 ms
+exit=0
+
+### Aprobación del admin y aplicación
+
+$ node dist/laboratorio/cli-sync.js aprueba t-golfo 2.0.0
+aprobación de t-golfo para 2.0.0: JWT de 584 caracteres (no se imprime)
+$ node dist/laboratorio/cli-sync.js ciclo t-golfo
+ciclo t-golfo: APLICADO · release 2.0.0 · instalada 2.0.0 · 2943 ms
+motivo: aprobado por admin@t-golfo
+SLO tras aplicar: 24 solicitudes · error 0.0 % · p95 31 ms · memoria 518 MB en 5 procesos (presupuesto 1536 MB) → dentro del SLO
+exit=0
+
+$ node dist/laboratorio/cli-sync.js aprueba t-centro 2.0.0
+aprobación de t-centro para 2.0.0: JWT de 588 caracteres (no se imprime)
+$ node dist/laboratorio/cli-sync.js ciclo t-centro
+ciclo t-centro: APLICADO · release 2.0.0 · instalada 2.0.0 · 2825 ms
+motivo: aprobado por admin@t-centro
+SLO tras aplicar: 24 solicitudes · error 0.0 % · p95 29 ms · memoria 506 MB en 5 procesos (presupuesto 1536 MB) → dentro del SLO
+exit=0
+
+$ node dist/laboratorio/cli-sync.js aprueba t-norte 2.0.0
+aprobación de t-norte para 2.0.0: JWT de 584 caracteres (no se imprime)
+$ node dist/laboratorio/cli-sync.js ciclo t-norte
+ciclo t-norte: APLICADO · release 2.0.0 · instalada 2.0.0 · 2756 ms
+motivo: aprobado por admin@t-norte
+SLO tras aplicar: 24 solicitudes · error 0.0 % · p95 32 ms · memoria 514 MB en 5 procesos (presupuesto 1536 MB) → dentro del SLO
+exit=0
+
+## 3. Sabotajes con el laboratorio arriba (servidor.js, cinco puertos en 127.0.0.1)
+
+runtimes: t-golfo@2.0.0 · t-centro@2.0.0 · t-norte@2.0.0 · t-occidente@1.1.0
+43/43 sabotajes en rojo
+(tabla en evidencia/sabotajes.md). Al pararlo, 0 puertos abiertos.
+
+## 4. El guarda de 0.5.1 contra una COPIA del registro real (2026-11-25; el original no se tocó)
+
+lts → 1.8.0: publica · lts → 2.0.0: publica · estable → 2.0.0: publica (entre 0.4 y 0.6 s cada una)
+estable → 1.9.0: SE NIEGA · oraculo: cambio mayor frente al release 1.0.0 (oraculo_preguntar: entrada mayor;
+  oraculo_sincronizar_cloudflare: cambia su efecto) y 1.9.0 declara 1.6.0 → 1.6.1: sube la versión
+lab → 1.4.0: SE NIEGA · oraculo: cambio mayor frente al release 1.0.0 (se quita oraculo_reglas) y 1.4.0 declara
+  1.6.0 → 1.7.0: sube la versión (por la CLI, el sembrado solo entra con `construye 1.4.0 --canal`)

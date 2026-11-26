@@ -1,5 +1,61 @@
 # Cambios de la plataforma
 
+## 0.5.1 — 2026-11-25 (lo que encontró el revisor fresco en 0.4.5 y 0.5.0)
+- **Una aprobación se aplica una vez, también con dos peticiones a la vez.** El frente A2A aplicaba dos veces una
+  solución con una sola aprobación si el agente volvía dos veces a la vez sobre la tarea: la tarea sigue en
+  input-required hasta que la primera termina. Ahora la aplicación en curso se toma antes del primer `await` y la
+  segunda petición espera su resultado; al terminar, el plan pendiente se borra. Prueba nueva, `pruebas/a2a.ts`.
+- **El guarda de saltos no se esquiva.** Compara con cada release publicado desde el que un tenant puede llegar (los
+  anteriores, desde `minimoInstalado`), no solo con el que apunta el canal: el 2.0.0 se comparó con el 1.9.0 rechazado y
+  no probó nada. Vive también en `publicaCanal`, el único punto que mueve punteros, así que construir sin canal y
+  promover después ya no lo salta. Falla cerrado si no puede leer un contrato (antes lo daba por vacío), y el defecto
+  sembrado solo deja pasar el Oráculo, que es lo que toca.
+- **`saltoCubre` no cuenta una bajada de versión como salto**: `2.0.0 → 1.7.0` daba «menor». Lo usa también el preflight.
+- **`cifrasDorada` elige el formato una vez por par y con la cifra redondeada**: 999.99999 se pintaba «1000.0000», sin
+  separador, al lado de un «1,000». Las dos cifras salen ahora con los mismos dígitos significativos.
+- Un release que falla a media escritura no deja su carpeta en el registro (bloqueaba su número), y `def` exige su misma
+  versión. El sabotaje L3 exige que el rechazo sea en el paso `artefacto`.
+- Segunda pasada del revisor: un release sembrado de contrato ya no sirve de base para el producto que rompe (lo dice su
+  procedencia firmada). Tomado como base, el 1.4.0 (Oráculo 1.7.0) impedía promover cualquiera de 1.5.0 a 1.9.0, por
+  ejemplo el 1.8.0 a LTS. Sobre una copia del registro real: el 1.8.0 a LTS y el 2.0.0 pasan; el 1.9.0 y el 1.4.0 se
+  niegan. El defecto sembrado solo omite el Oráculo cuando de verdad trae `contratoRoto`.
+- Si un paso corre en el runtime pero su respuesta no se puede leer, o falla una verificación, la aplicación queda en el
+  grafo como interrumpida, verificada en falso y sin el texto de la excepción; el agente recibe el error t25 de siempre.
+  Solo una caída del proceso deja un paso sin rastro, como dice la entrada firmada del riesgo 4.
+- Cada arreglo, con su prueba y su contraprueba. La medida del riesgo 4 suma el caso de dos peticiones a la vez y
+  comprobaciones que la ponen en rojo. 55/55; sabotajes 30/30 con el laboratorio apagado.
+
+## 0.5.0 — 2026-11-25 (PRP-020, fase 11: el release que el preflight rechazó)
+- **El constructor no mueve un canal a un release que declara menos cambio de contrato del que trae.** Antes de
+  escribir nada en el registro, compara el contrato de cada producto con el que el canal sirve hoy (lo lee del tgz de
+  ese release) con `clasifica` y `saltoCubre`, las mismas funciones que el preflight. Si el salto no lo cubre, se niega
+  y dice qué cambió. El 1.9.0 se publicó declarando como parche un cambio mayor, y el preflight lo rechazó en los tres
+  tenants de la pool. Como un release publicado ya no se rehace, el error quedó fijo en el registro. Un defecto de
+  contrato sembrado (`defecto: 'contrato'`, el 1.4.0) sigue pasando a propósito: ese lo tiene que parar el preflight.
+- La versión sube a 0.5.0 porque, frente a la 0.4.0 que tienen instalada los tenants, el contrato de la plataforma
+  cambia de forma mayor (el efecto de `agente_tablero`). En 0.x, el menor es el mayor (semver §4). El catálogo suma el
+  release 2.0.0 (Oráculo 2.0.0 y plataforma 0.5.0), y el contrato del Oráculo pasa a 2.0.0 con la misma huella.
+- `construyeRelease` acepta `def`, una variante declarada fuera del catálogo. Prueba nueva en `pruebas/release.ts`:
+  el cambio mayor declarado como parche no deja nada en el registro, el declarado como mayor sí se publica, y el
+  1.4.0 sembrado pasa. Contraprueba: sin el guarda, la prueba cae («Missing expected exception»).
+
+## 0.4.5 — 2026-11-24 (PRP-020, fase 9: N21 y el subpath `./superficies`)
+- **N21** (riesgo 16): `cifrasDorada` conserva el separador de miles cuando sube la precisión para separar dos doradas de
+  1000 o más que el redondeo pintaba iguales. Antes, «1,234,567.89» contra «1,234,567.89» pasaba a «1234567.891» contra
+  «1234567.8912». Ahora sale «1,234,567.891» contra «1,234,567.8912». Debajo de 1000 no cambia nada.
+- **`./superficies`**: el subpath apuntaba a `dist/superficies/index.js`, que no existía porque no había
+  `src/superficies/index.ts`. Ahora existe y da los cuatro servidores (IdP, MCP remoto, A2A y web), con `metadatosIdp`,
+  `metadatosRecurso` y `tarjeta`. Los ayudantes HTTP y el plan de solución del grafo siguen siendo internos.
+- Prueba nueva, `pruebas/paquete.ts`: importa cada entrada de `exports` por el nombre del paquete (el camino de un
+  consumidor) y comprueba que esté su `.d.ts`. Otro caso en `pruebas/sync.ts` para N21. Contraprueba: sin el `index`,
+  caen 2 de las 6 de `paquete.ts`; sin el arreglo de N21, cae su caso. Las pruebas pasan de 41 a 48.
+- El contrato del Oráculo (`src/contratos/oraculo.ts`) pasa a 1.6.1, el número que corrige el riesgo 17. La huella
+  no cambia (`f5914226f5aa`): solo cambian el número y la ayuda del archivo generado. El catálogo del laboratorio
+  suma el release 1.9.0 (fase 11 del PRP-020).
+- La prueba «un artefacto cambiado en el registro no pasa» y el sabotaje L3 del tgz leen el nombre del artefacto del
+  manifiesto. Tenían escrito `oraculo-1.6.0.tgz`: con el Oráculo en 1.6.1, el byte iba a un archivo nuevo y el
+  artefacto de verdad quedaba intacto. La prueba cayó y así se vio. Si el archivo no existe, ahora lo dicen.
+
 ## 0.4.4 — 2026-11-24 (las notas N19, N20 y N22 del revisor fresco)
 - **N19**: ninguna superficie devuelve el texto de una excepción. Si el ejecutor A2A lanza (el runtime caído, una
   respuesta que no es JSON), la tarea ya no dice `Agent execution error: <mensaje>`: `execute` no lanza nunca y el estado

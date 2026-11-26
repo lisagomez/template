@@ -271,3 +271,22 @@ justo lo que un auditor pregunta.
   - Lo irreversible, siempre por el freno.
 - **Firmado por** (nombre y rol): **lisagomez** (el laboratorio), 2026-10-29
 - **Vigencia / próxima revisión**: tras el primer mes de uso real.
+
+### 2026-11-25 — Plataforma t25 · A2A — las tareas viven en memoria (riesgo 4 del reporte)
+- **Decisión**: el frente A2A de `tools/plataforma` sigue guardando en memoria sus tareas y los planes pendientes de
+  `plataforma.aplicar_solucion` mientras solo haya tenants sintéticos en `127.0.0.1`. La sala de aprobaciones sí persiste.
+- **Riesgo aceptado**: si el frente se reinicia con una tarea en `input_required`, la aprobación que una persona registre
+  en la sala, antes o después del reinicio, no se aplica nunca. El agente recibe «Task not found» y tiene que pedir otra
+  aprobación sobre un plan nuevo. La sala guarda la vieja como huérfana: parece aprobada y no se aplicó nada, y el
+  arreglo del tenant espera a la segunda aprobación. Y si el proceso cae a media aplicación, el paso puede haber corrido
+  en el runtime sin quedar en el grafo: repetirlo exige otra aprobación, y el grafo solo verá la segunda.
+- **Mitigaciones vigentes**:
+  - Medido el 2026-11-25 (`tools/plataforma/evidencia/riesgo-4-medida.txt`, plataforma 0.5.1): con una sola aprobación
+    ninguna solución se aplicó dos veces, tampoco con dos peticiones a la vez. Una tarea perdida da «Task not found»,
+    una terminada no se puede modificar, y la aprobación va atada al `taskId` y al sha256 del plan.
+  - Falla cerrado: sin la tarea en memoria no se ejecuta ningún paso en el runtime del tenant.
+  - Todo en `127.0.0.1` con tenants sintéticos: quien aprueba y quien espera el arreglo es el laboratorio.
+- **Firmado por** (nombre y rol): **lisagomez** (el laboratorio), 2026-11-25
+- **Vigencia / próxima revisión**: hasta la fase 13 (A2A con un partner real) o la 15 (primer cliente) del PRP-020, lo
+  que llegue antes. Ahí quien aprueba es del cliente y el daño deja de ser propio: persistir las tareas (migración `005`
+  con RLS forzada y el dueño exigido en el almacén) es condición para desbloquear cualquiera de las dos.

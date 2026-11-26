@@ -55,15 +55,24 @@ export async function aplicaSolucion(base: Base, sala: Sala, p: Pendiente, d: De
   if (!ap) return { estado: 'input_required', motivo: `sin aprobación humana para el plan ${sha.slice(0, 12)}: nada se aplica`, artefactos: [] }
   const cab = { 'content-type': 'application/json', 'x-t25-interno': d.secreto, ...traza.cab }
   const pasos: Record<string, unknown>[] = []
-  for (const paso of p.plan.pasos) pasos.push((await (await fetch(`${d.url}/mantenimiento`, { method: 'POST', headers: cab, body: JSON.stringify({ op: paso.op }) })).json()) as Record<string, unknown>)
   const verifs: { herramienta: string; ok: boolean }[] = []
-  for (const v of p.plan.verificacion) {
-    const r = (await (await fetch(`${d.url}/mcp`, { method: 'POST', headers: cab, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: v.herramienta, arguments: v.args } }) })).json()) as { result?: { isError?: boolean; content?: { text: string }[] } }
-    verifs.push({ herramienta: v.herramienta, ok: !r.result?.isError && (r.result?.content?.[0]?.text ?? '').includes(v.espera) })
+  const registra = (ok: boolean, extra: Record<string, unknown> = {}) => registraAplicacion(base, { tenant: p.plan.tenant, solucion: p.plan.nodoSolucion, incidente: p.plan.incidente, agente: p.agente, aprobacion: ap.id, aprobadaPor: ap.decididaPor, sha256: sha, traza: traza.traceId, tarea: p.plan.tarea })
+    .then(async (apl) => ({ apl, ver: await registraVerificacion(base, apl, p.plan.tenant, ok, { verificaciones: verifs, traza: traza.traceId, ...extra }) }))
+  try {
+    for (const paso of p.plan.pasos) pasos.push((await (await fetch(`${d.url}/mantenimiento`, { method: 'POST', headers: cab, body: JSON.stringify({ op: paso.op }) })).json()) as Record<string, unknown>)
+    for (const v of p.plan.verificacion) {
+      const r = (await (await fetch(`${d.url}/mcp`, { method: 'POST', headers: cab, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: v.herramienta, arguments: v.args } }) })).json()) as { result?: { isError?: boolean; content?: { text: string }[] } }
+      verifs.push({ herramienta: v.herramienta, ok: !r.result?.isError && (r.result?.content?.[0]?.text ?? '').includes(v.espera) })
+    }
+  } catch (e) {
+    // El paso pudo correr en el runtime aunque su respuesta no se lea: queda en el grafo como aplicación INTERRUMPIDA,
+    // verificada en falso, y la excepción sigue su camino (el agente recibe el error t25, N19). Sin el texto de la
+    // excepción en el grafo. Solo una caída del proceso deja un paso sin rastro (revisor fresco, 2026-11-25).
+    await registra(false, { interrumpida: true, pasosConRespuesta: pasos.length })
+    throw e
   }
   const ok = verifs.every((x) => x.ok)
-  const apl = await registraAplicacion(base, { tenant: p.plan.tenant, solucion: p.plan.nodoSolucion, incidente: p.plan.incidente, agente: p.agente, aprobacion: ap.id, aprobadaPor: ap.decididaPor, sha256: sha, traza: traza.traceId, tarea: p.plan.tarea })
-  const ver = await registraVerificacion(base, apl, p.plan.tenant, ok, { verificaciones: verifs, traza: traza.traceId })
+  const { apl, ver } = await registra(ok)
   const nuevas = await promueveCandidatas(base)
   return {
     estado: ok ? 'completed' : 'failed', motivo: ok ? `aplicada y verificada ${p.plan.solucion}` : 'aplicada, pero la verificación falló',
