@@ -8,6 +8,7 @@ import { readdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const URL = process.env.URL ?? 'http://localhost:3000';
 const OUT = '.claude/goals/reel-pymes/capturas';
@@ -23,7 +24,7 @@ p.on('console', (m) => { if (m.type() === 'error') r.erroresDeConsola.push(`${ne
 p.on('dialog', (d) => d.type() === 'prompt' ? d.accept('Pan de muerto de la casa') : d.accept());
 // Esperar a que la página hidrate ANTES de la captura: en celular emulado, la captura de página completa redimensiona
 // el viewport y, si cae en plena hidratación, React avisa de atributos distintos (medido: 0 sin captura, 2 con ella).
-const foto = async (n) => { await p.waitForLoadState('networkidle'); await p.waitForTimeout(800); await p.screenshot({ path: `${OUT}/${n}.png`, fullPage: true }); };
+const foto = async (n) => { await p.waitForLoadState('networkidle'); await p.waitForTimeout(800); await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, `${OUT}/${n}.webp`)); };
 const paso = (que, dato) => { r.pasos.push({ que, ...dato }); console.log(que, JSON.stringify(dato)); };
 
 await p.goto(`${URL}/reel`); await p.waitForURL(/\/login/);

@@ -6,6 +6,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import { chromium, type Page } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const BASE = arg('base') ?? 'http://localhost:3001';
@@ -18,7 +19,7 @@ const errores: string[] = [];
 
 const evento = (p: Page, dia: string, titulo: string) => p.locator(`[data-prueba=columna-dia][data-fecha="${dia}"] [data-prueba=evento][data-titulo="${titulo}"]`);
 const horaDe = async (p: Page, dia: string, titulo: string) => ((await evento(p, dia, titulo).locator('small').textContent()) ?? '').trim();
-const foto = async (p: Page, nombre: string, lista: string[], completa = false) => { const ruta = `${DIR}/${nombre}.png`; await p.screenshot({ path: ruta, fullPage: completa }); lista.push(ruta); };
+const foto = async (p: Page, nombre: string, lista: string[], completa = false) => { const ruta = `${DIR}/${nombre}.webp`; await p.screenshot({ fullPage: completa }).then((b) => guardaCaptura(b, ruta)); lista.push(ruta); };
 
 async function paso(n: number, nombre: string, p: Page, f: (ev: string[], caps: string[]) => Promise<boolean>) {
   const ev: string[] = [];

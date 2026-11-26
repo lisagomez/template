@@ -10,6 +10,7 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
+import { guardaCaptura } from '../../../../scripts/lib/captura.mjs';
 
 const [base, carpeta = 'capturas-vitrina'] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const APAGADO = process.argv.includes('--apagado')
@@ -32,8 +33,8 @@ const texto = async (s) => (await pagina.locator(s).allInnerTexts()).join('\n')
 async function captura(id, que, comprueba, foco = null) {
   const archivo = join(carpeta, `${id}.jpg`)
   const ok = comprueba ? await comprueba().catch(() => false) : true
-  if (foco) await pagina.locator(foco).first().screenshot({ path: archivo, type: 'jpeg', quality: 70 })
-  else await pagina.screenshot({ path: archivo, type: 'jpeg', quality: 70, fullPage: false })
+  if (foco) await pagina.locator(foco).first().screenshot({ type: 'jpeg', quality: 70 }).then((b) => guardaCaptura(b, archivo, { formato: 'jpeg' }))
+  else await pagina.screenshot({ type: 'jpeg', quality: 70, fullPage: false }).then((b) => guardaCaptura(b, archivo, { formato: 'jpeg' }))
   pasos.push({ id, que, ok })
   console.log(`${ok ? '✓' : '✗'} ${id} · ${que} → ${archivo}`)
 }

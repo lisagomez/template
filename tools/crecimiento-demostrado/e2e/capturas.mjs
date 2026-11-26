@@ -12,6 +12,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { guardaCaptura } from '../../../scripts/lib/captura.mjs';
 
 const BASE = process.argv[2] ?? 'http://localhost:3017';
 const SALIDA = resolve(process.argv[3] ?? '.datos/capturas-crecimiento');
@@ -42,11 +43,11 @@ for (const d of DISPOSITIVOS) {
     if (paso.oscuro && d.nombre === 'escritorio') await pagina.evaluate(() => document.documentElement.classList.add('dark'));
     const estado = paso.estado ? await pagina.getAttribute('[data-prueba="respuesta"]', 'data-estado') : null;
     const visibles = await Promise.all(paso.ver.map((s) => pagina.locator(s).first().isVisible()));
-    const archivo = join(SALIDA, `${paso.id}-${d.nombre}.png`);
-    await pagina.screenshot({ path: archivo, fullPage: true });
+    const archivo = join(SALIDA, `${paso.id}-${d.nombre}.webp`);
+    await pagina.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, archivo));
     const ok = (paso.estado === null || estado === paso.estado) && visibles.every(Boolean) && errores.length === 0;
     if (!ok) fallas++;
-    informe.push({ captura: `${paso.id}-${d.nombre}.png`, estado, esperado: paso.estado, visibles: paso.ver.filter((_, i) => visibles[i]), errores, ok });
+    informe.push({ captura: `${paso.id}-${d.nombre}.webp`, estado, esperado: paso.estado, visibles: paso.ver.filter((_, i) => visibles[i]), errores, ok });
     console.log(`${ok ? '✓' : '✕'} ${d.nombre.padEnd(10)} ${paso.id.padEnd(26)} estado=${estado ?? '—'} ${errores.length ? `errores=${errores.length}` : ''}`);
     await pagina.close();
   }

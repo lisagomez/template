@@ -9,6 +9,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, devices } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const URL_BASE = process.env.URL_BASE ?? 'http://localhost:3000';
 const SALIDA = process.argv[2] ?? 'capturas-laboratorio/movil';
@@ -23,7 +24,7 @@ const contexto = await navegador.newContext({ ...devices['iPhone 14'], locale: '
 const pagina = await contexto.newPage();
 pagina.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') r.consola.push(`${m.type()}: ${m.text()}`); });
 pagina.on('pageerror', (e) => r.errores.push(String(e)));
-const captura = (n) => pagina.screenshot({ path: join(SALIDA, `${n}.png`), fullPage: false });
+const captura = (n) => pagina.screenshot({ fullPage: false }).then((b) => guardaCaptura(b, join(SALIDA, `${n}.webp`)));
 const sinDesborde = async () => pagina.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }));
 
 // 1) sin emparejar: la pagina explica y pide el token

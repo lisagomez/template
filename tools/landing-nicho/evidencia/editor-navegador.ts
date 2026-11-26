@@ -13,6 +13,7 @@ import { chromium, type Frame, type Page } from 'playwright';
 import { almacenArchivo } from '../dist/almacen/index.js';
 import type { VistaEditor } from '../dist/editor/index.js';
 import { rutas } from '../servicios/comun.ts';
+import { guardaCaptura } from '../../../scripts/lib/captura.mjs';
 
 const app = (process.argv[2] ?? 'http://localhost:3000').replace(/\/$/, '');
 const salida = join(rutas().salida, 'editor');
@@ -84,7 +85,7 @@ async function recorrido(p: Page, url: string) {
   anota('arrastrar mueve una sección', ordenMovido !== ordenAntes, `${ordenAntes} → ${ordenMovido}`);
   await (await lienzo(p)).click('[data-bloque="1"]');
   await p.waitForSelector('[data-prueba="panel-seccion"]');
-  await p.screenshot({ path: join(salida, 'editor-escritorio.png') });
+  await p.screenshot().then((b) => guardaCaptura(b, join(salida, 'editor-escritorio.webp')));
 
   await p.reload();
   await version(p);
@@ -153,7 +154,7 @@ async function componeLibre(p: Page, url: string): Promise<string> {
   await p.click('[data-prueba="guardar-bloque"] button[type="submit"]');
   await p.waitForSelector('[data-prueba="guardar-bloque"] [role="status"]');
   anota('guardar la sección en la biblioteca del negocio', true);
-  await p.screenshot({ path: join(salida, 'editor-libre.png') });
+  await p.screenshot().then((b) => guardaCaptura(b, join(salida, 'editor-libre.webp')));
   return sinLienzo(await htmlDe(p, i));
 }
 
@@ -199,7 +200,7 @@ async function revisaYAprueba(p: Page, url: string, id: string) {
   const roja = await (await lienzo(p)).getAttribute(`[data-bloque="${i}"]`, 'data-hallazgo');
   anota('una versión sembrada con urgencia falsa queda en rojo y señalada en su sección', grupo === String(i) && roja === 'si', `sección ${grupo}, marcada en el lienzo: ${roja}`);
   anota('con hallazgos no se puede aprobar', await p.isDisabled('[data-prueba="aprobar"]'));
-  await p.screenshot({ path: join(salida, 'editor-revision.png') });
+  await p.screenshot().then((b) => guardaCaptura(b, join(salida, 'editor-revision.webp')));
 }
 
 /** Pedir al trío los textos de «Preguntas», ver la propuesta con su gasto y usarla: una versión con la procedencia de la IA. */
@@ -222,7 +223,7 @@ async function reescribeConIA(p: Page, url: string) {
   const historial = await (await fetch(`${app}/api/landing-pages/editor/turno-25/${url.split('/').pop()}`)).json() as VistaEditor;
   anota('usar la propuesta crea una versión «Reescribió una sección con IA», con la procedencia de la IA', historial.historial[0]?.que === 'Reescribió una sección con IA'
     && historial.especificacion.procedencia.some((x) => /^reescritura con IA \(lp-/.test(x.fuente)), historial.historial[0]?.que ?? '');
-  await p.screenshot({ path: join(salida, 'editor-reescritura.png') });
+  await p.screenshot().then((b) => guardaCaptura(b, join(salida, 'editor-reescritura.webp')));
 }
 
 async function conflicto(p: Page, otra: Page, url: string) {
@@ -273,13 +274,13 @@ try {
   await p.waitForFunction(() => (document.querySelector('[data-prueba="lienzo"]') as HTMLElement | null)?.offsetWidth === 390);
   const interior = await (await lienzo(p)).evaluate(() => window.innerWidth);
   anota('la vista de celular dibuja la página a 390 px', interior === 390, `${interior}px por dentro`);
-  await p.screenshot({ path: join(salida, 'editor-celular.png') });
+  await p.screenshot().then((b) => guardaCaptura(b, join(salida, 'editor-celular.webp')));
   const movil = await (await contexto(390, 844)).newPage();
   await movil.goto(url);
   await version(movil);
   const desborda = await movil.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   anota('el editor en un teléfono no desborda a lo ancho', !desborda);
-  await movil.screenshot({ path: join(salida, 'editor-telefono.png'), fullPage: true });
+  await movil.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(salida, 'editor-telefono.webp')));
   await insertaDeLaBiblioteca(p, `${app}/landing-pages/editor/turno-25/${otra}`, await componeLibre(p, url));
   await revisaYAprueba(p, `${app}/landing-pages/editor/turno-25/${tercera}`, tercera);
   await reescribeConIA(p, `${app}/landing-pages/editor/turno-25/${cuarta}`);
