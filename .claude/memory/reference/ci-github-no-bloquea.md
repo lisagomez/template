@@ -1,6 +1,6 @@
 # El CI de GitHub informa, no bloquea
 
-**Al día al:** 2026-11-24
+**Al día al:** 2026-11-26
 
 > El CI de GitHub Actions (gates / validate) informa pero no bloquea: plan Free, la regla de rama de main queda «Not enforced» (24/10)
 >
@@ -49,3 +49,8 @@ tocar el cuerpo. Ya está en `.claude/rules/aprendizajes-stack.md` (13/09), con 
 vez. La causa: sin dictado, `scripts/habla-respuesta.sh` sale en su línea 8 sin leer stdin, y la prueba
 (`pruebas/hook-habla.ts`, `corre`) escribe en `hijo.stdin` sin escuchar su `'error'`. Si el hijo ya cerró la tubería,
 el EPIPE queda sin manejar. El hook hace bien en no leer; el arreglo es de la prueba.
+
+**26/11, arreglado en #368** (`dictado/hook-sin-epipe`): `corre` tolera solo `EPIPE` y resuelve cuando el stdin
+cierra. Un caso nuevo fuerza la carrera escribiendo con el hijo zombi (`/proc/<pid>/stat`), porque tras `'exit'` node
+ya destruyó el stdin y la escritura no llega. Sin el oyente, 20 de 20 rojos con el mismo `write EPIPE`. Hasta que
+#368 entre en `main`, un rojo así se repite con `gh run rerun <id> --failed` (con #361 salió verde).
