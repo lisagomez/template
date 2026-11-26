@@ -1,6 +1,6 @@
 # Entorno: qué se puede y qué no desde una sesión aquí
 
-**Al día al:** 2026-11-20
+**Al día al:** 2026-11-21
 
 Hechos de **esta máquina**, no del template (ver [[gobernanza-agentica]], "Dos ámbitos que
 NO se mezclan"). **Medido el 2026-08-27**, comando a comando, tras encontrar que la versión
@@ -155,6 +155,21 @@ contenedor que describía la nota anterior. Se mide el día que haga falta, no a
   lo deja en 6 procesos sin tocar el padrón (Node toma la concurrencia de la afinidad de CPU; `--test-concurrency` no se
   admite en `NODE_OPTIONS`) y terminó en verde cuatro veces seguidas.
 - Node y npm vienen de `~/.local/node/<versión>` (v26.13.1 desde el 2026-11-19), no de nvm: lo de arriba sobre Node 20 ya no describe esta máquina.
+- **`/tmp` es un tmpfs de 7,8 GB que vive en RAM** (2026-11-21): lo que una prueba deja ahí resta memoria. Ese día
+  `free` daba 0 GB disponibles sin ningún validate corriendo, y Claude Code mató un validate en segundo plano. Eran
+  restos de `tools/banco-video` (rama `prod_video_a2a`): su prueba e2e crea `banco-e2e-*` (~380 MB) y el `after` de
+  `pruebas/banco.ts:46` cierra procesos pero no borra `raiz`; también quedan `banco-tope-*`, `banco-video-*` y
+  `banco-real-*`. Llenaban `/tmp` al 96 %. Borrar solo las que no están abiertas (`lsof +D` por carpeta) devolvió 9 GB.
+  Un día después ya había **21 946** carpetas sueltas (3,2 GB) y no eran solo de esa rama: `landing-*` (15 227),
+  `trio-*`, `doc-guion-*`, `plano-*`, `t25-*`, `calendario-cli-*`... muchas pruebas de main crean con `mkdtemp` y no
+  borran. **Se limpia con `npm run limpia:tmp`** (simulacro; `-- --borra` borra): reconoce la forma de `mkdtemp` y
+  deja lo que un proceso nombra (cwd, archivos abiertos, entorno) o se tocó hace menos de 120 min. `du` sobre
+  `/tmp/*` con 20 000 entradas no termina en 2 min; el script tarda 1,5 s.
+  Desde el 2026-11-22 las cinco suites que más dejaban (`landing-nicho`, `plano-video`, `trio`, `documental`,
+  `calendario`) borran lo suyo en el `exit` del proceso: un validate pasó de 852 entradas (50 MB) a 17, que son las
+  cachés de Node y 1 o 2 carpetas de otras herramientas. **Para medir esto, `TMPDIR` propio por validate**: la primera
+  medición contra `/tmp` dio el doble porque la sesión de `plataforma-t25` corría su validate al mismo tiempo.
+  **Antes de culpar al validate por la memoria:** `df -h /tmp` y `npm run limpia:tmp`.
 
 ## Entorno local WSL/Docker
 

@@ -1,13 +1,13 @@
 /** El guion en dos tiempos, con un modelo falso: qué se le pide y qué se conserva al corregir. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CALIBRACION_DE_LARGO, EsperaPersona, escribeGuion, personaEnCarpeta, frasesQueSeQuitan, pide, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, palabrasPorCapitulo, PODA_FINAL_MAXIMA, type Contexto } from '../dist/node/index.js';
+import { CALIBRACION_DE_LARGO, corrigeSoloLoSenalado, EsperaPersona, escribeGuion, personaEnCarpeta, frasesQueSeQuitan, pide, GuionNoAprobado, guionCriticado, HECHOS_MINIMOS, hechosDeReserva, palabrasPorCapitulo, PODA_FINAL_MAXIMA, type Contexto } from '../dist/node/index.js';
 import { hechosEnTension, porcentajeIncoherente, verificaExpediente, type Encargo, type Expediente, type Gasto, type Pendiente } from '../dist/index.js';
 import { expediente, guion } from './_datos.ts';
+import { temporal } from './_temporal.ts';
 
 /** El mensaje del usuario llega como texto o como bloques (prefijo cacheado + lo propio). */
 const textoDe = (c: unknown): string => (typeof c === 'string' ? c : (c as Array<{ text?: string }>).map((b) => b.text ?? '').join('\n\n'));
@@ -26,8 +26,11 @@ async function contexto(esqueleto: unknown = { ...ESQUELETO, capitulos: [{ id: '
     const cuerpo = JSON.parse(String(init?.body)) as { messages: Array<{ content: unknown }> };
     const usuario = textoDe(cuerpo.messages[1]!.content);
     pedidos.push(usuario);
+    // Una corrección por frase devuelve la señalada f2, su vecina f3, una frase de OTRO capítulo y una de dos lugares más allá.
     const contenido = usuario.includes('CORRIGE SOLO')
       ? { titulo: 'Prueba corregida', tesis: 'Tesis corregida', resumen: 'Resumen corregido', miniatura: 'Nueva' }
+      : usuario.includes('CORRIGE ESTAS FRASES')
+        ? { cambios: [{ frase: 'f2', nuevas: [{ texto: 'Todo empezó en un taller pequeño en 1932.', hechos: ['h3'] }] }, { frase: 'f5', nuevas: [{ texto: 'INVENTADA EN OTRO CAPÍTULO', hechos: ['h2'] }] }] }
       : usuario.includes('ESCRIBE EL CAPÍTULO')
         ? { frases: [{ texto: 'En 2003 la empresa perdió 1400 millones de coronas.', hechos: ['h1'] }] }
         : esqueleto;
@@ -36,7 +39,7 @@ async function contexto(esqueleto: unknown = { ...ESQUELETO, capitulos: [{ id: '
   const m = { clase: 'guion-de-video', modelo: 'm', precio: { entrada: 1, salida: 1 } };
   const gastos: Gasto[] = [];
   const ctx: Contexto = {
-    llm: { llave: 'k', cache: await mkdtemp(join(tmpdir(), 'doc-guion-')), topeUsd: 5, gastos, fetch: falso },
+    llm: { llave: 'k', cache: temporal('doc-guion-'), topeUsd: 5, gastos, fetch: falso },
     modelos: { investigacion: m, guion: m, critica: m, escaleta: m, revisionImagen: m, supervisor: m, imagen: m },
     prompts: PROMPTS, log: () => {},
   };
@@ -52,6 +55,54 @@ test('SABOTAJE un hallazgo en la tesis corrige la cabecera y conserva los capít
   assert.equal(g.tesis, 'Tesis corregida');
   assert.deepEqual(g.capitulos.map((c) => c.id), guion().capitulos.map((c) => c.id), 'mismos capítulos');
   assert.deepEqual(g.frases.map((f) => f.texto), guion().frases.map((f) => f.texto), 'mismas frases');
+});
+
+test('SABOTAJE un hallazgo en una frase corrige esa frase; el resto del guion queda palabra por palabra', async () => {
+  const { ctx, pedidos } = await contexto();
+  const previo: Previo = { guion: guion(), esqueleto: ESQUELETO, hallazgos: [{ regla: 'critico', donde: 'f2', detalle: 'añade «pequeño»', bloquea: true }] };
+  const g = await escribeGuion(ENCARGO, expediente(), ctx, previo);
+  assert.equal(pedidos.length, 1, 'una sola llamada: la corrección del capítulo c1');
+  assert.match(pedidos[0]!, /CORRIGE ESTAS FRASES DEL CAPÍTULO c1/);
+  assert.match(pedidos[0]!, /EL CAPÍTULO COMO ESTÁ \(solo lectura[\s\S]*f2 \[h3\]: Todo empezó en un taller en 1932\./);
+  assert.match(pedidos[0]!, /- f2 \(7 palabras\): critico/, 'el guionista sabe cuánto mide lo que sustituye');
+  assert.ok(pedidos[0]!.startsWith('TÍTULO: Prueba\nTESIS: '), 'el mismo prefijo que la escritura del capítulo, que va a la caché del proveedor');
+  assert.ok(!pedidos.some((p) => p.includes('ESCRIBE EL CAPÍTULO')), 'ningún capítulo se rehace');
+  const antes = guion().frases.map((f) => f.texto);
+  assert.deepEqual(g.frases.map((f) => f.texto), antes.map((t) => (t === 'Todo empezó en un taller en 1932.' ? 'Todo empezó en un taller pequeño en 1932.' : t)), 'solo cambia la señalada');
+  assert.ok(!g.frases.some((f) => f.texto.includes('INVENTADA')), 'un cambio en una frase de otro capítulo se descarta');
+});
+
+test('SABOTAJE la corrección por frase solo toca lo señalado: una vecina por señalada, nada a dos lugares, como mucho 2 frases', () => {
+  const frases = ['a', 'b', 'c', 'd', 'e'].map((t, i) => ({ id: `f${i + 1}`, capitulo: 'c1', texto: t, hechos: ['h1'] }));
+  const nueva = (texto: string) => ({ texto, hechos: ['h1'] });
+  const r = corrigeSoloLoSenalado(frases, new Set(['f2']), [
+    { frase: 'f2', nuevas: [nueva('B1'), nueva('B2'), nueva('B3')] }, // tres: se queda con dos
+    { frase: 'f2', nuevas: [nueva('otra vez')] }, // repetida: se descarta
+    { frase: 'f3', nuevas: [nueva('C')] }, // vecina: pasa
+    { frase: 'f1', nuevas: [nueva('A')] }, // otra vecina: ya se usó la de esta señalada
+    { frase: 'f4', nuevas: [nueva('D')] }, // a dos lugares: se descarta
+    { frase: 42, nuevas: [nueva('X')] }, { frase: 'f9' }, // basura: se descarta
+  ]);
+  assert.deepEqual(r.frases.map((f) => f.texto), ['a', 'B1', 'B2', 'C', 'd', 'e']);
+  assert.deepEqual({ tocadas: r.tocadas, vecinas: r.vecinas, ignoradas: r.ignoradas }, { tocadas: 2, vecinas: 1, ignoradas: 5 });
+  assert.deepEqual(corrigeSoloLoSenalado(frases, new Set(['f2']), [{ frase: 'f2', nuevas: [] }]).frases.map((f) => f.texto), ['a', 'c', 'd', 'e'], 'vacío la quita');
+  assert.deepEqual(corrigeSoloLoSenalado(frases, new Set(['f2']), []).frases.map((f) => f.texto), ['a', 'b', 'c', 'd', 'e'], 'sin cambios, nada cambia');
+});
+
+test('SABOTAJE un hallazgo del capítulo (no de una frase) sigue rehaciendo ese capítulo', async () => {
+  const { ctx, pedidos } = await contexto();
+  const previo: Previo = { guion: guion(), esqueleto: ESQUELETO, hallazgos: [{ regla: 'critico', donde: 'f2', detalle: 'x', bloquea: true }, { regla: 'critico', donde: 'c1', detalle: 'el capítulo no sigue su idea', bloquea: true }] };
+  await escribeGuion(ENCARGO, expediente(), ctx, previo);
+  assert.ok(pedidos.some((p) => p.includes('ESCRIBE EL CAPÍTULO c1') && p.includes('TU VERSIÓN ANTERIOR')));
+  assert.ok(!pedidos.some((p) => p.includes('CORRIGE ESTAS FRASES')));
+});
+
+test('SABOTAJE las reglas duras y el estilo de la corrección son los del capítulo, byte a byte', async () => {
+  const desde = (t: string) => t.slice(t.indexOf('Reglas duras'));
+  const capitulo = await readFile(join(PROMPTS, 'guion-capitulo.md'), 'utf8');
+  const correccion = await readFile(join(PROMPTS, 'guion-correccion.md'), 'utf8');
+  assert.ok(capitulo.includes('Reglas duras') && correccion.includes('Reglas duras'));
+  assert.equal(desde(correccion), desde(capitulo), 'si cambia una regla del capítulo, cambia también en la corrección');
 });
 
 test('SABOTAJE un hallazgo estructural sí rehace el esqueleto entero', async () => {
@@ -117,6 +168,13 @@ async function ciclo(veredictos: Array<string | null>, cuantas: (k: number) => n
     if (usuario.includes('ESCRIBE EL CAPÍTULO')) {
       const k = capitulos++, palo = palabraUnica(k);
       contenido = { frases: [...Array.from({ length: cuantas(k) }, () => ({ texto: `El fundador abrió un taller de ${palo} en 1932.`, hechos: ['h3'] })), ...extra(usuario)] };
+    } else if (usuario.includes('CORRIGE ESTAS FRASES')) {
+      // Cada señalada se sustituye por una frase nueva del largo que se le dice (una palabra distinta en cada llamada: la
+      // caché no repite). Así se porta un guionista que obedece; si devuelve algo corto, el código lo ve como largo.
+      const palo = palabraUnica(capitulos++);
+      const pedidas = [...(usuario.split('HALLAZGOS QUE HAY QUE RESOLVER:')[1] ?? '').matchAll(/^- (f\d+) \((\d+) palabras\):/gm)];
+      const larga = (n: number) => `El fundador abrió un taller de ${palo}${' y siguió abierto'.repeat(Math.max(0, Math.ceil((n - 8) / 3)))} en 1932.`;
+      contenido = { cambios: pedidas.map((m) => ({ frase: m[1]!, nuevas: [{ texto: larga(Number(m[2])), hechos: ['h3'] }] })) };
     } else if (usuario.includes('FRASES:')) {
       // «titulo: …» cae en la cabecera (no se poda); «muchas: …» son 4 frases; «otra: …», la f026; lo demás, la f025.
       const v = veredictos[Math.min(criticas++, veredictos.length - 1)];
@@ -133,8 +191,8 @@ test('SABOTAJE el ciclo recuerda lo señalado en rondas anteriores y el guionist
   const c = await ciclo(['ERROR-UNO inventa una fecha', 'ERROR-DOS inventa una causa', null]);
   const r = await guionCriticado(ENCARGO, conTension(), c.ctx);
   assert.equal(r.rondas.length, 3);
-  const reescrituras = c.pedidos.filter((p) => p.includes('ESCRIBE EL CAPÍTULO c1') && p.includes('TU VERSIÓN ANTERIOR'));
-  assert.equal(reescrituras.length, 2);
+  const reescrituras = c.pedidos.filter((p) => p.includes('CORRIGE ESTAS FRASES DEL CAPÍTULO c1'));
+  assert.equal(reescrituras.length, 2, 'el hallazgo cae en una frase: se corrige esa, no el capítulo');
   assert.ok(!reescrituras[0]!.includes('YA TE LO SEÑALARON'), 'en la ronda 1 no hay nada anterior');
   const memoria = reescrituras[1]!.split('YA TE LO SEÑALARON')[1] ?? '';
   assert.match(memoria, /ronda 1, c1: ERROR-UNO/, 'la segunda reescritura recuerda la ronda 1');
@@ -203,7 +261,8 @@ test('SABOTAJE si podar deja el guion corto, se repara con el modelo', async () 
   const larga = (u: string) => (u.includes('ESCRIBE EL CAPÍTULO c1 ') && !u.includes('TU VERSIÓN ANTERIOR') ? [{ texto: `En 1999 ${'el taller siguió abierto y '.repeat(8)}nadie supo más.`, hechos: ['h3'] }] : []);
   const c = await ciclo([null], (k) => (k < 7 ? 17 : 24), larga);
   const r = await guionCriticado(ENCARGO, conTension(), c.ctx);
-  assert.ok(c.pedidos.filter((p) => p.includes('ESCRIBE EL CAPÍTULO')).length > 7, 'hubo reescritura: podar sola no bastaba');
+  assert.equal(c.pedidos.filter((p) => p.includes('ESCRIBE EL CAPÍTULO')).length, 7, 'ningún capítulo se rehace');
+  assert.equal(c.pedidos.filter((p) => p.includes('CORRIGE ESTAS FRASES DEL CAPÍTULO c1')).length, 1, 'podar sola no bastaba: se corrigió la frase con el modelo');
   assert.deepEqual(r.rondas.map((x) => x.codigo.map((h) => h.regla)), [['cifra-sin-respaldo'], []], 'sin una vuelta de más por podar a un guion corto');
 });
 
@@ -272,7 +331,7 @@ test('SABOTAJE el primer capítulo escribe la caché solo; los demás empiezan d
 test('SABOTAJE lo que se lee y se escribe en la caché del proveedor queda en el gasto', async () => {
   const gastos: Gasto[] = [];
   const falso = (async () => new Response(JSON.stringify({ usage: { cost: 0.001, prompt_tokens: 1000, completion_tokens: 10, prompt_tokens_details: { cached_tokens: 900, cache_write_tokens: 0 } }, choices: [{ message: { content: '{}' } }] }))) as typeof fetch;
-  await pide({ llave: 'k', cache: await mkdtemp(join(tmpdir(), 'doc-cache-')), topeUsd: 5, gastos, fetch: falso }, { clase: 'guion-de-video', modelo: 'anthropic/x', precio: { entrada: 1, salida: 1 }, sistema: 's', usuario: 'u', prefijo: 'p', maxTokens: 10 });
+  await pide({ llave: 'k', cache: temporal('doc-cache-'), topeUsd: 5, gastos, fetch: falso }, { clase: 'guion-de-video', modelo: 'anthropic/x', precio: { entrada: 1, salida: 1 }, sistema: 's', usuario: 'u', prefijo: 'p', maxTokens: 10 });
   assert.equal(gastos[0]!.cacheLeidos, 900);
   assert.equal(gastos[0]!.cacheEscritos, 0);
 });
@@ -396,7 +455,7 @@ test('SABOTAJE solo se aplica lo pendiente; sin respuesta se espera; dos vueltas
 
 test('SABOTAJE la persona en disco: sin respuesta espera; con la de ESTOS pendientes, sus ediciones; con otra, espera', async () => {
   const { writeFile } = await import('node:fs/promises');
-  const carpeta = await mkdtemp(join(tmpdir(), 'doc-persona-'));
+  const carpeta = temporal('doc-persona-');
   const pend = [{ donde: 'f025', texto: 'Fue el peor año.', detalle: 'superlativo', hechos: ['h1'] }];
   const hook = personaEnCarpeta(carpeta);
   await assert.rejects(hook(pend, 1), (e: unknown) => e instanceof EsperaPersona && e.vuelta === 1);

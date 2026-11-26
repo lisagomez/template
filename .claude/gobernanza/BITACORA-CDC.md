@@ -7116,3 +7116,184 @@ cambia entre periodos; la trayectoria lleva errores por herramienta; y **dos apr
   - regresión ☑ (capa A: `npm run regresion`; capa B: decisión del laboratorio);
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-20
+
+### 2026-11-21 — Estudio documental: el guionista corrige solo lo señalado (un prompt nuevo) y el estilo del guion se siembra como dominio propio del conocimiento — radio: un prompt nuevo de estación (`tools/documental/prompts/guion-correccion.md`), lo que el guionista recibe al corregir (`tools/documental/src/node/estaciones.ts`), un dominio propio nuevo en la política de citas (`tools/conocimiento/politica-cita.mjs`: `mx-guion-documental`) con el conocimiento 0.4.0, y el revisor de estilo encendido por defecto en el estudio (`scripts/documental/trabajador.ts`), rama `documental/correccion-por-frase`; sin skill, sin `gates.json`, sin cambiar modelos ni routing
+
+- **Qué cambia**:
+  - Prompt nuevo `guion-correccion.md`. Al corregir un capítulo cuyos hallazgos caen todos en frases concretas, el
+    guionista recibe el capítulo como solo lectura y devuelve solo los cambios de las señaladas: una o dos frases por
+    señalada, vacío la quita, y como mucho una vecina por señalada. El código (`corrigeSoloLoSenalado`) descarta todo
+    otro cambio. Sabe cuántas palabras tiene cada señalada y se le pide un largo parecido. Sus reglas duras y su estilo
+    son los de `guion-capitulo.md` byte a byte, y una prueba lo exige. Un hallazgo del capítulo, del guion o
+    estructural sigue rehaciendo como hasta hoy. El crítico no cambia: lee el guion entero en cada ronda.
+  - Dominio propio `mx-guion-documental` declarado en `DOMINIOS_PROPIOS`: cita `interna`, corta desde el 2026-11-20, y
+    su única fuente admitida es la «Medición documentada del estudio documental» anotada en `CAMBIOS.md`. Entra con el
+    conocimiento 0.4.0 (dimensión `estilo-guion`, cuatro categorías y las reglas `GUION-SUPERLATIVO`,
+    `GUION-DRAMATIZACION`, `GUION-GENERALIZACION` y `GUION-CAUSA_O_INTENCION`), registrado sin firmas en su sitio porque
+    no edita nada existente. Su firma de conocimiento va aparte, en `CAMBIOS.md`.
+  - El estudio lee el estilo del paquete con la versión FIJADA (`VERSION_DEL_ESTILO` = 0.4.0) y lo enciende por
+    defecto; `DOCUMENTAL_ESTILO=0` lo apaga. La propuesta `dominio-guion-documental.json` se retira.
+- **Por qué**: el análisis del 2026-11-21 («Estado al 2026-11-21» del goal `docs/goals/documental-a2a.md`). Al rehacer
+  el capítulo entero, el guionista cambiaba frases sin hallazgo: 51 de 80 en la corrida `33e576f3` y 7 de 13 en la
+  `77404c5f`, repetidas de la caché sin gastar. Esos cambios trajeron 8 de 29 y 1 de 9 de los bloqueantes de las rondas
+  2 en adelante, y cada uno cuesta otra ronda del crítico. Lo que no se toca: que el crítico relea todo (17 de 29
+  bloqueantes tardíos eran errores reales en frases ya aprobadas) y su razonamiento (C8).
+- **Evidencia**: suite de `tools/documental` 67/67, con cuatro sabotajes que tumban al menos una prueba cada uno; suite
+  de `tools/conocimiento` 40/40, con la política del dominio nuevo y su contraprueba (quitar la declaración tumba 7);
+  `prueba:a2a` 18/18, con el pin y el juicio del revisor, y su contraprueba (otra versión fijada da rojo). El dominio
+  sembrado da el mismo veredicto que la propuesta en 618 de 618 evaluaciones (309 frases reales, dos apoyos). Paridad
+  con el motor de Hermes re-medida para la 0.4.0, igual que la 0.3.0: 574 idénticos, 196 iguales salvo el orden y 12
+  distintos ya declarados, de 782. `npm run validate` completo en el worktree tras el commit.
+- **Lo que cuesta o queda abierto**:
+  - Proyectado, no medido (`scripts/documental/emula-guion.ts`, 20 000 corridas). Con estilo y persona, hoy: aprueba
+    el 93 %, 1,19 USD de media y 1,78 de p90. Con la corrección por frase: el 96 %, 1,07 y 1,51 si el piso baja el 24 %
+    (las dos corridas juntas), o el 95 %, 1,13 y 1,68 si baja el 11 % (la de menos efecto). Que el piso baje así es
+    supuesto; la próxima corrida lo mide en su bitácora, donde cada corrección dice cuántas frases cambió.
+  - E3, E5 y E7 de la emulación fallan igual en `main` que en esta rama, por los datos de la corrida `77404c5f`. E5 avisa
+    de que un esqueleto podría dar un guion de cero largo (1689 de 1587): queda abierta la calibración del largo.
+  - La corrida `77404c5f` espera a la persona con el código de `main`: su worktree se dejó como corrió. Reanudarla con
+    este código no repetiría lo pagado de la caché.
+  - La capa B (casos-trampa) no la corre este agente.
+- **Lo que esta entrada NO aprueba**: cambiar la regla con la que el crítico aprueba; que el crítico revise solo lo que
+  cambió; reanudar la corrida `77404c5f` con este código; publicar el paquete de conocimiento.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - regresión ☑ (capa A: `npm run regresion`; capa B: decisión del laboratorio);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-21
+
+### 2026-11-22 — `limpia:tmp`: un gate nuevo, `prueba:limpia-tmp`, en el perfil `validate` — radio: el padrón de gates (`.claude/gates.json`, una entrada nueva) y su proyección al CI (`.github/workflows/gates.yml`: de 38 a 39 gates y el tope del job de 263 a 265 min), rama `scripts/limpia-tmp`; sin modelo, prompt, skill ni routing
+
+- **Qué cambia**:
+  - Gate nuevo `prueba:limpia-tmp`, solo en el perfil `validate` (no en `predeploy`): `node --test
+    scripts/prueba-limpia-tmp.mjs`, 3 pruebas, medio segundo, tope de 120 s. Guarda que `npm run limpia:tmp -- --borra`
+    borre solo las carpetas sueltas de `mkdtemp` y deje lo que un proceso vivo nombra (cwd o entorno), lo tocado hace
+    poco, lo que no tiene esa forma, lo protegido y el destino de un symlink. Trabaja sobre una base de juguete propia:
+    nunca toca el `/tmp` real.
+  - El CI se regenera con `npm run proyecta:gates -- --ci github`: 39 gates y 265 min de tope. Nada más cambia en el
+    workflow.
+  - Llega con el script que vigila (`scripts/limpia-tmp.mjs` y `scripts/lib/limpia-tmp.mjs`), que por sí solo no es
+    CDC: es una herramienta de la máquina de desarrollo, se lanza a mano y por defecto es un simulacro.
+- **Por qué**: en esta máquina `/tmp` es tmpfs y vive en la RAM. El 2026-11-21 los restos de pruebas lo llenaron al
+  96 %, la memoria disponible bajó a 0 y se cayó un validate. El 2026-11-22 ya había 21 946 carpetas sueltas (3,2 GB):
+  `landing-` (15 227), `trio-`, `doc-guion-`, `plano-*`, `t25-*`, `calendario-cli-*` y `banco-*`. Sin gate, la prueba
+  del script queda huérfana y `verifica:gates` la rechaza («ningún archivo de pruebas queda huérfano»). Un script que
+  borra en `/tmp` es justo lo que no puede quedarse sin testigo.
+- **Evidencia**: la prueba pasa 3/3. Contraprueba: sin la protección de los procesos vivos caen 2 de 3. Corrido de
+  verdad el 2026-11-22, primero el simulacro y luego `--borra`: 21 946 carpetas y 3 204 MB; `/tmp` bajó del 48 % al 8 % y
+  la RAM disponible subió 2,2 GB, con un validate corriendo al lado que terminó en verde. `verifica:gates` 12/12 con la
+  entrada nueva; capa A 199/199. `npm run validate` completo en el worktree tras el commit, antes del PR.
+- **Lo que cuesta o queda abierto**:
+  - Medio segundo por validate y 2 min más de tope en el CI.
+  - El script barre, pero no arregla la causa: las pruebas siguen sin borrar lo suyo. Arreglar cada `after` que deja
+    restos va en otros PR, y el de `banco-*` es de la rama `prod_video_a2a`.
+  - No corre solo: se lanza con `npm run limpia:tmp`. Engancharlo al validate, a un cron o a un hook sería otro CDC.
+  - Los procesos de otros usuarios no se ven en `/proc`. Una carpeta tuya que solo usa un proceso ajeno no queda
+    protegida por esa regla; sí por la de los 120 min.
+  - La capa B (casos-trampa) no la corre este agente.
+- **Lo que esta entrada NO aprueba**: borrar en `/tmp` sin que nadie lo lance (validate, cron o hook); meter el gate en
+  `predeploy`; cambiar las pruebas que dejan restos.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - regresión ☑ (capa A: `npm run regresion`; capa B: decisión del laboratorio);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-22
+
+### 2026-11-21 — el Oráculo 1.6.0 anuncia sus herramientas desde el contrato único de la plataforma — radio: la superficie MCP del Oráculo (el `tools/list` que ve el agente de cualquier cliente que lo tenga conectado) y la ayuda de su CLI, rama `plataforma/t25`; sin modelo, prompt de sistema, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. `tools/oraculo-empresarial/src/mcp.ts`: las ocho herramientas dejan de escribirse a mano y se leen de
+     `src/contrato.generado.json`, que genera `tools/plataforma` desde un esquema zod (`src/contratos/oraculo.ts`).
+     Mismos nombres, mismo orden, las mismas ocho.
+  2. Lo que el agente del cliente ve distinto: un `title` por herramienta; `annotations` explícitas (`readOnlyHint` en
+     preguntar, radiografía, SQL y reglas; `destructiveHint` en `oraculo_confirmar_freno` y
+     `oraculo_sincronizar_cloudflare`; `openWorldHint: true` solo en `oraculo_sincronizar_cloudflare`, que habla con un
+     servicio externo, y `false` en las demás); entradas estrictas
+     (`additionalProperties: false` y `minLength: 1` en los textos obligatorios); y la descripción de
+     `oraculo_sincronizar_cloudflare` suma «Saca datos del perímetro: sin decisión C4 ni AISIA, solo datos sintéticos».
+  3. La ayuda del CLI suma el bloque `contrato` (producto, versión, huella con prefijo `sha256:` y el subcomando de cada
+     herramienta) y anuncia `proponer` y `confirmar`, que ya existían sin anunciarse.
+  4. `package.json` 1.5.0 → 1.6.0, con su entrada en `CAMBIOS.md`.
+- **Por qué**: goal `docs/goals/plataforma-t25.md`. Un esquema por producto genera el MCP, el CLI y la Agent Card, y una
+  superficie escrita a mano que se aparte la caza la prueba de contrato (`tools/plataforma/pruebas/contrato.ts`), que
+  lee el `tools/list` del servidor corriendo y no el archivo.
+- **Evidencia** (medida el 2026-11-21):
+  - diff de los dos `tools/list` leídos de los servidores corriendo, `origin/main` contra la rama: 8 → 8 herramientas,
+    los mismos nombres, ninguna descripción de campo distinta; los cambios son los del punto 2 y nada más;
+  - **lo que el diff destapó antes de pedir la firma**, ya corregido en la fuente: la descripción del campo `pregunta`
+    había perdido un ejemplo al pasar al esquema (cambio no buscado), y el generador marcaba `openWorldHint: false` en
+    todas, también en la que sale a Cloudflare. El contrato gana la marca `mundoAbierto` para declararlo;
+  - prueba de contrato 7/7, con su contraprueba (una descripción editada a mano da rojo); suite del Oráculo 27/27 más
+    1 omitida, igual que antes;
+  - capa A `npm run regresion` 199/199; `npm run validate` sobre el commit que lleva estas correcciones (en la
+    conversación de la firma).
+- **Lo que cuesta o queda abierto**:
+  - +385 tokens en cada sesión que tenga el MCP del Oráculo conectado (de 1078 a 1463; estimado con chars/3,644, la
+    calibración de `.claude/presupuesto-contexto.json`, porque el contador BPE no está instalado en el worktree).
+    Desglose: anotaciones +180, entradas estrictas +103, títulos +80, descripción +20. Las anotaciones no se acortan
+    omitiendo las que valen `false`: en MCP, `destructiveHint` y `openWorldHint` valen `true` cuando faltan.
+  - Un cliente que mandaba campos de más ahora recibe el esquema exacto: por eso es una versión menor y no un parche.
+  - Los releases del laboratorio ya publicados (hasta 1.8.0) llevan la versión anterior del contrato generado y no se
+    rehacen (son inmutables); el próximo release lleva esta.
+  - La capa B (casos-trampa) no la corre este agente.
+- **Lo que esta entrada NO aprueba**: los otros seis borradores de `docs/goals/plataforma-t25-propuestas/` (el gate
+  `verifica:contratos`, Cloudflare en el golden path, la llave real de releases, publicar el MCP remoto y el A2A, el
+  runtime y los modelos dentro del release); registrar un MCP en ningún `.mcp.json`; la entrada del decision tree.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - regresión ☑ (capa A: `npm run regresion` 199/199; capa B: decisión del laboratorio);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-22
+
+### 2026-11-22 — el contrato generado del Oráculo entra al registro `generados` del padrón con el banner estándar, en lugar de un gate nuevo — radio: padrón de gates (`.claude/gates.json`: un artefacto nuevo en `generados`; ningún gate nuevo, quitado ni apagado) y el archivo que genera `tools/plataforma` (la clave de su banner), rama `plataforma/t25`; sin modelo, prompt, skill, ruteo ni cambio en la superficie del Oráculo
+
+- **Cambio**:
+  1. `.claude/gates.json`, `generados.artefactos`: `contrato-oraculo`, con ruta
+     `tools/oraculo-empresarial/src/contrato.generado.json` y fuentes `tools/plataforma/src/contratos/oraculo.ts`,
+     `src/contrato/generadores.ts` y `src/contrato/tipos.ts`. Se genera con
+     `node tools/plataforma/dist/cli.js genera-contratos --aplicar`, y se comprueba con el mismo comando en seco, que
+     sale con 1 si el archivo difiere de su fuente.
+  2. `tools/plataforma/src/contrato/generadores.ts`: el banner pasa de `_generado` a `_ALTO`, con la marca «ALTO:
+     ARTEFACTO AUTOGENERADO» que busca el registro. Al regenerar el contrato solo cambia esa línea: el `tools/list` y la
+     huella (`sha256:f5914226f5aa…`) no se mueven.
+  3. `tools/plataforma` pasa de 0.4.2 a 0.4.3 (`package.json`, `VERSION_PLATAFORMA`, README y `CAMBIOS.md`). El Oráculo
+     sigue en 1.6.0, porque su superficie no cambia.
+- **Por qué**: el borrador 3 de `plataforma-t25-propuestas/cdc-propuestas.md` pedía un gate nuevo, `verifica:contratos`.
+  Al prepararlo vi que el padrón ya tiene ese mecanismo (D-SS-9, `verifica:generados`) y que el contrato estaba fuera
+  de él. Solo lo comparaba la prueba de contrato de la plataforma, y como su banner iba en `_generado`, el registro no
+  lo veía ni como artefacto ni como huérfano. Lo medí antes del cambio: `verifica:generados` no mencionaba el archivo
+  ni una vez, y su comprobación «ningún archivo con banner queda fuera del registro» salía en verde. Un gate aparte
+  repetiría lo que el registro ya hace.
+- **Evidencia** (medida el 2026-11-22):
+  - `verifica:generados` pasa de 69 a 73 comprobaciones y de 16 a 17 artefactos, en verde. Las cuatro del artefacto
+    nuevo miran sus rutas, sus fuentes, su banner y que coincida con su fuente.
+  - Contrapruebas, cada una deshecha después y comprobada por sha256:
+    - una descripción editada a mano en el archivo generado da rojo en «coincide con su fuente»;
+    - el banner devuelto a `_generado` da rojo en «lleva el banner»;
+    - el archivo con el banner estándar pero sin registrar da rojo en «ningún archivo con banner queda fuera del
+      registro»;
+    - sin `tools/plataforma/dist`, el comando no arranca y da rojo en «el generador falla».
+  - Lo demás, en verde:
+    - `verifica:gates` (la proyección del CI no cambia) y `verify:gobernanza` 175/175;
+    - el typecheck y el lint de la raíz;
+    - las suites de la plataforma (36/36) y del Oráculo (27/27, más 1 omitida);
+    - la capa A, `npm run regresion`, 199/199;
+    - `npm run validate` sobre el commit, que se pega en la conversación de la firma.
+- **Lo que cuesta o queda abierto**:
+  - Unos 130 ms más en cada `validate` (la comprobación, medida tres veces). No gasta tokens, porque nada de esto se
+    carga en una sesión.
+  - La comprobación necesita `tools/plataforma/dist`, que construye `pretypecheck`. Si se corre `verifica:generados`
+    sola sin construir antes, da rojo y lo dice.
+  - Quedan dos guardas sobre el mismo archivo, a propósito: la del padrón, que es la que se ve en el registro, y la
+    prueba de contrato de la plataforma, que además compara el `tools/list` del servidor corriendo.
+  - Los releases del laboratorio ya publicados llevan el banner viejo y no se rehacen, porque son inmutables.
+- **Lo que esta entrada NO aprueba**:
+  - los otros cinco borradores (2, 4, 5, 6 y 7);
+  - un gate `verifica:contratos`;
+  - registrar un MCP en ningún `.mcp.json`.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - regresión ☑ (capa A: `npm run regresion` 199/199; capa B: decisión del laboratorio. Este cambio no toca skills,
+    prompts ni nada que se cargue en una sesión);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-22

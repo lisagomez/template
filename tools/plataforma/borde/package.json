@@ -1,0 +1,8 @@
+{
+  "name": "t25-plataforma-borde",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "El borde de Cloudflare EMULADO en local para el laboratorio (§8): Miniflare con D1 por tenant, Durable Objects y R2. Wrangler pineado al mismo de scripts/laboratorio-alojado. Sin cuenta ni token: nada sale de la máquina.",
+  "dependencies": { "wrangler": "4.143.1" }
+}

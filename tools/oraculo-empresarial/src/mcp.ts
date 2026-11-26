@@ -8,6 +8,7 @@ import { ClienteCloudflareD1, leerConfigCloudflare } from './almacen/cloudflare-
 import { ingestarCarpetaEmpresa } from './ingesta/ingestar-carpeta.ts';
 import { consultarOraculo } from './motores/oraculo.ts';
 import { versionDelOraculo } from './casa.ts';
+import contratoGenerado from './contrato.generado.json' with { type: 'json' };
 
 export const VERSIONES_MCP = ['2025-06-18', '2025-03-26', '2024-11-05'] as const;
 
@@ -28,136 +29,26 @@ const INSTRUCCIONES_ORACULO = [
 
 export interface DefinicionHerramientaMcp {
   name: string;
+  title?: string;
   description: string;
   inputSchema: Record<string, unknown>;
+  annotations?: { readOnlyHint: boolean; destructiveHint: boolean; openWorldHint: boolean };
 }
 
-export const HERRAMIENTAS_MCP: readonly DefinicionHerramientaMcp[] = [
-  {
-    name: 'oraculo_ingestar_carpeta',
-    description:
-      'Ingesta recursivamente una carpeta con toda la información de la empresa (XML CFDI, CSV, TSV, JSON, Markdown, TXT, PDF). Crea automáticamente tablas SQL elásticas, extrae clientes/proveedores/productos, calcula ingresos/egresos con cadena SHA-256, extrae reglas de negocio e indexa todo en el buscador FTS5.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        rutaCarpeta: {
-          type: 'string',
-          description: 'Ruta absoluta o relativa de la carpeta con los archivos de la empresa.',
-        },
-        rfcEmpresa: {
-          type: 'string',
-          description: 'RFC de la empresa (opcional; si se omite, el ingestor lo autodetecta de los CFDIs o del perfil).',
-        },
-      },
-      required: ['rutaCarpeta'],
-    },
-  },
-  {
-    name: 'oraculo_preguntar',
-    description:
-      'Motor central del Oráculo: recibe cualquier pregunta sobre la empresa y cruza determinísticamente el Grafo de Reglas, el Libro Financiero de Eventos, las Tablas Elásticas y el buscador documental FTS5 para devolver cifras exactas, veredictos normativos y citas.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        pregunta: {
-          type: 'string',
-          description: 'Pregunta del usuario sobre la empresa (ej. "¿Cuánto facturamos?", "¿Es deducible X?", "¿Qué proveedores tenemos en 69-B?", "¿Cuál es la política de descuentos?").',
-        },
-      },
-      required: ['pregunta'],
-    },
-  },
-  {
-    name: 'oraculo_radiografia',
-    description:
-      'Devuelve la radiografía completa y actualizada de la empresa: conteo de documentos/entidades/eventos/reglas, ingresos, egresos, balance neto, top clientes, top proveedores, tablas SQL elásticas disponibles e integridad de la cadena SHA-256.',
-    inputSchema: {
-      type: 'object',
-      properties: {},
-    },
-  },
-  {
-    name: 'oraculo_sql',
-    description:
-      'Ejecuta una consulta SQL SELECT de solo lectura directamente sobre la base de datos elástica SQLite. Puedes consultar las tablas base (`entidades`, `eventos`, `documentos`, `reglas`, `tablas_elasticas`) o cualquier tabla dinámica `tabla_<nombre>` creada al ingestar CSVs/JSONs de la empresa.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        sql: {
-          type: 'string',
-          description: 'Consulta SQL SELECT o WITH de solo lectura.',
-        },
-      },
-      required: ['sql'],
-    },
-  },
-  {
-    name: 'oraculo_reglas',
-    description:
-      'Lista o filtra las reglas y políticas deterministas de la empresa extraídas de sus manuales y documentos, con su veredicto (PERMITIDO, PROHIBIDO, REQUIERE_APROBACION, OBLIGATORIO) y su cita textual.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        dominio: {
-          type: 'string',
-          description: 'Dominio opcional para filtrar: fiscal, comercial, rh, operaciones, sla, seguridad, general.',
-        },
-      },
-    },
-  },
-  {
-    name: 'oraculo_proponer_cambio',
-    description:
-      'Propone registrar un nuevo evento, entidad o regla en El Freno (compuerta humana). No escribe en firme hasta que el usuario lo confirme con `oraculo_confirmar_freno`.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        accion: {
-          type: 'string',
-          enum: ['registrar_evento', 'registrar_entidad', 'registrar_regla'],
-          description: 'Tipo de acción propuesta.',
-        },
-        descripcion: {
-          type: 'string',
-          description: 'Descripción clara de lo que se va a registrar.',
-        },
-        datosPropuestos: {
-          type: 'object',
-          description: 'Datos estructurados del registro propuesto.',
-        },
-      },
-      required: ['accion', 'descripcion', 'datosPropuestos'],
-    },
-  },
-  {
-    name: 'oraculo_confirmar_freno',
-    description:
-      'Confirma y ejecuta una propuesta pendiente en El Freno usando la cita exacta autorizada por el usuario (ej. "CONFIRMAR freno_xxxx").',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        idPropuesta: {
-          type: 'string',
-          description: 'ID de la propuesta en El Freno (ej. freno_a1b2c3d4).',
-        },
-        citaUsuario: {
-          type: 'string',
-          description: 'Cita textual de confirmación dada por el usuario.',
-        },
-      },
-      required: ['idPropuesta', 'citaUsuario'],
-    },
-  },
-  {
-    name: 'oraculo_sincronizar_cloudflare',
-    description:
-      'Sincroniza la base de datos elástica local hacia Cloudflare D1 usando las credenciales del entorno (CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, CLOUDFLARE_D1_DATABASE_ID).',
-    inputSchema: {
-      type: 'object',
-      properties: {},
-    },
-  },
-];
+/**
+ * Las herramientas NO se escriben aquí: salen del contrato único de la plataforma (`tools/plataforma`,
+ * `src/contratos/oraculo.ts`), que genera `contrato.generado.json`. La prueba de contrato compara este `tools/list`
+ * real con su fuente zod: editar una descripción a mano en cualquiera de los dos lados da rojo.
+ */
+export const CONTRATO_GENERADO = contratoGenerado as unknown as {
+  producto: string;
+  version: string;
+  huella: string;
+  herramientas: readonly DefinicionHerramientaMcp[];
+  cli: Record<string, { comando: string | null; posicionales?: string[] }>;
+  ayuda: string;
+};
+export const HERRAMIENTAS_MCP: readonly DefinicionHerramientaMcp[] = CONTRATO_GENERADO.herramientas;
 
 interface PeticionJsonRpc {
   jsonrpc?: unknown;

@@ -6,7 +6,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { mkdtemp, readFile, stat } from 'node:fs/promises'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { readFile, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -15,6 +16,11 @@ import { Lector, Pluma, esErrorCalendario, sincroniza } from '../dist/index.js'
 import { ProveedorGog, banderasDeEvento, normalizaGog, traduceErrorGog, type GogEvento } from '../dist/gog/index.js'
 import { ejecutorGog } from '../dist/gog/proceso.js'
 import { TRABAJO, ZONA } from './_base.ts'
+
+const creadas: string[] = []
+// `node --test` corre cada archivo en su propio proceso: al salir se borra lo que creó este, pase o falle.
+process.on('exit', () => { for (const d of creadas) rmSync(d, { recursive: true, force: true }) })
+const temporal = () => { const d = mkdtempSync(join(tmpdir(), 'calendario-cli-')); creadas.push(d); return d }
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'cli', 'index.js')
 
@@ -96,7 +102,7 @@ function cli(args: string[], env: Record<string, string> = {}): Promise<{ codigo
 }
 
 test('CLI: sin --aplica es un dry-run que imprime el plan y no crea el espejo ni llama a nadie', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'calendario-cli-'))
+  const dir = temporal()
   const espejo = join(dir, 'espejo.json')
   const r = await cli(['crea', '--calendario', 'trabajo', '--titulo', 'Demo', '--inicio', '2026-10-20T16:00:00Z', '--fin', '2026-10-20T17:00:00Z', '--invitado', 'cliente@otra.com', '--notificar', 'todos', '--espejo', espejo])
   assert.equal(r.codigo, 0, r.error)
@@ -107,7 +113,7 @@ test('CLI: sin --aplica es un dry-run que imprime el plan y no crea el espejo ni
 })
 
 test('CLI: aplicar algo que notifica a invitados sin --confirmo-notificar sale con 2 y no escribe', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'calendario-cli-'))
+  const dir = temporal()
   const espejo = join(dir, 'espejo.json')
   const base = ['crea', '--proveedor', 'simulador', '--calendario', 'trabajo', '--titulo', 'Demo', '--inicio', '2026-10-20T16:00:00Z', '--fin', '2026-10-20T17:00:00Z', '--invitado', 'cliente@otra.com', '--espejo', espejo, '--aplica']
   const sinConfirmar = await cli([...base, '--notificar', 'todos'])
@@ -122,7 +128,7 @@ test('CLI: aplicar algo que notifica a invitados sin --confirmo-notificar sale c
 })
 
 test('CLI: un --notificar o --alcance fuera de su lista sale con 2 antes de planear o escribir (no se cuela como `todos`)', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'calendario-cli-'))
+  const dir = temporal()
   const espejo = join(dir, 'espejo.json')
   const crea = ['crea', '--proveedor', 'simulador', '--calendario', 'trabajo', '--titulo', 'Demo', '--inicio', '2026-10-20T16:00:00Z', '--fin', '2026-10-20T17:00:00Z', '--invitado', 'cliente@otra.com', '--espejo', espejo]
   const casos = [
@@ -139,7 +145,7 @@ test('CLI: un --notificar o --alcance fuera de su lista sale con 2 antes de plan
 })
 
 test('CLI: una consulta con fechas que no se leen, o con la ventana al reves, sale con 2 en vez de contestar «no hay nada»', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'calendario-cli-'))
+  const dir = temporal()
   for (const [desde, hasta] of [['basura', '2026-10-26T00:00:00Z'], ['2026-10-26T00:00:00Z', '2026-10-19T00:00:00Z']]) {
     const r = await cli(['consulta', '--calendario', 'trabajo', '--desde', desde as string, '--hasta', hasta as string, '--espejo', join(dir, 'espejo.json')])
     assert.equal(r.codigo, 2, r.salida)
@@ -157,7 +163,7 @@ test('CLI: una cuenta vacia es una cuenta que falta, y una orden desconocida se 
 })
 
 test('CLI: el dry-run de `crea` valida como la escritura: un evento que se rechazaria sale con 2, y el plan muestra lo que se escribiria', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'calendario-cli-'))
+  const dir = temporal()
   const espejo = join(dir, 'espejo.json')
   const base = ['crea', '--calendario', 'trabajo', '--titulo', 'Demo', '--espejo', espejo]
   const malos: Array<[string[], RegExp]> = [
@@ -179,7 +185,7 @@ test('CLI: el dry-run de `crea` valida como la escritura: un evento que se recha
 })
 
 test('CLI: el dry-run de `actualiza` lee el espejo y valida el evento completo; lo irreversible se cuenta con los invitados reales', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'calendario-cli-'))
+  const dir = temporal()
   const espejo = join(dir, 'espejo.json')
   const creado = await cli(['crea', '--proveedor', 'simulador', '--calendario', 'trabajo', '--titulo', 'Demo', '--inicio', '2026-10-20T16:00:00Z', '--fin', '2026-10-20T17:00:00Z', '--invitado', 'cliente@otra.com', '--espejo', espejo, '--aplica', '--clave', 'act-1'])
   assert.equal(creado.codigo, 0, creado.error)
@@ -207,7 +213,7 @@ test('CLI: el dry-run de `actualiza` lee el espejo y valida el evento completo; 
 })
 
 test('CLI: el dry-run de `borra` sigue el camino de la escritura y cuenta como irreversible a los invitados del evento que se borra', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'calendario-cli-'))
+  const dir = temporal()
   const espejo = join(dir, 'espejo.json')
   const creada = await cli(['crea', '--proveedor', 'simulador', '--calendario', 'trabajo', '--titulo', 'Serie', '--inicio', '2026-10-19T15:00:00Z', '--fin', '2026-10-19T15:30:00Z', '--rrule', 'RRULE:FREQ=DAILY;COUNT=5', '--invitado', 'cliente@otra.com', '--espejo', espejo, '--aplica', '--clave', 'bor-1'])
   assert.equal(creada.codigo, 0, creada.error)

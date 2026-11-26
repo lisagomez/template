@@ -1,0 +1,4 @@
+initialize           → 2025-06-18 {'name': 't25-tenant', 'version': '1.5.0'}
+tools/list           → 20 herramientas del contrato ( 2 destructivas)
+oraculo_sql (t25_*)  → {  "sqlEjecutado": "select name from sqlite_master where name like 't25_%' order by name",  "totalFilasDevueltas": 2,  "resultados": [    {      "name": "t25_anotaciones"    },    {      "name": "t25_
+consultar_metricas   → ['ventas_netas', 'venta_por_unidad'] [[8960068.0497, 84.62234777726358]]

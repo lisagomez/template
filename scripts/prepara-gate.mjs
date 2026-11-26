@@ -62,9 +62,53 @@ if (exigido) {
 
 // --- 2. Las herramientas de tools/, construidas -------------------------------------------
 const dirTools = join(raiz, 'tools');
-const herramientas = existsSync(dirTools)
+const presentes = existsSync(dirTools)
   ? readdirSync(dirTools, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
   : [];
+
+/**
+ * Antes iban por orden alfabetico, y eso solo funcionaba mientras nadie importara el `dist` de una
+ * herramienta que sigue en el abecedario. `plataforma` importa `sala-a2a/dist`: en un clon limpio
+ * (el CI del #350, 2026-11-22) no compilaba, y en local pasaba porque ese `dist` ya existia. Ahora
+ * cada herramienta va DESPUES de las herramientas cuyo `dist` nombra su codigo (`<x>/dist`), leido del
+ * fuente y no de una lista que alguien tenga que acordarse de mantener.
+ */
+function dependenciasDe(nombre, todas) {
+  const dir = join(dirTools, nombre);
+  const deps = new Set();
+  const fuentes = ['src', 'pruebas'].filter((d) => existsSync(join(dir, d)));
+  for (const sub of fuentes) {
+    for (const f of readdirSync(join(dir, sub), { recursive: true })) {
+      if (!/\.(m?[jt]sx?)$/.test(String(f))) continue;
+      const texto = readFileSync(join(dir, sub, String(f)), 'utf8');
+      for (const m of texto.matchAll(/\/([a-z0-9-]+)\/dist\b/g)) if (m[1] !== nombre && todas.includes(m[1])) deps.add(m[1]);
+    }
+  }
+  return [...deps];
+}
+
+function ordenDeConstruccion(todas, depsDe) {
+  const orden = [];
+  const estado = new Map(); // 1 visitando · 2 hecha
+  const visita = (n, camino) => {
+    if (estado.get(n) === 2) return;
+    if (estado.get(n) === 1) throw new Error(`ciclo entre herramientas: ${[...camino, n].join(' -> ')}`);
+    estado.set(n, 1);
+    for (const d of depsDe(n)) visita(d, [...camino, n]);
+    estado.set(n, 2);
+    orden.push(n);
+  };
+  for (const n of [...todas].sort()) visita(n, []);
+  return orden;
+}
+
+let herramientas;
+try {
+  herramientas = ordenDeConstruccion(presentes, (n) => dependenciasDe(n, presentes));
+} catch (e) {
+  console.error(rojo(`  ✗ ${e.message}`));
+  process.exit(1);
+}
 
 for (const nombre of herramientas) {
   const dir = join(dirTools, nombre);

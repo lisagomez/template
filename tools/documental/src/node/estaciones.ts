@@ -236,10 +236,14 @@ export function hechosDeReserva(esq: { capitulos: ReadonlyArray<{ id: string; ti
 
 export const cuentaPalabras = (frases: ReadonlyArray<{ texto: string }>): number => frases.reduce((n, f) => n + f.texto.split(/\s+/).filter(Boolean).length, 0);
 
-async function escribeCapitulo(c: Esqueleto['capitulos'][number], esq: Esqueleto, x: Expediente, palabras: number, reserva: readonly string[], ctx: Contexto, previo?: { frases: Guion['frases']; hallazgos: readonly Hallazgo[]; memoria?: readonly Recuerdo[] }): Promise<Array<{ texto: string; hechos: string[] }>> {
+/** Lo común a todos los capítulos (y a sus correcciones): va primero y se cachea; lo de cada capítulo, al final. */
+function prefijoDeCapitulos(esq: Esqueleto, x: Expediente, ctx: Contexto): string {
   const mapa = esq.capitulos.map((k) => `${k.id} (${k.tipo}${k.anio ? `, ${k.anio}` : ''}) ${k.titulo}: ${k.idea}`).join('\n');
-  // Lo común a todos los capítulos va primero y se cachea; lo de este capítulo, al final.
-  const comun = `TÍTULO: ${esq.titulo}\nTESIS: ${esq.tesis}\n\nESQUELETO:\n${mapa}\n\nHECHOS:\n${bloqueDeHechos(x, ctx.tensiones)}`;
+  return `TÍTULO: ${esq.titulo}\nTESIS: ${esq.tesis}\n\nESQUELETO:\n${mapa}\n\nHECHOS:\n${bloqueDeHechos(x, ctx.tensiones)}`;
+}
+
+async function escribeCapitulo(c: Esqueleto['capitulos'][number], esq: Esqueleto, x: Expediente, palabras: number, reserva: readonly string[], ctx: Contexto, previo?: { frases: Guion['frases']; hallazgos: readonly Hallazgo[]; memoria?: readonly Recuerdo[] }): Promise<Array<{ texto: string; hechos: string[] }>> {
+  const comun = prefijoDeCapitulos(esq, x, ctx);
   let usuario = `ESCRIBE EL CAPÍTULO ${c.id} «${c.titulo}» (${c.tipo}${c.anio ? `, ${c.anio}` : ''}): ${c.idea}\nLargo: unas ${palabras} palabras (de ${Math.round(palabras * 0.9)} a ${Math.round(palabras * 1.1)}).\nHechos previstos: ${c.hechos.join(', ')}${reserva.length ? `\nHechos de reserva (ningún otro capítulo los tiene; úsalos para llegar al largo, nunca relleno; si su año no es el del capítulo, dilo como salto con su fecha): ${reserva.map((id) => { const a = x.hechos.find((h) => h.id === id)?.anio; return a ? `${id} (${a})` : id; }).join(', ')}` : ''}\nUsa al menos ${Math.min(HECHOS_MINIMOS[c.tipo] ?? 5, c.hechos.length + reserva.length)} hechos distintos: con menos, el capítulo sale corto.`;
   if (previo) {
     const tiene = cuentaPalabras(previo.frases);
@@ -249,6 +253,48 @@ async function escribeCapitulo(c: Esqueleto['capitulos'][number], esq: Esqueleto
   if (ctx.notas) usuario += `\n\nEL SUPERVISOR RECHAZÓ LA VERSIÓN ANTERIOR POR:\n${ctx.notas}`;
   const r = await llama<{ frases: Array<{ texto: string; hechos: string[] }> }>(ctx, ctx.modelos.guion, await prompt(ctx, 'guion-capitulo'), usuario, 5000, 0.7, 0, comun);
   return r.frases ?? [];
+}
+
+/** Cuántas frases pueden sustituir a una señalada: casi siempre una; dos si hay que partirla. */
+export const FRASES_POR_CORRECCION = 2;
+
+type Cambio = { readonly frase?: unknown; readonly nuevas?: unknown };
+
+/**
+ * Aplica una corrección por frase: solo cambian las señaladas y, como mucho una por señalada, su vecina inmediata en el
+ * capítulo (para que la corregida encaje); cualquier otro cambio se descarta y lo demás queda palabra por palabra.
+ * Medido el 2026-11-21 repitiendo de la caché 33e576f3 y 77404c5f: al rehacer el capítulo entero, 58 de las 93 frases
+ * que cambiaban no tenían hallazgo, y esos cambios de más trajeron 9 de los 38 bloqueantes de las rondas 2 en adelante
+ * (5 en las pedidas). El crítico sigue leyendo el guion entero: lo que se ahorra es lo que nadie pidió cambiar.
+ */
+export function corrigeSoloLoSenalado(anteriores: Guion['frases'], senaladas: ReadonlySet<string>, cambios: readonly Cambio[]): { frases: Array<{ texto: string; hechos: string[] }>; tocadas: number; vecinas: number; ignoradas: number } {
+  const pos = new Map(anteriores.map((f, i) => [f.id, i]));
+  const junto = new Set([...senaladas].flatMap((id) => { const i = pos.get(id); return i === undefined ? [] : [anteriores[i - 1]?.id, anteriores[i + 1]?.id]; }).filter((id): id is string => !!id && !senaladas.has(id)));
+  const nuevas = new Map<string, Array<{ texto: string; hechos: string[] }>>();
+  let vecinas = 0, ignoradas = 0;
+  for (const c of cambios) {
+    const id = typeof c.frase === 'string' ? c.frase : '';
+    const vecina = junto.has(id);
+    if (nuevas.has(id) || !(senaladas.has(id) || (vecina && vecinas < senaladas.size))) { ignoradas++; continue; }
+    if (vecina) vecinas++;
+    const lista = Array.isArray(c.nuevas) ? (c.nuevas as Array<{ texto?: unknown; hechos?: unknown }>) : [];
+    nuevas.set(id, lista.filter((n) => typeof n?.texto === 'string' && n.texto.trim()).slice(0, FRASES_POR_CORRECCION)
+      .map((n) => ({ texto: String(n.texto).trim(), hechos: Array.isArray(n.hechos) ? n.hechos.filter((h): h is string => typeof h === 'string') : [] })));
+  }
+  const frases = anteriores.flatMap((f) => nuevas.get(f.id) ?? [{ texto: f.texto, hechos: [...f.hechos] }]);
+  return { frases, tocadas: nuevas.size, vecinas, ignoradas };
+}
+
+/** Corrige solo las frases señaladas de un capítulo: el capítulo va como contexto de solo lectura. */
+async function corrigeFrases(c: Esqueleto['capitulos'][number], esq: Esqueleto, x: Expediente, palabras: number, ctx: Contexto, previo: { frases: Guion['frases']; hallazgos: readonly Hallazgo[]; memoria?: readonly Recuerdo[] }): Promise<Array<{ texto: string; hechos: string[] }>> {
+  const senaladas = new Set(previo.hallazgos.map((h) => h.donde));
+  // Cuántas palabras tiene cada señalada: quitar una frase larga y poner una corta deja el guion corto y cuesta otra vuelta.
+  const largoDe = new Map(previo.frases.map((f) => [f.id, cuentaPalabras([f])]));
+  const usuario = `CORRIGE ESTAS FRASES DEL CAPÍTULO ${c.id} «${c.titulo}» (${c.tipo}${c.anio ? `, ${c.anio}` : ''}): ${c.idea}\n\nEL CAPÍTULO COMO ESTÁ (solo lectura: lo que no corrijas se queda igual, palabra por palabra):\n${previo.frases.map((f) => `${f.id} [${f.hechos.join(',')}]: ${f.texto}`).join('\n')}\n\nHALLAZGOS QUE HAY QUE RESOLVER:\n${previo.hallazgos.map((h) => `- ${h.donde} (${largoDe.get(h.donde)} palabras): ${h.regla} — ${h.detalle}`).join('\n')}\n\nLARGO: el capítulo tiene ${cuentaPalabras(previo.frases)} palabras y pide unas ${palabras}. Si quitas una frase, pon otra con un hecho en su lugar.${yaSenalado(previo.memoria, (d) => d === c.id)}`;
+  const r = await llama<{ cambios?: Cambio[] }>(ctx, ctx.modelos.guion, await prompt(ctx, 'guion-correccion'), usuario, 3000, 0.4, 0, prefijoDeCapitulos(esq, x, ctx));
+  const hecho = corrigeSoloLoSenalado(previo.frases, senaladas, Array.isArray(r.cambios) ? r.cambios : []);
+  ctx.log(`   corrección por frase en ${c.id}: ${senaladas.size} señalada(s), ${hecho.tocadas} cambiada(s), ${hecho.vecinas} vecina(s)${hecho.ignoradas ? `; ${hecho.ignoradas} cambio(s) fuera de lo señalado, descartado(s)` : ''}`);
+  return hecho.frases;
 }
 
 function armaGuion(esq: Esqueleto, porCapitulo: ReadonlyMap<string, Array<{ texto: string; hechos: string[] }>>): Guion {
@@ -288,7 +334,13 @@ export async function escribeGuion(e: Encargo, x: Expediente, ctx: Contexto, pre
       const propios = previo?.hallazgos.filter((h) => capDe.get(h.donde) === c.id || h.donde === 'guion') ?? [];
       const corrige = !reescribe && anteriores.length > 0;
       const objetivo = largo.get(c.id) ?? 150;
-      porCapitulo.set(c.id, await escribeCapitulo(c, esq, x, corrige ? objetivo : Math.round(objetivo * CALIBRACION_DE_LARGO), reserva.get(c.id) ?? [], ctx, corrige ? { frases: anteriores, hallazgos: propios, memoria: previo?.memoria } : undefined));
+      // Si todo lo del capítulo cae en frases concretas, se corrigen esas; un hallazgo del capítulo o del guion lo rehace.
+      const ids = new Set(anteriores.map((f) => f.id));
+      const porFrase = corrige && propios.length > 0 && propios.every((h) => ids.has(h.donde)) && !previo!.hallazgos.some((h) => h.donde === c.id);
+      const suyo = { frases: anteriores, hallazgos: propios, memoria: previo?.memoria };
+      porCapitulo.set(c.id, porFrase
+        ? await corrigeFrases(c, esq, x, objetivo, ctx, suyo)
+        : await escribeCapitulo(c, esq, x, corrige ? objetivo : Math.round(objetivo * CALIBRACION_DE_LARGO), reserva.get(c.id) ?? [], ctx, corrige ? suyo : undefined));
     });
   }
   // La caché del proveedor solo se lee cuando la primera respuesta ya empezó: si los capítulos salen todos a la vez,

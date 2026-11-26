@@ -1,0 +1,23 @@
+traza 9f0f744b84a15bc7dd68d7bd85f55619
+└ [t25-web] GET /tablero · 110.9 ms · tenant=t-centro
+  └ [t25-mcp-remoto] mcp tools/call · 62.8 ms · name=consultar_metricas name=tools/call tenant=t-centro
+    └ [t25-runtime] mcp tools/list · 0.2 ms · name=tools/list tenant=t-centro
+    └ [t25-runtime] execute_tool consultar_metricas · 50.5 ms · name=execute_tool name=consultar_metricas name=tools/call tenant=t-centro
+      └ [t25-runtime] metricflow query · 47.6 ms · name=duckdb
+  └ [t25-mcp-remoto] mcp tools/call · 39.8 ms · name=consultar_metricas name=tools/call tenant=t-centro
+    └ [t25-runtime] mcp tools/list · 0.0 ms · name=tools/list tenant=t-centro
+    └ [t25-runtime] execute_tool consultar_metricas · 32.8 ms · name=execute_tool name=consultar_metricas name=tools/call tenant=t-centro
+      └ [t25-runtime] metricflow query · 32.1 ms · name=duckdb
+  └ [t25-mcp-remoto] mcp tools/list · 1.4 ms · name=tools/list tenant=t-centro
+    └ [t25-runtime] mcp tools/list · 0.0 ms · name=tools/list tenant=t-centro
+
+traza 462700419491943abfaae09362f50071
+└ [t25-web] POST /editar · 4838.7 ms · tenant=t-golfo
+  └ [t25-mcp-remoto] mcp tools/call · 4835.2 ms · name=agente_tablero name=tools/call tenant=t-golfo
+    └ [t25-runtime] mcp tools/list · 0.0 ms · name=tools/list tenant=t-golfo
+    └ [t25-runtime] execute_tool agente_tablero · 4824.6 ms · name=execute_tool name=agente_tablero name=tools/call tenant=t-golfo
+      └ [t25-runtime] invoke_agent estudio · 4823.4 ms · name=invoke_agent model=anthropic/claude-haiku-5.5-20261007
+        └ [t25-runtime] chat anthropic/claude-haiku-5.5-20261007 · 4809.1 ms · name=chat model=anthropic/claude-haiku-5.5-20261007
+
+spans en el colector: 557 · spans con una llave de contenido (pregunta/sql/instrucción/texto/prompt/arguments): 0
+error visible en una traza: execute_tool oraculo_preguntar t25.error.codigo=T25-DAT-004 t25.error.huella=0af7d3093afe4910

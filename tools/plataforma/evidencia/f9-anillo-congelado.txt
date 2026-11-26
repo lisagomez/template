@@ -1,0 +1,8 @@
+ciclo ANILLO_CONGELADO · release 1.7.0 · instalada 1.5.0 · 199 ms
+motivo: anillo congelado: error budget agotado: 1 release(s) revertido(s) por SLO en 30 días · 1.7.0 no es un arreglo
+════ canal estable → 1.7.1 ════
+ciclo ESPERANDO_APROBACION · release 1.7.1 · instalada 1.5.0 · 16140 ms
+motivo: sin aprobación
+ciclo APLICADO · release 1.7.1 · instalada 1.7.1 · 3707 ms
+motivo: aprobado por admin@t-sureste
+SLO tras aplicar: 24 solicitudes · error 0.0 % · p95 24 ms · memoria 504 MB en 5 procesos (presupuesto 1536 MB) → dentro del SLO
