@@ -200,5 +200,6 @@ if (process.argv.includes('--json')) {
   for (const [k, v] of Object.entries({ ...cifras, ci: ciCorto })) console.log(`${k}: ${JSON.stringify(v)}`);
   console.log('\n| Dato | Propuesta (cf43531) | Medido |\n|---|---|---|');
   for (const [d, p, f] of PROPUESTA) console.log(`| ${d} | ${p} | ${f(cifras) ?? 'sin medir'} |`);
-  console.log(`\nhuella sha256: ${huella}`);
+  // Con prefijo: 64 hex sueltos copiados a un documento los lee audita:secretos como un token (pasó dos veces el 2026-11-24).
+  console.log(`\nhuella: sha256:${huella}`);
 }

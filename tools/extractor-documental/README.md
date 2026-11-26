@@ -884,3 +884,30 @@ terceros, ninguna firma lo autoriza (limite de C5 en `AGENTS.md`).
 La base de la spec 009 sobre 84 paginas reales es 197 pag/min. Y la conclusion de la calibracion
 es la misma que entonces: la confianza del motor no predice el acierto, asi que **no se fija
 umbral** y `revisionHumana` sale de la evidencia. TAR-17 y TAR-25 quedan cerradas por esa via.
+
+## Lo que decía el árbol de decisión de `AGENTS.md`
+
+Trasladado de la rama de `AGENTS.md` con el CDC «contexto fijo» del goal `optimiza-repo` (2026-11-24), texto
+original. Lo que obliga sigue inline en esa rama, que entra en cada sesión; aquí queda además el detalle que solo
+describe, que se lee al usar la herramienta y ya no se paga en el prefijo de todas.
+
+```
+    ├── "Extraer datos de facturas / documentos / PDF / escaneos / fotos"
+    |   "leer codigos de barras o QR" / "digitalizar papeles" / "capturar datos"
+    |   "factura en XML" / "CFDI" / "comprobante fiscal"
+    |       → Herramienta YA CONSTRUIDA: `tools/extractor-documental/`
+    |         Nucleo sin dependencias; el motor de OCR y el almacen se INYECTAN, asi que la
+    |         decision de si el documento sale del perimetro (C4) es del proyecto, no de ella.
+    |         Instalar: `npm run empaqueta extractor-documental` y el tarball que deja
+    |         Que hace: `docs/SDD-extractor-documental.md` · `.claude/specs/007-extractor-documental/`
+    |         OJO: los umbrales de confianza y similitud NO vienen puestos y son obligatorios.
+    |         Se MIDEN sobre el corpus real (TAR-17, TAR-25): a ojo fallan en las dos direcciones
+    |         Si hay XML, se lee el XML (`./xml`): es el documento fiscal y el PDF solo su
+    |         impresion. Los esquemas se REGISTRAN, no se codifican: el proyecto declara que
+    |         complementos lee. Y el sello NO se verifica — leer bien no es autenticar (C4)
+    |         Corpus MASIVO (miles de archivos mezclados) y modelo E-R inferido de TODOS:
+    |         `.claude/specs/008-corpus-a-modelo/`. `leeCorpus` enruta por bytes (capa 0, XML
+    |         o motor) e `infiereModelo` funda entidades solo en identificadores que se repiten
+    |         exacto; la propuesta pasa por `revisaSql` y NADIE la aplica. Motor autohospedado
+    |         medido en CPU: ~110 s por pagina, y enrutar fuera del motor es el unico ahorro
+```
