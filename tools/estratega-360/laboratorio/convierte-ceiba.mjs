@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
+// el servicio de cada aliado transversal, para el rango de su fee; el contable lleva las tres empresas del grupo
+// (Holding, Fábrica y Comercial). Fee partido por servicio: decidido por el laboratorio el 2026-11-22 (TAR-11)
+const SERVICIO = { P08: { servicio: 'marketing' }, P09: { servicio: 'contable', empresas: 3 }, P10: { servicio: 'ti' } }
 const g = {}
 runInNewContext(readFileSync(join(AQUI, '..', 'pruebas', 'paquete-2026-10-28', 'supuestos.js'), 'utf8'), { globalThis: g })
 // la ortografía del texto que lee una persona, con el mismo corrector del paquete (solo texto con espacios; ids y cifras no se tocan)
@@ -56,7 +59,7 @@ const caso = {
     horasMes: p.horasMes, tarifa: p.tarifa, efectivo: p.efectivo ?? 0, ip: p.ip ?? 0, red: p.red ?? 0,
     arriesgaCapital: p.tipo !== 'aliado_transversal',
     ...(p.retrib ? { retrib: p.retrib, pesoBono: p.pesoBono } : {}), comisionCRO: !!p.comisionCRO,
-    fee: p.fee ?? 0, pct: p.pct ?? 0, ...(p.desde ? { desde: p.desde } : {}), phantom: p.phantom ?? 0,
+    fee: p.fee ?? 0, pct: p.pct ?? 0, ...(p.desde ? { desde: p.desde } : {}), phantom: p.phantom ?? 0, ...(SERVICIO[p.id] ?? {}),
   })),
   planVida: S.planVida, areas: S.areas, asignaciones: S.asignaciones,
   gastos: [

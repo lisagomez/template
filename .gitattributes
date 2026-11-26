@@ -1,0 +1,54 @@
+# Higiene de diffs y merges (goal optimiza-repo, fase 0). No cambia el contenido de ningún archivo ni lo que
+# los gates leen: `binary` (= -diff -merge -text) solo evita que git intente difear, fusionar o convertir
+# fines de línea en binarios; `linguist-generated` pliega en los PR de GitHub lo que se regenera y no se edita.
+# La lista de binarios es la de scripts/lib/binarios.mjs (criterio único de la línea base y del freno).
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.mp4 binary
+*.webm binary
+*.mov binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tgz binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.wasm binary
+*.onnx binary
+*.pyc binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+
+# Artefactos generados: los mismos que registra `generados` en .claude/gates.json (D-SS-9).
+GEMINI.md linguist-generated
+.github/workflows/gates.yml linguist-generated
+inventario/INVENTARIO.md linguist-generated
+supabase/migrations/20260930100200_sgi_catalogo.sql linguist-generated
+tools/etiquetas-gs1/src/diccionario/datos.ts linguist-generated
+tools/clinica-dental/semantica/modelos/staging/* linguist-generated
+tools/clinica-dental/semantica/pruebas/libro_igual_staging.sql linguist-generated
+tools/ventas-whatsapp/piloto/ROADMAP-COSTOS.md linguist-generated
+tools/ventas-whatsapp/piloto/ROADMAP-CONVERSACIONES.md linguist-generated
+src/features/soporte-sap/MANUAL.md linguist-generated
+docs/SDD-soporte-sap.md linguist-generated
+docs/goals/centro-de-mando-voz-medicion/detector.md linguist-generated
+tools/extractor-documental/pruebas/fixtures/identificadores-sinteticos.json linguist-generated
+src/features/soporte-sap/mesa/fuentes/base.json linguist-generated
+src/features/soporte-sap/mesa/fuentes/sapstack/candidatos-sapstack.json linguist-generated
+src/features/soporte-sap/mesa/fuentes/web/candidatos-web.json linguist-generated
+src/shared/capa/enchufes.ts linguist-generated
+src/app/marca.generada.css linguist-generated
+src/shared/marca/tokens.generado.ts linguist-generated
+tools/oraculo-empresarial/src/contrato.generado.json linguist-generated

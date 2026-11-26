@@ -790,7 +790,8 @@
    "fee": 20000,
    "pct": 0.01,
    "desde": "2025-06",
-   "phantom": 0.01
+   "phantom": 0.01,
+   "servicio": "marketing"
   },
   {
    "id": "P09",
@@ -808,7 +809,9 @@
    "fee": 18000,
    "pct": 0,
    "desde": "2025-01",
-   "phantom": 0.005
+   "phantom": 0.005,
+   "servicio": "contable",
+   "empresas": 3
   },
   {
    "id": "P10",
@@ -826,7 +829,8 @@
    "fee": 15000,
    "pct": 0.004,
    "desde": "2025-03",
-   "phantom": 0.005
+   "phantom": 0.005,
+   "servicio": "ti"
   }
  ],
  "planVida": [

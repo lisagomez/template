@@ -981,7 +981,9 @@
    "tarifa": 90000,
    "arriesgaCapital": false,
    "fee": 22000,
-   "phantom": 0.003
+   "phantom": 0.003,
+   "servicio": "contable",
+   "empresas": 4
   }
  ],
  "planVida": [
