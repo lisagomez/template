@@ -3,7 +3,8 @@
 # `verifica:gates` lo compara con la proyeccion y se pone rojo si divergen. Cambiar las actions,
 # el runner o la proyeccion (scripts/lib/ci.mjs) es un CDC (C1).
 #
-# Corre el perfil `validate` (41 gates activos) con el mismo runner que `npm run validate`.
+# Corre el perfil `validate` (41 gates activos) con el mismo runner que `npm run validate`, repartido en
+# 5 trabajos en paralelo. Modo de seleccion: sombra (scripts/lib/ci.mjs).
 # Inactivos declarados en el padron: NO se corren y NO cuentan como pasados.
 #   sgi:rls: Necesita Docker con la Supabase local y crea 7 cuentas sinteticas por corrida: no cabe en el gate de cada integracion.
 #   prueba:a2a:servicio: Exigen el servicio del extractor corriendo en `EXTRACTOR_SERVICIO_URL`, y ese servicio no arranca sin el binario de Tesseract: `tools/extractor-documental/servicio/configuracion.mjs` lanza «no se pudo leer la version de Tesseract: el motor principal no arranca sin binario».
@@ -28,14 +29,36 @@ concurrency:
   group: gates-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  validate:
+  plan:
     runs-on: ubuntu-24.04
-    # La suma de los timeouts del perfil: cada gate ya se corta en el suyo.
-    timeout-minutes: 269
+    timeout-minutes: 10
+    outputs:
+      seleccion: ${{ steps.plan.outputs.seleccion }}
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        # Historial y ramas completos: `prueba:analista` busca el commit que analizo, y
-        # `verify:gobernanza` lee el corpus de `origin/golden-sets` (medido en un clon limpio).
+        # Sin blobs de la historia: el plan solo necesita commits, arboles y el checkout.
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.0
+      - id: plan
+        run: node scripts/ci/plan.mjs --github --base "origin/${{ github.base_ref || 'main' }}" ${{ github.event_name != 'pull_request' && '--todo' || '' }}
+  resto:
+    needs: plan
+    runs-on: ubuntu-24.04
+    # La suma de los timeouts de sus gates: cada gate ya se corta en el suyo.
+    timeout-minutes: 239
+    env:
+      SELECCION: ${{ needs.plan.outputs.seleccion }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # Historia completa: `prueba:analista`, `revisa:binarios`, `audita:fugas` y `verify:gobernanza` (que lee
+        # `origin/golden-sets`) leen blobs de la historia, y sin credenciales persistidas un clon parcial no podria
+        # traerlos despues. El checkout completo tarda ~5 s (corrida 45047019316): `blob:none` no compensa aqui.
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -49,4 +72,42 @@ jobs:
       # espacios de nombres sin privilegios, que el AppArmor de Ubuntu 24.04 restringe.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm ci --no-audit --no-fund
-      - run: node scripts/corre-gates.mjs validate --sigue
+      - run: node scripts/corre-gates.mjs validate --sigue --excepto prueba:tools
+  tools:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      SELECCION: ${{ needs.plan.outputs.seleccion }}
+      SHARDS: ${{ needs.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # Historia completa: `prueba:analista`, `revisa:binarios`, `audita:fugas` y `verify:gobernanza` (que lee
+        # `origin/golden-sets`) leen blobs de la historia, y sin credenciales persistidas un clon parcial no podria
+        # traerlos despues. El checkout completo tarda ~5 s (corrida 45047019316): `blob:none` no compensa aqui.
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.0
+          cache: npm
+      # FFmpeg del archivo de Ubuntu: el video de Plano (spec 016) mide y vuelve a codificar con el.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg && ffmpeg -version | head -1
+      # El render de Plano corre sin red, dentro de `unshare -rn`: en esta maquina desechable se deja crear
+      # espacios de nombres sin privilegios, que el AppArmor de Ubuntu 24.04 restringe.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/prepara-gate.mjs
+      - run: node scripts/ci/corre-shard.mjs ${{ matrix.shard }}
+  veredicto:
+    needs: [plan, resto, tools]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.resto.result }}" = success && test "${{ needs.tools.result }}" = success

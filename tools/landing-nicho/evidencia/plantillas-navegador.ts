@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { chromium, type Frame, type Page } from 'playwright';
 import type { VistaEditor } from '../dist/editor/index.js';
 import { rutas } from '../servicios/comun.ts';
+import { guardaCaptura } from '../../../scripts/lib/captura.mjs';
 
 const app = (process.argv.find((a) => a.startsWith('http')) ?? 'http://localhost:3000').replace(/\/$/, '');
 const deja = process.argv.includes('--deja');
@@ -61,7 +62,7 @@ async function creaDesdePlantilla(p: Page, nicho: string): Promise<string> {
   await p.selectOption('[data-prueba="pagina-plantilla"]', nicho);
   await p.check('[data-prueba="etapa-plantilla"] input[value="compara"]');
   await p.check('input[name="diseno"][value="portada"]');
-  await p.screenshot({ path: join(salida, 'nueva-plantilla.png'), fullPage: true });
+  await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(salida, 'nueva-plantilla.webp')));
   await p.click('[data-prueba="crea-plantilla"]');
   await p.waitForURL(/\/landing-pages\/editor\/turno-25\/[0-9a-f-]{36}$/);
   const id = idDeUrl(p.url());
@@ -79,7 +80,7 @@ async function abreYNoAprueba(p: Page, id: string, original: VistaEditor) {
   anota('la anatomía es la de Compara: las mismas secciones que una página del trío de esa etapa',
     v.bloques.map((b) => b.tipo).join() === original.bloques.map((b) => b.tipo).join(), v.bloques.map((b) => b.nombre).join(' · '));
   anota('los textos llegan POR CONFIRMAR y se señalan en «Falta confirmar»', v.porConfirmar.ranuras.length > 0 && (await p.isVisible('[data-prueba="por-confirmar"]')) && ((await f.textContent('body')) ?? '').includes('POR CONFIRMAR'), `${v.porConfirmar.ranuras.length} textos por escribir`);
-  await p.screenshot({ path: join(salida, 'editor-plantilla.png') });
+  await p.screenshot().then((b) => guardaCaptura(b, join(salida, 'editor-plantilla.webp')));
   const veredicto = await revisa(p);
   const bloqueado = await p.isDisabled('[data-prueba="aprobar"]');
   anota('el Supervisor real la juzga entera, y con textos por escribir no se puede aprobar', veredicto === 'aprobado' && bloqueado && (await p.isVisible('[data-prueba="faltan-textos"]')),
@@ -130,7 +131,7 @@ async function duplica(p: Page, original: string) {
   await p.click('[data-prueba="modo"][data-modo="copia"]');
   await p.waitForSelector('[data-prueba="duplica-landing"]');
   anota('«Duplicar una página» abre con las páginas de Turno 25', (await p.inputValue('[data-prueba="negocio-copia"]')) === 'turno-25' && (await p.$$('[data-prueba="para-copiar"]')).length > 0, `${(await p.$$('[data-prueba="para-copiar"]')).length} páginas`);
-  await p.screenshot({ path: join(salida, 'nueva-duplicar.png'), fullPage: true });
+  await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(salida, 'nueva-duplicar.webp')));
   await p.click(`[data-prueba="para-copiar"][data-landing="${original}"] [data-prueba="duplica"]`);
   await p.waitForURL(/\/landing-pages\/editor\/turno-25\/[0-9a-f-]{36}$/);
   const id = idDeUrl(p.url());
@@ -173,7 +174,7 @@ try {
   await movil.click('[data-prueba="modo"][data-modo="plantilla"]');
   await movil.waitForSelector('[data-prueba="desde-plantilla"]');
   anota('«Nueva landing» en un teléfono no desborda a lo ancho', !(await movil.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
-  await movil.screenshot({ path: join(salida, 'nueva-telefono.png'), fullPage: true });
+  await movil.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(salida, 'nueva-telefono.webp')));
 } finally {
   await b.close();
   if (!deja) {

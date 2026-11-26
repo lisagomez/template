@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import pg from 'pg'
 import { leeEntorno, RAIZ } from './entorno.ts'
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const [URL = 'http://localhost:3021', CARPETA = join(RAIZ, 'docs/goals/agora-a2a-capturas')] = process.argv.slice(2)
 const TOKEN = process.env.DICTADO_MOVIL_TOKEN ?? ''
@@ -52,7 +53,7 @@ await p.waitForFunction(() => /no apruebo/i.test([...document.querySelectorAll('
 await p.waitForTimeout(1200)
 const dicho = await p.locator('[data-capa-mensaje][data-de="persona"]').last().innerText().catch(() => '')
 const respuesta = await p.locator('[data-capa-mensaje][data-de="asistente"]').last().innerText().catch(() => '')
-await p.screenshot({ path: join(CARPETA, '36-apruebalo-por-voz-no-aprueba.png') })
+await p.screenshot().then((b) => guardaCaptura(b, join(CARPETA, '36-apruebalo-por-voz-no-aprueba.webp')))
 await p.locator('[data-capa-boton="modo-conversacion"]').click().catch(() => {})
 const despues = await aprobaciones()
 await nav.close()

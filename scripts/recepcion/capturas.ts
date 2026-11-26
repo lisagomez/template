@@ -18,6 +18,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, type BrowserContext, type Page } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const BASE = arg('base') ?? 'http://localhost:3011';
@@ -59,8 +60,8 @@ async function abre(c: BrowserContext): Promise<Page> {
 const exige = (ok: boolean, que: string) => { if (!ok) throw new Error(`no se cumplió: ${que}`); };
 async function foto(p: Page, nombre: string, que: string, comprobado: string) {
   await p.waitForTimeout(250);
-  await p.screenshot({ path: `${DIR}/${nombre}.png` });
-  pasos.push({ captura: `${DIR}/${nombre}.png`, que, comprobado });
+  await p.screenshot().then((b) => guardaCaptura(b, `${DIR}/${nombre}.webp`));
+  pasos.push({ captura: `${DIR}/${nombre}.webp`, que, comprobado });
   console.log(`✓ ${nombre}: ${comprobado}`);
 }
 /** Escribe en la conversación y espera la respuesta del asistente que case con `espera`. */
@@ -100,8 +101,8 @@ async function intencionYPlan(p: Page) {
   exige((await intenciones(p)).at(-1) === 'recepcion.servicios', 'la respuesta la dio el módulo recepcion');
   await foto(p, '04-intencion-mostrador', '«¿cuánto cuesta un corte?» resuelta por el módulo del mostrador', `recepcion.servicios → «${precio}»`);
   exige((await enPlan(p, 'Corte · Mario R.')) === 1 && (await enPlan(p, 'Corte · Daniela M.')) === 1, 'la ranura de plan muestra hoy y mañana desde tools/calendario');
-  await p.locator('section[aria-label="Panel"]').screenshot({ path: `${DIR}/05-ranura-plan-calendario.png` });
-  pasos.push({ captura: `${DIR}/05-ranura-plan-calendario.png`, que: 'la ranura de plan llenada por tools/calendario', comprobado: 'data-capa-llena="calendario": las citas de hoy y de mañana leídas del espejo del calendario' });
+  await p.locator('section[aria-label="Panel"]').screenshot().then((b) => guardaCaptura(b, `${DIR}/05-ranura-plan-calendario.webp`));
+  pasos.push({ captura: `${DIR}/05-ranura-plan-calendario.webp`, que: 'la ranura de plan llenada por tools/calendario', comprobado: 'data-capa-llena="calendario": las citas de hoy y de mañana leídas del espejo del calendario' });
   console.log('✓ 05-ranura-plan-calendario');
 }
 

@@ -24,6 +24,7 @@ import { chromium, type Frame, type Page } from 'playwright';
 import { leeRecursos, renderiza } from '../dist/index.js';
 import type { VistaEditor } from '../dist/editor/index.js';
 import { rutas } from '../servicios/comun.ts';
+import { guardaCaptura } from '../../../scripts/lib/captura.mjs';
 
 const app = (process.argv.find((a) => a.startsWith('http')) ?? 'http://localhost:3000').replace(/\/$/, '');
 const deja = process.argv.includes('--deja');
@@ -167,7 +168,7 @@ async function formulario(p: Page, id: string): Promise<void> {
   await p.waitForSelector('[data-prueba="contacto"]');
   const fila = p.locator('[data-prueba="contacto"]', { hasText: 'recorrido.final@ejemplo.invalid' });
   anota('VER CONTACTO: «Contactos» lo muestra con el aviso que aceptó', (await fila.count()) === 1 && ((await fila.textContent()) ?? '').includes('aviso-landings-borrador'));
-  await p.screenshot({ path: join(salida, 'contactos.png'), fullPage: true });
+  await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(salida, 'contactos.webp')));
   await fila.locator('[data-prueba="borra-contacto"]').click();
   await fila.locator('[data-prueba="confirma-borrado"]').click();
   await p.waitForFunction(() => ![...document.querySelectorAll('[data-prueba="contacto"]')].some((e) => e.textContent?.includes('recorrido.final@')));
@@ -187,7 +188,7 @@ try {
   const madre = await generaConElTrio();
   await editaRevisaAprueba(p, madre);
   const url = await publicaDesdeElEditor(p);
-  await p.screenshot({ path: join(salida, 'publicada.png') });
+  await p.screenshot().then((b) => guardaCaptura(b, join(salida, 'publicada.webp')));
   await sirveCaddy(madre, url);
   await despublica(p);
   anota('DESPUBLICAR: se retira desde «Publicación»', (await p.locator('[data-prueba="publicada"]').count()) === 0);

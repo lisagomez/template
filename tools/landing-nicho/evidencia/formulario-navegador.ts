@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import type { VistaEditor } from '../dist/editor/index.js';
 import { rutas } from '../servicios/comun.ts';
+import { guardaCaptura } from '../../../scripts/lib/captura.mjs';
 
 const app = (process.argv.find((a) => a.startsWith('http')) ?? 'http://localhost:3000').replace(/\/$/, '');
 const deja = process.argv.includes('--deja');
@@ -73,13 +74,13 @@ async function visitante(p: Page, vista: string, ruta: string): Promise<void> {
   await p.fill('#c-nombre', 'Visitante de prueba');
   await p.fill('#c-correo', CORREO);
   await p.fill('#c-empresa', 'Despacho de prueba');
-  await p.screenshot({ path: join(salida, 'formulario-escritorio.png'), fullPage: false });
+  await p.screenshot({ fullPage: false }).then((b) => guardaCaptura(b, join(salida, 'formulario-escritorio.webp')));
   anota('sin marcar la casilla, el navegador no envía', !(await f.evaluate((x) => (x as HTMLFormElement).checkValidity())));
   await p.check('#c-acepto_aviso');
   await Promise.all([p.waitForURL(/\/formulario$/), p.click('form.formulario button[type="submit"]')]);
   const texto = (await p.textContent('body')) ?? '';
   anota('con la casilla se envía y la respuesta no repite lo escrito', texto.includes('Recibido') && !texto.includes('Visitante de prueba') && !texto.includes(CORREO), texto.slice(0, 120));
-  await p.screenshot({ path: join(salida, 'recibido.png') });
+  await p.screenshot().then((b) => guardaCaptura(b, join(salida, 'recibido.webp')));
   await p.goto(new URL('/aviso-de-privacidad/', vista).toString());
   anota('el aviso abre como borrador no vigente', ((await p.textContent('body')) ?? '').includes('Borrador no vigente'));
 }
@@ -89,7 +90,7 @@ async function panelDeContactos(p: Page): Promise<void> {
   await p.waitForSelector('[data-prueba="contacto"]');
   const filas = await p.locator('[data-prueba="contacto"]').allTextContents();
   anota('«Contactos» lista lo que dejó el visitante', filas.some((t) => t.includes(CORREO)), `${filas.length} contacto(s)`);
-  await p.screenshot({ path: join(salida, 'contactos.png'), fullPage: true });
+  await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(salida, 'contactos.webp')));
   const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('[data-prueba="exporta-contactos"]')]);
   const csv = readFileSync((await descarga.path())!, 'utf8');
   anota('la hoja CSV baja con BOM, el contacto y la fórmula neutralizada', csv.startsWith('﻿') && csv.includes(CORREO) && csv.includes(`"'=HYPERLINK(`) && !csv.includes('",=HYPERLINK('), descarga.suggestedFilename());
@@ -101,7 +102,7 @@ async function panelDeContactos(p: Page): Promise<void> {
   anota('borrar a petición los quita de la lista', (await p.locator('[data-prueba="contacto"]').count()) === 0 && (await p.isVisible('[data-prueba="sin-contactos"]')));
   const bitacora = (await p.textContent('[data-prueba="bitacora"]')) ?? '';
   anota('la bitácora registra la exportación y los borrados, sin datos personales', /export/i.test(bitacora) && /borr/i.test(bitacora) && !bitacora.includes(CORREO), bitacora.replace(/\s+/g, ' ').slice(0, 160));
-  await p.screenshot({ path: join(salida, 'contactos-borrados.png'), fullPage: true });
+  await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(salida, 'contactos-borrados.webp')));
 }
 
 /** La guía de primer arranque de la capa, ya vista: si no, su ventana tapa la pantalla. */
@@ -128,7 +129,7 @@ try {
   await movil.goto(vista);
   await movil.locator('form.formulario').scrollIntoViewIfNeeded();
   anota('en un teléfono el formulario no desborda a lo ancho', !(await movil.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)));
-  await movil.screenshot({ path: join(salida, 'formulario-telefono.png') });
+  await movil.screenshot().then((b) => guardaCaptura(b, join(salida, 'formulario-telefono.webp')));
   await panelDeContactos(p);
 } finally {
   await b.close();

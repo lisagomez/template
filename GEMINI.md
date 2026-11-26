@@ -53,10 +53,8 @@ Usuario dice algo
     |
     ├── "Expon esto como agente" / "agent to agent" / "A2A" / "agent card"
     |   "que otro agente llame a mi app" / "ofrecer una capacidad"
-    |       → Ejecutar skill ADD-A2A (Agent Card + JSON-RPC + Tasks, SDK pineado)
-    |         A2A no es MCP: MCP da herramientas a TU agente, A2A te ofrece a OTRO.
-    |         Exponer a un partner o a internet es GATE HUMANO, y va con C3 + C4:
-    |         es la misma clase de superficie que un canal de chat externo
+    |       → Ejecutar skill ADD-A2A (SDK pineado). Exponer a un partner o a internet es
+    |         GATE HUMANO y va con C3 + C4: la misma superficie que un canal de chat externo
     |
     ├── "Necesito una landing page" / "scroll animation" / "website 3d"
     |       → Ejecutar skill WEBSITE-3D (scroll-stop cinematico + copy de alta conversion)
@@ -88,57 +86,43 @@ Usuario dice algo
     |
     ├── "Extraer datos de facturas / documentos / PDF / escaneos / fotos"
     |   "leer codigos de barras o QR" / "digitalizar papeles" / "capturar datos"
-    |   "factura en XML" / "CFDI" / "comprobante fiscal"
-    |       → Herramienta YA CONSTRUIDA: `tools/extractor-documental/`
-    |         Nucleo sin dependencias; el motor de OCR y el almacen se INYECTAN, asi que la
-    |         decision de si el documento sale del perimetro (C4) es del proyecto, no de ella.
-    |         Instalar: `npm run empaqueta extractor-documental` y el tarball que deja
-    |         Que hace: `docs/SDD-extractor-documental.md` · `.claude/specs/007-extractor-documental/`
-    |         OJO: los umbrales de confianza y similitud NO vienen puestos y son obligatorios.
-    |         Se MIDEN sobre el corpus real (TAR-17, TAR-25): a ojo fallan en las dos direcciones
-    |         Si hay XML, se lee el XML (`./xml`): es el documento fiscal y el PDF solo su
-    |         impresion. Los esquemas se REGISTRAN, no se codifican: el proyecto declara que
-    |         complementos lee. Y el sello NO se verifica — leer bien no es autenticar (C4)
-    |         Corpus MASIVO (miles de archivos mezclados) y modelo E-R inferido de TODOS:
-    |         `.claude/specs/008-corpus-a-modelo/`. `leeCorpus` enruta por bytes (capa 0, XML
-    |         o motor) e `infiereModelo` funda entidades solo en identificadores que se repiten
-    |         exacto; la propuesta pasa por `revisaSql` y NADIE la aplica. Motor autohospedado
-    |         medido en CPU: ~110 s por pagina, y enrutar fuera del motor es el unico ahorro
+    |   "factura en XML" / "CFDI" / "comprobante fiscal" / "miles de documentos → modelo E-R"
+    |       → Herramienta YA CONSTRUIDA: `tools/extractor-documental/` · Que hace: su README
+    |         El OCR y el almacen se INYECTAN: si el documento sale del perimetro lo decide el
+    |         proyecto (C4). Los umbrales de confianza y similitud NO vienen puestos y son
+    |         obligatorios: se MIDEN sobre el corpus real, nunca a ojo. Si hay XML se lee el XML
+    |         (el PDF es solo su impresion); los esquemas se REGISTRAN, no se codifican. El sello
+    |         NO se verifica: leer bien no es autenticar (C4). El modelo E-R propuesto pasa por
+    |         `revisaSql` y NADIE lo aplica
     |
     ├── "¿Esto esta permitido?" / "¿es deducible?" / "responder con reglas citadas"
     |   "motor de reglas" / "grafo de conocimiento" / "sembrar una regla" / "regulatorio"
     |       → Herramienta YA CONSTRUIDA: `tools/grafo-conocimiento/` (motor) + `tools/conocimiento/`
-    |         (la FUENTE UNICA de las reglas, por dominio). El proyecto registra sus dominios
-    |         (`seleccionaDominios`) y FIJA la version exacta: `vigila:versiones` avisa, no mueve
-    |         El veredicto lo da SIEMPRE el motor determinista; el LLM solo estructura (RF-4) y se
-    |         INYECTA. Sin regla, en conflicto o con la categoria en duda: sin veredicto. Una
-    |         certeza inventada dana a terceros: NO es firmable (limite de C5)
-    |         Sembrar: SOLO en `tools/conocimiento` (dominio + version + CAMBIOS + `npm run registra`);
-    |         el gate rechaza borrar o editar en su sitio sin firma. Hermes esta CONGELADO: alla
-    |         no se siembra. Lo que cambia un veredicto va firmado por el laboratorio
-    |         Que hace: `.claude/specs/004-grafo-de-conocimiento/` · PRP-005 · `docs/SDD-grafo-hermes-a-template.md`
+    |         (la FUENTE UNICA de las reglas) · Que hace: sus README. El proyecto FIJA la version
+    |         exacta: `vigila:versiones` avisa, no mueve. El veredicto lo da SIEMPRE el motor
+    |         determinista; el LLM solo estructura y se INYECTA. Sin regla, en conflicto o con la
+    |         categoria en duda: sin veredicto. Una certeza inventada dana a terceros: NO es
+    |         firmable (limite de C5). Sembrar SOLO en `tools/conocimiento`; Hermes esta CONGELADO:
+    |         alla no se siembra. Borrar o editar una regla en su sitio, o cambiar un veredicto, va
+    |         firmado por el laboratorio
     |
     ├── "Quiero un asistente por voz" / "que me conteste hablando" / "centro de mando"
     |   "hablarle a la app" / "interrumpirlo mientras habla"
-    |       → Herramienta YA CONSTRUIDA: `tools/bucle-voz/` (turnos, interrupcion, enrutador sin LLM,
-    |         cerebro en flujo) sobre `tools/voz` + `tools/dictado`; app de referencia: `/centro-de-mando`
+    |       → Herramienta YA CONSTRUIDA: `tools/bucle-voz/` (app: `/centro-de-mando`) · Que hace: su README
     |         El audio NO sale de la maquina: ASR y TTS locales. Al cerebro solo llega TEXTO, y solo lo
     |         que el enrutador no resolvio; su clase de routing y su prompt son CDC (C1, C8)
     |         Solo lectura: una escritura dicha queda en dry-run. Darle pluma es CDC + gate humano
     |         Dictar texto (no conversar) es otra cosa: skill DICTADO
-    |         Medido: `docs/goals/centro-de-mando-voz-medicion/resumen.md` · Que hace: `tools/bucle-voz/README.md`
     |
     ├── "Quiero hacer una herramienta / libreria / paquete reutilizable"
     |   "quiero reusar esto en otros proyectos" / "publicar en npm"
     |       → Ejecutar skill CREAR-HERRAMIENTA
-    |       → PUERTA (empieza aqui): `docs/CREAR-UNA-HERRAMIENTA.md` — que decide el
-    |         humano y que decides tu, y el "todavia no": sin reuso real 3+ veces,
-    |         empaquetar solo anade una version que mantener
+    |       → PUERTA (empieza aqui): `docs/CREAR-UNA-HERRAMIENTA.md`. El "todavia no": sin reuso
+    |         real 3+ veces, empaquetar solo anade una version que mantener
     |       → CONTRATO: `docs/EMPAQUETAR-HERRAMIENTA.md` + `npm run empaqueta <nombre>`
     |         El nucleo NO importa React/Next/Supabase: lo que los necesite va en un
     |         entry point aparte, con peerDependency opcional.
-    |         El empaquetador PRUEBA la integracion instalando el tarball en un
-    |         proyecto limpio. Publicar es gate humano, no un paso de script.
+    |         Publicar es gate humano, no un paso de script.
     |         Pinear la version en el consumidor: `latest` es anti-patron aqui igual (C1)
     |
     ├── "Haz / reestructura / revisa el README" de una herramienta (tools/) o app (src/features/)
