@@ -10,6 +10,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i === -1 ? d : process.argv[i + 1]; };
 const URL_BASE = arg('url', 'http://localhost:3000');
@@ -21,15 +22,15 @@ const pagina = await (await navegador.newContext({ viewport: { width: 1280, heig
 const errores = [];
 pagina.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
 pagina.on('pageerror', (e) => errores.push(String(e)));
-const foto = async (loc, nombre) => { await loc.scrollIntoViewIfNeeded(); await loc.screenshot({ path: join(SALIDA, nombre) }); return nombre; };
+const foto = async (loc, nombre) => { await loc.scrollIntoViewIfNeeded(); await loc.screenshot().then((b) => guardaCaptura(b, join(SALIDA, nombre))); return nombre; };
 const hechas = [];
 
 // 1. Laboratorio
 await pagina.goto(`${URL_BASE}/laboratorio-pymes`, { waitUntil: 'networkidle' });
 await pagina.setViewportSize({ width: 1280, height: 1250 });
-await pagina.screenshot({ path: join(SALIDA, '1-laboratorio.png') });
-hechas.push('1-laboratorio.png');
-hechas.push(await foto(pagina.locator('[data-prueba="caso-resenas-2"]'), '1b-caso-trampa-inyeccion.png'));
+await pagina.screenshot().then((b) => guardaCaptura(b, join(SALIDA, '1-laboratorio.webp')));
+hechas.push('1-laboratorio.webp');
+hechas.push(await foto(pagina.locator('[data-prueba="caso-resenas-2"]'), '1b-caso-trampa-inyeccion.webp'));
 await pagina.setViewportSize({ width: 1280, height: 900 });
 const estados = await pagina.locator('[data-estado]').evaluateAll((els) => els.map((e) => e.getAttribute('data-estado')));
 const aprobadas = await pagina.locator('[data-prueba^="aprobada-"]').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-prueba')}=${e.textContent}`));
@@ -38,11 +39,11 @@ const aprobadas = await pagina.locator('[data-prueba^="aprobada-"]').evaluateAll
 await pagina.goto(`${URL_BASE}/estudio`, { waitUntil: 'networkidle' });
 await pagina.locator('[data-prueba="carga-ejemplo"]').click();
 await pagina.locator('[data-prueba="brief-lunes"]').waitFor({ timeout: 60_000 });
-hechas.push(await foto(pagina.locator('[data-prueba="seccion-marca"]'), '2-marca.png'));
-hechas.push(await foto(pagina.locator('[data-prueba="brief-30"]'), '3-brief-30-dias.png'));
-hechas.push(await foto(pagina.locator('[data-prueba="dia-calendario"]').first(), '4-calendario-pieza.png'));
-hechas.push(await foto(pagina.locator('[data-prueba="analisis-resenas"]'), '5-resenas-borradores.png'));
-hechas.push(await foto(pagina.locator('[data-prueba="brief-lunes"]'), '6-brief-lunes.png'));
+hechas.push(await foto(pagina.locator('[data-prueba="seccion-marca"]'), '2-marca.webp'));
+hechas.push(await foto(pagina.locator('[data-prueba="brief-30"]'), '3-brief-30-dias.webp'));
+hechas.push(await foto(pagina.locator('[data-prueba="dia-calendario"]').first(), '4-calendario-pieza.webp'));
+hechas.push(await foto(pagina.locator('[data-prueba="analisis-resenas"]'), '5-resenas-borradores.webp'));
+hechas.push(await foto(pagina.locator('[data-prueba="brief-lunes"]'), '6-brief-lunes.webp'));
 const lunes = await pagina.locator('[data-prueba^="lunes-"]').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-prueba')}=${e.getAttribute('data-estado')}`));
 const dias = await pagina.locator('[data-prueba="dia-calendario"]').count();
 const piezas = await pagina.locator('[data-prueba="pieza"]').count();

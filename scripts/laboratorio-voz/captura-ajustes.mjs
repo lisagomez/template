@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i === -1 ? d : process.argv[i + 1]; };
 const SALIDA = resolve(arg('salida', 'capturas-laboratorio'));
@@ -96,9 +97,9 @@ const nuevoContexto = async (opciones = {}) => {
   return { contexto, pagina };
 };
 const captura = async (pagina, nombre, selector, fullPage = false) => {
-  const ruta = join(SALIDA, `${nombre}.png`);
-  if (selector) await pagina.locator(selector).screenshot({ path: ruta });
-  else await pagina.screenshot({ path: ruta, fullPage });
+  const ruta = join(SALIDA, `${nombre}.webp`);
+  if (selector) await pagina.locator(selector).screenshot().then((b) => guardaCaptura(b, ruta));
+  else await pagina.screenshot({ fullPage }).then((b) => guardaCaptura(b, ruta));
   console.log(`  captura: ${ruta}`);
 };
 

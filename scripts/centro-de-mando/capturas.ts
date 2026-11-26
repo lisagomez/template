@@ -12,13 +12,14 @@ import { mkdir } from 'node:fs/promises';
 import type { Page } from 'playwright';
 import { abreHud, di, enciende, esperaTurno, frase } from './banco-pagina.ts';
 import { tokenDictado } from './voz-sintetica.ts';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const BASE = process.argv.find((_, i) => process.argv[i - 1] === '--base') ?? 'http://localhost:3011';
 const DIR = 'docs/goals/centro-de-mando-voz-capturas';
 const VOZ = 'es_MX-claude-high';
 const OTRA = 'es_ES-davefx-medium';
 
-const captura = (p: Page, nombre: string) => p.screenshot({ path: `${DIR}/${nombre}.png` });
+const captura = (p: Page, nombre: string) => p.screenshot().then((b) => guardaCaptura(b, `${DIR}/${nombre}.webp`));
 
 /** Espera a que el HUD cumpla algo (lo evalúa la página), hasta `ms`. */
 async function hasta(p: Page, que: string, ms = 20_000): Promise<boolean> {
@@ -67,7 +68,7 @@ async function principal() {
   await captura(p, '08-conversacion-con-llm');
 
   for (const t of ['¿Qué hora es?', 'Más despacio.', '¿Qué tengo mañana?']) await esperaTurno(p, await di(p, await frase(t, OTRA)));
-  await p.locator('[data-prueba="telemetria"]').screenshot({ path: `${DIR}/09-telemetria-por-etapa.png` });
+  await p.locator('[data-prueba="telemetria"]').screenshot().then((b) => guardaCaptura(b, `${DIR}/09-telemetria-por-etapa.webp`));
   await captura(p, '10-telemetria-pantalla-completa');
 
   await p.locator('[data-prueba="modo-palabra"]').click();
@@ -82,7 +83,7 @@ async function principal() {
 
   const movil = await abreHud(BASE, tokenDictado(), 390, 844);
   await movil.pagina.waitForTimeout(1_000);
-  await movil.pagina.screenshot({ path: `${DIR}/12-telefono.png`, fullPage: true });
+  await movil.pagina.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, `${DIR}/12-telefono.webp`));
   await movil.navegador.close();
 }
 

@@ -26,6 +26,16 @@ import { gatesDelPerfil, inactivos, MANIFIESTO } from './gates.mjs';
 
 export const RUTA_GITHUB = '.github/workflows/gates.yml';
 
+/**
+ * `sombra`: cada PR corre el padrón ENTERO (en paralelo) y la selección solo se anota; un gate no seleccionado que
+ * falla deja un aviso «falso verde del selector». `selectivo`: lo no seleccionado no corre y se reporta como tal.
+ * Se pasa a `selectivo` con un CDC tras el periodo de sombra que decida el laboratorio (la propuesta: 2 semanas y
+ * cero falsos verdes en 30 PR o más).
+ */
+export const MODO_CI = 'sombra';
+/** Trabajos de `prueba:tools`. Con 4 se toca el piso de `tools/soporte-sap` (7,2 min); más no baja hasta partirla. */
+export const TRABAJOS_TOOLS = 4;
+
 /** Lo que las pruebas necesitan del sistema y la imagen del runner no trae. */
 export const SISTEMA = {
   apt: ['ffmpeg'],
@@ -48,23 +58,60 @@ export function nodeDelMinimo(engines) {
 
 const comentario = (s) => s.replace(/\s+/g, ' ').trim();
 
-/** El workflow, como texto. Puro: mismo padron y mismo package.json, mismo archivo. */
+const PASOS_DE_GATES = (nodo) => [
+  `      - uses: ${ACCIONES.checkout.uso} # ${ACCIONES.checkout.version}`,
+  '        # Historia completa: `prueba:analista`, `revisa:binarios`, `audita:fugas` y `verify:gobernanza` (que lee',
+  '        # `origin/golden-sets`) leen blobs de la historia, y sin credenciales persistidas un clon parcial no podria',
+  '        # traerlos despues. El checkout completo tarda ~5 s (corrida 45047019316): `blob:none` no compensa aqui.',
+  '        with:',
+  '          fetch-depth: 0',
+  '          persist-credentials: false',
+  `      - uses: ${ACCIONES.setupNode.uso} # ${ACCIONES.setupNode.version}`,
+  '        with:',
+  `          node-version: ${nodo}`,
+  '          cache: npm',
+  '      # FFmpeg del archivo de Ubuntu: el video de Plano (spec 016) mide y vuelve a codificar con el.',
+  `      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ${SISTEMA.apt.join(' ')} && ffmpeg -version | head -1`,
+  '      # El render de Plano corre sin red, dentro de `unshare -rn`: en esta maquina desechable se deja crear',
+  '      # espacios de nombres sin privilegios, que el AppArmor de Ubuntu 24.04 restringe.',
+  `      - run: sudo sysctl -w ${SISTEMA.sysctl}`,
+  '      - run: npm ci --no-audit --no-fund',
+];
+
+/**
+ * El workflow, como texto. Puro: mismo padron y mismo package.json, mismo archivo.
+ *
+ * Cinco trabajos en paralelo tras `plan`: `resto` (todo el perfil menos `prueba:tools`, con el mismo runner que
+ * `npm run validate`) y `tools` en 4 shards LPT. `veredicto` es el check que decide: verde solo si los dos lo son.
+ * Cada noche y a mano corre todo (el postsubmit). En modo `sombra` cada PR corre todo y anota la seleccion.
+ */
 export function proyectaGithub(manifiesto, paquete, perfil = 'validate') {
   const gates = gatesDelPerfil(manifiesto, perfil);
-  const minutos = Math.ceil(gates.reduce((s, g) => s + g.timeout_s, 0) / 60);
+  const tope = (g) => Math.ceil(g.reduce((s, x) => s + x.timeout_s, 0) / 60);
+  const resto = gates.filter((g) => g.nombre !== 'prueba:tools');
+  const tools = gates.filter((g) => g.nombre === 'prueba:tools');
+  const nodo = nodeDelMinimo(paquete.engines?.node);
   const l = [
     `# ALTO: ARTEFACTO AUTOGENERADO desde ${MANIFIESTO} y package.json. No lo edites a mano.`,
     `# Se regenera con: npm run proyecta:gates -- --ci github --salida ${RUTA_GITHUB}`,
     '# `verifica:gates` lo compara con la proyeccion y se pone rojo si divergen. Cambiar las actions,',
     '# el runner o la proyeccion (scripts/lib/ci.mjs) es un CDC (C1).',
     '#',
-    `# Corre el perfil \`${perfil}\` (${gates.length} gates activos) con el mismo runner que \`npm run ${perfil}\`.`,
+    `# Corre el perfil \`${perfil}\` (${gates.length} gates activos) con el mismo runner que \`npm run ${perfil}\`, repartido en`,
+    `# ${1 + TRABAJOS_TOOLS} trabajos en paralelo. Modo de seleccion: ${MODO_CI} (scripts/lib/ci.mjs).`,
     '# Inactivos declarados en el padron: NO se corren y NO cuentan como pasados.',
     ...inactivos(manifiesto).map((g) => `#   ${g.nombre}: ${comentario(g.motivo).split('. ')[0].replace(/\.$/, '')}.`),
     'name: gates',
     'on:',
     '  pull_request:',
     '    branches: [main]',
+    // El postsubmit (el padron entero cada noche sobre main) solo tiene sentido si los PR seleccionan: en sombra cada
+    // PR ya corre todo y la nocturna repetiria lo mismo (+1 263 min de runner al mes, medido con 42,1 por corrida).
+    ...(MODO_CI === 'selectivo' ? [
+      '  # El postsubmit: el padron entero cada noche sobre main, lo que la seleccion pudiera no haber visto.',
+      '  schedule:',
+      "    - cron: '23 5 * * *'",
+    ] : []),
     '  workflow_dispatch:',
     'permissions:',
     '  contents: read',
@@ -72,28 +119,56 @@ export function proyectaGithub(manifiesto, paquete, perfil = 'validate') {
     '  group: gates-${{ github.ref }}',
     '  cancel-in-progress: true',
     'jobs:',
-    `  ${perfil}:`,
+    '  plan:',
     `    runs-on: ${RUNNER}`,
-    `    # La suma de los timeouts del perfil: cada gate ya se corta en el suyo.`,
-    `    timeout-minutes: ${minutos}`,
+    '    timeout-minutes: 10',
+    '    outputs:',
+    '      seleccion: ${{ steps.plan.outputs.seleccion }}',
+    '      shards: ${{ steps.plan.outputs.shards }}',
     '    steps:',
     `      - uses: ${ACCIONES.checkout.uso} # ${ACCIONES.checkout.version}`,
-    '        # Historial y ramas completos: `prueba:analista` busca el commit que analizo, y',
-    '        # `verify:gobernanza` lee el corpus de `origin/golden-sets` (medido en un clon limpio).',
+    '        # Sin blobs de la historia: el plan solo necesita commits, arboles y el checkout.',
     '        with:',
     '          fetch-depth: 0',
+    '          filter: blob:none',
     '          persist-credentials: false',
     `      - uses: ${ACCIONES.setupNode.uso} # ${ACCIONES.setupNode.version}`,
     '        with:',
-    `          node-version: ${nodeDelMinimo(paquete.engines?.node)}`,
-    '          cache: npm',
-    '      # FFmpeg del archivo de Ubuntu: el video de Plano (spec 016) mide y vuelve a codificar con el.',
-    `      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ${SISTEMA.apt.join(' ')} && ffmpeg -version | head -1`,
-    '      # El render de Plano corre sin red, dentro de `unshare -rn`: en esta maquina desechable se deja crear',
-    '      # espacios de nombres sin privilegios, que el AppArmor de Ubuntu 24.04 restringe.',
-    `      - run: sudo sysctl -w ${SISTEMA.sysctl}`,
-    '      - run: npm ci --no-audit --no-fund',
-    `      - run: node scripts/corre-gates.mjs ${perfil} --sigue`,
+    `          node-version: ${nodo}`,
+    '      - id: plan',
+    "        run: node scripts/ci/plan.mjs --github --base \"origin/${{ github.base_ref || 'main' }}\" ${{ github.event_name != 'pull_request' && '--todo' || '' }}",
+    '  resto:',
+    '    needs: plan',
+    `    runs-on: ${RUNNER}`,
+    '    # La suma de los timeouts de sus gates: cada gate ya se corta en el suyo.',
+    `    timeout-minutes: ${tope(resto)}`,
+    '    env:',
+    '      SELECCION: ${{ needs.plan.outputs.seleccion }}',
+    '    steps:',
+    ...PASOS_DE_GATES(nodo),
+    `      - run: node scripts/corre-gates.mjs ${perfil} --sigue --excepto prueba:tools`,
+    '  tools:',
+    '    needs: plan',
+    `    runs-on: ${RUNNER}`,
+    `    timeout-minutes: ${tope(tools)}`,
+    '    strategy:',
+    '      fail-fast: false',
+    '      matrix:',
+    `        shard: [${Array.from({ length: TRABAJOS_TOOLS }, (_, i) => i + 1).join(', ')}]`,
+    '    env:',
+    '      SELECCION: ${{ needs.plan.outputs.seleccion }}',
+    '      SHARDS: ${{ needs.plan.outputs.shards }}',
+    '    steps:',
+    ...PASOS_DE_GATES(nodo),
+    '      - run: node scripts/prepara-gate.mjs',
+    '      - run: node scripts/ci/corre-shard.mjs ${{ matrix.shard }}',
+    '  veredicto:',
+    '    needs: [plan, resto, tools]',
+    '    if: always()',
+    `    runs-on: ${RUNNER}`,
+    '    timeout-minutes: 5',
+    '    steps:',
+    '      - run: test "${{ needs.resto.result }}" = success && test "${{ needs.tools.result }}" = success',
   ];
   return `${l.join('\n')}\n`;
 }

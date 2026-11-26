@@ -21,6 +21,7 @@ import { verifyAgentCardSignature } from '@a2a-js/sdk';
 import { creaMetaSimulada, creaProcesadorSimulado, sirveMetaSimulada, sirveProcesador } from '../dist/simulador/index.js';
 import { CSV_RESTAURANTE, CSV_TIENDA } from '../dist/laboratorio/index.js';
 import { leeCsvCatalogo, PLANTILLAS } from '../dist/index.js';
+import { guardaCaptura } from '../../../scripts/lib/captura.mjs';
 
 const herramienta = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const raiz = resolve(herramienta, '../..');
@@ -210,8 +211,8 @@ async function pagina(vista, pyme) {
   return ctx.newPage();
 }
 const foto = async (p, nombre, selector) => {
-  const ruta = join(SALIDA, `${nombre}.png`);
-  if (selector) await p.locator(selector).first().screenshot({ path: ruta }); else await p.screenshot({ path: ruta, fullPage: true });
+  const ruta = join(SALIDA, `${nombre}.webp`);
+  if (selector) await p.locator(selector).first().screenshot().then((b) => guardaCaptura(b, ruta)); else await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, ruta));
   informe.capturas.push(ruta);
 };
 

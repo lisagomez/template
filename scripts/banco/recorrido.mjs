@@ -10,6 +10,7 @@
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i === -1 ? d : process.argv[i + 1]; };
 const base = arg('base', 'http://localhost:3000');
@@ -38,8 +39,8 @@ async function correPaso(pagina, p) {
   await pagina.click('[data-prueba="correr"]');
   await pagina.waitForSelector(p.espera, { timeout: 120_000 });
   await pagina.waitForTimeout(250);
-  const archivo = `${p.nombre}-${tema}${reducido ? '-reducido' : ''}.png`;
-  await pagina.screenshot({ path: join(salida, archivo), fullPage: true });
+  const archivo = `${p.nombre}-${tema}${reducido ? '-reducido' : ''}.webp`;
+  await pagina.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(salida, archivo)));
   const nota = await pagina.locator('[data-prueba="salida"]').innerText();
   // ¿Algo se sale de su caja? Un bloque cuyo contenido es más ancho que el bloque es un desborde.
   // Cuenta también lo que se esconde tras un scroll horizontal DENTRO del bloque (una tabla en overflow-x-auto).

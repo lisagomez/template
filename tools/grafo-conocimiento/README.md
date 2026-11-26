@@ -155,3 +155,24 @@ npm run paridad:genera -- --hermes ~/code/hermes-os-a2a
 ```bash
 npm run prueba      # contrato (fixtures sintéticos) + integridad del corpus
 ```
+
+## Lo que decía el árbol de decisión de `AGENTS.md`
+
+Trasladado de la rama de `AGENTS.md` con el CDC «contexto fijo» del goal `optimiza-repo` (2026-11-24), texto
+original. Lo que obliga sigue inline en esa rama, que entra en cada sesión; aquí queda además el detalle que solo
+describe, que se lee al usar la herramienta y ya no se paga en el prefijo de todas.
+
+```
+    ├── "¿Esto esta permitido?" / "¿es deducible?" / "responder con reglas citadas"
+    |   "motor de reglas" / "grafo de conocimiento" / "sembrar una regla" / "regulatorio"
+    |       → Herramienta YA CONSTRUIDA: `tools/grafo-conocimiento/` (motor) + `tools/conocimiento/`
+    |         (la FUENTE UNICA de las reglas, por dominio). El proyecto registra sus dominios
+    |         (`seleccionaDominios`) y FIJA la version exacta: `vigila:versiones` avisa, no mueve
+    |         El veredicto lo da SIEMPRE el motor determinista; el LLM solo estructura (RF-4) y se
+    |         INYECTA. Sin regla, en conflicto o con la categoria en duda: sin veredicto. Una
+    |         certeza inventada dana a terceros: NO es firmable (limite de C5)
+    |         Sembrar: SOLO en `tools/conocimiento` (dominio + version + CAMBIOS + `npm run registra`);
+    |         el gate rechaza borrar o editar en su sitio sin firma. Hermes esta CONGELADO: alla
+    |         no se siembra. Lo que cambia un veredicto va firmado por el laboratorio
+    |         Que hace: `.claude/specs/004-grafo-de-conocimiento/` · PRP-005 · `docs/SDD-grafo-hermes-a-template.md`
+```

@@ -13,6 +13,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { identidadLocal, sirveLlaves } from '../../../../../scripts/laboratorio-alojado/identidad-local.mjs'
+import { guardaCaptura } from '../../../../../scripts/lib/captura.mjs';
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const [base = 'http://127.0.0.1:3012', carpeta = 'docs/goals/soporte-sap-capturas/mesa'] = args
@@ -58,8 +59,8 @@ async function pagina(cabeceras, viewport = { width: 1440, height: 1000 }) {
 }
 async function captura(p, n, que, comprueba, foco = null, completa = false) {
   const archivo = join(carpeta, `mesa-${String(n).padStart(2, '0')}-${que.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 44)}.jpg`)
-  if (foco) await (typeof foco === 'string' ? p.locator(foco).first() : foco).screenshot({ path: archivo, type: 'jpeg', quality: 62 })
-  else await p.screenshot({ path: archivo, type: 'jpeg', quality: 62, fullPage: completa })
+  if (foco) await (typeof foco === 'string' ? p.locator(foco).first() : foco).screenshot({ type: 'jpeg', quality: 62 }).then((b) => guardaCaptura(b, archivo, { formato: 'jpeg' }))
+  else await p.screenshot({ type: 'jpeg', quality: 62, fullPage: completa }).then((b) => guardaCaptura(b, archivo, { formato: 'jpeg' }))
   let ok = true
   try { ok = comprueba ? Boolean(await comprueba()) : true } catch { ok = false }
   pasos.push({ paso: n, que, ok, archivo })

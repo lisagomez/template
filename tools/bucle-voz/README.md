@@ -171,6 +171,24 @@ abre turno; modo palabra con ventana de seguimiento; separador (decimales, miles
 suspensivos, URL, primer trozo, markdown); enrutador; activación con acentos y ñ; interrupción con puerta de eco;
 oído (reloj de audio, pausa, reanudación, cierre); cerebro SSE (costo, errores sin llave, pineo); hora y PCM.
 
+## Lo que decía el árbol de decisión de `AGENTS.md`
+
+Trasladado de la rama de `AGENTS.md` con el CDC «contexto fijo» del goal `optimiza-repo` (2026-11-24), texto
+original. Lo que obliga sigue inline en esa rama, que entra en cada sesión; aquí queda además el detalle que solo
+describe, que se lee al usar la herramienta y ya no se paga en el prefijo de todas.
+
+```
+    ├── "Quiero un asistente por voz" / "que me conteste hablando" / "centro de mando"
+    |   "hablarle a la app" / "interrumpirlo mientras habla"
+    |       → Herramienta YA CONSTRUIDA: `tools/bucle-voz/` (turnos, interrupcion, enrutador sin LLM,
+    |         cerebro en flujo) sobre `tools/voz` + `tools/dictado`; app de referencia: `/centro-de-mando`
+    |         El audio NO sale de la maquina: ASR y TTS locales. Al cerebro solo llega TEXTO, y solo lo
+    |         que el enrutador no resolvio; su clase de routing y su prompt son CDC (C1, C8)
+    |         Solo lectura: una escritura dicha queda en dry-run. Darle pluma es CDC + gate humano
+    |         Dictar texto (no conversar) es otra cosa: skill DICTADO
+    |         Medido: `docs/goals/centro-de-mando-voz-medicion/resumen.md` · Que hace: `tools/bucle-voz/README.md`
+```
+
 ## Licencia
 
 Porta ideas y parámetros del HUD `command-center` de `lisagomez/business-os-new` (commit `749d89e`), con licencia

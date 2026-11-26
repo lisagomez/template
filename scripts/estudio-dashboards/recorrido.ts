@@ -9,6 +9,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const BASE = process.env['ESTUDIO_URL'] ?? 'http://localhost:3001';
 const CAPTURAS = join(process.cwd(), 'docs/goals/estudio-dashboards-capturas');
@@ -24,9 +25,9 @@ const OCULTA_DEV = 'nextjs-portal, [data-nextjs-toast], #__next-build-watcher { 
 async function captura(p: Page, vista: Vista, nombre: string, opciones: { completa?: boolean; selector?: string } = {}) {
   await p.addStyleTag({ content: OCULTA_DEV }).catch(() => undefined);
   await p.waitForTimeout(300);
-  const ruta = join(CAPTURAS, `${vista}-${nombre}.png`);
-  if (opciones.selector) await p.locator(opciones.selector).first().screenshot({ path: ruta });
-  else await p.screenshot({ path: ruta, fullPage: opciones.completa ?? false });
+  const ruta = join(CAPTURAS, `${vista}-${nombre}.webp`);
+  if (opciones.selector) await p.locator(opciones.selector).first().screenshot().then((b) => guardaCaptura(b, ruta));
+  else await p.screenshot({ fullPage: opciones.completa ?? false }).then((b) => guardaCaptura(b, ruta));
 }
 
 async function axe(p: Page, vista: Vista, paso: string) {
