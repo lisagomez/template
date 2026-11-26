@@ -91,3 +91,9 @@ los `paths:`; en opencode, siempre. Un error crítico que aplique a TODO va a `A
 - Una bandera a secas es presencia, no valor (`--tecla` = `true`): no se salta la capa en silencio.
 - Un peer obligatorio de la familia no está en ningún registro: su tarball se instala desde `tools/<x>/`.
 - PCM16 asimétrico (×32767 / ÷32768) pierde 1 LSB: una sola conversión en `voz/node` (×32768 con tope), y su inversa se prueba junto.
+
+### 2026-11-26: escribirle a un hijo que no lee stdin da EPIPE si ya salió
+- El hook de dictado sale sin leer stdin y su prueba escribía sin oyente de `'error'`: 1 de 169 en rojo en el CI de #361
+  (runner cargado). `hijo.stdin.on('error')` tolerando solo `EPIPE`, y resolver cuando el stdin cierra.
+- Reproducirlo escribiendo tras `'exit'` no sirve (node ya destruyó el stdin): la ventana es el hijo zombi sin recoger, y
+  la prueba la fuerza leyendo `/proc/<pid>/stat` con el bucle parado (`tools/dictado/pruebas/hook-habla.ts`).
