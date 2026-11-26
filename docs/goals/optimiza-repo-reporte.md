@@ -356,4 +356,4 @@ Las dos corridas empezaron con un minuto de diferencia, en runners de GitHub. Ca
 - **El rojo de #361 no es de esta pila:** `tools/dictado`, 1 de 169, `hook: sin dictado en el puerto sale 0…` con
   `write EPIPE`. Es el mismo intermitente del 31/10 en la memoria del CI, que ahora trae nombre y causa. Sin
   dictado, `scripts/habla-respuesta.sh` sale sin leer stdin, y la prueba escribe en `hijo.stdin` sin escuchar su
-  `'error'`. La misma suite pasó en el shard 3 de la corrida nueva. El arreglo es de la prueba, en un PR aparte.
+  `'error'`. La misma suite pasó en el shard 3 de la corrida nueva. El arreglo es de la prueba, en un PR aparte: #368.
