@@ -107,6 +107,7 @@ capturas-laboratorio/
 
 # Python
 __pycache__/
+*.pyc
 
 # La capa semántica de soporte-sap: las semillas se GENERAN (semantica/semillas.ts) y dbt deja sus artefactos
 tools/soporte-sap/semantica/semillas/*.csv
