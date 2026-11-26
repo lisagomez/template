@@ -52,5 +52,6 @@ el EPIPE queda sin manejar. El hook hace bien en no leer; el arreglo es de la pr
 
 **26/11, arreglado en #368** (`dictado/hook-sin-epipe`): `corre` tolera solo `EPIPE` y resuelve cuando el stdin
 cierra. Un caso nuevo fuerza la carrera escribiendo con el hijo zombi (`/proc/<pid>/stat`), porque tras `'exit'` node
-ya destruyó el stdin y la escritura no llega. Sin el oyente, 20 de 20 rojos con el mismo `write EPIPE`. Hasta que
-#368 entre en `main`, un rojo así se repite con `gh run rerun <id> --failed` (con #361 salió verde).
+ya destruyó el stdin y la escritura no llega. Sin el oyente, 20 de 20 rojos con el mismo `write EPIPE`. #368 entró en
+`main` el 26/11; una rama que salió de antes aún puede dar este rojo: se fusiona `main` o se repite con
+`gh run rerun <id> --failed` (con #361 salió verde).
