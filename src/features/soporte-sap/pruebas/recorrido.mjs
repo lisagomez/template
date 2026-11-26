@@ -9,6 +9,7 @@
 import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright'
+import { guardaCaptura } from '../../../../scripts/lib/captura.mjs';
 
 const [base = 'http://localhost:3001', carpeta = 'docs/goals/soporte-sap-capturas'] = process.argv.slice(2)
 const DOCS = resolve('tools/soporte-sap/documentos')
@@ -26,8 +27,8 @@ const sel = (p) => `[data-prueba="${p}"]`
 async function captura(n, que, comprueba, foco = null) {
   const [entero, decimal] = String(n).split('.')
   const archivo = join(carpeta, `paso-${entero.padStart(2, '0')}${decimal ? `-${decimal}` : ''}-${que.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 40)}.jpg`)
-  if (foco) await pagina.locator(foco).first().screenshot({ path: archivo, type: 'jpeg', quality: 60 })
-  else await pagina.screenshot({ path: archivo, type: 'jpeg', quality: 60 })
+  if (foco) await pagina.locator(foco).first().screenshot({ type: 'jpeg', quality: 60 }).then((b) => guardaCaptura(b, archivo, { formato: 'jpeg' }))
+  else await pagina.screenshot({ type: 'jpeg', quality: 60 }).then((b) => guardaCaptura(b, archivo, { formato: 'jpeg' }))
   const ok = comprueba ? await comprueba() : true
   pasos.push({ paso: n, que, ok, archivo })
   console.log(`${ok ? '✓' : '✗'} ${n}. ${que} → ${archivo}`)

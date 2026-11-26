@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import type { VistaEditor } from '../dist/editor/index.js';
 import { rutas } from '../servicios/comun.ts';
+import { guardaCaptura } from '../../../scripts/lib/captura.mjs';
 
 const app = (process.argv.find((a) => a.startsWith('http')) ?? 'http://localhost:3000').replace(/\/$/, '');
 const deja = process.argv.includes('--deja');
@@ -77,7 +78,7 @@ try {
   await p.selectOption('[data-prueba="dominio-publicar"]', 'nogal-y-sal.test');
   anota('sin confirmar las promesas, «Publicar» no se puede pulsar', await p.isDisabled('[data-prueba="boton-publicar"]'));
   await p.check('[data-prueba="confirma-promesas"]');
-  await p.screenshot({ path: join(salida, 'publicar-editor.png'), fullPage: false });
+  await p.screenshot({ fullPage: false }).then((b) => guardaCaptura(b, join(salida, 'publicar-editor.webp')));
   await p.click('[data-prueba="boton-publicar"]');
   await p.waitForSelector('[data-prueba="publicada-url"]', { timeout: 200_000 });
   const url = (await p.textContent('[data-prueba="publicada-url"]')) ?? '';
@@ -85,7 +86,7 @@ try {
   await p.goto(`${app}/landing-pages/publicacion/nogal-y-sal`);
   await p.waitForSelector('[data-prueba="publicada"]');
   anota('«Publicación» la lista como activa', (await p.locator('[data-prueba="publicada"]').count()) >= 1);
-  await p.screenshot({ path: join(salida, 'publicacion.png'), fullPage: true });
+  await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(salida, 'publicacion.webp')));
   while (await p.locator('[data-prueba="publicada"]').count()) {
     const n = await p.locator('[data-prueba="publicada"]').count();
     await p.locator('[data-prueba="despublica"]').first().click();
@@ -102,7 +103,7 @@ try {
   await p.locator('[data-prueba="motivos-dominio"]').evaluate((e) => { if (e instanceof HTMLDetailsElement) e.open = true; });
   const motivos = (await p.textContent('[data-prueba="motivos-dominio"]')) ?? '';
   anota('Turno 25 no se puede publicar, y el editor dice por qué', /formulario/.test(motivos) && /declara su dirección/.test(motivos), motivos.replace(/\s+/g, ' ').slice(0, 200));
-  await p.screenshot({ path: join(salida, 'turno-25-bloqueada.png'), fullPage: false });
+  await p.screenshot({ fullPage: false }).then((b) => guardaCaptura(b, join(salida, 'turno-25-bloqueada.webp')));
   const movil = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await movil.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } }, GUIA);
   await movil.goto(`${app}/landing-pages/publicacion/nogal-y-sal`);

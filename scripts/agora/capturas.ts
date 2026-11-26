@@ -12,6 +12,7 @@ import { chromium, type Page } from 'playwright'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import pg from 'pg'
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const RAIZ = resolve(import.meta.dirname, '../..')
 const [URL = 'http://localhost:3021', CARPETA = join(RAIZ, 'docs/goals/agora-a2a-capturas')] = process.argv.slice(2)
@@ -36,7 +37,7 @@ async function como(persona: string): Promise<Page> {
   return p
 }
 const ve = async (p: Page, ruta: string) => { await p.goto(`${URL}${ruta}`, { waitUntil: 'networkidle' }); await p.waitForTimeout(800) }
-const captura = (p: Page, nombre: string) => p.screenshot({ path: join(CARPETA, `${nombre}.png`) })
+const captura = (p: Page, nombre: string) => p.screenshot().then((b) => guardaCaptura(b, join(CARPETA, `${nombre}.webp`)))
 /** El contenido vive en un contenedor con scroll (la ventana de la capa), no en la página. */
 const baja = (p: Page, sel: string) => p.locator(sel).first().evaluate((e) => e.scrollIntoView({ block: 'start' })).then(() => p.waitForTimeout(300))
 async function dile(p: Page, texto: string): Promise<string> {

@@ -15,6 +15,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i === -1 ? d : process.argv[i + 1]; };
 const URL_BASE = arg('url', 'http://localhost:3000');
@@ -55,9 +56,9 @@ const nuevoContexto = async (opciones = {}) => {
   return { contexto, pagina };
 };
 const captura = async (pagina, nombre, selector) => {
-  const ruta = join(SALIDA, `${nombre}.png`);
-  if (selector) await pagina.locator(selector).screenshot({ path: ruta });
-  else await pagina.screenshot({ path: ruta, fullPage: false });
+  const ruta = join(SALIDA, `${nombre}.webp`);
+  if (selector) await pagina.locator(selector).screenshot().then((b) => guardaCaptura(b, ruta));
+  else await pagina.screenshot({ fullPage: false }).then((b) => guardaCaptura(b, ruta));
   console.log(`  captura: ${ruta}`);
 };
 const abre = async (pagina) => {

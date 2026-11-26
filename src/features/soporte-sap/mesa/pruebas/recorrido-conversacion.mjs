@@ -17,6 +17,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { identidadLocal, sirveLlaves } from '../../../../../scripts/laboratorio-alojado/identidad-local.mjs'
+import { guardaCaptura } from '../../../../../scripts/lib/captura.mjs';
 
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const [base = 'http://127.0.0.1:8090', carpeta = 'docs/goals/capa-arbrain-capturas/mesa'] = args
@@ -52,8 +53,8 @@ const pasos = []
 async function captura(n, que, comprueba, foco = null) {
   const archivo = join(carpeta, `conversacion-${String(n).padStart(2, '0')}-${que.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 48)}.jpg`)
   await p.waitForTimeout(250)
-  if (foco) await p.locator(foco).first().screenshot({ path: archivo, type: 'jpeg', quality: 70 })
-  else await p.screenshot({ path: archivo, type: 'jpeg', quality: 70 })
+  if (foco) await p.locator(foco).first().screenshot({ type: 'jpeg', quality: 70 }).then((b) => guardaCaptura(b, archivo, { formato: 'jpeg' }))
+  else await p.screenshot({ type: 'jpeg', quality: 70 }).then((b) => guardaCaptura(b, archivo, { formato: 'jpeg' }))
   let ok = false
   try { ok = Boolean(await comprueba()) } catch { ok = false }
   pasos.push({ paso: n, que, ok, archivo })

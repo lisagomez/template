@@ -28,6 +28,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from 'playwrig
 import {
   cliComoHerramientas, construidaParaElLaboratorio, espera, hasta, HTTPS, levanta, plano, porHttps, puertoAbierto, servidorMcp, supabaseDelLaboratorio, type Entorno, type Llamada,
 } from './_entorno-final.ts';
+import { guardaCaptura } from '../../../scripts/lib/captura.mjs';
 
 const deja = process.argv.includes('--deja');
 let fallas = 0;
@@ -37,7 +38,7 @@ const AJUSTE = 'Sin cambios en tu operación.';
 interface Persona { readonly nombre: string; readonly ctx: BrowserContext; readonly p: Page; id: string }
 interface Vista { version: { numero: number }; revision: { version: number; veredicto: string } | null; aprobacion: { vigente: boolean } | null; porConfirmar: { ranuras: unknown[]; pendientes: string[] } }
 interface PanelApi { negocios: { slug: string }[]; paginas: { inquilino: string; landing: string | null; madre: boolean; titulo: string }[] }
-const captura = (p: Page, nombre: string) => p.screenshot({ path: join(e.datos, 'capturas', `${nombre}.png`), fullPage: true }).catch(() => undefined);
+const captura = (p: Page, nombre: string) => p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(e.datos, 'capturas', `${nombre}.webp`))).catch(() => undefined);
 const api = async <T>(x: Persona, ruta: string): Promise<T> => (await (await x.ctx.request.get(`${e.app}/api/landing-pages${ruta}`)).json()) as T;
 const vista = (x: Persona, inq: string, id: string) => api<Vista>(x, `/editor/${inq}/${id}`);
 

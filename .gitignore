@@ -90,6 +90,7 @@ tools/*/*.tgz
 
 # Sello de validate (de esta maquina, nunca del repo)
 .validate-sello.json
+.gates-sellos.json
 
 # Corpus de medicion del extractor: documentos que NO entran al repositorio (datos de terceros o generados)
 tools/extractor-documental/corpus/
@@ -106,6 +107,7 @@ capturas-laboratorio/
 
 # Python
 __pycache__/
+*.pyc
 
 # La capa semántica de soporte-sap: las semillas se GENERAN (semantica/semillas.ts) y dbt deja sus artefactos
 tools/soporte-sap/semantica/semillas/*.csv
@@ -140,3 +142,33 @@ tools/estratega-360/semantica/logs/
 tools/estratega-360/semantica/dbt_packages/
 tools/estratega-360/semantica/.user.yml
 tools/estratega-360/semantica/*.duckdb
+
+# Evidencia de goals: sus binarios viven en el release del mismo repo, atados por hash en evidencia.manifest.json
+# (goal optimiza-repo). `npm run evidencia -- trae` los restaura aquí; una captura nueva se registra
+# (`npm run evidencia -- registra`), no se versiona. verifica:evidencia comprueba que todo lo de fuera quede ignorado.
+/docs/goals/**/*.png
+/docs/goals/**/*.jpg
+/docs/goals/**/*.jpeg
+/docs/goals/**/*.webp
+/docs/goals/**/*.gif
+/docs/goals/**/*.mp4
+/docs/goals/**/*.webm
+/docs/goals/**/*.pdf
+/docs/goals/**/*.docx
+/docs/goals/**/*.xlsx
+/docs/goals/**/*.pptx
+/docs/goals/**/*.mov
+/docs/goals/**/*.zip
+/.claude/goals/**/*.png
+/.claude/goals/**/*.jpg
+/.claude/goals/**/*.jpeg
+/.claude/goals/**/*.webp
+/.claude/goals/**/*.gif
+/.claude/goals/**/*.mp4
+/.claude/goals/**/*.webm
+/.claude/goals/**/*.pdf
+/.claude/goals/**/*.docx
+/.claude/goals/**/*.xlsx
+/.claude/goals/**/*.pptx
+/.claude/goals/**/*.mov
+/.claude/goals/**/*.zip

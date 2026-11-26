@@ -22,6 +22,7 @@ import { chromium, type Page } from 'playwright';
 import { di, frase, pasaPrimerArranque } from './banco-pagina.ts';
 import { instalaMicrofonoFalso } from './microfono-falso.ts';
 import { tokenDictado } from './voz-sintetica.ts';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const BASE = process.argv.find((_, i) => process.argv[i - 1] === '--base') ?? 'http://localhost:3011';
 const RUTA = process.argv.find((_, i) => process.argv[i - 1] === '--ruta') ?? '/laboratorio-calendario';
@@ -74,10 +75,10 @@ const anota = (p: Page, lineas: string[]) =>
 
 async function captura(p: Page, nombre: string, nota: string, extra: Record<string, unknown> = {}, lineas: string[] = [], dir = DIR) {
   await anota(p, lineas);
-  await p.screenshot({ path: `${dir}/${nombre}.png` });
+  await p.screenshot().then((b) => guardaCaptura(b, `${dir}/${nombre}.webp`));
   await anota(p, []);
   const e = await estado(p);
-  pasos.push({ captura: `${dir}/${nombre}.png`, nota, ...e, ...extra, ...(lineas.length ? { anotacion: lineas } : {}) });
+  pasos.push({ captura: `${dir}/${nombre}.webp`, nota, ...e, ...extra, ...(lineas.length ? { anotacion: lineas } : {}) });
   console.log(`${nombre}: ${nota} · ${JSON.stringify(e)}${Object.keys(extra).length ? ` · ${JSON.stringify(extra)}` : ''}`);
 }
 

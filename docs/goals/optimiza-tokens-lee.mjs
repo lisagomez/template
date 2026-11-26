@@ -20,7 +20,7 @@ export function claseBash(comando) {
   const base = c.replace(/^\s*((export\s+)?[A-Za-z_][A-Za-z0-9_]*=("[^"]*"|'[^']*'|[^\s;&]*)\s*(;|&&)\s*|cd\s+[^;&|]+(&&|;)\s*)+/, '')
     .replace(/^\s*([A-Z_]+=\S+\s+)+/, '').replace(/^\s*taskset\s+-c\s+\S+\s+/, '')
   const reglas = [
-    ['lectura-bitacora', /BITACORA-CDC/],
+    ['lectura-bitacora', /BITACORA-CDC|bitacora-cdc\//],
     ['lectura-de-log', /^(cat|tail|head|grep|sed -n|wc|awk)\b[^|]*(\.log\b|\/tmp\/|tool-results|\.output\b)/],
     ['validate', /corre-gates\.mjs\s+validate|npm run validate\b/],
     ['gh-pr-checks-o-ci', /gh (pr checks|run (view|watch|list))|gh pr view[^|]*--json[^|]*statusCheck/],

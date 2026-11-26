@@ -19,6 +19,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i === -1 ? d : process.argv[i + 1]; };
 const URL_BASE = arg('url', 'http://localhost:3000');
@@ -135,7 +136,7 @@ if (PASOS.includes('faq')) {
   const eventos = await json(p.locator('[data-prueba="interrupcion"]'));
   console.log(`  manos libres → dijo «${vuelta.dicho}» · vuelta ${vuelta.msVuelta} ms (transcribir ${vuelta.msTranscripcion} + primer audio ${vuelta.msPrimerAudio}) · via ${vuelta.via}`);
   await pagina.waitForTimeout(1500);
-  await pagina.locator('#caso-12').screenshot({ path: join(SALIDA, '20-faq-voz-en-flujo.png') });
+  await pagina.locator('#caso-12').screenshot().then((b) => guardaCaptura(b, join(SALIDA, '20-faq-voz-en-flujo.webp')));
   resultados.faq = { metricasClic, vuelta, eventos, consola };
   guarda();
   await navegador.close();
@@ -158,7 +159,7 @@ if (PASOS.includes('interrupcion')) {
       const interrumpir = eventos.find((e) => e.tipo === 'interrumpir');
       const inicio = eventos.find((e) => e.tipo === 'inicioHabla');
       corridas.push({ interrumpio: Boolean(interrumpir), msDesdeInicioHabla: interrumpir?.msDesdeInicioHabla, msRelojInterrupcion: interrumpir?.msReloj, msAudioInicioHabla: inicio?.msAudio, msRelojInicioHabla: inicio?.msReloj, eventos: eventos.map((e) => e.tipo), consola });
-      if (i === 0) await pagina.locator('#caso-12').screenshot({ path: join(SALIDA, `21-interrupcion-${wav.replace('.wav', '')}.png`) });
+      if (i === 0) await pagina.locator('#caso-12').screenshot().then((b) => guardaCaptura(b, join(SALIDA, `21-interrupcion-${wav.replace('.wav', '')}.webp`)));
       await navegador.close();
     }
     const detectadas = corridas.filter((c) => c.interrumpio).length;
@@ -185,7 +186,7 @@ if (PASOS.includes('picking')) {
   const sesion = await json(p.locator('[data-prueba="linea-actual"]'));
   console.log(`  linea 1 leida: primera frase ${metricasClic.msPrimerAudio} ms via ${metricasClic.via} · confirmo «${vuelta?.dicho}» · vuelta ${vuelta?.msVuelta} ms · ahora en linea ${sesion?.linea}`);
   await pagina.waitForTimeout(1500);
-  await pagina.locator('#caso-16').screenshot({ path: join(SALIDA, '22-picking-manos-libres.png') });
+  await pagina.locator('#caso-16').screenshot().then((b) => guardaCaptura(b, join(SALIDA, '22-picking-manos-libres.webp')));
   resultados.picking = { metricasClic, vuelta, sesion, consola };
   guarda();
   await navegador.close();

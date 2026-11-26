@@ -4,6 +4,7 @@
  * captura. Dice en qué ventana y módulo cayó y los errores de consola. Solo laboratorio, en localhost.
  */
 import { chromium } from 'playwright'
+import { guardaCaptura } from '../lib/captura.mjs';
 const [url, archivo] = process.argv.slice(2)
 const nav = await chromium.launch()
 const c = await nav.newContext({ viewport: { width: Number(process.env.ANCHO ?? 1440), height: Number(process.env.ALTO ?? 900) }, locale: 'es-MX' })
@@ -22,6 +23,6 @@ if (px) {
   }, px)
   await p.waitForTimeout(400)
 }
-await p.screenshot({ path: archivo!, fullPage: process.env.COMPLETA === '1' })
+await p.screenshot({ fullPage: process.env.COMPLETA === '1' }).then((b) => guardaCaptura(b, archivo!))
 console.log(JSON.stringify({ ventana: await p.locator('[data-capa-ventana]').getAttribute('data-capa-ventana').catch(() => null), modulo: await p.locator('[data-capa-ventana]').getAttribute('data-capa-modulo').catch(() => null), arbol: await p.locator('[data-agora-arbol]').count(), errores }, null, 1))
 await nav.close()

@@ -18,6 +18,7 @@ import { geminiSincronizado } from './sincroniza-gemini.mjs';
 import { estadoCorpus, corpusEnDisco, pruebaCorpusEnDisco, SIEMBRAS_CORPUS } from './lib/corpus.mjs';
 import { cargaManifiesto, gatesDelPerfil, MANIFIESTO } from './lib/gates.mjs';
 import { revisaFirmas, pruebaFirmas, SIEMBRAS, FECHA_CASILLA } from './lib/firmas.mjs';
+import { textoCompleto, revisaRotacion, pruebaRotacion, leeIndice, rutaRotado, leeDisco, BITACORA, INDICE, SIEMBRAS_ROTACION } from './lib/bitacora.mjs';
 import { pruebaVeredicto, SIEMBRAS_VEREDICTO } from './lib/veredicto-regresion.mjs';
 import { pruebaGpu, SIEMBRAS_GPU, SIEMBRAS_COLA } from './despliegue/gpu.mjs';
 
@@ -759,7 +760,12 @@ for (const [, destino] of gobernanza.matchAll(refBacktick)) {
 }
 
 // --- 6. Los registros append-only conservan su marca ----------------------
-for (const registro of [`${GOB}/REGISTRO-RIESGO.md`, `${GOB}/BITACORA-CDC.md`, `${GOB}/INCIDENTES.md`]) {
+// Los rotados de la bitacora CDC tambien: estan cerrados, pero siguen siendo el registro.
+let rotadosBitacora = [];
+try {
+  rotadosBitacora = (leeIndice(leeDisco(raiz))?.archivos ?? []).map((a) => rutaRotado(a.archivo));
+} catch { /* el indice ilegible lo dice 6b-bis */ }
+for (const registro of [`${GOB}/REGISTRO-RIESGO.md`, `${GOB}/BITACORA-CDC.md`, `${GOB}/INCIDENTES.md`, ...rotadosBitacora]) {
   const contenido = lee(registro) ?? '';
   comprueba(
     `${registro} conserva la marca append-only`,
@@ -1088,8 +1094,18 @@ comprueba(
 // la firma no. Una firma es un NOMBRE (`scripts/lib/firmas.mjs`): la lista de huecos que se
 // miraba antes dejo pasar diez entradas sin firmar (2026-10-06). Una entrada sin firma solo
 // se cierra con un `**Cierra**` en una entrada posterior y firmada.
-for (const registro of [`${GOB}/REGISTRO-RIESGO.md`, `${GOB}/BITACORA-CDC.md`]) {
-  const revision = revisaFirmas(lee(registro) ?? '');
+// La bitacora CDC se lee COMPLETA (`lib/bitacora.mjs`): desde el 2026-11-24 los trimestres cerrados viven en
+// `bitacora-cdc/`, y mirar solo el archivo vigente dejaria sin revisar las firmas de lo rotado.
+const leeRegistro = (registro) => {
+  if (registro !== BITACORA) return lee(registro) ?? '';
+  try {
+    return textoCompleto(leeDisco(raiz)) ?? '';
+  } catch {
+    return ''; // sin `## Entradas`: rojo aqui, y el motivo lo da 6b-bis
+  }
+};
+for (const registro of [`${GOB}/REGISTRO-RIESGO.md`, BITACORA]) {
+  const revision = revisaFirmas(leeRegistro(registro));
   const corta = (titulos) => titulos.map((t) => t.slice(0, 60)).join(' | ');
   comprueba(
     `toda entrada de ${registro} esta firmada`,
@@ -1109,6 +1125,24 @@ comprueba(
   `6b caza sus ${SIEMBRAS.length} siembras (firma, cierre y casilla)`,
   siembrasFallidas.length === 0,
   `no ve como debe: ${siembrasFallidas.join(' | ')} — un patron de firma que no caza un hueco lo deja pasar`,
+);
+
+// --- 6b-bis. La bitacora rotada no pierde ni edita una entrada --------------------------------
+// Rotar es MOVER: las entradas de un trimestre cerrado pasan byte a byte a `bitacora-cdc/<AAAA>-trimestre-<N>.md`. Lo que
+// se mira aqui no es la intencion sino los bytes: cada rotado conserva su huella (inmutable desde la rotacion),
+// el indice de la vigente coincide con `indice.json`, ningun rotado queda fuera del indice, y la secuencia de
+// entradas (rotadas + vigentes) empieza por los mismos bytes que tenia al rotar. Anadir al final no la toca.
+const perdidas = revisaRotacion(leeDisco(raiz));
+comprueba(
+  `la bitacora CDC rotada conserva todas sus entradas, byte a byte (huellas de ${INDICE})`,
+  perdidas.length === 0,
+  `${perdidas.join(' | ')} — un registro append-only que pierde o retoca una entrada ya no prueba nada`,
+);
+const siembrasRotacion = pruebaRotacion();
+comprueba(
+  `la no-perdida de la bitacora caza sus ${SIEMBRAS_ROTACION.length} siembras (borrar, editar, reordenar, huerfano)`,
+  siembrasRotacion.length === 0,
+  `no ve como debe: ${siembrasRotacion.join(' | ')} — una comprobacion que no caza una entrada borrada la deja perder`,
 );
 
 // --- 6b'. El cierre de la regresion no promete lo que no corrio ----------------------------

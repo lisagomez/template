@@ -22,6 +22,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { textoCompleto, leeDisco } from './lib/bitacora.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ruta = (p) => join(raiz, p);
@@ -130,9 +131,14 @@ if (!consultado || !cat.precios?.fuente) {
 }
 
 // Coherencia con el modelo que la fabrica declara pineado.
-const bitacora = existsSync(ruta('.claude/gobernanza/BITACORA-CDC.md'))
-  ? readFileSync(ruta('.claude/gobernanza/BITACORA-CDC.md'), 'utf8')
-  : '';
+// La bitacora se lee entera (`lib/bitacora.mjs`): el archivo vigente solo trae el trimestre en curso. Si su
+// rotacion no se puede leer, se dice: callarlo seria comparar contra nada y darlo por coherente.
+let bitacora = '';
+try {
+  bitacora = textoCompleto(leeDisco(raiz)) ?? '';
+} catch (e) {
+  avisos.push(`no pude leer la bitacora CDC completa (${e.message}): el pineo de la fabrica queda sin comparar`);
+}
 const pineado = bitacora.match(/\|\s*Agente de la f[aá]brica\s*\|\s*`([^`]+)`/)?.[1];
 if (pineado) {
   const enCatalogo = niveles.some(([, c]) => String(c.modelo ?? '').endsWith(pineado));

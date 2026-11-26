@@ -86,6 +86,12 @@ function validaGate(crudo, indice, vistos, perfilesDeclarados, raiz, scriptsNpm)
     crudo.cubre === undefined || (Array.isArray(crudo.cubre) && crudo.cubre.every(noVacio)),
     `gate \`${nombre}\`: \`cubre\` tiene que ser una lista de patrones no vacios`,
   );
+  // `entradas` es opcional: lo que el gate lee y no se deduce de su comando ni del grafo de dependencias (un `tsc`
+  // sobre todo el TypeScript, un `eslint .`). El selector de CI (`lib/selector.mjs`) las suma a sus raíces.
+  exige(
+    crudo.entradas === undefined || (Array.isArray(crudo.entradas) && crudo.entradas.every(noVacio)),
+    `gate \`${nombre}\`: \`entradas\` tiene que ser una lista de globs no vacios`,
+  );
   for (const p of crudo.perfiles) {
     exige(
       perfilesDeclarados.includes(p),
@@ -121,6 +127,7 @@ function validaGate(crudo, indice, vistos, perfilesDeclarados, raiz, scriptsNpm)
     evidencia: crudo.evidencia,
     perfiles: crudo.perfiles,
     cubre: crudo.cubre ?? [],
+    entradas: crudo.entradas ?? [],
     activo: crudo.activo,
     motivo: crudo.motivo ?? null,
     falta: crudo.falta ?? null,

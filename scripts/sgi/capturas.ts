@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium, type Browser, type Locator, type Page } from 'playwright';
+import { guardaCaptura } from '../lib/captura.mjs';
 
 const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const BASE = arg('base') ?? 'http://localhost:3011';
@@ -45,7 +46,7 @@ async function orgId(p: Page, nombre: string): Promise<string> {
   const href = await p.locator('[data-prueba=organizaciones] a', { hasText: nombre }).first().getAttribute('href');
   return href!.split('/').pop()!;
 }
-const foto = async (p: Page, nombre: string, lista: string[]) => { const ruta = `${DIR}/${nombre}.png`; await p.screenshot({ path: ruta, fullPage: true }); lista.push(ruta); };
+const foto = async (p: Page, nombre: string, lista: string[]) => { const ruta = `${DIR}/${nombre}.webp`; await p.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, ruta)); lista.push(ruta); };
 const aviso = async (p: Page) => (await p.locator('[data-prueba=aviso], [data-prueba=error]').first().textContent({ timeout: 2000 }).catch(() => '')) ?? '';
 async function avance(p: Page): Promise<Record<string, number>> {
   const t = (await p.locator('[data-prueba=avance]').innerText()).split('\n');

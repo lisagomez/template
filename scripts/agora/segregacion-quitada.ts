@@ -13,6 +13,7 @@
 import { chromium } from 'playwright'
 import { join } from 'node:path'
 import { leeEntorno, RAIZ } from './entorno.ts'
+import { guardaCaptura } from '../lib/captura.mjs';
 const [URL = 'http://localhost:3021', CARPETA = join(RAIZ, 'docs/goals/agora-a2a-capturas')] = process.argv.slice(2)
 const { basePostgres } = await import('../../tools/agora/dist/base/pg.js')
 const { atestigua, cambiaSegregacion, cierraPeriodo, decidePoliza } = await import('../../tools/agora/dist/index.js')
@@ -49,11 +50,11 @@ async function mira(quien: string, ruta: string, selector: string, archivo: stri
   const visto = await el.isVisible().catch(() => false)
   if (visto) await el.scrollIntoViewIfNeeded()
   ok(visto, `${que}: «${visto ? (await el.innerText()).replace(/\s+/g, ' ').slice(0, 140) : 'no está'}»`)
-  await p.screenshot({ path: join(CARPETA, archivo) })
+  await p.screenshot().then((b) => guardaCaptura(b, join(CARPETA, archivo)))
   await c.close()
 }
-await mira('mariana', '/agora/costos', '[data-aviso="segregacion_off"]', '40-segregacion-quitada-aviso-finanzas.png', 'Mariana (Finanzas) ve el aviso fijo en Costos')
-await mira('sofia', '/agora/contabilidad?periodo=2026-09', '[data-sin-segregacion]', '41-poliza-aceptada-sin-segregacion.png', 'Sofía (Contabilidad) ve la aceptación marcada en el paquete')
+await mira('mariana', '/agora/costos', '[data-aviso="segregacion_off"]', '40-segregacion-quitada-aviso-finanzas.webp', 'Mariana (Finanzas) ve el aviso fijo en Costos')
+await mira('sofia', '/agora/contabilidad?periodo=2026-09', '[data-sin-segregacion]', '41-poliza-aceptada-sin-segregacion.webp', 'Sofía (Contabilidad) ve la aceptación marcada en el paquete')
 await nav.close()
 
 await cambiaSegregacion(e, persona('paula'), GOLFO, true, 'vuelve a poner la segregación')
