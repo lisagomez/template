@@ -1,7 +1,8 @@
 # Plan 018 — Prueba comparativa de motores de video para el generador de tomas
 
-> **Estado: PROPUESTA para el gate 1, sin aprobar.** La escribió el tramo A del goal `docs/goals/motores-de-video.md`
-> el 2026-11-21, en seco y sin gastar. La firma el laboratorio junto con las descripciones de las escenas y la
+> **Estado: APROBADO en el gate 1** por el laboratorio el 2026-11-26, con D-1 a D-10 según sus propuestas (firma en
+> `tareas.md`, TAR-7). La escribió el tramo A del goal `docs/goals/motores-de-video.md`
+> el 2026-11-21, en seco y sin gastar. El laboratorio lo firmó junto con las descripciones de las escenas y la
 > autorización de gasto. La spec manda: este plan no cambia ningún requisito, y donde la spec y la realidad chocan lo dice
 > (D-1). El C3, el costo y el paquete del gate están en `.claude/PRPs/PRP-019-prueba-de-motores-de-video.md`.
 >

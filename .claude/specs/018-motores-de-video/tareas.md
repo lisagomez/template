@@ -20,6 +20,12 @@
 
 - [ ] **TAR-7** · **Gate 1**: el laboratorio firma el plan (con D-1 a D-10 decididas), las descripciones de las escenas y
   el gasto de hasta 25 USD, y escribe las llaves por terminal.
+  - **Firmado el 2026-11-26**, tal como lo escribió el laboratorio en la sesión: «Firmo el gate 1 de la spec 018: plan y
+    PRP-019 con D-1 a D-10 según las propuestas, las 10 escenas (e06 revisada), hasta 25 USD para toda la prueba y la
+    regla sha256:54a7…. — lisagomez, 26/11/2026». El prefijo es la regla sellada
+    `sha256:54a7dc8292a6eb70705b5bd08f027616b3adb6ddcb5347036090b91daf32e043`: ese día coincidía con `src/regla.ts`.
+  - **Faltan las llaves**: al firmar no había ninguna. `cloudflare` hace falta en el tramo B; `runpod` y `huggingface`,
+    en el C. La tarea se marca cuando estén.
 
 ## Tramo B · fotogramas (dentro del tope)
 

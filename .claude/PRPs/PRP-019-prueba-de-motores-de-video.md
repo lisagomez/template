@@ -1,6 +1,7 @@
 # PRP-019: La prueba de motores de video, medida y a ciegas
 
-> **Estado**: PROPUESTA para el gate 1, sin aprobar. Tramo A del goal `docs/goals/motores-de-video.md`, ejecutado en
+> **Estado**: APROBADO en el gate 1 por el laboratorio el 2026-11-26, con D-1 a D-10 según sus propuestas. La firma
+> está citada en `.claude/specs/018-motores-de-video/tareas.md` (TAR-7); faltan las llaves. Tramo A del goal `docs/goals/motores-de-video.md`, ejecutado en
 > seco el 2026-11-21 en la rama `prod_video_a2a`, sobre `main` @ db48ea3. US$0 gastados.
 > **Fecha**: 2026-11-21
 > **Proyecto**: template · `tools/banco-video` (nuevo, 0.1.0) y `tools/trio` (0.1.0 → 0.2.0)
@@ -45,7 +46,7 @@ Los de la spec, en «Criterios de finalización», recorridos por tramos (ver Bl
 - [x] La regla RF-32 a RF-35 en código, probada y sellada: `sha256:54a7dc8292a6eb70705b5bd08f027616b3adb6ddcb5347036090b91daf32e043`.
 - [x] Las 10 escenas sintéticas con su declaración RF-2 y las 3 verticales (e01, e02 y e05).
 - [x] El banco probado contra simulados en tres procesos A2A, con las siembras cazadas.
-- [ ] El gate 1 firmado por el laboratorio.
+- [x] El gate 1 firmado por el laboratorio (2026-11-26; firma en `tareas.md`, TAR-7).
 
 ### Comportamiento Esperado
 
