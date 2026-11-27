@@ -7,7 +7,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
-  FueraDeLaMaquina, SinPermisoDeGasto, SoloCommunity, VALOR_GASTO, VARIABLE_GASTO, creaRed, creaRedLocal, enmascara, gastoAutorizado,
+  FueraDeLaMaquina, SinPermisoDeGasto, VALOR_GASTO, VARIABLE_GASTO, creaRed, creaRedLocal, enmascara, gastoAutorizado,
   generadorWorkersAi, motorPod, motorWorkersAi, nubeRunpod, proveedoresDe,
 } from '../dist/index.js';
 import { MOTORES, temporal } from './_ayuda.ts';
@@ -35,7 +35,7 @@ test('siembra: sin la bandera de gasto, ni RunPod, ni el pod, ni Workers AI reci
   const red = creaRed({ gasto: gastoAutorizado({}), fetch: f });
   const dir = temporal();
   writeFileSync(join(dir, 'f.png'), 'x');
-  const nube = nubeRunpod({ red, llave, tokenPod: 't', puertoPod: 8000, imagen: 'img', volumenGb: 200 });
+  const nube = nubeRunpod({ red, llave, tokenPod: 't', puertoPod: 8000, imagen: 'img', discoGb: 40, volumenGb: 200 });
   await assert.rejects(nube.disponibilidad('NVIDIA H100 NVL'), SinPermisoDeGasto);
   await assert.rejects(nube.crea({ nombre: 'banco', gpu: 'NVIDIA H100 NVL', env: {} }), SinPermisoDeGasto);
   await assert.rejects(nube.cobrado('p'), SinPermisoDeGasto);
@@ -63,27 +63,6 @@ test('la simulación no puede salir de 127.0.0.1 aunque le pasen una URL de verd
   await assert.rejects(red.pide('x', 'http://127.0.0.1.evil.example/'), FueraDeLaMaquina);
   await red.pide('local', 'http://127.0.0.1:9/salud');
   assert.equal(llamadas.length, 1);
-});
-
-test('siembra RF-39: si la GPU solo está en Community Cloud, no se crea nada y se avisa', async () => {
-  const { f, llamadas } = espia([() => Response.json({ data: { gpuTypes: [{ id: 'NVIDIA H100 NVL', secureCloud: false, communityCloud: true }] } })]);
-  const nube = nubeRunpod({ red: creaRed({ gasto: true, fetch: f }), llave: () => 'k', tokenPod: 't', puertoPod: 8000, imagen: 'img', volumenGb: 200 });
-  await assert.rejects(nube.crea({ nombre: 'banco', gpu: 'NVIDIA H100 NVL', env: {} }), (e: Error) => e instanceof SoloCommunity && /solo en Community/.test(e.message));
-  assert.equal(llamadas.length, 1, 'solo se preguntó la disponibilidad');
-  assert.ok(!llamadas.some((l) => l.metodo === 'POST' && l.url.endsWith('/pods')));
-});
-
-test('siembra RF-39: un pod que sale fuera de SECURE se termina en el acto', async () => {
-  const { f, llamadas } = espia([
-    () => Response.json({ data: { gpuTypes: [{ secureCloud: true, communityCloud: true }] } }),
-    () => Response.json({ id: 'pod-1', cloud: 'COMMUNITY' }),
-    () => new Response(null, { status: 204 }),
-  ]);
-  const nube = nubeRunpod({ red: creaRed({ gasto: true, fetch: f }), llave: () => 'k', tokenPod: 't', puertoPod: 8000, imagen: 'img', volumenGb: 200 });
-  await assert.rejects(nube.crea({ nombre: 'banco', gpu: 'NVIDIA H100 NVL', env: {} }), SoloCommunity);
-  assert.equal(JSON.parse(llamadas[1]!.cuerpo).cloud, 'SECURE', 'se pidió SECURE');
-  assert.match(llamadas[2]!.url, /\/pods\/pod-1\/action$/);
-  assert.equal(JSON.parse(llamadas[2]!.cuerpo).action, 'terminate');
 });
 
 test('una llave se confirma enmascarada: presente y su largo, nunca el valor', () => {

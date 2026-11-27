@@ -1,0 +1,301 @@
+{
+  "_comentario": "El plan del pod de la spec 018 (TAR-11): lo lee el servidor del pod (pod/servidor.py) y el conductor (src/proveedores/arranque.ts). PROPUESTA del tramo C, sin ejecutar todavía: la imagen, las versiones y los pasos los comprueba el simulacro antes del primer clip. Fuentes, leídas el 2026-11-27: hub.docker.com (digest de la imagen), la API de Hugging Face (las SHA-256 de cada archivo en su revisión), los README de Wan2.2 y LTX-2 en sus commits fijados, PyPI y las releases de flash-attention.",
+  "version": "1",
+  "runpod": {
+    "imagen": "runpod/pytorch@sha256:0a360022e8de4375af99430f84e8b38951acc397252163a37ceac7204d01be35",
+    "imagen_tag": "1.0.2-cu1281-torch280-ubuntu2404",
+    "imagen_motivo": "Ubuntu 24.04 con Python 3.12 (LTX-2 pide 3.10 o más; la rueda de flash-attn es cp312). Cada motor trae su propio torch en su entorno: de la imagen solo se usa el Python, git y el driver.",
+    "puerto": 8000,
+    "disco_gb": 40,
+    "volumen_gb": 260,
+    "ruta_volumen": "/workspace",
+    "cuda_minima": "13.2",
+    "cuda_motivo": "LTX-2 v1.6.2 fija torch 2.13 con CUDA 13.2 (extra natten): el driver del host tiene que admitir 13.2. Wan usa torch 2.8 con CUDA 12.8, que ese driver también admite.",
+    "ram_minima_gb": 128,
+    "ram_motivo": "Wan carga cada experto de 14B en fp32 a la RAM antes de pasarlo a bf16 (unos 56 GB por experto, más el T5 de 11 GB) y con offload_model los mueve entre CPU y GPU en cada clip."
+  },
+  "plazos": {
+    "carga_s": 1800,
+    "genera_s": 2700
+  },
+  "inventario": [
+    "{raiz}/entornos/herramientas/bin/uv",
+    "pip",
+    "freeze",
+    "--python",
+    "{python}"
+  ],
+  "preparacion": [
+    {
+      "id": "herramientas-venv",
+      "tipo": "orden",
+      "argv": [
+        "python3",
+        "-m",
+        "venv",
+        "{raiz}/entornos/herramientas"
+      ],
+      "hecho": "{raiz}/entornos/herramientas/.hecho-venv",
+      "plazo_s": 600
+    },
+    {
+      "id": "herramientas",
+      "tipo": "orden",
+      "argv": [
+        "{raiz}/entornos/herramientas/bin/pip",
+        "install",
+        "huggingface_hub==2.4.0",
+        "uv==0.13.7"
+      ],
+      "hecho": "{raiz}/entornos/herramientas/.hecho",
+      "plazo_s": 900
+    },
+    {
+      "id": "codigo-wan",
+      "tipo": "git",
+      "url": "https://github.com/Wan-Video/Wan2.2.git",
+      "commit": "1ea34ff48f87168174e12956e200b1d908b1c5ff",
+      "dir": "{raiz}/codigo/Wan2.2"
+    },
+    {
+      "id": "codigo-ltx",
+      "tipo": "git",
+      "url": "https://github.com/Lightricks/LTX-2.git",
+      "commit": "f0f2f8607189c78a72420b2b63cb1975b5eca179",
+      "dir": "{raiz}/codigo/LTX-2"
+    },
+    {
+      "id": "wan-venv",
+      "tipo": "orden",
+      "argv": [
+        "{raiz}/entornos/herramientas/bin/uv",
+        "venv",
+        "{raiz}/entornos/wan",
+        "--python",
+        "3.12"
+      ],
+      "hecho": "{raiz}/entornos/wan/.hecho-venv",
+      "plazo_s": 600
+    },
+    {
+      "id": "wan-torch",
+      "tipo": "orden",
+      "argv": [
+        "{raiz}/entornos/herramientas/bin/uv",
+        "pip",
+        "install",
+        "--python",
+        "{raiz}/entornos/wan/bin/python",
+        "--index-url",
+        "https://download.pytorch.org/whl/cu128",
+        "torch==2.8.0",
+        "torchvision==0.23.0",
+        "torchaudio==2.8.0"
+      ],
+      "hecho": "{raiz}/entornos/wan/.hecho-torch",
+      "plazo_s": 1800
+    },
+    {
+      "id": "wan-rueda-flash-attn",
+      "tipo": "archivo",
+      "url": "https://github.com/Dao-AILab/flash-attention/releases/download/v2.8.3.post2/flash_attn-2.8.3.post2%2Bcu12torch2.8cxx11abiTRUE-cp312-cp312-linux_x86_64.whl",
+      "sha256": "sha256:61ab39b7038d6a05cb97664f3481a92ced300d11aa14529ae3b675300a99f5e6",
+      "destino": "{raiz}/.cache/ruedas/flash_attn-2.8.3.post2+cu12torch2.8cxx11abiTRUE-cp312-cp312-linux_x86_64.whl"
+    },
+    {
+      "id": "wan-flash-attn",
+      "tipo": "orden",
+      "argv": [
+        "{raiz}/entornos/herramientas/bin/uv",
+        "pip",
+        "install",
+        "--python",
+        "{raiz}/entornos/wan/bin/python",
+        "{raiz}/.cache/ruedas/flash_attn-2.8.3.post2+cu12torch2.8cxx11abiTRUE-cp312-cp312-linux_x86_64.whl"
+      ],
+      "hecho": "{raiz}/entornos/wan/.hecho-flash-attn",
+      "plazo_s": 900
+    },
+    {
+      "id": "wan-requisitos",
+      "tipo": "orden",
+      "argv": [
+        "{raiz}/entornos/herramientas/bin/uv",
+        "pip",
+        "install",
+        "--python",
+        "{raiz}/entornos/wan/bin/python",
+        "opencv-python>=4.9.0.80",
+        "diffusers>=0.31.0",
+        "transformers>=4.49.0,<=4.51.3",
+        "tokenizers>=0.20.3",
+        "accelerate>=1.1.1",
+        "tqdm",
+        "imageio[ffmpeg]",
+        "easydict",
+        "ftfy",
+        "dashscope",
+        "imageio-ffmpeg",
+        "numpy>=1.23.5,<2"
+      ],
+      "hecho": "{raiz}/entornos/wan/.hecho-requisitos",
+      "plazo_s": 1800,
+      "fuente": "requirements.txt de Wan2.2 en 1ea34ff, sin flash_attn (va por la rueda fijada)"
+    },
+    {
+      "id": "wan-comprueba",
+      "tipo": "orden",
+      "argv": [
+        "{raiz}/entornos/wan/bin/python",
+        "-I",
+        "-B",
+        "{banco}/motores/wan.py",
+        "--comprueba",
+        "{raiz}/codigo/Wan2.2"
+      ],
+      "plazo_s": 600
+    },
+    {
+      "id": "ltx-entorno",
+      "tipo": "orden",
+      "argv": [
+        "{raiz}/entornos/herramientas/bin/uv",
+        "sync",
+        "--extra",
+        "natten",
+        "--python",
+        "3.12"
+      ],
+      "cwd": "{raiz}/codigo/LTX-2",
+      "hecho": "{raiz}/codigo/LTX-2/.hecho-entorno",
+      "plazo_s": 2400,
+      "fuente": "README de LTX-2 en v1.6.2: uv sync --extra natten"
+    },
+    {
+      "id": "ltx-comprueba",
+      "tipo": "orden",
+      "argv": [
+        "{raiz}/codigo/LTX-2/.venv/bin/python",
+        "-I",
+        "-B",
+        "{banco}/motores/ltx.py",
+        "--comprueba"
+      ],
+      "plazo_s": 600
+    },
+    {
+      "id": "pesos-wan",
+      "tipo": "pesos",
+      "motor": "wan-2.2",
+      "plazo_s": 5400
+    },
+    {
+      "id": "pesos-ltx",
+      "tipo": "pesos",
+      "motor": "ltx-2.5",
+      "plazo_s": 5400
+    }
+  ],
+  "motores": {
+    "wan-2.2": {
+      "trabajador": {
+        "python": "{raiz}/entornos/wan/bin/python",
+        "programa": "motores/wan.py",
+        "args": {
+          "repo": "{raiz}/codigo/Wan2.2",
+          "pesos": "{pesos}"
+        }
+      },
+      "pesos": {
+        "repo": "Wan-AI/Wan2.2-I2V-A14B",
+        "revision": "206a9ee1b7bfaaf8f7e4d81335650533490646a3",
+        "token": false,
+        "descarga": [
+          "{raiz}/entornos/herramientas/bin/hf",
+          "download",
+          "Wan-AI/Wan2.2-I2V-A14B",
+          "--revision",
+          "206a9ee1b7bfaaf8f7e4d81335650533490646a3",
+          "--local-dir",
+          "{pesos}"
+        ],
+        "archivos": {
+          ".gitattributes": "gitblob:4b227fbecf653a7faf8b46492810c4a2174c7431",
+          "README.md": "gitblob:62f8978c454f27c64fcd2d0ed61ba31ef030b9e8",
+          "Wan2.1_VAE.pth": "sha256:38071ab59bd94681c686fa51d75a1968f64e470262043be31f7a094e442fd981",
+          "assets/comp_effic.png": "sha256:75ee012dcfb08365bec67a3ec7afc126fc2817f79b9f80e38711792d4770e32b",
+          "assets/logo.png": "gitblob:0c55854cbd9692975f217714ffd83fd4b37f5dca",
+          "assets/moe_2.png": "sha256:4ea471ccb64349bd08bc9a78f336ae000e9ca3b40da9a652b8028b214a8c6093",
+          "assets/moe_arch.png": "gitblob:7822af1e65215ee2a9449c9b7616afd713f67a01",
+          "assets/performance.png": "sha256:97ef99c13c8ae717a8a11c8d8ec927b69077c647cc6689755d08fc38e7fbb830",
+          "assets/vae.png": "sha256:4aaea5e187f1c5908e15ade5bef24c9fb59882986bc3d2ad75f7fe820f3d772f",
+          "configuration.json": "gitblob:dc867bf9a56dc745fb98b8cdfee9e69a3ec53926",
+          "examples/i2v_input.JPG": "sha256:077e3d965090c9028c69c00931675f42e1acc815c6eb450ab291b3b72d211a8e",
+          "google/umt5-xxl/special_tokens_map.json": "gitblob:14855e7052ffbb595057dfd791d293c1c940db2c",
+          "google/umt5-xxl/spiece.model": "sha256:e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458",
+          "google/umt5-xxl/tokenizer.json": "sha256:6e197b4d3dbd71da14b4eb255f4fa91c9c1f2068b20a2de2472967ca3d22602b",
+          "google/umt5-xxl/tokenizer_config.json": "gitblob:4e1cc1cd85599ce0b47fd0a746af188fe4043ff2",
+          "high_noise_model/config.json": "gitblob:17f02f93c97190f0699126f597268a5337aa6f66",
+          "high_noise_model/diffusion_pytorch_model-00001-of-00006.safetensors": "sha256:aeea563f9d38ec434b6761c497027ed2843220ee3efaf8c92c815255ade955e3",
+          "high_noise_model/diffusion_pytorch_model-00002-of-00006.safetensors": "sha256:fe3b3fcab2b50ff967d971eafbf45e24269c66adacc0881fd6e7f72cd24051e8",
+          "high_noise_model/diffusion_pytorch_model-00003-of-00006.safetensors": "sha256:c5d7ddaae0ef24ab452d852a7a53dde7bdad598cd8542e6824e65b0666f39e7f",
+          "high_noise_model/diffusion_pytorch_model-00004-of-00006.safetensors": "sha256:4e954c73022c0c8cfc09ebe1ad9aa069571af0c8954c0ed3a6b77c5c3d6b542d",
+          "high_noise_model/diffusion_pytorch_model-00005-of-00006.safetensors": "sha256:7c7328fa67ab849427db27145740a3b6531f915ae05f08c0b77c356fd1120be3",
+          "high_noise_model/diffusion_pytorch_model-00006-of-00006.safetensors": "sha256:a95d645bfdac3bf13f96d52299fac1a416c7a3bc8741a3ea58e5b7fd0eb3505f",
+          "high_noise_model/diffusion_pytorch_model.safetensors.index.json": "gitblob:28ab926858c7e124b59b953754ba11284c7b3586",
+          "low_noise_model/config.json": "gitblob:17f02f93c97190f0699126f597268a5337aa6f66",
+          "low_noise_model/diffusion_pytorch_model-00001-of-00006.safetensors": "sha256:1127e3dea8c08cd746e36d1a7047a3197449adf13d90725ae0a276aeccaf8521",
+          "low_noise_model/diffusion_pytorch_model-00002-of-00006.safetensors": "sha256:8250fff242339c31ccb55236e3e1cc25566a2c1d777d1833f3231391fd7d0006",
+          "low_noise_model/diffusion_pytorch_model-00003-of-00006.safetensors": "sha256:d0f75d2f41fdab239dbc0624c13ca1c56d79196f2aa0ac57f5f5c68cb53220ea",
+          "low_noise_model/diffusion_pytorch_model-00004-of-00006.safetensors": "sha256:aa6119d3ebf5bae827a1fe19dc8e7cba9dbc5f798635a49f80cc0629ed8a74bf",
+          "low_noise_model/diffusion_pytorch_model-00005-of-00006.safetensors": "sha256:686cedb30b1696e1ba7034c9287cf1e96471aa997815bb6c183dff9fc7994663",
+          "low_noise_model/diffusion_pytorch_model-00006-of-00006.safetensors": "sha256:8b024bda8fb709ba69ec91f1efa5edc19e173d40dcb5b0936050c985167a1be9",
+          "low_noise_model/diffusion_pytorch_model.safetensors.index.json": "gitblob:28ab926858c7e124b59b953754ba11284c7b3586",
+          "models_t5_umt5-xxl-enc-bf16.pth": "sha256:7cace0da2b446bbbbc57d031ab6cf163a3d59b366da94e5afe36745b746fd81d",
+          "nohup.out": "gitblob:fad051031e3a1a87b61d80a82e08e4dd92a129ff"
+        }
+      }
+    },
+    "ltx-2.5": {
+      "trabajador": {
+        "python": "{raiz}/codigo/LTX-2/.venv/bin/python",
+        "programa": "motores/ltx.py",
+        "bloqueo": "{raiz}/codigo/LTX-2/uv.lock",
+        "args": {
+          "transformador": "{pesos}/diffusion_models/ltx-2.5-22b-distilled-transformer-bf16.safetensors",
+          "texto": "{pesos}/text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors",
+          "vae_video": "{pesos}/vae/ltx-2.5-video-vae-bf16.safetensors",
+          "vae_audio": "{pesos}/vae/ltx-2.5-audio-vae-bf16.safetensors",
+          "escalador": "{pesos}/latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+          "fps": 24
+        }
+      },
+      "pesos": {
+        "repo": "Lightricks/LTX-2.5",
+        "revision": "49b093a39c19169a8a81721dcc541e07e945232f",
+        "token": true,
+        "descarga": [
+          "{raiz}/entornos/herramientas/bin/hf",
+          "download",
+          "Lightricks/LTX-2.5",
+          "diffusion_models/ltx-2.5-22b-distilled-transformer-bf16.safetensors",
+          "text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors",
+          "vae/ltx-2.5-video-vae-bf16.safetensors",
+          "vae/ltx-2.5-audio-vae-bf16.safetensors",
+          "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+          "--revision",
+          "49b093a39c19169a8a81721dcc541e07e945232f",
+          "--local-dir",
+          "{pesos}"
+        ],
+        "archivos": {
+          "diffusion_models/ltx-2.5-22b-distilled-transformer-bf16.safetensors": "sha256:31eb3cad89b9e54e99dd3baf286f70825ac4f6c660a70d9184d895be76d7bff4",
+          "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors": "sha256:eb5a71fe4068ee87ccdb1c3aa635e547ca76bd2d30ae20ae889f2c325c0677e8",
+          "text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors": "sha256:ef7243612fdae7a75cb4d5cee9433e81380675fb6c213bd98ae74a9cd16561d1",
+          "vae/ltx-2.5-audio-vae-bf16.safetensors": "sha256:c52733d37f6a7fb7949c3dc0fb468c6cb2169e4d836983a73babb9f0d54837a5",
+          "vae/ltx-2.5-video-vae-bf16.safetensors": "sha256:847e14ca7f3355debca0cea4eaa24ac0fbcdf0061da054ac89ca638a869ddba3"
+        }
+      }
+    }
+  }
+}

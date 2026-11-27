@@ -120,7 +120,8 @@ function sirveTrabajo(p: Pod, res: ServerResponse, id: string, clip: boolean): v
 function salud(p: Pod, res: ServerResponse): void {
   const rl = join(p.o.dir, 'latido.json');
   const latido = existsSync(rl) ? (JSON.parse(readFileSync(rl, 'utf8')) as { cuando?: string }).cuando ?? null : null;
-  json(res, 200, { latido, ...(JSON.parse(readFileSync(join(p.o.dir, 'actividad.json'), 'utf8')) as object) });
+  // La preparación del simulado es instantánea: está «listo» desde que levanta, con sus pesos de mentira.
+  json(res, 200, { latido, fase: 'listo', motivo: null, codigo: null, ...(JSON.parse(readFileSync(join(p.o.dir, 'actividad.json'), 'utf8')) as object) });
 }
 
 /** El pod: mismo protocolo que `motorPod`. Escribe `actividad.json` como el servidor real, para el vigilante. */

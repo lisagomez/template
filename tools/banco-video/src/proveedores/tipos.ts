@@ -71,15 +71,26 @@ export interface GeneradorImagen {
   genera(p: PeticionImagen, destino: string): Promise<RespuestaImagen>;
 }
 
-/** Un archivo que vive en la nube de la prueba (pesos o clips), con su huella de origen. */
-export interface ArchivoRemoto { readonly ruta: string; readonly sha256: string; readonly clase: 'pesos' | 'clip' }
+/**
+ * Un archivo que vive en la nube de la prueba (pesos o clips), con su huella de origen. Un clip la
+ * trae siempre; un archivo de pesos, `null` si el pod no llegó a medirlo (la limpieza lo borra igual).
+ */
+export interface ArchivoRemoto { readonly ruta: string; readonly sha256: string | null; readonly clase: 'pesos' | 'clip' }
 
-export type EstadoPod = 'creando' | 'encendido' | 'apagado' | 'borrado';
+export type EstadoPod = 'creando' | 'encendido' | 'apagado' | 'error' | 'borrado';
+
+/** Lo que dice el catálogo de una GPU en Secure Cloud. `existencias`: NONE, LOW, MEDIUM o HIGH; `null` si no lo dijo. */
+export interface Disponibilidad {
+  readonly secure: boolean;
+  readonly community: boolean;
+  readonly existencias: string | null;
+  readonly tarifaUsdHora: number | null;
+}
 
 /** El ciclo de la GPU, FUERA del trío (punto 3 del plan): encender, armar el vigilante, apagar y borrar. */
 export interface NubeGpu {
   /** RF-39: si la GPU solo está en Community Cloud, esto lo dice y no se crea nada. */
-  disponibilidad(gpu: string): Promise<{ secure: boolean; community: boolean }>;
+  disponibilidad(gpu: string): Promise<Disponibilidad>;
   crea(o: { nombre: string; gpu: string; env: Readonly<Record<string, string>> }): Promise<{ id: string; nube: string; gpu: string; tarifaUsdHora: number | null }>;
   estado(id: string): Promise<EstadoPod>;
   apaga(id: string): Promise<void>;

@@ -1,25 +1,40 @@
 /**
- * RunPod, la nube de la GPU. API REST v2 (https://api.runpod.io/v2), leída en su documentación el
- * 2026-11-21: `POST /v2/pods` con `cloud: "SECURE"`, acciones en `POST /v2/pods/{id}/action`,
- * facturación por pod en `GET /v2/billing/pods`. Ver el plan de la spec 018.
+ * RunPod, la nube de la GPU. API REST v2 (https://api.runpod.io/v2), verificada campo por campo el
+ * 2026-11-27 contra su especificación publicada (`GET /v2/openapi.json`, «Runpod REST API 2.0.0») y
+ * con lecturas que no cobran el 2026-11-26 (TAR-12):
  *
- * ESTADO: NO EJECUTADO contra la API real. Los nombres marcados «sin verificar» salen de la
- * documentación pero no se han visto en una respuesta: se comprueban en el tramo C, con la firma del
- * gate 1, antes del primer clip. Un campo que no existe hace que la API rechace la petición (su
- * esquema no admite campos desconocidos): falla sin gastar.
+ *  - disponibilidad: `GET /v2/catalog/gpus?include=AVAILABILITY&product=POD&cloud=SECURE`, que da
+ *    `secure`, `community` y `availability` (NONE, LOW, MEDIUM, HIGH). Sustituye a la consulta GraphQL
+ *    `gpuTypes`, que la llave del laboratorio no tiene (401, a propósito);
+ *  - `POST /v2/pods` (201, `Pod`): `name`, `cloud`, `gpu {id, count, minCudaVersion, minRamPerGpu}`,
+ *    `image`, `env`, `ports`, `disk` (el disco del contenedor, que se borra al reiniciar),
+ *    `mounts.persistent {size, path}` (el volumen, que sobrevive a un apagado) y `entrypoint`/`cmd`.
+ *    No existe `volumeInGb`. La tarifa vuelve en `cost` (USD por hora);
+ *  - estados: PROVISIONING, STARTING, RUNNING, EXITED, ERROR, TERMINATED;
+ *  - acciones `POST /v2/pods/{id}/action` con `start`, `stop`, `restart` o `terminate`;
+ *  - listas paginadas: `{ pods: [...] }` y `{ networkVolumes: [...] }`;
+ *  - facturación por pod: `GET /v2/billing/pods?podId=…&bucketSize=hour` → `records[].totalAmount`.
+ *
+ * ESTADO: el esquema está verificado; un pod creado, todavía no (el simulacro del tramo C lo hace).
+ * El esquema no admite campos desconocidos: un campo de más hace que la API rechace la petición, sin
+ * gastar.
  *
  * Lo que no se negocia, ya en código: solo Secure Cloud (RF-39), y si el pod creado no dice SECURE se
- * termina en el acto y se avisa. Los archivos del pod (pesos y clips) se listan y se borran por el
- * servidor del banco dentro del pod, con su token de un solo uso: la llave de RunPod no viaja allá.
+ * termina en el acto y se avisa. Sin existencias en Secure, no se crea nada (no se encola: `queue` no
+ * se manda). Los archivos del pod (pesos y clips) se listan y se borran por el servidor del banco
+ * dentro del pod, con su token de un solo uso: la llave de RunPod no viaja allá.
  */
 import type { Red } from './red.js';
-import type { ArchivoRemoto, EstadoPod, NubeGpu } from './tipos.js';
+import type { ArchivoRemoto, Disponibilidad, EstadoPod, NubeGpu } from './tipos.js';
 
 const BASE = 'https://api.runpod.io/v2';
-const GRAPHQL = 'https://api.runpod.io/graphql';
 
 export class SoloCommunity extends Error {
   override readonly name = 'SoloCommunity';
+}
+
+export class SinExistencias extends Error {
+  override readonly name = 'SinExistencias';
 }
 
 export interface OpcionesRunpod {
@@ -28,19 +43,31 @@ export interface OpcionesRunpod {
   /** Token del servidor del banco dentro del pod (se genera por corrida y viaja en el env del pod). */
   readonly tokenPod: string;
   readonly puertoPod: number;
+  /** La imagen, por digest (C1). */
   readonly imagen: string;
+  /** El disco del contenedor, en GB: temporal, se borra al reiniciar. */
+  readonly discoGb: number;
+  /** El volumen persistente, en GB: pesos, entornos y clips. Sobrevive a un apagado; no a terminar. */
   readonly volumenGb: number;
-  /** Solo para pruebas: otra base para la API y el GraphQL. */
+  readonly rutaVolumen?: string;
+  /** La versión de CUDA mínima del driver del host (`major.minor`). */
+  readonly cudaMinima?: string;
+  /** La RAM mínima del host por GPU, en GB (filtro de ubicación, no una reserva). */
+  readonly ramMinimaGb?: number;
+  /** Cómo arranca el contenedor: el programa del banco (ver `arranque.ts`). */
+  readonly arranque?: { readonly entrypoint: readonly string[]; readonly cmd: readonly string[] };
+  /** Solo para pruebas: otra base para la API. */
   readonly base?: string;
-  readonly graphql?: string;
 }
 
 /** El proxy HTTP de RunPod (docs pods/configuration/expose-ports): público, por eso el servidor exige token. Máx. 100 s por petición. */
 export const urlDelPod = (id: string, puerto: number) => `https://${id}-${puerto}.proxy.runpod.net`;
 
-const ESTADOS: Readonly<Record<string, EstadoPod>> = { RUNNING: 'encendido', EXITED: 'apagado', TERMINATED: 'borrado', CREATED: 'creando' };
+const ESTADOS: Readonly<Record<string, EstadoPod>> = {
+  PROVISIONING: 'creando', STARTING: 'creando', RUNNING: 'encendido', EXITED: 'apagado', ERROR: 'error', TERMINATED: 'borrado',
+};
 
-/** La API REST v2. Sin bandera de gasto lanza antes de leer la llave. */
+/** La API REST v2. Sin bandera de gasto lanza antes de leer la llave. Un rechazo trae el motivo de la API (nunca la llave). */
 async function api(o: OpcionesRunpod, metodo: string, ruta: string, cuerpo?: unknown): Promise<unknown> {
   o.red.exige('RunPod');
   const r = await o.red.pide('RunPod', `${o.base ?? BASE}${ruta}`, {
@@ -48,7 +75,10 @@ async function api(o: OpcionesRunpod, metodo: string, ruta: string, cuerpo?: unk
     headers: { authorization: `Bearer ${o.llave()}`, 'content-type': 'application/json' },
     ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
   });
-  if (!r.ok) throw new Error(`RunPod ${metodo} ${ruta} respondió ${r.status}`);
+  if (!r.ok) {
+    const detalle = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+    throw new Error(`RunPod ${metodo} ${ruta.split('?')[0]} respondió ${r.status}${detalle ? `: ${detalle}` : ''}`);
+  }
   return r.status === 204 ? null : r.json();
 }
 
@@ -57,39 +87,52 @@ const delPod = (o: OpcionesRunpod, id: string, ruta: string, init: RequestInit =
   ...init, headers: { authorization: `Bearer ${o.tokenPod}`, ...(init.headers ?? {}) },
 });
 
-/** GraphQL `gpuTypes { secureCloud communityCloud }` (documentado en sdks/graphql/manage-pods; sin verificar en respuesta). */
-async function disponibilidadDe(o: OpcionesRunpod, gpu: string): Promise<{ secure: boolean; community: boolean }> {
-  o.red.exige('RunPod');
-  const r = await o.red.pide('RunPod', o.graphql ?? GRAPHQL, {
-    method: 'POST', headers: { authorization: `Bearer ${o.llave()}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ query: 'query($id:String){ gpuTypes(input:{id:$id}){ id secureCloud communityCloud } }', variables: { id: gpu } }),
-  });
-  const d = (await r.json()) as { data?: { gpuTypes?: { secureCloud?: boolean; communityCloud?: boolean }[] } };
-  const t = d.data?.gpuTypes?.[0];
-  return { secure: t?.secureCloud === true, community: t?.communityCloud === true };
+interface GpuCatalogo { id?: string; secure?: boolean; community?: boolean; availability?: string; price?: { secure?: number } }
+
+/** El catálogo con existencias en Secure, filtrado como se va a crear el pod (CUDA y RAM del host). */
+async function disponibilidadDe(o: OpcionesRunpod, gpu: string): Promise<Disponibilidad> {
+  const q = new URLSearchParams({ include: 'AVAILABILITY', product: 'POD', cloud: 'SECURE' });
+  if (o.cudaMinima) q.set('minCudaVersion', o.cudaMinima);
+  if (o.ramMinimaGb) q.set('minRamPerGpu', String(o.ramMinimaGb));
+  const r = (await api(o, 'GET', `/catalog/gpus?${q.toString()}`)) as { gpus?: GpuCatalogo[] };
+  const g = r.gpus?.find((x) => x.id === gpu);
+  return {
+    secure: g?.secure === true, community: g?.community === true,
+    existencias: g?.availability ?? null, tarifaUsdHora: typeof g?.price?.secure === 'number' ? g.price.secure : null,
+  };
 }
 
-/** RF-39: solo Secure. Si la GPU no está ahí no se crea nada; si el pod sale en otra nube, se termina en el acto. */
+/** El cuerpo de `POST /v2/pods`: solo campos del esquema v2. */
+export function cuerpoPod(o: OpcionesRunpod, nombre: string, gpu: string, env: Readonly<Record<string, string>>): Record<string, unknown> {
+  return {
+    name: nombre, cloud: 'SECURE',
+    gpu: { id: gpu, count: 1, ...(o.cudaMinima ? { minCudaVersion: o.cudaMinima } : {}), ...(o.ramMinimaGb ? { minRamPerGpu: o.ramMinimaGb } : {}) },
+    image: o.imagen, env, ports: [`${o.puertoPod}/http`], disk: o.discoGb,
+    mounts: { persistent: { size: o.volumenGb, path: o.rutaVolumen ?? '/workspace' } },
+    ...(o.arranque ? { entrypoint: [...o.arranque.entrypoint], cmd: [...o.arranque.cmd] } : {}),
+  };
+}
+
+/** RF-39: solo Secure. Si la GPU no está ahí (o no tiene existencias) no se crea nada; si el pod sale en otra nube, se termina en el acto. */
 async function creaPod(o: OpcionesRunpod, { nombre, gpu, env }: { nombre: string; gpu: string; env: Readonly<Record<string, string>> }) {
   const disp = await disponibilidadDe(o, gpu);
   if (!disp.secure) throw new SoloCommunity(`RF-39: ${gpu} no está en Secure Cloud${disp.community ? ' (solo en Community)' : ''}: no se usa`);
-  // `name`, `cloud`, `gpu {id,count}` y `env` están en la documentación de POST /v2/pods; `image`, `volumeInGb` y `ports`, sin verificar.
-  const r = (await api(o, 'POST', '/pods', { name: nombre, cloud: 'SECURE', gpu: { id: gpu, count: 1 }, env, image: o.imagen, volumeInGb: o.volumenGb, ports: [`${o.puertoPod}/http`] })) as { id?: string; cloud?: string; costPerHr?: number };
+  if (disp.existencias === 'NONE') throw new SinExistencias(`${gpu} no tiene existencias en Secure Cloud ahora (catálogo: NONE): no se crea nada`);
+  const r = (await api(o, 'POST', '/pods', cuerpoPod(o, nombre, gpu, env))) as { id?: string; cloud?: string; cost?: number };
   if (!r.id) throw new Error('RunPod no devolvió el id del pod');
   if (r.cloud !== 'SECURE') {
     await api(o, 'POST', `/pods/${r.id}/action`, { action: 'terminate' });
     throw new SoloCommunity(`RF-39: el pod salió en ${r.cloud ?? 'una nube sin declarar'}, no en SECURE: se terminó`);
   }
-  return { id: r.id, nube: r.cloud, gpu, tarifaUsdHora: typeof r.costPerHr === 'number' ? r.costPerHr : null };
+  return { id: r.id, nube: r.cloud, gpu, tarifaUsdHora: typeof r.cost === 'number' ? r.cost : null };
 }
 
 /** RF-24: lo que queda de la prueba en la nube, por el prefijo de su nombre. */
 async function inventarioDe(o: OpcionesRunpod, prefijo: string): Promise<{ pods: number; volumenes: number }> {
-  const lista = <T>(x: T[] | Record<string, T[] | undefined>): T[] => (Array.isArray(x) ? x : Object.values(x).find(Array.isArray) ?? []);
-  const nuestros = (xs: { name?: string }[]) => xs.filter((x) => x.name?.startsWith(prefijo)).length;
-  const pods = (await api(o, 'GET', '/pods')) as { name?: string }[] | Record<string, { name?: string }[] | undefined>;
-  const vols = (await api(o, 'GET', '/network-volumes')) as { name?: string }[] | Record<string, { name?: string }[] | undefined>;
-  return { pods: nuestros(lista(pods)), volumenes: nuestros(lista(vols)) };
+  const nuestros = (xs: { name?: string; status?: string }[] | undefined) => (xs ?? []).filter((x) => x.name?.startsWith(prefijo) && x.status !== 'TERMINATED').length;
+  const pods = (await api(o, 'GET', '/pods')) as { pods?: { name?: string; status?: string }[] };
+  const vols = (await api(o, 'GET', '/network-volumes')) as { networkVolumes?: { name?: string }[] };
+  return { pods: nuestros(pods.pods), volumenes: nuestros(vols.networkVolumes) };
 }
 
 export function nubeRunpod(o: OpcionesRunpod): NubeGpu {
@@ -97,8 +140,8 @@ export function nubeRunpod(o: OpcionesRunpod): NubeGpu {
     disponibilidad: (gpu) => disponibilidadDe(o, gpu),
     crea: (x) => creaPod(o, x),
     async estado(id) {
-      const r = (await api(o, 'GET', `/pods/${id}`)) as { desiredStatus?: string; status?: string };
-      return ESTADOS[r.desiredStatus ?? r.status ?? ''] ?? 'creando';
+      const r = (await api(o, 'GET', `/pods/${id}`)) as { status?: string };
+      return ESTADOS[r.status ?? ''] ?? 'creando';
     },
     async apaga(id) { await api(o, 'POST', `/pods/${id}/action`, { action: 'stop' }); },
     async borra(id) { await api(o, 'POST', `/pods/${id}/action`, { action: 'terminate' }); },

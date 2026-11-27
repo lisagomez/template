@@ -49,7 +49,10 @@ ver un clip.
 ## Requerimientos de infraestructura
 
 - **Runtime**: Node `>=22.18` (la máquina usa 26.13.1), con el `tools/trio` construido (lo hace `npm run build`).
-  Python 3 para el vigilante del pod.
+  Python 3 (solo biblioteca estándar) para el vigilante y el servidor del pod (`pod/`), que aquí corren en las pruebas.
+- **El pod** (`config/pod.json`): la imagen `runpod/pytorch` fijada por digest, 40 GB de disco y 260 GB de volumen en
+  `/workspace` (unos 184 GiB de pesos más los dos entornos), un host con driver para CUDA 13.2 o más (LTX-2 fija torch
+  2.13 con CUDA 13.2) y 128 GB de RAM o más (Wan carga cada experto en fp32 antes de pasarlo a bf16).
 - **Dependencias del sistema**: `zod` 4.6.1; `ffmpeg` y `ffprobe` (libx264 y aac en los simulados); para los tres
   procesos, `@a2a-js/sdk` 1.3.0 y `@electric-sql/pglite` 0.5.8, que trae la raíz del repo.
 - **CPU, GPU y memoria**: aquí, ninguna GPU; `en-seco` tarda unos 40 s en esta máquina. La corrida real usa una H100 NVL
@@ -72,9 +75,12 @@ Spec: `.claude/specs/018-motores-de-video/` · plan y C3: `.claude/PRPs/PRP-019-
 
 > **Estado: construido y probado en seco, contra simulados (tramo A del goal `motores-de-video`, 2026-11-21).** Los
 > fotogramas de Cloudflare ya corrieron contra la API real (`sonda`, 2026-11-26: ruta, registro y costo comprobados).
-> RunPod y la referencia de video **no se han ejecutado contra sus API**: se verifican en el tramo C, antes del primer
-> clip. Falta el servidor del banco dentro del pod (tramo C); su protocolo está en `src/proveedores/pod.ts` y el pod
-> simulado lo habla entero.
+> El adaptador de RunPod está verificado contra el esquema publicado de su API v2 (2026-11-27) y en lecturas que no
+> cobran (2026-11-26), pero **todavía no ha creado un pod**; la referencia de video, tampoco ha corrido. El servidor
+> del pod (`pod/servidor.py`, TAR-11) habla el protocolo de `src/proveedores/pod.ts` y está probado contra el cliente
+> real con un motor simulado. Los trabajadores de Wan y LTX (`pod/motores/wan.py` y `ltx.py`) están escritos contra
+> el código de cada motor en su commit fijado y **no se han ejecutado**: lo hace el simulacro del tramo C, antes del
+> primer clip.
 
 ## Uso
 
@@ -101,7 +107,10 @@ En código: `corre()` lleva la corrida (lista vigente → GPU Secure → vigilan
 npm run prueba:tools -- banco-video
 ```
 
-55 pruebas: la regla con casos que pasan y que no, y su sello; rehacer fotogramas antes del gate 2; el candado de red; RF-39; el tope predictivo; la ceguera;
+81 pruebas: la regla con casos que pasan y que no, y su sello; rehacer fotogramas antes del gate 2; el candado de red; RF-39; el tope predictivo; la ceguera;
 la revelación; el hilo; el informe recalculable; la limpieza con su sincronización y el vigilante en Python con un
-`runpodctl` falso. Dos de punta a punta, en tres procesos A2A: la corrida completa con fallos sembrados, y lo que la
+`runpodctl` falso. El adaptador de RunPod contra las formas de la API v2; el servidor del pod contra el cliente real
+(huella de cada archivo de pesos, fotograma aprobado, segundos de GPU con un `nvidia-smi` falso, «no cabe», un motor
+que muere, lo que se puede borrar); el arranque del contenedor con el paquete real; y la espera del conductor hasta
+el pod listo. Dos de punta a punta, en tres procesos A2A: la corrida completa con fallos sembrados, y lo que la
 detiene (el tope, el orquestador muerto y los proveedores reales sin bandera).

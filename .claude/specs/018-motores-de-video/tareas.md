@@ -92,6 +92,31 @@
   - saca la SHA-256 de cada archivo de pesos (RF-10).
 
   Va sobre una imagen fijada por digest.
+  - **Avance del 2026-11-27, sin gastar** (sin marcar: los motores no han corrido en un pod).
+    - **Escrito y probado aquí**: `pod/servidor.py` (protocolo, fases, actividad, un clip a la vez), `pod/gpu.py`
+      (`nvidia-smi`: segundos de GPU = utilización × intervalo; memoria = la mayor muestra), `pod/prepara.py` (pasos
+      del plan, token de Hugging Face solo a la descarga de LTX) y el arranque del contenedor (`arranque.ts`: el código
+      viaja con su huella y el vigilante arranca antes que el servidor).
+      - Se probó contra el cliente real (`motorPod`) con un motor simulado y un `nvidia-smi` falso: 27 pruebas, con
+        contrapruebas que tumban cada una. La suite del banco da 81 de 81.
+    - **El plan del pod** (`config/pod.json`): la imagen `runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404` por digest
+      (`sha256:0a36…be35`), 40 GB de disco y 260 GB de volumen.
+      - Cada archivo de pesos va con la huella que publica Hugging Face en su revisión: SHA-256 de LFS, o el blob de
+        git en los 12 archivos pequeños de Wan (configuraciones e índices). Uno que no coincide deja el pod en `error`.
+      - Una prueba exige que revisiones, commits y fps sean los de `motores.json`.
+    - **Escrito y no ejecutado**: `pod/motores/wan.py` y `ltx.py`, contra el código en su commit fijado. Lo que cambió
+      al leerlo:
+      - en `1ea34ff`, `import wan` arrastra los módulos de animación y de voz, que piden `decord` (sin ruedas para
+        Python 3.12): ni `generate.py` arranca así. Se importan solo los módulos de imagen a video, sin tocarlos;
+      - LTX-2 v1.6.2 fija **torch 2.13 con CUDA 13.2**: el host necesita un driver para 13.2;
+      - Wan carga cada experto en fp32 en la RAM antes de pasarlo a bf16: se pide un host con **128 GB** o más;
+      - `flash_attn` va por la rueda fijada 2.8.3.post2 (cu12, torch 2.8, cp312) con su SHA-256, no se compila;
+      - LTX pide `--image RUTA 0 FUERZA`: va con fuerza 1.0, que el plan no fija;
+      - D-1 se aplica con la propia comprobación del pipeline (`assert_resolution`): si rechaza 720, va a 704 y el
+        rechazo queda en los parámetros del clip.
+    - **Sigue abierto**: las dependencias de Wan van por rango y las de LTX sin `uv.lock` (el repositorio no lo trae);
+      el pod registra lo que instaló (`uv pip freeze` y la huella del lock) en `preparacion.json`. Es la brecha O5 ya
+      declarada en el PRP.
 - [ ] **TAR-12** · Verificar RunPod REST v2 campo por campo con lecturas que no cobran. Después, el simulacro del vigilante:
   con un umbral de 60 s, el pod pasa solo a `EXITED`.
   - **Avance del 2026-11-26** (en pausa por decisión del laboratorio). La fuente es la especificación publicada
@@ -114,6 +139,20 @@
       - RTX PRO 6000 Blackwell Server, 96 GB, 2.69 USD/h, HIGH;
       - A100-SXM4-80GB, 2.19 USD/h, MEDIUM.
       - **Decide el laboratorio** (la GPU va firmada). Pidió pausar y seguir otro día.
+  - **Avance del 2026-11-27, sin gastar**: `runpod.ts` corregido contra la especificación v2, sin llamar a la API.
+    - Cambios:
+      - la disponibilidad sale del catálogo REST, con `minCudaVersion` 13.2 y `minRamPerGpu` 128 (los mismos filtros
+        que la creación);
+      - con `availability: NONE` no se crea nada (`SinExistencias`) y no se encola;
+      - el cuerpo lleva `disk`, `mounts.persistent {size, path}`, `entrypoint` y `cmd`, y nada que el esquema no
+        admita;
+      - la tarifa sale de `cost`; las listas, de `pods` y `networkVolumes`; y `ERROR` es un estado propio.
+    - Una prueba compara el cuerpo con los 19 campos del esquema.
+    - El conductor espera a que el pod esté listo antes del primer clip (`espera-pod.ts`), con cuatro condiciones:
+      que el vigilante lata, que corra el código mandado, que no se pase del tope mientras se prepara y que no se pase
+      del plazo.
+    - **Para decidir la GPU** hay que volver a consultar la disponibilidad con esos filtros. La A100 SXM es la segunda
+      alternativa firmada; la RTX PRO 6000 y la H100 SXM no están en el plan.
   - **Lo que la investigación cambia para TAR-11** (fuentes: los repositorios en sus commits fijados y la API de
     Hugging Face):
     - **Wan 2.2** (`generate.py`):

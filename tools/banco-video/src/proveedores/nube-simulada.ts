@@ -25,7 +25,10 @@ export function nubeSimulada(o: { guion: Guion; pod: PodSimulado; token: string;
     if (!p) throw new Error(`pod desconocido: ${id}`);
     return p;
   };
-  const disponibilidad = async (gpu: string) => ({ secure: o.guion.nube.secure.includes(gpu), community: o.guion.nube.community.includes(gpu) });
+  const disponibilidad = async (gpu: string) => ({
+    secure: o.guion.nube.secure.includes(gpu), community: o.guion.nube.community.includes(gpu),
+    existencias: o.guion.nube.secure.includes(gpu) ? 'HIGH' : null, tarifaUsdHora: o.guion.tarifa_usd_hora,
+  });
   return {
     llamadas: () => llamadas,
     disponibilidad,

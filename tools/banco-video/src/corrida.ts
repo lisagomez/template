@@ -6,7 +6,8 @@
  * En orden, y ninguno se rodea:
  *  1. RF-3: la lista tiene que estar aprobada por una persona y VIGENTE (su huella, intacta).
  *  2. RF-39: la GPU se enciende solo en Secure Cloud, y el vigilante del pod tiene que latir ANTES del
- *     primer clip (RF-23 no depende de esta máquina).
+ *     primer clip (RF-23 no depende de esta máquina). Antes del primer clip el pod tiene que estar
+ *     listo, con el código que se le mandó y sus pesos verificados (RF-10; ver `espera-pod.ts`).
  *  3. RF-12: escena por escena, los tres motores antes de la siguiente. Cada toma se anota en los
  *     encargos antes de encargarse, y su cierre (válida, fallida o tope) queda en el registro.
  *  4. RF-21/RF-22: aviso a 20 USD; el tope lo detiene el propio trío antes del clip que se pasaría.
@@ -19,7 +20,8 @@ import type { ClienteA2A, VistaTarea } from '../../trio/dist/a2a/index.js';
 import { LibroDeGasto } from '../../trio/dist/index.js';
 import { empaqueta, verificaCeguera, type ClipParaCiego, type Paquete } from './ciego.js';
 import { anotaEncargo } from './encargos.js';
-import { estado, leeLatido, RUTA_LATIDO } from './estado.js';
+import { esperaListo, refrescaLatido, registraPreparacion } from './espera-pod.js';
+import { estado, leeLatido } from './estado.js';
 import { tomas, type ArchivoEscenas, type ArchivoMotores } from './escenas.js';
 import type { EventoTraza } from './hilo.js';
 import { limpia, type ResultadoLimpieza } from './limpieza.js';
@@ -95,19 +97,15 @@ export interface OpcionesCorrida {
   readonly avisa: (m: string) => void;
   readonly latidoMaxS?: number;
   readonly plazoTomaMs?: number;
+  /** La huella del código que se mandó al pod (`arranque.ts`): el pod tiene que decir la misma. */
+  readonly codigoPod?: string;
+  /** Cuánto se espera a que el pod quede listo: la imagen, los entornos y unos 190 GB de pesos. */
+  readonly preparacionMaxMs?: number;
+  readonly pausaPodMs?: number;
   readonly reloj?: () => number;
 }
 
 interface Contexto extends OpcionesCorrida { readonly registro: Registro; readonly libro: LibroDeGasto; readonly reloj: () => number; pod: PodActual | null; encendidoEn: number; avisado: boolean }
-
-async function refrescaLatido(c: Contexto, pod: PodActual): Promise<void> {
-  const r = await c.red.pide('el pod', `${pod.base}/salud`, { headers: { authorization: `Bearer ${c.tokenPod}` } });
-  const s = (await r.json()) as { latido?: string | null };
-  const latido = s.latido ?? null;
-  writeFileSync(RUTA_LATIDO(c.rutas.estado), JSON.stringify({ cuando: latido, leido: new Date(c.reloj()).toISOString() }));
-  const edad = latido ? (c.reloj() - Date.parse(latido)) / 1000 : Infinity;
-  if (edad > (c.latidoMaxS ?? 120)) throw new CorridaDetenida(`RF-23: el vigilante del pod no late (${latido ?? 'nunca'}): no se genera sin apagado autónomo`);
-}
 
 async function enciende(c: Contexto): Promise<PodActual> {
   const gpu = c.motores.gpu.tipo;
@@ -118,7 +116,8 @@ async function enciende(c: Contexto): Promise<PodActual> {
   c.pod = pod;
   c.encendidoEn = c.reloj();
   c.avisa(`GPU ${p.gpu} encendida en ${p.nube} (pod ${p.id}, tarifa ${p.tarifaUsdHora ?? 'desconocida'} USD/h)`);
-  await refrescaLatido(c, pod); // el vigilante, armado antes del primer clip
+  registraPreparacion(c, pod, await esperaListo(c, pod)); // el vigilante late y el pod está listo antes del primer clip
+  contabilizaPod(c); // lo que tardó en prepararse ya cuenta para el tope del primer clip
   return pod;
 }
 
