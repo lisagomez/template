@@ -3038,3 +3038,62 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     prompts ni nada que se cargue en una sesión);
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-22
+
+### 2026-11-26 — la evidencia de goals sale del árbol al release del mismo repo, y `verifica:evidencia` y `revisa:binarios` entran al padrón — radio: sistema
+
+- **Cambio**: alta de los gates `verifica:evidencia` y `revisa:binarios` en `.claude/gates.json` (perfil
+  `validate`), `evidencia.manifest.json` con los 358 binarios de evidencia fuera del índice (64,6 MiB, release
+  `evidencia-2026-11` de este repo) y el workflow regenerado. Rama `optimiza/binarios`, en `main` desde el 2026-11-26
+  (#363 → #361), **antes de esta firma**. La propuesta y su medición se quedan en
+  `docs/goals/optimiza-repo-cdc-binarios.md` como evidencia: la citan las notas de los dos gates.
+- **Motivo**: el 89,5 % del crecimiento binario del pack en los últimos 300 PR es evidencia y un tercio son
+  versiones intermedias; sin freno, cada recaptura queda en la historia para siempre.
+- **Medido**:
+  - árbol 111,4 → 47,3 MiB;
+  - restauración 358/358 por sha256 desde el release real en un clon limpio, sin caer a la historia (la corrió el
+    laboratorio; 16 siembras);
+  - calibración: 19 → 10 de 300 PR en rojo con el manifiesto.
+- **Lo que esta entrada NO aprueba**: que la evidencia sea pública. El repo es público hoy, y con él el release
+  `evidencia-2026-11`; la memoria lo daba por privado desde el 2026-11-10. La visibilidad la decide el laboratorio
+  aparte.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - `npm run verifica:gates` ☑ y `npm run verify:gobernanza` 179/179 ☑, medidos de nuevo sobre `main` (`913cff8b`)
+    el 2026-11-26;
+  - regresión ☑ (capa A: `npm run regresion` 199/199; capa B: no aplica, no cambia la conducta del agente);
+  - `taskset -c 0-3 npm run validate` tras el commit ☑, en las seis puntas de la pila con `main` al día;
+  - restauración desde el release en un clon limpio ☑ (358/358);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-26
+
+### 2026-11-26 — la CI corre el padrón en cinco trabajos en paralelo, con el selector en sombra y el sello por gate — radio: sistema
+
+- **Cambio**: el workflow proyectado pasa a `plan` → `resto` ∥ `tools` (4 shards LPT) → `veredicto`; `entradas` para
+  `typecheck`, `lint` y `build` en `.claude/gates.json`; el runner gana `--excepto`, `--sellos` y `SELECCION`
+  (poblaciones «en otro trabajo», «sellado» y «no seleccionado», ninguna cuenta como pasada); `MODO_CI = 'sombra'`.
+  Rama `optimiza/ci`, en `main` desde el 2026-11-26 (#364 → #363 → #361), **antes de esta firma**. La propuesta y su
+  medición se quedan en `docs/goals/optimiza-repo-cdc-ci.md` como evidencia: la cita el reporte del goal.
+- **Motivo**: 32,6 min por PR en serie; el 68,5 % es `prueba:tools` corriendo 29 suites una detrás de otra.
+- **Medido**:
+  - simulado sobre 300 PR: 32,6 → 10,8 min de reloj por PR (−67 %) y +29 % de minutos de runner; el selector en
+    sombra, solo y en serie, −20 %;
+  - en GitHub, la primera corrida (`workflow_dispatch` sobre `optimiza/ci`, run 45743564089): 6:19 frente a 21:42
+    de la serie (−71 %), y 23,0 frente a 21,7 min de runner (+6 %); en sombra, 41 de 41 «habría corrido» y 0
+    falsos verdes;
+  - en `pull_request`, en verde: #361 en 7:13, #371 en 8:11 y #372 en 6:20, con 23,7 a 27 min de runner.
+- **Lo que esta entrada NO aprueba**:
+  - pasar `MODO_CI` a `selectivo`;
+  - partir `resto`, que ya es el camino crítico (5:43 de los 6:19).
+- **Lo que queda abierto**: `main` no tiene regla de rama. Si se vuelve a crear, el check que hay que exigir es
+  `veredicto`, no `validate`.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - `npm run verifica:gates` ☑, con `--prueba` 9/9 y las 23 pruebas del runner y del selector, medidos de nuevo
+    sobre `main` (`913cff8b`) el 2026-11-26;
+  - siembras del selector y del sello ☑;
+  - regresión ☑ (capa A: `npm run regresion` 199/199; capa B: no aplica, no cambia la conducta del agente);
+  - `taskset -c 0-3 npm run validate` tras el commit ☑, en las seis puntas de la pila con `main` al día;
+  - shards contra la serie en el mismo commit ☑;
+  - primera corrida en GitHub ☑ (run 45743564089, y en `pull_request` con #361, #371 y #372);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-26
