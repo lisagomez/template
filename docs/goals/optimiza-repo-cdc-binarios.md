@@ -1,8 +1,9 @@
 # Propuesta de CDC — la evidencia sale del árbol y un freno vigila lo que entra al pack
 
-> **Propuesta fuera de la bitácora** (goal `optimiza-repo`, rama `optimiza/binarios`). No está aplicada en `main`.
-> Al firmar, el laboratorio pega la entrada de abajo al final de `.claude/gobernanza/BITACORA-CDC.md` con su nombre
-> en «Aprobado por», marca la aprobación humana y borra este archivo en el mismo commit.
+> **Firmada el 2026-11-26** por el laboratorio (capa A basta). La entrada firmada vive al final de
+> `.claude/gobernanza/BITACORA-CDC.md` y es la que vale: al firmarla se puso al día con lo de ese día (358/358, el repo
+> público, la fusión antes de la firma). La de abajo es el borrador del 2026-11-24. Este documento se queda como
+> evidencia en vez de borrarse, porque lo citan las notas de `verifica:evidencia` y `revisa:binarios`.
 
 ## Lo que cambia y por qué
 
