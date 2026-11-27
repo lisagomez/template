@@ -29,10 +29,23 @@
 
 ## Tramo B · fotogramas (dentro del tope)
 
-- [ ] **TAR-8** · Verificar contra la API real, con la primera llamada de imagen (la más barata):
+- [x] **TAR-8** · Verificar contra la API real, con la primera llamada de imagen (la más barata):
   - la ruta de Workers AI y la forma de la respuesta;
   - que AI Gateway devuelva `cf-aig-log-id` y el costo;
   - que `@cf/leonardo/lucid-origin` lo aloje Cloudflare.
+  - **Hecho el 2026-11-26** con `banco-video sonda --gasto`: un fotograma de 512x512 de e01 (`sonda-ba83c8e2`), en
+    4,8 s, por el mismo adaptador de los 13.
+    - **La ruta**: `/accounts/{a}/ai/run/{modelo}` con `cf-aig-gateway-id` sí pasa por el gateway. La respuesta es JSON
+      con la imagen en base64.
+    - **El registro** `01a21af9-d82a-7169-b09b-24fa7d164bff`: costo **0.008976 USD**, 816 neuronas.
+      - Sale de una tesela de 512² a 0.007 USD y 15 pasos a 0.000132 USD, la tarifa del catálogo.
+      - Un fotograma de 1280x720 son 6 teselas: unos 0.044 USD, y los 13 unos 0.57.
+      - El registro también dice `wholesale` (Unified billing), `authentication` y `collect_log_payload: false`.
+      - El cuerpo de la petición y el de la respuesta dan 404: el gateway no guardó la descripción ni la imagen.
+    - **El alojamiento**: el catálogo da `@cf/` con `partner: true` y los términos de Leonardo. La página del modelo
+      dice «Cloudflare-hosted» y «Zero data retention», y el anuncio del 2025-08-27, «hosted on Cloudflare's
+      infrastructure». Ninguna fuente oficial dice si la descripción llega a Leonardo.
+    - Asentado en el libro de la corrida (`origen registro_pasarela`): cuenta para el tope.
 - [ ] **TAR-9** · Los 13 fotogramas, la lista completa entregada y su huella esperando el gate 2.
 - [ ] **TAR-10** · **Gate 2**: el laboratorio aprueba la lista por escrito (RF-3).
 

@@ -6,9 +6,10 @@
  * costo se lee de ese registro (`GET …/ai-gateway/gateways/{g}/logs/{id}`). Si el registro no trae
  * costo, es desconocido: el plan no da por cobrada una estimación.
  *
- * ESTADO: NO EJECUTADO contra la API real. La ruta `/accounts/{a}/ai/run/{modelo}` con la cabecera
- * `cf-aig-gateway-id` y la forma de la respuesta (base64 o URL) se comprueban en el tramo B con la
- * primera llamada de imagen, que es la más barata, antes de cualquier video.
+ * ESTADO: los fotogramas, VERIFICADOS contra la API real el 2026-11-26 (TAR-8, `banco-video sonda`). La
+ * ruta `/accounts/{a}/ai/run/{modelo}` con `cf-aig-gateway-id` pasa por el gateway; la imagen vuelve en
+ * JSON y en base64, y el registro trae el costo al terminar la llamada. La referencia de video sigue
+ * sin ejecutar: se comprueba en el tramo C con su primer clip.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { DESCONOCIDO, type Costo } from '../tipos.js';

@@ -9,18 +9,26 @@
  *   en-seco [--raiz <dir>]   la corrida entera contra los SIMULADOS (127.0.0.1, US$0): lista, aprobación,
  *                            39 tomas, limpieza y paquete ciego. La aprobación de la lista la hace este
  *                            comando como laboratorio simulado: en la corrida real la escribe el laboratorio.
+ *   sonda --gasto [--raiz <dir>]
+ *                            TAR-8, la primera llamada REAL y la más barata: UN fotograma de 512x512 de la
+ *                            escena e01 por el mismo adaptador de los 13, para comprobar contra la API la
+ *                            ruta por AI Gateway, el `cf-aig-log-id`, el costo y la forma de la respuesta.
+ *                            Cita la firma del gate 1 antes de poner la bandera de gasto y anota la llamada
+ *                            en el libro de la corrida, que cuenta para el tope de 25 USD.
  *
  * La corrida real (tramos B y C) no está en este comando a propósito: se arma con la firma del gate 1.
  */
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { levantaLaboratorio } from '../../trio/dist/a2a/index.js';
 import { LibroDeGasto } from '../../trio/dist/index.js';
 import {
-  RUTA_REGLA, Registro, apruebaLista, cargaEscenas, cargaMotores, corre, creaRedLocal, encargaLista, estado, huellaDeArchivo, leeLatido, leeSello,
-  levantaCloudflareSimulado, levantaPodSimulado, nubeSimulada, raizPorOmision, rutasDe, type Guion,
+  CLASE_FOTOGRAMA, FalloProveedor, INQUILINO, RUTA_REGLA, Registro, TOPE_USD, VALOR_GASTO, VARIABLE_GASTO, apruebaLista, cargaEscenas, cargaMotores, corre,
+  creaRedLocal, encargaLista, estado, gastadoConocido, gastadoParaTope, huellaDeArchivo, leeLatido, leeLista, leeSello, levantaCloudflareSimulado, levantaPodSimulado, mideImagen,
+  nubeSimulada, promptFotograma, proveedoresDe, raizPorOmision, rutasDe, traza, type Costo, type Guion,
 } from '../dist/index.js';
 
 const CONFIG = fileURLToPath(new URL('../config/', import.meta.url));
@@ -78,10 +86,91 @@ async function cmdEnSeco(raiz: string): Promise<void> {
   }
 }
 
+/** La firma del gate 1, citada tal cual de TAR-7 (`tareas.md` de la spec 018). Sin ella no hay bandera de gasto. */
+const RUTA_TAREAS = fileURLToPath(new URL('../../../.claude/specs/018-motores-de-video/tareas.md', import.meta.url));
+function firmaGate1(): string {
+  const texto = existsSync(RUTA_TAREAS) ? readFileSync(RUTA_TAREAS, 'utf8') : '';
+  const m = /\*\*TAR-7\*\*[\s\S]*?\*\*Firmado el [^*]+\*\*[^«]*«([^»]+)»/.exec(texto);
+  if (!m) throw new Error('no está la firma del gate 1 en TAR-7: sin firma no hay gasto');
+  return m[1].replace(/\s+/g, ' ');
+}
+
+const SONDA = { escena: 'e01', formato: 'h' as const, ancho: 512, alto: 512, semilla: 1, estimadoUsd: 0.02 };
+
+async function cmdSonda(raiz: string): Promise<void> {
+  if (!process.argv.includes('--gasto')) throw new Error('la sonda llama a Workers AI y cobra: pásale --gasto');
+  console.log(`[sonda] firma del gate 1: «${firmaGate1()}»`);
+  const r = rutasDe(raiz);
+  const libro = new LibroDeGasto(r.gasto);
+  const gastado = gastadoParaTope(libro.filas());
+  if (gastado + SONDA.estimadoUsd > TOPE_USD) throw new Error(`tope: US$${gastado.toFixed(4)} ya gastados de US$${TOPE_USD}`);
+  const llave = process.env.BANCO_VIDEO_LLAVE_CF;
+  console.log(`[sonda] cuenta ${process.env.BANCO_VIDEO_CF_CUENTA ? 'presente' : 'AUSENTE'} · gateway ${process.env.BANCO_VIDEO_CF_GATEWAY ?? 'banco-video'} · llave ${llave && existsSync(llave) ? `presente (${readFileSync(llave, 'utf8').trim().length} caracteres)` : 'AUSENTE'}`);
+  const { imagen } = proveedoresDe({ ...process.env, BANCO_VIDEO_PROVEEDORES: 'reales', [VARIABLE_GASTO]: VALOR_GASTO }, motores, r.estado);
+  const dir = join(raiz, 'sonda');
+  mkdirSync(dir, { recursive: true });
+  const task_id = `sonda-${randomUUID().slice(0, 8)}`;
+  const destino = join(dir, `${task_id}.png`);
+  const anota = (costo: Costo, ref: string | null) => libro.anota({
+    cuando: new Date().toISOString(), inquilino: INQUILINO, task_id, intento: 1, clase: CLASE_FOTOGRAMA, modelo: imagen.modelo,
+    uso: null, costoUsd: costo.usd, costoProveedorUsd: null, origen: costo.origen, ref,
+  });
+  const inicio = Date.now();
+  try {
+    const res = await imagen.genera({ escena: SONDA.escena, formato: SONDA.formato, prompt: promptFotograma(escenas, SONDA.escena), ancho: SONDA.ancho, alto: SONDA.alto, semilla: SONDA.semilla }, destino);
+    anota(res.costo, res.refOrigen);
+    const m = await mideImagen(destino);
+    console.log(`[sonda] ${task_id}: OK en ${((Date.now() - inicio) / 1000).toFixed(1)} s · ${imagen.modelo} · ${m.ancho}x${m.alto} medidos\n  cf-aig-log-id: ${res.refOrigen ?? 'NINGUNO (la llamada no pasó por AI Gateway)'}\n  costo: ${res.costo.usd ?? 'desconocido'} USD · origen ${res.costo.origen}`);
+  } catch (e) {
+    if (!(e instanceof FalloProveedor)) throw e;
+    anota(e.costo, e.refOrigen);
+    console.log(`[sonda] ${task_id}: FALLÓ · ${e.message}\n  cf-aig-log-id: ${e.refOrigen ?? 'ninguno'} · costo ${e.costo.usd ?? 'desconocido'} USD (${e.costo.origen})`);
+    process.exitCode = 1;
+  }
+}
+
+const SERVICIOS = fileURLToPath(new URL('../servicios/', import.meta.url));
+const scriptsTrio = { ejecutor: join(SERVICIOS, 'ejecutor.ts'), supervisor: join(SERVICIOS, 'supervisor.ts'), orquestador: join(SERVICIOS, 'orquestador.ts') };
+/** Lo que el conductor deja de la lista encargada: con esto el gate 2 se aprueba después, con otro trío levantado. */
+const RUTA_LISTA_ENCARGADA = (raiz: string) => join(raiz, 'lista-encargada.json');
+
+function imprimeLista(dir: string, raiz: string): void {
+  const m = leeLista(dir);
+  for (const f of m.fotogramas) console.log(`  ${f.escena}-${f.formato}  ${f.ancho}x${f.alto}  ${f.costo.usd ?? 'desconocido'} USD (${f.costo.origen})  registro ${f.ref_origen ?? 'ninguno'}  ${join(dir, f.archivo)}`);
+  const g = gastadoConocido(new LibroDeGasto(rutasDe(raiz).gasto).filas());
+  console.log(`[lista] ${m.fotogramas.length} fotogramas de ${m.modelo}; libro de la corrida: ${g.usd.toFixed(6)} USD conocidos, ${g.sinCosto} asiento(s) sin costo`);
+}
+
+/** TAR-9: los 13 fotogramas por el trío, con la bandera de gasto. La lista queda ESPERANDO el gate 2. */
+async function cmdLista(raiz: string): Promise<void> {
+  if (!process.argv.includes('--gasto')) throw new Error('la lista llama a Workers AI y cobra: pásale --gasto');
+  if (existsSync(RUTA_LISTA_ENCARGADA(raiz))) throw new Error(`ya hay una lista encargada en ${raiz}: no se encarga otra encima`);
+  console.log(`[lista] firma del gate 1: «${firmaGate1()}»`);
+  const r = rutasDe(raiz);
+  const lab = await levantaLaboratorio({ scripts: scriptsTrio, env: { BANCO_VIDEO_RAIZ: raiz, BANCO_VIDEO_PROVEEDORES: 'reales', [VARIABLE_GASTO]: VALOR_GASTO } });
+  try {
+    const l = await encargaLista(lab, r);
+    console.log(`[lista] ${l.task_id}: ${l.estado}; huella ${l.huella ?? 'ninguna'}`);
+    if (l.estado !== 'aprobada') {
+      // Escalada o a medias: no queda como la lista encargada, así que se puede volver a pedir.
+      console.log(`[lista] NO espera el gate 2: ${(await traza(lab, l.task_id)).fila.motivo ?? 'sin motivo'}`);
+      process.exitCode = 1;
+      return;
+    }
+    writeFileSync(RUTA_LISTA_ENCARGADA(raiz), JSON.stringify(l, null, 2));
+    if (l.dir) imprimeLista(join(r.volumen, l.dir), raiz);
+    console.log('[lista] la revisó el Supervisor y ESPERA EL GATE 2: la aprueba el laboratorio por escrito (RF-3).');
+  } finally {
+    lab.cierra();
+  }
+}
+
 const cmd = process.argv[2];
 const raiz = arg('--raiz') ?? raizPorOmision(cmd === 'en-seco' ? `en-seco-${Date.now()}` : 'corrida');
 if (cmd === 'estado') cmdEstado(raiz);
 else if (cmd === 'sello') cmdSello();
 else if (cmd === 'escenas') cmdEscenas();
 else if (cmd === 'en-seco') await cmdEnSeco(raiz);
-else { console.error('uso: banco-video <estado|sello|escenas|en-seco> [--raiz <dir>]'); process.exit(2); }
+else if (cmd === 'sonda') await cmdSonda(raiz);
+else if (cmd === 'lista') await cmdLista(raiz);
+else { console.error('uso: banco-video <estado|sello|escenas|en-seco|sonda --gasto|lista --gasto> [--raiz <dir>]'); process.exit(2); }

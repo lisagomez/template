@@ -71,9 +71,9 @@ ver un clip.
 Spec: `.claude/specs/018-motores-de-video/` · plan y C3: `.claude/PRPs/PRP-019-prueba-de-motores-de-video.md`.
 
 > **Estado: construido y probado en seco, contra simulados (tramo A del goal `motores-de-video`, 2026-11-21).** Los
-> adaptadores reales de RunPod y de Cloudflare **no se han ejecutado contra sus API**: los campos que la documentación
-> no confirmó se verifican en el tramo B (Cloudflare, con el primer fotograma) y en el tramo C (RunPod, antes del primer
-> clip). Falta el servidor del banco dentro del pod (tramo C); su protocolo está en `src/proveedores/pod.ts` y el pod
+> fotogramas de Cloudflare ya corrieron contra la API real (`sonda`, 2026-11-26: ruta, registro y costo comprobados).
+> RunPod y la referencia de video **no se han ejecutado contra sus API**: se verifican en el tramo C, antes del primer
+> clip. Falta el servidor del banco dentro del pod (tramo C); su protocolo está en `src/proveedores/pod.ts` y el pod
 > simulado lo habla entero.
 
 ## Uso
@@ -83,6 +83,10 @@ node tools/banco-video/bin/banco-video.ts escenas            # las 10 escenas co
 node tools/banco-video/bin/banco-video.ts sello              # la huella de la regla y si es la sellada
 node tools/banco-video/bin/banco-video.ts en-seco --raiz /tmp/x   # la corrida entera contra simulados, US$0
 node tools/banco-video/bin/banco-video.ts estado --raiz /tmp/x    # solo lectura, sin red
+
+# Real: cobra. Cita la firma del gate 1 (TAR-7) y asienta en el libro de la corrida (~/.banco-video/corrida)
+BANCO_VIDEO_CF_CUENTA=<account_id> BANCO_VIDEO_LLAVE_CF=~/.banco-video/llaves/cloudflare \
+  node tools/banco-video/bin/banco-video.ts sonda --gasto       # 1 fotograma de 512x512, ~0.009 USD
 ```
 
 En código: `corre()` lleva la corrida (lista vigente → GPU Secure → vigilante → 39 tomas → limpieza → paquete ciego),
