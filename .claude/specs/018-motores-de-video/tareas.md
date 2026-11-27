@@ -94,6 +94,39 @@
   Va sobre una imagen fijada por digest.
 - [ ] **TAR-12** · Verificar RunPod REST v2 campo por campo con lecturas que no cobran. Después, el simulacro del vigilante:
   con un umbral de 60 s, el pod pasa solo a `EXITED`.
+  - **Avance del 2026-11-26** (en pausa por decisión del laboratorio). La fuente es la especificación publicada
+    (`GET https://api.runpod.io/v2/openapi.json`, «Runpod REST API 2.0.0») más lecturas con la llave.
+    - `POST /v2/pods`:
+      - **no tiene `volumeInGb`**: el disco es `disk` (temporal) o `mounts.persistent {size, path}`;
+      - el arranque va en `cmd` o `entrypoint`;
+      - `gpu` acepta `minRamPerGpu` y `minCudaVersion`; `cloud` vale `SECURE` por omisión.
+      - `runpod.ts` hay que corregirlo.
+    - Las acciones del pod son `start`, `stop`, `restart` y `terminate`, y también está `DELETE /v2/pods/{id}`.
+    - Disponibilidad: `GET /v2/catalog/gpus?include=AVAILABILITY&product=POD&cloud=SECURE` da `secure`, el precio por
+      nube, `minRam` y la disponibilidad por centro de datos. **Sustituye a la consulta GraphQL**, que esta llave no
+      tiene (401).
+    - Facturación: `GET /v2/billing/pods?podId=…&bucketSize=…` devuelve registros con `totalAmount`, `gpuAmount` y
+      `diskAmount`.
+    - Hay `POST /v2/pods/{id}/exec` (argv, como mucho 25 s) y `GET /v2/pods/{id}/logs`.
+    - **La GPU firmada (H100 NVL) no tenía capacidad en Secure** ese día (`availability: NONE`, con CUDA 12.8 o 13.2);
+      la H100 PCIe tampoco. Sí había:
+      - H100 80GB HBM3 (SXM), 4.39 USD/h, HIGH;
+      - RTX PRO 6000 Blackwell Server, 96 GB, 2.69 USD/h, HIGH;
+      - A100-SXM4-80GB, 2.19 USD/h, MEDIUM.
+      - **Decide el laboratorio** (la GPU va firmada). Pidió pausar y seguir otro día.
+  - **Lo que la investigación cambia para TAR-11** (fuentes: los repositorios en sus commits fijados y la API de
+    Hugging Face):
+    - **Wan 2.2** (`generate.py`):
+      - exige `flash_attn`, porque `model.py` llama a `flash_attention` sin alternativa SDPA;
+      - el README pide al menos 80 GB con `--offload_model True --convert_model_dtype`;
+      - `--prompt` e `--image` se pasan siempre, porque si faltan usa los ejemplos;
+      - pesos en `206a9ee`: **126.2 GB**.
+    - **LTX-2.5** (`ltx_pipelines.distilled`, que se instala con `uv sync --extra natten`):
+      - **alto y ancho divisibles por 64**, no por 32. 1280x704 sigue sirviendo (D-1);
+      - `--num-frames` 8k+1 (121) e `--image PATH FRAME_IDX STRENGTH`;
+      - el componente de texto es `--text-encoder-path` (Gemma 4 12B);
+      - el modelo es de 22B, no de 19B. Los cinco archivos que usa suman **66.2 GiB** (el repositorio entero, 200 GB).
+    - El disco del pod tiene que pasar de unos 210 GB, y Wan baja parte del modelo a la RAM de la máquina.
 - [ ] **TAR-13** · Las 39 tomas en orden, con el hilo por `task_id` y el estado pegado al cerrar cada escena.
 - [ ] **TAR-14** · La limpieza con inventario 0 y 0, y la comprobación a las 24 h, de solo lectura y que se borra sola.
 - [ ] **TAR-15** · El paquete ciego entregado y la huella de la correspondencia pegada.
