@@ -31,6 +31,7 @@ import { Registro } from './registro.js';
 import { DEPARTAMENTO_CLIPS, DEPARTAMENTO_LISTA, INQUILINO, type Rutas } from './rutas.js';
 import { CLASE_CLIP, CLASE_GPU_SIN_CLIP, avisoSiToca } from './tope.js';
 import { claveToma, type Cierre, type Toma } from './tipos.js';
+import type { RehaceLista } from './trio/departamento.js';
 
 /** Lo que el conductor necesita del trío: un cliente A2A y esperar una solicitud. `Laboratorio` lo cumple. */
 export interface Trio {
@@ -53,10 +54,11 @@ export async function traza(t: Trio, taskId: string): Promise<Traza> {
 export interface ListaEncargada { readonly task_id: string; readonly solicitud: string; readonly estado: string; readonly huella: string | null; readonly dir: string | null }
 
 /** Tramo B: encarga la lista (fotogramas) y espera su veredicto. Aprobada por el Supervisor espera a una persona. */
-export async function encargaLista(t: Trio, r: Rutas, maxMs = 900_000): Promise<ListaEncargada> {
+/** La lista entera, o con `rehace` una vuelta que solo rehace los fotogramas nombrados sobre la anterior. */
+export async function encargaLista(t: Trio, r: Rutas, maxMs = 900_000, rehace?: RehaceLista): Promise<ListaEncargada> {
   const task_id = `lista-${randomUUID().slice(0, 8)}`;
   anotaEncargo(r.encargos, { task_id, departamento: DEPARTAMENTO_LISTA, toma: null, lista: null, cuando: new Date().toISOString() });
-  const v = await t.cliente().envia(INQUILINO, 'pide', { departamento: DEPARTAMENTO_LISTA, entrada: { task_id } });
+  const v = await t.cliente().envia(INQUILINO, 'pide', { departamento: DEPARTAMENTO_LISTA, entrada: { task_id, ...rehace } });
   await t.espera(INQUILINO, v.id, { maxMs });
   const tr = await traza(t, task_id);
   return { task_id, solicitud: v.id, estado: tr.fila.estado, huella: tr.fila.huella, dir: tr.fila.resultado?.worktree ?? null };

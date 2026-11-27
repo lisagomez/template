@@ -266,6 +266,14 @@ trayectoria de la corrida.
 
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
+### 2026-11-26: el modelo de imagen no respeta todos los «no» de la descripción
+- **Error**: tres fotogramas de 13 salieron con lo que su descripción excluía (joyas, grabados y un texto que parecía
+  una marca), aunque el `prompt` lo decía. El Supervisor mide resolución y huella, no el contenido, y los dio por
+  buenos.
+- **Fix**: revisar cada fotograma a resolución completa antes de pedir el gate 2. Para rehacer, `--rehace` cambia la
+  semilla, porque con la misma semilla el banco volvería a pedir la misma imagen, y copia los demás con su huella.
+- **Aplicar en**: toda lista que vaya a una persona. Que el Supervisor la apruebe no significa que se pueda aprobar.
+
 ### 2026-11-21: una prueba que esperaba «limpio» cuando lo correcto era «conservado»
 - **Error**: en la corrida en seco con la caída sembrada, la limpieza no quedó limpia y la prueba lo marcó en rojo. El
   pod había terminado ese clip, pero nunca se trajo.

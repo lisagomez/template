@@ -15,12 +15,16 @@
  *                            ruta por AI Gateway, el `cf-aig-log-id`, el costo y la forma de la respuesta.
  *                            Cita la firma del gate 1 antes de poner la bandera de gasto y anota la llamada
  *                            en el libro de la corrida, que cuenta para el tope de 25 USD.
+ *   lista --gasto [--rehace e02-v,e06-h] [--raiz <dir>]
+ *                            TAR-9: los 13 fotogramas por el trío (tres procesos A2A), que quedan esperando
+ *                            el gate 2. Con --rehace, una vuelta nueva sobre la lista encargada: solo los
+ *                            nombrados, con otra semilla; los demás se copian con su huella y no se pagan.
  *
  * La corrida real (tramos B y C) no está en este comando a propósito: se arma con la firma del gate 1.
  */
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { levantaLaboratorio } from '../../trio/dist/a2a/index.js';
@@ -28,7 +32,7 @@ import { LibroDeGasto } from '../../trio/dist/index.js';
 import {
   CLASE_FOTOGRAMA, FalloProveedor, INQUILINO, RUTA_REGLA, Registro, TOPE_USD, VALOR_GASTO, VARIABLE_GASTO, apruebaLista, cargaEscenas, cargaMotores, corre,
   creaRedLocal, encargaLista, estado, gastadoConocido, gastadoParaTope, huellaDeArchivo, leeLatido, leeLista, leeSello, levantaCloudflareSimulado, levantaPodSimulado, mideImagen,
-  nubeSimulada, promptFotograma, proveedoresDe, raizPorOmision, rutasDe, traza, type Costo, type Guion,
+  nubeSimulada, promptFotograma, proveedoresDe, raizPorOmision, rutasDe, traza, type Costo, type Guion, type RehaceLista,
 } from '../dist/index.js';
 
 const CONFIG = fileURLToPath(new URL('../config/', import.meta.url));
@@ -141,15 +145,31 @@ function imprimeLista(dir: string, raiz: string): void {
   console.log(`[lista] ${m.fotogramas.length} fotogramas de ${m.modelo}; libro de la corrida: ${g.usd.toFixed(6)} USD conocidos, ${g.sinCosto} asiento(s) sin costo`);
 }
 
+interface Encargada { readonly task_id: string; readonly estado: string; readonly huella: string | null; readonly dir: string | null; readonly vuelta?: number }
+
+/** Con `--rehace e02-v,e06-h`: la vuelta siguiente sobre la lista encargada, que tiene que haber pasado al Supervisor. */
+function rehaceDe(raiz: string): RehaceLista | undefined {
+  const nombres = arg('--rehace')?.split(',').map((s) => s.trim()).filter(Boolean);
+  if (!nombres) {
+    if (existsSync(RUTA_LISTA_ENCARGADA(raiz))) throw new Error(`ya hay una lista encargada en ${raiz}: no se encarga otra encima (para cambiar fotogramas, --rehace)`);
+    return undefined;
+  }
+  if (!existsSync(RUTA_LISTA_ENCARGADA(raiz))) throw new Error('--rehace necesita una lista encargada antes');
+  const p = JSON.parse(readFileSync(RUTA_LISTA_ENCARGADA(raiz), 'utf8')) as Encargada;
+  if (p.estado !== 'aprobada' || !p.dir || !p.huella) throw new Error(`la lista ${p.task_id} no pasó al Supervisor: no se rehace sobre ella`);
+  return { rehace: nombres, previa: { dir: p.dir, huella: p.huella }, vuelta: (p.vuelta ?? 0) + 1 };
+}
+
 /** TAR-9: los 13 fotogramas por el trío, con la bandera de gasto. La lista queda ESPERANDO el gate 2. */
 async function cmdLista(raiz: string): Promise<void> {
   if (!process.argv.includes('--gasto')) throw new Error('la lista llama a Workers AI y cobra: pásale --gasto');
-  if (existsSync(RUTA_LISTA_ENCARGADA(raiz))) throw new Error(`ya hay una lista encargada en ${raiz}: no se encarga otra encima`);
+  const rehace = rehaceDe(raiz);
   console.log(`[lista] firma del gate 1: «${firmaGate1()}»`);
+  if (rehace) console.log(`[lista] vuelta ${rehace.vuelta}: rehace ${rehace.rehace.join(', ')}; los demás se copian de la lista anterior`);
   const r = rutasDe(raiz);
   const lab = await levantaLaboratorio({ scripts: scriptsTrio, env: { BANCO_VIDEO_RAIZ: raiz, BANCO_VIDEO_PROVEEDORES: 'reales', [VARIABLE_GASTO]: VALOR_GASTO } });
   try {
-    const l = await encargaLista(lab, r);
+    const l = await encargaLista(lab, r, undefined, rehace);
     console.log(`[lista] ${l.task_id}: ${l.estado}; huella ${l.huella ?? 'ninguna'}`);
     if (l.estado !== 'aprobada') {
       // Escalada o a medias: no queda como la lista encargada, así que se puede volver a pedir.
@@ -157,7 +177,11 @@ async function cmdLista(raiz: string): Promise<void> {
       process.exitCode = 1;
       return;
     }
-    writeFileSync(RUTA_LISTA_ENCARGADA(raiz), JSON.stringify(l, null, 2));
+    if (rehace) {
+      const anterior = JSON.parse(readFileSync(RUTA_LISTA_ENCARGADA(raiz), 'utf8')) as Encargada;
+      renameSync(RUTA_LISTA_ENCARGADA(raiz), join(raiz, `lista-encargada-${anterior.task_id}.json`)); // la historia se queda
+    }
+    writeFileSync(RUTA_LISTA_ENCARGADA(raiz), JSON.stringify({ ...l, vuelta: rehace?.vuelta ?? 0, rehechos: rehace?.rehace ?? [] }, null, 2));
     if (l.dir) imprimeLista(join(r.volumen, l.dir), raiz);
     console.log('[lista] la revisó el Supervisor y ESPERA EL GATE 2: la aprueba el laboratorio por escrito (RF-3).');
   } finally {
@@ -173,4 +197,4 @@ else if (cmd === 'escenas') cmdEscenas();
 else if (cmd === 'en-seco') await cmdEnSeco(raiz);
 else if (cmd === 'sonda') await cmdSonda(raiz);
 else if (cmd === 'lista') await cmdLista(raiz);
-else { console.error('uso: banco-video <estado|sello|escenas|en-seco|sonda --gasto|lista --gasto> [--raiz <dir>]'); process.exit(2); }
+else { console.error('uso: banco-video <estado|sello|escenas|en-seco|sonda --gasto|lista --gasto [--rehace e02-v,…]> [--raiz <dir>]'); process.exit(2); }

@@ -13,8 +13,8 @@ import { TarjetaNoConfiable, creaClienteA2A, emiteToken, tarjetaVerificada, veri
 import { LibroDeGasto } from '../../trio/dist/index.js';
 import {
   ListaNoAprobada, PLANTILLA, Registro, apruebaLista, armaInforme, cargaReglaSellada, cifrasDe, corre, creaRedLocal, cruzaHilo, encargaLista,
-  informeEnTexto, leeSello, levantaCloudflareSimulado, levantaPodSimulado, listaVigente, nubeSimulada, recalcula, revela, rutasDe, traza,
-  type CloudflareSimulado, type EventoTraza, type PodSimulado, type ResumenCorrida,
+  informeEnTexto, leeLista, leeSello, levantaCloudflareSimulado, levantaPodSimulado, listaVigente, nubeSimulada, recalcula, revela, rutasDe, semillaDe, traza,
+  type CloudflareSimulado, type EventoTraza, type ListaEncargada, type PodSimulado, type ResumenCorrida,
 } from '../dist/index.js';
 import { ESCENAS, ESTIMADOS, MOTORES, guionBase, levantaBanco, temporal } from './_ayuda.ts';
 
@@ -32,6 +32,7 @@ let cf: CloudflareSimulado;
 const mensajes: string[] = [];
 let resumen: ResumenCorrida;
 let listaId: string;
+let primera: ListaEncargada;
 let vigilante: ChildProcess;
 
 before(async () => {
@@ -80,6 +81,32 @@ test('gate 2: la lista sale aprobada por el Supervisor y espera a una persona; s
   const ok = await apruebaLista(lab, l, l.huella!, 'el laboratorio');
   assert.equal(ok.ok, true);
   assert.equal((await listaVigente(lab, l.task_id)).huella, l.huella);
+  primera = l;
+});
+
+test('rehacer antes del gate 2: solo los nombrados, con semilla nueva y su asiento; los demás, copiados con su registro', async () => {
+  const r = rutasDe(raiz);
+  const fotos = () => cf.llamadas().filter((x) => x.modelo.startsWith('@cf/'));
+  const antes = fotos().length;
+  const filasAntes = new LibroDeGasto(r.gasto).filas().length;
+  const previa = { dir: primera.dir!, huella: primera.huella! };
+  const malo = await encargaLista(lab, r, 60_000, { rehace: ['e03-v'], previa, vuelta: 1 });
+  assert.notEqual(malo.estado, 'aprobada', 'e03 no tiene vertical: no se inventa un fotograma');
+  assert.equal(fotos().length, antes, 'y no se llamó a nadie');
+  const l = await encargaLista(lab, r, 60_000, { rehace: ['e06-h', 'e02-v'], previa, vuelta: 1 });
+  assert.equal(l.estado, 'aprobada', 'el Supervisor vuelve a medir los 13');
+  assert.notEqual(l.huella, primera.huella);
+  const nuevas = fotos().slice(antes);
+  assert.deepEqual(nuevas.map((x) => x.metadatos.escena + '-' + x.metadatos.formato).sort(), ['e02-v', 'e06-h']);
+  assert.ok(nuevas.every((x) => x.entrada.seed === semillaDe(`${x.metadatos.escena}-${x.metadatos.formato}`, 3)), 'vuelta 1: otra semilla que la de la primera lista');
+  assert.equal(new LibroDeGasto(r.gasto).filas().length - filasAntes, 2, 'solo se asientan (y se pagan) los dos rehechos');
+  const vieja = leeLista(join(r.volumen, primera.dir!));
+  const nueva = leeLista(join(r.volumen, l.dir!));
+  for (const f of nueva.fotogramas) {
+    const v = vieja.fotogramas.find((x) => x.escena === f.escena && x.formato === f.formato)!;
+    if (['e06-h', 'e02-v'].includes(`${f.escena}-${f.formato}`)) assert.notEqual(f.ref_origen, v.ref_origen);
+    else assert.deepEqual(f, v, `${f.escena}-${f.formato}: copiado tal cual, con su registro y su costo`);
+  }
 });
 
 test('la corrida: 39 tomas en orden, fallidos con su costo y un solo reintento con semilla nueva, el pod limpio', async () => {

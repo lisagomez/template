@@ -22,6 +22,7 @@ import { FueraDeLaMaquina, SinPermisoDeGasto } from '../proveedores/red.js';
 import { FalloProveedor, type GeneradorImagen, type MotorVideo, type RespuestaClip } from '../proveedores/tipos.js';
 import type { Registro } from '../registro.js';
 import { DEPARTAMENTO_LISTA } from '../rutas.js';
+import { rehaceLista } from './departamento.js';
 import { CLASE_CLIP, CLASE_FOTOGRAMA, proyeccionDe } from '../tope.js';
 import { DESCONOCIDO, DURACION_S, toma, type Costo, type Intento } from '../tipos.js';
 
@@ -90,25 +91,53 @@ async function correClip(o: OpcionesMotorBanco, { tarea, dir, medidor }: Entrada
   return { artefactos: { salida: i.salida, motivo: i.motivo } };
 }
 
-async function correLista(o: OpcionesMotorBanco, { dir, medidor }: EntradaMotor): Promise<SalidaMotor> {
+type Pedido = ReturnType<typeof fotogramasPedidos>[number];
+type Fotograma = ManifiestoLista['fotogramas'][number];
+const contextoLista = z.union([rehaceLista, z.strictObject({})]);
+
+/** Un fotograma nuevo: dos intentos como mucho, cada uno con su semilla (la vuelta la cambia) y su asiento. */
+async function generaFotograma(o: OpcionesMotorBanco, p: Pedido, dir: string, medidor: EntradaMotor['medidor'], vuelta: number): Promise<Fotograma | null> {
+  const archivo = `${DIR_FOTOGRAMAS}/${p.escena}-${p.formato}.png`;
+  for (let n = 1; n <= 2; n += 1) {
+    medidor.antes({ usd: o.estimados[CLASE_FOTOGRAMA] ?? null });
+    const semilla = semillaDe(`${p.escena}-${p.formato}`, n + 2 * vuelta);
+    try {
+      const r = await o.imagen.genera({ escena: p.escena, formato: p.formato, prompt: p.prompt, ancho: p.ancho, alto: p.alto, semilla }, join(dir, archivo));
+      medidor.anota({ clase: CLASE_FOTOGRAMA, modelo: r.modelo, uso: null, costoUsd: r.costo.usd, origen: r.costo.origen, ref: r.refOrigen });
+      const m = await mideImagen(join(dir, archivo));
+      return { escena: p.escena, formato: p.formato, archivo, sha256: await sha256Archivo(join(dir, archivo)), ancho: m.ancho, alto: m.alto, ref_origen: r.refOrigen, costo: r.costo, semilla };
+    } catch (e) {
+      if (!(e instanceof FalloProveedor)) throw e; // dry-run y lo inesperado suben; un fallo del proveedor se anota y se reintenta
+      medidor.anota({ clase: CLASE_FOTOGRAMA, modelo: o.imagen.modelo, uso: null, costoUsd: e.costo.usd, origen: e.costo.origen, ref: e.refOrigen });
+    }
+  }
+  return null;
+}
+
+/** Un fotograma que no se rehace: la copia de la lista anterior, con su huella comprobada. No se vuelve a pagar. */
+async function copiaFotograma(previa: string, anterior: Fotograma, dir: string): Promise<Fotograma> {
+  cpSync(join(previa, anterior.archivo), join(dir, anterior.archivo));
+  if (await sha256Archivo(join(dir, anterior.archivo)) !== anterior.sha256) throw new Error(`${anterior.archivo}: la copia no coincide con la lista anterior`);
+  return anterior;
+}
+
+async function correLista(o: OpcionesMotorBanco, { tarea, dir, medidor }: EntradaMotor): Promise<SalidaMotor> {
+  const ctx = contextoLista.parse(tarea.contexto);
+  const rehace = 'rehace' in ctx ? ctx : null;
+  const previa = rehace ? join(o.volumen, rehace.previa.dir) : null;
+  const anterior = rehace && previa ? exigeLista(previa, rehace.previa.huella) : null; // la de antes, intacta, o nada
+  const pedidos = fotogramasPedidos(o.escenas);
+  const desconocidos = (rehace?.rehace ?? []).filter((k) => !pedidos.some((p) => `${p.escena}-${p.formato}` === k));
+  if (desconocidos.length > 0) throw new Error(`no son fotogramas de la lista: ${desconocidos.join(', ')}`);
   mkdirSync(join(dir, DIR_FOTOGRAMAS), { recursive: true });
   cpSync(o.rutaEscenas, join(dir, ESCENAS));
-  const fotogramas: ManifiestoLista['fotogramas'] = [];
-  for (const p of fotogramasPedidos(o.escenas)) {
-    const archivo = `${DIR_FOTOGRAMAS}/${p.escena}-${p.formato}.png`;
-    for (let n = 1; n <= 2; n += 1) {
-      medidor.antes({ usd: o.estimados[CLASE_FOTOGRAMA] ?? null });
-      try {
-        const r = await o.imagen.genera({ escena: p.escena, formato: p.formato, prompt: p.prompt, ancho: p.ancho, alto: p.alto, semilla: semillaDe(`${p.escena}-${p.formato}`, n) }, join(dir, archivo));
-        medidor.anota({ clase: CLASE_FOTOGRAMA, modelo: r.modelo, uso: null, costoUsd: r.costo.usd, origen: r.costo.origen, ref: r.refOrigen });
-        const m = await mideImagen(join(dir, archivo));
-        fotogramas.push({ escena: p.escena, formato: p.formato, archivo, sha256: await sha256Archivo(join(dir, archivo)), ancho: m.ancho, alto: m.alto, ref_origen: r.refOrigen, costo: r.costo });
-        break;
-      } catch (e) {
-        if (!(e instanceof FalloProveedor)) throw e; // dry-run y lo inesperado suben; un fallo del proveedor se anota y se reintenta
-        medidor.anota({ clase: CLASE_FOTOGRAMA, modelo: o.imagen.modelo, uso: null, costoUsd: e.costo.usd, origen: e.costo.origen, ref: e.refOrigen });
-      }
-    }
+  const fotogramas: Fotograma[] = [];
+  for (const p of pedidos) {
+    const viejo = anterior?.fotogramas.find((f) => f.escena === p.escena && f.formato === p.formato);
+    const f = previa && viejo && !rehace!.rehace.includes(`${p.escena}-${p.formato}`)
+      ? await copiaFotograma(previa, viejo, dir)
+      : await generaFotograma(o, p, dir, medidor, rehace?.vuelta ?? 0);
+    if (f) fotogramas.push(f);
   }
   const manifiesto: ManifiestoLista = { modelo: o.imagen.modelo, escenas_sha256: await sha256Archivo(join(dir, ESCENAS)), fotogramas };
   writeFileSync(join(dir, MANIFIESTO), JSON.stringify(manifiesto, null, 2));

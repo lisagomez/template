@@ -46,7 +46,27 @@
       dice «Cloudflare-hosted» y «Zero data retention», y el anuncio del 2025-08-27, «hosted on Cloudflare's
       infrastructure». Ninguna fuente oficial dice si la descripción llega a Leonardo.
     - Asentado en el libro de la corrida (`origen registro_pasarela`): cuenta para el tope.
-- [ ] **TAR-9** · Los 13 fotogramas, la lista completa entregada y su huella esperando el gate 2.
+- [x] **TAR-9** · Los 13 fotogramas, la lista completa entregada y su huella esperando el gate 2.
+  - **Hecho el 2026-11-26** con `banco-video lista --gasto`, por el trío en tres procesos A2A. La lista
+    `lista-79a80cb2` salió al primer intento: 13 fotogramas a 1280x720 y 720x1280 medidos, a 0.03155625 USD cada
+    uno, con su registro de AI Gateway.
+  - **Revisada a resolución completa antes del gate 2.** Cuatro no cumplían lo que pedía su descripción:
+    - e06-h: pulseras y anillo;
+    - e04-h: letras y números grabados;
+    - e02-v: un texto inventado en la base del vaso;
+    - e09-h: tablero de cuadros.
+  - **El laboratorio pidió rehacer los cuatro.** `--rehace` (nuevo) rehace solo los nombrados, con otra semilla, y
+    copia los demás con su huella y su registro, sin volver a pagarlos.
+    - Vuelta 1 (`lista-2892cf4f`): arregló e04-h y e02-v; e06-h quedó con un anillo.
+    - Vuelta 2 (`lista-e376cdf2`): solo e06-h, ya sin joyas.
+  - **Lista para el gate 2**: `lista-e376cdf2`, huella
+    `sha256:aa21e60efe9d5cd3fd8f98652ede35fe0414b3b527b35df7cbb4b871404cc784`.
+  - **Gasto de los tramos A y B: 0.576989 USD**, todo del registro y sin asientos sin costo. Son la sonda, 13 fotogramas
+    y 5 rehechos.
+  - **Desviaciones que siguen**, para el gate 2:
+    - e09-h, el tablero sigue de cuadros, porque «chessboard» los implica. Cumple RF-2 (sin letras ni números);
+      dejarlo liso es cambiar la descripción firmada.
+    - e02-v: la tinta ya se abre dentro del vaso, en vez de una gota que apenas toca la superficie.
 - [ ] **TAR-10** · **Gate 2**: el laboratorio aprueba la lista por escrito (RF-3).
 
 ## Tramo C · la corrida (≤ 25 USD, contando B)

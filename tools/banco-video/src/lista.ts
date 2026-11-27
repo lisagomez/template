@@ -22,6 +22,8 @@ const fotograma = z.object({
   alto: z.number().int(),
   ref_origen: z.string().nullable(),
   costo,
+  /** La semilla con que se pidió (RF-10: repetible). Las listas anteriores al 2026-11-26 no la traen. */
+  semilla: z.number().int().optional(),
 });
 
 export const manifiestoLista = z.object({ modelo: z.string().min(1), escenas_sha256: z.string().regex(/^sha256:[0-9a-f]{64}$/), fotogramas: z.array(fotograma) });

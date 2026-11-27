@@ -87,6 +87,8 @@ node tools/banco-video/bin/banco-video.ts estado --raiz /tmp/x    # solo lectura
 # Real: cobra. Cita la firma del gate 1 (TAR-7) y asienta en el libro de la corrida (~/.banco-video/corrida)
 BANCO_VIDEO_CF_CUENTA=<account_id> BANCO_VIDEO_LLAVE_CF=~/.banco-video/llaves/cloudflare \
   node tools/banco-video/bin/banco-video.ts sonda --gasto       # 1 fotograma de 512x512, ~0.009 USD
+# (mismas variables) los 13 fotogramas por el trío, que esperan el gate 2; con --rehace, solo los nombrados
+node tools/banco-video/bin/banco-video.ts lista --gasto [--rehace e02-v,e06-h]   # ~0.032 USD por fotograma
 ```
 
 En código: `corre()` lleva la corrida (lista vigente → GPU Secure → vigilante → 39 tomas → limpieza → paquete ciego),
@@ -98,7 +100,7 @@ En código: `corre()` lleva la corrida (lista vigente → GPU Secure → vigilan
 npm run prueba:tools -- banco-video
 ```
 
-54 pruebas: la regla con casos que pasan y que no, y su sello; el candado de red; RF-39; el tope predictivo; la ceguera;
+55 pruebas: la regla con casos que pasan y que no, y su sello; rehacer fotogramas antes del gate 2; el candado de red; RF-39; el tope predictivo; la ceguera;
 la revelación; el hilo; el informe recalculable; la limpieza con su sincronización y el vigilante en Python con un
 `runpodctl` falso. Dos de punta a punta, en tres procesos A2A: la corrida completa con fallos sembrados, y lo que la
 detiene (el tope, el orquestador muerto y los proveedores reales sin bandera).
