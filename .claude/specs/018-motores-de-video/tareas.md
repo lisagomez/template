@@ -26,6 +26,14 @@
     `sha256:54a7dc8292a6eb70705b5bd08f027616b3adb6ddcb5347036090b91daf32e043`: ese día coincidía con `src/regla.ts`.
   - **Faltan las llaves**: al firmar no había ninguna. `cloudflare` hace falta en el tramo B; `runpod` y `huggingface`,
     en el C. La tarea se marca cuando estén.
+    - `cloudflare`, el 2026-11-26: 53 caracteres, 0600, vence el 2026-12-31. Permisos: Workers AI Read y Write, AI
+      Gateway Read y Run, solo de esta cuenta.
+    - `runpod`, el 2026-11-26: 50 caracteres, 0600, vence el 2026-12-31. La cuenta tiene un saldo de 30 USD, sin
+      auto-pay y sin tarjeta guardada.
+      - Permisos: Pods Read y Write; Volumes, Billing y Catalog solo Read; nada de GraphQL ni Serverless.
+      - Comprobado en lectura: pods, volúmenes y facturación dan 200; plantillas, 403 («does not grant
+        templates:read»); GraphQL, 401.
+    - Falta `huggingface`.
 
 ## Tramo B · fotogramas (dentro del tope)
 

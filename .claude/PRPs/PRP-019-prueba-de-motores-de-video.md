@@ -133,6 +133,10 @@ son lo que se conserva.
     - **saldo de RunPod de unos 30 USD como tope fuera del software** (D-9);
     - llaves con **alcance mínimo**: RunPod con `pods:write`, `billing:read` y `volumes:write`, y la de Cloudflare solo
       para Workers AI y AI Gateway de esa cuenta;
+      - **Lo creado el 2026-11-26 es más estrecho.** RunPod: Pods Read/Write; Volumes, Billing y Catalog solo Read.
+        Volumes queda en lectura porque el banco solo lista volúmenes. Catalog es metadato público. GraphQL, nada:
+        la consulta de disponibilidad de `gpuTypes` pasa a la API REST en el tramo C.
+      - El alcance se comprobó en lectura: plantillas da 403 y GraphQL 401. El detalle está en `tareas.md`, TAR-7.
     - el laboratorio las revoca al cerrar el tramo D.
   - **O5 · cadena de suministro**. Controles:
     - el código de los motores, fijado por commit;
