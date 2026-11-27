@@ -19,6 +19,9 @@
  *                            TAR-9: los 13 fotogramas por el trío (tres procesos A2A), que quedan esperando
  *                            el gate 2. Con --rehace, una vuelta nueva sobre la lista encargada: solo los
  *                            nombrados, con otra semilla; los demás se copian con su huella y no se pagan.
+ *   aprueba-lista [--raiz <dir>]
+ *                            el gate 2 en el trío, por huella, con la aprobación que escribió el laboratorio
+ *                            (TAR-10). No la escribe este comando: sin esa cita, no aprueba nada.
  *
  * La corrida real (tramos B y C) no está en este comando a propósito: se arma con la firma del gate 1.
  */
@@ -30,7 +33,7 @@ import { fileURLToPath } from 'node:url';
 import { levantaLaboratorio } from '../../trio/dist/a2a/index.js';
 import { LibroDeGasto } from '../../trio/dist/index.js';
 import {
-  CLASE_FOTOGRAMA, FalloProveedor, INQUILINO, RUTA_REGLA, Registro, TOPE_USD, VALOR_GASTO, VARIABLE_GASTO, apruebaLista, cargaEscenas, cargaMotores, corre,
+  CLASE_FOTOGRAMA, FalloProveedor, INQUILINO, RUTA_REGLA, Registro, TOPE_USD, VALOR_GASTO, VARIABLE_GASTO, apruebaLista, cargaEscenas, cargaMotores, corre, listaVigente,
   creaRedLocal, encargaLista, estado, gastadoConocido, gastadoParaTope, huellaDeArchivo, leeLatido, leeLista, leeSello, levantaCloudflareSimulado, levantaPodSimulado, mideImagen,
   nubeSimulada, promptFotograma, proveedoresDe, raizPorOmision, rutasDe, traza, type Costo, type Guion, type RehaceLista,
 } from '../dist/index.js';
@@ -90,13 +93,18 @@ async function cmdEnSeco(raiz: string): Promise<void> {
   }
 }
 
-/** La firma del gate 1, citada tal cual de TAR-7 (`tareas.md` de la spec 018). Sin ella no hay bandera de gasto. */
+/** Lo que el laboratorio escribió en un gate, citado tal cual de `tareas.md` de la spec 018. Nunca lo escribe el banco. */
 const RUTA_TAREAS = fileURLToPath(new URL('../../../.claude/specs/018-motores-de-video/tareas.md', import.meta.url));
-function firmaGate1(): string {
+function citaDe(tarea: string, verbo: string): string | null {
   const texto = existsSync(RUTA_TAREAS) ? readFileSync(RUTA_TAREAS, 'utf8') : '';
-  const m = /\*\*TAR-7\*\*[\s\S]*?\*\*Firmado el [^*]+\*\*[^«]*«([^»]+)»/.exec(texto);
-  if (!m) throw new Error('no está la firma del gate 1 en TAR-7: sin firma no hay gasto');
-  return m[1].replace(/\s+/g, ' ');
+  const m = new RegExp(`\\*\\*${tarea}\\*\\*(?:(?!\\*\\*TAR-)[\\s\\S])*?\\*\\*${verbo} el [^*]+\\*\\*[^«]*«([^»]+)»`).exec(texto);
+  return m ? m[1].replace(/\s+/g, ' ') : null;
+}
+/** La firma del gate 1 (TAR-7). Sin ella no hay bandera de gasto. */
+function firmaGate1(): string {
+  const c = citaDe('TAR-7', 'Firmado');
+  if (!c) throw new Error('no está la firma del gate 1 en TAR-7: sin firma no hay gasto');
+  return c;
 }
 
 const SONDA = { escena: 'e01', formato: 'h' as const, ancho: 512, alto: 512, semilla: 1, estimadoUsd: 0.02 };
@@ -189,6 +197,31 @@ async function cmdLista(raiz: string): Promise<void> {
   }
 }
 
+/**
+ * El gate 2 en el trío: la aprobación que ESCRIBIÓ el laboratorio (TAR-10), por huella. Exige que la cita nombre la
+ * lista encargada y un prefijo de su huella; la persona es quien firma la cita. Sin bandera de gasto: aprobar no gasta.
+ */
+async function cmdApruebaLista(raiz: string): Promise<void> {
+  const cita = citaDe('TAR-10', 'Aprobado');
+  if (!cita) throw new Error('no está la aprobación del gate 2 en TAR-10: la escribe el laboratorio');
+  if (!existsSync(RUTA_LISTA_ENCARGADA(raiz))) throw new Error(`no hay lista encargada en ${raiz}`);
+  const l = JSON.parse(readFileSync(RUTA_LISTA_ENCARGADA(raiz), 'utf8')) as Encargada & { readonly solicitud: string };
+  const prefijo = /huella sha256:([0-9a-f]{8,64})/.exec(cita)?.[1];
+  const persona = /—\s*([^,]+),/.exec(cita)?.[1]?.trim();
+  if (!cita.includes(l.task_id) || !prefijo || !l.huella?.startsWith(prefijo)) throw new Error(`la aprobación citada no es de la lista encargada (${l.task_id}, ${l.huella?.slice(0, 8) ?? 'sin huella'}…)`);
+  if (!persona) throw new Error('la aprobación citada no dice quién la firma');
+  console.log(`[gate 2] aprobación citada: «${cita}»`);
+  const lab = await levantaLaboratorio({ scripts: scriptsTrio, env: { BANCO_VIDEO_RAIZ: raiz, BANCO_VIDEO_PROVEEDORES: 'reales' } });
+  try {
+    const ok = await apruebaLista(lab, l, l.huella, persona);
+    if (!ok.ok) { console.log(`[gate 2] el trío no la aprobó: ${ok.motivo ?? 'sin motivo'}`); process.exitCode = 1; return; }
+    const v = await listaVigente(lab, l.task_id);
+    console.log(`[gate 2] ${l.task_id}: aprobada por ${persona} y vigente; huella ${v.huella}. Solo esta lista puede salir a un motor (RF-3).`);
+  } finally {
+    lab.cierra();
+  }
+}
+
 const cmd = process.argv[2];
 const raiz = arg('--raiz') ?? raizPorOmision(cmd === 'en-seco' ? `en-seco-${Date.now()}` : 'corrida');
 if (cmd === 'estado') cmdEstado(raiz);
@@ -197,4 +230,5 @@ else if (cmd === 'escenas') cmdEscenas();
 else if (cmd === 'en-seco') await cmdEnSeco(raiz);
 else if (cmd === 'sonda') await cmdSonda(raiz);
 else if (cmd === 'lista') await cmdLista(raiz);
-else { console.error('uso: banco-video <estado|sello|escenas|en-seco|sonda --gasto|lista --gasto [--rehace e02-v,…]> [--raiz <dir>]'); process.exit(2); }
+else if (cmd === 'aprueba-lista') await cmdApruebaLista(raiz);
+else { console.error('uso: banco-video <estado|sello|escenas|en-seco|sonda --gasto|lista --gasto [--rehace e02-v,…]|aprueba-lista> [--raiz <dir>]'); process.exit(2); }

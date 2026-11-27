@@ -84,11 +84,12 @@ node tools/banco-video/bin/banco-video.ts sello              # la huella de la r
 node tools/banco-video/bin/banco-video.ts en-seco --raiz /tmp/x   # la corrida entera contra simulados, US$0
 node tools/banco-video/bin/banco-video.ts estado --raiz /tmp/x    # solo lectura, sin red
 
-# Real: cobra. Cita la firma del gate 1 (TAR-7) y asienta en el libro de la corrida (~/.banco-video/corrida)
-BANCO_VIDEO_CF_CUENTA=<account_id> BANCO_VIDEO_LLAVE_CF=~/.banco-video/llaves/cloudflare \
-  node tools/banco-video/bin/banco-video.ts sonda --gasto       # 1 fotograma de 512x512, ~0.009 USD
-# (mismas variables) los 13 fotogramas por el trío, que esperan el gate 2; con --rehace, solo los nombrados
+# Real: cobra. Cita la firma del gate 1 (TAR-7) y asienta en el libro de la corrida (~/.banco-video/corrida).
+# En el entorno: BANCO_VIDEO_CF_CUENTA y BANCO_VIDEO_LLAVE_CF (la RUTA al archivo 0600, nunca la llave).
+node tools/banco-video/bin/banco-video.ts sonda --gasto       # 1 fotograma de 512x512, ~0.009 USD
+# los 13 fotogramas por el trío, que esperan el gate 2; con --rehace, solo los nombrados
 node tools/banco-video/bin/banco-video.ts lista --gasto [--rehace e02-v,e06-h]   # ~0.032 USD por fotograma
+node tools/banco-video/bin/banco-video.ts aprueba-lista       # el gate 2 por huella, con la aprobación citada en TAR-10
 ```
 
 En código: `corre()` lleva la corrida (lista vigente → GPU Secure → vigilante → 39 tomas → limpieza → paquete ciego),

@@ -67,7 +67,13 @@
     - e09-h, el tablero sigue de cuadros, porque «chessboard» los implica. Cumple RF-2 (sin letras ni números);
       dejarlo liso es cambiar la descripción firmada.
     - e02-v: la tinta ya se abre dentro del vaso, en vez de una gota que apenas toca la superficie.
-- [ ] **TAR-10** · **Gate 2**: el laboratorio aprueba la lista por escrito (RF-3).
+- [x] **TAR-10** · **Gate 2**: el laboratorio aprueba la lista por escrito (RF-3).
+  - **Aprobado el 2026-11-26**, tal como lo escribió el laboratorio en la sesión: «Apruebo para el gate 2 la lista
+    lista-e376cdf2 (huella sha256:aa21e60e…), con e09-h y e02-v como están. — lisagomez, 26/11/2026». El prefijo es la
+    huella `sha256:aa21e60efe9d5cd3fd8f98652ede35fe0414b3b527b35df7cbb4b871404cc784`.
+  - Se registra en el trío con `banco-video aprueba-lista`: lee esta cita, exige que nombre la lista encargada y el
+    prefijo de su huella, y aprueba con el nombre de quien firma. Aprobar no gasta ni publica.
+  - **Registrado el 2026-11-26**: `lista-e376cdf2` aprobada por lisagomez y vigente en el trío, con la huella completa.
 
 ## Tramo C · la corrida (≤ 25 USD, contando B)
 
