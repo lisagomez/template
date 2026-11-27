@@ -1,5 +1,5 @@
 /** Lo que comparten las pruebas del banco: el guion de la simulación, temporales y el trío en tres procesos. */
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +10,11 @@ export const CONFIG = fileURLToPath(new URL('../config/', import.meta.url));
 export const RUTA_ESCENAS = join(CONFIG, 'escenas.json');
 export const ESCENAS = cargaEscenas(RUTA_ESCENAS);
 export const MOTORES = cargaMotores(join(CONFIG, 'motores.json'));
-export const temporal = (p = 'banco-video-') => mkdtempSync(join(tmpdir(), p));
+const creadas: string[] = [];
+// `node --test` corre cada archivo en su propio proceso: al salir se borra lo que creó este, pase o falle.
+// Una corrida de banco.ts dejaba ~372 MB en /tmp, que en la máquina del laboratorio vive en la RAM.
+process.on('exit', () => { for (const d of creadas) rmSync(d, { recursive: true, force: true }); });
+export const temporal = (p = 'banco-video-') => { const d = mkdtempSync(join(tmpdir(), p)); creadas.push(d); return d; };
 
 /** Una corrida simulada barata: cabe de sobra en el tope, salvo que la prueba lo cambie. */
 export const guionBase = (extra: Partial<Guion> = {}): Guion => ({
