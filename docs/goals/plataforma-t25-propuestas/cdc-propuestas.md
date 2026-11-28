@@ -33,12 +33,17 @@ entra al registro `generados` del padrón…»).
   `preguntar` 6–12 ms en local, FTS5 sin acentos, fuga entre dos bases D1 = 0 (también con `"tenant"` en el cuerpo), R2
   aislado por prefijo, DO por tenant, token alterado 401, y la salida: las mismas respuestas en D1 y en SQLite desde
   el mismo `release.json`. El núcleo no importa nada de Cloudflare (L9).
-- **No demostrado**: coste real, latencia real desde México, límites de cuenta. Sin token ni cuenta (restricción del
-  goal). La telemetría de Miniflare 5 viene ENCENDIDA por defecto: se apagó en `src/borde/index.ts`; adoptar la
+- **Medido en una cuenta real** (2026-11-28, `evidencia/borde-cuenta-real.md`; cuenta nueva en plan gratuito, solo
+  sintéticos, jurisdicción `us`, todo borrado al terminar): `preguntar` p50 158–172 ms y p95 164–178 ms desde la
+  máquina del laboratorio (atendida en DFW; el SQL en D1 tarda 0,6–1,9 ms y el resto es red), fuga entre bases 0·0,
+  token alterado 401, DO por tenant, CPU p99 3,5 ms frente al corte de 10 ms del plan gratuito.
+- **No demostrado**: R2 en la cuenta real (activarlo pide tarjeta), el coste en dinero (las unidades que se facturan sí
+  están medidas: filas leídas y CPU por petición) y los límites de un plan de pago. La telemetría de Miniflare 5 viene ENCENDIDA por defecto: se apagó en `src/borde/index.ts`; adoptar la
   herramienta exige revisar eso en cada versión.
 - **Bloquea antes de datos reales**: la AISIA (`aisia-modo-cloudflare.md`) y la residencia (no hay jurisdicción México).
 - **Decisión del laboratorio (2026-11-22)**: queda sin firmar hasta que estén firmadas la AISIA del modo Cloudflare
-  y el C3, y haya medidas de una cuenta real (fuera del goal: Cloudflare solo emulado).
+  y el C3, y haya medidas de una cuenta real (fuera del goal: Cloudflare solo emulado). Las medidas están desde el
+  2026-11-28 (menos R2); las dos firmas, no.
 
 ## 5. La llave real que firma los releases — radio: la cadena de suministro de todos los tenants
 

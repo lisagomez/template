@@ -389,6 +389,16 @@ de residencia de la spec: Postgres elástico en una región mexicana o solo el m
 Postgres elástico no se ejercieron (riesgo 9).
 **Validación**: la de la AISIA y el C3 firmados. Las mismas respuestas en el borde y fuera de él desde el mismo release
 (RF-49), medido en la cuenta real. La telemetría del proveedor, revisada en cada versión.
+**Avance (2026-11-28): medidas de una cuenta real, hechas; la fase sigue bloqueada por firma.** El laboratorio abrió una
+cuenta nueva (plan gratuito) y un token de 7 días solo para ella; `cli-borde-real` creó las tres D1 (`us`), el Worker y
+su Durable Object, midió y borró todo (`tools/plataforma/evidencia/borde-cuenta-real.md`). Desde la máquina del
+laboratorio, atendida en DFW: `preguntar` p50 158–172 ms y p95 164–178 ms (sin token, 66/80 ms); el SQL en D1 tarda
+0,6–1,9 ms y lee 11 filas, así que casi todo es red (el Worker en DFW y la D1 servida en WNAM). Fuga entre bases 0·0,
+token alterado 401, DO por tenant, CPU p50 1,8 ms y p99 3,5 ms (el plan gratuito corta a 10 ms), 0 errores. **No
+medido**: R2 (activarlo pide tarjeta; su aislamiento sigue demostrado solo en emulación), el coste en dinero (las
+unidades sí) y los límites de un plan de pago. Lo que mordió (auto-blindaje, en el código): `wrangler delete` borra el
+script y después lista los KV, que el token no puede, y sale con error; un Worker borrado aparece en la analítica como
+`__unknown__`; la analítica de Workers muestrea (contó 405 de 410).
 
 ### Fase 15: Primer cliente real — bloqueada por la decisión del laboratorio
 **Objetivo**: llevar un producto a un cliente real. **Fuera del alcance de la spec 019** (datos reales, IdP real).

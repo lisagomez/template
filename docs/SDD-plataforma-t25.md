@@ -161,6 +161,7 @@ Todos los puertos son los del laboratorio, siempre en `127.0.0.1`. Exponer cualq
 | Grafo de soluciones | `src/grafo` | incidente (huella) → solución@versión → aplicación aprobada por una persona → verificación; ranking entre tenants solo por conteos; regla candidata con 3+ tenants verificados (borrador sin firmar) | `f3-a2a-grafo.txt` |
 | Operación | `src/operacion` | error budget que congela el anillo (solo entran arreglos), mover tenant de celda, restaurar una celda, baja con exportación abierta y constancia, matriz de compatibilidad, costo con `null` donde no hay dato | `operacion-9.md`, `operacion-9-salida-y-baja.md`, `f9-anillo-congelado.txt` |
 | Borde emulado | `borde/`, `src/borde` | el Oráculo en D1 por binding con Miniflare del wrangler pineado (4.143.1), telemetría apagada; una base por tenant, prefijo R2 por tenant | `borde-8-6.md` |
+| Borde en cuenta real (laboratorio) | `src/laboratorio/cli-borde-real.ts`, `cloudflare-cuenta.ts` | el mismo Worker en una cuenta nueva (plan gratuito, jurisdicción `us`, solo sintéticos): crea, mide y borra; guarda contra la cuenta equivocada y token que no se imprime | `borde-cuenta-real.md` |
 
 ### 4.1 Por qué el sync vive en el tenant
 El tenant de F1 no tiene internet. El agente llega **autocontenido**, con su `dist` y `zod` pineado, sin el repo ni el
