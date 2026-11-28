@@ -50,8 +50,8 @@ jobs:
   resto:
     needs: plan
     runs-on: ubuntu-24.04
-    # La suma de los timeouts de sus gates: cada gate ya se corta en el suyo.
-    timeout-minutes: 239
+    # Cada gate ya se corta en el suyo; el techo para lo de fuera de los gates (TECHO_RESTO_MIN en scripts/lib/ci.mjs).
+    timeout-minutes: 45
     env:
       SELECCION: ${{ needs.plan.outputs.seleccion }}
     steps:

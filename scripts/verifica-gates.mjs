@@ -208,8 +208,10 @@ function prueba(crudo, scripts, pruebas, paquete, ci) {
       ci: (ci ?? '').replace('node scripts/corre-gates.mjs validate --sigue', 'npm run lint'),
     }],
     ['el CI borrado', { ci: null }],
+    // El timeout de `prueba:tools` y no el de otro gate: desde el techo de `resto` (CDC del 2026-11-28), los de los
+    // gates de `resto` ya no llegan al workflow, y esta siembra quedaba viva.
     ['el padron cambia y el CI no se regenera', {
-      manifiestoTexto: siembra(crudo, (m) => { m.gates.find((g) => g.activo && g.perfiles.includes('validate')).timeout_s += 600; }),
+      manifiestoTexto: siembra(crudo, (m) => { m.gates.find((g) => g.nombre === 'prueba:tools').timeout_s += 600; }),
     }],
   ];
   let cazadas = 0;
