@@ -3097,3 +3097,36 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - primera corrida en GitHub ☑ (run 45743564089, y en `pull_request` con #361, #371 y #372);
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-26
+
+### 2026-11-28 — el trabajo `resto` del CI se corta a los 45 min, no a los 239 de la suma de sus gates — radio: sistema
+
+- **Cambio**: `TECHO_RESTO_MIN = 45` en `scripts/lib/ci.mjs`, y el `timeout-minutes` de `resto` en el workflow
+  proyectado pasa de 239 a 45 (min(suma, techo)). `scripts/prueba-selector.mjs` gana dos pruebas que leen el workflow
+  que corre GitHub: cada trabajo lleva tope y el de `resto` no pasa del techo, y el techo deja pasar el gate más largo
+  al límite más lo normal. La siembra «el padrón cambia y el CI no se regenera» de `verifica:gates` pasa a mover el
+  timeout de `prueba:tools`, porque los de los gates de `resto` ya no llegan al workflow y quedaba viva. Rama
+  `ci/tope-resto` (`48b5c83a`), firmada antes del merge.
+- **Motivo**: el repo es privado y cada minuto de runner se cobra (0,006 USD en Linux). Cada gate ya se corta en su
+  `timeout_s` (el más largo, `build`, a los 30 min), así que los 239 solo los alcanzaba un cuelgue fuera de los gates
+  (`apt-get`, `npm ci`, el propio runner) o muchos gates al límite a la vez.
+- **Medido**:
+  - `resto` tarda de 5:43 a 5:54 con el repo público (4 vCPU) y 9:00 en privado (2 vCPU, #374);
+  - el peor caso de `resto` por corrida baja de 239 a 45 min de runner;
+  - 45 cubre `build` al límite (30) más lo normal (9).
+- **Lo que esta entrada NO aprueba**:
+  - cambiar el tope de `tools` (30 min por trabajo) ni el `timeout_s` de ningún gate;
+  - pasar `MODO_CI` a `selectivo`.
+- **Riesgo**: una corrida legítima de más de 45 min (varios gates lentos a la vez) sale en rojo por tope; se repite con
+  `gh run rerun`. Si un gate de `resto` sube su `timeout_s` por encima de 36 min, la prueba nueva se pone en rojo y
+  obliga a revisar el techo.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - `npm run verifica:gates` ☑: con `--prueba` 9/9 siembras (8/9 antes de arreglar la que el cambio dejaba viva) y
+    25 pruebas del runner, el selector y el workflow;
+  - contrapruebas ☑: el workflow de vuelta a 239, un trabajo sin tope y el techo a 38, las tres en rojo;
+  - regresión ☑ (capa A: `npm run regresion` 199/199; capa B: no aplica, no cambia la conducta del agente);
+  - `npm run verify:gobernanza` 179/179 ☑;
+  - `taskset -c 0-3 npm run validate` tras el commit ☑ (`48b5c83a`): 41 pasaron, 12 inactivos declarados, 0 rojos;
+  - la corrida del PR en GitHub la mira el laboratorio antes del merge (`gh pr checks`);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-28

@@ -4,7 +4,7 @@
  * El workflow no lleva la lista de gates: llama al mismo runner que `npm run validate`
  * (`corre-gates.mjs validate --sigue`), que la deriva de `.claude/gates.json` al correr. Lo que
  * se proyecta es lo que el padron y `package.json` ya dicen: el perfil, la version minima de
- * Node (`engines`), el tope de tiempo (la suma de los timeouts del perfil) y los inactivos, que
+ * Node (`engines`), el tope de tiempo (la suma de los timeouts del perfil, con techo en `resto`) y los inactivos, que
  * van a la vista para que nadie lea el CI como cobertura que no hay.
  *
  * Se genera con `npm run proyecta:gates -- --ci github --salida .github/workflows/gates.yml` y
@@ -35,6 +35,13 @@ export const RUTA_GITHUB = '.github/workflows/gates.yml';
 export const MODO_CI = 'sombra';
 /** Trabajos de `prueba:tools`. Con 4 se toca el piso de `tools/soporte-sap` (7,2 min); más no baja hasta partirla. */
 export const TRABAJOS_TOOLS = 4;
+/**
+ * Techo de `resto`, en minutos (CDC del 2026-11-28). Cada gate ya se corta en su `timeout_s` (el más largo, `build`, a
+ * los 30), así que la suma de todos (239) solo la alcanzaba un cuelgue FUERA de los gates (`apt-get`, `npm ci`, el
+ * propio runner) o muchos gates al límite a la vez, y en un repo privado cada minuto de runner se cobra. Medido: 5:43 a
+ * 5:54 con el repo público (4 vCPU) y 9:00 en privado (2 vCPU, #374). 45 deja pasar el peor gate solo más lo normal.
+ */
+export const TECHO_RESTO_MIN = 45;
 
 /** Lo que las pruebas necesitan del sistema y la imagen del runner no trae. */
 export const SISTEMA = {
@@ -140,8 +147,8 @@ export function proyectaGithub(manifiesto, paquete, perfil = 'validate') {
     '  resto:',
     '    needs: plan',
     `    runs-on: ${RUNNER}`,
-    '    # La suma de los timeouts de sus gates: cada gate ya se corta en el suyo.',
-    `    timeout-minutes: ${tope(resto)}`,
+    '    # Cada gate ya se corta en el suyo; el techo para lo de fuera de los gates (TECHO_RESTO_MIN en scripts/lib/ci.mjs).',
+    `    timeout-minutes: ${Math.min(tope(resto), TECHO_RESTO_MIN)}`,
     '    env:',
     '      SELECCION: ${{ needs.plan.outputs.seleccion }}',
     '    steps:',
