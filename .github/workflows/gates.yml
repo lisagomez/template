@@ -3,7 +3,7 @@
 # `verifica:gates` lo compara con la proyeccion y se pone rojo si divergen. Cambiar las actions,
 # el runner o la proyeccion (scripts/lib/ci.mjs) es un CDC (C1).
 #
-# Corre el perfil `validate` (42 gates activos) con el mismo runner que `npm run validate`, repartido en
+# Corre el perfil `validate` (43 gates activos) con el mismo runner que `npm run validate`, repartido en
 # 5 trabajos en paralelo. Modo de seleccion: sombra (scripts/lib/ci.mjs).
 # Inactivos declarados en el padron: NO se corren y NO cuentan como pasados.
 #   sgi:rls: Necesita Docker con la Supabase local y crea 7 cuentas sinteticas por corrida: no cabe en el gate de cada integracion.
