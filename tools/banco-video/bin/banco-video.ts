@@ -22,12 +22,18 @@
  *   aprueba-lista [--raiz <dir>]
  *                            el gate 2 en el trío, por huella, con la aprobación que escribió el laboratorio
  *                            (TAR-10). No la escribe este comando: sin esa cita, no aprueba nada.
+ *   simulacro --gasto [--gpu <tipo>] [--raiz <dir>]
+ *                            TAR-12: UN pod de verdad en Secure Cloud, con la GPU firmada o una de sus
+ *                            alternativas, que arranca como el de la corrida pero sin prepararse y con el
+ *                            vigilante a 60 s. Pasa si el pod se apaga SOLO; después se termina (no tiene
+ *                            pesos ni clips) y lo encendido se anota en el libro. Llave: BANCO_VIDEO_LLAVE_RUNPOD
+ *                            (la RUTA a un archivo 0600, nunca la llave).
  *
  * La corrida real (tramos B y C) no está en este comando a propósito: se arma con la firma del gate 1.
  */
 import { spawn } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { levantaLaboratorio } from '../../trio/dist/a2a/index.js';
@@ -36,6 +42,7 @@ import {
   CLASE_FOTOGRAMA, FalloProveedor, INQUILINO, RUTA_REGLA, Registro, TOPE_USD, VALOR_GASTO, VARIABLE_GASTO, apruebaLista, cargaEscenas, cargaMotores, corre, listaVigente,
   creaRedLocal, encargaLista, estado, gastadoConocido, gastadoParaTope, huellaDeArchivo, leeLatido, leeLista, leeSello, levantaCloudflareSimulado, levantaPodSimulado, mideImagen,
   nubeSimulada, promptFotograma, proveedoresDe, raizPorOmision, rutasDe, traza, type Costo, type Guion, type RehaceLista,
+  UMBRAL_SIMULACRO_S, cargaConfigPod, creaRed, envSimulacro, nubeRunpod, opcionesRunpodDe, paqueteDelPod, simulacro, urlDelPod,
 } from '../dist/index.js';
 
 const CONFIG = fileURLToPath(new URL('../config/', import.meta.url));
@@ -222,6 +229,48 @@ async function cmdApruebaLista(raiz: string): Promise<void> {
   }
 }
 
+const DIR_POD = fileURLToPath(new URL('../pod/', import.meta.url));
+const RUTA_PLAN_POD = join(CONFIG, 'pod.json');
+
+/** La llave de RunPod: un archivo 0600 que escribió el laboratorio. Se dice presente y su largo; el valor, nunca. */
+function llaveRunpod(): () => string {
+  const ruta = process.env.BANCO_VIDEO_LLAVE_RUNPOD;
+  if (!ruta || !existsSync(ruta)) throw new Error(`falta la llave de RunPod (BANCO_VIDEO_LLAVE_RUNPOD ${ruta ? 'apunta a un archivo ausente' : 'sin declarar'})`);
+  if ((statSync(ruta).mode & 0o077) !== 0) throw new Error('la llave de RunPod la pueden leer otros usuarios: tiene que ser 0600');
+  console.log(`[simulacro] llave de RunPod presente (${readFileSync(ruta, 'utf8').trim().length} caracteres)`);
+  return () => readFileSync(ruta, 'utf8').trim();
+}
+
+/** TAR-12: el vigilante apaga solo un pod de verdad, antes de bajar un peso. */
+async function cmdSimulacro(raiz: string): Promise<void> {
+  if (!process.argv.includes('--gasto')) throw new Error('el simulacro enciende una GPU en RunPod y cobra: pásale --gasto');
+  const firmadas = [motores.gpu.tipo, ...((motores.gpu as { alternativas?: string[] }).alternativas ?? [])];
+  const gpu = arg('--gpu') ?? motores.gpu.tipo;
+  if (!firmadas.includes(gpu)) throw new Error(`${gpu} no está en el plan firmado (${firmadas.join(', ')}): otra GPU es cambiar el plan`);
+  console.log(`[simulacro] firma del gate 1: «${firmaGate1()}»`);
+  const config = cargaConfigPod(RUTA_PLAN_POD);
+  const paquete = paqueteDelPod(DIR_POD, RUTA_PLAN_POD);
+  const red = creaRed({ gasto: true }); // --gasto y la firma citada: lo que pone la bandera en los otros comandos
+  const tokenPod = randomBytes(32).toString('hex');
+  const nube = nubeRunpod(opcionesRunpodDe(config, { red, llave: llaveRunpod(), tokenPod, paquete }));
+  const nombre = `banco-simulacro-${randomUUID().slice(0, 8)}`;
+  console.log(`[simulacro] ${gpu} en Secure, imagen ${config.runpod.imagen}; código ${paquete.huella}; vigilante a ${UMBRAL_SIMULACRO_S} s`);
+  const r = await simulacro({
+    nube, red, gpu, nombre, prefijo: 'banco-simulacro', env: envSimulacro(paquete, config.runpod.puerto, tokenPod), tokenPod, codigo: paquete.huella,
+    basePod: (id) => urlDelPod(id, config.runpod.puerto), libro: new LibroDeGasto(rutasDe(raiz).gasto), dir: join(raiz, 'simulacro', nombre),
+    estimadoUsd: 1, umbralS: UMBRAL_SIMULACRO_S, avisa: (m) => { console.log(`[simulacro] ${m}`); },
+  });
+  const porVigilante = r.apagadoPorVigilante === 'confirmado' || r.apagadoPorVigilante === 'anunciado';
+  const veredicto = r.fallo ? `NO PASÓ: ${r.fallo}` : !r.apagadoSolo ? 'NO PASÓ: no se apagó solo'
+    : porVigilante ? `PASÓ: el pod se apagó solo y el registro dice que fue el vigilante (${r.apagadoPorVigilante})`
+      : `NO PASÓ: se apagó solo, pero el registro ${r.apagadoPorVigilante === null ? 'no se pudo leer' : `no muestra al vigilante apagando (${r.apagadoPorVigilante})`}`;
+  console.log(`[simulacro] ${veredicto}`);
+  console.log(`[simulacro] respondió a los ${r.respondioEnS ?? '?'} s; apagado ${r.apagadoEnS ?? '?'} s después; último latido leído ${JSON.stringify(r.vigilante)}`);
+  for (const l of r.lineasVigilante) console.log(`[simulacro]   vigilante: ${l}`);
+  console.log(`[simulacro] costo a tarifa ${r.costoUsd ?? 'desconocido'} USD (en el libro); inventario ${JSON.stringify(r.inventario)}`);
+  if (r.fallo || !r.apagadoSolo || !porVigilante) process.exitCode = 1;
+}
+
 const cmd = process.argv[2];
 const raiz = arg('--raiz') ?? raizPorOmision(cmd === 'en-seco' ? `en-seco-${Date.now()}` : 'corrida');
 if (cmd === 'estado') cmdEstado(raiz);
@@ -231,4 +280,5 @@ else if (cmd === 'en-seco') await cmdEnSeco(raiz);
 else if (cmd === 'sonda') await cmdSonda(raiz);
 else if (cmd === 'lista') await cmdLista(raiz);
 else if (cmd === 'aprueba-lista') await cmdApruebaLista(raiz);
-else { console.error('uso: banco-video <estado|sello|escenas|en-seco|sonda --gasto|lista --gasto [--rehace e02-v,…]|aprueba-lista> [--raiz <dir>]'); process.exit(2); }
+else if (cmd === 'simulacro') await cmdSimulacro(raiz);
+else { console.error('uso: banco-video <estado|sello|escenas|en-seco|sonda --gasto|lista --gasto [--rehace e02-v,…]|aprueba-lista|simulacro --gasto [--gpu <tipo>]> [--raiz <dir>]'); process.exit(2); }

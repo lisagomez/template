@@ -74,11 +74,17 @@ export interface PodDePrueba {
   cierra(): void;
 }
 
-/** Levanta `pod/servidor.py` con su plan de prueba y espera a que escuche. Con `dir`, sobre el volumen de otro (un reinicio). */
-export async function levantaPod(o: { malo?: boolean; prepara?: boolean; env?: Record<string, string>; dir?: string } = {}): Promise<PodDePrueba> {
+export const SONDA_OK = { ok: true, falta: [], runpodctl: '/usr/bin/runpodctl', version: 'runpodctl v1.14.4', llave: 'presente (40 caracteres)' };
+
+/**
+ * Levanta `pod/servidor.py` con su plan de prueba y espera a que escuche. Con `dir`, sobre el volumen de otro (un reinicio).
+ * El vigilante no corre aquí: su latido con la sonda lo deja la prueba (`sonda`; `null`, sin latido).
+ */
+export async function levantaPod(o: { malo?: boolean; prepara?: boolean; env?: Record<string, string>; dir?: string; sonda?: Record<string, unknown> | null } = {}): Promise<PodDePrueba> {
   const dir = o.dir ?? temporal('banco-pod-');
   const raiz = join(dir, 'workspace');
-  mkdirSync(raiz, { recursive: true });
+  mkdirSync(join(raiz, '.banco'), { recursive: true });
+  if (!o.dir && o.sonda !== null) writeFileSync(join(raiz, '.banco', 'latido.json'), JSON.stringify({ cuando: new Date().toISOString(), apagar: false, motivo: 'prueba', sonda: o.sonda ?? SONDA_OK }));
   if (!o.dir) writeFileSync(join(dir, 'pod.json'), JSON.stringify(planDePrueba(dir, o)));
   const token = randomBytes(32).toString('hex');
   const proc = spawn('python3', ['-I', '-B', join(DIR_POD, 'servidor.py')], {

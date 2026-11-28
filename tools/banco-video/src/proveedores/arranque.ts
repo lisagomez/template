@@ -4,7 +4,8 @@
  * del contenedor, comprimido, con su huella SHA-256:
  *
  *   1. el contenedor lo desempaca en `/opt/banco` SOLO si la huella coincide (si no, no arranca);
- *   2. levanta el vigilante (RF-23) en un bucle que lo reinicia si cae, ANTES que el servidor;
+ *   2. levanta el vigilante (RF-23) en un bucle que lo reinicia si cae, ANTES que el servidor. Lo que dice
+ *      va al volumen y al registro del contenedor, que la API de RunPod sirve aunque el pod esté apagado;
  *   3. y deja como proceso principal al servidor del banco, que se prepara y sirve el protocolo.
  *
  * El servidor repite esa huella en `/salud` y el conductor exige que sea la que mandó: así queda
@@ -92,7 +93,7 @@ export const PROGRAMA_ARRANQUE = [
   'mkdir -p "$BANCO_DIR" "$BANCO_CODIGO_DIR"',
   `python3 -I -B -c '${DESEMPACA}'`,
   'unset BANCO_CODIGO',
-  '( while true; do python3 -I -B "$BANCO_CODIGO_DIR/vigilante.py" || true; sleep 5; done ) >>"$BANCO_DIR/vigilante.log" 2>&1 &',
+  '( while true; do python3 -I -B "$BANCO_CODIGO_DIR/vigilante.py" || true; sleep 5; done ) 2>&1 | tee -a "$BANCO_DIR/vigilante.log" &',
   'exec python3 -I -B "$BANCO_CODIGO_DIR/servidor.py" >>"$BANCO_DIR/servidor.log" 2>&1',
 ].join('\n');
 

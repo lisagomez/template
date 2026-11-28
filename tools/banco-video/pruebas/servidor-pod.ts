@@ -91,6 +91,19 @@ test('siembra RF-38: un fotograma con otra huella se rechaza antes de tocar el m
   } finally { pod.cierra(); }
 });
 
+test('siembra RF-23: sin un vigilante que diga que puede apagar, el pod no prepara nada (no baja un peso)', async () => {
+  for (const [sonda, motivo] of [[null, /no dijo si puede apagar/], [{ ok: false, falta: ['runpodctl'] }, /falta runpodctl/]] as const) {
+    const pod = await levantaPod({ sonda, env: { BANCO_ESPERA_VIGILANTE_S: '1' } });
+    try {
+      const s = await pod.espera('error');
+      assert.match(String(s.motivo), motivo);
+      assert.match(String(s.motivo), /RF-23/);
+      assert.deepEqual(s.pasos, {}, 'ningún paso de la preparación corrió');
+      assert.equal(existsSync(join(pod.raiz, 'pesos')), false);
+    } finally { pod.cierra(); }
+  }
+});
+
 test('siembra: sin el token de la corrida, ni la salud (401)', async () => {
   const pod = await levantaPod({ prepara: false });
   try {

@@ -108,3 +108,25 @@ test('un rechazo de la API trae su motivo, y nunca la llave', async () => {
   const { f } = espia([catalogo({ secure: true, availability: 'HIGH' }), () => Response.json({ title: 'Conflict', detail: 'no capacity for NVIDIA H100 NVL' }, { status: 409 })]);
   await assert.rejects(nubeRunpod(opciones(f, { llave: () => 'llave-secreta' })).crea({ nombre: 'b', gpu: GPU, env: {} }), (e: Error) => /409.*no capacity/.test(e.message) && !e.message.includes('llave-secreta'));
 });
+
+test('el registro del pod sale del flujo SSE de /v2/pods/{id}/logs, que no se cierra solo: se lee hasta que se calla', async () => {
+  const enc = new TextEncoder();
+  let cancelado = false;
+  const flujo = new ReadableStream<Uint8Array>({
+    start(c) {
+      c.enqueue(enc.encode('id: 1\ndata: {"ts":"2026-11-28T10:47:00Z","source":"container","line":"{\\"apagando\\": \\"m\\"}"}\n\nid: 2\ndata: {"ts":"2026-11-28T10:47:01Z","so'));
+      c.enqueue(enc.encode('urce":"system","line":"stop container"}\n\n'));
+    },
+    cancel() { cancelado = true; },
+  });
+  const { f, llamadas } = espia([() => new Response(flujo, { status: 200, headers: { 'content-type': 'text/event-stream' } })]);
+  const lineas = await nubeRunpod(opciones(f, { registroQuietoMs: 100 })).registro!('pod-1');
+  assert.deepEqual(lineas, [{ ts: '2026-11-28T10:47:00Z', fuente: 'container', linea: '{"apagando": "m"}' }, { ts: '2026-11-28T10:47:01Z', fuente: 'system', linea: 'stop container' }]);
+  assert.equal(new URL(llamadas[0]!.url).pathname, '/v2/pods/pod-1/logs');
+  assert.ok(cancelado, 'la conexión no queda abierta');
+});
+
+test('un rechazo del registro trae el motivo de la API, sin la llave', async () => {
+  const { f } = espia([() => new Response('{"detail":"api key does not grant pods:logs"}', { status: 403 })]);
+  await assert.rejects(nubeRunpod(opciones(f, { llave: () => 'rpa_secreta' })).registro!('pod-1'), (e: Error) => /403: .*does not grant pods:logs/.test(e.message) && !e.message.includes('rpa_secreta'));
+});

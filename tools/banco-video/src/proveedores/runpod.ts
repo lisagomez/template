@@ -13,9 +13,12 @@
  *  - estados: PROVISIONING, STARTING, RUNNING, EXITED, ERROR, TERMINATED;
  *  - acciones `POST /v2/pods/{id}/action` con `start`, `stop`, `restart` o `terminate`;
  *  - listas paginadas: `{ pods: [...] }` y `{ networkVolumes: [...] }`;
- *  - facturación por pod: `GET /v2/billing/pods?podId=…&bucketSize=hour` → `records[].totalAmount`.
+ *  - facturación por pod: `GET /v2/billing/pods?podId=…&bucketSize=hour` → `records[].totalAmount`;
+ *  - registro: `GET /v2/pods/{id}/logs?tail=…` (alcance `pods:read`), un flujo SSE que no se cierra solo, con
+ *    `data: {source, line, ts}` del contenedor (`container`) y del host (`system`). Se lee hasta que se calla.
  *
- * ESTADO: el esquema está verificado; un pod creado, todavía no (el simulacro del tramo C lo hace).
+ * ESTADO: el esquema está verificado, y un pod de verdad se creó, respondió y se terminó con este adaptador
+ * (simulacro del vigilante, 2026-11-28, TAR-12).
  * El esquema no admite campos desconocidos: un campo de más hace que la API rechace la petición, sin
  * gastar.
  *
@@ -25,7 +28,7 @@
  * dentro del pod, con su token de un solo uso: la llave de RunPod no viaja allá.
  */
 import type { Red } from './red.js';
-import type { ArchivoRemoto, Disponibilidad, EstadoPod, NubeGpu } from './tipos.js';
+import type { ArchivoRemoto, Disponibilidad, EstadoPod, LineaRegistro, NubeGpu } from './tipos.js';
 
 const BASE = 'https://api.runpod.io/v2';
 
@@ -58,6 +61,8 @@ export interface OpcionesRunpod {
   readonly arranque?: { readonly entrypoint: readonly string[]; readonly cmd: readonly string[] };
   /** Solo para pruebas: otra base para la API. */
   readonly base?: string;
+  /** Solo para pruebas: cuánto silencio cierra la lectura del registro (por omisión, 4 s; en total, 20 s como mucho). */
+  readonly registroQuietoMs?: number;
 }
 
 /** El proxy HTTP de RunPod (docs pods/configuration/expose-ports): público, por eso el servidor exige token. Máx. 100 s por petición. */
@@ -135,6 +140,51 @@ async function inventarioDe(o: OpcionesRunpod, prefijo: string): Promise<{ pods:
   return { pods: nuestros(pods.pods), volumenes: nuestros(vols.networkVolumes) };
 }
 
+const lineaDe = (l: string): LineaRegistro | null => {
+  if (!l.startsWith('data:')) return null;
+  try {
+    const d = JSON.parse(l.slice(5)) as { ts?: unknown; source?: unknown; line?: unknown };
+    return { ts: String(d.ts ?? ''), fuente: String(d.source ?? ''), linea: String(d.line ?? '') };
+  } catch {
+    return null;
+  }
+};
+
+/** El registro del pod: lo guardado (`tail`) y lo que siga llegando, hasta que se calla o pasa el máximo. */
+async function registroDe(o: OpcionesRunpod, id: string): Promise<LineaRegistro[]> {
+  o.red.exige('RunPod');
+  const ac = new AbortController();
+  const r = await o.red.pide('RunPod', `${o.base ?? BASE}/pods/${id}/logs?tail=1000`, { headers: { authorization: `Bearer ${o.llave()}`, accept: 'text/event-stream' }, signal: ac.signal });
+  if (!r.ok || !r.body) {
+    const detalle = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300); // el motivo de la API, nunca la llave
+    ac.abort();
+    throw new Error(`RunPod GET /pods/{id}/logs respondió ${r.status}${detalle ? `: ${detalle}` : ''}`);
+  }
+  const lector = r.body.getReader();
+  const dec = new TextDecoder();
+  const lineas: LineaRegistro[] = [];
+  const fin = Date.now() + 20_000;
+  let resto = '';
+  let reloj: ReturnType<typeof setTimeout> | undefined;
+  try {
+    for (;;) {
+      const espera = Math.min(o.registroQuietoMs ?? 4_000, fin - Date.now());
+      if (espera <= 0) break;
+      const t = await Promise.race([lector.read(), new Promise<null>((ok) => { reloj = setTimeout(() => { ok(null); }, espera); })]);
+      clearTimeout(reloj);
+      if (!t || t.done) break;
+      const partes = (resto + dec.decode(t.value, { stream: true })).split('\n');
+      resto = partes.pop() ?? '';
+      for (const l of partes) { const x = lineaDe(l); if (x) lineas.push(x); }
+    }
+  } finally {
+    clearTimeout(reloj);
+    ac.abort();
+    await lector.cancel().catch(() => {});
+  }
+  return lineas;
+}
+
 export function nubeRunpod(o: OpcionesRunpod): NubeGpu {
   return {
     disponibilidad: (gpu) => disponibilidadDe(o, gpu),
@@ -160,5 +210,6 @@ export function nubeRunpod(o: OpcionesRunpod): NubeGpu {
       return filas.length ? filas.reduce((n, f) => n + (f.totalAmount ?? 0), 0) : null;
     },
     inventario: (prefijo) => inventarioDe(o, prefijo),
+    registro: (id) => registroDe(o, id),
   };
 }

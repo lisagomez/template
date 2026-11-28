@@ -16,14 +16,21 @@ laboratorio no viaja al pod. APAGAR, no terminar: terminar borraría el volumen 
 no se trajeron todavía (lazo l-sincronizado).
 
 Cada vuelta deja su latido en ``$BANCO_DIR/latido.json``; el servidor lo sirve en ``/salud`` y el
-conductor exige un latido reciente antes del primer clip.
+conductor exige un latido reciente antes del primer clip. Cada vuelta también va a la salida, una línea
+JSON; antes de apagar, otra con ``apagando``. El arranque la manda al registro del contenedor, que RunPod
+guarda y la API sirve (``GET /v2/pods/{id}/logs``): así queda escrito quién apagó, aunque el pod no vuelva.
 
-``--una-vez`` corre una sola vuelta (pruebas y arranque). ``VIGILANTE_AHORA`` (segundos epoch) fija el
-reloj: solo para pruebas.
+Al arrancar (en bucle) se sonda a sí mismo, una vez: ¿está ``runpodctl``, está el id del pod, trae RunPod
+la llave acotada? La sonda va en cada latido, y el servidor no prepara nada (no baja un peso) si dice que
+este vigilante no podría apagar. La llave se dice presente y su largo; nunca su valor.
+
+``--una-vez`` corre una sola vuelta (pruebas y arranque); ``--sonda`` imprime solo la sonda.
+``VIGILANTE_AHORA`` (segundos epoch) fija el reloj: solo para pruebas.
 """
 import datetime
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -99,12 +106,36 @@ def apaga(pod):
     return "NO SE PUDO APAGAR: " + ultimo
 
 
+def sonda():
+    """¿Podría apagar este pod? Lo indispensable decide (``runpodctl`` y el id del pod); la llave y la versión se
+    informan. Que apaga de verdad lo mostró el simulacro con esta misma imagen (TAR-12): esto vigila que siga así."""
+    ruta = shutil.which("runpodctl")
+    version = None
+    if ruta:
+        try:
+            r = subprocess.run([ruta, "version"], capture_output=True, text=True, timeout=10)
+            version = (r.stdout or r.stderr).strip().splitlines()[0][:80] if (r.stdout or r.stderr).strip() else None
+        except (OSError, subprocess.TimeoutExpired):
+            version = None
+    llave = os.environ.get("RUNPOD_API_KEY", "")
+    falta = [n for n, ok in (("runpodctl", ruta), ("RUNPOD_POD_ID", os.environ.get("RUNPOD_POD_ID"))) if not ok]
+    return {"ok": not falta, "falta": falta, "runpodctl": ruta, "version": version,
+            "llave": ("presente (%d caracteres)" % len(llave)) if llave else "ausente"}
+
+
+SONDA = None  # la de este arranque; en --una-vez no se sonda (no llama a nada que no sea apagar)
+
+
 def vuelta():
     t = ahora()
     inicio = arranque(t)
     apagar, motivo = decide(t, lee_json("actividad.json"), inicio)
     latido = {"cuando": iso(t), "apagar": apagar, "motivo": motivo}
+    if SONDA is not None:
+        latido["sonda"] = SONDA
     if apagar:
+        # antes de llamar: si el contenedor muere durante la llamada, el registro ya dice quién apagó y por qué
+        print(json.dumps({"cuando": iso(t), "apagando": motivo}, ensure_ascii=False), flush=True)
         pod = os.environ.get("RUNPOD_POD_ID", "")
         latido["accion"] = apaga(pod) if pod else "NO SE PUDO APAGAR: falta RUNPOD_POD_ID"
     escribe_json("latido.json", latido)
@@ -113,9 +144,14 @@ def vuelta():
 
 
 def main():
+    global SONDA
+    if "--sonda" in sys.argv:
+        print(json.dumps(sonda(), ensure_ascii=False), flush=True)
+        return
     if "--una-vez" in sys.argv:
         vuelta()
         return
+    SONDA = sonda()
     while True:
         vuelta()
         time.sleep(PAUSA_S)

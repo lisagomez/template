@@ -88,6 +88,9 @@ export interface Disponibilidad {
 }
 
 /** El ciclo de la GPU, FUERA del trío (punto 3 del plan): encender, armar el vigilante, apagar y borrar. */
+/** Una línea del registro del pod: del contenedor (su salida) o del host (lo que hizo la nube con él). */
+export interface LineaRegistro { readonly ts: string; readonly fuente: string; readonly linea: string }
+
 export interface NubeGpu {
   /** RF-39: si la GPU solo está en Community Cloud, esto lo dice y no se crea nada. */
   disponibilidad(gpu: string): Promise<Disponibilidad>;
@@ -101,4 +104,6 @@ export interface NubeGpu {
   cobrado(id: string): Promise<number | null>;
   /** Lo que queda de la prueba en la nube: tiene que dar 0 y 0 al terminar (RF-24). */
   inventario(prefijo: string): Promise<{ pods: number; volumenes: number }>;
+  /** El registro del pod, también apagado; se pierde al terminarlo. Si la nube no lo da, no está. */
+  registro?(id: string): Promise<LineaRegistro[]>;
 }

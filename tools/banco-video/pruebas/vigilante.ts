@@ -24,7 +24,11 @@ function vuelta(dir: string, t: number, actividad: object | null, extra: Record<
   const salida = execFileSync('python3', ['-I', VIGILANTE, '--una-vez'], {
     env: { NODE_ENV: 'test', PATH: `${bin}:/usr/bin:/bin`, BANCO_DIR: join(dir, 'banco'), RUNPOD_POD_ID: 'pod-prueba', VIGILANTE_AHORA: String(t), ...extra }, encoding: 'utf8',
   });
-  return { latido: JSON.parse(salida) as { apagar: boolean; motivo: string; accion?: string }, llamadas: existsSync(join(dir, 'llamadas.txt')) ? readFileSync(join(dir, 'llamadas.txt'), 'utf8') : '' };
+  const lineas = salida.trim().split('\n');
+  return {
+    latido: JSON.parse(lineas.at(-1)!) as { apagar: boolean; motivo: string; accion?: string }, previas: lineas.slice(0, -1).map((l) => JSON.parse(l) as { apagando?: string }),
+    llamadas: existsSync(join(dir, 'llamadas.txt')) ? readFileSync(join(dir, 'llamadas.txt'), 'utf8') : '',
+  };
 }
 
 const nuevo = () => { const d = temporal('vigilante-'); mkdirSync(join(d, 'banco')); return d; };
@@ -37,6 +41,7 @@ test('RF-23: sin clip en curso, a los 9 minutos no apaga y a los 11 sí, con el 
   assert.equal(r.latido.apagar, true);
   assert.equal(r.llamadas.trim(), 'pod stop pod-prueba', 'APAGA (no termina): el volumen con clips sin traer se conserva');
   assert.match(r.latido.accion ?? '', /apagado/);
+  assert.match(r.previas[0]?.apagando ?? '', /sin clip en curso/, 'antes de llamar a runpodctl dice que apaga y por qué');
 });
 
 test('un clip en curso no se interrumpe, pero uno colgado más de 45 minutos sí', () => {
@@ -59,6 +64,21 @@ test('cada vuelta deja su latido, y si no puede apagar lo dice en vez de callar'
   const d = nuevo();
   vuelta(d, INICIO, { en_curso: false, ultima: iso(INICIO) });
   const sin = execFileSync('python3', ['-I', VIGILANTE, '--una-vez'], { env: { NODE_ENV: 'test', PATH: '/usr/bin:/bin', BANCO_DIR: join(d, 'banco'), RUNPOD_POD_ID: 'p', VIGILANTE_AHORA: String(INICIO + 3600) }, encoding: 'utf8' });
-  assert.match(JSON.parse(sin).accion, /NO SE PUDO APAGAR/);
+  assert.match((JSON.parse(sin.trim().split('\n').at(-1)!) as { accion: string }).accion, /NO SE PUDO APAGAR/);
   assert.equal((JSON.parse(readFileSync(join(d, 'banco', 'latido.json'), 'utf8')) as { cuando: string }).cuando, iso(INICIO + 3600).replace('.000Z', 'Z'));
+});
+
+test('la sonda del arranque: dice si podría apagar, y la llave solo presente con su largo', () => {
+  const d = nuevo();
+  const bin = join(d, 'bin');
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(join(bin, 'runpodctl'), '#!/bin/sh\n[ "$1" = version ] && echo "runpodctl v1.14.4"\n');
+  chmodSync(join(bin, 'runpodctl'), 0o755);
+  const llave = 'rpa_' + 'Z'.repeat(36);
+  const sonda = (path: string, extra: Record<string, string>) => JSON.parse(execFileSync('python3', ['-I', VIGILANTE, '--sonda'], { env: { NODE_ENV: 'test', PATH: path, BANCO_DIR: join(d, 'banco'), ...extra }, encoding: 'utf8' })) as { ok: boolean; falta: string[]; version: string | null; llave: string };
+  const bien = sonda(`${bin}:/usr/bin:/bin`, { RUNPOD_POD_ID: 'p', RUNPOD_API_KEY: llave });
+  assert.deepEqual([bien.ok, bien.falta, bien.version, bien.llave], [true, [], 'runpodctl v1.14.4', 'presente (40 caracteres)']);
+  assert.ok(!JSON.stringify(bien).includes('ZZZZ'), 'el valor de la llave nunca sale');
+  const sin = sonda('/usr/bin:/bin', { RUNPOD_API_KEY: llave });
+  assert.deepEqual([sin.ok, sin.falta], [false, ['runpodctl', 'RUNPOD_POD_ID']]);
 });

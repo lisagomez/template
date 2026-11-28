@@ -117,7 +117,7 @@
     - **Sigue abierto**: las dependencias de Wan van por rango y las de LTX sin `uv.lock` (el repositorio no lo trae);
       el pod registra lo que instaló (`uv pip freeze` y la huella del lock) en `preparacion.json`. Es la brecha O5 ya
       declarada en el PRP.
-- [ ] **TAR-12** · Verificar RunPod REST v2 campo por campo con lecturas que no cobran. Después, el simulacro del vigilante:
+- [x] **TAR-12** · Verificar RunPod REST v2 campo por campo con lecturas que no cobran. Después, el simulacro del vigilante:
   con un umbral de 60 s, el pod pasa solo a `EXITED`.
   - **Avance del 2026-11-26** (en pausa por decisión del laboratorio). La fuente es la especificación publicada
     (`GET https://api.runpod.io/v2/openapi.json`, «Runpod REST API 2.0.0») más lecturas con la llave.
@@ -168,10 +168,79 @@
     - **Lo que queda abierto con la A100 SXM**:
       - es la más lenta;
       - con 80 GB, LTX carga unos 66 GiB de pesos sin bajar nada a la CPU, y puede no caber a 1280x704. Si no cabe, el
-        informe lo dice («no cabe»); `--offload` o `--quantization` cambiarían la receta.
+        informe lo dice («no cabe»); `--offload` o `--quantization` cambiarían la receta. **Corregido el 2026-11-28** (ver
+        «Memoria de LTX en 80 GB»): LTX no tiene los 66 GiB en la GPU a la vez.
       - El simulacro lo muestra antes del primer clip.
     - **Decide el laboratorio**: la A100 SXM está en el plan firmado; cualquier otra GPU con existencias exige
       cambiar el plan.
+  - **Decidido el 2026-11-28**, tal como lo escribió el laboratorio en la sesión: «usa la A100 SXM y lanza el
+    simulacro». La A100-SXM4-80GB es la segunda alternativa firmada en el gate 1 (`config/motores.json`), así que no
+    cambia el plan.
+    - El simulacro es `banco-video simulacro --gasto --gpu "NVIDIA A100-SXM4-80GB"`. Solo acepta la GPU firmada o sus
+      alternativas, cita la firma del gate 1 y lleva un tope propio de 1 USD estimado.
+    - Para la corrida, `motores.json` sigue nombrando la H100 NVL como principal. Cambiarlo a la A100 se hace al armar
+      la corrida, con esta cita (RF-7: la misma GPU para los dos motores abiertos).
+  - **Simulacro del 2026-11-28: PASÓ.** Pod `kuotbyvl8pp1jg`, A100-SXM4-80GB en `SECURE`, a 2.19 USD/h (`cost` de la
+    respuesta).
+    - Arrancó con el cuerpo real de `POST /v2/pods`: la imagen por digest, 40 GB de disco, 260 GB en `/workspace`, CUDA
+      13.2 o más y 128 GB de RAM. La API lo aceptó sin rechazar ningún campo.
+    - A los **33 s** de crearse, el servidor respondió por el proxy con el token y con la huella del código mandado
+      (`sha256:d68a80ac…11bd`), en `en_espera`, y el vigilante latía.
+    - **33 s después estaba `EXITED`** sin que el conductor llamara a `stop`. El último latido leído decía «sin clip en
+      curso hace 50 s» (umbral de 60 s, vuelta cada 10 s): el apagado cae en la vuelta siguiente.
+    - Después se terminó: el pod da 404, la lista de pods queda vacía y los volúmenes en 0 (RF-24).
+    - El costo a tarifa es **0.040466 USD** (66 s). Está en el libro como `gpu_sin_clip`, y el gasto para el tope queda
+      en **0.617455 USD**. La facturación del pod aún no lo trae (0 registros a las 11:00 UTC); se concilia en el tramo D.
+    - **Lo que no queda probado del todo**: que el apagado lo hizo `runpodctl` con la llave del pod, y no una caída del
+      contenedor. Lo dice el tiempo, no el registro del vigilante, que se fue con el pod al terminarlo. Para tenerlo
+      escrito, el simulacro tendría que leer el registro del contenedor (`GET /v2/pods/{id}/logs`) antes de terminarlo.
+    - Sin marcar por eso. Evidencia: `~/.banco-video/corrida/simulacro/banco-simulacro-*/simulacro.json`.
+  - **Segundo simulacro, el mismo día, para leer quién apagó**:
+    - El vigilante ya escribe «apagando» antes de llamar a `runpodctl`. Su salida va también al registro del
+      contenedor, y el simulacro lee ese registro (`GET /v2/pods/{id}/logs`) antes de terminar el pod.
+    - Pod `s7x7hwwwcsa0l9`, A100-SXM4-80GB en `SECURE`: respondió a los **23 s** y estaba `EXITED` **44 s después**
+      sin que el conductor lo apagara. Se terminó, y el inventario quedó en 0 y 0.
+    - El costo a tarifa es **0.040707 USD**, y el gasto para el tope queda en **0.658162 USD**.
+    - **El registro dio 403**, y el motivo no quedó guardado; ahora el adaptador lo guarda. Con el pod terminado, la
+      API responde 404 antes de mirar permisos, así que el motivo solo se lee con un pod vivo.
+    - La llave tiene Pods Read, y la especificación dice que `/logs` pide `pods:read`. O la consola separa ese permiso,
+      o el registro no se sirve con el pod apagado.
+    - Sigue sin marcar: quién apagó lo dice otra vez solo el tiempo, ahora en dos pods.
+  - **Análisis del 2026-11-28, sin gastar** (lecturas que no cobran):
+    - **Lo cobrado de verdad**: el saldo de RunPod pasó de 30 a **29.9121 USD** (`GET /v2/billing/balance`), así que los
+      dos simulacros costaron **0.0879 USD**, unos 0.044 cada uno.
+      - El libro anota 0.0812 a tarifa: subestima un 8 %, por el almacenamiento y los segundos alrededor de la creación.
+      - La facturación por pod sigue sin registros. Se concilia en el tramo D.
+    - **La auditoría** (`GET /v2/audit-logs`, que dice quién hizo cada acción) da 403 con «this API key does not grant
+      audit:read». Así responde RunPod cuando falta un permiso. `/logs` pide `pods:read`, el mismo que `GET /pods`, que
+      sí funciona: el 403 de `/logs` apunta a que el pod estaba apagado, no a la llave.
+    - **El tiempo, en los dos pods**: `EXITED` a los 66 y 67 s de crearlo. El último latido iba en 50 y 49 s, el
+      umbral es de 60 s y el vigilante da una vuelta cada 10 s, así que el apagado cae en su vuelta.
+    - Las otras explicaciones no encajan:
+      - nadie más llamó a `stop`: el conductor solo crea, consulta y termina;
+      - el servidor no tiene ningún temporizador;
+      - si faltaran `runpodctl` o el permiso de la llave, el pod seguiría encendido y el conductor lo habría apagado a
+        los 300 s.
+  - **Memoria de LTX en 80 GB (2026-11-28, sin gastar)**. Fuentes: el código de LTX-2 en `f0f2f86` y los tamaños en la
+    API de Hugging Face, en la revisión fijada.
+    - Los archivos: el transformador de 22B en bf16, **39.13 GiB**; Gemma 4 12B, **24.46 GiB**; los VAE de video y audio
+      y el escalador, 2.64 GiB.
+    - `ltx_pipelines/utils/blocks/__init__.py`: «each block owns its model lifecycle. Blocks build a model on each
+      `__call__`, use it, then free GPU memory». `DiffusionStage`: «Builds on each call, frees on exit». `PromptEncoder`:
+      «Loads Gemma, … encodes prompts, frees Gemma».
+    - Así que Gemma y el transformador nunca coinciden en la GPU. El pico es el transformador, unos 39 GiB, más las
+      activaciones de la etapa 2 a 1280x704: menos de 50 GiB estimados de 80.
+    - El decodificador (`ltx-2.5-video-vae-bf16`, DiffVAE en `chunked_eager`) reparte en teselas según la memoria libre.
+    - **Conclusión**: la receta firmada cabe en la A100 de 80 GB sin `--offload` ni `--quantization`, y no cambia.
+    - **Lo que cuesta, en cambio, es tiempo**: cada clip vuelve a cargar el transformador dos veces (una por etapa) y
+      Gemma una vez, unos 100 GiB hacia la GPU. Desde la RAM son segundos; desde el disco, decenas por carga. Lo mide el
+      primer clip de LTX, y entra en el tope por su costo, como todo.
+  - **Marcada el 2026-11-28**, cuando el laboratorio aprobó esta evidencia en la sesión («si», a la propuesta de marcarla
+    sin un tercer simulacro).
+    - Lo verificado: el esquema v2 campo por campo; un pod real creado con el cuerpo de la corrida; y dos pods que se
+      apagaron solos a la hora del vigilante, sin una llamada a `stop` del conductor.
+    - Lo que no quedó escrito es la línea del propio vigilante. Se comprueba en la corrida sin gasto aparte: el
+      vigilante revisa al arrancar `runpodctl` y la llave del pod, y el servidor no prepara nada si fallan.
   - **Lo que la investigación cambia para TAR-11** (fuentes: los repositorios en sus commits fijados y la API de
     Hugging Face):
     - **Wan 2.2** (`generate.py`):

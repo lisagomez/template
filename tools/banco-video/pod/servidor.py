@@ -5,7 +5,7 @@
     POST   /trabajos             → 202 { id }     un clip; mientras dura, la actividad dice «en curso»
     GET    /trabajos/{id}        → { estado, motivo, pared_s, gpu_s, carga_s, vram_max_mb, sha256, parametros }
     GET    /trabajos/{id}/clip   → los bytes del clip
-    GET    /salud                → { latido, en_curso, fase, motivo, codigo, pasos, pesos, entornos }
+    GET    /salud                → { latido, vigilante, en_curso, fase, motivo, codigo, pasos, pesos, entornos }
     GET    /archivos             → [{ ruta, sha256, clase }]   pesos y clips: lo que la limpieza borra
     DELETE /archivos?ruta=…      → 204
 
@@ -100,9 +100,23 @@ class Pod:
     def latir(self):
         util.actividad(DIR, self.en_curso is not None)
 
+    def exige_vigilante(self):
+        """RF-23 antes de gastar: sin un vigilante que diga que puede apagar, no se baja ni un peso."""
+        limite = time.time() + float(os.environ.get("BANCO_ESPERA_VIGILANTE_S", "120"))
+        while True:
+            s = (util.lee_json(os.path.join(DIR, "latido.json")) or {}).get("sonda")
+            if s is not None:
+                if not s.get("ok"):
+                    raise RuntimeError("RF-23: el vigilante no podría apagar este pod (falta %s): no se prepara" % ", ".join(s.get("falta") or ["?"]))
+                return
+            if time.time() > limite:
+                raise RuntimeError("RF-23: el vigilante no dijo si puede apagar este pod: no se prepara")
+            time.sleep(0.5)
+
     def prepara(self):
         self.fase = "preparando"
         try:
+            self.exige_vigilante()
             self.preparacion = prepara.corre(self.plan, RAIZ, DIR, self.token_hf, self.latir, self.pasos.__setitem__)
             self.fase = "listo"
         except Exception as e:  # noqa: BLE001 — el motivo va a /salud y el conductor se detiene
@@ -116,7 +130,9 @@ class Pod:
         act = util.lee_json(os.path.join(DIR, "actividad.json")) or {}
         s = {"latido": latido.get("cuando"), "en_curso": self.en_curso is not None, "ultima": act.get("ultima"), "fase": self.fase,
              "motivo": self.motivo, "codigo": os.environ.get("BANCO_CODIGO_SHA256"), "pasos": dict(self.pasos),
-             "motor_cargado": self.activo.motor if self.activo else None}
+             "motor_cargado": self.activo.motor if self.activo else None,
+             # lo último que decidió el vigilante, con lo que pasó al apagar: el simulacro lo necesita si no apaga
+             "vigilante": {k: latido.get(k) for k in ("apagar", "motivo", "accion", "sonda")} if latido else None}
         if self.preparacion:
             s["pesos"] = [{k: e[k] for k in ("ruta", "sha256", "esperada", "bytes")} for e in self.preparacion["pesos"]]
             s["entornos"] = self.preparacion["entornos"]
