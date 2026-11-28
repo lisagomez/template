@@ -31,6 +31,9 @@ export interface SaludPod {
   readonly pasos?: Readonly<Record<string, string>>;
   readonly pesos?: readonly unknown[];
   readonly entornos?: unknown;
+  /** Los segundos que el pod lleva cargando motores, en total, y si los deja cargados (sin cambio de motor). */
+  readonly cargas_s?: number;
+  readonly residentes?: boolean;
 }
 
 /** Lo que la espera necesita del conductor. */
@@ -65,9 +68,11 @@ function compruebaLatido(c: ContextoEspera, latido: string | null): void {
   if (edad > (c.latidoMaxS ?? 120)) throw new PodNoListo(`RF-23: el vigilante del pod no late (${latido ?? 'nunca'}): no se genera sin apagado autónomo`);
 }
 
-/** El latido, entre escenas. */
-export async function refrescaLatido(c: ContextoEspera, pod: PodActual): Promise<void> {
-  compruebaLatido(c, (await leeSalud(c, pod)).latido ?? null);
+/** El latido, entre escenas. Devuelve la salud leída: el corte temprano usa sus segundos de carga. */
+export async function refrescaLatido(c: ContextoEspera, pod: PodActual): Promise<SaludPod> {
+  const s = await leeSalud(c, pod);
+  compruebaLatido(c, s.latido ?? null);
+  return s;
 }
 
 function topeEnPreparacion(c: ContextoEspera, pod: PodActual): void {

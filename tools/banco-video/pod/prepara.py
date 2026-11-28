@@ -8,6 +8,10 @@ Corre los pasos del plan (``pod.json``, sección ``preparacion``) en orden, y ni
   pod que se reinicia no repita lo que terminó.
 - ``pesos``: baja los pesos de un motor en su revisión exacta.
 
+Un paso con ``en_paralelo`` arranca en su propio hilo y la preparación sigue con el siguiente (alternativa 2 del
+mapa de la corrida, TAR-13: los pesos bajan mientras se instalan los entornos). Si falla, la preparación se detiene
+en el paso siguiente o al esperarlo; las huellas se miden cuando todos terminaron.
+
 Después mide la SHA-256 de **cada** archivo de pesos y la compara con la que publica Hugging Face
 para esa revisión (la de LFS; en los archivos pequeños, su blob de git): si una no coincide, el pod
 no se da por listo. Lo medido queda en
@@ -22,6 +26,7 @@ los motores.
 import os
 import shutil
 import subprocess
+import threading
 import time
 import urllib.request
 
@@ -223,11 +228,40 @@ def inventario(c):
 PASOS = {"git": paso_git, "archivo": paso_archivo, "orden": paso_orden, "pesos": paso_pesos}
 
 
+def _en_paralelo(c, p, al_paso):
+    """Corre el paso en un hilo. Lo que lance queda en la caja y se relanza en el hilo de la preparación."""
+    caja = {}
+
+    def paso():
+        try:
+            al_paso(p["id"], PASOS[p["tipo"]](c, p))
+        except Exception as e:  # noqa: BLE001 — se relanza en _revisa
+            caja["error"] = e
+
+    hilo = threading.Thread(target=paso, name="paso-" + p["id"], daemon=True)
+    hilo.start()
+    return p, hilo, caja
+
+
+def _revisa(fondo):
+    for p, _, caja in fondo:
+        if "error" in caja:
+            raise FalloPreparacion("%s (en paralelo): %s" % (p["id"], caja["error"]))
+
+
 def corre(plan, raiz, dir_banco, token, latir, al_paso=lambda paso, resultado: None):
     c = Contexto(plan, raiz, dir_banco, token, latir)
+    fondo = []
     for p in plan["preparacion"]:
+        _revisa(fondo)
         al_paso(p["id"], "en curso")
-        al_paso(p["id"], PASOS[p["tipo"]](c, p))
+        if p.get("en_paralelo"):
+            fondo.append(_en_paralelo(c, p, al_paso))
+        else:
+            al_paso(p["id"], PASOS[p["tipo"]](c, p))
+    for _, hilo, _ in fondo:
+        hilo.join()
+    _revisa(fondo)
     al_paso("huellas", "en curso")
     pesos = verifica_pesos(c)
     al_paso("huellas", "%d archivos verificados" % len(pesos))

@@ -22,6 +22,7 @@ export * from './limpieza.js';
 export * from './corrida.js';
 export * from './espera-pod.js';
 export * from './simulacro.js';
+export * from './pod-corrida.js';
 export * from './proveedores/tipos.js';
 export * from './proveedores/red.js';
 export * from './proveedores/pod.js';

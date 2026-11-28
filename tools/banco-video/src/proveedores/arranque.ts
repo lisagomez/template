@@ -4,8 +4,8 @@
  * del contenedor, comprimido, con su huella SHA-256:
  *
  *   1. el contenedor lo desempaca en `/opt/banco` SOLO si la huella coincide (si no, no arranca);
- *   2. levanta el vigilante (RF-23) en un bucle que lo reinicia si cae, ANTES que el servidor. Lo que dice
- *      va al volumen y al registro del contenedor, que la API de RunPod sirve aunque el pod esté apagado;
+ *   2. levanta el vigilante (RF-23) en un bucle que lo reinicia si cae, ANTES que el servidor, y sin los
+ *      tokens del banco ni de Hugging Face, que no usa. Lo que dice va al volumen y al registro del contenedor;
  *   3. y deja como proceso principal al servidor del banco, que se prepara y sirve el protocolo.
  *
  * El servidor repite esa huella en `/salud` y el conductor exige que sea la que mandó: así queda
@@ -35,6 +35,8 @@ export const configPod = z.object({
     ram_minima_gb: z.number().int().positive(),
   }),
   plazos: z.object({ carga_s: z.number().positive(), genera_s: z.number().positive() }),
+  /** Los motores se quedan cargados a la vez si el pod tiene esta RAM (alternativa 1 del mapa de la corrida). */
+  residentes: z.object({ ram_minima_gb: z.number().positive(), motivo: z.string() }).optional(),
   inventario: z.array(z.string()).min(1),
   preparacion: z.array(paso).min(1),
   motores: z.record(z.string(), z.object({
@@ -93,7 +95,7 @@ export const PROGRAMA_ARRANQUE = [
   'mkdir -p "$BANCO_DIR" "$BANCO_CODIGO_DIR"',
   `python3 -I -B -c '${DESEMPACA}'`,
   'unset BANCO_CODIGO',
-  '( while true; do python3 -I -B "$BANCO_CODIGO_DIR/vigilante.py" || true; sleep 5; done ) 2>&1 | tee -a "$BANCO_DIR/vigilante.log" &',
+  '( unset BANCO_TOKEN HF_TOKEN; while true; do python3 -I -B "$BANCO_CODIGO_DIR/vigilante.py" || true; sleep 5; done ) 2>&1 | tee -a "$BANCO_DIR/vigilante.log" &',
   'exec python3 -I -B "$BANCO_CODIGO_DIR/servidor.py" >>"$BANCO_DIR/servidor.log" 2>&1',
 ].join('\n');
 

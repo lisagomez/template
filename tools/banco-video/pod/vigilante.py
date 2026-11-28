@@ -5,7 +5,9 @@ Corre DENTRO del pod, como proceso aparte del servidor de inferencia. Lee solo l
 el servidor del banco en ``$BANCO_DIR/actividad.json`` ({"en_curso": bool, "ultima": ISO}) y decide:
 
 - sin clip en curso y sin actividad hace más de ``VIGILANTE_UMBRAL_S`` (600 s = 10 min): apagar;
-- un clip "en curso" desde hace más de ``VIGILANTE_CLIP_MAX_S`` (45 min): se da por colgado, apagar;
+- un clip "en curso" sin actividad desde hace más de ``VIGILANTE_CLIP_MAX_S`` (45 min): se da por colgado, apagar.
+  El servidor marca actividad al encargarse el clip y otra vez cuando el motor termina de cargar, así que la carga
+  y la generación tienen 45 min cada una (decisión del laboratorio del 2026-11-28, TAR-13);
 - encendido más de ``VIGILANTE_VIDA_MAX_S`` (8 h): tope duro, apagar pase lo que pase;
 - sin archivo de actividad legible: no sabe si hay clip, así que cuenta desde su propio arranque.
 

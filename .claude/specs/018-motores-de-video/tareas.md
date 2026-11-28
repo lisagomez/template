@@ -18,7 +18,7 @@
 
 ## Gates humanos
 
-- [ ] **TAR-7** · **Gate 1**: el laboratorio firma el plan (con D-1 a D-10 decididas), las descripciones de las escenas y
+- [x] **TAR-7** · **Gate 1**: el laboratorio firma el plan (con D-1 a D-10 decididas), las descripciones de las escenas y
   el gasto de hasta 25 USD, y escribe las llaves por terminal.
   - **Firmado el 2026-11-26**, tal como lo escribió el laboratorio en la sesión: «Firmo el gate 1 de la spec 018: plan y
     PRP-019 con D-1 a D-10 según las propuestas, las 10 escenas (e06 revisada), hasta 25 USD para toda la prueba y la
@@ -33,7 +33,15 @@
       - Permisos: Pods Read y Write; Volumes, Billing y Catalog solo Read; nada de GraphQL ni Serverless.
       - Comprobado en lectura: pods, volúmenes y facturación dan 200; plantillas, 403 («does not grant
         templates:read»); GraphQL, 401.
-    - Falta `huggingface`.
+    - `huggingface`, el 2026-11-28: 37 caracteres, 0600.
+      - Token fine-grained con un solo permiso, leer repositorios restringidos (`canReadGatedRepos`): sin escritura,
+        sin facturación y sin los repositorios propios.
+      - Con él, la API dio 403 `GatedRepo` («not in the authorized list») hasta que el laboratorio envió el formulario de
+        la licencia de `Lightricks/LTX-2.5` (`gated: auto`).
+      - Después, los cinco archivos del plan responden 302 en la revisión fijada, con la huella publicada igual a la del
+        plan (66.2 GiB), comprobado solo con HEAD.
+      - Conviene borrarlo en Hugging Face al terminar la corrida.
+    - **Las tres llaves están**: TAR-7 se marca el 2026-11-28.
 
 ## Tramo B · fotogramas (dentro del tope)
 
@@ -259,6 +267,85 @@
       - el modelo es de 22B, no de 19B. Los cinco archivos que usa suman **66.2 GiB** (el repositorio entero, 200 GB).
     - El disco del pod tiene que pasar de unos 210 GB, y Wan baja parte del modelo a la RAM de la máquina.
 - [ ] **TAR-13** · Las 39 tomas en orden, con el hilo por `task_id` y el estado pegado al cerrar cada escena.
+  - **Decidido el 2026-11-28**: el laboratorio respondió «a» a la opción A: «Subir el límite a unas 10.5 h solo para la
+    A100. Es lo que pagan los 25 USD a 2.19 USD/h, así que conserva la idea del plan. El tope de 25 USD sigue mandando».
+    - El motivo: el C3 del PRP-019 limita a 8 h la vida del pod. Con la H100 NVL, 8 h a 3.19 USD/h eran más o menos el
+      tope.
+    - En la A100, si Wan pasa de unos 23 min por clip, el corte de las 8 h llega antes que el del dinero. Además, el pod
+      reiniciado no sirve: el vigilante cuenta desde el primer arranque.
+    - 10.5 h salen de (25 − 0.66 gastados − 1.34 de la referencia) / 2.19.
+  - **Armado el 2026-11-28, sin gastar**:
+    - `config/motores.json` lleva `gpu.vida_max_h` con 10.5 h para la A100. Cualquier otra GPU vuelve a las 8 h.
+    - `corrida --gasto`:
+      - antes de crear nada cita la firma, exige la lista encargada y las tres llaves (0600, sin imprimirlas) y la
+        cuenta de Cloudflare;
+      - el token del pod va en un archivo 0600 que se borra al terminar.
+    - El vigilante arranca sin `BANCO_TOKEN` ni `HF_TOKEN`; una prueba lo lee en `/proc/<pid>/environ`.
+    - **La referencia no habría funcionado**:
+      - El adaptador llamaba a `/ai/run/{modelo}`, la ruta de los modelos `@cf/` que se verificó con los fotogramas.
+        La documentación (`ai-gateway/usage/rest-api`, leída hoy) da para los de terceros `POST /ai/run` con
+        `{model, input}`.
+      - La respuesta es `{state, result: {video: URL}}`, y la llamada es síncrona. El plazo de 90 s de la red podía
+        cortar un video ya pagado, así que ahora tiene 10 min propios.
+      - El esquema del modelo coincide con lo que manda el banco: `prompt`; `image` como data URI; `duration` entero de
+        4 a 12; `resolution` 720p; `seed`. `aspect_ratio` se ignora con imagen, así que lo vertical sale del fotograma.
+      - Cobro: Unified Billing, con créditos cargados en AI Gateway.
+      - El simulador de Cloudflare responde ahora como la API documentada.
+    - `sonda-referencia --gasto`: un clip real de e01-h con lo mismo que pedirá la corrida, con la GPU apagada (~0.10
+      USD). Sin referencia no hay escena completa ni paquete ciego, y toda la GPU se pagaría para nada.
+      - Comprobado sin gastar hasta la llamada: la lista aprobada `lista-e376cdf2` con su huella y el fotograma de
+        e01-h.
+    - Pruebas: 99 de 99, con contrapruebas que tumban cada guarda nueva. De cuatro corridas completas, una dio 3 fallos
+      que no se repitieron; no quedó cuáles fueron.
+  - **Sonda de la referencia del 2026-11-28 (aprobada por el laboratorio: «si»): FALLÓ, y se cobró 0.10296 USD.**
+    - `sonda-ref-32bfd4e2`, registro de AI Gateway `01a2224e-feb6-72eb-abb6-d28f4235dd8a`, leído gratis:
+      - `status_code` 200, `success: true`, `provider: bytedance`, `wholesale: true` (Unified Billing con créditos);
+      - 33.8 s de latencia;
+      - `output_video_seconds` 5, `output_video_resolution` 720p, `input_image_count` 1.
+    - Lo que funciona: la ruta universal `/ai/run`, los créditos, el fotograma y el costo publicado (0.020592 × 5).
+    - Lo que falló: la URL del video no estaba en `result.video`, donde la buscaba el adaptador. El cuerpo no se guardó
+      (`collect_log_payload: false`, a propósito), así que ese video se perdió.
+    - Arreglado sin gastar:
+      - el adaptador busca la salida de afuera hacia adentro, también dentro del sobre v4 (`{success, result: {state,
+        result: {video}}}`);
+      - si no encuentra el video, el error da la forma de la respuesta (claves y tipos, sin valores), para no volver a
+        pagar a ciegas.
+    - Gasto para el tope: **0.7611 USD**.
+  - **Análisis antes de volver a gastar (2026-11-28)**, a pedido del laboratorio: «analiza primero que tienes que
+    adaptar para no equivocarte y generar el mapeo del proceso para ser validado». El mapa está en `mapa-corrida.md` y
+    espera la validación.
+    - La tabla de eficiencia de Wan 2.2 (`assets/comp_effic.png`, en la revisión fijada y con su huella) da **2810.9 s
+      por clip en una A100**. Los cortes del servidor y del vigilante están en 2700 s, así que el primer clip de Wan no
+      terminaría.
+    - Aun subiéndolos, el tope alcanza para 8 o 9 escenas en la A100: sin las 10 horizontales no hay recomendación
+      (RF-35).
+    - El plazo del conductor por toma (1 h) no cubre un clip de Wan con su reintento.
+    - No se gasta nada hasta que el laboratorio valide el mapa.
+  - **Mapa validado el 2026-11-28**: el laboratorio respondió «si, y puedes analizar alternativas que sean mejores o
+    màs optimizados ?» a la pregunta por el mapa y por sus cuatro decisiones.
+    - **C-GPU**: la H100 PCIe, primera alternativa firmada, en `config/motores.json`.
+    - **C-Vida**: 8 h.
+    - **C-Reloj**: el servidor marca actividad también al terminar de cargar el motor.
+    - **C-Corte**: al cerrar la primera escena, la corrida proyecta con lo medido.
+  - **Hecho sin gastar**, con pruebas (109 de 109) y contrapruebas que tumban cada guarda nueva:
+    - **A1 a A4**: la referencia distingue «no vino la URL» de «falló la descarga» (código y dominio, sin ruta ni
+      firma); reintenta la descarga 3 veces; si aun así no la trae, guarda la respuesta junto al clip (0600). En una
+      sonda buena, la forma de la respuesta queda en `sonda/<task_id>.json`.
+    - **B1 y B2**: los plazos del conductor salen de los del pod: 80 min por intento y 170 min por toma.
+    - **C-Corte**: cuando la proyección da que no caben, la toma siguiente se cierra «tope» con el motivo del corte, y
+      no llega al trío. La regla sellada solo da «incompleta» si una toma cerró por el tope (RF-35); sin ese cierre
+      habría dado «sin veredicto». La regla no se tocó.
+    - **D1**: el comando `limpieza --gasto`. Con el pod encendido, limpia como la corrida. Apagado, solo lo termina con
+      `--terminar`, porque así se borran los clips que hubieran quedado allá.
+  - **Alternativas 1 y 2 del mapa, aprobadas el 2026-11-28** («1 y 2»), y hechas sin gastar, con pruebas (112 de 112) y
+    contrapruebas:
+    - **Motores residentes**: con 160 GB de RAM o más en el pod (`config/pod.json`, `residentes`), Wan y LTX se
+      quedan cargados a la vez. Con menos RAM, un motor a la vez, como antes. Si un clip no cabe, los otros motores se
+      cierran antes del reintento. `/salud` dice `residentes`, `cargados` y `ram_gb`, y el corte temprano descuenta
+      entonces todas las cargas de la primera escena.
+    - **Pesos en paralelo**: `pesos-wan` y `pesos-ltx` van justo después de las herramientas, con `en_paralelo`. Bajan
+      mientras se instalan los entornos, y las huellas se miden cuando todos terminaron. Si una descarga falla, la
+      preparación se detiene en el paso siguiente.
 - [ ] **TAR-14** · La limpieza con inventario 0 y 0, y la comprobación a las 24 h, de solo lectura y que se borra sola.
 - [ ] **TAR-15** · El paquete ciego entregado y la huella de la correspondencia pegada.
 

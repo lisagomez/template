@@ -17,8 +17,8 @@ ver un clip.
   Orquestador, el job del pod o el registro de AI Gateway y la correspondencia sellada. El cruce tiene que dar 0 clips
   sin hilo.
 - **Se apaga solo.** Un vigilante dentro del pod apaga la GPU a los 10 minutos sin clip en curso, aunque esta máquina,
-  el orquestador o la conexión se caigan (RF-23). Además apaga un clip colgado (45 min) y cualquier pod encendido más
-  de 8 h. Al arrancar se comprueba a sí mismo (`runpodctl` y el id del pod): si no podría apagar, el pod no baja ni un
+  el orquestador o la conexión se caigan (RF-23). Además apaga un clip colgado (45 min para cargar el motor y otros 45
+  para generar) y cualquier pod encendido más de 8 h. Al arrancar se comprueba a sí mismo (`runpodctl` y el id del pod): si no podría apagar, el pod no baja ni un
   peso. Probado en dos pods de verdad (TAR-12).
 - **No borra lo que no trajo.** Cada clip se trae al terminar, con su SHA-256 comparada con la de origen. Al limpiar
   (RF-24), un clip sin copia verificada aquí no se borra en RunPod: el pod se apaga sin terminarse y se dice cuál quedó.
@@ -57,15 +57,16 @@ ver un clip.
 - **Dependencias del sistema**: `zod` 4.6.1; `ffmpeg` y `ffprobe` (libx264 y aac en los simulados); para los tres
   procesos, `@a2a-js/sdk` 1.3.0 y `@electric-sql/pglite` 0.5.8, que trae la raíz del repo.
 - **CPU, GPU y memoria**: aquí, ninguna GPU; `en-seco` tarda unos 40 s en esta máquina. La corrida real usa una
-  A100-SXM4-80GB de RunPod Secure Cloud, a 2.19 USD/h (la tarifa que dio el pod el 2026-11-28). La eligió el laboratorio
-  entre las tres firmadas (`config/motores.json`, `decision`).
+  H100 PCIe de RunPod Secure Cloud, a 2.89 USD/h según el catálogo del 2026-11-28. La eligió el laboratorio entre las
+  tres firmadas (`config/motores.json`, `decision`), al validar el mapa de la corrida: en la A100 un clip de Wan tarda
+  2810.9 s según la tabla de Wan 2.2, y con el tope no se completarían las 10 horizontales.
 - **Servicios externos**: RunPod (pod y facturación, API REST v2), Cloudflare Workers AI a través de AI Gateway (la
   referencia `bytedance/seedance-1-pro-fast`, que Workers AI pasa a ByteDance, y los fotogramas con
   `@cf/leonardo/lucid-origin`) y, desde el pod, Hugging Face y GitHub para bajar pesos y código fijados por revisión.
 - **Variables de entorno**: `BANCO_VIDEO_RAIZ` (datos de la corrida; por omisión `~/.banco-video/<corrida>`),
   `BANCO_VIDEO_PROVEEDORES` (`simulados` o `reales`), `BANCO_VIDEO_GASTO`, `BANCO_VIDEO_LLAVE_CF` y
-  `BANCO_VIDEO_TOKEN_POD` y `BANCO_VIDEO_LLAVE_RUNPOD` (RUTAS a archivos 0600, nunca valores), `BANCO_VIDEO_CF_CUENTA`,
-  `BANCO_VIDEO_CF_GATEWAY`.
+  `BANCO_VIDEO_TOKEN_POD`, `BANCO_VIDEO_LLAVE_RUNPOD` y `BANCO_VIDEO_LLAVE_HF` (RUTAS a archivos 0600, nunca valores),
+  `BANCO_VIDEO_CF_CUENTA`, `BANCO_VIDEO_CF_GATEWAY`.
   Las `TRIO_*` las genera `levantaLaboratorio`, de un solo uso.
 - **Almacenamiento**: todo fuera del repo, en la raíz de la corrida: registro, libro, encargos, el volumen del trío con
   los clips, el paquete ciego y, aparte, la correspondencia sellada. 39 clips de 5 s caben en disco local.
@@ -80,8 +81,10 @@ Spec: `.claude/specs/018-motores-de-video/` · plan y C3: `.claude/PRPs/PRP-019-
 > fotogramas de Cloudflare ya corrieron contra la API real (`sonda`, 2026-11-26: ruta, registro y costo comprobados).
 > El adaptador de RunPod está verificado contra el esquema publicado de su API v2 (2026-11-27), en lecturas que no
 > cobran (2026-11-26) y con **un pod de verdad**: el simulacro del vigilante (2026-11-28, A100 SXM, 0.04 USD) creó el
-> pod con el cuerpo real, el servidor respondió por el proxy y el pod se apagó solo. La referencia de video no ha
-> corrido. El servidor
+> pod con el cuerpo real, el servidor respondió por el proxy y el pod se apagó solo. La referencia de video va por el
+> punto universal `/ai/run` que Cloudflare documenta para modelos de terceros (corregido el 2026-11-28; antes usaba la
+> ruta de los modelos `@cf/`). La primera `sonda-referencia` pagó un video que no se trajo; ahora el adaptador distingue
+> si faltó la URL o falló la descarga, reintenta y guarda la respuesta. El servidor
 > del pod (`pod/servidor.py`, TAR-11) habla el protocolo de `src/proveedores/pod.ts` y está probado contra el cliente
 > real con un motor simulado. Los trabajadores de Wan y LTX (`pod/motores/wan.py` y `ltx.py`) están escritos contra
 > el código de cada motor en su commit fijado y **no se han ejecutado**: lo hace el simulacro del tramo C, antes del
@@ -104,6 +107,14 @@ node tools/banco-video/bin/banco-video.ts aprueba-lista       # el gate 2 por hu
 # TAR-12: un pod de verdad, sin prepararse y con el vigilante a 60 s; pasa si se apaga SOLO. Después lo termina.
 # Solo la GPU firmada o sus alternativas; BANCO_VIDEO_LLAVE_RUNPOD es la RUTA al archivo 0600. ~0.1 a 1 USD
 node tools/banco-video/bin/banco-video.ts simulacro --gasto --gpu "NVIDIA A100-SXM4-80GB"
+# La referencia contra la API real con la GPU apagada: un clip de e01-h, ~0.10 USD. Antes de la corrida.
+node tools/banco-video/bin/banco-video.ts sonda-referencia --gasto
+# TAR-13: la corrida real, hasta 25 USD y varias horas. Antes de crear nada: la firma, la lista y las tres llaves.
+# El pod vive como mucho lo que diga gpu.vida_max_h (10.5 h en la A100; 8 h en las demás) y se apaga solo.
+# Al cerrar la primera escena proyecta con lo medido: si no caben las 10 horizontales, se detiene ahí (RF-35).
+node tools/banco-video/bin/banco-video.ts corrida --gasto
+# Si el conductor se cayó: limpia el pod anotado. Apagado, terminarlo (--terminar) lo decide el laboratorio.
+node tools/banco-video/bin/banco-video.ts limpieza --gasto
 ```
 
 En código: `corre()` lleva la corrida (lista vigente → GPU Secure → vigilante → 39 tomas → limpieza → paquete ciego),
@@ -115,11 +126,15 @@ En código: `corre()` lleva la corrida (lista vigente → GPU Secure → vigilan
 npm run prueba:tools -- banco-video
 ```
 
-90 pruebas: la regla con casos que pasan y que no, y su sello; rehacer fotogramas antes del gate 2; el candado de red; RF-39; el tope predictivo; la ceguera;
+112 pruebas: la regla con casos que pasan y que no, y su sello; rehacer fotogramas antes del gate 2; el candado de red; RF-39; el tope predictivo; la ceguera;
 la revelación; el hilo; el informe recalculable; la limpieza con su sincronización y el vigilante en Python con un
 `runpodctl` falso. El adaptador de RunPod contra las formas de la API v2; el servidor del pod contra el cliente real
 (huella de cada archivo de pesos, fotograma aprobado, segundos de GPU con un `nvidia-smi` falso, «no cabe», un motor
 que muere, lo que se puede borrar); el arranque del contenedor con el paquete real; la espera del conductor hasta
 el pod listo; y el simulacro del vigilante con el arranque real y un `runpodctl` falso (que apague solo, y si no
-apaga, que falle y el conductor lo apague y lo termine). Dos de punta a punta, en tres procesos A2A: la corrida completa con fallos sembrados, y lo que la
-detiene (el tope, el orquestador muerto y los proveedores reales sin bandera).
+apaga, que falle y el conductor lo apague y lo termine); y la corrida real sin encender nada (la vida del pod por GPU,
+el vigilante sin los tokens, los plazos del conductor, y nada creado si falta una llave); la referencia que reintenta la
+descarga y guarda la respuesta; el reloj del vigilante que vuelve a empezar al terminar la carga; los motores residentes
+cuando la RAM alcanza (y uno a la vez cuando no); los pesos que bajan en paralelo con los entornos; y el corte temprano.
+Tres de punta a punta, en tres procesos A2A: la corrida completa con fallos sembrados, lo que la
+detiene (el tope, el orquestador muerto y los proveedores reales sin bandera) y el corte temprano tras la primera escena.

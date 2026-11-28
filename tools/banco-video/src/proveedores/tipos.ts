@@ -28,6 +28,8 @@ export interface RespuestaClip {
   readonly esperaS: number | null;
   readonly costo: Costo;
   readonly parametrosEfectivos?: Readonly<Record<string, unknown>>;
+  /** La forma de la respuesta del proveedor (claves y tipos, sin valores), cuando es JSON: evidencia, no dato. */
+  readonly formaRespuesta?: string;
 }
 
 /** Un proveedor que falló. Todo fallo es un intento fallido con su costo (RF-16): ninguno es «gratis». */

@@ -28,12 +28,25 @@
  *                            vigilante a 60 s. Pasa si el pod se apaga SOLO; después se termina (no tiene
  *                            pesos ni clips) y lo encendido se anota en el libro. Llave: BANCO_VIDEO_LLAVE_RUNPOD
  *                            (la RUTA a un archivo 0600, nunca la llave).
- *
- * La corrida real (tramos B y C) no está en este comando a propósito: se arma con la firma del gate 1.
+ *   sonda-referencia --gasto [--raiz <dir>]
+ *                            La referencia de video contra la API real, con la GPU apagada: UN clip de e01-h con
+ *                            el fotograma aprobado, la descripción y los parámetros que usará la corrida (~0.10 USD).
+ *                            Comprueba la ruta, los créditos, la respuesta y la medida antes de pagar la GPU: sin
+ *                            referencia no hay escena completa ni paquete ciego. Se anota en el libro.
+ *   corrida --gasto [--raiz <dir>]
+ *                            TAR-13, la corrida real: la lista aprobada en el gate 2, el pod en la GPU de
+ *                            `config/motores.json`, las 39 tomas por el trío, la limpieza y el paquete ciego.
+ *                            Antes de crear nada cita la firma del gate 1 y comprueba la lista y las tres
+ *                            llaves (RunPod, Hugging Face y Cloudflare: RUTAS a archivos 0600). Tarda horas:
+ *                            si esta máquina se cae, el vigilante apaga el pod. Al cerrar la primera escena
+ *                            proyecta con lo medido si caben las 10 horizontales; si no, se detiene ahí (RF-35).
+ *   limpieza --gasto [--terminar] [--raiz <dir>]
+ *                            Si el conductor se cayó: limpia el pod anotado como lo haría la corrida. Apagado, no
+ *                            se puede comprobar qué clips quedaron en él; terminarlo (--terminar) lo decide el laboratorio.
  */
 import { spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { levantaLaboratorio } from '../../trio/dist/a2a/index.js';
@@ -42,8 +55,11 @@ import {
   CLASE_FOTOGRAMA, FalloProveedor, INQUILINO, RUTA_REGLA, Registro, TOPE_USD, VALOR_GASTO, VARIABLE_GASTO, apruebaLista, cargaEscenas, cargaMotores, corre, listaVigente,
   creaRedLocal, encargaLista, estado, gastadoConocido, gastadoParaTope, huellaDeArchivo, leeLatido, leeLista, leeSello, levantaCloudflareSimulado, levantaPodSimulado, mideImagen,
   nubeSimulada, promptFotograma, proveedoresDe, raizPorOmision, rutasDe, traza, type Costo, type Guion, type RehaceLista,
-  UMBRAL_SIMULACRO_S, cargaConfigPod, creaRed, envSimulacro, nubeRunpod, opcionesRunpodDe, paqueteDelPod, simulacro, urlDelPod,
+  UMBRAL_SIMULACRO_S, cargaConfigPod, creaRed, envCorrida, envSimulacro, nubeRunpod, opcionesRunpodDe, paqueteDelPod, simulacro, urlDelPod, vidaMaxH,
+  DURACION_S, exigeLista, fotogramaDe, mide, semillaDe, plazosCorrida, VARIABLE_PLAZO_INTENTO, RUTA_POD, limpia, type PodActual,
 } from '../dist/index.js';
+
+const PREFIJO_CORRIDA = 'banco-corrida';
 
 const CONFIG = fileURLToPath(new URL('../config/', import.meta.url));
 const escenas = cargaEscenas(join(CONFIG, 'escenas.json'));
@@ -233,13 +249,16 @@ const DIR_POD = fileURLToPath(new URL('../pod/', import.meta.url));
 const RUTA_PLAN_POD = join(CONFIG, 'pod.json');
 
 /** La llave de RunPod: un archivo 0600 que escribió el laboratorio. Se dice presente y su largo; el valor, nunca. */
-function llaveRunpod(): () => string {
-  const ruta = process.env.BANCO_VIDEO_LLAVE_RUNPOD;
-  if (!ruta || !existsSync(ruta)) throw new Error(`falta la llave de RunPod (BANCO_VIDEO_LLAVE_RUNPOD ${ruta ? 'apunta a un archivo ausente' : 'sin declarar'})`);
-  if ((statSync(ruta).mode & 0o077) !== 0) throw new Error('la llave de RunPod la pueden leer otros usuarios: tiene que ser 0600');
-  console.log(`[simulacro] llave de RunPod presente (${readFileSync(ruta, 'utf8').trim().length} caracteres)`);
+function llaveDe(variable: string, que: string, etiqueta: string): () => string {
+  const ruta = process.env[variable];
+  if (!ruta || !existsSync(ruta)) throw new Error(`falta la llave de ${que} (${variable} ${ruta ? 'apunta a un archivo ausente' : 'sin declarar'})`);
+  if ((statSync(ruta).mode & 0o077) !== 0) throw new Error(`la llave de ${que} la pueden leer otros usuarios: tiene que ser 0600`);
+  const largo = readFileSync(ruta, 'utf8').trim().length;
+  if (!largo) throw new Error(`la llave de ${que} está vacía`);
+  console.log(`[${etiqueta}] llave de ${que} presente (${largo} caracteres)`);
   return () => readFileSync(ruta, 'utf8').trim();
 }
+const llaveRunpod = (etiqueta = 'simulacro') => llaveDe('BANCO_VIDEO_LLAVE_RUNPOD', 'RunPod', etiqueta);
 
 /** TAR-12: el vigilante apaga solo un pod de verdad, antes de bajar un peso. */
 async function cmdSimulacro(raiz: string): Promise<void> {
@@ -271,6 +290,126 @@ async function cmdSimulacro(raiz: string): Promise<void> {
   if (r.fallo || !r.apagadoSolo || !porVigilante) process.exitCode = 1;
 }
 
+/** La referencia contra la API real, con la GPU apagada: lo mismo que pedirá la corrida para e01-h, una vez. */
+async function cmdSondaReferencia(raiz: string): Promise<void> {
+  if (!process.argv.includes('--gasto')) throw new Error('la sonda de la referencia llama a Workers AI y cobra (~0.10 USD): pásale --gasto');
+  console.log(`[sonda-referencia] firma del gate 1: «${firmaGate1()}»`);
+  const r = rutasDe(raiz);
+  const libro = new LibroDeGasto(r.gasto);
+  const estimado = 0.2; // un clip de 5 s a 720p son 0.103 USD publicados; con margen
+  if (gastadoParaTope(libro.filas()) + estimado > TOPE_USD) throw new Error('tope: no hay margen para la sonda');
+  if (!existsSync(RUTA_LISTA_ENCARGADA(raiz))) throw new Error(`no hay lista encargada en ${raiz}`);
+  const l = JSON.parse(readFileSync(RUTA_LISTA_ENCARGADA(raiz), 'utf8')) as Encargada;
+  if (!l.dir || !l.huella) throw new Error(`la lista ${l.task_id} no tiene directorio ni huella`);
+  const dirLista = join(r.volumen, l.dir);
+  const toma = { escena: 'e01', formato: 'h', motor: 'referencia' } as const;
+  const fotograma = fotogramaDe(dirLista, exigeLista(dirLista, l.huella.replace(/^sha256:/, '')), toma); // RF-3 y RF-38: el aprobado, con su huella
+  const def = motores.motores.find((m) => m.id === toma.motor)!;
+  const escena = escenas.escenas.find((e) => e.id === toma.escena)!;
+  llaveDe('BANCO_VIDEO_LLAVE_CF', 'Cloudflare', 'sonda-referencia');
+  if (!process.env.BANCO_VIDEO_CF_CUENTA) throw new Error('falta BANCO_VIDEO_CF_CUENTA');
+  const ref = proveedoresDe({ ...process.env, BANCO_VIDEO_PROVEEDORES: 'reales', [VARIABLE_GASTO]: VALOR_GASTO }, motores, r.estado).motores.get(toma.motor)!;
+  const task_id = `sonda-ref-${randomUUID().slice(0, 8)}`;
+  const dir = join(raiz, 'sonda');
+  mkdirSync(dir, { recursive: true });
+  const destino = join(dir, `${task_id}.mp4`);
+  const [ancho, alto] = def.resolucion_pedida.h ?? [1280, 720];
+  const anota = (costo: Costo, ref: string | null) => libro.anota({
+    cuando: new Date().toISOString(), inquilino: INQUILINO, task_id, intento: 1, clase: 'sonda_referencia', modelo: String(def.modelo),
+    uso: null, costoUsd: costo.usd, costoProveedorUsd: null, origen: costo.origen, ref,
+  });
+  const inicio = Date.now();
+  try {
+    const res = await ref.genera({ taskId: task_id, intento: 1, toma, prompt: escena.prompt, fotograma, ancho, alto, duracionS: DURACION_S, semilla: semillaDe(task_id, 1), parametros: def.parametros }, destino);
+    anota(res.costo, res.refOrigen);
+    const m = await mide(destino);
+    const evidencia = { task_id, cuando: new Date().toISOString(), modelo: def.modelo, s: (Date.now() - inicio) / 1000, medido: m, cf_aig_log_id: res.refOrigen, costo: res.costo, forma_respuesta: res.formaRespuesta ?? null };
+    writeFileSync(join(dir, `${task_id}.json`), JSON.stringify(evidencia, null, 2)); // la forma, sin valores: evidencia de TAR-13
+    console.log(`[sonda-referencia] ${task_id}: OK en ${evidencia.s.toFixed(1)} s · ${String(def.modelo)}\n  medido: ${m.ancho}x${m.alto}, ${m.duracion_s ?? '?'} s, ${m.fps ?? '?'} fps, audio ${m.audio ? 'sí' : 'no'}\n  forma de la respuesta: ${res.formaRespuesta ?? 'no era JSON'}\n  cf-aig-log-id: ${res.refOrigen ?? 'NINGUNO'} · costo ${res.costo.usd ?? 'desconocido'} USD (${res.costo.origen})`);
+  } catch (e) {
+    if (!(e instanceof FalloProveedor)) throw e;
+    anota(e.costo, e.refOrigen);
+    console.log(`[sonda-referencia] ${task_id}: FALLÓ en ${((Date.now() - inicio) / 1000).toFixed(1)} s · ${e.message}\n  cf-aig-log-id: ${e.refOrigen ?? 'ninguno'} · costo ${e.costo.usd ?? 'desconocido'} USD (${e.costo.origen})`);
+    process.exitCode = 1;
+  }
+}
+
+/** TAR-13: la corrida real. Todo lo que se puede comprobar sin gastar se comprueba antes de crear nada. */
+async function cmdCorrida(raiz: string): Promise<void> {
+  if (!process.argv.includes('--gasto')) throw new Error('la corrida enciende una GPU en RunPod y llama a Workers AI: cobra. Pásale --gasto');
+  console.log(`[corrida] firma del gate 1: «${firmaGate1()}»`);
+  if (!existsSync(RUTA_LISTA_ENCARGADA(raiz))) throw new Error(`no hay lista encargada en ${raiz}: la corrida sale solo de la lista aprobada (RF-3)`);
+  const lista = JSON.parse(readFileSync(RUTA_LISTA_ENCARGADA(raiz), 'utf8')) as Encargada;
+  const llaveRp = llaveRunpod('corrida');
+  const llaveHf = llaveDe('BANCO_VIDEO_LLAVE_HF', 'Hugging Face', 'corrida');
+  llaveDe('BANCO_VIDEO_LLAVE_CF', 'Cloudflare', 'corrida'); // la lee el Ejecutor del trío, para la referencia
+  if (!process.env.BANCO_VIDEO_CF_CUENTA) throw new Error('falta BANCO_VIDEO_CF_CUENTA (la cuenta de Cloudflare de la referencia)');
+  const config = cargaConfigPod(RUTA_PLAN_POD);
+  const paquete = paqueteDelPod(DIR_POD, RUTA_PLAN_POD);
+  const vida = vidaMaxH(motores);
+  const plazos = plazosCorrida(config.plazos); // B1 y B2: nadie corta antes que el servidor del pod
+  const r = rutasDe(raiz);
+  mkdirSync(r.estado, { recursive: true });
+  const tokenPod = randomBytes(32).toString('hex');
+  const rutaTokenPod = join(r.estado, 'token-pod');
+  const envPod = envCorrida(paquete, config.runpod.puerto, { tokenPod, tokenHf: llaveHf(), vidaMaxH: vida });
+  const red = creaRed({ gasto: true }); // --gasto y la firma citada: lo que pone la bandera en los otros comandos
+  const nube = nubeRunpod(opcionesRunpodDe(config, { red, llave: llaveRp, tokenPod, paquete }));
+  console.log(`[corrida] lista ${lista.task_id}; ${motores.gpu.tipo} en Secure; vigilante con ${vida} h de vida; código ${paquete.huella}`);
+  console.log(`[corrida] plazos: ${Math.round(plazos.intentoMs / 60_000)} min por intento en el pod, ${Math.round(plazos.tomaMs / 60_000)} min por toma; corte temprano al cerrar la primera escena (RF-35)`);
+  writeFileSync(rutaTokenPod, tokenPod, { mode: 0o600 }); // el Ejecutor le habla al pod con él; se borra al terminar
+  let lab: Awaited<ReturnType<typeof levantaLaboratorio>> | null = null;
+  try {
+    lab = await levantaLaboratorio({ scripts: scriptsTrio, env: {
+      BANCO_VIDEO_RAIZ: raiz, BANCO_VIDEO_PROVEEDORES: 'reales', [VARIABLE_GASTO]: VALOR_GASTO, BANCO_VIDEO_TOKEN_POD: rutaTokenPod, [VARIABLE_PLAZO_INTENTO]: String(plazos.intentoMs),
+    } });
+    const res = await corre({
+      trio: lab, rutas: r, escenas, motores, nube, red, listaTaskId: lista.task_id, prefijo: PREFIJO_CORRIDA, basePod: (id) => urlDelPod(id, config.runpod.puerto),
+      tokenPod, envPod, estimados: estimados(), codigoPod: paquete.huella, avisa: (m) => { console.log(`[corrida] ${m}`); },
+      plazoTomaMs: plazos.tomaMs, corteTemprano: true, vidaMaxH: vida,
+    });
+    console.log(`[corrida] detenida: ${res.detenida ?? 'no'}; limpieza: ${res.limpieza?.pod ?? 'sin pod'}, inventario ${JSON.stringify(res.limpieza?.inventario ?? null)}; ${res.conciliacion}`);
+    console.log(`[corrida] paquete ciego: ${res.paquete?.clips ?? 0} clips; huella de la correspondencia ${res.paquete?.huellaCorrespondencia ?? 'ninguna'}`);
+    if (res.detenida) process.exitCode = 1;
+  } finally {
+    lab?.cierra();
+    rmSync(rutaTokenPod, { force: true });
+  }
+}
+
+/**
+ * D1 del mapa de la corrida: si el conductor se cayó, el vigilante apaga el pod, pero apagado sigue cobrando su
+ * volumen. Con el pod encendido, limpia como la corrida (RF-24, con el lazo l-sincronizado). Apagado, su servidor no
+ * puede decir qué clips quedaron allá: terminarlo los borra, y eso lo decide el laboratorio con `--terminar`.
+ */
+async function cmdLimpieza(raiz: string): Promise<void> {
+  if (!process.argv.includes('--gasto')) throw new Error('la limpieza llama a la API de RunPod (apaga y termina pods): pásale --gasto');
+  const r = rutasDe(raiz);
+  if (!existsSync(RUTA_POD(r.estado))) throw new Error(`no hay pod anotado en ${raiz}: nada que limpiar`);
+  const pod = JSON.parse(readFileSync(RUTA_POD(r.estado), 'utf8')) as PodActual;
+  const rutaToken = join(r.estado, 'token-pod');
+  const tokenPod = existsSync(rutaToken) ? readFileSync(rutaToken, 'utf8').trim() : '';
+  const config = cargaConfigPod(RUTA_PLAN_POD);
+  const nube = nubeRunpod(opcionesRunpodDe(config, { red: creaRed({ gasto: true }), llave: llaveRunpod('limpieza'), tokenPod, paquete: paqueteDelPod(DIR_POD, RUTA_PLAN_POD) }));
+  const estadoPod = await nube.estado(pod.id);
+  console.log(`[limpieza] pod ${pod.id}: ${estadoPod}`);
+  if (estadoPod === 'encendido' && tokenPod) {
+    const res = await limpia({ nube, podId: pod.id, prefijo: PREFIJO_CORRIDA, leido: new Registro(r.registro).lee() });
+    console.log(`[limpieza] ${res.borrados.length} archivos borrados, ${res.conservados.length} conservados; pod ${res.pod}; inventario ${JSON.stringify(res.inventario)}`);
+    if (!res.limpio) process.exitCode = 1;
+    return;
+  }
+  if (estadoPod !== 'borrado') {
+    if (!process.argv.includes('--terminar')) {
+      throw new Error(`el pod está ${estadoPod} y su servidor no responde: no se puede comprobar qué clips quedaron allá (D-6). Terminarlo borra su volumen; si lo decide el laboratorio, --terminar`);
+    }
+    await nube.borra(pod.id);
+  }
+  const inventario = await nube.inventario(PREFIJO_CORRIDA);
+  console.log(`[limpieza] pod terminado; inventario ${JSON.stringify(inventario)}`);
+  if (inventario.pods !== 0 || inventario.volumenes !== 0) process.exitCode = 1;
+}
+
 const cmd = process.argv[2];
 const raiz = arg('--raiz') ?? raizPorOmision(cmd === 'en-seco' ? `en-seco-${Date.now()}` : 'corrida');
 if (cmd === 'estado') cmdEstado(raiz);
@@ -281,4 +420,7 @@ else if (cmd === 'sonda') await cmdSonda(raiz);
 else if (cmd === 'lista') await cmdLista(raiz);
 else if (cmd === 'aprueba-lista') await cmdApruebaLista(raiz);
 else if (cmd === 'simulacro') await cmdSimulacro(raiz);
-else { console.error('uso: banco-video <estado|sello|escenas|en-seco|sonda --gasto|lista --gasto [--rehace e02-v,…]|aprueba-lista|simulacro --gasto [--gpu <tipo>]> [--raiz <dir>]'); process.exit(2); }
+else if (cmd === 'corrida') await cmdCorrida(raiz);
+else if (cmd === 'sonda-referencia') await cmdSondaReferencia(raiz);
+else if (cmd === 'limpieza') await cmdLimpieza(raiz);
+else { console.error('uso: banco-video <estado|sello|escenas|en-seco|sonda --gasto|lista --gasto [--rehace e02-v,…]|aprueba-lista|simulacro --gasto [--gpu <tipo>]|sonda-referencia --gasto|corrida --gasto> [--raiz <dir>]'); process.exit(2); }

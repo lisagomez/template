@@ -11,6 +11,8 @@
  *  3. RF-12: escena por escena, los tres motores antes de la siguiente. Cada toma se anota en los
  *     encargos antes de encargarse, y su cierre (válida, fallida o tope) queda en el registro.
  *  4. RF-21/RF-22: aviso a 20 USD; el tope lo detiene el propio trío antes del clip que se pasaría.
+ *     Con `corteTemprano`, al cerrar la primera escena se proyecta con lo medido si caben las 10 horizontales
+ *     (RF-35); si no, se detiene ahí (decisión del laboratorio del 2026-11-28, TAR-13).
  *  5. RF-24: al terminar o al detenerse, limpiar; y lo que no está aquí con su huella no se borra.
  *  6. RF-25 a RF-28: el paquete ciego, solo con escenas completas, verificado antes de entregarse.
  */
@@ -20,7 +22,7 @@ import type { ClienteA2A, VistaTarea } from '../../trio/dist/a2a/index.js';
 import { LibroDeGasto } from '../../trio/dist/index.js';
 import { empaqueta, verificaCeguera, type ClipParaCiego, type Paquete } from './ciego.js';
 import { anotaEncargo } from './encargos.js';
-import { esperaListo, refrescaLatido, registraPreparacion } from './espera-pod.js';
+import { esperaListo, refrescaLatido, registraPreparacion, type SaludPod } from './espera-pod.js';
 import { estado, leeLatido } from './estado.js';
 import { tomas, type ArchivoEscenas, type ArchivoMotores } from './escenas.js';
 import type { EventoTraza } from './hilo.js';
@@ -31,7 +33,7 @@ import type { Red } from './proveedores/red.js';
 import type { NubeGpu } from './proveedores/tipos.js';
 import { Registro } from './registro.js';
 import { DEPARTAMENTO_CLIPS, DEPARTAMENTO_LISTA, INQUILINO, type Rutas } from './rutas.js';
-import { CLASE_CLIP, CLASE_GPU_SIN_CLIP, avisoSiToca } from './tope.js';
+import { CLASE_CLIP, CLASE_GPU_SIN_CLIP, TOPE_USD, avisoSiToca, gastadoParaTope } from './tope.js';
 import { claveToma, type Cierre, type Toma } from './tipos.js';
 import type { RehaceLista } from './trio/departamento.js';
 
@@ -103,6 +105,10 @@ export interface OpcionesCorrida {
   readonly preparacionMaxMs?: number;
   readonly pausaPodMs?: number;
   readonly reloj?: () => number;
+  /** Proyectar al cerrar la primera escena si caben las 10 horizontales, y detenerse ahí si no (RF-35). */
+  readonly corteTemprano?: boolean;
+  /** La vida máxima del pod (el vigilante lo apaga a esa hora): el corte temprano la proyecta también. */
+  readonly vidaMaxH?: number;
 }
 
 interface Contexto extends OpcionesCorrida { readonly registro: Registro; readonly libro: LibroDeGasto; readonly reloj: () => number; pod: PodActual | null; encendidoEn: number; avisado: boolean }
@@ -170,11 +176,73 @@ function contabilizaPod(c: Contexto): void {
   c.libro.anota({ cuando: new Date(c.reloj()).toISOString(), inquilino: INQUILINO, task_id: `pod-${pod.id}`, intento: 1, clase: CLASE_GPU_SIN_CLIP, modelo: 'gpu', uso: null, costoUsd: falta, costoProveedorUsd: null, origen: 'tarifa', ref: pod.id });
 }
 
+/** Lo medido en la primera escena de la corrida, para proyectar las que faltan. */
+export interface MedidaEscena {
+  /** Lo que costó, todo incluido: clips, reintentos, referencia y el pod sin clip. */
+  readonly usd: number;
+  readonly min: number;
+  /** Los segundos que el pod pasó cargando motores en esa escena. */
+  readonly cargasS: number;
+  /** Si el pod deja los motores cargados: entonces ninguna escena siguiente vuelve a cargar. */
+  readonly residentes: boolean;
+  readonly tarifaUsdHora: number | null;
+}
+
+/**
+ * El corte temprano (RF-35, decisión del laboratorio del 2026-11-28): ¿caben las horizontales que faltan en el tope y
+ * en la vida del pod, a lo que costó la primera escena? La primera carga los dos motores; con un motor cargado a la vez,
+ * cada escena siguiente carga uno (los abiertos alternan su orden), así que se proyecta con la mitad de esas cargas.
+ * Devuelve el motivo para detenerse, o `null` si caben.
+ */
+export function proyectaCorte(o: { gastado: number; escena: MedidaEscena; faltan: number; minEncendido: number; vidaMaxH: number | null; topeUsd?: number }): string | null {
+  if (o.faltan <= 0) return null;
+  const sobra = o.escena.residentes ? 1 : 0.5;
+  const usdEscena = Math.max(0, o.escena.usd - (o.escena.cargasS * sobra * (o.escena.tarifaUsdHora ?? 0)) / 3600);
+  const minEscena = Math.max(0, o.escena.min - (o.escena.cargasS * sobra) / 60);
+  const tope = o.topeUsd ?? TOPE_USD;
+  const usd = o.gastado + o.faltan * usdEscena;
+  const motivos: string[] = [];
+  if (usd > tope) motivos.push(`el gasto llegaría a US$${usd.toFixed(2)} (tope US$${tope})`);
+  const horas = (o.minEncendido + o.faltan * minEscena) / 60;
+  if (o.vidaMaxH !== null && horas > o.vidaMaxH) motivos.push(`el pod llegaría a ${horas.toFixed(1)} h encendido (vida máxima ${o.vidaMaxH} h)`);
+  if (!motivos.length) return null;
+  return `RF-35: corte temprano: a lo que costó la primera escena (US$${usdEscena.toFixed(2)} y ${Math.round(minEscena)} min por escena), las ${o.faltan} horizontales que faltan no caben: ${motivos.join('; ')}. Se detiene antes de gastar más`;
+}
+
+/** Las horizontales que todavía no tienen sus tres motores cerrados. */
+function horizontalesQueFaltan(c: Contexto): number {
+  const motores = c.motores.motores.map((m) => m.id);
+  const cierres = c.registro.lee().cierres;
+  return c.escenas.escenas.filter((e) => !motores.every((m) => cierres.some((k) => k.toma.escena === e.id && k.toma.formato === 'h' && k.toma.motor === m))).length;
+}
+
+function corteDe(c: Contexto, inicio: { usd: number; t: number }, s: SaludPod | null): string | null {
+  const ahora = c.reloj();
+  const gastado = gastadoParaTope(c.libro.filas());
+  const escena: MedidaEscena = {
+    usd: gastado - inicio.usd, min: (ahora - inicio.t) / 60_000, cargasS: s?.cargas_s ?? 0, // antes de la primera escena no había ningún motor cargado
+    residentes: s?.residentes === true, tarifaUsdHora: c.pod?.tarifaUsdHora ?? null,
+  };
+  return proyectaCorte({ gastado, escena, faltan: horizontalesQueFaltan(c), minEncendido: (ahora - c.encendidoEn) / 60_000, vidaMaxH: c.vidaMaxH ?? null });
+}
+
+/**
+ * El corte temprano es una parada por el tope, proyectada: la toma siguiente se cierra «tope», como la que detiene
+ * RF-22, para que la regla sellada lo lea como tal (RF-35: cifras incompletas, sin recomendación). No llega al trío.
+ */
+function cierraPorCorte(c: Contexto, siguiente: Toma | undefined, motivo: string): string {
+  if (siguiente) c.registro.cierre({ task_id: `corte-${randomUUID().slice(0, 8)}`, toma: siguiente, cierre: 'tope', motivo: `tope: ${motivo}` });
+  return motivo;
+}
+
 async function recorre(c: Contexto, lista: { dir: string; huella: string }): Promise<string | null> {
   const todas = tomas(c.escenas, c.motores);
   const hechas = new Set(c.registro.lee().cierres.map((k) => claveToma(k.toma))); // reanudar desde el último clip completo
+  let inicio: { usd: number; t: number } | null = null;
+  let proyectado = c.corteTemprano !== true;
   for (const [n, toma] of todas.entries()) {
     if (hechas.has(claveToma(toma))) continue;
+    if (!proyectado && !inicio) inicio = { usd: gastadoParaTope(c.libro.filas()), t: c.reloj() };
     const k = await unaToma(c, toma, lista);
     const aviso = avisoSiToca(c.libro.filas(), c.avisado);
     if (aviso) { c.avisado = true; c.avisa(aviso.mensaje); }
@@ -182,8 +250,13 @@ async function recorre(c: Contexto, lista: { dir: string; huella: string }): Pro
     const siguiente = todas[n + 1];
     if (!siguiente || siguiente.escena !== toma.escena || siguiente.formato !== toma.formato) {
       contabilizaPod(c);
-      if (c.pod) await refrescaLatido(c, c.pod);
+      const salud = c.pod ? await refrescaLatido(c, c.pod) : null;
       c.avisa(estado({ escenas: c.escenas, motores: c.motores, leido: c.registro.lee(), filas: c.libro.filas(), latido: leeLatido(c.rutas.estado), ahora: c.reloj(), estimados: c.estimados }));
+      if (!proyectado && inicio) {
+        proyectado = true;
+        const corte = corteDe(c, inicio, salud);
+        if (corte) return cierraPorCorte(c, todas.slice(n + 1).find((t) => !hechas.has(claveToma(t))), corte);
+      }
     }
   }
   return null;

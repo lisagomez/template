@@ -1,5 +1,5 @@
 {
-  "_comentario": "El plan del pod de la spec 018 (TAR-11): lo lee el servidor del pod (pod/servidor.py) y el conductor (src/proveedores/arranque.ts). PROPUESTA del tramo C, sin ejecutar todavía: la imagen, las versiones y los pasos los comprueba el simulacro antes del primer clip. Fuentes, leídas el 2026-11-27: hub.docker.com (digest de la imagen), la API de Hugging Face (las SHA-256 de cada archivo en su revisión), los README de Wan2.2 y LTX-2 en sus commits fijados, PyPI y las releases de flash-attention.",
+  "_comentario": "El plan del pod de la spec 018 (TAR-11): lo lee el servidor del pod (pod/servidor.py) y el conductor (src/proveedores/arranque.ts). PROPUESTA del tramo C, sin ejecutar todavía: la imagen, las versiones y los pasos los comprueba el simulacro antes del primer clip. Fuentes, leídas el 2026-11-27: hub.docker.com (digest de la imagen), la API de Hugging Face (las SHA-256 de cada archivo en su revisión), los README de Wan2.2 y LTX-2 en sus commits fijados, PyPI y las releases de flash-attention. Pesos en paralelo con los entornos y motores residentes: alternativas 1 y 2 del mapa de la corrida, aprobadas por el laboratorio el 2026-11-28.",
   "version": "1",
   "runpod": {
     "imagen": "runpod/pytorch@sha256:0a360022e8de4375af99430f84e8b38951acc397252163a37ceac7204d01be35",
@@ -49,6 +49,20 @@
       ],
       "hecho": "{raiz}/entornos/herramientas/.hecho",
       "plazo_s": 900
+    },
+    {
+      "id": "pesos-wan",
+      "tipo": "pesos",
+      "motor": "wan-2.2",
+      "plazo_s": 5400,
+      "en_paralelo": true
+    },
+    {
+      "id": "pesos-ltx",
+      "tipo": "pesos",
+      "motor": "ltx-2.5",
+      "plazo_s": 5400,
+      "en_paralelo": true
     },
     {
       "id": "codigo-wan",
@@ -182,18 +196,6 @@
         "--comprueba"
       ],
       "plazo_s": 600
-    },
-    {
-      "id": "pesos-wan",
-      "tipo": "pesos",
-      "motor": "wan-2.2",
-      "plazo_s": 5400
-    },
-    {
-      "id": "pesos-ltx",
-      "tipo": "pesos",
-      "motor": "ltx-2.5",
-      "plazo_s": 5400
     }
   ],
   "motores": {
@@ -297,5 +299,9 @@
         }
       }
     }
+  },
+  "residentes": {
+    "ram_minima_gb": 160,
+    "motivo": "Alternativa 1 del mapa de la corrida (TAR-13): Wan retiene en la RAM sus dos expertos en bf16 y el T5 entre clips (unos 68 GB); LTX lee cerca de 40 GB por etapa. Con menos RAM, un motor a la vez, como antes."
   }
 }

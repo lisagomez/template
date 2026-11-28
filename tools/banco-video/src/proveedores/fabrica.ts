@@ -56,6 +56,8 @@ export function proveedoresDe(env: Readonly<Record<string, string | undefined>>,
         token: modo === 'simulados' ? () => env.BANCO_VIDEO_POD_TOKEN ?? '' : leeLlave(env.BANCO_VIDEO_TOKEN_POD, 'el pod'),
         tarifaUsdS: () => { const t = pod().tarifaUsdHora; return t === null ? null : t / 3600; },
         pausaMs: Number(env.BANCO_VIDEO_PAUSA_MS ?? 2_000),
+        // el plazo de un intento lo fija la corrida con los del servidor del pod (`plazosCorrida`); sin él, 1 h
+        ...(Number(env.BANCO_VIDEO_PLAZO_INTENTO_MS) > 0 ? { plazoMs: Number(env.BANCO_VIDEO_PLAZO_INTENTO_MS) } : {}),
       }));
     } else {
       motores.set(m.id, motorWorkersAi({ ...cf, id: m.id, modelo: String(m.modelo), aceptaFotograma: m.acepta_fotograma }));

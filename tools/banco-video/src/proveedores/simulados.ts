@@ -169,14 +169,20 @@ export interface CloudflareSimulado extends Simulador { llamadas(): readonly Lla
 export async function levantaCloudflareSimulado(o: { guion: Guion; dir: string; motorReferencia: string }): Promise<CloudflareSimulado> {
   const registros = new Map<string, number | null>();
   const llamadas: LlamadaCloudflare[] = [];
+  let base = '';
   const sim = await sirve(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://x');
     const log = /\/ai-gateway\/gateways\/[^/]+\/logs\/([^/]+)$/.exec(url.pathname);
     if (req.method === 'GET' && log) { json(res, 200, { result: { cost: registros.get(log[1] ?? '') ?? null } }); return; }
-    const run = /^\/accounts\/[^/]+\/ai\/run\/(.+)$/.exec(url.pathname);
-    if (req.method !== 'POST' || !run) { json(res, 404, { error: 'ruta desconocida' }); return; }
-    const modelo = decodeURIComponent(run[1] ?? '');
-    const entrada = JSON.parse(await cuerpoDe(req)) as Record<string, unknown>;
+    const video = /^\/videos\/(log-[0-9a-f-]+\.mp4)$/.exec(url.pathname);
+    if (req.method === 'GET' && video) { res.writeHead(200, { 'content-type': 'video/mp4' }); res.end(readFileSync(join(o.dir, video[1] ?? ''))); return; }
+    // `@cf/` con el modelo en la ruta; un tercero solo por el punto universal, con `{model, input}` (como lo documenta Cloudflare)
+    const enRuta = /^\/accounts\/[^/]+\/ai\/run\/(@cf\/.+)$/.exec(url.pathname);
+    const universal = /^\/accounts\/[^/]+\/ai\/run$/.test(url.pathname);
+    if (req.method !== 'POST' || (!enRuta && !universal)) { json(res, 404, { success: false, errors: [{ message: 'ruta desconocida' }] }); return; }
+    const cuerpo = JSON.parse(await cuerpoDe(req)) as Record<string, unknown>;
+    const modelo = enRuta ? decodeURIComponent(enRuta[1] ?? '') : String(cuerpo.model ?? '');
+    const entrada = (enRuta ? cuerpo : cuerpo.input ?? {}) as Record<string, unknown>;
     const metadatos = JSON.parse(String(req.headers['cf-aig-metadata'] ?? '{}')) as Record<string, unknown>;
     llamadas.push({ modelo, gateway: (req.headers['cf-aig-gateway-id'] as string | undefined) ?? null, metadatos, entrada });
     const logId = `log-${randomUUID().slice(0, 12)}`;
@@ -191,9 +197,9 @@ export async function levantaCloudflareSimulado(o: { guion: Guion; dir: string; 
     const dur = fallo === 'duracion' ? 3 : Number(entrada.duration ?? 5);
     const ruta = join(o.dir, `${logId}.mp4`);
     await clipCon(join(o.dir, 'cache'), ruta, { ...formato, fps: m?.fps ?? 24, dur, audio: m?.audio ?? true }, `task_id=${String(metadatos.task_id)};motor=${o.motorReferencia}`);
-    res.writeHead(200, { 'content-type': 'video/mp4', 'cf-aig-log-id': logId });
-    res.end(readFileSync(ruta));
+    json(res, 200, { state: 'Completed', result: { video: `${base}/videos/${logId}.mp4` } }, { 'cf-aig-log-id': logId });
   });
+  base = sim.base;
   return { ...sim, llamadas: () => llamadas };
 }
 

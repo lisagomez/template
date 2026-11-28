@@ -5,7 +5,7 @@
     POST   /trabajos             → 202 { id }     un clip; mientras dura, la actividad dice «en curso»
     GET    /trabajos/{id}        → { estado, motivo, pared_s, gpu_s, carga_s, vram_max_mb, sha256, parametros }
     GET    /trabajos/{id}/clip   → los bytes del clip
-    GET    /salud                → { latido, vigilante, en_curso, fase, motivo, codigo, pasos, pesos, entornos }
+    GET    /salud                → { latido, vigilante, en_curso, fase, motivo, codigo, pasos, pesos, entornos, cargas_s, residentes }
     GET    /archivos             → [{ ruta, sha256, clase }]   pesos y clips: lo que la limpieza borra
     DELETE /archivos?ruta=…      → 204
 
@@ -17,6 +17,15 @@ Las fases: ``en_espera`` (sin preparar: ``BANCO_PREPARA=no``, el simulacro del v
 ``preparando``, ``listo`` o ``error``. Un clip solo se acepta con el pod listo y sin otro en curso, y
 el fotograma tiene que traer la huella aprobada (RF-38). Los segundos de pared y de GPU cuentan
 desde que el motor recibe el clip: la carga va aparte (``carga_s``), como la parte del pod sin clip.
+
+La actividad se marca al encargarse el clip y otra vez cuando el motor termina de cargar (decisión del laboratorio
+del 2026-11-28, TAR-13): el reloj de «clip colgado» del vigilante cuenta la carga y la generación cada una por su
+lado. La carga tiene además su propio plazo aquí (``plazos.carga_s``). ``/salud`` suma los segundos de carga
+(``cargas_s``): el conductor los separa del costo de una escena para proyectar las siguientes.
+
+Con ``residentes`` en el plan y la RAM que pide, los motores se quedan cargados a la vez (alternativa 1 del mapa de la
+corrida): Wan, con ``offload_model``, deja sus modelos en la RAM al terminar cada clip y LTX libera los suyos, así que
+en la GPU no se estorban. Si un clip no cabe, los otros motores se cierran antes del reintento.
 """
 import base64
 import binascii
@@ -96,6 +105,13 @@ class Pod:
         os.makedirs(os.path.join(DIR, "entradas"), exist_ok=True)
         os.makedirs(os.path.join(DIR, "logs"), exist_ok=True)
         self._huellas = {}
+        self.cargas_s = 0.0  # lo que el pod lleva cargando motores, en total
+        self.activos = {}  # motor → su trabajador vivo
+        # Alternativa 1 del mapa de la corrida (TAR-13): los motores se quedan cargados a la vez, sin recargar al
+        # cambiar de motor, solo si la RAM del pod alcanza (Wan retiene sus expertos y el T5 en la RAM entre clips).
+        self.ram_gb = util.ram_gb()
+        minimo = (plan.get("residentes") or {}).get("ram_minima_gb")
+        self.residentes = bool(minimo) and self.ram_gb is not None and self.ram_gb >= minimo
 
     def latir(self):
         util.actividad(DIR, self.en_curso is not None)
@@ -131,6 +147,10 @@ class Pod:
         s = {"latido": latido.get("cuando"), "en_curso": self.en_curso is not None, "ultima": act.get("ultima"), "fase": self.fase,
              "motivo": self.motivo, "codigo": os.environ.get("BANCO_CODIGO_SHA256"), "pasos": dict(self.pasos),
              "motor_cargado": self.activo.motor if self.activo else None,
+             "cargados": sorted(m for m, pr in self.activos.items() if pr.vivo()),
+             # sin residentes, cambiar de motor cuesta una carga: el conductor proyecta con eso
+             "cargas_s": round(self.cargas_s, 3), "residentes": self.residentes,
+             "ram_gb": round(self.ram_gb, 1) if self.ram_gb is not None else None,
              # lo último que decidió el vigilante, con lo que pasó al apagar: el simulacro lo necesita si no apaga
              "vigilante": {k: latido.get(k) for k in ("apagar", "motivo", "accion", "sonda")} if latido else None}
         if self.preparacion:
@@ -161,7 +181,10 @@ class Pod:
         try:
             t["carga_s"] = self._asegura(p["motor"])
             t["estado"] = "trabajando"
+            util.actividad(DIR, True)  # el reloj de «clip colgado» vuelve a empezar: ahora cuenta la generación
             t.update(self._genera(p, img, salida))
+            if self.residentes and t["estado"] == "fallo" and str(t.get("motivo", "")).startswith("no cabe"):
+                self._suelta_otros(p["motor"])  # el reintento (RF-17) tiene la GPU solo para él
         except Exception as e:  # noqa: BLE001 — todo fallo es un intento fallido con su motivo (RF-16)
             t.update(estado="fallo", motivo=str(e)[:400])
         finally:
@@ -178,12 +201,15 @@ class Pod:
         return util.expande(t["python"], RAIZ), os.path.join(AQUI, t["programa"]), args
 
     def _asegura(self, motor):
-        """El motor cargado; si es otro, se cierra (libera la GPU) y se carga este. Devuelve los segundos de carga."""
-        if self.activo and self.activo.motor == motor and self.activo.vivo():
+        """El motor pedido, cargado. Con residentes, los otros se quedan cargados; sin ellos, se cierran antes (liberan
+        la GPU y la RAM). Un trabajador muerto se reemplaza. Devuelve los segundos de carga: 0 si ya estaba."""
+        pr = self.activos.get(motor)
+        if pr and pr.vivo():
+            self.activo = pr
             return 0.0
-        if self.activo:
-            self.activo.cierra()
-            self.activo = None
+        for m in [m for m in self.activos if m == motor or not self.residentes]:
+            self.activos.pop(m).cierra()
+        self.activo = None
         t0 = time.monotonic()
         python, programa, args = self._args_motor(motor)
         pr = proceso.Proceso(motor, python, programa, args, os.path.join(DIR, "logs", motor + ".log"))
@@ -191,8 +217,14 @@ class Pod:
         if not r.get("ok"):
             pr.cierra()
             raise proceso.FalloMotor(r.get("motivo") or "el motor %s no cargó" % motor)
-        self.activo = pr
-        return round(time.monotonic() - t0, 3)
+        self.activos[motor] = self.activo = pr
+        dur = round(time.monotonic() - t0, 3)
+        self.cargas_s += dur
+        return dur
+
+    def _suelta_otros(self, motor):
+        for m in [m for m in self.activos if m != motor]:
+            self.activos.pop(m).cierra()
 
     def _genera(self, p, img, salida):
         pedido = {"op": "genera", "salida": salida, "imagen": img, **{k: p[k] for k in ("prompt", "ancho", "alto", "semilla", "parametros")}}
@@ -356,8 +388,8 @@ def main():
     try:
         srv.serve_forever()
     finally:
-        if pod.activo:
-            pod.activo.cierra()
+        for pr in pod.activos.values():
+            pr.cierra()
     return 0
 
 

@@ -35,7 +35,11 @@ const SIN_TOKEN = 'import os; assert "HF_TOKEN" not in os.environ and "BANCO_TOK
 export const PESOS = { wan: { 'modelo.bin': 'pesos de wan', 'config.json': '{"dim": 5120}' }, ltx: { 'transformador.safetensors': 'pesos de ltx' } };
 
 /** El plan del pod para las pruebas: la misma forma que `config/pod.json`, sin red ni GPU. */
-export function planDePrueba(dir: string, o: { malo?: boolean } = {}) {
+/**
+ * Con `residentes`, la RAM mínima para dejar los motores cargados a la vez. Con `paralelo`, los pesos de Wan bajan en
+ * paralelo y no terminan hasta que un paso POSTERIOR deja una marca: en serie, la preparación no acabaría nunca.
+ */
+export function planDePrueba(dir: string, o: { malo?: boolean; residentes?: number; paralelo?: boolean } = {}) {
   const origen = join(dir, 'origen');
   for (const [m, archivos] of Object.entries(PESOS)) {
     mkdirSync(join(origen, m), { recursive: true });
@@ -45,18 +49,31 @@ export function planDePrueba(dir: string, o: { malo?: boolean } = {}) {
     trabajador: { python: 'python3', programa: 'motores/simulado.py', args: { fps, pesos: `{pesos}/${Object.keys(archivos)[0]}`, carga_s: 0.3 } },
     pesos: { repo: `prueba/${m}`, revision: 'a'.repeat(40), token, descarga: ['python3', '-c', COPIA, join(origen, m), '{pesos}', token ? 'si' : 'no'], archivos },
   });
+  const marca = join(dir, 'marca-del-paso-siguiente');
+  const esperaMarca = `import os,time; [time.sleep(0.05) for _ in range(200) if not os.path.exists(${JSON.stringify(marca)})]; assert os.path.exists(${JSON.stringify(marca)}), "en serie: el paso siguiente no corrió"`;
+  const pesosWan = { id: 'pesos-wan', tipo: 'pesos', motor: 'wan-2.2', ...(o.paralelo ? { en_paralelo: true } : {}) };
+  const wan = motor('wan', 16, false, { 'modelo.bin': sha256(PESOS.wan['modelo.bin']), 'config.json': gitblob(PESOS.wan['config.json']) });
+  if (o.paralelo) wan.pesos.descarga = ['python3', '-c', `${esperaMarca}; ${COPIA}`, join(origen, 'wan'), '{pesos}', 'no'];
   return {
     version: '1',
     runpod: { imagen: `runpod/pytorch@sha256:${'0'.repeat(64)}`, puerto: 8000, disco_gb: 40, volumen_gb: 260, ruta_volumen: '/workspace', cuda_minima: '13.2', ram_minima_gb: 128 },
     plazos: { carga_s: 30, genera_s: 60 },
+    ...(o.residentes ? { residentes: { ram_minima_gb: o.residentes, motivo: 'prueba' } } : {}),
     inventario: ['python3', '-c', 'print("simulado==1.0")'],
-    preparacion: [
-      { id: 'entorno', tipo: 'orden', argv: ['python3', '-c', SIN_TOKEN], hecho: '{raiz}/entornos/.hecho' },
-      { id: 'pesos-wan', tipo: 'pesos', motor: 'wan-2.2' },
-      { id: 'pesos-ltx', tipo: 'pesos', motor: 'ltx-2.5' },
-    ],
+    preparacion: o.paralelo
+      ? [
+        pesosWan,
+        { id: 'entorno', tipo: 'orden', argv: ['python3', '-c', SIN_TOKEN], hecho: '{raiz}/entornos/.hecho' },
+        { id: 'marca', tipo: 'orden', argv: ['python3', '-c', `open(${JSON.stringify(marca)}, "w").close()`] },
+        { id: 'pesos-ltx', tipo: 'pesos', motor: 'ltx-2.5' },
+      ]
+      : [
+        { id: 'entorno', tipo: 'orden', argv: ['python3', '-c', SIN_TOKEN], hecho: '{raiz}/entornos/.hecho' },
+        pesosWan,
+        { id: 'pesos-ltx', tipo: 'pesos', motor: 'ltx-2.5' },
+      ],
     motores: {
-      'wan-2.2': motor('wan', 16, false, { 'modelo.bin': sha256(PESOS.wan['modelo.bin']), 'config.json': gitblob(PESOS.wan['config.json']) }),
+      'wan-2.2': wan,
       'ltx-2.5': motor('ltx', 24, true, { 'transformador.safetensors': sha256(PESOS.ltx['transformador.safetensors']) }),
     },
   };
@@ -80,7 +97,7 @@ export const SONDA_OK = { ok: true, falta: [], runpodctl: '/usr/bin/runpodctl', 
  * Levanta `pod/servidor.py` con su plan de prueba y espera a que escuche. Con `dir`, sobre el volumen de otro (un reinicio).
  * El vigilante no corre aquí: su latido con la sonda lo deja la prueba (`sonda`; `null`, sin latido).
  */
-export async function levantaPod(o: { malo?: boolean; prepara?: boolean; env?: Record<string, string>; dir?: string; sonda?: Record<string, unknown> | null } = {}): Promise<PodDePrueba> {
+export async function levantaPod(o: { malo?: boolean; prepara?: boolean; env?: Record<string, string>; dir?: string; sonda?: Record<string, unknown> | null; residentes?: number; paralelo?: boolean } = {}): Promise<PodDePrueba> {
   const dir = o.dir ?? temporal('banco-pod-');
   const raiz = join(dir, 'workspace');
   mkdirSync(join(raiz, '.banco'), { recursive: true });

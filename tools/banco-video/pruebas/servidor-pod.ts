@@ -79,6 +79,68 @@ test('el cliente de verdad genera, trae y verifica el clip; GPU y memoria del mu
   } finally { pod.cierra(); }
 });
 
+test('el reloj de «clip colgado» vuelve a empezar al terminar la carga del motor, y /salud suma las cargas', async () => {
+  const pod = await levantaPod();
+  try {
+    await pod.espera('listo');
+    assert.equal((await pod.salud()).cargas_s, 0);
+    const vistos = new Set<string>();
+    let sigue = true;
+    const mira = (async () => {
+      while (sigue) {
+        const s = await pod.salud();
+        if (s.en_curso === true && typeof s.ultima === 'string') vistos.add(s.ultima);
+        await new Promise((r) => { setTimeout(r, 20); });
+      }
+    })();
+    await pide(motor(pod, 'wan-2.2'), 'wan-2.2', fotograma());
+    sigue = false;
+    await mira;
+    const marcas = [...vistos].map((v) => Date.parse(v)).sort((a, b) => a - b);
+    assert.ok(marcas.length >= 2, `con el clip en curso, la actividad se marcó al encargarlo y al terminar de cargar: ${[...vistos].join(', ')}`);
+    assert.ok(marcas.at(-1)! - marcas[0]! >= 250, 'la segunda marca llega después de la carga (0.3 s)');
+    const salud = await pod.salud();
+    assert.ok(Number(salud.cargas_s) >= 0.3 && salud.residentes === false, `cargas_s ${String(salud.cargas_s)}`);
+  } finally { pod.cierra(); }
+});
+
+test('alternativa 1: con la RAM que pide el plan, los dos motores se quedan cargados y volver a uno no cuesta otra carga', async () => {
+  const pod = await levantaPod({ residentes: 160, env: { BANCO_RAM_GB: '188' } });
+  try {
+    const s = await pod.espera('listo');
+    assert.equal(s.residentes, true);
+    const f = fotograma();
+    await pide(motor(pod, 'wan-2.2'), 'wan-2.2', f);
+    await pide(motor(pod, 'ltx-2.5'), 'ltx-2.5', f);
+    const otra = await pide(motor(pod, 'wan-2.2'), 'wan-2.2', f);
+    assert.equal((await ultimoTrabajo(pod, otra.r.refOrigen!)).carga_s, 0, 'Wan seguía cargado');
+    assert.deepEqual((await pod.salud()).cargados, ['ltx-2.5', 'wan-2.2']);
+    const oom = await pide(motor(pod, 'ltx-2.5'), 'ltx-2.5', f, 'una gota #oom').catch((e: unknown) => e);
+    assert.ok(oom instanceof Error && /no cabe/.test(oom.message));
+    assert.deepEqual((await pod.salud()).cargados, ['ltx-2.5'], 'si no cabe, los otros se cierran antes del reintento');
+  } finally { pod.cierra(); }
+});
+
+test('siembra alternativa 1: con menos RAM que la del plan, un motor a la vez, como antes', async () => {
+  const pod = await levantaPod({ residentes: 160, env: { BANCO_RAM_GB: '125' } });
+  try {
+    assert.equal((await pod.espera('listo')).residentes, false);
+    const f = fotograma();
+    await pide(motor(pod, 'wan-2.2'), 'wan-2.2', f);
+    await pide(motor(pod, 'ltx-2.5'), 'ltx-2.5', f);
+    assert.deepEqual((await pod.salud()).cargados, ['ltx-2.5'], 'al cambiar de motor, el otro se cerró');
+  } finally { pod.cierra(); }
+});
+
+test('alternativa 2: los pesos marcados en paralelo bajan mientras siguen los otros pasos, y las huellas esperan a todos', async () => {
+  const pod = await levantaPod({ paralelo: true });
+  try {
+    const s = await pod.espera('listo');
+    assert.equal((s.pasos as Record<string, string>)['pesos-wan'], 'bajados', 'terminó gracias a la marca de un paso posterior: corrió en paralelo');
+    assert.equal((s.pesos as unknown[]).length, 3, 'las huellas se midieron con todos los pesos ya bajados');
+  } finally { pod.cierra(); }
+});
+
 test('siembra RF-38: un fotograma con otra huella se rechaza antes de tocar el motor', async () => {
   const pod = await levantaPod();
   try {

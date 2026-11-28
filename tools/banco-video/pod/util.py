@@ -8,6 +8,7 @@ import datetime
 import hashlib
 import json
 import os
+import threading
 import time
 
 BLOQUE = 8 * 1024 * 1024
@@ -29,7 +30,7 @@ def lee_json(ruta):
 def escribe_json(ruta, dato):
     """Escritura atómica: quien lea (el vigilante, otra petición) nunca ve un archivo a medias."""
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
-    tmp = "%s.%d.tmp" % (ruta, os.getpid())
+    tmp = "%s.%d.%d.tmp" % (ruta, os.getpid(), threading.get_ident())  # la preparación escribe desde dos hilos
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(dato, f, ensure_ascii=False)
     os.replace(tmp, ruta)
@@ -66,6 +67,29 @@ def gitblob_archivo(ruta):
 def actividad(dir_banco, en_curso):
     """Lo único que lee el vigilante: si hay un clip en curso y cuándo fue la última actividad real."""
     escribe_json(os.path.join(dir_banco, "actividad.json"), {"en_curso": bool(en_curso), "ultima": iso()})
+
+
+def ram_gb():
+    """La RAM que este contenedor puede usar, en GiB: el límite de su cgroup si lo tiene; si no, la de la máquina.
+    ``BANCO_RAM_GB`` la fija (pruebas). ``None`` si no se puede leer."""
+    if os.environ.get("BANCO_RAM_GB"):
+        return float(os.environ["BANCO_RAM_GB"])
+    for ruta in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+        try:
+            with open(ruta, encoding="utf-8") as f:
+                v = f.read().strip()
+        except OSError:
+            continue
+        if v.isdigit() and int(v) < 1 << 60:  # «max» o un número enorme: sin límite
+            return int(v) / 2 ** 30
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as f:
+            for linea in f:
+                if linea.startswith("MemTotal:"):
+                    return int(linea.split()[1]) / 2 ** 20
+    except OSError:
+        pass
+    return None
 
 
 CODIGO = os.path.dirname(os.path.abspath(__file__))
