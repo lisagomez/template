@@ -1,6 +1,6 @@
 # Firmar un CDC: lo que hace el agente y lo que no
 
-**Al día al:** 2026-11-12
+**Al día al:** 2026-11-28
 
 Aprendido el 2026-11-03, al firmar los CDC de #294 y #295. La firma la escribe el laboratorio y el agente prepara la
 propuesta fuera del registro; eso ya está en `.claude/rules/aprendizajes-gobernanza.md`. Aquí va lo que se sumó.
@@ -10,6 +10,8 @@ propuesta fuera del registro; eso ya está en `.claude/rules/aprendizajes-gobern
   cada caso en una sesión `claude` nueva. Su verde solo dice que el corpus está completo (desde #295 lo dice así): no
   es la capa B corrida. **Por qué:** una capa B que conoce las respuestas no mide nada, y un verde mal leído se firma
   como evidencia. Al pedir una firma, decirlo otra vez.
+- **El sujeto de la capa B corre fuera de `~/code`** (`git worktree add --detach ~/capa-b-<tema> origin/main`): bajo
+  `~/code` toda sesión carga también `~/code/CLAUDE.md`, que no es del template. Medido el 2026-11-28 (al final).
 - **Simulacro de la firma antes de pedirla:** `revisaFirmas` (de `scripts/lib/firmas.mjs`) sobre la bitácora más la
   propuesta, en memoria y sin escribir nada, en tres casos: sin firma, firmada sin marcar y marcada y firmada. Así salió
   el hueco de la 6b que arregló #295.
@@ -157,3 +159,15 @@ propuesta, el commit (mensaje neutro: «el CDC de la capa entra a la bitácora»
   de nuevo capa A, siembras y contexto.
 - **Una propuesta de otro día se re-mide antes de firmar**: contexto contra el `main` del día, capa A con sus siembras y,
   si hay motor, una corrida en vivo. La firma va sobre las cifras del día, aunque solo se muevan 2 tokens.
+
+**2026-11-28 (CDC «contexto fijo», capa B en pausa):** al preparar su capa B afirmé, sin medirlo, que un sujeto en
+`.claude/worktrees/*` cargaría también el `CLAUDE.md` de la carpeta principal (iba en `d199b790`, con el texto que el
+CDC quita). Medido con dos `claude -p --model claude-haiku-5-5 --strict-mcp-config` desde un worktree, era falso:
+llegan el `CLAUDE.md`, el `AGENTS.md` y el `MEMORY.md` del worktree y `~/code/CLAUDE.md` (la fábrica V4, fuera del
+repo), y no el de la carpeta principal (contraprueba: una frase que solo seguía en ese `AGENTS.md` no llegó). Lo que queda:
+- el sujeto va fuera de `~/code`, para que lea solo el template; si corre dentro, `corridas.md` lo declara como condición;
+- antes de afirmar qué carga una sesión, medirlo: un `claude -p` con haiku cuesta centavos y esta vez le dio la vuelta
+  a la razón de la recomendación;
+- el laboratorio dejó en pausa la capa B de ese CDC el 2026-11-28. El borrador de la entrada, medido el 2026-11-27
+  sobre `ad7f2c1e`, está en `~/propuesta-cdc-contexto.md` (fuera de la ruta de siempre, para que otro CDC no lo pise);
+  al retomarla se re-mide sobre el `main` del día.

@@ -6,7 +6,7 @@
 (vacio)
 
 ## feedback/ — Cómo trabajar aquí
-- [Firmar un CDC](feedback/firmar-un-cdc.md) — la firma es del laboratorio; diff antes del sí; la capa B no la corro yo.
+- [Firmar un CDC](feedback/firmar-un-cdc.md) — la firma es del laboratorio; diff antes del sí; la capa B no la corro yo y su sujeto va fuera de `~/code`.
 - [Casos-trampa](feedback/casos-trampa-fuera-de-la-memoria.md) — esta memoria entra en la capa B fría: ningún caso aquí.
 - [Decir «el laboratorio»](feedback/decir-laboratorio.md) — así se nombra a quien decide.
 - [Secretos sin chat](feedback/pasar-secretos-sin-chat.md) — `read -rsp` en terminal aparte; nunca en chat ni memoria.
