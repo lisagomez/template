@@ -1,6 +1,6 @@
 # Plataforma t25: en qué quedamos
 
-**Al día al:** 2026-11-24
+**Al día al:** 2026-11-28
 
 > 24/11: **0.4.4** en `main` (#355, con el #358: README de instalación y uso, SDD y PRP-020). Cierra N19, N20 y N22,
 > los riesgos 14, 15 y 19 del reporte. El laboratorio aprobó el PRP-020 para las fases 8 a 11; las 12 a 15 siguen
@@ -24,7 +24,10 @@ El laboratorio vive en `~/.t25-lab` y la llave en `~/.config/t25-plataforma/`, l
   entra al registro `generados` del padrón en vez de crear un gate nuevo.
 - **La plataforma en el `validate`**: cerrado sin entrada, porque no es CDC (`prueba:tools` la corre por patrón).
 - **Cloudflare como borde**: sin firmar hasta tener la AISIA del modo Cloudflare, el C3 y medidas de una cuenta real.
-  Hoy solo está emulado con Miniflare.
+  Las medidas se hicieron el **28/11** (fase 14 del PRP-020, avance en el propio PRP): cuenta nueva «t25-plataforma»
+  en plan gratuito, R2 sin activar (pide tarjeta), token de 7 días en `~/.config/t25-plataforma/cloudflare/` que
+  caduca el 06/12. `cli-borde-real` crea, mide y borra todo; la cuenta quedó vacía. La «Default account» es la de la
+  mesa del experto: el guion se niega a crear en una cuenta con recursos ajenos. Las firmas siguen pendientes.
 - **Publicar el MCP remoto y el A2A**: sin firmar hasta tener el C3, la AISIA de los agentes y un IdP real. Hasta
   entonces, todo en loopback.
 - **La llave real de releases** y **la guarda de runtime y modelos en el release**: se aplazan al primer cliente real.
