@@ -153,6 +153,25 @@
       del plazo.
     - **Para decidir la GPU** hay que volver a consultar la disponibilidad con esos filtros. La A100 SXM es la segunda
       alternativa firmada; la RTX PRO 6000 y la H100 SXM no están en el plan.
+  - **Consulta del 2026-11-27, sin gastar**: el catálogo de Secure con los filtros de la creación (`minCudaVersion` 13.2
+    y `minRamPerGpu` 128), solo con `minCudaVersion` y sin filtros. Son tres lecturas que no cobran, y la llave solo
+    aparece como presente y con su largo.
+    - Con los dos filtros:
+      - **H100 NVL** (la firmada), 3.19 USD/h: `NONE`. Sin filtros da `LOW`, pero en ningún centro de datos;
+      - **H100 PCIe** (primera alternativa), 2.89 USD/h: `NONE` en las tres;
+      - **A100-SXM4-80GB** (segunda alternativa), 2.19 USD/h: **`MEDIUM`**, en US-MD-1 (`MEDIUM`), US-KS-2 y US-WA-1
+        (`LOW`). El filtro de RAM le quita un cuarto centro;
+      - fuera del plan: RTX PRO 6000 Blackwell Server (96 GB, 2.69 USD/h), H100 80GB HBM3 (4.39 USD/h) y H200
+        (141 GB, 5.29 USD/h) dan `HIGH`; A100 80GB PCIe (2.09 USD/h) da `LOW` en un centro.
+    - Unos 23 USD dan unas 10,5 h de A100 SXM, 8,5 h de RTX PRO 6000, 5 h de H100 SXM o 4,3 h de H200. Cuántos clips
+      caben depende de lo que tarde Wan por clip (D-4), que está sin medir.
+    - **Lo que queda abierto con la A100 SXM**:
+      - es la más lenta;
+      - con 80 GB, LTX carga unos 66 GiB de pesos sin bajar nada a la CPU, y puede no caber a 1280x704. Si no cabe, el
+        informe lo dice («no cabe»); `--offload` o `--quantization` cambiarían la receta.
+      - El simulacro lo muestra antes del primer clip.
+    - **Decide el laboratorio**: la A100 SXM está en el plan firmado; cualquier otra GPU con existencias exige
+      cambiar el plan.
   - **Lo que la investigación cambia para TAR-11** (fuentes: los repositorios en sus commits fijados y la API de
     Hugging Face):
     - **Wan 2.2** (`generate.py`):
