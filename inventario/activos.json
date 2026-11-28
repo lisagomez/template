@@ -351,7 +351,7 @@
    "nombre": "Plataforma de produccion Turno 25: contrato unico (zod a MCP, CLI y Agent Card), plano de control multitenant con RLS, release firmado con SSH, agente de sync con preflight en sombra y rollback por SLO, MCP remoto OAuth 2.1, A2A con aprobacion humana, trazas OTLP sin contenido y grafo de soluciones (0.5.1, laboratorio con tenants sinteticos)",
    "tipo": "software", "clase": "INFRA", "estado": "blueprint",
    "ubicacion": "tools/plataforma", "responsable": "dep-sw",
-   "origen": ["docs/goals/plataforma-t25.md", "docs/goals/plataforma-t25-propuesta.md"],
+   "origen": ["docs/goals/plataforma-t25.md", "docs/goals/plataforma-t25-propuesta.md", ".claude/specs/019-plataforma-t25/spec.md"],
    "cubre": ["tools/plataforma"]
   },
   {
