@@ -14,7 +14,7 @@
   `COORD_JURISDICCION` si viene; en la emulación no viene y nada cambia.
 - **`cli-borde`** (el emulado) lee cada tenant de su celda (`dirDe`): t-norte se movió de celda y fallaba.
 - No sube la versión: es laboratorio y una función nueva en `./borde`; ningún consumidor cambia de comportamiento.
-- Cinco pruebas nuevas (`pruebas/borde-real.ts`), sin red, cada una con su contraprueba en rojo. 61/61.
+- Seis pruebas nuevas (`pruebas/borde-real.ts`), sin red, cada una con su contraprueba en rojo. 61/61.
 
 ## 0.5.1 — 2026-11-25 (lo que encontró el revisor fresco en 0.4.5 y 0.5.0)
 - **Una aprobación se aplica una vez, también con dos peticiones a la vez.** El frente A2A aplicaba dos veces una
