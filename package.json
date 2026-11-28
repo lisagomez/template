@@ -56,6 +56,7 @@
     "revisa:memoria": "node scripts/revisa-memoria.mjs",
     "limpia:tmp": "node scripts/limpia-tmp.mjs",
     "prueba:limpia-tmp": "node --test scripts/prueba-limpia-tmp.mjs",
+    "verifica:cobertura": "node --test scripts/prueba-cobertura.mjs && node scripts/verifica-cobertura.mjs",
     "revisa:interfaz": "node scripts/marca/revisa-interfaz.mjs",
     "revisa:voz": "node scripts/marca/revisa-voz.mjs",
     "readme:no-perdida": "node scripts/no-perdida-readme.mjs",
