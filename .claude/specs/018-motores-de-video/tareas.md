@@ -1,0 +1,197 @@
+# Tareas 018 — Prueba comparativa de motores de video
+
+> Plan: `plan.md` · PRP: `.claude/PRPs/PRP-019-prueba-de-motores-de-video.md` · goal: `docs/goals/motores-de-video.md`.
+> Una tarea se marca solo con su evidencia pegada en la sesión de su tramo.
+
+## Tramo A · en seco (US$0) — 2026-11-21
+
+- [x] **TAR-1** · La spec registrada como 018: la de entrada con «Spec 018» en la línea 1 y nada más,
+  `sha256:e5cbffb1bdca224dff2b709b782ab02febe836ecf6b2c8341bdeff909eec43a0`, con la 017 ya en `main`.
+- [x] **TAR-2** · Plan y PRP-019: las dudas de plan resueltas con su fuente, los cinco puntos del trío, el C3 y el costo
+  por toma y por fotograma. **Propuesta, sin firmar**: la firma el laboratorio en el gate 1 (TAR-7).
+- [x] **TAR-3** · La regla RF-32 a RF-35 en código, con casos que pasan y que no, y su sello
+  (`sha256:54a7dc8292a6eb70705b5bd08f027616b3adb6ddcb5347036090b91daf32e043`).
+- [x] **TAR-4** · Las 10 escenas sintéticas con su declaración RF-2 y las 3 verticales (e01, e02 y e05). Pendiente la
+  revisión del laboratorio en el gate 1.
+- [x] **TAR-5** · Trío 0.2.0: el tope que predice y el origen de cada costo, con sus pruebas.
+- [x] **TAR-6** · El banco, probado contra simulados en tres procesos A2A, con las siembras cazadas y el comando de estado.
+
+## Gates humanos
+
+- [ ] **TAR-7** · **Gate 1**: el laboratorio firma el plan (con D-1 a D-10 decididas), las descripciones de las escenas y
+  el gasto de hasta 25 USD, y escribe las llaves por terminal.
+  - **Firmado el 2026-11-26**, tal como lo escribió el laboratorio en la sesión: «Firmo el gate 1 de la spec 018: plan y
+    PRP-019 con D-1 a D-10 según las propuestas, las 10 escenas (e06 revisada), hasta 25 USD para toda la prueba y la
+    regla sha256:54a7…. — lisagomez, 26/11/2026». El prefijo es la regla sellada
+    `sha256:54a7dc8292a6eb70705b5bd08f027616b3adb6ddcb5347036090b91daf32e043`: ese día coincidía con `src/regla.ts`.
+  - **Faltan las llaves**: al firmar no había ninguna. `cloudflare` hace falta en el tramo B; `runpod` y `huggingface`,
+    en el C. La tarea se marca cuando estén.
+    - `cloudflare`, el 2026-11-26: 53 caracteres, 0600, vence el 2026-12-31. Permisos: Workers AI Read y Write, AI
+      Gateway Read y Run, solo de esta cuenta.
+    - `runpod`, el 2026-11-26: 50 caracteres, 0600, vence el 2026-12-31. La cuenta tiene un saldo de 30 USD, sin
+      auto-pay y sin tarjeta guardada.
+      - Permisos: Pods Read y Write; Volumes, Billing y Catalog solo Read; nada de GraphQL ni Serverless.
+      - Comprobado en lectura: pods, volúmenes y facturación dan 200; plantillas, 403 («does not grant
+        templates:read»); GraphQL, 401.
+    - Falta `huggingface`.
+
+## Tramo B · fotogramas (dentro del tope)
+
+- [x] **TAR-8** · Verificar contra la API real, con la primera llamada de imagen (la más barata):
+  - la ruta de Workers AI y la forma de la respuesta;
+  - que AI Gateway devuelva `cf-aig-log-id` y el costo;
+  - que `@cf/leonardo/lucid-origin` lo aloje Cloudflare.
+  - **Hecho el 2026-11-26** con `banco-video sonda --gasto`: un fotograma de 512x512 de e01 (`sonda-ba83c8e2`), en
+    4,8 s, por el mismo adaptador de los 13.
+    - **La ruta**: `/accounts/{a}/ai/run/{modelo}` con `cf-aig-gateway-id` sí pasa por el gateway. La respuesta es JSON
+      con la imagen en base64.
+    - **El registro** `01a21af9-d82a-7169-b09b-24fa7d164bff`: costo **0.008976 USD**, 816 neuronas.
+      - Sale de una tesela de 512² a 0.007 USD y 15 pasos a 0.000132 USD, la tarifa del catálogo.
+      - Un fotograma de 1280x720 son 6 teselas: unos 0.044 USD, y los 13 unos 0.57.
+      - El registro también dice `wholesale` (Unified billing), `authentication` y `collect_log_payload: false`.
+      - El cuerpo de la petición y el de la respuesta dan 404: el gateway no guardó la descripción ni la imagen.
+    - **El alojamiento**: el catálogo da `@cf/` con `partner: true` y los términos de Leonardo. La página del modelo
+      dice «Cloudflare-hosted» y «Zero data retention», y el anuncio del 2025-08-27, «hosted on Cloudflare's
+      infrastructure». Ninguna fuente oficial dice si la descripción llega a Leonardo.
+    - Asentado en el libro de la corrida (`origen registro_pasarela`): cuenta para el tope.
+- [x] **TAR-9** · Los 13 fotogramas, la lista completa entregada y su huella esperando el gate 2.
+  - **Hecho el 2026-11-26** con `banco-video lista --gasto`, por el trío en tres procesos A2A. La lista
+    `lista-79a80cb2` salió al primer intento: 13 fotogramas a 1280x720 y 720x1280 medidos, a 0.03155625 USD cada
+    uno, con su registro de AI Gateway.
+  - **Revisada a resolución completa antes del gate 2.** Cuatro no cumplían lo que pedía su descripción:
+    - e06-h: pulseras y anillo;
+    - e04-h: letras y números grabados;
+    - e02-v: un texto inventado en la base del vaso;
+    - e09-h: tablero de cuadros.
+  - **El laboratorio pidió rehacer los cuatro.** `--rehace` (nuevo) rehace solo los nombrados, con otra semilla, y
+    copia los demás con su huella y su registro, sin volver a pagarlos.
+    - Vuelta 1 (`lista-2892cf4f`): arregló e04-h y e02-v; e06-h quedó con un anillo.
+    - Vuelta 2 (`lista-e376cdf2`): solo e06-h, ya sin joyas.
+  - **Lista para el gate 2**: `lista-e376cdf2`, huella
+    `sha256:aa21e60efe9d5cd3fd8f98652ede35fe0414b3b527b35df7cbb4b871404cc784`.
+  - **Gasto de los tramos A y B: 0.576989 USD**, todo del registro y sin asientos sin costo. Son la sonda, 13 fotogramas
+    y 5 rehechos.
+  - **Desviaciones que siguen**, para el gate 2:
+    - e09-h, el tablero sigue de cuadros, porque «chessboard» los implica. Cumple RF-2 (sin letras ni números);
+      dejarlo liso es cambiar la descripción firmada.
+    - e02-v: la tinta ya se abre dentro del vaso, en vez de una gota que apenas toca la superficie.
+- [x] **TAR-10** · **Gate 2**: el laboratorio aprueba la lista por escrito (RF-3).
+  - **Aprobado el 2026-11-26**, tal como lo escribió el laboratorio en la sesión: «Apruebo para el gate 2 la lista
+    lista-e376cdf2 (huella sha256:aa21e60e…), con e09-h y e02-v como están. — lisagomez, 26/11/2026». El prefijo es la
+    huella `sha256:aa21e60efe9d5cd3fd8f98652ede35fe0414b3b527b35df7cbb4b871404cc784`.
+  - Se registra en el trío con `banco-video aprueba-lista`: lee esta cita, exige que nombre la lista encargada y el
+    prefijo de su huella, y aprueba con el nombre de quien firma. Aprobar no gasta ni publica.
+  - **Registrado el 2026-11-26**: `lista-e376cdf2` aprobada por lisagomez y vigente en el trío, con la huella completa.
+
+## Tramo C · la corrida (≤ 25 USD, contando B)
+
+- [ ] **TAR-11** · El servidor del banco dentro del pod, en Python:
+  - habla el protocolo de `src/proveedores/pod.ts`;
+  - escribe la actividad que lee el vigilante;
+  - mide los segundos de GPU y la memoria máxima;
+  - saca la SHA-256 de cada archivo de pesos (RF-10).
+
+  Va sobre una imagen fijada por digest.
+  - **Avance del 2026-11-27, sin gastar** (sin marcar: los motores no han corrido en un pod).
+    - **Escrito y probado aquí**: `pod/servidor.py` (protocolo, fases, actividad, un clip a la vez), `pod/gpu.py`
+      (`nvidia-smi`: segundos de GPU = utilización × intervalo; memoria = la mayor muestra), `pod/prepara.py` (pasos
+      del plan, token de Hugging Face solo a la descarga de LTX) y el arranque del contenedor (`arranque.ts`: el código
+      viaja con su huella y el vigilante arranca antes que el servidor).
+      - Se probó contra el cliente real (`motorPod`) con un motor simulado y un `nvidia-smi` falso: 27 pruebas, con
+        contrapruebas que tumban cada una. La suite del banco da 81 de 81.
+    - **El plan del pod** (`config/pod.json`): la imagen `runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404` por digest
+      (`sha256:0a36…be35`), 40 GB de disco y 260 GB de volumen.
+      - Cada archivo de pesos va con la huella que publica Hugging Face en su revisión: SHA-256 de LFS, o el blob de
+        git en los 12 archivos pequeños de Wan (configuraciones e índices). Uno que no coincide deja el pod en `error`.
+      - Una prueba exige que revisiones, commits y fps sean los de `motores.json`.
+    - **Escrito y no ejecutado**: `pod/motores/wan.py` y `ltx.py`, contra el código en su commit fijado. Lo que cambió
+      al leerlo:
+      - en `1ea34ff`, `import wan` arrastra los módulos de animación y de voz, que piden `decord` (sin ruedas para
+        Python 3.12): ni `generate.py` arranca así. Se importan solo los módulos de imagen a video, sin tocarlos;
+      - LTX-2 v1.6.2 fija **torch 2.13 con CUDA 13.2**: el host necesita un driver para 13.2;
+      - Wan carga cada experto en fp32 en la RAM antes de pasarlo a bf16: se pide un host con **128 GB** o más;
+      - `flash_attn` va por la rueda fijada 2.8.3.post2 (cu12, torch 2.8, cp312) con su SHA-256, no se compila;
+      - LTX pide `--image RUTA 0 FUERZA`: va con fuerza 1.0, que el plan no fija;
+      - D-1 se aplica con la propia comprobación del pipeline (`assert_resolution`): si rechaza 720, va a 704 y el
+        rechazo queda en los parámetros del clip.
+    - **Sigue abierto**: las dependencias de Wan van por rango y las de LTX sin `uv.lock` (el repositorio no lo trae);
+      el pod registra lo que instaló (`uv pip freeze` y la huella del lock) en `preparacion.json`. Es la brecha O5 ya
+      declarada en el PRP.
+- [ ] **TAR-12** · Verificar RunPod REST v2 campo por campo con lecturas que no cobran. Después, el simulacro del vigilante:
+  con un umbral de 60 s, el pod pasa solo a `EXITED`.
+  - **Avance del 2026-11-26** (en pausa por decisión del laboratorio). La fuente es la especificación publicada
+    (`GET https://api.runpod.io/v2/openapi.json`, «Runpod REST API 2.0.0») más lecturas con la llave.
+    - `POST /v2/pods`:
+      - **no tiene `volumeInGb`**: el disco es `disk` (temporal) o `mounts.persistent {size, path}`;
+      - el arranque va en `cmd` o `entrypoint`;
+      - `gpu` acepta `minRamPerGpu` y `minCudaVersion`; `cloud` vale `SECURE` por omisión.
+      - `runpod.ts` hay que corregirlo.
+    - Las acciones del pod son `start`, `stop`, `restart` y `terminate`, y también está `DELETE /v2/pods/{id}`.
+    - Disponibilidad: `GET /v2/catalog/gpus?include=AVAILABILITY&product=POD&cloud=SECURE` da `secure`, el precio por
+      nube, `minRam` y la disponibilidad por centro de datos. **Sustituye a la consulta GraphQL**, que esta llave no
+      tiene (401).
+    - Facturación: `GET /v2/billing/pods?podId=…&bucketSize=…` devuelve registros con `totalAmount`, `gpuAmount` y
+      `diskAmount`.
+    - Hay `POST /v2/pods/{id}/exec` (argv, como mucho 25 s) y `GET /v2/pods/{id}/logs`.
+    - **La GPU firmada (H100 NVL) no tenía capacidad en Secure** ese día (`availability: NONE`, con CUDA 12.8 o 13.2);
+      la H100 PCIe tampoco. Sí había:
+      - H100 80GB HBM3 (SXM), 4.39 USD/h, HIGH;
+      - RTX PRO 6000 Blackwell Server, 96 GB, 2.69 USD/h, HIGH;
+      - A100-SXM4-80GB, 2.19 USD/h, MEDIUM.
+      - **Decide el laboratorio** (la GPU va firmada). Pidió pausar y seguir otro día.
+  - **Avance del 2026-11-27, sin gastar**: `runpod.ts` corregido contra la especificación v2, sin llamar a la API.
+    - Cambios:
+      - la disponibilidad sale del catálogo REST, con `minCudaVersion` 13.2 y `minRamPerGpu` 128 (los mismos filtros
+        que la creación);
+      - con `availability: NONE` no se crea nada (`SinExistencias`) y no se encola;
+      - el cuerpo lleva `disk`, `mounts.persistent {size, path}`, `entrypoint` y `cmd`, y nada que el esquema no
+        admita;
+      - la tarifa sale de `cost`; las listas, de `pods` y `networkVolumes`; y `ERROR` es un estado propio.
+    - Una prueba compara el cuerpo con los 19 campos del esquema.
+    - El conductor espera a que el pod esté listo antes del primer clip (`espera-pod.ts`), con cuatro condiciones:
+      que el vigilante lata, que corra el código mandado, que no se pase del tope mientras se prepara y que no se pase
+      del plazo.
+    - **Para decidir la GPU** hay que volver a consultar la disponibilidad con esos filtros. La A100 SXM es la segunda
+      alternativa firmada; la RTX PRO 6000 y la H100 SXM no están en el plan.
+  - **Consulta del 2026-11-27, sin gastar**: el catálogo de Secure con los filtros de la creación (`minCudaVersion` 13.2
+    y `minRamPerGpu` 128), solo con `minCudaVersion` y sin filtros. Son tres lecturas que no cobran, y la llave solo
+    aparece como presente y con su largo.
+    - Con los dos filtros:
+      - **H100 NVL** (la firmada), 3.19 USD/h: `NONE`. Sin filtros da `LOW`, pero en ningún centro de datos;
+      - **H100 PCIe** (primera alternativa), 2.89 USD/h: `NONE` en las tres;
+      - **A100-SXM4-80GB** (segunda alternativa), 2.19 USD/h: **`MEDIUM`**, en US-MD-1 (`MEDIUM`), US-KS-2 y US-WA-1
+        (`LOW`). El filtro de RAM le quita un cuarto centro;
+      - fuera del plan: RTX PRO 6000 Blackwell Server (96 GB, 2.69 USD/h), H100 80GB HBM3 (4.39 USD/h) y H200
+        (141 GB, 5.29 USD/h) dan `HIGH`; A100 80GB PCIe (2.09 USD/h) da `LOW` en un centro.
+    - Unos 23 USD dan unas 10,5 h de A100 SXM, 8,5 h de RTX PRO 6000, 5 h de H100 SXM o 4,3 h de H200. Cuántos clips
+      caben depende de lo que tarde Wan por clip (D-4), que está sin medir.
+    - **Lo que queda abierto con la A100 SXM**:
+      - es la más lenta;
+      - con 80 GB, LTX carga unos 66 GiB de pesos sin bajar nada a la CPU, y puede no caber a 1280x704. Si no cabe, el
+        informe lo dice («no cabe»); `--offload` o `--quantization` cambiarían la receta.
+      - El simulacro lo muestra antes del primer clip.
+    - **Decide el laboratorio**: la A100 SXM está en el plan firmado; cualquier otra GPU con existencias exige
+      cambiar el plan.
+  - **Lo que la investigación cambia para TAR-11** (fuentes: los repositorios en sus commits fijados y la API de
+    Hugging Face):
+    - **Wan 2.2** (`generate.py`):
+      - exige `flash_attn`, porque `model.py` llama a `flash_attention` sin alternativa SDPA;
+      - el README pide al menos 80 GB con `--offload_model True --convert_model_dtype`;
+      - `--prompt` e `--image` se pasan siempre, porque si faltan usa los ejemplos;
+      - pesos en `206a9ee`: **126.2 GB**.
+    - **LTX-2.5** (`ltx_pipelines.distilled`, que se instala con `uv sync --extra natten`):
+      - **alto y ancho divisibles por 64**, no por 32. 1280x704 sigue sirviendo (D-1);
+      - `--num-frames` 8k+1 (121) e `--image PATH FRAME_IDX STRENGTH`;
+      - el componente de texto es `--text-encoder-path` (Gemma 4 12B);
+      - el modelo es de 22B, no de 19B. Los cinco archivos que usa suman **66.2 GiB** (el repositorio entero, 200 GB).
+    - El disco del pod tiene que pasar de unos 210 GB, y Wan baja parte del modelo a la RAM de la máquina.
+- [ ] **TAR-13** · Las 39 tomas en orden, con el hilo por `task_id` y el estado pegado al cerrar cada escena.
+- [ ] **TAR-14** · La limpieza con inventario 0 y 0, y la comprobación a las 24 h, de solo lectura y que se borra sola.
+- [ ] **TAR-15** · El paquete ciego entregado y la huella de la correspondencia pegada.
+
+## Tramo D · revelar (US$0)
+
+- [ ] **TAR-16** · Las calificaciones del laboratorio: N clips por 5 respuestas.
+- [ ] **TAR-17** · Revelar, conciliar con la facturación, el informe RF-36 y su recálculo.
+- [ ] **TAR-18** · La trayectoria de la corrida en la línea `herramientas`, solo forma y sin la correspondencia.
+- [ ] **TAR-19** · La spec cerrada: estas tareas marcadas, `verifica:specs` y `validate` en verde.
