@@ -3131,6 +3131,38 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-28
 
+### 2026-11-28 — `verifica:cobertura`: trinquete de cobertura de `src/` en `validate`, firmado después del merge — radio: sistema
+
+- **Cambio**: gate nuevo `verifica:cobertura` en el perfil `validate` (`scripts/verifica-cobertura.mjs`,
+  `scripts/lib/cobertura.mjs` y `scripts/prueba-cobertura.mjs`, 10 pruebas) contra la línea base
+  `.claude/cobertura.json`, con 1 pp de tolerancia; workflow regenerado (42 gates activos). Rama
+  `ci/cobertura-linea-base`, que entró en `main` con #379 (`1c6623c3`) **sin esta entrada**: la firma llega después del
+  merge y se mide sobre ese `main`. El borrador de la rama sigue en `docs/goals/cobertura-cdc-propuesta.md`.
+- **Motivo**: nadie medía cuánto de la app cubren las pruebas.
+- **Medido** sobre `1c6623c3`:
+  - alguna suite de `src/features/*/pruebas` carga 65 de los 734 archivos de `src/` (8,86 %); en lo cargado se
+    ejecuta el 90,36 % de las líneas (5.921 de 6.553), y 10 de 34 módulos tienen prueba. Son las cifras de la línea base;
+  - el gate tarda 2,3 s en local; en el CI del #379 corrió en `resto`, con exit 0 y las mismas cifras.
+- **Lo que esta entrada NO aprueba**:
+  - exigir un mínimo de cobertura para integrar;
+  - bajar la línea base o subir la tolerancia sin otro CDC (subirla es un diff de `.claude/cobertura.json`);
+  - el motor de autocobertura del #381, que toca el mismo padrón y lleva su propio CDC.
+- **Riesgo**: una feature nueva sin pruebas en `src/` baja la cifra de archivos (1 pp son unos 7) y pone el gate en
+  rojo; se resuelve con una suite o bajando la línea base a la vista en el diff. Y el hueco que dejó este merge: ni
+  `verify:gobernanza` ni el CI avisan cuando un gate entra al padrón sin su entrada en la bitácora.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - `npm run verifica:gates` ☑: 25 pruebas del runner, el selector y el workflow, y con `--prueba` 9/9 siembras;
+  - contrapruebas ☑, las cuatro en rojo: la línea base de archivos a 20 %, `auth` en `modulos_con_prueba`, una suite
+    que falla y `historial` sin sus pruebas;
+  - regresión ☑ (capa A: `npm run regresion` 199/199; capa B: no aplica, no cambia la conducta del agente);
+  - `npm run verify:gobernanza` 179/179 ☑;
+  - `taskset -c 0-3 npm run validate` sobre `1c6623c3` ☑: 42 pasaron (`verifica:cobertura` entre ellos),
+    12 inactivos declarados, 0 rojos;
+  - la corrida del PR en GitHub ☑ (#379: los siete trabajos en verde);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-28
+
 ### 2026-11-28 — la siembra «cita a un archivo posterior al commit analizado» del analista de producto cita el informe de la propia corrida, no el de octubre — radio: la prueba del verificador del skill `analista-producto` (una de las 17 siembras de `scripts/analista-producto/siembras.mjs`), rama `analisis/segunda-corrida`; sin modelo, prompt, texto del skill, verificador, ruteo ni `gates.json`
 
 - **Cambio**: la siembra citaba siempre `docs/analisis/2026-10-02/INFORME.md`. Ahora cita el `INFORME.md` de la corrida que

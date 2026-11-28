@@ -1,0 +1,13 @@
+{
+  "departamento": "autocobertura",
+  "version": "1",
+  "_comentario": "Reglas del departamento de cobertura: deciden qué prueba generada se acepta. Cambiar este archivo es CDC (C1), y su huella viaja en cada veredicto. Las infirmables no se apagan con firma: una prueba que miente sobre el código, o que sale a la red desde el gate, daña a quien confía en el verde sin haber firmado nada.",
+  "gates": [
+    { "regla": "solo_lo_suyo", "runner": "chequeo", "chequeo": "solo_lo_suyo", "timeout_ms": 30000, "descripcion": "El workspace trae la fuente y la prueba, y nada más" },
+    { "regla": "fuente_intacta", "runner": "chequeo", "chequeo": "fuente_intacta", "infirmable": true, "timeout_ms": 30000, "descripcion": "La fuente es byte a byte la del encargo: el módulo no se arregla para que la prueba pase" },
+    { "regla": "sin_trampas", "runner": "chequeo", "chequeo": "sin_trampas", "infirmable": true, "timeout_ms": 30000, "descripcion": "Sin skip/todo/only, sin red, disco, procesos ni entorno, y toda prueba afirma algo" },
+    { "regla": "pruebas_pasan", "runner": "chequeo", "chequeo": "pruebas_pasan", "timeout_ms": 180000, "descripcion": "Corridas propias del Supervisor, en encierro y con cobertura, en verde" },
+    { "regla": "cobertura_minima", "runner": "chequeo", "chequeo": "cobertura_minima", "timeout_ms": 180000, "descripcion": "Líneas y funciones del módulo sobre el umbral del expediente" },
+    { "regla": "pruebas_con_sentido", "runner": "modelo", "activo": false, "descripcion": "Declarada e inactiva: si las aserciones prueban la conducta que importa lo juzga la persona que revisa el PR. Activarla sin runner real impide arrancar" }
+  ]
+}

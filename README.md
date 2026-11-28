@@ -263,6 +263,8 @@ npm run prueba:laboratorio-sgi  # el laboratorio del sistema integrado ISO (/lab
 npm run verifica:cobertura  # trinquete de cobertura de src/: archivos que carga alguna suite, lineas cubiertas en lo cargado y modulos con prueba contra .claude/cobertura.json (-- --propone da las cifras de hoy)
 npm run prueba:historial    # la logica pura de /historial: busqueda con acentos, agrupacion por dia, estadisticas, exportadores
 npm run prueba:ajustes      # la logica pura de /ajustes: agrupar, origen en palabras, cifras del catalogo
+npm run prueba:auth         # la logica pura de auth: destinoSeguro (sin redireccion abierta) y las rutas protegidas
+npm run autocobertura -- <modulo>  # AutoCover propio (PRP-021): el trio escribe y juzga pruebas para un modulo sin ellas
 npm run prueba:etiquetas    # etiquetas GS1-128: nucleo contra la norma, ida y vuelta SVG/ZPL, agente de impresion, importacion de catalogo
 npm run prueba:migraciones  # supabase/migrations en Postgres en proceso (PGlite, sin Docker): se aplican, idempotentes, RLS, sin SECURITY DEFINER expuesta
 npm run capturas:etiquetas  # tras build: capturas de escritorio y celular de /etiquetas (camara falsa, Zebras simuladas)

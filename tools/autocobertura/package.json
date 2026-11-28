@@ -1,0 +1,20 @@
+{
+  "name": "@tu-scope/autocobertura",
+  "version": "0.1.0",
+  "description": "Departamento de cobertura del trío: un motor de código que escribe pruebas unitarias para un módulo sin pruebas, las corre con el runner nativo de Node en un workspace aislado, las corrige con la salida de la corrida y le da al Supervisor chequeos que re-ejecutan todo de cero. Nada entra al repo solo: lo aprobado queda listo para que una persona lo revise en un PR.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist", "reglas", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=22.18" },
+  "dependencies": { "zod": "4.6.1" },
+  "scripts": {
+    "build": "npm --prefix ../trio run --silent build && tsc -p tsconfig.json",
+    "preprueba": "npm run build",
+    "prueba": "node --test pruebas/*.ts"
+  }
+}

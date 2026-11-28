@@ -3,6 +3,11 @@
 > **Borrador para firma del laboratorio.** Cambia `.claude/gates.json` (un gate nuevo en `validate`), así que es un
 > CDC del padrón (C1). La entrada de abajo NO está en `.claude/gobernanza/BITACORA-CDC.md`: al firmarla se pega allí
 > con la firma y este documento se queda como evidencia o se borra.
+>
+> **Firmado el 2026-11-28, después del merge.** El gate entró en `main` con #379 antes de la firma. La entrada firmada
+> está en la bitácora («`verifica:cobertura`: trinquete de cobertura de `src/` en `validate`, firmado después del
+> merge»), medida de nuevo sobre `1c6623c3`. Este borrador queda como evidencia; sus cifras de validate son las del
+> clon superficial de la rama.
 
 ## Por qué
 
