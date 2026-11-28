@@ -60,7 +60,11 @@ al menos una suite o a bajar la línea base en el diff, a la vista.
   - contrapruebas ☑: la línea base de archivos a 20 % y un módulo sin prueba en `modulos_con_prueba`, los dos en rojo;
   - regresión ☑ (capa A: `npm run regresion` 199/199; capa B: no aplica, no cambia la conducta del agente);
   - `npm run verify:gobernanza` 179/179 ☑;
-  - `taskset -c 0-3 npm run validate` tras el commit: RESULTADO;
+  - `taskset -c 0-3 npm run validate -- --sigue` tras el commit (`0316624`), en un clon superficial sin
+    `ssh-keygen` ni espacios de nombres: 40 pasaron (`verifica:cobertura` entre ellos), 12 inactivos declarados, 2
+    rojos ajenos al cambio y del entorno: `prueba:analista` (el commit analizado no está en un clon `--depth`) y
+    `prueba:tools` (`tools/capa` sin `ssh-keygen`, `tools/plano-video` sin `unshare`, `tools/plataforma` y
+    `tools/landing-nicho`). La corrida del PR en GitHub, con historia completa, es la que vale;
   - la corrida del PR en GitHub la mira el laboratorio antes del merge (`gh pr checks`);
   - aprobación humana ☐.
 - **Aprobado por**: (firma del laboratorio)
