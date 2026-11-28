@@ -1,0 +1,20 @@
+{
+  "_comentario": "Línea base de cobertura de la app (`src/`). La vigila `scripts/verifica-cobertura.mjs` (gate `verifica:cobertura`, perfil validate). Es un TRINQUETE, no una meta: se fijó sobre la medición real del 2026-11-28 para que la cobertura no BAJE sin que se vea. Subirla es un diff de este archivo (`npm run verifica:cobertura -- --propone` da las cifras de hoy); bajarla o subir la tolerancia es un CDC del padrón (C1).",
+  "_que_mide": "archivos_pct = archivos de código de src/ (sin pruebas/ ni .d.ts) que carga alguna suite de src/features/*/pruebas/*.ts; lineas_en_cargados_pct = líneas ejecutadas SOLO en esos archivos (Node no mide lo que no carga: esa cifra sola se leería como 90 % de la app y no lo es); modulos_con_prueba = módulos de src/features con al menos un archivo cargado.",
+  "medido": "2026-11-28, Node 26.13.0, 12 suites: 65 de 734 archivos cargados, 10 de 34 módulos con prueba",
+  "tolerancia_pp": 1,
+  "archivos_pct": 8.86,
+  "lineas_en_cargados_pct": 90.36,
+  "modulos_con_prueba": [
+    "ajustes",
+    "dictado",
+    "estudio-pymes",
+    "etiquetas",
+    "historial",
+    "laboratorio-etiquetas",
+    "laboratorio-pymes",
+    "laboratorio-sgi",
+    "laboratorio-voz",
+    "sgi"
+  ]
+}
