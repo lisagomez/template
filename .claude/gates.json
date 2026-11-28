@@ -261,6 +261,17 @@
       "timeout_s": 300
     },
     {
+      "nombre": "prueba:auth",
+      "runner": "comando",
+      "comando": "npm run prueba:auth",
+      "guarda": "la logica pura de la feature `auth` (`services/destino.ts`): que el formulario de cuentas no sea una redireccion abierta (`//evil.com`, `https://…`, `/\\evil`, prefijos enganosos y mas de 200 caracteres vuelven a `/reel`) y que las rutas protegidas, de API y de cuentas sean las que son. Sin navegador, sin Supabase",
+      "evidencia": "salida de `node --test`: pruebas pasadas y falladas",
+      "perfiles": ["validate"],
+      "activo": true,
+      "timeout_s": 120,
+      "_nota": "ALTA del 2026-11-28 (PRP-021, AutoCover propio), pendiente del CDC del padron. Las pruebas salieron del departamento `autocobertura` del trio (Supervisor en verde, 100 % de lineas y funciones del modulo) y las revisa una persona en el PR. `services/acciones.ts` queda fuera: lleva 'use server' y pide dobles de Next y Supabase."
+    },
+    {
       "nombre": "prueba:etiquetas",
       "runner": "comando",
       "comando": "npm run prueba:etiquetas",
