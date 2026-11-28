@@ -1,9 +1,9 @@
 # Propuesta de CDC — la CI en paralelo, con selector en sombra y sello por gate
 
-> **Propuesta fuera de la bitácora** (goal `optimiza-repo`, rama `optimiza/ci`, apilada sobre `optimiza/binarios`).
-> No está aplicada en `main`. Al firmar, el laboratorio pega la entrada de abajo al final de
-> `.claude/gobernanza/BITACORA-CDC.md` con su nombre en «Aprobado por», marca la aprobación humana y borra este
-> archivo en el mismo commit.
+> **Firmada el 2026-11-26** por el laboratorio (capa A basta). La entrada firmada vive al final de
+> `.claude/gobernanza/BITACORA-CDC.md` y es la que vale: al firmarla se puso al día con lo de ese día (las corridas en
+> GitHub, la fusión antes de la firma). La de abajo es el borrador del 2026-11-24. Este documento se queda como
+> evidencia en vez de borrarse, porque lo cita el reporte del goal.
 
 ## Lo que cambia
 

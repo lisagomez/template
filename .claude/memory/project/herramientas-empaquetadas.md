@@ -4,6 +4,13 @@
 
 > **Corrección del 2026-11-10:** `lisagomez/template` estaba **público** en GitHub; ese día se hizo privado con el «sí» del
 > laboratorio, sin forks ni Pages, y `npm run verifica:privado` quedó en verde. El resto, sin verificar.
+>
+> **Corrección del 2026-11-27:** el 26/11 a las 02:26 UTC volvió a verse **público** (`gh repo view`), y con él el
+> release `evidencia-2026-11` (336 assets). El 27/11 ya era privado, y `npm run verifica:privado` dio verde. No consta
+> quién lo cambió ni cuándo: el API de eventos solo guarda el `PublicEvent` del 22/08. El laboratorio lo deja privado:
+> descartó hacerlo público para no pagar Actions, porque expone el ERP, eso no se deshace, y el excedente del mes era de
+> ~1,8 USD ([ci-github-no-bloquea](../reference/ci-github-no-bloquea.md)). `verifica:privado` solo corre en `predeploy`:
+> la visibilidad se comprueba, no se supone.
 
 **Añadido:** 2026-08-23 · **Actualizado:** 2026-08-27 · **Estado:** camino completo y
 cableado; la **puerta de entrada** está commiteada pero **sin PR y con el CDC sin firmar**

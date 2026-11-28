@@ -1,6 +1,6 @@
 # El CI de GitHub informa, no bloquea
 
-**Al día al:** 2026-11-24
+**Al día al:** 2026-11-27
 
 > El CI de GitHub Actions (gates / validate) informa pero no bloquea: plan Free, la regla de rama de main queda «Not enforced» (24/10)
 >
@@ -8,11 +8,13 @@
 
 24/10: el laboratorio guardó una regla de rama para `main` (check `validate` obligatorio), y GitHub la marca **Not
 enforced**. Es un repo privado de cuenta personal en plan Free, y ahí GitHub no hace cumplir las reglas de rama;
-los rulesets tienen el mismo límite. La regla se quedó guardada y empezará a aplicarse sola si el plan cambia.
+los rulesets tienen el mismo límite. La regla se quedó guardada y empezará a aplicarse sola si el plan cambia. Ya no
+existe (ver el 27/11).
 
 **Why:** el CI (PR #276, D-SS-8, [soporte-sap-sapstack-goal](../project/soporte-sap-sapstack.md)) corre en cada PR a `main`, pero nada impide mergear con
 el check en rojo o sin terminar.
-**How to apply:** antes de proponer un merge, mirar `gh pr checks <n>` y decir el estado del check `validate`. Con el
+**How to apply:** antes de proponer un merge, mirar `gh pr checks <n>` y decir el estado del check `veredicto` (hasta
+el 26/11 era `validate`). Con el
 check en rojo no se propone el merge: saltárselo es C5. No proponer hacer público el repo para conseguir la protección:
 es privado a propósito ([template-es-para-herramientas-reusables](../project/herramientas-empaquetadas.md)).
 
@@ -49,3 +51,25 @@ tocar el cuerpo. Ya está en `.claude/rules/aprendizajes-stack.md` (13/09), con 
 vez. La causa: sin dictado, `scripts/habla-respuesta.sh` sale en su línea 8 sin leer stdin, y la prueba
 (`pruebas/hook-habla.ts`, `corre`) escribe en `hijo.stdin` sin escuchar su `'error'`. Si el hijo ya cerró la tubería,
 el EPIPE queda sin manejar. El hook hace bien en no leer; el arreglo es de la prueba.
+
+**26/11, arreglado en #368** (`dictado/hook-sin-epipe`): `corre` tolera solo `EPIPE` y resuelve cuando el stdin
+cierra. Un caso nuevo fuerza la carrera escribiendo con el hijo zombi (`/proc/<pid>/stat`), porque tras `'exit'` node
+ya destruyó el stdin y la escritura no llega. Sin el oyente, 20 de 20 rojos con el mismo `write EPIPE`. #368 entró en
+`main` el 26/11; una rama que salió de antes aún puede dar este rojo: se fusiona `main` o se repite con
+`gh run rerun <id> --failed` (con #361 salió verde).
+
+**27/11 (#373), el rojo del 24/11 volvió, y de dónde sale:** en un repo privado, cada minuto de runner se descuenta de
+lo que incluye el plan. El Free trae 12 USD al mes: unos 2.000 min de Linux de 2 núcleos, a 0,006 USD/min desde el
+01/01/2026. En noviembre iban 98 corridas y 2.301 min de runner, contados por trabajo y redondeados al minuto, que es
+como factura GitHub. Del 15 al 22/11 se gastaron 1.743, y el 22/11 el acumulado pasó de 2.000, justo antes del primer
+bloqueo. Coincide si el repo fue privado todo el mes, pero el 26/11 se vio público
+([herramientas-empaquetadas](../project/herramientas-empaquetadas.md)). La causa cierta está en Billing, y la API solo
+la enseña con el permiso `user` de `gh`, que no se pide. El laboratorio arregló el cobro, y el `gh run rerun` arrancó
+en segundos y gastó 38 min de runner (las corridas del 26/11, entre 23 y 27).
+- **Medir el gasto:** sumar `completed_at − started_at` de `gh api repos/<repo>/actions/runs/<id>/jobs`. El `billable`
+  de `/timing` dio 0 en las 105 corridas de 30 días.
+- **Pro:** trae 18 USD (~3.000 min) y ramas protegidas en privado; su precio no sale en la página de precios. Por
+  minutos solo compensa pasados unos 2.670 al mes.
+- **La regla del 24/10 ya no está:** el 26/11, con el repo público, `main` no tenía regla de rama ni rulesets. Además
+  exigía `validate`; con Pro se crea de nuevo exigiendo `veredicto`. Con el repo privado en Free, la API de reglas da 403:
+  «Upgrade to GitHub Pro or make this repository public».
