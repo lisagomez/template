@@ -291,6 +291,14 @@
    "cubre": ["src/features/soporte-sap", "scripts/vitrina", "docs/VITRINA-SOPORTE-SAP.md", "scripts/laboratorio-alojado", "docs/MESA-DEL-EXPERTO.md"]
   },
   {
+   "id": "TPL-autocobertura",
+   "nombre": "AutoCover propio: departamento de cobertura del trio, con motor de codigo que genera pruebas, las corre con node --test en encierro y con cobertura, y Supervisor que re-ejecuta sin trampas (0.1.0)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "tools/autocobertura", "responsable": "dep-sw",
+   "origen": [".claude/PRPs/PRP-021-autocobertura-trio.md", "docs/goals/autocobertura-cdc.md"],
+   "cubre": ["tools/autocobertura", "scripts/autocobertura.ts"]
+  },
+  {
    "id": "TPL-trio",
    "nombre": "Trio Orquestador, Ejecutor y Supervisor: contrato en paridad con hermes-os-a2a, Supervisor sin modelo con reglas por departamento, Ejecutor con gasto y fallos en local, Orquestador con reintento y tope, A2A en tres procesos y estado en PGlite con RLS forzada (0.1.0)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
