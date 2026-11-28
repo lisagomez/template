@@ -5,10 +5,11 @@
   "imagen": { "modelo": "@cf/leonardo/lucid-origin", "motivo": "alojado por Cloudflare; acepta width y height hasta 2500, así que da 1280x720 y 720x1280 exactos. SDXL Lightning quedó en desuso el 2026-11-20 y FLUX.1 schnell no acepta tamaño." },
   "gpu": {
     "nube": "SECURE",
-    "tipo": "NVIDIA H100 NVL",
-    "memoria_gb": 94,
-    "alternativas": ["NVIDIA H100 PCIe", "NVIDIA A100-SXM4-80GB"],
-    "motivo": "Wan 2.2 I2V-A14B pide al menos 80 GB a 1280x720 (con descarga a CPU) y LTX-2.5 recomienda A100 80 GB o H100: los 94 GB dejan margen sin descargar. La misma GPU para los dos abiertos (RF-7); no se cambia a media prueba."
+    "tipo": "NVIDIA A100-SXM4-80GB",
+    "memoria_gb": 80,
+    "alternativas": ["NVIDIA H100 NVL", "NVIDIA H100 PCIe"],
+    "decision": "La eligió el laboratorio el 2026-11-28 (TAR-12: «usa la A100 SXM y lanza el simulacro»; «pasa la configuración de la corrida a la A100»). Es la segunda alternativa firmada en el gate 1, donde la principal era la H100 NVL y la primera alternativa la H100 PCIe: las tres siguen siendo las firmadas. Ese día la H100 NVL y la H100 PCIe no tenían existencias en Secure con CUDA 13.2 y 128 GB de RAM.",
+    "motivo": "Wan 2.2 I2V-A14B pide al menos 80 GB a 1280x720 con descarga a CPU: la receta ya lleva --offload_model True --convert_model_dtype. LTX-2.5 carga cada modelo en su etapa (el transformador, 39.13 GiB, nunca junto a Gemma): cabe en 80 GB sin --offload ni --quantization (análisis en TAR-12). La misma GPU para los dos abiertos (RF-7); no se cambia a media prueba. Los estimados del primer clip se quedan como en el plan: solo cuentan para el primero de cada motor, y de ahí en adelante proyecta lo medido (RF-22)."
   },
   "motores": [
     {

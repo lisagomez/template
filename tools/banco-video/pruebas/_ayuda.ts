@@ -29,7 +29,7 @@ export const guionBase = (extra: Partial<Guion> = {}): Guion => ({
   fallos: {},
   sin_costo: [],
   arranque_s: 300,
-  nube: { secure: ['NVIDIA H100 NVL'], community: [] },
+  nube: { secure: [MOTORES.gpu.tipo], community: [] }, // la GPU que nombra la configuración de la corrida
   ...extra,
 });
 

@@ -56,8 +56,9 @@ ver un clip.
   2.13 con CUDA 13.2) y 128 GB de RAM o más (Wan carga cada experto en fp32 antes de pasarlo a bf16).
 - **Dependencias del sistema**: `zod` 4.6.1; `ffmpeg` y `ffprobe` (libx264 y aac en los simulados); para los tres
   procesos, `@a2a-js/sdk` 1.3.0 y `@electric-sql/pglite` 0.5.8, que trae la raíz del repo.
-- **CPU, GPU y memoria**: aquí, ninguna GPU; `en-seco` tarda unos 40 s en esta máquina. La corrida real usa una H100 NVL
-  (94 GB) de RunPod Secure Cloud a 3.19 USD/h (precio publicado el 2026-11-21).
+- **CPU, GPU y memoria**: aquí, ninguna GPU; `en-seco` tarda unos 40 s en esta máquina. La corrida real usa una
+  A100-SXM4-80GB de RunPod Secure Cloud, a 2.19 USD/h (la tarifa que dio el pod el 2026-11-28). La eligió el laboratorio
+  entre las tres firmadas (`config/motores.json`, `decision`).
 - **Servicios externos**: RunPod (pod y facturación, API REST v2), Cloudflare Workers AI a través de AI Gateway (la
   referencia `bytedance/seedance-1-pro-fast`, que Workers AI pasa a ByteDance, y los fotogramas con
   `@cf/leonardo/lucid-origin`) y, desde el pod, Hugging Face y GitHub para bajar pesos y código fijados por revisión.

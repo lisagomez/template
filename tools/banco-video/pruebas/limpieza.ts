@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { creaRedLocal, levantaPodSimulado, limpia, motorPod, nubeSimulada, sha256Archivo, type Intento } from '../dist/index.js';
-import { guionBase, temporal } from './_ayuda.ts';
+import { MOTORES, guionBase, temporal } from './_ayuda.ts';
 
 async function montaje() {
   const dir = temporal();
@@ -11,7 +11,8 @@ async function montaje() {
   const pod = await levantaPodSimulado({ guion, dir: join(dir, 'pod'), token: 'tk' });
   const red = creaRedLocal();
   const nube = nubeSimulada({ guion, pod, token: 'tk', red });
-  const p = await nube.crea({ nombre: 'banco-prueba-gpu', gpu: 'NVIDIA H100 NVL', env: {} });
+  // si crear falla, el pod simulado se cierra: abierto, deja colgado el proceso de la prueba en vez de fallarla
+  const p = await nube.crea({ nombre: 'banco-prueba-gpu', gpu: MOTORES.gpu.tipo, env: {} }).catch(async (e: unknown) => { await pod.cierra(); throw e; });
   const motor = motorPod({ id: 'wan-2.2', aceptaFotograma: false, red, base: () => pod.base, token: () => 'tk', tarifaUsdS: () => 3.19 / 3600, pausaMs: 20 });
   return { dir, pod, nube, podId: p.id, motor };
 }

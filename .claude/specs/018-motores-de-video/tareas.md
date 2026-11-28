@@ -180,6 +180,10 @@
       alternativas, cita la firma del gate 1 y lleva un tope propio de 1 USD estimado.
     - Para la corrida, `motores.json` sigue nombrando la H100 NVL como principal. Cambiarlo a la A100 se hace al armar
       la corrida, con esta cita (RF-7: la misma GPU para los dos motores abiertos).
+    - **Hecho el 2026-11-28**, a pedido del laboratorio en la sesión: «pasa la configuración de la corrida a la A100».
+      - `config/motores.json` nombra ahora la A100-SXM4-80GB (80 GB) como la GPU de la corrida. Las otras dos firmadas
+        quedan de alternativas, y la decisión va citada en el campo `decision`.
+      - Los estimados del primer clip no cambian: solo cuentan para el primero de cada motor (RF-22).
   - **Simulacro del 2026-11-28: PASÓ.** Pod `kuotbyvl8pp1jg`, A100-SXM4-80GB en `SECURE`, a 2.19 USD/h (`cost` de la
     respuesta).
     - Arrancó con el cuerpo real de `POST /v2/pods`: la imagen por digest, 40 GB de disco, 260 GB en `/workspace`, CUDA
