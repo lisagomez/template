@@ -19,6 +19,9 @@ propuesta fuera del registro; eso ya está en `.claude/rules/aprendizajes-gobern
   Contar antes que solo queden las casillas.
 - **Dos CDC en ramas distintas chocan al final de la bitácora:** se firma el segundo después de mergear el primero y de
   traer `main` a su rama.
+- **Una rama que añade un gate sale en rojo hasta anexar su entrada firmada** (6b-ter, desde el 2026-11-28): el
+  validate de antes de la firma da 1 rojo esperado en `verify:gobernanza`, y así se cita en la entrada; el verde completo
+  es el del validate tras anexarla, y lo cita el PR. Un PR así en rojo no se fusiona: es justo el hueco del #379.
 
 ## Diff antes de aprobar un CDC
 
