@@ -2,7 +2,7 @@
 
 **Al día al:** 2026-11-29
 
-> Goal construido el 2026-11-29 en `growth/nova-marca-blanca` (worktree `.claude/worktrees/growth-nova`); sin push ni PR: los abre el laboratorio.
+> Goal construido el 2026-11-29 y en `main` desde el #388 (`f04b000e`, CI 7/7 en verde); la rama y el worktree se borraron.
 
 `tools/growth-nova` cierra el goal `docs/goals/growth-nova.md`: la entrevista A2A es un `Departamento` del trío, el
 expediente es el catálogo de `src/expediente/campos.ts`, el Estratega 360 entra como pieza (no se toca) y la cola
