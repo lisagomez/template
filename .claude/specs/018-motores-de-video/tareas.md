@@ -93,7 +93,7 @@
 
 ## Tramo C · la corrida (≤ 25 USD, contando B)
 
-- [ ] **TAR-11** · El servidor del banco dentro del pod, en Python:
+- [x] **TAR-11** · El servidor del banco dentro del pod, en Python:
   - habla el protocolo de `src/proveedores/pod.ts`;
   - escribe la actividad que lee el vigilante;
   - mide los segundos de GPU y la memoria máxima;
@@ -125,6 +125,17 @@
     - **Sigue abierto**: las dependencias de Wan van por rango y las de LTX sin `uv.lock` (el repositorio no lo trae);
       el pod registra lo que instaló (`uv pip freeze` y la huella del lock) en `preparacion.json`. Es la brecha O5 ya
       declarada en el PRP.
+  - **Probado en un pod de verdad el 2026-11-29**, en la corrida de TAR-13 (pod `uub8pi7yn9ng91`, H100 PCIe):
+    - **Preparación:** todos los pasos terminaron en 29 min, y los 38 archivos de pesos dieron la huella que publica
+      Hugging Face.
+    - **Entornos:** Wan con torch 2.8.0+cu128 y flash-attn; LTX con torch 2.13.0+cu132 y natten 0.21.7. Lo instalado
+      quedó en `preparacion.json`.
+    - **Protocolo:** el servidor habló el protocolo con el cliente real. Cada motor dio su clip, que el Supervisor
+      juzgó válido; los motores quedaron residentes con 233.8 GB de RAM.
+    - **Medidas:** segundos de GPU y memoria máxima por clip: Wan 2338 s y 66.9 GB; LTX 23 s y 45.0 GB.
+    - **Vigilante:** latió durante toda la corrida con la actividad que escribe el servidor.
+    - **Resolución de LTX:** el pipeline rechazó 1280x720 («not divisible by 64»), así que el clip salió a 1280x704,
+      con el rechazo anotado en sus parámetros (D-1).
 - [x] **TAR-12** · Verificar RunPod REST v2 campo por campo con lecturas que no cobran. Después, el simulacro del vigilante:
   con un umbral de 60 s, el pod pasa solo a `EXITED`.
   - **Avance del 2026-11-26** (en pausa por decisión del laboratorio). La fuente es la especificación publicada
