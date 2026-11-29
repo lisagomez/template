@@ -115,6 +115,8 @@ node tools/banco-video/bin/banco-video.ts sonda-referencia --gasto
 node tools/banco-video/bin/banco-video.ts corrida --gasto
 # Si el conductor se cayó: limpia el pod anotado. Apagado, terminarlo (--terminar) lo decide el laboratorio.
 node tools/banco-video/bin/banco-video.ts limpieza --gasto
+# La facturación de RunPod llega atrasada: vuelve a conciliar el pod cuando se ponga al día (solo lee; ver src/conciliacion.ts).
+node tools/banco-video/bin/banco-video.ts concilia --gasto
 ```
 
 En código: `corre()` lleva la corrida (lista vigente → GPU Secure → vigilante → 39 tomas → limpieza → paquete ciego),
@@ -126,7 +128,7 @@ En código: `corre()` lleva la corrida (lista vigente → GPU Secure → vigilan
 npm run prueba:tools -- banco-video
 ```
 
-112 pruebas: la regla con casos que pasan y que no, y su sello; rehacer fotogramas antes del gate 2; el candado de red; RF-39; el tope predictivo; la ceguera;
+117 pruebas: la regla con casos que pasan y que no, y su sello; la conciliación con la facturación atrasada; rehacer fotogramas antes del gate 2; el candado de red; RF-39; el tope predictivo; la ceguera;
 la revelación; el hilo; el informe recalculable; la limpieza con su sincronización y el vigilante en Python con un
 `runpodctl` falso. El adaptador de RunPod contra las formas de la API v2; el servidor del pod contra el cliente real
 (huella de cada archivo de pesos, fotograma aprobado, segundos de GPU con un `nvidia-smi` falso, «no cabe», un motor

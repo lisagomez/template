@@ -346,8 +346,74 @@
     - **Pesos en paralelo**: `pesos-wan` y `pesos-ltx` van justo después de las herramientas, con `en_paralelo`. Bajan
       mientras se instalan los entornos, y las huellas se miden cuando todos terminaron. Si una descarga falla, la
       preparación se detiene en el paso siguiente.
+  - **D3 confirmado el 2026-11-28** con una captura del panel de AI Gateway que mandó el laboratorio:
+    - el gateway es `banco-video`, con Workers AI en Unified billing;
+    - quedan **9.32 USD de créditos**, de los que hacen falta unos 1.5;
+    - en las últimas 24 h, 1 petición y 0.10 USD, que es la sonda fallida.
+  - **Segunda sonda de la referencia, aprobada por el laboratorio («si, lanza la sonda»): PASÓ el 2026-11-28.**
+    - `sonda-ref-9108264b`, 50.1 s, registro de AI Gateway `01a2247f-cf98-7602-bc4d-1dfeb6161d8c`, costo **0.10296
+      USD** (`registro_pasarela`).
+    - La forma de la respuesta es `{result:{state,result:{video}},success,errors,messages}`. Es el sobre v4 alrededor
+      de la salida del modelo, así que la primera sonda falló porque la URL venía un nivel más adentro, no por la
+      descarga. La evidencia está en `sonda/sonda-ref-9108264b.json`.
+    - Medido con ffprobe: **1248x704**, 5.042 s, 24 fps, sin audio. La duración pasa el chequeo (5 s ± 10 %).
+    - **Seedance «720p» no da 1280x720**: con el fotograma de 16:9 da 1248x704. Es otra desviación de RF-8 (la misma
+      resolución de salida), como la de LTX (D-1). El informe ya registra la resolución medida de cada motor, y escalar
+      queda fuera de alcance. Si se declara como D-1, lo decide el laboratorio.
+    - Gasto para el tope: **0.864081 USD**.
+    - Existencias en Secure con los filtros de la creación, leídas el mismo día sin costo: H100 PCIe `LOW` en
+      US-KS-2, a 2.89 USD/h; H100 NVL `NONE`.
+  - **Decidido el 2026-11-28** por el laboratorio: «si, lanza la corrida y declara el 1248x704 como D-1».
+    - El 1248x704 de Seedance se declara como D-1: «no igual resolución», sin recortar ni escalar.
+    - Con eso queda aprobada la corrida, hasta el tope de 25 USD.
+  - **La corrida, del 2026-11-28 23:39Z al 2026-11-29 01:02Z: detenida por el corte temprano (RF-35) al cerrar e01-h.**
+    - Pod `uub8pi7yn9ng91`, H100 PCIe en Secure a 2.89 USD/h. Listo en 29 min, con los 38 pesos verificados y
+      `residentes` encendido (233.8 GB de RAM). El vigilante latió todo el tiempo, y no hubo ningún fallo.
+    - **e01-h, las tres válidas para el Supervisor:**
+
+      | Motor | Salida medida | Pared | Generación | VRAM máx. | Costo |
+      |---|---|---|---|---|---|
+      | Wan 2.2 | 1280x720, 16 fps, 5.06 s, sin audio | 46.0 min | 2338 s | 66.9 GB | 1.9450 USD (tarifa) |
+      | LTX-2.5 | 1280x704, 24 fps, 5.04 s, con audio | 7.6 min (con su primera carga) | 23 s | 45.0 GB | 0.1824 USD (tarifa) |
+      | Seedance | 1248x704, 24 fps, 5.04 s, sin audio | 39 s | — | — | 0.10296 USD (`registro_pasarela`) |
+
+    - **Wan tardó 2338 s en generar, 2.2 veces los 1055.9 s que publica para H100.** Lo estimado eran 25 a 33 min.
+      Lo más probable es la suma de dos cosas: una H100 PCIe frente a la SXM, y FA2 en vez de FA3 (FA3 es
+      incompatible con Wan@1ea34ff). Ninguna de las dos se midió por separado.
+    - El corte, tal como lo escribió el conductor: «a lo que costó la primera escena (US$2.27 y 45 min por escena), las
+      9 horizontales que faltan no caben: el gasto llegaría a US$25.37 (tope US$25); el pod llegaría a 8.1 h encendido
+      (vida máxima 8 h)». La toma siguiente (e02-h, ltx-2.5) quedó cerrada como `tope`. Por la regla sellada, la
+      prueba queda **incompleta**, sin recomendación.
+    - **Gasto para el tope: 4.9643 USD de 25.** De eso, la corrida fueron unos 4.10 USD: el pod, 3.9973 USD a
+      tarifa, y la referencia, 0.10296 USD.
+    - **Error encontrado y corregido el mismo día:** la conciliación tomó por definitiva la facturación de RunPod.
+      - Pedida dos minutos antes de terminar el pod, decía 1.2212 USD: la hora de 00:00 a 01:00 traía solo 0.24 USD, con
+        el pod encendido toda esa hora. El conductor anotó un ajuste de −2.776094 USD, y el libro quedó 2.78 USD por
+        debajo de lo gastado.
+      - Ahora la regla vive en `src/conciliacion.ts`. Si lo cobrado queda más de un 5 % por debajo de la tarifa, se
+        toma como atraso: el pod sigue en tarifa, y un ajuste anterior a la baja se revierte. Además, a un pod ya no
+        se le cuentan los clips de otro pod.
+      - El comando `concilia --gasto` repite la conciliación cuando la facturación se pone al día; solo lee la API de
+        RunPod.
+      - Lleva 5 pruebas, con las cifras de esta corrida (117 de 117 en total) y dos contrapruebas que fallan cuando se
+        rompe la regla.
+      - Corrido sobre el libro real a las 01:12Z, RunPod ya decía 1.7130 USD y seguía subiendo. Revirtió el ajuste con
+        +2.776094 USD (`origen: tarifa`): el libro volvió a 4.9643 USD.
+    - Precios en Secure, leídos el 2026-11-29 sin costo:
+
+      | GPU | USD/h | Existencias |
+      |---|---|---|
+      | H100 SXM (80GB HBM3) | 4.39 | `HIGH` |
+      | A100-SXM4-80GB | 2.19 | `HIGH` |
+      | H100 PCIe | 2.89 | `LOW` |
+      | H100 NVL | 3.19 | `LOW` |
+      | RTX PRO 6000 Server (96 GB) | 2.69 | `HIGH` |
+
 - [ ] **TAR-14** · La limpieza con inventario 0 y 0, y la comprobación a las 24 h, de solo lectura y que se borra sola.
+  - 2026-11-29 01:02Z: el conductor terminó el pod, y el inventario dio `{"pods":0,"volumenes":0}`. Falta la comprobación a las 24 h.
 - [ ] **TAR-15** · El paquete ciego entregado y la huella de la correspondencia pegada.
+  - 2026-11-29: el paquete ciego tiene 3 clips, los de e01-h, la única escena completa. La correspondencia quedó sellada (0700), con huella
+    `sha256:05b4d275bd6407ec1b1572fbc03307604c7d62e991517fcf74ebe9309a3914cf`. Con una sola escena, el paquete no da veredicto, y entregarlo lo decide el laboratorio.
 
 ## Tramo D · revelar (US$0)
 

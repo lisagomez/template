@@ -19,8 +19,9 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { ClienteA2A, VistaTarea } from '../../trio/dist/a2a/index.js';
-import { LibroDeGasto } from '../../trio/dist/index.js';
+import { LibroDeGasto, type FilaGasto } from '../../trio/dist/index.js';
 import { empaqueta, verificaCeguera, type ClipParaCiego, type Paquete } from './ciego.js';
+import { conciliaEnLibro, motoresAbiertos } from './conciliacion.js';
 import { anotaEncargo } from './encargos.js';
 import { esperaListo, refrescaLatido, registraPreparacion, type SaludPod } from './espera-pod.js';
 import { estado, leeLatido } from './estado.js';
@@ -167,8 +168,9 @@ async function unaToma(c: Contexto, toma: Toma, lista: { dir: string; huella: st
 function contabilizaPod(c: Contexto): void {
   const pod = c.pod;
   if (!pod?.tarifaUsdHora) return;
-  const abiertos = new Set(c.motores.motores.filter((m) => m.clase === 'abierto').map((m) => m.id));
-  const filas = c.libro.filas().filter((f) => (f.clase === CLASE_CLIP && abiertos.has(f.modelo)) || (f.clase === CLASE_GPU_SIN_CLIP && f.ref === pod.id));
+  const abiertos = motoresAbiertos(c.motores);
+  const deEstePod = (f: FilaGasto) => f.clase === CLASE_CLIP && abiertos.has(f.modelo) && Date.parse(f.cuando) >= c.encendidoEn; // no los de otro pod
+  const filas = c.libro.filas().filter((f) => deEstePod(f) || (f.clase === CLASE_GPU_SIN_CLIP && f.ref === pod.id));
   const yaAnotado = filas.reduce((n, f) => n + (f.costoUsd ?? 0), 0);
   const hastaAhora = ((c.reloj() - c.encendidoEn) / 3_600_000) * pod.tarifaUsdHora;
   const falta = Math.round((hastaAhora - yaAnotado) * 1e6) / 1e6;
@@ -262,18 +264,12 @@ async function recorre(c: Contexto, lista: { dir: string; huella: string }): Pro
   return null;
 }
 
-/** Ajusta el libro a lo que facturó el pod, si la facturación ya lo dice. Si no, queda en tarifa y se dice. */
+/** Ajusta el libro a lo que facturó el pod solo si la facturación ya lo alcanzó (ver `conciliacion.ts`). */
 async function concilia(c: Contexto): Promise<string> {
   if (!c.pod) return 'sin pod';
-  const cobrado = await c.nube.cobrado(c.pod.id);
-  if (cobrado === null) return 'la facturación del pod todavía no lo trae: el costo del pod queda en tarifa hasta conciliarlo en el tramo D';
   contabilizaPod(c);
-  const pod = c.pod;
-  const abiertos = new Set(c.motores.motores.filter((m) => m.clase === 'abierto').map((m) => m.id));
-  const anotado = c.libro.filas().filter((f) => (f.clase === CLASE_CLIP && abiertos.has(f.modelo)) || f.ref === pod.id).reduce((n, f) => n + (f.costoUsd ?? 0), 0);
-  const ajuste = Math.round((cobrado - anotado) * 1e6) / 1e6;
-  c.libro.anota({ cuando: new Date(c.reloj()).toISOString(), inquilino: INQUILINO, task_id: `pod-${pod.id}`, intento: 1, clase: 'ajuste_facturacion', modelo: 'gpu', uso: null, costoUsd: ajuste, costoProveedorUsd: cobrado, origen: 'cobrado', ref: pod.id });
-  return `el pod facturó US$${cobrado.toFixed(4)}; ajuste al libro de US$${ajuste.toFixed(4)}`;
+  const cobrado = await c.nube.cobrado(c.pod.id);
+  return conciliaEnLibro({ libro: c.libro, podId: c.pod.id, abiertos: motoresAbiertos(c.motores), cobrado, ahora: c.reloj() });
 }
 
 /** Solo escenas completas (los tres motores cerrados, ninguno por el tope) entran a la evaluación. */

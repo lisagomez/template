@@ -160,6 +160,9 @@ Las decide el laboratorio. Cada una lleva una propuesta.
   su tamaño nativo más cercano (1280×704 y 704×1280) **sin recortar ni escalar**, y el informe lo declara como «no igual
   resolución». Alternativa: generar a 736 y recortar 8 px arriba y abajo, que es una edición. La spec manda: elegir la
   alternativa es cambiar la spec.
+  **Ampliada el 2026-11-28** por el laboratorio («declara el 1248x704 como D-1»): la referencia, Seedance a «720p»,
+  entrega 1248x704 con el fotograma de 16:9 (lo midió su sonda, TAR-13). Va igual, sin recortar ni escalar y declarada
+  como «no igual resolución».
 - **D-2 · Qué tan exigente es la vara**: Seedance 1.0 Pro Fast cuesta 1.34 USD por 13 clips. Una vara más fuerte, como
   Seedance 2.0 mini (≈ 5.9 USD) o Runway Gen-4.5 (7.8 USD), endurece RF-33 y resta GPU del tope.
 - **D-3 · LTX-2.5 tiene acceso restringido**: el laboratorio acepta en Hugging Face la LTX-2.x Community License, con su

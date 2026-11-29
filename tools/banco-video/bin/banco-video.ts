@@ -43,6 +43,10 @@
  *   limpieza --gasto [--terminar] [--raiz <dir>]
  *                            Si el conductor se cayó: limpia el pod anotado como lo haría la corrida. Apagado, no
  *                            se puede comprobar qué clips quedaron en él; terminarlo (--terminar) lo decide el laboratorio.
+ *   concilia --gasto [--raiz <dir>]
+ *                            Vuelve a conciliar el pod anotado con lo que RunPod dice que cobró. Su facturación llega
+ *                            atrasada: mientras no alcance la tarifa, el pod queda en tarifa (ver `src/conciliacion.ts`).
+ *                            Solo LEE la facturación y anota el ajuste en el libro; no enciende ni borra nada.
  */
 import { spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -57,6 +61,7 @@ import {
   nubeSimulada, promptFotograma, proveedoresDe, raizPorOmision, rutasDe, traza, type Costo, type Guion, type RehaceLista,
   UMBRAL_SIMULACRO_S, cargaConfigPod, creaRed, envCorrida, envSimulacro, nubeRunpod, opcionesRunpodDe, paqueteDelPod, simulacro, urlDelPod, vidaMaxH,
   DURACION_S, exigeLista, fotogramaDe, mide, semillaDe, plazosCorrida, VARIABLE_PLAZO_INTENTO, RUTA_POD, limpia, type PodActual,
+  conciliaEnLibro, motoresAbiertos,
 } from '../dist/index.js';
 
 const PREFIJO_CORRIDA = 'banco-corrida';
@@ -410,6 +415,19 @@ async function cmdLimpieza(raiz: string): Promise<void> {
   if (inventario.pods !== 0 || inventario.volumenes !== 0) process.exitCode = 1;
 }
 
+async function cmdConcilia(raiz: string): Promise<void> {
+  if (!process.argv.includes('--gasto')) throw new Error('conciliar lee la facturación de RunPod con su llave: pásale --gasto');
+  const r = rutasDe(raiz);
+  if (!existsSync(RUTA_POD(r.estado))) throw new Error(`no hay pod anotado en ${raiz}: nada que conciliar`);
+  const pod = JSON.parse(readFileSync(RUTA_POD(r.estado), 'utf8')) as PodActual;
+  const config = cargaConfigPod(RUTA_PLAN_POD);
+  const nube = nubeRunpod(opcionesRunpodDe(config, { red: creaRed({ gasto: true }), llave: llaveRunpod('concilia'), tokenPod: '', paquete: paqueteDelPod(DIR_POD, RUTA_PLAN_POD) }));
+  const cobrado = await nube.cobrado(pod.id);
+  const texto = conciliaEnLibro({ libro: new LibroDeGasto(r.gasto), podId: pod.id, abiertos: motoresAbiertos(motores), cobrado, ahora: Date.now() });
+  console.log(`[concilia] pod ${pod.id}: ${texto}`);
+  console.log(`[concilia] gasto para el tope: US$${gastadoParaTope(new LibroDeGasto(r.gasto).filas()).toFixed(4)} de US$${TOPE_USD}`);
+}
+
 const cmd = process.argv[2];
 const raiz = arg('--raiz') ?? raizPorOmision(cmd === 'en-seco' ? `en-seco-${Date.now()}` : 'corrida');
 if (cmd === 'estado') cmdEstado(raiz);
@@ -423,4 +441,5 @@ else if (cmd === 'simulacro') await cmdSimulacro(raiz);
 else if (cmd === 'corrida') await cmdCorrida(raiz);
 else if (cmd === 'sonda-referencia') await cmdSondaReferencia(raiz);
 else if (cmd === 'limpieza') await cmdLimpieza(raiz);
-else { console.error('uso: banco-video <estado|sello|escenas|en-seco|sonda --gasto|lista --gasto [--rehace e02-v,…]|aprueba-lista|simulacro --gasto [--gpu <tipo>]|sonda-referencia --gasto|corrida --gasto> [--raiz <dir>]'); process.exit(2); }
+else if (cmd === 'concilia') await cmdConcilia(raiz);
+else { console.error('uso: banco-video <estado|sello|escenas|en-seco|sonda --gasto|lista --gasto [--rehace e02-v,…]|aprueba-lista|simulacro --gasto [--gpu <tipo>]|sonda-referencia --gasto|corrida --gasto|limpieza --gasto [--terminar]|concilia --gasto> [--raiz <dir>]'); process.exit(2); }
