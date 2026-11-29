@@ -1,5 +1,21 @@
 # Cambios de la plataforma
 
+## Sin versión nueva — 2026-11-28 (PRP-020, fase 14: el borde medido en una cuenta real de Cloudflare)
+- **`cli-borde-real`** crea en una cuenta REAL las tres D1 (jurisdicción `us`), el Worker en workers.dev con su Durable
+  Object, mide (latencia por tenant, fuga entre bases, token alterado, FTS5 sin acentos, filas leídas y CPU) y lo borra
+  todo. Solo con tenants sintéticos. Evidencia: `evidencia/borde-cuenta-real.md`. `--borra` limpia lo que quedó de una
+  corrida cortada; `--analitica <desde> <enviadas>` solo lee y completa la evidencia de una corrida ya hecha.
+- **Las guardas** (`cloudflare-cuenta.ts`): el token se lee de `~/.config/t25-plataforma/cloudflare/token` (0600) y
+  nunca se imprime; tiene que alcanzar UNA cuenta, y si esa cuenta tiene un Worker o una D1 sin el prefijo
+  `t25-medida-`, no se crea nada (la cuenta de la mesa del experto no pasa). Se borra solo lo anotado y con el prefijo.
+  Lo que sale a pantalla o a la evidencia pasa por `enmascara` (token, ids, correos, subdominio, carpeta personal).
+- **`sqlCarga`** (`./borde`): el mismo volcado que `cargaD1`, como archivo SQL para una D1 remota (`d1 execute
+  --remote --file`), sin abrir un endpoint de carga en el Worker. El Worker fija su Durable Object a
+  `COORD_JURISDICCION` si viene; en la emulación no viene y nada cambia.
+- **`cli-borde`** (el emulado) lee cada tenant de su celda (`dirDe`): t-norte se movió de celda y fallaba.
+- No sube la versión: es laboratorio y una función nueva en `./borde`; ningún consumidor cambia de comportamiento.
+- Seis pruebas nuevas (`pruebas/borde-real.ts`), sin red, cada una con su contraprueba en rojo. 61/61.
+
 ## 0.5.1 — 2026-11-25 (lo que encontró el revisor fresco en 0.4.5 y 0.5.0)
 - **Una aprobación se aplica una vez, también con dos peticiones a la vez.** El frente A2A aplicaba dos veces una
   solución con una sola aprobación si el agente volvía dos veces a la vez sobre la tarea: la tarea sigue en

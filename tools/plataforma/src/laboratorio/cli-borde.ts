@@ -10,7 +10,7 @@ import { binding, cargaD1, levantaBorde } from '../borde/index.js'
 import { aJwk, firmaJwt } from '../control/tokens.js'
 import { enRanura, leeActual, rutas } from '../sync/ranuras.js'
 import { EMISOR_IDP, llavesIdp } from './idp-llaves.js'
-import { DIR_LAB, DIR_TOOLS, TENANTS } from './tenants.js'
+import { DIR_TOOLS, dirDe, TENANTS } from './tenants.js'
 
 const AUD = 'http://127.0.0.1:7450/borde'
 const T = ['t-golfo', 't-centro', 't-norte']
@@ -21,7 +21,7 @@ const out: string[] = []
 const di = (s: string) => { out.push(s); console.log(s) }
 try {
   for (const t of T) {
-    const dir = join(DIR_LAB, 'tenants', t)
+    const dir = dirDe(t) // t-norte se movió de celda (operación 9): su disco ya no está en `tenants/`
     const c = await cargaD1(await borde.d1(binding(t)), enRanura(rutas(dir).ranura(leeActual(dir)!.version)).oraculoDb)
     di(`D1 ${binding(t)} (por binding, no por la API REST) ← SQLite del Oráculo de ${t}: ${Object.entries(c).map(([k, v]) => `${k} ${v}`).join(' · ')}`)
   }
