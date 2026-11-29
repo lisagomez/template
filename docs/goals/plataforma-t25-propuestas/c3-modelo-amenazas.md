@@ -9,7 +9,8 @@ releases, llave de la Agent Card), la cadena de releases, la bitácora y el graf
 
 ## Fronteras de confianza
 Persona → web · agente del cliente → MCP remoto · agente partner → A2A · tenant en su red → puerta → registro ·
-plataforma → runtime (HTTP interno) · runtime → OpenRouter (solo `agente_tablero`) · borde emulado.
+plataforma → runtime (HTTP interno) · runtime → OpenRouter (solo `agente_tablero`) · internet → borde (emulado y en
+una cuenta real de Cloudflare).
 
 | Superficie | Amenaza | Control | Estado |
 |---|---|---|---|
@@ -31,10 +32,11 @@ plataforma → runtime (HTTP interno) · runtime → OpenRouter (solo `agente_ta
 | Reporte del sync | cifras del tenant en el reporte | motivo saliente = nombres de pasos | demostrado (fue un hallazgo de F1) |
 | Runtime interno | otro proceso local llama al runtime | secreto por arranque en `x-t25-interno`; bind a 127.0.0.1 | implementado |
 | Trazas | contenido del negocio en spans | lista blanca en la fuente y en el colector | demostrado (0 de 557 spans) |
-| Borde | tenant cruzado en D1/R2 | binding por token; prefijo R2 por tenant | demostrado (emulado) |
+| Borde | tenant cruzado en D1/R2 | binding por token; prefijo R2 por tenant | D1: demostrado en emulación y en una cuenta real (2026-11-28); R2: solo emulado. El C3 completo del borde va en `.claude/gobernanza/AISIA-borde-cloudflare.md` (§2 bis) |
 
 ## Residuales que el laboratorio decide
 - El IdP es sintético; producción exige OIDC/SAML del cliente y SCIM.
 - Sin pentest ni escaneo de vulnerabilidades del SBOM (el SBOM existe; el escaneo no se corrió).
 - La llave de releases vive en el disco del laboratorio (ver CDC 5).
-- El borde no se probó contra Cloudflare real (sin cuenta, por restricción).
+- El borde se midió en una cuenta real el 2026-11-28, sin R2 (pide tarjeta). Su C3 va con la AISIA del borde
+  (`.claude/gobernanza/AISIA-borde-cloudflare.md`, §2 bis), solo con sintéticos.

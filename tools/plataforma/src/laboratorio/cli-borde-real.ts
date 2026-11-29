@@ -1,29 +1,27 @@
 /**
  * §8.6 medido en una cuenta REAL de Cloudflare (fase 14 del PRP-020): lo mismo que `cli-borde` en emulación, contra
- * D1, Durable Objects y R2 de verdad, con jurisdicción `us` y solo tenants sintéticos. Mide desde esta máquina.
+ * D1, Durable Objects y R2 de verdad, con jurisdicción `us` y solo tenants sintéticos. Mide desde esta máquina, y
+ * compara (RF-49) lo que responde D1 en la cuenta con lo que responde SQLite en Node, desde la misma ranura.
  * El token no se imprime; al terminar borra todo lo que creó, también si falla a medias. `--borra` solo limpia.
  * Uso: `node dist/laboratorio/cli-borde-real.js [--borra]` (antes, `npm ci` en `borde/`).
  */
+import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { binding, DIR_BORDE, sqlCarga } from '../borde/index.js'
+import { binding, consultaFts, DIR_BORDE, sqlCarga, titulosLocales } from '../borde/index.js'
 import { aJwk, firmaJwt } from '../control/tokens.js'
 import { enRanura, leeActual, rutas } from '../sync/ranuras.js'
 import { anota, api, borraTodo, conoceCuenta, type Cuenta, enmascara, exigeCuentaVacia, type GrupoWorker, JURISDICCION, leeToken, PREFIJO, quedanDeMedida, type ResumenWorkers, resumeWorkers, subdominio, wrangler } from './cloudflare-cuenta.js'
 import { EMISOR_IDP, llavesIdp } from './idp-llaves.js'
-import { DIR_EVIDENCIA, dirDe, TENANTS } from './tenants.js'
+import { DIR_EVIDENCIA, dirDe, PREGUNTAS_SALIDA, TENANTS } from './tenants.js'
 
 const T = ['t-golfo', 't-centro', 't-norte'] as const
 const N = 100
 const AUD = 'urn:t25:borde-medida'
 const WORKER = `${PREFIJO}borde`
 const BUCKET = `${PREFIJO}artefactos`
-// Lo que `consultaFts` del Worker hace con las dos preguntas de la medición (minúsculas, sin acentos, 2+ letras, OR).
-const PREGUNTAS = [
-  { texto: 'conciliación de cancelaciones', fts: '"conciliacion" OR "de" OR "cancelaciones"' },
-  { texto: '¿Qué dice la política de descuentos?', fts: '"que" OR "dice" OR "la" OR "politica" OR "de" OR "descuentos"' },
-]
+const PREGUNTAS = ['conciliación de cancelaciones', '¿Qué dice la política de descuentos?'].map((texto) => ({ texto, fts: consultaFts(texto) }))
 const SQL_FTS = "select tipo, titulo, snippet(indice_busqueda, 4, '[', ']', '…', 12) fragmento from indice_busqueda where indice_busqueda match ?1 order by rank limit 5"
 
 const l = llavesIdp()
@@ -45,6 +43,8 @@ async function pide(url: string, ruta: string, init: RequestInit = {}): Promise<
 const pregunta = (url: string, t: string, cuerpo: Record<string, unknown>, tok = token(t)) =>
   pide(url, '/preguntar', { method: 'POST', headers: { authorization: `Bearer ${tok}`, 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) })
 
+const ranuraDe = (t: string) => { const td = dirDe(t); return enRanura(rutas(td).ranura(leeActual(td)!.version)) }
+
 /** Una D1 por tenant, con jurisdicción `us`, cargada con el Oráculo de su ranura activa. */
 async function creaBases(c: Cuenta): Promise<Record<string, string>> {
   const ids: Record<string, string> = {}
@@ -56,8 +56,7 @@ async function creaBases(c: Cuenta): Promise<Record<string, string>> {
     const [base] = await api<{ uuid: string }[]>(c, `/accounts/${c.id}/d1/database?name=${nombre}`)
     if (!base) throw new Error(`la D1 ${nombre} no aparece después de crearla`)
     ids[t] = base.uuid
-    const td = dirDe(t)
-    const { sql, cuentas } = sqlCarga(enRanura(rutas(td).ranura(leeActual(td)!.version)).oraculoDb)
+    const { sql, cuentas } = sqlCarga(ranuraDe(t).oraculoDb)
     writeFileSync(join(dir, `${t}.sql`), sql)
     await wrangler(c, ['d1', 'execute', nombre, '--remote', '--file', join(dir, `${t}.sql`), '-y'])
     di(`D1 ${binding(t)} (jurisdicción ${JURISDICCION}, por binding) ← SQLite del Oráculo de ${t}: ${Object.entries(cuentas).map(([k, v]) => `${k} ${v}`).join(' · ')}`)
@@ -136,6 +135,25 @@ async function comprobaciones(url: string, conR2: boolean): Promise<void> {
   }
   const d1 = (await pregunta(url, 't-centro', { pregunta: 'x' })).j.peticiones, d2 = (await pregunta(url, 't-golfo', { pregunta: 'x' })).j.peticiones
   di(`Durable Object por tenant (contador de peticiones): t-centro ${d1} · t-golfo ${d2} — cada uno el suyo`)
+}
+
+/**
+ * RF-49 en la cuenta real: las preguntas del simulacro de salida, en D1 (Cloudflare) y en SQLite (Node), desde la
+ * misma ranura. Cuenta también cuántas tienen resultados: dos listas vacías iguales no prueban nada.
+ */
+async function mismasRespuestas(url: string): Promise<void> {
+  di('')
+  for (const t of T) {
+    const r = ranuraDe(t)
+    const fuera = titulosLocales(r.oraculoDb, PREGUNTAS_SALIDA)
+    let iguales = 0
+    for (const [i, q] of PREGUNTAS_SALIDA.entries()) {
+      const dentro = await pregunta(url, t, { pregunta: q })
+      if (dentro.estado === 200 && JSON.stringify(dentro.j.impactos?.map((x) => x.titulo)) === JSON.stringify(fuera[i])) iguales++
+    }
+    const sha = createHash('sha256').update(readFileSync(r.release)).digest('hex').slice(0, 12)
+    di(`RF-49 · ${t} @ release ${leeActual(dirDe(t))!.version} (release.json ${sha}): ${iguales}/${PREGUNTAS_SALIDA.length} preguntas con los mismos resultados y el mismo orden en D1 (cuenta real, \`${JURISDICCION}\`) y en SQLite (Node, fuera de Cloudflare); ${fuera.filter((f) => f.length).length} de ellas con resultados`)
+  }
 }
 
 interface MetaD1 { rows_read?: number; rows_written?: number; duration?: number; served_by_region?: string; served_by_primary?: boolean }
@@ -221,6 +239,7 @@ async function principal(): Promise<void> {
     const url = await despliega(c, ids, conR2, sub)
     await latencias(url)
     await comprobaciones(url, conR2)
+    await mismasRespuestas(url)
     await unidades(c, ids)
   } catch (e) { error = e; di(`\n✗ La medición se cortó: ${(e as Error).message}`) } finally {
     const fallos = await borraTodo(c)

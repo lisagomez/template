@@ -15,19 +15,13 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODO_CI, TRABAJOS_TOOLS } from '../lib/ci.mjs';
 import { lpt, selecciona } from '../lib/selector.mjs';
-import { cargaContexto } from './contexto.mjs';
+import { cambiados, cargaContexto } from './contexto.mjs';
 import { SUITES_S } from './duraciones.mjs';
 import { pruebaSelector } from './siembras.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const git = (args) => execFileSync('git', args, { cwd: raiz, encoding: 'utf8' }).trim();
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
-
-function cambiados(base) {
-  const commiteados = git(['diff', '--name-only', `${base}...HEAD`]).split('\n').filter(Boolean);
-  const sinCommitear = git(['status', '--porcelain', '--untracked-files=all']).split('\n').filter(Boolean).map((l) => l.slice(3));
-  return [...new Set([...commiteados, ...sinCommitear])];
-}
 
 /** El plan entero: selección y reparto, según el modo. Puro sobre el contexto. */
 export function plan(ctx, delta, { todo = false, modo = MODO_CI } = {}) {
@@ -48,7 +42,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const ctx = cargaContexto(raiz);
   if (process.argv.includes('--prueba')) process.exit(pruebaSelector(ctx) ? 0 : 1);
   const base = arg('base') ?? git(['merge-base', 'HEAD', 'origin/main']);
-  const p = plan(ctx, process.argv.includes('--todo') ? [] : cambiados(base), { todo: process.argv.includes('--todo') });
+  const p = plan(ctx, process.argv.includes('--todo') ? [] : cambiados(raiz, base), { todo: process.argv.includes('--todo') });
   if (process.argv.includes('--github')) {
     appendFileSync(process.env.GITHUB_OUTPUT, `seleccion=${JSON.stringify({ gates: p.seleccionados, suites: p.suites, todo: p.todo })}\nshards=${JSON.stringify(p.shards)}\n`);
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Plan (${p.modo})\n\n${p.motivo}\n\n- seleccionados: ${p.seleccionados.length} gates, ${p.suites.length} suites\n- no seleccionados: ${p.no_seleccionados.join(', ') || 'ninguno'}\n- suites no seleccionadas: ${p.suites_no_seleccionadas.join(', ') || 'ninguna'}\n`);

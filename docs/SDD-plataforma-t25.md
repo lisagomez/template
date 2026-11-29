@@ -251,8 +251,9 @@ llamadas.
 - Firmados con «capa A basta»: el Oráculo 1.6.0 lee su contrato generado, y ese contrato entra al registro `generados`
   del padrón (plataforma 0.4.3).
 - La plataforma en el `validate`: cerrado sin entrada, porque no es CDC. `prueba:tools` la corre por patrón.
-- **Sin firmar todavía**: Cloudflare como borde (espera la AISIA del modo Cloudflare, el C3 y medidas de una cuenta
-  real) y publicar el MCP remoto y el A2A (esperan el C3, la AISIA de los agentes y un IdP real).
+- **Cloudflare como borde, solo con sintéticos** (2026-11-28): AISIA del borde firmada con su C3
+  (`.claude/gobernanza/AISIA-borde-cloudflare.md`); para un cliente, otra revisión antes de cargar nada.
+- **Sin firmar todavía**: publicar el MCP remoto y el A2A (esperan el C3, la AISIA de los agentes y un IdP real).
 - **Aplazados al primer cliente real**: la llave real de releases (custodia, rotación, firma múltiple) y exigir un CDC
   firmado cuando un release cambia el runtime o los modelos.
 

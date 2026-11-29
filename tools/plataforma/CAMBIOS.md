@@ -1,5 +1,16 @@
 # Cambios de la plataforma
 
+## Sin versión nueva — 2026-11-28 (PRP-020, fase 14: RF-49 listo para la cuenta real)
+- **`cli-borde-real` compara RF-49**: las cinco preguntas del simulacro de salida, en D1 de la cuenta real y en SQLite
+  en Node, desde la misma ranura, y cuenta cuántas tienen resultados (dos listas vacías iguales no prueban nada). Sin
+  medir todavía: el token de la medición se revocó antes de correrlo.
+- **`consultaFts` y `titulosLocales`** (`./borde`): la normalización del Worker y la respuesta fuera del borde, una sola
+  vez. `cli-baja-y-salida` usa las mismas; las cinco preguntas viven en `PREGUNTAS_SALIDA` (`laboratorio/tenants.ts`).
+- Una prueba nueva (`pruebas/borde-real.ts`): la normalización de `./borde` es la de `borde/worker.mjs` en entradas
+  difíciles, y `titulosLocales` responde con la consulta del Worker. Dos contrapruebas en rojo sobre el `dist`. 65/65 con
+  las de la 0.5.2.
+- No sube la versión: dos funciones nuevas en `./borde`; ningún consumidor cambia de comportamiento.
+
 ## 0.5.2 — 2026-11-28 (lo que destapó montar un laboratorio aparte en `~/code/t25`)
 - **Las notas de un release no nombran otra versión que la que lleva.** El 1.0.0 construido en un laboratorio nuevo
   decía «Oráculo 1.6.0 y Estudio 0.1.0» en el informe que lee el admin antes de aprobar, y llevaba el Oráculo 2.0.0:

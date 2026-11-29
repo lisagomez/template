@@ -34,6 +34,18 @@ const COLUMNAS = { documentos: ['id', 'inquilino', 'tipo', 'nombre_archivo', 're
 const ESQUEMA_D1 = "CREATE TABLE IF NOT EXISTS documentos (id TEXT PRIMARY KEY, inquilino TEXT, tipo TEXT, nombre_archivo TEXT, resumen TEXT); CREATE TABLE IF NOT EXISTS reglas (id TEXT PRIMARY KEY, inquilino TEXT, codigo TEXT, titulo TEXT, veredicto TEXT, cita_textual TEXT); CREATE VIRTUAL TABLE IF NOT EXISTS indice_busqueda USING fts5(inquilino, origen_id, tipo, titulo, contenido, origen_archivo, tokenize='unicode61 remove_diacritics 2');"
 
 /** Copia lo que el Oráculo lee para responder (documentos, reglas, índice FTS5) de su SQLite a la D1 del tenant. */
+/** La normalización de `borde/worker.mjs` (la del Oráculo): minúsculas, sin acentos, palabras de 2+ letras, en OR. */
+export const consultaFts = (q: string) => q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter((p) => p.length >= 2).map((p) => `"${p}"`).join(' OR ')
+
+/** RF-49: lo que responde el Oráculo FUERA del borde (SQLite en Node) a cada pregunta, con la consulta del Worker. */
+export function titulosLocales(rutaSqlite: string, preguntas: readonly string[]): string[][] {
+  const db = new DatabaseSync(rutaSqlite, { readOnly: true })
+  try {
+    const st = db.prepare('select titulo from indice_busqueda where indice_busqueda match ? order by rank limit 5')
+    return preguntas.map((q) => { const f = consultaFts(q); return f ? (st.all(f) as { titulo: string }[]).map((x) => x.titulo) : [] })
+  } finally { db.close() }
+}
+
 export async function cargaD1(d1: D1, rutaSqlite: string): Promise<Record<string, number>> {
   await d1.exec(ESQUEMA_D1)
   const src = new DatabaseSync(rutaSqlite, { readOnly: true })
