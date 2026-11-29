@@ -38,7 +38,7 @@ y para los usuarios y agentes del cliente, que consultan los productos (hoy, el 
 No publica nada ni expone nada fuera de loopback; no tiene IdP real (el sintético no autentica personas); no firma CDC,
 AISIA ni reglas; no usa una cuenta de Cloudflare; no declara RPO/RTO de producción (los medidos son del laboratorio).
 
-Tampoco se instala fuera de este monorepo todavía (ver «Instalación»), y en 0.5.1 no hay una vista web para que el
+Tampoco se instala fuera de este monorepo todavía (ver «Instalación»), y en 0.5.2 no hay una vista web para que el
 admin apruebe un release: en el laboratorio, la aprobación la emite `cli-sync aprueba` con el IdP sintético.
 
 ## Casos de uso
@@ -98,7 +98,7 @@ Todo se corre desde este repo.
    npm run prepara:gate      # construye tools/ en orden de dependencias: Estudio y sala-a2a antes que la plataforma
    ```
    Para reconstruir solo esta herramienta: `cd tools/plataforma && npm run build`.
-4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 55 pruebas (en verde el 2026-11-25; eran 41 en 0.4.4).
+4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 58 pruebas (en verde el 2026-11-28; eran 55 en 0.5.1).
 5. **El entorno de Python** se crea solo la primera vez que el preflight lo necesita (`uv venv` + `uv pip sync` con
    hashes), en `~/.cache/estudio-dashboards-semantica/venv-<huella del lock>`.
 
@@ -109,7 +109,9 @@ a git.
 ## Uso
 
 Todo lo que sigue corre en `tools/plataforma`. Con `T25_LAB` y `T25_LLAVES` apuntando a otra carpeta, tienes un
-laboratorio aparte que no toca el de `~/.t25-lab`.
+laboratorio aparte que no toca el de `~/.t25-lab`, y sus recorridos dejan la evidencia en `<lab>/evidencia`: la de
+`evidencia/` es la versionada del laboratorio por defecto y solo la escribe ese. Para los sabotajes contra la pool viva
+de otro laboratorio, `T25_LAB_VIVO=<lab>` les dice de dónde leer las credenciales.
 
 ### Quién usa qué
 
@@ -207,7 +209,7 @@ Se borra quitando `<lab>` (por defecto `~/.t25-lab`) y `~/.config/t25-plataforma
 
 ## Estado
 
-Blueprint con laboratorio completo (0.5.1). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
+Blueprint con laboratorio completo (0.5.2). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
 Propuestas sin firmar en `docs/goals/plataforma-t25-propuestas/`.
 
 El diseño y el porqué están en `docs/SDD-plataforma-t25.md`; el plan de lo que falta, en

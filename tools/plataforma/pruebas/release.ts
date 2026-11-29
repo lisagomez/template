@@ -143,6 +143,18 @@ test('un sembrado de contrato no sirve de base: no bloquea lo que viene detrás 
   assert.equal(construyeRelease('1.5.0', { registro: d, canales: ['estable'] }).version, '1.5.0')
 })
 
+test('las notas que lee el admin no nombran otra versión de un producto que la que lleva el release', () => {
+  const d = copia()
+  const lleva = (JSON.parse(readFileSync(join(d, 'releases', '1.0.0', 'release.json'), 'utf8')) as { productos: Record<string, { version: string }> }).productos
+  // Lo que pasó al construir el 1.0.0 en un laboratorio nuevo: las notas decían «Oráculo 1.6.0» y el release llevaba el 2.0.0.
+  const miente = { ...defRelease('1.1.0'), version: '9.3.0', notas: 'Oráculo 0.0.1 y Estudio 0.1.0: unas notas que se quedaron viejas.' }
+  assert.throws(() => construyeRelease('9.3.0', { registro: d, def: miente }), /las notas de 9\.3\.0 dicen «Oráculo 0\.0\.1» y el release lleva oraculo@/)
+  assert.equal(existsSync(join(d, 'releases', '9.3.0')), false, 'dejó un release a medias en el registro')
+  // Con las versiones que de verdad lleva (en mayúscula o no), se publica.
+  const dice = `Oráculo ${lleva['oraculo']!.version}, Estudio ${lleva['estudio']!.version} y plataforma ${lleva['plataforma']!.version}.`
+  assert.equal(construyeRelease('9.4.0', { registro: d, def: { ...defRelease('1.1.0'), version: '9.4.0', notas: dice } }).notas, dice)
+})
+
 test('si no puede leer el contrato de un release del que se puede llegar, no publica (falla cerrado)', () => {
   const d = copia()
   rmSync(join(d, 'releases', '1.0.0', artefactoOraculo(d)))

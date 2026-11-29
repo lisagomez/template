@@ -21,7 +21,7 @@ import { enRanura, leeActual, rutas } from '../sync/ranuras.js'
 import { altaTenantLab, aprueba } from './alta.js'
 import { DIR_REGISTRO } from './construye-release.js'
 import { EMISOR_IDP, llavesIdp } from './idp-llaves.js'
-import { derivaUno, dirDe, DIR_LAB, DIR_TOOLS, type DefTenant } from './tenants.js'
+import { derivaUno, dirDe, DIR_EVIDENCIA, DIR_LAB, type DefTenant } from './tenants.js'
 
 const out: string[] = []
 const di = (s = '') => { out.push(s); console.log(s) }
@@ -88,4 +88,5 @@ di(`- borrado de punta a punta: ${borrados.map((b) => `${b.ruta} (${b.archivos} 
 di(`- se conserva: bitácora (${constancia.conservado[0]!.filas} filas, append-only) y la fila del tenant con su baja · un token vivo del tenant ahora: ${acc.ok ? 'ENTRA (MAL)' : (acc as { motivo: string }).motivo}`)
 di(`- constancia: <lab>/exportaciones/${EF.id}-constancia.json (sha256 ${sha(JSON.stringify(constancia)).slice(0, 16)})`)
 await base.cierra()
-writeFileSync(join(DIR_TOOLS, 'plataforma', 'evidencia', 'operacion-9-salida-y-baja.md'), `${out.join('\n')}\n`)
+mkdirSync(DIR_EVIDENCIA, { recursive: true })
+writeFileSync(join(DIR_EVIDENCIA, 'operacion-9-salida-y-baja.md'), `${out.join('\n')}\n`)
