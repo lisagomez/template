@@ -3163,6 +3163,36 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-28
 
+### 2026-11-28 — la siembra «cita a un archivo posterior al commit analizado» del analista de producto cita el informe de la propia corrida, no el de octubre — radio: la prueba del verificador del skill `analista-producto` (una de las 17 siembras de `scripts/analista-producto/siembras.mjs`), rama `analisis/segunda-corrida`; sin modelo, prompt, texto del skill, verificador, ruteo ni `gates.json`
+
+- **Cambio**: la siembra citaba siempre `docs/analisis/2026-10-02/INFORME.md`. Ahora cita el `INFORME.md` de la corrida que
+  se prueba, con su primera línea como literal, y no siembra si ese archivo no está en el árbol. La regla que vigila (el
+  verificador lee cada cita en el commit analizado) no cambia.
+- **Motivo**: la segunda corrida (`docs/analisis/2026-11-28`, commit analizado `dbbaf047`) ya tiene el informe de octubre
+  en su pasado. Contra ella la siembra no cae y `npm run prueba:analista`, que está en `validate`, sale en rojo:
+  «✗ cita a un archivo posterior al commit analizado (una corrida es una foto) → E-CITA (NO cayo)». La regla seguía viva:
+  lo que caducó fue la siembra, fijada a la única corrida que había. El informe de la propia corrida siempre es
+  posterior al commit que analiza, porque el skill lo commitea después (paso 10).
+- **Medido**:
+  - `verifica-evidencia.mjs --prueba` sobre la corrida del 2026-11-28: 17 de 17 (16 de 17 antes del cambio);
+  - sobre la del 2026-10-02: 17 de 17, antes y después;
+  - contraprueba: con la siembra nueva, en cada corrida cae un solo fallo, el esperado («`<corrida>/INFORME.md` no
+    existe en el repo», E-CITA), y no otro;
+  - `npm run prueba:analista`: 7 de 7.
+- **Lo que esta entrada NO aprueba**:
+  - cambiar el verificador, el esquema, el texto del skill ni su gate;
+  - el contenido de la corrida del 2026-11-28, que es un informe y no un cambio de comportamiento.
+- **Riesgo**: una corrida sin `INFORME.md` hace que esta siembra diga «no se pudo sembrar» y cuente como no cazada: la
+  prueba sale roja y lo dice, no pasa en silencio.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - regresión ☑ (capa A: `npm run regresion` 199/199; capa B: no aplica, no cambia la conducta del agente);
+  - `npm run verify:gobernanza` 179/179 ☑;
+  - `taskset -c 0-3 npm run validate` sobre el árbol con el cambio, sin commitear todavía ☑ (sello `0685b257d33e`):
+    41 pasaron, 12 inactivos declarados, 0 rojos;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-28
+
 ### 2026-11-28 — el departamento de cobertura del trío (PRP-021) entra con candado: el juez sí, el modelo no — radio: sistema
 
 - **Cambio**: #381 entró en `main` (`333edb9f`) **sin esta entrada**: la firma llega después del merge, sobre ese `main`.

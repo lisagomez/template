@@ -1,0 +1,18 @@
+# comando: npm run audita:imprenta
+# fecha: 2026-11-28T13:04:12.100Z
+# commit: dbbaf047e2c592eba0d53be194cdbb92ee5494e1
+# salida: 0
+# capturado por scripts/analista-producto/medidores.mjs; colores ANSI quitados
+
+> saas-factory-app@0.1.0 audita:imprenta
+> node scripts/audita-imprenta.mjs
+
+Auditoria de la imprenta — 15 servicios en el manifiesto
+Grado minimo: A · fuente_impresos: libreria
+
+  GRADO PARCIAL polar — A con 3 dimension(es) sin puntuar: mcp_description_quality, mcp_token_efficiency, live_api_verification
+  GRADO PARCIAL supabase-data-api — A con 4 dimension(es) sin puntuar: mcp_tool_design, mcp_surface_strategy, auth_protocol, live_api_verification
+  DOGFOOD FAIL polar — defecto CONOCIDO, declarado en el manifiesto
+
+✓ Imprenta conforme: 2 CLI(s) declarados, impresos y con grado suficiente.
+  (2 con grado PARCIAL: suficiente en lo medido, con dimensiones sin puntuar arriba.)
