@@ -22,6 +22,7 @@
 | 14. Supervisor | `supervisor.json` (13 casos-trampa rechazados) |
 | 15. Capturas | `docs/goals/growth-nova-capturas/` (dos marcas, posterior antes/después, casos antes/después, opciones, cola) |
 | 16. Reporte y grafo | este archivo y `growth-nova-grafo.json` (26 lazos verdes, post-mortem) |
+| Firmas | la AISIA con su C3 y el CDC de las reglas del supervisor, firmados por el laboratorio (abajo) |
 
 ## Decisiones (qué y por qué)
 
@@ -55,15 +56,22 @@
 | 2 | La detección de dolores usa el léxico es-MX del asesor: un dolor sin sus palabras no sale (pasó con P1 hasta que la reunión lo dijo con «tenemos problemas») | declarado: ausente no es cero; un dolor que no se detecta no se inventa |
 | 3 | El Estratega solo acepta casos ficticios (`ficticio: true`) | declarado en la AISIA: un cliente real necesita la spec 017 |
 | 4 | Las tareas A2A viven en memoria (TaskStore del SDK y `AlmacenMemoria` del trío) | declarado en el C3 (mismo riesgo 4 de la plataforma) |
-| 5 | Los casos de uso llevan citas de los clientes del inquilino y viajan por el A2A local a la agencia | declarado en la AISIA, con recomendación |
+| 5 | Los casos de uso llevan citas de los clientes del inquilino y viajan por el A2A local a la agencia | declarado en la AISIA firmada: queda para su revisión antes de un cliente real |
 | 6 | La política COD-02 de la pyme choca con su propia promesa (tostado de menos de 7 días) y la estrategia no lo cruza | abierto: lo destapó el Oráculo; propuesta en el post-mortem del grafo |
 | 7 | La meta y el reparto suponen que el mundo no cambia en el mes (sin decaimiento) | declarado: Russo et al. §6.3 recomiendan ventana o decaimiento; queda como mejora |
 | 8 | Los supuestos de la plantilla del Estratega (ISR, PTU, múltiplo de salida) son de otro giro | declarado: cada uno va en la lista de supuestos con su origen |
 | 9 | Una cobertura dentro de la banda no prueba un modelo bien especificado: el mundo plantado es del mismo modelo que el kernel | declarado: la calibración prueba el código, no la realidad de un cliente |
 
-## Propuestas que esperan firma
+## Firmas del laboratorio (2026-11-29)
 
-`docs/goals/growth-nova-propuestas/` (sin firmar, fuera de los registros): **AISIA** (C4), **C3** de la superficie A2A y **CDC** (las reglas del supervisor y lo que entraría con modelo). Ninguna entrada en `BITACORA-CDC.md` ni en `REGISTRO-RIESGO.md`.
+El agente redactó las propuestas fuera de los registros; la firma la escribió el laboratorio con `!` en su terminal.
+
+- **AISIA con su C3 dentro (C4)**: firmada, solo para el laboratorio (sintéticos y la casa, loopback, dry-run).
+  Vive en `.claude/gobernanza/AISIA-growth-nova.md`. Un cliente real o salir de loopback exige revisarla.
+- **CDC de las siete reglas del supervisor (C1, radio herramienta)**: firmado, «capa A basta». Entrada del
+  2026-11-29 en `.claude/gobernanza/BITACORA-CDC.md`.
+- **Lo que queda por proponer** (cablear el redactor o el narrador con modelo, y la revisión para un cliente real):
+  `docs/goals/growth-nova-propuestas/INDICE.md`.
 
 ## Turno 25: lo que contesta el laboratorio
 

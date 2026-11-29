@@ -17,8 +17,8 @@ HIL es la sala de `tools/sala-a2a`. La evidencia vive en `docs/goals/growth-nova
 - La pyme sintética lleva 90 restaurantes por la distribuidora: con 24, la falla plantada no movía la elección.
 - El núcleo no puede importar `crecimiento-demostrado/dist/sinteticos` (trae su verdad plantada): lo caza el lazo L2.
 
-**Abierto (decide el laboratorio):** firmar o no la AISIA, el C3 y el CDC de `docs/goals/growth-nova-propuestas/`;
-contestar la entrevista de Turno 25 (22 campos, entre ellos ingresos, pesos y tope de caja); la política COD-02 de la
+**Firmado el 2026-11-29:** la AISIA con su C3 dentro (`.claude/gobernanza/AISIA-growth-nova.md`, solo laboratorio) y
+el CDC de las reglas del supervisor (bitácora, «capa A basta»). **Abierto (decide el laboratorio):** contestar la entrevista de Turno 25 (22 campos, entre ellos ingresos, pesos y tope de caja); la política COD-02 de la
 pyme choca con su promesa y la estrategia todavía no cruza promesas con reglas.
 
 **Why:** retomar sin rehacer el rastreo de cinco piezas ni volver a tropezar con la tarifa o la vista del trío.

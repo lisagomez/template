@@ -37,7 +37,7 @@ Que una agencia, un despacho o un consultor le diga a una empresa de 1 a 10 pers
 - **Servicios externos**: ninguno. El A2A escucha solo en `127.0.0.1`.
 - **Variables de entorno**: `GROWTH_NOVA_HOME` (dónde guarda el CLI la cola HIL; opcional, por omisión `~/.growth-nova-lab`).
 - **Almacenamiento**: en memoria durante la corrida; el CLI escribe la cola HIL en `GROWTH_NOVA_HOME` (`cola-<inquilino>.json`) y se borra borrando ese archivo. Las pruebas escriben paquetes de estrategia en un temporal (`mkdtemp`).
-- **Salida del perímetro (C4)**: nada sale de la máquina. Las palabras de los clientes de un inquilino (segmentos de reunión, respuestas literales) viven en su expediente; el supervisor rechaza un paquete que las lleve. Exponer el A2A a un socio o a internet es gate humano con C3 + C4 (propuestas sin firmar en `docs/goals/growth-nova-propuestas/`).
+- **Salida del perímetro (C4)**: nada sale de la máquina. Las palabras de los clientes de un inquilino (segmentos de reunión, respuestas literales) viven en su expediente; el supervisor rechaza un paquete que las lleve. Exponer el A2A a un socio o a internet es gate humano con C3 + C4: la AISIA firmada el 2026-11-29 (`.claude/gobernanza/AISIA-growth-nova.md`, con su C3 dentro) cubre solo el laboratorio en loopback.
 
 ## Instalar
 

@@ -8,9 +8,9 @@
  "contrato": {
   "ruta": null,
   "falta": "/new-app con el laboratorio antes de cualquier cliente real: negocio, precio y dónde vive el expediente; hasta entonces, laboratorio con Turno 25 (entrevista abierta, sin contestar) y una pyme sintética",
-  "c3": "docs/goals/growth-nova-propuestas/c3-superficie-a2a.md",
-  "aisia": "docs/goals/growth-nova-propuestas/aisia-growth-nova.md",
-  "firma": "pendiente del laboratorio: AISIA y C3 son propuestas sin firmar"
+  "c3": ".claude/gobernanza/AISIA-growth-nova.md",
+  "aisia": ".claude/gobernanza/AISIA-growth-nova.md",
+  "firma": "AISIA con su C3 dentro firmada por el laboratorio el 2026-11-29, solo para el laboratorio (sintéticos y la casa, loopback, dry-run); el contrato sigue pendiente"
  },
  "modeloDeNegocio": {
   "quienPaga": "la agencia, el despacho o el consultor que lo revende con su marca, o la empresa de 1 a 10 personas que lo usa directo",
