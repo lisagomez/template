@@ -13,7 +13,9 @@ tablas, y Turno 25 como responsable del tratamiento frente a la LFPDPPP vigente 
   días dejan de ser inmediatos: una baja de tenant (ver la constancia del simulacro) tendría una ventana de 30 días en
   la que los datos siguen recuperables por el proveedor.
 - **Credencial de cuenta**: un token con permiso D1 es de cuenta; en multitenant equivale a `service_role` (C7). El
-  laboratorio NO lo usa: el borde lee por binding desde un Worker, con el tenant del token.
+  borde NO lo usa: lee por binding desde un Worker, con el tenant del token. La medición del 2026-11-28 sí usó uno
+  desde la máquina del laboratorio para crear, cargar y borrar: una sola cuenta nueva, cuatro permisos, 7 días, en un
+  archivo 0600 fuera del repo y nunca impreso.
 - **Telemetría del proveedor**: Miniflare 5 trae su telemetría encendida por defecto; en producción, Workers Logs y
   la observabilidad de Cloudflare guardan peticiones si no se apagan (`persist: false`).
 
@@ -29,4 +31,6 @@ Modo en su red para datos con residencia (F1, demostrado); en pool, solo datos q
 y nunca la API REST desde un cliente; borrado en dos tiempos documentado en la constancia de baja; telemetría apagada.
 
 ## 5. Decisión
-Pendiente del laboratorio. Lo demostrado vale para datos sintéticos en emulación local, no para una cuenta real.
+Pendiente del laboratorio. Lo demostrado vale para datos sintéticos: en emulación local y, desde el 2026-11-28, en una
+cuenta real nueva (`tools/plataforma/evidencia/borde-cuenta-real.md`, jurisdicción `us`, todo borrado). No cubre datos
+reales: la residencia y el Time Travel no cambian por medir.

@@ -31,10 +31,11 @@ export async function levantaBorde(o: { tenants: readonly string[]; jwks: unknow
 }
 
 const COLUMNAS = { documentos: ['id', 'inquilino', 'tipo', 'nombre_archivo', 'resumen'], reglas: ['id', 'inquilino', 'codigo', 'titulo', 'veredicto', 'cita_textual'], indice_busqueda: ['inquilino', 'origen_id', 'tipo', 'titulo', 'contenido', 'origen_archivo'] } as const
+const ESQUEMA_D1 = "CREATE TABLE IF NOT EXISTS documentos (id TEXT PRIMARY KEY, inquilino TEXT, tipo TEXT, nombre_archivo TEXT, resumen TEXT); CREATE TABLE IF NOT EXISTS reglas (id TEXT PRIMARY KEY, inquilino TEXT, codigo TEXT, titulo TEXT, veredicto TEXT, cita_textual TEXT); CREATE VIRTUAL TABLE IF NOT EXISTS indice_busqueda USING fts5(inquilino, origen_id, tipo, titulo, contenido, origen_archivo, tokenize='unicode61 remove_diacritics 2');"
 
 /** Copia lo que el Oráculo lee para responder (documentos, reglas, índice FTS5) de su SQLite a la D1 del tenant. */
 export async function cargaD1(d1: D1, rutaSqlite: string): Promise<Record<string, number>> {
-  await d1.exec("CREATE TABLE IF NOT EXISTS documentos (id TEXT PRIMARY KEY, inquilino TEXT, tipo TEXT, nombre_archivo TEXT, resumen TEXT); CREATE TABLE IF NOT EXISTS reglas (id TEXT PRIMARY KEY, inquilino TEXT, codigo TEXT, titulo TEXT, veredicto TEXT, cita_textual TEXT); CREATE VIRTUAL TABLE IF NOT EXISTS indice_busqueda USING fts5(inquilino, origen_id, tipo, titulo, contenido, origen_archivo, tokenize='unicode61 remove_diacritics 2');")
+  await d1.exec(ESQUEMA_D1)
   const src = new DatabaseSync(rutaSqlite, { readOnly: true })
   const cuentas: Record<string, number> = {}
   try {
@@ -48,4 +49,25 @@ export async function cargaD1(d1: D1, rutaSqlite: string): Promise<Record<string
     }
   } finally { src.close() }
   return cuentas
+}
+
+const literal = (v: unknown): string => (v === null || v === undefined ? 'NULL' : typeof v === 'number' || typeof v === 'bigint' ? String(v) : `'${String(v).replace(/'/g, "''")}'`)
+
+/**
+ * Lo mismo que `cargaD1`, como un archivo SQL para una D1 REMOTA (`wrangler d1 execute --remote --file`): en una
+ * cuenta real no hay binding desde aquí, y abrir un endpoint de carga en el Worker sería superficie nueva.
+ */
+export function sqlCarga(rutaSqlite: string): { sql: string; cuentas: Record<string, number> } {
+  const src = new DatabaseSync(rutaSqlite, { readOnly: true })
+  const lineas = [ESQUEMA_D1]
+  const cuentas: Record<string, number> = {}
+  try {
+    for (const [tabla, cols] of Object.entries(COLUMNAS)) {
+      lineas.push(`DELETE FROM ${tabla};`)
+      const filas = src.prepare(`SELECT ${cols.join(', ')} FROM ${tabla}`).all() as Record<string, unknown>[]
+      for (const f of filas) lineas.push(`INSERT INTO ${tabla} (${cols.join(', ')}) VALUES (${cols.map((c) => literal(f[c])).join(', ')});`)
+      cuentas[tabla] = filas.length
+    }
+  } finally { src.close() }
+  return { sql: `${lineas.join('\n')}\n`, cuentas }
 }

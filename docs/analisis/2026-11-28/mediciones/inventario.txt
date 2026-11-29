@@ -1,0 +1,103 @@
+# comando: npm run verifica:inventario
+# fecha: 2026-11-28T13:04:12.878Z
+# commit: dbbaf047e2c592eba0d53be194cdbb92ee5494e1
+# salida: 0
+# capturado por scripts/analista-producto/medidores.mjs; colores ANSI quitados
+
+> saas-factory-app@0.1.0 verifica:inventario
+> node scripts/inventario/detecta.mjs
+
+
+Inventario de activos — 89 activos, 373 unidades
+
+  ✓ TPL-extractor-documental           2 u  bc78dbc9  beta      
+  ✓ TPL-etiquetas-gs1                  1 u  ca6c51ce  beta      
+  ✓ TPL-voz                            1 u  528bdac1  beta      
+  ✓ TPL-dictado                        2 u  fbd38ca8  beta      
+  ✓ TPL-asesor-ventas                  1 u  446e8255  blueprint 
+  ✓ TPL-pymes-marketing                1 u  3e8b7b7e  blueprint 
+  ✓ TPL-reel                           2 u  366a6369  blueprint 
+  ✓ TPL-documental                     2 u  9d4971ed  blueprint 
+  ✓ TPL-feature-documental             1 u  14dfabf6  blueprint 
+  ✓ TPL-feature-reel                   6 u  06a9458e  blueprint 
+  ✓ TPL-feature-estudio-pymes          2 u  dc61d236  blueprint 
+  ✓ TPL-feature-laboratorio-pymes      2 u  16a0f0e2  beta      
+  ✓ TPL-grafo-conocimiento             1 u  19b104d5  beta      
+  ✓ TPL-conocimiento                   1 u  11494b69  beta      
+  ✓ TPL-ejemplo-herramienta            1 u  ec677991  produccion
+  ✓ TPL-feature-a2a                    2 u  8c3a915e  beta      
+  ✓ TPL-feature-auth                   1 u  63936815  produccion
+  ✓ TPL-feature-dashboard              1 u  8cb8bf06  beta      
+  ✓ TPL-feature-project-settings       2 u  012f4816  beta      
+  ✓ TPL-feature-dictado                3 u  96d39184  beta      
+  ✓ TPL-feature-laboratorio-voz        2 u  9bf7fe23  beta      
+  ✓ TPL-ventas-whatsapp                1 u  7cfb9ed3  blueprint 
+  ✓ TPL-feature-ventas-whatsapp        1 u  876e9b76  blueprint 
+  ✓ TPL-feature-recepcion              2 u  b6fce394  blueprint 
+  ✓ TPL-crecimiento-demostrado         1 u  a8edf8a2  blueprint 
+  ✓ TPL-feature-crecimiento-demostrado   1 u  d5adeb9e  blueprint 
+  ✓ TPL-estudio-dashboards             1 u  5bc12a9a  blueprint 
+  ✓ TPL-feature-estudio-dashboards     2 u  f0bddf0c  blueprint 
+  ✓ TPL-estratega-360                  1 u  b95c837e  blueprint 
+  ✓ TPL-feature-estratega-360          2 u  e0512a36  blueprint 
+  ✓ TPL-feature-soporte-sap            5 u  8c16c7d4  blueprint 
+  ✓ TPL-trio                           1 u  52702d18  blueprint 
+  ✓ TPL-landing-nicho                  1 u  8e145dae  blueprint 
+  ✓ TPL-plano-video                    1 u  7908b0ee  blueprint 
+  ✓ TPL-plano-mcp                      1 u  8d4ab13d  blueprint 
+  ✓ TPL-oraculo-empresarial            2 u  38b6c08d  blueprint 
+  ✓ TPL-feature-landing-pages         14 u  4ad441b5  blueprint 
+  ✓ TPL-sala-a2a                       1 u  15e9d8c3  blueprint 
+  ✓ TPL-plataforma                     1 u  63139419  blueprint 
+  ✓ TPL-soporte-sap                    1 u  c9eb0187  blueprint 
+  ✓ TPL-feature-etiquetas              1 u  09b5092b  beta      
+  ✓ TPL-feature-laboratorio-etiquetas   2 u  f67becfd  beta      
+  ✓ TPL-calendario                     1 u  c943e3d3  beta      
+  ✓ TPL-capa                           2 u  fbe10f1c  beta      
+  ✓ TPL-feature-laboratorio-calendario   2 u  5a55042b  beta      
+  ✓ TPL-bucle-voz                      1 u  7c6140e5  beta      
+  ✓ TPL-feature-centro-de-mando        2 u  2c9a99a5  beta      
+  ✓ TPL-app-base                       6 u  51d307cf  produccion
+  ✓ TPL-motor-ia                       4 u  e80d13d1  produccion
+  ✓ TPL-skills                        36 u  cecba3a7  produccion
+  ✓ TPL-doctrina                      18 u  e0351890  produccion
+  ✓ TPL-especificaciones              89 u  6e3010a5  produccion
+  ✓ TPL-gobernanza                    29 u  a7b03182  produccion
+  ✓ TPL-manifiesto-gates               8 u  b8854e4d  produccion
+  ✓ TPL-imprenta                       5 u  171a30da  produccion
+  ✓ TPL-clis-impresos                  5 u  —         produccion
+  ✓ TPL-trayectorias                   4 u  15f9f93f  produccion
+  ✓ TPL-inventario                     3 u  7dc6c74a  beta      
+  ✓ TPL-analista-producto              2 u  9886e6f5  beta      
+  ✓ TPL-empaquetador                   3 u  e5270ac4  produccion
+  ✓ TPL-despliegue                    12 u  24250f0c  produccion
+  ✓ TPL-cerebro-personal               2 u  682819d4  blueprint 
+  ✓ TPL-erp                           10 u  59f3b9b0  beta      
+  ✓ TPL-productos                      2 u  3edf6da4  blueprint 
+  ✓ TPL-design-systems                 6 u  c985d55b  produccion
+  ✓ TPL-sistema-integrado              1 u  d5854cd5  blueprint 
+  ✓ TPL-feature-sgi                    8 u  5d5fc81d  blueprint 
+  ✓ TPL-feature-laboratorio-sgi        1 u  7a397eb8  beta      
+  ✓ TPL-cli-ss-reuso                   1 u  52417120  blueprint 
+  ✓ TPL-cli-ss-triage                  1 u  ea8d3078  blueprint 
+  ✓ TPL-cli-ss-simulador               1 u  3cde3ac2  blueprint 
+  ✓ TPL-cli-ss-mapea                   1 u  b4a9d359  blueprint 
+  ✓ TPL-cli-ss-cadena                  1 u  b5dc99da  blueprint 
+  ✓ TPL-cli-ss-ingesta                 1 u  7b68d810  blueprint 
+  ✓ TPL-cli-ss-respaldo                1 u  6b6e6e38  blueprint 
+  ✓ TPL-piloto-buzon-cfdi              8 u  1eb61e54  blueprint 
+  ✓ TPL-clinica-dental                 1 u  40e07ae7  beta      
+  ✓ TPL-feature-clinica-dental         2 u  7d469e14  beta      
+  ✓ TPL-agora                          2 u  290641f5  blueprint 
+  ✓ TPL-feature-agora                  1 u  a5ab2441  blueprint 
+  ✓ TPL-feature-agora-buzon            1 u  b0d48752  blueprint 
+  ✓ TPL-feature-agora-tablero          1 u  05b13432  blueprint 
+  ✓ TPL-feature-agora-costos           1 u  e3baa6f4  blueprint 
+  ✓ TPL-feature-agora-contabilidad     1 u  dbe66f5b  blueprint 
+  ✓ TPL-feature-agora-agentes          1 u  c16c590f  blueprint 
+  ✓ TPL-feature-agora-metricas         1 u  2720d88f  blueprint 
+  ✓ TPL-banco-motores                  1 u  9f7cd1e7  beta      
+  ✓ TPL-feature-banco                  2 u  9fa0c051  beta      
+  ✓ TPL-marca-turno25                  1 u  3b0ff886  beta      
+
+Inventario al dia: 373 unidades con asiento, 0 NUEVO, 0 HUERFANO, 0 AMBIGUO.

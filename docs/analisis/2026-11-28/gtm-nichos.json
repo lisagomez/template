@@ -1,0 +1,3209 @@
+{
+ "_comentario": "Ficha de go-to-market por activo, leída en el commit analizado. Las citas se comprobaron con motivoDeCita del verificador; el verificador no lee este archivo.",
+ "commit": "dbbaf047e2c592eba0d53be194cdbb92ee5494e1",
+ "fichas": [
+  {
+   "activo": "TPL-extractor-documental",
+   "icp": {
+    "cita": "**El despacho contable**: lleva la contabilidad de varias pymes mexicanas."
+   },
+   "cliente_real": "ninguno: el primer cliente y su corpus están pendientes; lo único real son 84 páginas de expedientes laborales",
+   "contrato": "firmado como hipótesis el 2026-10-13; se vuelve a firmar con el corpus real del cliente",
+   "costo_dolor": "pendiente, no medido; se medirá con el piloto del buzón, que no ha empezado",
+   "precio": "pendiente: hoy no cobra",
+   "competencia": "solo la alternativa descartada por C4 (un motor de API, ~20 USD por 5.000 páginas); no nombra competidores",
+   "canal": "instalación en el VPS del cliente; el piloto lo lleva el laboratorio a un despacho que elige; A2A cerrado a partners",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/spec.md",
+     "cita": "**El despacho contable**: lleva la contabilidad de varias pymes mexicanas.",
+     "linea": 30
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "**Qué cliente lo usa primero y con qué corpus: pendiente.**",
+     "linea": 70
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "salvo los identificadores de expedientes laborales (84 páginas reales)",
+     "linea": 9
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una operación real.",
+     "linea": 25
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "unas 5.000 páginas con un motor de API salen en ~20 USD",
+     "linea": 26
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "**Cobro en línea: pendiente** (hoy no cobra; si se ofrece a partners, se decide entonces).",
+     "linea": 165
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "Corre en el VPS del cliente",
+     "linea": 35
+    }
+   ]
+  },
+  {
+   "activo": "TPL-piloto-buzon-cfdi",
+   "icp": {
+    "cita": "**El despacho contable**: lleva la contabilidad de varias pymes mexicanas."
+   },
+   "cliente_real": "ninguno: «despacho por elegir»; nada real antes del checkpoint de la fase 9, que sigue abierto",
+   "contrato": "lo cubre el del extractor (su fila del índice); la AISIA del piloto se firma aparte y no está firmada",
+   "costo_dolor": "pendiente: es justo lo que el piloto debía medir (horas de captura por pyme y mes)",
+   "precio": "fuera de alcance: el piloto no se cobra",
+   "competencia": "solo el proceso manual de captura; no nombra software competidor",
+   "canal": "el laboratorio elige el despacho y lo acompaña",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/spec.md",
+     "cita": "**El despacho contable**: lleva la contabilidad de varias pymes mexicanas.",
+     "linea": 30
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/piloto-buzon-cfdi.md",
+     "cita": "La entrevista fijó: despacho por elegir",
+     "linea": 11
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "la AISIA del piloto del buzón se firma aparte",
+     "linea": 33
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/spec.md",
+     "cita": "contable real capturar a mano los CFDI recibidos de cada pyme que lleva",
+     "linea": 20
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/spec.md",
+     "cita": "- Cobrar el piloto o venderlo.",
+     "linea": 177
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/spec.md",
+     "cita": "- Elegir el despacho: lo hace el laboratorio.",
+     "linea": 179
+    }
+   ]
+  },
+  {
+   "activo": "TPL-erp",
+   "icp": {
+    "cita": "categorización regulatoria por cliente de marca blanca (perfiles"
+   },
+   "cliente_real": "uso propio de la casa en producción; ningún cliente de marca blanca",
+   "contrato": "maestro propio fuera del índice del portafolio; anexo técnico del contrato con los datos comerciales por completar",
+   "costo_dolor": null,
+   "precio": "no decidido: lo decide el laboratorio",
+   "competencia": "solo genérica: un competidor con Claude Code que lo reproduzca (la prueba del foso)",
+   "canal": "licencia instalada en la base del cliente más SLA de soporte (modelo B)",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "erp/ERP-MAESTRO.md",
+     "cita": "categorización regulatoria por cliente de marca blanca (perfiles",
+     "linea": 45
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "erp/ERP-MAESTRO.md",
+     "cita": "Por qué ahora B y no A (servicio gestionado): sin clientes, operar con SLA",
+     "linea": 2476
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "maestro propio: lo gobierna su fuente, no este índice",
+     "linea": 31
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "erp/contrato/ANEXO-TECNICO.md",
+     "cita": "**Proveedor:** `[COMPLETAR]` · **Cliente:** `[COMPLETAR]` · **Contrato:** `[COMPLETAR]` ·",
+     "linea": 7
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "erp/ERP-MAESTRO.md",
+     "cita": "fabrica, a qué precio, con qué compromiso — la decides tú.",
+     "linea": 375
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "erp/ERP-MAESTRO.md",
+     "cita": "La prueba del foso: si un competidor con Claude Code lo reproduce",
+     "linea": 298
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/erp-en-el-monorepo.md",
+     "cita": "Modelo de entrega **ratificado** el 2026-09-25 (D-44, lisagomez): **B**, licencia instalada en la base",
+     "linea": 22
+    }
+   ]
+  },
+  {
+   "activo": "TPL-grafo-conocimiento",
+   "icp": null,
+   "cliente_real": "ninguno propio: es motor base del portafolio",
+   "contrato": "no lleva: el contrato es el del producto que lo consulta",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": "paquete del monorepo; un repo público (Hermes) vendoriza un recorte",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "motor de reglas: da veredictos a quien lo consulta, y el contrato es el del producto que lo consulta",
+     "linea": 51
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/conocimiento/README.md",
+     "cita": "**Un repo público (Hermes)**: vendoriza solo el recorte de sus dominios, con su pin (`npm run recorta`)."
+    }
+   ]
+  },
+  {
+   "activo": "TPL-conocimiento",
+   "icp": null,
+   "cliente_real": "ninguno propio: datos que consumen otros productos del repo",
+   "contrato": "no lleva contrato propio (activo de conocimiento del motor)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": "sin publicar: se instala desde el tarball de npm run empaqueta",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/conocimiento/README.md",
+     "cita": "**Mientras no se publique** (publicar es gate humano), el paquete se instala desde el tarball de"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-etiquetas-gs1",
+   "icp": {
+    "cita": "**Rol:** el personal de una cadena de CEDIS y sucursales que controla caducidades."
+   },
+   "cliente_real": "ninguno: la primera cadena está pendiente; todo lo medido es ficticio (prefijo 952, dulcería del SDD)",
+   "contrato": "firmado como hipótesis el 2026-10-13; se vuelve a firmar con la primera cadena real",
+   "costo_dolor": "pendiente, no medido; solo está calculado lo que costaría operar la solución en la dulcería ficticia",
+   "precio": "no aplica [supuesto]: herramienta de operación interna de la cadena",
+   "competencia": "nombra SAP EWM como el sistema que surte lotes vencidos si nadie los filtra (el problema, no un competidor directo)",
+   "canal": "pendiente: dónde se despliega se decide con la primera cadena",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "**Rol:** el personal de una cadena de CEDIS y sucursales que controla caducidades.",
+     "linea": 50
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "**Qué cadena lo usa primero: pendiente.** Lo decide el laboratorio.",
+     "linea": 66
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "**Firma:** lisagomez (responsable del proyecto), como hipótesis · Fecha: 2026-10-13",
+     "linea": 188
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "solución en la dulcería ficticia del SDD §8: 10,432 etiquetas y $2,306.96 al mes, sin IVA",
+     "linea": 25
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "**Cobro en línea:** no aplica **[supuesto]**: es una herramienta de operación interna de la",
+     "linea": 156
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "SAP EWM, por ejemplo, surte lotes vencidos si nadie los filtra (SDD §1)",
+     "linea": 18
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "Dónde se despliega: **pendiente**, con la primera cadena.",
+     "linea": 155
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-etiquetas",
+   "icp": {
+    "cita": "**Rol:** el personal de una cadena de CEDIS y sucursales que controla caducidades."
+   },
+   "cliente_real": "ninguno (comparte contrato con TPL-etiquetas-gs1)",
+   "contrato": "el de Etiquetas GS1, firmado como hipótesis el 2026-10-13",
+   "costo_dolor": "pendiente, no medido",
+   "precio": "no aplica [supuesto]",
+   "competencia": "SAP EWM, como en TPL-etiquetas-gs1",
+   "canal": "pendiente, con la primera cadena",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "Cubre `tools/etiquetas-gs1`, `/etiquetas/*` y `/laboratorio-etiquetas`.",
+     "linea": 10
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "**Rol:** el personal de una cadena de CEDIS y sucursales que controla caducidades.",
+     "linea": 50
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido.** No hay cifras de merma",
+     "linea": 23
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-laboratorio-etiquetas",
+   "icp": null,
+   "cliente_real": "no aplica: es laboratorio de la fábrica, decide qué usa /etiquetas",
+   "contrato": "lo cubre el de Etiquetas GS1",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "laboratorio-etiquetas/  # 68 casos en 11 herramientas, referencias visuales, compuerta (hecho)",
+     "linea": 165
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-a2a",
+   "icp": {
+    "cita": "| Hermes (agente del cliente) | pide extracciones por A2A; no recibe ninguna llave |"
+   },
+   "cliente_real": "ninguno; comparte contrato y estado con el extractor",
+   "contrato": "el del Extractor documental, firmado como hipótesis el 2026-10-13",
+   "costo_dolor": "pendiente, no medido",
+   "precio": "pendiente: si se ofrece a partners, se decide entonces",
+   "competencia": null,
+   "canal": "A2A en la red interna del compose; no se ofrece a partners",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "| Hermes (agente del cliente) | pide extracciones por A2A; no recibe ninguna llave |",
+     "linea": 63
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "**Cobro en línea: pendiente** (hoy no cobra; si se ofrece a partners, se decide entonces).",
+     "linea": 165
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "**por ahora no se ofrece a partners** (decisión del laboratorio, 2026-09-30)",
+     "linea": 151
+    }
+   ]
+  },
+  {
+   "activo": "TPL-sistema-integrado",
+   "icp": {
+    "cita": "**Usuario**: la admin de una pyme de 10 a 200 personas, y el consultor que acompaña a varias."
+   },
+   "cliente_real": "solo sintéticos («Maquinados del Bajío», «Calidad Norte Consultores»); el estreno se prevé con una pyme conocida del laboratorio, sin nombrar",
+   "contrato": "pendiente (borrador en la propuesta §20a, sin firma)",
+   "costo_dolor": "no medido; el disparador declarado es la caducidad de los certificados 9001:2015 el 30-sep-2029, no un costo",
+   "precio": "supuesto: suscripción por empresa y asiento de consultor; el precio sale del estreno y los cobros están bloqueados",
+   "competencia": "los generadores de documentos, cuyos textos genéricos detecta un auditor",
+   "canal": "el consultor, que lleva a varias pymes desde su panel con su marca (marca blanca)",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/sistema-integrado-iso/propuestas.md",
+     "cita": "**Usuario**: la admin de una pyme de 10 a 200 personas, y el consultor que acompaña a varias.",
+     "linea": 31
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-013-sistema-integrado-iso.md",
+     "cita": "El despacho «Calidad Norte Consultores», que lleva a las tres.",
+     "linea": 119
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/sistema-integrado-iso/propuestas.md",
+     "cita": "Una pyme conocida del laboratorio, solo 9001 primero",
+     "linea": 19
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "pendiente: contrato de «Sistema integrado ISO (SGI)»"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-013-sistema-integrado-iso.md",
+     "cita": "ISO 9001:2026 salió el 16-sep-2026 y los certificados 2015 caducan el 30-sep-2029",
+     "linea": 31
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/sistema-integrado-iso/propuestas.md",
+     "cita": "**Modelo**: suscripción por empresa y asiento de consultor por número de clientes. **[supuesto]** El precio sale",
+     "linea": 32
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-013-sistema-integrado-iso.md",
+     "cita": "Los generadores de documentos producen textos genéricos que un auditor detecta al instante",
+     "linea": 32
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/sgi/README.md",
+     "cita": "el consultor lleva a varias desde un panel con su marca.",
+     "linea": 3
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-sgi",
+   "icp": {
+    "cita": "**Usuario**: la admin de una pyme de 10 a 200 personas, y el consultor que acompaña a varias."
+   },
+   "cliente_real": "solo sintéticos; los casos de uso del README son las pymes y el consultor ficticios",
+   "contrato": "pendiente (el mismo del SGI)",
+   "costo_dolor": null,
+   "precio": "supuesto; cobros bloqueados hasta el estreno con una pyme real",
+   "competencia": "los generadores de documentos genéricos",
+   "canal": "panel del consultor con marca blanca",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/sistema-integrado-iso/propuestas.md",
+     "cita": "**Usuario**: la admin de una pyme de 10 a 200 personas, y el consultor que acompaña a varias.",
+     "linea": 31
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/sgi/README.md",
+     "cita": "**La admin de una pyme** (Maquinados del Bajío, 45 personas)",
+     "linea": 38
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/sistema-integrado-iso/propuestas.md",
+     "cita": "Después del estreno con una pyme real (fase 21)",
+     "linea": 15
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/sgi/README.md",
+     "cita": "marca blanca (nombre, lema y colores que ve cada",
+     "linea": 23
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-laboratorio-sgi",
+   "icp": null,
+   "cliente_real": "no aplica: laboratorio de la fábrica, con perfiles sintéticos",
+   "contrato": "lo cubre el del SGI (pendiente)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/laboratorio-sgi/README.md",
+     "cita": "solo los perfiles sintéticos de `datos/perfiles.ts`"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-productos",
+   "icp": null,
+   "cliente_real": "no aplica: es el concepto y la plantilla de producto de la fábrica",
+   "contrato": "no aplica: el manifiesto apunta al contrato de cada producto",
+   "costo_dolor": null,
+   "precio": "los cuatro manifiestos existentes declaran variables de pricing con precio y plan comercial en null (ERP-7)",
+   "competencia": null,
+   "canal": "el modelo declarado es el FDE: el A2A entra a cada cliente, configura y devuelve al núcleo",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "productos/CONCEPTO.md",
+     "cita": "el manifiesto declara las variables del pricing y deja el precio por"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/ventas-whatsapp.json",
+     "cita": "\"precio\": null,",
+     "linea": 70
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/CONCEPTO.md",
+     "cita": "El A2A trabaja como Forward Deployed Engineer: entra a cada cliente, configura, resuelve a medida y devuelve"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-pymes-marketing",
+   "icp": {
+    "cita": "**El dueño de una pyme mexicana sin equipo de marketing**",
+    "ruta": "tools/pymes-marketing/README.md"
+   },
+   "cliente_real": "ninguno: el contrato del producto (Estudio pymes) dice «Primer cliente real: pendiente»; todo es sintético",
+   "contrato": "firmado como hipótesis el 2026-10-14 (#204), compartido con /estudio; se re-firma tras el piloto",
+   "costo_dolor": "sin cifra: se medirá en el piloto (horas del dueño al mes y gasto en anuncios «problema»)",
+   "precio": "no fijado; la investigación recomienda suscripción por negocio en MXN con CFDI, banda supuesta entre Canva Pro y el community manager más barato",
+   "competencia": "nombrada: Canva Pro, Metricool, community manager freelance, agencia, contenido «hecho por ti» de EE. UU., Birdeye y Podium; y las herramientas que asumen QuickBooks, Canva o HubSpot",
+   "canal": "una consultora de estrategia go-to-market (sin nombre) como referidora; licencia del paquete a agencias solo bajo pedido",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/pymes-marketing/README.md",
+     "cita": "**El dueño de una pyme mexicana sin equipo de marketing**",
+     "linea": 38
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "firmado como hipótesis el 2026-10-14, con la AISIA de ventas, contenido, anuncios y visibilidad y la tabla de respaldo",
+     "linea": 35
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/INVESTIGACION-cobro-estudio-pymes.md",
+     "cita": "| Canva Pro | ~175 MXN al mes o ~2,100 MXN al año **(secundaria)** [1] |",
+     "linea": 29
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/estudio-pymes/BUSINESS_LOGIC.md",
+     "cita": "Las herramientas que resuelven esto asumen Estados Unidos,",
+     "linea": 24
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/INVESTIGACION-cobro-estudio-pymes.md",
+     "cita": "**La consultora del piloto encaja hoy como referida.**",
+     "linea": 93
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/INVESTIGACION-cobro-estudio-pymes.md",
+     "cita": "- **Recomendación:** solo bajo pedido.",
+     "linea": 107
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-estudio-pymes",
+   "icp": {
+    "cita": "**Rol:** el **dueño de una pyme mexicana sin equipo de marketing**",
+    "ruta": "src/features/estudio-pymes/BUSINESS_LOGIC.md"
+   },
+   "cliente_real": "ninguno; el piloto con 1 o 2 pymes que trae una consultora GTM no ha empezado",
+   "contrato": "firmado como hipótesis el 2026-10-14; el plan del piloto sigue sin firma",
+   "costo_dolor": "sin cifra hasta medirla en el piloto",
+   "precio": "cobro en línea pendiente; la investigación no fija precio",
+   "competencia": "la misma del paquete (Canva Pro, Metricool, community manager, agencia)",
+   "canal": "consultora de estrategia go-to-market que recluta a las pymes del piloto, sin operar el estudio",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/estudio-pymes/BUSINESS_LOGIC.md",
+     "cita": "**Rol:** el **dueño de una pyme mexicana sin equipo de marketing**",
+     "linea": 69
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/estudio-pymes/BUSINESS_LOGIC.md",
+     "cita": "El piloto se hará con 1 o 2 pymes que trae una consultora de estrategia go-to-market, sin que ella",
+     "linea": 79
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/estudio-pymes/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual: sin cifra hasta medirla en el piloto**",
+     "linea": 27
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/estudio-pymes/BUSINESS_LOGIC.md",
+     "cita": "**Cobro en línea: pendiente.**",
+     "linea": 179
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/pymes-marketing/piloto.md",
+     "cita": "**Firma:** pendiente del laboratorio.",
+     "linea": 205
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-laboratorio-pymes",
+   "icp": {
+    "cita": "Para el laboratorio: cada herramienta de marketing para pymes probada caso por caso",
+    "ruta": "src/features/laboratorio-pymes/README.md"
+   },
+   "cliente_real": "no aplica: es de la fábrica (clase FABRICA); usa la «Panadería La Espiga», que no existe",
+   "contrato": "no aplica (fábrica); cubierto por el contrato de Estudio pymes",
+   "costo_dolor": "no aplica",
+   "precio": "no aplica",
+   "competencia": "no aplica",
+   "canal": "no aplica: decide qué secciones prende /estudio",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/laboratorio-pymes/README.md",
+     "cita": "Para el laboratorio: cada herramienta de marketing para pymes probada caso por caso",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/laboratorio-pymes/README.md",
+     "cita": "(la «Panadería La Espiga» de Puebla no existe)",
+     "linea": 9
+    }
+   ]
+  },
+  {
+   "activo": "TPL-crecimiento-demostrado",
+   "icp": {
+    "cita": "**Rol:** dueño o administrador de una pyme mexicana, B2B o B2C, que factura con CFDI 4.0.",
+    "ruta": "src/features/crecimiento-demostrado/BUSINESS_LOGIC.md"
+   },
+   "cliente_real": "ninguno: dos pymes sintéticas con la verdad plantada; «nada de aquí ha visto un dato real»",
+   "contrato": "firmado como hipótesis el 2026-10-14 (#264), con su AISIA",
+   "costo_dolor": "pendiente, no medido en una pyme real",
+   "precio": null,
+   "competencia": null,
+   "canal": "como el copiloto analítico de PREGUNTA del ERP del laboratorio (ERP-8) y una pasarela A2A apagada sin configuración",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/crecimiento-demostrado/BUSINESS_LOGIC.md",
+     "cita": "**Rol:** dueño o administrador de una pyme mexicana, B2B o B2C, que factura con CFDI 4.0.",
+     "linea": 45
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/crecimiento-demostrado/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una pyme real.",
+     "linea": 21
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/crecimiento-demostrado/BUSINESS_LOGIC.md",
+     "cita": "**Propuesta de valor:** el copiloto analítico de PREGUNTA (ERP-8).",
+     "linea": 25
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/crecimiento-demostrado/BUSINESS_LOGIC.md",
+     "cita": "Exponerla a un partner o a internet es gate humano, con C3 + C4.",
+     "linea": 89
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-crecimiento-demostrado",
+   "icp": {
+    "cita": "**Rol:** dueño o administrador de una pyme mexicana, B2B o B2C, que factura con CFDI 4.0.",
+    "ruta": "src/features/crecimiento-demostrado/BUSINESS_LOGIC.md"
+   },
+   "cliente_real": "ninguno: la pantalla elige entre dos pymes sintéticas y no lee el ERP de producción",
+   "contrato": "firmado como hipótesis el 2026-10-14 (su README aún dice «firma pendiente»)",
+   "costo_dolor": "pendiente, no medido",
+   "precio": null,
+   "competencia": null,
+   "canal": "página del laboratorio sin cuentas; A2A local en /api/crecimiento/a2a",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/crecimiento-demostrado/README.md",
+     "cita": "**No lee datos de una pyme real** ni el ERP de producción.",
+     "linea": 37
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/crecimiento-demostrado/README.md",
+     "cita": "**No pide cuenta.** Es una página del laboratorio, con datos sintéticos.",
+     "linea": 42
+    }
+   ]
+  },
+  {
+   "activo": "TPL-estudio-dashboards",
+   "icp": {
+    "cita": "**Quien dirige una empresa**, cuando necesita una vista que hoy le pide a un analista",
+    "ruta": "tools/estudio-dashboards/README.md"
+   },
+   "cliente_real": "ninguno: Distribuidora Golfo Norte es ficticia; el piloto con usuarios reales está fuera del goal",
+   "contrato": "no existe: en blueprint, fuera del cruce del índice; solo el CDC del agente firmado (2026-10-22)",
+   "costo_dolor": "supuesto, sin medir: la propuesta dice que un cambio de dashboard depende de un analista y tarda días",
+   "precio": null,
+   "competencia": "nombrada como referencia de producto: Hex, Lightdash, ThoughtSpot Spotter u Omni",
+   "canal": "interno: CLI para otros agentes, otros proyectos del repo con capa MetricFlow y componente del Estratega 360",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/estudio-dashboards/README.md",
+     "cita": "**Quien dirige una empresa**, cuando necesita una vista que hoy le pide a un analista",
+     "linea": 24
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/estudio-dashboards.md",
+     "cita": "Distribuidora Golfo Norte es ficticia y así se queda.",
+     "linea": 297
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/estudio-dashboards.md",
+     "cita": "Alertas por un canal externo (C3 + C4). Publicar el paquete. Desplegar. El piloto con",
+     "linea": 311
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/estudio-dashboards-propuesta.md",
+     "cita": "depende de un analista y tarda días",
+     "linea": 9
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/estudio-dashboards.md",
+     "cita": "Hex (Magic y Threads), Lightdash (nativo de dbt y MetricFlow, código abierto) y ThoughtSpot Spotter u Omni.",
+     "linea": 208
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/estratega-360.json",
+     "cita": "la validación del tablero con agente contra el catálogo (validaDashboard)",
+     "linea": 96
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-estudio-dashboards",
+   "icp": null,
+   "cliente_real": "ninguno: el lienzo exige ESTUDIO_LABORATORIO=1 y responde 503 fuera del laboratorio",
+   "contrato": "no existe (blueprint)",
+   "costo_dolor": "el de la herramienta (supuesto)",
+   "precio": null,
+   "competencia": "la de la herramienta",
+   "canal": "solo laboratorio; sin README",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/estudio-dashboards.md",
+     "cita": "Lienzo `/laboratorio-estudio-dashboards`, que exige `ESTUDIO_LABORATORIO=1`.",
+     "linea": 35
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/estudio-dashboards"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-estratega-360",
+   "icp": {
+    "cita": "**El despacho que usa el producto**: un consultor, un despacho o una incubadora que lo opera con su marca.",
+    "ruta": ".claude/specs/017-estratega-360/spec.md"
+   },
+   "cliente_real": "ninguno: tres casos ficticios (Grupo Ceiba 360, una red dental sintética y un taller de cocinas)",
+   "contrato": "pendiente (/new-app con el laboratorio antes de cualquier cliente); la spec 017 sí está aprobada",
+   "costo_dolor": null,
+   "precio": "sin precio: tres tiers con nombre (Diagnóstico 360, Mesa de socios, Holding) y precio null; se fija con las primeras cinco entrevistas (ERP-7)",
+   "competencia": null,
+   "canal": "marca blanca: un despacho, consultor o incubadora opera la mesa con su marca (N2)",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/017-estratega-360/spec.md",
+     "cita": "**El despacho que usa el producto**: un consultor, un despacho o una incubadora que lo opera con su marca.",
+     "linea": 65
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/017-estratega-360/spec.md",
+     "cita": "El prototipo que la sustenta corre tres casos FICTICIOS",
+     "linea": 11
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "pendiente: contrato de «Estratega 360»"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/017-estratega-360/spec.md",
+     "cita": "Precio del producto: se fija con las primeras cinco entrevistas (ERP-7).",
+     "linea": 333
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/estratega-360.md",
+     "cita": "Un despacho, un consultor o una incubadora lo usan con su marca;",
+     "linea": 16
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-estratega-360",
+   "icp": {
+    "cita": "**el mejor estratega de sociedades de marca blanca para empresas pequeñas en México**",
+    "ruta": "docs/goals/estratega-360.md"
+   },
+   "cliente_real": "ninguno: el lienzo corre sobre tres casos ficticios",
+   "contrato": "pendiente, el mismo de la herramienta",
+   "costo_dolor": null,
+   "precio": "el de la herramienta: null",
+   "competencia": null,
+   "canal": "solo el lienzo del laboratorio (canal «mesa», interno)",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/estratega-360.md",
+     "cita": "**el mejor estratega de sociedades de marca blanca para empresas pequeñas en México**",
+     "linea": 13
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/estratega-360.json",
+     "cita": "/laboratorio-estratega-360: entrevista, tres relojes, propuestas, estructura, tablero y cumplimiento",
+     "linea": 108
+    }
+   ]
+  },
+  {
+   "activo": "TPL-oraculo-empresarial",
+   "icp": {
+    "cita": "**Quien dirige o administra la empresa**",
+    "ruta": "tools/oraculo-empresarial/README.md"
+   },
+   "cliente_real": "solo el laboratorio: lo usa con sus propios datos y con correos DUMP reales de sus clientes de Soporte SAP (AISIA v4); ninguna empresa externa con sus datos",
+   "contrato": "no existe: herramienta en blueprint, con su AISIA firmada solo para los datos del laboratorio",
+   "costo_dolor": null,
+   "precio": "sin precio: un plan futuro propone niveles (Pyme, Corporativo, Despacho/Consultora en marca blanca) sin cifras y sin construir",
+   "competencia": null,
+   "canal": "zip autocontenido que el laboratorio entrega a la empresa (gate humano); a futuro, plan para despachos en marca blanca",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/oraculo-empresarial/README.md",
+     "cita": "**Quien dirige o administra la empresa**",
+     "linea": 90
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/gobernanza/AISIA-oraculo-empresarial.md",
+     "cita": "- **Quién lo usa**: el laboratorio, por terminal",
+     "linea": 62
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/oraculo-empresarial/README.md",
+     "cita": "la v4 cubre solo los datos del laboratorio",
+     "linea": 265
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/oraculo-empresarial/PLAN-FUTURO-SAAS-Y-ENCRIPTACION.md",
+     "cita": "**Plan Despacho / Consultora (Marca Blanca)**",
+     "linea": 137
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/oraculo-empresarial/README.md",
+     "cita": "Entregarlo es gate humano: el script no publica ni sube nada.",
+     "linea": 264
+    }
+   ]
+  },
+  {
+   "activo": "TPL-asesor-ventas",
+   "icp": {
+    "cita": "**Rol:** vendedor o asesor comercial B2B en campo (persona del producto)",
+    "ruta": "src/features/dictado/BUSINESS_LOGIC.md"
+   },
+   "cliente_real": "solo el piloto interno: quien decide el producto, dictando desde el laboratorio",
+   "contrato": "firmado como hipótesis del piloto el 2026-09-20 (Asesor de ventas por voz); se re-firma tras /new-app antes de la Etapa 2",
+   "costo_dolor": "supuesto: media hora por reunión escribiendo el acta, a medir en el piloto",
+   "precio": null,
+   "competencia": "genérica, sin nombres: herramientas de «inteligencia de reuniones» que mandan el audio a la nube",
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dictado/BUSINESS_LOGIC.md",
+     "cita": "**Rol:** vendedor o asesor comercial B2B en campo (persona del producto)",
+     "linea": 51
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "firmado el 2026-09-20 como hipótesis del piloto",
+     "linea": 30
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dictado/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** [supuesto, a medir en el piloto] media hora por reunión escribiendo el acta,",
+     "linea": 29
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dictado/BUSINESS_LOGIC.md",
+     "cita": "herramienta de «inteligencia de reuniones», el audio del prospecto viaja a la nube de un",
+     "linea": 27
+    }
+   ]
+  },
+  {
+   "activo": "TPL-ventas-whatsapp",
+   "icp": {
+    "cita": "**Vertical recomendada para empezar en Veracruz:** restaurantes o tiendas locales",
+    "ruta": "docs/INVESTIGACION-ventas-ia-whatsapp.md"
+   },
+   "cliente_real": "ninguno: dos pymes ficticias de Veracruz (un restaurante y una tienda); la pyme piloto real (P-08) sigue abierta",
+   "contrato": "pendiente (/new-app al salir de blueprint; C3 y C4 en borrador)",
+   "costo_dolor": "pendiente: «ventas perdidas por no contestar» es una de las cinco decisiones que faltan",
+   "precio": "null en el manifiesto; modelo propuesto (suscripción por pyme con conversaciones incluidas) a validar con las pymes piloto",
+   "competencia": "nombrada: Kapso y Twilio (como BSP y transporte), con su modelo de precios publicado",
+   "canal": "BSP propio (Tech Provider por Embedded Signup), venta o renta de números (N-01), guías de migración desde competidores y A2A para agencias",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/INVESTIGACION-ventas-ia-whatsapp.md",
+     "cita": "**Vertical recomendada para empezar en Veracruz:** restaurantes o tiendas locales",
+     "linea": 600
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/ventas-whatsapp.json",
+     "cita": "la pyme (N2): el plan mensual y, si no trae número, la venta o la renta de uno",
+     "linea": 16
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/ventas-ia-waba.md",
+     "cita": "con dos pymes ficticias de Veracruz (un restaurante y una tienda)",
+     "linea": 67
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/ventas-whatsapp.md",
+     "cita": "solo faltan 5 decisiones del laboratorio: costo actual (ventas perdidas por no contestar)",
+     "linea": 42
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/ventas-whatsapp.json",
+     "cita": "los precios del roadmap son ficticios y se fijan midiendo en el piloto",
+     "linea": 73
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/INVESTIGACION-ventas-ia-whatsapp.md",
+     "cita": "Kapso es transporte; tú vendes ventas medibles.",
+     "linea": 517
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/INVESTIGACION-ventas-ia-whatsapp.md",
+     "cita": "Guías de migración desde competidores como canal de venta.",
+     "linea": 515
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/ventas-whatsapp.json",
+     "cita": "para agentes de terceros (una agencia); hoy local",
+     "linea": 50
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-ventas-whatsapp",
+   "icp": {
+    "cita": "Para el dueño de una pyme: la bandeja de lo que el agente de WhatsApp le pasó",
+    "ruta": "src/features/ventas-whatsapp/README.md"
+   },
+   "cliente_real": "ninguno: el panel y el laboratorio corren contra el simulador de Meta",
+   "contrato": "pendiente, el mismo de la herramienta",
+   "costo_dolor": "pendiente",
+   "precio": "null",
+   "competencia": "la de la herramienta",
+   "canal": "panel del dueño (/ventas-whatsapp) y plataforma solo en el laboratorio",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/ventas-whatsapp/README.md",
+     "cita": "Para el dueño de una pyme: la bandeja de lo que el agente de WhatsApp le pasó",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/ventas-whatsapp/README.md",
+     "cita": "Para el laboratorio: la prueba de todo el circuito contra el simulador de Meta.",
+     "linea": 4
+    }
+   ]
+  },
+  {
+   "activo": "TPL-landing-nicho",
+   "icp": {
+    "cita": "**Rol:** el equipo de **Turno 25**, la casa, que lanza y ajusta las landings de sus propios nichos (por ejemplo, despachos",
+    "nota": "hoy, uso propio de Turno 25; agencias y pymes de marca blanca, como [supuesto]"
+   },
+   "cliente_real": "No: el primer cliente es la casa (Turno 25) y tres marcas ficticias; nada publicado. El único cliente real nombrado es GAL México, de hermes-os-a2a, usado solo como forma de marca («lee la forma, no copies su contenido»).",
+   "contrato": "firmado como hipótesis (2026-11-09), con C3, AISIA del formulario y de la publicación firmadas el 2026-11-10; aviso de privacidad solo como borrador",
+   "costo_dolor": "pendiente, no medido; sí medido el costo de producción: ≈ US$0.0088 por página en la matriz final",
+   "precio": "no cobra: uso propio [supuesto: hasta vender la marca blanca]",
+   "competencia": "nombra ClickFunnels (observado) y, en la spec 016, qubika.com y el editor abierto de Elementor",
+   "canal": "marca blanca para agencia, socio o pyme; entrada por A2A (vendedor de WhatsApp o agencia) y por el panel; las páginas de Turno 25 llevan a «Agenda un diagnóstico» en tres nichos",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "**Rol:** el equipo de **Turno 25**, la casa, que lanza y ajusta las landings de sus propios nichos (por ejemplo, despachos",
+     "linea": 46
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "**Después [supuesto]:** agencias o pymes de marca blanca, cada una como un negocio con sus miembros.",
+     "linea": 53
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "uso propio de Turno 25, sin cliente real y nada publicado en internet",
+     "linea": 38
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho.md",
+     "cita": "**GAL México, cliente real**: lee la forma, no copies su contenido.",
+     "linea": 235
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "**Hipótesis del 2026-11-09, firmada como hipótesis el mismo día, sin cliente real y con nada publicado.**",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido.** Turno 25 no tiene todavía landings propias publicadas con las que comparar.",
+     "linea": 22
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-parada.md",
+     "cita": "US$0.2732 por 31 páginas, unos US$0.0088 por página",
+     "linea": 47
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "- **Cobro en línea:** no cobra. Es uso propio **[supuesto: hasta vender la marca blanca]**.",
+     "linea": 258
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "- **Con un editor tipo ClickFunnels** (observado el 2026-11-08), guardar publica al instante",
+     "linea": 17
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/016-plano-landings-agent-first/spec.md",
+     "cita": "Antes se analizaron qubika.com y el editor abierto de Elementor",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/landing-nicho/README.md",
+     "cita": "una agencia, un socio o una pyme las pide y recibe páginas con su marca",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/landing-nicho/README.md",
+     "cita": "- **El vendedor de una pyme pide una landing por A2A**: manda el objetivo, y el inquilino sale de su token.",
+     "linea": 126
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/landing-nicho/README.md",
+     "cita": "- **Una agencia da de alta un cliente**: declara su marca, sus claims y su funnel en un archivo de `corpus/`, sin código.",
+     "linea": 127
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho.md",
+     "cita": "- **Funnel:** perfil `consultivo-b2b`, con la acción «Agenda un diagnóstico».",
+     "linea": 147
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-aviso-privacidad.md",
+     "cita": "**BORRADOR, NO VIGENTE: lo revisa un abogado.**",
+     "linea": 3
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-landing-pages",
+   "icp": {
+    "cita": "**Rol:** el equipo de **Turno 25**, la casa, que lanza y ajusta las landings de sus propios nichos (por ejemplo, despachos",
+    "nota": "mismo contrato que landing-nicho; quien edita «no es técnica»"
+   },
+   "cliente_real": "No: Turno 25 como primer cliente; en Plano, «Cliente (el primero, Turno 25)»",
+   "contrato": "firmado como hipótesis (2026-11-09), el mismo que landing-nicho; las migraciones lp_* no están aplicadas a la base real",
+   "costo_dolor": "pendiente, no medido; el KPI de 10 minutos tampoco está medido",
+   "precio": "no cobra (uso propio)",
+   "competencia": "ClickFunnels, qubika.com, Elementor",
+   "canal": "el panel /landing-pages del laboratorio; otro agente por A2A; dominio del panel pendiente",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "**Rol:** el equipo de **Turno 25**, la casa, que lanza y ajusta las landings de sus propios nichos (por ejemplo, despachos",
+     "linea": 46
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/016-plano-landings-agent-first/spec.md",
+     "cita": "- **Cliente** (el primero, Turno 25): una o varias personas de la empresa cliente, con su propia cuenta.",
+     "linea": 47
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "**Hipótesis del 2026-11-09, firmada como hipótesis el mismo día, sin cliente real y con nada publicado.**",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/editor-de-landings.md",
+     "cita": "autorizar que las migraciones `lp_*` se apliquen a la base real",
+     "linea": 85
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido.** Turno 25 no tiene todavía landings propias publicadas con las que comparar.",
+     "linea": 22
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "todavía:** la fase 10 cerró la validación automática el 2026-11-10 y deja esta medición al laboratorio, con una persona.",
+     "linea": 186
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "- **Cobro en línea:** no cobra. Es uso propio **[supuesto: hasta vender la marca blanca]**.",
+     "linea": 258
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "- **Con un editor tipo ClickFunnels** (observado el 2026-11-08), guardar publica al instante",
+     "linea": 17
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/016-plano-landings-agent-first/spec.md",
+     "cita": "Antes se analizaron qubika.com y el editor abierto de Elementor",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "1. En el panel, la persona pide una landing: negocio, nichos, etapa del funnel y diseño. Otro agente puede pedirla por A2A.",
+     "linea": 31
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "- **Dominio del panel:** **pendiente**.",
+     "linea": 239
+    }
+   ]
+  },
+  {
+   "activo": "TPL-trio",
+   "icp": null,
+   "cliente_real": "No: «construido en laboratorio, sin usuarios reales»",
+   "contrato": "no existe: es pieza genérica y no entra en el contrato de landings; C3, C4 y CDC sin firmar",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "internamente, el trío de hermes-os-a2a («Hoy hay dos»)",
+   "canal": "A2A en tres procesos, solo en 127.0.0.1; exponerlo es gate humano con C3 y C4",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/trio/README.md",
+     "cita": "**Estado: construido en laboratorio, sin usuarios reales (corrida 1 del goal `landing-nicho`, 2026-11-05).**",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "es una pieza genérica: hoy su único departamento es este, y no entra en este contrato.",
+     "linea": 7
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/trio/README.md",
+     "cita": "C3, C4 y CDC siguen sin firmar: sus borradores son de la corrida 2.",
+     "linea": 54
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-parada.md",
+     "cita": "- Decidir si Hermes adopta este trío. Hoy hay dos.",
+     "linea": 149
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/trio/README.md",
+     "cita": "A2A escucha solo en `127.0.0.1`: exponerlo es gate humano, con C3 y",
+     "linea": 47
+    }
+   ]
+  },
+  {
+   "activo": "TPL-plano-video",
+   "icp": {
+    "cita": "- **Una persona pide el video de su landing**: sale en 9:16 (historias y reels) y en 16:9 (YouTube, pantallas), con la",
+    "nota": "la persona del negocio dueño de la landing"
+   },
+   "cliente_real": "No: solo Turno 25 y negocios sintéticos",
+   "contrato": "cubierto por el contrato de landings (hipótesis); C3 del render y AISIA de servicios externos firmados",
+   "costo_dolor": "no hay costo del dolor; costo de producción medido: ≈ 20 s de CPU por video de 8 s; topes de servicios externos 5, 5 y 10 USD al mes",
+   "precio": null,
+   "competencia": null,
+   "canal": "sale de la landing en 9:16 y 16:9; lo sube una persona (Plano no lo publica)",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plano-video/README.md",
+     "cita": "- **Una persona pide el video de su landing**: sale en 9:16 (historias y reels) y en 16:9 (YouTube, pantallas), con la",
+     "linea": 64
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/016-plano-landings-agent-first/spec.md",
+     "cita": "- **Cliente** (el primero, Turno 25): una o varias personas de la empresa cliente, con su propia cuenta.",
+     "linea": 47
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plano-video/README.md",
+     "cita": "- **CPU, GPU y memoria**: unos 20 s de CPU por un video de 8 s en 1080×1920, un render a la vez",
+     "linea": 76
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plano-video/README.md",
+     "cita": "y el tope del mes (`externos.json`: 5, 5 y 10 USD);",
+     "linea": 44
+    },
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/BITACORA-CDC.md",
+     "cita": "**La voz Piper**: su ficha dice apache-2.0; se confirma su uso comercial antes de un cliente real"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-plano-mcp",
+   "icp": {
+    "cita": "- **El laboratorio deja a un agente (Hermes, Claude Code) trabajar un negocio**: le da una credencial de ese negocio, el",
+    "nota": "el usuario es un agente que trabaja un negocio, con credencial que da el laboratorio"
+   },
+   "cliente_real": "No: la evidencia usa negocios sintéticos (Nogal y Sal, Faro Textil) y Turno 25",
+   "contrato": "cubierto por el contrato de landings; C3 de la entrada de agentes y CDC de la superficie MCP firmados el 2026-11-14",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": "agentes (Hermes, Claude Code) por MCP stdio o CLI; solo a agentes sin terminal ni ejecución de código",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plano-mcp/README.md",
+     "cita": "- **El laboratorio deja a un agente (Hermes, Claude Code) trabajar un negocio**: le da una credencial de ese negocio, el",
+     "linea": 22
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plano-mcp/README.md",
+     "cita": "La da **solo el laboratorio**, en «Personas y permisos» de cada negocio, sección «Agentes» (decisión del 2026-11-14).",
+     "linea": 59
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plano-mcp/README.md",
+     "cita": "Conéctalo solo a un agente **sin terminal ni ejecución de código en la misma sesión**",
+     "linea": 82
+    },
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/BITACORA-CDC.md",
+     "cita": "Lo que firmó el C3 de la entrada de agentes para antes de un cliente real: que las credenciales venzan a los 90"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-sala-a2a",
+   "icp": {
+    "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2).",
+    "nota": "vía Soporte SAP, el producto dueño de la sala; la usan también la plataforma y Plano como patrón"
+   },
+   "cliente_real": "No: «sin consultora real todavía»",
+   "contrato": "el de Soporte SAP: C3 v4 y AISIA v3 firmados, opera solo en laboratorio; la migración de la sala es propuesta no aplicada",
+   "costo_dolor": "pendiente, no medido (en el contrato de Soporte SAP)",
+   "precio": "pendiente: sin plan comercial no hay precios",
+   "competencia": null,
+   "canal": "canales por tenant (uno por consultora); publicarla a un tercero es gate humano",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2).",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/sala-a2a/README.md",
+     "cita": "- **Canales por tenant** (en Soporte SAP, uno por consultora) con el laboratorio, los consultores y el",
+     "linea": 8
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "construida y probada en laboratorio, sin consultora real todavía.",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "**C3 v4 y AISIA v3 firmados** por lisagomez el 2026-10-10; opera solo en laboratorio (AISIA §5)",
+     "linea": 36
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/sala-a2a/README.md",
+     "cita": "(`migraciones/propuesta-sala-a2a.sql`, propuesta no",
+     "linea": 45
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una consultora real.",
+     "linea": 19
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Cómo se cobra:** **pendiente** (D5, ERP-7: sin plan comercial no hay precios).",
+     "linea": 57
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/sala-a2a/README.md",
+     "cita": "- No expone más que `{card, rpc, health}`; publicarla a un tercero es gate humano (C3 + C4).",
+     "linea": 27
+    }
+   ]
+  },
+  {
+   "activo": "TPL-plataforma",
+   "icp": {
+    "cita": "Es para el laboratorio de Turno 25, que construye y firma los releases; para el admin de cada cliente, que los aprueba;",
+    "nota": "segmentos por modo: pool para pymes, silo para empresas, en su red para datos sensibles"
+   },
+   "cliente_real": "No: tenants sintéticos derivados de Golfo Norte (ficticia)",
+   "contrato": "no existe: es INFRA; los productos que lleva (Oráculo, Estudio) no tienen fila en el índice",
+   "costo_dolor": "no hay costo del dolor; costo de infraestructura medido solo en laboratorio (~500 MB de RSS por runtime)",
+   "precio": "sin precio: el plan no se publica sin costo medido por tenant",
+   "competencia": null,
+   "canal": "en la red del cliente, pool o silo; agente partner por A2A (fase 13, bloqueada); IdP real pendiente",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plataforma/README.md",
+     "cita": "Es para el laboratorio de Turno 25, que construye y firma los releases; para el admin de cada cliente, que los aprueba;",
+     "linea": 8
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/plataforma-t25-propuesta.md",
+     "cita": "- **Pool**: app compartida + Postgres con RLS por `org_id`. Pymes, datos sintéticos o poco sensibles.",
+     "linea": 39
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/plataforma-t25-propuesta.md",
+     "cita": "- **Silo**: base, workers y modelo semántico dedicados. Empresas.",
+     "linea": 40
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/019-plataforma-t25/spec.md",
+     "cita": "derivados de Golfo Norte (ficticia): ningún dato describe a una persona o negocio real.",
+     "linea": 11
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-020-plataforma-t25.md",
+     "cita": "Ninguno aplica hoy. `TPL-plataforma` es de clase `INFRA` y está en `blueprint`",
+     "linea": 107
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-020-plataforma-t25.md",
+     "cita": "son de clase `PRODUCTO` en `blueprint` y no tienen fila en el §1 del índice.",
+     "linea": 109
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plataforma/README.md",
+     "cita": "Un runtime de tenant (proceso + 2 MetricFlow) ocupa ~500 MB de RSS",
+     "linea": 67
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/plataforma-t25-propuesta.md",
+     "cita": "- **Margen por plan** = precio − costo medido por tenant. Sin costo medido, el plan no se publica.",
+     "linea": 279
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plataforma/README.md",
+     "cita": "- Que un **agente partner** pida por A2A aplicar el arreglo de un error, con una persona aprobando (F3).",
+     "linea": 48
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/019-plataforma-t25/spec.md",
+     "cita": "[NECESITA ACLARACIÓN] ¿Qué producto sale primero a un cliente real, y en qué modo por defecto (SaaS o en su red)?",
+     "linea": 255
+    }
+   ]
+  },
+  {
+   "activo": "TPL-reel",
+   "icp": {
+    "cita": "**Rol:** el **dueño de una pyme mexicana** que graba en su negocio",
+    "nota": "p. ej. la panadería o la tienda de colchones"
+   },
+   "cliente_real": "No: «Primer cliente real: pendiente»; el estreno es el propio laboratorio con 2 o 3 clips",
+   "contrato": "firmado como hipótesis (2026-10-13 y 2026-11-21); se vuelve a firmar tras el estreno con clips reales",
+   "costo_dolor": "pendiente, no medido («horas» es estimación del PRP-007)",
+   "precio": "cobro en línea pendiente",
+   "competencia": null,
+   "canal": "no declarado: el dueño descarga y publica él; no hay canal de venta hacia dueños",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Rol:** el **dueño de una pyme mexicana** que graba en su negocio",
+     "linea": 48
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Primer cliente real: pendiente.**",
+     "linea": 55
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "1. [ ] **Estreno con clips reales** (fase 17): el laboratorio graba 2 o 3 clips suyos y consiente;",
+     "linea": 173
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Firma:** lisagomez (responsable del proyecto) · Fecha: 2026-11-21 · Como hipótesis, sin clips reales",
+     "linea": 189
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido.** «Horas» por reel es la estimación del PRP-007, no una",
+     "linea": 22
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Cobro en línea: pendiente.**",
+     "linea": 155
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "5. Lo descarga y lo publica él, a mano.",
+     "linea": 44
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-reel",
+   "icp": {
+    "cita": "**Rol:** el **dueño de una pyme mexicana** que graba en su negocio",
+    "nota": "aprueba desde el teléfono"
+   },
+   "cliente_real": "No: primer cliente real pendiente",
+   "contrato": "el mismo contrato del reel, firmado como hipótesis",
+   "costo_dolor": "pendiente, no medido; KPI principal pendiente",
+   "precio": "cobro en línea pendiente",
+   "competencia": null,
+   "canal": "no declarado; además, el render en producción está bloqueado (fase 16)",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Rol:** el **dueño de una pyme mexicana** que graba en su negocio",
+     "linea": 48
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Primer cliente real: pendiente.**",
+     "linea": 55
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Firma:** lisagomez (responsable del proyecto) · Fecha: 2026-11-21 · Como hipótesis, sin clips reales",
+     "linea": 189
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Métrica principal: pendiente.** Sale del estreno con clips reales (fase 17) y la fija el",
+     "linea": 114
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Cobro en línea: pendiente.**",
+     "linea": 155
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Solo local:** el render en producción está bloqueado hasta la fase 16 (Chromium y ffmpeg en la",
+     "linea": 153
+    }
+   ]
+  },
+  {
+   "activo": "TPL-documental",
+   "icp": {
+    "cita": "(Hermes, otro agente de la fábrica, un cliente del SDK) le **encarga un video por A2A**",
+    "nota": "quien encarga es un agente; el público final es el de un canal de YouTube propio por confirmar"
+   },
+   "cliente_real": "No: no existe todavía un documental entregable",
+   "contrato": "no existe contrato de producto (no está en el índice); C3 y AISIA firmados el 2026-11-20 solo para localhost",
+   "costo_dolor": "no hay costo del dolor; costo de producción medido: 1,05 a 2,11 USD por corrida, con tope de 5 USD por video",
+   "precio": "no declarado; la monetización del referente «no aplica» al estudio",
+   "competencia": "MagnatesMedia como barra de calidad del género, no como competidor",
+   "canal": "A2A local para el encargo; YouTube con subida manual por una persona; línea editorial del laboratorio",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/documental-a2a.md",
+     "cita": "Que exista en este repo un **estudio de documentales de negocios** al que cualquier agente con credencial",
+     "linea": 10
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/documental-a2a.md",
+     "cita": "(Hermes, otro agente de la fábrica, un cliente del SDK) le **encarga un video por A2A**",
+     "linea": 11
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/documental/README.md",
+     "cita": "El primer documental entregable no existe todavía: el saldo de la llave se agotó antes.",
+     "linea": 90
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/documental-a2a-propuestas/C3.md",
+     "cita": "> **Alcance**: solo `localhost`, una máquina de laboratorio, credenciales emitidas a mano. Firmar esto **no** abre la",
+     "linea": 6
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/documental-a2a.md",
+     "cita": "En la corrida completa `33e576f3` (2,11 USD) el crítico se lleva el 72 %",
+     "linea": 440
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/documental/README.md",
+     "cita": "Tope de 5 USD por video, fail-closed, con aviso al 80 %.",
+     "linea": 67
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/documental-a2a.md",
+     "cita": "intermedio de ~1 min con patrocinio (VPN) y curso propio; pantalla final hacia el siguiente episodio. **No aplica** al estudio",
+     "linea": 65
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/documental-a2a.md",
+     "cita": "La barra de calidad es la del género que representa la referencia",
+     "linea": 15
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/documental/README.md",
+     "cita": "- **No publica** en YouTube ni en ningún lado: aprobar no sale a la red; subir lo hace la persona.",
+     "linea": 38
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/documental/README.md",
+     "cita": "identidad del canal (por confirmar): `marca/biblia.md`.",
+     "linea": 5
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/documental-a2a.md",
+     "cita": "- Elegir el tema editorial del canal: el goal elige uno para la prueba; la línea editorial es del laboratorio.",
+     "linea": 291
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-documental",
+   "icp": {
+    "cita": "- **Hermes encarga un video**: con su credencial de agente manda el tema y consulta la tarea hasta que queda en",
+    "nota": "la superficie A2A; el usuario es Hermes u otro agente"
+   },
+   "cliente_real": "No: solo encargos del laboratorio",
+   "contrato": "no existe; C3 firmado solo para localhost",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": "A2A solo en localhost; abrirlo a un socio o a internet es gate humano con C3 + C4",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/documental/README.md",
+     "cita": "- **Hermes encarga un video**: con su credencial de agente manda el tema y consulta la tarea hasta que queda en",
+     "linea": 23
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/documental/README.md",
+     "cita": "aprueba el paquete. Solo atiende en `localhost`.",
+     "linea": 4
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/documental-a2a-propuestas/C3.md",
+     "cita": "> **Alcance**: solo `localhost`, una máquina de laboratorio, credenciales emitidas a mano. Firmar esto **no** abre la",
+     "linea": 6
+    }
+   ]
+  },
+  {
+   "activo": "TPL-clinica-dental",
+   "icp": {
+    "cita": "Un portal del paciente que una clínica dental mexicana pondría frente a sus pacientes sin pena.",
+    "ruta": "docs/goals/clinica-dental.md"
+   },
+   "cliente_real": "no: dos clínicas sintéticas (Maguey y Colibrí) y ocho pacientes sintéticos",
+   "contrato": "pendiente: falta el /new-app (clínica real, precio y canal). La AISIA, el C3 y el aviso están firmados solo para laboratorio, aunque el índice todavía dice «sin firmar» (G3-03)",
+   "costo_dolor": "supuesto: el unit economics lleva sus supuestos declarados y solo el costo del LLM está medido",
+   "precio": null,
+   "competencia": "Doctoralia y Zocdoc",
+   "canal": "pendiente: el contrato tiene que decidirlo. El «GTM» del goal se leyó como Google Tag Manager, y el CAC por canal es de los pacientes de la clínica, no de cómo se le vende el producto a las clínicas",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental.md",
+     "cita": "Un portal del paciente que una clínica dental mexicana pondría frente a sus pacientes sin pena.",
+     "linea": 92
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/clinica-dental/README.md",
+     "cita": "Hoy, solo laboratorio, con dos clínicas y pacientes sintéticos.",
+     "linea": 3
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "falta: `/new-app` con el laboratorio (clínica real, precio, canal) antes de cualquier paciente real"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-reporte.md",
+     "cita": "y solo el costo del LLM es medido",
+     "linea": 175
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental.md",
+     "cita": "está a la altura de Doctoralia",
+     "linea": 93
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental.md",
+     "cita": "o Zocdoc en reservar, pero con dos cosas que ellos no tienen: un asistente que te guía hablando y una",
+     "linea": 94
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-reporte.md",
+     "cita": "El *go-to-market* queda cubierto por el CAC por canal del unit economics",
+     "linea": 11
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-clinica-dental",
+   "icp": {
+    "cita": "Un portal del paciente que una clínica dental mexicana pondría frente a sus pacientes sin pena.",
+    "ruta": "docs/goals/clinica-dental.md"
+   },
+   "cliente_real": "no: dos clínicas sintéticas (Maguey y Colibrí) y ocho pacientes sintéticos",
+   "contrato": "pendiente: falta el /new-app (clínica real, precio y canal). La AISIA, el C3 y el aviso están firmados solo para laboratorio, aunque el índice todavía dice «sin firmar» (G3-03)",
+   "costo_dolor": "supuesto: el unit economics lleva sus supuestos declarados y solo el costo del LLM está medido",
+   "precio": null,
+   "competencia": "Doctoralia y Zocdoc",
+   "canal": "pendiente: el contrato tiene que decidirlo. El «GTM» del goal se leyó como Google Tag Manager, y el CAC por canal es de los pacientes de la clínica, no de cómo se le vende el producto a las clínicas",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental.md",
+     "cita": "Un portal del paciente que una clínica dental mexicana pondría frente a sus pacientes sin pena.",
+     "linea": 92
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/clinica-dental/README.md",
+     "cita": "Hoy, solo laboratorio, con dos clínicas y pacientes sintéticos.",
+     "linea": 3
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "falta: `/new-app` con el laboratorio (clínica real, precio, canal) antes de cualquier paciente real"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-reporte.md",
+     "cita": "y solo el costo del LLM es medido",
+     "linea": 175
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental.md",
+     "cita": "está a la altura de Doctoralia",
+     "linea": 93
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental.md",
+     "cita": "o Zocdoc en reservar, pero con dos cosas que ellos no tienen: un asistente que te guía hablando y una",
+     "linea": 94
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-reporte.md",
+     "cita": "El *go-to-market* queda cubierto por el CAC por canal del unit economics",
+     "linea": 11
+    }
+   ]
+  },
+  {
+   "activo": "TPL-agora",
+   "icp": {
+    "cita": "el mejor espacio de trabajo posible para que una empresa mexicana planee y ejecute con",
+    "ruta": "docs/goals/agora-a2a.md"
+   },
+   "cliente_real": "no: una organización ficticia (Distribuidora Golfo Norte) con socios ficticios, y la Puerta A2A probada contra un socio simulado",
+   "contrato": "no existe: no tiene fila en el índice ni manifiesto en productos/. El C3, la AISIA, el CDC y 7 riesgos están firmados solo para laboratorio (2026-10-29)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "monday.com, Linear y Ramp; como referencias también nombra Asana, Brex, Spendesk, NetSuite y Odoo",
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a.md",
+     "cita": "el mejor espacio de trabajo posible para que una empresa mexicana planee y ejecute con",
+     "linea": 29
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a.md",
+     "cita": "La realidad que debe existir, contada por quien la usa (la empresa ficticia del prototipo, Distribuidora Golfo Norte):",
+     "linea": 34
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a-propuestas/C4-AISIA.md",
+     "cita": "**aprobación humana ☑** · **Aprobado por**: **lisagomez** (el laboratorio), 2026-10-29",
+     "linea": 14
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a-propuestas/C4-AISIA.md",
+     "cita": "No se ofrece a una organización ni a un socio reales hasta: este",
+     "linea": 159
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a.md",
+     "cita": "piensa en monday.com, Linear y Ramp juntos",
+     "linea": 66
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a.md",
+     "cita": "**Control de gasto**: Ramp, Brex, Spendesk (presupuestos, políticas, aprobación por monto); control presupuestal por",
+     "linea": 497
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-agora",
+   "icp": null,
+   "cliente_real": "no: lo mismo que TPL-agora (organización y socios ficticios)",
+   "contrato": "no existe (lo mismo que TPL-agora); la feature no tiene README propio",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "las mismas de TPL-agora (monday.com, Linear y Ramp)",
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/agora"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a-propuestas/C4-AISIA.md",
+     "cita": "Lo que existe opera **solo en laboratorio**: una organización ficticia (Distribuidora Golfo Norte), socios ficticios,",
+     "linea": 8
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-agora-buzon",
+   "icp": null,
+   "cliente_real": "no: lo mismo que TPL-agora (organización y socios ficticios)",
+   "contrato": "no existe (lo mismo que TPL-agora); la feature no tiene README propio",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "las mismas de TPL-agora (monday.com, Linear y Ramp)",
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/agora-buzon"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a-propuestas/C4-AISIA.md",
+     "cita": "Lo que existe opera **solo en laboratorio**: una organización ficticia (Distribuidora Golfo Norte), socios ficticios,",
+     "linea": 8
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-agora-tablero",
+   "icp": null,
+   "cliente_real": "no: lo mismo que TPL-agora (organización y socios ficticios)",
+   "contrato": "no existe (lo mismo que TPL-agora); la feature no tiene README propio",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "las mismas de TPL-agora (monday.com, Linear y Ramp)",
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/agora-tablero"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a-propuestas/C4-AISIA.md",
+     "cita": "Lo que existe opera **solo en laboratorio**: una organización ficticia (Distribuidora Golfo Norte), socios ficticios,",
+     "linea": 8
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-agora-costos",
+   "icp": null,
+   "cliente_real": "no: lo mismo que TPL-agora (organización y socios ficticios)",
+   "contrato": "no existe (lo mismo que TPL-agora); la feature no tiene README propio",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "las mismas de TPL-agora (monday.com, Linear y Ramp)",
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/agora-costos"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a-propuestas/C4-AISIA.md",
+     "cita": "Lo que existe opera **solo en laboratorio**: una organización ficticia (Distribuidora Golfo Norte), socios ficticios,",
+     "linea": 8
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-agora-contabilidad",
+   "icp": null,
+   "cliente_real": "no: lo mismo que TPL-agora (organización y socios ficticios)",
+   "contrato": "no existe (lo mismo que TPL-agora); la feature no tiene README propio",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "las mismas de TPL-agora (monday.com, Linear y Ramp)",
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/agora-contabilidad"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a-propuestas/C4-AISIA.md",
+     "cita": "Lo que existe opera **solo en laboratorio**: una organización ficticia (Distribuidora Golfo Norte), socios ficticios,",
+     "linea": 8
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-agora-agentes",
+   "icp": null,
+   "cliente_real": "no: lo mismo que TPL-agora (organización y socios ficticios)",
+   "contrato": "no existe (lo mismo que TPL-agora); la feature no tiene README propio",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "las mismas de TPL-agora (monday.com, Linear y Ramp)",
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/agora-agentes"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a-propuestas/C4-AISIA.md",
+     "cita": "Lo que existe opera **solo en laboratorio**: una organización ficticia (Distribuidora Golfo Norte), socios ficticios,",
+     "linea": 8
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-agora-metricas",
+   "icp": null,
+   "cliente_real": "no: lo mismo que TPL-agora (organización y socios ficticios)",
+   "contrato": "no existe (lo mismo que TPL-agora); la feature no tiene README propio",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "las mismas de TPL-agora (monday.com, Linear y Ramp)",
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/agora-metricas"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a-propuestas/C4-AISIA.md",
+     "cita": "Lo que existe opera **solo en laboratorio**: una organización ficticia (Distribuidora Golfo Norte), socios ficticios,",
+     "linea": 8
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-recepcion",
+   "icp": {
+    "cita": "el negocio de servicios (N2): una barbería, un taller o un consultorio que atiende con citas",
+    "ruta": "productos/recepcion.json"
+   },
+   "cliente_real": "no: un negocio ficticio con datos sintéticos",
+   "contrato": "pendiente: sin contrato, sin C3 y sin AISIA. Falta el /new-app (negocio real, precio y dónde vive la máquina del mostrador)",
+   "costo_dolor": "pendiente, no medido: las variables «se miden con el primer negocio»",
+   "precio": null,
+   "competencia": null,
+   "canal": "por decidir: la composición supone el modo despacho, en la máquina del mostrador del negocio, sin una decisión propia",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "el negocio de servicios (N2): una barbería, un taller o un consultorio que atiende con citas",
+     "linea": 16
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "solo laboratorio con un negocio ficticio y datos sintéticos, compuesto en la capa"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "pendiente del laboratorio: sin contrato, sin C3 y sin AISIA",
+     "linea": 13
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "(negocio real, precio, dónde vive la máquina del mostrador)"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "no hay plan comercial ni presupuesto del producto: las variables salen de la composición y se miden con el primer negocio",
+     "linea": 66
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "no pone precio al producto ni cobra",
+     "linea": 123
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "sin decisión propia: la composición supone que el negocio lo corre en la máquina de su mostrador (despacho)",
+     "linea": 80
+    }
+   ]
+  },
+  {
+   "activo": "TPL-soporte-sap",
+   "icp": {
+    "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2).",
+    "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md"
+   },
+   "cliente_real": "no: sin consultora real todavía. El único uso real es del laboratorio: un correo con un dump y una captura de ST22 del SAP de otra empresa (G3-06)",
+   "contrato": "firmado como hipótesis el 2026-10-10, con su C3 v4 y su AISIA v3, solo para laboratorio; se vuelve a firmar con la primera consultora real",
+   "costo_dolor": "pendiente, no medido en una consultora real; solo está medido el costo de operar",
+   "precio": "pendiente (D5, ERP-7): variables y tres tiers (esencial, profesional, crítico), sin cifra ni modelo de cobro",
+   "competencia": null,
+   "canal": "venta directa a consultoras con la vitrina protegida en Vercel (deck para consultoras con PDF); entrega mixta (D3): la consultora opera su N2 y el laboratorio el N1",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2).",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Hipótesis del 2026-10-04, construida y probada en laboratorio, sin consultora real todavía.**",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Firma:** lisagomez (responsable del proyecto) · Fecha: 2026-10-10 · firma el contrato con su C3 v4 y su AISIA v3.",
+     "linea": 156
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una consultora real.",
+     "linea": 19
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Cómo se cobra:** **pendiente** (D5, ERP-7: sin plan comercial no hay precios).",
+     "linea": 57
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/VITRINA-SOPORTE-SAP.md",
+     "cita": "**el deck para consultoras**, con su PDF;",
+     "linea": 7
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/soporte-sap.json",
+     "cita": "2026-10-10: la consultora opera su N2 y su SLA con su cliente; el laboratorio opera solo el N1",
+     "linea": 99
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-soporte-sap",
+   "icp": {
+    "cita": "**El cliente que paga es la consultora de soporte SAP (nivel 2).**",
+    "ruta": "docs/goals/soporte-sap.md"
+   },
+   "cliente_real": "no: lo mismo que TPL-soporte-sap. La mesa del experto está alojada, pero el experto real no ha entrado (G3-11)",
+   "contrato": "el mismo contrato que TPL-soporte-sap (firmado para laboratorio el 2026-10-10)",
+   "costo_dolor": "pendiente, no medido (como TPL-soporte-sap)",
+   "precio": "pendiente (D5)",
+   "competencia": null,
+   "canal": "la demo comercial por rol y la vitrina en Vercel con una sección en vivo firmada; todo con datos sintéticos",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/soporte-sap.md",
+     "cita": "**El cliente que paga es la consultora de soporte SAP (nivel 2).**",
+     "linea": 11
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/README.md",
+     "cita": "**La demo comercial por rol**: el mismo dato visto por el cliente, la consultora y el laboratorio, con el",
+     "linea": 33
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/VITRINA-SOPORTE-SAP.md",
+     "cita": "Todo con datos sintéticos. El producto no se despliega aquí",
+     "linea": 11
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/soporte-sap-vista-experto.md",
+     "cita": "falta invitar al experto real.",
+     "linea": 92
+    }
+   ]
+  },
+  {
+   "activo": "TPL-calendario",
+   "icp": {
+    "cita": "Agenda para software agéntico",
+    "ruta": "tools/calendario/README.md"
+   },
+   "cliente_real": "no aplica: no es producto (§2 del índice). Lo consumen las verticales del grupo, y ninguna tiene un usuario real",
+   "contrato": "no lleva contrato: el §2 del índice lo delega en el contrato y la AISIA de cada producto que lo consume (G3-23)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": "interno: un tarball empaquetado para los productos del monorepo, con la versión exacta en el consumidor",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/calendario/README.md",
+     "cita": "Agenda para software agéntico",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "qué datos de quien reserva salen hacia Google lo decide el contrato y la AISIA del producto que lo consume",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/calendario/README.md",
+     "cita": "npm run empaqueta calendario",
+     "linea": 43
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-laboratorio-calendario",
+   "icp": null,
+   "cliente_real": "no aplica: es un laboratorio de la fábrica (clase FABRICA) contra el simulador de Google",
+   "contrato": "no lleva contrato (es fábrica)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/laboratorio-calendario/enchufe.json",
+     "cita": "probar el calendario con su simulador de Google",
+     "linea": 14
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/laboratorio-calendario"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-dictado",
+   "icp": {
+    "cita": "**Rol:** vendedor o asesor comercial B2B en campo (persona del producto) y, en el piloto,"
+   },
+   "cliente_real": "ninguno: el único usuario es el laboratorio en el piloto interno; la Etapa 2 «para terceros» corrió sin tercero",
+   "contrato": "firmado el 2026-09-20 como hipótesis del piloto; la re-firma tras /new-app sigue pendiente",
+   "costo_dolor": "supuesto («media hora por reunión»), a medir en un piloto que no dejó cifras",
+   "precio": null,
+   "competencia": "nombra la categoría «inteligencia de reuniones» en la nube, Deepgram y AssemblyAI (diarización) y sflow (macOS)",
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dictado/BUSINESS_LOGIC.md",
+     "cita": "**Rol:** vendedor o asesor comercial B2B en campo (persona del producto) y, en el piloto,",
+     "linea": 51
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dictado/BUSINESS_LOGIC.md",
+     "cita": "✅ **Firmado como hipótesis del piloto el 2026-09-20**",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dictado/BUSINESS_LOGIC.md",
+     "cita": "herramienta de «inteligencia de reuniones», el audio del prospecto viaja a la nube de un",
+     "linea": 27
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/voz-lista-para-usuarios/spec.md",
+     "cita": "port a macOS (sflow existe)",
+     "linea": 271
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/voz-terceros/resultados-etapa-2.md",
+     "cita": "No se publicó nada: sigue siendo firma humana.",
+     "linea": 69
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-dictado",
+   "icp": {
+    "cita": "empaqueta para terceros (vendedores, call centers, sectores regulados)."
+   },
+   "cliente_real": "ninguno (misma situación que TPL-dictado: lo cubre el mismo contrato)",
+   "contrato": "el del asesor por voz, firmado como hipótesis; su Fase 3 (Supabase y auth) sin empezar",
+   "costo_dolor": "supuesto",
+   "precio": null,
+   "competencia": "la del contrato del asesor («inteligencia de reuniones» en la nube)",
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/voz-lista-para-usuarios/spec.md",
+     "cita": "empaqueta para terceros (vendedores, call centers, sectores regulados).",
+     "linea": 91
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dictado/BUSINESS_LOGIC.md",
+     "cita": "2. [ ] Implementar Auth (`/add-login`)",
+     "linea": 143
+    }
+   ]
+  },
+  {
+   "activo": "TPL-voz",
+   "icp": {
+    "cita": "- **Integrador** — instala el paquete en su proyecto, aporta el runtime ONNX y los pesos, y elige"
+   },
+   "cliente_real": "ninguno externo: lo consumen el dictado, el laboratorio de voz y el centro de mando",
+   "contrato": "no lleva propio: es herramienta del contrato del asesor por voz",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "Deepgram y AssemblyAI, nombrados como lo que no iguala",
+   "canal": "paquete npm empaquetado y sin publicar (0.6.0); publicar es gate humano",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/012-voz/spec.md",
+     "cita": "- **Integrador** — instala el paquete en su proyecto, aporta el runtime ONNX y los pesos, y elige",
+     "linea": 25
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/voz/README.md",
+     "cita": "el audio no sale de la máquina; es el precio de no igualar a Deepgram o AssemblyAI.",
+     "linea": 40
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/voz/README.md",
+     "cita": "**0.6.0** (2026-10-16, sin publicar)"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-laboratorio-voz",
+   "icp": null,
+   "cliente_real": "no aplica: pieza de la fábrica para medir el motor; sus cifras de precisión son sintéticas",
+   "contrato": "cubierto por el del asesor por voz",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/laboratorio-voz/enchufe.json",
+     "cita": "el laboratorio y sus veinte casos corren contra el motor local de tools/dictado sin la capa"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-bucle-voz",
+   "icp": {
+    "cita": "**Los productos que hablan** (el vendedor por WhatsApp con nota de voz, el asesor por voz): el separador, el"
+   },
+   "cliente_real": "ninguno: el consumidor es el centro de mando del laboratorio",
+   "contrato": "pendiente (va con el del centro de mando por voz)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "Jev (TypeSafe) como enrutador candidato, no medido; Smart Turn para el corte por sentido, sin medir",
+   "canal": "paquete empaquetable sin publicar; consumo interno",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/bucle-voz/README.md",
+     "cita": "**Los productos que hablan** (el vendedor por WhatsApp con nota de voz, el asesor por voz): el separador, el"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/bucle-voz/README.md",
+     "cita": "**Comparar enrutadores** (la línea base local contra Jev u otro): misma interfaz `Enrutador`, mismo corpus"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/bucle-voz/README.md",
+     "cita": "Smart Turn se enchufa en el mismo sitio (no medido aquí)"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-centro-de-mando",
+   "icp": {
+    "cita": "**Operar el negocio con las manos ocupadas**: «oye, mando, ¿qué tengo hoy?» mientras se atiende el mostrador."
+   },
+   "cliente_real": "ninguno: solo laboratorio, solo lectura, agenda sintética y voces Piper inyectadas",
+   "contrato": "pendiente: falta decidir si es producto propio o la referencia del HUD de business-os",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "el HUD de business-os (repo propio, con defectos de seguridad documentados) y la Web Speech API de Chrome, descartada porque manda el audio a Google",
+   "canal": "interno: llevarlo a business-os, al vendedor por WhatsApp o al asesor por voz; publicarse queda fuera de alcance",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/centro-de-mando/README.md",
+     "cita": "**Operar el negocio con las manos ocupadas**: «oye, mando, ¿qué tengo hoy?» mientras se atiende el mostrador.",
+     "linea": 18
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/centro-de-mando/README.md",
+     "cita": "Conectar tu agenda real: lee el espejo local del calendario; en el laboratorio, con datos sintéticos",
+     "linea": 11
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "hasta entonces, solo en laboratorio, solo lectura y con agenda sintética"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/centro-de-mando-voz.md",
+     "cita": "No se usan Groq, ElevenLabs ni la Web Speech API de Chrome (manda el audio a Google)"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/propuesta-business-os.md",
+     "cita": "**Notas de voz en un bucket PÚBLICO, listable y editable**"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/centro-de-mando/README.md",
+     "cita": "antes de llevarlo a business-os, al vendedor por WhatsApp o al",
+     "linea": 20
+    }
+   ]
+  },
+  {
+   "activo": "TPL-banco-motores",
+   "icp": null,
+   "cliente_real": "no aplica: herramienta de la fábrica, solo laboratorio y datos sintéticos",
+   "contrato": "no aplica (clase FABRICA)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "Gradio, del que toma la idea sin usarlo",
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/banco-motores/README.md",
+     "cita": "La idea de Gradio, sin Gradio.",
+     "linea": 4
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-banco",
+   "icp": null,
+   "cliente_real": "no aplica: cerrada fuera del laboratorio y de esta máquina",
+   "contrato": "no aplica (clase FABRICA)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/banco/README.md",
+     "cita": "No hace: servirse en un despliegue ni a otra máquina",
+     "linea": 15
+    }
+   ]
+  },
+  {
+   "activo": "TPL-ejemplo-herramienta",
+   "icp": null,
+   "cliente_real": "no aplica: andamio que se copia",
+   "contrato": "no aplica (clase FABRICA)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/ejemplo-herramienta/README.md",
+     "cita": "No es una herramienta de producción: es el ejemplo que se copia.",
+     "linea": 15
+    }
+   ]
+  },
+  {
+   "activo": "TPL-app-base",
+   "icp": null,
+   "cliente_real": "ninguno propio: es la base de todos los productos y no registra uso desde el 24/09",
+   "contrato": "no existe por diseño: el índice la pone en «lo que no es producto»",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "base común de la app: la usan todos los productos, y sus datos (las cuentas de usuario) entran en la evaluación de impacto de cada producto que la usa",
+     "linea": 50
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-auth",
+   "icp": null,
+   "cliente_real": "ninguno propio: base común",
+   "contrato": "no existe por diseño (base común)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "base común de la app: la usan todos los productos, y sus datos (las cuentas de usuario) entran en la evaluación de impacto de cada producto que la usa",
+     "linea": 50
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-dashboard",
+   "icp": null,
+   "cliente_real": "ninguno: página vacía",
+   "contrato": "no existe por diseño (base común)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dashboard/enchufe.json",
+     "cita": "la página /dashboard es una base vacía del template (sin datos ni servicios) y no depende de la capa"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-feature-project-settings",
+   "icp": null,
+   "cliente_real": "ninguno: registro interno del tipo de proyecto",
+   "contrato": "no existe por diseño (base común)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-002-parametrizacion-tipo-proyecto-supabase.md",
+     "cita": "Esta tabla **no** conecta con `npm run deploy` / `npm run empaqueta` / `configura:deploy`",
+     "linea": 247
+    }
+   ]
+  },
+  {
+   "activo": "TPL-marca-turno25",
+   "icp": {
+    "cita": "Turno 25 transforma y optimiza los procesos de pymes e industria"
+   },
+   "cliente_real": "ninguno: la landing de la casa es «uso propio de Turno 25, sin cliente real y nada publicado en internet»",
+   "contrato": "no aplica (marca); la v1.1 y el logo son decisiones abiertas del laboratorio",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": "las landings de la casa, sin publicar en internet",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/design-systems/turno-25/turno-25.md",
+     "cita": "Turno 25 transforma y optimiza los procesos de pymes e industria",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "uso propio de Turno 25, sin cliente real y nada publicado en internet"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/turno25-marca-y-banco.md",
+     "cita": "**Turno 25 es la marca única** del repo"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-design-systems",
+   "icp": null,
+   "cliente_real": "no aplica: referencias de diseño para el agente; Turno 25 es la de la casa",
+   "contrato": "no aplica",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/design-systems/README.md",
+     "cita": "Estos documentos son **referencias para Claude**."
+    }
+   ]
+  },
+  {
+   "activo": "TPL-motor-ia",
+   "icp": null,
+   "cliente_real": "ninguno: activo interno de la fábrica, lo usa el laboratorio",
+   "contrato": "no existe: no es producto (una herramienta o pieza de la fábrica no lleva contrato propio)",
+   "costo_dolor": "solo el coste interno de operar (tokens y USD de las trayectorias), no el de un cliente",
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "**Una herramienta no lleva contrato propio.**",
+     "linea": 9
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verifica:routing",
+     "archivo": "docs/analisis/2026-11-28/mediciones/routing.txt",
+     "cita": "aviso: los precios se consultaron hace 97 dias (vigencia declarada: 90)."
+    }
+   ]
+  },
+  {
+   "activo": "TPL-skills",
+   "icp": null,
+   "cliente_real": "ninguno: activo interno de la fábrica, lo usa el laboratorio",
+   "contrato": "no existe: no es producto (una herramienta o pieza de la fábrica no lleva contrato propio)",
+   "costo_dolor": "solo el coste interno de operar (tokens y USD de las trayectorias), no el de un cliente",
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "**Una herramienta no lleva contrato propio.**",
+     "linea": 9
+    }
+   ]
+  },
+  {
+   "activo": "TPL-doctrina",
+   "icp": null,
+   "cliente_real": "ninguno: activo interno de la fábrica, lo usa el laboratorio",
+   "contrato": "no existe: no es producto (una herramienta o pieza de la fábrica no lleva contrato propio)",
+   "costo_dolor": "solo el coste interno de operar (tokens y USD de las trayectorias), no el de un cliente",
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "**Una herramienta no lleva contrato propio.**",
+     "linea": 9
+    }
+   ]
+  },
+  {
+   "activo": "TPL-especificaciones",
+   "icp": null,
+   "cliente_real": "ninguno: activo interno de la fábrica, lo usa el laboratorio",
+   "contrato": "no existe: no es producto (una herramienta o pieza de la fábrica no lleva contrato propio)",
+   "costo_dolor": "solo el coste interno de operar (tokens y USD de las trayectorias), no el de un cliente",
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "**Una herramienta no lleva contrato propio.**",
+     "linea": 9
+    }
+   ]
+  },
+  {
+   "activo": "TPL-gobernanza",
+   "icp": {
+    "cita": "**Un auditor o comprador enterprise** que necesita verificar la postura sin confiar."
+   },
+   "cliente_real": "ninguno: el comprador enterprise es un actor genérico de la spec, sin nombre",
+   "contrato": "no existe como producto; la capa está firmada como gobernanza interna (2026-08-23)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "ISO/IEC 42001 como marco de alineación (no es un competidor)",
+   "canal": "no declarado; solo un disparador comercial: primer cliente enterprise, marca blanca o sector regulado",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/001-gobernanza-agentica/spec.md",
+     "cita": "**Un auditor o comprador enterprise** que necesita verificar la postura sin confiar.",
+     "linea": 29
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/gobernanza/GOBERNANZA.md",
+     "cita": "por **disparador comercial** (primer cliente enterprise, marca blanca, sector regulado),",
+     "linea": 303
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/gobernanza/GOBERNANZA.md",
+     "cita": "Para el comprador enterprise, \"alineado y auditable\" abre la puerta.",
+     "linea": 314
+    }
+   ]
+  },
+  {
+   "activo": "TPL-manifiesto-gates",
+   "icp": null,
+   "cliente_real": "ninguno: activo interno de la fábrica, lo usa el laboratorio",
+   "contrato": "no existe: no es producto (una herramienta o pieza de la fábrica no lleva contrato propio)",
+   "costo_dolor": "solo el coste interno de operar (tokens y USD de las trayectorias), no el de un cliente",
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "**Una herramienta no lleva contrato propio.**",
+     "linea": 9
+    }
+   ]
+  },
+  {
+   "activo": "TPL-imprenta",
+   "icp": null,
+   "cliente_real": "ninguno: activo interno de la fábrica, lo usa el laboratorio",
+   "contrato": "no existe: no es producto (una herramienta o pieza de la fábrica no lleva contrato propio)",
+   "costo_dolor": "solo el coste interno de operar (tokens y USD de las trayectorias), no el de un cliente",
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "**Una herramienta no lleva contrato propio.**",
+     "linea": 9
+    }
+   ]
+  },
+  {
+   "activo": "TPL-clis-impresos",
+   "icp": null,
+   "cliente_real": "ninguno: activo interno de la fábrica, lo usa el laboratorio",
+   "contrato": "no existe: no es producto (una herramienta o pieza de la fábrica no lleva contrato propio)",
+   "costo_dolor": "solo el coste interno de operar (tokens y USD de las trayectorias), no el de un cliente",
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "**Una herramienta no lleva contrato propio.**",
+     "linea": 9
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run audita:imprenta",
+     "archivo": "docs/analisis/2026-11-28/mediciones/imprenta.txt",
+     "cita": "DOGFOOD FAIL polar — defecto CONOCIDO, declarado en el manifiesto"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-trayectorias",
+   "icp": null,
+   "cliente_real": "ninguno: activo interno de la fábrica, lo usa el laboratorio",
+   "contrato": "no existe: no es producto (una herramienta o pieza de la fábrica no lleva contrato propio)",
+   "costo_dolor": "solo el coste interno de operar (tokens y USD de las trayectorias), no el de un cliente",
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "**Una herramienta no lleva contrato propio.**",
+     "linea": 9
+    }
+   ]
+  },
+  {
+   "activo": "TPL-inventario",
+   "icp": null,
+   "cliente_real": "ninguno: activo interno de la fábrica, lo usa el laboratorio",
+   "contrato": "no existe: no es producto (una herramienta o pieza de la fábrica no lleva contrato propio)",
+   "costo_dolor": "solo el coste interno de operar (tokens y USD de las trayectorias), no el de un cliente",
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "**Una herramienta no lleva contrato propio.**",
+     "linea": 9
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/014-inventario-de-activos/spec.md",
+     "cita": "**El contador**: consume el costeo y la clasificación D+I desde el ERP, nunca desde este repo.",
+     "linea": 36
+    }
+   ]
+  },
+  {
+   "activo": "TPL-analista-producto",
+   "icp": null,
+   "cliente_real": "ninguno: lo usa el laboratorio sobre su propio repo",
+   "contrato": "no existe: es un rol de la fábrica (CDC firmado el 2026-10-05; la fase 2, el servicio A2A, sigue bloqueada)",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": "solo como métodos de referencia (Opportunity Solution Tree, ODI), no como competidores",
+   "canal": "contrato A2A no servido: ninguna ruta lo publica",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/SDD-analista-producto.md",
+     "cita": "las entrevistas semanales: un repo no es un cliente.",
+     "linea": 30
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-009-analista-producto.md",
+     "cita": "fase 2 BLOQUEADA (gate humano)",
+     "linea": 3
+    }
+   ]
+  },
+  {
+   "activo": "TPL-empaquetador",
+   "icp": null,
+   "cliente_real": "ninguno: activo interno de la fábrica, lo usa el laboratorio",
+   "contrato": "no existe: no es producto (una herramienta o pieza de la fábrica no lleva contrato propio)",
+   "costo_dolor": "solo el coste interno de operar (tokens y USD de las trayectorias), no el de un cliente",
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "**Una herramienta no lleva contrato propio.**",
+     "linea": 9
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/capa/package.json",
+     "cita": "\"name\": \"@tu-scope/capa\","
+    }
+   ]
+  },
+  {
+   "activo": "TPL-despliegue",
+   "icp": null,
+   "cliente_real": "ninguno: el modo despacho se midió con datos sintéticos; nada provisionado",
+   "contrato": "no existe: es el blueprint que heredan los productos",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": "declara instalar en la máquina del despacho del cliente (compose de despacho, sin salida a internet)",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/DEPLOY-HETZNER.md",
+     "cita": "# en la máquina del despacho, con DOMAIN, TLS_EMAIL y NEXT_PUBLIC_SITE_URL ya en .env.production",
+     "linea": 273
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/DEPLOY-HETZNER.md",
+     "cita": "Medido el 2026-10-07 con datos sintéticos",
+     "linea": 280
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/MEMORY.md",
+     "cita": "Fase 0, imagen pineada; nada provisionado."
+    }
+   ]
+  },
+  {
+   "activo": "TPL-cerebro-personal",
+   "icp": null,
+   "cliente_real": "ninguno: activo interno de la fábrica, lo usa el laboratorio",
+   "contrato": "no existe: no es producto (una herramienta o pieza de la fábrica no lleva contrato propio)",
+   "costo_dolor": "solo el coste interno de operar (tokens y USD de las trayectorias), no el de un cliente",
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "**Una herramienta no lleva contrato propio.**",
+     "linea": 9
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run gates",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+     "cita": "Hasta entonces se corre a mano (`npm run prueba:instancias`) al tocar `infra/cerebro-personal/`"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-capa",
+   "icp": null,
+   "cliente_real": "ninguno: la componen productos que están en laboratorio (Recepción con negocio ficticio)",
+   "contrato": "no existe a propósito: está en el §2 de lo que no es producto",
+   "costo_dolor": null,
+   "precio": null,
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "capa común: la componen todos los productos"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/capa/README.md",
+     "cita": "**No lleva la marca de Arbrain**"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-cli-ss-reuso",
+   "icp": {
+    "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2)."
+   },
+   "cliente_real": "ninguno: sin consultora real todavía (hereda de Soporte SAP)",
+   "contrato": "el de Soporte SAP: firmado como hipótesis (C3 v4 y AISIA v3), opera solo en laboratorio; el CLI no lleva contrato propio",
+   "costo_dolor": "pendiente, no medido en una consultora real",
+   "precio": "pendiente (sin plan comercial no hay precios)",
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2).",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "construida y probada en laboratorio, sin consultora real todavía."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una consultora real.",
+     "linea": 19
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Cómo se cobra:** **pendiente** (D5, ERP-7: sin plan comercial no hay precios).",
+     "linea": 57
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/soporte-sap/clis/manifiesto.json",
+     "cita": "sin grado es «no medido» (no se usa en producción)"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-cli-ss-triage",
+   "icp": {
+    "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2)."
+   },
+   "cliente_real": "ninguno: sin consultora real todavía (hereda de Soporte SAP)",
+   "contrato": "el de Soporte SAP: firmado como hipótesis (C3 v4 y AISIA v3), opera solo en laboratorio; el CLI no lleva contrato propio",
+   "costo_dolor": "pendiente, no medido en una consultora real",
+   "precio": "pendiente (sin plan comercial no hay precios)",
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2).",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "construida y probada en laboratorio, sin consultora real todavía."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una consultora real.",
+     "linea": 19
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Cómo se cobra:** **pendiente** (D5, ERP-7: sin plan comercial no hay precios).",
+     "linea": 57
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/soporte-sap/clis/manifiesto.json",
+     "cita": "sin grado es «no medido» (no se usa en producción)"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-cli-ss-simulador",
+   "icp": {
+    "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2)."
+   },
+   "cliente_real": "ninguno: sin consultora real todavía (hereda de Soporte SAP)",
+   "contrato": "el de Soporte SAP: firmado como hipótesis (C3 v4 y AISIA v3), opera solo en laboratorio; el CLI no lleva contrato propio",
+   "costo_dolor": "pendiente, no medido en una consultora real",
+   "precio": "pendiente (sin plan comercial no hay precios)",
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2).",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "construida y probada en laboratorio, sin consultora real todavía."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una consultora real.",
+     "linea": 19
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Cómo se cobra:** **pendiente** (D5, ERP-7: sin plan comercial no hay precios).",
+     "linea": 57
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/soporte-sap/clis/manifiesto.json",
+     "cita": "sin grado es «no medido» (no se usa en producción)"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-cli-ss-mapea",
+   "icp": {
+    "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2)."
+   },
+   "cliente_real": "ninguno: sin consultora real todavía (hereda de Soporte SAP)",
+   "contrato": "el de Soporte SAP: firmado como hipótesis (C3 v4 y AISIA v3), opera solo en laboratorio; el CLI no lleva contrato propio",
+   "costo_dolor": "pendiente, no medido en una consultora real",
+   "precio": "pendiente (sin plan comercial no hay precios)",
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2).",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "construida y probada en laboratorio, sin consultora real todavía."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una consultora real.",
+     "linea": 19
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Cómo se cobra:** **pendiente** (D5, ERP-7: sin plan comercial no hay precios).",
+     "linea": 57
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/soporte-sap/clis/manifiesto.json",
+     "cita": "sin grado es «no medido» (no se usa en producción)"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-cli-ss-cadena",
+   "icp": {
+    "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2)."
+   },
+   "cliente_real": "ninguno: sin consultora real todavía (hereda de Soporte SAP)",
+   "contrato": "el de Soporte SAP: firmado como hipótesis (C3 v4 y AISIA v3), opera solo en laboratorio; el CLI no lleva contrato propio",
+   "costo_dolor": "pendiente, no medido en una consultora real",
+   "precio": "pendiente (sin plan comercial no hay precios)",
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2).",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "construida y probada en laboratorio, sin consultora real todavía."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una consultora real.",
+     "linea": 19
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Cómo se cobra:** **pendiente** (D5, ERP-7: sin plan comercial no hay precios).",
+     "linea": 57
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/soporte-sap/clis/manifiesto.json",
+     "cita": "sin grado es «no medido» (no se usa en producción)"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-cli-ss-ingesta",
+   "icp": {
+    "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2)."
+   },
+   "cliente_real": "ninguno: sin consultora real todavía (hereda de Soporte SAP)",
+   "contrato": "el de Soporte SAP: firmado como hipótesis (C3 v4 y AISIA v3), opera solo en laboratorio; el CLI no lleva contrato propio",
+   "costo_dolor": "pendiente, no medido en una consultora real",
+   "precio": "pendiente (sin plan comercial no hay precios)",
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2).",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "construida y probada en laboratorio, sin consultora real todavía."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una consultora real.",
+     "linea": 19
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Cómo se cobra:** **pendiente** (D5, ERP-7: sin plan comercial no hay precios).",
+     "linea": 57
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/soporte-sap/clis/manifiesto.json",
+     "cita": "sin grado es «no medido» (no se usa en producción)"
+    }
+   ]
+  },
+  {
+   "activo": "TPL-cli-ss-respaldo",
+   "icp": {
+    "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2)."
+   },
+   "cliente_real": "ninguno: sin consultora real todavía (hereda de Soporte SAP)",
+   "contrato": "el de Soporte SAP: firmado como hipótesis (C3 v4 y AISIA v3), opera solo en laboratorio; el CLI no lleva contrato propio",
+   "costo_dolor": "pendiente, no medido en una consultora real",
+   "precio": "pendiente (sin plan comercial no hay precios)",
+   "competencia": null,
+   "canal": null,
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Quién paga:** la **consultora de soporte o AMS de SAP** (N2).",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "construida y probada en laboratorio, sin consultora real todavía."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una consultora real.",
+     "linea": 19
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Cómo se cobra:** **pendiente** (D5, ERP-7: sin plan comercial no hay precios).",
+     "linea": 57
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/soporte-sap/clis/manifiesto.json",
+     "cita": "sin grado es «no medido» (no se usa en producción)"
+    }
+   ]
+  }
+ ]
+}
