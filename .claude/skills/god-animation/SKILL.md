@@ -1,6 +1,7 @@
 ---
 name: god-animation
 description: "Exprimir al máximo la capacidad creativa del modelo en animación de todo tipo: videos generados por código (imagen, música y efectos), piezas vivas interactivas en un HTML, y flujos mixtos con imágenes generadas. Guarda las palabras que desatan al modelo, el oficio aprendido, la galería de referencias y estilos, y la bitácora de prácticas. Usar ante 'haz una animación/video de X', 'como el de civilización occidental', 'sorpréndeme', 'practiquemos animación' o al analizar referencias nuevas. NO: editar grabaciones reales."
+disable-model-invocation: true
 ---
 
 # god-animation · rieles, no riendas

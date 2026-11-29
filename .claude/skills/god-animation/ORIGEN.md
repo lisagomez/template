@@ -10,8 +10,12 @@
   que se les pasa.
 
 Del 2026-11-15 al 2026-11-29 vivió en `.claude/estante/`: sin coste por sesión, sin dispararse sola y sin
-`/god-animation`. Desde el CDC que la instala carga como las demás. Medido el 2026-11-29 sobre `eb3271a4`: lo fijo de
-cada sesión pasa de 11838 a 11993 tokens de 12500 (del 95 % al 96 %); las descripciones, de 4331 a 4486.
+`/god-animation`. Se instala **solo manual** (`disable-model-invocation: true`): existe `/god-animation`, también en
+`claude -p`, pero el modelo no la ve ni la lanza solo, y en Claude Code su descripción no entra en la sesión. Medido el
+2026-11-29 con `claude -p` 2.1.327: la misma entrada, al token, con y sin una skill así; sin la bandera, el modelo leía
+su descripción entera. Lo fijo de cada sesión se queda en 11838 tokens de 12500; sin la bandera habría pasado a 11993.
+opencode 1.18.18 no conoce la bandera: la lista con su descripción (163 tokens) y puede lanzarla. `mide:contexto` la
+imprime aparte, como las rules, y la regresión se pone roja si la bandera desaparece.
 
 ## Lo que cambió respecto al zip
 
@@ -41,9 +45,16 @@ versiones exactas de los 26 paquetes, en `requisitos-fijados.txt` a su lado). Se
 `~/.venvs/god-animation/bin/python sincronia.py <video>`; con `python3` a secas falla. Los dos scripts se probaron el
 2026-11-15 con un video sintético de cortes cada segundo y un golpe en cada uno: 11 cortes, golpe a +34 ms del corte.
 
+El estudio documental (`scripts/documental/`, `tools/documental`) llama a los dos scripts por su ruta en su control de
+calidad. No pasa por el modelo, así que el modo solo manual no le afecta.
+
 ## Lo que cambió al instalarla (2026-11-29)
 
-Cerró los dos puntos que quedaban abiertos en el estante:
+Cerró los dos puntos que quedaban abiertos en el estante, y entró solo manual:
+
+- **Solo manual.** El laboratorio lo eligió el 2026-11-29 en vez de instalarla tal cual. Su `description` se dispara
+  con «sorpréndeme» y con «haz una animación», que también es lo que se pide para animar un botón (`emil-design-eng`) o
+  una landing (`website-3d`), y la skill pide sesiones de horas sin tope de gasto. Así la lanza solo quien la nombra.
 
 - **`edicion-de-video` ya no se nombra.** No existe en este repo, y una `description` que carga en cada sesión no
   puede mandar a una skill que no está. Queda el límite: «NO: editar grabaciones reales».
@@ -52,13 +63,13 @@ Cerró los dos puntos que quedaban abiertos en el estante:
   `.gitignore` no se tocó. La bitácora sigue en `docs/animacion/practicas.md`.
 - **El paso 3 nombra el entorno virtual**: con `python3` a secas `sincronia.py` falla, y eso solo lo decía este archivo.
 - **Contrato de capa A** en `contratos.json`: la bitácora fuera de la skill, «se propone», «editar la skill es un CDC»,
-  las prácticas fuera del repo, y prohibido volver a la nota de descomprimir.
+  las prácticas fuera del repo, la bandera de solo manual, y prohibido volver a la nota de descomprimir.
 
 ## Archivos como quedaron
 
 | Archivo | sha256 |
 |---|---|
-| `SKILL.md` | `sha256:0e518c4f4ece4176384ed47d1b6a13909c9bdafc765b69062c7c992889e23f92` |
+| `SKILL.md` | `sha256:c9930bf3530e355eb29c3ddd67c350d53465f163b01893f9cfb4afe784f7d7a5` |
 | `estilos/cinematico.md` | `sha256:6b22c90f59b333e4ae52e20fb93e8aec107434e03d62fdb7f7a4994f61aa6324` |
 | `estilos/motion.md` | `sha256:6569b1452285d79f6373462929dc3d88de0f6139a163e5756befb8498bee7e63` |
 | `references/galeria.md` | `sha256:4bc5bc9603c11303a59ee6d2edc0ce2e6fffbed63ceec6cbe19114bf9e99d93e` |

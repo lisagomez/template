@@ -403,6 +403,10 @@
         "porque": "las prácticas generan MP4 y van fuera del repo: en la raíz caerían en git (.gitignore no excluye los videos)"
       },
       {
+        "patron": "^disable-model-invocation: true$",
+        "porque": "solo manual (CDC 2026-11-29): sin la bandera el modelo la dispara solo ante «sorpréndeme» o «haz una animación», lanza sesiones de horas sin tope de gasto y su descripción vuelve a pagarse en cada sesión"
+      },
+      {
         "prohibido": "README-PAQUETE|[Dd]escomprim",
         "porque": "la nota del paquete mandaba descomprimir dentro de .claude/skills/, que es saltarse el CDC; no se copió y no vuelve"
       }

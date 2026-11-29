@@ -190,7 +190,7 @@ Invocables con `/nombre`; Claude tambien los activa solo segun la tarea.
 | `/memory-manager` | Memoria persistente por proyecto |
 | `/image-generation` | Generar y editar imagenes (OpenRouter + Gemini) |
 | `/video-visuals` | Paquete visual sketchnote para videos |
-| `/god-animation` | Animación por código: video, pieza viva en HTML o mixto (material propio del laboratorio) |
+| `/god-animation` | Animación por código: video, pieza viva en HTML o mixto (material propio del laboratorio). Solo manual: el modelo no la lanza solo |
 | `/autoresearch` | Auto-optimizar skills con loop autonomo |
 | `/skill-creator` | Crear nuevos skills |
 | `/knowledge-search` | Buscar en el knowledge base compilado de conversaciones |

@@ -168,7 +168,7 @@ el `description` de su frontmatter.
 | `memory-manager` | `/memory-manager` | Memoria persistente por proyecto |
 | `image-generation` | `/image-generation` | Generar y editar imagenes con OpenRouter + Gemini |
 | `video-visuals` | `/video-visuals` | Paquete visual sketchnote para videos |
-| `god-animation` | `/god-animation` | Animación por código: video, pieza viva en HTML o mixto |
+| `god-animation` | `/god-animation` | Animación por código: video, pieza viva en HTML o mixto. Solo manual |
 | `autoresearch` | `/autoresearch` | Auto-optimizar skills con loop autonomo |
 | `skill-creator` | `/skill-creator` | Crear nuevos skills |
 | `knowledge-search` | `/knowledge-search` | Buscar en el knowledge base compilado de conversaciones |
@@ -365,7 +365,7 @@ Sistemas de diseno visuales en `.claude/design-systems/`.
 │   ├── memory-manager/          # Memoria persistente por proyecto
 │   ├── image-generation/        # Generar y editar imagenes con OpenRouter + Gemini
 │   ├── video-visuals/           # Paquete visual sketchnote para videos
-│   ├── god-animation/           # Animación por código: video, pieza viva en HTML o mixto
+│   ├── god-animation/           # Animación por código (solo manual: /god-animation)
 │   ├── autoresearch/            # Auto-optimizar skills con loop autonomo
 │   ├── skill-creator/           # Crear nuevos skills
 │   ├── update-sf/               # Actualizar a ultima version
