@@ -4,7 +4,7 @@
  * El token no se imprime; al terminar borra todo lo que creó, también si falla a medias. `--borra` solo limpia.
  * Uso: `node dist/laboratorio/cli-borde-real.js [--borra]` (antes, `npm ci` en `borde/`).
  */
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { binding, DIR_BORDE, sqlCarga } from '../borde/index.js'
@@ -12,7 +12,7 @@ import { aJwk, firmaJwt } from '../control/tokens.js'
 import { enRanura, leeActual, rutas } from '../sync/ranuras.js'
 import { anota, api, borraTodo, conoceCuenta, type Cuenta, enmascara, exigeCuentaVacia, type GrupoWorker, JURISDICCION, leeToken, PREFIJO, quedanDeMedida, type ResumenWorkers, resumeWorkers, subdominio, wrangler } from './cloudflare-cuenta.js'
 import { EMISOR_IDP, llavesIdp } from './idp-llaves.js'
-import { DIR_TOOLS, dirDe, TENANTS } from './tenants.js'
+import { DIR_EVIDENCIA, dirDe, TENANTS } from './tenants.js'
 
 const T = ['t-golfo', 't-centro', 't-norte'] as const
 const N = 100
@@ -186,7 +186,7 @@ async function analitica(c: Cuenta, desde: Date, enviadasYa = enviadas): Promise
   di(`\nAnalítica de Cloudflare: NO MEDIDA — a los 10 minutos la cifra seguía moviéndose (${previa} de ${enviadasYa} enviadas)`)
 }
 
-const EVIDENCIA = join(DIR_TOOLS, 'plataforma', 'evidencia', 'borde-cuenta-real.md')
+const EVIDENCIA = join(DIR_EVIDENCIA, 'borde-cuenta-real.md')
 
 /** `--analitica <desde ISO> <enviadas>`: solo lectura, no crea nada; completa la evidencia de una corrida ya hecha. */
 async function analiticaAparte(c: Cuenta, desdeIso?: string, n?: string): Promise<void> {
@@ -229,6 +229,7 @@ async function principal(): Promise<void> {
     di(!limpio ? `\n✗ NO QUEDÓ LIMPIO: ${[...fallos, ...quedan].join(' · ')} — corre con --borra` : `\nBorrado al terminar: el Worker y las tres D1${conR2 ? ', y el almacén R2 con su objeto' : ''}; en la cuenta no queda nada de la medición (preguntado a Cloudflare).`)
   }
   if (!error) await analitica(c, desde)
+  mkdirSync(DIR_EVIDENCIA, { recursive: true })
   writeFileSync(EVIDENCIA, `${out.join('\n')}\n`)
   if (error || !limpio) process.exitCode = 1
 }

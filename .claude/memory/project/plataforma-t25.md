@@ -2,6 +2,11 @@
 
 **Al día al:** 2026-11-28
 
+> 28/11: **0.5.2** (rama `plataforma/laboratorio-propio`). El laboratorio montó un laboratorio aparte en `~/code/t25`
+> (datos y llaves ahí, el código es el del repo; lo maneja `~/code/t25/t25`). Destapó tres fallos de la misma clase, «el
+> recorrido supone `~/.t25-lab`»: notas de release con versiones viejas en el informe del admin, el `ATTACH` del F2 a ruta
+> fija y la evidencia versionada pisada por el F3. Están arreglados con prueba y contraprueba (`CAMBIOS.md`).
+
 > 24/11: **0.4.4** en `main` (#355, con el #358: README de instalación y uso, SDD y PRP-020). Cierra N19, N20 y N22,
 > los riesgos 14, 15 y 19 del reporte. El laboratorio aprobó el PRP-020 para las fases 8 a 11; las 12 a 15 siguen
 > bloqueadas por firma. El avance de cada fase está en el propio PRP.

@@ -13,7 +13,7 @@ import { abrePuerto } from '../semantica/capa.js'
 import { enRanura, leeActual, rutas } from '../sync/ranuras.js'
 import { arrancaRuntime, mide, rssArbolMb } from '../sync/slo.js'
 import { DIR_REGISTRO, publicaCelda } from './construye-release.js'
-import { dirDe, DIR_LAB, DIR_TOOLS, TENANTS } from './tenants.js'
+import { dirDe, DIR_EVIDENCIA, DIR_LAB, TENANTS } from './tenants.js'
 
 const out: string[] = []
 const di = (s = '') => { out.push(s); console.log(s) }
@@ -86,5 +86,6 @@ di(`- huellas iguales tras restaurar: ${restaurado.map((x, i) => `${celda1[i]} $
 di(`- RPO del laboratorio: lo escrito entre ${despuesDelRespaldo.toISOString()} y la falla (aquí, 0 escrituras); RTO del laboratorio: ${rto} ms. Valen SOLO para este laboratorio: los de producción siguen «desconocidos» hasta GATE 3.`)
 
 await base.cierra()
-writeFileSync(join(DIR_TOOLS, 'plataforma', 'evidencia', 'operacion-9.md'), `${out.join('\n')}\n`)
-cpSync(join(DIR_TOOLS, 'plataforma', 'evidencia', 'operacion-9.md'), join(DIR_LAB, 'operacion-9.md'))
+mkdirSync(DIR_EVIDENCIA, { recursive: true })
+writeFileSync(join(DIR_EVIDENCIA, 'operacion-9.md'), `${out.join('\n')}\n`)
+cpSync(join(DIR_EVIDENCIA, 'operacion-9.md'), join(DIR_LAB, 'operacion-9.md'))
