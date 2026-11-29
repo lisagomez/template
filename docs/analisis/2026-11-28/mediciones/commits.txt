@@ -1,0 +1,6 @@
+# comando: git rev-list --count HEAD
+# fecha: 2026-11-28T13:04:19.865Z
+# commit: dbbaf047e2c592eba0d53be194cdbb92ee5494e1
+# salida: 0
+# capturado por scripts/analista-producto/medidores.mjs; colores ANSI quitados
+1558

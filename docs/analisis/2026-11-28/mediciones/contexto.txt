@@ -1,0 +1,37 @@
+# comando: npm run mide:contexto
+# fecha: 2026-11-28T13:04:11.957Z
+# commit: dbbaf047e2c592eba0d53be194cdbb92ee5494e1
+# salida: 0
+# capturado por scripts/analista-producto/medidores.mjs; colores ANSI quitados
+
+> saas-factory-app@0.1.0 mide:contexto
+> node scripts/mide-contexto.mjs
+
+Metodo: estimado: chars / 3.644 — p10 3.44 / p90 3.95 sobre 100+ archivos: ~±8% por archivo, mucho menos en el agregado
+Calibrado el 2026-08-23 sobre 762817 caracteres -> 209324 tokens reales (todos los .md versionados)
+
+— siempre —
+  ✓ CLAUDE.md                                6245 tokens  78% de 8000
+  ✓ .claude/memory/MEMORY.md                 1221 tokens  94% de 1300
+  ✓ descripciones de 32 skills               4331 tokens  62% de 7000
+  ✓ TOTAL que se paga en cada sesion        11797 tokens  94% de 12500
+— condicional (solo al tocar sus paths; en opencode, siempre) —
+  ✓ rules/aprendizajes-gobernanza.md         2625 tokens  66% de 4000
+  ✓ rules/aprendizajes-stack.md              1876 tokens  47% de 4000
+  ✓ rules/arquitectura.md                     223 tokens  6% de 4000
+  ✓ rules/estructura-fabrica.md               177 tokens  4% de 4000
+  ✓ rules/flujos.md                           378 tokens  9% de 4000
+  ✓ rules/herramientas-qa.md                  412 tokens  10% de 4000
+  ✓ rules/qr-seguros.md                       276 tokens  7% de 4000
+  ✓ suma de las rules (lo que opencode paga de mas)   5967 tokens  92% de 6500
+— espejo —
+  ✓ GEMINI.md                                5697 tokens  63% de 9000
+— por invocacion —
+  ✓ skill mas caro (humanizer)               8867 tokens  55% de 16000
+  ✓ suma de los 32 skills                   87286 tokens  67% de 130000
+— mcp —
+  ✓ 5 servidores MCP (+4 sin medir: el real es MAYOR)  20363 tokens  42% de 48000
+
+✓ Contexto dentro de presupuesto.
+  Recuerda que esto mide el SUELO: no ve el historial, ni las salidas de herramientas,
+  ni lo que se pegue en la sesion. Lo que mide, lo mide de verdad.
