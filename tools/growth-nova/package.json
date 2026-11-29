@@ -1,0 +1,25 @@
+{
+  "name": "@tu-scope/growth-nova",
+  "version": "0.1.0",
+  "description": "Growth NOVA de marca blanca, agent first: entrevista de descubrimiento por A2A que solo pregunta lo que falta, un expediente por inquilino con fuente y huella, casos de uso que se rehacen con cada respuesta, kernel bayesiano determinista (Beta-Binomial, Gamma-Poisson, Thompson, pérdida esperada), finanzas al centavo, estrategia NOVA con números ⊆ hechos, elección entre opciones del Estratega 360 probadas en los escenarios del pre-mortem, operación en dry-run con cola HIL y ratio de automatización medido. Núcleo sin React, Next ni Supabase.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./sinteticos": { "types": "./dist/sinteticos/index.d.ts", "import": "./dist/sinteticos/index.js" },
+    "./laboratorio": { "types": "./dist/laboratorio/index.d.ts", "import": "./dist/laboratorio/index.js" },
+    "./a2a": { "types": "./dist/a2a/index.d.ts", "import": "./dist/a2a/index.js" }
+  },
+  "files": ["dist", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=22.18" },
+  "dependencies": { "zod": "4.6.1" },
+  "peerDependencies": { "@a2a-js/sdk": "1.3.0" },
+  "peerDependenciesMeta": { "@a2a-js/sdk": { "optional": true } },
+  "scripts": {
+    "build": "npm --prefix ../crecimiento-demostrado run --silent build && npm --prefix ../asesor-ventas run --silent build && npm --prefix ../plataforma run --silent build && npm --prefix ../landing-nicho run --silent build && npm --prefix ../estratega-360 run --silent build && npm --prefix ../sala-a2a run --silent build && npm --prefix ../trio run --silent build && npm --prefix ../pymes-marketing run --silent build && tsc -p tsconfig.json",
+    "preprueba": "npm run build",
+    "prueba": "node --test pruebas/*.ts"
+  }
+}

@@ -1,0 +1,1604 @@
+{
+  "agencia-lumbre": {
+    "hechos": [
+      {
+        "id": "inventario:alta",
+        "inquilino": "agencia-lumbre",
+        "pieza": "inventario",
+        "afirma": "alta del cliente: Tostadora Bruma (sintética), Tostadora de café de especialidad (5 personas)",
+        "valor": null,
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/alta.json",
+          "huella": "sha256:38e08720e2d2e6b714cf57a41eaf34e44fc14efe0fc34e75fe789aba57a847cf"
+        },
+        "huella": "sha256:ae43adc5b2c5fcfd8609faaf1de003d28f566cc982804900f4df573801c6991a"
+      },
+      {
+        "id": "inventario:cfdi",
+        "inquilino": "agencia-lumbre",
+        "pieza": "inventario",
+        "afirma": "409 CFDI 4.0 (ingresos y complementos de pago)",
+        "valor": null,
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/cfdi/",
+          "huella": "sha256:9bbe81dc4d1f16eca5af00fecf2b9da20d9cfdd7f8848e3f8b77faf6222b2b57"
+        },
+        "huella": "sha256:ef365ac34aeaa7b98b8313b722042fc3e2566a2e37643dc7e9e30143489a3bc2"
+      },
+      {
+        "id": "inventario:catalogo",
+        "inquilino": "agencia-lumbre",
+        "pieza": "inventario",
+        "afirma": "segmento de cada cliente B2B",
+        "valor": null,
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/catalogo.csv",
+          "huella": "sha256:dfe21dea2ce665034db6295bd5153940a6d5e4fbc3139ea447c88f46a9e4b6f9"
+        },
+        "huella": "sha256:8dfcd6cade6514cc20bdb3bd047375151add3418cbd89a7a6dba2c13b0288b53"
+      },
+      {
+        "id": "inventario:costos",
+        "inquilino": "agencia-lumbre",
+        "pieza": "inventario",
+        "afirma": "hoja de costos fijos mensuales",
+        "valor": null,
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/costos.csv",
+          "huella": "sha256:fab3956347883a7a2226640081e457773f9919b2cef87f1bc2876ef4c5571652"
+        },
+        "huella": "sha256:1489148fd3c683368c3834060c95e2d63f0a41af1742994eb992cc9289568dbc"
+      },
+      {
+        "id": "inventario:politicas-politicas-y-reglas.md",
+        "inquilino": "agencia-lumbre",
+        "pieza": "inventario",
+        "afirma": "políticas de la casa en formato [COD-nn]",
+        "valor": null,
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/politicas/politicas-y-reglas.md",
+          "huella": "sha256:20151293f0d1852a16ceb2024b2ecaa6c9d33ab3a80f7f067bf63421997669c4"
+        },
+        "huella": "sha256:cc29082cf9a55b2312f66ffdd11c0dd580f2d038604991a00af7a15f6ab34210"
+      },
+      {
+        "id": "inventario:reunion-r-ambar",
+        "inquilino": "agencia-lumbre",
+        "pieza": "inventario",
+        "afirma": "discovery con Café Ámbar (sintético) (5 segmentos)",
+        "valor": null,
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/reuniones/r-ambar.json",
+          "huella": "sha256:40e068978a51aaefa03c0d6fc0f145d3bc231864e89ff105960c35b5ed8cda68"
+        },
+        "huella": "sha256:24ce51ae1a6bea1a088b898e8f18f107f3eb17496ce2406fb39d2a86a4b1dc5a"
+      },
+      {
+        "id": "inventario:reunion-r-nube",
+        "inquilino": "agencia-lumbre",
+        "pieza": "inventario",
+        "afirma": "revision_tecnica con Cafetería Nube (sintética) (4 segmentos)",
+        "valor": null,
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/reuniones/r-nube.json",
+          "huella": "sha256:7a6e3273a472b92affb051c541cc9dab619d49b3b7b71ebc004fed2a7ee9fba7"
+        },
+        "huella": "sha256:012ce6af88ae2b8693ab3abfe966fda59bffc1aa540cbfe0ef09e602c7274cab"
+      },
+      {
+        "id": "inventario:reunion-r-suscriptor",
+        "inquilino": "agencia-lumbre",
+        "pieza": "inventario",
+        "afirma": "revision_tecnica con Suscriptor 31 (sintético) (2 segmentos)",
+        "valor": null,
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/reuniones/r-suscriptor.json",
+          "huella": "sha256:f24dec773076334690f582cec233b4992f0b1a975a79b3e0d27f8a7156b6d604"
+        },
+        "huella": "sha256:2e220dce88f9c56a8f7aab7832ddf4c0fa27551b7db9f3eaa1ac5e776fa3b74b"
+      },
+      {
+        "id": "crecimiento:1bbee64015a69cb82ee50cf2c348545f",
+        "inquilino": "agencia-lumbre",
+        "pieza": "crecimiento",
+        "afirma": "R[neto](T; agosto 2026 de agosto 2026→septiembre 2026)",
+        "valor": {
+          "tipo": "centavos",
+          "v": 33134817
+        },
+        "fuente": {
+          "ruta": "crecimiento:Γ snap:98416ccb19ad1c7dd572f0aeea6cdb54",
+          "huella": "hecho:1bbee64015a69cb82ee50cf2c348545f"
+        },
+        "huella": "sha256:6d44d4737a255e3fcbf60b7950d79258c286089e7360621cad76bff75edf2dd1"
+      },
+      {
+        "id": "crecimiento:b8079455cf54aefd212718d4987ad911",
+        "inquilino": "agencia-lumbre",
+        "pieza": "crecimiento",
+        "afirma": "R[neto](T; septiembre 2026 de agosto 2026→septiembre 2026)",
+        "valor": {
+          "tipo": "centavos",
+          "v": 32932702
+        },
+        "fuente": {
+          "ruta": "crecimiento:Γ snap:98416ccb19ad1c7dd572f0aeea6cdb54",
+          "huella": "hecho:b8079455cf54aefd212718d4987ad911"
+        },
+        "huella": "sha256:5c0771c079e6a038fc8190e3daaee497d8c5ccdbd1a2aa2bc202183a8b25c615"
+      },
+      {
+        "id": "crecimiento:150a51b6478c4f2742aac2f255c43f01",
+        "inquilino": "agencia-lumbre",
+        "pieza": "crecimiento",
+        "afirma": "R[neto](T; octubre 2026 de septiembre 2026→octubre 2026)",
+        "valor": {
+          "tipo": "centavos",
+          "v": 34305242
+        },
+        "fuente": {
+          "ruta": "crecimiento:Γ snap:98416ccb19ad1c7dd572f0aeea6cdb54",
+          "huella": "hecho:150a51b6478c4f2742aac2f255c43f01"
+        },
+        "huella": "sha256:2dbc1d00ed03a00858f9420ccb7d39cda8b2a20c3c84dddfd6f285e6d7e0555a"
+      },
+      {
+        "id": "crecimiento:8b8a89c627d5db1b3c1b1cea692470f5",
+        "inquilino": "agencia-lumbre",
+        "pieza": "crecimiento",
+        "afirma": "|U|[neto](septiembre 2026→octubre 2026)",
+        "valor": {
+          "tipo": "cantidad",
+          "v": 19
+        },
+        "fuente": {
+          "ruta": "crecimiento:Γ snap:98416ccb19ad1c7dd572f0aeea6cdb54",
+          "huella": "hecho:8b8a89c627d5db1b3c1b1cea692470f5"
+        },
+        "huella": "sha256:f00ba7c471110f672233e0ec86ed48f949b26fbe031349f4b4f6fe7e5e80b53c"
+      },
+      {
+        "id": "asesor-ventas:r-ambar-i1",
+        "inquilino": "agencia-lumbre",
+        "pieza": "asesor-ventas",
+        "afirma": "pain en Café Ámbar (sintético): «Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.»",
+        "valor": {
+          "tipo": "texto",
+          "v": "Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual."
+        },
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/reuniones/r-ambar.json#segmento-1",
+          "huella": "sha256:6844746a33ca9c4d65bf88549f9188bebbb1d23fa70f6a5e045e37f37ddeee23",
+          "cita": "Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual."
+        },
+        "huella": "sha256:4c936f81f100b7c13404eb859f506e406d57e24ab11061a01714e1dde5ec361b"
+      },
+      {
+        "id": "asesor-ventas:r-ambar-i2",
+        "inquilino": "agencia-lumbre",
+        "pieza": "asesor-ventas",
+        "afirma": "pain en Café Ámbar (sintético): «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.»",
+        "valor": {
+          "tipo": "texto",
+          "v": "Compramos en el súper lo que haya; perdemos clientes de la mañana esos días."
+        },
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/reuniones/r-ambar.json#segmento-3",
+          "huella": "sha256:c3c49af5da6af063ca73bcab143229b397f311e7098fae2e14331cd3753fdcb6",
+          "cita": "Compramos en el súper lo que haya; perdemos clientes de la mañana esos días."
+        },
+        "huella": "sha256:bac42d70f118c789dd957eb076d354718441e9b90a0172a112670d3e4324dfd3"
+      },
+      {
+        "id": "asesor-ventas:r-nube-i1",
+        "inquilino": "agencia-lumbre",
+        "pieza": "asesor-ventas",
+        "afirma": "pain en Cafetería Nube (sintética): «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»",
+        "valor": {
+          "tipo": "texto",
+          "v": "El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera."
+        },
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/reuniones/r-nube.json#segmento-1",
+          "huella": "sha256:24a104eeb656b1a9873db20ff0b1307cd8b28ce475b118c8e3543ffb3d3ca10d",
+          "cita": "El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera."
+        },
+        "huella": "sha256:cf00fd8217d8c3236dc3da17020be60be5908165070bd72dff5ac483f4374102"
+      },
+      {
+        "id": "asesor-ventas:r-suscriptor-i1",
+        "inquilino": "agencia-lumbre",
+        "pieza": "asesor-ventas",
+        "afirma": "pain en Suscriptor 31 (sintético): «Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»",
+        "valor": {
+          "tipo": "texto",
+          "v": "Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar."
+        },
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/reuniones/r-suscriptor.json#segmento-0",
+          "huella": "sha256:1f6d2b70de9524fd0f12e716ecded464399aaf736a0f764393062080d0f1e261",
+          "cita": "Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar."
+        },
+        "huella": "sha256:9739644a5227c0630e6bd9dc8099f0bebd46fb2be3ae78d222514b6bf2dbddfd"
+      },
+      {
+        "id": "oraculo:COD-01",
+        "inquilino": "agencia-lumbre",
+        "pieza": "oraculo",
+        "afirma": "regla COD-01 (PROHIBIDO): [COD-01] PROHIBIDO dar crédito de más de 30 días a una cafetería nueva.",
+        "valor": {
+          "tipo": "texto",
+          "v": "[COD-01] PROHIBIDO dar crédito de más de 30 días a una cafetería nueva."
+        },
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/politicas/politicas-y-reglas.md",
+          "huella": "sha256:c42f12310107d66516d51b5835fff859fc7ab28c3f25fb5b0f15c36032c78ba2",
+          "cita": "[COD-01] PROHIBIDO dar crédito de más de 30 días a una cafetería nueva."
+        },
+        "huella": "sha256:a03a44abce6abbdb9890fdef26cd4f5d0ade05c2d31f8fb4200bc1d3fe924908"
+      },
+      {
+        "id": "oraculo:COD-02",
+        "inquilino": "agencia-lumbre",
+        "pieza": "oraculo",
+        "afirma": "regla COD-02 (PROHIBIDO): [COD-02] PROHIBIDO prometer tostado de menos de 7 días si la ruta no sale esa semana.",
+        "valor": {
+          "tipo": "texto",
+          "v": "[COD-02] PROHIBIDO prometer tostado de menos de 7 días si la ruta no sale esa semana."
+        },
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/politicas/politicas-y-reglas.md",
+          "huella": "sha256:fa7bbe37e1e6f655ceecd6f8973fa2e07c2b720f2b7a3af3e58e88324b6c27b1",
+          "cita": "[COD-02] PROHIBIDO prometer tostado de menos de 7 días si la ruta no sale esa semana."
+        },
+        "huella": "sha256:d906206ab7ca03f8f8ca8324d2ff1c17212d06036a12163ad99f092b73e48645"
+      },
+      {
+        "id": "oraculo:COD-03",
+        "inquilino": "agencia-lumbre",
+        "pieza": "oraculo",
+        "afirma": "regla COD-03 (PERMITIDO): [COD-03] PERMITIDO dar una bolsa de muestra por cafetería visitada.",
+        "valor": {
+          "tipo": "texto",
+          "v": "[COD-03] PERMITIDO dar una bolsa de muestra por cafetería visitada."
+        },
+        "fuente": {
+          "ruta": "sintetico:tostadora-bruma/politicas/politicas-y-reglas.md",
+          "huella": "sha256:7f92b0b75355c612422d70e0cdcf2ca5afa765f371138e8821f99abcb90e469b",
+          "cita": "[COD-03] PERMITIDO dar una bolsa de muestra por cafetería visitada."
+        },
+        "huella": "sha256:9d94c86927a5d357c21a436743832f5706f258160858a8f0070f4e613b4bf489"
+      },
+      {
+        "id": "entrevista:negocio.usuario",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "negocio.usuario: El último fue Café Ámbar, una cafetería de especialidad del centro; nos lo recomendó otro cliente.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.usuario",
+          "huella": "sha256:a24dc6745f3e6231030c3638fa60ff1bf49e03fc7d7b3f2cbe52db2a0ce289ed",
+          "cita": "El último fue Café Ámbar, una cafetería de especialidad del centro; nos lo recomendó otro cliente."
+        },
+        "huella": "sha256:c187f86bf7e54e843961c1ed07e4e975f07deaab4cd28043a003237165f554ba"
+      },
+      {
+        "id": "entrevista:negocio.dolor",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "negocio.dolor: Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.dolor",
+          "huella": "sha256:afb36e9d03e492b7cefa06b34a17dafd88b23f41696f33c6d8d5e601ff32db2d",
+          "cita": "Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes."
+        },
+        "huella": "sha256:1a6b92681c13aedd2e79f9077879999d85f2a6c591371f67dcd76dc6b7efd12b"
+      },
+      {
+        "id": "entrevista:negocio.costo",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "negocio.costo: Cada suscriptor que se va eran 390 pesos al mes.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.costo",
+          "huella": "sha256:13a5bd488790f866b5a28024e49aac7253fe3a89b9a73fedd1a08d1919e684ec",
+          "cita": "Cada suscriptor que se va eran 390 pesos al mes."
+        },
+        "huella": "sha256:7a32664e675a4b41063391abafc3633eb24d9ca0b05b94fb4ca44a49a8c49e84"
+      },
+      {
+        "id": "entrevista:negocio.flujo",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "negocio.flujo: Le llevamos muestra, la probó el barista, le mandamos precios por WhatsApp y a la semana hizo su primer pedido.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.flujo",
+          "huella": "sha256:ad9814517fc605d633743134331a02536ccffbb411ef4e80640c1be456b96955",
+          "cita": "Le llevamos muestra, la probó el barista, le mandamos precios por WhatsApp y a la semana hizo su primer pedido."
+        },
+        "huella": "sha256:3a50381d78dc3ee74b2b3b445ebf3d5b5d3b9b8486129bb40db65871376f0737"
+      },
+      {
+        "id": "entrevista:negocio.solucion",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "negocio.solucion: Café de especialidad tostado cada semana y entregado listo para servir.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.solucion",
+          "huella": "sha256:c8adb520c638f1a163c8c9758807078989cf70be0925e310c9c2034c617adcf8",
+          "cita": "Café de especialidad tostado cada semana y entregado listo para servir."
+        },
+        "huella": "sha256:f26f43046e54df2af3698d47e1f21960e2cf63131718d69d4be940c275b94d75"
+      },
+      {
+        "id": "entrevista:negocio.kpi",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "negocio.kpi: Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.kpi",
+          "huella": "sha256:4f29ef7139a000a3cbf0e08e774e8b915382b20490ff9b43b1487ad7f2c2aefa",
+          "cita": "Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente."
+        },
+        "huella": "sha256:f81f579f0f8f3aeb825a1bf5eeb798138cfab56f8bcec9feed25151607f5acb5"
+      },
+      {
+        "id": "entrevista:negocio.destino",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "negocio.destino: Por ruta propia dos veces por semana y por paquetería para las suscripciones.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.destino",
+          "huella": "sha256:ed8db8c6c41adaf599cd8ef3548f27e14d5f5887f1b0575069dd37d17040a45d",
+          "cita": "Por ruta propia dos veces por semana y por paquetería para las suscripciones."
+        },
+        "huella": "sha256:962be22e67b641811feb01b32c0a35d9b615eb5147b0d365bdc9206faf9df5a7"
+      },
+      {
+        "id": "entrevista:nicho.segmentos",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "nicho.segmentos: Cafeterías: 18 activas, unos 6,800 al mes cada una, 0 se fue el mes pasado, pagan a 30 días. Suscriptores: 140, 390 al mes, 16 cancelaron. Restaurantes por la D",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/nicho.segmentos",
+          "huella": "sha256:68bd5cd80fe96e74381ee989de7d506ddc0a3376b43bc63916801570db0201bf",
+          "cita": "Cafeterías: 18 activas, unos 6,800 al mes cada una, 0 se fue el mes pasado, pagan a 30 días. Suscriptores: 140, 390 al mes, 16 cancelaron. Restaurantes por la Distribuidora Altiplano: 90, unos 1,750 al mes cada uno, nos paga a 45 días."
+        },
+        "huella": "sha256:5d7c1305def2cdca6f49556986d9b4668322d5cc24db6a15a60c0c5891d6bf57"
+      },
+      {
+        "id": "entrevista:oferta.promesas",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "oferta.promesas: Café tostado hace menos de 7 días al entregarlo; lo demostramos con la fecha de tueste impresa en cada bolsa.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/oferta.promesas",
+          "huella": "sha256:8ae243d3493141e9a2f0a7aabd580cb33958136b9d2fc6c93220086bfbed6ccd",
+          "cita": "Café tostado hace menos de 7 días al entregarlo; lo demostramos con la fecha de tueste impresa en cada bolsa."
+        },
+        "huella": "sha256:fcfa1d03ef9abdf5f6251021e44b1fd19b9b385841f8ee27870a9f0b5033cd5c"
+      },
+      {
+        "id": "entrevista:adquisicion.canales",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "adquisicion.canales: Visitas con muestra a cafeterías: 18,000 pesos, 39 interesados, 11 compraron; Referidos de clientes: 9,000 pesos, 6 interesados, 2 compraron; Pauta en redes: 24",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/adquisicion.canales",
+          "huella": "sha256:693f736fa0ebb18328f43bf478a08ec7053f18ed5c815f7010950dd95f3be61f",
+          "cita": "Visitas con muestra a cafeterías: 18,000 pesos, 39 interesados, 11 compraron; Referidos de clientes: 9,000 pesos, 6 interesados, 2 compraron; Pauta en redes: 24,000 pesos, 67 interesados, 5 compraron; Ferias de café: 12,000 pesos, 16 interesados, 6 compraron"
+        },
+        "huella": "sha256:f3b7ec53d50eeda57e3b69c1384fa108a336a7086dda67dd25f3f1dc70951aee"
+      },
+      {
+        "id": "entrevista:finanzas.margenBruto",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "finanzas.margenBruto: Como el 42 % se nos va en grano verde, tueste y empaque.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/finanzas.margenBruto",
+          "huella": "sha256:577d787cb6d283d06747b93c737307ee0c4f426758459b1ba50a9a61a49d1089",
+          "cita": "Como el 42 % se nos va en grano verde, tueste y empaque."
+        },
+        "huella": "sha256:d5372ea5e8677a492f064fdc7cc5ce280477233a55ac255e5998339e67c0cfb7"
+      },
+      {
+        "id": "entrevista:finanzas.caja",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "finanzas.caja: Unos 210 mil pesos entre caja y banco.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/finanzas.caja",
+          "huella": "sha256:2332dcd150651bc15f611154a0f0d108a0afd8b629ed8a7893639f523cc0d53c",
+          "cita": "Unos 210 mil pesos entre caja y banco."
+        },
+        "huella": "sha256:7905bec7fafbe9dab6b6a510db40b37ce3a4fa32679315dfd93232662393d1bb"
+      },
+      {
+        "id": "entrevista:red.eslabones",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "red.eslabones: Somos dos socias: yo opero y Teresa puso el capital. La Distribuidora Altiplano se queda con el 18 % de lo de restaurantes y le dejaría unos 6 mil vender otra m",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/red.eslabones",
+          "huella": "sha256:33f11b87ded5c31ce68a521f964043a1321beea70926ae4b62b11d94b43fe258",
+          "cita": "Somos dos socias: yo opero y Teresa puso el capital. La Distribuidora Altiplano se queda con el 18 % de lo de restaurantes y le dejaría unos 6 mil vender otra marca, según su propia cotización. Agencia Lumbre nos cobra 9 mil al mes; su tarifa de lista para una cuenta chica es de 8 mil."
+        },
+        "huella": "sha256:7addb8f0b6c875324029a6502cb97b06a31987b92ce66c82529ad9595218d978"
+      },
+      {
+        "id": "entrevista:plan.objetivos",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "plan.objetivos: Yo necesito 30 mil al mes hoy y 60 mil en tres años, quiero 6 millones de patrimonio a diez y salir en doce años; riesgo medio. Teresa quiere su dinero de vuelt",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/plan.objetivos",
+          "huella": "sha256:a6a8518539ce9360efb71ffb48e10d85ecc7247b534b20c5e51b6bb6f466788f",
+          "cita": "Yo necesito 30 mil al mes hoy y 60 mil en tres años, quiero 6 millones de patrimonio a diez y salir en doce años; riesgo medio. Teresa quiere su dinero de vuelta con crecimiento, riesgo alto, salida a ocho años."
+        },
+        "huella": "sha256:df92f5080f235837d0eb849af87c8cee3273d7390995adcb055029c801283729"
+      },
+      {
+        "id": "entrevista:escenarios.premortem",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "escenarios.premortem: En el mes 8 la Distribuidora Altiplano se fue con otro tostador y perdimos la ruta de restaurantes. Desde el mes 10 las cafeterías nos pagaban a 60 días.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/escenarios.premortem",
+          "huella": "sha256:2250f74a8bb6dff12d67e691679c58360cd281e2b3d2c97c7d05c6a6ad5de6e5",
+          "cita": "En el mes 8 la Distribuidora Altiplano se fue con otro tostador y perdimos la ruta de restaurantes. Desde el mes 10 las cafeterías nos pagaban a 60 días."
+        },
+        "huella": "sha256:639bd7d2a49fe44436a9d6ebc2e3e86135ecf2a24dfd6b5682c42e052681c9ab"
+      },
+      {
+        "id": "entrevista:escenarios.choques",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "escenarios.choques: Sí, así fue.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/escenarios.choques",
+          "huella": "sha256:27b15ebf82f0d710ebfa54bfb415da53a2e733925cb2a6c09c7076fc33cebaf6",
+          "cita": "Sí, así fue."
+        },
+        "huella": "sha256:45542ed171717338bc5cebfcd21bd54d44a1bfb87d80d0f75433d12ca00b8f6c"
+      },
+      {
+        "id": "entrevista:escenarios.eslabonesFuturos",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "escenarios.eslabonesFuturos: Quiero sumar a Lucía, una barista que capacite a las cafeterías, desde el mes 4; le ofrezco 10 mil al mes y en otra tostadora le pagan 12 mil por lo mismo.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/escenarios.eslabonesFuturos",
+          "huella": "sha256:d6ec712b2f9e7b1c1b6f0a7681b92c181ffb0337ec33099c94cb58163c5e2705",
+          "cita": "Quiero sumar a Lucía, una barista que capacite a las cafeterías, desde el mes 4; le ofrezco 10 mil al mes y en otra tostadora le pagan 12 mil por lo mismo."
+        },
+        "huella": "sha256:551a2ca8a853a7547f91f65e2d395b1014946c9726a2ed48647551cf208161a8"
+      },
+      {
+        "id": "entrevista:escenarios.pesos",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "escenarios.pesos: Base 50, que se vaya la distribuidora 30, que paguen tarde 20.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/escenarios.pesos",
+          "huella": "sha256:1c46ad81b4713af393da9e65a27d6983e0fa08c3d218ce38ae03e5a7a37a2025",
+          "cita": "Base 50, que se vaya la distribuidora 30, que paguen tarde 20."
+        },
+        "huella": "sha256:89dc7c1a95364f750299e6cce8291493c992b957c172995a951f1101abe7eb7e"
+      },
+      {
+        "id": "entrevista:escenarios.topeCaja",
+        "inquilino": "agencia-lumbre",
+        "pieza": "entrevista",
+        "afirma": "escenarios.topeCaja: Hasta 150 mil pesos frente a la mejor opción.",
+        "valor": null,
+        "fuente": {
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/escenarios.topeCaja",
+          "huella": "sha256:80f7f7786579746b208a713c88903ebd8f6ef568aee9ea29e13cb554c97605fa",
+          "cita": "Hasta 150 mil pesos frente a la mejor opción."
+        },
+        "huella": "sha256:34664d5edb5d0bcf71f04268d8ba3e4c5905f268e90fd96d13e0dbbf92459538"
+      }
+    ],
+    "casos": [
+      {
+        "id": "CU-01",
+        "categoria": "cliente",
+        "quien": "Cafeterías de especialidad",
+        "momento": "en una reunión de discovery del 2026-08-12",
+        "intenta": "recibir lo que Tostadora Bruma (sintética) resuelve: Café de especialidad tostado cada semana y entregado listo para servir.",
+        "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»",
+        "cuesta": "no medido",
+        "dolores": [
+          "D-01",
+          "D-02",
+          "D-03"
+        ]
+      },
+      {
+        "id": "CU-02",
+        "categoria": "cliente",
+        "quien": "Suscriptores en casa",
+        "momento": "en una reunión de revision_tecnica del 2026-09-20",
+        "intenta": "recibir lo que Tostadora Bruma (sintética) resuelve: Café de especialidad tostado cada semana y entregado listo para servir.",
+        "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»",
+        "cuesta": "no medido",
+        "dolores": [
+          "D-04"
+        ]
+      },
+      {
+        "id": "CU-03",
+        "categoria": "operación",
+        "quien": "quien decide en Tostadora Bruma (sintética)",
+        "momento": "al contestar «La última vez que un cliente le buscó, ¿qué se le estaba complicando? Cuénteme lo que pasó.»",
+        "intenta": "recibir lo que Tostadora Bruma (sintética) resuelve: Café de especialidad tostado cada semana y entregado listo para servir.",
+        "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»",
+        "cuesta": "Cada suscriptor que se va eran 390 pesos al mes.",
+        "dolores": [
+          "D-05",
+          "D-06"
+        ]
+      }
+    ],
+    "dolores": [
+      {
+        "cita": "Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.",
+        "ruta": "sintetico:tostadora-bruma/reuniones/r-ambar.json#segmento-1",
+        "quien": "Cafeterías de especialidad",
+        "momento": "en una reunión de discovery del 2026-08-12",
+        "categoria": "cliente",
+        "id": "D-01"
+      },
+      {
+        "cita": "Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.",
+        "ruta": "sintetico:tostadora-bruma/reuniones/r-ambar.json#segmento-3",
+        "quien": "Cafeterías de especialidad",
+        "momento": "en una reunión de discovery del 2026-08-12",
+        "categoria": "cliente",
+        "id": "D-02"
+      },
+      {
+        "cita": "El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.",
+        "ruta": "sintetico:tostadora-bruma/reuniones/r-nube.json#segmento-1",
+        "quien": "Cafeterías de especialidad",
+        "momento": "en una reunión de revision_tecnica del 2026-09-03",
+        "categoria": "cliente",
+        "id": "D-03"
+      },
+      {
+        "cita": "Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.",
+        "ruta": "sintetico:tostadora-bruma/reuniones/r-suscriptor.json#segmento-0",
+        "quien": "Suscriptores en casa",
+        "momento": "en una reunión de revision_tecnica del 2026-09-20",
+        "categoria": "cliente",
+        "id": "D-04"
+      },
+      {
+        "cita": "Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.",
+        "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.dolor",
+        "quien": "quien decide en Tostadora Bruma (sintética)",
+        "momento": "al contestar «La última vez que un cliente le buscó, ¿qué se le estaba complicando? Cuénteme lo que pasó.»",
+        "categoria": "operación",
+        "id": "D-05"
+      },
+      {
+        "cita": "Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.",
+        "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.kpi",
+        "quien": "quien decide en Tostadora Bruma (sintética)",
+        "momento": "al contestar «¿Qué número revisa cada mes para saber si va bien?»",
+        "categoria": "operación",
+        "id": "D-06"
+      }
+    ],
+    "canales": [
+      {
+        "canal": "muestras",
+        "conversion": {
+          "estado": "medido",
+          "media": 0.2875,
+          "intervalo90": [
+            0.17747167993593393,
+            0.40975252743328383
+          ],
+          "observaciones": 39,
+          "prior": {
+            "tipo": "debil",
+            "motivo": "Jeffreys Beta(½, ½): sin dato previo del inquilino ni referencia citada"
+          }
+        },
+        "llegada": {
+          "estado": "medido",
+          "media": 2.194322537636798,
+          "intervalo90": [
+            1.653305202142189,
+            2.7984172753277567
+          ],
+          "observaciones": 18,
+          "prior": {
+            "tipo": "debil",
+            "motivo": "Gamma(½, 0.001): sin dato previo del inquilino ni referencia citada"
+          }
+        },
+        "thetaMedia": 0.6308677295705793
+      },
+      {
+        "canal": "referidos",
+        "conversion": {
+          "estado": "no_medido",
+          "motivo": "6 observaciones; el mínimo de este parámetro es 10",
+          "observaciones": 6,
+          "prior": {
+            "tipo": "debil",
+            "motivo": "Jeffreys Beta(½, ½): sin dato previo del inquilino ni referencia citada"
+          }
+        },
+        "llegada": {
+          "estado": "medido",
+          "media": 0.7221419842239751,
+          "intervalo90": [
+            0.32728943104664876,
+            1.2421971166997776
+          ],
+          "observaciones": 9,
+          "prior": {
+            "tipo": "debil",
+            "motivo": "Gamma(½, 0.001): sin dato previo del inquilino ni referencia citada"
+          }
+        },
+        "thetaMedia": 0.25790785150856255
+      },
+      {
+        "canal": "pauta",
+        "conversion": {
+          "estado": "medido",
+          "media": 0.08088235294117647,
+          "intervalo90": [
+            0.034723447294254584,
+            0.14104839642686784
+          ],
+          "observaciones": 67,
+          "prior": {
+            "tipo": "debil",
+            "motivo": "Jeffreys Beta(½, ½): sin dato previo del inquilino ni referencia citada"
+          }
+        },
+        "llegada": {
+          "estado": "medido",
+          "media": 2.812382817382609,
+          "intervalo90": [
+            2.2739911770117684,
+            3.398110511935303
+          ],
+          "observaciones": 24,
+          "prior": {
+            "tipo": "debil",
+            "motivo": "Gamma(½, 0.001): sin dato previo del inquilino ni referencia citada"
+          }
+        },
+        "thetaMedia": 0.22747213964124044
+      },
+      {
+        "canal": "ferias",
+        "conversion": {
+          "estado": "medido",
+          "media": 0.38235294117647056,
+          "intervalo90": [
+            0.20184206531257587,
+            0.5790577082339041
+          ],
+          "observaciones": 16,
+          "prior": {
+            "tipo": "debil",
+            "motivo": "Jeffreys Beta(½, ½): sin dato previo del inquilino ni referencia citada"
+          }
+        },
+        "llegada": {
+          "estado": "medido",
+          "media": 1.3748854262144823,
+          "intervalo90": [
+            0.869366469074289,
+            1.9748305940783228
+          ],
+          "observaciones": 12,
+          "prior": {
+            "tipo": "debil",
+            "motivo": "Gamma(½, 0.001): sin dato previo del inquilino ni referencia citada"
+          }
+        },
+        "thetaMedia": 0.5256914864937726
+      }
+    ],
+    "unidad": {
+      "derivaciones": [
+        {
+          "id": "CAF.contribucion",
+          "cifra": "contribución mensual por cliente de Cafeterías de especialidad",
+          "formula": "producto-piso",
+          "unidad": "centavos",
+          "insumos": [
+            {
+              "nombre": "ticket",
+              "valor": 680000,
+              "fuente": "expediente:nicho.segmentos"
+            },
+            {
+              "nombre": "margen bruto − rev share",
+              "valor": 0.42,
+              "fuente": "expediente:finanzas.margenBruto − términos de la red (0)"
+            }
+          ],
+          "valor": {
+            "num": 285600,
+            "den": 1
+          },
+          "noMedido": null
+        },
+        {
+          "id": "CAF.churn",
+          "cifra": "bajas mensuales de Cafeterías de especialidad",
+          "formula": "fraccion",
+          "unidad": "proporcion",
+          "insumos": [
+            {
+              "nombre": "bajas del mes",
+              "valor": 0,
+              "fuente": "expediente:nicho.segmentos"
+            },
+            {
+              "nombre": "activos",
+              "valor": 18,
+              "fuente": "expediente:nicho.segmentos"
+            }
+          ],
+          "valor": {
+            "num": 0,
+            "den": 18
+          },
+          "noMedido": null
+        },
+        {
+          "id": "CAF.ltv",
+          "cifra": "LTV de Cafeterías de especialidad",
+          "formula": "producto-piso",
+          "unidad": "centavos",
+          "insumos": [],
+          "valor": null,
+          "noMedido": "sin bajas observadas en el mes: la vida esperada no se mide (no es infinita)"
+        },
+        {
+          "id": "CAF.cac",
+          "cifra": "CAC de Cafeterías de especialidad (90 días)",
+          "formula": "cociente-piso",
+          "unidad": "centavos",
+          "insumos": [
+            {
+              "nombre": "gasto de sus canales",
+              "valor": 2700000,
+              "fuente": "expediente:adquisicion.canales"
+            },
+            {
+              "nombre": "clientes nuevos",
+              "valor": 13,
+              "fuente": "expediente:adquisicion.canales"
+            }
+          ],
+          "valor": {
+            "num": 207692,
+            "den": 1
+          },
+          "noMedido": null
+        },
+        {
+          "id": "CAF.payback",
+          "cifra": "meses para recuperar el CAC de Cafeterías de especialidad",
+          "formula": "fraccion",
+          "unidad": "meses",
+          "insumos": [
+            {
+              "nombre": "CAC",
+              "valor": 207692,
+              "fuente": "CAF.cac"
+            },
+            {
+              "nombre": "contribución mensual",
+              "valor": 285600,
+              "fuente": "CAF.contribucion"
+            }
+          ],
+          "valor": {
+            "num": 207692,
+            "den": 285600
+          },
+          "noMedido": null
+        },
+        {
+          "id": "SUS.contribucion",
+          "cifra": "contribución mensual por cliente de Suscriptores en casa",
+          "formula": "producto-piso",
+          "unidad": "centavos",
+          "insumos": [
+            {
+              "nombre": "ticket",
+              "valor": 39000,
+              "fuente": "expediente:nicho.segmentos"
+            },
+            {
+              "nombre": "margen bruto − rev share",
+              "valor": 0.42,
+              "fuente": "expediente:finanzas.margenBruto − términos de la red (0)"
+            }
+          ],
+          "valor": {
+            "num": 16380,
+            "den": 1
+          },
+          "noMedido": null
+        },
+        {
+          "id": "SUS.churn",
+          "cifra": "bajas mensuales de Suscriptores en casa",
+          "formula": "fraccion",
+          "unidad": "proporcion",
+          "insumos": [
+            {
+              "nombre": "bajas del mes",
+              "valor": 16,
+              "fuente": "expediente:nicho.segmentos"
+            },
+            {
+              "nombre": "activos",
+              "valor": 140,
+              "fuente": "expediente:nicho.segmentos"
+            }
+          ],
+          "valor": {
+            "num": 16,
+            "den": 140
+          },
+          "noMedido": null
+        },
+        {
+          "id": "SUS.ltv",
+          "cifra": "LTV de Suscriptores en casa (contribución × activos ÷ bajas)",
+          "formula": "cociente-piso",
+          "unidad": "centavos",
+          "insumos": [
+            {
+              "nombre": "contribución × activos",
+              "valor": 2293200,
+              "fuente": "SUS.contribucion × expediente:nicho.segmentos"
+            },
+            {
+              "nombre": "bajas del mes",
+              "valor": 16,
+              "fuente": "expediente:nicho.segmentos"
+            }
+          ],
+          "valor": {
+            "num": 143325,
+            "den": 1
+          },
+          "noMedido": null
+        },
+        {
+          "id": "SUS.cac",
+          "cifra": "CAC de Suscriptores en casa (90 días)",
+          "formula": "cociente-piso",
+          "unidad": "centavos",
+          "insumos": [
+            {
+              "nombre": "gasto de sus canales",
+              "valor": 3600000,
+              "fuente": "expediente:adquisicion.canales"
+            },
+            {
+              "nombre": "clientes nuevos",
+              "valor": 11,
+              "fuente": "expediente:adquisicion.canales"
+            }
+          ],
+          "valor": {
+            "num": 327272,
+            "den": 1
+          },
+          "noMedido": null
+        },
+        {
+          "id": "SUS.payback",
+          "cifra": "meses para recuperar el CAC de Suscriptores en casa",
+          "formula": "fraccion",
+          "unidad": "meses",
+          "insumos": [
+            {
+              "nombre": "CAC",
+              "valor": 327272,
+              "fuente": "SUS.cac"
+            },
+            {
+              "nombre": "contribución mensual",
+              "valor": 16380,
+              "fuente": "SUS.contribucion"
+            }
+          ],
+          "valor": {
+            "num": 327272,
+            "den": 16380
+          },
+          "noMedido": null
+        },
+        {
+          "id": "SUS.ltv-cac",
+          "cifra": "LTV ÷ CAC de Suscriptores en casa",
+          "formula": "fraccion",
+          "unidad": "razon",
+          "insumos": [
+            {
+              "nombre": "LTV",
+              "valor": 143325,
+              "fuente": "SUS.ltv"
+            },
+            {
+              "nombre": "CAC",
+              "valor": 327272,
+              "fuente": "SUS.cac"
+            }
+          ],
+          "valor": {
+            "num": 143325,
+            "den": 327272
+          },
+          "noMedido": null
+        },
+        {
+          "id": "RES.contribucion",
+          "cifra": "contribución mensual por cliente de Restaurantes por la distribuidora",
+          "formula": "producto-piso",
+          "unidad": "centavos",
+          "insumos": [
+            {
+              "nombre": "ticket",
+              "valor": 175000,
+              "fuente": "expediente:nicho.segmentos"
+            },
+            {
+              "nombre": "margen bruto − rev share",
+              "valor": 0.3533,
+              "fuente": "expediente:finanzas.margenBruto − términos de la red (0.0667)"
+            }
+          ],
+          "valor": {
+            "num": 61827,
+            "den": 1
+          },
+          "noMedido": null
+        },
+        {
+          "id": "RES.churn",
+          "cifra": "bajas mensuales de Restaurantes por la distribuidora",
+          "formula": "fraccion",
+          "unidad": "proporcion",
+          "insumos": [
+            {
+              "nombre": "bajas del mes",
+              "valor": 0,
+              "fuente": "expediente:nicho.segmentos"
+            },
+            {
+              "nombre": "activos",
+              "valor": 90,
+              "fuente": "expediente:nicho.segmentos"
+            }
+          ],
+          "valor": {
+            "num": 0,
+            "den": 90
+          },
+          "noMedido": null
+        },
+        {
+          "id": "RES.ltv",
+          "cifra": "LTV de Restaurantes por la distribuidora",
+          "formula": "producto-piso",
+          "unidad": "centavos",
+          "insumos": [],
+          "valor": null,
+          "noMedido": "sin bajas observadas en el mes: la vida esperada no se mide (no es infinita)"
+        },
+        {
+          "id": "RES.cac",
+          "cifra": "CAC de Restaurantes por la distribuidora (90 días)",
+          "formula": "cociente-piso",
+          "unidad": "centavos",
+          "insumos": [
+            {
+              "nombre": "gasto de sus canales",
+              "valor": 0,
+              "fuente": "expediente:adquisicion.canales"
+            },
+            {
+              "nombre": "clientes nuevos",
+              "valor": 0,
+              "fuente": "expediente:adquisicion.canales"
+            }
+          ],
+          "valor": null,
+          "noMedido": "ningún cliente nuevo medido por canal en este segmento"
+        },
+        {
+          "id": "negocio.margen",
+          "cifra": "margen bruto mensual",
+          "formula": "producto-piso",
+          "unidad": "centavos",
+          "insumos": [
+            {
+              "nombre": "ingreso mensual",
+              "valor": 33457587,
+              "fuente": "expediente:finanzas.ingresosMensuales"
+            },
+            {
+              "nombre": "margen bruto",
+              "valor": 0.42,
+              "fuente": "expediente:finanzas.margenBruto"
+            }
+          ],
+          "valor": {
+            "num": 14052186,
+            "den": 1
+          },
+          "noMedido": null
+        },
+        {
+          "id": "negocio.agentes",
+          "cifra": "costo de agentes del mes (USD en centavos)",
+          "formula": "copia",
+          "unidad": "centavos",
+          "insumos": [
+            {
+              "nombre": "costo medido de 0 llamada(s)",
+              "valor": 0,
+              "fuente": "contabilidad de tokens: el laboratorio no llamó a ningún modelo (0 llamadas)"
+            }
+          ],
+          "valor": {
+            "num": 0,
+            "den": 1
+          },
+          "noMedido": null
+        },
+        {
+          "id": "negocio.resultado",
+          "cifra": "margen bruto − gasto fijo − pagos a la red",
+          "formula": "resta",
+          "unidad": "centavos",
+          "insumos": [
+            {
+              "nombre": "margen bruto",
+              "valor": 14052186,
+              "fuente": "negocio.margen"
+            },
+            {
+              "nombre": "gasto fijo",
+              "valor": 7850000,
+              "fuente": "expediente:finanzas.gastoFijoMensual"
+            },
+            {
+              "nombre": "pagos fijos a la red",
+              "valor": 3735000,
+              "fuente": "expediente:red.eslabones"
+            }
+          ],
+          "valor": {
+            "num": 2467186,
+            "den": 1
+          },
+          "noMedido": null
+        },
+        {
+          "id": "negocio.runway",
+          "cifra": "meses de caja al ritmo de quema",
+          "formula": "fraccion",
+          "unidad": "meses",
+          "insumos": [],
+          "valor": null,
+          "noMedido": "el negocio no quema caja al mes: el runway no aplica"
+        }
+      ],
+      "porSegmento": {
+        "CAF": {
+          "contribucion": "CAF.contribucion",
+          "churn": "CAF.churn",
+          "ltv": "CAF.ltv",
+          "cac": "CAF.cac",
+          "payback": "CAF.payback"
+        },
+        "SUS": {
+          "contribucion": "SUS.contribucion",
+          "churn": "SUS.churn",
+          "ltv": "SUS.ltv",
+          "cac": "SUS.cac",
+          "payback": "SUS.payback",
+          "ltvCac": "SUS.ltv-cac"
+        },
+        "RES": {
+          "contribucion": "RES.contribucion",
+          "churn": "RES.churn",
+          "ltv": "RES.ltv",
+          "cac": "RES.cac"
+        }
+      }
+    },
+    "fallosFinanzas": [],
+    "diagnostico": {
+      "inquilino": "agencia-lumbre",
+      "letras": [
+        {
+          "letra": "N",
+          "nombre": "Nicho",
+          "hechos": [
+            "inventario:reunion-r-ambar",
+            "inventario:reunion-r-nube",
+            "inventario:reunion-r-suscriptor",
+            "asesor-ventas:r-ambar-i1",
+            "asesor-ventas:r-ambar-i2",
+            "asesor-ventas:r-nube-i1",
+            "asesor-ventas:r-suscriptor-i1",
+            "entrevista:negocio.usuario",
+            "entrevista:negocio.dolor",
+            "entrevista:negocio.costo",
+            "entrevista:nicho.segmentos"
+          ],
+          "casos": [
+            "CU-01",
+            "CU-02",
+            "CU-03"
+          ],
+          "posterior": [],
+          "viabilidad": [
+            "CAF: meses para recuperar el CAC de Cafeterías de especialidad = 0.73 (derivación CAF.payback)",
+            "SUS: LTV ÷ CAC de Suscriptores en casa = 0.44 (derivación SUS.ltv-cac)",
+            "SUS: meses para recuperar el CAC de Suscriptores en casa = 19.98 (derivación SUS.payback)"
+          ],
+          "huecos": [],
+          "estado": "con-evidencia"
+        },
+        {
+          "letra": "O",
+          "nombre": "Oferta",
+          "hechos": [
+            "oraculo:COD-01",
+            "oraculo:COD-02",
+            "oraculo:COD-03",
+            "entrevista:negocio.solucion",
+            "entrevista:oferta.promesas"
+          ],
+          "casos": [
+            "CU-01",
+            "CU-02",
+            "CU-03"
+          ],
+          "posterior": [],
+          "viabilidad": [],
+          "huecos": [
+            {
+              "campo": "oferta.garantia",
+              "pregunta": "¿Qué pasa si un cliente queda inconforme? ¿Ha devuelto dinero alguna vez?"
+            }
+          ],
+          "estado": "con-evidencia"
+        },
+        {
+          "letra": "V",
+          "nombre": "Vehículo",
+          "hechos": [
+            "entrevista:negocio.flujo",
+            "entrevista:negocio.destino",
+            "entrevista:red.eslabones"
+          ],
+          "casos": [],
+          "posterior": [
+            "términos de la red: «robusta», escogida por quien decide"
+          ],
+          "viabilidad": [],
+          "huecos": [],
+          "estado": "con-evidencia"
+        },
+        {
+          "letra": "A",
+          "nombre": "Adquisición",
+          "hechos": [
+            "entrevista:adquisicion.canales"
+          ],
+          "casos": [],
+          "posterior": [
+            "muestras: conversión media 28.7 %, IC90 [17.7, 41.0] %",
+            "referidos: conversión no medido (6 observaciones; el mínimo de este parámetro es 10)",
+            "pauta: conversión media 8.1 %, IC90 [3.5, 14.1] %",
+            "ferias: conversión media 38.2 %, IC90 [20.2, 57.9] %",
+            "decisión: explorar — la menor pérdida esperada (muestras: 0.0716) no baja del umbral 0.012617: se sigue probando con el reparto de Thompson"
+          ],
+          "viabilidad": [
+            "CAF: meses para recuperar el CAC de Cafeterías de especialidad = 0.73 (derivación CAF.payback)",
+            "SUS: LTV ÷ CAC de Suscriptores en casa = 0.44 (derivación SUS.ltv-cac)",
+            "SUS: meses para recuperar el CAC de Suscriptores en casa = 19.98 (derivación SUS.payback)"
+          ],
+          "huecos": [],
+          "estado": "con-evidencia"
+        }
+      ]
+    },
+    "caso": {
+      "estado": "derivado",
+      "supuestos": [
+        {
+          "donde": "politica",
+          "valor": "(objeto completo)",
+          "origen": "plantilla del laboratorio del Estratega: tools/estratega-360/laboratorio/casos/taller-cocinas.json (sha256:675fcb0f0e9db00006ddcf85e78f67d0c0e15854b29c39e26adad428516e943c)"
+        },
+        {
+          "donde": "semilla",
+          "valor": 777,
+          "origen": "plantilla del laboratorio del Estratega: tools/estratega-360/laboratorio/casos/taller-cocinas.json"
+        },
+        {
+          "donde": "inicio/fin",
+          "valor": "2026-10..2029-10",
+          "origen": "supuesto del motor: horizonte de 36 meses desde el corte"
+        },
+        {
+          "donde": "entidades.OP",
+          "valor": "opco SAS que traslada IVA",
+          "origen": "supuesto del motor: una sola sociedad operativa"
+        },
+        {
+          "donde": "libros.opco.salida",
+          "valor": "ebitda12 × 5",
+          "origen": "supuesto del motor: múltiplo de salida de la plantilla"
+        },
+        {
+          "donde": "areas/asignaciones",
+          "valor": "un área única con las horas declaradas",
+          "origen": "supuesto del motor: sin desglose de horas por área"
+        },
+        {
+          "donde": "giro",
+          "valor": null,
+          "origen": "sin giro en el catálogo firmado: los rangos de las palancas son «supuesto del motor»"
+        },
+        {
+          "donde": "partes.C2.tarifa",
+          "valor": 0,
+          "origen": "supuesto: sin lo que ganaría en otra parte, su tiempo se valúa en 0 y su piso queda desconocido"
+        },
+        {
+          "donde": "lineas.lin-CAF.crec",
+          "valor": 0,
+          "origen": "supuesto del motor: prospectos planos; el crecimiento lo prueban los experimentos, no se asume"
+        },
+        {
+          "donde": "lineas.lin-CAF.mercado",
+          "valor": 190,
+          "origen": "supuesto del motor: mercado alcanzable = 10 × activos (sin dato de tamaño del nicho)"
+        },
+        {
+          "donde": "lineas.lin-SUS.crec",
+          "valor": 0,
+          "origen": "supuesto del motor: prospectos planos; el crecimiento lo prueban los experimentos, no se asume"
+        },
+        {
+          "donde": "lineas.lin-SUS.mercado",
+          "valor": 1410,
+          "origen": "supuesto del motor: mercado alcanzable = 10 × activos (sin dato de tamaño del nicho)"
+        },
+        {
+          "donde": "lineas.lin-RES.leads0/conv/cac",
+          "valor": 0,
+          "origen": "supuesto: ningún canal declarado le llega a este segmento (lo origina su aliado o nadie lo midió)"
+        },
+        {
+          "donde": "lineas.lin-RES.crec",
+          "valor": 0,
+          "origen": "supuesto del motor: prospectos planos; el crecimiento lo prueban los experimentos, no se asume"
+        },
+        {
+          "donde": "lineas.lin-RES.mercado",
+          "valor": 910,
+          "origen": "supuesto del motor: mercado alcanzable = 10 × activos (sin dato de tamaño del nicho)"
+        }
+      ],
+      "escenarios": {
+        "base": {
+          "crec": 1,
+          "churn": 1,
+          "precio": 1,
+          "conv": 1,
+          "choques": []
+        },
+        "se-va-a1": {
+          "crec": 1,
+          "churn": 1,
+          "precio": 1,
+          "conv": 1,
+          "choques": [
+            {
+              "id": "pm1",
+              "mes": "2027-06",
+              "motivo": "En el mes 8 la Distribuidora Altiplano se fue con otro tostador y perdimos la ruta de restaurantes.",
+              "tipo": "sale-aliado",
+              "parte": "A1"
+            }
+          ]
+        },
+        "paga-tarde-caf": {
+          "crec": 1,
+          "churn": 1,
+          "precio": 1,
+          "conv": 1,
+          "choques": [
+            {
+              "id": "pm2",
+              "mes": "2027-08",
+              "motivo": "Desde el mes 10 las cafeterías nos pagaban a 60 días.",
+              "tipo": "paga-tarde",
+              "pagador": "pag-CAF",
+              "meses": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "turno-25": {
+    "hechos": [
+      {
+        "id": "inventario:marca",
+        "inquilino": "turno-25",
+        "pieza": "inventario",
+        "afirma": "marca única «Turno 25», confirmada en su guía",
+        "valor": null,
+        "fuente": {
+          "ruta": ".claude/design-systems/turno-25/tokens.json",
+          "huella": "sha256:7325e23dd77fb277fd5579c108c27c2775ee460bb6824501ba7d36de52fed429"
+        },
+        "huella": "sha256:166a59585845b68752aef81f964de07cf3c39f4e867ac6b2d154ce909757c7db"
+      },
+      {
+        "id": "inventario:indice",
+        "inquilino": "turno-25",
+        "pieza": "inventario",
+        "afirma": "16 productos en el índice del portafolio",
+        "valor": null,
+        "fuente": {
+          "ruta": "BUSINESS_LOGIC.md#1-productos",
+          "huella": "sha256:c434472ca3924efaca39abe30efc9439e8d867741e851e043c89cb17ba52788e"
+        },
+        "huella": "sha256:e8f05676ebd5f55b7aa8eb58ea6ef03be3e9b3c0eddc4752e04313c6e666e29e"
+      },
+      {
+        "id": "inventario:manifiesto-estratega-360",
+        "inquilino": "turno-25",
+        "pieza": "inventario",
+        "afirma": "manifiesto de producto estratega-360.json",
+        "valor": null,
+        "fuente": {
+          "ruta": "productos/estratega-360.json",
+          "huella": "sha256:c3b0a61c87c99d478ad0a2949dcc4034d2eefd486332cea1f9bc69ee39d98034"
+        },
+        "huella": "sha256:09bdb98662a981072e3c3279942f63dd3fd3f9f2890247f25c829fd91e2d7a37"
+      },
+      {
+        "id": "inventario:manifiesto-recepcion",
+        "inquilino": "turno-25",
+        "pieza": "inventario",
+        "afirma": "manifiesto de producto recepcion.json",
+        "valor": null,
+        "fuente": {
+          "ruta": "productos/recepcion.json",
+          "huella": "sha256:23e5c1961822c767a71c0dde29880f600dbea0f9f56771354e83be773db40dac"
+        },
+        "huella": "sha256:2457642e8583cdd12e6ae67768d38e45117bf3fb6e8972877c50eaae7c183f68"
+      },
+      {
+        "id": "inventario:manifiesto-soporte-sap",
+        "inquilino": "turno-25",
+        "pieza": "inventario",
+        "afirma": "manifiesto de producto soporte-sap.json",
+        "valor": null,
+        "fuente": {
+          "ruta": "productos/soporte-sap.json",
+          "huella": "sha256:e48a41befd369bde2fa72aed0199c9c964df2d4d08ab7ea2d4d3a13a68b1836a"
+        },
+        "huella": "sha256:df2f643526b2fcf5799e21cee7fef6be2409fb22a6e6b676a517b547a1c90c7f"
+      },
+      {
+        "id": "inventario:manifiesto-ventas-whatsapp",
+        "inquilino": "turno-25",
+        "pieza": "inventario",
+        "afirma": "manifiesto de producto ventas-whatsapp.json",
+        "valor": null,
+        "fuente": {
+          "ruta": "productos/ventas-whatsapp.json",
+          "huella": "sha256:d6424f27a03e34bed7660cf45b2169db205916773a4a486041037c6a1a249cc9"
+        },
+        "huella": "sha256:15677754398e869cd1ef50db76446eaec60775964dfe7bb9b3f90af382aac00d"
+      },
+      {
+        "id": "inventario:promesas",
+        "inquilino": "turno-25",
+        "pieza": "inventario",
+        "afirma": "10 promesas aprobadas y 3 nichos de landing-nicho",
+        "valor": null,
+        "fuente": {
+          "ruta": "docs/goals/landing-nicho-casa.json",
+          "huella": "sha256:14e5d5d075857639ca0dbf072a24ed06cac36fba01ede259b20a5d2f98b3155f"
+        },
+        "huella": "sha256:c129de10e766c28aec29af0ce3c2e0e6f92fe9bebfd2e59d841729134fe96915"
+      }
+    ],
+    "casos": [],
+    "dolores": [],
+    "canales": [],
+    "unidad": {
+      "derivaciones": [
+        {
+          "id": "negocio.margen",
+          "cifra": "margen bruto mensual",
+          "formula": "producto-piso",
+          "unidad": "centavos",
+          "insumos": [],
+          "valor": null,
+          "noMedido": "faltan los ingresos o el margen"
+        },
+        {
+          "id": "negocio.agentes",
+          "cifra": "costo de agentes del mes (USD en centavos)",
+          "formula": "copia",
+          "unidad": "centavos",
+          "insumos": [
+            {
+              "nombre": "costo medido de 0 llamada(s)",
+              "valor": 0,
+              "fuente": "contabilidad de tokens: el laboratorio no llamó a ningún modelo (0 llamadas)"
+            }
+          ],
+          "valor": {
+            "num": 0,
+            "den": 1
+          },
+          "noMedido": null
+        }
+      ],
+      "porSegmento": {}
+    },
+    "fallosFinanzas": [],
+    "diagnostico": {
+      "inquilino": "turno-25",
+      "letras": [
+        {
+          "letra": "N",
+          "nombre": "Nicho",
+          "hechos": [
+            "inventario:promesas"
+          ],
+          "casos": [],
+          "posterior": [],
+          "viabilidad": [],
+          "huecos": [
+            {
+              "campo": "negocio.usuario",
+              "pregunta": "Piense en su último cliente nuevo: ¿quién era y a qué se dedica?"
+            },
+            {
+              "campo": "negocio.dolor",
+              "pregunta": "La última vez que un cliente le buscó, ¿qué se le estaba complicando? Cuénteme lo que pasó."
+            },
+            {
+              "campo": "negocio.costo",
+              "pregunta": "¿Cuánto le costaba a ese cliente ese problema: tiempo, dinero o clientes que perdía?"
+            },
+            {
+              "campo": "nicho.segmentos",
+              "pregunta": "Por tipo de cliente: ¿cuántos activos tiene, cuánto le paga cada uno al mes, cuántos se fueron el último mes y a cuántos días le pagan?"
+            }
+          ],
+          "estado": "con-evidencia"
+        },
+        {
+          "letra": "O",
+          "nombre": "Oferta",
+          "hechos": [
+            "inventario:promesas"
+          ],
+          "casos": [],
+          "posterior": [],
+          "viabilidad": [],
+          "huecos": [
+            {
+              "campo": "negocio.solucion",
+              "pregunta": "En una sola frase, ¿qué le resuelve Turno 25 a ese cliente?"
+            },
+            {
+              "campo": "oferta.garantia",
+              "pregunta": "¿Qué pasa si un cliente queda inconforme? ¿Ha devuelto dinero alguna vez?"
+            }
+          ],
+          "estado": "con-evidencia"
+        },
+        {
+          "letra": "V",
+          "nombre": "Vehículo",
+          "hechos": [
+            "inventario:indice",
+            "inventario:manifiesto-estratega-360",
+            "inventario:manifiesto-recepcion",
+            "inventario:manifiesto-soporte-sap",
+            "inventario:manifiesto-ventas-whatsapp"
+          ],
+          "casos": [],
+          "posterior": [],
+          "viabilidad": [],
+          "huecos": [
+            {
+              "campo": "negocio.flujo",
+              "pregunta": "Desde que ese cliente le encontró hasta que le pagó, ¿qué pasó paso a paso?"
+            },
+            {
+              "campo": "negocio.destino",
+              "pregunta": "¿Cómo le llega al cliente lo que vende: en persona, por envío o en digital?"
+            },
+            {
+              "campo": "red.eslabones",
+              "pregunta": "¿Quién más gana con cada venta (socios, distribuidores, la agencia), cuánto recibe hoy al mes y cuánto ganaría haciendo lo mismo en otro lado?"
+            }
+          ],
+          "estado": "con-evidencia"
+        },
+        {
+          "letra": "A",
+          "nombre": "Adquisición",
+          "hechos": [],
+          "casos": [],
+          "posterior": [],
+          "viabilidad": [],
+          "huecos": [
+            {
+              "campo": "adquisicion.canales",
+              "pregunta": "En los últimos 90 días, por cada canal: ¿cuánto invirtió, cuántos interesados llegaron, cuántos compraron y qué tipo de cliente le llega por ahí?"
+            }
+          ],
+          "estado": "hueco"
+        }
+      ]
+    },
+    "caso": {
+      "estado": "falta",
+      "faltan": [
+        "nicho.segmentos",
+        "red.eslabones",
+        "plan.objetivos",
+        "finanzas.caja",
+        "finanzas.margenBruto",
+        "adquisicion.canales",
+        "escenarios.choques",
+        "corte (el último mes con datos)"
+      ]
+    }
+  }
+}

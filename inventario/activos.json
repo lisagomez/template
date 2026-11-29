@@ -283,6 +283,14 @@
    "cubre": ["src/features/estratega-360", "scripts/estratega-360"]
   },
   {
+   "id": "TPL-growth-nova",
+   "nombre": "Growth NOVA de marca blanca, agent first: entrevista A2A que solo pregunta lo que falta, expediente por inquilino con fuente y huella, casos de uso vivos, kernel bayesiano (Beta-Binomial, Gamma-Poisson, Thompson, perdida esperada) calibrado contra la verdad plantada, unit economics derivado al centavo, estrategia NOVA con numeros dentro de los hechos, eleccion en los escenarios del pre-mortem con el Estratega 360, supervisor independiente, operacion en dry-run con cola HIL y ratio de automatizacion (0.1.0)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "tools/growth-nova", "responsable": "dep-sw", "producto": "growth-nova",
+   "origen": ["docs/goals/growth-nova.md"],
+   "cubre": ["tools/growth-nova"]
+  },
+  {
    "id": "TPL-feature-soporte-sap",
    "nombre": "App de Soporte SAP (/soporte-sap: laboratorio, experto, sala y chat del HIL, workspace del consultor y tablero del cliente), su contrato de negocio, su vitrina en Vercel (/vitrina/soporte-sap: los tres niveles, journey, deck, manual y la sección en vivo firmada) y la mesa del experto alojada en Cloudflare (/mesa/soporte-sap: casos propios, línea de tiempo, retro durable)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",

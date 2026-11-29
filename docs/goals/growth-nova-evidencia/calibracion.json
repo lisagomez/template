@@ -1,0 +1,142 @@
+{
+  "sello": "sha256:df1febd1f239d418792af1439d09761181b105e58c8de176eae8e820a7db69d3",
+  "cobertura": [
+    {
+      "parametro": "conversión muestras",
+      "plantado": 0.3,
+      "cubiertas": 916,
+      "replicas": 1000,
+      "cobertura": 0.916,
+      "errorRelativoMedio": 0.17854714622533058,
+      "contraccion": 0.772849384346707
+    },
+    {
+      "parametro": "leads por mil muestras",
+      "plantado": 2.4,
+      "cubiertas": 907,
+      "replicas": 1000,
+      "cobertura": 0.907,
+      "errorRelativoMedio": 0.123161120678481,
+      "contraccion": 0.9993747242716553
+    },
+    {
+      "parametro": "conversión referidos",
+      "plantado": 0.35,
+      "cubiertas": 910,
+      "replicas": 1000,
+      "cobertura": 0.91,
+      "errorRelativoMedio": 0.3111319639087643,
+      "contraccion": 0.5525754680680649
+    },
+    {
+      "parametro": "leads por mil referidos",
+      "plantado": 1.1,
+      "cubiertas": 882,
+      "replicas": 1000,
+      "cobertura": 0.882,
+      "errorRelativoMedio": 0.256649240993425,
+      "contraccion": 0.9993971483438686
+    },
+    {
+      "parametro": "conversión pauta",
+      "plantado": 0.06,
+      "cubiertas": 889,
+      "replicas": 1000,
+      "cobertura": 0.889,
+      "errorRelativoMedio": 0.37867207910168105,
+      "contraccion": 0.9072210142433712
+    },
+    {
+      "parametro": "leads por mil pauta",
+      "plantado": 3,
+      "cubiertas": 904,
+      "replicas": 1000,
+      "cobertura": 0.904,
+      "errorRelativoMedio": 0.09177287057483767,
+      "contraccion": 0.9993945542322009
+    },
+    {
+      "parametro": "conversión ferias",
+      "plantado": 0.15,
+      "cubiertas": 902,
+      "replicas": 1000,
+      "cobertura": 0.902,
+      "errorRelativoMedio": 0.4120950651096083,
+      "contraccion": 0.7432831605040309
+    },
+    {
+      "parametro": "leads por mil ferias",
+      "plantado": 1.6,
+      "cubiertas": 896,
+      "replicas": 1000,
+      "cobertura": 0.896,
+      "errorRelativoMedio": 0.17812115657028468,
+      "contraccion": 0.9993736166625161
+    },
+    {
+      "parametro": "bajas mensuales CAF",
+      "plantado": 0.03,
+      "cubiertas": 907,
+      "replicas": 1000,
+      "cobertura": 0.907,
+      "errorRelativoMedio": 0.6415757575757558,
+      "contraccion": 0.9216118811772519
+    },
+    {
+      "parametro": "bajas mensuales SUS",
+      "plantado": 0.09,
+      "cubiertas": 895,
+      "replicas": 1000,
+      "cobertura": 0.895,
+      "errorRelativoMedio": 0.1221900237529703,
+      "contraccion": 0.9537447221955406
+    }
+  ],
+  "asignacion": {
+    "semanas": 26,
+    "replicas": 200,
+    "regretPorSemana": [
+      1.7769538285,
+      1.3514356145000002,
+      1.2198066207499993,
+      1.0833652980000001,
+      1.0113960617499997,
+      0.9074677447499997,
+      0.8565666622500001,
+      0.7710919804999993,
+      0.7286288049999997,
+      0.6504050582499998,
+      0.5769691407499999,
+      0.5504347977500001,
+      0.5289465654999997,
+      0.4818601009999997,
+      0.44406949124999995,
+      0.40883458950000007,
+      0.37593474825,
+      0.3738157194999999,
+      0.3329513967499997,
+      0.31752828075000006,
+      0.29097868225000006,
+      0.2822546962500001,
+      0.26891511174999994,
+      0.25441300025,
+      0.2396400567499999,
+      0.23672672525
+    ],
+    "regretPrimerCuarto": 1.2250708613749999,
+    "regretUltimoCuarto": 0.26215471208333335,
+    "participacionDelMejorUltimaSemana": 0.887575495238095,
+    "replicasQueConvergen": 194,
+    "mejorPlantado": "muestras"
+  },
+  "dolores": {
+    "plantados": 4,
+    "recuperados": [
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+    ],
+    "faltan": []
+  }
+}
