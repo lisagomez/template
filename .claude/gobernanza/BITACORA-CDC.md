@@ -3192,3 +3192,55 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     41 pasaron, 12 inactivos declarados, 0 rojos;
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-28
+
+### 2026-11-28 — el departamento de cobertura del trío (PRP-021) entra con candado: el juez sí, el modelo no — radio: sistema
+
+- **Cambio**: #381 entró en `main` (`333edb9f`) **sin esta entrada**: la firma llega después del merge, sobre ese `main`.
+  - `tools/autocobertura` (nuevo): el departamento de cobertura del trío, con andamio, generador, corredor (`node --test`
+    con comando fijo) y cinco chequeos del Supervisor. Es el primer departamento con agente de código, y el README del
+    trío pedía un CDC aparte para eso;
+  - prompt nuevo: `REGLAS_PROMPT` y `promptsDe` en `tools/autocobertura/src/generador.ts`, clase `pruebas`, ya asignada
+    en `routing-modelos.json` (el routing no cambia);
+  - reglas del departamento (`tools/autocobertura/reglas/autocobertura.json`): `fuente_intacta` y `sin_trampas`
+    infirmables, y `pruebas_con_sentido` declarada e inactiva;
+  - gate `prueba:auth` en `validate`, para `src/features/auth/pruebas/destino.ts`: 11 pruebas de `destinoSeguro` (sin
+    redirección abierta) y de las rutas protegidas;
+  - el candado, en la rama de esta firma (`gobernanza/firma-cdc-autocobertura`, `0f72c52e`): `npm run autocobertura`
+    sin `--prueba` sale con exit 2 y no llama al modelo. Los dos README lo dicen.
+- **Motivo**: cubrir con pruebas juzgadas los módulos heredados que no tienen ninguna. `auth` no tenía, y `destino.ts`
+  es lo que impide que el login sea una redirección abierta.
+- **Hallado al revisarlo**, medido sobre `333edb9f` con una prueba escrita a mano que solo deja un testigo:
+  - el motor ejecuta lo que escribe el modelo antes de que `sin_trampas` lo lea. El borrador daba ese filtro como lo que
+    cierra la red, pero solo lo aplica después el Supervisor;
+  - la corrida de cobertura va sin `--permission`: la prueba se portó bien con permisos, escribió el testigo fuera del
+    workspace sin ellos y salió en verde;
+  - `sin_trampas` se salta armando en texto el nombre de lo prohibido: dio «ninguna trampa»;
+  - en Node 26.13.1, `--permission` no convive con la cobertura (el reporter lcov pide `fsync`, y por stdout tampoco
+    deja lcov). Cerrarlo no es un arreglo de una línea.
+- **Medido** sobre `0f72c52e`:
+  - suite de la herramienta 28/28 (`npm run prueba:tools -- autocobertura`), y `npm run prueba:auth` 11/11;
+  - `destino.ts` por el juez con `--prueba`: aprobada en 1 intento, 5/5 chequeos, 100 % de líneas, funciones y ramas,
+    0 llamadas al modelo y US$0;
+  - el candado: con una llave falsa en el entorno y sin `--prueba`, exit 2, sin llamar al modelo ni confirmar la llave.
+- **Lo que esta entrada aprueba**: el juez con pruebas ya escritas (`--prueba`), las reglas del departamento, el prompt
+  como texto revisado (nunca se ha ejecutado) y `prueba:auth`.
+- **Lo que esta entrada NO aprueba**:
+  - correr el departamento con modelo. Lo abre el CDC de la fase 5 del PRP-021, con las dos corridas encerradas (o en
+    un contenedor sin red) y el filtro antes de ejecutar nada;
+  - usar `generadorModelo` desde código propio para saltarse el candado;
+  - activar `pruebas_con_sentido`.
+- **Riesgo**: el candado vive en el CLI, y quien importe la librería y use `generadorModelo` lo salta; el README lo
+  advierte. `prueba:auth` corre en cada validate con todos los permisos, como el resto de las suites: es de aserciones
+  puras y se leyó entera.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - contrapruebas ☑: el testigo de arriba, y el candado con llave falsa y sin módulo (exit 2 las dos);
+  - regresión ☑ (capa A: `npm run regresion` 199/199; capa B: no la corre el agente, y el prompt nuevo queda cerrado
+    por el candado sin haberse ejecutado);
+  - `node scripts/verifica-gates.mjs --prueba` 9/9 siembras ☑;
+  - `npm run verify:gobernanza` 179/179 ☑;
+  - `taskset -c 0-3 npm run validate` tras el commit del candado (`0f72c52e`) ☑: 43 pasaron (`prueba:auth` entre
+    ellos), 12 inactivos declarados, 0 rojos;
+  - la corrida del PR #381 en GitHub ☑ (los siete trabajos en verde);
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-28
