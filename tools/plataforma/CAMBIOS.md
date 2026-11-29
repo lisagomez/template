@@ -1,5 +1,15 @@
 # Cambios de la plataforma
 
+## Sin versión nueva — 2026-11-28 (PRP-020, fase 14: RF-49 listo para la cuenta real)
+- **`cli-borde-real` compara RF-49**: las cinco preguntas del simulacro de salida, en D1 de la cuenta real y en SQLite
+  en Node, desde la misma ranura, y cuenta cuántas tienen resultados (dos listas vacías iguales no prueban nada). Sin
+  medir todavía: el token de la medición se revocó antes de correrlo.
+- **`consultaFts` y `titulosLocales`** (`./borde`): la normalización del Worker y la respuesta fuera del borde, una sola
+  vez. `cli-baja-y-salida` usa las mismas; las cinco preguntas viven en `PREGUNTAS_SALIDA` (`laboratorio/tenants.ts`).
+- Una prueba nueva (`pruebas/borde-real.ts`): la normalización de `./borde` es la de `borde/worker.mjs` en entradas
+  difíciles, y `titulosLocales` responde con la consulta del Worker. Dos contrapruebas en rojo sobre el `dist`. 62/62.
+- No sube la versión: dos funciones nuevas en `./borde`; ningún consumidor cambia de comportamiento.
+
 ## Sin versión nueva — 2026-11-28 (PRP-020, fase 14: el borde medido en una cuenta real de Cloudflare)
 - **`cli-borde-real`** crea en una cuenta REAL las tres D1 (jurisdicción `us`), el Worker en workers.dev con su Durable
   Object, mide (latencia por tenant, fuga entre bases, token alterado, FTS5 sin acentos, filas leídas y CPU) y lo borra

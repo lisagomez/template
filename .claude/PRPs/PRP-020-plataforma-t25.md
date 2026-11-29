@@ -42,7 +42,7 @@ que el preflight no ve (release 1.3.0, `docs/goals/plataforma-t25-reporte.md`).
 
 ## Qué
 
-El QUÉ es el de la spec 019: sus 56 RF, sus 9 RNF, sus casos límite, su impacto sobre terceros y su fuera de alcance.
+El QUÉ es el de la spec 019: sus 59 RF (RF-57 a RF-59 desde la enmienda del 2026-11-28), sus 9 RNF, sus casos límite, su impacto sobre terceros y su fuera de alcance.
 Sus criterios de finalización ya se cumplieron en el goal (sabotajes 43/43 en rojo, el revisor fresco «sin bloqueantes
 y sin menores abiertos» en la sexta pasada, `validate` en verde). Este PRP añade los criterios de lo que queda.
 
@@ -96,7 +96,7 @@ El de la spec (H1 a H9). En CÓMO, el ciclo de una actualización:
 - **Reporte**: `docs/goals/plataforma-t25-reporte.md`. La tabla «Cómo podría estar mal o incompleto» es la fuente del
   estado de cada riesgo, y aquí no se copia.
 - **Propuestas sin firmar**: `docs/goals/plataforma-t25-propuestas/` (`INDICE.md`, `cdc-propuestas.md`,
-  `c3-modelo-amenazas.md`, `aisia-plataforma-agentes.md`, `aisia-modo-cloudflare.md`, `decision-tree.md`,
+  `c3-modelo-amenazas.md`, `aisia-plataforma-agentes.md`, `decision-tree.md`,
   `regla-candidata-reconstruye-indice-1.md`).
 - **Herramienta**: `tools/plataforma/README.md` (qué hace, infraestructura medida), `CAMBIOS.md` (0.1.0 a 0.4.4),
   `evidencia/` (recorridos F1, F2, F3, §8, §9, trazas, sabotajes, veredicto).
@@ -176,13 +176,14 @@ tools/plataforma/
 | Fases 8 a 11 de este PRP | no | código de la herramienta y un release del laboratorio. Si el release cambia runtime o modelos frente al 1.8.0, se dice en el informe y se aplica la decisión del CDC 7 (abajo) |
 | Entrada del decision tree de `AGENTS.md` | sí | borrador `decision-tree.md`, **sin firma** (fase 12) |
 | CDC 6: publicar MCP remoto y A2A; registrarlos en un `.mcp.json` | sí | **sin firma** (fase 13) |
-| CDC 4: Cloudflare como borde elástico | sí | **sin firma** (fase 14) |
+| CDC 4: Cloudflare como borde elástico | no, con sintéticos; sí, para un cliente | **decidido con sintéticos** el 2026-11-28: AISIA del borde firmada, con su C3 (fase 14) |
 | CDC 5: llave real de releases | sí | **aplazado** al primer cliente real (fase 15) |
 | CDC 7: guarda de runtime y modelos en el constructor | sí | **aplazado** al primer cliente real. Mientras tanto, preflight, SLO, rollback y aprobación del admin (fase 15) |
 
 ### Modelo de amenazas (control C3) — *¿quién nos ataca?*
 
-El modelo de cada superficie está en el borrador `c3-modelo-amenazas.md`, **sin firma**. Ahí, «demostrado» quiere decir
+El modelo de cada superficie está en el borrador `c3-modelo-amenazas.md`, **sin firma**, salvo el del borde, que va
+firmado dentro de su AISIA (`.claude/gobernanza/AISIA-borde-cloudflare.md`, §2 bis, 2026-11-28). Ahí, «demostrado» quiere decir
 que hay un sabotaje en rojo o una prueba viva. Este PRP no lo reescribe. Lo resume y añade lo que tocan sus fases.
 
 - **Activos que toca**: datos del tenant (cifras y documentos, hoy sintéticos), credenciales (tokens del IdP, secretos
@@ -230,7 +231,8 @@ laboratorio al aprobarla el 2026-11-23). Las AISIA de los agentes y del modo Clo
   sigue recibiendo arreglos.
 - **Decisión**: la de la spec. Con datos reales sin la AISIA del producto firmada, **no se hace**: es daño sobre quien
   no firmó y no se cubre con el registro de riesgo (límite de C5). El umbral y el corte del presupuesto con clientes
-  reales los decide la app por plan. La AISIA del modo Cloudflare y la de los agentes: **pendientes del laboratorio**.
+  reales los decide la app por plan. La AISIA del borde en Cloudflare, **firmada el 2026-11-28 solo con sintéticos**
+  (`.claude/gobernanza/AISIA-borde-cloudflare.md`); la de los agentes, **pendiente del laboratorio**.
 
 ---
 
@@ -380,7 +382,7 @@ producción. Registrar el MCP en un `.mcp.json` es otro CDC.
 **Validación**: la que fije el C3 firmado. Como mínimo, los sabotajes de F2 y F3 re-ejecutados contra la superficie
 publicada y un revisor fresco (RNF-6, RNF-7).
 
-### Fase 14: Cloudflare como borde elástico (CDC 4) — bloqueada por firma
+### Fase 14: Cloudflare como borde elástico (CDC 4) — decidida con sintéticos el 2026-11-28; para un cliente, bloqueada
 **Objetivo**: pasar del borde emulado (Miniflare) a una cuenta real. **Fuera del alcance de la spec 019**, con la misma
 condición de enmienda que la fase 13.
 **Desbloquea**: la AISIA del modo Cloudflare firmada (residencia, sin jurisdicción México; Time Travel de 30 días en la
@@ -399,6 +401,13 @@ medido**: R2 (activarlo pide tarjeta; su aislamiento sigue demostrado solo en em
 unidades sí) y los límites de un plan de pago. Lo que mordió (auto-blindaje, en el código): `wrangler delete` borra el
 script y después lista los KV, que el token no puede, y sale con error; un Worker borrado aparece en la analítica como
 `__unknown__`; la analítica de Workers muestrea (contó 405 de 410).
+**Decisión (2026-11-28)**: el laboratorio firmó la AISIA del borde con su C3 (§2 bis), **solo con datos sintéticos**
+(`.claude/gobernanza/AISIA-borde-cloudflare.md`), resolvió la duda de residencia (lo que no puede salir de México va en
+el modo en su red) y aprobó la enmienda de la spec 019 (RF-48, RF-57 a RF-59). En ese alcance no es CDC de C1 y se
+cierra sin entrada en la bitácora, como el CDC 2. **Queda sin validar** de esta fase: RF-49 en la cuenta real (las
+mismas respuestas en D1 y en SQLite; demostrado solo en emulación; `cli-borde-real` ya lo compara, pero el token se
+revocó antes de correrlo), R2, el coste en dinero y los límites de un plan de
+pago. Para un cliente hace falta otra revisión de la AISIA antes de cargar nada (TAR-27 de la spec).
 
 ### Fase 15: Primer cliente real — bloqueada por la decisión del laboratorio
 **Objetivo**: llevar un producto a un cliente real. **Fuera del alcance de la spec 019** (datos reales, IdP real).

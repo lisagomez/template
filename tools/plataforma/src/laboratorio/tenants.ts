@@ -32,6 +32,9 @@ export const TENANTS: readonly DefTenant[] = [
   { id: 't-sureste', nombre: 'Almacenes del Sureste (sintética)', region: 'Sureste', modo: 'en_su_red', celda: 'red-sureste', rfc: 'ASU200101JK5', clave: 'SURESTE-5T0' },
 ]
 
+/** Las preguntas de RF-49 (mismas respuestas dentro y fuera del borde): el simulacro de salida y la cuenta real. */
+export const PREGUNTAS_SALIDA = ['política de descuentos', 'conciliacion cancelaciones', 'deducible 69-B', 'devolución aprobación Dirección', 'pago en efectivo'] as const
+
 export const DIR_LAB = process.env['T25_LAB'] ?? join(homedir(), '.t25-lab')
 
 /** Dónde vive HOY el disco de un tenant: `ubicaciones.json` (lo cambia mover de celda); si no está, la ruta de alta. */

@@ -4,6 +4,9 @@
 > goal `docs/goals/plataforma-t25.md` (2026-11-21/22, en `main` por el #350) y que esta spec registra; no planea trabajo
 > nuevo. Todo vive en `tools/plataforma` (0.4.3).
 >
+> **Enmienda del 2026-11-28** (RF-48 y RF-57 a RF-59): la fila «Enmienda» describe lo que ya construyó la fase 14 del
+> PRP-020 (#383); aprobada con la de la spec el mismo día.
+>
 > Diagnóstico de forma: **GRAFO** (`docs/goals/plataforma-t25-grafo.json`: 21 nodos, 36 aristas, 14 lazos). El plan por
 > fases salió de `grafo2plan.py` y está completo en `docs/goals/plataforma-t25-plan.md`.
 
@@ -22,6 +25,7 @@
 | Trazas OTLP sin contenido, errores `t25-…`, contabilidad | `src/obs/` | RF-40 a RF-43 |
 | Grafo de soluciones, runbooks, cadena SHA-256 | `src/grafo/`, `migraciones/003_grafo_soluciones.sql` | RF-44 a RF-47 |
 | Borde emulado: D1 por binding, Durable Objects, R2 | `borde/`, `src/borde/` | RF-48, RF-49 |
+| Enmienda · borde en una cuenta de Cloudflare: guarda de cuenta, borrado por prefijo, enmascarado, medición | `src/laboratorio/cloudflare-cuenta.ts`, `src/laboratorio/cli-borde-real.ts`, `pruebas/borde-real.ts` | RF-48, RF-57 a RF-59 |
 | Operación §9: celdas, mover tenant, restaurar, error budget, baja, costo, matriz | `src/operacion/`, `migraciones/004_estado_anillo.sql` | RF-50 a RF-56 |
 
 ## Requisitos no funcionales y qué los prueba

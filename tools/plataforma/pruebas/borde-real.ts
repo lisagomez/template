@@ -1,16 +1,17 @@
 /**
  * Lo que la medición en la cuenta REAL de Cloudflare hace antes de tocar nada, probado sin red: el volcado SQL que
  * carga cada D1 (comillas, NULL, acentos y FTS5 sin acentos), el enmascarado de lo que identifica a la cuenta, la
- * guarda contra la cuenta equivocada y que el borrado no toque un nombre sin el prefijo de la medición.
+ * guarda contra la cuenta equivocada, que el borrado no toque un nombre sin el prefijo de la medición, y que RF-49
+ * compare contra lo mismo que hace el Worker.
  */
 import './_entorno.ts'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
-import { sqlCarga } from '../dist/borde/index.js'
+import { consultaFts, DIR_BORDE, sqlCarga, titulosLocales } from '../dist/borde/index.js'
 import { borraTodo, enmascara, exigeCuentaVacia, type GrupoWorker, leeCreados, resumeWorkers } from '../dist/laboratorio/cloudflare-cuenta.js'
 
 // Si una guarda falla, wrangler no puede llegar a Cloudflare: su API apunta a un puerto cerrado (en la contraprueba
@@ -115,4 +116,15 @@ test('la analítica muestreada se da por buena al dejar de moverse, no al contar
   const r = resumeWorkers(medida, 410, 405)
   assert.deepEqual({ ...r, muestreo: r.muestreo.map((x) => x.toFixed(2)) }, { req: 405, err: 0, p50: 1800, p99: 3741, grupos: 2, muestreo: ['1.28', '2.14'], listo: true })
   assert.equal(resumeWorkers([g(419, 2.37, 4351)], 410, -1).listo, true, 'si ya alcanzó lo enviado no espera')
+})
+
+test('RF-49 compara con la normalización del Worker, y lo de fuera del borde sale de la misma consulta', () => {
+  // La del Worker, leída de su archivo: si alguien cambia una de las dos, esta prueba lo dice antes que la cuenta real.
+  const linea = readFileSync(join(DIR_BORDE, 'worker.mjs'), 'utf8').split('\n').find((x) => x.startsWith('const consultaFts = '))!
+  const delWorker = new Function(`return ${linea.slice('const consultaFts = '.length)}`)() as (q: string) => string
+  for (const q of ['¿Qué dice la política de descuentos?', 'DEVOLUCIÓN aprobación Dirección', 'deducible 69-B', "L'Oréal; -- «x» a", 'ñandú pingüino', '', '¿?']) {
+    assert.equal(consultaFts(q), delWorker(q), q)
+  }
+  assert.equal(consultaFts('¿Qué dice la política de descuentos?'), '"que" OR "dice" OR "la" OR "politica" OR "de" OR "descuentos"')
+  assert.deepEqual(titulosLocales(oraculoDePrueba(), ['conciliacion cancelaciones', 'nada que ver aquí', '¿?']), [['Conciliación'], [], []])
 })

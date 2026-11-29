@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { basePglite, migra } from '../base/pglite.js'
-import { binding, cargaD1, levantaBorde } from '../borde/index.js'
+import { binding, cargaD1, consultaFts, levantaBorde } from '../borde/index.js'
 import { acceso, altaTenant, registraComoDueno } from '../control/plano.js'
 import { aJwk, firmaJwt } from '../control/tokens.js'
 import { fuenteDirectorio } from '../release/fuente.js'
@@ -21,17 +21,16 @@ import { enRanura, leeActual, rutas } from '../sync/ranuras.js'
 import { altaTenantLab, aprueba } from './alta.js'
 import { DIR_REGISTRO } from './construye-release.js'
 import { EMISOR_IDP, llavesIdp } from './idp-llaves.js'
-import { derivaUno, dirDe, DIR_LAB, DIR_TOOLS, type DefTenant } from './tenants.js'
+import { derivaUno, dirDe, DIR_LAB, DIR_TOOLS, type DefTenant, PREGUNTAS_SALIDA } from './tenants.js'
 
 const out: string[] = []
 const di = (s = '') => { out.push(s); console.log(s) }
 const sha = (b: Buffer | string) => createHash('sha256').update(b).digest('hex')
-const consultaFts = (q: string) => q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter((p) => p.length >= 2).map((p) => `"${p}"`).join(' OR ')
 
 di('## Simulacro · salida de Cloudflare (mismo release.json, dos plataformas)\n')
 const l = llavesIdp(); const AUD = 'http://127.0.0.1:7450/borde'
 const borde = await levantaBorde({ tenants: ['t-golfo', 't-centro'], jwks: { keys: [aJwk(l)] }, emisor: EMISOR_IDP, aud: AUD, persistencia: mkdtempSync(join(tmpdir(), 't25-salida-')) })
-const preguntas = ['política de descuentos', 'conciliacion cancelaciones', 'deducible 69-B', 'devolución aprobación Dirección', 'pago en efectivo']
+const preguntas = PREGUNTAS_SALIDA
 try {
   for (const t of ['t-golfo', 't-centro']) {
     const dir = dirDe(t); const r = enRanura(rutas(dir).ranura(leeActual(dir)!.version))

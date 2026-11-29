@@ -25,7 +25,7 @@ el contrato estaba fuera, con un banner que el registro no veía. Reescrito así
 (capa A basta): la entrada está en `.claude/gobernanza/BITACORA-CDC.md` («2026-11-22 — el contrato generado del Oráculo
 entra al registro `generados` del padrón…»).
 
-## 4. Cloudflare como borde elástico — radio: el golden path (Supabase) y el flujo de datos (C4)
+## 4. Cloudflare como borde elástico — DECIDIDO con sintéticos (2026-11-28); para un cliente, sin firmar
 
 - **Propuesta**: D1 una base por tenant, Durable Objects por tenant, R2 con prefijo de tenant y Containers para
   MetricFlow, con el plano de control en Postgres.
@@ -40,10 +40,18 @@ entra al registro `generados` del padrón…»).
 - **No demostrado**: R2 en la cuenta real (activarlo pide tarjeta), el coste en dinero (las unidades que se facturan sí
   están medidas: filas leídas y CPU por petición) y los límites de un plan de pago. La telemetría de Miniflare 5 viene ENCENDIDA por defecto: se apagó en `src/borde/index.ts`; adoptar la
   herramienta exige revisar eso en cada versión.
-- **Bloquea antes de datos reales**: la AISIA (`aisia-modo-cloudflare.md`) y la residencia (no hay jurisdicción México).
+- **Bloquea antes de datos reales**: otra revisión de la AISIA del borde (`.claude/gobernanza/AISIA-borde-cloudflare.md`)
+  y la residencia (no hay jurisdicción México).
 - **Decisión del laboratorio (2026-11-22)**: queda sin firmar hasta que estén firmadas la AISIA del modo Cloudflare
   y el C3, y haya medidas de una cuenta real (fuera del goal: Cloudflare solo emulado). Las medidas están desde el
-  2026-11-28 (menos R2); las dos firmas, no.
+  2026-11-28 (menos R2).
+- **Decisión del laboratorio (2026-11-28)**: Cloudflare queda como modo del borde **solo con datos sintéticos**. La
+  AISIA del borde, con su C3 dentro (§2 bis), está firmada en `.claude/gobernanza/AISIA-borde-cloudflare.md`, y la
+  spec 019 se enmendó (RF-48, RF-57 a RF-59). Lo que no puede salir de México va en el modo en su red. En este alcance
+  no toca nada de la lista de C1 (ni `AGENTS.md` ni su golden path), así que se cierra sin entrada en la bitácora, como
+  el 2. Llevar Cloudflare al golden path de `AGENTS.md`, o a datos de un cliente, sí sería CDC, y antes va otra
+  revisión de la AISIA (contrato y aviso del cliente, revisión legal de la LFPDPPP, IdP real, R2, coste y límite de
+  gasto medidos).
 
 ## 5. La llave real que firma los releases — radio: la cadena de suministro de todos los tenants
 
