@@ -276,11 +276,11 @@
         "afirma": "negocio.usuario: El último fue Café Ámbar, una cafetería de especialidad del centro; nos lo recomendó otro cliente.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/negocio.usuario",
-          "huella": "sha256:3655998f2061c79f6a3bb0d7fef7dc65f16e6c37e4fd2675bb9e27bed1531862",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.usuario",
+          "huella": "sha256:a24dc6745f3e6231030c3638fa60ff1bf49e03fc7d7b3f2cbe52db2a0ce289ed",
           "cita": "El último fue Café Ámbar, una cafetería de especialidad del centro; nos lo recomendó otro cliente."
         },
-        "huella": "sha256:3c8f33567867ae12cdac21ab99c3810a2d0e0ea53c9bdff92a3ce0c32589bc91"
+        "huella": "sha256:c187f86bf7e54e843961c1ed07e4e975f07deaab4cd28043a003237165f554ba"
       },
       {
         "id": "entrevista:negocio.dolor",
@@ -289,11 +289,11 @@
         "afirma": "negocio.dolor: Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/negocio.dolor",
-          "huella": "sha256:bef2cc3548cffa7e2e5037377dca414d7aed007d8c1fcc8aebb7a00eaa032c5a",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.dolor",
+          "huella": "sha256:afb36e9d03e492b7cefa06b34a17dafd88b23f41696f33c6d8d5e601ff32db2d",
           "cita": "Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes."
         },
-        "huella": "sha256:5d0a7810994de323520cb53186c5affc3de9e7f6fde5a5526ed101ded618d57d"
+        "huella": "sha256:1a6b92681c13aedd2e79f9077879999d85f2a6c591371f67dcd76dc6b7efd12b"
       },
       {
         "id": "entrevista:negocio.costo",
@@ -302,11 +302,11 @@
         "afirma": "negocio.costo: Cada suscriptor que se va eran 390 pesos al mes.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/negocio.costo",
-          "huella": "sha256:4f0503f1d8f82349ea8d21eafd4718844455a43100f8c7b3f1502c646314e2a8",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.costo",
+          "huella": "sha256:13a5bd488790f866b5a28024e49aac7253fe3a89b9a73fedd1a08d1919e684ec",
           "cita": "Cada suscriptor que se va eran 390 pesos al mes."
         },
-        "huella": "sha256:ce5767c2a980c647baed9bb3c6f922ac33f8edaa8b804ae995045cff30ad75dd"
+        "huella": "sha256:7a32664e675a4b41063391abafc3633eb24d9ca0b05b94fb4ca44a49a8c49e84"
       },
       {
         "id": "entrevista:negocio.flujo",
@@ -315,11 +315,11 @@
         "afirma": "negocio.flujo: Le llevamos muestra, la probó el barista, le mandamos precios por WhatsApp y a la semana hizo su primer pedido.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/negocio.flujo",
-          "huella": "sha256:55669a2449c2c346d74408df601fbf31f4c39321b59f518e83e523ea4c58ff81",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.flujo",
+          "huella": "sha256:ad9814517fc605d633743134331a02536ccffbb411ef4e80640c1be456b96955",
           "cita": "Le llevamos muestra, la probó el barista, le mandamos precios por WhatsApp y a la semana hizo su primer pedido."
         },
-        "huella": "sha256:5fba6430228f4e31cbd6b6564bb6d954b020310bb4b01a9d8d34ba3ea3b64b58"
+        "huella": "sha256:3a50381d78dc3ee74b2b3b445ebf3d5b5d3b9b8486129bb40db65871376f0737"
       },
       {
         "id": "entrevista:negocio.solucion",
@@ -328,11 +328,11 @@
         "afirma": "negocio.solucion: Café de especialidad tostado cada semana y entregado listo para servir.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/negocio.solucion",
-          "huella": "sha256:7ad6962e7daf2ce694b79d11487ca10b038cdaba9d110c12fbd33671b203c011",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.solucion",
+          "huella": "sha256:c8adb520c638f1a163c8c9758807078989cf70be0925e310c9c2034c617adcf8",
           "cita": "Café de especialidad tostado cada semana y entregado listo para servir."
         },
-        "huella": "sha256:802f09a408ce634f8c6187eef87dda4c5d78559198b3e84c5df161ccc22df186"
+        "huella": "sha256:f26f43046e54df2af3698d47e1f21960e2cf63131718d69d4be940c275b94d75"
       },
       {
         "id": "entrevista:negocio.kpi",
@@ -341,11 +341,11 @@
         "afirma": "negocio.kpi: Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/negocio.kpi",
-          "huella": "sha256:36419eaa6dcc3a8847642ac0eea0c0e8bab39ff8fbb3e03c09a3157cdbdb1a70",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.kpi",
+          "huella": "sha256:4f29ef7139a000a3cbf0e08e774e8b915382b20490ff9b43b1487ad7f2c2aefa",
           "cita": "Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente."
         },
-        "huella": "sha256:9f056aca06331fcb759ca50a0a9242b788ed5e1c39b345cdc3390309a29b21b6"
+        "huella": "sha256:f81f579f0f8f3aeb825a1bf5eeb798138cfab56f8bcec9feed25151607f5acb5"
       },
       {
         "id": "entrevista:negocio.destino",
@@ -354,11 +354,11 @@
         "afirma": "negocio.destino: Por ruta propia dos veces por semana y por paquetería para las suscripciones.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/negocio.destino",
-          "huella": "sha256:2db96a7c11161072d551766628a3dcabacadc4a51996561ae44dd4dc78bacf85",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.destino",
+          "huella": "sha256:ed8db8c6c41adaf599cd8ef3548f27e14d5f5887f1b0575069dd37d17040a45d",
           "cita": "Por ruta propia dos veces por semana y por paquetería para las suscripciones."
         },
-        "huella": "sha256:8717e2e3da22ef48114fdcfd2ba0e1ede1b5e76bee26fba20ef1e87b5ee25cff"
+        "huella": "sha256:962be22e67b641811feb01b32c0a35d9b615eb5147b0d365bdc9206faf9df5a7"
       },
       {
         "id": "entrevista:nicho.segmentos",
@@ -367,11 +367,11 @@
         "afirma": "nicho.segmentos: Cafeterías: 18 activas, unos 6,800 al mes cada una, 0 se fue el mes pasado, pagan a 30 días. Suscriptores: 140, 390 al mes, 16 cancelaron. Restaurantes por la D",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/nicho.segmentos",
-          "huella": "sha256:81e1a760683d600be1bb2c97db293da45cf46e494636663b693b49cb659ad33c",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/nicho.segmentos",
+          "huella": "sha256:68bd5cd80fe96e74381ee989de7d506ddc0a3376b43bc63916801570db0201bf",
           "cita": "Cafeterías: 18 activas, unos 6,800 al mes cada una, 0 se fue el mes pasado, pagan a 30 días. Suscriptores: 140, 390 al mes, 16 cancelaron. Restaurantes por la Distribuidora Altiplano: 90, unos 1,750 al mes cada uno, nos paga a 45 días."
         },
-        "huella": "sha256:9636fb674c24945821cd71a9337b0c8cbb02f109a426cf16af760d430b977120"
+        "huella": "sha256:5d7c1305def2cdca6f49556986d9b4668322d5cc24db6a15a60c0c5891d6bf57"
       },
       {
         "id": "entrevista:oferta.promesas",
@@ -380,11 +380,11 @@
         "afirma": "oferta.promesas: Café tostado hace menos de 7 días al entregarlo; lo demostramos con la fecha de tueste impresa en cada bolsa.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/oferta.promesas",
-          "huella": "sha256:7b2bec1a7ec7915f23cd554a06d1cdfbedd80dc32b9946063a987f5e5c27d37f",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/oferta.promesas",
+          "huella": "sha256:8ae243d3493141e9a2f0a7aabd580cb33958136b9d2fc6c93220086bfbed6ccd",
           "cita": "Café tostado hace menos de 7 días al entregarlo; lo demostramos con la fecha de tueste impresa en cada bolsa."
         },
-        "huella": "sha256:704176a27de8dd418ede51bc030a2edf76c81fa9ebc5bb043cd548806f8c0ced"
+        "huella": "sha256:fcfa1d03ef9abdf5f6251021e44b1fd19b9b385841f8ee27870a9f0b5033cd5c"
       },
       {
         "id": "entrevista:adquisicion.canales",
@@ -393,11 +393,11 @@
         "afirma": "adquisicion.canales: Visitas con muestra a cafeterías: 18,000 pesos, 39 interesados, 11 compraron; Referidos de clientes: 9,000 pesos, 6 interesados, 2 compraron; Pauta en redes: 24",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/adquisicion.canales",
-          "huella": "sha256:2f245a6fbfc24384a0821aa31ee53b257c79fbd1848474bcff57a42610c2b6f7",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/adquisicion.canales",
+          "huella": "sha256:693f736fa0ebb18328f43bf478a08ec7053f18ed5c815f7010950dd95f3be61f",
           "cita": "Visitas con muestra a cafeterías: 18,000 pesos, 39 interesados, 11 compraron; Referidos de clientes: 9,000 pesos, 6 interesados, 2 compraron; Pauta en redes: 24,000 pesos, 67 interesados, 5 compraron; Ferias de café: 12,000 pesos, 16 interesados, 6 compraron"
         },
-        "huella": "sha256:21619bf79af83b509eee54c521294072f4e140b7960975bd2d5fb6fc0dd03a41"
+        "huella": "sha256:f3b7ec53d50eeda57e3b69c1384fa108a336a7086dda67dd25f3f1dc70951aee"
       },
       {
         "id": "entrevista:finanzas.margenBruto",
@@ -406,11 +406,11 @@
         "afirma": "finanzas.margenBruto: Como el 42 % se nos va en grano verde, tueste y empaque.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/finanzas.margenBruto",
-          "huella": "sha256:b2a66503223edaa826300db1c1a1f0c34c0db34d1061b7b4f2fe93f7901eccb3",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/finanzas.margenBruto",
+          "huella": "sha256:577d787cb6d283d06747b93c737307ee0c4f426758459b1ba50a9a61a49d1089",
           "cita": "Como el 42 % se nos va en grano verde, tueste y empaque."
         },
-        "huella": "sha256:bc46bf751d97276670bdeaf2f9aea49e3c4df37ef0060d729ba84acb643cd53f"
+        "huella": "sha256:d5372ea5e8677a492f064fdc7cc5ce280477233a55ac255e5998339e67c0cfb7"
       },
       {
         "id": "entrevista:finanzas.caja",
@@ -419,11 +419,11 @@
         "afirma": "finanzas.caja: Unos 210 mil pesos entre caja y banco.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/finanzas.caja",
-          "huella": "sha256:fbb03936fd60fbeea6351d181dfd9e884a1990b8a6809d99dc7d337b0a9af231",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/finanzas.caja",
+          "huella": "sha256:2332dcd150651bc15f611154a0f0d108a0afd8b629ed8a7893639f523cc0d53c",
           "cita": "Unos 210 mil pesos entre caja y banco."
         },
-        "huella": "sha256:02fc2e3d0143242cf726e538848fedeca6272b3d2c5c9fc237f7a1aa83154297"
+        "huella": "sha256:7905bec7fafbe9dab6b6a510db40b37ce3a4fa32679315dfd93232662393d1bb"
       },
       {
         "id": "entrevista:red.eslabones",
@@ -432,11 +432,11 @@
         "afirma": "red.eslabones: Somos dos socias: yo opero y Teresa puso el capital. La Distribuidora Altiplano se queda con el 18 % de lo de restaurantes y le dejaría unos 6 mil vender otra m",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/red.eslabones",
-          "huella": "sha256:3c0e899f3cce7f94afd2da74aa545e205c40eb6392067278b26674979b5b3188",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/red.eslabones",
+          "huella": "sha256:33f11b87ded5c31ce68a521f964043a1321beea70926ae4b62b11d94b43fe258",
           "cita": "Somos dos socias: yo opero y Teresa puso el capital. La Distribuidora Altiplano se queda con el 18 % de lo de restaurantes y le dejaría unos 6 mil vender otra marca, según su propia cotización. Agencia Lumbre nos cobra 9 mil al mes; su tarifa de lista para una cuenta chica es de 8 mil."
         },
-        "huella": "sha256:4778c425011a6a8314c8635902c4ddd882a7e87b2290f5f34fda37d2b74fd65b"
+        "huella": "sha256:7addb8f0b6c875324029a6502cb97b06a31987b92ce66c82529ad9595218d978"
       },
       {
         "id": "entrevista:plan.objetivos",
@@ -445,11 +445,11 @@
         "afirma": "plan.objetivos: Yo necesito 30 mil al mes hoy y 60 mil en tres años, quiero 6 millones de patrimonio a diez y salir en doce años; riesgo medio. Teresa quiere su dinero de vuelt",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/plan.objetivos",
-          "huella": "sha256:1462801cb3c56230e3a56d2cabd3b2e8c2c4230ea21b326cf76c7320068d341b",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/plan.objetivos",
+          "huella": "sha256:a6a8518539ce9360efb71ffb48e10d85ecc7247b534b20c5e51b6bb6f466788f",
           "cita": "Yo necesito 30 mil al mes hoy y 60 mil en tres años, quiero 6 millones de patrimonio a diez y salir en doce años; riesgo medio. Teresa quiere su dinero de vuelta con crecimiento, riesgo alto, salida a ocho años."
         },
-        "huella": "sha256:e0f3da7f187423cf8c7a5325d95d992c67656d7a159117f64081365a06e8e13b"
+        "huella": "sha256:df92f5080f235837d0eb849af87c8cee3273d7390995adcb055029c801283729"
       },
       {
         "id": "entrevista:escenarios.premortem",
@@ -458,11 +458,11 @@
         "afirma": "escenarios.premortem: En el mes 8 la Distribuidora Altiplano se fue con otro tostador y perdimos la ruta de restaurantes. Desde el mes 10 las cafeterías nos pagaban a 60 días.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/escenarios.premortem",
-          "huella": "sha256:fd15c88dc86083c558547b6cfd153943d4934d10c4bd27581e4ec4afce9b35e7",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/escenarios.premortem",
+          "huella": "sha256:2250f74a8bb6dff12d67e691679c58360cd281e2b3d2c97c7d05c6a6ad5de6e5",
           "cita": "En el mes 8 la Distribuidora Altiplano se fue con otro tostador y perdimos la ruta de restaurantes. Desde el mes 10 las cafeterías nos pagaban a 60 días."
         },
-        "huella": "sha256:c9f6f2f955dd2c599af3e4c72fcfd7423ac10943e6a4eb89b371a98916453c50"
+        "huella": "sha256:639bd7d2a49fe44436a9d6ebc2e3e86135ecf2a24dfd6b5682c42e052681c9ab"
       },
       {
         "id": "entrevista:escenarios.choques",
@@ -471,11 +471,11 @@
         "afirma": "escenarios.choques: Sí, así fue.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/escenarios.choques",
-          "huella": "sha256:11799e7d93777d36fa0ead616f6417e126d6a049357bca1b7633f3ff892490f6",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/escenarios.choques",
+          "huella": "sha256:27b15ebf82f0d710ebfa54bfb415da53a2e733925cb2a6c09c7076fc33cebaf6",
           "cita": "Sí, así fue."
         },
-        "huella": "sha256:69300ae02bb5b7649a7d8388dc6b4c4503afcc2a274cabad03d7cc2bdccb6d6f"
+        "huella": "sha256:45542ed171717338bc5cebfcd21bd54d44a1bfb87d80d0f75433d12ca00b8f6c"
       },
       {
         "id": "entrevista:escenarios.eslabonesFuturos",
@@ -484,11 +484,11 @@
         "afirma": "escenarios.eslabonesFuturos: Quiero sumar a Lucía, una barista que capacite a las cafeterías, desde el mes 4; le ofrezco 10 mil al mes y en otra tostadora le pagan 12 mil por lo mismo.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/escenarios.eslabonesFuturos",
-          "huella": "sha256:3fd14d50f55c7b630ed9a24b60e9c2a3598364dd2f08cde0e6c19591777c309f",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/escenarios.eslabonesFuturos",
+          "huella": "sha256:d6ec712b2f9e7b1c1b6f0a7681b92c181ffb0337ec33099c94cb58163c5e2705",
           "cita": "Quiero sumar a Lucía, una barista que capacite a las cafeterías, desde el mes 4; le ofrezco 10 mil al mes y en otra tostadora le pagan 12 mil por lo mismo."
         },
-        "huella": "sha256:590a2fc860ed70504f8496319953ae0669b5684e9ca221169dee52dd80faf586"
+        "huella": "sha256:551a2ca8a853a7547f91f65e2d395b1014946c9726a2ed48647551cf208161a8"
       },
       {
         "id": "entrevista:escenarios.pesos",
@@ -497,11 +497,11 @@
         "afirma": "escenarios.pesos: Base 50, que se vaya la distribuidora 30, que paguen tarde 20.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/escenarios.pesos",
-          "huella": "sha256:63581a081c25a73c5933c50ced863dcb3f8f3e2b96e5a4a0835c6e6cb8499618",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/escenarios.pesos",
+          "huella": "sha256:1c46ad81b4713af393da9e65a27d6983e0fa08c3d218ce38ae03e5a7a37a2025",
           "cita": "Base 50, que se vaya la distribuidora 30, que paguen tarde 20."
         },
-        "huella": "sha256:ea6a2f53206346eb9701dff290fd24e447dca42ba7a03b68c893594ce1fd3ed3"
+        "huella": "sha256:89dc7c1a95364f750299e6cce8291493c992b957c172995a951f1101abe7eb7e"
       },
       {
         "id": "entrevista:escenarios.topeCaja",
@@ -510,11 +510,11 @@
         "afirma": "escenarios.topeCaja: Hasta 150 mil pesos frente a la mejor opción.",
         "valor": null,
         "fuente": {
-          "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/escenarios.topeCaja",
-          "huella": "sha256:9920fd960dcc96f11a8933a9107c8d4317554be56cdf3a58b573b585ab87de6d",
+          "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/escenarios.topeCaja",
+          "huella": "sha256:80f7f7786579746b208a713c88903ebd8f6ef568aee9ea29e13cb554c97605fa",
           "cita": "Hasta 150 mil pesos frente a la mejor opción."
         },
-        "huella": "sha256:2274f056e4fc48ea417821b078010513790f72b31f9e311bf6d2b84b00557f77"
+        "huella": "sha256:34664d5edb5d0bcf71f04268d8ba3e4c5905f268e90fd96d13e0dbbf92459538"
       }
     ],
     "casos": [
@@ -593,7 +593,7 @@
       },
       {
         "cita": "Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.",
-        "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/negocio.dolor",
+        "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.dolor",
         "quien": "quien decide en Tostadora Bruma (sintética)",
         "momento": "al contestar «La última vez que un cliente le buscó, ¿qué se le estaba complicando? Cuénteme lo que pasó.»",
         "categoria": "operación",
@@ -601,7 +601,7 @@
       },
       {
         "cita": "Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.",
-        "ruta": "entrevista:af3c0dc1-2ad1-496c-88d5-f5f06eec73f1/negocio.kpi",
+        "ruta": "entrevista:f7d0ff2a-0307-412c-90ea-b5b9e3e5b250/negocio.kpi",
         "quien": "quien decide en Tostadora Bruma (sintética)",
         "momento": "al contestar «¿Qué número revisa cada mes para saber si va bien?»",
         "categoria": "operación",

@@ -2,7 +2,8 @@
  * El CONTRATO de Growth NOVA, con el tipo `Contrato` de `tools/plataforma` (T25): de este único esquema salen las
  * skills de la Agent Card (`aSkills`), el `tools/list` del MCP (`aToolsList`) y el `--help` del CLI (`aAyuda`). No se
  * escriben a mano. La aprobación HIL es solo CLI (`superficies: []`): se opera desde Claude Code Remote Control, nunca
- * desde un agente ajeno ni desde un canal de chat.
+ * desde un agente ajeno ni desde un canal de chat. Las lecturas (casos, estrategia, decisión) son solo A2A: el CLI no
+ * anuncia un comando que no implementa (la prueba L15 lo vigila).
  */
 import { z } from 'zod';
 import { aAyuda, aSkills, aToolsList, huellaContrato, type Contrato } from '../../plataforma/dist/index.js';
@@ -23,9 +24,9 @@ export const CONTRATO_GROWTH_NOVA: Contrato = {
       descripcion: 'Pregunta solo lo que el expediente no tiene. La tarea queda en INPUT_REQUIRED con la pregunta; la respuesta llega a la misma tarea. Cierra con el pre-mortem y la elección de quien decide.',
       entrada: ENTRADA_ENTREVISTA,
     },
-    { nombre: 'casos_de_uso', titulo: 'Casos de uso del cliente', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: 'casos' }, descripcion: 'Los casos de uso del inquilino, cada uno con su cita; se rehacen con cada respuesta.', entrada: z.strictObject({}) },
-    { nombre: 'estrategia', titulo: 'Estrategia NOVA', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: 'estrategia' }, descripcion: 'La estrategia NOVA + GTM del inquilino: números ⊆ hechos verificados, causas como hipótesis con experimento.', entrada: z.strictObject({}) },
-    { nombre: 'siguiente_decision', titulo: 'Siguiente decisión', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: 'decision' }, descripcion: 'El reparto del siguiente periodo por Thompson y la pérdida esperada: cambia cuando la evidencia cambia.', entrada: z.strictObject({}) },
+    { nombre: 'casos_de_uso', titulo: 'Casos de uso del cliente', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'Los casos de uso del inquilino, cada uno con su cita; se rehacen con cada respuesta.', entrada: z.strictObject({}) },
+    { nombre: 'estrategia', titulo: 'Estrategia NOVA', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'La estrategia NOVA + GTM del inquilino: números ⊆ hechos verificados, causas como hipótesis con experimento.', entrada: z.strictObject({}) },
+    { nombre: 'siguiente_decision', titulo: 'Siguiente decisión', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'El reparto del siguiente periodo por Thompson y la pérdida esperada: cambia cuando la evidencia cambia.', entrada: z.strictObject({}) },
     { nombre: 'cola_hil', titulo: 'Cola de aprobaciones', efecto: 'lee', permiso: 'growth-nova:aprobar', cli: { comando: 'cola' }, superficies: [], descripcion: 'Lo irreversible que espera aprobación, con su huella. Nada de esto se ejecutó.', entrada: z.strictObject({}) },
     {
       nombre: 'aprueba_hil', titulo: 'Aprobar o rechazar por huella', efecto: 'destructiva', permiso: 'growth-nova:aprobar', cli: { comando: 'aprueba', posicionales: ['huella'] }, superficies: [],

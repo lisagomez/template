@@ -19,7 +19,7 @@
       "regla": null,
       "estado": "hecho",
       "dryRun": true,
-      "salida": "sha256:c766e0f0b67ee37438d26872bebd98d9dd3c429d36bd093d6d59c9e44a1f6e0b",
+      "salida": "sha256:867527aa123b74c96c024b2f7c83117d2cee647256361d3c79eb3c7bb14a3094",
       "nota": ""
     },
     {
@@ -30,7 +30,7 @@
       "regla": null,
       "estado": "hecho",
       "dryRun": true,
-      "salida": "sha256:13895dc3b5984191a93313909b7d9d74c29873ba8f9a8e7c30a7f1c1b3a092d2",
+      "salida": "sha256:9aab5d345909f69b58b60686323749aa5b7d476cf2403b538342f9b1ceb87c73",
       "nota": ""
     },
     {

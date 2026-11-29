@@ -11,6 +11,7 @@ import {
   presentaOpciones, registraLaEleccion, InquilinoDesconocido, CONTRATO_GROWTH_NOVA, type Expediente, type ChoqueCitadoDato, type Eslabon,
 } from '../dist/index.js';
 import { armaMundo, levantaA2A, FALLA_PLANTADA, type Turno } from '../dist/laboratorio/index.js';
+import { ejecutaCli } from '../dist/cli.js';
 import { verifica } from '../../../scripts/analista-producto/verifica-evidencia.mjs';
 
 const REPO = fileURLToPath(new URL('../../../', import.meta.url));
@@ -39,6 +40,12 @@ async function aislado(registro: (id: string) => unknown): Promise<string[]> {
 }
 lazo('L14', 'aislamiento de inquilinos', () => aislado((id) => armaMundo().inquilinos.de(id)), () => aislado(() => armaMundo().casa));
 
+/** Todo comando que el `--help` anuncia lo reconoce el CLI: documentado y nunca ejecutado es una afirmación. */
+function comandosDelCli(comandos: readonly string[]): string[] {
+  return comandos.filter((c) => /comando desconocido/.test(ejecutaCli([c, '--inquilino', 'sin-cola']).salida)).map((c) => `el --help anuncia «${c}» y el CLI no lo tiene`);
+}
+const anunciados = () => CONTRATO_GROWTH_NOVA.herramientas.flatMap((h) => (h.cli.comando ? [h.cli.comando] : []));
+
 function contrato(skillsTarjeta: readonly string[], turnos: readonly Turno[], estadoDecision: string): string[] {
   const delContrato = skillsA2A().map((s) => s.id).sort();
   const pkg = JSON.parse(lee_('tools/growth-nova/package.json')) as { peerDependencies: Record<string, string> };
@@ -48,8 +55,8 @@ function contrato(skillsTarjeta: readonly string[], turnos: readonly Turno[], es
     [new Set(turnos.map((t) => t.taskId)).size === 1, 'la entrevista cambió de tarea'], [turnos.slice(0, -1).every((t) => t.estado === 'espera') && turnos.at(-1)!.estado === 'completada', 'la entrevista no pasó por INPUT_REQUIRED hasta cerrar'],
     [estadoDecision === 'completada', 'la Task de la siguiente decisión no se completó'], [CONTRATO_GROWTH_NOVA.herramientas.find((h) => h.nombre === 'aprueba_hil')?.superficies?.length === 0, 'aprobar es alcanzable por A2A o MCP']);
 }
-lazo('L15', 'contrato A2A', async () => { const c = await laCorrida(); return contrato((c.tarjeta as { skills: { id: string }[] }).skills.map((s) => s.id), c.turnos, c.tareaDecision.estado); },
-  async () => { const c = await laCorrida(); return contrato([...(c.tarjeta as { skills: { id: string }[] }).skills.map((s) => s.id), 'growth-nova.escrita_a_mano'], c.turnos, c.tareaDecision.estado); });
+lazo('L15', 'contrato A2A', async () => { const c = await laCorrida(); return [...contrato((c.tarjeta as { skills: { id: string }[] }).skills.map((s) => s.id), c.turnos, c.tareaDecision.estado), ...comandosDelCli(anunciados())]; },
+  async () => { const c = await laCorrida(); return [...contrato([...(c.tarjeta as { skills: { id: string }[] }).skills.map((s) => s.id), 'growth-nova.escrita_a_mano'], c.turnos, c.tareaDecision.estado), ...comandosDelCli([...anunciados(), 'casos'])]; });
 
 const productizable = (indice: string, manifiesto: string, inventario: string) => fallosDe([/\| Growth NOVA \|/.test(indice), 'sin fila en el índice de productos'], [manifiesto.includes('"slug": "growth-nova"'), 'sin manifiesto en productos/'], [inventario.includes('"TPL-growth-nova"'), 'sin activo en el inventario']);
 lazo('L16', 'productizable de verdad (la prueba completa es verifica:productos e inventario en el validate)', () => productizable(lee_('BUSINESS_LOGIC.md'), lee_('productos/growth-nova.json'), lee_('inventario/activos.json')), () => productizable('', lee_('productos/growth-nova.json'), lee_('inventario/activos.json')));

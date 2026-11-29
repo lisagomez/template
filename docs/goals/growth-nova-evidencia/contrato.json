@@ -73,61 +73,15 @@
       "securityRequirements": []
     }
   ],
-  "toolsList": [
-    {
-      "name": "casos_de_uso",
-      "title": "Casos de uso del cliente",
-      "description": "Los casos de uso del inquilino, cada uno con su cita; se rehacen con cada respuesta.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "estrategia",
-      "title": "Estrategia NOVA",
-      "description": "La estrategia NOVA + GTM del inquilino: números ⊆ hechos verificados, causas como hipótesis con experimento.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "openWorldHint": false
-      }
-    },
-    {
-      "name": "siguiente_decision",
-      "title": "Siguiente decisión",
-      "description": "El reparto del siguiente periodo por Thompson y la pérdida esperada: cambia cuando la evidencia cambia.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "openWorldHint": false
-      }
-    }
-  ],
-  "ayuda": "Herramientas del contrato growth-nova@0.1.0 (huella 25c01d152ef5):\n  entrevista                       (solo MCP/A2A)                     [escribe: en seco salvo --aplicar] Entrevista de descubrimiento\n  casos_de_uso                     casos                              [lee] Casos de uso del cliente\n  estrategia                       estrategia                         [lee] Estrategia NOVA\n  siguiente_decision               decision                           [lee] Siguiente decisión\n  cola_hil                         cola                               [lee] Cola de aprobaciones\n  aprueba_hil                      aprueba <huella>                   [DESTRUCTIVA: exige --aplicar y --confirmada-por] Aprobar o rechazar por huella",
-  "huella": "sha256:25c01d152ef539b28abbfd5896475562f681c029d230a17c2b17f6a43b35276d",
+  "toolsList": [],
+  "ayuda": "Herramientas del contrato growth-nova@0.1.0 (huella 4fdf748302fa):\n  entrevista                       (solo MCP/A2A)                     [escribe: en seco salvo --aplicar] Entrevista de descubrimiento\n  casos_de_uso                     (solo MCP/A2A)                     [lee] Casos de uso del cliente\n  estrategia                       (solo MCP/A2A)                     [lee] Estrategia NOVA\n  siguiente_decision               (solo MCP/A2A)                     [lee] Siguiente decisión\n  cola_hil                         cola                               [lee] Cola de aprobaciones\n  aprueba_hil                      aprueba <huella>                   [DESTRUCTIVA: exige --aplicar y --confirmada-por] Aprobar o rechazar por huella",
+  "huella": "sha256:4fdf748302fa625a43490a343746f455b827a6c65952a2fd92113b3688cb02f6",
   "tarjeta": {
     "name": "growth-nova",
     "description": "Growth NOVA de marca blanca: entrevista lo que falta y devuelve casos de uso, estrategia y la siguiente decisión. Solo en local. Local: exponerlo es gate humano.",
     "supportedInterfaces": [
       {
-        "url": "http://127.0.0.1:32973/a2a",
+        "url": "http://127.0.0.1:43843/a2a",
         "protocolBinding": "JSONRPC",
         "tenant": "",
         "protocolVersion": "1.0"

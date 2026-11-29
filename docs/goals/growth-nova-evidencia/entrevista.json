@@ -2,7 +2,7 @@
   "pyme": [
     {
       "n": 1,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "negocio.usuario",
       "pendientes": 20,
@@ -25,7 +25,7 @@
     },
     {
       "n": 2,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "negocio.dolor",
       "pendientes": 19,
@@ -52,7 +52,7 @@
     },
     {
       "n": 3,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "negocio.costo",
       "pendientes": 18,
@@ -86,7 +86,7 @@
     },
     {
       "n": 4,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "negocio.flujo",
       "pendientes": 17,
@@ -118,7 +118,7 @@
     },
     {
       "n": 5,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "negocio.solucion",
       "pendientes": 16,
@@ -150,7 +150,7 @@
     },
     {
       "n": 6,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "negocio.kpi",
       "pendientes": 15,
@@ -182,7 +182,7 @@
     },
     {
       "n": 7,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "negocio.destino",
       "pendientes": 14,
@@ -218,7 +218,7 @@
     },
     {
       "n": 8,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "nicho.segmentos",
       "pendientes": 13,
@@ -250,7 +250,7 @@
     },
     {
       "n": 9,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "oferta.promesas",
       "pendientes": 12,
@@ -282,7 +282,7 @@
     },
     {
       "n": 10,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "oferta.garantia",
       "pendientes": 11,
@@ -314,7 +314,7 @@
     },
     {
       "n": 11,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "adquisicion.canales",
       "pendientes": 10,
@@ -346,7 +346,7 @@
     },
     {
       "n": 12,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "finanzas.margenBruto",
       "pendientes": 9,
@@ -378,7 +378,7 @@
     },
     {
       "n": 13,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "finanzas.caja",
       "pendientes": 8,
@@ -410,7 +410,7 @@
     },
     {
       "n": 14,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "red.eslabones",
       "pendientes": 7,
@@ -442,7 +442,7 @@
     },
     {
       "n": 15,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "plan.objetivos",
       "pendientes": 6,
@@ -474,7 +474,7 @@
     },
     {
       "n": 16,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "escenarios.premortem",
       "pendientes": 5,
@@ -506,7 +506,7 @@
     },
     {
       "n": 17,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "escenarios.choques",
       "pendientes": 4,
@@ -538,7 +538,7 @@
     },
     {
       "n": 18,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "escenarios.eslabonesFuturos",
       "pendientes": 3,
@@ -570,7 +570,7 @@
     },
     {
       "n": 19,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "escenarios.pesos",
       "pendientes": 2,
@@ -602,7 +602,7 @@
     },
     {
       "n": 20,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": "escenarios.topeCaja",
       "pendientes": 1,
@@ -634,7 +634,7 @@
     },
     {
       "n": 21,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "espera",
       "hueco": null,
       "pendientes": 0,
@@ -662,7 +662,7 @@
     },
     {
       "n": 22,
-      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "taskId": "f7d0ff2a-0307-412c-90ea-b5b9e3e5b250",
       "estado": "completada",
       "hueco": null,
       "pendientes": 0,
@@ -676,7 +676,7 @@
   "casa": {
     "turno": {
       "n": 1,
-      "taskId": "41279c94-d1f8-4d17-a506-5681c946aff3",
+      "taskId": "0f07f98c-44ec-4449-b2de-bf0fa4bde621",
       "estado": "espera",
       "hueco": "identidad.giro",
       "pendientes": 22,
@@ -712,7 +712,7 @@
     ]
   },
   "tareaDecision": {
-    "id": "d080b78c-2378-4683-83ba-5f94dd89e850",
+    "id": "b039fa6d-86fd-4c90-a8c2-a1825b313715",
     "estado": "completada",
     "artefactos": [
       "decision"
