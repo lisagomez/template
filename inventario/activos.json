@@ -291,6 +291,14 @@
    "cubre": ["src/features/soporte-sap", "scripts/vitrina", "docs/VITRINA-SOPORTE-SAP.md", "scripts/laboratorio-alojado", "docs/MESA-DEL-EXPERTO.md"]
   },
   {
+   "id": "TPL-autocobertura",
+   "nombre": "AutoCover propio: departamento de cobertura del trio, con motor de codigo que genera pruebas, las corre con node --test en encierro y con cobertura, y Supervisor que re-ejecuta sin trampas (0.1.0)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "tools/autocobertura", "responsable": "dep-sw",
+   "origen": [".claude/PRPs/PRP-021-autocobertura-trio.md", "docs/goals/autocobertura-cdc.md"],
+   "cubre": ["tools/autocobertura", "scripts/autocobertura.ts"]
+  },
+  {
    "id": "TPL-trio",
    "nombre": "Trio Orquestador, Ejecutor y Supervisor: contrato en paridad con hermes-os-a2a, Supervisor sin modelo con reglas por departamento, Ejecutor con gasto y fallos en local, Orquestador con reintento y tope, A2A en tres procesos y estado en PGlite con RLS forzada (0.1.0)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
@@ -351,7 +359,7 @@
    "nombre": "Plataforma de produccion Turno 25: contrato unico (zod a MCP, CLI y Agent Card), plano de control multitenant con RLS, release firmado con SSH, agente de sync con preflight en sombra y rollback por SLO, MCP remoto OAuth 2.1, A2A con aprobacion humana, trazas OTLP sin contenido y grafo de soluciones (0.5.2, laboratorio con tenants sinteticos)",
    "tipo": "software", "clase": "INFRA", "estado": "blueprint",
    "ubicacion": "tools/plataforma", "responsable": "dep-sw",
-   "origen": ["docs/goals/plataforma-t25.md", "docs/goals/plataforma-t25-propuesta.md"],
+   "origen": ["docs/goals/plataforma-t25.md", "docs/goals/plataforma-t25-propuesta.md", ".claude/specs/019-plataforma-t25/spec.md"],
    "cubre": ["tools/plataforma"]
   },
   {
@@ -469,7 +477,7 @@
    "ubicacion": ".claude/gates.json", "responsable": "dep-sw",
    "origen": [".claude/goals/manifiesto-de-gates/spec.md", "docs/SDD-fase6-trio-hermes-ejecutor-supervisor.md"],
    "descripcion": "Los gates de validate, predeploy y cdc como dato declarado (runner, que guarda, que evidencia deja, activo/inactivo con motivo y falta), con invariante fail-closed al cargar. `validate` y `predeploy` DERIVAN de aqui en vez de llevar la lista a mano en package.json. Emite tambien la proyeccion que consume reglas/software.toml de hermes-os-a2a, que hoy la transcribe a mano, y el CI de GitHub (D-SS-8). Lleva el registro de artefactos generados que vigila verifica:generados (D-SS-9). Cambiarlo es un CDC (C1).",
-   "cubre": [".claude/gates.json", "scripts/corre-gates.mjs", "scripts/verifica-gates.mjs", "scripts/verifica-generados.mjs", "scripts/proyecta-gates.mjs", "scripts/prueba-tools.mjs", "scripts/prueba-migraciones.mjs", "scripts/prueba-corre-gates.mjs"]
+   "cubre": [".claude/gates.json", "scripts/corre-gates.mjs", "scripts/verifica-gates.mjs", "scripts/verifica-generados.mjs", "scripts/proyecta-gates.mjs", "scripts/prueba-tools.mjs", "scripts/prueba-migraciones.mjs", "scripts/prueba-corre-gates.mjs", "scripts/verifica-cobertura.mjs", "scripts/prueba-cobertura.mjs", ".claude/cobertura.json"]
   },
   {
    "id": "TPL-imprenta",

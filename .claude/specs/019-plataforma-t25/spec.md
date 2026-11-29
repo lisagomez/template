@@ -1,0 +1,264 @@
+# Spec 019 — Plataforma de producción de Turno 25: llevar un producto a clientes B2B y actualizarlo sin romperles sus cifras
+
+> **Estado: aprobada por el laboratorio el 2026-11-23** (redactada el 2026-11-22), con el número 018. El 2026-11-24
+> el laboratorio la renumeró a **019**: el 018 se lo queda `018-motores-de-video`, que `main` cita desde el 19/11. El
+> contenido no cambió. El CÓMO de lo que queda está en `.claude/PRPs/PRP-020-plataforma-t25.md`.
+> Es una spec **retroactiva**: registra el QUÉ de lo que ya construyó el goal `docs/goals/plataforma-t25.md`
+> (2026-11-21/22) y entró a `main` en el #350, con el arreglo de orden de construcción del #352. La fuente del QUÉ es
+> la propuesta del laboratorio
+> (`docs/goals/plataforma-t25-propuesta.md`, copia de `t25_producto.md` del 2026-11-19/20); la evidencia de cada
+> requisito está en `docs/goals/plataforma-t25-reporte.md` y en la evidencia de la herramienta. Todo con tenants
+> sintéticos derivados de Golfo Norte (ficticia): ningún dato describe a una persona o negocio real.
+
+## Contexto y objetivo
+
+Turno 25 tiene productos que funcionan en el laboratorio (el Estudio de dashboards, el Oráculo empresarial), pero no
+tiene el camino por el que un producto llega a un cliente B2B y se mantiene vivo ahí: cada cliente tendría su copia, sus
+roles inventados, actualizaciones a mano que pueden cambiarle una cifra sin que nadie lo note, y ningún rastro de qué se
+arregló dónde. La plataforma es ese camino, común a todos los productos: un contrato único por producto del que salen
+todas sus superficies, tenants y roles comunes, releases firmados que el cliente puede verificar, un agente que prueba
+cada actualización **en sombra contra las cifras del propio cliente** antes de que su admin la apruebe y la revierte sola
+si quema su SLO, observabilidad que no filtra contenido, y un grafo que aprende de cada arreglo aplicado.
+
+El objetivo es que **ninguna actualización llegue a un cliente sin su prueba y sin su aprobación**, que ningún tenant
+vea nada de otro, y que todo lo que toca a terceros (publicar, exponer, datos reales, firmas) quede listo para decidir,
+no decidido.
+
+## Usuarios / actores
+
+- **Admin de organización** del cliente: SSO, usuarios, facturación; **aprueba cada release** sobre su informe.
+- **Admin de datos**: conecta fuentes, aprueba métricas del modelo semántico, define filtros de fila.
+- **Analista / editor**: edita tableros y propone métricas.
+- **Dirección / consulta**: pide vistas y lee hallazgos.
+- **Aprobador**: lo irreversible (publicar, aplicar una solución, mover o dar de baja un tenant).
+- **Auditor**: solo lectura de bitácora y trazas.
+- **Agente no humano** del cliente o de un partner: opera con una credencial por tenant, con alcance y revocable.
+- **Soporte de Turno 25**: acceso de emergencia (break-glass) con caducidad y registro.
+- **El laboratorio**: construye y firma releases, firma CDC, AISIA y reglas, y decide lo abierto.
+- **El agente de sync** de cada tenant: verifica, prueba, espera la aprobación, aplica, vigila y revierte.
+
+## Historias de usuario
+
+- H1: Como laboratorio quiero describir una vez las herramientas de un producto para que el CLI, el MCP y la Agent Card
+  no puedan divergir.
+- H2: Como admin de organización quiero leer qué cambia en mis cifras antes de aprobar una actualización para no
+  descubrirlo en una junta.
+- H3: Como admin de organización quiero que una actualización que degrada el servicio se revierta sola para no depender
+  de que alguien la vea a tiempo.
+- H4: Como cliente con datos sensibles quiero que el producto corra en mi red y que nada salga de ella salvo un reporte
+  sin cifras.
+- H5: Como usuario de una pool quiero entrar con el SSO de mi empresa y ver solo lo que mi rol permite, y nunca nada de
+  otro tenant.
+- H6: Como agente partner quiero encargar por A2A la aplicación de un arreglo, sabiendo que una persona lo aprueba.
+- H7: Como laboratorio quiero ver una petición de punta a punta en una traza sin que la traza lleve texto de negocio.
+- H8: Como laboratorio quiero que un error ya resuelto en otros tenants me proponga su solución por su éxito verificado.
+- H9: Como plataforma quiero mover, restaurar o dar de baja un tenant como operación probada, no como favor manual.
+
+## Requisitos funcionales (criterios de aceptación en EARS)
+
+**Contrato único**
+
+- RF-1: EL SISTEMA derivará de un solo esquema por producto la lista de herramientas del MCP, la ayuda del CLI y las
+  skills de la Agent Card.
+- RF-2: SI una superficie que corre difiere de la que deriva el esquema, ENTONCES EL SISTEMA dará rojo en la prueba de
+  contrato y nombrará la herramienta y el campo.
+- RF-3: SI un artefacto de contrato generado se edita a mano, ENTONCES EL SISTEMA dará rojo en la verificación de
+  artefactos generados.
+
+**Tenants, roles y aislamiento**
+
+- RF-4: EL SISTEMA registrará cada tenant con su celda y su región, y resolverá `tenant → celda → región` solo desde el
+  token.
+- RF-5: SI una petición trae un tenant como argumento de herramienta o en el cuerpo, ENTONCES EL SISTEMA lo ignorará y
+  usará el del token.
+- RF-6: EL SISTEMA ofrecerá un catálogo común de permisos al que cada producto mapea sus roles.
+- RF-7: EL SISTEMA soportará los tres modos de despliegue (pool, silo y en la red del cliente) con al menos un tenant en
+  cada uno.
+- RF-8: SI un tenant intenta leer datos de otro por SQL, por MCP, por A2A, por la web o por el almacén del borde,
+  ENTONCES EL SISTEMA devolverá cero filas ajenas.
+- RF-9: CUANDO se revoca una credencial de agente, EL SISTEMA rechazará su siguiente uso.
+- RF-10: SI un acceso de emergencia ya caducó, ENTONCES EL SISTEMA lo rechazará y lo registrará.
+
+**Releases**
+
+- RF-11: EL SISTEMA describirá cada release con las versiones exactas de cada producto, sus migraciones, la versión del
+  paquete semántico, el runtime declarado, el SLO, los modelos pineados, el SBOM y la procedencia.
+- RF-12: EL SISTEMA firmará cada release y cada puntero de canal con una llave cuya ancla vive fuera del repositorio.
+- RF-13: SI un release viene firmado por otra llave, fue alterado después de firmarse o es más viejo que el instalado,
+  ENTONCES EL SISTEMA lo rechazará antes de probarlo.
+- RF-14: SI se intenta construir un release desde un árbol con cambios sin commit o con un número ya publicado,
+  ENTONCES EL SISTEMA se negará a construirlo.
+- RF-15: EL SISTEMA publicará los releases por canales `lab → canario → estable` y un canal LTS.
+
+**Agente de sync y preflight**
+
+- RF-16: MIENTRAS un tenant tenga un release nuevo en su canal, EL SISTEMA lo traerá con conexiones solo salientes.
+- RF-17: CUANDO llega un release verificado, EL SISTEMA correrá en sombra, sin tocar lo que el tenant tiene en uso, las
+  migraciones sobre una copia, la construcción y las pruebas de la capa de datos, la validación del modelo semántico,
+  el diff semántico con los tableros que toca, las consultas doradas del tenant, el contrato de herramientas y sondas de
+  conducta.
+- RF-18: EL SISTEMA escribirá un informe de preflight legible con el resultado de cada paso y su veredicto.
+- RF-19: SI una consulta dorada cambia sin explicación, ENTONCES EL SISTEMA bloqueará el release y lo dirá en el
+  informe.
+- RF-20: SI una dorada es distinta pero el redondeo la pinta igual, ENTONCES EL SISTEMA la escribirá con la precisión
+  que haga visible la diferencia.
+- RF-21: EL SISTEMA no aplicará ningún release sin la aprobación del admin del tenant sobre la huella de ese informe.
+- RF-22: SI la huella del informe aprobado difiere de la del release que se va a aplicar, ENTONCES EL SISTEMA no
+  aplicará.
+- RF-23: CUANDO un release aprobado se aplica, EL SISTEMA vigilará el SLO del tenant con tráfico (error, p95 y memoria).
+- RF-24: SI el SLO se quema después de aplicar, ENTONCES EL SISTEMA volverá solo a la versión anterior y lo reportará.
+- RF-25: EL SISTEMA reportará al laboratorio solo estados, huellas, conteos y nombres de pasos, nunca una cifra del
+  tenant.
+
+**En la red del cliente (F1)**
+
+- RF-26: DONDE el tenant corre en su red, EL SISTEMA le dará el producto por CLI y por MCP local, actualizado solo por
+  el sync.
+- RF-27: SI un proceso del tenant en su red intenta salir por otro camino que la única salida declarada, ENTONCES EL
+  SISTEMA lo bloqueará.
+
+**Pool, silo y superficies remotas (F2)**
+
+- RF-28: CUANDO un usuario de la pool entra por SSO, EL SISTEMA le mostrará en la web solo las vistas de su rol.
+- RF-29: EL SISTEMA filtrará por rol la lista de herramientas del MCP remoto.
+- RF-30: SI un token trae una audiencia distinta de la del servidor, ENTONCES EL SISTEMA responderá 401.
+- RF-31: EL SISTEMA aplicará cuotas por tenant y por credencial.
+- RF-32: CUANDO el gasto de LLM de un tenant llega al 80 % de su presupuesto, EL SISTEMA avisará.
+- RF-33: SI el gasto de LLM de un tenant llega al 100 % de su presupuesto, ENTONCES EL SISTEMA no hará la llamada al
+  modelo (fail-closed).
+- RF-34: DONDE el tenant es un silo, EL SISTEMA lo actualizará por su propio anillo.
+
+**A2A y aprobación humana (F3)**
+
+- RF-35: EL SISTEMA publicará una Agent Card firmada que el cliente puede verificar.
+- RF-36: CUANDO una tarea A2A pide aplicar algo, EL SISTEMA la pondrá en espera de una persona y no aplicará hasta su
+  aprobación sobre el sha256 del artefacto.
+- RF-37: SI una tarea A2A llega sin credencial, ENTONCES EL SISTEMA responderá 401.
+- RF-38: SI un tenant nombra por cualquier vía una tarea A2A de otro tenant, ENTONCES EL SISTEMA responderá como si no
+  existiera.
+- RF-39: SI un agente pide por A2A una herramienta que su permiso no cubre o que es destructiva, ENTONCES EL SISTEMA la
+  rechazará.
+
+**Observabilidad**
+
+- RF-40: EL SISTEMA propagará una sola traza desde la web, por el agente, el modelo, la herramienta (también por MCP y
+  por A2A) y el motor semántico, hasta el almacén.
+- RF-41: EL SISTEMA no pondrá texto de negocio en ningún span.
+- RF-42: CUANDO ocurre un error visible, EL SISTEMA lo mostrará como `t25-<área>-<n> · traza <id>` con su huella y su
+  área de la taxonomía (datos, semántica, agente, plataforma, permisos).
+- RF-43: EL SISTEMA registrará el coste de cada llamada al modelo, con `null` cuando no hay dato y nunca con cero.
+
+**Grafo de soluciones**
+
+- RF-44: EL SISTEMA registrará cada incidente por su huella, con su diagnóstico, su solución con versión, su aplicación
+  (tenant, agente, aprobación humana) y su verificación.
+- RF-45: CUANDO aparece un error nuevo, EL SISTEMA propondrá las soluciones de esa huella ordenadas por su tasa de éxito
+  verificada en otros tenants, usando solo conteos.
+- RF-46: CUANDO una solución está verificada en 3 o más tenants, EL SISTEMA la marcará como candidata a regla, sin
+  firmar.
+- RF-47: SI un eslabón de la cadena del grafo o de una bitácora se altera, ENTONCES EL SISTEMA dará rojo al verificarla.
+
+**Borde elástico emulado (§8)**
+
+- RF-48: DONDE el producto corre en el borde emulado, EL SISTEMA le dará una base por tenant accedida por binding.
+- RF-49: EL SISTEMA dará las mismas respuestas en el borde y fuera de él desde el mismo release.
+
+**Operación de largo plazo (§9)**
+
+- RF-50: CUANDO se mueve un tenant de celda, EL SISTEMA lo verificará con sus consultas doradas y no borrará nunca un
+  destino que ya existe.
+- RF-51: CUANDO se restaura una celda desde su respaldo, EL SISTEMA la verificará con sus huellas y sus consultas
+  doradas.
+- RF-52: SI una celda agota su error budget, ENTONCES EL SISTEMA congelará su anillo salvo arreglos, y ningún agente
+  podrá descongelarlo.
+- RF-53: SI el estado firmado de una celda es más viejo que el último visto o falta, ENTONCES EL SISTEMA la tratará como
+  congelada.
+- RF-54: CUANDO un tenant se da de baja, EL SISTEMA entregará su exportación completa en formatos abiertos y una
+  constancia de borrado.
+- RF-55: EL SISTEMA calculará el costo por tenant y por celda, con `null` donde no hay dato medido.
+- RF-56: EL SISTEMA generará la matriz de compatibilidad producto × protocolo MCP × protocolo A2A × modelo semántico.
+
+## Requisitos no funcionales
+
+- **RNF-1 · Núcleo sin plataforma**: el núcleo no importa React, Next, Supabase ni APIs de Cloudflare; lo que los
+  necesita vive en entradas aparte (constitución, principio 3).
+- **RNF-2 · Solo loopback**: en el laboratorio todo servicio escucha en `127.0.0.1`; nada se publica ni se expone.
+- **RNF-3 · Solo datos sintéticos**, fijados por sha256.
+- **RNF-4 · Pineado**: toda dependencia, imagen, modelo y versión de protocolo con versión exacta; `latest` se rechaza.
+- **RNF-5 · Medido o «por medir»**: RPO/RTO, coste y latencia se declaran solo con medición, y la del laboratorio vale
+  solo para el laboratorio; sin medición, «por medir» o «desconocido».
+- **RNF-6 · Cada control con su sabotaje**: cada control de esta spec tiene un sabotaje que, roto a propósito, sale en
+  rojo.
+- **RNF-7 · Revisión independiente**: un revisor que no construyó re-ejecuta las pruebas y los sabotajes de cero antes
+  de dar por terminado.
+- **RNF-8 · En el gate**: la suite de la plataforma corre dentro de `npm run validate`.
+- **RNF-9 · Idioma**: mensajes, informes y documentación en español; código e identificadores en inglés.
+
+## Casos límite
+
+- Instalación desde cero de la última versión: una migración de tipo contract sin su expand previo se salta **y se
+  anota**, para que el release siguiente no la reclame.
+- Dos vigilancias del mismo tenant que se solapan: un solo runtime por tenant.
+- Repetir un simulacro de mover tenant con el tenant ya movido (origen = destino), con enlaces simbólicos o con un
+  destino ocupado por otro tenant: nada se borra.
+- Un cuerpo JSON válido pero que no es objeto (`null`, un número) en cualquier superficie: 400, sin tumbar el proceso.
+- Un release con el mismo número que uno ya instalado y otra huella: el preflight lo frena («huella distinta»).
+- Un espejo que repite un estado de celda «en verde» viejo: se trata como replay y la celda sigue congelada.
+- Una tarea A2A que falla antes de tener dueño: no existe para nadie.
+- Una falla de carga que el preflight no puede ver (más procesos de los que caben): solo la caza el SLO tras aplicar.
+
+## Impacto sobre terceros (control C4)
+
+Respuesta a «¿a quién puede dañar esto funcionando bien, sin ningún atacante?», derivada de la propuesta y del
+recorrido; **la confirma el laboratorio al aprobar**:
+
+- **Los clientes y sus usuarios finales**, si una actualización correcta en el laboratorio les cambia una cifra con la
+  que deciden. Lo mitigan RF-17 a RF-24: preflight en sombra contra sus doradas, aprobación de su admin sobre la huella
+  y rollback por SLO. Las doradas cubren pocas cifras por tenant; el resto solo aparece en el diff semántico, y así se
+  declara en cada informe.
+- **Las personas cuyos datos estarían en un tenant real**: el reporte saliente, las trazas y el grafo podrían sacar su
+  información del perímetro. Lo mitigan RF-25, RF-41 y RF-45 (solo conteos y huellas). Con datos reales, antes, la AISIA
+  de cada producto. **Esto es daño sobre quien no firmó**: no se cubre con el registro de riesgo; con datos reales sin
+  AISIA firmada, no se hace.
+- **Los usuarios a los que el corte de presupuesto (RF-33) les niega el servicio**: el corte protege la factura del
+  tenant y tiene víctima. En el laboratorio corta al 100 %; con clientes reales, el umbral y el corte los decide la app
+  por plan (regla de contabilidad del repo).
+- **Los tenants de una celda congelada (RF-52)**, que se quedan sin mejoras: es el precio de no degradar a todos; los
+  arreglos siguen entrando.
+- **Residencia**: el borde elástico no ofrece jurisdicción México; por eso va solo emulado y bloqueado para datos reales.
+
+## Fuera de alcance
+
+- Publicar el MCP remoto o el frente A2A fuera de `127.0.0.1`, o registrarlos en el `.mcp.json` de un agente: gate
+  humano con C3 + C4 (CDC 6 de las propuestas).
+- Una cuenta real de Cloudflare, sus costes y su latencia real; Containers, Hyperdrive y Postgres elástico (CDC 4).
+- Un IdP real: el SSO del laboratorio demuestra el flujo, no autentica personas.
+- Datos reales de cualquier persona o negocio.
+- La custodia, rotación y firma múltiple de la llave real de releases, y Sigstore keyless (CDC 5).
+- Exigir un CDC firmado cuando un release cambia runtime o modelos: hasta el primer cliente real (CDC 7).
+- RPO/RTO de producción: solo los del laboratorio, declarados para él.
+- Certificaciones (SOC 2, ISO/IEC 27001, ISO/IEC 42001) y la revisión legal de la LFPDPPP.
+- Firmar CDC, AISIA o reglas: los firma el laboratorio.
+
+## Criterios de finalización
+
+- Cada RF con su prueba o su recorrido en verde en la evidencia de la herramienta, y su sabotaje en rojo (RNF-6).
+- `npm run validate` completo en verde tras el commit, también en un clon limpio (el CI).
+- El veredicto del revisor fresco «sin bloqueantes y sin menores abiertos».
+- Lo que toca a terceros, como propuesta con su decisión del laboratorio anotada.
+
+Estado al registrar (2026-11-22): los cuatro se cumplieron en el goal (`docs/goals/plataforma-t25-reporte.md`:
+sabotajes 43/43 en rojo, validate 39/39, sexta comprobación del revisor sin bloqueantes ni menores) y en el CI del #352.
+
+## Dudas abiertas
+
+- [NECESITA ACLARACIÓN] ¿Qué producto sale primero a un cliente real, y en qué modo por defecto (SaaS o en su red)?
+- [NECESITA ACLARACIÓN] ¿Qué IdP y qué backend de observabilidad se usan en producción?
+- [NECESITA ACLARACIÓN] Residencia en México: ¿Postgres elástico en una región mexicana o solo el modo en su red?
+- [NECESITA ACLARACIÓN] Umbrales del presupuesto de celda: se miden en la primera etapa con clientes; hasta entonces,
+  «por medir».
+- [NECESITA ACLARACIÓN] Cadencia del canal estable y ventana de soporte del LTS.
+- [NECESITA ACLARACIÓN] Calendario y presupuesto de los simulacros (restaurar, mover tenant, salir del borde).
+- [NECESITA ACLARACIÓN] Riesgos declarados del recorrido que siguen abiertos: tareas A2A en memoria, tres caminos que
+  devuelven el texto de una excepción, versiones de la Agent Card y del MCP remoto escritas a mano, y la escritura de
+  la bitácora de `mueveTenant` fuera de una transacción (riesgos 4, 14, 15 y 19 del reporte).

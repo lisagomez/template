@@ -1,6 +1,6 @@
 # El CI de GitHub informa, no bloquea
 
-**Al día al:** 2026-11-27
+**Al día al:** 2026-11-28
 
 > El CI de GitHub Actions (gates / validate) informa pero no bloquea: plan Free, la regla de rama de main queda «Not enforced» (24/10)
 >
@@ -73,3 +73,14 @@ en segundos y gastó 38 min de runner (las corridas del 26/11, entre 23 y 27).
 - **La regla del 24/10 ya no está:** el 26/11, con el repo público, `main` no tenía regla de rama ni rulesets. Además
   exigía `validate`; con Pro se crea de nuevo exigiendo `veredicto`. Con el repo privado en Free, la API de reglas da 403:
   «Upgrade to GitHub Pro or make this repository public».
+
+**28/11, en privado los runners son de 2 núcleos:** el runner Linux estándar trae 2 vCPU y 8 GB en un repo privado, y
+4 vCPU en uno público (desde enero de 2024; lo dice «Supported runners and hardware resources» de GitHub). El mismo
+workflow, del #372 (26/11, público) al #374 (27/11, privado): `resto` de 5,9 a 9,0 min, `tools (1)` de 4,9 a 9,6, los
+otros tres `tools` de 4,0–5,9 a 5,9–7,6; de 25,4 a 39,6 min de runner y de 6:20 a 10:06 de reloj. Lo mismo en #373
+(38,3) y #377 (40,3). No es el código: #374 solo tocaba memoria y todos los trabajos se alargan a la vez.
+- **Lo que implica:** cada PR cuesta unos 40 min de runner, así que los 2.000 del Free dan para unas 50 corridas al mes.
+  Las cifras del CDC de ci (6:19 de reloj, 23 min de runner) se midieron con 4 vCPU: en privado no valen.
+- **El techo de `resto`** es de 45 min desde #377 (CDC del 28/11); lo normal en privado son 9.
+- **arm64:** desde el 29/01/2026 hay runners estándar arm64 en repos privados, 2 vCPU a 0,005 USD/min (un 17 % menos).
+  Sin medir: FFmpeg y los módulos nativos tendrían que funcionar en arm, y cambiar el runner es CDC.

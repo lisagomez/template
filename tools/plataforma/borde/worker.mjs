@@ -39,7 +39,9 @@ const borde = {
     if (!claims) return json({ error: 'no autorizado' }, 401)
     const db = env[`DB_${claims.tenant.replace(/-/g, '_').toUpperCase()}`]
     if (!db) return json({ error: 'el tenant no tiene base en este borde' }, 404)
-    const coord = await env.COORD.get(env.COORD.idFromName(claims.tenant)).fetch('https://coord/')
+    // En una cuenta real, el Durable Object se fija a la jurisdicción de la AISIA (`us`); en la emulación no hay.
+    const ns = env.COORD_JURISDICCION ? env.COORD.jurisdiction(env.COORD_JURISDICCION) : env.COORD
+    const coord = await ns.get(ns.idFromName(claims.tenant)).fetch('https://coord/')
     const { peticiones } = await coord.json()
     if (url.pathname === '/preguntar' && req.method === 'POST') {
       const { pregunta } = await req.json()

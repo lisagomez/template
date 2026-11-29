@@ -241,6 +241,17 @@
       "_nota": "Declarado inactivo con el CDC del sistema integrado (2026-10-14), para que la ausencia se vea en `npm run gates`"
     },
     {
+      "nombre": "verifica:cobertura",
+      "runner": "comando",
+      "comando": "npm run verifica:cobertura",
+      "entradas": ["src/**", "scripts/verifica-cobertura.mjs", "scripts/lib/cobertura.mjs", "scripts/prueba-cobertura.mjs", ".claude/cobertura.json"],
+      "guarda": "que la cobertura de pruebas de la app (`src/`) no BAJE sin verse: archivos que carga alguna suite de `src/features/*/pruebas`, lineas ejecutadas en lo cargado y modulos con prueba, contra la linea base de `.claude/cobertura.json`. Es un trinquete, no una meta: no exige subir",
+      "evidencia": "las tres cifras contra la linea base y los modulos sin prueba; exit 1 si una baja mas que la tolerancia, si un modulo pierde su prueba o si falla una suite; exit 2 (no_ejecutable) si Node no deja lcov",
+      "perfiles": ["validate"],
+      "activo": true,
+      "timeout_s": 300
+    },
+    {
       "nombre": "prueba:historial",
       "runner": "comando",
       "comando": "npm run prueba:historial",
@@ -259,6 +270,17 @@
       "perfiles": ["validate"],
       "activo": true,
       "timeout_s": 300
+    },
+    {
+      "nombre": "prueba:auth",
+      "runner": "comando",
+      "comando": "npm run prueba:auth",
+      "guarda": "la logica pura de la feature `auth` (`services/destino.ts`): que el formulario de cuentas no sea una redireccion abierta (`//evil.com`, `https://…`, `/\\evil`, prefijos enganosos y mas de 200 caracteres vuelven a `/reel`) y que las rutas protegidas, de API y de cuentas sean las que son. Sin navegador, sin Supabase",
+      "evidencia": "salida de `node --test`: pruebas pasadas y falladas",
+      "perfiles": ["validate"],
+      "activo": true,
+      "timeout_s": 120,
+      "_nota": "ALTA del 2026-11-28 (PRP-021, AutoCover propio), pendiente del CDC del padron. Las pruebas salieron del departamento `autocobertura` del trio (Supervisor en verde, 100 % de lineas y funciones del modulo) y las revisa una persona en el PR. `services/acciones.ts` queda fuera: lleva 'use server' y pide dobles de Next y Supabase."
     },
     {
       "nombre": "prueba:etiquetas",

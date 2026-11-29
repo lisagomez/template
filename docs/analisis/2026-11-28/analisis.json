@@ -1,0 +1,5601 @@
+{
+ "version": 1,
+ "fecha": "2026-11-28",
+ "commit": "dbbaf047e2c592eba0d53be194cdbb92ee5494e1",
+ "estado": "completed",
+ "alcance": "repositorio entero; candidatos con enfoque de go-to-market",
+ "peticion": {
+  "texto": "Segunda corrida sobre el repo entero, comparada con la del 2026-10-02, con enfoque en productos candidatos para la estrategia de go-to-market: qué herramientas y apps del repo tienen dolor de cliente citado, y a quién. Es el paso 1 de un análisis de mercado del nicho atómico de cada producto.",
+  "hipotesis": [
+   {
+    "id": "H1",
+    "texto": "Desde octubre, los activos nuevos (estratega-360, editor de landing-nicho y Plano, plataforma t25, pymes-marketing, crecimiento-demostrado) cambian el ranking de candidatos"
+   },
+   {
+    "id": "H2",
+    "texto": "Sigue sin existir evidencia medida de dolor de cliente externo"
+   }
+  ]
+ },
+ "inventario": {
+  "archivo": "inventario/activos.json",
+  "activos": 89
+ },
+ "importancia_usuario": null,
+ "cobertura": [
+  {
+   "activo": "TPL-extractor-documental",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-05",
+    "D-06",
+    "D-07",
+    "D-15",
+    "D-21",
+    "D-23",
+    "D-31"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-erp",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-07",
+    "D-21",
+    "D-25"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-piloto-buzon-cfdi",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-05",
+    "D-18",
+    "D-21",
+    "D-23",
+    "D-24"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-grafo-conocimiento",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-26",
+    "D-27"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-conocimiento",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-26",
+    "D-27"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-etiquetas-gs1",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-07",
+    "D-15",
+    "D-28"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-etiquetas",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-15",
+    "D-28"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-laboratorio-etiquetas",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-18",
+    "D-28"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-a2a",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-07",
+    "D-15",
+    "D-18",
+    "D-32"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-sistema-integrado",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-03",
+    "D-29"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-sgi",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-03",
+    "D-07",
+    "D-15",
+    "D-29"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-laboratorio-sgi",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-03",
+    "D-07"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-productos",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-30",
+    "D-31"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-pymes-marketing",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-33",
+    "D-34",
+    "D-35"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-estudio-pymes",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-33",
+    "D-34"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-laboratorio-pymes",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-35"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-crecimiento-demostrado",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-35",
+    "D-39",
+    "D-40"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-crecimiento-demostrado",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-39"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-estudio-dashboards",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-03",
+    "D-38"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-estudio-dashboards",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-18",
+    "D-38"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-estratega-360",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-03",
+    "D-33",
+    "D-35",
+    "D-36",
+    "D-39"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-estratega-360",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-03",
+    "D-18",
+    "D-36"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-oraculo-empresarial",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-03",
+    "D-33",
+    "D-37",
+    "D-39"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-asesor-ventas",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-ventas-whatsapp",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-03",
+    "D-20",
+    "D-33",
+    "D-35"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-ventas-whatsapp",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-03",
+    "D-20",
+    "D-33"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-landing-nicho",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-41",
+    "D-42",
+    "D-43",
+    "D-44",
+    "D-45"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-landing-pages",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-15",
+    "D-18",
+    "D-41",
+    "D-42",
+    "D-48"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-plano-video",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-42",
+    "D-47",
+    "D-48"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-plano-mcp",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-42",
+    "D-48"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-trio",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-43",
+    "D-45",
+    "D-46"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-sala-a2a",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-51"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-plataforma",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-49",
+    "D-50",
+    "D-51"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-reel",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-15",
+    "D-54"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-reel",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-15",
+    "D-54"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-documental",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-52",
+    "D-53"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-documental",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-52"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-clinica-dental",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-03",
+    "D-55",
+    "D-56",
+    "D-63",
+    "D-64",
+    "D-65",
+    "D-66",
+    "D-70",
+    "D-71"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-clinica-dental",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-03",
+    "D-55",
+    "D-56",
+    "D-63",
+    "D-64",
+    "D-65",
+    "D-66"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-agora",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-03",
+    "D-07",
+    "D-56",
+    "D-66",
+    "D-67",
+    "D-68",
+    "D-69"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-agora",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-03",
+    "D-18",
+    "D-66",
+    "D-67"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-agora-buzon",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-03",
+    "D-18",
+    "D-67",
+    "D-68"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-agora-tablero",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-03",
+    "D-18",
+    "D-67"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-agora-costos",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-03",
+    "D-18",
+    "D-67",
+    "D-68",
+    "D-69"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-agora-contabilidad",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-03",
+    "D-18",
+    "D-67"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-agora-agentes",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-03",
+    "D-18",
+    "D-67",
+    "D-68"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-agora-metricas",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-03",
+    "D-18",
+    "D-67",
+    "D-69"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-recepcion",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-03",
+    "D-15",
+    "D-18",
+    "D-56",
+    "D-66",
+    "D-70",
+    "D-71",
+    "D-72",
+    "D-73"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-soporte-sap",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-15",
+    "D-56",
+    "D-57",
+    "D-58",
+    "D-59",
+    "D-60",
+    "D-61",
+    "D-66"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-soporte-sap",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-15",
+    "D-56",
+    "D-57",
+    "D-58",
+    "D-59",
+    "D-60",
+    "D-62",
+    "D-66"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-calendario",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-70",
+    "D-71"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-laboratorio-calendario",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-18",
+    "D-70"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-voz",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-76"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-dictado",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-19",
+    "D-76"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-dictado",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-15",
+    "D-18",
+    "D-19"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-laboratorio-voz",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-02",
+    "D-18"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-bucle-voz",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-03",
+    "D-74"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-centro-de-mando",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-03",
+    "D-74",
+    "D-75"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-banco-motores",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-81"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-banco",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-81"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-ejemplo-herramienta",
+   "estado": "sin-dolor-con-evidencia",
+   "hallazgos": [],
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/ejemplo-herramienta/README.md",
+     "cita": "No es una herramienta de producción: es el ejemplo que se copia.",
+     "linea": 15
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "existe el andamio tools/ejemplo-herramienta con su contrato"
+    }
+   ],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-auth",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-16",
+    "D-18",
+    "D-77"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-dashboard",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-18",
+    "D-79"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-feature-project-settings",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-18",
+    "D-78"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-app-base",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-04",
+    "D-15",
+    "D-16",
+    "D-77",
+    "D-78",
+    "D-79"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-marca-turno25",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-80"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-design-systems",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-80"
+   ],
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/design-systems/README.md",
+     "cita": "Estos documentos son **referencias para Claude**."
+    }
+   ],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-motor-ia",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-08",
+    "D-82"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-skills",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-09"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-doctrina",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-09",
+    "D-11",
+    "D-17"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-especificaciones",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-14"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-gobernanza",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-09",
+    "D-16",
+    "D-83"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-manifiesto-gates",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-07",
+    "D-10",
+    "D-12",
+    "D-83"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-imprenta",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-10",
+    "D-13"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-clis-impresos",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-13"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-trayectorias",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-08",
+    "D-11"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-inventario",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-07"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-analista-producto",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-22"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-empaquetador",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-85"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-despliegue",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-12",
+    "D-15",
+    "D-83"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-cerebro-personal",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-07"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-capa",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-85",
+    "D-86"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-cli-ss-reuso",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-84"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-cli-ss-triage",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-84"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-cli-ss-simulador",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-84"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-cli-ss-mapea",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-84"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-cli-ss-cadena",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-84"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-cli-ss-ingesta",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-84"
+   ],
+   "evidencia": [],
+   "motivo": null
+  },
+  {
+   "activo": "TPL-cli-ss-respaldo",
+   "estado": "con-dolores",
+   "hallazgos": [
+    "D-84"
+   ],
+   "evidencia": [],
+   "motivo": null
+  }
+ ],
+ "hallazgos": [
+  {
+   "id": "D-01",
+   "titulo": "Ningún producto tiene medido el costo del dolor que promete resolver: sigue igual que en octubre y ahora alcanza a 25 activos",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-asesor-ventas",
+    "TPL-clinica-dental",
+    "TPL-crecimiento-demostrado",
+    "TPL-dictado",
+    "TPL-estudio-dashboards",
+    "TPL-etiquetas-gs1",
+    "TPL-extractor-documental",
+    "TPL-feature-a2a",
+    "TPL-feature-clinica-dental",
+    "TPL-feature-crecimiento-demostrado",
+    "TPL-feature-dictado",
+    "TPL-feature-estudio-pymes",
+    "TPL-feature-etiquetas",
+    "TPL-feature-landing-pages",
+    "TPL-feature-recepcion",
+    "TPL-feature-reel",
+    "TPL-feature-soporte-sap",
+    "TPL-feature-ventas-whatsapp",
+    "TPL-landing-nicho",
+    "TPL-piloto-buzon-cfdi",
+    "TPL-pymes-marketing",
+    "TPL-reel",
+    "TPL-soporte-sap",
+    "TPL-ventas-whatsapp",
+    "TPL-voz"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una operación real.",
+     "linea": 25
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "**Se medirá con el piloto del buzón de CFDI** (spec 015): horas de captura por pyme y por",
+     "linea": 27
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido.** No hay cifras de merma",
+     "linea": 23
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/estudio-pymes/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual: sin cifra hasta medirla en el piloto** (decisión del laboratorio, 2026-10-02).",
+     "linea": 27
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/crecimiento-demostrado/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una pyme real.",
+     "linea": 21
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dictado/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** [supuesto, a medir en el piloto] media hora por reunión escribiendo el acta,",
+     "linea": 29
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/ventas-whatsapp.md",
+     "cita": "solo faltan 5 decisiones del laboratorio: costo actual (ventas perdidas por no contestar)",
+     "linea": 42
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/estudio-dashboards-propuesta.md",
+     "cita": "depende de un analista y tarda días",
+     "linea": 9
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido.** «Horas» por reel es la estimación del PRP-007, no una",
+     "linea": 22
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido.** Turno 25 no tiene todavía landings propias publicadas con las que comparar.",
+     "linea": 22
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Métrica principal: pendiente.** Sale del estreno con clips reales (fase 17) y la fija el",
+     "linea": 114
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Costo actual:** **pendiente, no medido** en una consultora real.",
+     "linea": 19
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/SDD-soporte-sap.md",
+     "cita": "por reapertura y las horas de paro por respuesta tardía son **supuestos del laboratorio sin",
+     "linea": 416
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-reporte.md",
+     "cita": "y solo el costo del LLM es medido",
+     "linea": 175
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/clinica-dental/src/clinicas.ts",
+     "cita": "supuesto del laboratorio, sin fuente externa: se reemplaza con el dato de la clinica antes de decidir nada",
+     "linea": 78
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "no hay plan comercial ni presupuesto del producto: las variables salen de la composición y se miden con el primer negocio",
+     "linea": 66
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/dictado/README.md",
+     "cita": "**Con voz propia está por medir**: graba las 30 frases y corre `calibra.mjs`.",
+     "linea": 404
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/voz-terceros/resultados-etapa-2.md",
+     "cita": "Y antes que nada: el piloto con voz propia, que esta etapa no tuvo.",
+     "linea": 85
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run trayectorias:informe",
+     "archivo": "trayectorias/informes/2026-10-31.md",
+     "cita": "| latenciaP50Ms | 237 (1/1) | — (0/0) | sin base (min 3 por periodo) |"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-02",
+   "titulo": "Ningún producto tiene un cliente real externo: todo corre con casos ficticios o sintéticos, y el único uso real es el de la casa",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-agora",
+    "TPL-asesor-ventas",
+    "TPL-clinica-dental",
+    "TPL-crecimiento-demostrado",
+    "TPL-dictado",
+    "TPL-erp",
+    "TPL-estratega-360",
+    "TPL-estudio-dashboards",
+    "TPL-etiquetas-gs1",
+    "TPL-extractor-documental",
+    "TPL-feature-a2a",
+    "TPL-feature-agora",
+    "TPL-feature-agora-agentes",
+    "TPL-feature-agora-buzon",
+    "TPL-feature-agora-contabilidad",
+    "TPL-feature-agora-costos",
+    "TPL-feature-agora-metricas",
+    "TPL-feature-agora-tablero",
+    "TPL-feature-clinica-dental",
+    "TPL-feature-crecimiento-demostrado",
+    "TPL-feature-dictado",
+    "TPL-feature-estratega-360",
+    "TPL-feature-estudio-dashboards",
+    "TPL-feature-estudio-pymes",
+    "TPL-feature-etiquetas",
+    "TPL-feature-laboratorio-pymes",
+    "TPL-feature-laboratorio-voz",
+    "TPL-feature-landing-pages",
+    "TPL-feature-recepcion",
+    "TPL-feature-reel",
+    "TPL-feature-soporte-sap",
+    "TPL-feature-ventas-whatsapp",
+    "TPL-landing-nicho",
+    "TPL-oraculo-empresarial",
+    "TPL-plano-mcp",
+    "TPL-plano-video",
+    "TPL-plataforma",
+    "TPL-pymes-marketing",
+    "TPL-reel",
+    "TPL-sala-a2a",
+    "TPL-soporte-sap",
+    "TPL-trio",
+    "TPL-ventas-whatsapp",
+    "TPL-voz"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "**Qué cliente lo usa primero y con qué corpus: pendiente.**",
+     "linea": 70
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "**Qué cadena lo usa primero: pendiente.** Lo decide el laboratorio.",
+     "linea": 66
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "erp/ERP-MAESTRO.md",
+     "cita": "Por qué ahora B y no A (servicio gestionado): sin clientes, operar con SLA",
+     "linea": 2476
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/estudio-pymes/BUSINESS_LOGIC.md",
+     "cita": "**Primer cliente real: pendiente.** Todo está probado con CFDI, reseñas y exportaciones sintéticas.",
+     "linea": 78
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/laboratorio-pymes/README.md",
+     "cita": "No usa datos reales: todo es sintético y declarado.",
+     "linea": 15
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/crecimiento-demostrado/BUSINESS_LOGIC.md",
+     "cita": "**Hipótesis del 2026-10-02, sin pyme real todavía.**",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/crecimiento-demostrado/piloto/REPORTE.md",
+     "cita": "entonces, nada de aquí ha visto un dato real.",
+     "linea": 100
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "laboratorio con tres casos ficticios; spec 017 en borrador, sin firmar"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/estudio-dashboards.md",
+     "cita": "Distribuidora Golfo Norte es ficticia y así se queda.",
+     "linea": 297
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/ventas-whatsapp/README.md",
+     "cita": "simulador fiel de Meta, sin un número real.",
+     "linea": 6
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/ventas-whatsapp/piloto/DECISIONES-ABIERTAS.md",
+     "cita": "| P-08 | **Pyme piloto real** (regla 10 del ERP) |",
+     "linea": 15
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/oraculo-empresarial/README.md",
+     "cita": "la v4 cubre solo los datos del laboratorio",
+     "linea": 265
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dictado/BUSINESS_LOGIC.md",
+     "cita": "quien decide el producto dictando y probando desde el laboratorio",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Primer cliente real: pendiente.**",
+     "linea": 55
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "1. [ ] **Estreno con clips reales** (fase 17): el laboratorio graba 2 o 3 clips suyos y consiente;",
+     "linea": 173
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "uso propio de Turno 25, sin cliente real y nada publicado en internet",
+     "linea": 38
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/016-plano-landings-agent-first/spec.md",
+     "cita": "- **Cliente** (el primero, Turno 25): una o varias personas de la empresa cliente, con su propia cuenta.",
+     "linea": 47
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/trio/README.md",
+     "cita": "**Estado: construido en laboratorio, sin usuarios reales (corrida 1 del goal `landing-nicho`, 2026-11-05).**",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "construida y probada en laboratorio, sin consultora real todavía.",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/019-plataforma-t25/spec.md",
+     "cita": "derivados de Golfo Norte (ficticia): ningún dato describe a una persona o negocio real.",
+     "linea": 11
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "solo laboratorio con dos clínicas y pacientes sintéticos"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "solo laboratorio con un negocio ficticio y datos sintéticos, compuesto en la capa"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Hipótesis del 2026-10-04, construida y probada en laboratorio, sin consultora real todavía.**",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a-propuestas/C4-AISIA.md",
+     "cita": "Lo que existe opera **solo en laboratorio**: una organización ficticia (Distribuidora Golfo Norte), socios ficticios,",
+     "linea": 8
+    },
+    {
+     "tipo": "pr",
+     "numero": 287,
+     "cita": "Ágora: buzón y tablero con control financiero y contable (solo laboratorio)"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dictado/BUSINESS_LOGIC.md",
+     "cita": "quien decide el producto dictando y probando desde el laboratorio.",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dictado/BUSINESS_LOGIC.md",
+     "cita": "Se vuelve a firmar tras la entrevista `/new-app`, antes de la Etapa 2.",
+     "linea": 168
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/voz-terceros/spec.md",
+     "cita": "piloto con voz propia. Se compila antes, por decisión de quien decide.",
+     "linea": 8
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/voz-lista-para-usuarios/spec.md",
+     "cita": "el laboratorio como único banco de prueba sesga (Etapa 2 exige un tercero).",
+     "linea": 267
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/voz-casos-ampliados/resultados-etapa-3.md",
+     "cita": "Piloto con voz propia, `/new-app` y re-firma de `BUSINESS_LOGIC.md`, publicar: fuera del agente.",
+     "linea": 316
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-03",
+   "titulo": "Los productos nuevos nacen sin contrato: SGI, Estratega 360, WhatsApp, centro de mando, clínica, Recepción, Ágora, Oráculo y Estudio de dashboards",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-agora",
+    "TPL-bucle-voz",
+    "TPL-clinica-dental",
+    "TPL-estratega-360",
+    "TPL-estudio-dashboards",
+    "TPL-feature-agora",
+    "TPL-feature-agora-agentes",
+    "TPL-feature-agora-buzon",
+    "TPL-feature-agora-contabilidad",
+    "TPL-feature-agora-costos",
+    "TPL-feature-agora-metricas",
+    "TPL-feature-agora-tablero",
+    "TPL-feature-centro-de-mando",
+    "TPL-feature-clinica-dental",
+    "TPL-feature-estratega-360",
+    "TPL-feature-laboratorio-sgi",
+    "TPL-feature-recepcion",
+    "TPL-feature-sgi",
+    "TPL-feature-ventas-whatsapp",
+    "TPL-oraculo-empresarial",
+    "TPL-sistema-integrado",
+    "TPL-ventas-whatsapp"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "pendiente: contrato de «Sistema integrado ISO (SGI)» — falta: el contrato, antes del estreno con una pyme real"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-013-sistema-integrado-iso.md",
+     "cita": "10. **Datos sintéticos únicamente.**",
+     "linea": 115
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/sistema-integrado-iso/propuestas.md",
+     "cita": "**[supuesto]** El precio sale",
+     "linea": 32
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/laboratorio-sgi/README.md",
+     "cita": "solo los perfiles sintéticos de `datos/perfiles.ts`"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "pendiente: contrato de «Vendedor con IA en WhatsApp» — falta: `/new-app` al salir de blueprint"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "pendiente: contrato de «Estratega 360» — falta: el contrato (`/new-app` con el laboratorio) antes de cualquier cliente"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "6 pendientes declarados: no cuentan como verde."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "todo activo de clase PRODUCTO en beta o producción aparece aquí",
+     "linea": 12
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "pendiente: contrato de «Portal del paciente para clínicas dentales»"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "pendiente: contrato de «Recepción»"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "todo producto en beta o produccion esta en el indice del portafolio"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verifica:inventario",
+     "archivo": "docs/analisis/2026-11-28/mediciones/inventario.txt",
+     "cita": "TPL-agora                          2 u  290641f5  blueprint"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "pendiente del laboratorio: sin contrato, sin C3 y sin AISIA",
+     "linea": 13
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "pendiente: contrato de «Centro de mando por voz» — falta: que el laboratorio decida si es producto propio o solo la referencia del HUD de business-os"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/centro-de-mando/README.md",
+     "cita": "Publicarse: es una pantalla de laboratorio (C3 y despliegue, fuera de este alcance)",
+     "linea": 14
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/centro-de-mando/README.md",
+     "cita": "Decidido por el laboratorio el 2026-10-15 para el laboratorio; llevarlo a",
+     "linea": 42
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-04",
+   "titulo": "La app sigue sin dejar uso registrado: ninguna trayectoria de la aplicación después del 24/09",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-app-base"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run trayectorias:informe",
+     "archivo": "trayectorias/informes/2026-10-31.md",
+     "cita": "| cacheRatio | 3.636 (2/3) | — (0/0) | sin base (min 3 por periodo) |"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run trayectorias:informe",
+     "archivo": "trayectorias/informes/2026-10-31.md",
+     "cita": "# Informe de trayectorias — corte 2026-09-24"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-05",
+   "titulo": "La calidad del extractor sigue medida con corpus sintético: umbrales y KPI esperan el corpus real",
+   "de_quien": "usuario",
+   "categoria": "Documentos fiscales y contables",
+   "activos": [
+    "TPL-extractor-documental",
+    "TPL-piloto-buzon-cfdi"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "Todo lo medido sobre calidad es con corpus **sintético**",
+     "linea": 8
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/extractor-documental/README.md",
+     "cita": "No trae umbrales: el de confianza, el de similitud y los de la ráfaga del escáner se miden sobre el corpus real.",
+     "linea": 22
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "**Métrica principal: pendiente.** Sale del corpus real del cliente (al menos 100 páginas",
+     "linea": 125
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "AGENTS.md",
+     "cita": "Los umbrales de confianza y similitud NO vienen puestos y son",
+     "linea": 83
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-06",
+   "titulo": "El OCR en CPU sigue a ~110 s por página; la GPU AMD ya se midió, pero con 6 escaneos y no concluyente, y el contrato aún dice «GPU: no medido»",
+   "de_quien": "operador",
+   "categoria": "Documentos fiscales y contables",
+   "activos": [
+    "TPL-extractor-documental"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/extractor-documental/README.md",
+     "cita": "y un motor autohospedado en CPU a ~110 s por página",
+     "linea": 45
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/extractor-documental/README.md",
+     "cita": "GLM-OCR a 1,4 s por página de una en una y 84 pag/min con 4 en vuelo, CER 0,0007 sobre 6 escaneos (no concluyente).",
+     "linea": 47
+    },
+    {
+     "tipo": "commit",
+     "sha": "8f3d8609",
+     "cita": "extractor: PaddleOCR-VL 1.5 medido en la GPU AMD; con la instrucción del extractor devuelve tablas"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "- GPU: no medido.",
+     "linea": 136
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-07",
+   "titulo": "Los gates de integración siguen apagados por falta de un nodo con Docker o Tesseract, y pasaron de 8 a 12",
+   "de_quien": "laboratorio",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-agora",
+    "TPL-cerebro-personal",
+    "TPL-erp",
+    "TPL-etiquetas-gs1",
+    "TPL-extractor-documental",
+    "TPL-feature-a2a",
+    "TPL-feature-laboratorio-sgi",
+    "TPL-feature-sgi",
+    "TPL-inventario",
+    "TPL-manifiesto-gates"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run gates",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+     "cita": "inactivos declarados (12) — no cuentan como pasados"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run gates",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+     "cita": "Medido el 2026-09-26: Tesseract NO esta instalado en esta maquina"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run gates",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+     "cita": "motivo: Necesita Docker, y el gate corre en maquinas sin Docker"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run gates",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+     "cita": "si RLS se rompe despues, bas-1...6 siguen en verde hasta que alguien vuelva a medir."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/tareas.md",
+     "cita": "No es un gate, porque necesita Docker.",
+     "linea": 169
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run gates",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+     "cita": "motivo: Necesita Docker y el laboratorio de Agora levantado"
+    },
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/REGISTRO-RIESGO.md",
+     "cita": "una regresión de RLS o de un disparador que solo aparezca en Postgres real puede pasar el"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run gates",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+     "cita": "Mientras tanto, `validate` verifica la ULTIMA medicion grabada, no la repite"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run gates",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+     "cita": "Hasta entonces se corre a mano (`npm run prueba:instancias`) al tocar `infra/cerebro-personal/`"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-08",
+   "titulo": "Operar la fábrica sigue siendo caro: una sesión de octubre costó 343 USD, y desde el 30/10 no se captura nada",
+   "de_quien": "laboratorio",
+   "categoria": "Costo y friccion de operar la fabrica",
+   "activos": [
+    "TPL-trayectorias",
+    "TPL-motor-ia"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run trayectorias:captura",
+     "archivo": "trayectorias/datos/fabrica/2026-10/fabrica-f404b668.json",
+     "cita": "\"costoUsd\": 343.3822,"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run trayectorias:informe",
+     "archivo": "trayectorias/informes/2026-10-31.md",
+     "cita": "| costoPorLlamada | 0.223 (33/35) | 0.120 (36/41) | -46 % · confundido por modelo, no se marca |"
+    },
+    {
+     "tipo": "commit",
+     "sha": "04359748",
+     "cita": "datos de fábrica hasta el 2026-10-30 (2 sesiones nuevas)"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-09",
+   "titulo": "El contexto que se paga en cada sesión sigue al 94 %: el tope subió y la cifra con él",
+   "de_quien": "laboratorio",
+   "categoria": "Costo y friccion de operar la fabrica",
+   "activos": [
+    "TPL-doctrina",
+    "TPL-skills",
+    "TPL-gobernanza"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run mide:contexto",
+     "archivo": "docs/analisis/2026-11-28/mediciones/contexto.txt",
+     "cita": "TOTAL que se paga en cada sesion        11797 tokens  94% de 12500"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run mide:contexto",
+     "archivo": "docs/analisis/2026-11-28/mediciones/contexto.txt",
+     "cita": ".claude/memory/MEMORY.md                 1221 tokens  94% de 1300"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run mide:contexto",
+     "archivo": "docs/analisis/2026-11-28/mediciones/contexto.txt",
+     "cita": "descripciones de 32 skills               4331 tokens  62% de 7000"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/presupuesto-contexto.json",
+     "cita": "MEMORY.md 800 -> 1300 y el total 12000 -> 12500."
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-10",
+   "titulo": "Los MCP cuestan 20363 tokens por sesión, la medición tiene tres meses y sigue sin umbral",
+   "de_quien": "laboratorio",
+   "categoria": "Costo y friccion de operar la fabrica",
+   "activos": [
+    "TPL-imprenta",
+    "TPL-manifiesto-gates"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run mide:contexto",
+     "archivo": "docs/analisis/2026-11-28/mediciones/contexto.txt",
+     "cita": "5 servidores MCP (+4 sin medir: el real es MAYOR)  20363 tokens  42% de 48000"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run gates",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+     "cita": "Un umbral declarado de coste de contexto por MCP para que pueda ser un gate de verdad."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/imprenta/medicion-mcp.json",
+     "cita": "\"generado\": \"2026-08-25T04:56:11Z\","
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-11",
+   "titulo": "Bash sigue siendo la herramienta que más falla, aunque la tasa de errores por herramienta bajó a menos de la mitad",
+   "de_quien": "laboratorio",
+   "categoria": "Costo y friccion de operar la fabrica",
+   "activos": [
+    "TPL-doctrina",
+    "TPL-trayectorias"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run trayectorias:informe",
+     "archivo": "trayectorias/informes/2026-10-31.md",
+     "cita": "| erroresPorHerramienta | 0.027 (33/35) | 0.012 (36/41) | ▲ mejora -56 % |"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run trayectorias:captura",
+     "archivo": "trayectorias/datos/fabrica/2026-10/fabrica-f404b668.json",
+     "cita": "\"errores\": 19,"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run trayectorias:captura",
+     "archivo": "trayectorias/datos/fabrica/2026-10/fabrica-f404b668.json",
+     "cita": "\"Bash\": 16,"
+    },
+    {
+     "tipo": "registro",
+     "ruta": ".claude/rules/aprendizajes-stack.md",
+     "cita": "mata la shell que lo lanza (el error de Bash más repetido; reincidió el 20/09)"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-12",
+   "titulo": "El padrón dice que Hermes está en rojo por el digest, pero el compose y el ancla versionados ya coinciden: el rojo no se puede comprobar",
+   "de_quien": "operador",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-despliegue",
+    "TPL-manifiesto-gates"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run gates",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+     "cita": "Su informe vivo esta en `hermes-informe.md`, hoy en rojo: el digest del compose y el del ancla no coinciden."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".hermes-baseline.json",
+     "cita": "\"digest\": \"sha256:9f367c7756ef087661a361536a89f438d57a122b958dc23d82d456b1433e6e9e\","
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docker-compose.yml",
+     "cita": "image: nousresearch/hermes-agent:v2026.6.19@sha256:9f367c7756ef087661a361536a89f438d57a122b958dc23d82d456b1433e6e9e",
+     "linea": 274
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".hermes-baseline.json",
+     "cita": "\"verificado\": \"2026-08-23\","
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-13",
+   "titulo": "De los CLIs impresos quedan 2, los dos con grado parcial, y el de pagos sigue fallando su dogfood",
+   "de_quien": "laboratorio",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-clis-impresos",
+    "TPL-imprenta"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run audita:imprenta",
+     "archivo": "docs/analisis/2026-11-28/mediciones/imprenta.txt",
+     "cita": "DOGFOOD FAIL polar — defecto CONOCIDO, declarado en el manifiesto"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run audita:imprenta",
+     "archivo": "docs/analisis/2026-11-28/mediciones/imprenta.txt",
+     "cita": "(2 con grado PARCIAL: suficiente en lo medido, con dimensiones sin puntuar arriba.)"
+    },
+    {
+     "tipo": "commit",
+     "sha": "a8fcc960",
+     "cita": "se retiran hcloud, digitalocean y telegram-bot"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-14",
+   "titulo": "El gate de las specs comprueba la forma, no que lo marcado como hecho esté construido",
+   "de_quien": "tercero",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-especificaciones"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/gates.json",
+     "cita": "la integridad de `.claude/specs/`: secciones obligatorias, requisitos en EARS y numeracion — lo que ningun otro gate mira"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-007-reel-del-celular.md",
+     "cita": "### 2026-10-02: la fase 6 se marcó hecha sin pantalla de consentimientos",
+     "linea": 241
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-15",
+   "titulo": "Ningún producto puede prometer un tiempo de recuperación: GATE 3 sigue abierto en el servidor y en cada producto",
+   "de_quien": "tercero",
+   "categoria": "Operacion y respaldo",
+   "activos": [
+    "TPL-app-base",
+    "TPL-despliegue",
+    "TPL-etiquetas-gs1",
+    "TPL-extractor-documental",
+    "TPL-feature-a2a",
+    "TPL-feature-dictado",
+    "TPL-feature-etiquetas",
+    "TPL-feature-landing-pages",
+    "TPL-feature-recepcion",
+    "TPL-feature-reel",
+    "TPL-feature-sgi",
+    "TPL-feature-soporte-sap",
+    "TPL-reel",
+    "TPL-soporte-sap"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "8. [ ] Cerrar **GATE 3** para las tablas y el bucket",
+     "linea": 191
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "**Pendiente, no diseñado:** restaurar una copia **anterior a una supresión** devolvería el contenido",
+     "linea": 118
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "y cerrar **GATE 3** para el",
+     "linea": 182
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/sistema-integrado-iso/propuestas.md",
+     "cita": "Sin GATE 3 cerrado, RPO y RTO son **desconocidos**.",
+     "linea": 36
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "Para GATE 3 falta una restauración",
+     "linea": 109
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-007-reel-del-celular.md",
+     "cita": "- [ ] **Restauración probada desde el espejo**: cierra el paso 3",
+     "linea": 182
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-007-reel-del-celular.md",
+     "cita": "- [ ] **Llave `age`**, la genera el laboratorio fuera del servidor",
+     "linea": 178
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "**RPO / RTO:** los del servidor, en el §4 del índice de la raíz: desconocidos hasta cerrar GATE 3.",
+     "linea": 180
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**RPO / RTO:** **desconocidos hasta GATE 3.**",
+     "linea": 92
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Sin respaldo hoy**: vive solo en el bucket de R2",
+     "linea": 90
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "\"rpoRto\": \"desconocidos\"",
+     "linea": 86
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "**RPO / RTO:** [desconocidos hasta cerrar GATE 3 — no se declaran antes de medirlos]",
+     "linea": 115
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dictado/BUSINESS_LOGIC.md",
+     "cita": "7. [ ] Infraestructura de agentes, si aplica, y **respaldo con GATE 3 cerrado**",
+     "linea": 149
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/FASE0-INFRAESTRUCTURA.md",
+     "cita": "- [ ] **GATE 3** cerrado: restauración verificada punta a punta, RTO medido y anotado",
+     "linea": 740
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/MEMORY.md",
+     "cita": "Fase 0, imagen pineada; nada provisionado."
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-16",
+   "titulo": "El aislamiento entre clientes de la app base sigue viviendo en el código hasta el segundo tenant",
+   "de_quien": "tercero",
+   "categoria": "Operacion y respaldo",
+   "activos": [
+    "TPL-app-base",
+    "TPL-feature-auth",
+    "TPL-gobernanza"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/REGISTRO-RIESGO.md",
+     "cita": "escrita y el disparador fijado en **el alta del segundo tenant**, no en una fecha."
+    },
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/REGISTRO-RIESGO.md",
+     "cita": "RLS no la detiene y el aislamiento vive solo en el código de la aplicación."
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-17",
+   "titulo": "opencode paga todas las reglas en cada sesión, y su suma ya va al 92 %",
+   "de_quien": "laboratorio",
+   "categoria": "Costo y friccion de operar la fabrica",
+   "activos": [
+    "TPL-doctrina"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run mide:contexto",
+     "archivo": "docs/analisis/2026-11-28/mediciones/contexto.txt",
+     "cita": "suma de las rules (lo que opencode paga de mas)   5967 tokens  92% de 6500"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/PORTABILIDAD-ARNESES.md",
+     "cita": "**opencode NO expande los imports `@ruta`** como hace Claude Code.",
+     "linea": 26
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-18",
+   "titulo": "Las features sin README pasaron de 9 a 22: quien llega a una demo no sabe qué resuelve cada una",
+   "de_quien": "usuario",
+   "categoria": "Adopcion por terceros",
+   "activos": [
+    "TPL-feature-a2a",
+    "TPL-feature-agora",
+    "TPL-feature-agora-agentes",
+    "TPL-feature-agora-buzon",
+    "TPL-feature-agora-contabilidad",
+    "TPL-feature-agora-costos",
+    "TPL-feature-agora-metricas",
+    "TPL-feature-agora-tablero",
+    "TPL-feature-auth",
+    "TPL-feature-dashboard",
+    "TPL-feature-dictado",
+    "TPL-feature-estratega-360",
+    "TPL-feature-estudio-dashboards",
+    "TPL-feature-laboratorio-calendario",
+    "TPL-feature-laboratorio-etiquetas",
+    "TPL-feature-laboratorio-voz",
+    "TPL-feature-landing-pages",
+    "TPL-feature-project-settings",
+    "TPL-feature-recepcion",
+    "TPL-piloto-buzon-cfdi"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "Sin README: pendientes, se listan y no se crean solos (22):"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/a2a"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/buzon-cfdi"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/laboratorio-etiquetas"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/estratega-360"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/estudio-dashboards"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/landing-pages"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "AGENTS.md",
+     "cita": "\"Necesito una landing page\" / \"scroll animation\" / \"website 3d\"",
+     "linea": 50
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/editor-de-landings.md",
+     "cita": "- Editar, aprobar o publicar una landing es **este editor**. El ruteo de `AGENTS.md` («necesito una landing» →",
+     "linea": 72
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/agora-contabilidad"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/recepcion"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/laboratorio-calendario"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "22 sin README (pendientes)."
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/dictado"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run revisa:readmes",
+     "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+     "cita": "· src/features/laboratorio-voz"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-19",
+   "titulo": "El dictado solo corre en WSL2 sobre Windows: macOS queda fuera por decisión y Linux de escritorio, solo si alguien lo pide",
+   "de_quien": "usuario",
+   "categoria": "Adopcion por terceros",
+   "activos": [
+    "TPL-dictado",
+    "TPL-feature-dictado"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/dictado/README.md",
+     "cita": "Hablar y que el texto aparezca donde está el cursor. Local, en WSL2, sobre `@tu-scope/voz`.",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/voz-terceros/resultados-etapa-2.md",
+     "cita": "Linux de escritorio solo si alguien lo pide; macOS y GPU, no.",
+     "linea": 83
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/013-dictado/spec.md",
+     "cita": "- Interfaz gráfica, streaming parcial del texto, cualquier nube de terceros, macOS.",
+     "linea": 216
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/centro-de-mando-voz-post-mortem.md",
+     "cita": "La interrupción en el dictado de escritorio WSL2 (sin cancelación de eco en WSLg) sigue fuera."
+    },
+    {
+     "tipo": "pr",
+     "numero": 127,
+     "cita": "voz: plan de producto y goal compilado «voz lista para usuarios»"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-20",
+   "titulo": "El vendedor de WhatsApp sigue probado solo contra su simulador de Meta, con C3 y C4 en borrador y sin ser Tech Provider",
+   "de_quien": "tercero",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-ventas-whatsapp",
+    "TPL-feature-ventas-whatsapp"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/ventas-whatsapp/piloto/REPORTE.md",
+     "cita": "No hay sandbox oficial que cubra coexistencia, precios de 2026, CTWA y CAPI juntos.",
+     "linea": 11
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "C3 y C4 en borrador, sin firmar",
+     "linea": 43
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/ventas-whatsapp/piloto/C3-modelo-de-amenazas-BORRADOR.md",
+     "cita": "Estado: **BORRADOR, sin firmar**",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/ventas-whatsapp/piloto/DECISIONES-ABIERTAS.md",
+     "cita": "6. ☐ **Nuestra app de Meta como Tech Provider** (N-02)",
+     "linea": 42
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "pendiente: contrato de «Vendedor con IA en WhatsApp»"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/ventas-whatsapp-openwa.md",
+     "cita": "rama ventas/puerta-openwa en GitHub como respaldo desde el 29/10, sin PR",
+     "linea": 7
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-21",
+   "titulo": "Los CFDI recibidos siguen entrando a mano al ERP: su buzón 5B.2 no tiene código, el piloto hizo uno propio en la app, y leer el XML no autentica",
+   "de_quien": "operador",
+   "categoria": "Documentos fiscales y contables",
+   "activos": [
+    "TPL-erp",
+    "TPL-extractor-documental",
+    "TPL-piloto-buzon-cfdi"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "erp/ERP-MAESTRO.md",
+     "cita": "· CFDI RECIBIDOS: se arranca por CARGA (ctb cargar-documentos, por Slack o",
+     "linea": 1089
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "erp/ERP-MAESTRO.md",
+     "cita": "web); la DESCARGA MASIVA automática del SAT queda CONDICIONADA a resolver",
+     "linea": 1090
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/piloto-buzon-cfdi.md",
+     "cita": "el buzón del ERP (5B.2) no tiene código (D-03 bloquea)",
+     "linea": 15
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "AGENTS.md",
+     "cita": "NO se verifica: leer bien no es autenticar (C4)",
+     "linea": 86
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/spec.md",
+     "cita": "Verificar el sello o consultar el estatus de un CFDI ante el SAT: leer bien no es autenticar, y",
+     "linea": 171
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-22",
+   "titulo": "El analista sigue sin poder medir cuánto le importa un dolor al cliente: no hay voz del cliente",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-analista-producto"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/SDD-analista-producto.md",
+     "cita": "la importancia y la satisfacción del usuario: **no hay encuesta**.",
+     "linea": 32
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/skills/analista-producto/esquema.md",
+     "cita": "sin voz del cliente: null, y la pregunta va abajo"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/SDD-analista-producto.md",
+     "cita": "- la voz del cliente (§2);",
+     "linea": 232
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "construida y probada en laboratorio, sin consultora real todavía."
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-23",
+   "titulo": "El piloto del buzón se construyó entero con corpus sintético el 2026-10-07 y está varado en el checkpoint humano: sin despacho, acuerdo, consentimiento ni AISIA",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-piloto-buzon-cfdi",
+    "TPL-extractor-documental"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "pr",
+     "numero": 225,
+     "cita": "buzón fase 8: recorrido reproducible, inventario y contrato (spec 015)"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/tareas.md",
+     "cita": "- [ ] **TAR-21 · Antes del primer documento real**:",
+     "linea": 177
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/tareas.md",
+     "cita": "- consentimiento escrito de al menos una pyme;",
+     "linea": 182
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/tareas.md",
+     "cita": "- AISIA del piloto firmada (`plantillas/aisia.md`).",
+     "linea": 183
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/tareas.md",
+     "cita": "- [ ] **TAR-22 · Mes previo**: el despacho registra el tiempo de captura manual por pyme.",
+     "linea": 187
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/MEMORY-archivo.md",
+     "cita": "[Piloto del buzón de CFDI: spec 015](project/piloto-buzon-cfdi.md) — al día al 2026-10-07."
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-24",
+   "titulo": "La medición del piloto tiene abiertas las dudas que la validan: si el manual corre en doble no mide el buzón, y no hay mínimo de pymes ni máquina decidida",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-piloto-buzon-cfdi"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/spec.md",
+     "cita": "**¿El proceso manual corre duplicado o queda de respaldo?**",
+     "linea": 197
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/spec.md",
+     "cita": "las horas del mes del piloto no miden el buzón",
+     "linea": 199
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/spec.md",
+     "cita": "¿Basta una pyme con los dos meses completos para que la cifra cuente (RF-23), o",
+     "linea": 203
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/015-piloto-buzon-cfdi/spec.md",
+     "cita": "¿Qué tiene que poner el despacho? Si no tiene equipo ni servidor propio",
+     "linea": 207
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-25",
+   "titulo": "El ERP se ofrece en marca blanca con el anexo del contrato por completar y sin el contador que audite sus reglas fiscales",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-erp"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "erp/contrato/ANEXO-TECNICO.md",
+     "cita": "**Proveedor:** `[COMPLETAR]` · **Cliente:** `[COMPLETAR]` · **Contrato:** `[COMPLETAR]` ·",
+     "linea": 7
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "erp/ERP-MAESTRO.md",
+     "cita": "- [ ] Para ERP-2: contador dispuesto a auditar reglas fiscales; elección de",
+     "linea": 525
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "erp/ERP-MAESTRO.md",
+     "cita": "migración 005 del módulo `act` están **APLICADAS al Supabase compartido** por",
+     "linea": 4
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-26",
+   "titulo": "Las reglas fiscales del conocimiento (deducibilidad, registro contable) no están verificadas contra la fuente oficial",
+   "de_quien": "tercero",
+   "categoria": "Documentos fiscales y contables",
+   "activos": [
+    "TPL-conocimiento",
+    "TPL-grafo-conocimiento"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/conocimiento/dominios/mx-deducibilidad.json",
+     "cita": "verificar contra fuente oficial (DOF/DIAN) antes de produccion",
+     "linea": 9
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/conocimiento/dominios/mx-registro-contable.json",
+     "cita": "verificar contra fuente oficial (DOF/DIAN) antes de produccion",
+     "linea": 9
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-27",
+   "titulo": "El parser en lenguaje natural del motor de reglas no está medido con un modelo real, y el conocimiento no se ha publicado",
+   "de_quien": "laboratorio",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-grafo-conocimiento",
+    "TPL-conocimiento"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/grafo-conocimiento/README.md",
+     "cita": "Tampoco está medida la precisión del parser con un modelo real."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/conocimiento/README.md",
+     "cita": "**Mientras no se publique** (publicar es gate humano), el paquete se instala desde el tarball de"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-28",
+   "titulo": "Las etiquetas no se han probado en físico, sus umbrales de caducidad son de ejemplo y todo lo medido es ficticio",
+   "de_quien": "tercero",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-etiquetas-gs1",
+    "TPL-feature-etiquetas",
+    "TPL-feature-laboratorio-etiquetas"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "Todo lo medido hasta hoy es con datos **ficticios** (prefijo 952).",
+     "linea": 9
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "2. [ ] Probar en físico (SDD §7): Zebra de 203 y 300 dpi, Browser Print, pistolas con teclado en",
+     "linea": 177
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/etiquetas/BUSINESS_LOGIC.md",
+     "cita": "los umbrales siguen marcados como ejemplo hasta que calidad los fije",
+     "linea": 143
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-29",
+   "titulo": "Antes de la primera pyme, el SGI espera permisos que no son código: el cotejo del catálogo por un auditor líder, la licencia del texto ISO, el aviso de privacidad revisado y sacar datos reales al modelo",
+   "de_quien": "tercero",
+   "categoria": "Adopcion por terceros",
+   "activos": [
+    "TPL-sistema-integrado",
+    "TPL-feature-sgi"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/sistema-integrado-iso/propuestas.md",
+     "cita": "Cotejo por un auditor líder de 9001 y 42001, con la copia licenciada en español, antes del primer cliente",
+     "linea": 8
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/sistema-integrado-iso/propuestas.md",
+     "cita": "Consultar con el organismo nacional de normalización si hay licencia para software",
+     "linea": 19
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/AVISO-PRIVACIDAD-SGI.md",
+     "cita": "**Borrador por verificar con asesoría legal.**",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/sgi/README.md",
+     "cita": "Mandar datos reales de clientes es la fase 14 del PRP-013"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-30",
+   "titulo": "Ningún producto tiene precio ni plan comercial: los manifiestos lo dejan en null hasta el ERP-7",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-productos"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "productos/CONCEPTO.md",
+     "cita": "el manifiesto declara las variables del pricing y deja el precio por"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/soporte-sap.json",
+     "cita": "\"planComercial\": null,",
+     "linea": 83
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/ventas-whatsapp.json",
+     "cita": "\"precio\": null,",
+     "linea": 70
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-31",
+   "titulo": "El concepto de producto dice que el extractor tiene clientes que lo compran solo; su contrato dice que el primer cliente está pendiente",
+   "de_quien": "laboratorio",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-productos",
+    "TPL-extractor-documental"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "productos/CONCEPTO.md",
+     "cita": "contrato y clientes que lo compran solo) **y** un componente de Soporte SAP."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "**Qué cliente lo usa primero y con qué corpus: pendiente.**",
+     "linea": 70
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-32",
+   "titulo": "El puente A2A, el canal declarado para que otros agentes usen el extractor, no se ofrece a partners y le faltan credenciales y cuota por partner",
+   "de_quien": "laboratorio",
+   "categoria": "Adopcion por terceros",
+   "activos": [
+    "TPL-feature-a2a"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "**por ahora no se ofrece a partners** (decisión del laboratorio, 2026-09-30)",
+     "linea": 151
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/a2a/BUSINESS_LOGIC.md",
+     "cita": "Falta también la gestión de credenciales, cuota y límite por partner.",
+     "linea": 151
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-33",
+   "titulo": "Ningún activo del grupo tiene precio: la única investigación de precio con fuentes externas no lo fija y dice que hoy no se puede cobrar",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-pymes-marketing",
+    "TPL-feature-estudio-pymes",
+    "TPL-ventas-whatsapp",
+    "TPL-feature-ventas-whatsapp",
+    "TPL-estratega-360",
+    "TPL-oraculo-empresarial"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/INVESTIGACION-cobro-estudio-pymes.md",
+     "cita": "1. **Hoy no se puede cobrar con ningún modelo.**",
+     "linea": 13
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/INVESTIGACION-cobro-estudio-pymes.md",
+     "cita": "**[supuesto: la banda; el precio sale del piloto]**",
+     "linea": 67
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/INVESTIGACION-cobro-estudio-pymes.md",
+     "cita": "**no**: Polar es quien vende (comerciante registrado)",
+     "linea": 115
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/estudio-pymes/BUSINESS_LOGIC.md",
+     "cita": "**Cobro en línea: pendiente.**",
+     "linea": 179
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/ventas-whatsapp.json",
+     "cita": "los precios del roadmap son ficticios y se fijan midiendo en el piloto",
+     "linea": 73
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/INVESTIGACION-ventas-ia-whatsapp.md",
+     "cita": "Precio y volumen incluidos quedan como pregunta abierta hasta medir el costo real de IA en la Fase 1.",
+     "linea": 660
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/estratega-360.json",
+     "cita": "sin plan comercial no hay precio: se mide con las primeras cinco entrevistas",
+     "linea": 128
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/oraculo-empresarial/README.md",
+     "cita": "y suscripciones. Es una propuesta, sin construir.",
+     "linea": 333
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-34",
+   "titulo": "El piloto del estudio pymes no ha empezado: el plan sigue sin firma, la consultora GTM sin nombre ni compromiso firmado y la app sin desplegar",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-pymes-marketing",
+    "TPL-feature-estudio-pymes"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/pymes-marketing/piloto.md",
+     "cita": "**Propuesta del 2026-10-02, todavía sin negocio.** Firma del laboratorio pendiente (al pie).",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/pymes-marketing/piloto.md",
+     "cita": "**Firma:** pendiente del laboratorio.",
+     "linea": 205
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/pymes-marketing/piloto.md",
+     "cita": "Consultora: ____________ · Fecha: ____________ · Firma: ____________",
+     "linea": 186
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/pymes-marketing/piloto.md",
+     "cita": "**Sesgo declarado**: son pymes que ya pagan asesoría de estrategia, más avanzadas que el promedio.",
+     "linea": 38
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/estudio-pymes/BUSINESS_LOGIC.md",
+     "cita": "Antes de arrancar, la app tiene que estar desplegada (decidido el 2026-10-02).",
+     "linea": 209
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/estudio-pymes/BUSINESS_LOGIC.md",
+     "cita": "antes de desplegar faltan dos decisiones del laboratorio",
+     "linea": 211
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-35",
+   "titulo": "El costo de servir no está medido: el LLM es simulado o está apagado en cuatro productos, y dos tarifas de Meta sin verificar mueven ~57 veces el costo del vendedor",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-ventas-whatsapp",
+    "TPL-pymes-marketing",
+    "TPL-feature-laboratorio-pymes",
+    "TPL-crecimiento-demostrado",
+    "TPL-estratega-360"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "productos/ventas-whatsapp.json",
+     "cita": "la tarjeta en MXN (P-05) y el cupo de 1,000 (P-06) no: mueven el costo de Meta ~57 veces",
+     "linea": 57
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/ventas-whatsapp/piloto/DECISIONES-ABIERTAS.md",
+     "cita": "la línea de crédito se comparte en AUD, EUR, GBP, IDR, INR o USD: **no en MXN**",
+     "linea": 17
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/INVESTIGACION-cobro-estudio-pymes.md",
+     "cita": "con un proveedor **simulado**, US$0.002584 por redacción. Sin medir con uno real",
+     "linea": 48
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/laboratorio-pymes/README.md",
+     "cita": "su corrida real se hace con firma; aquí queda «no medido»",
+     "linea": 16
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/crecimiento-demostrado/BUSINESS_LOGIC.md",
+     "cita": "**Sin LLM real** (decisión del laboratorio, 2026-10-02).",
+     "linea": 107
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/estratega-360/README.md",
+     "cita": "hoy no hay ninguno cableado",
+     "linea": 37
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-36",
+   "titulo": "Estratega 360: el plan de vida de cada parte vive en el estado de la página y las reglas de cumplimiento siguen «por sembrar»",
+   "de_quien": "tercero",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-estratega-360",
+    "TPL-feature-estratega-360"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/estratega-360-reporte.md",
+     "cita": "| El plan de vida vive en el estado de la página, no en la memoria del inquilino (RF-3) | **Pendiente**: TAR-17 |",
+     "linea": 65
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/estratega-360-reporte.md",
+     "cita": "**Pendiente del laboratorio** (TAR-12); nada se sembró",
+     "linea": 69
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/estratega-360.json",
+     "cita": "la prueba de aislamiento por parte se escribe con la memoria del inquilino (TAR-17 de la spec 017)",
+     "linea": 54
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/017-estratega-360/spec.md",
+     "cita": "Dónde vive el almacén de producción (Supabase del inquilino o despacho).",
+     "linea": 334
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-37",
+   "titulo": "El Oráculo solo tiene uso real del propio laboratorio: entregarlo a otra empresa con sus datos no tiene AISIA, y el único correo real no dio triage",
+   "de_quien": "tercero",
+   "categoria": "Adopcion por terceros",
+   "activos": [
+    "TPL-oraculo-empresarial"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/oraculo-empresarial/README.md",
+     "cita": "Con datos reales de una empresa hace falta su AISIA",
+     "linea": 264
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/oraculo-empresarial/README.md",
+     "cita": "hasta entonces, la demo o datos ficticios, como con la 1.2.0.",
+     "linea": 266
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/oraculo-empresarial/README.md",
+     "cita": "y **no tiene decisión C4 ni AISIA**",
+     "linea": 156
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/oraculo-empresarial/README.md",
+     "cita": "triage es la **sintética** del laboratorio",
+     "linea": 69
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-017-ocr-local-capturas-dump.md",
+     "cita": "| Módulo, transacción o mensaje para el triage | ninguno («sin caso») |",
+     "linea": 718
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-38",
+   "titulo": "El agente del Estudio de dashboards no llega al 90 % por tipo: crear y filtrar quedan por debajo en el set a ciegas",
+   "de_quien": "usuario",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-estudio-dashboards",
+    "TPL-feature-estudio-dashboards"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/estudio-dashboards-set-v3.md",
+     "cita": "**El umbral de ≥ 90 % por tipo tampoco se cumple en el v3**, con ningún núcleo.",
+     "linea": 13
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/estudio-dashboards.md",
+     "cita": "`crear` y `filtrar` quedan bajo 90 %",
+     "linea": 25
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-39",
+   "titulo": "El estado declarado va atrasado: el índice da la spec 017 por borrador, el README de crecimiento da su contrato por pendiente y el del Oráculo dice que no vio datos reales",
+   "de_quien": "laboratorio",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-estratega-360",
+    "TPL-feature-crecimiento-demostrado",
+    "TPL-crecimiento-demostrado",
+    "TPL-oraculo-empresarial"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "laboratorio con tres casos ficticios; spec 017 en borrador, sin firmar",
+     "linea": 40
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/017-estratega-360/spec.md",
+     "cita": "**Estado: aprobada** por el laboratorio el 2026-11-19",
+     "linea": 3
+    },
+    {
+     "tipo": "pr",
+     "numero": 329,
+     "cita": "Spec 017 firmada; la A de NOVA es de Adquisición"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/crecimiento-demostrado/README.md",
+     "cita": "Contrato en `BUSINESS_LOGIC.md` (firma pendiente).",
+     "linea": 76
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/crecimiento-demostrado/BUSINESS_LOGIC.md",
+     "cita": "**Firma:** lisagomez (responsable del proyecto), como hipótesis, 2026-10-14.",
+     "linea": 113
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/oraculo-empresarial/README.md",
+     "cita": "No se probó con datos reales: lo probado es la demo y el corpus sintético.",
+     "linea": 86
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-017-ocr-local-capturas-dump.md",
+     "cita": "sobre el correo real. Solo cifras; el reporte",
+     "linea": 710
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-40",
+   "titulo": "Crecimiento demostrado: el gate de Lean está inactivo y nada compara el enunciado de Lean con el del kernel",
+   "de_quien": "laboratorio",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-crecimiento-demostrado"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run gates",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+     "cita": "El toolchain de Lean (unos 900 MB) no esta en todas las maquinas ni en CI"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run gates",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+     "cita": "nada en `prueba:tools` compara el enunciado de Lean con el del kernel"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-41",
+   "titulo": "Las landings de Turno 25 no pueden salir a internet: faltan el aviso vigente (abogado y razón social), servidor, dominio, liga de agenda y la firma de las rutas públicas",
+   "de_quien": "laboratorio",
+   "categoria": "Salida al mercado",
+   "activos": [
+    "TPL-landing-nicho",
+    "TPL-feature-landing-pages"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-aviso-privacidad.md",
+     "cita": "**BORRADOR, NO VIGENTE: lo revisa un abogado.**",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-aviso-privacidad.md",
+     "cita": "**Lo que falta y solo puede dar Turno 25** va entre corchetes: nombre o razón social, domicilio y contacto de privacidad.",
+     "linea": 14
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/landing-nicho/README.md",
+     "cita": "- No publica en internet: en el laboratorio publica en un Caddy local con certificados de prueba.",
+     "linea": 110
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/landing-nicho/README.md",
+     "cita": "- No capta personas reales: eso espera el aviso de privacidad revisado por un abogado, una página publicada y una persona",
+     "linea": 113
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-parada.md",
+     "cita": "- **La liga de agenda.** Hoy el botón «Agenda un diagnóstico» baja al cierre y ahí dice «Liga de agenda: POR CONFIRMAR».",
+     "linea": 94
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-parada.md",
+     "cita": "- **El dominio.** Las URL canónicas apuntan a `dominio-por-confirmar.invalid`.",
+     "linea": 96
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/editor-de-landings.md",
+     "cita": "autorizar que las migraciones `lp_*` se apliquen a la base real",
+     "linea": 85
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/REVISION-rutas-publicas.md",
+     "cita": "(fila añadida el 2026-11-10, al entrar la publicación, PRP-014 fase 9, tras la revisión 2 del C3 y la AISIA de la publicación; propuesta sin firmar)",
+     "linea": 61
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "- **Dominio del panel:** **pendiente**.",
+     "linea": 239
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-42",
+   "titulo": "Ningún KPI de usuario de las landings está medido: la conversión es desconocida, los 10 minutos del editor no se midieron y la parada de la corrida 1 espera respuesta desde el 2026-11-05",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-landing-nicho",
+    "TPL-feature-landing-pages",
+    "TPL-plano-video",
+    "TPL-plano-mcp"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "**Métrica de negocio:** la conversión por nicho × etapa. Es **desconocida**: sin visitantes reales no hay conversión que",
+     "linea": 188
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "todavía:** la fase 10 cerró la validación automática el 2026-11-10 y deja esta medición al laboratorio, con una persona.",
+     "linea": 186
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-015-plano-landings-agent-first.md",
+     "cita": "- Los 10 minutos con una persona: **pendiente, lo mide el laboratorio**.",
+     "linea": 823
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "7. [ ] Veredicto del laboratorio sobre la parada de la corrida 1. Con «sigue», la corrida 2 mide conversión",
+     "linea": 270
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-parada.md",
+     "cita": "> Corrida 1 terminada el 2026-11-05. La corrida 2 no se empezó: espera tu respuesta al final de esta nota.",
+     "linea": 3
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-43",
+   "titulo": "El Supervisor de landings caza palabras, no promesas: una página aprobada puede llevarle al visitante una promesa falsa",
+   "de_quien": "tercero",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-landing-nicho",
+    "TPL-trio"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-parada.md",
+     "cita": "**Una página aprobada por el Supervisor no es una página sin riesgo.**",
+     "linea": 56
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-parada.md",
+     "cita": "- «qué parte del sistema **ya opera en almacén**»: falso, todo está en laboratorio.",
+     "linea": 62
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-parada.md",
+     "cita": "Y lo incómodo: **los 5 rechazos de la final también fueron falsos positivos**",
+     "linea": 85
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/landing-nicho/README.md",
+     "cita": "- No sabe si una frase libre es una promesa: caza léxico. Lo que se cuele lo ve la persona que aprueba.",
+     "linea": 120
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-44",
+   "titulo": "Las siembras con navegador real del Supervisor no corren en ningún gate, y el chequeo de desborde pasó 53 siembras sin dar rojo nunca",
+   "de_quien": "laboratorio",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-landing-nicho"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/landing-nicho/README.md",
+     "cita": "Las siembras con navegador real están en `evidencia/siembras-navegador.ts`: no van en `prueba:tools` porque piden Chromium.",
+     "linea": 198
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-parada.md",
+     "cita": "El chequeo de desborde **nunca daba rojo**: en móvil Chrome ensancha `innerWidth`.",
+     "linea": 129
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-parada.md",
+     "cita": "Meter `siembras-navegador.ts` al padrón, en un perfil con Chromium. Es CDC: no lo toqué",
+     "linea": 129
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-45",
+   "titulo": "El trío no tiene C3, C4 ni CDC firmados y su A2A solo escucha en 127.0.0.1: el canal «otro agente pide una landing por A2A» no se puede abrir",
+   "de_quien": "laboratorio",
+   "categoria": "Salida al mercado",
+   "activos": [
+    "TPL-trio",
+    "TPL-landing-nicho"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/trio/README.md",
+     "cita": "C3, C4 y CDC siguen sin firmar: sus borradores son de la corrida 2.",
+     "linea": 54
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/trio/README.md",
+     "cita": "A2A escucha solo en `127.0.0.1`: exponerlo es gate humano, con C3 y",
+     "linea": 47
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/trio/README.md",
+     "cita": "`migraciones/propuesta-trio.sql` queda como",
+     "linea": 45
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/landing-nicho/README.md",
+     "cita": "- **El vendedor de una pyme pide una landing por A2A**: manda el objetivo, y el inquilino sale de su token.",
+     "linea": 126
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/landing-pages/BUSINESS_LOGIC.md",
+     "cita": "es una pieza genérica: hoy su único departamento es este, y no entra en este contrato.",
+     "linea": 7
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-46",
+   "titulo": "La fábrica duplica piezas del trío: dos tríos (Hermes y este), la tercera copia del token HMAC y tres pares ejecutor-supervisor sin migrar",
+   "de_quien": "laboratorio",
+   "categoria": "Costo y friccion de operar la fabrica",
+   "activos": [
+    "TPL-trio"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-parada.md",
+     "cita": "- Decidir si Hermes adopta este trío. Hoy hay dos.",
+     "linea": 149
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-parada.md",
+     "cita": "- Sacar el token HMAC a una pieza común: esta es su tercera copia.",
+     "linea": 150
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/landing-nicho-parada.md",
+     "cita": "- Migrar los tres pares ejecutor-supervisor al trío: `soporte-sap`, `agora` y `crecimiento-demostrado`.",
+     "linea": 148
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/trio/README.md",
+     "cita": "- **Reemplazar un par ejecutor-supervisor hecho a mano**: `soporte-sap`, `agora` y `crecimiento-demostrado` tienen uno",
+     "linea": 33
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-47",
+   "titulo": "Plano promete video con voz e IA externa, pero ningún adaptador externo se probó contra el servicio real y la licencia comercial de la voz local no está confirmada",
+   "de_quien": "laboratorio",
+   "categoria": "Salida al mercado",
+   "activos": [
+    "TPL-plano-video"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/BITACORA-CDC.md",
+     "cita": "**Ningún adaptador se ha probado contra el servicio real**"
+    },
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/BITACORA-CDC.md",
+     "cita": "**La voz Piper**: su ficha dice apache-2.0; se confirma su uso comercial antes de un cliente real"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/016-plano-landings-agent-first/spec.md",
+     "cita": "[NECESITA ACLARACIÓN] La licencia de la voz local (Piper `es_MX-claude-high`) para videos de clientes que pagan: se",
+     "linea": 413
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plano-video/README.md",
+     "cita": "ni ninguna llamada a un servicio externo real (sus adaptadores solo se han probado contra uno simulado).",
+     "linea": 60
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-48",
+   "titulo": "Plano firmó controles «antes de un cliente real» que siguen sin construirse: credenciales de agente que vencen, topes por hora, bitácora en la base, decodificar fotos aparte y render en espacio propio",
+   "de_quien": "laboratorio",
+   "categoria": "Salida al mercado",
+   "activos": [
+    "TPL-plano-mcp",
+    "TPL-plano-video",
+    "TPL-feature-landing-pages"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/BITACORA-CDC.md",
+     "cita": "Lo que firmó el C3 de la entrada de agentes para antes de un cliente real: que las credenciales venzan a los 90"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-015-plano-landings-agent-first.md",
+     "cita": "dar una credencial para un cliente real**: que venzan a los 90 días (con aviso la semana antes), el tope de 600",
+     "linea": 722
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-015-plano-landings-agent-first.md",
+     "cita": "decodificar en un proceso sin red ni secretos, retirar una foto (con bitácora sin la imagen) y los topes (30",
+     "linea": 461
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plano-video/README.md",
+     "cita": "`render` de HyperFrames, 180 s como máximo por video y, antes de rendir composiciones de un cliente real, un espacio de",
+     "linea": 117
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plano-mcp/README.md",
+     "cita": "Conéctalo solo a un agente **sin terminal ni ejecución de código en la misma sesión**",
+     "linea": 82
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-49",
+   "titulo": "La plataforma no sabe qué producto lleva primero ni en qué modo; sus superficies siguen en loopback, con IdP sintético, y las fases 13 a 15 esperan firma",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-plataforma"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/specs/019-plataforma-t25/spec.md",
+     "cita": "[NECESITA ACLARACIÓN] ¿Qué producto sale primero a un cliente real, y en qué modo por defecto (SaaS o en su red)?",
+     "linea": 255
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plataforma/README.md",
+     "cita": "no tiene IdP real (el sintético no autentica personas)",
+     "linea": 38
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/plataforma-t25.md",
+     "cita": "- **Publicar el MCP remoto y el A2A**: sin firmar hasta tener el C3, la AISIA de los agentes y un IdP real.",
+     "linea": 28
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-020-plataforma-t25.md",
+     "cita": "### Fase 13: Publicar el MCP remoto y el frente A2A (CDC 6) — bloqueada por firma",
+     "linea": 373
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-020-plataforma-t25.md",
+     "cita": "### Fase 15: Primer cliente real — bloqueada por la decisión del laboratorio",
+     "linea": 393
+    },
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/REGISTRO-RIESGO.md",
+     "cita": "hasta la fase 13 (A2A con un partner real) o la 15 (primer cliente) del PRP-020"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-50",
+   "titulo": "Los productos que lleva la plataforma (Oráculo y Estudio de dashboards) no tienen contrato, y sin costo medido por tenant el plan no se publica",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-plataforma"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-020-plataforma-t25.md",
+     "cita": "Ninguno aplica hoy. `TPL-plataforma` es de clase `INFRA` y está en `blueprint`",
+     "linea": 107
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-020-plataforma-t25.md",
+     "cita": "son de clase `PRODUCTO` en `blueprint` y no tienen fila en el §1 del índice.",
+     "linea": 109
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/plataforma-t25-propuesta.md",
+     "cita": "- **Margen por plan** = precio − costo medido por tenant. Sin costo medido, el plan no se publica.",
+     "linea": 279
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-51",
+   "titulo": "El admin del cliente, quien aprueba cada release, no tiene pantalla: aprueba por CLI, y una aprobación tras reiniciar el A2A queda huérfana (riesgo aceptado hasta el primer partner o cliente)",
+   "de_quien": "usuario",
+   "categoria": "Adopcion por terceros",
+   "activos": [
+    "TPL-plataforma",
+    "TPL-sala-a2a"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plataforma/README.md",
+     "cita": "admin apruebe un release: en el laboratorio, la aprobación la emite `cli-sync aprueba` con el IdP sintético.",
+     "linea": 42
+    },
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/REGISTRO-RIESGO.md",
+     "cita": "- **Riesgo aceptado**: si el frente se reinicia con una tarea en `input_required`, la aprobación que una persona registre"
+    },
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/REGISTRO-RIESGO.md",
+     "cita": "hasta la fase 13 (A2A con un partner real) o la 15 (primer cliente) del PRP-020"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/plataforma/README.md",
+     "cita": "Es para el laboratorio de Turno 25, que construye y firma los releases; para el admin de cada cliente, que los aprueba;",
+     "linea": 8
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-52",
+   "titulo": "El estudio documental no ha entregado ningún documental, el guion no converge solo y no tiene contrato, ICP de pago ni precio",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-documental",
+    "TPL-feature-documental"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/documental/README.md",
+     "cita": "El primer documental entregable no existe todavía: el saldo de la llave se agotó antes.",
+     "linea": 90
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/documental/README.md",
+     "cita": "ninguno aprobó solo; la corrida 77404c5f (estilo y persona encendidos) llegó a la persona con 3 frases",
+     "linea": 88
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/documental-a2a.md",
+     "cita": "## Estado al 2026-11-20: el guion no converge todavía; arreglos medidos y emulados",
+     "linea": 319
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/documental-a2a.md",
+     "cita": "- Elegir el tema editorial del canal: el goal elige uno para la prueba; la línea editorial es del laboratorio.",
+     "linea": 291
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/documental-a2a.md",
+     "cita": "(Hermes, otro agente de la fábrica, un cliente del SDK) le **encarga un video por A2A**",
+     "linea": 11
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-53",
+   "titulo": "Un guion de documental aprobado por el crítico todavía trae errores reales sobre empresas y personas que no firmaron nada",
+   "de_quien": "tercero",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-documental"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/documental-a2a.md",
+     "cita": "Y un guion aprobado no está libre de errores: cada lectura completa encontró ~3 reales nuevos",
+     "linea": 447
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/documental-a2a-propuestas/C4-AISIA.md",
+     "cita": "- **Empresas y personas reales de las que habla un documental** (fundadores, directivos, empleados): no firmaron nada.",
+     "linea": 9
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-54",
+   "titulo": "El reel no puede ir a producción: el render está bloqueado (fase 16) y el registro abierto con la subida de 200 MB deja llenar el disco del servidor",
+   "de_quien": "operador",
+   "categoria": "Salida al mercado",
+   "activos": [
+    "TPL-reel",
+    "TPL-feature-reel"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/reel/BUSINESS_LOGIC.md",
+     "cita": "**Solo local:** el render en producción está bloqueado hasta la fase 16 (Chromium y ffmpeg en la",
+     "linea": 153
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/REVISION-rutas-publicas.md",
+     "cita": "**Alto.** Llenar el disco tumba todos los productos del servidor",
+     "linea": 48
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/REVISION-rutas-publicas.md",
+     "cita": "**Cuando el reel salga a producción (fase 16):** cupo por usuario y por día, cuota de disco, y no",
+     "linea": 94
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-55",
+   "titulo": "El índice dice que la AISIA, el C3 y el aviso de la clínica están sin firmar, pero se firmaron para laboratorio el 2026-10-16",
+   "de_quien": "laboratorio",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-clinica-dental",
+    "TPL-feature-clinica-dental"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "AISIA, C3 y aviso de privacidad en borrador, sin firmar"
+    },
+    {
+     "tipo": "commit",
+     "sha": "62c5431",
+     "cita": "clinica: AISIA, C3 y aviso de privacidad con la firma del laboratorio (alcance: laboratorio)"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-aisia.md",
+     "cita": "Estado: **con la firma del laboratorio**",
+     "linea": 3
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-56",
+   "titulo": "Ninguna vertical tiene precio ni modelo de cobro: todas esperan el plan comercial",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-soporte-sap",
+    "TPL-feature-soporte-sap",
+    "TPL-clinica-dental",
+    "TPL-feature-clinica-dental",
+    "TPL-feature-recepcion",
+    "TPL-agora"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "falta: `/new-app` con el laboratorio (clínica real, precio, canal) antes de cualquier paciente real"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "(negocio real, precio, dónde vive la máquina del mostrador)"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Cómo se cobra:** **pendiente** (D5, ERP-7: sin plan comercial no hay precios).",
+     "linea": 57
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/SDD-soporte-sap.md",
+     "cita": "decidir** (ERP-7, D5); los modelos de cobro de referencia (por tier, bolsa de horas, por ticket)",
+     "linea": 404
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "no pone precio al producto ni cobra",
+     "linea": 123
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-57",
+   "titulo": "Soporte SAP: el único uso real es el del propio laboratorio, que lee a mano cada dump de SAP que le llega",
+   "de_quien": "operador",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-soporte-sap",
+    "TPL-feature-soporte-sap"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-016-oraculo-acciones-por-etiqueta-gmail.md",
+     "cita": "El laboratorio lee cada dump a mano para saber de qué transacción, mensaje y objeto se trata",
+     "linea": 39
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-016-oraculo-acciones-por-etiqueta-gmail.md",
+     "cita": "«al cargar datos de otra empresa»: un dump viene del SAP de un cliente.",
+     "linea": 21
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-018-ocr-pantallas-reales-y-huella-de-la-pila.md",
+     "cita": "**Valor de negocio**: no medido. Hay una sola captura real y un solo correo.",
+     "linea": 43
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-58",
+   "titulo": "La base real de Soporte SAP tiene una sola regla firmada; el resto del triage corre sobre la matriz sintética",
+   "de_quien": "usuario",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-soporte-sap",
+    "TPL-feature-soporte-sap"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "commit",
+     "sha": "b765015",
+     "cita": "conocimiento 0.3.0 firmada por el laboratorio: sap-soporte y su primera regla (SAP-DUMP-MESSAGE-TYPE-UNKNOWN)"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/soporte-sap/README.md",
+     "cita": "sin prioridad ni parámetros y con tres avisos: matriz sintética, CLI no",
+     "linea": 34
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/gobernanza/AISIA-soporte-sap.md",
+     "cita": "la matriz sintética del laboratorio no pasa;",
+     "linea": 756
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-59",
+   "titulo": "Para salir del laboratorio, Soporte SAP necesita cumplir diez condiciones, y varias protegen a empleados del N3 que no firmaron nada",
+   "de_quien": "tercero",
+   "categoria": "Datos de terceros",
+   "activos": [
+    "TPL-soporte-sap",
+    "TPL-feature-soporte-sap"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/gobernanza/AISIA-soporte-sap.md",
+     "cita": "Para salir del laboratorio hacen falta:",
+     "linea": 742
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/gobernanza/AISIA-soporte-sap.md",
+     "cita": "el anonimizador medido sobre un corpus real con consentimiento (D9);",
+     "linea": 750
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/gobernanza/AISIA-soporte-sap.md",
+     "cita": "Es redacción legal pendiente: sin él, **el producto no opera con datos reales**.",
+     "linea": 723
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "Primera consultora real: medir el anonimizador sobre su corpus con consentimiento (D9), fijar los",
+     "linea": 148
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-60",
+   "titulo": "En el modo gestionado, los datos de los empleados del N3 viven en Estados Unidos: Supabase no tiene región en México",
+   "de_quien": "tercero",
+   "categoria": "Datos de terceros",
+   "activos": [
+    "TPL-soporte-sap",
+    "TPL-feature-soporte-sap"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "Supabase no tiene región en México",
+     "linea": 120
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "Quien exija México va por el modo despacho, con Supabase en la máquina de su consultora.",
+     "linea": 120
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-61",
+   "titulo": "El README comercial de Soporte SAP da D6 por abierta, cuando el contrato la decidió el 2026-10-10",
+   "de_quien": "usuario",
+   "categoria": "Adopcion por terceros",
+   "activos": [
+    "TPL-soporte-sap"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/soporte-sap/README.md",
+     "cita": "acceso es una decisión abierta (D6).",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "D6, fuera del producto (la solución en el SAP del cliente la aplica",
+     "linea": 138
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-62",
+   "titulo": "La mesa del experto ya está alojada, pero el experto SAP real no ha entrado: el laboratorio hace de experto",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-feature-soporte-sap"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/soporte-sap-vista-experto.md",
+     "cita": "El laboratorio hará de experto por lo pronto",
+     "linea": 82
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/soporte-sap-vista-experto.md",
+     "cita": "falta invitar al experto real.",
+     "linea": 92
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/soporte-sap-vista-experto.md",
+     "cita": "Pendientes de la mesa, los dos del laboratorio: invitar al",
+     "linea": 114
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-63",
+   "titulo": "El asistente de la clínica se midió con un corpus escrito por el laboratorio y con voz sintética, y ningún dentista ni abogado lo revisó",
+   "de_quien": "tercero",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-clinica-dental",
+    "TPL-feature-clinica-dental"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-reporte.md",
+     "cita": "**Lo firmado no lo revisó un especialista**",
+     "linea": 207
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-reporte.md",
+     "cita": "Antes de producción: un segundo juez y lenguaje real.",
+     "linea": 186
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-aisia.md",
+     "cita": "dentista valide la lista y su redacción; medir con lenguaje real (el corpus es declarado por el laboratorio).",
+     "linea": 58
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-aviso-privacidad.md",
+     "cita": "**BORRADOR, NO VIGENTE: lo revisa un abogado.**",
+     "linea": 3
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-64",
+   "titulo": "El portal deja fuera a quien no tiene correo ni Telegram, y el canal de WhatsApp quedó construido fuera de main y sin firmar",
+   "de_quien": "tercero",
+   "categoria": "Adopcion por terceros",
+   "activos": [
+    "TPL-clinica-dental",
+    "TPL-feature-clinica-dental"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-aisia.md",
+     "cita": "**Falta**: SMS o WhatsApp (horizonte) para quien no tiene",
+     "linea": 73
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/clinica-dental.md",
+     "cita": "**CERRADO por el laboratorio el 20/10**",
+     "linea": 45
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/clinica-dental.md",
+     "cita": "Propuestas SIN firmar junto al spec:",
+     "linea": 59
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-reporte.md",
+     "cita": "Los nombres en náhuatl se transcriben mal",
+     "linea": 190
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-65",
+   "titulo": "Ningún canal real de la clínica habló con Google ni con Telegram, y un deep link reenviado le entrega a otra persona los avisos de un paciente",
+   "de_quien": "tercero",
+   "categoria": "Datos de terceros",
+   "activos": [
+    "TPL-clinica-dental",
+    "TPL-feature-clinica-dental"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-reporte.md",
+     "cita": "**Los adaptadores reales de Gmail y Telegram nunca hablaron con Google ni con Telegram**",
+     "linea": 176
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-c3.md",
+     "cita": "**Mitigación pendiente**: confirmar el vínculo desde el portal",
+     "linea": 32
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental.md",
+     "cita": "**Gmail personal no es un proveedor de envío masivo**",
+     "linea": 243
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-66",
+   "titulo": "Ninguna vertical tiene base de producción: los esquemas están validados en efímero y sin aplicar, y Ágora no puede dar de alta una organización",
+   "de_quien": "laboratorio",
+   "categoria": "Operacion y respaldo",
+   "activos": [
+    "TPL-clinica-dental",
+    "TPL-feature-clinica-dental",
+    "TPL-soporte-sap",
+    "TPL-feature-soporte-sap",
+    "TPL-agora",
+    "TPL-feature-agora",
+    "TPL-feature-recepcion"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/clinica-dental-reporte.md",
+     "cita": "**La base de producción no existe todavía.**",
+     "linea": 179
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/soporte-sap/BUSINESS_LOGIC.md",
+     "cita": "**Validada en efímero, no aplicada a ninguna base.**",
+     "linea": 66
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a-lo-que-podria-estar-mal.md",
+     "cita": "El alta de la organización guía, pero no crea una organización nueva",
+     "linea": 28
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a-lo-que-podria-estar-mal.md",
+     "cita": "Crear un inquilino es un trabajo de plataforma (`service_role`, C7) que no se construyó",
+     "linea": 28
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "la agenda es el simulador en memoria (vuelve a su semilla al recargar)",
+     "linea": 85
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-67",
+   "titulo": "El asistente de Ágora contesta «no lo sé» a una de cada cuatro peticiones",
+   "de_quien": "usuario",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-agora",
+    "TPL-feature-agora",
+    "TPL-feature-agora-buzon",
+    "TPL-feature-agora-tablero",
+    "TPL-feature-agora-costos",
+    "TPL-feature-agora-contabilidad",
+    "TPL-feature-agora-agentes",
+    "TPL-feature-agora-metricas"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/agora-a2a-lo-que-podria-estar-mal.md",
+     "cita": "El enrutador acierta 74,2 % (corpus 2) y 58,7 % (corpus 1): una de cada cuatro peticiones termina en «no lo sé»",
+     "linea": 14
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-68",
+   "titulo": "Ágora no se ha medido con personas ni con un modelo real: los topes son de ejemplo, y la fatiga de aprobación y la conducta de los agentes son supuestos",
+   "de_quien": "usuario",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-agora",
+    "TPL-feature-agora-buzon",
+    "TPL-feature-agora-costos",
+    "TPL-feature-agora-agentes"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/REGISTRO-RIESGO.md",
+     "cita": "los números no salen de ningún uso real; pueden cortar de más o dejar pasar de más."
+    },
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/REGISTRO-RIESGO.md",
+     "cita": "lo medido aquí no predice lo que hará un modelo real."
+    },
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/REGISTRO-RIESGO.md",
+     "cita": "la calidad de las decisiones de la organización puede bajar sin que ningún gate lo vea"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-69",
+   "titulo": "Desde noviembre, el laboratorio de Ágora muestra en 0 el gasto del mes",
+   "de_quien": "laboratorio",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-agora",
+    "TPL-feature-agora-costos",
+    "TPL-feature-agora-metricas"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/agora/README.md",
+     "cita": "El laboratorio de la app también usa PostgreSQL real: desde noviembre muestra en 0 el gasto del mes.",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/agora-a2a.md",
+     "cita": "el gasto del mes en 0 que muestra el laboratorio desde noviembre los decide el laboratorio",
+     "linea": 68
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-70",
+   "titulo": "El calendario nunca corrió contra Google: todas las agendas de las verticales son el simulador",
+   "de_quien": "usuario",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-calendario",
+    "TPL-feature-laboratorio-calendario",
+    "TPL-feature-recepcion",
+    "TPL-clinica-dental"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/calendario/README.md",
+     "cita": "**No está medido contra Google real.**",
+     "linea": 20
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/calendario.md",
+     "cita": "listo y declarado **«no medido»**.",
+     "linea": 16
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "no avisa a ningún cliente de verdad: la agenda es el simulador de tools/calendario con datos sintéticos",
+     "linea": 120
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-71",
+   "titulo": "El índice dice que el calendario lo usan WhatsApp y la voz, pero lo consumen la clínica, Recepción y Ágora, y en Recepción nadie ha decidido qué datos de quien reserva salen",
+   "de_quien": "tercero",
+   "categoria": "Datos de terceros",
+   "activos": [
+    "TPL-calendario",
+    "TPL-feature-recepcion",
+    "TPL-clinica-dental"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "motor de agenda: lo usan los productos que agendan (vendedor por WhatsApp, asesor por voz)",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "qué datos de quien reserva salen hacia Google lo decide el contrato y la AISIA del producto que lo consume",
+     "linea": 52
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/clinica-dental/README.md",
+     "cita": "**Agenda sobre las `Reservas` de `@tu-scope/calendario`**",
+     "linea": 11
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "la agenda: el simulador de Google, el espejo, la pluma, el lector y Reservas",
+     "linea": 49
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "pendiente del laboratorio: sin contrato, sin C3 y sin AISIA",
+     "linea": 13
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/calendario.md",
+     "cita": "Quien reserva es un tercero.",
+     "linea": 201
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-72",
+   "titulo": "Recepción nació como el «producto nuevo» con que se demostró la capa, y no declara ni su dolor ni su costo",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-feature-recepcion"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/capa-arbrain.md",
+     "cita": "6. **Producto nuevo** (manifiesto en `productos/` que pasa `verifica:productos`, con datos",
+     "linea": 246
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "el negocio de servicios (N2): una barbería, un taller o un consultorio que atiende con citas",
+     "linea": 16
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verify:gobernanza",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+     "cita": "solo laboratorio con un negocio ficticio y datos sintéticos, compuesto en la capa"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-73",
+   "titulo": "El mostrador de Recepción pide unos 2,5 GB de pesos de voz, y nadie lo ha medido en la máquina de un negocio",
+   "de_quien": "usuario",
+   "categoria": "Adopcion por terceros",
+   "activos": [
+    "TPL-feature-recepcion"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "la voz local pide ~2,5 GB de pesos (Parakeet y Piper) y su latencia se midió en la máquina de desarrollo, no en la del mostrador",
+     "linea": 101
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "productos/recepcion.json",
+     "cita": "sin decisión propia: la composición supone que el negocio lo corre en la máquina de su mostrador (despacho)",
+     "linea": 80
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-74",
+   "titulo": "El caso de uso que declara el centro de mando (operar el negocio en el mostrador) es justo donde falla: con voces de fondo no cierra el turno, y nada se midió en una sala real",
+   "de_quien": "usuario",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-feature-centro-de-mando",
+    "TPL-bucle-voz"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/centro-de-mando/README.md",
+     "cita": "**Operar el negocio con las manos ocupadas**: «oye, mando, ¿qué tengo hoy?» mientras se atiende el mostrador.",
+     "linea": 18
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/centro-de-mando/README.md",
+     "cita": "Separar a quien le habla de las voces de fondo: con una junta o un murmullo a 10 dB de la voz o más cerca, no cierra el turno.",
+     "linea": 13
+    },
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/BITACORA-CDC.md",
+     "cita": "**no medido**: una sala real con la voz del laboratorio y un micrófono real (todo es voz inyectada)"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/centro-de-mando-voz-medicion/resumen.md",
+     "cita": "Falsos disparos por hora en una sala real: **no medido** (no hay horas de audio de fondo)."
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-75",
+   "titulo": "El HUD de business-os, destino declarado del centro de mando, subía las notas de voz a un bucket público y su ESC aborta todas las sesiones; la propuesta de arreglo no se aplicó aquí",
+   "de_quien": "tercero",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-feature-centro-de-mando"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/propuesta-business-os.md",
+     "cita": "**Notas de voz en un bucket PÚBLICO, listable y editable**"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/propuesta-business-os.md",
+     "cita": "**ESC aborta TODAS las sesiones del daemon**"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/propuesta-business-os.md",
+     "cita": "FUERA DEL HECHO, en su repo y con su sesión.",
+     "linea": 5
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/centro-de-mando/README.md",
+     "cita": "antes de llevarlo a business-os, al vendedor por WhatsApp o al",
+     "linea": 20
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-76",
+   "titulo": "La diarización que sostiene el «mapa de quién decide» del asesor no iguala a Deepgram o AssemblyAI y se midió con voces en inglés y reuniones sintéticas",
+   "de_quien": "usuario",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-voz",
+    "TPL-dictado"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/voz/README.md",
+     "cita": "**La diarizacion local no iguala a Deepgram o AssemblyAI.** Es el precio de que el audio no",
+     "linea": 444
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/voz/README.md",
+     "cita": "Y el **margen** no lo mide este montaje —cuatro hablantes de LibriSpeech no se parecen entre",
+     "linea": 330
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/goals/voz-casos-ampliados/resultados-etapa-3.md",
+     "cita": "**toda cifra de precisión es sintética** (voces Piper, ruido de ffmpeg)",
+     "linea": 4
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-77",
+   "titulo": "Si el registro de cuentas está abierto no se ve desde el código, y la cuenta entra sin confirmar el correo",
+   "de_quien": "tercero",
+   "categoria": "Operacion y respaldo",
+   "activos": [
+    "TPL-feature-auth",
+    "TPL-app-base"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "docs/REVISION-rutas-publicas.md",
+     "cita": "**La configuración real de Supabase Auth** (registro abierto, confirmación de correo, límites).",
+     "linea": 104
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/REVISION-rutas-publicas.md",
+     "cita": "producción. Hay que **verificar hoy** cómo está: no se ve desde el código.",
+     "linea": 91
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/auth/services/acciones.ts",
+     "cita": "Sin confirmación por correo (proyecto de desarrollo) la sesión llega aquí mismo."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/auth/services/destino.ts",
+     "cita": "Rutas que exigen sesión. Todo lo demás del template sigue como estaba."
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-78",
+   "titulo": "Las migraciones de la app se aplican a mano sin historial, y el PRP de parametrización todavía dice «BD no aplicada»",
+   "de_quien": "operador",
+   "categoria": "Operacion y respaldo",
+   "activos": [
+    "TPL-feature-project-settings",
+    "TPL-app-base"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/reference/supabase-mcp.md",
+     "cita": "**Sin historial de migraciones** (`supabase_migrations` no existe): se aplican a mano en el SQL"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/reference/supabase-mcp.md",
+     "cita": "El 2026-09-29 el laboratorio aplicó `project_settings` (que"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-002-parametrizacion-tipo-proyecto-supabase.md",
+     "cita": "**Estado**: COMPLETADO EN CÓDIGO — **BD no aplicada** (2026-08-26).",
+     "linea": 3
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/PRPs/PRP-002-parametrizacion-tipo-proyecto-supabase.md",
+     "cita": "Esta tabla **no** conecta con `npm run deploy` / `npm run empaqueta` / `configura:deploy`",
+     "linea": 247
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-79",
+   "titulo": "El dashboard de la app base, en beta como pieza de producto, es una página vacía",
+   "de_quien": "usuario",
+   "categoria": "Adopcion por terceros",
+   "activos": [
+    "TPL-feature-dashboard",
+    "TPL-app-base"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "src/features/dashboard/enchufe.json",
+     "cita": "la página /dashboard es una base vacía del template (sin datos ni servicios) y no depende de la capa"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "src/app/(main)/dashboard/page.tsx",
+     "cita": "Implementa componentes desde features/dashboard/components/"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-80",
+   "titulo": "Turno 25, la marca con la que se saldría al mercado, no tiene logo, su v1.1 espera decisión y su canal propio (las landings) no está publicado",
+   "de_quien": "laboratorio",
+   "categoria": "Validacion de mercado",
+   "activos": [
+    "TPL-marca-turno25",
+    "TPL-design-systems"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/design-systems/turno-25/turno-25.md",
+     "cita": "logo: hay tres direcciones en estudio y ninguna elegida.",
+     "linea": 80
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/design-systems/turno-25/turno-25.md",
+     "cita": "- Subir `fg-3` para que pase AA en texto normal (hoy 4,04:1).",
+     "linea": 200
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/design-systems/turno-25/turno-25.md",
+     "cita": "- Migrar Ágora, Soporte SAP, Recepción o el portal de clínicas a Turno 25, producto por producto.",
+     "linea": 203
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/goals/gradio-marca-turno25-reporte.md",
+     "cita": "Fuera del laboratorio la marca solo llegó a lo migrado; 230 archivos siguen con color literal"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "uso propio de Turno 25, sin cliente real y nada publicado en internet"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-81",
+   "titulo": "El banco de motores deja pasar a quien falsee Host y x-forwarded-for, y no tiene límite de peticiones: sirve solo en el laboratorio",
+   "de_quien": "laboratorio",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-banco-motores",
+    "TPL-feature-banco"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/BITACORA-CDC.md",
+     "cita": "quien falsea a propósito el Host y `x-forwarded-for` desde la red pasa (medido: 200); la"
+    },
+    {
+     "tipo": "registro",
+     "ruta": ".claude/gobernanza/BITACORA-CDC.md",
+     "cita": "barrera es la red (WSL2 en NAT no expone el puerto a la LAN). Sin límite de peticiones por minuto."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/turno25-marca-y-banco.md",
+     "cita": "Solo laboratorio y solo datos sintéticos; exponerlo exige auth, límite de peticiones, C3 y C4."
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-82",
+   "titulo": "Los precios del routing están vencidos (97 días con 90 de vigencia) y el nivel de voz no tiene índices de calidad",
+   "de_quien": "laboratorio",
+   "categoria": "Costo y friccion de operar la fabrica",
+   "activos": [
+    "TPL-motor-ia"
+   ],
+   "grado": "medida",
+   "evidencia": [
+    {
+     "tipo": "medicion",
+     "comando": "npm run verifica:routing",
+     "archivo": "docs/analisis/2026-11-28/mediciones/routing.txt",
+     "cita": "aviso: los precios se consultaron hace 97 dias (vigencia declarada: 90)."
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run verifica:routing",
+     "archivo": "docs/analisis/2026-11-28/mediciones/routing.txt",
+     "cita": "3 clase(s) cod null/ag null"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "AGENTS.md",
+     "cita": "Elegir por precio sin mirar calidad es recortar, no repartir."
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-83",
+   "titulo": "El monorepo se vio público el 26/11, no consta quién lo cambió, y la visibilidad solo se comprueba al desplegar",
+   "de_quien": "laboratorio",
+   "categoria": "Operacion y respaldo",
+   "activos": [
+    "TPL-gobernanza",
+    "TPL-despliegue",
+    "TPL-manifiesto-gates"
+   ],
+   "grado": "registrada",
+   "evidencia": [
+    {
+     "tipo": "commit",
+     "sha": "7551fa0c",
+     "cita": "y el repo se vio público el 26/11"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/herramientas-empaquetadas.md",
+     "cita": "el 26/11 a las 02:26 UTC volvió a verse **público** (`gh repo view`)"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/memory/project/herramientas-empaquetadas.md",
+     "cita": "quién lo cambió ni cuándo: el API de eventos solo guarda el `PublicEvent` del 22/08."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": ".claude/gates.json",
+     "cita": "el monorepo lleva el ERP y lo defendible no puede vivir en un repo publico"
+    },
+    {
+     "tipo": "medicion",
+     "comando": "npm run gates",
+     "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+     "cita": "verifica:privado         node scripts/verifica-privado.mjs"
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-84",
+   "titulo": "Los siete CLIs de Soporte SAP son «no medido»: por contrato no se usan en producción",
+   "de_quien": "laboratorio",
+   "categoria": "Confianza en lo construido",
+   "activos": [
+    "TPL-cli-ss-reuso",
+    "TPL-cli-ss-triage",
+    "TPL-cli-ss-simulador",
+    "TPL-cli-ss-mapea",
+    "TPL-cli-ss-cadena",
+    "TPL-cli-ss-ingesta",
+    "TPL-cli-ss-respaldo"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/soporte-sap/clis/manifiesto.json",
+     "cita": "sin grado es «no medido» (no se usa en producción)"
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/soporte-sap/clis/manifiesto.json",
+     "cita": "\"grado\": \"no medido\""
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-85",
+   "titulo": "Ninguna herramienta tiene un scope real: todas se llaman @tu-scope/ y no hay ninguna publicada",
+   "de_quien": "laboratorio",
+   "categoria": "Adopcion por terceros",
+   "activos": [
+    "TPL-empaquetador",
+    "TPL-capa"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/capa/package.json",
+     "cita": "\"name\": \"@tu-scope/capa\","
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "tools/extractor-documental/package.json",
+     "cita": "\"name\": \"@tu-scope/extractor-documental\","
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "docs/CREAR-UNA-HERRAMIENTA.md",
+     "cita": "El agente **nunca publica por su cuenta**.",
+     "linea": 83
+    }
+   ],
+   "sin_caso": null
+  },
+  {
+   "id": "D-86",
+   "titulo": "La capa común no deja confirmar lo irreversible sin ratón, y la heredan todos los productos que se componen en ella",
+   "de_quien": "usuario",
+   "categoria": "Adopcion por terceros",
+   "activos": [
+    "TPL-capa"
+   ],
+   "grado": "declarada",
+   "evidencia": [
+    {
+     "tipo": "archivo",
+     "ruta": "tools/capa/README.md",
+     "cita": "Sin ratón, lo irreversible no se confirma: es una brecha declarada."
+    },
+    {
+     "tipo": "archivo",
+     "ruta": "BUSINESS_LOGIC.md",
+     "cita": "capa común: la componen todos los productos"
+    }
+   ],
+   "sin_caso": null
+  }
+ ],
+ "hipotesis": [
+  {
+   "id": "HP-03",
+   "titulo": "Una pyme pagaría por el estudio de marketing (persiste)",
+   "origen": "G2a: portafolio (HP-03 de la corrida 2026-10-02); docs/INVESTIGACION-cobro-estudio-pymes.md §5 recomienda medir la disposición a pagar sin cobrar",
+   "falta": "el piloto con 1 o 2 pymes (plan sin firma, consultora sin identificar, app sin desplegar), las cuatro preguntas Van Westendorp del anexo D hechas por el laboratorio, y las cuentas (fase 9 del PRP-006) antes de cualquier cobro"
+  },
+  {
+   "id": "HP-04",
+   "titulo": "Un despacho contable pagaría por el buzón de CFDI recibidos",
+   "origen": "G1: P-01 y la spec 015: el dolor (horas de captura de CFDI recibidos) está declarado, nunca preguntado a un despacho",
+   "falta": "elegir el despacho (TAR-21), cinco entrevistas con las preguntas del caso CU-02 y el mes previo de captura manual medido (TAR-22)"
+  },
+  {
+   "id": "HP-05",
+   "titulo": "El dominio de deducibilidad del grafo daría al buzón un valor que el despacho no tiene hoy («¿es deducible?» junto a cada CFDI)",
+   "origen": "G1: tools/conocimiento tiene mx-deducibilidad (10 reglas) y mx-registro-contable; ningún activo de este grupo los consume, y el 69-B del piloto se hizo sin el grafo",
+   "falta": "verificar esas reglas contra el DOF (G1-10) y ver en el piloto si la pregunta aparece en el trabajo real del despacho"
+  },
+  {
+   "id": "HP-06",
+   "titulo": "El consultor ISO con marca blanca es el canal del SGI: uno trae a varias pymes",
+   "origen": "G1: panel del consultor del PRP-013 (marca blanca, reporte mensual) con un despacho sintético que lleva a tres pymes",
+   "falta": "un consultor real que lo use con al menos una pyme, y la entrevista /new-app del contrato del SGI"
+  },
+  {
+   "id": "HP-07",
+   "titulo": "Once productos del índice no tienen manifiesto, entre ellos el ERP, las etiquetas, el extractor y el SGI",
+   "origen": "G1: corrí hoy `node scripts/verifica-productos.mjs` en solo lectura: «11 producto(s) del índice sin manifiesto (pendientes, no cuentan como verde)»; esa salida no está en las mediciones de la corrida",
+   "falta": "capturar `npm run verifica:productos` en docs/analisis/2026-11-28/mediciones/ (medidores.mjs no lo incluye) para citarlo como medición"
+  },
+  {
+   "id": "HP-08",
+   "titulo": "Con GPU, el OCR del extractor deja de ser el cuello de botella del despacho",
+   "origen": "G1: GLM-OCR a 1,4 s/página en la GPU AMD del laboratorio (6 escaneos, no concluyente) frente a ~110 s en CPU",
+   "falta": "el corpus real de al menos 100 páginas y medir la máquina del despacho (duda 5 de la spec 015); para CFDI con XML el OCR ni se usa"
+  },
+  {
+   "id": "HP-09",
+   "titulo": "Un despacho, consultor o incubadora pagaría por operar el Estratega 360 con su marca",
+   "origen": "G2a: goal docs/goals/estratega-360.md (MISIÓN) y nivel N2 de productos/estratega-360.json",
+   "falta": "las primeras cinco entrevistas (ERP-7) que fijan el precio, el contrato /new-app y un despacho real con una mesa real"
+  },
+  {
+   "id": "HP-10",
+   "titulo": "Una agencia pagaría por leer el ROAS de sus pymes por A2A",
+   "origen": "G2a: canal a2a-pasarela de productos/ventas-whatsapp.json (token de propósito que solo lee el ROAS)",
+   "falta": "una agencia que lo pida, la pasarela expuesta con C3 + C4 firmados, y el ROAS medido contra Meta real y no contra el simulador"
+  },
+  {
+   "id": "HP-11",
+   "titulo": "Los sectores regulados comprarían el asesor de ventas porque nada sale de la máquina",
+   "origen": "G2a: src/features/dictado/BUSINESS_LOGIC.md §3 («Sectores regulados [supuesto]: despachos, salud, finanzas»)",
+   "falta": "la entrevista /new-app antes de la Etapa 2 (terceros) y un vendedor externo de un sector regulado que lo use"
+  },
+  {
+   "id": "HP-12",
+   "titulo": "Un despacho contable compraría el Oráculo en un plan de marca blanca multi-inquilino",
+   "origen": "G2a: tools/oraculo-empresarial/PLAN-FUTURO-SAAS-Y-ENCRIPTACION.md (niveles sugeridos, sin precio)",
+   "falta": "una AISIA para datos de otra empresa, la decisión C4 del modo nube, un precio y una primera empresa o despacho que lo reciba"
+  },
+  {
+   "id": "HP-13",
+   "titulo": "La consultora GTM del piloto sería el primer canal de venta, como referidora con comisión recurrente",
+   "origen": "G2a: docs/INVESTIGACION-cobro-estudio-pymes.md §3.3 y §5",
+   "falta": "la consultora identificada con el anexo C firmado, y más de una consultora que lo pida antes de reventa o marca blanca"
+  },
+  {
+   "id": "HP-14",
+   "titulo": "El dueño de una pyme decide mejor con una respuesta demostrada que con un tablero",
+   "origen": "G2a: KPI [supuesto] de src/features/crecimiento-demostrado/BUSINESS_LOGIC.md §5",
+   "falta": "una pyme real que declare su ontología y sus supuestos, y la proporción de decisiones apoyadas en respuestas demostradas medida en ella"
+  },
+  {
+   "id": "HP-15",
+   "titulo": "Una agencia o pyme pagaría por el generador y editor de landings en marca blanca",
+   "origen": "G2b: contrato de landings §3 («Después [supuesto]») y README de landing-nicho (agencia, socio o pyme)",
+   "falta": "una agencia real dando de alta un cliente (corpus, marca, funnel) y el contrato revisado con precio, canal y su AISIA, como pide el propio §3"
+  },
+  {
+   "id": "HP-16",
+   "titulo": "Las landings de Turno 25 son el canal de adquisición de otros productos del repo (despachos contables → extractor, CEDIS → etiquetas, pymes por WhatsApp → vendedor)",
+   "origen": "G2b: nichos de docs/goals/landing-nicho-casa.json y la acción «Agenda un diagnóstico» del perfil consultivo-b2b",
+   "falta": "publicar al menos una landing por nicho y medir diagnósticos agendados por nicho (corrida 2), lo que exige antes cerrar G2b-03"
+  },
+  {
+   "id": "HP-17",
+   "titulo": "El estudio documental es vendible a terceros y no solo un canal propio de contenido",
+   "origen": "G2b: goal documental-a2a («un cliente del SDK» encarga por A2A) frente a la línea editorial «del laboratorio»",
+   "falta": "una decisión del laboratorio sobre si es producto (contrato con /new-app, ICP y precio) y un primer documental entregable"
+  },
+  {
+   "id": "HP-18",
+   "titulo": "Hay clientes B2B que pagarían por el modo «en su red» de la plataforma por residencia en México",
+   "origen": "G2b: propuesta de plataforma §2 (Supabase sin región en México) y la duda de residencia de la spec 019",
+   "falta": "un primer cliente con datos sensibles que elija ese modo (fase 15 del PRP-020) y su costo medido por tenant"
+  },
+  {
+   "id": "HP-19",
+   "titulo": "Una consultora AMS de SAP pagaría por Soporte SAP",
+   "origen": "G3: contrato (quién paga: la consultora N2) y vitrina con el deck para consultoras",
+   "falta": "una consultora real que vea la vitrina y entregue su corpus con consentimiento (D9), la cifra de D5 y las horas de consultor ahorradas medidas en su operación"
+  },
+  {
+   "id": "HP-20",
+   "titulo": "Una clínica dental mexicana elegiría este portal frente a Doctoralia o Zocdoc",
+   "origen": "G3: misión del goal clinica-dental (a la altura de Doctoralia o Zocdoc, con asistente por voz y trazabilidad auditable)",
+   "falta": "el /new-app con una clínica real (precio y canal) y la comparación de su costo actual frente a esas alternativas"
+  },
+  {
+   "id": "HP-21",
+   "titulo": "Ágora tiene un comprador",
+   "origen": "G3: goal agora-a2a (una empresa mexicana; la empresa ficticia Distribuidora Golfo Norte)",
+   "falta": "un segmento concreto, un manifiesto en productos/ con quienPaga y un contrato con /new-app; hoy no hay ni fila pendiente en el índice (G3-02)"
+  },
+  {
+   "id": "HP-22",
+   "titulo": "La vitrina protegida en Vercel es el canal de venta de Soporte SAP",
+   "origen": "G3: docs/VITRINA-SOPORTE-SAP.md (los tres niveles, el journey y el deck para consultoras)",
+   "falta": "un registro de a quién se invitó a la vitrina y qué respondió: el repo no tiene ninguno"
+  },
+  {
+   "id": "HP-23",
+   "titulo": "Un negocio de servicios con citas pagaría por un asistente de mostrador sin IA y con voz local",
+   "origen": "G3: productos/recepcion.json (modeloDeNegocio y propuesta)",
+   "falta": "una entrevista /new-app con un negocio real y la medición de la máquina de su mostrador"
+  },
+  {
+   "id": "HP-24",
+   "titulo": "Un vendedor B2B de un sector regulado pagaría por un acta de reunión que no saca el audio de su máquina",
+   "origen": "G4: contrato del asesor por voz, §1 y §3 (los sectores regulados están marcados [supuesto])",
+   "falta": "la entrevista /new-app con vendedores reales (precio y canal) y el piloto de dos semanas con voz propia que mida minutos ahorrados por reunión"
+  },
+  {
+   "id": "HP-25",
+   "titulo": "El centro de mando por voz tiene mercado propio en el mostrador de una pyme, y no solo como HUD de business-os",
+   "origen": "G4: README del centro de mando (caso de uso del mostrador) y el contrato pendiente",
+   "falta": "la decisión del laboratorio sobre producto propio o referencia, y una prueba con voz real en un mostrador real con clientes hablando de fondo"
+  },
+  {
+   "id": "HP-26",
+   "titulo": "Un tercero instala el dictado en su máquina en menos de 20 minutos",
+   "origen": "G4: resultados de la Etapa 2: 2,6 minutos medidos por script en un HOME vacío, sin ninguna persona y sin la parte de Windows",
+   "falta": "una instalación hecha por alguien ajeno al laboratorio en un Windows con WSL2 que no sea esta máquina, cronometrada con las acciones humanas contadas"
+  },
+  {
+   "id": "HP-27",
+   "titulo": "La gobernanza empaquetada (P-08) se vendería a un comprador enterprise",
+   "origen": "G5: spec 001 y GOBERNANZA.md §10: nombran a «un auditor o comprador enterprise» como actor genérico y ponen un «disparador comercial» (primer cliente enterprise, marca blanca, sector regulado), sin nadie nombrado",
+   "falta": "Un comprador con nombre (empresa o persona) que haya pedido la capa o una auditoría, una entrevista con él y una decisión del laboratorio de sacarla del monorepo privado. Hoy ninguna fuente nombra comprador, y verifica:privado trata lo defendible como algo que no sale"
+  },
+  {
+   "id": "HP-28",
+   "titulo": "El rojo de Hermes que afirma el padrón ya no existe (A0), o es otro (A3, el tag re-publicado)",
+   "origen": "G5: G5-06: los digests del compose, del runbook y del ancla coinciden en dbbaf047, pero gates.json sigue diciendo «hoy en rojo»",
+   "falta": "Correr `npm run vigila:hermes` con red y guardar su informe (no se versiona). Lo corre el laboratorio, porque escribe en la raíz del repo y esta corrida no escribe ahí"
+  }
+ ],
+ "cifras": [
+  {
+   "id": "C-04",
+   "valor": "11797",
+   "que": "tokens que se pagan en cada sesion (94 % de 12500)",
+   "evidencia": {
+    "tipo": "medicion",
+    "comando": "npm run mide:contexto",
+    "archivo": "docs/analisis/2026-11-28/mediciones/contexto.txt",
+    "cita": "TOTAL que se paga en cada sesion        11797 tokens  94% de 12500"
+   }
+  },
+  {
+   "id": "C-05",
+   "valor": "20363",
+   "que": "tokens de 5 servidores MCP por sesion, con 4 sin medir",
+   "evidencia": {
+    "tipo": "medicion",
+    "comando": "npm run mide:contexto",
+    "archivo": "docs/analisis/2026-11-28/mediciones/contexto.txt",
+    "cita": "5 servidores MCP (+4 sin medir: el real es MAYOR)  20363 tokens"
+   }
+  },
+  {
+   "id": "C-06",
+   "valor": "22",
+   "que": "features sin README",
+   "evidencia": {
+    "tipo": "medicion",
+    "comando": "npm run revisa:readmes",
+    "archivo": "docs/analisis/2026-11-28/mediciones/readmes.txt",
+    "cita": "22 sin README (pendientes)"
+   }
+  },
+  {
+   "id": "C-07",
+   "valor": "12",
+   "que": "gates declarados inactivos",
+   "evidencia": {
+    "tipo": "medicion",
+    "comando": "npm run gates",
+    "archivo": "docs/analisis/2026-11-28/mediciones/gates.txt",
+    "cita": "inactivos declarados (12)"
+   }
+  },
+  {
+   "id": "C-08",
+   "valor": "5967",
+   "que": "tokens de reglas que opencode paga en cada sesion",
+   "evidencia": {
+    "tipo": "medicion",
+    "comando": "npm run mide:contexto",
+    "archivo": "docs/analisis/2026-11-28/mediciones/contexto.txt",
+    "cita": "suma de las rules (lo que opencode paga de mas)   5967 tokens"
+   }
+  },
+  {
+   "id": "C-09",
+   "valor": "94%",
+   "que": "de su presupuesto ocupa la memoria del proyecto",
+   "evidencia": {
+    "tipo": "medicion",
+    "comando": "npm run mide:contexto",
+    "archivo": "docs/analisis/2026-11-28/mediciones/contexto.txt",
+    "cita": ".claude/memory/MEMORY.md                 1221 tokens  94% de 1300"
+   }
+  },
+  {
+   "id": "C-11",
+   "valor": "179/179",
+   "que": "comprobaciones del verificador de gobernanza hoy",
+   "evidencia": {
+    "tipo": "medicion",
+    "comando": "npm run verify:gobernanza",
+    "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+    "cita": "Gobernanza cableada: 179/179 comprobaciones en verde."
+   }
+  },
+  {
+   "id": "C-12",
+   "valor": "1558",
+   "que": "commits en la historia analizada",
+   "evidencia": {
+    "tipo": "medicion",
+    "comando": "git rev-list --count HEAD",
+    "archivo": "docs/analisis/2026-11-28/mediciones/commits.txt",
+    "cita": "1558"
+   }
+  },
+  {
+   "id": "C-13",
+   "valor": "477",
+   "que": "merges (PR) en la historia analizada",
+   "evidencia": {
+    "tipo": "medicion",
+    "comando": "git rev-list --count --merges HEAD",
+    "archivo": "docs/analisis/2026-11-28/mediciones/merges.txt",
+    "cita": "477"
+   }
+  },
+  {
+   "id": "C-14",
+   "valor": "373",
+   "que": "unidades del repo con asiento en el inventario",
+   "evidencia": {
+    "tipo": "medicion",
+    "comando": "npm run verifica:inventario",
+    "archivo": "docs/analisis/2026-11-28/mediciones/inventario.txt",
+    "cita": "Inventario al dia: 373 unidades con asiento"
+   }
+  },
+  {
+   "id": "C-15",
+   "valor": "343.3822",
+   "que": "USD de la sesion de fabrica mas cara de octubre",
+   "evidencia": {
+    "tipo": "medicion",
+    "comando": "npm run trayectorias:captura",
+    "archivo": "trayectorias/datos/fabrica/2026-10/fabrica-f404b668.json",
+    "cita": "\"costoUsd\": 343.3822,"
+   }
+  },
+  {
+   "id": "C-16",
+   "valor": "6",
+   "que": "contratos de producto pendientes declarados",
+   "evidencia": {
+    "tipo": "medicion",
+    "comando": "npm run verify:gobernanza",
+    "archivo": "docs/analisis/2026-11-28/mediciones/gobernanza.txt",
+    "cita": "6 pendientes declarados: no cuentan como verde."
+   }
+  }
+ ],
+ "casos": [
+  {
+   "id": "CU-01",
+   "categoria": "Validacion de mercado",
+   "quien": "El laboratorio, que decide a qué producto y a qué nicho dedicarle el mes",
+   "momento": "Al elegir dónde vender",
+   "intenta": "Escoger un nicho con dolor medido y un cliente con quien medirse",
+   "impide": "Ningún producto tiene cliente real ni costo del dolor medido, el costo de servir tampoco está medido y el repo no tiene voz del cliente",
+   "cuesta": "no medido: el portafolio creció sin una sola señal de demanda",
+   "dolores": [
+    "D-01",
+    "D-02",
+    "D-04",
+    "D-22",
+    "D-35"
+   ]
+  },
+  {
+   "id": "CU-02",
+   "categoria": "Documentos fiscales y contables",
+   "quien": "El despacho contable que lleva la contabilidad de varias pymes mexicanas",
+   "momento": "Cada mes, al cierre de cada cliente",
+   "intenta": "Capturar y conciliar los CFDI recibidos",
+   "impide": "Entran a mano al ERP; el extractor solo está medido con corpus sintético y las reglas fiscales no están verificadas contra fuente oficial",
+   "cuesta": "no medido: las horas de captura por pyme y mes son justo lo que el piloto del buzón iba a medir",
+   "dolores": [
+    "D-05",
+    "D-06",
+    "D-21",
+    "D-26",
+    "D-27"
+   ]
+  },
+  {
+   "id": "CU-03",
+   "categoria": "Costo y friccion de operar la fabrica",
+   "quien": "El laboratorio operando agentes",
+   "momento": "En cada sesión de la fábrica",
+   "intenta": "Construir sin que el costo se coma el margen",
+   "impide": "Sesiones caras, contexto fijo cerca de su tope, MCP sin umbral y precios del routing vencidos",
+   "cuesta": "una sesión de [C-15] USD; [C-04] tokens fijos y [C-05] de MCP por sesión",
+   "dolores": [
+    "D-08",
+    "D-09",
+    "D-10",
+    "D-11",
+    "D-17",
+    "D-46",
+    "D-82"
+   ]
+  },
+  {
+   "id": "CU-04",
+   "categoria": "Confianza en lo construido",
+   "quien": "El laboratorio que firma un CDC o da algo por probado",
+   "momento": "Al cerrar una fase o prometerle algo a un cliente",
+   "intenta": "Saber que lo que dice el verde es cierto",
+   "impide": "Gates apagados, pruebas con voz, corpus o agenda sintéticos, y controles que comprueban la forma y no el fondo",
+   "cuesta": "[C-07] gates inactivos que no cuentan como pasados",
+   "dolores": [
+    "D-07",
+    "D-12",
+    "D-13",
+    "D-14",
+    "D-28",
+    "D-36",
+    "D-38",
+    "D-40",
+    "D-43",
+    "D-44",
+    "D-53",
+    "D-58",
+    "D-63",
+    "D-67",
+    "D-68",
+    "D-69",
+    "D-70",
+    "D-74",
+    "D-76",
+    "D-81",
+    "D-84"
+   ]
+  },
+  {
+   "id": "CU-05",
+   "categoria": "Operacion y respaldo",
+   "quien": "El cliente cuyos datos guarda un producto (tercero), y el laboratorio que lo opera",
+   "momento": "El día que algo se pierde o cambia de manos",
+   "intenta": "Recuperar los datos y saber quién tocó qué",
+   "impide": "Sin GATE 3 ni RPO/RTO, migraciones a mano, aislamiento diferido al segundo cliente y la visibilidad del repo vigilada solo al desplegar",
+   "cuesta": "no medido: el tiempo de recuperación es desconocido",
+   "dolores": [
+    "D-15",
+    "D-16",
+    "D-66",
+    "D-77",
+    "D-78",
+    "D-83"
+   ]
+  },
+  {
+   "id": "CU-06",
+   "categoria": "Adopcion por terceros",
+   "quien": "Un usuario o integrador que llega sin el laboratorio",
+   "momento": "La primera vez que usa o instala algo",
+   "intenta": "Entender qué resuelve y ponerlo a andar",
+   "impide": "Features sin README, dictado solo en WSL2, canales que dejan fuera a quien no tiene correo, y la capa sin teclado para lo irreversible",
+   "cuesta": "[C-06] features sin README",
+   "dolores": [
+    "D-18",
+    "D-19",
+    "D-64",
+    "D-73",
+    "D-79",
+    "D-86"
+   ]
+  },
+  {
+   "id": "CU-07",
+   "categoria": "Piloto con cliente",
+   "quien": "El laboratorio, con un producto ya construido",
+   "momento": "Cuando el código está listo y falta con quién medirlo",
+   "intenta": "Correr el piloto que mide el dolor antes y después (buzón, estudio pymes, landings, Soporte SAP)",
+   "impide": "Los pilotos están varados en el paso humano: despacho sin elegir, consultora sin nombre, plan sin firma, la parada de las landings sin respuesta y el experto SAP sin invitar",
+   "cuesta": "no medido: el buzón está construido desde el 2026-10-07 y ningún commit lo ha movido",
+   "dolores": [
+    "D-23",
+    "D-24",
+    "D-34",
+    "D-42",
+    "D-57",
+    "D-62"
+   ]
+  },
+  {
+   "id": "CU-08",
+   "categoria": "Salida al mercado",
+   "quien": "El laboratorio que quiere publicar un canal o abrirle un producto a un tercero",
+   "momento": "Al pasar del laboratorio a internet o a un socio",
+   "intenta": "Publicar las landings de Turno 25, abrir el trío o la plataforma por A2A, llevar WhatsApp o el SGI a una pyme",
+   "impide": "Faltan firmas y datos que no son código: aviso de privacidad revisado por un abogado, dominio, servidor, C3 y C4, un IdP real, ser Tech Provider de Meta y los permisos ISO",
+   "cuesta": "no medido",
+   "dolores": [
+    "D-20",
+    "D-29",
+    "D-32",
+    "D-37",
+    "D-41",
+    "D-45",
+    "D-47",
+    "D-48",
+    "D-49",
+    "D-51",
+    "D-54",
+    "D-80",
+    "D-85"
+   ]
+  },
+  {
+   "id": "CU-09",
+   "categoria": "Oferta: contrato, precio y lo que se dice",
+   "quien": "Quien le enseña un producto a un posible cliente (el laboratorio, o una consultora que lo refiere)",
+   "momento": "En la demo o en la propuesta",
+   "intenta": "Decir qué hace, cuánto cuesta y con qué contrato",
+   "impide": "Los productos nacen sin contrato, ninguno tiene precio y lo declarado va atrasado o exagera (el concepto dice que el extractor tiene clientes)",
+   "cuesta": "[C-16] contratos pendientes y ningún precio fijado",
+   "dolores": [
+    "D-03",
+    "D-25",
+    "D-30",
+    "D-31",
+    "D-33",
+    "D-39",
+    "D-50",
+    "D-52",
+    "D-55",
+    "D-56",
+    "D-61",
+    "D-72"
+   ]
+  },
+  {
+   "id": "CU-10",
+   "categoria": "Datos de terceros",
+   "quien": "Pacientes, empleados del N3 y quien reserva una cita: terceros que no eligieron estar aquí",
+   "momento": "Cuando una vertical sale del laboratorio",
+   "intenta": "Que sus datos no salgan del perímetro ni le lleguen a otra persona",
+   "impide": "Un deep link reenviado entrega los avisos de un paciente, el modo gestionado guarda datos en EE. UU., nadie decidió qué sale a Google al reservar y el HUD de destino subía notas de voz a un bucket público",
+   "cuesta": "no medido",
+   "dolores": [
+    "D-59",
+    "D-60",
+    "D-65",
+    "D-71",
+    "D-75"
+   ]
+  }
+ ],
+ "candidatos": [
+  {
+   "id": "P-01",
+   "titulo": "Buzón de CFDI recibidos para el despacho contable (ya construido: falta el despacho)",
+   "casos": [
+    "CU-02",
+    "CU-07"
+   ],
+   "activos": [
+    "TPL-piloto-buzon-cfdi",
+    "TPL-extractor-documental",
+    "TPL-erp",
+    "TPL-grafo-conocimiento",
+    "TPL-conocimiento",
+    "TPL-feature-a2a"
+   ],
+   "sin_activos_motivo": null,
+   "veto": null,
+   "onepager": "propuestas/P-01-buzon-cfdi.md",
+   "siguiente_paso": "/new-app",
+   "puntuacion": {
+    "frecuencia": 3,
+    "severidad": 2,
+    "reuso": 3,
+    "esfuerzo": 1,
+    "solidez": 2,
+    "total": 36.0,
+    "porque": {
+     "frecuencia": "cada mes y por cada pyme que lleva el despacho",
+     "severidad": "declarada, no medida: la captura a mano está escrita, las horas no",
+     "reuso": "el buzón se construyó entero (fases 1 a 8) con el extractor, el ERP y el grafo de reglas",
+     "esfuerzo": "no falta código: falta elegir el despacho, su consentimiento, la AISIA del piloto y cerrar la fase 9"
+    }
+   }
+  },
+  {
+   "id": "P-10",
+   "titulo": "Landings de nicho de Turno 25 como canal para medir la demanda de cada nicho",
+   "casos": [
+    "CU-08",
+    "CU-07"
+   ],
+   "activos": [
+    "TPL-landing-nicho",
+    "TPL-feature-landing-pages",
+    "TPL-plano-video",
+    "TPL-trio",
+    "TPL-marca-turno25"
+   ],
+   "sin_activos_motivo": null,
+   "veto": null,
+   "onepager": "propuestas/P-10-landings-canal.md",
+   "siguiente_paso": "/prp",
+   "puntuacion": {
+    "frecuencia": 2,
+    "severidad": 3,
+    "reuso": 3,
+    "esfuerzo": 2,
+    "solidez": 3,
+    "total": 27.0,
+    "porque": {
+     "frecuencia": "una por nicho que se quiera probar: es el canal de todos los productos",
+     "severidad": "sin un canal publicado no hay primer contacto para ningún producto, ni conversión que medir",
+     "reuso": "generador, editor, Supervisor de 27 chequeos, video, almacén y contrato firmado con C3 y AISIA",
+     "esfuerzo": "sin código nuevo, pero con abogado, razón social, dominio, servidor y migraciones a la base real"
+    }
+   }
+  },
+  {
+   "id": "P-03",
+   "titulo": "Piloto medido con entrevistas: un nicho, cinco conversaciones y el costo del dolor antes y después",
+   "casos": [
+    "CU-01",
+    "CU-07"
+   ],
+   "activos": [
+    "TPL-analista-producto",
+    "TPL-asesor-ventas",
+    "TPL-feature-dictado",
+    "TPL-trayectorias",
+    "TPL-app-base"
+   ],
+   "sin_activos_motivo": null,
+   "veto": null,
+   "onepager": "propuestas/P-03-piloto-medido.md",
+   "siguiente_paso": "/spec-generator",
+   "puntuacion": {
+    "frecuencia": 3,
+    "severidad": 3,
+    "reuso": 2,
+    "esfuerzo": 2,
+    "solidez": 3,
+    "total": 27.0,
+    "porque": {
+     "frecuencia": "una vez por producto, y hoy ninguno tiene cliente",
+     "severidad": "todo el portafolio decide sin señal de demanda (D-01, D-02, D-22)",
+     "reuso": "el asesor de ventas saca dolores citados de una reunión, el dictado la transcribe local y este analista los cita",
+     "esfuerzo": "lo difícil no es código: es conseguir las cinco conversaciones y el permiso"
+    }
+   }
+  },
+  {
+   "id": "P-09",
+   "titulo": "Mesa de soporte SAP para la consultora AMS (nivel 2)",
+   "casos": [
+    "CU-07",
+    "CU-09",
+    "CU-10"
+   ],
+   "activos": [
+    "TPL-soporte-sap",
+    "TPL-feature-soporte-sap",
+    "TPL-sala-a2a",
+    "TPL-oraculo-empresarial",
+    "TPL-plataforma"
+   ],
+   "sin_activos_motivo": null,
+   "veto": null,
+   "onepager": "propuestas/P-09-soporte-sap.md",
+   "siguiente_paso": "/new-app",
+   "puntuacion": {
+    "frecuencia": 3,
+    "severidad": 2,
+    "reuso": 3,
+    "esfuerzo": 2,
+    "solidez": 3,
+    "total": 27.0,
+    "porque": {
+     "frecuencia": "cada incidencia o dump que le llega a la consultora",
+     "severidad": "declarada: el laboratorio lee a mano cada dump, pero sin horas medidas",
+     "reuso": "es la única vertical con contrato firmado, quién paga nombrado, C3 v4, AISIA v3, sala A2A y vitrina",
+     "esfuerzo": "las diez condiciones para salir del laboratorio: consultora real, experto, aviso al N3, anonimizador medido y GATE 3"
+    }
+   }
+  },
+  {
+   "id": "P-14",
+   "titulo": "Ficha de venta al día: contrato, precio, README y estado que se le pueden enseñar a un cliente",
+   "casos": [
+    "CU-09",
+    "CU-06"
+   ],
+   "activos": [
+    "TPL-productos",
+    "TPL-skills",
+    "TPL-gobernanza"
+   ],
+   "sin_activos_motivo": null,
+   "veto": null,
+   "onepager": null,
+   "siguiente_paso": "/prp",
+   "puntuacion": {
+    "frecuencia": 3,
+    "severidad": 1,
+    "reuso": 3,
+    "esfuerzo": 1,
+    "solidez": 3,
+    "total": 27.0,
+    "porque": {
+     "frecuencia": "en cada demo o propuesta",
+     "severidad": "no bloquea, pero lo que se enseña va atrasado o exagera",
+     "reuso": "los manifiestos de productos, el skill readme y verify:gobernanza ya existen",
+     "esfuerzo": "corregir lo declarado y escribir los README que faltan"
+    }
+   }
+  },
+  {
+   "id": "P-11",
+   "titulo": "Estudio de marketing para pymes con la consultora de go-to-market como referidora",
+   "casos": [
+    "CU-07",
+    "CU-09"
+   ],
+   "activos": [
+    "TPL-pymes-marketing",
+    "TPL-feature-estudio-pymes",
+    "TPL-crecimiento-demostrado",
+    "TPL-reel"
+   ],
+   "sin_activos_motivo": null,
+   "veto": null,
+   "onepager": null,
+   "siguiente_paso": "/new-app",
+   "puntuacion": {
+    "frecuencia": 2,
+    "severidad": 2,
+    "reuso": 3,
+    "esfuerzo": 2,
+    "solidez": 3,
+    "total": 18.0,
+    "porque": {
+     "frecuencia": "mensual por pyme, si la pyme lo adopta",
+     "severidad": "declarada; la hipótesis de que una pyme pagaría sigue sin probar (HP-03)",
+     "reuso": "tiene la única investigación de cobro con fuentes externas, competencia con precio y un canal nombrado",
+     "esfuerzo": "firmar el plan del piloto, nombrar la consultora y desplegar; cobrar exige cuentas (bloqueado por C4 y C7)"
+    }
+   }
+  },
+  {
+   "id": "P-13",
+   "titulo": "Paquete de marca blanca para despachos: Estratega 360, Oráculo, crecimiento y dashboards en la plataforma",
+   "casos": [
+    "CU-09",
+    "CU-08",
+    "CU-01"
+   ],
+   "activos": [
+    "TPL-estratega-360",
+    "TPL-oraculo-empresarial",
+    "TPL-crecimiento-demostrado",
+    "TPL-estudio-dashboards",
+    "TPL-plataforma"
+   ],
+   "sin_activos_motivo": null,
+   "veto": null,
+   "onepager": null,
+   "siguiente_paso": "/new-app",
+   "puntuacion": {
+    "frecuencia": 2,
+    "severidad": 2,
+    "reuso": 3,
+    "esfuerzo": 3,
+    "solidez": 3,
+    "total": 12.0,
+    "porque": {
+     "frecuencia": "cada cliente del despacho que lo revende",
+     "severidad": "declarada; ningún despacho nombrado",
+     "reuso": "las cuatro piezas existen y la plataforma las lleva a la red del cliente",
+     "esfuerzo": "tres sin contrato, precio en null y la plataforma sin decidir qué producto va primero ni con qué IdP"
+    }
+   }
+  },
+  {
+   "id": "P-12",
+   "titulo": "Sistema integrado ISO en marca blanca para el consultor que acompaña a varias pymes",
+   "casos": [
+    "CU-09",
+    "CU-08"
+   ],
+   "activos": [
+    "TPL-sistema-integrado",
+    "TPL-feature-sgi",
+    "TPL-conocimiento"
+   ],
+   "sin_activos_motivo": null,
+   "veto": null,
+   "onepager": null,
+   "siguiente_paso": "/new-app",
+   "puntuacion": {
+    "frecuencia": 2,
+    "severidad": 2,
+    "reuso": 2,
+    "esfuerzo": 3,
+    "solidez": 3,
+    "total": 8.0,
+    "porque": {
+     "frecuencia": "auditoría de seguimiento y renovación: rara pero obligada",
+     "severidad": "declarada; el disparador es la caducidad de los certificados, no un costo medido",
+     "reuso": "el SGI está construido, pero solo con datos sintéticos",
+     "esfuerzo": "cuatro permisos que no son código: auditor líder, licencia del texto ISO, abogado y datos reales al modelo"
+    }
+   }
+  },
+  {
+   "id": "P-07",
+   "titulo": "Descarga masiva automática de CFDI del SAT con las credenciales del cliente",
+   "casos": [
+    "CU-02"
+   ],
+   "activos": [
+    "TPL-erp",
+    "TPL-extractor-documental"
+   ],
+   "sin_activos_motivo": null,
+   "veto": {
+    "control": "C4",
+    "motivo": "Sigue igual que en octubre: exige custodiar la e.firma o la CIEC de terceros y el vault dedicado no existe. Una fuga daña al cliente y a sus proveedores, que no firmaron. Se rediseña (la carga del cliente, P-01) o no se hace."
+   },
+   "onepager": null,
+   "siguiente_paso": "/spec-generator",
+   "puntuacion": null
+  },
+  {
+   "id": "P-15",
+   "titulo": "Abrir el portal de la clínica a pacientes reales con los canales de hoy",
+   "casos": [
+    "CU-10"
+   ],
+   "activos": [
+    "TPL-clinica-dental",
+    "TPL-feature-clinica-dental",
+    "TPL-calendario"
+   ],
+   "sin_activos_motivo": null,
+   "veto": {
+    "control": "C4",
+    "motivo": "Un deep link reenviado le entrega a otra persona los avisos de un paciente y la mitigación (confirmar el vínculo desde el portal) está pendiente (D-65); los canales reales nunca hablaron con Google ni con Telegram y el de WhatsApp está fuera de main sin firmar (D-64). El daño cae sobre pacientes, que no firman: se rediseña el vínculo antes de cualquier paciente real."
+   },
+   "onepager": null,
+   "siguiente_paso": "/spec-generator",
+   "puntuacion": null
+  }
+ ],
+ "ranking": [
+  "P-01",
+  "P-10",
+  "P-03",
+  "P-09",
+  "P-14",
+  "P-11",
+  "P-13",
+  "P-12"
+ ],
+ "borrador": [
+  {
+   "id": "H1",
+   "veredicto": "parcial",
+   "hallazgos": [
+    "D-23",
+    "D-41",
+    "D-56",
+    "D-03"
+   ],
+   "evidencia": [],
+   "falta": null,
+   "nota": "Los activos nuevos sí cambian el ranking: entran cinco candidatos (P-09 a P-14) y el buzón sube al primer lugar porque ya está construido. Pero lo mueven el reuso y el esfuerzo, no la evidencia: ningún candidato externo tiene un dolor de cliente medido."
+  },
+  {
+   "id": "H2",
+   "veredicto": "confirmada",
+   "hallazgos": [
+    "D-01",
+    "D-02",
+    "D-22"
+   ],
+   "evidencia": [],
+   "falta": null,
+   "nota": "Ningún producto tiene un cliente real ni el costo del dolor medido, y el repo sigue sin voz del cliente. Lo único medido sigue siendo lo que le duele a la fábrica."
+  }
+ ],
+ "preguntas_al_laboratorio": [
+  {
+   "pregunta": "¿Qué nicho se prueba primero?",
+   "recomendada": "El despacho contable con el buzón de CFDI (P-01), y en paralelo publicar una landing por nicho (P-10) para medir cuál responde",
+   "por_que": "El buzón es el único producto construido de punta a punta con un usuario declarado; la landing es la forma más barata de medir la demanda de los demás nichos"
+  },
+  {
+   "pregunta": "¿Qué despacho contable entra al piloto del buzón?",
+   "recomendada": "Uno conocido, con su consentimiento firmado y un mes cerrado, para medir las horas de captura antes y después",
+   "por_que": "La pregunta es de octubre y sigue sin respuesta: el piloto está construido y varado en ese paso (D-23)"
+  },
+  {
+   "pregunta": "¿Sigue la corrida 1 de las landings, parada desde el 2026-11-05?",
+   "recomendada": "Sí, en cuanto estén el aviso de privacidad revisado y el dominio",
+   "por_que": "Sin ese «sigue» no se mide la conversión de ningún nicho (D-42)"
+  },
+  {
+   "pregunta": "¿Cuánto le importa a cada nicho su dolor?",
+   "recomendada": "Cinco entrevistas de media hora por nicho elegido, analizadas con el asesor de ventas (P-03)",
+   "por_que": "importancia_usuario sigue en null: este analista no la puede inventar (D-22)"
+  }
+ ]
+}

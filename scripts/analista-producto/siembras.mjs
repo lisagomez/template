@@ -7,7 +7,8 @@
  * `siembra(analisis, base)` muta `analisis` y puede devolver archivos sustitutos de la corrida.
  */
 import { execFileSync } from 'node:child_process'
-import { resolve, dirname } from 'node:path'
+import { existsSync } from 'node:fs'
+import { resolve, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -46,7 +47,15 @@ export const SIEMBRAS = [
   {
     nombre: 'cita a un archivo posterior al commit analizado (una corrida es una foto)',
     espera: 'E-CITA',
-    siembra: (a) => { a.hallazgos[0].evidencia.push({ tipo: 'archivo', ruta: 'docs/analisis/2026-10-02/INFORME.md', cita: 'Dónde duele el repo' }) },
+    // El informe de la PROPIA corrida: existe hoy y dice lo citado, pero se commitea despues del commit
+    // analizado, asi que en la foto no esta. Con una ruta fija (el informe del 2026-10-02) la siembra
+    // quedo viva en la segunda corrida, que ya tenia ese informe en su pasado.
+    siembra: (a, base) => {
+      const ruta = join(base.dir, 'INFORME.md')
+      const cita = (base.lee('INFORME.md') ?? '').split('\n').find((l) => l.trim())?.replace(/^#+\s*/, '').trim()
+      if (!cita || !existsSync(join(raiz, ruta))) throw new Error(`la corrida base no tiene ${ruta} en el arbol para sembrar`)
+      a.hallazgos[0].evidencia.push({ tipo: 'archivo', ruta, cita })
+    },
   },
   {
     nombre: 'commit posterior al analizado',

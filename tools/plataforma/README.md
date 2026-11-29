@@ -98,7 +98,7 @@ Todo se corre desde este repo.
    npm run prepara:gate      # construye tools/ en orden de dependencias: Estudio y sala-a2a antes que la plataforma
    ```
    Para reconstruir solo esta herramienta: `cd tools/plataforma && npm run build`.
-4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 58 pruebas (en verde el 2026-11-28; eran 55 en 0.5.1).
+4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 64 pruebas (en verde el 2026-11-28; eran 55 en 0.5.1).
 5. **El entorno de Python** se crea solo la primera vez que el preflight lo necesita (`uv venv` + `uv pip sync` con
    hashes), en `~/.cache/estudio-dashboards-semantica/venv-<huella del lock>`.
 
@@ -186,6 +186,7 @@ está listo imprime `{"listo":true,"puertos":{…}}` (en 7 s con un tenant aplic
 | §9: compatibilidad, error budget, mover tenant, restaurar | `node dist/laboratorio/cli-operacion.js` | la pool **detenida** |
 | Salida de Cloudflare y baja de un tenant | `node dist/laboratorio/cli-baja-y-salida.js` | la pool **detenida** |
 | Borde emulado (D1, R2, Durable Object) | `cd borde && npm ci`, luego `node dist/laboratorio/cli-borde.js` | — |
+| Borde en una cuenta REAL de Cloudflare: crea, mide y borra todo (solo sintéticos) | `node dist/laboratorio/cli-borde-real.js`; `--borra` si se cortó | una cuenta nueva y vacía, y su token en `~/.config/t25-plataforma/cloudflare/token` (0600) |
 | Cada control roto a propósito (43, todos en rojo) | `npm run sabotajes` | la pool en marcha |
 
 Los recorridos completos, con sus salidas, están en `evidencia/` y en el reporte del goal. Asumen el laboratorio del
@@ -219,8 +220,8 @@ El diseño y el porqué están en `docs/SDD-plataforma-t25.md`; el plan de lo qu
 
 Núcleo (`.`) sin React, Next, Supabase ni Cloudflare (prueba L9); adaptadores en `./pglite`, `./superficies`,
 `./borde` y `./contratos`. Pruebas: `npm run prueba` (contrato, control, release, sync, núcleo). Sabotajes:
-`node evidencia/sabotajes.ts`. Laboratorio: `dist/laboratorio/*.js` (tenants, releases, sync, servidor, F2, F3, borde,
-operación).
+`node evidencia/sabotajes.ts`. Laboratorio: `dist/laboratorio/*.js` (tenants, releases, sync, servidor, F2, F3, borde
+emulado y en cuenta real, operación).
 
 ## Cambios
 
