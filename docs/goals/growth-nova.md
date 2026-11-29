@@ -10,7 +10,7 @@
 >
 > Enmienda del laboratorio del 2026-11-22: **el cliente entra por una entrevista de descubrimiento por A2A**, lo que
 > ingresa vive en **un solo expediente por inquilino** y con cada respuesta se rehacen **sus casos de uso**. Entran como
-> piezas Estratega 360, new-app (BUSINESS_LOGIC) y el analista de producto, y la plataforma T25 (#350) es la tubería
+> piezas Estratega 360, new-app (BUSINESS_LOGIC) y el analista de producto, y la plataforma t25 (#350) es la tubería
 > A2A. Ver la sección «LA ENMIENDA DEL 2026-11-22».
 >
 > Enmienda del laboratorio del 2026-11-24: **la estrategia se elige en todos los escenarios**. La entrevista cierra con
@@ -127,7 +127,7 @@ growth hablando con el A2A, y los casos de uso se vayan creando con lo que ingre
   el 2026-10-02, con problemas del laboratorio. new-app escribe un BUSINESS_LOGIC.md que ningún código lee.
 - **Los casos del Estratega 360 están escritos a mano** con cifras ficticias, y su vista de entrevista solo mueve el
   plan de vida de un caso que ya existe, sin guardarlo (memoria del inquilino pendiente: TAR-17 de la spec 017).
-- **La tubería ya existe**: la plataforma T25 (#350) genera de un solo contrato las skills de la Agent Card, el
+- **La tubería ya existe**: la plataforma t25 (#350) genera de un solo contrato las skills de la Agent Card, el
   `tools/list` del MCP y el `--help` del CLI (`tools/plataforma/src/contratos/`), con el inquilino del token. Hoy la
   usan el Oráculo y el Estudio de dashboards.
 
@@ -193,7 +193,7 @@ el sistema tiene que ver antes de recomendar.
 | `productos/` + `verifica:productos` | qué es un producto: fila del índice + manifiesto | — |
 | `tools/estratega-360` | términos entre socios, aliados y holding desde un caso validado con Zod (`validaCaso`); estrategia determinista con reglas citadas; catálogo de rangos por giro | casos escritos a mano; sin A2A; catálogo 0.1.1 firmado solo con los multiplicadores (en `main`, #353); memoria del inquilino pendiente (TAR-17); la estrategia en escenarios (choques, dos pérdidas, elección, cadena) en `main` desde el #356 |
 | `new-app` + `analista-producto` | las 8 preguntas de BUSINESS_LOGIC; el esquema `D-nn` → `CU-nn` con su verificador | new-app es una entrevista en Claude Code que ningún código lee; el analista solo mira el repo |
-| `tools/plataforma` (T25, #350) | contrato único → A2A, MCP y CLI; inquilino y RBAC del token; aplicar pasa por sala-a2a | solo Oráculo y Estudio migrados |
+| `tools/plataforma` (t25, #350) | contrato único → A2A, MCP y CLI; inquilino y RBAC del token; aplicar pasa por sala-a2a | solo Oráculo y Estudio migrados |
 | trío `pide`/`responde` | la única tarea A2A multi-turno del repo (`INPUT_REQUIRED` con la pregunta, respuesta en la misma tarea) | hoy solo para landings |
 
 **No existe**: NOVA, un kernel bayesiano, la medición de automatización, el HIL por Remote Control, un expediente
@@ -209,7 +209,7 @@ valor y una elección entre opciones.
   redacta (patrón RF-4 del grafo de conocimiento y del narrador de crecimiento-demostrado).
 - El cliente entra por una entrevista de descubrimiento por A2A; lo que ingresa vive en un solo expediente por
   inquilino; los casos de uso se rehacen con cada respuesta; Estratega 360, new-app y el analista de producto entran
-  como piezas, y la plataforma T25 es la tubería A2A (laboratorio, 2026-11-22).
+  como piezas, y la plataforma t25 es la tubería A2A (laboratorio, 2026-11-22).
 - La estrategia se elige en todos los escenarios: pre-mortem en la entrevista; pérdida de equilibrio y de caja sin
   mezclar; con pesos, la de menor pérdida esperada dentro del tope de caja; sin pesos, solo la que domina; el peor caso
   siempre a la vista; el agente no elige; ninguna opción que deje a un eslabón fuera de la mesa bajo su piso se
@@ -261,7 +261,7 @@ Lazos clave (la lista completa con sus referencias está en el JSON):
 - ◆ spawnear subagente (Sonnet) · **leer contrato, entradas y salidas; clasificar qué aporta a N/O/V/A, finanzas y trazabilidad** (desde trío (orquestador, ejecutor, supervisor), sala-a2a (aprobación con sesión y huella), capa, trayectorias)
 - ◆ spawnear subagente (Sonnet) · **leer contrato, entradas y salidas; clasificar qué aporta a N/O/V/A, finanzas y trazabilidad** (desde tools/estratega-360: términos entre socios, aliados y holding (rev share, comisión de origen, regalías, cap table) desde un caso validado con Zod (validaCaso); determinista, sin LLM; rangos del catálogo por giro que firma el laboratorio (la 0.1.1, firmada, fija los multiplicadores de la cap table, PR #353; lo demás, supuesto del motor, dicho))
 - ◆ spawnear subagente (Sonnet) · **qué pregunta de new-app y qué campo del esquema del analista cierra cada hueco de cada pieza** (desde Descubrimiento que ya existe: las 8 preguntas de new-app (dolor, costo, solución, flujo, usuario, datos, KPI, destino) y el esquema del analista-producto (D-nn dolor citado → CU-nn caso de uso: quién, momento, intenta, impide, cuesta); hoy solo sobre el repo, nunca sobre un cliente)
-- ◆ spawnear subagente (Sonnet) · **cómo entra una herramienta nueva al contrato único (A2A, MCP y CLI de un solo esquema)** (desde tools/plataforma (T25, #350): un contrato por herramienta → skills de la Agent Card A2A, tools/list del MCP y --help del CLI; inquilino y RBAC del token; lo que aplica algo pasa por sala-a2a. Hoy lo usan Oráculo y Estudio)
+- ◆ spawnear subagente (Sonnet) · **cómo entra una herramienta nueva al contrato único (A2A, MCP y CLI de un solo esquema)** (desde tools/plataforma (t25, #350): un contrato por herramienta → skills de la Agent Card A2A, tools/list del MCP y --help del CLI; inquilino y RBAC del token; lo que aplica algo pasa por sala-a2a. Hoy lo usan Oráculo y Estudio)
 
 **→ produce `Marca blanca por inquilino: marca y textos por token, dos inquilinos (Turno 25 y una agencia ficticia con la pyme sintética)`**
 - ◆ spawnear subagente (Sonnet) · **marca y textos por inquilino, desde el token** (desde landing-nicho (nichos, promesas con fuente, marca blanca, trío), pymes-marketing, ventas-whatsapp (vehículo y atribución))
@@ -411,7 +411,7 @@ Lazos clave (la lista completa con sus referencias está en el JSON):
 **→ produce `Agente A2A del producto: Agent Card, JSON-RPC y Tasks (entrevista, casos de uso, estrategia, siguiente decisión) generados del contrato de tools/plataforma, SDK pineado, solo local`** ⚠ CONVERGENCIA: varias transformaciones al mismo artefacto (mismo worker o merge explícito — un merge que tira una fuente en silencio es EL fallo de grafo)
 - ◆ spawnear subagente (Sonnet) · **exponer estrategia y siguiente decisión como Tasks** (desde Motor de operación agent-first: la estrategia hecha runbook, cada paso con actor, dry-run por defecto, eventos que actualizan posteriors)
 - ▸ correr script (determinista) · **el inquilino sale del token, nunca de la petición** (desde Marca blanca por inquilino: marca y textos por token, dos inquilinos (Turno 25 y una agencia ficticia con la pyme sintética))
-- ▸ correr script (determinista) · **las skills salen del contrato único, no se escriben a mano** (desde tools/plataforma (T25, #350): un contrato por herramienta → skills de la Agent Card A2A, tools/list del MCP y --help del CLI; inquilino y RBAC del token; lo que aplica algo pasa por sala-a2a. Hoy lo usan Oráculo y Estudio)
+- ▸ correr script (determinista) · **las skills salen del contrato único, no se escriben a mano** (desde tools/plataforma (t25, #350): un contrato por herramienta → skills de la Agent Card A2A, tools/list del MCP y --help del CLI; inquilino y RBAC del token; lo que aplica algo pasa por sala-a2a. Hoy lo usan Oráculo y Estudio)
 - ◆ spawnear subagente (Sonnet) · **exponer la entrevista como Task multi-turno** (desde Entrevista de descubrimiento por A2A: Task multi-turno en INPUT_REQUIRED (pide/responde del trío); cada pregunta sale de un hueco del expediente (new-app, letras NOVA, plan de vida del Estratega) y cada respuesta entra con huella)
 - ▸ correr script (determinista) · **los casos de uso del inquilino como artefacto de la tarea** (desde Casos de uso vivos por inquilino: dolor citado al cliente (respuesta o segmento de reunión) → caso de uso con el esquema y el verificador del analista; deterministas, se rehacen tras cada respuesta)
 - ◆ spawnear subagente (Sonnet) · **presentar las opciones en la misma Task (INPUT_REQUIRED) y registrar la elección con la cita textual de quien decide** (desde Elección de la estrategia: 2 o 3 opciones del Estratega probadas en los escenarios del inquilino, con sus dos pérdidas y su peor escenario, en la misma Task A2A; quien decide escoge con su cita textual y el agente no elige)

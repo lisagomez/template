@@ -162,7 +162,7 @@
     },
     {
       "id": "plataforma",
-      "label": "tools/plataforma (T25, #350): un contrato por herramienta → skills de la Agent Card A2A, tools/list del MCP y --help del CLI; inquilino y RBAC del token; lo que aplica algo pasa por sala-a2a. Hoy lo usan Oráculo y Estudio",
+      "label": "tools/plataforma (t25, #350): un contrato por herramienta → skills de la Agent Card A2A, tools/list del MCP y --help del CLI; inquilino y RBAC del token; lo que aplica algo pasa por sala-a2a. Hoy lo usan Oráculo y Estudio",
       "estado": "morado"
     },
     {

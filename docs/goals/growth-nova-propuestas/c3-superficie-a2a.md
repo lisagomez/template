@@ -23,5 +23,5 @@
 ## Lo que falta para salir de loopback (decide el laboratorio)
 
 - Un IdP real en lugar del secreto HMAC del proceso (hoy, llaves efímeras que nunca se imprimen).
-- Persistir las tareas: el TaskStore del SDK y el `AlmacenMemoria` del trío viven en memoria (mismo riesgo 4 que la plataforma T25).
+- Persistir las tareas: el TaskStore del SDK y el `AlmacenMemoria` del trío viven en memoria (mismo riesgo 4 que la plataforma t25).
 - El alta en el registro de la plataforma (`CONTRATOS`, `PERMISOS`, `runtime/tenant.ts`), que hoy no enruta tareas multi-turno.

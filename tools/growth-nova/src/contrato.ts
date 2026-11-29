@@ -1,5 +1,5 @@
 /**
- * El CONTRATO de Growth NOVA, con el tipo `Contrato` de `tools/plataforma` (T25): de este único esquema salen las
+ * El CONTRATO de Growth NOVA, con el tipo `Contrato` de `tools/plataforma` (t25): de este único esquema salen las
  * skills de la Agent Card (`aSkills`), el `tools/list` del MCP (`aToolsList`) y el `--help` del CLI (`aAyuda`). No se
  * escriben a mano. La aprobación HIL es solo CLI (`superficies: []`): se opera desde Claude Code Remote Control, nunca
  * desde un agente ajeno ni desde un canal de chat. Las lecturas (casos, estrategia, decisión) son solo A2A: el CLI no
