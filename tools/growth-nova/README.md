@@ -1,0 +1,60 @@
+# Growth NOVA
+
+Que una agencia, un despacho o un consultor le diga a una empresa de 1 a 10 personas dónde está su crecimiento y lo opere casi solo, con su marca, sin inventar una cifra.
+
+## Qué hace
+
+- **Entrevista solo lo que falta**, por A2A: una tarea que pregunta, queda en `INPUT_REQUIRED` y recibe la respuesta en la misma tarea. Cada pregunta sale de un hueco del expediente y «no sé» queda ausente, nunca cero.
+- **Un expediente por inquilino**: identidad, giro, fuentes inventariadas (CFDI, reuniones, costos, políticas) y respuestas, cada dato con su fuente y su huella. Ninguna pieza vuelve a pedir lo que ya tiene.
+- **Casos de uso que se rehacen con cada respuesta**: dolor citado (D-nn) → caso de uso (CU-nn) con el esquema del analista de producto, verificados por su propio verificador.
+- **Decide adquisición con un kernel bayesiano determinista**: Beta-Binomial y Gamma-Poisson por canal, Thompson para repartir el presupuesto y pérdida esperada para cerrar un experimento; calibrado contra una verdad plantada.
+- **Finanzas al centavo**: contribución, CAC, LTV, payback, runway y costo de agentes como derivaciones que un verificador re-ejecuta.
+- **Diagnóstico NOVA** (Nicho, Oferta, Vehículo, Adquisición) y una **estrategia** cuyo texto solo lleva números de los hechos verificados; lo causal vive en hipótesis con su experimento.
+- **Términos de la red probados en los escenarios del pre-mortem**: el Estratega 360 presenta dos o tres opciones con su peor escenario y **quien decide escoge** con su cita.
+- **Opera en dry-run**: un runbook con actor por paso; lo irreversible (publicar, enviar, cobrar) espera en una cola de aprobación con huella, y el ratio de automatización se calcula sobre la bitácora.
+
+### Qué no hace
+
+- No escoge por el cliente: presenta opciones y registra la que escoge quien decide, con su cita textual.
+- No envía, cobra ni publica: aprobar no es ejecutar; todo queda en dry-run hasta la firma del laboratorio.
+- No contesta la entrevista por nadie: en Turno 25 la entrevista queda abierta para el laboratorio.
+- No conecta canales de chat externos (Telegram, Slack, WhatsApp): exigen C3 + C4.
+- No llama a ningún modelo de lenguaje: las preguntas son de plantilla y el narrador con modelo es un puerto apagado (cablearlo es CDC).
+- No reimplementa las piezas: las importa (trío, plataforma, Estratega 360, crecimiento-demostrado, asesor de ventas, sala-a2a, pymes-marketing, landing-nicho, el verificador del analista).
+
+## Casos de uso
+
+- **La agencia que revende**, cuando da de alta a un cliente nuevo: sube su paquete de fuentes y abre la entrevista con su marca; recibe los casos de uso del cliente mientras contesta.
+- **El dueño de la empresa**, cuando contesta el pre-mortem («imagine que dentro de un año esto salió mal»): ve sus choques estructurados, pone sus pesos y escoge entre las opciones con su peor escenario a la vista.
+- **El laboratorio**, desde Claude Code Remote Control: lista la cola de aprobaciones y aprueba o rechaza por huella; una huella distinta se rechaza.
+- **Turno 25 (la casa)**: su inventario sale del repo (marca, índice de productos, manifiestos, promesas); sus ingresos quedan ausentes y su entrevista, abierta.
+
+## Requerimientos de infraestructura
+
+- **Runtime**: Node `>=22.18`.
+- **Dependencias del sistema**: ninguna fuera de Node; `zod` 4.6.1 y, para el A2A, el peer opcional `@a2a-js/sdk` 1.3.0.
+- **CPU, GPU y memoria**: medido el 2026-11-29 en esta máquina: la calibración de 1,000 réplicas tarda 450 ms; la asignación de 200 réplicas × 26 semanas, 3.2 s; la estrategia en escenarios del caso derivado, 0.9 s. Memoria: no medido. Sin GPU.
+- **Servicios externos**: ninguno. El A2A escucha solo en `127.0.0.1`.
+- **Variables de entorno**: `GROWTH_NOVA_HOME` (dónde guarda el CLI la cola HIL; opcional, por omisión `~/.growth-nova-lab`).
+- **Almacenamiento**: en memoria durante la corrida; el CLI escribe la cola HIL en `GROWTH_NOVA_HOME` (`cola-<inquilino>.json`) y se borra borrando ese archivo. Las pruebas escriben paquetes de estrategia en un temporal (`mkdtemp`).
+- **Salida del perímetro (C4)**: nada sale de la máquina. Las palabras de los clientes de un inquilino (segmentos de reunión, respuestas literales) viven en su expediente; el supervisor rechaza un paquete que las lleve. Exponer el A2A a un socio o a internet es gate humano con C3 + C4 (propuestas sin firmar en `docs/goals/growth-nova-propuestas/`).
+
+## Instalar
+
+En el monorepo: `npm run prepara:gate` construye todas las herramientas en orden. Solo esta: `npm --prefix tools/growth-nova run build`.
+
+## Uso
+
+- **Núcleo** (`@tu-scope/growth-nova`): `expedienteNuevo`, `inventariaPaquete`/`inventariaCasa`, `departamentoEntrevista` (un `Departamento` del trío), `casosDeUso`, `posterioresDe`/`decideCanales`, `unitEconomics`, `presentaOpciones`, `diagnostica`, `redactaEstrategia`, `supervisorGrowth`, `corre` (el ciclo), `colaNueva`/`encola`/`decideHil`.
+- **Contrato** (`CONTRATO_GROWTH_NOVA`): el tipo `Contrato` de `tools/plataforma`; la Agent Card, el `tools/list` y el `--help` salen de él (`aSkills`, `aToolsList`, `aAyuda`).
+- **A2A** (`./a2a`): `manejadorGrowth` sobre `creaServicioA2A` del trío; skills `growth-nova.entrevista`, `.casos_de_uso`, `.estrategia`, `.siguiente_decision`.
+- **Laboratorio** (`./laboratorio`): `corrida()` corre los dos inquilinos de punta a punta; `cobertura()` y `asignacion()` miden el kernel contra la verdad plantada.
+- **CLI** (Remote Control): `node tools/growth-nova/dist/cli.js cola --inquilino turno-25` y `node tools/growth-nova/dist/cli.js aprueba <huella> --inquilino agencia-lumbre --accion aprobar --persona <id>` (en seco salvo `--aplicar --confirmada-por <id>`).
+
+## Pruebas
+
+`npm --prefix tools/growth-nova run prueba`: el kernel contra valores cerrados, la estructura (L01, L02) y los lazos L03–L26 del grafo `docs/goals/growth-nova-grafo.json`, cada uno con una contraprueba que rompe lo vigilado y tiene que ponerlo en rojo. Corre en `npm run prueba:tools`.
+
+## Cambios
+
+- 0.1.0 (2026-11-29): primera versión, del goal `docs/goals/growth-nova.md`.

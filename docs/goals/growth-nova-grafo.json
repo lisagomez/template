@@ -1,0 +1,996 @@
+{
+  "slug": "growth-nova",
+  "titulo": "Growth NOVA de marca blanca, agent first: entrevista y base de conocimiento → expediente → casos de uso → estrategia → operación al 95 %",
+  "nodos": [
+    {
+      "id": "kb-turno25",
+      "label": "Base de conocimiento de Turno 25 (la casa): marca, índice de productos, manifiestos, docs, promesas y nichos de landing-nicho",
+      "estado": "morado"
+    },
+    {
+      "id": "asesor-ventas",
+      "label": "tools/asesor-ventas: insights citados de reuniones diarizadas (dolor, objeción, señal, presupuesto, stakeholders), sin LLM",
+      "estado": "morado"
+    },
+    {
+      "id": "crecimiento",
+      "label": "tools/crecimiento-demostrado: revenue bridge, LMDI, permutación y kernel Γ⊢φ sobre CFDI, con agente A2A",
+      "estado": "morado"
+    },
+    {
+      "id": "oraculo",
+      "label": "tools/oraculo-empresarial: respuestas de la empresa desde sus documentos, cifra calculada y regla citada",
+      "estado": "morado"
+    },
+    {
+      "id": "reglas",
+      "label": "tools/grafo-conocimiento + tools/conocimiento: veredicto determinista con regla citada, sin regla = sin veredicto",
+      "estado": "morado"
+    },
+    {
+      "id": "piezas-gtm",
+      "label": "landing-nicho (nichos, promesas con fuente, marca blanca, trío), pymes-marketing, ventas-whatsapp (vehículo y atribución)",
+      "estado": "ambar"
+    },
+    {
+      "id": "piezas-finanzas",
+      "label": "Ágora (presupuesto, compromisos, costos, contabilidad) y la contabilidad de tokens (coste null ≠ 0)",
+      "estado": "ambar"
+    },
+    {
+      "id": "piezas-operacion",
+      "label": "trío (orquestador, ejecutor, supervisor), sala-a2a (aprobación con sesión y huella), capa, trayectorias",
+      "estado": "morado"
+    },
+    {
+      "id": "mapa-piezas",
+      "label": "Mapa pieza → letra NOVA / finanzas / trazabilidad: qué aporta cada herramienta, en qué formato, qué falta",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "banco",
+      "label": "Pyme sintética de 1 a 10 personas con la verdad PLANTADA y sellada: CFDI, reuniones, conversaciones, costos y el guion observable de la dueña para la entrevista (con «no sé»), semilla fija; en su cadena, una falla plantada que solo un pre-mortem destapa (el revendedor se va en el mes 8)",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "inventario-kb",
+      "label": "Inventario de la base de conocimiento por inquilino: cada fuente con ruta, huella y qué afirma; lo ausente, declarado",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "hechos",
+      "label": "Hechos normalizados con procedencia (fuente → hecho → huella), por inquilino",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "bayes",
+      "label": "Kernel bayesiano determinista: priors con fuente, posteriors por etapa/canal/oferta, Thompson para adquisición, decisión por pérdida esperada",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "calibracion",
+      "label": "Calibración contra la verdad plantada: cobertura de intervalos, recuperación de parámetros, regret de la asignación",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "finanzas",
+      "label": "Unit economics por combinación NOVA en centavos: CAC, LTV, payback, margen, runway y costo de agentes, cada cifra derivada",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "diagnostico",
+      "label": "Diagnóstico NOVA por inquilino: Nicho, Oferta, Vehículo, Adquisición, cada letra con evidencia y huecos dichos",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "estrategia",
+      "label": "Estrategia de growth NOVA + GTM: posicionamiento, precio, motion, experimentos con hipótesis bayesianas, metas con intervalo, presupuesto",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "veredicto",
+      "label": "Veredicto del supervisor independiente: re-ejecuta y rechaza cifra no derivada, promesa sin fuente, causalidad sin experimento, dato fuera de perímetro",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "operacion",
+      "label": "Motor de operación agent-first: la estrategia hecha runbook, cada paso con actor, dry-run por defecto, eventos que actualizan posteriors",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "cola-hil",
+      "label": "Cola HIL: lo irreversible espera aprobación con sesión y huella, operable desde Claude Code Remote Control",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "bitacora",
+      "label": "Bitácora de un ciclo completo con actor por paso y el ratio de automatización calculado por script",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "marca-blanca",
+      "label": "Marca blanca por inquilino: marca y textos por token, dos inquilinos (Turno 25 y una agencia ficticia con la pyme sintética)",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "agente-a2a",
+      "label": "Agente A2A del producto: Agent Card, JSON-RPC y Tasks (entrevista, casos de uso, estrategia, siguiente decisión) generados del contrato de tools/plataforma, SDK pineado, solo local",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "producto",
+      "label": "Producto: fila del índice, manifiesto en productos/, README product first, inventario",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "propuestas",
+      "label": "Propuestas sin firmar: AISIA del producto (C4), C3 de la superficie A2A, CDC de prompts y clases de routing nuevas",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "evidencia",
+      "label": "Evidencia: capturas Playwright, salida de los gates, reporte de decisiones, lo que podría estar mal, post-mortem",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "estratega",
+      "label": "tools/estratega-360: términos entre socios, aliados y holding (rev share, comisión de origen, regalías, cap table) desde un caso validado con Zod (validaCaso); determinista, sin LLM; rangos del catálogo por giro que firma el laboratorio (la 0.1.1, firmada, fija los multiplicadores de la cap table, PR #353; lo demás, supuesto del motor, dicho)",
+      "estado": "morado"
+    },
+    {
+      "id": "descubrimiento",
+      "label": "Descubrimiento que ya existe: las 8 preguntas de new-app (dolor, costo, solución, flujo, usuario, datos, KPI, destino) y el esquema del analista-producto (D-nn dolor citado → CU-nn caso de uso: quién, momento, intenta, impide, cuesta); hoy solo sobre el repo, nunca sobre un cliente",
+      "estado": "morado"
+    },
+    {
+      "id": "plataforma",
+      "label": "tools/plataforma (T25, #350): un contrato por herramienta → skills de la Agent Card A2A, tools/list del MCP y --help del CLI; inquilino y RBAC del token; lo que aplica algo pasa por sala-a2a. Hoy lo usan Oráculo y Estudio",
+      "estado": "morado"
+    },
+    {
+      "id": "expediente",
+      "label": "Expediente por inquilino: un solo registro del cliente (identidad, giro, marca, fuentes inventariadas y respuestas de la entrevista), cada dato con fuente y huella, lo ausente declarado; todas las piezas leen de aquí, ninguna guarda su propia copia del cliente",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "entrevista",
+      "label": "Entrevista de descubrimiento por A2A: Task multi-turno en INPUT_REQUIRED (pide/responde del trío); cada pregunta sale de un hueco del expediente (new-app, letras NOVA, plan de vida del Estratega) y cada respuesta entra con huella",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "casos-uso",
+      "label": "Casos de uso vivos por inquilino: dolor citado al cliente (respuesta o segmento de reunión) → caso de uso con el esquema y el verificador del analista; deterministas, se rehacen tras cada respuesta",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "terminos",
+      "label": "Términos de la red del inquilino (Estratega 360): el caso del Estratega derivado del expediente y validado con su Zod; lo que gana la agencia que revende, los socios y los aliados, en banda o con el supuesto dicho",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "escenarios",
+      "label": "Escenarios del inquilino: los choques que salen del pre-mortem de la entrevista («imagina que dentro de un año esto salió mal: ¿qué pasó?»), cada uno con mes, tamaño y la respuesta que lo origina; los pesos y el tope de caja de quien decide; los eslabones futuros de su cadena con lo que ganarían en otra parte",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    },
+    {
+      "id": "estratega-escenarios",
+      "label": "Estratega 360 con la enmienda de escenarios (spec 017, RF-44 a RF-69): choques, pérdida de equilibrio y de caja por opción, piso y techo por eslabón, recomendación con pesos o por dominancia, búsqueda en todos los escenarios (10 s probar, 60 s buscar, determinista al cortarse). En main desde el 2026-11-24 (fase 7 de la spec 017, #354 y #356), con su suite",
+      "estado": "morado"
+    },
+    {
+      "id": "eleccion",
+      "label": "Elección de la estrategia: 2 o 3 opciones del Estratega probadas en los escenarios del inquilino, con sus dos pérdidas y su peor escenario, en la misma Task A2A; quien decide escoge con su cita textual y el agente no elige",
+      "estado": "ambar",
+      "nota": "construido y probado en growth/nova-marca-blanca (2026-11-29); sin estreno en main ni en producción"
+    }
+  ],
+  "aristas": [
+    {
+      "id": "a1",
+      "from": "asesor-ventas",
+      "to": "mapa-piezas",
+      "tipo": "agente",
+      "label": "leer contrato, entradas y salidas; clasificar qué aporta a N/O/V/A, finanzas y trazabilidad"
+    },
+    {
+      "id": "a2",
+      "from": "crecimiento",
+      "to": "mapa-piezas",
+      "tipo": "agente",
+      "label": "leer contrato, entradas y salidas; clasificar qué aporta a N/O/V/A, finanzas y trazabilidad"
+    },
+    {
+      "id": "a3",
+      "from": "oraculo",
+      "to": "mapa-piezas",
+      "tipo": "agente",
+      "label": "leer contrato, entradas y salidas; clasificar qué aporta a N/O/V/A, finanzas y trazabilidad"
+    },
+    {
+      "id": "a4",
+      "from": "reglas",
+      "to": "mapa-piezas",
+      "tipo": "agente",
+      "label": "leer contrato, entradas y salidas; clasificar qué aporta a N/O/V/A, finanzas y trazabilidad"
+    },
+    {
+      "id": "a5",
+      "from": "piezas-gtm",
+      "to": "mapa-piezas",
+      "tipo": "agente",
+      "label": "leer contrato, entradas y salidas; clasificar qué aporta a N/O/V/A, finanzas y trazabilidad"
+    },
+    {
+      "id": "a6",
+      "from": "piezas-finanzas",
+      "to": "mapa-piezas",
+      "tipo": "agente",
+      "label": "leer contrato, entradas y salidas; clasificar qué aporta a N/O/V/A, finanzas y trazabilidad"
+    },
+    {
+      "id": "a7",
+      "from": "piezas-operacion",
+      "to": "mapa-piezas",
+      "tipo": "agente",
+      "label": "leer contrato, entradas y salidas; clasificar qué aporta a N/O/V/A, finanzas y trazabilidad"
+    },
+    {
+      "id": "a8",
+      "from": "mapa-piezas",
+      "to": "banco",
+      "tipo": "script",
+      "label": "sembrar con semilla en los formatos que leen las piezas; sellar la verdad aparte"
+    },
+    {
+      "id": "a9",
+      "from": "kb-turno25",
+      "to": "inventario-kb",
+      "tipo": "agente",
+      "label": "inventariar con procedencia; ausente ≠ cero"
+    },
+    {
+      "id": "a10",
+      "from": "mapa-piezas",
+      "to": "inventario-kb",
+      "tipo": "agente",
+      "label": "qué fuente alimenta qué pieza"
+    },
+    {
+      "id": "a11",
+      "from": "banco",
+      "to": "inventario-kb",
+      "tipo": "script",
+      "label": "inventario del inquilino sintético"
+    },
+    {
+      "id": "a12",
+      "from": "expediente",
+      "to": "hechos",
+      "tipo": "script",
+      "label": "correr cada pieza sobre lo que el expediente le da (asesor sobre reuniones, oráculo sobre documentos, crecimiento sobre CFDI) y normalizar con huella"
+    },
+    {
+      "id": "a13",
+      "from": "hechos",
+      "to": "bayes",
+      "tipo": "script",
+      "label": "priors declarados + verosimilitud de eventos → posteriors"
+    },
+    {
+      "id": "a14",
+      "from": "bayes",
+      "to": "calibracion",
+      "tipo": "script",
+      "label": "réplicas con semilla contra la verdad plantada"
+    },
+    {
+      "id": "a15",
+      "from": "banco",
+      "to": "calibracion",
+      "tipo": "script",
+      "label": "leer la verdad sellada SOLO aquí"
+    },
+    {
+      "id": "a16",
+      "from": "hechos",
+      "to": "finanzas",
+      "tipo": "script",
+      "label": "derivar unit economics con el kernel de crecimiento-demostrado y Ágora"
+    },
+    {
+      "id": "a17",
+      "from": "hechos",
+      "to": "diagnostico",
+      "tipo": "mixta",
+      "label": "el agente estructura, el kernel decide"
+    },
+    {
+      "id": "a18",
+      "from": "bayes",
+      "to": "diagnostico",
+      "tipo": "script",
+      "label": "probabilidad posterior de cada hipótesis de nicho/oferta/canal"
+    },
+    {
+      "id": "a19",
+      "from": "finanzas",
+      "to": "diagnostico",
+      "tipo": "script",
+      "label": "viabilidad económica de cada combinación"
+    },
+    {
+      "id": "a20",
+      "from": "diagnostico",
+      "to": "estrategia",
+      "tipo": "mixta",
+      "label": "narrar con restricción: números ⊆ hechos verificados"
+    },
+    {
+      "id": "a21",
+      "from": "estrategia",
+      "to": "veredicto",
+      "tipo": "agente",
+      "label": "supervisor DEDICADO re-ejecuta de cero, sin creerle al ejecutor"
+    },
+    {
+      "id": "a22",
+      "from": "estrategia",
+      "to": "operacion",
+      "tipo": "agente",
+      "label": "derivar el runbook: paso, actor, entrada, salida, regla de gate"
+    },
+    {
+      "id": "a23",
+      "from": "piezas-operacion",
+      "to": "operacion",
+      "tipo": "mixta",
+      "label": "reusar trío y capa; nada se reimplementa"
+    },
+    {
+      "id": "a24",
+      "from": "operacion",
+      "to": "cola-hil",
+      "tipo": "script",
+      "label": "todo irreversible se encola con su huella"
+    },
+    {
+      "id": "a25",
+      "from": "operacion",
+      "to": "bitacora",
+      "tipo": "script",
+      "label": "correr un ciclo completo en dry-run con eventos sintéticos"
+    },
+    {
+      "id": "a26",
+      "from": "cola-hil",
+      "to": "bitacora",
+      "tipo": "mixta",
+      "label": "aprobación de prueba en el inquilino sintético; en Turno 25 queda pendiente para el laboratorio"
+    },
+    {
+      "id": "a27",
+      "from": "piezas-gtm",
+      "to": "marca-blanca",
+      "tipo": "agente",
+      "label": "marca y textos por inquilino, desde el token"
+    },
+    {
+      "id": "a28",
+      "from": "operacion",
+      "to": "agente-a2a",
+      "tipo": "agente",
+      "label": "exponer estrategia y siguiente decisión como Tasks"
+    },
+    {
+      "id": "a29",
+      "from": "marca-blanca",
+      "to": "agente-a2a",
+      "tipo": "script",
+      "label": "el inquilino sale del token, nunca de la petición"
+    },
+    {
+      "id": "a30",
+      "from": "agente-a2a",
+      "to": "producto",
+      "tipo": "agente",
+      "label": "manifiesto, fila del índice, README, inventario"
+    },
+    {
+      "id": "a31",
+      "from": "marca-blanca",
+      "to": "producto",
+      "tipo": "agente",
+      "label": "la composición de marca blanca en el manifiesto"
+    },
+    {
+      "id": "a32",
+      "from": "veredicto",
+      "to": "producto",
+      "tipo": "script",
+      "label": "sin veredicto verde no hay producto"
+    },
+    {
+      "id": "a33",
+      "from": "producto",
+      "to": "propuestas",
+      "tipo": "agente",
+      "label": "redactar AISIA, C3 y CDC como propuestas fuera del registro"
+    },
+    {
+      "id": "a34",
+      "from": "producto",
+      "to": "evidencia",
+      "tipo": "mixta",
+      "label": "Playwright sobre las pantallas de los dos inquilinos"
+    },
+    {
+      "id": "a35",
+      "from": "calibracion",
+      "to": "evidencia",
+      "tipo": "script",
+      "label": "pegar el reporte de calibración"
+    },
+    {
+      "id": "a36",
+      "from": "bitacora",
+      "to": "evidencia",
+      "tipo": "script",
+      "label": "pegar el ratio de automatización y su desglose"
+    },
+    {
+      "id": "a37",
+      "from": "propuestas",
+      "to": "evidencia",
+      "tipo": "script",
+      "label": "listar lo que espera firma"
+    },
+    {
+      "id": "a38",
+      "from": "estratega",
+      "to": "mapa-piezas",
+      "tipo": "agente",
+      "label": "leer contrato, entradas y salidas; clasificar qué aporta a N/O/V/A, finanzas y trazabilidad"
+    },
+    {
+      "id": "a39",
+      "from": "descubrimiento",
+      "to": "mapa-piezas",
+      "tipo": "agente",
+      "label": "qué pregunta de new-app y qué campo del esquema del analista cierra cada hueco de cada pieza"
+    },
+    {
+      "id": "a40",
+      "from": "plataforma",
+      "to": "mapa-piezas",
+      "tipo": "agente",
+      "label": "cómo entra una herramienta nueva al contrato único (A2A, MCP y CLI de un solo esquema)"
+    },
+    {
+      "id": "a41",
+      "from": "mapa-piezas",
+      "to": "entrevista",
+      "tipo": "agente",
+      "label": "banco de preguntas: cada pregunta ligada al campo del expediente que cierra y a la pieza que lo lee"
+    },
+    {
+      "id": "a42",
+      "from": "inventario-kb",
+      "to": "entrevista",
+      "tipo": "script",
+      "label": "los huecos: solo se pregunta lo que el inventario no trae"
+    },
+    {
+      "id": "a43",
+      "from": "banco",
+      "to": "entrevista",
+      "tipo": "script",
+      "label": "la dueña sintética contesta desde su guion observable; la verdad sellada no se lee"
+    },
+    {
+      "id": "a44",
+      "from": "piezas-operacion",
+      "to": "entrevista",
+      "tipo": "mixta",
+      "label": "reusar pide/responde del trío (INPUT_REQUIRED con la pregunta, la respuesta en la misma tarea); nada se reimplementa"
+    },
+    {
+      "id": "a45",
+      "from": "marca-blanca",
+      "to": "entrevista",
+      "tipo": "script",
+      "label": "el inquilino sale del token: la entrevista habla con la marca de quien revende"
+    },
+    {
+      "id": "a46",
+      "from": "entrevista",
+      "to": "expediente",
+      "tipo": "script",
+      "label": "cada respuesta entra con su pregunta y su huella; «no sé» queda ausente, nunca cero"
+    },
+    {
+      "id": "a47",
+      "from": "inventario-kb",
+      "to": "expediente",
+      "tipo": "script",
+      "label": "cada fuente inventariada entra con ruta y huella"
+    },
+    {
+      "id": "a48",
+      "from": "mapa-piezas",
+      "to": "expediente",
+      "tipo": "mixta",
+      "label": "un solo esquema del cliente con identidad única; cada campo dice qué pieza lo lee"
+    },
+    {
+      "id": "a49",
+      "from": "hechos",
+      "to": "casos-uso",
+      "tipo": "script",
+      "label": "dolor citado → caso de uso: quién, momento, intenta, impide, cuesta"
+    },
+    {
+      "id": "a50",
+      "from": "descubrimiento",
+      "to": "casos-uso",
+      "tipo": "script",
+      "label": "importar el esquema y el verificador del analista; no se copian"
+    },
+    {
+      "id": "a51",
+      "from": "casos-uso",
+      "to": "diagnostico",
+      "tipo": "script",
+      "label": "N y O se apoyan en casos de uso citados: quién sufre qué y qué le impide resolverlo"
+    },
+    {
+      "id": "a52",
+      "from": "casos-uso",
+      "to": "calibracion",
+      "tipo": "script",
+      "label": "¿salen los dolores plantados como casos de uso?"
+    },
+    {
+      "id": "a53",
+      "from": "expediente",
+      "to": "terminos",
+      "tipo": "script",
+      "label": "derivar el caso del Estratega y validarlo con su Zod; lo que falta va como supuesto dicho, nunca inventado"
+    },
+    {
+      "id": "a54",
+      "from": "estratega",
+      "to": "terminos",
+      "tipo": "script",
+      "label": "determinar los términos con el catálogo de rangos (firmado o supuesto del motor, dicho)"
+    },
+    {
+      "id": "a55",
+      "from": "terminos",
+      "to": "finanzas",
+      "tipo": "script",
+      "label": "rev share y comisiones de la red entran al unit economics en centavos"
+    },
+    {
+      "id": "a56",
+      "from": "terminos",
+      "to": "diagnostico",
+      "tipo": "script",
+      "label": "el Vehículo de socio de marca blanca con sus términos en banda"
+    },
+    {
+      "id": "a57",
+      "from": "plataforma",
+      "to": "agente-a2a",
+      "tipo": "script",
+      "label": "las skills salen del contrato único, no se escriben a mano"
+    },
+    {
+      "id": "a58",
+      "from": "entrevista",
+      "to": "agente-a2a",
+      "tipo": "agente",
+      "label": "exponer la entrevista como Task multi-turno"
+    },
+    {
+      "id": "a59",
+      "from": "casos-uso",
+      "to": "agente-a2a",
+      "tipo": "script",
+      "label": "los casos de uso del inquilino como artefacto de la tarea"
+    },
+    {
+      "id": "a60",
+      "from": "entrevista",
+      "to": "escenarios",
+      "tipo": "mixta",
+      "label": "pre-mortem: el agente estructura cada respuesta en un choque con mes y tamaño y quien decide lo confirma; pesos, tope de caja y eslabones futuros con su fuente; «no sé» queda ausente, nunca un peso igual inventado"
+    },
+    {
+      "id": "a61",
+      "from": "escenarios",
+      "to": "expediente",
+      "tipo": "script",
+      "label": "choques, pesos, tope y eslabones futuros entran con su pregunta y su huella"
+    },
+    {
+      "id": "a62",
+      "from": "estratega",
+      "to": "estratega-escenarios",
+      "tipo": "script",
+      "label": "ya en main (#356): correr su suite (escenarios, elección, cadena) y la tabla del 2026-11-23; se importa, no se toca ni se reimplementa"
+    },
+    {
+      "id": "a63",
+      "from": "terminos",
+      "to": "eleccion",
+      "tipo": "script",
+      "label": "el caso del Estratega derivado del expediente, con sus choques y sus eslabones futuros"
+    },
+    {
+      "id": "a64",
+      "from": "estratega-escenarios",
+      "to": "eleccion",
+      "tipo": "script",
+      "label": "probar las opciones en todos los escenarios y buscar la de menor pérdida esperada; con pesos ordena, sin pesos solo recomienda la que domina"
+    },
+    {
+      "id": "a65",
+      "from": "expediente",
+      "to": "eleccion",
+      "tipo": "script",
+      "label": "pesos y tope de caja de quien decide; sin pesos no se ordena, sin tope se dice"
+    },
+    {
+      "id": "a66",
+      "from": "eleccion",
+      "to": "agente-a2a",
+      "tipo": "agente",
+      "label": "presentar las opciones en la misma Task (INPUT_REQUIRED) y registrar la elección con la cita textual de quien decide"
+    },
+    {
+      "id": "a67",
+      "from": "eleccion",
+      "to": "estrategia",
+      "tipo": "script",
+      "label": "la estrategia NOVA usa la opción escogida; sin elección, los términos de la red quedan propuestos, no recomendados"
+    },
+    {
+      "id": "a68",
+      "from": "eleccion",
+      "to": "calibracion",
+      "tipo": "script",
+      "label": "¿se ve la falla plantada antes de recomendar?"
+    }
+  ],
+  "lazos": [
+    {
+      "id": "L1",
+      "sobre": "nodo:mapa-piezas",
+      "label": "nada se reimplementa",
+      "referencia": "cada pieza con fila: aporte, formato, hueco; lo que ya existe se importa, no se copia (pide/responde del trío, esquema del analista, contrato de la plataforma, validaCaso del Estratega, la evaluación por escenarios del Estratega)",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/estructura.ts",
+      "contraprueba": "una copia de validaCaso sembrada en el núcleo lo pone rojo",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L2",
+      "sobre": "nodo:banco",
+      "label": "la verdad plantada no se filtra",
+      "referencia": "una prueba falla si el código bajo prueba importa o lee el archivo de verdad; misma semilla → mismos datos",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/estructura.ts",
+      "contraprueba": "un import de la verdad sembrado en el núcleo lo pone rojo (cazó una fuga real: piezas.ts importaba el sinteticos de crecimiento)",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L3",
+      "sobre": "nodo:inventario-kb",
+      "label": "procedencia o nada",
+      "referencia": "100 % de fuentes con ruta y huella; lo que falta (p. ej. ingresos de Turno 25) dicho como ausente, nunca como cero",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-a.ts",
+      "contraprueba": "una fuente sin huella y los ingresos de Turno 25 en cero",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L4",
+      "sobre": "nodo:hechos",
+      "label": "sin cita no hay hecho",
+      "referencia": "cada hecho con fuente + huella; un hecho sin procedencia hace fallar la suite",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-a.ts",
+      "contraprueba": "un hecho con huella inválida",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L5",
+      "sobre": "nodo:bayes",
+      "label": "determinista y honesto",
+      "referencia": "misma semilla → mismo posterior; cada prior con fuente o declarado débil; con datos insuficientes responde «no medido»",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-a.ts",
+      "contraprueba": "el mínimo de observaciones en cero: deja de decir «no medido»",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L6",
+      "sobre": "nodo:calibracion",
+      "label": "recupera lo plantado",
+      "referencia": "intervalos creíbles del 90 % cubren el valor plantado entre 85 y 95 % de ≥200 réplicas; la asignación converge al canal plantado como mejor; regret decreciente; los dolores que la dueña dice en su guion salen como casos de uso citados (≥ 90 %) y ninguno inventado",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-a.ts",
+      "contraprueba": "intervalos del 50 % (cobertura ~50 %) y sin dolores",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L7",
+      "sobre": "nodo:finanzas",
+      "label": "cada cifra derivada",
+      "referencia": "centavos enteros; cierra al centavo; el kernel verifica cada derivación; costo de agentes desde la contabilidad con null ≠ 0",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-a.ts",
+      "contraprueba": "un centavo de más en una derivación",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L8",
+      "sobre": "nodo:diagnostico",
+      "label": "cada letra con evidencia",
+      "referencia": "N, O, V y A con al menos un hecho citado cada una, o el hueco dicho con la siguiente pregunta para cerrarlo",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-a.ts",
+      "contraprueba": "letras sin evidencia ni hueco dicho",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L9",
+      "sobre": "arista:a20",
+      "label": "el modelo estructura, el kernel decide",
+      "referencia": "con el modelo apagado salen las mismas cifras y decisiones (solo cambia la redacción) o «no medido»",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-a.ts",
+      "contraprueba": "un narrador que mete una cifra pasa sin filtro",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L10",
+      "sobre": "nodo:estrategia",
+      "label": "números ⊆ hechos; nada causal sin experimento",
+      "referencia": "todo número del texto está en los hechos verificados; toda afirmación causal es hipótesis con su experimento",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-a.ts",
+      "contraprueba": "una causa sin hipótesis en el texto",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L11",
+      "sobre": "nodo:veredicto",
+      "label": "el supervisor rechaza lo sembrado mal",
+      "referencia": "≥10 casos-trampa (cifra inventada, promesa sin fuente, causalidad, dato de tercero, marca de otro inquilino) rechazados todos; contraprueba que rompe y vuelve a verde",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-a.ts",
+      "contraprueba": "el supervisor con el chequeo de cifras apagado deja pasar la cifra inventada",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L12",
+      "sobre": "nodo:cola-hil",
+      "label": "nada irreversible sin firma",
+      "referencia": "enviar, cobrar o publicar quedan en dry-run hasta aprobación con sesión y huella; una huella distinta se rechaza",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-a.ts",
+      "contraprueba": "un paso fuera de dry-run",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L13",
+      "sobre": "nodo:bitacora",
+      "label": "95 % automático, medido",
+      "referencia": "ratio = pasos automáticos / pasos totales ≥ 0.95, calculado por script sobre el ciclo de operación, que empieza con el expediente cerrado; cada paso humano lo exige una regla (irreversible), no una falla. Contestar la entrevista es entrada del cliente, no operación: se mide aparte con preguntas ≤ huecos (L19). Escoger entre las opciones de la estrategia también es del cliente: no cuenta como paso de operación",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-a.ts",
+      "contraprueba": "cuatro pasos humanos sin regla",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L14",
+      "sobre": "nodo:marca-blanca",
+      "label": "aislamiento de inquilinos",
+      "referencia": "prueba cruzada: un inquilino nunca ve marca, hechos ni estrategia del otro",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
+      "contraprueba": "un registro que devuelve la marca de la casa a un inquilino sin registrar",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L15",
+      "sobre": "nodo:agente-a2a",
+      "label": "contrato A2A",
+      "referencia": "Agent Card válida generada del contrato de tools/plataforma (su prueba de contrato en verde), SDK pineado, cada respuesta como estado de tarea, la entrevista multi-turno en la misma tarea; solo en local",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
+      "contraprueba": "una skill escrita a mano en la Agent Card",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L16",
+      "sobre": "nodo:producto",
+      "label": "productizable de verdad",
+      "referencia": "verifica:productos, verifica:inventario y validate en verde",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
+      "contraprueba": "el índice sin la fila de Growth NOVA",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L17",
+      "sobre": "nodo:propuestas",
+      "label": "el agente no firma",
+      "referencia": "AISIA, C3 y CDC como propuestas fuera del registro; ninguna entrada «pendiente» en la bitácora CDC",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
+      "contraprueba": "una entrada «pendiente» de growth-nova en la bitácora CDC",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L18",
+      "sobre": "nodo:expediente",
+      "label": "un cliente, una captura",
+      "referencia": "cada dato del cliente se captura una vez: ninguna pieza pide un campo que el expediente ya tiene (barrido de las entradas de cada pieza contra el expediente); cada dato con fuente y huella; lo ausente, dicho",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
+      "contraprueba": "una pregunta por algo que el inventario ya tenía",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L19",
+      "sobre": "nodo:entrevista",
+      "label": "la pregunta sale del hueco",
+      "referencia": "cada pregunta apunta a un campo ausente del expediente; cero preguntas sobre lo ya contestado o inventariado; preguntas ≤ huecos; la tarea sigue en INPUT_REQUIRED con la siguiente pregunta, sin contestar de cero cada mensaje",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
+      "contraprueba": "una pregunta repetida",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L20",
+      "sobre": "nodo:entrevista",
+      "label": "la palabra del cliente no sale",
+      "referencia": "las respuestas literales no salen de la máquina; si un modelo redacta la pregunta, solo ve el campo ausente y hechos seudonimizados; con el modelo apagado la entrevista sigue con preguntas de plantilla",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
+      "contraprueba": "el literal de una respuesta en lo que ve el redactor",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L21",
+      "sobre": "nodo:casos-uso",
+      "label": "caso de uso con cita del cliente",
+      "referencia": "cada caso cita ≥1 respuesta o segmento del inquilino con huella (verificador del analista); mismo expediente → mismos casos; una respuesta con dolor nuevo cambia los casos (antes/después) y una sin dolor no los mueve",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
+      "contraprueba": "las citas cambiadas en la fuente (el verificador del analista da E-CITA)",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L22",
+      "sobre": "nodo:terminos",
+      "label": "el caso del Estratega sale del expediente",
+      "referencia": "el caso derivado pasa validaCaso; cada valor viene del expediente o va como supuesto dicho; lo que el catálogo firmado no fija dice «supuesto del motor»",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
+      "contraprueba": "la caja del caso distinta de la del expediente",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L23",
+      "sobre": "nodo:escenarios",
+      "label": "el choque sale de la boca del cliente",
+      "referencia": "cada choque cita la respuesta del pre-mortem que lo origina, con huella; ninguno inventado; un peso o un tope que no se dio queda ausente, nunca igual por defecto; cada eslabón futuro con lo que ganaría en otra parte y su fuente, o desconocido",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
+      "contraprueba": "un choque que nadie dijo",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L24",
+      "sobre": "nodo:estratega-escenarios",
+      "label": "la enmienda del Estratega, medida",
+      "referencia": "la tabla del 2026-11-23 (partes en banda en base, conservador y agresivo: Ceiba 10/9/9, taller 5/3/3, red dental 3/6/2) reproducida antes de tocar la búsqueda; RF-44 a RF-69 con su prueba en la suite del Estratega; RNF-8 y RNF-9 medidos con Ceiba; RNF-10 con un corte forzado, dos veces. Medido el 2026-11-24 y en main con el #356: tabla reproducida, RNF-8 0.04 s, RNF-9 26.4 s, RNF-10 con corte a 60 corridas",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
+      "contraprueba": "un cambio sembrado en tools/estratega-360",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L25",
+      "sobre": "nodo:eleccion",
+      "label": "la falla plantada se ve antes de recomendar",
+      "referencia": "en la pyme sintética el revendedor se va en el mes 8: la opción recomendada no es la que solo mira el base, y la estrategia dice por qué; contraprueba: sin ese choque, la recomendación vuelve a la del base",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
+      "contraprueba": "la recomendación con el choque igual a la del base",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    },
+    {
+      "id": "L26",
+      "sobre": "nodo:eleccion",
+      "label": "el agente no elige y nadie fuera de la mesa paga",
+      "referencia": "la Task queda en INPUT_REQUIRED con 2 o 3 opciones hasta la cita textual de quien decide; sin pesos solo se recomienda la que domina; una opción que deja a un eslabón fuera de la mesa debajo de su piso nunca sale recomendada (contraprueba sembrada); un piso desconocido no se recomienda",
+      "estado": "verde",
+      "prueba": "tools/growth-nova/pruebas/lazos-b.ts",
+      "contraprueba": "una opción bajo el piso marcada como recomendable",
+      "medido": "2026-11-29, rama growth/nova-marca-blanca: verde con su contraprueba en rojo"
+    }
+  ],
+  "postMortem": {
+    "fecha": "2026-11-29",
+    "hallazgos": [
+      {
+        "sobre": "lazo:L2",
+        "hallazgo": "el núcleo importaba el entry point sinteticos de crecimiento-demostrado (para sus supuestos SA), que trae su verdad plantada",
+        "se_vuelve": "gate: la prueba de estructura lo caza; la base de la especificación la pasa quien llama"
+      },
+      {
+        "sobre": "nodo:terminos",
+        "hallazgo": "el motor del Estratega lee la tarifa como un mes de tiempo completo (×horas/180); pasar lo que ganaría en otra parte por sus horas inflaba el equilibrio de la agencia a 6.8",
+        "se_vuelve": "regla en la derivación (comentada en caso.ts): tarifa = alternativa × 180 / horas"
+      },
+      {
+        "sobre": "nodo:entrevista",
+        "hallazgo": "la VistaSolicitud del trío no expone datos: un cliente A2A no veía qué hueco le preguntaban y contestaba en bucle",
+        "se_vuelve": "la parte pública viaja en vistaPrevia; tope de tres reintentos seguidos"
+      },
+      {
+        "sobre": "nodo:casos-uso",
+        "hallazgo": "el «quién» de un caso salía del nombre de la persona de la reunión y viajaba a la estrategia",
+        "se_vuelve": "el caso nombra el segmento; el supervisor rechaza literales de terceros (dato_fuera_de_perimetro)"
+      },
+      {
+        "sobre": "nodo:estrategia",
+        "hallazgo": "el narrador bloqueaba «Turno 25» (lee el 25 como cifra) y las citas de clientes con números escritos",
+        "se_vuelve": "los nombres propios se quitan antes de leer números; la estrategia cita casos por id, nunca reescribe una cita"
+      },
+      {
+        "sobre": "nodo:escenarios",
+        "hallazgo": "la falla plantada solo pesa en la elección si el eslabón que se va mueve la caja (con 24 restaurantes no cambiaba nada; con 90 cambia la recomendación)",
+        "se_vuelve": "la pyme sintética se sembró con 90 restaurantes; la contraprueba sin el choque vuelve a «hoy»"
+      },
+      {
+        "sobre": "nodo:diagnostico",
+        "hallazgo": "el Oráculo destapó que la política COD-02 de la pyme («prohibido prometer tostado de menos de 7 días si la ruta no sale esa semana») choca con su promesa; el diagnóstico no cruza promesas contra reglas",
+        "se_vuelve": "pendiente: un chequeo del supervisor o una letra O que cruce promesas con las reglas del Oráculo"
+      }
+    ],
+    "intocable": [
+      "la elección es de quien decide, con su cita (registraEleccion del Estratega)",
+      "números ⊆ hechos con verificaNarracion de crecimiento",
+      "la cola HIL sobre la sala: aprobación humana por huella exacta",
+      "la calibración contra la verdad plantada que solo lee el laboratorio"
+    ]
+  }
+}

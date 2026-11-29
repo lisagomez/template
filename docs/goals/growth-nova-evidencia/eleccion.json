@@ -1,0 +1,225 @@
+{
+  "registro": {
+    "tipo": "eleccion",
+    "opcion": "robusta",
+    "eslabon": null,
+    "cita": "Escojo «robusta»: prefiero la que aguanta si se va la distribuidora.",
+    "autor": "quien decide en Tostadora Bruma (sintética)",
+    "fecha": "2026-11-29",
+    "huella": "049ccc9cabd53d5a"
+  },
+  "opciones": [
+    {
+      "id": "aguanta",
+      "nombre": "La que mejor aguanta el peor escenario",
+      "recomendable": false,
+      "porQueNo": [
+        "Distribuidora Altiplano (sintética) queda debajo de su piso en base: recibe 158,044 contra 167,640 en otra parte (valor presente)",
+        "Distribuidora Altiplano (sintética) queda debajo de su piso en paga-tarde-caf: recibe 158,044 contra 167,640 en otra parte (valor presente)"
+      ],
+      "marcas": [
+        {
+          "eslabon": "A1",
+          "escenario": "base",
+          "motivo": "bajo-piso"
+        },
+        {
+          "eslabon": "A1",
+          "escenario": "paga-tarde-caf",
+          "motivo": "bajo-piso"
+        }
+      ],
+      "esperadaEquilibrio": 0.425905546882528,
+      "peor": {
+        "escenario": "se-va-a1",
+        "perdidaEquilibrio": 0.4300459564376604,
+        "perdidaCaja": 0
+      },
+      "porEscenario": [
+        {
+          "escenario": "base",
+          "perdidaEquilibrio": 0.4264821113662475,
+          "perdidaCaja": 0,
+          "enBanda": 3,
+          "partes": 5
+        },
+        {
+          "escenario": "se-va-a1",
+          "perdidaEquilibrio": 0.4300459564376604,
+          "perdidaCaja": 0,
+          "enBanda": 3,
+          "partes": 5
+        },
+        {
+          "escenario": "paga-tarde-caf",
+          "perdidaEquilibrio": 0.41825352134053073,
+          "perdidaCaja": 0,
+          "enBanda": 3,
+          "partes": 5
+        }
+      ],
+      "ajustes": {
+        "segmentos": {
+          "RES": {
+            "revShare": 0.0333
+          }
+        },
+        "multiplicadores": {
+          "efectivo": 1
+        },
+        "partes": {
+          "AT1": {
+            "fee": 8000
+          },
+          "E1": {
+            "phantom": 0.005
+          }
+        }
+      }
+    },
+    {
+      "id": "robusta",
+      "nombre": "La de menor pérdida esperada",
+      "recomendable": true,
+      "porQueNo": [],
+      "marcas": [],
+      "esperadaEquilibrio": 1.1367439685702205,
+      "peor": {
+        "escenario": "base",
+        "perdidaEquilibrio": 1.1608882066380444,
+        "perdidaCaja": 110483.4700000002
+      },
+      "porEscenario": [
+        {
+          "escenario": "base",
+          "perdidaEquilibrio": 1.1608882066380444,
+          "perdidaCaja": 110483.4700000002,
+          "enBanda": 2,
+          "partes": 5
+        },
+        {
+          "escenario": "se-va-a1",
+          "perdidaEquilibrio": 1.086148037738346,
+          "perdidaCaja": 16838.14000000013,
+          "enBanda": 2,
+          "partes": 5
+        },
+        {
+          "escenario": "paga-tarde-caf",
+          "perdidaEquilibrio": 1.1522772696484722,
+          "perdidaCaja": 125460.36999999965,
+          "enBanda": 2,
+          "partes": 5
+        }
+      ],
+      "ajustes": {
+        "segmentos": {
+          "RES": {
+            "revShare": 0.0667
+          }
+        },
+        "multiplicadores": {
+          "efectivo": 1
+        },
+        "partes": {
+          "AT1": {
+            "fee": 8000
+          },
+          "E1": {
+            "phantom": 0.005
+          }
+        }
+      }
+    },
+    {
+      "id": "hoy",
+      "nombre": "La de hoy (solo mira el base)",
+      "recomendable": false,
+      "porQueNo": [
+        "en base pierde más caja que el tope",
+        "en paga-tarde-caf pierde más caja que el tope"
+      ],
+      "marcas": [],
+      "esperadaEquilibrio": 2.0642701429593506,
+      "peor": {
+        "escenario": "base",
+        "perdidaEquilibrio": 2.0992556704631644,
+        "perdidaCaja": 220943.06000000006
+      },
+      "porEscenario": [
+        {
+          "escenario": "base",
+          "perdidaEquilibrio": 2.0992556704631644,
+          "perdidaCaja": 220943.06000000006,
+          "enBanda": 2,
+          "partes": 5
+        },
+        {
+          "escenario": "se-va-a1",
+          "perdidaEquilibrio": 1.988672661687716,
+          "perdidaCaja": 33893.970000000205,
+          "enBanda": 1,
+          "partes": 5
+        },
+        {
+          "escenario": "paga-tarde-caf",
+          "perdidaEquilibrio": 2.090202546107267,
+          "perdidaCaja": 251846.5499999998,
+          "enBanda": 2,
+          "partes": 5
+        }
+      ],
+      "ajustes": {
+        "segmentos": {
+          "RES": {
+            "revShare": 0.1
+          }
+        },
+        "multiplicadores": {
+          "efectivo": 1
+        },
+        "partes": {
+          "AT1": {
+            "fee": 8000
+          },
+          "E1": {
+            "phantom": 0.0067
+          }
+        }
+      }
+    }
+  ],
+  "escenarios": [
+    {
+      "id": "base",
+      "tipos": [],
+      "citas": []
+    },
+    {
+      "id": "se-va-a1",
+      "tipos": [
+        "sale-aliado"
+      ],
+      "citas": [
+        "En el mes 8 la Distribuidora Altiplano se fue con otro tostador y perdimos la ruta de restaurantes."
+      ]
+    },
+    {
+      "id": "paga-tarde-caf",
+      "tipos": [
+        "paga-tarde"
+      ],
+      "citas": [
+        "Desde el mes 10 las cafeterías nos pagaban a 60 días."
+      ]
+    }
+  ],
+  "recomendada": "robusta",
+  "porque": "La de menor pérdida esperada: la menor pérdida esperada de equilibrio (1.137) con tus pesos (base 50 %, se-va-a1 30 %, paga-tarde-caf 20 %); es consecuencia de esos pesos, no un pronóstico. Su peor escenario es base.",
+  "falla": {
+    "conChoque": "robusta",
+    "sinChoque": "hoy",
+    "hoyEsRecomendable": false,
+    "porque": "«hoy» con el choque: en base pierde más caja que el tope; en paga-tarde-caf pierde más caja que el tope"
+  }
+}

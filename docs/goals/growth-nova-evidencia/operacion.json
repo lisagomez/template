@@ -1,0 +1,1437 @@
+{
+  "bitacora": [
+    {
+      "n": 1,
+      "paso": "carga el expediente cerrado",
+      "pieza": "growth-nova",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:b8c00cc350edcb5d35c76b2d3316f3b2ebb97a8e090ee3412cff8695fc452d69",
+      "nota": ""
+    },
+    {
+      "n": 2,
+      "paso": "vuelve a sacar los hechos de las fuentes",
+      "pieza": "crecimiento-demostrado + asesor-ventas",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:c766e0f0b67ee37438d26872bebd98d9dd3c429d36bd093d6d59c9e44a1f6e0b",
+      "nota": ""
+    },
+    {
+      "n": 3,
+      "paso": "rehace los casos de uso",
+      "pieza": "casos-uso",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:13895dc3b5984191a93313909b7d9d74c29873ba8f9a8e7c30a7f1c1b3a092d2",
+      "nota": ""
+    },
+    {
+      "n": 4,
+      "paso": "verifica cada derivación del unit economics",
+      "pieza": "finanzas",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:6f7f23618a51fa2626615976765bb56821f83d6e7266e4cb5fd45bdb39839304",
+      "nota": "0 fallos"
+    },
+    {
+      "n": 5,
+      "paso": "lee la elección registrada de los términos de la red",
+      "pieza": "estratega-360",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:9015beb04a71be690cc8ee595ee83bf060ff040c85fa03b4fe73e32b7151dbc0",
+      "nota": ""
+    },
+    {
+      "n": 6,
+      "paso": "semana 1: reparto de adquisición por Thompson",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:2a9959c36f73f87d9b975f383ca76ee6ea84132749ee2edc0299bb60e7f86c02",
+      "nota": "explorar"
+    },
+    {
+      "n": 7,
+      "paso": "semana 1: lista de cafeterías a visitar con muestra (borrador)",
+      "pieza": "growth-nova",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:60d11fd845c1c8347c60ed4a79fb86dffd8b4b46b9c0ca8d2459d4a17bc984aa",
+      "nota": ""
+    },
+    {
+      "n": 8,
+      "paso": "semana 1: mensajes de seguimiento a interesados (borrador)",
+      "pieza": "growth-nova",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:eecf58772cb7bf773ec4bb672ddefbf0030c98d0b10e2cc437c09818dd304ace",
+      "nota": ""
+    },
+    {
+      "n": 9,
+      "paso": "semana 1: ingesta de eventos (leads y clientes por canal)",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:ae5826b78659dfa666eaeee23c87fbce2690eef6f5b1e20530590bb7b2e83b20",
+      "nota": "4 canales con eventos"
+    },
+    {
+      "n": 10,
+      "paso": "semana 1: actualiza posteriores",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:5a206f8ac1474175e610c04a88171263c3feee59a4898087afdb4af1daea6c57",
+      "nota": ""
+    },
+    {
+      "n": 11,
+      "paso": "semana 1: mide H1 con la pérdida esperada",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:f04671ddc8f2497baee54c0bc50470e6589ca352a2345ed5dd71a6ba78c2a5ac",
+      "nota": "la menor pérdida esperada (muestras: 0.0299) no baja del umbral 0.014367: se sigue probando con el reparto de Thompson"
+    },
+    {
+      "n": 12,
+      "paso": "semana 1: el supervisor re-ejecuta las cifras de la semana",
+      "pieza": "supervisor",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:76f1c0ff7cc48aae97f8717803c0fbfa9f664c948027da7663122262ff3075bf",
+      "nota": ""
+    },
+    {
+      "n": 13,
+      "paso": "semana 2: reparto de adquisición por Thompson",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:b1810b166ae7e3613ee04b7540aa23c0712afdeea22c91141b0b4988f4f54e82",
+      "nota": "explorar"
+    },
+    {
+      "n": 14,
+      "paso": "semana 2: lista de cafeterías a visitar con muestra (borrador)",
+      "pieza": "growth-nova",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:2cd0db6f117c819d0232fd1854c3e2c9100a90db7f517558534be141aaffeccc",
+      "nota": ""
+    },
+    {
+      "n": 15,
+      "paso": "semana 2: mensajes de seguimiento a interesados (borrador)",
+      "pieza": "growth-nova",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:c52c67fc4851be68f558d7ee528bad9b24b9a1363ebb78a2744bfff809f8a78a",
+      "nota": ""
+    },
+    {
+      "n": 16,
+      "paso": "semana 2: ingesta de eventos (leads y clientes por canal)",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:61c00ba6fd8a4c377c8f9a02948a657099b5c585166e31a418c62c62faef2b42",
+      "nota": "4 canales con eventos"
+    },
+    {
+      "n": 17,
+      "paso": "semana 2: actualiza posteriores",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:be656afe976adf1e9c0e18ffa35cbc53358f499f99daee891fdcd55cbb3b8894",
+      "nota": ""
+    },
+    {
+      "n": 18,
+      "paso": "semana 2: mide H1 con la pérdida esperada",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:b17523d1cd26b9207f18cd38be52644aae2c421705bec6b6120e70b999ae7ca7",
+      "nota": "la menor pérdida esperada (muestras: 0.0402) no baja del umbral 0.011962: se sigue probando con el reparto de Thompson"
+    },
+    {
+      "n": 19,
+      "paso": "semana 2: el supervisor re-ejecuta las cifras de la semana",
+      "pieza": "supervisor",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:be5cc361b86f6c2313c358f859ce78ac3ae9a5b179d7dd1fdf6a87a8e56c61ea",
+      "nota": ""
+    },
+    {
+      "n": 20,
+      "paso": "semana 3: reparto de adquisición por Thompson",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:e5015e2b0ec45a2fee3e87c6d6f9395236752bb51d7fdd9fc0acfd47a2c398ee",
+      "nota": "explorar"
+    },
+    {
+      "n": 21,
+      "paso": "semana 3: lista de cafeterías a visitar con muestra (borrador)",
+      "pieza": "growth-nova",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:2a3fe550087f732ac26913887b7456f867952567ca777151e14e18b6624f3bf8",
+      "nota": ""
+    },
+    {
+      "n": 22,
+      "paso": "semana 3: mensajes de seguimiento a interesados (borrador)",
+      "pieza": "growth-nova",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:d733eb3dbe81ad7ff86d70b7d87e38c895da84d405cce020e1a85df7a9c5783f",
+      "nota": ""
+    },
+    {
+      "n": 23,
+      "paso": "semana 3: ingesta de eventos (leads y clientes por canal)",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:cd4eeec26ce3fb78980ed34c7b3376be29d1cb80a0445d0124adcae50e4fc608",
+      "nota": "4 canales con eventos"
+    },
+    {
+      "n": 24,
+      "paso": "semana 3: actualiza posteriores",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:a9d5c5d3fa3f7f7009061d97b384382eade4ff727f9907cd8a55ae1492701014",
+      "nota": ""
+    },
+    {
+      "n": 25,
+      "paso": "semana 3: mide H1 con la pérdida esperada",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:7d6f0e72409693a297c4c5794ac8723becc0f7be884488bc6912bf149e72c067",
+      "nota": "la menor pérdida esperada (muestras: 0.0193) no baja del umbral 0.013159: se sigue probando con el reparto de Thompson"
+    },
+    {
+      "n": 26,
+      "paso": "semana 3: el supervisor re-ejecuta las cifras de la semana",
+      "pieza": "supervisor",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:d75299f31d3baddce3a58807b91a9bfb2e0ae4562393131372913124fa4a93e5",
+      "nota": ""
+    },
+    {
+      "n": 27,
+      "paso": "semana 4: reparto de adquisición por Thompson",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:c0045c74337355852712dee140d4e9bdb5b0d32578de3f1895104709994a7153",
+      "nota": "explorar"
+    },
+    {
+      "n": 28,
+      "paso": "semana 4: lista de cafeterías a visitar con muestra (borrador)",
+      "pieza": "growth-nova",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:7da7224128430f3b29fa87d095122a90b88272594402a0aa8953c8b34739830c",
+      "nota": ""
+    },
+    {
+      "n": 29,
+      "paso": "semana 4: mensajes de seguimiento a interesados (borrador)",
+      "pieza": "growth-nova",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:bd5ae11f2ad3dfa2910ac19407cb3b82b35686d86e5518e67cd7f052d9937d60",
+      "nota": ""
+    },
+    {
+      "n": 30,
+      "paso": "semana 4: ingesta de eventos (leads y clientes por canal)",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:dc2c96a72dfb295d0b01a87df8894119fdd670f8f145d74ee683da06a425fcd7",
+      "nota": "4 canales con eventos"
+    },
+    {
+      "n": 31,
+      "paso": "semana 4: actualiza posteriores",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:af8b68d94f8a6725d59ba40cc7edee9dcef49278b4b6fb30765627d714b7c5e9",
+      "nota": ""
+    },
+    {
+      "n": 32,
+      "paso": "semana 4: mide H1 con la pérdida esperada",
+      "pieza": "kernel",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:9d11ba9f455a5569c0d387c9b826874273445a820858e8971104223dc9006b6a",
+      "nota": "la menor pérdida esperada (muestras: 0.0298) no baja del umbral 0.012616: se sigue probando con el reparto de Thompson"
+    },
+    {
+      "n": 33,
+      "paso": "semana 4: el supervisor re-ejecuta las cifras de la semana",
+      "pieza": "supervisor",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:91c4ffe8f25e00563b20ebc3259dc67c4864da89cc05c0659c493fc23d81b9be",
+      "nota": ""
+    },
+    {
+      "n": 34,
+      "paso": "contenido 2026-11-02 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:f4a5df3b9c5bc60a0c12603206bd99c5f02ded5107912c13686529d08228e6b0",
+      "nota": "plantillas"
+    },
+    {
+      "n": 35,
+      "paso": "contenido 2026-11-02 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:3e6da18b02dc5208c0d985749ddff0d0b88cf875efc29c6dc4cede559b692c3a",
+      "nota": "plantillas"
+    },
+    {
+      "n": 36,
+      "paso": "contenido 2026-11-02 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:a798fa9438e34dbead9ba4378e2ffaca6c00766a5ea7ff94eebbcc85967c5189",
+      "nota": "plantillas"
+    },
+    {
+      "n": 37,
+      "paso": "contenido 2026-11-03 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:19779fb0a35fc4f40495045e32719ab739abc97e36ddb2cecfc9420a3943b125",
+      "nota": "plantillas"
+    },
+    {
+      "n": 38,
+      "paso": "contenido 2026-11-03 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:b1f4c2b5d33105f24bbd8f8ddc9cf2d13aac3e22b310e9948ff5bd063c4c0053",
+      "nota": "plantillas"
+    },
+    {
+      "n": 39,
+      "paso": "contenido 2026-11-03 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:cb13679f5f61b213142bded716ce0570355ffc1e89b2491a5c19588fb5166bce",
+      "nota": "plantillas"
+    },
+    {
+      "n": 40,
+      "paso": "contenido 2026-11-04 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:9bfa4c9f5b2cb6569f0add35b897bb1f0427c4991a2f7f38e0381288e2ec1b5c",
+      "nota": "plantillas"
+    },
+    {
+      "n": 41,
+      "paso": "contenido 2026-11-04 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:4aa61cbba49997750befdc72421dad1262a70c5568142406dfbee461ff092d67",
+      "nota": "plantillas"
+    },
+    {
+      "n": 42,
+      "paso": "contenido 2026-11-04 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:dff63f3273a956402c258b45a7d0b5d9505d3c133463829651bc52dd7f5047bd",
+      "nota": "plantillas"
+    },
+    {
+      "n": 43,
+      "paso": "contenido 2026-11-05 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:e821b218817ed0c76a1fb6cfdae390565ea17da05a9354c66e6dec306889bb26",
+      "nota": "plantillas"
+    },
+    {
+      "n": 44,
+      "paso": "contenido 2026-11-05 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:29ca892c3f3f2f3d0e09a17527f675836a3eeb720668ed86a886c716921afc5d",
+      "nota": "plantillas"
+    },
+    {
+      "n": 45,
+      "paso": "contenido 2026-11-05 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:49417e9770c6fa4cbb205a8b203816a64040fc0df7f31b87039480358846bbe7",
+      "nota": "plantillas"
+    },
+    {
+      "n": 46,
+      "paso": "contenido 2026-11-06 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:1b5625b71781c18b63fa582af6e8e45a175ef984067811d5c4ee159be5c97376",
+      "nota": "plantillas"
+    },
+    {
+      "n": 47,
+      "paso": "contenido 2026-11-06 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:132f64cf962baf3dceeed4adbe791677679e1568292ad573f0bbef115f371f0e",
+      "nota": "plantillas"
+    },
+    {
+      "n": 48,
+      "paso": "contenido 2026-11-06 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:f8a0f13cca83a434a4f5cad3780c443db6713e7cf311fe190924e020a028f302",
+      "nota": "plantillas"
+    },
+    {
+      "n": 49,
+      "paso": "contenido 2026-11-09 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:a9da6527af1f8820f8edf67747a3db60f118c2e0148c611584a1746077e54231",
+      "nota": "plantillas"
+    },
+    {
+      "n": 50,
+      "paso": "contenido 2026-11-09 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:bdb163b08cc2ef908b99b1c0a3eb0ca33e948e8bd76932940283a537282e20cd",
+      "nota": "plantillas"
+    },
+    {
+      "n": 51,
+      "paso": "contenido 2026-11-09 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:406f8a59288e4eadac7cdbcd1dd375b165d433d4d5318877849a0109adabb468",
+      "nota": "plantillas"
+    },
+    {
+      "n": 52,
+      "paso": "contenido 2026-11-10 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:94ff105a28cf3e24b35150ff76147ef038905d54b20b3d7660189be3cda494a0",
+      "nota": "plantillas"
+    },
+    {
+      "n": 53,
+      "paso": "contenido 2026-11-10 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:f2a1870af03ef04a49c61fe9c07026a2a377dafb706691012cd11654fcd0c67f",
+      "nota": "plantillas"
+    },
+    {
+      "n": 54,
+      "paso": "contenido 2026-11-10 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:4f66b065f68619e9fdb334c2e57f5503be39de79a6851bd9f42405aefda3f6cb",
+      "nota": "plantillas"
+    },
+    {
+      "n": 55,
+      "paso": "contenido 2026-11-11 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:9f7a86b72a5305aad68f01d6a8761ae2ce3eab2c3dc41c674df8c20dd975822c",
+      "nota": "plantillas"
+    },
+    {
+      "n": 56,
+      "paso": "contenido 2026-11-11 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:fb1c3059e3c428586dfc68e3a8e7a300a6ce242ebd5c828e5747a19d3e05848d",
+      "nota": "plantillas"
+    },
+    {
+      "n": 57,
+      "paso": "contenido 2026-11-11 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:7718b7210d1e819d8f79c540b21dd5da716ab51d405cf89497c1182efe306a13",
+      "nota": "plantillas"
+    },
+    {
+      "n": 58,
+      "paso": "contenido 2026-11-12 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:32c36c71164e8beed44fd37ae07c645580e7bf716c73b8cfe613709e71e70f14",
+      "nota": "plantillas"
+    },
+    {
+      "n": 59,
+      "paso": "contenido 2026-11-12 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:6c343e48f1ba748f6b6d6ec9d7730a552630eed08149faec0d0a1f4d3a6d43f9",
+      "nota": "plantillas"
+    },
+    {
+      "n": 60,
+      "paso": "contenido 2026-11-12 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:c38c8b8e68d7a2fddae37806018e61b08782cb07fc5b7fcda768d2d15e89e9fe",
+      "nota": "plantillas"
+    },
+    {
+      "n": 61,
+      "paso": "contenido 2026-11-13 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:cb140fb0e2f591fbbc9d33bc8cafa284b5adf457a2baf552125f7c09db7b63a3",
+      "nota": "plantillas"
+    },
+    {
+      "n": 62,
+      "paso": "contenido 2026-11-13 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:c01496c5101f585f04811e5dfb26f921f4217ef61da3536efade446cc7798382",
+      "nota": "plantillas"
+    },
+    {
+      "n": 63,
+      "paso": "contenido 2026-11-13 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:a9a70c02a6dc1951fc36d9b577a36b1f2a674fe1bdd384cae5077e57e2dc6727",
+      "nota": "plantillas"
+    },
+    {
+      "n": 64,
+      "paso": "contenido 2026-11-16 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:79dd168a227d13e2cab6646f47347ce35bee3e6b12a0603075198405e33c5d79",
+      "nota": "plantillas"
+    },
+    {
+      "n": 65,
+      "paso": "contenido 2026-11-16 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:6ffa97e3a66b47159145bbaa6eef7079263f6b7205bf4002a10001e26b4e4f15",
+      "nota": "plantillas"
+    },
+    {
+      "n": 66,
+      "paso": "contenido 2026-11-16 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:5bc13fe859b1b9bb4bda6a47562dc00ba9c0b6c6a0200098d8a087d3eaf2a5a3",
+      "nota": "plantillas"
+    },
+    {
+      "n": 67,
+      "paso": "contenido 2026-11-17 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:3d041313b789155824bae7011e49c10126197786f3a62019b6a3a1a0eb74f57b",
+      "nota": "plantillas"
+    },
+    {
+      "n": 68,
+      "paso": "contenido 2026-11-17 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:4522b924eb6fd04fa2ff2d4657c3b82cdfa2f2b86b4aa9e60afc3942890ae450",
+      "nota": "plantillas"
+    },
+    {
+      "n": 69,
+      "paso": "contenido 2026-11-17 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:2cebf2882e23ae010149b1c418e4debd4ebf3e0a0cd521e1f9ebe021be6196bd",
+      "nota": "plantillas"
+    },
+    {
+      "n": 70,
+      "paso": "contenido 2026-11-18 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:80e06e9fc6d987bdda30aed8df45a5d84a543461402346151234605945426a5f",
+      "nota": "plantillas"
+    },
+    {
+      "n": 71,
+      "paso": "contenido 2026-11-18 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:9e72ec0e76a43127fbd0d2c46786a751d1496f50f7c224a21927ecd01f3bd13a",
+      "nota": "plantillas"
+    },
+    {
+      "n": 72,
+      "paso": "contenido 2026-11-18 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:47c328243b5af9f3aa0830c4f749fcac7675c75d852802094b573ea39e4df261",
+      "nota": "plantillas"
+    },
+    {
+      "n": 73,
+      "paso": "contenido 2026-11-19 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:88445b948883be3c5ca4df5236d7ea2cc9a3654ffda19d0ffd10cd185ea6fdb6",
+      "nota": "plantillas"
+    },
+    {
+      "n": 74,
+      "paso": "contenido 2026-11-19 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:42c49cc4f61534eca14aaaed2da40c5d2da9dfe7196414b06077d5dd6c110503",
+      "nota": "plantillas"
+    },
+    {
+      "n": 75,
+      "paso": "contenido 2026-11-19 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:4240eec5647ebd2e37267be7000326aa55cb3c6fa581655caacf7fa936a9ec83",
+      "nota": "plantillas"
+    },
+    {
+      "n": 76,
+      "paso": "contenido 2026-11-20 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:2faa0130cd6ca1c7bed835b5c7eead299362c9135523df48a992a463340c4456",
+      "nota": "plantillas"
+    },
+    {
+      "n": 77,
+      "paso": "contenido 2026-11-20 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:c31d08c96388f207ebc86ee3f6a7b9abbb71fb6c950ec2f2beb2a48f813505df",
+      "nota": "plantillas"
+    },
+    {
+      "n": 78,
+      "paso": "contenido 2026-11-20 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:adc049d3e568adac5a3fd2d1ce93285a62fc461f0f66dfea8f8c9e28cc904496",
+      "nota": "plantillas"
+    },
+    {
+      "n": 79,
+      "paso": "contenido 2026-11-23 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:5d48f7a9e80cfa9d467cb83a5034f2896287d01198badd69e898ad7d43603bd0",
+      "nota": "plantillas"
+    },
+    {
+      "n": 80,
+      "paso": "contenido 2026-11-23 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:0dcd55ee1770f75b88ed190dde77eaa57731c5e8b5540d176cb947f3efb5178c",
+      "nota": "plantillas"
+    },
+    {
+      "n": 81,
+      "paso": "contenido 2026-11-23 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:0711d40afcc62968dd85482fbfd0d5cd201e27eda041bddc3cd3a09d31a70a4d",
+      "nota": "plantillas"
+    },
+    {
+      "n": 82,
+      "paso": "contenido 2026-11-24 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:8d1a1ffea1a0c70000c331a4ceb90f86c0491603a04374a831bda66b479c2cbb",
+      "nota": "plantillas"
+    },
+    {
+      "n": 83,
+      "paso": "contenido 2026-11-24 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:05c6a008566debe1d73e2c81dfb68b144c05a35c4342fca546c97a3f5496b83e",
+      "nota": "plantillas"
+    },
+    {
+      "n": 84,
+      "paso": "contenido 2026-11-24 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:807f021c3f3ae6d7502649d51a04c90c799b670af647b73a30b83a310a2ead97",
+      "nota": "plantillas"
+    },
+    {
+      "n": 85,
+      "paso": "contenido 2026-11-25 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:55ad2b4461f77837b9f7828850117d8d3a5e7dfaf88ba8bfb243409ff84dd193",
+      "nota": "plantillas"
+    },
+    {
+      "n": 86,
+      "paso": "contenido 2026-11-25 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:8f793b8d0d2822e3052149a17f5018c57b3d16e22c783b9acd2d0e6397695b3a",
+      "nota": "plantillas"
+    },
+    {
+      "n": 87,
+      "paso": "contenido 2026-11-25 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:9c1a6a11b953c151eca7eaf7d5da1385751012e1c851f5ce65de0e36c6a4432e",
+      "nota": "plantillas"
+    },
+    {
+      "n": 88,
+      "paso": "contenido 2026-11-26 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:f5b4515e1c2e9823b9165810842dda1f07ff2515bd084f1623edab5653bbf8a1",
+      "nota": "plantillas"
+    },
+    {
+      "n": 89,
+      "paso": "contenido 2026-11-26 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:27f78f64fea4aeb1ffbcf9906ae9b3098a24b0633c6d3e8301a876c4cddd4505",
+      "nota": "plantillas"
+    },
+    {
+      "n": 90,
+      "paso": "contenido 2026-11-26 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:313509020dbfe39d21f555db394dc31df8a8ebd1bb3ef861723a6344ea29e35f",
+      "nota": "plantillas"
+    },
+    {
+      "n": 91,
+      "paso": "contenido 2026-11-27 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:10ab5d427cb22244678f0db8dc575be75086e044b7a26ce3dca94e75cedb4eef",
+      "nota": "plantillas"
+    },
+    {
+      "n": 92,
+      "paso": "contenido 2026-11-27 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:68e6a4cb138365238f1b61148092498b35d547a64b3399c66fa5288c66a12279",
+      "nota": "plantillas"
+    },
+    {
+      "n": 93,
+      "paso": "contenido 2026-11-27 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:907903a9f9e9f3d3f265a6c7917672460130b92e4266161666cdd0a5fd122ec5",
+      "nota": "plantillas"
+    },
+    {
+      "n": 94,
+      "paso": "contenido 2026-11-30 (instagram): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:98f9b882664af35a18197200afeb36dd1c3fb5a14d785a87ce4b2b9de8508fec",
+      "nota": "plantillas"
+    },
+    {
+      "n": 95,
+      "paso": "contenido 2026-11-30 (facebook): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:eac5c828518bcb772470c796ddcb0b4c7197d6915a0aa401643d312f5754edc3",
+      "nota": "plantillas"
+    },
+    {
+      "n": 96,
+      "paso": "contenido 2026-11-30 (whatsapp): redacta la pieza",
+      "pieza": "pymes-marketing",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:a07d3683be9e1877824e613520d4cf599550288ee7139a6281a0710e1667c46a",
+      "nota": "plantillas"
+    },
+    {
+      "n": 97,
+      "paso": "publicar el contenido del mes",
+      "pieza": "sala-a2a",
+      "actor": "humano",
+      "regla": "irreversible:publicar",
+      "estado": "en-cola-hil",
+      "dryRun": true,
+      "salida": "sha256:62b56a501372766fc39fd640a1e8006c5cfd4e728ed92dac52ae3ebbed5b8e95",
+      "nota": "63 piezas en borrador"
+    },
+    {
+      "n": 98,
+      "paso": "enviar los mensajes de seguimiento por WhatsApp",
+      "pieza": "sala-a2a",
+      "actor": "humano",
+      "regla": "irreversible:enviar",
+      "estado": "en-cola-hil",
+      "dryRun": true,
+      "salida": "sha256:6f41fa36468fd522677284dba3e3125a8f04b2d80a0a6427caeae18b83b2d628",
+      "nota": "canal externo: aunque se apruebe no se conecta sin C3 + C4"
+    },
+    {
+      "n": 99,
+      "paso": "emitir y cobrar las facturas del mes",
+      "pieza": "sala-a2a",
+      "actor": "humano",
+      "regla": "irreversible:cobrar",
+      "estado": "en-cola-hil",
+      "dryRun": true,
+      "salida": "sha256:a1d08c6a0175f1d49f66f45f5aeabc928c9fba4b86064178091206e00d3853c5",
+      "nota": "cobro a clientes: dinero de terceros"
+    },
+    {
+      "n": 100,
+      "paso": "versiona la estrategia con la evidencia del mes",
+      "pieza": "estrategia",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:4e9f5af44f1ae982d85d25eed29e98ba7b2bbf3dfe12d56ccdfc7c2d1734f7c1",
+      "nota": ""
+    },
+    {
+      "n": 101,
+      "paso": "veredicto del supervisor independiente",
+      "pieza": "supervisor",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:dc365d76c6d89701cb142be17cde3d68c05b3bfa1c5a06066d779ec85f31a4ba",
+      "nota": "aprobado"
+    },
+    {
+      "n": 102,
+      "paso": "registra el costo de modelo del ciclo",
+      "pieza": "contabilidad",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:2e248140fc6aa13e21683e6f7535fb2219b01541875e2b2044ee04bd8c2d4201",
+      "nota": "0 llamadas; costo 0 USD"
+    },
+    {
+      "n": 103,
+      "paso": "escribe la trayectoria del ciclo",
+      "pieza": "trayectorias",
+      "actor": "agente",
+      "regla": null,
+      "estado": "hecho",
+      "dryRun": true,
+      "salida": "sha256:914a48db34d7a7451575eaf0828ec0a4180798c027ab246b03a8eb19fcc565c5",
+      "nota": ""
+    }
+  ],
+  "ratio": {
+    "automaticos": 100,
+    "humanos": 3,
+    "total": 103,
+    "ratio": 0.970873786407767,
+    "humanosConRegla": [
+      {
+        "paso": "publicar el contenido del mes",
+        "regla": "irreversible:publicar"
+      },
+      {
+        "paso": "enviar los mensajes de seguimiento por WhatsApp",
+        "regla": "irreversible:enviar"
+      },
+      {
+        "paso": "emitir y cobrar las facturas del mes",
+        "regla": "irreversible:cobrar"
+      }
+    ],
+    "defectos": []
+  },
+  "ratioCasa": {
+    "automaticos": 76,
+    "humanos": 3,
+    "total": 79,
+    "ratio": 0.9620253164556962,
+    "humanosConRegla": [
+      {
+        "paso": "publicar el contenido del mes",
+        "regla": "irreversible:publicar"
+      },
+      {
+        "paso": "enviar los mensajes de seguimiento por WhatsApp",
+        "regla": "irreversible:enviar"
+      },
+      {
+        "paso": "emitir y cobrar las facturas del mes",
+        "regla": "irreversible:cobrar"
+      }
+    ],
+    "defectos": []
+  },
+  "decisiones": [
+    {
+      "semana": 1,
+      "antes": [
+        {
+          "canal": "muestras",
+          "media": 0.6308677295705793,
+          "probMejor": 0.63925,
+          "perdidaEsperada": 0.0716335667486952,
+          "asignacionCentavos": 335606
+        },
+        {
+          "canal": "referidos",
+          "media": 0.25790785150856255,
+          "probMejor": 0.03475,
+          "perdidaEsperada": 0.4545651948505018,
+          "asignacionCentavos": 18244
+        },
+        {
+          "canal": "pauta",
+          "media": 0.22747213964124044,
+          "probMejor": 0.0065,
+          "perdidaEsperada": 0.47691660166357025,
+          "asignacionCentavos": 3412
+        },
+        {
+          "canal": "ferias",
+          "media": 0.5256914864937726,
+          "probMejor": 0.3195,
+          "perdidaEsperada": 0.18286378251532648,
+          "asignacionCentavos": 167738
+        }
+      ],
+      "despues": [
+        {
+          "canal": "muestras",
+          "media": 0.7183496574291536,
+          "probMejor": 0.8095,
+          "perdidaEsperada": 0.029869975101495968,
+          "asignacionCentavos": 424988
+        },
+        {
+          "canal": "referidos",
+          "media": 0.25278420411398905,
+          "probMejor": 0.0275,
+          "perdidaEsperada": 0.49095302537225133,
+          "asignacionCentavos": 14437
+        },
+        {
+          "canal": "pauta",
+          "media": 0.22717360793439895,
+          "probMejor": 0.0045,
+          "perdidaEsperada": 0.5129834301640245,
+          "asignacionCentavos": 2362
+        },
+        {
+          "canal": "ferias",
+          "media": 0.46388812821679876,
+          "probMejor": 0.1585,
+          "perdidaEsperada": 0.2784109446925901,
+          "asignacionCentavos": 83213
+        }
+      ],
+      "tipo": "explorar"
+    },
+    {
+      "semana": 2,
+      "antes": [
+        {
+          "canal": "muestras",
+          "media": 0.7183496574291536,
+          "probMejor": 0.82075,
+          "perdidaEsperada": 0.025180187297866183,
+          "asignacionCentavos": 430894
+        },
+        {
+          "canal": "referidos",
+          "media": 0.25278420411398905,
+          "probMejor": 0.027,
+          "perdidaEsperada": 0.4887626957720306,
+          "asignacionCentavos": 14175
+        },
+        {
+          "canal": "pauta",
+          "media": 0.22717360793439895,
+          "probMejor": 0.0035,
+          "perdidaEsperada": 0.5120417319029141,
+          "asignacionCentavos": 1837
+        },
+        {
+          "canal": "ferias",
+          "media": 0.46388812821679876,
+          "probMejor": 0.14875,
+          "perdidaEsperada": 0.2770576719256166,
+          "asignacionCentavos": 78094
+        }
+      ],
+      "despues": [
+        {
+          "canal": "muestras",
+          "media": 0.5981049457828076,
+          "probMejor": 0.71575,
+          "perdidaEsperada": 0.04020245417982204,
+          "asignacionCentavos": 375769
+        },
+        {
+          "canal": "referidos",
+          "media": 0.24894169142168382,
+          "probMejor": 0.04875,
+          "perdidaEsperada": 0.387686999543121,
+          "asignacionCentavos": 25594
+        },
+        {
+          "canal": "pauta",
+          "media": 0.22700011214739443,
+          "probMejor": 0.01075,
+          "perdidaEsperada": 0.40743215352210155,
+          "asignacionCentavos": 5644
+        },
+        {
+          "canal": "ferias",
+          "media": 0.4393202949566597,
+          "probMejor": 0.22475,
+          "perdidaEsperada": 0.19659406360389567,
+          "asignacionCentavos": 117993
+        }
+      ],
+      "tipo": "explorar"
+    },
+    {
+      "semana": 3,
+      "antes": [
+        {
+          "canal": "muestras",
+          "media": 0.5981049457828076,
+          "probMejor": 0.71425,
+          "perdidaEsperada": 0.04118431729750819,
+          "asignacionCentavos": 374981
+        },
+        {
+          "canal": "referidos",
+          "media": 0.24894169142168382,
+          "probMejor": 0.047,
+          "perdidaEsperada": 0.388081493648706,
+          "asignacionCentavos": 24675
+        },
+        {
+          "canal": "pauta",
+          "media": 0.22700011214739443,
+          "probMejor": 0.00925,
+          "perdidaEsperada": 0.41090787723553723,
+          "asignacionCentavos": 4856
+        },
+        {
+          "canal": "ferias",
+          "media": 0.4393202949566597,
+          "probMejor": 0.2295,
+          "perdidaEsperada": 0.197773853192545,
+          "asignacionCentavos": 120488
+        }
+      ],
+      "despues": [
+        {
+          "canal": "muestras",
+          "media": 0.6579617427478727,
+          "probMejor": 0.84825,
+          "perdidaEsperada": 0.019272327272737703,
+          "asignacionCentavos": 445331
+        },
+        {
+          "canal": "referidos",
+          "media": 0.24252435466881023,
+          "probMejor": 0.0315,
+          "perdidaEsperada": 0.43293620611412403,
+          "asignacionCentavos": 16538
+        },
+        {
+          "canal": "pauta",
+          "media": 0.22654275995345755,
+          "probMejor": 0.00325,
+          "perdidaEsperada": 0.44947911570288057,
+          "asignacionCentavos": 1706
+        },
+        {
+          "canal": "ferias",
+          "media": 0.4055280657341408,
+          "probMejor": 0.117,
+          "perdidaEsperada": 0.26851432454420343,
+          "asignacionCentavos": 61425
+        }
+      ],
+      "tipo": "explorar"
+    },
+    {
+      "semana": 4,
+      "antes": [
+        {
+          "canal": "muestras",
+          "media": 0.6579617427478727,
+          "probMejor": 0.84825,
+          "perdidaEsperada": 0.019151561970625567,
+          "asignacionCentavos": 445331
+        },
+        {
+          "canal": "referidos",
+          "media": 0.24252435466881023,
+          "probMejor": 0.03275,
+          "perdidaEsperada": 0.4325754802568249,
+          "asignacionCentavos": 17194
+        },
+        {
+          "canal": "pauta",
+          "media": 0.22654275995345755,
+          "probMejor": 0.003,
+          "perdidaEsperada": 0.4526095002253325,
+          "asignacionCentavos": 1575
+        },
+        {
+          "canal": "ferias",
+          "media": 0.4055280657341408,
+          "probMejor": 0.116,
+          "perdidaEsperada": 0.2708728687335894,
+          "asignacionCentavos": 60900
+        }
+      ],
+      "despues": [
+        {
+          "canal": "muestras",
+          "media": 0.6307788348393142,
+          "probMejor": 0.776,
+          "perdidaEsperada": 0.02981078062383582,
+          "asignacionCentavos": 407400
+        },
+        {
+          "canal": "referidos",
+          "media": 0.23824478251256911,
+          "probMejor": 0.03025,
+          "perdidaEsperada": 0.420388996722297,
+          "asignacionCentavos": 15881
+        },
+        {
+          "canal": "pauta",
+          "media": 0.22639481741851372,
+          "probMejor": 0.00475,
+          "perdidaEsperada": 0.4361023094375126,
+          "asignacionCentavos": 2494
+        },
+        {
+          "canal": "ferias",
+          "media": 0.4508613254761898,
+          "probMejor": 0.189,
+          "perdidaEsperada": 0.20918615589127845,
+          "asignacionCentavos": 99225
+        }
+      ],
+      "tipo": "explorar"
+    }
+  ]
+}

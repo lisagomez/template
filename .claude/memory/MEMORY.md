@@ -33,6 +33,7 @@
 - [Dictado](project/dictado.md) — `tools/dictado` en main; pendientes: empaquetar 0.2.0 y fase 4.
 - [Rutas públicas al desplegar](project/rutas-publicas-al-desplegar.md) — faltan rutas locales y registro.
 - [Oráculo Empresarial](project/oraculo-empresarial.md) — 1.5.0: zip autocontenido (`empaqueta:oraculo`), respaldo N0, `conectar`; no abre `reportes/`; MCP = CDC.
+- [Growth NOVA](project/growth-nova.md) — goal hecho en `growth/nova-marca-blanca` (sin PR); 26 lazos; firmas y la entrevista de Turno 25 pendientes.
 
 ## reference/ — Dónde están las cosas
 - [Entorno de esta máquina](reference/entorno-git-y-red.md) — `gh` como lisagomez, sin sudo, GPU AMD con ROCm solo en la distro `ubuntu-gpu`, el 3000 ocupado, `/tmp` en RAM.

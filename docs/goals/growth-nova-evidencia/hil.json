@@ -1,0 +1,96 @@
+{
+  "hil": {
+    "aprobada": "sha256:62b56a501372766fc39fd640a1e8006c5cfd4e728ed92dac52ae3ebbed5b8e95",
+    "rechazada": "sha256:a1d08c6a0175f1d49f66f45f5aeabc928c9fba4b86064178091206e00d3853c5",
+    "huellaAjena": "sha256:fcafe2c12f27d573aad4a3ae89b9e208409b510f60bfed5dd803e874e7b8b266",
+    "ajenaRechazada": "ninguna acción pendiente de agencia-lumbre tiene la huella sha256:fcafe2c12f27d573aad4a3ae89b9e208409b510f60bfed5dd803e874e7b8b266",
+    "ejecutableConLaHuella": true,
+    "ejecutableConOtra": false
+  },
+  "colas": {
+    "agencia-lumbre": {
+      "pendientes": [
+        {
+          "mensaje": "hil-1-62b56a50",
+          "taskId": "ciclo-2026-11-01",
+          "paso": "publicar el contenido del mes",
+          "regla": "irreversible:publicar",
+          "huella": "sha256:62b56a501372766fc39fd640a1e8006c5cfd4e728ed92dac52ae3ebbed5b8e95",
+          "resumen": "63 piezas en borrador",
+          "encolado": "2026-11-01"
+        },
+        {
+          "mensaje": "hil-2-6f41fa36",
+          "taskId": "ciclo-2026-11-01",
+          "paso": "enviar los mensajes de seguimiento por WhatsApp",
+          "regla": "irreversible:enviar",
+          "huella": "sha256:6f41fa36468fd522677284dba3e3125a8f04b2d80a0a6427caeae18b83b2d628",
+          "resumen": "canal externo: aunque se apruebe no se conecta sin C3 + C4",
+          "encolado": "2026-11-01"
+        },
+        {
+          "mensaje": "hil-3-a1d08c6a",
+          "taskId": "ciclo-2026-11-01",
+          "paso": "emitir y cobrar las facturas del mes",
+          "regla": "irreversible:cobrar",
+          "huella": "sha256:a1d08c6a0175f1d49f66f45f5aeabc928c9fba4b86064178091206e00d3853c5",
+          "resumen": "cobro a clientes: dinero de terceros",
+          "encolado": "2026-11-01"
+        }
+      ],
+      "decisiones": [
+        {
+          "huella": "sha256:62b56a501372766fc39fd640a1e8006c5cfd4e728ed92dac52ae3ebbed5b8e95",
+          "accion": "aprobar",
+          "persona": "duena-sintetica",
+          "cuando": "2026-11-29"
+        },
+        {
+          "huella": "sha256:a1d08c6a0175f1d49f66f45f5aeabc928c9fba4b86064178091206e00d3853c5",
+          "accion": "rechazar",
+          "persona": "duena-sintetica",
+          "cuando": "2026-11-29"
+        }
+      ]
+    },
+    "turno-25": {
+      "pendientes": [
+        {
+          "mensaje": "hil-1-e31cc261",
+          "taskId": "ciclo-2026-11-01",
+          "paso": "publicar el contenido del mes",
+          "regla": "irreversible:publicar",
+          "huella": "sha256:e31cc2617b595e6221a54701aea802a32cad85270c00f1e3a79e57cc84a3046a",
+          "resumen": "63 piezas en borrador",
+          "encolado": "2026-11-01"
+        },
+        {
+          "mensaje": "hil-2-4f53cda1",
+          "taskId": "ciclo-2026-11-01",
+          "paso": "enviar los mensajes de seguimiento por WhatsApp",
+          "regla": "irreversible:enviar",
+          "huella": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resumen": "canal externo: aunque se apruebe no se conecta sin C3 + C4",
+          "encolado": "2026-11-01"
+        },
+        {
+          "mensaje": "hil-3-ea9b23c2",
+          "taskId": "ciclo-2026-11-01",
+          "paso": "emitir y cobrar las facturas del mes",
+          "regla": "irreversible:cobrar",
+          "huella": "sha256:ea9b23c26bc45af430a154a77a7941706e6c7730a879085bd664edef9fe748f0",
+          "resumen": "cobro a clientes: dinero de terceros",
+          "encolado": "2026-11-01"
+        }
+      ],
+      "decisiones": []
+    }
+  },
+  "cli": {
+    "ayuda": "Herramientas del contrato growth-nova@0.1.0 (huella 25c01d152ef5):\n  entrevista                       (solo MCP/A2A)                     [escribe: en seco salvo --aplicar] Entrevista de descubrimiento\n  casos_de_uso                     casos                              [lee] Casos de uso del cliente\n  estrategia                       estrategia                         [lee] Estrategia NOVA\n  siguiente_decision               decision                           [lee] Siguiente decisión\n  cola_hil                         cola                               [lee] Cola de aprobaciones\n  aprueba_hil                      aprueba <huella>                   [DESTRUCTIVA: exige --aplicar y --confirmada-por] Aprobar o rechazar por huella",
+    "colaCasa": "Cola de turno-25: 3 pendiente(s), nada ejecutado (dry-run).\n  sha256:e31cc2617b595e6221a54701aea802a32cad85270c00f1e3a79e57cc84a3046a  [irreversible:publicar]  publicar el contenido del mes — 63 piezas en borrador\n  sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945  [irreversible:enviar]  enviar los mensajes de seguimiento por WhatsApp — canal externo: aunque se apruebe no se conecta sin C3 + C4\n  sha256:ea9b23c26bc45af430a154a77a7941706e6c7730a879085bd664edef9fe748f0  [irreversible:cobrar]  emitir y cobrar las facturas del mes — cobro a clientes: dinero de terceros",
+    "colaPyme": "Cola de agencia-lumbre: 1 pendiente(s), nada ejecutado (dry-run).\n  sha256:6f41fa36468fd522677284dba3e3125a8f04b2d80a0a6427caeae18b83b2d628  [irreversible:enviar]  enviar los mensajes de seguimiento por WhatsApp — canal externo: aunque se apruebe no se conecta sin C3 + C4\nDecididas (sin ejecutar):\n  sha256:62b56a501372766fc39fd640a1e8006c5cfd4e728ed92dac52ae3ebbed5b8e95  aprobar por duena-sintetica (2026-11-29)\n  sha256:a1d08c6a0175f1d49f66f45f5aeabc928c9fba4b86064178091206e00d3853c5  rechazar por duena-sintetica (2026-11-29)",
+    "enSeco": "EN SECO: duena-sintetica aprobaría sha256:6f41fa36468fd522677284dba3e3125a8f04b2d80a0a6427caeae18b83b2d628. Para registrarlo: --aplicar --confirmada-por <persona>.",
+    "huellaAjena": "rechazado: ninguna acción pendiente de agencia-lumbre tiene la huella sha256:fcafe2c12f27d573aad4a3ae89b9e208409b510f60bfed5dd803e874e7b8b266"
+  }
+}

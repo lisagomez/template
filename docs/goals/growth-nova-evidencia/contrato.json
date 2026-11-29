@@ -1,0 +1,246 @@
+{
+  "skills": [
+    {
+      "id": "growth-nova.entrevista",
+      "name": "Entrevista de descubrimiento",
+      "description": "Pregunta solo lo que el expediente no tiene. La tarea queda en INPUT_REQUIRED con la pregunta; la respuesta llega a la misma tarea. Cierra con el pre-mortem y la elección de quien decide.",
+      "tags": [
+        "growth-nova",
+        "escribe",
+        "growth-nova:entrevistar"
+      ],
+      "examples": [],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ],
+      "securityRequirements": []
+    },
+    {
+      "id": "growth-nova.casos_de_uso",
+      "name": "Casos de uso del cliente",
+      "description": "Los casos de uso del inquilino, cada uno con su cita; se rehacen con cada respuesta.",
+      "tags": [
+        "growth-nova",
+        "lee",
+        "growth-nova:leer"
+      ],
+      "examples": [],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ],
+      "securityRequirements": []
+    },
+    {
+      "id": "growth-nova.estrategia",
+      "name": "Estrategia NOVA",
+      "description": "La estrategia NOVA + GTM del inquilino: números ⊆ hechos verificados, causas como hipótesis con experimento.",
+      "tags": [
+        "growth-nova",
+        "lee",
+        "growth-nova:leer"
+      ],
+      "examples": [],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ],
+      "securityRequirements": []
+    },
+    {
+      "id": "growth-nova.siguiente_decision",
+      "name": "Siguiente decisión",
+      "description": "El reparto del siguiente periodo por Thompson y la pérdida esperada: cambia cuando la evidencia cambia.",
+      "tags": [
+        "growth-nova",
+        "lee",
+        "growth-nova:leer"
+      ],
+      "examples": [],
+      "inputModes": [
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json"
+      ],
+      "securityRequirements": []
+    }
+  ],
+  "toolsList": [
+    {
+      "name": "casos_de_uso",
+      "title": "Casos de uso del cliente",
+      "description": "Los casos de uso del inquilino, cada uno con su cita; se rehacen con cada respuesta.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "estrategia",
+      "title": "Estrategia NOVA",
+      "description": "La estrategia NOVA + GTM del inquilino: números ⊆ hechos verificados, causas como hipótesis con experimento.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "siguiente_decision",
+      "title": "Siguiente decisión",
+      "description": "El reparto del siguiente periodo por Thompson y la pérdida esperada: cambia cuando la evidencia cambia.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "ayuda": "Herramientas del contrato growth-nova@0.1.0 (huella 25c01d152ef5):\n  entrevista                       (solo MCP/A2A)                     [escribe: en seco salvo --aplicar] Entrevista de descubrimiento\n  casos_de_uso                     casos                              [lee] Casos de uso del cliente\n  estrategia                       estrategia                         [lee] Estrategia NOVA\n  siguiente_decision               decision                           [lee] Siguiente decisión\n  cola_hil                         cola                               [lee] Cola de aprobaciones\n  aprueba_hil                      aprueba <huella>                   [DESTRUCTIVA: exige --aplicar y --confirmada-por] Aprobar o rechazar por huella",
+  "huella": "sha256:25c01d152ef539b28abbfd5896475562f681c029d230a17c2b17f6a43b35276d",
+  "tarjeta": {
+    "name": "growth-nova",
+    "description": "Growth NOVA de marca blanca: entrevista lo que falta y devuelve casos de uso, estrategia y la siguiente decisión. Solo en local. Local: exponerlo es gate humano.",
+    "supportedInterfaces": [
+      {
+        "url": "http://127.0.0.1:32973/a2a",
+        "protocolBinding": "JSONRPC",
+        "tenant": "",
+        "protocolVersion": "1.0"
+      }
+    ],
+    "version": "0.1.0",
+    "capabilities": {
+      "streaming": false,
+      "pushNotifications": false,
+      "extensions": []
+    },
+    "securitySchemes": {
+      "token": {
+        "scheme": {
+          "$case": "httpAuthSecurityScheme",
+          "value": {
+            "description": "Token con el inquilino y sus skills.",
+            "scheme": "Bearer",
+            "bearerFormat": "HMAC"
+          }
+        }
+      }
+    },
+    "securityRequirements": [
+      {
+        "schemes": {
+          "token": {
+            "list": []
+          }
+        }
+      }
+    ],
+    "defaultInputModes": [
+      "application/json"
+    ],
+    "defaultOutputModes": [
+      "application/json"
+    ],
+    "skills": [
+      {
+        "id": "growth-nova.entrevista",
+        "name": "Entrevista de descubrimiento",
+        "description": "Pregunta solo lo que el expediente no tiene. La tarea queda en INPUT_REQUIRED con la pregunta; la respuesta llega a la misma tarea. Cierra con el pre-mortem y la elección de quien decide.",
+        "tags": [
+          "trio"
+        ],
+        "examples": [],
+        "inputModes": [
+          "application/json"
+        ],
+        "outputModes": [
+          "application/json"
+        ],
+        "securityRequirements": []
+      },
+      {
+        "id": "growth-nova.casos_de_uso",
+        "name": "Casos de uso del cliente",
+        "description": "Los casos de uso del inquilino, cada uno con su cita; se rehacen con cada respuesta.",
+        "tags": [
+          "trio"
+        ],
+        "examples": [],
+        "inputModes": [
+          "application/json"
+        ],
+        "outputModes": [
+          "application/json"
+        ],
+        "securityRequirements": []
+      },
+      {
+        "id": "growth-nova.estrategia",
+        "name": "Estrategia NOVA",
+        "description": "La estrategia NOVA + GTM del inquilino: números ⊆ hechos verificados, causas como hipótesis con experimento.",
+        "tags": [
+          "trio"
+        ],
+        "examples": [],
+        "inputModes": [
+          "application/json"
+        ],
+        "outputModes": [
+          "application/json"
+        ],
+        "securityRequirements": []
+      },
+      {
+        "id": "growth-nova.siguiente_decision",
+        "name": "Siguiente decisión",
+        "description": "El reparto del siguiente periodo por Thompson y la pérdida esperada: cambia cuando la evidencia cambia.",
+        "tags": [
+          "trio"
+        ],
+        "examples": [],
+        "inputModes": [
+          "application/json"
+        ],
+        "outputModes": [
+          "application/json"
+        ],
+        "securityRequirements": []
+      }
+    ],
+    "signatures": [
+      {
+        "cabecera": {
+          "alg": "ES256",
+          "kid": "growth-nova",
+          "typ": "JOSE"
+        },
+        "firma": "ES256 de una llave efímera: omitida"
+      }
+    ]
+  }
+}

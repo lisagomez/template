@@ -1,0 +1,20 @@
+/goal Construye lo descrito en el spec completo: /home/gsore/code/template/docs/goals/growth-nova.md (grafo: docs/goals/growth-nova-grafo.json). Léelo ENTERO antes de empezar, sigue su plan compilado y reafirma el objetivo en una línea antes de cada edición grande.
+Outcome: el mejor sistema de growth de marca blanca para empresas de 1 a 10 personas, agent first: entrevista por A2A solo lo que falta, un expediente por inquilino, casos de uso que se rehacen con cada respuesta, NOVA con finanzas al centavo y decisiones bayesianas, una estrategia probada en los escenarios del pre-mortem que escoge quien decide, y operación al 95 % sin humano con HIL por Remote Control. Probado con Turno 25 y una pyme sintética con la verdad plantada.
+Libertad técnica total dentro de RESTRICCIONES REALES; nada se reimplementa. Investiga 2-3 referencias world-class antes de codear.
+VALIDA tras cada cambio grande: npm run typecheck && npm run lint && npm run prueba:tools + tu suite nueva (declárala en el primer checkpoint); pega la salida.
+HECHO cuando (el evaluador solo ve esta conversación: pega la evidencia):
+- taskset -c 0-3 npm run validate en verde en el worktree, después del commit
+- los 26 lazos del grafo en verde, cada uno con su contraprueba
+- entrevista A2A local: INPUT_REQUIRED → respuesta en la misma tarea → siguiente pregunta; en Turno 25, abierta sin contestar
+- casos de uso antes/después de una respuesta, citados; ninguna pieza repite un dato del expediente
+- calibración: cobertura del 90 % entre 85 y 95 %, ≥200 réplicas
+- estrategia NOVA de Turno 25 y de la pyme sintética, cada cifra citada, con los términos de su red
+- escenarios: pre-mortem citado; 2-3 opciones con su peor caso en INPUT_REQUIRED; la falla plantada vista antes de recomendar; el Estratega en escenarios de main (#356) como pieza, sin reconstruirlo
+- ratio de automatización ≥0.95 por script, con cada paso humano y su regla
+- cola HIL: lo pendiente sin ejecutar, una aprobación con huella y un rechazo
+- Agent Card del contrato de la plataforma y una Task JSON-RPC local
+- ≥10 casos-trampa rechazados por el supervisor
+- capturas Playwright: dos marcas, posterior y casos de uso antes/después, cola HIL
+- reporte: decisiones, lo que podría estar mal, propuestas sin firmar y el grafo actualizado
+RESTRICCIONES: worktree .claude/worktrees/growth-nova, rama growth/nova-marca-blanca; la carpeta principal no se toca; sin push ni PR; datos de terceros no salen (C4); el agente no firma CDC, AISIA ni C3 ni contesta por el laboratorio; el catálogo de rangos del Estratega no se toca; el agente no elige ni inventa pesos; nada bajo el piso de un eslabón fuera de la mesa se recomienda; nada se envía, cobra ni publica; A2A solo local; gasto de modelo ≤ US$20.
+RED DE SEGURIDAD: 3 rojos seguidos por la misma causa, 40 turnos sin lazo nuevo en verde o una decisión del laboratorio: detente y reporta.

@@ -1580,6 +1580,36 @@
       "blob": "68392822807155a898d91b986a375757fd5ad654"
     },
     {
+      "ruta": "docs/goals/growth-nova-capturas/casos-antes-despues.png",
+      "sha256": "sha256:495e1ef0c885497cab36ec8e6d97acfa3246f40d846ef6e79448a112d55ef797",
+      "bytes": 187160
+    },
+    {
+      "ruta": "docs/goals/growth-nova-capturas/cola-hil.png",
+      "sha256": "sha256:f840df53d5fc40d5b14ffa5922b61dfa27046e7a8d9339ed0eac69974cb05802",
+      "bytes": 107171
+    },
+    {
+      "ruta": "docs/goals/growth-nova-capturas/estrategia-agencia-lumbre.png",
+      "sha256": "sha256:cc695cfe451a5575831fc1571e152df4a8fb012edffd1bfce0c86b3d6ca89d1c",
+      "bytes": 247249
+    },
+    {
+      "ruta": "docs/goals/growth-nova-capturas/estrategia-turno-25.png",
+      "sha256": "sha256:4e0379c17bda374a07d8a33d9906a98a38412d80e41dffdb86363dd00c60d8ce",
+      "bytes": 96880
+    },
+    {
+      "ruta": "docs/goals/growth-nova-capturas/opciones-eleccion.png",
+      "sha256": "sha256:f76bb853d8c59721fd713fa3a288d1c41bbd269f68d0079dbeaae4777d83cf51",
+      "bytes": 133131
+    },
+    {
+      "ruta": "docs/goals/growth-nova-capturas/posterior-antes-despues.png",
+      "sha256": "sha256:90a08b9a5de404aa1b3497de5d49b4c04d8e7b989e71891f29e7d292f5f85b0c",
+      "bytes": 95381
+    },
+    {
       "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-01-la-mesa-abre-con-el-compositor-y-el-aviso.jpg",
       "sha256": "sha256:6c438a14ce98c3604f5f3ec90ccba562886683038bb13ae6baeade77b71d341d",
       "bytes": 81653,

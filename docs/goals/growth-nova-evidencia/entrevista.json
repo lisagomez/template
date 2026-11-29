@@ -1,0 +1,721 @@
+{
+  "pyme": [
+    {
+      "n": 1,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "negocio.usuario",
+      "pendientes": 20,
+      "pregunta": "Piense en su último cliente nuevo: ¿quién era y a qué se dedica?",
+      "respuesta": null,
+      "casos": 2,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        }
+      ],
+      "cambioDeCasos": null
+    },
+    {
+      "n": 2,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "negocio.dolor",
+      "pendientes": 19,
+      "pregunta": "La última vez que un cliente le buscó, ¿qué se le estaba complicando? Cuénteme lo que pasó.",
+      "respuesta": "El último fue Café Ámbar, una cafetería de especialidad del centro; nos lo recomendó otro cliente.",
+      "casos": 2,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 3,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "negocio.costo",
+      "pendientes": 18,
+      "pregunta": "¿Cuánto le costaba a ese cliente ese problema: tiempo, dinero o clientes que perdía?",
+      "respuesta": "Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [
+          "quien decide en Tostadora Bruma (sintética)|«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.»"
+        ],
+        "idos": [],
+        "iguales": false
+      }
+    },
+    {
+      "n": 4,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "negocio.flujo",
+      "pendientes": 17,
+      "pregunta": "Desde que ese cliente le encontró hasta que le pagó, ¿qué pasó paso a paso?",
+      "respuesta": "Cada suscriptor que se va eran 390 pesos al mes.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": false
+      }
+    },
+    {
+      "n": 5,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "negocio.solucion",
+      "pendientes": 16,
+      "pregunta": "En una sola frase, ¿qué le resuelve Tostadora Bruma (sintética) a ese cliente?",
+      "respuesta": "Le llevamos muestra, la probó el barista, le mandamos precios por WhatsApp y a la semana hizo su primer pedido.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 6,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "negocio.kpi",
+      "pendientes": 15,
+      "pregunta": "¿Qué número revisa cada mes para saber si va bien?",
+      "respuesta": "Café de especialidad tostado cada semana y entregado listo para servir.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": false
+      }
+    },
+    {
+      "n": 7,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "negocio.destino",
+      "pendientes": 14,
+      "pregunta": "¿Cómo le llega al cliente lo que vende: en persona, por envío o en digital?",
+      "respuesta": "Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [
+          "quien decide en Tostadora Bruma (sintética)|«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        ],
+        "idos": [
+          "quien decide en Tostadora Bruma (sintética)|«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.»"
+        ],
+        "iguales": false
+      }
+    },
+    {
+      "n": 8,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "nicho.segmentos",
+      "pendientes": 13,
+      "pregunta": "Por tipo de cliente: ¿cuántos activos tiene, cuánto le paga cada uno al mes, cuántos se fueron el último mes y a cuántos días le pagan?",
+      "respuesta": "Por ruta propia dos veces por semana y por paquetería para las suscripciones.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 9,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "oferta.promesas",
+      "pendientes": 12,
+      "pregunta": "¿Qué le promete a un cliente nuevo, y con qué lo puede demostrar?",
+      "respuesta": "Cafeterías: 18 activas, unos 6,800 al mes cada una, 0 se fue el mes pasado, pagan a 30 días. Suscriptores: 140, 390 al mes, 16 cancelaron. Restaurantes por la Distribuidora Altiplano: 90, unos 1,750 al mes cada uno, nos paga a 45 días.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 10,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "oferta.garantia",
+      "pendientes": 11,
+      "pregunta": "¿Qué pasa si un cliente queda inconforme? ¿Ha devuelto dinero alguna vez?",
+      "respuesta": "Café tostado hace menos de 7 días al entregarlo; lo demostramos con la fecha de tueste impresa en cada bolsa.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 11,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "adquisicion.canales",
+      "pendientes": 10,
+      "pregunta": "En los últimos 90 días, por cada canal: ¿cuánto invirtió, cuántos interesados llegaron, cuántos compraron y qué tipo de cliente le llega por ahí?",
+      "respuesta": "No sé; nunca nos ha tocado devolver un lote.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 12,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "finanzas.margenBruto",
+      "pendientes": 9,
+      "pregunta": "De cada peso que vende, ¿cuánto le cuesta el producto o el servicio en sí (sin renta ni sueldos)?",
+      "respuesta": "Visitas con muestra a cafeterías: 18,000 pesos, 39 interesados, 11 compraron; Referidos de clientes: 9,000 pesos, 6 interesados, 2 compraron; Pauta en redes: 24,000 pesos, 67 interesados, 5 compraron; Ferias de café: 12,000 pesos, 16 interesados, 6 compraron",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 13,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "finanzas.caja",
+      "pendientes": 8,
+      "pregunta": "¿Cuánto tiene hoy en caja y bancos?",
+      "respuesta": "Como el 42 % se nos va en grano verde, tueste y empaque.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 14,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "red.eslabones",
+      "pendientes": 7,
+      "pregunta": "¿Quién más gana con cada venta (socios, distribuidores, la agencia), cuánto recibe hoy al mes y cuánto ganaría haciendo lo mismo en otro lado?",
+      "respuesta": "Unos 210 mil pesos entre caja y banco.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 15,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "plan.objetivos",
+      "pendientes": 6,
+      "pregunta": "Para cada socio: ¿cuánto necesita ganar al mes hoy y en tres años, qué patrimonio quiere a diez, en cuántos años quiere salir y cuánto riesgo aguanta?",
+      "respuesta": "Somos dos socias: yo opero y Teresa puso el capital. La Distribuidora Altiplano se queda con el 18 % de lo de restaurantes y le dejaría unos 6 mil vender otra marca, según su propia cotización. Agencia Lumbre nos cobra 9 mil al mes; su tarifa de lista para una cuenta chica es de 8 mil.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 16,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "escenarios.premortem",
+      "pendientes": 5,
+      "pregunta": "Imagine que dentro de un año esto salió mal. Escriba por su cuenta qué pasó: quién se fue, quién dejó de pagar, qué subió y en qué mes.",
+      "respuesta": "Yo necesito 30 mil al mes hoy y 60 mil en tres años, quiero 6 millones de patrimonio a diez y salir en doce años; riesgo medio. Teresa quiere su dinero de vuelta con crecimiento, riesgo alto, salida a ocho años.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 17,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "escenarios.choques",
+      "pendientes": 4,
+      "pregunta": "De su pre-mortem entendí esto. ¿Lo confirma? Si algo está mal, corríjalo con sus palabras.\npm1 · «En el mes 8 la Distribuidora Altiplano se fue con otro tostador y perdimos la ruta de restaurantes.» → se va el aliado A1 en el mes 8 (escenario se-va-a1)\npm2 · «Desde el mes 10 las cafeterías nos pagaban a 60 días.» → pag-CAF paga 1 mes(es) más tarde en el mes 10 (escenario paga-tarde-caf)",
+      "respuesta": "En el mes 8 la Distribuidora Altiplano se fue con otro tostador y perdimos la ruta de restaurantes. Desde el mes 10 las cafeterías nos pagaban a 60 días.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 18,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "escenarios.eslabonesFuturos",
+      "pendientes": 3,
+      "pregunta": "¿Qué eslabón quiere sumar a la cadena (un revendedor, un socio), desde qué mes, y cuánto ganaría en otro lado?",
+      "respuesta": "Sí, así fue.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 19,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "escenarios.pesos",
+      "pendientes": 2,
+      "pregunta": "¿Qué tanto le cree a cada escenario? Ponga un peso a cada uno; si no sabe, dígalo y no se inventa ninguno. Escenarios: base · se-va-a1 («En el mes 8 la Distribuidora Altiplano se fue con otro tostador y perdimos la ruta de restaurantes.») · paga-tarde-caf («Desde el mes 10 las cafeterías nos pagaban a 60 días.»).",
+      "respuesta": "Quiero sumar a Lucía, una barista que capacite a las cafeterías, desde el mes 4; le ofrezco 10 mil al mes y en otra tostadora le pagan 12 mil por lo mismo.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 20,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": "escenarios.topeCaja",
+      "pendientes": 1,
+      "pregunta": "¿Cuánto es lo más que puede perder de caja frente a la mejor opción sin que el negocio peligre?",
+      "respuesta": "Base 50, que se vaya la distribuidora 30, que paguen tarde 20.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": {
+        "nuevos": [],
+        "idos": [],
+        "iguales": true
+      }
+    },
+    {
+      "n": 21,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "espera",
+      "hueco": null,
+      "pendientes": 0,
+      "pregunta": "Probé las opciones en todos sus escenarios, con sus pesos (base 50 %, se-va-a1 30 %, paga-tarde-caf 20 %), que no son un pronóstico. Escoja una y diga por qué con sus palabras; yo no elijo por usted.\n«aguanta» La que mejor aguanta el peor escenario. Peor escenario: se-va-a1. base: equilibrio 0.43, caja $0 · se-va-a1: equilibrio 0.43, caja $0 · paga-tarde-caf: equilibrio 0.42, caja $0 — no recomendable: Distribuidora Altiplano (sintética) queda debajo de su piso en base: recibe 158,044 contra 167,640 en otra parte (valor presente)\n«robusta» La de menor pérdida esperada. Peor escenario: base. base: equilibrio 1.16, caja $110,483 · se-va-a1: equilibrio 1.09, caja $16,838 · paga-tarde-caf: equilibrio 1.15, caja $125,460\n«hoy» La de hoy (solo mira el base). Peor escenario: base. base: equilibrio 2.10, caja $220,943 · se-va-a1: equilibrio 1.99, caja $33,894 · paga-tarde-caf: equilibrio 2.09, caja $251,847 — no recomendable: en base pierde más caja que el tope\nLo que dice el motor: La de menor pérdida esperada: la menor pérdida esperada de equilibrio (1.137) con tus pesos (base 50 %, se-va-a1 30 %, paga-tarde-caf 20 %); es consecuencia de esos pesos, no un pronóstico. Su peor escenario es base.",
+      "respuesta": "Hasta 150 mil pesos frente a la mejor opción.",
+      "casos": 3,
+      "listaCasos": [
+        {
+          "id": "CU-01",
+          "quien": "Cafeterías de especialidad",
+          "impide": "«Tenemos problemas con la otra tostadora: las cafeterías se quedan sin grano a media semana porque el pedido es mensual.» · «Compramos en el súper lo que haya; perdemos clientes de la mañana esos días.» · «El grano bien, pero batallamos con la molienda en cada cafetería, cada barista la ajusta a su manera.»"
+        },
+        {
+          "id": "CU-02",
+          "quien": "Suscriptores en casa",
+          "impide": "«Tenemos problemas con el envío: llega tarde cada mes y estoy por cancelar.»"
+        },
+        {
+          "id": "CU-03",
+          "quien": "quien decide en Tostadora Bruma (sintética)",
+          "impide": "«Tardamos en entregar las suscripciones: llegan dos o tres días tarde y muchos cancelan al tercer mes.» · «Las bolsas que vendemos al mes; no tenemos control de cuánto nos deja cada cliente.»"
+        }
+      ],
+      "cambioDeCasos": null
+    },
+    {
+      "n": 22,
+      "taskId": "af3c0dc1-2ad1-496c-88d5-f5f06eec73f1",
+      "estado": "completada",
+      "hueco": null,
+      "pendientes": 0,
+      "pregunta": "",
+      "respuesta": "Escojo «robusta»: prefiero la que aguanta si se va la distribuidora.",
+      "casos": 0,
+      "listaCasos": [],
+      "cambioDeCasos": null
+    }
+  ],
+  "casa": {
+    "turno": {
+      "n": 1,
+      "taskId": "41279c94-d1f8-4d17-a506-5681c946aff3",
+      "estado": "espera",
+      "hueco": "identidad.giro",
+      "pendientes": 22,
+      "pregunta": "¿A qué se dedica Turno 25, en una línea?",
+      "respuesta": null,
+      "casos": 0,
+      "listaCasos": [],
+      "cambioDeCasos": null
+    },
+    "pendientes": [
+      "identidad.giro",
+      "negocio.usuario",
+      "negocio.dolor",
+      "negocio.costo",
+      "negocio.flujo",
+      "negocio.solucion",
+      "negocio.kpi",
+      "negocio.destino",
+      "nicho.segmentos",
+      "oferta.garantia",
+      "adquisicion.canales",
+      "finanzas.ingresosMensuales",
+      "finanzas.margenBruto",
+      "finanzas.gastoFijoMensual",
+      "finanzas.caja",
+      "red.eslabones",
+      "plan.objetivos",
+      "escenarios.premortem",
+      "escenarios.choques",
+      "escenarios.eslabonesFuturos",
+      "escenarios.pesos",
+      "escenarios.topeCaja"
+    ]
+  },
+  "tareaDecision": {
+    "id": "d080b78c-2378-4683-83ba-5f94dd89e850",
+    "estado": "completada",
+    "artefactos": [
+      "decision"
+    ]
+  }
+}
