@@ -80,6 +80,9 @@ APP="$APP" SALIDA="$TMP/salida" XML="$XML" node scripts/buzon/recorrido.mjs
 CODIGO=$?
 set -e
 rm -rf "$DESTINO" && mkdir -p "$DESTINO"
-cp "$TMP"/salida/capturas/*.png "$TMP/salida/pasos.json" "$DESTINO/" 2>/dev/null || true
+# Las capturas salen en WebP desde aac59d69: copiar solo *.png dejaba la carpeta sin capturas, en silencio.
+cp "$TMP"/salida/capturas/*.webp "$TMP"/salida/capturas/*.png "$TMP/salida/pasos.json" "$DESTINO/" 2>/dev/null || true
 echo "recorrido: capturas y pasos en ${DESTINO#$RAIZ/}"
+# Si se cortó, lo que la app dijo: solo las líneas de error, nunca el log entero (lleva rutas y datos sintéticos).
+[ "$CODIGO" -eq 0 ] || { echo "recorrido: errores de la app:"; grep -E '⨯|Error|error' "$TMP/app.log" | tail -20 || true; }
 exit $CODIGO

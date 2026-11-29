@@ -19,8 +19,14 @@ mkdirSync(join(SALIDA, 'capturas'), { recursive: true });
 const pasos = [];
 const paso = (n, ok, detalle = '') => { pasos.push({ n, ok, detalle }); console.log(`${ok ? '✓' : '✗'} ${n}${detalle ? ` — ${detalle}` : ''}`); };
 
+// La guía de primer arranque de la capa (Brújula) tapa la pantalla en una sesión nueva y se come los clics: se da
+// por terminada antes de cargar, como en los recorridos del banco y de Estratega 360. Sin esto, el recorrido se
+// cortaba en el primer clic tras entrar (medido el 2026-11-28).
+const GUIA = ['capa:laboratorio:capa/laboratorio/laboratorio/capa/primer-arranque', JSON.stringify({ version: 1, terminado: true, paso: 4, nivel: 'lo-importante', voz: false })];
 const navegador = await chromium.launch();
-const pagina = await navegador.newPage({ viewport: { width: 1000, height: 1400 } });
+const contexto = await navegador.newContext({ viewport: { width: 1000, height: 1400 } });
+await contexto.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } }, GUIA);
+const pagina = await contexto.newPage();
 const foto = (nombre) => pagina.screenshot({ fullPage: true }).then((b) => guardaCaptura(b, join(SALIDA, 'capturas', `${nombre}.webp`)));
 try {
   await pagina.goto(`${APP}/buzon`);
@@ -132,13 +138,87 @@ try {
   paso('RF-19: la bandera dice que no es un veredicto', /No es un veredicto/.test(textoBandera));
   await foto('08-bandera-69b');
 
+  // --- Fase 8b: el estatus ante el SAT y la lista del art. 49 Bis (enmienda del 2026-11-28) -----------------------
+  const SIN_VEREDICTO = /válid|deducible|fecha límite|vence el|a más tardar/i;
+  const hoy = new Date().toISOString().slice(0, 10);
+  paso('RF-37: sin estatus importado, el CFDI dice «estatus no consultado»',
+    /^Estatus no consultado/.test(await pagina.locator('[data-prueba="documento"]').first().locator('[data-prueba="estatus"]').innerText()));
+
+  // Un segundo XML de la misma pyme, con otro folio y sin confirmar: el que va a recibir el «cancelado».
+  const { readFile } = await import('node:fs/promises');
+  const FOLIO_2 = 'AAAAAAAA-2222-3333-4444-555555555555';
+  await pagina.locator('[data-prueba="archivos"]').setInputFiles({ name: 'otro-folio.xml', mimeType: 'application/xml',
+    buffer: Buffer.from((await readFile(XML, 'utf8')).replace('11111111-2222-3333-4444-555555555555', FOLIO_2)) });
+  await pagina.click('[data-prueba="subir"]');
+  await pagina.locator('[data-prueba="resultados"] li').first().waitFor({ timeout: 60000 });
+
+  await pagina.goto(`${APP}/buzon`);
+  await pagina.fill('[data-prueba="49bis-oficio"]', '500-05-SINTETICO-1');
+  await pagina.fill('[data-prueba="49bis-fecha"]', '2026-07-10');
+  await pagina.fill('[data-prueba="49bis-fuente"]', 'DOF SINTÉTICO de prueba (no es una publicación real)');
+  await pagina.fill('[data-prueba="49bis-rfcs"]', 'AAA010101AAA');
+  await pagina.click('[data-prueba="49bis-revisar"]');
+  const alcance = await pagina.locator('[data-prueba="49bis-alcance"]').innerText();
+  paso('TAR-30: antes de guardar, dice a cuántos CFDI de cuántas pymes alcanza', /marcará 3 CFDI de 2 pyme\(s\)/.test(alcance), alcance.split('.')[0]);
+  await foto('08b-49bis-alcance');
+  await pagina.click('[data-prueba="49bis-guardar"]');
+  await pagina.locator('[data-prueba="49bis-aviso"]').waitFor();
+  await pagina.locator('[data-prueba="avisos-49bis"]').waitFor({ timeout: 20000 });
+  paso('RF-50: avisa por pyme del CFDI que ya estaba confirmado cuando se capturó la publicación',
+    /11111111-2222-3333-4444-555555555555/.test(await pagina.locator('[data-prueba="avisos-49bis"]').innerText()));
+
+  const estatusCsv = ['folio_fiscal,estatus,fecha_consulta', `11111111-2222-3333-4444-555555555555,Cancelado,${hoy}`,
+    `${FOLIO_2},Cancelado,${hoy}`, `BBBBBBBB-2222-3333-4444-555555555555,Vigente,${hoy}`].join('\r\n');
+  await pagina.locator('[data-prueba="estatus-archivo"]').setInputFiles({ name: 'estatus-sintetico.csv', mimeType: 'text/csv', buffer: Buffer.from(estatusCsv) });
+  await pagina.fill('[data-prueba="estatus-fuente"]', 'Verificador del SAT, consulta SINTÉTICA de prueba');
+  await pagina.click('[data-prueba="importar-estatus"]');
+  await pagina.locator('[data-prueba="estatus-aviso"]').waitFor({ timeout: 30000 });
+  const sinAsignar = await pagina.locator('[data-prueba="estatus-sin-asignar"]').innerText();
+  // 3 y no 2: el folio del primer XML también está, como receptor ajeno, en el buzón de la otra pyme (RF-33).
+  paso('RF-31, RF-33, RF-34: entran los folios del buzón (en cada buzón donde estén) y el que no está se cuenta sin asignarse',
+    /3 estatus asignado/.test(await pagina.locator('[data-prueba="estatus-aviso"]').innerText()) && /Fila 4: el folio no está en el buzón/.test(sinAsignar));
+  await foto('08c-estatus-importado');
+  await pagina.goto(`${APP}/buzon`);
+  const avisoEstatus = await pagina.locator('[data-prueba="avisos-estatus"]').waitFor({ timeout: 20000 })
+    .then(() => pagina.locator('[data-prueba="avisos-estatus"]').innerText(), () => '');
+  paso('RF-42: el «cancelado» que llegó después de confirmar se avisa con su folio y su fecha',
+    new RegExp(`11111111-2222-3333-4444-555555555555 salió «cancelado» en la consulta del ${hoy}`).test(avisoEstatus), avisoEstatus || 'sin aviso de estatus');
+
+  await pagina.goto(`${APP}${enlace}`);
+  const delConfirmado = await pagina.locator('[data-prueba="documento"]', { hasText: '11111111-2222-3333-4444-555555555555' }).locator('[data-prueba="estatus"]').innerText();
+  paso('el CFDI ya confirmado muestra su estatus «cancelado» con fecha y fuente', /cancelado, según/.test(delConfirmado), delConfirmado.slice(0, 120));
+  const conEstatus = pagina.locator('[data-prueba="documento"]', { hasText: FOLIO_2 });
+  const textoEstatus = await conEstatus.locator('[data-prueba="estatus"]').innerText();
+  paso('RF-36, RF-40: el estatus se ve con su fuente y su fecha, y no es un veredicto',
+    /cancelado, según Verificador del SAT/.test(textoEstatus) && textoEstatus.includes(hoy) && /No es un veredicto/.test(textoEstatus) && !SIN_VEREDICTO.test(textoEstatus));
+  const textoBandera49 = await conEstatus.locator('[data-prueba="bandera-49bis"]').innerText();
+  paso('RF-44 a RF-48: la bandera del art. 49 Bis lleva oficio, fecha del DOF, la nota y la regla del plazo',
+    /500-05-SINTETICO-1/.test(textoBandera49) && /2026-07-10/.test(textoBandera49) && /puede no abarcar/.test(textoBandera49) && /treinta días naturales/.test(textoBandera49));
+  paso('RF-49: ninguna fecha límite calculada', !SIN_VEREDICTO.test(textoBandera49));
+  await conEstatus.locator('[data-prueba="guardar-rfc_emisor"]').click();
+  await pagina.locator('[data-prueba="documento"]', { hasText: FOLIO_2 }).locator('[data-prueba="estatus-revisado"]').waitFor();
+  const bloqueado = pagina.locator('[data-prueba="documento"]', { hasText: FOLIO_2 });
+  paso('RF-39: con el estatus «cancelado» sin revisar, «Confirmar» sigue deshabilitado y dice por qué',
+    !(await bloqueado.locator('[data-prueba="confirmar"]').isEnabled()) && /revisar el estatus ante el SAT/.test(await bloqueado.locator('[data-prueba="pendientes"]').innerText()));
+  await foto('08d-estatus-bloquea');
+  const forzado39 = await pagina.evaluate(async (url) => (await fetch(url, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ accion: 'confirmar' }) })).json(),
+    `${APP}/api/buzon/documentos/${await bloqueado.getAttribute('data-id')}`);
+  paso('RF-39: aunque se llame a la API a mano, la base no deja confirmar', /cancelado» o «no encontrado/.test(forzado39.error ?? ''), forzado39.error ?? '');
+  await bloqueado.locator('[data-prueba="estatus-revisado"]').click();
+  await pagina.locator('[data-prueba="documento"]', { hasText: FOLIO_2 }).locator('[data-prueba="confirmar"]:enabled').waitFor();
+  await pagina.locator('[data-prueba="documento"]', { hasText: FOLIO_2 }).locator('[data-prueba="confirmar"]').click();
+  await pagina.locator('[data-prueba="documento"][data-estado="confirmado"]', { hasText: FOLIO_2 }).waitFor();
+  paso('RF-39: marcado el estatus como revisado, la persona confirma', true);
+  await foto('08e-estatus-revisado');
+
   // --- Fase 6: la medición (RF-5, RF-8, RF-20, RF-21) -------------------------------------------------------------
   await pagina.goto(`${APP}${enlace}`);
-  for (const [mes, fase, horas, cfdi] of [['2026-09', 'previo', '12.5', '40'], ['2026-10', 'piloto', '4', '']]) {
+  for (const [mes, fase, horas, cfdi, estatus] of [['2026-09', 'previo', '12.5', '40', ''], ['2026-10', 'piloto', '4', '', '0.5']]) {
     await pagina.fill('[data-prueba="horas-mes"]', mes);
     await pagina.selectOption('[data-prueba="horas-fase"]', fase);
     await pagina.fill('[data-prueba="horas-horas"]', horas);
     await pagina.fill('[data-prueba="horas-cfdi"]', cfdi);
+    await pagina.fill('[data-prueba="horas-estatus"]', estatus);
     await pagina.click('[data-prueba="horas-registrar"]');
     await pagina.locator('[data-prueba="horas-registradas"] tr', { hasText: mes }).waitFor();
   }
@@ -151,6 +231,8 @@ try {
   paso('RF-8: las cifras llevan el seudónimo y números, sin RFC ni folio',
     /^pyme,mes,fase,horas/.test(cifrasCsv) && /pyme-[0-9a-f]{10},2026-09,previo,12\.5,40,/.test(cifrasCsv)
     && !/[A-ZÑ&]{3,4}[0-9]{6}[A-Z0-9]{3}|[0-9a-f]{8}-[0-9a-f]{4}-/i.test(cifrasCsv), cifrasCsv.trim().split('\r\n').slice(1).join(' | '));
+  paso('RF-51, RF-52: el tiempo de estatus sale aparte, al final, y vacío en el mes previo',
+    /,horas_estatus\r\n/.test(cifrasCsv) && /,2026-10,piloto,4,\d+,[\d.]*,0\.5\r\n/.test(cifrasCsv) && /,2026-09,previo,12\.5,40,,\r\n/.test(cifrasCsv));
   await foto('10-cifras');
 
   await pagina.goto(`${APP}/buzon`);
@@ -190,6 +272,7 @@ try {
   await foto('06-revocado');
 } catch (e) {
   paso('el recorrido se cortó', false, String(e?.message ?? e).split('\n')[0]);
+  await foto('99-donde-se-corto').catch(() => {});
   await foto('error');
 } finally {
   await navegador.close();

@@ -247,3 +247,31 @@ documentos sigue sin salida.
 - **Aplicar en**: toda migración de Supabase. La guarda solo mira las del buzón; extenderla a `prueba:migraciones` es
   cambiar un gate, y va con su propio CDC si el laboratorio lo quiere.
 
+### 2026-11-28: redefinir una función en una migración nueva deja muertas las siembras de la vieja
+- **Error**: la enmienda redefine la regla de confirmación, el retiro y el cierre. Cuatro siembras seguían sembrando en
+  la definición vieja, la migración nueva la pisaba y la conducta no cambiaba: «la siembra no cayó». Ya había pasado en
+  la fase 6, arreglado entonces con el nombre del archivo escrito a mano.
+- **Fix**: `vigenteDe(funcion)` en `despacho-pglite.mjs` busca la última migración que la define, y las siembras la usan.
+- **Aplicar en**: toda siembra sobre una función que una migración posterior pueda redefinir.
+
+### 2026-11-28: el mismo folio puede estar en el buzón de dos pymes
+- **Error**: el casado por folio guardaba un documento por folio. El XML del recorrido estaba en su pyme y, como
+  «receptor ajeno», en otra; el estatus caía en el ajeno y el CFDI confirmado seguía diciendo «estatus no consultado».
+  Las pruebas puras no lo veían: su fixture tenía un documento por folio.
+- **Fix**: el estatus es del CFDI y va a cada documento con ese folio, salvo la impresa emparejada. Prueba nueva.
+- **Aplicar en**: todo lo que case por folio: el índice único es por pyme y tipo, no global.
+
+### 2026-11-28: el recorrido estaba roto en `main` por la guía de primer arranque
+- **Error**: la guía de la capa (Brújula) abre un diálogo modal en una sesión nueva y se come los clics: el recorrido
+  se cortaba en el primer clic tras entrar, con o sin la enmienda. Además, `recorrido.sh` copiaba solo `*.png` y las
+  capturas salen en WebP desde aac59d69: cada corrida dejaba la carpeta sin capturas, en silencio.
+- **Fix**: la guía se da por terminada en `localStorage` antes de cargar, como en los recorridos del banco y de
+  Estratega 360; se copian `*.webp`; al cortarse queda una captura y las líneas de error de la app.
+- **Aplicar en**: todo recorrido en el navegador sobre el layout principal.
+
+### 2026-11-28: `prueba:buzon` se había comido su tope
+- **Error**: con dos núcleos node corre los archivos de uno en uno, y cada prueba de base migraba de cero (~5,9 s, 2,4
+  de ellos solo en arrancar PGlite). Con la enmienda la suite llegó a 137 s contra un tope de 120.
+- **Fix**: el arnés guarda por archivo de pruebas la base migrada y la clona (~0,65 s). Para una siembra, la base hasta
+  justo antes de la migración sembrada, y aplica desde ahí. 84 s con dos núcleos. El tope no se tocó.
+- **Aplicar en**: toda suite sobre PGlite con migraciones; medir con `taskset -c 0-1` antes de subir pruebas.
