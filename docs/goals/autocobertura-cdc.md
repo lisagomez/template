@@ -2,6 +2,11 @@
 
 > **Sin firmar.** Borrador para el laboratorio. Al firmar se pega en `.claude/gobernanza/BITACORA-CDC.md` y este documento
 > queda como evidencia. No hay ninguna entrada «pendiente» dentro de la bitácora.
+>
+> **Firmado el 2026-11-28, después del merge (#381), con candado.** Al revisarlo salió que el encierro no cubre la corrida
+> de cobertura y que el motor ejecuta lo generado antes del filtro. La entrada firmada (en la bitácora, «el departamento de
+> cobertura del trío entra con candado») aprueba el juez con pruebas ya escritas y `prueba:auth`, y deja cerrado el modelo
+> hasta la fase 5. Su «Riesgo» de abajo se queda corto: la medición está en la entrada.
 
 ## Lo que cambia y por qué
 
