@@ -46,6 +46,11 @@ export function dirDe(id: string, lab = DIR_LAB): string {
 const AQUI = dirname(fileURLToPath(import.meta.url))
 export const DIR_TOOLS = join(AQUI, '..', '..', '..')
 export const DIR_GN = join(DIR_TOOLS, 'estudio-dashboards', 'laboratorio')
+/**
+ * Dónde dejan los recorridos su evidencia. La de `evidencia/` está versionada y es la del laboratorio por defecto
+ * (`~/.t25-lab`). Un laboratorio con `T25_LAB` propio la guarda en `<lab>/evidencia` y no pisa la del repo.
+ */
+export const DIR_EVIDENCIA = process.env['T25_LAB'] ? join(DIR_LAB, 'evidencia') : join(DIR_TOOLS, 'plataforma', 'evidencia')
 
 /** Los CSV de Golfo Norte: fuera de git, en el `.datos/` del checkout principal (el worktree no los trae). */
 export function fuenteGolfoNorte(): string {

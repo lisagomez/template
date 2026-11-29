@@ -7,8 +7,29 @@
 - **`consultaFts` y `titulosLocales`** (`./borde`): la normalización del Worker y la respuesta fuera del borde, una sola
   vez. `cli-baja-y-salida` usa las mismas; las cinco preguntas viven en `PREGUNTAS_SALIDA` (`laboratorio/tenants.ts`).
 - Una prueba nueva (`pruebas/borde-real.ts`): la normalización de `./borde` es la de `borde/worker.mjs` en entradas
-  difíciles, y `titulosLocales` responde con la consulta del Worker. Dos contrapruebas en rojo sobre el `dist`. 62/62.
+  difíciles, y `titulosLocales` responde con la consulta del Worker. Dos contrapruebas en rojo sobre el `dist`. 65/65 con
+  las de la 0.5.2.
 - No sube la versión: dos funciones nuevas en `./borde`; ningún consumidor cambia de comportamiento.
+
+## 0.5.2 — 2026-11-28 (lo que destapó montar un laboratorio aparte en `~/code/t25`)
+- **Las notas de un release no nombran otra versión que la que lleva.** El 1.0.0 construido en un laboratorio nuevo
+  decía «Oráculo 1.6.0 y Estudio 0.1.0» en el informe que lee el admin antes de aprobar, y llevaba el Oráculo 2.0.0:
+  las notas las escribe una persona y las versiones las pone el código de `tools/` al construir. Ahora el constructor se
+  niega, antes de escribir nada, si las notas nombran un producto con una versión distinta (`revisaNotas`). Las del
+  1.0.0 ya no nombran versiones. Los de 1.6.0, 1.7.0, 1.8.0, 1.9.0 y 2.0.0 nombran la de la plataforma de su día y, con
+  el código de hoy, no se reconstruyen en un laboratorio nuevo: es lo correcto, porque su texto contaría otro release.
+  Los demás sí. Los publicados no cambian.
+- **El F2 ataca la base de t-centro del laboratorio que corre.** El `ATTACH` apuntaba a una ruta fija de `~/.t25-lab`
+  (versión 1.5.0): desde otro laboratorio atacaba una base ajena o inexistente, y la fila podía salir verde sin haber
+  probado nada. Ahora la ruta sale de la versión aplicada de t-centro, y una fila previa exige que esa base exista.
+- **Los recorridos no pisan la evidencia versionada.** F3, §9, baja y salida, borde y borde real escribían siempre en
+  `tools/plataforma/evidencia/`. Con `T25_LAB` propio escriben en `<lab>/evidencia` (`DIR_EVIDENCIA`); sin él, como antes.
+- **Los sabotajes vivos leen las credenciales del laboratorio vivo** (`T25_LAB_VIVO`, por defecto `T25_LAB` o
+  `~/.t25-lab`), no de `~/.t25-lab` a ruta fija.
+- Pruebas nuevas en `pruebas/release.ts` (las notas) y `pruebas/laboratorio.ts` (dónde cae la evidencia y que ningún
+  recorrido vuelva a fijar la ruta de un laboratorio), cada una con su contraprueba. 64/64 con las seis del borde
+  real que llegaron de `main`. La revisión de rutas fijas también cubre su `cli-borde-real`, que escribía en la
+  evidencia del repo.
 
 ## Sin versión nueva — 2026-11-28 (PRP-020, fase 14: el borde medido en una cuenta real de Cloudflare)
 - **`cli-borde-real`** crea en una cuenta REAL las tres D1 (jurisdicción `us`), el Worker en workers.dev con su Durable

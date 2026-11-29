@@ -194,7 +194,7 @@ CSRF en los POST y CSP. La web de producción iría en `src/` (golden path del r
 
 | Campo | Valor | Nota |
 |---|---|---|
-| Nombre y versión | `@tu-scope/plataforma` 0.5.1 | `private: true`, `UNLICENSED`: no se publica; publicar es gate humano |
+| Nombre y versión | `@tu-scope/plataforma` 0.5.2 | `private: true`, `UNLICENSED`: no se publica; publicar es gate humano |
 | Runtime | Node `>=22.18` | medido con 26.13.1 |
 | Dependencia | `zod` 4.6.7 | la única del núcleo |
 | Peers opcionales | `@a2a-js/sdk` 1.3.0, `@electric-sql/pglite` 0.5.8, `@tu-scope/estudio-dashboards` 0.1.0, `@tu-scope/sala-a2a` 0.1.0 | pineados exactos |

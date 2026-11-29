@@ -2,6 +2,11 @@
 
 **Al día al:** 2026-11-28
 
+> 28/11: **0.5.2** en `main` (#387). El laboratorio montó un laboratorio aparte en `~/code/t25`
+> (datos y llaves ahí, el código es el del repo; lo maneja `~/code/t25/t25`). Destapó tres fallos de la misma clase, «el
+> recorrido supone `~/.t25-lab`»: notas de release con versiones viejas en el informe del admin, el `ATTACH` del F2 a ruta
+> fija y la evidencia versionada pisada por el F3. Están arreglados con prueba y contraprueba (`CAMBIOS.md`).
+
 > 24/11: **0.4.4** en `main` (#355, con el #358: README de instalación y uso, SDD y PRP-020). Cierra N19, N20 y N22,
 > los riesgos 14, 15 y 19 del reporte. El laboratorio aprobó el PRP-020 para las fases 8 a 11; las 12 a 15 siguen
 > bloqueadas por firma. El avance de cada fase está en el propio PRP.
@@ -28,8 +33,8 @@ El laboratorio vive en `~/.t25-lab` y la llave en `~/.config/t25-plataforma/`, l
   bitácora, porque en ese alcance no toca nada de C1. Lo que no puede salir de México va en el modo en su red. Para un
   cliente, otra revisión de la AISIA (TAR-27). Sin validar: RF-49 en la cuenta real, R2, coste y plan de pago.
   Las medidas se hicieron el **28/11** (fase 14 del PRP-020, avance en el propio PRP): cuenta nueva «t25-plataforma»
-  en plan gratuito, R2 sin activar (pide tarjeta), token de 7 días en `~/.config/t25-plataforma/cloudflare/` que
-  caduca el 06/12. `cli-borde-real` crea, mide y borra todo; la cuenta quedó vacía. La «Default account» es la de la
+  en plan gratuito, R2 sin activar (pide tarjeta), token de 7 días, ya revocado y sin
+  copia en la máquina. `cli-borde-real` crea, mide y borra todo; la cuenta quedó vacía. La «Default account» es la de la
   mesa del experto: el guion se niega a crear en una cuenta con recursos ajenos.
 - **Publicar el MCP remoto y el A2A**: sin firmar hasta tener el C3, la AISIA de los agentes y un IdP real. Hasta
   entonces, todo en loopback.
