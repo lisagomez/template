@@ -14,6 +14,11 @@
 > - **la lista 69-B no existe** en el repo.
 >
 > **Aprobado por el laboratorio el 2026-10-06.**
+>
+> **Enmienda del 2026-11-28 (RF-31 a RF-52 y RF-8 enmendado): aprobada por el laboratorio el mismo día.** Se
+> construye en la fase 8b de las tareas, antes del checkpoint humano. Su plan está en la sección «Enmienda del
+> 2026-11-28» de abajo, y su modelo de amenazas, en la del C3. Sigue siendo un **LOOP**, porque todo se apoya en
+> piezas que ya existen.
 
 ## Módulos y requisitos que cubren
 
@@ -91,6 +96,25 @@ archivo de confirmados, que entra a su contabilidad; el archivo de cifras para e
 Un solo despacho es una sola organización: el RLS separa por organización, ninguna superficie usa
 `service_role` (C7), y la persona del despacho ve a todas sus pymes, que es lo correcto.
 
+### Enmienda del 2026-11-28: el estatus importado y la lista del art. 49 Bis
+
+**Fronteras nuevas**, las dos de entrada:
+- importación del estatus que el despacho consultó: entra un archivo y no sale nada;
+- alta de una publicación del art. 49 Bis: la captura una persona a partir del DOF.
+
+| Atacante | Cómo muerde aquí | Control |
+|---|---|---|
+| O1 · Entrada maliciosa | El archivo de estatus trae fórmulas, filas enormes o columnas cambiadas | Se valida por esquema y la importación es todo o nada, como la 69-B; nada del archivo se ejecuta ni sale en el CSV de confirmados |
+| O2 · Contraparte deshonesta | Un proveedor no puede tocar el estatus, porque lo da el SAT. Lo que sí puede mentir es la impresa | No cambia: manda el XML (RF-9) y el estatus se casa por folio fiscal exacto (RF-33) |
+| Error de quien importa | Un estatus pegado a otro CFDI o una consulta con fecha imposible | Solo el folio exacto (RF-33); lo que no casa o es anterior a la emisión no se asigna y se avisa (RF-34, RF-35); una fecha futura se rechaza; se guarda la huella del archivo |
+| Error de quien captura el art. 49 Bis | Un RFC mal tecleado señala a otro proveedor (C4) | El RFC se valida con su formato, y antes de guardar la pantalla dice «esto marcará N CFDI de M pymes» y pide confirmar; la bandera lleva el oficio y la fecha para cotejar (RF-45) |
+| O3 · Fatiga de aprobación | «Estatus no consultado» en todos los CFDI acostumbra a no leerlo | Es una línea que no bloquea (RF-38); lo que sí importa, «cancelado» o «no encontrado», va a revisión y bloquea (RF-39) |
+| Certeza falsa (C4) | «Vigente» leído como «válido» o una fecha límite mal contada | Ningún estatus es veredicto (RF-40); no hay fecha límite calculada (RF-49); una prueba rechaza «válido», «deducible» y «fecha límite» en lo que se muestra |
+| Fuga hacia el laboratorio | El tiempo de estatus arrastra un folio | Va en el mismo archivo de cifras, con el mismo guardián anti-fuga (RF-8) |
+
+No se abre ninguna frontera de salida. El buzón no consulta al SAT (RF-32) ni vigila el DOF, así que la red de los
+documentos sigue sin salida.
+
 ## Cobertura de los criterios de finalización
 
 | Criterio | Cómo se cumple |
@@ -121,6 +145,65 @@ Un solo despacho es una sola organización: el RLS separa por organización, nin
 | 3 · ¿Basta una pyme? | La exportación lleva el número de pymes con los dos meses completos; el umbral lo pone el laboratorio |
 | 4 · ¿Qué contrato recibe la cifra? | El del extractor seguro; el del ERP no tiene el campo, y añadirlo es decisión del laboratorio |
 | 5 · ¿Qué pone el despacho? | `configura:deploy` dice si su máquina alcanza; sin máquina, el piloto no arranca |
+
+## Enmienda del 2026-11-28: estatus ante el SAT y lista del art. 49 Bis
+
+**Mapa de lo que existe, medido el 2026-11-28:**
+- el patrón de importación fechada y todo o nada está construido para la 69-B (`buzon_importa_69b`, con fuente, fecha,
+  huella y conteo de descartes), y su bandera no tiene campo de veredicto;
+- el RF-17 lo exige la base: el disparador de `buzon_documentos` no deja pasar a `confirmado` un CFDI con un campo en
+  `revisionHumana`, y un confirmado ya no cambia;
+- el folio fiscal está en `buzon_documentos.uuid`, en mayúsculas y con su formato comprobado;
+- las horas viven en `buzon_horas`, por pyme y por mes;
+- el retiro borra los documentos de la pyme, y el cierre borra pymes y listas con `where true`;
+- **no hay estatus ni lista del art. 49 Bis en ninguna parte del repo.**
+
+| Módulo | Dónde | RF |
+|---|---|---|
+| Estatus importados, casados por folio y con fecha de consulta, fuente y huella del archivo | migración nueva + `services/estatus.ts` (puro, como `lista-69b.ts`) | RF-31, RF-33 a RF-35, RF-41 |
+| El estatus «cancelado» o «no encontrado» bloquea la confirmación hasta que una persona lo revise | el disparador de confirmación, que suma esa condición a la del RF-17 | RF-39 |
+| Lo que ve el contador: estatus con fecha y fuente, «estatus no consultado», banderas del art. 49 Bis con oficio, fecha, la nota y la regla del plazo | `revision-documento.tsx` | RF-36 a RF-38, RF-40, RF-44 a RF-49 |
+| Alta de una publicación del art. 49 Bis: oficio, fecha de publicación en el DOF, fuente y RFC | migración nueva + `services/lista-49bis.ts` + un formulario junto a `importa-lista-69b.tsx` | RF-44 a RF-46 |
+| Avisos de lo que llega después de confirmar | una vista calculada, sin tabla de avisos: confirmados con estatus posterior, y confirmados de un RFC publicado | RF-42, RF-43, RF-50 |
+| Tiempo de estatus aparte | `buzon_horas` gana una columna propia, que puede ir vacía; las cifras la llevan | RF-51, RF-52, RF-8 |
+| Retiro y cierre | los estatus caen en cascada con su documento; las importaciones y la lista del art. 49 Bis se borran al cierre, y la constancia los cuenta | RF-4, RF-27, RF-29 |
+
+**Decisiones, y lo que se descartó:**
+- **El estatus entra con dos formatos.** Uno es el archivo de metadatos de la descarga masiva del SAT, que el despacho
+  ya tiene. El otro es un CSV mínimo (folio, estatus, fecha de consulta y fuente), que cualquier herramienta o una
+  consulta a mano en el verificador del SAT pueden llenar. **El formato de los metadatos se mide sobre la
+  documentación oficial o un archivo real antes de escribir el lector**, como se hizo con la 69-B. Si el formato no
+  trae la fecha de la consulta, la declara quien importa, y en pantalla se ve que es declarada.
+- **«No encontrado» solo sale del verificador**, porque los metadatos solo listan lo que el SAT tiene. El CSV mínimo
+  lo admite.
+- **La revisión del estatus es su propia marca.** El RF-39 no reescribe los campos del CFDI: el disparador también
+  bloquea la confirmación mientras el último estatus sea «cancelado» o «no encontrado» y nadie lo haya marcado como
+  revisado después de importarlo. La marca guarda cuándo se revisó, pero no quién (RF-21).
+- **La publicación del art. 49 Bis se captura a mano.** Hasta la primera, del 2026-07-10, son pocos oficios, y el
+  DOF no los da en datos abiertos. Leer el DOF solo sería código para un volumen que no existe; se revisa si las
+  publicaciones crecen.
+- **Los avisos se calculan y no se guardan.** Una tabla de avisos tendría que borrarse, deduplicarse y entrar en el
+  cierre; una consulta sobre lo que ya está en la base da lo mismo.
+- **La columna de tiempo de estatus puede ir vacía.** En el mes previo no se consultaba, y vacío no es cero.
+- **Descartado: consultar el estatus desde el buzón** (RF-32), aunque sea con una consulta mínima. Abriría salida en
+  la red de los documentos y sacaría datos de los proveedores (C4). El laboratorio eligió el camino a) el 2026-11-28.
+
+**Gates y riesgos:**
+- Las pruebas nuevas entran en `prueba:buzon`, con siembras que quitan cada regla: el bloqueo del RF-39, el casado
+  por folio exacto, el rechazo de la fecha imposible y el texto sin veredicto. Si la `guarda` del gate en el padrón
+  deja de describir lo que mide, ponerla al día es un CDC.
+- `prueba:migraciones` aplica la migración nueva, y la guarda del buzón exige `where` en cada DELETE y UPDATE.
+- **Riesgo · el formato de los metadatos.** Si medido no trae el estatus de cancelación, el despacho usaría solo el
+  CSV mínimo, con más trabajo. Lo dice la tarea de formato antes de construir.
+- **Riesgo · el art. 49 Bis cambia de forma.** Si el SAT empieza a publicar la lista en su portal en otro formato, la
+  captura a mano sigue sirviendo y el lector se añade aparte.
+
+**Las dudas nuevas de la spec, en el plan:**
+
+| Duda | Qué hace el plan mientras sigue abierta |
+|---|---|
+| ¿Hay bajas de la lista del art. 49 Bis? | No hay forma de retirar una bandera; si las hay, se añade una situación «baja», como «Desvirtuado» en la 69-B |
+| ¿Conteos de riesgo al laboratorio? | No se exportan: el RF-8 no los incluye y el RF-30 lo cierra. Si el laboratorio los pide, es otra enmienda |
 
 ## Aprendizajes
 

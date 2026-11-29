@@ -172,9 +172,44 @@
       `TPL-piloto-buzon-cfdi` entra en la fila del Extractor documental del índice del portafolio. El contrato del
       extractor dice que su «Costo actual» se medirá con este piloto (RF-23, RF-24).
 
+## Fase 8b — Enmienda del 2026-11-28: estatus ante el SAT y lista del art. 49 Bis
+
+> Sale de la enmienda de la spec (RF-31 a RF-52 y RF-8 enmendado) y de la sección del mismo nombre en el plan, aprobados
+> por el laboratorio el 2026-11-28. Va
+> antes del checkpoint humano y con corpus sintético, como las fases 2 a 8. Las tareas siguen en TAR-25 para no
+> renumerar las de las fases 9 y 10, que se citan desde fuera.
+
+- [ ] **TAR-25 · Formatos medidos antes de escribir un lector**: el archivo de metadatos de la descarga masiva (sus
+      columnas, si trae el estatus y la fecha de cancelación, y si trae o no la fecha de la consulta) y la
+      publicación del DOF del 2026-07-10 (qué trae de cada oficio: número, fecha, nombre y RFC). La evidencia se pega
+      aquí, igual que la del listado 69-B.
+- [ ] **TAR-26 · Migración del estatus y del art. 49 Bis**: estatus casados por folio, sus importaciones con fuente,
+      fecha y huella, la marca de revisado, las publicaciones del art. 49 Bis con su RFC y la columna de tiempo de
+      estatus. Con RLS por organización, ninguna policy con `service_role`, la cascada del retiro (RF-4), el borrado
+      del cierre con `where true` (RF-27) y la constancia (RF-29). Prueba: `prueba:migraciones` y las de la base en
+      PGlite, con siembras.
+- [ ] **TAR-27 · Importar el estatus** (RF-31 a RF-35, RF-41): todo o nada; solo el folio exacto; lo que no casa, lo
+      anterior a la emisión y lo futuro no se asigna y se cuenta; dos estatus distintos se avisan.
+- [ ] **TAR-28 · El bloqueo del RF-39**: con el último estatus «cancelado» o «no encontrado», la base no deja
+      confirmar hasta la marca de revisado, aunque se llame a la API a mano. Siembra: quitar la condición y exigir que
+      la confirmación pase.
+- [ ] **TAR-29 · Lo que ve el contador** (RF-36 a RF-38, RF-40, RF-44 a RF-49): el estatus con su fecha y su fuente,
+      «estatus no consultado» sin bloqueo, y la bandera del art. 49 Bis con oficio, fecha del DOF, la nota y la regla
+      del plazo. Una prueba rechaza «válido», «deducible» y «fecha límite» en el texto.
+- [ ] **TAR-30 · Alta de una publicación del art. 49 Bis** (RF-44 a RF-46): el RFC con su formato, la fecha tomada
+      de la publicación y la pantalla «esto marcará N CFDI de M pymes» antes de guardar.
+- [ ] **TAR-31 · Avisos tras confirmar** (RF-42, RF-43, RF-50): confirmados con un estatus posterior y confirmados de
+      un RFC publicado, por pyme; la contabilidad y el CSV de confirmados no cambian.
+- [ ] **TAR-32 · Tiempo de estatus** (RF-51, RF-52, RF-8): columna aparte en el registro, que puede ir vacía; las
+      cifras la llevan y el guardián anti-fuga sigue igual.
+- [ ] **TAR-33 · Recorrido e inventario**: `npm run recorrido:buzon` suma la importación de estatus, un «cancelado»
+      que bloquea, la marca de revisado, el alta de una publicación y los avisos. `npm run inventario:vista` si
+      cambian las unidades. El `validate` va entero después del commit.
+
 ## Fase 9 — Checkpoint humano (sin código)
 
 - [ ] **TAR-21 · Antes del primer documento real**:
+  - fase 8b cerrada (enmienda del 2026-11-28);
   - despacho elegido;
   - su máquina medida (duda 5);
   - duda 1 resuelta;
