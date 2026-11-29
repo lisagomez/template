@@ -140,8 +140,9 @@ opencode cargan siempre (`opencode.json`).
 
 ### 2026-11-28: un gate entró al padrón sin su CDC y todo siguió en verde
 - **Error**: #379 metió `verifica:cobertura` en `validate` con su entrada aún en borrador; `verify:gobernanza` y el CI
-  salieron en verde y se fusionó. 6b revisa las firmas de las entradas que hay, y un CDC que falta no deja nada que mirar.
-- **Fix**: la firma llegó después del merge (#382), y 6b-ter (`gatesSinCdc` en `scripts/lib/firmas.mjs`, 7 siembras)
-  exige que cada gate del padrón salga nombrado en una entrada firmada. Los 6 que venían del padrón fundacional sin
-  nombre los ratificó la entrada de 6b-ter.
+  salieron en verde y se fusionó. Una hora después #381 repitió el hueco con `prueba:auth`. 6b revisa las firmas de las
+  entradas que hay, y un CDC que falta no deja nada que mirar.
+- **Fix**: las firmas llegaron después del merge (#382 y #386), y 6b-ter (`gatesSinCdc` en `scripts/lib/firmas.mjs`,
+  7 siembras) exige que cada gate del padrón salga nombrado en una entrada firmada. Los 6 que venían del padrón
+  fundacional sin nombre los ratificó la entrada de 6b-ter.
 - **Aplicar en**: todo registro que pide una entrada por cambio: vigilar también la que falta, no solo las que hay.
