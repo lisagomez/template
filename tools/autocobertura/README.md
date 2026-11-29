@@ -11,7 +11,7 @@ de Uber (Scaffolder → Generator → Executor ↔ Fixer → Validator) montado 
 - **Genera.** Un `Generador` inyectado escribe el archivo de prueba: un modelo por la clase `pruebas` de
   `routing-modelos.json`, o versiones ya escritas para juzgarlas sin red ni gasto.
 - **Corre.** `node --test` con comando fijo, dos veces: en encierro (`--permission`, sin disco ni procesos) y con cobertura
-  (lcov, acotada al módulo). Entorno limpio: ninguna llave del padre llega a la prueba.
+  (lcov, acotada al módulo, **sin** encierro). Entorno limpio: ninguna llave del padre llega a la prueba.
 - **Arregla.** Si la corrida cae, su salida vuelve al generador en el mismo intento. Si el Supervisor rechaza, el trío
   reencarga con los hallazgos, y al tope escala a una persona.
 - **Juzga de cero.** Cinco chequeos del Supervisor: `solo_lo_suyo`, `fuente_intacta` y `sin_trampas` (infirmables las dos
@@ -23,12 +23,16 @@ de Uber (Scaffolder → Generator → Executor ↔ Fixer → Validator) montado 
 - No prueba módulos con dependencias (`'use server'`, Supabase, Next, alias `@/`): los omite y dice por qué.
 - No refactoriza ni deduplica pruebas (el Refactor de AutoCover): fuera de esta versión, ver PRP-021.
 - No cierra la red de la prueba con un sandbox: en Node 22 la cierra un filtro estático (`sin_trampas`).
+- No encierra la corrida de cobertura, y el motor ejecuta lo generado antes de que `sin_trampas` lo lea: una prueba que se
+  porta bien con permisos y no sin ellos escribe fuera del workspace (medido el 2026-11-28). Por eso **con modelo no se
+  corre**: `npm run autocobertura` sin `--prueba` sale con exit 2 hasta el CDC de la fase 5.
 - No juzga si una prueba tiene sentido: eso lo hace la persona que revisa el PR.
 - No publica ni hace commit. Lo aprobado entra al repo por PR.
 
 ## Casos de uso
 
-- **Cubrir lo heredado sin pruebas**: `npm run autocobertura -- src/features/auth/services/destino.ts`.
+- **Cubrir lo heredado sin pruebas** (cerrado hasta el CDC de la fase 5: con modelo no se corre):
+  `npm run autocobertura -- src/features/auth/services/destino.ts`.
 - **Juzgar una prueba escrita a mano o por otro agente** con el mismo juez: `--prueba <archivo>`.
 - **Primer departamento con agente de código del trío**: el patrón para darle shell acotada a otro departamento.
 
@@ -46,10 +50,13 @@ de Uber (Scaffolder → Generator → Executor ↔ Fixer → Validator) montado 
 ## Estado
 
 > **Estado: construido en laboratorio (2026-11-28, PRP-021).** 28 pruebas propias. Primer módulo cubierto:
-> `auth/services/destino.ts`, 100 % de líneas y funciones, juzgado con `--prueba`. Sin corrida con modelo todavía. CDC sin
-> firmar: `docs/goals/autocobertura-cdc.md`.
+> `auth/services/destino.ts`, 100 % de líneas y funciones, juzgado con `--prueba`. Sin corrida con modelo todavía, y cerrada:
+> el CDC del 2026-11-28 lo firmó con candado (`docs/goals/autocobertura-cdc.md` queda como evidencia).
 
 ## Uso
+
+Con `generadorModelo`, lo que escriba el modelo se ejecuta sin encierro en la corrida de cobertura: no se usa hasta el
+CDC de la fase 5. Con `generadorFijo` (pruebas ya escritas) sí.
 
 ```ts
 import { armaTrio, generadorModelo, copiaAprobada, idDeTarea } from '@tu-scope/autocobertura'
