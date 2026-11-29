@@ -1,9 +1,10 @@
 # Bitácora de prácticas
 
 Una entrada por práctica, la más reciente arriba. Formato: prompt exacto, rondas, qué asombró,
-qué falló, qué palabra funcionó. Carpeta de trabajo sugerida: `practicas/<fecha>-<slug>/`.
+qué falló, qué palabra funcionó. Carpeta de trabajo: `~/animacion/practicas/<fecha>-<slug>/`, fuera del repo
+(los videos no entran a git).
 
-Es la bitácora de la skill `god-animation` (`.claude/estante/god-animation/`), sacada de la skill
+Es la bitácora de la skill `god-animation` (`.claude/skills/god-animation/`), sacada de la skill
 para que registrar una práctica no sea un CDC. Si una lección se repite en dos prácticas, se
 **propone** para `oficio.md`; si un prompt nuevo funciona, para `invocacion.md`. Esas dos viven
 en la skill: editarlas es un CDC, y las propuestas se juntan y entran juntas.
@@ -56,8 +57,8 @@ repita): **en no ficción, la vara heterogénea se cumple con orden y cifras, no
 
 **Ronda 1:** qué entregó, cuánto tardó, qué eligió el modelo por su cuenta.
 
-**Ver con ojos:** hoja de cuadros (`.claude/estante/god-animation/scripts/hoja.sh`) y sincronía
-(`.claude/estante/god-animation/scripts/sincronia.py`).
+**Ver con ojos:** hoja de cuadros (`.claude/skills/god-animation/scripts/hoja.sh`) y sincronía
+(`.claude/skills/god-animation/scripts/sincronia.py`).
 
 **Qué asombró / qué falló / qué palabra funcionó:**
 

@@ -384,6 +384,28 @@
         "prohibido": "--registry",
         "porque": "un solo registro: el de npm, el que guarda la procedencia que se verificó"
       }
+    ],
+    "god-animation": [
+      {
+        "patron": "docs/animacion/practicas\\.md",
+        "porque": "la bitácora vive fuera de la skill: registrar una práctica no es un CDC, y la skill no se edita sola después de cada práctica (decisión del laboratorio, 2026-11-15)"
+      },
+      {
+        "patron": "se \\*\\*propone\\*\\*",
+        "porque": "una lección o un prompt nuevo se PROPONE para oficio.md o invocacion.md; no sube solo"
+      },
+      {
+        "patron": "Editar la skill es un CDC",
+        "porque": "oficio.md e invocacion.md viven en la skill: cambiarlos es C1, y las propuestas entran juntas"
+      },
+      {
+        "patron": "~/animacion/practicas/",
+        "porque": "las prácticas generan MP4 y van fuera del repo: en la raíz caerían en git (.gitignore no excluye los videos)"
+      },
+      {
+        "prohibido": "README-PAQUETE|[Dd]escomprim",
+        "porque": "la nota del paquete mandaba descomprimir dentro de .claude/skills/, que es saltarse el CDC; no se copió y no vuelve"
+      }
     ]
   }
 }

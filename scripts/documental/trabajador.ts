@@ -84,7 +84,7 @@ async function corre(e: Encargo, carpeta: string, notas?: string) {
   return produce(e, carpeta, {
     ctx: await contexto(e, carpeta, notas), voz: { motor, compara, recorta: recortaSilencio },
     raizRepo: RAIZ, carpetaMotor: join(RAIZ, 'tools/documental/motor'), marca, trabajadores: 4, cacheVoz: join(carpetaDeTrabajo(), 'cache-voz'),
-    estante: join(RAIZ, '.claude/estante/god-animation'), venvPython: join(homedir(), '.venvs/god-animation/bin/python'),
+    estante: join(RAIZ, '.claude/skills/god-animation'), venvPython: join(homedir(), '.venvs/god-animation/bin/python'),
     paso: async (estacion, estado, nota) => {
       if ((await almacen.lee(id))?.estado === 'canceled') { console.error('tarea cancelada: el trabajador sale'); process.exit(0) }
       await almacen.paso(id, estacion, estado, nota)

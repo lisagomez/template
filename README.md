@@ -18,7 +18,7 @@ segun cual sea:
 | Comando | `npm run configura:deploy` + `npm run deploy` | `npm run empaqueta <nombre>` |
 
 Lo que **no** cambia entre las dos: la capa de gobernanza, el gate `npm run validate`, las
-specs y los 32 skills. Se hereda entero, construyas lo que construyas.
+specs y los 33 skills. Se hereda entero, construyas lo que construyas.
 
 Un mismo repo puede llevar las dos: la app en `src/`, y en `tools/` lo que ya reusaste
 lo bastante como para sacarlo de ahi.
@@ -43,7 +43,7 @@ laboratorio lo prueba aqui y de aqui sale lo que se licencia a clientes. Vive en
 - Supabase (Database + Auth + RLS)
 - Tailwind CSS 3.4 + shadcn/ui **cableado**: tokens en variables CSS, tema claro/oscuro, `cn()` y `Button`
 - Zustand para el estado que comparten los componentes de una feature
-- 32 Skills de Claude Code (V4 Skills 2.0)
+- 33 Skills de Claude Code (V4 Skills 2.0)
 - Specs con requisitos en notacion EARS + `docs/constitution.md`
 - `tools/` + `npm run empaqueta`: el camino de paquete reutilizable, con su integracion probada
 - **Extractor documental** listo para instalar (`tools/extractor-documental/`): OCR, codigos de
@@ -164,7 +164,7 @@ src/
     └── types/
 ```
 
-## Skills (32 total)
+## Skills (33 total)
 
 Invocables con `/nombre`; Claude tambien los activa solo segun la tarea.
 
@@ -190,6 +190,7 @@ Invocables con `/nombre`; Claude tambien los activa solo segun la tarea.
 | `/memory-manager` | Memoria persistente por proyecto |
 | `/image-generation` | Generar y editar imagenes (OpenRouter + Gemini) |
 | `/video-visuals` | Paquete visual sketchnote para videos |
+| `/god-animation` | Animación por código: video, pieza viva en HTML o mixto (material propio del laboratorio) |
 | `/autoresearch` | Auto-optimizar skills con loop autonomo |
 | `/skill-creator` | Crear nuevos skills |
 | `/knowledge-search` | Buscar en el knowledge base compilado de conversaciones |
@@ -389,7 +390,7 @@ consultarse y un verificador falla si el papel y el codigo divergen.
 
 ```bash
 npm run verify:gobernanza   # falla si la capa quedo suelta (179 comprobaciones; el propio verificador vigila esta cifra)
-npm run regresion           # C2 capa A: contratos de los 32 skills
+npm run regresion           # C2 capa A: contratos de los 33 skills
 npm run regresion -- --trampa   # C2 capa B: casos-trampa, para cada CDC
 npm run revisa:readmes      # README product first de tools/ y src/features/ (skill readme); -- --prueba lo prueba
 npm run revisa:memoria      # la memoria del proyecto: toda nota indexada, con «Al día al» y enlaces sanos (8 siembras)
@@ -642,7 +643,7 @@ o lo declara no medido y fuera de produccion.
 
 ```
 .claude/
-├── skills/                    # 32 Skills (V4 Skills 2.0)
+├── skills/                    # 33 Skills (V4 Skills 2.0)
 │   └── ai/references/         # AI Templates (11 bloques)
 ├── gobernanza/                # 7 controles, plantillas, registros y golden-sets
 ├── specs/                     # spec.md (EARS) + plan.md + tareas.md, por feature
