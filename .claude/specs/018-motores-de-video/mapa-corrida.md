@@ -169,9 +169,9 @@ Las cuentas son las de la sección 4, con cada optimización (`cuentas-optimizad
 1. **Motores residentes (recomendada).** Wan y LTX se quedan cargados a la vez, en vez de cambiar de motor en cada
    escena.
    - Cabe sin tocar la receta. Lo dice el código de Wan fijado (`wan/image2video.py` en `1ea34ff`): con
-     `offload_model=True`, al terminar cada clip pasa sus dos expertos y el T5 a la CPU y vacía la caché de la GPU,
+     `offload_model=True`, al terminar cada clip pasa sus dos expertos y el codificador de texto (umT5) a la CPU y vacía la caché de la GPU,
      así que en la GPU solo queda el VAE. LTX construye y libera sus modelos en cada llamada.
-   - Lo que cuesta es RAM: Wan retiene unos 68 GB (los expertos en bf16 y el T5). Lleva una guarda: si el pod tiene
+   - Lo que cuesta es RAM: Wan retiene unos 68 GB (los expertos en bf16 y el codificador de texto). Lleva una guarda: si el pod tiene
      poca RAM, vuelve a un motor a la vez.
    - Ahorra 6 de las 7 cargas de Wan. La carga no está medida; a unos 3 a 6 min cada una, son de 0.9 a 1.8 USD.
    - Cambia solo el servidor del pod.
