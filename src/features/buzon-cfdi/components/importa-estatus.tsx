@@ -27,9 +27,9 @@ export function ImportaEstatus() {
     router.refresh();
   }
   return (
-    <section className="space-y-2 rounded-xl bg-white p-4 shadow-sm" data-prueba="importa-estatus">
+    <section className="space-y-2 rounded-xl bg-card p-4 shadow-sm" data-prueba="importa-estatus">
       <h2 className="font-semibold">Estatus ante el SAT</h2>
-      <p className="text-xs text-gray-600">El buzón no consulta al SAT: importa el estatus que el despacho ya consultó. Acepta el archivo de
+      <p className="text-xs text-muted-foreground">El buzón no consulta al SAT: importa el estatus que el despacho ya consultó. Acepta el archivo de
         metadatos de la descarga masiva del SAT (el <code>.txt</code> separado por <code>~</code>) o un CSV con las columnas
         <code> folio_fiscal</code>, <code>estatus</code> (vigente, cancelado o no encontrado) y <code>fecha_consulta</code> (AAAA-MM-DD).
         Los metadatos no traen la fecha de la solicitud: escríbela abajo y se verá como declarada. Si la solicitud no pidió
@@ -40,11 +40,11 @@ export function ImportaEstatus() {
         <label className="block">Fecha de la consulta, si el archivo no la trae
           <input type="date" name="fecha_declarada" className="ml-2 rounded border px-2 py-1" data-prueba="estatus-fecha" />
         </label>
-        <button disabled={enviando} className="rounded-lg bg-gray-900 px-3 py-1 text-white disabled:opacity-50" data-prueba="importar-estatus">{enviando ? 'Importando…' : 'Importar estatus'}</button>
+        <button disabled={enviando} className="rounded-lg bg-primary px-3 py-1 text-primary-foreground disabled:opacity-50" data-prueba="importar-estatus">{enviando ? 'Importando…' : 'Importar estatus'}</button>
       </form>
       {aviso && <p role="status" className="text-sm" data-prueba="estatus-aviso">{aviso}</p>}
       {sinAsignar.length > 0 && (
-        <ul className="list-disc pl-5 text-xs text-amber-900" data-prueba="estatus-sin-asignar">
+        <ul className="list-disc pl-5 text-xs text-aviso-texto" data-prueba="estatus-sin-asignar">
           {sinAsignar.map((s) => <li key={`${s.fila}-${s.motivo}`}>Fila {s.fila}: {s.motivo}. No se asignó.</li>)}
         </ul>
       )}

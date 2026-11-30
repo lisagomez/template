@@ -100,8 +100,11 @@ export interface Casado { readonly asignadas: Asignada[]; readonly sinAsignar: D
 
 /**
  * Casa cada fila con su CFDI por folio fiscal EXACTO (RF-33). Lo que no casa (RF-34), lo de antes de la emisión
- * (RF-35), lo del futuro y lo que no trae fecha sin una declarada no se asigna, y se cuenta. Un folio con dos
- * estatus distintos en el mismo archivo tampoco: no se sabe cuál dijo el SAT.
+ * (RF-35), lo del futuro y lo que no trae fecha sin una declarada no se asigna, y se cuenta.
+ *
+ * Un folio repetido en el archivo: manda la consulta más reciente (RF-41), y la más vieja con otro estatus se cuenta
+ * como no asignada, con su motivo, para que la discrepancia se vea. Dos estatus distintos con la MISMA fecha no se
+ * asignan: no se sabe cuál dijo el SAT. Repetido igual, entra una vez.
  *
  * El estatus es del CFDI, no de un buzón: si el mismo folio está en el buzón de dos pymes (el suyo y, como
  * «receptor ajeno», el de otra), va a los dos. Lo cazó el recorrido del 2026-11-28: con un documento por folio, el
@@ -115,27 +118,35 @@ export function casa(leido: EstatusLeido, documentos: readonly DocumentoParaCasa
     const folio = d.uuid.toUpperCase()
     porFolio.set(folio, [...(porFolio.get(folio) ?? []), d])
   }
+  const filasPorFolio = new Map<string, FilaDeEstatus[]>()
+  for (const f of leido.filas) filasPorFolio.set(f.folio, [...(filasPorFolio.get(f.folio) ?? []), f])
   const sinAsignar: Descartada[] = [...leido.descartadas]
-  const vistos = new Map<string, FilaDeEstatus>()
-  const enConflicto = new Set<string>()
-  for (const f of leido.filas) {
-    const previa = vistos.get(f.folio)
-    if (previa && previa.estatus !== f.estatus) enConflicto.add(f.folio)
-    if (!previa) vistos.set(f.folio, f)
-  }
   const asignadas: Asignada[] = []
   let usaDeclarada = false
-  for (const f of vistos.values()) {
-    const docs = porFolio.get(f.folio) ?? []
-    const fecha = f.consultadoEl ?? fechaDeclarada
+  for (const [folio, filas] of filasPorFolio) {
+    const docs = porFolio.get(folio) ?? []
+    if (docs.length === 0) { sinAsignar.push({ fila: filas[0].fila, motivo: 'el folio no está en el buzón' }); continue }
     const emitido = docs.map((d) => d.emitido?.slice(0, 10)).find(Boolean)
-    if (enConflicto.has(f.folio)) { sinAsignar.push({ fila: f.fila, motivo: 'el archivo trae dos estatus distintos para este folio' }); continue }
-    if (docs.length === 0) { sinAsignar.push({ fila: f.fila, motivo: 'el folio no está en el buzón' }); continue }
-    if (!fecha) { sinAsignar.push({ fila: f.fila, motivo: 'sin fecha de consulta' }); continue }
-    if (fecha > hoy) { sinAsignar.push({ fila: f.fila, motivo: 'la fecha de consulta es del futuro' }); continue }
-    if (emitido && fecha < emitido) { sinAsignar.push({ fila: f.fila, motivo: 'la consulta es anterior a la emisión del CFDI' }); continue }
-    if (!f.consultadoEl) usaDeclarada = true
-    for (const doc of docs) asignadas.push({ documento_id: doc.id, estatus: f.estatus, consultado_el: fecha })
+    const validas: { f: FilaDeEstatus; fecha: string }[] = []
+    for (const f of filas) {
+      const fecha = f.consultadoEl ?? fechaDeclarada
+      if (!fecha) sinAsignar.push({ fila: f.fila, motivo: 'sin fecha de consulta' })
+      else if (fecha > hoy) sinAsignar.push({ fila: f.fila, motivo: 'la fecha de consulta es del futuro' })
+      else if (emitido && fecha < emitido) sinAsignar.push({ fila: f.fila, motivo: 'la consulta es anterior a la emisión del CFDI' })
+      else validas.push({ f, fecha })
+    }
+    if (validas.length === 0) continue
+    validas.sort((a, b) => b.fecha.localeCompare(a.fecha))
+    const [manda] = validas
+    if (validas.some((v) => v.fecha === manda.fecha && v.f.estatus !== manda.f.estatus)) {
+      sinAsignar.push({ fila: manda.f.fila, motivo: 'el archivo trae dos estatus distintos para este folio con la misma fecha de consulta' })
+      continue
+    }
+    for (const v of validas) {
+      if (v.f.estatus !== manda.f.estatus) sinAsignar.push({ fila: v.f.fila, motivo: `en el mismo archivo hay una consulta más reciente de este folio: manda la del ${manda.fecha}` })
+    }
+    if (!manda.f.consultadoEl) usaDeclarada = true
+    for (const doc of docs) asignadas.push({ documento_id: doc.id, estatus: manda.f.estatus, consultado_el: manda.fecha })
   }
   return { asignadas, sinAsignar: sinAsignar.sort((a, b) => a.fila - b.fila), fechaDeclarada: usaDeclarada }
 }

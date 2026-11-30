@@ -8,6 +8,7 @@ import { ImportaEstatus } from '@/features/buzon-cfdi/components/importa-estatus
 import { ImportaLista69B } from '@/features/buzon-cfdi/components/importa-lista-69b';
 import { cifrasDelDespacho, listaVigente, soyMiembro } from '@/features/buzon-cfdi/services/servidor/buzon';
 import { avisosDelDespacho, publicaciones49Bis } from '@/features/buzon-cfdi/services/servidor/estatus';
+import { todas } from '@/features/buzon-cfdi/services/servidor/paginas';
 import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -20,17 +21,17 @@ export default async function Pagina() {
   if (!(await soyMiembro(supabase))) {
     return <main className="mx-auto max-w-lg px-4 py-6"><p data-prueba="no-miembro">Tu cuenta no es miembro de este despacho. Las altas las hace el operador.</p></main>;
   }
-  const [{ data: pymes }, { data: vigentes }, { data: documentos }, lista, medicion, avisos, publicaciones] = await Promise.all([
+  const [{ data: pymes }, { data: vigentes }, enRevision, lista, medicion, avisos, publicaciones] = await Promise.all([
     supabase.from('buzon_pymes').select('id, rfc, nombre').order('nombre'),
     supabase.from('buzon_consentimientos').select('pyme_id, firmado_en').is('revocado_en', null),
-    supabase.from('buzon_documentos').select('pyme_id, estado'),
+    todas(() => supabase.from('buzon_documentos').select('id, pyme_id').eq('estado', 'en_revision')),
     listaVigente(supabase),
     cifrasDelDespacho(supabase),
     avisosDelDespacho(supabase),
     publicaciones49Bis(supabase),
   ]);
   const consiente = new Map((vigentes ?? []).map((c) => [String(c.pyme_id), String(c.firmado_en)]));
-  const porRevisar = (id: string) => (documentos ?? []).filter((d) => String(d.pyme_id) === id && d.estado === 'en_revision').length;
+  const porRevisar = (id: string) => enRevision.filter((d) => String(d.pyme_id) === id).length;
   return (
     <main className="mx-auto max-w-2xl space-y-4 px-4 py-6">
       <header>

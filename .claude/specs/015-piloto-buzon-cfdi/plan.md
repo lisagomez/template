@@ -275,3 +275,18 @@ documentos sigue sin salida.
 - **Fix**: el arnés guarda por archivo de pruebas la base migrada y la clona (~0,65 s). Para una siembra, la base hasta
   justo antes de la migración sembrada, y aplica desde ahí. 84 s con dos núcleos. El tope no se tocó.
 - **Aplicar en**: toda suite sobre PGlite con migraciones; medir con `taskset -c 0-1` antes de subir pruebas.
+
+### 2026-11-29: PostgREST corta en 1000 filas sin avisar, y PGlite no
+- **Error**: el Supabase del despacho entrega como máximo 1000 filas por respuesta (`PGRST_DB_MAX_ROWS`), en 200 y sin
+  decirlo. Importar el estatus leía todos los documentos de una vez: pasando de 1000, el «cancelado» de un folio de más
+  allá salía como «el folio no está en el buzón», no se guardaba y no bloqueaba nada (RF-39). Lo mismo cortaba los
+  avisos, el alcance del 49 Bis y, desde antes de la enmienda, lo que vuelve a captura manual al parar (RF-26) y las
+  cifras del laboratorio (RF-8). Además, los ids del estatus iban todos en la URL: con cientos, el servidor la
+  rechaza, el error se ignoraba y la pantalla decía «estatus no consultado». Las pruebas en PGlite no tienen ni el tope
+  ni el largo de URL; lo cazó la revisión de la rama, no una prueba.
+- **Fix**: `services/servidor/paginas.ts`: `todas` lee por páginas ordenadas por `id` hasta una página vacía y lanza
+  si hay error; `enTandas` manda los `in` de cien en cien. Toda lectura del buzón que crece con los documentos pasa por
+  ahí. `prueba-buzon-paginas.mjs` las corre contra `postgrest-falso.mjs`, que corta en 1000 y rechaza la URL larga;
+  sin la paginación caen ocho de sus doce pruebas (contraprueba del 2026-11-29). El falso también rechaza una columna
+  que la tabla no tiene: así se cazó un `id` pedido a `buzon_lista_69b_rfc`, cuya llave es compuesta.
+- **Aplicar en**: toda lectura de Supabase que pueda pasar de 1000 filas, y toda lista de ids en un filtro `in`.

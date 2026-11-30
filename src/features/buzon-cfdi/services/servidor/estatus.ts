@@ -12,6 +12,7 @@ import { alcance, bandera49Bis, type AltaDePublicacion, type Bandera49Bis, type 
 import { avisosDe49Bis, avisosDeEstatus, type AvisoDe49Bis, type AvisoDeEstatus, type ConfirmadoDelBuzon } from '../avisos.ts'
 import type { CampoLeido } from '../../types/index.ts'
 import { huellaDe, type Resultado } from './buzon.ts'
+import { enTandas, todas } from './paginas.ts'
 
 const falla = (estado: number, aviso: string): Resultado<never> => ({ ok: false, estado, aviso })
 const hoy = () => new Date().toISOString().slice(0, 10)
@@ -31,9 +32,15 @@ export async function importaEstatus(supabase: SupabaseClient, d: { bytes: Uint8
   } catch (e) {
     return falla(400, e instanceof Error ? e.message : 'no se pudo leer el archivo de estatus')
   }
-  // Sin la impresa ya emparejada: es copia de su XML, que es el que lleva el estatus.
-  const { data: docs } = await supabase.from('buzon_documentos').select('id, uuid, campos').not('uuid', 'is', null).neq('estado', 'emparejada')
-  const documentos = (docs ?? []).map((x) => ({ id: String(x.id), uuid: String(x.uuid), emitido: emitidoDe(x.campos as CampoLeido[]) }))
+  // Sin la impresa ya emparejada: es copia de su XML, que es el que lleva el estatus. TODOS los documentos: con el tope
+  // de 1000 filas, un folio de más allá salía como «no está en el buzón» y su «cancelado» no bloqueaba nada (RF-39).
+  let docs: { id: string; uuid: string; campos: CampoLeido[] }[]
+  try {
+    docs = await todas(() => supabase.from('buzon_documentos').select('id, uuid, campos').not('uuid', 'is', null).neq('estado', 'emparejada'))
+  } catch {
+    return falla(500, 'no se pudieron leer los CFDI del buzón: no se importa nada')
+  }
+  const documentos = docs.map((x) => ({ id: String(x.id), uuid: String(x.uuid), emitido: emitidoDe(x.campos) }))
   const casado = casa(leido, documentos, hoy(), d.fechaDeclarada)
   if (casado.asignadas.length === 0) {
     return falla(400, `ningún estatus casó con un CFDI del buzón (${casado.sinAsignar.length} fila(s) sin asignar): no se importa nada`)
@@ -50,14 +57,17 @@ export async function importaEstatus(supabase: SupabaseClient, d: { bytes: Uint8
 type FilaDeEstatus = { id: string; documento_id: string; estatus: EstatusDelDocumento['estatus']; consultado_el: string; revisado_en: string | null;
   buzon_importaciones_estatus: { fuente: string; fecha_declarada: boolean; importada_en: string } | null }
 
-/** Los estatus importados de cada documento, con la fuente y la fecha de su importación. */
+/**
+ * Los estatus importados de cada documento, con la fuente y la fecha de su importación. Los ids van en tandas: todos en
+ * una URL la rebasaban, el error se perdía y un CFDI cancelado se veía como «estatus no consultado».
+ */
 export async function estatusDe(supabase: SupabaseClient, documentoIds: readonly string[]): Promise<Map<string, EstatusDelDocumento[]>> {
   const por = new Map<string, EstatusDelDocumento[]>()
-  if (documentoIds.length === 0) return por
-  const { data } = await supabase.from('buzon_estatus')
+  // supabase-js tipa el embebido como lista; PostgREST lo da como objeto, porque cada estatus es de UNA importación.
+  const filas = await enTandas([...new Set(documentoIds)], (tanda) => todas(() => supabase.from('buzon_estatus')
     .select('id, documento_id, estatus, consultado_el, revisado_en, buzon_importaciones_estatus(fuente, fecha_declarada, importada_en)')
-    .in('documento_id', [...documentoIds])
-  for (const f of (data ?? []) as unknown as FilaDeEstatus[]) {
+    .in('documento_id', tanda))) as unknown as FilaDeEstatus[]
+  for (const f of filas) {
     const imp = f.buzon_importaciones_estatus
     if (!imp) continue
     const e: EstatusDelDocumento = { id: f.id, estatus: f.estatus, consultado_el: f.consultado_el, revisado_en: f.revisado_en,
@@ -79,10 +89,13 @@ export async function marcaEstatusRevisado(supabase: SupabaseClient, documentoId
 
 // --- La lista del art. 49 Bis --------------------------------------------------------------------------------------
 
-/** A cuánto alcanza la captura antes de guardarla (TAR-30): cuántos CFDI de cuántas pymes llevarían la bandera. */
+/**
+ * A cuánto alcanza la captura antes de guardarla (TAR-30): cuántos CFDI de cuántas pymes llevarían la bandera. Sin la
+ * impresa ya emparejada, que es copia de su XML: contarla daba un mismo CFDI dos veces.
+ */
 export async function alcanceDe49Bis(supabase: SupabaseClient, rfcs: readonly string[]): Promise<{ cfdi: number; pymes: number }> {
-  const { data } = await supabase.from('buzon_documentos').select('pyme_id, campos')
-  return alcance(rfcs, (data ?? []).map((x) => ({ pyme_id: String(x.pyme_id), rfc_emisor: emisorDe(x.campos as CampoLeido[]) })))
+  const docs = await todas(() => supabase.from('buzon_documentos').select('id, pyme_id, campos').neq('estado', 'emparejada'))
+  return alcance(rfcs, docs.map((x) => ({ pyme_id: String(x.pyme_id), rfc_emisor: emisorDe(x.campos as CampoLeido[]) })))
 }
 
 /** Guarda una publicación del DOF: una fila por RFC, todas juntas o ninguna (una sola inserción). */
@@ -95,9 +108,9 @@ export async function altaDe49Bis(supabase: SupabaseClient, alta: AltaDePublicac
 }
 
 export async function publicaciones49Bis(supabase: SupabaseClient): Promise<{ oficio: string; publicada_el: string; rfcs: number }[]> {
-  const { data } = await supabase.from('buzon_publicaciones_49bis').select('oficio, publicada_el, rfc').order('publicada_el', { ascending: false })
+  const filas = await todas(() => supabase.from('buzon_publicaciones_49bis').select('id, oficio, publicada_el, rfc'))
   const por = new Map<string, { oficio: string; publicada_el: string; rfcs: number }>()
-  for (const f of data ?? []) {
+  for (const f of [...filas].sort((a, b) => String(b.publicada_el).localeCompare(String(a.publicada_el)))) {
     const clave = `${f.oficio}|${f.publicada_el}`
     const previa = por.get(clave)
     por.set(clave, { oficio: String(f.oficio), publicada_el: String(f.publicada_el), rfcs: (previa?.rfcs ?? 0) + 1 })
@@ -110,9 +123,9 @@ export async function banderas49BisDe(supabase: SupabaseClient, rfcs: readonly s
   const unicos = [...new Set(rfcs.map((r) => r.trim().toUpperCase()).filter(Boolean))]
   const banderas = new Map<string, Bandera49Bis>()
   if (unicos.length === 0) return banderas
-  const { data } = await supabase.from('buzon_publicaciones_49bis').select('rfc, oficio, publicada_el, fuente').in('rfc', unicos)
+  const filas = await enTandas(unicos, (tanda) => todas(() => supabase.from('buzon_publicaciones_49bis').select('id, rfc, oficio, publicada_el, fuente').in('rfc', tanda)))
   const por = new Map<string, Publicacion49Bis[]>()
-  for (const f of data ?? []) por.set(String(f.rfc), [...(por.get(String(f.rfc)) ?? []), { oficio: String(f.oficio), publicada_el: String(f.publicada_el), fuente: String(f.fuente) }])
+  for (const f of filas) por.set(String(f.rfc), [...(por.get(String(f.rfc)) ?? []), { oficio: String(f.oficio), publicada_el: String(f.publicada_el), fuente: String(f.fuente) }])
   for (const [rfc, pubs] of por) {
     const b = bandera49Bis(rfc, pubs)
     if (b) banderas.set(rfc, b)
@@ -128,17 +141,17 @@ export interface AvisosDelDespacho {
 }
 
 export async function avisosDelDespacho(supabase: SupabaseClient): Promise<AvisosDelDespacho> {
-  const [{ data: pymes }, { data: docs }, { data: pubs }] = await Promise.all([
-    supabase.from('buzon_pymes').select('id, nombre'),
-    supabase.from('buzon_documentos').select('id, pyme_id, uuid, campos, confirmado_en').eq('estado', 'confirmado'),
-    supabase.from('buzon_publicaciones_49bis').select('rfc, oficio, publicada_el, capturada_en'),
+  const [pymes, docs, pubs] = await Promise.all([
+    todas(() => supabase.from('buzon_pymes').select('id, nombre')),
+    todas(() => supabase.from('buzon_documentos').select('id, pyme_id, uuid, campos, confirmado_en').eq('estado', 'confirmado')),
+    todas(() => supabase.from('buzon_publicaciones_49bis').select('id, rfc, oficio, publicada_el, capturada_en')),
   ])
-  const nombre = new Map((pymes ?? []).map((p) => [String(p.id), String(p.nombre)]))
-  const confirmados: ConfirmadoDelBuzon[] = (docs ?? []).map((x) => ({ id: String(x.id), pyme_id: String(x.pyme_id), uuid: x.uuid ? String(x.uuid) : null,
+  const nombre = new Map(pymes.map((p) => [String(p.id), String(p.nombre)]))
+  const confirmados: ConfirmadoDelBuzon[] = docs.map((x) => ({ id: String(x.id), pyme_id: String(x.pyme_id), uuid: x.uuid ? String(x.uuid) : null,
     rfc_emisor: emisorDe(x.campos as CampoLeido[]), confirmado_en: String(x.confirmado_en) }))
   const porDoc = await estatusDe(supabase, confirmados.map((c) => c.id))
   const llegados = [...porDoc].flatMap(([documento_id, lista]) => lista.map((e) => ({ documento_id, estatus: e.estatus, consultado_el: e.consultado_el, importada_en: e.importada_en })))
-  const capturadas = (pubs ?? []).map((p) => ({ rfc: String(p.rfc), oficio: String(p.oficio), publicada_el: String(p.publicada_el), capturada_en: String(p.capturada_en) }))
+  const capturadas = pubs.map((p) => ({ rfc: String(p.rfc), oficio: String(p.oficio), publicada_el: String(p.publicada_el), capturada_en: String(p.capturada_en) }))
   return {
     estatus: avisosDeEstatus(confirmados, llegados).map((a) => ({ ...a, pyme: nombre.get(a.pyme_id) ?? '' })),
     publicaciones: [...avisosDe49Bis(confirmados, capturadas)].map(([pyme_id, avisos]) => ({ pyme: nombre.get(pyme_id) ?? '', avisos })),

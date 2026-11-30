@@ -101,6 +101,19 @@ test('un folio con dos estatus distintos en el mismo archivo no se asigna; repet
   assert.match(c.sinAsignar[0].motivo, /dos estatus distintos/);
 });
 
+test('RF-41 en un mismo archivo: con fechas distintas manda la más reciente, y la vieja se cuenta con su motivo', () => {
+  const csv = ['folio_fiscal,estatus,fecha_consulta', `${F1},cancelado,2026-11-25`, `${F1},vigente,2026-11-20`, `${F2},cancelado,2026-12-30`, `${F2},vigente,2026-11-21`].join('\n');
+  const c = casa(leeCsvMinimo(csv), DOCS, HOY);
+  assert.deepEqual(c.asignadas, [
+    { documento_id: 'd1', estatus: 'cancelado', consultado_el: '2026-11-25' },
+    { documento_id: 'd2', estatus: 'vigente', consultado_el: '2026-11-21' },
+  ], 'la del futuro no cuenta como la más reciente: se descarta y manda la válida');
+  assert.deepEqual(c.sinAsignar.map((s) => [s.fila, s.motivo]), [
+    [3, 'en el mismo archivo hay una consulta más reciente de este folio: manda la del 2026-11-25'],
+    [4, 'la fecha de consulta es del futuro'],
+  ]);
+});
+
 test('la fecha de emisión sale del campo «fecha» que lee el extractor', () => {
   assert.equal(emitidoDe([{ clave: 'fecha', valor: '2026-10-01' + 'T' + '09:30:00' }]), '2026-10-01');
   assert.equal(emitidoDe([{ clave: 'total', valor: '1' }]), null);

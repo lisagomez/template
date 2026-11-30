@@ -9,7 +9,7 @@ const NOMBRE = { vigente: 'vigente', cancelado: 'cancelado', no_encontrado: 'no 
 export function AvisosTrasConfirmar({ avisos }: { avisos: AvisosDelDespacho }) {
   if (avisos.estatus.length === 0 && avisos.publicaciones.length === 0) return null;
   return (
-    <section className="space-y-2 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 shadow-sm" data-prueba="avisos">
+    <section className="space-y-2 rounded-xl bg-aviso-suave p-4 text-sm text-aviso-texto shadow-sm" data-prueba="avisos">
       <h2 className="font-semibold">Avisos sobre CFDI ya confirmados</h2>
       <p className="text-xs">El buzón no cambia la contabilidad ni el CSV de confirmados: revisa cada caso en tu sistema contable.</p>
       {avisos.estatus.length > 0 && (

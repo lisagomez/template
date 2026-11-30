@@ -14,6 +14,7 @@ import { bandera, decodifica, leeListado69B, type BanderaSat, type Situacion } f
 import { cifras, cifrasACsv, type CifraDelMes, type DocumentoMedido, type RegistroDeHoras } from '../medicion.ts'
 import { paraCapturaManual, pendientesACsv, type EstadoDelPiloto } from '../cierre.ts'
 import type { DocumentoDelBuzon, Revision } from '../../types/index.ts'
+import { enTandas, todas } from './paginas.ts'
 
 export type Resultado<T> = { ok: true; datos: T } | { ok: false; estado: number; aviso: string }
 const falla = (estado: number, aviso: string): Resultado<never> => ({ ok: false, estado, aviso })
@@ -125,9 +126,10 @@ export async function revisa(supabase: SupabaseClient, documentoId: string, r: R
   return error ? aviso(error) : { ok: true, datos: data }
 }
 
+/** Los documentos de una pyme, del más reciente al más viejo. Todos: el CSV de `exporta` sale de aquí. */
 export async function documentosDe(supabase: SupabaseClient, pymeId: string): Promise<DocumentoDelBuzon[]> {
-  const { data } = await supabase.from('buzon_documentos').select(COLUMNAS).eq('pyme_id', pymeId).order('recibido_en', { ascending: false })
-  return (data ?? []) as DocumentoDelBuzon[]
+  const docs = await todas<DocumentoDelBuzon>(() => supabase.from('buzon_documentos').select(COLUMNAS).eq('pyme_id', pymeId))
+  return docs.sort((a, b) => b.recibido_en.localeCompare(a.recibido_en))
 }
 
 export async function exporta(supabase: SupabaseClient, pymeId: string): Promise<string> {
@@ -172,9 +174,15 @@ export async function banderasDe(supabase: SupabaseClient, rfcs: readonly string
   const lista = await listaVigente(supabase)
   const unicos = [...new Set(rfcs.map((r) => r.trim().toUpperCase()).filter(Boolean))]
   if (!lista || unicos.length === 0) return new Map()
-  const { data } = await supabase.from('buzon_lista_69b_rfc').select('rfc, situacion').eq('lista_id', lista.id).in('rfc', unicos)
+  // En tandas, por el largo de la URL. Sin paginar: la tabla no tiene `id` (su llave es lista, RFC y situación), y cien
+  // RFC dan a lo más 400 filas, una por situación, debajo del tope de 1000.
+  const filas = await enTandas(unicos, async (tanda) => {
+    const { data, error } = await supabase.from('buzon_lista_69b_rfc').select('rfc, situacion').eq('lista_id', lista.id).in('rfc', tanda)
+    if (error) throw new Error(`el buzón no pudo leer la base: ${error.message}`)
+    return data ?? []
+  })
   const por = new Map<string, Situacion[]>()
-  for (const f of data ?? []) por.set(String(f.rfc), [...(por.get(String(f.rfc)) ?? []), f.situacion as Situacion])
+  for (const f of filas) por.set(String(f.rfc), [...(por.get(String(f.rfc)) ?? []), f.situacion as Situacion])
   const banderas = new Map<string, BanderaSat>()
   for (const [rfc, situaciones] of por) {
     const b = bandera(rfc, situaciones, { fuente: lista.fuente, actualizadaAl: lista.actualizada_al })
@@ -205,17 +213,18 @@ export async function horasDe(supabase: SupabaseClient, pymeId: string): Promise
 
 /** Las cifras del despacho entero, con seudónimo (RF-8). Una pyme sin consentimiento vigente no entra (RF-5). */
 export async function cifrasDelDespacho(supabase: SupabaseClient): Promise<{ filas: CifraDelMes[]; pymesCompletas: number }> {
-  const [{ data: pymes }, { data: vigentes }, { data: horas }, { data: documentos }] = await Promise.all([
-    supabase.from('buzon_pymes').select('id, seudonimo'),
-    supabase.from('buzon_consentimientos').select('pyme_id').is('revocado_en', null),
-    supabase.from('buzon_horas').select('pyme_id, mes, fase, horas, cfdi_recibidos, horas_estatus'),
-    supabase.from('buzon_documentos').select('id, pyme_id, tipo, estado, uuid, recibido_en, confirmado_en'),
+  const [pymes, vigentes, horas, documentos] = await Promise.all([
+    todas(() => supabase.from('buzon_pymes').select('id, seudonimo')),
+    todas(() => supabase.from('buzon_consentimientos').select('id, pyme_id').is('revocado_en', null)),
+    todas(() => supabase.from('buzon_horas').select('id, pyme_id, mes, fase, horas, cfdi_recibidos, horas_estatus')),
+    todas(() => supabase.from('buzon_documentos').select('id, pyme_id, tipo, estado, uuid, recibido_en, confirmado_en')),
   ])
-  const consienten = new Set((vigentes ?? []).map((c) => String(c.pyme_id)))
+  const consienten = new Set(vigentes.map((c) => String(c.pyme_id)))
   return cifras(
-    (pymes ?? []).map((p) => ({ id: String(p.id), seudonimo: String(p.seudonimo), consiente: consienten.has(String(p.id)) })),
-    (horas ?? []).map((h) => ({ ...h, horas: Number(h.horas), horas_estatus: h.horas_estatus === null ? null : Number(h.horas_estatus) })) as RegistroDeHoras[],
-    (documentos ?? []) as DocumentoMedido[],
+    pymes.map((p) => ({ id: String(p.id), seudonimo: String(p.seudonimo), consiente: consienten.has(String(p.id)) })),
+    horas.map((h) => ({ pyme_id: h.pyme_id, mes: h.mes, fase: h.fase, horas: Number(h.horas), cfdi_recibidos: h.cfdi_recibidos,
+      horas_estatus: h.horas_estatus === null ? null : Number(h.horas_estatus) })) as RegistroDeHoras[],
+    documentos as DocumentoMedido[],
   )
 }
 
@@ -245,12 +254,12 @@ export async function avanzaPiloto(supabase: SupabaseClient, accion: 'parar' | '
 
 /** Lo que vuelve a captura manual al parar (RF-26): todo lo no confirmado, con su pyme. */
 export async function pendientesDeCaptura(supabase: SupabaseClient): Promise<ReturnType<typeof paraCapturaManual>> {
-  const [{ data: pymes }, { data: docs }] = await Promise.all([
-    supabase.from('buzon_pymes').select('id, nombre'),
-    supabase.from('buzon_documentos').select(COLUMNAS),
+  const [pymes, docs] = await Promise.all([
+    todas(() => supabase.from('buzon_pymes').select('id, nombre')),
+    todas<DocumentoDelBuzon>(() => supabase.from('buzon_documentos').select(COLUMNAS)),
   ])
-  const nombre = new Map((pymes ?? []).map((p) => [String(p.id), String(p.nombre)]))
-  return paraCapturaManual(((docs ?? []) as DocumentoDelBuzon[]).map((d) => ({ ...d, pyme_nombre: nombre.get(d.pyme_id) ?? '' })))
+  const nombre = new Map(pymes.map((p) => [String(p.id), String(p.nombre)]))
+  return paraCapturaManual(docs.map((d) => ({ ...d, pyme_nombre: nombre.get(d.pyme_id) ?? '' })))
 }
 
 export async function pendientesEnCsv(supabase: SupabaseClient): Promise<string> {

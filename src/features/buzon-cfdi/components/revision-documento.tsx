@@ -39,7 +39,7 @@ export function RevisionDocumento({ doc, bandera, estatus, bandera49 }: Props) {
       </header>
       <p className="text-xs text-gray-600">Folio fiscal: {doc.uuid ?? 'no leído'} · <b data-prueba="sello">Sello no verificado</b>: leer bien no es autenticar.</p>
       {estatus && (
-        <div className={`rounded-lg p-2 text-sm ${estatus.alerta ? 'bg-amber-50 text-amber-900' : 'bg-gray-50 text-gray-700'}`}
+        <div className={`rounded-lg p-2 text-sm ${estatus.alerta ? 'bg-aviso-suave text-aviso-texto' : 'bg-muted text-muted-foreground'}`}
           data-prueba="estatus" data-alerta={estatus.alerta}>
           <p>{estatus.texto}</p>
           {estatus.discrepancia && <p className="text-xs" data-prueba="estatus-discrepancia">{estatus.discrepancia}</p>}
@@ -47,7 +47,7 @@ export function RevisionDocumento({ doc, bandera, estatus, bandera49 }: Props) {
         </div>
       )}
       {bandera49 && (
-        <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900" data-prueba="bandera-49bis">{bandera49.texto}</p>
+        <p className="rounded-lg bg-aviso-suave p-2 text-sm text-aviso-texto" data-prueba="bandera-49bis">{bandera49.texto}</p>
       )}
       {bandera && (
         <p className={`rounded-lg p-2 text-sm ${bandera.alerta ? 'bg-amber-50 text-amber-900' : 'bg-gray-50 text-gray-700'}`}
