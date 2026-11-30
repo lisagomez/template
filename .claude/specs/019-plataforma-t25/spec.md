@@ -9,6 +9,14 @@
 > (`docs/goals/plataforma-t25-propuesta.md`, copia de `t25_producto.md` del 2026-11-19/20); la evidencia de cada
 > requisito está en `docs/goals/plataforma-t25-reporte.md` y en la evidencia de la herramienta. Todo con tenants
 > sintéticos derivados de Golfo Norte (ficticia): ningún dato describe a una persona o negocio real.
+>
+> **Enmienda del 2026-11-28, el borde en una cuenta de Cloudflare (RF-48 y RF-57 a RF-59): aprobada por el
+> laboratorio el mismo día.** Sale de la fase 14 del PRP-020: la cuenta real se midió ese día
+> (`tools/plataforma/evidencia/borde-cuenta-real.md`) y el laboratorio decidió el alcance: Cloudflare, solo con
+> sintéticos (`.claude/gobernanza/AISIA-borde-cloudflare.md`, con el C3 del borde). RF-48 se **enmienda** en vez de
+> añadir otro que lo contradiga; antes decía: *«DONDE el producto corre en el borde emulado, EL SISTEMA le dará una
+> base por tenant accedida por binding»*. La duda de residencia queda resuelta: lo que no puede salir de México va en
+> el modo en su red. Lo ya aprobado no cambia.
 
 ## Contexto y objetivo
 
@@ -158,9 +166,10 @@ no decidido.
   firmar.
 - RF-47: SI un eslabón de la cadena del grafo o de una bitácora se altera, ENTONCES EL SISTEMA dará rojo al verificarla.
 
-**Borde elástico emulado (§8)**
+**Borde elástico (§8)**
 
-- RF-48: DONDE el producto corre en el borde emulado, EL SISTEMA le dará una base por tenant accedida por binding.
+- RF-48: DONDE el producto corre en el borde, emulado o en una cuenta de Cloudflare del laboratorio, EL SISTEMA le
+  dará una base por tenant accedida por binding.
 - RF-49: EL SISTEMA dará las mismas respuestas en el borde y fuera de él desde el mismo release.
 
 **Operación de largo plazo (§9)**
@@ -177,6 +186,15 @@ no decidido.
   constancia de borrado.
 - RF-55: EL SISTEMA calculará el costo por tenant y por celda, con `null` donde no hay dato medido.
 - RF-56: EL SISTEMA generará la matriz de compatibilidad producto × protocolo MCP × protocolo A2A × modelo semántico.
+
+**Borde en una cuenta de Cloudflare (enmienda del 2026-11-28)**
+
+- RF-57: SI el token de la cuenta alcanza más de una cuenta, o la cuenta tiene recursos sin el prefijo de la medición,
+  ENTONCES EL SISTEMA no creará nada en ella.
+- RF-58: CUANDO una medición en una cuenta real termina, o se cortó y se pide limpiarla, EL SISTEMA borrará lo que
+  anotó con el prefijo de la medición, y nada que no lo lleve.
+- RF-59: EL SISTEMA no dejará en pantalla ni en la evidencia el token, el id de la cuenta, el subdominio ni la carpeta
+  personal del laboratorio.
 
 ## Requisitos no funcionales
 
@@ -225,13 +243,16 @@ recorrido; **la confirma el laboratorio al aprobar**:
   por plan (regla de contabilidad del repo).
 - **Los tenants de una celda congelada (RF-52)**, que se quedan sin mejoras: es el precio de no degradar a todos; los
   arreglos siguen entrando.
-- **Residencia**: el borde elástico no ofrece jurisdicción México; por eso va solo emulado y bloqueado para datos reales.
+- **Residencia**: el borde elástico no ofrece jurisdicción México; por eso va emulado o en una cuenta del laboratorio,
+  solo con sintéticos (AISIA del borde, 2026-11-28), y bloqueado para datos reales. Lo que no puede salir de México va
+  en el modo en su red.
 
 ## Fuera de alcance
 
 - Publicar el MCP remoto o el frente A2A fuera de `127.0.0.1`, o registrarlos en el `.mcp.json` de un agente: gate
   humano con C3 + C4 (CDC 6 de las propuestas).
-- Una cuenta real de Cloudflare, sus costes y su latencia real; Containers, Hyperdrive y Postgres elástico (CDC 4).
+- En una cuenta de Cloudflare: datos que no sean sintéticos, R2, el coste en dinero y un plan de pago; Containers,
+  Hyperdrive y Postgres elástico (CDC 4). La cuenta real con sintéticos entra por la enmienda del 2026-11-28.
 - Un IdP real: el SSO del laboratorio demuestra el flujo, no autentica personas.
 - Datos reales de cualquier persona o negocio.
 - La custodia, rotación y firma múltiple de la llave real de releases, y Sigstore keyless (CDC 5).
@@ -254,7 +275,8 @@ sabotajes 43/43 en rojo, validate 39/39, sexta comprobación del revisor sin blo
 
 - [NECESITA ACLARACIÓN] ¿Qué producto sale primero a un cliente real, y en qué modo por defecto (SaaS o en su red)?
 - [NECESITA ACLARACIÓN] ¿Qué IdP y qué backend de observabilidad se usan en producción?
-- [NECESITA ACLARACIÓN] Residencia en México: ¿Postgres elástico en una región mexicana o solo el modo en su red?
+- Residencia en México: **resuelta el 2026-11-28** por el laboratorio: solo el modo en su red. Postgres elástico en
+  una región mexicana no se ejerció.
 - [NECESITA ACLARACIÓN] Umbrales del presupuesto de celda: se miden en la primera etapa con clientes; hasta entonces,
   «por medir».
 - [NECESITA ACLARACIÓN] Cadencia del canal estable y ventana de soporte del LTS.

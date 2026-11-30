@@ -2,6 +2,11 @@
 
 **Al día al:** 2026-11-28
 
+> 28/11: **0.5.2** en `main` (#387). El laboratorio montó un laboratorio aparte en `~/code/t25`
+> (datos y llaves ahí, el código es el del repo; lo maneja `~/code/t25/t25`). Destapó tres fallos de la misma clase, «el
+> recorrido supone `~/.t25-lab`»: notas de release con versiones viejas en el informe del admin, el `ATTACH` del F2 a ruta
+> fija y la evidencia versionada pisada por el F3. Están arreglados con prueba y contraprueba (`CAMBIOS.md`).
+
 > 24/11: **0.4.4** en `main` (#355, con el #358: README de instalación y uso, SDD y PRP-020). Cierra N19, N20 y N22,
 > los riesgos 14, 15 y 19 del reporte. El laboratorio aprobó el PRP-020 para las fases 8 a 11; las 12 a 15 siguen
 > bloqueadas por firma. El avance de cada fase está en el propio PRP.
@@ -23,22 +28,24 @@ El laboratorio vive en `~/.t25-lab` y la llave en `~/.config/t25-plataforma/`, l
 - **Firmados con «capa A basta»** (en `BITACORA-CDC.md`): el Oráculo 1.6.0 lee su contrato generado, y ese contrato
   entra al registro `generados` del padrón en vez de crear un gate nuevo.
 - **La plataforma en el `validate`**: cerrado sin entrada, porque no es CDC (`prueba:tools` la corre por patrón).
-- **Cloudflare como borde**: sin firmar hasta tener la AISIA del modo Cloudflare, el C3 y medidas de una cuenta real.
+- **Cloudflare como borde**: **decidido el 28/11 solo con sintéticos**: AISIA del borde firmada con su C3 dentro
+  (`.claude/gobernanza/AISIA-borde-cloudflare.md`), spec 019 enmendada (RF-48, RF-57 a RF-59) y, sin entrada en la
+  bitácora, porque en ese alcance no toca nada de C1. Lo que no puede salir de México va en el modo en su red. Para un
+  cliente, otra revisión de la AISIA (TAR-27). Sin validar: RF-49 en la cuenta real, R2, coste y plan de pago.
   Las medidas se hicieron el **28/11** (fase 14 del PRP-020, avance en el propio PRP): cuenta nueva «t25-plataforma»
-  en plan gratuito, R2 sin activar (pide tarjeta), token de 7 días en `~/.config/t25-plataforma/cloudflare/` que
-  caduca el 06/12. `cli-borde-real` crea, mide y borra todo; la cuenta quedó vacía. La «Default account» es la de la
-  mesa del experto: el guion se niega a crear en una cuenta con recursos ajenos. Las firmas siguen pendientes.
+  en plan gratuito, R2 sin activar (pide tarjeta), token de 7 días, ya revocado y sin
+  copia en la máquina. `cli-borde-real` crea, mide y borra todo; la cuenta quedó vacía. La «Default account» es la de la
+  mesa del experto: el guion se niega a crear en una cuenta con recursos ajenos.
 - **Publicar el MCP remoto y el A2A**: sin firmar hasta tener el C3, la AISIA de los agentes y un IdP real. Hasta
   entonces, todo en loopback.
 - **La llave real de releases** y **la guarda de runtime y modelos en el release**: se aplazan al primer cliente real.
 - **Spec 019** (retroactiva, de esta plataforma): el laboratorio aprobó la spec, el plan y las tareas el 2026-11-23
   con el número 018. El 24/11 decidió que el 018 se lo queda `018-motores-de-video`, que `main` cita desde el 19/11, y
-  que esta pasa a 019. Va en la rama `specs/019-plataforma` y no entra a `main` antes que la 018 (`verifica:specs` no
-  admite saltos).
+  que esta pasa a 019. Las dos están en `main` (#375 y #370).
 
 ## Abierto
 
-- **Lo decide el laboratorio:** firmar o no los borradores (C3 de cada superficie, AISIA del modo Cloudflare, AISIA de
+- **Lo decide el laboratorio:** firmar o no los borradores (C3 de cada superficie salvo el borde, AISIA de
   los agentes, la entrada del decision tree de `AGENTS.md` y la regla candidata `reconstruye-indice-1`). Sin esas
   firmas, nada sale de loopback.
 - **Riesgo 4 (tareas A2A en memoria)**: medido el 24/11; la aprobación de una tarea perdida queda huérfana. El revisor

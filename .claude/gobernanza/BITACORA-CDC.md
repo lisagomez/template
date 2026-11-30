@@ -3244,3 +3244,37 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - la corrida del PR #381 en GitHub ☑ (los siete trabajos en verde);
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-28
+
+### 2026-11-29 — growth-nova: el supervisor independiente de la estrategia gana sus siete reglas (`tools/growth-nova/reglas/growth.json`) — radio: herramienta (reglas nuevas de un Supervisor del trío en una herramienta nueva, rama `growth/nova-marca-blanca`), sin modelo, prompt, skill, ruteo ni `gates.json`
+
+- **Cambio**: `tools/growth-nova/reglas/growth.json`, departamento `growth`, versión 1, siete gates con runner
+  `chequeo` (código en `tools/growth-nova/src/supervisor/supervisor.ts`, sobre `creaSupervisor` del trío):
+  `cifra_derivada`, `causal_con_experimento`, `promesa_con_fuente`, `dato_fuera_de_perimetro`, `marca_del_inquilino` y
+  `eleccion_de_quien_decide` (los seis infirmables) y `huecos_dichos`. La referencia del supervisor se recalcula desde
+  el expediente: no lee los números del paquete que juzga.
+- **Motivo**: que la estrategia de un inquilino no pase con una cifra fuera de los hechos, una causa sin experimento,
+  una promesa sin fuente, la palabra de un tercero, la marca de otro inquilino, una elección que nadie hizo o los
+  huecos escondidos. Es el lazo L11 del grafo del goal (`docs/goals/growth-nova-grafo.json`).
+- **Medido** sobre `132f9350`:
+  - la suite de la herramienta 32/32 (`npm run prueba:tools -- growth-nova`): los 26 lazos, cada uno con su contraprueba;
+  - 13 casos-trampa rechazados, cada uno por la regla que se esperaba (`docs/goals/growth-nova-evidencia/supervisor.json`);
+  - las dos estrategias limpias (Turno 25 y la pyme sintética) aprobadas.
+- **Lo que esta entrada aprueba**: las siete reglas como reglas del supervisor de Growth NOVA, en el alcance de la
+  AISIA firmada el mismo día (`.claude/gobernanza/AISIA-growth-nova.md`: laboratorio, loopback, dry-run).
+- **Lo que esta entrada NO aprueba**:
+  - cablear un modelo (el redactor de preguntas o el narrador de la estrategia): cada uno es su propio CDC, con su
+    clase de routing pineada, y el primero absorbe la CDC-3 del Estratega;
+  - apagar una regla infirmable;
+  - usar el supervisor con un cliente real: lo abre la revisión de la AISIA.
+- **Riesgo**: `promesa_con_fuente` y `dato_fuera_de_perimetro` son léxicos (palabras de promesa; RFC, correo y
+  teléfono por forma): una promesa o un dato dicho de otra manera puede pasar. Lo declara el reporte del goal.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - contrapruebas ☑: con el chequeo de cifras apagado, la cifra inventada pasa (lazo L11 en rojo);
+  - regresión ☑ (capa A: `npm run regresion` 199/199; capa B: no la corre el agente, y estas reglas no tocan ningún
+    skill, prompt ni modelo);
+  - `npm run verify:gobernanza` 179/179 ☑;
+  - `taskset -c 0-3 npm run validate` tras el commit `132f9350` ☑: 43 pasaron (entre ellos `prueba:tools`, con la
+    suite de growth-nova, `verifica:productos` y `verifica:inventario`), 12 inactivos declarados, 0 rojos;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-29

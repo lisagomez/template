@@ -47,9 +47,14 @@
 
 ## Lo que espera al laboratorio
 
-- [ ] **TAR-20 · CDC 4** Cloudflare como borde elástico: tras la AISIA del modo Cloudflare, el C3 y medidas de una cuenta real.
+- [x] **TAR-20 · CDC 4** Cloudflare como borde elástico, **solo con sintéticos**: AISIA del borde con su C3 firmada el
+  2026-11-28 y la cuenta real medida (#383). Para un cliente, otra revisión de la AISIA (TAR-27).
 - [ ] **TAR-21 · CDC 5** llave real de releases: al primer cliente real.
 - [ ] **TAR-22 · CDC 6** publicar MCP remoto y A2A: tras C3, la AISIA de los agentes y un IdP real.
 - [ ] **TAR-23 · CDC 7** guarda de runtime y modelos en el constructor: al primer cliente real.
 - [ ] **TAR-24 · Riesgos abiertos** 4, 14, 15 y 19 del reporte: cerrarlos o aceptarlos.
 - [ ] **TAR-25 · Oráculo 1.6.1** en el próximo release (riesgo 17 del reporte).
+- [x] **TAR-26 · Borde en una cuenta real** (enmienda del 2026-11-28): guarda de cuenta, borrado por prefijo y
+  enmascarado, con su prueba y contraprueba (RF-57 a RF-59, #383).
+- [ ] **TAR-27 · El borde para un cliente**: la revisión de la AISIA del borde (contrato y aviso del cliente, revisión
+  legal de la LFPDPPP, IdP real, R2, coste y límite de gasto medidos).

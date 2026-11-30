@@ -1,6 +1,6 @@
 # El CI de GitHub informa, no bloquea
 
-**Al día al:** 2026-11-28
+**Al día al:** 2026-11-29
 
 > El CI de GitHub Actions (gates / validate) informa pero no bloquea: plan Free, la regla de rama de main queda «Not enforced» (24/10)
 >
@@ -84,3 +84,11 @@ otros tres `tools` de 4,0–5,9 a 5,9–7,6; de 25,4 a 39,6 min de runner y de 6
 - **El techo de `resto`** es de 45 min desde #377 (CDC del 28/11); lo normal en privado son 9.
 - **arm64:** desde el 29/01/2026 hay runners estándar arm64 en repos privados, 2 vCPU a 0,005 USD/min (un 17 % menos).
   Sin medir: FFmpeg y los módulos nativos tendrían que funcionar en arm, y cambiar el runner es CDC.
+
+**29/11 (#385), rojo en 13 s que NO era la cuota:** `plan` cayó en el paso `plan.mjs` y `--log-failed` salió vacío,
+pero el log sí estaba: `gh api repos/<repo>/actions/jobs/<id>/logs`. Decía `could not fetch <blob> from promisor
+remote`. El checkout clona con `filter: blob:none` y sin credenciales, y el PR borraba un archivo y daba de alta otros:
+para decidir si eran un renombre, `git diff --name-only` leyó el contenido del borrado, que el clon no tenía, y no pudo
+pedirlo. Arreglado con `--no-renames` en `cambiados` (`scripts/ci/contexto.mjs`), con prueba y contraprueba en un clon
+igual al del CI (`scripts/prueba-selector.mjs`). Antes de culpar a la cuota, leer el log por la API: la cuota no deja
+arrancar el job (3–5 s, sin pasos); este corrió sus pasos y falló en uno.

@@ -1,0 +1,64 @@
+/**
+ * La estructura que garantiza la honestidad, leída del código (lazos L1 y L2):
+ *  - L1 nada se reimplementa: el núcleo importa las piezas que ya existen y no define su propia copia;
+ *  - L2 la verdad plantada no se filtra: el núcleo nunca importa `sinteticos/` ni `laboratorio/`, la verdad no importa
+ *    nada, y misma semilla → mismos datos;
+ *  - el núcleo no importa React, Next ni Supabase; el SDK de A2A solo en ./a2a y ./laboratorio; archivos ≤ 500 líneas.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { fallosDe, lazo } from './_comun.ts';
+import { cfdiDeLaPyme, observaCanales, VERDAD } from '../dist/sinteticos/index.js';
+import { huella } from '../dist/index.js';
+
+const SRC = fileURLToPath(new URL('../src/', import.meta.url));
+const archivos = (dir: string): string[] => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? archivos(join(dir, n)) : n.endsWith('.ts') ? [join(dir, n)] : []));
+interface Fuente { readonly ruta: string; readonly texto: string; readonly imports: readonly string[] }
+const importsDe = (t: string) => [...t.matchAll(/(?:^|\n)\s*(?:import|export)[^'"]*from\s+'([^']+)'/g)].map((m) => m[1]!);
+const TODOS: readonly Fuente[] = archivos(SRC).map((f) => { const texto = readFileSync(f, 'utf8'); return { ruta: relative(SRC, f), texto, imports: importsDe(texto) }; });
+
+/** Lo que ya existe y se IMPORTA: la pieza, el nombre, y que nadie en growth-nova lo defina otra vez. */
+const PIEZAS: readonly (readonly [pieza: string, nombre: string])[] = [
+  ['trio', 'creaOrquestador'], ['trio', 'creaServicioA2A'], ['trio', 'creaSupervisor'], ['trio', 'deSolicitud'],
+  ['plataforma', 'aSkills'], ['plataforma', 'aToolsList'], ['plataforma', 'aAyuda'],
+  ['estratega-360', 'validaCaso'], ['estratega-360', 'estrategiaEnEscenarios'], ['estratega-360', 'registraEleccion'],
+  ['crecimiento-demostrado', 'gammaDesdeFuentes'], ['crecimiento-demostrado', 'ejecutaPlan'], ['crecimiento-demostrado', 'verificaNarracion'], ['crecimiento-demostrado', 'generador'],
+  ['asesor-ventas', 'analizarReunion'], ['sala-a2a', 'registraAprobacion'], ['sala-a2a', 'aprobado'], ['pymes-marketing', 'calendarioDe30Dias'],
+];
+
+function nadaSeReimplementa(fuentes: readonly Fuente[]): string[] {
+  const fallos: string[] = [];
+  for (const [pieza, nombre] of PIEZAS) {
+    const importa = fuentes.some((f) => f.imports.some((i) => i.includes(`/${pieza}/dist/`)) && new RegExp(`\\b${nombre}\\b`).test(f.texto));
+    const define = fuentes.filter((f) => new RegExp(`(function|const|class)\\s+${nombre}\\b`).test(f.texto)).map((f) => f.ruta);
+    if (!importa) fallos.push(`${nombre} de ${pieza} no se importa`);
+    if (define.length) fallos.push(`${nombre} se redefine en ${define.join(', ')}`);
+  }
+  return fallos;
+}
+
+lazo('L01', 'nada se reimplementa', () => nadaSeReimplementa(TODOS),
+  () => nadaSeReimplementa([...TODOS, { ruta: 'copia.ts', texto: 'export function validaCaso(x: unknown) { return x }', imports: [] }]));
+
+const esNucleo = (f: Fuente) => !/^(sinteticos|laboratorio)\//.test(f.ruta);
+
+function laVerdadNoSeFiltra(fuentes: readonly Fuente[]): string[] {
+  const fugas = fuentes.filter(esNucleo).flatMap((f) => f.imports.filter((i) => /sinteticos|laboratorio/.test(i)).map((i) => `${f.ruta} → ${i}`));
+  const leeVerdad = fuentes.filter(esNucleo).filter((f) => /verdad/i.test(f.imports.join(' '))).map((f) => f.ruta);
+  const verdad = fuentes.find((f) => f.ruta === 'sinteticos/verdad.ts');
+  return [...fugas, ...leeVerdad.map((r) => `${r} lee la verdad`), ...(verdad && verdad.imports.length ? ['la verdad importa algo del sistema'] : []),
+    ...fallosDe([huella(cfdiDeLaPyme()) === huella(cfdiDeLaPyme()), 'misma semilla, otros CFDI'], [huella(observaCanales(VERDAD.semilla)) === huella(observaCanales(VERDAD.semilla)), 'misma semilla, otros canales'])];
+}
+
+lazo('L02', 'la verdad plantada no se filtra', () => laVerdadNoSeFiltra(TODOS),
+  () => laVerdadNoSeFiltra([...TODOS, { ruta: 'bayes/trampa.ts', texto: "import { VERDAD } from '../sinteticos/verdad.js'", imports: ['../sinteticos/verdad.js'] }]));
+
+test('el núcleo no importa React, Next ni Supabase; el SDK de A2A no entra al núcleo; archivos ≤ 500 líneas', () => {
+  const prohibidos = TODOS.flatMap((f) => f.imports.filter((i) => /^(react|next|@supabase)/.test(i) || (i.includes('trio/dist/a2a') && esNucleo(f) && !f.ruta.startsWith('a2a/'))).map((i) => `${f.ruta} → ${i}`));
+  assert.deepEqual(prohibidos, []);
+  assert.deepEqual(TODOS.filter((f) => f.texto.split('\n').length > 500).map((f) => f.ruta), []);
+  assert.ok(!/service_role/i.test(TODOS.map((f) => f.texto).join('\n')), 'C7: sin service_role');
+});

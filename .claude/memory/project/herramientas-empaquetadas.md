@@ -11,6 +11,9 @@
 > descartó hacerlo público para no pagar Actions, porque expone el ERP, eso no se deshace, y el excedente del mes era de
 > ~1,8 USD ([ci-github-no-bloquea](../reference/ci-github-no-bloquea.md)). `verifica:privado` solo corre en `predeploy`:
 > la visibilidad se comprueba, no se supone.
+>
+> **Corrección del 2026-11-29:** la puerta de entrada ya no está «sin PR y con el CDC sin firmar»: el CDC se firmó el
+> 2026-08-28 y el PR #31 se mergeó ese mismo día (`957f381b`).
 
 **Añadido:** 2026-08-23 · **Actualizado:** 2026-08-27 · **Estado:** camino completo y
 cableado; la **puerta de entrada** está commiteada pero **sin PR y con el CDC sin firmar**

@@ -1,0 +1,14 @@
+{
+  "departamento": "growth",
+  "version": "1",
+  "_comentario": "Reglas del supervisor independiente de Growth NOVA. Re-ejecuta desde el expediente y no le cree al ejecutor: los números permitidos, las promesas, la elección y los huecos salen de su propia referencia. Cambiar este archivo es CDC (propuesta sin firmar en docs/goals/growth-nova-propuestas/). Las marcadas infirmable no se apagan con firma: el daño sería a terceros.",
+  "gates": [
+    { "regla": "cifra_derivada", "runner": "chequeo", "chequeo": "cifra_derivada", "infirmable": true, "timeout_ms": 120000, "descripcion": "Cifras: un número del texto que no está en los hechos re-ejecutados" },
+    { "regla": "causal_con_experimento", "runner": "chequeo", "chequeo": "causal_con_experimento", "infirmable": true, "timeout_ms": 120000, "descripcion": "Causas: lenguaje causal fuera de una hipótesis, o una hipótesis sin experimento" },
+    { "regla": "promesa_con_fuente", "runner": "chequeo", "chequeo": "promesa_con_fuente", "infirmable": true, "timeout_ms": 120000, "descripcion": "Promesas: garantía, superlativo o resultado prometido que no está entre las promesas del cliente" },
+    { "regla": "dato_fuera_de_perimetro", "runner": "chequeo", "chequeo": "dato_fuera_de_perimetro", "infirmable": true, "timeout_ms": 120000, "descripcion": "C4: la palabra literal de un tercero, un RFC, un correo o un teléfono en el paquete" },
+    { "regla": "marca_del_inquilino", "runner": "chequeo", "chequeo": "marca_del_inquilino", "infirmable": true, "timeout_ms": 120000, "descripcion": "Inquilinos: la marca de otro inquilino, o el paquete sin la propia" },
+    { "regla": "eleccion_de_quien_decide", "runner": "chequeo", "chequeo": "eleccion_de_quien_decide", "infirmable": true, "timeout_ms": 120000, "descripcion": "Elección: términos «escogidos» sin la elección registrada con su cita, u opción marcada bajo el piso sin decirlo" },
+    { "regla": "huecos_dichos", "runner": "chequeo", "chequeo": "huecos_dichos", "timeout_ms": 120000, "descripcion": "Huecos: lo ausente del expediente escondido o contado de menos" }
+  ]
+}

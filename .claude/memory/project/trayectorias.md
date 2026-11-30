@@ -2,6 +2,9 @@
 
 **Al día al:** 2026-09-14
 
+> **Corrección del 2026-11-29:** el PR #100 se mergeó el 2026-09-14, y la propuesta de anotar en `GOBERNANZA.md` §3
+> que el historial de git alcanza el corpus quedó hecha ese mismo día (`176985b8`, CDC). El resto, sin verificar.
+
 **Estado**: la spec 011 (trazas de ejecución de forma) está construida en la rama
 `feat/trayectorias`, PR #100, con dos CDC promovidos por capa B en frío: la regla «Demostrar,
 no citar» en `AGENTS.md` (21/21) y el bloque `arnes` del routing más el cableado de `autoresearch`

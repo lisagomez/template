@@ -3,6 +3,7 @@
  * «el control lo paró»; una fila «✗», que el sabotaje pasó y el control no sirve. Corre sobre temporales (base PGlite,
  * registro y tenant copiados) y, si el laboratorio está arriba, también contra las superficies vivas (MCP, A2A, web).
  *   node evidencia/sabotajes.ts            → tabla Markdown; código 0 solo si TODOS los sabotajes quedaron en rojo
+ * Las credenciales de los agentes vivos salen de `T25_LAB_VIVO` (por defecto `T25_LAB`, y si no, el laboratorio por defecto).
  */
 import '../pruebas/_entorno.ts'
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -170,7 +171,7 @@ if (vivo) {
   await s('L11 A2A vivo', 'A2A sin credencial', async () => { const r = await fetch('http://127.0.0.1:7420/a2a', { method: 'POST', body: '{}' }); return { rojo: r.status === 401, detalle: `HTTP ${r.status}` } })
   const { tokenDeAgente } = await import('../dist/laboratorio/cliente.js')
   const A2A = 'http://127.0.0.1:7420/a2a'
-  const credG = JSON.parse(readFileSync(join(process.env['HOME']!, '.t25-lab', 'credenciales', 'agente-soporte-t-golfo.json'), 'utf8')) as { id: string; secreto: string }
+  const credG = JSON.parse(readFileSync(join(process.env['T25_LAB_VIVO']!, 'credenciales', 'agente-soporte-t-golfo.json'), 'utf8')) as { id: string; secreto: string }
   const agente = (await tokenDeAgente(credG.id, credG.secreto, A2A)).token!
   const envia = async (tok: string, skill: string, datos: object, extra: Record<string, unknown> = {}) => (await (await fetch(A2A, { method: 'POST', headers: { 'content-type': 'application/json', 'A2A-Version': '1.0', authorization: `Bearer ${tok}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'SendMessage', params: { message: { messageId: crypto.randomUUID(), contextId: 'c', role: 'ROLE_USER', parts: [{ data: { skill, datos } }], ...extra } } }) })).json()) as { result?: { id?: string; status?: { state?: string; message?: { parts?: { text?: string }[] } }; task?: { id: string; status: { state: string } } }; error?: { message: string } }
   const estado = (r: Awaited<ReturnType<typeof envia>>) => {
@@ -187,7 +188,7 @@ if (vivo) {
     // decide es el dueño exigido en el almacén (revisor fresco, M3).
     const propia = await envia(agente, 'estudio.listar_metricas', {})
     const id = (propia.result?.task ?? propia.result)?.id ?? ''
-    const credC = JSON.parse(readFileSync(join(process.env['HOME']!, '.t25-lab', 'credenciales', 'agente-soporte-t-centro.json'), 'utf8')) as { id: string; secreto: string }
+    const credC = JSON.parse(readFileSync(join(process.env['T25_LAB_VIVO']!, 'credenciales', 'agente-soporte-t-centro.json'), 'utf8')) as { id: string; secreto: string }
     const tokC = (await tokenDeAgente(credC.id, credC.secreto, A2A)).token!
     const rpc = async (tok: string, method: string) => (await (await fetch(A2A, { method: 'POST', headers: { 'content-type': 'application/json', 'A2A-Version': '1.0', authorization: `Bearer ${tok}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 2, method, params: { id } }) })).json()) as { result?: { id?: string }; error?: { message: string } }
     const [g, c2, propio] = [await rpc(tokC, 'GetTask'), await rpc(tokC, 'CancelTask'), await rpc(agente, 'GetTask')]
@@ -206,7 +207,7 @@ if (vivo) {
     // Deja un plan pendiente en la sala de t-golfo; muere al reiniciar el laboratorio (su mensaje queda inerte).
     const espera = await envia(agente, 'plataforma.aplicar_solucion', { huella: RUNBOOKS[0]!.huella })
     const id = (espera.result?.task ?? espera.result)?.id ?? ''
-    const credC = JSON.parse(readFileSync(join(process.env['HOME']!, '.t25-lab', 'credenciales', 'agente-soporte-t-centro.json'), 'utf8')) as { id: string; secreto: string }
+    const credC = JSON.parse(readFileSync(join(process.env['T25_LAB_VIVO']!, 'credenciales', 'agente-soporte-t-centro.json'), 'utf8')) as { id: string; secreto: string }
     const ajeno = await envia((await tokenDeAgente(credC.id, credC.secreto, A2A)).token!, 'plataforma.aplicar_solucion', { huella: RUNBOOKS[0]!.huella }, { task_id: id })
     const dueno = (await (await fetch(A2A, { method: 'POST', headers: { 'content-type': 'application/json', 'A2A-Version': '1.0', authorization: `Bearer ${agente}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'GetTask', params: { id } }) })).json()) as { result?: { id?: string; status?: { state?: string } } }
     // Rojo solo si el rechazo es «no existe» para el ajeno: un fallo de preparación no cuenta (revisor, N18).

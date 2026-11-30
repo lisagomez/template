@@ -19,3 +19,16 @@ export function cargaContexto(raiz, perfil = 'validate') {
   const gates = gatesDelPerfil(manifiesto, perfil).map((g) => g.nombre);
   return { manifiesto, scripts, archivos, suites, grafo, gatesDelPerfil: gates, raicesDe: raices(manifiesto, scripts, suites) };
 }
+
+/**
+ * Lo que toca el PR: lo commiteado desde `base` y lo que está sin commitear. Va con `--no-renames` porque el CI clona
+ * sin contenidos (`filter: blob:none`, sin credenciales): para decidir si un borrado más un alta son un renombre, git
+ * lee los dos contenidos, pide a GitHub el que falta y el plan se cae (#385, que borraba un borrador). Al selector le
+ * bastan los nombres, y así recibe las dos rutas, la vieja y la nueva.
+ */
+export function cambiados(raiz, base) {
+  const git = (args) => execFileSync('git', args, { cwd: raiz, encoding: 'utf8' }).trim();
+  const commiteados = git(['diff', '--name-only', '--no-renames', `${base}...HEAD`]).split('\n').filter(Boolean);
+  const sinCommitear = git(['status', '--porcelain', '--no-renames', '--untracked-files=all']).split('\n').filter(Boolean).map((l) => l.slice(3));
+  return [...new Set([...commiteados, ...sinCommitear])];
+}
