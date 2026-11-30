@@ -1,6 +1,6 @@
 /**
  * QA del máster, con ojos: ffprobe, sonoridad (EBU R128), destellos (WCAG 2.3.1), hoja de cuadros y sincronía
- * imagen-sonido con los scripts de god-animation (`hoja.sh`, `sincronia.py`), que se leen del estante sin tocarlos.
+ * imagen-sonido con los scripts de god-animation (`hoja.sh`, `sincronia.py`), que se leen de la skill sin tocarlos.
  */
 import { join } from 'node:path';
 import { corre, exige } from './archivos.js';

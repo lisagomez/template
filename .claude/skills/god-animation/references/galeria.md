@@ -1,7 +1,7 @@
 # Galería · referencias y estilos
 
-Si guardas copias locales, usa `referencias/` (videos y hojas de cuadros en
-`analisis/*.hoja.jpg`). La URL es la fuente durable; si falta el archivo, se vuelve a bajar
+Si guardas copias locales, usa `~/animacion/referencias/`, fuera del repo (videos y hojas de
+cuadros en `analisis/*.hoja.jpg`). La URL es la fuente durable; si falta el archivo, se vuelve a bajar
 con `yt-dlp <url>`. Nuevas referencias entran aquí con la misma
 forma: qué es, cómo se hizo, qué enseña.
 
