@@ -3278,3 +3278,41 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     suite de growth-nova, `verifica:productos` y `verifica:inventario`), 12 inactivos declarados, 0 rojos;
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-29
+
+### 2026-11-28 — 6b-ter: ningún gate entra al padrón sin una entrada firmada que lo nombre — radio: sistema
+
+- **Cambio**: `verify:gobernanza` gana la 6b-ter: cada gate de `.claude/gates.json`, activo o inactivo, tiene que
+  salir nombrado en una entrada firmada de la bitácora completa (con las rotadas). El nombre cuenta entero, con o sin
+  comillas invertidas, y la plantilla de `## Formato` no cuenta. `gatesSinCdc` vive en `scripts/lib/firmas.mjs`, que
+  comparte con 6b la lectura de las entradas, con 7 siembras que corre el verificador en cada pasada. Los dos README
+  pasan a declarar 181 comprobaciones. La lección va a `.claude/rules/aprendizajes-gobernanza.md`, y el paso nuevo del
+  flujo a la nota de memoria de cómo se firma un CDC. Rama `gobernanza/gate-con-cdc` (el código en `02ebf9bc`).
+- **Ratifica** los 6 gates que entraron con el padrón fundacional (entrada del 2026-09-26, commit `dc60b58d`), que los
+  contaba sin nombrarlos uno por uno, y que ninguna entrada firmada nombraba: `prueba:historial`,
+  `prueba:trayectorias`, `verifica:trayectorias`, `verifica:marca-blanca`, `erp:control` y `mide:mcp`. Quedan como
+  están; esta entrada no cambia ninguno.
+- **Motivo**: #379 metió `verifica:cobertura` en `validate` con su entrada aún en borrador, y `verify:gobernanza` y el
+  CI salieron en verde. 6b mira las firmas de las entradas que hay, y un CDC que falta no deja nada que mirar. La firma
+  llegó después del merge (#382). Una hora más tarde el #381 entró igual con `prueba:auth`, y lo firmó #386 con candado.
+- **Medido**:
+  - sobre `main` tras #379 (`1c6623c3`) caza exactamente `verifica:cobertura`; con la firma de #382 (`0d81de9b`), nada;
+  - sobre `main` tras #381 (`333edb9f`) caza exactamente su gate nuevo; con la firma de #386 (`ced978c6`), nada;
+  - de los 58 gates de hoy, 52 ya salen nombrados en una entrada firmada; los 6 de arriba solo los nombra esta.
+- **Lo que esta entrada NO aprueba**:
+  - que nombrar un gate pruebe que la entrada lo aprobó: 6b-ter caza el gate sin ninguna entrada, no el mal descrito;
+  - vigilar los demás cambios del padrón (un `timeout_s`, un perfil, `activo`), que siguen siendo CDC sin chequeo propio.
+- **Riesgo**: una rama que añade un gate sale en rojo hasta anexar su entrada firmada, también en su validate de antes
+  de la firma. Es lo que se busca, y la nota de memoria lo dice. Un nombre citado de pasada en una entrada firmada
+  (entre lo que NO aprueba) cuenta igual: el chequeo es una red, no la revisión del diff.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - siembras ☑: 7/7, y tres mutaciones de una copia de `firmas.mjs` (nombre sin límites, contar entradas sin firma y
+    leer la plantilla), cada una cazada por al menos una siembra;
+  - contrapruebas ☑ sobre árboles reales: `1c6623c3`, `0d81de9b`, `333edb9f` y `ced978c6`, con lo de «Medido»;
+  - regresión ☑ (capa A: `npm run regresion` 199/199; capa B: no aplica, no cambia la conducta del agente);
+  - `node scripts/verifica-gates.mjs --prueba` 9/9 siembras ☑;
+  - `npm run verify:gobernanza` ☑: 180 de 181 antes de anexar esta entrada, y el rojo es el de los 6 gates de arriba;
+  - `taskset -c 0-3 npm run validate -- --sigue` con `main` de hoy dentro (`5449cbc6`) ☑: 42 pasaron, 12 inactivos
+    declarados y 1 rojo, el esperado: `verify:gobernanza`, por los 6 gates de arriba;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-30
