@@ -3278,3 +3278,106 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     suite de growth-nova, `verifica:productos` y `verifica:inventario`), 12 inactivos declarados, 0 rojos;
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-29
+
+### 2026-11-29 — la skill `god-animation` pasa del estante a `.claude/skills/`, solo manual (`disable-model-invocation: true`) — radio: skill (una skill nueva, material propio del laboratorio, que el modelo no lanza solo), el medidor de contexto (C8: cuenta aparte las skills solo manuales) y la ruta con la que el estudio documental lee sus scripts; sin modelo, prompt de sistema, routing ni `gates.json`
+
+- **Cambio** (rama `skills/god-animation`, sobre `main` `eb3271a4`, commits `75dc49df` y `5316e22f`):
+  1. **La skill**, con `git mv` de `.claude/estante/god-animation/` a `.claude/skills/god-animation/`: nueve archivos,
+     seis sin tocar. Cambian tres:
+     - `SKILL.md`:
+       - la cabecera lleva `disable-model-invocation: true`: existe `/god-animation`, pero el modelo no la ve ni la
+         lanza solo;
+       - la `description` deja de nombrar `edicion-de-video`, que no existe en este repo, y queda «NO: editar
+         grabaciones reales»;
+       - el paso 2 manda las prácticas a `~/animacion/practicas/<fecha>-<slug>/`, fuera del repo;
+       - el paso 3 nombra el entorno virtual de `sincronia.py`;
+       - en Límites se corrige lo mismo de `edicion-de-video`, y las referencias que se bajan van a
+         `~/animacion/referencias/`.
+     - `references/galeria.md`: las copias locales también van a `~/animacion/referencias/`.
+     - `ORIGEN.md`: el registro de la instalación, el modo solo manual, lo medido y las huellas nuevas.
+  2. **El medidor de contexto** (`scripts/mide-contexto.mjs`): la descripción de una skill que lleva la bandera no se
+     suma a lo fijo de cada sesión. Se imprime aparte, en el nivel condicional, como las rules: «en Claude Code, solo al
+     invocarlos con /nombre; en opencode, siempre». La línea del total no cambia de forma, y `linea-base` la sigue
+     leyendo igual.
+  3. **Contrato de capa A** en `contratos.json`. Cinco patrones:
+     - `docs/animacion/practicas.md` (la bitácora, fuera de la skill);
+     - «se **propone**»;
+     - «Editar la skill es un CDC»;
+     - `~/animacion/practicas/`;
+     - `disable-model-invocation: true`.
+
+     Y una forma prohibida: `README-PAQUETE` o «descomprim», la nota que mandaba descomprimir dentro de
+     `.claude/skills/`.
+  4. **Lo que la lee por ruta**:
+     - `scripts/documental/trabajador.ts` y `scripts/documental/borrador-tecnico.ts` apuntan a
+       `.claude/skills/god-animation`. Solo cambia la ruta: la opción `estante` de `tools/documental` conserva su nombre;
+     - un comentario de `tools/documental/src/node/qa.ts` y el README de la herramienta;
+     - en `docs/animacion/practicas.md`, la cabecera y la plantilla. La entrada 001 se queda con la ruta de entonces.
+  5. **Conteo y tablas**:
+     - el conteo pasa de 32 a 33 en `AGENTS.md`, `README.md` y `.claude/README.md`. `CLAUDE.md` decía 30 (no lo
+       movieron las dos skills de noviembre) y pasa a 33;
+     - hay filas nuevas en `README.md`, `.claude/README.md` y `SKILLS_README.md`, y las tres dicen que es solo manual;
+     - `INVENTARIO.md` se regeneró (`TPL-skills`: de 36 a 37 unidades). `GEMINI.md` se regeneró y no cambia.
+- **Motivo**: el 2026-11-29 el laboratorio pidió «instala la skill de god-animation». Preguntó si era mejor dejarla en el
+  estante, y este agente recomendó instalarla solo manual. Instalada tal cual, su `description` se dispararía con
+  «sorpréndeme» y con «haz una animación», que también es lo que se pide para animar un botón (`emil-design-eng`) o una
+  landing (`website-3d`). Además, la skill pide sesiones de horas sin tope de gasto, se ha usado una vez (la práctica 001,
+  del 2026-11-18) y habría costado 155 tokens en cada sesión, con lo fijo al 96 %. El laboratorio respondió «instálala en
+  modo solo manual». Las entradas del 2026-11-03 y del 2026-11-20 dejaron fuera, a propósito, mover un skill del
+  estante: esta es esa decisión.
+- **Demostrado** (2026-11-29):
+  - **El arnés** (`claude -p` 2.1.327 con `claude-haiku-5-5`, en una carpeta de prueba fuera del repo, con una skill de
+    control y otra con la descripción de esta):
+    - con la bandera, la entrada fue la misma, al token, que sin la skill (36 141 y 36 141; 33 908 y 33 908), y el
+      modelo no la veía en su lista;
+    - sin la bandera, el modelo copió su descripción entera;
+    - `claude -p "/zz-manual"` corrió el cuerpo de la skill: una automatización puede invocarla por su nombre.
+  - **opencode 1.18.18** lista `god-animation` con su descripción también con la bandera puesta.
+  - **Contexto (C8)**: lo fijo de cada sesión se queda en 11 838 tokens de 12 500 (95 %); las descripciones de 32 skills
+    suman 4 331, y la de la solo manual se imprime aparte (163). Contraprueba: sin la bandera, el total vuelve a 11 993 y
+    las descripciones a 4 486, de 33 skills.
+  - **Capa A**: 209/209, con los 9 contratos de `god-animation` (3 comunes y 6 propios). Tres siembras, y cada una tumba
+    la capa A en su contrato:
+    - devolver la carpeta de prácticas a `practicas/` (1 de 208, antes de la bandera);
+    - añadir a la skill una nota que manda descomprimir en `.claude/skills/` (1 de 208, antes de la bandera);
+    - quitar la bandera (1 de 209).
+  - **Los scripts desde la ruta nueva**: `hoja.sh` y `sincronia.py` (con `~/.venvs/god-animation/bin/python`) corrieron
+    sobre un video sintético de 6 s. Escribieron la hoja y midieron 11 cortes. El estudio documental los llama por su
+    ruta y no pasa por el modelo, así que el modo solo manual no le afecta.
+  - **Huellas**: los seis archivos sin tocar coinciden con las que `ORIGEN.md` registró el 2026-11-15.
+- **Lo que decide el laboratorio al firmar**:
+  1. que la skill entra solo manual;
+  2. que una skill solo manual no cuenta en lo fijo de Claude Code. Vale para cualquiera que lleve la bandera, no solo
+     para esta;
+  3. si las prácticas y las referencias van a `~/animacion/`, fuera del repo, o a otra carpeta;
+  4. la capa B: o se corre en sesiones frías, o «capa A basta».
+- **Lo que esta entrada NO aprueba**:
+  - quitar la bandera: eso es otro CDC, y la capa A se pone roja si desaparece;
+  - editar `oficio.md` o `invocacion.md`: las propuestas de `docs/animacion/practicas.md` entran juntas, en su propio CDC;
+  - mover a `.claude/skills/` los diez skills de Emil que siguen en el estante;
+  - tocar `.gitignore`;
+  - subir el techo de 12 500.
+- **Lo que queda**:
+  - En opencode la skill no es solo manual: se paga en cada sesión (163 tokens) y el modelo puede lanzarla.
+    `mide:contexto` lo imprime aparte, sin tope, como las rules.
+  - `docs/goals/documental-a2a.md` sigue nombrando `.claude/estante/god-animation/`, en su tabla de insumos y en una
+    restricción del goal («se lee, no se mueve ni se edita»). Es el prompt de un goal y no se reescribe aquí. Quien lo
+    retome encuentra la skill en `.claude/skills/`, y el código del estudio ya apunta ahí.
+  - La skill pide sesiones largas y autónomas («puedes tardar un día»), y no trae tope de gasto. El tope lo pone quien la
+    lanza, también el guion que la llame con `claude -p`.
+  - Visto de paso, sin investigar: en la sesión que preparó esta entrada, Claude Code le pasó al modelo `website-3d`,
+    `supabase` y `knowledge-search` sin descripción (las tres la escriben como bloque YAML), y el medidor las cuenta
+    enteras. En la prueba del arnés, la descripción entera de la skill sin bandera solo sumó 19 tokens a la entrada, y
+    eso tampoco quedó explicado. Si el medidor cuenta de más lo que Claude Code carga, es para otra entrada.
+- **Salida del perímetro (C4)**: ninguna nueva. Los scripts corren en local (`ffmpeg`, `librosa`). Bajar referencias
+  con `yt-dlp` sale a internet, como ya decía la skill, y solo cuando alguien lo pide. La prueba del arnés mandó al
+  modelo la descripción de la skill, material propio del laboratorio, como cualquier sesión.
+- **Gate aplicado**:
+  - diff revisado ☑;
+  - regresión ☑ (capa A 209/209; la capa B la decide el laboratorio, y este agente no la corre);
+  - `npm run verify:gobernanza` 179/179 ☑;
+  - `taskset -c 0-3 npm run validate` tras el commit `5316e22f` ☑: 43 pasaron (entre ellos `prueba:tools`, que corre la
+    suite de `tools/documental`, `regresion`, `mide:contexto` y `verifica:inventario`), 12 inactivos declarados y 0 rojos.
+    Se repite sobre el commit que lleva esta entrada firmada, antes del PR;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-11-30

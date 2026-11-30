@@ -101,8 +101,16 @@ for (const archivo of n1.archivos ?? []) {
   anota(archivo, t, n1.por_archivo?.[archivo], 'siempre');
 }
 // Las descripciones (frontmatter) de los skills viajan en el contexto sin invocar nada.
+// Salvo las de un skill SOLO MANUAL (`disable-model-invocation: true`): Claude Code no la pone
+// en la lista del modelo y se paga al invocarlo con /nombre. Medido el 2026-11-29 con
+// `claude -p` (2.1.327): la misma entrada, al token, con y sin un skill así; sin la bandera, el
+// modelo leia su descripcion entera. opencode (1.18.18) no conoce la bandera y la carga igual:
+// por eso va aparte y NO se suma al total, como las rules del nivel 1b.
+const SOLO_MANUAL = /^disable-model-invocation:\s*true\s*$/m;
 let descripciones = 0;
+let manuales = 0;
 let nSkills = 0;
+let nManuales = 0;
 const dirSkills = ruta('.claude/skills');
 if (n1.incluye_descripciones_de_skills && existsSync(dirSkills)) {
   for (const d of readdirSync(dirSkills, { withFileTypes: true }).filter((e) => e.isDirectory())) {
@@ -110,10 +118,14 @@ if (n1.incluye_descripciones_de_skills && existsSync(dirSkills)) {
     if (texto === null) continue;
     nSkills++;
     const m = texto.match(/^---([\s\S]*?)^---/m);
-    if (m) descripciones += cuenta(m[1]);
+    if (!m) continue;
+    if (SOLO_MANUAL.test(m[1])) {
+      nManuales++;
+      manuales += cuenta(m[1]);
+    } else descripciones += cuenta(m[1]);
   }
   totalSiempre += descripciones;
-  anota(`descripciones de ${nSkills} skills`, descripciones, n1.presupuesto_descripciones, 'siempre');
+  anota(`descripciones de ${nSkills - nManuales} skills`, descripciones, n1.presupuesto_descripciones, 'siempre');
 }
 anota('TOTAL que se paga en cada sesion', totalSiempre, n1.presupuesto, 'siempre');
 
@@ -132,6 +144,9 @@ if (n1b.glob && existsSync(dirRules)) {
     anota(`rules/${f}`, t, n1b.presupuesto_por_regla, 'condicional (solo al tocar sus paths; en opencode, siempre)');
   }
   anota('suma de las rules (lo que opencode paga de mas)', sumaRules, n1b.presupuesto_suma, 'condicional (solo al tocar sus paths; en opencode, siempre)');
+}
+if (nManuales) {
+  anota(`descripciones de ${nManuales} skills solo manuales`, manuales, undefined, 'condicional (en Claude Code, solo al invocarlos con /nombre; en opencode, siempre)');
 }
 
 // --- Nivel 2: el espejo de otro arnes --------------------------------------
