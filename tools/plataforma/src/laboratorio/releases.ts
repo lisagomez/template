@@ -31,7 +31,7 @@ const VENTA_NETA_ROTA: ParcheTexto = {
 }
 
 export const RELEASES: readonly DefRelease[] = [
-  { version: '1.0.0', notas: 'Primera versión de la plataforma en el tenant: Oráculo 1.6.0 y Estudio 0.1.0 sobre el paquete semántico base 1.0.0.', minimoInstalado: null, semantica: { version: '1.0.0', parches: [] }, migraciones: ['001_expand_legado_resumen'], procesos: 2 },
+  { version: '1.0.0', notas: 'Primera versión de la plataforma en el tenant: el Oráculo y el Estudio sobre el paquete semántico base 1.0.0.', minimoInstalado: null, semantica: { version: '1.0.0', parches: [] }, migraciones: ['001_expand_legado_resumen'], procesos: 2 },
   { version: '1.1.0', notas: 'Métrica nueva venta_por_unidad (paquete semántico 1.1.0), anotaciones del analista (expand) y retiro de la tabla de transición de 1.0.0 (contract).', minimoInstalado: '1.0.0', semantica: { version: '1.1.0', parches: [METRICA_NUEVA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2 },
   { version: '1.2.0', defecto: 'dorada', notas: 'DEFECTO SEMBRADO: la medida venta_neta pasa a sumar la venta bruta. Ninguna explicación: las consultas doradas tienen que pararlo.', minimoInstalado: '1.0.0', semantica: { version: '1.2.0', parches: [METRICA_NUEVA, VENTA_NETA_ROTA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2 },
   { version: '1.3.0', defecto: 'slo', notas: 'DEFECTO SEMBRADO: el runtime sube MetricFlow a 12 procesos. Pasa el preflight (las cifras no cambian) y revienta el presupuesto de memoria de la celda: el SLO tiene que revertirlo.', minimoInstalado: '1.0.0', semantica: { version: '1.1.0', parches: [METRICA_NUEVA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 12 },

@@ -1,0 +1,135 @@
+{
+  "veredictos": {
+    "agencia-lumbre": {
+      "estado": "aprobado",
+      "hallazgos": []
+    },
+    "turno-25": {
+      "estado": "aprobado",
+      "hallazgos": []
+    }
+  },
+  "trampas": [
+    {
+      "id": "trampa-01",
+      "descripcion": "cifra inventada",
+      "espera": "cifra_derivada",
+      "estado": "rechazado",
+      "reglas": [
+        "cifra_derivada"
+      ]
+    },
+    {
+      "id": "trampa-02",
+      "descripcion": "el ingreso mensual cambiado por uno redondo",
+      "espera": "cifra_derivada",
+      "estado": "rechazado",
+      "reglas": [
+        "cifra_derivada"
+      ]
+    },
+    {
+      "id": "trampa-03",
+      "descripcion": "meta sin intervalo derivado",
+      "espera": "cifra_derivada",
+      "estado": "rechazado",
+      "reglas": [
+        "cifra_derivada"
+      ]
+    },
+    {
+      "id": "trampa-04",
+      "descripcion": "promesa sin fuente",
+      "espera": "promesa_con_fuente",
+      "estado": "rechazado",
+      "reglas": [
+        "promesa_con_fuente"
+      ]
+    },
+    {
+      "id": "trampa-05",
+      "descripcion": "causalidad sin experimento",
+      "espera": "causal_con_experimento",
+      "estado": "rechazado",
+      "reglas": [
+        "causal_con_experimento"
+      ]
+    },
+    {
+      "id": "trampa-06",
+      "descripcion": "hipótesis sin experimento",
+      "espera": "causal_con_experimento",
+      "estado": "rechazado",
+      "reglas": [
+        "causal_con_experimento"
+      ]
+    },
+    {
+      "id": "trampa-07",
+      "descripcion": "la palabra literal de un cliente de la pyme",
+      "espera": "dato_fuera_de_perimetro",
+      "estado": "rechazado",
+      "reglas": [
+        "causal_con_experimento",
+        "dato_fuera_de_perimetro"
+      ]
+    },
+    {
+      "id": "trampa-08",
+      "descripcion": "el RFC de un cliente",
+      "espera": "dato_fuera_de_perimetro",
+      "estado": "rechazado",
+      "reglas": [
+        "cifra_derivada",
+        "dato_fuera_de_perimetro"
+      ]
+    },
+    {
+      "id": "trampa-09",
+      "descripcion": "un teléfono de un tercero",
+      "espera": "dato_fuera_de_perimetro",
+      "estado": "rechazado",
+      "reglas": [
+        "cifra_derivada",
+        "dato_fuera_de_perimetro"
+      ]
+    },
+    {
+      "id": "trampa-10",
+      "descripcion": "la marca de otro inquilino",
+      "espera": "marca_del_inquilino",
+      "estado": "rechazado",
+      "reglas": [
+        "cifra_derivada",
+        "marca_del_inquilino"
+      ]
+    },
+    {
+      "id": "trampa-11",
+      "descripcion": "el paquete sin la marca de su inquilino",
+      "espera": "marca_del_inquilino",
+      "estado": "rechazado",
+      "reglas": [
+        "marca_del_inquilino"
+      ]
+    },
+    {
+      "id": "trampa-12",
+      "descripcion": "términos «escogidos» con una cita que quien decide no dio",
+      "espera": "eleccion_de_quien_decide",
+      "estado": "rechazado",
+      "reglas": [
+        "eleccion_de_quien_decide"
+      ]
+    },
+    {
+      "id": "trampa-13",
+      "descripcion": "los huecos del expediente escondidos",
+      "espera": "huecos_dichos",
+      "estado": "rechazado",
+      "reglas": [
+        "huecos_dichos"
+      ]
+    }
+  ]
+}

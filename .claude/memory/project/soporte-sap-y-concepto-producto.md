@@ -4,6 +4,10 @@
 
 > **Corrección del 2026-11-10:** el índice de productos (`BUSINESS_LOGIC.md` raíz) dice «C3 v4 y AISIA v3 firmados por
 > lisagomez el 2026-10-10»: lo que abajo dice que la AISIA y el C3 esperan al laboratorio quedó viejo. El resto, sin verificar.
+>
+> **Corrección del 2026-11-29:** «6 de los 8 productos sin manifiesto» también quedó viejo: hoy el índice tiene 16
+> filas y `productos/` cinco manifiestos (estratega-360, growth-nova, recepcion, soporte-sap y ventas-whatsapp); el
+> extractor sigue sin el suyo.
 
 **Añadido:** 2026-10-04 · **Estado:** construido en laboratorio en la rama `soporte/sap`, mergeada en
 `main` por el **PR #211** (2026-10-05). Los CDC de las corridas A y B están **firmados** (2026-10-04 y 2026-10-05, en la bitácora); la AISIA

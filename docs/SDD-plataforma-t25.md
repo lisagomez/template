@@ -194,7 +194,7 @@ CSRF en los POST y CSP. La web de producción iría en `src/` (golden path del r
 
 | Campo | Valor | Nota |
 |---|---|---|
-| Nombre y versión | `@tu-scope/plataforma` 0.5.1 | `private: true`, `UNLICENSED`: no se publica; publicar es gate humano |
+| Nombre y versión | `@tu-scope/plataforma` 0.5.2 | `private: true`, `UNLICENSED`: no se publica; publicar es gate humano |
 | Runtime | Node `>=22.18` | medido con 26.13.1 |
 | Dependencia | `zod` 4.6.7 | la única del núcleo |
 | Peers opcionales | `@a2a-js/sdk` 1.3.0, `@electric-sql/pglite` 0.5.8, `@tu-scope/estudio-dashboards` 0.1.0, `@tu-scope/sala-a2a` 0.1.0 | pineados exactos |
@@ -251,8 +251,9 @@ llamadas.
 - Firmados con «capa A basta»: el Oráculo 1.6.0 lee su contrato generado, y ese contrato entra al registro `generados`
   del padrón (plataforma 0.4.3).
 - La plataforma en el `validate`: cerrado sin entrada, porque no es CDC. `prueba:tools` la corre por patrón.
-- **Sin firmar todavía**: Cloudflare como borde (espera la AISIA del modo Cloudflare, el C3 y medidas de una cuenta
-  real) y publicar el MCP remoto y el A2A (esperan el C3, la AISIA de los agentes y un IdP real).
+- **Cloudflare como borde, solo con sintéticos** (2026-11-28): AISIA del borde firmada con su C3
+  (`.claude/gobernanza/AISIA-borde-cloudflare.md`); para un cliente, otra revisión antes de cargar nada.
+- **Sin firmar todavía**: publicar el MCP remoto y el A2A (esperan el C3, la AISIA de los agentes y un IdP real).
 - **Aplazados al primer cliente real**: la llave real de releases (custodia, rotación, firma múltiple) y exigir un CDC
   firmado cuando un release cambia el runtime o los modelos.
 

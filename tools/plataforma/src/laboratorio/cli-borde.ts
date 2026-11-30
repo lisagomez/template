@@ -3,14 +3,14 @@
  * Mide la latencia de `preguntar`, la búsqueda sin acentos, la fuga entre dos bases D1 (y entre prefijos de R2), el
  * Durable Object por tenant y declara el coste «por medir»: la emulación no factura, y una cifra inventada no entra.
  */
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { binding, cargaD1, levantaBorde } from '../borde/index.js'
 import { aJwk, firmaJwt } from '../control/tokens.js'
 import { enRanura, leeActual, rutas } from '../sync/ranuras.js'
 import { EMISOR_IDP, llavesIdp } from './idp-llaves.js'
-import { DIR_TOOLS, dirDe, TENANTS } from './tenants.js'
+import { DIR_EVIDENCIA, dirDe, TENANTS } from './tenants.js'
 
 const AUD = 'http://127.0.0.1:7450/borde'
 const T = ['t-golfo', 't-centro', 't-norte']
@@ -48,4 +48,5 @@ try {
   di(`Durable Object por tenant (contador de peticiones): t-centro ${d1} · t-golfo ${d2} — cada uno el suyo`)
   di('Coste por tenant: POR MEDIR — la emulación local no factura D1, Durable Objects ni R2; el paso a una cuenta real es una propuesta (CDC + AISIA), no una cifra.')
 } finally { await borde.cierra() }
-writeFileSync(join(DIR_TOOLS, 'plataforma', 'evidencia', 'borde-8-6.md'), `${out.join('\n')}\n`)
+mkdirSync(DIR_EVIDENCIA, { recursive: true })
+writeFileSync(join(DIR_EVIDENCIA, 'borde-8-6.md'), `${out.join('\n')}\n`)

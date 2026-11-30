@@ -32,6 +32,9 @@ export const TENANTS: readonly DefTenant[] = [
   { id: 't-sureste', nombre: 'Almacenes del Sureste (sintética)', region: 'Sureste', modo: 'en_su_red', celda: 'red-sureste', rfc: 'ASU200101JK5', clave: 'SURESTE-5T0' },
 ]
 
+/** Las preguntas de RF-49 (mismas respuestas dentro y fuera del borde): el simulacro de salida y la cuenta real. */
+export const PREGUNTAS_SALIDA = ['política de descuentos', 'conciliacion cancelaciones', 'deducible 69-B', 'devolución aprobación Dirección', 'pago en efectivo'] as const
+
 export const DIR_LAB = process.env['T25_LAB'] ?? join(homedir(), '.t25-lab')
 
 /** Dónde vive HOY el disco de un tenant: `ubicaciones.json` (lo cambia mover de celda); si no está, la ruta de alta. */
@@ -43,6 +46,11 @@ export function dirDe(id: string, lab = DIR_LAB): string {
 const AQUI = dirname(fileURLToPath(import.meta.url))
 export const DIR_TOOLS = join(AQUI, '..', '..', '..')
 export const DIR_GN = join(DIR_TOOLS, 'estudio-dashboards', 'laboratorio')
+/**
+ * Dónde dejan los recorridos su evidencia. La de `evidencia/` está versionada y es la del laboratorio por defecto
+ * (`~/.t25-lab`). Un laboratorio con `T25_LAB` propio la guarda en `<lab>/evidencia` y no pisa la del repo.
+ */
+export const DIR_EVIDENCIA = process.env['T25_LAB'] ? join(DIR_LAB, 'evidencia') : join(DIR_TOOLS, 'plataforma', 'evidencia')
 
 /** Los CSV de Golfo Norte: fuera de git, en el `.datos/` del checkout principal (el worktree no los trae). */
 export function fuenteGolfoNorte(): string {

@@ -1,0 +1,235 @@
+{
+ "plantilla": 4,
+ "slug": "growth-nova",
+ "nombre": "Growth NOVA",
+ "version": 1,
+ "estado": "blueprint",
+ "indice": "Growth NOVA",
+ "contrato": {
+  "ruta": null,
+  "falta": "/new-app con el laboratorio antes de cualquier cliente real: negocio, precio y dónde vive el expediente; hasta entonces, laboratorio con Turno 25 (entrevista abierta, sin contestar) y una pyme sintética",
+  "c3": ".claude/gobernanza/AISIA-growth-nova.md",
+  "aisia": ".claude/gobernanza/AISIA-growth-nova.md",
+  "firma": "AISIA con su C3 dentro firmada por el laboratorio el 2026-11-29, solo para el laboratorio (sintéticos y la casa, loopback, dry-run); el contrato sigue pendiente"
+ },
+ "modeloDeNegocio": {
+  "quienPaga": "la agencia, el despacho o el consultor que lo revende con su marca, o la empresa de 1 a 10 personas que lo usa directo",
+  "aQuienSirve": [
+   "el dueño de una empresa de 1 a 10 personas",
+   "la agencia que revende con su marca",
+   "los eslabones de la cadena (socios, revendedores, aliados), que no se quedan bajo su piso"
+  ],
+  "forma": "B2B de marca blanca, agent first",
+  "propuesta": "entrevista solo lo que falta, arma un expediente con fuente y huella, rehace los casos de uso con cada respuesta, decide adquisición con un kernel bayesiano y presenta los términos de la red probados en los escenarios del pre-mortem para que quien decide escoja; opera en dry-run y deja lo irreversible a una persona"
+ },
+ "niveles": [
+  {
+   "id": "N1",
+   "quien": "el laboratorio",
+   "que": "mantiene el kernel, el catálogo del expediente, las reglas del supervisor y la integración con las piezas"
+  },
+  {
+   "id": "N2",
+   "quien": "la agencia que revende con su marca",
+   "que": "da de alta al cliente con su paquete de fuentes y conduce la entrevista"
+  },
+  {
+   "id": "N3",
+   "quien": "el dueño de la empresa",
+   "que": "contesta la entrevista, escoge entre las opciones con su cita y aprueba lo irreversible por huella"
+  }
+ ],
+ "tenencia": {
+  "arbol": [
+   "laboratorio",
+   "agencia",
+   "cliente"
+  ],
+  "aislamiento": {
+   "control": "el inquilino sale del token del servicio A2A del trío; expediente, decisiones y cola HIL viven por inquilino; un inquilino sin registrar no recibe ninguna marca",
+   "prueba": "tools/growth-nova/pruebas/lazos-b.ts"
+  },
+  "falta": null
+ },
+ "roles": [
+  {
+   "id": "duenio",
+   "tipo": "persona",
+   "nivel": "N3",
+   "aprueba": true,
+   "que": "escoge la opción con su cita textual y aprueba o rechaza lo irreversible por huella"
+  },
+  {
+   "id": "agencia",
+   "tipo": "persona",
+   "nivel": "N2",
+   "aprueba": false,
+   "que": "da de alta al cliente y lo acompaña en la entrevista"
+  },
+  {
+   "id": "growth-nova",
+   "tipo": "agente",
+   "nivel": "N2",
+   "aprueba": false,
+   "que": "pregunta lo que falta, calcula y propone; nunca escoge, firma, envía, cobra ni publica"
+  }
+ ],
+ "activos": {
+  "propios": [
+   "TPL-growth-nova"
+  ],
+  "componentes": [
+   {
+    "id": "TPL-estratega-360",
+    "para": "los términos de la red y la estrategia en escenarios (validaCaso, estrategiaEnEscenarios, registraEleccion)"
+   },
+   {
+    "id": "TPL-crecimiento-demostrado",
+    "para": "Γ de los CFDI, el plan de hechos y el narrador con números ⊆ hechos"
+   },
+   {
+    "id": "TPL-asesor-ventas",
+    "para": "los dolores citados de las reuniones y de las respuestas"
+   },
+   {
+    "id": "TPL-sala-a2a",
+    "para": "la cola HIL: aprobación humana sobre una huella exacta"
+   },
+   {
+    "id": "TPL-pymes-marketing",
+    "para": "el contenido del mes con su redactor de plantillas"
+   },
+   {
+    "id": "TPL-landing-nicho",
+    "para": "la marca por inquilino (esquemaMarca) y las promesas de la casa"
+   }
+  ],
+  "base": [
+   {
+    "id": "TPL-trio",
+    "para": "la entrevista multi-turno (pide/responde), el servicio A2A y el motor del supervisor"
+   },
+   {
+    "id": "TPL-plataforma",
+    "para": "el contrato único: Agent Card, tools/list y --help generados"
+   },
+   {
+    "id": "TPL-analista-producto",
+    "para": "el verificador de casos de uso (verifica-evidencia)"
+   }
+  ]
+ },
+ "canales": [
+  {
+   "id": "a2a-local",
+   "tipo": "interno",
+   "que": "el agente A2A en 127.0.0.1: entrevista, casos de uso, estrategia y siguiente decisión"
+  },
+  {
+   "id": "remote-control",
+   "tipo": "interno",
+   "que": "el CLI (cola, aprueba) desde Claude Code Remote Control; no es un bot de chat"
+  }
+ ],
+ "terceros": [],
+ "pricing": {
+  "variables": [
+   "clientes activos de la agencia",
+   "ciclos de operación al mes"
+  ],
+  "tiers": [
+   "Diagnóstico NOVA",
+   "Operación acompañada",
+   "Marca blanca"
+  ],
+  "precio": null,
+  "modeloDeCobro": null,
+  "planComercial": null,
+  "quienDecide": "el laboratorio (ERP-7)",
+  "fuente": null,
+  "falta": "sin plan comercial no hay precio: se mide con las primeras agencias"
+ },
+ "metricas": {
+  "fuente": "tools/growth-nova/src/finanzas/unidad.ts",
+  "catalogo": null,
+  "definicionUnica": true,
+  "nota": "cada cifra es una derivación que el verificador re-ejecuta; el ratio de automatización sale de la bitácora (operacion/bitacora.ts)"
+ },
+ "sla": {
+  "aplica": false,
+  "motivo": "en laboratorio nadie contrata un tiempo de respuesta"
+ },
+ "entrega": {
+  "modelo": "por decidir",
+  "decision": "sin decisión propia"
+ },
+ "respaldo": {
+  "inventario": null,
+  "falta": "va en el contrato",
+  "procedimiento": "ninguno en laboratorio",
+  "rpoRto": "desconocidos",
+  "gate3": false
+ },
+ "retencion": {
+  "decision": "abierta: la decide el laboratorio con el contrato",
+  "plazos": null,
+  "falta": "sin contrato no hay plazos",
+  "salida": null,
+  "restauracion": null,
+  "bloqueoMaximoDias": null,
+  "archivoLegal": null
+ },
+ "despliegue": {
+  "modos": [
+   "gestionado"
+  ],
+  "tamanos": null,
+  "falta": "sin cliente ni carga medida no hay tamaños; el laboratorio corre todo en 127.0.0.1",
+  "exige": {
+   "region": {
+    "decision": "sin decisión propia: el expediente lleva palabras de clientes (C4)",
+    "estado": "abierta",
+    "regiones": []
+   },
+   "respaldo": "inmutable-fuera-de-sitio",
+   "puertos": [
+    80,
+    443
+   ],
+   "docker": true
+  },
+  "opera": {
+   "quien": "por decidir",
+   "decision": "sin decisión propia"
+  },
+  "secretos": []
+ },
+ "reuso": {
+  "matriz": null,
+  "falta": "solo reuso de composición"
+ },
+ "fde": {
+  "aMedida": [
+   "el paquete de fuentes de cada cliente (CFDI, reuniones, costos, políticas)",
+   "la marca de cada agencia"
+  ],
+  "nucleo": [
+   "el catálogo del expediente y la entrevista",
+   "el kernel bayesiano",
+   "el unit economics derivado",
+   "el supervisor y sus reglas"
+  ],
+  "vuelta": "un campo o una regla que se repite entre clientes vuelve al catálogo o a las reglas por CDC, nunca como código de un cliente",
+  "registro": null,
+  "falta": "registro de frontera al salir de blueprint"
+ },
+ "fuera": [
+  "no escoge por el cliente: presenta opciones y registra la que escoge quien decide",
+  "no envía, cobra ni publica: todo irreversible espera una aprobación por huella",
+  "no conecta canales de chat externos (C3 + C4)",
+  "no inventa cifras: lo ausente es «no medido», nunca cero",
+  "no contesta la entrevista por nadie",
+  "no usa datos reales de terceros en el laboratorio"
+ ],
+ "noCupo": []
+}

@@ -204,11 +204,26 @@ export function revisaSaltos(registro: string, version: string, minimo: string |
   }
 }
 
-/** Monta cada producto en `tmp` y revisa sus saltos de contrato ANTES de escribir nada en el registro. */
+const PRODUCTO_EN_NOTAS: Readonly<Record<string, string>> = { 'oráculo': 'oraculo', estudio: 'estudio', plataforma: 'plataforma' }
+
+/**
+ * Las notas las lee el admin en el informe antes de aprobar. Las escribe una persona, pero las versiones de los productos
+ * las pone el código de `tools/` al construir: si las notas nombran «Oráculo 1.6.0» y el release lleva el 2.0.0, el
+ * informe miente (pasó al construir el 1.0.0 en un laboratorio nuevo). Falla cerrado antes de escribir nada.
+ */
+export function revisaNotas(version: string, notas: string, productos: Readonly<Record<string, string>>): void {
+  for (const [, nombre, v] of notas.matchAll(/\b(Oráculo|Estudio|Plataforma)\s+(\d+\.\d+\.\d+)/giu)) {
+    const p = PRODUCTO_EN_NOTAS[nombre!.toLowerCase()]!
+    if (productos[p] !== v) throw new Error(`las notas de ${version} dicen «${nombre} ${v}» y el release lleva ${p}@${productos[p] ?? '—'}: corrige las notas, que el admin las lee antes de aprobar`)
+  }
+}
+
+/** Monta cada producto en `tmp` y revisa sus saltos de contrato y sus notas ANTES de escribir nada en el registro. */
 function montaProductos(tmp: string, d: DefRelease, registro: string, omite: readonly string[]) {
   const meta = { oraculo: stagingOraculo, estudio: (st: string) => stagingEstudio(st), plataforma: (st: string) => stagingPlataforma(st) } as const
   const montados = Object.entries(meta).map(([n, f]) => { const st = join(tmp, n); mkdirSync(st, { recursive: true }); return { n, st, m: f(st, d) } })
   revisaSaltos(registro, d.version, d.minimoInstalado, Object.fromEntries(montados.map(({ n, st, m }) => [n, { version: m.version, herramientas: leeJson<{ herramientas: HerramientaMcp[] }>(join(st, CONTRATO_EN[n]!)).herramientas }])), omite)
+  revisaNotas(d.version, d.notas, Object.fromEntries(montados.map(({ n, m }) => [n, m.version])))
   return montados
 }
 

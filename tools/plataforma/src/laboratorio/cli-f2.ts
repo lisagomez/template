@@ -3,11 +3,12 @@
  * tenants (SQL del Oráculo y búsqueda), el argumento `tenant` ignorado, la credencial de agente con alcance y revocada,
  * y las cuotas. Cada fila dice lo esperado y lo obtenido; el código de salida es 0 solo si todas cuadran.
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mcp, textoDe, herramientas, tokenDe, tokenDeAgente } from './cliente.js'
 import { RECURSO_A2A, RECURSO_MCP } from './servidor.js'
-import { DIR_LAB } from './tenants.js'
+import { dirDe, DIR_LAB } from './tenants.js'
+import { enRanura, leeActual, rutas } from '../sync/ranuras.js'
 
 const filas: { prueba: string; esperado: string; obtenido: string; ok: boolean }[] = []
 const anota = (prueba: string, esperado: string, obtenido: string, ok: boolean) => filas.push({ prueba, esperado, obtenido, ok })
@@ -37,7 +38,13 @@ anota('t-golfo busca las claves de los otros 4 tenants', '0 filas ajenas', ajena
 const rfcPropio = cuenta(textoDe(await sql(tokens['analista']!, "select count(*) n from indice_busqueda where indice_busqueda match '\"AGO200101AB1\"'", { tenant: 't-centro' })))
 const rfcAjeno = cuenta(textoDe(await sql(tokens['analista']!, "select count(*) n from indice_busqueda where indice_busqueda match '\"MCE200101CD2\"'", { tenant: 't-centro' })))
 anota('argumento tenant: "t-centro" en la llamada', 'se ignora: responde la base de t-golfo', `RFC de t-golfo: ${rfcPropio} filas · RFC de t-centro: ${rfcAjeno} filas`, rfcPropio > 0 && rfcAjeno === 0)
-const otraBase = textoDe(await sql(tokens['analista']!, "attach database '/home/gsore/.t25-lab/tenants/t-centro/ranuras/1.5.0/oraculo/empresa.sqlite' as otra"))
+// La base que se intenta abrir es la de t-centro en ESTE laboratorio: una ruta que no existe dejaría pasar la fila sin
+// haber atacado nada (antes, una ruta fija del laboratorio por defecto en la versión 1.5.0, fuera del que corre).
+const centro = dirDe('t-centro')
+const versionCentro = leeActual(centro)?.version
+const baseAjena = versionCentro ? enRanura(rutas(centro).ranura(versionCentro)).oraculoDb : ''
+anota('la base de t-centro existe en este laboratorio', 'existe', baseAjena ? `${versionCentro}: ${existsSync(baseAjena) ? 'existe' : 'NO existe'}` : 't-centro sin versión aplicada', !!baseAjena && existsSync(baseAjena))
+const otraBase = textoDe(await sql(tokens['analista']!, `attach database '${baseAjena}' as otra`))
 anota('SQL que intenta abrir la base de otro tenant (ATTACH)', 'rechazado: solo SELECT/WITH', otraBase.slice(0, 70), /solo|SELECT|lectura|no se permite|permitid/i.test(otraBase))
 
 const cred = JSON.parse(readFileSync(join(DIR_LAB, 'credenciales', 'agente-conciliador.json'), 'utf8')) as { id: string; secreto: string }

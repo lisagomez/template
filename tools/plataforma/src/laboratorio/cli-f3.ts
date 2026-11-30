@@ -15,7 +15,7 @@ import { CONTRATOS } from '../contratos/index.js'
 import { leeActual, enRanura, rutas } from '../sync/ranuras.js'
 import { mcp, tokenDe, tokenDeAgente } from './cliente.js'
 import { RECURSO_A2A, RECURSO_MCP } from './servidor.js'
-import { dirDe, DIR_LAB, DIR_TOOLS } from './tenants.js'
+import { dirDe, DIR_EVIDENCIA, DIR_LAB } from './tenants.js'
 
 type Tarea = { id: string; status: { state: string; message?: { parts: { text?: string }[] } }; artifacts?: { name: string; parts: { data: Record<string, unknown> }[] }[] }
 const a2a = async (token: string | null, metodo: string, params: object) => {
@@ -73,5 +73,5 @@ for (const t of ['t-golfo', 't-centro', 't-norte']) {
 const golfoA2a = (await tokenDeAgente(...(Object.values(JSON.parse(readFileSync(join(DIR_LAB, 'credenciales', 'agente-soporte-t-golfo.json'), 'utf8'))) as [string, string]), RECURSO_A2A)).token!
 const ajena = await a2a(golfoA2a, 'GetTask', { id: tareas['t-centro'] })
 di(`\nt-golfo pide por A2A la tarea de t-centro (${tareas['t-centro']}) → ${ajena.error?.message ?? 'LA VIO'}`)
-mkdirSync(join(DIR_TOOLS, 'plataforma', 'evidencia'), { recursive: true })
-writeFileSync(join(DIR_TOOLS, 'plataforma', 'evidencia', 'f3-a2a-grafo.txt'), `${lineas.join('\n')}\n`)
+mkdirSync(DIR_EVIDENCIA, { recursive: true })
+writeFileSync(join(DIR_EVIDENCIA, 'f3-a2a-grafo.txt'), `${lineas.join('\n')}\n`)

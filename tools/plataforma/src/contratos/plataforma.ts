@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import type { Contrato } from '../contrato/tipos.js'
 
-export const VERSION_PLATAFORMA = '0.5.1'
+export const VERSION_PLATAFORMA = '0.5.2'
 
 export const CONTRATO_PLATAFORMA: Contrato = {
   producto: 'plataforma',

@@ -1,0 +1,374 @@
+{
+  "agencia-lumbre": {
+    "marca": "Lumbre",
+    "texto": "Estrategia de Tostadora Bruma (sintética), con Lumbre.\nPara Cafeterías de especialidad (el caso CU-01: lo que le impide está citado con sus palabras en los casos de uso), Tostadora Bruma (sintética) ofrece: Café de especialidad tostado cada semana y entregado listo para servir.\nMotion con socios: el revendedor origina un segmento y la dueña vende directo los demás.\nIngreso neto mensual (promedio de 3 meses en los CFDI): $334,575.87.\nCafeterías de especialidad: 18 activos, ticket $6,800.00, contribución $2,856.00 por cliente al mes, LTV ÷ CAC no medido.\nSuscriptores en casa: 140 activos, ticket $390.00, contribución $163.80 por cliente al mes, LTV ÷ CAC 0.44.\nRestaurantes por la distribuidora: 90 activos, ticket $1,750.00, contribución $618.27 por cliente al mes, LTV ÷ CAC no medido.\nAdquisición del siguiente mes, $21,000.00 repartidos así: muestras $13,424.25, referidos $729.75, pauta $136.50, ferias $6,709.50. El kernel sigue probando: ningún canal cruzó el umbral de cuidado.\nMeta del mes con ese reparto: entre 6 y 20 clientes nuevos (intervalo creíble del 90 %), mediana 12.\nTérminos de la red: quien decide escogió «robusta» (La de menor pérdida esperada) y lo dijo así: «Escojo «robusta»: prefiero la que aguanta si se va la distribuidora.».\nHuecos dichos: 1 campos sin dato.",
+    "hipotesis": "H1 (A). Hipótesis: Repartir el presupuesto con Thompson hará que suban los clientes nuevos por cada mil pesos frente al reparto de hoy. Experimento: 4 semanas; métrica: clientes nuevos por mil pesos, por canal; regla: se decide cuando la pérdida esperada del mejor canal baje del umbral de cuidado\nH2 (N). Hipótesis: Resolver lo que le impide a Cafeterías de especialidad (el caso CU-01, con su cita en los casos de uso) hará que bajen sus bajas mensuales. Experimento: 8 semanas; métrica: bajas mensuales del segmento (Beta-Binomial); regla: se adopta si la pérdida esperada de no adoptarlo baja del umbral de cuidado\nH3 (O). Hipótesis: Resolver lo que le impide a Suscriptores en casa (el caso CU-02, con su cita en los casos de uso) hará que bajen sus bajas mensuales. Experimento: 8 semanas; métrica: bajas mensuales del segmento (Beta-Binomial); regla: se adopta si la pérdida esperada de no adoptarlo baja del umbral de cuidado\nH4 (O). Hipótesis: Resolver lo que le impide a quien decide en Tostadora Bruma (sintética) (el caso CU-03, con su cita en los casos de uso) hará que bajen sus bajas mensuales. Experimento: 8 semanas; métrica: bajas mensuales del segmento (Beta-Binomial); regla: se adopta si la pérdida esperada de no adoptarlo baja del umbral de cuidado",
+    "verificacion": {
+      "texto": {
+        "ok": true,
+        "usados": [
+          {
+            "crudo": "3",
+            "etiqueta": "meses del promedio"
+          },
+          {
+            "crudo": "$334,575.87",
+            "etiqueta": "ingreso mensual"
+          },
+          {
+            "crudo": "18",
+            "etiqueta": "activos de CAF"
+          },
+          {
+            "crudo": "$6,800.00",
+            "etiqueta": "ticket de CAF"
+          },
+          {
+            "crudo": "$2,856.00",
+            "etiqueta": "contribución de CAF"
+          },
+          {
+            "crudo": "140",
+            "etiqueta": "activos de SUS"
+          },
+          {
+            "crudo": "$390.00",
+            "etiqueta": "ticket de SUS"
+          },
+          {
+            "crudo": "$163.80",
+            "etiqueta": "contribución de SUS"
+          },
+          {
+            "crudo": "0.44",
+            "etiqueta": "LTV/CAC de SUS"
+          },
+          {
+            "crudo": "90",
+            "etiqueta": "activos de RES"
+          },
+          {
+            "crudo": "$1,750.00",
+            "etiqueta": "ticket de RES"
+          },
+          {
+            "crudo": "$618.27",
+            "etiqueta": "contribución de RES"
+          },
+          {
+            "crudo": "$21,000.00",
+            "etiqueta": "presupuesto mensual"
+          },
+          {
+            "crudo": "$13,424.25",
+            "etiqueta": "asignación de muestras"
+          },
+          {
+            "crudo": "$729.75",
+            "etiqueta": "asignación de referidos"
+          },
+          {
+            "crudo": "$136.50",
+            "etiqueta": "asignación de pauta"
+          },
+          {
+            "crudo": "$6,709.50",
+            "etiqueta": "asignación de ferias"
+          },
+          {
+            "crudo": "6",
+            "etiqueta": "meta p05"
+          },
+          {
+            "crudo": "20",
+            "etiqueta": "meta p95"
+          },
+          {
+            "crudo": "90 %",
+            "etiqueta": "nivel del intervalo"
+          },
+          {
+            "crudo": "12",
+            "etiqueta": "meta mediana"
+          },
+          {
+            "crudo": "1",
+            "etiqueta": "nivel del intervalo"
+          }
+        ]
+      },
+      "hipotesis": {
+        "ok": true,
+        "usados": [
+          {
+            "crudo": "4",
+            "etiqueta": "duración de H1"
+          },
+          {
+            "crudo": "8",
+            "etiqueta": "duración de H2"
+          },
+          {
+            "crudo": "8",
+            "etiqueta": "duración de H2"
+          },
+          {
+            "crudo": "8",
+            "etiqueta": "duración de H2"
+          }
+        ]
+      }
+    },
+    "permitidos": [
+      {
+        "etiqueta": "meses del promedio",
+        "clase": "cantidad",
+        "num": "3",
+        "den": "1"
+      },
+      {
+        "etiqueta": "ingreso mensual",
+        "clase": "pesos",
+        "num": "33457587",
+        "den": "100"
+      },
+      {
+        "etiqueta": "activos de CAF",
+        "clase": "cantidad",
+        "num": "18",
+        "den": "1"
+      },
+      {
+        "etiqueta": "ticket de CAF",
+        "clase": "pesos",
+        "num": "680000",
+        "den": "100"
+      },
+      {
+        "etiqueta": "contribución de CAF",
+        "clase": "pesos",
+        "num": "285600",
+        "den": "100"
+      },
+      {
+        "etiqueta": "activos de SUS",
+        "clase": "cantidad",
+        "num": "140",
+        "den": "1"
+      },
+      {
+        "etiqueta": "ticket de SUS",
+        "clase": "pesos",
+        "num": "39000",
+        "den": "100"
+      },
+      {
+        "etiqueta": "contribución de SUS",
+        "clase": "pesos",
+        "num": "16380",
+        "den": "100"
+      },
+      {
+        "etiqueta": "LTV/CAC de SUS",
+        "clase": "proporcion",
+        "num": "143325",
+        "den": "327272"
+      },
+      {
+        "etiqueta": "activos de RES",
+        "clase": "cantidad",
+        "num": "90",
+        "den": "1"
+      },
+      {
+        "etiqueta": "ticket de RES",
+        "clase": "pesos",
+        "num": "175000",
+        "den": "100"
+      },
+      {
+        "etiqueta": "contribución de RES",
+        "clase": "pesos",
+        "num": "61827",
+        "den": "100"
+      },
+      {
+        "etiqueta": "asignación de muestras",
+        "clase": "pesos",
+        "num": "1342425",
+        "den": "100"
+      },
+      {
+        "etiqueta": "asignación de referidos",
+        "clase": "pesos",
+        "num": "72975",
+        "den": "100"
+      },
+      {
+        "etiqueta": "asignación de pauta",
+        "clase": "pesos",
+        "num": "13650",
+        "den": "100"
+      },
+      {
+        "etiqueta": "asignación de ferias",
+        "clase": "pesos",
+        "num": "670950",
+        "den": "100"
+      },
+      {
+        "etiqueta": "presupuesto mensual",
+        "clase": "pesos",
+        "num": "2100000",
+        "den": "100"
+      },
+      {
+        "etiqueta": "meta p05",
+        "clase": "cantidad",
+        "num": "6",
+        "den": "1"
+      },
+      {
+        "etiqueta": "meta p95",
+        "clase": "cantidad",
+        "num": "20",
+        "den": "1"
+      },
+      {
+        "etiqueta": "nivel del intervalo",
+        "clase": "proporcion",
+        "num": "9",
+        "den": "10"
+      },
+      {
+        "etiqueta": "meta mediana",
+        "clase": "cantidad",
+        "num": "12",
+        "den": "1"
+      },
+      {
+        "etiqueta": "duración de H1",
+        "clase": "cantidad",
+        "num": "4",
+        "den": "1"
+      },
+      {
+        "etiqueta": "duración de H2",
+        "clase": "cantidad",
+        "num": "8",
+        "den": "1"
+      },
+      {
+        "etiqueta": "duración de H3",
+        "clase": "cantidad",
+        "num": "8",
+        "den": "1"
+      },
+      {
+        "etiqueta": "duración de H4",
+        "clase": "cantidad",
+        "num": "8",
+        "den": "1"
+      },
+      {
+        "etiqueta": "campos sin dato",
+        "clase": "cantidad",
+        "num": "1",
+        "den": "1"
+      }
+    ],
+    "terminos": {
+      "estado": "escogida",
+      "opcion": "robusta",
+      "nombre": "La de menor pérdida esperada",
+      "cita": "Escojo «robusta»: prefiero la que aguanta si se va la distribuidora.",
+      "huellaRegistro": "049ccc9cabd53d5a"
+    },
+    "decision": {
+      "tipo": "explorar",
+      "filas": [
+        {
+          "canal": "muestras",
+          "media": 0.6308677295705793,
+          "probMejor": 0.63925,
+          "perdidaEsperada": 0.0716335667486952,
+          "asignacionCentavos": 1342425
+        },
+        {
+          "canal": "referidos",
+          "media": 0.25790785150856255,
+          "probMejor": 0.03475,
+          "perdidaEsperada": 0.4545651948505018,
+          "asignacionCentavos": 72975
+        },
+        {
+          "canal": "pauta",
+          "media": 0.22747213964124044,
+          "probMejor": 0.0065,
+          "perdidaEsperada": 0.47691660166357025,
+          "asignacionCentavos": 13650
+        },
+        {
+          "canal": "ferias",
+          "media": 0.5256914864937726,
+          "probMejor": 0.3195,
+          "perdidaEsperada": 0.18286378251532648,
+          "asignacionCentavos": 670950
+        }
+      ],
+      "porque": "la menor pérdida esperada (muestras: 0.0716) no baja del umbral 0.012617: se sigue probando con el reparto de Thompson",
+      "umbral": 0.012617
+    },
+    "meta": {
+      "p05": 6,
+      "mediana": 12,
+      "p95": 20
+    },
+    "version": "sha256:4e9f5af44f1ae982d85d25eed29e98ba7b2bbf3dfe12d56ccdfc7c2d1734f7c1"
+  },
+  "turno-25": {
+    "marca": "Turno 25",
+    "texto": "Estrategia de Turno 25, con Turno 25.\nPosicionamiento pendiente: faltan casos de uso citados o la frase de la solución.\nMotion pendiente: falta la red (quién más gana con cada venta).\nIngresos: no medidos (ausentes, no en cero).\nTérminos de la red: sin opciones (faltan 8 datos del expediente para probar opciones).\nHuecos dichos: 10 campos sin dato.",
+    "hipotesis": "",
+    "verificacion": {
+      "texto": {
+        "ok": true,
+        "usados": [
+          {
+            "crudo": "8",
+            "etiqueta": "datos que faltan para probar opciones"
+          },
+          {
+            "crudo": "10",
+            "etiqueta": "campos sin dato"
+          }
+        ]
+      },
+      "hipotesis": {
+        "ok": true,
+        "usados": []
+      }
+    },
+    "permitidos": [
+      {
+        "etiqueta": "campos sin dato",
+        "clase": "cantidad",
+        "num": "10",
+        "den": "1"
+      },
+      {
+        "etiqueta": "datos que faltan para probar opciones",
+        "clase": "cantidad",
+        "num": "8",
+        "den": "1"
+      }
+    ],
+    "terminos": {
+      "estado": "sin-opciones",
+      "porque": "faltan 8 datos del expediente para probar opciones"
+    },
+    "decision": null,
+    "meta": null,
+    "version": "sha256:966de450f70b075c7ebb393fffee66b43d91f1192ee6b80835ef049b7bdbfc8d"
+  }
+}

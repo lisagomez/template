@@ -5,10 +5,12 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cargaContexto } from './ci/contexto.mjs';
+import { cambiados, cargaContexto } from './ci/contexto.mjs';
 import { casosPoblaciones, casosSello, casosSelector, conDistPara, quitaRegla } from './ci/siembras.mjs';
 import { RUTA_GITHUB, TECHO_RESTO_MIN } from './lib/ci.mjs';
 import { cargaManifiesto, gatesDelPerfil } from './lib/gates.mjs';
@@ -23,6 +25,39 @@ for (const [nombre, delta, ok, regla] of casosSelector(ctx)) {
   test(`selector: sin la regla «${regla}», ${nombre} se pone rojo`, () => assert.ok(!ok(selecciona({ cambiados: delta, ...quitaRegla(ctx, regla) }))));
 }
 for (const [nombre, ok] of [...casosSello(raiz), ...casosPoblaciones()]) test(nombre, () => assert.ok(ok));
+
+/**
+ * Un clon como el del CI (`filter: blob:none`, sin poder volver a pedir nada al origen) de un PR que borra un archivo y
+ * da de alta otro: el último commit no trae el contenido del borrado.
+ */
+function clonComoElCi() {
+  const dir = mkdtempSync(join(tmpdir(), 'plan-sin-blobs-'));
+  const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=prueba', '-c', 'user.email=prueba@local', '-c', 'commit.gpgsign=false', ...args], { cwd, stdio: 'pipe' });
+  const origen = join(dir, 'origen');
+  git(dir, 'init', '-q', '-b', 'main', origen);
+  git(origen, 'config', 'uploadpack.allowFilter', 'true');
+  writeFileSync(join(origen, 'borrador.md'), '# Borrador sin firmar\n');
+  writeFileSync(join(origen, 'queda.txt'), 'sin cambios\n');
+  git(origen, 'add', '-A'); git(origen, 'commit', '-q', '-m', 'base');
+  unlinkSync(join(origen, 'borrador.md'));
+  writeFileSync(join(origen, 'firmada.md'), '# Firmada, con otro texto\n');
+  git(origen, 'add', '-A'); git(origen, 'commit', '-q', '-m', 'el PR');
+  const clon = join(dir, 'clon');
+  git(dir, 'clone', '-q', '--filter=blob:none', `file://${origen}`, clon);
+  git(clon, 'remote', 'set-url', 'origin', `file://${join(dir, 'no-existe')}`);
+  return { dir, clon };
+}
+
+test('plan: con un borrado más un alta, el clon sin contenidos del CI da las dos rutas (#385)', () => {
+  const { dir, clon } = clonComoElCi();
+  try { assert.deepEqual(cambiados(clon, 'HEAD~1').sort(), ['borrador.md', 'firmada.md']); } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('plan: contraprueba, ese clon tumba el diff con detección de renombres (lo que corría antes)', () => {
+  const { dir, clon } = clonComoElCi();
+  const conRenombres = () => execFileSync('git', ['-c', 'diff.renames=true', 'diff', '--name-only', 'HEAD~1...HEAD'], { cwd: clon, stdio: 'pipe' });
+  try { assert.throws(conRenombres, /promisor|could not fetch/); } finally { rmSync(dir, { recursive: true, force: true }); }
+});
 
 /** `timeout-minutes` de cada trabajo del workflow, leído del archivo que corre GitHub (no de la proyección). */
 function topesDelWorkflow(yml) {
