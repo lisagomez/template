@@ -1,5 +1,32 @@
 # Cambios de la plataforma
 
+## Sin versión nueva — 2026-11-30 (spec 021, fase 2: el Jira simulado)
+- **`laboratorio/jira-juego.ts`**: el Jira sintético de la spec 021, fijado por su huella canónica en
+  `pruebas/jira-simulado.ts`. Son cinco proyectos y 37 tickets, con los casos límite de la spec:
+  - un equipo de dos y un kanban;
+  - una mesa de servicio que no debe ofrecerse, y un proyecto visible que nadie elige;
+  - arrastre doble, un ticket reabierto y tickets sin estimar;
+  - una etiqueta con nombre de persona, y una etiqueta y un sprint con instrucciones dentro.
+
+  Personas y sitio inventados (`.test`, `.invalid`). El texto libre lleva una marca para probar que no se copia.
+- **`laboratorio/jira-simulado.ts`**: Jira Cloud simulado, solo en 127.0.0.1, con las formas de la referencia de
+  Atlassian comprobada el 2026-11-30:
+  - OAuth 3LO con rotación del refresh token;
+  - `search/jql` con `nextPageToken` y `changelog/bulkfetch`;
+  - proyectos, campos, tableros, sprints y configuración de tablero;
+  - cada ruta exige sus permisos.
+
+  Cobra puntos con la fórmula documentada, registra lo que se lee, cuenta los intentos de escribir y trae
+  interruptores: 429, 503, revocación, escritura concedida y permisos quitados. `laboratorio/jira-jql.ts` es el
+  subconjunto de JQL que entiende.
+- 13 pruebas nuevas, y cinco contrapruebas en rojo sobre el `dist`:
+  - un dato del juego cambiado;
+  - la configuración sin el permiso de admin;
+  - un token viejo que vale para siempre;
+  - una consulta sin acotar;
+  - escrituras sin contar.
+- No sube la versión: es laboratorio, y ningún consumidor cambia.
+
 ## Sin versión nueva — 2026-11-28 (PRP-020, fase 14: RF-49 listo para la cuenta real)
 - **`cli-borde-real` compara RF-49**: las cinco preguntas del simulacro de salida, en D1 de la cuenta real y en SQLite
   en Node, desde la misma ranura, y cuenta cuántas tienen resultados (dos listas vacías iguales no prueban nada). Sin

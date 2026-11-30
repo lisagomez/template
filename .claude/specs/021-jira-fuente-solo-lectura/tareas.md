@@ -14,15 +14,21 @@
 
 ## Fase 2 — Jira simulado
 
-- [ ] **TAR-3 · Juego sintético fijado por sha256**, con los casos de la spec dentro: un equipo de 5 y otro de 2, un
+- [x] **TAR-3 · Juego sintético fijado por sha256**, con los casos de la spec dentro: un equipo de 5 y otro de 2, un
       proyecto kanban, uno de mesa de servicio (no debe ofrecerse), una etiqueta con nombre de persona, una etiqueta
       y un nombre de sprint con instrucciones, un ticket reabierto, uno arrastrado dos veces, tickets sin estimación
       y estados con nombres propios. Nombres y correos inventados: ninguno describe a una persona real.
-- [ ] **TAR-4 · Servidor simulado en `127.0.0.1`**, con las formas de la documentación de Atlassian (plan, «Lo que se
+      Hecho el 2026-11-30 en `tools/plataforma/src/laboratorio/jira-juego.ts`: cinco proyectos y 37 tickets, declarados
+      y materializados con las formas de la API. Hay además un proyecto visible que nadie elige (RRHH), y una etiqueta
+      cuyo resto en el proyecto es de dos personas («plataforma»), para la regla de la resta. Correos en `.test`, sitio
+      en `.invalid`, y el texto libre lleva una marca. Huella fijada en `pruebas/jira-simulado.ts`; contraprueba: un
+      dato cambiado la pone en rojo.
+- [x] **TAR-4 · Servidor simulado en `127.0.0.1`**, con las formas de la documentación de Atlassian (plan, «Lo que se
       lee de Jira»):
       - consentimiento, token y recursos accesibles;
       - `search/jql` con `nextPageToken`, y `changelog/bulkfetch` con autor en cada entrada;
-      - proyectos, tableros, sprints y configuración de tablero, que da 403 sin el permiso de admin;
+      - proyectos, tableros, sprints y configuración de tablero, que da 401 «scope does not match» sin el permiso de
+        admin;
       - refresh token que rota e invalida el anterior, con 10 minutos de gracia;
       - cobro de puntos con la fórmula de Atlassian.
 
@@ -31,6 +37,15 @@
       - 403 `invalid_grant`;
       - un permiso de escritura concedido;
       - una caída temporal.
+
+      Hecho el 2026-11-30 en `tools/plataforma/src/laboratorio/jira-simulado.ts`, con `jira-jql.ts`. Lo que da
+      `pruebas/jira-simulado.ts`:
+      - 13 pruebas en verde;
+      - cinco contrapruebas sobre el `dist`, cada una en rojo en su prueba: un dato del juego, la configuración sin el
+        permiso de admin, un token viejo para siempre, una consulta sin acotar y escrituras sin contar.
+
+      Lo que se supone porque la referencia no lo dice va marcado [D] en el archivo. PKCE no se simula: la guía de
+      Atlassian no lo documenta.
 
 ## Fase 3 — Núcleo de cálculo
 
@@ -50,8 +65,9 @@
 
 - [ ] **TAR-8 · Migración 005**: la fuente por tenant y su secreto cifrado, con RLS. La tabla del secreto no se
       concede a `t25_superficie`. Prueba con una superficie que intenta leerla.
-- [ ] **TAR-9 · Consentimiento con `state` de un solo uso y PKCE**, y comprobación de lo concedido. Sabotajes: una
-      vuelta con un `state` ajeno, y un consentimiento con permiso de escritura (no conecta, RF-3).
+- [ ] **TAR-9 · Consentimiento con `state` de un solo uso** (PKCE no está en la guía de Atlassian), y comprobación
+      de lo concedido. Sabotajes: una vuelta con un `state` ajeno, y un consentimiento con permiso de escritura (no
+      conecta, RF-3).
 - [ ] **TAR-10 · Cifrado con la llave fuera de la base** (D-7). Sabotaje: con otra llave no se descifra.
 - [ ] **TAR-11 · Solo loopback** (D-8). Sabotaje: un host de Atlassian real se rechaza antes de abrir conexión.
 
