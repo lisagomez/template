@@ -112,12 +112,12 @@
   {
     "n": "RF-42: el «cancelado» que llegó después de confirmar se avisa con su folio y su fecha",
     "ok": true,
-    "detalle": "Pyme receptora: el CFDI 11111111-2222-3333-4444-555555555555 salió «cancelado» en la consulta del 2026-11-29, después de confirmarse."
+    "detalle": "Pyme receptora: el CFDI 11111111-2222-3333-4444-555555555555 salió «cancelado» en la consulta del 2026-11-30, después de confirmarse."
   },
   {
     "n": "el CFDI ya confirmado muestra su estatus «cancelado» con fecha y fuente",
     "ok": true,
-    "detalle": "Estatus ante el SAT: cancelado, según Verificador del SAT, consulta SINTÉTICA de prueba, consulta del 2026-11-29. No es "
+    "detalle": "Estatus ante el SAT: cancelado, según Verificador del SAT, consulta SINTÉTICA de prueba, consulta del 2026-11-30. No es "
   },
   {
     "n": "RF-36, RF-40: el estatus se ve con su fuente y su fecha, y no es un veredicto",
@@ -162,7 +162,7 @@
   {
     "n": "RF-8: las cifras llevan el seudónimo y números, sin RFC ni folio",
     "ok": true,
-    "detalle": "pyme-d7ebbbc227,2026-09,previo,12.5,40,, | pyme-d7ebbbc227,2026-10,piloto,4,0,,0.5"
+    "detalle": "pyme-dd7a822a98,2026-09,previo,12.5,40,, | pyme-dd7a822a98,2026-10,piloto,4,0,,0.5"
   },
   {
     "n": "RF-51, RF-52: el tiempo de estatus sale aparte, al final, y vacío en el mes previo",
@@ -202,7 +202,7 @@
   {
     "n": "RF-27, RF-29: al cerrar queda la constancia, sin datos de las pymes",
     "ok": true,
-    "detalle": "Constancia del cierre\n\nBorrado el 2026-11-29: 2 pyme(s), 1 lectura(s) de documentos, 0 registro(s) de horas y 1 listado(s) 69-B. Los originales nunca se guardaron aquí."
+    "detalle": "Constancia del cierre\n\nBorrado el 2026-11-30: 2 pyme(s), 1 lectura(s) de documentos, 0 registro(s) de horas y 1 listado(s) 69-B. Los originales nunca se guardaron aquí."
   },
   {
     "n": "cerrado, en el buzón no queda ninguna pyme",
