@@ -8,7 +8,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { despacho, HUELLA, nuevaPyme, consiente, entra, cuenta } from './despacho-pglite.mjs';
+import { despacho, HUELLA, nuevaPyme, consiente, entra, cuenta, vigenteDe } from './despacho-pglite.mjs';
 
 test('RF-2: sin consentimiento vigente, la base rechaza el documento de esa pyme', async () => {
   const { db, comoMiembro } = await despacho();
@@ -158,12 +158,12 @@ test('siembra: con UPDATE abierto, el consentimiento se reescribe (la regla de c
 });
 
 test('siembra: si el retiro no borra, revocar deja los documentos (RF-4 la mide de verdad)', async () => {
-  // La definición vigente de la función de retiro vive en la migración de la medición (fase 6), que la redefine:
-  // sembrar en la de la fase 3 ya no sembraría nada (lo cazó esta misma prueba al llegar la fase 6).
+  // La función de retiro se redefine al crecer (fase 6, enmienda del 2026-11-28): sembrar en una definición vieja
+  // no sembraría nada (lo cazó esta misma prueba dos veces). Se siembra en la vigente.
   const { db, comoMiembro } = await despacho([
     'delete from public.buzon_documentos where pyme_id = new.pyme_id;',
     'perform 1; -- sembrado: no borra',
-    '20261007160000_buzon_medicion.sql',
+    vigenteDe('buzon_retira_lo_de_la_pyme'),
   ]);
   await comoMiembro();
   const pyme = await nuevaPyme(db);

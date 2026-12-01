@@ -111,7 +111,7 @@ test('RF-5: una pyme sin consentimiento vigente no aparece en las cifras; las co
 
 test('RF-8: el CSV lleva seudónimo y números, y nada con forma de dato de una pyme', () => {
   const csv = cifrasACsv(cifras(PYMES, HORAS, DOCS).filas);
-  assert.match(csv, /^pyme,mes,fase,horas,cfdi_recibidos,proporcion_pendientes\r\n/);
+  assert.match(csv, /^pyme,mes,fase,horas,cfdi_recibidos,proporcion_pendientes,horas_estatus\r\n/);
   assert.deepEqual(sinFugas(csv), []);
   assert.doesNotMatch(csv, /U1|U2|p1/);
 });

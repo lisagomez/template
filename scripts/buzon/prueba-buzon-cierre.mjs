@@ -12,9 +12,9 @@ import { ingresa } from '../../src/features/buzon-cfdi/services/servidor/buzon.t
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { despacho, HUELLA, nuevaPyme, consiente, entra, cuenta } from './despacho-pglite.mjs';
+import { despacho, HUELLA, nuevaPyme, consiente, entra, cuenta, vigenteDe } from './despacho-pglite.mjs';
 
-const CIERRE = '20261007180000_buzon_cierre.sql';
+const CIERRE = vigenteDe('buzon_cierra_el_piloto');
 const estado = async (db) => (await db.query('select estado from public.buzon_piloto')).rows[0].estado;
 const avanza = (db, a) => db.query('update public.buzon_piloto set estado = $1', [a]);
 const horas = (db, pyme, mes = '2026-09-01') => db.query("insert into public.buzon_horas (pyme_id, mes, fase, horas, cfdi_recibidos) values ($1, $2, 'previo', 10, 30)", [pyme, mes]);

@@ -60,5 +60,7 @@ export const horasDelMes = z.object({
   fase: z.enum(['previo', 'piloto']),
   horas: z.coerce.number().min(0).max(744),
   cfdi_recibidos: z.preprocess((v) => (v === '' || v === null || v === undefined ? null : v), z.coerce.number().int().min(0).nullable()),
+  /** Aparte de la captura y opcional: vacío no es cero (RF-51, RF-52). */
+  horas_estatus: z.preprocess((v) => (v === '' || v === null || v === undefined ? null : v), z.coerce.number().min(0).max(744).nullable()).default(null),
 }).refine((h) => h.fase === 'piloto' || h.cfdi_recibidos !== null, { message: 'el mes previo necesita cuántos CFDI se capturaron a mano', path: ['cfdi_recibidos'] })
 
