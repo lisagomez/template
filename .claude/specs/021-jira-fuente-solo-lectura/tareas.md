@@ -92,13 +92,76 @@
 
 ## Fase 4 — Conexión
 
-- [ ] **TAR-8 · Migración 005**: la fuente por tenant y su secreto cifrado, con RLS. La tabla del secreto no se
+- [x] **TAR-8 · Migración 005**: la fuente por tenant y su secreto cifrado, con RLS. La tabla del secreto no se
       concede a `t25_superficie`. Prueba con una superficie que intenta leerla.
-- [ ] **TAR-9 · Consentimiento con `state` de un solo uso** (PKCE no está en la guía de Atlassian), y comprobación
+      Hecho el 2026-12-02 en `migraciones/005_fuente_jira.sql`, con tres tablas:
+      - `t25.fuentes_jira`: una fila por tenant conectado, sin ningún proyecto al conectar (RF-6);
+      - `t25_priv.jira_secretos`: el sobre cifrado;
+      - `t25.jira_consentimientos`: solo el sha256 del `state`.
+
+      El secreto solo lo toca un rol nuevo, `t25_fuentes`, el del trabajo de plataforma (C7, declarado en la
+      migración). No es el dueño de la base: la RLS lo ata al tenant de sus claims (RF-4). Pruebas en
+      `pruebas/jira-conexion.ts`:
+      - leer, cambiar o borrar el secreto como `t25_superficie` o `t25_sync` da «permission denied», con tres juegos
+        de roles, y el catálogo dice que no tienen ningún privilegio sobre la tabla;
+      - `t25_fuentes` con los claims de un tenant no ve, no cambia ni borra la credencial de otro, ni da de alta una
+        fuente ajena;
+      - la fuente se ve por superficie solo en su tenant y con `datos:leer`.
+
+      Sabotajes en rojo: el secreto concedido a la superficie, y el trabajo de plataforma sin filtro de tenant.
+- [x] **TAR-9 · Consentimiento con `state` de un solo uso** (PKCE no está en la guía de Atlassian), y comprobación
       de lo concedido. Sabotajes: una vuelta con un `state` ajeno, y un consentimiento con permiso de escritura (no
       conecta, RF-3).
-- [ ] **TAR-10 · Cifrado con la llave fuera de la base** (D-7). Sabotaje: con otra llave no se descifra.
-- [ ] **TAR-11 · Solo loopback** (D-8). Sabotaje: un host de Atlassian real se rechaza antes de abrir conexión.
+      Hecho el 2026-12-02 en `src/fuentes/jira/conexion.ts`.
+      - El `state` tiene 256 bits, caduca a los 10 minutos y se gasta al volver.
+      - La RLS lo ata al tenant y a la persona que lo empezó. Una vuelta ajena no lo encuentra: no canjea el código ni
+        le gasta el `state` a su dueño.
+      - Lo concedido tiene que ser exactamente lo pedido. Si sobra algo, no conecta y nombra lo que sobra; si falta
+        algo, nombra lo que falta. Con permisos de más ni siquiera usa el token.
+      - Ya conectado, no se empieza otro consentimiento: un sitio por tenant (duda 1).
+      - Cada rechazo queda en la bitácora del tenant, con su motivo y nada de Atlassian.
+      - Conectar no lee nada de los proyectos (RF-6).
+
+      Sabotajes en rojo: el `state` sin atar a quien lo empezó, un `state` que no se gasta y los permisos de más
+      aceptados. La comprobación del token de vuelta se hace en el canje; la de la lista de permisos del sitio, sin
+      exigir `offline_access`, que Atlassian puede no repetir ahí. Queda para la fase 6 la ruta web de la vuelta: aquí
+      la recorre la prueba con `fetch`, como lo haría el navegador.
+- [x] **TAR-10 · Cifrado con la llave fuera de la base** (D-7). Sabotaje: con otra llave no se descifra.
+      Hecho el 2026-12-02 en `src/fuentes/jira/cifrado.ts`: AES-256-GCM con un IV nuevo en cada cifrado. El sobre va
+      atado al tenant por los datos asociados: el de un tenant, copiado en la fila de otro, no abre. La llave llega
+      inyectada. La del laboratorio vive en `~/.config/t25-plataforma/llaves/secretos-jira.key`, fuera del repo, en
+      0600, y con permisos más abiertos no se usa (`llaveSecretosJira`). Pruebas:
+      - con otra llave no abre, aunque se le forje la huella;
+      - no abre con otro tenant ni con un byte cambiado;
+      - tras conectar, ninguna tabla de `t25` ni de `t25_priv` contiene el refresh token en claro.
+
+      Sabotajes en rojo: el token guardado en claro, el cifrado con una llave fija y sin los datos asociados del
+      tenant.
+- [x] **TAR-11 · Solo loopback** (D-8). Sabotaje: un host de Atlassian real se rechaza antes de abrir conexión.
+      Hecho el 2026-12-02 en `src/fuentes/jira/cliente.ts`. Se rechaza todo host que no sea exactamente `127.0.0.1`
+      por http, al configurar las tres direcciones (auth, API y vuelta) y otra vez en cada petición. Los casos de la
+      prueba:
+      - `auth.atlassian.com` y `api.atlassian.com`;
+      - `localhost`, `https://127.0.0.1` y `[::1]`;
+      - `127.0.0.1.nip.io` y `127.0.0.1@sitio.invalid`.
+
+      El error no repite la URL. Las redirecciones no se siguen. Además, solo lectura en la puerta (RF-26): GET, y POST
+      solo al canje del token, la búsqueda y el changelog. Ocho escrituras de la API se rechazan sin salir.
+      Sabotajes en rojo:
+      - el loopback abierto;
+      - el host mirado solo al configurar;
+      - las redirecciones seguidas;
+      - cualquier método permitido.
+
+      Ninguno abrió conexión fuera: la prueba usa un `fetch` que cuenta y no sale.
+
+      **La categoría de los estados**, que quedó pendiente en TAR-5, sale de `GET /rest/api/3/status`, con
+      `read:jira-work`, que ya se pedía. Se comprobó el 2026-12-02 en el OpenAPI de Atlassian. Esa ruta da solo los estados de
+      flujos activos: uno retirado de todos llega sin categoría y se avisa. `statuses/search` no sirve: exige
+      `manage:jira-configuration`. El simulado sirve la ruta, y el juego cambió de huella solo por esa lista.
+
+      Suite de la plataforma: 106 de 106 (las 89 de antes, 16 nuevas y una del simulado). eslint limpio en lo nuevo,
+      y `audita:fugas` y `audita:secretos` limpios.
 
 ## Fase 5 — Actualización y desconexión
 

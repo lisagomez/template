@@ -4,7 +4,8 @@
  *   - OAuth 2.0 (3LO): `/authorize` (consiente solo, es laboratorio), `/oauth/token` (código y refresco con rotación,
  *     10 minutos de gracia y 90 días de inactividad) y `/oauth/token/accessible-resources`;
  *   - bajo `/ex/jira/{cloudId}`: `search/jql` con `nextPageToken`, `changelog/bulkfetch` (con autor en cada entrada),
- *     `project/search`, `field`, y de la API Agile tableros, sprints y configuración de tablero.
+ *     `project/search`, `field`, `status` (los estados con su categoría), y de la API Agile tableros, sprints y
+ *     configuración de tablero.
  * Cada ruta exige los permisos que exige la real; sin ellos, 401 «scope does not match».
  *
  * Lo que añade para probar al conector:
@@ -30,6 +31,7 @@ const INACTIVIDAD_MS = 90 * 864e5
 export const REQUIERE = {
   proyectos: ['read:jira-work'],
   campos: ['read:jira-work'],
+  estados: ['read:jira-work'],
   busqueda: ['read:jira-work'],
   changelog: ['read:jira-work'],
   tableros: ['read:board-scope:jira-software', 'read:project:jira'],
@@ -239,6 +241,7 @@ function sprints(e: Estado, { url, tablero }: Ctx): Respuesta {
 const MANEJADORES: Readonly<Record<Recurso, (e: Estado, c: Ctx) => Respuesta | Promise<Respuesta>>> = {
   proyectos: (e, { url }) => pagina(url, e.juego.proyectos.filter((p) => !url.searchParams.get('typeKey') || p.projectTypeKey === url.searchParams.get('typeKey'))),
   campos: (e) => ({ estado: 200, cuerpo: e.juego.campos, objetos: e.juego.campos.length }),
+  estados: (e) => ({ estado: 200, cuerpo: e.juego.estados, objetos: e.juego.estados.length }),
   busqueda,
   changelog,
   tableros: (e, { url }) => {
@@ -256,6 +259,7 @@ const MANEJADORES: Readonly<Record<Recurso, (e: Estado, c: Ctx) => Respuesta | P
 function enruta(metodo: string, ruta: string): { recurso: Recurso; tablero?: number } | null {
   if (metodo === 'GET' && ruta === '/rest/api/3/project/search') return { recurso: 'proyectos' }
   if (metodo === 'GET' && ruta === '/rest/api/3/field') return { recurso: 'campos' }
+  if (metodo === 'GET' && ruta === '/rest/api/3/status') return { recurso: 'estados' }
   if ((metodo === 'GET' || metodo === 'POST') && ruta === '/rest/api/3/search/jql') return { recurso: 'busqueda' }
   if (metodo === 'POST' && ruta === '/rest/api/3/changelog/bulkfetch') return { recurso: 'changelog' }
   if (metodo === 'GET' && ruta === '/rest/agile/1.0/board') return { recurso: 'tableros' }

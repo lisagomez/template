@@ -127,7 +127,10 @@ real lo mide.
   ordena, así que también se filtra aquí por `projectTypeKey` (RF-9).
 - **Categoría de estado**: `fields.status.statusCategory.key`. Las claves `new`, `indeterminate` y `done` solo
   aparecen en la referencia de Jira expressions; el ejemplo REST trae otras. Una clave desconocida no cuenta como
-  ninguna categoría y se reporta.
+  ninguna categoría y se reporta. *Añadido el 2026-12-02, comprobado en el OpenAPI de Atlassian:* el changelog solo
+  trae el id de cada estado, y la categoría de los estados pasados sale de `GET /rest/api/3/status`, que pide
+  `read:jira-work` (ya está en la lista). Da solo los estados de flujos activos: uno retirado de todos llega sin
+  categoría. `GET /rest/api/3/statuses/search` no se usa: exige `manage:jira-configuration`.
 - **Permisos pedidos (RF-2)**: `read:jira-work` (búsqueda, changelog, proyectos y campos) y, como Jira Software no
   admite los clásicos, los granulares `read:board-scope:jira-software`, `read:board-scope.admin:jira-software`,
   `read:sprint:jira-software`, `read:project:jira`, `read:issue-details:jira` y `read:jql:jira`, más

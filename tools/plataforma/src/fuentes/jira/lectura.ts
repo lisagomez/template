@@ -6,7 +6,10 @@
  * libre: lo que un ticket traiga de más lo quita el esquema zod al leerlo, y los autores del changelog no se leen nunca.
  *
  * La categoría de un estado pasado no viene en el changelog, solo su id: el cálculo recibe el mapa id → categoría
- * aparte. De qué ruta de Jira sale ese mapa se decide en la fase de conexión, contra la referencia de Atlassian.
+ * aparte. Sale de `GET /rest/api/3/status` (comprobado el 2026-12-02 en el OpenAPI de Atlassian), que pide
+ * `read:jira-work`. Esa ruta da solo los estados de flujos activos: un estado que ya no está en ninguno llega sin
+ * categoría, no cuenta como ninguna y se avisa. `/rest/api/3/statuses/search` no se usa: exige
+ * `manage:jira-configuration`, un permiso de administración.
  */
 import { z } from 'zod'
 

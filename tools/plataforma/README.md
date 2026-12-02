@@ -104,7 +104,10 @@ Todo se corre desde este repo.
 
 Las llaves del laboratorio (la de releases y el ancla `firmas-permitidas`) se crean solas la primera vez que se
 construye un release, en `~/.config/t25-plataforma/` con permisos 0600 y 0700. La privada nunca se imprime ni entra
-a git.
+a git. La que cifra los secretos de Jira (spec 021) vive en el mismo sitio, `llaves/secretos-jira.key` (0600), y se
+crea la primera vez que se pide; con permisos más abiertos no se usa. Si se pierde, ningún token guardado abre y cada
+tenant tiene que desconectar y volver a conectar su Jira. No se pierde nada que Jira no tenga: los agregados se
+recalculan desde allí.
 
 ## Uso
 

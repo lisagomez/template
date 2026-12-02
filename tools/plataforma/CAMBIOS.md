@@ -1,5 +1,37 @@
 # Cambios de la plataforma
 
+## Sin versión nueva — 2026-12-02 (spec 021, fase 4: la conexión)
+- **`migraciones/005_fuente_jira.sql`** (expand):
+  - `t25.fuentes_jira`, una fila por tenant conectado, que llega sin ningún proyecto elegido;
+  - `t25_priv.jira_secretos`, el refresh token cifrado;
+  - `t25.jira_consentimientos`, solo el sha256 de cada `state`.
+
+  Entra un rol nuevo, `t25_fuentes`, para el trabajo de plataforma que conecta y actualiza (C7). No es el dueño de
+  la base: la RLS lo ata al tenant de sus claims. La tabla del secreto no se concede a `t25_superficie` ni a
+  `t25_sync`.
+- **`fuentes/jira/cliente.ts`**: la única puerta hacia Jira, con `fetch` nativo inyectado.
+  - Solo `127.0.0.1`: se mira al configurar y otra vez en cada petición, y no sigue redirecciones.
+  - Solo lectura: GET, y POST solo al canje del token, la búsqueda y el changelog.
+- **`fuentes/jira/conexion.ts`**: el consentimiento OAuth.
+  - El `state` es de un solo uso y va atado al tenant y a la persona que lo empezó.
+  - Lo concedido tiene que ser exactamente lo pedido; si sobra o falta algo, no conecta y lo nombra.
+  - El refresh token se guarda cifrado con el rol del trabajo de plataforma, nunca con el de la superficie.
+  - Conectar no lee nada de los proyectos.
+- **`fuentes/jira/cifrado.ts`**: AES-256-GCM, con el sobre atado al tenant por los datos asociados. La llave llega
+  inyectada; la del laboratorio vive en `~/.config/t25-plataforma/llaves/secretos-jira.key` (0600), y con permisos
+  más abiertos no se usa.
+- **De dónde sale la categoría de un estado pasado**: de `GET /rest/api/3/status`, con `read:jira-work`, que ya se pedía
+  (comprobado en el OpenAPI de Atlassian). El simulado la sirve, y el juego cambia de huella solo por esa lista: los
+  tickets no cambian.
+- 16 pruebas nuevas y una en el simulado. Doce sabotajes, cada uno en rojo:
+  - el secreto concedido a la superficie;
+  - el trabajo de plataforma sin filtro de tenant;
+  - el `state` sin atar a quien lo empezó, y uno que no se gasta;
+  - los permisos de más aceptados;
+  - el token en claro, el cifrado con una llave fija y sin los datos asociados del tenant;
+  - el loopback abierto, mirado solo al configurar, las redirecciones seguidas, y cualquier método permitido.
+- No sube la versión: nada lo consume todavía.
+
 ## Sin versión nueva — 2026-12-02 (spec 021, fase 3: el núcleo de cálculo)
 - **`fuentes/jira/`**, funciones puras, sin red, sin base y sin reloj:
   - `lectura.ts`: de cada ticket solo lo que usa el cálculo, leído con zod. La persona asignada queda como un ordinal

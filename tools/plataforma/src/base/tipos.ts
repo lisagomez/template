@@ -10,8 +10,11 @@ export interface Base extends Sesion {
   cierra(): Promise<void>
 }
 
-/** Los roles con los que entran las superficies. Ninguno es el dueño de la base (C7). */
-export type RolBase = 't25_superficie' | 't25_sync'
+/**
+ * Los roles con los que se entra a la base. Ninguno es el dueño (C7): las superficies, el agente de sync y el trabajo
+ * de plataforma de las fuentes externas (`t25_fuentes`, el único que toca la credencial cifrada de Jira).
+ */
+export type RolBase = 't25_superficie' | 't25_sync' | 't25_fuentes'
 
 /**
  * Corre `fn` como `rol`, con los claims del token en `request.jwt.claims`: las políticas RLS leen de ahí el tenant y

@@ -165,6 +165,7 @@ export interface ProyectoApi { readonly id: string; readonly key: string; readon
 export interface TableroApi { readonly id: number; readonly name: string; readonly type: 'scrum' | 'kanban'; readonly location: { readonly projectId: number; readonly projectKey: string; readonly projectName: string; readonly projectTypeKey: string } }
 export interface SprintApi { readonly id: number; readonly name: string; readonly state: string; readonly originBoardId: number; readonly startDate?: string; readonly endDate?: string; readonly completeDate?: string; readonly goal: string }
 export interface CampoApi { readonly id: string; readonly key: string; readonly name: string; readonly custom: boolean; readonly schema?: Readonly<Record<string, unknown>> }
+export interface EstadoApi { readonly id: string; readonly name: string; readonly description: string; readonly statusCategory: { readonly id: number; readonly key: string; readonly name: string } }
 
 export interface JuegoJira {
   readonly sitio: { readonly cloudId: string; readonly url: string; readonly name: string }
@@ -174,6 +175,8 @@ export interface JuegoJira {
   /** La configuración de cada tablero, por id: de ahí sale el campo de estimación. */
   readonly configuraciones: Readonly<Record<number, Readonly<Record<string, unknown>>>>
   readonly campos: readonly CampoApi[]
+  /** Los estados de los flujos activos, como los da `GET /rest/api/3/status`: de ahí sale la categoría de un estado pasado. */
+  readonly estados: readonly EstadoApi[]
   readonly tickets: readonly TicketJuego[]
 }
 
@@ -276,6 +279,10 @@ function tablerosYConfig(): Pick<JuegoJira, 'tableros' | 'configuraciones'> {
   return { tableros, configuraciones }
 }
 
+/** Cada estado una vez, aunque lo compartan dos proyectos (ALFA y RRHH comparten flujo). */
+const estadosApi = (): EstadoApi[] =>
+  [...new Map(PROYECTOS.flatMap((p) => p.estados.map(([id, name, c]) => [id, { id, name, description: '', statusCategory: CATEGORIA[c] }] as const))).values()]
+
 /** El juego entero, materializado. Determinista: ni reloj ni azar. */
 export function juegoJira(): JuegoJira {
   return {
@@ -284,13 +291,14 @@ export function juegoJira(): JuegoJira {
     ...tablerosYConfig(),
     sprints: SPRINTS.map(sprintApi),
     campos: CAMPOS,
+    estados: estadosApi(),
     tickets: TICKETS.map(materializa),
   }
 }
 
 /**
  * La categoría de cada estado del juego, por id. El changelog de Jira solo trae el id del estado, así que el cálculo la
- * recibe aparte; de qué ruta de Jira sale en una conexión real se decide en la fase de conexión.
+ * recibe aparte. En una conexión sale de `GET /rest/api/3/status` (los `estados` del juego, en el simulado).
  */
 export const categoriasDelJuego = (): Readonly<Record<string, Categoria>> =>
   Object.fromEntries(PROYECTOS.flatMap((p) => p.estados.map(([id, , c]) => [id, c] as const)))

@@ -5,14 +5,16 @@
  */
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
-import { huellaJuego, juegoJira, MARCA_TEXTO_LIBRE } from '../dist/laboratorio/jira-juego.js'
+import { categoriasDelJuego, huellaJuego, juegoJira, MARCA_TEXTO_LIBRE } from '../dist/laboratorio/jira-juego.js'
 import { arrancaJiraSimulado, REQUIERE, type JiraSimulado } from '../dist/laboratorio/jira-simulado.js'
 
 /**
- * Cambiarla es cambiar el juego: tiene que verse en el diff, con su motivo. 2026-12-02 (fase 3): el sprint «Alfa 0» de
- * dos personas con ALFA-23 y ALFA-24, y las etiquetas «api» y «movil», para la regla de la resta de D-3.
+ * Cambiarla es cambiar el juego: tiene que verse en el diff, con su motivo.
+ * - 2026-12-02 (fase 3): el sprint «Alfa 0» de dos personas con ALFA-23 y ALFA-24, y las etiquetas «api» y «movil»,
+ *   para la regla de la resta de D-3.
+ * - 2026-12-02 (fase 4): la lista de estados que sirve `GET /rest/api/3/status`. Los tickets no cambian.
  */
-const HUELLA_JUEGO = 'sha256:2a4d03a9186796c71b2b1fbdae2147f94fb6a283bfcf431086d2fb666623b96e'
+const HUELLA_JUEGO = 'sha256:41094ff687dcee04220d9e1cb938b0915aa4ebec2b353ab9b660dd00187fd5c8'
 
 const TODOS = [...new Set(Object.values(REQUIERE).flat()), 'offline_access']
 let ahora = Date.parse('2026-11-30T12:00:00.000Z')
@@ -156,6 +158,17 @@ test('proyectos de software, tableros y sprints: la mesa de servicio no aparece 
   assert.deepEqual(ss.values.map((s) => s.id), [100, 101, 102, 103])
   assert.ok(ss.values.every((s) => s.completeDate))
   assert.equal((await lee('/rest/agile/1.0/board/3/sprint')).status, 400)
+})
+
+test('los estados: GET /rest/api/3/status da cada uno una vez con su categoría, y con read:jira-work basta', async () => {
+  const { access_token } = await conecta(TODOS.filter((p) => p === 'read:jira-work' || p === 'offline_access'))
+  const r = await fetch(api('/rest/api/3/status'), conToken(access_token))
+  assert.equal(r.status, 200)
+  const estados = (await r.json()) as { id: string; statusCategory: { key: string } }[]
+  assert.equal(new Set(estados.map((e) => e.id)).size, estados.length, 'cada estado una vez, aunque dos proyectos compartan flujo')
+  assert.deepEqual(Object.fromEntries(estados.map((e) => [e.id, e.statusCategory.key])), categoriasDelJuego())
+  const sinLectura = await conecta(TODOS.filter((p) => p !== 'read:jira-work'))
+  assert.equal((await fetch(api('/rest/api/3/status'), conToken(sinLectura.access_token))).status, 401)
 })
 
 test('el refresh token rota: el viejo vale 10 minutos y después no; revocado, 403 invalid_grant y la API da 401', async () => {
