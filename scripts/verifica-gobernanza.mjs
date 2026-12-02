@@ -17,7 +17,7 @@ import { leeConImports } from './lee-instrucciones.mjs';
 import { geminiSincronizado } from './sincroniza-gemini.mjs';
 import { estadoCorpus, corpusEnDisco, pruebaCorpusEnDisco, SIEMBRAS_CORPUS } from './lib/corpus.mjs';
 import { cargaManifiesto, gatesDelPerfil, MANIFIESTO } from './lib/gates.mjs';
-import { revisaFirmas, pruebaFirmas, SIEMBRAS, FECHA_CASILLA } from './lib/firmas.mjs';
+import { revisaFirmas, pruebaFirmas, SIEMBRAS, FECHA_CASILLA, gatesSinCdc, pruebaGatesSinCdc, SIEMBRAS_GATES } from './lib/firmas.mjs';
 import { textoCompleto, revisaRotacion, pruebaRotacion, leeIndice, rutaRotado, leeDisco, BITACORA, INDICE, SIEMBRAS_ROTACION } from './lib/bitacora.mjs';
 import { pruebaVeredicto, SIEMBRAS_VEREDICTO } from './lib/veredicto-regresion.mjs';
 import { pruebaGpu, SIEMBRAS_GPU, SIEMBRAS_COLA } from './despliegue/gpu.mjs';
@@ -1125,6 +1125,29 @@ comprueba(
   `6b caza sus ${SIEMBRAS.length} siembras (firma, cierre y casilla)`,
   siembrasFallidas.length === 0,
   `no ve como debe: ${siembrasFallidas.join(' | ')} — un patron de firma que no caza un hueco lo deja pasar`,
+);
+
+// --- 6b-ter. Ningun gate entra al padron sin su CDC firmado --------------------------------------
+// 6b mira las firmas de las entradas que hay; un gate nuevo sin entrada no deja ninguna que mirar. Asi entro
+// `verifica:cobertura` en `validate` con #379 (2026-11-28), con este verificador y el CI en verde. Cada gate del
+// padron, activo o inactivo, sale nombrado en una entrada firmada de la bitacora completa. Si el padron no carga, cae.
+let nombresDelPadron = null;
+try {
+  nombresDelPadron = cargaManifiesto(raiz).gates.map((g) => g.nombre);
+} catch { /* sin padron no se puede mirar: cae abajo */ }
+const sinCdc = nombresDelPadron === null ? null : gatesSinCdc(nombresDelPadron, leeRegistro(BITACORA));
+comprueba(
+  `cada gate de ${MANIFIESTO} sale nombrado en una entrada firmada de ${BITACORA}`,
+  sinCdc !== null && sinCdc.length === 0,
+  sinCdc === null
+    ? 'no se pudo cargar el padron, o la bitacora perdio «## Entradas»'
+    : `sin CDC firmado: ${sinCdc.join(', ')} — anadir un gate al padron es un CDC (C1): su entrada se firma antes del merge`,
+);
+const siembrasGates = pruebaGatesSinCdc();
+comprueba(
+  `6b-ter caza sus ${SIEMBRAS_GATES.length} siembras (sin nombrar, sin firma, en la plantilla, nombre a medias)`,
+  siembrasGates.length === 0,
+  `no ve como debe: ${siembrasGates.join(' | ')} — un gate sin CDC que no se caza entra al padron en verde`,
 );
 
 // --- 6b-bis. La bitacora rotada no pierde ni edita una entrada --------------------------------
