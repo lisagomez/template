@@ -1,6 +1,6 @@
 # Piloto del buzón de CFDI: spec 015
 
-**Al día al:** 2026-10-07
+**Al día al:** 2026-12-01
 
 > Decisión del laboratorio 06/10 sobre la corrida del analista: piloto (P-03) con el buzón de CFDI (P-01) primero, P-02 después; spec 015 + plan aprobados, PR #218; construcción empieza en la fase 2
 >
@@ -48,3 +48,11 @@ recorrido formal, inventario/contrato), luego el checkpoint humano (fase 9).
 **Fase 8 (2026-10-07):** `npm run recorrido:buzon` (stack desechable, 29/29, borra todo); piloto en la fila del Extractor
 del índice; CDC de la guarda de prueba:buzon firmado. Construcción terminada: siguen la fase 9 (checkpoint del laboratorio:
 despacho, máquina medida, duda 1, acuerdo, consentimiento, AISIA) y la 10 (piloto real y cierre).
+**Fase 8b (2026-12-01), mergeada en #394 (`a3370f74`):** la enmienda del 2026-11-28 (estatus ante el SAT y lista del
+art. 49 Bis, camino a) del laboratorio: el buzón no consulta al SAT) quedó en main con su revisión: lectura paginada
+(PostgREST corta en 1000 filas sin avisar y PGlite no; aprendizaje en el plan), RF-41 dentro de un mismo archivo, y los
+colores nuevos a tokens. Los 17 heredados de `revision-documento.tsx` se quedan, por decisión del laboratorio el
+2026-11-30. Recorrido 42/42 contra el stack real, validate 43/43; worktree y rama borrados. HALLAZGO del CI: esta rama y el
+#392 subieron cada una el total de `inventario/INVENTARIO.md` de 381 a 382, git lo fusionó sin conflicto y el real era
+383. Tras traer main, `npm run inventario:vista`. Sigue la fase 9 (checkpoint del laboratorio) y dos dudas nuevas de la
+spec: si el SAT publica bajas del 49 Bis, y si el laboratorio recibe conteos de riesgo.
