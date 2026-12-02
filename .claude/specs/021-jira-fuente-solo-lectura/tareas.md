@@ -391,6 +391,31 @@
 - [ ] **TAR-20 · Llamadas y puntos de Atlassian por tenant y día**, medidos contra el simulado (RNF-3), y cuántos
       tenants de cada tamaño caben en la cuota de partida (D-13). Si no caben, se para y lo decide el laboratorio:
       la alternativa choca con RF-35.
+      **Medido el 2026-12-02; NO CABEN: parado, lo decide el laboratorio.** Lo midió
+      `node dist/laboratorio/cli-jira-cuota.js` con el mismo código de la diaria, sobre tres juegos sintéticos de un
+      año de historia (`jira-juego-escalado.ts`): un equipo, un área y una empresa. Los tamaños son supuestos. La
+      evidencia está en `tools/plataforma/evidencia/jira-cuota.md`, y el conector cuenta exactamente lo que cobra el
+      simulado. Puntos de UNA actualización:
+
+      | Variante | Pequeño (300 tickets) | Mediano (4.500) | Grande (30.000) |
+      |---|---|---|---|
+      | Tal como está: 12 meses, D-1 | 4.380 | 64.757 | 430.754 |
+      | (a) sin la búsqueda repetida por sprint | 3.538 | 51.559 | 342.497 |
+      | (a) y ventana de 6 meses | 2.174 | 29.941 | 196.229 |
+      | (b) ventana de 3 meses | 1.587 | 22.369 | 146.846 |
+      | (a) y (b) | 1.364 | 18.881 | 123.527 |
+
+      La cuota de partida es de 65.000 puntos por hora para TODA la app, y el presupuesto provisional es de 20.000 por
+      tenant y día. Lo que sale:
+      - el pequeño cabe de sobra: 336 tenants al día tal como está;
+      - el mediano no cabe en el presupuesto de su día: 24 al día, y solo con la diaria, sin nada a mano;
+      - una sola actualización del grande no cabe en una hora entera de la cuota, con ninguna variante.
+
+      En qué se van los puntos:
+      - el changelog es el 62 %: cada cambio cuesta 3, el objeto y su autor;
+      - las búsquedas son el 38 %, y la tercera (por sprint) repite casi todo lo que traen las otras dos.
+
+      Las variantes (a) y (b) se midieron sobre una copia del `dist`; el código del repo no cambió.
 - [ ] **TAR-21 · `npm run validate` completo** tras el commit, y el CI.
 - [ ] **TAR-22 · Revisor fresco**, que no construyó: re-ejecuta las pruebas y los sabotajes de cero.
 - [ ] **TAR-23 · AISIA de esta fuente**, redactada como propuesta con `.claude/gobernanza/plantillas/aisia.md`.

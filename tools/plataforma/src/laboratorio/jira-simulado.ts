@@ -220,8 +220,9 @@ async function changelog(e: Estado, { req }: Ctx): Promise<Respuesta> {
   const consulta = `${ids.join(',')}|${campos.join(',')}`
   const desde = leeFicha(b['nextPageToken'], consulta)
   if (desde === null) return error(400, 'nextPageToken no válido para esta consulta.')
+  const pedidos = new Set(ids)
   const planas = e.juego.tickets
-    .filter((t) => ids.includes(t.api.id) || ids.includes(t.api.key))
+    .filter((t) => pedidos.has(t.api.id) || pedidos.has(t.api.key))
     .flatMap((t) => t.historias.map((h) => filtraItems(h, campos)).filter((h) => h.items.length).map((h) => ({ issueId: t.api.id, h })))
   const trozo = planas.slice(desde, desde + max)
   const grupos = new Map<string, HistoriaApi[]>()
