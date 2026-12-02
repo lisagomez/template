@@ -1,5 +1,27 @@
 # Cambios de la plataforma
 
+## Sin versión nueva — 2026-12-02 (spec 021, fase 3: el núcleo de cálculo)
+- **`fuentes/jira/`**, funciones puras, sin red, sin base y sin reloj:
+  - `lectura.ts`: de cada ticket solo lo que usa el cálculo, leído con zod. La persona asignada queda como un ordinal
+    que solo sirve para contar y no sale de la llamada.
+  - `metricas.ts`: comprometido, terminado (la velocidad) y arrastre por sprint cerrado; el total de cada tablero con
+    sus sprints visibles («3 de 4»); tiempo de ciclo por mes; y backlog ahora, con tamaño y antigüedad. Sin estimación,
+    los puntos salen `null` y los no estimados se cuentan aparte.
+  - `minimo.ts`: el mínimo de 3 personas como constante, por nivel y contra la resta. Una etiqueta se ve solo si el
+    total de su proyecto y mes, partido por las etiquetas visibles, no deja ningún trozo de 1 o 2 personas.
+- **El juego sintético cambia de huella**, para la regla de la resta: un sprint de dos personas entre los de cinco
+  («Alfa 0», con ALFA-23 y ALFA-24), y las etiquetas «api» (se ve) y «movil» (sola pasaría; junto a «api», no).
+  Exporta además `categoriasDelJuego()`, porque el changelog de Jira solo trae el id de cada estado.
+- 11 pruebas nuevas con los valores hechos a mano, y siete sabotajes en rojo sobre el `dist`:
+  - el mínimo bajado a 1;
+  - etiquetas publicadas sin mirar personas;
+  - un sprint oculto metido en el total de su tablero;
+  - sin la regla de la resta;
+  - la resta solo contra cada etiqueta, sin cruces;
+  - el id de la persona asignada en la lectura;
+  - y en la salida.
+- No sube la versión: nada lo consume todavía.
+
 ## Sin versión nueva — 2026-11-30 (spec 021, fase 2: el Jira simulado)
 - **`laboratorio/jira-juego.ts`**: el Jira sintético de la spec 021, fijado por su huella canónica en
   `pruebas/jira-simulado.ts`. Son cinco proyectos y 37 tickets, con los casos límite de la spec:

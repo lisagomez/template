@@ -49,17 +49,46 @@
 
 ## Fase 3 — Núcleo de cálculo
 
-- [ ] **TAR-5 · Métricas puras** (velocidad, comprometido frente a terminado, arrastre, tiempo de ciclo, backlog y
+- [x] **TAR-5 · Métricas puras** (velocidad, comprometido frente a terminado, arrastre, tiempo de ciclo, backlog y
       antigüedad), cada una con su valor esperado calculado a mano sobre el juego sintético.
-- [ ] **TAR-6 · El mínimo de 3, por nivel y contra la resta** (D-3). Una prueba recorre cada total visible, le
+      Hecho el 2026-12-02 en `tools/plataforma/src/fuentes/jira/` (`lectura.ts`, `metricas.ts`), con las definiciones
+      escritas en la cabecera de `metricas.ts`. `pruebas/jira-metricas.ts` lleva la cuenta a mano junto a cada valor; las
+      tablas pasaron a la primera, sin copiar nada de la salida. Lo que se decidió al construir:
+      - el backlog es la foto de ahora, en el mes del cálculo: con D-1 no queda histórico para una serie;
+      - el mes natural se cuenta en UTC. La zona del tenant queda para la fase 5;
+      - la categoría de un estado pasado no viene en el changelog, solo su id, así que el cálculo recibe el mapa aparte
+        (`categoriasDelJuego()` en el juego). **De qué ruta de Jira sale en una conexión real se comprueba contra la
+        referencia de Atlassian en la fase 4**, y el simulado la servirá entonces. Un estado sin categoría no cuenta como
+        ninguna y se avisa.
+- [x] **TAR-6 · El mínimo de 3, por nivel y contra la resta** (D-3). Una prueba recorre cada total visible, le
       resta sus partes visibles del mismo periodo y comprueba que lo que queda tiene 0 personas o 3 o más. Sabotajes
       en rojo:
       - bajar la constante a 1;
       - agrupar por la etiqueta de una persona;
       - meter un sprint suprimido en el total de su tablero;
       - mostrar una etiqueta cuyo resto en el proyecto es de una persona.
-- [ ] **TAR-7 · Ninguna identidad en la salida**: una prueba busca en todo lo que el cálculo devuelve los nombres,
+
+      Hecho el 2026-12-02 en `minimo.ts`. La regla se cumple por átomos: el total de un proyecto y mes, partido por la
+      combinación de etiquetas visibles de cada ticket, no deja ningún trozo de 1 o 2 personas. Cubre la resta de una
+      etiqueta, la de todas y el cruce de dos (sumarlas y restar el total deja su intersección). El verificador de la
+      prueba arma los grupos desde el juego, sin pasar por el cálculo. Para que la prueba pueda fallar, el juego ganó un
+      sprint de dos personas entre los de cinco («Alfa 0») y las etiquetas «api» (se ve) y «movil» (sola pasaría): sin
+      una etiqueta visible, ocultarlas todas también pasaba. La huella nueva está en `pruebas/jira-simulado.ts`, con su
+      motivo. Sabotajes sobre el `dist`, cada uno en rojo en TAR-6 con el trozo que se despeja:
+      - la constante a 1 (rojas 9 de 11);
+      - etiquetas sin mirar personas («revisar-ana» despeja a 1);
+      - el sprint 100 en el total del tablero;
+      - sin la regla de la resta («plataforma» en octubre despeja a 2);
+      - y uno más: la resta solo contra cada etiqueta, sin cruces («movil» junto a «api» despeja a 2).
+- [x] **TAR-7 · Ninguna identidad en la salida**: una prueba busca en todo lo que el cálculo devuelve los nombres,
       correos e ids de cuenta del juego sintético. Sabotaje: dejar pasar el id de la persona asignada.
+      Hecho el 2026-12-02. La prueba busca las 27 identidades del juego, la marca del texto libre, el dominio de los
+      correos y el prefijo de los ids, en la lectura y en la salida. Las busca en todas partes: persona asignada,
+      autores, comentarios y changelog. Sabotajes en rojo: el id en la lectura, y el id en la lectura y en la salida
+      (87 ids en la salida con el sabotaje, 0 sin él).
+
+      Suite de la plataforma: 89 de 89 (las 78 de antes y 11 nuevas). eslint limpio en lo nuevo, `audita:fugas` y
+      `audita:secretos` limpios, y el inventario sin cambios.
 
 ## Fase 4 — Conexión
 

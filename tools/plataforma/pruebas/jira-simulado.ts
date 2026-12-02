@@ -8,8 +8,11 @@ import { after, before, test } from 'node:test'
 import { huellaJuego, juegoJira, MARCA_TEXTO_LIBRE } from '../dist/laboratorio/jira-juego.js'
 import { arrancaJiraSimulado, REQUIERE, type JiraSimulado } from '../dist/laboratorio/jira-simulado.js'
 
-/** Cambiarla es cambiar el juego: tiene que verse en el diff, con su motivo. */
-const HUELLA_JUEGO = 'sha256:52d9217e91d69e855e05bb589662f67ec5478b658864d69f482529e393079444'
+/**
+ * Cambiarla es cambiar el juego: tiene que verse en el diff, con su motivo. 2026-12-02 (fase 3): el sprint «Alfa 0» de
+ * dos personas con ALFA-23 y ALFA-24, y las etiquetas «api» y «movil», para la regla de la resta de D-3.
+ */
+const HUELLA_JUEGO = 'sha256:2a4d03a9186796c71b2b1fbdae2147f94fb6a283bfcf431086d2fb666623b96e'
 
 const TODOS = [...new Set(Object.values(REQUIERE).flat()), 'offline_access']
 let ahora = Date.parse('2026-11-30T12:00:00.000Z')
@@ -52,6 +55,8 @@ test('el juego trae los casos límite de la spec', () => {
   assert.equal(j.tableros.find((x) => x.location.projectKey === 'GAMMA')?.type, 'kanban')
   assert.equal(j.proyectos.find((p) => p.key === 'SOP')?.projectTypeKey, 'service_desk')
   assert.deepEqual(t('ALFA-7').meta.sprints, [101, 102, 103], 'arrastre doble')
+  assert.equal(new Set(['ALFA-23', 'ALFA-24'].map((k) => (t(k).api.fields['assignee'] as { accountId: string }).accountId)).size, 2, 'el sprint 0 es de dos personas')
+  assert.deepEqual(j.tickets.filter((x) => (x.api.fields['labels'] as string[]).includes('api')).map((x) => x.api.key), ['ALFA-7', 'ALFA-9', 'ALFA-13'])
   assert.deepEqual(t('ALFA-9').historias.filter((h) => h.items[0]?.fieldId === 'status').map((h) => h.items[0]?.toString), ['Haciendo', 'Listo', 'Haciendo', 'Listo'], 'reabierto')
   assert.equal(t('ALFA-11').api.fields['customfield_10016'], null, 'sin estimar')
   assert.ok((t('ALFA-1').api.fields['labels'] as string[]).includes('revisar-ana'))
@@ -108,8 +113,8 @@ test('search/jql: sin fields solo id, con fields solo lo pedido, y la paginació
     }
     ficha = p.nextPageToken
   } while (ficha)
-  assert.equal(claves.length, 22)
-  assert.equal(new Set(claves).size, 22)
+  assert.equal(claves.length, 24)
+  assert.equal(new Set(claves).size, 24)
   assert.equal(claves[1], 'ALFA-2', 'orden natural de clave')
   const hechos = await busca({ jql: 'sprint = 102 AND statusCategory = Done', fields: ['status'] })
   // Pasaron por el sprint 2 y hoy están en «hecho» todos, también los dos que terminaron en el sprint 3.
@@ -148,7 +153,7 @@ test('proyectos de software, tableros y sprints: la mesa de servicio no aparece 
   const ts = (await (await lee('/rest/agile/1.0/board?projectKeyOrId=ALFA')).json()) as { values: { id: number }[] }
   assert.deepEqual(ts.values.map((t) => t.id), [1])
   const ss = (await (await lee('/rest/agile/1.0/board/1/sprint?state=closed')).json()) as { values: { id: number; completeDate: string }[] }
-  assert.deepEqual(ss.values.map((s) => s.id), [101, 102, 103])
+  assert.deepEqual(ss.values.map((s) => s.id), [100, 101, 102, 103])
   assert.ok(ss.values.every((s) => s.completeDate))
   assert.equal((await lee('/rest/agile/1.0/board/3/sprint')).status, 400)
 })
