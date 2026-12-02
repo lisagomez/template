@@ -12,6 +12,7 @@
  * contribuyente desmontó la presunción, para no señalar de más a quien salió limpio.
  */
 import { RFC } from '../types/index.ts'
+import { filasCsv } from './csv.ts'
 
 export const SITUACIONES = ['Presunto', 'Definitivo', 'Desvirtuado', 'Sentencia Favorable'] as const
 export type Situacion = (typeof SITUACIONES)[number]
@@ -42,27 +43,6 @@ export function decodifica(bytes: Uint8Array): string {
   } catch {
     return new TextDecoder('latin1').decode(bytes)
   }
-}
-
-function filasCsv(texto: string): string[][] {
-  const filas: string[][] = []
-  let fila: string[] = []
-  let celda = ''
-  let entreComillas = false
-  for (let i = 0; i < texto.length; i++) {
-    const c = texto[i]
-    if (entreComillas) {
-      if (c === '"' && texto[i + 1] === '"') { celda += '"'; i++ } else if (c === '"') entreComillas = false
-      else celda += c
-    } else if (c === '"') entreComillas = true
-    else if (c === ',') { fila.push(celda); celda = '' }
-    else if (c === '\n' || c === '\r') {
-      if (c === '\r' && texto[i + 1] === '\n') i++
-      fila.push(celda); filas.push(fila); fila = []; celda = ''
-    } else celda += c
-  }
-  if (celda || fila.length) { fila.push(celda); filas.push(fila) }
-  return filas
 }
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']

@@ -1,6 +1,7 @@
 ---
 name: god-animation
-description: "Exprimir al máximo la capacidad creativa del modelo en animación de todo tipo: videos generados por código (imagen, música y efectos), piezas vivas interactivas en un HTML, y flujos mixtos con imágenes generadas. Guarda las palabras que desatan al modelo, el oficio aprendido, la galería de referencias y estilos, y la bitácora de prácticas. Usar ante 'haz una animación/video de X', 'como el de civilización occidental', 'sorpréndeme', 'practiquemos animación' o al analizar referencias nuevas. Editar grabaciones reales: edicion-de-video."
+description: "Exprimir al máximo la capacidad creativa del modelo en animación de todo tipo: videos generados por código (imagen, música y efectos), piezas vivas interactivas en un HTML, y flujos mixtos con imágenes generadas. Guarda las palabras que desatan al modelo, el oficio aprendido, la galería de referencias y estilos, y la bitácora de prácticas. Usar ante 'haz una animación/video de X', 'como el de civilización occidental', 'sorpréndeme', 'practiquemos animación' o al analizar referencias nuevas. NO: editar grabaciones reales."
+disable-model-invocation: true
 ---
 
 # god-animation · rieles, no riendas
@@ -40,10 +41,11 @@ skill `image-generation`). Si el modelo no pide imágenes, no se las imponemos.
    heterogénea, tema abierto, tiempo sin prisa, medio libre, solo restricciones de entrega.
    No meter tu opinión sobre el contenido; si alguien la pide, se da aparte, pero el
    prompt no la dicta.
-2. **Dejar trabajar.** Sesión larga y autónoma en una carpeta de práctica
-   (`practicas/<fecha>-<slug>/`). Donald dejó 12 horas.
+2. **Dejar trabajar.** Sesión larga y autónoma en una carpeta de práctica fuera del repo
+   (`~/animacion/practicas/<fecha>-<slug>/`), para que los videos no entren a git. Donald dejó 12 horas.
 3. **Ver con ojos.** Hoja de cuadros y medición de sincronía con [scripts/](scripts/):
-   `hoja.sh <video>` y `sincronia.py <video>`. Mirar los cuadros, no confiar en el log.
+   `hoja.sh <video>` y `sincronia.py <video>` (con `~/.venvs/god-animation/bin/python`: con
+   `python3` a secas falla, ver `ORIGEN.md`). Mirar los cuadros, no confiar en el log.
 4. **Empujar la vara, no comparar.** La ronda siguiente se escribe contra la vara
    («¿esto deja boquiabierto a un niño y a un experto?»), nunca contra una versión base. Las
    piezas que más asombraron tuvieron varias rondas.
@@ -65,9 +67,9 @@ Si un agente en blanco le gana a uno con estilos, adelgaza los estilos.
 
 ## Límites
 
-- No es edición de grabaciones reales (eso es `edicion-de-video`). Si una pieza de aquí va a
-  un video, se entrega como pieza y la edición decide cómo integrarla.
+- No es edición de grabaciones reales (en este repo no hay skill para eso). Si una pieza de aquí
+  va a un video, se entrega como pieza y la edición decide cómo integrarla.
 - Los videos de referencia no vienen en el paquete (pesan ~1 GB). La fuente durable es la URL
-  de cada post en `galeria.md`; se bajan con `yt-dlp <url>`.
+  de cada post en `galeria.md`; se bajan con `yt-dlp <url>` a `~/animacion/referencias/`, fuera del repo.
 - video-shotcraft se consulta como biblioteca, no se instala (sus reglas de estética están
   destiladas en `oficio.md`).

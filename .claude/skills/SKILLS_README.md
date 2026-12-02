@@ -31,6 +31,7 @@ segun el `description` de su frontmatter.
 | `memory-manager` | `/memory-manager` | Memoria persistente por proyecto en .claude/memory/ |
 | `image-generation` | `/image-generation` | Generar y editar imagenes con OpenRouter + Gemini |
 | `video-visuals` | `/video-visuals` | Paquete visual narrativo estilo sketchnote para videos |
+| `god-animation` | `/god-animation` | Animación por código (video, pieza viva en HTML, mixto): invocación, oficio y galería; bitácora en `docs/animacion/`. Solo manual: el modelo no la lanza solo |
 | `autoresearch` | `/autoresearch` | Auto-optimizar skills con loop autonomo (patron Karpathy) |
 | `skill-creator` | `/skill-creator` | Crear nuevos skills |
 | `update-sf` | `/update-sf` | Actualizar SaaS Factory a la ultima version |

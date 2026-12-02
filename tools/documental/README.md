@@ -54,7 +54,7 @@ YouTube. Spec y grafo: `docs/goals/documental-a2a.md` · identidad del canal (po
 - **Runtime**: Node `>=22.18` (`engines`). El núcleo (`.`) no importa nada; `./node` necesita lo demás.
 - **Dependencias del sistema**: `ffmpeg` (libx264, aac), Chromium de Playwright `1.63.0` (fijado en la raíz, peer
   opcional), la voz local de `tools/plano-video` (`npm run voz` ahí: Piper es_MX y Parakeet, fijados por huella), y para
-  la sincronía el entorno `~/.venvs/god-animation` (numpy, librosa) que documenta `.claude/estante/god-animation/ORIGEN.md`.
+  la sincronía el entorno `~/.venvs/god-animation` (numpy, librosa) que documenta `.claude/skills/god-animation/ORIGEN.md`.
 - **CPU, GPU y memoria**: sin GPU. Medido en esta máquina (16 núcleos, 15 GB): render ≈ 30 cuadros/s con 4 tramos (un
   documental de 8,5 min en ≈ 8,5 min); la voz ≈ 0,05 s por segundo de audio; el transcriptor pide ≈ 1,3 GB.
 - **Servicios externos**: OpenRouter (texto con los modelos de `.claude/routing-modelos.json` y las imágenes con el modelo
