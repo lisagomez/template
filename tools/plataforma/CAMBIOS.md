@@ -1,5 +1,20 @@
 # Cambios de la plataforma
 
+## 0.6.0 — 2026-12-02 (spec 021, fase 7: las métricas de Jira en el Estudio)
+- **`laboratorio/paquete-jira`**: las vistas y las métricas de scrum de Jira, que el release 2.1.0 añade al paquete
+  semántico (1.3.0). La base del Estudio no cambia.
+  - Las vistas leen al consultar los agregados de la carpeta de Jira del tenant.
+  - Ninguna dimensión es una persona.
+  - Cada métrica declara su nivel (`meta.grano`), su fecha (`meta.frescura`) y su fuente (`meta.fuente`).
+- **El constructor de releases** añade archivos al paquete (`semantica.archivos`) y para si alguno pisaría la base.
+- **`semantica/capa.ts`** pasa a dbt y a MetricFlow la carpeta de Jira del tenant (`GN_JIRA`), con su `vacio.json`.
+- **`fuentes/jira/almacen.ts`**: la carpeta lleva siempre `vacio.json`; borrar se lleva todo lo demás.
+- **`laboratorio/cli-jira-estudio.js`**: el recorrido sobre un tenant con el 2.1.0 instalado: conectar, consultar por el
+  runtime y el Estudio de la ranura, la fecha y su marca, y desconectar.
+- Release 2.1.0 (plataforma 0.6.0 y paquete 1.3.0): preflight APLICABLE sobre `t-golfo` en un laboratorio aparte, con
+  las doradas iguales y el SLO dentro.
+- 3 pruebas nuevas del paquete. Siete sabotajes en rojo, contando los del Estudio.
+
 ## 0.6.0 — 2026-12-02 (spec 021, fase 6: las herramientas `jira_*`)
 - **Contrato**: siete herramientas nuevas en el de la plataforma (añadir es menor), con su `tools/list`, su `--help` y sus
   skills de la Agent Card.

@@ -111,7 +111,7 @@ Todo se corre desde este repo.
    npm run prepara:gate      # construye tools/ en orden de dependencias: Estudio y sala-a2a antes que la plataforma
    ```
    Para reconstruir solo esta herramienta: `cd tools/plataforma && npm run build`.
-4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 131 pruebas (en verde el 2026-12-02, en 0.6.0).
+4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 134 pruebas (en verde el 2026-12-02, en 0.6.0).
 5. **El entorno de Python** se crea solo la primera vez que el preflight lo necesita (`uv venv` + `uv pip sync` con
    hashes), en `~/.cache/estudio-dashboards-semantica/venv-<huella del lock>`.
 
@@ -215,6 +215,7 @@ está listo imprime `{"listo":true,"puertos":{…}}` (en 7 s con un tenant aplic
 | Borde emulado (D1, R2, Durable Object) | `cd borde && npm ci`, luego `node dist/laboratorio/cli-borde.js` | — |
 | Borde en una cuenta REAL de Cloudflare: crea, mide y borra todo (solo sintéticos) | `node dist/laboratorio/cli-borde-real.js`; `--borra` si se cortó | una cuenta nueva y vacía, y su token en `~/.config/t25-plataforma/cloudflare/token` (0600) |
 | Cada control roto a propósito (43, todos en rojo) | `npm run sabotajes` | la pool en marcha |
+| Jira en el Estudio (spec 021): contrato, conectar, consultar por nivel, fecha de los datos y desconectar, contra el Jira simulado | `node dist/laboratorio/cli-jira-estudio.js <tenant>` | el tenant con el release 2.1.0 instalado |
 
 Los recorridos completos, con sus salidas, están en `evidencia/` y en el reporte del goal. Asumen el laboratorio del
 recorrido entero (los cinco tenants al día), no el de un solo release.

@@ -10,6 +10,11 @@ Pides la vista que necesitas en una frase y la ves en segundos, con cada cifra s
 - **Toda cifra sale de la capa semántica** (MetricFlow) por nombre de métrica, con la definición, el dueño, los filtros que aplicaron y el SQL que compiló la capa.
 - **Detecta señales de growth** recorriendo frecuencia, valor, retención y riesgo por entidad y por origen, con umbrales estadísticos declarados (z robusto ≤ −3, brecha ≥ 10 pp o 15 %, crecimiento sobre la mediana con riesgo sobre el p75), las diagnostica con consultas y propone experimentos priorizados por ICE.
 - **Las mismas herramientas como CLI** (`estudio-dashboards`) para cualquier otro agente o persona.
+- **Métricas de una fuente que llega ya agregada** (las de Jira, spec 021). Una métrica declara en su `meta`:
+  - **su nivel** (`grano`): solo se consulta agrupada por él, y no se suma en el cliente;
+  - **de cuándo son sus datos** (`frescura`): su componente lleva la fecha y la marca de desactualizada pasadas sus
+    horas;
+  - **que su fuente cambia sin reconstruir la capa** (`fuente`): esa consulta no se guarda en caché.
 
 ### Qué no hace
 

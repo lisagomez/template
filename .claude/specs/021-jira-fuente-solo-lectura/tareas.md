@@ -210,7 +210,8 @@
       Hecho el 2026-12-02 en `src/fuentes/jira/desconecta.ts`. La constancia (credenciales, proyectos, archivos y
       grupos) se entrega en el acto, queda en `t25.jira_constancias`, que es append-only, y en la bitácora, solo con
       conteos. Tras desconectar, ninguna tabla de `t25` ni de `t25_priv` contiene los tokens, el sobre, el sitio ni las
-      claves de los proyectos, y la carpeta de Jira del tenant ya no existe. El borrado gana a una actualización
+      claves de los proyectos, y la carpeta de Jira del tenant ya no existe (*desde la fase 7 conserva solo
+      `vacio.json`, sin datos, que la capa semántica necesita: ver TAR-18*). El borrado gana a una actualización
       parada en dos puntos: leyendo, y antes de guardar el token rotado. En los dos, la actualización no escribe nada
       y el token nuevo no resucita la credencial.
 
@@ -318,9 +319,72 @@
 
 ## Fase 7 — Estudio
 
-- [ ] **TAR-18 · Métricas de scrum en una versión nueva del paquete semántico**, sin dimensión de persona y sin
+- [x] **TAR-18 · Métricas de scrum en una versión nueva del paquete semántico**, sin dimensión de persona y sin
       sumar un nivel desde otro. Release con preflight sobre los tenants del laboratorio.
-- [ ] **TAR-19 · Fecha y marca de desactualizado** junto a cada métrica en el Estudio (RF-30, RF-33).
+      Hecho el 2026-12-02. El paquete semántico 1.3.0 lo arma el release 2.1.0: el proyecto base del Estudio más
+      `tools/plataforma/laboratorio/paquete-jira`, que el constructor solo AÑADE (si un archivo pisara la base, para).
+      La base del Estudio no cambia. El paquete trae:
+      - siete vistas: sprints, tableros, tiempo de ciclo y backlog por proyecto y por etiqueta, y la fecha de los
+        datos;
+      - 18 métricas, sin ninguna dimensión, entidad ni columna de persona. Ni siquiera lee cuántas personas tenía cada
+        grupo.
+
+      Lo que se decidió al construir:
+      - **Las vistas leen los agregados al consultar**, de la carpeta de Jira del tenant, sin copiar nada: la diaria se
+        ve sin reconstruir la capa. Como DuckDB no acepta un patrón sin archivos, la carpeta lleva siempre `vacio.json`
+        (`{}`). Sin Jira, la capa construye y sale sin filas; desconectar borra los datos y deja solo el vacío;
+      - **No sumar un nivel desde otro**: cada métrica declara su nivel en `meta.grano`, y el Estudio rechaza la
+        consulta que no agrupa por él y no la suma en el cliente. Es una regla nueva del Estudio, genérica;
+      - **La caché del Estudio no guarda lo de una fuente viva** (`meta.fuente`). El recorrido encontró que una cifra
+        de Jira guardada sobrevivía a la siguiente actualización y a desconectar.
+
+      Comprobado:
+      - con dbt y MetricFlow sobre el juego sintético, cada cifra por nivel coincide con las hechas a mano en TAR-5;
+      - `pruebas/jira-paquete.ts`: nada de persona, cada métrica con su nivel existente y su fecha, y los archivos del
+        release solo añaden;
+      - `tools/estudio-dashboards/pruebas/grano-y-frescura.ts`: la regla del nivel, la fecha y la caché.
+
+      **El release, con preflight**, corrido en un laboratorio aparte (`T25_LAB=~/.t25-lab-021`) para no publicar en
+      el del laboratorio un release de esta rama. Lleva una copia de su registro y las llaves de releases, que solo se
+      leen para firmar:
+      - `t-golfo` se dio de alta e instaló el 2.0.0 copiado, con su aprobación;
+      - el 2.1.0 se construyó y firmó, y OpenSSH valida la firma;
+      - su preflight sobre `t-golfo` dio APLICABLE: dbt 75 de 75, MetricFlow validado, las 18 métricas agregadas sin
+        quitar ni cambiar ninguna, el contrato de la plataforma menor (0.5.0 → 0.6.0, con las siete `jira_*`), la
+        regresión de conducta 5 de 5 y las seis doradas iguales;
+      - aprobado y aplicado, dentro del SLO (0 % de error, p95 de 26 ms, 527 MB).
+
+      Después, `cli-jira-estudio.js` sobre la ranura instalada dio once de once:
+      - el contrato trae las siete herramientas;
+      - conectar, elegir y actualizar el Jira simulado;
+      - `consultar_metricas` por sprint da 25, 8 y 12, y el sprint de dos personas sale sin cifra;
+      - sin agrupar por sprint, la consulta se rechaza;
+      - la fecha de los datos está al día, y desactualizada a las 49 h;
+      - al desconectar, sin filas, sin error y sin fecha.
+
+      La primera vuelta de ese recorrido dio diez de once. De ahí salió el arreglo de la caché, y la segunda, desde un
+      laboratorio aparte nuevo, salió en verde.
+- [x] **TAR-19 · Fecha y marca de desactualizado** junto a cada métrica en el Estudio (RF-30, RF-33).
+      Hecho el 2026-12-02 en `tools/estudio-dashboards/src/resolver.ts` y en la tarjeta de la app
+      (`src/features/estudio-dashboards/components/componente.tsx`). Una métrica con `meta.frescura` lleva junto a su
+      componente la fecha de sus datos, de la métrica `jira_actualizada`. Pasadas sus horas (48), la marca de
+      desactualizada; sin datos, lo dice. Comprobado en la prueba del Estudio y en el recorrido sobre la ranura
+      instalada.
+
+      Sabotajes de la fase, siete, cada uno en rojo:
+      - sin la regla del nivel;
+      - una métrica con nivel sumable en el cliente;
+      - nada desactualizado;
+      - lo de una fuente viva en caché;
+      - una dimensión de persona en el paquete;
+      - una métrica sin nivel;
+      - borrar llevándose también el vacío (4 pruebas en rojo).
+
+      Al pasar el typecheck de la raíz, que también revisa las pruebas de `tools/`, apareció un error de tipos en
+      `pruebas/jira-superficies.ts`, de la fase 6. Está arreglado: el `validate` de la fase 8 lo habría parado.
+
+      Suites: la plataforma 134 de 134; el Estudio 48 de 50, con las dos de la capa real saltadas como antes. eslint
+      y el typecheck de la raíz, limpios. Limpios también `audita:fugas`, `audita:secretos` y `verifica:generados`.
 
 ## Fase 8 — Cierre
 
