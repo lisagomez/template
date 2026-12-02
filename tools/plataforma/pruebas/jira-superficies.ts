@@ -241,6 +241,7 @@ test('TAR-15: el rol agente no conecta ni desconecta por ninguna superficie; una
 test('TAR-15: el recorrido entero por el MCP remoto y la web, en seco antes de cada escritura', async () => {
   const seco = await mcp(GOLFO, 'jira_conectar')
   assert.deepEqual([seco.datos['enSeco'], (await base.consulta('select * from t25.jira_consentimientos')).length], [true, 0], 'en seco no crea consentimiento')
+  assert.match(String(seco.datos['recomendacion']), /cuenta de Atlassian que solo vea los proyectos/, 'se recomienda una cuenta dedicada (AISIA, daño 7)')
   const url = String((await mcp(GOLFO, 'jira_conectar', { aplicar: true })).datos['url'])
   const v = await consiente(url)
   const vuelta = `${webUrl}/jira/vuelta?${new URLSearchParams({ code: v.get('code') ?? '', state: v.get('state') ?? '' })}`
@@ -249,7 +250,9 @@ test('TAR-15: el recorrido entero por el MCP remoto y la web, en seco antes de c
   assert.match(await ajena.text(), /no corresponde a ningún consentimiento que hayas empezado tú/)
   const propia = await fetch(vuelta, { headers: { cookie: await entraWeb('datos@t-golfo') } })
   assert.equal(propia.status, 200)
-  assert.match(await propia.text(), /Jira quedó conectado, solo con permisos de lectura/)
+  const pagina = await propia.text()
+  assert.match(pagina, /Jira quedó conectado, solo con permisos de lectura/)
+  assert.match(pagina, /cuenta de Atlassian que solo vea los proyectos/)
   const ps = (await mcp(GOLFO, 'jira_proyectos')).datos['proyectos'] as { clave: string; elegido: boolean }[]
   assert.deepEqual(ps.map((p) => [p.clave, p.elegido]), [['ALFA', false], ['BETA', false], ['GAMMA', false], ['RRHH', false]])
   const enSeco = await mcp(GOLFO, 'jira_elegir_proyectos', { proyectos: ['GAMMA', 'ALFA'] })

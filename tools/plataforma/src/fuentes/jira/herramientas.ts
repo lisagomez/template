@@ -27,6 +27,9 @@ export interface Salida { readonly datos: Record<string, unknown>; readonly erro
 const bien = (datos: Record<string, unknown>): Salida => ({ datos, error: false })
 const falla = (mensaje: string, extra: Record<string, unknown> = {}): Salida => ({ datos: { error: mensaje, ...extra }, error: true })
 
+/** Lo que se le dice a quien conecta (AISIA, daño 7): el permiso de lectura de Atlassian alcanza a todo lo que ve la cuenta. */
+export const CUENTA_DEDICADA = 'Conecta con una cuenta de Atlassian que solo vea los proyectos que vas a elegir: el permiso de lectura de Atlassian no se limita por proyecto, y el acceso alcanza a todo lo que ve esa cuenta.'
+
 export const HERRAMIENTAS_JIRA: ReadonlySet<string> = new Set(CONTRATO_PLATAFORMA.herramientas.map((h) => h.nombre).filter(esNombreJira))
 
 const ACTUALIZACION: Readonly<Record<Exclude<Actualizacion['estado'], 'actualizada' | 'fallo' | 'revocada'>, string>> = {
@@ -123,9 +126,9 @@ export async function ejecutaJira(d: DepsActualiza, c: Llamante, permisos: Reado
   const aplicar = e.args['aplicar'] === true
   switch (nombre) {
     case 'jira_conectar': {
-      if (!aplicar) return bien({ enSeco: true, pediria: PERMISOS_JIRA, nota: 'Con aplicar: true devuelve la dirección del consentimiento, que caduca a los 10 minutos.' })
+      if (!aplicar) return bien({ enSeco: true, pediria: PERMISOS_JIRA, recomendacion: CUENTA_DEDICADA, nota: 'Con aplicar: true devuelve la dirección del consentimiento, que caduca a los 10 minutos.' })
       const r = await iniciaConsentimiento(d, quien)
-      return r.ok ? bien({ url: r.url, caducaEnMinutos: 10, permisos: PERMISOS_JIRA }) : falla(r.mensaje, { motivo: r.motivo })
+      return r.ok ? bien({ url: r.url, caducaEnMinutos: 10, permisos: PERMISOS_JIRA, recomendacion: CUENTA_DEDICADA }) : falla(r.mensaje, { motivo: r.motivo })
     }
     case 'jira_proyectos': return proyectos(d, quien)
     case 'jira_elegir_proyectos': return elige(d, quien, e.args)

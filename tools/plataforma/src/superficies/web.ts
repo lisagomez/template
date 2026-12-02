@@ -13,6 +13,7 @@ import { comoRol, type Base } from '../base/tipos.js'
 import { permisosDe, type Permiso } from '../control/permisos.js'
 import { verificaJwt, type ClaimsT25 } from '../control/tokens.js'
 import { completaConsentimiento, type DepsConexion } from '../fuentes/jira/conexion.js'
+import { CUENTA_DEDICADA } from '../fuentes/jira/herramientas.js'
 import { sinObs, type Obs } from '../obs/traza.js'
 import { cookie, cookies, cuerpo, ESTILO, esc, formulario, html, redirige } from './http.js'
 
@@ -105,7 +106,7 @@ export function servidorWeb(o: OpcionesWeb): Server {
     const q = url.searchParams
     if (q.get('error')) return [400, pagina(s, '/jira', '<h2>Jira</h2><p class="negado">El consentimiento se canceló en Atlassian: no se conectó nada.</p>')]
     const r = await obs.span('GET /jira/vuelta', { 'http.request.method': 'GET', 'http.route': '/jira/vuelta', 't25.tenant': s.claims.tenant }, () => completaConsentimiento(o.jira!, s.claims, { code: q.get('code') ?? '', state: q.get('state') ?? '' }), { tipo: 2 })
-    if (r.ok) return [200, pagina(s, '/jira', '<h2>Jira</h2><p>Jira quedó conectado, solo con permisos de lectura. Todavía no entra ningún proyecto: elígelos con <code>jira_elegir_proyectos</code>.</p>')]
+    if (r.ok) return [200, pagina(s, '/jira', `<h2>Jira</h2><p>Jira quedó conectado, solo con permisos de lectura. Todavía no entra ningún proyecto: elígelos con <code>jira_elegir_proyectos</code>.</p><p class="etq">${esc(CUENTA_DEDICADA)}</p>`)]
     return [400, pagina(s, '/jira', `<h2>Jira</h2><p class="negado">${esc(r.mensaje)}</p>${r.detalle.length ? `<p>${r.detalle.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</p>` : ''}`)]
   }
 

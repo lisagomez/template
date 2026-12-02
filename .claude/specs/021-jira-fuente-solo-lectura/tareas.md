@@ -450,7 +450,15 @@
       - la ventana otra vez de 12 meses.
 - [ ] **TAR-21 · `npm run validate` completo** tras el commit, y el CI.
 - [ ] **TAR-22 · Revisor fresco**, que no construyó: re-ejecuta las pruebas y los sabotajes de cero.
-- [ ] **TAR-23 · AISIA de esta fuente**, redactada como propuesta con `.claude/gobernanza/plantillas/aisia.md`.
+- [x] **TAR-23 · AISIA de esta fuente**, redactada como propuesta con `.claude/gobernanza/plantillas/aisia.md`.
+      Redactada el 2026-12-02 en `aisia-propuesta.md`, junto a esta spec y fuera del registro, **sin firmar**. Cuando el
+      laboratorio la firme pasa a `.claude/gobernanza/AISIA-jira-fuente.md` y el borrador se borra. Recoge diez daños
+      sin atacante: medir a una persona, que se rediseñó porque no es firmable, el límite del umbral, la cuota que deja
+      fuera, los datos personales en tránsito y lo que queda en los respaldos, entre otros. Propone mitigar, solo contra
+      el Jira simulado, con seis condiciones antes de un Jira real.
+      Al repasarla contra el código, una mitigación prometía algo que no estaba: que la plataforma recomienda al
+      conectar una cuenta de Atlassian dedicada. Ahora lo dicen `jira_conectar` y la página de vuelta, y la prueba de
+      las superficies lo comprueba.
 - [ ] **TAR-24 · Checkpoint humano**: ningún Jira real hasta que el laboratorio firme la AISIA y se cumpla lo que la
       019 exige para salir de loopback.
 
