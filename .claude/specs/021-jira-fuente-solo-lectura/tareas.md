@@ -457,6 +457,9 @@
       - **un rojo: `verifica:specs`**, solo por la numeración correlativa. Falta la 020, que está en otra rama del
         laboratorio. Desaparece cuando la 020 entre a `main` y esta rama la traiga.
 
+      Repetido sobre `01666d4f`, ya con los arreglos del revisor: el mismo resultado, 42 en verde, 12 inactivos y solo
+      ese rojo.
+
       **Falta el CI**: pide subir la rama, y la subida va por `!`. Antes del PR hay que traer `main` (va unos 32 commits
       por detrás), repetir `npm ci` y el `validate`.
 - [x] **TAR-22 · Revisor fresco**, que no construyó: re-ejecuta las pruebas y los sabotajes de cero.
