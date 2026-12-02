@@ -24,11 +24,14 @@ export interface AlmacenJira {
 
 export const cuentaGrupos = (m: MetricasJira): number => m.proyectos.length + m.tableros.length + m.sprints.length + m.ciclo.length + m.backlog.length
 
-/** Las métricas de solo unos proyectos. */
-export function soloProyectos(m: MetricasJira, claves: readonly string[]): MetricasJira {
-  const queda = <T extends { readonly proyecto: string }>(xs: readonly T[]) => xs.filter((x) => claves.includes(x.proyecto))
-  return { ...m, proyectos: queda(m.proyectos), tableros: queda(m.tableros), sprints: queda(m.sprints), ciclo: queda(m.ciclo), backlog: queda(m.backlog) }
+function filtra(m: MetricasJira, queda: (proyecto: string) => boolean): MetricasJira {
+  const f = <T extends { readonly proyecto: string }>(xs: readonly T[]) => xs.filter((x) => queda(x.proyecto))
+  return { ...m, proyectos: f(m.proyectos), tableros: f(m.tableros), sprints: f(m.sprints), ciclo: f(m.ciclo), backlog: f(m.backlog) }
 }
+/** Las métricas de solo unos proyectos. */
+export const soloProyectos = (m: MetricasJira, claves: readonly string[]): MetricasJira => filtra(m, (p) => claves.includes(p))
+/** Las métricas sin unos proyectos. */
+export const sinProyectos = (m: MetricasJira, claves: readonly string[]): MetricasJira => filtra(m, (p) => !claves.includes(p))
 
 const TENANT = /^[a-z0-9][a-z0-9-]{0,62}$/
 
@@ -52,7 +55,7 @@ export function almacenEnCarpeta(dirDe: (tenant: string) => string): AlmacenJira
     async quitaProyectos(t, claves) {
       const m = lee(t)
       if (!m || !claves.length) return 0
-      const quedan = soloProyectos(m, [...new Set([...m.proyectos, ...m.tableros, ...m.sprints, ...m.ciclo, ...m.backlog].map((g) => g.proyecto))].filter((p) => !claves.includes(p)))
+      const quedan = sinProyectos(m, claves)
       escribe(t, quedan)
       return cuentaGrupos(m) - cuentaGrupos(quedan)
     },

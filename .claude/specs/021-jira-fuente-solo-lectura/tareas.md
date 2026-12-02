@@ -242,11 +242,79 @@
 
 ## Fase 6 — Contrato
 
-- [ ] **TAR-15 · Las siete herramientas `jira_*`** en el contrato de la plataforma (D-9), con la prueba de contrato
+- [x] **TAR-15 · Las siete herramientas `jira_*`** en el contrato de la plataforma (D-9), con la prueba de contrato
       en verde para MCP, CLI y Agent Card. El rol `agente` no puede conectar ni desconectar.
-- [ ] **TAR-16 · Rechazo por persona y solo lectura** (RF-23, RF-27), por MCP, CLI y A2A.
-- [ ] **TAR-17 · Aislamiento y trazas**: un tenant no lee el Jira de otro por ninguna superficie (RF-39), y ni el
+      Hecho el 2026-12-02. Las siete van en `src/contratos/plataforma.ts` (la plataforma pasa a 0.6.0: añadir es menor)
+      y se resuelven en `src/fuentes/jira/herramientas.ts`. Lo que se decidió al construir:
+      - **Dónde corren**: en el MCP remoto y el A2A, que tienen el plano de control. El runtime del tenant no tiene la
+        credencial ni la llave;
+      - **Cuándo se anuncian**: solo si el contrato instalado en el tenant las trae. Llegan por release, con su
+        preflight, como cualquier otra herramienta. En el laboratorio aparecerán cuando los tenants instalen un release
+        con la plataforma 0.6.0 (fase 7);
+      - **Lo que escribe va en seco** salvo `aplicar: true`, como dice la convención del contrato. Desconectar lo hace
+        una persona y pide `confirmadaPor`;
+      - **El CLI `t25`** gana un subcomando por cada herramienta de la plataforma con comando. Valida con el mismo
+        esquema antes de salir y llama al MCP remoto con `T25_TOKEN`;
+      - **La web** gana `/jira/vuelta`, la vuelta del consentimiento, que quedó pendiente en TAR-9;
+      - **El laboratorio** arranca el Jira simulado y revisa la diaria cada 5 minutos, con el freno de cuota compartido.
+        Era lo pendiente de TAR-12.
+
+      Pruebas en `pruebas/jira-superficies.ts`, contra las superficies que corren, con un runtime de mentira que anuncia
+      el contrato instalado:
+      - el `tools/list` del MCP remoto es el del contrato, sin divergencias;
+      - el `--help` del CLI es el que genera el contrato, y cada subcomando existe;
+      - la Agent Card servida trae las siete skills con su efecto y su permiso;
+      - un tenant cuyo contrato instalado no las trae no las ve ni las usa, por MCP ni por A2A;
+      - el rol `agente` no ve ni llama a las cinco de `datos:ingestar`, por MCP, A2A y CLI. Una credencial de agente con
+        `datos:ingestar` tampoco desconecta;
+      - el recorrido entero por el MCP remoto y la web, en seco antes de cada escritura. La vuelta del consentimiento
+        en la sesión de otra persona del mismo tenant no conecta.
+- [x] **TAR-16 · Rechazo por persona y solo lectura** (RF-23, RF-27), por MCP, CLI y A2A.
+      Hecho el 2026-12-02 en `src/fuentes/jira/reglas.ts`, que comparten las tres superficies:
+      - cinco formas de pedir por persona (otra agrupación, un campo `persona`, un orden, un filtro) dan el mensaje de
+        RF-23 por MCP y A2A, y tres por el CLI, que las rechaza sin salir;
+      - seis nombres de escritura (crear, editar, mover, asignar, comentar y borrar un ticket) dan el mensaje de solo
+        lectura por las tres, y el simulado no recibe ningún intento de escribir.
+- [x] **TAR-17 · Aislamiento y trazas**: un tenant no lee el Jira de otro por ninguna superficie (RF-39), y ni el
       token ni un valor de Jira aparecen en spans, logs ni el reporte al laboratorio (RF-5, RF-40).
+      Hecho el 2026-12-02.
+      - **RF-39**: con dos tenants conectados a proyectos distintos, cada uno ve solo el suyo por MCP, A2A y CLI. Pedir el
+        proyecto del otro da cero filas, y el tenant no se acepta como argumento.
+      - **RF-5 y RF-40**: tras un recorrido entero por el MCP remoto, el A2A y la web, con un colector OTLP, se buscan en
+        las trazas, la bitácora y las constancias:
+        - los tokens, el sobre y el secreto del cliente OAuth;
+        - el sitio y las claves y nombres de los proyectos;
+        - los nombres de los sprints, las etiquetas y las claves de los tickets;
+        - las identidades y la marca del texto libre.
+
+        No aparece ninguno. Tampoco la credencial en ninguna respuesta que no es de métricas. Dos etiquetas del juego
+        quedan fuera de la búsqueda porque son también palabras de la plataforma: «plataforma» y «api».
+      - **Los registros**: el servidor del laboratorio solo escribe ids de tenant y estados.
+      - **El reporte al laboratorio**: lo arma el agente de sync solo con conteos, la huella del informe y nombres de
+        pasos, así que por construcción no lleva valores de Jira. **La fase 7 tiene que mantenerlo**: cuando las métricas
+        de Jira entren en las consultas doradas, sus ids no pueden ser valores de Jira.
+
+      Sabotajes de la fase, trece sobre el `dist`. Doce en rojo:
+      - el MCP mandando las `jira_*` al runtime (5 pruebas en rojo);
+      - el MCP y el A2A sin mirar el contrato instalado;
+      - el A2A sin permiso;
+      - una credencial de agente que desconecta;
+      - por persona sin el mensaje de RF-23;
+      - el MCP y el A2A sin el mensaje de solo lectura;
+      - el CLI sin validar antes de salir;
+      - las métricas de otro tenant;
+      - los argumentos en un atributo `t25.*` de la traza;
+      - conectar devolviendo el cliente OAuth.
+
+      El que siguió en verde metía los argumentos en un atributo fuera de la lista blanca de la traza, que lo descarta
+      en origen: lo paró otro control. Por eso se repitió con un atributo `t25.*`, que la lista deja pasar, y ese sí
+      dio rojo.
+
+      La primera tanda de esta prueba se colgó: llamaba al CLI con `spawnSync`, que bloqueaba el proceso donde vive el
+      MCP remoto al que el CLI llamaba. Ahora el CLI corre sin bloquear y con tope de tiempo.
+
+      Suite de la plataforma: 131 de 131 (las 123 de antes y 8 nuevas). eslint limpio en lo nuevo. Limpios también
+      `audita:fugas`, `audita:secretos` y `verifica:generados`.
 
 ## Fase 7 — Estudio
 

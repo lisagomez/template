@@ -20,11 +20,15 @@ import type { HerramientaContrato } from '../contrato/tipos.js'
 import type { Permiso } from '../control/permisos.js'
 import { clasificaError, errorVisible } from '../obs/errores.js'
 import { sinObs, type Obs, type SpanVivo } from '../obs/traza.js'
+import type { DepsActualiza } from '../fuentes/jira/actualiza.js'
+import { ejecutaJira, HERRAMIENTAS_JIRA } from '../fuentes/jira/herramientas.js'
+import { SOLO_LECTURA } from '../fuentes/jira/reglas.js'
 import { aplicaSolucion, decide, proponeSolucion, type Pendiente, type ResultadoTarea, type Sala } from './a2a-solucion.js'
 import { aguanta, cuerpo, esObjeto, json } from './http.js'
 import type { DestinoTenant } from './mcp-remoto.js'
 
-export interface OpcionesA2A { readonly base: Base; readonly emisor: string; readonly recurso: string; readonly llaveIdp: (kid: string) => KeyObject | null; readonly firma: ParLlaves; readonly destino: (t: string) => DestinoTenant | null; readonly sala: Sala; readonly obs?: Obs }
+/** `jira`: la fuente Jira (spec 021). Sus skills se resuelven aquí, con el plano de control, como en el MCP remoto. */
+export interface OpcionesA2A { readonly base: Base; readonly emisor: string; readonly recurso: string; readonly llaveIdp: (kid: string) => KeyObject | null; readonly firma: ParLlaves; readonly destino: (t: string) => DestinoTenant | null; readonly sala: Sala; readonly obs?: Obs; readonly jira?: DepsActualiza }
 
 export function tarjeta(recurso: string): AgentCard {
   const skills = Object.values(CONTRATOS).flatMap((c) => aSkills(c))
@@ -99,12 +103,14 @@ export function servidorA2A(o: OpcionesA2A): Server {
     const h = herramientaDe(String(datos.skill ?? ''))
     // El permiso se comprueba AQUÍ: el runtime confía en la superficie (hallazgo del revisor fresco: por A2A un agente
     // o un auditor llamaban a oraculo_sql, y oraculo_confirmar_freno era alcanzable).
-    const negado = !h || (h.superficies && !h.superficies.includes('a2a')) ? `la skill ${String(datos.skill)} no existe por A2A`
+    const negado = !h && String(datos.skill ?? '').startsWith('plataforma.jira_') ? SOLO_LECTURA
+      : !h || (h.superficies && !h.superficies.includes('a2a')) ? `la skill ${String(datos.skill)} no existe por A2A`
       : !ctx.permisos.has(h.permiso as Permiso) ? `tu rol no tiene ${h.permiso}`
         : h.efecto === 'destructiva' && h.nombre !== 'aplicar_solucion' && c.tipo !== 'persona' ? 'una herramienta destructiva no la llama un agente por A2A: pide plataforma.aplicar_solucion y espera a una persona en la sala'
           : null
     if (negado) r = { estado: 'rejected', motivo: negado, artefactos: [] }
     else if (!d) r = { estado: 'failed', motivo: 'el tenant no tiene runtime en su celda', artefactos: [] }
+    else if (h && HERRAMIENTAS_JIRA.has(h.nombre)) r = await jira(ctx, d, h.nombre, datos.datos ?? {})
     else if (datos.skill === 'plataforma.aplicar_solucion') {
       const previo = pendientes.get(taskId)
       if (previo && previo.plan.tenant !== c.tenant) r = { estado: 'rejected', motivo: 'tarea o recurso no encontrado', artefactos: [] }
@@ -131,6 +137,17 @@ export function servidorA2A(o: OpcionesA2A): Server {
     return r
   }
 
+  /** ¿El contrato instalado en el tenant trae esta herramienta? Las `jira_*` llegan por release, como todas. */
+  async function anunciada(d: DestinoTenant, cab: Record<string, string>, nombre: string): Promise<boolean> {
+    const r = (await (await fetch(`${d.url}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-t25-interno': d.secreto, ...cab }, body: JSON.stringify({ jsonrpc: '2.0', id: 0, method: 'tools/list' }) })).json()) as { result?: { tools?: { name: string }[] } }
+    return (r.result?.tools ?? []).some((t) => t.name === nombre)
+  }
+  async function jira(ctx: Peticion, d: DestinoTenant, nombre: string, entrada: Record<string, unknown>): Promise<ResultadoTarea> {
+    if (!o.jira) return { estado: 'failed', motivo: 'La fuente Jira no está configurada en esta pool.', artefactos: [] }
+    if (!(await anunciada(d, ctx.cab, nombre))) return { estado: 'rejected', motivo: `la skill plataforma.${nombre} no existe por A2A`, artefactos: [] }
+    const s = await ejecutaJira(o.jira, ctx.claims, ctx.permisos, nombre, entrada)
+    return s.error ? { estado: 'failed', motivo: String(s.datos['error'] ?? 'error'), artefactos: [] } : { estado: 'completed', motivo: 'hecho', artefactos: [{ nombre, datos: s.datos }] }
+  }
   const ejecutor: AgentExecutor = {
     async execute(rc, bus) {
       const ctx = peticion.getStore()!

@@ -1,5 +1,45 @@
 # Cambios de la plataforma
 
+## 0.6.0 — 2026-12-02 (spec 021, fase 6: las herramientas `jira_*`)
+- **Contrato**: siete herramientas nuevas en el de la plataforma (añadir es menor), con su `tools/list`, su `--help` y sus
+  skills de la Agent Card.
+  - `jira_conectar`, `jira_proyectos`, `jira_elegir_proyectos`, `jira_actualizar` y `jira_desconectar`, con
+    `datos:ingestar`;
+  - `jira_estado` y `jira_metricas`, con `datos:leer`.
+
+  Lo que escribe va en seco salvo `aplicar: true`. Desconectar lo hace una persona y pide `confirmadaPor`.
+- **Dónde se resuelven**: en el MCP remoto y en el A2A, que tienen el plano de control. El runtime del tenant no tiene la
+  credencial ni la llave. Se anuncian solo si el contrato instalado en el tenant las trae, así que llegan por release
+  como cualquier otra.
+- **Lo que rechazan**, con el mismo mensaje por MCP, A2A y CLI:
+  - un nombre `jira_*` que no existe (crear, editar, mover, asignar, comentar o borrar un ticket) responde que la fuente
+    es de solo lectura (RF-27);
+  - pedir métricas por persona, o con un filtro o un orden que no es de la lista cerrada, responde que solo hay
+    proyecto, tablero, sprint o etiqueta (RF-23).
+- **`jira_metricas`** dice la fecha de los datos y si están desactualizados. Lo oculto va con su motivo explicado, y los
+  nombres de Jira salen marcados como datos.
+- **CLI `t25`**: un subcomando por herramienta del contrato de la plataforma que declara comando (`jira-estado`,
+  `jira-metricas <agrupacion>`…). Valida la entrada con el mismo esquema antes de salir y llama al MCP remoto con
+  `T25_TOKEN`, que no imprime.
+- **Web**: `/jira/vuelta`, la vuelta del consentimiento de Atlassian, con la sesión de quien vuelve.
+- **Laboratorio**: el servidor arranca el Jira simulado y pasa la fuente al MCP remoto, al A2A y a la web. Revisa la
+  diaria cada 5 minutos, con un freno de cuota compartido.
+- 8 pruebas nuevas en `pruebas/jira-superficies.ts`, contra las superficies que corren. Trece sabotajes sobre el
+  `dist`. Doce en rojo:
+  - el MCP mandando las `jira_*` al runtime;
+  - el MCP y el A2A sin mirar el contrato instalado;
+  - el A2A sin permiso;
+  - una credencial de agente que desconecta;
+  - por persona sin el mensaje de RF-23;
+  - el MCP y el A2A sin el mensaje de solo lectura;
+  - el CLI sin validar antes de salir;
+  - las métricas de otro tenant;
+  - los argumentos en un atributo `t25.*` de la traza;
+  - conectar devolviendo el cliente OAuth.
+
+  El que siguió en verde metía los argumentos en un atributo fuera de la lista blanca de la traza: lo descarta en
+  origen otro control.
+
 ## Sin versión nueva — 2026-12-02 (spec 021, fase 5: actualización, proyectos y desconexión)
 - **`migraciones/006_jira_actualizacion.sql`** (expand):
   - la fuente gana estado de control, nunca un valor de Jira: zona, hora fija de la diaria, cerrojo, último intento,
