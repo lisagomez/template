@@ -233,3 +233,15 @@ test('registra lo que se lee y cuenta cada intento de escribir', async () => {
   await fetch(api('/rest/api/3/search/jql'), conToken(access_token, { method: 'POST', body: JSON.stringify({ jql: 'project = GAMMA' }) }))
   assert.equal(sim.registro.peticiones.at(-1)?.jql, 'project = GAMMA')
 })
+
+test('el conteo: search/approximate-count da cuántos tickets cumplen la JQL sin devolverlos, con read:jira-work y acotada', async () => {
+  const { access_token } = await conecta(TODOS.filter((p) => p === 'read:jira-work' || p === 'offline_access'))
+  const cuenta = (jql: string) => fetch(api('/rest/api/3/search/approximate-count'), conToken(access_token, { method: 'POST', body: JSON.stringify({ jql }) }))
+  const r = await cuenta('project in (ALFA, GAMMA) AND statusCategory != Done')
+  assert.equal(r.status, 200)
+  const esperado = juegoJira().tickets.filter((t) => ['ALFA', 'GAMMA'].includes(t.meta.proyecto) && t.meta.categoria !== 'done').length
+  assert.deepEqual(await r.json(), { count: esperado })
+  assert.equal((await cuenta('statusCategory != Done')).status, 400, 'sin acotar, 400')
+  const sinLectura = await conecta(TODOS.filter((p) => p !== 'read:jira-work'))
+  assert.equal((await fetch(api('/rest/api/3/search/approximate-count'), conToken(sinLectura.access_token, { method: 'POST', body: JSON.stringify({ jql: 'project = ALFA' }) }))).status, 401)
+})

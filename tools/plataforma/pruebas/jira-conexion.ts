@@ -283,9 +283,9 @@ test('TAR-11 · sabotaje: cada petición vuelve a mirar el host y el método, y 
   const escrituras = [['POST', '/rest/api/3/issue'], ['PUT', '/rest/api/3/issue/ALFA-1'], ['DELETE', '/rest/api/3/issue/ALFA-1'], ['PATCH', '/rest/api/3/issue/ALFA-1'], ['POST', '/rest/api/3/issue/ALFA-1/comment'], ['POST', '/rest/api/3/issue/ALFA-1/transitions'], ['POST', '/rest/agile/1.0/sprint'], ['PUT', '/rest/api/3/search/jql']] as const
   for (const [m, ruta] of escrituras) await assert.rejects(pide(cuenta, m, `${sim.url}/ex/jira/c${ruta}`), NoEsLectura, `${m} ${ruta}`)
   assert.equal(llamadas, 0, 'nada salió')
-  for (const ruta of ['/oauth/token', '/ex/jira/c/rest/api/3/search/jql', '/ex/jira/c/rest/api/3/changelog/bulkfetch']) await pide(cuenta, 'POST', `${sim.url}${ruta}`, { json: {} })
+  for (const ruta of ['/oauth/token', '/ex/jira/c/rest/api/3/search/jql', '/ex/jira/c/rest/api/3/search/approximate-count', '/ex/jira/c/rest/api/3/changelog/bulkfetch']) await pide(cuenta, 'POST', `${sim.url}${ruta}`, { json: {} })
   await pide(cuenta, 'GET', `${sim.url}/ex/jira/c/rest/api/3/status`)
-  assert.equal(llamadas, 4, 'las cuatro lecturas sí salen')
+  assert.equal(llamadas, 5, 'las cinco lecturas sí salen')
 })
 
 test('TAR-11: una redirección no se sigue, ni siquiera hacia otro puerto de loopback', async () => {

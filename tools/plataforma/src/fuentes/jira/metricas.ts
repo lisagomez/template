@@ -18,8 +18,11 @@
 import { leeTickets, valorEn, type LecturaJira, type SprintCrudo, type TableroCrudo, type TicketLeido } from './lectura.js'
 import { alcanza, etiquetasVisibles, MINIMO_PERSONAS, personas, type Motivo } from './minimo.js'
 
-/** Ventana de historia (D-2): el mes del cálculo y los 11 anteriores, enteros, en la zona del tenant. */
-export const VENTANA_MESES = 12
+/**
+ * Ventana de historia (D-2): el mes del cálculo y los 5 anteriores, enteros, en la zona del tenant. Eran 12; el
+ * laboratorio la bajó a 6 el 2026-12-02, cuando TAR-20 midió que un año entero no cabe en la cuota de Atlassian.
+ */
+export const VENTANA_MESES = 6
 /** Bordes de las cubetas del tiempo de ciclo, en días y con el borde dentro (D-6). La última cubeta es «más de 34». */
 export const CUBETAS_CICLO = [1, 2, 3, 5, 8, 13, 21, 34] as const
 /** Bordes de las cubetas de antigüedad del backlog, en días. La última es «más de un año». */

@@ -388,7 +388,7 @@
 
 ## Fase 8 — Cierre
 
-- [ ] **TAR-20 · Llamadas y puntos de Atlassian por tenant y día**, medidos contra el simulado (RNF-3), y cuántos
+- [x] **TAR-20 · Llamadas y puntos de Atlassian por tenant y día**, medidos contra el simulado (RNF-3), y cuántos
       tenants de cada tamaño caben en la cuota de partida (D-13). Si no caben, se para y lo decide el laboratorio:
       la alternativa choca con RF-35.
       **Medido el 2026-12-02; NO CABEN: parado, lo decide el laboratorio.** Lo midió
@@ -416,6 +416,38 @@
       - las búsquedas son el 38 %, y la tercera (por sprint) repite casi todo lo que traen las otras dos.
 
       Las variantes (a) y (b) se midieron sobre una copia del `dist`; el código del repo no cambió.
+
+      **La decisión del laboratorio, el 2026-12-02: recortar a 6 meses.** Hecho:
+      - **D-2.** La ventana pasa de 12 a 6 meses.
+      - **La búsqueda por sprint** queda solo para los sprints a caballo de la ventana. Quitarla del todo, como en (a),
+        perdía tickets: sin ella, la diaria sobre un juego de un año da cifras distintas del núcleo, comprobado.
+      - **D-13.** El presupuesto queda en **36.000**. La opción proponía 32.000 para que el mediano cupiera, pero con la
+        búsqueda acotada el mediano gasta 31.744 y la estimación lo habría rechazado. Lo que se decidió fue que quepa;
+        el número es una constante, si el laboratorio prefiere otro.
+      - **Al elegir proyectos se estima el coste** con `search/approximate-count`, comprobado en el OpenAPI de
+        Atlassian: pide `read:jira-work`, que ya se pedía, y la JQL acotada. Son 12 puntos por ticket contado, medidos
+        entre 11,8 y 12,2. Lo que no cabe no se elige, y se dice con números. El simulado sirve el conteo y la puerta lo
+        deja pasar como lectura.
+
+      Medido con el código final (`evidencia/jira-cuota.md`):
+
+      | Tamaño | Puntos por actualización | Estimación al elegir | Caben al día |
+      |---|---|---|---|
+      | Pequeño | 2.275 | 2.244 | 672 |
+      | Mediano | 31.744 | 32.124 | 48 |
+      | Grande | 208.189 | 212.028 | ninguno: no se deja elegir; espera a la cuota por cliente de Atlassian |
+
+      Pruebas nuevas:
+      - la ventana de 6 meses, con la cifra escrita en la prueba;
+      - el conteo del simulado;
+      - la estimación al elegir;
+      - la búsqueda acotada, que da lo mismo que el núcleo sobre un juego de un año.
+
+      Sabotajes en rojo:
+      - la búsqueda por sprint sin acotar;
+      - sin búsqueda por sprint;
+      - la estimación sin aplicar;
+      - la ventana otra vez de 12 meses.
 - [ ] **TAR-21 · `npm run validate` completo** tras el commit, y el CI.
 - [ ] **TAR-22 · Revisor fresco**, que no construyó: re-ejecuta las pruebas y los sabotajes de cero.
 - [ ] **TAR-23 · AISIA de esta fuente**, redactada como propuesta con `.claude/gobernanza/plantillas/aisia.md`.

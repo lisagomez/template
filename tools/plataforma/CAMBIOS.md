@@ -1,5 +1,19 @@
 # Cambios de la plataforma
 
+## 0.6.0 — 2026-12-02 (spec 021, fase 8: lo que cabe en la cuota de Atlassian, TAR-20)
+- **`laboratorio/cli-jira-cuota.js`** y **`jira-juego-escalado.ts`**: cuánto cuesta en la cuota de Atlassian una
+  actualización de un equipo, un área y una empresa sintéticos. La evidencia está en `evidencia/jira-cuota.md`.
+- La primera medición, con 12 meses, no cabía. **Lo decidió el laboratorio:**
+  - la ventana baja a 6 meses (D-2);
+  - la búsqueda por sprint queda solo para los sprints a caballo de la ventana; quitarla del todo perdía tickets;
+  - el presupuesto por tenant y día sube a 36.000 puntos (D-13).
+- **Al elegir proyectos**, `jira_elegir_proyectos` y `eligeProyectos` estiman el coste con `search/approximate-count`
+  (12 puntos por ticket contado). Lo que no cabe no se elige, y se dice con números. La puerta acepta el conteo como
+  lectura, y el simulado lo sirve.
+- Con eso caben unos 672 equipos pequeños o 48 áreas medianas al día. Una empresa grande espera a la cuota por cliente
+  de Atlassian.
+- 4 pruebas nuevas y cuatro sabotajes en rojo.
+
 ## 0.6.0 — 2026-12-02 (spec 021, fase 7: las métricas de Jira en el Estudio)
 - **`laboratorio/paquete-jira`**: las vistas y las métricas de scrum de Jira, que el release 2.1.0 añade al paquete
   semántico (1.3.0). La base del Estudio no cambia.

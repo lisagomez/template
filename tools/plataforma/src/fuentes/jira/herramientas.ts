@@ -17,7 +17,7 @@ import { iniciaConsentimiento, PERMISOS_JIRA, type Quien } from './conexion.js'
 import { desconecta } from './desconecta.js'
 import type { MetricasJira } from './metricas.js'
 import { MINIMO_PERSONAS, MOTIVOS, type Motivo } from './minimo.js'
-import { eligeProyectos, proyectosDisponibles } from './proyectos.js'
+import { eligeProyectos, evaluaEleccion, proyectosDisponibles, RECHAZOS_PROYECTOS } from './proyectos.js'
 import { esNombreJira, revisaEntrada, SOLO_LECTURA } from './reglas.js'
 
 export interface Llamante { readonly tenant: string; readonly sub: string; readonly roles: readonly string[]; readonly tipo: TipoSujeto }
@@ -85,17 +85,17 @@ async function elige(d: DepsActualiza, quien: Quien, args: Record<string, unknow
   const pedidas = [...new Set(args['proyectos'] as string[])].sort()
   if (args['aplicar'] === true) {
     const r = await eligeProyectos(d, quien, pedidas)
-    return r.ok ? bien({ proyectos: r.proyectos, quitados: r.quitados, gruposBorrados: r.gruposBorrados }) : falla(r.mensaje, { detalle: r.detalle })
+    return r.ok ? bien({ proyectos: r.proyectos, quitados: r.quitados, gruposBorrados: r.gruposBorrados, estimacion: r.estimacion }) : falla(r.mensaje, { detalle: r.detalle })
   }
-  const disponibles = await proyectosDisponibles(d, quien)
-  if (!disponibles.ok) return falla(disponibles.mensaje, { detalle: disponibles.detalle })
-  const faltan = pedidas.filter((k) => !disponibles.proyectos.some((p) => p.clave === k))
-  if (faltan.length) return falla('Solo se pueden elegir proyectos de Jira Software que vea la cuenta conectada (RF-9).', { detalle: faltan })
+  const ev = await evaluaEleccion(d, quien, pedidas)
+  if (!ev.ok) return falla(ev.mensaje, { detalle: ev.detalle })
   const antes = (await estadoJira(d, quien)).proyectos
   const quitados = antes.filter((k) => !pedidas.includes(k))
   const m = await d.almacen.lee(quien.tenant)
   const grupos = m ? cuentaGrupos(m) - cuentaGrupos(sinProyectos(m, quitados)) : 0
-  return bien({ enSeco: true, proyectos: pedidas, quitados, gruposQueSeBorrarian: grupos, nota: 'Con aplicar: true se fija la elección y se borra en el acto lo de los quitados.' })
+  const base = { enSeco: true, proyectos: pedidas, quitados, gruposQueSeBorrarian: grupos, estimacion: ev.estimacion }
+  if (!ev.estimacion.cabe) return falla(RECHAZOS_PROYECTOS['no-cabe'], base)
+  return bien({ ...base, nota: 'Con aplicar: true se fija la elección y se borra en el acto lo de los quitados.' })
 }
 
 async function desconectar(d: DepsActualiza, quien: Quien, args: Record<string, unknown>): Promise<Salida> {

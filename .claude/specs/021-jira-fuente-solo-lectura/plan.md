@@ -41,7 +41,9 @@
   ticket con sincronización incremental. Ahorraría llamadas, pero dejaría en la base del tenant filas por ticket
   sobre las que un `datos:sql` o una dimensión de MetricFlow podrían armar un grupo de una persona.
 - **D-2 · Ventana de historia: sprints cerrados en los últimos 12 meses y los tickets abiertos.** Más historia es
-  más llamadas por actualización (RNF-3). Cambiar la ventana es una constante.
+  más llamadas por actualización (RNF-3). Cambiar la ventana es una constante. *Cambiado por el laboratorio el
+  2026-12-02, tras TAR-20:* **6 meses**. Con 12, un área mediana gastaba 64.757 puntos por actualización y no cabía.
+  La búsqueda por sprint queda solo para los sprints a caballo de la ventana.
 - **D-3 · El mínimo de 3 se aplica en el conector, por nivel y también contra la resta.** Cada nivel (proyecto,
   tablero, sprint, etiqueta) se calcula y se filtra por separado, con su propio recuento de personas. Además se
   cumple siempre esta regla: **si a cualquier total visible se le restan sus partes visibles del mismo periodo, lo
@@ -100,6 +102,12 @@
   vez por semana. Eso **choca con RF-35** (un ticket borrado dejaría de pesar en hasta 7 días, no en la siguiente
   actualización), así que exigiría enmendar la spec. Antes del primer cliente real: pedir a Atlassian la cuota por
   cliente.
+  *Decidido por el laboratorio el 2026-12-02, tras TAR-20:* la ventana baja a 6 meses (D-2), sin congelar nada, así que
+  RF-35 no cambia. El presupuesto por tenant y día queda en 36.000 puntos para que quepa el área mediana. Al elegir
+  proyectos se estima su coste con el conteo aproximado de Jira (`search/approximate-count`, con `read:jira-work`), y
+  lo que no cabe no se deja elegir. Con eso caben unos 672 equipos pequeños o 48 áreas medianas al día. Una empresa
+  grande (30.000 tickets al año) no cabe ni en una hora de la cuota de partida: espera a la cuota por cliente de
+  Atlassian.
 - **D-14 · Un 403 `invalid_grant` al refrescar cuenta como revocación** (RF-38): desconecta, borra y avisa al admin
   de que vuelva a conectar. Si la causa real fue un cambio de contraseña, no se pierde nada: con D-1 todo se recalcula
   desde Jira al reconectar. La causa que sí es nuestra, no guardar el token rotado, se evita guardándolo en la misma

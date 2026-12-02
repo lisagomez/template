@@ -182,10 +182,35 @@ async function historias(l: Lector, ids: readonly string[], campos: readonly str
 
 const trozos = <T>(xs: readonly T[], n: number): T[][] => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, (i + 1) * n))
 
+/** El primer día de la ventana menos uno, en `AAAA-MM-DD`: la fecha de corte de la búsqueda de terminados. */
+function margenDe(ahora: number, zona: string): { mes: (ms: number) => string; desde: string; margen: string } {
+  const mes = mesEn(zona)
+  const desde = restaMeses(mes(ahora), VENTANA_MESES - 1)
+  return { mes, desde, margen: new Date(Date.parse(`${desde}-01T00:00:00.000Z`) - 864e5).toISOString().slice(0, 10) }
+}
+const busquedas = (claves: readonly string[], margen: string) => {
+  const en = `project in (${claves.join(', ')})`
+  return [`${en} AND statusCategory != Done`, `${en} AND statusCategory = Done AND updated >= "${margen}"`]
+}
+
+/**
+ * Cuántos tickets traería una actualización de estos proyectos, con el conteo aproximado de Jira
+ * (`search/approximate-count`, que no devuelve tickets): para decir ANTES de elegirlos si caben en la cuota (D-13).
+ */
+export async function cuentaTickets(l: Lector, claves: readonly string[], zona: string): Promise<number> {
+  const validas = claves.filter((k) => CLAVE_PROYECTO.test(k))
+  if (!validas.length) return 0
+  let n = 0
+  for (const jql of busquedas(validas, margenDe(l.reloj(), zona).margen)) n += forma(z.object({ count: z.number() }), await llama(l, 'POST', '/rest/api/3/search/approximate-count', { jql })).count
+  return n
+}
+
 /**
  * Todo lo que el cálculo necesita de los proyectos elegidos, y nada de los demás (RF-6, RF-7). Los tickets son la unión
- * de tres búsquedas (la JQL de Jira no hace falta que tenga OR): los abiertos, los terminados con cambios en la ventana
- * (con un día de margen) y los de los sprints cerrados en la ventana (D-2).
+ * de las búsquedas (la JQL no necesita OR): los abiertos y los terminados con cambios en la ventana (con un día de
+ * margen). Una tercera, por sprint, solo para los sprints de la ventana que empezaron antes de ella: un ticket que se
+ * terminó antes de la ventana en un sprint que cerró dentro no lo traen las otras dos. Sin esa cota, la búsqueda por
+ * sprint repetía casi todo y costaba un 20 % de la cuota (TAR-20).
  */
 export async function leeJira(l: Lector, elegidos: readonly string[], zona: string): Promise<LecturaJira> {
   const ahora = l.reloj()
@@ -205,14 +230,11 @@ export async function leeJira(l: Lector, elegidos: readonly string[], zona: stri
   }
   const campoSprint = forma(Campos, await llama(l, 'GET', '/rest/api/3/field')).find((c) => c.schema?.custom === 'com.pyxis.greenhopper.jira:gh-sprint')?.id ?? ''
   const categorias = Object.fromEntries(forma(Estados, await llama(l, 'GET', '/rest/api/3/status')).map((e) => [e.id, e.statusCategory.key]))
-  const mes = mesEn(zona)
-  const desde = restaMeses(mes(ahora), VENTANA_MESES - 1)
-  const margen = new Date(Date.parse(`${desde}-01T00:00:00.000Z`) - 864e5).toISOString().slice(0, 10)
-  const enVentana = sprints.filter((s) => s.completeDate && mes(Date.parse(s.completeDate)) >= desde).map((s) => s.id)
+  const { mes, desde, margen } = margenDe(ahora, zona)
+  const aCaballo = sprints.filter((s) => s.completeDate && mes(Date.parse(s.completeDate)) >= desde && (s.startDate ?? '').slice(0, 10) <= margen).map((s) => s.id)
   const puntos = [...new Set(Object.values(campoPuntos).filter((c): c is string => c !== null))]
   const campos = ['project', 'status', 'labels', 'created', 'assignee', ...(campoSprint ? [campoSprint] : []), ...puntos]
-  const en = `project in (${claves.join(', ')})`
-  const jqls = [`${en} AND statusCategory != Done`, `${en} AND statusCategory = Done AND updated >= "${margen}"`, ...trozos(enVentana, 50).map((ids) => `${en} AND sprint in (${ids.join(', ')})`)]
+  const jqls = [...busquedas(claves, margen), ...trozos(aCaballo, 50).map((ids) => `project in (${claves.join(', ')}) AND sprint in (${ids.join(', ')})`)]
   const tickets = new Map<string, TicketCrudo>()
   for (const jql of jqls) for (const t of await busca(l, jql, campos)) tickets.set(t.id, t)
   const cambios = ['status', ...(campoSprint ? [campoSprint] : []), ...puntos].slice(0, 10)

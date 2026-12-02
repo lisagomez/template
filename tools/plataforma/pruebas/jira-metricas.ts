@@ -222,6 +222,12 @@ test('RF-14 · un nombre de sprint y una etiqueta con instrucciones viajan como 
   assert.ok(!/persona"?:/.test(JSON.stringify(m)), 'ninguna clave por persona en la salida')
 })
 
+test('D-2: la ventana es el mes del cálculo y los 5 anteriores (6 meses, desde TAR-20): un sprint de hace 7 meses ya no entra', () => {
+  const sprints = (m: MetricasJira) => m.sprints.map((s) => s.sprint)
+  assert.deepEqual(sprints(calculaMetricas(lectura({ ahora: '2027-03-15T12:00:00.000Z' }))), [101, 102, 103, 201], 'de octubre a marzo: el sprint 100 cerró en septiembre')
+  assert.deepEqual(sprints(calculaMetricas(lectura({ ahora: '2027-02-15T12:00:00.000Z' }))), [100, 101, 102, 103, 201], 'de septiembre a febrero: entra')
+})
+
 test('el mes se cuenta en la zona del tenant: el 1 de diciembre a las 03:00 UTC todavía es noviembre en Ciudad de México', () => {
   const borde = '2026-12-01T03:00:00.000Z'
   assert.equal(mesEn('America/Mexico_City')(Date.parse(borde)), '2026-11')

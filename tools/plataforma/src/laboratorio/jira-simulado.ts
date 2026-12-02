@@ -3,7 +3,8 @@
  * de la referencia de Atlassian comprobada el 2026-11-30 (plan 021, «Lo que se lee de Jira»):
  *   - OAuth 2.0 (3LO): `/authorize` (consiente solo, es laboratorio), `/oauth/token` (código y refresco con rotación,
  *     10 minutos de gracia y 90 días de inactividad) y `/oauth/token/accessible-resources`;
- *   - bajo `/ex/jira/{cloudId}`: `search/jql` con `nextPageToken`, `changelog/bulkfetch` (con autor en cada entrada),
+ *   - bajo `/ex/jira/{cloudId}`: `search/jql` con `nextPageToken`, `search/approximate-count` (un conteo, exacto aquí),
+ *     `changelog/bulkfetch` (con autor en cada entrada),
  *     `project/search`, `field`, `status` (los estados con su categoría), y de la API Agile tableros, sprints y
  *     configuración de tablero.
  * Cada ruta exige los permisos que exige la real; sin ellos, 401 «scope does not match».
@@ -33,6 +34,7 @@ export const REQUIERE = {
   campos: ['read:jira-work'],
   estados: ['read:jira-work'],
   busqueda: ['read:jira-work'],
+  conteo: ['read:jira-work'],
   changelog: ['read:jira-work'],
   tableros: ['read:board-scope:jira-software', 'read:project:jira'],
   sprints: ['read:board-scope:jira-software', 'read:sprint:jira-software'],
@@ -209,6 +211,19 @@ async function busqueda(e: Estado, { url, req }: Ctx): Promise<Respuesta> {
   return { estado: 200, cuerpo: { issues: trozo.map((t) => proyecta(t, campos)), nextPageToken: siguiente, isLast: siguiente === undefined }, objetos: trozo.length, jql }
 }
 
+async function conteo(e: Estado, { req }: Ctx): Promise<Respuesta> {
+  const jql = String((await cuerpoJson(req))['jql'] ?? '')
+  let filtro
+  try {
+    filtro = parseaJql(jql)
+  } catch (err) {
+    if (err instanceof JqlNoSoportada) return error(400, err.message, { jql })
+    throw err
+  }
+  if (!acotada(filtro)) return error(400, 'Unbounded JQL queries are not allowed here. Please add a search restriction to your query.', { jql })
+  return { estado: 200, cuerpo: { count: e.juego.tickets.filter((t) => cumple(filtro, t.meta)).length }, objetos: 1, jql }
+}
+
 const filtraItems = (h: HistoriaApi, campos: readonly string[]): HistoriaApi => (campos.length ? { ...h, items: h.items.filter((i) => campos.includes(i.fieldId)) } : h)
 
 async function changelog(e: Estado, { req }: Ctx): Promise<Respuesta> {
@@ -244,6 +259,7 @@ const MANEJADORES: Readonly<Record<Recurso, (e: Estado, c: Ctx) => Respuesta | P
   campos: (e) => ({ estado: 200, cuerpo: e.juego.campos, objetos: e.juego.campos.length }),
   estados: (e) => ({ estado: 200, cuerpo: e.juego.estados, objetos: e.juego.estados.length }),
   busqueda,
+  conteo,
   changelog,
   tableros: (e, { url }) => {
     const pk = url.searchParams.get('projectKeyOrId')
@@ -262,6 +278,7 @@ function enruta(metodo: string, ruta: string): { recurso: Recurso; tablero?: num
   if (metodo === 'GET' && ruta === '/rest/api/3/field') return { recurso: 'campos' }
   if (metodo === 'GET' && ruta === '/rest/api/3/status') return { recurso: 'estados' }
   if ((metodo === 'GET' || metodo === 'POST') && ruta === '/rest/api/3/search/jql') return { recurso: 'busqueda' }
+  if (metodo === 'POST' && ruta === '/rest/api/3/search/approximate-count') return { recurso: 'conteo' }
   if (metodo === 'POST' && ruta === '/rest/api/3/changelog/bulkfetch') return { recurso: 'changelog' }
   if (metodo === 'GET' && ruta === '/rest/agile/1.0/board') return { recurso: 'tableros' }
   const m = /^\/rest\/agile\/1\.0\/board\/(\d+)\/(sprint|configuration)$/.exec(ruta)

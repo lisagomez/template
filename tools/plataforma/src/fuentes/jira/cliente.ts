@@ -5,7 +5,8 @@
  *   en cada petición. Tampoco se siguen redirecciones: una respuesta 3xx podría sacar la petición fuera. Abrir esto a
  *   Atlassian es un cambio de este código, que espera a la AISIA de la fuente, al C3 de salir de loopback y a un IdP
  *   real (RNF-2).
- * - **Solo lectura.** GET, y POST solo a las tres rutas que leen: el canje del token, la búsqueda y el changelog.
+ * - **Solo lectura.** GET, y POST solo a las cuatro rutas que leen: el canje del token, la búsqueda, su conteo y el
+ *   changelog.
  *   Cualquier otra petición se rechaza sin salir.
  *
  * Lo que devuelve Atlassian al canjear lleva tokens: aquí no se registra ni se mete en un error. Los errores dicen el
@@ -76,8 +77,8 @@ export function configJira(c: ConfigJira): ConfigJira {
   return Object.freeze({ auth: sinBarraFinal(c.auth), api: sinBarraFinal(c.api), cliente: Object.freeze({ ...c.cliente }) })
 }
 
-/** Las únicas rutas a las que se hace POST: las tres leen. */
-const POST_QUE_LEE = [/\/oauth\/token$/, /\/rest\/api\/3\/search\/jql$/, /\/rest\/api\/3\/changelog\/bulkfetch$/] as const
+/** Las únicas rutas a las que se hace POST: las cuatro leen. */
+const POST_QUE_LEE = [/\/oauth\/token$/, /\/rest\/api\/3\/search\/jql$/, /\/rest\/api\/3\/search\/approximate-count$/, /\/rest\/api\/3\/changelog\/bulkfetch$/] as const
 
 /** Toda petición a Jira pasa por aquí. Lo que no es loopback o no es lectura se rechaza antes de llamar a `f`. */
 export async function pide(f: Fetch, metodo: string, url: string | URL, o: { readonly token?: string; readonly json?: unknown } = {}): Promise<Response> {

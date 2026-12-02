@@ -21,7 +21,8 @@ import { completaConsentimiento, horaDe, iniciaConsentimiento, leeRefresco, type
 import { desconecta } from '../dist/fuentes/jira/desconecta.js'
 import { calculaMetricas, type MetricasJira } from '../dist/fuentes/jira/metricas.js'
 import { eligeProyectos, proyectosDisponibles } from '../dist/fuentes/jira/proyectos.js'
-import { CAMPO_SPRINT, categoriasDelJuego, juegoJira, MARCA_TEXTO_LIBRE, type TicketJuego } from '../dist/laboratorio/jira-juego.js'
+import { CAMPO_SPRINT, categoriasDelJuego, juegoJira, MARCA_TEXTO_LIBRE, type JuegoJira, type TicketJuego } from '../dist/laboratorio/jira-juego.js'
+import { juegoEscalado, TAMANOS } from '../dist/laboratorio/jira-juego-escalado.js'
 import { arrancaJiraSimulado, type JiraSimulado } from '../dist/laboratorio/jira-simulado.js'
 import { controlSembrado } from './_control.ts'
 
@@ -444,3 +445,49 @@ for (const [donde, cuando] of [['durante la lectura', (u: URL) => u.pathname.end
     assert.ok(soloVacio('t-golfo'), 'ningún agregado escrito después del borrado')
   })
 }
+
+// --- TAR-20 · lo que cabe en la cuota --------------------------------------------------------------------------------
+
+test('TAR-20 · D-13: al elegir proyectos se estima lo que costaría su actualización; lo que no cabe en el presupuesto no se elige, y se dice con números', async () => {
+  await conecta(GOLFO)
+  // 6 meses de ventana: del 1 de junio al 30 de noviembre; el margen es el 31 de mayo. Escrito aquí, no importado.
+  const contados = juego.tickets.filter((t) => ['ALFA', 'GAMMA'].includes(t.meta.proyecto) && (t.meta.categoria !== 'done' || t.meta.actualizado.slice(0, 10) >= '2026-05-31')).length
+  const poco = await eligeProyectos(deps({ presupuesto: 100 }), GOLFO, ['ALFA', 'GAMMA'])
+  assert.ok(!poco.ok)
+  assert.equal(poco.motivo, 'no-cabe')
+  assert.deepEqual(poco.detalle, [`unos ${contados} tickets`, `unos ${(contados * 12).toLocaleString('es-MX')} puntos por actualización`, 'presupuesto de 100 al día'])
+  assert.deepEqual((await estadoJira(deps(), GOLFO)).proyectos, [], 'no se eligió nada')
+  const bien = await eligeProyectos(deps(), GOLFO, ['ALFA', 'GAMMA'])
+  assert.ok(bien.ok)
+  assert.deepEqual(bien.estimacion, { tickets: contados, puntos: contados * 12, presupuesto: 36_000, cabe: true })
+})
+
+test('TAR-20: la búsqueda por sprint solo va por los sprints a caballo de la ventana, y la diaria sigue dando lo mismo que el núcleo sobre un año entero', async () => {
+  const escalado: JuegoJira = juegoEscalado(TAMANOS[0]!, INICIO)
+  const otro = await arrancaJiraSimulado({ juego: escalado, reloj: () => ahora, vuelta: 'http://127.0.0.1:9/jira/vuelta' })
+  try {
+    const d = deps({ config: { auth: otro.url, api: otro.url, cliente: otro.cliente } })
+    const i = await iniciaConsentimiento(d, GOLFO)
+    assert.ok(i.ok)
+    const v = new URL((await fetch(i.url, { redirect: 'manual' })).headers.get('location') ?? '').searchParams
+    assert.ok((await completaConsentimiento(d, GOLFO, { code: v.get('code') ?? '', state: v.get('state') ?? '' })).ok)
+    const claves = escalado.proyectos.map((p) => p.key)
+    assert.ok((await eligeProyectos(d, GOLFO, claves)).ok)
+    const desde = otro.registro.peticiones.length
+    assert.equal((await actualizaJira(d, 't-golfo', aMano(GOLFO))).estado, 'actualizada')
+    const conSprint = otro.registro.peticiones.slice(desde).flatMap((p) => (p.jql?.includes('sprint in') ? [p.jql] : []))
+    const aCaballo = escalado.sprints.filter((s) => s.state === 'closed' && (s.startDate ?? '') <= '2026-05-31T23:59' && (s.completeDate ?? '') >= '2026-06-01').map((s) => s.id)
+    assert.ok(aCaballo.length >= 1, 'el juego de un año tiene un sprint a caballo de la ventana')
+    assert.deepEqual([...new Set(conSprint)], [`project in (${claves.join(', ')}) AND sprint in (${aCaballo.join(', ')})`])
+    const directa = calculaMetricas({
+      ahora: new Date(ahora).toISOString(), zona: 'America/Mexico_City', proyectos: escalado.proyectos, tableros: escalado.tableros, sprints: escalado.sprints,
+      campoPuntos: Object.fromEntries(escalado.tableros.map((t) => [t.id, (escalado.configuraciones[t.id]?.['estimation'] as { field?: { fieldId: string } }).field?.fieldId ?? null])),
+      campoSprint: CAMPO_SPRINT, categorias: Object.fromEntries(escalado.estados.map((e) => [e.id, e.statusCategory.key])),
+      tickets: escalado.tickets.map((t) => t.api), historias: Object.fromEntries(escalado.tickets.map((t) => [t.api.id, t.historias])),
+    })
+    assert.deepEqual(await guardadas(), directa, 'ningún ticket de un sprint a caballo se queda fuera')
+    assert.ok(directa.sprints.some((s) => s.visible), 'hay sprints visibles que comparar')
+  } finally {
+    await otro.cierra()
+  }
+})

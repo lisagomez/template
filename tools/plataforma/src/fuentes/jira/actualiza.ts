@@ -25,8 +25,13 @@ import { calculaMetricas } from './metricas.js'
 export const DESACTUALIZADO_H = 48
 export const INTERVALO_MANUAL_MS = 10 * 60_000
 export const CERROJO_MUERTO_MS = 60 * 60_000
-/** Provisional: TAR-20 mide cuánto cuesta un tenant de cada tamaño y cuántos caben en la cuota de partida de Atlassian. */
-export const PRESUPUESTO_PUNTOS_DIA = 20_000
+/**
+ * Los puntos de la cuota de Atlassian que un tenant puede gastar en un día (D-13). El laboratorio decidió el
+ * 2026-12-02, con lo que midió TAR-20, que un área mediana (4.500 tickets al año) tiene que caber: con la ventana de 6
+ * meses gasta 31.744 por actualización, y 36.000 le deja margen. Caben dos por hora de la cuota de partida. Un tenant
+ * más grande no se deja elegir lo que no cabe (`proyectos.ts`).
+ */
+export const PRESUPUESTO_PUNTOS_DIA = 36_000
 
 export interface DepsActualiza extends DepsConexion {
   readonly almacen: AlmacenJira
