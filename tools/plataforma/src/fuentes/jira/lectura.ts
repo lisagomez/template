@@ -28,6 +28,8 @@ export interface SprintCrudo { readonly id: number; readonly name: string; reado
 export interface LecturaJira {
   /** El instante del cálculo, ISO 8601: fija la ventana (D-2) y la antigüedad del backlog. */
   readonly ahora: string
+  /** La zona IANA del tenant: en ella se cuentan los meses naturales (D-5) y la ventana. */
+  readonly zona: string
   /** Los proyectos que eligió el admin (RF-6). Lo de cualquier otro proyecto se ignora y se cuenta. */
   readonly proyectos: readonly ProyectoCrudo[]
   readonly tableros: readonly TableroCrudo[]

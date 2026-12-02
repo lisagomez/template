@@ -165,15 +165,80 @@
 
 ## Fase 5 — Actualización y desconexión
 
-- [ ] **TAR-12 · Actualización diaria y a mano**: sin solaparse, con el intervalo mínimo (D-11), a la hora propia
+- [x] **TAR-12 · Actualización diaria y a mano**: sin solaparse, con el intervalo mínimo (D-11), a la hora propia
       del tenant y dentro de su presupuesto de puntos (D-13), esperando lo que diga `Retry-After`, conservando los
       datos ante un fallo temporal y marcando como desactualizado lo de más de 48 h. El token rotado se guarda antes
       de usarse (D-14). Sabotaje: perder el token rotado y que no desconecte en silencio.
-- [ ] **TAR-13 · Proyectos**: ninguno entra sin elegirlo, un proyecto nuevo no entra solo, quitar uno borra lo suyo,
+      Hecho el 2026-12-02 en `src/fuentes/jira/actualiza.ts` y `lector.ts`, con la migración 006. Pruebas en
+      `pruebas/jira-actualizacion.ts`, contra el simulado y su reloj:
+      - lo que guarda una actualización es idéntico a lo que da el núcleo sobre el juego entero; los puntos que cuenta
+        el conector son los que cobra el simulado, y en los agregados no hay ninguna identidad ni ningún token;
+      - no se solapan; a mano hay que esperar 10 minutos desde el último intento, la diaria no; un cerrojo de más de
+        una hora se da por muerto;
+      - la diaria corre a la hora UTC fija de cada tenant (del sha256 de su id) y una vez al día; ninguna superficie
+        puede preguntar a qué tenants les toca;
+      - un 429 se espera lo que diga `Retry-After`. El de cuota global frena también a otro tenant. Más de 5 minutos
+        no se esperan dentro de una actualización;
+      - ante un fallo temporal, los agregados quedan intactos y la fecha es la del último acierto. El motivo queda para
+        el admin, sin token, sin la dirección y sin el sitio;
+      - con el presupuesto del día agotado, para y conserva, y al día siguiente cuenta desde cero;
+      - más de 48 h sin acierto: desactualizada;
+      - el token rotado se guarda antes de usarse: dos actualizaciones a más de 10 minutos siguen conectadas;
+      - la revocación desconecta, borra todo y deja constancia, que solo ve el admin de datos.
+
+      Lo que se decidió al construir:
+      - los agregados van en la carpeta de datos del tenant (`<tenant>/fuente/jira/metricas.json`), no en el plano de
+        control: un tenant que vive en su red no los saca de ella;
+      - el mes se cuenta en la zona del tenant, que va en la fuente. Por defecto, `America/Mexico_City`. Lo que la
+        fase 3 dejó en UTC ya no lo está;
+      - si la configuración de un tablero no se puede leer, el campo de estimación queda sin dato (RF-24). No se busca
+        adivinándolo en `/rest/api/3/field`, como decía el plan: un campo mal elegido daría velocidades falsas;
+      - el presupuesto, 20 000 puntos por tenant y día, es provisional. TAR-20 lo mide;
+      - tras un fallo, la diaria lo reintenta cada hora, no al día siguiente;
+      - un token refrescado con permisos de más no se usa.
+- [x] **TAR-13 · Proyectos**: ninguno entra sin elegirlo, un proyecto nuevo no entra solo, quitar uno borra lo suyo,
       y solo se ofrecen los de Jira Software.
-- [ ] **TAR-14 · Desconexión**: borrado en el acto y constancia con conteos; la revocación desconecta; el borrado gana
+      Hecho el 2026-12-02 en `src/fuentes/jira/proyectos.ts`. Recién conectado, una actualización no busca nada. Solo se
+      ofrecen ALFA, BETA, GAMMA y RRHH: la mesa de servicio no aparece y no se acepta. Las búsquedas nombran solo los
+      proyectos elegidos (RRHH, visible, no se lee nunca). Quitar un proyecto borra sus grupos en el acto, también si
+      una actualización está leyendo en ese momento, y volver a añadirlo lo trae otra vez. Por superficie solo se toca
+      la columna de proyectos, y con `datos:ingestar`. RF-35 también: un ticket borrado en Jira deja de pesar en la
+      siguiente actualización.
+- [x] **TAR-14 · Desconexión**: borrado en el acto y constancia con conteos; la revocación desconecta; el borrado gana
       a una actualización en curso. Sabotaje: después de desconectar, buscar el token, los agregados y la carpeta de
       datos del tenant, y que no quede nada.
+      Hecho el 2026-12-02 en `src/fuentes/jira/desconecta.ts`. La constancia (credenciales, proyectos, archivos y
+      grupos) se entrega en el acto, queda en `t25.jira_constancias`, que es append-only, y en la bitácora, solo con
+      conteos. Tras desconectar, ninguna tabla de `t25` ni de `t25_priv` contiene los tokens, el sobre, el sitio ni las
+      claves de los proyectos, y la carpeta de Jira del tenant ya no existe. El borrado gana a una actualización
+      parada en dos puntos: leyendo, y antes de guardar el token rotado. En los dos, la actualización no escribe nada
+      y el token nuevo no resucita la credencial.
+
+      Sabotajes de la fase, quince sobre el `dist` y la migración, cada uno en rojo:
+      - el token rotado sin guardar (10 pruebas en rojo, entre ellas las dos del borrado que gana);
+      - los agregados escritos antes de mirar si la fuente sigue conectada;
+      - sin cerrojo, y sin el intervalo de la actualización a mano;
+      - el 429 sin esperar, y sin presupuesto de puntos;
+      - un fallo temporal que borra los datos, y la revocación tratada como fallo temporal;
+      - desconectar dejando los agregados, o la credencial;
+      - quitar un proyecto sin borrar lo suyo, leer todos los proyectos visibles y ofrecer la mesa de servicio;
+      - nada sale desactualizado;
+      - `jira_tocan` abierta a cualquiera.
+
+      Dos salieron primero en verde, y en los dos el fallo era de la prueba:
+      - el 429 solo se probaba con la razón de cuota global, donde el freno compartido espera igual. Ahora se prueba
+        también un 429 de ráfaga, que se espera sin frenar a los demás;
+      - la prueba de las 48 h importaba la constante del propio código y se movía con él. Ahora lleva las 48 h de
+        RF-33 escritas a mano.
+
+      La primera tanda se colgó con el token sin guardar: la actualización terminaba como revocada sin llegar a la
+      pausa de la prueba. Ahora la prueba falla en vez de esperar, y los sabotajes corren con tope de tiempo.
+
+      Queda para la fase 6 el reloj que llama a la diaria cada hora en el servidor del laboratorio, con las
+      herramientas `jira_*`. Aquí la prueba la llama directamente.
+
+      Suite de la plataforma: 123 de 123 (las 106 de antes, 16 de la actualización y una de la zona). eslint limpio
+      en lo nuevo, `audita:fugas` y `audita:secretos` limpios, y la 006 se aplica dos veces sin error.
 
 ## Fase 6 — Contrato
 

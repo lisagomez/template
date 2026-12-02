@@ -118,6 +118,15 @@ export async function canjeaCodigo(f: Fetch, c: ConfigJira, codigo: string): Pro
   return p.data
 }
 
+/** Refresca el par con el refresh token guardado. Atlassian lo rota: el viejo deja de valer a los 10 minutos. */
+export async function refrescaToken(f: Fetch, c: ConfigJira, refresco: string): Promise<ParTokens> {
+  const r = await pide(f, 'POST', `${c.auth}/oauth/token`, { json: { grant_type: 'refresh_token', client_id: c.cliente.id, client_secret: c.cliente.secreto, refresh_token: refresco } })
+  if (r.status !== 200) throw new ErrorDeAtlassian('refrescar el acceso', r.status, await codigoDeError(r))
+  const p = ParTokens.safeParse(await r.json())
+  if (!p.success) throw new ErrorDeAtlassian('refrescar el acceso (respuesta sin la forma esperada)', r.status, null)
+  return p.data
+}
+
 const Sitios = z.array(z.object({ id: z.string().min(1), scopes: z.array(z.string()).default([]) }))
 export type Sitio = z.infer<typeof Sitios>[number]
 

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { CAMPO_SPRINT, categoriasDelJuego, juegoJira, MARCA_TEXTO_LIBRE, type TicketJuego } from '../dist/laboratorio/jira-juego.js'
 import { leeTickets, type LecturaJira } from '../dist/fuentes/jira/lectura.js'
-import { calculaMetricas, type MetricasJira, type Suma } from '../dist/fuentes/jira/metricas.js'
+import { calculaMetricas, mesEn, restaMeses, type MetricasJira, type Suma } from '../dist/fuentes/jira/metricas.js'
 import { MINIMO_PERSONAS } from '../dist/fuentes/jira/minimo.js'
 
 const AHORA = '2026-11-30T12:00:00.000Z'
@@ -18,6 +18,7 @@ const j = juegoJira()
 function lectura(cambios: Partial<LecturaJira> = {}): LecturaJira {
   return {
     ahora: AHORA,
+    zona: 'UTC',
     proyectos: j.proyectos.filter((p) => ['ALFA', 'BETA', 'GAMMA'].includes(p.key)),
     tableros: j.tableros, sprints: j.sprints,
     campoPuntos: Object.fromEntries(j.tableros.map((t) => [t.id, (j.configuraciones[t.id]?.['estimation'] as { field?: { fieldId: string } }).field?.fieldId ?? null])),
@@ -219,4 +220,15 @@ test('RF-14 · un nombre de sprint y una etiqueta con instrucciones viajan como 
   assert.ok(sprint?.visible)
   assert.ok(m.ciclo.some((g) => g.etiqueta === INYECCION && !g.visible))
   assert.ok(!/persona"?:/.test(JSON.stringify(m)), 'ninguna clave por persona en la salida')
+})
+
+test('el mes se cuenta en la zona del tenant: el 1 de diciembre a las 03:00 UTC todavía es noviembre en Ciudad de México', () => {
+  const borde = '2026-12-01T03:00:00.000Z'
+  assert.equal(mesEn('America/Mexico_City')(Date.parse(borde)), '2026-11')
+  assert.equal(mesEn('UTC')(Date.parse(borde)), '2026-12')
+  assert.deepEqual([restaMeses('2026-01', 1), restaMeses('2026-11', 11), restaMeses('2026-12', 0)], ['2025-12', '2025-12', '2026-12'])
+  const meses = (m: MetricasJira) => [...new Set(m.backlog.map((g) => g.mes))]
+  assert.deepEqual(meses(calculaMetricas(lectura({ ahora: borde }))), ['2026-12'])
+  assert.deepEqual(meses(calculaMetricas(lectura({ ahora: borde, zona: 'America/Mexico_City' }))), ['2026-11'])
+  assert.throws(() => calculaMetricas(lectura({ zona: 'Marte/Olympus' })), RangeError, 'una zona que no existe no cae a UTC')
 })

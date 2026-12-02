@@ -122,7 +122,10 @@ real lo mide.
   `state`, `startDate`, `endDate` y `completeDate`) y `GET /board/{id}/configuration` → `estimation.field.fieldId`.
   Esa configuración exige `read:board-scope.admin:jira-software` y, según la doc, quizá ser admin del proyecto. Si
   falla, el campo se busca en `/rest/api/3/field`; si tampoco aparece, «sin estimación» (RF-24). **No existe un
-  endpoint público de velocidad ni de informe de sprint**: todo se calcula aquí.
+  endpoint público de velocidad ni de informe de sprint**: todo se calcula aquí. *Cambiado al construir el
+  2026-12-02 (fase 5):* si la configuración no se puede leer, «sin estimación», sin buscar en `/rest/api/3/field`.
+  Elegir el campo por su nombre o su tipo podría dar con otro y sacar velocidades falsas; sin dato es lo que pide
+  RNF-4.
 - **Proyectos**: `GET /rest/api/3/project/search?typeKey=software`. La doc no deja claro si ese parámetro filtra u
   ordena, así que también se filtra aquí por `projectTypeKey` (RF-9).
 - **Categoría de estado**: `fields.status.statusCategory.key`. Las claves `new`, `indeterminate` y `done` solo

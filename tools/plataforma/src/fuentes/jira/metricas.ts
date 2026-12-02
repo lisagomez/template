@@ -4,7 +4,7 @@
  * en la lectura). Lo que devuelve `calculaMetricas` es lo único que se guarda (D-1), y no lleva ninguna identidad (RF-12):
  * de las personas, solo cuántas hay en cada grupo visible (RF-13).
  *
- * Definiciones, todas en UTC:
+ * Definiciones. Los meses se cuentan en la zona del tenant (`zona` de la lectura); las duraciones, en días de 24 h:
  * - Sprint (D-5), solo los cerrados en la ventana: lo **comprometido** son los tickets que estaban en él al empezar, con
  *   su estimación de ese momento; lo **terminado**, los que estaban al cerrar en la categoría «hecho», con su estimación
  *   al cerrar (la **velocidad** es `terminado.puntos`, RF-15); el **arrastre**, los que estaban al cerrar sin terminar,
@@ -18,7 +18,7 @@
 import { leeTickets, valorEn, type LecturaJira, type SprintCrudo, type TableroCrudo, type TicketLeido } from './lectura.js'
 import { alcanza, etiquetasVisibles, MINIMO_PERSONAS, personas, type Motivo } from './minimo.js'
 
-/** Ventana de historia (D-2): el mes del cálculo y los 11 anteriores, enteros. */
+/** Ventana de historia (D-2): el mes del cálculo y los 11 anteriores, enteros, en la zona del tenant. */
 export const VENTANA_MESES = 12
 /** Bordes de las cubetas del tiempo de ciclo, en días y con el borde dentro (D-6). La última cubeta es «más de 34». */
 export const CUBETAS_CICLO = [1, 2, 3, 5, 8, 13, 21, 34] as const
@@ -51,7 +51,20 @@ export interface MetricasJira {
 }
 
 const DIA = 864e5
-const mes = (ms: number): string => new Date(ms).toISOString().slice(0, 7)
+
+/** El mes natural (`AAAA-MM`) de un instante en una zona IANA. Una zona que no existe es un error, no UTC. */
+export function mesEn(zona: string): (ms: number) => string {
+  const f = new Intl.DateTimeFormat('en-US', { timeZone: zona, year: 'numeric', month: '2-digit' })
+  return (ms) => {
+    const p = Object.fromEntries(f.formatToParts(new Date(ms)).map((x) => [x.type, x.value]))
+    return `${p['year']}-${p['month']}`
+  }
+}
+/** `AAAA-MM` menos `n` meses. */
+export function restaMeses(m: string, n: number): string {
+  const total = Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1 - n
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`
+}
 const cubeta = (dias: number, bordes: readonly number[]): number => {
   const i = bordes.findIndex((b) => dias <= b)
   return i === -1 ? bordes.length : i
@@ -142,8 +155,8 @@ function porMes<M>(proyecto: string, meses: ReadonlyMap<string, TicketLeido[]>, 
   return out
 }
 
-function ciclo(proyecto: string, ts: readonly TicketLeido[], desde: number, hasta: number): Grupo<ClaveFlujo, Ciclo>[] {
-  const tramos = new Map(ts.flatMap((t) => { const c = tramoDeCiclo(t); return c && c.fin >= desde && c.fin <= hasta ? [[t, c] as const] : [] }))
+function ciclo(proyecto: string, ts: readonly TicketLeido[], mes: (ms: number) => string, desde: string, hasta: number): Grupo<ClaveFlujo, Ciclo>[] {
+  const tramos = new Map(ts.flatMap((t) => { const c = tramoDeCiclo(t); return c && mes(c.fin) >= desde && c.fin <= hasta ? [[t, c] as const] : [] }))
   const meses = new Map<string, TicketLeido[]>()
   for (const [t, c] of tramos) meses.set(mes(c.fin), [...(meses.get(mes(c.fin)) ?? []), t])
   return porMes(proyecto, meses, (g) => {
@@ -152,7 +165,7 @@ function ciclo(proyecto: string, ts: readonly TicketLeido[], desde: number, hast
   })
 }
 
-function backlog(proyecto: string, ts: readonly TicketLeido[], ahora: number, conCampo: boolean): Grupo<ClaveFlujo, Backlog>[] {
+function backlog(proyecto: string, ts: readonly TicketLeido[], mes: (ms: number) => string, ahora: number, conCampo: boolean): Grupo<ClaveFlujo, Backlog>[] {
   const abiertos = ts.filter((t) => t.creado <= ahora && valorEn(t.estado, ahora) !== null && !hecho(t, ahora))
   const meses = new Map(abiertos.length ? [[mes(ahora), abiertos]] : [])
   return porMes(proyecto, meses, (g) => {
@@ -165,12 +178,16 @@ function backlog(proyecto: string, ts: readonly TicketLeido[], ahora: number, co
 export function calculaMetricas(l: LecturaJira): MetricasJira {
   const ahora = Date.parse(l.ahora)
   if (!Number.isFinite(ahora)) throw new Error('la lectura no trae un instante válido')
-  const hoy = new Date(ahora)
-  const desde = Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth() - (VENTANA_MESES - 1), 1)
+  const mes = mesEn(l.zona)
+  const desde = restaMeses(mes(ahora), VENTANA_MESES - 1)
   const leidos = leeTickets(l)
   const delProyecto = (p: string) => leidos.tickets.filter((t) => t.proyecto === p)
   const conCampo = (p: string) => delProyecto(p).some((t) => t.puntos !== null)
-  const cerrados = l.sprints.filter((s) => s.state === 'closed' && Date.parse(s.startDate ?? '') <= Date.parse(s.completeDate ?? '') && Date.parse(s.completeDate ?? '') >= desde && Date.parse(s.completeDate ?? '') <= ahora)
+  const cerrados = l.sprints.filter((s) => {
+    const inicio = Date.parse(s.startDate ?? '')
+    const cierre = Date.parse(s.completeDate ?? '')
+    return s.state === 'closed' && inicio <= cierre && mes(cierre) >= desde && cierre <= ahora
+  })
   const elegidos = [...l.proyectos].sort((a, b) => (a.key < b.key ? -1 : 1))
   const tableros = l.tableros.filter((b) => elegidos.some((p) => p.key === b.location.projectKey)).sort((a, b) => a.id - b.id)
     .map((b) => tablero(b, cerrados.filter((s) => s.originBoardId === b.id).sort((x, y) => Date.parse(x.completeDate ?? '') - Date.parse(y.completeDate ?? '') || x.id - y.id), leidos.tickets, conCampo(b.location.projectKey)))
@@ -180,8 +197,8 @@ export function calculaMetricas(l: LecturaJira): MetricasJira {
     proyectos: elegidos.map((p) => grupo({ proyecto: p.key, nombre: p.name }, delProyecto(p.key), alcanza(delProyecto(p.key)) ? null : 'menos-de-3-personas', () => ({}))),
     tableros: tableros.map((x) => x.tablero),
     sprints: tableros.flatMap((x) => x.sprints),
-    ciclo: elegidos.flatMap((p) => ciclo(p.key, delProyecto(p.key), desde, ahora)),
-    backlog: elegidos.flatMap((p) => backlog(p.key, delProyecto(p.key), ahora, conCampo(p.key))),
+    ciclo: elegidos.flatMap((p) => ciclo(p.key, delProyecto(p.key), mes, desde, ahora)),
+    backlog: elegidos.flatMap((p) => backlog(p.key, delProyecto(p.key), mes, ahora, conCampo(p.key))),
     avisos: { ticketsIgnorados: leidos.ignorados, estadosSinCategoria: leidos.estadosSinCategoria },
   }
 }

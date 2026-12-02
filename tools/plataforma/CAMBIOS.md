@@ -1,5 +1,45 @@
 # Cambios de la plataforma
 
+## Sin versión nueva — 2026-12-02 (spec 021, fase 5: actualización, proyectos y desconexión)
+- **`migraciones/006_jira_actualizacion.sql`** (expand):
+  - la fuente gana estado de control, nunca un valor de Jira: zona, hora fija de la diaria, cerrojo, último intento,
+    último acierto, último fallo y los puntos de Atlassian gastados en el día;
+  - `t25.jira_constancias`, append-only, solo con conteos;
+  - `t25_priv.jira_tocan`, que solo puede ejecutar el trabajo de plataforma.
+- **`fuentes/jira/lector.ts`**: lee de la API solo los proyectos elegidos, con la cuota contada con la fórmula de
+  Atlassian. Ante un 429 espera lo que diga `Retry-After`, y un 429 de cuota global frena a todos los tenants. El autor
+  del changelog se descarta al leer.
+- **`fuentes/jira/actualiza.ts`**: la actualización a mano y la diaria.
+  - Sin solaparse, con 10 minutos entre las de a mano, y la diaria a la hora fija de cada tenant.
+  - El token rotado se guarda antes de usarse.
+  - Escribe solo si su turno sigue ahí: el borrado gana.
+  - Ante un fallo conserva los datos y deja el motivo.
+  - `estadoJira`: la antigüedad y la marca de desactualizado (más de 48 h).
+- **`fuentes/jira/proyectos.ts`**: elegir solo proyectos de Jira Software; quitar uno borra lo suyo en el acto.
+- **`fuentes/jira/desconecta.ts`**: desconectar o una revocación borran todo y dejan una constancia con conteos.
+- **`fuentes/jira/almacen.ts`**: los agregados van en la carpeta de datos del tenant, `fuente/jira/metricas.json`.
+- **El mes se cuenta en la zona del tenant** (por defecto `America/Mexico_City`): `calculaMetricas` la recibe en la
+  lectura.
+- 16 pruebas nuevas en `pruebas/jira-actualizacion.ts` y una de la zona en las métricas. Quince sabotajes sobre el
+  `dist` y la migración, cada uno en rojo:
+  - el token rotado sin guardar;
+  - los agregados escritos antes de mirar si la fuente sigue conectada;
+  - sin cerrojo, y sin el intervalo de la actualización a mano;
+  - el 429 sin esperar, y sin presupuesto de puntos;
+  - un fallo temporal que borra los datos, y la revocación tratada como fallo temporal;
+  - desconectar dejando los agregados, o la credencial;
+  - quitar un proyecto sin borrar lo suyo, leer todos los proyectos visibles y ofrecer la mesa de servicio;
+  - nada sale desactualizado;
+  - cualquiera puede preguntar a qué tenants les toca la diaria.
+
+  Dos de ellos salieron primero en verde, por fallos de la prueba:
+  - el 429 solo se probaba con la razón de cuota global, donde el freno compartido espera igual;
+  - la prueba de las 48 h importaba la constante del propio código.
+
+  Una tercera prueba se colgaba con el token sin guardar: la actualización terminaba sin llegar a su pausa. Ahora
+  falla en vez de esperar.
+- No sube la versión: nada lo consume todavía.
+
 ## Sin versión nueva — 2026-12-02 (spec 021, fase 4: la conexión)
 - **`migraciones/005_fuente_jira.sql`** (expand):
   - `t25.fuentes_jira`, una fila por tenant conectado, que llega sin ningún proyecto elegido;

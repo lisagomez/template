@@ -18,8 +18,9 @@ import { createHash, randomBytes } from 'node:crypto'
 import { comoRol, type Base, type Sesion } from '../../base/tipos.js'
 import { permisosDe } from '../../control/permisos.js'
 import type { ClaimsT25 } from '../../control/tokens.js'
-import { cifra, descifra } from './cifrado.js'
-import { canjeaCodigo, configJira, ErrorDeAtlassian, sitiosAccesibles, urlConsentimiento, type ConfigJira, type Fetch, type ParTokens } from './cliente.js'
+import { cifra, descifra, SobreNoAbre } from './cifrado.js'
+import { canjeaCodigo, configJira, ErrorDeAtlassian, FueraDeLoopback, NoEsLectura, refrescaToken, sitiosAccesibles, urlConsentimiento, type ConfigJira, type Fetch, type ParTokens } from './cliente.js'
+import { FalloJira } from './lector.js'
 
 /**
  * Lo que se pide a Atlassian, todo de lectura (plan 021, «Lo que se lee de Jira»). Lo concedido tiene que ser esto: ni
@@ -70,6 +71,12 @@ const rechaza = (motivo: Rechazo, detalle: readonly string[] = []): Rechazado =>
 const huella = (state: string) => createHash('sha256').update(state).digest('hex')
 const claims = (q: Quien) => ({ tenant: q.tenant, sub: q.sub, roles: q.roles })
 const iso = (ms: number) => new Date(ms).toISOString()
+
+/**
+ * La hora UTC fija de la actualización diaria de un tenant (D-13): sale del sha256 de su id, así que se reparte en las
+ * 24 h sin que nadie la asigne y no cambia.
+ */
+export const horaDe = (tenant: string): number => Number.parseInt(createHash('sha256').update(tenant).digest('hex').slice(0, 8), 16) % 24
 
 /**
  * ¿Lo concedido es exactamente lo pedido? Lo que sobra se nombra (RF-3: «y dirá por qué»). En la lista de un sitio,
@@ -126,8 +133,8 @@ async function canjeaYRevisa(d: DepsConexion, codigo: string): Promise<{ readonl
 }
 
 /** La fuente y su credencial cifrada, en una transacción, con el rol del trabajo de plataforma. `false` si ya había una. */
-async function guarda(s: Sesion, d: DepsConexion, quien: Quien, cloudId: string, refresco: string): Promise<boolean> {
-  const [nueva] = await s.consulta('insert into t25.fuentes_jira (tenant_id, cloud_id, permisos, conectada_por) values ($1, $2, $3, $4) on conflict (tenant_id) do nothing returning tenant_id', [quien.tenant, cloudId, [...PERMISOS_JIRA], quien.sub])
+async function guarda(s: Sesion, d: DepsConexion, quien: Quien, cloudId: string, refresco: string, ahora: number): Promise<boolean> {
+  const [nueva] = await s.consulta('insert into t25.fuentes_jira (tenant_id, cloud_id, permisos, conectada_por, hora, conectada) values ($1, $2, $3, $4, $5, $6) on conflict (tenant_id) do nothing returning tenant_id', [quien.tenant, cloudId, [...PERMISOS_JIRA], quien.sub, horaDe(quien.tenant), iso(ahora)])
   if (!nueva) return false
   await s.consulta('insert into t25_priv.jira_secretos (tenant_id, sobre) values ($1, $2)', [quien.tenant, cifra(d.llave, quien.tenant, refresco)])
   await s.consulta('insert into t25.bitacora (tenant_id, actor, accion, detalle) values ($1, $2, $3, $4)', [quien.tenant, quien.sub, 'jira:conectado', { permisos: PERMISOS_JIRA.length, proyectos: 0 }])
@@ -142,7 +149,7 @@ export async function completaConsentimiento(d: DepsConexion, quien: Quien, vuel
   if (Date.parse(gastado.caduca) < ahora) return termina(d, quien, rechaza('state-caducado'))
   const r = await canjeaYRevisa(d, vuelta.code)
   if ('ok' in r) return termina(d, quien, r)
-  const guardada = await comoRol(d.base, 't25_fuentes', { tenant: quien.tenant, sub: quien.sub }, (s) => guarda(s, d, quien, r.cloudId, r.par.refresh_token))
+  const guardada = await comoRol(d.base, 't25_fuentes', { tenant: quien.tenant, sub: quien.sub }, (s) => guarda(s, d, quien, r.cloudId, r.par.refresh_token, ahora))
   return guardada ? { ok: true, permisos: PERMISOS_JIRA } : termina(d, quien, rechaza('ya-conectado'))
 }
 
@@ -153,4 +160,42 @@ export async function completaConsentimiento(d: DepsConexion, quien: Quien, vuel
 export async function leeRefresco(d: Pick<DepsConexion, 'base' | 'llave'>, tenant: string): Promise<string | null> {
   const [f] = await comoRol(d.base, 't25_fuentes', { tenant, sub: 'plataforma:fuentes' }, (s) => s.consulta<{ sobre: string }>('select sobre from t25_priv.jira_secretos'))
   return f ? descifra(d.llave, tenant, f.sobre) : null
+}
+
+/** Atlassian dijo `invalid_grant` al refrescar: el acceso ya no vale (D-14). Quien lo recibe desconecta y avisa. */
+export class Revocado extends Error {
+  constructor() {
+    super('Atlassian respondió que el acceso a Jira ya no vale (invalid_grant): el tenant queda desconectado y hay que volver a conectar.')
+    this.name = 'Revocado'
+  }
+}
+
+/**
+ * Un token de acceso nuevo para el trabajo de plataforma (D-14). El refresh token rotado se guarda, cifrado y en su
+ * propia transacción, ANTES de usar el acceso: si se perdiera, el viejo dejaría de valer a los 10 minutos y el tenant
+ * quedaría desconectado por un fallo nuestro. `null` si el tenant se desconectó mientras tanto: el token nuevo no
+ * resucita la fila.
+ */
+export async function renuevaAcceso(d: DepsConexion, tenant: string): Promise<string | null> {
+  let refresco: string | null
+  try {
+    refresco = await leeRefresco(d, tenant)
+  } catch (e) {
+    if (e instanceof SobreNoAbre) throw new FalloJira('llave')
+    throw e
+  }
+  if (refresco === null) return null
+  let par: ParTokens
+  try {
+    par = await refrescaToken(d.fetch ?? fetch, configJira(d.config), refresco)
+  } catch (e) {
+    if (e instanceof ErrorDeAtlassian && e.estado === 403 && e.codigo === 'invalid_grant') throw new Revocado()
+    if (e instanceof FueraDeLoopback || e instanceof NoEsLectura) throw e
+    throw new FalloJira('temporal')
+  }
+  if (!par.refresh_token) throw new FalloJira('respuesta')
+  if (revisaPermisos(par.scope.split(/\s+/).filter(Boolean), { exigeTodos: false })) throw new FalloJira('permisos')
+  const nuevo = par.refresh_token
+  const [guardado] = await comoRol(d.base, 't25_fuentes', { tenant, sub: 'plataforma:fuentes' }, (s) => s.consulta('update t25_priv.jira_secretos set sobre = $1, guardado = now() returning 1', [cifra(d.llave, tenant, nuevo)]))
+  return guardado ? par.access_token : null
 }
