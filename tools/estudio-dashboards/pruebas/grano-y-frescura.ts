@@ -18,7 +18,7 @@ const VELOCIDAD: Cruda = {
   meta: { grano: [SPRINT], frescura: 'jira_actualizada', fuente: 'Jira', desactualizado_h: 48, unidad: 'puntos' },
   dimensiones: [{ nombre: SPRINT, tipo: 'categorica', etiqueta: null }, { nombre: 'metric_time__day', tipo: 'tiempo', etiqueta: null }],
 }
-const ACTUALIZADA: Cruda = { ...base, nombre: 'jira_actualizada', etiqueta: 'Datos de Jira', tipo: 'simple', medida: 'actualizada_epoch', agregacion: 'max', meta: {}, dimensiones: [{ nombre: 'metric_time__day', tipo: 'tiempo', etiqueta: null }] }
+const ACTUALIZADA: Cruda = { ...base, nombre: 'jira_actualizada', etiqueta: 'Datos de Jira', tipo: 'simple', medida: 'actualizada_epoch', agregacion: 'max', meta: { fuente: 'Jira' }, dimensiones: [{ nombre: 'metric_time__day', tipo: 'tiempo', etiqueta: null }] }
 const crudo: CatalogoCrudo = { version: 'prueba', metricas: [...FOTO.metricas, VELOCIDAD, ACTUALIZADA] }
 const cat = construyeCatalogo(crudo, FOTO.dominios)
 const INSTANTE = Date.parse('2026-12-02T10:00:00.000Z')
@@ -60,4 +60,16 @@ test('el componente de una métrica con frescura lleva la fecha de sus datos, y 
   assert.equal(viejo.frescura?.[0]?.desactualizada, true)
   const sinFrescura = await resuelveComponente(x, d, { id: 'ventas', tipo: 'hero', metrica: 'ventas_netas' } as never)
   assert.equal(sinFrescura.frescura, undefined, 'una métrica sin frescura no la lleva')
+})
+
+test('lo que viene de una fuente que se actualiza aparte (meta.fuente) no se cachea: una cifra de Jira no sobrevive a la siguiente actualización ni a desconectar', async () => {
+  const p = puerto()
+  const x = consultor(p, cat)
+  const pide = { metricas: ['jira_velocidad'], agrupar: [SPRINT] }
+  await x.consulta(pide)
+  const segunda = await x.consulta(pide)
+  assert.equal(segunda.desdeCache, false)
+  assert.equal(p.pedidas.filter((c) => c.metricas[0] === 'jira_velocidad').length, 2, 'las dos van a la capa')
+  await x.consulta({ metricas: ['ventas_netas'] })
+  assert.equal((await x.consulta({ metricas: ['ventas_netas'] })).desdeCache, true, 'lo demás se sigue cacheando')
 })

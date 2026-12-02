@@ -51,6 +51,7 @@ test('TAR-18: cada métrica de Jira declara su nivel, que existe como dimensión
   const { dimensiones, metricas } = lee()
   assert.ok(metricas.length >= 15, `${metricas.length} métricas`)
   assert.ok(dimensiones.has('proyecto__proyecto_nombre') && dimensiones.has('sprint__sprint_nombre'))
+  assert.match(metricas.find((m) => m.nombre === 'jira_actualizada')?.meta ?? '', /fuente: "Jira"/, 'la fecha tampoco se guarda en caché')
   for (const m of metricas) {
     if (m.nombre === 'jira_actualizada') continue
     const grano = /grano: \[([^\]]*)\]/.exec(m.meta)?.[1]?.split(',').map((x) => x.trim().replace(/"/g, '')) ?? []

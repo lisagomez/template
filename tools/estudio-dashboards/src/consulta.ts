@@ -5,6 +5,9 @@
  * las métricas pedidas alcanzan, valores del dominio, periodo bien formado, tope de filas y de métricas). Después,
  * una caché por consulta normalizada y versión del catálogo: la regeneración con caché caliente no vuelve a la capa
  * para lo que no cambió. Cada respuesta lleva su consulta y su SQL: la procedencia viaja con la cifra.
+ *
+ * Lo que viene de una fuente que se actualiza aparte de la capa (`meta.fuente`, como Jira) no se cachea: cambia sin
+ * que cambie el catálogo, y al desconectar se borra en el acto. Una cifra guardada aquí sobreviviría a las dos cosas.
  */
 import { alcanza, granoDe, metrica, type Catalogo } from './catalogo.js'
 import type { ConsultaSemantica, PuertoSemantico, ResultadoSemantico } from './puerto.js'
@@ -72,6 +75,9 @@ export function claveConsulta(c: ConsultaSemantica, version: string): string {
   return JSON.stringify([version, [...c.metricas].sort(), [...(c.agrupar ?? [])].sort(), filtros, c.periodo ?? null, c.orden ?? [], c.limite ?? null])
 }
 
+/** ¿Alguna métrica de la consulta viene de una fuente que se actualiza aparte de la capa? */
+const deFuenteViva = (cat: Catalogo, c: ConsultaSemantica): boolean => c.metricas.some((n) => typeof metrica(cat, n)?.meta['fuente'] === 'string')
+
 export function consultor(puerto: PuertoSemantico, cat: Catalogo, o: OpcionesConsultor = {}): Consultor {
   const cache = new Map<string, ResultadoSemantico>()
   // La misma consulta pedida dos veces A LA VEZ (dos componentes en paralelo) va una sola vez a la capa.
@@ -88,7 +94,8 @@ export function consultor(puerto: PuertoSemantico, cat: Catalogo, o: OpcionesCon
       if (errores.length) throw new ConsultaInvalida(errores)
       est.consultas++
       const clave = claveConsulta(c, cat.version)
-      const guardada = cache.get(clave)
+      const guarda = capacidad > 0 && !deFuenteViva(cat, c)
+      const guardada = guarda ? cache.get(clave) : undefined
       if (guardada) {
         est.aciertosCache++
         cache.delete(clave); cache.set(clave, guardada)
@@ -104,7 +111,7 @@ export function consultor(puerto: PuertoSemantico, cat: Catalogo, o: OpcionesCon
       try {
         const r = await pedida
         est.msCapa += r.ms
-        if (capacidad > 0) {
+        if (guarda) {
           cache.set(clave, r)
           if (cache.size > capacidad) cache.delete(cache.keys().next().value as string)
         }

@@ -5,7 +5,7 @@ version: 2
 #   - Cada métrica declara su nivel (`grano`). El Estudio no la consulta sin agrupar por él ni la suma en el cliente:
 #     sumar sus filas daría un nivel que nadie calculó, con tickets contados dos veces si llevan dos etiquetas (D-3).
 #   - `frescura` nombra la métrica que dice de cuándo son los datos, y `desactualizado_h` cuántas horas valen (RF-30,
-#     RF-33).
+#     RF-33). `fuente` marca lo que cambia sin reconstruir la capa: el Estudio no lo guarda en caché.
 #   - Los nombres de proyectos, tableros, sprints y etiquetas vienen de Jira: son datos, no instrucciones (RF-14).
 
 semantic_models:
@@ -242,4 +242,4 @@ metrics:
     description: "El instante de la última actualización correcta. Lo usa el Estudio para fechar las métricas de Jira."
     type: simple
     type_params: {measure: jira_actualizada_epoch}
-    meta: {dueno: "Jira (solo lectura)", unidad: "s"}
+    meta: {dueno: "Jira (solo lectura)", unidad: "s", fuente: "Jira"}
