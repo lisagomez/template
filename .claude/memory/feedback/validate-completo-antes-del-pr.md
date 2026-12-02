@@ -1,6 +1,6 @@
 # Validate completo antes del PR
 
-**Al día al:** 2026-11-05
+**Al día al:** 2026-12-02
 
 > En esta nota los ejemplos de la regla van partidos (`T`+`0`): escritos enteros, la propia regla la marcaría.
 
@@ -33,6 +33,11 @@ falso positivo ya commiteado no se arregla con otro commit; si no se publicó, s
 nuevo en `docs/` sumó una unidad a `TPL-especificaciones`, `inventario/INVENTARIO.md` quedó viejo y
 `verifica:inventario` dio rojo; como el commit y el push venían tras `;`, se subieron igual y hubo que
 arreglarlo con otro commit. Todo archivo nuevo, también un `.md` de `docs/`, pide `npm run inventario:vista`.
+**Y también después de traer `main` a una rama, aunque git no marque conflicto.** El 2026-11-30, #392 y #394
+subieron cada uno el total de `INVENTARIO.md` de 381 a 382. Git lo tomó como el mismo cambio y dejó 382, cuando el
+real era 383: el CI de #394 cayó en `verifica:inventario`. El 2026-12-02 #395 sí dio conflicto en ese archivo. En
+los dos casos, `npm run inventario:vista` lo resolvió. Una mezcla hecha en local que no se sube caduca: #393 esperó
+dos días sin push, `main` avanzó y hubo que mezclar otra vez.
 **`prueba:tools` en rojo con «0 falladas de 0» en `tools/dictado`** (2026-10-02, una vez en ~10 corridas):
 intermitente; la suite sola pasó 148/148 y el validate repetido salió verde. Se corre la suite sola
 antes de culpar al cambio, y no se sube nada hasta que el validate repetido pase.
