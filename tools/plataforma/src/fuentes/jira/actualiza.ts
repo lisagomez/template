@@ -44,10 +44,19 @@ export interface DepsActualiza extends DepsConexion {
 export type Actualizacion =
   | { readonly estado: 'actualizada'; readonly grupos: number; readonly puntos: number }
   | { readonly estado: 'no-conectada' | 'en-curso' | 'intervalo' | 'descartada' }
+  /** Atlassian pidió no volver a llamar hasta `hasta` (RF-34): ni se intenta. */
+  | { readonly estado: 'en-espera'; readonly hasta: string }
   | { readonly estado: 'fallo'; readonly motivo: MotivoFallo | 'interno'; readonly mensaje: string }
   | { readonly estado: 'revocada'; readonly constancia: Constancia | null }
 
-interface Fila { readonly proyectos: string[]; readonly zona: string; readonly cloud_id: string; readonly dia: string | null; readonly puntos: number; readonly en_curso: string | null; readonly en_curso_desde: unknown; readonly intento: unknown }
+interface Fila { readonly proyectos: string[]; readonly zona: string; readonly cloud_id: string; readonly dia: string | null; readonly puntos: number; readonly en_curso: string | null; readonly en_curso_desde: unknown; readonly intento: unknown; readonly espera_hasta: unknown }
+
+/**
+ * Los puntos gastados se SUMAN a los del día, nunca se escriben como total: dos operaciones a la vez (una actualización
+ * y una lista de proyectos) se perdían una a la otra, y el presupuesto se podía esquivar (hallazgo del revisor fresco).
+ */
+const SUMA_PUNTOS = 'puntos = case when dia = $DIA::date then puntos + $GASTO else $GASTO end, dia = $DIA::date'
+const sumaPuntos = (dia: number, gasto: number) => SUMA_PUNTOS.replaceAll('$DIA', `$${dia}`).replaceAll('$GASTO', `$${gasto}`)
 
 const iso = (ms: number) => new Date(ms).toISOString()
 const dia = (ms: number) => iso(ms).slice(0, 10)
@@ -57,33 +66,35 @@ const dormir = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms))
 const trabajo = (tenant: string, actor: string) => ({ tenant, sub: actor })
 const INTERNO = 'Fallo interno de la plataforma al actualizar. Se conservan los datos anteriores.'
 
-async function tomaCerrojo(d: DepsActualiza, tenant: string, manual: boolean, turno: string, ahora: number): Promise<Fila | 'no-conectada' | 'en-curso' | 'intervalo'> {
+async function tomaCerrojo(d: DepsActualiza, tenant: string, manual: boolean, turno: string, ahora: number): Promise<Fila | Exclude<Actualizacion, { estado: 'actualizada' | 'fallo' | 'revocada' | 'descartada' }>> {
   return comoRol(d.base, 't25_fuentes', trabajo(tenant, 'plataforma:jira'), async (s) => {
-    const [f] = await s.consulta<Fila>('select proyectos, zona, cloud_id, dia::text dia, puntos, en_curso, en_curso_desde, intento from t25.fuentes_jira for update')
-    if (!f) return 'no-conectada'
-    if (f.en_curso && (msDe(f.en_curso_desde) ?? 0) > ahora - CERROJO_MUERTO_MS) return 'en-curso'
-    if (manual && (msDe(f.intento) ?? 0) > ahora - INTERVALO_MANUAL_MS) return 'intervalo'
+    const [f] = await s.consulta<Fila>('select proyectos, zona, cloud_id, dia::text dia, puntos, en_curso, en_curso_desde, intento, espera_hasta from t25.fuentes_jira for update')
+    if (!f) return { estado: 'no-conectada' }
+    if (f.en_curso && (msDe(f.en_curso_desde) ?? 0) > ahora - CERROJO_MUERTO_MS) return { estado: 'en-curso' }
+    const espera = msDe(f.espera_hasta)
+    if (espera !== null && espera > ahora) return { estado: 'en-espera', hasta: iso(espera) }
+    if (manual && (msDe(f.intento) ?? 0) > ahora - INTERVALO_MANUAL_MS) return { estado: 'intervalo' }
     await s.consulta('update t25.fuentes_jira set en_curso = $1, en_curso_desde = $2, intento = $2', [turno, iso(ahora)])
     return f
   })
 }
 
 /** La escritura final: con la fila bloqueada y solo si el turno sigue ahí. */
-async function escribe(s: Sesion, d: DepsActualiza, tenant: string, turno: string, metricas: ReturnType<typeof calculaMetricas>, cuenta: Cuenta, gastado: number, ahora: number, o: OpcionesActualiza): Promise<Actualizacion> {
+async function escribe(s: Sesion, d: DepsActualiza, tenant: string, turno: string, metricas: ReturnType<typeof calculaMetricas>, gastado: number, ahora: number, o: OpcionesActualiza): Promise<Actualizacion> {
   const [f] = await s.consulta<{ proyectos: string[] }>('select proyectos from t25.fuentes_jira where en_curso = $1 for update', [turno])
   if (!f) return { estado: 'descartada' }
   const m = soloProyectos(metricas, f.proyectos)
   await d.almacen.guarda(tenant, m)
-  await s.consulta('update t25.fuentes_jira set en_curso = null, en_curso_desde = null, actualizada = $2, error = null, dia = $3, puntos = $4 where en_curso = $1', [turno, iso(ahora), dia(ahora), cuenta.puntos])
+  await s.consulta(`update t25.fuentes_jira set en_curso = null, en_curso_desde = null, actualizada = $2, error = null, espera_hasta = null, ${sumaPuntos(3, 4)} where en_curso = $1`, [turno, iso(ahora), dia(ahora), gastado])
   await s.consulta('insert into t25.bitacora (tenant_id, actor, accion, detalle) values ($1, $2, $3, $4)', [tenant, o.actor, 'jira:actualizada', { manual: o.manual, grupos: cuentaGrupos(m), puntos: gastado }])
   return { estado: 'actualizada', grupos: cuentaGrupos(m), puntos: gastado }
 }
 
 /** Suelta el cerrojo tras un fallo: conserva los datos y `actualizada`, y deja el motivo (RF-31, RF-32). */
-async function anotaFallo(d: DepsActualiza, tenant: string, turno: string, cuenta: Cuenta, ahora: number, motivo: MotivoFallo | 'interno', o: OpcionesActualiza): Promise<void> {
+async function anotaFallo(d: DepsActualiza, tenant: string, turno: string, gastado: number, ahora: number, motivo: MotivoFallo | 'interno', hasta: number | null, o: OpcionesActualiza): Promise<void> {
   const mensaje = motivo === 'interno' ? INTERNO : FALLOS[motivo]
   await comoRol(d.base, 't25_fuentes', trabajo(tenant, o.actor), async (s) => {
-    const r = await s.consulta('update t25.fuentes_jira set en_curso = null, en_curso_desde = null, error = $2, dia = $3, puntos = $4 where en_curso = $1 returning 1', [turno, { motivo, mensaje, en: iso(ahora) }, dia(ahora), cuenta.puntos])
+    const r = await s.consulta(`update t25.fuentes_jira set en_curso = null, en_curso_desde = null, error = $2, espera_hasta = $5, ${sumaPuntos(3, 4)} where en_curso = $1 returning 1`, [turno, { motivo, mensaje, en: iso(ahora) }, dia(ahora), gastado, hasta !== null && hasta > ahora ? iso(hasta) : null])
     if (r.length) await s.consulta('insert into t25.bitacora (tenant_id, actor, accion, detalle) values ($1, $2, $3, $4)', [tenant, o.actor, 'jira:actualizacion_fallida', { manual: o.manual, motivo }])
   })
 }
@@ -96,7 +107,7 @@ export async function actualizaJira(d: DepsActualiza, tenant: string, o: Opcione
   const ahora = reloj()
   const turno = randomUUID()
   const f = await tomaCerrojo(d, tenant, o.manual, turno, ahora)
-  if (typeof f === 'string') return { estado: f }
+  if ('estado' in f) return f
   const cuenta: Cuenta = { puntos: f.dia === dia(ahora) ? f.puntos : 0, tope: d.presupuesto ?? PRESUPUESTO_PUNTOS_DIA }
   const inicial = cuenta.puntos
   try {
@@ -104,10 +115,10 @@ export async function actualizaJira(d: DepsActualiza, tenant: string, o: Opcione
     if (acceso === null) return { estado: 'descartada' }
     const l: Lector = { f: d.fetch ?? fetch, config: configJira(d.config), acceso, cloudId: f.cloud_id, cuenta, freno: d.freno ?? { hasta: 0 }, reloj, espera: d.espera ?? dormir }
     const metricas = calculaMetricas(await leeJira(l, f.proyectos, f.zona))
-    return await comoRol(d.base, 't25_fuentes', trabajo(tenant, o.actor), (s) => escribe(s, d, tenant, turno, metricas, cuenta, cuenta.puntos - inicial, ahora, o))
+    return await comoRol(d.base, 't25_fuentes', trabajo(tenant, o.actor), (s) => escribe(s, d, tenant, turno, metricas, cuenta.puntos - inicial, ahora, o))
   } catch (e) {
     if (e instanceof Revocado) return { estado: 'revocada', constancia: await borraTodo(d, tenant, 'revocacion', 'plataforma:jira') }
-    await anotaFallo(d, tenant, turno, cuenta, ahora, e instanceof FalloJira ? e.motivo : 'interno', o)
+    await anotaFallo(d, tenant, turno, cuenta.puntos - inicial, ahora, e instanceof FalloJira ? e.motivo : 'interno', e instanceof FalloJira ? e.hasta : null, o)
     if (!(e instanceof FalloJira)) throw e
     return { estado: 'fallo', motivo: e.motivo, mensaje: e.message }
   }
@@ -133,15 +144,23 @@ export async function actualizaDiarias(d: DepsActualiza): Promise<{ readonly ten
 export async function conLector<T>(d: DepsActualiza, tenant: string, fn: (l: Lector) => Promise<T>): Promise<T | null> {
   const reloj = d.reloj ?? Date.now
   const ahora = reloj()
-  const [f] = await comoRol(d.base, 't25_fuentes', trabajo(tenant, 'plataforma:jira'), (s) => s.consulta<Pick<Fila, 'cloud_id' | 'dia' | 'puntos'>>('select cloud_id, dia::text dia, puntos from t25.fuentes_jira'))
+  const [f] = await comoRol(d.base, 't25_fuentes', trabajo(tenant, 'plataforma:jira'), (s) => s.consulta<Pick<Fila, 'cloud_id' | 'dia' | 'puntos' | 'espera_hasta'>>('select cloud_id, dia::text dia, puntos, espera_hasta from t25.fuentes_jira'))
   if (!f) return null
+  const espera = msDe(f.espera_hasta)
+  if (espera !== null && espera > ahora) throw new FalloJira('limite', espera)
   const acceso = await renuevaAcceso(d, tenant)
   if (acceso === null) return null
   const cuenta: Cuenta = { puntos: f.dia === dia(ahora) ? f.puntos : 0, tope: d.presupuesto ?? PRESUPUESTO_PUNTOS_DIA }
+  const inicial = cuenta.puntos
+  let hasta: number | null = null
   try {
     return await fn({ f: d.fetch ?? fetch, config: configJira(d.config), acceso, cloudId: f.cloud_id, cuenta, freno: d.freno ?? { hasta: 0 }, reloj, espera: d.espera ?? dormir })
+  } catch (e) {
+    if (e instanceof FalloJira) hasta = e.hasta
+    throw e
   } finally {
-    await comoRol(d.base, 't25_fuentes', trabajo(tenant, 'plataforma:jira'), (s) => s.consulta('update t25.fuentes_jira set dia = $1, puntos = $2', [dia(ahora), cuenta.puntos]))
+    const esperaNueva = hasta !== null && hasta > ahora ? iso(hasta) : null
+    await comoRol(d.base, 't25_fuentes', trabajo(tenant, 'plataforma:jira'), (s) => s.consulta(`update t25.fuentes_jira set ${sumaPuntos(1, 2)}, espera_hasta = coalesce($3::timestamptz, espera_hasta)`, [dia(ahora), cuenta.puntos - inicial, esperaNueva]))
   }
 }
 
@@ -156,6 +175,8 @@ export interface EstadoJira {
   readonly enCurso: boolean
   /** El último fallo, con su motivo y sin credencial (RF-32). Se borra con la siguiente actualización correcta. */
   readonly error: { readonly motivo: string; readonly mensaje: string; readonly en: string } | null
+  /** Hasta cuándo pidió Atlassian que no se le llame (RF-34), si sigue en el futuro. */
+  readonly esperaHasta: string | null
   /** La constancia de la última desconexión, si ahora no está conectada y quien pregunta es admin de datos. */
   readonly constancia: Constancia | null
 }
@@ -164,10 +185,10 @@ export interface EstadoJira {
 export async function estadoJira(d: { readonly base: DepsActualiza['base']; readonly reloj?: () => number }, quien: Quien): Promise<EstadoJira> {
   const ahora = (d.reloj ?? Date.now)()
   return comoRol(d.base, 't25_superficie', { tenant: quien.tenant, sub: quien.sub, roles: quien.roles }, async (s) => {
-    const [f] = await s.consulta<{ proyectos: string[]; actualizada: unknown; en_curso: string | null; en_curso_desde: unknown; error: EstadoJira['error'] }>('select proyectos, actualizada, en_curso, en_curso_desde, error from t25.fuentes_jira')
+    const [f] = await s.consulta<{ proyectos: string[]; actualizada: unknown; en_curso: string | null; en_curso_desde: unknown; error: EstadoJira['error']; espera_hasta: unknown }>('select proyectos, actualizada, en_curso, en_curso_desde, error, espera_hasta from t25.fuentes_jira')
     if (!f) {
       const [c] = await s.consulta<{ motivo: Constancia['motivo']; conteos: Constancia['conteos']; en: unknown }>('select motivo, conteos, en from t25.jira_constancias order by n desc limit 1')
-      return { conectada: false, proyectos: [], actualizada: null, antiguedadHoras: null, desactualizada: false, enCurso: false, error: null, constancia: c ? { motivo: c.motivo, conteos: c.conteos, en: iso(msDe(c.en) ?? 0) } : null }
+      return { conectada: false, proyectos: [], actualizada: null, antiguedadHoras: null, desactualizada: false, enCurso: false, error: null, esperaHasta: null, constancia: c ? { motivo: c.motivo, conteos: c.conteos, en: iso(msDe(c.en) ?? 0) } : null }
     }
     const actualizada = msDe(f.actualizada)
     const horas = actualizada === null ? null : (ahora - actualizada) / 3_600_000
@@ -176,6 +197,7 @@ export async function estadoJira(d: { readonly base: DepsActualiza['base']; read
       desactualizada: horas !== null && horas > DESACTUALIZADO_H,
       enCurso: Boolean(f.en_curso) && (msDe(f.en_curso_desde) ?? 0) > ahora - CERROJO_MUERTO_MS,
       error: f.error, constancia: null,
+      esperaHasta: (msDe(f.espera_hasta) ?? 0) > ahora ? iso(msDe(f.espera_hasta) ?? 0) : null,
     }
   })
 }

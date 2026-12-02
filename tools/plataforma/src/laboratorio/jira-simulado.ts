@@ -45,6 +45,8 @@ type Recurso = keyof typeof REQUIERE
 export interface Interruptores {
   /** El consentimiento concede además `write:jira-work`: el conector no debe aceptarlo (RF-3). */
   concederEscritura: boolean
+  /** El refresco devuelve además `write:jira-work`: el conector guarda el token rotado, pero no usa ese acceso. */
+  escrituraAlRefrescar: boolean
   /** Permisos pedidos que el consentimiento no concede. */
   quitarDelConsentimiento: string[]
   /** El acceso se revocó: refrescar da 403 `invalid_grant` y la API, 401. */
@@ -112,12 +114,13 @@ function autoriza(e: Estado, u: URL, res: ServerResponse): void {
   redirige(res, destino.toString())
 }
 
-function emitePar(e: Estado, permisos: readonly string[]): Record<string, unknown> {
+/** `dichos`: el `scope` que dice la respuesta, si no es el concedido (el interruptor `escrituraAlRefrescar`). */
+function emitePar(e: Estado, permisos: readonly string[], dichos: readonly string[] = permisos): Record<string, unknown> {
   const acceso = azar()
   const refresco = azar()
   e.accesos.set(acceso, { permisos, caduca: e.reloj() + HORA_S * 1000 })
   e.refrescos.set(refresco, { permisos, reemplazadoEn: null, ultimoUso: e.reloj() })
-  return { access_token: acceso, expires_in: HORA_S, token_type: 'Bearer', refresh_token: refresco, scope: permisos.join(' ') }
+  return { access_token: acceso, expires_in: HORA_S, token_type: 'Bearer', refresh_token: refresco, scope: dichos.join(' ') }
 }
 
 const GRANT_INVALIDO = { error: 'invalid_grant', error_description: 'Unknown or invalid refresh token.' }
@@ -128,7 +131,7 @@ function refresca(e: Estado, rt: string, res: ServerResponse): void {
   if (!r || e.interruptores.revocado || (r.reemplazadoEn !== null && ahora - r.reemplazadoEn > GRACIA_MS) || ahora - r.ultimoUso > INACTIVIDAD_MS) return json(res, 403, GRANT_INVALIDO)
   r.reemplazadoEn ??= ahora
   r.ultimoUso = ahora
-  json(res, 200, emitePar(e, r.permisos))
+  json(res, 200, emitePar(e, r.permisos, e.interruptores.escrituraAlRefrescar ? [...r.permisos, 'write:jira-work'] : r.permisos))
 }
 
 async function token(e: Estado, req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -348,7 +351,7 @@ export async function arrancaJiraSimulado(o: OpcionesJira = {}): Promise<JiraSim
     juego: o.juego ?? juegoJira(),
     reloj: o.reloj ?? Date.now,
     cliente: { id: `cliente-${azar().slice(0, 12)}`, secreto: azar(), vuelta: o.vuelta ?? 'http://127.0.0.1/jira/vuelta' },
-    interruptores: { concederEscritura: false, quitarDelConsentimiento: [], revocado: false, limitar: { restantes: 0, retryAfter: 1, razon: 'jira-quota-global-based' }, caer: 0 },
+    interruptores: { concederEscritura: false, escrituraAlRefrescar: false, quitarDelConsentimiento: [], revocado: false, limitar: { restantes: 0, retryAfter: 1, razon: 'jira-quota-global-based' }, caer: 0 },
     registro: { puntos: 0, escrituras: 0, peticiones: [] },
     codigos: new Map(), accesos: new Map(), refrescos: new Map(),
   }

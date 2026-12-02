@@ -172,19 +172,21 @@ export class Revocado extends Error {
 
 /**
  * Un token de acceso nuevo para el trabajo de plataforma (D-14). El refresh token rotado se guarda, cifrado y en su
- * propia transacción, ANTES de usar el acceso: si se perdiera, el viejo dejaría de valer a los 10 minutos y el tenant
- * quedaría desconectado por un fallo nuestro. `null` si el tenant se desconectó mientras tanto: el token nuevo no
- * resucita la fila.
+ * propia transacción, ANTES de nada más, también antes de revisar sus permisos: si se perdiera, el viejo dejaría de
+ * valer a los 10 minutos y el tenant quedaría desconectado por un fallo nuestro. Se guarda solo si la credencial sigue
+ * siendo la que se leyó: si en medio se desconectó, o se desconectó y se volvió a conectar, el token rotado de la
+ * conexión vieja no pisa la nueva ni resucita la fila (hallazgo del revisor fresco). Entonces devuelve `null`.
  */
 export async function renuevaAcceso(d: DepsConexion, tenant: string): Promise<string | null> {
-  let refresco: string | null
+  const [fila] = await comoRol(d.base, 't25_fuentes', { tenant, sub: 'plataforma:fuentes' }, (s) => s.consulta<{ sobre: string }>('select sobre from t25_priv.jira_secretos'))
+  if (!fila) return null
+  let refresco: string
   try {
-    refresco = await leeRefresco(d, tenant)
+    refresco = descifra(d.llave, tenant, fila.sobre)
   } catch (e) {
     if (e instanceof SobreNoAbre) throw new FalloJira('llave')
     throw e
   }
-  if (refresco === null) return null
   let par: ParTokens
   try {
     par = await refrescaToken(d.fetch ?? fetch, configJira(d.config), refresco)
@@ -194,8 +196,10 @@ export async function renuevaAcceso(d: DepsConexion, tenant: string): Promise<st
     throw new FalloJira('temporal')
   }
   if (!par.refresh_token) throw new FalloJira('respuesta')
-  if (revisaPermisos(par.scope.split(/\s+/).filter(Boolean), { exigeTodos: false })) throw new FalloJira('permisos')
   const nuevo = par.refresh_token
-  const [guardado] = await comoRol(d.base, 't25_fuentes', { tenant, sub: 'plataforma:fuentes' }, (s) => s.consulta('update t25_priv.jira_secretos set sobre = $1, guardado = now() returning 1', [cifra(d.llave, tenant, nuevo)]))
-  return guardado ? par.access_token : null
+  const [guardado] = await comoRol(d.base, 't25_fuentes', { tenant, sub: 'plataforma:fuentes' }, (s) => s.consulta('update t25_priv.jira_secretos set sobre = $1, guardado = now() where sobre = $2 returning 1', [cifra(d.llave, tenant, nuevo), fila.sobre]))
+  if (!guardado) return null
+  // Un acceso con permisos de más no se usa (RF-3), pero su refresh token ya quedó guardado.
+  if (revisaPermisos(par.scope.split(/\s+/).filter(Boolean), { exigeTodos: false })) throw new FalloJira('permisos')
+  return par.access_token
 }

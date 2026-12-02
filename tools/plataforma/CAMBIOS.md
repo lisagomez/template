@@ -1,5 +1,18 @@
 # Cambios de la plataforma
 
+## 0.6.0 — 2026-12-02 (spec 021, fase 8: los arreglos del revisor fresco, TAR-22)
+- **B-1**: la 006 quita `jira_tocan` a `t25_superficie` y `t25_sync`, que la 001 les concedía al reaplicarse en cada
+  arranque.
+- **El token rotado** se guarda antes de revisar sus permisos, y solo si la credencial sigue siendo la que se leyó: no
+  pisa la de una conexión nueva ni deja un `invalid_grant` falso (D-14).
+- **Los puntos de Atlassian del día** se suman, no se pisan (D-13).
+- **Una espera de Atlassian más larga que la que cabe en una actualización** se guarda en la fuente (`espera_hasta`), y
+  nada vuelve a llamar antes (RF-34). El estado de la actualización es `en-espera`.
+- **Las métricas de Jira** llevan `alertas: false`, y el Estudio no deja proponer alertas sobre ellas.
+- El simulado gana el interruptor `escrituraAlRefrescar`.
+- 9 pruebas nuevas (5 de la actualización, 3 del Estudio y una de los puntos sin dato), más comprobaciones en la del
+  paquete. Seis sabotajes en rojo.
+
 ## 0.6.0 — 2026-12-02 (spec 021, fase 8: lo que cabe en la cuota de Atlassian, TAR-20)
 - **`laboratorio/cli-jira-cuota.js`** y **`jira-juego-escalado.ts`**: cuánto cuesta en la cuota de Atlassian una
   actualización de un equipo, un área y una empresa sintéticos. La evidencia está en `evidencia/jira-cuota.md`.

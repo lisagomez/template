@@ -32,7 +32,7 @@ export const CUENTA_DEDICADA = 'Conecta con una cuenta de Atlassian que solo vea
 
 export const HERRAMIENTAS_JIRA: ReadonlySet<string> = new Set(CONTRATO_PLATAFORMA.herramientas.map((h) => h.nombre).filter(esNombreJira))
 
-const ACTUALIZACION: Readonly<Record<Exclude<Actualizacion['estado'], 'actualizada' | 'fallo' | 'revocada'>, string>> = {
+const ACTUALIZACION: Readonly<Record<Exclude<Actualizacion['estado'], 'actualizada' | 'fallo' | 'revocada' | 'en-espera'>, string>> = {
   'no-conectada': 'Este tenant no tiene Jira conectado.',
   'en-curso': 'Ya hay una actualización en curso: no se lanza otra.',
   'intervalo': 'La última actualización empezó hace menos de 10 minutos. Vuelve a pedirla después.',
@@ -44,6 +44,7 @@ function deActualizacion(r: Actualizacion): Salida {
     case 'actualizada': return bien({ actualizada: true, grupos: r.grupos, puntos: r.puntos })
     case 'fallo': return falla(r.mensaje, { motivo: r.motivo })
     case 'revocada': return falla('Atlassian dice que el acceso ya no vale: Jira quedó desconectado y se borró todo lo copiado. Hay que volver a conectar.', { constancia: r.constancia })
+    case 'en-espera': return falla(`Atlassian pidió no volver a llamar hasta ${r.hasta}. Se conservan los datos anteriores; se reintenta después.`, { hasta: r.hasta })
     default: return falla(ACTUALIZACION[r.estado])
   }
 }

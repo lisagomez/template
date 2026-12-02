@@ -44,6 +44,8 @@ export function proponeAlerta(cat: Catalogo, entrada: unknown, cuando = new Date
   const errores: ErrorValidacion[] = []
   if (!m) errores.push({ codigo: 'metrica_inexistente', ruta: 'metrica', mensaje: `la métrica «${g.metrica}» no existe en el catálogo` })
   else {
+    // Una métrica puede declarar que no admite alertas (las de Jira: la spec 021 deja fuera las alertas de rendimiento).
+    if (m.meta['alertas'] === false) errores.push({ codigo: 'esquema', ruta: 'metrica', mensaje: `«${g.metrica}» no admite alertas: su fuente las deja fuera de alcance` })
     if (!alcanza(m, `metric_time__${GRANO[g.ventana]}`)) errores.push({ codigo: 'dimension_invalida', ruta: 'ventana', mensaje: `«${g.metrica}» no se mide por ${GRANO[g.ventana]}: no admite una ventana ${g.ventana}` })
     if (g.unidad === 'pp' && unidadDe(m) !== '%') errores.push({ codigo: 'esquema', ruta: 'unidad', mensaje: 'puntos porcentuales solo para métricas en %' })
     for (const [i, f] of g.filtros.entries()) errores.push(...validaFiltro(cat, f, [g.metrica], `filtros[${i}]`))

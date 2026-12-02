@@ -27,13 +27,18 @@ export const FALLOS = {
 } as const
 export type MotivoFallo = keyof typeof FALLOS
 
-/** Un fallo de la actualización. El mensaje es fijo: nunca lleva valores de Jira, URLs ni credenciales (RF-32, RF-40). */
+/**
+ * Un fallo de la actualización. El mensaje es fijo: nunca lleva valores de Jira, URLs ni credenciales (RF-32, RF-40).
+ * `hasta`: en un 429, el instante antes del cual Atlassian pidió no volver a llamar (RF-34).
+ */
 export class FalloJira extends Error {
   readonly motivo: MotivoFallo
-  constructor(motivo: MotivoFallo) {
+  readonly hasta: number | null
+  constructor(motivo: MotivoFallo, hasta: number | null = null) {
     super(FALLOS[motivo])
     this.name = 'FalloJira'
     this.motivo = motivo
+    this.hasta = hasta
   }
 }
 
@@ -92,8 +97,9 @@ async function llama(l: Lector, metodo: 'GET' | 'POST', ruta: string, json?: unk
     if (r.status === 429) {
       const s = Number(r.headers.get('retry-after'))
       const segundos = Number.isFinite(s) && s >= 0 ? s : 60
-      if (r.headers.get('ratelimit-reason') === 'jira-quota-global-based') l.freno.hasta = Math.max(l.freno.hasta, l.reloj() + segundos * 1000)
-      if (intento >= INTENTOS_429 || segundos > ESPERA_MAXIMA_S) throw new FalloJira('limite')
+      const hasta = l.reloj() + segundos * 1000
+      if (r.headers.get('ratelimit-reason') === 'jira-quota-global-based') l.freno.hasta = Math.max(l.freno.hasta, hasta)
+      if (intento >= INTENTOS_429 || segundos > ESPERA_MAXIMA_S) throw new FalloJira('limite', hasta)
       await l.espera(segundos * 1000)
       continue
     }

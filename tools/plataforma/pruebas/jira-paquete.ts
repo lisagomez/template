@@ -45,6 +45,8 @@ test('TAR-18: ninguna dimensión, entidad, medida ni columna del paquete de Jira
   }
   const macro = sinComentarios(readFileSync(join(PAQUETE, 'macros', 'jira_fuente.sql'), 'utf8'))
   assert.ok(!/personas/.test(macro), 'el paquete ni siquiera lee cuántas personas tenía cada grupo')
+  const rutas = [...macro.matchAll(/read_json\('([^']*)'/g)].map((m) => m[1])
+  assert.deepEqual(rutas, ['{{ env_var("GN_JIRA") }}/*.json'], 'revisor: la macro lee solo la carpeta de Jira de SU tenant, sin subir ni bajar de ella')
 })
 
 test('TAR-18: cada métrica de Jira declara su nivel, que existe como dimensión, y de cuándo son sus datos', () => {
@@ -59,6 +61,7 @@ test('TAR-18: cada métrica de Jira declara su nivel, que existe como dimensión
     for (const g of grano) assert.ok(dimensiones.has(g), `${m.nombre}: el nivel ${g} no es una dimensión del paquete`)
     assert.match(m.meta, /frescura: "jira_actualizada", desactualizado_h: 48/, `${m.nombre} no dice de cuándo son sus datos`)
     assert.match(m.meta, /fuente: "Jira"/)
+    assert.match(m.meta, /alertas: false/, `${m.nombre} admite alertas de rendimiento, que la spec deja fuera`)
   }
   const etiqueta = metricas.filter((m) => m.nombre.includes('etiqueta'))
   assert.ok(etiqueta.length >= 3 && etiqueta.every((m) => /grano: \["proyecto__proyecto_nombre", "\w+__etiqueta"\]/.test(m.meta)), 'una etiqueta es de un proyecto: su nivel lleva los dos')

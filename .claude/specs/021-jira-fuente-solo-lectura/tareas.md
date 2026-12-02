@@ -449,7 +449,59 @@
       - la estimación sin aplicar;
       - la ventana otra vez de 12 meses.
 - [ ] **TAR-21 · `npm run validate` completo** tras el commit, y el CI.
-- [ ] **TAR-22 · Revisor fresco**, que no construyó: re-ejecuta las pruebas y los sabotajes de cero.
+      **`validate` hecho el 2026-12-02** sobre `eebd3cff`, con `npm ci` real en el worktree y `taskset -c 0-3`, con
+      `--sigue` para no pararse en el primer rojo. Resultado:
+      - 42 gates en verde, entre ellos typecheck, lint, build, gobernanza, regresión, `prueba:tools`,
+        `verifica:inventario`, `audita:fugas` y `audita:secretos`;
+      - 12 inactivos declarados con su motivo, que no cuentan como pasados;
+      - **un rojo: `verifica:specs`**, solo por la numeración correlativa. Falta la 020, que está en otra rama del
+        laboratorio. Desaparece cuando la 020 entre a `main` y esta rama la traiga.
+
+      **Falta el CI**: pide subir la rama, y la subida va por `!`. Antes del PR hay que traer `main` (va unos 32 commits
+      por detrás), repetir `npm ci` y el `validate`.
+- [x] **TAR-22 · Revisor fresco**, que no construyó: re-ejecuta las pruebas y los sabotajes de cero.
+      Hecho el 2026-12-02 por un agente que no construyó, en un worktree aparte fijado en `eebd3cff`, sin las
+      conclusiones del constructor. Resultado:
+      - re-ejecutó las suites: la plataforma 138 de 138 y el Estudio 48 de 50, con 2 saltadas;
+      - hizo 20 sabotajes propios;
+      - **veredicto: «con bloqueantes», uno.**
+
+      **B-1, bloqueante.** `jira_tocan` quedaba abierta a las superficies desde el segundo arranque del laboratorio. La
+      001 concede todas las funciones de `t25_priv` a las superficies y al sync, y `migra()` la reaplica en cada
+      arranque, ya con la función dentro. La prueba solo miraba una base recién creada. **Arreglado:** la 006 se la
+      quita a los dos roles después de la 001. Prueba nueva: reaplicar las migraciones no la abre.
+
+      **No bloqueantes, todos reproducidos por el revisor:**
+      - **Desconectar y volver a conectar mientras se refresca el token pisaba la credencial nueva con el token rotado
+        de la vieja.** Arreglado: el token rotado se guarda solo si la credencial sigue siendo la que se leyó.
+      - **Los puntos del día se escribían como total, y dos operaciones a la vez se perdían una a la otra.** Arreglado:
+        se suman.
+      - **Un refresco con un permiso de más descartaba el token rotado**, y a los 10 minutos un `invalid_grant` falso
+        borraba todo. Arreglado: se guarda antes de revisar los permisos. El simulado gana el interruptor
+        `escrituraAlRefrescar`.
+      - **RF-34 solo recordaba la espera de un 429 de cuota global.** Arreglado: una espera más larga que la que cabe
+        en una actualización se guarda en la fuente (`espera_hasta`, en la 006), y nada llama antes de esa hora. La
+        actualización devuelve `en-espera`, y `jira_estado` dice hasta cuándo.
+      - **Se podían proponer alertas de rendimiento sobre métricas de Jira**, que la spec deja fuera. Arreglado: las
+        métricas de Jira llevan `alertas: false`, y el Estudio no deja proponer alertas sobre una métrica así.
+      - **Cuatro sabotajes del revisor siguieron en verde por falta de prueba.** El código estaba bien en los cuatro;
+        ahora cada uno tiene su prueba:
+        - un nivel de dos dimensiones;
+        - la caché con una consulta mixta;
+        - la macro de dbt que podría leer fuera de la carpeta del tenant;
+        - los puntos sin dato cuando ningún ticket del grupo está estimado.
+      - **Dos límites del diseño y RF-32**, que no se arreglan en el código: los decide el laboratorio. Están en la AISIA,
+        en «Decisiones pendientes»:
+        - restar dos actualizaciones seguidas despeja el valor de un ticket;
+        - el mínimo de 3 cuenta personas por grupo, no por medida;
+        - RF-32 se cumple solo de forma pasiva.
+
+        RF-25, el Oráculo, sigue pendiente, como estaba declarado.
+
+      Cada arreglo tiene su prueba, que primero se vio en rojo y después en verde. Deshacer cada uno sobre el `dist` o la
+      migración devuelve su prueba al rojo, seis de seis. El de la credencial se hizo con `or true`, para que la
+      consulta siga siendo válida. Suites: la plataforma 144 de 144 y el Estudio 51 de 53, con las 2 de la capa real
+      saltadas. No hubo segunda vuelta del revisor sobre los arreglos.
 - [x] **TAR-23 · AISIA de esta fuente**, redactada como propuesta con `.claude/gobernanza/plantillas/aisia.md`.
       Redactada el 2026-12-02 en `aisia-propuesta.md`, junto a esta spec y fuera del registro, **sin firmar**. Cuando el
       laboratorio la firme pasa a `.claude/gobernanza/AISIA-jira-fuente.md` y el borrador se borra. Recoge diez daños

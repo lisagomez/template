@@ -6,6 +6,8 @@
 --     tiene que encontrar todavía: si la fuente se borró mientras tanto, no escribe nada);
 --   - el último intento, para el intervalo mínimo de la actualización a mano (D-11);
 --   - los puntos de Atlassian gastados hoy (D-13) y la hora UTC fija de la diaria (D-13);
+--   - hasta cuándo pidió Atlassian que no se le llame (RF-34), si pidió más de lo que se espera dentro de una
+--     actualización;
 --   - la zona del tenant, en la que se cuentan los meses (D-5).
 -- La constancia de cada desconexión queda aparte, solo con conteos (RF-37).
 
@@ -18,7 +20,8 @@ alter table t25.fuentes_jira
   add column if not exists actualizada timestamptz,
   add column if not exists error jsonb,
   add column if not exists dia date,
-  add column if not exists puntos integer not null default 0;
+  add column if not exists puntos integer not null default 0,
+  add column if not exists espera_hasta timestamptz;
 
 -- El admin de datos elige los proyectos por superficie, y solo puede tocar esa columna (RF-6 a RF-8).
 drop policy if exists fuentes_jira_elige on t25.fuentes_jira;
@@ -62,4 +65,7 @@ create or replace function t25_priv.jira_tocan(ahora timestamptz) returns setof 
   order by tenant_id
 $$;
 revoke execute on function t25_priv.jira_tocan(timestamptz) from public;
+-- La 001 concede todas las funciones de t25_priv a las superficies y al sync, y se reaplica en cada arranque, ya con
+-- esta dentro: se les quita aquí, que corre después (hallazgo del revisor fresco, B-1).
+revoke execute on function t25_priv.jira_tocan(timestamptz) from t25_superficie, t25_sync;
 grant execute on function t25_priv.jira_tocan(timestamptz) to t25_fuentes;

@@ -89,6 +89,14 @@
    llegan al proveedor del modelo, y un modelo puede seguir un texto inyectado.
 10. **Desconectar por un `invalid_grant`.** Un cambio de contraseña, por ejemplo, desconecta y borra todo (D-14). Con
     D-1 no se pierde nada que Jira no tenga, pero el cliente se queda sin métricas hasta que vuelve a conectar.
+11. **Restar dos actualizaciones seguidas** (hallazgo del revisor fresco). Si un grupo se ve en las dos y entre ellas
+    un solo ticket cambia (se termina, se borra o cambia de proyecto), la diferencia entre las dos fotos es ese ticket.
+    Quien sepa en Jira de quién es, lo atribuye a una persona. D-3 protege contra la resta dentro de un mismo periodo,
+    no entre fotos de días distintos. Es el límite de publicar agregados que cambian cada día; cerrarlo pediría añadir
+    ruido o publicar con menos frecuencia.
+12. **El mínimo cuenta personas por grupo, no por medida** (hallazgo del revisor fresco). Un sprint de 5 personas se
+    ve entero, y su arrastre puede ser un solo ticket, es decir, de una persona. Cumple la letra de RF-21. Exigir 3
+    personas también en cada medida ocultaría muchas cifras.
 
 ## 3. Severidad × probabilidad × reversibilidad
 
@@ -104,6 +112,8 @@
 | 8. Lo borrado en los respaldos | Baja-media | Cierta mientras rote el respaldo | Sí, al rotar |
 | 9. Texto inyectado en el modelo | Media | Baja-media | Sí, si nadie actúa sobre la respuesta |
 | 10. Desconexión por `invalid_grant` | Baja | Baja-media | Sí: se vuelve a conectar |
+| 11. Restar dos fotos seguidas | Media | Media: basta mirar el día siguiente | No: lo visto no se desve |
+| 12. Una medida de una sola persona dentro de un grupo visible | Media | Alta: el arrastre de un sprint suele ser de pocos tickets | No |
 
 ## 4. Mitigaciones
 
@@ -119,8 +129,11 @@
   - La primera conexión real mide las formas [D] y obliga a revisar esta AISIA.
 - **4 y 5.**
   - Al elegir proyectos se estima su coste y lo que no cabe no se elige, con números.
-  - El presupuesto es por tenant y día, y cada tenant actualiza a su hora fija.
-  - Un 429 de cuota global frena a todos, y la actualización a mano espera 10 minutos.
+  - El presupuesto es por tenant y día, y cada tenant actualiza a su hora fija. Los puntos del día se suman, nunca se
+    pisan: antes, dos operaciones a la vez se perdían una a la otra y el presupuesto se podía esquivar (revisor).
+  - Un 429 de cuota global frena a todos, y la actualización a mano espera 10 minutos. Si Atlassian pide esperar más
+    de lo que se espera dentro de una actualización, se guarda y nada vuelve a llamar antes de esa hora (RF-34;
+    antes solo se recordaba el de cuota global, revisor).
   - **Antes del primer cliente real se pide a Atlassian la cuota por cliente.** Mientras no llegue, el tope de
     tenants está escrito en `evidencia/jira-cuota.md`.
   - A un equipo de menos de 3 personas, `jira_metricas` le dice por qué no ve cada grupo (RF-21).
@@ -135,7 +148,24 @@
   desconectado.
 - **9.** Los valores de Jira salen como datos, marcados así en `jira_metricas` (RF-14). Las herramientas de la fuente
   no escriben nada: un agente engañado no puede tocar Jira (RF-26, solo lectura en la puerta).
-- **10.** La constancia de la revocación le dice al admin que vuelva a conectar, y con D-1 todo se recalcula.
+- **10.** La constancia de la revocación le dice al admin que vuelva a conectar, y con D-1 todo se recalcula. El token
+  rotado se guarda antes de revisar sus permisos (D-14): un refresco con un permiso de más ya no deja la credencial
+  vieja, que a los 10 minutos daba un `invalid_grant` falso y borraba todo (revisor). Tampoco pisa la credencial de
+  una conexión nueva hecha en medio (revisor).
+- **11 y 12. No hay mitigación en el código: lo decide el laboratorio** (ver «Decisiones pendientes»).
+
+## Decisiones pendientes del laboratorio
+
+Lo encontró el revisor fresco (TAR-22). No son defectos del código: son límites del diseño que la spec no decidió.
+
+- **Daño 11, restar dos fotos seguidas.** Se puede aceptar como límite, igual que el daño 2, porque el admin del
+  cliente ya ve en su Jira quién lleva cada ticket. Si no, las opciones son añadir ruido o publicar con menos
+  frecuencia, y las dos cambian la spec.
+- **Daño 12, el mínimo por medida.** O se queda por grupo, como dice RF-21, o se exige también en cada medida (por
+  ejemplo, que el arrastre de un sprint sea de 3 personas o más), a costa de ocultar muchas cifras.
+- **RF-32 se cumple solo de forma pasiva.** El motivo de un fallo se ve en `jira_estado`, y lo lee cualquiera con
+  `datos:leer`, pero nadie avisa al admin de datos. Avisarle de verdad necesita un canal (correo u otro), y un canal
+  es superficie nueva, con su C3 y su C4.
 
 ## 5. Decisión propuesta
 

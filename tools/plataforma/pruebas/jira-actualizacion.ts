@@ -13,6 +13,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, beforeEach, test } from 'node:test'
+import { migra } from '../dist/base/pglite.js'
 import { comoRol, type Base } from '../dist/base/tipos.js'
 import { almacenEnCarpeta, type AlmacenJira } from '../dist/fuentes/jira/almacen.js'
 import { actualizaDiarias, actualizaJira, estadoJira, type DepsActualiza } from '../dist/fuentes/jira/actualiza.js'
@@ -79,7 +80,7 @@ after(async () => {
 })
 beforeEach(async () => {
   await base.ejecuta('delete from t25.fuentes_jira; delete from t25.jira_consentimientos;')
-  Object.assign(sim.interruptores, { concederEscritura: false, quitarDelConsentimiento: [], revocado: false, caer: 0, limitar: { restantes: 0, retryAfter: 1, razon: 'jira-quota-global-based' } })
+  Object.assign(sim.interruptores, { concederEscritura: false, escrituraAlRefrescar: false, quitarDelConsentimiento: [], revocado: false, caer: 0, limitar: { restantes: 0, retryAfter: 1, razon: 'jira-quota-global-based' } })
   rmSync(join(dir, 'tenants'), { recursive: true, force: true })
   ahora = INICIO
   esperas.length = 0
@@ -490,4 +491,73 @@ test('TAR-20: la búsqueda por sprint solo va por los sprints a caballo de la ve
   } finally {
     await otro.cierra()
   }
+})
+
+// --- Hallazgos del revisor fresco (TAR-22) ---------------------------------------------------------------------------
+
+test('revisor B-1: reaplicar las migraciones (cada arranque del laboratorio) no abre jira_tocan a las superficies', async () => {
+  await migra(base)
+  for (const rol of ['t25_superficie', 't25_sync'] as const) {
+    await assert.rejects(comoRol(base, rol, { tenant: 't-norte', sub: 'x', roles: ['analista'] }, (s) => s.consulta('select t25_priv.jira_tocan(now())')), /permission denied/, rol)
+  }
+})
+
+test('revisor: desconectar y volver a conectar mientras una actualización renueva el token no pisa la credencial nueva', async () => {
+  await conecta(GOLFO)
+  await elige(GOLFO, ['ALFA'])
+  const p = conPausa((u) => u.pathname.endsWith('/oauth/token'))
+  const vieja = actualizaJira(deps({ fetch: p.f }), 't-golfo', aMano(GOLFO))
+  await p.llego(vieja)
+  assert.ok((await desconecta(deps(), GOLFO)).ok)
+  await conecta(GOLFO)
+  const nueva = await leeRefresco({ base, llave }, 't-golfo')
+  p.suelta()
+  assert.equal((await vieja).estado, 'descartada')
+  assert.equal(await leeRefresco({ base, llave }, 't-golfo'), nueva, 'la credencial de la conexión nueva sigue siendo la suya')
+  assert.equal(await almacen.lee('t-golfo'), null, 'la actualización vieja no escribió agregados')
+})
+
+test('revisor · D-13: los puntos del día se suman, no se pisan, aunque una consulta termine durante una actualización', async () => {
+  await conecta(GOLFO)
+  await elige(GOLFO, ['ALFA'])
+  const puntos = async () => Number((await filas("select puntos from t25.fuentes_jira where tenant_id = 't-golfo'"))[0]?.['puntos'])
+  const [antes, cobradosAntes] = [await puntos(), sim.registro.puntos]
+  const p = conPausa((u) => u.pathname.endsWith('/search/jql'))
+  const act = actualizaJira(deps({ fetch: p.f }), 't-golfo', aMano(GOLFO))
+  await p.llego(act)
+  assert.ok((await proyectosDisponibles(deps(), GOLFO)).ok)
+  p.suelta()
+  assert.equal((await act).estado, 'actualizada')
+  assert.equal(await puntos() - antes, sim.registro.puntos - cobradosAntes, 'lo que cuenta el tenant es todo lo que cobró Atlassian')
+})
+
+test('revisor · D-14: si el refresco trae un permiso de más, el token rotado se guarda igual y ese acceso no se usa; la siguiente actualización no es una revocación', async () => {
+  await conecta(GOLFO)
+  await elige(GOLFO, ['ALFA'])
+  sim.interruptores.escrituraAlRefrescar = true
+  ahora += 11 * MIN
+  const pedidas = sim.registro.peticiones.length
+  const r = await actualizaJira(deps(), 't-golfo', aMano(GOLFO))
+  assert.deepEqual(r.estado === 'fallo' ? r.motivo : r.estado, 'permisos')
+  assert.equal(sim.registro.peticiones.length, pedidas, 'con un acceso de más no se lee nada')
+  sim.interruptores.escrituraAlRefrescar = false
+  ahora += 11 * MIN
+  assert.equal((await actualizaJira(deps(), 't-golfo', aMano(GOLFO))).estado, 'actualizada', 'el token rotado quedó guardado: no hay invalid_grant')
+})
+
+test('revisor · RF-34: si Atlassian pide esperar más de lo que se espera dentro de una actualización, se recuerda y no se vuelve a llamar antes', async () => {
+  await conecta(GOLFO)
+  await elige(GOLFO, ['ALFA'])
+  sim.interruptores.limitar = { restantes: 1, retryAfter: 7200, razon: 'jira-quota-tenant-based' }
+  ahora += 11 * MIN
+  const r = await actualizaJira(deps(), 't-golfo', aMano(GOLFO))
+  assert.deepEqual(r.estado === 'fallo' ? r.motivo : r.estado, 'limite')
+  const pedidas = sim.registro.peticiones.length
+  ahora += 11 * MIN
+  assert.equal((await actualizaJira(deps(), 't-golfo', aMano(GOLFO))).estado, 'en-espera')
+  assert.equal((await proyectosDisponibles(deps(), GOLFO)).ok, false, 'tampoco la lista de proyectos')
+  assert.equal(sim.registro.peticiones.length, pedidas, 'ninguna llamada antes de la hora que pidió Atlassian')
+  assert.ok((await estadoJira(deps(), GOLFO)).esperaHasta, 'el estado dice hasta cuándo')
+  ahora += 2 * 60 * MIN
+  assert.equal((await actualizaJira(deps(), 't-golfo', aMano(GOLFO))).estado, 'actualizada')
 })

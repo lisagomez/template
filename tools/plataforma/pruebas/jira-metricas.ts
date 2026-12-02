@@ -238,3 +238,15 @@ test('el mes se cuenta en la zona del tenant: el 1 de diciembre a las 03:00 UTC 
   assert.deepEqual(meses(calculaMetricas(lectura({ ahora: borde, zona: 'America/Mexico_City' }))), ['2026-11'])
   assert.throws(() => calculaMetricas(lectura({ zona: 'Marte/Olympus' })), RangeError, 'una zona que no existe no cae a UTC')
 })
+
+test('revisor · RNF-4: con campo de estimación pero ningún ticket estimado en el grupo, los puntos salen sin dato, no cero', () => {
+  const sinEstimar = j.tickets.map((t) => ({ ...t.api, fields: { ...t.api.fields, customfield_10016: null } }))
+  const historias = Object.fromEntries(j.tickets.map((t) => [t.api.id, t.historias.filter((h) => h.items[0]?.fieldId !== 'customfield_10016')]))
+  const m = calculaMetricas(lectura({ tickets: sinEstimar, historias }))
+  const s101 = m.sprints.find((s) => s.sprint === 101)
+  assert.ok(s101?.visible)
+  assert.deepEqual([s101.terminado.puntos, s101.terminado.sinEstimar === s101.terminado.tickets], [null, true])
+  const b = m.backlog.find((g) => g.proyecto === 'ALFA' && g.etiqueta === null)
+  assert.ok(b?.visible)
+  assert.equal(b.tamano.puntos, null)
+})
