@@ -172,9 +172,63 @@
       `TPL-piloto-buzon-cfdi` entra en la fila del Extractor documental del índice del portafolio. El contrato del
       extractor dice que su «Costo actual» se medirá con este piloto (RF-23, RF-24).
 
+## Fase 8b — Enmienda del 2026-11-28: estatus ante el SAT y lista del art. 49 Bis
+
+> Sale de la enmienda de la spec (RF-31 a RF-52 y RF-8 enmendado) y de la sección del mismo nombre en el plan, aprobados
+> por el laboratorio el 2026-11-28. Va
+> antes del checkpoint humano y con corpus sintético, como las fases 2 a 8. Las tareas siguen en TAR-25 para no
+> renumerar las de las fases 9 y 10, que se citan desde fuera.
+
+- [x] **TAR-25 · Formatos medidos antes de escribir un lector** (2026-11-28, con fuentes primarias):
+      - **Metadatos de la descarga masiva** (WS v1.5): separador `~` sin entrecomillado (manual del SAT), encabezado
+        de 12 columnas `Uuid~RfcEmisor~…~Estatus~FechaCancelacion`, fin de línea CRLF con saltos sueltos DENTRO de los
+        nombres. `Estatus` 1 vigente y 0 cancelado (catálogos de dos librerías; ningún renglón real con 0 a la vista).
+        **El archivo no trae la fecha de la solicitud**, ni la traen las respuestas del servicio: la declara quien
+        importa. Si la solicitud omite `EstadoComprobante`, el SAT entrega solo vigentes: lo que no viene no prueba
+        nada. La codificación no se pudo medir sin un archivo real: se detecta (UTF-8 o Latin-1).
+      - **Verificador** (`ConsultaCFDIService`): `Estado` es «Vigente», «Cancelado» o «No Encontrado» (el último,
+        medido con datos ficticios). Su `ValidacionEFOS` es del 69-B, no del 49 Bis.
+      - **Art. 49 Bis en el DOF**: primera publicación el 2026-07-10
+        (https://dof.gob.mx/nota_detalle.php?codigo=5793257&fecha=10/07/2026). Cada oficio trae un anexo con RFC,
+        nombre, oficio de resolución y fechas de notificación, **sin folios, periodo ni montos**: la bandera solo
+        puede ir por RFC. Al 2026-11-28, 16 oficios con 16 contribuyentes. El número de oficio se parece al de las
+        listas del 69-B: se buscan por «fracción X del artículo 49 Bis». En datos abiertos del SAT no está.
+      La nota completa, con citas, quedó fuera del repo (en el scratchpad de la sesión): aquí va lo que decide.
+- [x] **TAR-26 · Migración del estatus y del art. 49 Bis** (`20261128100000_buzon_estatus_49bis.sql`): estatus casados
+      por documento, importaciones con fuente, fecha declarada o no y huella, la marca de revisado que pone la base
+      una sola vez, las publicaciones del art. 49 Bis por RFC (desde 2026, nunca del futuro) y `horas_estatus` en
+      `buzon_horas`, que puede ir vacía. Redefine la regla de confirmación, el retiro y el cierre, y la constancia
+      cuenta lo nuevo. `prueba:migraciones` en verde.
+      **Las siembras se apuntan a la definición VIGENTE** (`vigenteDe` en `despacho-pglite.mjs`): al redefinir tres
+      funciones, cuatro siembras viejas dejaron de sembrar. Ya había pasado en la fase 6.
+- [x] **TAR-27 · Importar el estatus** (`services/estatus.ts`, `servidor/estatus.ts`, `/api/buzon/estatus`): el
+      lector se elige por el contenido (metadatos del SAT o CSV mínimo); casa por folio exacto; lo que no casa, lo
+      anterior a la emisión, lo futuro y lo que trae dos estatus distintos no se asigna y se cuenta con su motivo.
+      **El estatus va a cada documento con ese folio**: lo cazó el recorrido. El mismo folio estaba, como «receptor
+      ajeno», en el buzón de otra pyme, y con un documento por folio el estatus caía en el ajeno.
+- [x] **TAR-28 · El bloqueo del RF-39**, en la base: con el último estatus «cancelado» o «no encontrado» sin marca,
+      no se confirma, tampoco por la API a mano. Siembra que quita la condición: se confirmaría.
+- [x] **TAR-29 · Lo que ve el contador** (`revision-documento.tsx`): estatus con fecha, fuente y «fecha declarada»
+      si lo es; «estatus no consultado» sin bloqueo; la discrepancia entre estatus; la bandera del art. 49 Bis con
+      oficio, fecha del DOF, la nota y la regla del plazo. Pruebas: ningún texto dice «válido», «deducible», «fecha
+      límite», «vence el» ni «a más tardar».
+- [x] **TAR-30 · Alta de una publicación del art. 49 Bis** (`alta-49bis.tsx`, `/api/buzon/lista-49bis`): primero el
+      alcance («esto marcará N CFDI de M pymes»), después guardar; RFC con formato y sin repetir.
+- [x] **TAR-31 · Avisos tras confirmar** (`services/avisos.ts`, `avisos-tras-confirmar.tsx`): calculados, sin tabla.
+      La contabilidad y el CSV de confirmados no cambian.
+- [x] **TAR-32 · Tiempo de estatus**: columna aparte en el registro y al final del CSV de cifras (`horas_estatus`),
+      vacía en el mes previo; el guardián anti-fuga sigue igual.
+- [x] **TAR-33 · Recorrido e inventario** (2026-11-28):
+      - `prueba:buzon`: **150 pruebas en verde** (113 antes de la enmienda; 37 nuevas), en **84 s con dos
+        núcleos**. Había llegado a 137 s contra un tope de 120: el arnés ahora clona una base ya migrada en vez de
+        migrar en cada prueba (ver aprendizajes del plan);
+      - **recorrido contra el stack real: 42 de 42 pasos** (eran 29), con las capturas `08b` a `08e`;
+      - `TPL-piloto-buzon-cfdi` cubre la migración nueva; `inventario:vista` al día.
+
 ## Fase 9 — Checkpoint humano (sin código)
 
 - [ ] **TAR-21 · Antes del primer documento real**:
+  - fase 8b cerrada (enmienda del 2026-11-28);
   - despacho elegido;
   - su máquina medida (duda 5);
   - duda 1 resuelta;

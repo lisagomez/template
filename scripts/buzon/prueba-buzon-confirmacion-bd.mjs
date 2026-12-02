@@ -6,9 +6,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { despacho, HUELLA, nuevaPyme, consiente } from './despacho-pglite.mjs';
+import { despacho, HUELLA, nuevaPyme, consiente, vigenteDe } from './despacho-pglite.mjs';
 
-const LECTURA = '20261007120000_buzon_lectura.sql';
+// La regla de confirmación nació en la fase 4 y se redefine al crecer: se siembra en su definición vigente.
+const CONFIRMACION = vigenteDe('buzon_regla_de_confirmacion');
 const FOLIO = 'A1B2C3D4-0000-4000-8000-000000000001';
 const campo = (clave, valor, porRevisar = false) => ({
   clave, valor, confianza: porRevisar ? 0.5 : 1, procedencia: porRevisar ? 'ocr' : 'xml', evidencia: porRevisar ? 'motor' : 'exacto', revisionHumana: porRevisar,
@@ -92,7 +93,7 @@ test('RF-13: el mismo folio no entra dos veces como XML; su impresa sí entra (s
 
 test('siembra: sin la regla de campos por revisar, se confirmaría con uno pendiente (RF-17 la mide de verdad)', async () => {
   const { db, documento, confirma } = await conPyme([
-    "raise exception 'quedan campos por revisar: no se confirma (RF-17)';", 'null;', LECTURA,
+    "raise exception 'quedan campos por revisar: no se confirma (RF-17)';", 'null;', CONFIRMACION,
   ]);
   const id = await documento({ tipo: 'impresa', campos: [...LIMPIOS, campo('fecha', '2026-1O-01', true)] });
   await confirma(id);
@@ -101,7 +102,7 @@ test('siembra: sin la regla de campos por revisar, se confirmaría con uno pendi
 
 test('siembra: sin la regla del receptor, se confirmaría el CFDI de otra pyme (RF-12 la mide de verdad)', async () => {
   const { db, documento, confirma } = await conPyme([
-    "raise exception 'el receptor no es la pyme de este buzón: no se confirma aquí (RF-12)';", 'null;', LECTURA,
+    "raise exception 'el receptor no es la pyme de este buzón: no se confirma aquí (RF-12)';", 'null;', CONFIRMACION,
   ]);
   const id = await documento({ campos: [campo('uuid', FOLIO), campo('rfc_receptor', 'XYZ040506AB1')] });
   await confirma(id);

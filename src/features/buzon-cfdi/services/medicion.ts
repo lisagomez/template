@@ -9,7 +9,11 @@ import { RFC } from '../types/index.ts'
 
 export type Fase = 'previo' | 'piloto'
 
-export interface RegistroDeHoras { readonly pyme_id: string; readonly mes: string; readonly fase: Fase; readonly horas: number; readonly cfdi_recibidos: number | null }
+export interface RegistroDeHoras {
+  readonly pyme_id: string; readonly mes: string; readonly fase: Fase; readonly horas: number; readonly cfdi_recibidos: number | null
+  /** El tiempo de consultar e importar el estatus, aparte de la captura (RF-51, RF-52). Vacío no es cero. */
+  readonly horas_estatus?: number | null
+}
 export interface PymeMedida { readonly id: string; readonly seudonimo: string; readonly consiente: boolean }
 export interface DocumentoMedido {
   readonly pyme_id: string; readonly tipo: 'xml' | 'impresa'; readonly estado: string; readonly uuid: string | null
@@ -24,6 +28,8 @@ export interface CifraDelMes {
   readonly cfdi_recibidos: number | null
   /** Solo en el mes del piloto: los CFDI recibidos ese mes que no estaban confirmados al cerrarlo (RF-22). */
   readonly proporcion_pendientes: number | null
+  /** Aparte de `horas`, nunca sumado a ellas (RF-52, RF-8 enmendado el 2026-11-28). */
+  readonly horas_estatus: number | null
 }
 
 const mesDe = (fecha: string) => fecha.slice(0, 7)
@@ -57,14 +63,14 @@ export function cifras(pymes: readonly PymeMedida[], horas: readonly RegistroDeH
     if (!pyme) continue
     const mes = mesDe(r.mes)
     if (r.fase === 'previo') {
-      filas.push({ pyme, mes, fase: 'previo', horas: r.horas, cfdi_recibidos: r.cfdi_recibidos, proporcion_pendientes: null })
+      filas.push({ pyme, mes, fase: 'previo', horas: r.horas, cfdi_recibidos: r.cfdi_recibidos, proporcion_pendientes: null, horas_estatus: r.horas_estatus ?? null })
       continue
     }
     const delMes = cfdiDelMes(documentos, r.pyme_id, mes)
     const cierre = finDeMes(mes)
     const pendientes = delMes.filter((d) => !d.confirmado_en || d.confirmado_en >= cierre).length
     filas.push({ pyme, mes, fase: 'piloto', horas: r.horas, cfdi_recibidos: delMes.length,
-      proporcion_pendientes: delMes.length ? Math.round((pendientes / delMes.length) * 10000) / 10000 : null })
+      proporcion_pendientes: delMes.length ? Math.round((pendientes / delMes.length) * 10000) / 10000 : null, horas_estatus: r.horas_estatus ?? null })
   }
   filas.sort((a, b) => a.pyme.localeCompare(b.pyme) || a.mes.localeCompare(b.mes))
   const fasesPorPyme = new Map<string, Set<Fase>>()
@@ -85,8 +91,9 @@ export function sinFugas(texto: string): string[] {
 
 /** El CSV de cifras para el laboratorio: seudónimo y números. Si algo con forma de dato de una pyme se cuela, falla. */
 export function cifrasACsv(filas: readonly CifraDelMes[]): string {
-  const cuerpo = filas.map((f) => [f.pyme, f.mes, f.fase, f.horas, f.cfdi_recibidos ?? '', f.proporcion_pendientes ?? ''].join(','))
-  const texto = ['pyme,mes,fase,horas,cfdi_recibidos,proporcion_pendientes', ...cuerpo].join('\r\n') + '\r\n'
+  // `horas_estatus` va al final: quien ya lee las seis primeras columnas no se entera (RF-8 enmendado el 2026-11-28).
+  const cuerpo = filas.map((f) => [f.pyme, f.mes, f.fase, f.horas, f.cfdi_recibidos ?? '', f.proporcion_pendientes ?? '', f.horas_estatus ?? ''].join(','))
+  const texto = ['pyme,mes,fase,horas,cfdi_recibidos,proporcion_pendientes,horas_estatus', ...cuerpo].join('\r\n') + '\r\n'
   const fugas = sinFugas(texto)
   if (fugas.length) throw new Error(`las cifras no salen: llevan ${fugas.join(' y ')} (RF-8)`)
   return texto

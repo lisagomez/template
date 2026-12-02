@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { pendientes } from '@/features/buzon-cfdi/services/lectura';
+import type { LoQueSeVe } from '@/features/buzon-cfdi/services/estatus';
+import type { Bandera49Bis } from '@/features/buzon-cfdi/services/lista-49bis';
 import type { BanderaSat } from '@/features/buzon-cfdi/services/lista-69b';
 import type { DocumentoDelBuzon, Revision } from '@/features/buzon-cfdi/types';
 
@@ -10,16 +12,19 @@ const ESTADO: Record<DocumentoDelBuzon['estado'], string> = {
   en_revision: 'En revisión', receptor_ajeno: 'Receptor ajeno', emparejada: 'Impresa de un XML', confirmado: 'Confirmado',
 };
 
+interface Props { doc: DocumentoDelBuzon; bandera?: BanderaSat | null; estatus?: LoQueSeVe; bandera49?: Bandera49Bis | null }
+
 /**
- * Un CFDI, campo por campo. Lo dudoso (evidencia solo de imagen, RF-11) y cada discrepancia con su XML (RF-14) se
- * revisan aquí; mientras quede algo, no se confirma (RF-17). Se confirma de uno en uno: no hay «confirmar todos».
+ * Un CFDI, campo por campo. Lo dudoso (evidencia solo de imagen, RF-11), cada discrepancia con su XML (RF-14) y un
+ * estatus «cancelado» o «no encontrado» (RF-39) se revisan aquí; mientras quede algo, no se confirma (RF-17). Se
+ * confirma de uno en uno: no hay «confirmar todos». Sin estatus importado, se dice y no bloquea (RF-37, RF-38).
  */
-export function RevisionDocumento({ doc, bandera }: { doc: DocumentoDelBuzon; bandera?: BanderaSat | null }) {
+export function RevisionDocumento({ doc, bandera, estatus, bandera49 }: Props) {
   const router = useRouter();
   const [aviso, setAviso] = useState('');
-  const faltan = pendientes(doc);
+  const faltan = [...pendientes(doc), ...(estatus?.porRevisar ? ['revisar el estatus ante el SAT («cancelado» o «no encontrado»)'] : [])];
   const abierto = doc.estado === 'en_revision';
-  async function manda(r: Revision) {
+  async function manda(r: Revision | { accion: 'estatus' }) {
     setAviso('');
     const resp = await fetch(`/api/buzon/documentos/${doc.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) });
     const d = await resp.json().catch(() => ({}));
@@ -33,6 +38,17 @@ export function RevisionDocumento({ doc, bandera }: { doc: DocumentoDelBuzon; ba
         <span className="text-sm text-gray-600">{doc.tipo === 'xml' ? 'XML' : 'Impresa'} · {ESTADO[doc.estado]}</span>
       </header>
       <p className="text-xs text-gray-600">Folio fiscal: {doc.uuid ?? 'no leído'} · <b data-prueba="sello">Sello no verificado</b>: leer bien no es autenticar.</p>
+      {estatus && (
+        <div className={`rounded-lg p-2 text-sm ${estatus.alerta ? 'bg-aviso-suave text-aviso-texto' : 'bg-muted text-muted-foreground'}`}
+          data-prueba="estatus" data-alerta={estatus.alerta}>
+          <p>{estatus.texto}</p>
+          {estatus.discrepancia && <p className="text-xs" data-prueba="estatus-discrepancia">{estatus.discrepancia}</p>}
+          {estatus.porRevisar && abierto && <button onClick={() => manda({ accion: 'estatus' })} className="mt-1 rounded border px-2" data-prueba="estatus-revisado">Estatus revisado</button>}
+        </div>
+      )}
+      {bandera49 && (
+        <p className="rounded-lg bg-aviso-suave p-2 text-sm text-aviso-texto" data-prueba="bandera-49bis">{bandera49.texto}</p>
+      )}
       {bandera && (
         <p className={`rounded-lg p-2 text-sm ${bandera.alerta ? 'bg-amber-50 text-amber-900' : 'bg-gray-50 text-gray-700'}`}
           data-prueba="bandera-69b" data-alerta={bandera.alerta}>{bandera.texto}</p>
