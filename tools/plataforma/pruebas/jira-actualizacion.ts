@@ -59,6 +59,11 @@ const deps = (o: Partial<DepsActualiza> = {}): DepsActualiza => ({
 })
 const aMano = (q: Quien) => ({ manual: true, actor: q.sub })
 const carpeta = (t: string) => join(dir, 'tenants', t)
+/** Tras borrar, la carpeta de Jira del tenant conserva solo `vacio.json`, que no lleva datos y la capa semántica necesita. */
+const soloVacio = (t: string): boolean => {
+  const d = join(carpeta(t), 'fuente', 'jira')
+  return existsSync(d) && JSON.stringify(readdirSync(d)) === '["vacio.json"]' && readFileSync(join(d, 'vacio.json'), 'utf8').trim() === '{}'
+}
 
 before(async () => {
   ;({ base } = await controlSembrado())
@@ -312,7 +317,7 @@ test('TAR-12 · RF-38: la revocación desconecta, borra todo y deja una constanc
   assert.deepEqual(r.estado === 'revocada' ? { ...r.constancia?.conteos, grupos: grupos > 0 } : null, { credenciales: 1, proyectos: 1, archivos: 1, grupos: true })
   assert.equal((await filas('select * from t25.fuentes_jira')).length, 0)
   assert.equal((await filas('select * from t25_priv.jira_secretos')).length, 0)
-  assert.ok(!existsSync(join(carpeta('t-golfo'), 'fuente', 'jira')))
+  assert.ok(soloVacio('t-golfo'))
   const admin = await estadoJira(deps(), GOLFO)
   assert.deepEqual([admin.conectada, admin.constancia?.motivo], [false, 'revocacion'])
   assert.equal((await estadoJira(deps(), { ...GOLFO, roles: ['direccion'] })).constancia, null, 'la constancia es del admin de datos')
@@ -392,7 +397,7 @@ test('RF-35: un ticket borrado en Jira deja de pesar en la siguiente actualizaci
 
 // --- TAR-14 · la desconexión ---------------------------------------------------------------------------------------
 
-test('TAR-14 · sabotaje: después de desconectar no queda nada: ni el token, ni la fuente, ni los agregados, ni su carpeta', async () => {
+test('TAR-14 · sabotaje: después de desconectar no queda nada: ni el token, ni la fuente, ni los agregados (de su carpeta, solo el vacío)', async () => {
   await conecta(GOLFO)
   await elige(GOLFO, ['ALFA', 'GAMMA'])
   await actualizaJira(deps(), 't-golfo', aMano(GOLFO))
@@ -408,7 +413,7 @@ test('TAR-14 · sabotaje: después de desconectar no queda nada: ni el token, ni
     const texto = JSON.stringify(await filas(`select * from ${String(t)}`))
     for (const x of buscados) assert.ok(!texto.includes(x), `«${x.slice(0, 12)}…» sigue en ${String(t)}`)
   }
-  assert.ok(!existsSync(join(carpeta('t-golfo'), 'fuente', 'jira')), 'la carpeta de Jira del tenant ya no existe')
+  assert.ok(soloVacio('t-golfo'), 'en la carpeta de Jira del tenant solo queda el vacío, sin datos')
   if (existsSync(carpeta('t-golfo'))) {
     for (const a of readdirSync(carpeta('t-golfo'), { recursive: true, withFileTypes: true }).filter((x) => x.isFile())) {
       const texto = readFileSync(join(a.parentPath, a.name), 'utf8')
@@ -436,6 +441,6 @@ for (const [donde, cuando] of [['durante la lectura', (u: URL) => u.pathname.end
     assert.equal((await enCurso).estado, 'descartada')
     assert.equal((await filas('select * from t25.fuentes_jira')).length, 0)
     assert.equal((await filas('select * from t25_priv.jira_secretos')).length, 0, 'el token rotado no resucita la credencial')
-    assert.ok(!existsSync(join(carpeta('t-golfo'), 'fuente', 'jira')), 'ningún agregado escrito después del borrado')
+    assert.ok(soloVacio('t-golfo'), 'ningún agregado escrito después del borrado')
   })
 }

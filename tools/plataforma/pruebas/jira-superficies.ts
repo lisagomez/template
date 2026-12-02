@@ -150,7 +150,9 @@ async function a2a(q: Quien, skill: string, datos: Record<string, unknown> = {},
 /** El CLI en otro proceso, sin bloquear este: el MCP remoto al que llama vive aquí (con `spawnSync` se esperan mutuamente). */
 function cli(args: string[], env: Record<string, string> = {}): Promise<{ codigo: number; salida: string; errores: string }> {
   return new Promise((ok, mal) => {
-    const h = spawn(process.execPath, [CLI, ...args], { env: { PATH: process.env['PATH'] ?? '', T25_MCP: 'http://127.0.0.1:1/mcp', ...env } })
+    // Un entorno mínimo, sin heredar nada de este proceso (ni un token que hubiera en el entorno de quien corre la prueba).
+    const entorno = { PATH: process.env['PATH'] ?? '', T25_MCP: 'http://127.0.0.1:1/mcp', ...env } as unknown as NodeJS.ProcessEnv
+    const h = spawn(process.execPath, [CLI, ...args], { env: entorno })
     let salida = ''
     let errores = ''
     h.stdout.on('data', (d: Buffer) => { salida += d.toString('utf8') })

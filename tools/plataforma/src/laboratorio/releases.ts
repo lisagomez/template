@@ -9,7 +9,8 @@ export interface DefRelease {
   readonly version: string
   readonly notas: string
   readonly minimoInstalado: string | null
-  readonly semantica: { readonly version: string; readonly parches: readonly ParcheTexto[]; readonly explicaciones?: Record<string, string> }
+  /** `archivos`: una carpeta de `tools/plataforma/laboratorio/` cuyos archivos se AÑADEN al paquete (nunca pisan uno). */
+  readonly semantica: { readonly version: string; readonly parches: readonly ParcheTexto[]; readonly archivos?: string; readonly explicaciones?: Record<string, string> }
   readonly migraciones: readonly string[]
   readonly procesos: number
   /** Defecto sembrado en el contrato del Oráculo: quita una herramienta y declara una versión menor. */
@@ -42,6 +43,7 @@ export const RELEASES: readonly DefRelease[] = [
   { version: '1.8.0', notas: 'Plataforma 0.4.0: los arreglos del revisor fresco (permiso y dueño de tarea en el A2A, colector con secreto, congelación que falla cerrada) y los códigos de error en minúsculas.', minimoInstalado: '1.0.0', semantica: { version: '1.1.1', parches: [METRICA_NUEVA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2 },
   { version: '1.9.0', notas: 'Plataforma 0.4.5 y Oráculo 1.6.1. El Oráculo lleva el contrato corregido por el CDC del 2026-11-22 (huella f5914226f5aa) con un número que no repite el de 1.6.0, que en este registro lleva el contrato anterior. La plataforma suma, desde 0.4.1, los arreglos del revisor fresco (N19, N20, N22), N21 y el subpath ./superficies. Runtime, semántica y migraciones, los de 1.8.0.', minimoInstalado: '1.0.0', semantica: { version: '1.1.1', parches: [METRICA_NUEVA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2 },
   { version: '2.0.0', notas: 'Oráculo 2.0.0 y plataforma 0.5.0: lo mismo que 1.9.0 con los números que cubren su cambio. Frente al contrato que tienen instalado los tenants (el de 1.8.0), el del Oráculo cambia de forma mayor (entradas estrictas: un cliente que mandaba campos de más recibe un error; y el efecto de oraculo_sincronizar_cloudflare), y el de la plataforma también (el efecto de agente_tablero). El preflight rechazó 1.9.0 porque los declaraba como parche. Runtime, semántica y migraciones, los de 1.8.0.', minimoInstalado: '1.0.0', semantica: { version: '1.1.1', parches: [METRICA_NUEVA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2 },
+  { version: '2.1.0', notas: 'Plataforma 0.6.0 y paquete semántico 1.3.0 (spec 021): las siete herramientas jira_* y las métricas de scrum del Jira del cliente, por proyecto, tablero, sprint o etiqueta, nunca por persona. Las vistas leen los agregados de la carpeta de Jira del tenant al consultar; sin Jira, salen sin filas. Añadir herramientas y métricas es menor; las doradas no cambian.', minimoInstalado: '1.0.0', semantica: { version: '1.3.0', parches: [METRICA_NUEVA], archivos: 'paquete-jira' }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2 },
   { version: '1.5.0', notas: 'Release de cierre tras los tres rechazos: lo de 1.1.0 más una regresión de conducta ampliada; deja el anillo en verde.', minimoInstalado: '1.0.0', semantica: { version: '1.1.1', parches: [METRICA_NUEVA] }, migraciones: ['002_expand_anotaciones', '003_contract_legado_resumen'], procesos: 2 },
 ]
 

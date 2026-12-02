@@ -96,6 +96,12 @@ export function Tarjeta(p: Props) {
       </div>
       {datos?.error ? <p className={e.error}>La capa no respondió: {datos.error}</p> : datos || ['senales', 'nota', 'hallazgo'].includes(c.tipo) ? <Cuerpo {...p} d={datos ?? { id: c.id, forma: { tipo: 'vacio' }, consultas: [], advertencias: [], error: null }} tabla={tabla} /> : <p className={e.aviso}>Cargando…</p>}
       {datos && datos.advertencias.map((a) => <p key={a} className={e.advertencia}>{a}</p>)}
+      {datos?.frescura?.map((f) => (
+        <p key={f.fuente} className={f.desactualizada ? e.advertencia : e.pie}>
+          {f.actualizada ? `Datos de ${f.fuente} del ${new Date(f.actualizada).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}` : `Todavía no hay datos de ${f.fuente}`}
+          {f.desactualizada ? ` · desactualizados: tienen más de ${f.horas} h` : ''}
+        </p>
+      ))}
       {datos && datos.consultas.length > 0 && <p className={e.pie}>{datos.consultas[0]!.consulta.metricas.join(', ')} · {datos.consultas[0]!.consulta.periodo ? `${datos.consultas[0]!.consulta.periodo.desde}..${datos.consultas[0]!.consulta.periodo.hasta}` : 'todo el periodo'}{datos.consultas.some((q) => q.desdeCache) ? ' · caché' : ''}</p>}
     </section>
   );

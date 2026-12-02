@@ -23,13 +23,21 @@ export type Forma =
   | { readonly tipo: 'filas'; readonly dimension: string; readonly metricas: readonly string[]; readonly filas: readonly Fila[] }
   | { readonly tipo: 'series'; readonly series: readonly Serie[] }
   | { readonly tipo: 'vacio' }
-export interface DatosComponente { readonly id: string; readonly forma: Forma; readonly consultas: readonly Respuesta[]; readonly advertencias: readonly string[]; readonly error: string | null }
+/**
+ * La fecha de los datos de una fuente que se actualiza aparte de la capa (las métricas de Jira, spec 021, RF-30 y
+ * RF-33). La declara la métrica: `meta.frescura` nombra la métrica que da el instante (segundos desde 1970) y
+ * `meta.desactualizado_h`, cuántas horas valen. `actualizada: null`: la fuente todavía no trajo datos.
+ */
+export interface Frescura { readonly fuente: string; readonly actualizada: string | null; readonly horas: number; readonly desactualizada: boolean }
+export interface DatosComponente { readonly id: string; readonly forma: Forma; readonly consultas: readonly Respuesta[]; readonly advertencias: readonly string[]; readonly error: string | null; readonly frescura?: readonly Frescura[] }
 export interface DatosTablero { readonly componentes: Readonly<Record<string, DatosComponente>>; readonly ms: number; readonly consultas: number; readonly desdeCache: number }
 export interface OpcionesResolver {
   /** Dimensión con geografía para el mapa cuando el componente no la nombra (la da el catálogo geográfico). */
   readonly dimensionMapa?: string
   /** Capa del mapa → métrica que la sostiene (p. ej. reorden → combinaciones_bajo_reorden). Sin entrada: sin datos. */
   readonly capasMapa?: Readonly<Partial<Record<'reorden' | 'cobertura', string>>>
+  /** El reloj con el que se juzga si una fuente está desactualizada. */
+  readonly ahora?: () => number
 }
 
 const num = (v: Celda | undefined): number | null => (v === null || v === undefined || v === '' ? null : Number(v))
@@ -161,18 +169,43 @@ function forma(x: Ctx, o: OpcionesResolver): Promise<Forma> {
   }
 }
 
+/** La fecha de los datos de cada fuente que declaran las métricas del componente, una consulta por fuente. */
+async function frescuras(consultor: Consultor, c: Componente, o: OpcionesResolver): Promise<Frescura[]> {
+  const pedidas = new Map<string, { fuente: string; horas: number }>()
+  for (const n of metricasDe(c)) {
+    const meta = metrica(consultor.catalogo, n)?.meta ?? {}
+    const f = meta['frescura']
+    if (typeof f !== 'string' || pedidas.has(f)) continue
+    pedidas.set(f, { fuente: typeof meta['fuente'] === 'string' ? meta['fuente'] : 'la fuente', horas: typeof meta['desactualizado_h'] === 'number' ? meta['desactualizado_h'] : 48 })
+  }
+  const ahora = (o.ahora ?? Date.now)()
+  return Promise.all([...pedidas].map(async ([f, { fuente, horas }]) => {
+    let s: number | null = null
+    try {
+      const r = await consultor.consulta({ metricas: [f] })
+      s = num(r.filas[0]?.[r.columnas.indexOf(f)])
+    } catch {
+      s = null
+    }
+    return { fuente, actualizada: s === null ? null : new Date(s * 1000).toISOString(), horas, desactualizada: s !== null && ahora - s * 1000 > horas * 3_600_000 }
+  }))
+}
+
 export async function resuelveComponente(consultor: Consultor, d: Dashboard, c: Componente, o: OpcionesResolver = {}): Promise<DatosComponente> {
   const comparar = ('comparar' in c ? c.comparar : undefined) ?? d.filtros.comparar ?? null
   const x: Ctx = { consultor, c, d, periodo: c.periodo ?? d.filtros.periodo, comparar, pedidas: [], advertencias: [] }
   // Las que llegaron, en el orden en que se pidieron (si una falla, las demás igual se registran).
   const hechas = async () => (await Promise.allSettled(x.pedidas)).flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
+  const fr = frescuras(consultor, c, o)
   try {
     const f = await forma(x, o)
-    return { id: c.id, forma: f, consultas: await hechas(), advertencias: x.advertencias, error: null }
+    return { id: c.id, forma: f, consultas: await hechas(), advertencias: x.advertencias, error: null, ...conFrescura(await fr) }
   } catch (e) {
-    return { id: c.id, forma: { tipo: 'vacio' }, consultas: await hechas(), advertencias: x.advertencias, error: e instanceof Error ? e.message : String(e) }
+    return { id: c.id, forma: { tipo: 'vacio' }, consultas: await hechas(), advertencias: x.advertencias, error: e instanceof Error ? e.message : String(e), ...conFrescura(await fr) }
   }
 }
+
+const conFrescura = (fr: readonly Frescura[]) => (fr.length ? { frescura: fr } : {})
 
 export async function resuelve(consultor: Consultor, d: Dashboard, o: OpcionesResolver = {}): Promise<DatosTablero> {
   const t = performance.now()
