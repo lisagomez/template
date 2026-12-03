@@ -460,8 +460,14 @@
       Repetido sobre `01666d4f`, ya con los arreglos del revisor: el mismo resultado, 42 en verde, 12 inactivos y solo
       ese rojo.
 
-      **Falta el CI**: pide subir la rama, y la subida va por `!`. Antes del PR hay que traer `main` (va unos 32 commits
-      por detrás), repetir `npm ci` y el `validate`.
+      **CI hecho el 2026-12-02** sobre `6b3b8cf4`, corrida 47021061381. El CI solo se dispara con un PR contra `main`
+      o a mano: la rama se subió y se lanzó con `workflow_dispatch`. Resultado:
+      - los cuatro trabajos de `tools` en verde;
+      - `resto`, 41 en verde y 12 inactivos; `prueba:tools` cuenta en los trabajos de `tools`;
+      - el mismo único rojo, `verifica:specs`, por la numeración.
+
+      **Queda, antes del PR**: traer `main` cuando entre la 020 (va unos 32 commits por detrás), repetir `npm ci` y el
+      `validate`. Entonces se marca.
 - [x] **TAR-22 · Revisor fresco**, que no construyó: re-ejecuta las pruebas y los sabotajes de cero.
       Hecho el 2026-12-02 por un agente que no construyó, en un worktree aparte fijado en `eebd3cff`, sin las
       conclusiones del constructor. Resultado:
