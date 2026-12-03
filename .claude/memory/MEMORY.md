@@ -17,21 +17,17 @@
 
 ## project/ — Iniciativas y decisiones
 - [Gobernanza agéntica](project/gobernanza-agentica.md) — 7 controles firmados el 2026-08-23; capa B en frío.
-- [Infraestructura de agentes](project/infraestructura-agentes.md) — Fase 0, imagen pineada; nada provisionado.
 - [Eficiencia de tokens](project/eficiencia-tokens.md) — 4 sensores en el gate; `AGENTS.md` solo obliga.
 - [Protocolo de specs](project/protocolo-de-specs.md) — `/spec-generator`; C4 en la spec, C3 en el plan.
 - [El template, monorepo privado](project/herramientas-empaquetadas.md) — apps y herramientas; `docs/CREAR-UNA-HERRAMIENTA.md`.
 - [El ERP vive en erp/](project/erp-en-el-monorepo.md) — excepción a `tools/`; marca blanca y `erp_lector`.
-- [Hermes local](project/hermes-local-y-hermes-update.md) — el de ESTA máquina no es el de producción.
 - [Imprenta de CLIs](project/imprenta-de-clis.md) — MCP 20363 tok/sesión; `actualiza:imprenta`; binario y skills van juntos.
 - [Extractor documental](project/extractor-documental.md) — spec 010; A2A sin publicar; falta corpus real; cola en GPU AMD medida (`ocr-gpu-rocm`).
 - [Trayectorias](project/trayectorias.md) — spec 011; una tanda ~20 USD; errores = total ÷ total.
-- [Soporte SAP](project/soporte-sap-y-concepto-producto.md) — en main; B-3 abierta; [vista del experto](project/soporte-sap-vista-experto.md): despliegue.
 - [Turno 25](project/turno25-marca-y-banco.md) — marca única y banco de motores; abierto: marca v1.1.
 - [Plataforma t25](project/plataforma-t25.md) — `tools/plataforma` 0.5.2; PRP-020 (fases 8–11); loopback; borde en Cloudflare solo con sintéticos (28/11); publicar espera C3, AISIA e IdP real.
 - [Primer cliente](project/laboratorio-primer-cliente.md) — spec 020 (#398), solo documentos; sigue la fase 0.
 - [Editor de landings](project/editor-de-landings.md) — PRP-014 en main (#300), Plano (PRP-015) por el #305; los pendientes son del laboratorio.
-- [Dictado](project/dictado.md) — `tools/dictado` en main; pendientes: empaquetar 0.2.0 y fase 4.
 - [Rutas públicas al desplegar](project/rutas-publicas-al-desplegar.md) — faltan rutas locales y registro.
 - [Oráculo Empresarial](project/oraculo-empresarial.md) — 1.5.0: zip autocontenido (`empaqueta:oraculo`), respaldo N0, `conectar`; no abre `reportes/`; MCP = CDC.
 - [Growth NOVA](project/growth-nova.md) — en main (#388); 26 lazos; AISIA y CDC firmados; la entrevista de Turno 25, pendiente.
@@ -46,4 +42,4 @@
 - [Origen de la gobernanza](reference/material-origen-gobernanza.md) — los 9 docs de Hermes OS: qué se conservó.
 
 ## Archivo
-- [Goals cerrados](MEMORY-archivo.md) — 22 notas (Soporte SAP, Ágora, clínica, calendario, WhatsApp…): ábrelo al retomar uno.
+- [Goals cerrados](MEMORY-archivo.md) — 27 notas (Soporte SAP, dictado, Hermes, Ágora, clínica…): ábrelo al retomar uno.
