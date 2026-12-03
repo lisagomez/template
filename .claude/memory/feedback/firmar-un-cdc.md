@@ -1,6 +1,6 @@
 # Firmar un CDC: lo que hace el agente y lo que no
 
-**Al día al:** 2026-11-28
+**Al día al:** 2026-12-02
 
 Aprendido el 2026-11-03, al firmar los CDC de #294 y #295. La firma la escribe el laboratorio y el agente prepara la
 propuesta fuera del registro; eso ya está en `.claude/rules/aprendizajes-gobernanza.md`. Aquí va lo que se sumó.
@@ -18,7 +18,12 @@ propuesta fuera del registro; eso ya está en `.claude/rules/aprendizajes-gobern
 - **Ningún `☐` en la prosa de la propuesta:** el `sed` que marca las casillas lo cambia y le da la vuelta al sentido.
   Contar antes que solo queden las casillas.
 - **Dos CDC en ramas distintas chocan al final de la bitácora:** se firma el segundo después de mergear el primero y de
-  traer `main` a su rama.
+  traer `main` a su rama. Si ya chocaron porque los dos se firmaron el mismo día (#392 y #393, 2026-11-30), el
+  conflicto se resuelve así: la bitácora de `main` entera, y detrás la entrada de la rama. Después se comprueba con
+  `cmp` que cada entrada sigue idéntica a la original. Las firmas no se tocan.
+- **Una rama que añade un gate sale en rojo hasta anexar su entrada firmada** (6b-ter, en `main` desde el 2026-12-02 por el #393): el
+  validate de antes de la firma da 1 rojo esperado en `verify:gobernanza`, y así se cita en la entrada; el verde completo
+  es el del validate tras anexarla, y lo cita el PR. Un PR así en rojo no se fusiona: es justo el hueco del #379.
 
 ## Diff antes de aprobar un CDC
 

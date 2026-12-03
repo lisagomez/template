@@ -1,6 +1,6 @@
 # Eficiencia de tokens y frescura de versiones — estado
 
-**Al día al:** 2026-11-12
+**Al día al:** 2026-12-02
 
 **Spec:** `.claude/specs/002-eficiencia-tokens/spec.md` (compilado por `/goal-compiler`,
 2026-08-23) · **Estado:** los cinco incrementos construidos y con CDC firmado; queda el
@@ -129,3 +129,15 @@ entorno se provisione para cerrar un pendiente del template.
 **Techo de contexto, 2026-11-12:** con `actualizar-capa` (#302) y `actualizar-a2a` (#303), lo que se paga en cada sesión
 es 12 025 de 12 500 tokens (96 %), y quedan 475. Las dos pasaron solas (+124 y +127), pero la próxima skill que entre
 pide subir el techo o adelgazar descripciones, y las dos cosas son CDC.
+
+**Una tercera vía, en `main` desde el 2026-11-30 (#392):** instalar la skill **solo manual**
+(`disable-model-invocation: true`). Medido en Claude Code 2.1.327: su descripción no entra en la sesión (la misma
+entrada, al token, con y sin ella), el modelo no la ve ni la lanza, y `/nombre` sigue funcionando, también en
+`claude -p`. `mide:contexto` la cuenta aparte y no la suma al total; con god-animation dentro, el total sigue en 11 838
+de 12 500. Tiene dos límites:
+- **opencode 1.18.18 ignora la bandera.** Carga la skill con su descripción y puede lanzarla sola.
+- **Solo sirve para lo que alguien llama a propósito.** Una skill que tiene que dispararse sola no puede ir así.
+
+Queda abierto, para otro CDC: Claude Code pasó `website-3d`, `supabase` y `knowledge-search` sin descripción (las tres
+la escriben como bloque YAML), y el medidor las cuenta enteras. En la prueba, además, una descripción entera solo sumó
+19 tokens a la entrada. Puede que el medidor cuente de más; está anotado en la entrada de god-animation de la bitácora.

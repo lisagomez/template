@@ -90,6 +90,66 @@
     "detalle": ""
   },
   {
+    "n": "RF-37: sin estatus importado, el CFDI dice «estatus no consultado»",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "n": "TAR-30: antes de guardar, dice a cuántos CFDI de cuántas pymes alcanza",
+    "ok": true,
+    "detalle": "Esto marcará 3 CFDI de 2 pyme(s) con la bandera de AAA010101AAA"
+  },
+  {
+    "n": "RF-50: avisa por pyme del CFDI que ya estaba confirmado cuando se capturó la publicación",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "n": "RF-31, RF-33, RF-34: entran los folios del buzón (en cada buzón donde estén) y el que no está se cuenta sin asignarse",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "n": "RF-42: el «cancelado» que llegó después de confirmar se avisa con su folio y su fecha",
+    "ok": true,
+    "detalle": "Pyme receptora: el CFDI 11111111-2222-3333-4444-555555555555 salió «cancelado» en la consulta del 2026-11-30, después de confirmarse."
+  },
+  {
+    "n": "el CFDI ya confirmado muestra su estatus «cancelado» con fecha y fuente",
+    "ok": true,
+    "detalle": "Estatus ante el SAT: cancelado, según Verificador del SAT, consulta SINTÉTICA de prueba, consulta del 2026-11-30. No es "
+  },
+  {
+    "n": "RF-36, RF-40: el estatus se ve con su fuente y su fecha, y no es un veredicto",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "n": "RF-44 a RF-48: la bandera del art. 49 Bis lleva oficio, fecha del DOF, la nota y la regla del plazo",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "n": "RF-49: ninguna fecha límite calculada",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "n": "RF-39: con el estatus «cancelado» sin revisar, «Confirmar» sigue deshabilitado y dice por qué",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "n": "RF-39: aunque se llame a la API a mano, la base no deja confirmar",
+    "ok": true,
+    "detalle": "el último estatus importado dice «cancelado» o «no encontrado» y nadie lo ha revisado: no se confirma (RF-39, RF-17)"
+  },
+  {
+    "n": "RF-39: marcado el estatus como revisado, la persona confirma",
+    "ok": true,
+    "detalle": ""
+  },
+  {
     "n": "RF-20, RF-21: horas del mes previo y del mes del piloto, sin preguntar quién",
     "ok": true,
     "detalle": ""
@@ -102,7 +162,12 @@
   {
     "n": "RF-8: las cifras llevan el seudónimo y números, sin RFC ni folio",
     "ok": true,
-    "detalle": "pyme-aedfbf02cb,2026-09,previo,12.5,40, | pyme-aedfbf02cb,2026-10,piloto,4,1,0"
+    "detalle": "pyme-dd7a822a98,2026-09,previo,12.5,40,, | pyme-dd7a822a98,2026-10,piloto,4,0,,0.5"
+  },
+  {
+    "n": "RF-51, RF-52: el tiempo de estatus sale aparte, al final, y vacío en el mes previo",
+    "ok": true,
+    "detalle": ""
   },
   {
     "n": "RF-3, RF-4: al revocar, sus documentos desaparecen",
@@ -137,7 +202,7 @@
   {
     "n": "RF-27, RF-29: al cerrar queda la constancia, sin datos de las pymes",
     "ok": true,
-    "detalle": "Constancia del cierre\n\nBorrado el 2026-10-07: 2 pyme(s), 1 lectura(s) de documentos, 0 registro(s) de horas y 1 listado(s) 69-B. Los originales nunca se guardaron aquí."
+    "detalle": "Constancia del cierre\n\nBorrado el 2026-11-30: 2 pyme(s), 1 lectura(s) de documentos, 0 registro(s) de horas y 1 listado(s) 69-B. Los originales nunca se guardaron aquí."
   },
   {
     "n": "cerrado, en el buzón no queda ninguna pyme",

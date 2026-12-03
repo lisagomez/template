@@ -13,7 +13,7 @@ Template **production-ready** para crear aplicaciones SaaS modernas con desarrol
 - Next.js 16 (App Router) + TypeScript
 - Supabase (Database + Auth)
 - Tailwind CSS + shadcn/ui
-- 32 Skills de Claude Code (V4 Skills 2.0)
+- 33 Skills de Claude Code (V4 Skills 2.0)
 - Arquitectura Feature-First optimizada para IA
 - Auto port detection (3000-3006)
 - Capa de gobernanza agentica: 7 controles cableados y auto-verificados
@@ -142,7 +142,7 @@ npm run verifica:generados  # lo generado lleva banner ALTO y coincide con su fu
 > V4 migra TODO a Skills 2.0. Hot reload, auto-discovery, zero config.
 > Cada skill es una carpeta con `SKILL.md` (frontmatter YAML + instrucciones).
 
-Los 32 skills son invocables con `/nombre` y activables por Claude segun
+Los 33 skills son invocables con `/nombre` y activables por Claude segun
 el `description` de su frontmatter.
 
 | Skill | Comando | Descripcion |
@@ -168,6 +168,7 @@ el `description` de su frontmatter.
 | `memory-manager` | `/memory-manager` | Memoria persistente por proyecto |
 | `image-generation` | `/image-generation` | Generar y editar imagenes con OpenRouter + Gemini |
 | `video-visuals` | `/video-visuals` | Paquete visual sketchnote para videos |
+| `god-animation` | `/god-animation` | Animación por código: video, pieza viva en HTML o mixto. Solo manual |
 | `autoresearch` | `/autoresearch` | Auto-optimizar skills con loop autonomo |
 | `skill-creator` | `/skill-creator` | Crear nuevos skills |
 | `knowledge-search` | `/knowledge-search` | Buscar en el knowledge base compilado de conversaciones |
@@ -285,7 +286,7 @@ sesiones frias lo encontraron leyendo el repo y la prueba dejo de ser ciega. Se 
 ### Se verifica sola
 
 ```bash
-npm run verify:gobernanza   # 179 comprobaciones (la cifra la vigila el propio verificador)
+npm run verify:gobernanza   # 181 comprobaciones (la cifra la vigila el propio verificador)
 npm run regresion           # C2 capa A
 npm run regresion -- --trampa   # C2 capa B (para cada CDC)
 ```
@@ -347,7 +348,7 @@ Sistemas de diseno visuales en `.claude/design-systems/`.
 
 ```
 .claude/
-├── skills/                    # Skills 2.0 (V4) - 32 skills
+├── skills/                    # Skills 2.0 (V4) - 33 skills
 │   ├── new-app/                 # Entrevista de negocio → BUSINESS_LOGIC.md
 │   ├── add-login/               # Auth completo Supabase: login, signup, password reset, profiles, RLS
 │   ├── add-payments/            # Pagos con Polar (MoR): checkout, webhooks, suscripciones
@@ -364,6 +365,7 @@ Sistemas de diseno visuales en `.claude/design-systems/`.
 │   ├── memory-manager/          # Memoria persistente por proyecto
 │   ├── image-generation/        # Generar y editar imagenes con OpenRouter + Gemini
 │   ├── video-visuals/           # Paquete visual sketchnote para videos
+│   ├── god-animation/           # Animación por código (solo manual: /god-animation)
 │   ├── autoresearch/            # Auto-optimizar skills con loop autonomo
 │   ├── skill-creator/           # Crear nuevos skills
 │   ├── update-sf/               # Actualizar a ultima version

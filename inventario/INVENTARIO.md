@@ -6,13 +6,13 @@
 > Costo y clasificacion (D+I, defensibilidad) no viven aqui: se calculan con
 > `npm run inventario:exporta` y viajan al ERP (spec 014, repo publico).
 
-**91 activos** cubren **382 unidades** del repo.
+**91 activos** cubren **386 unidades** del repo.
 
 | ID | Activo | Clase | Tipo | Estado | Unidades | Ubicacion |
 | --- | --- | --- | --- | --- | ---: | --- |
 | TPL-conocimiento | Conocimiento del grafo: fuente unica de reglas con fuente citada, por dominio y versionada (migrado de Hermes) | CONOCIMIENTO | datos | beta | 1 | `tools/conocimiento` |
 | TPL-doctrina | Doctrina de la fabrica: instrucciones del agente, reglas y memoria de proyecto | CONOCIMIENTO | config_agentica | produccion | 18 | `AGENTS.md` |
-| TPL-especificaciones | Especificaciones y disenos: specs, PRPs, goals, SDD e investigaciones | CONOCIMIENTO | documento | produccion | 92 | `.claude/specs` |
+| TPL-especificaciones | Especificaciones y disenos: specs, PRPs, goals, SDD e investigaciones | CONOCIMIENTO | documento | produccion | 94 | `.claude/specs` |
 | TPL-design-systems | Design systems de referencia (bento, glass, neobrutalismo...) | DISEÑO | documento | produccion | 6 | `.claude/design-systems` |
 | TPL-analista-producto | Analista de producto: dolores con evidencia citada, verificador, contrato A2A no servido y corridas | FABRICA | software | beta | 2 | `scripts/analista-producto` |
 | TPL-banco-motores | Banco de motores: la idea de Gradio sin Gradio. Una funcion con esquema Zod da su pantalla de bloques y su ruta API; ejecuta con validacion de entrada y salida; generador de datos de peor caso (0.1.0) | FABRICA | software | beta | 1 | `tools/banco-motores` |
@@ -32,7 +32,7 @@
 | TPL-marca-turno25 | Marca Turno 25: design system, tokens como fuente unica y su generador (CSS de shadcn y TS de Tailwind), fuentes autoalojadas, bloque etiquetado y capturas medidas | FABRICA | software | beta | 1 | `scripts/marca` |
 | TPL-motor-ia | Motor de IA: routing por nivel, contabilidad de tokens y trayectorias de la app | FABRICA | software | produccion | 4 | `src/lib/ai` |
 | TPL-productos | El concepto de producto, su plantilla y sus manifiestos (productos/), con el gate que los cruza con el indice del portafolio y el inventario (verifica:productos) | FABRICA | software | blueprint | 2 | `productos` |
-| TPL-skills | Catalogo de skills de la fabrica | FABRICA | config_agentica | produccion | 36 | `.claude/skills` |
+| TPL-skills | Catalogo de skills de la fabrica | FABRICA | config_agentica | produccion | 37 | `.claude/skills` |
 | TPL-trayectorias | Trayectorias: trazas de ejecucion, evaluador, informe y propuestas | FABRICA | software | produccion | 4 | `scripts/trayectorias` |
 | TPL-cerebro-personal | Arbrain personal en dos lugares (demostracion en contenedores): Arbrain v0.2.10 de la etiqueta firmada, job que sincroniza solo el cerebro con union por registro y alto ante choque, red privada simulada, puerta de Cloudflare con Access validada sin conexion | INFRA | infraestructura | blueprint | 2 | `infra/cerebro-personal` |
 | TPL-despliegue | Blueprint de despliegue self-hosted (Docker, Caddy, Hetzner, Hermes) | INFRA | infraestructura | produccion | 12 | `docker-compose.yml` |
@@ -90,7 +90,7 @@
 | TPL-growth-nova | Growth NOVA de marca blanca, agent first: entrevista A2A que solo pregunta lo que falta, expediente por inquilino con fuente y huella, casos de uso vivos, kernel bayesiano (Beta-Binomial, Gamma-Poisson, Thompson, perdida esperada) calibrado contra la verdad plantada, unit economics derivado al centavo, estrategia NOVA con numeros dentro de los hechos, eleccion en los escenarios del pre-mortem con el Estratega 360, supervisor independiente, operacion en dry-run con cola HIL y ratio de automatizacion (0.1.0) | PRODUCTO | software | blueprint | 1 | `tools/growth-nova` |
 | TPL-landing-nicho | Landings de nicho a conversion para marca blanca: etapas de funnel adaptadas, resolutor de marca con reglas duras, copy de un modelo atado a promesas aprobadas, render estatico, 27 chequeos del Supervisor sobre el paquete renderizado, nucleo del editor, contactos del formulario y publicacion por fotos detras de Caddy (0.1.0) | PRODUCTO | software | blueprint | 1 | `tools/landing-nicho` |
 | TPL-oraculo-empresarial | Oraculo Empresarial (Turno 25): CLI y servidor MCP por stdio que ingieren la carpeta de una empresa (CFDI, CSV, JSON, Markdown, PDF con texto) en SQLite elastica y responden con un motor determinista con cita; SQL de solo lectura y freno de escrituras; carga por el CLI gog, solo lectura, una carpeta de Drive, los correos de Gmail con las etiquetas elegidas (fuente externa: no crean reglas ni listas 69-B) y un calendario de vencimientos, que cruza con las facturas en PPD; con atender, las etiquetas con accion dejan un reporte local por correo con la huella tecnica y el triage de Soporte SAP, y sus capturas se leen con OCR local y aislado; respaldo verificado de sus datos y la configuracion MCP para Claude, Codex y Gemini; se entrega a la empresa como distribucion autocontenida (npm run empaqueta:oraculo); sin registrar como MCP en el repo (1.5.0) | PRODUCTO | software | blueprint | 2 | `tools/oraculo-empresarial` |
-| TPL-piloto-buzon-cfdi | Piloto del buzón de CFDI en la máquina del despacho: perímetro sin salida, Supabase autohospedado y su gate | PRODUCTO | software | blueprint | 8 | `scripts/buzon` |
+| TPL-piloto-buzon-cfdi | Piloto del buzón de CFDI en la máquina del despacho: perímetro sin salida, Supabase autohospedado y su gate | PRODUCTO | software | blueprint | 9 | `scripts/buzon` |
 | TPL-plano-mcp | Plano para agentes: servidor MCP por stdio y CLI plano sobre las mismas rutas de la app, con la credencial de un agente de un solo negocio (la da el laboratorio, se revoca al instante, bitacora de cada peticion); generar, ajustar, comentar, pedir revision y pedir video; aprobar, publicar y entregar un video no existen aqui (0.1.0) | PRODUCTO | software | blueprint | 1 | `tools/plano-mcp` |
 | TPL-plano-video | Video de una landing en Plano: la composicion como dato (escenas con un catalogo cerrado), compilada a HTML sin scripts y rendida en local con HyperFrames 0.9.34 fijado exacto, sin red (unshare), sin llaves y con el navegador fijado por huella; 9:16 y 16:9, marca de borrador, hoja de cuadros y huella de cada cuadro (0.1.0) | PRODUCTO | software | blueprint | 1 | `tools/plano-video` |
 | TPL-pymes-marketing | Herramientas de marketing para pymes: marca y voz, ventas, contenido, resenas, visibilidad y pulso | PRODUCTO | software | blueprint | 1 | `tools/pymes-marketing` |

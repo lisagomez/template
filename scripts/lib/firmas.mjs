@@ -36,6 +36,16 @@ export function esFirma(valor) {
 const cierres = (texto) =>
   [...texto.matchAll(CIERRA)].map((m) => m[1]).filter((p) => p.length >= PREFIJO_MINIMO);
 
+/** Las entradas reales de un registro (tras `## Entradas`), con su titulo y si estan firmadas; null sin esa seccion. */
+function entradasDe(contenido) {
+  const cuerpo = contenido.split(/^##\s+Entradas\s*$/m)[1];
+  if (cuerpo === undefined) return null;
+  return cuerpo.split(/^### /m).slice(1).map((texto) => {
+    const firma = texto.match(LINEA_FIRMA);
+    return { titulo: texto.split('\n')[0].trim(), texto, firmada: Boolean(firma) && esFirma(firma[1]) };
+  });
+}
+
 /**
  * Revisa un registro (`REGISTRO-RIESGO.md`, o la bitacora CDC COMPLETA de `lib/bitacora.mjs`: el archivo
  * vigente solo trae el trimestre en curso). Solo mira las entradas reales,
@@ -43,12 +53,8 @@ const cierres = (texto) =>
  * Devuelve `null` si el registro perdio esa seccion.
  */
 export function revisaFirmas(contenido, { desde = FECHA_CASILLA } = {}) {
-  const cuerpo = contenido.split(/^##\s+Entradas\s*$/m)[1];
-  if (cuerpo === undefined) return null;
-  const entradas = cuerpo.split(/^### /m).slice(1).map((texto) => {
-    const firma = texto.match(LINEA_FIRMA);
-    return { titulo: texto.split('\n')[0].trim(), texto, firmada: Boolean(firma) && esFirma(firma[1]) };
-  });
+  const entradas = entradasDe(contenido);
+  if (entradas === null) return null;
   const cerradaDespues = (i) =>
     entradas.slice(i + 1).some((p) => p.firmada && cierres(p.texto).some((c) => entradas[i].titulo.startsWith(c)));
   return {
@@ -60,6 +66,22 @@ export function revisaFirmas(contenido, { desde = FECHA_CASILLA } = {}) {
     total: entradas.length,
     firmadas: entradas.filter((e) => e.firmada).length,
   };
+}
+
+// --- 6b-ter. Ningun gate sin su CDC ------------------------------------------------------------
+// Anadir un gate a `.claude/gates.json` es un CDC (C1). El 2026-11-28 entro `verifica:cobertura` en `validate`
+// (#379) sin su entrada y todo siguio en verde: 6b mira las firmas de las entradas que HAY, no las que faltan.
+// Cuenta el nombre ENTERO, con o sin comillas invertidas (`prueba:tools-x` no nombra `prueba:tools`), y solo en
+// entradas firmadas. Que una entrada lo nombre no prueba que lo aprobara: caza el gate que no tiene ninguna.
+const escapa = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const nombra = (texto, nombre) => new RegExp(`(?<![\\w:-])${escapa(nombre)}(?![\\w:-])`).test(texto);
+
+/** Los gates de `nombres` que ninguna entrada FIRMADA del registro nombra; null si perdio `## Entradas`. */
+export function gatesSinCdc(nombres, contenido) {
+  const entradas = entradasDe(contenido);
+  if (entradas === null) return null;
+  const firmadas = entradas.filter((e) => e.firmada).map((e) => e.texto).join('\n');
+  return nombres.filter((n) => !nombra(firmadas, n));
 }
 
 // --- La prueba de la prueba ------------------------------------------------------------------
@@ -101,4 +123,22 @@ export function pruebaFirmas() {
     const r = revisaFirmas(contenido);
     return !r || r.sinFirma.length !== sinFirma || r.casillaVacia.length !== casilla;
   }).map(([nombre]) => nombre);
+}
+
+// Las de 6b-ter: [nombre, gates del padron, registro, cuantos tiene que dar sin CDC].
+const nombrado = (gate) => `- **Cambio**: gate nuevo ${gate} en \`validate\`.\n`;
+export const SIEMBRAS_GATES = [
+  ['un gate que ninguna entrada nombra', ['verifica:x', 'verifica:y'], registro(entrada(TITULO, FIRMADA, nombrado('`verifica:x`'))), 1],
+  ['lo nombra solo una entrada sin firma', ['verifica:x'], registro(entrada(TITULO, '- **Aprobado por**: pendiente', nombrado('`verifica:x`'))), 1],
+  ['lo nombra solo la plantilla, antes de `## Entradas`', ['verifica:x'], `# R\n## Formato\n- \`verifica:x\`\n- **Aprobado por**:\n## Entradas\n\n${entrada(TITULO, FIRMADA)}`, 1],
+  ['un nombre mas largo no lo nombra', ['prueba:tools'], registro(entrada(TITULO, FIRMADA, nombrado('`prueba:tools-x`'))), 1],
+  ['un nombre mas corto tampoco', ['prueba:tools-x'], registro(entrada(TITULO, FIRMADA, nombrado('`prueba:tools`'))), 1],
+  ['control: lo nombra una entrada firmada', ['verifica:x'], registro(entrada(TITULO, FIRMADA, nombrado('`verifica:x`'))), 0],
+  ['control: como `npm run …` y sin comillas tambien', ['verifica:x', 'verifica:y'], registro(entrada(TITULO, FIRMADA, nombrado('`npm run verifica:x` y verifica:y'))), 0],
+];
+
+/** Corre las siembras de 6b-ter; devuelve las que no ve como debe. */
+export function pruebaGatesSinCdc() {
+  return SIEMBRAS_GATES.filter(([, nombres, contenido, faltan]) => gatesSinCdc(nombres, contenido)?.length !== faltan)
+    .map(([nombre]) => nombre);
 }

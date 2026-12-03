@@ -663,7 +663,8 @@
    "cubre": ["scripts/buzon", "scripts/despacho", "docker-compose.despacho.yml", "despacho", "supabase/migrations/20261007100000_buzon_cfdi.sql",
               "supabase/migrations/20261007120000_buzon_lectura.sql", "src/features/buzon-cfdi",
               "supabase/migrations/20261007140000_buzon_lista_69b.sql", "supabase/migrations/20261007160000_buzon_medicion.sql",
-              "supabase/migrations/20261007180000_buzon_cierre.sql"]
+              "supabase/migrations/20261007180000_buzon_cierre.sql",
+              "supabase/migrations/20261128100000_buzon_estatus_49bis.sql"]
   },
   {
    "id": "TPL-clinica-dental",

@@ -67,7 +67,7 @@ const master = join(salida, 'master.mp4')
 await unaMaster(join(salida, 'video.mp4'), await mezclaAudio(join(salida, 'voz.wav'), join(salida, 'musica.wav'), join(salida, 'efectos.wav'), salida), master)
 
 // 4. QA con ojos, reglas del Supervisor en código y paquete.
-const estante = join(RAIZ, '.claude/estante/god-animation')
+const estante = join(RAIZ, '.claude/skills/god-animation')
 const [so, son, des] = await Promise.all([sonda(master), sonoridad(master), destellos(master)])
 const sin = await sincronia(master, estante, join(homedir(), '.venvs/god-animation/bin/python'))
 await hojaDeCuadros(master, estante, join(salida, 'hoja.jpg'))
