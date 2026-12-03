@@ -29,6 +29,7 @@
 - [Soporte SAP](project/soporte-sap-y-concepto-producto.md) — en main; B-3 abierta; [vista del experto](project/soporte-sap-vista-experto.md): despliegue.
 - [Turno 25](project/turno25-marca-y-banco.md) — marca única y banco de motores; abierto: marca v1.1.
 - [Plataforma t25](project/plataforma-t25.md) — `tools/plataforma` 0.5.2; PRP-020 (fases 8–11); loopback; borde en Cloudflare solo con sintéticos (28/11); publicar espera C3, AISIA e IdP real.
+- [Primer cliente](project/laboratorio-primer-cliente.md) — spec 020 (#398), solo documentos; sigue la fase 0.
 - [Editor de landings](project/editor-de-landings.md) — PRP-014 en main (#300), Plano (PRP-015) por el #305; los pendientes son del laboratorio.
 - [Dictado](project/dictado.md) — `tools/dictado` en main; pendientes: empaquetar 0.2.0 y fase 4.
 - [Rutas públicas al desplegar](project/rutas-publicas-al-desplegar.md) — faltan rutas locales y registro.
