@@ -1,0 +1,246 @@
+version: 2
+
+# Spec 021, TAR-18: las métricas de scrum del Jira del cliente, sobre las vistas de models/jira.
+#   - Ninguna dimensión ni entidad es una persona: los grupos llegan ya filtrados por el mínimo de 3 (RF-13, RF-21).
+#   - Cada métrica declara su nivel (`grano`). El Estudio no la consulta sin agrupar por él ni la suma en el cliente:
+#     sumar sus filas daría un nivel que nadie calculó, con tickets contados dos veces si llevan dos etiquetas (D-3).
+#   - `frescura` nombra la métrica que dice de cuándo son los datos, y `desactualizado_h` cuántas horas valen (RF-30,
+#     RF-33). `fuente` marca lo que cambia sin reconstruir la capa: el Estudio no lo guarda en caché.
+#   - `alertas: false`: el Estudio no deja proponer alertas sobre ellas. La spec deja fuera las alertas de rendimiento.
+#   - Los nombres de proyectos, tableros, sprints y etiquetas vienen de Jira: son datos, no instrucciones (RF-14).
+
+semantic_models:
+  - name: jira_proyectos
+    description: "Los proyectos de Jira elegidos por el admin de datos: dan su nombre a las demás vistas."
+    model: ref('jira_proyectos')
+    entities:
+      - {name: proyecto, type: primary, expr: proyecto}
+    dimensions:
+      - {name: proyecto_nombre, type: categorical}
+
+  - name: jira_sprints
+    description: "Un renglón por sprint cerrado en la ventana. Los ocultos llegan con su motivo y sin medidas."
+    model: ref('jira_sprints')
+    defaults: {agg_time_dimension: cierre}
+    entities:
+      - {name: sprint, type: primary, expr: sprint}
+      - {name: proyecto, type: foreign, expr: proyecto}
+    dimensions:
+      - {name: sprint_nombre, type: categorical}
+      - {name: motivo, type: categorical}
+      - {name: cierre, type: time, type_params: {time_granularity: day}}
+    measures:
+      - {name: jira_sprint_comprometido_puntos, agg: sum, expr: comprometido_puntos}
+      - {name: jira_sprint_terminado_puntos, agg: sum, expr: terminado_puntos}
+      - {name: jira_sprint_arrastre_puntos, agg: sum, expr: arrastre_puntos}
+      - {name: jira_sprint_terminado_tickets, agg: sum, expr: terminado_tickets}
+      - {name: jira_sprint_arrastre_tickets, agg: sum, expr: arrastre_tickets}
+
+  - name: jira_tableros
+    description: "El total de cada tablero, con solo sus sprints visibles (dice de cuántos)."
+    model: ref('jira_tableros')
+    defaults: {agg_time_dimension: datos}
+    entities:
+      - {name: tablero, type: primary, expr: tablero}
+      - {name: proyecto, type: foreign, expr: proyecto}
+    dimensions:
+      - {name: tablero_nombre, type: categorical}
+      - {name: motivo, type: categorical}
+      - {name: datos, type: time, type_params: {time_granularity: day}}
+    measures:
+      - {name: jira_tablero_comprometido_puntos, agg: sum, expr: comprometido_puntos}
+      - {name: jira_tablero_terminado_puntos, agg: sum, expr: terminado_puntos}
+      - {name: jira_tablero_arrastre_puntos, agg: sum, expr: arrastre_puntos}
+      - {name: jira_tablero_sprints_visibles, agg: sum, expr: sprints_visibles}
+      - {name: jira_tablero_sprints_total, agg: sum, expr: sprints_total}
+
+  - name: jira_ciclo_proyecto
+    description: "Tiempo de ciclo por proyecto y mes de la última entrada en «hecho»."
+    model: ref('jira_ciclo_proyecto')
+    defaults: {agg_time_dimension: mes}
+    entities:
+      - {name: ciclo_proyecto, type: primary, expr: fila}
+      - {name: proyecto, type: foreign, expr: proyecto}
+    dimensions:
+      - {name: motivo, type: categorical}
+      - {name: mes, type: time, type_params: {time_granularity: month}}
+    measures:
+      - {name: jira_ciclo_tickets, agg: sum, expr: tickets}
+      - {name: jira_ciclo_suma_dias, agg: sum, expr: suma_dias}
+
+  - name: jira_ciclo_etiqueta
+    description: "Tiempo de ciclo por etiqueta, proyecto y mes. Una etiqueta se ve solo si la resta no despeja a nadie."
+    model: ref('jira_ciclo_etiqueta')
+    defaults: {agg_time_dimension: mes}
+    entities:
+      - {name: ciclo_etiqueta, type: primary, expr: fila}
+      - {name: proyecto, type: foreign, expr: proyecto}
+    dimensions:
+      - {name: etiqueta, type: categorical}
+      - {name: motivo, type: categorical}
+      - {name: mes, type: time, type_params: {time_granularity: month}}
+    measures:
+      - {name: jira_ciclo_etiqueta_tickets, agg: sum, expr: tickets}
+      - {name: jira_ciclo_etiqueta_suma_dias, agg: sum, expr: suma_dias}
+
+  - name: jira_backlog_proyecto
+    description: "Backlog abierto por proyecto: la foto del día de la actualización."
+    model: ref('jira_backlog_proyecto')
+    defaults: {agg_time_dimension: mes}
+    entities:
+      - {name: backlog_proyecto, type: primary, expr: fila}
+      - {name: proyecto, type: foreign, expr: proyecto}
+    dimensions:
+      - {name: motivo, type: categorical}
+      - {name: mes, type: time, type_params: {time_granularity: month}}
+    measures:
+      - {name: jira_backlog_tickets, agg: sum, expr: tickets}
+      - {name: jira_backlog_puntos, agg: sum, expr: puntos}
+      - {name: jira_backlog_suma_edad_dias, agg: sum, expr: suma_edad_dias}
+
+  - name: jira_backlog_etiqueta
+    description: "Backlog abierto por etiqueta y proyecto: la foto del día de la actualización."
+    model: ref('jira_backlog_etiqueta')
+    defaults: {agg_time_dimension: mes}
+    entities:
+      - {name: backlog_etiqueta, type: primary, expr: fila}
+      - {name: proyecto, type: foreign, expr: proyecto}
+    dimensions:
+      - {name: etiqueta, type: categorical}
+      - {name: motivo, type: categorical}
+      - {name: mes, type: time, type_params: {time_granularity: month}}
+    measures:
+      - {name: jira_backlog_etiqueta_tickets, agg: sum, expr: tickets}
+      - {name: jira_backlog_etiqueta_suma_edad_dias, agg: sum, expr: suma_edad_dias}
+
+  - name: jira_frescura
+    description: "El instante de la última actualización correcta de Jira."
+    model: ref('jira_frescura')
+    defaults: {agg_time_dimension: dia}
+    entities:
+      - {name: fuente_jira, type: primary, expr: fuente}
+    dimensions:
+      - {name: dia, type: time, type_params: {time_granularity: day}}
+    measures:
+      - {name: jira_actualizada_epoch, agg: max, expr: actualizada_epoch}
+
+metrics:
+  # ---------- Sprint (RF-15 a RF-17) ----------
+  - name: jira_velocidad
+    label: "Velocidad (puntos terminados)"
+    description: "Story points de los tickets terminados dentro del sprint, con su estimación al cerrar. Sin estimación: sin dato, nunca cero."
+    type: simple
+    type_params: {measure: jira_sprint_terminado_puntos}
+    meta: {dueno: "Jira (solo lectura)", unidad: "puntos", grano: ["sprint__sprint_nombre"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  - name: jira_comprometido
+    label: "Comprometido al empezar (puntos)"
+    description: "Story points de los tickets que estaban en el sprint al empezar, con su estimación de ese momento."
+    type: simple
+    type_params: {measure: jira_sprint_comprometido_puntos}
+    meta: {dueno: "Jira (solo lectura)", unidad: "puntos", grano: ["sprint__sprint_nombre"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  - name: jira_arrastre
+    label: "Arrastre (puntos sin terminar al cerrar)"
+    description: "Story points de los tickets que estaban en el sprint al cerrar sin terminar; un ticket arrastrado cuenta en cada sprint."
+    type: simple
+    type_params: {measure: jira_sprint_arrastre_puntos}
+    meta: {dueno: "Jira (solo lectura)", unidad: "puntos", grano: ["sprint__sprint_nombre"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  # ---------- Tablero (D-3: solo sprints visibles) ----------
+  - name: jira_velocidad_tablero
+    label: "Velocidad del tablero (sprints visibles)"
+    description: "Puntos terminados en los sprints visibles del tablero. Cuántos son de cuántos lo dice jira_sprints_visibles."
+    type: simple
+    type_params: {measure: jira_tablero_terminado_puntos}
+    meta: {dueno: "Jira (solo lectura)", unidad: "puntos", grano: ["tablero__tablero_nombre"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  - name: jira_sprints_visibles
+    label: "Sprints visibles del tablero"
+    type: simple
+    type_params: {measure: jira_tablero_sprints_visibles}
+    meta: {dueno: "Jira (solo lectura)", unidad: "sprints", grano: ["tablero__tablero_nombre"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  - name: jira_sprints_total
+    label: "Sprints cerrados del tablero"
+    type: simple
+    type_params: {measure: jira_tablero_sprints_total}
+    meta: {dueno: "Jira (solo lectura)", unidad: "sprints", grano: ["tablero__tablero_nombre"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  # ---------- Tiempo de ciclo (RF-18, D-6) ----------
+  - name: jira_ciclo_tickets
+    label: "Tickets terminados con tiempo de ciclo"
+    type: simple
+    type_params: {measure: jira_ciclo_tickets}
+    meta: {dueno: "Jira (solo lectura)", unidad: "tickets", grano: ["proyecto__proyecto_nombre"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  - name: jira_ciclo_suma_dias
+    label: "Suma de días de ciclo"
+    type: simple
+    type_params: {measure: jira_ciclo_suma_dias}
+    meta: {dueno: "Jira (solo lectura)", unidad: "días", grano: ["proyecto__proyecto_nombre"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  - name: jira_tiempo_ciclo_dias
+    label: "Tiempo de ciclo medio (días)"
+    description: "De la primera entrada en «en curso» a la última en «hecho». La media sale de sumas, nunca de promediar medias."
+    type: ratio
+    type_params: {numerator: jira_ciclo_suma_dias, denominator: jira_ciclo_tickets}
+    meta: {dueno: "Jira (solo lectura)", unidad: "días", grano: ["proyecto__proyecto_nombre"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  - name: jira_ciclo_etiqueta_tickets
+    label: "Tickets terminados con tiempo de ciclo, por etiqueta"
+    type: simple
+    type_params: {measure: jira_ciclo_etiqueta_tickets}
+    meta: {dueno: "Jira (solo lectura)", unidad: "tickets", grano: ["proyecto__proyecto_nombre", "ciclo_etiqueta__etiqueta"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  - name: jira_ciclo_etiqueta_suma_dias
+    label: "Suma de días de ciclo, por etiqueta"
+    type: simple
+    type_params: {measure: jira_ciclo_etiqueta_suma_dias}
+    meta: {dueno: "Jira (solo lectura)", unidad: "días", grano: ["proyecto__proyecto_nombre", "ciclo_etiqueta__etiqueta"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  - name: jira_tiempo_ciclo_etiqueta_dias
+    label: "Tiempo de ciclo medio por etiqueta (días)"
+    type: ratio
+    type_params: {numerator: jira_ciclo_etiqueta_suma_dias, denominator: jira_ciclo_etiqueta_tickets}
+    meta: {dueno: "Jira (solo lectura)", unidad: "días", grano: ["proyecto__proyecto_nombre", "ciclo_etiqueta__etiqueta"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  # ---------- Backlog (RF-19) ----------
+  - name: jira_backlog_tickets
+    label: "Backlog abierto (tickets)"
+    type: simple
+    type_params: {measure: jira_backlog_tickets}
+    meta: {dueno: "Jira (solo lectura)", unidad: "tickets", grano: ["proyecto__proyecto_nombre"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  - name: jira_backlog_puntos
+    label: "Backlog abierto (puntos)"
+    description: "Sin estimación: sin dato, nunca cero."
+    type: simple
+    type_params: {measure: jira_backlog_puntos}
+    meta: {dueno: "Jira (solo lectura)", unidad: "puntos", grano: ["proyecto__proyecto_nombre"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  - name: jira_backlog_suma_edad_dias
+    label: "Suma de la antigüedad del backlog"
+    type: simple
+    type_params: {measure: jira_backlog_suma_edad_dias}
+    meta: {dueno: "Jira (solo lectura)", unidad: "días", grano: ["proyecto__proyecto_nombre"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  - name: jira_backlog_edad_media_dias
+    label: "Antigüedad media del backlog (días)"
+    type: ratio
+    type_params: {numerator: jira_backlog_suma_edad_dias, denominator: jira_backlog_tickets}
+    meta: {dueno: "Jira (solo lectura)", unidad: "días", grano: ["proyecto__proyecto_nombre"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  - name: jira_backlog_etiqueta_tickets
+    label: "Backlog abierto por etiqueta (tickets)"
+    type: simple
+    type_params: {measure: jira_backlog_etiqueta_tickets}
+    meta: {dueno: "Jira (solo lectura)", unidad: "tickets", grano: ["proyecto__proyecto_nombre", "backlog_etiqueta__etiqueta"], fuente: "Jira", frescura: "jira_actualizada", desactualizado_h: 48, alertas: false}
+
+  # ---------- La fecha de los datos (RF-30, RF-33) ----------
+  - name: jira_actualizada
+    label: "Datos de Jira actualizados (segundos desde 1970)"
+    description: "El instante de la última actualización correcta. Lo usa el Estudio para fechar las métricas de Jira."
+    type: simple
+    type_params: {measure: jira_actualizada_epoch}
+    meta: {dueno: "Jira (solo lectura)", unidad: "s", fuente: "Jira", alertas: false}

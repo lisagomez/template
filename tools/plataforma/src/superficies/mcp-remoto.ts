@@ -5,7 +5,10 @@
  *   - acepta solo tokens cuya AUDIENCIA es este servidor (RFC 8707): un token para otro recurso no sirve;
  *   - el tenant sale del token, nunca de un argumento; el plano de control decide si entra (celda, credencial viva);
  *   - `tools/list` y `tools/call` se filtran por los permisos del rol: lo que no puedes usar no se anuncia;
- *   - cuotas por credencial y por tenant (429), y presupuesto de LLM fail-closed por tenant con aviso al 80 %.
+ *   - cuotas por credencial y por tenant (429), y presupuesto de LLM fail-closed por tenant con aviso al 80 %;
+ *   - las `jira_*` (spec 021) se resuelven AQUÍ, con el plano de control, y no en el runtime del tenant, que no tiene la
+ *     credencial ni la llave. Se anuncian solo si el contrato instalado en el tenant las trae (llegan por release). Un
+ *     nombre `jira_*` que no existe responde que la fuente es de solo lectura (RF-27).
  * Cada llamada queda en la bitácora del tenant (herramienta y resultado; nunca los argumentos ni la respuesta).
  */
 import { createServer, type Server } from 'node:http'
@@ -18,6 +21,9 @@ import { verificaJwt, type ClaimsT25 } from '../control/tokens.js'
 import { CONTRATOS } from '../contratos/index.js'
 import { VERSION_PLATAFORMA } from '../contratos/plataforma.js'
 import type { HerramientaMcp } from '../contrato/tipos.js'
+import type { DepsActualiza } from '../fuentes/jira/actualiza.js'
+import { ejecutaJira, HERRAMIENTAS_JIRA, type Salida } from '../fuentes/jira/herramientas.js'
+import { esNombreJira, SOLO_LECTURA } from '../fuentes/jira/reglas.js'
 import { VERSIONES_MCP } from '../runtime/rpc.js'
 import { sinObs, type Obs } from '../obs/traza.js'
 import { aguanta, cuerpo, esObjeto, json } from './http.js'
@@ -32,7 +38,12 @@ export interface OpcionesMcpRemoto {
   readonly cuotas?: { readonly porCredencialMin: number; readonly porTenantMin: number }
   readonly costeEstimadoAgente?: number
   readonly obs?: Obs
+  /** La fuente Jira (spec 021): sin ella, las `jira_*` responden que no está configurada. */
+  readonly jira?: DepsActualiza
 }
+
+/** Una salida de `jira_*` como resultado de `tools/call`. */
+export const resultadoJira = (id: unknown, s: Salida) => ({ jsonrpc: '2.0', id: id ?? null, result: { content: [{ type: 'text', text: JSON.stringify(s.datos) }], ...(s.error ? { isError: true } : {}) } })
 
 /** El permiso de cada herramienta, del contrato único. Una herramienta que ningún contrato declara no se ejecuta. */
 const PERMISO_DE: ReadonlyMap<string, Permiso> = new Map(Object.values(CONTRATOS).flatMap((c) => c.herramientas.map((h) => [h.nombre, h.permiso as Permiso] as const)))
@@ -65,9 +76,14 @@ export function servidorMcpRemoto(o: OpcionesMcpRemoto): Server {
     return (await r.json()) as { result?: Record<string, unknown>; error?: unknown }
   }
 
-  async function llamaHerramienta(c: ClaimsT25, d: DestinoTenant, p: { id?: unknown; params?: { name?: unknown; arguments?: unknown } }, visibles: Set<string>, cab: Record<string, string>) {
+  async function llamaHerramienta(c: ClaimsT25, d: DestinoTenant, p: { id?: unknown; params?: { name?: unknown; arguments?: unknown } }, visibles: Set<string>, permisos: ReadonlySet<Permiso>, cab: Record<string, string>) {
     const nombre = String(p.params?.name ?? '')
+    if (esNombreJira(nombre) && !HERRAMIENTAS_JIRA.has(nombre)) return resultadoJira(p.id, { datos: { error: SOLO_LECTURA }, error: true })
     if (!visibles.has(nombre)) return rpc(p.id, { code: -32602, message: `herramienta desconocida: ${nombre}` })
+    if (HERRAMIENTAS_JIRA.has(nombre)) {
+      if (!o.jira) return resultadoJira(p.id, { datos: { error: 'La fuente Jira no está configurada en esta pool.' }, error: true })
+      return resultadoJira(p.id, await ejecutaJira(o.jira, c, permisos, nombre, p.params?.arguments))
+    }
     if (nombre !== 'agente_tablero') return alRuntime(d, { jsonrpc: '2.0', id: p.id, method: 'tools/call', params: p.params }, cab)
     const estimado = o.costeEstimadoAgente ?? 0.0015
     const fila = await filaPresupuesto(o.base, c.tenant, 'agente-estudio-dashboards')
@@ -115,7 +131,7 @@ export function servidorMcpRemoto(o: OpcionesMcpRemoto): Server {
       const visibles = new Set(lista.filter((h) => { const pm = PERMISO_DE.get(h.name); return pm !== undefined && a.permisos.has(pm) }).map((h) => h.name))
       if (metodo === 'tools/list') return json(res, 200, { jsonrpc: '2.0', id: p.id, result: { tools: lista.filter((h) => visibles.has(h.name)) } })
       if (metodo === 'tools/call') {
-        const r = await llamaHerramienta(c, d, p, visibles, cab)
+        const r = await llamaHerramienta(c, d, p, visibles, a.permisos, cab)
         await registra(o.base, c, 'mcp:tools/call', { herramienta: String(p.params?.name ?? ''), ok: !('error' in r && r.error) })
         return json(res, 200, { ...r, id: p.id })
       }

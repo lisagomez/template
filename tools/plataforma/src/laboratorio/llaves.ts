@@ -1,17 +1,20 @@
 /**
- * Las llaves del laboratorio, FUERA del repo (`~/.config/t25-plataforma/`): la de releases y una ajena para los
- * sabotajes. El ancla (`firmas-permitidas`) autoriza solo la de releases y solo en sus dos namespaces. La privada nunca
- * se imprime ni entra a git; quién firma los releases de verdad lo decide el laboratorio (CDC).
+ * Las llaves del laboratorio, FUERA del repo (`~/.config/t25-plataforma/`): la de releases, una ajena para los
+ * sabotajes y la que cifra los secretos de Jira (spec 021, D-7). El ancla (`firmas-permitidas`) autoriza solo la de
+ * releases y solo en sus dos namespaces. Ninguna privada se imprime ni entra a git; quién firma los releases de verdad
+ * lo decide el laboratorio (CDC).
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 export const DIR_LLAVES = process.env['T25_LLAVES'] ?? join(homedir(), '.config', 't25-plataforma')
 export const LLAVE_RELEASE = join(DIR_LLAVES, 'llaves', 'release_ed25519')
 export const LLAVE_AJENA = join(DIR_LLAVES, 'llaves', 'ajena_ed25519')
 export const ANCLA = join(DIR_LLAVES, 'firmas-permitidas')
+export const LLAVE_SECRETOS_JIRA = join(DIR_LLAVES, 'llaves', 'secretos-jira.key')
 export const PRINCIPAL = 'release@t25-lab'
 
 function genera(ruta: string, comentario: string): void {
@@ -42,4 +45,19 @@ export function firma(archivo: string, namespace: string, llave = LLAVE_RELEASE)
 export function verificaConOpenssh(archivo: string, namespace: string, ancla = ANCLA): boolean {
   const r = spawnSync('ssh-keygen', ['-Y', 'verify', '-f', ancla, '-I', PRINCIPAL, '-n', namespace, '-s', `${archivo}.sig`], { input: readFileSync(archivo), encoding: 'utf8' })
   return r.status === 0
+}
+
+/**
+ * La llave de los secretos de Jira (D-7): 32 bytes al azar en base64, fuera de la base y del repo, con permisos 0600.
+ * Se crea si falta. Si el archivo lo puede leer alguien más que su dueño, no se usa: como hace ssh con sus llaves.
+ */
+export function llaveSecretosJira(ruta = LLAVE_SECRETOS_JIRA): Buffer {
+  if (!existsSync(ruta)) {
+    mkdirSync(dirname(ruta), { recursive: true, mode: 0o700 })
+    writeFileSync(ruta, `${randomBytes(32).toString('base64')}\n`, { mode: 0o600, flag: 'wx' })
+  }
+  if ((statSync(ruta).mode & 0o077) !== 0) throw new Error(`${ruta} tiene permisos abiertos a otros usuarios: la llave de los secretos de Jira tiene que ser 0600.`)
+  const llave = Buffer.from(readFileSync(ruta, 'utf8').trim(), 'base64')
+  if (llave.length !== 32) throw new Error(`${ruta} no tiene una llave de 32 bytes.`)
+  return llave
 }

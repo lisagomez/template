@@ -33,13 +33,23 @@ y para los usuarios y agentes del cliente, que consultan los productos (hoy, el 
   `null` donde no hay dato. Si una celda quedó «congelada sin fecha» (vista del formato anterior), el agente no
   acepta ningún verde: la plataforma publica primero un estado congelado firmado nuevo y después el verde.
 - **Borde emulado** (`./borde`): el Oráculo en D1 por binding con Miniflare del wrangler pineado.
+- **Jira del cliente como fuente de solo lectura** (spec 021, desde 0.6.0, solo contra el Jira simulado):
+  - siete herramientas `jira_*` del contrato: conectar, proyectos, elegir, actualizar, estado, métricas y
+    desconectar;
+  - las métricas de scrum (velocidad, comprometido frente a terminado, arrastre, tiempo de ciclo y backlog) van por
+    proyecto, tablero, sprint o etiqueta, nunca por persona. Ningún grupo de menos de 3 personas se ve, ni restando;
+  - la credencial va cifrada y su llave, fuera de la base;
+  - solo se guardan los agregados, y desconectar lo borra todo con una constancia.
 
 ### Qué no hace
 No publica nada ni expone nada fuera de loopback; no tiene IdP real (el sintético no autentica personas); no firma CDC,
 AISIA ni reglas; no usa una cuenta de Cloudflare; no declara RPO/RTO de producción (los medidos son del laboratorio).
 
-Tampoco se instala fuera de este monorepo todavía (ver «Instalación»), y en 0.5.2 no hay una vista web para que el
+Tampoco se instala fuera de este monorepo todavía (ver «Instalación»), y en 0.6.0 no hay una vista web para que el
 admin apruebe un release: en el laboratorio, la aprobación la emite `cli-sync aprueba` con el IdP sintético.
+
+No se conecta a ningún Jira real, tampoco el de los socios: solo al simulado, en 127.0.0.1, hasta que el laboratorio
+firme la AISIA de esa fuente. Ninguna herramienta escribe en Jira, ni da una métrica por persona.
 
 ## Casos de uso
 
@@ -54,6 +64,9 @@ admin apruebe un release: en el laboratorio, la aprobación la emite `cli-sync a
   se resolvió en otros tenants, el grafo le propone esa solución, ordenada por éxito verificado.
 - La **plataforma** mueve un tenant de celda, restaura una celda o da de baja un tenant con exportación y constancia,
   como operación probada y no como favor manual.
+- El **admin de datos** conecta el Jira de su empresa con permisos de solo lectura y elige qué proyectos entran.
+  Después, sus analistas y agentes consultan cómo trabaja cada equipo, por MCP, A2A o la CLI, sin que la plataforma
+  pueda medir a una persona.
 
 ## Requerimientos de infraestructura
 
@@ -98,13 +111,16 @@ Todo se corre desde este repo.
    npm run prepara:gate      # construye tools/ en orden de dependencias: Estudio y sala-a2a antes que la plataforma
    ```
    Para reconstruir solo esta herramienta: `cd tools/plataforma && npm run build`.
-4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 64 pruebas (en verde el 2026-11-28; eran 55 en 0.5.1).
+4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 134 pruebas (en verde el 2026-12-02, en 0.6.0).
 5. **El entorno de Python** se crea solo la primera vez que el preflight lo necesita (`uv venv` + `uv pip sync` con
    hashes), en `~/.cache/estudio-dashboards-semantica/venv-<huella del lock>`.
 
 Las llaves del laboratorio (la de releases y el ancla `firmas-permitidas`) se crean solas la primera vez que se
 construye un release, en `~/.config/t25-plataforma/` con permisos 0600 y 0700. La privada nunca se imprime ni entra
-a git.
+a git. La que cifra los secretos de Jira (spec 021) vive en el mismo sitio, `llaves/secretos-jira.key` (0600), y se
+crea la primera vez que se pide; con permisos más abiertos no se usa. Si se pierde, ningún token guardado abre y cada
+tenant tiene que desconectar y volver a conectar su Jira. No se pierde nada que Jira no tenga: los agregados se
+recalculan desde allí.
 
 ## Uso
 
@@ -128,6 +144,17 @@ de otro laboratorio, `T25_LAB_VIVO=<lab>` les dice de dónde leer las credencial
 ```bash
 node dist/cli.js ayuda oraculo        # las herramientas del contrato (también: estudio, plataforma)
 node dist/cli.js genera-contratos     # en seco: ✓ igual / ✗ difiere; con --aplicar, escribe
+```
+
+Las herramientas de la plataforma que declaran comando van por el MCP remoto, con el token del IdP en `T25_TOKEN`
+(nunca se imprime) y el MCP en `T25_MCP` (por defecto `http://127.0.0.1:7410/mcp`). Lo que escribe, en seco salvo
+`--aplicar`:
+
+```bash
+node dist/cli.js jira-estado
+node dist/cli.js jira-metricas proyecto --proyecto ALFA     # o tablero, sprint, etiqueta: nunca por persona
+node dist/cli.js jira-elegir ALFA,GAMMA --aplicar
+node dist/cli.js jira-desconectar --aplicar --confirmada-por "quien lo confirmó"
 ```
 
 ### Un tenant de cero a su primera versión
@@ -188,6 +215,7 @@ está listo imprime `{"listo":true,"puertos":{…}}` (en 7 s con un tenant aplic
 | Borde emulado (D1, R2, Durable Object) | `cd borde && npm ci`, luego `node dist/laboratorio/cli-borde.js` | — |
 | Borde en una cuenta REAL de Cloudflare: crea, mide y borra todo (solo sintéticos) | `node dist/laboratorio/cli-borde-real.js`; `--borra` si se cortó | una cuenta nueva y vacía, y su token en `~/.config/t25-plataforma/cloudflare/token` (0600) |
 | Cada control roto a propósito (43, todos en rojo) | `npm run sabotajes` | la pool en marcha |
+| Jira en el Estudio (spec 021): contrato, conectar, consultar por nivel, fecha de los datos y desconectar, contra el Jira simulado | `node dist/laboratorio/cli-jira-estudio.js <tenant>` | el tenant con el release 2.1.0 instalado |
 
 Los recorridos completos, con sus salidas, están en `evidencia/` y en el reporte del goal. Asumen el laboratorio del
 recorrido entero (los cinco tenants al día), no el de un solo release.
@@ -210,7 +238,7 @@ Se borra quitando `<lab>` (por defecto `~/.t25-lab`) y `~/.config/t25-plataforma
 
 ## Estado
 
-Blueprint con laboratorio completo (0.5.2). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
+Blueprint con laboratorio completo (0.6.0). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
 Propuestas sin firmar en `docs/goals/plataforma-t25-propuestas/`.
 
 El diseño y el porqué están en `docs/SDD-plataforma-t25.md`; el plan de lo que falta, en

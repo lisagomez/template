@@ -5,8 +5,11 @@
  * las métricas pedidas alcanzan, valores del dominio, periodo bien formado, tope de filas y de métricas). Después,
  * una caché por consulta normalizada y versión del catálogo: la regeneración con caché caliente no vuelve a la capa
  * para lo que no cambió. Cada respuesta lleva su consulta y su SQL: la procedencia viaja con la cifra.
+ *
+ * Lo que viene de una fuente que se actualiza aparte de la capa (`meta.fuente`, como Jira) no se cachea: cambia sin
+ * que cambie el catálogo, y al desconectar se borra en el acto. Una cifra guardada aquí sobreviviría a las dos cosas.
  */
-import { alcanza, metrica, type Catalogo } from './catalogo.js'
+import { alcanza, granoDe, metrica, type Catalogo } from './catalogo.js'
 import type { ConsultaSemantica, PuertoSemantico, ResultadoSemantico } from './puerto.js'
 import { validaFiltro, type ErrorValidacion } from './valida.js'
 
@@ -53,6 +56,11 @@ export function validaConsulta(cat: Catalogo, c: ConsultaSemantica, o: OpcionesC
   const ms = c.metricas.map((n) => ({ n, m: metrica(cat, n) }))
   for (const { n, m } of ms) if (!m) malo('metrica_inexistente', `la métrica «${n}» no existe en el catálogo`)
   for (const d of c.agrupar ?? []) for (const { n, m } of ms) if (m && !alcanza(m, d)) malo('dimension_invalida', `«${n}» no se puede agrupar por «${d}»`)
+  // Una métrica con grano solo se pide a su nivel: sin agrupar por él, la capa sumaría sus filas en un total que nadie calculó.
+  for (const { n, m } of ms) {
+    const faltan = m ? granoDe(m).filter((d) => !(c.agrupar ?? []).includes(d)) : []
+    if (faltan.length) malo('dimension_invalida', `«${n}» solo existe por ${faltan.join(' y ')}: agrupa por ${faltan.length > 1 ? 'ellas' : 'ella'}; sumarla a otro nivel daría una cifra que nadie calculó`)
+  }
   for (const [i, f] of (c.filtros ?? []).entries()) {
     for (const { n, m } of ms) if (m && !alcanza(m, f.dimension)) malo('dimension_invalida', `«${n}» no se puede filtrar por «${f.dimension}»`)
     e.push(...validaFiltro(cat, { ...f, valores: [...f.valores] }, [], `consulta.filtros[${i}]`))
@@ -66,6 +74,9 @@ export function claveConsulta(c: ConsultaSemantica, version: string): string {
   const filtros = [...(c.filtros ?? [])].map((f) => ({ ...f, valores: [...f.valores].map(String).sort() })).sort((a, b) => a.dimension.localeCompare(b.dimension))
   return JSON.stringify([version, [...c.metricas].sort(), [...(c.agrupar ?? [])].sort(), filtros, c.periodo ?? null, c.orden ?? [], c.limite ?? null])
 }
+
+/** ¿Alguna métrica de la consulta viene de una fuente que se actualiza aparte de la capa? */
+const deFuenteViva = (cat: Catalogo, c: ConsultaSemantica): boolean => c.metricas.some((n) => typeof metrica(cat, n)?.meta['fuente'] === 'string')
 
 export function consultor(puerto: PuertoSemantico, cat: Catalogo, o: OpcionesConsultor = {}): Consultor {
   const cache = new Map<string, ResultadoSemantico>()
@@ -83,7 +94,8 @@ export function consultor(puerto: PuertoSemantico, cat: Catalogo, o: OpcionesCon
       if (errores.length) throw new ConsultaInvalida(errores)
       est.consultas++
       const clave = claveConsulta(c, cat.version)
-      const guardada = cache.get(clave)
+      const guarda = capacidad > 0 && !deFuenteViva(cat, c)
+      const guardada = guarda ? cache.get(clave) : undefined
       if (guardada) {
         est.aciertosCache++
         cache.delete(clave); cache.set(clave, guardada)
@@ -99,7 +111,7 @@ export function consultor(puerto: PuertoSemantico, cat: Catalogo, o: OpcionesCon
       try {
         const r = await pedida
         est.msCapa += r.ms
-        if (capacidad > 0) {
+        if (guarda) {
           cache.set(clave, r)
           if (cache.size > capacidad) cache.delete(cache.keys().next().value as string)
         }

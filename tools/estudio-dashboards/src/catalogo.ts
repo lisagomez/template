@@ -83,6 +83,16 @@ export function tieneDesfase(cat: Catalogo, nombre: string, vistos = new Set<str
 }
 
 /**
+ * El grano de una métrica que solo existe a un nivel (`meta.grano`: las dimensiones por las que se agrupa SIEMPRE).
+ * Es la de una fuente que ya trae sus grupos calculados y filtrados, como las métricas de Jira (spec 021, D-3): sumar
+ * sus filas daría un nivel que nadie calculó, con grupos que se cuentan dos veces (dos etiquetas de un mismo ticket).
+ */
+export function granoDe(m: MetricaCruda): string[] {
+  const g = m.meta['grano']
+  return Array.isArray(g) ? g.filter((x): x is string => typeof x === 'string') : []
+}
+
+/**
  * ¿Se puede SUMAR a través de una dimensión? Solo las simples con sum/count y las derivadas que son combinación
  * lineal (+, −) de sumables. count_distinct, razones y proporciones no: el total de clientes activos de un trimestre
  * no es la suma de sus meses. Una medida no aditiva (foto) no suma en su dimensión de tiempo, pero sí entre tiendas.
@@ -91,6 +101,7 @@ export function esSumable(cat: Catalogo, nombre: string, a: 'tiempo' | 'categori
   const m = cat.metricas.get(nombre)
   if (!m || vistos.has(nombre)) return false
   vistos.add(nombre)
+  if (a === 'categorica' && granoDe(m).length) return false
   if (m.tipo === 'simple') {
     if (!['sum', 'count'].includes(m.agregacion ?? '')) return false
     return !(a === 'tiempo' && m.noAditivaEn)
@@ -136,6 +147,7 @@ export function define(cat: Catalogo, nombre: string): Definicion | undefined {
   if (!esSumable(cat, nombre, 'categorica')) advertencias.push('no se suma entre categorías: cada total es su propia consulta')
   else if (!esSumable(cat, nombre, 'tiempo')) advertencias.push(`no aditiva en el tiempo${m.noAditivaEn ? ` (${m.noAditivaEn}: se toma la última foto)` : ''}: no se suma entre meses`)
   if (tieneDesfase(cat, nombre)) advertencias.push('lleva desfase temporal: úsala por mes; sobre un periodo de varios meses compara contra el año anterior completo')
+  if (granoDe(m).length) advertencias.push(`solo existe por ${granoDe(m).join(' y ')}: no se suma a otro nivel`)
   return {
     nombre, etiqueta: m.etiqueta ?? nombre, descripcion: m.descripcion, tipo: m.tipo, formula: formula(m),
     dueno: typeof m.meta['dueno'] === 'string' ? m.meta['dueno'] : null, unidad: unidadDe(m), filtro: m.filtro,
