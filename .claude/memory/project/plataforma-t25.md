@@ -1,6 +1,10 @@
 # Plataforma t25: en qué quedamos
 
-**Al día al:** 2026-11-28
+**Al día al:** 2026-12-03
+
+> 03/12: la fase 15 del PRP-020 («primer cliente real») es ahora la **spec 020**, en `main` por el #398. Ahí viven
+> la llave real de releases y la guarda de runtime y modelos que aquí se aplazaron:
+> [laboratorio-primer-cliente](laboratorio-primer-cliente.md).
 
 > 28/11: **0.5.2** en `main` (#387). El laboratorio montó un laboratorio aparte en `~/code/t25`
 > (datos y llaves ahí, el código es el del repo; lo maneja `~/code/t25/t25`). Destapó tres fallos de la misma clase, «el
