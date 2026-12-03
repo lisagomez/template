@@ -448,7 +448,7 @@
       - sin búsqueda por sprint;
       - la estimación sin aplicar;
       - la ventana otra vez de 12 meses.
-- [ ] **TAR-21 · `npm run validate` completo** tras el commit, y el CI.
+- [x] **TAR-21 · `npm run validate` completo** tras el commit, y el CI.
       **`validate` hecho el 2026-12-02** sobre `eebd3cff`, con `npm ci` real en el worktree y `taskset -c 0-3`, con
       `--sigue` para no pararse en el primer rojo. Resultado:
       - 42 gates en verde, entre ellos typecheck, lint, build, gobernanza, regresión, `prueba:tools`,
@@ -466,8 +466,12 @@
       - `resto`, 41 en verde y 12 inactivos; `prueba:tools` cuenta en los trabajos de `tools`;
       - el mismo único rojo, `verifica:specs`, por la numeración.
 
-      **Queda, antes del PR**: traer `main` cuando entre la 020 (va unos 32 commits por detrás), repetir `npm ci` y el
-      `validate`. Entonces se marca.
+      **Antes del PR, el 2026-12-03:**
+      - se fusionó `main` (`274e8efc`, ya con la 020, #398);
+      - el único conflicto era la vista autogenerada `inventario/INVENTARIO.md`, y se regeneró con `inventario:vista`;
+      - `npm ci` y `validate` sobre la fusión (`1ca7e784`), con `taskset -c 0-3`: **en verde, 43 de 43 gates activos**,
+        con 12 inactivos declarados;
+      - `verifica:specs` da 190 de 190.
 - [x] **TAR-22 · Revisor fresco**, que no construyó: re-ejecuta las pruebas y los sabotajes de cero.
       Hecho el 2026-12-02 por un agente que no construyó, en un worktree aparte fijado en `eebd3cff`, sin las
       conclusiones del constructor. Resultado:
