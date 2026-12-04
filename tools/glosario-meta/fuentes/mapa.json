@@ -210,7 +210,7 @@
   {
    "clave": "docs:/devpolicy",
    "estado": "descartada",
-   "motivo": "Política, términos o licencia: no publica métricas."
+   "motivo": "Política, términos, privacidad o licencia: no publica métricas."
   },
   {
    "clave": "docs:/docs/graph-api",
@@ -231,12 +231,12 @@
   {
    "clave": "docs:/docs/license",
    "estado": "descartada",
-   "motivo": "SDK de cliente: no publica métricas; los eventos de app que envía se miden en App Events y Conversions API (cubiertos en medición)."
+   "motivo": "Política, términos, privacidad o licencia: no publica métricas."
   },
   {
    "clave": "docs:/docs/privacy",
    "estado": "descartada",
-   "motivo": "Política, términos o licencia: no publica métricas."
+   "motivo": "Política, términos, privacidad o licencia: no publica métricas."
   },
   {
    "clave": "docs:/documentation/admin-center",
@@ -499,7 +499,7 @@
   {
    "clave": "docs:/documentation/rest-api/overview",
    "estado": "descartada",
-   "motivo": "Índice de la API REST: puerta a otras secciones, sin métricas propias."
+   "motivo": "Índice o portada de la documentación: puerta a las secciones, sin métricas propias."
   },
   {
    "clave": "docs:/documentation/sharing",
@@ -530,7 +530,7 @@
   {
    "clave": "docs:/terms",
    "estado": "descartada",
-   "motivo": "Política, términos o licencia: no publica métricas."
+   "motivo": "Política, términos, privacidad o licencia: no publica métricas."
   },
   {
    "clave": "docs:https://dev.meta.ai",
@@ -555,12 +555,12 @@
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Account assets",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Ads that click to WhatsApp",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Guía de anuncios que abren WhatsApp (configurarlos): sus métricas son acciones de Insights (conversaciones iniciadas, costo por conversación), cubiertas en mensajería con su cita del Centro de ayuda; la ventana gratuita (FEP) se cita de la página de precios."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Analytics",
@@ -576,7 +576,7 @@
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Authentication messages",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Calling",
@@ -597,12 +597,12 @@
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Conversation Routing",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Data, Privacy, &amp; Policy",
    "estado": "descartada",
-   "motivo": "Política, términos o licencia: no publica métricas."
+   "motivo": "Política, términos, privacidad o licencia: no publica métricas."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Direct Send messages",
@@ -618,7 +618,7 @@
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Get started",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Groups",
@@ -634,7 +634,7 @@
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#In-App Signup",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Marketing messages",
@@ -655,7 +655,7 @@
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Messaging features",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Overview",
@@ -676,12 +676,12 @@
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Partners",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Payments",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Service messages",
@@ -697,17 +697,17 @@
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Support",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Template fundamentals",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Utility messages",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Webhooks",
@@ -725,37 +725,37 @@
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#WhatsApp Business Platform",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#Application",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#Business",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#Groups",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#Media",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#Message History",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#User",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#Webhooks",
@@ -765,7 +765,7 @@
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Account Number",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Account",
@@ -782,32 +782,32 @@
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Account Migration Intent",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Bot",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Phone Number",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Pre Verified Phone Number",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Profile",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Solution",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
   },
   {
    "clave": "llms:/documentation/business-messaging/instagram-messaging/llms.txt#*",
@@ -837,147 +837,147 @@
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Add a label to a thread for a Messenger page",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Business messaging feature status",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Conversation routing: Extend thread control API",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Conversation routing: Pass thread control API",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Conversation routing: Release thread control API",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Conversation routing: Request thread control API",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Conversation routing: Take thread control API",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Manage custom labels for a Messenger user",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Manage custom labels for a page",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Manage custom user settings for a Messenger page",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger Message Attachments",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger Message Reactions",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger Message Shares",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger Page Conversations",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger Platform Message Attachments Upload API",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger Platform Send API",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger/IGv2 Page Moderate Conversations",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Calls",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Messaging Feature Review",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Messenger Call Permissions",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Messenger Call Settings",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Messenger Profile",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Status API",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Thread Owner",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Retrieve Messenger conversations for a user",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Retrieve Messenger threads for a user",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Retrieve a Messenger bot persona",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Retrieve a thread label for a Messenger page",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Retrieve personas for a Messenger page",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
   },
   {
    "clave": "llms:/documentation/business-messaging/whatsapp/flows/llms.txt#*",
@@ -1115,7 +1115,7 @@
   {
    "clave": "llms:/documentation/ads-commerce/llms.txt#Overview",
    "estado": "descartada",
-   "motivo": "Guía operativa de WhatsApp sin métricas en sus páginas (configuración, envío, soporte)."
+   "motivo": "Índice o portada de la documentación: puerta a las secciones, sin métricas propias."
   },
   {
    "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad",
@@ -1364,22 +1364,22 @@
   {
    "clave": "llms:/documentation/development/llms.txt#App Dashboard",
    "estado": "descartada",
-   "motivo": "Desarrollo de apps (registro, permisos, publicación): no publica métricas."
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
   },
   {
    "clave": "llms:/documentation/development/llms.txt#Build and Test",
    "estado": "descartada",
-   "motivo": "Desarrollo de apps (registro, permisos, publicación): no publica métricas."
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
   },
   {
    "clave": "llms:/documentation/development/llms.txt#Create an App",
    "estado": "descartada",
-   "motivo": "Desarrollo de apps (registro, permisos, publicación): no publica métricas."
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
   },
   {
    "clave": "llms:/documentation/development/llms.txt#Features Reference",
    "estado": "descartada",
-   "motivo": "Desarrollo de apps (registro, permisos, publicación): no publica métricas."
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
   },
   {
    "clave": "llms:/documentation/development/llms.txt#Graph API Changelog",
@@ -1402,52 +1402,52 @@
   {
    "clave": "llms:/documentation/development/llms.txt#Maintaining Data Access",
    "estado": "descartada",
-   "motivo": "Desarrollo de apps (registro, permisos, publicación): no publica métricas."
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
   },
   {
    "clave": "llms:/documentation/development/llms.txt#Meta App Development",
    "estado": "descartada",
-   "motivo": "Desarrollo de apps (registro, permisos, publicación): no publica métricas."
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
   },
   {
    "clave": "llms:/documentation/development/llms.txt#Permissions",
    "estado": "descartada",
-   "motivo": "Desarrollo de apps (registro, permisos, publicación): no publica métricas."
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
   },
   {
    "clave": "llms:/documentation/development/llms.txt#Register",
    "estado": "descartada",
-   "motivo": "Desarrollo de apps (registro, permisos, publicación): no publica métricas."
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
   },
   {
    "clave": "llms:/documentation/development/llms.txt#Release",
    "estado": "descartada",
-   "motivo": "Desarrollo de apps (registro, permisos, publicación): no publica métricas."
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
   },
   {
    "clave": "llms:/documentation/development/llms.txt#Support",
    "estado": "descartada",
-   "motivo": "Guía operativa de WhatsApp sin métricas en sus páginas (configuración, envío, soporte)."
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
   },
   {
    "clave": "llms:/documentation/development/llms.txt#Terms and Policies",
    "estado": "descartada",
-   "motivo": "Política, términos o licencia: no publica métricas."
+   "motivo": "Política, términos, privacidad o licencia: no publica métricas."
   },
   {
    "clave": "llms:/documentation/development/llms.txt#Transfer Ownership",
    "estado": "descartada",
-   "motivo": "Desarrollo de apps (registro, permisos, publicación): no publica métricas."
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
   },
   {
    "clave": "llms:/documentation/development/llms.txt#Trust Center",
    "estado": "descartada",
-   "motivo": "Desarrollo de apps (registro, permisos, publicación): no publica métricas."
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
   },
   {
    "clave": "llms:/documentation/development/llms.txt#Use Case Customization",
    "estado": "descartada",
-   "motivo": "Desarrollo de apps (registro, permisos, publicación): no publica métricas."
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
   },
   {
    "clave": "llms:/documentation/mcp/llms.txt#*",
@@ -1457,47 +1457,47 @@
   {
    "clave": "llms:/documentation/meta-business-agent/llms.txt#API reference",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
   },
   {
    "clave": "llms:/documentation/meta-business-agent/llms.txt#About",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
   },
   {
    "clave": "llms:/documentation/meta-business-agent/llms.txt#Add a capability",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
   },
   {
    "clave": "llms:/documentation/meta-business-agent/llms.txt#Agent configuration",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
   },
   {
    "clave": "llms:/documentation/meta-business-agent/llms.txt#Build an agent",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
   },
   {
    "clave": "llms:/documentation/meta-business-agent/llms.txt#Connectors",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
   },
   {
    "clave": "llms:/documentation/meta-business-agent/llms.txt#Evaluation and events",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
   },
   {
    "clave": "llms:/documentation/meta-business-agent/llms.txt#Get started",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
   },
   {
    "clave": "llms:/documentation/meta-business-agent/llms.txt#How-to guides",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
   },
   {
    "clave": "llms:/documentation/meta-business-agent/llms.txt#Insights",
@@ -1513,17 +1513,17 @@
   {
    "clave": "llms:/documentation/meta-business-agent/llms.txt#Instructions",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
   },
   {
    "clave": "llms:/documentation/meta-business-agent/llms.txt#Knowledge",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
   },
   {
    "clave": "llms:/documentation/meta-business-agent/llms.txt#Support",
    "estado": "descartada",
-   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
   },
   {
    "clave": "llms:/documentation/threads/llms.txt#*",
