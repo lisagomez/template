@@ -5981,6 +5981,133 @@ Fuente: fuente, <https://marketing-dictionary.org/r/return-on-ad-spend/> (consul
 - **Trampas**: Depending on needs, the sales attributed to the ads can be specified in terms of incremental or marketing exposed sales. Likewise, the costs can be limited to the direct ad creation and media placement costs or can include other costs: fijar ambas definiciones antes de comparar · Specifically, sales not attributable to the advertising were being included in the calculation, over-estimating the advertising’s contribution. · mezclar este ROAS (ventas del negocio) con el `purchase_roas` de Meta (valor atribuido por Meta con su ventana) · promediar ROAS diarios o por campaña
 - **Notas**: La diferencia con marketing_roi está en esa ficha. El ROAS calculado con campos de Meta pertenece al área anuncios.
 
+## Dimensiones por componente del anuncio (11)
+
+No son cifras: son los ejes por los que Meta desglosa las métricas de arriba por título, texto, imagen, video, botón, URL, formato o tarjeta de carrusel. `revisaConsulta` dice antes de pedirla si una consulta choca con la página de desgloses de Meta. Comparar componentes es correlacional: Meta reparte cada uno a quien predice que responderá.
+
+| Desglose | Componente | Métricas que Meta admite | Se combina | No disponible en |
+|---|---|---|---|---|
+| `title_asset` | Título | `impressions`, `clicks`, `spend`, `reach`, `actions`, `action_values` | no: se pide sola | — |
+| `body_asset` | Texto principal | `impressions`, `clicks`, `spend`, `reach`, `actions`, `action_values` | no: se pide sola | — |
+| `description_asset` | Descripción | `impressions`, `clicks`, `spend`, `reach`, `actions`, `action_values` | no: se pide sola | — |
+| `image_asset` | Imagen | `impressions`, `clicks`, `spend`, `reach`, `actions`, `action_values` | no: se pide sola | account |
+| `video_asset` | Video | `impressions`, `clicks`, `spend`, `reach`, `actions`, `action_values` | no: se pide sola | account |
+| `call_to_action_asset` | Botón de llamada a la acción | `impressions`, `clicks`, `spend`, `reach`, `actions`, `action_values` | no: se pide sola | — |
+| `link_url_asset` | URL de destino | `impressions`, `clicks`, `spend`, `reach`, `actions`, `action_values` | no: se pide sola | — |
+| `ad_format_asset` | Formato | `impressions`, `clicks`, `spend`, `reach`, `actions`, `action_values` | no: se pide sola | — |
+| `creative_automation_asset_id` | Imagen o video entregado | sin límite publicado | no: se pide sola | — |
+| `action_carousel_card_id` | Tarjeta de carrusel (ID) | sin límite publicado | sí (tabla de Meta) | — |
+| `action_carousel_card_name` | Tarjeta de carrusel (título) | sin límite publicado | sí (tabla de Meta) | — |
+
+### `title_asset` · Título
+
+> The ID of the title asset involved in impression, click, or action.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md> (consultado 2026-12-04).
+
+- **Métricas**: impressions, clicks, spend, reach, actions, action_values — «All Dynamic Creative asset breakdowns only support a limited set of metrics:»
+- **Combinaciones**: no aparece en la tabla de combinaciones de Meta — «Due to storage constraints, only some permutations of breakdowns are available.»
+- **Notas**: Solo para anuncios con creativo dinámico (varios componentes que Meta combina). No aparece en la tabla de combinaciones de Meta: se pide sola, un componente por consulta (inferencia de esa ausencia, no una frase de Meta). Meta reparte cada componente a quien predice que responderá: comparar componentes es correlacional, no causal.
+
+### `body_asset` · Texto principal
+
+> The ID of the body asset involved in impression, click, or action.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md> (consultado 2026-12-04).
+
+- **Métricas**: impressions, clicks, spend, reach, actions, action_values — «All Dynamic Creative asset breakdowns only support a limited set of metrics:»
+- **Combinaciones**: no aparece en la tabla de combinaciones de Meta — «Due to storage constraints, only some permutations of breakdowns are available.»
+- **Notas**: Solo para anuncios con creativo dinámico (varios componentes que Meta combina). No aparece en la tabla de combinaciones de Meta: se pide sola, un componente por consulta (inferencia de esa ausencia, no una frase de Meta). Meta reparte cada componente a quien predice que responderá: comparar componentes es correlacional, no causal.
+
+### `description_asset` · Descripción
+
+> The ID of the description asset involved in impression, click, or action.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md> (consultado 2026-12-04).
+
+- **Métricas**: impressions, clicks, spend, reach, actions, action_values — «All Dynamic Creative asset breakdowns only support a limited set of metrics:»
+- **Combinaciones**: no aparece en la tabla de combinaciones de Meta — «Due to storage constraints, only some permutations of breakdowns are available.»
+- **Notas**: Solo para anuncios con creativo dinámico (varios componentes que Meta combina). No aparece en la tabla de combinaciones de Meta: se pide sola, un componente por consulta (inferencia de esa ausencia, no una frase de Meta). Meta reparte cada componente a quien predice que responderá: comparar componentes es correlacional, no causal.
+
+### `image_asset` · Imagen
+
+> The ID of the image asset involved in impression, click, or action.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md> (consultado 2026-12-04).
+
+- **Métricas**: impressions, clicks, spend, reach, actions, action_values — «All Dynamic Creative asset breakdowns only support a limited set of metrics:»
+- **Combinaciones**: no aparece en la tabla de combinaciones de Meta — «Due to storage constraints, only some permutations of breakdowns are available.»
+- **No disponible en**: account — «By design, `image_asset` and `video_asset` breakdowns are not available at the ad account level for assets used in Dynamic Creative.»
+- **Notas**: Solo para anuncios con creativo dinámico (varios componentes que Meta combina). No aparece en la tabla de combinaciones de Meta: se pide sola, un componente por consulta (inferencia de esa ausencia, no una frase de Meta). Meta reparte cada componente a quien predice que responderá: comparar componentes es correlacional, no causal.
+
+### `video_asset` · Video
+
+> The ID of the video asset involved in impression, click, or action.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md> (consultado 2026-12-04).
+
+- **Métricas**: impressions, clicks, spend, reach, actions, action_values — «All Dynamic Creative asset breakdowns only support a limited set of metrics:»
+- **Combinaciones**: no aparece en la tabla de combinaciones de Meta — «Due to storage constraints, only some permutations of breakdowns are available.»
+- **No disponible en**: account — «By design, `image_asset` and `video_asset` breakdowns are not available at the ad account level for assets used in Dynamic Creative.»
+- **Notas**: Solo para anuncios con creativo dinámico (varios componentes que Meta combina). No aparece en la tabla de combinaciones de Meta: se pide sola, un componente por consulta (inferencia de esa ausencia, no una frase de Meta). Meta reparte cada componente a quien predice que responderá: comparar componentes es correlacional, no causal.
+
+### `call_to_action_asset` · Botón de llamada a la acción
+
+> The ID of the call to action asset involved in impression, click, or action.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md> (consultado 2026-12-04).
+
+- **Métricas**: impressions, clicks, spend, reach, actions, action_values — «All Dynamic Creative asset breakdowns only support a limited set of metrics:»
+- **Combinaciones**: no aparece en la tabla de combinaciones de Meta — «Due to storage constraints, only some permutations of breakdowns are available.»
+- **Notas**: Solo para anuncios con creativo dinámico (varios componentes que Meta combina). No aparece en la tabla de combinaciones de Meta: se pide sola, un componente por consulta (inferencia de esa ausencia, no una frase de Meta). Meta reparte cada componente a quien predice que responderá: comparar componentes es correlacional, no causal.
+
+### `link_url_asset` · URL de destino
+
+> The ID of the URL asset involved in impression, click, or action.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md> (consultado 2026-12-04).
+
+- **Métricas**: impressions, clicks, spend, reach, actions, action_values — «All Dynamic Creative asset breakdowns only support a limited set of metrics:»
+- **Combinaciones**: no aparece en la tabla de combinaciones de Meta — «Due to storage constraints, only some permutations of breakdowns are available.»
+- **Notas**: Solo para anuncios con creativo dinámico (varios componentes que Meta combina). No aparece en la tabla de combinaciones de Meta: se pide sola, un componente por consulta (inferencia de esa ausencia, no una frase de Meta). Meta reparte cada componente a quien predice que responderá: comparar componentes es correlacional, no causal.
+
+### `ad_format_asset` · Formato
+
+> The ID of the ad format asset involved in impression, click, or action.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md> (consultado 2026-12-04).
+
+- **Métricas**: impressions, clicks, spend, reach, actions, action_values — «All Dynamic Creative asset breakdowns only support a limited set of metrics:»
+- **Combinaciones**: no aparece en la tabla de combinaciones de Meta — «Due to storage constraints, only some permutations of breakdowns are available.»
+- **Notas**: Solo para anuncios con creativo dinámico (varios componentes que Meta combina). No aparece en la tabla de combinaciones de Meta: se pide sola, un componente por consulta (inferencia de esa ausencia, no una frase de Meta). Meta reparte cada componente a quien predice que responderá: comparar componentes es correlacional, no causal.
+
+### `creative_automation_asset_id` · Imagen o video entregado
+
+> The ID of the media asset used in your ad. Use this breakdown to group results by the image or video that was delivered.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md> (consultado 2026-12-04).
+
+- **Combinaciones**: no aparece en la tabla de combinaciones de Meta — «Due to storage constraints, only some permutations of breakdowns are available.»
+- **Notas**: Agrupa por el medio que se mostró, también fuera del creativo dinámico. Meta no publica un límite de métricas para él; tampoco aparece en la tabla de combinaciones: se pide sola (inferencia).
+
+### `action_carousel_card_id` · Tarjeta de carrusel (ID)
+
+> The ID of the specific carousel card that people engaged with when they saw your ad.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md> (consultado 2026-12-04).
+
+- **Combinaciones**: aparece en la tabla de combinaciones de Meta — «Due to storage constraints, only some permutations of breakdowns are available.»
+- **Notas**: Cuenta la tarjeta con la que la gente interactuó, no la que vio. Se combina con edad, género, país o dispositivo de impresión según la tabla de combinaciones de Meta.
+
+### `action_carousel_card_name` · Tarjeta de carrusel (título)
+
+> The specific carousel card that people engaged with when they saw your ad. The cards are identified by their headlines.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md> (consultado 2026-12-04).
+
+- **Combinaciones**: aparece en la tabla de combinaciones de Meta — «Due to storage constraints, only some permutations of breakdowns are available.»
+- **Notas**: Igual que `action_carousel_card_id`, identificada por el título de la tarjeta.
+
 ## Descartes (76)
 
 Lo que se leyó y no entró, con su motivo (la fusión no tira nada en silencio).

@@ -13,7 +13,7 @@
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { GLOSARIO, DESCARTES, CLASES, sql, formulaTexto } from '../dist/index.js'
+import { GLOSARIO, DESCARTES, DIMENSIONES, CLASES, sql, formulaTexto } from '../dist/index.js'
 
 const RAIZ = join(import.meta.dirname, '..')
 const CABEZA = 'GENERADO por tools/glosario-meta/scripts/genera.mjs desde src/entradas: no se edita, se regenera (L11).'
@@ -99,6 +99,15 @@ export function legible() {
       if (e.notas) l.push(`- **Notas**: ${e.notas}`)
       l.push('')
     }
+  }
+  l.push(`## Dimensiones por componente del anuncio (${DIMENSIONES.length})`, '', 'No son cifras: son los ejes por los que Meta desglosa las métricas de arriba por título, texto, imagen, video, botón, URL, formato o tarjeta de carrusel. `revisaConsulta` dice antes de pedirla si una consulta choca con la página de desgloses de Meta. Comparar componentes es correlacional: Meta reparte cada uno a quien predice que responderá.', '',
+    tabla(['Desglose', 'Componente', 'Métricas que Meta admite', 'Se combina', 'No disponible en'], DIMENSIONES.map((d) => [`\`${d.id}\``, d.nombre, d.metricas ? d.metricas.map((m) => `\`${m}\``).join(', ') : 'sin límite publicado', d.combinable ? 'sí (tabla de Meta)' : 'no: se pide sola', d.sinNivel.join(', ') || '—'])), '')
+  for (const d of DIMENSIONES) {
+    l.push(`### \`${d.id}\` · ${d.nombre}`, '', `> ${d.definicion.texto}`, '', `Fuente: ${FUENTE[d.definicion.fuente]}, <${d.definicion.url}> (consultado ${d.definicion.consultado}).`, '')
+    if (d.metricasCita) l.push(`- **Métricas**: ${d.metricas.join(', ')} — «${d.metricasCita.texto}»`)
+    l.push(`- **Combinaciones**: ${d.combinable ? 'aparece en la tabla de combinaciones de Meta' : 'no aparece en la tabla de combinaciones de Meta'} — «${d.combinableCita.texto}»`)
+    if (d.sinNivelCita) l.push(`- **No disponible en**: ${d.sinNivel.join(', ')} — «${d.sinNivelCita.texto}»`)
+    l.push(`- **Notas**: ${d.notas}`, '')
   }
   l.push(`## Descartes (${DESCARTES.length})`, '', 'Lo que se leyó y no entró, con su motivo (la fusión no tira nada en silencio).', '', tabla(['Ficha', 'Motivo'], DESCARTES.map((d) => [`\`${d.ficha}\``, d.motivo])), '')
   return `${l.join('\n')}\n`

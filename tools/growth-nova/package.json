@@ -18,7 +18,7 @@
   "peerDependencies": { "@a2a-js/sdk": "1.3.0" },
   "peerDependenciesMeta": { "@a2a-js/sdk": { "optional": true } },
   "scripts": {
-    "build": "npm --prefix ../crecimiento-demostrado run --silent build && npm --prefix ../asesor-ventas run --silent build && npm --prefix ../plataforma run --silent build && npm --prefix ../landing-nicho run --silent build && npm --prefix ../estratega-360 run --silent build && npm --prefix ../sala-a2a run --silent build && npm --prefix ../trio run --silent build && npm --prefix ../pymes-marketing run --silent build && tsc -p tsconfig.json",
+    "build": "npm --prefix ../glosario-meta run --silent build && npm --prefix ../crecimiento-demostrado run --silent build && npm --prefix ../asesor-ventas run --silent build && npm --prefix ../plataforma run --silent build && npm --prefix ../landing-nicho run --silent build && npm --prefix ../estratega-360 run --silent build && npm --prefix ../sala-a2a run --silent build && npm --prefix ../trio run --silent build && npm --prefix ../pymes-marketing run --silent build && tsc -p tsconfig.json",
     "preprueba": "npm run build",
     "prueba": "node --test pruebas/*.ts"
   }

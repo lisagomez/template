@@ -5,10 +5,11 @@ Cada cifra de Meta (anuncios, orgánico, mensajería, medición) y las de negoci
 ## Qué hace
 
 - **Define 439 entradas**: anuncios (Marketing API · Insights), orgánico (Pages, Instagram, Threads), mensajería (WhatsApp, Messenger), medición (Conversions API, Pixel, atribución, Lift, SKAN) y negocio (ROAS de equilibrio, CAC, ticket promedio, payback, CLV). La tabla por área y clase está en [`GLOSARIO.md`](GLOSARIO.md).
-- **Cita cada definición** con su texto literal, URL y fecha de consulta, y dice de dónde sale con su clase: `meta` (developers.facebook.com), `centro-de-ayuda`, `derivada` (con la derivación desde campos citados), `negocio` (con su fuente) o `no-verificada`. Las 605 citas se comprobaron literales en sus 111 páginas (`fuentes/citas.json`).
+- **Cita cada definición** con su texto literal, URL y fecha de consulta, y dice de dónde sale con su clase: `meta` (developers.facebook.com), `centro-de-ayuda`, `derivada` (con la derivación desde campos citados), `negocio` (con su fuente) o `no-verificada`. Las 619 citas (las 605 de las entradas y 14 de las dimensiones) se comprobaron literales en sus 111 páginas (`fuentes/citas.json`).
 - **Ejecuta cada fórmula** desde una sola expresión que también se imprime y se compila a MetricFlow: `agrega('cpm', filas)`, `calcula('purchase_roas', { purchase_value, spend })`, `valor('cost_per_sale', { spend, ventas })`.
 - **Agrega bien**: lo aditivo se suma sin tomar huecos como cero; una razón se recalcula con las sumas; el alcance, la frecuencia y los únicos no se suman (con varias filas da `null` y el motivo); una foto toma la última; tipos de resultado o ventanas de atribución distintos no se mezclan; dividir entre cero da `null`.
 - **Marca la vigencia**: versión de la API (v27.0) y fecha por entrada, y lo retirado con su fecha y su reemplazo (66 entradas no vigentes, como las impresiones de orgánico que pasaron a «views»).
+- **Cataloga las dimensiones por componente del anuncio** (título, texto, descripción, imagen, video, botón, URL, formato, medio entregado y tarjeta de carrusel): qué agrupa cada una, qué métricas admite Meta con ella y qué no se combina, todo citado de la página de desgloses. `revisaConsulta` dice antes de pedir una consulta si choca con eso.
 - **Genera** la capa MetricFlow de anuncios del Estudio (`capa/`) y el glosario legible (`GLOSARIO.md`), sin que nadie los edite.
 
 ### Qué no hace
@@ -17,6 +18,7 @@ Cada cifra de Meta (anuncios, orgánico, mensajería, medición) y las de negoci
 - No atribuye a Meta una fórmula que Meta no escribe: la marca `derivada` o `no-verificada`. No inventa la fórmula de lo que Meta no publica (`website_ctr`, ROAS de catálogo): da el campo tal cual y no lo recombina.
 - No calcula la frecuencia ni el alcance de un periodo desde filas diarias: eso solo lo da Meta en el nivel pedido.
 - No decide umbrales ni veredictos de negocio (¿frecuencia 3 es mucha?): eso es de cada consumidor.
+- No dice qué componente CAUSA más conversiones: Meta reparte cada componente a quien predice que responderá, así que comparar componentes es correlacional. Para causa hace falta un experimento.
 
 ## Casos de uso
 
@@ -58,8 +60,9 @@ Las filas traen las variables de la fórmula por su nombre (las que muestra la c
 
 ## Pruebas
 
-`npm --prefix tools/glosario-meta run prueba`: 36 pruebas (2026-12-04), una por lazo del grafo del goal con su siembra o contraprueba —L1 el enlace entero, L2 cita literal, L3 fusión sin pérdidas, L4 vigencia, L5 sin red, L6 revisión ciega, L7 casos dorados, L8 la capa cuadra, L9 una sola fuente, L11 generado = fuente— y las fórmulas ejecutadas. L10 (sin cambio silencioso) vive en `pruebas/glosario.ts` de pymes-marketing y ventas-whatsapp. L8 se omite sin el entorno de MetricFlow.
+`npm --prefix tools/glosario-meta run prueba`: 40 pruebas (2026-12-04), una por lazo del grafo del goal con su siembra o contraprueba —L1 el enlace entero, L2 cita literal, L3 fusión sin pérdidas, L4 vigencia, L5 sin red, L6 revisión ciega, L7 casos dorados, L8 la capa cuadra, L9 una sola fuente, L11 generado = fuente— las fórmulas ejecutadas y las dimensiones (`pruebas/dimensiones.ts`: citas literales y `revisaConsulta`, con sus siembras). L10 (sin cambio silencioso) vive en `pruebas/glosario.ts` de pymes-marketing y ventas-whatsapp. L8 se omite sin el entorno de MetricFlow.
 
 ## Cambios
 
 - 0.1.0 (2026-12-04): primera versión, en laboratorio.
+- 2026-12-04, sin versión nueva: catálogo de 11 dimensiones por componente del anuncio (`DIMENSIONES`, `dimension`, `revisaConsulta`), con 14 citas literales más de la página de desgloses de Meta (619 en total).
