@@ -21,6 +21,9 @@
   "files": ["dist", "NOTICE", "LICENSE-APACHE-2.0", "README.md"],
   "sideEffects": false,
   "engines": { "node": ">=20" },
+  "peerDependencies": {
+    "@tu-scope/glosario-meta": "0.1.0"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prueba": "node --test pruebas/*.ts"

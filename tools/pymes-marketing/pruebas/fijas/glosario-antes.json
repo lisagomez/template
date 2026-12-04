@@ -1,0 +1,283 @@
+{
+ "diario": {
+  "campanas": [
+   {
+    "nombre": "B - Ventas",
+    "gasto": 800000,
+    "impresiones": 100000,
+    "clics": 1000,
+    "resultados": 25,
+    "tiposDeResultado": [
+     "Compras"
+    ],
+    "frecuencia": 3.4,
+    "desde": "2026-09-01",
+    "hasta": "2026-10-10",
+    "dias": 40,
+    "costoPorResultado": 32000,
+    "costoReciente": 40000,
+    "diasSinResultados": 15,
+    "veredicto": "problema",
+    "porque": "lleva 15 días gastando sin un solo resultado"
+   },
+   {
+    "nombre": "A - Mensajes",
+    "gasto": 480000,
+    "impresiones": 80000,
+    "clics": 1200,
+    "resultados": 54,
+    "tiposDeResultado": [
+     "Mensajes"
+    ],
+    "frecuencia": 2.4,
+    "desde": "2026-09-01",
+    "hasta": "2026-10-10",
+    "dias": 40,
+    "costoPorResultado": 8888.888888888889,
+    "costoReciente": 9000,
+    "diasSinResultados": 0,
+    "veredicto": "funciona",
+    "porque": "cuesta lo mismo o menos que tu propio promedio"
+   },
+   {
+    "nombre": "E - Clics sin venta",
+    "gasto": 360000,
+    "impresiones": 40000,
+    "clics": 960,
+    "resultados": 0,
+    "tiposDeResultado": [
+     "Compras"
+    ],
+    "frecuencia": 1.4,
+    "desde": "2026-09-01",
+    "hasta": "2026-10-10",
+    "dias": 40,
+    "costoPorResultado": null,
+    "costoReciente": null,
+    "diasSinResultados": 39,
+    "veredicto": "problema",
+    "porque": "lleva 39 días gastando sin un solo resultado"
+   },
+   {
+    "nombre": "D - Mezcla",
+    "gasto": 320000,
+    "impresiones": 60000,
+    "clics": 1600,
+    "resultados": 40,
+    "tiposDeResultado": [
+     "Mensajes",
+     "Clientes potenciales"
+    ],
+    "frecuencia": 1.9,
+    "desde": "2026-09-01",
+    "hasta": "2026-10-10",
+    "dias": 40,
+    "costoPorResultado": 8000,
+    "costoReciente": 8000,
+    "diasSinResultados": 0,
+    "veredicto": "sin-veredicto",
+    "porque": "mezcla resultados de distinto tipo (Mensajes, Clientes potenciales): no se suman"
+   },
+   {
+    "nombre": "F - Fatiga",
+    "gasto": 280000,
+    "impresiones": 72000,
+    "clics": 880,
+    "resultados": 80,
+    "tiposDeResultado": [
+     "Mensajes"
+    ],
+    "frecuencia": 3.5,
+    "desde": "2026-09-01",
+    "hasta": "2026-10-10",
+    "dias": 40,
+    "costoPorResultado": 3500,
+    "costoReciente": 3500,
+    "diasSinResultados": 0,
+    "veredicto": "vigilar",
+    "porque": "frecuencia 3.5: la misma gente ya lo vio más de 3 veces"
+   },
+   {
+    "nombre": "C - Alcance",
+    "gasto": 240000,
+    "impresiones": 240000,
+    "clics": 180,
+    "resultados": null,
+    "tiposDeResultado": [],
+    "frecuencia": 2.8,
+    "desde": "2026-09-01",
+    "hasta": "2026-10-10",
+    "dias": 40,
+    "costoPorResultado": null,
+    "costoReciente": null,
+    "diasSinResultados": 0,
+    "veredicto": "sin-veredicto",
+    "porque": "la exportación no trae resultados: se sabe cuánto costó el tráfico, no lo que produjo"
+   }
+  ],
+  "senales": [
+   {
+    "senal": "el problema no es el anuncio",
+    "detalle": "«E - Clics sin venta»: mucha gente da clic (2.4 %) y casi nadie concreta: revisa la página, el WhatsApp o la oferta"
+   }
+  ],
+  "recomendaciones": [
+   {
+    "cambio": "Primero, mide los resultados",
+    "cuestaHoy": "—",
+    "despues": "—",
+    "neto": "sin cambio de gasto",
+    "reversible": "Sí",
+    "impactoMensual": null,
+    "comoHacerlo": [
+     "Administrador de anuncios → Columnas → Personalizar",
+     "Agrega «Resultados», «Tipo de resultado» y «Costo por resultado»",
+     "Exporta de nuevo los últimos 90 días por día"
+    ],
+    "vigilar": "que la siguiente exportación traiga resultados",
+    "moneda": "MXN"
+   },
+   {
+    "cambio": "Pausar «B - Ventas»",
+    "cuestaHoy": "$6,000.00 MXN al mes",
+    "despues": "$0.00 MXN al mes",
+    "neto": "ahorra $6,000.00 MXN al mes; lo que se pierde: su alcance",
+    "reversible": "Sí: reanudar la vuelve a poner en aprendizaje varios días",
+    "impactoMensual": -600000,
+    "comoHacerlo": [
+     "Administrador de anuncios → Campañas",
+     "Busca «B - Ventas»",
+     "Apaga el interruptor",
+     "Confirma"
+    ],
+    "vigilar": "que el resto de las campañas no suba su costo por resultado",
+    "moneda": "MXN"
+   },
+   {
+    "cambio": "Subir 20 % «A - Mensajes»",
+    "cuestaHoy": "$3,600.00 MXN al mes",
+    "despues": "$4,320.00 MXN al mes",
+    "neto": "$720.00 MXN más al mes; saltos mayores reinician el aprendizaje",
+    "reversible": "Sí",
+    "impactoMensual": 72000,
+    "comoHacerlo": [
+     "Administrador de anuncios → Campañas",
+     "«A - Mensajes» → Editar",
+     "Presupuesto → $144.00 MXN al día",
+     "Publicar"
+    ],
+    "vigilar": "que el costo por resultado no suba más de 15 %",
+    "moneda": "MXN"
+   },
+   {
+    "cambio": "Pausar «E - Clics sin venta»",
+    "cuestaHoy": "$2,700.00 MXN al mes",
+    "despues": "$0.00 MXN al mes",
+    "neto": "ahorra $2,700.00 MXN al mes; lo que se pierde: su alcance",
+    "reversible": "Sí: reanudar la vuelve a poner en aprendizaje varios días",
+    "impactoMensual": -270000,
+    "comoHacerlo": [
+     "Administrador de anuncios → Campañas",
+     "Busca «E - Clics sin venta»",
+     "Apaga el interruptor",
+     "Confirma"
+    ],
+    "vigilar": "que el resto de las campañas no suba su costo por resultado",
+    "moneda": "MXN"
+   },
+   {
+    "cambio": "Creativo nuevo para «F - Fatiga» (no más dinero)",
+    "cuestaHoy": "$2,100.00 MXN al mes",
+    "despues": "$2,100.00 MXN al mes",
+    "neto": "mismo gasto; la audiencia está cansada del anuncio",
+    "reversible": "Sí",
+    "impactoMensual": null,
+    "comoHacerlo": [
+     "Usa una de las 3 variantes de abajo",
+     "«F - Fatiga» → Anuncios → Duplicar",
+     "Cambia imagen y texto",
+     "Publicar"
+    ],
+    "vigilar": "que la frecuencia baje y el CTR suba",
+    "moneda": "MXN"
+   }
+  ]
+ },
+ "periodo": {
+  "campanas": [
+   {
+    "nombre": "Q - Ventas",
+    "gasto": 800000,
+    "impresiones": 100000,
+    "clics": 1000,
+    "resultados": 30,
+    "tiposDeResultado": [
+     "Compras"
+    ],
+    "frecuencia": 2.1,
+    "desde": "2026-09-01",
+    "hasta": "2026-10-10",
+    "dias": 40,
+    "costoPorResultado": 26666.666666666668,
+    "costoReciente": null,
+    "diasSinResultados": 39,
+    "veredicto": "problema",
+    "porque": "lleva 39 días gastando sin un solo resultado"
+   },
+   {
+    "nombre": "P - Mensajes",
+    "gasto": 480000,
+    "impresiones": 80000,
+    "clics": 1200,
+    "resultados": 52,
+    "tiposDeResultado": [
+     "Mensajes"
+    ],
+    "frecuencia": 3.6,
+    "desde": "2026-09-01",
+    "hasta": "2026-10-10",
+    "dias": 40,
+    "costoPorResultado": 9230.76923076923,
+    "costoReciente": null,
+    "diasSinResultados": 39,
+    "veredicto": "problema",
+    "porque": "lleva 39 días gastando sin un solo resultado"
+   }
+  ],
+  "senales": [],
+  "recomendaciones": [
+   {
+    "cambio": "Pausar «Q - Ventas»",
+    "cuestaHoy": "$6,000.00 MXN al mes",
+    "despues": "$0.00 MXN al mes",
+    "neto": "ahorra $6,000.00 MXN al mes; lo que se pierde: su alcance",
+    "reversible": "Sí: reanudar la vuelve a poner en aprendizaje varios días",
+    "impactoMensual": -600000,
+    "comoHacerlo": [
+     "Administrador de anuncios → Campañas",
+     "Busca «Q - Ventas»",
+     "Apaga el interruptor",
+     "Confirma"
+    ],
+    "vigilar": "que el resto de las campañas no suba su costo por resultado",
+    "moneda": "MXN"
+   },
+   {
+    "cambio": "Pausar «P - Mensajes»",
+    "cuestaHoy": "$3,600.00 MXN al mes",
+    "despues": "$0.00 MXN al mes",
+    "neto": "ahorra $3,600.00 MXN al mes; lo que se pierde: su alcance",
+    "reversible": "Sí: reanudar la vuelve a poner en aprendizaje varios días",
+    "impactoMensual": -360000,
+    "comoHacerlo": [
+     "Administrador de anuncios → Campañas",
+     "Busca «P - Mensajes»",
+     "Apaga el interruptor",
+     "Confirma"
+    ],
+    "vigilar": "que el resto de las campañas no suba su costo por resultado",
+    "moneda": "MXN"
+   }
+  ]
+ }
+}

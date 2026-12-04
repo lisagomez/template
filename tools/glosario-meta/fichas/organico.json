@@ -1,0 +1,1373 @@
+{
+ "_que_es": "Fichas del extractor del área organico (2026-12-04), en forma ligera: lo que la fusión tuvo que acomodar (L3). El contenido completo de cada una vive en su entrada de src/entradas/organico.ts.",
+ "area": "organico",
+ "consultado": "2026-12-04",
+ "fuentes_leidas": [
+  {
+   "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US",
+   "como": "html"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/pages-api/platforminsights/page.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/pages-api/platforminsights/page/deprecated-metrics.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/pages-api/changelog.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/development/graph-api/changelog.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/development/graph-api/changelog/version22.0.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/development/graph-api/changelog/version23.0.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/development/graph-api/changelog/version24.0.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/development/graph-api/changelog/version25.0.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/development/graph-api/changelog/version26.0.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/development/graph-api/changelog/version27.0.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/blog/post/2025/08/15/page-insights-api-updates/",
+   "como": "html"
+  },
+  {
+   "url": "https://developers.facebook.com/blog/post/2026/02/18/introducing-graph-api-v25-and-marketing-api-v25/",
+   "como": "html"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/instagram-platform/insights.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/instagram-platform/changelog.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/threads/insights.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/threads/reference/insights.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/threads/changelog.md",
+   "como": "md"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/metrics-labeling",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/144825579583746",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/788388387972460",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/help/274400362581037",
+   "como": "navegador"
+  },
+  {
+   "url": "https://creators.facebook.com/blog/introducing-views-to-simplify-content",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/1695754927158071",
+   "como": "navegador"
+  }
+ ],
+ "fichas": [
+  {
+   "id": "page_media_view",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_total_media_view_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_post_engagements",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_total_actions",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_views_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_follows",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_daily_unfollows_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_fan_adds_by_paid_non_paid_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_lifetime_engaged_followers_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_video_views",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_video_views_paid",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_video_views_organic",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_video_complete_views_30s",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_video_view_time",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_media_view",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_total_media_view_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_clicks",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_clicks_by_type",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_reactions_like_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_reactions_love_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_reactions_wow_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_reactions_haha_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_reactions_sorry_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_reactions_anger_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_reactions_by_type_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_video_views",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_video_views_organic",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_video_views_paid",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_video_view_time",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_video_avg_time_watched",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_video_complete_views_organic",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_video_views_15s",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_video_views_60s_excludes_shorter",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_impressions",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_impressions_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_impressions_paid",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_impressions_paid_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_impressions_viral",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_impressions_viral_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_impressions_nonviral",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_impressions_nonviral_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_posts_impressions",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_posts_impressions_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_posts_impressions_paid",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_posts_impressions_paid_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_posts_impressions_organic_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_posts_served_impressions_organic_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_posts_impressions_viral",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_posts_impressions_viral_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_posts_impressions_nonviral",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_posts_impressions_nonviral_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_video_views_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_impressions",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_impressions_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_impressions_paid",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_impressions_paid_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_impressions_fan",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_impressions_fan_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_impressions_organic",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_impressions_organic_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_impressions_viral",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_impressions_viral_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_impressions_nonviral",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_impressions_nonviral_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_video_views_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_video_views_organic_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_video_views_paid_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_fans",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_fans_city",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_fans_country",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_fan_adds",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_fan_adds_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_fan_removes",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_fan_removes_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_actions_post_reactions_like_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_actions_post_reactions_love_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_actions_post_reactions_wow_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_actions_post_reactions_haha_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_actions_post_reactions_sorry_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_actions_post_reactions_anger_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "page_actions_post_reactions_total",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_activity_by_action_type",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "post_activity_by_action_type_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US"
+   }
+  },
+  {
+   "id": "ig_user_accounts_engaged",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_comments",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_engaged_audience_demographics",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_follows_and_unfollows",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_follower_demographics",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_likes",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_profile_links_taps",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_reach",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_replies",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_reposts",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_saves",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_shares",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_total_interactions",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_views",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_impressions",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_profile_views",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/insights.md"
+   }
+  },
+  {
+   "id": "ig_user_website_clicks",
+   "clase": "no-verificada",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": null
+   }
+  },
+  {
+   "id": "ig_user_follower_count",
+   "clase": "no-verificada",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": null
+   }
+  },
+  {
+   "id": "ig_user_followers_count",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user.md"
+   }
+  },
+  {
+   "id": "ig_media_comments",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_crossposted_views",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_facebook_views",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_follows",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_ig_reels_avg_watch_time",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_ig_reels_video_view_total_time",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_likes",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_link_clicks",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_navigation",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_profile_activity",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_profile_visits",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_reach",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_reels_skip_rate",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_replies",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_reposts",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_saved",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_shares",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_total_interactions",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_views",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_total_comments",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_total_likes",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_total_views",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_impressions",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md"
+   }
+  },
+  {
+   "id": "ig_media_plays",
+   "clase": "no-verificada",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": null
+   }
+  },
+  {
+   "id": "ig_media_video_views",
+   "clase": "no-verificada",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": null
+   }
+  },
+  {
+   "id": "ig_media_engagement",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/insights.md"
+   }
+  },
+  {
+   "id": "threads_media_views",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "threads_media_likes",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "threads_media_replies",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "threads_media_reposts",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "threads_media_quotes",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "threads_media_shares",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "threads_user_views",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "threads_user_likes",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "threads_user_replies",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "threads_user_reposts",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "threads_user_quotes",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "threads_user_clicks",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "threads_user_followers_count",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "threads_user_follower_demographics",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md"
+   }
+  },
+  {
+   "id": "seguidores_netos_pagina_fb",
+   "clase": "centro-de-ayuda",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/144825579583746"
+   }
+  },
+  {
+   "id": "tasa_interaccion_ig_media_por_alcance_derivada",
+   "clase": "derivada",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": null
+   }
+  },
+  {
+   "id": "tasa_interaccion_ig_cuenta_por_alcance_derivada",
+   "clase": "derivada",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": null
+   }
+  },
+  {
+   "id": "tasa_interaccion_pagina_fb_derivada",
+   "clase": "derivada",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": null
+   }
+  }
+ ],
+ "descartes": [
+  {
+   "campo": "page_daily_follows, page_daily_follows_unique",
+   "motivo": "La referencia v27 las lista con descripción literal 'Not defined': no se ficha sin inventar qué cuentan."
+  },
+  {
+   "campo": "page_tab_views_login_top, page_tab_views_login_top_unique, page_tab_views_logout_top",
+   "motivo": "Siguen en la referencia v27 pero el changelog de Pages las da por deprecadas el 16-sep-2024; vistas de pestañas de la Página clásica, sin uso analítico hoy."
+  },
+  {
+   "campo": "page_video_views_10s* y post_video_views_10s* (todas las variantes)",
+   "motivo": "'Deprecated above Graph API v18', sin reemplazo."
+  },
+  {
+   "campo": "variantes de video de detalle: page_video_views_autoplayed, page_video_views_click_to_play, page_video_views_by_uploaded_hosted, page_video_views_by_paid_non_paid, page_video_repeat_views, page_video_complete_views_30s_{paid,organic,autoplayed,click_to_play,unique,repeat_views}, page_uploaded_*, post_video_complete_views_30s_*, post_video_complete_views_paid(_unique), post_video_complete_views_organic_unique, post_video_views_autoplayed, post_video_views_clicked_to_play, post_video_views_sound_on, post_video_view_time_organic, post_video_view_time_by_*, post_video_views_by_distribution_type, post_video_views_live, post_video_social_actions_count_unique, post_video_live_current_viewers, post_video_15s_to_60s_excludes_shorter_views_rate, post_video_views_by_live_status, post_video_length",
+   "motivo": "Cortes finos (autoplay, sonido, región, directo, longitud) de las métricas de video ya fichadas; se definen igual que su métrica madre con un filtro. Se fichan si el glosario los pide."
+  },
+  {
+   "campo": "post_video_retention_graph, post_video_retention_graph_clicked_to_play, post_video_retention_graph_autoplayed",
+   "motivo": "Curva de 40 intervalos en porcentaje: no es un escalar agregable."
+  },
+  {
+   "campo": "page_daily_video_ad_break_*, post_video_ad_break_*, creator_monetization_qualified_views, content_monetization_earnings, monetization_approximate_earnings",
+   "motivo": "Ingresos de monetización de creador (estimaciones de pago), fuera del análisis de rendimiento orgánico."
+  },
+  {
+   "campo": "métricas retiradas el 14-mar-2024 y el 16-sep-2024 (page_engaged_users, page_consumptions*, page_positive_feedback*, page_negative_feedback*, page_views, page_views_unique, page_views_logged_in_*, post_engaged_users, post_clicks_unique, post_negative_feedback*, page_fans_online*, page_impressions_by_*, page_posts_impressions_organic, etc.)",
+   "motivo": "Retiradas en 2024 sin reemplazo nombrado; ya no devuelven datos. Solo sirven para leer extracciones históricas."
+  },
+  {
+   "campo": "post_impressions_fan_paid, post_impressions_fan_paid_unique",
+   "motivo": "Retiradas el 14-mar-2024."
+  },
+  {
+   "campo": "Video Insights API: total_video_impressions*, total_video_views_*_unique, post_impressions_unique (video), total_video_consumption_rate",
+   "motivo": "Endpoint /{video-id}/video_insights, fuera de Page Insights; retiradas con v26.0 y, total_video_consumption_rate, desde principios de nov-2026 ('There is no direct replacement', changelog v27)."
+  },
+  {
+   "campo": "IG: email_contacts, get_direction_clicks, text_message_clicks, phone_call_clicks",
+   "motivo": "Retiradas el 8-ene-2025 (v21.0+); sin definición vigente. profile_links_taps con contact_button_type cubre lo mismo de facto, sin declaración de Meta."
+  },
+  {
+   "campo": "IG: clips_replays_count, ig_reels_aggregated_all_plays_count",
+   "motivo": "Retiradas el 21-abr-2025 (v22.0+); sin definición vigente."
+  },
+  {
+   "campo": "IG: online_followers",
+   "motivo": "Solo aparece en Limitaciones ('only available for the last 30 days'); no está en la tabla de métricas ni tiene definición."
+  },
+  {
+   "campo": "IG: AUDIENCE_GENDER_AGE, AUDIENCE_LOCALE, AUDIENCE_COUNTRY, AUDIENCE_CITY, CAROUSEL_ALBUM_*, TAPS_FORWARD, TAPS_BACK, EXITS",
+   "motivo": "Retiradas el 11-dic-2023. La demografía pasó a follower_demographics / engaged_audience_demographics y la navegación de historias a navigation con story_navigation_action_type (sustitución de facto; Meta solo dice 'see documentation')."
+  },
+  {
+   "campo": "IG: reached_audience_demographics",
+   "motivo": "Mencionada en el changelog de mayo-2024 pero ausente de la tabla vigente de métricas de cuenta."
+  },
+  {
+   "campo": "IG Media (campos del nodo): like_count, comments_count, total_like_count, total_comments_count, total_views_count, reposts_count, saved_count, shares_count",
+   "motivo": "Campos del nodo que duplican las métricas de insights fichadas (likes, comments, total_*); útiles para Business Discovery, no para insights propios."
+  },
+  {
+   "campo": "Threads MCP server · Insights",
+   "motivo": "Página de una herramienta MCP que envuelve las mismas métricas; no es referencia de métricas."
+  }
+ ],
+ "huecos": [
+  "Tasa de interacción: ninguna página de Meta consultada (referencias de Page Insights, Instagram y Threads; Centro de ayuda 'About Instagram insights' e 'Insights on your Facebook Page'; búsqueda en facebook.com/business/help) la define. Entra solo como derivada (3 fichas) con su denominador declarado.",
+  "Threads no tiene métrica de alcance único: una tasa de interacción por alcance no es derivable; por views (conteo 'in development') sería posible pero Meta no la define. No se fichó.",
+  "page_daily_follows y page_daily_follows_unique: descripción literal 'Not defined' en la referencia v27. Los netos de la Página se derivan de page_follows (ficha seguidores_netos_pagina_fb).",
+  "page_follows_city y page_follows_country: Meta las nombra como alternativas de page_fans_city/page_fans_country (15-nov-2025), pero no están en la referencia v27 y el changelog del 14-dic-2023 las listaba para deprecar el 14-mar-2024. Sin definición vigente: no se fichan.",
+  "Instagram follower_count: citada en Limitaciones de la página de insights de cuenta pero sin fila en la tabla de métricas ni aviso de retirada. Estado y definición desconocidos (ficha no-verificada).",
+  "Instagram website_clicks, plays y video_views: retiradas con fecha en el changelog, pero ninguna página vigente conserva su definición (fichas no-verificadas).",
+  "Unidad de ig_reels_avg_watch_time e ig_reels_video_view_total_time: Meta no la escribe (ms o s).",
+  "Denominador de post_video_avg_time_watched (Facebook) e ig_reels_avg_watch_time: no se expone; no se pueden agregar entre videos.",
+  "Semántica de los periodos week y days_28 en Page Insights: Meta no escribe que sean ventanas móviles; se infiere del ejemplo de la guía (un valor week y days_28 por cada día consecutivo).",
+  "Regla de suma de total_value diario en Instagram: Meta dice que value es la suma del rango pedido, pero no escribe que la suma de rangos diarios iguale el total del rango para conteos; inferido.",
+  "Stories de Páginas de Facebook: el changelog de v25 dice que PAGE_STORY_IMPRESSIONS_BY_STORY_ID(_UNIQUE) se reemplazan por STORY_MEDIA_VIEW / STORY_TOTAL_MEDIA_VIEW_UNIQUE (y el blog anuncia PAGE_STORY_TOTAL_MEDIA_VIEW_UNIQUE); no se leyó la referencia de stories insights: sin fichas.",
+  "Mensajería de Página: la referencia v27 de Page Insights no lista ninguna métrica de mensajería (page_messages_*). Está en Messenger Platform (analytics/messaging-insights), área del extractor de mensajería.",
+  "Comparabilidad impressions→views en Facebook: developers.facebook.com no dice ni que sean comparables ni que no; la única advertencia (views puede salir más alto que impressions en formatos no-video) está en el blog de creadores de Meta. Para el corte pagado/orgánico Meta dice 'substantially similar insights'.",
+  "Retención de Instagram: la guía dice 'User Metrics data is stored for up to 90 days' y la referencia de media 'Metrics data is stored for up to 2 years'; el límite real para series de cuenta largas no está claro.",
+  "Fecha de retirada del grupo de alcance de Facebook (page_impressions_unique y cía.): 'By June 15, 2025' (página de métricas deprecadas), 'By June 15, 2026' (guía y referencia), 'In June 2026' (blog v25), al lanzarse v26.0 = 29-jul-2026 (changelog v25). Se usa v26.0.",
+  "Estado real de page_actions_post_reactions_*_total y post_activity_by_action_type(_unique): changelog dice deprecadas (14-mar-2024), la referencia v27 las documenta como activas. Solo una llamada real (prohibida aquí) lo resolvería."
+ ]
+}

@@ -12,6 +12,9 @@ import { columna, leeCsv } from '../comun/csv.js';
 import { leeImporte } from '../comun/dinero.js';
 import { diasEntre, leeDia, ordenDeFechas, sumaDias, type Dia } from '../comun/fechas.js';
 import { revisaTextoDeTerceros } from '../comun/no-confiable.js';
+// Las cifras de Meta (gasto, impresiones, clics, resultados, frecuencia, costo por resultado) salen del glosario:
+// la fórmula y la regla de agregación son las suyas, con su cita; aquí no se vuelven a escribir.
+import { agrega } from '../../../glosario-meta/dist/index.js';
 
 export type Veredicto = 'funciona' | 'vigilar' | 'problema' | 'sin-veredicto';
 
@@ -23,7 +26,10 @@ export interface Campana {
   /** `null` si la exportación no trae resultados: NO es cero. */
   readonly resultados: number | null;
   readonly tiposDeResultado: readonly string[];
+  /** La frecuencia del periodo que da Meta (una fila por campaña); `null` con filas por día: no se calcula desde ellas. */
   readonly frecuencia: number | null;
+  /** El pico de la frecuencia diaria (glosario `frecuencia_diaria_maxima`): NO es la del periodo. */
+  readonly frecuenciaDiariaMaxima: number | null;
   readonly desde: Dia | null;
   readonly hasta: Dia | null;
   readonly dias: number;
@@ -86,16 +92,24 @@ export function leeAnuncios(texto: string): LecturaDeAnuncios {
   return { filas, moneda, faltan, rechazadas };
 }
 
-function suma(xs: readonly (number | null)[]): number | null {
-  return xs.every((x) => x === null) ? null : xs.reduce<number>((s, x) => s + (x ?? 0), 0);
+/** La frecuencia con la que se diagnostica: la del periodo si Meta la dio; si no, el pico diario. */
+export function frecuenciaParaDiagnostico(c: Pick<Campana, 'frecuencia' | 'frecuenciaDiariaMaxima'>): number | null {
+  return c.frecuencia ?? c.frecuenciaDiariaMaxima;
 }
 
+const tipo = (f: Fila) => f.tipo || undefined;
+/** Gasto y resultados de unas filas, con la regla del glosario (los tipos de resultado no se mezclan). */
+const costoPorResultado = (fs: readonly Fila[]) => agrega('cost_per_result', fs.map((f) => ({ spend: f.gasto, results: f.resultados, tipo: tipo(f) }))).valor;
+
 function veredicto(c: Omit<Campana, 'veredicto' | 'porque'>): { veredicto: Veredicto; porque: string } {
-  if (c.resultados === null) return { veredicto: 'sin-veredicto', porque: 'la exportación no trae resultados: se sabe cuánto costó el tráfico, no lo que produjo' };
   if (c.tiposDeResultado.length > 1) return { veredicto: 'sin-veredicto', porque: `mezcla resultados de distinto tipo (${c.tiposDeResultado.join(', ')}): no se suman` };
+  if (c.resultados === null) return { veredicto: 'sin-veredicto', porque: 'la exportación no trae resultados: se sabe cuánto costó el tráfico, no lo que produjo' };
   if (c.dias < 7) return { veredicto: 'sin-veredicto', porque: `lleva ${c.dias} día(s): una campaña nueva se juzga a los 7 días` };
   if (c.diasSinResultados >= 14 && c.gasto > 0) return { veredicto: 'problema', porque: `lleva ${c.diasSinResultados} días gastando sin un solo resultado` };
-  if (c.frecuencia !== null && c.frecuencia > 3) return { veredicto: 'vigilar', porque: `frecuencia ${c.frecuencia.toFixed(1)}: la misma gente ya lo vio más de 3 veces` };
+  const frecuencia = frecuenciaParaDiagnostico(c);
+  if (frecuencia !== null && frecuencia > 3) {
+    return { veredicto: 'vigilar', porque: c.frecuencia !== null ? `frecuencia ${frecuencia.toFixed(1)}: la misma gente ya lo vio más de 3 veces` : `un día la frecuencia llegó a ${frecuencia.toFixed(1)}: ese día la misma gente lo vio más de 3 veces` };
+  }
   if (c.costoPorResultado === null || c.costoReciente === null) return { veredicto: 'sin-veredicto', porque: 'sin resultados suficientes para calcular un costo' };
   const cambio = (c.costoReciente - c.costoPorResultado) / c.costoPorResultado;
   if (cambio > 0.4) return { veredicto: 'problema', porque: `cada resultado cuesta ${Math.round(cambio * 100)}% más que tu propio promedio` };
@@ -111,18 +125,19 @@ export function campanas(l: LecturaDeAnuncios): Campana[] {
     const dias = fs.map((f) => f.dia).filter((d): d is Dia => d !== null).sort();
     const hastas = fs.map((f) => f.hasta ?? f.dia).filter((d): d is Dia => d !== null).sort();
     const desde = dias[0] ?? null, hasta = hastas[hastas.length - 1] ?? null;
-    const gasto = fs.reduce((s, f) => s + f.gasto, 0);
-    const resultados = suma(fs.map((f) => f.resultados));
+    const gasto = agrega('spend', fs.map((f) => ({ spend: f.gasto }))).valor ?? 0;
+    const resultados = agrega('results', fs.map((f) => ({ results: f.resultados, tipo: tipo(f) }))).valor;
     const recientes = hasta ? fs.filter((f) => f.dia && f.dia > sumaDias(hasta, -30)) : [];
-    const resRec = suma(recientes.map((f) => f.resultados));
     const conResultado = fs.filter((f) => (f.resultados ?? 0) > 0 && f.dia).map((f) => f.dia!).sort();
     const ultimoConResultado = conResultado[conResultado.length - 1] ?? desde;
     const base = {
-      nombre, gasto, impresiones: suma(fs.map((f) => f.impresiones)), clics: suma(fs.map((f) => f.clics)), resultados,
-      tiposDeResultado: [...new Set(fs.map((f) => f.tipo).filter(Boolean))], frecuencia: fs.some((f) => f.frecuencia !== null) ? Math.max(...fs.map((f) => f.frecuencia ?? 0)) : null,
+      nombre, gasto, impresiones: agrega('impressions', fs.map((f) => ({ impressions: f.impresiones }))).valor, clics: agrega('inline_link_clicks', fs.map((f) => ({ inline_link_clicks: f.clics }))).valor, resultados,
+      tiposDeResultado: [...new Set(fs.map((f) => f.tipo).filter(Boolean))],
+      frecuencia: agrega('frequency', fs.map((f) => ({ frequency: f.frecuencia }))).valor,
+      frecuenciaDiariaMaxima: fs.length > 1 ? agrega('frecuencia_diaria_maxima', fs.map((f) => ({ frequency: f.frecuencia }))).valor : null,
       desde, hasta, dias: desde && hasta ? diasEntre(desde, hasta) + 1 : 0,
-      costoPorResultado: resultados ? gasto / resultados : null,
-      costoReciente: resRec ? recientes.reduce((s, f) => s + f.gasto, 0) / resRec : null,
+      costoPorResultado: costoPorResultado(fs),
+      costoReciente: costoPorResultado(recientes),
       diasSinResultados: hasta && ultimoConResultado && resultados !== null ? diasEntre(resultados > 0 ? ultimoConResultado : desde ?? hasta, hasta) : 0,
     };
     return { ...base, ...veredicto(base) };

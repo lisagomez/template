@@ -1,0 +1,77 @@
+{
+ "_que_es": "L10 · sin cambio silencioso: toda cifra o veredicto de pymes-marketing y ventas-whatsapp que cambió al importar el glosario, con su porqué. Las pruebas `pruebas/glosario.ts` de cada consumidor comparan su salida de hoy con la de antes (`pruebas/fijas/glosario-antes.json`, generada con el código de 274e8efc) y exigen que cada diferencia esté aquí, y que nada de aquí sobre. `[*]` vale cualquier campaña o canal.",
+ "cambios": [
+  {
+   "consumidor": "pymes-marketing",
+   "ruta": ".diario.campanas[*].frecuencia",
+   "antes": "el máximo de las frecuencias diarias, llamado «frecuencia»",
+   "despues": "null cuando la exportación trae una fila por día",
+   "veredicto": false,
+   "entrada": "frequency",
+   "porque": "Meta define la frecuencia como impresiones ÷ alcance y deduplica el alcance en el nivel y el periodo pedidos («This metric is estimated»; Centro de ayuda 1546570362238584). Con filas por día la frecuencia del periodo no se puede calcular ni con el máximo ni con la suma: solo la da Meta. El máximo sigue disponible con su nombre verdadero en `frecuenciaDiariaMaxima`."
+  },
+  {
+   "consumidor": "pymes-marketing",
+   "ruta": ".*.campanas[*].frecuenciaDiariaMaxima",
+   "antes": "no existía",
+   "despues": "el pico de la frecuencia diaria (glosario `frecuencia_diaria_maxima`); null si hay una sola fila",
+   "veredicto": false,
+   "entrada": "frecuencia_diaria_maxima",
+   "porque": "Es la cifra que pymes ya calculaba con Math.max, ahora con su nombre (pico de un día, no frecuencia del periodo). El diagnóstico de fatiga la usa solo si Meta no dio la del periodo."
+  },
+  {
+   "consumidor": "pymes-marketing",
+   "ruta": ".diario.campanas[F - Fatiga].porque",
+   "antes": "«frecuencia 3.5: la misma gente ya lo vio más de 3 veces»",
+   "despues": "«un día la frecuencia llegó a 3.5: ese día la misma gente lo vio más de 3 veces»",
+   "veredicto": false,
+   "entrada": "frecuencia_diaria_maxima",
+   "porque": "El VEREDICTO no cambia (sigue «vigilar» con el mismo umbral). Cambia la frase: con filas por día lo que se sabe es que un día la frecuencia pasó de 3, no que la frecuencia de la campaña lo haga; decir lo segundo atribuía a Meta una cifra que Meta no dio."
+  },
+  {
+   "consumidor": "pymes-marketing",
+   "ruta": ".diario.campanas[D - Mezcla].resultados",
+   "antes": "40 (suma de mensajes y clientes potenciales)",
+   "despues": "null",
+   "veredicto": false,
+   "entrada": "results",
+   "porque": "Meta cuenta los resultados «based on the objective and settings you selected»: dos tipos de resultado no son la misma unidad y el glosario no los suma (null + motivo «mezcla tipos»). El veredicto y su porqué ya decían «mezcla resultados de distinto tipo: no se suman» y siguen igual; ahora la cifra dice lo mismo que el veredicto."
+  },
+  {
+   "consumidor": "pymes-marketing",
+   "ruta": ".diario.campanas[D - Mezcla].costoPorResultado",
+   "antes": "8000 (gasto ÷ resultados de dos tipos)",
+   "despues": "null",
+   "veredicto": false,
+   "entrada": "cost_per_result",
+   "porque": "El costo por resultado es gasto ÷ resultados (Centro de ayuda 762109693832964) de UN tipo de resultado; con tipos mezclados no existe."
+  },
+  {
+   "consumidor": "pymes-marketing",
+   "ruta": ".diario.campanas[D - Mezcla].costoReciente",
+   "antes": "8000",
+   "despues": "null",
+   "veredicto": false,
+   "entrada": "cost_per_result",
+   "porque": "Lo mismo que el costo por resultado, sobre los últimos 30 días."
+  },
+  {
+   "consumidor": "ventas-whatsapp",
+   "ruta": ".vacio.porConversacion.metaMicros",
+   "antes": "0",
+   "despues": "null",
+   "veredicto": false,
+   "entrada": "costo_meta_por_conversacion",
+   "porque": "Sin conversaciones el costo de Meta por conversación no es cero: no existe (÷0 = null, regla del glosario y de la contabilidad de la casa: un hueco no se suma ni se muestra como cero). El panel del dueño muestra «—»."
+  },
+  {
+   "consumidor": "ventas-whatsapp",
+   "ruta": ".vacio.porConversacion.mensajesPorConversacion",
+   "antes": "0",
+   "despues": "null",
+   "veredicto": false,
+   "entrada": "mensajes_por_conversacion",
+   "porque": "Igual que el costo por conversación: sin conversaciones no hay promedio por conversación (÷0 = null). El panel del dueño muestra «—»."
+  }
+ ]
+}

@@ -1,0 +1,456 @@
+{
+  "_que_es": "Casos dorados del glosario de Meta (2026-12-04) con filas CRUDAS de la Marketing API (Insights): números como cadenas, acciones como listas AdsActionStats, attribution_setting por fila. Datos sintéticos con la forma documentada; esperado e ingenuo calculados a mano, sin el código del glosario.",
+  "casos": [
+    {
+      "caso": "Alcance semanal de una campaña sumando 7 filas diarias de Insights (time_increment=1)",
+      "trampa": "alcance sumado",
+      "entrada": "reach",
+      "filas": [
+        {
+          "account_id": "1000000000000001",
+          "campaign_id": "120200000000000901",
+          "date_start": "2026-11-23",
+          "date_stop": "2026-11-23",
+          "impressions": "5120",
+          "reach": "3890",
+          "frequency": "1.316195",
+          "spend": "84.15",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "campaign_id": "120200000000000901",
+          "date_start": "2026-11-24",
+          "date_stop": "2026-11-24",
+          "impressions": "5480",
+          "reach": "4105",
+          "frequency": "1.334957",
+          "spend": "88.30",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "campaign_id": "120200000000000901",
+          "date_start": "2026-11-25",
+          "date_stop": "2026-11-25",
+          "impressions": "4930",
+          "reach": "3760",
+          "frequency": "1.311170",
+          "spend": "80.95",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "campaign_id": "120200000000000901",
+          "date_start": "2026-11-26",
+          "date_stop": "2026-11-26",
+          "impressions": "6015",
+          "reach": "4422",
+          "frequency": "1.360244",
+          "spend": "96.40",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "campaign_id": "120200000000000901",
+          "date_start": "2026-11-27",
+          "date_stop": "2026-11-27",
+          "impressions": "5300",
+          "reach": "4010",
+          "frequency": "1.321696",
+          "spend": "86.10",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "campaign_id": "120200000000000901",
+          "date_start": "2026-11-28",
+          "date_stop": "2026-11-28",
+          "impressions": "4870",
+          "reach": "3655",
+          "frequency": "1.332421",
+          "spend": "79.25",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "campaign_id": "120200000000000901",
+          "date_start": "2026-11-29",
+          "date_stop": "2026-11-29",
+          "impressions": "5655",
+          "reach": "4198",
+          "frequency": "1.347070",
+          "spend": "91.85",
+          "account_currency": "MXN"
+        }
+      ],
+      "insights": true,
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "no es aditiva"
+      },
+      "ingenuo": 28040,
+      "comoSeCalculo": "Esperado: 7 filas crudas (date_start = date_stop, una por día) con `reach` como cadena; el alcance deduplicado de la semana no está en ninguna: null, «no es aditiva». Ingenuo: 3890+4105+3760+4422+4010+3655+4198 = 28040 cuentas. Regla: GLOSARIO `reach` (https://www.facebook.com/business/help/1098122253564910; https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md): «Pídelo a Meta en el nivel y periodo exactos», y para un periodo «se pide el mes (time_increment=monthly o time_range), no se suman días»."
+    },
+    {
+      "caso": "CPM de 3 anuncios: promedio del campo cpm de cada fila contra razón de sumas",
+      "trampa": "promedio de razones",
+      "entrada": "cpm",
+      "filas": [
+        {
+          "account_id": "1000000000000001",
+          "ad_id": "120230000000000101",
+          "date_start": "2026-12-02",
+          "date_stop": "2026-12-02",
+          "spend": "10.00",
+          "impressions": "500",
+          "cpm": "20",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "ad_id": "120230000000000102",
+          "date_start": "2026-12-02",
+          "date_stop": "2026-12-02",
+          "spend": "90.00",
+          "impressions": "18000",
+          "cpm": "5",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "ad_id": "120230000000000103",
+          "date_start": "2026-12-02",
+          "date_stop": "2026-12-02",
+          "spend": "30.00",
+          "impressions": "1500",
+          "cpm": "20",
+          "account_currency": "MXN"
+        }
+      ],
+      "insights": true,
+      "esperado": {
+        "valor": 6.5,
+        "completa": true
+      },
+      "ingenuo": 15,
+      "comoSeCalculo": "Esperado: con más de una fila manda la regla, no el `cpm` de Meta de cada fila: Σspend = 10+90+30 = 130; Σimpressions = 500+18000+1500 = 20000; 130 ÷ 20000 × 1000 = 6.5. Ingenuo: promedio de los `cpm` de Meta (20, 5, 20) = 45 ÷ 3 = 15. Regla: GLOSARIO `cpm` («CPM measures the amount spent on an ad campaign, divided by impressions, multiplied by 1,000.», https://www.facebook.com/business/help/753932008002620); razón-de-sumas, trampa «Promediar el CPM diario en vez de recalcularlo con las sumas»."
+    },
+    {
+      "caso": "Costo por compra (omni_purchase) de 3 anuncios: promedio de cost_per_action_type contra razón de sumas",
+      "trampa": "promedio de razones",
+      "entrada": "cost_per_action_type",
+      "filas": [
+        {
+          "account_id": "1000000000000001",
+          "ad_id": "120230000000000201",
+          "date_start": "2026-11-23",
+          "date_stop": "2026-11-29",
+          "spend": "60.00",
+          "actions": [
+            {
+              "action_type": "link_click",
+              "value": "85"
+            },
+            {
+              "action_type": "landing_page_view",
+              "value": "61"
+            },
+            {
+              "action_type": "offsite_conversion.fb_pixel_purchase",
+              "value": "2"
+            },
+            {
+              "action_type": "omni_purchase",
+              "value": "2"
+            }
+          ],
+          "cost_per_action_type": [
+            {
+              "action_type": "link_click",
+              "value": "0.705882"
+            },
+            {
+              "action_type": "omni_purchase",
+              "value": "30"
+            }
+          ],
+          "attribution_setting": "7d_click_1d_view",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "ad_id": "120230000000000202",
+          "date_start": "2026-11-23",
+          "date_stop": "2026-11-29",
+          "spend": "240.00",
+          "actions": [
+            {
+              "action_type": "link_click",
+              "value": "1320"
+            },
+            {
+              "action_type": "landing_page_view",
+              "value": "1012"
+            },
+            {
+              "action_type": "offsite_conversion.fb_pixel_purchase",
+              "value": "47"
+            },
+            {
+              "action_type": "omni_purchase",
+              "value": "48"
+            }
+          ],
+          "cost_per_action_type": [
+            {
+              "action_type": "link_click",
+              "value": "0.181818"
+            },
+            {
+              "action_type": "omni_purchase",
+              "value": "5"
+            }
+          ],
+          "attribution_setting": "7d_click_1d_view",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "ad_id": "120230000000000203",
+          "date_start": "2026-11-23",
+          "date_stop": "2026-11-29",
+          "spend": "150.00",
+          "actions": [
+            {
+              "action_type": "link_click",
+              "value": "610"
+            },
+            {
+              "action_type": "landing_page_view",
+              "value": "455"
+            },
+            {
+              "action_type": "offsite_conversion.fb_pixel_purchase",
+              "value": "29"
+            },
+            {
+              "action_type": "omni_purchase",
+              "value": "30"
+            }
+          ],
+          "cost_per_action_type": [
+            {
+              "action_type": "link_click",
+              "value": "0.245902"
+            },
+            {
+              "action_type": "omni_purchase",
+              "value": "5"
+            }
+          ],
+          "attribution_setting": "7d_click_1d_view",
+          "account_currency": "MXN"
+        }
+      ],
+      "insights": true,
+      "accion": "omni_purchase",
+      "esperado": {
+        "valor": 5.625,
+        "completa": true
+      },
+      "ingenuo": 13.333333,
+      "comoSeCalculo": "Esperado: misma ventana (7d_click_1d_view) en las 3 filas; se lee solo actions[omni_purchase] (no link_click ni el subtipo del píxel): Σspend = 60+240+150 = 450; Σomni_purchase = 2+48+30 = 80; 450 ÷ 80 = 5.625. Ingenuo: promedio de cost_per_action_type[omni_purchase] de cada fila: (30+5+5) ÷ 3 = ≈13.333333. Regla: GLOSARIO `cost_per_action_type` (agregación: «Recalcular con sum(spend)/sum(actions[t]) en la misma ventana de atribución», con la fórmula de compras «amount spent divided by purchases», https://www.facebook.com/business/help/2057725494492853) y `costo_por_compra_derivado`: trampa «Promediar costos por compra diarios»."
+    },
+    {
+      "caso": "Costo por compra cuando la lista actions de ninguna fila trae omni_purchase",
+      "trampa": "null como cero",
+      "entrada": "cost_per_action_type",
+      "filas": [
+        {
+          "account_id": "1000000000000001",
+          "ad_id": "120230000000000301",
+          "date_start": "2026-12-01",
+          "date_stop": "2026-12-01",
+          "spend": "75.20",
+          "actions": [
+            {
+              "action_type": "link_click",
+              "value": "41"
+            },
+            {
+              "action_type": "landing_page_view",
+              "value": "33"
+            }
+          ],
+          "cost_per_action_type": [
+            {
+              "action_type": "link_click",
+              "value": "1.834146"
+            }
+          ],
+          "attribution_setting": "7d_click_1d_view",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "ad_id": "120230000000000302",
+          "date_start": "2026-12-01",
+          "date_stop": "2026-12-01",
+          "spend": "64.80",
+          "actions": [
+            {
+              "action_type": "link_click",
+              "value": "37"
+            },
+            {
+              "action_type": "landing_page_view",
+              "value": "29"
+            }
+          ],
+          "cost_per_action_type": [
+            {
+              "action_type": "link_click",
+              "value": "1.751351"
+            }
+          ],
+          "attribution_setting": "7d_click_1d_view",
+          "account_currency": "MXN"
+        }
+      ],
+      "insights": true,
+      "accion": "omni_purchase",
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "sin dato"
+      },
+      "ingenuo": 0,
+      "comoSeCalculo": "Esperado: ninguna fila trae el elemento omni_purchase en `actions` (solo link_click y landing_page_view); por contrato una acción ausente de la lista es sin dato: sin denominador, null con «sin dato». Ingenuo: compras ausentes como 0 -> 140 ÷ 0, y ÷0 como 0 -> 0. Regla: GLOSARIO `actions` (Notación: «X[t] = campo `value` (ventana por defecto) del elemento de la lista X (AdsActionStats) cuyo action_type = t», https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md) y `cost_per_action_type` (denominador = actions del mismo action_type); el glosario anota como hueco que Meta no documenta qué significa un valor que no llega (`purchase_value_currency`, https://developers.facebook.com/documentation/meta-píxel/reference.md), y «es dato faltante, no gratis» (`costo_meta_por_conversacion`)."
+    },
+    {
+      "caso": "Compras (omni_purchase) de 3 días cuando un día la lista actions no trae el elemento",
+      "trampa": "null como cero",
+      "entrada": "actions",
+      "filas": [
+        {
+          "account_id": "1000000000000001",
+          "campaign_id": "120200000000001001",
+          "date_start": "2026-11-30",
+          "date_stop": "2026-11-30",
+          "spend": "52.30",
+          "actions": [
+            {
+              "action_type": "link_click",
+              "value": "210"
+            },
+            {
+              "action_type": "omni_purchase",
+              "value": "4"
+            }
+          ],
+          "attribution_setting": "7d_click_1d_view",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "campaign_id": "120200000000001001",
+          "date_start": "2026-12-01",
+          "date_stop": "2026-12-01",
+          "spend": "48.90",
+          "actions": [
+            {
+              "action_type": "link_click",
+              "value": "188"
+            }
+          ],
+          "attribution_setting": "7d_click_1d_view",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "campaign_id": "120200000000001001",
+          "date_start": "2026-12-02",
+          "date_stop": "2026-12-02",
+          "spend": "57.10",
+          "actions": [
+            {
+              "action_type": "link_click",
+              "value": "240"
+            },
+            {
+              "action_type": "omni_purchase",
+              "value": "7"
+            }
+          ],
+          "attribution_setting": "7d_click_1d_view",
+          "account_currency": "MXN"
+        }
+      ],
+      "insights": true,
+      "accion": "omni_purchase",
+      "esperado": {
+        "valor": 11,
+        "completa": false,
+        "motivoContiene": "no se tomaron como cero"
+      },
+      "ingenuo": {
+        "valor": 11,
+        "completa": true
+      },
+      "comoSeCalculo": "Esperado: misma ventana en las 3 filas; actions[omni_purchase] = 4, (ausente), 7; se suma lo que llegó: 4+7 = 11, con completa false y «no se tomaron como cero» porque el 2026-12-01 no trae el elemento. Ingenuo: el día sin elemento como 0 da la misma cifra, 11, pero presentada como total completo (completa true): la trampa está en la bandera. Regla: GLOSARIO `actions`, aditiva «solo dentro de un mismo action_type y una misma ventana de atribución» (https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md); `actions_omni_purchase` (https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/): «Se suma dentro del mismo action_type y ventana»; la ausencia es sin dato por contrato del motor, no cero."
+    },
+    {
+      "caso": "Compras de dos conjuntos de anuncios con attribution_setting distinto en el mismo día",
+      "trampa": "mezcla de ventanas",
+      "entrada": "actions",
+      "filas": [
+        {
+          "account_id": "1000000000000001",
+          "adset_id": "120210000000001101",
+          "date_start": "2026-12-02",
+          "date_stop": "2026-12-02",
+          "spend": "131.40",
+          "actions": [
+            {
+              "action_type": "link_click",
+              "value": "302"
+            },
+            {
+              "action_type": "omni_purchase",
+              "value": "9"
+            }
+          ],
+          "attribution_setting": "7d_click_1d_view",
+          "account_currency": "MXN"
+        },
+        {
+          "account_id": "1000000000000001",
+          "adset_id": "120210000000001102",
+          "date_start": "2026-12-02",
+          "date_stop": "2026-12-02",
+          "spend": "98.60",
+          "actions": [
+            {
+              "action_type": "link_click",
+              "value": "255"
+            },
+            {
+              "action_type": "omni_purchase",
+              "value": "5"
+            }
+          ],
+          "attribution_setting": "1d_click",
+          "account_currency": "MXN"
+        }
+      ],
+      "insights": true,
+      "accion": "omni_purchase",
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "mezcla ventanas"
+      },
+      "ingenuo": 14,
+      "comoSeCalculo": "Esperado: la fila 1 dice attribution_setting 7d_click_1d_view y la 2 dice 1d_click: las 9 y las 5 compras se contaron con ventanas distintas, null con «mezcla ventanas». Ingenuo: 9 + 5 = 14 compras «de la cuenta». Regla: GLOSARIO `regla_no_mezclar_configuraciones_atribucion` (https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md): «Meta se niega a devolver la métrica cuando la agregación cruza configuraciones de atribución; por tanto el analista tampoco debe sumarlas a mano», con la trampa literal «Sumar conversiones de dos conjuntos de anuncios con attribution_setting distinto (p. ej. 7d_click+1d_view vs 1d_click) para dar un total de cuenta»; y `actions`: «El campo `attribution_setting` dice qué ventana se usó en cada fila: no mezclar filas con valores distintos»."
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+ "inquilino": {
+  "filas": [
+   {
+    "canal": "Campaña con ventas",
+    "tipo": "anuncio",
+    "conversaciones": 3,
+    "pedidosPagados": 2,
+    "ingresosCentavos": 78333,
+    "gastoCentavos": 30000,
+    "costoPorVentaCentavos": 15000,
+    "roas": 2.61,
+    "costoMetaMicros": 39700,
+    "costoIaMicros": 1200,
+    "eventosAceptados": 1
+   },
+   {
+    "canal": "QR-MESA",
+    "tipo": "organico",
+    "conversaciones": 1,
+    "pedidosPagados": 1,
+    "ingresosCentavos": 20000,
+    "gastoCentavos": null,
+    "costoPorVentaCentavos": null,
+    "roas": null,
+    "costoMetaMicros": 0,
+    "costoIaMicros": 0,
+    "eventosAceptados": 0
+   },
+   {
+    "canal": "Campaña sin gasto",
+    "tipo": "anuncio",
+    "conversaciones": 1,
+    "pedidosPagados": 1,
+    "ingresosCentavos": 12000,
+    "gastoCentavos": 0,
+    "costoPorVentaCentavos": 0,
+    "roas": null,
+    "costoMetaMicros": 0,
+    "costoIaMicros": 0,
+    "eventosAceptados": 0
+   },
+   {
+    "canal": "Campaña sin ventas",
+    "tipo": "anuncio",
+    "conversaciones": 1,
+    "pedidosPagados": 0,
+    "ingresosCentavos": 0,
+    "gastoCentavos": 15000,
+    "costoPorVentaCentavos": null,
+    "roas": 0,
+    "costoMetaMicros": 8500,
+    "costoIaMicros": 0,
+    "eventosAceptados": 0
+   },
+   {
+    "canal": "directo",
+    "tipo": "directo",
+    "conversaciones": 1,
+    "pedidosPagados": 0,
+    "ingresosCentavos": 0,
+    "gastoCentavos": null,
+    "costoPorVentaCentavos": null,
+    "roas": null,
+    "costoMetaMicros": 0,
+    "costoIaMicros": 0,
+    "eventosAceptados": 0
+   }
+  ],
+  "totales": {
+   "conversaciones": 7,
+   "pedidosPagados": 4,
+   "ingresosCentavos": 110333,
+   "gastoCentavos": 45000,
+   "costoPorVentaCentavos": 15000,
+   "roas": 2.01,
+   "costoMetaMicros": 48200,
+   "costoIaMicros": 1200,
+   "eventosAceptados": 1
+  },
+  "porConversacion": {
+   "conversaciones": 7,
+   "metaMicros": 6886,
+   "iaMicros": 171,
+   "mensajesSalientes": 4,
+   "mensajesPorConversacion": 0.6
+  },
+  "llamadasIaSinCosto": 1,
+  "iaSimulada": false,
+  "tarjeta": {
+   "id": "mx-2026-10-laboratorio",
+   "verificada": false
+  }
+ },
+ "vacio": {
+  "filas": [],
+  "totales": {
+   "conversaciones": 0,
+   "pedidosPagados": 0,
+   "ingresosCentavos": 0,
+   "gastoCentavos": 0,
+   "costoPorVentaCentavos": null,
+   "roas": null,
+   "costoMetaMicros": 0,
+   "costoIaMicros": 0,
+   "eventosAceptados": 0
+  },
+  "porConversacion": {
+   "conversaciones": 0,
+   "metaMicros": 0,
+   "iaMicros": 0,
+   "mensajesSalientes": 0,
+   "mensajesPorConversacion": 0
+  },
+  "llamadasIaSinCosto": 0,
+  "iaSimulada": false,
+  "tarjeta": {
+   "id": "mx-2026-10-laboratorio",
+   "verificada": false
+  }
+ }
+}

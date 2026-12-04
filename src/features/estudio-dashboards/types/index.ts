@@ -18,6 +18,8 @@ export interface Estado {
   readonly geografia: Geografia;
   readonly gasto: { readonly gastadoUsd: number; readonly presupuestoUsd: number; readonly nivel: string };
   readonly agente: string | null;
+  /** De quién son los datos (golfo_norte ficticia o la capa sintética de Meta). */
+  readonly contexto?: string;
 }
 export interface Vuelta { readonly entendi: string; readonly texto: string; readonly plan: Plan | null; readonly error: string | null; readonly costoUsd: number | null; readonly ms: { readonly modelo: number; readonly total: number }; readonly intentos: number; readonly modelo: string; readonly versionPrompt: string }
 export interface RespuestaInstruccion {

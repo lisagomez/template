@@ -17,6 +17,8 @@ import { desdeCuerpoGraph, validaMensaje, resumeMensaje, type CategoriaPlantilla
 import { decidePrecio, mesDeFacturacion, registraEntrante, registraSaliente, TARJETA_LABORATORIO, DIAS_CAPI_MAXIMO, type TarjetaDeTarifas, type Ventanas } from '../meta/tarifas.js';
 import type { ClienteGraph, EventoCapi, RespuestaCapi, RespuestaEnvio, RespuestaQr } from '../meta/graph.js';
 import { creaCliente, type ClienteSimulado } from './cliente.js';
+// El ROAS de compra que reportaría el Administrador de anuncios: la fórmula del glosario (valor de compras ÷ gasto).
+import { redondea, valor } from '../../../glosario-meta/dist/index.js';
 
 export interface NumeroSimulado {
   wabaId: string;
@@ -250,7 +252,7 @@ export function creaMetaSimulada(o: OpcionesMetaSimulada) {
         return [...campanas.values()].map((c) => {
           const compras = capi.aceptados.filter((e) => e.event_name === 'Purchase' && e.user_data.ctwa_clid && clics.get(e.user_data.ctwa_clid)?.campanaId === c.id);
           const valorCentavos = Math.round(compras.reduce((a, e) => a + (e.custom_data?.value ?? 0) * 100, 0));
-          return { campanaId: c.id, nombre: c.nombre, gastoCentavos: c.gastoCentavos, anuncios: c.anuncios, compras: compras.length, valorCentavos, roas: c.gastoCentavos ? Math.round((valorCentavos / c.gastoCentavos) * 100) / 100 : null };
+          return { campanaId: c.id, nombre: c.nombre, gastoCentavos: c.gastoCentavos, anuncios: c.anuncios, compras: compras.length, valorCentavos, roas: redondea(valor('purchase_roas', { purchase_value: valorCentavos, spend: c.gastoCentavos }), 2) };
         });
       },
     },

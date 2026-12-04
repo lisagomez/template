@@ -38,7 +38,7 @@ async function estado(t: NombreTablero) {
   const lectura = await ejecutaHerramienta(rt.ctx, 'leer_dashboard', { tablero: t });
   const { d } = await leer(t);
   const catalogo = await ejecutaHerramienta(rt.ctx, 'listar_metricas', {});
-  return { tablero: lectura, datos: await resuelve(rt.ctx.consultor, d, rt.ctx.resolver), catalogo, geografia: rt.geografia, gasto: await estadoGasto(), agente: rt.modelo ? rt.modelo.id : null };
+  return { tablero: lectura, datos: await resuelve(rt.ctx.consultor, d, rt.ctx.resolver), catalogo, geografia: rt.geografia, gasto: await estadoGasto(), agente: rt.modelo ? rt.modelo.id : null, contexto: CONTEXTO };
 }
 
 async function instruccion(t: NombreTablero, texto: string, sel: Dashboard['seleccion'] | null | undefined) {

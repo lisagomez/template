@@ -1,0 +1,83 @@
+{
+  "_que_es": "Casos dorados del glosario de Meta (2026-12-04), área Orgánico: fotos semiaditivas (seguidores). Última foto por entidad según `fecha`/`end_time`, suma entre entidades. Datos sintéticos; esperado e ingenuo calculados a mano, sin el código del glosario.",
+  "casos": [
+    {
+      "caso": "Seguidores de 2 Páginas en 3 días, filas desordenadas: última foto por Página contra suma de todas",
+      "trampa": "foto sumada en el tiempo",
+      "entrada": "page_follows",
+      "filas": [
+        {
+          "entidad": "pagina-tienda-centro",
+          "fecha": "2026-11-30",
+          "page_follows": 15261
+        },
+        {
+          "entidad": "pagina-tienda-norte",
+          "fecha": "2026-11-28",
+          "page_follows": 8410
+        },
+        {
+          "entidad": "pagina-tienda-centro",
+          "fecha": "2026-11-28",
+          "page_follows": 15230
+        },
+        {
+          "entidad": "pagina-tienda-norte",
+          "fecha": "2026-11-30",
+          "page_follows": 8419
+        },
+        {
+          "entidad": "pagina-tienda-centro",
+          "fecha": "2026-11-29",
+          "page_follows": 15248
+        },
+        {
+          "entidad": "pagina-tienda-norte",
+          "fecha": "2026-11-29",
+          "page_follows": 8402
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": 23680,
+        "completa": true
+      },
+      "ingenuo": 70970,
+      "comoSeCalculo": "Esperado: page_follows es una foto acumulada; por Página se toma la última por `fecha` (2026-11-30): centro 15261, norte 8419; se suma entre Páginas: 15261+8419 = 23680. (Tomar la última fila del arreglo en vez de la última fecha daría 15248+8402 = 23650: las filas vienen desordenadas a propósito.) Ingenuo: sumar las 6 fotos: 15230+15248+15261+8410+8402+8419 = 70970, como si cada día trajera seguidores nuevos. Regla: GLOSARIO `page_follows` (https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US): «This is calculated as the number of follows minus the number of unfollows over the lifetime», agregación semiaditiva: «No se suma en el tiempo: para un periodo se toma el último valor», trampa «sumar los valores diarios de page_follows». Aviso de la misma ficha: «Entre Páginas la suma cuenta dos veces a quien sigue varias»: 23680 son seguimientos, no personas."
+    },
+    {
+      "caso": "Seguidores de Instagram: 4 lecturas guardadas (end_time), la más reciente no es la última del arreglo",
+      "trampa": "foto sumada en el tiempo",
+      "entrada": "ig_user_followers_count",
+      "filas": [
+        {
+          "entidad": "ig-cuenta-principal",
+          "end_time": "2026-12-01T08:00:00+0000",
+          "followers_count": 20410
+        },
+        {
+          "entidad": "ig-cuenta-principal",
+          "end_time": "2026-12-04T08:00:00+0000",
+          "followers_count": 20502
+        },
+        {
+          "entidad": "ig-cuenta-principal",
+          "end_time": "2026-12-02T08:00:00+0000",
+          "followers_count": 20455
+        },
+        {
+          "entidad": "ig-cuenta-principal",
+          "end_time": "2026-12-03T08:00:00+0000",
+          "followers_count": 20431
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": 20502,
+        "completa": true
+      },
+      "ingenuo": 81798,
+      "comoSeCalculo": "Esperado: una sola cuenta; la lectura con `end_time` más reciente es 2026-12-04T08:00:00+0000 -> 20502 (la última fila del arreglo es la del 12-03, 20431, y la más alta no importa: manda la fecha). Ingenuo: 20410+20502+20455+20431 = 81798. Regla: GLOSARIO `ig_user_followers_count` («Total number of Instagram users following the user.», https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user.md): semiaditiva, «es el total en el momento de la lectura… No se suma en el tiempo; guardar lecturas periódicas para tener serie», trampa «sumar lecturas»."
+    }
+  ]
+}

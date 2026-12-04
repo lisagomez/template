@@ -93,7 +93,7 @@ export function Estudio({ inicial = 'growth' }: { inicial?: Tablero }) {
         <main className={e.centro} aria-busy={!!ocupado}>
           <header className={e.cabeza}>
             <div>
-              <div className={e.ceja}>Distribuidora Golfo Norte · datos ficticios · laboratorio</div>
+              <div className={e.ceja}>{estado.contexto ?? 'Distribuidora Golfo Norte · datos ficticios'} · laboratorio</div>
               <h1>{vista.d.titulo}</h1>
               <span className={e.version}>versión {estado.tablero.version}{estado.tablero.oficial !== null ? ` · oficial v${estado.tablero.oficial}` : ''}{respuesta?.propuesta ? ' · VISTA PREVIA sin aplicar' : ''} · gasto del agente US${estado.gasto.gastadoUsd.toFixed(4)} de {estado.gasto.presupuestoUsd}</span>
             </div>

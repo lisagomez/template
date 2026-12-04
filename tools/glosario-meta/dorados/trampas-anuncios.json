@@ -1,0 +1,483 @@
+{
+  "_que_es": "Casos dorados del glosario de Meta (2026-12-04), área Anuncios, filas PLANAS (variables con el nombre de la columna Fórmula de GLOSARIO.md). Datos sintéticos; esperado e ingenuo calculados a mano (fracciones exactas en Python) desde las reglas citadas, sin el código del glosario. Valores no exactos redondeados a 6 decimales; los esperados numéricos son exactos.",
+  "casos": [
+    {
+      "caso": "Alcance de una semana sumando el alcance de cada día",
+      "trampa": "alcance sumado",
+      "entrada": "reach",
+      "filas": [
+        {
+          "fecha": "2026-11-23",
+          "reach": "4210"
+        },
+        {
+          "fecha": "2026-11-24",
+          "reach": "3980"
+        },
+        {
+          "fecha": "2026-11-25",
+          "reach": "4475"
+        },
+        {
+          "fecha": "2026-11-26",
+          "reach": "4102"
+        },
+        {
+          "fecha": "2026-11-27",
+          "reach": "3890"
+        },
+        {
+          "fecha": "2026-11-28",
+          "reach": "4630"
+        },
+        {
+          "fecha": "2026-11-29",
+          "reach": "4318"
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "no es aditiva"
+      },
+      "ingenuo": 29605,
+      "comoSeCalculo": "Esperado: 7 filas de `reach` (alcance deduplicado) -> no se puede reconstruir desde filas: null, «no es aditiva». El alcance de la semana se le pide a Meta con time_range de la semana (o time_increment=all_days), no se suman días. Ingenuo: 4210+3980+4475+4102+3890+4630+4318 = 29605 cuentas, que sobrecuenta a quien vio el anuncio en más de un día. Regla: GLOSARIO `reach` (https://www.facebook.com/business/help/1098122253564910): «because of de-duplication, campaign-level Reach may not match the sum of your ad set-level Reach, since Reach refers to unique Meta Accounts reached»; la ficha lo da como trampa: «Sumar el alcance diario para obtener el alcance del mes: sobrecuenta las cuentas repetidas entre días» y «para el alcance de un mes se pide el mes (time_increment=monthly o time_range), no se suman días» (https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md)."
+    },
+    {
+      "caso": "Frecuencia de 7 días recalculada con el alcance diario sumado",
+      "trampa": "alcance sumado",
+      "entrada": "frequency",
+      "filas": [
+        {
+          "fecha": "2026-11-23",
+          "impressions": 4680,
+          "reach": 3120,
+          "frequency": 1.5
+        },
+        {
+          "fecha": "2026-11-24",
+          "impressions": 4776,
+          "reach": 2985,
+          "frequency": 1.6
+        },
+        {
+          "fecha": "2026-11-25",
+          "impressions": 4676,
+          "reach": 3340,
+          "frequency": 1.4
+        },
+        {
+          "fecha": "2026-11-26",
+          "impressions": 4816,
+          "reach": 3010,
+          "frequency": 1.6
+        },
+        {
+          "fecha": "2026-11-27",
+          "impressions": 4600,
+          "reach": 2875,
+          "frequency": 1.6
+        },
+        {
+          "fecha": "2026-11-28",
+          "impressions": 5190,
+          "reach": 3460,
+          "frequency": 1.5
+        },
+        {
+          "fecha": "2026-11-29",
+          "impressions": 4815,
+          "reach": 3210,
+          "frequency": 1.5
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "no es aditiva"
+      },
+      "ingenuo": 1.525136,
+      "comoSeCalculo": "Esperado: frecuencia = impressions ÷ reach, pero su denominador es el alcance deduplicado de la semana, que las filas diarias no traen: con 7 filas, null, «no es aditiva». Ingenuo: Σimpressions = 4680+4776+4676+4816+4600+5190+4815 = 33553; Σreach = 3120+2985+3340+3010+2875+3460+3210 = 22000; 33553 ÷ 22000 = ≈1.525136. El alcance real de la semana es ≤ 22000, así que la frecuencia real es ≥ ≈1.525136: el ingenuo la subestima. (Promediar las 7 frecuencias diarias daría otra cifra igual de falsa: ≈1.528571.) Regla: GLOSARIO `frequency` (fórmula «Frequency is calculated as impressions divided by reach.», https://www.facebook.com/business/help/1546570362238584; agregación: «Recalcular con sum(impressions)/sum(reach) de filas sobreestima el denominador y subestima la frecuencia», «This metric is estimated.» https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md)."
+    },
+    {
+      "caso": "Clics únicos de la campaña sumando los de sus 3 conjuntos de anuncios",
+      "trampa": "alcance sumado",
+      "entrada": "unique_clicks",
+      "filas": [
+        {
+          "adset_id": "120210000000000201",
+          "unique_clicks": "812"
+        },
+        {
+          "adset_id": "120210000000000202",
+          "unique_clicks": "645"
+        },
+        {
+          "adset_id": "120210000000000203",
+          "unique_clicks": "1203"
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "no es aditiva"
+      },
+      "ingenuo": 2660,
+      "comoSeCalculo": "Esperado: `unique_clicks` cuenta cuentas, no clics, y Meta lo deduplica por nivel: 3 filas de conjuntos no dan el de la campaña -> null, «no es aditiva». Ingenuo: 812+645+1203 = 2660, que cuenta dos veces a quien hizo clic en anuncios de dos conjuntos. Regla: GLOSARIO `unique_clicks` («The metric counts Meta Accounts, not actions. This metric uses sampled data.», https://www.facebook.com/business/help/1659445627614625; «Allows for deduped metrics across child objects, such as `unique_clicks`», https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md); trampa de la ficha: «Sumar clics únicos entre días o anuncios»."
+    },
+    {
+      "caso": "CPP de la semana recalculado con el alcance diario sumado",
+      "trampa": "alcance sumado",
+      "entrada": "cpp",
+      "filas": [
+        {
+          "fecha": "2026-11-23",
+          "spend": "61.20",
+          "reach": "4210"
+        },
+        {
+          "fecha": "2026-11-24",
+          "spend": "58.40",
+          "reach": "3980"
+        },
+        {
+          "fecha": "2026-11-25",
+          "spend": "66.10",
+          "reach": "4475"
+        },
+        {
+          "fecha": "2026-11-26",
+          "spend": "60.30",
+          "reach": "4102"
+        },
+        {
+          "fecha": "2026-11-27",
+          "spend": "57.00",
+          "reach": "3890"
+        },
+        {
+          "fecha": "2026-11-28",
+          "spend": "69.80",
+          "reach": "4630"
+        },
+        {
+          "fecha": "2026-11-29",
+          "spend": "64.20",
+          "reach": "4318"
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "no es aditiva"
+      },
+      "ingenuo": 14.76102,
+      "comoSeCalculo": "Esperado: CPP = spend ÷ reach × 1000 con el alcance deduplicado del periodo; las filas diarias no lo traen: null, «no es aditiva». Ingenuo: Σspend = 61.20+58.40+66.10+60.30+57.00+69.80+64.20 = 437; Σreach = 29605 (el del caso de alcance); 437 ÷ 29605 × 1000 = ≈14.76102. Como el alcance real de la semana es ≤ 29605, el CPP real es ≥ ≈14.76102: el ingenuo lo subestima. Regla: GLOSARIO `cpp` (fórmula https://www.facebook.com/business/help/1461718327429941; agregación: «recalcularlo con la suma de alcances de filas lo subestima», trampa «Recalcular CPP con sum(spend)/sum(reach) de filas», https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md)."
+    },
+    {
+      "caso": "CTR de 3 días: promedio de los CTR diarios contra razón de sumas",
+      "trampa": "promedio de razones",
+      "entrada": "ctr",
+      "filas": [
+        {
+          "fecha": "2026-11-30",
+          "clicks": 60,
+          "impressions": 2000,
+          "ctr": 3
+        },
+        {
+          "fecha": "2026-12-01",
+          "clicks": 40,
+          "impressions": 8000,
+          "ctr": 0.5
+        },
+        {
+          "fecha": "2026-12-02",
+          "clicks": 100,
+          "impressions": 10000,
+          "ctr": 1
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": 1,
+        "completa": true
+      },
+      "ingenuo": 1.5,
+      "comoSeCalculo": "Esperado: Σclicks = 60+40+100 = 200; Σimpressions = 2000+8000+10000 = 20000; 200 ÷ 20000 × 100 = 1 %. Ingenuo: CTR diarios 3, 0.5 y 1 %; (3+0.5+1) ÷ 3 = 1.5 %: da al día de 2000 impresiones el mismo peso que al de 10000. Regla: GLOSARIO `ctr` («The metric is calculated as clicks (all) divided by impressions.», https://www.facebook.com/business/help/928745330472862); agregación razón-de-sumas, «Cociente de aditivas: recalcular con sumas», trampa «Promediar CTR diarios»."
+    },
+    {
+      "caso": "ROAS de compras de 2 días: promedio de ROAS diarios contra razón de sumas",
+      "trampa": "promedio de razones",
+      "entrada": "purchase_roas",
+      "filas": [
+        {
+          "fecha": "2026-11-30",
+          "spend": "100.00",
+          "purchase_value": "800.00",
+          "ventana": "7d_click_1d_view"
+        },
+        {
+          "fecha": "2026-12-01",
+          "spend": "400.00",
+          "purchase_value": "400.00",
+          "ventana": "7d_click_1d_view"
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": 2.4,
+        "completa": true
+      },
+      "ingenuo": 4.5,
+      "comoSeCalculo": "Esperado: Σpurchase_value = 800+400 = 1200; Σspend = 100+400 = 500; 1200 ÷ 500 = 2.4 (misma ventana 7d_click_1d_view en las dos filas). Ingenuo: ROAS diarios 800÷100 = 8 y 400÷400 = 1; (8+1) ÷ 2 = 4.5. Regla: GLOSARIO `purchase_roas` («The metric is calculated as purchase conversion value divided by amount spent.», https://www.facebook.com/business/help/274294333328345); agregación: «Recalcular con sum(valor de compras)/sum(spend) en la misma ventana; nunca promediar ROAS»."
+    },
+    {
+      "caso": "Costo por resultado de 2 campañas de clientes potenciales: promedio contra razón de sumas",
+      "trampa": "promedio de razones",
+      "entrada": "cost_per_result",
+      "filas": [
+        {
+          "campaign_id": "120200000000000301",
+          "spend": "50.00",
+          "results": "25",
+          "tipo": "offsite_conversion.fb_pixel_lead",
+          "cost_per_result": 2
+        },
+        {
+          "campaign_id": "120200000000000302",
+          "spend": "300.00",
+          "results": "10",
+          "tipo": "offsite_conversion.fb_pixel_lead",
+          "cost_per_result": 30
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": 10,
+        "completa": true
+      },
+      "ingenuo": 16,
+      "comoSeCalculo": "Esperado: mismo tipo de resultado (offsite_conversion.fb_pixel_lead) en las dos filas; Σspend = 50+300 = 350; Σresults = 25+10 = 35; 350 ÷ 35 = 10. Ingenuo: costos diarios 50÷25 = 2 y 300÷10 = 30; (2+30) ÷ 2 = 16. Regla: GLOSARIO `cost_per_result` («The metric is calculated as amount spent divided by results.», https://www.facebook.com/business/help/762109693832964); agregación: «Cociente de aditivas solo si el resultado es del mismo tipo en todas las filas», trampa «Promediar costos por resultado»."
+    },
+    {
+      "caso": "ROAS de compras cuando ninguna fila trae valor de compra",
+      "trampa": "null como cero",
+      "entrada": "purchase_roas",
+      "filas": [
+        {
+          "fecha": "2026-11-30",
+          "spend": "45.00",
+          "purchase_value": null,
+          "ventana": "7d_click_1d_view"
+        },
+        {
+          "fecha": "2026-12-01",
+          "spend": "38.50",
+          "ventana": "7d_click_1d_view"
+        },
+        {
+          "fecha": "2026-12-02",
+          "spend": "16.50",
+          "purchase_value": null,
+          "ventana": "7d_click_1d_view"
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "sin dato de purchase_value"
+      },
+      "ingenuo": 0,
+      "comoSeCalculo": "Esperado: purchase_value falta en las 3 filas (null, ausente, null): no hay numerador, null con «sin dato de purchase_value». Un ROAS de 0 diría que no hubo ventas, y eso nadie lo midió. Ingenuo: tomar los null como 0 -> 0 ÷ (45.00+38.50+16.50 = 100) = 0. Regla: GLOSARIO `purchase_roas` (https://www.facebook.com/business/help/274294333328345, fórmula valor de compras ÷ gasto) y `purchase_value_currency` (https://developers.facebook.com/documentation/meta-píxel/reference.md): «si falta, la compra cuenta en actions pero su valor no llega al ROAS», trampa «Calcular ROAS con compras sin value: el numerador queda corto en silencio»; y el principio de `costo_meta_por_conversacion`: dato que no llegó «es dato faltante, no gratis»."
+    },
+    {
+      "caso": "Impresiones de 5 días con dos días sin dato (null y clave ausente)",
+      "trampa": "null como cero",
+      "entrada": "impressions",
+      "filas": [
+        {
+          "fecha": "2026-11-28",
+          "impressions": "5200"
+        },
+        {
+          "fecha": "2026-11-29",
+          "impressions": null
+        },
+        {
+          "fecha": "2026-11-30",
+          "impressions": "4800"
+        },
+        {
+          "fecha": "2026-12-01"
+        },
+        {
+          "fecha": "2026-12-02",
+          "impressions": "6100"
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": 16100,
+        "completa": false,
+        "motivoContiene": "no se tomaron como cero"
+      },
+      "ingenuo": {
+        "valor": 16100,
+        "completa": true
+      },
+      "comoSeCalculo": "Esperado: impressions es aditiva; se suman las 3 filas con dato: 5200+4800+6100 = 16100, y como 2 de 5 días no trajeron dato el total es un piso: completa false, «no se tomaron como cero». Ingenuo: tomar null y ausente como 0 da el mismo número, 16100, pero lo presenta como el total completo de 5 días (completa true): la trampa está en la bandera, no en la cifra. Regla: GLOSARIO `impressions`, aditiva («Other metrics, such as Impressions or Clicks, don't use sampling and are based on all of the data available», https://www.facebook.com/business/help/1691983057707189): se suma lo que llegó; que un día falte no lo vuelve 0 (principio de `costo_meta_por_conversacion`: «es dato faltante, no gratis»)."
+    },
+    {
+      "caso": "Costo por resultado cuando ninguna fila trae resultados",
+      "trampa": "null como cero",
+      "entrada": "cost_per_result",
+      "filas": [
+        {
+          "campaign_id": "120200000000000401",
+          "spend": 120.0,
+          "results": null,
+          "tipo": "offsite_conversion.fb_pixel_purchase"
+        },
+        {
+          "campaign_id": "120200000000000402",
+          "spend": 80.0,
+          "tipo": "offsite_conversion.fb_pixel_purchase"
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "sin dato de results"
+      },
+      "ingenuo": 0,
+      "comoSeCalculo": "Esperado: results falta en las 2 filas (null y ausente): sin denominador, null con «sin dato de results». Ingenuo: tomar results como 0 -> 200 ÷ 0, y tomar el ÷0 como 0 -> 0, un costo por resultado de cero, que se lee como resultados gratis. Regla: GLOSARIO `cost_per_result` («The metric is calculated as amount spent divided by results.», https://www.facebook.com/business/help/762109693832964) y `results` («In some cases where results cannot be measured directly due to partial or missing data, statistical modeling may be used», https://www.facebook.com/business/help/611432918970668): un resultado sin medir no es un resultado en cero."
+    },
+    {
+      "caso": "Resultados de una campaña de ventas y otra de tráfico sumados",
+      "trampa": "mezcla de tipos",
+      "entrada": "results",
+      "filas": [
+        {
+          "campaign_id": "120200000000000501",
+          "results": "12",
+          "tipo": "offsite_conversion.fb_pixel_purchase"
+        },
+        {
+          "campaign_id": "120200000000000502",
+          "results": "340",
+          "tipo": "link_click"
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "mezcla tipos"
+      },
+      "ingenuo": 352,
+      "comoSeCalculo": "Esperado: una fila cuenta compras (offsite_conversion.fb_pixel_purchase) y la otra clics en el enlace (link_click): no es la misma unidad, null con «mezcla tipos». Ingenuo: 12 + 340 = 352 «resultados», que no son ni compras ni clics. Regla: GLOSARIO `results` (https://www.facebook.com/business/help/611432918970668): «Se suma solo entre filas con el mismo tipo de resultado y la misma atribución; entre objetivos distintos no es la misma unidad», trampa «Sumar resultados de campañas con objetivos distintos»."
+    },
+    {
+      "caso": "Costo por resultado global de una campaña de compras y una de clics",
+      "trampa": "mezcla de tipos",
+      "entrada": "cost_per_result",
+      "filas": [
+        {
+          "campaign_id": "120200000000000601",
+          "spend": "600.00",
+          "results": "12",
+          "tipo": "offsite_conversion.fb_pixel_purchase"
+        },
+        {
+          "campaign_id": "120200000000000602",
+          "spend": "150.00",
+          "results": "288",
+          "tipo": "link_click"
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "mezcla tipos"
+      },
+      "ingenuo": 2.5,
+      "comoSeCalculo": "Esperado: compras (600÷12 = 50 por compra) y clics (150÷288 ≈ 0.520833 por clic) no comparten denominador: null con «mezcla tipos». Ingenuo: (600+150) ÷ (12+288) = 750 ÷ 300 = 2.5 «por resultado», una cifra que no es costo por compra ni por clic. Regla: GLOSARIO `cost_per_result` (https://www.facebook.com/business/help/762109693832964): «entre campañas con objetivos distintos no tiene sentido sumar resultados», trampa «Sumar resultados de campañas con objetivos distintos (compras + clics) para un costo por resultado global»."
+    },
+    {
+      "caso": "ROAS de dos conjuntos con configuración de atribución distinta",
+      "trampa": "mezcla de ventanas",
+      "entrada": "purchase_roas",
+      "filas": [
+        {
+          "adset_id": "120210000000000701",
+          "spend": "200.00",
+          "purchase_value": "900.00",
+          "ventana": "7d_click_1d_view"
+        },
+        {
+          "adset_id": "120210000000000702",
+          "spend": "300.00",
+          "purchase_value": "600.00",
+          "ventana": "1d_click"
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "mezcla ventanas"
+      },
+      "ingenuo": 3,
+      "comoSeCalculo": "Esperado: una fila atribuye con 7d_click_1d_view y la otra con 1d_click: los valores de compra se contaron con reglas distintas, null con «mezcla ventanas». Ingenuo: (900+600) ÷ (200+300) = 1500 ÷ 500 = 3. Regla: GLOSARIO `regla_no_mezclar_configuraciones_atribucion` («Metrics will not be available under the following scenarios: … When there is an attempted aggregation across multiple attribution settings», https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md) y `purchase_roas`: trampa «Mezclar ventanas de atribución»."
+    },
+    {
+      "caso": "CPC de dos días con gasto y cero clics",
+      "trampa": "división entre cero",
+      "entrada": "cpc",
+      "filas": [
+        {
+          "fecha": "2026-12-01",
+          "spend": "12.40",
+          "clicks": 0
+        },
+        {
+          "fecha": "2026-12-02",
+          "spend": "7.60",
+          "clicks": "0"
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "división entre cero"
+      },
+      "ingenuo": 0,
+      "comoSeCalculo": "Esperado: Σspend = 12.40+7.60 = 20; Σclicks = 0+0 = 0 (cero medido, no ausente); 20 ÷ 0 no existe: null con «división entre cero». Ingenuo: tomar el ÷0 como 0 -> CPC 0, que se lee como clics gratis cuando en realidad se gastaron 20 sin ningún clic. Regla: GLOSARIO `cpc` («The metric is calculated as the total amount spent divided by clicks (all).», https://www.facebook.com/business/help/560163334110364), razón-de-sumas."
+    },
+    {
+      "caso": "Costo por resultado con resultados medidos en cero",
+      "trampa": "división entre cero",
+      "entrada": "cost_per_result",
+      "filas": [
+        {
+          "campaign_id": "120200000000000801",
+          "spend": "35.00",
+          "results": "0",
+          "tipo": "offsite_conversion.fb_pixel_purchase"
+        },
+        {
+          "campaign_id": "120200000000000802",
+          "spend": "15.00",
+          "results": 0,
+          "tipo": "offsite_conversion.fb_pixel_purchase"
+        }
+      ],
+      "insights": false,
+      "esperado": {
+        "valor": null,
+        "motivoContiene": "división entre cero"
+      },
+      "ingenuo": 0,
+      "comoSeCalculo": "Esperado: mismo tipo en las 2 filas; Σspend = 35+15 = 50; Σresults = 0+0 = 0 (dato presente, vale cero); 50 ÷ 0: null con «división entre cero». Ingenuo: ÷0 tomado como 0 -> costo por compra 0. Contrasta con el caso «sin resultados»: allí el motivo es la falta de dato; aquí el dato existe y es cero. Regla: GLOSARIO `cost_per_result` («The metric is calculated as amount spent divided by results.», https://www.facebook.com/business/help/762109693832964)."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# DuckDB local, fuera de git (la ruta llega por entorno: scripts/capa.mjs la pone en ~/.cache). Dos targets, como
+# golfo_norte: `dev` para `dbt build` (un escritor) y `lectura` para quien consulta (MetricFlow del Estudio, CLI, lienzo).
+capa_meta:
+  target: "{{ env_var('CM_DBT_TARGET', 'dev') }}"
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('CM_DUCKDB') }}"
+      threads: 2
+    lectura:
+      type: duckdb
+      path: "{{ env_var('CM_DUCKDB') }}"
+      threads: 2
+      config_options:
+        access_mode: READ_ONLY

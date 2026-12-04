@@ -1,0 +1,454 @@
+{
+ "consultado": "2026-12-04",
+ "docs": [
+  {
+   "nombre": "Políticas para desarrolladores",
+   "destino": "/devpolicy"
+  },
+  {
+   "nombre": "Documentos",
+   "destino": "/docs/graph-api"
+  },
+  {
+   "nombre": "Webhooks",
+   "destino": "/docs/graph-api/webhooks"
+  },
+  {
+   "nombre": "Licencia de anuncios financieros",
+   "destino": "/docs/license"
+  },
+  {
+   "nombre": "Privacidad y consentimiento",
+   "destino": "/docs/privacy"
+  },
+  {
+   "nombre": "Meta Admin Center",
+   "destino": "/documentation/admin-center"
+  },
+  {
+   "nombre": "Catalog",
+   "destino": "/documentation/ads-commerce/catalog"
+  },
+  {
+   "nombre": "Cross-Channel Conversion Optimization",
+   "destino": "/documentation/ads-commerce/ccco"
+  },
+  {
+   "nombre": "Commerce Platform",
+   "destino": "/documentation/ads-commerce/commerce-platform"
+  },
+  {
+   "nombre": "Conversions API",
+   "destino": "/documentation/ads-commerce/conversions-api"
+  },
+  {
+   "nombre": "Conversions API Gateway",
+   "destino": "/documentation/ads-commerce/gateway-products/conversions-api-gateway"
+  },
+  {
+   "nombre": "Signals Gateway",
+   "destino": "/documentation/ads-commerce/gateway-products/signals-gateway"
+  },
+  {
+   "nombre": "Marketing API",
+   "destino": "/documentation/ads-commerce/marketing-api"
+  },
+  {
+   "nombre": "Automotive Ads",
+   "destino": "/documentation/ads-commerce/marketing-api/auto-ads"
+  },
+  {
+   "nombre": "Facebook SDK for Android",
+   "destino": "/documentation/android"
+  },
+  {
+   "nombre": "Facebook App Ads",
+   "destino": "/documentation/app-ads"
+  },
+  {
+   "nombre": "Meta App Events",
+   "destino": "/documentation/app-events"
+  },
+  {
+   "nombre": "App Links",
+   "destino": "/documentation/applinks"
+  },
+  {
+   "nombre": "Meta Audience Network",
+   "destino": "/documentation/audience-network"
+  },
+  {
+   "nombre": "Mensajes de Instagram",
+   "destino": "/documentation/business-messaging/instagram-messaging"
+  },
+  {
+   "nombre": "Messenger Platform",
+   "destino": "/documentation/business-messaging/messenger-platform"
+  },
+  {
+   "nombre": "WhatsApp Flows",
+   "destino": "/documentation/business-messaging/whatsapp/flows"
+  },
+  {
+   "nombre": "Plataforma de WhatsApp Business",
+   "destino": "/documentation/business-messaging/whatsapp/overview"
+  },
+  {
+   "nombre": "Meta Business SDK",
+   "destino": "/documentation/business-sdk"
+  },
+  {
+   "nombre": "Data Portability",
+   "destino": "/documentation/data-portability"
+  },
+  {
+   "nombre": "Documentos",
+   "destino": "/documentation/development"
+  },
+  {
+   "nombre": "Facebook Login",
+   "destino": "/documentation/facebook-login"
+  },
+  {
+   "nombre": "Limited Facebook Login",
+   "destino": "/documentation/facebook-login/ios/limited-login"
+  },
+  {
+   "nombre": "Login Connect with Messenger",
+   "destino": "/documentation/facebook-login/login-connect"
+  },
+  {
+   "nombre": "Facebook Creator Discovery API",
+   "destino": "/documentation/fb-creator-discovery"
+  },
+  {
+   "nombre": "Juegos instantáneos",
+   "destino": "/documentation/games"
+  },
+  {
+   "nombre": "Instagram Platform",
+   "destino": "/documentation/instagram-platform"
+  },
+  {
+   "nombre": "Facebook SDK for iOS",
+   "destino": "/documentation/ios"
+  },
+  {
+   "nombre": "Facebook SDK for JavaScript",
+   "destino": "/documentation/javascript"
+  },
+  {
+   "nombre": "Live Video API",
+   "destino": "/documentation/live-video-api"
+  },
+  {
+   "nombre": "Documentos",
+   "destino": "/documentation/mcp"
+  },
+  {
+   "nombre": "Plataforma de Meta Business Agent",
+   "destino": "/documentation/meta-business-agent/overview"
+  },
+  {
+   "nombre": "Meta Pixel",
+   "destino": "/documentation/meta-pixel"
+  },
+  {
+   "nombre": "Facebook Pages API",
+   "destino": "/documentation/pages-api"
+  },
+  {
+   "nombre": "Social Plugins",
+   "destino": "/documentation/plugins"
+  },
+  {
+   "nombre": "Documentos",
+   "destino": "/documentation/rest-api/overview"
+  },
+  {
+   "nombre": "Sharing",
+   "destino": "/documentation/sharing"
+  },
+  {
+   "nombre": "Threads API",
+   "destino": "/documentation/threads"
+  },
+  {
+   "nombre": "Unity SDK",
+   "destino": "/documentation/unity"
+  },
+  {
+   "nombre": "Stories",
+   "destino": "/documentation/video-api/page-stories-api"
+  },
+  {
+   "nombre": "Condiciones de la plataforma de Meta",
+   "destino": "/terms"
+  },
+  {
+   "nombre": "API de modelos de Meta",
+   "destino": "https://dev.meta.ai"
+  },
+  {
+   "nombre": "Documentos",
+   "destino": "https://dev.meta.ai/docs"
+  },
+  {
+   "nombre": "SDK de Facebook para PHP",
+   "destino": "https://github.com/facebookarchive/php-graph-sdk/tree/master/docs"
+  },
+  {
+   "nombre": "Wit.ai",
+   "destino": "https://www.wit.ai"
+  }
+ ],
+ "llms": {
+  "/documentation/business-messaging/whatsapp/llms.txt": {
+   "enlaces": 332,
+   "secciones": [
+    "Account assets",
+    "Ads that click to WhatsApp",
+    "Analytics",
+    "Authentication messages",
+    "Calling",
+    "Catalogs",
+    "Conversation Routing",
+    "Data, Privacy, &amp; Policy",
+    "Direct Send messages",
+    "Get started",
+    "Groups",
+    "In-App Signup",
+    "Marketing messages",
+    "Messaging features",
+    "Overview",
+    "Partners",
+    "Payments",
+    "Service messages",
+    "Support",
+    "Template fundamentals",
+    "Utility messages",
+    "Webhooks",
+    "WhatsApp Business Platform"
+   ]
+  },
+  "/documentation/business-messaging/whatsapp/reference/llms.txt": {
+   "enlaces": 66,
+   "secciones": [
+    "Application",
+    "Business",
+    "Groups",
+    "Media",
+    "Message History",
+    "User",
+    "Webhooks",
+    "WhatsApp Account Number",
+    "WhatsApp Business Account",
+    "WhatsApp Business Account Migration Intent",
+    "WhatsApp Business Bot",
+    "WhatsApp Business Phone Number",
+    "WhatsApp Business Pre Verified Phone Number",
+    "WhatsApp Business Profile",
+    "WhatsApp Business Solution"
+   ]
+  },
+  "/documentation/business-messaging/instagram-messaging/llms.txt": {
+   "enlaces": 28,
+   "secciones": []
+  },
+  "/documentation/business-messaging/messenger-platform/llms.txt": {
+   "enlaces": 133,
+   "secciones": []
+  },
+  "/documentation/business-messaging/messenger-platform/reference/llms.txt": {
+   "enlaces": 29,
+   "secciones": [
+    "Add a label to a thread for a Messenger page",
+    "Business messaging feature status",
+    "Conversation routing: Extend thread control API",
+    "Conversation routing: Pass thread control API",
+    "Conversation routing: Release thread control API",
+    "Conversation routing: Request thread control API",
+    "Conversation routing: Take thread control API",
+    "Manage custom labels for a Messenger user",
+    "Manage custom labels for a page",
+    "Manage custom user settings for a Messenger page",
+    "Messenger Message Attachments",
+    "Messenger Message Reactions",
+    "Messenger Message Shares",
+    "Messenger Page Conversations",
+    "Messenger Platform Message Attachments Upload API",
+    "Messenger Platform Send API",
+    "Messenger/IGv2 Page Moderate Conversations",
+    "Page Calls",
+    "Page Messaging Feature Review",
+    "Page Messenger Call Permissions",
+    "Page Messenger Call Settings",
+    "Page Messenger Profile",
+    "Page Status API",
+    "Page Thread Owner",
+    "Retrieve Messenger conversations for a user",
+    "Retrieve Messenger threads for a user",
+    "Retrieve a Messenger bot persona",
+    "Retrieve a thread label for a Messenger page",
+    "Retrieve personas for a Messenger page"
+   ]
+  },
+  "/documentation/business-messaging/whatsapp/flows/llms.txt": {
+   "enlaces": 25,
+   "secciones": []
+  },
+  "/documentation/business-messaging/whatsapp/flows/reference/api-for-whatsapp-flows/llms.txt": {
+   "enlaces": 1,
+   "secciones": [
+    "API for WhatsApp Flows"
+   ]
+  },
+  "/documentation/pages-api/llms.txt": {
+   "enlaces": 15,
+   "secciones": []
+  },
+  "/documentation/instagram-platform/llms.txt": {
+   "enlaces": 104,
+   "secciones": []
+  },
+  "/documentation/sharing/llms.txt": {
+   "enlaces": 28,
+   "secciones": []
+  },
+  "/documentation/plugins/llms.txt": {
+   "enlaces": 6,
+   "secciones": []
+  },
+  "/documentation/ads-commerce/llms.txt": {
+   "enlaces": 714,
+   "secciones": [
+    "Ads AI Connectors",
+    "Affiliate Partnerships",
+    "Catalog",
+    "Commerce Platform",
+    "Conversions API",
+    "Conversions API Gateway and Signals Gateway",
+    "Marketing API",
+    "Overview"
+   ]
+  },
+  "/documentation/ads-commerce/marketing-api/reference/llms.txt": {
+   "enlaces": 385,
+   "secciones": [
+    "Ad",
+    "Ad Account",
+    "Ad Account User",
+    "Ad Activity",
+    "Ad Campaign",
+    "Ad Creative",
+    "Ad Image",
+    "Ad Labels",
+    "Ad Preview Plugin",
+    "Ad Previews",
+    "Ad Promoted Object",
+    "Ad Set",
+    "Ad Study",
+    "Ads Pixel",
+    "Business",
+    "Business Role Request",
+    "Business User",
+    "Catalog Suggestions for Showing Products",
+    "Currencies",
+    "Custom Audience Targeting",
+    "High Demand Period",
+    "Image Crop",
+    "Integrity Appeals API",
+    "Product Catalog",
+    "Reach and Frequency Prediction",
+    "System User"
+   ]
+  },
+  "/documentation/facebook-login/llms.txt": {
+   "enlaces": 56,
+   "secciones": [
+    "Android",
+    "Best Practices",
+    "Create an app",
+    "Facebook Login",
+    "Facebook Login for Business",
+    "For Devices",
+    "Login Connect with Messenger",
+    "Managed Meta Accounts &amp; Third-party Integrations",
+    "Manually Build a Login Flow",
+    "Map Users Across Apps and Pages",
+    "Overview",
+    "Re-Authentication",
+    "Test Login Flow",
+    "User Experience Design",
+    "Web",
+    "iOS"
+   ]
+  },
+  "/documentation/development/llms.txt": {
+   "enlaces": 113,
+   "secciones": [
+    "App Dashboard",
+    "Build and Test",
+    "Create an App",
+    "Features Reference",
+    "Graph API Changelog",
+    "Maintaining Data Access",
+    "Meta App Development",
+    "Permissions",
+    "Register",
+    "Release",
+    "Support",
+    "Terms and Policies",
+    "Transfer Ownership",
+    "Trust Center",
+    "Use Case Customization"
+   ]
+  },
+  "/documentation/mcp/llms.txt": {
+   "enlaces": 13,
+   "secciones": []
+  },
+  "/documentation/meta-business-agent/llms.txt": {
+   "enlaces": 53,
+   "secciones": [
+    "API reference",
+    "About",
+    "Add a capability",
+    "Agent configuration",
+    "Build an agent",
+    "Connectors",
+    "Evaluation and events",
+    "Get started",
+    "How-to guides",
+    "Insights",
+    "Instructions",
+    "Knowledge",
+    "Support"
+   ]
+  },
+  "/documentation/threads/llms.txt": {
+   "enlaces": 58,
+   "secciones": []
+  },
+  "/documentation/android/llms.txt": {
+   "enlaces": 10,
+   "secciones": []
+  },
+  "/documentation/ios/llms.txt": {
+   "enlaces": 16,
+   "secciones": []
+  },
+  "/documentation/javascript/llms.txt": {
+   "enlaces": 33,
+   "secciones": []
+  },
+  "/documentation/unity/llms.txt": {
+   "enlaces": 31,
+   "secciones": []
+  },
+  "/documentation/business-sdk/llms.txt": {
+   "enlaces": 13,
+   "secciones": []
+  }
+ }
+}

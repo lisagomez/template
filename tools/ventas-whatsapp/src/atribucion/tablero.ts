@@ -7,6 +7,8 @@
  */
 import type { AlmacenInquilino } from '../almacen/almacen.js';
 import type { TarjetaDeTarifas } from '../meta/tarifas.js';
+// ROAS, costo por venta y costo de Meta por conversación salen del glosario de Meta: razón de sumas y ÷0 = null.
+import { redondea, valor } from '../../../glosario-meta/dist/index.js';
 
 export interface FilaCanal {
   canal: string;
@@ -26,7 +28,8 @@ export interface FilaCanal {
 export interface Tablero {
   filas: FilaCanal[];
   totales: Omit<FilaCanal, 'canal' | 'tipo'>;
-  porConversacion: { conversaciones: number; metaMicros: number; iaMicros: number; mensajesSalientes: number; mensajesPorConversacion: number };
+  /** `metaMicros` y `mensajesPorConversacion` son `null` sin conversaciones (÷0 = null, no 0). */
+  porConversacion: { conversaciones: number; metaMicros: number | null; iaMicros: number; mensajesSalientes: number; mensajesPorConversacion: number | null };
   /** Llamadas de IA sin datos de uso: el costo de IA NO está completo mientras sea > 0. */
   llamadasIaSinCosto: number;
   iaSimulada: boolean;
@@ -95,8 +98,8 @@ export async function tableroDelDueno(datos: AlmacenInquilino, tarjeta: TarjetaD
   }
   for (const f of filas.values()) {
     if (f.gastoCentavos !== null) {
-      f.roas = f.gastoCentavos > 0 ? Math.round((f.ingresosCentavos / f.gastoCentavos) * 100) / 100 : null;
-      f.costoPorVentaCentavos = f.pedidosPagados > 0 ? Math.round(f.gastoCentavos / f.pedidosPagados) : null;
+      f.roas = redondea(valor('roas_ventas_atribuibles', { ventas_atribuibles: f.ingresosCentavos, spend: f.gastoCentavos }), 2);
+      f.costoPorVentaCentavos = redondea(valor('cost_per_sale', { spend: f.gastoCentavos, ventas: f.pedidosPagados }));
     }
   }
   const lista = [...filas.values()].sort((a, b) => b.ingresosCentavos - a.ingresosCentavos);
@@ -109,16 +112,16 @@ export async function tableroDelDueno(datos: AlmacenInquilino, tarjeta: TarjetaD
     filas: lista,
     totales: {
       conversaciones: suma('conversaciones'), pedidosPagados: suma('pedidosPagados'), ingresosCentavos: suma('ingresosCentavos'),
-      gastoCentavos: gastoTotal, costoPorVentaCentavos: ventasAnuncios ? Math.round(gastoTotal / ventasAnuncios) : null,
-      roas: gastoTotal ? Math.round((ingresosAnuncios / gastoTotal) * 100) / 100 : null,
+      gastoCentavos: gastoTotal, costoPorVentaCentavos: redondea(valor('cost_per_sale', { spend: gastoTotal, ventas: ventasAnuncios })),
+      roas: redondea(valor('roas_ventas_atribuibles', { ventas_atribuibles: ingresosAnuncios, spend: gastoTotal }), 2),
       costoMetaMicros: suma('costoMetaMicros'), costoIaMicros: suma('costoIaMicros'), eventosAceptados: suma('eventosAceptados'),
     },
     porConversacion: {
       conversaciones: n,
-      metaMicros: n ? Math.round(suma('costoMetaMicros') / n) : 0,
+      metaMicros: redondea(valor('costo_meta_por_conversacion', { costo_meta: suma('costoMetaMicros'), conversaciones: n })),
       iaMicros: n ? Math.round(suma('costoIaMicros') / n) : 0,
       mensajesSalientes: salientes,
-      mensajesPorConversacion: n ? Math.round((salientes / n) * 10) / 10 : 0,
+      mensajesPorConversacion: redondea(valor('mensajes_por_conversacion', { mensajes_salientes: salientes, conversaciones: n }), 1),
     },
     llamadasIaSinCosto: sinCosto,
     iaSimulada,

@@ -1,0 +1,21 @@
+{
+  "name": "@tu-scope/glosario-meta",
+  "version": "0.1.0",
+  "description": "Glosario de referencia de las formulas para analizar datos de Meta (anuncios, organico, mensajeria, medicion) y las de negocio para asesorar ventas: cada entrada citada de developers.facebook.com (o marcada como derivada, de negocio o no verificada), ejecutable y con su regla de agregacion (aditiva, razon de sumas, no aditiva deduplicada, semiaditiva, estimada). Fuente unica: de sus datos salen las funciones, la capa MetricFlow del Estudio y el glosario legible. TypeScript puro, CERO dependencias, sin red.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": false,
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist", "README.md", "GLOSARIO.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "preprueba": "npm run build",
+    "prueba": "node --test pruebas/*.ts",
+    "genera": "node scripts/genera.mjs",
+    "capa": "node scripts/capa.mjs"
+  }
+}

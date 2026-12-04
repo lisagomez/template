@@ -1,0 +1,21 @@
+# Capa semántica de anuncios de Meta sobre datos SINTÉTICOS (scripts/sintetico.mjs). Las métricas de
+# models/semantic/ salen del glosario (scripts/genera.mjs): no se escriben a mano.
+name: capa_meta
+version: "0.1.0"
+config-version: 2
+profile: capa_meta
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+seeds:
+  capa_meta:
+    +column_types:
+      spend: double
+      purchase_value: double
+
+models:
+  capa_meta:
+    +materialized: table
