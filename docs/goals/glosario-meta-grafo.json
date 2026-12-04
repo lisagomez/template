@@ -1,0 +1,364 @@
+{
+  "slug": "glosario-meta",
+  "titulo": "Glosario de fórmulas de Meta: el enlace → fichas citadas por área → una sola fuente → la capa del Estudio y las piezas que hoy calculan por su cuenta",
+  "nota": "Nodos = artefactos. Aristas: script = código determinista, agente = el modelo lee y redacta pero el código decide la estructura, manual = una persona decide. Estados: existe = está y se verificó el 2026-12-04; hueco = falta. Un lazo pasa a verde solo con su prueba y su contraprueba en rojo. Actualizado el 2026-12-04 al cerrar el goal: los 16 nodos existen y los 11 lazos están en verde, cada uno con su prueba y su contraprueba en rojo (rutas relativas a tools/glosario-meta salvo L10).",
+  "nodos": [
+    {
+      "id": "enlace",
+      "label": "developers.facebook.com/docs: el índice se lee sin navegador; las páginas tienen variante .md y hay índice en /documentation/ads-commerce/llms.txt; la referencia de campos de Insights es un cascarón JS (pide navegador)",
+      "estado": "existe"
+    },
+    {
+      "id": "ayuda-meta",
+      "label": "Centro de ayuda para empresas de Meta: definiciones de las métricas del Administrador de anuncios (fuente oficial secundaria)",
+      "estado": "existe"
+    },
+    {
+      "id": "piezas",
+      "label": "Las piezas que hoy leen datos de Meta: estudio-dashboards (capa MetricFlow), pymes-marketing (pulso/anuncios.ts) y ventas-whatsapp (atribucion/tablero.ts, meta/tarifas.ts)",
+      "estado": "existe"
+    },
+    {
+      "id": "mapa-fuentes",
+      "label": "Mapa de fuentes: por área, las URLs de Meta que definen métricas, cómo se leen (md, html, navegador) y la versión de la Graph API",
+      "estado": "existe",
+      "artefacto": "tools/glosario-meta/fuentes/indice.json + fuentes/mapa.json"
+    },
+    {
+      "id": "fichas-anuncios",
+      "label": "Fichas de anuncios (Marketing API Insights): entrega, costo, clics, video, acciones y valores, ROAS, ventanas de atribución, desgloses",
+      "estado": "existe",
+      "artefacto": "tools/glosario-meta/fichas/anuncios.json (113 fichas)"
+    },
+    {
+      "id": "fichas-organico",
+      "label": "Fichas de orgánico (Pages API, Instagram Platform, Threads): alcance, vistas, interacción, seguidores, y lo deprecado con su reemplazo",
+      "estado": "existe",
+      "artefacto": "tools/glosario-meta/fichas/organico.json (146)"
+    },
+    {
+      "id": "fichas-mensajeria",
+      "label": "Fichas de mensajería (WhatsApp Business Platform, Messenger, Instagram Messaging): precio por mensaje, ventanas, analítica de conversaciones y plantillas",
+      "estado": "existe",
+      "artefacto": "tools/glosario-meta/fichas/mensajeria.json (83)"
+    },
+    {
+      "id": "fichas-medicion",
+      "label": "Fichas de medición (Conversions API, Pixel, App Events, tracking specs, Lift y MMM): eventos, deduplicación, calidad de coincidencia, atribución",
+      "estado": "existe",
+      "artefacto": "tools/glosario-meta/fichas/medicion.json (84)"
+    },
+    {
+      "id": "uso-actual",
+      "label": "Uso actual: qué fórmula calcula hoy cada pieza, con archivo:línea, y dónde diverge de Meta",
+      "estado": "existe",
+      "artefacto": "tools/glosario-meta/fuentes/uso-actual.json (24 fórmulas, archivo:línea en 274e8efc)"
+    },
+    {
+      "id": "glosario",
+      "label": "El glosario, fuente única: por entrada, campo de Meta, nombre en español, definición citada, fórmula, unidad, regla de agregación, dependencia de atribución, verificación, fecha y versión",
+      "estado": "existe",
+      "artefacto": "tools/glosario-meta/src (439 entradas + 76 descartes)"
+    },
+    {
+      "id": "revision-ciega",
+      "label": "Revisión ciega: otro contexto y otro modelo rederivan cada fórmula desde su cita sin ver el razonamiento del extractor",
+      "estado": "existe",
+      "artefacto": "tools/glosario-meta/fuentes/revision-ciega.json (claude-sonnet-5-5, 52 discrepancias resueltas)"
+    },
+    {
+      "id": "casos-dorados",
+      "label": "Casos dorados: respuestas sintéticas con la forma documentada de Insights y esperados calculados aparte, con las trampas plantadas",
+      "estado": "existe",
+      "artefacto": "tools/glosario-meta/dorados/*.json (23 casos, 7 trampas)"
+    },
+    {
+      "id": "capa-meta",
+      "label": "Capa semántica de anuncios de Meta (datos sintéticos) cuyas métricas salen del glosario; el Estudio la consulta sin tocar su núcleo ni golfo_norte",
+      "estado": "existe",
+      "artefacto": "tools/glosario-meta/capa (dbt + MetricFlow, 22 métricas, datos sintéticos)"
+    },
+    {
+      "id": "consumidores",
+      "label": "pymes-marketing y ventas-whatsapp importan sus fórmulas del glosario en vez de calcularlas en línea",
+      "estado": "existe",
+      "artefacto": "pymes-marketing y ventas-whatsapp importan tools/glosario-meta/dist"
+    },
+    {
+      "id": "glosario-legible",
+      "label": "El glosario en español para personas, generado de los datos, y el Estudio contestando «¿qué es el CPM?» con fórmula y fuente",
+      "estado": "existe",
+      "artefacto": "tools/glosario-meta/GLOSARIO.md + el Estudio (describir_metrica, lienzo con ESTUDIO_CAPA=meta)"
+    },
+    {
+      "id": "reporte",
+      "label": "Reporte: decisiones, lo que podría estar mal, propuestas sin firmar y el grafo actualizado",
+      "estado": "existe",
+      "artefacto": "docs/goals/glosario-meta-reporte.md"
+    }
+  ],
+  "aristas": [
+    {
+      "id": "a-mapa",
+      "from": "enlace",
+      "to": "mapa-fuentes",
+      "tipo": "agente",
+      "label": "recorrer el índice, llms.txt y las variantes .md; anotar por área qué páginas definen métricas y cómo se leen"
+    },
+    {
+      "id": "a-anuncios",
+      "from": "mapa-fuentes",
+      "to": "fichas-anuncios",
+      "tipo": "agente",
+      "label": "leer y citar textual; Playwright donde la página es un cascarón JS"
+    },
+    {
+      "id": "a-organico",
+      "from": "mapa-fuentes",
+      "to": "fichas-organico",
+      "tipo": "agente",
+      "label": "leer y citar textual; marcar lo deprecado con fecha y reemplazo"
+    },
+    {
+      "id": "a-mensajeria",
+      "from": "mapa-fuentes",
+      "to": "fichas-mensajeria",
+      "tipo": "agente",
+      "label": "leer y citar textual; partir de la tarjeta verificada de meta/tarifas.ts"
+    },
+    {
+      "id": "a-medicion",
+      "from": "mapa-fuentes",
+      "to": "fichas-medicion",
+      "tipo": "agente",
+      "label": "leer y citar textual; ventanas y deduplicación con su página"
+    },
+    {
+      "id": "a-ayuda-anuncios",
+      "from": "ayuda-meta",
+      "to": "fichas-anuncios",
+      "tipo": "agente",
+      "label": "completar solo donde la referencia de campos no define; marcado como del Centro de ayuda"
+    },
+    {
+      "id": "a-ayuda-organico",
+      "from": "ayuda-meta",
+      "to": "fichas-organico",
+      "tipo": "agente",
+      "label": "completar solo donde la referencia no define; marcado como del Centro de ayuda"
+    },
+    {
+      "id": "a-uso",
+      "from": "piezas",
+      "to": "uso-actual",
+      "tipo": "script",
+      "label": "rastrear en el código cada fórmula de anuncios, orgánico y mensajería, con archivo:línea"
+    },
+    {
+      "id": "a-fusion-anuncios",
+      "from": "fichas-anuncios",
+      "to": "glosario",
+      "tipo": "agente",
+      "label": "fusionar y normalizar; descartar solo con motivo"
+    },
+    {
+      "id": "a-fusion-organico",
+      "from": "fichas-organico",
+      "to": "glosario",
+      "tipo": "agente",
+      "label": "fusionar y normalizar; descartar solo con motivo"
+    },
+    {
+      "id": "a-fusion-mensajeria",
+      "from": "fichas-mensajeria",
+      "to": "glosario",
+      "tipo": "agente",
+      "label": "fusionar y normalizar; descartar solo con motivo"
+    },
+    {
+      "id": "a-fusion-medicion",
+      "from": "fichas-medicion",
+      "to": "glosario",
+      "tipo": "agente",
+      "label": "fusionar y normalizar; descartar solo con motivo"
+    },
+    {
+      "id": "a-fusion-uso",
+      "from": "uso-actual",
+      "to": "glosario",
+      "tipo": "agente",
+      "label": "toda fórmula que hoy se calcula en el repo tiene entrada o un motivo para no tenerla"
+    },
+    {
+      "id": "a-revision",
+      "from": "glosario",
+      "to": "revision-ciega",
+      "tipo": "agente",
+      "label": "rederivar cada fórmula desde la cita, en otro contexto y con otro modelo, sin ver las notas del extractor"
+    },
+    {
+      "id": "a-dorados",
+      "from": "glosario",
+      "to": "casos-dorados",
+      "tipo": "agente",
+      "label": "plantar las trampas y calcular los esperados sin usar el código del glosario"
+    },
+    {
+      "id": "a-capa",
+      "from": "glosario",
+      "to": "capa-meta",
+      "tipo": "script",
+      "label": "generar las métricas MetricFlow desde los datos del glosario"
+    },
+    {
+      "id": "a-consumidores",
+      "from": "glosario",
+      "to": "consumidores",
+      "tipo": "agente",
+      "label": "reemplazar los cálculos en línea por imports del glosario"
+    },
+    {
+      "id": "a-legible",
+      "from": "glosario",
+      "to": "glosario-legible",
+      "tipo": "script",
+      "label": "generar el glosario legible y conectarlo a la explicación del Estudio"
+    },
+    {
+      "id": "a-rep-revision",
+      "from": "revision-ciega",
+      "to": "reporte",
+      "tipo": "agente",
+      "label": "discrepancias encontradas y cómo se resolvió cada una"
+    },
+    {
+      "id": "a-rep-dorados",
+      "from": "casos-dorados",
+      "to": "reporte",
+      "tipo": "agente",
+      "label": "trampas plantadas y resultado"
+    },
+    {
+      "id": "a-rep-capa",
+      "from": "capa-meta",
+      "to": "reporte",
+      "tipo": "agente",
+      "label": "cifras MetricFlow contra conteo directo"
+    },
+    {
+      "id": "a-rep-consumidores",
+      "from": "consumidores",
+      "to": "reporte",
+      "tipo": "agente",
+      "label": "cambios de veredicto o de cifra, cada uno con su porqué"
+    },
+    {
+      "id": "a-rep-legible",
+      "from": "glosario-legible",
+      "to": "reporte",
+      "tipo": "agente",
+      "label": "capturas del Estudio explicando y consultando"
+    }
+  ],
+  "lazos": [
+    {
+      "id": "L1",
+      "sobre": "nodo:mapa-fuentes",
+      "label": "el enlace entero, no una muestra",
+      "referencia": "cada sección del índice de /docs que publica métricas tiene fila: cubierta, o descartada con su motivo",
+      "estado": "verde",
+      "prueba": "pruebas/l1-enlace.ts",
+      "contraprueba": "siembra: una sección sin fila y una cubierta sin citas caen"
+    },
+    {
+      "id": "L2",
+      "sobre": "nodo:glosario",
+      "label": "cita o no entra",
+      "referencia": "toda entrada lleva URL de Meta, fecha de consulta y cita textual; si Meta no da la fórmula, la entrada es 'derivada' (con la derivación desde campos citados) o 'no verificada'; nunca se atribuye a Meta lo que Meta no dice",
+      "estado": "verde",
+      "prueba": "pruebas/l2-cita.ts + scripts/verifica-citas.mjs",
+      "contraprueba": "siembra: cita retocada, blog atribuido a Meta y derivada sin derivación caen"
+    },
+    {
+      "id": "L3",
+      "sobre": "nodo:glosario",
+      "label": "fusión sin pérdidas",
+      "referencia": "entradas + descartes con motivo = fichas + fórmulas del uso actual; quitar una ficha pone el conteo en rojo",
+      "estado": "verde",
+      "prueba": "pruebas/l3-fusion.ts",
+      "contraprueba": "siembra: quitar una entrada y un descarte sin motivo caen"
+    },
+    {
+      "id": "L4",
+      "sobre": "nodo:glosario",
+      "label": "vigencia",
+      "referencia": "cada entrada con versión de la Graph API y fecha; lo deprecado o en retiro, marcado con su reemplazo y su fecha",
+      "estado": "verde",
+      "prueba": "pruebas/l4-vigencia.ts",
+      "contraprueba": "siembra: deprecada sin reemplazo ni cita, y entrada sin versión, caen"
+    },
+    {
+      "id": "L5",
+      "sobre": "nodo:glosario",
+      "label": "sin red real",
+      "referencia": "las pruebas corren sin red; nada llama a graph.facebook.com ni usa un token",
+      "estado": "verde",
+      "prueba": "pruebas/l5-sin-red.ts",
+      "contraprueba": "siembra: un módulo con fetch a graph.facebook.com y access_token se detecta"
+    },
+    {
+      "id": "L6",
+      "sobre": "nodo:revision-ciega",
+      "label": "anti auto-sello",
+      "referencia": "cada discrepancia del revisor se resuelve con cita o la entrada baja a 'no verificada'; cero abiertas",
+      "estado": "verde",
+      "prueba": "pruebas/l6-revision.ts",
+      "contraprueba": "siembra: una discrepancia abierta, una corrección deshecha y un revisor del mismo modelo caen"
+    },
+    {
+      "id": "L7",
+      "sobre": "nodo:casos-dorados",
+      "label": "agregar bien",
+      "referencia": "el alcance no se suma entre días ni campañas; una razón es razón de sumas, nunca promedio de razones; null no es cero; tipos de resultado y ventanas de atribución no se mezclan; dividir entre cero da null",
+      "estado": "verde",
+      "prueba": "pruebas/l7-dorados.ts",
+      "contraprueba": "contraprueba: la cuenta de cada trampa, corrida sobre los mismos casos, no da el esperado"
+    },
+    {
+      "id": "L8",
+      "sobre": "nodo:capa-meta",
+      "label": "la capa cuadra",
+      "referencia": "mf validate-configs en verde; cada cifra de MetricFlow igual al conteo directo sobre los datos sintéticos; golfo_norte y el set congelado (set-referencia.sha256) intactos",
+      "estado": "verde",
+      "prueba": "pruebas/l8-capa.ts + scripts/capa.mjs",
+      "contraprueba": "contraprueba: scripts/contraprueba-capa.mjs (CTR sin ×100 y ROAS promediado) cae con 7 discrepancias"
+    },
+    {
+      "id": "L9",
+      "sobre": "nodo:consumidores",
+      "label": "una sola fuente",
+      "referencia": "ninguna pieza calcula en línea ROAS, CTR, CPC, CPM, costo por resultado ni frecuencia; la prueba lo vigila por el camino de los consumidores; un ROAS en línea sembrado la pone en rojo",
+      "estado": "verde",
+      "prueba": "pruebas/l9-una-fuente.ts + scripts/detector.mjs",
+      "contraprueba": "siembra: un ROAS en línea en una copia del tablero se detecta"
+    },
+    {
+      "id": "L10",
+      "sobre": "nodo:consumidores",
+      "label": "sin cambio silencioso",
+      "referencia": "las suites de pymes-marketing y ventas-whatsapp en verde; todo veredicto o cifra que cambie está listado con su porqué",
+      "estado": "verde",
+      "prueba": "tools/pymes-marketing/pruebas/glosario.ts + tools/ventas-whatsapp/pruebas/glosario.ts + fuentes/cambios.json",
+      "contraprueba": "contraprueba: un cambio sin listar y uno listado que no ocurrió caen"
+    },
+    {
+      "id": "L11",
+      "sobre": "nodo:glosario-legible",
+      "label": "generado = fuente",
+      "referencia": "regenerar no cambia nada; nada se edita a mano; la definición que da el Estudio es la del glosario",
+      "estado": "verde",
+      "prueba": "pruebas/l11-generado.ts + scripts/genera.mjs --comprueba",
+      "contraprueba": "siembra: una copia editada a mano no es lo que genera el glosario"
+    }
+  ]
+}

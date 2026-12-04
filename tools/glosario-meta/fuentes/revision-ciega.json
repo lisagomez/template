@@ -1,0 +1,1113 @@
+{
+ "_que_es": "L6 · revisión ciega: cada discrepancia del revisor (otro modelo, sin ver las notas del extractor) con su resolución: corregida (la entrada cambió, comprobado en `verifica`), bajada a no-verificada, o rechazada con su cita. La lee pruebas/l6-revision.ts.",
+ "modelo": "claude-sonnet-5-5",
+ "revisadas": {
+  "compuestas": 85,
+  "derivadas_negocio_noverificadas": 38,
+  "no_vigentes": 66,
+  "primitivas_muestra": 286
+ },
+ "consultado": "2026-12-04",
+ "discrepancias": [
+  {
+   "n": 1,
+   "id": "conversions_baseline",
+   "tipo": "formula",
+   "gravedad": "alta",
+   "detalle": "campoMeta 'conversions_notExposed' no existe en la pagina citada: el campo se llama conversions_baseline. Ademas la formula 'conversions_exposed - conversions_incremental' no la escribe la pagina (clase centro-de-ayuda no es honesta).",
+   "evidenciaRevisor": {
+    "url": "https://www.facebook.com/business/help/1092662031214127",
+    "cita": null
+   },
+   "resolucion": "corregida",
+   "como": "El campo de Meta es conversions_baseline; la resta no la escribe Meta: la fórmula pasa a ser el campo que Meta devuelve.",
+   "verifica": [
+    {
+     "campo": "campoMeta",
+     "valor": "conversions_baseline"
+    },
+    {
+     "campo": "formula",
+     "valor": "conversions_baseline"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "id": "conversions_incremental",
+   "tipo": "clase",
+   "gravedad": "media",
+   "detalle": "La formula 'conversions_test - conversions_control_scaled' no esta en la pagina. Ademas la definicion exige que los incrementales provengan solo de cuentas alcanzadas, lo que contradice restar el control escalado a todo el grupo de prueba.",
+   "evidenciaRevisor": {
+    "url": "https://www.facebook.com/business/help/1092662031214127",
+    "cita": "Incremental conversions are defined as additional conversions that would not have occurred without the ads being tested, and must come from Meta accounts reached by those ads."
+   },
+   "resolucion": "corregida",
+   "como": "Se quita la resta: la fórmula es el campo conversions_incremental que Meta devuelve.",
+   "verifica": [
+    {
+     "campo": "formula",
+     "valor": "conversions_incremental"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "id": "sales_incremental",
+   "tipo": "clase",
+   "gravedad": "media",
+   "detalle": "Misma situacion que conversions_incremental: la pagina no escribe 'sales_test - sales_control_scaled'; solo define el campo.",
+   "evidenciaRevisor": {
+    "url": "https://www.facebook.com/business/help/1092662031214127",
+    "cita": "The estimated amount of incremental sales, or the conversion value associated with conversion events that occurred as a result of your ads in this test."
+   },
+   "resolucion": "corregida",
+   "como": "Igual: la fórmula es el campo sales_incremental.",
+   "verifica": [
+    {
+     "campo": "formula",
+     "valor": "sales_incremental"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "id": "conversions_control_raw_scaled",
+   "tipo": "formula",
+   "gravedad": "media",
+   "detalle": "La formula usa 'conversions_control' y 'population_control', y 'conversions_control' no es un campo de la pagina (solo conversions_test, conversions_control_scaled y conversions_control_raw_scaled). La pagina describe el ajuste por razon de poblaciones pero no escribe la formula.",
+   "evidenciaRevisor": {
+    "url": "https://www.facebook.com/business/help/1092662031214127",
+    "cita": "The number of conversion events from the control group adjusted by the ratio of the test population size to the control population size."
+   },
+   "resolucion": "corregida",
+   "como": "La fórmula es el campo conversions_control_raw_scaled que Meta devuelve; el escalado no se reconstruye.",
+   "verifica": [
+    {
+     "campo": "formula",
+     "valor": "conversions_control_raw_scaled"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "id": "seguidores_netos_pagina_fb",
+   "tipo": "formula",
+   "gravedad": "media",
+   "detalle": "La pagina define 'nuevos seguidores menos dejaron de seguir'; la formula page_follows_fin - page_follows_inicio (diferencia de dos lecturas del acumulado) no esta escrita en la pagina y es otra operacion; la clase centro-de-ayuda la presenta como respaldada.",
+   "evidenciaRevisor": {
+    "url": "https://www.facebook.com/business/help/144825579583746",
+    "cita": "Net followers: The number of new followers minus the number of unfollows during this period."
+   },
+   "resolucion": "corregida",
+   "como": "Clase derivada, con la derivación y la condición (page_follows acumulado de por vida).",
+   "verifica": [
+    {
+     "campo": "clase",
+     "valor": "derivada"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "id": "call_analytics_average_duration",
+   "tipo": "clase",
+   "gravedad": "alta",
+   "detalle": "La pagina nunca define average_duration: solo aparece en un JSON de ejemplo. La formula 'segundos_totales ÷ count', la unidad segundos y la agregacion razon-de-sumas son inferencias; la definicion citada es la generica de call_analytics. No puede ser clase meta con formula.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics",
+    "cita": "\"average_duration\": 106"
+   },
+   "resolucion": "bajada",
+   "como": "No verificada: la página no define average_duration. Fórmula = el campo; razón sin componentes (no se suma).",
+   "verifica": [
+    {
+     "campo": "clase",
+     "valor": "no-verificada"
+    },
+    {
+     "campo": "agregacion",
+     "valor": "razon-sin-componentes"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "id": "break_even_roas",
+   "tipo": "cita",
+   "gravedad": "alta",
+   "detalle": "La cita (definicion de MROI) no contiene la formula ingresos ÷ (ingresos - costos_variables) ni el concepto de punto de equilibrio (0 apariciones de 'break-even' en la pagina). Clase negocio exige que la formula salga de la pagina.",
+   "evidenciaRevisor": {
+    "url": "https://marketing-dictionary.org/m/marketing-return-on-investment/",
+    "cita": null
+   },
+   "resolucion": "corregida",
+   "como": "Clase derivada (1 ÷ margen de contribución), con la derivación desde el MROI de MASB.",
+   "verifica": [
+    {
+     "campo": "clase",
+     "valor": "derivada"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "id": "conversation_to_sale_rate",
+   "tipo": "cita",
+   "gravedad": "media",
+   "detalle": "La pagina solo dice que una conversion es una accion deseada, a menudo una venta; no escribe ventas ÷ conversaciones ni habla de conversaciones de mensajeria.",
+   "evidenciaRevisor": {
+    "url": "https://marketing-dictionary.org/c/conversion/",
+    "cita": "A conversion is a desired action taken after exposure. Often, perhaps ideally, a conversion is a sale."
+   },
+   "resolucion": "corregida",
+   "como": "Clase derivada.",
+   "verifica": [
+    {
+     "campo": "clase",
+     "valor": "derivada"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "id": "cac_payback_period",
+   "tipo": "formula",
+   "gravedad": "baja",
+   "detalle": "La pagina define payback como tiempo (normalmente en años) para recuperar la inversion; la formula cac ÷ margen_mensual_por_cliente y la unidad meses son adaptacion propia, no estan en la pagina.",
+   "evidenciaRevisor": {
+    "url": "https://marketing-dictionary.org/p/payback/",
+    "cita": "Payback (#) = Time (usually in years) required to generate the undiscounted cash flow to recover the initial investment"
+   },
+   "resolucion": "corregida",
+   "como": "Clase derivada.",
+   "verifica": [
+    {
+     "campo": "clase",
+     "valor": "derivada"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "id": "paid_cac",
+   "tipo": "cita",
+   "gravedad": "baja",
+   "detalle": "La cita define CPA en general ('aggregate cost of acquiring a customer'); no escribe spend ÷ clientes_nuevos ni restringe a gasto en anuncios.",
+   "evidenciaRevisor": {
+    "url": "https://openstax.org/books/principles-marketing/pages/16-3-metrics-used-to-evaluate-the-success-of-online-marketing",
+    "cita": "It relates to the aggregate or cumulative cost of acquiring a customer."
+   },
+   "resolucion": "corregida",
+   "como": "Clase derivada.",
+   "verifica": [
+    {
+     "campo": "clase",
+     "valor": "derivada"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "id": "percentage_margin",
+   "tipo": "unidad",
+   "gravedad": "baja",
+   "detalle": "La formula citada lleva 100 x; la formula del glosario no multiplica por 100 aunque la unidad dice '%'.",
+   "evidenciaRevisor": {
+    "url": "https://marketing-dictionary.org/m/margin/",
+    "cita": "Percentage margin (%) = 100 x Unit margin ($) ÷ Selling price per unit ($)"
+   },
+   "resolucion": "corregida",
+   "como": "Unidad: proporción (0–1), ×100 para porcentaje.",
+   "verifica": [
+    {
+     "campo": "unidad",
+     "valor": "proporción (0–1); ×100 para porcentaje"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "id": "marketing_roi",
+   "tipo": "unidad",
+   "gravedad": "baja",
+   "detalle": "La fuente escribe MROI (%) = 100 x [...]; la formula del glosario omite el ×100 y la unidad dice '% (o proporcion)': ambigua.",
+   "evidenciaRevisor": {
+    "url": "https://marketing-dictionary.org/m/marketing-return-on-investment/",
+    "cita": "MROI (%) = 100 x [{Incremental revenue attributable to marketing ($) x Contribution margin (%) – Marketing spending ($)} ÷ Marketing spending ($)]"
+   },
+   "resolucion": "corregida",
+   "como": "Unidad: proporción; ×100 para porcentaje como MASB.",
+   "verifica": [
+    {
+     "campo": "unidad",
+     "valor": "proporción (0–1); ×100 para porcentaje, como lo escribe MASB"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "id": "customer_lifetime_value",
+   "tipo": "agregacion",
+   "gravedad": "baja",
+   "detalle": "La cita de agregacion dice que el valor de cartera es la suma de los CLV; la entrada marca razon-de-sumas. El total es aditivo; el promedio por cliente es un cociente de sumas solo si se pondera por clientes.",
+   "evidenciaRevisor": {
+    "url": "https://marketing-dictionary.org/c/customer-lifetime-value/",
+    "cita": "Customer equity is simply the total combined CLVs for all of a company’s customers."
+   },
+   "resolucion": "corregida",
+   "como": "Es un modelo por cliente con supuestos: estimada-modelada; la cartera es la suma de los CLV uno por uno.",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "estimada-modelada"
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "id": "tasa_interaccion_ig_media_por_alcance_derivada",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "El denominador reach de medios es de personas unicas: sumar reach entre medios duplica personas. razon-de-sumas es incorrecta al agregar varios medios (la propia cuenta usa no-aditiva-deduplicada).",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md",
+    "cita": "Number of unique Instagram users that have seen the reel at least once."
+   },
+   "resolucion": "corregida",
+   "como": "No aditiva: el alcance de cada media cuenta personas únicas.",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "no-aditiva-deduplicada"
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "id": "tasa_lectura_plantilla",
+   "tipo": "cita",
+   "gravedad": "media",
+   "detalle": "La definicion citada es la del 'Read Rate Benchmark' (percentil 75 entre negocios similares), no la tasa de lectura de una plantilla; la formula read ÷ delivered × 100 no esta escrita en la pagina.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/view-metrics",
+    "cita": "Read Rate Benchmark: WhatsApp calculates this metric as the 75th percentile of read rates across similar businesses, representing the percentage of messages read out of total messages delivered."
+   },
+   "resolucion": "corregida",
+   "como": "La definición pasa a ser la de template_analytics (read), no el benchmark.",
+   "verifica": [
+    {
+     "campo": "definicion.url",
+     "valor": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "id": "ctr_boton_url_plantilla",
+   "tipo": "cita",
+   "gravedad": "media",
+   "detalle": "Igual: la cita es el 'Click Rate Benchmark' (percentil 75), no la tasa de clic de la plantilla; clicked_url_button ÷ delivered × 100 no esta escrita.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/view-metrics",
+    "cita": "Click Rate Benchmark: WhatsApp calculates this metric as the 75th percentile of click rates across similar businesses, representing the percentage of link clicks out of total messages delivered."
+   },
+   "resolucion": "corregida",
+   "como": "La definición pasa a ser la de template_analytics (url_button), no el benchmark.",
+   "verifica": [
+    {
+     "campo": "definicion.url",
+     "valor": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "id": "costo_meta_por_conversacion",
+   "tipo": "vigencia",
+   "gravedad": "media",
+   "detalle": "Estado 'vigente' pero el denominador 'conversaciones' viene de conversation_analytics, que la pagina da por retirado el 2026-11-01 (hoy 2026-12-04); la entrada no tiene fuente vigente para conversaciones.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics",
+    "cita": "Deprecated — The conversation_analytics field will no longer be available beginning November 1, 2026. Conversation-based pricing was deprecated on June 30, 2025."
+   },
+   "resolucion": "rechazada",
+   "como": "El denominador NO viene de conversation_analytics: son las conversaciones propias del negocio (negocio:conversaciones) y el costo es el `pricing.cost` de cada mensaje entregado, vigente. Se cita la definición vigente del costo por mensaje.",
+   "verifica": [
+    {
+     "campo": "vigencia.estado",
+     "valor": "vigente"
+    }
+   ],
+   "citaRechazo": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing",
+    "cita": "Cost of the delivered or read message. Appears on delivered and read events."
+   }
+  },
+  {
+   "n": 18,
+   "id": "mensajes_por_conversacion",
+   "tipo": "vigencia",
+   "gravedad": "media",
+   "detalle": "Estado 'vigente' pero el denominador 'conversaciones' viene de conversation_analytics, que la pagina da por retirado el 2026-11-01 (hoy 2026-12-04); la entrada no tiene fuente vigente para conversaciones.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics",
+    "cita": "Deprecated — The conversation_analytics field will no longer be available beginning November 1, 2026. Conversation-based pricing was deprecated on June 30, 2025."
+   },
+   "resolucion": "rechazada",
+   "como": "Igual: los mensajes salientes y las conversaciones son datos propios del negocio, no de conversation_analytics.",
+   "verifica": [
+    {
+     "campo": "vigencia.estado",
+     "valor": "vigente"
+    }
+   ],
+   "citaRechazo": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing",
+    "cita": "Cost of the delivered or read message. Appears on delivered and read events."
+   }
+  },
+  {
+   "n": 19,
+   "id": "conversation_analytics_conversation",
+   "tipo": "vigencia",
+   "gravedad": "baja",
+   "detalle": "El reemplazo pricing_analytics_volume cuenta mensajes entregados, no conversaciones; la pagina no nombra reemplazo alguno para el conteo de conversaciones.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics",
+    "cita": "VOLUME: Includes the number of messages delivered for that time range."
+   },
+   "resolucion": "corregida",
+   "como": "Sin reemplazo para el conteo de conversaciones (pricing_analytics cuenta mensajes).",
+   "verifica": [
+    {
+     "campo": "vigencia.reemplazo",
+     "valor": null
+    }
+   ]
+  },
+  {
+   "n": 20,
+   "id": "quality_ranking",
+   "tipo": "agregacion",
+   "gravedad": "baja",
+   "detalle": "estimada=True pero la pagina citada no contiene 'estimated' ni 'approximate'; la cita de agregacion trata de otra cosa.",
+   "evidenciaRevisor": {
+    "url": "https://www.facebook.com/business/help/303639570334185",
+    "cita": null
+   },
+   "resolucion": "corregida",
+   "como": "estimada = false: la lista de métricas estimadas del Centro de ayuda (181058782494426, con acordeones abiertos) no la incluye.",
+   "verifica": [
+    {
+     "campo": "estimada",
+     "valor": false
+    }
+   ]
+  },
+  {
+   "n": 21,
+   "id": "engagement_rate_ranking",
+   "tipo": "agregacion",
+   "gravedad": "baja",
+   "detalle": "estimada=True pero la pagina citada no contiene 'estimated' ni 'approximate'; la cita de agregacion trata de otra cosa.",
+   "evidenciaRevisor": {
+    "url": "https://www.facebook.com/business/help/2351270371824148",
+    "cita": null
+   },
+   "resolucion": "corregida",
+   "como": "estimada = false (misma comprobación).",
+   "verifica": [
+    {
+     "campo": "estimada",
+     "valor": false
+    }
+   ]
+  },
+  {
+   "n": 22,
+   "id": "conversion_rate_ranking",
+   "tipo": "agregacion",
+   "gravedad": "baja",
+   "detalle": "estimada=True pero la pagina citada no contiene 'estimated' ni 'approximate'; la cita de agregacion trata de otra cosa.",
+   "evidenciaRevisor": {
+    "url": "https://www.facebook.com/business/help/617529305373441",
+    "cita": null
+   },
+   "resolucion": "corregida",
+   "como": "estimada = false (misma comprobación).",
+   "verifica": [
+    {
+     "campo": "estimada",
+     "valor": false
+    }
+   ]
+  },
+  {
+   "n": 23,
+   "id": "messaging_first_reply",
+   "tipo": "agregacion",
+   "gravedad": "baja",
+   "detalle": "estimada=True pero la pagina citada no contiene 'estimated' ni 'approximate'; la cita de agregacion trata de otra cosa.",
+   "evidenciaRevisor": {
+    "url": "https://www.facebook.com/business/help/200955703676800",
+    "cita": null
+   },
+   "resolucion": "corregida",
+   "como": "estimada = false; cuenta cuentas: no aditiva.",
+   "verifica": [
+    {
+     "campo": "estimada",
+     "valor": false
+    }
+   ]
+  },
+  {
+   "n": 24,
+   "id": "page_messages_sent",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "estimada=True y agregacion estimada-modelada, pero la pagina solo dice 'This metric is in development.' ('en desarrollo' no es 'estimada'; no aparece 'estimated' en la definicion).",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights",
+    "cita": "This metric is in development."
+   },
+   "resolucion": "corregida",
+   "como": "«En desarrollo» se registra aparte (enDesarrollo); conteo aditivo; no estimada.",
+   "verifica": [
+    {
+     "campo": "estimada",
+     "valor": false
+    },
+    {
+     "campo": "agregacion",
+     "valor": "aditiva"
+    },
+    {
+     "campo": "enDesarrollo",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "n": 25,
+   "id": "page_messages_read_ratio",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "estimada=True y agregacion estimada-modelada, pero la pagina solo dice 'This metric is in development.' ('en desarrollo' no es 'estimada'; no aparece 'estimated' en la definicion).",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights",
+    "cita": "This metric is in development."
+   },
+   "resolucion": "corregida",
+   "como": "No estimada; razón que Meta da sin componentes.",
+   "verifica": [
+    {
+     "campo": "estimada",
+     "valor": false
+    },
+    {
+     "campo": "agregacion",
+     "valor": "razon-sin-componentes"
+    },
+    {
+     "campo": "enDesarrollo",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "n": 26,
+   "id": "page_messages_engagement",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "estimada=True y agregacion estimada-modelada, pero la pagina solo dice 'This metric is in development.' ('en desarrollo' no es 'estimada'; no aparece 'estimated' en la definicion).",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights",
+    "cita": "This metric is in development."
+   },
+   "resolucion": "corregida",
+   "como": "En desarrollo, conteo aditivo, no estimada.",
+   "verifica": [
+    {
+     "campo": "estimada",
+     "valor": false
+    },
+    {
+     "campo": "agregacion",
+     "valor": "aditiva"
+    },
+    {
+     "campo": "enDesarrollo",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "n": 27,
+   "id": "page_messages_order_count",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "estimada=True y agregacion estimada-modelada, pero la pagina solo dice 'This metric is in development.' ('en desarrollo' no es 'estimada'; no aparece 'estimated' en la definicion).",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights",
+    "cita": "This metric is in development."
+   },
+   "resolucion": "corregida",
+   "como": "En desarrollo, conteo aditivo, no estimada.",
+   "verifica": [
+    {
+     "campo": "estimada",
+     "valor": false
+    },
+    {
+     "campo": "agregacion",
+     "valor": "aditiva"
+    },
+    {
+     "campo": "enDesarrollo",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "n": 28,
+   "id": "page_messages_with_business_outcomes",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "estimada=True y agregacion estimada-modelada, pero la pagina solo dice 'This metric is in development.' ('en desarrollo' no es 'estimada'; no aparece 'estimated' en la definicion).",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights",
+    "cita": "This metric is in development."
+   },
+   "resolucion": "corregida",
+   "como": "No estimada; conexiones (personas): no aditiva.",
+   "verifica": [
+    {
+     "campo": "estimada",
+     "valor": false
+    },
+    {
+     "campo": "agregacion",
+     "valor": "no-aditiva-deduplicada"
+    },
+    {
+     "campo": "enDesarrollo",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "n": 29,
+   "id": "recurring_notifications_tokens",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "estimada=True y agregacion estimada-modelada, pero la pagina solo dice 'This metric is in development.' ('en desarrollo' no es 'estimada'; no aparece 'estimated' en la definicion).",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights",
+    "cita": "This metric is in development."
+   },
+   "resolucion": "corregida",
+   "como": "En desarrollo, neto aditivo, no estimada.",
+   "verifica": [
+    {
+     "campo": "estimada",
+     "valor": false
+    },
+    {
+     "campo": "agregacion",
+     "valor": "aditiva"
+    },
+    {
+     "campo": "enDesarrollo",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "n": 30,
+   "id": "ig_user_comments",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "agregacion estimada-modelada con estimada=False: la unica base es 'in development', que no significa estimada ni modelada. Es un conteo/tiempo que Meta no declara modelado.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md",
+    "cita": "This metric is in development."
+   },
+   "resolucion": "corregida",
+   "como": "En desarrollo; conteo aditivo.",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "aditiva"
+    },
+    {
+     "campo": "enDesarrollo",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "n": 31,
+   "id": "ig_user_views",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "agregacion estimada-modelada con estimada=False: la unica base es 'in development', que no significa estimada ni modelada. Es un conteo/tiempo que Meta no declara modelado.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md",
+    "cita": "This metric is in development."
+   },
+   "resolucion": "corregida",
+   "como": "En desarrollo; conteo aditivo.",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "aditiva"
+    },
+    {
+     "campo": "enDesarrollo",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "n": 32,
+   "id": "ig_media_ig_reels_video_view_total_time",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "agregacion estimada-modelada con estimada=False: la unica base es 'Metric in development.', que no significa estimada ni modelada. Es un conteo/tiempo que Meta no declara modelado.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md",
+    "cita": "Metric in development."
+   },
+   "resolucion": "corregida",
+   "como": "En desarrollo; tiempo acumulado aditivo.",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "aditiva"
+    },
+    {
+     "campo": "enDesarrollo",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "n": 33,
+   "id": "ig_media_total_interactions",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "agregacion estimada-modelada con estimada=False: la unica base es 'Metric in development.', que no significa estimada ni modelada. Es un conteo/tiempo que Meta no declara modelado.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md",
+    "cita": "Metric in development."
+   },
+   "resolucion": "corregida",
+   "como": "En desarrollo; conteo aditivo.",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "aditiva"
+    },
+    {
+     "campo": "enDesarrollo",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "n": 34,
+   "id": "ig_media_views",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "agregacion estimada-modelada con estimada=False: la unica base es 'Metric in development.', que no significa estimada ni modelada. Es un conteo/tiempo que Meta no declara modelado.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md",
+    "cita": "Metric in development."
+   },
+   "resolucion": "corregida",
+   "como": "En desarrollo; conteo aditivo.",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "aditiva"
+    },
+    {
+     "campo": "enDesarrollo",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "n": 35,
+   "id": "threads_media_views",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "agregacion estimada-modelada con estimada=False: la unica base es 'in development', que no significa estimada ni modelada. Es un conteo/tiempo que Meta no declara modelado.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md",
+    "cita": "This metric is in development."
+   },
+   "resolucion": "corregida",
+   "como": "En desarrollo; conteo aditivo.",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "aditiva"
+    },
+    {
+     "campo": "enDesarrollo",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "n": 36,
+   "id": "threads_media_shares",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "agregacion estimada-modelada con estimada=False: la unica base es 'in development', que no significa estimada ni modelada. Es un conteo/tiempo que Meta no declara modelado.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/threads/insights.md",
+    "cita": "This metric is in development."
+   },
+   "resolucion": "corregida",
+   "como": "En desarrollo; conteo aditivo.",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "aditiva"
+    },
+    {
+     "campo": "enDesarrollo",
+     "valor": true
+    }
+   ]
+  },
+  {
+   "n": 37,
+   "id": "confidence_by_ad_object_id",
+   "tipo": "agregacion",
+   "gravedad": "baja",
+   "detalle": "agregacion estimada-modelada sin ninguna cita de agregacion.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/lift-studies.md",
+    "cita": null
+   },
+   "resolucion": "corregida",
+   "como": "Se declara como inferencia en agregacionPorque, citando la definición («Confidence values keyed by ad ID.»): una confianza de una prueba es salida de su modelo.",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "estimada-modelada"
+    }
+   ]
+  },
+  {
+   "n": 38,
+   "id": "website_ctr",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "Una tasa clic/impresion marcada no-aditiva-deduplicada sin cita; sus hermanas ctr e inline_link_click_ctr son razon-de-sumas. La definicion no menciona cuentas unicas.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md",
+    "cita": "The percentage of times Accounts Center accounts saw your ad and performed a link click."
+   },
+   "resolucion": "corregida",
+   "como": "No es deduplicación: es una razón que Meta da sin componentes (clase nueva razon-sin-componentes). Sin componentes no se puede hacer razón de sumas: no se suma ni se promedia.",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "razon-sin-componentes"
+    }
+   ]
+  },
+  {
+   "n": 39,
+   "id": "catalog_segment_value_mobile_purchase_roas",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "ROAS marcado no-aditiva-deduplicada sin cita; purchase_roas y website_purchase_roas, de la misma familia, son razon-de-sumas. Un ROAS es razon de dos sumas, no una deduplicacion.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md",
+    "cita": "The total return on ad spend (ROAS) from website purchases for your catalog segment."
+   },
+   "resolucion": "corregida",
+   "como": "razon-sin-componentes (el ROAS de segmento no publica su numerador ni su denominador).",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "razon-sin-componentes"
+    }
+   ]
+  },
+  {
+   "n": 40,
+   "id": "catalog_segment_value_omni_purchase_roas",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "ROAS marcado no-aditiva-deduplicada sin cita; purchase_roas y website_purchase_roas, de la misma familia, son razon-de-sumas. Un ROAS es razon de dos sumas, no una deduplicacion.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md",
+    "cita": "The total return on ad spend (ROAS) from website purchases for your catalog segment."
+   },
+   "resolucion": "corregida",
+   "como": "razon-sin-componentes.",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "razon-sin-componentes"
+    }
+   ]
+  },
+  {
+   "n": 41,
+   "id": "catalog_segment_value_website_purchase_roas",
+   "tipo": "agregacion",
+   "gravedad": "media",
+   "detalle": "ROAS marcado no-aditiva-deduplicada sin cita; purchase_roas y website_purchase_roas, de la misma familia, son razon-de-sumas. Un ROAS es razon de dos sumas, no una deduplicacion.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md",
+    "cita": "The total return on ad spend (ROAS) from website purchases for your catalog segment."
+   },
+   "resolucion": "corregida",
+   "como": "razon-sin-componentes.",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "razon-sin-componentes"
+    }
+   ]
+  },
+  {
+   "n": 42,
+   "id": "video_avg_time_watched_actions",
+   "tipo": "agregacion",
+   "gravedad": "baja",
+   "detalle": "Promedio marcado no-aditiva-deduplicada sin cita; post_video_avg_time_watched e ig_media_ig_reels_avg_watch_time (promedios) son razon-de-sumas. Inconsistencia interna.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md",
+    "cita": "The average time a video was played, including any time spent replaying the video for a single impression."
+   },
+   "resolucion": "corregida",
+   "como": "razon-sin-componentes; y post_video_avg_time_watched e ig_media_ig_reels_avg_watch_time también (eran promedios marcados razón de sumas con un solo campo: el motor los habría sumado).",
+   "verifica": [
+    {
+     "campo": "agregacion",
+     "valor": "razon-sin-componentes"
+    }
+   ]
+  },
+  {
+   "n": 43,
+   "id": "lift_proporcion_control_celda",
+   "tipo": "agregacion",
+   "gravedad": "baja",
+   "detalle": "Es un parametro de diseño del estudio (control_percentage), no una metrica; razon-de-sumas no tiene sentido. La formula sale de un ejemplo numerico, no de una frase de formula, aunque clase=meta.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/lift-studies.md",
+    "cita": "This results in ~28.6%, or 20%/70% of the population in group A, to be control users"
+   },
+   "resolucion": "corregida",
+   "como": "Pasa a regla (parámetro de diseño), clase derivada, inferida del ejemplo.",
+   "verifica": [
+    {
+     "campo": "tipo",
+     "valor": "regla"
+    },
+    {
+     "campo": "agregacion",
+     "valor": "no-aplica"
+    }
+   ]
+  },
+  {
+   "n": 44,
+   "id": "marketing_messages_read_rate",
+   "tipo": "unidad",
+   "gravedad": "baja",
+   "detalle": "Meta define 'number of messages read divided by the number of messages delivered' sin decir porcentaje; el ×100 sale solo del valor de ejemplo (79.419238). marketing_messages_delivery_rate, con la misma redaccion, va sin ×100: criterio inconsistente.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/measure-performance",
+    "cita": "The number of messages read divided by the number of messages delivered."
+   },
+   "resolucion": "corregida",
+   "como": "Se documenta en notas que el ×100 es inferencia del ejemplo de Meta.",
+   "verifica": [
+    {
+     "campo": "notas~",
+     "valor": "inferencia del valor de ejemplo"
+    }
+   ]
+  },
+  {
+   "n": 45,
+   "id": "page_video_views_unique",
+   "tipo": "vigencia",
+   "gravedad": "media",
+   "detalle": "El reemplazo declarado no esta en la cita: el changelog lista la metrica sin alternativa entre parentesis (solo page_impressions_unique y post_impressions_unique llevan 'use ...').",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/development/graph-api/changelog/version25.0.md",
+    "cita": "- `page_video_views_unique`"
+   },
+   "resolucion": "corregida",
+   "como": "Sin reemplazo nombrado.",
+   "verifica": [
+    {
+     "campo": "vigencia.reemplazo",
+     "valor": null
+    }
+   ]
+  },
+  {
+   "n": 46,
+   "id": "post_video_views_unique",
+   "tipo": "vigencia",
+   "gravedad": "media",
+   "detalle": "El reemplazo declarado no esta en la cita: el changelog lista la metrica sin alternativa entre parentesis (solo page_impressions_unique y post_impressions_unique llevan 'use ...').",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/development/graph-api/changelog/version25.0.md",
+    "cita": "- `post_video_views_organic_unique`\n- `post_video_views_paid_unique`\n- `post_video_views_unique`"
+   },
+   "resolucion": "corregida",
+   "como": "Sin reemplazo nombrado.",
+   "verifica": [
+    {
+     "campo": "vigencia.reemplazo",
+     "valor": null
+    }
+   ]
+  },
+  {
+   "n": 47,
+   "id": "post_video_views_organic_unique",
+   "tipo": "vigencia",
+   "gravedad": "media",
+   "detalle": "El reemplazo declarado no esta en la cita: el changelog lista la metrica sin alternativa entre parentesis (solo page_impressions_unique y post_impressions_unique llevan 'use ...').",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/development/graph-api/changelog/version25.0.md",
+    "cita": "- `post_video_views_organic_unique`\n- `post_video_views_paid_unique`\n- `post_video_views_unique`"
+   },
+   "resolucion": "corregida",
+   "como": "Sin reemplazo nombrado.",
+   "verifica": [
+    {
+     "campo": "vigencia.reemplazo",
+     "valor": null
+    }
+   ]
+  },
+  {
+   "n": 48,
+   "id": "post_video_views_paid_unique",
+   "tipo": "vigencia",
+   "gravedad": "media",
+   "detalle": "El reemplazo declarado no esta en la cita: el changelog lista la metrica sin alternativa entre parentesis (solo page_impressions_unique y post_impressions_unique llevan 'use ...').",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/development/graph-api/changelog/version25.0.md",
+    "cita": "- `post_video_views_organic_unique`\n- `post_video_views_paid_unique`\n- `post_video_views_unique`"
+   },
+   "resolucion": "corregida",
+   "como": "Sin reemplazo nombrado.",
+   "verifica": [
+    {
+     "campo": "vigencia.reemplazo",
+     "valor": null
+    }
+   ]
+  },
+  {
+   "n": 49,
+   "id": "page_impressions_unique",
+   "tipo": "vigencia",
+   "gravedad": "media",
+   "detalle": "Conflicto entre paginas de Meta no reflejado: la pagina de metricas deprecadas dice que estas metricas (page_impressions_unique, page_impressions_paid_unique, _viral_unique, _nonviral_unique, page_posts_impressions*, post_impressions_unique, _paid_unique, _fan_unique, _organic_unique, _viral_unique, _nonviral_unique) ya estaban deprecadas 'By June 15, 2025', mientras el glosario fecha la retirada en v26.0 (2026-07-29) citando el changelog v25, que solo dice 'when v26.0 is released' y no da la fecha 2026-07-29 (esta sale de otra pagina). Afecta a ~20 entradas con el mismo texto.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/pages-api/platforminsights/page/deprecated-metrics.md",
+    "cita": "By June 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions."
+   },
+   "resolucion": "corregida",
+   "como": "Se declaran las fechas en conflicto entre páginas de Meta (June 15, 2025 contra v26.0) en las notas de toda la familia.",
+   "verifica": [
+    {
+     "campo": "notas~",
+     "valor": "By June 15, 2025"
+    }
+   ]
+  },
+  {
+   "n": 50,
+   "id": "page_fans_city",
+   "tipo": "vigencia",
+   "gravedad": "baja",
+   "detalle": "La cita nombra alternativa page_follows_city pero reemplazo=null (idem page_fans_country con page_follows_country).",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/pages-api/platforminsights/page/deprecated-metrics.md",
+    "cita": "Page_fans_city (Alternative: page_follows_city)"
+   },
+   "resolucion": "rechazada",
+   "como": "Meta nombra page_follows_city como alternativa, pero no figura en la referencia v27 de Page Insights (ni en el glosario); el extractor registró que el changelog de dic-2023 ya la daba por deprecada. Se deja sin reemplazo vigente y se nombra la alternativa en las notas.",
+   "verifica": [
+    {
+     "campo": "vigencia.reemplazo",
+     "valor": null
+    },
+    {
+     "campo": "notas~",
+     "valor": "page_follows_city"
+    }
+   ],
+   "citaRechazo": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US",
+    "cita": null
+   }
+  },
+  {
+   "n": 51,
+   "id": "page_fans_country",
+   "tipo": "vigencia",
+   "gravedad": "baja",
+   "detalle": "La cita nombra alternativa page_follows_country pero reemplazo=null.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/pages-api/platforminsights/page/deprecated-metrics.md",
+    "cita": "Page_fans_country (Alternative: page_follows_country)"
+   },
+   "resolucion": "rechazada",
+   "como": "Igual que page_fans_city, con page_follows_country.",
+   "verifica": [
+    {
+     "campo": "vigencia.reemplazo",
+     "valor": null
+    },
+    {
+     "campo": "notas~",
+     "valor": "page_follows_country"
+    }
+   ],
+   "citaRechazo": {
+    "url": "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US",
+    "cita": null
+   }
+  },
+  {
+   "n": 52,
+   "id": "lift_buyers_metricas",
+   "tipo": "vigencia",
+   "gravedad": "baja",
+   "detalle": "reemplazo conversions_incremental no aparece en la cita; la pagina solo dice que los estudios posteriores no tienen metricas 'buyers'. Ademas la fecha 2021-07-13 es de corte, sin año explicito en la frase de retirada.",
+   "evidenciaRevisor": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/lift-studies.md",
+    "cita": "Studies started after 7/13 will not have \"buyers\" metrics and breakdown by gender, age, and country."
+   },
+   "resolucion": "corregida",
+   "como": "Sin reemplazo nombrado.",
+   "verifica": [
+    {
+     "campo": "vigencia.reemplazo",
+     "valor": null
+    }
+   ]
+  }
+ ]
+}

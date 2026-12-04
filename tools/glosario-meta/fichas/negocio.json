@@ -1,0 +1,242 @@
+{
+ "_que_es": "Fichas del extractor del área negocio (2026-12-04), en forma ligera: lo que la fusión tuvo que acomodar (L3). El contenido completo de cada una vive en su entrada de src/entradas/negocio.ts.",
+ "area": "negocio",
+ "consultado": "2026-12-04",
+ "fuentes_leidas": [
+  {
+   "url": "https://marketing-dictionary.org/r/return-on-ad-spend/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/m/marketing-return-on-investment/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/r/return-on-investment/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/c/customer-lifetime-value/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/r/retention-rate/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/p/payback/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/c/cost-per-order/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/m/margin/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/m/markup/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/c/conversion/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/m/marketing-spending/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/a/average-price-per-unit/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/i/incrementality/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/p/profit-based-sales-targets/",
+   "como": "html"
+  },
+  {
+   "url": "https://marketing-dictionary.org/wp-json/wp/v2/search",
+   "como": "html"
+  },
+  {
+   "url": "https://openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin",
+   "como": "html"
+  },
+  {
+   "url": "https://openstax.org/books/principles-marketing/pages/2-4-marketing-plan-progress-using-metrics",
+   "como": "html"
+  },
+  {
+   "url": "https://openstax.org/books/principles-marketing/pages/16-3-metrics-used-to-evaluate-the-success-of-online-marketing",
+   "como": "html"
+  },
+  {
+   "url": "https://developers.google.com/google-ads/api/fields/v26/metrics",
+   "como": "html"
+  },
+  {
+   "url": "https://www.practicalecommerce.com/one-metric-for-total-marketing-payoff",
+   "como": "html"
+  },
+  {
+   "url": "https://www.adexchanger.com/adexplainer/why-you-should-know-and-use-the-marketing-efficiency-ratio-metric/",
+   "como": "html"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md",
+   "como": "md"
+  },
+  {
+   "url": "https://aws.amazon.com/blogs/big-data/define-metrics-once-and-keep-them-correct-with-the-dbt-semantic-layer-on-amazon-redshift/",
+   "como": "html"
+  }
+ ],
+ "fichas": [
+  {
+   "id": "contribution_margin",
+   "clase": "negocio",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin"
+   }
+  },
+  {
+   "id": "contribution_margin_ratio",
+   "clase": "negocio",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin"
+   }
+  },
+  {
+   "id": "percentage_margin",
+   "clase": "negocio",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://marketing-dictionary.org/m/margin/"
+   }
+  },
+  {
+   "id": "break_even_roas",
+   "clase": "negocio",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://marketing-dictionary.org/m/marketing-return-on-investment/"
+   }
+  },
+  {
+   "id": "customer_acquisition_cost",
+   "clase": "negocio",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://openstax.org/books/principles-marketing/pages/2-4-marketing-plan-progress-using-metrics"
+   }
+  },
+  {
+   "id": "paid_cac",
+   "clase": "negocio",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://openstax.org/books/principles-marketing/pages/16-3-metrics-used-to-evaluate-the-success-of-online-marketing"
+   }
+  },
+  {
+   "id": "average_order_value",
+   "clase": "negocio",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.google.com/google-ads/api/fields/v26/metrics"
+   }
+  },
+  {
+   "id": "cac_payback_period",
+   "clase": "negocio",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://marketing-dictionary.org/p/payback/"
+   }
+  },
+  {
+   "id": "customer_lifetime_value",
+   "clase": "negocio",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://marketing-dictionary.org/c/customer-lifetime-value/"
+   }
+  },
+  {
+   "id": "marketing_efficiency_ratio",
+   "clase": "no-verificada",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://www.practicalecommerce.com/one-metric-for-total-marketing-payoff"
+   }
+  },
+  {
+   "id": "conversation_to_sale_rate",
+   "clase": "negocio",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://marketing-dictionary.org/c/conversion/"
+   }
+  },
+  {
+   "id": "cost_per_sale",
+   "clase": "negocio",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://marketing-dictionary.org/c/cost-per-order/"
+   }
+  },
+  {
+   "id": "marketing_roi",
+   "clase": "negocio",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://marketing-dictionary.org/m/marketing-return-on-investment/"
+   }
+  },
+  {
+   "id": "roas_ventas_atribuibles",
+   "clase": "negocio",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://marketing-dictionary.org/r/return-on-ad-spend/"
+   }
+  }
+ ],
+ "descartes": [
+  {
+   "campo": "return_on_investment (ROI financiero)",
+   "motivo": "no es métrica de marketing; queda como contraste dentro de marketing_roi"
+  },
+  {
+   "campo": "gross_margin (margen bruto)",
+   "motivo": "se documenta como trampa (no sustituye al margen de contribución en el ROAS de equilibrio); sin ficha propia"
+  },
+  {
+   "campo": "ltv_cac_ratio",
+   "motivo": "no pedida; con la CLV de OpenStax (neta de CAC) la razón resta el CAC dos veces: se deja en trampas de customer_lifetime_value"
+  },
+  {
+   "campo": "iroas",
+   "motivo": "MASB dice que bien calculados ROAS e iROAS son idénticos: «when calculated correctly, ROAS and iROAS are identical metrics»; se cubre en roas_ventas_atribuibles"
+  },
+  {
+   "campo": "mer (fórmula inversa, gasto ÷ ingresos)",
+   "motivo": "una búsqueda la atribuye a un blog de proveedor; la página dio 403 y no se pudo verificar"
+  }
+ ],
+ "huecos": [
+  "MASB (marketing-dictionary.org, hoy «Universal Marketing Dictionary») no define contribution margin, CAC, AOV, tasa de conversión, MER ni ROAS de equilibrio: se usaron OpenStax (Rice University), la referencia de Google Ads API y prensa del sector.",
+  "El libro «Marketing Metrics» (Farris, Bendle, Pfeifer, Reibstein) no tiene página citable abierta; se cita a través de las entradas de MASB que lo referencian.",
+  "ROAS de equilibrio, CAC de anuncios, payback del CAC y tasa conversación→venta no tienen fórmula escrita en ninguna fuente seria: se derivan paso a paso (formula.cita = null o cita de la fórmula madre).",
+  "MER solo tiene definición en prensa del sector: clase no-verificada.",
+  "Las fórmulas de las páginas de OpenStax de contabilidad son imágenes; solo se cita la prosa."
+ ]
+}

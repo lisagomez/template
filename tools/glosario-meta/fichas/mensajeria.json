@@ -1,0 +1,965 @@
+{
+ "_que_es": "Fichas del extractor del área mensajeria (2026-12-04), en forma ligera: lo que la fusión tuvo que acomodar (L3). El contenido completo de cada una vive en su entrada de src/entradas/mensajeria.ts.",
+ "area": "mensajeria",
+ "consultado": "2026-12-04",
+ "fuentes_leidas": [
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/",
+   "como": "html"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/non-template-messages.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/deprecated.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/conversation-based-pricing.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/authentication-international-rates.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/ai-providers.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/pricing.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/text.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/support/error-codes.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/pricing.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/calling/pricing.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing/max-price-billing-sku.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/optimization-features/view-analytics.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/view-metrics.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/measure-conversion.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/track-click-events.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/direct-send/view-insights-and-analytics.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/reference/whatsapp-business-account/whatsapp-business-account-api.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/reference/whatsapp-business-account/whatsapp-flow-metric-data-point-api.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/changelog.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/meta-business-agent/reference/insights/business-agent-usage-insights.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account/insights.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/",
+   "como": "html"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/out-of-cycle-changes/occ-2024.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/marketing-messages.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/business-messaging.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/ad-creative/messaging-ads/click-to-whatsapp.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/ad-creative/messaging-ads.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/ad-creative/messaging-ads/click-to-messenger.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/ad-creative/messaging-ads/click-to-instagram.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/measure-performance.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/instagram-messaging/overview.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/business-messaging/instagram-messaging/marketing-messages.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/development/graph-api/changelog.md",
+   "como": "md"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/2038363993156008",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/200322347047101",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/200955703676800",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/1003979519710721",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/137885479949032",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/574941489951914",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/181058782494426",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/1803093376646651",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/1695754927158071",
+   "como": "navegador"
+  }
+ ],
+ "fichas": [
+  {
+   "id": "tarifa_mercado_categoria",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing"
+   }
+  },
+  {
+   "id": "costo_mensaje",
+   "clase": "derivada",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/non-template-messages"
+   }
+  },
+  {
+   "id": "ventana_atencion_cliente",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing"
+   }
+  },
+  {
+   "id": "ventana_entrada_gratuita",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing"
+   }
+  },
+  {
+   "id": "cupo_servicio_gratuito_mensual",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing"
+   }
+  },
+  {
+   "id": "niveles_volumen_utilidad_autenticacion",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing"
+   }
+  },
+  {
+   "id": "tarifa_autenticacion_internacional",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing"
+   }
+  },
+  {
+   "id": "costo_mensaje_meta_business_agent",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing"
+   }
+  },
+  {
+   "id": "costo_mensaje_grupo",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/pricing"
+   }
+  },
+  {
+   "id": "precio_maximo_marketing",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing"
+   }
+  },
+  {
+   "id": "pricing_type",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status"
+   }
+  },
+  {
+   "id": "pricing_category",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status"
+   }
+  },
+  {
+   "id": "pricing_subtype",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status"
+   }
+  },
+  {
+   "id": "pricing_model",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status"
+   }
+  },
+  {
+   "id": "pricing_billable",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status"
+   }
+  },
+  {
+   "id": "pricing_cost_amount",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing"
+   }
+  },
+  {
+   "id": "analytics_sent",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "analytics_delivered",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "conversation_analytics_conversation",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "conversation_analytics_cost",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "pricing_analytics_volume",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "pricing_analytics_cost",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "mensajes_para_siguiente_nivel",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "template_analytics_sent",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "template_analytics_delivered",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "template_analytics_read",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "template_analytics_clicked_url_button",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "template_analytics_clicked_unique_url_button",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "template_analytics_clicked_quick_reply_button",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/optimization-features/view-analytics"
+   }
+  },
+  {
+   "id": "template_analytics_amount_spent",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "template_analytics_cost_per_delivered",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "template_analytics_cost_per_url_button_click",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "template_analytics_amount_spent_publish_rate",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing/max-price-billing-sku"
+   }
+  },
+  {
+   "id": "template_analytics_amount_spent_max_price",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing/max-price-billing-sku"
+   }
+  },
+  {
+   "id": "group_analytics_sent",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "group_analytics_delivered",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "group_analytics_read",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "group_analytics_participants_joined",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "group_analytics_participants_left",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "call_analytics_count",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "call_analytics_cost",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "call_analytics_average_duration",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "mba_billable_messages",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/meta-business-agent/reference/insights/business-agent-usage-insights"
+   }
+  },
+  {
+   "id": "mba_billable_tokens",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/meta-business-agent/reference/insights/business-agent-usage-insights"
+   }
+  },
+  {
+   "id": "mba_cost",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/meta-business-agent/reference/insights/business-agent-usage-insights"
+   }
+  },
+  {
+   "id": "messaging_conversation_started_7d",
+   "clase": "centro-de-ayuda",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/2038363993156008"
+   }
+  },
+  {
+   "id": "cost_per_messaging_conversation_started",
+   "clase": "centro-de-ayuda",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/200322347047101"
+   }
+  },
+  {
+   "id": "messaging_first_reply",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/200955703676800"
+   }
+  },
+  {
+   "id": "cost_per_new_messaging_contact",
+   "clase": "centro-de-ayuda",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1003979519710721"
+   }
+  },
+  {
+   "id": "total_messaging_connection",
+   "clase": "centro-de-ayuda",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/200322347047101"
+   }
+  },
+  {
+   "id": "messaging_block",
+   "clase": "centro-de-ayuda",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/137885479949032"
+   }
+  },
+  {
+   "id": "onsite_purchase_messaging",
+   "clase": "centro-de-ayuda",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/200322347047101"
+   }
+  },
+  {
+   "id": "marketing_messages_delivered",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account/insights"
+   }
+  },
+  {
+   "id": "marketing_messages_delivery_rate",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account/insights"
+   }
+  },
+  {
+   "id": "marketing_messages_read_rate",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/measure-performance"
+   }
+  },
+  {
+   "id": "marketing_messages_read_rate_benchmark",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account/insights"
+   }
+  },
+  {
+   "id": "marketing_messages_click_rate_benchmark",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/view-metrics"
+   }
+  },
+  {
+   "id": "marketing_messages_link_btn_click",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/measure-performance"
+   }
+  },
+  {
+   "id": "marketing_messages_link_btn_click_rate",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/measure-performance"
+   }
+  },
+  {
+   "id": "marketing_messages_spend",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/measure-performance"
+   }
+  },
+  {
+   "id": "marketing_messages_cost_per_delivered",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/measure-performance"
+   }
+  },
+  {
+   "id": "marketing_messages_cost_per_link_btn_click",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/measure-performance"
+   }
+  },
+  {
+   "id": "messages_delivered",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account/insights"
+   }
+  },
+  {
+   "id": "messages_delivered_ctr",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account/insights"
+   }
+  },
+  {
+   "id": "read_rate",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account/insights"
+   }
+  },
+  {
+   "id": "cost_per_message_delivered",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account/insights"
+   }
+  },
+  {
+   "id": "page_messages_new_conversations_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights"
+   }
+  },
+  {
+   "id": "page_messages_blocked_conversations_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights"
+   }
+  },
+  {
+   "id": "page_messages_reported_conversations_unique",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights"
+   }
+  },
+  {
+   "id": "page_messages_total_messaging_connections",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights"
+   }
+  },
+  {
+   "id": "page_messages_sent",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights"
+   }
+  },
+  {
+   "id": "page_messages_read_ratio",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights"
+   }
+  },
+  {
+   "id": "page_messages_engagement",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights"
+   }
+  },
+  {
+   "id": "page_messages_order_count",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights"
+   }
+  },
+  {
+   "id": "page_messages_paid_order_earnings",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights"
+   }
+  },
+  {
+   "id": "page_messages_with_business_outcomes",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights"
+   }
+  },
+  {
+   "id": "recurring_notifications_tokens",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights"
+   }
+  },
+  {
+   "id": "costo_meta_por_conversacion",
+   "clase": "derivada",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "mensajes_por_conversacion",
+   "clase": "derivada",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "tasa_entrega_whatsapp",
+   "clase": "derivada",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  },
+  {
+   "id": "tasa_lectura_plantilla",
+   "clase": "derivada",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/view-metrics"
+   }
+  },
+  {
+   "id": "ctr_boton_url_plantilla",
+   "clase": "derivada",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/view-metrics"
+   }
+  },
+  {
+   "id": "costo_promedio_mensaje_whatsapp",
+   "clase": "derivada",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics"
+   }
+  }
+ ],
+ "descartes": [
+  {
+   "campo": "webhook pricing (referencia propia)",
+   "motivo": "El índice la lista pero hoy responde «No se pudo encontrar la página». El objeto pricing se fichó desde la referencia del webhook de estado."
+  },
+  {
+   "campo": "Instagram Messaging (sección completa)",
+   "motivo": "No publica métricas propias. Las de Instagram salen por la Messaging Insights API de la página vinculada (breakdown messaging_channel) y por Business Agent Usage Insights (channel = instagram). Su página de Marketing Messages da 404."
+  },
+  {
+   "campo": "Messenger Platform fuera de Messaging Insights",
+   "motivo": "Las demás páginas (envío, plantillas, webhooks, App Events, call_metrics) no definen métricas de negocio. Page Insights del panel de mensajes = Messaging Insights API (fichada)."
+  },
+  {
+   "campo": "onsite_conversion.messaging_conversation_replied_7d",
+   "motivo": "Meta solo lo nombra (lista de action_type retirados de unique_actions). Sin definición en developers ni en el Centro de ayuda; un blog no basta."
+  },
+  {
+   "campo": "messaging_purchase",
+   "motivo": "No aparece en developers ni en el Centro de ayuda leídos; lo más cercano es onsite_conversion.purchase («Meta purchases»), fichado como onsite_purchase_messaging."
+  },
+  {
+   "campo": "onsite_conversion.messaging_user_subscribed",
+   "motivo": "Solo la etiqueta «Messaging Subscriptions»; sin definición. Fuera del alcance pedido."
+  },
+  {
+   "campo": "Messaging replies / Cost per messaging reply",
+   "motivo": "Métrica antigua de Ads Manager; el artículo redirige a «Cost per Messaging Reply» y no tiene action_type en la referencia actual."
+  },
+  {
+   "campo": "marketing_messages_sent, marketing_messages_read",
+   "motivo": "Listados en la guía de MM API sin definición, y ausentes de la referencia de Insights. Quedan como componentes de las tasas, sin ficha."
+  },
+  {
+   "campo": "conversiones de MM API (template_analytics APP_*/WEBSITE_*, marketing_messages_website_*, marketing_messages_app_*, offsite_conversion.*)",
+   "motivo": "Son conversiones con píxel o CAPI: pertenecen a medición o anuncios. Además Meta anunció retirar su consulta desde Ads Insights API en Q1 2026."
+  },
+  {
+   "campo": "template_group_analytics",
+   "motivo": "Mismas métricas y fórmulas que template_analytics a nivel grupo de plantillas: se indica en el nivel de esas fichas, sin ficha aparte."
+  },
+  {
+   "campo": "Calling API: tarjeta por minuto y niveles",
+   "motivo": "Precio de llamadas, no de mensajes. Se ficharon solo call_analytics (count, cost, average_duration) y el efecto de las llamadas sobre la CSW."
+  },
+  {
+   "campo": "Política de precios para AI Providers",
+   "motivo": "Régimen excepcional para proveedores de asistentes de IA generales en mercados concretos; no aplica al laboratorio. Queda mencionado en costo_mensaje."
+  },
+  {
+   "campo": "Tarificación por conversación (CBP)",
+   "motivo": "Deprecada desde el 1/jul/2025; sirve solo para leer históricos. Su «72 hours» es la fuente del error de la FEP en tarifas.ts."
+  },
+  {
+   "campo": "Estimaciones de costo de Meta Business Agent por interacción (~16–20 ¢, ~40–50 ¢)",
+   "motivo": "Son ejemplos ilustrativos; la regla es la tarifa por token."
+  },
+  {
+   "campo": "messaging limits, template quality, pacing",
+   "motivo": "Límites operativos y calidad, no fórmulas de costo ni de rendimiento. No se bajaron."
+  },
+  {
+   "campo": "WhatsApp Flow Metric Data Point API",
+   "motivo": "El índice la lista pero hoy responde «No se pudo encontrar la página»."
+  },
+  {
+   "campo": "Guías de creación CTWA/CTM/CTI/multidestino",
+   "motivo": "Solo creación de campañas (optimization_goal CONVERSATIONS); no definen métricas."
+  }
+ ],
+ "huecos": [
+  "FEP: Meta solo da el tope («may remain open for up to 7 days»). No dice qué la cierra antes; el fin real se lee en conversation.expiration_timestamp del webhook «sent» (inferencia: ese timestamp es el fin de la ventana).",
+  "Cupo de 1,000 de servicio: Meta no dice si los de servicio entregados DENTRO de una FEP consumen cupo.",
+  "Meta Business Agent: no tiene valor propio en el enum de pricing.category del webhook ni en las categorías de pricing_analytics; su costo solo sale de Business Agent Usage Insights.",
+  "analytics: Meta no dice si «sent»/«delivered» mezclan los entrantes (product_type 100) cuando no se filtra product_types.",
+  "template_analytics.amount_spent conserva la definición de la tarificación por conversación («conversations opened»); Meta no la reescribió para el cobro por mensaje.",
+  "unique_url_button: Meta no da el único de rangos mayores a un día.",
+  "Insights: marketing_messages_sent y marketing_messages_read no tienen definición en la referencia; marketing_messages_read_rate y _link_btn_click_rate solo se definen en la guía de Messenger. Los ejemplos oficiales muestran tasas por encima de 100 (481.8 y 107.3) sin explicarlo.",
+  "messages_delivered_ctr y read_rate: el numerador no se expone como campo; no se pueden recalcular desde filas.",
+  "Correspondencia action_type ↔ columna del Centro de ayuda (messaging_first_reply ↔ «New messaging contacts» / «New messaging connections»; total_messaging_connection ↔ «Messaging connections») no publicada: emparejada por nombre.",
+  "onsite_conversion.messaging_conversation_replied_7d y «messaging_purchase»: sin definición de Meta.",
+  "unique_actions no aparece como campo en la referencia de Insights de cuenta leída hoy, aunque el OCC 2024 dice que sigue devolviendo messaging_first_reply y total_messaging_connection.",
+  "Retraso de los datos: Meta solo lo dice para benchmarks (hasta 2 días) y para el gasto de plantillas optimizadas («Spend can be recorded later»); para analytics y pricing_analytics no da latencia.",
+  "call_analytics.average_duration: unidad y definición no publicadas.",
+  "pricing_analytics es por cuenta de mensajería; los niveles de volumen son por portafolio: con una sola cuenta no se puede saber el nivel real.",
+  "billable: retiro anunciado sin versión ni fecha.",
+  "Las tarjetas oficiales se sirven con URLs firmadas de fbcdn que caducan; la cita estable es la página de precios."
+ ]
+}

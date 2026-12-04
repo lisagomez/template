@@ -1,0 +1,16 @@
+/goal Construye lo descrito en el spec completo: /home/gsore/code/template/docs/goals/glosario-meta.md (grafo: docs/goals/glosario-meta-grafo.json). Léelo ENTERO, sigue su plan compilado y reafirma el objetivo en una línea antes de cada edición grande.
+Outcome: el glosario de referencia de las fórmulas para analizar datos de Meta (anuncios, orgánico, mensajería, medición y las de negocio para asesorar ventas), cada una citada de developers.facebook.com, ejecutable y con su regla de agregación; fuente única que el Estudio expone en su capa y que pymes-marketing y ventas-whatsapp importan.
+Libertad técnica total dentro de RESTRICCIONES REALES. Investiga 2-3 referencias world-class antes de codear.
+VALIDA tras cada cambio grande: la suite del glosario + las de pymes-marketing, ventas-whatsapp y estudio-dashboards (declara el comando exacto en el primer checkpoint); pega la salida.
+HECHO cuando (el evaluador solo ve esta conversación: pega la evidencia):
+- taskset -c 0-3 npm run validate en verde en el worktree, después del commit
+- tabla del glosario por área y por clase (meta, centro-de-ayuda, derivada, negocio, no-verificada) y la cobertura del enlace sección por sección
+- los 11 lazos del grafo en verde, cada uno con su contraprueba en rojo
+- revisión ciega con otro modelo: discrepancias y su resolución
+- casos dorados con las trampas plantadas (alcance sumado, promedio de razones, null como cero) cazadas
+- CLI del Estudio: describir_metrica de CPM y ROAS con fórmula y URL de Meta; consultar_metricas = conteo directo
+- capturas Playwright del Estudio con una métrica de Meta, su definición y su fuente
+- cero fórmulas en línea en los consumidores y la lista de lo que cambió, con su porqué
+- reporte: decisiones, lo que podría estar mal, propuestas de CDC sin firmar y el grafo actualizado
+RESTRICCIONES: worktree .claude/worktrees/glosario-meta, rama glosario/meta-formulas; la carpeta principal no se toca; sin push, PR ni publish; sin token ni llamadas a Meta; solo Meta es fuente de una definición de Meta; gates.json, skills y settings son CDC: solo propuesta; golfo_norte y el set congelado intactos; sin APIs de pago.
+RED DE SEGURIDAD: 3 rojos seguidos por la misma causa, 30 turnos sin lazo nuevo en verde o una decisión del laboratorio: detente y reporta.

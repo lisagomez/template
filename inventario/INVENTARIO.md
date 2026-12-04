@@ -6,7 +6,7 @@
 > Costo y clasificacion (D+I, defensibilidad) no viven aqui: se calculan con
 > `npm run inventario:exporta` y viajan al ERP (spec 014, repo publico).
 
-**91 activos** cubren **386 unidades** del repo.
+**92 activos** cubren **387 unidades** del repo.
 
 | ID | Activo | Clase | Tipo | Estado | Unidades | Ubicacion |
 | --- | --- | --- | --- | --- | ---: | --- |
@@ -86,6 +86,7 @@
 | TPL-feature-sgi | App del sistema integrado ISO: roadmap con puertas, documentos con huella, evidencias, riesgos, SoA, auditoria y CAPA, panel del consultor con marca blanca | PRODUCTO | software | blueprint | 8 | `src/features/sgi` |
 | TPL-feature-soporte-sap | App de Soporte SAP (/soporte-sap: laboratorio, experto, sala y chat del HIL, workspace del consultor y tablero del cliente), su contrato de negocio, su vitrina en Vercel (/vitrina/soporte-sap: los tres niveles, journey, deck, manual y la sección en vivo firmada) y la mesa del experto alojada en Cloudflare (/mesa/soporte-sap: casos propios, línea de tiempo, retro durable) | PRODUCTO | software | blueprint | 5 | `src/features/soporte-sap` |
 | TPL-feature-ventas-whatsapp | Panel del dueno (/ventas-whatsapp: bandeja con traspaso y tablero de ROAS), laboratorio del agente (/laboratorio-ventas-whatsapp) y rutas /api/ventas-whatsapp (webhook, flows, pagos, panel, a2a) | PRODUCTO | software | blueprint | 1 | `src/features/ventas-whatsapp` |
+| TPL-glosario-meta | Glosario de formulas de Meta: definicion citada, formula ejecutable y regla de agregacion, fuente unica del analisis de datos de Meta | PRODUCTO | software | blueprint | 1 | `tools/glosario-meta` |
 | TPL-grafo-conocimiento | Grafo de conocimiento: motor de reglas con veredicto acotado y fail-safe tipado, en paridad con el de Hermes | PRODUCTO | software | beta | 1 | `tools/grafo-conocimiento` |
 | TPL-growth-nova | Growth NOVA de marca blanca, agent first: entrevista A2A que solo pregunta lo que falta, expediente por inquilino con fuente y huella, casos de uso vivos, kernel bayesiano (Beta-Binomial, Gamma-Poisson, Thompson, perdida esperada) calibrado contra la verdad plantada, unit economics derivado al centavo, estrategia NOVA con numeros dentro de los hechos, eleccion en los escenarios del pre-mortem con el Estratega 360, supervisor independiente, operacion en dry-run con cola HIL y ratio de automatizacion (0.1.0) | PRODUCTO | software | blueprint | 1 | `tools/growth-nova` |
 | TPL-landing-nicho | Landings de nicho a conversion para marca blanca: etapas de funnel adaptadas, resolutor de marca con reglas duras, copy de un modelo atado a promesas aprobadas, render estatico, 27 chequeos del Supervisor sobre el paquete renderizado, nucleo del editor, contactos del formulario y publicacion por fotos detras de Caddy (0.1.0) | PRODUCTO | software | blueprint | 1 | `tools/landing-nicho` |

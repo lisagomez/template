@@ -48,7 +48,7 @@ const MOTIVO: Record<string, string> = {
   solicitud: 'Pidió una persona', inquilino_sin_presupuesto: 'Sin presupuesto de IA', modelo_no_disponible: 'IA no disponible',
 };
 const pesos = (c: number) => `$${(c / 100).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const usd = (m: number) => `USD ${(m / 1e6).toFixed(4)}`;
+const usd = (m: number | null) => (m === null ? '—' : `USD ${(m / 1e6).toFixed(4)}`);
 const hora = (ms: number) => new Date(ms).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' });
 const LLAVE = 'ventas-wa-token';
 
@@ -202,7 +202,7 @@ export function PanelDueno() {
             </table>
           </div>
           <ul className="mt-3 space-y-1 text-xs text-neutral-600 dark:text-neutral-400">
-            <li>{tablero.porConversacion.mensajesPorConversacion} mensajes del negocio por conversación ({tablero.porConversacion.mensajesSalientes} en total).</li>
+            <li>{tablero.porConversacion.mensajesPorConversacion ?? '—'} mensajes del negocio por conversación ({tablero.porConversacion.mensajesSalientes} en total).</li>
             {!tablero.tarjeta.verificada && <li className="text-amber-800 dark:text-amber-300">Costos de Meta ESTIMADOS: la tarjeta de tarifas no está verificada contra la oficial.</li>}
             {tablero.iaSimulada && <li className="text-amber-800 dark:text-amber-300">IA SIMULADA: tokens estimados con precio de referencia. El modelo real no está medido.</li>}
             {tablero.llamadasIaSinCosto > 0 && <li>{tablero.llamadasIaSinCosto} llamadas de IA sin datos de uso: el costo de IA no está completo.</li>}

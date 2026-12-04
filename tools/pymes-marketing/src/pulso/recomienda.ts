@@ -7,7 +7,9 @@
 import { formatoDinero } from '../comun/dinero.js';
 import type { PerfilDeVoz } from '../comun/voz.js';
 import type { Redactor } from '../comun/redactor.js';
-import type { Campana } from './anuncios.js';
+import { frecuenciaParaDiagnostico, type Campana } from './anuncios.js';
+// El CTR de enlace y la conversión clic → resultado salen del glosario de Meta (razón de sumas, null ≠ 0, ÷0 = null).
+import { valor } from '../../../glosario-meta/dist/index.js';
 
 export interface BloqueDeCambio {
   readonly cambio: string;
@@ -43,10 +45,10 @@ export function recomendaciones(cs: readonly Campana[], moneda = 'MXN'): BloqueD
       const baja = Math.round(m * 0.25);
       bloques.push({ cambio: `Bajar 25 % el presupuesto de «${c.nombre}»`, cuestaHoy: `${dinero(m, moneda)} al mes`, despues: `${dinero(m - baja, moneda)} al mes`, neto: `ahorra ${dinero(baja, moneda)} al mes; se pierden algunos resultados caros`, reversible: 'Sí', impactoMensual: -baja,
         comoHacerlo: ['Administrador de anuncios → Campañas', `«${c.nombre}» → Editar`, `Presupuesto → ${dinero(Math.round((m - baja) / 30), moneda)} al día`, 'Publicar'], vigilar: 'el costo por resultado en dos semanas, con la siguiente exportación' });
-    } else if (c.veredicto === 'vigilar' && c.frecuencia !== null && c.frecuencia > 3) {
+    } else if (c.veredicto === 'vigilar' && (frecuenciaParaDiagnostico(c) ?? 0) > 3) {
       bloques.push({ cambio: `Creativo nuevo para «${c.nombre}» (no más dinero)`, cuestaHoy: `${dinero(m, moneda)} al mes`, despues: `${dinero(m, moneda)} al mes`, neto: 'mismo gasto; la audiencia está cansada del anuncio', reversible: 'Sí', impactoMensual: null,
         comoHacerlo: ['Usa una de las 3 variantes de abajo', `«${c.nombre}» → Anuncios → Duplicar`, 'Cambia imagen y texto', 'Publicar'], vigilar: 'que la frecuencia baje y el CTR suba' });
-    } else if (c.veredicto === 'funciona' && c.dias >= 30 && (c.frecuencia ?? 0) < 3) {
+    } else if (c.veredicto === 'funciona' && c.dias >= 30 && (frecuenciaParaDiagnostico(c) ?? 0) < 3) {
       const sube = Math.round(m * 0.2);
       bloques.push({ cambio: `Subir 20 % «${c.nombre}»`, cuestaHoy: `${dinero(m, moneda)} al mes`, despues: `${dinero(m + sube, moneda)} al mes`, neto: `${dinero(sube, moneda)} más al mes; saltos mayores reinician el aprendizaje`, reversible: 'Sí', impactoMensual: sube,
         comoHacerlo: ['Administrador de anuncios → Campañas', `«${c.nombre}» → Editar`, `Presupuesto → ${dinero(Math.round((m + sube) / 30), moneda)} al día`, 'Publicar'], vigilar: 'que el costo por resultado no suba más de 15 %' });
@@ -62,8 +64,12 @@ export function senales(cs: readonly Campana[]): SenalDeCuenta[] {
   const s: SenalDeCuenta[] = [];
   const dominante = cs.find((c) => total > 0 && (c.resultados ?? 0) / total > 0.7);
   if (dominante && cs.length > 1) s.push({ senal: 'cuenta frágil', detalle: `«${dominante.nombre}» trae más del 70 % de los resultados: si falla, se cae todo` });
-  const ctrs = cs.filter((c) => c.impresiones && c.clics !== null).map((c) => ({ c, ctr: c.clics! / c.impresiones!, conv: c.clics ? (c.resultados ?? 0) / c.clics : 0 }));
-  for (const x of ctrs) if (x.ctr >= 0.02 && x.conv < 0.01 && x.c.resultados !== null) s.push({ senal: 'el problema no es el anuncio', detalle: `«${x.c.nombre}»: mucha gente da clic (${(x.ctr * 100).toFixed(1)} %) y casi nadie concreta: revisa la página, el WhatsApp o la oferta` });
+  const tasas = cs.map((c) => ({
+    c,
+    ctrPct: valor('inline_link_click_ctr', { inline_link_clicks: c.clics, impressions: c.impresiones }),
+    conversion: valor('tasa_conversion_clic', { results: c.resultados, inline_link_clicks: c.clics }),
+  }));
+  for (const x of tasas) if (x.ctrPct !== null && x.ctrPct >= 2 && x.conversion !== null && x.conversion < 0.01) s.push({ senal: 'el problema no es el anuncio', detalle: `«${x.c.nombre}»: mucha gente da clic (${x.ctrPct.toFixed(1)} %) y casi nadie concreta: revisa la página, el WhatsApp o la oferta` });
   return s;
 }
 

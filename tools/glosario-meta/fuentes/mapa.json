@@ -1,0 +1,1567 @@
+{
+ "_que_es": "Mapa de fuentes (L1): cada sección del índice (fuentes/indice.json), cubierta —alguna de sus páginas la citó una entrada o la leyó un extractor— o descartada con su motivo. La cobertura se calculó cruzando URLs.",
+ "consultado": "2026-12-04",
+ "paginasLeidas": [
+  "/blog/post/2025/08/15/page-insights-api-updates",
+  "/blog/post/2026/02/18/introducing-graph-api-v25-and-marketing-api-v25",
+  "/docs/app-events/guides/skadnetwork/%20(y%20documentation/app-events/guides/skadnetwork)",
+  "/docs/graph-api/reference/insights",
+  "/docs/marketing-api/reference/ad-report-run/insights",
+  "/docs/marketing-api/reference/ads-action-stats",
+  "/documentation/ads-commerce/ads-ai-connectors/ads-cli/insights",
+  "/documentation/ads-commerce/ads-ai-connectors/ads-mcp-server/ads-mcp-server-tools-abtests-and-conversion-lift-studies.md%20y%20ads-mcp-server-tools-signals-and-datasets",
+  "/documentation/ads-commerce/ccco",
+  "/documentation/ads-commerce/conversions-api",
+  "/documentation/ads-commerce/conversions-api/app-events",
+  "/documentation/ads-commerce/conversions-api/best-practices",
+  "/documentation/ads-commerce/conversions-api/business-messaging",
+  "/documentation/ads-commerce/conversions-api/dataset-quality-api",
+  "/documentation/ads-commerce/conversions-api/dataset-quality-api/crm-events",
+  "/documentation/ads-commerce/conversions-api/dataset-quality-api/offline-events",
+  "/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events",
+  "/documentation/ads-commerce/conversions-api/guides/gateway/telemetry",
+  "/documentation/ads-commerce/conversions-api/offline-events",
+  "/documentation/ads-commerce/conversions-api/parameters/custom-data",
+  "/documentation/ads-commerce/conversions-api/parameters/server-event",
+  "/documentation/ads-commerce/conversions-api/verifying-setup",
+  "/documentation/ads-commerce/gateway-products/gateway-control-plane-api/account-event-metrics.md%20y%20objects",
+  "/documentation/ads-commerce/graph-api/reference/ad-account/insights",
+  "/documentation/ads-commerce/graph-api/reference/adgroup/insights",
+  "/documentation/ads-commerce/marketing-api/ad-creative/messaging-ads",
+  "/documentation/ads-commerce/marketing-api/ad-creative/messaging-ads/click-to-instagram",
+  "/documentation/ads-commerce/marketing-api/ad-creative/messaging-ads/click-to-messenger",
+  "/documentation/ads-commerce/marketing-api/ad-creative/messaging-ads/click-to-whatsapp",
+  "/documentation/ads-commerce/marketing-api/guides/lift-studies",
+  "/documentation/ads-commerce/marketing-api/guides/split-testing",
+  "/documentation/ads-commerce/marketing-api/insights",
+  "/documentation/ads-commerce/marketing-api/insights-api/ads-volume",
+  "/documentation/ads-commerce/marketing-api/insights/best-practices",
+  "/documentation/ads-commerce/marketing-api/insights/breakdowns",
+  "/documentation/ads-commerce/marketing-api/insights/error-codes",
+  "/documentation/ads-commerce/marketing-api/insights/feature-settings",
+  "/documentation/ads-commerce/marketing-api/insights/marketing-mix-modeling",
+  "/documentation/ads-commerce/marketing-api/marketing-api-changelog",
+  "/documentation/ads-commerce/marketing-api/marketing-api-changelog.md%20y%20version18.0.md%20%E2%80%A6%20version27.0.md,%20versions",
+  "/documentation/ads-commerce/marketing-api/marketing-messages",
+  "/documentation/ads-commerce/marketing-api/mobile-measurement%20(.md%20y%20navegador)",
+  "/documentation/ads-commerce/marketing-api/out-of-cycle-changes/occ-2023.md%20|%20occ-2024.md%20|%20occ-2026.md%20|%20out-of-cycle-changes",
+  "/documentation/ads-commerce/marketing-api/out-of-cycle-changes/occ-2024",
+  "/documentation/ads-commerce/marketing-api/out-of-cycle-changes/occ-2025",
+  "/documentation/ads-commerce/marketing-api/reference/ad-account/campaign_attribution_options",
+  "/documentation/ads-commerce/marketing-api/reference/ad-account/insights",
+  "/documentation/ads-commerce/marketing-api/reference/ad-campaign",
+  "/documentation/ads-commerce/marketing-api/reference/ad-campaign-group",
+  "/documentation/ads-commerce/marketing-api/reference/ad-campaign-group/insights",
+  "/documentation/ads-commerce/marketing-api/reference/ad-campaign/insights",
+  "/documentation/ads-commerce/marketing-api/reference/ad-study.md%20+%20cells.md,%20objectives.md,%20instances.md,%20continuous_lift_config",
+  "/documentation/ads-commerce/marketing-api/reference/ads-pixel.md%20+%20stats.md,%20integration_quality.md,%20setup_quality.md,%20da_checks.md,%20ads_signal_diagnostic_issues.md,%20event_last_fired_time",
+  "/documentation/ads-commerce/marketing-api/reference/business/measurement_reports.md%20y%20third_party_partner_lift_requests",
+  "/documentation/ads-commerce/marketing-api/tracking-specs",
+  "/documentation/app-ads.md,%20audience-network",
+  "/documentation/app-events.md,%20app-events/reference.md,%20app-events/overview.md,%20app-events/guides.md,%20app-events/best-practices.md,%20app-events/guides/aggregated-event-measurement",
+  "/documentation/business-messaging/instagram-messaging/marketing-messages",
+  "/documentation/business-messaging/instagram-messaging/overview",
+  "/documentation/business-messaging/messenger-platform/analytics",
+  "/documentation/business-messaging/messenger-platform/analytics/messaging-insights",
+  "/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/measure-performance",
+  "/documentation/business-messaging/whatsapp/analytics",
+  "/documentation/business-messaging/whatsapp/calling/pricing",
+  "/documentation/business-messaging/whatsapp/changelog",
+  "/documentation/business-messaging/whatsapp/direct-send/view-insights-and-analytics",
+  "/documentation/business-messaging/whatsapp/groups/pricing",
+  "/documentation/business-messaging/whatsapp/marketing-messages/measure-conversion",
+  "/documentation/business-messaging/whatsapp/marketing-messages/optimization-features/view-analytics",
+  "/documentation/business-messaging/whatsapp/marketing-messages/pricing",
+  "/documentation/business-messaging/whatsapp/marketing-messages/pricing/max-price-billing-sku",
+  "/documentation/business-messaging/whatsapp/marketing-messages/track-click-events",
+  "/documentation/business-messaging/whatsapp/marketing-messages/view-metrics",
+  "/documentation/business-messaging/whatsapp/messages/send-messages",
+  "/documentation/business-messaging/whatsapp/pricing",
+  "/documentation/business-messaging/whatsapp/pricing/ai-providers",
+  "/documentation/business-messaging/whatsapp/pricing/authentication-international-rates",
+  "/documentation/business-messaging/whatsapp/pricing/conversation-based-pricing",
+  "/documentation/business-messaging/whatsapp/pricing/deprecated",
+  "/documentation/business-messaging/whatsapp/pricing/non-template-messages",
+  "/documentation/business-messaging/whatsapp/reference/whatsapp-business-account/whatsapp-business-account-api",
+  "/documentation/business-messaging/whatsapp/reference/whatsapp-business-account/whatsapp-flow-metric-data-point-api",
+  "/documentation/business-messaging/whatsapp/support/error-codes",
+  "/documentation/business-messaging/whatsapp/webhooks/reference/messages/status",
+  "/documentation/business-messaging/whatsapp/webhooks/reference/messages/text",
+  "/documentation/business-messaging/whatsapp/webhooks/reference/pricing",
+  "/documentation/development/graph-api/changelog",
+  "/documentation/development/graph-api/changelog/version22.0",
+  "/documentation/development/graph-api/changelog/version23.0",
+  "/documentation/development/graph-api/changelog/version24.0",
+  "/documentation/development/graph-api/changelog/version25.0",
+  "/documentation/development/graph-api/changelog/version26.0",
+  "/documentation/development/graph-api/changelog/version27.0",
+  "/documentation/development/graph-api/changelog/version9.0.md%20%E2%80%A6%20version27.0",
+  "/documentation/instagram-platform/api-reference/instagram-user/insights",
+  "/documentation/instagram-platform/changelog",
+  "/documentation/instagram-platform/insights",
+  "/documentation/instagram-platform/instagram-graph-api/reference/ig-user",
+  "/documentation/instagram-platform/reference/instagram-media",
+  "/documentation/instagram-platform/reference/instagram-media/insights",
+  "/documentation/meta-business-agent/reference/insights/business-agent-usage-insights",
+  "/documentation/meta-pixel.md,%20meta-pixel/reference.md,%20meta-pixel/implementation/conversion-tracking.md,%20meta-pixel/guides",
+  "/documentation/pages-api/changelog",
+  "/documentation/pages-api/platforminsights/page",
+  "/documentation/pages-api/platforminsights/page/deprecated-metrics",
+  "/documentation/threads/changelog",
+  "/documentation/threads/insights",
+  "/documentation/threads/reference/insights",
+  "aws.amazon.com/blogs/big-data/define-metrics-once-and-keep-them-correct-with-the-dbt-semantic-layer-on-amazon-redshift",
+  "creators.facebook.com/blog/introducing-views-to-simplify-content",
+  "developers.google.com/google-ads/api/fields/v26/metrics",
+  "marketing-dictionary.org/a/average-price-per-unit",
+  "marketing-dictionary.org/c/conversion",
+  "marketing-dictionary.org/c/cost-per-order",
+  "marketing-dictionary.org/c/customer-lifetime-value",
+  "marketing-dictionary.org/i/incrementality",
+  "marketing-dictionary.org/m/margin",
+  "marketing-dictionary.org/m/marketing-return-on-investment",
+  "marketing-dictionary.org/m/marketing-spending",
+  "marketing-dictionary.org/m/markup",
+  "marketing-dictionary.org/p/payback",
+  "marketing-dictionary.org/p/profit-based-sales-targets",
+  "marketing-dictionary.org/r/retention-rate",
+  "marketing-dictionary.org/r/return-on-ad-spend",
+  "marketing-dictionary.org/r/return-on-investment",
+  "marketing-dictionary.org/wp-json/wp/v2/search",
+  "openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin",
+  "openstax.org/books/principles-marketing/pages/16-3-metrics-used-to-evaluate-the-success-of-online-marketing",
+  "openstax.org/books/principles-marketing/pages/2-4-marketing-plan-progress-using-metrics",
+  "www.adexchanger.com/adexplainer/why-you-should-know-and-use-the-marketing-efficiency-ratio-metric",
+  "www.facebook.com/business/help/1003979519710721",
+  "www.facebook.com/business/help/102928543574299",
+  "www.facebook.com/business/help/1029827880390718",
+  "www.facebook.com/business/help/1092662031214127",
+  "www.facebook.com/business/help/1098122253564910",
+  "www.facebook.com/business/help/1283504535023899",
+  "www.facebook.com/business/help/137885479949032",
+  "www.facebook.com/business/help/1406571646230212",
+  "www.facebook.com/business/help/144825579583746",
+  "www.facebook.com/business/help/1458994390807018",
+  "www.facebook.com/business/help/1461718327429941",
+  "www.facebook.com/business/help/1509669779057838",
+  "www.facebook.com/business/help/1546570362238584",
+  "www.facebook.com/business/help/156247174759614",
+  "www.facebook.com/business/help/1641651316083156",
+  "www.facebook.com/business/help/1654277868148371",
+  "www.facebook.com/business/help/1659445627614625",
+  "www.facebook.com/business/help/1691983057707189",
+  "www.facebook.com/business/help/1695754927158071",
+  "www.facebook.com/business/help/172641445757289",
+  "www.facebook.com/business/help/1736088569845993",
+  "www.facebook.com/business/help/1792720544284355",
+  "www.facebook.com/business/help/1796060333844808",
+  "www.facebook.com/business/help/1803093376646651",
+  "www.facebook.com/business/help/181058782494426",
+  "www.facebook.com/business/help/1848669175353398",
+  "www.facebook.com/business/help/186560398499760",
+  "www.facebook.com/business/help/200322347047101",
+  "www.facebook.com/business/help/200955703676800",
+  "www.facebook.com/business/help/2038363993156008",
+  "www.facebook.com/business/help/2057725494492853",
+  "www.facebook.com/business/help/229718404167277",
+  "www.facebook.com/business/help/231556553982789",
+  "www.facebook.com/business/help/2351270371824148",
+  "www.facebook.com/business/help/2366718460372682%20y%201271619100603114",
+  "www.facebook.com/business/help/272487833189895",
+  "www.facebook.com/business/help/274294333328345",
+  "www.facebook.com/business/help/283579896000936",
+  "www.facebook.com/business/help/303639570334185",
+  "www.facebook.com/business/help/336724533157327",
+  "www.facebook.com/business/help/3499572073626051,%201356268495231843,%201329822420714248,%20331612538028890",
+  "www.facebook.com/business/help/389270858241293",
+  "www.facebook.com/business/help/403110480493160",
+  "www.facebook.com/business/help/453888373437795%20y%20400970175546156",
+  "www.facebook.com/business/help/458681590974355,%201210102949141763,%20337196340694086,%201098122253564910",
+  "www.facebook.com/business/help/460276478298895",
+  "www.facebook.com/business/help/471190536725647",
+  "www.facebook.com/business/help/482313771081200",
+  "www.facebook.com/business/help/491429337684346",
+  "www.facebook.com/business/help/560163334110364",
+  "www.facebook.com/business/help/574941489951914",
+  "www.facebook.com/business/help/606374679466768",
+  "www.facebook.com/business/help/611432918970668",
+  "www.facebook.com/business/help/617529305373441",
+  "www.facebook.com/business/help/654970342692714",
+  "www.facebook.com/business/help/659185130844708",
+  "www.facebook.com/business/help/674769555983979",
+  "www.facebook.com/business/help/675615482516035",
+  "www.facebook.com/business/help/683065845109838",
+  "www.facebook.com/business/help/710746785663278",
+  "www.facebook.com/business/help/743427195703387",
+  "www.facebook.com/business/help/753932008002620",
+  "www.facebook.com/business/help/762109693832964",
+  "www.facebook.com/business/help/765081237991954",
+  "www.facebook.com/business/help/787506997938504",
+  "www.facebook.com/business/help/788388387972460",
+  "www.facebook.com/business/help/826924984184747",
+  "www.facebook.com/business/help/856603834384968",
+  "www.facebook.com/business/help/877711998984611",
+  "www.facebook.com/business/help/928745330472862",
+  "www.facebook.com/business/help/metrics-labeling",
+  "www.facebook.com/help/274400362581037",
+  "www.practicalecommerce.com/one-metric-for-total-marketing-payoff"
+ ],
+ "filas": [
+  {
+   "clave": "docs:/devpolicy",
+   "estado": "descartada",
+   "motivo": "Política, términos, privacidad o licencia: no publica métricas."
+  },
+  {
+   "clave": "docs:/docs/graph-api",
+   "estado": "cubierta",
+   "areas": [
+    "organico"
+   ],
+   "rutas": [
+    "/docs/graph-api"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "docs:/docs/graph-api/webhooks",
+   "estado": "descartada",
+   "motivo": "Transporte de eventos (webhooks): no define métricas; el `pricing` del webhook de estado de WhatsApp está cubierto en mensajería."
+  },
+  {
+   "clave": "docs:/docs/license",
+   "estado": "descartada",
+   "motivo": "Política, términos, privacidad o licencia: no publica métricas."
+  },
+  {
+   "clave": "docs:/docs/privacy",
+   "estado": "descartada",
+   "motivo": "Política, términos, privacidad o licencia: no publica métricas."
+  },
+  {
+   "clave": "docs:/documentation/admin-center",
+   "estado": "descartada",
+   "motivo": "Administración, portabilidad de datos o descubrimiento de creadores: no publica métricas del análisis de una cuenta propia."
+  },
+  {
+   "clave": "docs:/documentation/ads-commerce/catalog",
+   "estado": "descartada",
+   "motivo": "Catálogo y Commerce Platform: inventario, pedidos y reportes financieros de la tienda (pagos, transacciones, impuestos), no métricas de análisis; las ventas atribuidas a anuncios se miden en Insights."
+  },
+  {
+   "clave": "docs:/documentation/ads-commerce/ccco",
+   "estado": "cubierta",
+   "areas": [
+    "medicion"
+   ],
+   "rutas": [
+    "/documentation/ads-commerce/ccco"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "docs:/documentation/ads-commerce/commerce-platform",
+   "estado": "descartada",
+   "motivo": "Catálogo y Commerce Platform: inventario, pedidos y reportes financieros de la tienda (pagos, transacciones, impuestos), no métricas de análisis; las ventas atribuidas a anuncios se miden en Insights."
+  },
+  {
+   "clave": "docs:/documentation/ads-commerce/conversions-api",
+   "estado": "cubierta",
+   "areas": [
+    "medicion",
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/ads-commerce/conversions-api"
+   ],
+   "paginas": 13
+  },
+  {
+   "clave": "docs:/documentation/ads-commerce/gateway-products/conversions-api-gateway",
+   "estado": "descartada",
+   "motivo": "Infraestructura del Conversions API Gateway / Signals Gateway (hospedaje, control): no define métricas de análisis."
+  },
+  {
+   "clave": "docs:/documentation/ads-commerce/gateway-products/signals-gateway",
+   "estado": "descartada",
+   "motivo": "Infraestructura del Conversions API Gateway / Signals Gateway (hospedaje, control): no define métricas de análisis."
+  },
+  {
+   "clave": "docs:/documentation/ads-commerce/marketing-api",
+   "estado": "cubierta",
+   "areas": [
+    "anuncios",
+    "medicion",
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/ads-commerce/marketing-api"
+   ],
+   "paginas": 30
+  },
+  {
+   "clave": "docs:/documentation/ads-commerce/marketing-api/auto-ads",
+   "estado": "descartada",
+   "motivo": "Formato de anuncio (automotriz): sus métricas son las de Insights (cubiertas)."
+  },
+  {
+   "clave": "docs:/documentation/android",
+   "estado": "descartada",
+   "motivo": "SDK de cliente: no publica métricas; los eventos de app que envía se miden en App Events y Conversions API (cubiertos en medición)."
+  },
+  {
+   "clave": "docs:/documentation/app-ads",
+   "estado": "cubierta",
+   "areas": [
+    "medicion"
+   ],
+   "rutas": [
+    "/documentation/app-ads"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "docs:/documentation/app-events",
+   "estado": "cubierta",
+   "areas": [
+    "medicion"
+   ],
+   "rutas": [
+    "/documentation/app-events"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "docs:/documentation/applinks",
+   "estado": "descartada",
+   "motivo": "Compartir, plugins, enlaces de app o juegos: no publican métricas de análisis de anuncios, orgánico ni mensajería."
+  },
+  {
+   "clave": "docs:/documentation/audience-network",
+   "estado": "descartada",
+   "motivo": "Índice de Audience Network o App Ads sin métricas propias legibles (leído por el extractor de medición)."
+  },
+  {
+   "clave": "docs:/documentation/business-messaging/instagram-messaging",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/instagram-messaging"
+   ],
+   "paginas": 2
+  },
+  {
+   "clave": "docs:/documentation/business-messaging/messenger-platform",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/messenger-platform"
+   ],
+   "paginas": 3
+  },
+  {
+   "clave": "docs:/documentation/business-messaging/whatsapp/flows",
+   "estado": "descartada",
+   "motivo": "WhatsApp Flows: la página de métricas de Flows responde «No se pudo encontrar la página» (registrado por el extractor de mensajería)."
+  },
+  {
+   "clave": "docs:/documentation/business-messaging/whatsapp/overview",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/whatsapp"
+   ],
+   "paginas": 24
+  },
+  {
+   "clave": "docs:/documentation/business-sdk",
+   "estado": "descartada",
+   "motivo": "SDK de cliente: no publica métricas; los eventos de app que envía se miden en App Events y Conversions API (cubiertos en medición)."
+  },
+  {
+   "clave": "docs:/documentation/data-portability",
+   "estado": "descartada",
+   "motivo": "Administración, portabilidad de datos o descubrimiento de creadores: no publica métricas del análisis de una cuenta propia."
+  },
+  {
+   "clave": "docs:/documentation/development",
+   "estado": "cubierta",
+   "areas": [
+    "medicion",
+    "mensajeria",
+    "organico"
+   ],
+   "rutas": [
+    "/documentation/development"
+   ],
+   "paginas": 8
+  },
+  {
+   "clave": "docs:/documentation/facebook-login",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "docs:/documentation/facebook-login/ios/limited-login",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "docs:/documentation/facebook-login/login-connect",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "docs:/documentation/fb-creator-discovery",
+   "estado": "descartada",
+   "motivo": "Administración, portabilidad de datos o descubrimiento de creadores: no publica métricas del análisis de una cuenta propia."
+  },
+  {
+   "clave": "docs:/documentation/games",
+   "estado": "descartada",
+   "motivo": "Compartir, plugins, enlaces de app o juegos: no publican métricas de análisis de anuncios, orgánico ni mensajería."
+  },
+  {
+   "clave": "docs:/documentation/instagram-platform",
+   "estado": "cubierta",
+   "areas": [
+    "organico"
+   ],
+   "rutas": [
+    "/documentation/instagram-platform"
+   ],
+   "paginas": 6
+  },
+  {
+   "clave": "docs:/documentation/ios",
+   "estado": "descartada",
+   "motivo": "SDK de cliente: no publica métricas; los eventos de app que envía se miden en App Events y Conversions API (cubiertos en medición)."
+  },
+  {
+   "clave": "docs:/documentation/javascript",
+   "estado": "descartada",
+   "motivo": "SDK de cliente: no publica métricas; los eventos de app que envía se miden en App Events y Conversions API (cubiertos en medición)."
+  },
+  {
+   "clave": "docs:/documentation/live-video-api",
+   "estado": "descartada",
+   "motivo": "La guía de Live Video API no publica métricas (2,655 caracteres leídos el 2026-12-04, sin insights)."
+  },
+  {
+   "clave": "docs:/documentation/mcp",
+   "estado": "descartada",
+   "motivo": "Servidor MCP de Meta: superficie de herramientas, no define métricas (las de anuncios que expone son las de Insights, cubiertas)."
+  },
+  {
+   "clave": "docs:/documentation/meta-business-agent/overview",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/meta-business-agent"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "docs:/documentation/meta-pixel",
+   "estado": "cubierta",
+   "areas": [
+    "medicion"
+   ],
+   "rutas": [
+    "/documentation/meta-pixel"
+   ],
+   "paginas": 3
+  },
+  {
+   "clave": "docs:/documentation/pages-api",
+   "estado": "cubierta",
+   "areas": [
+    "organico"
+   ],
+   "rutas": [
+    "/documentation/pages-api"
+   ],
+   "paginas": 3
+  },
+  {
+   "clave": "docs:/documentation/plugins",
+   "estado": "descartada",
+   "motivo": "Compartir, plugins, enlaces de app o juegos: no publican métricas de análisis de anuncios, orgánico ni mensajería."
+  },
+  {
+   "clave": "docs:/documentation/rest-api/overview",
+   "estado": "descartada",
+   "motivo": "Índice o portada de la documentación: puerta a las secciones, sin métricas propias."
+  },
+  {
+   "clave": "docs:/documentation/sharing",
+   "estado": "descartada",
+   "motivo": "Compartir, plugins, enlaces de app o juegos: no publican métricas de análisis de anuncios, orgánico ni mensajería."
+  },
+  {
+   "clave": "docs:/documentation/threads",
+   "estado": "cubierta",
+   "areas": [
+    "organico"
+   ],
+   "rutas": [
+    "/documentation/threads"
+   ],
+   "paginas": 3
+  },
+  {
+   "clave": "docs:/documentation/unity",
+   "estado": "descartada",
+   "motivo": "SDK de cliente: no publica métricas; los eventos de app que envía se miden en App Events y Conversions API (cubiertos en medición)."
+  },
+  {
+   "clave": "docs:/documentation/video-api/page-stories-api",
+   "estado": "descartada",
+   "motivo": "La guía de Stories enlaza «Stories Insights Reference» (/docs/graph-api/reference/stories/insights), que responde 404 con navegador el 2026-12-04: no hay métricas legibles."
+  },
+  {
+   "clave": "docs:/terms",
+   "estado": "descartada",
+   "motivo": "Política, términos, privacidad o licencia: no publica métricas."
+  },
+  {
+   "clave": "docs:https://dev.meta.ai",
+   "estado": "descartada",
+   "motivo": "Modelos de IA de Meta (otro producto): no publica métricas de anuncios ni de páginas."
+  },
+  {
+   "clave": "docs:https://dev.meta.ai/docs",
+   "estado": "descartada",
+   "motivo": "Modelos de IA de Meta (otro producto): no publica métricas de anuncios ni de páginas."
+  },
+  {
+   "clave": "docs:https://github.com/facebookarchive/php-graph-sdk/tree/master/docs",
+   "estado": "descartada",
+   "motivo": "SDK de cliente: no publica métricas; los eventos de app que envía se miden en App Events y Conversions API (cubiertos en medición)."
+  },
+  {
+   "clave": "docs:https://www.wit.ai",
+   "estado": "descartada",
+   "motivo": "Modelos de IA de Meta (otro producto): no publica métricas de anuncios ni de páginas."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Account assets",
+   "estado": "descartada",
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Ads that click to WhatsApp",
+   "estado": "descartada",
+   "motivo": "Guía de anuncios que abren WhatsApp (configurarlos): sus métricas son acciones de Insights (conversaciones iniciadas, costo por conversación), cubiertas en mensajería con su cita del Centro de ayuda; la ventana gratuita (FEP) se cita de la página de precios."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Analytics",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/whatsapp/analytics"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Authentication messages",
+   "estado": "descartada",
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Calling",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/whatsapp/calling/pricing"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Catalogs",
+   "estado": "descartada",
+   "motivo": "Catálogo y Commerce Platform: inventario, pedidos y reportes financieros de la tienda (pagos, transacciones, impuestos), no métricas de análisis; las ventas atribuidas a anuncios se miden en Insights."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Conversation Routing",
+   "estado": "descartada",
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Data, Privacy, &amp; Policy",
+   "estado": "descartada",
+   "motivo": "Política, términos, privacidad o licencia: no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Direct Send messages",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/whatsapp/direct-send/view-insights-and-analytics"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Get started",
+   "estado": "descartada",
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Groups",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/whatsapp/groups/pricing"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#In-App Signup",
+   "estado": "descartada",
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Marketing messages",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/whatsapp/marketing-messages/pricing",
+    "/documentation/business-messaging/whatsapp/marketing-messages/optimization-features/view-analytics",
+    "/documentation/business-messaging/whatsapp/marketing-messages/pricing/max-price-billing-sku",
+    "/documentation/business-messaging/whatsapp/marketing-messages/view-metrics",
+    "/documentation/business-messaging/whatsapp/marketing-messages/measure-conversion",
+    "/documentation/business-messaging/whatsapp/marketing-messages/track-click-events"
+   ],
+   "paginas": 6
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Messaging features",
+   "estado": "descartada",
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Overview",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/whatsapp/pricing",
+    "/documentation/business-messaging/whatsapp/pricing/non-template-messages",
+    "/documentation/business-messaging/whatsapp/pricing/deprecated",
+    "/documentation/business-messaging/whatsapp/pricing/conversation-based-pricing",
+    "/documentation/business-messaging/whatsapp/pricing/authentication-international-rates",
+    "/documentation/business-messaging/whatsapp/pricing/ai-providers"
+   ],
+   "paginas": 6
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Partners",
+   "estado": "descartada",
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Payments",
+   "estado": "descartada",
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Service messages",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/whatsapp/messages/send-messages"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Support",
+   "estado": "descartada",
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Template fundamentals",
+   "estado": "descartada",
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Utility messages",
+   "estado": "descartada",
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#Webhooks",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/whatsapp/webhooks/reference/messages/status",
+    "/documentation/business-messaging/whatsapp/webhooks/reference/pricing",
+    "/documentation/business-messaging/whatsapp/webhooks/reference/messages/text"
+   ],
+   "paginas": 3
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/llms.txt#WhatsApp Business Platform",
+   "estado": "descartada",
+   "motivo": "Guía operativa de WhatsApp (configuración, envío, soporte): sus páginas no publican métricas; los precios, las ventanas y la analítica están cubiertos en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#Application",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#Business",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#Groups",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#Media",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#Message History",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#User",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#Webhooks",
+   "estado": "descartada",
+   "motivo": "Transporte de eventos (webhooks): no define métricas; el `pricing` del webhook de estado de WhatsApp está cubierto en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Account Number",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Account",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/whatsapp/reference/whatsapp-business-account/whatsapp-business-account-api",
+    "/documentation/business-messaging/whatsapp/reference/whatsapp-business-account/whatsapp-flow-metric-data-point-api"
+   ],
+   "paginas": 2
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Account Migration Intent",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Bot",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Phone Number",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Pre Verified Phone Number",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Profile",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/reference/llms.txt#WhatsApp Business Solution",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de WhatsApp (cuenta, número, medios, perfil, grupos, historial): no publica métricas; la analítica de la cuenta (analytics, pricing_analytics, template_analytics) está cubierta."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/instagram-messaging/llms.txt#*",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/instagram-messaging/overview",
+    "/documentation/business-messaging/instagram-messaging/marketing-messages"
+   ],
+   "paginas": 2
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/llms.txt#*",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/measure-performance",
+    "/documentation/business-messaging/messenger-platform/analytics/messaging-insights",
+    "/documentation/business-messaging/messenger-platform/analytics"
+   ],
+   "paginas": 3
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Add a label to a thread for a Messenger page",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Business messaging feature status",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Conversation routing: Extend thread control API",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Conversation routing: Pass thread control API",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Conversation routing: Release thread control API",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Conversation routing: Request thread control API",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Conversation routing: Take thread control API",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Manage custom labels for a Messenger user",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Manage custom labels for a page",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Manage custom user settings for a Messenger page",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger Message Attachments",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger Message Reactions",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger Message Shares",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger Page Conversations",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger Platform Message Attachments Upload API",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger Platform Send API",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Messenger/IGv2 Page Moderate Conversations",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Calls",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Messaging Feature Review",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Messenger Call Permissions",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Messenger Call Settings",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Messenger Profile",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Status API",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Page Thread Owner",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Retrieve Messenger conversations for a user",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Retrieve Messenger threads for a user",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Retrieve a Messenger bot persona",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Retrieve a thread label for a Messenger page",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/messenger-platform/reference/llms.txt#Retrieve personas for a Messenger page",
+   "estado": "descartada",
+   "motivo": "Endpoint operativo de Messenger (envío, etiquetas, control del hilo, llamadas, perfil): no publica métricas; la Messaging Insights API está cubierta en mensajería."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/flows/llms.txt#*",
+   "estado": "descartada",
+   "motivo": "WhatsApp Flows: la página de métricas de Flows responde «No se pudo encontrar la página» (registrado por el extractor de mensajería)."
+  },
+  {
+   "clave": "llms:/documentation/business-messaging/whatsapp/flows/reference/api-for-whatsapp-flows/llms.txt#API for WhatsApp Flows",
+   "estado": "descartada",
+   "motivo": "WhatsApp Flows: la página de métricas de Flows responde «No se pudo encontrar la página» (registrado por el extractor de mensajería)."
+  },
+  {
+   "clave": "llms:/documentation/pages-api/llms.txt#*",
+   "estado": "cubierta",
+   "areas": [
+    "organico"
+   ],
+   "rutas": [
+    "/documentation/pages-api/platforminsights/page/deprecated-metrics",
+    "/documentation/pages-api/changelog",
+    "/documentation/pages-api/platforminsights/page"
+   ],
+   "paginas": 3
+  },
+  {
+   "clave": "llms:/documentation/instagram-platform/llms.txt#*",
+   "estado": "cubierta",
+   "areas": [
+    "organico"
+   ],
+   "rutas": [
+    "/documentation/instagram-platform/api-reference/instagram-user/insights",
+    "/documentation/instagram-platform/insights",
+    "/documentation/instagram-platform/changelog",
+    "/documentation/instagram-platform/instagram-graph-api/reference/ig-user",
+    "/documentation/instagram-platform/reference/instagram-media/insights",
+    "/documentation/instagram-platform/reference/instagram-media"
+   ],
+   "paginas": 6
+  },
+  {
+   "clave": "llms:/documentation/sharing/llms.txt#*",
+   "estado": "descartada",
+   "motivo": "Compartir, plugins, enlaces de app o juegos: no publican métricas de análisis de anuncios, orgánico ni mensajería."
+  },
+  {
+   "clave": "llms:/documentation/plugins/llms.txt#*",
+   "estado": "descartada",
+   "motivo": "Compartir, plugins, enlaces de app o juegos: no publican métricas de análisis de anuncios, orgánico ni mensajería."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/llms.txt#Ads AI Connectors",
+   "estado": "cubierta",
+   "areas": [
+    "anuncios"
+   ],
+   "rutas": [
+    "/documentation/ads-commerce/ads-ai-connectors/ads-cli/insights"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/llms.txt#Affiliate Partnerships",
+   "estado": "descartada",
+   "motivo": "Programa de afiliados (API para plataformas socias): no es el análisis de la cuenta del anunciante."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/llms.txt#Catalog",
+   "estado": "descartada",
+   "motivo": "Catálogo y Commerce Platform: inventario, pedidos y reportes financieros de la tienda (pagos, transacciones, impuestos), no métricas de análisis; las ventas atribuidas a anuncios se miden en Insights."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/llms.txt#Commerce Platform",
+   "estado": "descartada",
+   "motivo": "Catálogo y Commerce Platform: inventario, pedidos y reportes financieros de la tienda (pagos, transacciones, impuestos), no métricas de análisis; las ventas atribuidas a anuncios se miden en Insights."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/llms.txt#Conversions API",
+   "estado": "cubierta",
+   "areas": [
+    "medicion",
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events",
+    "/documentation/ads-commerce/conversions-api/offline-events",
+    "/documentation/ads-commerce/conversions-api/app-events",
+    "/documentation/ads-commerce/conversions-api/parameters/server-event",
+    "/documentation/ads-commerce/conversions-api/dataset-quality-api",
+    "/documentation/ads-commerce/conversions-api/verifying-setup",
+    "/documentation/ads-commerce/conversions-api/dataset-quality-api/offline-events",
+    "/documentation/ads-commerce/conversions-api/parameters/custom-data",
+    "/documentation/ads-commerce/conversions-api",
+    "/documentation/ads-commerce/conversions-api/dataset-quality-api/crm-events",
+    "/documentation/ads-commerce/conversions-api/best-practices",
+    "/documentation/ads-commerce/conversions-api/guides/gateway/telemetry"
+   ],
+   "paginas": 13
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/llms.txt#Conversions API Gateway and Signals Gateway",
+   "estado": "cubierta",
+   "areas": [
+    "medicion"
+   ],
+   "rutas": [
+    "/documentation/ads-commerce/gateway-products/gateway-control-plane-api/objects"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/llms.txt#Marketing API",
+   "estado": "cubierta",
+   "areas": [
+    "anuncios",
+    "medicion",
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/ads-commerce/marketing-api/insights/breakdowns",
+    "/documentation/ads-commerce/marketing-api/out-of-cycle-changes/occ-2025",
+    "/documentation/ads-commerce/marketing-api/insights/best-practices",
+    "/documentation/ads-commerce/ccco",
+    "/documentation/ads-commerce/marketing-api/guides/lift-studies",
+    "/documentation/ads-commerce/marketing-api/guides/split-testing",
+    "/documentation/ads-commerce/marketing-api/insights/marketing-mix-modeling",
+    "/documentation/ads-commerce/marketing-api/insights",
+    "/documentation/ads-commerce/marketing-api/insights/feature-settings",
+    "/documentation/ads-commerce/marketing-api/insights/error-codes",
+    "/documentation/ads-commerce/marketing-api/tracking-specs",
+    "/documentation/ads-commerce/marketing-api/insights-api/ads-volume"
+   ],
+   "paginas": 19
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/llms.txt#Overview",
+   "estado": "descartada",
+   "motivo": "Índice o portada de la documentación: puerta a las secciones, sin métricas propias."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad",
+   "estado": "cubierta",
+   "areas": [
+    "anuncios",
+    "medicion",
+    "mensajeria",
+    "negocio"
+   ],
+   "rutas": [
+    "/documentation/ads-commerce/graph-api/reference/adgroup/insights"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad Account",
+   "estado": "cubierta",
+   "areas": [
+    "anuncios",
+    "medicion",
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/ads-commerce/marketing-api/reference/ad-account/insights",
+    "/documentation/ads-commerce/marketing-api/reference/ad-account/campaign_attribution_options"
+   ],
+   "paginas": 2
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad Account User",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad Activity",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad Campaign",
+   "estado": "cubierta",
+   "areas": [
+    "anuncios",
+    "medicion"
+   ],
+   "rutas": [
+    "/documentation/ads-commerce/marketing-api/reference/ad-campaign-group",
+    "/documentation/ads-commerce/marketing-api/reference/ad-campaign-group/insights"
+   ],
+   "paginas": 2
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad Creative",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad Image",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad Labels",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad Preview Plugin",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad Previews",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad Promoted Object",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad Set",
+   "estado": "cubierta",
+   "areas": [
+    "anuncios",
+    "medicion"
+   ],
+   "rutas": [
+    "/documentation/ads-commerce/marketing-api/reference/ad-campaign/insights",
+    "/documentation/ads-commerce/marketing-api/reference/ad-campaign"
+   ],
+   "paginas": 2
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ad Study",
+   "estado": "descartada",
+   "motivo": "Ad Study: el objeto que configura estudios de lift y pruebas A/B (celdas, objetivos); sus resultados (conversions_*, sales_*, confianza) se citan del glosario de Lift del Centro de ayuda, cubierto en medición."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Ads Pixel",
+   "estado": "descartada",
+   "motivo": "Ads Pixel: endpoints operativos del píxel (configuración, estadísticas de recepción); los eventos estándar, el valor y la deduplicación están cubiertos en medición (Meta Pixel y Conversions API)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Business",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Business Role Request",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Business User",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Catalog Suggestions for Showing Products",
+   "estado": "descartada",
+   "motivo": "Catálogo y Commerce Platform: inventario, pedidos y reportes financieros de la tienda (pagos, transacciones, impuestos), no métricas de análisis; las ventas atribuidas a anuncios se miden en Insights."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Currencies",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Custom Audience Targeting",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#High Demand Period",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Image Crop",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Integrity Appeals API",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Product Catalog",
+   "estado": "descartada",
+   "motivo": "Catálogo y Commerce Platform: inventario, pedidos y reportes financieros de la tienda (pagos, transacciones, impuestos), no métricas de análisis; las ventas atribuidas a anuncios se miden en Insights."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#Reach and Frequency Prediction",
+   "estado": "descartada",
+   "motivo": "Predicciones para comprar alcance y frecuencia (reservas): estimaciones previas, no resultados de una campaña."
+  },
+  {
+   "clave": "llms:/documentation/ads-commerce/marketing-api/reference/llms.txt#System User",
+   "estado": "descartada",
+   "motivo": "Objeto de configuración o de cuenta de la Marketing API: no publica métricas (las de los anuncios viven en las aristas /insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#Android",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#Best Practices",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#Create an app",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#Facebook Login",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#Facebook Login for Business",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#For Devices",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#Login Connect with Messenger",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#Managed Meta Accounts &amp; Third-party Integrations",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#Manually Build a Login Flow",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#Map Users Across Apps and Pages",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#Overview",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#Re-Authentication",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#Test Login Flow",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#User Experience Design",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#Web",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/facebook-login/llms.txt#iOS",
+   "estado": "descartada",
+   "motivo": "Autenticación (Facebook Login): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#App Dashboard",
+   "estado": "descartada",
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Build and Test",
+   "estado": "descartada",
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Create an App",
+   "estado": "descartada",
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Features Reference",
+   "estado": "descartada",
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Graph API Changelog",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria",
+    "organico"
+   ],
+   "rutas": [
+    "/documentation/development/graph-api/changelog/version25.0",
+    "/documentation/development/graph-api/changelog",
+    "/documentation/development/graph-api/changelog/version22.0",
+    "/documentation/development/graph-api/changelog/version23.0",
+    "/documentation/development/graph-api/changelog/version24.0",
+    "/documentation/development/graph-api/changelog/version26.0",
+    "/documentation/development/graph-api/changelog/version27.0"
+   ],
+   "paginas": 7
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Maintaining Data Access",
+   "estado": "descartada",
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Meta App Development",
+   "estado": "descartada",
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Permissions",
+   "estado": "descartada",
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Register",
+   "estado": "descartada",
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Release",
+   "estado": "descartada",
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Support",
+   "estado": "descartada",
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Terms and Policies",
+   "estado": "descartada",
+   "motivo": "Política, términos, privacidad o licencia: no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Transfer Ownership",
+   "estado": "descartada",
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Trust Center",
+   "estado": "descartada",
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/development/llms.txt#Use Case Customization",
+   "estado": "descartada",
+   "motivo": "Desarrollo de apps (registro, permisos, publicación, soporte): no publica métricas."
+  },
+  {
+   "clave": "llms:/documentation/mcp/llms.txt#*",
+   "estado": "descartada",
+   "motivo": "Servidor MCP de Meta: superficie de herramientas, no define métricas (las de anuncios que expone son las de Insights, cubiertas)."
+  },
+  {
+   "clave": "llms:/documentation/meta-business-agent/llms.txt#API reference",
+   "estado": "descartada",
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
+  },
+  {
+   "clave": "llms:/documentation/meta-business-agent/llms.txt#About",
+   "estado": "descartada",
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
+  },
+  {
+   "clave": "llms:/documentation/meta-business-agent/llms.txt#Add a capability",
+   "estado": "descartada",
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
+  },
+  {
+   "clave": "llms:/documentation/meta-business-agent/llms.txt#Agent configuration",
+   "estado": "descartada",
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
+  },
+  {
+   "clave": "llms:/documentation/meta-business-agent/llms.txt#Build an agent",
+   "estado": "descartada",
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
+  },
+  {
+   "clave": "llms:/documentation/meta-business-agent/llms.txt#Connectors",
+   "estado": "descartada",
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
+  },
+  {
+   "clave": "llms:/documentation/meta-business-agent/llms.txt#Evaluation and events",
+   "estado": "descartada",
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
+  },
+  {
+   "clave": "llms:/documentation/meta-business-agent/llms.txt#Get started",
+   "estado": "descartada",
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
+  },
+  {
+   "clave": "llms:/documentation/meta-business-agent/llms.txt#How-to guides",
+   "estado": "descartada",
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
+  },
+  {
+   "clave": "llms:/documentation/meta-business-agent/llms.txt#Insights",
+   "estado": "cubierta",
+   "areas": [
+    "mensajeria"
+   ],
+   "rutas": [
+    "/documentation/meta-business-agent/reference/insights/business-agent-usage-insights"
+   ],
+   "paginas": 1
+  },
+  {
+   "clave": "llms:/documentation/meta-business-agent/llms.txt#Instructions",
+   "estado": "descartada",
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
+  },
+  {
+   "clave": "llms:/documentation/meta-business-agent/llms.txt#Knowledge",
+   "estado": "descartada",
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
+  },
+  {
+   "clave": "llms:/documentation/meta-business-agent/llms.txt#Support",
+   "estado": "descartada",
+   "motivo": "Meta Business Agent (configurar el agente, conocimiento, conectores): no publica métricas; su uso y su costo están cubiertos en mensajería (sección Insights)."
+  },
+  {
+   "clave": "llms:/documentation/threads/llms.txt#*",
+   "estado": "cubierta",
+   "areas": [
+    "organico"
+   ],
+   "rutas": [
+    "/documentation/threads/insights",
+    "/documentation/threads/reference/insights",
+    "/documentation/threads/changelog"
+   ],
+   "paginas": 3
+  },
+  {
+   "clave": "llms:/documentation/android/llms.txt#*",
+   "estado": "descartada",
+   "motivo": "SDK de cliente: no publica métricas; los eventos de app que envía se miden en App Events y Conversions API (cubiertos en medición)."
+  },
+  {
+   "clave": "llms:/documentation/ios/llms.txt#*",
+   "estado": "descartada",
+   "motivo": "SDK de cliente: no publica métricas; los eventos de app que envía se miden en App Events y Conversions API (cubiertos en medición)."
+  },
+  {
+   "clave": "llms:/documentation/javascript/llms.txt#*",
+   "estado": "descartada",
+   "motivo": "SDK de cliente: no publica métricas; los eventos de app que envía se miden en App Events y Conversions API (cubiertos en medición)."
+  },
+  {
+   "clave": "llms:/documentation/unity/llms.txt#*",
+   "estado": "descartada",
+   "motivo": "SDK de cliente: no publica métricas; los eventos de app que envía se miden en App Events y Conversions API (cubiertos en medición)."
+  },
+  {
+   "clave": "llms:/documentation/business-sdk/llms.txt#*",
+   "estado": "descartada",
+   "motivo": "SDK de cliente: no publica métricas; los eventos de app que envía se miden en App Events y Conversions API (cubiertos en medición)."
+  }
+ ]
+}

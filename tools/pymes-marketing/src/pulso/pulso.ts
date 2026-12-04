@@ -69,7 +69,7 @@ function anuncios(cs: readonly Campana[] | null | undefined): Vista {
   if (!cs || cs.length === 0) return na('Anuncios', 'no se cargó la exportación del Administrador de anuncios');
   const peor = (['problema', 'vigilar', 'funciona'] as const).find((v) => cs.some((c) => c.veredicto === v));
   const estado: EstadoDeVista = peor === 'problema' ? 'problema' : peor === 'vigilar' ? 'revisar' : peor === 'funciona' ? 'bien' : 'n/a';
-  const lineas = cs.map((c) => `${c.nombre}: ${formatoPesosRedondo(c.gasto)} gastados · ${c.resultados ?? 'sin medición de'} resultados${c.costoPorResultado ? ` a ${formatoPesosRedondo(c.costoPorResultado)} c/u` : ''} · ${c.veredicto} (${c.porque})`);
+  const lineas = cs.map((c) => `${c.nombre}: ${formatoPesosRedondo(c.gasto)} gastados · ${c.tiposDeResultado.length > 1 ? 'tipos distintos de' : (c.resultados ?? 'sin medición de')} resultados${c.costoPorResultado ? ` a ${formatoPesosRedondo(c.costoPorResultado)} c/u` : ''} · ${c.veredicto} (${c.porque})`);
   return { nombre: 'Anuncios', estado, lineas: ['contra tu propio promedio, no contra referencias de internet', ...lineas], motivo: estado === 'n/a' ? 'ninguna campaña tiene medición suficiente' : null };
 }
 

@@ -83,7 +83,7 @@ async function juega(c: Circuito, i: Inquilino, g: Guion, n: number, anuncio: st
 
 export interface Informe {
   filas: FilaMetrica[];
-  porPyme: Record<string, { conversaciones: number; sinHumano: number; conIntencion: number; pagadas: number; mensajesPorConversacion: number; costoMetaUsd: number; costoIaUsd: number; roas: number | null }>;
+  porPyme: Record<string, { conversaciones: number; sinHumano: number; conIntencion: number; pagadas: number; mensajesPorConversacion: number | null; costoMetaUsd: number; costoIaUsd: number; roas: number | null }>;
 }
 
 /** Un día de trabajo simulado en las dos pymes (los 120 guiones), listo para medir. */

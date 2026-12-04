@@ -1,0 +1,12 @@
+{
+ "_comentario": "Config del CLI del Estudio sobre la capa de anuncios de Meta (datos SINTÉTICOS, scripts/sintetico.mjs). Rutas relativas a este archivo; ~ es el home. Antes de consultar: node tools/glosario-meta/scripts/capa.mjs (construye la base). Sin agente: describir, listar y consultar no llaman a ningún modelo.",
+ "metricflow": {
+  "proyecto": ".",
+  "perfiles": ".",
+  "entorno": { "CM_DUCKDB": "~/.cache/glosario-meta/capa_meta.duckdb", "CM_DBT_TARGET": "lectura" }
+ },
+ "tableros": { "meta": "./tableros/meta.json" },
+ "almacen": "~/.estudio-dashboards/meta-sintetico",
+ "corte": "2026-11",
+ "contexto": "Anuncios de Meta, datos sintéticos (glosario de Meta)"
+}

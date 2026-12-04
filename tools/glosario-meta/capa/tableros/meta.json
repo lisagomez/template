@@ -1,0 +1,11 @@
+{
+ "esquema": "estudio.dashboard/1",
+ "titulo": "Anuncios de Meta (sintéticos)",
+ "filtros": { "periodo": { "desde": "2026-09", "hasta": "2026-11" }, "dimensiones": [] },
+ "componentes": [
+  { "id": "kpis", "tipo": "kpis", "metricas": ["spend", "cpm", "inline_link_click_ctr", "purchase_roas"] },
+  { "id": "tendencia", "tipo": "linea", "metrica": "spend", "grano": "month" },
+  { "id": "cpm-campana", "tipo": "barras", "metrica": "cpm", "dimension": "campana__campana_nombre" },
+  { "id": "roas-campana", "tipo": "barras", "metrica": "purchase_roas", "dimension": "campana__campana_nombre" }
+ ]
+}

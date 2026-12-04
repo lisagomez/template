@@ -1,0 +1,409 @@
+# GENERADO por tools/glosario-meta/scripts/genera.mjs desde src/entradas: no se edita, se regenera (L11).
+#
+# Capa semántica de anuncios de Meta sobre datos sintéticos. Cada métrica es una entrada del glosario: su
+# descripción lleva la cita de Meta (o su clase) y su regla de agregación. Fuera de la capa, con su motivo:
+#   - reach: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - frequency: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - social_spend: la capa sintética no trae social_spend
+#   - unique_impressions: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - full_view_impressions: la capa sintética no trae full_view_impressions
+#   - full_view_reach: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - cpp: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - cost_per_unique_click: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - cost_per_unique_inline_link_click: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - cost_per_unique_outbound_click: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - cost_per_action_type: la capa sintética no trae actions
+#   - cost_per_unique_action_type: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - cost_per_conversion: la capa sintética no trae conversions
+#   - cost_per_result: mezcla tipos de resultado entre campañas: la capa expone el costo por cada tipo
+#   - cost_per_objective_result: la capa sintética no trae objective_results
+#   - cost_per_action_result: la capa sintética no trae actions_results
+#   - cost_per_total_action: la capa sintética no trae total_actions
+#   - cost_per_inline_post_engagement: la capa sintética no trae inline_post_engagement
+#   - cost_per_dwell: la capa sintética no trae thumb_stops
+#   - unique_clicks: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - unique_inline_link_clicks: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - unique_outbound_clicks: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - unique_ctr: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - unique_link_clicks_ctr: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - unique_outbound_clicks_ctr: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - website_ctr: agregación razon-sin-componentes: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - call_to_action_clicks: la capa sintética no trae call_to_action_clicks
+#   - website_clicks: la capa sintética no trae website_clicks
+#   - app_store_clicks: la capa sintética no trae app_store_clicks
+#   - deeplink_clicks: la capa sintética no trae deeplink_clicks
+#   - inline_post_engagement: la capa sintética no trae inline_post_engagement
+#   - video_play_actions: la capa sintética no trae video_play_actions__video_view
+#   - video_p25_watched_actions: la capa sintética no trae video_p25_watched_actions__video_view
+#   - video_p50_watched_actions: la capa sintética no trae video_p50_watched_actions__video_view
+#   - video_p75_watched_actions: la capa sintética no trae video_p75_watched_actions__video_view
+#   - video_p95_watched_actions: la capa sintética no trae video_p95_watched_actions__video_view
+#   - video_p100_watched_actions: la capa sintética no trae video_p100_watched_actions__video_view
+#   - video_avg_time_watched_actions: agregación razon-sin-componentes: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - video_30_sec_watched_actions: la capa sintética no trae video_30_sec_watched_actions__video_view
+#   - video_complete_watched_actions: la capa sintética no trae video_complete_watched_actions__video_view
+#   - actions: la capa sintética no trae actions
+#   - action_values: la capa sintética no trae action_values
+#   - unique_actions: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - total_actions: la capa sintética no trae total_actions
+#   - total_unique_actions: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - conversions: la capa sintética no trae conversions
+#   - conversion_values: la capa sintética no trae conversion_values
+#   - website_purchase_roas: la capa sintética no trae website_purchase_value
+#   - mobile_app_purchase_roas: la capa sintética no trae app_purchase_value
+#   - catalog_segment_actions: la capa sintética no trae catalog_segment_actions
+#   - catalog_segment_value: la capa sintética no trae catalog_segment_value
+#   - catalog_segment_value_in_catalog_currency: la capa sintética no trae catalog_segment_value_in_catalog_currency
+#   - catalog_segment_value_mobile_purchase_roas: agregación razon-sin-componentes: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - catalog_segment_value_omni_purchase_roas: agregación razon-sin-componentes: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - catalog_segment_value_website_purchase_roas: agregación razon-sin-componentes: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - actions_per_impression: la capa sintética no trae total_actions
+#   - adjusted_offline_purchase: la capa sintética no trae adjusted_offline_purchase
+#   - converted_product_quantity: la capa sintética no trae converted_product_quantity
+#   - converted_product_value: la capa sintética no trae converted_product_value
+#   - results: mezcla tipos de resultado entre campañas: la capa expone el costo por cada tipo
+#   - result_rate: mezcla tipos de resultado entre campañas: la capa expone el costo por cada tipo
+#   - objective_results: la capa sintética no trae objective_results
+#   - objective_result_rate: la capa sintética no trae objective_results
+#   - actions_results: la capa sintética no trae actions_results
+#   - estimated_ad_recallers: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - estimated_ad_recall_rate: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - cost_per_estimated_ad_recallers: agregación no-aditiva-deduplicada: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - quality_ranking: es una regla, no una cifra
+#   - engagement_rate_ranking: es una regla, no una cifra
+#   - conversion_rate_ranking: es una regla, no una cifra
+#   - card_views: la capa sintética no trae card_views
+#   - thumb_stops: la capa sintética no trae thumb_stops
+#   - dwell_rate: la capa sintética no trae thumb_stops
+#   - actions_offsite_conversion_fb_pixel_purchase: la capa sintética no trae website_purchases
+#   - actions_onsite_conversion_purchase: la capa sintética no trae actions__onsite_conversion_purchase
+#   - actions_app_custom_event_fb_mobile_purchase: la capa sintética no trae actions__app_custom_event_fb_mobile_purchase
+#   - actions_omni_add_to_cart: la capa sintética no trae actions__omni_add_to_cart
+#   - actions_offsite_conversion_fb_pixel_add_to_cart: la capa sintética no trae actions__offsite_conversion_fb_pixel_add_to_cart
+#   - actions_omni_initiated_checkout: la capa sintética no trae actions__omni_initiated_checkout
+#   - actions_offsite_conversion_fb_pixel_initiate_checkout: la capa sintética no trae actions__offsite_conversion_fb_pixel_initiate_checkout
+#   - actions_omni_view_content: la capa sintética no trae actions__omni_view_content
+#   - actions_offsite_conversion_fb_pixel_view_content: la capa sintética no trae actions__offsite_conversion_fb_pixel_view_content
+#   - actions_omni_complete_registration: la capa sintética no trae actions__omni_complete_registration
+#   - actions_offsite_conversion_fb_pixel_lead: la capa sintética no trae actions__offsite_conversion_fb_pixel_lead
+#   - actions_onsite_conversion_lead_grouped: la capa sintética no trae actions__onsite_conversion_lead_grouped
+#   - actions_leadgen_grouped: la capa sintética no trae actions__leadgen_grouped
+#   - actions_offsite_conversion_custom: la capa sintética no trae actions__offsite_conversion_custom
+#   - actions_link_click: la capa sintética no trae link_clicks
+#   - actions_outbound_click: la capa sintética no trae actions__outbound_click
+#   - actions_video_view: la capa sintética no trae actions__video_view
+#   - actions_post_engagement: la capa sintética no trae actions__post_engagement
+#   - actions_page_engagement: la capa sintética no trae actions__page_engagement
+#   - frecuencia_diaria_maxima: agregación maximo: MetricFlow la sumaría entre filas; se pide a Meta en el nivel
+#   - tasa_conversion_clic: mezcla tipos de resultado entre campañas: la capa expone el costo por cada tipo
+version: 2
+
+semantic_models:
+  - name: insights_meta
+    description: "Insights de anuncios de Meta (sintéticos), una fila por anuncio y día."
+    model: ref('fct_insights_anuncio_dia')
+    defaults:
+      agg_time_dimension: fecha
+    entities:
+      - name: fila
+        type: primary
+        expr: fila_id
+      - name: campana
+        type: foreign
+        expr: campaign_id
+      - name: anuncio
+        type: foreign
+        expr: ad_id
+    dimensions:
+      - name: fecha
+        type: time
+        type_params:
+          time_granularity: day
+      - name: ventana_atribucion
+        type: categorical
+        expr: attribution_setting
+    measures:
+      - name: impressions
+        agg: sum
+      - name: spend
+        agg: sum
+      - name: clicks
+        agg: sum
+      - name: inline_link_clicks
+        agg: sum
+      - name: outbound_clicks
+        agg: sum
+      - name: thruplays
+        agg: sum
+      - name: purchase_value
+        agg: sum
+      - name: purchases
+        agg: sum
+      - name: leads
+        agg: sum
+      - name: landing_page_views
+        agg: sum
+      - name: messaging_conversations_started
+        agg: sum
+
+  - name: campanas
+    description: "Campañas (sintéticas): nombre, objetivo y el tipo de resultado que mide cada una."
+    model: ref('dim_campanas')
+    entities:
+      - name: campana
+        type: primary
+        expr: campaign_id
+    dimensions:
+      - name: campana_nombre
+        type: categorical
+        expr: campaign_name
+      - name: objetivo
+        type: categorical
+        expr: objective
+      - name: tipo_resultado
+        type: categorical
+        expr: result_type
+
+metrics:
+  - name: thruplays
+    label: "thruplays (variable base)"
+    description: "Variable base de la capa: la suma de thruplays. No es una entrada del glosario; la usan: cost_per_thruplay, video_thruplay_watched_actions."
+    type: simple
+    type_params:
+      measure: thruplays
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: ""}
+  - name: purchase_value
+    label: "purchase_value (variable base)"
+    description: "Variable base de la capa: la suma de purchase_value. No es una entrada del glosario; la usan: purchase_roas, valor_medio_compra_derivado."
+    type: simple
+    type_params:
+      measure: purchase_value
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: ""}
+  - name: purchases
+    label: "purchases (variable base)"
+    description: "Variable base de la capa: la suma de purchases. No es una entrada del glosario; la usan: costo_por_compra_derivado, valor_medio_compra_derivado, actions_omni_purchase."
+    type: simple
+    type_params:
+      measure: purchases
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: ""}
+  - name: leads
+    label: "leads (variable base)"
+    description: "Variable base de la capa: la suma de leads. No es una entrada del glosario; la usan: actions_lead."
+    type: simple
+    type_params:
+      measure: leads
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: ""}
+  - name: landing_page_views
+    label: "landing_page_views (variable base)"
+    description: "Variable base de la capa: la suma de landing_page_views. No es una entrada del glosario; la usan: actions_landing_page_view."
+    type: simple
+    type_params:
+      measure: landing_page_views
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: ""}
+  - name: messaging_conversations_started
+    label: "messaging_conversations_started (variable base)"
+    description: "Variable base de la capa: la suma de messaging_conversations_started. No es una entrada del glosario; la usan: messaging_conversation_started_7d, cost_per_messaging_conversation_started."
+    type: simple
+    type_params:
+      measure: messaging_conversations_started
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: ""}
+  - name: impressions
+    label: "Impresiones"
+    description: "Impresiones. «The number of times your ads were on screen.» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: meta. Derivación: Campo base contado por Meta; no se calcula. El Centro de ayuda describe cómo se cuenta: «An impression is counted as the number of times an instance of an ad is on screen for the first time.» (https://www.facebook.com/business/help/675615482516035). Agregación: aditiva: Conteo de eventos no muestreado (cita del Centro de ayuda, https://www.facebook.com/business/help/1691983057707189): se suma entre días, anuncios y campañas."
+    type: simple
+    type_params:
+      measure: impressions
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "impresiones (conteo)", clase: "meta", agregacion: "aditiva", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: spend
+    label: "Importe gastado"
+    description: "Importe gastado. «The estimated total amount of money you've spent on your campaign, ad set or ad during its schedule. This metric is estimated.» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: meta. Derivación: Campo base. Es el numerador de todas las métricas de costo: «This metric is used as the numerator for calculating all cost per action or cost per result metrics.» (https://www.facebook.com/business/help/1406571646230212). Agregación: aditiva: Es un importe monetario: se suma entre días, anuncios y campañas. Que Meta lo marque «estimated» se refiere a la latencia de proceso («If your ads are currently running, these numbers may be an approximation, since it can take up to 48 hours for ad results to be processed.», https://www.facebook.com/business/help/1406571646230212), no a deduplicación; por eso aditiva con estimada: true. Inferencia nuestra sobre el motivo del rótulo."
+    type: simple
+    type_params:
+      measure: spend
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "moneda de la cuenta (`account_currency`)", clase: "meta", agregacion: "aditiva", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: cpm
+    label: "Costo por mil impresiones (CPM)"
+    description: "Costo por mil impresiones (CPM). «The average cost for 1,000 impressions.» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: centro-de-ayuda. Fórmula citada: «CPM measures the amount spent on an ad campaign, divided by impressions, multiplied by 1,000.» (https://www.facebook.com/business/help/753932008002620). Agregación: razon-de-sumas: Cociente de dos aditivas (spend, impressions): se recalcula con sus sumas. Inferencia desde la fórmula."
+    type: derived
+    type_params:
+      expr: spend / nullif(impressions, 0) * 1000
+      metrics:
+        - name: spend
+        - name: impressions
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "moneda de la cuenta por 1,000 impresiones", clase: "centro-de-ayuda", agregacion: "razon-de-sumas", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: cpc
+    label: "Costo por clic (todos)"
+    description: "Costo por clic (todos). «The average cost for each click (all).» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: centro-de-ayuda. Fórmula citada: «The metric is calculated as the total amount spent divided by clicks (all).» (https://www.facebook.com/business/help/560163334110364). Agregación: razon-de-sumas: Cociente de aditivas: recalcular con sumas."
+    type: derived
+    type_params:
+      expr: spend / nullif(clicks, 0)
+      metrics:
+        - name: spend
+        - name: clicks
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "moneda de la cuenta por clic", clase: "centro-de-ayuda", agregacion: "razon-de-sumas", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: cost_per_inline_link_click
+    label: "Costo por clic en el enlace (CPC enlace)"
+    description: "Costo por clic en el enlace (CPC enlace). «The average cost of each inline link click.» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: centro-de-ayuda. Fórmula citada: «The metric is calculated as amount spent divided by link clicks.» (https://www.facebook.com/business/help/683065845109838). Agregación: razon-de-sumas: Cociente de aditivas: recalcular con sumas."
+    type: derived
+    type_params:
+      expr: spend / nullif(inline_link_clicks, 0)
+      metrics:
+        - name: spend
+        - name: inline_link_clicks
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "moneda de la cuenta por clic en enlace", clase: "centro-de-ayuda", agregacion: "razon-de-sumas", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: cost_per_outbound_click
+    label: "Costo por clic saliente"
+    description: "Costo por clic saliente. «The average cost for each outbound click.» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: centro-de-ayuda. Fórmula citada: «The metric is calculated as amount spent divided by outbound clicks.» (https://www.facebook.com/business/help/231556553982789). Agregación: razon-de-sumas: Cociente de aditivas."
+    type: derived
+    type_params:
+      expr: spend / nullif(outbound_clicks, 0)
+      metrics:
+        - name: spend
+        - name: outbound_clicks
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "moneda de la cuenta por clic saliente", clase: "centro-de-ayuda", agregacion: "razon-de-sumas", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: cost_per_thruplay
+    label: "Costo por ThruPlay"
+    description: "Costo por ThruPlay. «The average cost for each ThruPlay. This metric is in development.» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: centro-de-ayuda. Fórmula citada: «The metric is calculated as amount spent divided by 15-second ThruPlays.» (https://www.facebook.com/business/help/1796060333844808). Agregación: razon-de-sumas: Cociente de aditivas (recalcular con sumas). En desarrollo: el Centro de ayuda pide no usar métricas en desarrollo para comparaciones históricas."
+    type: derived
+    type_params:
+      expr: spend / nullif(thruplays, 0)
+      metrics:
+        - name: spend
+        - name: thruplays
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "moneda de la cuenta por ThruPlay", clase: "centro-de-ayuda", agregacion: "razon-de-sumas", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: clicks
+    label: "Clics (todos)"
+    description: "Clics (todos). «The number of clicks on your ads.» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: meta. Derivación: Campo base. Centro de ayuda: «The number of clicks, taps or swipes on your ads.» (https://www.facebook.com/business/help/787506997938504). Agregación: aditiva: Conteo no muestreado: se suma."
+    type: simple
+    type_params:
+      measure: clicks
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "clics (conteo)", clase: "meta", agregacion: "aditiva", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: inline_link_clicks
+    label: "Clics en el enlace"
+    description: "Clics en el enlace. «The number of clicks on links to select destinations or experiences, on or off Facebook-owned properties. Inline link clicks use a fixed 1-day-click attribution window.» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: meta. Derivación: Campo base. Es la columna «Link clicks»: «use `inline_link_clicks` for link clicks» (https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md). Agregación: aditiva: Conteo de eventos: se suma (inferencia; Meta dice que los clics no se muestrean, https://www.facebook.com/business/help/1691983057707189)."
+    type: simple
+    type_params:
+      measure: inline_link_clicks
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "clics en enlace (conteo)", clase: "meta", agregacion: "aditiva", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: outbound_clicks
+    label: "Clics salientes"
+    description: "Clics salientes. «The number of clicks on links that take Accounts Center accounts off Facebook-owned properties.» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: meta. Derivación: Notación: X[t] = campo `value` (ventana por defecto) del elemento de la lista X (AdsActionStats) cuyo action_type = t. Lista AdsActionStats con action_type `outbound_click`. Agregación: aditiva: Conteo de eventos: se suma (inferencia)."
+    type: simple
+    type_params:
+      measure: outbound_clicks
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "clics (conteo)", clase: "meta", agregacion: "aditiva", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: ctr
+    label: "CTR (todos)"
+    description: "CTR (todos). «The percentage of times Accounts Center accounts saw your ad and performed a click (all).» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: centro-de-ayuda. Fórmula citada: «The metric is calculated as clicks (all) divided by impressions.» (https://www.facebook.com/business/help/928745330472862). Agregación: razon-de-sumas: Cociente de aditivas: recalcular con sumas."
+    type: derived
+    type_params:
+      expr: clicks / nullif(impressions, 0) * 100
+      metrics:
+        - name: clicks
+        - name: impressions
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "porcentaje", clase: "centro-de-ayuda", agregacion: "razon-de-sumas", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: inline_link_click_ctr
+    label: "CTR del enlace"
+    description: "CTR del enlace. «The percentage of time Accounts Center accounts saw your ads and performed an inline link click.» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: centro-de-ayuda. Fórmula citada: «The metric is calculated as link clicks divided by impressions.» (https://www.facebook.com/business/help/877711998984611). Agregación: razon-de-sumas: Cociente de aditivas."
+    type: derived
+    type_params:
+      expr: inline_link_clicks / nullif(impressions, 0) * 100
+      metrics:
+        - name: inline_link_clicks
+        - name: impressions
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "porcentaje", clase: "centro-de-ayuda", agregacion: "razon-de-sumas", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: outbound_clicks_ctr
+    label: "CTR saliente"
+    description: "CTR saliente. «The percentage of times Accounts Center accounts saw your ad and performed an outbound click.» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: centro-de-ayuda. Fórmula citada: «The metric is calculated as outbound clicks divided by impressions.» (https://www.facebook.com/business/help/229718404167277). Agregación: razon-de-sumas: Cociente de aditivas."
+    type: derived
+    type_params:
+      expr: outbound_clicks / nullif(impressions, 0) * 100
+      metrics:
+        - name: outbound_clicks
+        - name: impressions
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "porcentaje", clase: "centro-de-ayuda", agregacion: "razon-de-sumas", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: video_thruplay_watched_actions
+    label: "ThruPlays"
+    description: "ThruPlays. «The number of times your video was played to completion, or for at least 15 seconds.» (Centro de ayuda para empresas de Meta: https://www.facebook.com/business/help/471190536725647, consultado 2026-12-04). Clase: centro-de-ayuda. Derivación: Notación: X[t] = campo `value` (ventana por defecto) del elemento de la lista X (AdsActionStats) cuyo action_type = t. Regla de conteo del Centro de ayuda: «Each 15-second ThruPlay counts when your video was played for at least its set duration or, for videos shorter than that duration, after at least 97% of the video was played.» Agregación: aditiva: Conteo de eventos; excluye repeticiones («Time spent replaying the video for a single impression isn't included.»). Inferencia: se suma."
+    type: derived
+    type_params:
+      expr: thruplays
+      metrics:
+        - name: thruplays
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "reproducciones (conteo)", clase: "centro-de-ayuda", agregacion: "aditiva", fuente: "https://www.facebook.com/business/help/471190536725647"}
+  - name: purchase_roas
+    label: "ROAS de compras"
+    description: "ROAS de compras. «The total return on ad spend (ROAS) from purchases. This is based on information received from one or more of your connected Facebook Business Tools and attributed to your ads.» (Meta for Developers: https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md, consultado 2026-12-04). Clase: centro-de-ayuda. Fórmula citada: «The metric is calculated as purchase conversion value divided by amount spent.» (https://www.facebook.com/business/help/274294333328345). Agregación: razon-de-sumas: Recalcular con sum(valor de compras)/sum(spend) en la misma ventana; nunca promediar ROAS. Estimada porque el Centro de ayuda la lista como estimada y admite modelado."
+    type: derived
+    type_params:
+      expr: purchase_value / nullif(spend, 0)
+      metrics:
+        - name: purchase_value
+        - name: spend
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "cociente (valor / gasto)", clase: "centro-de-ayuda", agregacion: "razon-de-sumas", fuente: "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"}
+  - name: costo_por_compra_derivado
+    label: "Costo por compra"
+    description: "Costo por compra. «The average cost of each purchase.» (Centro de ayuda para empresas de Meta: https://www.facebook.com/business/help/2057725494492853, consultado 2026-12-04). Clase: centro-de-ayuda. Fórmula citada: «This metric is calculated as amount spent divided by purchases, attributed to your ads.» (https://www.facebook.com/business/help/2057725494492853). Agregación: razon-de-sumas: Recalcular con sumas; no promediar."
+    type: derived
+    type_params:
+      expr: spend / nullif(purchases, 0)
+      metrics:
+        - name: spend
+        - name: purchases
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "moneda de la cuenta por compra", clase: "centro-de-ayuda", agregacion: "razon-de-sumas", fuente: "https://www.facebook.com/business/help/2057725494492853"}
+  - name: valor_medio_compra_derivado
+    label: "Valor medio de compra"
+    description: "Valor medio de compra. «The average value of purchases, attributed to your ads.» (Centro de ayuda para empresas de Meta: https://www.facebook.com/business/help/482313771081200, consultado 2026-12-04). Clase: centro-de-ayuda. Fórmula citada: «The metric is calculated by dividing the total purchases conversion value by the number of total purchases.» (https://www.facebook.com/business/help/482313771081200). Agregación: razon-de-sumas: Cociente de aditivas."
+    type: derived
+    type_params:
+      expr: purchase_value / nullif(purchases, 0)
+      metrics:
+        - name: purchase_value
+        - name: purchases
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "moneda de la cuenta por compra", clase: "centro-de-ayuda", agregacion: "razon-de-sumas", fuente: "https://www.facebook.com/business/help/482313771081200"}
+  - name: actions_omni_purchase
+    label: "Compras (todas las fuentes)"
+    description: "Compras (todas las fuentes). «omni_purchase : Purchases» (Meta for Developers: https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/, consultado 2026-12-04). Clase: meta. Derivación: Notación: X[t] = campo `value` (ventana por defecto) del elemento de la lista X (AdsActionStats) cuyo action_type = t. Para el valor monetario: `action_values[omni_purchase]`; costo: `cost_per_action_type[omni_purchase]`. Agregación: aditiva: Se suma dentro del mismo action_type y ventana; nunca con tipos que lo contienen o que contiene. Estimada: el Centro de ayuda lista la métrica equivalente entre las estimadas (https://www.facebook.com/business/help/181058782494426); asociar el action_type a esa columna es inferencia por rótulo."
+    type: derived
+    type_params:
+      expr: purchases
+      metrics:
+        - name: purchases
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "acciones (conteo) por ventana", clase: "meta", agregacion: "aditiva", fuente: "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"}
+  - name: actions_lead
+    label: "Clientes potenciales (todos)"
+    description: "Clientes potenciales (todos). «lead : All offsite leads plus all On-Facebook leads» (Meta for Developers: https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/, consultado 2026-12-04). Clase: meta. Derivación: Notación: X[t] = campo `value` (ventana por defecto) del elemento de la lista X (AdsActionStats) cuyo action_type = t. Para el valor monetario: `action_values[lead]`; costo: `cost_per_action_type[lead]`. Agregación: aditiva: Se suma dentro del mismo action_type y ventana; nunca con tipos que lo contienen o que contiene. Estimada: el Centro de ayuda lista la métrica equivalente entre las estimadas (https://www.facebook.com/business/help/181058782494426); asociar el action_type a esa columna es inferencia por rótulo."
+    type: derived
+    type_params:
+      expr: leads
+      metrics:
+        - name: leads
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "acciones (conteo) por ventana", clase: "meta", agregacion: "aditiva", fuente: "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"}
+  - name: actions_landing_page_view
+    label: "Vistas de la página de destino"
+    description: "Vistas de la página de destino. «landing_page_view : Landing Page Views» (Meta for Developers: https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/, consultado 2026-12-04). Clase: meta. Derivación: Notación: X[t] = campo `value` (ventana por defecto) del elemento de la lista X (AdsActionStats) cuyo action_type = t. Para el valor monetario: `action_values[landing_page_view]`; costo: `cost_per_action_type[landing_page_view]`. Agregación: aditiva: Se suma dentro del mismo action_type y ventana; nunca con tipos que lo contienen o que contiene. Estimada: el Centro de ayuda lista la métrica equivalente entre las estimadas (https://www.facebook.com/business/help/181058782494426); asociar el action_type a esa columna es inferencia por rótulo."
+    type: derived
+    type_params:
+      expr: landing_page_views
+      metrics:
+        - name: landing_page_views
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "acciones (conteo) por ventana", clase: "meta", agregacion: "aditiva", fuente: "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"}
+  - name: messaging_conversation_started_7d
+    label: "Conversaciones de mensajería iniciadas"
+    description: "Conversaciones de mensajería iniciadas. «The number of times a messaging conversation was started with your business after at least 7 days of inactivity, attributed to your ads. This doesn’t include messaging conversations started from ads delivered to or from Europe or Japan.» (Centro de ayuda para empresas de Meta: https://www.facebook.com/business/help/2038363993156008, consultado 2026-12-04). Clase: centro-de-ayuda. Derivación: Conteo de Meta; la regla de cálculo es la del Centro de ayuda («This metric counts accounts that messaged your business for the first time or after at least 7 days of inactivity, attributed to your ads.») Agregación: aditiva: Conteo de inicios de conversación de un action_type y una ventana de atribución: se suma entre días, anuncios y campañas (inferencia: cada inicio es un evento; uno nuevo exige 7 días de inactividad)"
+    type: derived
+    type_params:
+      expr: messaging_conversations_started
+      metrics:
+        - name: messaging_conversations_started
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "conversaciones iniciadas", clase: "centro-de-ayuda", agregacion: "aditiva", fuente: "https://www.facebook.com/business/help/2038363993156008"}
+  - name: cost_per_messaging_conversation_started
+    label: "Costo por conversación de mensajería iniciada"
+    description: "Costo por conversación de mensajería iniciada. «Cost per messaging conversation started: The average cost for each messaging conversation started.» (Centro de ayuda para empresas de Meta: https://www.facebook.com/business/help/200322347047101, consultado 2026-12-04). Clase: centro-de-ayuda. Fórmula citada: «This metric is calculated as the total amount spent divided by the number of messaging conversations started.» (https://www.facebook.com/business/help/200322347047101). Agregación: razon-de-sumas: Se recalcula Σspend / Σconversaciones iniciadas; nunca se promedia el costo diario"
+    type: derived
+    type_params:
+      expr: spend / nullif(messaging_conversations_started, 0)
+      metrics:
+        - name: spend
+        - name: messaging_conversations_started
+    meta: {dueno: "Glosario de Meta (tools/glosario-meta)", unidad: "moneda de la cuenta publicitaria por conversación iniciada", clase: "centro-de-ayuda", agregacion: "razon-de-sumas", fuente: "https://www.facebook.com/business/help/200322347047101"}

@@ -1,0 +1,3203 @@
+{
+ "_que_es": "Cada cita del glosario buscada LITERAL en su página (scripts/verifica-citas.mjs). La lee pruebas/l2-cita.ts sin red.",
+ "consultado": "2026-12-04",
+ "paginas": {
+  "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:fd86886a9ec1a37b09024c12edea58cfac933395e294e57fb4199b57cf2c6174",
+   "citas": [
+    {
+     "texto": "Aggregated Facebook location data, sorted by city, about the people who like your Page.",
+     "encontrada": true
+    },
+    {
+     "texto": "Daily total post \"anger\" reactions of a page.",
+     "encontrada": true
+    },
+    {
+     "texto": "Daily total post \"haha\" reactions of a page.",
+     "encontrada": true
+    },
+    {
+     "texto": "Daily total post \"like\" reactions of a page.",
+     "encontrada": true
+    },
+    {
+     "texto": "Daily total post \"love\" reactions of a page.",
+     "encontrada": true
+    },
+    {
+     "texto": "Daily total post \"sorry\" reactions of a page.",
+     "encontrada": true
+    },
+    {
+     "texto": "Daily total post \"wow\" reactions of a page.",
+     "encontrada": true
+    },
+    {
+     "texto": "Daily total post reactions of a page by type.",
+     "encontrada": true
+    },
+    {
+     "texto": "Deprecated above Graph API v25: The number of Meta Accounts that followed or liked your Page. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "Deprecated above Graph API v25: The number of people who had any content from your Page or about your Page enter their screen. This includes posts, check-ins, ads, social information from people who interact with your Page and more. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "Deprecated above Graph API v25: The number of people who had your Page's post enter their screen. Posts include statuses, photos, links, videos and more. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "Deprecated above Graph API v25: The number of people who viewed your Page's videos for at least 3 seconds, or for nearly their total length if they're shorter than 3 seconds. During a single instance of a video playing, we'll exclude any time spent replaying the video.",
+     "encontrada": true
+    },
+    {
+     "texto": "Deprecated above Graph API v25: The number of people who viewed your videos for at least 3 seconds, or for nearly their total length if they're shorter than 3 seconds. During a single instance of a video playing, we'll exclude any time spent replaying the video.",
+     "encontrada": true
+    },
+    {
+     "texto": "Deprecated above Graph API v25: The number of times your Page's post entered a person's screen. Posts include statuses, photos, links, videos and more.",
+     "encontrada": true
+    },
+    {
+     "texto": "Deprecated above Graph API v25: This metric counts reach from the organic distribution of your Facebook content, including posts, stories and ads. Reach from shares is counted towards organic content only. This includes cases where your content is shared as a story or repost. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "Deprecated above Graph API v25: This metric counts reach from the organic or paid distribution of your Page content, excluding when your content was shown with social information attached. Social information is shown on Feed after someone interacts with your Page, post or story. Reach is only counted once if it occurs from both organic and paid distribution. This metric is estimated and in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "Metrics generated with the _unique suffix are approximate and may not be 100% accurate.",
+     "encontrada": true
+    },
+    {
+     "texto": "Someone who follows your Page and who has, in the past 14 days, watched one or more of your live or previously recorded videos for at least 1 minute and/or interacted with your video content at least once, via a comment, share, reaction or like.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average time, in milliseconds, people viewed your videos. Only available for videos created after August 25th 2016. Returns 0 for reshared videos.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of Accounts Center accounts that liked your Page for the first time, broken down based on whether the Page like was attributed to paid or organic content. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of Accounts Center accounts that saw any posts from your Page at least once, attributed to your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of Accounts Center accounts that saw your ads at least once. Reach is different from impressions, which may include multiple views of your ads by the same Accounts Center accounts. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of Accounts Center accounts that saw your post at least once, attributed to your ads. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of Meta Accounts that unfollowed your Page in the selected time period. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of clicks on your Page's contact info and call-to-action button.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of followers of your Facebook Page or profile. This is calculated as the number of follows minus the number of unfollows over the lifetime of your Facebook Page or profile.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of new people who have liked your Page.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of new people who have liked your Page. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of people who created a story about your Page post, by action type.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of people who had any of your Page's posts enter their screen through unpaid distribution.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of people who had any of your Page's posts enter their screen with social information attached. As a form of organic distribution, social information displays when a person's friend interacted with you Page or post. This includes when someone's friend likes or follows your Page, engages with a post, shares a photo of your Page and checks into your Page.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of people who had any of your Page's posts enter their screen. Posts include statuses, photos, links, videos and more.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of people who had any posts by your Page enter their screen. This does not include content created about your Page with social information attached. As a form of organic distribution, social information displays when a person's friend interacted with you Page or post. This includes when someone's friend likes or follows your Page, engages with a post, shares a photo of your Page and checks into your Page.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of people who viewed your promoted videos for at least 3 seconds, or for nearly their total length if they're shorter than 3 seconds. For each impression of a video, we'll count video views separately and exclude any time spent replaying the video.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of people who viewed your videos for at least 3 seconds, or for nearly their total length if they're shorter than 3 seconds, by organic reach. During a single instance of a video playing, we'll exclude any time spent replaying the video.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of people who were served your Page's posts in their Feed whether it entered their screen or not. Posts include statuses, photos, links, videos and more.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of people, aggregated per country, that like your Page. Only the 45 countries with the most people that like your Page are included.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of stories created about your Page post, by action type.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times a Page's profile has been viewed by logged in and logged out people.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times any content from your Page entered a person's screen. This does not include content created about your Page with social information attached. Social information displays when a person's friend interacted with you Page or post. This includes when someone's friend likes or follows your Page, engages with a post, shares a photo of your Page and checks into your Page.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times any content from your Page or about your Page entered a person's screen with social information attached. Social information displays when a person's friend interacted with you Page or post. This includes when someone's friend likes or follows your Page, engages with a post, shares a photo of your Page and checks into your Page.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times any content from your Page or about your Page entered a person's screen. This includes posts, stories, ads, as well other content or information on your Page.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times any post or story content from your Page or about your Page entered a person's screen through paid distribution such as an ad.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times people clicked on anywhere in your posts without generating a story, by consumption type.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times people clicked on anywhere in your posts without generating a story.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times people have engaged with your posts through reactions, comments, shares and more.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your Facebook Page and Page content was on screen, attributed to your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your Page content was on screen for accounts that followed or liked your Page.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your Page content was on screen through organic distribution.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your Page content was on screen with social information attached. Social information is shown on Feed after someone interacts with your Page, post or story. This metric is in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your Page content was on screen, attributed to your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your Page content was on screen, excluding when your content was shown with social information attached. Social information is shown on Feed after someone interacts with your Page, post or story. This metric is in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your Page's posts entered a person's screen with social information attached. Social information displays when a person's friend interacted with you Page or post. This includes when someone's friend likes or follows your Page, engages with a post, shares a photo of your Page and checks into your Page.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your Page's posts entered a person's screen. Posts include statuses, photos, links, videos and more.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your Page's posts entered a person's screen. This does not include content created about your Page with social information attached. Social information displays when a person's friend interacted with you Page or post. This includes when someone's friend likes or follows your Page, engages with a post, shares a photo of your Page and checks into your Page.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your Page's promoted videos played for at least 3 seconds, or for nearly their total length if they're shorter than 3 seconds. For each impression of a video, we'll count video views separately and exclude any time spent replaying the video.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your Page's videos played for at least 3 seconds, or for nearly their total length if they're shorter than 3 seconds, by organic reach. During a single instance of a video playing, we'll exclude any time spent replaying the video.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your Page's videos played for at least 3 seconds, or for nearly their total length if they're shorter than 3 seconds. During a single instance of a video playing, we'll exclude any time spent replaying the video.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your Page's videos played for at least 30 seconds, or for nearly their total length if they're shorter than 30 seconds. During a single instance of a video playing, we'll exclude any time spent replaying the video.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your content was played or displayed. Content includes videos, posts, stories and ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your promoted videos played for at least 3 seconds, or for nearly their total length if they're shorter than 3 seconds. For each impression of a video, we'll count video views separately and exclude any time spent replaying the video.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your videos played for at least 15 seconds, or for nearly their total length if they're shorter than 15 seconds. During a single instance of a video playing, we'll exclude any time spent replaying the video.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your videos played for at least 3 seconds, or for nearly their total length if they're shorter than 3 seconds, by organic reach. During a single instance of a video playing, we'll exclude any time spent replaying the video.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your videos played for at least 3 seconds, or for nearly their total length if they're shorter than 3 seconds. During a single instance of a video playing, we'll exclude any time spent replaying the video. This includes live views.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your videos played for at least 60 seconds. This metric is counted only for videos that are 60 seconds or longer. During a single instance of a video playing, we'll exclude any time spent replaying the video.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your videos played from the beginning to 97%, or more, of its length, by organic reach. During a single instance of a video playing, we'll exclude any time spent replaying the video. Returns 0 for reshared videos.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of total unique media viewers for FB page",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of total unique media viewers for FB post",
+     "encontrada": true
+    },
+    {
+     "texto": "The total number of people who have liked your Page.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total time, in milliseconds, people viewed your Page's video.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total time, in milliseconds, your videos played, including videos played for less than 3 seconds and replays. Returns 0 for reshared videos.",
+     "encontrada": true
+    },
+    {
+     "texto": "This is calculated as the number of follows minus the number of unfollows over the lifetime of your Facebook Page or profile.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric counts reach from the organic or paid distribution of your Facebook Page and Page content when they were shown with social information attached. Social information will be shown on Feed after someone has interacted with your Page, post or story. Reach is only counted once if it occurs from both organic and paid distribution. This metric is estimated. This metric is estimated and in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric counts reach from the organic or paid distribution of your Facebook Page and Page content, excluding when they were shown with social information attached. Social information will be shown on Feed after someone has interacted with your Page, post or story. Reach is only counted once if it occurs from both organic and paid distribution. This metric is estimated. This metric is estimated and in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric counts reach when your Facebook content was shared as a repost or story. Reach from shares only counts towards organic distribution. This metric is estimated and in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total \"anger\" reactions of a post.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total \"haha\" reactions of a post.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total \"like\" reactions of a post.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total \"love\" reactions of a post.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total \"sad\" reactions of a post.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total \"wow\" reactions of a post.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total post reactions by type.",
+     "encontrada": true
+    },
+    {
+     "texto": "Unlikes of your Page.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/docs/marketing-api/reference/ad-report-run/insights/": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:a56b48160ca56e6cf9897e6402272b94b1300989a6d20b1c5a2f89af9338fd1b",
+   "citas": [
+    {
+     "texto": "Contains fields associated with SKAN 4.0 postbacks.",
+     "encontrada": true
+    },
+    {
+     "texto": "Contains fields associated with SKAN postbacks.",
+     "encontrada": true
+    },
+    {
+     "texto": "Ensure these conversions are accounted for if SKAN 4.0 conversions are also being ingested from total_postback_detailed_v4 as well",
+     "encontrada": true
+    },
+    {
+     "texto": "Note: SKAN 4.0 conversions are currently being sent as SKAN 3.0 conversions via total_postback_detailed .",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:9384fec48787811f3ecd2e819ff6a3a8864fa1ebd80137b2a600111c1bc9c499",
+   "citas": [
+    {
+     "texto": "Metric value of attribution window \"1 day after clicking the ad\"",
+     "encontrada": true
+    },
+    {
+     "texto": "Metric value of attribution window \"1 day after having an engaged view on the ad\"",
+     "encontrada": true
+    },
+    {
+     "texto": "Metric value of attribution window \"1 day after viewing the ad\"",
+     "encontrada": true
+    },
+    {
+     "texto": "Metric value of attribution window \"28 days after clicking the ad\"",
+     "encontrada": true
+    },
+    {
+     "texto": "Metric value of attribution window \"28 days after viewing the ad\"",
+     "encontrada": true
+    },
+    {
+     "texto": "Metric value of attribution window \"7 days after clicking the ad\"",
+     "encontrada": true
+    },
+    {
+     "texto": "Metric value of attribution window \"7 days after clicking the ad\". First conversion counts only the first conversion that happens after someone views or clicks your ad.",
+     "encontrada": true
+    },
+    {
+     "texto": "Metric value of attribution window \"7 days after viewing the ad\"",
+     "encontrada": true
+    },
+    {
+     "texto": "Metric value of attribution window \"Incremental Attribution\"",
+     "encontrada": true
+    },
+    {
+     "texto": "Metric value of attribution window that can occurs on the ad itself",
+     "encontrada": true
+    },
+    {
+     "texto": "Metric value of attribution window which is powered by data driven model",
+     "encontrada": true
+    },
+    {
+     "texto": "When there is an attempted aggregation across multiple attribution settings",
+     "encontrada": true
+    },
+    {
+     "texto": "app_custom_event.fb_mobile_purchase : Mobile App Purchases",
+     "encontrada": true
+    },
+    {
+     "texto": "landing_page_view : Landing Page Views",
+     "encontrada": true
+    },
+    {
+     "texto": "lead : All offsite leads plus all On-Facebook leads",
+     "encontrada": true
+    },
+    {
+     "texto": "leadgen_grouped : On-Facebook leads coming from Messenger and Instant Forms",
+     "encontrada": true
+    },
+    {
+     "texto": "link_click : Link Clicks",
+     "encontrada": true
+    },
+    {
+     "texto": "offsite_conversion.custom.<custom_conv_id> : Custom Conversions defined by the advertiser",
+     "encontrada": true
+    },
+    {
+     "texto": "offsite_conversion.fb_pixel_add_to_cart : Adds To Cart",
+     "encontrada": true
+    },
+    {
+     "texto": "offsite_conversion.fb_pixel_initiate_checkout : Initiates Checkout",
+     "encontrada": true
+    },
+    {
+     "texto": "offsite_conversion.fb_pixel_lead : Leads",
+     "encontrada": true
+    },
+    {
+     "texto": "offsite_conversion.fb_pixel_purchase : Purchases",
+     "encontrada": true
+    },
+    {
+     "texto": "offsite_conversion.fb_pixel_view_content : Views Content",
+     "encontrada": true
+    },
+    {
+     "texto": "omni_add_to_cart : Adds to Cart",
+     "encontrada": true
+    },
+    {
+     "texto": "omni_complete_registration : Registrations Completed",
+     "encontrada": true
+    },
+    {
+     "texto": "omni_initiated_checkout : Checkouts Initiated",
+     "encontrada": true
+    },
+    {
+     "texto": "omni_purchase : Purchases",
+     "encontrada": true
+    },
+    {
+     "texto": "omni_view_content : Content Views",
+     "encontrada": true
+    },
+    {
+     "texto": "onsite_conversion.lead_grouped : All On-Facebook Leads",
+     "encontrada": true
+    },
+    {
+     "texto": "onsite_conversion.purchase : On-Facebook Purchases",
+     "encontrada": true
+    },
+    {
+     "texto": "outbound_click : Outbound Clicks",
+     "encontrada": true
+    },
+    {
+     "texto": "page_engagement : Page Engagement",
+     "encontrada": true
+    },
+    {
+     "texto": "post_engagement : Post Engagement",
+     "encontrada": true
+    },
+    {
+     "texto": "video_view : 3-Second Video Views",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-cli/insights.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:143a355cfb04147dc9128ec879b296bbcf818cdd89ac16be3c1ef5774c249132",
+   "citas": [
+    {
+     "texto": "Cost per conversion",
+     "encontrada": true
+    },
+    {
+     "texto": "Number of conversions",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/ccco.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:43e9554c42d79f97b13c50823f1373dafcb63688657acfc6e764f8ee1705571f",
+   "citas": [
+    {
+     "texto": "If an impression leads to a website conversion or an in-app conversion, or both, the product counts all the conversions as optimized events.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/conversions-api/app-events.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:ffb6e1df15d231a850874963f556d8cfdb692868076d52ebe78d135b889b46c6",
+   "citas": [
+    {
+     "texto": "For app install events, there is already a deduplication mechanism that makes sure only one install is attributed in the last 90-day window. Meta keeps the first event and drops the later ones regardless of the action source they are from.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:ba387303609009ddda49fd80177d76f82e032695865d4f1f95dcb16e5983bd8a",
+   "citas": [
+    {
+     "texto": "Additional Conversions Reported (ACR) for Conversions API Event is a metric that estimates how many conversions (for example, purchases, or link clicks) are measured as a result of an advertiser's Conversions API setup.",
+     "encontrada": true
+    },
+    {
+     "texto": "Additional Conversions Reported (ACR) is a metric that estimates how many conversions (for example, purchases, or link clicks) are measured as a result of an advertiser's Conversions API setup.",
+     "encontrada": true
+    },
+    {
+     "texto": "Additional Conversions Reported (ACR) is a metric that helps you understand how much your business benefits from using the Conversions API alongside the Meta Pixel.",
+     "encontrada": true
+    },
+    {
+     "texto": "Data freshness indicates the delay between the time the event occurred and when Meta received it.",
+     "encontrada": true
+    },
+    {
+     "texto": "Event coverage is the 7-day average percent of Pixel events that are covered by the Conversions API, and share deduplication keys with events from the Conversions API.",
+     "encontrada": true
+    },
+    {
+     "texto": "Event match quality (EMQ) is a score (out of 10) that indicates how effective the customer information sent from your server may be at matching event instances to a Meta account.",
+     "encontrada": true
+    },
+    {
+     "texto": "Events that arrived more than 2 hours after they occurred, including those that arrived more than 24 hours after",
+     "encontrada": true
+    },
+    {
+     "texto": "Events that arrived more than 24 hours after they occurred",
+     "encontrada": true
+    },
+    {
+     "texto": "For event coverage, you can see the potential improvement in additional conversions reported if the event coverage and deduplication both meet the best practices.",
+     "encontrada": true
+    },
+    {
+     "texto": "The deduplication key feedback shows the percentages of events from the Pixel and the Conversions API that were received with each deduplication key.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total ad spend associated with the event, aggregated across all ad sets optimizing for or targeting this event.",
+     "encontrada": true
+    },
+    {
+     "texto": "Value diagnostics report events whose `value` or `currency` parameter is missing or invalid.",
+     "encontrada": true
+    },
+    {
+     "texto": "`events_delayed_over_24h` as a percentage of `total_events`, computed server-side",
+     "encontrada": true
+    },
+    {
+     "texto": "`events_delayed_over_2h` as a percentage of `total_events`, computed server-side",
+     "encontrada": true
+    },
+    {
+     "texto": "`issue_count / event_count`, computed server-side. Omitted when there are no events in the window to divide by — an omitted rate means \"not computed\", not zero",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api/offline-events.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:3397585607bf5769d36b5753eb98c77f9e288a766802dd946e766c5624d081fd",
+   "citas": [
+    {
+     "texto": "To calculate the data quality score, we consider factors such as data freshness, frequency and attribution over the last 28 days. These factors, each weighted differently, combine to give a score out of 10.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:9dd45f48641d83205899753daec69e111538d7b5665ba6f751368a1f1441b572",
+   "citas": [
+    {
+     "texto": "Generally, it only works for deduplicating events sent first from the browser and then through the server.",
+     "encontrada": true
+    },
+    {
+     "texto": "We determine if events are identical based on their **ID** and **name**.",
+     "encontrada": true
+    },
+    {
+     "texto": "events are only deduplicated if they are received within 48 hours of when we receive the first event with a given `event_id`",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/conversions-api/offline-events.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:8086187bb5758546986420ec016578a683efcdd37e14f92e2d1eb42a07e476a9",
+   "citas": [
+    {
+     "texto": "The maximum deduplication window is 7 days.",
+     "encontrada": true
+    },
+    {
+     "texto": "offline events can be deduplicated against other offline events only",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/conversions-api/parameters/custom-data.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:92077c14486f6d24042c1ddfc3eebc2b4a81748d31efa3918727e9afb5950048",
+   "citas": [
+    {
+     "texto": "Numeric value of individual event to be summed in reporting.",
+     "encontrada": true
+    },
+    {
+     "texto": "Required for purchase events or any events that utilize value optimization.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/conversions-api/parameters/server-event.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:d90e2719726dc5191ca1e80cbc1990ac7c411eb52374847c168b8d501aa02726",
+   "citas": [
+    {
+     "texto": "The `event_time` can be up to 7 days before you send an event to Facebook. If any `event_time` in `data` is greater than 7 days in the past, we return an error for the entire request and process no events.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/conversions-api/verifying-setup.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:d95fe3694452a8be4466132742235c50ac4744f669352cc5572a7fb5aa6b8793",
+   "citas": [
+    {
+     "texto": "Overlap is the percentage of events with a given dedupe key  received from both sources (as a percentage of the source with the fewest events received).",
+     "encontrada": true
+    },
+    {
+     "texto": "Rate of Events Deduplicated**: This is the percentage of events that have been deduplicated from each event source.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/gateway-products/gateway-control-plane-api/objects.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:c724b556cc27b625f04742968e3d9c605518bd14883d60ce7840da9a4ad95d64",
+   "citas": [
+    {
+     "texto": "Success rate of publishing events",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:00778f81d16138bd0bfc90571662cc25e5ee7b53f285b95187ae9ef5358b792f",
+   "citas": [
+    {
+     "texto": "Allows advertisers and ad networks to receive directional post-install quality insights when the volume of campaign conversions isn't high enough to meet the privacy threshold needed to unlock the standard conversion value.",
+     "encontrada": true
+    },
+    {
+     "texto": "Determines the report time of action stats.",
+     "encontrada": true
+    },
+    {
+     "texto": "Sequence of postbacks received from SkAdNetwork API version 4.0. Possible values of this breakdown are `0` (first postback), `1` (second postback) and `2` (third postback).",
+     "encontrada": true
+    },
+    {
+     "texto": "The attribution window determines the window (e.g. 7d) and engagement type (e.g click) that’s used as a filter to report actions.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost for 1,000 impressions.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost for each ThruPlay. This metric is in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost for each click (all).",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost for each outbound click.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost for each unique click (all). This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost for each unique outbound click. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost of a relevant action.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost of each inline link click.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost of each inline post engagement.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost of each unique action. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost of each unique inline link click. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost per 1,000 Dwells",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost per objective result from your ads. Objective results are what you're trying to get the most of in your ad campaign, based on the objective you selected.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost per result from your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost to reach 1,000 Accounts Center accounts. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average number of times each person saw your ad. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average time a video was played, including any time spent replaying the video for a single impression.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average you paid for each action associated with your objective.",
+     "encontrada": true
+    },
+    {
+     "texto": "The estimated total amount of money you've spent on your campaign, ad set or ad during its schedule. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of Accounts Center accounts that performed a Full View on your Page's post as a result of your ad.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of Accounts Center accounts that saw your ads at least once.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of Accounts Center accounts that saw your ads at least once. Reach is different from impressions, which may include multiple views of your ads by the same Accounts Center accounts. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of Accounts Center accounts that took an action that was attributed to your ads. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of Full Views on your Page's posts as a result of your ad.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of actions as a result of your ad. The results you see here are based on your objective.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of actions performed attributed to your ads promoting your catalog segment, broken down by action type.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of clicks on links that take Accounts Center accounts off Facebook-owned properties.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of clicks on links to an app store in your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of clicks on links to select destinations or experiences, on or off Facebook-owned properties. Inline link clicks use a fixed 1-day-click attribution window.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of clicks on links to specific parts of an app.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of clicks on links to your website in your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of clicks on your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of objective results you received divided by the number of impressions.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of products purchased which are recorded by your merchant partner's pixel or app SDK for a given product ID and driven by your ads. Has to be used together with converted product ID breakdown.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of purchase events that occurred offline and are attributed to your ads, after adjusting attribution settings and based on information received from your offline event set.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of responses you wanted to achieve from your ad campaign, based on your selected objective. For example, if you selected promote your Page as your campaign objective, this metric shows the number of Page likes that happened as a result of your ads. Also known as results.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times Accounts Center accounts clicked the call-to-action button on your ad.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times Accounts Center accounts viewed a product from your catalog in an ad. If you're using a carousel format, Accounts Center accounts may view multiple products in a single ad. Counts are updated daily, views for today are not included. This metric is currently in beta, and is only available for ads connected to a product catalog. This metric is in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times someone dwells on your display ad divided by the total number of impressions",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times someone dwells on your display ad.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your ad achieved an outcome, based on the objective and settings you selected.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your ads were on screen.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your video played for at least 30 seconds, or for nearly its total length if it's shorter than 30 seconds. For each impression of a video, we'll count video views separately and exclude any time spent replaying the video.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your video starts to play. This is counted for each impression of a video, and excludes replays. This metric is in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your video was played at 100% of its length, including plays that skipped to this point.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your video was played at 25% of its length, including plays that skipped to this point.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your video was played at 50% of its length, including plays that skipped to this point.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your video was played at 75% of its length, including plays that skipped to this point.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your video was played at 95% of its length, including plays that skipped to this point.",
+     "encontrada": true
+    },
+    {
+     "texto": "The percentage of results you received out of all the views of your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The percentage of time Accounts Center accounts saw your ads and performed an inline link click.",
+     "encontrada": true
+    },
+    {
+     "texto": "The percentage of times Accounts Center accounts saw your ad and performed a click (all).",
+     "encontrada": true
+    },
+    {
+     "texto": "The percentage of times Accounts Center accounts saw your ad and performed a link click.",
+     "encontrada": true
+    },
+    {
+     "texto": "The percentage of times Accounts Center accounts saw your ad and performed an outbound click.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total amount you've spent so far for your ads showed with social information. (ex: Jane Doe likes this).",
+     "encontrada": true
+    },
+    {
+     "texto": "The total number of actions Accounts Center accounts took that are attributed to your ads. Actions may include engagement, clicks or conversions.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total number of actions that Accounts Center accounts take involving your ads. Inline post engagements use a fixed 1-day-click attribution window.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total return on ad spend (ROAS) from all purchases for your catalog segment.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total return on ad spend (ROAS) from mobile app purchases for your catalog segment.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total return on ad spend (ROAS) from mobile app purchases. This is based on the value that you assigned when you set up the app event.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total return on ad spend (ROAS) from purchases. This is based on information received from one or more of your connected Facebook Business Tools and attributed to your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total return on ad spend (ROAS) from website purchases for your catalog segment.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total return on ad spend (ROAS) from website purchases. This is based on the value of all conversions recorded by the Facebook pixel on your website and attributed to your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total value of all conversions attributed to your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total value of all conversions from your catalog segment attributed to your ads, in the same currency as the catalog.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total value of all conversions from your catalog segment attributed to your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The value of purchases recorded by your merchant partner's pixel or app SDK for a given product ID and driven by your ads. Has to be used together with converted product ID breakdown.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "This shows the number of total views of at least 30 seconds or to the end of your video, whichever occurs first.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total number of actions divided by the number of impessions.",
+     "encontrada": true
+    },
+    {
+     "texto": "Use a fidelity-type value of `1` for StoreKit-rendered ads and attributable web ads, and `0` for view-through ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "When this parameter is set to `true`, your ads results will be shown using unified attribution settings defined at ad set level and parameter `use_account_attribution_setting` will be ignored.",
+     "encontrada": true
+    },
+    {
+     "texto": "conversion_values",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/lift-studies.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:734381c6e7997fccf9d13a83fb2cfd0230c6e9187284be0c8b7ffe2a467c7c0a",
+   "citas": [
+    {
+     "texto": "All \"buyers\" metrics will show up for studies started before the cut-off date 7/13/2021.",
+     "encontrada": true
+    },
+    {
+     "texto": "Studies started after 7/13 will not have \"buyers\" metrics and breakdown by gender, age, and country.",
+     "encontrada": true
+    },
+    {
+     "texto": "This results in ~28.6%, or 20%/70% of the population in group A, to be control users and ~33.3%, or 10%/30% of the population in group B, to be control users.",
+     "encontrada": true
+    },
+    {
+     "texto": "`control_percentage` determines the holdout for each test group respective to the total population.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/split-testing.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:3636f13a1537314f63ce35397975e195ab3f4ba34049347d50807f9c41bf2022",
+   "citas": [
+    {
+     "texto": "Avoid evaluating tests with uneven test group sizes, or significantly different audience sizes.",
+     "encontrada": true
+    },
+    {
+     "texto": "When you test for volume metrics, such as number of conversions, you should scale results and audience sizes so both test sizes are comparable.",
+     "encontrada": true
+    },
+    {
+     "texto": "`confidence_by_ad_object_id`: Confidence values keyed by ad ID.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/best-practices.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:1c3ed032c469e28ced26dc713f5a06bfa4289293dba5320e9a62f8a7603f463e",
+   "citas": [
+    {
+     "texto": "Actions will be reported using `action_report_time=mixed`: on-Meta actions (e.g., Link Clicks) will use impression-based reporting time; whereas off-Meta actions (e.g., Web Purchases) will leverage conversion-based reporting time.",
+     "encontrada": true
+    },
+    {
+     "texto": "After this change, standalone `inline` attribution window data will no longer be returned.",
+     "encontrada": true
+    },
+    {
+     "texto": "Insights refresh every 15 minutes and do not change after 28 days of being reported",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:0507cd92d2fe420237ec479aee4d1fd09c5fc7565eb08f22e6b98c5ef1b7d8e2",
+   "citas": [
+    {
+     "texto": "A `0` indicates `conversion_bits` aren't modeled, and a `1` indicates that `conversion_bits` are modeled.",
+     "encontrada": true
+    },
+    {
+     "texto": "A boolean flag that indicates whether the `conversion_bits` are modeled.",
+     "encontrada": true
+    },
+    {
+     "texto": "Insights breakdown values are estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "Metrics will not be available under the following scenarios:",
+     "encontrada": true
+    },
+    {
+     "texto": "Metrics will not be available under the following scenarios: … When there is an attempted aggregation across multiple attribution settings",
+     "encontrada": true
+    },
+    {
+     "texto": "Off-Meta web metrics will continue to be returned from the API, however will not contain the breakdown value.",
+     "encontrada": true
+    },
+    {
+     "texto": "The Insights API will not return unsupported off-Meta metrics (for example, an actions metric with Type 1 breakdowns).",
+     "encontrada": true
+    },
+    {
+     "texto": "The `total_actions` field represents a sum of top-level actions for an object, such as `page_engagement`, `mobile_app_install`, and `app_custom_event`.",
+     "encontrada": true
+    },
+    {
+     "texto": "When there is an attempted aggregation across multiple attribution settings",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/marketing-mix-modeling.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:f160e99763d9268f50e1cec6a1a8cfd46d4cc4bbbfaa33c6d640e2dd40868a55",
+   "citas": [
+    {
+     "texto": "Marketing mix modeling data is available only on the ad set level (equivalent to the `level=adset` parameter). Currently, the supported metrics for marketing mix modeling data are `impressions` and `spend`.",
+     "encontrada": true
+    },
+    {
+     "texto": "The `spend` metric is estimated.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/marketing-api/out-of-cycle-changes/occ-2025.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:d295e1a0a8e872b12615376b8944e4ebd97c2c81be3617cd3fedbc72f0c65c98",
+   "citas": [
+    {
+     "texto": "Applies to all versions on January 12, 2026. … Data for 7-day view-through (`action_attribution_windows=7d_view`) and 28-day view-through (`action_attribution_windows=28d_view`) attribution windows will no longer be available and will return no data",
+     "encontrada": true
+    },
+    {
+     "texto": "On June 10, 2025, Ads Insights API behavior will change in two ways: … To reduce discrepancies with Meta Ads Manager, `use_unified_attribution_setting` and `action_report_time` parameters will be disregarded, and API responses will mimic Meta Ads Manager settings.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account/insights": {
+   "como": "html+md",
+   "estado": "200/200",
+   "huella": "sha256:10c28cedecb4372715f40881cc858ea10902c71a8c4490e64aac04b947ec5e2f",
+   "citas": [
+    {
+     "texto": "In some cases, this metric may be estimated and may differ from what’s shown on your invoice due to small variations in data processing.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost per message delivered.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of marketing messages your business sent to customers that were delivered. Some marketing messages may not be delivered, such as when a customer's device is out of service.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of messages delivered divided by the number of messages sent.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of messages your business sent to customers that were delivered. Some messages may not be delivered, such as when a customer's device is out of service. This metric doesn’t include messages delivered to Europe and Japan.",
+     "encontrada": true
+    },
+    {
+     "texto": "The percentage of marketing messages that received a link click out of the total number of marketing messages that were delivered.",
+     "encontrada": true
+    },
+    {
+     "texto": "The percentage of marketing messages that were read out of the total number of marketing messages that were delivered.",
+     "encontrada": true
+    },
+    {
+     "texto": "We calculate this metric as the 75th percentile of read rates across similar businesses, representing the percentage of messages read out of total messages delivered.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-campaign-group.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:8888ad889b4db0dd6e53918ad10649ecab16a90f5d899d4a5c678f25b9f4450c",
+   "citas": [
+    {
+     "texto": "This is different from the attribution window you use for ads reporting. With `attribution_spec`, select a combination of click-through or view-through windows of 1 day or 7 days.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/business-messaging/messenger-platform/analytics/messaging-insights": {
+   "como": "html+md",
+   "estado": "200/200",
+   "huella": "sha256:9d19cebfae9f4d7da9d15994dbba2b1bc715c3299b2f3e571c28e694d6f57371",
+   "citas": [
+    {
+     "texto": "How it's calculated: This metric counts the number of times accounts agreed to receive recurring messages minus the number of times accounts unsubscribed.",
+     "encontrada": true
+    },
+    {
+     "texto": "The aggregation provided within the since/until or date_preset range. The total_over_range value gives a single value for the metric over the given date range.",
+     "encontrada": true
+    },
+    {
+     "texto": "The approximate amount of money you have earned from orders created through messaging conversations or through third-party apps or websites used to manage messaging conversations. Final earnings may differ due to currency conversions.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of conversations from your Page that have been reported by people for reasons such as spam, or containing inappropriate content.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of conversations with the Page that have been blocked.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of marketing messages read divided by the number of marketing messages sent by your Page.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of marketing messages your business Page sent to customers.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of messaging connections with at least one order created.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of messaging conversations on Messenger that began with people who had never messaged with your business before.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of people your business can send messages to.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times an account has subscribed to receive marketing messages from your business. If an account has subscribed to multiple topics, it will be counted again for each topic.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times customers interacted with marketing messages sent by your business Page by tapping on a call-to-action button.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times you created an order in messaging conversations or in third-party apps or websites used to manage messaging conversations.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is in development.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/business-messaging/messenger-platform/marketing-messages-on-messenger/measure-performance": {
+   "como": "html+md",
+   "estado": "200/200",
+   "huella": "sha256:06daf5232f848d592d475f897d9f4b61f81cd86425ed9dc74b5e296c98b3de98",
+   "citas": [
+    {
+     "texto": "The average cost for each message link click. This metric doesn't include messages sent to Europe, Argentina, Turkey, South Korea and Japan.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost per message delivered.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of clicks or taps within the marketing message that led to advertiser-specified destinations, on or off Meta technologies. This metric doesn't include messages sent to Europe, Argentina, Turkey, South Korea and Japan.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of messages read divided by the number of messages delivered.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of messages read divided by the number of messages delivered. Some message reads may not be captured, such as when a customer has turned off read receipts. This metric doesn't include messages sent to Europe and Japan.",
+     "encontrada": true
+    },
+    {
+     "texto": "The percentage of delivered messages that received a link click out of the total number of messages delivered. This metric doesn't include messages sent to Europe, Argentina, Turkey, South Korea and Japan.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total amount of money you've spent on your campaign, set or message during its schedule.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/business-messaging/whatsapp/analytics": {
+   "como": "html+md",
+   "estado": "200/200",
+   "huella": "sha256:99fbbcaed31d87fce63aed7aac15f8cff954ad49b055a6e509100b477bc1bad3",
+   "citas": [
+    {
+     "texto": "All insights data is approximate due to small variations in data processing.",
+     "encontrada": true
+    },
+    {
+     "texto": "Analytics data is approximate and may differ from what's shown on invoices due to small variations in data processing.",
+     "encontrada": true
+    },
+    {
+     "texto": "CONVERSATION: Includes the count of conversations for that time range.",
+     "encontrada": true
+    },
+    {
+     "texto": "COST: Approximate charges for messages delivered in that time range, in your Messaging account's currency.",
+     "encontrada": true
+    },
+    {
+     "texto": "COST: Includes approximate charges for that time range, in the Messaging account's currency.",
+     "encontrada": true
+    },
+    {
+     "texto": "DELIVERED — Number of times a message was delivered to a participant in the group.",
+     "encontrada": true
+    },
+    {
+     "texto": "Deprecated — The conversation_analytics field will no longer be available beginning November 1, 2026.",
+     "encontrada": true
+    },
+    {
+     "texto": "Deprecated — The conversation_analytics field will no longer be available beginning November 1, 2026. Conversation-based pricing was deprecated on June 30, 2025.",
+     "encontrada": true
+    },
+    {
+     "texto": "PARTICIPANTS_JOINED — Number of times a participant joined the group.",
+     "encontrada": true
+    },
+    {
+     "texto": "PARTICIPANTS_LEFT — Number of times a participant left the group.",
+     "encontrada": true
+    },
+    {
+     "texto": "READ — Number of times a message was read by a participant in the group.",
+     "encontrada": true
+    },
+    {
+     "texto": "SENT — Number of messages sent by the business to the group.",
+     "encontrada": true
+    },
+    {
+     "texto": "Template analytics describe the number of times a template has been sent, delivered, and read, and the number of times URL buttons or Quick Reply buttons in the template have been clicked.",
+     "encontrada": true
+    },
+    {
+     "texto": "Template analytics describe the number of times a template has been sent, delivered, and read…",
+     "encontrada": true
+    },
+    {
+     "texto": "The amount_spent value divided by the number of times the template was delivered within the start and end timeframe.",
+     "encontrada": true
+    },
+    {
+     "texto": "The amount_spent value divided by the number of times the template's URL button was clicked, within the start and end timeframe.",
+     "encontrada": true
+    },
+    {
+     "texto": "The analytics field provides the number and type of messages sent and delivered by the phone numbers associated with a specific Messaging account…",
+     "encontrada": true
+    },
+    {
+     "texto": "The call_analytics field provides the number and type of calls made and received by the phone numbers associated with a specific Messaging account.",
+     "encontrada": true
+    },
+    {
+     "texto": "The tier property value represents a concatenation of the lower and upper bounds for the tier specific to the market–category pair (country and pricing_category) that that data point represents.",
+     "encontrada": true
+    },
+    {
+     "texto": "VOLUME: Includes the number of messages delivered for that time range.",
+     "encontrada": true
+    },
+    {
+     "texto": "Volume tiers will be determined solely by Meta. All insights data is approximate due to small variations in data processing. Undue reliance should not be placed on insights data.",
+     "encontrada": true
+    },
+    {
+     "texto": "amount_spent — Total amount spent on conversations opened within the start and end timeframe as a result of sending the template.",
+     "encontrada": true
+    },
+    {
+     "texto": "cost_per_delivered — The amount_spent value divided by the number of times the template was delivered within the start and end timeframe.",
+     "encontrada": true
+    },
+    {
+     "texto": "cost_per_url_button_click — The amount_spent value divided by the number of times the template's URL button was clicked, within the start and end timeframe. Quick reply button clicks are not included.",
+     "encontrada": true
+    },
+    {
+     "texto": "unique_url_button — Unique clicks track the number of distinct WhatsApp accounts that have clicked on a button.",
+     "encontrada": true
+    },
+    {
+     "texto": "url_button — The total number of clicks on the url button.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/pricing": {
+   "como": "html+md",
+   "estado": "200/200",
+   "huella": "sha256:6a8f554f2cad0f5b734194c990749bce25aa728f4a59daf1cba8313e255072de",
+   "citas": [
+    {
+     "texto": "…you are charged each time a billable message is delivered to someone in the group.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/optimization-features/view-analytics": {
+   "como": "html+md",
+   "estado": "200/200",
+   "huella": "sha256:bf41853e3aae8c20d8ba9988cba577cf3b5451b2d9910f8826373e29b59d7c74",
+   "citas": [
+    {
+     "texto": "Button clicks, broken down by button type and button text: URL button clicks (url_button), unique URL button clicks (unique_url_button), and quick reply button clicks (quick_reply_button).",
+     "encontrada": true
+    },
+    {
+     "texto": "Each day counts the events that happened on that day, so a message delivered on one day can add reads and clicks on later days.",
+     "encontrada": true
+    },
+    {
+     "texto": "Spend can be recorded later than the engagement counts, so the most recent day may show deliveries before it shows spend.",
+     "encontrada": true
+    },
+    {
+     "texto": "To estimate cost per URL button click, divide it by the sum of url_button clicks.",
+     "encontrada": true
+    },
+    {
+     "texto": "To estimate cost per delivered message, divide amount_spent by the sum of delivered across all daily data points in the response.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing": {
+   "como": "html+md",
+   "estado": "200/200",
+   "huella": "sha256:076dd39e39cca1dac12c3f97efaa794b9017ace5713fc508c8cbe446bde4bdac",
+   "citas": [
+    {
+     "texto": "Cost of the delivered or read message. Appears on delivered and read events. The unit is the currency base unit (dollar for USD, rupee for INR), consistent with the analytics API cost field.",
+     "encontrada": true
+    },
+    {
+     "texto": "The price reported in the delivered/read webhook may differ from the final charge on your invoice due to small variations in data processing (same as Analytics API). Your billing invoice is the source of truth for final pricing.",
+     "encontrada": true
+    },
+    {
+     "texto": "…when a max price is set, Meta will charge that max price or lower for delivery",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/pricing/max-price-billing-sku": {
+   "como": "html+md",
+   "estado": "200/200",
+   "huella": "sha256:6b521186283216e560ec6bcf00b17e4aa6e2a9975d0ba5f35e4aa4ef2c920ebf",
+   "citas": [
+    {
+     "texto": "Amount spent on max price traffic.",
+     "encontrada": true
+    },
+    {
+     "texto": "Amount spent on published-rate traffic.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/view-metrics": {
+   "como": "html+md",
+   "estado": "200/200",
+   "huella": "sha256:db6fa26e6382f4f55c7845de8d08cc0f2cc1af713f5e39fdda2da01de40ec899",
+   "citas": [
+    {
+     "texto": "Benchmarks are calculated daily, with a delay of up to 2 days.",
+     "encontrada": true
+    },
+    {
+     "texto": "Click Rate Benchmark: WhatsApp calculates this metric as the 75th percentile of click rates across similar businesses, representing the percentage of link clicks out of total messages delivered.",
+     "encontrada": true
+    },
+    {
+     "texto": "Read Rate Benchmark: WhatsApp calculates this metric as the 75th percentile of read rates across similar businesses, representing the percentage of messages read out of total messages delivered.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing": {
+   "como": "html+md",
+   "estado": "200/200",
+   "huella": "sha256:64c13464e9aae232bfea8abb29019b03732ab0d4271a4be1d39b9a1fbc353271",
+   "citas": [
+    {
+     "texto": "Businesses can unlock lower utility and authentication rates based on the number of messages they send in a month, by market–category.",
+     "encontrada": true
+    },
+    {
+     "texto": "Each business phone number has one free tier of 1,000 delivered service messages per month. Meta charges as of the 1,001st service message per month, after the free tier has been used.",
+     "encontrada": true
+    },
+    {
+     "texto": "Effective July 1, 2025 – Meta charges on a per-message basis, aligned to industry standards. Meta charges by category–market, and only for messages from businesses to users.",
+     "encontrada": true
+    },
+    {
+     "texto": "If a WhatsApp user messages you via an ad that clicks to WhatsApp (CTWA) using a device running our Android or iOS app (since our desktop and web apps are not supported):",
+     "encontrada": true
+    },
+    {
+     "texto": "One global rate of $2.00 USD per 1 million (M) tokens.",
+     "encontrada": true
+    },
+    {
+     "texto": "Per message, based on one per-token charge that encompasses AI agent processing (token consumption) and message delivery. Meta only charges for input and output tokens and does not charge for cache tokens.",
+     "encontrada": true
+    },
+    {
+     "texto": "Specific markets have an authentication-international rate.",
+     "encontrada": true
+    },
+    {
+     "texto": "This only applies to service messages, as of 12am by Messaging account timezone on October 1, 2026.",
+     "encontrada": true
+    },
+    {
+     "texto": "Volume tiers will be determined solely by Meta — All insights data is approximate due to small variations in data processing. Undue reliance should not be placed on insights data.",
+     "encontrada": true
+    },
+    {
+     "texto": "When a WhatsApp user messages you or calls you, a 24-hour timer called a customer service window starts. If the user messages or calls you again before the timer expires, the timer resets to 24 hours.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/non-template-messages": {
+   "como": "html+md",
+   "estado": "200/200",
+   "huella": "sha256:01f1ce7b103187fb7b6b8fa10d9650b7cb5a6500b551211228c8caeada7420a6",
+   "citas": [
+    {
+     "texto": "Effective August 1, 2026 - Meta will charge on a per-token basis for Meta Business Agent messages.",
+     "encontrada": true
+    },
+    {
+     "texto": "Meta charges for messages from businesses to WhatsApp users only, and only when the message is delivered (vs. sent). Meta charges based on the category of the message…",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status": {
+   "como": "html+md",
+   "estado": "200/200",
+   "huella": "sha256:a403de24bb9eb4681f930465e74ddc689491c4ccaaf0d52687579c62998890f5",
+   "citas": [
+    {
+     "texto": "Indicates if the message is billable (true) or not (false).",
+     "encontrada": true
+    },
+    {
+     "texto": "PMP — Indicates per-message pricing applies.",
+     "encontrada": true
+    },
+    {
+     "texto": "Pricing category (rate) applied if billable.",
+     "encontrada": true
+    },
+    {
+     "texto": "Pricing subtype. Only included for free service messages, to indicate why the message is free.",
+     "encontrada": true
+    },
+    {
+     "texto": "The billable property will be deprecated in a future versioned release. Use pricing.type and pricing.category together to determine whether a message is billable and, if so, its billing rate.",
+     "encontrada": true
+    },
+    {
+     "texto": "regular — Indicates the message is billable.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/development/graph-api/changelog/version25.0.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:1fba83032db0d75f5d9d231b958b58a01f044542617f9d6abc31ac78181ccf47",
+   "citas": [
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_impressions_nonviral_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_impressions_paid_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_impressions_viral_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_posts_impressions",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_posts_impressions_nonviral",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_posts_impressions_nonviral_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_posts_impressions_organic_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_posts_impressions_paid",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_posts_impressions_paid_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_posts_impressions_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_posts_impressions_viral",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_posts_impressions_viral_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_posts_served_impressions_organic_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … page_video_views_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … post_impressions_fan_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … post_impressions_nonviral_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … post_impressions_organic_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … post_impressions_paid_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … post_impressions_viral_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … post_video_views_organic_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … post_video_views_paid_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. Alternative metrics are listed in parenthesis. If a metric has no alternative, data that the metric would normally return will no longer be available upon deprecation. … post_video_views_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. … page_impressions_unique (use page_total_media_view_unique to get total unique views on a page's media, and page_media_view to get breakdowns between paid and organic reach on a page's media)",
+     "encontrada": true
+    },
+    {
+     "texto": "When v26.0 is released later this year, page reach, page post reach, video impressions, and story impressions metrics listed below will be deprecated. Once deprecated, these metrics will return an error if requested using any API version. … post_impressions_unique (use post_total_media_view_unique to get total unique views on a page post media, and post_media_view to get breakdowns between paid and organic reach on a page post's media)",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/instagram-platform/api-reference/instagram-user/insights.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:38dd4d495838e4f011ef028fd0ca23a5a9b6e59a76380a25076c25bd58db9768",
+   "citas": [
+    {
+     "texto": "The demographic characteristics of followers, including countries, cities and gender distribution.",
+     "encontrada": true
+    },
+    {
+     "texto": "The demographic characteristics of the engaged audience, including countries, cities and gender distribution. this_month returns the data in the last 30 days and this_week returns data in the last 7 days.",
+     "encontrada": true
+    },
+    {
+     "texto": "The following metrics have been deprecated for v22.0 and will be deprecated for all versions on April 21, 2025: … impressions … Introducing the new views metric with total_value metric type and with breakdowns for follower_type and media_product_type.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of accounts that followed you and the number of accounts that unfollowed you or left Instagram in the selected time period.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of accounts that have interacted with your content, including in ads. Content includes posts, stories, reels, videos and live videos. Interactions can include actions such as likes, saves, comments, shares or replies. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of comments on your posts, reels, videos and live videos. This metric is in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of likes on your posts, reels, and videos.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of replies you received from your story, including text replies and quick reaction replies.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of reposts of your posts, stories, reels, and videos.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of saves of your posts, reels, and videos.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of shares of your posts, stories, reels, videos and live videos.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of taps on your business address, call button, email button and text button.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your content was played or displayed. Content includes reels, posts, stories. This metric is in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your posts, stories, reels, videos and live videos were on screen, including in ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of unique accounts that have seen your content, at least once, including in ads. Content includes posts, stories, reels, videos and live videos. Reach is different from impressions, which may include multiple views of your content by the same accounts. This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total number of post interactions, story interactions, reels interactions, video interactions and live video interactions, including any interactions on boosted content.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is in development.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/instagram-platform/changelog.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:65992fcabd29d67bcc47c3bc0b80f769ee27c1400a1aab490f7ddb6e386522b5",
+   "citas": [
+    {
+     "texto": "API requests with the impressions metric will continue to return data for media created on or before July 1, 2024 for v21.0 and older. API requests made after April 21, 2025 for media created on or after July 2, 2024 will return an error.",
+     "encontrada": true
+    },
+    {
+     "texto": "Applies to v22.0+. Will apply to all versions April 21, 2025. … plays on media insights",
+     "encontrada": true
+    },
+    {
+     "texto": "The email_contacts, get_direction_clicks, profile_views, text_message_clicks, website_clicks, and phone_call_clicks time series metrics will no longer be supported.",
+     "encontrada": true
+    },
+    {
+     "texto": "The video media metric video_views will no longer be supported.",
+     "encontrada": true
+    },
+    {
+     "texto": "total_interactions, which is listed as an alternative for some of the deprecated metrics, is currently only available using version 18.0 and does not work with older versions.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/instagram-platform/insights.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:cdd2916679484f2b2df708e9ff539162831d2df4400250d087115c08f20b590e",
+   "citas": [
+    {
+     "texto": "Total number of likes and comments on the media object",
+     "encontrada": true
+    },
+    {
+     "texto": "Total number of users who have viewed the Business Account's profile within the specified period",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:f8aa22852a6039b09c5ff5e2b124bcce6910f0d3651e0aebae6dcd2ca8282ce0",
+   "citas": [
+    {
+     "texto": "Total number of Instagram users following the user.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:d7b9538366dd6761fa0dbc8c0ca247d9513cf6b65889d7cedbd61c9ef84e8f4d",
+   "citas": [
+    {
+     "texto": "Adding all of these action types will give you the total navigation insights.",
+     "encontrada": true
+    },
+    {
+     "texto": "Metric in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "Metric is estimated and in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "Metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "Number of comments on the media object.",
+     "encontrada": true
+    },
+    {
+     "texto": "Number of likes on the media object.",
+     "encontrada": true
+    },
+    {
+     "texto": "Number of likes, saves, comments, and shares on the reel, minus the number of unlikes, unsaves, and deleted comments.",
+     "encontrada": true
+    },
+    {
+     "texto": "Number of likes, saves, comments, and shares on the reel, minus the number of unlikes, unsaves, and deleted comments. Metric in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "Number of shares of the reel.",
+     "encontrada": true
+    },
+    {
+     "texto": "Number of time your app user's Instagram media was saved by an Instagram user.",
+     "encontrada": true
+    },
+    {
+     "texto": "Number of unique Instagram users that have seen the reel at least once. Reach is different from impressions, which can include multiple views of a reel by the same account. Metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average amount of time spent playing the reel.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of Instagram users following your app user's Instagram professional account.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of actions people take when they visit your profile after engaging with your post.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of reposts on the IG media minus the number of deleted reposts.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of taps on links in your story.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your profile was visited.",
+     "encontrada": true
+    },
+    {
+     "texto": "The percentage of views from people who skipped during the first 3 seconds of the reel. This is calculcated as the number of views that skipped the reel during the first 3 seconds divided by the number of intial views. An intial view is when the reel starts to play for the first time in a reel session. Metric is estimated and in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "The total amount of time the reel was played, including any time spent replaying the reel. Metric in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "This is calculcated as the number of views that skipped the reel during the first 3 seconds divided by the number of intial views.",
+     "encontrada": true
+    },
+    {
+     "texto": "This is the total number of actions taken from your story. These are made up of metrics like exited, forward, back and next story.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total number of comments on the media across all surfaces, including comments on associated promoted/boosted/ad media. Available for Instagram API with Facebook Login only.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total number of likes on the media across all surfaces, including likes on associated promoted/boosted/ad media. Available for Instagram API with Facebook Login only.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total number of replies (IG Comments) on the story IG Media object. Value does not include replies made by users in some regions. These regions include: Europe starting December 1, 2020 and Japan starting April 14, 2021. If the Story was created by a user in one of these regions, returns a value of 0.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total number of times IG Media has been played on Facebook. Throws if the media is not shared to Facebook. For REELS, this can be either plays from crossposted or cross recommended from Instagram to Facebook",
+     "encontrada": true
+    },
+    {
+     "texto": "Total number of times IG Media has been played on Instagram. Metric in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total number of times the media has been seen across all surfaces, including views from promoted/boosted/ad media and Facebook. Available for Instagram API with Facebook Login only.",
+     "encontrada": true
+    },
+    {
+     "texto": "Total number of times the video IG Media was played, aggregated across Instagram and Facebook. Throws if the media is not shared to Facebook",
+     "encontrada": true
+    },
+    {
+     "texto": "Total number of times your app user's Instagram Media object has been seen.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/meta-business-agent/reference/insights/business-agent-usage-insights": {
+   "como": "html+md",
+   "estado": "200/200",
+   "huella": "sha256:06c89aa6cc40fa93d8ef5b60bf5dcf326aa37700b2403236b60ac33eb020ff5b",
+   "citas": [
+    {
+     "texto": "Charges for the usage in this bucket, in your Meta Business Agent account's currency.",
+     "encontrada": true
+    },
+    {
+     "texto": "Number of billable messages in this bucket.",
+     "encontrada": true
+    },
+    {
+     "texto": "Number of billable tokens in this bucket.",
+     "encontrada": true
+    },
+    {
+     "texto": "Usage not recorded by billing and estimated costs are not returned.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/meta-pixel/implementation/conversion-tracking.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:b1640fa0fb7c7ae8642b2d23b1a215bcd3eeb3bd4c2ea33f4deeaf069b082252",
+   "citas": [
+    {
+     "texto": "Getting unique action counts are not supported.",
+     "encontrada": true
+    },
+    {
+     "texto": "The maximum number of custom conversions per ad account is 100.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/meta-pixel/reference.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:9b1a55878660afdd863f8400221be1fc5a45694c2d0e303a572b0268479ce9c0",
+   "citas": [
+    {
+     "texto": "Required: ** `currency` and `value`",
+     "encontrada": true
+    },
+    {
+     "texto": "The value of a user performing this event to the business.",
+     "encontrada": true
+    },
+    {
+     "texto": "When a person enters the checkout flow prior to completing the checkout flow.",
+     "encontrada": true
+    },
+    {
+     "texto": "When a product is added to the shopping cart.",
+     "encontrada": true
+    },
+    {
+     "texto": "When a purchase is made or checkout flow is completed.",
+     "encontrada": true
+    },
+    {
+     "texto": "When a sign up is completed.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/pages-api/changelog.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:03c14252ad9c73fa56fb7cff9353c6df01cb484a5d1aaa1140540bc18f8d2a16",
+   "citas": [
+    {
+     "texto": "On March 14, 2024, a number of the Page Insights metrics will be deprecated for all API versions. The API will return an invalid metric error  when calling any of these metrics. … page_actions_post_reactions_anger_total",
+     "encontrada": true
+    },
+    {
+     "texto": "On March 14, 2024, a number of the Page Insights metrics will be deprecated for all API versions. The API will return an invalid metric error  when calling any of these metrics. … page_actions_post_reactions_haha_total",
+     "encontrada": true
+    },
+    {
+     "texto": "On March 14, 2024, a number of the Page Insights metrics will be deprecated for all API versions. The API will return an invalid metric error  when calling any of these metrics. … page_actions_post_reactions_like_total",
+     "encontrada": true
+    },
+    {
+     "texto": "On March 14, 2024, a number of the Page Insights metrics will be deprecated for all API versions. The API will return an invalid metric error  when calling any of these metrics. … page_actions_post_reactions_love_total",
+     "encontrada": true
+    },
+    {
+     "texto": "On March 14, 2024, a number of the Page Insights metrics will be deprecated for all API versions. The API will return an invalid metric error  when calling any of these metrics. … page_actions_post_reactions_sorry_total",
+     "encontrada": true
+    },
+    {
+     "texto": "On March 14, 2024, a number of the Page Insights metrics will be deprecated for all API versions. The API will return an invalid metric error  when calling any of these metrics. … page_actions_post_reactions_total",
+     "encontrada": true
+    },
+    {
+     "texto": "On March 14, 2024, a number of the Page Insights metrics will be deprecated for all API versions. The API will return an invalid metric error  when calling any of these metrics. … page_actions_post_reactions_wow_total",
+     "encontrada": true
+    },
+    {
+     "texto": "On March 14, 2024, a number of the Page Insights metrics will be deprecated for all API versions. The API will return an invalid metric error  when calling any of these metrics. … post_activity_by_action_type",
+     "encontrada": true
+    },
+    {
+     "texto": "On March 14, 2024, a number of the Page Insights metrics will be deprecated for all API versions. The API will return an invalid metric error  when calling any of these metrics. … post_activity_by_action_type_unique",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/pages-api/platforminsights/page/deprecated-metrics.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:a93c125422ecaa7f453f2d419efd3edca4ed344cc460f7ed5fc9fca6e5700f3c",
+   "citas": [
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … Page_fan_adds",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … Page_fan_adds_unique",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … Page_fan_removes",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … Page_fans_city (Alternative: page_follows_city)",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … Page_fans_country (Alternative: page_follows_country)",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … page_fan_removes_unique*",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … page_fans (Alternative: page_follows)",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … page_impressions* (Alternative: page_media_view)",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … page_impressions_nonviral",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … page_impressions_paid* (Alternative: page_media_view with is_from_ads breakdown)",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … page_impressions_viral",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … post_impressions* (Alternative: post_media_view)",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … post_impressions_fan* (Alternative: post_media_view with is_from_followers breakdown)",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … post_impressions_nonviral",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … post_impressions_organic* (Alternative: post_media_view with is_from_ads breakdown)",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … post_impressions_paid* (Alternative: post_media_view with is_from_ads breakdown)",
+     "encontrada": true
+    },
+    {
+     "texto": "On November 15, 2025, the following Facebook Page Insights metrics were deprecated for all API versions. The API will return an invalid metric error when calling any of these metrics. … post_impressions_viral",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/documentation/threads/insights.md": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:3381924a9b78782c4c2515772909823eaeb673da3b745a24622dc71b40ed9ed5",
+   "citas": [
+    {
+     "texto": "The demographic characteristics of followers, including countries, cities, and gender distribution.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of likes on the post.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of likes on your posts.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of replies on the post. Note: When the requested media is a root post, this number includes total replies. If the media is itself a reply, this number includes only direct replies.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of replies on your posts. Note: This number includes only top-level replies.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of shares of your Threads posts.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times people clicked on URLs you shared.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times the post was quoted.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times the post was reposted.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your post was played or displayed.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your posts were quoted.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your posts were reposted.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of times your profile was viewed.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is in development.",
+     "encontrada": true
+    },
+    {
+     "texto": "Your total number of followers on Threads.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.google.com/google-ads/api/fields/v26/metrics": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:c63f328b429261bc714b3c1c27fefdbd716e22c16c3f45a747149c39ec480095",
+   "citas": [
+    {
+     "texto": "Average order value is the average revenue you made per order attributed to your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "Average order value is the total revenue from your orders divided by the total number of orders.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://marketing-dictionary.org/c/conversion/": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:ad0fa254d0aa0fa5f35f9da27b718e63ce595bed15deca54183221cca8e20521",
+   "citas": [
+    {
+     "texto": "A conversion is a desired action taken after exposure. Often, perhaps ideally, a conversion is a sale.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://marketing-dictionary.org/c/cost-per-order/": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:a7c3afe743625fa32091e8a168591e27b33cd91a74c89db12291a5c2eb460e5c",
+   "citas": [
+    {
+     "texto": "Cost per order ($) = Advertising cost ($) ÷ Orders placed (#)",
+     "encontrada": true
+    },
+    {
+     "texto": "Cost per order, also called cost per purchase, is the cost to generate an order – the cost of Internet advertising divided by the number of orders placed.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://marketing-dictionary.org/c/customer-lifetime-value/": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:6c0afad254fbc4c5dde3799a13ff160892402d6f9245b0bd888539e5d2de91c5",
+   "citas": [
+    {
+     "texto": "Customer equity is simply the total combined CLVs for all of a company’s customers.",
+     "encontrada": true
+    },
+    {
+     "texto": "Customer lifetime value ($) = Margin ($) X (Retention rate (%) ÷ [1 + Discount rate (%) – Retention rate (%)])",
+     "encontrada": true
+    },
+    {
+     "texto": "Customer lifetime value (CLV): The present value of the future cash flows attributed to the customer relationship.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://marketing-dictionary.org/m/margin/": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:5e14de80962b826aa75ae70e90c369adbd1a77132250fba0adffdc602cae0410",
+   "citas": [
+    {
+     "texto": "Margin (on sales) is the difference between selling price and cost. This difference is typically expressed either as a percentage of selling price or on a per-unit basis.",
+     "encontrada": true
+    },
+    {
+     "texto": "Percentage margin (%) = 100 x Unit margin ($) ÷ Selling price per unit ($)",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://marketing-dictionary.org/m/marketing-return-on-investment/": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:f5d3bdc6b928865757c523cfffc3ab43c593fa95513a975d457bed5237cd2f53",
+   "citas": [
+    {
+     "texto": "MROI (%) = 100 x [{Incremental revenue attributable to marketing ($) x Contribution margin (%) – Marketing spending ($)} ÷ Marketing spending ($)]",
+     "encontrada": true
+    },
+    {
+     "texto": "Marketing Return on Investment (MROI) or Return on Marketing Investment (ROMI) is the contribution to profit attributable to marketing (net of marketing spending), divided by the marketing invested.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://marketing-dictionary.org/p/payback/": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:94e9f27fe5a5ce2c3842bd332ee990571c865f55fb1635daf5d793b2c2c5c88c",
+   "citas": [
+    {
+     "texto": "Payback (#) = Time (usually in years) required to generate the undiscounted cash flow to recover the initial investment",
+     "encontrada": true
+    },
+    {
+     "texto": "Payback is a simple calculation of the length of time taken to return the initial investment.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://marketing-dictionary.org/r/return-on-ad-spend/": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:3f46a42773ffd1784f27b4b3e5ff11daf2c3db8cdb4ab6f1d36b7bc4cf43af41",
+   "citas": [
+    {
+     "texto": "Return on Ad Spend (%) = Sales Attributable to Ads ($) / Cost of Ads ($)",
+     "encontrada": true
+    },
+    {
+     "texto": "Return on Ad Spend (ROAS) is a marketing metric that compares the sales generated by advertising to the corresponding advertising costs.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:21ce1b1144e4b17dcb0b96d128f66a65f2577841fee2c1e8fa1c2bbf4870bd51",
+   "citas": [
+    {
+     "texto": "The contribution margin ratio is the percentage of a unit’s selling price that exceeds total unit variable costs.",
+     "encontrada": true
+    },
+    {
+     "texto": "This “big picture” is gained by calculating total contribution margin—the total amount by which total sales exceed total variable costs.",
+     "encontrada": true
+    },
+    {
+     "texto": "contribution margin is expressed as a percentage of sales price",
+     "encontrada": true
+    },
+    {
+     "texto": "total contribution margin—the total amount by which total sales exceed total variable costs",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://openstax.org/books/principles-marketing/pages/16-3-metrics-used-to-evaluate-the-success-of-online-marketing": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:e60c574218cdba3490796293169cedf3c384914fcbe38c233153710e94547e83",
+   "citas": [
+    {
+     "texto": "Cost per acquisition (CPA) is also known as cost per action or cost per conversion. It relates to the aggregate or cumulative cost of acquiring a customer. CPA can be measured by channel or campaign. The conversion could be a sale, a form completion, or a click.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://openstax.org/books/principles-marketing/pages/2-4-marketing-plan-progress-using-metrics": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:c1838d722e431a9803df069095ac008a7bd81e9c1c5f8ae0be05bdd8b27b74ca",
+   "citas": [
+    {
+     "texto": "Closely related to this KPI is customer acquisition cost (CAC)—in other words, the total cost of acquiring those customers, which is calculated by adding up the cost of sales and marketing efforts and then divided by the number of new customers acquired during a specific period.",
+     "encontrada": true
+    },
+    {
+     "texto": "calculated by adding up the cost of sales and marketing efforts and then divided by the number of new customers acquired during a specific period",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1003979519710721": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:13443e2bd4fcfb6c1a7627961586c7958b9f07573a510ce3768d2a978ba62fb6",
+   "citas": [
+    {
+     "texto": "The average cost for each new messaging contact. This doesn’t include new messaging contacts from ads delivered to or from Europe or Japan.",
+     "encontrada": true
+    },
+    {
+     "texto": "The metric is calculated as amount spent divided by new messaging contacts.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is estimated and in development.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1029827880390718": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:3f9d29d637573b3a6e0eea9585451f68abf241cb07b3f6b6802a637651dd0d25",
+   "citas": [
+    {
+     "texto": "Ad recall lift is labeled as an ‘estimated’ and ‘in development’ metric.",
+     "encontrada": true
+    },
+    {
+     "texto": "Ad recall lift rate is the estimated incremental number of people who recall your ad divided by the number of people your ad reached.",
+     "encontrada": true
+    },
+    {
+     "texto": "Cost per ad recall lift is the average cost per incremental person we estimate will recall seeing your ad if asked.",
+     "encontrada": true
+    },
+    {
+     "texto": "The ad recall lift metric estimates how many people would remember seeing your ad if asked within two days",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1092662031214127": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:1e3d8f5af21ea93eb6e2ba2bbb9965a2f8ea6f7319ce3ccf90e081acaf4e0729",
+   "citas": [
+    {
+     "texto": "The cost per incremental conversion is the average cost of each additional conversion generated by your test ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The estimated amount of incremental sales, or the conversion value associated with conversion events that occurred as a result of your ads in this test.",
+     "encontrada": true
+    },
+    {
+     "texto": "The estimated number of incremental conversions that occurred as a result of your ads in this test.",
+     "encontrada": true
+    },
+    {
+     "texto": "The frequentist probability of observing this difference or a more extreme one between the raw conversion rate of the test population and the control population if the treatment had no impact.",
+     "encontrada": true
+    },
+    {
+     "texto": "The incrementality share measures the percentage of conversions from Meta accounts reached by ads that were incremental (i.e., generated by Meta ads).",
+     "encontrada": true
+    },
+    {
+     "texto": "The lower bound of the 90% credible interval for the conversions_incremental metric.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of Meta accounts in the test group reached by one or more ads in the test cell.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of conversion events (such as purchases) from the control group adjusted by the ratio of the test population size to the control population size and calibrated to ensure greater accuracy.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of conversion events among Meta accounts reached by ads in the test cell if those ads had not been delivered.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of conversion events from Meta accounts reached by ads in the test cell.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of conversion events from the control group adjusted by the ratio of the test population size to the control population size.",
+     "encontrada": true
+    },
+    {
+     "texto": "The number of conversion events, such as purchases, from the test group in the test cell.",
+     "encontrada": true
+    },
+    {
+     "texto": "The probability that ads in this test cell generate incremental conversions greater than zero.",
+     "encontrada": true
+    },
+    {
+     "texto": "The probability that ads in this test cell generate incremental sales greater than zero.",
+     "encontrada": true
+    },
+    {
+     "texto": "The probability that ads in this test cell produce a better cost per incremental conversion than other cells.",
+     "encontrada": true
+    },
+    {
+     "texto": "The return or average sales value for each dollar spent on your ads in this test.",
+     "encontrada": true
+    },
+    {
+     "texto": "The value in US dollars (USD) of conversion events, such as purchases, from the test group in the test cell.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is calculated by dividing the amount spent on ads in this test by the estimated number of incremental conversions, or conversion lift.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is calculated by dividing the estimated amount of incremental sales, or sales lift, by the amount spent on your ads in this test.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is calculated by dividing the value of the conversions_incremental metric by the value of the conversions_exposed metric.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is estimated.",
+     "encontrada": true
+    },
+    {
+     "texto": "To calculate the sales incrementality share, divide the value of the sales_incremental metric by the value of the sales_exposed metric.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1098122253564910": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:48919acb658a662cb0576f461de91f8ab7ab0877f103bb169ee2699e5158df57",
+   "citas": [
+    {
+     "texto": "For example, because of de-duplication, campaign-level Reach may not match the sum of your ad set-level Reach, since Reach refers to unique Meta Accounts reached.",
+     "encontrada": true
+    },
+    {
+     "texto": "Reach and all unique metrics are estimated metrics that may rely on sampled data. Sampling may cause differences between the sum of your breakdowns and your summary row total.",
+     "encontrada": true
+    },
+    {
+     "texto": "Unique metrics refer to the number of unique Meta Accounts, rather than the number of actions taken.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1283504535023899": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:c081328936a1bd2e4e1382925bb4d9e266ec4e6ef7cf0cf1b76f6eec326e88c9",
+   "citas": [
+    {
+     "texto": "In some cases where purchase events cannot be counted directly due to partial or missing data, statistical modeling may be used to account for some events, as well as for the values assigned to those events.",
+     "encontrada": true
+    },
+    {
+     "texto": "The metric is calculated as website purchases conversion value divided by amount spent.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1329822420714248": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:391efa3e2bd21adc28fd1bc2d3401ca2bb7f468a2ab47a25620f584c194a42da",
+   "citas": [
+    {
+     "texto": "In cases where statistical modeling is not used, results may not include all conversions.",
+     "encontrada": true
+    },
+    {
+     "texto": "To provide a more complete view of your performance, we may use statistical modeling where conversion data may be missing or partial, likely due to industry or regulatory changes.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1356268495231843": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:f4719690cc431ce46d4b63d03d3b8681174e011253068b636a4bf7fb615c89e0",
+   "citas": [
+    {
+     "texto": "Reporting delays: Meta’s attribution method provides near real-time reporting, while SKAdNetwork reporting has delays of at least 24 hours.",
+     "encontrada": true
+    },
+    {
+     "texto": "You will likely see reporting differences between the two methods when viewing them in the Meta Ads Manager reporting table using the compare attribution settings tool.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/137885479949032": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:807d4892febbb4825b7b120b3822274ff70f42619067e59d2256718fd42194a0",
+   "citas": [
+    {
+     "texto": "The number of times your Facebook Page or Instagram professional account was blocked, attributed to your ads.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/144825579583746": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:e5382c1b55c9eb7600080d8bf80f1e3cde816fc6bea42d62dd31e3cb36ec6624",
+   "citas": [
+    {
+     "texto": "Net followers: The number of new followers minus the number of unfollows during this period.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1458994390807018": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:78032c6bed0a8d84c495fbbc0f39e7f82341e15cf120d88c41b75d11bf1c439b",
+   "citas": [
+    {
+     "texto": "The metric is calculated as unique outbound clicks divided by reach. This metric uses sampled data.",
+     "encontrada": true
+    },
+    {
+     "texto": "The percentage of Meta Accounts that saw your ad and performed an outbound click.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is estimated.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1461718327429941": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:8cd9946bed8b0446b53262c657e6bb2fc1dd4813516382c467dd29d38c675985",
+   "citas": [
+    {
+     "texto": "The metric is calculated as the total amount spent, divided by reach, multiplied by 1,000.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1509669779057838": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:3b7280277188bfcd6529c68eb94ae5d5a0e0af051ff75962d3975ce0b3620d66",
+   "citas": [
+    {
+     "texto": "The metric is calculated as the total amount spent divided by unique outbound clicks.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1546570362238584": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:ce1ceb919bcf12521850651f01d372fedd5823f3350d4e764a8e6ccb9833d403",
+   "citas": [
+    {
+     "texto": "Frequency is calculated as impressions divided by reach.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/156247174759614": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:34d8bda36b5171ea5db92b8aaf6e8a1ec82798fd8fb71e6844e254fb846ef165",
+   "citas": [
+    {
+     "texto": "This metric is estimated and in development.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1641651316083156": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:8ac831f215038513a5a441132fd6e8de60124ceb8b80126ae7d2795c4ae369ef",
+   "citas": [
+    {
+     "texto": "The metric is calculated as unique link clicks divided by reach. It counts Meta Accounts, not actions.",
+     "encontrada": true
+    },
+    {
+     "texto": "The percentage of Meta Accounts that saw your ad and performed a link click.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is estimated.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1654277868148371": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:a2d599585e1227ecbf629ecce2d782a2c54fa7e6e15a7b2dfd27bf7fe2de220f",
+   "citas": [
+    {
+     "texto": "The metric is calculated as amount spent divided by unique clicks.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1659445627614625": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:63b95b440e05e171ff10f8b0cc44565b2777d11e02979d67820f09c62e81ebd1",
+   "citas": [
+    {
+     "texto": "The number of Meta Accounts that performed a click (all).",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is estimated.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1691983057707189": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:46f64b19eedc7526594a493d9fc3d29ccb49f8308778fd84b3139afae14fb27a",
+   "citas": [
+    {
+     "texto": "Other metrics, such as Impressions or Clicks, don't use sampling and are based on all of the data available, and not just a sample.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1695754927158071": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:d447796955fe729630dfa97f27ba52e31094be5d064d61347f3618fa84993057",
+   "citas": [
+    {
+     "texto": "We are removing some metrics labeled as unique, across our ads reporting surfaces, beginning on Oct. 30, 2024.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1736088569845993": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:22de8e565c1954b95343034a16e119ea5c8b23d07ac735185acd2cb9156a3748",
+   "citas": [
+    {
+     "texto": "In some cases where purchase events and the values assigned to them cannot be counted directly due to partial or missing data, statistical modeling may be used to account for some purchase events and values.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1796060333844808": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:765b1385c9356fe2447085a59214f82cc1a5824ea029aad60ddd762ffa1f6254",
+   "citas": [
+    {
+     "texto": "The metric is calculated as amount spent divided by 15-second ThruPlays.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/181058782494426": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:b30ee226d2b4bf331d37d15f9323eca3a23992a3174cebabe92b697a04bd5340",
+   "citas": [
+    {
+     "texto": "Estimated metrics are derived through statistical sampling or modeling, not a straight count.",
+     "encontrada": true
+    },
+    {
+     "texto": "Please use caution when comparing metrics reported to Facebook by a third-party API with other metrics that Facebook measures and reports on directly.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1848669175353398": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:20f20dad37777b5f0aedc0e18a7bdbaebfd51cf345fc3a4d7afe4360db9c20ae",
+   "citas": [
+    {
+     "texto": "In some cases where purchase events cannot be counted directly due to partial or missing data, statistical modeling may be used to account for some events, as well as for the values assigned to those events.",
+     "encontrada": true
+    },
+    {
+     "texto": "The metric is calculated as mobile app purchases conversion value divided by amount spent.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/200322347047101": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:f47c8ab195530c5c3fbb9668c8ac099e3f2061e47dad86ac57fca340a75b00be",
+   "citas": [
+    {
+     "texto": "Cost per messaging conversation started: The average cost for each messaging conversation started.",
+     "encontrada": true
+    },
+    {
+     "texto": "Messaging connections: The number of people your Page can send messages to.",
+     "encontrada": true
+    },
+    {
+     "texto": "Meta purchases: The number of purchases made within a Facebook product (such as Pages or Messenger) and attributed to your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is calculated as the total amount spent divided by the number of messaging conversations started.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/200955703676800": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:dcedc0c01b611102895650e420d1016b4ebfa3c4dd6f5697c3c266283e05337a",
+   "citas": [
+    {
+     "texto": "The number of accounts that messaged your business for the first time, attributed to your ads. This doesn’t include new messaging contacts on WhatsApp, or from ads delivered to or from Europe or Japan.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is in development.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/2038363993156008": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:d5c42d4a6228dfffdb5baf4e7f8584b83b675f4f25207cbb9065f382b4a93edc",
+   "citas": [
+    {
+     "texto": "The number of times a messaging conversation was started with your business after at least 7 days of inactivity, attributed to your ads. This doesn’t include messaging conversations started from ads delivered to or from Europe or Japan.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/2057725494492853": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:f86b671d9a3e3d2a315b8026030822ac5db15b1dbbc7a9beab9165fb74fde653",
+   "citas": [
+    {
+     "texto": "In some cases where purchase events cannot be measured directly due to partial or missing data, statistical modeling may be used to account for some events.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average cost of each purchase.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is calculated as amount spent divided by purchases, attributed to your ads.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/229718404167277": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:4558eff28cc4aee8ace1e21cf70b91b28727597c96550a22a28681e94e9a3da7",
+   "citas": [
+    {
+     "texto": "The metric is calculated as outbound clicks divided by impressions.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/231556553982789": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:039b2fe20ae00564338fdda3d1f9c82d179fde0e1785cc99a76c1cbd22e76989",
+   "citas": [
+    {
+     "texto": "The metric is calculated as amount spent divided by outbound clicks.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/2351270371824148": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:15e43bcd4b573033487d45712ba25de318e241fcac655d26a152b63aa197bd9f",
+   "citas": [
+    {
+     "texto": "Engagement rate ranking explains how your ad's expected engagement rate compared to ads competing for the same audience. The expected engagement rate calculates the likelihood that a person will click, react to, comment on, share or expand an ad.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/2366718460372682": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:a852db83cf441312c99f271448c19d06ff7e76dde82b6f186d39ad2217687c4a",
+   "citas": [
+    {
+     "texto": "Incremental attribution is an attribution model that optimizes ad delivery for incremental conversions. It uses machine learning models that predict whether a conversion is caused by an ad.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/272487833189895": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:4127deb404425a9e7ede7ea5d06f1c14eb6657ad423dd55e3c2d618270cecc6a",
+   "citas": [
+    {
+     "texto": "The number of Meta Accounts that performed an outbound click.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is estimated.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/274294333328345": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:537b9a9d92309cc44e3c6df9c0a8ce35991a287ca84abfccc9ef1ca5a5b472cc",
+   "citas": [
+    {
+     "texto": "In some cases where events cannot be counted directly due to partial or missing data, statistical modeling may be used to account for some events, as well as for the values assigned to those events.",
+     "encontrada": true
+    },
+    {
+     "texto": "The metric is calculated as purchase conversion value divided by amount spent.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/303639570334185": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:5394db6f707d8bd646903423b5d0bc93931051a2c3f8d321c394faaef5f11dc1",
+   "citas": [
+    {
+     "texto": "Quality ranking explains how your ad's perceived quality compared to ads competing for the same audience.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/336724533157327": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:041c948a0250a7fb07a282fc95fc1afd89279249efc81e15019dbbcea3d62934",
+   "citas": [
+    {
+     "texto": "The metric is calculated as amount spent divided by unique clicks (all). This metric uses sampled data.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/337196340694086": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:0be88c85ad930a4671cac6b4cff8a22c75c33b9a899401419443155f703057a5",
+   "citas": [
+    {
+     "texto": "Events Manager shows most events that have been received, while Ads Manager and Ads Reporting show attributed events that have been received.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/3499572073626051": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:946ad88c7abe46393fb7fbdbce66feec3c3cb248a4e3d1094e74923c6da649e2",
+   "citas": [
+    {
+     "texto": "Meta currently supports 1-day click, 7-day click and 28-day click for install events, and 1-day click or 7-day click for app event optimization and value optimization campaigns.",
+     "encontrada": true
+    },
+    {
+     "texto": "This processing still includes privacy protective measures like removing identifiers, adding differential privacy, and aggregating the data across users before delivering or measuring ads.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/403110480493160": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:f2ad9181c43b6a93657d593655af97a3aef9e5fe60298241fff5bf8e60baef5b",
+   "citas": [
+    {
+     "texto": "To ensure ad relevance diagnostics are accurate, ad relevance diagnostics aren't available for ads with fewer than 500 impressions.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/460276478298895": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:a0143bacd8698df4b47a1a4622dbc46e28ff53eac8b3a9a01ca6421110fe84a5",
+   "citas": [
+    {
+     "texto": "For iOS 14 and above app install campaigns using SKAdNetwork, the attribution setting for these campaigns is reported using \"From Apple’s SKAdNetwork.\"",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/471190536725647": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:c2bb66e8fc587021bd50da5691087c8171459b79f5e04f39638303941e92141f",
+   "citas": [
+    {
+     "texto": "The number of times your video was played to completion, or for at least 15 seconds.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/482313771081200": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:caa9df1d7f27e8c08aeb4b20d596d68592b095de8a2c3c1bedfae72eeadbb6a2",
+   "citas": [
+    {
+     "texto": "In some cases where purchase events cannot be counted directly due to partial or missing data, statistical modeling may be used to account for some events, as well as for the values assigned to those events.",
+     "encontrada": true
+    },
+    {
+     "texto": "The average value of purchases, attributed to your ads.",
+     "encontrada": true
+    },
+    {
+     "texto": "The metric is calculated by dividing the total purchases conversion value by the number of total purchases.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/491429337684346": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:8a23b1fd99c1a541e176ff40afe58c8de0cda5184f5b2bf348fea1c7475d0fd2",
+   "citas": [
+    {
+     "texto": "The number of Meta Accounts that performed a link click.",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is estimated.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/560163334110364": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:ebe813c94546cc9b90d044b246816b2e4eb79c37702f472728f3d77d0b04cf81",
+   "citas": [
+    {
+     "texto": "The metric is calculated as the total amount spent divided by clicks (all).",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/606374679466768": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:4b8ae7f48ce508a504f4f776e18c0ecbe8ee698b7a21bd9b21fe7b36f63c4dad",
+   "citas": [
+    {
+     "texto": "The metric is calculated as unique clicks (all) divided by reach.",
+     "encontrada": true
+    },
+    {
+     "texto": "The percentage of Meta Accounts that saw your ad and performed a unique click (all).",
+     "encontrada": true
+    },
+    {
+     "texto": "This metric is estimated.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/611432918970668": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:b8ff8970be90b19368f36753f47e1ca97f0e96e6176f611e4e4fb03d84f991a5",
+   "citas": [
+    {
+     "texto": "In some cases where results cannot be measured directly due to partial or missing data, statistical modeling may be used for some results.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/617529305373441": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:c02f7c9607b390686b0359dbfee1838fc68fcc0a90aa150828aeff9fed5c78ba",
+   "citas": [
+    {
+     "texto": "Conversion rate ranking explains how your ad's expected conversion rate compared to ads with the same optimization goal competing for the same audience. The expected conversion rate calculates the likelihood that a person who viewed your ad will complete your optimization goal.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/654970342692714": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:ebde9e2f2eee2b923f81cf8e60184c68750049d795b4c9a2937440dcf563b5e8",
+   "citas": [
+    {
+     "texto": "You can compare your ads’ reported conversions over different attribution settings, including 1-day view, 1-day click, 7-day click and 28-day click except for a few exceptions below.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/683065845109838": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:0b70c4882299da7ad4387c2a964a50cc021dba6074e469cec49d9bc6c163bc8f",
+   "citas": [
+    {
+     "texto": "The metric is calculated as amount spent divided by link clicks.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/753932008002620": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:f1ce4bbe4da884b50a30f7082ab53ca8591146b8e6ea9e53bcc966df0d7c908b",
+   "citas": [
+    {
+     "texto": "CPM measures the amount spent on an ad campaign, divided by impressions, multiplied by 1,000.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/762109693832964": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:da27163528eea4277f66a83b83e7074b7fbe5a1982875c8a93a5f359a3548e8f",
+   "citas": [
+    {
+     "texto": "In some cases where results cannot be measured directly due to partial or missing data, statistical modeling may be used to account for some results.",
+     "encontrada": true
+    },
+    {
+     "texto": "The metric is calculated as amount spent divided by results.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/856603834384968": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:4094bc5484f3f0715eef6c236724f08d5135c2f36da8551d7e85a5ceca955381",
+   "citas": [
+    {
+     "texto": "This metric is calculated as results divided by impressions.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/877711998984611": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:78246143f4c1c79449890020707bcead03fa0f4393f50803f61f09b3656bde57",
+   "citas": [
+    {
+     "texto": "The metric is calculated as link clicks divided by impressions.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/928745330472862": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:377de103b311519a78c1296ce091d13d77aeff160b0eec2f875769fa57a989b1",
+   "citas": [
+    {
+     "texto": "The metric is calculated as clicks (all) divided by impressions.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.practicalecommerce.com/one-metric-for-total-marketing-payoff": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:ef50f56a937b6db2ff38e455bc81c48e3cad4a8c7aa120ff1a8e54d5a7826e9d",
+   "citas": [
+    {
+     "texto": "MER = Total Revenue ÷ Total Marketing Spend",
+     "encontrada": true
+    },
+    {
+     "texto": "The marketing efficiency ratio is a simple indicator that compares total revenue to total marketing spend.",
+     "encontrada": true
+    }
+   ]
+  }
+ }
+}

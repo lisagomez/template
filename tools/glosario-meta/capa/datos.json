@@ -1,0 +1,13 @@
+{
+ "_que_es": "Huella de los CSV sintéticos que genera scripts/sintetico.mjs (semilla fija). pruebas/capa.ts exige que el generador la reproduzca.",
+ "archivos": {
+  "insights_anuncio_dia.csv": {
+   "filas": 728,
+   "huella": "sha256:dec49987e0bc68dc6bd3e8dcc7c43d29b82eb0202ae15fa72747fe12e02f55f5"
+  },
+  "campanas.csv": {
+   "filas": 4,
+   "huella": "sha256:d9b73bbb3bd7fd05dd9a41ac260451db3d7d884819a90896508c4c70a0a27c7a"
+  }
+ }
+}

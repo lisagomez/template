@@ -1,0 +1,984 @@
+{
+ "_que_es": "Fichas del extractor del área medicion (2026-12-04), en forma ligera: lo que la fusión tuvo que acomodar (L3). El contenido completo de cada una vive en su entrada de src/entradas/medicion.ts.",
+ "area": "medicion",
+ "consultado": "2026-12-04",
+ "fuentes_leidas": [
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/tracking-specs.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account/insights.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/",
+   "como": "navegador"
+  },
+  {
+   "url": "https://developers.facebook.com/docs/marketing-api/reference/ad-report-run/insights/",
+   "como": "html"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/best-practices.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/feature-settings.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/marketing-mix-modeling.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/out-of-cycle-changes/occ-2025.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/out-of-cycle-changes/occ-2023.md | occ-2024.md | occ-2026.md | out-of-cycle-changes.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/marketing-api-changelog.md y version18.0.md … version27.0.md, versions.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/development/graph-api/changelog/version9.0.md … version27.0.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-campaign-group.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-campaign.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account/campaign_attribution_options.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/parameters/server-event.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/parameters/custom-data.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/offline-events.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/app-events.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api/offline-events.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api/crm-events.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/verifying-setup.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/best-practices.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/gateway-products/gateway-control-plane-api/account-event-metrics.md y objects.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/guides/gateway/telemetry.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/meta-pixel.md, meta-pixel/reference.md, meta-pixel/implementation/conversion-tracking.md, meta-pixel/guides.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/app-events.md, app-events/reference.md, app-events/overview.md, app-events/guides.md, app-events/best-practices.md, app-events/guides/aggregated-event-measurement.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/ccco.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/app-ads.md, audience-network.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/lift-studies.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/split-testing.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-study.md + cells.md, objectives.md, instances.md, continuous_lift_config.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ads-pixel.md + stats.md, integration_quality.md, setup_quality.md, da_checks.md, ads_signal_diagnostic_issues.md, event_last_fired_time.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/business/measurement_reports.md y third_party_partner_lift_requests.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-mcp-server/ads-mcp-server-tools-abtests-and-conversion-lift-studies.md y ads-mcp-server-tools-signals-and-datasets.md",
+   "como": "md"
+  },
+  {
+   "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/mobile-measurement (.md y navegador)",
+   "como": "navegador"
+  },
+  {
+   "url": "https://developers.facebook.com/docs/app-events/guides/skadnetwork/ (y documentation/app-events/guides/skadnetwork)",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/460276478298895",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/654970342692714",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/2366718460372682 y 1271619100603114",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/1092662031214127",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/181058782494426",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/453888373437795 y 400970175546156",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/765081237991954",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/3499572073626051, 1356268495231843, 1329822420714248, 331612538028890",
+   "como": "navegador"
+  },
+  {
+   "url": "https://www.facebook.com/business/help/458681590974355, 1210102949141763, 337196340694086, 1098122253564910",
+   "como": "navegador"
+  }
+ ],
+ "fichas": [
+  {
+   "id": "action_attribution_windows",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"
+   }
+  },
+  {
+   "id": "ventana_1d_click",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
+   }
+  },
+  {
+   "id": "ventana_7d_click",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
+   }
+  },
+  {
+   "id": "ventana_1d_view",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
+   }
+  },
+  {
+   "id": "ventana_7d_view",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
+   }
+  },
+  {
+   "id": "ventana_28d_view",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
+   }
+  },
+  {
+   "id": "ventana_28d_click",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
+   }
+  },
+  {
+   "id": "ventana_1d_ev",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
+   }
+  },
+  {
+   "id": "ventana_inline",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
+   }
+  },
+  {
+   "id": "ventana_incrementality",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
+   }
+  },
+  {
+   "id": "ventana_dda",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
+   }
+  },
+  {
+   "id": "ventanas_skan",
+   "clase": "centro-de-ayuda",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/460276478298895"
+   }
+  },
+  {
+   "id": "conteo_first_vs_all_conversions",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
+   }
+  },
+  {
+   "id": "regla_no_mezclar_configuraciones_atribucion",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md"
+   }
+  },
+  {
+   "id": "attribution_spec",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-campaign-group.md"
+   }
+  },
+  {
+   "id": "use_unified_attribution_setting",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"
+   }
+  },
+  {
+   "id": "action_report_time",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"
+   }
+  },
+  {
+   "id": "maduracion_datos_insights",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/best-practices.md"
+   }
+  },
+  {
+   "id": "deduplicacion_event_id",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events.md"
+   }
+  },
+  {
+   "id": "deduplicacion_fbp_external_id",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events.md"
+   }
+  },
+  {
+   "id": "deduplicacion_eventos_offline",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/offline-events.md"
+   }
+  },
+  {
+   "id": "deduplicacion_instalaciones_app",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/app-events.md"
+   }
+  },
+  {
+   "id": "event_time",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/parameters/server-event.md"
+   }
+  },
+  {
+   "id": "event_match_quality",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md"
+   }
+  },
+  {
+   "id": "acr",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md"
+   }
+  },
+  {
+   "id": "event_potential_aly_acr_increase",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md"
+   }
+  },
+  {
+   "id": "match_key_potential_aly_acr_increase",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md"
+   }
+  },
+  {
+   "id": "event_coverage_potential_aly_acr_increase",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md"
+   }
+  },
+  {
+   "id": "event_coverage",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md"
+   }
+  },
+  {
+   "id": "dedupe_key_feedback",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md"
+   }
+  },
+  {
+   "id": "tasa_eventos_deduplicados",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/verifying-setup.md"
+   }
+  },
+  {
+   "id": "overlap_claves_dedup",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/verifying-setup.md"
+   }
+  },
+  {
+   "id": "data_freshness",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md"
+   }
+  },
+  {
+   "id": "pct_delayed_over_2h",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md"
+   }
+  },
+  {
+   "id": "pct_delayed_over_24h",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md"
+   }
+  },
+  {
+   "id": "value_diagnostics_issue_rate",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md"
+   }
+  },
+  {
+   "id": "event_spend",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api.md"
+   }
+  },
+  {
+   "id": "dataset_quality_offline_composite",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/dataset-quality-api/offline-events.md"
+   }
+  },
+  {
+   "id": "publish_success_rate",
+   "clase": "meta",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/gateway-products/gateway-control-plane-api/objects.md"
+   }
+  },
+  {
+   "id": "purchase_value_currency",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/meta-pixel/reference.md"
+   }
+  },
+  {
+   "id": "value",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/meta-pixel/reference.md"
+   }
+  },
+  {
+   "id": "evento_purchase",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/meta-pixel/reference.md"
+   }
+  },
+  {
+   "id": "evento_lead",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/meta-pixel/reference.md"
+   }
+  },
+  {
+   "id": "evento_initiate_checkout",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/meta-pixel/reference.md"
+   }
+  },
+  {
+   "id": "evento_add_to_cart",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/meta-pixel/reference.md"
+   }
+  },
+  {
+   "id": "ccco_conteo_conversiones",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/ccco.md"
+   }
+  },
+  {
+   "id": "custom_conversions_limites",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/meta-pixel/implementation/conversion-tracking.md"
+   }
+  },
+  {
+   "id": "conteo_eventos_vs_atribuidos",
+   "clase": "centro-de-ayuda",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/337196340694086"
+   }
+  },
+  {
+   "id": "conversions_test",
+   "clase": "centro-de-ayuda",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "conversions_control_scaled",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "conversions_control_raw_scaled",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "conversions_exposed",
+   "clase": "centro-de-ayuda",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "conversions_baseline",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "conversions_incremental",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "conversions_incremental_bounds",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "conversions_incremental_share",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "conversions_CPiC",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "conversions_confidence",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "conversions_multicell_confidence",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "conversions_raw_pValue",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "sales_test",
+   "clase": "centro-de-ayuda",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "sales_incremental",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "sales_ROAS",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "sales_incremental_share",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "sales_confidence",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "population_reached",
+   "clase": "centro-de-ayuda",
+   "agregacion": "no-aditiva-deduplicada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1092662031214127"
+   }
+  },
+  {
+   "id": "lift_buyers_metricas",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/lift-studies.md"
+   }
+  },
+  {
+   "id": "lift_proporcion_control_celda",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/lift-studies.md"
+   }
+  },
+  {
+   "id": "regla_evaluacion_split_test",
+   "clase": "meta",
+   "agregacion": "razon-de-sumas",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/split-testing.md"
+   }
+  },
+  {
+   "id": "confidence_by_ad_object_id",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/split-testing.md"
+   }
+  },
+  {
+   "id": "breakdown_mmm",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/marketing-mix-modeling.md"
+   }
+  },
+  {
+   "id": "total_postbacks",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ad-report-run/insights/"
+   }
+  },
+  {
+   "id": "total_postbacks_detailed",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ad-report-run/insights/"
+   }
+  },
+  {
+   "id": "total_postbacks_detailed_v4",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/docs/marketing-api/reference/ad-report-run/insights/"
+   }
+  },
+  {
+   "id": "is_conversion_id_modeled",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md"
+   }
+  },
+  {
+   "id": "coarse_conversion_value",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"
+   }
+  },
+  {
+   "id": "postback_sequence_index",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"
+   }
+  },
+  {
+   "id": "fidelity_type",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"
+   }
+  },
+  {
+   "id": "modelado_estadistico_conversiones",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1329822420714248"
+   }
+  },
+  {
+   "id": "aem_atribucion_ios",
+   "clase": "centro-de-ayuda",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/3499572073626051"
+   }
+  },
+  {
+   "id": "regla_aem_vs_skan",
+   "clase": "centro-de-ayuda",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://www.facebook.com/business/help/1356268495231843"
+   }
+  },
+  {
+   "id": "breakdowns_estimados",
+   "clase": "meta",
+   "agregacion": "estimada-modelada",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md"
+   }
+  },
+  {
+   "id": "restriccion_breakdowns_off_meta",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md"
+   }
+  },
+  {
+   "id": "adjusted_offline_purchase",
+   "clase": "meta",
+   "agregacion": "aditiva",
+   "definicion": {
+    "url": "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md"
+   }
+  }
+ ],
+ "descartes": [
+  {
+   "campo": "tracking_specs / conversion_specs",
+   "motivo": "Configuración de qué acciones se rastrean por objetivo; no define ventanas ni fórmulas. Confirmado: no es la página de ventanas de atribución."
+  },
+  {
+   "campo": "deduping_ratio, deduping_1st_source_ratio, deduping_2nd_source_ratio, deduping_3rd_source_ratio",
+   "motivo": "Pese al nombre, es tasa de retirada de subastas por solapamiento de audiencias («auction removal rate»), no deduplicación de eventos. Pertenece al área anuncios."
+  },
+  {
+   "campo": "dda_results, dda_countby_convs, cost_per_dda_countby_convs",
+   "motivo": "La referencia solo repite el nombre como descripción; sin definición utilizable (se cubre la ventana dda en ventana_dda)."
+  },
+  {
+   "campo": "private_attribution_conversions, configurable_attribution_action, configurable_attribution_actionvalue, anchor_event_attribution_setting, multi_event_conversion_attribution_setting",
+   "motivo": "Descripción igual al nombre del campo; nada que citar."
+  },
+  {
+   "campo": "hsid, redownload, skan_campaign_id, skan_conversion_id, skan_version",
+   "motivo": "Dimensiones descriptivas de postbacks SKAN sin regla de cálculo propia; se mencionan como desgloses en las fichas total_postbacks*."
+  },
+  {
+   "campo": "AdsPixelStats (/{pixel}/stats), integration_quality, setup_quality, da_checks, ads_signal_diagnostic_issues, event_last_fired_time",
+   "motivo": "Diagnóstico operativo (disparos por hora, últimos 7 días; chequeos de catálogo); no son métricas de análisis de resultados y los nodos de respuesta no están documentados en .md."
+  },
+  {
+   "campo": "campaign_attribution_options",
+   "motivo": "Solo parámetros del edge; no define las opciones devueltas."
+  },
+  {
+   "campo": "measurement_reports (mmm_report_v2, partner_lift_study_report, third_party_mta_report), third_party_partner_lift_requests",
+   "motivo": "Edges sin campos de métricas documentados."
+  },
+  {
+   "campo": "continuous_lift_config, instances, viewers, related_ad_accounts (Ad Study)",
+   "motivo": "Edges de configuración; sin resultados."
+  },
+  {
+   "campo": "Aggregated Event Measurement (guía SDK)",
+   "motivo": "Solo implementación (deep links, AppDelegate); las reglas de reporte AEM se tomaron del Centro de ayuda."
+  },
+  {
+   "campo": "Signals Gateway / Conversions API Gateway (setup, hosting, DNS, pipelines, telemetry)",
+   "motivo": "Infraestructura; la única métrica útil (publishSuccessRate) va en su ficha. telemetry.md está casi vacía."
+  },
+  {
+   "campo": "Herramientas MCP de A/B y Lift, Signals and datasets",
+   "motivo": "Lista de herramientas sin definiciones de métricas."
+  },
+  {
+   "campo": "lift_estimate (recommendation)",
+   "motivo": "Estimación de recomendaciones de rendimiento, no medición de un estudio Lift; área anuncios."
+  },
+  {
+   "campo": "unique_actions / cost_per_unique_action_type (deprecación 2024), retención de 13 y 6 meses, reach >13 meses",
+   "motivo": "Reglas de métricas únicas y retención de Insights: corresponden al área anuncios."
+  },
+  {
+   "campo": "Troubleshoot reasons why ad metrics may not add up",
+   "motivo": "Trata alcance y métricas únicas (no aditivas): área anuncios."
+  },
+  {
+   "campo": "Feature Settings API",
+   "motivo": "Solo habilita desgloses; ninguna métrica de medición."
+  },
+  {
+   "campo": "iOS 14 error codes",
+   "motivo": "Códigos de error de creación de campañas; sin métricas."
+  },
+  {
+   "campo": "Mobile App Measurement API",
+   "motivo": "Listada en el índice pero sin contenido legible (cascarón .md, render vacío, /docs 404)."
+  },
+  {
+   "campo": "Audience Network, App Ads",
+   "motivo": "Índices de producto; no publican métricas de medición propias."
+  }
+ ],
+ "huecos": [
+  "28d_click: no se encontró changelog que la retire ni que la deprecie; sigue en el enum v27.0 y en el Centro de ayuda (comparación e instalaciones). Los changelogs de Marketing API v9–v17 (2020–2023) no son legibles en el path documentation/ (cascarón) y /docs/…/version10.0 da 404: la historia de su retiro como configuración web en 2021 queda sin cita.",
+  "Default de action_attribution_windows: la referencia sigue diciendo `default` = [\"7d_click\",\"1d_view\"], pero desde el 10-jun-2025 la API imita la configuración del conjunto de anuncios. Meta no actualizó la frase: no se sabe qué devuelve `value` para un conjunto con 1d_click.",
+  "use_account_attribution_setting: el aviso del 10-jun-2025 no lo menciona; su efecto actual no está documentado.",
+  "action_report_time=lifetime: valor del enum sin definición.",
+  "1d_ev vs 'Engage-through' del Centro de ayuda: Meta no dice si son la misma ventana.",
+  "dda (data-driven attribution) y skan_*: claves sin definición ni fórmula publicadas.",
+  "EMQ: ponderaciones de la puntuación no publicadas; ventana real (tiempo real según developers, últimas 48 h según Centro de ayuda). Páginas de nodo (ads-pixel-capiemq, ads-dataset-*) no legibles (cascarón .md y /docs).",
+  "ACR y sus tres variantes de potencial: Meta no publica fórmula; solo insumos (7 días).",
+  "event_coverage: la definición es por instancias de evento y el ejemplo de Meta por tipos de evento (1 de 3 = 33 %); no se puede decidir cuál es.",
+  "event_spend / event_ad_sets.spend_amount: periodo del gasto no documentado.",
+  "publishSuccessRate del Gateway: fórmula y escala no documentadas.",
+  "Purchase sin value: Meta no documenta cómo afecta a action_values (¿suma 0, se descarta el valor?). Solo dice que no sirve para optimización de valor ni pujas por ROAS.",
+  "Conversion Lift: no hay métrica de 'lift %' (incremental/base) en el glosario ni en la API; conversions_confidence (bayesiana), conversions_raw_pValue (frecuentista), multicell_confidence y el calibrado de conversions_control_scaled no tienen método publicado. sales_incremental = sales_test − sales_control_scaled es inferencia por analogía (sin ejemplo numérico).",
+  "Conversion Lift: amount_spent y sales_* figuran en USD en el glosario; la API devuelve `spend` sin moneda explícita.",
+  "Creative Tests: escala y método de confidence_by_ad_object_id no documentados; la guía dice 2–7 celdas y la referencia de Ad Study 2–5.",
+  "Mobile App Measurement API y guía SKAdNetwork de App Events: sin contenido legible.",
+  "Conversiones modeladas web: la API no expone una bandera para separar conversiones web modeladas de observadas (solo is_conversion_id_modeled para SKAN).",
+  "adjusted_offline_purchase: no se explica qué es «after adjusting attribution settings» ni su relación con actions offline_conversion.purchase.",
+  "event_time: 7 días (server-event) vs subir offline 'within 62 days' (offline-events): Meta no aclara si physical_store acepta event_time de hasta 62 días."
+ ]
+}
