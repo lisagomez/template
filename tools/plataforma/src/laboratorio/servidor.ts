@@ -4,6 +4,9 @@
  * y un runtime por tenant de pool y silo, cada uno en su proceso, reiniciado por el orquestador de celda cuando el
  * sync de ese tenant cambia `actual.json` (aplicar o revertir). Ingiere los reportes del sync al plano de control como
  * `t25_sync`. Nada escucha fuera de loopback: exponer cualquiera de estos puertos es gate humano (C3 + C4).
+ *
+ * La fuente Jira (spec 021) corre contra el Jira SIMULADO, en un puerto libre de 127.0.0.1: el MCP remoto, el A2A y la
+ * web la reciben, y la diaria se revisa cada 5 minutos (cada tenant actualiza a su hora fija, una vez al día).
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -25,6 +28,10 @@ import { creaLlaves, type ParLlaves } from '../control/tokens.js'
 import { leeActual, rutas } from '../sync/ranuras.js'
 import { arrancaRuntime, type RuntimeVivo } from '../sync/slo.js'
 import { EMISOR_IDP, llavesIdp } from './idp-llaves.js'
+import { actualizaDiarias, type DepsActualiza } from '../fuentes/jira/actualiza.js'
+import { almacenEnCarpeta } from '../fuentes/jira/almacen.js'
+import { arrancaJiraSimulado } from './jira-simulado.js'
+import { llaveSecretosJira } from './llaves.js'
 import { dirDe, DIR_LAB, DIR_TOOLS, TENANTS } from './tenants.js'
 
 export const PUERTOS = { idp: 7401, mcp: 7410, a2a: 7420, web: 7430, colector: 7440 } as const
@@ -162,12 +169,15 @@ export async function arranca(): Promise<void> {
   const llave = (kid: string) => (kid === llaves.kid ? llaves.publica : null)
   const orq = orquestador()
   console.log(`runtimes: ${(await orq.vigila()).join(' · ')}`)
+  const jiraSimulado = await arrancaJiraSimulado({ vuelta: `http://127.0.0.1:${PUERTOS.web}/jira/vuelta` })
+  // El freno de un 429 de cuota global lo comparten la diaria y las actualizaciones a mano de todas las superficies.
+  const jira: DepsActualiza = { base, config: { auth: jiraSimulado.url, api: jiraSimulado.url, cliente: jiraSimulado.cliente }, llave: llaveSecretosJira(), almacen: almacenEnCarpeta((t) => dirDe(t)), freno: { hasta: 0 } }
   const colector = servidorColector({ archivo: join(DIR_LAB, 'obs', 'trazas.jsonl'), secreto: SECRETO_COLECTOR })
   colector.listen(PUERTOS.colector, '127.0.0.1')
   servidorIdp({ base, llaves, emisor: EMISOR_IDP, recursos: [RECURSO_MCP, RECURSO_A2A], clientes: [{ id: 'web-pool', nombre: 'Web de la pool', redirects: [`http://127.0.0.1:${PUERTOS.web}/callback`] }, { id: 'cli-mcp', nombre: 'Agente del cliente (MCP)', redirects: ['http://127.0.0.1:7499/callback'] }] }).listen(PUERTOS.idp, '127.0.0.1')
-  servidorMcpRemoto({ base, emisor: EMISOR_IDP, recurso: RECURSO_MCP, llave, destino: orq.destino, costeEstimadoAgente: costeEstimado(), obs: trazador({ servicio: 't25-mcp-remoto', colector: COLECTOR, secreto: SECRETO_COLECTOR }) }).listen(PUERTOS.mcp, '127.0.0.1')
-  servidorWeb({ base, emisor: EMISOR_IDP, recursoMcp: RECURSO_MCP, origen: `http://127.0.0.1:${PUERTOS.web}`, llave, obs: trazador({ servicio: 't25-web', colector: COLECTOR, secreto: SECRETO_COLECTOR }) }).listen(PUERTOS.web, '127.0.0.1')
-  servidorA2A({ base, emisor: EMISOR_IDP, recurso: RECURSO_A2A, llaveIdp: llave, firma: llavesTarjeta(), destino: orq.destino, sala: salaEnDisco(), obs: trazador({ servicio: 't25-a2a', colector: COLECTOR, secreto: SECRETO_COLECTOR }) }).listen(PUERTOS.a2a, '127.0.0.1')
+  servidorMcpRemoto({ base, emisor: EMISOR_IDP, recurso: RECURSO_MCP, llave, destino: orq.destino, costeEstimadoAgente: costeEstimado(), jira, obs: trazador({ servicio: 't25-mcp-remoto', colector: COLECTOR, secreto: SECRETO_COLECTOR }) }).listen(PUERTOS.mcp, '127.0.0.1')
+  servidorWeb({ base, emisor: EMISOR_IDP, recursoMcp: RECURSO_MCP, origen: `http://127.0.0.1:${PUERTOS.web}`, llave, jira, obs: trazador({ servicio: 't25-web', colector: COLECTOR, secreto: SECRETO_COLECTOR }) }).listen(PUERTOS.web, '127.0.0.1')
+  servidorA2A({ base, emisor: EMISOR_IDP, recurso: RECURSO_A2A, llaveIdp: llave, firma: llavesTarjeta(), destino: orq.destino, sala: salaEnDisco(), jira, obs: trazador({ servicio: 't25-a2a', colector: COLECTOR, secreto: SECRETO_COLECTOR }) }).listen(PUERTOS.a2a, '127.0.0.1')
   let leidos = 0
   const tic = setInterval(async () => {
     const inc = await ingiereIncidentes(base, leidos).catch(() => ({ nuevos: 0, hasta: leidos }))
@@ -178,9 +188,21 @@ export async function arranca(): Promise<void> {
     const n = await ingiereReportes(base).catch(() => 0)
     if (n) console.log(`reportes del sync ingeridos: ${n}`)
   }, 2000)
-  const fin = () => { clearInterval(tic); orq.detiene(); void base.cierra().then(() => process.exit(0)) }
+  // La diaria de Jira: una revisión a la vez; a cada tenant le toca una vez al día, a su hora fija (D-13).
+  let diariaEnCurso = false
+  const diaria = setInterval(async () => {
+    if (diariaEnCurso) return
+    diariaEnCurso = true
+    try {
+      const hechas = await actualizaDiarias(jira)
+      if (hechas.length) console.log(`jira, diaria: ${hechas.map((h) => `${h.tenant} ${h.resultado.estado}`).join(' · ')}`)
+    } catch (e) {
+      console.log(`jira, diaria: fallo interno (${e instanceof Error ? e.name : 'desconocido'})`)
+    } finally { diariaEnCurso = false }
+  }, 5 * 60_000)
+  const fin = () => { clearInterval(tic); clearInterval(diaria); orq.detiene(); void jiraSimulado.cierra(); void base.cierra().then(() => process.exit(0)) }
   process.on('SIGTERM', fin); process.on('SIGINT', fin)
-  console.log(JSON.stringify({ listo: true, puertos: PUERTOS, credencialAgente: credencial.id, reportes: await ingiereReportes(base) }))
+  console.log(JSON.stringify({ listo: true, puertos: PUERTOS, jiraSimulado: jiraSimulado.url, credencialAgente: credencial.id, reportes: await ingiereReportes(base) }))
 }
 
 if (process.argv[1]?.endsWith('servidor.js')) await arranca()

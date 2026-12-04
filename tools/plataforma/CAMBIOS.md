@@ -1,5 +1,208 @@
 # Cambios de la plataforma
 
+## 0.6.0 — 2026-12-02 (spec 021, fase 8: los arreglos del revisor fresco, TAR-22)
+- **B-1**: la 006 quita `jira_tocan` a `t25_superficie` y `t25_sync`, que la 001 les concedía al reaplicarse en cada
+  arranque.
+- **El token rotado** se guarda antes de revisar sus permisos, y solo si la credencial sigue siendo la que se leyó: no
+  pisa la de una conexión nueva ni deja un `invalid_grant` falso (D-14).
+- **Los puntos de Atlassian del día** se suman, no se pisan (D-13).
+- **Una espera de Atlassian más larga que la que cabe en una actualización** se guarda en la fuente (`espera_hasta`), y
+  nada vuelve a llamar antes (RF-34). El estado de la actualización es `en-espera`.
+- **Las métricas de Jira** llevan `alertas: false`, y el Estudio no deja proponer alertas sobre ellas.
+- El simulado gana el interruptor `escrituraAlRefrescar`.
+- 9 pruebas nuevas (5 de la actualización, 3 del Estudio y una de los puntos sin dato), más comprobaciones en la del
+  paquete. Seis sabotajes en rojo.
+
+## 0.6.0 — 2026-12-02 (spec 021, fase 8: lo que cabe en la cuota de Atlassian, TAR-20)
+- **`laboratorio/cli-jira-cuota.js`** y **`jira-juego-escalado.ts`**: cuánto cuesta en la cuota de Atlassian una
+  actualización de un equipo, un área y una empresa sintéticos. La evidencia está en `evidencia/jira-cuota.md`.
+- La primera medición, con 12 meses, no cabía. **Lo decidió el laboratorio:**
+  - la ventana baja a 6 meses (D-2);
+  - la búsqueda por sprint queda solo para los sprints a caballo de la ventana; quitarla del todo perdía tickets;
+  - el presupuesto por tenant y día sube a 36.000 puntos (D-13).
+- **Al elegir proyectos**, `jira_elegir_proyectos` y `eligeProyectos` estiman el coste con `search/approximate-count`
+  (12 puntos por ticket contado). Lo que no cabe no se elige, y se dice con números. La puerta acepta el conteo como
+  lectura, y el simulado lo sirve.
+- Con eso caben unos 672 equipos pequeños o 48 áreas medianas al día. Una empresa grande espera a la cuota por cliente
+  de Atlassian.
+- 4 pruebas nuevas y cuatro sabotajes en rojo.
+
+## 0.6.0 — 2026-12-02 (spec 021, fase 7: las métricas de Jira en el Estudio)
+- **`laboratorio/paquete-jira`**: las vistas y las métricas de scrum de Jira, que el release 2.1.0 añade al paquete
+  semántico (1.3.0). La base del Estudio no cambia.
+  - Las vistas leen al consultar los agregados de la carpeta de Jira del tenant.
+  - Ninguna dimensión es una persona.
+  - Cada métrica declara su nivel (`meta.grano`), su fecha (`meta.frescura`) y su fuente (`meta.fuente`).
+- **El constructor de releases** añade archivos al paquete (`semantica.archivos`) y para si alguno pisaría la base.
+- **`semantica/capa.ts`** pasa a dbt y a MetricFlow la carpeta de Jira del tenant (`GN_JIRA`), con su `vacio.json`.
+- **`fuentes/jira/almacen.ts`**: la carpeta lleva siempre `vacio.json`; borrar se lleva todo lo demás.
+- **`laboratorio/cli-jira-estudio.js`**: el recorrido sobre un tenant con el 2.1.0 instalado: conectar, consultar por el
+  runtime y el Estudio de la ranura, la fecha y su marca, y desconectar.
+- Release 2.1.0 (plataforma 0.6.0 y paquete 1.3.0): preflight APLICABLE sobre `t-golfo` en un laboratorio aparte, con
+  las doradas iguales y el SLO dentro.
+- 3 pruebas nuevas del paquete. Siete sabotajes en rojo, contando los del Estudio.
+
+## 0.6.0 — 2026-12-02 (spec 021, fase 6: las herramientas `jira_*`)
+- **Contrato**: siete herramientas nuevas en el de la plataforma (añadir es menor), con su `tools/list`, su `--help` y sus
+  skills de la Agent Card.
+  - `jira_conectar`, `jira_proyectos`, `jira_elegir_proyectos`, `jira_actualizar` y `jira_desconectar`, con
+    `datos:ingestar`;
+  - `jira_estado` y `jira_metricas`, con `datos:leer`.
+
+  Lo que escribe va en seco salvo `aplicar: true`. Desconectar lo hace una persona y pide `confirmadaPor`.
+- **Dónde se resuelven**: en el MCP remoto y en el A2A, que tienen el plano de control. El runtime del tenant no tiene la
+  credencial ni la llave. Se anuncian solo si el contrato instalado en el tenant las trae, así que llegan por release
+  como cualquier otra.
+- **Lo que rechazan**, con el mismo mensaje por MCP, A2A y CLI:
+  - un nombre `jira_*` que no existe (crear, editar, mover, asignar, comentar o borrar un ticket) responde que la fuente
+    es de solo lectura (RF-27);
+  - pedir métricas por persona, o con un filtro o un orden que no es de la lista cerrada, responde que solo hay
+    proyecto, tablero, sprint o etiqueta (RF-23).
+- **`jira_metricas`** dice la fecha de los datos y si están desactualizados. Lo oculto va con su motivo explicado, y los
+  nombres de Jira salen marcados como datos.
+- **CLI `t25`**: un subcomando por herramienta del contrato de la plataforma que declara comando (`jira-estado`,
+  `jira-metricas <agrupacion>`…). Valida la entrada con el mismo esquema antes de salir y llama al MCP remoto con
+  `T25_TOKEN`, que no imprime.
+- **Web**: `/jira/vuelta`, la vuelta del consentimiento de Atlassian, con la sesión de quien vuelve.
+- **Laboratorio**: el servidor arranca el Jira simulado y pasa la fuente al MCP remoto, al A2A y a la web. Revisa la
+  diaria cada 5 minutos, con un freno de cuota compartido.
+- 8 pruebas nuevas en `pruebas/jira-superficies.ts`, contra las superficies que corren. Trece sabotajes sobre el
+  `dist`. Doce en rojo:
+  - el MCP mandando las `jira_*` al runtime;
+  - el MCP y el A2A sin mirar el contrato instalado;
+  - el A2A sin permiso;
+  - una credencial de agente que desconecta;
+  - por persona sin el mensaje de RF-23;
+  - el MCP y el A2A sin el mensaje de solo lectura;
+  - el CLI sin validar antes de salir;
+  - las métricas de otro tenant;
+  - los argumentos en un atributo `t25.*` de la traza;
+  - conectar devolviendo el cliente OAuth.
+
+  El que siguió en verde metía los argumentos en un atributo fuera de la lista blanca de la traza: lo descarta en
+  origen otro control.
+
+## Sin versión nueva — 2026-12-02 (spec 021, fase 5: actualización, proyectos y desconexión)
+- **`migraciones/006_jira_actualizacion.sql`** (expand):
+  - la fuente gana estado de control, nunca un valor de Jira: zona, hora fija de la diaria, cerrojo, último intento,
+    último acierto, último fallo y los puntos de Atlassian gastados en el día;
+  - `t25.jira_constancias`, append-only, solo con conteos;
+  - `t25_priv.jira_tocan`, que solo puede ejecutar el trabajo de plataforma.
+- **`fuentes/jira/lector.ts`**: lee de la API solo los proyectos elegidos, con la cuota contada con la fórmula de
+  Atlassian. Ante un 429 espera lo que diga `Retry-After`, y un 429 de cuota global frena a todos los tenants. El autor
+  del changelog se descarta al leer.
+- **`fuentes/jira/actualiza.ts`**: la actualización a mano y la diaria.
+  - Sin solaparse, con 10 minutos entre las de a mano, y la diaria a la hora fija de cada tenant.
+  - El token rotado se guarda antes de usarse.
+  - Escribe solo si su turno sigue ahí: el borrado gana.
+  - Ante un fallo conserva los datos y deja el motivo.
+  - `estadoJira`: la antigüedad y la marca de desactualizado (más de 48 h).
+- **`fuentes/jira/proyectos.ts`**: elegir solo proyectos de Jira Software; quitar uno borra lo suyo en el acto.
+- **`fuentes/jira/desconecta.ts`**: desconectar o una revocación borran todo y dejan una constancia con conteos.
+- **`fuentes/jira/almacen.ts`**: los agregados van en la carpeta de datos del tenant, `fuente/jira/metricas.json`.
+- **El mes se cuenta en la zona del tenant** (por defecto `America/Mexico_City`): `calculaMetricas` la recibe en la
+  lectura.
+- 16 pruebas nuevas en `pruebas/jira-actualizacion.ts` y una de la zona en las métricas. Quince sabotajes sobre el
+  `dist` y la migración, cada uno en rojo:
+  - el token rotado sin guardar;
+  - los agregados escritos antes de mirar si la fuente sigue conectada;
+  - sin cerrojo, y sin el intervalo de la actualización a mano;
+  - el 429 sin esperar, y sin presupuesto de puntos;
+  - un fallo temporal que borra los datos, y la revocación tratada como fallo temporal;
+  - desconectar dejando los agregados, o la credencial;
+  - quitar un proyecto sin borrar lo suyo, leer todos los proyectos visibles y ofrecer la mesa de servicio;
+  - nada sale desactualizado;
+  - cualquiera puede preguntar a qué tenants les toca la diaria.
+
+  Dos de ellos salieron primero en verde, por fallos de la prueba:
+  - el 429 solo se probaba con la razón de cuota global, donde el freno compartido espera igual;
+  - la prueba de las 48 h importaba la constante del propio código.
+
+  Una tercera prueba se colgaba con el token sin guardar: la actualización terminaba sin llegar a su pausa. Ahora
+  falla en vez de esperar.
+- No sube la versión: nada lo consume todavía.
+
+## Sin versión nueva — 2026-12-02 (spec 021, fase 4: la conexión)
+- **`migraciones/005_fuente_jira.sql`** (expand):
+  - `t25.fuentes_jira`, una fila por tenant conectado, que llega sin ningún proyecto elegido;
+  - `t25_priv.jira_secretos`, el refresh token cifrado;
+  - `t25.jira_consentimientos`, solo el sha256 de cada `state`.
+
+  Entra un rol nuevo, `t25_fuentes`, para el trabajo de plataforma que conecta y actualiza (C7). No es el dueño de
+  la base: la RLS lo ata al tenant de sus claims. La tabla del secreto no se concede a `t25_superficie` ni a
+  `t25_sync`.
+- **`fuentes/jira/cliente.ts`**: la única puerta hacia Jira, con `fetch` nativo inyectado.
+  - Solo `127.0.0.1`: se mira al configurar y otra vez en cada petición, y no sigue redirecciones.
+  - Solo lectura: GET, y POST solo al canje del token, la búsqueda y el changelog.
+- **`fuentes/jira/conexion.ts`**: el consentimiento OAuth.
+  - El `state` es de un solo uso y va atado al tenant y a la persona que lo empezó.
+  - Lo concedido tiene que ser exactamente lo pedido; si sobra o falta algo, no conecta y lo nombra.
+  - El refresh token se guarda cifrado con el rol del trabajo de plataforma, nunca con el de la superficie.
+  - Conectar no lee nada de los proyectos.
+- **`fuentes/jira/cifrado.ts`**: AES-256-GCM, con el sobre atado al tenant por los datos asociados. La llave llega
+  inyectada; la del laboratorio vive en `~/.config/t25-plataforma/llaves/secretos-jira.key` (0600), y con permisos
+  más abiertos no se usa.
+- **De dónde sale la categoría de un estado pasado**: de `GET /rest/api/3/status`, con `read:jira-work`, que ya se pedía
+  (comprobado en el OpenAPI de Atlassian). El simulado la sirve, y el juego cambia de huella solo por esa lista: los
+  tickets no cambian.
+- 16 pruebas nuevas y una en el simulado. Doce sabotajes, cada uno en rojo:
+  - el secreto concedido a la superficie;
+  - el trabajo de plataforma sin filtro de tenant;
+  - el `state` sin atar a quien lo empezó, y uno que no se gasta;
+  - los permisos de más aceptados;
+  - el token en claro, el cifrado con una llave fija y sin los datos asociados del tenant;
+  - el loopback abierto, mirado solo al configurar, las redirecciones seguidas, y cualquier método permitido.
+- No sube la versión: nada lo consume todavía.
+
+## Sin versión nueva — 2026-12-02 (spec 021, fase 3: el núcleo de cálculo)
+- **`fuentes/jira/`**, funciones puras, sin red, sin base y sin reloj:
+  - `lectura.ts`: de cada ticket solo lo que usa el cálculo, leído con zod. La persona asignada queda como un ordinal
+    que solo sirve para contar y no sale de la llamada.
+  - `metricas.ts`: comprometido, terminado (la velocidad) y arrastre por sprint cerrado; el total de cada tablero con
+    sus sprints visibles («3 de 4»); tiempo de ciclo por mes; y backlog ahora, con tamaño y antigüedad. Sin estimación,
+    los puntos salen `null` y los no estimados se cuentan aparte.
+  - `minimo.ts`: el mínimo de 3 personas como constante, por nivel y contra la resta. Una etiqueta se ve solo si el
+    total de su proyecto y mes, partido por las etiquetas visibles, no deja ningún trozo de 1 o 2 personas.
+- **El juego sintético cambia de huella**, para la regla de la resta: un sprint de dos personas entre los de cinco
+  («Alfa 0», con ALFA-23 y ALFA-24), y las etiquetas «api» (se ve) y «movil» (sola pasaría; junto a «api», no).
+  Exporta además `categoriasDelJuego()`, porque el changelog de Jira solo trae el id de cada estado.
+- 11 pruebas nuevas con los valores hechos a mano, y siete sabotajes en rojo sobre el `dist`:
+  - el mínimo bajado a 1;
+  - etiquetas publicadas sin mirar personas;
+  - un sprint oculto metido en el total de su tablero;
+  - sin la regla de la resta;
+  - la resta solo contra cada etiqueta, sin cruces;
+  - el id de la persona asignada en la lectura;
+  - y en la salida.
+- No sube la versión: nada lo consume todavía.
+
+## Sin versión nueva — 2026-11-30 (spec 021, fase 2: el Jira simulado)
+- **`laboratorio/jira-juego.ts`**: el Jira sintético de la spec 021, fijado por su huella canónica en
+  `pruebas/jira-simulado.ts`. Son cinco proyectos y 37 tickets, con los casos límite de la spec:
+  - un equipo de dos y un kanban;
+  - una mesa de servicio que no debe ofrecerse, y un proyecto visible que nadie elige;
+  - arrastre doble, un ticket reabierto y tickets sin estimar;
+  - una etiqueta con nombre de persona, y una etiqueta y un sprint con instrucciones dentro.
+
+  Personas y sitio inventados (`.test`, `.invalid`). El texto libre lleva una marca para probar que no se copia.
+- **`laboratorio/jira-simulado.ts`**: Jira Cloud simulado, solo en 127.0.0.1, con las formas de la referencia de
+  Atlassian comprobada el 2026-11-30:
+  - OAuth 3LO con rotación del refresh token;
+  - `search/jql` con `nextPageToken` y `changelog/bulkfetch`;
+  - proyectos, campos, tableros, sprints y configuración de tablero;
+  - cada ruta exige sus permisos.
+
+  Cobra puntos con la fórmula documentada, registra lo que se lee, cuenta los intentos de escribir y trae
+  interruptores: 429, 503, revocación, escritura concedida y permisos quitados. `laboratorio/jira-jql.ts` es el
+  subconjunto de JQL que entiende.
+- 13 pruebas nuevas, y cinco contrapruebas en rojo sobre el `dist`:
+  - un dato del juego cambiado;
+  - la configuración sin el permiso de admin;
+  - un token viejo que vale para siempre;
+  - una consulta sin acotar;
+  - escrituras sin contar.
+- No sube la versión: es laboratorio, y ningún consumidor cambia.
+
 ## Sin versión nueva — 2026-11-28 (PRP-020, fase 14: RF-49 listo para la cuenta real)
 - **`cli-borde-real` compara RF-49**: las cinco preguntas del simulacro de salida, en D1 de la cuenta real y en SQLite
   en Node, desde la misma ranura, y cuenta cuántas tienen resultados (dos listas vacías iguales no prueban nada). Sin

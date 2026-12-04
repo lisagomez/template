@@ -2,6 +2,9 @@
  * La web de la pool para PERSONAS. Es un cliente más del MCP remoto (patrón BFF): entra por SSO (código + PKCE contra
  * el IdP), guarda el token en el servidor —nunca en el navegador— y pide todo por el mismo camino que un agente, así
  * que el filtro por rol, el tenant del token y la bitácora son los mismos. Cada vista exige su permiso.
+ *
+ * `/jira/vuelta` es la vuelta del consentimiento de Atlassian (spec 021): se completa con la sesión de quien vuelve, y
+ * solo vale el `state` que esa misma persona empezó en su tenant.
  */
 import { createHash, randomBytes } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
@@ -9,10 +12,12 @@ import type { KeyObject } from 'node:crypto'
 import { comoRol, type Base } from '../base/tipos.js'
 import { permisosDe, type Permiso } from '../control/permisos.js'
 import { verificaJwt, type ClaimsT25 } from '../control/tokens.js'
+import { completaConsentimiento, type DepsConexion } from '../fuentes/jira/conexion.js'
+import { CUENTA_DEDICADA } from '../fuentes/jira/herramientas.js'
 import { sinObs, type Obs } from '../obs/traza.js'
 import { cookie, cookies, cuerpo, ESTILO, esc, formulario, html, redirige } from './http.js'
 
-export interface OpcionesWeb { readonly base: Base; readonly emisor: string; readonly recursoMcp: string; readonly origen: string; readonly llave: (kid: string) => KeyObject | null; readonly obs?: Obs }
+export interface OpcionesWeb { readonly base: Base; readonly emisor: string; readonly recursoMcp: string; readonly origen: string; readonly llave: (kid: string) => KeyObject | null; readonly obs?: Obs; readonly jira?: DepsConexion }
 interface Sesion { readonly token: string; readonly claims: ClaimsT25; readonly csrf: string; readonly vence: number }
 
 const SECCIONES: readonly { ruta: string; titulo: string; permiso: Permiso }[] = [
@@ -96,6 +101,15 @@ export function servidorWeb(o: OpcionesWeb): Server {
     return `<h2>Organización</h2><div class="grid"><div class="tarjeta"><b>Usuarios (${us.length})</b><table>${us.map((u) => `<tr><td>${esc(u.id)}</td><td>${u.roles.map((r) => `<span class="chip">${esc(r)}</span>`).join('')}</td></tr>`).join('')}</table></div><div class="tarjeta"><b>Releases reportados por el sync</b><table>${rel.map((r) => `<tr><td>${esc(r.version)}</td><td>${esc(r.estado)}</td><td>${esc(new Date(r.en).toISOString().slice(0, 16))}</td></tr>`).join('') || '<tr><td>—</td></tr>'}</table></div><div class="tarjeta"><b>Credenciales de agente</b><table>${cr.map((c) => `<tr><td>${esc(c.sujeto)}</td><td>${esc(c.tipo)}</td><td>${c.revocada ? '<span class="negado">revocada</span>' : 'viva'}</td></tr>`).join('') || '<tr><td>—</td></tr>'}</table></div><div class="tarjeta"><b>Presupuesto de LLM</b><table>${pr.map((p) => `<tr><td>${esc(p.clase)}</td><td>${fmt(Number(p.gastado_usd), 5)} / ${fmt(Number(p.tope_usd), 5)} USD${p.sin_dato ? ` · ${p.sin_dato} sin dato` : ''}</td></tr>`).join('')}</table></div></div>`
   }
 
+  /** La vuelta del consentimiento de Atlassian. Lo que se muestra son mensajes fijos de la plataforma, nunca un valor de Jira. */
+  async function vueltaJira(s: Sesion, url: URL): Promise<[number, string]> {
+    const q = url.searchParams
+    if (q.get('error')) return [400, pagina(s, '/jira', '<h2>Jira</h2><p class="negado">El consentimiento se canceló en Atlassian: no se conectó nada.</p>')]
+    const r = await obs.span('GET /jira/vuelta', { 'http.request.method': 'GET', 'http.route': '/jira/vuelta', 't25.tenant': s.claims.tenant }, () => completaConsentimiento(o.jira!, s.claims, { code: q.get('code') ?? '', state: q.get('state') ?? '' }), { tipo: 2 })
+    if (r.ok) return [200, pagina(s, '/jira', `<h2>Jira</h2><p>Jira quedó conectado, solo con permisos de lectura. Todavía no entra ningún proyecto: elígelos con <code>jira_elegir_proyectos</code>.</p><p class="etq">${esc(CUENTA_DEDICADA)}</p>`)]
+    return [400, pagina(s, '/jira', `<h2>Jira</h2><p class="negado">${esc(r.mensaje)}</p>${r.detalle.length ? `<p>${r.detalle.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</p>` : ''}`)]
+  }
+
   return createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', o.origen)
     try {
@@ -121,6 +135,7 @@ export function servidorWeb(o: OpcionesWeb): Server {
       const s = sesiones.get(cookies(req)['t25s'] ?? '')
       if (url.pathname === '/salir') { sesiones.delete(cookies(req)['t25s'] ?? ''); return redirige(res, '/', { 'set-cookie': cookie('t25s', '', 0) }) }
       if (!s || s.vence < Date.now()) return html(res, 200, `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Entrar · Turno 25</title>${ESTILO}</head><body><header><b>Turno 25 · pool</b></header><main><p>Entra con el SSO de tu organización.</p><p><a href="/login"><button>Entrar con SSO</button></a></p></main></body></html>`)
+      if (url.pathname === '/jira/vuelta' && o.jira) return html(res, ...(await vueltaJira(s, url)))
       const permisos = permisosDe(s.claims.roles)
       const ruta = url.pathname === '/' ? SECCIONES.find((x) => permisos.has(x.permiso))?.ruta ?? '/tablero' : url.pathname
       const sec = SECCIONES.find((x) => x.ruta === ruta)

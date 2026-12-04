@@ -85,6 +85,15 @@ function stagingSemantica(st: string, d: DefRelease): void {
     if (!t.includes(p.busca)) throw new Error(`parche de ${d.version}: no encuentro el ancla en ${p.archivo}`)
     writeFileSync(ruta, t.replace(p.busca, p.pon))
   }
+  if (d.semantica.archivos) {
+    const origen = join(DIR_TOOLS, 'plataforma', 'laboratorio', d.semantica.archivos)
+    for (const a of readdirSync(origen, { recursive: true, withFileTypes: true }).filter((x) => x.isFile())) {
+      const rel = join(a.parentPath, a.name).slice(origen.length + 1)
+      if (existsSync(join(st, rel))) throw new Error(`paquete de ${d.version}: ${rel} ya existe en la base; los archivos del release solo añaden`)
+      mkdirSync(join(st, rel, '..'), { recursive: true })
+      cpSync(join(origen, rel), join(st, rel))
+    }
+  }
   writeFileSync(join(st, 'PAQUETE.json'), `${JSON.stringify({ paquete: 'golfo-norte-base', version: d.semantica.version }, null, 2)}\n`)
 }
 

@@ -7,6 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { aseguraVacio, carpetaJiraDe } from '../fuentes/jira/almacen.js'
 
 export interface ConsultaSemantica { readonly metricas: readonly string[]; readonly agrupar?: readonly string[]; readonly periodo?: { readonly desde: string; readonly hasta: string } }
 export interface ResultadoSemantico { readonly columnas: readonly string[]; readonly filas: readonly (readonly (string | number | boolean | null)[])[]; readonly sql: string | null; readonly ms: number }
@@ -40,7 +41,12 @@ export function componeProyecto(paqueteTgz: string, overlay: string | null, dest
 
 export interface EntornoCapa { readonly datos: string; readonly duckdb: string }
 
-const entornoDbt = (mf: ModuloMetricFlow, e: EntornoCapa, objetivo: 'dev' | 'lectura') => ({ ...process.env, ...mf.SIN_TELEMETRIA, GN_DATOS: e.datos, GN_DUCKDB: e.duckdb, GN_DBT_TARGET: objetivo })
+/**
+ * La carpeta de Jira del tenant (spec 021), al lado de sus datos y con su `vacio.json`: las vistas de Jira del paquete
+ * la leen al consultar. Un paquete sin vistas de Jira la ignora.
+ */
+const jiraDe = (e: EntornoCapa) => aseguraVacio(carpetaJiraDe(e.datos))
+const entornoDbt = (mf: ModuloMetricFlow, e: EntornoCapa, objetivo: 'dev' | 'lectura') => ({ ...process.env, ...mf.SIN_TELEMETRIA, GN_DATOS: e.datos, GN_DUCKDB: e.duckdb, GN_JIRA: jiraDe(e), GN_DBT_TARGET: objetivo })
 
 export interface Construccion { readonly dbt: { ok: boolean; resumen: string; ms: number }; readonly mf: { ok: boolean; resumen: string; ms: number } }
 
@@ -63,7 +69,7 @@ export async function construyeCapa(dirEstudio: string, proyecto: string, e: Ent
 /** Un MetricFlow caliente sobre la capa ya construida (perfil de solo lectura). */
 export async function abrePuerto(dirEstudio: string, proyecto: string, e: EntornoCapa, procesos = 1): Promise<Puerto> {
   const mf = await cargaMetricFlow(dirEstudio)
-  return mf.puertoMetricFlow({ proyecto, perfiles: proyecto, entorno: { GN_DATOS: e.datos, GN_DUCKDB: e.duckdb, GN_DBT_TARGET: 'lectura' }, procesos })
+  return mf.puertoMetricFlow({ proyecto, perfiles: proyecto, entorno: { GN_DATOS: e.datos, GN_DUCKDB: e.duckdb, GN_JIRA: jiraDe(e), GN_DBT_TARGET: 'lectura' }, procesos })
 }
 
 /** El manifiesto semántico que dejó dbt (`target/semantic_manifest.json`): la base del diff semántico. */
