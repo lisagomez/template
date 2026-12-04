@@ -17,6 +17,9 @@
 > modelo, skill, prompt ni plantilla. **Sí** en las fases 12 a 15, cada una con su CDC (C1) propio: la entrada del
 > decision tree de `AGENTS.md`, el CDC 6 (publicar el MCP remoto y el A2A), el CDC 4 (Cloudflare) y los CDC 5 y 7 (la
 > llave real y la guarda de runtime y modelos). Ninguno se aplica sin su firma.
+> **Fase 17 (propuesta del 2026-12-04, SIN APROBAR)**: el índice de aplicaciones por tenant, los ajustes del tenant y
+> el análisis de anuncios de Growth NOVA, de la enmienda propuesta de la spec 019 (RF-60 a RF-105). Queda bloqueada
+> hasta que el laboratorio apruebe esa enmienda. Como las fases 12 a 15, no es criterio de cierre de este PRP.
 
 ---
 
@@ -43,6 +46,7 @@ que el preflight no ve (release 1.3.0, `docs/goals/plataforma-t25-reporte.md`).
 ## Qué
 
 El QUÉ es el de la spec 019: sus 59 RF (RF-57 a RF-59 desde la enmienda del 2026-11-28), sus 9 RNF, sus casos límite, su impacto sobre terceros y su fuera de alcance.
+La enmienda propuesta del 2026-12-04 añade RF-60 a RF-105, **sin aprobar**: el QUÉ de la fase 17.
 Sus criterios de finalización ya se cumplieron en el goal (sabotajes 43/43 en rojo, el revisor fresco «sin bloqueantes
 y sin menores abiertos» en la sexta pasada, `validate` en verde). Este PRP añade los criterios de lo que queda.
 
@@ -63,8 +67,8 @@ y sin menores abiertos» en la sexta pasada, `validate` en verde). Este PRP aña
   sintéticos tras su preflight y la aprobación de su admin (fase 11; TAR-25, riesgo 17): el 2.0.0, el 2026-11-25.
 - [ ] `npm run validate` completo en verde tras cada commit con código, también en el CI (`gh pr checks`).
 
-Las fases 12 a 15 no son criterio de cierre de este PRP: el PRP se cierra con la 11 y ellas quedan abiertas con su
-bloqueo escrito.
+Las fases 12 a 15 y la 17 no son criterio de cierre de este PRP: el PRP se cierra con la 11 y ellas quedan abiertas
+con su bloqueo escrito.
 
 ### Comportamiento Esperado (Happy Path)
 
@@ -179,6 +183,7 @@ tools/plataforma/
 | CDC 4: Cloudflare como borde elástico | no, con sintéticos; sí, para un cliente | **decidido con sintéticos** el 2026-11-28: AISIA del borde firmada, con su C3 (fase 14) |
 | CDC 5: llave real de releases | sí | **aplazado** al primer cliente real (fase 15) |
 | CDC 7: guarda de runtime y modelos en el constructor | sí | **aplazado** al primer cliente real. Mientras tanto, preflight, SLO, rollback y aprobación del admin (fase 15) |
+| Fase 17: índice, ajustes y análisis de anuncios en la plataforma | no, para el código de la herramienta; **sí** para el prompt de la conversación y su clase de routing (C1 y C8) | **propuesta, sin aprobar** (2026-12-04): espera la aprobación de la enmienda de la spec 019 |
 
 ### Modelo de amenazas (control C3) — *¿quién nos ataca?*
 
@@ -208,6 +213,17 @@ que hay un sabotaje en rojo o una prueba viva. Este PRP no lo reescribe. Lo resu
   - Fase 10: si se persiste, el dueño de cada tarea se sigue exigiendo **en el almacén**, que es donde el revisor entró
     con `task_id`. La tabla nueva lleva RLS forzada y el sabotaje del dueño de tarea se corre contra ella.
   - Fase 11: construir desde árbol limpio (RF-14), firmar y verificar contra el ancla. La llave es la del laboratorio.
+- **Controles de la fase 17 (propuesta)**: activos nuevos, que son el índice y los ajustes de cada tenant, el registro
+  de su infraestructura (metadatos, nunca valores), su presupuesto y, si se enciende, su audio. Atacantes nuevos:
+  - **O7**: inyección por los datos que lee la conversación, como el nombre de una campaña o de un anuncio con
+    instrucciones. Mitiga que la conversación no tiene herramientas que cambien nada (RF-92) y responde solo texto.
+    No medido.
+  - **O8**: reconocimiento con el registro de infraestructura, que dice qué servicios y variables usa el cliente.
+    Quién lo ve es una duda abierta de la enmienda.
+  - **O9**: un admin comprometido pasa una aplicación a modo agente. Mitigan RF-65 (aprobación) y RF-77 (lo que mueve
+    dinero espera en cualquier modo); queda en la bitácora.
+  - **O10**: una llave pegada en un campo de los ajustes. Mitigan RF-80 y RF-81, con un sabotaje que intenta
+    guardarla.
 - **Brecha abierta a propósito**: el IdP es sintético (no autentica a nadie), no hay pentest, la llave vive en el disco
   del laboratorio, el borde no se probó contra Cloudflare real y la fila O2 del grafo falta. Todo en `127.0.0.1` con
   tenants sintéticos hasta que firmen la fase 13 o la 14.
@@ -226,6 +242,10 @@ laboratorio al aprobarla el 2026-11-23). Las AISIA de los agentes y del modo Clo
 - **Fases 8 a 11**: datos sintéticos de Golfo Norte (ficticia) y nada sale de `127.0.0.1`. No añaden partes afectadas.
   Si la fase 10 persiste tareas, el almacén guarda artefactos que pueden llevar cifras del tenant. Con datos reales,
   entran en el inventario de respaldo y en la AISIA del producto.
+- **Fase 17 (propuesta)**: siete partes afectadas, en la sección «Impacto sobre terceros» de la spec, enmienda del
+  2026-12-04. Tres caen sobre quien no firmó: las llaves del cliente, la voz de quien habla y los datos de sus
+  compradores en el registro de ventas. Ninguna se cubre con el registro de riesgo: los ajustes nunca guardan una
+  llave, el audio queda en la máquina sin AISIA firmada y el registro de ventas solo acepta fecha, total y pedidos.
 - **Reversibilidad**: un release se revierte solo por SLO o volviendo al puntero anterior, sin tocar la ranura vieja. La
   vía de apelación es el admin del tenant, que aprueba o no cada release sobre su informe. Un tenant de celda congelada
   sigue recibiendo arreglos.
@@ -436,6 +456,64 @@ Con datos reales sin la AISIA firmada, no se hace.
   y seis menores; la segunda, todo cerrado y dos menores nuevos, arreglados. Todo en 0.5.1, con prueba y contraprueba.
 - [x] El reporte del goal con los riesgos 4, 16 y 17 en su estado nuevo, y la memoria de la plataforma al día.
 - [x] Las fases 12 a 15 siguen bloqueadas, con su condición escrita: ninguna se marca hecha sin su firma.
+
+### Fase 17: Índice de aplicaciones por tenant, ajustes y análisis de anuncios — propuesta, bloqueada por la aprobación de la enmienda
+**Objetivo**: llevar a la plataforma lo que hoy es prototipo:
+- el índice de aplicaciones por tenant (RF-60 a RF-68);
+- los ajustes del tenant (RF-69 a RF-96);
+- el análisis de anuncios de Growth NOVA (RF-97 a RF-105).
+
+Todo con la enmienda propuesta de la spec 019 del 2026-12-04.
+
+**Qué existe hoy (prototipo, no la plataforma)**:
+- **La pestaña Ajustes del tablero bayesiano de anuncios**, un artefacto privado del laboratorio con datos
+  sintéticos: modo de operación, dictado y conversación, conexiones, infraestructura sin llaves, plan y cobro, y
+  control de consumo. Guarda en el almacén del artefacto: lo lee quien lo abre y solo quien lo edita lo cambia. Hay un
+  solo cliente y no hay índice.
+- **La conversación por escrito**, en una página aparte con los datos del tablero copiados. Responde Claude con la
+  cuenta de quien pregunta, sin herramientas y sin cambiar nada.
+- **Growth NOVA**:
+  - los componentes del anuncio, en `main` por el #405;
+  - la prueba A/B, en la rama `growth-nova/prueba-ab-titulos`, con validate 43/43;
+  - la conciliación de ventas y el ROAS de equilibrio, en la rama `growth-nova/ventas-y-utilidad`, con validate 43/43.
+
+**Desbloquea**, en este orden:
+1. La aprobación de la enmienda y de sus cinco dudas abiertas:
+   - la elección al llegar al presupuesto frente a RF-33;
+   - quién ve el registro de infraestructura;
+   - la lista cerrada de cambios reversibles por aplicación;
+   - qué es un análisis para el cobro, y el proveedor de pagos;
+   - el presupuesto que cambia a mitad de mes.
+2. Los PR de las dos ramas de Growth NOVA.
+3. Para la conversación con un modelo en la plataforma: el prompt y su clase en `routing-modelos.json` son CDC (C1 y
+   C8), con su caso de regresión.
+4. Para procesar voz fuera de la máquina de quien habla, o guardar audio: la AISIA firmada. Es daño sobre quien no
+   firmó, así que no hay vía de registro de riesgo.
+
+**Cómo (propuesta; se cierra al entrar a la fase, con el contexto real)**:
+- **El índice** vive en el plano de control, con RLS forzada como los tenants. RF-62 se prueba con el mismo sabotaje
+  que RF-8.
+- **Los ajustes** se guardan por tenant y aplicación en el plano de control.
+  - El registro de infraestructura guarda nombres de variable, nunca valores.
+  - La llave se carga en el servidor del tenant (modo en su red) o en su gestor de secretos.
+- **El modo de operación** se aplica sobre la cola de aprobación que ya existe (RF-36):
+  - mixto: todo va a la cola;
+  - agente: pasa solo la lista cerrada de la aplicación;
+  - en cualquier modo, lo que publica, sube el gasto o cobra va a la cola.
+- **El presupuesto y el aviso** se apoyan en RF-31 a RF-33 y RF-43, ya construidos.
+- **La voz** usa `tools/dictado` y `tools/bucle-voz`, con reconocimiento y síntesis locales; al modelo solo llega
+  texto.
+- **Growth NOVA** entra como una aplicación más del índice, con su contrato único (RF-1).
+
+**Validación**:
+- Cada RF con su prueba y un sabotaje en rojo (RNF-6). Como mínimo:
+  - mezclar el índice de dos tenants (RF-62);
+  - guardar una llave en un ajuste (RF-80, RF-81);
+  - aplicar en modo agente un cambio que sube el gasto (RF-77);
+  - pedirle a la conversación una cifra que no está en los datos (RF-94);
+  - sumar dos configuraciones de atribución (RF-102).
+- El revisor fresco (RNF-7).
+- `npm run validate` completo tras el commit.
 
 ---
 

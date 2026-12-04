@@ -17,6 +17,15 @@
 > añadir otro que lo contradiga; antes decía: *«DONDE el producto corre en el borde emulado, EL SISTEMA le dará una
 > base por tenant accedida por binding»*. La duda de residencia queda resuelta: lo que no puede salir de México va en
 > el modo en su red. Lo ya aprobado no cambia.
+>
+> **Enmienda propuesta del 2026-12-04, el índice de aplicaciones por tenant, sus ajustes y el análisis de anuncios
+> (RF-60 a RF-105): SIN APROBAR.** Hasta la firma del laboratorio, estos requisitos no cuentan como acordados ni se
+> construyen en la plataforma. Registra el QUÉ de un prototipo: la pestaña Ajustes del tablero bayesiano de anuncios
+> (un artefacto privado del laboratorio, con datos sintéticos) y el análisis de anuncios de Growth NOVA (componentes
+> en `main` por el #405; la prueba A/B y la conciliación de ventas, en ramas sin merge). El índice sale de una
+> pregunta del laboratorio el mismo día: cada cliente recibe aplicaciones con su propia configuración y alcance, y no
+> debe mezclarse con lo que recibe otro. El CÓMO propuesto es la fase 17 del PRP-020. No cambia ningún requisito
+> aprobado: lo que chocaría con RF-33 queda como duda abierta.
 
 ## Contexto y objetivo
 
@@ -61,6 +70,14 @@ no decidido.
 - H7: Como laboratorio quiero ver una petición de punta a punta en una traza sin que la traza lleve texto de negocio.
 - H8: Como laboratorio quiero que un error ya resuelto en otros tenants me proponga su solución por su éxito verificado.
 - H9: Como plataforma quiero mover, restaurar o dar de baja un tenant como operación probada, no como favor manual.
+- H10 (enmienda propuesta): Como admin de organización quiero que lo que recibe y configura mi empresa no se mezcle
+  con lo que recibe otro cliente.
+- H11 (enmienda propuesta): Como agencia quiero elegir por aplicación cuánto hace el agente solo, sabiendo que lo que
+  mueve dinero siempre espera a una persona.
+- H12 (enmienda propuesta): Como cliente quiero registrar mi infraestructura sin entregarle mis llaves a la plataforma.
+- H13 (enmienda propuesta): Como dirección quiero saber si la publicidad se paga con mis ventas registradas, y no
+  solo con lo que Meta se atribuye.
+- H14 (enmienda propuesta): Como usuario quiero dictar y conversar con mis datos sin que mi voz salga de mi máquina.
 
 ## Requisitos funcionales (criterios de aceptación en EARS)
 
@@ -196,6 +213,82 @@ no decidido.
 - RF-59: EL SISTEMA no dejará en pantalla ni en la evidencia el token, el id de la cuenta, el subdominio ni la carpeta
   personal del laboratorio.
 
+**Índice de aplicaciones por tenant (enmienda propuesta del 2026-12-04, sin aprobar)**
+
+- RF-60: EL SISTEMA llevará por tenant un índice de las aplicaciones que recibe, con la versión de cada una en el
+  release firmado, sus módulos encendidos y su alcance.
+- RF-61: EL SISTEMA guardará cada ajuste con su tenant y su aplicación.
+- RF-62: SI una petición pide el índice o los ajustes de otro tenant, ENTONCES EL SISTEMA devolverá cero registros
+  ajenos.
+- RF-63: CUANDO se cambia un ajuste de una aplicación, EL SISTEMA no cambiará los de ninguna otra aplicación ni los de
+  ningún otro tenant.
+- RF-64: EL SISTEMA entregará el mismo release firmado a todos los tenants de un canal, y las diferencias entre ellos
+  vendrán solo de su índice y sus ajustes.
+- RF-65: CUANDO se pide encender un módulo que actúa sin una persona o que saca datos de la máquina de quien los
+  produce, EL SISTEMA no lo activará hasta la aprobación del admin del tenant.
+- RF-66: EL SISTEMA nombrará en el informe de preflight las aplicaciones y los módulos del índice que toca el release.
+- RF-67: EL SISTEMA calculará el cobro de un tenant solo con lo que su índice tiene encendido.
+- RF-68: CUANDO el grafo registra una solución, EL SISTEMA anotará a qué aplicación del índice pertenece.
+
+**Ajustes del tenant (enmienda propuesta del 2026-12-04, sin aprobar)**
+
+- RF-69: EL SISTEMA dejará cambiar las conexiones de datos solo al admin de datos del tenant.
+- RF-70: EL SISTEMA dejará cambiar los demás ajustes solo al admin de organización del tenant.
+- RF-71: SI alguien sin ese permiso intenta guardar un ajuste, ENTONCES EL SISTEMA no lo guardará y le dirá que no se
+  guardó.
+- RF-72: EL SISTEMA dejará elegir el modo de operación de cada aplicación entre manual, mixto y agente.
+- RF-73: MIENTRAS el modo de una aplicación sea manual, EL SISTEMA no aplicará ningún cambio hecho por un agente.
+- RF-74: MIENTRAS el modo de una aplicación sea mixto, EL SISTEMA pondrá cada cambio que proponga un agente en espera
+  de una persona.
+- RF-75: MIENTRAS el modo de una aplicación sea agente, EL SISTEMA aplicará sin espera solo los cambios que se pueden
+  deshacer y no suben el gasto.
+- RF-76: MIENTRAS el modo de una aplicación sea agente, EL SISTEMA avisará de cada cambio que aplique sin espera.
+- RF-77: SI un cambio publica, sube el gasto o cobra, ENTONCES EL SISTEMA lo pondrá en espera de una persona en
+  cualquier modo.
+- RF-78: EL SISTEMA registrará cada fuente de datos del tenant con su cuenta, su estado y si su llave ya está cargada.
+- RF-79: EL SISTEMA registrará cada credencial de la infraestructura del tenant con su servicio, sus permisos, dónde
+  vive, el nombre de su variable y su vencimiento.
+- RF-80: EL SISTEMA no guardará en los ajustes el valor de ninguna llave, token o contraseña.
+- RF-81: SI lo que se va a guardar en un ajuste tiene forma de llave, token o contraseña, ENTONCES EL SISTEMA lo
+  rechazará y dirá dónde se carga la llave.
+- RF-82: CUANDO a una credencial registrada le quedan 30 días o menos para vencer, EL SISTEMA la marcará.
+- RF-83: SI una credencial registrada ya venció, ENTONCES EL SISTEMA la marcará como vencida.
+- RF-84: EL SISTEMA estimará el cargo del mes como la cuota del plan más los análisis que pasen de los incluidos, al
+  precio por análisis adicional.
+- RF-85: CUANDO el admin guarda un presupuesto mensual, EL SISTEMA mostrará el porcentaje usado y el primer día en que
+  el gasto cruzó el aviso.
+- RF-86: CUANDO el gasto del mes llega al presupuesto guardado, EL SISTEMA mostrará el día en que llegó.
+- RF-87: EL SISTEMA mostrará cuántas llamadas del mes no trajeron dato de uso.
+- RF-88: DONDE el dictado está encendido, EL SISTEMA aceptará voz en lugar de texto en los campos y en la
+  conversación.
+- RF-89: EL SISTEMA enviará al modelo de lenguaje solo texto, nunca audio.
+- RF-90: MIENTRAS no conste la evaluación de impacto firmada, EL SISTEMA procesará el audio en la máquina de quien
+  habla.
+- RF-91: MIENTRAS no conste la evaluación de impacto firmada, EL SISTEMA no guardará el audio.
+- RF-92: CUANDO una orden dicha o escrita en la conversación cambia algo, EL SISTEMA la tratará como una propuesta
+  sujeta al modo de operación.
+- RF-93: CUANDO alguien pregunta en la conversación, EL SISTEMA responderá solo con los datos de su tenant.
+- RF-94: SI los datos del tenant no alcanzan para responder, ENTONCES EL SISTEMA dirá qué dato falta en lugar de
+  inventarlo.
+- RF-95: DONDE la conversación es por voz, EL SISTEMA enviará el turno cuando la persona deje de hablar.
+- RF-96: DONDE la conversación es por voz, EL SISTEMA leerá la respuesta en voz alta.
+
+**Análisis de anuncios de Growth NOVA (enmienda propuesta del 2026-12-04, sin aprobar)**
+
+- RF-97: CUANDO se analiza una prueba A/B de Meta, EL SISTEMA dará por celda el costo por resultado con su rango del
+  90 %, la probabilidad de ser la mejor, la pérdida esperada y el cambio frente al control.
+- RF-98: EL SISTEMA pondrá junto a la decisión del modelo la regla con la que Meta declara ganador, con su cita
+  literal.
+- RF-99: EL SISTEMA dirá desde qué día de la prueba se sostiene la decisión con cada regla.
+- RF-100: SI una prueba duró menos de los días que Meta recomienda, ENTONCES EL SISTEMA lo avisará.
+- RF-101: CUANDO se cuadran las ventas, EL SISTEMA dará por semana las compras que Meta se atribuye frente a los
+  pedidos registrados.
+- RF-102: SI la respuesta de Meta mezcla configuraciones de atribución, ENTONCES EL SISTEMA no las sumará.
+- RF-103: SI Meta se atribuye más compras que las registradas, ENTONCES EL SISTEMA lo avisará.
+- RF-104: EL SISTEMA aceptará del registro de ventas solo la fecha, el total y el número de pedidos.
+- RF-105: EL SISTEMA declarará concluyente que la publicidad no se paga solo cuando ni el MER llega al ROAS de
+  equilibrio.
+
 ## Requisitos no funcionales
 
 - **RNF-1 · Núcleo sin plataforma**: el núcleo no importa React, Next, Supabase ni APIs de Cloudflare; lo que los
@@ -224,6 +317,15 @@ no decidido.
 - Un espejo que repite un estado de celda «en verde» viejo: se trata como replay y la celda sigue congelada.
 - Una tarea A2A que falla antes de tener dueño: no existe para nadie.
 - Una falla de carga que el preflight no puede ver (más procesos de los que caben): solo la caza el SLO tras aplicar.
+- (Enmienda propuesta) Un identificador de cuenta legítimo con forma de llave, como 32 caracteres hexadecimales: se
+  rechaza igual, y la cuenta se registra con un nombre. El falso positivo es el precio de no guardar nunca una llave.
+- (Enmienda propuesta) El nombre de una variable que lleva «TOKEN» o «KEY», como `CLOUDFLARE_API_TOKEN`: se acepta,
+  porque es un nombre; un valor en minúsculas con dígitos en ese campo se rechaza.
+- (Enmienda propuesta) Una prueba A/B cuyo ganador cruza la regla y vuelve a bajar: el día que se reporta es desde
+  el que se sostiene hasta el final, no el primero que la cruzó.
+- (Enmienda propuesta) Un día del periodo sin fila de Meta: se avisa, porque puede ser falta de entrega o un hueco
+  en la bajada; una acción que Meta omite no cuenta como cero salvo que se declare medida todo el periodo.
+- (Enmienda propuesta) Un margen de contribución fuera de (0, 1], o ausente: no hay ROAS de equilibrio ni veredicto.
 
 ## Impacto sobre terceros (control C4)
 
@@ -247,6 +349,26 @@ recorrido; **la confirma el laboratorio al aprobar**:
   solo con sintéticos (AISIA del borde, 2026-11-28), y bloqueado para datos reales. Lo que no puede salir de México va
   en el modo en su red.
 
+De la enmienda propuesta del 2026-12-04 (índice, ajustes y análisis de anuncios). La lista la confirmó el
+laboratorio en la entrevista de ese día; **la confirma de nuevo al aprobar la enmienda**:
+
+- **El cliente cuya configuración o alcance se mezcla con el de otro**: lo mitigan el índice por tenant y los ajustes
+  guardados con su tenant y su aplicación (RF-60 a RF-63), con el mismo aislamiento que los datos (RF-8).
+- **El cliente que lee lo que Meta se atribuye como lo que la publicidad causó, y gasta de más**: lo mitigan RF-101 a
+  RF-105. Ningún resultado presenta lo atribuido como causado, y el único veredicto concluyente es el del MER.
+- **El cliente cuyas llaves de infraestructura quedarían expuestas** si los ajustes guardaran su valor. **Es daño
+  sobre quien no firmó**: no se cubre con el registro de riesgo. Por eso los ajustes nunca guardan el valor (RF-80,
+  RF-81), y capturarlo baja a fuera de alcance.
+- **El cliente y sus compradores, si un agente aplica un cambio que mueve dinero**: lo mitigan RF-73 a RF-77. Lo que
+  publica, sube el gasto o cobra espera a una persona en cualquier modo, y eso no es un ajuste.
+- **Los usuarios a quienes pausar al llegar al presupuesto les niega el servicio**: es el mismo daño que RF-33, y la
+  decisión la toma el admin del tenant, no el sistema (duda abierta sobre RF-33).
+- **Las personas que hablan, si su voz sale de su máquina o se guarda**: **daño sobre quien no firmó**. Por omisión
+  el audio se procesa en su máquina y no se guarda (RF-89 a RF-91). Cambiarlo exige la evaluación de impacto firmada
+  y el aviso a quien habla.
+- **Los compradores del cliente, si el registro de ventas trae sus datos** (nombre, RFC): **daño sobre quien no
+  firmó**. El registro solo acepta fecha, total y número de pedidos (RF-104).
+
 ## Fuera de alcance
 
 - Publicar el MCP remoto o el frente A2A fuera de `127.0.0.1`, o registrarlos en el `.mcp.json` de un agente: gate
@@ -260,6 +382,16 @@ recorrido; **la confirma el laboratorio al aprobar**:
 - RPO/RTO de producción: solo los del laboratorio, declarados para él.
 - Certificaciones (SOC 2, ISO/IEC 27001, ISO/IEC 42001) y la revisión legal de la LFPDPPP.
 - Firmar CDC, AISIA o reglas: los firma el laboratorio.
+- (Enmienda propuesta) Guardar o capturar en los ajustes el valor de una llave, un token o una contraseña. La captura
+  cifrada desde la página, para que solo el servidor pueda leerla, sería otra enmienda con su C3 y su C4.
+- (Enmienda propuesta) Capturar datos de pago: los toma el proveedor de pagos.
+- (Enmienda propuesta) Una copia del código por cliente: las diferencias entre clientes viven en el índice y los
+  ajustes (RF-64).
+- (Enmienda propuesta) Que un agente publique, suba el gasto o cobre sin una persona, en cualquier modo.
+- (Enmienda propuesta) Medir incrementalidad, es decir, cuánto vendió de más la publicidad: pide un experimento con
+  grupo de control y sería otra enmienda.
+- (Enmienda propuesta) Que la plataforma llame a Meta con el token del cliente: el análisis lee lo que alguien ya
+  bajó.
 
 ## Criterios de finalización
 
@@ -267,6 +399,9 @@ recorrido; **la confirma el laboratorio al aprobar**:
 - `npm run validate` completo en verde tras el commit, también en un clon limpio (el CI).
 - El veredicto del revisor fresco «sin bloqueantes y sin menores abiertos».
 - Lo que toca a terceros, como propuesta con su decisión del laboratorio anotada.
+
+Para la enmienda propuesta del 2026-12-04, los mismos cuatro sobre RF-60 a RF-105, una vez aprobada. El prototipo del
+tablero y las pruebas de Growth NOVA son evidencia del QUÉ, no la implementación en la plataforma.
 
 Estado al registrar (2026-11-22): los cuatro se cumplieron en el goal (`docs/goals/plataforma-t25-reporte.md`:
 sabotajes 43/43 en rojo, validate 39/39, sexta comprobación del revisor sin bloqueantes ni menores) y en el CI del #352.
@@ -284,3 +419,14 @@ sabotajes 43/43 en rojo, validate 39/39, sexta comprobación del revisor sin blo
 - [NECESITA ACLARACIÓN] Riesgos declarados del recorrido que siguen abiertos: tareas A2A en memoria, tres caminos que
   devuelven el texto de una excepción, versiones de la Agent Card y del MCP remoto escritas a mano, y la escritura de
   la bitácora de `mueveTenant` fuera de una transacción (riesgos 4, 14, 15 y 19 del reporte).
+- [NECESITA ACLARACIÓN] (Enmienda propuesta) Con clientes reales, ¿el admin puede elegir «solo avisar» al llegar al
+  presupuesto? RF-33 corta siempre, y el prototipo deja elegir entre avisar y pausar. Si se aprueba, RF-33 se enmienda
+  en su sitio, como RF-48.
+- [NECESITA ACLARACIÓN] (Enmienda propuesta) ¿Quién ve el registro de infraestructura: solo los admins y el auditor, o
+  todos los usuarios del tenant, como en el prototipo? Dice qué servicios y variables usa el cliente.
+- [NECESITA ACLARACIÓN] (Enmienda propuesta) ¿Qué cambios cuentan, por aplicación, como «se pueden deshacer y no suben
+  el gasto» en el modo agente? Hace falta una lista cerrada por aplicación.
+- [NECESITA ACLARACIÓN] (Enmienda propuesta) ¿Qué cuenta como un «análisis» para el cobro, qué proveedor de pagos cobra
+  y quién emite la factura?
+- [NECESITA ACLARACIÓN] (Enmienda propuesta) Si el presupuesto cambia a mitad de mes, ¿contra cuál se mide el
+  porcentaje usado?
