@@ -31,11 +31,12 @@
 - [Rutas públicas al desplegar](project/rutas-publicas-al-desplegar.md) — faltan rutas locales y registro.
 - [Oráculo Empresarial](project/oraculo-empresarial.md) — 1.5.0: zip autocontenido (`empaqueta:oraculo`), respaldo N0, `conectar`; no abre `reportes/`; MCP = CDC.
 - [Growth NOVA](project/growth-nova.md) — en main (#388); 26 lazos; AISIA y CDC firmados; la entrevista de Turno 25, pendiente.
+- [Glosario de Meta](project/glosario-meta.md) — en main (#402); 439 fórmulas citadas y ejecutables; 3 CDC sin firmar y la tarjeta de tarifas, del laboratorio.
 
 ## reference/ — Dónde están las cosas
 - [Entorno de esta máquina](reference/entorno-git-y-red.md) — `gh` como lisagomez, sin sudo, GPU AMD con ROCm solo en la distro `ubuntu-gpu`, el 3000 ocupado, `/tmp` en RAM.
 - [Supabase MCP](reference/supabase-mcp.md) — solo lectura; qué proyecto es cuál; token por verificar.
-- [CI de GitHub](reference/ci-github-no-bloquea.md) — informa, no bloquea: `gh pr checks` antes del merge; `gh run list`; rojo sin pasos = cuota (log: `gh api`); el EPIPE de dictado (#368).
+- [CI de GitHub](reference/ci-github-no-bloquea.md) — informa, no bloquea: `gh pr checks` antes del merge; `gh run list` con `--jq` (no hay `jq`); rojo sin pasos = cuota (log: `gh api`).
 - [Reloj de pruebas en PGlite](reference/reloj-de-pruebas-en-pglite.md) — desplazar `Date.now` mueve la base y el código.
 - [Hablar por voz](reference/hablar-y-escuchar-por-voz.md) — `/dictado` y `npm run en-vivo`.
 - [/update-sf](reference/update-sf-upstream-congelado.md) — upstream congelado; lo local es superconjunto.

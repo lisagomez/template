@@ -1,0 +1,34 @@
+# Glosario de Meta: en qué quedamos
+
+**Al día al:** 2026-12-04
+
+> Goal construido el 2026-12-04 y en `main` desde el #402 (`88c78ee3`, CI `gates` en verde, árbol igual al validado
+> en local); la rama `glosario/meta-formulas` se borró, remota y local.
+
+`tools/glosario-meta` cierra el goal `docs/goals/glosario-meta.md`: 439 entradas con su definición citada (URL y fecha),
+una fórmula que se ejecuta y su regla de agregación. pymes-marketing y ventas-whatsapp lo importan por
+`../../../glosario-meta/dist` (con `peerDependency`) y el Estudio sirve su capa sintética con `ESTUDIO_CAPA=meta`.
+El reporte, con el post-mortem, es `docs/goals/glosario-meta-reporte.md`.
+
+**Lo que no se deduce del código:**
+- La referencia de campos de Insights tiene una variante `.md` que se lee sin navegador (`…/insights.md`). El Centro
+  de ayuda sí pide Playwright y esconde texto en acordeones (`[aria-expanded="false"]`).
+- developers.facebook.com responde 400 a un User-Agent que no empiece por `Mozilla/5.0`.
+- Una métrica `derived` de MetricFlow no protege la división (solo `ratio` lo hace): el generador escribe `nullif`.
+- El costo por venta que valía el gasto entero no lo cazaron las pruebas del glosario, sino la foto ANTES de los
+  consumidores (`pruebas/fijas/glosario-antes.json` en cada uno). Al tocar una fórmula, corren también esas suites.
+- El dev server del Estudio bloquea la DuckDB de la capa: la prueba L8 construye en una base temporal (`--base`).
+
+**Abierto (decide el laboratorio):**
+- Tres CDC sin firmar en `docs/goals/glosario-meta-cdc-propuesta.md`: los generados en `gates.json`, una rama en
+  `AGENTS.md` y la vigilancia de fórmulas en línea en todo el repo.
+- La tarjeta `tools/ventas-whatsapp/src/meta/tarifas.ts` quedó atrás: la ventana gratuita por anuncio ya es de hasta
+  7 días, no de 72 h. Cambiarla cambia lo que cobra el simulador del piloto.
+- pymes-marketing, con una fila por periodo, dice «39 días sin resultados»: error previo, declarado y sin corregir.
+- En la carpeta principal quedaron sin versionar copias de `docs/goals/glosario-meta*` (el grafo, viejo): se borran
+  antes del `pull` o git se niega.
+
+**Why:** retomar sin volver a leer el enlace de Meta ni repetir el error del valor de Meta tomado de un insumo.
+**How to apply:** antes de tocar una fórmula, `npm --prefix tools/glosario-meta run prueba` (36 pruebas, 11 lazos; L8
+necesita el entorno de MetricFlow del Estudio) y las suites de pymes-marketing y ventas-whatsapp. Las citas se
+vuelven a comprobar a mano con `node tools/glosario-meta/scripts/verifica-citas.mjs` (lee la red; nunca en pruebas).
