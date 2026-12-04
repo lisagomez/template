@@ -1,6 +1,13 @@
 # Plataforma t25: en qué quedamos
 
-**Al día al:** 2026-12-03
+**Al día al:** 2026-12-04
+
+> 04/12: el laboratorio aprobó la **enmienda de la spec 019** (RF-60 a RF-105): el índice de aplicaciones por tenant
+> (lo que recibe cada cliente no se mezcla con otro; mismo release, diferencias solo en índice y ajustes), los ajustes
+> del tenant y el análisis de anuncios de Growth NOVA. Construirla es la **fase 17 del PRP-020**, bloqueada por cinco
+> dudas de la spec (la más delicada, «solo avisar» frente a RF-33), los PR de Growth NOVA, el CDC del prompt de la
+> conversación y la AISIA de la voz. Rama `specs/019-enmienda-indice-ajustes`. El prototipo es la pestaña Ajustes del
+> tablero bayesiano (artefacto) y la página «Pregúntale al tablero de Meta».
 
 > 03/12: la fase 15 del PRP-020 («primer cliente real») es ahora la **spec 020**, en `main` por el #398. Ahí viven
 > la llave real de releases y la guarda de runtime y modelos que aquí se aplazaron:

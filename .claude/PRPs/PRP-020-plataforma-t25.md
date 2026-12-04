@@ -17,9 +17,10 @@
 > modelo, skill, prompt ni plantilla. **Sí** en las fases 12 a 15, cada una con su CDC (C1) propio: la entrada del
 > decision tree de `AGENTS.md`, el CDC 6 (publicar el MCP remoto y el A2A), el CDC 4 (Cloudflare) y los CDC 5 y 7 (la
 > llave real y la guarda de runtime y modelos). Ninguno se aplica sin su firma.
-> **Fase 17 (propuesta del 2026-12-04, SIN APROBAR)**: el índice de aplicaciones por tenant, los ajustes del tenant y
-> el análisis de anuncios de Growth NOVA, de la enmienda propuesta de la spec 019 (RF-60 a RF-105). Queda bloqueada
-> hasta que el laboratorio apruebe esa enmienda. Como las fases 12 a 15, no es criterio de cierre de este PRP.
+> **Fase 17 (2026-12-04)**: el índice de aplicaciones por tenant, los ajustes del tenant y el análisis de anuncios de
+> Growth NOVA, de la enmienda de la spec 019 (RF-60 a RF-105), **aprobada por el laboratorio el 2026-12-04**. La fase
+> sigue **bloqueada**: la aprobación de la enmienda cierra el QUÉ, no las cinco dudas, los PR de Growth NOVA, el CDC del
+> prompt de la conversación ni la AISIA de la voz. Como las fases 12 a 15, no es criterio de cierre de este PRP.
 
 ---
 
@@ -46,7 +47,7 @@ que el preflight no ve (release 1.3.0, `docs/goals/plataforma-t25-reporte.md`).
 ## Qué
 
 El QUÉ es el de la spec 019: sus 59 RF (RF-57 a RF-59 desde la enmienda del 2026-11-28), sus 9 RNF, sus casos límite, su impacto sobre terceros y su fuera de alcance.
-La enmienda propuesta del 2026-12-04 añade RF-60 a RF-105, **sin aprobar**: el QUÉ de la fase 17.
+La enmienda del 2026-12-04, **aprobada por el laboratorio ese día**, añade RF-60 a RF-105: el QUÉ de la fase 17.
 Sus criterios de finalización ya se cumplieron en el goal (sabotajes 43/43 en rojo, el revisor fresco «sin bloqueantes
 y sin menores abiertos» en la sexta pasada, `validate` en verde). Este PRP añade los criterios de lo que queda.
 
@@ -183,7 +184,7 @@ tools/plataforma/
 | CDC 4: Cloudflare como borde elástico | no, con sintéticos; sí, para un cliente | **decidido con sintéticos** el 2026-11-28: AISIA del borde firmada, con su C3 (fase 14) |
 | CDC 5: llave real de releases | sí | **aplazado** al primer cliente real (fase 15) |
 | CDC 7: guarda de runtime y modelos en el constructor | sí | **aplazado** al primer cliente real. Mientras tanto, preflight, SLO, rollback y aprobación del admin (fase 15) |
-| Fase 17: índice, ajustes y análisis de anuncios en la plataforma | no, para el código de la herramienta; **sí** para el prompt de la conversación y su clase de routing (C1 y C8) | **propuesta, sin aprobar** (2026-12-04): espera la aprobación de la enmienda de la spec 019 |
+| Fase 17: índice, ajustes y análisis de anuncios en la plataforma | no, para el código de la herramienta; **sí** para el prompt de la conversación y su clase de routing (C1 y C8) | enmienda de la spec **aprobada** el 2026-12-04; el CDC del prompt, **sin firma** (fase 17) |
 
 ### Modelo de amenazas (control C3) — *¿quién nos ataca?*
 
@@ -213,7 +214,7 @@ que hay un sabotaje en rojo o una prueba viva. Este PRP no lo reescribe. Lo resu
   - Fase 10: si se persiste, el dueño de cada tarea se sigue exigiendo **en el almacén**, que es donde el revisor entró
     con `task_id`. La tabla nueva lleva RLS forzada y el sabotaje del dueño de tarea se corre contra ella.
   - Fase 11: construir desde árbol limpio (RF-14), firmar y verificar contra el ancla. La llave es la del laboratorio.
-- **Controles de la fase 17 (propuesta)**: activos nuevos, que son el índice y los ajustes de cada tenant, el registro
+- **Controles de la fase 17**: activos nuevos, que son el índice y los ajustes de cada tenant, el registro
   de su infraestructura (metadatos, nunca valores), su presupuesto y, si se enciende, su audio. Atacantes nuevos:
   - **O7**: inyección por los datos que lee la conversación, como el nombre de una campaña o de un anuncio con
     instrucciones. Mitiga que la conversación no tiene herramientas que cambien nada (RF-92) y responde solo texto.
@@ -242,8 +243,8 @@ laboratorio al aprobarla el 2026-11-23). Las AISIA de los agentes y del modo Clo
 - **Fases 8 a 11**: datos sintéticos de Golfo Norte (ficticia) y nada sale de `127.0.0.1`. No añaden partes afectadas.
   Si la fase 10 persiste tareas, el almacén guarda artefactos que pueden llevar cifras del tenant. Con datos reales,
   entran en el inventario de respaldo y en la AISIA del producto.
-- **Fase 17 (propuesta)**: siete partes afectadas, en la sección «Impacto sobre terceros» de la spec, enmienda del
-  2026-12-04. Tres caen sobre quien no firmó: las llaves del cliente, la voz de quien habla y los datos de sus
+- **Fase 17**: siete partes afectadas, en la sección «Impacto sobre terceros» de la spec, enmienda del 2026-12-04,
+  confirmadas por el laboratorio al aprobarla. Tres caen sobre quien no firmó: las llaves del cliente, la voz de quien habla y los datos de sus
   compradores en el registro de ventas. Ninguna se cubre con el registro de riesgo: los ajustes nunca guardan una
   llave, el audio queda en la máquina sin AISIA firmada y el registro de ventas solo acepta fecha, total y pedidos.
 - **Reversibilidad**: un release se revierte solo por SLO o volviendo al puntero anterior, sin tocar la ranura vieja. La
@@ -457,13 +458,13 @@ Con datos reales sin la AISIA firmada, no se hace.
 - [x] El reporte del goal con los riesgos 4, 16 y 17 en su estado nuevo, y la memoria de la plataforma al día.
 - [x] Las fases 12 a 15 siguen bloqueadas, con su condición escrita: ninguna se marca hecha sin su firma.
 
-### Fase 17: Índice de aplicaciones por tenant, ajustes y análisis de anuncios — propuesta, bloqueada por la aprobación de la enmienda
+### Fase 17: Índice de aplicaciones por tenant, ajustes y análisis de anuncios — enmienda aprobada; la fase, bloqueada
 **Objetivo**: llevar a la plataforma lo que hoy es prototipo:
 - el índice de aplicaciones por tenant (RF-60 a RF-68);
 - los ajustes del tenant (RF-69 a RF-96);
 - el análisis de anuncios de Growth NOVA (RF-97 a RF-105).
 
-Todo con la enmienda propuesta de la spec 019 del 2026-12-04.
+Todo con la enmienda de la spec 019 del 2026-12-04, aprobada por el laboratorio ese día.
 
 **Qué existe hoy (prototipo, no la plataforma)**:
 - **La pestaña Ajustes del tablero bayesiano de anuncios**, un artefacto privado del laboratorio con datos
@@ -478,7 +479,7 @@ Todo con la enmienda propuesta de la spec 019 del 2026-12-04.
   - la conciliación de ventas y el ROAS de equilibrio, en la rama `growth-nova/ventas-y-utilidad`, con validate 43/43.
 
 **Desbloquea**, en este orden:
-1. La aprobación de la enmienda y de sus cinco dudas abiertas:
+1. ~~La aprobación de la enmienda~~: **aprobada el 2026-12-04**. Faltan sus cinco dudas abiertas:
    - la elección al llegar al presupuesto frente a RF-33;
    - quién ve el registro de infraestructura;
    - la lista cerrada de cambios reversibles por aplicación;

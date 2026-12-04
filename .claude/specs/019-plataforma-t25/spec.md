@@ -18,14 +18,15 @@
 > base por tenant accedida por binding»*. La duda de residencia queda resuelta: lo que no puede salir de México va en
 > el modo en su red. Lo ya aprobado no cambia.
 >
-> **Enmienda propuesta del 2026-12-04, el índice de aplicaciones por tenant, sus ajustes y el análisis de anuncios
-> (RF-60 a RF-105): SIN APROBAR.** Hasta la firma del laboratorio, estos requisitos no cuentan como acordados ni se
-> construyen en la plataforma. Registra el QUÉ de un prototipo: la pestaña Ajustes del tablero bayesiano de anuncios
+> **Enmienda del 2026-12-04, el índice de aplicaciones por tenant, sus ajustes y el análisis de anuncios (RF-60 a
+> RF-105): aprobada por el laboratorio el mismo día**, tal como se propuso y con sus cinco dudas abiertas. Construirla
+> en la plataforma es la fase 17 del PRP-020, que sigue bloqueada por lo que esas dudas y sus firmas deciden.
+> Registra el QUÉ de un prototipo: la pestaña Ajustes del tablero bayesiano de anuncios
 > (un artefacto privado del laboratorio, con datos sintéticos) y el análisis de anuncios de Growth NOVA (componentes
 > en `main` por el #405; la prueba A/B y la conciliación de ventas, en ramas sin merge). El índice sale de una
 > pregunta del laboratorio el mismo día: cada cliente recibe aplicaciones con su propia configuración y alcance, y no
-> debe mezclarse con lo que recibe otro. El CÓMO propuesto es la fase 17 del PRP-020. No cambia ningún requisito
-> aprobado: lo que chocaría con RF-33 queda como duda abierta.
+> debe mezclarse con lo que recibe otro. No cambia ningún requisito aprobado antes: lo que chocaría con RF-33 queda
+> como duda abierta.
 
 ## Contexto y objetivo
 
@@ -70,14 +71,14 @@ no decidido.
 - H7: Como laboratorio quiero ver una petición de punta a punta en una traza sin que la traza lleve texto de negocio.
 - H8: Como laboratorio quiero que un error ya resuelto en otros tenants me proponga su solución por su éxito verificado.
 - H9: Como plataforma quiero mover, restaurar o dar de baja un tenant como operación probada, no como favor manual.
-- H10 (enmienda propuesta): Como admin de organización quiero que lo que recibe y configura mi empresa no se mezcle
+- H10 (enmienda del 2026-12-04): Como admin de organización quiero que lo que recibe y configura mi empresa no se mezcle
   con lo que recibe otro cliente.
-- H11 (enmienda propuesta): Como agencia quiero elegir por aplicación cuánto hace el agente solo, sabiendo que lo que
+- H11 (enmienda del 2026-12-04): Como agencia quiero elegir por aplicación cuánto hace el agente solo, sabiendo que lo que
   mueve dinero siempre espera a una persona.
-- H12 (enmienda propuesta): Como cliente quiero registrar mi infraestructura sin entregarle mis llaves a la plataforma.
-- H13 (enmienda propuesta): Como dirección quiero saber si la publicidad se paga con mis ventas registradas, y no
+- H12 (enmienda del 2026-12-04): Como cliente quiero registrar mi infraestructura sin entregarle mis llaves a la plataforma.
+- H13 (enmienda del 2026-12-04): Como dirección quiero saber si la publicidad se paga con mis ventas registradas, y no
   solo con lo que Meta se atribuye.
-- H14 (enmienda propuesta): Como usuario quiero dictar y conversar con mis datos sin que mi voz salga de mi máquina.
+- H14 (enmienda del 2026-12-04): Como usuario quiero dictar y conversar con mis datos sin que mi voz salga de mi máquina.
 
 ## Requisitos funcionales (criterios de aceptación en EARS)
 
@@ -213,7 +214,7 @@ no decidido.
 - RF-59: EL SISTEMA no dejará en pantalla ni en la evidencia el token, el id de la cuenta, el subdominio ni la carpeta
   personal del laboratorio.
 
-**Índice de aplicaciones por tenant (enmienda propuesta del 2026-12-04, sin aprobar)**
+**Índice de aplicaciones por tenant (enmienda del 2026-12-04)**
 
 - RF-60: EL SISTEMA llevará por tenant un índice de las aplicaciones que recibe, con la versión de cada una en el
   release firmado, sus módulos encendidos y su alcance.
@@ -230,7 +231,7 @@ no decidido.
 - RF-67: EL SISTEMA calculará el cobro de un tenant solo con lo que su índice tiene encendido.
 - RF-68: CUANDO el grafo registra una solución, EL SISTEMA anotará a qué aplicación del índice pertenece.
 
-**Ajustes del tenant (enmienda propuesta del 2026-12-04, sin aprobar)**
+**Ajustes del tenant (enmienda del 2026-12-04)**
 
 - RF-69: EL SISTEMA dejará cambiar las conexiones de datos solo al admin de datos del tenant.
 - RF-70: EL SISTEMA dejará cambiar los demás ajustes solo al admin de organización del tenant.
@@ -273,7 +274,7 @@ no decidido.
 - RF-95: DONDE la conversación es por voz, EL SISTEMA enviará el turno cuando la persona deje de hablar.
 - RF-96: DONDE la conversación es por voz, EL SISTEMA leerá la respuesta en voz alta.
 
-**Análisis de anuncios de Growth NOVA (enmienda propuesta del 2026-12-04, sin aprobar)**
+**Análisis de anuncios de Growth NOVA (enmienda del 2026-12-04)**
 
 - RF-97: CUANDO se analiza una prueba A/B de Meta, EL SISTEMA dará por celda el costo por resultado con su rango del
   90 %, la probabilidad de ser la mejor, la pérdida esperada y el cambio frente al control.
@@ -317,15 +318,15 @@ no decidido.
 - Un espejo que repite un estado de celda «en verde» viejo: se trata como replay y la celda sigue congelada.
 - Una tarea A2A que falla antes de tener dueño: no existe para nadie.
 - Una falla de carga que el preflight no puede ver (más procesos de los que caben): solo la caza el SLO tras aplicar.
-- (Enmienda propuesta) Un identificador de cuenta legítimo con forma de llave, como 32 caracteres hexadecimales: se
+- (Enmienda del 2026-12-04) Un identificador de cuenta legítimo con forma de llave, como 32 caracteres hexadecimales: se
   rechaza igual, y la cuenta se registra con un nombre. El falso positivo es el precio de no guardar nunca una llave.
-- (Enmienda propuesta) El nombre de una variable que lleva «TOKEN» o «KEY», como `CLOUDFLARE_API_TOKEN`: se acepta,
+- (Enmienda del 2026-12-04) El nombre de una variable que lleva «TOKEN» o «KEY», como `CLOUDFLARE_API_TOKEN`: se acepta,
   porque es un nombre; un valor en minúsculas con dígitos en ese campo se rechaza.
-- (Enmienda propuesta) Una prueba A/B cuyo ganador cruza la regla y vuelve a bajar: el día que se reporta es desde
+- (Enmienda del 2026-12-04) Una prueba A/B cuyo ganador cruza la regla y vuelve a bajar: el día que se reporta es desde
   el que se sostiene hasta el final, no el primero que la cruzó.
-- (Enmienda propuesta) Un día del periodo sin fila de Meta: se avisa, porque puede ser falta de entrega o un hueco
+- (Enmienda del 2026-12-04) Un día del periodo sin fila de Meta: se avisa, porque puede ser falta de entrega o un hueco
   en la bajada; una acción que Meta omite no cuenta como cero salvo que se declare medida todo el periodo.
-- (Enmienda propuesta) Un margen de contribución fuera de (0, 1], o ausente: no hay ROAS de equilibrio ni veredicto.
+- (Enmienda del 2026-12-04) Un margen de contribución fuera de (0, 1], o ausente: no hay ROAS de equilibrio ni veredicto.
 
 ## Impacto sobre terceros (control C4)
 
@@ -349,8 +350,8 @@ recorrido; **la confirma el laboratorio al aprobar**:
   solo con sintéticos (AISIA del borde, 2026-11-28), y bloqueado para datos reales. Lo que no puede salir de México va
   en el modo en su red.
 
-De la enmienda propuesta del 2026-12-04 (índice, ajustes y análisis de anuncios). La lista la confirmó el
-laboratorio en la entrevista de ese día; **la confirma de nuevo al aprobar la enmienda**:
+De la enmienda del 2026-12-04 (índice, ajustes y análisis de anuncios). La lista la confirmó el laboratorio en la
+entrevista de ese día y al aprobar la enmienda:
 
 - **El cliente cuya configuración o alcance se mezcla con el de otro**: lo mitigan el índice por tenant y los ajustes
   guardados con su tenant y su aplicación (RF-60 a RF-63), con el mismo aislamiento que los datos (RF-8).
@@ -382,15 +383,15 @@ laboratorio en la entrevista de ese día; **la confirma de nuevo al aprobar la e
 - RPO/RTO de producción: solo los del laboratorio, declarados para él.
 - Certificaciones (SOC 2, ISO/IEC 27001, ISO/IEC 42001) y la revisión legal de la LFPDPPP.
 - Firmar CDC, AISIA o reglas: los firma el laboratorio.
-- (Enmienda propuesta) Guardar o capturar en los ajustes el valor de una llave, un token o una contraseña. La captura
+- (Enmienda del 2026-12-04) Guardar o capturar en los ajustes el valor de una llave, un token o una contraseña. La captura
   cifrada desde la página, para que solo el servidor pueda leerla, sería otra enmienda con su C3 y su C4.
-- (Enmienda propuesta) Capturar datos de pago: los toma el proveedor de pagos.
-- (Enmienda propuesta) Una copia del código por cliente: las diferencias entre clientes viven en el índice y los
+- (Enmienda del 2026-12-04) Capturar datos de pago: los toma el proveedor de pagos.
+- (Enmienda del 2026-12-04) Una copia del código por cliente: las diferencias entre clientes viven en el índice y los
   ajustes (RF-64).
-- (Enmienda propuesta) Que un agente publique, suba el gasto o cobre sin una persona, en cualquier modo.
-- (Enmienda propuesta) Medir incrementalidad, es decir, cuánto vendió de más la publicidad: pide un experimento con
+- (Enmienda del 2026-12-04) Que un agente publique, suba el gasto o cobre sin una persona, en cualquier modo.
+- (Enmienda del 2026-12-04) Medir incrementalidad, es decir, cuánto vendió de más la publicidad: pide un experimento con
   grupo de control y sería otra enmienda.
-- (Enmienda propuesta) Que la plataforma llame a Meta con el token del cliente: el análisis lee lo que alguien ya
+- (Enmienda del 2026-12-04) Que la plataforma llame a Meta con el token del cliente: el análisis lee lo que alguien ya
   bajó.
 
 ## Criterios de finalización
@@ -400,8 +401,8 @@ laboratorio en la entrevista de ese día; **la confirma de nuevo al aprobar la e
 - El veredicto del revisor fresco «sin bloqueantes y sin menores abiertos».
 - Lo que toca a terceros, como propuesta con su decisión del laboratorio anotada.
 
-Para la enmienda propuesta del 2026-12-04, los mismos cuatro sobre RF-60 a RF-105, una vez aprobada. El prototipo del
-tablero y las pruebas de Growth NOVA son evidencia del QUÉ, no la implementación en la plataforma.
+Para la enmienda del 2026-12-04, los mismos cuatro sobre RF-60 a RF-105, al construirla (fase 17 del PRP-020). El
+prototipo del tablero y las pruebas de Growth NOVA son evidencia del QUÉ, no la implementación en la plataforma.
 
 Estado al registrar (2026-11-22): los cuatro se cumplieron en el goal (`docs/goals/plataforma-t25-reporte.md`:
 sabotajes 43/43 en rojo, validate 39/39, sexta comprobación del revisor sin bloqueantes ni menores) y en el CI del #352.
@@ -419,14 +420,14 @@ sabotajes 43/43 en rojo, validate 39/39, sexta comprobación del revisor sin blo
 - [NECESITA ACLARACIÓN] Riesgos declarados del recorrido que siguen abiertos: tareas A2A en memoria, tres caminos que
   devuelven el texto de una excepción, versiones de la Agent Card y del MCP remoto escritas a mano, y la escritura de
   la bitácora de `mueveTenant` fuera de una transacción (riesgos 4, 14, 15 y 19 del reporte).
-- [NECESITA ACLARACIÓN] (Enmienda propuesta) Con clientes reales, ¿el admin puede elegir «solo avisar» al llegar al
+- [NECESITA ACLARACIÓN] (Enmienda del 2026-12-04) Con clientes reales, ¿el admin puede elegir «solo avisar» al llegar al
   presupuesto? RF-33 corta siempre, y el prototipo deja elegir entre avisar y pausar. Si se aprueba, RF-33 se enmienda
   en su sitio, como RF-48.
-- [NECESITA ACLARACIÓN] (Enmienda propuesta) ¿Quién ve el registro de infraestructura: solo los admins y el auditor, o
+- [NECESITA ACLARACIÓN] (Enmienda del 2026-12-04) ¿Quién ve el registro de infraestructura: solo los admins y el auditor, o
   todos los usuarios del tenant, como en el prototipo? Dice qué servicios y variables usa el cliente.
-- [NECESITA ACLARACIÓN] (Enmienda propuesta) ¿Qué cambios cuentan, por aplicación, como «se pueden deshacer y no suben
+- [NECESITA ACLARACIÓN] (Enmienda del 2026-12-04) ¿Qué cambios cuentan, por aplicación, como «se pueden deshacer y no suben
   el gasto» en el modo agente? Hace falta una lista cerrada por aplicación.
-- [NECESITA ACLARACIÓN] (Enmienda propuesta) ¿Qué cuenta como un «análisis» para el cobro, qué proveedor de pagos cobra
+- [NECESITA ACLARACIÓN] (Enmienda del 2026-12-04) ¿Qué cuenta como un «análisis» para el cobro, qué proveedor de pagos cobra
   y quién emite la factura?
-- [NECESITA ACLARACIÓN] (Enmienda propuesta) Si el presupuesto cambia a mitad de mes, ¿contra cuál se mide el
+- [NECESITA ACLARACIÓN] (Enmienda del 2026-12-04) Si el presupuesto cambia a mitad de mes, ¿contra cuál se mide el
   porcentaje usado?
