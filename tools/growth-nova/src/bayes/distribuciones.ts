@@ -55,14 +55,22 @@ export function intervalo(d: Distribucion, nivel = 0.9): readonly [number, numbe
   return [cuantil(d, cola), cuantil(d, 1 - cola)];
 }
 
-/** Un muestreador con semilla: uniforme, normal (Box-Muller), Gamma (Marsaglia-Tsang) y Beta (dos Gammas). */
+/**
+ * Un muestreador con semilla: uniforme, normal (Box-Muller), Gamma (Marsaglia-Tsang), Beta (dos Gammas) y Poisson
+ * (Knuth por trozos de media ≤ TROZO_POISSON: la suma de Poissons independientes es Poisson, así que es exacto con
+ * cualquier media; el de Knuth a secas se desborda pasado λ ≈ 745, cuando exp(−λ) ya vale 0 en doble precisión).
+ */
 export interface Muestreador {
   uniforme(): number;
   normal(): number;
   gamma(forma: number, tasa: number): number;
   beta(a: number, b: number): number;
+  poisson(media: number): number;
   muestra(d: Distribucion): number;
 }
+
+/** Media de cada trozo del Poisson: exp(−500) ≈ 7e−218 aún se representa. Con media ≤ 500, un solo trozo. */
+export const TROZO_POISSON = 500;
 
 export function muestreador(semilla: number): Muestreador {
   const u = generador(semilla);
@@ -89,8 +97,22 @@ export function muestreador(semilla: number): Muestreador {
     const x = gammaUno(a);
     return x / (x + gammaUno(b));
   };
+  const knuth = (l: number): number => {
+    const limite = Math.exp(-l);
+    let k = 0;
+    let q = 1;
+    do { k += 1; q *= uniforme(); } while (q > limite);
+    return k - 1;
+  };
+  const poisson = (l: number): number => {
+    if (!Number.isFinite(l) || l < 0) throw new RangeError('la media de un Poisson es finita y ≥ 0');
+    let k = 0;
+    let resto = l;
+    while (resto > TROZO_POISSON) { k += knuth(TROZO_POISSON); resto -= TROZO_POISSON; }
+    return k + knuth(resto);
+  };
   const muestra = (d: Distribucion) => (d.tipo === 'beta' ? beta(d.a, d.b) : gamma(d.forma, d.tasa));
-  return { uniforme, normal, gamma, beta, muestra };
+  return { uniforme, normal, gamma, beta, poisson, muestra };
 }
 
 /** Lo que el kernel reporta de un parámetro: medido con su intervalo, o «no medido» con el motivo. */

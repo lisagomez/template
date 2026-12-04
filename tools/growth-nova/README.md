@@ -58,3 +58,4 @@ En el monorepo: `npm run prepara:gate` construye todas las herramientas en orden
 ## Cambios
 
 - 0.1.0 (2026-11-29): primera versión, del goal `docs/goals/growth-nova.md`.
+- 2026-12-04, sin versión nueva: `metaDeClientes` daba metas falsas con más de ~745 interesados esperados por canal y periodo (el Poisson de Knuth se desbordaba: con 3,000 esperados sorteaba ~745). El muestreador del kernel trae ahora `poisson(media)`, exacto con cualquier media; con media ≤ 500 sortea igual que antes, así que nada de lo ya calibrado cambia.
