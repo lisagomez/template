@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { GLOSARIO } from '../dist/index.js'
+import { DIMENSIONES, GLOSARIO } from '../dist/index.js'
 
 const HERR = join(import.meta.dirname, '..')
 const SALIDA = join(HERR, 'fuentes', 'citas.json')
@@ -50,6 +50,7 @@ export function citasDelGlosario() {
   const porUrl = new Map()
   const mete = (c) => { if (!c) return; if (!porUrl.has(c.url)) porUrl.set(c.url, new Set()); porUrl.get(c.url).add(c.texto) }
   for (const e of GLOSARIO) { mete(e.definicion); mete(e.formula?.cita); mete(e.agregacionCita); mete(e.vigencia.cita) }
+  for (const d of DIMENSIONES) { mete(d.definicion); mete(d.metricasCita); mete(d.combinableCita); mete(d.sinNivelCita) }
   return porUrl
 }
 

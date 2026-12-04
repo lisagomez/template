@@ -1095,7 +1095,7 @@
   "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md": {
    "como": "html",
    "estado": "200",
-   "huella": "sha256:0507cd92d2fe420237ec479aee4d1fd09c5fc7565eb08f22e6b98c5ef1b7d8e2",
+   "huella": "sha256:3a288961649af4e0c8b09538f92c58d81159b21840383cfba2c169946397977b",
    "citas": [
     {
      "texto": "A `0` indicates `conversion_bits` aren't modeled, and a `1` indicates that `conversion_bits` are modeled.",
@@ -1103,6 +1103,18 @@
     },
     {
      "texto": "A boolean flag that indicates whether the `conversion_bits` are modeled.",
+     "encontrada": true
+    },
+    {
+     "texto": "All Dynamic Creative asset breakdowns only support a limited set of metrics:",
+     "encontrada": true
+    },
+    {
+     "texto": "By design, `image_asset` and `video_asset` breakdowns are not available at the ad account level for assets used in Dynamic Creative.",
+     "encontrada": true
+    },
+    {
+     "texto": "Due to storage constraints, only some permutations of breakdowns are available.",
      "encontrada": true
     },
     {
@@ -1122,11 +1134,55 @@
      "encontrada": true
     },
     {
+     "texto": "The ID of the URL asset involved in impression, click, or action.",
+     "encontrada": true
+    },
+    {
+     "texto": "The ID of the ad format asset involved in impression, click, or action.",
+     "encontrada": true
+    },
+    {
+     "texto": "The ID of the body asset involved in impression, click, or action.",
+     "encontrada": true
+    },
+    {
+     "texto": "The ID of the call to action asset involved in impression, click, or action.",
+     "encontrada": true
+    },
+    {
+     "texto": "The ID of the description asset involved in impression, click, or action.",
+     "encontrada": true
+    },
+    {
+     "texto": "The ID of the image asset involved in impression, click, or action.",
+     "encontrada": true
+    },
+    {
+     "texto": "The ID of the media asset used in your ad. Use this breakdown to group results by the image or video that was delivered.",
+     "encontrada": true
+    },
+    {
+     "texto": "The ID of the specific carousel card that people engaged with when they saw your ad.",
+     "encontrada": true
+    },
+    {
+     "texto": "The ID of the title asset involved in impression, click, or action.",
+     "encontrada": true
+    },
+    {
+     "texto": "The ID of the video asset involved in impression, click, or action.",
+     "encontrada": true
+    },
+    {
      "texto": "The Insights API will not return unsupported off-Meta metrics (for example, an actions metric with Type 1 breakdowns).",
      "encontrada": true
     },
     {
      "texto": "The `total_actions` field represents a sum of top-level actions for an object, such as `page_engagement`, `mobile_app_install`, and `app_custom_event`.",
+     "encontrada": true
+    },
+    {
+     "texto": "The specific carousel card that people engaged with when they saw your ad. The cards are identified by their headlines.",
      "encontrada": true
     },
     {

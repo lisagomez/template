@@ -6,3 +6,4 @@ export { VERDAD, textoSellado, type Verdad, type CanalPlantado, type DolorPlanta
 export { cfdiDeLaPyme, catalogoCsv, costosCsv, COSTOS_FIJOS, POLITICAS, clientesB2B, RFC_PROPIO, NOMBRE_PROPIO, MESES, type Documento } from './fuentes.js';
 export { reunionesDeLaPyme, type ReunionGrabada } from './reuniones.js';
 export { guionDeLaDuena, pesosDeLaDuena, eligeLaDuena, ESCENARIO_QUE_TEME, CONFIRMA_CHOQUES, observaCanales, observaBajas, sorteador, eventosDeLaSemana, type Respuesta, type CanalVisto } from './guion.js';
+export * from './creativos.js';
