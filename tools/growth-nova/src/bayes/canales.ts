@@ -68,13 +68,12 @@ export function decideCanales(post: readonly PosteriorDeCanal[], presupuestoCent
  */
 export function metaDeClientes(post: readonly PosteriorDeCanal[], reparto: readonly { canal: string; asignacionCentavos: number }[], semilla: number, muestras = 4000): { readonly p05: number; readonly mediana: number; readonly p95: number } {
   const s = muestreador(semilla);
-  const poisson = (l: number) => { const lim = Math.exp(-l); let k = 0; let q = 1; do { k += 1; q *= s.uniforme(); } while (q > lim); return k - 1; };
   const totales: number[] = [];
   for (let i = 0; i < muestras; i++) {
     let n = 0;
     for (const r of reparto) {
       const p = post.find((x) => x.canal === r.canal)!;
-      const leads = poisson(s.muestra(p.llegada) * (r.asignacionCentavos / 100_000));
+      const leads = s.poisson(s.muestra(p.llegada) * (r.asignacionCentavos / 100_000));
       const conv = s.muestra(p.conversion);
       for (let j = 0; j < leads; j++) if (s.uniforme() < conv) n += 1;
     }
