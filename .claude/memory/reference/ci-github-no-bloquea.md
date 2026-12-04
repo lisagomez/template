@@ -1,6 +1,6 @@
 # El CI de GitHub informa, no bloquea
 
-**Al día al:** 2026-11-29
+**Al día al:** 2026-12-04
 
 > El CI de GitHub Actions (gates / validate) informa pero no bloquea: plan Free, la regla de rama de main queda «Not enforced» (24/10)
 >
@@ -92,3 +92,9 @@ para decidir si eran un renombre, `git diff --name-only` leyó el contenido del 
 pedirlo. Arreglado con `--no-renames` en `cambiados` (`scripts/ci/contexto.mjs`), con prueba y contraprueba en un clon
 igual al del CI (`scripts/prueba-selector.mjs`). Antes de culpar a la cuota, leer el log por la API: la cuota no deja
 arrancar el job (3–5 s, sin pasos); este corrió sus pasos y falló en uno.
+
+**04/12 (#402), en esta máquina no hay `jq`:** el vigilante con la receta de `gh run list` filtraba con `jq`, que no
+está instalado. Cada vuelta daba «command not found», la comparación quedaba vacía y el bucle habría girado 45 min
+sin ver el fin; el laboratorio mergeó con el CI ya en verde y lo paré. `gh` trae su propio filtro:
+`gh run list --branch <rama> --json headSha,status,conclusion --jq '.[] | select(.headSha=="<sha>") | …'`. Es el error
+de fondo del 19/11 con otra cara: si una pieza de la consulta falla, el bucle tiene que cortarse, no parecer `pending`.
