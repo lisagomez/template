@@ -16,6 +16,7 @@ export * from './terminos/caso.js';
 export * from './eleccion/eleccion.js';
 export * from './bayes/canales.js';
 export * from './creativos/componentes.js';
+export * from './creativos/estudio-ab.js';
 export * from './finanzas/unidad.js';
 export * from './diagnostico/nova.js';
 export * from './estrategia/estrategia.js';

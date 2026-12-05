@@ -112,7 +112,7 @@ export interface AnalisisDeComponentes {
   readonly advertencia: string;
 }
 
-const cuantiles = (xs: number[]): [number, number, number] => {
+export const cuantiles = (xs: number[]): [number, number, number] => {
   const s = [...xs].sort((a, b) => a - b);
   const q = (p: number) => s[Math.min(s.length - 1, Math.floor(p * s.length))]!;
   return [q(0.05), q(0.5), q(0.95)];
@@ -120,6 +120,15 @@ const cuantiles = (xs: number[]): [number, number, number] => {
 
 export function analizaComponentes(filas: readonly FilaDeComponente[], o: { dimension: string; accion: string; semilla: number; muestras?: number }): AnalisisDeComponentes {
   const d = dimension(o.dimension);
+  const { componentes, decision } = estimaGrupos(filas, o);
+  return { dimension: d.id, nombre: d.nombre, accion: o.accion, componentes, decision, advertencia: ADVERTENCIA_CORRELACIONAL };
+}
+
+/**
+ * El estimador de cualquier agrupación de filas (un componente, una celda de una prueba A/B): sumas con las reglas del
+ * glosario, posteriores del kernel, decisión con pérdida esperada y, por grupo, sus intervalos del 90 %.
+ */
+export function estimaGrupos(filas: readonly FilaDeComponente[], o: { semilla: number; muestras?: number }): { componentes: EstimacionDeComponente[]; decision: AnalisisDeComponentes['decision']; muestrasTheta: Map<string, number[]> } {
   const M = o.muestras ?? 4000;
   const s = muestreador(o.semilla);
   const grupos = new Map<string, FilaDeComponente[]>();
@@ -139,6 +148,8 @@ export function analizaComponentes(filas: readonly FilaDeComponente[], o: { dime
   const post = posterioresDe(medidos.map((m) => ({ canal: m.id, nombre: m.id, segmento: null, gastoCentavos: m.gastoCentavos, leads: m.impresiones, clientes: m.conversiones })));
   const presupuesto = medidos.reduce((a, m) => a + m.gastoCentavos, 0);
   const dec = post.length >= 2 ? decideCanales(post, presupuesto, o.semilla + 1) : null;
+  // Las simulaciones de θ (conversiones por cada mil gastados) de cada grupo medido: las comparaciones entre grupos salen de ahí.
+  const muestrasTheta = new Map<string, number[]>();
   const componentes = base.map((b): EstimacionDeComponente => {
     const p = post.find((x) => x.canal === b.id);
     const vacio = { ctr: null, conversionesPorMilImpresiones: null, costoPorConversion: null, roas: null, probMejor: null, perdidaEsperada: null, repartoSugerido: null };
@@ -146,6 +157,7 @@ export function analizaComponentes(filas: readonly FilaDeComponente[], o: { dime
     if (!p) return { ...comun, estado: 'no_medido', motivo: b.motivo, ...vacio };
     const ctrB: Beta | null = b.clics != null && b.clics <= b.imp! ? actualizaBeta(PRIOR_TASA_DEBIL.distribucion as Beta, b.clics, b.imp! - b.clics) : null;
     const theta = Array.from({ length: M }, () => s.muestra(p.llegada) * s.muestra(p.conversion));
+    muestrasTheta.set(b.id, theta);
     const ticket = b.valor != null && b.conv ? b.valor / b.conv : null;
     const fila = dec?.filas.find((f) => f.canal === b.id);
     return {
@@ -158,9 +170,5 @@ export function analizaComponentes(filas: readonly FilaDeComponente[], o: { dime
       repartoSugerido: fila && presupuesto ? fila.asignacionCentavos / presupuesto : null,
     };
   });
-  return {
-    dimension: d.id, nombre: d.nombre, accion: o.accion, componentes,
-    decision: dec ? { tipo: dec.tipo, porque: dec.porque, umbral: dec.umbral } : null,
-    advertencia: ADVERTENCIA_CORRELACIONAL,
-  };
+  return { componentes, decision: dec ? { tipo: dec.tipo, porque: dec.porque, umbral: dec.umbral } : null, muestrasTheta };
 }
