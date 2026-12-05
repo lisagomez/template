@@ -22,6 +22,11 @@ export const ENTRADA_ANUNCIOS = z.strictObject({ lote: z.string().regex(/^lote-[
 /** Las tres skills del análisis, en el orden del contrato. Son las únicas que abre un inquilino real. */
 export const SKILLS_ANUNCIOS = ['growth-nova.anuncios_componentes', 'growth-nova.anuncios_prueba_ab', 'growth-nova.anuncios_conciliacion'] as const;
 
+/** Los comandos del laboratorio para el análisis de anuncios (PRP-024, fase 4): los corre `dist/laboratorio/anuncios-cli.js`. */
+export const COMANDOS_ANUNCIOS = ['anuncios-carga', 'anuncios-pide', 'anuncios-verifica', 'anuncios-borra'] as const;
+const INQUILINO = z.string().regex(/^[a-z0-9-]+$/);
+const TIPO = z.enum(['componentes', 'prueba_ab', 'conciliacion']);
+
 export const CONTRATO_GROWTH_NOVA: Contrato = {
   producto: 'growth-nova',
   version: '0.2.0',
@@ -39,6 +44,26 @@ export const CONTRATO_GROWTH_NOVA: Contrato = {
     { nombre: 'anuncios_componentes', titulo: 'Componentes del anuncio', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'Costo y probabilidad de ser el mejor por componente del anuncio, sobre un lote cargado del workspace. Correlacional: Meta reparte cada componente a quien predice que responderá. Solo agregados, con el glosario de la entrega. Cada respuesta queda en el registro de entregas: el artefacto `entrega` trae su id y la huella del resultado.', entrada: ENTRADA_ANUNCIOS },
     { nombre: 'anuncios_prueba_ab', titulo: 'Prueba A/B de Meta', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'Costo por resultado por celda con su rango, la regla de Meta junto a la del kernel y desde qué día se sostiene cada una, sobre un lote cargado del workspace. Solo agregados, con el glosario de la entrega. Cada respuesta queda en el registro de entregas: el artefacto `entrega` trae su id y la huella del resultado.', entrada: ENTRADA_ANUNCIOS },
     { nombre: 'anuncios_conciliacion', titulo: 'Ventas atribuidas frente a registradas', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'Lo que Meta se atribuye frente a las ventas registradas, por semana, con el ROAS de equilibrio y el único veredicto concluyente, el del MER. Atribución, no causa. Solo agregados, con el glosario de la entrega. Cada respuesta queda en el registro de entregas: el artefacto `entrega` trae su id y la huella del resultado.', entrada: ENTRADA_ANUNCIOS },
+    {
+      nombre: 'anuncios_carga', titulo: 'Cargar un lote del cliente', efecto: 'escribe', permiso: 'growth-nova:cargar', cli: { comando: 'anuncios-carga' }, superficies: [],
+      descripcion: 'El laboratorio carga el export de Meta (y, en la conciliación, el registro de ventas y el margen por escrito) en el workspace, con los lectores que ya existen y un plazo de retención. Imprime el id del lote y la huella de cada archivo, nunca una cifra.',
+      entrada: z.strictObject({ inquilino: INQUILINO, tipo: TIPO, insights: z.string(), accion: z.string(), dimension: z.string().optional(), control: z.string().optional(), registro: z.string().optional(), margen: z.string().optional(), base: z.string().optional(), plazoDias: z.number().int().positive(), persona: z.string() }),
+    },
+    {
+      nombre: 'anuncios_pide', titulo: 'Pedir el análisis de un lote', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: 'anuncios-pide' }, superficies: [],
+      descripcion: 'Levanta el agente en 127.0.0.1 con llaves efímeras y pide la skill con un token del workspace. Escribe el paquete en la carpeta del workspace e imprime la entrega, su huella y la ruta.',
+      entrada: z.strictObject({ inquilino: INQUILINO, skill: TIPO, lote: z.string() }),
+    },
+    {
+      nombre: 'anuncios_verifica', titulo: 'Verificar una entrega', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: 'anuncios-verifica' }, superficies: [],
+      descripcion: 'Re-ejecuta una entrega desde su lote, con su semilla, sus muestras y la llave del lote, y dice si la huella del resultado se reproduce. Prueba la reproducción, no que la cifra sea correcta.',
+      entrada: z.strictObject({ inquilino: INQUILINO, entrega: z.string() }),
+    },
+    {
+      nombre: 'anuncios_borra', titulo: 'Borrar un lote con constancia', efecto: 'destructiva', permiso: 'growth-nova:borrar', cli: { comando: 'anuncios-borra' }, superficies: [],
+      descripcion: 'En seco salvo --aplicar --confirmada-por. Vacía el lote, limpia la base y busca su contenido en cada archivo, WAL incluido; deja una constancia con huellas y conteos. El registro de entregas no se toca.',
+      entrada: z.strictObject({ inquilino: INQUILINO, lote: z.string(), motivo: z.enum(['plazo', 'peticion']), persona: z.string(), aplicar: z.boolean().optional(), confirmadaPor: z.string().optional() }),
+    },
     { nombre: 'cola_hil', titulo: 'Cola de aprobaciones', efecto: 'lee', permiso: 'growth-nova:aprobar', cli: { comando: 'cola' }, superficies: [], descripcion: 'Lo irreversible que espera aprobación, con su huella. Nada de esto se ejecutó.', entrada: z.strictObject({}) },
     {
       nombre: 'aprueba_hil', titulo: 'Aprobar o rechazar por huella', efecto: 'destructiva', permiso: 'growth-nova:aprobar', cli: { comando: 'aprueba', posicionales: ['huella'] }, superficies: [],

@@ -4,3 +4,4 @@ export * from './hogar.js';
 export * from './salida.js';
 export * from './glosario.js';
 export * from './entrega.js';
+export * from './borrado.js';

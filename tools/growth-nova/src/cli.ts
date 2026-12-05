@@ -7,6 +7,8 @@
  *   growth-nova cola --inquilino <id>                       lo que espera aprobación (nada se ejecutó)
  *   growth-nova aprueba <huella> --inquilino <id> --accion aprobar|rechazar --persona <id>
  *                       [--aplicar --confirmada-por <id>]   en seco salvo --aplicar; aprobar NO ejecuta
+ *   anuncios-carga | anuncios-pide | anuncios-verifica | anuncios-borra
+ *                       los corre el CLI del laboratorio (`dist/laboratorio/anuncios-cli.js`), que levanta el A2A
  *
  * El estado de la cola vive fuera del repo: `$GROWTH_NOVA_HOME` o `~/.growth-nova-lab/cola-<inquilino>.json`.
  */
@@ -14,7 +16,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { aAyuda } from '../../plataforma/dist/index.js';
-import { CONTRATO_GROWTH_NOVA } from './contrato.js';
+import { COMANDOS_ANUNCIOS, CONTRATO_GROWTH_NOVA } from './contrato.js';
 import { decideHil, pendientesSinDecidir, type ColaHil } from './operacion/hil.js';
 
 export const casaDelLab = (): string => process.env.GROWTH_NOVA_HOME ?? join(homedir(), '.growth-nova-lab');
@@ -40,6 +42,11 @@ function opcion(args: readonly string[], nombre: string): string | null {
 export function ejecutaCli(args: readonly string[], ahora: () => string = () => new Date().toISOString()): { codigo: number; salida: string } {
   const [comando, ...resto] = args;
   if (!comando || comando === '--help' || comando === 'ayuda') return { codigo: 0, salida: aAyuda(CONTRATO_GROWTH_NOVA) };
+  if ((COMANDOS_ANUNCIOS as readonly string[]).includes(comando)) {
+    return { codigo: 2, salida: `${comando} es del laboratorio: node tools/growth-nova/dist/laboratorio/anuncios-cli.js ${comando} --inquilino <workspace> …` };
+  }
+  // El comando se reconoce antes de leer la cola: si no, uno que falta respondía «sin cola» y el L15 no lo veía.
+  if (comando !== 'cola' && comando !== 'aprueba') return { codigo: 2, salida: `comando desconocido: ${comando}\n${aAyuda(CONTRATO_GROWTH_NOVA)}` };
   const inquilino = opcion(resto, 'inquilino');
   if (!inquilino) return { codigo: 2, salida: 'falta --inquilino <id>' };
   const cola = leeCola(inquilino);
@@ -67,7 +74,7 @@ export function ejecutaCli(args: readonly string[], ahora: () => string = () => 
       return { codigo: 1, salida: `rechazado: ${e instanceof Error ? e.message : String(e)}` };
     }
   }
-  return { codigo: 2, salida: `comando desconocido: ${comando}\n${aAyuda(CONTRATO_GROWTH_NOVA)}` };
+  return { codigo: 2, salida: `comando desconocido: ${comando}` };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

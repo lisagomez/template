@@ -10,6 +10,7 @@ import { enInquilino } from '../../../trio/dist/pglite/index.js';
 import type { Ambito } from '../marca/inquilinos.js';
 import type { DatosDelLote, LectorDeLotes, Lectura, LoteGuardado, LoteListo, TipoDeLote } from '../anuncios/lotes.js';
 import { verificaEntrega, type Entrega, type RegistroDeEntregas, type Verificacion } from '../anuncios/entrega.js';
+import { conteoDe, deContenido, hallaEnArchivos, testigosDe } from '../anuncios/borrado.js';
 import type { RegistroDeVentas } from '../creativos/conciliacion.js';
 
 export const ROL_ANALISIS = 'growth_nova_analisis';
@@ -26,20 +27,22 @@ const ajustes = (a: Ambito): Record<string, string> => {
 };
 
 interface Crudo {
-  lote: string; tipo: TipoDeLote; lectura: Lectura; filas: DatosDelLote; registro: RegistroDeVentas | null; margen: string | null; base_margen: string | null;
+  lote: string; tipo: TipoDeLote; lectura: Lectura; filas: string; registro: string | null; margen: string | null; base_margen: string | null;
   huella_export: string; huella_registro: string | null; huella_margen: string | null; cargado_en: Date; vence_en: Date;
 }
 
 export class AlmacenDeAnuncios implements LectorDeLotes, RegistroDeEntregas {
   private readonly db: PGlite;
-  constructor(db: PGlite) { this.db = db; }
+  /** La carpeta de la base, si vive en disco: sin ella no se puede verificar un borrado. */
+  private readonly dir: string | null;
+  constructor(db: PGlite, dir: string | null = null) { this.db = db; this.dir = dir; }
 
   /** El CLI del laboratorio guarda un lote ya leído y validado (`preparaLote`). */
   async carga(a: Ambito, l: LoteListo): Promise<void> {
     await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query(
       `insert into gn_lotes (agencia, espacio, lote, tipo, lectura, filas, registro, margen, base_margen, llave,
          huella_export, huella_registro, huella_margen, cargado_en, cargado_por, vence_en)
-       values ($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7::jsonb,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+       values ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
       [a.agencia, a.espacio, l.lote, l.tipo, JSON.stringify(l.lectura), JSON.stringify(l.datos), l.registro ? JSON.stringify(l.registro) : null,
         l.margen, l.baseMargen, l.llave, l.huellaExport, l.huellaRegistro, l.huellaMargen, l.cargadoEn, l.cargadoPor, l.venceEn],
     ));
@@ -83,12 +86,81 @@ export class AlmacenDeAnuncios implements LectorDeLotes, RegistroDeEntregas {
       return l ? verificaEntrega(deEntrega(e), deCrudo(l), { llave: l.llave, codigo }) : null;
     });
   }
+
+  /** Lo que el laboratorio ve de un lote vivo antes de borrarlo: su tipo y cuántas filas tiene. Sin una cifra. */
+  async resumen(a: Ambito, lote: string): Promise<{ tipo: TipoDeLote; filas: number; venceEn: string } | null> {
+    const r = await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query<Crudo>(`select ${COLUMNAS} from gn_lotes where lote = $1 and borrado_en is null`, [lote]));
+    const x = r.rows[0];
+    if (!x) return null;
+    const l = deCrudo(x);
+    return { tipo: l.tipo, filas: conteoDe(l.datos, l.registro?.ventas.length ?? 0), venceEn: l.venceEn };
+  }
+
+  /**
+   * Borra un lote con constancia: toma los testigos de su contenido, lo vacía con el rol de carga, corre como dueño
+   * `VACUUM FULL` y tres cambios de segmento del WAL con su CHECKPOINT, y busca los testigos en cada archivo de la base.
+   * La constancia dice cuántos se buscaron y cuántos se hallaron (0, o el borrado no se verificó), sin contenido.
+   * `null` si el lote no existe en este workspace o ya se borró.
+   */
+  async borra(a: Ambito, lote: string, o: { motivo: 'plazo' | 'peticion'; persona: string; ahora?: Date }): Promise<Constancia | null> {
+    if (!this.dir) throw new Error('el borrado se verifica en los archivos de la base: ábrela en disco con abreBase');
+    const ahora = o.ahora ?? new Date();
+    const x = await enInquilino(this.db, ajustes(a), ROL_CARGA, async (tx) =>
+      (await tx.query<Crudo>(`select ${COLUMNAS} from gn_lotes where lote = $1 and borrado_en is null`, [lote])).rows[0]);
+    if (!x) return null;
+    const l = deCrudo(x);
+    const propios = testigosDe([x.filas, ...(x.registro ? [x.registro] : [])], JSON.stringify(x.lectura));
+    const rel = (await this.db.query<{ r: string; t: string | null }>(
+      `select pg_relation_filepath(oid) as r, pg_relation_filepath(nullif(reltoastrelid, 0)) as t from pg_class where relname = 'gn_lotes'`)).rows[0]!;
+    const contenido = deContenido(this.dir, [rel.r, ...(rel.t ? [rel.t] : [])]);
+    const fuera = new Set(hallaEnArchivos(this.dir, propios, (f) => !contenido(f)));
+    const testigos: string[] = [];
+    for (const t of propios.filter((x) => !fuera.has(x))) { // los que otro lote vivo también tiene no prueban nada (como dueño, sin leerlos)
+      const otro = await this.db.query(`select 1 from gn_lotes where lote <> $1 and borrado_en is null and (strpos(filas, $2) > 0 or strpos(coalesce(registro, ''), $2) > 0) limit 1`, [lote, t]);
+      if (!otro.rows.length) testigos.push(t);
+    }
+    await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query(
+      `update gn_lotes set filas = null, registro = null, margen = null, base_margen = null, llave = null, borrado_en = $2 where lote = $1`, [lote, ahora]));
+    await this.db.exec('vacuum full gn_lotes');
+    for (let i = 0; i < 3; i++) { await this.db.query('select pg_switch_wal()'); await this.db.exec('checkpoint'); }
+    const hallados = hallaEnArchivos(this.dir, testigos).length;
+    const c: Constancia = {
+      lote, motivo: o.motivo, huellaExport: l.huellaExport, huellaRegistro: l.huellaRegistro,
+      filas: conteoDe(l.datos, l.registro?.ventas.length ?? 0), testigos: testigos.length, hallados, persona: o.persona, en: ahora.toISOString(),
+    };
+    await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query(
+      `insert into gn_constancias (agencia, espacio, lote, motivo, huella_export, huella_registro, filas, testigos, hallados, persona, en)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+      [a.agencia, a.espacio, c.lote, c.motivo, c.huellaExport, c.huellaRegistro, c.filas, c.testigos, c.hallados, c.persona, c.en]));
+    return c;
+  }
+
+  /** Las constancias de borrado del workspace, en orden. */
+  async constancias(a: Ambito): Promise<Constancia[]> {
+    const r = await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query<{ lote: string; motivo: 'plazo' | 'peticion'; huella_export: string; huella_registro: string | null; filas: number; testigos: number; hallados: number; persona: string; en: Date }>(
+      `select lote, motivo, huella_export, huella_registro, filas, testigos, hallados, persona, en from gn_constancias order by n`));
+    return r.rows.map((x) => ({ lote: x.lote, motivo: x.motivo, huellaExport: x.huella_export, huellaRegistro: x.huella_registro, filas: x.filas, testigos: x.testigos, hallados: x.hallados, persona: x.persona, en: new Date(x.en).toISOString() }));
+  }
+}
+
+/** Lo que queda de un lote borrado: huellas y conteos, sin contenido. */
+export interface Constancia {
+  readonly lote: string;
+  readonly motivo: 'plazo' | 'peticion';
+  readonly huellaExport: string;
+  readonly huellaRegistro: string | null;
+  readonly filas: number;
+  readonly testigos: number;
+  readonly hallados: number;
+  readonly persona: string;
+  readonly en: string;
 }
 
 const COLUMNAS = 'lote, tipo, lectura, filas, registro, margen, base_margen, huella_export, huella_registro, huella_margen, cargado_en, vence_en';
 
 const deCrudo = (x: Crudo): LoteGuardado => ({
-  lote: x.lote, tipo: x.tipo, lectura: x.lectura, datos: x.filas, registro: x.registro, margen: x.margen, baseMargen: x.base_margen,
+  lote: x.lote, tipo: x.tipo, lectura: x.lectura, datos: JSON.parse(x.filas) as DatosDelLote,
+  registro: x.registro == null ? null : (JSON.parse(x.registro) as RegistroDeVentas), margen: x.margen, baseMargen: x.base_margen,
   huellaExport: x.huella_export, huellaRegistro: x.huella_registro, huellaMargen: x.huella_margen,
   cargadoEn: new Date(x.cargado_en).toISOString(), venceEn: new Date(x.vence_en).toISOString(),
 });

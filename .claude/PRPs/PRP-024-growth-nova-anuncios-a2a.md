@@ -421,6 +421,16 @@ re-ejecuta desde el lote y compara.
 - la huella del margen no se encuentra recorriendo los márgenes de 0.001 a 1 sin la llave del lote.
 
 ### Fase 4: CLI del laboratorio y borrado con constancia
+**Estado (2026-12-05)**: hecha en la rama `growth-nova/anuncios-cli`, sobre la de la fase 3. Los comandos son
+`anuncios-carga`, `-pide`, `-verifica` y `-borra`, en `dist/laboratorio/anuncios-cli.js`. Viven en el laboratorio
+porque `pide` levanta el A2A, y el núcleo no importa el laboratorio. El CLI principal los anuncia por el contrato y
+remite a ese archivo.
+- La base se abre con un candado (`base.lock`, con el pid).
+- El lote se guarda como texto sin comprimir.
+- `borra` vacía el lote, corre `VACUUM FULL` y tres `pg_switch_wal()` con su CHECKPOINT, y busca los testigos del lote
+  en cada archivo de la base.
+
+`pruebas/anuncios-cli.ts`, 6 pruebas, y L15 ve ahora un comando anunciado que falta: Growth NOVA 94/94.
 **Objetivo**: `carga`, `pide`, `verifica` y `borra` (en seco salvo `--aplicar --confirmada-por`, como `aprueba`), sin
 cifras ni nombres en pantalla, con los errores como `errorVisible`, y el borrado con constancia, vaciado y
 verificación del canario.
@@ -547,6 +557,33 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
   recalculada con la llave del lote lo ve. Por eso `verifica` corre con el rol de carga, que lee la llave.
 - **Aplicar en**: toda contraprueba de reproducibilidad: comprobar primero que el parámetro llega a la salida.
 
+### 2026-12-05: la búsqueda del canario era ciega, y vaciar no saca el lote del WAL
+- **Error**: medido en PGlite 0.5.8, con una espiga antes de escribir `borra`:
+  - recién insertado, el canario no aparecía en ningún archivo: Postgres comprime los valores grandes (TOAST);
+  - sin comprimir, tras vaciar, `VACUUM FULL` y CHECKPOINT seguía en el WAL, aun con la base cerrada;
+  - en `jsonb` los números se guardan en binario, así que un monto canario nunca se vería.
+- **Fix**:
+  - `filas` y `registro` pasan a texto con `storage external`;
+  - `borra` corre tres `pg_switch_wal()` con su CHECKPOINT;
+  - la prueba exige ver el canario antes de borrar y no verlo después.
+  - Si una versión de PGlite recicla el segmento en vez de borrarlo, la prueba sale en rojo y toca la base por workspace.
+- **Aplicar en**: todo borrado que se verifique buscando bytes: primero probar que la búsqueda ve lo que busca.
+
+### 2026-12-05: un testigo del lote estaba en `postgresql.conf`
+- **Error**: el primer `borra` de un lote de componentes dio «1 hallado». Era el número `15000`, una cifra de
+  impresiones que también es un valor de la configuración.
+- **Fix**: antes de vaciar se descartan los testigos que ya aparecen fuera de los archivos del contenido. Esos archivos
+  son el WAL, y la tabla de lotes y su TOAST según `pg_relation_filepath`. También se descartan los que otro lote vivo
+  tiene.
+- **Aplicar en**: toda verificación por presencia: un testigo vale si solo puede estar ahí por el dato que se borra.
+
+### 2026-12-05: el L15 no veía un comando anunciado que faltaba
+- **Error**: `ejecutaCli` leía la cola antes de mirar el comando, y con `--inquilino sin-cola` respondía «sin cola»
+  para cualquier comando. La contraprueba del L15 salía roja por la skill escrita a mano, no por el CLI.
+- **Fix**: el comando se reconoce antes de leer la cola. Una prueba aparte exige que la parte del CLI, sola, vea
+  `casos` y `anuncios-exporta`.
+- **Aplicar en**: un lazo con varias comprobaciones: cada una con su contraprueba, o la más ruidosa tapa a las demás.
+
 ### 2026-12-05: un PRP nuevo mueve la vista del inventario
 - **Error**: el primer `validate` del #412 dio rojo en `verifica:inventario`: un PRP suma una unidad a
   `TPL-especificaciones` y `inventario/INVENTARIO.md` quedó con la cuenta vieja.
@@ -565,10 +602,10 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
   otro V8 basta para cambiar la huella del resultado.
 - [x] **El margen se guarda como texto exacto.** Un número que vuelve de la base con otro redondeo rompe `verifica`
   (la plataforma ya lee `numeric` como texto: `parsers: { 1700 }`).
-- [ ] **Lo que imprime el CLI lo lee el modelo del laboratorio.** Los mensajes de los lectores llevan datos:
+- [x] **Lo que imprime el CLI lo lee el modelo del laboratorio.** Los mensajes de los lectores llevan datos:
   `leeRegistro` dice «p. ej. <fecha>» de una venta fuera del periodo. En pantalla va solo `errorVisible`, y el
   mensaje completo, a la carpeta del inquilino.
-- [ ] **Borrar en Postgres no borra bytes** (MVCC y WAL). Vaciar, `VACUUM FULL`, `CHECKPOINT` y buscar el canario en
+- [x] **Borrar en Postgres no borra bytes** (MVCC y WAL). Vaciar, `VACUUM FULL`, `CHECKPOINT` y buscar el canario en
   cada archivo del `dataDir`. El borrado de Jira de la plataforma no lo hace: no copiarlo sin esto.
 - [ ] **PGlite admite un solo proceso por `dataDir`.** Hace falta un candado (archivo creado con exclusión) antes de
   abrirlo, para que `carga` y `pide` no corran a la vez sobre la misma base.
