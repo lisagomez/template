@@ -11,6 +11,13 @@
 > qué ya existe y qué no: el análisis de anuncios está construido en Growth NOVA, fuera de `tools/plataforma`; el índice
 > y los ajustes están por construir en la fase 17 del PRP-020, bloqueada. Su C3 está en «Seguridad (C3)».
 >
+> **Enmienda del 2026-12-05** (RF-106 a RF-132, #411): workspaces B2B2C y glosario de la entrega, aprobada por el
+> laboratorio con la de la spec. Esta parte del plan y de las tareas se redactó el mismo día, ya aprobada la enmienda,
+> y **espera la aprobación del laboratorio**. Sus cuatro filas dicen qué existe y qué no: el análisis de anuncios ya
+> guarda agencia y workspace (PRP-024, aprobado el mismo día, fases 1 y 2 en el #414); los workspaces del plano de
+> control, el índice, los ajustes y el cobro por workspace están por construir, y los del plano de control no tienen
+> PRP todavía.
+>
 > Diagnóstico de forma: **GRAFO** (`docs/goals/plataforma-t25-grafo.json`: 21 nodos, 36 aristas, 14 lazos). El plan por
 > fases salió de `grafo2plan.py` y está completo en `docs/goals/plataforma-t25-plan.md`.
 
@@ -34,6 +41,10 @@
 | Enmienda del 2026-12-04 · índice de aplicaciones por tenant: versión, módulos y alcance de lo que recibe cada cliente | **Por construir** (fase 17 del PRP-020): en el plano de control, junto a tenants y celdas, con RLS forzada | RF-60 a RF-68 |
 | Enmienda del 2026-12-04 · ajustes del tenant: modo de operación, conexiones, infraestructura sin llaves, cobro, consumo, dictado y conversación | **Por construir** (fase 17). Prototipo: la pestaña Ajustes del tablero bayesiano y la página «Pregúntale al tablero de Meta» (artefactos del laboratorio). La voz, con `tools/dictado` y `tools/bucle-voz`; el presupuesto, sobre lo de RF-31 a RF-33 y RF-43 | RF-69 a RF-96 |
 | Enmienda del 2026-12-04 · análisis de anuncios: prueba A/B de Meta y conciliación de ventas con ROAS de equilibrio | **Construido en Growth NOVA**, fuera de esta herramienta: `tools/growth-nova/src/creativos/estudio-ab.ts` (#406) y `conciliacion.ts` (#409), con `pruebas/prueba-ab.ts` y `pruebas/conciliacion.ts`. Falta que Growth NOVA entre como aplicación del índice (RF-60) | RF-97 a RF-105 |
+| Enmienda del 2026-12-05 · análisis de anuncios por workspace: almacén con agencia y workspace, RLS forzada en los dos niveles, skills A2A de solo lectura, glosario de la entrega | **PRP-024, en Growth NOVA**. Fases 1 y 2 hechas (#414): `tools/growth-nova/migraciones/propuesta-anuncios.sql`, `src/pglite/almacen.ts`, `src/a2a/anuncios.ts` y `src/anuncios/glosario.ts`, con `pruebas/anuncios-almacen.ts` y `pruebas/anuncios-a2a.ts`. Fases 3 a 7 por hacer: el registro de entregas, el CLI de carga y de borrado con constancia, las trazas y el p95 | RF-107, RF-109, RF-110, RF-117, RF-118, RF-123 a RF-132 |
+| Enmienda del 2026-12-05 · workspaces en el plano de control: el workspace desde el token, quién entra a cuál, la bitácora de asignaciones y la marca de la agencia | **Por construir, sin PRP**. Va junto a tenants y RBAC (`src/control/`, `migraciones/001_control.sql`), con el sabotaje de RF-8 extendido a dos workspaces de la misma agencia | RF-106, RF-108, RF-109, RF-112 a RF-116 |
+| Enmienda del 2026-12-05 · índice, ajustes y cobro por workspace | **Por construir** con la fase 17 del PRP-020, bloqueada: el índice y los ajustes nacen por workspace, no por tenant | RF-111, RF-120, RF-121 |
+| Enmienda del 2026-12-05 · sin superficie para el consumidor final y sin cruces entre workspaces | No es un módulo sino una ausencia. Se prueba buscando que no exista: ninguna ruta ni skill para el consumidor final, ninguna consulta que reciba más de un workspace | RF-119, RF-122 |
 
 ## Requisitos no funcionales y qué los prueba
 
@@ -75,9 +86,30 @@ registro de su infraestructura (metadatos, nunca valores), su presupuesto y, si 
 El prompt de la conversación y su clase de routing son CDC (C1 y C8); procesar voz fuera de la máquina de quien habla,
 o guardar audio, exige la AISIA firmada. Ninguno de los dos está firmado.
 
+**Enmienda del 2026-12-05 (workspaces).** Activos nuevos: los datos, ajustes y entregas de cada workspace, la lista de
+quién entra a cuál y la constancia de cada borrado. Atacantes:
+
+- **O11 · Una persona de la agencia sin asignar a ese workspace**, el daño que eligió el laboratorio en la entrevista.
+  Mitigan RF-114 y RF-116 (responde igual que si el workspace no existiera) y la bitácora de RF-115. En el análisis de
+  anuncios, el workspace sale del token (PRP-024); en el plano de control, por construir.
+- **O12 · El workspace en el cuerpo de la petición**: RF-109. En el análisis de anuncios la entrada es solo `{ lote }`,
+  estricta, y un lote ajeno responde «no existe». Probado en `pruebas/anuncios-a2a.ts`.
+- **O13 · Una política que filtra solo por agencia**: pasaría todas las pruebas entre agencias distintas. El caso
+  peligroso son dos workspaces de la misma agencia, que suelen ser competidores. Las pruebas del PRP-024 lo plantan
+  así; el sabotaje del plano de control tendrá que hacer lo mismo.
+- **O14 · Una constancia de borrado que guarda contenido**: RF-126. Por probar en la fase 4 del PRP-024, buscando el
+  canario en el disco después de borrar.
+- **O15 · Comparativas entre clientes como canal**: un promedio o un ranking entre workspaces filtra a uno lo de otro.
+  Mitiga RF-119, porque ninguna consulta recibe más de un workspace.
+
+El análisis de anuncios con datos reales tiene su propia AISIA (#412), sin firmar: faltan D-3 (retención), D-4 (el
+margen por escrito con su base) y D-5 (el acuerdo escrito).
+
 ## Gobernanza
 
 Firmados por el laboratorio el 2026-11-22: el Oráculo 1.6.0 lee su contrato generado y ese contrato entra al registro
 `generados` (`BITACORA-CDC.md`). Con decisión anotada y sin firmar: CDC 4 a 7 (`plataforma-t25-propuestas/cdc-propuestas.md`). Enmienda del
 2026-12-04: aprobada por el laboratorio (#408); el CDC del prompt de la conversación y la AISIA de la voz, sin firma
 (fase 17 del PRP-020).
+Enmienda del 2026-12-05: aprobada por el laboratorio (#411), junto con el PRP-024 (#412). La AISIA del análisis de
+anuncios con datos reales, sin firmar.
