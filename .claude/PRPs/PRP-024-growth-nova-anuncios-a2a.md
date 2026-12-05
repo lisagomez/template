@@ -406,6 +406,12 @@ skills, y el rechazo de cualquier otra skill para un inquilino real.
 - L2 extendido: el camino del inquilino real no importa `sinteticos/`.
 
 ### Fase 3: Registro de entregas con huellas
+**Estado (2026-12-05)**: hecha en la rama `growth-nova/anuncios-registro`, sobre la de las fases 1 y 2 (#414).
+`src/anuncios/entrega.ts` anota cada respuesta antes de que salga (sin anotación, la respuesta es `fallida`), con la
+huella de los `.js` compilados de `bayes`, `creativos`, `anuncios` y el glosario de Meta, y la versión de Node como
+aviso. El agente recibe un segundo artefacto, `entrega`, con su id y la huella del resultado.
+`AlmacenDeAnuncios.verifica` re-ejecuta con la llave del lote. `pruebas/anuncios-registro.ts`, 7 pruebas: Growth NOVA
+87/87.
 **Objetivo**: cada entrega anotada desde el agente con su tupla de huellas, la huella del código, y `verifica`, que
 re-ejecuta desde el lote y compara.
 **Validación**:
@@ -531,6 +537,16 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
   token): 628 citas en 115 páginas, ninguna sin encontrar. `CITAS_*` sale de ellas con `citaDelGlosario`.
 - **Aplicar en**: una cita «verificada con el lector» que no entra al glosario es otra copia: se agrega o se declara.
 
+### 2026-12-05: con un hueco que no es cero, la semilla y el margen no mueven la conciliación
+- **Error**: la contraprueba «otra semilla da no coincide» salió verde al revés en la conciliación. El lote sintético no
+  marcaba `ausenteEsCero`, así que los días sin compra quedan sin medir y `rentabilidad` sale `null`: sin muestras del
+  ROAS, ni la semilla ni el margen tocan la salida. Las pruebas de la fase 2 comparaban por A2A una conciliación sin
+  rentabilidad.
+- **Fix**: las pruebas cargan la conciliación con la compra medida todo el periodo y exigen que la rentabilidad no sea
+  `null`. Una prueba aparte deja escrito el otro caso: ahí otro margen pasa sin la llave y solo la huella del margen
+  recalculada con la llave del lote lo ve. Por eso `verifica` corre con el rol de carga, que lee la llave.
+- **Aplicar en**: toda contraprueba de reproducibilidad: comprobar primero que el parámetro llega a la salida.
+
 ### 2026-12-05: un PRP nuevo mueve la vista del inventario
 - **Error**: el primer `validate` del #412 dio rojo en `verifica:inventario`: un PRP suma una unidad a
   `TPL-especificaciones` y `inventario/INVENTARIO.md` quedó con la cuenta vieja.
@@ -544,10 +560,10 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
 - [ ] **Una huella de un valor con poca entropía no oculta nada.** `sha256` del margen se invierte probando mil
   valores, y combinarlo con la huella del export no ayuda si esa huella también está en el registro. Por eso el
   margen va con HMAC y la llave del lote, que se destruye al borrar.
-- [ ] **La versión no identifica el código.** El README registra cambios del kernel del 2026-12-04 «sin versión
+- [x] **La versión no identifica el código.** El README registra cambios del kernel del 2026-12-04 «sin versión
   nueva». Por eso la huella del código compilado y la versión de Node van en cada entrega: un `Math.exp` distinto en
   otro V8 basta para cambiar la huella del resultado.
-- [ ] **El margen se guarda como texto exacto.** Un número que vuelve de la base con otro redondeo rompe `verifica`
+- [x] **El margen se guarda como texto exacto.** Un número que vuelve de la base con otro redondeo rompe `verifica`
   (la plataforma ya lee `numeric` como texto: `parsers: { 1700 }`).
 - [ ] **Lo que imprime el CLI lo lee el modelo del laboratorio.** Los mensajes de los lectores llevan datos:
   `leeRegistro` dice «p. ej. <fecha>» de una venta fuera del periodo. En pantalla va solo `errorVisible`, y el

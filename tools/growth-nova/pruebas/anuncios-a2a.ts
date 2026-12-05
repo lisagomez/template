@@ -41,7 +41,7 @@ function lotes() {
   const registro = { ...v.registro, ventas: v.registro.ventas.map((x: { total: number }, i: number) => (i === 3 ? { ...x, total: VENTA_CANARIA } : x)) };
   const ab = respuestaDePruebaAB({ semilla: 1 });
   return {
-    conciliacion: preparaLote({ ...comunes, lectura: { tipo: 'conciliacion', accion: ACCION_PLANTADA }, export: bytes(conCanario(v.insights)), registro: bytes(registro), margen: '0.4', baseMargen: 'sin IVA' }),
+    conciliacion: preparaLote({ ...comunes, lectura: { tipo: 'conciliacion', accion: ACCION_PLANTADA, ausenteEsCero: true }, export: bytes(conCanario(v.insights)), registro: bytes(registro), margen: '0.4', baseMargen: 'sin IVA' }),
     componentes: preparaLote({ ...comunes, lectura: { tipo: 'componentes', dimension: 'title_asset', accion: ACCION_PLANTADA, ausenteEsCero: true }, export: bytes(conCanario(respuestaDeTitulos({ semilla: 1, entrega: 'al-azar' }))) }),
     prueba_ab: preparaLote({ ...comunes, lectura: { tipo: 'prueba_ab', accion: ACCION_PLANTADA }, export: bytes({ ...ab, insights: conCanario(ab.insights) }) }),
   };
@@ -83,6 +83,7 @@ test('mismo resultado por A2A que directo, en las tres skills; el canario no sal
       assert.equal(v.estado, 'completada', `${tipo}: ${v.motivo}`);
       const directo = SALIDAS[tipo].parse(salidaDelLote((await almacen.lee(A, l[tipo].lote)) as LoteGuardado));
       assert.equal(huella(v.artefactos.analisis), huella(directo), tipo);
+      if (tipo === 'conciliacion') assert.notEqual((directo as { rentabilidad: unknown }).rentabilidad, null, 'la comparación incluye la rentabilidad');
       const texto = JSON.stringify(v.artefactos);
       assert.ok(!texto.includes(CANARIO), `${tipo}: el nombre canario salió`);
       assert.ok(!texto.includes(String(CENTAVOS)) && !texto.includes(String(VENTA_CANARIA)), `${tipo}: una cifra canaria salió`);
@@ -117,7 +118,7 @@ test('la entrada es solo { lote }: margen, semilla o lectura al pedir se rechaza
 
 test('un inquilino real abre solo el análisis, aunque su token traiga la entrevista (contraprueba: el ficticio sí pasa)', async () => {
   const base = { atiende: async () => ({ estado: 'completada' as const, motivo: 'base' }), vista: async () => ({ estado: 'completada' as const, motivo: 'base' }) };
-  const m = manejadorConAnuncios(base, manejadorAnuncios({ lee: async () => null }, inquilinos), inquilinos);
+  const m = manejadorConAnuncios(base, manejadorAnuncios({ lee: async () => null, anota: async () => {} }, inquilinos), inquilinos);
   const pide = (inquilino: string, skill: string) => m.atiende({ inquilino, skill, datos: {}, taskId: 't', contextId: 'c', persona: false });
   for (const s of ['growth-nova.entrevista', 'growth-nova.casos_de_uso', 'growth-nova.estrategia', 'growth-nova.siguiente_decision']) {
     assert.deepEqual(await pide(A.espacio, s), { estado: 'rechazada', motivo: 'no existe para este inquilino' }, s);
@@ -133,7 +134,7 @@ test('un inquilino real abre solo el análisis, aunque su token traiga la entrev
 
 test('un error se responde fallida con un motivo genérico, y una salida con un campo de más no pasa su esquema', async () => {
   const roto = { lote: 'x', tipo: 'conciliacion', lectura: { tipo: 'conciliacion', accion: ACCION_PLANTADA, ausenteEsCero: false }, datos: { tipo: 'conciliacion', meta: { dias: [], atribucion: null } }, registro: null, margen: null } as unknown as LoteGuardado;
-  const m = manejadorAnuncios({ lee: async () => roto }, inquilinos);
+  const m = manejadorAnuncios({ lee: async () => roto, anota: async () => {} }, inquilinos);
   const r = await m({ inquilino: A.espacio, skill: SKILL.conciliacion, datos: { lote: `lote-${'0'.repeat(8)}-0000-0000-0000-${'0'.repeat(12)}` }, taskId: 't', contextId: 'c', persona: false });
   assert.deepEqual(r, { estado: 'fallida', motivo: 'el análisis falló; el detalle no sale por esta vía' });
   const directo = SALIDAS.conciliacion.parse(salidaDelLote(lotesGuardados().conciliacion));
