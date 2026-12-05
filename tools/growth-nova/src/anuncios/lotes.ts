@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { leeComponentes, type FilaDeComponente } from '../creativos/componentes.js';
 import { celdasDe, leePruebaAB } from '../creativos/estudio-ab.js';
 import { leeRegistro, leeVentasMeta, roasDeEquilibrio, type RegistroDeVentas, type VentasDeMeta } from '../creativos/conciliacion.js';
+import type { Ambito } from '../marca/inquilinos.js';
 
 export type TipoDeLote = 'componentes' | 'prueba_ab' | 'conciliacion';
 
@@ -135,4 +136,25 @@ export function preparaLote(e: EntradaDeLote): LoteListo {
     huellaMargen: llave ? huellaDelMargen(e.margen!, llave) : null,
     cargadoEn: e.ahora.toISOString(), cargadoPor: e.cargadoPor, venceEn: new Date(e.ahora.getTime() + e.plazoDias * DIA_MS).toISOString(),
   };
+}
+
+/** Lo que el agente lee de un lote vivo. La llave del margen no sale nunca de la base. */
+export interface LoteGuardado {
+  readonly lote: string;
+  readonly tipo: TipoDeLote;
+  readonly lectura: Lectura;
+  readonly datos: DatosDelLote;
+  readonly registro: RegistroDeVentas | null;
+  readonly margen: string | null;
+  readonly baseMargen: string | null;
+  readonly huellaExport: string;
+  readonly huellaRegistro: string | null;
+  readonly huellaMargen: string | null;
+  readonly cargadoEn: string;
+  readonly venceEn: string;
+}
+
+/** Lo único que el agente necesita del almacén: leer un lote vivo de su ámbito. Uno ajeno o borrado es `null`. */
+export interface LectorDeLotes {
+  lee(a: Ambito, lote: string): Promise<LoteGuardado | null>;
 }

@@ -2,8 +2,8 @@
  * El CONTRATO de Growth NOVA, con el tipo `Contrato` de `tools/plataforma` (t25): de este único esquema salen las
  * skills de la Agent Card (`aSkills`), el `tools/list` del MCP (`aToolsList`) y el `--help` del CLI (`aAyuda`). No se
  * escriben a mano. La aprobación HIL es solo CLI (`superficies: []`): se opera desde Claude Code Remote Control, nunca
- * desde un agente ajeno ni desde un canal de chat. Las lecturas (casos, estrategia, decisión) son solo A2A: el CLI no
- * anuncia un comando que no implementa (la prueba L15 lo vigila).
+ * desde un agente ajeno ni desde un canal de chat. Las lecturas (casos, estrategia, decisión y las tres del análisis de
+ * anuncios) son solo A2A: el CLI no anuncia un comando que no implementa (la prueba L15 lo vigila).
  */
 import { z } from 'zod';
 import { aAyuda, aSkills, aToolsList, huellaContrato, type Contrato } from '../../plataforma/dist/index.js';
@@ -13,9 +13,18 @@ const eleccion = z.strictObject({ eleccion: z.strictObject({ opcion: z.string().
 
 export const ENTRADA_ENTREVISTA = z.union([z.strictObject({}), respuesta, eleccion]);
 
+/**
+ * Las skills del análisis de anuncios (PRP-024) reciben solo la referencia al lote: el margen, la semilla y los
+ * parámetros de lectura se fijaron al cargarlo, así que nadie los prueba al pedir hasta que salga el veredicto que quiere.
+ */
+export const ENTRADA_ANUNCIOS = z.strictObject({ lote: z.string().regex(/^lote-[0-9a-f-]{36}$/) });
+
+/** Las tres skills del análisis, en el orden del contrato. Son las únicas que abre un inquilino real. */
+export const SKILLS_ANUNCIOS = ['growth-nova.anuncios_componentes', 'growth-nova.anuncios_prueba_ab', 'growth-nova.anuncios_conciliacion'] as const;
+
 export const CONTRATO_GROWTH_NOVA: Contrato = {
   producto: 'growth-nova',
-  version: '0.1.0',
+  version: '0.2.0',
   titulo: 'Growth NOVA',
   descripcion: 'Growth de marca blanca para empresas de 1 a 10 personas: entrevista lo que falta, casos de uso citados, NOVA bayesiano, elección en escenarios y operación con aprobación humana.',
   herramientas: [
@@ -27,6 +36,9 @@ export const CONTRATO_GROWTH_NOVA: Contrato = {
     { nombre: 'casos_de_uso', titulo: 'Casos de uso del cliente', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'Los casos de uso del inquilino, cada uno con su cita; se rehacen con cada respuesta.', entrada: z.strictObject({}) },
     { nombre: 'estrategia', titulo: 'Estrategia NOVA', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'La estrategia NOVA + GTM del inquilino: números ⊆ hechos verificados, causas como hipótesis con experimento.', entrada: z.strictObject({}) },
     { nombre: 'siguiente_decision', titulo: 'Siguiente decisión', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'El reparto del siguiente periodo por Thompson y la pérdida esperada: cambia cuando la evidencia cambia.', entrada: z.strictObject({}) },
+    { nombre: 'anuncios_componentes', titulo: 'Componentes del anuncio', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'Costo y probabilidad de ser el mejor por componente del anuncio, sobre un lote cargado del workspace. Correlacional: Meta reparte cada componente a quien predice que responderá. Solo agregados, con el glosario de la entrega.', entrada: ENTRADA_ANUNCIOS },
+    { nombre: 'anuncios_prueba_ab', titulo: 'Prueba A/B de Meta', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'Costo por resultado por celda con su rango, la regla de Meta junto a la del kernel y desde qué día se sostiene cada una, sobre un lote cargado del workspace. Solo agregados, con el glosario de la entrega.', entrada: ENTRADA_ANUNCIOS },
+    { nombre: 'anuncios_conciliacion', titulo: 'Ventas atribuidas frente a registradas', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'Lo que Meta se atribuye frente a las ventas registradas, por semana, con el ROAS de equilibrio y el único veredicto concluyente, el del MER. Atribución, no causa. Solo agregados, con el glosario de la entrega.', entrada: ENTRADA_ANUNCIOS },
     { nombre: 'cola_hil', titulo: 'Cola de aprobaciones', efecto: 'lee', permiso: 'growth-nova:aprobar', cli: { comando: 'cola' }, superficies: [], descripcion: 'Lo irreversible que espera aprobación, con su huella. Nada de esto se ejecutó.', entrada: z.strictObject({}) },
     {
       nombre: 'aprueba_hil', titulo: 'Aprobar o rechazar por huella', efecto: 'destructiva', permiso: 'growth-nova:aprobar', cli: { comando: 'aprueba', posicionales: ['huella'] }, superficies: [],

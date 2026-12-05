@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { enInquilino } from '../../../trio/dist/pglite/index.js';
 import type { Ambito } from '../marca/inquilinos.js';
-import type { DatosDelLote, Lectura, LoteListo, TipoDeLote } from '../anuncios/lotes.js';
+import type { DatosDelLote, LectorDeLotes, Lectura, LoteGuardado, LoteListo, TipoDeLote } from '../anuncios/lotes.js';
 import type { RegistroDeVentas } from '../creativos/conciliacion.js';
 
 export const ROL_ANALISIS = 'growth_nova_analisis';
@@ -24,28 +24,12 @@ const ajustes = (a: Ambito): Record<string, string> => {
   return { 'app.agencia': a.agencia, 'app.espacio': a.espacio };
 };
 
-/** Lo que el agente lee de un lote vivo. La llave del margen no sale nunca de la base. */
-export interface LoteGuardado {
-  readonly lote: string;
-  readonly tipo: TipoDeLote;
-  readonly lectura: Lectura;
-  readonly datos: DatosDelLote;
-  readonly registro: RegistroDeVentas | null;
-  readonly margen: string | null;
-  readonly baseMargen: string | null;
-  readonly huellaExport: string;
-  readonly huellaRegistro: string | null;
-  readonly huellaMargen: string | null;
-  readonly cargadoEn: string;
-  readonly venceEn: string;
-}
-
 interface Crudo {
   lote: string; tipo: TipoDeLote; lectura: Lectura; filas: DatosDelLote; registro: RegistroDeVentas | null; margen: string | null; base_margen: string | null;
   huella_export: string; huella_registro: string | null; huella_margen: string | null; cargado_en: Date; vence_en: Date;
 }
 
-export class AlmacenDeAnuncios {
+export class AlmacenDeAnuncios implements LectorDeLotes {
   private readonly db: PGlite;
   constructor(db: PGlite) { this.db = db; }
 

@@ -386,6 +386,9 @@ rechazo de un `GROWTH_NOVA_HOME` dentro del repo.
 - RF-102 y RF-104 fallan en la carga.
 
 ### Fase 2: Las tres skills A2A de solo lectura
+**Estado (2026-12-05)**: hecha, salvo que `CITAS_*` salga del glosario: 10 de sus 12 citas no tienen entrada en
+`tools/glosario-meta` (ver Aprendizajes), y agregarlas espera la decisión del laboratorio. `pruebas/anuncios-a2a.ts`,
+9 pruebas: Growth NOVA 79/79, con la L15 del contrato en verde y el contrato en 0.2.0.
 **Objetivo**: las skills en el contrato, el manejador sobre el almacén, los esquemas estrictos de salida con su
 glosario de la entrega, las citas de los análisis sacadas del glosario, el agente de `pide` con el subconjunto de
 skills, y el rechazo de cualquier otra skill para un inquilino real.
@@ -500,6 +503,32 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
   `dist`, como las demás piezas, así que la versión no decide nada.
 - **Aplicar en**: antes de subir la versión de una herramienta, buscar dónde la repite el inventario y quién más la
   tiene planeada.
+
+### 2026-12-05: el servicio A2A del trío escribe en el log el mensaje de lo que se le escapa
+- **Error**: si `atiende` lanza, el puente del trío hace `console.error` con el mensaje. El mensaje de un lector
+  puede traer fechas o nombres del cliente (`leeRegistro` dice «p. ej. <fecha>»).
+- **Fix**: `manejadorAnuncios` atrapa todo y responde `fallida` con un motivo genérico; la prueba lo fuerza con un
+  lote incompleto.
+- **Aplicar en**: todo manejador A2A que toque datos de un cliente.
+
+### 2026-12-05: el CTR del análisis no está en la unidad de Meta, y casi todo es estimado
+- **Error**: el glosario define el CTR en porcentaje (`clicks ÷ impressions × 100`); el análisis da la media y el
+  intervalo de una Beta, entre 0 y 1. El costo por conversión y el ROAS de los componentes son posteriores del
+  kernel, no la cifra que Meta devuelve.
+- **Fix**: cada término de la entrega lleva `calculo` (`observado`, `estimado`, `modelo`, `regla`) y una nota cuando
+  la unidad difiere. El MER va como propio: el del glosario (clase `no-verificada`) divide entre todo el gasto de
+  marketing, y aquí solo entre el de Meta.
+- **Aplicar en**: todo lo que se rotule con una entrada del glosario: alinear también la unidad y cómo se obtuvo.
+
+### 2026-12-05: 10 de las 12 citas de Meta de los análisis no están en el glosario
+- **Error**: `CITAS_PRUEBA_AB` (8) y `CITAS_CONCILIACION` (4) se verificaron el 2026-12-04 con el lector del glosario,
+  pero no quedaron en él: solo `ventana` y `noMezclar` coinciden con una entrada. Tampoco hay entrada para
+  `attribution_setting`, un campo que la conciliación lee. El criterio «`CITAS_*` sale del glosario» no se cumple
+  sin agregarlas.
+- **Fix**: pendiente. Agregarlas pide entradas nuevas en `fichas/medicion.json`, verificarlas con
+  `scripts/verifica-citas.mjs` contra las páginas públicas de Meta (sin token) para que L2 las encuentre en
+  `fuentes/citas.json`, y regenerar `GLOSARIO.md`.
+- **Aplicar en**: una cita «verificada con el lector» que no entra al glosario es otra copia: se agrega o se declara.
 
 ### 2026-12-05: un PRP nuevo mueve la vista del inventario
 - **Error**: el primer `validate` del #412 dio rojo en `verifica:inventario`: un PRP suma una unidad a
