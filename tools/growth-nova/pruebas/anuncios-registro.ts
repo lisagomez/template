@@ -32,7 +32,9 @@ const A: Ambito = { agencia: 'agencia-uno', espacio: 'ws-cafe-norte' };
 const B: Ambito = { agencia: 'agencia-uno', espacio: 'ws-cafe-sur' };
 const SKILL: Record<TipoDeLote, string> = { componentes: SKILLS_ANUNCIOS[0], prueba_ab: SKILLS_ANUNCIOS[1], conciliacion: SKILLS_ANUNCIOS[2] };
 
-const conCanario = <T extends { data: Record<string, unknown>[] }>(r: T): T => ({ ...r, data: r.data.map((f) => ({ ...f, campaign_name: CANARIO, adset_name: CANARIO, ad_name: CANARIO })) });
+/** El canario en los nombres que la fila ya trae: un campo que la consulta no pide rechazaría el export (RF-123). */
+const nombresCanarios = (f: Record<string, unknown>) => Object.fromEntries(['campaign_name', 'adset_name', 'ad_name'].filter((k) => k in f).map((k) => [k, CANARIO]));
+const conCanario = <T extends { data: Record<string, unknown>[] }>(r: T): T => ({ ...r, data: r.data.map((f) => ({ ...f, ...nombresCanarios(f) })) });
 const comunes = { plazoDias: 30, cargadoPor: 'laboratorio', ahora: AHORA };
 
 /** La conciliación con la compra medida todo el periodo (`ausenteEsCero`): sin eso no hay rentabilidad, y ni la semilla

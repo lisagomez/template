@@ -19,15 +19,16 @@ import { decideCanales, posterioresDe } from '../bayes/canales.js';
 
 export const ADVERTENCIA_CORRELACIONAL = 'Correlacional: Meta reparte cada componente a quien predice que responderá, así que la diferencia puede venir del público y no del componente. Para saber si un componente causa más conversiones hace falta un experimento con reparto al azar.';
 
-const CAMPOS = ['ad_id', 'ad_name', 'date_start', 'date_stop', 'impressions', 'clicks', 'spend', 'actions', 'action_values'] as const;
+/** Los campos que pide la consulta, y los únicos que el export puede traer por fila además del desglose (RF-123). */
+export const CAMPOS_COMPONENTES = ['ad_id', 'ad_name', 'date_start', 'date_stop', 'impressions', 'clicks', 'spend', 'actions', 'action_values'] as const;
 
 /** La consulta de Insights para un componente, revisada contra el catálogo del glosario. No llama a Meta. */
 export function consultaDeComponente(dim: string, nivel: 'campaign' | 'adset' | 'ad' = 'ad') {
   dimension(dim);
-  const consulta = { breakdowns: [dim], fields: [...CAMPOS], nivel };
+  const consulta = { breakdowns: [dim], fields: [...CAMPOS_COMPONENTES], nivel };
   const problemas = revisaConsulta(consulta);
   if (problemas.length) throw new Error(`la consulta choca con la página de desgloses de Meta: ${problemas.join('; ')}`);
-  return { ...consulta, parametros: { level: nivel, breakdowns: dim, fields: CAMPOS.join(','), time_increment: 1 } };
+  return { ...consulta, parametros: { level: nivel, breakdowns: dim, fields: CAMPOS_COMPONENTES.join(','), time_increment: 1 } };
 }
 
 export interface FilaDeComponente {
@@ -48,7 +49,8 @@ export interface OpcionesDeLectura {
 
 const objeto = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
-function filasDe(respuesta: unknown): Record<string, unknown>[] {
+/** Las filas de una respuesta de Insights: una página `{data}`, varias, o la lista suelta. */
+export function filasDe(respuesta: unknown): Record<string, unknown>[] {
   const paginas = Array.isArray(respuesta) && respuesta.every((p) => objeto(p) && Array.isArray(p.data)) ? respuesta : [respuesta];
   return paginas.flatMap((p) => (objeto(p) && Array.isArray(p.data) ? p.data : Array.isArray(p) ? p : [])).filter(objeto);
 }

@@ -431,6 +431,16 @@ remite a ese archivo.
   en cada archivo de la base.
 
 `pruebas/anuncios-cli.ts`, 6 pruebas, y L15 ve ahora un comando anunciado que falta: Growth NOVA 94/94.
+
+**RF-123 en el export de Meta**, decidido por el laboratorio el 2026-12-05. Lo declarado es también lo único permitido:
+- cada fila del export trae solo los campos de su consulta (`CAMPOS_COMPONENTES` más el desglose, `CAMPOS_PRUEBA_AB`,
+  `CAMPOS_CELDAS`, `CAMPOS_VENTAS_META`), los que lee su lector y el `id` que Meta agrega;
+- un campo fuera de esa lista rechaza el export entero con `campo-no-declarado`, y su nombre va al detalle, no a la
+  pantalla;
+- Meta devuelve los campos que se le piden, así que un export bajado con la consulta indicada pasa. Si el análisis
+  necesita una columna nueva, se declara en el lector, con su prueba y, si sale como cifra, con su término del glosario.
+
+Growth NOVA 95/95.
 **Objetivo**: `carga`, `pide`, `verifica` y `borra` (en seco salvo `--aplicar --confirmada-por`, como `aprueba`), sin
 cifras ni nombres en pantalla, con los errores como `errorVisible`, y el borrado con constancia, vaciado y
 verificación del canario.

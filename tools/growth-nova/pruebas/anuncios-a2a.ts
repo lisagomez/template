@@ -31,9 +31,11 @@ const inquilinos = registroConReales([ficticio], [real('ws-cafe-norte', 'agencia
 const A: Ambito = { agencia: 'agencia-uno', espacio: 'ws-cafe-norte' };
 const B: Ambito = { agencia: 'agencia-uno', espacio: 'ws-cafe-sur' };
 
+/** El canario en los nombres que la fila ya trae: un campo que la consulta no pide rechazaría el export (RF-123). */
+const nombresCanarios = (f: Record<string, unknown>) => Object.fromEntries(['campaign_name', 'adset_name', 'ad_name'].filter((k) => k in f).map((k) => [k, CANARIO]));
 /** El export de Meta con el canario en los nombres y en los centavos de un día, y el registro con una venta canaria. */
 function conCanario<T extends { data: Record<string, unknown>[] }>(r: T): T {
-  return { ...r, data: r.data.map((f, i) => ({ ...f, campaign_name: CANARIO, adset_name: CANARIO, ad_name: CANARIO, ...(i === 0 && f.spend != null ? { spend: String(CENTAVOS) } : {}) })) };
+  return { ...r, data: r.data.map((f, i) => ({ ...f, ...nombresCanarios(f), ...(i === 0 && f.spend != null ? { spend: String(CENTAVOS) } : {}) })) };
 }
 const comunes = { plazoDias: 30, cargadoPor: 'laboratorio', ahora: AHORA };
 function lotes() {

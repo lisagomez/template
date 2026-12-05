@@ -29,11 +29,12 @@ export const CITAS_CONCILIACION = {
 
 export const ALCANCE_CONCILIACION = 'Atribución, no causa: Meta cuenta una compra si cae dentro de la ventana de atribución del conjunto (después de un clic o de una vista), aunque habría ocurrido sin el anuncio, y las ventas registradas incluyen las que no vinieron de Meta. La parte que Meta se atribuye no es la que causó; eso lo mide un experimento con grupo de control. El valor de Meta es el que manda el sitio con cada compra: compáralo con ventas en la misma base (con o sin IVA y envío). El gasto se fecha el día de la impresión y la compra el día de la compra, así que el ROAS de una semana incluye compras de anuncios vistos la semana anterior.';
 
-const CAMPOS = ['campaign_id', 'campaign_name', 'adset_id', 'adset_name', 'attribution_setting', 'date_start', 'date_stop', 'spend', 'actions', 'action_values'] as const;
+/** Los campos que pide la consulta, y los únicos que el export puede traer por fila (RF-123). */
+export const CAMPOS_VENTAS_META = ['campaign_id', 'campaign_name', 'adset_id', 'adset_name', 'attribution_setting', 'date_start', 'date_stop', 'spend', 'actions', 'action_values'] as const;
 
 /** Lo que hay que bajar de Meta: gasto, compras y valor por conjunto y día, con su configuración de atribución. No llama a Meta. */
 export function consultaDeVentasMeta() {
-  return [{ que: 'gasto, compras y valor de cada conjunto por día, con su configuración de atribución', get: '/<AD_ACCOUNT_ID>/insights', parametros: { level: 'adset', fields: CAMPOS.join(','), time_increment: 1 } }];
+  return [{ que: 'gasto, compras y valor de cada conjunto por día, con su configuración de atribución', get: '/<AD_ACCOUNT_ID>/insights', parametros: { level: 'adset', fields: CAMPOS_VENTAS_META.join(','), time_increment: 1 } }];
 }
 
 const objeto = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
