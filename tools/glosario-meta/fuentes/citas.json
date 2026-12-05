@@ -1,6 +1,6 @@
 {
  "_que_es": "Cada cita del glosario buscada LITERAL en su página (scripts/verifica-citas.mjs). La lee pruebas/l2-cita.ts sin red.",
- "consultado": "2026-12-04",
+ "consultado": "2026-12-05",
  "paginas": {
   "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US": {
    "como": "html",
@@ -715,7 +715,7 @@
   "https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md": {
    "como": "html",
    "estado": "200",
-   "huella": "sha256:00778f81d16138bd0bfc90571662cc25e5ee7b53f285b95187ae9ef5358b792f",
+   "huella": "sha256:bdc7751e5a6cec7c14f3a78c62c81930a835d78eaf36e5d65b43f890c011ed47",
    "citas": [
     {
      "texto": "Allows advertisers and ad networks to receive directional post-install quality insights when the volume of campaign conversions isn't high enough to meet the privacy threshold needed to unlock the standard conversion value.",
@@ -723,6 +723,10 @@
     },
     {
      "texto": "Determines the report time of action stats.",
+     "encontrada": true
+    },
+    {
+     "texto": "Each ad set has its own attribution setting value. The attribution setting for campaign or account is calculated based on existing ad sets.",
      "encontrada": true
     },
     {
@@ -1057,10 +1061,18 @@
   "https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/split-testing.md": {
    "como": "html",
    "estado": "200",
-   "huella": "sha256:3636f13a1537314f63ce35397975e195ab3f4ba34049347d50807f9c41bf2022",
+   "huella": "sha256:f1d8be5bbd342d1789b84a6582b5e8cacdb1599e35d7b17ddf5b4df58247010e",
    "citas": [
     {
      "texto": "Avoid evaluating tests with uneven test group sizes, or significantly different audience sizes.",
+     "encontrada": true
+    },
+    {
+     "texto": "Select only one variable per test.",
+     "encontrada": true
+    },
+    {
+     "texto": "The API automates audience division, ensures no overlap between groups and helps you to test different variables.",
      "encontrada": true
     },
     {
@@ -2776,6 +2788,21 @@
     }
    ]
   },
+  "https://www.facebook.com/business/help/166313650471318": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:5dc6ad7f9c4bf8bdff3fa3d7e0affb339c1d809d3bca05fcd7ec2b434a47f780",
+   "citas": [
+    {
+     "texto": "Based on the activity observed during the test, Meta simulates possible outcomes tens of thousands of times to determine how often winning outcomes would have won.",
+     "encontrada": true
+    },
+    {
+     "texto": "The winning campaign is determined by comparing the cost per result of each campaign",
+     "encontrada": true
+    }
+   ]
+  },
   "https://www.facebook.com/business/help/1691983057707189": {
    "como": "navegador",
    "estado": "200",
@@ -2805,6 +2832,21 @@
    "citas": [
     {
      "texto": "In some cases where purchase events and the values assigned to them cannot be counted directly due to partial or missing data, statistical modeling may be used to account for some purchase events and values.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/1738164643098669": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:f0041bc8ee6550c2d3d33c415d073adb7470b1ddb64afca97235e2a842420cea",
+   "citas": [
+    {
+     "texto": "Each version is shown to a segment of your audience, ensuring nobody sees both, then the test determines which version performs best.",
+     "encontrada": true
+    },
+    {
+     "texto": "Informal testing can lead to inefficient ad delivery and unreliable test results.",
      "encontrada": true
     }
    ]
@@ -2962,6 +3004,17 @@
     }
    ]
   },
+  "https://www.facebook.com/business/help/239549606692303": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:f535f2a2b2bfe8a8e021cb5dd048e1cb4155b66b939d4243566385b966f728cd",
+   "citas": [
+    {
+     "texto": "For A/B tests, a 65 percent or higher confidence percentage represents a winning result.",
+     "encontrada": true
+    }
+   ]
+  },
   "https://www.facebook.com/business/help/272487833189895": {
    "como": "navegador",
    "estado": "200",
@@ -2988,6 +3041,17 @@
     },
     {
      "texto": "The metric is calculated as purchase conversion value divided by amount spent.",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://www.facebook.com/business/help/290009911394576": {
+   "como": "navegador",
+   "estado": "200",
+   "huella": "sha256:777be40e7a1c27b63c0ab26cd2c889b79ef9c18e33738353889f4cb5d78c0214",
+   "citas": [
+    {
+     "texto": "For the most reliable results, run tests for at least 7 days.",
      "encontrada": true
     }
    ]

@@ -11,9 +11,9 @@ Cada entrada dice qué es la cifra (la definición de Meta, citada con su URL y 
 | Anuncios | 70 | 33 | 11 | 0 | 0 | 114 |
 | Orgánico | 138 | 0 | 4 | 0 | 3 | 145 |
 | Mensajería | 68 | 7 | 7 | 0 | 1 | 83 |
-| Medición | 59 | 23 | 1 | 0 | 0 | 83 |
+| Medición | 62 | 29 | 1 | 0 | 0 | 92 |
 | Negocio | 0 | 0 | 4 | 9 | 1 | 14 |
-| **total** | 335 | 63 | 27 | 9 | 5 | 439 |
+| **total** | 338 | 69 | 27 | 9 | 5 | 448 |
 
 Agregación: **aditiva** se suma · **razón de sumas** se recalcula con las sumas, nunca se promedia · **no aditiva deduplicada** solo la da Meta en el nivel pedido · **semiaditiva** (foto) se suma entre cuentas y se toma la última en el tiempo · **razón sin componentes** la da Meta ya calculada y no se recombina · **estimada o modelada** se usa en su nivel · **máximo** es el pico entre filas · **no aplica**: una regla. *En desarrollo* (Meta: «in development») puede cambiar de definición: no se compara contra el pasado.
 
@@ -4648,7 +4648,7 @@ Fuente: Meta for Developers, <https://developers.facebook.com/documentation/busi
 - **Trampas**: Mezclar categorías: marketing y utility tienen tarifas muy distintas. · Esperar COST con línea de crédito de un Solution Partner: no viene.
 - **Notas**: Sirve para contrastar la tarjeta de tarifas con lo que Meta reporta.
 
-## Medición (83)
+## Medición (92)
 
 | id | Nombre | Fórmula | Unidad | Clase | Agregación | Vigencia |
 |---|---|---|---|---|---|---|
@@ -4721,6 +4721,15 @@ Fuente: Meta for Developers, <https://developers.facebook.com/documentation/busi
 | `lift_buyers_metricas` | Métricas de compradores (buyers) en Lift | `Resultado de un experimento por celda; no se suma entre celdas, objetivos ni estudios (son poblaciones y estimaciones distintas).` |  | meta | no-aplica (estimada) | retirada |
 | `lift_proporcion_control_celda` | Proporción de control dentro de una celda (estudios multicelda) | `Parámetro de diseño del estudio, no una métrica: proporción de control de una celda = control_percentage ÷ (treatment_percentage + control_percentage), inferida del ejemplo numérico de Meta (no de una frase de fórmula).` | proporción de la celda | derivada | no-aplica | vigente |
 | `regla_evaluacion_split_test` | Regla: cómo comparar celdas de una prueba A/B | `Se comparan métricas de eficiencia (CPA, costo por resultado) recalculadas por celda con sus sumas; los volúmenes solo tras escalar por tamaño.` |  | meta | no-aplica | vigente |
+| `prueba_ab_reparto` | Regla: en una prueba A/B cada persona ve una sola versión | `Meta divide el público en segmentos que no se traslapan y muestra cada versión a uno: la diferencia entre celdas es causal dentro de la prueba.` |  | centro-de-ayuda | no-aplica | vigente |
+| `prueba_ab_sin_traslape` | Regla: la API divide el público sin traslape entre celdas | `Las celdas de un estudio SPLIT_TEST no comparten personas: la API divide el público.` |  | meta | no-aplica | vigente |
+| `prueba_ab_una_variable` | Regla: una sola variable por prueba A/B | `Entre celdas cambia una sola variable (creatividad, público, ubicación…); con dos, la diferencia no se atribuye a ninguna.` |  | meta | no-aplica | vigente |
+| `prueba_ab_ganador` | Regla: el ganador de una prueba A/B es el de menor costo por resultado | `Se gana por costo por resultado, no por volumen de resultados.` |  | centro-de-ayuda | no-aplica | vigente |
+| `prueba_ab_simulacion` | Regla: la confianza de una prueba A/B sale de simular resultados | `La confianza es la proporción de simulaciones en que gana la celda: una probabilidad de ser la mejor, no un valor p.` |  | centro-de-ayuda | no-aplica | vigente |
+| `prueba_ab_umbral_confianza` | Regla: Meta declara ganador desde 65 % de confianza | `Una celda gana si su confianza es de 65 % o más.` |  | centro-de-ayuda | no-aplica | vigente |
+| `prueba_ab_duracion_minima` | Regla: una prueba A/B dura al menos 7 días | `Con menos de 7 días el resultado es menos fiable, y se avisa.` |  | centro-de-ayuda | no-aplica | vigente |
+| `prueba_ab_informal` | Regla: una prueba informal no es una prueba A/B | `Comparar campañas o anuncios sin el estudio de Meta (públicos traslapados, presupuestos distintos) no da un resultado fiable.` |  | centro-de-ayuda | no-aplica | vigente |
+| `regla_atribucion_por_conjunto` | Regla: cada conjunto tiene su configuración de atribución | `La configuración de atribución es del conjunto; la de la campaña o la cuenta se calcula con la de sus conjuntos. Se pide por conjunto (attribution_setting) para no sumar configuraciones distintas.` |  | meta | no-aplica | vigente |
 | `confidence_by_ad_object_id` | Confianza por anuncio en pruebas creativas | `confidence_by_ad_object_id` | valor de confianza por ad_id (escala no documentada) | meta | estimada-modelada | vigente |
 | `breakdown_mmm` | Exportación para Marketing Mix Modeling | `impressions y spend son aditivos entre filas del CSV (no son métricas de personas). spend es estimado según Meta.` | impressions (conteo) y spend (moneda de la cuenta) por adset × día × geo × plataforma | meta | no-aplica (estimada) | vigente |
 | `total_postbacks` | Postbacks de SKAdNetwork | `total_postbacks` | postbacks | meta | aditiva | vigente |
@@ -5604,6 +5613,115 @@ Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-
 - **Vigencia**: vigente (v27.0)
 - **Trampas**: Comparar conversiones absolutas entre celdas de distinto tamaño o presupuesto. · Cambiar más de una variable por prueba: «Select only one variable per test.» · Usar ventanas de atribución distintas por celda: Meta pide acordar el modelo de atribución antes de empezar.
 - **Notas**: «For example, to test the conversions objective, the ad set that achieves the **lowest cost-per-action (CPA) performs the best**.» Límites: 100 estudios concurrentes, 150 celdas, 100 entidades por celda.
+
+### `prueba_ab_reparto` · Regla: en una prueba A/B cada persona ve una sola versión
+
+> Each version is shown to a segment of your audience, ensuring nobody sees both, then the test determines which version performs best.
+
+Fuente: Centro de ayuda para empresas de Meta, <https://www.facebook.com/business/help/1738164643098669> (consultado 2026-12-05). Campo de Meta: ninguno · Marketing API · Ad Study (SPLIT_TEST) · niveles: study, cell.
+
+- **Regla**: Meta divide el público en segmentos que no se traslapan y muestra cada versión a uno: la diferencia entre celdas es causal dentro de la prueba.
+- **Agregación**: no-aplica. Meta divide el público en segmentos que no se traslapan y muestra cada versión a uno: la diferencia entre celdas es causal dentro de la prueba.
+- **Vigencia**: vigente (v27.0)
+- **Trampas**: Leer como causal una comparación entre anuncios fuera de una prueba A/B: ahí Meta reparte cada anuncio a quien predice que responderá.
+- **Notas**: Entró el 2026-12-05 desde las citas de los análisis de anuncios de growth-nova (PRP-024), que antes vivían como copia en su código.
+
+### `prueba_ab_sin_traslape` · Regla: la API divide el público sin traslape entre celdas
+
+> The API automates audience division, ensures no overlap between groups and helps you to test different variables.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/split-testing.md> (consultado 2026-12-05). Campo de Meta: ninguno · Marketing API · Ad Study (SPLIT_TEST) · niveles: study, cell.
+
+- **Regla**: Las celdas de un estudio SPLIT_TEST no comparten personas: la API divide el público.
+- **Agregación**: no-aplica. Las celdas de un estudio SPLIT_TEST no comparten personas: la API divide el público.
+- **Vigencia**: vigente (v27.0)
+- **Trampas**: Armar la prueba a mano con conjuntos que comparten público: eso es una prueba informal.
+- **Notas**: Entró el 2026-12-05 desde las citas de los análisis de anuncios de growth-nova (PRP-024), que antes vivían como copia en su código.
+
+### `prueba_ab_una_variable` · Regla: una sola variable por prueba A/B
+
+> Select only one variable per test.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/split-testing.md> (consultado 2026-12-05). Campo de Meta: ninguno · Marketing API · Ad Study (SPLIT_TEST) · niveles: study, cell.
+
+- **Regla**: Entre celdas cambia una sola variable (creatividad, público, ubicación…); con dos, la diferencia no se atribuye a ninguna.
+- **Agregación**: no-aplica. Entre celdas cambia una sola variable (creatividad, público, ubicación…); con dos, la diferencia no se atribuye a ninguna.
+- **Vigencia**: vigente (v27.0)
+- **Trampas**: Cambiar el texto y la imagen a la vez y atribuir el resultado a uno de los dos.
+- **Notas**: Entró el 2026-12-05 desde las citas de los análisis de anuncios de growth-nova (PRP-024), que antes vivían como copia en su código.
+
+### `prueba_ab_ganador` · Regla: el ganador de una prueba A/B es el de menor costo por resultado
+
+> The winning campaign is determined by comparing the cost per result of each campaign
+
+Fuente: Centro de ayuda para empresas de Meta, <https://www.facebook.com/business/help/166313650471318> (consultado 2026-12-05). Campo de Meta: ninguno · Marketing API · Ad Study (SPLIT_TEST) · niveles: study, cell.
+
+- **Regla**: Se gana por costo por resultado, no por volumen de resultados.
+- **Agregación**: no-aplica. Se gana por costo por resultado, no por volumen de resultados.
+- **Vigencia**: vigente (v27.0)
+- **Trampas**: Declarar ganadora a la celda con más conversiones cuando cada una cuesta más.
+- **Notas**: Entró el 2026-12-05 desde las citas de los análisis de anuncios de growth-nova (PRP-024), que antes vivían como copia en su código.
+
+### `prueba_ab_simulacion` · Regla: la confianza de una prueba A/B sale de simular resultados
+
+> Based on the activity observed during the test, Meta simulates possible outcomes tens of thousands of times to determine how often winning outcomes would have won.
+
+Fuente: Centro de ayuda para empresas de Meta, <https://www.facebook.com/business/help/166313650471318> (consultado 2026-12-05). Campo de Meta: ninguno · Marketing API · Ad Study (SPLIT_TEST) · niveles: study, cell.
+
+- **Regla**: La confianza es la proporción de simulaciones en que gana la celda: una probabilidad de ser la mejor, no un valor p.
+- **Agregación**: no-aplica. La confianza es la proporción de simulaciones en que gana la celda: una probabilidad de ser la mejor, no un valor p.
+- **Vigencia**: vigente (v27.0)
+- **Trampas**: Leer la confianza como un valor p o como el tamaño de la diferencia.
+- **Notas**: Entró el 2026-12-05 desde las citas de los análisis de anuncios de growth-nova (PRP-024), que antes vivían como copia en su código.
+
+### `prueba_ab_umbral_confianza` · Regla: Meta declara ganador desde 65 % de confianza
+
+> For A/B tests, a 65 percent or higher confidence percentage represents a winning result.
+
+Fuente: Centro de ayuda para empresas de Meta, <https://www.facebook.com/business/help/239549606692303> (consultado 2026-12-05). Campo de Meta: ninguno · Marketing API · Ad Study (SPLIT_TEST) · niveles: study, cell.
+
+- **Regla**: Una celda gana si su confianza es de 65 % o más.
+- **Agregación**: no-aplica. Una celda gana si su confianza es de 65 % o más.
+- **Vigencia**: vigente (v27.0)
+- **Trampas**: Parar la prueba en cuanto una celda cruza 65 %: mirando muchas veces, alguna lo cruza por azar.
+- **Notas**: Entró el 2026-12-05 desde las citas de los análisis de anuncios de growth-nova (PRP-024), que antes vivían como copia en su código.
+
+### `prueba_ab_duracion_minima` · Regla: una prueba A/B dura al menos 7 días
+
+> For the most reliable results, run tests for at least 7 days.
+
+Fuente: Centro de ayuda para empresas de Meta, <https://www.facebook.com/business/help/290009911394576> (consultado 2026-12-05). Campo de Meta: ninguno · Marketing API · Ad Study (SPLIT_TEST) · niveles: study, cell.
+
+- **Regla**: Con menos de 7 días el resultado es menos fiable, y se avisa.
+- **Agregación**: no-aplica. Con menos de 7 días el resultado es menos fiable, y se avisa.
+- **Vigencia**: vigente (v27.0)
+- **Trampas**: Leer como definitiva una prueba de pocos días: cada día de la semana pesa distinto.
+- **Notas**: Entró el 2026-12-05 desde las citas de los análisis de anuncios de growth-nova (PRP-024), que antes vivían como copia en su código.
+
+### `prueba_ab_informal` · Regla: una prueba informal no es una prueba A/B
+
+> Informal testing can lead to inefficient ad delivery and unreliable test results.
+
+Fuente: Centro de ayuda para empresas de Meta, <https://www.facebook.com/business/help/1738164643098669> (consultado 2026-12-05). Campo de Meta: ninguno · Marketing API · Ad Study (SPLIT_TEST) · niveles: study, cell.
+
+- **Regla**: Comparar campañas o anuncios sin el estudio de Meta (públicos traslapados, presupuestos distintos) no da un resultado fiable.
+- **Agregación**: no-aplica. Comparar campañas o anuncios sin el estudio de Meta (públicos traslapados, presupuestos distintos) no da un resultado fiable.
+- **Vigencia**: vigente (v27.0)
+- **Trampas**: Comparar dos campañas que corren a la vez con públicos que se traslapan.
+- **Notas**: Entró el 2026-12-05 desde las citas de los análisis de anuncios de growth-nova (PRP-024), que antes vivían como copia en su código.
+
+### `regla_atribucion_por_conjunto` · Regla: cada conjunto tiene su configuración de atribución
+
+> Each ad set has its own attribution setting value. The attribution setting for campaign or account is calculated based on existing ad sets.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md> (consultado 2026-12-05). Campo de Meta: ninguno · Marketing API · Insights (regla) · niveles: account, campaign, adset, ad.
+
+- **Regla**: La configuración de atribución es del conjunto; la de la campaña o la cuenta se calcula con la de sus conjuntos. Se pide por conjunto (attribution_setting) para no sumar configuraciones distintas.
+- **Agregación**: no-aplica. La configuración de atribución es del conjunto; la de la campaña o la cuenta se calcula con la de sus conjuntos. Se pide por conjunto (attribution_setting) para no sumar configuraciones distintas.
+- **Depende de**: ventana de atribución
+- **Vigencia**: vigente (v27.0)
+- **Trampas**: Leer la atribución de una campaña como una sola cuando sus conjuntos usan ventanas distintas.
+- **Notas**: Entró el 2026-12-05 desde las citas de los análisis de anuncios de growth-nova (PRP-024), que antes vivían como copia en su código.
 
 ### `confidence_by_ad_object_id` · Confianza por anuncio en pruebas creativas
 

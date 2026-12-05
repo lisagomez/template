@@ -4,7 +4,7 @@ Cada cifra de Meta (anuncios, orgánico, mensajería, medición) y las de negoci
 
 ## Qué hace
 
-- **Define 439 entradas**: anuncios (Marketing API · Insights), orgánico (Pages, Instagram, Threads), mensajería (WhatsApp, Messenger), medición (Conversions API, Pixel, atribución, Lift, SKAN) y negocio (ROAS de equilibrio, CAC, ticket promedio, payback, CLV). La tabla por área y clase está en [`GLOSARIO.md`](GLOSARIO.md).
+- **Define 448 entradas**: anuncios (Marketing API · Insights), orgánico (Pages, Instagram, Threads), mensajería (WhatsApp, Messenger), medición (Conversions API, Pixel, atribución, Lift, SKAN) y negocio (ROAS de equilibrio, CAC, ticket promedio, payback, CLV). La tabla por área y clase está en [`GLOSARIO.md`](GLOSARIO.md).
 - **Cita cada definición** con su texto literal, URL y fecha de consulta, y dice de dónde sale con su clase: `meta` (developers.facebook.com), `centro-de-ayuda`, `derivada` (con la derivación desde campos citados), `negocio` (con su fuente) o `no-verificada`. Las 619 citas (las 605 de las entradas y 14 de las dimensiones) se comprobaron literales en sus 111 páginas (`fuentes/citas.json`).
 - **Ejecuta cada fórmula** desde una sola expresión que también se imprime y se compila a MetricFlow: `agrega('cpm', filas)`, `calcula('purchase_roas', { purchase_value, spend })`, `valor('cost_per_sale', { spend, ventas })`.
 - **Agrega bien**: lo aditivo se suma sin tomar huecos como cero; una razón se recalcula con las sumas; el alcance, la frecuencia y los únicos no se suman (con varias filas da `null` y el motivo); una foto toma la última; tipos de resultado o ventanas de atribución distintos no se mezclan; dividir entre cero da `null`.
@@ -66,3 +66,4 @@ Las filas traen las variables de la fórmula por su nombre (las que muestra la c
 
 - 0.1.0 (2026-12-04): primera versión, en laboratorio.
 - 2026-12-04, sin versión nueva: catálogo de 11 dimensiones por componente del anuncio (`DIMENSIONES`, `dimension`, `revisaConsulta`), con 14 citas literales más de la página de desgloses de Meta (619 en total).
+- 2026-12-05, sin versión nueva: 9 reglas de medición que vivían como copia en `tools/growth-nova` (las 8 de la prueba A/B, del Centro de ayuda y de la guía de split testing, y `regla_atribucion_por_conjunto`), verificadas literal con `verifica-citas` (628 citas en 115 páginas). Con `--solo`, el verificador ya no se cae cuando el glosario cita una página que aún no está en el registro: la deja fuera hasta leerla.

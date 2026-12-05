@@ -1,6 +1,11 @@
 # Glosario de Meta: en qué quedamos
 
-**Al día al:** 2026-12-04
+**Al día al:** 2026-12-05
+
+> 05/12: entraron 9 reglas de medición (448 entradas, 628 citas en 115 páginas, todas literales): las 8 de la prueba
+> A/B y `regla_atribucion_por_conjunto`, que vivían como copia en growth-nova. Lo pidió el laboratorio al aprobar el
+> PRP-024: las citas de los análisis salen del glosario. Ojo: no pasaron por la revisión ciega de L6, solo por la
+> verificación literal de L2. `verifica-citas --solo` se caía con una página nueva; arreglado.
 
 > Goal construido el 2026-12-04 y en `main` desde el #402 (`88c78ee3`, CI `gates` en verde, árbol igual al validado
 > en local); la rama `glosario/meta-formulas` se borró, remota y local.
