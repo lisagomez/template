@@ -107,7 +107,8 @@ async function principal() {
   const paginas = solo ? { ...previo.paginas } : {}
   let malas = 0
   for (const [url, citas] of [...porUrl].sort(([a], [b]) => a.localeCompare(b))) {
-    if (solo && url !== solo) { if (!paginas[url]) paginas[url] = previo.paginas[url]; continue }
+    // Con --solo, las demás páginas se quedan como estaban; una que nunca se verificó no entra hasta que se la lea.
+    if (solo && url !== solo) { if (!paginas[url] && previo.paginas[url]) paginas[url] = previo.paginas[url]; continue }
     let pagina
     try { pagina = await lee(url) } catch (e) { pagina = { como: 'error', estado: e.message, crudo: '', texto: '' } }
     const lista = [...citas].sort().map((texto) => ({ texto, encontrada: contiene(pagina.texto, texto) }))
