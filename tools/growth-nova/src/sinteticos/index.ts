@@ -8,3 +8,4 @@ export { reunionesDeLaPyme, type ReunionGrabada } from './reuniones.js';
 export { guionDeLaDuena, pesosDeLaDuena, eligeLaDuena, ESCENARIO_QUE_TEME, CONFIRMA_CHOQUES, observaCanales, observaBajas, sorteador, eventosDeLaSemana, type Respuesta, type CanalVisto } from './guion.js';
 export * from './creativos.js';
 export * from './estudio-ab.js';
+export * from './ventas.js';
