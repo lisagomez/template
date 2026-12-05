@@ -85,14 +85,16 @@
   (C4) confirmado (#411).
 - [ ] **TAR-38 · Las tres dudas de la enmienda**: si el admin de la agencia entra a todos sus workspaces, cuánto puede
   durar una suspensión antes del cierre, y si un workspace cerrado que espera su borrado se cobra.
-- [ ] **TAR-39 · Análisis de anuncios por workspace**, fases 1 y 2 del PRP-024: almacén con RLS forzada en los dos
+- [x] **TAR-39 · Análisis de anuncios por workspace**, fases 1 y 2 del PRP-024: almacén con RLS forzada en los dos
   niveles, skills A2A de solo lectura y glosario de la entrega con las citas sacadas del glosario de Meta (RF-107,
-  RF-109, RF-110, RF-117, RF-118, RF-129 a RF-132), con sus contrapruebas. Hechas en el #414, por fusionar.
+  RF-109, RF-110, RF-117, RF-118, RF-129 a RF-132), con sus contrapruebas (#414).
 - [ ] **TAR-40 · Fases 3 a 7 del PRP-024**: registro de entregas con sus huellas; CLI de carga y de borrado con
-  constancia (RF-124 a RF-128 en el análisis); trazas sin contenido; p95 medido; manifiesto e inventario.
-- [ ] **TAR-41 · RF-123 en el export de Meta.** El registro de ventas ya rechaza un campo no declarado. Del export de
-  Meta, el lector descarta lo que no declara y no llega al lote, pero la spec pide rechazar el archivo. Se decide en
-  la fase 4 del PRP-024: que el lector declare los campos de su consulta y rechace los demás.
+  constancia (RF-124 a RF-128 en el análisis); trazas sin contenido; p95 medido; manifiesto e inventario. Las fases 3
+  y 4 están en el PR que trae esta línea; faltan de la 5 a la 7.
+- [x] **TAR-41 · RF-123 en el export de Meta**, decidido por el laboratorio el 2026-12-05: lo declarado es también lo
+  único permitido. Cada fila trae solo los campos de su consulta, los que lee su lector y el `id` de Meta; uno de más
+  rechaza el export entero (`campo-no-declarado`). Una columna nueva se declara en el lector, con su prueba. En el PR
+  de las fases 3 y 4 del PRP-024.
 - [ ] **TAR-42 · La AISIA del análisis con datos reales** (#412): D-3, D-4 y D-5, y la firma del laboratorio.
 - [ ] **TAR-43 · Workspaces en el plano de control** (RF-106, RF-108, RF-109, RF-112 a RF-116), con el sabotaje de
   RF-8 extendido a dos workspaces de la misma agencia (RF-110). Pide su PRP.

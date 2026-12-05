@@ -594,6 +594,13 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
   `casos` y `anuncios-exporta`.
 - **Aplicar en**: un lazo con varias comprobaciones: cada una con su contraprueba, o la más ruidosa tapa a las demás.
 
+### 2026-12-05: un canario con una «T» y un dígito tumbó la gobernanza (reincidencia)
+- **Error**: el canario de la prueba del CLI terminaba en una «T» seguida de un dígito, y `verify:gobernanza` lo leyó
+  como identificador de caso. La memoria de Growth NOVA ya lo advertía, por una hora ISO, el 04/12.
+- **Fix**: el canario se llama `CANARIO-BORRA-QX`. Antes del validate corren `node scripts/verifica-gobernanza.mjs` y
+  el `tsc --noEmit` de la raíz, que tardan segundos.
+- **Aplicar en**: todo identificador inventado en pruebas: letras sin el patrón de un caso.
+
 ### 2026-12-05: un PRP nuevo mueve la vista del inventario
 - **Error**: el primer `validate` del #412 dio rojo en `verifica:inventario`: un PRP suma una unidad a
   `TPL-especificaciones` y `inventario/INVENTARIO.md` quedó con la cuenta vieja.
