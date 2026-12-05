@@ -1,6 +1,14 @@
 # Plataforma t25: en qué quedamos
 
-**Al día al:** 2026-12-04
+**Al día al:** 2026-12-05
+
+> 05/12: el laboratorio aprobó la **enmienda B2B2C de la spec 019** (RF-106 a RF-132). La agencia es el tenant y cada
+> cliente suyo, un workspace. Solo entra la agencia, y cada persona solo a lo que tiene asignado. Los clientes nunca se
+> cruzan, ni aunque acepten. Paga la agencia por workspace, el consumidor final no usa nada y el workspace de quien se
+> va se borra con constancia. Al aprobarla pidió el glosario de la entrega alineado con la medición (RF-129 a RF-132),
+> que construye el PRP-024 de Growth NOVA junto con los dos niveles en su almacén. Quedan tres dudas: si el admin de la
+> agencia entra a todo, cuánto dura una suspensión y si un workspace cerrado se cobra. El plan de los workspaces en la
+> plataforma está por hacerse.
 
 > 04/12: el laboratorio aprobó la **enmienda de la spec 019** (RF-60 a RF-105): el índice de aplicaciones por tenant
 > (lo que recibe cada cliente no se mezcla con otro; mismo release, diferencias solo en índice y ajustes), los ajustes
