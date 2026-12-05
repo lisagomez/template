@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
-import { AlmacenPglite } from '../dist/pglite/index.js';
+import { AlmacenPglite, enInquilino } from '../dist/pglite/index.js';
 import { creaOrquestador, validarTarea, type FilaTarea } from '../dist/index.js';
 import { TAREA, departamentoDemo, motorQueCorrige, trioEnProceso } from './_ayuda.ts';
 
@@ -83,6 +83,21 @@ test('sabotaje: una fila no se puede borrar ni una aprobación editar', async ()
     await tx.exec('set local role trio_orquestador');
     await tx.exec(`update trio_aprobaciones set persona = 'otra'`);
   }), /permission denied/);
+});
+
+test('enInquilino: fija los ajustes y el rol solo en su transacción, y rechaza un nombre que no es identificador', async () => {
+  const { db, almacen } = await base();
+  await almacen.creaTarea(fila('acme', 't1'));
+  const dentro = await enInquilino(db, { 'app.inquilino': 'acme' }, 'trio_orquestador', async (tx) =>
+    (await tx.query<{ n: number; rol: string }>('select count(*)::int as n, current_user as rol from trio_tareas')).rows[0]);
+  assert.deepEqual(dentro, { n: 1, rol: 'trio_orquestador' });
+  const fuera = await db.query<{ ajuste: string | null; rol: string }>(`select current_setting('app.inquilino', true) as ajuste, current_user as rol`);
+  assert.notEqual(fuera.rows[0]?.rol, 'trio_orquestador');
+  assert.ok(!fuera.rows[0]?.ajuste);
+  for (const [ajustes, rol] of [[{ 'app.inquilino': 'acme' }, 'trio_orquestador; drop table trio_tareas'], [{ "app.x'": 'acme' }, 'trio_orquestador'], [{}, 'app.rol']] as const) {
+    await assert.rejects(enInquilino(db, ajustes, rol, async () => 0), /inválido/);
+  }
+  assert.equal((await almacen.leeTarea('acme', 't1'))?.task_id, 't1');
 });
 
 test('el trío corre entero sobre PGlite', async () => {

@@ -371,6 +371,8 @@ create table if not exists gn_constancias (  -- conteos y huellas, sin contenido
 > verde, para partir de una base conocida.
 
 ### Fase 1: Almacén por inquilino con RLS
+**Estado**: hecha el 2026-12-05, rama `growth-nova/anuncios-a2a`. `pruebas/anuncios-almacen.ts`, 12 pruebas con sus
+sabotajes, más la guarda de `./pglite` en `estructura.ts`: Growth NOVA 70/70 y el trío 143/143.
 **Objetivo**: la migración propuesta, el helper extraído del trío, `AlmacenDeAnuncios` con sus dos roles, la carga
 de lotes con los lectores existentes y las huellas de bytes, el registro de inquilinos reales fuera del repo, y el
 rechazo de un `GROWTH_NOVA_HOME` dentro del repo.
@@ -384,13 +386,17 @@ rechazo de un `GROWTH_NOVA_HOME` dentro del repo.
 - RF-102 y RF-104 fallan en la carga.
 
 ### Fase 2: Las tres skills A2A de solo lectura
+**Estado (2026-12-05)**: hecha. Las 9 citas que faltaban entraron al glosario por el #413, y `CITAS_*` sale de sus
+entradas con `citaDelGlosario`; cada cita de la salida dice de qué entrada viene. `pruebas/anuncios-a2a.ts`,
+10 pruebas: Growth NOVA 80/80, con la L15 del contrato en verde y el contrato en 0.2.0.
 **Objetivo**: las skills en el contrato, el manejador sobre el almacén, los esquemas estrictos de salida con su
 glosario de la entrega, las citas de los análisis sacadas del glosario, el agente de `pide` con el subconjunto de
 skills, y el rechazo de cualquier otra skill para un inquilino real.
 **Validación**:
 - cada campo de salida tiene su id del glosario o su fórmula propia, y una salida con un campo sin ninguno de los dos
   sale en rojo;
-- `CITAS_*` es idéntico a la cita de su entrada del glosario (sabotaje: editar una copia la pone en rojo);
+- `CITAS_*` es la cita de su entrada del glosario y está verificada literal en `fuentes/citas.json` (contraprueba:
+  una cita retocada no está en el registro);
 - «incremental» no aparece en ninguna salida de las tres skills;
 - la Agent Card sale del contrato (prueba tipo L15);
 - la huella A2A es igual a la directa en las tres skills;
@@ -485,6 +491,52 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
 
+### 2026-12-05: una validación antes de la promesa lanza en síncrono
+- **Error**: `enInquilino` validaba el rol y los ajustes y después devolvía `db.transaction(...)`. Un nombre inválido
+  lanzaba antes de que hubiera promesa, y `assert.rejects` no lo veía: la prueba cayó con el error suelto.
+- **Fix**: la función es `async`, así que toda validación sale como rechazo.
+- **Aplicar en**: toda función que devuelve una promesa y valida antes de crearla.
+
+### 2026-12-05: la versión del trío no se sube por un export nuevo
+- **Error**: el PRP pedía subir el trío a una versión menor por exportar `enInquilino`. El inventario lleva la versión
+  dentro del nombre del activo (`TPL-trio … (0.1.0)`), y el PRP-019 ya tiene planeado el paso a 0.2.0 en otra rama.
+- **Fix**: el trío queda en 0.1.0 con el export anotado en su README. Growth NOVA lo importa por ruta relativa al
+  `dist`, como las demás piezas, así que la versión no decide nada.
+- **Aplicar en**: antes de subir la versión de una herramienta, buscar dónde la repite el inventario y quién más la
+  tiene planeada.
+
+### 2026-12-05: el servicio A2A del trío escribe en el log el mensaje de lo que se le escapa
+- **Error**: si `atiende` lanza, el puente del trío hace `console.error` con el mensaje. El mensaje de un lector
+  puede traer fechas o nombres del cliente (`leeRegistro` dice «p. ej. <fecha>»).
+- **Fix**: `manejadorAnuncios` atrapa todo y responde `fallida` con un motivo genérico; la prueba lo fuerza con un
+  lote incompleto.
+- **Aplicar en**: todo manejador A2A que toque datos de un cliente.
+
+### 2026-12-05: el CTR del análisis no está en la unidad de Meta, y casi todo es estimado
+- **Error**: el glosario define el CTR en porcentaje (`clicks ÷ impressions × 100`); el análisis da la media y el
+  intervalo de una Beta, entre 0 y 1. El costo por conversión y el ROAS de los componentes son posteriores del
+  kernel, no la cifra que Meta devuelve.
+- **Fix**: cada término de la entrega lleva `calculo` (`observado`, `estimado`, `modelo`, `regla`) y una nota cuando
+  la unidad difiere. El MER va como propio: el del glosario (clase `no-verificada`) divide entre todo el gasto de
+  marketing, y aquí solo entre el de Meta.
+- **Aplicar en**: todo lo que se rotule con una entrada del glosario: alinear también la unidad y cómo se obtuvo.
+
+### 2026-12-05: 9 de las 12 citas de Meta de los análisis no estaban en el glosario
+- **Error**: `CITAS_PRUEBA_AB` (8) y `CITAS_CONCILIACION` (4) se verificaron el 2026-12-04 con el lector del glosario,
+  pero no quedaron en él: solo `fecha`, `ventana` y `noMezclar` coincidían con una cita guardada en una entrada
+  (en `vigencia`, `definicion` y `agregacionCita`). Tampoco había entrada para `porConjunto`: `attribution_setting`
+  está en los descartes. Un primer conteo dijo 10; eran 9.
+- **Fix**: el laboratorio eligió agregarlas (#413): 8 reglas `prueba_ab_*` y `regla_atribucion_por_conjunto` en
+  `src/entradas/medicion.ts`, verificadas con `scripts/verifica-citas.mjs` contra las páginas públicas de Meta (sin
+  token): 628 citas en 115 páginas, ninguna sin encontrar. `CITAS_*` sale de ellas con `citaDelGlosario`.
+- **Aplicar en**: una cita «verificada con el lector» que no entra al glosario es otra copia: se agrega o se declara.
+
+### 2026-12-05: un PRP nuevo mueve la vista del inventario
+- **Error**: el primer `validate` del #412 dio rojo en `verifica:inventario`: un PRP suma una unidad a
+  `TPL-especificaciones` y `inventario/INVENTARIO.md` quedó con la cuenta vieja.
+- **Fix**: `npm run inventario:vista` y su commit.
+- **Aplicar en**: todo archivo nuevo que caiga en un activo del inventario (PRP, spec, goal, herramienta).
+
 ---
 
 ## Gotchas
@@ -514,7 +566,7 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
   registro sí la tiene.
 - [ ] **El percentil va con su método.** Hay cuatro implementaciones en `tools/` con métodos distintos. Con n = 40 y
   rango más cercano, el p95 es el valor 38; se escribe junto a la cifra.
-- [ ] **Las citas de los análisis son copias del glosario.** `CITAS_CONCILIACION` dice «las mismas citas del
+- [x] **Las citas de los análisis son copias del glosario.** `CITAS_CONCILIACION` dice «las mismas citas del
   glosario, verificadas el 2026-12-04»: hoy coinciden, pero nada impide que una cambie y la otra no. Por eso salen del
   glosario. Y no todo lo que entrega el análisis es de Meta: el MER y el ROAS de equilibrio tienen entrada de clase
   `negocio`, y la probabilidad de ser la mejor y la pérdida esperada son del modelo. Rotularlas «de Meta» rompería

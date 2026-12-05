@@ -3,7 +3,8 @@
  *  - L1 nada se reimplementa: el núcleo importa las piezas que ya existen y no define su propia copia;
  *  - L2 la verdad plantada no se filtra: el núcleo nunca importa `sinteticos/` ni `laboratorio/`, la verdad no importa
  *    nada, y misma semilla → mismos datos;
- *  - el núcleo no importa React, Next ni Supabase; el SDK de A2A solo en ./a2a y ./laboratorio; archivos ≤ 500 líneas.
+ *  - el núcleo no importa React, Next ni Supabase; el SDK de A2A solo en ./a2a y ./laboratorio; PGlite solo en ./pglite;
+ *    archivos ≤ 500 líneas.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,7 +23,7 @@ const TODOS: readonly Fuente[] = archivos(SRC).map((f) => { const texto = readFi
 
 /** Lo que ya existe y se IMPORTA: la pieza, el nombre, y que nadie en growth-nova lo defina otra vez. */
 const PIEZAS: readonly (readonly [pieza: string, nombre: string])[] = [
-  ['trio', 'creaOrquestador'], ['trio', 'creaServicioA2A'], ['trio', 'creaSupervisor'], ['trio', 'deSolicitud'],
+  ['trio', 'creaOrquestador'], ['trio', 'creaServicioA2A'], ['trio', 'creaSupervisor'], ['trio', 'deSolicitud'], ['trio', 'enInquilino'],
   ['plataforma', 'aSkills'], ['plataforma', 'aToolsList'], ['plataforma', 'aAyuda'],
   ['estratega-360', 'validaCaso'], ['estratega-360', 'estrategiaEnEscenarios'], ['estratega-360', 'registraEleccion'],
   ['crecimiento-demostrado', 'gammaDesdeFuentes'], ['crecimiento-demostrado', 'ejecutaPlan'], ['crecimiento-demostrado', 'verificaNarracion'], ['crecimiento-demostrado', 'generador'],
@@ -56,9 +57,19 @@ function laVerdadNoSeFiltra(fuentes: readonly Fuente[]): string[] {
 lazo('L02', 'la verdad plantada no se filtra', () => laVerdadNoSeFiltra(TODOS),
   () => laVerdadNoSeFiltra([...TODOS, { ruta: 'bayes/trampa.ts', texto: "import { VERDAD } from '../sinteticos/verdad.js'", imports: ['../sinteticos/verdad.js'] }]));
 
+/** PGlite (y el almacén del trío) solo en ./pglite: el núcleo y el agente no cargan una base. */
+const pgliteFueraDeSuEntrada = (fuentes: readonly Fuente[]): string[] =>
+  fuentes.filter((f) => !f.ruta.startsWith('pglite/')).flatMap((f) => f.imports.filter((i) => i.startsWith('@electric-sql/pglite') || i.includes('trio/dist/pglite')).map((i) => `${f.ruta} → ${i}`));
+
+test('PGlite solo entra por ./pglite (contraprueba: un import desde el núcleo se detecta)', () => {
+  assert.deepEqual(pgliteFueraDeSuEntrada(TODOS), []);
+  assert.equal(pgliteFueraDeSuEntrada([...TODOS, { ruta: 'anuncios/trampa.ts', texto: '', imports: ['@electric-sql/pglite'] }]).length, 1);
+});
+
 test('el núcleo no importa React, Next ni Supabase; el SDK de A2A no entra al núcleo; archivos ≤ 500 líneas', () => {
   const prohibidos = TODOS.flatMap((f) => f.imports.filter((i) => /^(react|next|@supabase)/.test(i) || (i.includes('trio/dist/a2a') && esNucleo(f) && !f.ruta.startsWith('a2a/'))).map((i) => `${f.ruta} → ${i}`));
   assert.deepEqual(prohibidos, []);
+  assert.deepEqual(pgliteFueraDeSuEntrada(TODOS), []);
   assert.deepEqual(TODOS.filter((f) => f.texto.split('\n').length > 500).map((f) => f.ruta), []);
   assert.ok(!/service_role/i.test(TODOS.map((f) => f.texto).join('\n')), 'C7: sin service_role');
 });

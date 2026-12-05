@@ -7,7 +7,17 @@ import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { AlmacenMemoria, creaOrquestador, type Departamento, type Orquestador } from '../../../trio/dist/index.js';
 import { creaClienteA2A, creaServicioA2A, emiteToken, sirve, verificadorDe, type ClienteA2A } from '../../../trio/dist/a2a/index.js';
 import { manejadorGrowth, type LectoresDelInquilino } from '../a2a/manejador.js';
-import { skillsA2A } from '../contrato.js';
+import { manejadorAnuncios, manejadorConAnuncios } from '../a2a/anuncios.js';
+import { SKILLS_ANUNCIOS, skillsA2A } from '../contrato.js';
+import type { LectorDeLotes } from '../anuncios/lotes.js';
+import type { RegistroDeInquilinos } from '../marca/inquilinos.js';
+
+/** El análisis de anuncios (PRP-024): de dónde lee los lotes y qué inquilinos conoce. Con `solo`, la Agent Card anuncia solo sus tres skills. */
+export interface OpcionesDeAnuncios {
+  readonly lotes: LectorDeLotes;
+  readonly inquilinos: RegistroDeInquilinos;
+  readonly solo?: boolean;
+}
 
 const sinUso = (que: string) => async (): Promise<never> => { throw new Error(`la entrevista no encarga tareas al ${que}`); };
 
@@ -20,7 +30,7 @@ export interface A2ALocal {
   cierra(): Promise<void>;
 }
 
-export async function levantaA2A(departamentos: readonly Departamento[], lectores: LectoresDelInquilino): Promise<A2ALocal> {
+export async function levantaA2A(departamentos: readonly Departamento[], lectores: LectoresDelInquilino, anuncios?: OpcionesDeAnuncios): Promise<A2ALocal> {
   const orquestador = creaOrquestador({
     almacen: new AlmacenMemoria(),
     ejecutor: { encarga: sinUso('ejecutor'), estado: sinUso('ejecutor') },
@@ -34,7 +44,8 @@ export async function levantaA2A(departamentos: readonly Departamento[], lectore
   const url = `http://127.0.0.1:${servidor.puerto}`;
   const servicio = creaServicioA2A({
     nombre: 'growth-nova', descripcion: 'Growth NOVA de marca blanca: entrevista lo que falta y devuelve casos de uso, estrategia y la siguiente decisión. Solo en local.',
-    base: url, skills: skillsA2A(), manejador: manejadorGrowth(orquestador, lectores), secretoTokens: secreto, llaveFirma: privateKey, kid: 'growth-nova',
+    base: url, skills: anuncios?.solo ? skillsA2A().filter((x) => (SKILLS_ANUNCIOS as readonly string[]).includes(x.id)) : skillsA2A(),
+    manejador: anuncios ? manejadorConAnuncios(manejadorGrowth(orquestador, lectores), manejadorAnuncios(anuncios.lotes, anuncios.inquilinos), anuncios.inquilinos) : manejadorGrowth(orquestador, lectores), secretoTokens: secreto, llaveFirma: privateKey, kid: 'growth-nova',
   });
   atiende = servicio.atiende;
   const verificador = verificadorDe({ 'growth-nova': publicKey.export({ type: 'spki', format: 'pem' }).toString() });

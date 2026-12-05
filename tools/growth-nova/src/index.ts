@@ -1,6 +1,6 @@
 /**
- * Growth NOVA: el núcleo. Sin React, Next ni Supabase; el SDK de A2A solo en ./a2a; la verdad plantada solo en
- * ./sinteticos y ./laboratorio, que el núcleo nunca importa (lo vigila pruebas/estructura.ts).
+ * Growth NOVA: el núcleo. Sin React, Next ni Supabase; el SDK de A2A solo en ./a2a; PGlite solo en ./pglite; la verdad
+ * plantada solo en ./sinteticos y ./laboratorio, que el núcleo nunca importa (lo vigila pruebas/estructura.ts).
  */
 export * from './bayes/index.js';
 export * from './comun/huella.js';
@@ -28,3 +28,4 @@ export * from './operacion/bitacora.js';
 export * from './operacion/ciclo.js';
 export * from './supervisor/supervisor.js';
 export * from './creativos/conciliacion.js';
+export * from './anuncios/index.js';

@@ -9,14 +9,15 @@
     ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
     "./sinteticos": { "types": "./dist/sinteticos/index.d.ts", "import": "./dist/sinteticos/index.js" },
     "./laboratorio": { "types": "./dist/laboratorio/index.d.ts", "import": "./dist/laboratorio/index.js" },
-    "./a2a": { "types": "./dist/a2a/index.d.ts", "import": "./dist/a2a/index.js" }
+    "./a2a": { "types": "./dist/a2a/index.d.ts", "import": "./dist/a2a/index.js" },
+    "./pglite": { "types": "./dist/pglite/index.d.ts", "import": "./dist/pglite/index.js" }
   },
-  "files": ["dist", "README.md"],
+  "files": ["dist", "migraciones", "README.md"],
   "sideEffects": false,
   "engines": { "node": ">=22.18" },
   "dependencies": { "zod": "4.6.1" },
-  "peerDependencies": { "@a2a-js/sdk": "1.3.0" },
-  "peerDependenciesMeta": { "@a2a-js/sdk": { "optional": true } },
+  "peerDependencies": { "@a2a-js/sdk": "1.3.0", "@electric-sql/pglite": "0.5.8" },
+  "peerDependenciesMeta": { "@a2a-js/sdk": { "optional": true }, "@electric-sql/pglite": { "optional": true } },
   "scripts": {
     "build": "npm --prefix ../glosario-meta run --silent build && npm --prefix ../crecimiento-demostrado run --silent build && npm --prefix ../asesor-ventas run --silent build && npm --prefix ../plataforma run --silent build && npm --prefix ../landing-nicho run --silent build && npm --prefix ../estratega-360 run --silent build && npm --prefix ../sala-a2a run --silent build && npm --prefix ../trio run --silent build && npm --prefix ../pymes-marketing run --silent build && tsc -p tsconfig.json",
     "preprueba": "npm run build",

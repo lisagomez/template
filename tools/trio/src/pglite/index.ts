@@ -18,16 +18,32 @@ const COLUMNAS: Readonly<Record<keyof CambiosTarea, 'texto' | 'json' | 'numero'>
 
 const aFila = (r: Crudo): FilaTarea => ({ ...r });
 
+const IDENTIFICADOR = /^[a-z_][a-z0-9_.]*$/;
+
+/**
+ * El mecanismo de aislamiento, para quien guarde su propio estado en PGlite: abre una transacción, fija cada ajuste
+ * (`app.inquilino`, o los que use quien llama) con `set_config(..., true)`, que vale solo para esa transacción, y
+ * baja al rol dado con `set local role`. La política de cada tabla lee esos ajustes: el aislamiento no depende de que
+ * el código se acuerde del `where`. Los nombres del rol y de los ajustes se validan: van dentro del SQL.
+ */
+export async function enInquilino<T>(db: PGlite, ajustes: Readonly<Record<string, string>>, rol: string, fn: (tx: Transaction) => Promise<T>): Promise<T> {
+  for (const nombre of [rol, ...Object.keys(ajustes)]) {
+    if (!IDENTIFICADOR.test(nombre)) throw new Error(`identificador inválido para la transacción: ${JSON.stringify(nombre)}`);
+  }
+  if (rol.includes('.')) throw new Error(`rol inválido: ${rol}`);
+  return await db.transaction(async (tx) => {
+    for (const [nombre, valor] of Object.entries(ajustes)) await tx.query(`select set_config($1, $2, true)`, [nombre, valor]);
+    await tx.exec(`set local role ${rol}`);
+    return fn(tx);
+  }) as Promise<T>;
+}
+
 export class AlmacenPglite implements AlmacenTrio {
   private readonly db: PGlite;
   constructor(db: PGlite) { this.db = db; }
 
   private en<T>(inquilino: string, fn: (tx: Transaction) => Promise<T>): Promise<T> {
-    return this.db.transaction(async (tx) => {
-      await tx.query(`select set_config('app.inquilino', $1, true)`, [inquilino]);
-      await tx.exec('set local role trio_orquestador');
-      return fn(tx);
-    }) as Promise<T>;
+    return enInquilino(this.db, { 'app.inquilino': inquilino }, 'trio_orquestador', fn);
   }
 
   async creaTarea(f: FilaTarea): Promise<void> {

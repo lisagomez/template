@@ -10,24 +10,32 @@
  * frente al control con su intervalo del 90 %, la regla de Meta (65 %) junto a la del kernel (pérdida esperada < 2 % del
  * mejor) y cómo evolucionó la decisión día por día: cuándo se habría podido decidir con cada regla.
  */
-import { numero } from '../../../glosario-meta/dist/index.js';
+import { entrada, numero, type Cita, type Entrada } from '../../../glosario-meta/dist/index.js';
 import { cuantiles, estimaGrupos, type EstimacionDeComponente, type FilaDeComponente, type OpcionesDeLectura } from './componentes.js';
 
-export interface CitaDeMeta { readonly url: string; readonly texto: string }
+/** Una cita de Meta tal como la guarda el glosario: el texto literal, su página y la entrada de la que sale. */
+export interface CitaDeMeta { readonly url: string; readonly texto: string; readonly glosario: string }
 
-const AYUDA = 'https://www.facebook.com/business/help/';
-const GUIA = 'https://developers.facebook.com/documentation/ads-commerce/marketing-api/guides/split-testing';
+/**
+ * La cita de una entrada de `tools/glosario-meta` (su definición, o la que diga `de`), nunca una copia: el glosario la
+ * verificó literal en la página de Meta (`fuentes/citas.json`), y si la entrada cambia, cambia la cita (PRP-024, RF-130).
+ */
+export function citaDelGlosario(id: string, de: (e: Entrada) => Cita | null = (e) => e.definicion): CitaDeMeta {
+  const c = de(entrada(id));
+  if (!c) throw new Error(`el glosario no trae esa cita en ${id}`);
+  return { url: c.url, texto: c.texto, glosario: id };
+}
 
-/** Lo que dice Meta de sus pruebas A/B, literal (verificado con el lector de citas del glosario el 2026-12-04). */
+/** Lo que dice Meta de sus pruebas A/B, de las entradas `prueba_ab_*` del glosario. */
 export const CITAS_PRUEBA_AB = {
-  reparto: { url: `${AYUDA}1738164643098669`, texto: 'Each version is shown to a segment of your audience, ensuring nobody sees both, then the test determines which version performs best.' },
-  sinTraslape: { url: GUIA, texto: 'The API automates audience division, ensures no overlap between groups and helps you to test different variables.' },
-  unaVariable: { url: GUIA, texto: 'Select only one variable per test.' },
-  ganador: { url: `${AYUDA}166313650471318`, texto: 'The winning campaign is determined by comparing the cost per result of each campaign' },
-  simulacion: { url: `${AYUDA}166313650471318`, texto: 'Based on the activity observed during the test, Meta simulates possible outcomes tens of thousands of times to determine how often winning outcomes would have won.' },
-  umbral: { url: `${AYUDA}239549606692303`, texto: 'For A/B tests, a 65 percent or higher confidence percentage represents a winning result.' },
-  duracion: { url: `${AYUDA}290009911394576`, texto: 'For the most reliable results, run tests for at least 7 days.' },
-  informal: { url: `${AYUDA}1738164643098669`, texto: 'Informal testing can lead to inefficient ad delivery and unreliable test results.' },
+  reparto: citaDelGlosario('prueba_ab_reparto'),
+  sinTraslape: citaDelGlosario('prueba_ab_sin_traslape'),
+  unaVariable: citaDelGlosario('prueba_ab_una_variable'),
+  ganador: citaDelGlosario('prueba_ab_ganador'),
+  simulacion: citaDelGlosario('prueba_ab_simulacion'),
+  umbral: citaDelGlosario('prueba_ab_umbral_confianza'),
+  duracion: citaDelGlosario('prueba_ab_duracion_minima'),
+  informal: citaDelGlosario('prueba_ab_informal'),
 } as const satisfies Record<string, CitaDeMeta>;
 
 /** La confianza desde la que Meta declara un ganador en una prueba A/B (CITAS_PRUEBA_AB.umbral). */

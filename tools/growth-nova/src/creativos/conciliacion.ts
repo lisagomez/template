@@ -17,16 +17,14 @@ import { z } from 'zod';
 import { numero } from '../../../glosario-meta/dist/index.js';
 import { muestreador, actualizaGamma, PRIOR_LLEGADA_DEBIL, type Gamma } from '../bayes/distribuciones.js';
 import { cuantiles, type OpcionesDeLectura } from './componentes.js';
-import type { CitaDeMeta } from './estudio-ab.js';
+import { citaDelGlosario, type CitaDeMeta } from './estudio-ab.js';
 
-const INSIGHTS = 'https://developers.facebook.com/documentation/ads-commerce/graph-api/reference/adgroup/insights.md';
-
-/** Lo que dice Meta de cómo cuenta y fecha las compras, literal (las mismas citas del glosario, verificadas el 2026-12-04). */
+/** Lo que dice Meta de cómo cuenta y fecha las compras, de las entradas del glosario. */
 export const CITAS_CONCILIACION = {
-  fecha: { url: 'https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/best-practices.md', texto: 'Actions will be reported using `action_report_time=mixed`: on-Meta actions (e.g., Link Clicks) will use impression-based reporting time; whereas off-Meta actions (e.g., Web Purchases) will leverage conversion-based reporting time.' },
-  ventana: { url: INSIGHTS, texto: 'The attribution window determines the window (e.g. 7d) and engagement type (e.g click) that’s used as a filter to report actions.' },
-  porConjunto: { url: INSIGHTS, texto: 'Each ad set has its own attribution setting value. The attribution setting for campaign or account is calculated based on existing ad sets.' },
-  noMezclar: { url: 'https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns.md', texto: 'When there is an attempted aggregation across multiple attribution settings' },
+  fecha: citaDelGlosario('action_report_time', (e) => e.vigencia.cita),
+  ventana: citaDelGlosario('action_attribution_windows'),
+  porConjunto: citaDelGlosario('regla_atribucion_por_conjunto'),
+  noMezclar: citaDelGlosario('regla_no_mezclar_configuraciones_atribucion', (e) => e.agregacionCita),
 } as const satisfies Record<string, CitaDeMeta>;
 
 export const ALCANCE_CONCILIACION = 'Atribución, no causa: Meta cuenta una compra si cae dentro de la ventana de atribución del conjunto (después de un clic o de una vista), aunque habría ocurrido sin el anuncio, y las ventas registradas incluyen las que no vinieron de Meta. La parte que Meta se atribuye no es la que causó; eso lo mide un experimento con grupo de control. El valor de Meta es el que manda el sitio con cada compra: compáralo con ventas en la misma base (con o sin IVA y envío). El gasto se fecha el día de la impresión y la compra el día de la compra, así que el ROAS de una semana incluye compras de anuncios vistos la semana anterior.';
