@@ -98,3 +98,9 @@ está instalado. Cada vuelta daba «command not found», la comparación quedaba
 sin ver el fin; el laboratorio mergeó con el CI ya en verde y lo paré. `gh` trae su propio filtro:
 `gh run list --branch <rama> --json headSha,status,conclusion --jq '.[] | select(.headSha=="<sha>") | …'`. Es el error
 de fondo del 19/11 con otra cara: si una pieza de la consulta falla, el bucle tiene que cortarse, no parecer `pending`.
+
+**04/12 (#407), el PR apilado que no llegó a `main`:** el #407 iba encima del #406, con base en su rama. El laboratorio
+fusionó el #406 y 38 s después el #407, antes de que GitHub lo reapuntara, así que entró en la rama del #406 y no en
+`main`. Se arregló con el #409: mismo commit, base `main`, CI completo. **How to apply:** al abrir un PR apilado, decir
+que se fusiona solo cuando su base ya diga `main`. Después de fusionar, comprobar con
+`git merge-base --is-ancestor <commit> origin/main`.

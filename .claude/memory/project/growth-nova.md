@@ -1,6 +1,13 @@
 # Growth NOVA: en qué quedamos
 
-**Al día al:** 2026-11-29
+**Al día al:** 2026-12-04
+
+> 04/12: **análisis de anuncios de Meta en `main`**: el Poisson exacto del kernel (#404), los componentes del anuncio
+> con el catálogo de dimensiones del glosario (#405), la prueba A/B (#406) y la conciliación de ventas con ROAS de
+> equilibrio (#409), todo en `src/creativos/` con su CLI. Su QUÉ en la plataforma es la enmienda de la spec 019
+> (RF-97 a RF-105, #408). Datos sintéticos en el tablero bayesiano (https://claude.ai/artifact/BdppAStP6hfoqELbHsS55a),
+> con la pestaña Ajustes como prototipo, y la conversación por escrito
+> (https://claude.ai/artifact/RCMz9KZQEDniPWjF4p3rDG).
 
 > Goal construido el 2026-11-29 y en `main` desde el #388 (`f04b000e`, CI 7/7 en verde); la rama y el worktree se borraron.
 
@@ -16,10 +23,20 @@ HIL es la sala de `tools/sala-a2a`. La evidencia vive en `docs/goals/growth-nova
 - El narrador de crecimiento lee el «25» de «Turno 25» como cifra: los nombres propios se quitan antes de leer.
 - La pyme sintética lleva 90 restaurantes por la distribuidora: con 24, la falla plantada no movía la elección.
 - El núcleo no puede importar `crecimiento-demostrado/dist/sinteticos` (trae su verdad plantada): lo caza el lazo L2.
+- `verifica:gates` toma por prueba todo archivo `prueba-*.ts` y lo marca huérfano: por eso el módulo A/B se llama
+  `estudio-ab.ts` (04/12).
+- `verify:gobernanza` lee la letra `T` seguida de uno o dos dígitos como identificador de caso, así que la hora ISO
+  pegada a una fecha en el código lo puso en rojo (y lo pondría también escrita aquí). Las fechas `AAAA-MM-DD` se leen
+  con `Date.parse(f)`, que ya es UTC (04/12).
+- Las citas de Meta (`CITAS_PRUEBA_AB`, `CITAS_CONCILIACION`) se verificaron literales con
+  `tools/glosario-meta/scripts/verifica-citas.mjs`; las de atribución son las mismas del glosario.
+- Los datos del tablero salen de guiones del scratchpad de la sesión. La copia durable de cada guion va en la `meta` de
+  su archivo (Fuentes del tablero).
 
 **Firmado el 2026-11-29:** la AISIA con su C3 dentro (`.claude/gobernanza/AISIA-growth-nova.md`, solo laboratorio) y
 el CDC de las reglas del supervisor (bitácora, «capa A basta»). **Abierto (decide el laboratorio):** contestar la entrevista de Turno 25 (22 campos, entre ellos ingresos, pesos y tope de caja); la política COD-02 de la
 pyme choca con su promesa y la estrategia todavía no cruza promesas con reglas.
 
 **Why:** retomar sin rehacer el rastreo de cinco piezas ni volver a tropezar con la tarifa o la vista del trío.
-**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` (32 pruebas, 26 lazos) antes de tocar.
+**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` (57 pruebas: los 26 lazos, componentes,
+prueba A/B y conciliación) antes de tocar.
