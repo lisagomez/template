@@ -28,6 +28,15 @@
 > debe mezclarse con lo que recibe otro. No cambia ningún requisito aprobado antes: lo que chocaría con RF-33 queda
 > como duda abierta.
 
+> **Enmienda del 2026-12-05, B2B2C con workspaces y glosario de la entrega (RF-106 a RF-132): aprobada por el
+> laboratorio el mismo día**, con sus tres dudas abiertas. Al aprobarla pidió agregar el glosario de términos de Meta
+> alineado con la medición (RF-129 a RF-132), que confirma al revisar el PR. Sale de una pregunta
+> del laboratorio ese día, si la herramienta está lista para que una agencia mantenga B2B2C con workspaces, y de su
+> entrevista de seis preguntas. La agencia es el tenant, y cada cliente suyo es un workspace dentro de él. Solo entra
+> la agencia, los clientes nunca se cruzan, paga la agencia, el consumidor final no usa nada y el workspace de quien
+> se va se borra con constancia. No cambia ningún requisito aprobado: lleva RF-4, RF-5, RF-8 y RF-60 a RF-67 al nivel
+> del workspace. El PRP-024 (pendiente) ya guarda el análisis de anuncios con los dos niveles.
+
 ## Contexto y objetivo
 
 Turno 25 tiene productos que funcionan en el laboratorio (el Estudio de dashboards, el Oráculo empresarial), pero no
@@ -54,6 +63,11 @@ no decidido.
 - **Soporte de Turno 25**: acceso de emergencia (break-glass) con caducidad y registro.
 - **El laboratorio**: construye y firma releases, firma CDC, AISIA y reglas, y decide lo abierto.
 - **El agente de sync** de cada tenant: verifica, prueba, espera la aprobación, aplica, vigila y revierte.
+- (Enmienda del 2026-12-05) **Agencia que revende**: un tenant que atiende a sus clientes con su marca, cada uno en su
+  workspace. Su admin de organización asigna a su personal.
+- (Enmienda del 2026-12-05) **Persona de la agencia**: entra solo a los workspaces que tiene asignados.
+- (Enmienda del 2026-12-05) **Cliente de la agencia**: no entra a la plataforma; recibe sus paquetes por la agencia.
+- (Enmienda del 2026-12-05) **Consumidor final** del cliente: no usa el producto.
 
 ## Historias de usuario
 
@@ -79,6 +93,12 @@ no decidido.
 - H13 (enmienda del 2026-12-04): Como dirección quiero saber si la publicidad se paga con mis ventas registradas, y no
   solo con lo que Meta se atribuye.
 - H14 (enmienda del 2026-12-04): Como usuario quiero dictar y conversar con mis datos sin que mi voz salga de mi máquina.
+- H15 (enmienda del 2026-12-05): Como agencia quiero atender a cada cliente en su propio workspace, con mi marca, sin
+  que lo de uno se mezcle con lo de otro.
+- H16 (enmienda del 2026-12-05): Como cliente de una agencia quiero que mis cifras nunca sirvan para aconsejar a otro
+  cliente de la misma agencia.
+- H17 (enmienda del 2026-12-05): Como cliente de una agencia quiero que, si la dejo, mis datos se borren y nadie se
+  quede con ellos.
 
 ## Requisitos funcionales (criterios de aceptación en EARS)
 
@@ -290,6 +310,68 @@ no decidido.
 - RF-105: EL SISTEMA declarará concluyente que la publicidad no se paga solo cuando ni el MER llega al ROAS de
   equilibrio.
 
+**Workspaces de una agencia (enmienda del 2026-12-05)**
+
+- RF-106: DONDE el tenant es una agencia que revende, EL SISTEMA le dará un workspace a cada cliente que atiende.
+- RF-107: EL SISTEMA guardará cada dato, ajuste y entrega con su tenant y su workspace.
+- RF-108: EL SISTEMA resolverá el workspace solo desde el token, igual que el tenant (RF-4).
+- RF-109: SI una petición trae un workspace como argumento o en el cuerpo, ENTONCES EL SISTEMA lo ignorará y usará el
+  del token.
+- RF-110: SI desde un workspace se piden datos, ajustes o entregas de otro, aunque sea de la misma agencia, ENTONCES
+  EL SISTEMA devolverá cero registros ajenos.
+- RF-111: DONDE un tenant tiene workspaces, EL SISTEMA llevará por separado el índice de aplicaciones y los ajustes de
+  cada workspace.
+- RF-112: EL SISTEMA mostrará cada workspace y sus paquetes con la marca de su agencia.
+
+**Quién entra a un workspace (enmienda del 2026-12-05)**
+
+- RF-113: EL SISTEMA dejará entrar a un workspace solo a personas de su agencia.
+- RF-114: EL SISTEMA dejará a cada persona de la agencia entrar solo a los workspaces que tiene asignados.
+- RF-115: CUANDO se asigna o se quita a una persona de un workspace, EL SISTEMA lo anotará en la bitácora con quién lo
+  hizo.
+- RF-116: SI una persona pide un workspace que no tiene asignado, ENTONCES EL SISTEMA responderá igual que si no
+  existiera y lo registrará.
+
+**Sin cruces entre clientes (enmienda del 2026-12-05)**
+
+- RF-117: EL SISTEMA calculará cada análisis de un workspace solo con los datos de ese workspace.
+- RF-118: SI una consulta pide cifras de análisis de más de un workspace, ENTONCES EL SISTEMA la rechazará.
+- RF-119: EL SISTEMA no ofrecerá comparativas, promedios ni rankings entre los workspaces de una agencia.
+
+**Cobro a la agencia (enmienda del 2026-12-05)**
+
+- RF-120: EL SISTEMA le cobrará a la agencia por cada workspace activo, con lo que el índice de ese workspace tiene
+  encendido.
+- RF-121: EL SISTEMA no guardará lo que la agencia le cobra a su cliente.
+
+**El consumidor final (enmienda del 2026-12-05)**
+
+- RF-122: EL SISTEMA no tendrá cuentas, formularios, páginas ni conversaciones para el consumidor final de un cliente.
+- RF-123: SI un archivo que se carga a un workspace trae un campo que su lector no declara, ENTONCES EL SISTEMA
+  rechazará el archivo completo.
+
+**Cierre de un workspace (enmienda del 2026-12-05)**
+
+- RF-124: CUANDO el admin de organización de la agencia cierra un workspace, EL SISTEMA dejará de correr análisis
+  nuevos en él.
+- RF-125: CUANDO se cumple el plazo de retención acordado con el cliente de un workspace cerrado, EL SISTEMA borrará
+  sus datos.
+- RF-126: CUANDO se borran los datos de un workspace, EL SISTEMA dejará una constancia con conteos y huellas, sin
+  contenido.
+- RF-127: MIENTRAS un workspace cerrado espera su borrado, EL SISTEMA dejará a la agencia descargar los paquetes
+  agregados de ese cliente para entregárselos.
+- RF-128: SI se piden los datos de un workspace ya borrado, ENTONCES EL SISTEMA responderá igual que si no existiera,
+  salvo su constancia.
+
+**Glosario de la entrega del análisis de anuncios (enmienda del 2026-12-05)**
+
+- RF-129: CUANDO se entrega un análisis de anuncios, EL SISTEMA incluirá un glosario con la definición de cada término
+  que usa, con su cita literal, su URL, su fecha de consulta y la versión de la API.
+- RF-130: SI un término de la entrega no tiene una definición de Meta, ENTONCES EL SISTEMA lo marcará como propio del
+  análisis, con su fórmula, y no lo atribuirá a Meta.
+- RF-131: EL SISTEMA llamará «atribuidas» a las compras y al valor que Meta se atribuye.
+- RF-132: SI una cifra no sale de un estudio con grupo de control, ENTONCES EL SISTEMA no la llamará incremental.
+
 ## Requisitos no funcionales
 
 - **RNF-1 · Núcleo sin plataforma**: el núcleo no importa React, Next, Supabase ni APIs de Cloudflare; lo que los
@@ -327,6 +409,11 @@ no decidido.
 - (Enmienda del 2026-12-04) Un día del periodo sin fila de Meta: se avisa, porque puede ser falta de entrega o un hueco
   en la bajada; una acción que Meta omite no cuenta como cero salvo que se declare medida todo el periodo.
 - (Enmienda del 2026-12-04) Un margen de contribución fuera de (0, 1], o ausente: no hay ROAS de equilibrio ni veredicto.
+- (Enmienda del 2026-12-05) Una persona de una agencia pequeña asignada a dos competidores: ve las cifras de los dos,
+  cada una en su workspace y sin cruce. Asignarla así lo decide la agencia, y queda en la bitácora (RF-115).
+- (Enmienda del 2026-12-05) Un cliente que pasa de una agencia a otra, las dos en la plataforma: su workspace nuevo
+  empieza vacío y nada pasa del anterior, que se borra en su plazo. Si quiere su historia, la trae él con sus paquetes.
+- (Enmienda del 2026-12-05) Un workspace sin personas asignadas: nadie lo ve hasta que se asigne a alguien.
 
 ## Impacto sobre terceros (control C4)
 
@@ -370,6 +457,25 @@ entrevista de ese día y al aprobar la enmienda:
 - **Los compradores del cliente, si el registro de ventas trae sus datos** (nombre, RFC): **daño sobre quien no
   firmó**. El registro solo acepta fecha, total y número de pedidos (RF-104).
 
+De la enmienda del 2026-12-05 (workspaces B2B2C). La lista sale de la entrevista de ese día; la confirma el
+laboratorio al aprobar:
+
+- **El cliente de una agencia cuyas cifras informan la recomendación a su competidor**, porque la misma agencia
+  atiende a los dos: **daño sobre quien no firmó**. Ninguna aceptación lo cubre, así que no hay comparativas ni
+  promedios entre workspaces (RF-117 a RF-119), y cruzar clientes baja a fuera de alcance.
+- **El cliente cuyas cifras ve una persona de la agencia que no lo atiende**: lo mitiga la asignación por persona
+  (RF-114 a RF-116).
+- **El cliente que deja a la agencia y cuyas cifras se quedarían con ella**: lo mitigan el cierre y el borrado con
+  constancia (RF-124 a RF-128).
+- **Los consumidores finales del cliente**: no usan el producto y sus datos no entran (RF-122, RF-123 y RF-104).
+- **El cliente que consulta su entrega en el modelo que elige y lee atribución como causa**: lo mitiga que la entrega
+  lleve las definiciones de Meta y nombre «atribuido» lo atribuido, sin llamar incremental a nada que no venga de un
+  grupo de control (RF-129 a RF-132).
+- **El cliente cuyo workspace se suspende porque la agencia no paga, o cuya agencia deja la plataforma**: el
+  laboratorio decidió no cubrirlo con requisitos nuevos. La baja de un tenant ya es una operación probada (H9), y
+  avisarle al cliente o entregarle sus paquetes lo resuelve el contrato entre la agencia y su cliente: la plataforma
+  no tiene relación con él.
+
 ## Fuera de alcance
 
 - Publicar el MCP remoto o el frente A2A fuera de `127.0.0.1`, o registrarlos en el `.mcp.json` de un agente: gate
@@ -393,6 +499,15 @@ entrevista de ese día y al aprobar la enmienda:
   grupo de control y sería otra enmienda.
 - (Enmienda del 2026-12-04) Que la plataforma llame a Meta con el token del cliente: el análisis lee lo que alguien ya
   bajó.
+- (Enmienda del 2026-12-05) Que el cliente de una agencia entre a la plataforma, para ver o para configurar: pide un IdP
+  real y sería otra enmienda, con su C3.
+- (Enmienda del 2026-12-05) Comparativas, promedios o rankings entre clientes de una agencia, aunque acepten por
+  escrito.
+- (Enmienda del 2026-12-05) Cualquier superficie para el consumidor final, y sus datos.
+- (Enmienda del 2026-12-05) Cobrarle al cliente de la agencia, o guardar el precio entre la agencia y su cliente.
+- (Enmienda del 2026-12-05) Avisarle al cliente de la agencia cuando su workspace se suspende, o garantizarle sus
+  paquetes cuando su agencia deja la plataforma: lo resuelve el contrato entre ellos.
+- (Enmienda del 2026-12-05) Que una agencia conserve el workspace de un cliente que se fue.
 
 ## Criterios de finalización
 
@@ -403,6 +518,10 @@ entrevista de ese día y al aprobar la enmienda:
 
 Para la enmienda del 2026-12-04, los mismos cuatro sobre RF-60 a RF-105, al construirla (fase 17 del PRP-020). El
 prototipo del tablero y las pruebas de Growth NOVA son evidencia del QUÉ, no la implementación en la plataforma.
+
+Para la enmienda del 2026-12-05, los mismos cuatro sobre RF-106 a RF-132, al construirla. El plan de los workspaces
+está por hacerse; el PRP-024 adelanta los dos niveles en el almacén del análisis de anuncios y construye el glosario de
+la entrega (RF-129 a RF-132).
 
 Estado al registrar (2026-11-22): los cuatro se cumplieron en el goal (`docs/goals/plataforma-t25-reporte.md`:
 sabotajes 43/43 en rojo, validate 39/39, sexta comprobación del revisor sin bloqueantes ni menores) y en el CI del #352.
@@ -431,3 +550,9 @@ sabotajes 43/43 en rojo, validate 39/39, sexta comprobación del revisor sin blo
   y quién emite la factura?
 - [NECESITA ACLARACIÓN] (Enmienda del 2026-12-04) Si el presupuesto cambia a mitad de mes, ¿contra cuál se mide el
   porcentaje usado?
+- [NECESITA ACLARACIÓN] (Enmienda del 2026-12-05) ¿El admin de organización de la agencia entra a todos sus
+  workspaces, o solo a los que también tiene asignados?
+- [NECESITA ACLARACIÓN] (Enmienda del 2026-12-05) ¿Cuánto tiempo puede estar suspendido un workspace, por ejemplo
+  porque la agencia no pagó, antes de cerrarse?
+- [NECESITA ACLARACIÓN] (Enmienda del 2026-12-05) ¿Un workspace cerrado que espera su borrado cuenta como activo para
+  el cobro?
