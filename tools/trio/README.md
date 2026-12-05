@@ -70,6 +70,10 @@ await orquestador.aprueba('mi-inquilino', fila.task_id, huella, 'el laboratorio'
 Un departamento son tres cosas: un archivo de reglas, un motor y un `Departamento` que dice el siguiente paso. En tres
 procesos, con `./a2a`: `creaServicioA2A`, `manejadorEjecutor`, `manejadorSupervisor`, `manejadorOrquestador`.
 
+`./pglite` exporta también `enInquilino(db, ajustes, rol, fn)` (2026-12-05, sin cambiar la conducta de
+`AlmacenPglite`, que lo usa): abre una transacción, fija los ajustes que leen las políticas y baja a un rol sin bypass.
+Lo usa el almacén del análisis de anuncios de Growth NOVA con `app.agencia` y `app.espacio`.
+
 ## Lo que se trajo de Hermes
 
 Se reconstruyó el contrato, no los archivos. El mapa módulo por módulo, cada hueco de las auditorías con su cierre y las tres

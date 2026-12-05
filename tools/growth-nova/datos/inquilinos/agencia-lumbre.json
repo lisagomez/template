@@ -1,6 +1,7 @@
 {
   "_comentario": "Inquilino FICTICIO del laboratorio de Growth NOVA: una agencia que revende el sistema con su marca a una pyme sintética. Ningún dato es de una empresa real.",
   "id": "agencia-lumbre",
+  "agencia": "agencia-lumbre",
   "nombre": "Agencia Lumbre (ficticia)",
   "ficticio": true,
   "revende": true,

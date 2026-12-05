@@ -12,7 +12,10 @@ const slug = z.string().regex(/^[a-z0-9-]+$/);
 
 export const esquemaInquilinoGrowth = z.strictObject({
   _comentario: z.string().optional(),
+  /** El workspace: el inquilino que nombra el token. Un id opaco, que no se deriva del nombre del cliente (D-6). */
   id: slug,
+  /** La agencia (el tenant) a la que pertenece el workspace. La casa se atiende a sí misma: su agencia es ella. */
+  agencia: slug,
   nombre: z.string().min(1),
   ficticio: z.boolean(),
   /** Una agencia que revende a sus clientes con su marca; la casa se atiende a sí misma. */
@@ -58,6 +61,20 @@ export function registroDeInquilinos(lista: readonly unknown[]): RegistroDeInqui
   };
 }
 
+/** Los dos niveles de un workspace (PRP-024): la agencia, que es el tenant, y el workspace, que es el inquilino. */
+export interface Ambito { readonly agencia: string; readonly espacio: string }
+export const ambitoDe = (i: InquilinoGrowth): Ambito => ({ agencia: i.agencia, espacio: i.id });
+
+/**
+ * El registro con los inquilinos reales, que viven fuera del repo (D-6). En el repo solo hay ficticios: uno real ahí es
+ * error. Un id que aparece en el repo y en la carpeta también, porque un workspace no puede tener dos agencias.
+ */
+export function registroConReales(delRepo: readonly unknown[], deLaCarpeta: readonly unknown[]): RegistroDeInquilinos {
+  const reales = delRepo.map((x) => esquemaInquilinoGrowth.parse(x)).filter((i) => !i.ficticio || !i.cliente.ficticio);
+  if (reales.length) throw new Error(`inquilino real dentro del repo: ${reales.map((i) => i.id).join(', ')}`);
+  return registroDeInquilinos([...delRepo, ...deLaCarpeta]);
+}
+
 /** Rellena `{marca}`, `{cliente}` y `{firma}` en un texto de plantilla, con los datos del inquilino. */
 export function conMarca(i: InquilinoGrowth, plantilla: string): string {
   return plantilla.replaceAll('{marca}', i.marca.nombre).replaceAll('{cliente}', i.cliente.nombre).replaceAll('{firma}', i.textos.firma);
@@ -69,7 +86,7 @@ export function conMarca(i: InquilinoGrowth, plantilla: string): string {
  */
 export function inquilinoDeLaCasa(landing: { slug: string; nombre: string; ficticia: boolean; marca: MarcaResuelta }): InquilinoGrowth {
   return esquemaInquilinoGrowth.parse({
-    id: landing.slug, nombre: landing.nombre, ficticio: landing.ficticia, revende: false,
+    id: landing.slug, agencia: landing.slug, nombre: landing.nombre, ficticio: landing.ficticia, revende: false,
     cliente: { id: landing.slug, nombre: landing.nombre, ficticio: landing.ficticia },
     marca: landing.marca,
     textos: {

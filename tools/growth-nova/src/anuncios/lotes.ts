@@ -1,0 +1,138 @@
+/**
+ * La carga de un lote del análisis de anuncios (PRP-024, fase 1): se lee al cargar, no al pedir. El export y el registro
+ * se validan aquí con los lectores que ya existen, y una mezcla de configuraciones de atribución (RF-102) o un campo de
+ * más en el registro de ventas (RF-104) detienen la carga. El lote guarda lo que devuelven los lectores con sus
+ * parámetros de lectura y el margen con su base: la skill solo recibe la referencia al lote, y nadie puede probar
+ * márgenes ni lecturas al pedir hasta que salga el veredicto que quiere.
+ *
+ * Un rechazo lleva un código y no un dato: los mensajes de los lectores pueden traer fechas o nombres del cliente, y lo
+ * que se imprime lo lee el agente del laboratorio (D-1). El mensaje completo viaja aparte, en `detalle`.
+ */
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import { leeComponentes, type FilaDeComponente } from '../creativos/componentes.js';
+import { celdasDe, leePruebaAB } from '../creativos/estudio-ab.js';
+import { leeRegistro, leeVentasMeta, roasDeEquilibrio, type RegistroDeVentas, type VentasDeMeta } from '../creativos/conciliacion.js';
+
+export type TipoDeLote = 'componentes' | 'prueba_ab' | 'conciliacion';
+
+export type CodigoDeRechazo =
+  | 'lectura-invalida' | 'json-invalido' | 'export-invalido' | 'atribucion-mezclada' | 'registro-invalido'
+  | 'margen-invalido' | 'plazo-invalido' | 'control-inexistente' | 'falta-archivo';
+
+export class LoteRechazado extends Error {
+  readonly codigo: CodigoDeRechazo;
+  /** El mensaje del lector, que puede llevar datos del cliente: va a la carpeta del inquilino, nunca a la pantalla. */
+  readonly detalle: string;
+  constructor(codigo: CodigoDeRechazo, detalle: string) {
+    super(`lote rechazado: ${codigo}`);
+    this.name = 'LoteRechazado';
+    this.codigo = codigo;
+    this.detalle = detalle;
+  }
+}
+
+const opciones = { ausenteEsCero: z.boolean().default(false) };
+export const esquemaLectura = z.discriminatedUnion('tipo', [
+  z.strictObject({ tipo: z.literal('componentes'), dimension: z.string().min(1), accion: z.string().min(1), ...opciones }),
+  z.strictObject({ tipo: z.literal('prueba_ab'), accion: z.string().min(1), control: z.string().min(1).optional(), ...opciones }),
+  z.strictObject({ tipo: z.literal('conciliacion'), accion: z.string().min(1), ...opciones }),
+]);
+export type Lectura = z.output<typeof esquemaLectura>;
+
+/** Lo que los lectores devolvieron, por tipo. Es lo único del cliente que el agente lee. */
+export type DatosDelLote =
+  | { readonly tipo: 'componentes'; readonly filas: readonly FilaDeComponente[] }
+  | { readonly tipo: 'prueba_ab'; readonly filas: readonly FilaDeComponente[]; readonly porcentajes: Readonly<Record<string, number | null>> }
+  | { readonly tipo: 'conciliacion'; readonly meta: VentasDeMeta };
+
+export interface EntradaDeLote {
+  readonly lectura: unknown;
+  /** Los bytes del export tal como llegaron. En la prueba A/B es `{celdas, insights}`, como el CLI de creativos. */
+  readonly export: Uint8Array;
+  /** Solo en la conciliación: los bytes del registro de ventas, de tres columnas (RF-104). */
+  readonly registro?: Uint8Array;
+  /** Solo en la conciliación, y obligatorio (D-4): el margen como texto exacto, en (0, 1], y la base en que se calcula. */
+  readonly margen?: string;
+  readonly baseMargen?: string;
+  /** D-3: sin valor por omisión. */
+  readonly plazoDias: number;
+  readonly cargadoPor: string;
+  readonly ahora: Date;
+}
+
+export interface LoteListo {
+  readonly lote: string;
+  readonly tipo: TipoDeLote;
+  readonly lectura: Lectura;
+  readonly datos: DatosDelLote;
+  readonly registro: RegistroDeVentas | null;
+  readonly margen: string | null;
+  readonly baseMargen: string | null;
+  readonly llave: Uint8Array | null;
+  readonly huellaExport: string;
+  readonly huellaRegistro: string | null;
+  readonly huellaMargen: string | null;
+  readonly cargadoEn: string;
+  readonly cargadoPor: string;
+  readonly venceEn: string;
+}
+
+/** sha256 de los bytes tal como llegaron: el cliente la compara con `sha256sum`. */
+export const huellaDeBytes = (b: Uint8Array): string => `sha256:${createHash('sha256').update(b).digest('hex')}`;
+
+/** El margen tiene poca entropía: su sha256 se invierte probando mil valores. Va con HMAC y una llave por lote. */
+export const huellaDelMargen = (margen: string, llave: Uint8Array): string => `hmac-sha256:${createHmac('sha256', llave).update(margen).digest('hex')}`;
+
+const MARGEN = /^(0\.\d*[1-9]\d*|1(\.0+)?)$/;
+const DIA_MS = 86_400_000;
+
+const json = (b: Uint8Array, que: string): unknown => {
+  try { return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(b)); } catch (e) { throw new LoteRechazado('json-invalido', `${que}: ${(e as Error).message}`); }
+};
+
+const lee = <T>(codigo: CodigoDeRechazo, f: () => T): T => {
+  try { return f(); } catch (e) {
+    const m = (e as Error).message;
+    throw new LoteRechazado(codigo === 'export-invalido' && /mezcla configuraciones de atribución/.test(m) ? 'atribucion-mezclada' : codigo, m);
+  }
+};
+
+function datosDe(l: Lectura, exportado: unknown): DatosDelLote {
+  const o = { ausenteEsCero: l.ausenteEsCero };
+  if (l.tipo === 'componentes') return { tipo: l.tipo, filas: lee('export-invalido', () => leeComponentes(exportado, l.dimension, l.accion, o)) };
+  if (l.tipo === 'conciliacion') return { tipo: l.tipo, meta: lee('export-invalido', () => leeVentasMeta(exportado, l.accion, o)) };
+  const prueba = exportado as { celdas?: unknown; insights?: unknown };
+  const filas = lee('export-invalido', () => leePruebaAB({ celdas: prueba?.celdas, insights: prueba?.insights }, l.accion, o));
+  const porcentajes = Object.fromEntries(lee('export-invalido', () => celdasDe(prueba?.celdas)).map((c) => [c.id, c.porcentaje]));
+  if (l.control != null && !filas.some((f) => f.componente === l.control || f.etiqueta === l.control)) {
+    throw new LoteRechazado('control-inexistente', `el control «${l.control}» no es una celda de la prueba`);
+  }
+  return { tipo: l.tipo, filas, porcentajes };
+}
+
+export function preparaLote(e: EntradaDeLote): LoteListo {
+  const parsed = esquemaLectura.safeParse(e.lectura);
+  if (!parsed.success) throw new LoteRechazado('lectura-invalida', parsed.error.issues.map((i) => `${i.path.join('.') || 'raíz'}: ${i.message}`).join('; '));
+  const lectura = parsed.data;
+  if (!Number.isInteger(e.plazoDias) || e.plazoDias < 1) throw new LoteRechazado('plazo-invalido', 'el plazo de retención (D-3) es un número entero de días, sin valor por omisión');
+  const datos = datosDe(lectura, json(e.export, 'export'));
+  const concilia = lectura.tipo === 'conciliacion';
+  if (concilia !== (e.registro != null)) throw new LoteRechazado('falta-archivo', concilia ? 'la conciliación pide el registro de ventas' : 'solo la conciliación lleva registro de ventas');
+  const registro = e.registro ? lee('registro-invalido', () => leeRegistro(json(e.registro!, 'registro'))) : null;
+  let llave: Uint8Array | null = null;
+  if (concilia) {
+    if (e.margen == null || !MARGEN.test(e.margen) || !e.baseMargen?.trim()) throw new LoteRechazado('margen-invalido', 'la conciliación pide el margen de contribución en (0, 1], como texto, y su base (D-4)');
+    lee('margen-invalido', () => roasDeEquilibrio(Number(e.margen)));
+    llave = new Uint8Array(randomBytes(32));
+  } else if (e.margen != null) {
+    throw new LoteRechazado('margen-invalido', 'solo la conciliación lleva margen');
+  }
+  return {
+    lote: `lote-${randomUUID()}`, tipo: lectura.tipo, lectura, datos, registro,
+    margen: concilia ? e.margen! : null, baseMargen: concilia ? e.baseMargen!.trim() : null, llave,
+    huellaExport: huellaDeBytes(e.export), huellaRegistro: e.registro ? huellaDeBytes(e.registro) : null,
+    huellaMargen: llave ? huellaDelMargen(e.margen!, llave) : null,
+    cargadoEn: e.ahora.toISOString(), cargadoPor: e.cargadoPor, venceEn: new Date(e.ahora.getTime() + e.plazoDias * DIA_MS).toISOString(),
+  };
+}

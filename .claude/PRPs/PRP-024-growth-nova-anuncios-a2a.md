@@ -371,6 +371,8 @@ create table if not exists gn_constancias (  -- conteos y huellas, sin contenido
 > verde, para partir de una base conocida.
 
 ### Fase 1: Almacén por inquilino con RLS
+**Estado**: hecha el 2026-12-05, rama `growth-nova/anuncios-a2a`. `pruebas/anuncios-almacen.ts`, 12 pruebas con sus
+sabotajes, más la guarda de `./pglite` en `estructura.ts`: Growth NOVA 70/70 y el trío 143/143.
 **Objetivo**: la migración propuesta, el helper extraído del trío, `AlmacenDeAnuncios` con sus dos roles, la carga
 de lotes con los lectores existentes y las huellas de bytes, el registro de inquilinos reales fuera del repo, y el
 rechazo de un `GROWTH_NOVA_HOME` dentro del repo.
@@ -484,6 +486,26 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
+
+### 2026-12-05: una validación antes de la promesa lanza en síncrono
+- **Error**: `enInquilino` validaba el rol y los ajustes y después devolvía `db.transaction(...)`. Un nombre inválido
+  lanzaba antes de que hubiera promesa, y `assert.rejects` no lo veía: la prueba cayó con el error suelto.
+- **Fix**: la función es `async`, así que toda validación sale como rechazo.
+- **Aplicar en**: toda función que devuelve una promesa y valida antes de crearla.
+
+### 2026-12-05: la versión del trío no se sube por un export nuevo
+- **Error**: el PRP pedía subir el trío a una versión menor por exportar `enInquilino`. El inventario lleva la versión
+  dentro del nombre del activo (`TPL-trio … (0.1.0)`), y el PRP-019 ya tiene planeado el paso a 0.2.0 en otra rama.
+- **Fix**: el trío queda en 0.1.0 con el export anotado en su README. Growth NOVA lo importa por ruta relativa al
+  `dist`, como las demás piezas, así que la versión no decide nada.
+- **Aplicar en**: antes de subir la versión de una herramienta, buscar dónde la repite el inventario y quién más la
+  tiene planeada.
+
+### 2026-12-05: un PRP nuevo mueve la vista del inventario
+- **Error**: el primer `validate` del #412 dio rojo en `verifica:inventario`: un PRP suma una unidad a
+  `TPL-especificaciones` y `inventario/INVENTARIO.md` quedó con la cuenta vieja.
+- **Fix**: `npm run inventario:vista` y su commit.
+- **Aplicar en**: todo archivo nuevo que caiga en un activo del inventario (PRP, spec, goal, herramienta).
 
 ---
 
