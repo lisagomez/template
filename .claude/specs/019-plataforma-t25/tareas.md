@@ -58,3 +58,23 @@
   enmascarado, con su prueba y contraprueba (RF-57 a RF-59, #383).
 - [ ] **TAR-27 · El borde para un cliente**: la revisión de la AISIA del borde (contrato y aviso del cliente, revisión
   legal de la LFPDPPP, IdP real, R2, coste y límite de gasto medidos).
+
+## Enmienda del 2026-12-04 — fase 17 del PRP-020 (bloqueada)
+
+- [x] **TAR-28 · Enmienda aprobada** por el laboratorio el 2026-12-04 (RF-60 a RF-105), con su impacto sobre terceros
+  (C4) confirmado (#408).
+- [x] **TAR-29 · Análisis de anuncios en Growth NOVA**: prueba A/B (#406) y conciliación de ventas con ROAS de
+  equilibrio (#409), con prueba y contraprueba (RF-97 a RF-105).
+- [ ] **TAR-30 · Las cinco dudas de la enmienda**: «solo avisar» frente a RF-33, quién ve el registro de
+  infraestructura, la lista cerrada de cambios reversibles por aplicación, qué es un análisis y el proveedor de
+  pagos, y el presupuesto que cambia a mitad de mes.
+- [ ] **TAR-31 · Índice de aplicaciones por tenant** en el plano de control, con RLS forzada y el sabotaje de RF-8
+  extendido a RF-62 (RF-60 a RF-68).
+- [ ] **TAR-32 · Ajustes del tenant**, guardados por tenant y aplicación (RF-69 a RF-87), con los sabotajes de guardar
+  una llave (RF-80, RF-81) y de aplicar en modo agente un cambio que sube el gasto (RF-77).
+- [ ] **TAR-33 · CDC del prompt de la conversación** y de su clase de routing (C1 y C8), con su caso de regresión;
+  después, la conversación (RF-92 a RF-96).
+- [ ] **TAR-34 · Dictado y voz** con `tools/dictado` y `tools/bucle-voz` (RF-88 a RF-91). Procesar fuera de la máquina
+  o guardar audio, solo con la AISIA firmada.
+- [ ] **TAR-35 · Growth NOVA como aplicación del índice**, con su contrato único (RF-60, RF-1).
+- [ ] **TAR-36 · Revisor fresco y validate** de la fase 17 (RNF-6 a RNF-8).

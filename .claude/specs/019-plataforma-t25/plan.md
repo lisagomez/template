@@ -7,6 +7,10 @@
 > **Enmienda del 2026-11-28** (RF-48 y RF-57 a RF-59): la fila «Enmienda» describe lo que ya construyó la fase 14 del
 > PRP-020 (#383); aprobada con la de la spec el mismo día.
 >
+> **Enmienda del 2026-12-04** (RF-60 a RF-105, #408): aprobada por el laboratorio con la de la spec. Sus tres filas dicen
+> qué ya existe y qué no: el análisis de anuncios está construido en Growth NOVA, fuera de `tools/plataforma`; el índice
+> y los ajustes están por construir en la fase 17 del PRP-020, bloqueada. Su C3 está en «Seguridad (C3)».
+>
 > Diagnóstico de forma: **GRAFO** (`docs/goals/plataforma-t25-grafo.json`: 21 nodos, 36 aristas, 14 lazos). El plan por
 > fases salió de `grafo2plan.py` y está completo en `docs/goals/plataforma-t25-plan.md`.
 
@@ -27,6 +31,9 @@
 | Borde emulado: D1 por binding, Durable Objects, R2 | `borde/`, `src/borde/` | RF-48, RF-49 |
 | Enmienda · borde en una cuenta de Cloudflare: guarda de cuenta, borrado por prefijo, enmascarado, medición | `src/laboratorio/cloudflare-cuenta.ts`, `src/laboratorio/cli-borde-real.ts`, `pruebas/borde-real.ts` | RF-48, RF-57 a RF-59 |
 | Operación §9: celdas, mover tenant, restaurar, error budget, baja, costo, matriz | `src/operacion/`, `migraciones/004_estado_anillo.sql` | RF-50 a RF-56 |
+| Enmienda del 2026-12-04 · índice de aplicaciones por tenant: versión, módulos y alcance de lo que recibe cada cliente | **Por construir** (fase 17 del PRP-020): en el plano de control, junto a tenants y celdas, con RLS forzada | RF-60 a RF-68 |
+| Enmienda del 2026-12-04 · ajustes del tenant: modo de operación, conexiones, infraestructura sin llaves, cobro, consumo, dictado y conversación | **Por construir** (fase 17). Prototipo: la pestaña Ajustes del tablero bayesiano y la página «Pregúntale al tablero de Meta» (artefactos del laboratorio). La voz, con `tools/dictado` y `tools/bucle-voz`; el presupuesto, sobre lo de RF-31 a RF-33 y RF-43 | RF-69 a RF-96 |
+| Enmienda del 2026-12-04 · análisis de anuncios: prueba A/B de Meta y conciliación de ventas con ROAS de equilibrio | **Construido en Growth NOVA**, fuera de esta herramienta: `tools/growth-nova/src/creativos/estudio-ab.ts` (#406) y `conciliacion.ts` (#409), con `pruebas/prueba-ab.ts` y `pruebas/conciliacion.ts`. Falta que Growth NOVA entre como aplicación del índice (RF-60) | RF-97 a RF-105 |
 
 ## Requisitos no funcionales y qué los prueba
 
@@ -52,7 +59,25 @@
 La superficie de entrada (MCP remoto, A2A, web, IdP) se modeló en las propuestas del goal
 (`docs/goals/plataforma-t25-propuestas/`); publicarla exige C3 + C4 firmados (CDC 6) y sigue en `127.0.0.1`.
 
+**Enmienda del 2026-12-04 (fase 17, por construir).** Activos nuevos: el índice y los ajustes de cada tenant, el
+registro de su infraestructura (metadatos, nunca valores), su presupuesto y, si se enciende, su audio. Atacantes:
+
+- **O7 · Inyección por los datos que lee la conversación**: el nombre de una campaña o de un anuncio con
+  instrucciones. Mitiga que la conversación no tenga herramientas que cambien nada y responda solo texto (RF-92). No
+  medido.
+- **O8 · Reconocimiento con el registro de infraestructura**: dice qué servicios y variables usa el cliente. Quién lo
+  ve es una duda abierta de la spec.
+- **O9 · Un admin comprometido pasa una aplicación a modo agente**: mitigan la aprobación (RF-65) y que lo que mueve
+  dinero espere a una persona en cualquier modo (RF-77). Queda en la bitácora.
+- **O10 · Una llave pegada en un campo de los ajustes**: mitigan RF-80 y RF-81, con un sabotaje que intenta
+  guardarla.
+
+El prompt de la conversación y su clase de routing son CDC (C1 y C8); procesar voz fuera de la máquina de quien habla,
+o guardar audio, exige la AISIA firmada. Ninguno de los dos está firmado.
+
 ## Gobernanza
 
 Firmados por el laboratorio el 2026-11-22: el Oráculo 1.6.0 lee su contrato generado y ese contrato entra al registro
-`generados` (`BITACORA-CDC.md`). Con decisión anotada y sin firmar: CDC 4 a 7 (`plataforma-t25-propuestas/cdc-propuestas.md`).
+`generados` (`BITACORA-CDC.md`). Con decisión anotada y sin firmar: CDC 4 a 7 (`plataforma-t25-propuestas/cdc-propuestas.md`). Enmienda del
+2026-12-04: aprobada por el laboratorio (#408); el CDC del prompt de la conversación y la AISIA de la voz, sin firma
+(fase 17 del PRP-020).
