@@ -191,6 +191,25 @@ test('glosario de la entrega: definición, URL, fecha y trampas salen de la entr
   assert.equal(mer.clase, 'propio', 'el MER de Meta no es el MER de negocio del glosario');
 });
 
+/** El registro de citas del glosario: cada cita buscada literal en su página de Meta (`scripts/verifica-citas.mjs`). */
+const REGISTRO = JSON.parse(readFileSync(new URL('../../glosario-meta/fuentes/citas.json', import.meta.url), 'utf8')) as { paginas: Record<string, { citas: { texto: string; encontrada: boolean }[] }> };
+const verificada = (c: { url: string; texto: string }) => (REGISTRO.paginas[c.url]?.citas ?? []).some((x) => x.encontrada && x.texto === c.texto);
+
+test('las citas de la salida salen del glosario y están verificadas literal en su página (contraprueba: una cita retocada no lo está)', () => {
+  const l = lotesGuardados();
+  for (const tipo of ['prueba_ab', 'conciliacion'] as const) {
+    const { citas } = salidaDelLote(l[tipo]) as { citas: Record<string, { url: string; texto: string; glosario: string }> };
+    assert.ok(Object.keys(citas).length > 0, tipo);
+    for (const [k, c] of Object.entries(citas)) {
+      const e = entrada(c.glosario);
+      assert.ok([e.definicion, e.vigencia.cita, e.agregacionCita].some((x) => x?.texto === c.texto && x.url === c.url), `${tipo}.${k} no es una cita de ${c.glosario}`);
+      assert.ok(verificada(c), `${tipo}.${k} no está verificada en el registro del glosario`);
+    }
+    const una = Object.values(citas)[0]!;
+    assert.equal(verificada({ ...una, texto: `${una.texto} ` }), false, 'la contraprueba no vio la cita retocada');
+  }
+});
+
 const PALABRA = /incremental/i;
 const incrementales = (entradas: readonly { campo: string; id: string | null; nombre: string; etiqueta: string; formula: string }[]) =>
   entradas.filter((e) => PALABRA.test(`${e.id ?? ''} ${e.nombre} ${e.etiqueta} ${e.formula}`)).map((e) => e.campo);

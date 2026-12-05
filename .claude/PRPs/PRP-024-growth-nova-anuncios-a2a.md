@@ -386,16 +386,17 @@ rechazo de un `GROWTH_NOVA_HOME` dentro del repo.
 - RF-102 y RF-104 fallan en la carga.
 
 ### Fase 2: Las tres skills A2A de solo lectura
-**Estado (2026-12-05)**: hecha, salvo que `CITAS_*` salga del glosario: 10 de sus 12 citas no tienen entrada en
-`tools/glosario-meta` (ver Aprendizajes), y agregarlas espera la decisión del laboratorio. `pruebas/anuncios-a2a.ts`,
-9 pruebas: Growth NOVA 79/79, con la L15 del contrato en verde y el contrato en 0.2.0.
+**Estado (2026-12-05)**: hecha. Las 9 citas que faltaban entraron al glosario por el #413, y `CITAS_*` sale de sus
+entradas con `citaDelGlosario`; cada cita de la salida dice de qué entrada viene. `pruebas/anuncios-a2a.ts`,
+10 pruebas: Growth NOVA 80/80, con la L15 del contrato en verde y el contrato en 0.2.0.
 **Objetivo**: las skills en el contrato, el manejador sobre el almacén, los esquemas estrictos de salida con su
 glosario de la entrega, las citas de los análisis sacadas del glosario, el agente de `pide` con el subconjunto de
 skills, y el rechazo de cualquier otra skill para un inquilino real.
 **Validación**:
 - cada campo de salida tiene su id del glosario o su fórmula propia, y una salida con un campo sin ninguno de los dos
   sale en rojo;
-- `CITAS_*` es idéntico a la cita de su entrada del glosario (sabotaje: editar una copia la pone en rojo);
+- `CITAS_*` es la cita de su entrada del glosario y está verificada literal en `fuentes/citas.json` (contraprueba:
+  una cita retocada no está en el registro);
 - «incremental» no aparece en ninguna salida de las tres skills;
 - la Agent Card sale del contrato (prueba tipo L15);
 - la huella A2A es igual a la directa en las tres skills;
@@ -520,14 +521,14 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
   marketing, y aquí solo entre el de Meta.
 - **Aplicar en**: todo lo que se rotule con una entrada del glosario: alinear también la unidad y cómo se obtuvo.
 
-### 2026-12-05: 10 de las 12 citas de Meta de los análisis no están en el glosario
+### 2026-12-05: 9 de las 12 citas de Meta de los análisis no estaban en el glosario
 - **Error**: `CITAS_PRUEBA_AB` (8) y `CITAS_CONCILIACION` (4) se verificaron el 2026-12-04 con el lector del glosario,
-  pero no quedaron en él: solo `ventana` y `noMezclar` coinciden con una entrada. Tampoco hay entrada para
-  `attribution_setting`, un campo que la conciliación lee. El criterio «`CITAS_*` sale del glosario» no se cumple
-  sin agregarlas.
-- **Fix**: pendiente. Agregarlas pide entradas nuevas en `fichas/medicion.json`, verificarlas con
-  `scripts/verifica-citas.mjs` contra las páginas públicas de Meta (sin token) para que L2 las encuentre en
-  `fuentes/citas.json`, y regenerar `GLOSARIO.md`.
+  pero no quedaron en él: solo `fecha`, `ventana` y `noMezclar` coincidían con una cita guardada en una entrada
+  (en `vigencia`, `definicion` y `agregacionCita`). Tampoco había entrada para `porConjunto`: `attribution_setting`
+  está en los descartes. Un primer conteo dijo 10; eran 9.
+- **Fix**: el laboratorio eligió agregarlas (#413): 8 reglas `prueba_ab_*` y `regla_atribucion_por_conjunto` en
+  `src/entradas/medicion.ts`, verificadas con `scripts/verifica-citas.mjs` contra las páginas públicas de Meta (sin
+  token): 628 citas en 115 páginas, ninguna sin encontrar. `CITAS_*` sale de ellas con `citaDelGlosario`.
 - **Aplicar en**: una cita «verificada con el lector» que no entra al glosario es otra copia: se agrega o se declara.
 
 ### 2026-12-05: un PRP nuevo mueve la vista del inventario
@@ -565,7 +566,7 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
   registro sí la tiene.
 - [ ] **El percentil va con su método.** Hay cuatro implementaciones en `tools/` con métodos distintos. Con n = 40 y
   rango más cercano, el p95 es el valor 38; se escribe junto a la cifra.
-- [ ] **Las citas de los análisis son copias del glosario.** `CITAS_CONCILIACION` dice «las mismas citas del
+- [x] **Las citas de los análisis son copias del glosario.** `CITAS_CONCILIACION` dice «las mismas citas del
   glosario, verificadas el 2026-12-04»: hoy coinciden, pero nada impide que una cambie y la otra no. Por eso salen del
   glosario. Y no todo lo que entrega el análisis es de Meta: el MER y el ROAS de equilibrio tienen entrada de clase
   `negocio`, y la probabilidad de ser la mejor y la pérdida esperada son del modelo. Rotularlas «de Meta» rompería

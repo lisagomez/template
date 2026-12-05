@@ -8,7 +8,8 @@ import { z } from 'zod';
 
 const num = z.number();
 const intervalo = z.tuple([num, num, num]).nullable();
-const cita = z.strictObject({ url: z.string().regex(/^https:\/\//), texto: z.string().min(1) });
+/** Cada cita dice de qué entrada de `tools/glosario-meta` sale (RF-130): quien la lea puede ir a su entrada. */
+const cita = z.strictObject({ url: z.string().regex(/^https:\/\//), texto: z.string().min(1), glosario: z.string().regex(/^[a-z0-9_]+$/) });
 const decision = z.strictObject({ tipo: z.enum(['decidido', 'explorar']), porque: z.string(), umbral: num }).nullable();
 
 const estimacion = {
