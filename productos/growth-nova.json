@@ -20,7 +20,7 @@
    "los eslabones de la cadena (socios, revendedores, aliados), que no se quedan bajo su piso"
   ],
   "forma": "B2B de marca blanca, agent first",
-  "propuesta": "entrevista solo lo que falta, arma un expediente con fuente y huella, rehace los casos de uso con cada respuesta, decide adquisición con un kernel bayesiano y presenta los términos de la red probados en los escenarios del pre-mortem para que quien decide escoja; opera en dry-run y deja lo irreversible a una persona"
+  "propuesta": "entrevista solo lo que falta, arma un expediente con fuente y huella, rehace los casos de uso con cada respuesta, decide adquisición con un kernel bayesiano y presenta los términos de la red probados en los escenarios del pre-mortem para que quien decide escoja; opera en dry-run y deja lo irreversible a una persona; con los datos de un cliente, analiza su export de Meta (componentes del anuncio, prueba A/B y ventas atribuidas frente a registradas) por A2A en loopback: solo agregados, con registro de entregas, borrado verificado y un plazo que solo se alarga con la petición escrita del cliente"
  },
  "niveles": [
   {
@@ -107,15 +107,19 @@
   "base": [
    {
     "id": "TPL-trio",
-    "para": "la entrevista multi-turno (pide/responde), el servicio A2A y el motor del supervisor"
+    "para": "la entrevista multi-turno (pide/responde), el servicio A2A, el motor del supervisor y el ámbito por workspace en PGlite (enInquilino)"
    },
    {
     "id": "TPL-plataforma",
-    "para": "el contrato único: Agent Card, tools/list y --help generados"
+    "para": "el contrato único (Agent Card, tools/list y --help generados) y las trazas sin contenido (./obs)"
    },
    {
     "id": "TPL-analista-producto",
     "para": "el verificador de casos de uso (verifica-evidencia)"
+   },
+   {
+    "id": "TPL-glosario-meta",
+    "para": "las definiciones, las citas literales y el catálogo de dimensiones de Meta que lleva cada entrega del análisis de anuncios"
    }
   ]
  },
@@ -123,15 +127,27 @@
   {
    "id": "a2a-local",
    "tipo": "interno",
-   "que": "el agente A2A en 127.0.0.1: entrevista, casos de uso, estrategia y siguiente decisión"
+   "que": "el agente A2A en 127.0.0.1: entrevista, casos de uso, estrategia y siguiente decisión, y las tres skills del análisis de anuncios (growth-nova.anuncios_componentes, growth-nova.anuncios_prueba_ab y growth-nova.anuncios_conciliacion), las únicas que abre un inquilino real"
   },
   {
    "id": "remote-control",
    "tipo": "interno",
-   "que": "el CLI (cola, aprueba) desde Claude Code Remote Control; no es un bot de chat"
+   "que": "el CLI (cola, aprueba y los comandos anuncios-*) desde Claude Code Remote Control; no es un bot de chat"
   }
  ],
- "terceros": [],
+ "terceros": [
+  {
+   "quien": "Meta (Marketing API, Insights)",
+   "recibe": "nada del laboratorio: el cliente baja su export con su propio acceso y lo entrega por el canal que él elige",
+   "datosPersonales": false,
+   "decision": "D-2 de la AISIA de datos reales, decidida por el laboratorio el 2026-12-05: el cliente baja el export",
+   "costo": {
+    "naturaleza": "supuesto",
+    "fuente": "docs/goals/growth-nova-propuestas/aisia-anuncios-datos-reales.md",
+    "nota": "al laboratorio no le cuesta nada: no llama a Meta ni maneja un token; el acceso y su costo, si lo hay, son del cliente"
+   }
+  }
+ ],
  "pricing": {
   "variables": [
    "clientes activos de la agencia",
@@ -166,14 +182,14 @@
  "respaldo": {
   "inventario": null,
   "falta": "va en el contrato",
-  "procedimiento": "ninguno en laboratorio",
+  "procedimiento": "ninguno. La base del análisis de anuncios no se respalda (pregunta 2 del PRP-024, decidida por el laboratorio el 2026-12-06): un respaldo sobreviviría al borrado al vencer el plazo (D-3). Si se pierde la máquina se pierden los lotes y el registro de entregas; el cliente conserva su export y su constancia de borrado",
   "rpoRto": "desconocidos",
   "gate3": false
  },
  "retencion": {
-  "decision": "abierta: la decide el laboratorio con el contrato",
+  "decision": "abierta: la decide el laboratorio con el contrato (D-3 de la AISIA de datos reales)",
   "plazos": null,
-  "falta": "sin contrato no hay plazos",
+  "falta": "sin contrato no hay plazos. En el análisis de anuncios cada lote lleva el suyo desde la carga; se alarga solo antes de vencer, con la petición escrita del cliente y una constancia, y cada comando avisa de los vencidos",
   "salida": null,
   "restauracion": null,
   "bloqueoMaximoDias": null,
@@ -184,7 +200,7 @@
    "gestionado"
   ],
   "tamanos": null,
-  "falta": "sin cliente ni carga medida no hay tamaños; el laboratorio corre todo en 127.0.0.1",
+  "falta": "sin cliente no hay tamaños; el laboratorio corre todo en 127.0.0.1. Medido con sintéticos el 2026-12-06 (README, tools/growth-nova/evidencia/p95-anuncios.json): un pedido del análisis de anuncios en un proceso nuevo tarda ~0.8 s y llega a ~450 MB, y crear la base, ~820 MB una vez",
   "exige": {
    "region": {
     "decision": "sin decisión propia: el expediente lleva palabras de clientes (C4)",
