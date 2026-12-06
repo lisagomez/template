@@ -60,7 +60,8 @@ export function leeVentasMeta(respuesta: unknown, accion: string, o: OpcionesDeL
     const gasto = numero(f.spend);
     if (gasto == null) throw new Error(`la fila ${i + 1} no trae spend`);
     const d = { fecha: f.date_start, gasto, compras: accionDe(f, 'actions', accion, o.ausenteEsCero === true), valor: accionDe(f, 'action_values', accion, o.ausenteEsCero === true) };
-    porFecha.set(d.fecha, [...(porFecha.get(d.fecha) ?? []), d]);
+    const dia = porFecha.get(d.fecha); // agregar, no copiar: copiar la lista en cada fila es cuadrático
+    if (dia) dia.push(d); else porFecha.set(d.fecha, [d]);
   });
   const dias = [...porFecha.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([fecha, ds]) => ({
     fecha, gasto: ds.reduce((a, d) => a + d.gasto, 0), compras: sumaONull(ds.map((d) => d.compras)), valor: sumaONull(ds.map((d) => d.valor)),

@@ -10,7 +10,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ADVERTENCIA_CORRELACIONAL, analizaComponentes, consultaDeComponente, leeComponentes, type AnalisisDeComponentes } from '../dist/index.js';
+import { ADVERTENCIA_CORRELACIONAL, analizaComponentes, consultaDeComponente, estimaGrupos, leeComponentes, leeVentasMeta, type AnalisisDeComponentes } from '../dist/index.js';
 import { ACCION_PLANTADA, TITULOS_PLANTADOS, conversionEsperada, respuestaDeTitulos, type Entrega } from '../dist/sinteticos/index.js';
 
 const SEMILLAS = [7, 8, 9];
@@ -83,4 +83,20 @@ test('CLI: arma la consulta sin llamar a Meta y analiza una respuesta guardada',
   const escrito = JSON.parse(readFileSync(salida, 'utf8')) as { rows: { componente: string; p_mejor_pct: number }[]; meta: { label: string; value: string }[] };
   assert.equal(escrito.rows.length, TITULOS_PLANTADOS.length);
   assert.ok(escrito.meta.some((m) => m.label === 'Advertencia' && m.value === ADVERTENCIA_CORRELACIONAL));
+});
+
+test('agrupar las filas es lineal: 60,000 filas de un solo grupo o de un solo día tardan menos de 1 s (PRP-024, fase 7)', () => {
+  // Copiar la lista del grupo en cada fila era cuadrático: 40 de los 65 ms del análisis con 13,500 filas, y 20 s con 60,000
+  // en un grupo (medido el 2026-12-06). Agregando tarda milisegundos; el segundo de margen absorbe una máquina lenta.
+  const N = 60_000;
+  const filas = Array.from({ length: N }, () => ({ componente: 'unico', etiqueta: 'unico', fecha: null, impressions: 1000, clicks: 10, spend: 1, conversiones: 1, valor: 1 }));
+  let t = performance.now();
+  const g = estimaGrupos(filas, { semilla: 1, muestras: 50 });
+  assert.equal(g.componentes[0]!.impresiones, 1000 * N);
+  assert.ok(performance.now() - t < 1000, `agrupar ${N} filas de un componente tardó ${Math.round(performance.now() - t)} ms`);
+  const dia = { date_start: '2026-11-02', date_stop: '2026-11-02', spend: '1.00' };
+  t = performance.now();
+  const v = leeVentasMeta({ data: Array.from({ length: N }, () => dia) }, ACCION_PLANTADA, { ausenteEsCero: true });
+  assert.equal(v.dias.length, 1);
+  assert.ok(performance.now() - t < 1000, `agrupar ${N} filas de un día tardó ${Math.round(performance.now() - t)} ms`);
 });
