@@ -23,6 +23,13 @@ for (const [subpath, destino] of Object.entries(PAQUETE.exports)) {
   })
 }
 
+test('`./obs` da el trazador, el colector y el error visible, y nada que levante un servidor por su cuenta', async () => {
+  const o = (await import(`${PAQUETE.name}/obs`)) as Record<string, unknown>
+  assert.deepEqual(Object.keys(o).sort(), ['AREAS', 'SCHEMA_URL', 'SEMCONV', 'arbol', 'clasificaError', 'errorVisible', 'forma', 'huellaError', 'leeSpans', 'leeTraceparent', 'permitido', 'servidorColector', 'sinObs', 'trazador'])
+  const v = (o.errorVisible as (a: string, n: number, origen: string, m: string, t: string) => { texto: string })('datos', 4, 'consumidor', 'falla', 'a'.repeat(32))
+  assert.match(v.texto, /^t25-dat-004 · traza a{32}$/)
+})
+
 test('`./superficies` da los cuatro servidores y sus metadatos, y nada interno', async () => {
   const s = (await import(`${PAQUETE.name}/superficies`)) as Record<string, unknown>
   assert.deepEqual(Object.keys(s).sort(), ['metadatosIdp', 'metadatosRecurso', 'servidorA2A', 'servidorIdp', 'servidorMcpRemoto', 'servidorWeb', 'tarjeta'])
