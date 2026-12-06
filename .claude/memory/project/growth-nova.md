@@ -1,14 +1,16 @@
 # Growth NOVA: en qué quedamos
 
-**Al día al:** 2026-12-05
+**Al día al:** 2026-12-06
 
-> 05/12: **el análisis de anuncios con datos reales**, por pasos. La AISIA va sin firmar (#412): el laboratorio
-> decidió D-1 (el cliente lee sus resultados en el modelo que elija, con su cuenta), D-2 (el cliente baja el export de
-> Meta), D-6 (marca blanca, el cliente solo como id opaco) y D-7 (A2A en 127.0.0.1, sin modelo). Faltan D-3
-> (retención), D-4 (el margen por escrito con su base) y D-5 (el acuerdo escrito). El PRP-024, aprobado el mismo día,
-> lo construye como skills A2A de solo lectura por workspace: las fases 1 y 2 están en el #414 (almacén con RLS
-> forzada en agencia y workspace, las tres skills y el glosario de la entrega), y faltan de la 3 a la 7. La spec 019
-> lo ampara con la enmienda B2B2C (#411).
+> 06/12: **el análisis de anuncios con datos reales**, por pasos (PRP-024, aprobado el 05/12): skills A2A de solo
+> lectura por workspace. Las fases 1 y 2 entraron con el #414 (almacén con RLS forzada en agencia y workspace, las
+> tres skills, el glosario de la entrega) y la 3 y la 4 con el #416 (registro de entregas con huellas, el CLI del
+> laboratorio, borrado verificado y RF-123). La 5 (trazas sin contenido, con la plataforma 0.7.0 y su `./obs`) va en
+> la rama `growth-nova/anuncios-trazas`. Faltan la 6 (p95) y la 7 (manifiesto, README, revisor). La AISIA sigue sin
+> firmar (#412). El laboratorio decidió D-1 (el cliente lee sus resultados en el modelo que elija, con su cuenta), D-2
+> (el cliente baja el export de Meta), D-6 (marca blanca, el cliente solo como id opaco) y D-7 (A2A en 127.0.0.1, sin
+> modelo); faltan D-3 (retención), D-4 (el margen por escrito con su base) y D-5 (el acuerdo escrito). La spec 019 lo
+> ampara con la enmienda B2B2C (#411).
 
 > 04/12: **análisis de anuncios de Meta en `main`**: el Poisson exacto del kernel (#404), los componentes del anuncio
 > con el catálogo de dimensiones del glosario (#405), la prueba A/B (#406) y la conciliación de ventas con ROAS de
@@ -41,6 +43,8 @@ HIL es la sala de `tools/sala-a2a`. La evidencia vive en `docs/goals/growth-nova
   agrega allí primero.
 - El aislamiento que importa probar es entre dos workspaces de la misma agencia, no entre dos agencias: una agencia
   atiende a competidores, y una política que filtre solo por agencia pasa las pruebas entre agencias distintas.
+- Las trazas del CLI usan dos trazadores, el del CLI y el del agente: con uno compartido, el contexto del proceso une
+  al agente con el comando aunque el `traceparent` no viaje, y la prueba del árbol no lo vería (06/12).
 - Los datos del tablero salen de guiones del scratchpad de la sesión. La copia durable de cada guion va en la `meta` de
   su archivo (Fuentes del tablero).
 
@@ -49,5 +53,5 @@ el CDC de las reglas del supervisor (bitácora, «capa A basta»). **Abierto (de
 pyme choca con su promesa y la estrategia todavía no cruza promesas con reglas.
 
 **Why:** retomar sin rehacer el rastreo de cinco piezas ni volver a tropezar con la tarifa o la vista del trío.
-**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (57 pruebas en `main`
-al 04/12; 80 con las fases 1 y 2 del PRP-024). El plan por fases y sus aprendizajes viven en el PRP-024.
+**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (100 con la fase 5 del
+PRP-024, al 06/12). El plan por fases y sus aprendizajes viven en el PRP-024.

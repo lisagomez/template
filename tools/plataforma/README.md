@@ -111,7 +111,7 @@ Todo se corre desde este repo.
    npm run prepara:gate      # construye tools/ en orden de dependencias: Estudio y sala-a2a antes que la plataforma
    ```
    Para reconstruir solo esta herramienta: `cd tools/plataforma && npm run build`.
-4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 134 pruebas (en verde el 2026-12-02, en 0.6.0).
+4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 146 pruebas (en verde el 2026-12-06, en 0.7.0).
 5. **El entorno de Python** se crea solo la primera vez que el preflight lo necesita (`uv venv` + `uv pip sync` con
    hashes), en `~/.cache/estudio-dashboards-semantica/venv-<huella del lock>`.
 
@@ -229,6 +229,8 @@ import { CONTRATOS } from '@tu-scope/plataforma/contratos'    // oraculo, estudi
 
 `./pglite` da el plano de control sobre PGlite y `./borde`, el adaptador D1. `./superficies` da los cuatro servidores
 (`servidorIdp`, `servidorMcpRemoto`, `servidorA2A`, `servidorWeb`) con `metadatosIdp`, `metadatosRecurso` y `tarjeta`.
+`./obs` (desde 0.7.0) da las trazas sin contenido (`trazador`, `servidorColector`, `leeSpans`, `arbol`) y el error
+visible (`errorVisible`): lo usa Growth NOVA para las trazas de su análisis de anuncios.
 En 0.4.4 apuntaba a `dist/superficies/index.js`, que no existía; desde 0.4.5, `pruebas/paquete.ts` importa cada
 subpath por el nombre del paquete, como un consumidor.
 
@@ -238,7 +240,7 @@ Se borra quitando `<lab>` (por defecto `~/.t25-lab`) y `~/.config/t25-plataforma
 
 ## Estado
 
-Blueprint con laboratorio completo (0.6.0). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
+Blueprint con laboratorio completo (0.7.0). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
 Propuestas sin firmar en `docs/goals/plataforma-t25-propuestas/`.
 
 El diseño y el porqué están en `docs/SDD-plataforma-t25.md`; el plan de lo que falta, en
@@ -247,7 +249,7 @@ El diseño y el porqué están en `docs/SDD-plataforma-t25.md`; el plan de lo qu
 ## Cómo está hecho
 
 Núcleo (`.`) sin React, Next, Supabase ni Cloudflare (prueba L9); adaptadores en `./pglite`, `./superficies`,
-`./borde` y `./contratos`. Pruebas: `npm run prueba` (contrato, control, release, sync, núcleo). Sabotajes:
+`./borde` y `./contratos`; las trazas y el error visible, en `./obs`. Pruebas: `npm run prueba` (contrato, control, release, sync, núcleo). Sabotajes:
 `node evidencia/sabotajes.ts`. Laboratorio: `dist/laboratorio/*.js` (tenants, releases, sync, servidor, F2, F3, borde
 emulado y en cuenta real, operación).
 

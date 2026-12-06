@@ -1,5 +1,14 @@
 # Cambios de la plataforma
 
+## 0.7.0 — 2026-12-06 (el subpath `./obs`, para el PRP-024)
+- **`./obs`**: el trazador OTLP sin contenido (`trazador`, `sinObs`, `leeTraceparent`, `permitido`), el colector
+  (`servidorColector`, `leeSpans`, `arbol`) y el error visible (`errorVisible`, `clasificaError`, `forma`,
+  `huellaError`). Growth NOVA importaba `errorVisible` del archivo interno de `dist`, que puede cambiar sin aviso; ahora
+  importa este subpath. Solo depende de Node y de zod.
+- Añadir un subpath es menor. Nada cambia de conducta: ni el contrato (misma huella), ni la lista blanca, ni el colector.
+- `pruebas/paquete.ts` suma el caso de `./obs` (qué exporta, por el nombre del paquete). Contraprueba: sin la entrada en
+  `exports`, cae.
+
 ## 0.6.0 — 2026-12-02 (spec 021, fase 8: los arreglos del revisor fresco, TAR-22)
 - **B-1**: la 006 quita `jira_tocan` a `t25_superficie` y `t25_sync`, que la 001 les concedía al reaplicarse en cada
   arranque.
