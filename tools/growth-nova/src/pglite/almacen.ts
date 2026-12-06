@@ -107,17 +107,23 @@ export class AlmacenDeAnuncios implements LectorDeLotes, RegistroDeEntregas {
     if (!this.dir) throw new Error('el borrado se verifica en los archivos de la base: ábrela en disco con abreBase');
     const ahora = o.ahora ?? new Date();
     const x = await enInquilino(this.db, ajustes(a), ROL_CARGA, async (tx) =>
-      (await tx.query<Crudo>(`select ${COLUMNAS} from gn_lotes where lote = $1 and borrado_en is null`, [lote])).rows[0]);
+      (await tx.query<Crudo & { cargado_por: string }>(`select ${COLUMNAS}, cargado_por from gn_lotes where lote = $1 and borrado_en is null`, [lote])).rows[0]);
     if (!x) return null;
     const l = deCrudo(x);
-    const propios = testigosDe([x.filas, ...(x.registro ? [x.registro] : [])], JSON.stringify(x.lectura));
+    // Lo que queda del lote tras vaciarlo (su id, sus huellas, quién lo cargó y la lectura) no prueba nada: sigue ahí.
+    const queda = [JSON.stringify(x.lectura), x.lote, x.huella_export, x.huella_registro, x.huella_margen, x.cargado_por].filter(Boolean).join('\n');
+    const propios = testigosDe([x.filas, ...(x.registro ? [x.registro] : [])], queda);
+    await this.db.exec('checkpoint'); // lo reciente de otras tablas, a sus archivos: si no, solo estaría en el WAL
     const rel = (await this.db.query<{ r: string; t: string | null }>(
       `select pg_relation_filepath(oid) as r, pg_relation_filepath(nullif(reltoastrelid, 0)) as t from pg_class where relname = 'gn_lotes'`)).rows[0]!;
     const contenido = deContenido(this.dir, [rel.r, ...(rel.t ? [rel.t] : [])]);
     const fuera = new Set(hallaEnArchivos(this.dir, propios, (f) => !contenido(f)));
     const testigos: string[] = [];
-    for (const t of propios.filter((x) => !fuera.has(x))) { // los que otro lote vivo también tiene no prueban nada (como dueño, sin leerlos)
-      const otro = await this.db.query(`select 1 from gn_lotes where lote <> $1 and borrado_en is null and (strpos(filas, $2) > 0 or strpos(coalesce(registro, ''), $2) > 0) limit 1`, [lote, t]);
+    // Los que otra fila de la tabla también tiene, viva o borrada y en cualquier columna de texto (una huella hex puede
+    // traer un número de cinco cifras), no prueban nada. Como dueño, sin leerlos.
+    for (const t of propios.filter((x) => !fuera.has(x))) {
+      const otro = await this.db.query(`select 1 from gn_lotes where lote <> $1 and strpos(concat_ws(' ', filas, registro, lote, huella_export, huella_registro,
+        huella_margen, cargado_por, margen, base_margen, lectura::text), $2) > 0 limit 1`, [lote, t]);
       if (!otro.rows.length) testigos.push(t);
     }
     await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query(

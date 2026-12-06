@@ -536,7 +536,7 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
    que escriba». Propuesta: sí, porque la anotación no toca un dato del cliente y el rol solo puede agregar, como una
    bitácora. Si el laboratorio lo lee como escritura, la anota el CLI y la skill queda pura, a cambio de que una
    llamada que no pase por el CLI no quede registrada.
-2. **Respaldo**: propuesta, no respaldar la base, porque un respaldo sobreviviría al borrado de D-3. Se pierde el
+2. **Respaldo** (decidido por el laboratorio el 2026-12-06: no respaldar la base): propuesta, no respaldar la base, porque un respaldo sobreviviría al borrado de D-3. Se pierde el
    registro de entregas si se pierde la máquina. La alternativa es respaldar solo `gn_entregas` y `gn_constancias`,
    que no tienen contenido. En cualquier caso, RPO y RTO siguen «desconocidos» (GATE 3).
 3. **Tamaños sintéticos del p95** (decidido el 2026-12-06: la propuesta). Propuesta: componentes, 30 anuncios × 5 títulos × 90 días; prueba A/B, 3 celdas ×
@@ -679,6 +679,41 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
 - **Aplicar en**: toda medición de una carga: separar lo que se paga una vez (crear la base, el JIT) de lo que paga
   cada lote.
 
+### 2026-12-06: agrupar copiando la lista era cuadrático, y se llevaba el 60 % del análisis
+- **Medido**: con el perfil de CPU del análisis de componentes, `estimaGrupos` agrupaba con
+  `grupos.set(k, [...(grupos.get(k) ?? []), f])`. Con 13,500 filas en 5 grupos se llevaba 40 de los 65 ms; con 60,000
+  filas en un grupo, 20 s. `leeVentasMeta` hacía lo mismo por fecha.
+- **Fix**: agregar a la lista. La huella de la salida de los tres análisis, a tamaño completo, sale idéntica antes y
+  después. La prueba de `creativos.ts` agrupa 60,000 filas en menos de 1 s y cae con el código anterior.
+- **Aplicar en**: todo `Map` de listas: `[...lista, x]` dentro de un bucle es cuadrático aunque se lea inocente.
+
+### 2026-12-06: el plazo cuenta desde la carga, y la AISIA lo pedía desde la entrega
+- **Hallado**: la recomendación de D-3 dice «30 días después de entregar el análisis», y `preparaLote` calcula el
+  vencimiento desde la carga. Ninguna prueba lo veía: las dos cosas son coherentes por separado.
+- **Fix**: no se cambió el código, porque D-3 sigue abierta. La AISIA lo dice junto a D-3, con las dos salidas: cargar
+  con el margen hasta la entrega o prorrogar al entregar, o cambiar el CLI si se firma desde la entrega.
+- **Aplicar en**: todo plazo que fije una decisión: probar desde cuándo cuenta, no solo cuánto dura.
+
+### 2026-12-06: un PR se fusionó antes de que llegara su corrección
+- **Error**: la corrección de los 884 MB (crear la base, no cargar el lote) se subió a la rama del #418 después de que
+  el laboratorio lo fusionara. En `main` quedó la cifra equivocada y la descripción del PR prometía la corrección.
+- **Fix**: la corrección entró como primer commit de la fase 7, y la descripción del #418 dice que no está en su merge.
+- **Aplicar en**: antes de subir un arreglo a un PR ya avisado, mirar `gh pr view --json state`; si se fusionó, el
+  arreglo va en una rama nueva desde `main`.
+
+### 2026-12-06: el borrado decía «NO verificado» en falso, ~1 de cada 20 veces con varios lotes
+- **Error**: la prueba del aviso cayó una vez en `prueba:tools` y pasó en las demás corridas: un testigo del lote
+  borrado seguía en la base. Los testigos son textos de 8 caracteres o más y números de 5 cifras o más, y se
+  descartaban solo los que estaban en el contenido de otro lote vivo. Las columnas que quedan en la tabla (el id, las
+  huellas hex, la persona, también las del propio lote y las de los lotes ya borrados) no se miraban, y una huella de
+  64 caracteres trae por azar un número de cinco cifras del lote con una probabilidad que no es despreciable. Una fila
+  reciente de otra tabla podía estar solo en el WAL al elegir los testigos.
+- **Fix**: el lote descarta como testigo lo que queda de él tras vaciarlo; el de otra fila se busca en todas sus
+  columnas de texto, viva o borrada; y un CHECKPOINT antes de elegir manda lo reciente a sus archivos. La prueba nueva
+  planta la coincidencia en `--persona` (la del propio lote y la de otro) y cae siempre con el código anterior.
+- **Aplicar en**: toda verificación por búsqueda de bytes: un falso «encontrado» es tan malo como uno ciego, porque
+  enseña a ignorar la alarma.
+
 ### 2026-12-06: generar 13,500 filas sintéticas tarda segundos
 - **Medido**: el sorteador de los generadores saca una binomial como suma de uniformes. Con ~15,000 impresiones por
   fila, las 13,500 filas de componentes tardan 7.7 s; el lector, 75 ms.
@@ -701,8 +736,9 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
   mensaje completo, a la carpeta del inquilino.
 - [x] **Borrar en Postgres no borra bytes** (MVCC y WAL). Vaciar, `VACUUM FULL`, `CHECKPOINT` y buscar el canario en
   cada archivo del `dataDir`. El borrado de Jira de la plataforma no lo hace: no copiarlo sin esto.
-- [ ] **PGlite admite un solo proceso por `dataDir`.** Hace falta un candado (archivo creado con exclusión) antes de
-  abrirlo, para que `carga` y `pide` no corran a la vez sobre la misma base.
+- [x] **PGlite admite un solo proceso por `dataDir`.** Hace falta un candado (archivo creado con exclusión) antes de
+  abrirlo, para que `carga` y `pide` no corran a la vez sobre la misma base. Está en `abreBase` (`base.lock`), con su
+  prueba en `anuncios-cli.ts` («un solo proceso abre la base»).
 - [x] **La lista blanca de la plataforma deja pasar `^t25\.`**: cualquier atributo `t25.*`, también con contenido.
   Por eso hay una lista cerrada de claves propia y la prueba del canario.
 - [x] **Hay que comprobar que `AsyncLocalStorage` cruza el SDK.** Los spans hijos se crean dentro del ejecutor del
@@ -720,7 +756,7 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
   glosario. Y no todo lo que entrega el análisis es de Meta: el MER y el ROAS de equilibrio tienen entrada de clase
   `negocio`, y la probabilidad de ser la mejor y la pérdida esperada son del modelo. Rotularlas «de Meta» rompería
   «solo Meta es fuente de una definición de Meta».
-- [ ] **El caso peligroso son dos workspaces de la misma agencia, no dos agencias.** Una agencia suele atender a
+- [x] **El caso peligroso son dos workspaces de la misma agencia, no dos agencias.** Una agencia suele atender a
   competidores, y una política que filtre solo por agencia pasaría todas las pruebas entre agencias distintas. Por eso
   la prueba planta dos workspaces de la misma agencia.
 - [ ] **El id del inquilino viaja en trazas y en el registro**: tiene que ser opaco (D-6), no derivado del nombre del

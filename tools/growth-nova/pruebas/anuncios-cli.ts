@@ -13,7 +13,7 @@ import { test } from 'node:test';
 import { abreBase } from '../dist/pglite/index.js';
 import { deContenido, hallaEnArchivos, testigosDe } from '../dist/index.js';
 import { ACCION_PLANTADA, ventasPlantadas } from '../dist/sinteticos/index.js';
-import { A, CANARIO, MARGEN, VENTA_CANARIA, cargaDos, conInquilino, entregaDe, limpia, mundo } from './_anuncios.ts';
+import { A, CANARIO, MARGEN, VENTA_CANARIA, cargaDos, conInquilino, entregaDe, limpia, loteDe, mundo } from './_anuncios.ts';
 
 test('los cuatro comandos sobre datos con canario: en pantalla ni el canario ni una cifra; el paquete, en la carpeta del workspace', async () => {
   const m = mundo();
@@ -118,4 +118,24 @@ test('testigos: textos y números propios del lote; fuera de los archivos del co
     assert.deepEqual(['pg_wal/000000010000000000000001', 'base/5/16388', 'base/5/16388.1', 'base/5/16388_fsm', 'base/5/16399', 'postgresql.conf'].map((f) => contenido(join(dir, f))), [true, true, true, true, false, false]);
     assert.deepEqual(hallaEnArchivos(dir, ['15000', CANARIO], (f) => !contenido(f)).sort(), ['15000', CANARIO].sort(), 'fuera del contenido: el número de la config y el canario de otra tabla');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('un testigo que también está en lo que queda de la tabla (su persona, la de otro lote, una huella) no cuenta: el borrado se verifica', async () => {
+  // Una huella hex de 64 caracteres puede traer un número de cinco cifras del lote, por azar: antes, eso daba «NO
+  // verificado» en ~1 de cada 20 borrados con varios lotes. Aquí la coincidencia se planta en `--persona`, que queda en
+  // la tabla como las huellas: la del propio lote («Nueva colección») y la de otro («Te lo apartamos 24 horas»).
+  const m = mundo();
+  try {
+    await conInquilino(m);
+    const carga = async (persona: string, ...args: string[]) => {
+      const r = (await m.corre('anuncios-carga', '--inquilino', A.espacio, ...args, '--accion', ACCION_PLANTADA, '--ausente-es-cero', '--plazo-dias', '30', '--persona', persona))!;
+      assert.equal(r.codigo, 0, r.salida);
+      return loteDe(r.salida);
+    };
+    const titulos = await carga('Nueva colección', '--tipo', 'componentes', '--insights', m.f.titulos, '--dimension', 'title_asset');
+    await carga('Te lo apartamos 24 horas', '--tipo', 'conciliacion', '--insights', m.f.insights, '--registro', m.f.registro, '--margen', MARGEN, '--base', 'sin IVA');
+    const r = (await m.corre('anuncios-borra', '--inquilino', A.espacio, '--lote', titulos, '--motivo', 'peticion', '--persona', 'laboratorio', '--aplicar', '--confirmada-por', 'duena'))!;
+    assert.equal(r.codigo, 0, r.salida);
+    assert.match(r.salida, /^Borrado con constancia: .* 0 hallados\./);
+  } finally { m.limpia(); }
 });
