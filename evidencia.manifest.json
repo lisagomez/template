@@ -1610,6 +1610,31 @@
       "bytes": 95381
     },
     {
+      "ruta": "docs/goals/growth-nova-cerebro-prototipo/1-decisiones.png",
+      "sha256": "sha256:dbb3d3faad53103a55fe57d3e99cbf92798f07c32703e5a8212566c422f6a1e6",
+      "bytes": 101725
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-prototipo/2-consultorio-y-embudo.png",
+      "sha256": "sha256:3000e4025ad1e43315da6245b436dbd98ec5fccb5f316690b125899dd76a1db8",
+      "bytes": 75591
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-prototipo/3-campanas-y-atribucion.png",
+      "sha256": "sha256:104af7bb326df57c81defdc689b4fec2d6148a8177631aab88389cd3a6fe08da",
+      "bytes": 70859
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-prototipo/4-cansancio-y-mensaje.png",
+      "sha256": "sha256:3d26f08305a1d1432bfc2817541a44be552c9d82d322ca7a7f6367bca427d0b4",
+      "bytes": 72282
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-prototipo/5-como-funciona.png",
+      "sha256": "sha256:b70eca1022467e34ec5e678da6667ab8ead26efe5345136ce07945940754a1e6",
+      "bytes": 118703
+    },
+    {
       "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-01-la-mesa-abre-con-el-compositor-y-el-aviso.jpg",
       "sha256": "sha256:6c438a14ce98c3604f5f3ec90ccba562886683038bb13ae6baeade77b71d341d",
       "bytes": 81653,

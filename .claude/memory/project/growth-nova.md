@@ -2,6 +2,12 @@
 
 **Al día al:** 2026-12-06
 
+> 06/12 (tarde): **el cerebro para clínicas dentales**, PRP-025 **pendiente de aprobar**: sobre el PRP-024, propone,
+> se aprueba una por una con el escrito del cliente y se sigue con el export siguiente; vista del laboratorio con
+> sintéticos. Sale del prototipo de otra persona (https://claude.ai/artifact/QvXGJrmtoEj5NTL2ZGhT97), que esta sesión no
+> pudo abrir: el laboratorio lo pasó en capturas, transcritas y revisadas en `docs/goals/growth-nova-cerebro-prototipo.md`
+> (las imágenes, en el almacén de evidencia, sin subir). Rama `growth-nova/cerebro-anuncios`.
+
 > 06/12: **el análisis de anuncios con datos reales**, por pasos (PRP-024, aprobado el 05/12): skills A2A de solo
 > lectura por workspace. Las fases 1 y 2 entraron con el #414 (almacén con RLS forzada en agencia y workspace, las
 > tres skills, el glosario de la entrega) y la 3 y la 4 con el #416 (registro de entregas con huellas, el CLI del

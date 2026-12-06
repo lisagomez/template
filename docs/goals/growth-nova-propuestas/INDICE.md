@@ -16,3 +16,6 @@
 - **Un cliente real o salir de loopback** para la entrevista, el Estratega y el A2A: revisión de la AISIA (IdP real,
   tareas persistidas, dónde vive el expediente, la cita de los clientes del cliente ante la agencia). El análisis de
   anuncios va por su cuenta, en la propuesta de arriba.
+- **El cerebro para clínicas dentales** (PRP-025, pendiente de aprobar): la revisión de la AISIA de datos reales para
+  el vertical dental, porque su §1 no nombra a los pacientes ni al sector salud, y la entrada CDC del catálogo de
+  propuestas con sus umbrales medidos. Se redactan en su fase 8.
