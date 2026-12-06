@@ -1,0 +1,165 @@
+#!/usr/bin/env node
+/**
+ * El CLI del laboratorio para el análisis de anuncios con datos de un cliente (PRP-024, fase 4). Vive en el
+ * laboratorio porque levanta el agente A2A local, y lo corre una persona del laboratorio, no el cliente.
+ *
+ *   anuncios-carga    --inquilino <ws> --tipo componentes|prueba_ab|conciliacion --insights <f> --accion <t>
+ *                     [--dimension <d>] [--control <c>] [--ausente-es-cero] [--registro <f> --margen <m> --base <b>]
+ *                     --plazo-dias <n> --persona <id>
+ *   anuncios-pide     --inquilino <ws> --skill componentes|prueba_ab|conciliacion --lote <id>
+ *   anuncios-verifica --inquilino <ws> --entrega <id>
+ *   anuncios-borra    --inquilino <ws> --lote <id> --motivo plazo|peticion --persona <id> [--aplicar --confirmada-por <id>]
+ *
+ * En pantalla nunca va una cifra ni un nombre del cliente: ids, huellas, conteos y rutas. Lo que lo lee es el modelo
+ * del laboratorio, y los mensajes de los lectores pueden traer fechas o nombres: el detalle de un error va a la carpeta
+ * del workspace (`errores.jsonl`), y en pantalla solo su código (`errorVisible`). El paquete del análisis se escribe en
+ * la carpeta del workspace, fuera del repo, con permisos solo para el dueño.
+ */
+import { randomBytes } from 'node:crypto';
+import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+// errorVisible aún no sale por la entrada principal de la plataforma; la fase 5 exporta ./obs y cambia este import.
+import { errorVisible } from '../../../plataforma/dist/obs/errores.js';
+import { hogarDe, leeInquilinosReales, preparaHogar, type Hogar } from '../anuncios/hogar.js';
+import { LoteRechazado, preparaLote } from '../anuncios/lotes.js';
+import { ambitoDe, registroConReales, type Ambito, type RegistroDeInquilinos } from '../marca/inquilinos.js';
+import { COMANDOS_ANUNCIOS, SKILLS_ANUNCIOS } from '../contrato.js';
+import { abreBase, type BaseAbierta } from '../pglite/index.js';
+import { levantaA2A } from './a2a-local.js';
+
+export interface Resultado { readonly codigo: number; readonly salida: string }
+export interface EntornoDeAnuncios { readonly home: string | undefined; readonly repo: string; readonly ahora?: () => Date }
+
+const PAQUETE = fileURLToPath(new URL('../../', import.meta.url));
+const REPO = fileURLToPath(new URL('../../../../', import.meta.url));
+const TIPOS = ['componentes', 'prueba_ab', 'conciliacion'] as const;
+type Tipo = (typeof TIPOS)[number];
+const SKILL: Record<Tipo, string> = { componentes: SKILLS_ANUNCIOS[0], prueba_ab: SKILLS_ANUNCIOS[1], conciliacion: SKILLS_ANUNCIOS[2] };
+
+const opcion = (args: readonly string[], nombre: string): string | null => { const i = args.indexOf(`--${nombre}`); return i >= 0 ? (args[i + 1] ?? null) : null; };
+const esTipo = (x: string | null): x is Tipo => (TIPOS as readonly (string | null)[]).includes(x);
+
+/** Los inquilinos del repo (solo ficticios) y los reales de la carpeta. */
+function inquilinosDe(h: Hogar): RegistroDeInquilinos {
+  const dir = join(PAQUETE, 'datos', 'inquilinos');
+  const delRepo = readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(readFileSync(join(dir, n), 'utf8')) as unknown);
+  return registroConReales(delRepo, leeInquilinosReales(h));
+}
+
+const carpetaDe = (h: Hogar, a: Ambito): string => { const d = join(h.workspaces, a.agencia, a.espacio); mkdirSync(d, { recursive: true, mode: 0o700 }); return d; };
+
+/** El error en pantalla: su código y una traza. El detalle, a la carpeta del workspace o a la de trazas. */
+function fallo(h: Hogar | null, a: Ambito | null, comando: string, e: unknown): Resultado {
+  const traza = randomBytes(8).toString('hex');
+  const codigo = e instanceof LoteRechazado ? e.codigo : null;
+  const detalle = e instanceof LoteRechazado ? e.detalle : e instanceof Error ? e.message : String(e);
+  const v = errorVisible(codigo ? 'datos' : 'plataforma', codigo ? 4 : 5, `growth-nova.${comando}`, codigo ?? 'falla', traza);
+  if (h) {
+    const destino = a ? join(carpetaDe(h, a), 'errores.jsonl') : join(h.trazas, 'errores.jsonl');
+    appendFileSync(destino, `${JSON.stringify({ traza, comando, codigo, detalle, en: new Date().toISOString() })}\n`, { mode: 0o600 });
+  }
+  return { codigo: 1, salida: `${comando}: falló${codigo ? ` (${codigo})` : ''} · ${v.texto}. El detalle quedó en la carpeta del workspace.` };
+}
+
+async function carga(h: Hogar, a: Ambito, args: readonly string[], ahora: Date, base: BaseAbierta): Promise<Resultado> {
+  const tipo = opcion(args, 'tipo');
+  const insights = opcion(args, 'insights');
+  const accion = opcion(args, 'accion');
+  const plazo = Number(opcion(args, 'plazo-dias'));
+  const persona = opcion(args, 'persona');
+  if (!esTipo(tipo) || !insights || !accion || !persona) return { codigo: 2, salida: 'faltan --tipo, --insights, --accion o --persona' };
+  const ausenteEsCero = args.includes('--ausente-es-cero');
+  const lectura = tipo === 'componentes' ? { tipo, accion, dimension: opcion(args, 'dimension'), ausenteEsCero }
+    : tipo === 'prueba_ab' ? { tipo, accion, ...(opcion(args, 'control') ? { control: opcion(args, 'control') } : {}), ausenteEsCero }
+    : { tipo, accion, ausenteEsCero };
+  const registro = opcion(args, 'registro');
+  const l = preparaLote({
+    lectura, export: readFileSync(insights), ...(registro ? { registro: readFileSync(registro) } : {}),
+    ...(opcion(args, 'margen') ? { margen: opcion(args, 'margen')! } : {}), ...(opcion(args, 'base') ? { baseMargen: opcion(args, 'base')! } : {}),
+    plazoDias: plazo, cargadoPor: persona, ahora,
+  });
+  await base.almacen.carga(a, l);
+  return { codigo: 0, salida: [`Lote cargado en ${a.espacio}: ${l.lote}`, `  export   ${l.huellaExport}`, ...(l.huellaRegistro ? [`  registro ${l.huellaRegistro}`] : []), `  vence    ${l.venceEn}`, 'Las huellas son sha256 de los archivos tal como llegaron: el cliente puede compararlas con sha256sum.'].join('\n') };
+}
+
+async function pide(h: Hogar, a: Ambito, inquilinos: RegistroDeInquilinos, args: readonly string[], base: BaseAbierta): Promise<Resultado> {
+  const tipo = opcion(args, 'skill');
+  const lote = opcion(args, 'lote');
+  if (!esTipo(tipo) || !lote) return { codigo: 2, salida: 'faltan --skill componentes|prueba_ab|conciliacion o --lote' };
+  const sinLectores = { casos: async () => null, estrategia: async () => null, decision: async () => null };
+  const lab = await levantaA2A([], sinLectores, { lotes: base.almacen, inquilinos, solo: true });
+  try {
+    const v = await lab.cliente([SKILL[tipo]]).envia(a.espacio, SKILL[tipo], { lote });
+    if (v.estado !== 'completada') return { codigo: 1, salida: `${v.estado}: ${v.motivo ?? 'sin motivo'}` };
+    const entrega = v.artefactos.entrega as { entrega: string; huellaResultado: string };
+    const dir = join(carpetaDe(h, a), 'paquetes');
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const ruta = join(dir, `${entrega.entrega}.json`);
+    writeFileSync(ruta, JSON.stringify({ entrega, analisis: v.artefactos.analisis }, null, 2), { mode: 0o600 });
+    return { codigo: 0, salida: `completada · ${entrega.entrega} · ${entrega.huellaResultado}\n  paquete: ${ruta}` };
+  } finally { await lab.cierra(); }
+}
+
+async function verifica(a: Ambito, args: readonly string[], base: BaseAbierta): Promise<Resultado> {
+  const entrega = opcion(args, 'entrega');
+  if (!entrega) return { codigo: 2, salida: 'falta --entrega <id>' };
+  const v = await base.almacen.verifica(a, entrega);
+  if (!v) return { codigo: 1, salida: `${entrega}: no existe en ${a.espacio}, o su lote ya se borró` };
+  const avisos = v.avisos.map((x) => `  aviso: ${x}`);
+  return v.coincide
+    ? { codigo: 0, salida: [`${entrega}: coincide. Re-ejecutado desde el lote, la huella del resultado se reproduce.`, ...avisos].join('\n') }
+    : { codigo: 1, salida: [`${entrega}: NO coincide (${v.diferencias.join(', ')}).`, ...avisos].join('\n') };
+}
+
+async function borra(a: Ambito, args: readonly string[], ahora: Date, base: BaseAbierta): Promise<Resultado> {
+  const lote = opcion(args, 'lote');
+  const motivo = opcion(args, 'motivo');
+  const persona = opcion(args, 'persona');
+  if (!lote || (motivo !== 'plazo' && motivo !== 'peticion') || !persona) return { codigo: 2, salida: 'faltan --lote, --motivo plazo|peticion o --persona' };
+  const r = await base.almacen.resumen(a, lote);
+  if (!r) return { codigo: 1, salida: `${lote}: no existe en ${a.espacio}, o ya se borró` };
+  const confirma = opcion(args, 'confirmada-por');
+  if (!args.includes('--aplicar') || !confirma) return { codigo: 0, salida: `EN SECO: ${persona} borraría ${lote} de ${a.espacio} (${r.tipo}, ${r.filas} filas, motivo ${motivo}). Para borrarlo: --aplicar --confirmada-por <persona>.` };
+  const c = await base.almacen.borra(a, lote, { motivo, persona, ahora });
+  if (!c) return { codigo: 1, salida: `${lote}: no existe en ${a.espacio}, o ya se borró` };
+  const linea = `${c.filas} filas, ${c.testigos} testigos buscados en los archivos de la base, ${c.hallados} hallados. Confirmada por ${confirma}.`;
+  return c.hallados === 0
+    ? { codigo: 0, salida: `Borrado con constancia: ${lote}. ${linea}` }
+    : { codigo: 1, salida: `Vaciado con constancia, pero NO verificado: ${lote}. ${linea} Una base por workspace que se borre entera es el rediseño (PRP-024).` };
+}
+
+/** Corre un comando del análisis de anuncios. `null` si el comando no es de este CLI. */
+export async function ejecutaAnuncios(args: readonly string[], entorno: EntornoDeAnuncios = { home: process.env.GROWTH_NOVA_HOME, repo: REPO }): Promise<Resultado | null> {
+  const [comando, ...resto] = args;
+  if (!(COMANDOS_ANUNCIOS as readonly (string | undefined)[]).includes(comando)) return null;
+  const id = opcion(resto, 'inquilino');
+  if (!id) return { codigo: 2, salida: 'falta --inquilino <workspace>' };
+  let h: Hogar | null = null;
+  let a: Ambito | null = null;
+  let base: BaseAbierta | null = null;
+  try {
+    h = hogarDe(entorno.home, entorno.repo);
+    preparaHogar(h);
+    base = await abreBase(h.base); // el candado, antes del workspace: su error es del laboratorio
+    const inquilinos = inquilinosDe(h);
+    a = ambitoDe(inquilinos.de(id));
+    const ahora = (entorno.ahora ?? (() => new Date()))();
+    if (comando === 'anuncios-carga') return await carga(h, a, resto, ahora, base);
+    if (comando === 'anuncios-pide') return await pide(h, a, inquilinos, resto, base);
+    if (comando === 'anuncios-verifica') return await verifica(a, resto, base);
+    return await borra(a, resto, ahora, base);
+  } catch (e) {
+    // Antes de saber el workspace, el error es del laboratorio (la carpeta, el registro, el candado), no del cliente.
+    if (!a) return { codigo: 1, salida: `${comando}: ${e instanceof Error ? e.message : String(e)}` };
+    return fallo(h, a, comando!, e);
+  } finally {
+    await base?.cierra();
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const r = (await ejecutaAnuncios(process.argv.slice(2))) ?? { codigo: 2, salida: `comando desconocido; este CLI tiene: ${COMANDOS_ANUNCIOS.join(', ')}` };
+  console.log(r.salida);
+  process.exit(r.codigo);
+}

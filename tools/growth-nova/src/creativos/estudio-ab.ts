@@ -45,13 +45,15 @@ export const DIAS_MINIMOS_META = 7;
 
 export const ALCANCE_PRUEBA_AB = 'Causal dentro de la prueba: Meta reparte el público al azar en grupos que no se traslapan, así que la diferencia entre celdas se debe a la versión (el título y cómo Meta entrega cada una), no al público que le tocó. Vale para ese público, ese periodo y esa atribución.';
 
-const CAMPOS = ['adset_id', 'adset_name', 'ad_id', 'ad_name', 'date_start', 'date_stop', 'impressions', 'clicks', 'spend', 'actions', 'action_values'] as const;
+/** Los campos que piden las consultas de la prueba. Lo que el export puede traer además, en `lotes.ts` (RF-123). */
+export const CAMPOS_CELDAS = ['name', 'treatment_percentage', 'campaigns', 'adsets', 'adaccounts'] as const;
+export const CAMPOS_PRUEBA_AB = ['adset_id', 'adset_name', 'ad_id', 'ad_name', 'date_start', 'date_stop', 'impressions', 'clicks', 'spend', 'actions', 'action_values'] as const;
 
 /** Las lecturas para analizar una prueba: celdas (campos del ejemplo de lectura de Meta), Insights diarios y, opcional, lo que reporta Meta. */
 export function consultaDePruebaAB() {
   return [
-    { que: 'las celdas del estudio y qué conjunto o campaña tiene cada una', get: '/<AD_STUDY_ID>/cells', parametros: { fields: 'name,treatment_percentage,campaigns,adsets,adaccounts' } },
-    { que: 'los Insights diarios de cada conjunto de cada celda', get: '/<AD_SET_ID>/insights', parametros: { level: 'ad', fields: CAMPOS.join(','), time_increment: 1 } },
+    { que: 'las celdas del estudio y qué conjunto o campaña tiene cada una', get: '/<AD_STUDY_ID>/cells', parametros: { fields: CAMPOS_CELDAS.join(',') } },
+    { que: 'los Insights diarios de cada conjunto de cada celda', get: '/<AD_SET_ID>/insights', parametros: { level: 'ad', fields: CAMPOS_PRUEBA_AB.join(','), time_increment: 1 } },
     { que: 'opcional: los objetivos del estudio', get: '/<AD_STUDY_ID>/objectives', parametros: { fields: 'id,name' } },
     { que: 'opcional: lo que reporta Meta de ese objetivo', get: '/<OBJECTIVE_ID>', parametros: { fields: 'results' } },
   ];

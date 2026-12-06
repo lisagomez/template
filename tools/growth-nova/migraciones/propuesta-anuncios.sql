@@ -8,7 +8,8 @@
 -- Dos roles sin bypass y sin DELETE (C7):
 --   growth_nova_analisis, el agente A2A: lee lotes no borrados y agrega entregas. Nada más.
 --   growth_nova_carga, el CLI del laboratorio: carga lotes, los vacía al borrar y deja constancia.
--- Borrar es vaciar con constancia, nunca DELETE: el registro de entregas y las constancias solo crecen.
+-- Borrar es vaciar con constancia, nunca DELETE: el registro de entregas y las constancias solo crecen. Tras vaciar,
+-- el CLI corre como dueño VACUUM FULL y cambia de segmento el WAL, y busca el lote en cada archivo de la base.
 --
 -- Idempotente: se puede correr dos veces.
 
@@ -27,8 +28,8 @@ create table if not exists gn_lotes (
   lote text not null,                       -- id opaco: no se deriva del margen ni del nombre del cliente
   tipo text not null check (tipo in ('componentes', 'prueba_ab', 'conciliacion')),
   lectura jsonb not null,                   -- parámetros de lectura (acción, dimensión, control...), no datos
-  filas jsonb,                              -- lo que devuelve el lector; null tras borrar
-  registro jsonb,                           -- {desde, hasta, ventas[{fecha, total, pedidos}]}; null tras borrar
+  filas text,                               -- lo que devuelve el lector, en JSON; null tras borrar
+  registro text,                            -- {desde, hasta, ventas[{fecha, total, pedidos}]} en JSON; null tras borrar
   margen text,                              -- D-4, como texto exacto; null tras borrar
   base_margen text,
   llave bytea,                              -- 32 bytes al azar para el HMAC del margen; se destruye al borrar
@@ -75,9 +76,16 @@ create table if not exists gn_constancias ( -- conteos y huellas, sin contenido
   huella_export text not null,
   huella_registro text,
   filas integer not null,
+  testigos integer not null,                -- cuántos fragmentos del lote se buscaron en los archivos de la base
+  hallados integer not null,                -- cuántos seguían ahí tras borrar: 0, o el borrado no se verificó
   persona text not null,
   en timestamptz not null
 );
+
+-- El contenido va como texto y sin comprimir, para que el borrado se pueda verificar buscándolo en los archivos de la
+-- base: comprimido (TOAST) no aparece aunque esté, y en jsonb los números se guardan en binario. Medido el 2026-12-05.
+alter table gn_lotes alter column filas set storage external;
+alter table gn_lotes alter column registro set storage external;
 
 alter table gn_lotes enable row level security;
 alter table gn_lotes force row level security;

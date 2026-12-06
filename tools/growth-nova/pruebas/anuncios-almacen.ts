@@ -188,6 +188,26 @@ test('la carga se detiene con su código: RF-102, RF-104, margen (D-4), plazo (D
   }
 });
 
+test('RF-123: un campo que el lector no declara rechaza el export entero, en los tres tipos (contraprueba: sin él, carga)', () => {
+  const comunes = { plazoDias: 30, cargadoPor: 'p', ahora: AHORA };
+  const v = ventasPlantadas({ semilla: 1 });
+  const ab = respuestaDePruebaAB({ semilla: 1 });
+  const titulos = respuestaDeTitulos({ semilla: 1, entrega: 'al-azar' });
+  const conReach = <T extends { data: Record<string, unknown>[] }>(r: T): T => ({ ...r, data: r.data.map((f, i) => (i === 2 ? { ...f, reach: '1234' } : f)) });
+  const casos: [string, Parameters<typeof preparaLote>[0], string][] = [
+    ['componentes', { ...comunes, lectura: { tipo: 'componentes', dimension: 'title_asset', accion: ACCION_PLANTADA }, export: bytes(conReach(titulos)) }, 'reach'],
+    ['conciliacion', { ...comunes, lectura: { tipo: 'conciliacion', accion: ACCION_PLANTADA }, export: bytes(conReach(v.insights)), registro: bytes(v.registro), margen: '0.4', baseMargen: 'sin IVA' }, 'reach'],
+    ['prueba_ab: insights', { ...comunes, lectura: { tipo: 'prueba_ab', accion: ACCION_PLANTADA }, export: bytes({ ...ab, insights: conReach(ab.insights) }) }, 'insights.reach'],
+    ['prueba_ab: celdas', { ...comunes, lectura: { tipo: 'prueba_ab', accion: ACCION_PLANTADA }, export: bytes({ ...ab, celdas: { data: ab.celdas.data.map((c) => ({ ...c, status: 'ACTIVE' })) } }) }, 'celdas.status'],
+    ['prueba_ab: raíz', { ...comunes, lectura: { tipo: 'prueba_ab', accion: ACCION_PLANTADA }, export: bytes({ ...ab, objetivos: [] }) }, 'objetivos'],
+  ];
+  for (const [que, entrada, campo] of casos) {
+    assert.throws(() => preparaLote(entrada), (e: unknown) => e instanceof LoteRechazado && e.codigo === 'campo-no-declarado' && e.message === 'lote rechazado: campo-no-declarado' && e.detalle.includes(campo), que);
+  }
+  assert.equal(preparaLote({ ...comunes, lectura: { tipo: 'componentes', dimension: 'title_asset', accion: ACCION_PLANTADA }, export: bytes(titulos) }).datos.tipo, 'componentes', 'sin el campo de más, carga');
+  assert.equal(preparaLote({ ...comunes, lectura: { tipo: 'prueba_ab', accion: ACCION_PLANTADA }, export: bytes(ab) }).datos.tipo, 'prueba_ab');
+});
+
 test('los tres tipos cargan con los lectores que ya existen', () => {
   const comunes = { plazoDias: 30, cargadoPor: 'p', ahora: AHORA };
   const t = preparaLote({ ...comunes, lectura: { tipo: 'componentes', dimension: 'title_asset', accion: ACCION_PLANTADA, ausenteEsCero: true }, export: bytes(respuestaDeTitulos({ semilla: 1, entrega: 'al-azar' })) });

@@ -10,11 +10,12 @@ import { manejadorGrowth, type LectoresDelInquilino } from '../a2a/manejador.js'
 import { manejadorAnuncios, manejadorConAnuncios } from '../a2a/anuncios.js';
 import { SKILLS_ANUNCIOS, skillsA2A } from '../contrato.js';
 import type { LectorDeLotes } from '../anuncios/lotes.js';
+import type { RegistroDeEntregas } from '../anuncios/entrega.js';
 import type { RegistroDeInquilinos } from '../marca/inquilinos.js';
 
 /** El análisis de anuncios (PRP-024): de dónde lee los lotes y qué inquilinos conoce. Con `solo`, la Agent Card anuncia solo sus tres skills. */
 export interface OpcionesDeAnuncios {
-  readonly lotes: LectorDeLotes;
+  readonly lotes: LectorDeLotes & RegistroDeEntregas;
   readonly inquilinos: RegistroDeInquilinos;
   readonly solo?: boolean;
 }

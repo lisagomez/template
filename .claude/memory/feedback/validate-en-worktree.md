@@ -1,6 +1,6 @@
 # Validate en worktree
 
-**Al día al:** 2026-11-06
+**Al día al:** 2026-12-05
 
 > En un worktree, `node_modules` enlazado rompe el build de Turbopack; hace falta `npm ci` real
 >
@@ -19,3 +19,12 @@ Para validar un merge en un worktree aparte, `ln -s ../node_modules` NO sirve: `
 **Vigía de memoria (03/11):** `pgrep -f 'corre-gates.mjs validate'` se encuentra a sí mismo (la línea del vigía contiene el
 patrón) y nunca termina: anclarlo, `pgrep -f '^node scripts/corre-gates.mjs validate'`. Tras traer `main` a una rama,
 `npm ci` otra vez antes del validate.
+
+**La carpeta del validate no se toca mientras corre (05/12):** el validate construye y prueba lo que hay en disco, no el
+commit. Editar la siguiente fase en la misma carpeta dejó un resultado que no valía para el commit sellado. Mientras
+corre, trabajar en otro worktree, o validar el commit en uno aparte (`git switch --detach <sha>` con su `npm ci`).
+
+**Lo barato primero (05/12):** el validate se para en el primer rojo, y dos vueltas de ~20 min se perdieron por cosas
+de segundos: un error de tipos en una prueba de `tools/` (el `tsc --noEmit` de la raíz las revisa; la suite de la
+herramienta no) y una «T» con dígitos en un canario (`verify:gobernanza`). Antes del validate: `npx tsc --noEmit` y
+`node scripts/verifica-gobernanza.mjs`.

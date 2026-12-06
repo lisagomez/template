@@ -1,7 +1,8 @@
 /**
  * La carga de un lote del análisis de anuncios (PRP-024, fase 1): se lee al cargar, no al pedir. El export y el registro
- * se validan aquí con los lectores que ya existen, y una mezcla de configuraciones de atribución (RF-102) o un campo de
- * más en el registro de ventas (RF-104) detienen la carga. El lote guarda lo que devuelven los lectores con sus
+ * se validan aquí con los lectores que ya existen. Un campo que el lector no declara (RF-123), una mezcla de
+ * configuraciones de atribución (RF-102) o un campo de más en el registro de ventas (RF-104) detienen la carga. El lote
+ * guarda lo que devuelven los lectores con sus
  * parámetros de lectura y el margen con su base: la skill solo recibe la referencia al lote, y nadie puede probar
  * márgenes ni lecturas al pedir hasta que salga el veredicto que quiere.
  *
@@ -10,16 +11,16 @@
  */
 import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { leeComponentes, type FilaDeComponente } from '../creativos/componentes.js';
-import { celdasDe, leePruebaAB } from '../creativos/estudio-ab.js';
-import { leeRegistro, leeVentasMeta, roasDeEquilibrio, type RegistroDeVentas, type VentasDeMeta } from '../creativos/conciliacion.js';
+import { CAMPOS_COMPONENTES, filasDe, leeComponentes, type FilaDeComponente } from '../creativos/componentes.js';
+import { CAMPOS_CELDAS, CAMPOS_PRUEBA_AB, celdasDe, leePruebaAB } from '../creativos/estudio-ab.js';
+import { CAMPOS_VENTAS_META, leeRegistro, leeVentasMeta, roasDeEquilibrio, type RegistroDeVentas, type VentasDeMeta } from '../creativos/conciliacion.js';
 import type { Ambito } from '../marca/inquilinos.js';
 
 export type TipoDeLote = 'componentes' | 'prueba_ab' | 'conciliacion';
 
 export type CodigoDeRechazo =
   | 'lectura-invalida' | 'json-invalido' | 'export-invalido' | 'atribucion-mezclada' | 'registro-invalido'
-  | 'margen-invalido' | 'plazo-invalido' | 'control-inexistente' | 'falta-archivo';
+  | 'margen-invalido' | 'plazo-invalido' | 'control-inexistente' | 'falta-archivo' | 'campo-no-declarado';
 
 export class LoteRechazado extends Error {
   readonly codigo: CodigoDeRechazo;
@@ -99,7 +100,27 @@ const lee = <T>(codigo: CodigoDeRechazo, f: () => T): T => {
   }
 };
 
+/**
+ * RF-123: cada fila del export trae solo campos declarados, los que pide su consulta y los que lee su lector. Meta
+ * devuelve los campos que se le piden, así que un export bajado con la consulta indicada pasa; uno con columnas de más
+ * se rechaza entero, y se vuelve a bajar o el campo se declara aquí, con su prueba. Nada entra sin que se note.
+ */
+function camposDeMas(l: Lectura, exportado: unknown): string[] {
+  const fuera = (filas: readonly Record<string, unknown>[], permitidos: readonly string[], donde: string) =>
+    [...new Set(filas.flatMap((f) => Object.keys(f)))].filter((k) => !permitidos.includes(k)).map((k) => `${donde}${k}`);
+  if (l.tipo === 'componentes') return fuera(filasDe(exportado), [...CAMPOS_COMPONENTES, l.dimension], '');
+  if (l.tipo === 'conciliacion') return fuera(filasDe(exportado), CAMPOS_VENTAS_META, '');
+  const prueba = (exportado && typeof exportado === 'object' && !Array.isArray(exportado) ? exportado : {}) as Record<string, unknown>;
+  return [
+    ...Object.keys(prueba).filter((k) => k !== 'celdas' && k !== 'insights'),
+    ...fuera(filasDe(prueba.celdas), ['id', 'ads', ...CAMPOS_CELDAS], 'celdas.'), // `id` lo agrega Meta; `ads`, el lector lo lee
+    ...fuera(filasDe(prueba.insights), ['campaign_id', ...CAMPOS_PRUEBA_AB], 'insights.'), // una celda puede ser de campañas
+  ].sort();
+}
+
 function datosDe(l: Lectura, exportado: unknown): DatosDelLote {
+  const deMas = camposDeMas(l, exportado);
+  if (deMas.length) throw new LoteRechazado('campo-no-declarado', `el export trae campos que su lector no declara (${deMas.join(', ')}): bájalo con la consulta indicada, o declara el campo en el lector con su prueba`);
   const o = { ausenteEsCero: l.ausenteEsCero };
   if (l.tipo === 'componentes') return { tipo: l.tipo, filas: lee('export-invalido', () => leeComponentes(exportado, l.dimension, l.accion, o)) };
   if (l.tipo === 'conciliacion') return { tipo: l.tipo, meta: lee('export-invalido', () => leeVentasMeta(exportado, l.accion, o)) };
