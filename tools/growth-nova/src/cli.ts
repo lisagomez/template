@@ -7,7 +7,7 @@
  *   growth-nova cola --inquilino <id>                       lo que espera aprobación (nada se ejecutó)
  *   growth-nova aprueba <huella> --inquilino <id> --accion aprobar|rechazar --persona <id>
  *                       [--aplicar --confirmada-por <id>]   en seco salvo --aplicar; aprobar NO ejecuta
- *   anuncios-carga | anuncios-pide | anuncios-verifica | anuncios-borra
+ *   anuncios-carga | anuncios-pide | anuncios-verifica | anuncios-borra | anuncios-prorroga | anuncios-vencidos
  *                       los corre el CLI del laboratorio (`dist/laboratorio/anuncios-cli.js`), que levanta el A2A
  *
  * El estado de la cola vive fuera del repo: `$GROWTH_NOVA_HOME` o `~/.growth-nova-lab/cola-<inquilino>.json`.

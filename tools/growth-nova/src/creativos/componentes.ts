@@ -134,7 +134,8 @@ export function estimaGrupos(filas: readonly FilaDeComponente[], o: { semilla: n
   const M = o.muestras ?? 4000;
   const s = muestreador(o.semilla);
   const grupos = new Map<string, FilaDeComponente[]>();
-  for (const f of filas) grupos.set(f.componente, [...(grupos.get(f.componente) ?? []), f]);
+  // Agregar a la lista del grupo, no copiarla: copiarla en cada fila es cuadrático (40 de 65 ms con 13,500 filas).
+  for (const f of filas) { const g = grupos.get(f.componente); if (g) g.push(f); else grupos.set(f.componente, [f]); }
   const medidos: { id: string; gastoCentavos: number; impresiones: number; conversiones: number }[] = [];
   const base = [...grupos].map(([id, fs]) => {
     const filasG = fs as unknown as Record<string, unknown>[];

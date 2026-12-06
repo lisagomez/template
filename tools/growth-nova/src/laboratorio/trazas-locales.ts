@@ -31,7 +31,8 @@ export async function levantaTrazas(dir: string): Promise<TrazasLocales> {
   const secreto = randomBytes(24).toString('base64url');
   const colector = servidorColector({ archivo, secreto });
   await new Promise<void>((ok, no) => { colector.once('error', no); colector.listen(0, '127.0.0.1', () => ok()); });
-  const url = `http://127.0.0.1:${(colector.address() as AddressInfo).port}`;
+  const enSocket = colector.address() as AddressInfo; // la dirección del socket, no un literal: la prueba lee lo real
+  const url = `http://${enSocket.address}:${enSocket.port}`;
   const crudos = [trazador({ servicio: 'growth-nova-cli', colector: url, secreto }), trazador({ servicio: 'growth-nova-agente', colector: url, secreto })] as const;
   const [cli, agente] = [acotado(crudos[0]), acotado(crudos[1])];
   return {

@@ -22,6 +22,8 @@ import { entrada } from '../../glosario-meta/dist/index.js';
 const bytes = (x: unknown) => new TextEncoder().encode(JSON.stringify(x));
 const AHORA = new Date('2026-12-05T12:00:00.000Z');
 const CANARIO = 'CANARIO-7Q2X';
+/** El nombre de un título o de una celda: sale, porque es la etiqueta del agregado que el cliente lee; solo como `etiqueta`. */
+const ETIQUETA = 'ETIQUETA-K9W4';
 const CENTAVOS = 1234.57;
 const VENTA_CANARIA = 987.65;
 
@@ -33,6 +35,11 @@ const B: Ambito = { agencia: 'agencia-uno', espacio: 'ws-cafe-sur' };
 
 /** El canario en los nombres que la fila ya trae: un campo que la consulta no pide rechazaría el export (RF-123). */
 const nombresCanarios = (f: Record<string, unknown>) => Object.fromEntries(['campaign_name', 'adset_name', 'ad_name'].filter((k) => k in f).map((k) => [k, CANARIO]));
+/** El primer título con la etiqueta canaria: es texto del cliente, y el análisis lo devuelve como etiqueta de su grupo. */
+const conTituloCanario = (r: { data: Record<string, unknown>[] }) => {
+  const primero = (r.data[0]!.title_asset as { id: string }).id;
+  return { data: r.data.map((f) => { const t = f.title_asset as { id: string; text: string }; return t.id === primero ? { ...f, title_asset: { ...t, text: `${ETIQUETA} ${t.text}` } } : f; }) };
+};
 /** El export de Meta con el canario en los nombres y en los centavos de un día, y el registro con una venta canaria. */
 function conCanario<T extends { data: Record<string, unknown>[] }>(r: T): T {
   return { ...r, data: r.data.map((f, i) => ({ ...f, ...nombresCanarios(f), ...(i === 0 && f.spend != null ? { spend: String(CENTAVOS) } : {}) })) };
@@ -44,8 +51,8 @@ function lotes() {
   const ab = respuestaDePruebaAB({ semilla: 1 });
   return {
     conciliacion: preparaLote({ ...comunes, lectura: { tipo: 'conciliacion', accion: ACCION_PLANTADA, ausenteEsCero: true }, export: bytes(conCanario(v.insights)), registro: bytes(registro), margen: '0.4', baseMargen: 'sin IVA' }),
-    componentes: preparaLote({ ...comunes, lectura: { tipo: 'componentes', dimension: 'title_asset', accion: ACCION_PLANTADA, ausenteEsCero: true }, export: bytes(conCanario(respuestaDeTitulos({ semilla: 1, entrega: 'al-azar' }))) }),
-    prueba_ab: preparaLote({ ...comunes, lectura: { tipo: 'prueba_ab', accion: ACCION_PLANTADA }, export: bytes({ ...ab, insights: conCanario(ab.insights) }) }),
+    componentes: preparaLote({ ...comunes, lectura: { tipo: 'componentes', dimension: 'title_asset', accion: ACCION_PLANTADA, ausenteEsCero: true }, export: bytes(conCanario(conTituloCanario(respuestaDeTitulos({ semilla: 1, entrega: 'al-azar' })))) }),
+    prueba_ab: preparaLote({ ...comunes, lectura: { tipo: 'prueba_ab', accion: ACCION_PLANTADA }, export: bytes({ celdas: { data: ab.celdas.data.map((c, i) => (i === 0 ? { ...c, name: `${ETIQUETA} ${c.name}` } : c)) }, insights: conCanario(ab.insights) }) }),
   };
 }
 
@@ -88,6 +95,10 @@ test('mismo resultado por A2A que directo, en las tres skills; el canario no sal
       if (tipo === 'conciliacion') assert.notEqual((directo as { rentabilidad: unknown }).rentabilidad, null, 'la comparación incluye la rentabilidad');
       const texto = JSON.stringify(v.artefactos);
       assert.ok(!texto.includes(CANARIO), `${tipo}: el nombre canario salió`);
+      // El título o la celda salen, y solo como etiqueta de su grupo: en ningún otro campo (revisor fresco, hallazgo 1).
+      const dondeEtiqueta = rutasCon(v.artefactos, ETIQUETA);
+      if (tipo !== 'conciliacion') assert.ok(dondeEtiqueta.length > 0, `${tipo}: la etiqueta canaria no salió: la prueba sería ciega`);
+      assert.deepEqual(dondeEtiqueta.filter((r) => !r.endsWith('.etiqueta')), [], `${tipo}: la etiqueta salió fuera de \`etiqueta\``);
       assert.ok(!texto.includes(String(CENTAVOS)) && !texto.includes(String(VENTA_CANARIA)), `${tipo}: una cifra canaria salió`);
     }
   } finally { await lab.cierra(); }
@@ -134,6 +145,25 @@ test('un inquilino real abre solo el análisis, aunque su token traiga la entrev
   } finally { await lab.cierra(); }
 });
 
+/** Las rutas (a.b.0.c) de cada texto que contiene `aguja`. */
+function rutasCon(x: unknown, aguja: string, ruta = ''): string[] {
+  if (typeof x === 'string') return x.includes(aguja) ? [ruta] : [];
+  if (Array.isArray(x)) return x.flatMap((v, i) => rutasCon(v, aguja, `${ruta}.${i}`));
+  if (x && typeof x === 'object') return Object.entries(x).flatMap(([k, v]) => rutasCon(v, aguja, `${ruta}.${k}`));
+  return [];
+}
+
+test('el manejador pasa cada salida por su esquema: con uno que la rechaza, responde fallida y no anota (revisor fresco, S20)', async () => {
+  const { almacen, l } = await laboratorio().then(async (x) => { await x.lab.cierra(); return x; });
+  let anotadas = 0;
+  const registro = { lee: (a: Ambito, lote: string) => almacen.lee(a, lote), anota: async () => { anotadas++; } };
+  const pide = (valida?: Parameters<typeof manejadorAnuncios>[3]) => manejadorAnuncios(registro, inquilinos, undefined, valida)({ inquilino: A.espacio, skill: SKILL.componentes, datos: { lote: l.componentes.lote }, taskId: 't', contextId: 'c', persona: false });
+  assert.equal((await pide()).estado, 'completada');
+  assert.equal(anotadas, 1);
+  assert.deepEqual(await pide(() => null), { estado: 'fallida', motivo: 'la salida no cumple el esquema de agregados' });
+  assert.equal(anotadas, 1, 'una salida que no pasa su esquema no se anota ni sale');
+});
+
 test('un error se responde fallida con un motivo genérico, y una salida con un campo de más no pasa su esquema', async () => {
   const roto = { lote: 'x', tipo: 'conciliacion', lectura: { tipo: 'conciliacion', accion: ACCION_PLANTADA, ausenteEsCero: false }, datos: { tipo: 'conciliacion', meta: { dias: [], atribucion: null } }, registro: null, margen: null } as unknown as LoteGuardado;
   const m = manejadorAnuncios({ lee: async () => roto, anota: async () => {} }, inquilinos);
@@ -142,6 +172,9 @@ test('un error se responde fallida con un motivo genérico, y una salida con un 
   const directo = SALIDAS.conciliacion.parse(salidaDelLote(lotesGuardados().conciliacion));
   assert.equal(SALIDAS.conciliacion.safeParse({ ...directo, filas: [] }).success, false);
   assert.equal(SALIDAS.conciliacion.safeParse({ ...directo, total: { ...directo.total, campana: CANARIO } }).success, false);
+  // Dentro de cada semana tampoco cabe un campo de más (revisor fresco, S29).
+  const semanas = (directo as { semanas: Record<string, unknown>[] }).semanas;
+  assert.equal(SALIDAS.conciliacion.safeParse({ ...directo, semanas: [{ ...semanas[0]!, campana: CANARIO }, ...semanas.slice(1)] }).success, false);
 });
 
 /** Los lotes como los lee el agente, sin pasar por la base: para las pruebas del glosario. */
@@ -226,4 +259,19 @@ test('RF-131 y RF-132: lo atribuido se rotula «atribuido» y nada se llama incr
     assert.equal(incrementales([...g, lifted]).length, 1);
   }
   for (const t of [ALCANCE_CONCILIACION, ALCANCE_PRUEBA_AB, ADVERTENCIA_CORRELACIONAL]) assert.ok(!PALABRA.test(t));
+  // La salida entera, no solo el glosario (revisor fresco): la palabra solo cabe en una trampa del glosario, que advierte
+  // justo lo contrario («no la trates como si fuera incremental»). En una clave, una etiqueta o un nombre, no.
+  const fuera = (x: unknown) => rutasConPalabra(x).filter((r) => !/^\.glosario\.\d+\.trampas\.\d+$/.test(r));
+  const l = lotesGuardados();
+  for (const tipo of ['componentes', 'prueba_ab', 'conciliacion'] as const) assert.deepEqual(fuera(salidaDelLote(l[tipo])), [], tipo);
+  const sembrada = { ...(salidaDelLote(l.conciliacion) as Record<string, unknown>), roasIncremental: 2.1 };
+  assert.deepEqual(fuera(sembrada), ['.roasIncremental (clave)'], 'contraprueba: una cifra llamada incremental se detecta');
 });
+
+/** Las rutas de cada clave o texto que nombra la incrementalidad. */
+function rutasConPalabra(x: unknown, ruta = ''): string[] {
+  if (typeof x === 'string') return PALABRA.test(x) ? [ruta] : [];
+  if (Array.isArray(x)) return x.flatMap((v, i) => rutasConPalabra(v, `${ruta}.${i}`));
+  if (x && typeof x === 'object') return Object.entries(x).flatMap(([k, v]) => [...(PALABRA.test(k) ? [`${ruta}.${k} (clave)`] : []), ...rutasConPalabra(v, `${ruta}.${k}`)]);
+  return [];
+}

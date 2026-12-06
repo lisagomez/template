@@ -79,6 +79,9 @@
 **Activos**: el export de Meta del cliente, su registro de ventas, su margen de contribución, los resultados derivados
 y, si se usara, el token de Meta.
 
+La columna «Demostrado» de las skills del análisis la propone la fase 7 del PRP-024 (2026-12-06), **sin firmar**: cada
+celda nombra la prueba que la demuestra, en `tools/growth-nova/pruebas/`, con su contraprueba o sabotaje en rojo.
+
 | Amenaza | Control | Demostrado |
 |---|---|---|
 | El token de Meta aparece en pantalla, en un log o en el repo | el laboratorio no usa token: el cliente baja el export. Si un día lo hace la agencia, el token se carga con `read -rsp` y nunca se imprime (regla de secretos) | regla de AGENTS.md; el CLI no pide token (pruebas de consulta) |
@@ -86,9 +89,13 @@ y, si se usara, el token de Meta.
 | El enlace del tablero o de la conversación llega a alguien más | privados, compartidos solo con las personas que el cliente nombre (D-1) | no: depende de quién comparte |
 | Un registro de ventas con datos personales | el lector acepta solo `fecha`, `total` y `pedidos`, y rechaza cualquier otro campo | `leeRegistro` (zod `strictObject`), prueba de lectura |
 | Inyección por el nombre de una campaña o de un anuncio | el modelo recibe los nombres como datos, sin herramientas, sin token y sin conexión a Meta: lo más que logra una instrucción escondida es torcer un texto. Las cifras y el veredicto que valen son los del archivo de Growth NOVA | en parte: sin herramientas por construcción; la respuesta del modelo no se mide |
-| Un inquilino lee el análisis o la carpeta de otro | el inquilino sale del token del servicio A2A; la tarea o la carpeta de otro es «no existe» | para la entrevista, lazo L14; para las skills del análisis, por demostrar al construirlas |
-| Quien llama al agente A2A recibe filas del export o del registro | las skills del análisis devuelven solo agregados | por demostrar: las skills no existen todavía |
-| La marca o el nombre de un cliente aparecen ante otro | un id no registrado es error, sin marca por omisión; el registro real vive fuera del repo | `marca/inquilinos.ts` (`InquilinoDesconocido`) |
+| Un inquilino lee el análisis o la carpeta de otro | el inquilino sale del token del servicio A2A; la tarea o la carpeta de otro es «no existe». En la base, RLS forzada en dos niveles (agencia y workspace), sin rol con bypass | para la entrevista, lazo L14. Para el análisis, con el caso peligroso, dos workspaces de la misma agencia: `anuncios-a2a.ts` («aislamiento por A2A»), `anuncios-almacen.ts` («aislamiento en dos niveles» y sus dos sabotajes de ámbito) y `anuncios-registro.ts` («aislamiento del registro») |
+| Quien llama al agente A2A recibe filas del export o del registro | las skills del análisis devuelven solo agregados, cada uno con su etiqueta: el título del anuncio o el nombre de la celda, que es texto del cliente y lo que él necesita para leer el resultado. Cada salida pasa por su esquema estricto antes de salir | `anuncios-a2a.ts`: «mismo resultado por A2A que directo» (el canario de los nombres y los centavos no sale, y el de la etiqueta sale solo bajo `etiqueta`), «el manejador pasa cada salida por su esquema» y «una salida con un campo de más no pasa su esquema», también dentro de cada semana. En pantalla, `anuncios-cli.ts` |
+| Una traza o un mensaje de error lleva un dato del cliente | lista cerrada de claves de atributo, y el colector vuelve a filtrar al recibir; en pantalla solo el código del error y el id de su traza, y el detalle en la carpeta del workspace (o en `GROWTH_NOVA_HOME` si el error llega antes de saber el workspace) | `anuncios-trazas.ts` (sin el canario en el JSONL; la lista cerrada, con su contraprueba en rojo), `tools/plataforma/pruebas/superficies.ts` («el colector re-filtra al recibir») y `anuncios-cli.ts` («un error de carga», con la fecha de una venta en el detalle y no en pantalla; «un error antes de saber el workspace») |
+| El agente o el colector quedan abiertos a la red | escuchan solo en `127.0.0.1` | `anuncios-trazas.ts` («nada escucha fuera de 127.0.0.1», leído del socket en la tabla del kernel, no de la URL) |
+| Alguien alarga el plazo de un lote sin que el cliente lo pida | la prórroga va en seco salvo con confirmación, con la huella de la petición escrita, y deja constancia. Un disparador de la base rechaza un cambio de plazo sin su constancia, a una fecha distinta de la que ella dice o fechado después del vencimiento: un lote vencido se borra, no se prorroga. El dueño de la base podría quitar el disparador; eso ya no es un descuido sino una decisión | `anuncios-almacen.ts` («el plazo solo se alarga con su prórroga») y `anuncios-plazos.ts` |
+| Un lote borrado vuelve: alguien le quita la marca de borrado o le escribe contenido otra vez | un disparador: la marca de borrado no vuelve a nulo, y el contenido de un lote solo se vacía, nunca se reescribe | `anuncios-almacen.ts` («el plazo solo se alarga con su prórroga», sus casos de «no vuelve» y «solo se vacía») |
+| La marca o el nombre de un cliente aparecen ante otro | un id no registrado es error, sin marca por omisión; el registro real vive fuera del repo | `lazos-b.ts` (L14: un inquilino sin registrar lanza `InquilinoDesconocido`) y `anuncios-almacen.ts` («inquilinos reales: viven en la carpeta, nunca en el repo») |
 | El proveedor del modelo entrena con las cifras o las guarda más de lo aceptado | la cuenta es del cliente y él acepta sus términos; el acuerdo anota el proveedor y el tipo de cuenta, y el laboratorio le avisa por escrito que revise si entrena con lo que recibe (D-1, D-5) | no: depende de la cuenta del cliente y de los términos de su proveedor, que cambian |
 
 ## 3. Severidad × probabilidad × reversibilidad
@@ -118,7 +125,14 @@ y, si se usara, el token de Meta.
 - **Proyección.** Se presenta como techo optimista, con la advertencia de que el costo por compra sube al escalar.
 - **Confidencialidad.**
   - Los datos del cliente viven en una carpeta suya fuera del repo, con permisos solo para el laboratorio.
-  - Se borran a los D-3 días de entregar el análisis, con constancia.
+  - Se borran al vencer su plazo (D-3), con constancia. El borrado se verifica buscando el contenido del lote en cada
+    archivo de la base, WAL incluido (`anuncios-cli.ts`); un lote sin testigos propios sale «NO verificable», nunca
+    verificado. Con el lote se van sus paquetes de la carpeta del workspace; el detalle de los errores es del workspace
+    y se va con él. Cada comando avisa de los lotes vencidos de su workspace, y
+    `anuncios-vencidos` los lista todos (`anuncios-plazos.ts`).
+  - La base del análisis **no se respalda** (decidido por el laboratorio el 2026-12-06, pregunta 2 del PRP-024): un
+    respaldo sobreviviría al borrado. Si se pierde la máquina, se pierden los lotes y el registro de entregas; el
+    cliente conserva su export y su constancia de borrado por escrito.
   - Al tablero o al modelo solo llegan cifras agregadas por campaña, anuncio, semana o celda, nunca filas de pedidos.
   - El tablero o la conversación se comparten solo con las personas que el cliente nombre.
 - **El modelo que elija el cliente, con su cuenta (D-1).**
@@ -161,6 +175,13 @@ y, si se usara, el token de Meta.
   acceso, y lo entrega por un canal que él elija. Así el laboratorio no maneja ningún token.
 - **D-3 · Cuánto se guardan los datos del cliente.** Recomendación: 30 días después de entregar el análisis, y luego
   borrado con constancia.
+  - **Cómo está construido (PRP-024)**: el plazo se fija lote por lote al cargarlo (`--plazo-dias`, sin valor por
+    omisión) y **cuenta desde la carga, no desde la entrega**. Para «30 días después de entregar» hay que cargar con
+    el margen hasta la entrega, o prorrogar al entregar. Si se firma desde la entrega, el CLI tiene que cambiar.
+  - **Prórroga**: solo antes de vencer, con la petición escrita del cliente (se guarda su huella, no su texto) y una
+    constancia (`anuncios-prorroga`). Acortar es borrar antes, con su constancia.
+  - **Propuesta para firmar**: un plazo por omisión y un máximo. El cliente pide por escrito más tiempo hasta el
+    máximo, y eso no reabre la AISIA; pasar del máximo sí.
 - **D-4 · Margen de contribución.** Lo da el cliente por escrito, con la base en que lo calcula (con o sin IVA y
   envío), porque decide el veredicto.
 - **D-5 · Acuerdo con el cliente.** Antes de recibir un archivo, el cliente acepta por escrito qué se hace con sus
@@ -181,9 +202,9 @@ y, si se usara, el token de Meta.
     NOVA pone como condición para salir de loopback (IdP real, tareas persistidas, alta en el registro de la
     plataforma), además del gate humano y el C3 de esa superficie.
 
-  **Hoy no existe**: las skills A2A de Growth NOVA son las del contrato de la entrevista, los casos de uso, la estrategia
-  y la siguiente decisión. El análisis de anuncios entra como skills nuevas del contrato, de solo lectura, y
-  construirlas va por su plan, con sus pruebas.
+  **Construido** por el PRP-024 (fases 1 a 7, del 2026-12-05 al 2026-12-06): las tres skills del análisis salen del
+  contrato, de solo lectura, con su registro de entregas, el CLI del laboratorio, el borrado verificado, las trazas sin
+  contenido y el p95 medido. Lo que demuestra cada control está en la columna «Demostrado» del §2 bis.
 
 ## 6. Decisión propuesta
 

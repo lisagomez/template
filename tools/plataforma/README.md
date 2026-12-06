@@ -111,7 +111,7 @@ Todo se corre desde este repo.
    npm run prepara:gate      # construye tools/ en orden de dependencias: Estudio y sala-a2a antes que la plataforma
    ```
    Para reconstruir solo esta herramienta: `cd tools/plataforma && npm run build`.
-4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 147 pruebas (en verde el 2026-12-06, en 0.7.1).
+4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 148 pruebas (en verde el 2026-12-06, en 0.7.1).
 5. **El entorno de Python** se crea solo la primera vez que el preflight lo necesita (`uv venv` + `uv pip sync` con
    hashes), en `~/.cache/estudio-dashboards-semantica/venv-<huella del lock>`.
 

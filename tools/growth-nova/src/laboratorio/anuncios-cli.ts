@@ -9,22 +9,29 @@
  *   anuncios-pide     --inquilino <ws> --skill componentes|prueba_ab|conciliacion --lote <id>
  *   anuncios-verifica --inquilino <ws> --entrega <id>
  *   anuncios-borra    --inquilino <ws> --lote <id> --motivo plazo|peticion --persona <id> [--aplicar --confirmada-por <id>]
+ *   anuncios-prorroga --inquilino <ws> --lote <id> --dias <n> --peticion <archivo> --persona <id> [--aplicar --confirmada-por <id>]
+ *   anuncios-vencidos [--inquilino <ws>] [--dias <n>]
  *
  * En pantalla nunca va una cifra ni un nombre del cliente: ids, huellas, conteos y rutas. Lo que lo lee es el modelo
  * del laboratorio, y los mensajes de los lectores pueden traer fechas o nombres: el detalle de un error va a la carpeta
  * del workspace (`errores.jsonl`), y en pantalla solo su código (`errorVisible`). El paquete del análisis se escribe en
  * la carpeta del workspace, fuera del repo, con permisos solo para el dueño.
  *
+ * El plazo de un lote (D-3) se fija al cargarlo. Solo se alarga antes de vencer, con la huella de la petición escrita del
+ * cliente y una constancia (fase 7). Cada comando sobre un workspace termina con un aviso si tiene lotes vencidos, y
+ * `anuncios-vencidos` los lista, de uno o de todos, cada workspace en su propio ámbito.
+ *
  * Cada comando deja su traza en `GROWTH_NOVA_HOME/trazas/` (fase 5): la raíz es el comando y, en `pide`, el agente
  * cuelga de ella por el `traceparent`. El código de un error lleva el id de esa traza.
  */
-import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { errorVisible, type Obs, type SpanVivo } from '../../../plataforma/dist/obs/index.js';
 import { hogarDe, leeInquilinosReales, preparaHogar, type Hogar } from '../anuncios/hogar.js';
-import { LoteRechazado, preparaLote } from '../anuncios/lotes.js';
-import { ambitoDe, registroConReales, type Ambito, type RegistroDeInquilinos } from '../marca/inquilinos.js';
+import { huellaDeBytes, LoteRechazado, preparaLote } from '../anuncios/lotes.js';
+import { clasificaVencimientos, prorrogado } from '../anuncios/plazos.js';
+import { ambitoDe, InquilinoDesconocido, registroConReales, type Ambito, type RegistroDeInquilinos } from '../marca/inquilinos.js';
 import { COMANDOS_ANUNCIOS, SKILLS_ANUNCIOS } from '../contrato.js';
 import { abreBase, type BaseAbierta } from '../pglite/index.js';
 import { levantaA2A } from './a2a-local.js';
@@ -120,7 +127,21 @@ async function verifica(a: Ambito, args: readonly string[], base: BaseAbierta): 
     : { codigo: 1, salida: [`${entrega}: NO coincide (${v.diferencias.join(', ')}).`, ...avisos].join('\n') };
 }
 
-async function borra(a: Ambito, args: readonly string[], ahora: Date, base: BaseAbierta): Promise<Resultado> {
+/**
+ * Los paquetes del lote en la carpeta del workspace: el análisis que se le entregó al cliente, con sus etiquetas. Se van
+ * con el lote (revisor fresco: quedaban). El detalle de los errores (`errores.jsonl`) es del workspace, no del lote.
+ */
+function borraPaquetes(h: Hogar, a: Ambito, entregas: readonly string[]): number {
+  const dir = join(carpetaDe(h, a), 'paquetes');
+  let n = 0;
+  for (const e of entregas.filter((x) => /^entrega-[0-9a-f-]{36}$/.test(x))) {
+    const f = join(dir, `${e}.json`);
+    if (existsSync(f)) { rmSync(f); n++; }
+  }
+  return n;
+}
+
+async function borra(h: Hogar, a: Ambito, args: readonly string[], ahora: Date, base: BaseAbierta): Promise<Resultado> {
   const lote = opcion(args, 'lote');
   const motivo = opcion(args, 'motivo');
   const persona = opcion(args, 'persona');
@@ -131,13 +152,71 @@ async function borra(a: Ambito, args: readonly string[], ahora: Date, base: Base
   if (!args.includes('--aplicar') || !confirma) return { codigo: 0, salida: `EN SECO: ${persona} borraría ${lote} de ${a.espacio} (${r.tipo}, ${r.filas} filas, motivo ${motivo}). Para borrarlo: --aplicar --confirmada-por <persona>.` };
   const c = await base.almacen.borra(a, lote, { motivo, persona, ahora });
   if (!c) return { codigo: 1, salida: `${lote}: no existe en ${a.espacio}, o ya se borró` };
-  const linea = `${c.filas} filas, ${c.testigos} testigos buscados en los archivos de la base, ${c.hallados} hallados. Confirmada por ${confirma}.`;
+  const paquetes = borraPaquetes(h, a, await base.almacen.entregasDelLote(a, lote));
+  const linea = `${c.filas} filas, ${c.testigos} testigos buscados en los archivos de la base, ${c.hallados} hallados; ${paquetes} paquete(s) del lote borrados de la carpeta del workspace. Confirmada por ${confirma}.`;
+  // Sin testigos no hay qué buscar: todo el contenido del lote está también en otra parte de la base (otro lote igual).
+  if (c.testigos === 0) return { codigo: 1, salida: `Vaciado con constancia, pero NO verificable: ${lote}. ${linea} El lote no tenía testigos propios: su contenido está también en otro lote.` };
   return c.hallados === 0
     ? { codigo: 0, salida: `Borrado con constancia: ${lote}. ${linea}` }
     : { codigo: 1, salida: `Vaciado con constancia, pero NO verificado: ${lote}. ${linea} Una base por workspace que se borre entera es el rediseño (PRP-024).` };
 }
 
-interface Pedido { readonly comando: string; readonly id: string; readonly resto: readonly string[]; readonly h: Hogar; readonly entorno: EntornoDeAnuncios }
+/** Alarga el plazo de un lote vivo antes de que venza, con la huella de la petición escrita. En seco salvo --aplicar. */
+async function prorroga(a: Ambito, args: readonly string[], ahora: Date, base: BaseAbierta): Promise<Resultado> {
+  const lote = opcion(args, 'lote');
+  const dias = Number(opcion(args, 'dias'));
+  const peticion = opcion(args, 'peticion');
+  const persona = opcion(args, 'persona');
+  if (!lote || !Number.isInteger(dias) || dias < 1 || !peticion || !persona) return { codigo: 2, salida: 'faltan --lote, --dias <n>, --peticion <archivo> o --persona' };
+  let huellaPeticion: string;
+  try { huellaPeticion = huellaDeBytes(readFileSync(peticion)); } catch { return { codigo: 2, salida: 'no se pudo leer el archivo de --peticion: la prórroga va con la petición escrita del cliente' }; }
+  const r = await base.almacen.resumen(a, lote);
+  if (!r) return { codigo: 1, salida: `${lote}: no existe en ${a.espacio}, o ya se borró` };
+  const vencido = { codigo: 1, salida: `${lote}: venció el ${r.venceEn}. Un lote vencido se borra (anuncios-borra --motivo plazo); la prórroga se pide antes del vencimiento.` };
+  const despues = prorrogado(r.venceEn, dias, ahora);
+  if (!despues) return vencido;
+  const confirma = opcion(args, 'confirmada-por');
+  if (!args.includes('--aplicar') || !confirma) return { codigo: 0, salida: `EN SECO: ${persona} prorrogaría ${lote} de ${a.espacio} ${dias} días: vence ${r.venceEn} → ${despues}. Petición: ${huellaPeticion}. Para aplicarla: --aplicar --confirmada-por <persona>.` };
+  const p = await base.almacen.prorroga(a, lote, { dias, huellaPeticion, persona, confirmadaPor: confirma, ahora });
+  if (!p) return { codigo: 1, salida: `${lote}: no existe en ${a.espacio}, o ya se borró` };
+  if (p === 'vencido') return vencido;
+  return { codigo: 0, salida: [`Prórroga con constancia: ${lote} vence ahora ${p.venceDespues} (antes ${p.venceAntes}).`, `  petición ${p.huellaPeticion}`, `  confirmada por ${confirma}`].join('\n') };
+}
+
+/** Los lotes vencidos y los que vencen dentro de --dias (7 por omisión). Cada workspace se lee en su propio ámbito. */
+async function vencidos(ambitos: readonly Ambito[], args: readonly string[], ahora: Date, base: BaseAbierta): Promise<Resultado> {
+  const dias = Number(opcion(args, 'dias') ?? 7);
+  if (!Number.isInteger(dias) || dias < 0) return { codigo: 2, salida: '--dias es un número entero de días, desde 0' };
+  const lineas: string[] = [];
+  for (const a of ambitos) {
+    const c = clasificaVencimientos(await base.almacen.vencimientos(a), ahora, dias);
+    for (const v of c.vencidos) lineas.push(`${a.espacio}  ${v.lote}  ${v.tipo}  VENCIDO hace ${v.dias} días (${v.venceEn})`);
+    for (const v of c.porVencer) lineas.push(`${a.espacio}  ${v.lote}  ${v.tipo}  vence en ${v.dias} días (${v.venceEn})`);
+  }
+  if (!lineas.length) return { codigo: 0, salida: `Ningún lote vencido ni por vencer en ${dias} días (${ambitos.length} workspaces revisados).` };
+  return { codigo: 0, salida: [...lineas, 'Un lote vencido se borra con anuncios-borra --motivo plazo; una prórroga se pide antes del vencimiento.'].join('\n') };
+}
+
+/** Al final de cada comando sobre un workspace: si tiene lotes vencidos, lo dice. Ids, sin una cifra. */
+async function conAviso(r: Resultado, a: Ambito, base: BaseAbierta, ahora: Date): Promise<Resultado> {
+  const { vencidos: v } = clasificaVencimientos(await base.almacen.vencimientos(a), ahora, 0);
+  if (!v.length) return r;
+  return { ...r, salida: `${r.salida}\naviso: ${v.length} lote(s) vencido(s) en ${a.espacio}: ${v.map((x) => x.lote).join(', ')}. Ver anuncios-vencidos --inquilino ${a.espacio}.` };
+}
+
+/**
+ * Un error antes de saber el workspace (el registro de inquilinos, la base) es del laboratorio. En pantalla va su
+ * mensaje solo si es uno de los nuestros y no lleva datos: un inquilino que no existe o la base ya abierta. Cualquier
+ * otro (un JSON roto del registro trae su texto) va con su código, y el detalle a `GROWTH_NOVA_HOME/errores.jsonl`.
+ */
+function falloDelLaboratorio(h: Hogar, comando: string, e: unknown, traza: string): Resultado {
+  if (e instanceof InquilinoDesconocido || (e instanceof Error && e.message.startsWith('la base ya está abierta'))) return { codigo: 1, salida: `${comando}: ${e.message}` };
+  const v = errorVisible('plataforma', 5, `growth-nova.${comando}`, 'falla', traza);
+  appendFileSync(join(h.raiz, 'errores.jsonl'), `${JSON.stringify({ traza, comando, detalle: e instanceof Error ? e.message : String(e), en: new Date().toISOString() })}\n`, { mode: 0o600 });
+  return { codigo: 1, salida: `${comando}: falló · ${v.texto}. El detalle quedó en GROWTH_NOVA_HOME/errores.jsonl.` };
+}
+
+interface Pedido { readonly comando: string; readonly id: string | null; readonly resto: readonly string[]; readonly h: Hogar; readonly entorno: EntornoDeAnuncios }
 
 /** El comando, dentro de su span raíz. La base se abre aquí y la cierra quien llama (`base.abierta`). */
 async function despacha(p: Pedido, trazas: TrazasLocales, cabeceras: Record<string, string>, s: SpanVivo, base: { abierta: BaseAbierta | null }): Promise<Resultado> {
@@ -146,17 +225,21 @@ async function despacha(p: Pedido, trazas: TrazasLocales, cabeceras: Record<stri
   try {
     const b = (base.abierta = await abreBase(h.base)); // el candado, antes del workspace: su error es del laboratorio
     const inquilinos = inquilinosDe(h);
-    a = ambitoDe(inquilinos.de(p.id));
-    s.atributos({ 't25.tenant': a.espacio });
     const ahora = (p.entorno.ahora ?? (() => new Date()))();
-    if (comando === 'anuncios-carga') return await carga(h, a, resto, ahora, b);
-    if (comando === 'anuncios-pide') return await pide(h, a, inquilinos, resto, b, { agente: trazas.agente, cabeceras, id: s.traceId });
-    if (comando === 'anuncios-verifica') return await verifica(a, resto, b);
-    return await borra(a, resto, ahora, b);
+    if (comando === 'anuncios-vencidos' && !p.id) return await vencidos(inquilinos.ids().map((id) => ambitoDe(inquilinos.de(id))), resto, ahora, b);
+    a = ambitoDe(inquilinos.de(p.id!));
+    s.atributos({ 't25.tenant': a.espacio });
+    if (comando === 'anuncios-vencidos') return await vencidos([a], resto, ahora, b);
+    const r = comando === 'anuncios-carga' ? await carga(h, a, resto, ahora, b)
+      : comando === 'anuncios-pide' ? await pide(h, a, inquilinos, resto, b, { agente: trazas.agente, cabeceras, id: s.traceId })
+      : comando === 'anuncios-verifica' ? await verifica(a, resto, b)
+      : comando === 'anuncios-prorroga' ? await prorroga(a, resto, ahora, b)
+      : await borra(h, a, resto, ahora, b);
+    return await conAviso(r, a, b, ahora);
   } catch (e) {
     s.error(e instanceof Error ? e.name : 'Error');
     // Antes de saber el workspace, el error es del laboratorio (el registro, el candado), no del cliente.
-    if (!a) return { codigo: 1, salida: `${comando}: ${e instanceof Error ? e.message : String(e)}` };
+    if (!a) return falloDelLaboratorio(h, comando, e, s.traceId);
     return fallo(h, a, comando, e, s.traceId);
   } finally {
     // La traza lleva lo que se tiró por el camino: «0 descartados» se lee en el propio archivo.
@@ -169,7 +252,7 @@ export async function ejecutaAnuncios(args: readonly string[], entorno: EntornoD
   const [comando, ...resto] = args;
   if (!comando || !(COMANDOS_ANUNCIOS as readonly string[]).includes(comando)) return null;
   const id = opcion(resto, 'inquilino');
-  if (!id) return { codigo: 2, salida: 'falta --inquilino <workspace>' };
+  if (!id && comando !== 'anuncios-vencidos') return { codigo: 2, salida: 'falta --inquilino <workspace>' };
   let h: Hogar;
   let trazas: TrazasLocales;
   try {

@@ -51,10 +51,18 @@ export function salidaValidada(l: LoteGuardado, x: Ejecucion = FIJA): Record<str
   return v.success ? (v.data as Record<string, unknown>) : null;
 }
 
-/** Los directorios compilados que calculan: el kernel, los análisis, la salida y el glosario de Meta. */
 const DIST = fileURLToPath(new URL('../', import.meta.url));
+
+/**
+ * Los directorios compilados que calculan: el kernel, los análisis, la salida, la huella, el glosario de Meta y el
+ * generador aleatorio del kernel (`crecimiento-demostrado`). Quedan fuera el contrato y la plataforma, que solo aportan
+ * la versión, y la versión ya va aparte en cada entrega. `pruebas/anuncios-registro.ts` recorre los imports reales del
+ * análisis y exige que cada archivo esté aquí o en esa lista de fuera (revisor fresco: faltaban el generador y `comun`).
+ */
 export const CODIGO_DEL_ANALISIS: readonly string[] = [
-  join(DIST, 'bayes'), join(DIST, 'creativos'), join(DIST, 'anuncios'), fileURLToPath(new URL('../../../glosario-meta/dist/', import.meta.url)),
+  join(DIST, 'bayes'), join(DIST, 'creativos'), join(DIST, 'anuncios'), join(DIST, 'comun'),
+  fileURLToPath(new URL('../../../glosario-meta/dist/', import.meta.url)),
+  fileURLToPath(new URL('../../../crecimiento-demostrado/dist/', import.meta.url)),
 ];
 
 function archivosJs(raiz: string): string[] {

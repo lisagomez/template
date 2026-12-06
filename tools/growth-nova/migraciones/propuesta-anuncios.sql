@@ -7,7 +7,8 @@
 --
 -- Dos roles sin bypass y sin DELETE (C7):
 --   growth_nova_analisis, el agente A2A: lee lotes no borrados y agrega entregas. Nada más.
---   growth_nova_carga, el CLI del laboratorio: carga lotes, los vacía al borrar y deja constancia.
+--   growth_nova_carga, el CLI del laboratorio: carga lotes, los vacía al borrar, alarga su plazo con una prórroga y
+--   deja constancia de las dos cosas.
 -- Borrar es vaciar con constancia, nunca DELETE: el registro de entregas y las constancias solo crecen. Tras vaciar,
 -- el CLI corre como dueño VACUUM FULL y cambia de segmento el WAL, y busca el lote en cada archivo de la base.
 --
@@ -82,6 +83,20 @@ create table if not exists gn_constancias ( -- conteos y huellas, sin contenido
   en timestamptz not null
 );
 
+create table if not exists gn_prorrogas (   -- solo se agrega: quién alargó el plazo de un lote y con qué petición
+  n bigint generated always as identity primary key,
+  agencia text not null,
+  espacio text not null,
+  lote text not null,
+  vence_antes timestamptz not null,
+  vence_despues timestamptz not null,
+  huella_peticion text not null,            -- sha256 de la petición escrita del cliente, tal como llegó; nunca su texto
+  persona text not null,
+  confirmada_por text not null,
+  en timestamptz not null,
+  constraint gn_prorrogas_alarga check (vence_despues > vence_antes)
+);
+
 -- El contenido va como texto y sin comprimir, para que el borrado se pueda verificar buscándolo en los archivos de la
 -- base: comprimido (TOAST) no aparece aunque esté, y en jsonb los números se guardan en binario. Medido el 2026-12-05.
 alter table gn_lotes alter column filas set storage external;
@@ -93,6 +108,8 @@ alter table gn_entregas enable row level security;
 alter table gn_entregas force row level security;
 alter table gn_constancias enable row level security;
 alter table gn_constancias force row level security;
+alter table gn_prorrogas enable row level security;
+alter table gn_prorrogas force row level security;
 
 -- El agente lee solo los lotes vivos de su workspace.
 drop policy if exists gn_lotes_analisis on gn_lotes;
@@ -117,10 +134,57 @@ create policy gn_constancias_carga on gn_constancias for all to growth_nova_carg
   using (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true))
   with check (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true));
 
+drop policy if exists gn_prorrogas_carga on gn_prorrogas;
+create policy gn_prorrogas_carga on gn_prorrogas for all to growth_nova_carga
+  using (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true))
+  with check (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true));
+
+-- El plazo solo cambia con su prórroga: en la misma transacción tiene que estar la fila que dice de qué fecha a qué
+-- fecha, y un lote borrado ya no se prorroga. Corre también para el dueño: nadie alarga un plazo sin constancia.
+create or replace function gn_plazo_con_prorroga() returns trigger language plpgsql as $$
+begin
+  if old.borrado_en is not null then
+    raise exception 'el lote % ya se borró: no se prorroga', old.lote;
+  end if;
+  if not exists (select 1 from gn_prorrogas p where p.agencia = old.agencia and p.espacio = old.espacio and p.lote = old.lote
+                 and p.vence_antes = old.vence_en and p.vence_despues = new.vence_en) then
+    raise exception 'el plazo del lote % solo cambia con su prórroga', old.lote;
+  end if;
+  -- La fecha es la que registra la prórroga, no el reloj de la base: así una prueba con su propio reloj no caduca.
+  if not exists (select 1 from gn_prorrogas p where p.agencia = old.agencia and p.espacio = old.espacio and p.lote = old.lote
+                 and p.vence_antes = old.vence_en and p.vence_despues = new.vence_en and p.en < old.vence_en) then
+    raise exception 'el lote % venció antes de su prórroga: se borra, no se prorroga', old.lote;
+  end if;
+  return new;
+end $$;
+-- Un lote borrado no vuelve, y su contenido solo se vacía: ni `borrado_en` vuelve a null ni se reescriben las filas,
+-- el registro, el margen o la llave. Corre también para el rol de carga, que es el que puede escribirlas.
+create or replace function gn_lote_solo_se_vacia() returns trigger language plpgsql as $$
+begin
+  if old.borrado_en is not null and new.borrado_en is distinct from old.borrado_en then
+    raise exception 'el lote % ya se borró: no vuelve', old.lote;
+  end if;
+  if (new.filas is not null and new.filas is distinct from old.filas)
+     or (new.registro is not null and new.registro is distinct from old.registro)
+     or (new.margen is not null and new.margen is distinct from old.margen)
+     or (new.base_margen is not null and new.base_margen is distinct from old.base_margen)
+     or (new.llave is not null and new.llave is distinct from old.llave) then
+    raise exception 'el contenido del lote % solo se vacía', old.lote;
+  end if;
+  return new;
+end $$;
+drop trigger if exists gn_lotes_solo_se_vacia on gn_lotes;
+create trigger gn_lotes_solo_se_vacia before update on gn_lotes for each row execute function gn_lote_solo_se_vacia();
+
+drop trigger if exists gn_lotes_plazo on gn_lotes;
+create trigger gn_lotes_plazo before update of vence_en on gn_lotes for each row
+  when (new.vence_en is distinct from old.vence_en) execute function gn_plazo_con_prorroga();
+
 -- Ningún rol tiene DELETE ni TRUNCATE. Una entrega no se edita; un lote solo se vacía.
 grant select on gn_lotes to growth_nova_analisis;
 grant insert on gn_entregas to growth_nova_analisis;
 grant select, insert on gn_lotes to growth_nova_carga;
-grant update (filas, registro, margen, base_margen, llave, borrado_en) on gn_lotes to growth_nova_carga;
+grant update (filas, registro, margen, base_margen, llave, borrado_en, vence_en) on gn_lotes to growth_nova_carga;
 grant select on gn_entregas to growth_nova_carga;
 grant select, insert on gn_constancias to growth_nova_carga;
+grant select, insert on gn_prorrogas to growth_nova_carga;

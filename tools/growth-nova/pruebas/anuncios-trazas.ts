@@ -7,7 +7,7 @@
  * atributo `t25.*` con contenido, que la lista blanca de la plataforma deja pasar, pone la comprobación en rojo.
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -158,4 +158,26 @@ test('la lista cerrada: un t25.* con contenido se tira y se cuenta; sin ella lle
     const sinLista = fallosDeContenido(leeSpans(archivo), readFileSync(archivo, 'utf8'), crudo.descartados(), [CANARIO]);
     assert.equal(sinLista.length, 2, `sin la lista cerrada la comprobación no se puso en rojo: ${sinLista.join(' | ')}`);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+/** Las direcciones locales de los sockets en LISTEN de ese puerto, leídas de la tabla del kernel (Linux). */
+function escuchanEn(puerto: number): string[] {
+  const hex = puerto.toString(16).toUpperCase().padStart(4, '0');
+  return ['/proc/net/tcp', '/proc/net/tcp6'].filter(existsSync).flatMap((f) => readFileSync(f, 'utf8').split('\n').slice(1))
+    .map((l) => l.trim().split(/\s+/)).filter((c) => c[3] === '0A' && c[1]?.endsWith(`:${hex}`)).map((c) => c[1]!.split(':')[0]!);
+}
+
+test('nada escucha fuera de 127.0.0.1: el colector y el agente, leídos del socket y no de la URL que arman', { skip: !existsSync('/proc/net/tcp') && 'sin /proc/net/tcp (no es Linux)' }, async () => {
+  // Antes se comparaba la URL, que se arma con el literal: escuchar en 0.0.0.0 la dejaba igual (revisor fresco, S18 y S19).
+  const dir = mkdtempSync(join(tmpdir(), 'gn-loopback-'));
+  const t = await levantaTrazas(dir);
+  const sinLectores = { casos: async () => null, estrategia: async () => null, decision: async () => null };
+  const lab = await levantaA2A([], sinLectores, undefined, t.agente);
+  try {
+    for (const [quien, url] of [['el colector', t.url], ['el agente', lab.url]] as const) {
+      const enSocket = escuchanEn(Number(new URL(url).port));
+      assert.ok(enSocket.length > 0, `${quien}: no se halló su socket en LISTEN`);
+      assert.deepEqual([...new Set(enSocket)], ['0100007F'], `${quien} escucha en ${enSocket.join(', ')}, no solo en 127.0.0.1`);
+    }
+  } finally { await lab.cierra(); await t.cierra(); rmSync(dir, { recursive: true, force: true }); }
 });

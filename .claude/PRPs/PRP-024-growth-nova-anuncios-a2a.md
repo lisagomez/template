@@ -1,7 +1,8 @@
 # PRP-024: El análisis de anuncios de Growth NOVA como skills A2A de solo lectura, por inquilino, en loopback
 
 > **Estado**: APROBADO por el laboratorio el 2026-12-05, con estas respuestas a sus preguntas: (1) anotar la entrega
-> cuenta como solo lectura; (2) se respaldan solo `gn_entregas` y `gn_constancias`, que no tienen contenido; (3) los
+> cuenta como solo lectura; (2) se respaldan solo `gn_entregas` y `gn_constancias`, que no tienen contenido (el
+> 2026-12-06 lo cambió: la base no se respalda; ver Modelo de datos); (3) los
 > tamaños sintéticos propuestos; (4) `./obs` se exporta desde la plataforma. Al aprobarlo pidió el glosario de términos
 > de Meta alineado con la medición (RF-129 a RF-132 de la spec 019), que entra en las fases 2 y 3.
 > **Fecha**: 2026-12-05
@@ -58,21 +59,21 @@ gasto queda reproducible y defendible.
 
 ### Criterios de Éxito
 
-- [ ] **Contrato**: `growth-nova.anuncios_componentes`, `growth-nova.anuncios_prueba_ab` y
+- [x] **Contrato**: `growth-nova.anuncios_componentes`, `growth-nova.anuncios_prueba_ab` y
   `growth-nova.anuncios_conciliacion` salen de `CONTRATO_GROWTH_NOVA` con `efecto: 'lee'` y aparecen en la Agent
   Card firmada (generada, no escrita a mano: la prueba de contrato tipo L15 lo vigila). Su entrada es solo la
   referencia al lote, validada con `z.strictObject`.
-- [ ] **Mismo resultado por A2A que directo**: para cada skill, la huella del artefacto A2A es igual a la de llamar
+- [x] **Mismo resultado por A2A que directo**: para cada skill, la huella del artefacto A2A es igual a la de llamar
   `analiza*`/`concilia` directamente con el mismo lote. RF-97 a RF-105 siguen en verde a través del agente.
-- [ ] **Aislamiento en dos niveles (cierra una celda «por demostrar» del C3)**: el token del workspace A no lee un
+- [x] **Aislamiento en dos niveles (cierra una celda «por demostrar» del C3)**: el token del workspace A no lee un
   lote, una entrega ni una tarea de B (respuesta igual a «no existe»), por A2A y en la base, **también cuando A y B son
   de la misma agencia**, que es el caso peligroso: una agencia suele atender a competidores. Sabotajes en rojo: sin
   `app.agencia` o sin `app.espacio` la conexión no ve nada, y una fila con el workspace correcto y otra agencia, o al
   revés, la rechaza la RLS.
-- [ ] **Solo agregados (cierra la otra celda)**: se planta un canario en cada fila del export (nombre de campaña,
+- [x] **Solo agregados (cierra la otra celda)**: se planta un canario en cada fila del export (nombre de campaña,
   gasto con céntimos únicos) y en el registro. El canario no aparece en ningún artefacto, traza, salida del CLI ni
   mensaje de error. Cada salida pasa por un esquema estricto antes de salir: lo que no está en el esquema no sale.
-- [ ] **Glosario de la entrega, alineado con la medición (RF-129 a RF-132)**:
+- [x] **Glosario de la entrega, alineado con la medición (RF-129 a RF-132)**:
   - cada campo de los esquemas de salida apunta a una entrada de `tools/glosario-meta` por su id (`purchase_roas`,
     `cost_per_result`, `break_even_roas`, `marketing_efficiency_ratio`, `action_report_time`, las ventanas, la regla
     de no mezclar configuraciones…), o se declara propio del análisis con su fórmula (la probabilidad de ser la
@@ -84,24 +85,24 @@ gasto queda reproducible y defendible.
   - lo que Meta se atribuye se rotula «atribuido», y una prueba busca «incremental» en toda salida sin estudio con
     grupo de control y la exige ausente;
   - la huella del glosario va en el registro de entregas, porque una definición que cambia cambia la entrega.
-- [ ] **Un inquilino real abre solo el análisis**: con `ficticio: false`, la entrevista, los casos de uso, la
+- [x] **Un inquilino real abre solo el análisis**: con `ficticio: false`, la entrevista, los casos de uso, la
   estrategia y la siguiente decisión responden «no existe» aunque el token las traiga (sabotaje: el token las trae).
-- [ ] **Registro de entregas**: cada entrega deja las huellas del export y del registro (de los bytes tal como
+- [x] **Registro de entregas**: cada entrega deja las huellas del export y del registro (de los bytes tal como
   llegaron), la del margen (con llave), la versión, la huella del código, la versión de Node, la semilla y las
   muestras, y la huella del resultado. `verifica` re-ejecuta y coincide. Contrapruebas: otra semilla, otro margen o
   un byte cambiado en el código del kernel dan «no coincide». El rol del agente no puede editar ni borrar el registro.
-- [ ] **Borrado con constancia**: tras `borra --aplicar`, el canario del lote no aparece en ningún archivo de la base,
+- [x] **Borrado con constancia**: tras `borra --aplicar`, el canario del lote no aparece en ningún archivo de la base,
   WAL incluido. Queda una constancia con huellas y conteos, sin contenido, y la skill sobre ese lote responde «no
   existe».
-- [ ] **Trazas sin contenido**: cada pedido deja una traza con el árbol CLI → `invoke_agent` → `execute_tool` → lee
+- [x] **Trazas sin contenido**: cada pedido deja una traza con el árbol CLI → `invoke_agent` → `execute_tool` → lee
   lote → analiza → anota entrega. Las claves de atributo están dentro de una lista cerrada y hay 0 descartados.
   Contraprueba: un atributo con contenido pone la prueba en rojo.
-- [ ] **p95 medido**: p50, p95, máximo y n (n ≥ 40 por skill, sintéticos del tamaño declarado), de punta a punta
+- [x] **p95 medido**: p50, p95, máximo y n (n ≥ 40 por skill, sintéticos del tamaño declarado), de punta a punta
   desde el cliente y por etapa desde las trazas. Se mide aparte el arranque en frío y la memoria residente máxima, y
   todo va con máquina, fecha, versiones y método del percentil, en `tools/growth-nova/evidencia/` y en el README. No
   se inventa un umbral: lo fija el laboratorio al ver la cifra.
-- [ ] Nada escucha fuera de `127.0.0.1` (agente y colector), y `GROWTH_NOVA_HOME` dentro del repo se rechaza.
-- [ ] `npm run validate` completo tras el commit, y el revisor fresco (RNF-7) re-ejecuta pruebas y sabotajes de cero.
+- [x] Nada escucha fuera de `127.0.0.1` (agente y colector), y `GROWTH_NOVA_HOME` dentro del repo se rechaza.
+- [x] `npm run validate` completo tras el commit, y el revisor fresco (RNF-7) re-ejecuta pruebas y sabotajes de cero.
 
 ### Comportamiento Esperado (happy path)
 
@@ -255,10 +256,11 @@ solo en `./a2a` y `./laboratorio`.
 
 ### Modelo de datos (propuesta, sin aplicar; se cierra al entrar a la fase 1)
 
-> Vive en PGlite, fuera del repo. **Decidido el 2026-12-05 (pregunta 2)**: se respaldan solo `gn_entregas` y
-> `gn_constancias`, que no tienen contenido del cliente; `gn_lotes` no se respalda, porque un respaldo sobreviviría al
-> borrado de D-3. Se declara así en `productos/growth-nova.json` (`respaldo.inventario`), porque lo que no está en el
-> inventario no se respalda. RPO y RTO siguen «desconocidos» hasta GATE 3.
+> Vive en PGlite, fuera del repo. **Pregunta 2**: el 2026-12-05 el laboratorio decidió respaldar solo `gn_entregas` y
+> `gn_constancias`, que no tienen contenido del cliente, y no `gn_lotes`, porque un respaldo sobreviviría al borrado de
+> D-3. **El 2026-12-06 lo cambió: la base no se respalda.** Si se pierde la máquina se pierden los lotes y el registro
+> de entregas; el cliente conserva su export y su constancia por escrito. Así lo declara `productos/growth-nova.json`
+> (`respaldo.procedimiento`). RPO y RTO siguen «desconocidos» hasta GATE 3.
 
 ```sql
 create table if not exists gn_lotes (
@@ -493,12 +495,14 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
 - **Tamaños** (pregunta 3, decidida por el laboratorio el 2026-12-06: la propuesta): `evidencia/tamanos.ts` replica
   los generadores de `sinteticos/` con otras semillas y otros ids hasta 30 anuncios × 5 títulos × 90 días, 3 celdas ×
   14 días y 20 conjuntos × 90 días. Los generadores de las pruebas no se tocan.
-- **En caliente**: un proceso con la base abierta y el agente arriba, 5 pedidos por skill de calentamiento y 40 que
-  cuentan, en turnos. p95 desde el cliente: 92 ms en componentes, 129 ms en la prueba A/B y 15 ms en la conciliación;
-  el análisis se lleva 72, 120 y 5 ms. En cada pedido, el cliente tarda más que `invoke_agent`, y un pedido sin su
+- **En caliente** (cifras de antes del agrupado lineal de la fase 7, que bajó componentes a 48 ms): un proceso con la
+  base abierta y el agente arriba, 5 pedidos por skill de calentamiento y 40 que cuentan, en turnos. p95 desde el
+  cliente: 90 ms en componentes, 124 ms en la prueba A/B y 13 ms en la conciliación;
+  el análisis se lleva 75, 116 y 5 ms. En cada pedido, el cliente tarda más que `invoke_agent`, y un pedido sin su
   árbol completo tumba la corrida.
-- **En frío**: `anuncios-pide` en un proceso nuevo, 10 por skill: p95 (el máximo, con n = 10) de 885, 848 y 748 ms, y
-  memoria residente máxima de 395 a 420 MB. Cargar el lote de componentes llegó a 884 MB (una sola medición).
+- **En frío**: `anuncios-pide` en un proceso nuevo, 10 por skill: p95 (el máximo, con n = 10) de 835, 854 y 786 ms, y
+  memoria residente máxima de 395 a 420 MB. Crear la base, la primera vez, cuesta 2.3 s y 806 MB; con la base creada,
+  cargar el lote de componentes, 0.8 s y 446 MB (una sola medición de cada una).
 - **La evidencia** (`evidencia/p95-anuncios.json`) lleva p50, p95, máximo y n por skill y por etapa, máquina, Node,
   PGlite, el SDK, fecha, tamaños, huella del código y método del percentil. La cifra está en el README; no hay umbral.
 - **Plataforma 0.7.1**: medir destapó que `vacia()` perdía los spans que el reloj ya tenía en vuelo (Aprendizajes).
@@ -510,10 +514,10 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
 ### Fase 7: Validación final
 **Objetivo**: sistema funcionando de punta a punta y documentado.
 **Validación**:
-- [ ] `npm --prefix tools/growth-nova run prueba` y `npm run prueba:tools -- trio growth-nova` en verde;
-- [ ] `npm run validate` completo tras el commit, incluidos `verifica:productos` y `verifica:inventario`;
-- [ ] README de growth-nova (qué hace, qué no hace, uso, cambios) e `INDICE.md` de las propuestas, al día;
-- [ ] `productos/growth-nova.json` al día, y `npm run verifica:productos` en verde:
+- [x] `npm --prefix tools/growth-nova run prueba` y `npm run prueba:tools -- trio growth-nova` en verde;
+- [x] `npm run validate` completo tras el commit, incluidos `verifica:productos` y `verifica:inventario`;
+- [x] README de growth-nova (qué hace, qué no hace, uso, cambios) e `INDICE.md` de las propuestas, al día;
+- [x] `productos/growth-nova.json` al día, y `npm run verifica:productos` en verde:
   - la propuesta nombra el análisis de anuncios como módulo;
   - el canal `a2a-local` nombra las tres skills nuevas;
   - el respaldo dice lo que se decidió en la pregunta 2;
@@ -521,11 +525,35 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
     del laboratorio», `datosPersonales: false`, su `decision` es la D-2, y su costo va con
     `naturaleza: 'supuesto'` (el vocabulario que acepta `verifica:productos`), una nota de que no le cuesta nada al
     laboratorio y la AISIA de datos reales como `fuente`;
-- [ ] una propuesta (sin firmar) de cómo queda la columna «Demostrado» del §2 bis de la AISIA de datos reales, con
+- [x] una propuesta (sin firmar) de cómo queda la columna «Demostrado» del §2 bis de la AISIA de datos reales, con
   la ruta de cada prueba;
-- [ ] revisor fresco (RNF-7): re-ejecuta pruebas y sabotajes de cero, y sus hallazgos se cierran con prueba y
+- [x] revisor fresco (RNF-7): re-ejecuta pruebas y sabotajes de cero, y sus hallazgos se cierran con prueba y
   contraprueba;
-- [ ] criterios de éxito cumplidos, y la memoria del proyecto (`project/growth-nova.md`) al día.
+- [x] criterios de éxito cumplidos, y la memoria del proyecto (`project/growth-nova.md`) al día.
+
+**Estado (2026-12-06)**: hecha en la rama `growth-nova/anuncios-cierre`.
+- **Lo que pidió el laboratorio en esta fase**: el agrupado lineal del kernel (componentes, de 90 a 48 ms de p95 con el
+  agente arriba; la salida, idéntica), `anuncios-prorroga` y `anuncios-vencidos` con el aviso en cada comando, y no
+  respaldar la base (pregunta 2).
+- **Lo que cazó la validación**: el borrado decía «NO verificado» en falso ~1 de cada 20 veces con varios lotes
+  (Aprendizajes), y la corrección de los 884 MB que no entró en el #418.
+- **Revisor fresco** (RNF-7, sobre `492f1ecf`, en su propio worktree): 107/107 y 147/147 de cero; de 30 sabotajes
+  suyos, 11 dejaban todo en verde. Cada hallazgo se cerró con prueba y contraprueba:
+  - la etiqueta (título o celda) sale a propósito y solo bajo `etiqueta`; el manejador valida (S20), y las semanas
+    también son estrictas (S29);
+  - `GROWTH_NOVA_HOME` dentro de cualquier repo git se rechaza;
+  - un lote borrado no vuelve, y la prórroga mira sus fechas (S07) y el vencimiento;
+  - la prueba del borrado busca con una función propia (S13), y 0 testigos es «NO verificable»;
+  - 127.0.0.1 se lee del socket (S18, S19);
+  - el detalle de un error no sale en pantalla, tampoco antes de saber el workspace (S32);
+  - el L02 cubre el camino del inquilino real y ve el import suelto (S28);
+  - la huella del código cubre todo lo que el análisis importa para calcular (S21);
+  - el colector de la plataforma tiene su prueba (P2), y RF-132 recorre la salida entera;
+  - el borrado se lleva los paquetes del lote;
+  - el build de Growth NOVA compila sus dependencias en orden (`extractor-documental`, `sala-a2a` y
+    `estudio-dashboards` antes de la plataforma);
+  - los documentos dicen lo mismo sobre el respaldo.
+- Sus dos sospechas sin probar quedan en Gotchas.
 
 ---
 
@@ -535,10 +563,11 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
    que escriba». Propuesta: sí, porque la anotación no toca un dato del cliente y el rol solo puede agregar, como una
    bitácora. Si el laboratorio lo lee como escritura, la anota el CLI y la skill queda pura, a cambio de que una
    llamada que no pase por el CLI no quede registrada.
-2. **Respaldo**: propuesta, no respaldar la base, porque un respaldo sobreviviría al borrado de D-3. Se pierde el
+2. **Respaldo** (decidido el 2026-12-05: respaldar `gn_entregas` y `gn_constancias`; cambiado el 2026-12-06: no
+   respaldar la base): propuesta, no respaldar la base, porque un respaldo sobreviviría al borrado de D-3. Se pierde el
    registro de entregas si se pierde la máquina. La alternativa es respaldar solo `gn_entregas` y `gn_constancias`,
    que no tienen contenido. En cualquier caso, RPO y RTO siguen «desconocidos» (GATE 3).
-3. **Tamaños sintéticos del p95** (decidido el 2026-12-06: la propuesta). Propuesta: componentes, 30 anuncios × 5 títulos × 90 días; prueba A/B, 3 celdas ×
+3. **Tamaños sintéticos del p95** (decidido el 2026-12-05 al aprobar, y confirmado el 2026-12-06: la propuesta). Propuesta: componentes, 30 anuncios × 5 títulos × 90 días; prueba A/B, 3 celdas ×
    14 días; conciliación, 20 conjuntos × 90 días. Se vuelve a medir con el tamaño del export real, registrando solo
    tiempos.
 4. **Trazas** (decidido: el export, plataforma 0.7.0 en la fase 5): exportar `./obs` desde la plataforma (versión menor, con su CAMBIOS) o importar el archivo interno de
@@ -670,6 +699,57 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
   la medición no podía dar una cifra con el hueco.
 - **Aplicar en**: todo vaciado antes de un cierre: esperar lo que ya salió, no solo lo que queda en la cola.
 
+### 2026-12-06: los 884 MB eran crear la base, no cargar el lote
+- **Error**: la primera versión de la evidencia atribuía 884 MB a cargar el lote de componentes. Era la primera carga
+  en un `GROWTH_NOVA_HOME` nuevo, y la que crea la base (el initdb de PGlite): crearla sola llega a ~800 MB, y abrir una
+  ya creada, a ~350 MB. Lo destapó el perfil por pasos de un pedido en frío.
+- **Fix**: la evidencia crea la base con un primer comando medido aparte (`creaLaBase`) y carga los lotes sobre ella.
+- **Aplicar en**: toda medición de una carga: separar lo que se paga una vez (crear la base, el JIT) de lo que paga
+  cada lote.
+
+### 2026-12-06: agrupar copiando la lista era cuadrático, y se llevaba el 60 % del análisis
+- **Medido**: con el perfil de CPU del análisis de componentes, `estimaGrupos` agrupaba con
+  `grupos.set(k, [...(grupos.get(k) ?? []), f])`. Con 13,500 filas en 5 grupos se llevaba 40 de los 65 ms; con 60,000
+  filas en un grupo, 20 s. `leeVentasMeta` hacía lo mismo por fecha.
+- **Fix**: agregar a la lista. La huella de la salida de los tres análisis, a tamaño completo, sale idéntica antes y
+  después. La prueba de `creativos.ts` agrupa 60,000 filas en menos de 1 s y cae con el código anterior.
+- **Aplicar en**: todo `Map` de listas: `[...lista, x]` dentro de un bucle es cuadrático aunque se lea inocente.
+
+### 2026-12-06: el plazo cuenta desde la carga, y la AISIA lo pedía desde la entrega
+- **Hallado**: la recomendación de D-3 dice «30 días después de entregar el análisis», y `preparaLote` calcula el
+  vencimiento desde la carga. Ninguna prueba lo veía: las dos cosas son coherentes por separado.
+- **Fix**: no se cambió el código, porque D-3 sigue abierta. La AISIA lo dice junto a D-3, con las dos salidas: cargar
+  con el margen hasta la entrega o prorrogar al entregar, o cambiar el CLI si se firma desde la entrega.
+- **Aplicar en**: todo plazo que fije una decisión: probar desde cuándo cuenta, no solo cuánto dura.
+
+### 2026-12-06: un PR se fusionó antes de que llegara su corrección
+- **Error**: la corrección de los 884 MB (crear la base, no cargar el lote) se subió a la rama del #418 después de que
+  el laboratorio lo fusionara. En `main` quedó la cifra equivocada y la descripción del PR prometía la corrección.
+- **Fix**: la corrección entró como primer commit de la fase 7, y la descripción del #418 dice que no está en su merge.
+- **Aplicar en**: antes de subir un arreglo a un PR ya avisado, mirar `gh pr view --json state`; si se fusionó, el
+  arreglo va en una rama nueva desde `main`.
+
+### 2026-12-06: el borrado decía «NO verificado» en falso, ~1 de cada 20 veces con varios lotes
+- **Error**: la prueba del aviso cayó una vez en `prueba:tools` y pasó en las demás corridas: un testigo del lote
+  borrado seguía en la base. Los testigos son textos de 8 caracteres o más y números de 5 cifras o más, y se
+  descartaban solo los que estaban en el contenido de otro lote vivo. Las columnas que quedan en la tabla (el id, las
+  huellas hex, la persona, también las del propio lote y las de los lotes ya borrados) no se miraban, y una huella de
+  64 caracteres trae por azar un número de cinco cifras del lote con una probabilidad que no es despreciable. Una fila
+  reciente de otra tabla podía estar solo en el WAL al elegir los testigos.
+- **Fix**: el lote descarta como testigo lo que queda de él tras vaciarlo; el de otra fila se busca en todas sus
+  columnas de texto, viva o borrada; y un CHECKPOINT antes de elegir manda lo reciente a sus archivos. La prueba nueva
+  planta la coincidencia en `--persona` (la del propio lote y la de otro) y cae siempre con el código anterior.
+- **Aplicar en**: toda verificación por búsqueda de bytes: un falso «encontrado» es tan malo como uno ciego, porque
+  enseña a ignorar la alarma.
+
+### 2026-12-06: pregunté dos cosas que el laboratorio ya había decidido
+- **Error**: las preguntas 2 y 3 se contestaron al aprobar el PRP (en el «Estado» de arriba), pero la sección de
+  preguntas abiertas no lo decía, y en las fases 6 y 7 se las volví a hacer. La 3 salió igual. La 2 salió al revés,
+  porque la pregunta repetida recomendaba no respaldar nada. El laboratorio confirmó la de hoy.
+- **Fix**: cada pregunta dice ahora cuándo se decidió y, si cambió, el cambio.
+- **Aplicar en**: al aprobar un PRP con respuestas, marcarlas en la sección de preguntas en el mismo commit; y antes
+  de preguntar, buscar la respuesta en el «Estado» del PRP.
+
 ### 2026-12-06: generar 13,500 filas sintéticas tarda segundos
 - **Medido**: el sorteador de los generadores saca una binomial como suma de uniformes. Con ~15,000 impresiones por
   fila, las 13,500 filas de componentes tardan 7.7 s; el lector, 75 ms.
@@ -692,15 +772,16 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
   mensaje completo, a la carpeta del inquilino.
 - [x] **Borrar en Postgres no borra bytes** (MVCC y WAL). Vaciar, `VACUUM FULL`, `CHECKPOINT` y buscar el canario en
   cada archivo del `dataDir`. El borrado de Jira de la plataforma no lo hace: no copiarlo sin esto.
-- [ ] **PGlite admite un solo proceso por `dataDir`.** Hace falta un candado (archivo creado con exclusión) antes de
-  abrirlo, para que `carga` y `pide` no corran a la vez sobre la misma base.
+- [x] **PGlite admite un solo proceso por `dataDir`.** Hace falta un candado (archivo creado con exclusión) antes de
+  abrirlo, para que `carga` y `pide` no corran a la vez sobre la misma base. Está en `abreBase` (`base.lock`), con su
+  prueba en `anuncios-cli.ts` («un solo proceso abre la base»).
 - [x] **La lista blanca de la plataforma deja pasar `^t25\.`**: cualquier atributo `t25.*`, también con contenido.
   Por eso hay una lista cerrada de claves propia y la prueba del canario.
 - [x] **Hay que comprobar que `AsyncLocalStorage` cruza el SDK.** Los spans hijos se crean dentro del ejecutor del
   SDK, y si el contexto no llega quedan huérfanos sin error: lo comprueba el árbol de la traza.
 - [x] **El kernel ocupa el event loop.** Mientras analiza, el agente no atiende otra petición. Con un solo llamador en
   loopback alcanza; pasar a `worker_threads` solo si el p95 medido lo pide. Medido el 2026-12-06: el análisis ocupa
-  hasta 120 ms por pedido (p95, prueba A/B). Si eso pide `worker_threads` lo decide el laboratorio con la cifra.
+  hasta 116 ms por pedido (p95, prueba A/B). Si eso pide `worker_threads` lo decide el laboratorio con la cifra.
 - [ ] **El `TaskStore` del SDK vive en memoria**: tras reiniciar, `vista` de una entrega responde «no existe». El
   registro sí la tiene.
 - [x] **El percentil va con su método.** Hay cuatro implementaciones en `tools/` con métodos distintos. Con n = 40 y
@@ -711,11 +792,17 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
   glosario. Y no todo lo que entrega el análisis es de Meta: el MER y el ROAS de equilibrio tienen entrada de clase
   `negocio`, y la probabilidad de ser la mejor y la pérdida esperada son del modelo. Rotularlas «de Meta» rompería
   «solo Meta es fuente de una definición de Meta».
-- [ ] **El caso peligroso son dos workspaces de la misma agencia, no dos agencias.** Una agencia suele atender a
+- [x] **El caso peligroso son dos workspaces de la misma agencia, no dos agencias.** Una agencia suele atender a
   competidores, y una política que filtre solo por agencia pasaría todas las pruebas entre agencias distintas. Por eso
   la prueba planta dos workspaces de la misma agencia.
 - [ ] **El id del inquilino viaja en trazas y en el registro**: tiene que ser opaco (D-6), no derivado del nombre del
   cliente.
+- [ ] **El candado de la base puede tener una carrera** (sospecha del revisor fresco, sin probar): dos procesos que
+  encuentran a la vez el candado de uno muerto podrían borrar uno el candado recién tomado por el otro
+  (`pglite/base.ts`). Con un solo laboratorio que corre un comando a la vez no muerde; con un servicio, sí.
+- [ ] **Un testigo que ya está fuera de los archivos del contenido se descarta** (sospecha del revisor fresco, sin
+  probar): si el contenido del lote quedara también en otro archivo de la base (por ejemplo, `pg_statistic`), esa copia
+  no se buscaría.
 
 ## Anti-Patrones
 
@@ -731,4 +818,4 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
 
 ---
 
-*PRP aprobado el 2026-12-05. No se ha modificado código: la fase 1 empieza con `/bucle-agentico`.*
+*PRP aprobado el 2026-12-05 y construido del 2026-12-05 al 2026-12-06: fases 1 y 2 en el #414, 3 y 4 en el #416, la 5 en el #417, la 6 en el #418 y la 7 en el PR que trae esta línea. Queda la firma de la AISIA de datos reales (D-3 a D-5).*

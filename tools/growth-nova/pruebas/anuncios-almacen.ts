@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -42,12 +42,12 @@ function loteDeConciliacion(semilla: number, margen = '0.4') {
 const como = <T>(db: PGlite, a: Partial<Record<'app.agencia' | 'app.espacio', string>>, rol: string, sql: string, p: unknown[] = []) =>
   enInquilino(db, a as Record<string, string>, rol, async (tx) => (await tx.query<T>(sql, p)).rows);
 
-test('la migración se aplica dos veces y las tres tablas llevan RLS forzada', async () => {
+test('la migración se aplica dos veces y las cuatro tablas llevan RLS forzada', async () => {
   const { db } = await base();
   const r = await db.query<{ relname: string; relrowsecurity: boolean; relforcerowsecurity: boolean }>(
     `select relname, relrowsecurity, relforcerowsecurity from pg_class where relname like 'gn\\_%' and relkind = 'r' order by relname`,
   );
-  assert.deepEqual(r.rows.map((t) => t.relname), ['gn_constancias', 'gn_entregas', 'gn_lotes']);
+  assert.deepEqual(r.rows.map((t) => t.relname), ['gn_constancias', 'gn_entregas', 'gn_lotes', 'gn_prorrogas']);
   for (const t of r.rows) assert.ok(t.relrowsecurity && t.relforcerowsecurity, t.relname);
 });
 
@@ -63,9 +63,11 @@ test('los dos roles: sin bypass, sin DELETE ni TRUNCATE; el agente solo lee lote
   assert.ok(!g.rows.some((x) => x.privilege_type === 'DELETE' || x.privilege_type === 'TRUNCATE'));
   assert.deepEqual(de(ROL_ANALISIS), ['gn_entregas:INSERT', 'gn_lotes:SELECT']);
   assert.ok(!g.rows.some((x) => x.table_name === 'gn_entregas' && x.privilege_type === 'UPDATE'), 'una entrega no se edita');
+  assert.ok(!g.rows.some((x) => x.table_name === 'gn_prorrogas' && x.privilege_type === 'UPDATE'), 'una prórroga no se edita');
   const col = await db.query<{ column_name: string }>(
     `select column_name from information_schema.column_privileges where grantee = $1 and table_name = 'gn_lotes' and privilege_type = 'UPDATE' order by column_name`, [ROL_CARGA]);
-  assert.deepEqual(col.rows.map((x) => x.column_name), ['base_margen', 'borrado_en', 'filas', 'llave', 'margen', 'registro']);
+  // `vence_en` solo cambia con su prórroga en la misma transacción: lo exige el disparador (`anuncios-plazos.ts`).
+  assert.deepEqual(col.rows.map((x) => x.column_name), ['base_margen', 'borrado_en', 'filas', 'llave', 'margen', 'registro', 'vence_en']);
 });
 
 test('carga y lectura: el agente lee lo que devolvieron los lectores, nunca la llave; las huellas son las de los bytes', async () => {
@@ -150,6 +152,7 @@ test('sabotaje: nadie borra, el agente no escribe lotes y nadie edita una entreg
     [ROL_ANALISIS, `insert into gn_lotes (agencia, espacio, lote, tipo, lectura, huella_export, cargado_en, cargado_por, vence_en)
       values ('${A.agencia}', '${A.espacio}', 'y', 'componentes', '{}', 'h', now(), 'p', now())`],
     [ROL_CARGA, `update gn_entregas set huella_resultado = 'otra'`], [ROL_CARGA, `update gn_lotes set huella_export = 'otra'`], [ROL_CARGA, 'delete from gn_constancias'],
+    [ROL_CARGA, `update gn_prorrogas set persona = 'otra'`], [ROL_CARGA, 'delete from gn_prorrogas'], [ROL_ANALISIS, 'select * from gn_prorrogas'],
   ] as const) {
     await assert.rejects(como(db, ambito, rol, sql), /permission denied/, `${rol}: ${sql.slice(0, 40)}`);
   }
@@ -230,6 +233,13 @@ test('GROWTH_NOVA_HOME: fuera del repo con permisos 700; dentro del repo, por en
     assert.throws(() => hogarDe(join(tmp, 'enlace', 'home'), REPO), /dentro del repo/);
     assert.throws(() => hogarDe(undefined, REPO), /sin definir/);
     assert.throws(() => hogarDe('  ', REPO), /sin definir/);
+    // Otro repo git que no es REPO (el checkout principal visto desde un worktree): tampoco (revisor fresco).
+    mkdirSync(join(tmp, 'otro-repo', '.git'), { recursive: true });
+    assert.throws(() => hogarDe(join(tmp, 'otro-repo', 'datos-cliente'), REPO), /dentro de un repo git/);
+    mkdirSync(join(tmp, 'wt'), { recursive: true }); // un worktree lleva `.git` como archivo
+    writeFileSync(join(tmp, 'wt', '.git'), 'gitdir: /en/otra/parte\n');
+    assert.throws(() => hogarDe(join(tmp, 'wt', 'home'), REPO), /dentro de un repo git/);
+    assert.doesNotThrow(() => hogarDe(join(tmp, 'sin-repo', 'home'), REPO), 'fuera de todo repo, sí');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
@@ -248,4 +258,46 @@ test('inquilinos reales: viven en la carpeta, nunca en el repo; un workspace no 
     assert.throws(() => registroConReales([ficticio], [{ ...real, id: 'agencia-lumbre', agencia: 'otra' }]), /repetido/);
     assert.throws(() => registroConReales([ficticio], [{ ...real, agencia: undefined }]));
   } finally { rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('el plazo solo se alarga con su prórroga: la base rechaza cambiarlo sin constancia, acortarlo o tocar un lote borrado (fase 7)', async () => {
+  const { db, almacen } = await base();
+  const l = loteDeConciliacion(1);
+  await almacen.carga(A, l);
+  const ambito = { 'app.agencia': A.agencia, 'app.espacio': A.espacio };
+  const alarga = `update gn_lotes set vence_en = vence_en + interval '30 days' where lote = $1`;
+  await assert.rejects(como(db, ambito, ROL_CARGA, alarga, [l.lote]), /solo cambia con su prórroga/, 'el rol de carga, sin constancia');
+  await assert.rejects(db.query(alarga, [l.lote]), /solo cambia con su prórroga/, 'el dueño de la base, tampoco');
+  await assert.rejects(como(db, ambito, ROL_CARGA, `insert into gn_prorrogas (agencia, espacio, lote, vence_antes, vence_despues, huella_peticion, persona, confirmada_por, en)
+    values ($1, $2, $3, $4, $5, 'sha256:x', 'p', 'q', now())`, [A.agencia, A.espacio, l.lote, l.venceEn, AHORA.toISOString()]), /gn_prorrogas_alarga/, 'una prórroga que acorta');
+
+  const peticion = `sha256:${'a'.repeat(64)}`;
+  const p = await almacen.prorroga(A, l.lote, { dias: 10, huellaPeticion: peticion, persona: 'laboratorio', confirmadaPor: 'duena', ahora: AHORA });
+  assert.ok(p && p !== 'vencido');
+  assert.equal(Date.parse(p.venceDespues) - Date.parse(l.venceEn), 10 * 86_400_000);
+  assert.deepEqual((await almacen.vencimientos(A)).map((v) => v.venceEn), [p.venceDespues]);
+  assert.deepEqual((await almacen.prorrogas(A)).map((x) => [x.venceAntes, x.venceDespues, x.huellaPeticion]), [[l.venceEn, p.venceDespues, peticion]]);
+  assert.equal(await almacen.prorroga(B, l.lote, { dias: 10, huellaPeticion: peticion, persona: 'p', confirmadaPor: 'q', ahora: AHORA }), null, 'otro workspace de la agencia no lo ve');
+  assert.deepEqual(await almacen.prorrogas(B), []);
+  assert.equal(await almacen.prorroga(A, l.lote, { dias: 10, huellaPeticion: peticion, persona: 'p', confirmadaPor: 'q', ahora: new Date(p.venceDespues) }), 'vencido');
+  // Con una prórroga válida en la tabla, el plazo solo va a la fecha que ella dice (revisor fresco, S07).
+  await assert.rejects(como(db, ambito, ROL_CARGA, `update gn_lotes set vence_en = vence_en + interval '1000 days' where lote = $1`, [l.lote]), /solo cambia con su prórroga/);
+  // Una prórroga fechada después del vencimiento no alarga nada: el lote ya tocaba borrarlo.
+  const tarde = new Date(Date.parse(p.venceDespues) + 86_400_000).toISOString();
+  const otra = new Date(Date.parse(p.venceDespues) + 30 * 86_400_000).toISOString();
+  await como(db, ambito, ROL_CARGA, `insert into gn_prorrogas (agencia, espacio, lote, vence_antes, vence_despues, huella_peticion, persona, confirmada_por, en)
+    values ($1, $2, $3, $4, $5, 'sha256:x', 'p', 'q', $6)`, [A.agencia, A.espacio, l.lote, p.venceDespues, otra, tarde]);
+  await assert.rejects(como(db, ambito, ROL_CARGA, `update gn_lotes set vence_en = $2 where lote = $1`, [l.lote, otra]), /venció antes de su prórroga/);
+  // El contenido de un lote vivo no se reescribe: solo se vacía.
+  await assert.rejects(como(db, ambito, ROL_CARGA, `update gn_lotes set margen = '0.99' where lote = $1`, [l.lote]), /solo se vacía/);
+
+  await como(db, ambito, ROL_CARGA, `update gn_lotes set filas = null, registro = null, margen = null, base_margen = null, llave = null, borrado_en = now() where lote = $1`, [l.lote]);
+  assert.equal(await almacen.prorroga(A, l.lote, { dias: 10, huellaPeticion: peticion, persona: 'p', confirmadaPor: 'q', ahora: AHORA }), null);
+  const despues = new Date(Date.parse(p.venceDespues) + 86_400_000).toISOString();
+  await db.query(`insert into gn_prorrogas (agencia, espacio, lote, vence_antes, vence_despues, huella_peticion, persona, confirmada_por, en) values ($1, $2, $3, $4, $5, 'sha256:x', 'p', 'q', now())`,
+    [A.agencia, A.espacio, l.lote, p.venceDespues, despues]);
+  await assert.rejects(db.query(`update gn_lotes set vence_en = $2 where lote = $1`, [l.lote, despues]), /ya se borró/, 'ni con su prórroga, un lote borrado');
+  // Un lote borrado no vuelve: ni borrado_en a null ni contenido nuevo (revisor fresco: se podía «resucitar»).
+  await assert.rejects(como(db, ambito, ROL_CARGA, `update gn_lotes set borrado_en = null where lote = $1`, [l.lote]), /ya se borró: no vuelve/);
+  await assert.rejects(como(db, ambito, ROL_CARGA, `update gn_lotes set filas = '[]' where lote = $1`, [l.lote]), /solo se vacía/);
 });

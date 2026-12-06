@@ -23,7 +23,7 @@ export const ENTRADA_ANUNCIOS = z.strictObject({ lote: z.string().regex(/^lote-[
 export const SKILLS_ANUNCIOS = ['growth-nova.anuncios_componentes', 'growth-nova.anuncios_prueba_ab', 'growth-nova.anuncios_conciliacion'] as const;
 
 /** Los comandos del laboratorio para el análisis de anuncios (PRP-024, fase 4): los corre `dist/laboratorio/anuncios-cli.js`. */
-export const COMANDOS_ANUNCIOS = ['anuncios-carga', 'anuncios-pide', 'anuncios-verifica', 'anuncios-borra'] as const;
+export const COMANDOS_ANUNCIOS = ['anuncios-carga', 'anuncios-pide', 'anuncios-verifica', 'anuncios-borra', 'anuncios-prorroga', 'anuncios-vencidos'] as const;
 const INQUILINO = z.string().regex(/^[a-z0-9-]+$/);
 const TIPO = z.enum(['componentes', 'prueba_ab', 'conciliacion']);
 
@@ -63,6 +63,16 @@ export const CONTRATO_GROWTH_NOVA: Contrato = {
       nombre: 'anuncios_borra', titulo: 'Borrar un lote con constancia', efecto: 'destructiva', permiso: 'growth-nova:borrar', cli: { comando: 'anuncios-borra' }, superficies: [],
       descripcion: 'En seco salvo --aplicar --confirmada-por. Vacía el lote, limpia la base y busca su contenido en cada archivo, WAL incluido; deja una constancia con huellas y conteos. El registro de entregas no se toca.',
       entrada: z.strictObject({ inquilino: INQUILINO, lote: z.string(), motivo: z.enum(['plazo', 'peticion']), persona: z.string(), aplicar: z.boolean().optional(), confirmadaPor: z.string().optional() }),
+    },
+    {
+      nombre: 'anuncios_prorroga', titulo: 'Prorrogar el plazo de un lote', efecto: 'escribe', permiso: 'growth-nova:cargar', cli: { comando: 'anuncios-prorroga' }, superficies: [],
+      descripcion: 'En seco salvo --aplicar --confirmada-por. Alarga el plazo de retención de un lote vivo antes de que venza, con la huella de la petición escrita del cliente (nunca su texto), y deja una constancia de prórroga. La base rechaza un cambio de plazo sin su constancia; un lote vencido se borra, no se prorroga.',
+      entrada: z.strictObject({ inquilino: INQUILINO, lote: z.string(), dias: z.number().int().positive(), peticion: z.string(), persona: z.string(), aplicar: z.boolean().optional(), confirmadaPor: z.string().optional() }),
+    },
+    {
+      nombre: 'anuncios_vencidos', titulo: 'Lotes vencidos y por vencer', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: 'anuncios-vencidos' }, superficies: [],
+      descripcion: 'Los lotes vivos que ya vencieron y los que vencen dentro de --dias (7 por omisión), de un workspace o de todos, cada uno leído en su propio ámbito. Ids, tipo y fechas, sin una cifra. Cada comando sobre un workspace avisa también al final si tiene lotes vencidos.',
+      entrada: z.strictObject({ inquilino: INQUILINO.optional(), dias: z.number().int().nonnegative().optional() }),
     },
     { nombre: 'cola_hil', titulo: 'Cola de aprobaciones', efecto: 'lee', permiso: 'growth-nova:aprobar', cli: { comando: 'cola' }, superficies: [], descripcion: 'Lo irreversible que espera aprobación, con su huella. Nada de esto se ejecutó.', entrada: z.strictObject({}) },
     {
