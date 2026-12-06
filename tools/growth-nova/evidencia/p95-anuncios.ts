@@ -55,7 +55,7 @@ const SONDA_RSS = `data:text/javascript,${encodeURIComponent("import { writeSync
 interface Corrida { readonly ms: number; readonly salida: string; readonly rssMb: number }
 
 /** Un comando del CLI en un proceso nuevo, como lo corre el laboratorio. Su salida no trae cifras del cliente. */
-async function correCli(h: Hogar, args: readonly string[]): Promise<Corrida> {
+async function correCli(h: Hogar, args: readonly string[], esperado = 0): Promise<Corrida> {
   const t0 = performance.now();
   const r = await new Promise<{ codigo: number | null; salida: string; error: string }>((ok, no) => {
     const p = spawn(process.execPath, ['--import', SONDA_RSS, CLI, ...args], { env: { ...process.env, GROWTH_NOVA_HOME: h.raiz }, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -68,7 +68,7 @@ async function correCli(h: Hogar, args: readonly string[]): Promise<Corrida> {
   });
   const ms = performance.now() - t0;
   const kb = /rss-max-kb=(\d+)/.exec(r.error)?.[1];
-  if (r.codigo !== 0 || !kb) throw new Error(`${args[0]} salió con ${r.codigo}: ${r.salida.trim()}`);
+  if (r.codigo !== esperado || !kb) throw new Error(`${args[0]} salió con ${r.codigo}: ${r.salida.trim()}`);
   return { ms, salida: r.salida, rssMb: Number(kb) / 1024 };
 }
 
@@ -80,7 +80,17 @@ function mundo(h: Hogar): void {
   writeFileSync(join(h.inquilinos, `${ESPACIO}.json`), JSON.stringify(real));
 }
 
-/** Los tres lotes, cargados con el CLI. Cada carga es una sola medición, no un percentil. */
+/**
+ * El primer comando en un GROWTH_NOVA_HOME nuevo crea la base (el initdb de PGlite), y eso pesa más que cualquier
+ * lote: se mide aparte, con un `verifica` de una entrega que no existe, para que la carga mida solo el lote.
+ */
+async function creaBase(h: Hogar): Promise<{ ms: number; rssMb: number }> {
+  const r = await correCli(h, ['anuncios-verifica', '--inquilino', ESPACIO, '--entrega', 'entrega-que-no-existe'], 1);
+  if (!/no existe/.test(r.salida)) throw new Error(`crear la base: ${r.salida.trim()}`);
+  return { ms: decima(r.ms), rssMb: decima(r.rssMb) };
+}
+
+/** Los tres lotes, cargados con el CLI sobre la base ya creada. Cada carga es una sola medición, no un percentil. */
 async function cargaLotes(h: Hogar, dir: string) {
   const archivo = (nombre: string, x: unknown) => { const p = join(dir, nombre); const t = JSON.stringify(x); writeFileSync(p, t); return { p, bytes: Buffer.byteLength(t) }; };
   const c = componentesDeTamano(TAMANOS.componentes);
@@ -193,6 +203,7 @@ const METODO = {
   etapas: 'la duración de cada span del árbol de la fase 5 (reloj monotónico): agente = invoke_agent, herramienta = execute_tool, leeLote = SELECT gn_lotes, analiza, anota = INSERT gn_entregas',
   frio: `anuncios-pide como lo corre el laboratorio, un proceso nuevo por pedido, ${FRIO} por skill en turnos; proceso = del spawn a la salida, comando = el span raíz del CLI (abre la base, levanta el agente, pide y cierra). La caché de disco del sistema está caliente`,
   memoria: 'memoria residente máxima (maxRSS de process.resourceUsage), en MB: la de cada proceso del CLI y la del proceso de la medición en caliente',
+  carga: 'una sola medición de cada una: creaLaBase es el primer comando en un GROWTH_NOVA_HOME nuevo (el initdb de PGlite); carga, cada lote con el CLI sobre la base ya creada',
 };
 
 const celda = (r: Resumen) => `${r.p50} / ${r.p95} / ${r.max}`;
@@ -203,6 +214,7 @@ try {
   const h = hogarDe(home, REPO);
   mundo(h);
   const antes = maquina();
+  const base = await creaBase(h);
   const { lote, carga, tamanos } = await cargaLotes(h, archivos);
   const crudoFrio = await enFrio(h, lote);
   const c = await enCaliente(h, lote);
@@ -215,6 +227,7 @@ try {
     versiones: { node: process.version, pglite: versionDe('@electric-sql/pglite'), a2a: versionDe('@a2a-js/sdk'), growthNova: CONTRATO_GROWTH_NOVA.version, huellaCodigo: huellaDelCodigo() },
     metodo: METODO,
     tamanos: porSkill((t) => tamanos[t]),
+    creaLaBase: base,
     carga: porSkill((t) => carga[t]),
     caliente: { calentamiento: CALIENTA, porSkill: porSkill((t) => caliente(spansCaliente, c.muestras[t])), rssMaxMb: decima(c.rssMb) },
     frio: { porSkill: porSkill((t) => frio(spansFrio, crudoFrio[t])) },
