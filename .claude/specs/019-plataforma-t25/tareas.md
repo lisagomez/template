@@ -90,7 +90,7 @@
   RF-109, RF-110, RF-117, RF-118, RF-129 a RF-132), con sus contrapruebas (#414).
 - [ ] **TAR-40 · Fases 3 a 7 del PRP-024**: registro de entregas con sus huellas; CLI de carga y de borrado con
   constancia (RF-124 a RF-128 en el análisis); trazas sin contenido; p95 medido; manifiesto e inventario. Las fases 3
-  y 4 entraron con el #416; la 5 (trazas), en el PR que trae esta línea; faltan la 6 y la 7.
+  y 4 entraron con el #416, la 5 (trazas) con el #417 y la 6 (p95), en el PR que trae esta línea; falta la 7.
 - [x] **TAR-41 · RF-123 en el export de Meta**, decidido por el laboratorio el 2026-12-05: lo declarado es también lo
   único permitido. Cada fila trae solo los campos de su consulta, los que lee su lector y el `id` de Meta; uno de más
   rechaza el export entero (`campo-no-declarado`). Una columna nueva se declara en el lector, con su prueba. En el PR
