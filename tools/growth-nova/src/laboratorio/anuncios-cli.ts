@@ -43,8 +43,8 @@ const SKILL: Record<Tipo, string> = { componentes: SKILLS_ANUNCIOS[0], prueba_ab
 const opcion = (args: readonly string[], nombre: string): string | null => { const i = args.indexOf(`--${nombre}`); return i >= 0 ? (args[i + 1] ?? null) : null; };
 const esTipo = (x: string | null): x is Tipo => (TIPOS as readonly (string | null)[]).includes(x);
 
-/** Los inquilinos del repo (solo ficticios) y los reales de la carpeta. */
-function inquilinosDe(h: Hogar): RegistroDeInquilinos {
+/** Los inquilinos del repo (solo ficticios) y los reales de la carpeta. Lo usa también la medición del p95 en caliente. */
+export function inquilinosDe(h: Hogar): RegistroDeInquilinos {
   const dir = join(PAQUETE, 'datos', 'inquilinos');
   const delRepo = readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(readFileSync(join(dir, n), 'utf8')) as unknown);
   return registroConReales(delRepo, leeInquilinosReales(h));

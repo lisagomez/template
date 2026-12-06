@@ -41,14 +41,19 @@ export function trazador(o: OpcionesTrazador): Obs & { descartados(): number; va
   const ctx = new AsyncLocalStorage<{ traceId: string; spanId: string }>()
   let lote: SpanOtlp[] = []
   let descartados = 0
-  const vacia = async () => {
+  const enVuelo = new Set<Promise<void>>()
+  const envia = (): void => {
     if (!o.colector || !lote.length) { lote = []; return }
     const spans = lote; lote = []
     const recurso = { 'service.name': o.servicio, 'telemetry.semconv.version': SEMCONV, ...o.recurso }
     const cuerpo = { resourceSpans: [{ resource: { attributes: Object.entries(recurso).map(([key, v]) => ({ key, value: valor(v) })) }, scopeSpans: [{ scope: { name: 't25.plataforma', version: VERSION_PLATAFORMA }, schemaUrl: SCHEMA_URL, spans }] }] }
-    await fetch(`${o.colector}/v1/traces`, { method: 'POST', headers: { 'content-type': 'application/json', ...(o.secreto ? { 'x-t25-colector': o.secreto } : {}) }, body: JSON.stringify(cuerpo) }).catch(() => { /* la traza nunca tumba la petición */ })
+    const p = fetch(`${o.colector}/v1/traces`, { method: 'POST', headers: { 'content-type': 'application/json', ...(o.secreto ? { 'x-t25-colector': o.secreto } : {}) }, body: JSON.stringify(cuerpo) }).then(() => undefined, () => { /* la traza nunca tumba la petición */ })
+    enVuelo.add(p)
+    void p.finally(() => enVuelo.delete(p))
   }
-  const reloj = setInterval(() => void vacia(), o.loteMs ?? 500)
+  /** Manda el lote y espera también los que el reloj ya tenía en vuelo: al volver, cada span cerrado llegó o falló. */
+  const vacia = async () => { envia(); await Promise.all(enVuelo) }
+  const reloj = setInterval(envia, o.loteMs ?? 500)
   reloj.unref()
   return {
     descartados: () => descartados,

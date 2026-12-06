@@ -5,8 +5,9 @@
 > 06/12: **el análisis de anuncios con datos reales**, por pasos (PRP-024, aprobado el 05/12): skills A2A de solo
 > lectura por workspace. Las fases 1 y 2 entraron con el #414 (almacén con RLS forzada en agencia y workspace, las
 > tres skills, el glosario de la entrega) y la 3 y la 4 con el #416 (registro de entregas con huellas, el CLI del
-> laboratorio, borrado verificado y RF-123). La 5 (trazas sin contenido, con la plataforma 0.7.0 y su `./obs`) va en
-> la rama `growth-nova/anuncios-trazas`. Faltan la 6 (p95) y la 7 (manifiesto, README, revisor). La AISIA sigue sin
+> laboratorio, borrado verificado y RF-123). La 5 (trazas sin contenido, con la plataforma 0.7.0 y su `./obs`) entró
+> con el #417, y la 6 (p95 medido, con la plataforma 0.7.1) va en la rama `growth-nova/anuncios-p95`. Falta la 7
+> (manifiesto, README, revisor). La AISIA sigue sin
 > firmar (#412). El laboratorio decidió D-1 (el cliente lee sus resultados en el modelo que elija, con su cuenta), D-2
 > (el cliente baja el export de Meta), D-6 (marca blanca, el cliente solo como id opaco) y D-7 (A2A en 127.0.0.1, sin
 > modelo); faltan D-3 (retención), D-4 (el margen por escrito con su base) y D-5 (el acuerdo escrito). La spec 019 lo
@@ -45,6 +46,9 @@ HIL es la sala de `tools/sala-a2a`. La evidencia vive en `docs/goals/growth-nova
   atiende a competidores, y una política que filtre solo por agencia pasa las pruebas entre agencias distintas.
 - Las trazas del CLI usan dos trazadores, el del CLI y el del agente: con uno compartido, el contexto del proceso une
   al agente con el comando aunque el `traceparent` no viaje, y la prueba del árbol no lo vería (06/12).
+- El p95 del análisis de anuncios se mide con `node tools/growth-nova/evidencia/p95-anuncios.ts` (unos 50 s) y deja
+  `evidencia/p95-anuncios.json`. Con la máquina quieta: correrlo justo después de las suites mide la carga de ellas.
+  Generar las 13,500 filas sintéticas tarda ~8 s, porque la binomial del sorteador suma uniformes (06/12).
 - Los datos del tablero salen de guiones del scratchpad de la sesión. La copia durable de cada guion va en la `meta` de
   su archivo (Fuentes del tablero).
 
@@ -53,5 +57,5 @@ el CDC de las reglas del supervisor (bitácora, «capa A basta»). **Abierto (de
 pyme choca con su promesa y la estrategia todavía no cruza promesas con reglas.
 
 **Why:** retomar sin rehacer el rastreo de cinco piezas ni volver a tropezar con la tarifa o la vista del trío.
-**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (100 con la fase 5 del
+**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (103 con la fase 6 del
 PRP-024, al 06/12). El plan por fases y sus aprendizajes viven en el PRP-024.

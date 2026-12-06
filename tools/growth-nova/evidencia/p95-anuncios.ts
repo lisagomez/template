@@ -1,0 +1,233 @@
+#!/usr/bin/env node
+/**
+ * El p95 de punta a punta del análisis de anuncios (PRP-024, fase 6), con sintéticos del tamaño que fijó el laboratorio
+ * (`tamanos.ts`). Dos mediciones:
+ *
+ *  - **En caliente**: un proceso con la base abierta y el agente arriba. Tras un calentamiento que no cuenta, n pedidos
+ *    por skill en turnos (componentes, prueba A/B, conciliación, otra vez). El cliente mide de `envia` a la vista
+ *    completada; el desglose por etapa sale de la traza de cada pedido (fase 5), y un árbol incompleto tumba la corrida.
+ *  - **En frío**: `anuncios-pide` como lo corre el laboratorio, un proceso nuevo por pedido (Node, PGlite, colector,
+ *    agente, un pedido y cierre), con su memoria residente máxima.
+ *
+ * Todo en 127.0.0.1 y en un GROWTH_NOVA_HOME temporal fuera del repo, que se borra al terminar. La evidencia lleva
+ * tiempos, tamaños, versiones y la máquina; ni una cifra del análisis.
+ *
+ *   node tools/growth-nova/evidencia/p95-anuncios.ts [--n 40] [--calentamiento 5] [--frio 10] [--salida <archivo>]
+ */
+import { spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { availableParallelism, cpus, loadavg, platform, release, tmpdir, totalmem } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CONTRATO_GROWTH_NOVA, hogarDe, huellaDelCodigo, preparaHogar, SPANS_ANUNCIOS, TIPO_DE_SKILL, TIPO_SPAN, type Hogar } from '../dist/index.js';
+import { abreBase } from '../dist/pglite/index.js';
+import { levantaA2A } from '../dist/laboratorio/a2a-local.js';
+import { levantaTrazas } from '../dist/laboratorio/trazas-locales.js';
+import { inquilinosDe } from '../dist/laboratorio/anuncios-cli.js';
+import { ACCION_PLANTADA } from '../dist/sinteticos/index.js';
+import { leeSpans } from '../../plataforma/dist/obs/index.js';
+import { decima, duracionDe, ETAPAS, etapasDe, METODO_PERCENTIL, resume, type Etapa, type Resumen } from './medida.ts';
+import { componentesDeTamano, conciliacionDeTamano, pruebaABDeTamano, TAMANOS } from './tamanos.ts';
+
+const PAQUETE = fileURLToPath(new URL('../', import.meta.url));
+const REPO = fileURLToPath(new URL('../../../', import.meta.url));
+const CLI = join(PAQUETE, 'dist/laboratorio/anuncios-cli.js');
+const TIPOS = ['componentes', 'prueba_ab', 'conciliacion'] as const;
+type Tipo = (typeof TIPOS)[number];
+const SKILL = Object.fromEntries(Object.entries(TIPO_DE_SKILL).map(([s, t]) => [t, s])) as Record<Tipo, string>;
+const ESPACIO = 'ws-p95';
+const PIDE = SPANS_ANUNCIOS.comando('anuncios-pide');
+
+const opcion = (nombre: string): string | undefined => { const i = process.argv.indexOf(`--${nombre}`); return i >= 0 ? process.argv[i + 1] : undefined; };
+const entero = (nombre: string, omision: number): number => {
+  const v = Number(opcion(nombre) ?? omision);
+  if (!Number.isInteger(v) || v < 1) throw new Error(`--${nombre} es un entero positivo`);
+  return v;
+};
+const N = entero('n', 40);
+const CALIENTA = entero('calentamiento', 5);
+const FRIO = entero('frio', 10);
+const SALIDA = opcion('salida') ?? join(PAQUETE, 'evidencia/p95-anuncios.json');
+
+/** Al salir, el proceso del CLI escribe en stderr su memoria residente máxima (KB, de `process.resourceUsage`). */
+const SONDA_RSS = `data:text/javascript,${encodeURIComponent("import { writeSync } from 'node:fs'; process.on('exit', () => writeSync(2, '\\nrss-max-kb=' + process.resourceUsage().maxRSS + '\\n'));")}`;
+
+interface Corrida { readonly ms: number; readonly salida: string; readonly rssMb: number }
+
+/** Un comando del CLI en un proceso nuevo, como lo corre el laboratorio. Su salida no trae cifras del cliente. */
+async function correCli(h: Hogar, args: readonly string[]): Promise<Corrida> {
+  const t0 = performance.now();
+  const r = await new Promise<{ codigo: number | null; salida: string; error: string }>((ok, no) => {
+    const p = spawn(process.execPath, ['--import', SONDA_RSS, CLI, ...args], { env: { ...process.env, GROWTH_NOVA_HOME: h.raiz }, stdio: ['ignore', 'pipe', 'pipe'] });
+    let salida = '';
+    let error = '';
+    p.stdout.on('data', (d: Buffer) => { salida += d.toString(); });
+    p.stderr.on('data', (d: Buffer) => { error += d.toString(); });
+    p.once('error', no);
+    p.once('close', (codigo) => ok({ codigo, salida, error }));
+  });
+  const ms = performance.now() - t0;
+  const kb = /rss-max-kb=(\d+)/.exec(r.error)?.[1];
+  if (r.codigo !== 0 || !kb) throw new Error(`${args[0]} salió con ${r.codigo}: ${r.salida.trim()}`);
+  return { ms, salida: r.salida, rssMb: Number(kb) / 1024 };
+}
+
+/** Un workspace real de una agencia sintética, como en las pruebas del CLI. */
+function mundo(h: Hogar): void {
+  preparaHogar(h);
+  const ficticio = JSON.parse(readFileSync(join(PAQUETE, 'datos/inquilinos/agencia-lumbre.json'), 'utf8')) as Record<string, unknown>;
+  const real = { ...ficticio, id: ESPACIO, agencia: 'agencia-p95', ficticio: false, cliente: { id: 'cl-p95', nombre: 'Cliente sintético', ficticio: false } };
+  writeFileSync(join(h.inquilinos, `${ESPACIO}.json`), JSON.stringify(real));
+}
+
+/** Los tres lotes, cargados con el CLI. Cada carga es una sola medición, no un percentil. */
+async function cargaLotes(h: Hogar, dir: string) {
+  const archivo = (nombre: string, x: unknown) => { const p = join(dir, nombre); const t = JSON.stringify(x); writeFileSync(p, t); return { p, bytes: Buffer.byteLength(t) }; };
+  const c = componentesDeTamano(TAMANOS.componentes);
+  const ab = pruebaABDeTamano(TAMANOS.prueba_ab);
+  const v = conciliacionDeTamano(TAMANOS.conciliacion);
+  const [fc, fab, fv, fr] = [archivo('componentes.json', c), archivo('prueba-ab.json', ab), archivo('meta.json', v.insights), archivo('ventas.json', v.registro)];
+  const propios: Record<Tipo, string[]> = {
+    componentes: ['--insights', fc.p, '--dimension', 'title_asset'],
+    prueba_ab: ['--insights', fab.p],
+    conciliacion: ['--insights', fv.p, '--registro', fr.p, '--margen', '0.37', '--base', 'sin IVA'],
+  };
+  const lote = {} as Record<Tipo, string>;
+  const carga = {} as Record<Tipo, { ms: number; rssMb: number }>;
+  for (const t of TIPOS) {
+    const r = await correCli(h, ['anuncios-carga', '--inquilino', ESPACIO, '--tipo', t, ...propios[t], '--accion', ACCION_PLANTADA, '--ausente-es-cero', '--plazo-dias', '30', '--persona', 'laboratorio']);
+    lote[t] = /lote-[0-9a-f-]{36}/.exec(r.salida)![0];
+    carga[t] = { ms: decima(r.ms), rssMb: decima(r.rssMb) };
+  }
+  const tamanos = {
+    componentes: { ...TAMANOS.componentes, filas: c.data.length, bytes: fc.bytes },
+    prueba_ab: { ...TAMANOS.prueba_ab, filas: ab.insights.data.length, bytes: fab.bytes },
+    conciliacion: { ...TAMANOS.conciliacion, filas: v.insights.data.length, ventas: v.registro.ventas.length, bytes: fv.bytes + fr.bytes },
+  };
+  return { lote, carga, tamanos };
+}
+
+interface Frio { readonly proceso: number[]; readonly rssMb: number[]; readonly trazas: string[] }
+
+async function enFrio(h: Hogar, lote: Record<Tipo, string>): Promise<Record<Tipo, Frio>> {
+  const r = Object.fromEntries(TIPOS.map((t): [Tipo, Frio] => [t, { proceso: [], rssMb: [], trazas: [] }])) as Record<Tipo, Frio>;
+  for (let i = 0; i < FRIO; i++) {
+    for (const t of TIPOS) {
+      const c = await correCli(h, ['anuncios-pide', '--inquilino', ESPACIO, '--skill', t, '--lote', lote[t]]);
+      const traza = /traza:\s+([0-9a-f]{32})/.exec(c.salida)?.[1];
+      if (!traza) throw new Error(`anuncios-pide no dio su traza: ${c.salida.trim()}`);
+      r[t].proceso.push(c.ms);
+      r[t].rssMb.push(c.rssMb);
+      r[t].trazas.push(traza);
+    }
+  }
+  return r;
+}
+
+interface Muestra { readonly cliente: number; readonly traza: string }
+
+async function enCaliente(h: Hogar, lote: Record<Tipo, string>) {
+  const trazas = await levantaTrazas(join(h.raiz, 'trazas-caliente'));
+  const base = await abreBase(h.base);
+  const sinLectores = { casos: async () => null, estrategia: async () => null, decision: async () => null };
+  const lab = await levantaA2A([], sinLectores, { lotes: base.almacen, inquilinos: inquilinosDe(h), solo: true }, trazas.agente);
+  const muestras = Object.fromEntries(TIPOS.map((t) => [t, [] as Muestra[]])) as Record<Tipo, Muestra[]>;
+  try {
+    // Un cliente por skill, como el del CLI; el `traceparent` de cada pedido entra por su fetch.
+    let cabeceras: Record<string, string> = {};
+    const f: typeof fetch = (e, init) => { const c = new Headers(init?.headers); for (const [k, x] of Object.entries(cabeceras)) c.set(k, x); return fetch(e, { ...init, headers: c }); };
+    const clientes = Object.fromEntries(TIPOS.map((t) => [t, lab.cliente([SKILL[t]], f)])) as Record<Tipo, ReturnType<typeof lab.cliente>>;
+    for (let i = 0; i < CALIENTA + N; i++) {
+      for (const t of TIPOS) {
+        await trazas.cli.span(PIDE, { 't25.comando': 'anuncios-pide' }, async (c, s) => {
+          cabeceras = c;
+          const t0 = performance.now();
+          const v = await clientes[t].envia(ESPACIO, SKILL[t], { lote: lote[t] });
+          const ms = performance.now() - t0;
+          if (v.estado !== 'completada') throw new Error(`${SKILL[t]}: ${v.estado}`);
+          if (i >= CALIENTA) muestras[t].push({ cliente: ms, traza: s.traceId });
+        }, { tipo: TIPO_SPAN.cliente });
+      }
+    }
+  } finally {
+    await lab.cierra();
+    await base.cierra();
+    await trazas.cierra();
+  }
+  return { muestras, descartados: trazas.descartados(), archivo: trazas.archivo, rssMb: process.resourceUsage().maxRSS / 1024 };
+}
+
+type PorEtapa = Record<Etapa, Resumen>;
+const porEtapa = (filas: readonly Record<Etapa, number>[]): PorEtapa => Object.fromEntries(ETAPAS.map((e) => [e, resume(filas.map((f) => f[e]))])) as PorEtapa;
+
+/** El cliente frente a las etapas: un pedido en que el cliente tarda menos que `invoke_agent` es un reloj roto. */
+function caliente(spans: Parameters<typeof etapasDe>[0], muestras: readonly Muestra[]) {
+  const filas = muestras.map((m) => ({ cliente: m.cliente, ...etapasDe(spans, m.traza) }));
+  const r = { cliente: resume(filas.map((f) => f.cliente)), ...porEtapa(filas) };
+  const violaciones = filas.filter((f) => f.cliente < f.agente).length;
+  if (violaciones || r.cliente.p95! < r.agente.p95!) throw new Error(`inconsistente: el cliente tarda menos que invoke_agent en ${violaciones} pedidos`);
+  return r;
+}
+
+function frio(spans: Parameters<typeof etapasDe>[0], f: Frio) {
+  const raices = spans.filter((s) => s.name === PIDE && f.trazas.includes(s.traceId));
+  const fuera = raices.filter((s) => s.attributes.find((a) => a.key === 't25.descartados')?.value.intValue !== '0');
+  if (raices.length !== f.trazas.length || fuera.length) throw new Error(`en frío: ${raices.length} raíces para ${f.trazas.length} pedidos, ${fuera.length} con descartados`);
+  return {
+    proceso: resume(f.proceso), comando: resume(f.trazas.map((id) => duracionDe(spans, id, PIDE))),
+    ...porEtapa(f.trazas.map((id) => etapasDe(spans, id))), rssMb: resume(f.rssMb),
+  };
+}
+
+const versionDe = (paquete: string): string => (JSON.parse(readFileSync(join(REPO, 'node_modules', paquete, 'package.json'), 'utf8')) as { version: string }).version;
+
+function maquina() {
+  const permitidas = platform() === 'linux' ? (/Cpus_allowed_list:\s*(\S+)/.exec(readFileSync('/proc/self/status', 'utf8'))?.[1] ?? null) : null;
+  return { cpu: cpus()[0]?.model ?? null, hilos: availableParallelism(), cpusPermitidas: permitidas, memoriaGb: decima(totalmem() / 2 ** 30), sistema: `${platform()} ${release()}`, carga1m: decima(loadavg()[0]!) };
+}
+
+const METODO = {
+  percentil: METODO_PERCENTIL,
+  caliente: `un proceso con la base abierta y el agente arriba en 127.0.0.1; ${CALIENTA} pedidos por skill de calentamiento que no cuentan y ${N} que sí, en turnos: componentes, prueba A/B, conciliación, otra vez`,
+  cliente: 'de la llamada `envia` del cliente A2A a la vista completada (performance.now del proceso)',
+  etapas: 'la duración de cada span del árbol de la fase 5 (reloj monotónico): agente = invoke_agent, herramienta = execute_tool, leeLote = SELECT gn_lotes, analiza, anota = INSERT gn_entregas',
+  frio: `anuncios-pide como lo corre el laboratorio, un proceso nuevo por pedido, ${FRIO} por skill en turnos; proceso = del spawn a la salida, comando = el span raíz del CLI (abre la base, levanta el agente, pide y cierra). La caché de disco del sistema está caliente`,
+  memoria: 'memoria residente máxima (maxRSS de process.resourceUsage), en MB: la de cada proceso del CLI y la del proceso de la medición en caliente',
+};
+
+const celda = (r: Resumen) => `${r.p50} / ${r.p95} / ${r.max}`;
+
+const home = mkdtempSync(join(tmpdir(), 'gn-p95-'));
+const archivos = mkdtempSync(join(tmpdir(), 'gn-p95-cliente-'));
+try {
+  const h = hogarDe(home, REPO);
+  mundo(h);
+  const antes = maquina();
+  const { lote, carga, tamanos } = await cargaLotes(h, archivos);
+  const crudoFrio = await enFrio(h, lote);
+  const c = await enCaliente(h, lote);
+  if (c.descartados !== 0) throw new Error(`en caliente se descartaron ${c.descartados} atributos`);
+  const [spansCaliente, spansFrio] = [leeSpans(c.archivo), leeSpans(join(h.trazas, 'anuncios.jsonl'))];
+  const porSkill = <T>(f: (t: Tipo) => T) => Object.fromEntries(TIPOS.map((t) => [SKILL[t], f(t)])) as Record<string, T>;
+  const evidencia = {
+    medido: new Date().toISOString(),
+    maquina: { ...antes, carga1mAlTerminar: decima(loadavg()[0]!) },
+    versiones: { node: process.version, pglite: versionDe('@electric-sql/pglite'), a2a: versionDe('@a2a-js/sdk'), growthNova: CONTRATO_GROWTH_NOVA.version, huellaCodigo: huellaDelCodigo() },
+    metodo: METODO,
+    tamanos: porSkill((t) => tamanos[t]),
+    carga: porSkill((t) => carga[t]),
+    caliente: { calentamiento: CALIENTA, porSkill: porSkill((t) => caliente(spansCaliente, c.muestras[t])), rssMaxMb: decima(c.rssMb) },
+    frio: { porSkill: porSkill((t) => frio(spansFrio, crudoFrio[t])) },
+  };
+  writeFileSync(SALIDA, `${JSON.stringify(evidencia, null, 2)}\n`);
+  console.log(`Evidencia: ${SALIDA}\n\nms, p50 / p95 / máx (n = ${N} en caliente, ${FRIO} en frío)\n`);
+  console.log('| Skill | Cliente, en caliente | invoke_agent | analiza | Proceso, en frío | RSS máx en frío (MB) |\n|---|---|---|---|---|---|');
+  for (const t of TIPOS) {
+    const k = evidencia.caliente.porSkill[SKILL[t]]!;
+    const f = evidencia.frio.porSkill[SKILL[t]]!;
+    console.log(`| ${t} | ${celda(k.cliente)} | ${celda(k.agente)} | ${celda(k.analiza)} | ${celda(f.proceso)} | ${f.rssMb.max} |`);
+  }
+} finally {
+  rmSync(home, { recursive: true, force: true });
+  rmSync(archivos, { recursive: true, force: true });
+}

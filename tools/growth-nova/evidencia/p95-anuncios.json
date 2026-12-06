@@ -1,0 +1,337 @@
+{
+  "medido": "2026-12-06T14:17:51.214Z",
+  "maquina": {
+    "cpu": "AMD Ryzen 7 5700G with Radeon Graphics",
+    "hilos": 16,
+    "cpusPermitidas": "0-15",
+    "memoriaGb": 15.6,
+    "sistema": "linux 6.6.87.2-microsoft-standard-WSL2",
+    "carga1m": 0.9,
+    "carga1mAlTerminar": 1.1
+  },
+  "versiones": {
+    "node": "v26.13.1",
+    "pglite": "0.5.8",
+    "a2a": "1.3.0",
+    "growthNova": "0.2.0",
+    "huellaCodigo": "sha256:4b730b2c2ec6cac5f7779a5ed8ef838909ff3fcfa5b2ca2124f471ef6c787ac5"
+  },
+  "metodo": {
+    "percentil": "rango más cercano: el valor en la posición ⌈p·n/100⌉ de la muestra ordenada, contando desde 1 (con n = 40, el p95 es el valor 38)",
+    "caliente": "un proceso con la base abierta y el agente arriba en 127.0.0.1; 5 pedidos por skill de calentamiento que no cuentan y 40 que sí, en turnos: componentes, prueba A/B, conciliación, otra vez",
+    "cliente": "de la llamada `envia` del cliente A2A a la vista completada (performance.now del proceso)",
+    "etapas": "la duración de cada span del árbol de la fase 5 (reloj monotónico): agente = invoke_agent, herramienta = execute_tool, leeLote = SELECT gn_lotes, analiza, anota = INSERT gn_entregas",
+    "frio": "anuncios-pide como lo corre el laboratorio, un proceso nuevo por pedido, 10 por skill en turnos; proceso = del spawn a la salida, comando = el span raíz del CLI (abre la base, levanta el agente, pide y cierra). La caché de disco del sistema está caliente",
+    "memoria": "memoria residente máxima (maxRSS de process.resourceUsage), en MB: la de cada proceso del CLI y la del proceso de la medición en caliente"
+  },
+  "tamanos": {
+    "growth-nova.anuncios_componentes": {
+      "anuncios": 30,
+      "titulos": 5,
+      "dias": 90,
+      "filas": 13500,
+      "bytes": 5539639
+    },
+    "growth-nova.anuncios_prueba_ab": {
+      "celdas": 3,
+      "dias": 14,
+      "filas": 42,
+      "bytes": 18536
+    },
+    "growth-nova.anuncios_conciliacion": {
+      "conjuntos": 20,
+      "dias": 90,
+      "filas": 1800,
+      "ventas": 900,
+      "bytes": 673633
+    }
+  },
+  "carga": {
+    "growth-nova.anuncios_componentes": {
+      "ms": 2520.9,
+      "rssMb": 883.7
+    },
+    "growth-nova.anuncios_prueba_ab": {
+      "ms": 706,
+      "rssMb": 367.3
+    },
+    "growth-nova.anuncios_conciliacion": {
+      "ms": 671.6,
+      "rssMb": 385.1
+    }
+  },
+  "caliente": {
+    "calentamiento": 5,
+    "porSkill": {
+      "growth-nova.anuncios_componentes": {
+        "cliente": {
+          "n": 40,
+          "p50": 82.7,
+          "p95": 92.1,
+          "max": 105.1
+        },
+        "agente": {
+          "n": 40,
+          "p50": 81,
+          "p95": 90.3,
+          "max": 102.7
+        },
+        "herramienta": {
+          "n": 40,
+          "p50": 80.4,
+          "p95": 89.7,
+          "max": 101.9
+        },
+        "leeLote": {
+          "n": 40,
+          "p50": 10.1,
+          "p95": 15.9,
+          "max": 16.7
+        },
+        "analiza": {
+          "n": 40,
+          "p50": 67.7,
+          "p95": 71.8,
+          "max": 82.5
+        },
+        "anota": {
+          "n": 40,
+          "p50": 1.8,
+          "p95": 2.2,
+          "max": 2.4
+        }
+      },
+      "growth-nova.anuncios_prueba_ab": {
+        "cliente": {
+          "n": 40,
+          "p50": 101.4,
+          "p95": 128.6,
+          "max": 132.6
+        },
+        "agente": {
+          "n": 40,
+          "p50": 99.6,
+          "p95": 125.8,
+          "max": 129.6
+        },
+        "herramienta": {
+          "n": 40,
+          "p50": 98.8,
+          "p95": 124.9,
+          "max": 128.8
+        },
+        "leeLote": {
+          "n": 40,
+          "p50": 1.7,
+          "p95": 2.2,
+          "max": 2.4
+        },
+        "analiza": {
+          "n": 40,
+          "p50": 94.7,
+          "p95": 120.1,
+          "max": 123.9
+        },
+        "anota": {
+          "n": 40,
+          "p50": 1.8,
+          "p95": 2.2,
+          "max": 2.4
+        }
+      },
+      "growth-nova.anuncios_conciliacion": {
+        "cliente": {
+          "n": 40,
+          "p50": 10,
+          "p95": 14.9,
+          "max": 16.1
+        },
+        "agente": {
+          "n": 40,
+          "p50": 8.3,
+          "p95": 11.1,
+          "max": 11.4
+        },
+        "herramienta": {
+          "n": 40,
+          "p50": 7.7,
+          "p95": 10.4,
+          "max": 10.6
+        },
+        "leeLote": {
+          "n": 40,
+          "p50": 1.9,
+          "p95": 2.5,
+          "max": 2.8
+        },
+        "analiza": {
+          "n": 40,
+          "p50": 3.7,
+          "p95": 5.1,
+          "max": 5.3
+        },
+        "anota": {
+          "n": 40,
+          "p50": 1.6,
+          "p95": 2.3,
+          "max": 2.6
+        }
+      }
+    },
+    "rssMaxMb": 488.4
+  },
+  "frio": {
+    "porSkill": {
+      "growth-nova.anuncios_componentes": {
+        "proceso": {
+          "n": 10,
+          "p50": 820.4,
+          "p95": 885.3,
+          "max": 885.3
+        },
+        "comando": {
+          "n": 10,
+          "p50": 540.6,
+          "p95": 570.1,
+          "max": 570.1
+        },
+        "agente": {
+          "n": 10,
+          "p50": 139.4,
+          "p95": 149.7,
+          "max": 149.7
+        },
+        "herramienta": {
+          "n": 10,
+          "p50": 135.5,
+          "p95": 145.3,
+          "max": 145.3
+        },
+        "leeLote": {
+          "n": 10,
+          "p50": 34.1,
+          "p95": 38.9,
+          "max": 38.9
+        },
+        "analiza": {
+          "n": 10,
+          "p50": 91.2,
+          "p95": 98.8,
+          "max": 98.8
+        },
+        "anota": {
+          "n": 10,
+          "p50": 5.1,
+          "p95": 6,
+          "max": 6
+        },
+        "rssMb": {
+          "n": 10,
+          "p50": 396.9,
+          "p95": 420.2,
+          "max": 420.2
+        }
+      },
+      "growth-nova.anuncios_prueba_ab": {
+        "proceso": {
+          "n": 10,
+          "p50": 829.6,
+          "p95": 848.2,
+          "max": 848.2
+        },
+        "comando": {
+          "n": 10,
+          "p50": 549.2,
+          "p95": 567.3,
+          "max": 567.3
+        },
+        "agente": {
+          "n": 10,
+          "p50": 150.9,
+          "p95": 161.4,
+          "max": 161.4
+        },
+        "herramienta": {
+          "n": 10,
+          "p50": 147.1,
+          "p95": 157.4,
+          "max": 157.4
+        },
+        "leeLote": {
+          "n": 10,
+          "p50": 10.2,
+          "p95": 13.3,
+          "max": 13.3
+        },
+        "analiza": {
+          "n": 10,
+          "p50": 127,
+          "p95": 135.3,
+          "max": 135.3
+        },
+        "anota": {
+          "n": 10,
+          "p50": 5.1,
+          "p95": 5.4,
+          "max": 5.4
+        },
+        "rssMb": {
+          "n": 10,
+          "p50": 382.1,
+          "p95": 398.3,
+          "max": 398.3
+        }
+      },
+      "growth-nova.anuncios_conciliacion": {
+        "proceso": {
+          "n": 10,
+          "p50": 726.6,
+          "p95": 748.4,
+          "max": 748.4
+        },
+        "comando": {
+          "n": 10,
+          "p50": 445.4,
+          "p95": 455.7,
+          "max": 455.7
+        },
+        "agente": {
+          "n": 10,
+          "p50": 53.1,
+          "p95": 54.9,
+          "max": 54.9
+        },
+        "herramienta": {
+          "n": 10,
+          "p50": 49.1,
+          "p95": 51.4,
+          "max": 51.4
+        },
+        "leeLote": {
+          "n": 10,
+          "p50": 10.2,
+          "p95": 14.2,
+          "max": 14.2
+        },
+        "analiza": {
+          "n": 10,
+          "p50": 26.4,
+          "p95": 27.7,
+          "max": 27.7
+        },
+        "anota": {
+          "n": 10,
+          "p50": 5.1,
+          "p95": 6.3,
+          "max": 6.3
+        },
+        "rssMb": {
+          "n": 10,
+          "p50": 379.8,
+          "p95": 395.1,
+          "max": 395.1
+        }
+      }
+    }
+  }
+}

@@ -80,6 +80,26 @@ test('N19 · IdP: un cuerpo demasiado grande da 500 sin `detalle`', async () => 
   assert.deepEqual(cuerpo, { error: 'fallo interno' })
 })
 
+test('`vacia()` espera también el lote que el reloj ya tenía en vuelo: al volver, el colector lo guardó', async () => {
+  // Un colector lento: anota que llegó la petición y tarda en guardarla. Antes, `vacia()` volvía con ese lote en vuelo
+  // y quien cerraba el colector justo después lo perdía sin error (lo cazó el p95 del PRP-024, con comandos de ~0.5 s).
+  let llego = false
+  const guardados: unknown[] = []
+  const url = await escucha(createServer(async (req, res) => {
+    llego = true
+    let c = ''
+    for await (const x of req) c += x
+    await new Promise((ok) => setTimeout(ok, 100))
+    guardados.push(JSON.parse(c))
+    res.end('{}')
+  }))
+  const obs = trazador({ servicio: 't25-prueba', colector: url, loteMs: 10 })
+  await obs.span('cerrado', {}, async () => {})
+  while (!llego) await new Promise((ok) => setTimeout(ok, 5))
+  await obs.vacia()
+  assert.equal(guardados.length, 1, '`vacia()` volvió con el lote del reloj todavía en vuelo')
+})
+
 test('N20 · la Agent Card servida, el serverInfo del MCP remoto y el scope de las trazas dicen la versión del paquete', async () => {
   const col = await colector()
   const obs = trazador({ servicio: 't25-mcp-remoto', colector: col.url })

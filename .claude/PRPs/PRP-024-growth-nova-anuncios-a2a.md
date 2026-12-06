@@ -489,6 +489,24 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
 - el p95 del cliente es mayor o igual que el de `invoke_agent` (consistencia);
 - el README («Requerimientos de infraestructura») lleva la cifra con su fecha y deja de decir «Memoria: no medido».
 
+**Estado (2026-12-06)**: hecha en la rama `growth-nova/anuncios-p95`.
+- **Tamaños** (pregunta 3, decidida por el laboratorio el 2026-12-06: la propuesta): `evidencia/tamanos.ts` replica
+  los generadores de `sinteticos/` con otras semillas y otros ids hasta 30 anuncios × 5 títulos × 90 días, 3 celdas ×
+  14 días y 20 conjuntos × 90 días. Los generadores de las pruebas no se tocan.
+- **En caliente**: un proceso con la base abierta y el agente arriba, 5 pedidos por skill de calentamiento y 40 que
+  cuentan, en turnos. p95 desde el cliente: 92 ms en componentes, 129 ms en la prueba A/B y 15 ms en la conciliación;
+  el análisis se lleva 72, 120 y 5 ms. En cada pedido, el cliente tarda más que `invoke_agent`, y un pedido sin su
+  árbol completo tumba la corrida.
+- **En frío**: `anuncios-pide` en un proceso nuevo, 10 por skill: p95 (el máximo, con n = 10) de 885, 848 y 748 ms, y
+  memoria residente máxima de 395 a 420 MB. Cargar el lote de componentes llegó a 884 MB (una sola medición).
+- **La evidencia** (`evidencia/p95-anuncios.json`) lleva p50, p95, máximo y n por skill y por etapa, máquina, Node,
+  PGlite, el SDK, fecha, tamaños, huella del código y método del percentil. La cifra está en el README; no hay umbral.
+- **Plataforma 0.7.1**: medir destapó que `vacia()` perdía los spans que el reloj ya tenía en vuelo (Aprendizajes).
+
+`pruebas/p95.ts`, 3 pruebas (el percentil, el desglose que se niega a leer un árbol roto y los tamaños aceptados por el
+lector de cada lote). Seis sabotajes en rojo: percentil de piso, sin revisar el padre, etapas repetidas aceptadas,
+títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la prueba nueva de `vacia()` cae con 0.7.0.
+
 ### Fase 7: Validación final
 **Objetivo**: sistema funcionando de punta a punta y documentado.
 **Validación**:
@@ -520,7 +538,7 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
 2. **Respaldo**: propuesta, no respaldar la base, porque un respaldo sobreviviría al borrado de D-3. Se pierde el
    registro de entregas si se pierde la máquina. La alternativa es respaldar solo `gn_entregas` y `gn_constancias`,
    que no tienen contenido. En cualquier caso, RPO y RTO siguen «desconocidos» (GATE 3).
-3. **Tamaños sintéticos del p95**. Propuesta: componentes, 30 anuncios × 5 títulos × 90 días; prueba A/B, 3 celdas ×
+3. **Tamaños sintéticos del p95** (decidido el 2026-12-06: la propuesta). Propuesta: componentes, 30 anuncios × 5 títulos × 90 días; prueba A/B, 3 celdas ×
    14 días; conciliación, 20 conjuntos × 90 días. Se vuelve a medir con el tamaño del export real, registrando solo
    tiempos.
 4. **Trazas** (decidido: el export, plataforma 0.7.0 en la fase 5): exportar `./obs` desde la plataforma (versión menor, con su CAMBIOS) o importar el archivo interno de
@@ -641,6 +659,24 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
   frontera HTTP. El SDK llama al ejecutor en la misma cadena asíncrona de la petición (`@a2a-js/sdk` 1.3.0).
 - **Aplicar en**: si se sube el SDK, la prueba del árbol lo vuelve a comprobar.
 
+### 2026-12-06: `vacia()` volvía con el lote del reloj en vuelo, y el cierre lo perdía
+- **Error**: la primera corrida completa del p95 cayó: una traza en frío traía su raíz y ninguno de los spans del
+  agente. El trazador de la plataforma manda su lote cada 500 ms, y `vacia()` esperaba solo el envío que hacía ella.
+  Un comando de ~0.5 s, como `pide` con 13,500 filas, hacía que el reloj se llevara el lote al final; `vacia()` volvía
+  con él en vuelo, el CLI cerraba el colector y los spans se perdían sin error. Las pruebas de la fase 5, con lotes
+  chicos, terminaban antes de que el reloj disparara.
+- **Fix**: plataforma 0.7.1. `vacia()` espera también los envíos en vuelo. La prueba nueva usa un colector lento que
+  vuelve la carrera determinista y cae con 0.7.0. El desglose por etapa se niega a leer un árbol incompleto, así que
+  la medición no podía dar una cifra con el hueco.
+- **Aplicar en**: todo vaciado antes de un cierre: esperar lo que ya salió, no solo lo que queda en la cola.
+
+### 2026-12-06: generar 13,500 filas sintéticas tarda segundos
+- **Medido**: el sorteador de los generadores saca una binomial como suma de uniformes. Con ~15,000 impresiones por
+  fila, las 13,500 filas de componentes tardan 7.7 s; el lector, 75 ms.
+- **Fix**: la prueba de los tamaños fija el tamaño declarado y prueba el replicado con 2 anuncios × 5 títulos × 3 días.
+  Las 13,500 filas las genera solo la evidencia.
+- **Aplicar en**: toda prueba que use los generadores de `sinteticos/` a escala.
+
 ## Gotchas
 
 - [ ] **Una huella de un valor con poca entropía no oculta nada.** `sha256` del margen se invierte probando mil
@@ -662,12 +698,14 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
   Por eso hay una lista cerrada de claves propia y la prueba del canario.
 - [x] **Hay que comprobar que `AsyncLocalStorage` cruza el SDK.** Los spans hijos se crean dentro del ejecutor del
   SDK, y si el contexto no llega quedan huérfanos sin error: lo comprueba el árbol de la traza.
-- [ ] **El kernel ocupa el event loop.** Mientras analiza, el agente no atiende otra petición. Con un solo llamador en
-  loopback alcanza; pasar a `worker_threads` solo si el p95 medido lo pide.
+- [x] **El kernel ocupa el event loop.** Mientras analiza, el agente no atiende otra petición. Con un solo llamador en
+  loopback alcanza; pasar a `worker_threads` solo si el p95 medido lo pide. Medido el 2026-12-06: el análisis ocupa
+  hasta 120 ms por pedido (p95, prueba A/B). Si eso pide `worker_threads` lo decide el laboratorio con la cifra.
 - [ ] **El `TaskStore` del SDK vive en memoria**: tras reiniciar, `vista` de una entrega responde «no existe». El
   registro sí la tiene.
-- [ ] **El percentil va con su método.** Hay cuatro implementaciones en `tools/` con métodos distintos. Con n = 40 y
-  rango más cercano, el p95 es el valor 38; se escribe junto a la cifra.
+- [x] **El percentil va con su método.** Hay cuatro implementaciones en `tools/` con métodos distintos. Con n = 40 y
+  rango más cercano, el p95 es el valor 38; se escribe junto a la cifra. `evidencia/medida.ts` lo hace así, y su prueba
+  fija el valor 38 frente al método de piso, que da el 39.
 - [x] **Las citas de los análisis son copias del glosario.** `CITAS_CONCILIACION` dice «las mismas citas del
   glosario, verificadas el 2026-12-04»: hoy coinciden, pero nada impide que una cambie y la otra no. Por eso salen del
   glosario. Y no todo lo que entrega el análisis es de Meta: el MER y el ROAS de equilibrio tienen entrada de clase
