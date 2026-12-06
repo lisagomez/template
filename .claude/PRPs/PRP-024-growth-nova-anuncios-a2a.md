@@ -461,6 +461,24 @@ plataforma, el `traceparent` desde el cliente, el colector en `127.0.0.1`, y la 
 - el canario no aparece en el JSONL;
 - la contraprueba con un atributo `t25.*` con contenido sale en rojo.
 
+**Estado (2026-12-06)**: hecha en la rama `growth-nova/anuncios-trazas`.
+- **Plataforma 0.7.0** exporta `./obs` (pregunta 4, por el export). El CLI ya no importa el archivo interno de `dist`.
+- **La lista cerrada** vive en `src/anuncios/trazas.ts` (`CLAVES_ANUNCIOS`, `acotado`): lo de fuera se tira antes del
+  trazador y se cuenta. Los nombres de los spans son fijos (`SPANS_ANUNCIOS`).
+- **El colector y los dos trazadores** están en `src/laboratorio/trazas-locales.ts`: el colector escucha en
+  `127.0.0.1`, con un secreto efímero, y escribe en `GROWTH_NOVA_HOME/trazas/anuncios.jsonl`. El del CLI y el del
+  agente son trazadores distintos.
+- **Cada comando del CLI** abre su raíz. En `pide`, el `traceparent` viaja por el `fetch` que recibe el cliente A2A, y
+  la frontera HTTP de `levantaA2A` lo lee. El código de un error lleva el id de esa traza, y la raíz guarda
+  `t25.descartados`.
+- **«Seis niveles»** se leyó como seis spans, cada uno con su padre: el comando, `invoke_agent` y `execute_tool`, y
+  debajo de este, hermanos, leer el lote, analizar y anotar. Son cuatro de profundidad. La Agent Card deja un séptimo
+  span, que también cuelga del comando.
+
+`pruebas/anuncios-trazas.ts`, 4 pruebas. Cinco sabotajes en rojo: sin `traceparent`, contenido en un span, sin lista
+cerrada, sin el span de la herramienta y un trazador para los dos. Contraprueba de `./obs`: sin su entrada en `exports`
+cae `pruebas/paquete.ts` de la plataforma.
+
 ### Fase 6: p95 de punta a punta, medido
 **Objetivo**: `evidencia/p95-anuncios.ts` corre n ≥ 40 pedidos por skill, después de un calentamiento declarado, con
 sintéticos de tamaño declarado (pregunta 3). Mide desde el cliente hasta la vista completada, el desglose por etapa
@@ -505,7 +523,7 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
 3. **Tamaños sintéticos del p95**. Propuesta: componentes, 30 anuncios × 5 títulos × 90 días; prueba A/B, 3 celdas ×
    14 días; conciliación, 20 conjuntos × 90 días. Se vuelve a medir con el tamaño del export real, registrando solo
    tiempos.
-4. **Trazas**: exportar `./obs` desde la plataforma (versión menor, con su CAMBIOS) o importar el archivo interno de
+4. **Trazas** (decidido: el export, plataforma 0.7.0 en la fase 5): exportar `./obs` desde la plataforma (versión menor, con su CAMBIOS) o importar el archivo interno de
    su `dist`, como growth-nova ya hace con otras piezas. Propuesta: el export, porque un archivo interno puede
    cambiar sin aviso.
 5. **D-3 sigue abierta**: el CLI exige `--plazo-dias` al cargar y no tiene valor por omisión, así que la cifra la pone
@@ -609,6 +627,20 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
 
 ---
 
+### 2026-12-06: un trazador compartido une al agente con el CLI aunque el `traceparent` no viaje
+- **Error**: con un solo trazador para el CLI y el agente, en el mismo proceso, el árbol salía entero sin la cabecera.
+  El servidor HTTP del agente se crea dentro del span del comando, y el contexto asíncrono de Node pasa de la conexión
+  a cada petición. Una prueba del árbol con ese montaje habría quedado verde con la propagación rota.
+- **Fix**: dos trazadores, cada uno con su `AsyncLocalStorage`, así que la cabecera es el único enlace. La prueba lo
+  enseña en las tres variantes: dos con cabecera (entero), dos sin ella (el agente, huérfano) y uno compartido sin
+  ella (entero, la mentira).
+- **Aplicar en**: toda prueba de propagación de trazas entre un cliente y un servidor del mismo proceso.
+
+### 2026-12-06: el contexto sí cruza el SDK de A2A
+- **Comprobado**: `execute_tool`, que se crea dentro del ejecutor del SDK, cuelga de `invoke_agent`, el span de la
+  frontera HTTP. El SDK llama al ejecutor en la misma cadena asíncrona de la petición (`@a2a-js/sdk` 1.3.0).
+- **Aplicar en**: si se sube el SDK, la prueba del árbol lo vuelve a comprobar.
+
 ## Gotchas
 
 - [ ] **Una huella de un valor con poca entropía no oculta nada.** `sha256` del margen se invierte probando mil
@@ -626,9 +658,9 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
   cada archivo del `dataDir`. El borrado de Jira de la plataforma no lo hace: no copiarlo sin esto.
 - [ ] **PGlite admite un solo proceso por `dataDir`.** Hace falta un candado (archivo creado con exclusión) antes de
   abrirlo, para que `carga` y `pide` no corran a la vez sobre la misma base.
-- [ ] **La lista blanca de la plataforma deja pasar `^t25\.`**: cualquier atributo `t25.*`, también con contenido.
+- [x] **La lista blanca de la plataforma deja pasar `^t25\.`**: cualquier atributo `t25.*`, también con contenido.
   Por eso hay una lista cerrada de claves propia y la prueba del canario.
-- [ ] **Hay que comprobar que `AsyncLocalStorage` cruza el SDK.** Los spans hijos se crean dentro del ejecutor del
+- [x] **Hay que comprobar que `AsyncLocalStorage` cruza el SDK.** Los spans hijos se crean dentro del ejecutor del
   SDK, y si el contexto no llega quedan huérfanos sin error: lo comprueba el árbol de la traza.
 - [ ] **El kernel ocupa el event loop.** Mientras analiza, el agente no atiende otra petición. Con un solo llamador en
   loopback alcanza; pasar a `worker_threads` solo si el p95 medido lo pide.

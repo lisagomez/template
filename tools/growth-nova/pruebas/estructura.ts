@@ -24,7 +24,7 @@ const TODOS: readonly Fuente[] = archivos(SRC).map((f) => { const texto = readFi
 /** Lo que ya existe y se IMPORTA: la pieza, el nombre, y que nadie en growth-nova lo defina otra vez. */
 const PIEZAS: readonly (readonly [pieza: string, nombre: string])[] = [
   ['trio', 'creaOrquestador'], ['trio', 'creaServicioA2A'], ['trio', 'creaSupervisor'], ['trio', 'deSolicitud'], ['trio', 'enInquilino'],
-  ['plataforma', 'aSkills'], ['plataforma', 'aToolsList'], ['plataforma', 'aAyuda'],
+  ['plataforma', 'aSkills'], ['plataforma', 'aToolsList'], ['plataforma', 'aAyuda'], ['plataforma', 'trazador'], ['plataforma', 'servidorColector'], ['plataforma', 'errorVisible'],
   ['estratega-360', 'validaCaso'], ['estratega-360', 'estrategiaEnEscenarios'], ['estratega-360', 'registraEleccion'],
   ['crecimiento-demostrado', 'gammaDesdeFuentes'], ['crecimiento-demostrado', 'ejecutaPlan'], ['crecimiento-demostrado', 'verificaNarracion'], ['crecimiento-demostrado', 'generador'],
   ['asesor-ventas', 'analizarReunion'], ['sala-a2a', 'registraAprobacion'], ['sala-a2a', 'aprobado'], ['pymes-marketing', 'calendarioDe30Dias'],

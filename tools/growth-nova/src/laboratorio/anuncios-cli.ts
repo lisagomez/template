@@ -14,19 +14,22 @@
  * del laboratorio, y los mensajes de los lectores pueden traer fechas o nombres: el detalle de un error va a la carpeta
  * del workspace (`errores.jsonl`), y en pantalla solo su código (`errorVisible`). El paquete del análisis se escribe en
  * la carpeta del workspace, fuera del repo, con permisos solo para el dueño.
+ *
+ * Cada comando deja su traza en `GROWTH_NOVA_HOME/trazas/` (fase 5): la raíz es el comando y, en `pide`, el agente
+ * cuelga de ella por el `traceparent`. El código de un error lleva el id de esa traza.
  */
-import { randomBytes } from 'node:crypto';
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-// errorVisible aún no sale por la entrada principal de la plataforma; la fase 5 exporta ./obs y cambia este import.
-import { errorVisible } from '../../../plataforma/dist/obs/errores.js';
+import { errorVisible, type Obs, type SpanVivo } from '../../../plataforma/dist/obs/index.js';
 import { hogarDe, leeInquilinosReales, preparaHogar, type Hogar } from '../anuncios/hogar.js';
 import { LoteRechazado, preparaLote } from '../anuncios/lotes.js';
 import { ambitoDe, registroConReales, type Ambito, type RegistroDeInquilinos } from '../marca/inquilinos.js';
 import { COMANDOS_ANUNCIOS, SKILLS_ANUNCIOS } from '../contrato.js';
 import { abreBase, type BaseAbierta } from '../pglite/index.js';
 import { levantaA2A } from './a2a-local.js';
+import { levantaTrazas, type TrazasLocales } from './trazas-locales.js';
+import { SPANS_ANUNCIOS, TIPO_SPAN } from '../anuncios/trazas.js';
 
 export interface Resultado { readonly codigo: number; readonly salida: string }
 export interface EntornoDeAnuncios { readonly home: string | undefined; readonly repo: string; readonly ahora?: () => Date }
@@ -49,16 +52,12 @@ function inquilinosDe(h: Hogar): RegistroDeInquilinos {
 
 const carpetaDe = (h: Hogar, a: Ambito): string => { const d = join(h.workspaces, a.agencia, a.espacio); mkdirSync(d, { recursive: true, mode: 0o700 }); return d; };
 
-/** El error en pantalla: su código y una traza. El detalle, a la carpeta del workspace o a la de trazas. */
-function fallo(h: Hogar | null, a: Ambito | null, comando: string, e: unknown): Resultado {
-  const traza = randomBytes(8).toString('hex');
+/** El error en pantalla: su código y el id de la traza del comando. El detalle, a la carpeta del workspace. */
+function fallo(h: Hogar, a: Ambito, comando: string, e: unknown, traza: string): Resultado {
   const codigo = e instanceof LoteRechazado ? e.codigo : null;
   const detalle = e instanceof LoteRechazado ? e.detalle : e instanceof Error ? e.message : String(e);
   const v = errorVisible(codigo ? 'datos' : 'plataforma', codigo ? 4 : 5, `growth-nova.${comando}`, codigo ?? 'falla', traza);
-  if (h) {
-    const destino = a ? join(carpetaDe(h, a), 'errores.jsonl') : join(h.trazas, 'errores.jsonl');
-    appendFileSync(destino, `${JSON.stringify({ traza, comando, codigo, detalle, en: new Date().toISOString() })}\n`, { mode: 0o600 });
-  }
+  appendFileSync(join(carpetaDe(h, a), 'errores.jsonl'), `${JSON.stringify({ traza, comando, codigo, detalle, en: new Date().toISOString() })}\n`, { mode: 0o600 });
   return { codigo: 1, salida: `${comando}: falló${codigo ? ` (${codigo})` : ''} · ${v.texto}. El detalle quedó en la carpeta del workspace.` };
 }
 
@@ -83,21 +82,30 @@ async function carga(h: Hogar, a: Ambito, args: readonly string[], ahora: Date, 
   return { codigo: 0, salida: [`Lote cargado en ${a.espacio}: ${l.lote}`, `  export   ${l.huellaExport}`, ...(l.huellaRegistro ? [`  registro ${l.huellaRegistro}`] : []), `  vence    ${l.venceEn}`, 'Las huellas son sha256 de los archivos tal como llegaron: el cliente puede compararlas con sha256sum.'].join('\n') };
 }
 
-async function pide(h: Hogar, a: Ambito, inquilinos: RegistroDeInquilinos, args: readonly string[], base: BaseAbierta): Promise<Resultado> {
+/** Un fetch que suma cabeceras (el `traceparent` del comando) a cada petición del cliente A2A. */
+const conCabeceras = (extra: Record<string, string>): typeof fetch => (entrada, init) => {
+  const c = new Headers(init?.headers);
+  for (const [k, v] of Object.entries(extra)) c.set(k, v);
+  return fetch(entrada, { ...init, headers: c });
+};
+
+interface Traza { readonly agente: Obs; readonly cabeceras: Record<string, string>; readonly id: string }
+
+async function pide(h: Hogar, a: Ambito, inquilinos: RegistroDeInquilinos, args: readonly string[], base: BaseAbierta, traza: Traza): Promise<Resultado> {
   const tipo = opcion(args, 'skill');
   const lote = opcion(args, 'lote');
   if (!esTipo(tipo) || !lote) return { codigo: 2, salida: 'faltan --skill componentes|prueba_ab|conciliacion o --lote' };
   const sinLectores = { casos: async () => null, estrategia: async () => null, decision: async () => null };
-  const lab = await levantaA2A([], sinLectores, { lotes: base.almacen, inquilinos, solo: true });
+  const lab = await levantaA2A([], sinLectores, { lotes: base.almacen, inquilinos, solo: true }, traza.agente);
   try {
-    const v = await lab.cliente([SKILL[tipo]]).envia(a.espacio, SKILL[tipo], { lote });
+    const v = await lab.cliente([SKILL[tipo]], conCabeceras(traza.cabeceras)).envia(a.espacio, SKILL[tipo], { lote });
     if (v.estado !== 'completada') return { codigo: 1, salida: `${v.estado}: ${v.motivo ?? 'sin motivo'}` };
     const entrega = v.artefactos.entrega as { entrega: string; huellaResultado: string };
     const dir = join(carpetaDe(h, a), 'paquetes');
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     const ruta = join(dir, `${entrega.entrega}.json`);
     writeFileSync(ruta, JSON.stringify({ entrega, analisis: v.artefactos.analisis }, null, 2), { mode: 0o600 });
-    return { codigo: 0, salida: `completada · ${entrega.entrega} · ${entrega.huellaResultado}\n  paquete: ${ruta}` };
+    return { codigo: 0, salida: `completada · ${entrega.entrega} · ${entrega.huellaResultado}\n  paquete: ${ruta}\n  traza:   ${traza.id}` };
   } finally { await lab.cierra(); }
 }
 
@@ -129,32 +137,55 @@ async function borra(a: Ambito, args: readonly string[], ahora: Date, base: Base
     : { codigo: 1, salida: `Vaciado con constancia, pero NO verificado: ${lote}. ${linea} Una base por workspace que se borre entera es el rediseño (PRP-024).` };
 }
 
+interface Pedido { readonly comando: string; readonly id: string; readonly resto: readonly string[]; readonly h: Hogar; readonly entorno: EntornoDeAnuncios }
+
+/** El comando, dentro de su span raíz. La base se abre aquí y la cierra quien llama (`base.abierta`). */
+async function despacha(p: Pedido, trazas: TrazasLocales, cabeceras: Record<string, string>, s: SpanVivo, base: { abierta: BaseAbierta | null }): Promise<Resultado> {
+  const { comando, h, resto } = p;
+  let a: Ambito | null = null;
+  try {
+    const b = (base.abierta = await abreBase(h.base)); // el candado, antes del workspace: su error es del laboratorio
+    const inquilinos = inquilinosDe(h);
+    a = ambitoDe(inquilinos.de(p.id));
+    s.atributos({ 't25.tenant': a.espacio });
+    const ahora = (p.entorno.ahora ?? (() => new Date()))();
+    if (comando === 'anuncios-carga') return await carga(h, a, resto, ahora, b);
+    if (comando === 'anuncios-pide') return await pide(h, a, inquilinos, resto, b, { agente: trazas.agente, cabeceras, id: s.traceId });
+    if (comando === 'anuncios-verifica') return await verifica(a, resto, b);
+    return await borra(a, resto, ahora, b);
+  } catch (e) {
+    s.error(e instanceof Error ? e.name : 'Error');
+    // Antes de saber el workspace, el error es del laboratorio (el registro, el candado), no del cliente.
+    if (!a) return { codigo: 1, salida: `${comando}: ${e instanceof Error ? e.message : String(e)}` };
+    return fallo(h, a, comando, e, s.traceId);
+  } finally {
+    // La traza lleva lo que se tiró por el camino: «0 descartados» se lee en el propio archivo.
+    s.atributos({ 't25.descartados': trazas.descartados() });
+  }
+}
+
 /** Corre un comando del análisis de anuncios. `null` si el comando no es de este CLI. */
 export async function ejecutaAnuncios(args: readonly string[], entorno: EntornoDeAnuncios = { home: process.env.GROWTH_NOVA_HOME, repo: REPO }): Promise<Resultado | null> {
   const [comando, ...resto] = args;
-  if (!(COMANDOS_ANUNCIOS as readonly (string | undefined)[]).includes(comando)) return null;
+  if (!comando || !(COMANDOS_ANUNCIOS as readonly string[]).includes(comando)) return null;
   const id = opcion(resto, 'inquilino');
   if (!id) return { codigo: 2, salida: 'falta --inquilino <workspace>' };
-  let h: Hogar | null = null;
-  let a: Ambito | null = null;
-  let base: BaseAbierta | null = null;
+  let h: Hogar;
+  let trazas: TrazasLocales;
   try {
     h = hogarDe(entorno.home, entorno.repo);
     preparaHogar(h);
-    base = await abreBase(h.base); // el candado, antes del workspace: su error es del laboratorio
-    const inquilinos = inquilinosDe(h);
-    a = ambitoDe(inquilinos.de(id));
-    const ahora = (entorno.ahora ?? (() => new Date()))();
-    if (comando === 'anuncios-carga') return await carga(h, a, resto, ahora, base);
-    if (comando === 'anuncios-pide') return await pide(h, a, inquilinos, resto, base);
-    if (comando === 'anuncios-verifica') return await verifica(a, resto, base);
-    return await borra(a, resto, ahora, base);
+    trazas = await levantaTrazas(h.trazas);
   } catch (e) {
-    // Antes de saber el workspace, el error es del laboratorio (la carpeta, el registro, el candado), no del cliente.
-    if (!a) return { codigo: 1, salida: `${comando}: ${e instanceof Error ? e.message : String(e)}` };
-    return fallo(h, a, comando!, e);
+    return { codigo: 1, salida: `${comando}: ${e instanceof Error ? e.message : String(e)}` };
+  }
+  const base: { abierta: BaseAbierta | null } = { abierta: null };
+  try {
+    const tipo = comando === 'anuncios-pide' ? TIPO_SPAN.cliente : TIPO_SPAN.interno;
+    return await trazas.cli.span(SPANS_ANUNCIOS.comando(comando), { 't25.comando': comando }, (cabeceras, s) => despacha({ comando, id, resto, h, entorno }, trazas, cabeceras, s, base), { tipo });
   } finally {
-    await base?.cierra();
+    await base.abierta?.cierra();
+    await trazas.cierra();
   }
 }
 

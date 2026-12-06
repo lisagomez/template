@@ -10,59 +10,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { abreBase } from '../dist/pglite/index.js';
-import { deContenido, hallaEnArchivos, hogarDe, testigosDe, type Ambito } from '../dist/index.js';
-import { ejecutaAnuncios } from '../dist/laboratorio/anuncios-cli.js';
-import { ACCION_PLANTADA, respuestaDeTitulos, ventasPlantadas } from '../dist/sinteticos/index.js';
-
-const REPO = fileURLToPath(new URL('../../../', import.meta.url));
-const AHORA = new Date('2026-12-05T12:00:00.000Z');
-const CANARIO = 'CANARIO-BORRA-QX';
-const VENTA_CANARIA = 98765.4321;
-const MARGEN = '0.37';
-const A: Ambito = { agencia: 'agencia-uno', espacio: 'ws-cafe-norte' };
-
-const ficticio = JSON.parse(readFileSync(new URL('../datos/inquilinos/agencia-lumbre.json', import.meta.url), 'utf8')) as Record<string, unknown>;
-
-/** Un GROWTH_NOVA_HOME desechable fuera del repo, con un workspace real y los archivos del cliente con sus canarios. */
-function mundo() {
-  const home = mkdtempSync(join(tmpdir(), 'gn-home-'));
-  const archivos = mkdtempSync(join(tmpdir(), 'gn-cliente-'));
-  const h = hogarDe(home, REPO);
-  const corre = (...args: string[]) => ejecutaAnuncios(args, { home, repo: REPO, ahora: () => AHORA });
-  const v = ventasPlantadas({ semilla: 1 });
-  const registro = { ...v.registro, ventas: v.registro.ventas.map((x: { total: number }, i: number) => (i === 3 ? { ...x, total: VENTA_CANARIA } : x)) };
-  const titulos = respuestaDeTitulos({ semilla: 1, entrega: 'al-azar' });
-  const primero = (titulos.data[0] as { title_asset: { id: string } }).title_asset.id;
-  const conCanario = { data: titulos.data.map((f) => {
-    const t = f.title_asset as { id: string; text: string };
-    return t.id === primero ? { ...f, title_asset: { ...t, text: `${CANARIO} ${t.text}` } } : f;
-  }) };
-  const ruta = (n: string, x: unknown) => { const p = join(archivos, n); writeFileSync(p, JSON.stringify(x)); return p; };
-  const f = { insights: ruta('meta.json', v.insights), registro: ruta('ventas.json', registro), titulos: ruta('titulos.json', conCanario) };
-  return { home, h, corre, f, limpia: () => { rmSync(home, { recursive: true, force: true }); rmSync(archivos, { recursive: true, force: true }); } };
-}
-
-async function conInquilino(m: ReturnType<typeof mundo>) {
-  await m.corre('anuncios-verifica', '--inquilino', A.espacio, '--entrega', 'x'); // crea las carpetas
-  writeFileSync(join(m.h.inquilinos, `${A.espacio}.json`), JSON.stringify({ ...ficticio, id: A.espacio, agencia: A.agencia, ficticio: false, cliente: { id: 'cl-1', nombre: 'Cliente sintético', ficticio: false } }));
-}
-
-const loteDe = (salida: string) => /lote-[0-9a-f-]{36}/.exec(salida)![0];
-const entregaDe = (salida: string) => /entrega-[0-9a-f-]{36}/.exec(salida)![0];
-
-async function cargaDos(m: ReturnType<typeof mundo>) {
-  const c = (await m.corre('anuncios-carga', '--inquilino', A.espacio, '--tipo', 'conciliacion', '--insights', m.f.insights, '--registro', m.f.registro,
-    '--accion', ACCION_PLANTADA, '--ausente-es-cero', '--margen', MARGEN, '--base', 'sin IVA', '--plazo-dias', '30', '--persona', 'laboratorio'))!;
-  assert.equal(c.codigo, 0, c.salida);
-  const t = (await m.corre('anuncios-carga', '--inquilino', A.espacio, '--tipo', 'componentes', '--insights', m.f.titulos, '--dimension', 'title_asset',
-    '--accion', ACCION_PLANTADA, '--ausente-es-cero', '--plazo-dias', '30', '--persona', 'laboratorio'))!;
-  assert.equal(t.codigo, 0, t.salida);
-  return { conciliacion: loteDe(c.salida), componentes: loteDe(t.salida), salidas: [c.salida, t.salida] };
-}
-
-const limpia = (s: string) => !s.includes(CANARIO) && !s.includes(String(VENTA_CANARIA)) && !s.includes(MARGEN);
+import { deContenido, hallaEnArchivos, testigosDe } from '../dist/index.js';
+import { ACCION_PLANTADA, ventasPlantadas } from '../dist/sinteticos/index.js';
+import { A, CANARIO, MARGEN, VENTA_CANARIA, cargaDos, conInquilino, entregaDe, limpia, mundo } from './_anuncios.ts';
 
 test('los cuatro comandos sobre datos con canario: en pantalla ni el canario ni una cifra; el paquete, en la carpeta del workspace', async () => {
   const m = mundo();
@@ -147,7 +98,7 @@ test('un error de carga: en pantalla su código y una traza; el detalle, en la c
       const r = (await m.corre('anuncios-carga', '--inquilino', A.espacio, '--tipo', 'conciliacion', '--insights', m.f.insights, '--registro', conCliente,
         '--accion', ACCION_PLANTADA, '--margen', MARGEN, '--base', 'sin IVA', '--plazo-dias', '30', '--persona', 'laboratorio'))!;
       assert.equal(r.codigo, 1);
-      assert.match(r.salida, /falló \([a-z-]+\) · t25-dat-004 · traza [0-9a-f]{16}/);
+      assert.match(r.salida, /falló \([a-z-]+\) · t25-dat-004 · traza [0-9a-f]{32}/);
       assert.ok(limpia(r.salida));
       const errores = readFileSync(join(m.h.workspaces, A.agencia, A.espacio, 'errores.jsonl'), 'utf8');
       assert.match(errores, /"detalle"/);
