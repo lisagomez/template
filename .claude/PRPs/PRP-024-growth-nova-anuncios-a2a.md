@@ -495,7 +495,7 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
 - **Tamaños** (pregunta 3, decidida por el laboratorio el 2026-12-06: la propuesta): `evidencia/tamanos.ts` replica
   los generadores de `sinteticos/` con otras semillas y otros ids hasta 30 anuncios × 5 títulos × 90 días, 3 celdas ×
   14 días y 20 conjuntos × 90 días. Los generadores de las pruebas no se tocan.
-- **En caliente** (cifras de antes del agrupado lineal de la fase 7, que bajó componentes a 45 ms): un proceso con la
+- **En caliente** (cifras de antes del agrupado lineal de la fase 7, que bajó componentes a 48 ms): un proceso con la
   base abierta y el agente arriba, 5 pedidos por skill de calentamiento y 40 que cuentan, en turnos. p95 desde el
   cliente: 90 ms en componentes, 124 ms en la prueba A/B y 13 ms en la conciliación;
   el análisis se lleva 75, 116 y 5 ms. En cada pedido, el cliente tarda más que `invoke_agent`, y un pedido sin su
@@ -532,7 +532,7 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
 - [x] criterios de éxito cumplidos, y la memoria del proyecto (`project/growth-nova.md`) al día.
 
 **Estado (2026-12-06)**: hecha en la rama `growth-nova/anuncios-cierre`.
-- **Lo que pidió el laboratorio en esta fase**: el agrupado lineal del kernel (componentes, de 90 a 45 ms de p95 con el
+- **Lo que pidió el laboratorio en esta fase**: el agrupado lineal del kernel (componentes, de 90 a 48 ms de p95 con el
   agente arriba; la salida, idéntica), `anuncios-prorroga` y `anuncios-vencidos` con el aviso en cada comando, y no
   respaldar la base (pregunta 2).
 - **Lo que cazó la validación**: el borrado decía «NO verificado» en falso ~1 de cada 20 veces con varios lotes

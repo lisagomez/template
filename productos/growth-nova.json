@@ -200,7 +200,7 @@
    "gestionado"
   ],
   "tamanos": null,
-  "falta": "sin cliente no hay tamaños; el laboratorio corre todo en 127.0.0.1. Medido con sintéticos el 2026-12-06 (README, tools/growth-nova/evidencia/p95-anuncios.json): un pedido del análisis de anuncios en un proceso nuevo tarda ~0.8 s y llega a ~450 MB, y crear la base, ~820 MB una vez",
+  "falta": "sin cliente no hay tamaños; el laboratorio corre todo en 127.0.0.1. Medido con sintéticos el 2026-12-06 (README, tools/growth-nova/evidencia/p95-anuncios.json): un pedido del análisis de anuncios en un proceso nuevo tarda ~0.85 s y llega a ~430 MB, y crear la base, entre 730 y 850 MB una vez",
   "exige": {
    "region": {
     "decision": "sin decisión propia: el expediente lleva palabras de clientes (C4)",
