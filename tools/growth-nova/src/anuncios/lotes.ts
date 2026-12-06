@@ -15,6 +15,7 @@ import { CAMPOS_COMPONENTES, filasDe, leeComponentes, type FilaDeComponente } fr
 import { CAMPOS_CELDAS, CAMPOS_PRUEBA_AB, celdasDe, leePruebaAB } from '../creativos/estudio-ab.js';
 import { CAMPOS_VENTAS_META, leeRegistro, leeVentasMeta, roasDeEquilibrio, type RegistroDeVentas, type VentasDeMeta } from '../creativos/conciliacion.js';
 import type { Ambito } from '../marca/inquilinos.js';
+import { DIA_MS } from './plazos.js';
 
 export type TipoDeLote = 'componentes' | 'prueba_ab' | 'conciliacion';
 
@@ -87,7 +88,6 @@ export const huellaDeBytes = (b: Uint8Array): string => `sha256:${createHash('sh
 export const huellaDelMargen = (margen: string, llave: Uint8Array): string => `hmac-sha256:${createHmac('sha256', llave).update(margen).digest('hex')}`;
 
 const MARGEN = /^(0\.\d*[1-9]\d*|1(\.0+)?)$/;
-const DIA_MS = 86_400_000;
 
 const json = (b: Uint8Array, que: string): unknown => {
   try { return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(b)); } catch (e) { throw new LoteRechazado('json-invalido', `${que}: ${(e as Error).message}`); }

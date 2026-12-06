@@ -6,3 +6,4 @@ export * from './glosario.js';
 export * from './entrega.js';
 export * from './borrado.js';
 export * from './trazas.js';
+export * from './plazos.js';

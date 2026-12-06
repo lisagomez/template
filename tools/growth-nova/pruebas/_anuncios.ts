@@ -39,9 +39,10 @@ export function mundo() {
   return { home, h, corre, f, limpia: () => { rmSync(home, { recursive: true, force: true }); rmSync(archivos, { recursive: true, force: true }); } };
 }
 
-export async function conInquilino(m: ReturnType<typeof mundo>) {
-  await m.corre('anuncios-verifica', '--inquilino', A.espacio, '--entrega', 'x'); // crea las carpetas
-  writeFileSync(join(m.h.inquilinos, `${A.espacio}.json`), JSON.stringify({ ...ficticio, id: A.espacio, agencia: A.agencia, ficticio: false, cliente: { id: 'cl-1', nombre: 'Cliente sintético', ficticio: false } }));
+/** Un workspace real en la carpeta de inquilinos. Por omisión, `A`; otro de la misma agencia es el competidor. */
+export async function conInquilino(m: ReturnType<typeof mundo>, a: Ambito = A, cliente = 'cl-1') {
+  await m.corre('anuncios-verifica', '--inquilino', a.espacio, '--entrega', 'x'); // crea las carpetas
+  writeFileSync(join(m.h.inquilinos, `${a.espacio}.json`), JSON.stringify({ ...ficticio, id: a.espacio, agencia: a.agencia, ficticio: false, cliente: { id: cliente, nombre: 'Cliente sintético', ficticio: false } }));
 }
 
 export const loteDe = (salida: string) => /lote-[0-9a-f-]{36}/.exec(salida)![0];

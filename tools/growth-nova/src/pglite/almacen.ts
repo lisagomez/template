@@ -11,6 +11,7 @@ import type { Ambito } from '../marca/inquilinos.js';
 import type { DatosDelLote, LectorDeLotes, Lectura, LoteGuardado, LoteListo, TipoDeLote } from '../anuncios/lotes.js';
 import { verificaEntrega, type Entrega, type RegistroDeEntregas, type Verificacion } from '../anuncios/entrega.js';
 import { conteoDe, deContenido, hallaEnArchivos, testigosDe } from '../anuncios/borrado.js';
+import { prorrogado, type Prorroga, type Vencimiento } from '../anuncios/plazos.js';
 import type { RegistroDeVentas } from '../creativos/conciliacion.js';
 
 export const ROL_ANALISIS = 'growth_nova_analisis';
@@ -140,6 +141,42 @@ export class AlmacenDeAnuncios implements LectorDeLotes, RegistroDeEntregas {
     const r = await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query<{ lote: string; motivo: 'plazo' | 'peticion'; huella_export: string; huella_registro: string | null; filas: number; testigos: number; hallados: number; persona: string; en: Date }>(
       `select lote, motivo, huella_export, huella_registro, filas, testigos, hallados, persona, en from gn_constancias order by n`));
     return r.rows.map((x) => ({ lote: x.lote, motivo: x.motivo, huellaExport: x.huella_export, huellaRegistro: x.huella_registro, filas: x.filas, testigos: x.testigos, hallados: x.hallados, persona: x.persona, en: new Date(x.en).toISOString() }));
+  }
+
+  /** Los lotes vivos del workspace con su vencimiento, del más próximo al más lejano. Sin contenido. */
+  async vencimientos(a: Ambito): Promise<Vencimiento[]> {
+    const r = await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query<{ lote: string; tipo: TipoDeLote; vence_en: Date }>(
+      'select lote, tipo, vence_en from gn_lotes where borrado_en is null order by vence_en, lote'));
+    return r.rows.map((x) => ({ lote: x.lote, tipo: x.tipo, venceEn: new Date(x.vence_en).toISOString() }));
+  }
+
+  /**
+   * Alarga el plazo de un lote vivo que no ha vencido. La prórroga y el cambio van en la misma transacción, y la base
+   * rechaza un cambio de plazo sin su prórroga. `null` si el lote no existe en este workspace o ya se borró.
+   */
+  async prorroga(a: Ambito, lote: string, o: { dias: number; huellaPeticion: string; persona: string; confirmadaPor: string; ahora?: Date }): Promise<Prorroga | 'vencido' | null> {
+    const ahora = o.ahora ?? new Date();
+    return enInquilino(this.db, ajustes(a), ROL_CARGA, async (tx) => {
+      const x = (await tx.query<{ vence_en: Date }>('select vence_en from gn_lotes where lote = $1 and borrado_en is null', [lote])).rows[0];
+      if (!x) return null;
+      const venceAntes = new Date(x.vence_en).toISOString();
+      const venceDespues = prorrogado(venceAntes, o.dias, ahora);
+      if (!venceDespues) return 'vencido';
+      const p: Prorroga = { lote, venceAntes, venceDespues, huellaPeticion: o.huellaPeticion, persona: o.persona, confirmadaPor: o.confirmadaPor, en: ahora.toISOString() };
+      await tx.query(
+        `insert into gn_prorrogas (agencia, espacio, lote, vence_antes, vence_despues, huella_peticion, persona, confirmada_por, en)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+        [a.agencia, a.espacio, lote, p.venceAntes, p.venceDespues, p.huellaPeticion, p.persona, p.confirmadaPor, p.en]);
+      await tx.query('update gn_lotes set vence_en = $2 where lote = $1', [lote, p.venceDespues]);
+      return p;
+    });
+  }
+
+  /** Las prórrogas del workspace, en orden. */
+  async prorrogas(a: Ambito): Promise<Prorroga[]> {
+    const r = await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query<{ lote: string; vence_antes: Date; vence_despues: Date; huella_peticion: string; persona: string; confirmada_por: string; en: Date }>(
+      'select lote, vence_antes, vence_despues, huella_peticion, persona, confirmada_por, en from gn_prorrogas order by n'));
+    return r.rows.map((x) => ({ lote: x.lote, venceAntes: new Date(x.vence_antes).toISOString(), venceDespues: new Date(x.vence_despues).toISOString(), huellaPeticion: x.huella_peticion, persona: x.persona, confirmadaPor: x.confirmada_por, en: new Date(x.en).toISOString() }));
   }
 }
 
