@@ -494,11 +494,12 @@ desde las trazas, el arranque en frío aparte y la memoria residente máxima.
   los generadores de `sinteticos/` con otras semillas y otros ids hasta 30 anuncios × 5 títulos × 90 días, 3 celdas ×
   14 días y 20 conjuntos × 90 días. Los generadores de las pruebas no se tocan.
 - **En caliente**: un proceso con la base abierta y el agente arriba, 5 pedidos por skill de calentamiento y 40 que
-  cuentan, en turnos. p95 desde el cliente: 92 ms en componentes, 129 ms en la prueba A/B y 15 ms en la conciliación;
-  el análisis se lleva 72, 120 y 5 ms. En cada pedido, el cliente tarda más que `invoke_agent`, y un pedido sin su
+  cuentan, en turnos. p95 desde el cliente: 90 ms en componentes, 124 ms en la prueba A/B y 13 ms en la conciliación;
+  el análisis se lleva 75, 116 y 5 ms. En cada pedido, el cliente tarda más que `invoke_agent`, y un pedido sin su
   árbol completo tumba la corrida.
-- **En frío**: `anuncios-pide` en un proceso nuevo, 10 por skill: p95 (el máximo, con n = 10) de 885, 848 y 748 ms, y
-  memoria residente máxima de 395 a 420 MB. Cargar el lote de componentes llegó a 884 MB (una sola medición).
+- **En frío**: `anuncios-pide` en un proceso nuevo, 10 por skill: p95 (el máximo, con n = 10) de 835, 854 y 786 ms, y
+  memoria residente máxima de 395 a 420 MB. Crear la base, la primera vez, cuesta 2.3 s y 806 MB; con la base creada,
+  cargar el lote de componentes, 0.8 s y 446 MB (una sola medición de cada una).
 - **La evidencia** (`evidencia/p95-anuncios.json`) lleva p50, p95, máximo y n por skill y por etapa, máquina, Node,
   PGlite, el SDK, fecha, tamaños, huella del código y método del percentil. La cifra está en el README; no hay umbral.
 - **Plataforma 0.7.1**: medir destapó que `vacia()` perdía los spans que el reloj ya tenía en vuelo (Aprendizajes).
@@ -670,6 +671,14 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
   la medición no podía dar una cifra con el hueco.
 - **Aplicar en**: todo vaciado antes de un cierre: esperar lo que ya salió, no solo lo que queda en la cola.
 
+### 2026-12-06: los 884 MB eran crear la base, no cargar el lote
+- **Error**: la primera versión de la evidencia atribuía 884 MB a cargar el lote de componentes. Era la primera carga
+  en un `GROWTH_NOVA_HOME` nuevo, y la que crea la base (el initdb de PGlite): crearla sola llega a ~800 MB, y abrir una
+  ya creada, a ~350 MB. Lo destapó el perfil por pasos de un pedido en frío.
+- **Fix**: la evidencia crea la base con un primer comando medido aparte (`creaLaBase`) y carga los lotes sobre ella.
+- **Aplicar en**: toda medición de una carga: separar lo que se paga una vez (crear la base, el JIT) de lo que paga
+  cada lote.
+
 ### 2026-12-06: generar 13,500 filas sintéticas tarda segundos
 - **Medido**: el sorteador de los generadores saca una binomial como suma de uniformes. Con ~15,000 impresiones por
   fila, las 13,500 filas de componentes tardan 7.7 s; el lector, 75 ms.
@@ -700,7 +709,7 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
   SDK, y si el contexto no llega quedan huérfanos sin error: lo comprueba el árbol de la traza.
 - [x] **El kernel ocupa el event loop.** Mientras analiza, el agente no atiende otra petición. Con un solo llamador en
   loopback alcanza; pasar a `worker_threads` solo si el p95 medido lo pide. Medido el 2026-12-06: el análisis ocupa
-  hasta 120 ms por pedido (p95, prueba A/B). Si eso pide `worker_threads` lo decide el laboratorio con la cifra.
+  hasta 116 ms por pedido (p95, prueba A/B). Si eso pide `worker_threads` lo decide el laboratorio con la cifra.
 - [ ] **El `TaskStore` del SDK vive en memoria**: tras reiniciar, `vista` de una entrega responde «no existe». El
   registro sí la tiene.
 - [x] **El percentil va con su método.** Hay cuatro implementaciones en `tools/` con métodos distintos. Con n = 40 y

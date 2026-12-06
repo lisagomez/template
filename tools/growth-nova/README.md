@@ -44,11 +44,11 @@ Que una agencia, un despacho o un consultor le diga a una empresa de 1 a 10 pers
 
   | Skill | Con el agente arriba, desde el cliente (n = 40) | De eso, el análisis | Un proceso por pedido, como el CLI (n = 10) | Memoria residente máxima de ese proceso |
   |---|---|---|---|---|
-  | Componentes | 82.7 / 92.1 / 105.1 | 67.7 / 71.8 / 82.5 | 820 / 885 / 885 | 420 MB |
-  | Prueba A/B | 101.4 / 128.6 / 132.6 | 94.7 / 120.1 / 123.9 | 830 / 848 / 848 | 398 MB |
-  | Conciliación | 10.0 / 14.9 / 16.1 | 3.7 / 5.1 / 5.3 | 727 / 748 / 748 | 395 MB |
+  | Componentes | 83.7 / 89.9 / 90.0 | 69.3 / 74.5 / 76.1 | 824 / 835 / 835 | 420 MB |
+  | Prueba A/B | 102.7 / 124.4 / 125.2 | 95.0 / 116.0 / 117.2 | 833 / 854 / 854 | 399 MB |
+  | Conciliación | 10.4 / 12.5 / 15.2 | 3.7 / 4.6 / 5.6 | 734 / 786 / 786 | 395 MB |
 
-  Con el agente arriba, el análisis es lo que pesa; leer el lote tarda hasta 16 ms y anotar la entrega, 2 ms. Las 40 muestras van tras 5 de calentamiento por skill. En un proceso por pedido, unos 300 ms quedan fuera del comando (arrancar Node, cargar los módulos y cerrar al salir) y unos 400 ms, dentro del comando pero fuera del agente: abrir la base, levantar el agente, leer su tarjeta y cerrarlo. Con n = 10, el p95 es el máximo. Cargar el lote de componentes (13,500 filas, 5.5 MB) tardó 2.5 s y llegó a 884 MB de memoria residente (una sola medición). Las cifras valen para ese tamaño: con el export real se vuelve a medir con `node tools/growth-nova/evidencia/p95-anuncios.ts`, que escribe `evidencia/p95-anuncios.json` con la máquina, las versiones, la huella del código y el desglose por etapa leído de las trazas. No hay umbral: lo fija el laboratorio al ver la cifra.
+  Con el agente arriba, el análisis es lo que pesa; leer el lote tarda hasta 11 ms y anotar la entrega, 2 ms. Las 40 muestras van tras 5 de calentamiento por skill. En un proceso por pedido, unos 300 ms quedan fuera del comando (arrancar Node, cargar los módulos y cerrar al salir) y unos 400 ms, dentro del comando pero fuera del agente: abrir la base, levantar el agente, leer su tarjeta y cerrarlo. Con n = 10, el p95 es el máximo. El primer comando en un `GROWTH_NOVA_HOME` nuevo crea la base (el initdb de PGlite): 2.3 s y 806 MB de memoria residente, una vez. Con la base creada, cargar el lote de componentes (13,500 filas, 5.5 MB) tarda 0.8 s y llega a 446 MB (una sola medición de cada una). Las cifras valen para ese tamaño: con el export real se vuelve a medir con `node tools/growth-nova/evidencia/p95-anuncios.ts`, que escribe `evidencia/p95-anuncios.json` con la máquina, las versiones, la huella del código y el desglose por etapa leído de las trazas. No hay umbral: lo fija el laboratorio al ver la cifra.
 - **Servicios externos**: ninguno. El A2A escucha solo en `127.0.0.1`.
 - **Variables de entorno**: `GROWTH_NOVA_HOME` (dónde guarda el CLI la cola HIL; opcional, por omisión `~/.growth-nova-lab`).
 - **Almacenamiento**: en memoria durante la corrida; el CLI escribe la cola HIL en `GROWTH_NOVA_HOME` (`cola-<inquilino>.json`) y se borra borrando ese archivo. Las pruebas escriben paquetes de estrategia en un temporal (`mkdtemp`).
