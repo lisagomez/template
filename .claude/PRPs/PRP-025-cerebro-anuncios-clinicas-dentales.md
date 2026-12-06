@@ -1,6 +1,6 @@
 # PRP-025: El cerebro analítico de anuncios para clínicas dentales: propone, se aprueba una por una y se mide
 
-> **Estado**: PENDIENTE
+> **Estado**: APROBADO el 2026-12-06 por el laboratorio, con la propuesta de cada una de las nueve preguntas
 > **Fecha**: 2026-12-06
 > **Proyecto**: Growth NOVA (`tools/growth-nova`), con términos nuevos en `tools/glosario-meta`. No toca
 > `tools/clinica-dental`: aquel es el portal del paciente y aquí no entra ningún dato de un paciente.
@@ -542,7 +542,7 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 
 ---
 
-## Preguntas abiertas para el laboratorio
+## Preguntas para el laboratorio (respondidas el 2026-12-06)
 
 1. **El embudo de la clínica**: ¿el registro semanal trae citas agendadas, llegadas e inicios de tratamiento, y
    «dijeron que por el anuncio», por campaña? Siempre agregados: la clínica cuenta por campaña en su sistema y aquí
@@ -551,26 +551,35 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
    - Con él, `mover_presupuesto` mide la calidad del lead por campaña en lugar de suponerla.
    Propuesta: sí, con sintéticos en este PRP, como un tipo de lote nuevo (`embudo`) que no cambia el registro de
    RF-104. Para una clínica real lo cubre la revisión de la AISIA para el vertical dental.
+   **Decidido el 2026-12-06**: sí: embudo agregado por semana y campaña, con sintéticos, como lote `embudo` aparte del registro de RF-104; la meta de asistencia, por escrito con su base.
 2. **«Accionable»**: ¿alcanza con una orden en modo manual que la clínica ejecuta en Meta, o el prototipo aplica en
    Meta al aprobar? Propuesta: manual. Aplicar en Meta reabre la AISIA de datos reales, pide el C3 del token y cae bajo
    RF-77 y las reglas de los CLI que mueven dinero: es otro PRP.
+   **Decidido el 2026-12-06**: orden en modo manual; aplicar en Meta es otro PRP.
 3. **El valor del paciente**: ¿lo concluyente solo con lo cobrado en el periodo, y el valor de vida aparte como
    supuesto? Propuesta: sí.
+   **Decidido el 2026-12-06**: sí: lo concluyente solo con lo cobrado en el periodo; el valor de vida aparte, como supuesto.
 4. **Quién aprueba**: ¿solo la persona de la clínica que nombre el acuerdo (D-5), o también la agencia con mandato
    escrito? Propuesta: la persona del acuerdo; la agencia solo si el acuerdo le da el mandato por escrito.
+   **Decidido el 2026-12-06**: la persona del acuerdo; la agencia solo con mandato escrito en el acuerdo.
 5. **k**: ¿cuántas propuestas por entrega? El prototipo enseña seis tarjetas, de las que tres se aprueban.
    Propuesta: hasta tres que se aprueban (actuar), más las de vigilar y esperar, que no se aprueban. Se revisa con el
    seguimiento.
+   **Decidido el 2026-12-06**: hasta tres que se aprueban, más las de vigilar y esperar.
 6. **La vista con datos reales**: ¿la vista del laboratorio se abre alguna vez con las cifras de una clínica real?
    Propuesta: no en este PRP. Con datos reales manda D-1, y una pantalla de la agencia con las cifras de un cliente es
    una superficie nueva que pide su revisión de la AISIA.
+   **Decidido el 2026-12-06**: no en este PRP: la vista solo con sintéticos.
 7. **El QUÉ**: ¿basta este PRP, o se escribe ya una enmienda de la spec 019 (RF-133 en adelante)? Propuesta: basta
    este PRP para el laboratorio, y la enmienda se escribe cuando el cerebro vaya a la plataforma (fase 17).
+   **Decidido el 2026-12-06**: basta este PRP; la enmienda de la spec 019, cuando vaya a la plataforma.
 8. **El mensaje del lunes**: ¿cómo le llega al dentista? Propuesta: el paquete trae el texto listo, con una línea
    por propuesta y su id corto, y la agencia lo manda a mano por su canal. La respuesta aprueba una por una, nunca con
    un «Sí» a todo. Mandarlo en automático por WhatsApp es otro PRP, con C3 y C4.
+   **Decidido el 2026-12-06**: el paquete trae el texto y la agencia lo manda a mano; la respuesta aprueba una por una.
 9. **El CDC**: ¿confirma que el catálogo entra por CDC de radio herramienta con la capa A, como las reglas del
    supervisor el 2026-11-29?
+   **Decidido el 2026-12-06**: sí: CDC de radio herramienta con la capa A, firmado por el laboratorio en la fase 3.
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Al día al:** 2026-12-06
 
-> 06/12 (tarde): **el cerebro para clínicas dentales**, PRP-025 **pendiente de aprobar**: sobre el PRP-024, propone,
+> 06/12 (tarde): **el cerebro para clínicas dentales**, PRP-025 **aprobado el 06/12** con la propuesta de las nueve preguntas: sobre el PRP-024, propone,
 > se aprueba una por una con el escrito del cliente y se sigue con el export siguiente; vista del laboratorio con
 > sintéticos. Sale del prototipo de otra persona (https://claude.ai/artifact/QvXGJrmtoEj5NTL2ZGhT97), que esta sesión no
 > pudo abrir: el laboratorio lo pasó en capturas, transcritas y revisadas en `docs/goals/growth-nova-cerebro-prototipo.md`
