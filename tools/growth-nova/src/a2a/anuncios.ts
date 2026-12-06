@@ -26,8 +26,9 @@ export const esReal = (i: InquilinoGrowth): boolean => !i.ficticio || !i.cliente
  * Atiende las tres skills del análisis. Uno ajeno, borrado o de otro tipo responde igual que uno que no existe.
  * Con `obs`, cada pedido deja `execute_tool` y, debajo, la lectura del lote, el análisis y la anotación (fase 5). El
  * `obs` que llega aquí ya trae la lista cerrada de claves (`acotado`): el manejador no decide qué sale en la traza.
+ * `valida` es el esquema estricto de la salida; se inyecta solo para que una prueba demuestre que el manejador lo usa.
  */
-export function manejadorAnuncios(lotes: LectorDeLotes & RegistroDeEntregas, inquilinos: RegistroDeInquilinos, obs: Obs = sinObs): (p: PeticionA2A) => Promise<RespuestaA2A> {
+export function manejadorAnuncios(lotes: LectorDeLotes & RegistroDeEntregas, inquilinos: RegistroDeInquilinos, obs: Obs = sinObs, valida: typeof salidaValidada = salidaValidada): (p: PeticionA2A) => Promise<RespuestaA2A> {
   const db = (operacion: string) => ({ 'db.system.name': 'postgresql', 'db.operation.name': operacion });
   return (p) => obs.span(SPANS_ANUNCIOS.herramienta(p.skill), { 'gen_ai.operation.name': 'execute_tool', 'gen_ai.tool.name': p.skill, 't25.tenant': p.inquilino }, async (_c, s) => {
     const responde = (r: RespuestaA2A): RespuestaA2A => { s.atributos({ 't25.estado': r.estado }); return r; };
@@ -41,7 +42,7 @@ export function manejadorAnuncios(lotes: LectorDeLotes & RegistroDeEntregas, inq
       const ambito = ambitoDe(inquilino);
       const lote = await obs.span(SPANS_ANUNCIOS.leeLote, db('SELECT'), () => lotes.lee(ambito, entrada.data.lote), { tipo: TIPO_SPAN.cliente });
       if (!lote || lote.tipo !== tipo) return responde(NO_EXISTE);
-      const salida = await obs.span(SPANS_ANUNCIOS.analiza, {}, async () => salidaValidada(lote));
+      const salida = await obs.span(SPANS_ANUNCIOS.analiza, {}, async () => valida(lote));
       if (!salida) return responde({ estado: 'fallida', motivo: 'la salida no cumple el esquema de agregados' });
       const e = anotacion(p.skill, lote, salida);
       // sin anotar no hay entrega: si el registro falla, la respuesta es fallida

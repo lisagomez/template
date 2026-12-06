@@ -1,7 +1,8 @@
 /**
  * Dónde viven los datos de los clientes reales (PRP-024): en `GROWTH_NOVA_HOME`, siempre fuera del repo y con permisos
- * solo para el dueño. Si la ruta resuelve dentro del repo, también por un enlace simbólico, se rechaza: un archivo del
- * cliente en el repo acaba en un commit. Ahí viven la base PGlite, el registro de inquilinos reales (D-6), las trazas y
+ * solo para el dueño. Si la ruta resuelve dentro del repo, también por un enlace simbólico, o dentro de cualquier otro
+ * repo git (el checkout principal visto desde un worktree, por ejemplo), se rechaza: un archivo del cliente en un repo
+ * acaba en un commit. Ahí viven la base PGlite, el registro de inquilinos reales (D-6), las trazas y
  * la carpeta de cada workspace con sus paquetes.
  */
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
@@ -33,10 +34,20 @@ const dentroDe = (hijo: string, padre: string): boolean => {
   return r === '' || (!r.startsWith('..') && !isAbsolute(r));
 };
 
+/** El repo git que contiene la ruta, si hay uno: el primer ancestro con `.git` (carpeta, o archivo en un worktree). */
+function repoQueContiene(ruta: string): string | null {
+  for (let d = ruta; ; d = dirname(d)) {
+    if (existsSync(join(d, '.git'))) return d;
+    if (dirname(d) === d) return null;
+  }
+}
+
 export function hogarDe(ruta: string | undefined, repo: string): Hogar {
   if (!ruta?.trim()) throw new Error('GROWTH_NOVA_HOME sin definir: los datos de un cliente viven en una carpeta fuera del repo, nombrada a propósito');
   const raiz = real(ruta);
   if (dentroDe(raiz, real(repo))) throw new Error('GROWTH_NOVA_HOME resuelve dentro del repo: los datos de un cliente no pueden vivir ahí');
+  const otro = repoQueContiene(raiz);
+  if (otro) throw new Error(`GROWTH_NOVA_HOME resuelve dentro de un repo git (${otro}): los datos de un cliente no pueden vivir ahí`);
   return { raiz, base: join(raiz, 'base'), inquilinos: join(raiz, 'inquilinos'), trazas: join(raiz, 'trazas'), workspaces: join(raiz, 'workspaces') };
 }
 

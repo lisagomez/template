@@ -6,7 +6,7 @@
  * abre la base; y un error muestra su código, con el detalle en la carpeta del workspace.
  */
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -32,8 +32,23 @@ test('los cuatro comandos sobre datos con canario: en pantalla ni el canario ni 
     const seco = (await m.corre('anuncios-borra', '--inquilino', A.espacio, '--lote', l.componentes, '--motivo', 'peticion', '--persona', 'laboratorio'))!;
     const aplica = (await m.corre('anuncios-borra', '--inquilino', A.espacio, '--lote', l.componentes, '--motivo', 'peticion', '--persona', 'laboratorio', '--aplicar', '--confirmada-por', 'duena'))!;
     for (const s of [...l.salidas, pide.salida, verifica.salida, seco.salida, aplica.salida]) assert.ok(limpia(s), `salió contenido del cliente en pantalla: ${s.slice(0, 80)}`);
+    assert.match(aplica.salida, /; 0 paquete\(s\) del lote borrados/, 'componentes no tenía paquetes');
+    // El paquete se va con su lote: no se queda en la carpeta después del plazo (revisor fresco, hallazgo 6).
+    const otro = (await m.corre('anuncios-borra', '--inquilino', A.espacio, '--lote', l.conciliacion, '--motivo', 'plazo', '--persona', 'laboratorio', '--aplicar', '--confirmada-por', 'duena'))!;
+    assert.match(otro.salida, /; 1 paquete\(s\) del lote borrados de la carpeta del workspace/);
+    assert.ok(!existsSync(paquete), 'el paquete del lote borrado ya no está');
   } finally { m.limpia(); }
 });
+
+/**
+ * Una búsqueda propia de la prueba, escrita aparte de `hallaEnArchivos`: si las dos compartieran un punto ciego (el WAL,
+ * por ejemplo), la prueba lo heredaría (revisor fresco, S13). Devuelve las rutas relativas donde aparece el texto.
+ */
+function dondeAparece(dir: string, texto: string): string[] {
+  const aguja = Buffer.from(texto, 'utf8');
+  return readdirSync(dir, { recursive: true, withFileTypes: true }).filter((d) => d.isFile())
+    .map((d) => join(d.parentPath, d.name)).filter((f) => readFileSync(f).includes(aguja)).map((f) => f.slice(dir.length + 1));
+}
 
 test('tras borrar, el contenido del lote no está en ningún archivo de la base, WAL incluido (contraprueba: antes sí estaba)', async () => {
   const m = mundo();
@@ -42,12 +57,14 @@ test('tras borrar, el contenido del lote no está en ningún archivo de la base,
     const l = await cargaDos(m);
     const canarios = [CANARIO, String(VENTA_CANARIA)];
     assert.deepEqual(hallaEnArchivos(m.h.base, canarios).sort(), [...canarios].sort(), 'antes de borrar la búsqueda los ve: no es ciega');
+    for (const c of canarios) assert.ok(dondeAparece(m.h.base, c).some((f) => f.startsWith('pg_wal/')), `antes de borrar, ${c} está en el WAL: la búsqueda propia lo ve`);
     for (const lote of [l.conciliacion, l.componentes]) {
       const r = (await m.corre('anuncios-borra', '--inquilino', A.espacio, '--lote', lote, '--motivo', 'plazo', '--persona', 'laboratorio', '--aplicar', '--confirmada-por', 'duena'))!;
       assert.equal(r.codigo, 0, r.salida);
       assert.match(r.salida, /[1-9]\d* testigos buscados en los archivos de la base, 0 hallados/);
     }
     assert.deepEqual(hallaEnArchivos(m.h.base, canarios), []);
+    assert.deepEqual(canarios.flatMap((c) => dondeAparece(m.h.base, c)), [], 'y la búsqueda propia de la prueba, tampoco');
     const pide = (await m.corre('anuncios-pide', '--inquilino', A.espacio, '--skill', 'conciliacion', '--lote', l.conciliacion))!;
     assert.match(pide.salida, /rechazada: no existe para este inquilino/);
   } finally { m.limpia(); }
@@ -102,6 +119,15 @@ test('un error de carga: en pantalla su código y una traza; el detalle, en la c
       assert.ok(limpia(r.salida));
       const errores = readFileSync(join(m.h.workspaces, A.agencia, A.espacio, 'errores.jsonl'), 'utf8');
       assert.match(errores, /"detalle"/);
+      // Un detalle que sí lleva un valor del cliente (la fecha de una venta fuera del periodo): en el archivo, no en
+      // pantalla. Con el campo de más, zod nombra la clave y no el valor, y la prueba no veía el detalle (revisor, S32).
+      const FECHA = '2031-07-19';
+      writeFileSync(conCliente, JSON.stringify({ ...v.registro, ventas: [...v.registro.ventas, { fecha: FECHA, total: 1, pedidos: 1 }] }));
+      const r2 = (await m.corre('anuncios-carga', '--inquilino', A.espacio, '--tipo', 'conciliacion', '--insights', m.f.insights, '--registro', conCliente,
+        '--accion', ACCION_PLANTADA, '--margen', MARGEN, '--base', 'sin IVA', '--plazo-dias', '30', '--persona', 'laboratorio'))!;
+      assert.equal(r2.codigo, 1, r2.salida);
+      assert.ok(!r2.salida.includes(FECHA), `el detalle salió en pantalla: ${r2.salida}`);
+      assert.ok(readFileSync(join(m.h.workspaces, A.agencia, A.espacio, 'errores.jsonl'), 'utf8').includes(FECHA), 'el detalle, con la fecha, en la carpeta del workspace');
     } finally { rmSync(conCliente, { force: true }); }
   } finally { m.limpia(); }
 });
@@ -136,6 +162,37 @@ test('un testigo que también está en lo que queda de la tabla (su persona, la 
     await carga('Te lo apartamos 24 horas', '--tipo', 'conciliacion', '--insights', m.f.insights, '--registro', m.f.registro, '--margen', MARGEN, '--base', 'sin IVA');
     const r = (await m.corre('anuncios-borra', '--inquilino', A.espacio, '--lote', titulos, '--motivo', 'peticion', '--persona', 'laboratorio', '--aplicar', '--confirmada-por', 'duena'))!;
     assert.equal(r.codigo, 0, r.salida);
-    assert.match(r.salida, /^Borrado con constancia: .* 0 hallados\./);
+    assert.match(r.salida, /^Borrado con constancia: .* 0 hallados;/);
+  } finally { m.limpia(); }
+});
+
+test('un lote sin testigos propios (el mismo export cargado dos veces) no se da por verificado: «NO verificable»', async () => {
+  const m = mundo();
+  try {
+    await conInquilino(m);
+    const carga = async () => loteDe((await m.corre('anuncios-carga', '--inquilino', A.espacio, '--tipo', 'componentes', '--insights', m.f.titulos, '--dimension', 'title_asset',
+      '--accion', ACCION_PLANTADA, '--ausente-es-cero', '--plazo-dias', '30', '--persona', 'laboratorio'))!.salida);
+    const uno = await carga();
+    await carga();
+    const r = (await m.corre('anuncios-borra', '--inquilino', A.espacio, '--lote', uno, '--motivo', 'peticion', '--persona', 'laboratorio', '--aplicar', '--confirmada-por', 'duena'))!;
+    assert.equal(r.codigo, 1, r.salida);
+    assert.match(r.salida, /^Vaciado con constancia, pero NO verificable: .* 0 testigos buscados/);
+  } finally { m.limpia(); }
+});
+
+test('un error antes de saber el workspace (un registro de inquilino roto) no imprime su texto: va su código, y el detalle a GROWTH_NOVA_HOME', async () => {
+  const m = mundo();
+  try {
+    await conInquilino(m);
+    writeFileSync(join(m.h.inquilinos, 'roto.json'), `{"id": "ws-roto", "nombre": “${CANARIO} Cafetería”}`); // comillas tipográficas: JSON inválido
+    const r = (await m.corre('anuncios-verifica', '--inquilino', A.espacio, '--entrega', 'x'))!;
+    assert.equal(r.codigo, 1);
+    assert.ok(!r.salida.includes(CANARIO), `el texto del registro salió en pantalla: ${r.salida}`);
+    const traza = /falló · t25-[a-z]{3}-\d{3} · traza ([0-9a-f]{32})/.exec(r.salida)?.[1];
+    assert.ok(traza, r.salida);
+    const linea = readFileSync(join(m.h.raiz, 'errores.jsonl'), 'utf8').split('\n').find((l) => l.includes(traza));
+    assert.match(linea ?? '', /"detalle":".*not valid JSON/, 'el detalle, con su traza, en GROWTH_NOVA_HOME');
+    rmSync(join(m.h.inquilinos, 'roto.json'));
+    assert.match((await m.corre('anuncios-verifica', '--inquilino', 'ws-no-existe', '--entrega', 'x'))!.salida, /inquilino sin registrar: ws-no-existe/, 'un inquilino que no existe sí se nombra');
   } finally { m.limpia(); }
 });

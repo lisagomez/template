@@ -8,8 +8,9 @@ import assert from 'node:assert/strict';
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { AlmacenDeAnuncios, aplicaMigracion, ROL_ANALISIS } from '../dist/pglite/index.js';
 import {
@@ -159,4 +160,29 @@ test('la huella del margen no se encuentra recorriendo los márgenes de 0.001 a 
   assert.deepEqual(sinLlave, []);
   const conLlave = candidatos.filter((m) => `hmac-sha256:${createHmac('sha256', l.llave!).update(m).digest('hex')}` === l.huellaMargen);
   assert.ok(conLlave.includes(MARGEN), 'la búsqueda sí lo encuentra con la llave: la prueba no es ciega');
+});
+
+/** Los archivos que carga de verdad el análisis: el cierre de los imports relativos desde `dist/anuncios/entrega.js`. */
+function cierreDeImports(desde: string): string[] {
+  const vistos = new Set<string>();
+  const pila = [desde];
+  while (pila.length) {
+    const f = pila.pop()!;
+    if (vistos.has(f)) continue;
+    vistos.add(f);
+    for (const m of readFileSync(f, 'utf8').matchAll(/(?:^|\n)\s*(?:import|export)[^;]*?from\s+['"](\.[^'"]+)['"]/g)) pila.push(resolve(dirname(f), m[1]!));
+  }
+  return [...vistos];
+}
+const TOOLS = fileURLToPath(new URL('../../', import.meta.url));
+/** Lo que el análisis importa sin calcular con ello: solo aporta la versión, que va aparte en cada entrega. */
+const SIN_CALCULO = [/^growth-nova\/dist\/contrato\.js$/, /^plataforma\/dist\//];
+const faltanEnLaHuella = (raices: readonly string[]) => cierreDeImports(join(TOOLS, 'growth-nova/dist/anuncios/entrega.js'))
+  .filter((f) => !raices.some((r) => !relative(r, f).startsWith('..')))
+  .map((f) => relative(TOOLS, f)).filter((f) => !SIN_CALCULO.some((x) => x.test(f))).sort();
+
+test('la huella del código cubre todo lo que el análisis importa para calcular (contraprueba: solo dist/anuncios deja fuera el kernel)', () => {
+  assert.deepEqual(faltanEnLaHuella(CODIGO_DEL_ANALISIS), []);
+  const corta = faltanEnLaHuella([join(TOOLS, 'growth-nova/dist/anuncios')]);
+  assert.ok(corta.some((f) => f.startsWith('growth-nova/dist/bayes/')) && corta.some((f) => f.startsWith('crecimiento-demostrado/dist/')), corta.slice(0, 5).join(', '));
 });

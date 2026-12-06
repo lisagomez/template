@@ -142,6 +142,12 @@ export class AlmacenDeAnuncios implements LectorDeLotes, RegistroDeEntregas {
     return c;
   }
 
+  /** Los ids de las entregas de un lote: al borrarlo, sus paquetes salen también de la carpeta del workspace. */
+  async entregasDelLote(a: Ambito, lote: string): Promise<string[]> {
+    const r = await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query<{ entrega: string }>('select entrega from gn_entregas where lote = $1 order by n', [lote]));
+    return r.rows.map((x) => x.entrega);
+  }
+
   /** Las constancias de borrado del workspace, en orden. */
   async constancias(a: Ambito): Promise<Constancia[]> {
     const r = await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query<{ lote: string; motivo: 'plazo' | 'peticion'; huella_export: string; huella_registro: string | null; filas: number; testigos: number; hallados: number; persona: string; en: Date }>(

@@ -18,7 +18,8 @@ import { huella } from '../dist/index.js';
 const SRC = fileURLToPath(new URL('../src/', import.meta.url));
 const archivos = (dir: string): string[] => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? archivos(join(dir, n)) : n.endsWith('.ts') ? [join(dir, n)] : []));
 interface Fuente { readonly ruta: string; readonly texto: string; readonly imports: readonly string[] }
-const importsDe = (t: string) => [...t.matchAll(/(?:^|\n)\s*(?:import|export)[^'"]*from\s+'([^']+)'/g)].map((m) => m[1]!);
+/** Los módulos que importa un archivo: con `from`, y también el import suelto (`import '../x.js'`), que el revisor fresco vio pasar (S28). */
+const importsDe = (t: string) => [...t.matchAll(/(?:^|\n)\s*(?:(?:import|export)[^'"]*from\s+|import\s+)'([^']+)'/g)].map((m) => m[1]!);
 const TODOS: readonly Fuente[] = archivos(SRC).map((f) => { const texto = readFileSync(f, 'utf8'); return { ruta: relative(SRC, f), texto, imports: importsDe(texto) }; });
 
 /** Lo que ya existe y se IMPORTA: la pieza, el nombre, y que nadie en growth-nova lo defina otra vez. */
@@ -44,11 +45,17 @@ function nadaSeReimplementa(fuentes: readonly Fuente[]): string[] {
 lazo('L01', 'nada se reimplementa', () => nadaSeReimplementa(TODOS),
   () => nadaSeReimplementa([...TODOS, { ruta: 'copia.ts', texto: 'export function validaCaso(x: unknown) { return x }', imports: [] }]));
 
+/**
+ * El camino del inquilino real vive en `laboratorio/` pero corre con datos de un cliente: es núcleo para esta regla, y no
+ * puede tocar `sinteticos/` (PRP-024, «L2 extendido»; el revisor fresco vio que `laboratorio/` entero quedaba fuera).
+ */
+const CAMINO_REAL = ['laboratorio/anuncios-cli.ts', 'laboratorio/a2a-local.ts', 'laboratorio/trazas-locales.ts'];
 const esNucleo = (f: Fuente) => !/^(sinteticos|laboratorio)\//.test(f.ruta);
+const sinSinteticos = (f: Fuente) => esNucleo(f) || CAMINO_REAL.includes(f.ruta);
 
 function laVerdadNoSeFiltra(fuentes: readonly Fuente[]): string[] {
-  const fugas = fuentes.filter(esNucleo).flatMap((f) => f.imports.filter((i) => /sinteticos|laboratorio/.test(i)).map((i) => `${f.ruta} → ${i}`));
-  const leeVerdad = fuentes.filter(esNucleo).filter((f) => /verdad/i.test(f.imports.join(' '))).map((f) => f.ruta);
+  const fugas = fuentes.filter(sinSinteticos).flatMap((f) => f.imports.filter((i) => /sinteticos|laboratorio/.test(i)).map((i) => `${f.ruta} → ${i}`));
+  const leeVerdad = fuentes.filter(sinSinteticos).filter((f) => /verdad/i.test(f.imports.join(' '))).map((f) => f.ruta);
   const verdad = fuentes.find((f) => f.ruta === 'sinteticos/verdad.ts');
   return [...fugas, ...leeVerdad.map((r) => `${r} lee la verdad`), ...(verdad && verdad.imports.length ? ['la verdad importa algo del sistema'] : []),
     ...fallosDe([huella(cfdiDeLaPyme()) === huella(cfdiDeLaPyme()), 'misma semilla, otros CFDI'], [huella(observaCanales(VERDAD.semilla)) === huella(observaCanales(VERDAD.semilla)), 'misma semilla, otros canales'])];
@@ -56,6 +63,13 @@ function laVerdadNoSeFiltra(fuentes: readonly Fuente[]): string[] {
 
 lazo('L02', 'la verdad plantada no se filtra', () => laVerdadNoSeFiltra(TODOS),
   () => laVerdadNoSeFiltra([...TODOS, { ruta: 'bayes/trampa.ts', texto: "import { VERDAD } from '../sinteticos/verdad.js'", imports: ['../sinteticos/verdad.js'] }]));
+
+test('L02 extendido: el CLI del inquilino real no importa los sintéticos (contraprueba: si lo hace, se ve)', () => {
+  assert.deepEqual(laVerdadNoSeFiltra(TODOS.filter((f) => CAMINO_REAL.includes(f.ruta))), []);
+  assert.equal(CAMINO_REAL.filter((r) => TODOS.some((f) => f.ruta === r)).length, CAMINO_REAL.length, 'los tres archivos existen: la regla no vigila nombres viejos');
+  const sembrado = TODOS.map((f) => (f.ruta === 'laboratorio/anuncios-cli.ts' ? { ...f, imports: [...f.imports, '../sinteticos/index.js'] } : f));
+  assert.deepEqual(laVerdadNoSeFiltra(sembrado).filter((x) => x.startsWith('laboratorio/')), ['laboratorio/anuncios-cli.ts → ../sinteticos/index.js']);
+});
 
 /** PGlite (y el almacén del trío) solo en ./pglite: el núcleo y el agente no cargan una base. */
 const pgliteFueraDeSuEntrada = (fuentes: readonly Fuente[]): string[] =>

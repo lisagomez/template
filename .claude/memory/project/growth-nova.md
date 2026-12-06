@@ -8,7 +8,8 @@
 > laboratorio, borrado verificado y RF-123). La 5 (trazas sin contenido, con la plataforma 0.7.0 y su `./obs`) entró
 > con el #417 y la 6 (p95 medido, con la plataforma 0.7.1) con el #418. La 7 (manifiesto, README, revisor fresco, el
 > agrupado lineal del kernel, `anuncios-prorroga` y `anuncios-vencidos`) va en la rama `growth-nova/anuncios-cierre`.
-> El laboratorio decidió el 06/12 no respaldar la base del análisis (pregunta 2). La AISIA sigue sin
+> El 06/12 el laboratorio decidió no respaldar la base del análisis (pregunta 2), en lugar de lo del 05/12 (entregas y
+> constancias). La AISIA sigue sin
 > firmar (#412). El laboratorio decidió D-1 (el cliente lee sus resultados en el modelo que elija, con su cuenta), D-2
 > (el cliente baja el export de Meta), D-6 (marca blanca, el cliente solo como id opaco) y D-7 (A2A en 127.0.0.1, sin
 > modelo); faltan D-3 (retención), D-4 (el margen por escrito con su base) y D-5 (el acuerdo escrito). La spec 019 lo

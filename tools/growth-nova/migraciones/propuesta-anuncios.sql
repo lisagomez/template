@@ -150,8 +150,32 @@ begin
                  and p.vence_antes = old.vence_en and p.vence_despues = new.vence_en) then
     raise exception 'el plazo del lote % solo cambia con su prórroga', old.lote;
   end if;
+  -- La fecha es la que registra la prórroga, no el reloj de la base: así una prueba con su propio reloj no caduca.
+  if not exists (select 1 from gn_prorrogas p where p.agencia = old.agencia and p.espacio = old.espacio and p.lote = old.lote
+                 and p.vence_antes = old.vence_en and p.vence_despues = new.vence_en and p.en < old.vence_en) then
+    raise exception 'el lote % venció antes de su prórroga: se borra, no se prorroga', old.lote;
+  end if;
   return new;
 end $$;
+-- Un lote borrado no vuelve, y su contenido solo se vacía: ni `borrado_en` vuelve a null ni se reescriben las filas,
+-- el registro, el margen o la llave. Corre también para el rol de carga, que es el que puede escribirlas.
+create or replace function gn_lote_solo_se_vacia() returns trigger language plpgsql as $$
+begin
+  if old.borrado_en is not null and new.borrado_en is distinct from old.borrado_en then
+    raise exception 'el lote % ya se borró: no vuelve', old.lote;
+  end if;
+  if (new.filas is not null and new.filas is distinct from old.filas)
+     or (new.registro is not null and new.registro is distinct from old.registro)
+     or (new.margen is not null and new.margen is distinct from old.margen)
+     or (new.base_margen is not null and new.base_margen is distinct from old.base_margen)
+     or (new.llave is not null and new.llave is distinct from old.llave) then
+    raise exception 'el contenido del lote % solo se vacía', old.lote;
+  end if;
+  return new;
+end $$;
+drop trigger if exists gn_lotes_solo_se_vacia on gn_lotes;
+create trigger gn_lotes_solo_se_vacia before update on gn_lotes for each row execute function gn_lote_solo_se_vacia();
+
 drop trigger if exists gn_lotes_plazo on gn_lotes;
 create trigger gn_lotes_plazo before update of vence_en on gn_lotes for each row
   when (new.vence_en is distinct from old.vence_en) execute function gn_plazo_con_prorroga();

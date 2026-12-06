@@ -7,14 +7,16 @@
  *     (`package.json`), no una escrita a mano.
  */
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { salaVacia } from '../../sala-a2a/dist/index.js'
 import { creaLlaves } from '../dist/control/tokens.js'
+import { leeSpans, servidorColector } from '../dist/obs/colector.js'
 import { trazador } from '../dist/obs/traza.js'
 import { servidorA2A } from '../dist/superficies/a2a.js'
 import { servidorIdp } from '../dist/superficies/idp.js'
@@ -98,6 +100,22 @@ test('`vacia()` espera también el lote que el reloj ya tenía en vuelo: al volv
   while (!llego) await new Promise((ok) => setTimeout(ok, 5))
   await obs.vacia()
   assert.equal(guardados.length, 1, '`vacia()` volvió con el lote del reloj todavía en vuelo')
+})
+
+test('el colector re-filtra al recibir: un atributo fuera de la lista blanca no llega al JSONL y se cuenta', async () => {
+  // Nadie lo probaba (revisor fresco del PRP-024, P2): sin el filtro del colector, un trazador ajeno mete lo que quiera.
+  const archivo = join(mkdtempSync(join(tmpdir(), 't25-colector-')), 'trazas.jsonl')
+  const secreto = 's'.repeat(24)
+  const col = servidorColector({ archivo, secreto })
+  const url = await escucha(col)
+  const span = { traceId: 'a'.repeat(32), spanId: 'b'.repeat(16), name: 'x', kind: 1, startTimeUnixNano: '1', endTimeUnixNano: '2', status: { code: 1 },
+    attributes: [{ key: 't25.tenant', value: { stringValue: 't-golfo' } }, { key: 'cliente.nombre', value: { stringValue: 'CANARIO-COLECTOR' } }] }
+  const r = await fetch(`${url}/v1/traces`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-t25-colector': secreto },
+    body: JSON.stringify({ resourceSpans: [{ resource: { attributes: [{ key: 'service.name', value: { stringValue: 'ajeno' } }] }, scopeSpans: [{ spans: [span] }] }] }) })
+  assert.equal(r.status, 200)
+  assert.deepEqual(leeSpans(archivo).map((s) => s.attributes.map((a) => a.key)), [['t25.tenant']])
+  assert.ok(!readFileSync(archivo, 'utf8').includes('CANARIO-COLECTOR'))
+  assert.equal(col.descartados(), 1)
 })
 
 test('N20 · la Agent Card servida, el serverInfo del MCP remoto y el scope de las trazas dicen la versión del paquete', async () => {

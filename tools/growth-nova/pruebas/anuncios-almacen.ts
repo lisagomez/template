@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -233,6 +233,13 @@ test('GROWTH_NOVA_HOME: fuera del repo con permisos 700; dentro del repo, por en
     assert.throws(() => hogarDe(join(tmp, 'enlace', 'home'), REPO), /dentro del repo/);
     assert.throws(() => hogarDe(undefined, REPO), /sin definir/);
     assert.throws(() => hogarDe('  ', REPO), /sin definir/);
+    // Otro repo git que no es REPO (el checkout principal visto desde un worktree): tampoco (revisor fresco).
+    mkdirSync(join(tmp, 'otro-repo', '.git'), { recursive: true });
+    assert.throws(() => hogarDe(join(tmp, 'otro-repo', 'datos-cliente'), REPO), /dentro de un repo git/);
+    mkdirSync(join(tmp, 'wt'), { recursive: true }); // un worktree lleva `.git` como archivo
+    writeFileSync(join(tmp, 'wt', '.git'), 'gitdir: /en/otra/parte\n');
+    assert.throws(() => hogarDe(join(tmp, 'wt', 'home'), REPO), /dentro de un repo git/);
+    assert.doesNotThrow(() => hogarDe(join(tmp, 'sin-repo', 'home'), REPO), 'fuera de todo repo, sí');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
@@ -273,6 +280,16 @@ test('el plazo solo se alarga con su prórroga: la base rechaza cambiarlo sin co
   assert.equal(await almacen.prorroga(B, l.lote, { dias: 10, huellaPeticion: peticion, persona: 'p', confirmadaPor: 'q', ahora: AHORA }), null, 'otro workspace de la agencia no lo ve');
   assert.deepEqual(await almacen.prorrogas(B), []);
   assert.equal(await almacen.prorroga(A, l.lote, { dias: 10, huellaPeticion: peticion, persona: 'p', confirmadaPor: 'q', ahora: new Date(p.venceDespues) }), 'vencido');
+  // Con una prórroga válida en la tabla, el plazo solo va a la fecha que ella dice (revisor fresco, S07).
+  await assert.rejects(como(db, ambito, ROL_CARGA, `update gn_lotes set vence_en = vence_en + interval '1000 days' where lote = $1`, [l.lote]), /solo cambia con su prórroga/);
+  // Una prórroga fechada después del vencimiento no alarga nada: el lote ya tocaba borrarlo.
+  const tarde = new Date(Date.parse(p.venceDespues) + 86_400_000).toISOString();
+  const otra = new Date(Date.parse(p.venceDespues) + 30 * 86_400_000).toISOString();
+  await como(db, ambito, ROL_CARGA, `insert into gn_prorrogas (agencia, espacio, lote, vence_antes, vence_despues, huella_peticion, persona, confirmada_por, en)
+    values ($1, $2, $3, $4, $5, 'sha256:x', 'p', 'q', $6)`, [A.agencia, A.espacio, l.lote, p.venceDespues, otra, tarde]);
+  await assert.rejects(como(db, ambito, ROL_CARGA, `update gn_lotes set vence_en = $2 where lote = $1`, [l.lote, otra]), /venció antes de su prórroga/);
+  // El contenido de un lote vivo no se reescribe: solo se vacía.
+  await assert.rejects(como(db, ambito, ROL_CARGA, `update gn_lotes set margen = '0.99' where lote = $1`, [l.lote]), /solo se vacía/);
 
   await como(db, ambito, ROL_CARGA, `update gn_lotes set filas = null, registro = null, margen = null, base_margen = null, llave = null, borrado_en = now() where lote = $1`, [l.lote]);
   assert.equal(await almacen.prorroga(A, l.lote, { dias: 10, huellaPeticion: peticion, persona: 'p', confirmadaPor: 'q', ahora: AHORA }), null);
@@ -280,4 +297,7 @@ test('el plazo solo se alarga con su prórroga: la base rechaza cambiarlo sin co
   await db.query(`insert into gn_prorrogas (agencia, espacio, lote, vence_antes, vence_despues, huella_peticion, persona, confirmada_por, en) values ($1, $2, $3, $4, $5, 'sha256:x', 'p', 'q', now())`,
     [A.agencia, A.espacio, l.lote, p.venceDespues, despues]);
   await assert.rejects(db.query(`update gn_lotes set vence_en = $2 where lote = $1`, [l.lote, despues]), /ya se borró/, 'ni con su prórroga, un lote borrado');
+  // Un lote borrado no vuelve: ni borrado_en a null ni contenido nuevo (revisor fresco: se podía «resucitar»).
+  await assert.rejects(como(db, ambito, ROL_CARGA, `update gn_lotes set borrado_en = null where lote = $1`, [l.lote]), /ya se borró: no vuelve/);
+  await assert.rejects(como(db, ambito, ROL_CARGA, `update gn_lotes set filas = '[]' where lote = $1`, [l.lote]), /solo se vacía/);
 });
