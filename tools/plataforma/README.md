@@ -111,7 +111,7 @@ Todo se corre desde este repo.
    npm run prepara:gate      # construye tools/ en orden de dependencias: Estudio y sala-a2a antes que la plataforma
    ```
    Para reconstruir solo esta herramienta: `cd tools/plataforma && npm run build`.
-4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 146 pruebas (en verde el 2026-12-06, en 0.7.0).
+4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 147 pruebas (en verde el 2026-12-06, en 0.7.1).
 5. **El entorno de Python** se crea solo la primera vez que el preflight lo necesita (`uv venv` + `uv pip sync` con
    hashes), en `~/.cache/estudio-dashboards-semantica/venv-<huella del lock>`.
 
@@ -240,7 +240,7 @@ Se borra quitando `<lab>` (por defecto `~/.t25-lab`) y `~/.config/t25-plataforma
 
 ## Estado
 
-Blueprint con laboratorio completo (0.7.0). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
+Blueprint con laboratorio completo (0.7.1). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
 Propuestas sin firmar en `docs/goals/plataforma-t25-propuestas/`.
 
 El diseño y el porqué están en `docs/SDD-plataforma-t25.md`; el plan de lo que falta, en

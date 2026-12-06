@@ -1,6 +1,10 @@
 # Plataforma t25: en qué quedamos
 
-**Al día al:** 2026-12-05
+**Al día al:** 2026-12-06
+
+> 06/12: **0.7.0** (`./obs`, #417) y **0.7.1**. En la 0.7.1, `vacia()` espera los envíos que el reloj del trazador ya
+> tenía en vuelo; antes, quien cerraba el colector justo después perdía esos spans sin error. Lo cazó el p95 del
+> PRP-024 de Growth NOVA. 147 pruebas.
 
 > 05/12: el laboratorio aprobó la **enmienda B2B2C de la spec 019** (RF-106 a RF-132). La agencia es el tenant y cada
 > cliente suyo, un workspace. Solo entra la agencia, y cada persona solo a lo que tiene asignado. Los clientes nunca se

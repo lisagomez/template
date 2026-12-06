@@ -1,5 +1,16 @@
 # Cambios de la plataforma
 
+## 0.7.1 — 2026-12-06 (`vacia()` espera lo que el reloj ya mandó, para el PRP-024)
+- **El trazador perdía spans al cerrar.** `vacia()` mandaba el lote pendiente y esperaba solo ese envío. Si el reloj
+  (cada `loteMs`) ya se había llevado el lote y su envío seguía en vuelo, `vacia()` volvía enseguida, y quien cerraba el
+  colector justo después perdía esos spans sin error (el `fetch` se traga el fallo). Ahora espera también los envíos en
+  vuelo: al volver, cada span cerrado llegó al colector o falló.
+- Lo cazó el p95 del PRP-024: con un comando de ~0.5 s, el reloj de 500 ms disparaba al final, y una traza en frío
+  salía sin los spans del agente. Las pruebas N19 y N20, que leen el colector justo después de `vacia()`, tenían la
+  misma carrera escondida.
+- `pruebas/superficies.ts` suma el caso, con un colector lento que la vuelve determinista: con el código de 0.7.0 cae.
+  Nada más cambia: ni el contrato (misma huella), ni la lista blanca, ni el colector.
+
 ## 0.7.0 — 2026-12-06 (el subpath `./obs`, para el PRP-024)
 - **`./obs`**: el trazador OTLP sin contenido (`trazador`, `sinObs`, `leeTraceparent`, `permitido`), el colector
   (`servidorColector`, `leeSpans`, `arbol`) y el error visible (`errorVisible`, `clasificaError`, `forma`,

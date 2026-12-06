@@ -9,7 +9,7 @@
 import { z } from 'zod'
 import type { Contrato } from '../contrato/tipos.js'
 
-export const VERSION_PLATAFORMA = '0.7.0'
+export const VERSION_PLATAFORMA = '0.7.1'
 
 const CLAVE = z.string().regex(/^[A-Z][A-Z0-9_]{0,254}$/).describe('Clave de un proyecto de Jira (ALFA, VENTAS…).')
 const APLICAR = z.boolean().describe('Hacerlo de verdad (por defecto, en seco).').optional()
