@@ -1,0 +1,157 @@
+/**
+ * Una clínica dental sintética con la verdad plantada (PRP-025, fase 1). Cuatro campañas por tratamiento, cada una con
+ * un conjunto y dos anuncios (A y B), y lo que pasa en el consultorio:
+ *
+ *  - Meta: cada anuncio trae contactos (lead del formulario o conversación de WhatsApp) por cada mil gastados, con su
+ *    tasa real. La tasa de clics baja con la frecuencia en el anuncio que se cansa, y sus contactos con ella;
+ *  - la clínica: de cada contacto sale una cita con su probabilidad, de cada cita una llegada (la asistencia), de cada
+ *    llegada un inicio de tratamiento y de cada inicio lo cobrado. En recepción, una parte dice que llegó por el anuncio;
+ *  - pacientes sin campaña (los que no vienen de un anuncio): el registro los cuenta y el embudo los pone sin campaña.
+ *
+ * El caso del prototipo está plantado: en limpieza y revisión el anuncio A es el más barato por cita **y** el que se
+ * cansa. Mandarle más presupuesto sube su frecuencia y acelera el cansancio.
+ *
+ * Salen tres archivos con la forma de lo que el cliente entrega: el export diario por conjunto (la conciliación), el
+ * export semanal por anuncio (alcance, frecuencia, clics únicos) y el embudo semanal por campaña, más el registro de
+ * RF-104. La frecuencia que «da Meta» lleva un ruido de muestreo propio: no es impresiones ÷ alcance, como en Meta.
+ * `cambios` planta órdenes aplicadas (pausar un anuncio, mover su presupuesto a otro). Misma semilla, misma salida.
+ */
+import { muestreador, type Muestreador } from '../bayes/distribuciones.js';
+
+export const ACCION_LEAD = 'lead';
+export const ACCION_MENSAJE = 'onsite_conversion.messaging_conversation_started_7d';
+
+export interface AnuncioPlantado {
+  readonly id: string; readonly nombre: string;
+  /** Contactos por cada mil gastados, antes del cansancio. */
+  readonly contactosPorMil: number;
+  readonly ctr: number;
+  /** Lo que sube la frecuencia semanal, semana a semana (desde 1.6). */
+  readonly ritmo: number;
+  /** Cuánto baja la tasa de clics por cada vista de más sobre 2 por persona y semana: 0 = no se cansa. */
+  readonly cansancio: number;
+}
+export interface CampanaPlantada {
+  readonly id: string; readonly nombre: string; readonly conjunto: string;
+  readonly accion: typeof ACCION_LEAD | typeof ACCION_MENSAJE;
+  readonly gastoPorDia: number;
+  readonly cita: number; readonly asistencia: number; readonly inicio: number; readonly ticket: number; readonly dijeronAnuncio: number;
+  readonly anuncios: readonly [AnuncioPlantado, AnuncioPlantado];
+}
+
+const anuncio = (id: string, nombre: string, contactosPorMil: number, ctr: number, ritmo = 0.06, cansancio = 0): AnuncioPlantado => ({ id, nombre, contactosPorMil, ctr, ritmo, cansancio });
+
+export const CAMPANAS_CLINICA: readonly CampanaPlantada[] = [
+  { id: '120230000000030001', nombre: 'Limpieza y revisión', conjunto: '120230000000031001', accion: ACCION_MENSAJE, gastoPorDia: 420, cita: 0.38, asistencia: 0.55, inicio: 0.83, ticket: 780, dijeronAnuncio: 0.72,
+    anuncios: [anuncio('120240000000030011', 'Limpieza · A', 32, 0.02, 0.25, 0.15), anuncio('120240000000030012', 'Limpieza · B', 17, 0.0135)] },
+  { id: '120230000000030002', nombre: 'Ortodoncia', conjunto: '120230000000031002', accion: ACCION_LEAD, gastoPorDia: 580, cita: 0.38, asistencia: 0.63, inicio: 0.2, ticket: 23_750, dijeronAnuncio: 0.72,
+    anuncios: [anuncio('120240000000030021', 'Ortodoncia · A', 10.6, 0.012), anuncio('120240000000030022', 'Ortodoncia · B', 12.3, 0.013)] },
+  { id: '120230000000030003', nombre: 'Implantes', conjunto: '120230000000031003', accion: ACCION_MENSAJE, gastoPorDia: 430, cita: 0.38, asistencia: 0.72, inicio: 0.26, ticket: 18_000, dijeronAnuncio: 0.72,
+    anuncios: [anuncio('120240000000030031', 'Implantes · A', 16.6, 0.014), anuncio('120240000000030032', 'Implantes · B', 25.3, 0.016)] },
+  { id: '120230000000030004', nombre: 'Blanqueamiento', conjunto: '120230000000031004', accion: ACCION_LEAD, gastoPorDia: 290, cita: 0.38, asistencia: 0.78, inicio: 0.42, ticket: 3_600, dijeronAnuncio: 0.72,
+    anuncios: [anuncio('120240000000030041', 'Blanqueamiento · A', 17.5, 0.015), anuncio('120240000000030042', 'Blanqueamiento · B', 20.6, 0.016)] },
+];
+
+/** El caso del prototipo: el anuncio más barato por cita es el que se cansa. */
+export const CASO_DEL_PROTOTIPO = { campana: '120230000000030001', barato: '120240000000030011', cansado: '120240000000030011', otro: '120240000000030012' } as const;
+/** Pacientes que no vienen de un anuncio, por día. */
+export const SIN_CAMPANA = { citasPorDia: 1.5, asistencia: 0.8, inicio: 0.4, ticket: 2_500 } as const;
+export const MARGEN_CLINICA = 0.45;
+const CPM = 110;
+
+export type Cambio =
+  | { readonly tipo: 'pausa'; readonly anuncio: string; readonly desde: string }
+  | { readonly tipo: 'mueve'; readonly de: string; readonly a: string; readonly desde: string };
+
+const DIA = 864e5;
+const fecha = (inicio: string, d: number) => new Date(Date.parse(inicio) + d * DIA).toISOString().slice(0, 10);
+const centavos = (x: number) => Math.round(x * 100) / 100;
+const binomial = (s: Muestreador, n: number, p: number) => { let x = 0; for (let i = 0; i < n; i++) if (s.uniforme() < p) x += 1; return x; };
+
+/** La frecuencia y la tasa de clics del anuncio en la semana w (desde 0). */
+export function semanaPlantada(a: AnuncioPlantado, w: number): { frecuencia: number; ctr: number; contactosPorMil: number } {
+  const frecuencia = 1.6 + a.ritmo * w;
+  const factor = Math.exp(-a.cansancio * Math.max(0, frecuencia - 2));
+  return { frecuencia, ctr: a.ctr * factor, contactosPorMil: a.contactosPorMil * factor };
+}
+
+/** El gasto del día de cada anuncio, con las órdenes plantadas aplicadas. */
+function gastosDelDia(s: Muestreador, c: CampanaPlantada, dia: string, cambios: readonly Cambio[]): Map<string, number> {
+  const g = new Map(c.anuncios.map((a) => [a.id, centavos((c.gastoPorDia / 2) * (0.8 + 0.4 * s.uniforme()))]));
+  for (const x of cambios) {
+    if (dia < x.desde) continue;
+    if (x.tipo === 'pausa' && g.has(x.anuncio)) g.set(x.anuncio, 0);
+    if (x.tipo === 'mueve' && g.has(x.de) && g.has(x.a)) { g.set(x.a, centavos(g.get(x.a)! + g.get(x.de)!)); g.set(x.de, 0); }
+  }
+  return g;
+}
+
+interface Fila { campana: string | null; semana: string; agendadas: number; llegaron: number; iniciaron: number; cobrado: number; dijeronAnuncio: number }
+
+/**
+ * La clínica de `semanas` semanas desde el lunes 7 de septiembre de 2026. Devuelve lo que entregaría el cliente (los dos
+ * exports de Meta, el registro de RF-104 y el embudo) y la verdad plantada, que nunca entra al núcleo (L2).
+ */
+export function clinicaPlantada(o: { semilla: number; semanas?: number; cambios?: readonly Cambio[] }) {
+  const s = muestreador(o.semilla + 31_337);
+  const inicio = '2026-09-07', semanas = o.semanas ?? 12, cambios = o.cambios ?? [];
+  const diario: Record<string, unknown>[] = [], semanal: Record<string, unknown>[] = [];
+  const ventas = new Map<string, { total: number; pedidos: number }>();
+  const embudo = new Map<string, Fila>();
+  const fila = (campana: string | null, semana: string) => {
+    const k = `${semana}|${campana ?? ''}`;
+    if (!embudo.has(k)) embudo.set(k, { campana, semana, agendadas: 0, llegaron: 0, iniciaron: 0, cobrado: 0, dijeronAnuncio: 0 });
+    return embudo.get(k)!;
+  };
+  const consultorio = (f: Fila, dia: string, citas: number, p: { asistencia: number; inicio: number; ticket: number; dijeronAnuncio: number }) => {
+    const llegaron = binomial(s, citas, p.asistencia), iniciaron = binomial(s, llegaron, p.inicio);
+    let cobrado = 0;
+    for (let i = 0; i < iniciaron; i++) cobrado += centavos(p.ticket * (0.8 + 0.4 * s.uniforme()));
+    f.agendadas += citas; f.llegaron += llegaron; f.iniciaron += iniciaron; f.cobrado = centavos(f.cobrado + cobrado); f.dijeronAnuncio += binomial(s, llegaron, p.dijeronAnuncio);
+    if (iniciaron) { const v = ventas.get(dia) ?? { total: 0, pedidos: 0 }; ventas.set(dia, { total: centavos(v.total + cobrado), pedidos: v.pedidos + iniciaron }); }
+  };
+  for (let w = 0; w < semanas; w++) {
+    const lunes = fecha(inicio, 7 * w);
+    for (const c of CAMPANAS_CLINICA) {
+      const acum = new Map(c.anuncios.map((a) => [a.id, { gasto: 0, impresiones: 0, clics: 0, unicos: 0, contactos: 0 }]));
+      for (let d = 0; d < 7; d++) {
+        const dia = fecha(lunes, d);
+        const gastos = gastosDelDia(s, c, dia, cambios);
+        let gastoConjunto = 0, contactosConjunto = 0;
+        for (const a of c.anuncios) {
+          const p = semanaPlantada(a, w), gasto = gastos.get(a.id)!;
+          const impresiones = Math.round((gasto / CPM) * 1000), clics = s.poisson(impresiones * p.ctr);
+          const contactos = s.poisson((gasto / 1000) * p.contactosPorMil);
+          const x = acum.get(a.id)!;
+          x.gasto = centavos(x.gasto + gasto); x.impresiones += impresiones; x.clics += clics; x.unicos += Math.round(clics * (0.8 + 0.1 * s.uniforme())); x.contactos += contactos;
+          gastoConjunto += gasto; contactosConjunto += contactos;
+          consultorio(fila(c.id, lunes), dia, binomial(s, contactos, c.cita), c);
+        }
+        const f: Record<string, unknown> = { date_start: dia, date_stop: dia, campaign_id: c.id, campaign_name: c.nombre, adset_id: c.conjunto, adset_name: c.nombre, spend: centavos(gastoConjunto).toFixed(2) };
+        if (contactosConjunto) f.actions = [{ action_type: c.accion, value: String(contactosConjunto) }];
+        diario.push(f);
+      }
+      for (const a of c.anuncios) {
+        const x = acum.get(a.id)!, p = semanaPlantada(a, w);
+        const alcance = x.impresiones ? Math.max(1, Math.round(x.impresiones / p.frecuencia)) : 0;
+        const f: Record<string, unknown> = {
+          date_start: lunes, date_stop: fecha(lunes, 6), campaign_id: c.id, campaign_name: c.nombre, adset_id: c.conjunto, adset_name: c.nombre, ad_id: a.id, ad_name: a.nombre,
+          spend: x.gasto.toFixed(2), impressions: String(x.impresiones), reach: String(alcance),
+          // Meta la estima por muestreo: no es exactamente impresiones ÷ alcance.
+          frequency: alcance ? (p.frecuencia * (0.98 + 0.04 * s.uniforme())).toFixed(6) : '0', clicks: String(x.clics), unique_inline_link_clicks: String(x.unicos),
+        };
+        if (x.contactos) f.actions = [{ action_type: c.accion, value: String(x.contactos) }];
+        semanal.push(f);
+      }
+    }
+    for (let d = 0; d < 7; d++) consultorio(fila(null, lunes), fecha(lunes, d), s.poisson(SIN_CAMPANA.citasPorDia), { ...SIN_CAMPANA, dijeronAnuncio: 0 });
+  }
+  const hasta = fecha(inicio, 7 * semanas - 1);
+  return {
+    diario: { data: diario },
+    semanal: { data: semanal },
+    registro: { desde: inicio, hasta, ventas: [...ventas.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([f, v]) => ({ fecha: f, total: v.total, pedidos: v.pedidos })) },
+    embudo: { desde: inicio, hasta, filas: [...embudo.values()] },
+    verdad: { campanas: CAMPANAS_CLINICA, sinCampana: SIN_CAMPANA, margen: MARGEN_CLINICA, caso: CASO_DEL_PROTOTIPO, cambios },
+  };
+}

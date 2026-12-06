@@ -433,6 +433,13 @@ create table if not exists gn_ordenes (
 > tres skills del análisis sobre los lotes de las pruebas anotada como línea base.
 
 ### Fase 1: La clínica sintética y su lectura
+**Estado**: hecha el 2026-12-06, en la rama `growth-nova/cerebro-anuncios`. Construido:
+- `src/sinteticos/clinica-dental.ts`, con el caso del prototipo plantado;
+- `src/cerebro/` (`clinica.ts`, `embudo.ts`, `semanas.ts`, `terminos.ts`);
+- la regla `regla_conversiones_personalizadas_salud` en el glosario, con su cita verificada;
+- `pruebas/cerebro-clinica.ts`: 12 pruebas y 13 sabotajes en rojo.
+Growth NOVA queda en 126/126, el glosario en 40/40 y el trío en 143/143. La línea base de las tres skills se tomó sobre
+`18182aff` y está fijada en la prueba.
 **Objetivo**: clínicas dentales sintéticas con la verdad plantada (anuncios, conjuntos, leads, tasa lead → paciente,
 pacientes nuevos e ingresos por semana, y efectos plantados de órdenes aplicadas y no aplicadas). Si el laboratorio
 aprueba la pregunta 1, también el embudo agregado por semana y campaña. Llevan la frecuencia y el alcance semanales
@@ -587,15 +594,37 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
 
+### 2026-12-06: el borrador del PRP se escribió sin ver el prototipo
+- **Error**: el agente que redactó el PRP no pudo abrir el artefacto ajeno y rellenó el prototipo con supuestos.
+- **Fix**: el laboratorio pasó capturas, se transcribieron y revisaron (`docs/goals/growth-nova-cerebro-prototipo.md`)
+  y el PRP se corrigió contra ellas antes de aprobarlo.
+- **Aplicar en**: todo PRP que parta de un prototipo. Si no se pudo ver, se piden capturas antes de redactar.
+
+### 2026-12-06: la misma página de Meta en dos rutas no dice lo mismo
+- **Error**: la cita de la restricción de salud no estaba en `documentation/ads-commerce/.../custom-conversion`, y sí
+  en `docs/marketing-api/reference/custom-conversion/`.
+- **Fix**: la entrada cita la ruta donde `verifica-citas.mjs` encontró el texto literal.
+- **Aplicar en**: toda cita nueva del glosario. La URL es la que verificó el script, no la que se supone equivalente.
+
+### 2026-12-06: una clínica cuenta contactos con dos acciones
+- **Error**: `leeVentasMeta` lee una acción, y una clínica tiene leads del formulario y conversaciones de WhatsApp.
+- **Fix**: `leeContactosDeMeta` lee cada acción con el mismo lector y las suma por día, sin tocar `creativos/`.
+- **Aplicar en**: toda lectura nueva que necesite más de una acción. Se envuelve el lector, no se reescribe, y la línea
+  base de las huellas lo vigila.
+
 ---
 
 ## Gotchas
 
-- [ ] **Meta y los anunciantes de salud.** Meta anunció en 2025 restricciones sobre los datos y los eventos de
-  conversión que comparten los anunciantes de salud y bienestar. Si alcanzan a una clínica en México, y qué eventos
-  quedan en su export, **no está verificado** ni está en el glosario. Se verifica con cita literal y entra a
-  `tools/glosario-meta` antes de la fase 1, o se declara desconocido. El cerebro lee lo que trae el export y no supone
-  que hay compras ni citas.
+- [x] **Meta y los anunciantes de salud** (verificado el 2026-12-06).
+  - **Lo que Meta sí dice, con cita**: desde el 2025-09-02 marca y bloquea las conversiones personalizadas que sugieren
+    una condición de salud. Entró al glosario como `regla_conversiones_personalizadas_salud`, con la cita literal de
+    la página de Custom Conversions. Dice lo mismo de los públicos personalizados y similares.
+  - **Consecuencia**: la clínica mide con eventos estándar (lead, conversación) y no nombra una conversión
+    personalizada por un tratamiento.
+  - **Lo que ninguna de las páginas revisadas dice**: si estas restricciones aplican en México, ni si los anunciantes
+    de salud tienen limitados los eventos estándar. Queda **desconocido**. El cerebro lee lo que trae el export y no
+    supone que hay compras ni citas.
 - [ ] **En una clínica, `action_values` suele venir vacío**: un lead no trae valor. El ROAS de Meta sale nulo y lo que
   cuenta es el MER contra lo registrado.
 - [ ] **RF-103 compara etapas**: leads contra pacientes siempre da «Meta se atribuye más». Sin la etapa declarada,

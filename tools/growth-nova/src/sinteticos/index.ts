@@ -9,3 +9,4 @@ export { guionDeLaDuena, pesosDeLaDuena, eligeLaDuena, ESCENARIO_QUE_TEME, CONFI
 export * from './creativos.js';
 export * from './estudio-ab.js';
 export * from './ventas.js';
+export * from './clinica-dental.js';
