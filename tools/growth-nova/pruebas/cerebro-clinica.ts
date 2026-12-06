@@ -78,17 +78,16 @@ test('RF-103 entre etapas distintas: no hay aviso de «Meta se atribuye más»; 
 });
 
 test('sin etapas declaradas no hay lectura, y una etapa que no existe tampoco', () => {
-  const { etapaMeta: _m, ...sinMeta } = LECTURA;
-  const { etapaRegistro: _r, ...sinRegistro } = LECTURA;
-  assert.throws(() => leeLecturaClinica(sinMeta), /etapaMeta/);
-  assert.throws(() => leeLecturaClinica(sinRegistro), /etapaRegistro/);
+  const sin = (clave: string) => Object.fromEntries(Object.entries(LECTURA).filter(([k]) => k !== clave));
+  assert.throws(() => leeLecturaClinica(sin('etapaMeta')), /etapaMeta/);
+  assert.throws(() => leeLecturaClinica(sin('etapaRegistro')), /etapaRegistro/);
   assert.throws(() => leeLecturaClinica({ ...LECTURA, etapaRegistro: 'contacto' }), /etapaRegistro/);
   assert.throws(() => leeLecturaClinica({ ...LECTURA, margen: 0.4 }), /margen/);
   assert.throws(() => leeLecturaClinica({ ...LECTURA, acciones: [] }), /acciones/);
 });
 
 test('«no se paga» solo con lo observado; el valor de vida sale aparte, como supuesto, y no lo cambia', () => {
-  const poco = { ...registro, ventas: registro.ventas.map((v: { total: number }) => ({ ...v, total: Math.round(v.total * 5) / 100 })) };
+  const poco = { ...registro, ventas: registro.ventas.map((v) => ({ ...v, total: Math.round(v.total * 5) / 100 })) };
   const vida = { porPaciente: 1_000_000, fuente: 'lo que dijo la clínica, sin base' };
   const sin = leeClinica(meta, poco, leeLecturaClinica(LECTURA), { margen: MARGEN_CLINICA });
   const con = leeClinica(meta, poco, leeLecturaClinica(LECTURA), { margen: MARGEN_CLINICA, valorDeVida: vida });
@@ -130,8 +129,8 @@ test('el embudo cuadra con el registro de RF-104; uno alterado o de otro periodo
 test('las sumas del embudo cuadran: las campañas suman lo de anuncios, y el gasto es el del export diario', () => {
   const r = resumeEmbudo(leeEmbudo(c.embudo), semanas, ULTIMAS);
   for (const k of ['gasto', 'contactos', 'agendadas', 'llegaron', 'iniciaron', 'cobrado'] as const) {
-    const suma = r.campanas.reduce((s: number, x: Record<string, number>) => s + x[k]!, 0);
-    assert.ok(Math.abs(suma - r.deAnuncios[k]!) < 0.01, `${k}: ${suma} contra ${r.deAnuncios[k]}`);
+    const suma = r.campanas.reduce((s, x) => s + (x[k] ?? 0), 0);
+    assert.ok(Math.abs(suma - (r.deAnuncios[k] ?? 0)) < 0.01, `${k}: ${suma} contra ${r.deAnuncios[k]}`);
   }
   const diario = (c.diario.data as { date_start: string; spend: string }[]).filter((f) => f.date_start >= ULTIMAS.desde && f.date_start <= '2026-11-29');
   assert.ok(Math.abs(diario.reduce((s, f) => s + Number(f.spend), 0) - r.deAnuncios.gasto) < 0.05);
