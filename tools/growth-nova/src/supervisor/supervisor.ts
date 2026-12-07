@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { cargaReglas, creaSupervisor, type Chequeo, type ContextoChequeo, type SalidaChequeo, type Supervisor } from '../../../trio/dist/index.js';
 import type { ValorVerificado } from '../../../crecimiento-demostrado/dist/index.js';
 import { verificaTexto, type Estrategia } from '../estrategia/estrategia.js';
+import { IDENTIFICADORES, PROMESA } from './patrones.js';
 
 export interface ReferenciaGrowth {
   readonly permitidos: readonly ValorVerificado[];
@@ -40,8 +41,6 @@ const conReferencia = (nombre: string, f: (e: Estrategia, r: ReferenciaGrowth) =
   return f(e, r);
 };
 
-const PROMESA = /(?<![\p{L}\p{N}_])(garantiza\p{L}*|te prometemos|le prometemos|asegura\p{L}*|el mejor|la mejor|único|única|sin riesgo|duplica\p{L}*|triplica\p{L}*)(?![\p{L}\p{N}_])/iu;
-const IDENTIFICADORES = [/\b[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}\b/, /[\w.+-]+@[\w-]+\.[\w.]+/, /\b\d{10}\b/, /\+52\s?\d/];
 
 export const CHEQUEOS_GROWTH: Readonly<Record<string, Chequeo>> = {
   cifra_derivada: conReferencia('cifra_derivada', (e, r) => {

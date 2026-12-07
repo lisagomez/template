@@ -12,7 +12,7 @@
     "./a2a": { "types": "./dist/a2a/index.d.ts", "import": "./dist/a2a/index.js" },
     "./pglite": { "types": "./dist/pglite/index.d.ts", "import": "./dist/pglite/index.js" }
   },
-  "files": ["dist", "migraciones", "README.md"],
+  "files": ["dist", "catalogo", "migraciones", "README.md"],
   "sideEffects": false,
   "engines": { "node": ">=22.18" },
   "dependencies": { "zod": "4.6.1" },

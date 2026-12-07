@@ -14,7 +14,7 @@
 > accionable cuando se apruebe la propuesta**.
 > **CDC aplicable**: **sí, de radio herramienta y con la capa A**, por el precedente del 2026-11-29: las reglas del
 > supervisor de Growth NOVA (`reglas/growth.json`) entraron por CDC aunque no tienen modelo. El catálogo de propuestas
-> (`reglas/propuestas.json`) decide qué se le recomienda a un cliente que mueve dinero, así que cambiarlo cambia la
+> (`catalogo/propuestas.json`) decide qué se le recomienda a un cliente que mueve dinero, así que cambiarlo cambia la
 > conducta del agente. No cambia modelo, skill de `.claude/skills/`, prompt, `settings.json`, `.mcp.json` ni
 > `.claude/gates.json`. **El CDC crece** si se cablea un narrador con modelo, si el paquete lleva instrucciones para el
 > modelo del cliente (AISIA de datos reales §4) o si la calibración se vuelve un gate del padrón.
@@ -259,7 +259,8 @@ La transcripción y la revisión completas están en `docs/goals/growth-nova-cer
   el seguimiento dice «no se puede saber con este export» y no supone nada.
 - **k propuestas, ordenadas por valor esperado, y «seguir midiendo» como respuesta válida.** Es contra la fatiga de
   aprobación (O3): el sistema no empuja a actuar cada semana. k vive en el catálogo (pregunta 5).
-- **El catálogo es un archivo versionado** (`reglas/propuestas.json`, con zod estricto) con los tipos, los umbrales
+- **El catálogo es un archivo versionado** (`catalogo/propuestas.json`, con zod estricto; no en `reglas/`, que el
+  supervisor lee entera como reglas de departamento) con los tipos, los umbrales
   medidos con su evidencia, k y su versión. Su huella va en cada entrega. Cambiarlo es CDC, como `reglas/growth.json`.
 - **La orden vive y muere con su lote.** Guarda lo que el seguimiento necesita (objeto, de y para, regla), vence con el
   lote que la produjo y se vacía con él. Después, el seguimiento dice «la orden se borró con su lote».
@@ -294,14 +295,18 @@ chocan, gana la que protege (`renovar_anuncio` antes que `mover_presupuesto` hac
 
 ```
 tools/growth-nova/
-├── reglas/propuestas.json            # catálogo versionado; cambiarlo es CDC
+├── catalogo/propuestas.json          # catálogo versionado; cambiarlo es CDC (no en reglas/: ver Aprendizajes)
 ├── migraciones/propuesta-anuncios.sql  # + gn_decisiones, gn_ordenes, + huella_catalogo (idempotente, sin aplicar)
 ├── src/cerebro/                      # núcleo puro: sin PGlite, sin SDK, sin sinteticos/
 │   ├── clinica.ts        # lectura de la clínica: etapas, costo por paciente nuevo, equilibrio (sobre concilia)
 │   ├── catalogo.ts       # carga y valida el catálogo; su huella
-│   ├── propone.ts        # (lecturas, decisiones, órdenes, catálogo) → propuestas con evidencia y refutación
+│   ├── medidas.ts        # lo que miden las reglas: anuncios por conjunto, conjuntos (Thompson), cansancio, asistencia
+│   ├── reglas.ts         # una regla por tipo: candidatas que alcanzan o se acercan, cada cifra escrita con Cifras
+│   ├── cifras.ts         # las cifras de los textos, anotadas; la seguridad sin «100 %»
+│   ├── propone.ts        # (lecturas, órdenes abiertas, catálogo) → propuestas, con coherencia y k
 │   ├── orden.ts          # propuesta aprobada → orden en modo manual
-│   ├── seguimiento.ts    # orden + lote siguiente → ¿aplicada? ¿resultado frente a su regla?
+│   ├── supervisa.ts      # el supervisor: re-ejecuta y juzga cada propuesta, regla por regla
+│   ├── seguimiento.ts    # orden + lote siguiente → ¿aplicada? ¿resultado frente a su regla? (fase 6)
 │   └── salida.ts         # esquemas estrictos de la entrega del cerebro
 ├── src/sinteticos/clinica-dental.ts  # clínicas con verdad plantada (solo pruebas y medición, L2)
 ├── src/laboratorio/calibracion-cerebro.ts  # tasas de propuestas dañinas y útiles
@@ -457,7 +462,22 @@ salud y bienestar (ver Gotchas).
 - L2: el núcleo no importa los sintéticos dentales.
 
 ### Fase 2: El catálogo de propuestas y su supervisor
-**Objetivo**: `reglas/propuestas.json` con los diez tipos y los umbrales todavía sin valor; la regla de coherencia y
+**Estado**: hecha el 2026-12-06, en la rama `growth-nova/cerebro-propuestas`. Construido:
+- `catalogo/propuestas.json` (0.1.0): los diez tipos, k = 3, el método (ventana de 4 semanas, 2 por lado para el
+  cansancio) y los umbrales en null. Con él solo sale lo que no pide umbral; los demás tipos salen en `noEvaluados`;
+- `src/cerebro/`: `catalogo.ts`, `cifras.ts`, `medidas.ts`, `reglas.ts`, `propone.ts`, `orden.ts`, `salida.ts` y
+  `supervisa.ts`, con 12 reglas del supervisor. `PROMESA` e `IDENTIFICADORES` pasaron a `src/supervisor/patrones.ts`
+  para que el cerebro no cargue el motor del trío; el supervisor de la estrategia los importa de ahí, sin cambio;
+- `pruebas/cerebro-propuestas.ts`: 14 pruebas y 24 sabotajes en rojo. Growth NOVA queda en 140/140.
+Decisiones tomadas al construirla (se revisan con la calibración):
+- `mover_presupuesto` reparte por **lo cobrado por cada mil gastados** (contactos por mil × pacientes por contacto ×
+  lo cobrado por paciente, de su campaña con el embudo), con el kernel de canales tal cual (la Gamma escalada por lo
+  cobrado por paciente). Por pacientes, el presupuesto se iría al tratamiento más barato: en la clínica sintética,
+  limpieza da 4 pacientes por mil y $780 cada uno, e implantes, 1.5 y $18,000;
+- el orden entre las que se aprueban es la prioridad del catálogo y, dentro de un tipo, la mediana del efecto: los
+  efectos de tipos distintos no están en la misma unidad (contactos, pesos, pacientes);
+- las rechazadas no cambian nada todavía: entran con las decisiones en la fase 5.
+**Objetivo**: `catalogo/propuestas.json` con los diez tipos y los umbrales todavía sin valor; la regla de coherencia y
 la forma de decir la seguridad; `propone`, `orden` y los
 esquemas estrictos; los chequeos del supervisor sobre las propuestas.
 **Validación**:
@@ -612,6 +632,26 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 - **Aplicar en**: toda lectura nueva que necesite más de una acción. Se envuelve el lector, no se reescribe, y la línea
   base de las huellas lo vigila.
 
+### 2026-12-06: `reglas/` es del supervisor, entera
+- **Error**: el PRP ponía el catálogo en `reglas/propuestas.json`. `cargaReglas` del trío lee cada `.json` de esa carpeta
+  como reglas de un departamento, y uno que no lo es tumba el arranque del supervisor.
+- **Fix**: el catálogo vive en `catalogo/propuestas.json`, con su esquema propio, y la carpeta va en `files`.
+- **Aplicar en**: todo archivo de configuración nuevo: antes de elegir la carpeta, mirar quién la lee entera.
+
+### 2026-12-06: el caso del prototipo solo «se acercaba»
+- **Error**: con la semilla 1, pausar el anuncio B de limpieza (lo que manda el presupuesto al A, el cansado) da 87.9 %
+  frente a un umbral candidato de 90 %: se acerca sin alcanzar. La coherencia miraba solo lo que alcanza, y la
+  propuesta quedaba en «vigilar» apuntando al anuncio cansado.
+- **Fix**: la coherencia corre sobre todo lo que no protege, alcance o no. El supervisor mira todo lo que no espera.
+- **Aplicar en**: toda regla entre propuestas: lo que se vigila también se lee como una recomendación.
+
+### 2026-12-06: el verificador del kernel lee el español al pie de la letra
+- **Error**: «queda bajo 71.4 %» salió como dirección falsa (`baj[óo]` lee «bajo» como «bajó»). «No causa», «subirá» o
+  un número en palabras («los dos anuncios») también se leen.
+- **Fix**: «por debajo de», ningún número en palabras, nada de «causa» en un texto de propuesta (el rótulo «antes y
+  después, no causa» va en el alcance y en el seguimiento). La prueba de la entrega limpia lo vigila.
+- **Aplicar en**: todo texto que pase por `verificaNarracion`.
+
 ---
 
 ## Gotchas
@@ -627,7 +667,7 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
     supone que hay compras ni citas.
 - [ ] **En una clínica, `action_values` suele venir vacío**: un lead no trae valor. El ROAS de Meta sale nulo y lo que
   cuenta es el MER contra lo registrado.
-- [ ] **RF-103 compara etapas**: leads contra pacientes siempre da «Meta se atribuye más». Sin la etapa declarada,
+- [x] **RF-103 compara etapas** (fase 1): leads contra pacientes siempre da «Meta se atribuye más». Sin la etapa declarada,
   el aviso miente.
 - [ ] **Pocos pacientes por semana**: con `MINIMO_LEADS_CONVERSION` y una clínica chica, la mayoría de las semanas
   saldrá «seguir midiendo». No se baja el mínimo para que haya propuestas.
@@ -635,17 +675,17 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
   después la absorbe como si fuera efecto de la orden. De ahí el rótulo.
 - [ ] **Una orden que se ejecuta a medias** (pausa uno de dos anuncios) se ve en el export como «aplicada en parte».
   El seguimiento lo dice así y no la redondea.
-- [ ] **El id corto de una propuesta tiene que ser legible y no chocar** con el patrón que `verify:gobernanza` lee
+- [x] **El id corto de una propuesta tiene que ser legible y no chocar** (fase 2: «P-» y 4 hex o más, el más corto sin choque) con el patrón que `verify:gobernanza` lee
   como identificador de caso (una «T» mayúscula seguida de dígitos). Usar otra letra, como «P-» más hexadecimal.
 - [ ] **Antes de `concilia` hay que comprobar que el parámetro llega a la salida** (aprendizaje del PRP-024 sobre
   `ausenteEsCero`): con huecos sin declarar, la rentabilidad sale nula y una contraprueba de semilla o margen pasa en
   verde al revés.
-- [ ] **La frecuencia no se promedia** (glosario, `frequency`): el prototipo dice «4.0 veces en promedio por semana»
+- [x] **La frecuencia no se promedia** (fase 1) (glosario, `frequency`): el prototipo dice «4.0 veces en promedio por semana»
   y su gráfica termina en ~4.3. La frecuencia de un periodo se le pide a Meta para ese periodo
   (`time_increment`), y con desgloses horarios Meta devuelve 0, no nulo.
-- [ ] **Clics no son personas**: «8,130 personas hicieron clic» en el prototipo son clics. Personas son los campos
+- [x] **Clics no son personas** (fase 1): «8,130 personas hicieron clic» en el prototipo son clics. Personas son los campos
   únicos, que además son estimados y no se suman entre filas.
-- [ ] **«100 %» con 4,000 muestras**: la resolución es 1/4000. Si ninguna muestra contradice, se dice «más de 99.9 %».
+- [x] **«100 %» con 4,000 muestras** (fase 2: `Cifras.seguridad` trunca): la resolución es 1/4000. Si ninguna muestra contradice, se dice «más de 99.9 %».
 - [ ] **PGlite admite un proceso por carpeta** (`base.lock`, PRP-024): la vista no abre la base del CLI. Usa la suya,
   de sintéticos, en memoria o en su propia carpeta.
 - [ ] **Turbopack rastrea el disco que toca un route handler** (aprendizajes del stack): la página de la vista importa
@@ -668,4 +708,4 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 
 ---
 
-*PRP pendiente de aprobación. No se ha modificado código.*
+*PRP aprobado el 2026-12-06. Fases 1 y 2 hechas el 2026-12-06.*
