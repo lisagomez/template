@@ -19,6 +19,7 @@ import { cuadraConRegistro } from '../cerebro/embudo.js';
 import { ordenAbiertaDe } from '../cerebro/orden.js';
 import { proponeConCifras, type Previas, type Propuestas } from '../cerebro/propone.js';
 import type { LecturasDelCerebro } from '../cerebro/reglas.js';
+import type { EntregaDePropuestas } from '../cerebro/salida.js';
 import { TERMINOS_CLINICA, TERMINOS_EMBUDO, TERMINOS_SEMANA_DE_ANUNCIO } from '../cerebro/terminos.js';
 import type { Ambito } from '../marca/inquilinos.js';
 import {
@@ -134,29 +135,41 @@ function diferenciasDeLotes(e: Entrega, vivos: readonly LoteGuardado[], llaves: 
   return [...d];
 }
 
+/** Una entrega de propuestas re-ejecutada: si coincide, sus propuestas; si no, `null` y por qué. */
+export interface Reproduccion {
+  readonly verificacion: Verificacion;
+  readonly propuestas: EntregaDePropuestas | null;
+}
+
 /**
  * Re-ejecuta una entrega de propuestas: con sus lotes, con las órdenes que leyó (por id) y con el catálogo dado, que es
- * el del repo. Una orden que ya no está, o que se vació con su lote, deja la entrega sin reproducir: «ordenes».
+ * el del repo. Una orden que ya no está, o que se vació con su lote, deja la entrega sin reproducir: «ordenes». Decidir
+ * re-deriva así la última entrega: las propuestas no se guardan, y lo que no se reproduce no se decide.
  */
-export function verificaPropuestas(
+export function reproducePropuestas(
   e: Entrega, vivos: readonly LoteGuardado[], ordenes: readonly { readonly orden: string; readonly contenido: string | null }[], cat: Catalogo,
   o: OpcionesDeVerificacion = {},
-): Verificacion {
+): Reproduccion {
   const d: Diferencia[] = diferenciasDeLotes(e, vivos, o.llaves ?? new Map());
   if ((o.codigo ?? codigoActual()) !== e.huellaCodigo) d.push('codigo');
   if (huellaDelGlosarioDelCerebro() !== e.huellaGlosario) d.push('glosario');
   if (huellaDelCatalogo(cat) !== e.huellaCatalogo) d.push('catalogo');
   const leidas = (e.ordenes ?? []).map((id) => ordenes.find((x) => x.orden === id)?.contenido ?? null);
   if (leidas.some((c) => c == null)) d.push('ordenes');
+  let propuestas: EntregaDePropuestas | null = null;
   if (!d.includes('lote') && !d.includes('ordenes')) {
     const porTipo = lotesPorTipo(vivos);
     try {
       if (typeof porTipo === 'string') throw new Error(porTipo);
       const p = propuestasDeLotes(porTipo, previasDe(leidas.map((c) => ({ contenido: c! }))), cat, { semilla: e.semilla, muestras: e.muestras });
       if (huella(p.entrega) !== e.huellaResultado) d.push('resultado');
+      else propuestas = p.entrega;
     } catch {
       d.push('esquema');
     }
   }
-  return { coincide: d.length === 0, diferencias: d, avisos: avisosDe(e) };
+  return { verificacion: { coincide: d.length === 0, diferencias: d, avisos: avisosDe(e) }, propuestas: d.length === 0 ? propuestas : null };
 }
+
+/** `verifica` de una entrega de propuestas: si se reproduce, y si no, por qué. */
+export const verificaPropuestas = (...x: Parameters<typeof reproducePropuestas>): Verificacion => reproducePropuestas(...x).verificacion;

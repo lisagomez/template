@@ -16,6 +16,7 @@ Que una agencia, un despacho o un consultor le diga a una empresa de 1 a 10 pers
   - **Qué sale**: a lo más tres propuestas para aprobar, cada una con su evidencia, su efecto con rango, sus banderas y la cifra que la refutaría; o «seguir midiendo».
   - **Antes de que salga**, el supervisor re-ejecuta la entrega y la juzga.
   - **Cada entrega queda en el registro** con la huella del catálogo, sus lotes y las órdenes que leyó. `verifica` la reproduce, y con otro catálogo dice «no coincide».
+  - **Se decide una por una**: el CLI del laboratorio lista las propuestas de la última entrega y registra lo que decidió la clínica, por la huella exacta de cada propuesta y con el escrito que cita su id corto. Al aprobar, escribe la orden en modo manual (los pasos para el Administrador de anuncios, con cada valor de y para) en la carpeta del workspace. El paquete trae el mensaje para la clínica, que la agencia manda a mano.
 - **Finanzas al centavo**: contribución, CAC, LTV, payback, runway y costo de agentes como derivaciones que un verificador re-ejecuta.
 - **Diagnóstico NOVA** (Nicho, Oferta, Vehículo, Adquisición) y una **estrategia** cuyo texto solo lleva números de los hechos verificados; lo causal vive en hipótesis con su experimento.
 - **Términos de la red probados en los escenarios del pre-mortem**: el Estratega 360 presenta dos o tres opciones con su peor escenario y **quien decide escoge** con su cita.
@@ -32,7 +33,7 @@ Que una agencia, un despacho o un consultor le diga a una empresa de 1 a 10 pers
 - No mide incrementalidad: cuadrar lo atribuido con lo registrado no dice cuánto vendió de más la publicidad. Una compra que habría ocurrido sin el anuncio cuenta igual para Meta, y el registro incluye las ventas que no vinieron de Meta; eso lo mide un experimento con grupo de control. Lo dice cada resultado (`ALCANCE_CONCILIACION`).
 - No llama a ningún modelo de lenguaje: las preguntas son de plantilla y el narrador con modelo es un puerto apagado (cablearlo es CDC).
 - No usa los datos de un cliente real hasta que el laboratorio firme la AISIA de datos reales (`docs/goals/growth-nova-propuestas/aisia-anuncios-datos-reales.md`, con D-3 a D-5 abiertas): hoy corre con sintéticos.
-- No propone a una clínica real: la skill de propuestas abre solo workspaces ficticios hasta la revisión de la AISIA para el vertical dental, y el catálogo vale solo con sintéticos hasta que el laboratorio firme su CDC. Tampoco aplica nada en Meta; decidir cada propuesta y emitir su orden manual llega con el CLI del laboratorio (PRP-025, fase 5).
+- No propone a una clínica real: la skill de propuestas abre solo workspaces ficticios hasta la revisión de la AISIA para el vertical dental, y el catálogo vale solo con sintéticos hasta que el laboratorio firme su CDC. Tampoco aplica nada en Meta: lo aprobado sale como una orden manual que ejecuta la clínica o la agencia, y el agente no puede escribir una decisión ni una orden.
 - No respalda la base del análisis de anuncios: un respaldo sobreviviría al borrado al vencer el plazo (decidido el 2026-12-06). Tampoco prorroga un lote vencido: se borra.
 - No borra el detalle de los errores al borrar un lote: `errores.jsonl` es del workspace, y se va cuando se borra el workspace.
 - No imprime una cifra ni un nombre del cliente: en pantalla van ids, huellas, conteos y rutas, y el detalle de un error va a la carpeta del workspace.
@@ -61,23 +62,23 @@ Que una agencia, un despacho o un consultor le diga a una empresa de 1 a 10 pers
 
   | Skill | Con el agente arriba, desde el cliente (n = 40) | De eso, el análisis o la propuesta | Un proceso por pedido, como el CLI (n = 10) | Memoria residente máxima de ese proceso |
   |---|---|---|---|---|
-  | Componentes | 40.1 / 44.0 / 47.4 | 24.9 / 26.3 / 27.7 | 815 / 830 / 830 | 430 MB |
-  | Prueba A/B | 118.7 / 127.1 / 134.1 | 111.2 / 118.9 / 126.8 | 857 / 887 / 887 | 412 MB |
-  | Conciliación | 9.4 / 10.5 / 15.5 | 3.7 / 4.0 / 5.3 | 788 / 809 / 809 | 413 MB |
-  | Propuestas | 151.5 / 155.9 / 158.2 | proponer 73.8 / 75.7 / 78.4, y el supervisor 70.0 / 71.8 / 72.9 | se mide con su CLI (fase 5) | — |
+  | Componentes | 39.9 / 43.9 / 50.8 | 25.0 / 26.4 / 27.1 | 813 / 848 / 848 | 431 MB |
+  | Prueba A/B | 121.4 / 127.1 / 133.1 | 113.9 / 118.7 / 124.1 | 865 / 897 / 897 | 411 MB |
+  | Conciliación | 9.6 / 10.5 / 12.1 | 3.8 / 4.1 / 4.3 | 796 / 815 / 815 | 404 MB |
+  | Propuestas | 153.6 / 160.6 / 164.5 | proponer 74.1 / 79.0 / 80.4, y el supervisor 70.5 / 74.4 / 74.9 | 964 / 993 / 993 | 422 MB |
 
-  Con el agente arriba, el análisis es lo que pesa; leer el lote tarda hasta 12 ms de p95 y anotar la entrega, 3 ms.
-  - **Las propuestas** pesan dos veces: el supervisor re-ejecuta la propuesta entera para juzgarla. Leer sus tres lotes y las órdenes abiertas tarda 4 ms de p95.
+  Con el agente arriba, el análisis es lo que pesa; leer el lote tarda hasta 13 ms de p95 y anotar la entrega, 3 ms.
+  - **Las propuestas** pesan dos veces: el supervisor re-ejecuta la propuesta entera para juzgarla. Leer sus tres lotes y las órdenes abiertas tarda 4 ms de p95. En un proceso por pedido tardan unos 100 ms más que las otras skills: proponer, recién compilado, llega a 120 ms de p95.
   - **Con el agrupado lineal** (2026-12-06), componentes bajó de 90 a 48 ms de p95.
   - **Las muestras**: 40 por skill, tras 5 de calentamiento.
   - **En un proceso por pedido**, unos 300 ms quedan fuera del comando: arrancar Node, cargar los módulos y cerrar al salir. Otros 400 ms quedan dentro del comando pero fuera del agente: abrir la base, levantar el agente, leer su tarjeta y cerrarlo. Con n = 10, el p95 es el máximo.
-  - **El primer comando** en un `GROWTH_NOVA_HOME` nuevo crea la base (el initdb de PGlite): 2.5 s y 848 MB de memoria residente, una vez (entre 730 y 850 MB en las corridas).
-  - **Con la base creada**, cargar el lote de componentes (13,500 filas, 5.5 MB) tarda 0.82 s y llega a 436 MB (una sola medición de cada una).
+  - **El primer comando** en un `GROWTH_NOVA_HOME` nuevo crea la base (el initdb de PGlite): 2.4 s y 769 MB de memoria residente, una vez (entre 730 y 850 MB en las corridas).
+  - **Con la base creada**, cargar el lote de componentes (13,500 filas, 5.5 MB) tarda 0.81 s y llega a 434 MB; cada uno de los tres lotes de la clínica, unos 0.78 s (una sola medición de cada una).
 
   Las cifras valen para esos tamaños. Con el export real se vuelve a medir con `node tools/growth-nova/evidencia/p95-anuncios.ts`, que escribe `evidencia/p95-anuncios.json` con la máquina, la carga del sistema, las versiones, la huella del código y el desglose por etapa leído de las trazas. No hay umbral: lo fija el laboratorio al ver la cifra.
 - **Servicios externos**: ninguno. El A2A y el colector de trazas escuchan solo en `127.0.0.1`. Meta no recibe nada: el cliente baja su export con su propio acceso.
 - **Variables de entorno**: `GROWTH_NOVA_HOME`. Para la cola HIL es opcional (por omisión `~/.growth-nova-lab`); para el análisis de anuncios es obligatoria, fuera del repo (dentro, por enlace o sin definir, se rechaza).
-- **Almacenamiento**: en memoria durante la corrida; el CLI escribe la cola HIL en `GROWTH_NOVA_HOME` (`cola-<inquilino>.json`) y se borra borrando ese archivo. El análisis de anuncios guarda en `GROWTH_NOVA_HOME`, con permisos 700: la base PGlite (`base/`, un solo proceso a la vez), los inquilinos reales (`inquilinos/`), las trazas (`trazas/`) y, por workspace, los paquetes y el detalle de los errores (`workspaces/`). La base no se respalda. Las pruebas escriben en temporales (`mkdtemp`).
+- **Almacenamiento**: en memoria durante la corrida; el CLI escribe la cola HIL en `GROWTH_NOVA_HOME` (`cola-<inquilino>.json`) y se borra borrando ese archivo. El análisis de anuncios guarda en `GROWTH_NOVA_HOME`, con permisos 700: la base PGlite (`base/`, un solo proceso a la vez), los inquilinos reales (`inquilinos/`), las trazas (`trazas/`) y, por workspace, los paquetes, las órdenes y el detalle de los errores (`workspaces/`). La base no se respalda. Las pruebas escriben en temporales (`mkdtemp`).
 - **Salida del perímetro (C4)**: nada sale de la máquina. Las palabras de los clientes de un inquilino (segmentos de reunión, respuestas literales) viven en su expediente; el supervisor rechaza un paquete que las lleve. Exponer el A2A a un socio o a internet es gate humano con C3 + C4: la AISIA firmada el 2026-11-29 (`.claude/gobernanza/AISIA-growth-nova.md`, con su C3 dentro) cubre solo el laboratorio en loopback.
 
 ## Instalar
@@ -96,9 +97,12 @@ En el monorepo: `npm run prepara:gate` construye todas las herramientas en orden
 - **CLI de ventas**: `node tools/growth-nova/dist/creativos/cli.js consulta-ventas` imprime lo que hay que bajar de Meta (gasto, compras y valor por conjunto y día, con `attribution_setting`); `node tools/growth-nova/dist/creativos/cli.js concilia --insights meta.json --registro ventas.json --accion offsite_conversion.fb_pixel_purchase --margen 0.4 --salida semanas.json` cuadra semana por semana. El registro es `{desde, hasta, ventas: [{fecha, total, pedidos}]}`: el periodo que la exportación cubre completo (un día sin ventas dentro de él cuenta como cero), validado con zod. `--margen` es el de contribución: lo que queda de cada venta tras el costo del producto, el envío y las comisiones, sin los anuncios.
 - **CLI del análisis de anuncios** (el laboratorio, con `GROWTH_NOVA_HOME` definido): `node tools/growth-nova/dist/laboratorio/anuncios-cli.js` y uno de estos comandos (también por `dist/cli.js`):
   - `anuncios-carga --inquilino <ws> --tipo componentes|prueba_ab|conciliacion --insights <f> --accion <t> [--dimension <d>] [--control <c>] [--ausente-es-cero] [--registro <f> --margen <m> --base <b>] --plazo-dias <n> --persona <id>`: carga el lote e imprime su id, las huellas de los archivos y su vencimiento. El plazo cuenta desde la carga.
-  - `anuncios-pide --inquilino <ws> --skill <tipo> --lote <id>`: levanta el agente, pide la skill y escribe el paquete en la carpeta del workspace.
+    - Los lotes del cerebro, solo en un workspace ficticio: `--tipo semanas --insights <f> --accion <t> [--accion <t2>]` (el export semanal por anuncio); `--tipo clinica --insights <diario> --registro <f> --accion <t>… --etapa-meta contacto|cita|paciente_nuevo --etapa-registro cita|paciente_nuevo --margen <m> --base <b>`; `--tipo embudo --embudo <f>`. Sin la etapa declarada, la carga de la clínica se detiene.
+  - `anuncios-pide --inquilino <ws> --skill <tipo> --lote <id>`: levanta el agente, pide la skill y escribe el paquete en la carpeta del workspace. Las propuestas: `--skill propuestas --lotes <id,id,…>`, un lote por tipo y siempre el semanal; su paquete trae además el mensaje para la clínica.
+  - `anuncios-propuestas --inquilino <ws>`: re-deriva la última entrega de propuestas y lista cada una con su id corto, semáforo, tipo, huella, banderas y lo decidido, y las órdenes del workspace. Sin una cifra. Una entrega que no se reproduce no se lista.
+  - `anuncios-decide --inquilino <ws> --propuesta <huella> --decision aprueba|rechaza|anula --escrito <archivo> --persona <id> [--motivo <código>] [--aplicar --confirmada-por <id>]`: en seco salvo `--aplicar`. Una sola propuesta, de la última entrega y para aprobar; el escrito del cliente tiene que citar su id corto (se guarda su huella, no su texto). Rechazar lleva un motivo de `MOTIVOS_DE_DECISION.rechaza`; anular, solo una orden vigente, con uno de `MOTIVOS_DE_DECISION.anula`. Al aprobar escribe la orden en `workspaces/<agencia>/<ws>/ordenes/`; al anular la quita. Nadie edita ni borra una decisión.
   - `anuncios-verifica --inquilino <ws> --entrega <id>`: re-ejecuta la entrega y dice si se reproduce.
-  - `anuncios-borra --inquilino <ws> --lote <id> --motivo plazo|peticion --persona <id> [--aplicar --confirmada-por <id>]`: en seco salvo `--aplicar`; borra con constancia verificada y quita los paquetes del lote de la carpeta del workspace.
+  - `anuncios-borra --inquilino <ws> --lote <id> --motivo plazo|peticion --persona <id> [--aplicar --confirmada-por <id>]`: en seco salvo `--aplicar`; borra con constancia verificada y quita los paquetes del lote de la carpeta del workspace. Vacía también las órdenes que salieron de él (las de una entrega que lo leyó) y las busca en los archivos de la base; las decisiones quedan, con huellas y códigos.
   - `anuncios-prorroga --inquilino <ws> --lote <id> --dias <n> --peticion <archivo> --persona <id> [--aplicar --confirmada-por <id>]`: en seco salvo `--aplicar`; alarga el plazo de un lote que no ha vencido y guarda la huella de la petición escrita, no su texto.
   - `anuncios-vencidos [--inquilino <ws>] [--dias <n>]`: los lotes vencidos y los que vencen en `n` días (7 por omisión), de un workspace o de todos.
 
@@ -115,6 +119,15 @@ En el monorepo: `npm run prepara:gate` construye todas las herramientas en orden
 - que el supervisor detiene lo que no pasa;
 - y que el canario no sale en el artefacto, el registro ni la traza.
 
+Decidir y emitir la orden desde el CLI (`pruebas/cerebro-cli.ts`) prueba:
+
+- el recorrido entero: cargar los tres lotes, pedir, listar y decidir, en seco y aplicando, con la orden en la carpeta y ni el canario ni una cifra en pantalla;
+- que una propuesta superada no tiene nada que decidir, y que un escrito que no cita su id corto se rechaza;
+- que no se decide dos veces, ni varias a la vez, ni lo que no está para aprobar, y que el motivo es de la lista cerrada;
+- que anular es solo para una orden vigente, y que lo anulado vuelve a poder proponerse;
+- que borrar un lote vacía sus órdenes (también las que salieron de la clínica o del embudo), que su contenido no queda en ningún archivo de la base, y que las decisiones quedan;
+- que solo abre un workspace ficticio, y que dos clínicas de la misma agencia no se ven las decisiones.
+
 Cada control con su sabotaje en rojo. Corre en `npm run prueba:tools`.
 
 ## Cambios
@@ -126,6 +139,10 @@ Cada control con su sabotaje en rojo. Corre en `npm run prueba:tools`.
 - 2026-12-04, sin versión nueva: conciliación de lo que Meta se atribuye con las ventas registradas y ROAS de equilibrio (`src/creativos/conciliacion.ts`, CLI `consulta-ventas`/`concilia`); generador sintético con incrementalidad plantada y compras repetidas (`sinteticos/ventas.ts`).
 - 2026-12-05 y 2026-12-06, sin versión nueva: el análisis de anuncios con los datos de un cliente (PRP-024): almacén PGlite con RLS en dos niveles, las tres skills A2A, el registro de entregas con `verifica`, el CLI del laboratorio con el borrado verificado, las trazas sin contenido (plataforma 0.7.1) y el p95 medido (`evidencia/p95-anuncios.ts`).
 - 2026-12-06, sin versión nueva: agrupar las filas del análisis es lineal (antes copiaba la lista del grupo en cada fila). Con 13,500 filas, el análisis de componentes pasa de 65 a 25 ms; el resultado no cambia. Como cambia la huella del código, una entrega anotada antes ya no verifica por «código»: no había ninguna real.
+- 2026-12-07, contrato 0.4.0 (el paquete sigue en 0.1.0): decidir una por una (PRP-025, fase 5).
+  - **Comandos nuevos**: `anuncios-propuestas` y `anuncios-decide`; `anuncios-carga` toma los lotes del cerebro, y `anuncios-pide`, las propuestas.
+  - **Motivos**: `MOTIVOS_DE_DECISION`, la lista cerrada para rechazar y anular.
+  - **Borrado**: vacía las órdenes del lote; la constancia lleva cuántas (`gn_constancias.ordenes`).
 - 2026-12-07, contrato 0.3.0 (el paquete sigue en 0.1.0): la skill `anuncios_propuestas` (PRP-025, fase 4).
   - **Lotes nuevos**: `semanas`, `clinica` y `embudo`, que solo lee el cerebro.
   - **Tablas nuevas**: `gn_decisiones` y `gn_ordenes`, con RLS forzada y sus disparadores.

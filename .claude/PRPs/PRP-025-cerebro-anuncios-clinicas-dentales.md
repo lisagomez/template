@@ -328,7 +328,8 @@ src/app/(main)/laboratorio-cerebro-anuncios/page.tsx  # force-dynamic, como labo
 >   ids de las órdenes abiertas que leyó). Su `lote` es el del export semanal, sin el cual no hay propuestas.
 > - Una sola aprobación o rechazo por propuesta, y una sola anulación, van como índices únicos parciales.
 > - `gn_ordenes` tiene una orden por propuesta.
-> - El motivo exige solo su forma (`^[a-z_]+$`); la lista cerrada la fija el CLI en la fase 5.
+> - El motivo exige solo su forma (`^[a-z_]+$`); la lista cerrada está en el contrato (`MOTIVOS_DE_DECISION`, fase 5).
+> - `gn_constancias.ordenes` cuenta las órdenes que se vaciaron con el lote (fase 5).
 > - `gn_lotes.tipo` admite `semanas`, `clinica` y `embudo`.
 
 > En la misma base PGlite del PRP-024, fuera del repo, y **sin respaldo** (decisión del 2026-12-06). Si se pierde la
@@ -575,6 +576,41 @@ p95 medido.
 - el p95 de la skill nueva va en la evidencia y en el README.
 
 ### Fase 5: Decidir una por una y emitir la orden
+**Estado**: hecha el 2026-12-07, en la rama `growth-nova/cerebro-cli`. Construido:
+- **`anuncios-propuestas` y `anuncios-decide`** (contrato 0.4.0, `src/laboratorio/cerebro-cli.ts`), con la lógica pura
+  en `src/anuncios/decisiones.ts` para que la vista de la fase 7 muestre el mismo seco.
+- **`anuncios-carga`** toma los tres lotes del cerebro (`--tipo semanas|clinica|embudo`, solo en un workspace
+  ficticio), y **`anuncios-pide --skill propuestas --lotes`** escribe el paquete con el mensaje para la clínica.
+- **El almacén**: `ultimaDePropuestas` (la re-deriva con `reproducePropuestas`), `decisiones`, `ordenes`, `decide`
+  (la decisión y su orden en una transacción) y `ordenesDelLote`.
+- **El borrado** vacía las órdenes del lote y busca su contenido en los archivos de la base. La constancia cuenta
+  cuántas (`gn_constancias.ordenes`).
+- **El p95 en frío** de las propuestas: 993 ms con n = 10, un proceso por pedido, y 422 MB de memoria residente
+  máxima. En caliente, 160.6 ms con n = 40.
+- **`pruebas/cerebro-cli.ts`**: 8 pruebas, y 30 sabotajes en rojo. Growth NOVA queda en 166/166.
+
+Decisiones tomadas al construirla:
+- **Decidir re-deriva la última entrega.** Las propuestas no se guardan. Lo que no está en la última entrega del
+  workspace está superado. Si la última no se reproduce (otro código, otro catálogo, una orden vaciada), no se lista ni
+  se decide, y se piden las propuestas otra vez.
+- **Solo se decide lo que está para aprobar** («actuar»), una vez, y no si el lote ancla ya venció. Anular es solo para
+  una orden vigente y sin anular. La base repite cada regla que puede: la decisión doble, la anulación sin orden y la
+  orden sin aprobación.
+- **El escrito cita el id corto**, sin distinguir mayúsculas ni el tipo de guion; «P-3f2a0» no cita «P-3f2a». Se guarda
+  su huella. Un escrito puede citar varias propuestas («Apruebo P-3f2a y rechazo P-91c0»), pero cada comando decide una.
+- **La lista cerrada de motivos** está en el contrato (`MOTIVOS_DE_DECISION`). Rechazar: `ya_se_probo`,
+  `no_aplica_a_la_clinica`, `fuera_de_presupuesto`, `prefiere_esperar` y `no_confia_en_la_evidencia`. Anular:
+  `cambio_de_plan`, `ya_no_aplica`, `aprobada_por_error` y `no_se_pudo_aplicar`. El laboratorio puede cambiarla.
+- **`--persona` y `--confirmada-por` son ids**, no nombres. Que la persona sea la del acuerdo (pregunta 4) no se valida:
+  no hay registro del acuerdo hasta D-5, con un cliente real.
+- **La orden en la carpeta** del workspace (`ordenes/<O-…>.json`, 600). Al anularla sale de la carpeta; la base guarda
+  su contenido hasta que se borra su lote.
+- **Borrar un lote vacía las órdenes de toda entrega que lo leyó**, no solo las de su lote ancla: la clínica y el embudo
+  también ponen cifras en una orden. Lo que queda de ellas y de sus decisiones (ids, huellas, tipos, códigos) no cuenta
+  como testigo, ni lo que otra orden viva también dice (los pasos se repiten).
+- **El mensaje para la clínica** va en el paquete (pregunta 8): una línea por propuesta para aprobar, con su id, y cómo
+  contestar una por una. Lo arma una plantilla, sin modelo.
+
 **Objetivo**: `anuncios-propuestas` (ids, tipos, banderas y huellas, sin cifras) y `anuncios-decide`: aprueba,
 rechaza o anula, en seco salvo `--aplicar --confirmada-por`, con el escrito del cliente; la orden en la carpeta del
 workspace; el borrado que vacía las órdenes del lote.
@@ -764,7 +800,27 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 - **Fix**: la guarda del servicio se prueba con un manejador de propuestas que siempre contesta, con su contraprueba (la
   ficticia sí llega). En `verifica` queda una sola revisión.
 - **Aplicar en**: toda defensa en profundidad: cada capa con una prueba que la vea sola. Si dos revisiones hacen lo
-  mismo en la misma función, sobra una.
+  mismo en la misma función, sobra una. En la fase 5 se aplicó antes de sabotear: en las órdenes de un lote, «su lote
+  ancla es este» sobraba (la entrega que la aprobó ya lo dice) y se quitó.
+
+### 2026-12-07: dos sabotajes en verde y cuatro que no compilaban
+- **Error**: de 31 sabotajes de la fase 5, dos salieron en verde y cuatro no compilaban.
+  - Aplicar con `--confirmada-por` y sin `--aplicar` no se notaba: ninguna prueba pasaba solo una de las dos llaves.
+  - Quitar de los testigos del borrado lo que queda de las órdenes y sus decisiones tampoco: eso ya está fuera de los
+    archivos del contenido (el id y la propuesta, en los índices de `gn_ordenes`; el tipo, en `gn_decisiones`), y la
+    búsqueda general lo descarta. Era otra guarda repetida.
+  - `if (false) return no(…${x.id}…)` no compila: dentro de una rama que nunca corre, TypeScript deja la variable en
+    `never`.
+- **Fix**: la prueba pasa cada llave sola y espera el seco. La exclusión que sobraba se quitó. Los sabotajes usan una
+  condición que solo es falsa al correr (`&& x.id === ''`). Quedan 30, todos en rojo.
+- **Aplicar en**: todo comando en seco con dos llaves, y todo sabotaje que apague una rama.
+
+### 2026-12-07: un tipo exportado con `export *` choca en el índice
+- **Error**: `Decision` (la de la clínica, en `src/anuncios/decisiones.ts`) ya existía en `src/bayes/`. El índice del
+  paquete reexporta los dos con `export *` y `tsc` dio TS2308. Node no lo habría visto: los tipos no existen al correr.
+- **Fix**: `DecisionDeLaClinica`. El nombre dice de quién es la decisión.
+- **Aplicar en**: todo tipo nuevo en un módulo que el índice reexporta: un nombre genérico (`Decision`, `Resultado`,
+  `Estado`) choca tarde o temprano.
 
 ### 2026-12-07: la tarjeta completa es la del contrato
 - **Error**: la primera versión quitaba la skill de propuestas de la Agent Card cuando el servicio no la traía
@@ -788,7 +844,9 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 - **Fix**: dejar que los callbacks infieran el tipo de lo que devuelve el sintético, y antes del commit correr
   `npx tsc --noEmit` en la raíz (5 s), no solo el `tsc -p` de la herramienta.
 - **Aplicar en**: toda prueba nueva en `tools/*/pruebas/`. En la fase 1 no se anotó, y por eso se repitió. En la fase 4
-  se corrió antes del commit y cazó siete errores en las pruebas y la evidencia: la regla funciona.
+  se corrió antes del commit y cazó siete errores en las pruebas y la evidencia: la regla funciona. En la fase 5 cazó dos
+  más: la bandera `s` de una regex (el `target` de la raíz es anterior a ES2018) y un objeto armado con `...` que perdía
+  la firma de índice.
 
 ### 2026-12-06: el verificador del kernel lee el español al pie de la letra
 - **Error**: «queda bajo 71.4 %» salió como dirección falsa (`baj[óo]` lee «bajo» como «bajó»). «No causa», «subirá» o

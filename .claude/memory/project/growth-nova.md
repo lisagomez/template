@@ -2,11 +2,16 @@
 
 **Al día al:** 2026-12-07
 
-> 07/12: la fase 4 del PRP-025 (rama `growth-nova/cerebro-skill`, encima de la 3): la skill A2A `anuncios_propuestas`
-> (contrato 0.3.0), solo para workspaces ficticios. Trae los lotes `semanas`, `clinica` y `embudo`, las tablas
-> `gn_decisiones` y `gn_ordenes` (sin quien las escriba hasta el CLI de la fase 5), y en el registro de entregas la
-> huella del catálogo, los lotes y las órdenes. El p95 en caliente se midió, y en frío espera al CLI. El análisis no
-> importa el cerebro: los tipos de lote viven en `src/anuncios/tipos.ts`.
+> 07/12 (tarde): la fase 5 del PRP-025 (rama `growth-nova/cerebro-cli`): `anuncios-propuestas` y `anuncios-decide`
+> (contrato 0.4.0). Decidir re-deriva la última entrega: lo que no está en ella está superado, y lo que no se reproduce
+> no se decide. Una por una, por huella exacta, con el escrito que cita el id corto, y motivos de una lista cerrada
+> (`MOTIVOS_DE_DECISION`). La orden va a `workspaces/<agencia>/<ws>/ordenes/`. Borrar un lote vacía las órdenes de toda
+> entrega que lo leyó. `--persona` es un id: validarlo contra el acuerdo espera D-5.
+
+> 07/12: la fase 4 del PRP-025 entró con el #423 (y la 3 con el #422): la skill A2A `anuncios_propuestas` (contrato
+> 0.3.0), solo para workspaces ficticios. Trae los lotes `semanas`, `clinica` y `embudo`, las tablas `gn_decisiones` y
+> `gn_ordenes`, y en el registro de entregas la huella del catálogo, los lotes y las órdenes. El análisis no importa el
+> cerebro: los tipos de lote viven en `src/anuncios/tipos.ts`.
 
 > 06/12 (tarde): **el cerebro para clínicas dentales**, PRP-025 **aprobado el 06/12** con la propuesta de las nueve preguntas: sobre el PRP-024, propone,
 > se aprueba una por una con el escrito del cliente y se sigue con el export siguiente; vista del laboratorio con
@@ -14,10 +19,10 @@
 > pudo abrir: el laboratorio lo pasó en capturas, transcritas y revisadas en `docs/goals/growth-nova-cerebro-prototipo.md`
 > (las imágenes, en el almacén de evidencia, sin subir). La fase 1 (clínica sintética, lectura de la clínica, embudo y
 > semanas por anuncio) está en main (#420), y la 2 (catálogo, `propone`, coherencia, orden manual y supervisor), también
-> (#421). La fase 3 (07/12, rama `growth-nova/cerebro-calibracion`) calibró contra la verdad plantada. El laboratorio fijó
+> (#421). La fase 3 (07/12, rama `growth-nova/cerebro-calibracion`) calibró contra la verdad plantada (en main, #422). El laboratorio fijó
 > los umbrales con el criterio «dañinas hasta 5 %» (catálogo 0.2.0). `mover_presupuesto` queda sin umbral: se confía de más
 > con campañas chicas, y su arreglo es una previa compartida. Falta firmar el CDC del catálogo
-> (`docs/goals/growth-nova-propuestas/cdc-catalogo-propuestas.md`). Su PR es el #422.
+> (`docs/goals/growth-nova-propuestas/cdc-catalogo-propuestas.md`).
 
 > 06/12: **el análisis de anuncios con datos reales**, por pasos (PRP-024, aprobado el 05/12): skills A2A de solo
 > lectura por workspace. Las fases 1 y 2 entraron con el #414 (almacén con RLS forzada en agencia y workspace, las

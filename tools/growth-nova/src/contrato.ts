@@ -30,14 +30,30 @@ export const ENTRADA_PROPUESTAS = z.strictObject({
 /** Las tres skills del análisis, en el orden del contrato. Son las únicas que abre un inquilino real. */
 export const SKILLS_ANUNCIOS = ['growth-nova.anuncios_componentes', 'growth-nova.anuncios_prueba_ab', 'growth-nova.anuncios_conciliacion'] as const;
 
-/** Los comandos del laboratorio para el análisis de anuncios (PRP-024, fase 4): los corre `dist/laboratorio/anuncios-cli.js`. */
-export const COMANDOS_ANUNCIOS = ['anuncios-carga', 'anuncios-pide', 'anuncios-verifica', 'anuncios-borra', 'anuncios-prorroga', 'anuncios-vencidos'] as const;
+/**
+ * Los comandos del laboratorio para el análisis de anuncios (PRP-024, fase 4) y las propuestas (PRP-025, fase 5): los
+ * corre `dist/laboratorio/anuncios-cli.js`.
+ */
+export const COMANDOS_ANUNCIOS = [
+  'anuncios-carga', 'anuncios-pide', 'anuncios-verifica', 'anuncios-borra', 'anuncios-prorroga', 'anuncios-vencidos', 'anuncios-propuestas', 'anuncios-decide',
+] as const;
+
+/**
+ * Por qué la clínica rechaza una propuesta o anula una orden (PRP-025, fase 5): listas cerradas de códigos, para que el
+ * registro guarde un código y nunca el texto del cliente. Lo que el escrito diga de más se queda en el escrito.
+ */
+export const MOTIVOS_DE_DECISION = {
+  rechaza: ['ya_se_probo', 'no_aplica_a_la_clinica', 'fuera_de_presupuesto', 'prefiere_esperar', 'no_confia_en_la_evidencia'],
+  anula: ['cambio_de_plan', 'ya_no_aplica', 'aprobada_por_error', 'no_se_pudo_aplicar'],
+} as const;
 const INQUILINO = z.string().regex(/^[a-z0-9-]+$/);
 const TIPO = z.enum(['componentes', 'prueba_ab', 'conciliacion']);
+const TIPO_DE_CARGA = z.enum(['componentes', 'prueba_ab', 'conciliacion', 'semanas', 'clinica', 'embudo']);
+const HUELLA = z.string().regex(/^sha256:[0-9a-f]{64}$/);
 
 export const CONTRATO_GROWTH_NOVA: Contrato = {
   producto: 'growth-nova',
-  version: '0.3.0',
+  version: '0.4.0',
   titulo: 'Growth NOVA',
   descripcion: 'Growth de marca blanca para empresas de 1 a 10 personas: entrevista lo que falta, casos de uso citados, NOVA bayesiano, elección en escenarios y operación con aprobación humana.',
   herramientas: [
@@ -55,13 +71,17 @@ export const CONTRATO_GROWTH_NOVA: Contrato = {
     { nombre: 'anuncios_propuestas', titulo: 'Propuestas para la clínica', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'Qué hacer con los anuncios, desde los lotes del workspace (el export semanal por anuncio y, si los hay, la clínica, el embudo, los componentes y la prueba A/B) y las órdenes abiertas, con el catálogo cerrado y sus umbrales medidos: a lo más k para aprobar, una por una, cada una con su evidencia, su efecto con rango, sus banderas y la cifra que la refutaría; o «seguir midiendo». Solo un workspace ficticio: una clínica real espera la revisión de la AISIA para el vertical dental. No aplica nada en Meta. Cada respuesta queda en el registro de entregas con la huella del catálogo.', entrada: ENTRADA_PROPUESTAS },
     {
       nombre: 'anuncios_carga', titulo: 'Cargar un lote del cliente', efecto: 'escribe', permiso: 'growth-nova:cargar', cli: { comando: 'anuncios-carga' }, superficies: [],
-      descripcion: 'El laboratorio carga el export de Meta (y, en la conciliación, el registro de ventas y el margen por escrito) en el workspace, con los lectores que ya existen y un plazo de retención. Imprime el id del lote y la huella de cada archivo, nunca una cifra.',
-      entrada: z.strictObject({ inquilino: INQUILINO, tipo: TIPO, insights: z.string(), accion: z.string(), dimension: z.string().optional(), control: z.string().optional(), registro: z.string().optional(), margen: z.string().optional(), base: z.string().optional(), plazoDias: z.number().int().positive(), persona: z.string() }),
+      descripcion: 'El laboratorio carga el export de Meta (y, en la conciliación y la clínica, el registro de ventas y el margen por escrito) en el workspace, con los lectores que ya existen y un plazo de retención. El export semanal por anuncio, la clínica y el embudo son del cerebro de propuestas, y van solo a un workspace ficticio. Imprime el id del lote y la huella de cada archivo, nunca una cifra.',
+      entrada: z.strictObject({
+        inquilino: INQUILINO, tipo: TIPO_DE_CARGA, insights: z.string().optional(), embudo: z.string().optional(), accion: z.union([z.string(), z.array(z.string())]).optional(),
+        dimension: z.string().optional(), control: z.string().optional(), etapaMeta: z.string().optional(), etapaRegistro: z.string().optional(),
+        registro: z.string().optional(), margen: z.string().optional(), base: z.string().optional(), plazoDias: z.number().int().positive(), persona: z.string(),
+      }),
     },
     {
       nombre: 'anuncios_pide', titulo: 'Pedir el análisis de un lote', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: 'anuncios-pide' }, superficies: [],
-      descripcion: 'Levanta el agente en 127.0.0.1 con llaves efímeras y pide la skill con un token del workspace. Escribe el paquete en la carpeta del workspace e imprime la entrega, su huella y la ruta.',
-      entrada: z.strictObject({ inquilino: INQUILINO, skill: TIPO, lote: z.string() }),
+      descripcion: 'Levanta el agente en 127.0.0.1 con llaves efímeras y pide la skill con un token del workspace: una del análisis con --lote, o las propuestas con --lotes (separados por comas, uno por tipo). Escribe el paquete en la carpeta del workspace e imprime la entrega, su huella y la ruta.',
+      entrada: z.strictObject({ inquilino: INQUILINO, skill: z.enum([...TIPO.options, 'propuestas']), lote: z.string().optional(), lotes: z.string().optional() }),
     },
     {
       nombre: 'anuncios_verifica', titulo: 'Verificar una entrega', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: 'anuncios-verifica' }, superficies: [],
@@ -82,6 +102,19 @@ export const CONTRATO_GROWTH_NOVA: Contrato = {
       nombre: 'anuncios_vencidos', titulo: 'Lotes vencidos y por vencer', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: 'anuncios-vencidos' }, superficies: [],
       descripcion: 'Los lotes vivos que ya vencieron y los que vencen dentro de --dias (7 por omisión), de un workspace o de todos, cada uno leído en su propio ámbito. Ids, tipo y fechas, sin una cifra. Cada comando sobre un workspace avisa también al final si tiene lotes vencidos.',
       entrada: z.strictObject({ inquilino: INQUILINO.optional(), dias: z.number().int().nonnegative().optional() }),
+    },
+    {
+      nombre: 'anuncios_lista_propuestas', titulo: 'Las propuestas de la última entrega', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: 'anuncios-propuestas' }, superficies: [],
+      descripcion: 'Re-deriva la última entrega de propuestas del workspace y lista cada propuesta con su id corto, tipo, semáforo, banderas, huella y lo que se decidió, y las órdenes abiertas. Sin una cifra: el detalle está en el paquete. Una entrega que no se reproduce no se lista: se piden las propuestas otra vez.',
+      entrada: z.strictObject({ inquilino: INQUILINO }),
+    },
+    {
+      nombre: 'anuncios_decide', titulo: 'Decidir una propuesta', efecto: 'destructiva', permiso: 'growth-nova:aprobar', cli: { comando: 'anuncios-decide' }, superficies: [],
+      descripcion: 'En seco salvo --aplicar --confirmada-por. Una propuesta por vez, por su huella exacta y con el escrito del cliente que cita su id corto (se guarda la huella del escrito, nunca su texto). Aprobar o rechazar, solo lo que está para aprobar en la última entrega; rechazar y anular llevan un motivo de la lista cerrada; anular, solo una orden vigente. Al aprobar escribe la orden en modo manual en la carpeta del workspace. Nadie edita ni borra una decisión.',
+      entrada: z.strictObject({
+        inquilino: INQUILINO, propuesta: HUELLA, decision: z.enum(['aprueba', 'rechaza', 'anula']), escrito: z.string(), persona: z.string(),
+        motivo: z.enum([...MOTIVOS_DE_DECISION.rechaza, ...MOTIVOS_DE_DECISION.anula]).optional(), aplicar: z.boolean().optional(), confirmadaPor: z.string().optional(),
+      }),
     },
     { nombre: 'cola_hil', titulo: 'Cola de aprobaciones', efecto: 'lee', permiso: 'growth-nova:aprobar', cli: { comando: 'cola' }, superficies: [], descripcion: 'Lo irreversible que espera aprobación, con su huella. Nada de esto se ejecutó.', entrada: z.strictObject({}) },
     {
