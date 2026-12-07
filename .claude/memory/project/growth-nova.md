@@ -6,8 +6,10 @@
 > se aprueba una por una con el escrito del cliente y se sigue con el export siguiente; vista del laboratorio con
 > sintéticos. Sale del prototipo de otra persona (https://claude.ai/artifact/QvXGJrmtoEj5NTL2ZGhT97), que esta sesión no
 > pudo abrir: el laboratorio lo pasó en capturas, transcritas y revisadas en `docs/goals/growth-nova-cerebro-prototipo.md`
-> (las imágenes, en el almacén de evidencia, sin subir). Rama `growth-nova/cerebro-anuncios`; la fase 1 (clínica sintética,
-> lectura de la clínica, embudo y semanas por anuncio; 126 pruebas) está hecha.
+> (las imágenes, en el almacén de evidencia, sin subir). La fase 1 (clínica sintética, lectura de la clínica, embudo y
+> semanas por anuncio) está en main (#420). La fase 2 (catálogo en `catalogo/propuestas.json` con los umbrales en null,
+> `propone`, coherencia, orden manual y el supervisor de propuestas; 140 pruebas) va en la rama `growth-nova/cerebro-propuestas`.
+> Sigue la fase 3: medir los umbrales contra la verdad plantada; los fija el laboratorio, con su CDC.
 
 > 06/12: **el análisis de anuncios con datos reales**, por pasos (PRP-024, aprobado el 05/12): skills A2A de solo
 > lectura por workspace. Las fases 1 y 2 entraron con el #414 (almacén con RLS forzada en agencia y workspace, las
@@ -68,5 +70,6 @@ el CDC de las reglas del supervisor (bitácora, «capa A basta»). **Abierto (de
 pyme choca con su promesa y la estrategia todavía no cruza promesas con reglas.
 
 **Why:** retomar sin rehacer el rastreo de cinco piezas ni volver a tropezar con la tarifa o la vista del trío.
-**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (126 con la fase 1 del
-PRP-025, al 06/12). El plan por fases y sus aprendizajes viven en el PRP-024.
+**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (140 con la fase 2 del
+PRP-025, al 06/12), y antes de cada commit `npx tsc --noEmit` en la raíz: revisa `pruebas/`, que el `tsc` de la
+herramienta no ve (rojo en el validate de las fases 1 y 2). El plan por fases y sus aprendizajes viven en el PRP-024.
