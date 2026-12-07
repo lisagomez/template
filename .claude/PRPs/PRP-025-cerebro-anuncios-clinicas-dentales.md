@@ -1,0 +1,671 @@
+# PRP-025: El cerebro analítico de anuncios para clínicas dentales: propone, se aprueba una por una y se mide
+
+> **Estado**: APROBADO el 2026-12-06 por el laboratorio, con la propuesta de cada una de las nueve preguntas
+> **Fecha**: 2026-12-06
+> **Proyecto**: Growth NOVA (`tools/growth-nova`), con términos nuevos en `tools/glosario-meta`. No toca
+> `tools/clinica-dental`: aquel es el portal del paciente y aquí no entra ningún dato de un paciente.
+> **Spec**: no hay una nueva. El análisis que el cerebro lee ya tiene su QUÉ en la spec 019 (RF-97 a RF-105 y RF-129 a
+> RF-132), y los modos de operación en RF-72 a RF-77. **El QUÉ del cerebro se acuerda aquí**: propuestas, aprobación
+> una por una, orden y seguimiento. Si llega a la plataforma, se escribe como enmienda de la spec 019 (pregunta 7).
+> **Prototipo**: el «Prototipo: cerebro analítico de anuncios para clínicas dentales», un artefacto de claude.ai de otra
+> persona que el laboratorio compartió el 2026-12-06 en cinco capturas. Transcrito y revisado en
+> `docs/goals/growth-nova-cerebro-prototipo.md`. Lo que este PRP toma de él y lo que corrige está en «Lo que trae el
+> prototipo y cómo lo toma este PRP». El laboratorio pidió además que el cerebro sea **dinámico, propositivo y
+> accionable cuando se apruebe la propuesta**.
+> **CDC aplicable**: **sí, de radio herramienta y con la capa A**, por el precedente del 2026-11-29: las reglas del
+> supervisor de Growth NOVA (`reglas/growth.json`) entraron por CDC aunque no tienen modelo. El catálogo de propuestas
+> (`reglas/propuestas.json`) decide qué se le recomienda a un cliente que mueve dinero, así que cambiarlo cambia la
+> conducta del agente. No cambia modelo, skill de `.claude/skills/`, prompt, `settings.json`, `.mcp.json` ni
+> `.claude/gates.json`. **El CDC crece** si se cablea un narrador con modelo, si el paquete lleva instrucciones para el
+> modelo del cliente (AISIA de datos reales §4) o si la calibración se vuelve un gate del padrón.
+> **Relación con el PRP-024**: se construye encima. No cambia una cifra de los tres análisis, y sus huellas tienen que
+> salir idénticas antes y después. Suma una skill de solo lectura y dos comandos del laboratorio.
+> **Relación con el PRP-020, fase 17**: aquí solo existe el modo manual (RF-73). Los modos mixto y agente, y escribir
+> en Meta, siguen en la fase 17 y en la revisión de la AISIA.
+
+---
+
+## Objetivo
+
+Que Growth NOVA, sobre los tres análisis de anuncios del PRP-024, **proponga** a una clínica dental qué hacer con sus
+anuncios de Meta. Cada propuesta lleva su evidencia, su efecto esperado con rango, sus banderas y la cifra que la
+refutaría. La clínica **aprueba o rechaza cada una por separado y por escrito**, y una propuesta aprobada se vuelve una
+**orden concreta** que la clínica ejecuta en Meta (modo manual). Con cada export nuevo, el cerebro **se rehace**: dice
+si cada orden se aplicó y si dio lo que se esperaba según la regla fijada al aprobarla, y deja sin efecto lo que ya no
+se sostiene. Todo es determinista, sin modelo, en `127.0.0.1`, por workspace y reproducible con `verifica`. Se
+construye con clínicas sintéticas, y el laboratorio lo ve en **una vista como la del prototipo**. La vista se rehace
+con cada semana de datos, propone con el semáforo del prototipo (actuar, vigilar, esperar) y deja decidir cada
+propuesta desde ahí.
+
+## Por Qué
+
+| Problema | Solución |
+|---|---|
+| El análisis del PRP-024 entrega cifras y un veredicto, pero no dice qué hacer. Una clínica no sabe leer una probabilidad de ser el mejor ni una pérdida esperada, y la agencia traduce a mano, cada semana, sin rastro | Un catálogo cerrado de propuestas con reglas deterministas. Cada propuesta cita las entregas que la sostienen, con sus huellas |
+| En una clínica, Meta cuenta leads, mensajes o citas, y el dinero llega cuando un paciente nuevo asiste y paga. Con la conciliación de hoy, `pedidos` frente a leads dispara en falso el aviso de RF-103 (siempre hay más leads que pacientes) | Una lectura de la clínica que declara la etapa de cada fuente y compara solo etapas iguales. Da el costo por paciente nuevo frente al de equilibrio |
+| La AISIA de datos reales ya prevé recomendaciones («pausar un anuncio, mover presupuesto») que el cliente decide y ejecuta en Meta (§4, modo manual), pero nada las formaliza: no queda registro de qué se recomendó, quién lo aprobó ni qué pasó después | Aprobación por huella exacta, una por una, con la huella del escrito del cliente, y una orden en modo manual que queda en la carpeta del workspace |
+| Una recomendación que nadie mide se vuelve fe. «Antes y después» se lee como causa | La regla que dirá si la orden funcionó se fija en la propuesta antes de aprobarla, y el seguimiento la aplica con el export siguiente. Lo que no es una prueba con reparto al azar se rotula «antes y después, no causa» |
+| Los umbrales de una regla de recomendación puestos a ojo dañan: pausar el mejor anuncio, mover dinero hacia leads baratos que no asisten | Los umbrales se miden contra clínicas sintéticas con la verdad plantada, con la tasa de propuestas dañinas y útiles a la vista. Los fija el laboratorio al ver la cifra |
+
+**Valor de negocio**: convierte el análisis en una decisión semanal que la clínica puede aprobar en minutos, y cada
+decisión queda defendible: qué se propuso, con qué evidencia, quién lo aprobó y qué pasó. Es la pieza que hace que
+una agencia venda Growth NOVA a clínicas dentales como servicio continuo y no como un reporte suelto.
+
+## Qué
+
+### Criterios de Éxito
+
+- [ ] **Ninguna cifra del PRP-024 cambia**: las huellas de las tres skills del análisis sobre los lotes de las pruebas
+  salen idénticas antes y después, y RF-97 a RF-105 siguen en verde.
+- [ ] **Lectura de la clínica**: la carga declara la etapa de la acción de Meta (lead, mensaje o cita) y la del
+  registro (paciente nuevo que asistió). El aviso de RF-103 se da solo entre etapas iguales; entre etapas distintas se
+  da la tasa de una a otra con su rango. Contraprueba: con la etapa sin declarar, la carga se detiene. El registro
+  sigue con fecha, total y pedidos (RF-104), donde `pedidos` son los pacientes nuevos que asistieron y `total`, lo que
+  pagaron en el periodo.
+- [ ] **Lo concluyente solo con lo observado**: «no se paga» se declara solo si, aun contando como de Meta a todos los
+  pacientes nuevos, el costo por paciente pasa el de equilibrio con lo cobrado en el periodo (la regla del MER de
+  RF-105). El valor de vida del paciente, si la clínica lo declara, sale aparte, como supuesto con su fuente, y nunca
+  entra a lo concluyente.
+- [ ] **Propuestas completas o ninguna**: cada propuesta trae su tipo del catálogo, el objeto (por su id del export),
+  las entregas que la sostienen con sus huellas, el efecto esperado con rango del 90 %, sus banderas, la regla que la
+  refutaría, la fecha de revisión y su huella. Una propuesta a la que le falte algo no pasa su esquema estricto
+  (contraprueba).
+- [ ] **Catálogo cerrado**: los tipos son los de la tabla «Catálogo inicial». No hay «subir el gasto», no se genera
+  un creativo y no se segmenta por edad o género. Una regla que produzca otro tipo pone la prueba en rojo.
+- [ ] **Propuestas que no se contradicen**: ninguna entrega propone mover presupuesto hacia un anuncio o conjunto que
+  la misma entrega marca como cansado, ni pausar el que otra propuesta manda probar. Esto pasa en el prototipo:
+  limpieza y revisión, «pasar el presupuesto al A» junto a «renovar el A». Contraprueba con ese caso exacto: sin la
+  regla de coherencia, la prueba sale en rojo.
+- [ ] **Una seguridad que se lee bien**:
+  - nunca sale «100 %»: con M simulaciones, el tope es «más de 99.9 %»;
+  - cada seguridad dice de qué afirmación es;
+  - el efecto que depende de un supuesto lo dice en la misma línea: «si se alcanza la meta del 75 %», «hasta +24:
+    supone que el costo por cita no sube al escalar».
+  Contraprueba: el prototipo da «100.0 %» y «+24 (estimado)», y la prueba lo rechaza.
+- [ ] **La frecuencia como la da Meta**: el cansancio usa la frecuencia que Meta da para cada anuncio y cada semana.
+  Nunca la promedia ni la rehace con sumas de filas (trampas de `frequency` en el glosario). Los conteos de personas
+  salen de los campos únicos (`unique_inline_link_clicks`), no de los clics.
+- [ ] **Supervisor de propuestas**: re-ejecuta desde las lecturas y rechaza la propuesta que traiga una cifra que no
+  esté en ellas, lenguaje causal sin prueba con reparto al azar, «incremental» sin grupo de control (RF-132) o una
+  promesa. Los casos-trampa se rechazan, cada uno por la regla que se esperaba.
+- [ ] **Umbrales medidos, no puestos**: sobre n réplicas de clínicas sintéticas con la verdad plantada, la evidencia
+  da por tipo la tasa de propuestas dañinas (pausar el anuncio plantado como mejor, mover presupuesto hacia el conjunto
+  plantado como peor) y la de útiles, con su banda. Contraprueba: con los umbrales en cero, la tasa dañina sube y la
+  prueba sale en rojo. El valor del umbral lo fija el laboratorio al ver la cifra.
+- [ ] **Reproducible**: mismos lotes, mismas decisiones y mismo catálogo dan las mismas propuestas. `verifica`
+  re-ejecuta y coincide. Otro umbral en el catálogo cambia la huella del catálogo y da «no coincide».
+- [ ] **Una por una, por huella exacta**: no existe un comando que apruebe varias. Aprobar exige el archivo del escrito
+  del cliente, que cita el id corto de esa propuesta (se guarda su huella, nunca su texto). Va en seco salvo
+  `--aplicar --confirmada-por`. Una propuesta que ya no está en la última entrega del workspace no tiene nada que
+  aprobar. Rechazar lleva un motivo de una lista cerrada. Una orden aprobada y no aplicada se puede anular, también
+  por escrito.
+- [ ] **El agente no decide**: el rol del agente no puede escribir decisiones ni órdenes (sabotaje en rojo). Nadie
+  puede editar ni borrar una decisión.
+- [ ] **La orden es manual y lo dice**: pasos exactos para el Administrador de anuncios, con valores de y para, y la
+  bandera de RF-77 si toca gasto. Se escribe en la carpeta del workspace; en pantalla solo van ids, huellas y estados.
+- [ ] **Dinámico, de punta a punta**: con una clínica sintética y al menos seis lotes semanales, donde unas órdenes se
+  aplican y otras no (plantado), el seguimiento dice cuáles se aplicaron, al menos en las que el export permite
+  saberlo, y el resultado frente a su regla. Donde no se puede saber, dice «no se puede saber con este export». Las
+  propuestas no decididas quedan superadas al llegar el lote siguiente.
+- [ ] **Aislamiento y solo agregados**: dos clínicas de la misma agencia (el caso peligroso: competidoras en la misma
+  ciudad) no ven propuestas, decisiones ni órdenes de la otra, por A2A y en la base. El canario en los nombres de los
+  anuncios y en los conteos de pacientes no sale en ningún artefacto, traza, salida del CLI ni mensaje de error.
+- [ ] **Borrado**: borrar un lote vacía el contenido de las órdenes que salieron de él. Las decisiones quedan, con
+  huellas y códigos, y la búsqueda del canario en la base, WAL incluido, pasa.
+- [ ] **Trazas y p95**: la skill nueva deja su árbol de trazas con la lista cerrada de claves y 0 descartados. Su p95
+  se mide como en la fase 6 del PRP-024, con el tamaño y el método declarados.
+- [ ] **La vista del laboratorio, dinámica, propositiva y accionable** (solo con clínicas sintéticas):
+  - trae las secciones del prototipo que el registro permite (pregunta 1), cada cifra sacada de la entrega del cerebro,
+    sin una cifra escrita en la página;
+  - al elegir otra semana, rehace las propuestas con los lotes hasta esa semana;
+  - el semáforo sale del catálogo;
+  - «Aprobar» y «Rechazar» muestran el mismo seco que `anuncios-decide` y aplican solo con confirmación;
+  - lo aprobado aparece como orden, y con la semana siguiente, su seguimiento;
+  - no acepta un workspace que no sea sintético (contraprueba).
+  Se prueba con Playwright: decidir una propuesta, avanzar una semana y ver su seguimiento.
+- [ ] `npm run validate` completo tras el commit, y el revisor fresco (RNF-7) re-ejecuta pruebas y sabotajes de cero.
+
+### Comportamiento Esperado (happy path, con una clínica sintética)
+
+1. La clínica baja su export de Meta (D-2) y arma su registro semanal en tres columnas: fecha, pacientes nuevos que
+   asistieron y lo que pagaron. Si el laboratorio aprueba la pregunta 1, arma también el embudo agregado por campaña.
+   Da por escrito su contribución por paciente nuevo, con su base (D-4), y, si quiere, su valor de vida con su fuente.
+2. El laboratorio carga los lotes como en el PRP-024. La conciliación de la clínica declara la etapa de la acción de
+   Meta y la del registro.
+3. `anuncios-pide --skill propuestas --lotes <ids>` levanta el agente en `127.0.0.1`. El agente lee los lotes del
+   workspace del token, corre los tres análisis, lee las decisiones y las órdenes abiertas del workspace, y aplica el
+   catálogo. Sale, como mucho, k propuestas ordenadas por valor esperado, más «seguir midiendo» cuando nada alcanza, y
+   la sección de seguimiento de las órdenes abiertas. Valida contra el esquema, anota la entrega con la huella del
+   catálogo y responde. En pantalla: estado, entrega, huella y ruta.
+4. El laboratorio entrega el paquete, y la clínica lo lee en el modelo que elija, con su cuenta (D-1). Decide cada
+   propuesta y contesta por el canal que prefiera: «Apruebo P-3f2a», «Rechazo P-91c0: ya la probamos».
+5. `anuncios-decide --propuesta <huella> --escrito <archivo> --persona <id>` muestra en seco qué se registraría. Con
+   `--aplicar --confirmada-por` anota la decisión y, si es aprobación, escribe la orden en la carpeta del workspace.
+6. La clínica ejecuta la orden en Meta.
+7. Con el export de la semana siguiente, el paso 3 se repite. La entrega dice, de cada orden, si se ve aplicada y si
+   la cifra cae dentro o fuera de la regla fijada al aprobar, o que no es concluyente. Las propuestas viejas sin
+   decidir ya no existen, y las nuevas salen con la evidencia nueva.
+8. Apelación: rechazar, anular una orden aprobada antes de aplicarla, pedir el análisis con otro export, `verifica` y
+   `borra`, como en el PRP-024.
+
+Con la clínica sintética, el laboratorio recorre los mismos pasos en la vista (fase 7). Ve las propuestas con el
+semáforo del prototipo, decide cada una, avanza una semana y ve el seguimiento.
+
+### Fuera de alcance
+
+- **Escribir en Meta**, usar un token de Meta o aplicar algo sin una persona (los modos mixto y agente). Exige revisar
+  la AISIA de datos reales (que dice «nada se aplica en Meta desde aquí»), el C3 del token, RF-77 y las reglas de los
+  CLI que mueven dinero (destructivos, en seco por omisión). Es la fase 17 del PRP-020 o un PRP aparte.
+- **Subir el gasto como propuesta**: subir sobre lo que Meta se atribuye es el primer daño de la AISIA («gasta de más
+  por atribución»). En su lugar, el catálogo propone medir la incrementalidad con grupo de control.
+- **Generar o revisar creativos y textos de anuncio**: generarlos pide un modelo (CDC), y la publicidad de servicios de
+  salud tiene regulación sanitaria en México. El cerebro propone *renovar* un anuncio cansado (`renovar_anuncio`). El
+  creativo nuevo lo hace la clínica o la agencia.
+- **Conectores automáticos**: Meta Marketing API, WhatsApp Business API, la API de la agenda y la carga diaria
+  programada que dibuja el prototipo. D-2 deja el export en manos del cliente, y el registro lo arma la clínica.
+- **Mandar algo a alguien**:
+  - el recordatorio a los pacientes: el cerebro lo propone (`mejorar_asistencia`) y la clínica lo hace con su agenda;
+  - el mensaje del lunes y la alerta inmediata por WhatsApp o correo son un canal de chat externo (C3 y C4, gate
+    humano). El canal de WhatsApp de la clínica lo cerró el laboratorio el 2026-10-20. El paquete trae el texto del
+    mensaje, y la agencia lo manda a mano (pregunta 8).
+- **Segmentar por edad, género u otro atributo de las personas**: en servicios de salud, excluir grupos es una
+  decisión con víctima (C4), y los desgloses de Meta solo dan perfiles de grupo.
+- **Datos de pacientes uno por uno**: nombres, teléfonos, tratamientos, diagnósticos, citas. El prototipo une cada
+  conversación con su cita por teléfono antes de anonimizar. Eso trata datos personales de pacientes de un servicio
+  de salud (sensibles en la LFPDPPP), así que queda fuera. Entran solo conteos agregados por semana (pregunta 1).
+- **Una interfaz para la clínica, y la vista del laboratorio con datos reales.** Con datos reales, D-1 deja la consulta
+  en el modelo del cliente (pregunta 6). La plataforma es la fase 17 del PRP-020.
+- Un narrador con modelo, o instrucciones para el modelo del cliente dentro del paquete: CDC aparte.
+- Un cliente real: espera la AISIA de datos reales firmada, su revisión para el vertical dental (Gobernanza), el
+  contrato con `/new-app` y la aceptación escrita de la clínica.
+
+### Lo que trae el prototipo y cómo lo toma este PRP
+
+La transcripción y la revisión completas están en `docs/goals/growth-nova-cerebro-prototipo.md`.
+
+| Del prototipo | Cómo lo toma este PRP |
+|---|---|
+| **1 · Lo que hay que hacer**: tarjetas en orden de impacto, semáforo y «3 cambios listos para aprobar» | Las propuestas del catálogo, ordenadas por valor esperado: **actuar** es un tipo que alcanza su umbral y se puede aprobar; **vigilar**, `renovar_anuncio` y lo que se acerca sin alcanzar; **esperar**, `seguir_midiendo`. Corrige lo que el prototipo hace mal: propuestas que se contradicen, «100.0 %», techos rotulados como estimados (criterios de éxito) |
+| **2 · Cuatro números**: costo por cita agendada, asistencia, costo por paciente nuevo, ingreso por $1 | Los cuatro, más el costo por paciente frente al de equilibrio con la contribución que declara la clínica (D-4): el ingreso por $1 es ingreso, no ganancia. Los dos primeros piden citas agendadas y llegadas en el registro (pregunta 1) |
+| **3 · Dónde se pierden los pacientes**: el embudo del clic al sillón | Clics únicos y contactos (leads o mensajes) salen de Meta; agendaron, llegaron e iniciaron, del registro agregado (pregunta 1). La fuga de asistencia da `mejorar_asistencia` |
+| **4 · Qué tratamiento atrae pacientes más baratos y rentables** | Por campaña si el registro trae los conteos por campaña (pregunta 1). Si no, lo de Meta por campaña y lo de la clínica en total, y lo dice |
+| **5 · ¿Llegaron por el anuncio?**: lo que Meta se atribuye contra lo que dicen en recepción | La conciliación del PRP-024 con la etapa declarada. «Dijeron que por el anuncio» es un conteo agregado más del registro, rotulado como aproximación (`ALCANCE_CONCILIACION`). Cuando lo concluyente pide un grupo de control, `medir_incrementalidad` |
+| **6 · Cansancio** del anuncio | `renovar_anuncio`, con la frecuencia semanal como la da Meta y la caída de la tasa de clics (Beta-Binomial). El 90 % y las 3.5 vistas del prototipo son candidatos que la fase 3 mide, no valores |
+| **7 · Lo que recibe el doctor**: el mensaje del lunes con «Responda Sí» | El texto va en el paquete, una línea por propuesta con su id corto. Se aprueba una por una («Apruebo P-3f2a»), nunca con un «Sí» a todo. La agencia lo manda a mano (pregunta 8) |
+| **8 · Cómo funciona por dentro**: conectar, unir y limpiar, analizar, interpretar con IA, entregar | Conectar es el export y el registro (D-2). Unir y limpiar es la carga por lotes del PRP-024, sin unir por teléfono. Analizar son los tres análisis del PRP-024 y `bayes/`. Interpretar son las reglas deterministas del catálogo, sin modelo (D-7): la narración la hace el modelo del cliente (D-1). Entregar es el paquete y la vista del laboratorio con sintéticos |
+| **El método**: Gamma-Poisson con 4,000 simulaciones, 2 % de pérdida esperada, 15 % de diferencia, 90 % y 3.5 vistas, meta de asistencia del 75 % | El 2 % es el `UMBRAL_RELATIVO` del kernel, con su fuente (Stucchio), y las 4,000 muestras son las de `metaDeClientes`. El 15 %, el 90 % y las 3.5 vistas se miden en la fase 3. La meta del 75 % es de la clínica, por escrito y con su base |
+| **Dinámico** (lo pidió el laboratorio) | Cada lote nuevo da una entrega nueva: propuestas nuevas, las viejas superadas y el seguimiento de lo aprobado. En la vista, elegir otra semana lo rehace |
+| **Propositivo** | El catálogo cerrado propone sin que se lo pidan: k propuestas, más «seguir midiendo» cuando nada alcanza |
+| **Accionable cuando se apruebe la propuesta** | Aprobación por huella exacta, una por una, con el escrito del cliente. La aprobada se vuelve orden en modo manual, y el export siguiente dice si se aplicó y qué dio. Aplicar en Meta al aprobar es otro PRP (pregunta 2) |
+
+---
+
+## Contexto
+
+### Referencias
+
+- `.claude/PRPs/PRP-024-growth-nova-anuncios-a2a.md`: almacén con RLS en dos niveles, skills, registro de entregas,
+  CLI, borrado verificado, trazas y p95. Sus Gotchas y Aprendizajes aplican tal cual.
+- `docs/goals/growth-nova-propuestas/aisia-anuncios-datos-reales.md` (sin firmar): §1 partes, §2 daños, §4 «Modo
+  manual» y «Atribución no es causa», §5 D-1 a D-7, y los disparadores de revisión de la cabecera.
+- `.claude/gobernanza/AISIA-growth-nova.md` (firmada el 2026-11-29): construir con sintéticos en loopback cabe en ella.
+- `.claude/specs/019-plataforma-t25/spec.md`: RF-72 a RF-77 (modos y RF-77: lo que sube el gasto espera a una persona
+  en cualquier modo), RF-92, RF-97 a RF-105 y RF-129 a RF-132.
+- `tools/growth-nova/src/creativos/` (`componentes.ts`, `estudio-ab.ts`, `conciliacion.ts`): `concilia`,
+  `roasDeEquilibrio`, `rentabilidad`, `ALCANCE_*`, `ADVERTENCIA_CORRELACIONAL`, `UMBRAL_META`, `DIAS_MINIMOS_META`.
+- `tools/growth-nova/src/bayes/` (`decision.ts`, `canales.ts`): Thompson para repartir (`decideCanales`), pérdida
+  esperada, `MINIMO_LEADS_CONVERSION`, `UMBRAL_RELATIVO` con su fuente.
+- `tools/growth-nova/src/anuncios/` (`entrega.ts`, `salida.ts`, `lotes.ts`, `borrado.ts`, `trazas.ts`) y
+  `src/pglite/`, `src/a2a/anuncios.ts`, `src/laboratorio/anuncios-cli.ts`, `src/contrato.ts`.
+- `tools/growth-nova/src/operacion/hil.ts`: semántica de la cola de aprobación (huella exacta, principal humano, una
+  decisión por huella; «aprobar no es ejecutar»).
+- `tools/growth-nova/src/supervisor/supervisor.ts` y `reglas/growth.json`: chequeos `cifra_derivada`,
+  `causal_con_experimento`, `promesa_con_fuente` y `dato_fuera_de_perimetro`, y el precedente del CDC.
+- `tools/growth-nova/src/laboratorio/calibracion.ts` y `src/sinteticos/`: medir contra la verdad plantada (lazo L6).
+- `tools/glosario-meta`: `paid_cac`, las entradas de leads (`actions_lead`, `evento_lead`) y las de mensajería. Una
+  cita o un término nuevo entra allí primero.
+- `productos/growth-nova.json`: el canal `a2a-local` y la propuesta se actualizan al cerrar.
+
+### Qué se reutiliza, qué falta
+
+| Pieza | De dónde | Cómo |
+|---|---|---|
+| Los tres análisis y sus lectores | `creativos/` | tal cual; la lectura de la clínica los envuelve y no cambia ninguna cifra |
+| Reparto entre conjuntos | `bayes/canales.ts` (`decideCanales`) | tal cual: leads por cada mil gastados por conjunto, con la tasa lead → paciente de toda la clínica |
+| Almacén, roles, RLS en dos niveles, candado | `pglite/` y `enInquilino` del trío | tablas nuevas con el mismo mecanismo |
+| Registro de entregas y `verifica` | `anuncios/entrega.ts` | más la huella del catálogo |
+| Borrado con canario | `anuncios/borrado.ts` | más el vaciado de las órdenes del lote |
+| Trazas | `anuncios/trazas.ts` y `./obs` de la plataforma | spans nuevos dentro de la lista cerrada |
+| Semántica de aprobación | `operacion/hil.ts` | huella exacta y principal humano; el estado vive en la base con RLS, no en `cola-<inquilino>.json`, que no tiene RLS ni borrado con constancia |
+| Chequeos del supervisor | `supervisor/` | se aplican a las propuestas; los que falten van al catálogo de CDC |
+| Falta | — | lectura de la clínica, catálogo y su carga, `propone`, orden, seguimiento, esquemas, sintéticos dentales con verdad plantada, calibración, skill, dos comandos, migración |
+
+### Decisiones de arquitectura
+
+- **Las propuestas no se guardan: se derivan.** Son una función pura de los lotes vivos, las decisiones del workspace
+  y el catálogo, y su huella va en la huella del resultado de la entrega. Aprobar re-deriva la última entrega de
+  propuestas del workspace (como `verifica`) y busca la huella pedida. Si ya no está, no hay nada que aprobar. Así
+  «superada» no es un estado que alguien escriba, y una propuesta no puede retocarse entre que se lee y se aprueba.
+- **El agente solo lee.** La skill nueva lee lotes, decisiones y órdenes, y anota su entrega como las otras tres (la
+  pregunta 1 del PRP-024 ya lo dio por solo lectura). Las decisiones y las órdenes las escribe solo el CLI, con el rol
+  de carga. No hay skill A2A que escriba, así que no se dispara la revisión de la AISIA por eso.
+- **La regla de refutación va dentro de la propuesta.** Cifra, dirección, umbral y lote en que se revisa quedan bajo
+  la huella que se aprueba: nadie mueve la meta después. El seguimiento la aplica tal cual.
+- **El seguimiento no es causa.** Comparar antes y después de una orden lleva siempre «antes y después, no causa: la
+  temporada y el resto de la cuenta también cambian». Solo cerrar o lanzar una prueba A/B habla de causa, y dentro de
+  la prueba (`ALCANCE_PRUEBA_AB`).
+- **«Aplicada» se lee del export, no de la palabra.** Un anuncio pausado deja de tener impresiones desde la fecha de la
+  orden, y un presupuesto movido se ve en el gasto diario del conjunto. Si el export no trae el nivel que hace falta,
+  el seguimiento dice «no se puede saber con este export» y no supone nada.
+- **k propuestas, ordenadas por valor esperado, y «seguir midiendo» como respuesta válida.** Es contra la fatiga de
+  aprobación (O3): el sistema no empuja a actuar cada semana. k vive en el catálogo (pregunta 5).
+- **El catálogo es un archivo versionado** (`reglas/propuestas.json`, con zod estricto) con los tipos, los umbrales
+  medidos con su evidencia, k y su versión. Su huella va en cada entrega. Cambiarlo es CDC, como `reglas/growth.json`.
+- **La orden vive y muere con su lote.** Guarda lo que el seguimiento necesita (objeto, de y para, regla), vence con el
+  lote que la produjo y se vacía con él. Después, el seguimiento dice «la orden se borró con su lote».
+- **El escrito del cliente no se guarda.** El CLI comprueba que cita el id corto de la propuesta y guarda su huella,
+  como la prórroga del PRP-024. El archivo se queda donde el laboratorio lo recibió, fuera del repo.
+- **El CLI no imprime cifras ni nombres**, igual que en el PRP-024. `anuncios-cli.ts` ya tiene 279 líneas: los dos
+  comandos nuevos van en su propio archivo para no pasar de 500.
+
+### Catálogo inicial
+
+Los umbrales salen de la fase 3; ninguno se escribe antes. «Objeto» es el id del anuncio o del conjunto en el export.
+
+| Tipo | Se propone cuando | La orden (modo manual) | Banderas | Cómo se sigue |
+|---|---|---|---|---|
+| `seguir_midiendo` | ninguna regla alcanza su evidencia mínima, o la prueba A/B duró menos de `DIAS_MINIMOS_META` | ninguna; dice qué export hace falta y cuándo | — | se rehace con el lote siguiente |
+| `pausar_anuncio` | componentes o prueba: probabilidad de ser el mejor y pérdida esperada pasan su umbral, con datos mínimos | pausar el anuncio en el Administrador de anuncios | correlacional si sale de componentes; reversible | sin impresiones desde la fecha; costo por lead y por paciente del conjunto frente a la regla |
+| `cerrar_prueba_ab` | prueba A/B: la regla del kernel y la de Meta (`UMBRAL_META`) se sostienen desde un día dado, con la duración mínima cumplida | terminar la prueba y dejar la celda ganadora | causal dentro de la prueba (`ALCANCE_PRUEBA_AB`) | la celda que queda mantiene su costo dentro del rango |
+| `lanzar_prueba_ab` | componentes: una diferencia correlacional que vale la pena probar con reparto al azar | crear la prueba con esas celdas, duración y reparto, con el presupuesto que ya existe | usa presupuesto; no sube el total | la prueba aparece en el export siguiente |
+| `mover_presupuesto` | Thompson entre conjuntos con costo por lead y la tasa lead → paciente de la clínica | mover tanto, de un conjunto a otro, sin cambiar el total | calidad del lead por conjunto no medida (supuesto; por campaña sí, si entra el embudo de la pregunta 1); techo optimista: al escalar sube el costo, y la tarjeta dice «hasta»; RF-77 si un conjunto sube | gasto diario de cada conjunto; leads y pacientes nuevos frente al rango esperado |
+| `bajar_gasto` | conciliación de la clínica: el veredicto concluyente «no se paga» | bajar el presupuesto diario de tanto a tanto | reduce alcance; lo gastado no vuelve | gasto y pacientes nuevos frente a la regla |
+| `medir_incrementalidad` | el costo por paciente pasa el equilibrio solo con lo que Meta se atribuye (sin veredicto concluyente) | diseñar un estudio con grupo de control: cuál, cuánto dura y qué decide | no mide nada hasta que exista el estudio | el estudio aparece en el export siguiente |
+| `corregir_medicion` | mezcla de atribución (RF-102), bases distintas, días sin fila o etapa sin declarar | qué volver a exportar o declarar, con la consulta indicada | — | el lote siguiente ya no trae el aviso |
+| `renovar_anuncio` | cansancio: la frecuencia semanal del anuncio (la que da Meta, sin promediar) pasa su umbral, y la probabilidad de que su tasa de clics bajara (Beta-Binomial, primeras semanas contra últimas) pasa la suya | renovar la imagen o el texto (lo hace la clínica o la agencia; el cerebro no lo genera). Mientras tanto no se le mueve presupuesto (coherencia) | la temporada también baja los clics; el creativo nuevo sigue la regulación sanitaria de la publicidad | frecuencia y tasa de clics del anuncio renovado |
+| `mejorar_asistencia` | solo si el registro trae citas agendadas y llegadas (pregunta 1): la asistencia queda bajo la meta que la clínica declara por escrito, con una probabilidad que pasa su umbral | no es una orden en Meta. Es una propuesta a la clínica (recordatorio 24 h antes, confirmar por mensaje, pedir anticipo): ella elige y lo hace con su agenda | el efecto supone llegar a la meta (supuesto); el cerebro no le manda nada a ningún paciente | la asistencia frente a la regla, antes y después, no causa |
+
+En la vista, **actuar** es un tipo que alcanzó su umbral y se puede aprobar; **vigilar**, `renovar_anuncio` y lo que se
+acerca sin alcanzar; **esperar**, `seguir_midiendo`. La regla de coherencia corre después de todas: si dos propuestas
+chocan, gana la que protege (`renovar_anuncio` antes que `mover_presupuesto` hacia ese anuncio), y la otra sale como
+«esperar» con el motivo.
+
+### Arquitectura propuesta
+
+```
+tools/growth-nova/
+├── reglas/propuestas.json            # catálogo versionado; cambiarlo es CDC
+├── migraciones/propuesta-anuncios.sql  # + gn_decisiones, gn_ordenes, + huella_catalogo (idempotente, sin aplicar)
+├── src/cerebro/                      # núcleo puro: sin PGlite, sin SDK, sin sinteticos/
+│   ├── clinica.ts        # lectura de la clínica: etapas, costo por paciente nuevo, equilibrio (sobre concilia)
+│   ├── catalogo.ts       # carga y valida el catálogo; su huella
+│   ├── propone.ts        # (lecturas, decisiones, órdenes, catálogo) → propuestas con evidencia y refutación
+│   ├── orden.ts          # propuesta aprobada → orden en modo manual
+│   ├── seguimiento.ts    # orden + lote siguiente → ¿aplicada? ¿resultado frente a su regla?
+│   └── salida.ts         # esquemas estrictos de la entrega del cerebro
+├── src/sinteticos/clinica-dental.ts  # clínicas con verdad plantada (solo pruebas y medición, L2)
+├── src/laboratorio/calibracion-cerebro.ts  # tasas de propuestas dañinas y útiles
+├── src/laboratorio/cerebro-cli.ts    # anuncios-propuestas, anuncios-decide
+├── src/a2a/anuncios.ts               # + growth-nova.anuncios_propuestas
+├── src/contrato.ts                   # + la skill y los dos comandos (contrato 0.3.0)
+├── evidencia/calibracion-cerebro.json, p95-anuncios.json
+└── pruebas/cerebro-*.ts
+tools/glosario-meta/src/entradas/     # + términos de la clínica, con cita o fórmula
+src/features/cerebro-anuncios/        # la vista del laboratorio (solo sintéticos), con su enchufe.json
+src/app/(main)/laboratorio-cerebro-anuncios/page.tsx  # force-dynamic, como laboratorio-crecimiento
+```
+
+### Modelo de datos (propuesta, sin aplicar; se cierra al entrar a la fase 4)
+
+> En la misma base PGlite del PRP-024, fuera del repo, y **sin respaldo** (decisión del 2026-12-06). Si se pierde la
+> máquina se pierden las decisiones; la clínica conserva sus escritos. RPO y RTO siguen «desconocidos» (GATE 3).
+
+```sql
+alter table gn_entregas add column if not exists huella_catalogo text;  -- null en las tres skills del análisis
+
+create table if not exists gn_decisiones (  -- solo se agrega; huellas y códigos, sin contenido
+  n bigint generated always as identity primary key,
+  agencia text not null, espacio text not null,
+  propuesta text not null,                -- huella de la propuesta
+  entrega text not null,                  -- la entrega de propuestas de donde salió
+  tipo text not null,                     -- tipo del catálogo
+  accion text not null check (accion in ('aprueba','rechaza','anula')),
+  motivo text,                            -- lista cerrada; obligatorio al rechazar o anular
+  huella_escrito text not null,           -- huella del escrito del cliente, nunca su texto
+  persona text not null, confirmada_por text not null, cuando timestamptz not null
+);
+
+create table if not exists gn_ordenes (
+  agencia text not null, espacio text not null, orden text not null,
+  propuesta text not null, lote text not null,  -- el lote que la sostuvo
+  contenido text,                          -- objeto, de y para, regla; storage external; null tras borrar
+  huella_contenido text not null,
+  emitida_en timestamptz not null, vence_en timestamptz not null, borrado_en timestamptz,
+  primary key (agencia, espacio, orden)
+);
+
+-- RLS habilitada y FORZADA en las dos, con la misma política de dos niveles (app.agencia y app.espacio).
+-- growth_nova_analisis: select en gn_decisiones y gn_ordenes (borrado_en is null). Nada más.
+-- growth_nova_carga: insert en gn_decisiones; insert en gn_ordenes y update solo para vaciar (contenido, borrado_en).
+-- Disparadores: una sola aprobación o rechazo por propuesta; anular solo una orden aprobada y vigente; el contenido
+--   de una orden solo se vacía. Ningún rol tiene DELETE ni TRUNCATE.
+```
+
+---
+
+## Gobernanza
+
+### Modelo de amenazas (control C3), ¿quién nos ataca?
+
+- **Activos que toca**, por daño: los lotes de la clínica (gasto, pacientes nuevos e ingresos agregados, su
+  contribución); las propuestas y órdenes, que revelan la estrategia de una clínica a su competidora; el registro de
+  decisiones; el secreto de los tokens y el del colector (efímeros).
+- **Fronteras que cruza**:
+  - el export y el registro (no confiables, como en el PRP-024);
+  - **el escrito de aprobación**, que llega por un canal que elige el cliente y puede no ser de quien dice ser;
+  - la petición A2A (el workspace sale del token);
+  - **la vista del laboratorio**: una página de la app con botones que escriben decisiones. Solo abre workspaces
+    sintéticos, y cada escritura pasa por el seco y la confirmación, como en el CLI;
+  - la terminal del laboratorio, que lee un modelo con cuenta del laboratorio (D-1 la deja fuera para las cifras).
+- **Atacante relevante**:
+  - **O1**: inyección por el nombre de un anuncio. Las reglas del catálogo no leen nombres, y la orden lleva el nombre
+    solo en el archivo del workspace, nunca en la terminal.
+  - **O2**: un export alterado (como en el PRP-024) o **una aprobación que no es del cliente**, por ejemplo alguien de
+    la agencia que aprueba por él. El escrito tiene que citar el id corto de la propuesta y quedan su huella, quién lo
+    recibió y quién confirmó. La identidad de quien escribe no se verifica técnicamente.
+  - **O3**: **la fatiga de aprobación, que aquí es el atacante principal**: propuestas cada semana y una clínica que
+    aprueba sin leer. Mitigaciones: una aprobación por propuesta, sin «aprobar todas»; k chico; banderas arriba;
+    «seguir midiendo» como respuesta válida; y el seguimiento enseña qué dio cada orden aprobada.
+  - **O6**: el rol del agente no escribe decisiones ni órdenes, no tiene bypass ni DELETE.
+  - **O4 y O5**: sin modelo ni dependencias nuevas; PGlite 0.5.8 y `@a2a-js/sdk` 1.3.0 siguen pineados.
+- **Controles**: cada criterio de éxito con su sabotaje en rojo (RNF-6), el supervisor sobre las propuestas, y
+  `127.0.0.1` para el agente y el colector.
+- **Brechas que quedan abiertas a propósito**:
+  - la identidad de quien aprueba (ver O2): la cierra el acuerdo (D-5) nombrando a la persona que aprueba;
+  - nada técnico impide que el agente del laboratorio abra la carpeta del workspace, donde ahora también hay órdenes.
+    La regla `deny` de `settings.json` que recomendó el PRP-024 sigue siendo un CDC aparte, recomendado antes del
+    primer cliente;
+  - todo vive en una máquina.
+
+### Evaluación de impacto / AISIA (control C4), ¿a quién dañamos sin atacante?
+
+> Construir y probar con clínicas sintéticas en loopback cabe en la AISIA firmada del 2026-11-29. **Una clínica real
+> no**: espera la AISIA de datos reales firmada (D-3 a D-5) **y su revisión para el vertical dental**, porque su §1 no
+> nombra a los pacientes ni al sector salud. La fase 8 deja esa revisión como propuesta sin firmar.
+
+- **Partes afectadas**:
+  - la clínica, que decide gasto con estas propuestas;
+  - la agencia, que responde por ellas;
+  - **los pacientes de la clínica**, que no firman nada: sus datos no entran (tres columnas agregadas por día, sin
+    tratamiento ni nombre);
+  - **las personas que ven los anuncios**, pacientes posibles de un servicio de salud: lo que se pausa, se mueve o se
+    prueba cambia quién recibe la información;
+  - **otra clínica de la misma agencia**, competidora: aislamiento en dos niveles;
+  - el laboratorio, que opera.
+- **Daño posible con el sistema operando bien**:
+  - **Mover dinero hacia leads baratos que no asisten.** El costo por lead difiere por conjunto, pero la tasa lead →
+    paciente es de toda la clínica. Lo mitiga la bandera «calidad del lead no medida», y la calibración mide cuántas
+    veces pasa con la verdad plantada.
+  - **Pausar lo que funcionaba** por leer causa en una diferencia correlacional. Lo mitigan la bandera de
+    `ADVERTENCIA_CORRELACIONAL`, los umbrales medidos y `lanzar_prueba_ab` como alternativa.
+  - **Leer «aprobada» como «aplicada».** Lo mitiga que la orden dice que es manual y que el seguimiento la lee del
+    export.
+  - **Leer el seguimiento como causa.** Lo mitiga el rótulo «antes y después, no causa» en cada seguimiento.
+  - **Inflar el equilibrio con el valor de vida declarado.** Lo mitiga que lo concluyente use solo lo cobrado en el
+    periodo y que el valor de vida salga aparte, como supuesto.
+  - **Una clínica chica con pocos pacientes por semana** recibe rangos anchos y casi siempre «seguir midiendo». Es lo
+    correcto, y se le dice por qué.
+  - **Sello de goma** (O3, también sin atacante): aprobar cada semana sin leer.
+- **Reversibilidad**: pausar y reactivar se deshacen. Mover o bajar presupuesto se deshace hacia adelante; lo gastado
+  no vuelve. Una orden aprobada y no aplicada se anula por escrito. El cerebro no ejecuta nada en Meta.
+  **Vía de apelación**: rechazar con motivo, anular, pedir el análisis con otro export, `verifica` y borrar.
+- **Infirmable**: lo que recaiga sobre los pacientes. Aquí el rediseño es que sus datos no entran y que el catálogo no
+  segmenta personas, no que alguien lo firme.
+- **Decisión**: **mitigar**, con sintéticos en loopback ahora. Con una clínica real, la revisión de la AISIA de datos
+  reales decide.
+
+---
+
+## Blueprint (Assembly Line)
+
+> Solo fases. Las subtareas se generan al entrar a cada una con `/bucle-agentico`. Al empezar:
+> `npm --prefix tools/growth-nova run prueba` y `npm run prueba:tools -- trio growth-nova` en verde, y la huella de las
+> tres skills del análisis sobre los lotes de las pruebas anotada como línea base.
+
+### Fase 1: La clínica sintética y su lectura
+**Estado**: hecha el 2026-12-06, en la rama `growth-nova/cerebro-anuncios`. Construido:
+- `src/sinteticos/clinica-dental.ts`, con el caso del prototipo plantado;
+- `src/cerebro/` (`clinica.ts`, `embudo.ts`, `semanas.ts`, `terminos.ts`);
+- la regla `regla_conversiones_personalizadas_salud` en el glosario, con su cita verificada;
+- `pruebas/cerebro-clinica.ts`: 12 pruebas y 13 sabotajes en rojo.
+Growth NOVA queda en 126/126, el glosario en 40/40 y el trío en 143/143. La línea base de las tres skills se tomó sobre
+`18182aff` y está fijada en la prueba.
+**Objetivo**: clínicas dentales sintéticas con la verdad plantada (anuncios, conjuntos, leads, tasa lead → paciente,
+pacientes nuevos e ingresos por semana, y efectos plantados de órdenes aplicadas y no aplicadas). Si el laboratorio
+aprueba la pregunta 1, también el embudo agregado por semana y campaña. Llevan la frecuencia y el alcance semanales
+por anuncio, un anuncio que se cansa y el caso exacto del prototipo: el anuncio más barato es el cansado. La lectura de
+la clínica, con etapas declaradas, costo por paciente nuevo y equilibrio, sobre `concilia`. Los términos nuevos en el
+glosario. Antes de usar un evento de Meta para clínicas, se verifica con cita qué restringe Meta a los anunciantes de
+salud y bienestar (ver Gotchas).
+**Validación**:
+- las huellas de las tres skills del análisis, idénticas a la línea base;
+- las sumas del embudo cuadran con las de Meta y el registro, como en el prototipo;
+- el aviso de RF-103 no sale entre lead y paciente, y sí entre etapas iguales;
+- sin etapa declarada, la carga se detiene;
+- «no se paga» solo con lo observado, y el valor de vida aparte;
+- cada término de la salida tiene su entrada del glosario o su fórmula propia (RF-129, RF-130);
+- L2: el núcleo no importa los sintéticos dentales.
+
+### Fase 2: El catálogo de propuestas y su supervisor
+**Objetivo**: `reglas/propuestas.json` con los diez tipos y los umbrales todavía sin valor; la regla de coherencia y
+la forma de decir la seguridad; `propone`, `orden` y los
+esquemas estrictos; los chequeos del supervisor sobre las propuestas.
+**Validación**:
+- una propuesta incompleta no pasa su esquema;
+- un tipo fuera del catálogo pone la prueba en rojo;
+- los casos-trampa (cifra inventada, causa sin prueba, «incremental», promesa, el nombre de un anuncio en un texto
+  libre) se rechazan, cada uno por su regla;
+- el caso del prototipo (mover presupuesto hacia el anuncio cansado) no sale: sale `renovar_anuncio`, y el
+  movimiento queda en «esperar» con su motivo. Sin la regla de coherencia, la prueba sale en rojo;
+- ninguna seguridad sale como «100 %», y todo efecto que depende de un supuesto lo nombra (contraprueba con las
+  tarjetas del prototipo);
+- mismas entradas, misma huella; otro catálogo, otra huella.
+
+### Fase 3: Calibración contra la verdad plantada
+**Objetivo**: medir, por tipo y en n réplicas, la tasa de propuestas dañinas y útiles en función de cada umbral, con
+la banda y la semilla declaradas, en `evidencia/calibracion-cerebro.json`. El laboratorio fija los umbrales al ver la
+tabla.
+**Validación**:
+- la evidencia trae n, semilla, tamaños, método y la curva por umbral;
+- con los umbrales en cero, la tasa dañina sube (contraprueba);
+- **el catálogo con los umbrales fijados entra por su CDC** (propuesta de entrada fuera del registro; la firma es del
+  laboratorio).
+
+### Fase 4: La skill A2A de propuestas
+**Objetivo**: `growth-nova.anuncios_propuestas` en el contrato, de solo lectura. Su entrada son solo referencias a
+lotes. Incluye la migración, el seguimiento de órdenes abiertas en la salida, la huella del catálogo en el registro de
+entregas, los spans dentro de la lista cerrada, el rechazo para un inquilino real de todo lo que no sea análisis, y el
+p95 medido.
+**Validación**:
+- la Agent Card sale del contrato (L15);
+- dos clínicas de la misma agencia no se ven, por A2A y en la base;
+- el canario no sale en ningún artefacto ni traza;
+- `verifica` reproduce una entrega de propuestas, y otro catálogo da «no coincide»;
+- el p95 de la skill nueva va en la evidencia y en el README.
+
+### Fase 5: Decidir una por una y emitir la orden
+**Objetivo**: `anuncios-propuestas` (ids, tipos, banderas y huellas, sin cifras) y `anuncios-decide`: aprueba,
+rechaza o anula, en seco salvo `--aplicar --confirmada-por`, con el escrito del cliente; la orden en la carpeta del
+workspace; el borrado que vacía las órdenes del lote.
+**Validación**:
+- una propuesta superada no tiene nada que aprobar;
+- un escrito que no cita el id corto se rechaza;
+- no se puede decidir dos veces;
+- el rol del agente no escribe decisiones (sabotaje);
+- la salida de los dos comandos sobre datos con canario no trae ni el canario ni una cifra;
+- tras `borra`, el contenido de la orden no está en ningún archivo de la base.
+
+### Fase 6: El lazo dinámico de punta a punta
+**Objetivo**: seis o más semanas de una clínica sintética: lote → propuestas → decisiones plantadas → órdenes
+aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
+**Validación**:
+- el seguimiento acierta qué órdenes se aplicaron donde el export permite saberlo, y dice «no se puede saber» donde no;
+- el resultado frente a la regla cae del lado del efecto plantado, o sale «no concluyente» cuando el efecto plantado
+  es menor que el ruido;
+- el rótulo «antes y después, no causa» está en todo seguimiento que no sale de una prueba A/B;
+- una corrida repetida da las mismas huellas.
+
+### Fase 7: La vista del laboratorio
+**Objetivo**: el prototipo en la app del template, sobre la entrega del cerebro de una clínica sintética, en
+`/laboratorio-cerebro-anuncios`, con las secciones del prototipo que el registro permite (pregunta 1).
+- **Dinámica**: corre al abrir la página (`force-dynamic`), y elegir otra semana rehace las propuestas con los lotes
+  hasta esa semana.
+- **Propositiva**: el semáforo y el orden salen del catálogo.
+- **Accionable**: «Aprobar» y «Rechazar» muestran el seco de `anuncios-decide` y aplican con confirmación. Lo aprobado
+  aparece como orden y, con la semana siguiente, su seguimiento.
+- Usa su propia base de sintéticos, nunca la del CLI (PGlite: un proceso por carpeta).
+**Validación**:
+- Playwright: decidir una propuesta, avanzar una semana y ver su seguimiento;
+- cada cifra de la página sale de la entrega: con otra semilla cambian todas (contraprueba de una cifra escrita a mano);
+- un workspace que no sea sintético se rechaza (contraprueba);
+- «100 %» no aparece nunca, y el caso del anuncio cansado sale como en la fase 2;
+- el `enchufe.json` declara solo abrir la vista (efecto «lee»). Decidir no es una intención que el enrutador por voz
+  o por texto pueda disparar: se hace con un clic y su confirmación en la página.
+
+### Fase 8: Validación final
+**Objetivo**: sistema funcionando de punta a punta y documentado.
+**Validación**:
+- [ ] `npm --prefix tools/growth-nova run prueba` y `npm run prueba:tools -- trio growth-nova` en verde;
+- [ ] `npm run validate` completo tras el commit, incluidos `verifica:productos` y `verifica:inventario` (un PRP
+  nuevo mueve la vista del inventario: `npm run inventario:vista`);
+- [ ] README de growth-nova (qué hace, qué no, casos de uso con la clínica, infraestructura con el p95 nuevo);
+- [ ] `productos/growth-nova.json`: el canal `a2a-local` nombra la skill nueva y la propuesta, el cerebro;
+- [ ] propuesta sin firmar de la revisión de la AISIA de datos reales para el vertical dental, en
+  `docs/goals/growth-nova-propuestas/`, con su `INDICE.md` al día;
+- [ ] propuesta de entrada de la bitácora CDC fuera del registro, con el diff del catálogo y su evidencia;
+- [ ] revisor fresco (RNF-7): re-ejecuta pruebas y sabotajes de cero, y cada hallazgo se cierra con prueba y
+  contraprueba;
+- [ ] criterios de éxito cumplidos y la memoria del proyecto (`project/growth-nova.md`) al día.
+
+---
+
+## Preguntas para el laboratorio (respondidas el 2026-12-06)
+
+1. **El embudo de la clínica**: ¿el registro semanal trae citas agendadas, llegadas e inicios de tratamiento, y
+   «dijeron que por el anuncio», por campaña? Siempre agregados: la clínica cuenta por campaña en su sistema y aquí
+   solo llegan los totales, sin pacientes ni teléfonos. ¿Y la meta de asistencia, por escrito y con su base?
+   - Sin el embudo no hay secciones 3 a 5 del prototipo, ni dos de sus cuatro números, ni `mejorar_asistencia`.
+   - Con él, `mover_presupuesto` mide la calidad del lead por campaña en lugar de suponerla.
+   Propuesta: sí, con sintéticos en este PRP, como un tipo de lote nuevo (`embudo`) que no cambia el registro de
+   RF-104. Para una clínica real lo cubre la revisión de la AISIA para el vertical dental.
+   **Decidido el 2026-12-06**: sí: embudo agregado por semana y campaña, con sintéticos, como lote `embudo` aparte del registro de RF-104; la meta de asistencia, por escrito con su base.
+2. **«Accionable»**: ¿alcanza con una orden en modo manual que la clínica ejecuta en Meta, o el prototipo aplica en
+   Meta al aprobar? Propuesta: manual. Aplicar en Meta reabre la AISIA de datos reales, pide el C3 del token y cae bajo
+   RF-77 y las reglas de los CLI que mueven dinero: es otro PRP.
+   **Decidido el 2026-12-06**: orden en modo manual; aplicar en Meta es otro PRP.
+3. **El valor del paciente**: ¿lo concluyente solo con lo cobrado en el periodo, y el valor de vida aparte como
+   supuesto? Propuesta: sí.
+   **Decidido el 2026-12-06**: sí: lo concluyente solo con lo cobrado en el periodo; el valor de vida aparte, como supuesto.
+4. **Quién aprueba**: ¿solo la persona de la clínica que nombre el acuerdo (D-5), o también la agencia con mandato
+   escrito? Propuesta: la persona del acuerdo; la agencia solo si el acuerdo le da el mandato por escrito.
+   **Decidido el 2026-12-06**: la persona del acuerdo; la agencia solo con mandato escrito en el acuerdo.
+5. **k**: ¿cuántas propuestas por entrega? El prototipo enseña seis tarjetas, de las que tres se aprueban.
+   Propuesta: hasta tres que se aprueban (actuar), más las de vigilar y esperar, que no se aprueban. Se revisa con el
+   seguimiento.
+   **Decidido el 2026-12-06**: hasta tres que se aprueban, más las de vigilar y esperar.
+6. **La vista con datos reales**: ¿la vista del laboratorio se abre alguna vez con las cifras de una clínica real?
+   Propuesta: no en este PRP. Con datos reales manda D-1, y una pantalla de la agencia con las cifras de un cliente es
+   una superficie nueva que pide su revisión de la AISIA.
+   **Decidido el 2026-12-06**: no en este PRP: la vista solo con sintéticos.
+7. **El QUÉ**: ¿basta este PRP, o se escribe ya una enmienda de la spec 019 (RF-133 en adelante)? Propuesta: basta
+   este PRP para el laboratorio, y la enmienda se escribe cuando el cerebro vaya a la plataforma (fase 17).
+   **Decidido el 2026-12-06**: basta este PRP; la enmienda de la spec 019, cuando vaya a la plataforma.
+8. **El mensaje del lunes**: ¿cómo le llega al dentista? Propuesta: el paquete trae el texto listo, con una línea
+   por propuesta y su id corto, y la agencia lo manda a mano por su canal. La respuesta aprueba una por una, nunca con
+   un «Sí» a todo. Mandarlo en automático por WhatsApp es otro PRP, con C3 y C4.
+   **Decidido el 2026-12-06**: el paquete trae el texto y la agencia lo manda a mano; la respuesta aprueba una por una.
+9. **El CDC**: ¿confirma que el catálogo entra por CDC de radio herramienta con la capa A, como las reglas del
+   supervisor el 2026-11-29?
+   **Decidido el 2026-12-06**: sí: CDC de radio herramienta con la capa A, firmado por el laboratorio en la fase 3.
+
+---
+
+## 🧠 Aprendizajes (Self-Annealing / Neural Network)
+
+> Esta sección CRECE con cada error encontrado durante la implementación.
+
+### 2026-12-06: el borrador del PRP se escribió sin ver el prototipo
+- **Error**: el agente que redactó el PRP no pudo abrir el artefacto ajeno y rellenó el prototipo con supuestos.
+- **Fix**: el laboratorio pasó capturas, se transcribieron y revisaron (`docs/goals/growth-nova-cerebro-prototipo.md`)
+  y el PRP se corrigió contra ellas antes de aprobarlo.
+- **Aplicar en**: todo PRP que parta de un prototipo. Si no se pudo ver, se piden capturas antes de redactar.
+
+### 2026-12-06: la misma página de Meta en dos rutas no dice lo mismo
+- **Error**: la cita de la restricción de salud no estaba en `documentation/ads-commerce/.../custom-conversion`, y sí
+  en `docs/marketing-api/reference/custom-conversion/`.
+- **Fix**: la entrada cita la ruta donde `verifica-citas.mjs` encontró el texto literal.
+- **Aplicar en**: toda cita nueva del glosario. La URL es la que verificó el script, no la que se supone equivalente.
+
+### 2026-12-06: una clínica cuenta contactos con dos acciones
+- **Error**: `leeVentasMeta` lee una acción, y una clínica tiene leads del formulario y conversaciones de WhatsApp.
+- **Fix**: `leeContactosDeMeta` lee cada acción con el mismo lector y las suma por día, sin tocar `creativos/`.
+- **Aplicar en**: toda lectura nueva que necesite más de una acción. Se envuelve el lector, no se reescribe, y la línea
+  base de las huellas lo vigila.
+
+---
+
+## Gotchas
+
+- [x] **Meta y los anunciantes de salud** (verificado el 2026-12-06).
+  - **Lo que Meta sí dice, con cita**: desde el 2025-09-02 marca y bloquea las conversiones personalizadas que sugieren
+    una condición de salud. Entró al glosario como `regla_conversiones_personalizadas_salud`, con la cita literal de
+    la página de Custom Conversions. Dice lo mismo de los públicos personalizados y similares.
+  - **Consecuencia**: la clínica mide con eventos estándar (lead, conversación) y no nombra una conversión
+    personalizada por un tratamiento.
+  - **Lo que ninguna de las páginas revisadas dice**: si estas restricciones aplican en México, ni si los anunciantes
+    de salud tienen limitados los eventos estándar. Queda **desconocido**. El cerebro lee lo que trae el export y no
+    supone que hay compras ni citas.
+- [ ] **En una clínica, `action_values` suele venir vacío**: un lead no trae valor. El ROAS de Meta sale nulo y lo que
+  cuenta es el MER contra lo registrado.
+- [ ] **RF-103 compara etapas**: leads contra pacientes siempre da «Meta se atribuye más». Sin la etapa declarada,
+  el aviso miente.
+- [ ] **Pocos pacientes por semana**: con `MINIMO_LEADS_CONVERSION` y una clínica chica, la mayoría de las semanas
+  saldrá «seguir midiendo». No se baja el mínimo para que haya propuestas.
+- [ ] **La temporada dental** (diciembre, regreso a clases, aguinaldo) mueve la demanda: el seguimiento de antes y
+  después la absorbe como si fuera efecto de la orden. De ahí el rótulo.
+- [ ] **Una orden que se ejecuta a medias** (pausa uno de dos anuncios) se ve en el export como «aplicada en parte».
+  El seguimiento lo dice así y no la redondea.
+- [ ] **El id corto de una propuesta tiene que ser legible y no chocar** con el patrón que `verify:gobernanza` lee
+  como identificador de caso (una «T» mayúscula seguida de dígitos). Usar otra letra, como «P-» más hexadecimal.
+- [ ] **Antes de `concilia` hay que comprobar que el parámetro llega a la salida** (aprendizaje del PRP-024 sobre
+  `ausenteEsCero`): con huecos sin declarar, la rentabilidad sale nula y una contraprueba de semilla o margen pasa en
+  verde al revés.
+- [ ] **La frecuencia no se promedia** (glosario, `frequency`): el prototipo dice «4.0 veces en promedio por semana»
+  y su gráfica termina en ~4.3. La frecuencia de un periodo se le pide a Meta para ese periodo
+  (`time_increment`), y con desgloses horarios Meta devuelve 0, no nulo.
+- [ ] **Clics no son personas**: «8,130 personas hicieron clic» en el prototipo son clics. Personas son los campos
+  únicos, que además son estimados y no se suman entre filas.
+- [ ] **«100 %» con 4,000 muestras**: la resolución es 1/4000. Si ninguna muestra contradice, se dice «más de 99.9 %».
+- [ ] **PGlite admite un proceso por carpeta** (`base.lock`, PRP-024): la vista no abre la base del CLI. Usa la suya,
+  de sintéticos, en memoria o en su propia carpeta.
+- [ ] **Turbopack rastrea el disco que toca un route handler** (aprendizajes del stack): la página de la vista importa
+  el `dist` de growth-nova, y la base de sintéticos se crea con `mkdtemp` o en memoria, nunca en una ruta de `process.env`.
+- [ ] **La calibración genera muchas filas**: los generadores de `sinteticos/` sacan la binomial como suma de
+  uniformes (PRP-024). Las pruebas usan tamaños chicos, y la evidencia, el tamaño completo.
+
+## Anti-Patrones
+
+- NO cambiar una cifra de RF-97 a RF-105: el cerebro envuelve, no reescribe (L1 lo vigila).
+- NO poner un umbral a ojo: se mide en la fase 3 y lo fija el laboratorio.
+- NO proponer subir el gasto, un creativo nuevo ni segmentar personas.
+- NO aprobar varias propuestas con un comando, ni aprobar sin el escrito del cliente.
+- NO guardar el texto del escrito del cliente, ni imprimir en la terminal una cifra o un nombre.
+- NO dejar que el agente escriba decisiones u órdenes, ni conceder DELETE o BYPASSRLS (C7).
+- NO presentar el seguimiento de antes y después como causa, ni lo atribuido como incremental (RF-132).
+- NO llamar a Meta ni guardar un token de Meta.
+- NO cambiar el catálogo sin CDC (C1), ni meter instrucciones para un modelo en el paquete.
+- NO usar `sinteticos/` en el camino de un inquilino real (L2).
+
+---
+
+*PRP pendiente de aprobación. No se ha modificado código.*

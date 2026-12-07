@@ -11,9 +11,9 @@ Cada entrada dice qué es la cifra (la definición de Meta, citada con su URL y 
 | Anuncios | 70 | 33 | 11 | 0 | 0 | 114 |
 | Orgánico | 138 | 0 | 4 | 0 | 3 | 145 |
 | Mensajería | 68 | 7 | 7 | 0 | 1 | 83 |
-| Medición | 62 | 29 | 1 | 0 | 0 | 92 |
+| Medición | 63 | 29 | 1 | 0 | 0 | 93 |
 | Negocio | 0 | 0 | 4 | 9 | 1 | 14 |
-| **total** | 338 | 69 | 27 | 9 | 5 | 448 |
+| **total** | 339 | 69 | 27 | 9 | 5 | 449 |
 
 Agregación: **aditiva** se suma · **razón de sumas** se recalcula con las sumas, nunca se promedia · **no aditiva deduplicada** solo la da Meta en el nivel pedido · **semiaditiva** (foto) se suma entre cuentas y se toma la última en el tiempo · **razón sin componentes** la da Meta ya calculada y no se recombina · **estimada o modelada** se usa en su nivel · **máximo** es el pico entre filas · **no aplica**: una regla. *En desarrollo* (Meta: «in development») puede cambiar de definición: no se compara contra el pasado.
 
@@ -4648,7 +4648,7 @@ Fuente: Meta for Developers, <https://developers.facebook.com/documentation/busi
 - **Trampas**: Mezclar categorías: marketing y utility tienen tarifas muy distintas. · Esperar COST con línea de crédito de un Solution Partner: no viene.
 - **Notas**: Sirve para contrastar la tarjeta de tarifas con lo que Meta reporta.
 
-## Medición (92)
+## Medición (93)
 
 | id | Nombre | Fórmula | Unidad | Clase | Agregación | Vigencia |
 |---|---|---|---|---|---|---|
@@ -4730,6 +4730,7 @@ Fuente: Meta for Developers, <https://developers.facebook.com/documentation/busi
 | `prueba_ab_duracion_minima` | Regla: una prueba A/B dura al menos 7 días | `Con menos de 7 días el resultado es menos fiable, y se avisa.` |  | centro-de-ayuda | no-aplica | vigente |
 | `prueba_ab_informal` | Regla: una prueba informal no es una prueba A/B | `Comparar campañas o anuncios sin el estudio de Meta (públicos traslapados, presupuestos distintos) no da un resultado fiable.` |  | centro-de-ayuda | no-aplica | vigente |
 | `regla_atribucion_por_conjunto` | Regla: cada conjunto tiene su configuración de atribución | `La configuración de atribución es del conjunto; la de la campaña o la cuenta se calcula con la de sus conjuntos. Se pide por conjunto (attribution_setting) para no sumar configuraciones distintas.` |  | meta | no-aplica | vigente |
+| `regla_conversiones_personalizadas_salud` | Regla: Meta bloquea las conversiones personalizadas que sugieren una condición de salud | `Desde el 2025-09-02, una conversión personalizada que sugiere una condición de salud se marca y no se puede usar para correr campañas. Una clínica mide con eventos estándar (lead, mensaje) y no nombra una conversión personalizada por un padecimiento o un tratamiento.` |  | meta | no-aplica | vigente |
 | `confidence_by_ad_object_id` | Confianza por anuncio en pruebas creativas | `confidence_by_ad_object_id` | valor de confianza por ad_id (escala no documentada) | meta | estimada-modelada | vigente |
 | `breakdown_mmm` | Exportación para Marketing Mix Modeling | `impressions y spend son aditivos entre filas del CSV (no son métricas de personas). spend es estimado según Meta.` | impressions (conteo) y spend (moneda de la cuenta) por adset × día × geo × plataforma | meta | no-aplica (estimada) | vigente |
 | `total_postbacks` | Postbacks de SKAdNetwork | `total_postbacks` | postbacks | meta | aditiva | vigente |
@@ -5722,6 +5723,18 @@ Fuente: Meta for Developers, <https://developers.facebook.com/documentation/ads-
 - **Vigencia**: vigente (v27.0)
 - **Trampas**: Leer la atribución de una campaña como una sola cuando sus conjuntos usan ventanas distintas.
 - **Notas**: Entró el 2026-12-05 desde las citas de los análisis de anuncios de growth-nova (PRP-024), que antes vivían como copia en su código.
+
+### `regla_conversiones_personalizadas_salud` · Regla: Meta bloquea las conversiones personalizadas que sugieren una condición de salud
+
+> Beginning September 2, 2025, we will start to roll out more proactive restrictions on custom conversions … any custom conversion suggesting specific health conditions (e.g., "arthritis", "diabetes") … will be flagged and prevented from being used to run ad campaigns.
+
+Fuente: Meta for Developers, <https://developers.facebook.com/docs/marketing-api/reference/custom-conversion/> (consultado 2026-12-06). Campo de Meta: ninguno · Marketing API · Custom Conversions (regla) · niveles: account.
+
+- **Regla**: Desde el 2025-09-02, una conversión personalizada que sugiere una condición de salud se marca y no se puede usar para correr campañas. Una clínica mide con eventos estándar (lead, mensaje) y no nombra una conversión personalizada por un padecimiento o un tratamiento.
+- **Agregación**: no-aplica. Es una regla de uso de las conversiones personalizadas, no una cifra que se agregue.
+- **Vigencia**: vigente (v27.0) desde 2025-09-02
+- **Trampas**: Nombrar una conversión personalizada por un tratamiento o un padecimiento: Meta la marca y la campaña que la usa ya no se puede crear. · Leer esta regla como si limitara los eventos estándar (lead, schedule): la página no lo dice. · Suponer que vale o no vale en México: la página no dice dónde aplica.
+- **Notas**: Entró el 2026-12-06 desde el PRP-025 (cerebro para clínicas dentales). La página dice lo mismo de los públicos personalizados y similares (guía de Customer File Custom Audiences). Ninguna de las páginas revisadas dice si las restricciones aplican en México ni limita los eventos estándar de los anunciantes de salud: eso queda desconocido.
 
 ### `confidence_by_ad_object_id` · Confianza por anuncio en pruebas creativas
 

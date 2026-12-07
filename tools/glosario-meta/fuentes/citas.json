@@ -1,6 +1,6 @@
 {
  "_que_es": "Cada cita del glosario buscada LITERAL en su página (scripts/verifica-citas.mjs). La lee pruebas/l2-cita.ts sin red.",
- "consultado": "2026-12-05",
+ "consultado": "2026-12-06",
  "paginas": {
   "https://developers.facebook.com/docs/graph-api/reference/insights?locale=en_US": {
    "como": "html",
@@ -507,6 +507,17 @@
     },
     {
      "texto": "video_view : 3-Second Video Views",
+     "encontrada": true
+    }
+   ]
+  },
+  "https://developers.facebook.com/docs/marketing-api/reference/custom-conversion/": {
+   "como": "html",
+   "estado": "200",
+   "huella": "sha256:bef9c39789531670135f1df9993196b83b48e2eaea21e2e81870d9f122f49e9b",
+   "citas": [
+    {
+     "texto": "Beginning September 2, 2025, we will start to roll out more proactive restrictions on custom conversions … any custom conversion suggesting specific health conditions (e.g., \"arthritis\", \"diabetes\") … will be flagged and prevented from being used to run ad campaigns.",
      "encontrada": true
     }
    ]
