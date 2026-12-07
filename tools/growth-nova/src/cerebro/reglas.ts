@@ -12,7 +12,7 @@ import { umbral, type Catalogo, type TipoDePropuesta } from './catalogo.js';
 import { Cifras, seguridadDe } from './cifras.js';
 import type { LecturaDeClinica } from './clinica.js';
 import type { Embudo } from './embudo.js';
-import { asistencia, cansancio, comparaAnuncios, comparaConjuntos, semanaMas, type Opciones, type Rango, type Ventana } from './medidas.js';
+import { asistencia, cansancio, comparaAnuncios, comparaComponentes, comparaConjuntos, semanaMas, type Opciones, type Rango, type Ventana } from './medidas.js';
 import type { NombreDeLectura, Propuesta } from './salida.js';
 import type { SemanaDeAnuncio } from './semanas.js';
 
@@ -263,23 +263,20 @@ const cerrarPrueba: Regla = ({ l, o, revisa }) => {
 const lanzarPrueba: Regla = ({ l, cat, o, revisa }) => {
   const k = l.componentes;
   if (!k) return 'sin el desglose por componente';
-  const medidos = k.componentes.filter((x) => x.estado === 'medido' && x.probMejor != null && x.costoPorConversion);
-  if (medidos.length < 2) return [];
-  const top = medidos.reduce((a, x) => (x.probMejor! > a.probMejor! ? x : a));
-  const seg = medidos.filter((x) => x !== top).reduce((a, x) => (x.costoPorConversion![1] < a.costoPorConversion![1] ? x : a));
-  const dif = seg.costoPorConversion![1] / top.costoPorConversion![1] - 1;
+  const x = comparaComponentes(k);
+  if (!x) return [];
   const [up, ud] = [umbral(cat, 'lanzar_prueba_ab', 'probMejor')!, umbral(cat, 'lanzar_prueba_ab', 'diferencia')!];
-  const pasan = [sobre(top.probMejor!, up), sobre(dif, ud)];
+  const pasan = [sobre(x.probPrimero, up), sobre(x.diferencia, ud)];
   if (!pasan.some(Boolean)) return [];
   const c = new Cifras();
   return [{
-    tipo: 'lanzar_prueba_ab', objeto: { nivel: 'componente', id: top.componente }, alcanza: pasan.every(Boolean),
-    motivo: `En el desglose por ${k.dimension}, el componente ${top.componente} cuesta ${c.pesos('costo del primero', top.costoPorConversion![1])} por conversión y el ${seg.componente}, ${c.pesos('costo del segundo', seg.costoPorConversion![1])}: ${c.porcentaje('diferencia', dif)} de diferencia, correlacional. Meta reparte cada componente a quien predice que responderá.`,
-    accion: `Crear una prueba A/B con reparto al azar entre ${top.componente} y ${seg.componente}, con el presupuesto que ya existe y al menos ${c.numero('días mínimos de Meta', DIAS_MINIMOS_META)} días, como recomienda Meta.`,
-    cambios: [], objetos: { ...NINGUNO, prueba: [top.componente, seg.componente] }, sostienen: ['componentes'], efecto: null,
-    seguridad: seguridadDe(c, `Que el componente ${top.componente} tenga el menor costo por conversión del desglose`, top.probMejor!, o.muestras),
+    tipo: 'lanzar_prueba_ab', objeto: { nivel: 'componente', id: x.primero }, alcanza: pasan.every(Boolean),
+    motivo: `En el desglose por ${k.dimension}, el componente ${x.primero} cuesta ${c.pesos('costo del primero', x.costo.primero)} por conversión y el ${x.segundo}, ${c.pesos('costo del segundo', x.costo.segundo)}: ${c.porcentaje('diferencia', x.diferencia)} de diferencia, correlacional. Meta reparte cada componente a quien predice que responderá.`,
+    accion: `Crear una prueba A/B con reparto al azar entre ${x.primero} y ${x.segundo}, con el presupuesto que ya existe y al menos ${c.numero('días mínimos de Meta', DIAS_MINIMOS_META)} días, como recomienda Meta.`,
+    cambios: [], objetos: { ...NINGUNO, prueba: [x.primero, x.segundo] }, sostienen: ['componentes'], efecto: null,
+    seguridad: seguridadDe(c, `Que el componente ${x.primero} tenga el menor costo por conversión del desglose`, x.probPrimero, o.muestras),
     banderas: ['correlacional', 'usa_presupuesto_existente'],
-    refutacion: { metrica: 'la prueba A/B en el export', objeto: top.componente, seRefutaSi: 'no_aparece', umbral: null, revisaConSemana: revisa,
+    refutacion: { metrica: 'la prueba A/B en el export', objeto: x.primero, seRefutaSi: 'no_aparece', umbral: null, revisaConSemana: revisa,
       texto: `Se sigue con el export de la semana del ${revisa}: si la prueba no aparece, no se lanzó.` },
     cifras: c,
   }];

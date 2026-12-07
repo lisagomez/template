@@ -17,7 +17,7 @@
 import { decideCanales, MINIMO_LEADS_CONVERSION } from '../bayes/canales.js';
 import type { PosteriorDeCanal } from '../bayes/decision.js';
 import { actualizaBeta, actualizaGamma, intervalo, media, muestreador, PRIOR_LLEGADA_DEBIL, PRIOR_TASA_DEBIL, type Beta, type Gamma } from '../bayes/distribuciones.js';
-import { cuantiles, estimaGrupos, type FilaDeComponente } from '../creativos/componentes.js';
+import { cuantiles, estimaGrupos, type AnalisisDeComponentes, type FilaDeComponente } from '../creativos/componentes.js';
 import type { LecturaDeClinica } from './clinica.js';
 import type { Embudo } from './embudo.js';
 import type { SemanaDeAnuncio } from './semanas.js';
@@ -207,4 +207,24 @@ export function asistencia(e: Embudo, v: Ventana, o: Opciones): AsistenciaDeLaCl
     agendadas, llegaron, mediana: cuantiles(m)[1], meta, probBajoMeta: m.filter((x) => x < meta).length / m.length,
     efecto: cuantiles(m.map((x) => Math.max(0, meta - x) * porSemana * inicio)),
   };
+}
+
+export interface ComparacionDeComponentes {
+  /** El de mayor probabilidad de rendir más, y el de menor costo entre los demás. */
+  readonly primero: string;
+  readonly segundo: string;
+  readonly probPrimero: number;
+  readonly costo: { readonly primero: number; readonly segundo: number };
+  /** Costo por conversión del segundo ÷ el del primero − 1 (medianas). */
+  readonly diferencia: number;
+}
+
+/** El par de componentes que vale la pena probar con reparto al azar. Correlacional: el desglose sale de la entrega de Meta. */
+export function comparaComponentes(k: AnalisisDeComponentes): ComparacionDeComponentes | null {
+  const medidos = k.componentes.filter((x) => x.estado === 'medido' && x.probMejor != null && x.costoPorConversion);
+  if (medidos.length < 2) return null;
+  const top = medidos.reduce((a, x) => (x.probMejor! > a.probMejor! ? x : a));
+  const seg = medidos.filter((x) => x !== top).reduce((a, x) => (x.costoPorConversion![1] < a.costoPorConversion![1] ? x : a));
+  const costo = { primero: top.costoPorConversion![1], segundo: seg.costoPorConversion![1] };
+  return { primero: top.componente, segundo: seg.componente, probPrimero: top.probMejor!, costo, diferencia: costo.segundo / costo.primero - 1 };
 }

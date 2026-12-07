@@ -5,7 +5,7 @@ export * from './semanas.js';
 export * from './terminos.js';
 export * from './catalogo.js';
 export * from './cifras.js';
-export { asistencia, cansancio, comparaAnuncios, comparaConjuntos, ventanaDe, type AsistenciaDeLaClinica, type CansancioDeAnuncio, type ComparacionDeAnuncios, type ComparacionDeConjuntos, type Ventana } from './medidas.js';
+export { asistencia, cansancio, comparaAnuncios, comparaComponentes, comparaConjuntos, ventanaDe, type AsistenciaDeLaClinica, type CansancioDeAnuncio, type ComparacionDeAnuncios, type ComparacionDeComponentes, type ComparacionDeConjuntos, type Ventana } from './medidas.js';
 export * from './orden.js';
 export * from './propone.js';
 export { AVISOS_DE_MEDICION, AVISOS_INFORMATIVOS, queHacerCon, REGLAS, type Candidata, type LecturasDelCerebro } from './reglas.js';

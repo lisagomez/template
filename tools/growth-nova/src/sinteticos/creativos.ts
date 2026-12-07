@@ -8,6 +8,7 @@
  *
  * El mejor de verdad es A (efecto 1.25); B y C valen lo mismo (1.0). Misma semilla, misma respuesta.
  */
+import { muestreador } from '../bayes/distribuciones.js';
 import { sorteador } from './guion.js';
 
 export const ACCION_PLANTADA = 'offsite_conversion.fb_pixel_purchase';
@@ -35,12 +36,12 @@ export function conversionEsperada(t: TituloPlantado, e: Entrega): number {
   return ((1 - tibio) * BASE_PLANTADA.frio + tibio * BASE_PLANTADA.tibio) * t.efecto;
 }
 
-export function respuestaDeTitulos(o: { semilla: number; entrega: Entrega; dias?: number }): { data: Record<string, unknown>[] } {
+export function respuestaDeTitulos(o: { semilla: number; entrega: Entrega; dias?: number; titulos?: readonly TituloPlantado[] }): { data: Record<string, unknown>[] } {
   const s = sorteador(o.semilla);
   const data: Record<string, unknown>[] = [];
   for (let d = 0; d < (o.dias ?? 30); d++) {
     const fecha = new Date(Date.UTC(2026, 10, 1 + d)).toISOString().slice(0, 10);
-    for (const t of TITULOS_PLANTADOS) {
+    for (const t of o.titulos ?? TITULOS_PLANTADOS) {
       const impresiones = 14_000 + s.binomial(2000, 0.5);
       const tibias = s.binomial(impresiones, tibioDe(t, o.entrega));
       const compras = s.poisson((impresiones - tibias) * BASE_PLANTADA.frio * t.efecto) + s.poisson(tibias * BASE_PLANTADA.tibio * t.efecto);
@@ -58,4 +59,22 @@ export function respuestaDeTitulos(o: { semilla: number; entrega: Entrega; dias?
     }
   }
   return { data };
+}
+
+/**
+ * Títulos con otra verdad, para calibrar `lanzar_prueba_ab` (PRP-025, fase 3). Los mismos tres ids, y un escenario de tres,
+ * cada uno con probabilidad 1/3:
+ *  - ruido: el mismo efecto y el mismo reparto (la mitad al público tibio): lo que se vea distinto es azar;
+ *  - correlación: el mismo efecto y un reparto de Meta U(0.2, 0.8) hacia el tibio: rinden distinto por el público;
+ *  - causa: un título U(10 %, 40 %) mejor, con el reparto de la correlación.
+ */
+export function titulosAleatorios(semilla: number): TituloPlantado[] {
+  const s = muestreador(semilla + 6_007);
+  const escenario = Math.floor(s.uniforme() * 3);
+  const mejor = Math.floor(s.uniforme() * TITULOS_PLANTADOS.length);
+  const ventaja = 1.1 + 0.3 * s.uniforme();
+  return TITULOS_PLANTADOS.map((t, i) => {
+    const tibioDeMeta = escenario === 0 ? 0.5 : 0.2 + 0.6 * s.uniforme();
+    return { ...t, efecto: escenario === 2 && i === mejor ? ventaja : 1, tibioDeMeta };
+  });
 }
