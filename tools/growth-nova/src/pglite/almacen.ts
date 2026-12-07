@@ -9,7 +9,9 @@ import type { PGlite } from '@electric-sql/pglite';
 import { enInquilino } from '../../../trio/dist/pglite/index.js';
 import type { Ambito } from '../marca/inquilinos.js';
 import type { DatosDelLote, LectorDeLotes, Lectura, LoteGuardado, LoteListo, TipoDeLote } from '../anuncios/lotes.js';
-import { verificaEntrega, type Entrega, type RegistroDeEntregas, type Verificacion } from '../anuncios/entrega.js';
+import { verificaEntrega, type Entrega, type LoteDeEntrega, type RegistroDeEntregas, type Verificacion } from '../anuncios/entrega.js';
+import { SKILL_PROPUESTAS, verificaPropuestas, type LectorDePropuestas } from '../anuncios/propuestas.js';
+import { cargaCatalogo, type Catalogo } from '../cerebro/catalogo.js';
 import { conteoDe, deContenido, hallaEnArchivos, testigosDe } from '../anuncios/borrado.js';
 import { prorrogado, type Prorroga, type Vencimiento } from '../anuncios/plazos.js';
 import type { RegistroDeVentas } from '../creativos/conciliacion.js';
@@ -32,7 +34,7 @@ interface Crudo {
   huella_export: string; huella_registro: string | null; huella_margen: string | null; cargado_en: Date; vence_en: Date;
 }
 
-export class AlmacenDeAnuncios implements LectorDeLotes, RegistroDeEntregas {
+export class AlmacenDeAnuncios implements LectorDeLotes, LectorDePropuestas, RegistroDeEntregas {
   private readonly db: PGlite;
   /** La carpeta de la base, si vive en disco: sin ella no se puede verificar un borrado. */
   private readonly dir: string | null;
@@ -55,36 +57,59 @@ export class AlmacenDeAnuncios implements LectorDeLotes, RegistroDeEntregas {
     return r.rows[0] ? deCrudo(r.rows[0]) : null;
   }
 
+  /** El cerebro lee varios lotes vivos de su workspace en una consulta. Los ajenos, borrados o que no existen no salen. */
+  async leeVarios(a: Ambito, lotes: readonly string[]): Promise<LoteGuardado[]> {
+    const r = await enInquilino(this.db, ajustes(a), ROL_ANALISIS, (tx) => tx.query<Crudo>(`select ${COLUMNAS} from gn_lotes where lote = any($1::text[]) order by lote`, [[...lotes]]));
+    return r.rows.map(deCrudo);
+  }
+
+  /**
+   * Las órdenes abiertas del workspace: vigentes y sin anular. El agente las lee para no volver a proponer lo que ya se
+   * sigue; la política le esconde las borradas, y no puede escribir ninguna.
+   */
+  async ordenesAbiertas(a: Ambito, ahora: Date): Promise<{ orden: string; contenido: string }[]> {
+    const r = await enInquilino(this.db, ajustes(a), ROL_ANALISIS, (tx) => tx.query<{ orden: string; contenido: string }>(
+      `select o.orden, o.contenido from gn_ordenes o where o.vence_en > $1
+         and not exists (select 1 from gn_decisiones d where d.propuesta = o.propuesta and d.accion = 'anula') order by o.orden`, [ahora]));
+    return r.rows;
+  }
+
   /** El agente anota cada entrega antes de responder. Solo puede agregar: no lee, no edita ni borra el registro. */
   async anota(a: Ambito, e: Entrega): Promise<void> {
     await enInquilino(this.db, ajustes(a), ROL_ANALISIS, (tx) => tx.query(
       `insert into gn_entregas (agencia, espacio, entrega, skill, lote, huella_export, huella_registro, huella_margen, version,
-         huella_codigo, huella_glosario, node, semilla, muestras, huella_resultado, cuando)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+         huella_codigo, huella_glosario, node, semilla, muestras, huella_resultado, cuando, huella_catalogo, lotes, ordenes)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18::jsonb,$19::jsonb)`,
       [a.agencia, a.espacio, e.entrega, e.skill, e.lote, e.huellaExport, e.huellaRegistro, e.huellaMargen, e.version,
-        e.huellaCodigo, e.huellaGlosario, e.node, e.semilla, e.muestras, e.huellaResultado, e.cuando],
+        e.huellaCodigo, e.huellaGlosario, e.node, e.semilla, e.muestras, e.huellaResultado, e.cuando,
+        e.huellaCatalogo, e.lotes ? JSON.stringify(e.lotes) : null, e.ordenes ? JSON.stringify(e.ordenes) : null],
     ));
   }
 
   /** El laboratorio lee el registro de su workspace, en el orden en que se anotó. */
   async entregas(a: Ambito, lote?: string): Promise<Entrega[]> {
     const r = await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query<CrudoDeEntrega>(
-      `select entrega, skill, lote, huella_export, huella_registro, huella_margen, version, huella_codigo, huella_glosario, node,
-         semilla, muestras, huella_resultado, cuando from gn_entregas ${lote ? 'where lote = $1 ' : ''}order by n`, lote ? [lote] : [],
+      `select ${COLUMNAS_ENTREGA} from gn_entregas ${lote ? `where ${DEL_LOTE} ` : ''}order by n`, lote ? [lote] : [],
     ));
     return r.rows.map(deEntrega);
   }
 
   /**
    * `verifica`: re-ejecuta una entrega desde su lote, con la llave del lote para la huella del margen. Lo corre el rol
-   * de carga, que es el del laboratorio. `null` si la entrega no es de este workspace o su lote ya se borró.
+   * de carga, que es el del laboratorio. `null` si la entrega no es de este workspace o su lote ya se borró. Una de
+   * propuestas se re-ejecuta con todos sus lotes, las órdenes que leyó y el catálogo del repo (o el que se pase).
    */
-  async verifica(a: Ambito, entrega: string, codigo?: string): Promise<Verificacion | null> {
+  async verifica(a: Ambito, entrega: string, codigo?: string, catalogo?: Catalogo): Promise<Verificacion | null> {
     return enInquilino(this.db, ajustes(a), ROL_CARGA, async (tx) => {
-      const e = (await tx.query<CrudoDeEntrega>(`select * from gn_entregas where entrega = $1`, [entrega])).rows[0];
-      if (!e) return null;
-      const l = (await tx.query<Crudo & { llave: Uint8Array | null }>(`select ${COLUMNAS}, llave from gn_lotes where lote = $1 and borrado_en is null`, [e.lote])).rows[0];
-      return l ? verificaEntrega(deEntrega(e), deCrudo(l), { llave: l.llave, codigo }) : null;
+      const crudo = (await tx.query<CrudoDeEntrega>(`select ${COLUMNAS_ENTREGA} from gn_entregas where entrega = $1`, [entrega])).rows[0];
+      if (!crudo) return null;
+      const e = deEntrega(crudo);
+      const ids = e.lotes ? e.lotes.map((x) => x.lote) : [e.lote];
+      const vivos = (await tx.query<Crudo & { llave: Uint8Array | null }>(`select ${COLUMNAS}, llave from gn_lotes where lote = any($1::text[]) and borrado_en is null order by lote`, [ids])).rows;
+      if (e.skill !== SKILL_PROPUESTAS) return vivos[0] ? verificaEntrega(e, deCrudo(vivos[0]), { llave: vivos[0].llave, codigo }) : null;
+      if (!vivos.some((l) => l.lote === e.lote)) return null; // el lote ancla se borró: como en el análisis
+      const ordenes = (await tx.query<{ orden: string; contenido: string | null }>('select orden, contenido from gn_ordenes where orden = any($1::text[])', [[...(e.ordenes ?? [])]])).rows;
+      return verificaPropuestas(e, vivos.map(deCrudo), ordenes, catalogo ?? cargaCatalogo(), { codigo, llaves: new Map(vivos.map((l) => [l.lote, l.llave])) });
     });
   }
 
@@ -142,9 +167,12 @@ export class AlmacenDeAnuncios implements LectorDeLotes, RegistroDeEntregas {
     return c;
   }
 
-  /** Los ids de las entregas de un lote: al borrarlo, sus paquetes salen también de la carpeta del workspace. */
+  /**
+   * Los ids de las entregas de un lote, también las de propuestas que lo leyeron: al borrarlo, sus paquetes salen
+   * también de la carpeta del workspace.
+   */
   async entregasDelLote(a: Ambito, lote: string): Promise<string[]> {
-    const r = await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query<{ entrega: string }>('select entrega from gn_entregas where lote = $1 order by n', [lote]));
+    const r = await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query<{ entrega: string }>(`select entrega from gn_entregas where ${DEL_LOTE} order by n`, [lote]));
     return r.rows.map((x) => x.entrega);
   }
 
@@ -217,11 +245,17 @@ const deCrudo = (x: Crudo): LoteGuardado => ({
 interface CrudoDeEntrega {
   entrega: string; skill: string; lote: string; huella_export: string; huella_registro: string | null; huella_margen: string | null;
   version: string; huella_codigo: string; huella_glosario: string; node: string; semilla: number; muestras: number;
-  huella_resultado: string; cuando: Date;
+  huella_resultado: string; cuando: Date; huella_catalogo: string | null; lotes: LoteDeEntrega[] | null; ordenes: string[] | null;
 }
+
+const COLUMNAS_ENTREGA = `entrega, skill, lote, huella_export, huella_registro, huella_margen, version, huella_codigo, huella_glosario, node,
+  semilla, muestras, huella_resultado, cuando, huella_catalogo, lotes, ordenes`;
+/** Las entregas de un lote: las del análisis por su columna y las de propuestas que lo leyeron, por `lotes`. */
+const DEL_LOTE = `(lote = $1 or lotes @> jsonb_build_array(jsonb_build_object('lote', $1::text)))`;
 
 const deEntrega = (x: CrudoDeEntrega): Entrega => ({
   entrega: x.entrega, skill: x.skill, lote: x.lote, huellaExport: x.huella_export, huellaRegistro: x.huella_registro, huellaMargen: x.huella_margen,
   version: x.version, huellaCodigo: x.huella_codigo, huellaGlosario: x.huella_glosario, node: x.node, semilla: x.semilla, muestras: x.muestras,
   huellaResultado: x.huella_resultado, cuando: new Date(x.cuando).toISOString(),
+  huellaCatalogo: x.huella_catalogo, lotes: x.lotes, ordenes: x.ordenes,
 });

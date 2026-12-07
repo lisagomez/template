@@ -17,7 +17,8 @@ import { huella } from '../comun/huella.js';
 import { CONTRATO_GROWTH_NOVA } from '../contrato.js';
 import { glosarioDeLaEntrega, huellaDelGlosario } from './glosario.js';
 import type { Ambito } from '../marca/inquilinos.js';
-import { huellaDelMargen, type LoteGuardado, type TipoDeLote } from './lotes.js';
+import type { LoteGuardado } from './lotes.js';
+import { esDelAnalisis, huellaDelMargen, type TipoDeLote, type TipoDelAnalisis } from './tipos.js';
 import { SALIDAS } from './salida.js';
 
 /** Semilla y muestras fijas por versión del contrato: no son entrada de la skill. El registro las anota. */
@@ -27,10 +28,17 @@ export const MUESTRAS_ANUNCIOS = 4000;
 export interface Ejecucion { readonly semilla: number; readonly muestras: number }
 const FIJA: Ejecucion = { semilla: SEMILLA_ANUNCIOS, muestras: MUESTRAS_ANUNCIOS };
 
+/** El tipo y la acción de un lote del análisis. Uno del cerebro (PRP-025) no tiene análisis propio: lo lee `propone`. */
+function delAnalisis(l: LoteGuardado): { readonly tipo: TipoDelAnalisis; readonly accion: string } {
+  if (!esDelAnalisis(l.tipo) || !('accion' in l.lectura)) throw new Error('el lote es del cerebro: no tiene análisis propio');
+  return { tipo: l.tipo, accion: l.lectura.accion };
+}
+
 /** La salida cruda de un lote: el análisis que ya existe, con el alcance, las citas y el glosario de la entrega. */
 export function salidaDelLote(l: LoteGuardado, x: Ejecucion = FIJA): Record<string, unknown> {
   const lec = l.lectura;
-  const glosario = glosarioDeLaEntrega(l.tipo, lec.accion);
+  const d = delAnalisis(l);
+  const glosario = glosarioDeLaEntrega(d.tipo, d.accion);
   const { semilla, muestras } = x;
   if (l.datos.tipo === 'componentes' && lec.tipo === 'componentes') {
     return { tipo: l.tipo, ...analizaComponentes(l.datos.filas, { dimension: lec.dimension, accion: lec.accion, semilla, muestras }), glosario };
@@ -47,11 +55,12 @@ export function salidaDelLote(l: LoteGuardado, x: Ejecucion = FIJA): Record<stri
 
 /** La salida validada por su esquema estricto, o `null` si no cuadra: lo que no está en el esquema no sale. */
 export function salidaValidada(l: LoteGuardado, x: Ejecucion = FIJA): Record<string, unknown> | null {
+  if (!esDelAnalisis(l.tipo)) return null;
   const v = SALIDAS[l.tipo].safeParse(salidaDelLote(l, x));
   return v.success ? (v.data as Record<string, unknown>) : null;
 }
 
-const DIST = fileURLToPath(new URL('../', import.meta.url));
+export const DIST = fileURLToPath(new URL('../', import.meta.url));
 
 /**
  * Los directorios compilados que calculan: el kernel, los análisis, la salida, la huella, el glosario de Meta y el
@@ -80,6 +89,15 @@ export function huellaDelCodigo(raices: readonly string[] = CODIGO_DEL_ANALISIS)
   return `sha256:${h.digest('hex')}`;
 }
 
+/** Un lote que leyó una entrega de propuestas, con sus huellas (PRP-025, fase 4). */
+export interface LoteDeEntrega {
+  readonly lote: string;
+  readonly tipo: TipoDeLote;
+  readonly huellaExport: string;
+  readonly huellaRegistro: string | null;
+  readonly huellaMargen: string | null;
+}
+
 /** Una fila del registro de entregas: huellas y parámetros, sin una cifra ni un nombre del cliente. */
 export interface Entrega {
   readonly entrega: string;
@@ -96,23 +114,37 @@ export interface Entrega {
   readonly muestras: number;
   readonly huellaResultado: string;
   readonly cuando: string;
+  /** Solo en las de propuestas (PRP-025): la huella del catálogo, los lotes que leyó y las órdenes abiertas que leyó. */
+  readonly huellaCatalogo: string | null;
+  readonly lotes: readonly LoteDeEntrega[] | null;
+  readonly ordenes: readonly string[] | null;
 }
 
 let codigoAlArrancar: string | null = null;
 /** La huella del código se calcula una vez por proceso: el código no cambia mientras corre. */
 const codigoActual = (): string => (codigoAlArrancar ??= huellaDelCodigo());
 
+/** Lo que una entrega dice que se hizo con otro Node o con otro contrato: no impide coincidir. */
+export function avisosDe(e: Entrega): string[] {
+  return [
+    ...(e.node !== process.version ? [`la entrega se hizo con Node ${e.node}; aquí corre ${process.version}`] : []),
+    ...(e.version !== CONTRATO_GROWTH_NOVA.version ? [`la entrega es del contrato ${e.version}; este es el ${CONTRATO_GROWTH_NOVA.version}`] : []),
+  ];
+}
+
 /** La entrega de una salida ya validada. */
 export function anotacion(skill: string, l: LoteGuardado, salida: Record<string, unknown>, ahora = new Date()): Entrega {
+  const d = delAnalisis(l);
   return {
     entrega: `entrega-${randomUUID()}`, skill, lote: l.lote,
     huellaExport: l.huellaExport, huellaRegistro: l.huellaRegistro, huellaMargen: l.huellaMargen,
-    version: CONTRATO_GROWTH_NOVA.version, huellaCodigo: codigoActual(), huellaGlosario: huellaDelGlosario(l.tipo, l.lectura.accion),
+    version: CONTRATO_GROWTH_NOVA.version, huellaCodigo: codigoActual(), huellaGlosario: huellaDelGlosario(d.tipo, d.accion),
     node: process.version, semilla: SEMILLA_ANUNCIOS, muestras: MUESTRAS_ANUNCIOS, huellaResultado: huella(salida), cuando: ahora.toISOString(),
+    huellaCatalogo: null, lotes: null, ordenes: null,
   };
 }
 
-export type Diferencia = 'lote' | 'export' | 'registro' | 'margen' | 'codigo' | 'glosario' | 'resultado' | 'esquema';
+export type Diferencia = 'lote' | 'export' | 'registro' | 'margen' | 'codigo' | 'glosario' | 'catalogo' | 'ordenes' | 'resultado' | 'esquema';
 export interface Verificacion {
   readonly coincide: boolean;
   /** Qué no coincide. Vacío si coincide. */
@@ -124,6 +156,8 @@ export interface Verificacion {
 export interface OpcionesDeVerificacion {
   /** La llave del lote, para comprobar la huella del margen. Solo la tiene el rol de carga. */
   readonly llave?: Uint8Array | null;
+  /** En las de propuestas: la llave de cada lote, por su id. */
+  readonly llaves?: ReadonlyMap<string, Uint8Array | null>;
   /** La huella del código contra la que se compara; por omisión, la de este proceso. */
   readonly codigo?: string;
 }
@@ -138,15 +172,12 @@ export function verificaEntrega(e: Entrega, l: LoteGuardado, o: OpcionesDeVerifi
   const margenRecalculado = o.llave != null && l.margen != null && huellaDelMargen(l.margen, o.llave) !== e.huellaMargen;
   if (margenGuardado || margenRecalculado) d.push('margen');
   if ((o.codigo ?? codigoActual()) !== e.huellaCodigo) d.push('codigo');
-  if (huellaDelGlosario(l.tipo, l.lectura.accion) !== e.huellaGlosario) d.push('glosario');
+  const glosario = esDelAnalisis(l.tipo) ? huellaDelGlosario(delAnalisis(l).tipo, delAnalisis(l).accion) : null;
+  if (glosario !== e.huellaGlosario) d.push('glosario');
   const salida = salidaValidada(l, { semilla: e.semilla, muestras: e.muestras });
   if (!salida) d.push('esquema');
   else if (huella(salida) !== e.huellaResultado) d.push('resultado');
-  const avisos = [
-    ...(e.node !== process.version ? [`la entrega se hizo con Node ${e.node}; aquí corre ${process.version}`] : []),
-    ...(e.version !== CONTRATO_GROWTH_NOVA.version ? [`la entrega es del contrato ${e.version}; este es el ${CONTRATO_GROWTH_NOVA.version}`] : []),
-  ];
-  return { coincide: d.length === 0, diferencias: d, avisos };
+  return { coincide: d.length === 0, diferencias: d, avisos: avisosDe(e) };
 }
 
 /** Donde se anota cada entrega: solo se agrega. Lo implementa el almacén con el rol del agente. */

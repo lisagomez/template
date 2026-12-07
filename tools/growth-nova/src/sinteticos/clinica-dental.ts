@@ -191,3 +191,25 @@ export function clinicaAleatoria(semilla: number): { readonly campanas: readonly
   });
   return { campanas, sinCampana: { ...SIN_CAMPANA, asistencia: u(0.55, 0.9) } };
 }
+
+/** La meta de asistencia de la clínica sintética, por escrito y con su base, como la pide el embudo. */
+export const META_ASISTENCIA_CLINICA = { valor: 0.75, base: 'acuerdo escrito con la clínica' } as const;
+
+/**
+ * Los tres lotes del cerebro de una clínica sintética (PRP-025, fase 4), como los cargaría el laboratorio: el export
+ * semanal por anuncio, la clínica (export diario, registro y margen con su base, con las etapas declaradas) y el embudo
+ * con la meta de asistencia. Devuelve las entradas de `preparaLote`, sin leerlas: la lectura es del núcleo.
+ */
+export function entradasDeClinica(c: ReturnType<typeof clinicaPlantada>, o: { readonly ahora: Date; readonly plazoDias?: number; readonly baseMargen?: string; readonly metaAsistencia?: { readonly valor: number; readonly base: string } }) {
+  const bytes = (x: unknown) => new TextEncoder().encode(JSON.stringify(x));
+  const acciones = [ACCION_LEAD, ACCION_MENSAJE];
+  const comunes = { plazoDias: o.plazoDias ?? 30, cargadoPor: 'laboratorio', ahora: o.ahora };
+  return {
+    semanas: { ...comunes, lectura: { tipo: 'semanas', acciones, ausenteEsCero: true }, export: bytes(c.semanal) },
+    clinica: {
+      ...comunes, lectura: { tipo: 'clinica', acciones, etapaMeta: 'contacto', etapaRegistro: 'paciente_nuevo', ausenteEsCero: true },
+      export: bytes(c.diario), registro: bytes(c.registro), margen: String(MARGEN_CLINICA), baseMargen: o.baseMargen ?? 'sobre lo cobrado, sin IVA',
+    },
+    embudo: { ...comunes, lectura: { tipo: 'embudo' }, export: bytes({ ...c.embudo, metaAsistencia: o.metaAsistencia ?? META_ASISTENCIA_CLINICA }) },
+  };
+}

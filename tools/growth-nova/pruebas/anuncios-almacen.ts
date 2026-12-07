@@ -42,16 +42,16 @@ function loteDeConciliacion(semilla: number, margen = '0.4') {
 const como = <T>(db: PGlite, a: Partial<Record<'app.agencia' | 'app.espacio', string>>, rol: string, sql: string, p: unknown[] = []) =>
   enInquilino(db, a as Record<string, string>, rol, async (tx) => (await tx.query<T>(sql, p)).rows);
 
-test('la migración se aplica dos veces y las cuatro tablas llevan RLS forzada', async () => {
+test('la migración se aplica dos veces y las seis tablas llevan RLS forzada (las del cerebro, desde el PRP-025)', async () => {
   const { db } = await base();
   const r = await db.query<{ relname: string; relrowsecurity: boolean; relforcerowsecurity: boolean }>(
     `select relname, relrowsecurity, relforcerowsecurity from pg_class where relname like 'gn\\_%' and relkind = 'r' order by relname`,
   );
-  assert.deepEqual(r.rows.map((t) => t.relname), ['gn_constancias', 'gn_entregas', 'gn_lotes', 'gn_prorrogas']);
+  assert.deepEqual(r.rows.map((t) => t.relname), ['gn_constancias', 'gn_decisiones', 'gn_entregas', 'gn_lotes', 'gn_ordenes', 'gn_prorrogas']);
   for (const t of r.rows) assert.ok(t.relrowsecurity && t.relforcerowsecurity, t.relname);
 });
 
-test('los dos roles: sin bypass, sin DELETE ni TRUNCATE; el agente solo lee lotes y agrega entregas; nadie edita una entrega', async () => {
+test('los dos roles: sin bypass, sin DELETE ni TRUNCATE; el agente solo lee lotes, decisiones y órdenes y agrega entregas; nadie edita una entrega', async () => {
   const { db } = await base();
   const roles = await db.query<{ rolname: string; rolbypassrls: boolean; rolsuper: boolean }>(
     `select rolname, rolbypassrls, rolsuper from pg_roles where rolname in ($1, $2) order by rolname`, [ROL_ANALISIS, ROL_CARGA]);
@@ -61,13 +61,18 @@ test('los dos roles: sin bypass, sin DELETE ni TRUNCATE; el agente solo lee lote
     `select grantee, table_name, privilege_type from information_schema.role_table_grants where grantee in ($1, $2)`, [ROL_ANALISIS, ROL_CARGA]);
   const de = (rol: string) => g.rows.filter((x) => x.grantee === rol).map((x) => `${x.table_name}:${x.privilege_type}`).sort();
   assert.ok(!g.rows.some((x) => x.privilege_type === 'DELETE' || x.privilege_type === 'TRUNCATE'));
-  assert.deepEqual(de(ROL_ANALISIS), ['gn_entregas:INSERT', 'gn_lotes:SELECT']);
+  // El agente no decide: lee las decisiones y las órdenes, y no escribe ninguna (PRP-025, O6).
+  assert.deepEqual(de(ROL_ANALISIS), ['gn_decisiones:SELECT', 'gn_entregas:INSERT', 'gn_lotes:SELECT', 'gn_ordenes:SELECT']);
   assert.ok(!g.rows.some((x) => x.table_name === 'gn_entregas' && x.privilege_type === 'UPDATE'), 'una entrega no se edita');
+  assert.ok(!g.rows.some((x) => x.table_name === 'gn_decisiones' && x.privilege_type === 'UPDATE'), 'una decisión no se edita');
   assert.ok(!g.rows.some((x) => x.table_name === 'gn_prorrogas' && x.privilege_type === 'UPDATE'), 'una prórroga no se edita');
   const col = await db.query<{ column_name: string }>(
     `select column_name from information_schema.column_privileges where grantee = $1 and table_name = 'gn_lotes' and privilege_type = 'UPDATE' order by column_name`, [ROL_CARGA]);
   // `vence_en` solo cambia con su prórroga en la misma transacción: lo exige el disparador (`anuncios-plazos.ts`).
   assert.deepEqual(col.rows.map((x) => x.column_name), ['base_margen', 'borrado_en', 'filas', 'llave', 'margen', 'registro', 'vence_en']);
+  const orden = await db.query<{ column_name: string }>(
+    `select column_name from information_schema.column_privileges where grantee = $1 and table_name = 'gn_ordenes' and privilege_type = 'UPDATE' order by column_name`, [ROL_CARGA]);
+  assert.deepEqual(orden.rows.map((x) => x.column_name), ['borrado_en', 'contenido'], 'de una orden solo se vacía el contenido');
 });
 
 test('carga y lectura: el agente lee lo que devolvieron los lectores, nunca la llave; las huellas son las de los bytes', async () => {

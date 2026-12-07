@@ -13,6 +13,7 @@ import { ambitoDe, type InquilinoGrowth, type RegistroDeInquilinos } from '../ma
 import type { LectorDeLotes } from '../anuncios/lotes.js';
 import { anotacion, salidaValidada, TIPO_DE_SKILL, type RegistroDeEntregas } from '../anuncios/entrega.js';
 import { SPANS_ANUNCIOS, TIPO_SPAN } from '../anuncios/trazas.js';
+import { SKILL_PROPUESTAS } from '../anuncios/propuestas.js';
 import { sinObs, type Obs } from '../../../plataforma/dist/obs/index.js';
 
 export { salidaDelLote, SEMILLA_ANUNCIOS } from '../anuncios/entrega.js';
@@ -59,13 +60,15 @@ export function manejadorAnuncios(lotes: LectorDeLotes & RegistroDeEntregas, inq
 /**
  * Suma el análisis de anuncios al manejador de Growth NOVA. Para un inquilino real, todo lo que no es el análisis
  * responde «no existe» aunque el token lo traiga: la AISIA con datos reales deja fuera la entrevista, los casos de uso,
- * la estrategia y la siguiente decisión.
+ * la estrategia y la siguiente decisión. Las propuestas (PRP-025) van a su manejador, que tampoco abre un real; sin él,
+ * no existen.
  */
-export function manejadorConAnuncios(base: ManejadorA2A, anuncios: (p: PeticionA2A) => Promise<RespuestaA2A>, inquilinos: RegistroDeInquilinos): ManejadorA2A {
+export function manejadorConAnuncios(base: ManejadorA2A, anuncios: (p: PeticionA2A) => Promise<RespuestaA2A>, inquilinos: RegistroDeInquilinos, propuestas?: (p: PeticionA2A) => Promise<RespuestaA2A>): ManejadorA2A {
   const real = (id: string): boolean => { try { return esReal(inquilinos.de(id)); } catch { return false; } };
   return {
     async atiende(p) {
       if ((SKILLS_ANUNCIOS as readonly string[]).includes(p.skill)) return anuncios(p);
+      if (p.skill === SKILL_PROPUESTAS) return propuestas && !real(p.inquilino) ? propuestas(p) : NO_EXISTE;
       return real(p.inquilino) ? NO_EXISTE : base.atiende(p);
     },
     async vista(inquilino, taskId) {

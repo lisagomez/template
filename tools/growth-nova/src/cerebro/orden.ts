@@ -4,7 +4,10 @@
  * presupuesto sube. Nada se aplica en Meta desde aquí: la clínica o la agencia ejecutan la orden, y el export siguiente
  * dice si se aplicó. Sale solo de lo que la propuesta ya trae bajo su huella: la orden no agrega cifras.
  */
+import { z } from 'zod';
 import { huella } from '../comun/huella.js';
+import { TIPOS_DE_PROPUESTA } from './catalogo.js';
+import type { OrdenAbierta } from './propone.js';
 import type { Propuesta } from './salida.js';
 
 export interface Orden {
@@ -12,6 +15,8 @@ export interface Orden {
   readonly propuesta: string;
   readonly id: string;
   readonly tipo: Propuesta['tipo'];
+  /** El anuncio, conjunto o cuenta de la propuesta: lo que ya se sigue no se vuelve a proponer. */
+  readonly objeto: Propuesta['objeto'];
   readonly modo: 'manual';
   readonly donde: 'administrador_de_anuncios' | 'agenda_de_la_clinica' | 'export';
   readonly pasos: readonly string[];
@@ -52,6 +57,17 @@ export function ordenDe(p: Propuesta): Orden {
   if (!p.refutacion) throw new Error(`la propuesta ${p.id} no trae su regla: no hay seguimiento posible`);
   const { donde, pasos } = pasosDe(p);
   const rf77 = p.cambios.some((c) => c.campo === 'presupuesto_diario' && typeof c.de === 'number' && typeof c.para === 'number' && c.para > c.de);
-  const cuerpo = { propuesta: p.huella, id: p.id, tipo: p.tipo, modo: 'manual' as const, donde, pasos, cambios: p.cambios, rf77, refutacion: p.refutacion };
+  const cuerpo = { propuesta: p.huella, id: p.id, tipo: p.tipo, objeto: p.objeto, modo: 'manual' as const, donde, pasos, cambios: p.cambios, rf77, refutacion: p.refutacion };
   return { orden: `O-${huella(cuerpo).replace(/^sha256:/, '').slice(0, 12)}`, ...cuerpo };
+}
+
+/** Lo que el cerebro lee de una orden guardada (el contenido de `gn_ordenes`): su propuesta, su tipo y su objeto. */
+const esquemaOrdenGuardada = z.object({
+  propuesta: z.string().regex(/^sha256:[0-9a-f]{64}$/), tipo: z.enum(TIPOS_DE_PROPUESTA), objeto: z.object({ id: z.string().min(1) }),
+});
+
+/** La orden abierta de un contenido guardado. Uno que no cuadra se rechaza: no se sigue una orden que no se entiende. */
+export function ordenAbiertaDe(contenido: string): OrdenAbierta {
+  const o = esquemaOrdenGuardada.parse(JSON.parse(contenido));
+  return { tipo: o.tipo, objeto: o.objeto.id, propuesta: o.propuesta };
 }

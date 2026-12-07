@@ -10,7 +10,7 @@
  */
 import { entrada, formulaTexto, type Clase } from '../../../glosario-meta/dist/index.js';
 import { huella } from '../comun/huella.js';
-import type { TipoDeLote } from './lotes.js';
+import type { TipoDelAnalisis } from './tipos.js';
 
 export type Calculo = 'observado' | 'estimado' | 'modelo' | 'regla';
 
@@ -61,7 +61,7 @@ const estimacion = (accion: string): Termino[] => [
   { campo: 'umbral', etiqueta: 'Umbral de la regla del kernel', calculo: 'modelo', formula: 'pérdida esperada máxima, como parte del mejor, para dar por decidido' },
 ];
 
-const terminosDe = (tipo: TipoDeLote, accion: string): Termino[] => {
+const terminosDe = (tipo: TipoDelAnalisis, accion: string): Termino[] => {
   if (tipo === 'componentes') return estimacion(accion);
   if (tipo === 'prueba_ab') {
     return [...estimacion(accion),
@@ -110,11 +110,14 @@ const deTermino = (t: Termino): EntradaDeLaEntrega => {
   };
 };
 
+/** El glosario de unos términos propios (los del cerebro, PRP-025): cada uno con su entrada o su fórmula. */
+export const glosarioDeTerminos = (ts: readonly Termino[]): EntradaDeLaEntrega[] => ts.map(deTermino);
+
 /** Los términos de un análisis, para probar que cada cifra de la salida tiene el suyo. */
-export const terminosDelAnalisis = (tipo: TipoDeLote, accion: string): readonly Termino[] => terminosDe(tipo, accion);
+export const terminosDelAnalisis = (tipo: TipoDelAnalisis, accion: string): readonly Termino[] => terminosDe(tipo, accion);
 
 /** El glosario que viaja con la entrega: una entrada por cifra, sacada del glosario o declarada propia. */
-export const glosarioDeLaEntrega = (tipo: TipoDeLote, accion: string): EntradaDeLaEntrega[] => terminosDe(tipo, accion).map(deTermino);
+export const glosarioDeLaEntrega = (tipo: TipoDelAnalisis, accion: string): EntradaDeLaEntrega[] => terminosDe(tipo, accion).map(deTermino);
 
 /** La huella del glosario de la entrega: si una definición cambia, cambia la entrega (va en el registro, fase 3). */
-export const huellaDelGlosario = (tipo: TipoDeLote, accion: string): string => huella(glosarioDeLaEntrega(tipo, accion));
+export const huellaDelGlosario = (tipo: TipoDelAnalisis, accion: string): string => huella(glosarioDeLaEntrega(tipo, accion));

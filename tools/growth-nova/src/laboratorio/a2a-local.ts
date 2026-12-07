@@ -8,17 +8,25 @@ import { AlmacenMemoria, creaOrquestador, type Departamento, type Orquestador } 
 import { creaClienteA2A, creaServicioA2A, emiteToken, sirve, verificadorDe, type ClienteA2A } from '../../../trio/dist/a2a/index.js';
 import { manejadorGrowth, type LectoresDelInquilino } from '../a2a/manejador.js';
 import { manejadorAnuncios, manejadorConAnuncios } from '../a2a/anuncios.js';
+import { manejadorPropuestas, type OpcionesDePropuestas } from '../a2a/propuestas.js';
 import { SKILLS_ANUNCIOS, skillsA2A } from '../contrato.js';
 import type { LectorDeLotes } from '../anuncios/lotes.js';
 import type { RegistroDeEntregas } from '../anuncios/entrega.js';
+import { SKILL_PROPUESTAS, type LectorDePropuestas } from '../anuncios/propuestas.js';
 import type { RegistroDeInquilinos } from '../marca/inquilinos.js';
 import { SPANS_ANUNCIOS, TIPO_SPAN } from '../anuncios/trazas.js';
 import { sinObs, type Obs } from '../../../plataforma/dist/obs/index.js';
 
-/** El análisis de anuncios (PRP-024): de dónde lee los lotes y qué inquilinos conoce. Con `solo`, la Agent Card anuncia solo sus tres skills. */
+/**
+ * El análisis de anuncios (PRP-024): de dónde lee los lotes y qué inquilinos conoce. Con `propuestas`, también el
+ * cerebro (PRP-025), que lee del mismo almacén. Con `solo`, la Agent Card anuncia solo el análisis y, si está, las
+ * propuestas.
+ */
 export interface OpcionesDeAnuncios {
   readonly lotes: LectorDeLotes & RegistroDeEntregas;
   readonly inquilinos: RegistroDeInquilinos;
+  readonly propuestas?: LectorDePropuestas & RegistroDeEntregas;
+  readonly opcionesDePropuestas?: OpcionesDePropuestas;
   readonly solo?: boolean;
 }
 
@@ -62,10 +70,17 @@ export async function levantaA2A(departamentos: readonly Departamento[], lectore
   let atiende: (r: Request) => Promise<Response> = async () => new Response('arrancando', { status: 503 });
   const servidor = await sirve((r) => atiende(r), 0);
   const url = `http://127.0.0.1:${servidor.puerto}`;
+  const conPropuestas = anuncios?.propuestas != null;
+  const anunciadas = new Set<string>([...SKILLS_ANUNCIOS, ...(conPropuestas ? [SKILL_PROPUESTAS] : [])]);
+  // La tarjeta completa es la del contrato (L15); `solo` anuncia el análisis y, si está, las propuestas.
+  const skills = anuncios?.solo ? skillsA2A().filter((x) => anunciadas.has(x.id)) : skillsA2A();
+  const manejador = anuncios
+    ? manejadorConAnuncios(manejadorGrowth(orquestador, lectores), manejadorAnuncios(anuncios.lotes, anuncios.inquilinos, obs), anuncios.inquilinos,
+      anuncios.propuestas ? manejadorPropuestas(anuncios.propuestas, anuncios.inquilinos, obs, anuncios.opcionesDePropuestas) : undefined)
+    : manejadorGrowth(orquestador, lectores);
   const servicio = creaServicioA2A({
     nombre: 'growth-nova', descripcion: 'Growth NOVA de marca blanca: entrevista lo que falta y devuelve casos de uso, estrategia y la siguiente decisión. Solo en local.',
-    base: url, skills: anuncios?.solo ? skillsA2A().filter((x) => (SKILLS_ANUNCIOS as readonly string[]).includes(x.id)) : skillsA2A(),
-    manejador: anuncios ? manejadorConAnuncios(manejadorGrowth(orquestador, lectores), manejadorAnuncios(anuncios.lotes, anuncios.inquilinos, obs), anuncios.inquilinos) : manejadorGrowth(orquestador, lectores), secretoTokens: secreto, llaveFirma: privateKey, kid: 'growth-nova',
+    base: url, skills, manejador, secretoTokens: secreto, llaveFirma: privateKey, kid: 'growth-nova',
   });
   atiende = trazada(servicio.atiende, obs);
   const verificador = verificadorDe({ 'growth-nova': publicKey.export({ type: 'spki', format: 'pem' }).toString() });

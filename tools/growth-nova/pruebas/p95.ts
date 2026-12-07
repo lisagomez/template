@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { preparaLote, SPANS_ANUNCIOS } from '../dist/index.js';
 import { ACCION_PLANTADA } from '../dist/sinteticos/index.js';
 import type { SpanOtlp } from '../../plataforma/dist/obs/index.js';
-import { etapasDe, percentil, resume } from '../evidencia/medida.ts';
+import { ETAPAS_PROPUESTAS, etapasDe, percentil, resume } from '../evidencia/medida.ts';
 import { componentesDeTamano, conciliacionDeTamano, pruebaABDeTamano, TAMANOS } from '../evidencia/tamanos.ts';
 
 test('rango más cercano: con n = 40 el p95 es el valor 38, y la cifra es siempre un valor medido', () => {
@@ -38,6 +38,22 @@ const ARBOL = [
   span(SPANS_ANUNCIOS.anota, 'n', 'h', 2),
 ];
 
+const ARBOL_PROPUESTAS = [
+  span(SPANS_ANUNCIOS.agente, 'g', null, 40),
+  span(SPANS_ANUNCIOS.herramienta('growth-nova.anuncios_propuestas'), 'h', 'g', 35),
+  span(SPANS_ANUNCIOS.leeLote, 'l', 'h', 3),
+  span(SPANS_ANUNCIOS.leeOrdenes, 'o', 'h', 1),
+  span(SPANS_ANUNCIOS.propone, 'p', 'h', 18),
+  span(SPANS_ANUNCIOS.supervisa, 's', 'h', 11),
+  span(SPANS_ANUNCIOS.anota, 'n', 'h', 2),
+];
+
+test('el árbol de las propuestas (PRP-025, fase 4) se lee con sus etapas; con las del análisis, no (contraprueba)', () => {
+  assert.deepEqual(etapasDe(ARBOL_PROPUESTAS, T, ETAPAS_PROPUESTAS), { agente: 40, herramienta: 35, leeLote: 3, leeOrdenes: 1, propone: 18, supervisa: 11, anota: 2 });
+  assert.throws(() => etapasDe(ARBOL_PROPUESTAS, T), /0 spans de analiza/);
+  assert.throws(() => etapasDe(ARBOL_PROPUESTAS.filter((s) => s.spanId !== 's'), T, ETAPAS_PROPUESTAS), /0 spans de supervisa/);
+});
+
 test('el desglose por etapa lee el árbol de la fase 5 y se niega a leer uno roto', () => {
   assert.deepEqual(etapasDe(ARBOL, T), { agente: 40, herramienta: 30, leeLote: 5, analiza: 20, anota: 2 });
   assert.throws(() => etapasDe(ARBOL.filter((s) => s.spanId !== 'a'), T), /0 spans de analiza/);
@@ -66,7 +82,7 @@ test('los sintéticos: el tamaño es el que fijó el laboratorio, sin filas repe
   // El lector de cada lote, como al cargar: RF-123 rechaza un campo que su consulta no pide.
   const b = (x: unknown) => new TextEncoder().encode(JSON.stringify(x));
   const comun = { plazoDias: 30, cargadoPor: 'laboratorio', ahora: new Date('2026-12-06T12:00:00.000Z') };
-  const leidas = (l: ReturnType<typeof preparaLote>) => (l.datos.tipo === 'conciliacion' ? l.datos.meta.dias.length : l.datos.filas.length);
+  const leidas = (l: ReturnType<typeof preparaLote>) => ('meta' in l.datos ? l.datos.meta.dias.length : 'filas' in l.datos ? l.datos.filas.length : 0);
   assert.equal(leidas(preparaLote({ lectura: { tipo: 'componentes', accion: ACCION_PLANTADA, dimension: 'title_asset', ausenteEsCero: true }, export: b(c), ...comun })), 30);
   assert.equal(leidas(preparaLote({ lectura: { tipo: 'prueba_ab', accion: ACCION_PLANTADA, ausenteEsCero: true }, export: b(ab), ...comun })), 42);
   const conciliacion = { lectura: { tipo: 'conciliacion' as const, accion: ACCION_PLANTADA, ausenteEsCero: true }, export: b(v.insights), registro: b(v.registro), margen: '0.37', baseMargen: 'sin IVA', ...comun };
