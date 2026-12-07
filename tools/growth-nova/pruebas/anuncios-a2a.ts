@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { AlmacenDeAnuncios, aplicaMigracion } from '../dist/pglite/index.js';
 import {
   ALCANCE_CONCILIACION, ALCANCE_PRUEBA_AB, ADVERTENCIA_CORRELACIONAL, glosarioDeLaEntrega, huella, preparaLote, registroConReales,
-  SALIDAS, SKILLS_ANUNCIOS, skillsA2A, terminosDelAnalisis, type Ambito, type LoteGuardado, type TipoDeLote,
+  SALIDAS, SKILL_PROPUESTAS, SKILLS_ANUNCIOS, skillsA2A, terminosDelAnalisis, type Ambito, type LoteGuardado, type TipoDelAnalisis,
 } from '../dist/index.js';
 import { manejadorAnuncios, manejadorConAnuncios, salidaDelLote } from '../dist/a2a/index.js';
 import { levantaA2A } from '../dist/laboratorio/index.js';
@@ -66,20 +66,20 @@ async function laboratorio(solo = false) {
   for (const x of Object.values(l)) await almacen.carga(A, x);
   const deB = preparaLote({ ...comunes, lectura: { tipo: 'conciliacion', accion: ACCION_PLANTADA }, export: bytes(ventasPlantadas({ semilla: 2 }).insights), registro: bytes(ventasPlantadas({ semilla: 2 }).registro), margen: '0.4', baseMargen: 'sin IVA' });
   await almacen.carga(B, deB);
-  const lab = await levantaA2A([], sinLectores, { lotes: almacen, inquilinos, solo });
+  const lab = await levantaA2A([], sinLectores, { lotes: almacen, inquilinos, propuestas: almacen, solo });
   return { almacen, lab, l, deB };
 }
 
-const SKILL: Record<TipoDeLote, string> = { componentes: SKILLS_ANUNCIOS[0], prueba_ab: SKILLS_ANUNCIOS[1], conciliacion: SKILLS_ANUNCIOS[2] };
+const SKILL: Record<TipoDelAnalisis, string> = { componentes: SKILLS_ANUNCIOS[0], prueba_ab: SKILLS_ANUNCIOS[1], conciliacion: SKILLS_ANUNCIOS[2] };
 
-test('la Agent Card sale del contrato: las tres skills nuevas en la completa, y solo ellas con `solo`', async () => {
+test('la Agent Card sale del contrato: las tres skills nuevas en la completa, y con `solo` ellas y las propuestas', async () => {
   const ids = (t: unknown) => (t as { skills: { id: string }[] }).skills.map((s) => s.id).sort();
   const completa = await laboratorio();
   const solo = await laboratorio(true);
   try {
     assert.deepEqual(ids(await completa.lab.tarjeta()), skillsA2A().map((s) => s.id).sort());
     for (const s of SKILLS_ANUNCIOS) assert.ok(ids(await completa.lab.tarjeta()).includes(s), s);
-    assert.deepEqual(ids(await solo.lab.tarjeta()), [...SKILLS_ANUNCIOS].sort());
+    assert.deepEqual(ids(await solo.lab.tarjeta()), [...SKILLS_ANUNCIOS, SKILL_PROPUESTAS].sort());
   } finally { await completa.lab.cierra(); await solo.lab.cierra(); }
 });
 
@@ -178,7 +178,7 @@ test('un error se responde fallida con un motivo genérico, y una salida con un 
 });
 
 /** Los lotes como los lee el agente, sin pasar por la base: para las pruebas del glosario. */
-function lotesGuardados(): Record<TipoDeLote, LoteGuardado> {
+function lotesGuardados(): Record<TipoDelAnalisis, LoteGuardado> {
   const l = lotes();
   const de = (x: ReturnType<typeof preparaLote>): LoteGuardado => JSON.parse(JSON.stringify({ ...x, llave: undefined, cargadoPor: undefined })) as LoteGuardado;
   return { componentes: de(l.componentes), prueba_ab: de(l.prueba_ab), conciliacion: de(l.conciliacion) };
@@ -201,7 +201,7 @@ function cifras(s: unknown, acc = new Set<string>()): Set<string> {
   else if (d.type === 'record') cifras(d.valueType, acc);
   return acc;
 }
-const sinTermino = (tipo: TipoDeLote, esquema: unknown) => {
+const sinTermino = (tipo: TipoDelAnalisis, esquema: unknown) => {
   const campos = new Set(terminosDelAnalisis(tipo, ACCION_PLANTADA).map((t) => t.campo));
   return [...cifras(esquema)].filter((c) => !campos.has(c));
 };

@@ -15,13 +15,20 @@ export const CLAVES_ANUNCIOS = [
   't25.comando', 't25.tenant', 't25.estado', 't25.entrega', 't25.descartados',
 ] as const;
 
-/** Los nombres de los spans que emite el análisis: el árbol de un pedido y la raíz de cada comando del CLI. */
+/**
+ * Los nombres de los spans que emite el análisis: el árbol de un pedido y la raíz de cada comando del CLI. Las
+ * propuestas (PRP-025, fase 4) leen sus lotes con el mismo `SELECT gn_lotes`, y en lugar de `analiza` llevan la lectura
+ * de las órdenes abiertas, `propone` y `supervisa`.
+ */
 export const SPANS_ANUNCIOS = {
   agente: 'invoke_agent growth-nova',
   tarjeta: 'GET /.well-known/agent-card.json',
   herramienta: (skill: string) => `execute_tool ${skill}`,
   leeLote: 'SELECT gn_lotes',
   analiza: 'analiza',
+  leeOrdenes: 'SELECT gn_ordenes',
+  propone: 'propone',
+  supervisa: 'supervisa',
   anota: 'INSERT gn_entregas',
   comando: (comando: string) => `growth-nova ${comando}`,
 } as const;

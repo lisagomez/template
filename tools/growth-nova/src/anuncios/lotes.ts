@@ -9,15 +9,20 @@
  * Un rechazo lleva un código y no un dato: los mensajes de los lectores pueden traer fechas o nombres del cliente, y lo
  * que se imprime lo lee el agente del laboratorio (D-1). El mensaje completo viaja aparte, en `detalle`.
  */
-import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { CAMPOS_COMPONENTES, filasDe, leeComponentes, type FilaDeComponente } from '../creativos/componentes.js';
 import { CAMPOS_CELDAS, CAMPOS_PRUEBA_AB, celdasDe, leePruebaAB } from '../creativos/estudio-ab.js';
 import { CAMPOS_VENTAS_META, leeRegistro, leeVentasMeta, roasDeEquilibrio, type RegistroDeVentas, type VentasDeMeta } from '../creativos/conciliacion.js';
+import { esquemaLecturaClinica, leeContactosDeMeta } from '../cerebro/clinica.js';
+import { leeEmbudo, type Embudo } from '../cerebro/embudo.js';
+import { CAMPOS_SEMANA_DE_ANUNCIO, leeSemanasDeAnuncio, type SemanaDeAnuncio } from '../cerebro/semanas.js';
 import type { Ambito } from '../marca/inquilinos.js';
 import { DIA_MS } from './plazos.js';
+import { huellaDelMargen, type TipoDeLote } from './tipos.js';
 
-export type TipoDeLote = 'componentes' | 'prueba_ab' | 'conciliacion';
+export { esDelAnalisis, huellaDelMargen, TIPOS_DEL_ANALISIS, TIPOS_DEL_CEREBRO, type TipoDeLote, type TipoDelAnalisis } from './tipos.js';
+const CON_REGISTRO: ReadonlySet<TipoDeLote> = new Set(['conciliacion', 'clinica']);
 
 export type CodigoDeRechazo =
   | 'lectura-invalida' | 'json-invalido' | 'export-invalido' | 'atribucion-mezclada' | 'registro-invalido'
@@ -40,6 +45,9 @@ export const esquemaLectura = z.discriminatedUnion('tipo', [
   z.strictObject({ tipo: z.literal('componentes'), dimension: z.string().min(1), accion: z.string().min(1), ...opciones }),
   z.strictObject({ tipo: z.literal('prueba_ab'), accion: z.string().min(1), control: z.string().min(1).optional(), ...opciones }),
   z.strictObject({ tipo: z.literal('conciliacion'), accion: z.string().min(1), ...opciones }),
+  z.strictObject({ tipo: z.literal('semanas'), acciones: z.array(z.string().min(1)).min(1), ...opciones }),
+  esquemaLecturaClinica,
+  z.strictObject({ tipo: z.literal('embudo') }),
 ]);
 export type Lectura = z.output<typeof esquemaLectura>;
 
@@ -47,15 +55,18 @@ export type Lectura = z.output<typeof esquemaLectura>;
 export type DatosDelLote =
   | { readonly tipo: 'componentes'; readonly filas: readonly FilaDeComponente[] }
   | { readonly tipo: 'prueba_ab'; readonly filas: readonly FilaDeComponente[]; readonly porcentajes: Readonly<Record<string, number | null>> }
-  | { readonly tipo: 'conciliacion'; readonly meta: VentasDeMeta };
+  | { readonly tipo: 'conciliacion'; readonly meta: VentasDeMeta }
+  | { readonly tipo: 'semanas'; readonly filas: readonly SemanaDeAnuncio[] }
+  | { readonly tipo: 'clinica'; readonly meta: VentasDeMeta }
+  | { readonly tipo: 'embudo'; readonly embudo: Embudo };
 
 export interface EntradaDeLote {
   readonly lectura: unknown;
   /** Los bytes del export tal como llegaron. En la prueba A/B es `{celdas, insights}`, como el CLI de creativos. */
   readonly export: Uint8Array;
-  /** Solo en la conciliación: los bytes del registro de ventas, de tres columnas (RF-104). */
+  /** Solo en la conciliación y en la clínica: los bytes del registro de ventas, de tres columnas (RF-104). */
   readonly registro?: Uint8Array;
-  /** Solo en la conciliación, y obligatorio (D-4): el margen como texto exacto, en (0, 1], y la base en que se calcula. */
+  /** Solo en la conciliación y en la clínica, y obligatorio (D-4): el margen como texto exacto, en (0, 1], y su base. */
   readonly margen?: string;
   readonly baseMargen?: string;
   /** D-3: sin valor por omisión. */
@@ -84,8 +95,6 @@ export interface LoteListo {
 /** sha256 de los bytes tal como llegaron: el cliente la compara con `sha256sum`. */
 export const huellaDeBytes = (b: Uint8Array): string => `sha256:${createHash('sha256').update(b).digest('hex')}`;
 
-/** El margen tiene poca entropía: su sha256 se invierte probando mil valores. Va con HMAC y una llave por lote. */
-export const huellaDelMargen = (margen: string, llave: Uint8Array): string => `hmac-sha256:${createHmac('sha256', llave).update(margen).digest('hex')}`;
 
 const MARGEN = /^(0\.\d*[1-9]\d*|1(\.0+)?)$/;
 
@@ -109,7 +118,9 @@ function camposDeMas(l: Lectura, exportado: unknown): string[] {
   const fuera = (filas: readonly Record<string, unknown>[], permitidos: readonly string[], donde: string) =>
     [...new Set(filas.flatMap((f) => Object.keys(f)))].filter((k) => !permitidos.includes(k)).map((k) => `${donde}${k}`);
   if (l.tipo === 'componentes') return fuera(filasDe(exportado), [...CAMPOS_COMPONENTES, l.dimension], '');
-  if (l.tipo === 'conciliacion') return fuera(filasDe(exportado), CAMPOS_VENTAS_META, '');
+  if (l.tipo === 'conciliacion' || l.tipo === 'clinica') return fuera(filasDe(exportado), CAMPOS_VENTAS_META, '');
+  if (l.tipo === 'semanas') return fuera(filasDe(exportado), CAMPOS_SEMANA_DE_ANUNCIO, '');
+  if (l.tipo === 'embudo') return []; // su esquema es estricto: un campo de más ya lo rechaza la lectura
   const prueba = (exportado && typeof exportado === 'object' && !Array.isArray(exportado) ? exportado : {}) as Record<string, unknown>;
   return [
     ...Object.keys(prueba).filter((k) => k !== 'celdas' && k !== 'insights'),
@@ -121,9 +132,12 @@ function camposDeMas(l: Lectura, exportado: unknown): string[] {
 function datosDe(l: Lectura, exportado: unknown): DatosDelLote {
   const deMas = camposDeMas(l, exportado);
   if (deMas.length) throw new LoteRechazado('campo-no-declarado', `el export trae campos que su lector no declara (${deMas.join(', ')}): bájalo con la consulta indicada, o declara el campo en el lector con su prueba`);
+  if (l.tipo === 'embudo') return { tipo: l.tipo, embudo: lee('export-invalido', () => leeEmbudo(exportado)) };
   const o = { ausenteEsCero: l.ausenteEsCero };
   if (l.tipo === 'componentes') return { tipo: l.tipo, filas: lee('export-invalido', () => leeComponentes(exportado, l.dimension, l.accion, o)) };
   if (l.tipo === 'conciliacion') return { tipo: l.tipo, meta: lee('export-invalido', () => leeVentasMeta(exportado, l.accion, o)) };
+  if (l.tipo === 'semanas') return { tipo: l.tipo, filas: lee('export-invalido', () => leeSemanasDeAnuncio(exportado, l.acciones, o)) };
+  if (l.tipo === 'clinica') return { tipo: l.tipo, meta: lee('export-invalido', () => leeContactosDeMeta(exportado, l.acciones, o)) };
   const prueba = exportado as { celdas?: unknown; insights?: unknown };
   const filas = lee('export-invalido', () => leePruebaAB({ celdas: prueba?.celdas, insights: prueba?.insights }, l.accion, o));
   const porcentajes = Object.fromEntries(lee('export-invalido', () => celdasDe(prueba?.celdas)).map((c) => [c.id, c.porcentaje]));
@@ -139,16 +153,16 @@ export function preparaLote(e: EntradaDeLote): LoteListo {
   const lectura = parsed.data;
   if (!Number.isInteger(e.plazoDias) || e.plazoDias < 1) throw new LoteRechazado('plazo-invalido', 'el plazo de retención (D-3) es un número entero de días, sin valor por omisión');
   const datos = datosDe(lectura, json(e.export, 'export'));
-  const concilia = lectura.tipo === 'conciliacion';
-  if (concilia !== (e.registro != null)) throw new LoteRechazado('falta-archivo', concilia ? 'la conciliación pide el registro de ventas' : 'solo la conciliación lleva registro de ventas');
+  const concilia = CON_REGISTRO.has(lectura.tipo);
+  if (concilia !== (e.registro != null)) throw new LoteRechazado('falta-archivo', concilia ? 'la conciliación y la clínica piden el registro de ventas' : 'solo la conciliación y la clínica llevan registro de ventas');
   const registro = e.registro ? lee('registro-invalido', () => leeRegistro(json(e.registro!, 'registro'))) : null;
   let llave: Uint8Array | null = null;
   if (concilia) {
-    if (e.margen == null || !MARGEN.test(e.margen) || !e.baseMargen?.trim()) throw new LoteRechazado('margen-invalido', 'la conciliación pide el margen de contribución en (0, 1], como texto, y su base (D-4)');
+    if (e.margen == null || !MARGEN.test(e.margen) || !e.baseMargen?.trim()) throw new LoteRechazado('margen-invalido', 'la conciliación y la clínica piden el margen de contribución en (0, 1], como texto, y su base (D-4)');
     lee('margen-invalido', () => roasDeEquilibrio(Number(e.margen)));
     llave = new Uint8Array(randomBytes(32));
   } else if (e.margen != null) {
-    throw new LoteRechazado('margen-invalido', 'solo la conciliación lleva margen');
+    throw new LoteRechazado('margen-invalido', 'solo la conciliación y la clínica llevan margen');
   }
   return {
     lote: `lote-${randomUUID()}`, tipo: lectura.tipo, lectura, datos, registro,

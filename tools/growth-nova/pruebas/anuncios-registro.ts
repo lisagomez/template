@@ -14,8 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { AlmacenDeAnuncios, aplicaMigracion, ROL_ANALISIS } from '../dist/pglite/index.js';
 import {
-  CODIGO_DEL_ANALISIS, huellaDelCodigo, preparaLote, registroConReales, SKILLS_ANUNCIOS, verificaEntrega,
-  type Ambito, type LoteGuardado, type LoteListo, type TipoDeLote,
+  CODIGO_DE_PROPUESTAS, CODIGO_DEL_ANALISIS, huellaDelCodigo, preparaLote, registroConReales, SKILLS_ANUNCIOS, verificaEntrega,
+  type Ambito, type LoteGuardado, type LoteListo, type TipoDelAnalisis,
 } from '../dist/index.js';
 import { manejadorAnuncios } from '../dist/a2a/index.js';
 import { ACCION_PLANTADA, respuestaDePruebaAB, respuestaDeTitulos, ventasPlantadas } from '../dist/sinteticos/index.js';
@@ -31,7 +31,7 @@ const real = (id: string) => ({ ...ficticio, id, agencia: 'agencia-uno', fictici
 const inquilinos = registroConReales([ficticio], [real('ws-cafe-norte'), real('ws-cafe-sur')]);
 const A: Ambito = { agencia: 'agencia-uno', espacio: 'ws-cafe-norte' };
 const B: Ambito = { agencia: 'agencia-uno', espacio: 'ws-cafe-sur' };
-const SKILL: Record<TipoDeLote, string> = { componentes: SKILLS_ANUNCIOS[0], prueba_ab: SKILLS_ANUNCIOS[1], conciliacion: SKILLS_ANUNCIOS[2] };
+const SKILL: Record<TipoDelAnalisis, string> = { componentes: SKILLS_ANUNCIOS[0], prueba_ab: SKILLS_ANUNCIOS[1], conciliacion: SKILLS_ANUNCIOS[2] };
 
 /** El canario en los nombres que la fila ya trae: un campo que la consulta no pide rechazaría el export (RF-123). */
 const nombresCanarios = (f: Record<string, unknown>) => Object.fromEntries(['campaign_name', 'adset_name', 'ad_name'].filter((k) => k in f).map((k) => [k, CANARIO]));
@@ -40,7 +40,7 @@ const comunes = { plazoDias: 30, cargadoPor: 'laboratorio', ahora: AHORA };
 
 /** La conciliación con la compra medida todo el periodo (`ausenteEsCero`): sin eso no hay rentabilidad, y ni la semilla
  * ni el margen mueven la salida (ver la última prueba). */
-function lotes(): Record<TipoDeLote, LoteListo> {
+function lotes(): Record<TipoDelAnalisis, LoteListo> {
   const v = ventasPlantadas({ semilla: 1 });
   const ab = respuestaDePruebaAB({ semilla: 1 });
   return {
@@ -57,7 +57,7 @@ async function laboratorio() {
   const l = lotes();
   for (const x of Object.values(l)) await almacen.carga(A, x);
   const agente = manejadorAnuncios(almacen, inquilinos);
-  const pide = async (a: Ambito, tipo: TipoDeLote, lote: string) => {
+  const pide = async (a: Ambito, tipo: TipoDelAnalisis, lote: string) => {
     const r = await agente({ inquilino: a.espacio, skill: SKILL[tipo], datos: { lote }, taskId: 't', contextId: 'c', persona: false });
     assert.equal(r.estado, 'completada', `${tipo}: ${r.motivo}`);
     return (r.artefactos ?? []).find((x) => x.nombre === 'entrega')!.datos as { entrega: string; huellaResultado: string };
@@ -177,12 +177,22 @@ function cierreDeImports(desde: string): string[] {
 const TOOLS = fileURLToPath(new URL('../../', import.meta.url));
 /** Lo que el análisis importa sin calcular con ello: solo aporta la versión, que va aparte en cada entrega. */
 const SIN_CALCULO = [/^growth-nova\/dist\/contrato\.js$/, /^plataforma\/dist\//];
-const faltanEnLaHuella = (raices: readonly string[]) => cierreDeImports(join(TOOLS, 'growth-nova/dist/anuncios/entrega.js'))
+const faltanDesde = (desde: string, raices: readonly string[]) => cierreDeImports(join(TOOLS, desde))
   .filter((f) => !raices.some((r) => !relative(r, f).startsWith('..')))
   .map((f) => relative(TOOLS, f)).filter((f) => !SIN_CALCULO.some((x) => x.test(f))).sort();
+const faltanEnLaHuella = (raices: readonly string[]) => faltanDesde('growth-nova/dist/anuncios/entrega.js', raices);
 
 test('la huella del código cubre todo lo que el análisis importa para calcular (contraprueba: solo dist/anuncios deja fuera el kernel)', () => {
   assert.deepEqual(faltanEnLaHuella(CODIGO_DEL_ANALISIS), []);
   const corta = faltanEnLaHuella([join(TOOLS, 'growth-nova/dist/anuncios')]);
   assert.ok(corta.some((f) => f.startsWith('growth-nova/dist/bayes/')) && corta.some((f) => f.startsWith('crecimiento-demostrado/dist/')), corta.slice(0, 5).join(', '));
+  // El análisis no arrastra el cerebro (PRP-025): sus entregas no cambian de huella cuando cambia el cerebro.
+  assert.ok(!cierreDeImports(join(TOOLS, 'growth-nova/dist/anuncios/entrega.js')).some((f) => f.includes('/dist/cerebro/')), 'el análisis importa el cerebro');
+});
+
+test('la huella del código de las propuestas cubre lo que el cerebro importa para proponer (contraprueba: la del análisis deja fuera el cerebro)', () => {
+  const desde = 'growth-nova/dist/anuncios/propuestas.js';
+  assert.deepEqual(faltanDesde(desde, CODIGO_DE_PROPUESTAS), []);
+  const corta = faltanDesde(desde, CODIGO_DEL_ANALISIS);
+  assert.ok(corta.some((f) => f.startsWith('growth-nova/dist/cerebro/')), corta.slice(0, 5).join(', '));
 });

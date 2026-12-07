@@ -321,7 +321,15 @@ src/features/cerebro-anuncios/        # la vista del laboratorio (solo sintétic
 src/app/(main)/laboratorio-cerebro-anuncios/page.tsx  # force-dynamic, como laboratorio-crecimiento
 ```
 
-### Modelo de datos (propuesta, sin aplicar; se cierra al entrar a la fase 4)
+### Modelo de datos (propuesta, sin aplicar; cerrado en la fase 4)
+
+> **Cómo quedó** (`migraciones/propuesta-anuncios.sql`, 2026-12-07). Difiere de lo de abajo en esto:
+> - `gn_entregas` lleva además `lotes` (los lotes que leyó una entrega de propuestas, con sus huellas) y `ordenes` (los
+>   ids de las órdenes abiertas que leyó). Su `lote` es el del export semanal, sin el cual no hay propuestas.
+> - Una sola aprobación o rechazo por propuesta, y una sola anulación, van como índices únicos parciales.
+> - `gn_ordenes` tiene una orden por propuesta.
+> - El motivo exige solo su forma (`^[a-z_]+$`); la lista cerrada la fija el CLI en la fase 5.
+> - `gn_lotes.tipo` admite `semanas`, `clinica` y `embudo`.
 
 > En la misma base PGlite del PRP-024, fuera del repo, y **sin respaldo** (decisión del 2026-12-06). Si se pierde la
 > máquina se pierden las decisiones; la clínica conserva sus escritos. RPO y RTO siguen «desconocidos» (GATE 3).
@@ -529,6 +537,32 @@ tabla.
   laboratorio).
 
 ### Fase 4: La skill A2A de propuestas
+**Estado**: hecha el 2026-12-07, en la rama `growth-nova/cerebro-skill`. Construido:
+- **La skill** `growth-nova.anuncios_propuestas`, en el contrato 0.3.0 (`src/a2a/propuestas.ts`):
+  - lee los lotes en una consulta y las órdenes abiertas, y propone con el catálogo del repo;
+  - el supervisor juzga antes de responder;
+  - anota la entrega con la huella del catálogo, sus lotes y las órdenes que leyó.
+- **Tres lotes que solo lee el cerebro**: `semanas`, `clinica` y `embudo`, validados al cargar. Sus tipos viven en
+  `src/anuncios/tipos.ts`.
+- **`src/anuncios/propuestas.ts`**: las lecturas desde los lotes, la anotación y `verificaPropuestas`.
+- **La migración**: `gn_decisiones` y `gn_ordenes`, con RLS forzada y sus disparadores, y `huella_catalogo`, `lotes` y
+  `ordenes` en `gn_entregas`.
+- **Los spans** `SELECT gn_ordenes`, `propone` y `supervisa`, y el p95 en caliente: 155.9 ms con n = 40 (proponer, 75.7, y el supervisor, que re-ejecuta, 71.8).
+- **`pruebas/cerebro-skill.ts`**: 9 pruebas, y 29 sabotajes en rojo. Growth NOVA queda en 157/157.
+
+Decisiones tomadas al construirla:
+- **Solo workspaces ficticios.** Un inquilino real recibe «no existe», en el manejador y en el servicio, aunque su token
+  traiga la skill. Una clínica real espera la revisión de la AISIA para el vertical dental, y el catálogo vale solo con
+  sintéticos hasta que se firme su CDC.
+- **El lote ancla es el semanal**: el `lote` de la entrega es el export semanal por anuncio, sin el cual no hay
+  propuestas, y los demás van en `lotes`. La semana de la entrega es la última de ese export. Borrar cualquiera de los
+  lotes se lleva el paquete (`entregasDelLote` mira las dos columnas).
+- **`verifica` relee las órdenes por id.** La entrega anota los ids de las órdenes abiertas que leyó. Si una se vació
+  con su lote, la entrega ya no se reproduce: «ordenes».
+- **Abierta es vigente y sin anular.** La decide el reloj del agente contra `vence_en`.
+- **La orden guarda su objeto**: `ordenDe` agrega el de la propuesta, que el cerebro lee para no volver a proponerla.
+- **El CLI va en la fase 5**: cargar los lotes nuevos, pedir las propuestas con `anuncios-pide` y escribir las
+  decisiones. Por eso el p95 en frío de la skill se mide entonces, y la lista cerrada de motivos se fija ahí.
 **Objetivo**: `growth-nova.anuncios_propuestas` en el contrato, de solo lectura. Su entrada son solo referencias a
 lotes. Incluye la migración, el seguimiento de órdenes abiertas en la salida, la huella del catálogo en el registro de
 entregas, los spans dentro de la lista cerrada, el rechazo para un inquilino real de todo lo que no sea análisis, y el
@@ -711,13 +745,50 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
   tercios (ruido, correlación, causa), y la definición va en la evidencia.
 - **Aplicar en**: toda verdad plantada: antes de contar daños, preguntar qué haría bien la propuesta.
 
+### 2026-12-07: los lectores del cerebro entraban a la huella del análisis
+- **Error**: al sumar los lotes nuevos a `lotes.ts`, el análisis (`entrega.js` importa de ahí la huella del margen)
+  arrastraba los lectores del cerebro. La prueba del cierre de imports salió en rojo. Había dos salidas, y ninguna
+  servía:
+  - meter el cerebro en la huella del análisis, y que cada cambio del cerebro dejara «no coincide» en las entregas del
+    PRP-024;
+  - o dejar una huella que no cubre lo que se importa.
+- **Fix**: los tipos y la huella del margen pasan a `src/anuncios/tipos.ts`, y la prueba exige que el análisis no
+  importe el cerebro. Las propuestas tienen su propia lista de código (`CODIGO_DE_PROPUESTAS`), con su prueba de cierre.
+- **Aplicar en**: todo import nuevo en `src/anuncios/` que el análisis use.
+
+### 2026-12-07: una guarda repetida pide su propia prueba
+- **Error**: dos sabotajes salieron en verde.
+  - Quitar la guarda del servicio que niega las propuestas a un inquilino real no se notaba, porque el manejador también
+    lo niega y la prueba usaba el manejador de verdad.
+  - Quitar la revisión de cada lote en `verificaPropuestas` tampoco, porque un conteo aparte cazaba lo mismo.
+- **Fix**: la guarda del servicio se prueba con un manejador de propuestas que siempre contesta, con su contraprueba (la
+  ficticia sí llega). En `verifica` queda una sola revisión.
+- **Aplicar en**: toda defensa en profundidad: cada capa con una prueba que la vea sola. Si dos revisiones hacen lo
+  mismo en la misma función, sobra una.
+
+### 2026-12-07: la tarjeta completa es la del contrato
+- **Error**: la primera versión quitaba la skill de propuestas de la Agent Card cuando el servicio no la traía
+  cableada, y L15 salió en rojo.
+- **Fix**: la tarjeta completa es siempre la del contrato y solo `solo` filtra. Sin su manejador, la skill responde «no
+  existe».
+- **Aplicar en**: toda skill nueva del contrato.
+
+### 2026-12-07: un canario que el lector suma no queda guardado
+- **Error**: el gasto canario, en una fila del export diario, no quedaba en el lote: el lector suma las filas de cada
+  día. Lo cazó la comprobación de que el canario se plantó, que está para que la prueba no sea ciega.
+- **Fix**: el canario va donde el almacén guarda el valor tal cual (una semana de un anuncio, un día del registro). El
+  conteo canario de pacientes tiene cinco cifras y se busca sin un dígito hexadecimal al lado, porque la entrega lleva
+  huellas en hexadecimal.
+- **Aplicar en**: todo canario: antes de buscarlo fuera, comprobar que está dentro.
+
 ### 2026-12-06: el typecheck de la raíz también lee `pruebas/` (dos veces)
 - **Error**: en las fases 1 y 2, la prueba nueva pasó con `node --test` y con el `tsc` de la herramienta, y el
   `validate` salió rojo en typecheck: el `tsconfig` de la raíz incluye `tools/*/pruebas/*.ts` y el de la herramienta no.
   Anotaciones a mano en los callbacks (`(f: { date_start: string }) =>`) chocan con el tipo inferido.
 - **Fix**: dejar que los callbacks infieran el tipo de lo que devuelve el sintético, y antes del commit correr
   `npx tsc --noEmit` en la raíz (5 s), no solo el `tsc -p` de la herramienta.
-- **Aplicar en**: toda prueba nueva en `tools/*/pruebas/`. En la fase 1 no se anotó, y por eso se repitió.
+- **Aplicar en**: toda prueba nueva en `tools/*/pruebas/`. En la fase 1 no se anotó, y por eso se repitió. En la fase 4
+  se corrió antes del commit y cazó siete errores en las pruebas y la evidencia: la regla funciona.
 
 ### 2026-12-06: el verificador del kernel lee el español al pie de la letra
 - **Error**: «queda bajo 71.4 %» salió como dirección falsa (`baj[óo]` lee «bajo» como «bajó»). «No causa», «subirá» o

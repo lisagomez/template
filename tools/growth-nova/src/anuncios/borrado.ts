@@ -37,7 +37,8 @@ export function testigosDe(contenido: readonly string[], queda: string): string[
 
 /** Cuántas filas tenía el lote: las del export que leyó el lector y las del registro de ventas. */
 export function conteoDe(datos: DatosDelLote, ventas: number): number {
-  if (datos.tipo === 'conciliacion') return datos.meta.dias.length + ventas;
+  if (datos.tipo === 'conciliacion' || datos.tipo === 'clinica') return datos.meta.dias.length + ventas;
+  if (datos.tipo === 'embudo') return datos.embudo.filas.length;
   return datos.filas.length;
 }
 

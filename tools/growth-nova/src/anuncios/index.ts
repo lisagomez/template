@@ -7,3 +7,4 @@ export * from './entrega.js';
 export * from './borrado.js';
 export * from './trazas.js';
 export * from './plazos.js';
+export * from './propuestas.js';

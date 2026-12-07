@@ -1,6 +1,12 @@
 # Growth NOVA: en qué quedamos
 
-**Al día al:** 2026-12-06
+**Al día al:** 2026-12-07
+
+> 07/12: la fase 4 del PRP-025 (rama `growth-nova/cerebro-skill`, encima de la 3): la skill A2A `anuncios_propuestas`
+> (contrato 0.3.0), solo para workspaces ficticios. Trae los lotes `semanas`, `clinica` y `embudo`, las tablas
+> `gn_decisiones` y `gn_ordenes` (sin quien las escriba hasta el CLI de la fase 5), y en el registro de entregas la
+> huella del catálogo, los lotes y las órdenes. El p95 en caliente se midió, y en frío espera al CLI. El análisis no
+> importa el cerebro: los tipos de lote viven en `src/anuncios/tipos.ts`.
 
 > 06/12 (tarde): **el cerebro para clínicas dentales**, PRP-025 **aprobado el 06/12** con la propuesta de las nueve preguntas: sobre el PRP-024, propone,
 > se aprueba una por una con el escrito del cliente y se sigue con el export siguiente; vista del laboratorio con
@@ -11,7 +17,7 @@
 > (#421). La fase 3 (07/12, rama `growth-nova/cerebro-calibracion`) calibró contra la verdad plantada. El laboratorio fijó
 > los umbrales con el criterio «dañinas hasta 5 %» (catálogo 0.2.0). `mover_presupuesto` queda sin umbral: se confía de más
 > con campañas chicas, y su arreglo es una previa compartida. Falta firmar el CDC del catálogo
-> (`docs/goals/growth-nova-propuestas/cdc-catalogo-propuestas.md`). Sigue la fase 4, la skill A2A de propuestas.
+> (`docs/goals/growth-nova-propuestas/cdc-catalogo-propuestas.md`). Su PR es el #422.
 
 > 06/12: **el análisis de anuncios con datos reales**, por pasos (PRP-024, aprobado el 05/12): skills A2A de solo
 > lectura por workspace. Las fases 1 y 2 entraron con el #414 (almacén con RLS forzada en agencia y workspace, las
@@ -72,6 +78,6 @@ el CDC de las reglas del supervisor (bitácora, «capa A basta»). **Abierto (de
 pyme choca con su promesa y la estrategia todavía no cruza promesas con reglas.
 
 **Why:** retomar sin rehacer el rastreo de cinco piezas ni volver a tropezar con la tarifa o la vista del trío.
-**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (146 con la fase 3 del
-PRP-025, al 06/12), y antes de cada commit `npx tsc --noEmit` en la raíz: revisa `pruebas/`, que el `tsc` de la
+**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (157 con la fase 4 del
+PRP-025, al 07/12), y antes de cada commit `npx tsc --noEmit` en la raíz: revisa `pruebas/`, que el `tsc` de la
 herramienta no ve (rojo en el validate de las fases 1 y 2). El plan por fases y sus aprendizajes viven en el PRP-024.

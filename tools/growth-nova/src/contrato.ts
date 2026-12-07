@@ -2,8 +2,8 @@
  * El CONTRATO de Growth NOVA, con el tipo `Contrato` de `tools/plataforma` (t25): de este único esquema salen las
  * skills de la Agent Card (`aSkills`), el `tools/list` del MCP (`aToolsList`) y el `--help` del CLI (`aAyuda`). No se
  * escriben a mano. La aprobación HIL es solo CLI (`superficies: []`): se opera desde Claude Code Remote Control, nunca
- * desde un agente ajeno ni desde un canal de chat. Las lecturas (casos, estrategia, decisión y las tres del análisis de
- * anuncios) son solo A2A: el CLI no anuncia un comando que no implementa (la prueba L15 lo vigila).
+ * desde un agente ajeno ni desde un canal de chat. Las lecturas (casos, estrategia, decisión, las tres del análisis de
+ * anuncios y las propuestas) son solo A2A: el CLI no anuncia un comando que no implementa (la prueba L15 lo vigila).
  */
 import { z } from 'zod';
 import { aAyuda, aSkills, aToolsList, huellaContrato, type Contrato } from '../../plataforma/dist/index.js';
@@ -19,6 +19,14 @@ export const ENTRADA_ENTREVISTA = z.union([z.strictObject({}), respuesta, elecci
  */
 export const ENTRADA_ANUNCIOS = z.strictObject({ lote: z.string().regex(/^lote-[0-9a-f-]{36}$/) });
 
+/**
+ * Las propuestas (PRP-025, fase 4) reciben solo referencias a lotes, uno por tipo: el export semanal por anuncio y, si
+ * los hay, la clínica, el embudo, el desglose por componente y la prueba A/B. Ni catálogo, ni umbrales, ni semilla.
+ */
+export const ENTRADA_PROPUESTAS = z.strictObject({
+  lotes: z.array(z.string().regex(/^lote-[0-9a-f-]{36}$/)).min(1).max(5).refine((xs) => new Set(xs).size === xs.length, 'un lote repetido'),
+});
+
 /** Las tres skills del análisis, en el orden del contrato. Son las únicas que abre un inquilino real. */
 export const SKILLS_ANUNCIOS = ['growth-nova.anuncios_componentes', 'growth-nova.anuncios_prueba_ab', 'growth-nova.anuncios_conciliacion'] as const;
 
@@ -29,7 +37,7 @@ const TIPO = z.enum(['componentes', 'prueba_ab', 'conciliacion']);
 
 export const CONTRATO_GROWTH_NOVA: Contrato = {
   producto: 'growth-nova',
-  version: '0.2.0',
+  version: '0.3.0',
   titulo: 'Growth NOVA',
   descripcion: 'Growth de marca blanca para empresas de 1 a 10 personas: entrevista lo que falta, casos de uso citados, NOVA bayesiano, elección en escenarios y operación con aprobación humana.',
   herramientas: [
@@ -44,6 +52,7 @@ export const CONTRATO_GROWTH_NOVA: Contrato = {
     { nombre: 'anuncios_componentes', titulo: 'Componentes del anuncio', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'Costo y probabilidad de ser el mejor por componente del anuncio, sobre un lote cargado del workspace. Correlacional: Meta reparte cada componente a quien predice que responderá. Solo agregados, con el glosario de la entrega. Cada respuesta queda en el registro de entregas: el artefacto `entrega` trae su id y la huella del resultado.', entrada: ENTRADA_ANUNCIOS },
     { nombre: 'anuncios_prueba_ab', titulo: 'Prueba A/B de Meta', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'Costo por resultado por celda con su rango, la regla de Meta junto a la del kernel y desde qué día se sostiene cada una, sobre un lote cargado del workspace. Solo agregados, con el glosario de la entrega. Cada respuesta queda en el registro de entregas: el artefacto `entrega` trae su id y la huella del resultado.', entrada: ENTRADA_ANUNCIOS },
     { nombre: 'anuncios_conciliacion', titulo: 'Ventas atribuidas frente a registradas', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'Lo que Meta se atribuye frente a las ventas registradas, por semana, con el ROAS de equilibrio y el único veredicto concluyente, el del MER. Atribución, no causa. Solo agregados, con el glosario de la entrega. Cada respuesta queda en el registro de entregas: el artefacto `entrega` trae su id y la huella del resultado.', entrada: ENTRADA_ANUNCIOS },
+    { nombre: 'anuncios_propuestas', titulo: 'Propuestas para la clínica', efecto: 'lee', permiso: 'growth-nova:leer', cli: { comando: null }, superficies: ['a2a'], descripcion: 'Qué hacer con los anuncios, desde los lotes del workspace (el export semanal por anuncio y, si los hay, la clínica, el embudo, los componentes y la prueba A/B) y las órdenes abiertas, con el catálogo cerrado y sus umbrales medidos: a lo más k para aprobar, una por una, cada una con su evidencia, su efecto con rango, sus banderas y la cifra que la refutaría; o «seguir midiendo». Solo un workspace ficticio: una clínica real espera la revisión de la AISIA para el vertical dental. No aplica nada en Meta. Cada respuesta queda en el registro de entregas con la huella del catálogo.', entrada: ENTRADA_PROPUESTAS },
     {
       nombre: 'anuncios_carga', titulo: 'Cargar un lote del cliente', efecto: 'escribe', permiso: 'growth-nova:cargar', cli: { comando: 'anuncios-carga' }, superficies: [],
       descripcion: 'El laboratorio carga el export de Meta (y, en la conciliación, el registro de ventas y el margen por escrito) en el workspace, con los lectores que ya existen y un plazo de retención. Imprime el id del lote y la huella de cada archivo, nunca una cifra.',

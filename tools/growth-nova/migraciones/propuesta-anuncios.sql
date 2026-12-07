@@ -1,14 +1,15 @@
--- El análisis de anuncios de Growth NOVA, por workspace (PRP-024). PROPUESTA SIN APLICAR: en el laboratorio corre en
--- PGlite, fuera del repo (GROWTH_NOVA_HOME/base).
+-- El análisis de anuncios de Growth NOVA, por workspace (PRP-024), y el cerebro de propuestas (PRP-025, fase 4).
+-- PROPUESTA SIN APLICAR: en el laboratorio corre en PGlite, fuera del repo (GROWTH_NOVA_HOME/base).
 --
 -- Dos niveles: la agencia (el tenant) y el workspace (el cliente de esa agencia). Cada fila lleva los dos, y cada
 -- política exige los dos: una agencia suele atender a competidores, así que filtrar solo por agencia sería una fuga.
 -- Los dos valores los fija `enInquilino` del trío por transacción (`app.agencia`, `app.espacio`) a partir del token.
 --
 -- Dos roles sin bypass y sin DELETE (C7):
---   growth_nova_analisis, el agente A2A: lee lotes no borrados y agrega entregas. Nada más.
+--   growth_nova_analisis, el agente A2A: lee lotes no borrados, decisiones y órdenes vivas, y agrega entregas. Nada más:
+--   no escribe una decisión ni una orden (el agente no decide).
 --   growth_nova_carga, el CLI del laboratorio: carga lotes, los vacía al borrar, alarga su plazo con una prórroga y
---   deja constancia de las dos cosas.
+--   deja constancia de las dos cosas; anota las decisiones de la clínica y escribe y vacía las órdenes.
 -- Borrar es vaciar con constancia, nunca DELETE: el registro de entregas y las constancias solo crecen. Tras vaciar,
 -- el CLI corre como dueño VACUUM FULL y cambia de segmento el WAL, y busca el lote en cada archivo de la base.
 --
@@ -27,7 +28,7 @@ create table if not exists gn_lotes (
   agencia text not null check (agencia ~ '^[a-z0-9-]+$'),
   espacio text not null check (espacio ~ '^[a-z0-9-]+$'),
   lote text not null,                       -- id opaco: no se deriva del margen ni del nombre del cliente
-  tipo text not null check (tipo in ('componentes', 'prueba_ab', 'conciliacion')),
+  tipo text not null,                       -- ver gn_lotes_tipo_check, abajo
   lectura jsonb not null,                   -- parámetros de lectura (acción, dimensión, control...), no datos
   filas text,                               -- lo que devuelve el lector, en JSON; null tras borrar
   registro text,                            -- {desde, hasta, ventas[{fecha, total, pedidos}]} en JSON; null tras borrar
@@ -46,6 +47,13 @@ create table if not exists gn_lotes (
     borrado_en is null or (filas is null and registro is null and margen is null and base_margen is null and llave is null)
   )
 );
+
+-- Los tres tipos del análisis y los tres que solo lee el cerebro de propuestas (PRP-025): el export semanal por anuncio,
+-- la clínica (contactos por día, registro y margen, con sus etapas) y el embudo por semana y campaña. Va aparte para que
+-- una base de la versión anterior lo tome al volver a correr la migración.
+alter table gn_lotes drop constraint if exists gn_lotes_tipo_check;
+alter table gn_lotes add constraint gn_lotes_tipo_check
+  check (tipo in ('componentes', 'prueba_ab', 'conciliacion', 'semanas', 'clinica', 'embudo'));
 
 create table if not exists gn_entregas (    -- solo se agrega
   n bigint generated always as identity primary key,
@@ -188,3 +196,126 @@ grant update (filas, registro, margen, base_margen, llave, borrado_en, vence_en)
 grant select on gn_entregas to growth_nova_carga;
 grant select, insert on gn_constancias to growth_nova_carga;
 grant select, insert on gn_prorrogas to growth_nova_carga;
+
+-- ─── PRP-025, fase 4: el cerebro de propuestas ───────────────────────────────────────────────────────────────────────
+--
+-- Las propuestas no se guardan: se derivan de los lotes, las órdenes abiertas y el catálogo. La entrega de propuestas
+-- queda en gn_entregas como las otras, con tres columnas más (nulas en las tres skills del análisis):
+--   huella_catalogo, la del catálogo con que se propuso (otro catálogo da «no coincide» al verificar);
+--   lotes, los lotes que leyó, con sus huellas ([{lote, tipo, huellaExport, huellaRegistro, huellaMargen}]); `lote` es
+--   el del export semanal por anuncio, sin el cual no hay propuestas;
+--   ordenes, los ids de las órdenes abiertas que leyó (lo que ya se sigue no se vuelve a proponer).
+alter table gn_entregas add column if not exists huella_catalogo text;
+alter table gn_entregas add column if not exists lotes jsonb;
+alter table gn_entregas add column if not exists ordenes jsonb;
+alter table gn_entregas drop constraint if exists gn_entregas_propuestas;
+alter table gn_entregas add constraint gn_entregas_propuestas check (
+  (huella_catalogo is null and lotes is null and ordenes is null)
+  or (huella_catalogo is not null and jsonb_typeof(lotes) = 'array' and jsonb_typeof(ordenes) = 'array')
+);
+create index if not exists gn_entregas_lotes on gn_entregas using gin (lotes jsonb_path_ops);
+
+-- Las decisiones de la clínica: solo se agregan. Huellas y códigos, sin contenido: el escrito del cliente se queda donde
+-- el laboratorio lo recibió, y aquí va su huella.
+create table if not exists gn_decisiones (
+  n bigint generated always as identity primary key,
+  agencia text not null check (agencia ~ '^[a-z0-9-]+$'),
+  espacio text not null check (espacio ~ '^[a-z0-9-]+$'),
+  propuesta text not null check (propuesta ~ '^sha256:[0-9a-f]{64}$'),
+  entrega text not null,                    -- la entrega de propuestas de donde salió
+  tipo text not null,                       -- tipo del catálogo
+  accion text not null check (accion in ('aprueba', 'rechaza', 'anula')),
+  motivo text check (motivo ~ '^[a-z_]+$'), -- de una lista cerrada (la fija el CLI); obligatorio al rechazar o anular
+  huella_escrito text not null check (huella_escrito ~ '^sha256:[0-9a-f]{64}$'),
+  persona text not null,
+  confirmada_por text not null,
+  cuando timestamptz not null,
+  constraint gn_decisiones_motivo check ((accion = 'aprueba') = (motivo is null))
+);
+-- Una sola aprobación o rechazo por propuesta, y una sola anulación.
+create unique index if not exists gn_decisiones_una on gn_decisiones (agencia, espacio, propuesta) where accion in ('aprueba', 'rechaza');
+create unique index if not exists gn_decisiones_anula on gn_decisiones (agencia, espacio, propuesta) where accion = 'anula';
+
+-- La orden de una propuesta aprobada, en modo manual: vive y muere con el lote que la sostuvo.
+create table if not exists gn_ordenes (
+  agencia text not null check (agencia ~ '^[a-z0-9-]+$'),
+  espacio text not null check (espacio ~ '^[a-z0-9-]+$'),
+  orden text not null check (orden ~ '^O-[0-9a-f]{12}$'),
+  propuesta text not null check (propuesta ~ '^sha256:[0-9a-f]{64}$'),
+  lote text not null,                       -- el lote semanal que la sostuvo
+  contenido text,                           -- la orden en JSON (objeto, de y para, regla); null tras borrar su lote
+  huella_contenido text not null,
+  emitida_en timestamptz not null,
+  vence_en timestamptz not null,            -- la del lote que la sostuvo
+  borrado_en timestamptz,
+  primary key (agencia, espacio, orden),
+  constraint gn_ordenes_borrada_vacia check (borrado_en is null or contenido is null)
+);
+create unique index if not exists gn_ordenes_propuesta on gn_ordenes (agencia, espacio, propuesta);
+alter table gn_ordenes alter column contenido set storage external;
+
+alter table gn_decisiones enable row level security;
+alter table gn_decisiones force row level security;
+alter table gn_ordenes enable row level security;
+alter table gn_ordenes force row level security;
+
+drop policy if exists gn_decisiones_analisis on gn_decisiones;
+create policy gn_decisiones_analisis on gn_decisiones for select to growth_nova_analisis
+  using (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true));
+drop policy if exists gn_decisiones_carga on gn_decisiones;
+create policy gn_decisiones_carga on gn_decisiones for all to growth_nova_carga
+  using (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true))
+  with check (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true));
+
+drop policy if exists gn_ordenes_analisis on gn_ordenes;
+create policy gn_ordenes_analisis on gn_ordenes for select to growth_nova_analisis
+  using (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true) and borrado_en is null);
+drop policy if exists gn_ordenes_carga on gn_ordenes;
+create policy gn_ordenes_carga on gn_ordenes for all to growth_nova_carga
+  using (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true))
+  with check (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true));
+
+-- Anular: solo una orden aprobada y vigente en el momento de anular. Corre también para el dueño.
+create or replace function gn_decision_valida() returns trigger language plpgsql as $$
+begin
+  if new.accion = 'anula' and not exists (
+    select 1 from gn_ordenes o where o.agencia = new.agencia and o.espacio = new.espacio and o.propuesta = new.propuesta
+      and o.borrado_en is null and o.vence_en > new.cuando) then
+    raise exception 'la propuesta % no tiene una orden vigente que anular', new.propuesta;
+  end if;
+  return new;
+end $$;
+drop trigger if exists gn_decisiones_valida on gn_decisiones;
+create trigger gn_decisiones_valida before insert on gn_decisiones for each row execute function gn_decision_valida();
+
+-- Una orden solo nace de una aprobación de su propuesta, en el mismo workspace.
+create or replace function gn_orden_aprobada() returns trigger language plpgsql as $$
+begin
+  if not exists (select 1 from gn_decisiones d where d.agencia = new.agencia and d.espacio = new.espacio
+                 and d.propuesta = new.propuesta and d.accion = 'aprueba') then
+    raise exception 'la orden % no tiene la aprobación de su propuesta', new.orden;
+  end if;
+  return new;
+end $$;
+drop trigger if exists gn_ordenes_aprobada on gn_ordenes;
+create trigger gn_ordenes_aprobada before insert on gn_ordenes for each row execute function gn_orden_aprobada();
+
+-- El contenido de una orden solo se vacía, y una orden borrada no vuelve.
+create or replace function gn_orden_solo_se_vacia() returns trigger language plpgsql as $$
+begin
+  if old.borrado_en is not null and new.borrado_en is distinct from old.borrado_en then
+    raise exception 'la orden % ya se borró: no vuelve', old.orden;
+  end if;
+  if new.contenido is not null and new.contenido is distinct from old.contenido then
+    raise exception 'el contenido de la orden % solo se vacía', old.orden;
+  end if;
+  return new;
+end $$;
+drop trigger if exists gn_ordenes_solo_se_vacia on gn_ordenes;
+create trigger gn_ordenes_solo_se_vacia before update on gn_ordenes for each row execute function gn_orden_solo_se_vacia();
+
+-- Ningún rol tiene DELETE ni TRUNCATE. El agente solo lee; el laboratorio anota, escribe y vacía.
+grant select on gn_decisiones, gn_ordenes to growth_nova_analisis;
+grant select, insert on gn_decisiones to growth_nova_carga;
+grant select, insert on gn_ordenes to growth_nova_carga;
+grant update (contenido, borrado_en) on gn_ordenes to growth_nova_carga;
