@@ -32,11 +32,11 @@ type P = ReturnType<typeof propone>['propuestas'][number];
 
 function lecturas(o: { semilla?: number; margen?: number; quitaDia?: string; embudoMalo?: boolean } = {}) {
   const c = clinicaPlantada({ semilla: o.semilla ?? 1 });
-  const diario = o.quitaDia ? { data: c.diario.data.filter((f: { date_start: string }) => f.date_start !== o.quitaDia) } : c.diario;
+  const diario = o.quitaDia ? { data: c.diario.data.filter((f) => f.date_start !== o.quitaDia) } : c.diario;
   const registro = leeRegistro(c.registro);
   const lect = leeLecturaClinica({ tipo: 'clinica', acciones: ACCIONES, etapaMeta: 'contacto', etapaRegistro: 'paciente_nuevo', ausenteEsCero: true });
   const clinica = leeClinica(leeContactosDeMeta(diario, ACCIONES, { ausenteEsCero: true }), registro, lect, { margen: o.margen ?? MARGEN_CLINICA });
-  const filas = o.embudoMalo ? c.embudo.filas.map((f: { iniciaron: number }, i: number) => (i === 0 ? { ...f, iniciaron: f.iniciaron + 1, llegaron: Math.max((f as { llegaron: number }).llegaron, f.iniciaron + 1), agendadas: Math.max((f as { agendadas: number }).agendadas, f.iniciaron + 1) } : f)) : c.embudo.filas;
+  const filas = o.embudoMalo ? c.embudo.filas.map((f, i) => (i === 0 ? { ...f, iniciaron: f.iniciaron + 1, llegaron: Math.max(f.llegaron, f.iniciaron + 1), agendadas: Math.max(f.agendadas, f.iniciaron + 1) } : f)) : c.embudo.filas;
   const embudo = leeEmbudo({ ...c.embudo, filas, metaAsistencia: { valor: 0.75, base: 'acuerdo escrito con la clínica' } });
   const semanas = leeSemanasDeAnuncio(c.semanal, ACCIONES, { ausenteEsCero: true });
   return { hasta: HASTA, semanas, clinica, embudo, embudoCuadra: cuadraConRegistro(embudo, registro).cuadra, componentes: null, pruebaAB: null };

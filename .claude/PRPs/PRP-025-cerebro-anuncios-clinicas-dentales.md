@@ -645,6 +645,14 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 - **Fix**: la coherencia corre sobre todo lo que no protege, alcance o no. El supervisor mira todo lo que no espera.
 - **Aplicar en**: toda regla entre propuestas: lo que se vigila también se lee como una recomendación.
 
+### 2026-12-06: el typecheck de la raíz también lee `pruebas/` (dos veces)
+- **Error**: en las fases 1 y 2, la prueba nueva pasó con `node --test` y con el `tsc` de la herramienta, y el
+  `validate` salió rojo en typecheck: el `tsconfig` de la raíz incluye `tools/*/pruebas/*.ts` y el de la herramienta no.
+  Anotaciones a mano en los callbacks (`(f: { date_start: string }) =>`) chocan con el tipo inferido.
+- **Fix**: dejar que los callbacks infieran el tipo de lo que devuelve el sintético, y antes del commit correr
+  `npx tsc --noEmit` en la raíz (5 s), no solo el `tsc -p` de la herramienta.
+- **Aplicar en**: toda prueba nueva en `tools/*/pruebas/`. En la fase 1 no se anotó, y por eso se repitió.
+
 ### 2026-12-06: el verificador del kernel lee el español al pie de la letra
 - **Error**: «queda bajo 71.4 %» salió como dirección falsa (`baj[óo]` lee «bajo» como «bajó»). «No causa», «subirá» o
   un número en palabras («los dos anuncios») también se leen.

@@ -71,4 +71,5 @@ pyme choca con su promesa y la estrategia todavía no cruza promesas con reglas.
 
 **Why:** retomar sin rehacer el rastreo de cinco piezas ni volver a tropezar con la tarifa o la vista del trío.
 **How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (140 con la fase 2 del
-PRP-025, al 06/12). El plan por fases y sus aprendizajes viven en el PRP-024.
+PRP-025, al 06/12), y antes de cada commit `npx tsc --noEmit` en la raíz: revisa `pruebas/`, que el `tsc` de la
+herramienta no ve (rojo en el validate de las fases 1 y 2). El plan por fases y sus aprendizajes viven en el PRP-024.
