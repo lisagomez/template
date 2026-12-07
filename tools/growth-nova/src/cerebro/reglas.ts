@@ -213,10 +213,13 @@ export const AVISOS_INFORMATIVOS: readonly RegExp[] = [/son etapas distintas/, /
 export const queHacerCon = (aviso: string): string | null =>
   AVISOS_INFORMATIVOS.some((r) => r.test(aviso)) ? null : AVISOS_DE_MEDICION.find(([r]) => r.test(aviso))?.[1] ?? 'revisar el aviso de la carga antes de decidir con este lote';
 
+/** Qué corregir de la medición con estas lecturas: los avisos de la carga y el embudo que no cuadra. Vacío si nada. */
+export const pasosDeCorregir = (l: LecturasDelCerebro): string[] => [...new Set([...(l.clinica?.avisos ?? []).map(queHacerCon).filter((x): x is string => x != null),
+  ...(l.embudoCuadra === false ? ['corregir el embudo para que cada semana cuadre con el registro: pacientes que iniciaron y lo cobrado'] : [])])];
+
 const corregir: Regla = ({ l, revisa }) => {
   if (!l.clinica && l.embudoCuadra == null) return 'sin la lectura de la clínica ni el embudo';
-  const pasos = [...new Set([...(l.clinica?.avisos ?? []).map(queHacerCon).filter((x): x is string => x != null),
-    ...(l.embudoCuadra === false ? ['corregir el embudo para que cada semana cuadre con el registro: pacientes que iniciaron y lo cobrado'] : [])])];
+  const pasos = pasosDeCorregir(l);
   if (!pasos.length) return [];
   return [{
     tipo: 'corregir_medicion', objeto: { nivel: 'cuenta', id: 'cuenta' },

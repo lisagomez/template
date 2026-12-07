@@ -4,7 +4,8 @@
  *
  * El orden de las cosas:
  *  1. cada tipo con sus umbrales fijados corre su regla; los que no, salen en `noEvaluados` con el motivo;
- *  2. lo que ya tiene una orden abierta se sigue y no se vuelve a proponer;
+ *  2. lo que ya tiene una orden abierta no se vuelve a proponer, y cada orden abierta sale con su seguimiento (fase 6):
+ *     si se ve aplicada en el export y qué dio frente a su regla;
  *  3. la regla de coherencia corre después de todas: gana la que protege. Una propuesta que manda presupuesto a un
  *     anuncio cansado, o a su conjunto, espera a que se renueve; una que pausa lo que otra manda probar, también;
  *  4. de lo que alcanza y se aprueba, k por semana en el orden del catálogo (pregunta 5); lo demás espera;
@@ -20,8 +21,18 @@ import { Cifras } from './cifras.js';
 import { ventanaDe } from './medidas.js';
 import { REGLAS, revisaCon, type Candidata, type LecturasDelCerebro } from './reglas.js';
 import { ALCANCE_PROPUESTAS, esquemaEntregaDePropuestas, LECTURAS, type EntregaDePropuestas, type NombreDeLectura, type Propuesta } from './salida.js';
+import { sigue } from './seguimiento.js';
 
-export interface OrdenAbierta { readonly tipo: TipoDePropuesta; readonly objeto: string; readonly propuesta: string }
+/** Una orden vigente y sin anular, como la lee el cerebro de su contenido guardado (`ordenAbiertaDe`). */
+export interface OrdenAbierta {
+  readonly orden: string;
+  readonly id: string;
+  readonly tipo: TipoDePropuesta;
+  readonly objeto: string;
+  readonly propuesta: string;
+  readonly cambios: Propuesta['cambios'];
+  readonly refutacion: NonNullable<Propuesta['refutacion']>;
+}
 export interface Previas { readonly ordenesAbiertas: readonly OrdenAbierta[] }
 export const SIN_PREVIAS: Previas = { ordenesAbiertas: [] };
 
@@ -34,7 +45,7 @@ export interface OpcionesDePropuesta {
 
 export interface Propuestas {
   readonly entrega: EntregaDePropuestas;
-  /** Por huella de propuesta, los valores exactos que se escribieron en sus textos: los usa el supervisor. */
+  /** Por huella de propuesta y por id de orden seguida, los valores exactos que se escribieron en sus textos: los usa el supervisor. */
   readonly permitidos: ReadonlyMap<string, readonly ValorVerificado[]>;
 }
 
@@ -115,8 +126,8 @@ export function proponeConCifras(l: LecturasDelCerebro, cat: Catalogo, previas: 
     if (typeof r === 'string') noEvaluados.push({ tipo, motivo: r });
     else candidatas.push(...r);
   }
-  const abierta = (c: Candidata) => previas.ordenesAbiertas.find((x) => x.tipo === c.tipo && x.objeto === c.objeto.id);
-  const enSeguimiento = candidatas.map(abierta).filter((x): x is OrdenAbierta => x != null).map((x) => ({ tipo: x.tipo, objeto: x.objeto, propuesta: x.propuesta }));
+  const abierta = (c: Candidata) => previas.ordenesAbiertas.some((x) => x.tipo === c.tipo && x.objeto === c.objeto.id);
+  const seguidas = [...previas.ordenesAbiertas].sort((a, b) => a.orden.localeCompare(b.orden)).map((x) => sigue(x, l, o, cat.metodo.nivelDelSeguimiento));
   const vivas = candidatas.filter((c) => !abierta(c));
   const conjuntoDe = new Map((l.semanas ?? []).map((s) => [s.anuncio, s.conjunto]));
   let ubicadas = ubica(vivas, cat, conjuntoDe, op.coherencia !== false);
@@ -132,11 +143,14 @@ export function proponeConCifras(l: LecturasDelCerebro, cat: Catalogo, previas: 
   const ids = idsCortos(hs);
   const entrega = {
     tipo: 'propuestas', semana: l.hasta, catalogo: { version: cat.version, huella: huellaCat }, lecturas: huellas,
-    propuestas: cuerpos.map((p, i) => ({ id: ids[i]!, huella: hs[i]!, ...p })), enSeguimiento, noEvaluados, alcance: ALCANCE_PROPUESTAS,
+    propuestas: cuerpos.map((p, i) => ({ id: ids[i]!, huella: hs[i]!, ...p })), seguimiento: seguidas.map((x) => x.seguimiento), noEvaluados, alcance: ALCANCE_PROPUESTAS,
   };
   const r = esquemaEntregaDePropuestas.safeParse(entrega);
   if (!r.success) throw new Error(`la entrega de propuestas no pasa su esquema: ${r.error.issues.map((i) => `${i.path.join('.') || 'raíz'}: ${i.message}`).join('; ')}`);
-  return { entrega: r.data, permitidos: new Map(hs.map((h, i) => [h, ubicadas[i]!.c.cifras.permitidos])) };
+  const permitidos = new Map<string, readonly ValorVerificado[]>([
+    ...hs.map((h, i) => [h, ubicadas[i]!.c.cifras.permitidos] as const), ...seguidas.map((x) => [x.seguimiento.orden, x.cifras.permitidos] as const),
+  ]);
+  return { entrega: r.data, permitidos };
 }
 
 /** La entrega de propuestas de esas lecturas con ese catálogo. */

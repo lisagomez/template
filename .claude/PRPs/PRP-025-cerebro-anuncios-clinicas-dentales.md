@@ -623,6 +623,35 @@ workspace; el borrado que vacía las órdenes del lote.
 - tras `borra`, el contenido de la orden no está en ningún archivo de la base.
 
 ### Fase 6: El lazo dinámico de punta a punta
+**Estado**: hecha el 2026-12-07, en la rama `growth-nova/cerebro-lazo`. Construido:
+- **El seguimiento** (`src/cerebro/seguimiento.ts`): la entrega trae `seguimiento`, una fila por orden abierta (antes,
+  `enSeguimiento` solo nombraba las que la regla volvía a dar). De cada una:
+  - si se ve aplicada, leído del export: el anuncio pausado sin impresiones, el presupuesto en el gasto diario. Lo que el
+    export no muestra (la agenda, un estudio con grupo de control, qué celda quedó activa) dice «no se puede saber con
+    este export»;
+  - el resultado frente a su regla, en su semana de revisión: se sostiene, se refuta o no es concluyente, con el rango
+    al nivel del catálogo. Antes de esa semana, pendiente;
+  - «antes y después, no causa», en todos. El supervisor juzga sus textos con las mismas reglas que las propuestas.
+- **El paquete y el listado**: el mensaje para la clínica trae «Lo que ya aprobó» con cada seguimiento; `anuncios-propuestas`
+  lo muestra en códigos, sin cifras.
+- **El catálogo 0.3.0**: `metodo.nivelDelSeguimiento` en 0.95. Su CDC sin firmar crece con la tabla del seguimiento.
+- **La clínica sintética** planta pausas (el presupuesto se queda en el conjunto), presupuestos, asistencia y temporada,
+  y da la verdad de cada semana (`verdadDeLaSemana`). Sin cambios, sale igual que antes (huellas comprobadas).
+- **El lazo** (`src/laboratorio/lazo-cerebro.ts`): `correLazo` corre semana tras semana por el camino de la skill, con el
+  supervisor, y `observaLazo`/`mideSeguimiento` miden contra la verdad. `evidencia/seguimiento-cerebro.json`: 200
+  réplicas, semilla 61, 668 órdenes con su métrica plantada.
+- **`pruebas/cerebro-lazo.ts`**: 13 pruebas, entre ellas el mismo lazo por el CLI y la base, que da las mismas seis
+  entregas, y 25 sabotajes en rojo. Growth NOVA queda en 180/180.
+
+Decidido por el laboratorio el 2026-12-07, al ver la medida:
+- **El nivel del seguimiento es 95 %**, con el criterio de la fase 3 aplicado a los veredictos concluyentes. Con el 95 %,
+  2.2 % salen del lado contrario a la verdad plantada (banda hasta 5.0 %); con el 90 %, 6.7 % (hasta 10.1 %). A cambio,
+  dice algo en el 21 % de las órdenes: una semana de una pausa rara vez alcanza.
+- **El nivel vive en el catálogo**: cambiarlo es CDC, y su huella va en cada entrega.
+
+Medido: «aplicada», donde el export la muestra, acierta 1,973 de 1,973 veces. Sin rango (la mediana sola), una de cada
+cuatro órdenes se juzga al revés.
+
 **Objetivo**: seis o más semanas de una clínica sintética: lote → propuestas → decisiones plantadas → órdenes
 aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 **Validación**:
@@ -814,6 +843,48 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 - **Fix**: la prueba pasa cada llave sola y espera el seco. La exclusión que sobraba se quitó. Los sabotajes usan una
   condición que solo es falsa al correr (`&& x.id === ''`). Quedan 30, todos en rojo.
 - **Aplicar en**: todo comando en seco con dos llaves, y todo sabotaje que apague una rama.
+
+### 2026-12-07: el seguimiento listaba solo lo que se volvía a proponer
+- **Error**: en la fase 4, `enSeguimiento` nombraba una orden abierta solo si la regla la volvía a dar esa semana. Una
+  pausa aplicada deja el anuncio sin gasto, la regla ya no lo compara, y la orden desaparecía de la entrega justo cuando
+  había algo que seguir.
+- **Fix**: `seguimiento` trae todas las órdenes abiertas que leyó la entrega. Lo que se vuelve a proponer se filtra
+  aparte. El sabotaje que restaura el filtro viejo sale en rojo.
+- **Aplicar en**: todo «lo que ya se está haciendo» que se deriva de lo que se propondría: el cambio que se pidió borra
+  la señal que lo hacía visible.
+
+### 2026-12-07: el supervisor cazó el «90 %» del propio seguimiento, y un «100.0 %» de asistencia
+- **Error**: el texto del seguimiento decía «(rango del 90 %)» escrito a mano, y el supervisor lo rechazó por
+  `cifra_derivada`. Después, con 200 réplicas, una asistencia con el rango hasta 99.96 % se escribió «100.0 %», y lo
+  rechazó por `seguridad_legible`.
+- **Fix**: el nivel también se escribe con `Cifras`. La asistencia se trunca al décimo de punto, como la seguridad.
+- **Aplicar en**: todo texto que el supervisor lee: cada número pasa por `Cifras`, también los que parecen de método.
+  Una proporción que puede llegar a 1 se trunca, no se redondea.
+
+### 2026-12-07: con el rango del 90 %, uno de cada quince veredictos concluyentes salía al revés
+- **Error**: el seguimiento juzgaba con el 90 %, el rango de todo el cerebro, sin medirlo. Medido contra la verdad
+  plantada, el 6.7 % de los «se sostiene» y «se refuta» caían del lado contrario (la banda hasta 10.1 %). Los casos eran
+  órdenes sin efecto, con la verdad pegada al umbral: el 5 % de una cola del rango.
+- **Fix**: se midieron cuatro niveles y el laboratorio eligió el 95 % con su criterio de la fase 3. El nivel pasó al
+  catálogo, con su CDC.
+- **Aplicar en**: todo nivel o umbral que decide lo que se le dice a un cliente: se mide como los umbrales y vive en el
+  catálogo. El rango «de la casa» es una convención de lectura, no una regla de decisión.
+
+### 2026-12-07: una política de medida que lee la huella de la propuesta cambia con el catálogo
+- **Error**: la política plantada decidía con los bits de la huella de cada propuesta, que lleva la del catálogo dentro.
+  Pasar el catálogo a 0.3.0 habría cambiado qué se aprobaba y qué se aplicaba, y la medida con él.
+- **Fix**: la política lee la huella del tipo, el objeto y la semana. La medida con el 0.3.0 dio las mismas cifras que
+  con el 0.2.0.
+- **Aplicar en**: toda medida que se usa para elegir un parámetro: que no dependa del parámetro que elige.
+
+### 2026-12-07: el truncado del «100 %» no tenía quien lo ejercitara
+- **Error**: de 25 sabotajes de la fase 6, uno salió en verde: quitar el truncado de la asistencia. Ninguna prueba llevaba
+  un rango que llegara a 99.95 %; el caso apareció una sola vez, en la medida de 200 réplicas. Otro no compilaba: el
+  rótulo es un literal, y TypeScript no deja poner otra cadena.
+- **Fix**: una prueba planta la asistencia en 99.9 % y exige el rango cerca de 1, «a 99.9 %» y ningún «100 %». El rótulo
+  se sabotea con una condición que solo falla al correr, y el esquema que lo exige, con su propia prueba (una entrega sin
+  rótulo no pasa). Quedan 25, todos en rojo.
+- **Aplicar en**: todo arreglo que salió de una corrida grande: la prueba planta el caso y comprueba que lo ejercita.
 
 ### 2026-12-07: un tipo exportado con `export *` choca en el índice
 - **Error**: `Decision` (la de la clínica, en `src/anuncios/decisiones.ts`) ya existía en `src/bayes/`. El índice del

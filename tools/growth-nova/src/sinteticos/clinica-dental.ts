@@ -14,7 +14,9 @@
  * Salen tres archivos con la forma de lo que el cliente entrega: el export diario por conjunto (la conciliación), el
  * export semanal por anuncio (alcance, frecuencia, clics únicos) y el embudo semanal por campaña, más el registro de
  * RF-104. La frecuencia que «da Meta» lleva un ruido de muestreo propio: no es impresiones ÷ alcance, como en Meta.
- * `cambios` planta órdenes aplicadas (pausar un anuncio, mover su presupuesto a otro). Misma semilla, misma salida.
+ * `cambios` planta lo que la clínica hizo (pausar un anuncio, cambiar el presupuesto de una campaña, mejorar la
+ * asistencia) y lo que nadie ordenó (la temporada), cada uno desde un día. Sin cambios, la salida es la de siempre.
+ * Misma semilla, misma salida.
  */
 import { muestreador, type Muestreador } from '../bayes/distribuciones.js';
 
@@ -61,8 +63,22 @@ export const MARGEN_CLINICA = 0.45;
 const CPM = 110;
 
 export type Cambio =
+  /** Pausar un anuncio: su presupuesto se queda en el conjunto, para los otros anuncios, como en Meta. */
   | { readonly tipo: 'pausa'; readonly anuncio: string; readonly desde: string }
-  | { readonly tipo: 'mueve'; readonly de: string; readonly a: string; readonly desde: string };
+  /** El presupuesto diario de una campaña (su conjunto) desde ese día. */
+  | { readonly tipo: 'presupuesto'; readonly campana: string; readonly gastoPorDia: number; readonly desde: string }
+  /** La asistencia de toda la agenda desde ese día: la clínica cambió sus recordatorios. */
+  | { readonly tipo: 'asistencia'; readonly valor: number; readonly desde: string }
+  /** La temporada, que nadie ordena: los contactos y los clics por cada mil de todos los anuncios, por `factor`. */
+  | { readonly tipo: 'temporada'; readonly factor: number; readonly desde: string };
+
+/** El último cambio de ese tipo que ya rige ese día (los cambios van en el orden en que se plantan). */
+function vigente<T extends Cambio['tipo']>(cambios: readonly Cambio[], tipo: T, dia: string, de: (x: Extract<Cambio, { tipo: T }>) => boolean = () => true): Extract<Cambio, { tipo: T }> | undefined {
+  return cambios.filter((x): x is Extract<Cambio, { tipo: T }> => x.tipo === tipo && x.desde <= dia && de(x as Extract<Cambio, { tipo: T }>)).at(-1);
+}
+/** Lo que la temporada multiplica ese día: el producto de las que ya empezaron. */
+const temporada = (cambios: readonly Cambio[], dia: string) =>
+  cambios.reduce((f, x) => (x.tipo === 'temporada' && x.desde <= dia ? f * x.factor : f), 1);
 
 const DIA = 864e5;
 const fecha = (inicio: string, d: number) => new Date(Date.parse(inicio) + d * DIA).toISOString().slice(0, 10);
@@ -76,13 +92,16 @@ export function semanaPlantada(a: AnuncioPlantado, w: number): { frecuencia: num
   return { frecuencia, ctr: a.ctr * factor, contactosPorMil: a.contactosPorMil * factor };
 }
 
-/** El gasto del día de cada anuncio, con las órdenes plantadas aplicadas. */
+/** El gasto del día de cada anuncio, con lo plantado aplicado: el presupuesto de la campaña y los anuncios pausados. */
 function gastosDelDia(s: Muestreador, c: CampanaPlantada, dia: string, cambios: readonly Cambio[]): Map<string, number> {
-  const g = new Map(c.anuncios.map((a) => [a.id, centavos((c.gastoPorDia / 2) * (0.8 + 0.4 * s.uniforme()))]));
-  for (const x of cambios) {
-    if (dia < x.desde) continue;
-    if (x.tipo === 'pausa' && g.has(x.anuncio)) g.set(x.anuncio, 0);
-    if (x.tipo === 'mueve' && g.has(x.de) && g.has(x.a)) { g.set(x.a, centavos(g.get(x.a)! + g.get(x.de)!)); g.set(x.de, 0); }
+  const porDia = vigente(cambios, 'presupuesto', dia, (x) => x.campana === c.id)?.gastoPorDia ?? c.gastoPorDia;
+  const g = new Map(c.anuncios.map((a) => [a.id, centavos((porDia / 2) * (0.8 + 0.4 * s.uniforme()))]));
+  const pausados = new Set(cambios.filter((x) => x.tipo === 'pausa' && x.desde <= dia && g.has(x.anuncio)).map((x) => (x as { anuncio: string }).anuncio));
+  const activos = c.anuncios.filter((a) => !pausados.has(a.id));
+  if (pausados.size) {
+    const libre = [...pausados].reduce((t, a) => t + g.get(a)!, 0);
+    for (const a of pausados) g.set(a, 0);
+    for (const a of activos) g.set(a.id, centavos(g.get(a.id)! + libre / activos.length));
   }
   return g;
 }
@@ -95,7 +114,7 @@ interface Fila { campana: string | null; semana: string; agendadas: number; lleg
  */
 export function clinicaPlantada(o: { semilla: number; semanas?: number; cambios?: readonly Cambio[]; campanas?: readonly CampanaPlantada[]; sinCampana?: SinCampana }) {
   const s = muestreador(o.semilla + 31_337);
-  const inicio = '2026-09-07', semanas = o.semanas ?? 12, cambios = o.cambios ?? [];
+  const inicio = INICIO_CLINICA, semanas = o.semanas ?? 12, cambios = o.cambios ?? [];
   const campanas = o.campanas ?? CAMPANAS_CLINICA, sinCampana = o.sinCampana ?? SIN_CAMPANA;
   const diario: Record<string, unknown>[] = [], semanal: Record<string, unknown>[] = [];
   const ventas = new Map<string, { total: number; pedidos: number }>();
@@ -120,14 +139,15 @@ export function clinicaPlantada(o: { semilla: number; semanas?: number; cambios?
         const dia = fecha(lunes, d);
         const gastos = gastosDelDia(s, c, dia, cambios);
         let gastoConjunto = 0, contactosConjunto = 0;
+        const t = temporada(cambios, dia), asiste = vigente(cambios, 'asistencia', dia)?.valor;
         for (const a of c.anuncios) {
           const p = semanaPlantada(a, w), gasto = gastos.get(a.id)!;
-          const impresiones = Math.round((gasto / CPM) * 1000), clics = s.poisson(impresiones * p.ctr);
-          const contactos = s.poisson((gasto / 1000) * p.contactosPorMil);
+          const impresiones = Math.round((gasto / CPM) * 1000), clics = s.poisson(impresiones * p.ctr * t);
+          const contactos = s.poisson((gasto / 1000) * p.contactosPorMil * t);
           const x = acum.get(a.id)!;
           x.gasto = centavos(x.gasto + gasto); x.impresiones += impresiones; x.clics += clics; x.unicos += Math.round(clics * (0.8 + 0.1 * s.uniforme())); x.contactos += contactos;
           gastoConjunto += gasto; contactosConjunto += contactos;
-          consultorio(fila(c.id, lunes), dia, binomial(s, contactos, c.cita), c);
+          consultorio(fila(c.id, lunes), dia, binomial(s, contactos, c.cita), asiste == null ? c : { ...c, asistencia: asiste });
         }
         const f: Record<string, unknown> = { date_start: dia, date_stop: dia, campaign_id: c.id, campaign_name: c.nombre, adset_id: c.conjunto, adset_name: c.nombre, spend: centavos(gastoConjunto).toFixed(2) };
         if (contactosConjunto) f.actions = [{ action_type: c.accion, value: String(contactosConjunto) }];
@@ -146,7 +166,10 @@ export function clinicaPlantada(o: { semilla: number; semanas?: number; cambios?
         semanal.push(f);
       }
     }
-    for (let d = 0; d < 7; d++) consultorio(fila(null, lunes), fecha(lunes, d), s.poisson(sinCampana.citasPorDia), { ...sinCampana, dijeronAnuncio: 0 });
+    for (let d = 0; d < 7; d++) {
+      const dia = fecha(lunes, d), asiste = vigente(cambios, 'asistencia', dia)?.valor;
+      consultorio(fila(null, lunes), dia, s.poisson(sinCampana.citasPorDia), { ...sinCampana, ...(asiste == null ? {} : { asistencia: asiste }), dijeronAnuncio: 0 });
+    }
   }
   const hasta = fecha(inicio, 7 * semanas - 1);
   return {
@@ -156,6 +179,38 @@ export function clinicaPlantada(o: { semilla: number; semanas?: number; cambios?
     embudo: { desde: inicio, hasta, filas: [...embudo.values()] },
     verdad: { campanas, sinCampana, margen: MARGEN_CLINICA, caso: CASO_DEL_PROTOTIPO, cambios },
   };
+}
+
+/** El lunes en que empieza la clínica sintética. */
+export const INICIO_CLINICA = '2026-09-07';
+
+/**
+ * La verdad plantada de una semana (PRP-025, fase 6), con lo plantado aplicado día por día: los contactos por cada mil de
+ * cada conjunto (con el gasto esperado de cada anuncio, la temporada y los pausados) y la asistencia de toda la agenda
+ * (con las citas esperadas de cada fuente). Es el valor del parámetro, no lo que sale en el export: el seguimiento se
+ * juzga contra esto. Solo para medir (L2).
+ */
+export function verdadDeLaSemana(o: { campanas?: readonly CampanaPlantada[]; sinCampana?: SinCampana; cambios?: readonly Cambio[] }, lunes: string): { readonly contactosPorMil: ReadonlyMap<string, number>; readonly asistencia: number } {
+  const campanas = o.campanas ?? CAMPANAS_CLINICA, sinCampana = o.sinCampana ?? SIN_CAMPANA, cambios = o.cambios ?? [];
+  const w = Math.round((Date.parse(lunes) - Date.parse(INICIO_CLINICA)) / (7 * DIA));
+  const porConjunto = new Map<string, { gasto: number; contactos: number }>();
+  let citas = 0, llegan = 0;
+  for (let d = 0; d < 7; d++) {
+    const dia = fecha(lunes, d), t = temporada(cambios, dia), asiste = vigente(cambios, 'asistencia', dia)?.valor;
+    for (const c of campanas) {
+      const porDia = vigente(cambios, 'presupuesto', dia, (x) => x.campana === c.id)?.gastoPorDia ?? c.gastoPorDia;
+      const activos = c.anuncios.filter((a) => !cambios.some((x) => x.tipo === 'pausa' && x.desde <= dia && x.anuncio === a.id));
+      const acum = porConjunto.get(c.conjunto) ?? { gasto: 0, contactos: 0 };
+      for (const a of activos) {
+        const gasto = porDia / activos.length, contactos = (gasto / 1000) * semanaPlantada(a, w).contactosPorMil * t;
+        acum.gasto += gasto; acum.contactos += contactos;
+        citas += contactos * c.cita; llegan += contactos * c.cita * (asiste ?? c.asistencia);
+      }
+      porConjunto.set(c.conjunto, acum);
+    }
+    citas += sinCampana.citasPorDia; llegan += sinCampana.citasPorDia * (asiste ?? sinCampana.asistencia);
+  }
+  return { contactosPorMil: new Map([...porConjunto].map(([k, v]) => [k, v.gasto ? (v.contactos / v.gasto) * 1000 : 0])), asistencia: llegan / citas };
 }
 
 /** Lo cobrado por cada mil gastados, en el centro, de las clínicas aleatorias: los conjuntos quedan cerca unos de otros. */

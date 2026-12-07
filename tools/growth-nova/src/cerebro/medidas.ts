@@ -105,7 +105,8 @@ export interface ComparacionDeConjuntos {
 
 interface Conjunto { conjunto: string; campana: string; gasto: number; contactos: number; gastoDiario: number; anuncios: string[] }
 
-function calidadDe(c: Conjunto, filas: readonly SemanaDeAnuncio[], embudo: Embudo | null, v: Ventana, clinica: LecturaDeClinica | null) {
+/** Pacientes, contactos y lo cobrado por paciente de un conjunto: los de su campaña con el embudo, o los de toda la clínica. */
+export function calidadDe(c: Pick<Conjunto, 'campana'>, filas: readonly SemanaDeAnuncio[], embudo: Embudo | null, v: Ventana, clinica: LecturaDeClinica | null) {
   if (embudo) {
     const de = embudo.filas.filter((f) => f.campana === c.campana && dentro(v)(f.semana));
     const contactos = suma(filas.filter((s) => s.campana === c.campana), (s) => s.contactos ?? 0);

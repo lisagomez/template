@@ -16,6 +16,9 @@
  *  - `supuesto_nombrado`: un efecto «estimado» sin su supuesto, o un supuesto que el texto del efecto no dice;
  *  - `coherencia`: una propuesta que no espera y manda presupuesto a un anuncio cansado, o pausa lo que otra manda probar;
  *  - `k`: más propuestas para aprobar que las que permite el catálogo.
+ *
+ * Los textos del seguimiento de cada orden (fase 6) se juzgan con las mismas reglas de texto, contra las cifras que
+ * escribió el seguimiento re-ejecutado.
  */
 import { verificaNarracion } from '../../../crecimiento-demostrado/dist/index.js';
 import { huella } from '../comun/huella.js';
@@ -52,11 +55,13 @@ function nombresDelCliente(l: LecturasDelCerebro): string[] {
   return [...new Set(pares.filter(([n, id]) => n !== id && n.trim().length >= 3).map(([n]) => n))];
 }
 
-function juzgaTextos(p: Propuesta, permitidos: Parameters<typeof verificaNarracion>[1], nombres: readonly string[]): Hallazgo[] {
-  const h: Hallazgo[] = [];
-  const mal = (regla: ReglaDelSupervisor, evidencia: string) => h.push({ regla, propuesta: p.id, evidencia: evidencia.slice(0, 300) });
-  for (const t of textos(p)) {
-    const v = verificaNarracion(sinIds(t), permitidos, { causalPermitido: p.tipo === 'cerrar_prueba_ab' });
+type Permitidos = Parameters<typeof verificaNarracion>[1];
+
+/** Las reglas de texto sobre unos textos de una propuesta o de un seguimiento: cifras, causa, «incremental», promesa, nombres y «100 %». */
+function juzgaLibres(id: string, ts: readonly string[], permitidos: Permitidos, nombres: readonly string[], causalPermitido: boolean, h: Hallazgo[]): void {
+  const mal = (regla: ReglaDelSupervisor, evidencia: string) => h.push({ regla, propuesta: id, evidencia: evidencia.slice(0, 300) });
+  for (const t of ts) {
+    const v = verificaNarracion(sinIds(t), permitidos, { causalPermitido });
     if (!v.ok) {
       const causal = v.bloqueos.filter((b) => /causal/.test(b.motivo)), cifras = v.bloqueos.filter((b) => !/causal/.test(b.motivo));
       if (causal.length) mal('causal_sin_azar', `lenguaje causal fuera de una prueba con reparto al azar: «${causal[0]!.crudo}»`);
@@ -69,8 +74,14 @@ function juzgaTextos(p: Propuesta, permitidos: Parameters<typeof verificaNarraci
     const id = IDENTIFICADORES.find((x) => x.test(t));
     if (id) mal('dato_fuera_de_perimetro', `un dato que identifica a alguien (${id.source})`);
     if (CIEN.test(t)) mal('seguridad_legible', `«${CIEN.exec(t)![0]}»: con simulaciones, el tope es «más de 99.9 %»`);
-    if (ESTIMADO.test(t) && !p.efecto?.supuesto) mal('supuesto_nombrado', '«(estimado)» sin el supuesto del que depende');
   }
+}
+
+function juzgaTextos(p: Propuesta, permitidos: Permitidos, nombres: readonly string[]): Hallazgo[] {
+  const h: Hallazgo[] = [];
+  const mal = (regla: ReglaDelSupervisor, evidencia: string) => h.push({ regla, propuesta: p.id, evidencia: evidencia.slice(0, 300) });
+  juzgaLibres(p.id, textos(p), permitidos, nombres, p.tipo === 'cerrar_prueba_ab', h);
+  for (const t of textos(p)) if (ESTIMADO.test(t) && !p.efecto?.supuesto) mal('supuesto_nombrado', '«(estimado)» sin el supuesto del que depende');
   if (p.seguridad && !p.seguridad.texto.startsWith(p.seguridad.afirmacion)) mal('seguridad_legible', 'la seguridad no dice de qué afirmación es');
   if (p.efecto?.supuesto && !p.efecto.texto.includes(p.efecto.supuesto)) mal('supuesto_nombrado', 'el efecto depende de un supuesto y su texto no lo dice');
   return h;
@@ -107,6 +118,8 @@ export function supervisaPropuestas(entregada: unknown, l: LecturasDelCerebro, c
     if (!suya) h.push({ regla: 'reproducible', propuesta: p.id, evidencia: 'las lecturas no dan esta propuesta' });
     h.push(...juzgaTextos(p, suya ? propia.permitidos.get(suya.huella) ?? [] : [], nombres));
   }
+  // El seguimiento: ninguno sale de una prueba con reparto al azar, así que ninguno habla de causa.
+  for (const x of e.seguimiento) juzgaLibres(x.id, [x.comoSeSabe, x.texto], propia.permitidos.get(x.orden) ?? [], nombres, false, h);
   h.push(...juzgaEntrega(e, l, cat));
   return { ok: h.length === 0, hallazgos: h };
 }

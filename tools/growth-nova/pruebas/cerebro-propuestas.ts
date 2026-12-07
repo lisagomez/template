@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   Cifras, conUmbrales, cargaCatalogo, cuadraConRegistro, esquemaPropuesta, huellaDelCatalogo, leeCatalogo, leeClinica, leeContactosDeMeta, leeEmbudo,
-  leeLecturaClinica, leeSemanasDeAnuncio, ordenDe, propone, queHacerCon, REGLAS, sinCalibrar, SIN_UMBRAL, supervisaPropuestas, TIPOS_DE_PROPUESTA,
+  leeLecturaClinica, leeSemanasDeAnuncio, ordenAbiertaDe, ordenDe, propone, queHacerCon, REGLAS, sinCalibrar, SIN_UMBRAL, supervisaPropuestas, TIPOS_DE_PROPUESTA,
 } from '../dist/cerebro/index.js';
 import { leeRegistro } from '../dist/creativos/conciliacion.js';
 import { huella } from '../dist/comun/huella.js';
@@ -199,11 +199,12 @@ test('la orden en modo manual: ids y valores de y para, RF-77 si un presupuesto 
   for (const p of E.propuestas.filter((x) => x.semaforo === 'actuar')) assert.ok(!nombres.some((n: string) => JSON.stringify(ordenDe(p)).includes(n)), `la orden de ${p.id} lleva un nombre`);
 });
 
-test('una orden abierta se sigue y no se vuelve a proponer', () => {
+test('una orden abierta se sigue y no se vuelve a proponer; con el mismo export, su seguimiento espera la semana siguiente', () => {
   const [p] = de(E, 'pausar_anuncio').filter((x) => x.semaforo === 'actuar');
-  const e = propone(L, CANDIDATOS, { ordenesAbiertas: [{ tipo: 'pausar_anuncio', objeto: p!.objeto.id, propuesta: p!.huella }] });
+  const o = ordenDe(p!);
+  const e = propone(L, CANDIDATOS, { ordenesAbiertas: [ordenAbiertaDe(JSON.stringify(o))] });
   assert.deepEqual(de(e, 'pausar_anuncio', p!.objeto.id), []);
-  assert.deepEqual(e.enSeguimiento, [{ tipo: 'pausar_anuncio', objeto: p!.objeto.id, propuesta: p!.huella }]);
+  assert.deepEqual(e.seguimiento.map((x) => [x.orden, x.id, x.tipo, x.objeto, x.propuesta, x.aplicada, x.resultado]), [[o.orden, p!.id, 'pausar_anuncio', p!.objeto.id, p!.huella, 'todavia_no', 'pendiente']]);
 });
 
 test('el id corto es «P-» y hexadecimal, único en la entrega, y nunca una «T» con dígitos', () => {

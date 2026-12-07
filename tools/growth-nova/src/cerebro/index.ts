@@ -10,4 +10,5 @@ export * from './orden.js';
 export * from './propone.js';
 export { AVISOS_DE_MEDICION, AVISOS_INFORMATIVOS, queHacerCon, REGLAS, type Candidata, type LecturasDelCerebro } from './reglas.js';
 export * from './salida.js';
+export { sigue, veredicto } from './seguimiento.js';
 export * from './supervisa.js';

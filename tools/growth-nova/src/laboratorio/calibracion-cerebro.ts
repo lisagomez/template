@@ -105,7 +105,8 @@ export interface PuntoDeCurva {
 }
 export interface CurvaDeTipo { readonly tipo: TipoDePropuesta; readonly verdad: string; readonly casos: number; readonly oportunidades: number; readonly curva: readonly PuntoDeCurva[] }
 
-const tasa = (x: number, n: number): Tasa | null => {
+/** x de n, con su banda del 90 % de Jeffreys; null sin casos. */
+export const tasaConBanda = (x: number, n: number): Tasa | null => {
   if (!n) return null;
   const [lo, hi] = intervalo(actualizaBeta(PRIOR_TASA_DEBIL.distribucion as Beta, x, n - x), 0.9);
   // En los bordes el de Jeffreys no contiene lo observado: con x = 0 el límite de abajo es 0, y con x = n el de arriba es 1
@@ -124,7 +125,7 @@ function curva<U extends Record<string, number>>(tipo: TipoDePropuesta, verdad: 
       const salen = casos.filter((c) => c.propone(u));
       // Útil es lo que sale y no es dañino: en los cinco tipos, eso es encontrar una oportunidad.
       const daninas = salen.filter((c) => c.danina).length, utiles = salen.length - daninas;
-      return { umbral: u, propuestas: salen.length, daninas, tasaDanina: tasa(daninas, salen.length), utiles, tasaUtil: tasa(utiles, oportunidades) };
+      return { umbral: u, propuestas: salen.length, daninas, tasaDanina: tasaConBanda(daninas, salen.length), utiles, tasaUtil: tasaConBanda(utiles, oportunidades) };
     }),
   };
 }

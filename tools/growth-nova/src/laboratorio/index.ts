@@ -10,3 +10,4 @@ export * from './calibracion.js';
 export * from './trampas.js';
 export * from './corrida.js';
 export * from './calibracion-cerebro.js';
+export * from './lazo-cerebro.js';

@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { huella } from '../comun/huella.js';
 import { TIPOS_DE_PROPUESTA } from './catalogo.js';
 import type { OrdenAbierta } from './propone.js';
-import type { Propuesta } from './salida.js';
+import { esquemaCambios, esquemaRefutacion, type Propuesta } from './salida.js';
 
 export interface Orden {
   readonly orden: string;
@@ -61,13 +61,18 @@ export function ordenDe(p: Propuesta): Orden {
   return { orden: `O-${huella(cuerpo).replace(/^sha256:/, '').slice(0, 12)}`, ...cuerpo };
 }
 
-/** Lo que el cerebro lee de una orden guardada (el contenido de `gn_ordenes`): su propuesta, su tipo y su objeto. */
+/**
+ * Lo que el cerebro lee de una orden guardada (el contenido de `gn_ordenes`): su propuesta, su tipo y su objeto, para no
+ * volver a proponerla, y sus cambios y su regla, para seguirla (fase 6).
+ */
 const esquemaOrdenGuardada = z.object({
+  orden: z.string().regex(/^O-[0-9a-f]{12}$/), id: z.string().regex(/^P-[0-9a-f]{4,16}$/),
   propuesta: z.string().regex(/^sha256:[0-9a-f]{64}$/), tipo: z.enum(TIPOS_DE_PROPUESTA), objeto: z.object({ id: z.string().min(1) }),
+  cambios: esquemaCambios, refutacion: esquemaRefutacion,
 });
 
 /** La orden abierta de un contenido guardado. Uno que no cuadra se rechaza: no se sigue una orden que no se entiende. */
 export function ordenAbiertaDe(contenido: string): OrdenAbierta {
   const o = esquemaOrdenGuardada.parse(JSON.parse(contenido));
-  return { tipo: o.tipo, objeto: o.objeto.id, propuesta: o.propuesta };
+  return { orden: o.orden, id: o.id, tipo: o.tipo, objeto: o.objeto.id, propuesta: o.propuesta, cambios: o.cambios, refutacion: o.refutacion };
 }

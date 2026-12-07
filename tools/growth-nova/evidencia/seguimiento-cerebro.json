@@ -1,0 +1,180 @@
+{
+  "prp": "PRP-025",
+  "fase": 6,
+  "medido": "2026-12-07T23:43:58.243Z",
+  "segundos": 154,
+  "n": 200,
+  "semilla": 61,
+  "muestras": 4000,
+  "tamanos": {
+    "desde": 4,
+    "hasta": 10,
+    "plazoDias": 30
+  },
+  "niveles": [
+    0.8,
+    0.9,
+    0.95,
+    0.99
+  ],
+  "metodo": {
+    "replicas": "en cada réplica, una clínica aleatoria (clinicaAleatoria, como en la calibración) y, en un tercio de ellas, una temporada que nadie ordenó (los contactos y los clics de todos los anuncios por 0.6 a 1.2, desde una semana al azar entre la 5 y la 9); la semilla de la réplica r es semilla + 7919·(r + 1)",
+    "lazo": "de la semana 4 a la 10, cada semana: los tres lotes por preparaLote, las propuestas por propuestasDeLotes con el catálogo del repo, el supervisor (una semana que no pasa detiene la medida), las decisiones de la política de medida y lo aplicado plantado en la clínica desde el lunes de revisión (o tres días después). La orden vence con su lote (30 días)",
+    "politica": "con los bits de la huella de cada propuesta para aprobar: una de cada seis se rechaza, otra se aprueba y no se aplica, y las demás se aplican, una de cada cuatro a media semana; la de asistencia, con un efecto entre 0.55 y 0.95",
+    "verdad": "verdadDeLaSemana: el valor plantado de la métrica de cada regla en su semana de revisión (contactos por cada mil del conjunto, con el gasto esperado de cada anuncio; asistencia de toda la agenda, con las citas esperadas de cada fuente), y si el export ya puede mostrar la orden aplicada (una semana entera después de aplicarla)",
+    "aplicada": "aciertos = lecturas «si» o «no» que coinciden con lo plantado, donde el export lo muestra (pausar, mover y bajar); «no se puede saber» y «todavía no» se cuentan aparte",
+    "veredicto": "por orden con su métrica plantada (pausar y asistencia), el primer resultado que no está pendiente; «al revés» es un «se sostiene» o un «se refuta» del lado contrario al de la verdad",
+    "banda": "intervalo del 90 % de Jeffreys, Beta(½ + x, ½ + n − x); con x = 0 el límite de abajo es 0, y con x = n el de arriba es 1 (Brown, Cai y DasGupta, 2001)",
+    "sinRango": "la contraprueba: con la mediana sola frente al umbral, sin rango, todo es concluyente y la tasa al revés tiene que subir"
+  },
+  "versiones": {
+    "node": "v26.13.1",
+    "growthNova": "0.4.0",
+    "catalogo": {
+      "version": "0.3.0",
+      "huella": "sha256:f607fa54e64e1d9712fe54c6b66ac4008206ccba7bf022e4ee7e4f93c76159b6"
+    }
+  },
+  "reproducible": {
+    "replicas": 5,
+    "huella": "sha256:e84552ce4224d22b1091a0853f48d77480e0642b63b2cfe2d2ac96db476a8cdf"
+  },
+  "medida": {
+    "aplicada": {
+      "lecturas": 1973,
+      "aciertos": 1973,
+      "tasa": {
+        "media": 1,
+        "banda": [
+          0.9990270898892959,
+          1
+        ]
+      },
+      "noSePuede": 1244,
+      "todaviaNo": 0
+    },
+    "veredictos": {
+      "ordenes": 668,
+      "porNivel": [
+        {
+          "nivel": 0.8,
+          "delLado": 255,
+          "alReves": 26,
+          "noConcluyentes": 387,
+          "tasaAlReves": {
+            "media": 0.038922155688622756,
+            "banda": [
+              0.028046457853179163,
+              0.052739596552328294
+            ]
+          },
+          "tasaAlRevesDeConcluyentes": {
+            "media": 0.09252669039145907,
+            "banda": [
+              0.06716519964038525,
+              0.12405354810243807
+            ]
+          },
+          "tasaConcluyente": {
+            "media": 0.42065868263473055,
+            "banda": [
+              0.3895374384715069,
+              0.4522866285155942
+            ]
+          }
+        },
+        {
+          "nivel": 0.9,
+          "delLado": 182,
+          "alReves": 13,
+          "noConcluyentes": 473,
+          "tasaAlReves": {
+            "media": 0.019461077844311378,
+            "banda": [
+              0.012129710458339105,
+              0.029854991008051
+            ]
+          },
+          "tasaAlRevesDeConcluyentes": {
+            "media": 0.06666666666666667,
+            "banda": [
+              0.04189632272709787,
+              0.10085777261110707
+            ]
+          },
+          "tasaConcluyente": {
+            "media": 0.29191616766467066,
+            "banda": [
+              0.26368179568771666,
+              0.3214793945276142
+            ]
+          }
+        },
+        {
+          "nivel": 0.95,
+          "delLado": 136,
+          "alReves": 3,
+          "noConcluyentes": 529,
+          "tasaAlReves": {
+            "media": 0.004491017964071856,
+            "banda": [
+              0.0016239912915807508,
+              0.010493618967757357
+            ]
+          },
+          "tasaAlRevesDeConcluyentes": {
+            "media": 0.02158273381294964,
+            "banda": [
+              0.007836344472252676,
+              0.04978179767158508
+            ]
+          },
+          "tasaConcluyente": {
+            "media": 0.20808383233532934,
+            "banda": [
+              0.18320685890694222,
+              0.23482492779430686
+            ]
+          }
+        },
+        {
+          "nivel": 0.99,
+          "delLado": 68,
+          "alReves": 2,
+          "noConcluyentes": 598,
+          "tasaAlReves": {
+            "media": 0.0029940119760479044,
+            "banda": [
+              0.0008579883156016876,
+              0.00826131138137498
+            ]
+          },
+          "tasaAlRevesDeConcluyentes": {
+            "media": 0.02857142857142857,
+            "banda": [
+              0.008236914686222008,
+              0.07682900804184101
+            ]
+          },
+          "tasaConcluyente": {
+            "media": 0.10479041916167664,
+            "banda": [
+              0.08656138628111876,
+              0.12554268756366582
+            ]
+          }
+        }
+      ],
+      "sinRango": {
+        "alReves": 168,
+        "tasaAlReves": {
+          "media": 0.25149700598802394,
+          "banda": [
+            0.22470935975752582,
+            0.27987159756003166
+          ]
+        }
+      }
+    }
+  }
+}

@@ -14,7 +14,7 @@
 import { MOTIVOS_DE_DECISION } from '../contrato.js';
 import type { TipoDePropuesta } from '../cerebro/catalogo.js';
 import { ordenDe, type Orden } from '../cerebro/orden.js';
-import type { EntregaDePropuestas, Propuesta } from '../cerebro/salida.js';
+import { ANTES_Y_DESPUES, type EntregaDePropuestas, type Propuesta } from '../cerebro/salida.js';
 import { huellaDeBytes } from './lotes.js';
 
 export const DECISIONES = ['aprueba', 'rechaza', 'anula'] as const;
@@ -164,7 +164,10 @@ export function estadoDeOrden(o: OrdenGuardada, ds: readonly DecisionDeLaClinica
   return Date.parse(o.venceEn) > ahora.getTime() ? 'vigente' : 'vencida';
 }
 
-/** `anuncios-propuestas`: cada propuesta con su id, semáforo, tipo, huella, banderas y lo decidido; y las órdenes. Sin cifras. */
+/**
+ * `anuncios-propuestas`: cada propuesta con su id, semáforo, tipo, huella, banderas y lo decidido; y las órdenes, con su
+ * seguimiento en la última entrega (si se ve aplicada y el resultado frente a su regla, en códigos). Sin cifras.
+ */
 export function lineasDePropuestas(espacio: string, u: UltimaEntrega, ds: readonly DecisionDeLaClinica[], os: readonly OrdenGuardada[], ahora: Date): string[] {
   const estado = (p: Propuesta): string => {
     const d = decidida(ds, p.huella);
@@ -173,26 +176,35 @@ export function lineasDePropuestas(espacio: string, u: UltimaEntrega, ds: readon
     return d.accion === 'rechaza' ? `rechazada (${d.motivo})` : `aprobada · orden ${o?.orden ?? '?'} ${o ? estadoDeOrden(o, ds, ahora) : ''}`.trim();
   };
   const tipoDe = (propuesta: string) => ds.find((d) => d.propuesta === propuesta)?.tipo ?? '?';
+  const sigue = (orden: string) => {
+    const x = u.propuestas.seguimiento.find((s) => s.orden === orden);
+    return x ? `  · aplicada: ${x.aplicada} · regla: ${x.resultado}` : '';
+  };
   return [
     `Propuestas de ${espacio}, de la última entrega (${u.entrega}; catálogo ${u.propuestas.catalogo.huella}):`,
     ...u.propuestas.propuestas.map((p) => `  ${p.id}  ${p.semaforo.padEnd(7)}  ${p.tipo.padEnd(21)}  ${p.huella}  [${p.banderas.join(', ')}]  ${estado(p)}`),
-    ...(os.length ? ['Órdenes del workspace:', ...os.map((o) => `  ${o.orden}  ${tipoDe(o.propuesta).padEnd(21)}  ${o.propuesta}  ${estadoDeOrden(o, ds, ahora)}`)] : []),
+    ...(os.length ? ['Órdenes del workspace:', ...os.map((o) => `  ${o.orden}  ${tipoDe(o.propuesta).padEnd(21)}  ${o.propuesta}  ${estadoDeOrden(o, ds, ahora)}${sigue(o.orden)}`)] : []),
     'Decidir una: anuncios-decide --propuesta <huella> --decision aprueba|rechaza|anula --escrito <archivo> --persona <id>. El detalle de cada una está en el paquete.',
   ];
 }
 
 /**
- * El mensaje para la clínica (pregunta 8): una línea por propuesta para aprobar, con su id corto, y cómo contestar. Va
- * en el paquete, en la carpeta del workspace; la agencia lo manda a mano por su canal. Nunca un «Sí» a todo.
+ * El mensaje para la clínica (pregunta 8): una línea por propuesta para aprobar, con su id corto, y cómo contestar; y lo
+ * aprobado antes, con su seguimiento. Va en el paquete, en la carpeta del workspace; la agencia lo manda a mano por su
+ * canal. Nunca un «Sí» a todo.
  */
 export function mensajeDeLaEntrega(e: EntregaDePropuestas): string {
   const actuar = e.propuestas.filter((p) => p.semaforo === 'actuar');
   const vigilar = e.propuestas.filter((p) => p.semaforo === 'vigilar');
-  if (!actuar.length) return `Semana del ${e.semana}: esta semana no hay nada para aprobar. ${e.propuestas.map((p) => p.accion).join(' ')}`;
+  const seguimiento = e.seguimiento.length
+    ? ['Lo que ya aprobó:', ...e.seguimiento.map((x) => `• ${x.id} (orden ${x.orden}): ${x.comoSeSabe} ${x.texto}`), ANTES_Y_DESPUES]
+    : [];
+  if (!actuar.length) return [`Semana del ${e.semana}: esta semana no hay nada para aprobar. ${e.propuestas.map((p) => p.accion).join(' ')}`, ...seguimiento].join('\n');
   return [
     `Semana del ${e.semana}: ${actuar.length === 1 ? 'una propuesta' : `${actuar.length} propuestas`} para aprobar, una por una.`,
     ...actuar.map((p) => `• ${p.id}: ${p.accion}${p.efecto ? ` ${p.efecto.texto}` : ''}`),
     ...(vigilar.length ? ['Para vigilar (no se aprueban todavía):', ...vigilar.map((p) => `• ${p.id}: ${p.accion}`)] : []),
     `Conteste una por una: «Apruebo ${actuar[0]!.id}» o «Rechazo ${actuar[0]!.id}» y por qué. Nada se aplica en Meta desde aquí: lo aprobado le llega como una orden con los pasos para el Administrador de anuncios.`,
+    ...seguimiento,
   ].join('\n');
 }
