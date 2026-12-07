@@ -279,15 +279,16 @@ Los umbrales salen de la fase 3; ninguno se escribe antes. «Objeto» es el id d
 | `pausar_anuncio` | componentes o prueba: probabilidad de ser el mejor y pérdida esperada pasan su umbral, con datos mínimos | pausar el anuncio en el Administrador de anuncios | correlacional si sale de componentes; reversible | sin impresiones desde la fecha; costo por lead y por paciente del conjunto frente a la regla |
 | `cerrar_prueba_ab` | prueba A/B: la regla del kernel y la de Meta (`UMBRAL_META`) se sostienen desde un día dado, con la duración mínima cumplida | terminar la prueba y dejar la celda ganadora | causal dentro de la prueba (`ALCANCE_PRUEBA_AB`) | la celda que queda mantiene su costo dentro del rango |
 | `lanzar_prueba_ab` | componentes: una diferencia correlacional que vale la pena probar con reparto al azar | crear la prueba con esas celdas, duración y reparto, con el presupuesto que ya existe | usa presupuesto; no sube el total | la prueba aparece en el export siguiente |
-| `mover_presupuesto` | Thompson entre conjuntos con costo por lead y la tasa lead → paciente de la clínica | mover tanto, de un conjunto a otro, sin cambiar el total | calidad del lead por conjunto no medida (supuesto; por campaña sí, si entra el embudo de la pregunta 1); techo optimista: al escalar sube el costo, y la tarjeta dice «hasta»; RF-77 si un conjunto sube | gasto diario de cada conjunto; leads y pacientes nuevos frente al rango esperado |
+| `mover_presupuesto` | Thompson entre conjuntos por lo cobrado por cada mil (fase 2), solo entre conjuntos con 10 contactos y 10 pacientes en la ventana (fase 3) | mover tanto, de un conjunto a otro, sin cambiar el total | calidad del lead por conjunto no medida (supuesto; por campaña sí, si entra el embudo de la pregunta 1); techo optimista: al escalar sube el costo, y la tarjeta dice «hasta»; RF-77 si un conjunto sube | gasto diario de cada conjunto; leads y pacientes nuevos frente al rango esperado |
 | `bajar_gasto` | conciliación de la clínica: el veredicto concluyente «no se paga» | bajar el presupuesto diario de tanto a tanto | reduce alcance; lo gastado no vuelve | gasto y pacientes nuevos frente a la regla |
 | `medir_incrementalidad` | el costo por paciente pasa el equilibrio solo con lo que Meta se atribuye (sin veredicto concluyente) | diseñar un estudio con grupo de control: cuál, cuánto dura y qué decide | no mide nada hasta que exista el estudio | el estudio aparece en el export siguiente |
 | `corregir_medicion` | mezcla de atribución (RF-102), bases distintas, días sin fila o etapa sin declarar | qué volver a exportar o declarar, con la consulta indicada | — | el lote siguiente ya no trae el aviso |
 | `renovar_anuncio` | cansancio: la frecuencia semanal del anuncio (la que da Meta, sin promediar) pasa su umbral, y la probabilidad de que su tasa de clics bajara (Beta-Binomial, primeras semanas contra últimas) pasa la suya | renovar la imagen o el texto (lo hace la clínica o la agencia; el cerebro no lo genera). Mientras tanto no se le mueve presupuesto (coherencia) | la temporada también baja los clics; el creativo nuevo sigue la regulación sanitaria de la publicidad | frecuencia y tasa de clics del anuncio renovado |
 | `mejorar_asistencia` | solo si el registro trae citas agendadas y llegadas (pregunta 1): la asistencia queda bajo la meta que la clínica declara por escrito, con una probabilidad que pasa su umbral | no es una orden en Meta. Es una propuesta a la clínica (recordatorio 24 h antes, confirmar por mensaje, pedir anticipo): ella elige y lo hace con su agenda | el efecto supone llegar a la meta (supuesto); el cerebro no le manda nada a ningún paciente | la asistencia frente a la regla, antes y después, no causa |
 
-En la vista, **actuar** es un tipo que alcanzó su umbral y se puede aprobar; **vigilar**, `renovar_anuncio` y lo que se
-acerca sin alcanzar; **esperar**, `seguir_midiendo`. La regla de coherencia corre después de todas: si dos propuestas
+En la vista, **actuar** es un tipo que alcanzó su umbral y se puede aprobar; **vigilar**, `renovar_anuncio`; **esperar**,
+`seguir_midiendo`, lo que choca con la coherencia y lo que pasa de las k de la semana. Lo que «se acerca» sin alcanzar
+no sale: la calibración no lo midió (ver Aprendizajes, fase 3). La regla de coherencia corre después de todas: si dos propuestas
 chocan, gana la que protege (`renovar_anuncio` antes que `mover_presupuesto` hacia ese anuncio), y la otra sale como
 «esperar» con el motivo.
 
@@ -492,6 +493,32 @@ esquemas estrictos; los chequeos del supervisor sobre las propuestas.
 - mismas entradas, misma huella; otro catálogo, otra huella.
 
 ### Fase 3: Calibración contra la verdad plantada
+**Estado**: hecha el 2026-12-07, en la rama `growth-nova/cerebro-calibracion`. Construido:
+- `src/sinteticos/`: `clinicaAleatoria` y `titulosAleatorios`.
+  - La clínica aleatoria trae anuncios parecidos o no, cansancio en parte de ellos, la asistencia alrededor de la meta y
+    campañas chicas.
+  - Los títulos traen ruido, correlación o causa, un tercio cada uno.
+  - La clínica y los títulos de siempre no cambian.
+- `src/laboratorio/calibracion-cerebro.ts`: mide con lo mismo que producción (`medidas.ts`) y barre cada umbral. Da
+  propuestas, dañinas (de las que salen) y útiles (de las oportunidades), con banda de Jeffreys al 90 %.
+- `evidencia/calibracion-cerebro.json`: 1,000 réplicas, semilla 25, con la huella de las primeras 60 y de sus curvas.
+  `node tools/growth-nova/evidencia/calibracion-cerebro.ts` la rehace en unos dos minutos.
+- `pruebas/cerebro-calibracion.ts`: 6 pruebas, y 15 sabotajes en rojo, cuatro de ellos sobre el catálogo.
+- El catálogo 0.2.0, con su propuesta de CDC sin firmar en `docs/goals/growth-nova-propuestas/cdc-catalogo-propuestas.md`.
+
+Decidido por el laboratorio el 2026-12-07, al ver la tabla:
+- **El criterio**: de la rejilla, el umbral que más acierta sin que la banda del 90 % de las dañinas pase de 5 %
+  (`criterio.topeDeDaninas` en el catálogo). Con él:
+  - `pausar_anuncio` queda en 0.9;
+  - `renovar_anuncio`, en 2 vistas y 0.99;
+  - `mejorar_asistencia`, en 0.85;
+  - `lanzar_prueba_ab`, en 0.5 y 25 %.
+  La frecuencia del prototipo (3.5) no protege: lo que separa al anuncio cansado es exigir 99 % de que su tasa de clics
+  bajó.
+- **`mover_presupuesto` exige 10 contactos y 10 pacientes por conjunto**, el mínimo del kernel. Con eso, sus dañinas con
+  99 % bajan de 5.9 % a 2.5 %, pero la banda llega a 5.8 %. Por el criterio, queda sin umbral y no se evalúa.
+
+Cambio frente al plan, sin pregunta: lo que «se acerca» sin alcanzar su regla ya no sale.
 **Objetivo**: medir, por tipo y en n réplicas, la tasa de propuestas dañinas y útiles en función de cada umbral, con
 la banda y la semilla declaradas, en `evidencia/calibracion-cerebro.json`. El laboratorio fija los umbrales al ver la
 tabla.
@@ -643,7 +670,46 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
   frente a un umbral candidato de 90 %: se acerca sin alcanzar. La coherencia miraba solo lo que alcanza, y la
   propuesta quedaba en «vigilar» apuntando al anuncio cansado.
 - **Fix**: la coherencia corre sobre todo lo que no protege, alcance o no. El supervisor mira todo lo que no espera.
+  En la fase 3, lo que se acerca dejó de salir, y la prueba del caso usa la semilla 2, donde el caso alcanza su regla.
 - **Aplicar en**: toda regla entre propuestas: lo que se vigila también se lee como una recomendación.
+
+### 2026-12-07: lo que «se acerca» no estaba medido y llenaba la entrega
+- **Error**: con los umbrales calibrados, renovar pide 2 vistas, y casi todo anuncio pasa esa mitad de la regla. Con la
+  semilla 1 salían siete tarjetas de «vigilar» por semana, y la calibración solo había medido las que alcanzan su regla
+  entera.
+- **Fix**: solo sale lo que alcanza. Vigilar queda para el anuncio que de verdad se cansó.
+- **Aplicar en**: todo estado intermedio de una regla: si se muestra, se calibra como lo demás.
+
+### 2026-12-07: comparar los extremos infla la seguridad
+- **Error**: `mover_presupuesto` elige el conjunto con más probabilidad de rendir más y el que menos rinde, entre cuatro
+  parecidos. Con la previa débil de cada conjunto y campañas chicas, 99 % de seguridad dio 5.9 % de propuestas hacia el
+  conjunto que de verdad cobra menos. El modelo no tiene sesgo: lo observado está a 1 % de lo esperado. Lo que pasa es
+  que se confía de más.
+- **Fix**: el mínimo de 10 contactos y 10 pacientes del kernel, decidido por el laboratorio, bajó las dañinas a 2.5 %.
+  La banda (hasta 5.8 %) todavía pasa el tope, y mover queda sin umbral. El arreglo de fondo es una previa compartida
+  entre los conjuntos de la clínica, con su calibración y su CDC.
+  Una medición previa de 400 réplicas había dado 0 dañinas con 99 %. Eran pocas propuestas: se presentó como «lo
+  arregla» y no lo arreglaba. Se decide con la corrida completa.
+- **Aplicar en**: toda probabilidad de «A mejor que B» con A y B elegidos por los mismos datos.
+
+### 2026-12-07: una condición que la calibración no ejercita no está medida
+- **Error**: con el gasto de la clínica base, ningún conjunto se quedaba sin los datos mínimos. Quitar esa condición no
+  cambiaba ninguna curva (sabotaje en verde).
+- **Fix**: la clínica aleatoria trae campañas chicas (del 5 % al 120 % del gasto), y la huella de la evidencia cubre las
+  primeras 60 réplicas, donde hay casos sin datos mínimos para pausar y para mover.
+- **Aplicar en**: toda calibración: un sabotaje en verde sobre una condición dice que los datos no la tocan.
+
+### 2026-12-07: la banda de Jeffreys no contiene el 0 ni el 1
+- **Error**: con 0 dañinas, el límite de abajo de Beta(½, n + ½) es mayor que 0, y la banda no contenía la tasa.
+- **Fix**: con x = 0 el límite de abajo es 0, y con x = n el de arriba es 1 (Brown, Cai y DasGupta, 2001).
+- **Aplicar en**: toda tasa con su banda.
+
+### 2026-12-07: qué es «dañina» para una prueba A/B
+- **Error**: la primera definición contaba como dañino probar dos títulos con el mismo efecto que Meta enseña a públicos
+  distintos. Esa es justo la prueba que sirve: muestra que la diferencia era del público.
+- **Fix**: dañina es probar dos componentes que rinden igual en la verdad, mismo efecto y mismo público. Se planta por
+  tercios (ruido, correlación, causa), y la definición va en la evidencia.
+- **Aplicar en**: toda verdad plantada: antes de contar daños, preguntar qué haría bien la propuesta.
 
 ### 2026-12-06: el typecheck de la raíz también lee `pruebas/` (dos veces)
 - **Error**: en las fases 1 y 2, la prueba nueva pasó con `node --test` y con el `tsc` de la herramienta, y el
@@ -698,7 +764,7 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
   de sintéticos, en memoria o en su propia carpeta.
 - [ ] **Turbopack rastrea el disco que toca un route handler** (aprendizajes del stack): la página de la vista importa
   el `dist` de growth-nova, y la base de sintéticos se crea con `mkdtemp` o en memoria, nunca en una ruta de `process.env`.
-- [ ] **La calibración genera muchas filas**: los generadores de `sinteticos/` sacan la binomial como suma de
+- [x] **La calibración genera muchas filas** (fase 3: 1,000 réplicas en unos dos minutos; las pruebas rehacen 60): los generadores de `sinteticos/` sacan la binomial como suma de
   uniformes (PRP-024). Las pruebas usan tamaños chicos, y la evidencia, el tamaño completo.
 
 ## Anti-Patrones
@@ -716,4 +782,4 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 
 ---
 
-*PRP aprobado el 2026-12-06. Fases 1 y 2 hechas el 2026-12-06.*
+*PRP aprobado el 2026-12-06. Fases 1 y 2 hechas el 2026-12-06; la 3, el 2026-12-07.*

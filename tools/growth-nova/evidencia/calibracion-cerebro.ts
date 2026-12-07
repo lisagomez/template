@@ -22,7 +22,7 @@ import {
 const arg = (nombre: string, omision: string) => { const i = process.argv.indexOf(`--${nombre}`); return i > 0 ? process.argv[i + 1]! : omision; };
 const n = Number(arg('n', '1000')), semilla = Number(arg('semilla', '25'));
 const salida = arg('salida', fileURLToPath(new URL('./calibracion-cerebro.json', import.meta.url)));
-// 60 cubre las dos réplicas (43 y 52) en que mover se queda sin datos mínimos: el barrido los ejercita.
+// 60 réplicas: entran campañas chicas sin los datos mínimos de pausar y de mover, y el barrido las ejercita.
 const REPLICAS_DE_LA_HUELLA = 60;
 
 const inicio = performance.now();
@@ -37,7 +37,7 @@ const evidencia = {
   metodo: {
     replicas: 'en cada réplica, una clínica con otros parámetros plantados (clinicaAleatoria: anuncios del mismo conjunto entre 35 % menos y 35 % más, cansancio en la mitad de los A y la cuarta parte de los B, asistencia U(0.55, 0.9), lo cobrado por cada mil cerca entre conjuntos) y otros títulos (titulosAleatorios: ruido, correlación o causa, un tercio cada uno); la semilla de la réplica r es semilla + 7919·(r + 1)',
     medida: 'lo mismo que el cerebro en producción: src/cerebro/medidas.ts con la semilla 1 y 4,000 muestras del contrato, sobre las últimas 4 semanas (2 por lado para el cansancio)',
-    propuesta: 'con un umbral, la propuesta sale si su regla lo alcanza entero, como «alcanza» en src/cerebro/reglas.ts (pausar también pide la regla del kernel y datos mínimos; mover, datos mínimos y un monto de al menos un peso)',
+    propuesta: 'con un umbral, la propuesta sale si su regla lo alcanza entero, como «alcanza» en src/cerebro/reglas.ts (pausar también pide la regla del kernel y datos mínimos; mover compara solo conjuntos con 10 contactos y 10 pacientes, el mínimo del kernel, y pide un monto de al menos un peso)',
     tasas: 'dañina = dañinas ÷ propuestas (de lo que saldría, cuánto contradice la verdad); útil = útiles ÷ oportunidades (de lo que hay que encontrar, cuánto encuentra)',
     banda: 'intervalo del 90 % de Jeffreys, Beta(½ + x, ½ + n − x); con x = 0 el límite de abajo es 0, y con x = n el de arriba es 1 (Brown, Cai y DasGupta, 2001)',
     cero: 'el umbral 0 es la contraprueba: sin umbral, la tasa dañina tiene que subir',

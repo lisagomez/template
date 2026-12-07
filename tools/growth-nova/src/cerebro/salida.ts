@@ -38,8 +38,6 @@ export const esquemaPropuesta = z.strictObject({
   tipo: z.enum(TIPOS_DE_PROPUESTA),
   semana: FECHA,
   semaforo: z.enum(['actuar', 'vigilar', 'esperar']),
-  /** Si alcanza su regla entera o solo se acerca (alguna de sus condiciones): «vigilar» puede ser cualquiera de las dos. */
-  alcanza: z.boolean(),
   objeto,
   motivo: z.string().min(1),
   accion: z.string().min(1),
@@ -66,7 +64,6 @@ export const esquemaPropuesta = z.strictObject({
 }).superRefine((p, ctx) => {
   const mal = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
   if (p.semaforo === 'actuar' && TIPOS_NO_APROBABLES.includes(p.tipo)) mal('semaforo', `${p.tipo} no se aprueba`);
-  if (p.semaforo === 'actuar' && !p.alcanza) mal('semaforo', 'lo que no alcanza su regla no se aprueba');
   if ((p.semaforo === 'esperar') !== (p.espera != null)) mal('espera', 'solo «esperar» dice por qué espera, y siempre lo dice');
   if (p.tipo !== 'seguir_midiendo' && !p.refutacion) mal('refutacion', 'sin la regla que la refutaría');
   if (p.tipo !== 'seguir_midiendo' && !p.sostienen.length) mal('sostienen', 'sin las lecturas que la sostienen');

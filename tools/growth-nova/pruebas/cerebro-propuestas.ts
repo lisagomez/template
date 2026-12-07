@@ -7,8 +7,8 @@
  *  - los casos-trampa se rechazan, cada uno por su regla, y la entrega limpia pasa;
  *  - la seguridad nunca dice «100 %» y el efecto que depende de un supuesto lo nombra (tarjetas del prototipo);
  *  - mismas entradas, misma huella; otro catálogo, otra huella; k por semana; la orden manual; las órdenes abiertas.
- * Los umbrales «candidatos» son los del prototipo (90 %, 3.5 vistas, 15 %): solo sirven para que las reglas corran.
- * Los valores los mide la fase 3 y los fija el laboratorio.
+ * Los umbrales «candidatos» son los del prototipo (90 %, 3.5 vistas, 15 %): prueban la mecánica (mover, k, la orden).
+ * El catálogo del repo trae los que fijó el laboratorio al ver la calibración (fase 3), y el caso del prototipo corre con él.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -47,16 +47,15 @@ const de = (e: { propuestas: P[] }, tipo: string, objeto?: string) => e.propuest
 const conjuntoDe = new Map(L.semanas.map((s: { anuncio: string; conjunto: string }) => [s.anuncio, s.conjunto]));
 /** Las propuestas que no esperan y mandan presupuesto a un anuncio cansado (o a su conjunto). */
 const haciaCansados = (e: { propuestas: P[] }) => {
-  const cansados = new Set(e.propuestas.filter((p) => p.tipo === 'renovar_anuncio' && p.alcanza).flatMap((p) => p.objetos.cansado.flatMap((a) => [a, conjuntoDe.get(a)!])));
+  const cansados = new Set(e.propuestas.filter((p) => p.tipo === 'renovar_anuncio').flatMap((p) => p.objetos.cansado.flatMap((a) => [a, conjuntoDe.get(a)!])));
   return e.propuestas.filter((p) => p.tipo !== 'renovar_anuncio' && p.semaforo !== 'esperar' && p.objetos.recibe.some((id) => cansados.has(id)));
 };
 const reglasDe = (j: { hallazgos: readonly { regla: string }[] }) => [...new Set(j.hallazgos.map((h) => h.regla))].sort();
 const sin = (o: object, clave: string) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== clave));
 
-test('el catálogo del repo: diez tipos, cerrado, con los umbrales sin valor; un tipo de más o de menos no carga', () => {
+test('el catálogo del repo: diez tipos, cerrado, y sin umbral solo mover (ninguno de su rejilla cumple el criterio); un tipo de más o de menos no carga', () => {
   assert.deepEqual(Object.keys(CAT.tipos).sort(), [...TIPOS_DE_PROPUESTA].sort());
-  assert.deepEqual(sinCalibrar(CAT).sort(), ['lanzar_prueba_ab', 'mejorar_asistencia', 'mover_presupuesto', 'pausar_anuncio', 'renovar_anuncio']);
-  for (const t of TIPOS_DE_PROPUESTA) assert.ok(Object.values(CAT.tipos[t].umbrales).every((v) => v === null), `${t} trae un umbral puesto antes de medirlo`);
+  assert.deepEqual(sinCalibrar(CAT), ['mover_presupuesto']);
   const crudo = structuredClone(CAT) as unknown as { tipos: Record<string, unknown> };
   assert.throws(() => leeCatalogo({ ...crudo, tipos: { ...crudo.tipos, subir_gasto: { orden: 11, umbrales: {} } } }), /subir_gasto/);
   assert.throws(() => leeCatalogo({ ...crudo, tipos: sin(crudo.tipos, 'bajar_gasto') }), /bajar_gasto/);
@@ -65,41 +64,52 @@ test('el catálogo del repo: diez tipos, cerrado, con los umbrales sin valor; un
   assert.notEqual(huellaDelCatalogo(CANDIDATOS), huellaDelCatalogo(CAT));
 });
 
-test('con el catálogo del repo solo sale lo que no pide umbral, y cada tipo sin calibrar se nombra: ningún umbral a ojo', () => {
-  const e = propone(L, CAT);
-  const sinUmbral = new Set(sinCalibrar(CAT));
-  assert.ok(e.propuestas.every((p) => !sinUmbral.has(p.tipo)), e.propuestas.map((p) => p.tipo).join(', '));
-  for (const t of sinUmbral) assert.ok(e.noEvaluados.some((x) => x.tipo === t && x.motivo === SIN_UMBRAL), `${t} no se nombra como sin calibrar`);
-  assert.deepEqual(e.propuestas.map((p) => p.tipo), ['medir_incrementalidad'], 'la clínica sintética pasa el equilibrio solo con lo atribuido');
-  assert.deepEqual(supervisaPropuestas(e, L, CAT).hallazgos, []);
+test('un tipo sin umbral no se evalúa y se nombra: ningún umbral a ojo', () => {
+  const NULOS = conUmbrales(CAT, {
+    renovar_anuncio: { frecuencia: null, probCaida: null }, pausar_anuncio: { probMejor: null }, mover_presupuesto: { probMejor: null, diferencia: null },
+    mejorar_asistencia: { probBajoMeta: null }, lanzar_prueba_ab: { probMejor: null, diferencia: null },
+  });
+  const casos: [typeof CAT, readonly string[]][] = [[NULOS, sinCalibrar(NULOS)], [CAT, ['mover_presupuesto']]];
+  for (const [cat, sinUmbral] of casos) {
+    const e = propone(L, cat);
+    assert.ok(e.propuestas.every((p) => !sinUmbral.includes(p.tipo)), e.propuestas.map((p) => p.tipo).join(', '));
+    for (const t of sinUmbral) assert.ok(e.noEvaluados.some((x) => x.tipo === t && x.motivo === SIN_UMBRAL), `${t} no se nombra como sin calibrar`);
+    assert.deepEqual(supervisaPropuestas(e, L, cat).hallazgos, []);
+  }
+  assert.deepEqual(propone(L, NULOS).propuestas.map((p) => p.tipo), ['medir_incrementalidad'], 'la clínica sintética pasa el equilibrio solo con lo atribuido');
 });
 
-test('el caso del prototipo: el anuncio cansado sale para renovar y lo que le mandaría presupuesto espera; sin la regla de coherencia, sale', () => {
-  const [renovar] = de(E, 'renovar_anuncio', CASO_DEL_PROTOTIPO.cansado);
-  assert.ok(renovar && renovar.alcanza && renovar.semaforo === 'vigilar', 'el anuncio cansado no sale para renovar');
-  const [pausaElOtro] = de(E, 'pausar_anuncio', CASO_DEL_PROTOTIPO.otro);
+test('el caso del prototipo, con el catálogo calibrado: el anuncio cansado sale para renovar y lo que le mandaría presupuesto espera; sin la regla de coherencia, sale', () => {
+  // Con la semilla 2, pausar el otro anuncio de limpieza alcanza su regla: el caso entero del prototipo.
+  const L2 = lecturas({ semilla: 2 });
+  const E2 = propone(L2, CAT);
+  const [renovar] = de(E2, 'renovar_anuncio', CASO_DEL_PROTOTIPO.cansado);
+  assert.ok(renovar && renovar.semaforo === 'vigilar', 'el anuncio cansado no sale para renovar');
+  assert.deepEqual(de(E2, 'renovar_anuncio').map((p) => p.objeto.id), [CASO_DEL_PROTOTIPO.cansado], 'sale para renovar un anuncio que no se cansa');
+  const [pausaElOtro] = de(E2, 'pausar_anuncio', CASO_DEL_PROTOTIPO.otro);
   assert.ok(pausaElOtro, 'el caso no está: nada manda presupuesto al anuncio cansado, y la prueba no distingue');
   assert.equal(pausaElOtro.semaforo, 'esperar');
   assert.match(pausaElOtro.espera!, new RegExp(`${CASO_DEL_PROTOTIPO.cansado}.*cansado`));
-  assert.deepEqual(haciaCansados(E), []);
+  assert.deepEqual(haciaCansados(E2), []);
   // Contraprueba: sin la regla, la propuesta que manda presupuesto al cansado no espera, y el supervisor la ve.
-  const sin = propone(L, CANDIDATOS, undefined, { coherencia: false });
+  const sin = propone(L2, CAT, undefined, { coherencia: false });
   assert.ok(haciaCansados(sin).length > 0, 'sin la regla de coherencia, nada choca: la prueba no distingue');
-  assert.ok(reglasDe(supervisaPropuestas(sin, L, CANDIDATOS)).includes('coherencia'));
-  for (const semilla of [2, 3]) assert.deepEqual(haciaCansados(propone(lecturas({ semilla }), CANDIDATOS)), [], `semilla ${semilla}`);
+  assert.ok(reglasDe(supervisaPropuestas(sin, L2, CAT)).includes('coherencia'));
+  for (const semilla of [1, 3]) assert.deepEqual(haciaCansados(propone(lecturas({ semilla }), CAT)), [], `semilla ${semilla}`);
+  assert.deepEqual(haciaCansados(E), [], 'con los del prototipo');
 });
 
 test('una propuesta incompleta no pasa su esquema, campo por campo; la completa sí', () => {
   const [p] = de(E, 'pausar_anuncio').filter((x) => x.semaforo === 'actuar');
   assert.ok(p, 'no hay pausa para aprobar con la semilla 1');
   assert.ok(esquemaPropuesta.safeParse(p).success, 'la propuesta completa no pasa: la prueba no distingue');
-  for (const campo of ['id', 'huella', 'tipo', 'semana', 'semaforo', 'alcanza', 'objeto', 'motivo', 'accion', 'cambios', 'objetos', 'sostienen', 'efecto', 'seguridad', 'banderas', 'refutacion', 'espera']) {
+  for (const campo of ['id', 'huella', 'tipo', 'semana', 'semaforo', 'objeto', 'motivo', 'accion', 'cambios', 'objetos', 'sostienen', 'efecto', 'seguridad', 'banderas', 'refutacion', 'espera']) {
     assert.equal(esquemaPropuesta.safeParse(sin(p, campo)).success, false, `sin ${campo} pasa`);
   }
   const malas: Record<string, unknown> = {
     'sin lecturas que la sostengan': { ...p, sostienen: [] }, 'sin efecto': { ...p, efecto: null }, 'sin seguridad': { ...p, seguridad: null },
     'sin regla que la refute': { ...p, refutacion: null }, 'sin el supuesto del efecto': { ...p, efecto: { ...p.efecto, supuesto: null } },
-    'para aprobar sin alcanzar su regla': { ...p, alcanza: false }, 'esperando sin decir por qué': { ...p, semaforo: 'esperar' },
+    'esperando sin decir por qué': { ...p, semaforo: 'esperar' }, 'un tipo que no se aprueba para aprobar': { ...p, tipo: 'renovar_anuncio' },
     'un campo de más': { ...p, nota: 'x' }, 'un rango al revés': { ...p, efecto: { ...p.efecto, rango: [3, 2, 1] } },
   };
   for (const [que, x] of Object.entries(malas)) assert.equal(esquemaPropuesta.safeParse(x).success, false, `${que}: pasa`);

@@ -79,8 +79,8 @@ function juzgaTextos(p: Propuesta, permitidos: Parameters<typeof verificaNarraci
 function juzgaEntrega(e: EntregaDePropuestas, l: LecturasDelCerebro, cat: Catalogo): Hallazgo[] {
   const h: Hallazgo[] = [];
   const conjuntoDe = new Map((l.semanas ?? []).map((s) => [s.anuncio, s.conjunto]));
-  const cansados = new Set(e.propuestas.filter((p) => p.tipo === 'renovar_anuncio' && p.alcanza).flatMap((p) => p.objetos.cansado.flatMap((a) => [a, conjuntoDe.get(a) ?? a])));
-  const probados = new Set(e.propuestas.filter((p) => p.tipo === 'lanzar_prueba_ab' && p.alcanza).flatMap((p) => p.objetos.prueba));
+  const cansados = new Set(e.propuestas.filter((p) => p.tipo === 'renovar_anuncio').flatMap((p) => p.objetos.cansado.flatMap((a) => [a, conjuntoDe.get(a) ?? a])));
+  const probados = new Set(e.propuestas.filter((p) => p.tipo === 'lanzar_prueba_ab').flatMap((p) => p.objetos.prueba));
   for (const p of e.propuestas.filter((x) => x.semaforo !== 'esperar' && x.tipo !== 'renovar_anuncio')) {
     const a = p.objetos.recibe.find((id) => cansados.has(id));
     if (a) h.push({ regla: 'coherencia', propuesta: p.id, evidencia: `manda presupuesto a ${a}, que la misma entrega marca como cansado` });

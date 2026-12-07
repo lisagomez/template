@@ -42,7 +42,7 @@ const CONTRATO = { semilla: 1, muestras: 4000 } as const;
 
 interface Observacion {
   pausar: { prob: number; decidido: boolean; datos: boolean; danina: boolean }[];
-  mover: { prob: number; diferencia: number; datos: boolean; danina: boolean } | null;
+  mover: { prob: number; diferencia: number; danina: boolean } | null;
   renovar: { frecuencia: number; prob: number; cansado: boolean }[];
   asistencia: { prob: number; bajoMeta: boolean } | null;
   lanzar: { prob: number; diferencia: number; difiere: boolean } | null;
@@ -85,7 +85,7 @@ export function observaReplica(semilla: number, muestras: number = CONTRATO.mues
   const rinde = (id: string) => conversionEsperada(titulos.find((t) => t.id === id)!, 'de-meta');
   return {
     pausar: comparaAnuncios(semanas, v, o).map((x) => ({ prob: x.probGanador, decidido: x.decidido, datos: x.datosMinimos, danina: verdad.porMil(x.perdedor) > verdad.porMil(x.ganador) })),
-    mover: conj && conj.monto >= 1 ? { prob: conj.probDestino, diferencia: conj.diferencia, datos: conj.datosMinimos, danina: verdad.cobradoPorMil(conj.destino) < verdad.cobradoPorMil(conj.origen) } : null,
+    mover: conj && conj.monto >= 1 ? { prob: conj.probDestino, diferencia: conj.diferencia, danina: verdad.cobradoPorMil(conj.destino) < verdad.cobradoPorMil(conj.origen) } : null,
     renovar: cansancio(semanas, T.hasta, T.semanasPorLado, o).map((x) => ({ frecuencia: x.frecuencia, prob: x.probCaida, cansado: verdad.cansado(x.anuncio) })),
     asistencia: asis ? { prob: asis.probBajoMeta, bajoMeta: verdad.asistenciaReal < T.metaAsistencia } : null,
     lanzar: comp ? { prob: comp.probPrimero, diferencia: comp.diferencia, difiere: Math.abs(rinde(comp.primero) - rinde(comp.segundo)) > 1e-15 } : null,
@@ -145,7 +145,7 @@ export function curvas(obs: readonly Observacion[]): CurvaDeTipo[] {
   return [
     curva('pausar_anuncio', VERDADES.pausar_anuncio, obs.flatMap((x) => x.pausar).map((p) => ({ propone: (u: { probMejor: number }) => p.datos && p.decidido && p.prob >= u.probMejor, danina: p.danina, oportunidad: true })),
       R.prob.map((probMejor) => ({ probMejor }))),
-    curva('mover_presupuesto', VERDADES.mover_presupuesto, obs.flatMap((x) => (x.mover ? [x.mover] : [])).map((m) => ({ propone: (u: { probMejor: number; diferencia: number }) => m.datos && m.prob >= u.probMejor && m.diferencia >= u.diferencia, danina: m.danina, oportunidad: !m.danina })),
+    curva('mover_presupuesto', VERDADES.mover_presupuesto, obs.flatMap((x) => (x.mover ? [x.mover] : [])).map((m) => ({ propone: (u: { probMejor: number; diferencia: number }) => m.prob >= u.probMejor && m.diferencia >= u.diferencia, danina: m.danina, oportunidad: !m.danina })),
       rejilla2('probMejor', R.prob, 'diferencia', R.diferencia)),
     curva('renovar_anuncio', VERDADES.renovar_anuncio, obs.flatMap((x) => x.renovar).map((r) => ({ propone: (u: { frecuencia: number; probCaida: number }) => r.frecuencia >= u.frecuencia && r.prob >= u.probCaida, danina: !r.cansado, oportunidad: r.cansado })),
       rejilla2('frecuencia', R.frecuencia, 'probCaida', R.prob)),

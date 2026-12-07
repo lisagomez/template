@@ -82,3 +82,24 @@ test('un umbral que fije el catálogo es un punto medido de la rejilla: ninguno 
   // Contraprueba: un valor fuera de la rejilla no es un punto medido.
   assert.throws(() => punto(EVIDENCIA.tipos.find((x) => x.tipo === 'pausar_anuncio')!, { probMejor: 0.93 }), /no hay punto/);
 });
+
+test('cada umbral fijado cumple el criterio del catálogo en la evidencia, y un tipo sin umbral es porque ninguno lo cumple', () => {
+  const tope = CAT.criterio.topeDeDaninas;
+  const valido = (k: string, v: number) => (k === 'frecuencia' ? v > 1 : v > 0 && v < 1);
+  for (const c of EVIDENCIA.tipos) {
+    const umbrales = CAT.tipos[c.tipo].umbrales as Record<string, number | null>;
+    const cumplen = c.curva.filter((p) => Object.entries(p.umbral).every(([k, v]) => valido(k, v)) && p.tasaDanina && p.tasaDanina.banda[1] <= tope);
+    if (Object.values(umbrales).some((v) => v == null)) {
+      assert.deepEqual(cumplen, [], `${c.tipo} queda sin umbral y un punto de su rejilla cumple el criterio`);
+      continue;
+    }
+    const fijado = punto(c, umbrales as Record<string, number>);
+    assert.ok(fijado.tasaDanina && fijado.tasaDanina.banda[1] <= tope, `${c.tipo}: su umbral da dañinas hasta ${fijado.tasaDanina?.banda[1]}`);
+    // El criterio también pide el que más acierta: ningún punto que cumpla acierta más.
+    const mejor = Math.max(...cumplen.map((p) => p.tasaUtil!.media));
+    assert.equal(fijado.tasaUtil!.media, mejor, `${c.tipo}: hay un umbral que cumple y acierta más`);
+  }
+  // Contraprueba: el del prototipo para renovar (3.5 vistas, 90 %) no cumple.
+  const renovar = EVIDENCIA.tipos.find((x) => x.tipo === 'renovar_anuncio')!;
+  assert.ok(punto(renovar, { frecuencia: 3.5, probCaida: 0.9 }).tasaDanina!.banda[1] > tope);
+});
