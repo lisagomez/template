@@ -6,11 +6,15 @@
  *   anuncios-carga    --inquilino <ws> --tipo componentes|prueba_ab|conciliacion --insights <f> --accion <t>
  *                     [--dimension <d>] [--control <c>] [--ausente-es-cero] [--registro <f> --margen <m> --base <b>]
  *                     --plazo-dias <n> --persona <id>
+ *                     El cerebro (PRP-025), solo en un workspace ficticio: --tipo semanas --insights <f> --accion <t>…;
+ *                     --tipo clinica con --etapa-meta, --etapa-registro, el registro y el margen; --tipo embudo --embudo <f>
  *   anuncios-pide     --inquilino <ws> --skill componentes|prueba_ab|conciliacion --lote <id>
+ *                     --inquilino <ws> --skill propuestas --lotes <id,id,…>
  *   anuncios-verifica --inquilino <ws> --entrega <id>
  *   anuncios-borra    --inquilino <ws> --lote <id> --motivo plazo|peticion --persona <id> [--aplicar --confirmada-por <id>]
  *   anuncios-prorroga --inquilino <ws> --lote <id> --dias <n> --peticion <archivo> --persona <id> [--aplicar --confirmada-por <id>]
  *   anuncios-vencidos [--inquilino <ws>] [--dias <n>]
+ *   anuncios-propuestas, anuncios-decide: ver `cerebro-cli.ts` (PRP-025, fase 5)
  *
  * En pantalla nunca va una cifra ni un nombre del cliente: ids, huellas, conteos y rutas. Lo que lo lee es el modelo
  * del laboratorio, y los mensajes de los lectores pueden traer fechas o nombres: el detalle de un error va a la carpeta
@@ -37,6 +41,11 @@ import { abreBase, type BaseAbierta } from '../pglite/index.js';
 import { levantaA2A } from './a2a-local.js';
 import { levantaTrazas, type TrazasLocales } from './trazas-locales.js';
 import { SPANS_ANUNCIOS, TIPO_SPAN } from '../anuncios/trazas.js';
+import { mensajeDeLaEntrega } from '../anuncios/decisiones.js';
+import { SKILL_PROPUESTAS } from '../anuncios/propuestas.js';
+import { esReal } from '../a2a/anuncios.js';
+import type { EntregaDePropuestas } from '../cerebro/salida.js';
+import { decide, listaPropuestas, quitaOrdenes, todas } from './cerebro-cli.js';
 
 export interface Resultado { readonly codigo: number; readonly salida: string }
 export interface EntornoDeAnuncios { readonly home: string | undefined; readonly repo: string; readonly ahora?: () => Date }
@@ -45,10 +54,15 @@ const PAQUETE = fileURLToPath(new URL('../../', import.meta.url));
 const REPO = fileURLToPath(new URL('../../../../', import.meta.url));
 const TIPOS = ['componentes', 'prueba_ab', 'conciliacion'] as const;
 type Tipo = (typeof TIPOS)[number];
+/** Lo que se carga: los tres lotes del análisis y los tres que solo lee el cerebro, solo en un workspace ficticio. */
+const TIPOS_DE_CARGA = [...TIPOS, 'semanas', 'clinica', 'embudo'] as const;
+type TipoDeCarga = (typeof TIPOS_DE_CARGA)[number];
+const DEL_CEREBRO: ReadonlySet<TipoDeCarga> = new Set(['semanas', 'clinica', 'embudo']);
 const SKILL: Record<Tipo, string> = { componentes: SKILLS_ANUNCIOS[0], prueba_ab: SKILLS_ANUNCIOS[1], conciliacion: SKILLS_ANUNCIOS[2] };
 
 const opcion = (args: readonly string[], nombre: string): string | null => { const i = args.indexOf(`--${nombre}`); return i >= 0 ? (args[i + 1] ?? null) : null; };
 const esTipo = (x: string | null): x is Tipo => (TIPOS as readonly (string | null)[]).includes(x);
+const esTipoDeCarga = (x: string | null): x is TipoDeCarga => (TIPOS_DE_CARGA as readonly (string | null)[]).includes(x);
 
 /** Los inquilinos del repo (solo ficticios) y los reales de la carpeta. Lo usa también la medición del p95 en caliente. */
 export function inquilinosDe(h: Hogar): RegistroDeInquilinos {
@@ -68,20 +82,32 @@ function fallo(h: Hogar, a: Ambito, comando: string, e: unknown, traza: string):
   return { codigo: 1, salida: `${comando}: falló${codigo ? ` (${codigo})` : ''} · ${v.texto}. El detalle quedó en la carpeta del workspace.` };
 }
 
-async function carga(h: Hogar, a: Ambito, args: readonly string[], ahora: Date, base: BaseAbierta): Promise<Resultado> {
+/** La lectura de un lote: lo que dicen las opciones, y nada más. La valida `preparaLote`. */
+function lecturaDe(tipo: TipoDeCarga, args: readonly string[], acciones: readonly string[]): unknown {
+  const ausenteEsCero = args.includes('--ausente-es-cero');
+  const accion = acciones[0];
+  switch (tipo) {
+    case 'componentes': return { tipo, accion, dimension: opcion(args, 'dimension'), ausenteEsCero };
+    case 'prueba_ab': return { tipo, accion, ...(opcion(args, 'control') ? { control: opcion(args, 'control') } : {}), ausenteEsCero };
+    case 'conciliacion': return { tipo, accion, ausenteEsCero };
+    case 'semanas': return { tipo, acciones, ausenteEsCero };
+    case 'clinica': return { tipo, acciones, etapaMeta: opcion(args, 'etapa-meta'), etapaRegistro: opcion(args, 'etapa-registro'), ausenteEsCero };
+    case 'embudo': return { tipo };
+  }
+}
+
+async function carga(h: Hogar, a: Ambito, real: boolean, args: readonly string[], ahora: Date, base: BaseAbierta): Promise<Resultado> {
   const tipo = opcion(args, 'tipo');
-  const insights = opcion(args, 'insights');
-  const accion = opcion(args, 'accion');
+  const archivo = tipo === 'embudo' ? opcion(args, 'embudo') : opcion(args, 'insights');
+  const acciones = todas(args, 'accion');
   const plazo = Number(opcion(args, 'plazo-dias'));
   const persona = opcion(args, 'persona');
-  if (!esTipo(tipo) || !insights || !accion || !persona) return { codigo: 2, salida: 'faltan --tipo, --insights, --accion o --persona' };
-  const ausenteEsCero = args.includes('--ausente-es-cero');
-  const lectura = tipo === 'componentes' ? { tipo, accion, dimension: opcion(args, 'dimension'), ausenteEsCero }
-    : tipo === 'prueba_ab' ? { tipo, accion, ...(opcion(args, 'control') ? { control: opcion(args, 'control') } : {}), ausenteEsCero }
-    : { tipo, accion, ausenteEsCero };
+  if (!esTipoDeCarga(tipo) || !archivo || (tipo !== 'embudo' && !acciones.length) || !persona) return { codigo: 2, salida: 'faltan --tipo, --insights (--embudo en el embudo), --accion o --persona' };
+  if (!DEL_CEREBRO.has(tipo) && acciones.length > 1) return { codigo: 2, salida: 'el análisis lee una sola --accion; varias, solo el export semanal y la clínica' };
+  if (DEL_CEREBRO.has(tipo) && real) return { codigo: 1, salida: 'los lotes del cerebro (semanas, clinica, embudo) van solo a un workspace ficticio: una clínica real espera la revisión de la AISIA para el vertical dental' };
   const registro = opcion(args, 'registro');
   const l = preparaLote({
-    lectura, export: readFileSync(insights), ...(registro ? { registro: readFileSync(registro) } : {}),
+    lectura: lecturaDe(tipo, args, acciones), export: readFileSync(archivo), ...(registro ? { registro: readFileSync(registro) } : {}),
     ...(opcion(args, 'margen') ? { margen: opcion(args, 'margen')! } : {}), ...(opcion(args, 'base') ? { baseMargen: opcion(args, 'base')! } : {}),
     plazoDias: plazo, cargadoPor: persona, ahora,
   });
@@ -98,21 +124,34 @@ const conCabeceras = (extra: Record<string, string>): typeof fetch => (entrada, 
 
 interface Traza { readonly agente: Obs; readonly cabeceras: Record<string, string>; readonly id: string }
 
-async function pide(h: Hogar, a: Ambito, inquilinos: RegistroDeInquilinos, args: readonly string[], base: BaseAbierta, traza: Traza): Promise<Resultado> {
+/** El paquete de una entrega: el análisis, o las propuestas con el mensaje para la clínica (pregunta 8). */
+function paqueteDe(artefactos: Record<string, unknown>, propuestas: boolean): Record<string, unknown> {
+  const entrega = artefactos.entrega;
+  if (!propuestas) return { entrega, analisis: artefactos.analisis };
+  const e = artefactos.propuestas as EntregaDePropuestas;
+  return { entrega, propuestas: e, mensaje: mensajeDeLaEntrega(e) };
+}
+
+async function pide(h: Hogar, a: Ambito, inquilinos: RegistroDeInquilinos, args: readonly string[], base: BaseAbierta, traza: Traza, ahora: Date): Promise<Resultado> {
   const tipo = opcion(args, 'skill');
+  const propuestas = tipo === 'propuestas';
+  const lotes = (opcion(args, 'lotes') ?? '').split(',').filter(Boolean);
   const lote = opcion(args, 'lote');
-  if (!esTipo(tipo) || !lote) return { codigo: 2, salida: 'faltan --skill componentes|prueba_ab|conciliacion o --lote' };
+  if (propuestas ? !lotes.length : !esTipo(tipo) || !lote) return { codigo: 2, salida: 'faltan --skill componentes|prueba_ab|conciliacion con --lote <id>, o --skill propuestas con --lotes <id,id,…>' };
+  const skill = propuestas ? SKILL_PROPUESTAS : SKILL[tipo as Tipo];
   const sinLectores = { casos: async () => null, estrategia: async () => null, decision: async () => null };
-  const lab = await levantaA2A([], sinLectores, { lotes: base.almacen, inquilinos, solo: true }, traza.agente);
+  const conPropuestas = propuestas ? { propuestas: base.almacen, opcionesDePropuestas: { ahora: () => ahora } } : {};
+  const lab = await levantaA2A([], sinLectores, { lotes: base.almacen, inquilinos, solo: true, ...conPropuestas }, traza.agente);
   try {
-    const v = await lab.cliente([SKILL[tipo]], conCabeceras(traza.cabeceras)).envia(a.espacio, SKILL[tipo], { lote });
+    const v = await lab.cliente([skill], conCabeceras(traza.cabeceras)).envia(a.espacio, skill, propuestas ? { lotes } : { lote });
     if (v.estado !== 'completada') return { codigo: 1, salida: `${v.estado}: ${v.motivo ?? 'sin motivo'}` };
     const entrega = v.artefactos.entrega as { entrega: string; huellaResultado: string };
     const dir = join(carpetaDe(h, a), 'paquetes');
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     const ruta = join(dir, `${entrega.entrega}.json`);
-    writeFileSync(ruta, JSON.stringify({ entrega, analisis: v.artefactos.analisis }, null, 2), { mode: 0o600 });
-    return { codigo: 0, salida: `completada · ${entrega.entrega} · ${entrega.huellaResultado}\n  paquete: ${ruta}\n  traza:   ${traza.id}` };
+    writeFileSync(ruta, JSON.stringify(paqueteDe(v.artefactos, propuestas), null, 2), { mode: 0o600 });
+    const lista = propuestas ? [`  lista:   anuncios-propuestas --inquilino ${a.espacio}`] : [];
+    return { codigo: 0, salida: [`completada · ${entrega.entrega} · ${entrega.huellaResultado}`, `  paquete: ${ruta}`, `  traza:   ${traza.id}`, ...lista].join('\n') };
   } finally { await lab.cierra(); }
 }
 
@@ -149,11 +188,15 @@ async function borra(h: Hogar, a: Ambito, args: readonly string[], ahora: Date, 
   const r = await base.almacen.resumen(a, lote);
   if (!r) return { codigo: 1, salida: `${lote}: no existe en ${a.espacio}, o ya se borró` };
   const confirma = opcion(args, 'confirmada-por');
-  if (!args.includes('--aplicar') || !confirma) return { codigo: 0, salida: `EN SECO: ${persona} borraría ${lote} de ${a.espacio} (${r.tipo}, ${r.filas} filas, motivo ${motivo}). Para borrarlo: --aplicar --confirmada-por <persona>.` };
+  const ordenes = await base.almacen.ordenesDelLote(a, lote);
+  const conOrdenes = ordenes.length ? `, ${ordenes.length} orden(es) que se vaciarían con él` : '';
+  if (!args.includes('--aplicar') || !confirma) return { codigo: 0, salida: `EN SECO: ${persona} borraría ${lote} de ${a.espacio} (${r.tipo}, ${r.filas} filas${conOrdenes}, motivo ${motivo}). Para borrarlo: --aplicar --confirmada-por <persona>.` };
   const c = await base.almacen.borra(a, lote, { motivo, persona, ahora });
   if (!c) return { codigo: 1, salida: `${lote}: no existe en ${a.espacio}, o ya se borró` };
   const paquetes = borraPaquetes(h, a, await base.almacen.entregasDelLote(a, lote));
-  const linea = `${c.filas} filas, ${c.testigos} testigos buscados en los archivos de la base, ${c.hallados} hallados; ${paquetes} paquete(s) del lote borrados de la carpeta del workspace. Confirmada por ${confirma}.`;
+  const quitadas = quitaOrdenes(carpetaDe(h, a), ordenes);
+  const vaciadas = c.ordenes ? `; ${c.ordenes} orden(es) vaciadas en la base y ${quitadas} quitadas de la carpeta (sus decisiones quedan, con huellas y códigos)` : '';
+  const linea = `${c.filas} filas, ${c.testigos} testigos buscados en los archivos de la base, ${c.hallados} hallados; ${paquetes} paquete(s) del lote borrados de la carpeta del workspace${vaciadas}. Confirmada por ${confirma}.`;
   // Sin testigos no hay qué buscar: todo el contenido del lote está también en otra parte de la base (otro lote igual).
   if (c.testigos === 0) return { codigo: 1, salida: `Vaciado con constancia, pero NO verificable: ${lote}. ${linea} El lote no tenía testigos propios: su contenido está también en otro lote.` };
   return c.hallados === 0
@@ -227,11 +270,15 @@ async function despacha(p: Pedido, trazas: TrazasLocales, cabeceras: Record<stri
     const inquilinos = inquilinosDe(h);
     const ahora = (p.entorno.ahora ?? (() => new Date()))();
     if (comando === 'anuncios-vencidos' && !p.id) return await vencidos(inquilinos.ids().map((id) => ambitoDe(inquilinos.de(id))), resto, ahora, b);
-    a = ambitoDe(inquilinos.de(p.id!));
+    const inquilino = inquilinos.de(p.id!);
+    a = ambitoDe(inquilino);
+    const real = esReal(inquilino);
     s.atributos({ 't25.tenant': a.espacio });
     if (comando === 'anuncios-vencidos') return await vencidos([a], resto, ahora, b);
-    const r = comando === 'anuncios-carga' ? await carga(h, a, resto, ahora, b)
-      : comando === 'anuncios-pide' ? await pide(h, a, inquilinos, resto, b, { agente: trazas.agente, cabeceras, id: s.traceId })
+    const r = comando === 'anuncios-carga' ? await carga(h, a, real, resto, ahora, b)
+      : comando === 'anuncios-pide' ? await pide(h, a, inquilinos, resto, b, { agente: trazas.agente, cabeceras, id: s.traceId }, ahora)
+      : comando === 'anuncios-propuestas' ? await listaPropuestas(a, real, b, ahora)
+      : comando === 'anuncios-decide' ? await decide(carpetaDe(h, a), a, real, resto, ahora, b)
       : comando === 'anuncios-verifica' ? await verifica(a, resto, b)
       : comando === 'anuncios-prorroga' ? await prorroga(a, resto, ahora, b)
       : await borra(h, a, resto, ahora, b);

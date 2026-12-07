@@ -9,6 +9,9 @@
  *  - **En frío**: `anuncios-pide` como lo corre el laboratorio, un proceso nuevo por pedido (Node, PGlite, colector,
  *    agente, un pedido y cierre), con su memoria residente máxima.
  *
+ * Las propuestas (PRP-025) van en las dos, sobre la clínica sintética de la semilla 1 en un workspace ficticio, con sus
+ * tres lotes cargados por el CLI (fase 5).
+ *
  * Todo en 127.0.0.1 y en un GROWTH_NOVA_HOME temporal fuera del repo, que se borra al terminar. La evidencia lleva
  * tiempos, tamaños, versiones y la máquina; ni una cifra del análisis.
  *
@@ -19,12 +22,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism, cpus, loadavg, platform, release, tmpdir, totalmem } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CODIGO_DE_PROPUESTAS, CONTRATO_GROWTH_NOVA, hogarDe, huellaDelCodigo, preparaHogar, preparaLote, SKILL_PROPUESTAS, SPANS_ANUNCIOS, TIPO_DE_SKILL, TIPO_SPAN, type Hogar } from '../dist/index.js';
+import { CODIGO_DE_PROPUESTAS, CONTRATO_GROWTH_NOVA, hogarDe, huellaDelCodigo, preparaHogar, SKILL_PROPUESTAS, SPANS_ANUNCIOS, TIPO_DE_SKILL, TIPO_SPAN, type Hogar } from '../dist/index.js';
 import { abreBase } from '../dist/pglite/index.js';
 import { levantaA2A } from '../dist/laboratorio/a2a-local.js';
 import { levantaTrazas } from '../dist/laboratorio/trazas-locales.js';
 import { inquilinosDe } from '../dist/laboratorio/anuncios-cli.js';
-import { ACCION_PLANTADA, clinicaPlantada, entradasDeClinica } from '../dist/sinteticos/index.js';
+import { ACCION_LEAD, ACCION_MENSAJE, ACCION_PLANTADA, clinicaPlantada, MARGEN_CLINICA, META_ASISTENCIA_CLINICA } from '../dist/sinteticos/index.js';
 import { leeSpans } from '../../plataforma/dist/obs/index.js';
 import { decima, duracionDe, ETAPAS, ETAPAS_PROPUESTAS, etapasDe, METODO_PERCENTIL, resume, type Etapa, type Resumen } from './medida.ts';
 import { componentesDeTamano, conciliacionDeTamano, pruebaABDeTamano, TAMANOS } from './tamanos.ts';
@@ -83,18 +86,31 @@ function mundo(h: Hogar): void {
   writeFileSync(join(h.inquilinos, `${CLINICA.espacio}.json`), JSON.stringify({ ...ficticio, id: CLINICA.espacio, agencia: CLINICA.agencia }));
 }
 
-/** Los lotes de la clínica sintética (semilla 1), cargados con el almacén en el proceso en caliente: su CLI es de la fase 5. */
-function lotesDeLaClinica() {
+/** La clínica sintética (semilla 1): sus cuatro archivos, cargados con el CLI en tres lotes, y su tamaño. */
+async function cargaClinica(h: Hogar, dir: string) {
   const c = clinicaPlantada({ semilla: 1 });
-  const e = entradasDeClinica(c, { ahora: new Date() });
-  const lotes = [preparaLote(e.semanas), preparaLote(e.clinica), preparaLote(e.embudo)];
+  const archivo = (nombre: string, x: unknown) => { const p = join(dir, nombre); writeFileSync(p, JSON.stringify(x)); return p; };
+  const f = { semanal: archivo('semanal.json', c.semanal), diario: archivo('diario.json', c.diario), registro: archivo('registro.json', c.registro), embudo: archivo('embudo.json', { ...c.embudo, metaAsistencia: META_ASISTENCIA_CLINICA }) };
+  const acciones = ['--accion', ACCION_LEAD, '--accion', ACCION_MENSAJE, '--ausente-es-cero'];
+  const propios = {
+    semanas: ['--insights', f.semanal, ...acciones],
+    clinica: ['--insights', f.diario, '--registro', f.registro, ...acciones, '--etapa-meta', 'contacto', '--etapa-registro', 'paciente_nuevo', '--margen', String(MARGEN_CLINICA), '--base', 'sobre lo cobrado, sin IVA'],
+    embudo: ['--embudo', f.embudo],
+  } as const;
+  const lotes: string[] = [];
+  const carga = {} as Record<keyof typeof propios, { ms: number; rssMb: number }>;
+  for (const t of ['semanas', 'clinica', 'embudo'] as const) {
+    const r = await correCli(h, ['anuncios-carga', '--inquilino', CLINICA.espacio, '--tipo', t, ...propios[t], '--plazo-dias', '30', '--persona', 'laboratorio']);
+    lotes.push(/lote-[0-9a-f-]{36}/.exec(r.salida)![0]);
+    carga[t] = { ms: decima(r.ms), rssMb: decima(r.rssMb) };
+  }
   const tamano = {
-    anuncios: new Set(c.semanal.data.map((f) => f.ad_id)).size, semanas: new Set(c.semanal.data.map((f) => f.date_start)).size,
-    campanas: new Set(c.semanal.data.map((f) => f.campaign_id)).size, filasSemanales: c.semanal.data.length, filasDiarias: c.diario.data.length,
+    anuncios: new Set(c.semanal.data.map((x) => x.ad_id)).size, semanas: new Set(c.semanal.data.map((x) => x.date_start)).size,
+    campanas: new Set(c.semanal.data.map((x) => x.campaign_id)).size, filasSemanales: c.semanal.data.length, filasDiarias: c.diario.data.length,
     ventas: c.registro.ventas.length, filasDelEmbudo: c.embudo.filas.length,
-    bytes: [e.semanas.export, e.clinica.export, e.clinica.registro!, e.embudo.export].reduce((n, b) => n + b.byteLength, 0),
+    bytes: Object.values(f).reduce((n, p) => n + readFileSync(p).byteLength, 0),
   };
-  return { lotes, tamano };
+  return { lotes, carga, tamano };
 }
 
 /**
@@ -134,13 +150,20 @@ async function cargaLotes(h: Hogar, dir: string) {
   return { lote, carga, tamanos };
 }
 
+/** Las cuatro skills, en turnos: las tres del análisis y las propuestas. */
+type EnCaliente = Tipo | 'propuestas';
+const EN_CALIENTE: readonly EnCaliente[] = [...TIPOS, 'propuestas'];
+
 interface Frio { readonly proceso: number[]; readonly rssMb: number[]; readonly trazas: string[] }
 
-async function enFrio(h: Hogar, lote: Record<Tipo, string>): Promise<Record<Tipo, Frio>> {
-  const r = Object.fromEntries(TIPOS.map((t): [Tipo, Frio] => [t, { proceso: [], rssMb: [], trazas: [] }])) as Record<Tipo, Frio>;
+async function enFrio(h: Hogar, lote: Record<Tipo, string>, clinica: readonly string[]): Promise<Record<EnCaliente, Frio>> {
+  const r = Object.fromEntries(EN_CALIENTE.map((t): [EnCaliente, Frio] => [t, { proceso: [], rssMb: [], trazas: [] }])) as Record<EnCaliente, Frio>;
+  const pedido = (t: EnCaliente) => (t === 'propuestas'
+    ? ['anuncios-pide', '--inquilino', CLINICA.espacio, '--skill', 'propuestas', '--lotes', clinica.join(',')]
+    : ['anuncios-pide', '--inquilino', ESPACIO, '--skill', t, '--lote', lote[t]]);
   for (let i = 0; i < FRIO; i++) {
-    for (const t of TIPOS) {
-      const c = await correCli(h, ['anuncios-pide', '--inquilino', ESPACIO, '--skill', t, '--lote', lote[t]]);
+    for (const t of EN_CALIENTE) {
+      const c = await correCli(h, pedido(t));
       const traza = /traza:\s+([0-9a-f]{32})/.exec(c.salida)?.[1];
       if (!traza) throw new Error(`anuncios-pide no dio su traza: ${c.salida.trim()}`);
       r[t].proceso.push(c.ms);
@@ -152,14 +175,10 @@ async function enFrio(h: Hogar, lote: Record<Tipo, string>): Promise<Record<Tipo
 }
 
 interface Muestra { readonly cliente: number; readonly traza: string }
-type EnCaliente = Tipo | 'propuestas';
-const EN_CALIENTE: readonly EnCaliente[] = [...TIPOS, 'propuestas'];
 
-async function enCaliente(h: Hogar, lote: Record<Tipo, string>) {
+async function enCaliente(h: Hogar, lote: Record<Tipo, string>, clinica: readonly string[]) {
   const trazas = await levantaTrazas(join(h.raiz, 'trazas-caliente'));
   const base = await abreBase(h.base);
-  const clinica = lotesDeLaClinica();
-  for (const l of clinica.lotes) await base.almacen.carga(CLINICA, l);
   const sinLectores = { casos: async () => null, estrategia: async () => null, decision: async () => null };
   const lab = await levantaA2A([], sinLectores, { lotes: base.almacen, inquilinos: inquilinosDe(h), propuestas: base.almacen, solo: true }, trazas.agente);
   const muestras = Object.fromEntries(EN_CALIENTE.map((t) => [t, [] as Muestra[]])) as Record<EnCaliente, Muestra[]>;
@@ -167,7 +186,7 @@ async function enCaliente(h: Hogar, lote: Record<Tipo, string>) {
   type Pedido = { espacio: string; skill: string; datos: Record<string, unknown> };
   const pedido: Record<EnCaliente, Pedido> = {
     ...(Object.fromEntries(TIPOS.map((t): [Tipo, Pedido] => [t, { espacio: ESPACIO, skill: SKILL[t], datos: { lote: lote[t] } }])) as Record<Tipo, Pedido>),
-    propuestas: { espacio: CLINICA.espacio, skill: SKILL_PROPUESTAS, datos: { lotes: clinica.lotes.map((l) => l.lote) } },
+    propuestas: { espacio: CLINICA.espacio, skill: SKILL_PROPUESTAS, datos: { lotes: [...clinica] } },
   };
   try {
     // Un cliente por skill, como el del CLI; el `traceparent` de cada pedido entra por su fetch.
@@ -191,7 +210,7 @@ async function enCaliente(h: Hogar, lote: Record<Tipo, string>) {
     await base.cierra();
     await trazas.cierra();
   }
-  return { muestras, tamanoClinica: clinica.tamano, descartados: trazas.descartados(), archivo: trazas.archivo, rssMb: process.resourceUsage().maxRSS / 1024 };
+  return { muestras, descartados: trazas.descartados(), archivo: trazas.archivo, rssMb: process.resourceUsage().maxRSS / 1024 };
 }
 
 const porEtapa = <E extends Etapa>(filas: readonly Record<E, number>[], etapas: readonly E[]): Record<E, Resumen> => Object.fromEntries(etapas.map((e) => [e, resume(filas.map((f) => f[e]))])) as Record<E, Resumen>;
@@ -205,13 +224,13 @@ function caliente(spans: Parameters<typeof etapasDe>[0], muestras: readonly Mues
   return r;
 }
 
-function frio(spans: Parameters<typeof etapasDe>[0], f: Frio) {
+function frio(spans: Parameters<typeof etapasDe>[0], f: Frio, etapas: readonly Etapa[] = ETAPAS) {
   const raices = spans.filter((s) => s.name === PIDE && f.trazas.includes(s.traceId));
   const fuera = raices.filter((s) => s.attributes.find((a) => a.key === 't25.descartados')?.value.intValue !== '0');
   if (raices.length !== f.trazas.length || fuera.length) throw new Error(`en frío: ${raices.length} raíces para ${f.trazas.length} pedidos, ${fuera.length} con descartados`);
   return {
     proceso: resume(f.proceso), comando: resume(f.trazas.map((id) => duracionDe(spans, id, PIDE))),
-    ...porEtapa(f.trazas.map((id) => etapasDe(spans, id)), ETAPAS), rssMb: resume(f.rssMb),
+    ...porEtapa(f.trazas.map((id) => etapasDe(spans, id, etapas)), etapas), rssMb: resume(f.rssMb),
   };
 }
 
@@ -225,7 +244,7 @@ function maquina() {
 const METODO = {
   percentil: METODO_PERCENTIL,
   caliente: `un proceso con la base abierta y el agente arriba en 127.0.0.1; ${CALIENTA} pedidos por skill de calentamiento que no cuentan y ${N} que sí, en turnos: componentes, prueba A/B, conciliación, propuestas, otra vez`,
-  propuestas: 'la skill de propuestas (PRP-025, fase 4) se mide solo en caliente, sobre la clínica sintética de la semilla 1 en un workspace ficticio: sus tres lotes (semanal por anuncio, clínica y embudo) se cargan con el almacén en ese mismo proceso, porque el CLI que los carga y la pide es de la fase 5. Sus etapas: leeLote = SELECT gn_lotes (los tres lotes en una consulta), leeOrdenes = SELECT gn_ordenes, propone, supervisa (re-ejecuta y juzga) y anota',
+  propuestas: 'la skill de propuestas (PRP-025) sobre la clínica sintética de la semilla 1 en un workspace ficticio, sin órdenes abiertas: sus tres lotes (semanal por anuncio, clínica y embudo) se cargan con el CLI (fase 5), y se mide en caliente y en frío (anuncios-pide --skill propuestas --lotes). Sus etapas: leeLote = SELECT gn_lotes (los tres lotes en una consulta), leeOrdenes = SELECT gn_ordenes, propone, supervisa (re-ejecuta y juzga) y anota',
   cliente: 'de la llamada `envia` del cliente A2A a la vista completada (performance.now del proceso)',
   etapas: 'la duración de cada span del árbol de la fase 5 (reloj monotónico): agente = invoke_agent, herramienta = execute_tool, leeLote = SELECT gn_lotes, analiza, anota = INSERT gn_entregas',
   frio: `anuncios-pide como lo corre el laboratorio, un proceso nuevo por pedido, ${FRIO} por skill en turnos; proceso = del spawn a la salida, comando = el span raíz del CLI (abre la base, levanta el agente, pide y cierra). La caché de disco del sistema está caliente`,
@@ -243,22 +262,24 @@ try {
   const antes = maquina();
   const base = await creaBase(h);
   const { lote, carga, tamanos } = await cargaLotes(h, archivos);
-  const crudoFrio = await enFrio(h, lote);
-  const c = await enCaliente(h, lote);
+  const clinica = await cargaClinica(h, archivos);
+  const crudoFrio = await enFrio(h, lote, clinica.lotes);
+  const c = await enCaliente(h, lote, clinica.lotes);
   if (c.descartados !== 0) throw new Error(`en caliente se descartaron ${c.descartados} atributos`);
   const [spansCaliente, spansFrio] = [leeSpans(c.archivo), leeSpans(join(h.trazas, 'anuncios.jsonl'))];
   const porSkill = <T>(f: (t: Tipo) => T) => Object.fromEntries(TIPOS.map((t) => [SKILL[t], f(t)])) as Record<string, T>;
+  const porSkillFrio: Record<string, ReturnType<typeof frio>> = { ...porSkill((t) => frio(spansFrio, crudoFrio[t])), [SKILL_PROPUESTAS]: frio(spansFrio, crudoFrio.propuestas, ETAPAS_PROPUESTAS) };
   const porSkillCaliente: Record<string, ReturnType<typeof caliente>> = { ...porSkill((t) => caliente(spansCaliente, c.muestras[t])), [SKILL_PROPUESTAS]: caliente(spansCaliente, c.muestras.propuestas, ETAPAS_PROPUESTAS) };
   const evidencia = {
     medido: new Date().toISOString(),
     maquina: { ...antes, carga1mAlTerminar: decima(loadavg()[0]!) },
     versiones: { node: process.version, pglite: versionDe('@electric-sql/pglite'), a2a: versionDe('@a2a-js/sdk'), growthNova: CONTRATO_GROWTH_NOVA.version, huellaCodigo: huellaDelCodigo(), huellaCodigoPropuestas: huellaDelCodigo(CODIGO_DE_PROPUESTAS) },
     metodo: METODO,
-    tamanos: { ...porSkill((t) => tamanos[t]), [SKILL_PROPUESTAS]: c.tamanoClinica },
+    tamanos: { ...porSkill((t) => tamanos[t]), [SKILL_PROPUESTAS]: clinica.tamano },
     creaLaBase: base,
-    carga: porSkill((t) => carga[t]),
+    carga: { ...porSkill((t) => carga[t]), [SKILL_PROPUESTAS]: clinica.carga },
     caliente: { calentamiento: CALIENTA, porSkill: porSkillCaliente, rssMaxMb: decima(c.rssMb) },
-    frio: { porSkill: porSkill((t) => frio(spansFrio, crudoFrio[t])) },
+    frio: { porSkill: porSkillFrio },
   };
   writeFileSync(SALIDA, `${JSON.stringify(evidencia, null, 2)}\n`);
   console.log(`Evidencia: ${SALIDA}\n\nms, p50 / p95 / máx (n = ${N} en caliente, ${FRIO} en frío)\n`);
@@ -269,7 +290,9 @@ try {
     console.log(`| ${t} | ${celda(k.cliente)} | ${celda(k.agente!)} | ${celda(k.analiza!)} | ${celda(f.proceso)} | ${f.rssMb.max} |`);
   }
   const k = evidencia.caliente.porSkill[SKILL_PROPUESTAS]!;
-  console.log(`| propuestas | ${celda(k.cliente)} | ${celda(k.agente!)} | ${celda(k.propone!)} (supervisa ${celda(k.supervisa!)}) | fase 5 | fase 5 |`);
+  const f = evidencia.frio.porSkill[SKILL_PROPUESTAS]!;
+  console.log(`| propuestas | ${celda(k.cliente)} | ${celda(k.agente!)} | ${celda(k.propone!)} (supervisa ${celda(k.supervisa!)}) | ${celda(f.proceso)} | ${f.rssMb.max} |`);
+  console.log(`\nCarga de la clínica (ms): ${Object.entries(clinica.carga).map(([t, x]) => `${t} ${x.ms}`).join(', ')}`);
 } finally {
   rmSync(home, { recursive: true, force: true });
   rmSync(archivos, { recursive: true, force: true });

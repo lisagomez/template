@@ -8,3 +8,4 @@ export * from './borrado.js';
 export * from './trazas.js';
 export * from './plazos.js';
 export * from './propuestas.js';
+export * from './decisiones.js';

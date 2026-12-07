@@ -83,9 +83,9 @@ test('la constancia lleva solo huellas y conteos; borrar en seco no borra; el re
     const base = await abreBase(m.h.base);
     try {
       const [c] = await base.almacen.constancias(A);
-      assert.deepEqual(Object.keys(c!).sort(), ['en', 'filas', 'hallados', 'huellaExport', 'huellaRegistro', 'lote', 'motivo', 'persona', 'testigos']);
+      assert.deepEqual(Object.keys(c!).sort(), ['en', 'filas', 'hallados', 'huellaExport', 'huellaRegistro', 'lote', 'motivo', 'ordenes', 'persona', 'testigos']);
       assert.ok(limpia(JSON.stringify(c)));
-      assert.deepEqual([c!.motivo, c!.hallados, c!.filas > 0, c!.testigos > 0], ['peticion', 0, true, true]);
+      assert.deepEqual([c!.motivo, c!.hallados, c!.filas > 0, c!.testigos > 0, c!.ordenes], ['peticion', 0, true, true, 0]);
       assert.equal((await base.almacen.entregas(A)).length, 1, 'borrar el lote no toca el registro de entregas');
     } finally { await base.cierra(); }
   } finally { m.limpia(); }

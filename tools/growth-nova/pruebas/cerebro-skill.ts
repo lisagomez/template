@@ -30,16 +30,12 @@ import { levantaA2A } from '../dist/laboratorio/index.js';
 import { levantaTrazas } from '../dist/laboratorio/trazas-locales.js';
 import { ACCION_LEAD, ACCION_MENSAJE, ACCION_PLANTADA, clinicaPlantada, entradasDeClinica, MARGEN_CLINICA, META_ASISTENCIA_CLINICA, ventasPlantadas } from '../dist/sinteticos/index.js';
 import { enInquilino } from '../../trio/dist/pglite/index.js';
+import { CANARIO, COBRADO_CANARIO, conCanario, GASTO_CANARIO, PACIENTES_CANARIOS } from './_clinica.ts';
 import { leeSpans, type Guardado } from '../../plataforma/dist/obs/index.js';
 
 const AHORA = new Date('2026-12-07T12:00:00.000Z');
 const DIA = 864e5;
 const CAT = cargaCatalogo();
-const CANARIO = 'CANARIO-CEREBRO-9Z';
-const GASTO_CANARIO = 1234.57;
-const COBRADO_CANARIO = 98765.43;
-const PACIENTES_CANARIOS = 73519;
-
 const ficticio = JSON.parse(readFileSync(new URL('../datos/inquilinos/agencia-lumbre.json', import.meta.url), 'utf8')) as Record<string, unknown>;
 const clinica = (id: string, esFicticia: boolean) => ({ ...ficticio, id, agencia: 'agencia-dos', ficticio: esFicticia, cliente: { id: `cl-${id}`, nombre: 'Clínica sintética', ficticio: esFicticia } });
 const inquilinos = registroConReales([ficticio, clinica('ws-clinica-norte', true), clinica('ws-clinica-sur', true)], [clinica('ws-clinica-real', false)]);
@@ -47,34 +43,6 @@ const A: Ambito = { agencia: 'agencia-dos', espacio: 'ws-clinica-norte' };
 const B: Ambito = { agencia: 'agencia-dos', espacio: 'ws-clinica-sur' };
 const R: Ambito = { agencia: 'agencia-dos', espacio: 'ws-clinica-real' };
 const ajustes = (a: Ambito) => ({ 'app.agencia': a.agencia, 'app.espacio': a.espacio });
-
-type Clinica = ReturnType<typeof clinicaPlantada>;
-type Fila = Record<string, unknown>;
-
-/**
- * El canario: en los nombres de campaña, conjunto y anuncio de los dos exports, en el gasto de una semana de un anuncio,
- * y en lo cobrado y los pacientes nuevos de un día del registro. El embudo se ajusta en la fila sin campaña de esa semana, para que siga
- * cuadrando con el registro: así la entrega no cambia de forma, solo lleva el canario dentro.
- */
-function conCanario(c: Clinica): Clinica {
-  const nombres = (f: Fila) => Object.fromEntries(['campaign_name', 'adset_name', 'ad_name'].filter((k) => k in f).map((k) => [k, CANARIO]));
-  const i = 10;
-  const dia = c.registro.ventas[i]!;
-  const [dCobrado, dPacientes] = [COBRADO_CANARIO - dia.total, PACIENTES_CANARIOS - dia.pedidos];
-  const lunes = new Date(Date.parse(dia.fecha) - ((new Date(dia.fecha).getUTCDay() + 6) % 7) * DIA).toISOString().slice(0, 10);
-  const filas = c.embudo.filas.map((f) => (f.semana === lunes && f.campana === null
-    ? { ...f, agendadas: f.agendadas + dPacientes, llegaron: f.llegaron + dPacientes, iniciaron: f.iniciaron + dPacientes, cobrado: Math.round((f.cobrado + dCobrado) * 100) / 100 }
-    : f));
-  assert.ok(filas.some((f, k) => f !== c.embudo.filas[k]), 'la semana del canario no tiene fila sin campaña');
-  return {
-    ...c,
-    // El gasto, en una semana de un anuncio: se guarda tal cual (el export diario se suma por día y no lo guardaría).
-    semanal: { ...c.semanal, data: c.semanal.data.map((f, k) => ({ ...f, ...nombres(f), ...(k === 0 ? { spend: String(GASTO_CANARIO) } : {}) })) },
-    diario: { ...c.diario, data: c.diario.data.map((f) => ({ ...f, ...nombres(f) })) },
-    registro: { ...c.registro, ventas: c.registro.ventas.map((v, k) => (k === i ? { ...v, total: COBRADO_CANARIO, pedidos: PACIENTES_CANARIOS } : v)) },
-    embudo: { ...c.embudo, filas },
-  };
-}
 
 function lotesDe(semilla: number, canario = false) {
   const c = clinicaPlantada({ semilla });

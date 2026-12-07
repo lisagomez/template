@@ -319,3 +319,9 @@ grant select on gn_decisiones, gn_ordenes to growth_nova_analisis;
 grant select, insert on gn_decisiones to growth_nova_carga;
 grant select, insert on gn_ordenes to growth_nova_carga;
 grant update (contenido, borrado_en) on gn_ordenes to growth_nova_carga;
+
+-- ─── PRP-025, fase 5: decidir y borrar ───────────────────────────────────────────────────────────────────────────────
+--
+-- Borrar un lote vacía también las órdenes que salieron de él (las de una propuesta aprobada en una entrega que lo leyó),
+-- y la constancia cuenta cuántas. Las decisiones quedan: huellas y códigos.
+alter table gn_constancias add column if not exists ordenes integer not null default 0;
