@@ -7,7 +7,8 @@
  *  - los conjuntos entre sí, con Thompson del kernel (`decideCanales`) sobre lo cobrado por cada mil gastados: contactos
  *    por mil (Gamma-Poisson) × pacientes por contacto (Beta-Binomial) × lo cobrado por paciente. La calidad del contacto
  *    y lo cobrado son los de su campaña si hay embudo, y los de toda la clínica si no. Se reparte por lo cobrado y no por
- *    pacientes: por pacientes, el presupuesto se iría al tratamiento más barato;
+ *    pacientes: por pacientes, el presupuesto se iría al tratamiento más barato. Solo entran los conjuntos con el mínimo
+ *    del kernel en contactos y en pacientes;
  *  - el cansancio de cada anuncio: la frecuencia que da Meta para la última semana, sin promediar, y la tasa de clics de
  *    sus primeras semanas contra la de las últimas (Beta-Binomial);
  *  - la asistencia de la clínica frente a la meta que declaró por escrito (Beta-Binomial).
@@ -17,7 +18,7 @@
 import { decideCanales, MINIMO_LEADS_CONVERSION } from '../bayes/canales.js';
 import type { PosteriorDeCanal } from '../bayes/decision.js';
 import { actualizaBeta, actualizaGamma, intervalo, media, muestreador, PRIOR_LLEGADA_DEBIL, PRIOR_TASA_DEBIL, type Beta, type Gamma } from '../bayes/distribuciones.js';
-import { cuantiles, estimaGrupos, type FilaDeComponente } from '../creativos/componentes.js';
+import { cuantiles, estimaGrupos, type AnalisisDeComponentes, type FilaDeComponente } from '../creativos/componentes.js';
 import type { LecturaDeClinica } from './clinica.js';
 import type { Embudo } from './embudo.js';
 import type { SemanaDeAnuncio } from './semanas.js';
@@ -98,7 +99,8 @@ export interface ComparacionDeConjuntos {
   /** Pesos diarios que pasan del origen al destino: lo que el reparto de Thompson le quita al origen. */
   readonly monto: number;
   readonly efecto: Rango;
-  readonly datosMinimos: boolean;
+  /** Los conjuntos activos que quedan fuera: sin el mínimo de contactos o de pacientes del kernel. */
+  readonly sinDatos: readonly string[];
 }
 
 interface Conjunto { conjunto: string; campana: string; gasto: number; contactos: number; gastoDiario: number; anuncios: string[] }
@@ -124,7 +126,12 @@ export function comparaConjuntos(semanas: readonly SemanaDeAnuncio[], embudo: Em
     gastoDiario: suma(fs.filter((s) => s.semana === v.hasta), (s) => s.gasto) / 7,
     anuncios: [...new Set(fs.filter((s) => s.semana === v.hasta && s.gasto > 0).map((s) => s.anuncio))].sort(),
   })).filter((c) => c.gastoDiario > 0 && c.gasto > 0);
-  const medidos = conjuntos.map((c) => ({ c, q: calidadDe(c, filas, embudo, v, clinica) })).filter((x) => x.q != null);
+  // Solo entre conjuntos con datos: el mínimo del kernel en contactos del conjunto y en pacientes de su calidad. Con menos,
+  // la previa débil deja que el azar de una campaña chica parezca una diferencia (calibración de la fase 3; decidido por el
+  // laboratorio el 2026-12-07).
+  const medidos = conjuntos.map((c) => ({ c, q: calidadDe(c, filas, embudo, v, clinica) }))
+    .filter((x) => x.q != null && x.c.contactos >= MINIMO_LEADS_CONVERSION && x.q.pacientes >= MINIMO_LEADS_CONVERSION);
+  const sinDatos = conjuntos.filter((c) => !medidos.some((m) => m.c === c)).map((c) => c.conjunto);
   if (medidos.length < 2) return null;
   // λ·(cobrado por paciente) ~ Gamma(forma, tasa ÷ cobrado por paciente): el kernel de canales, tal cual, en pesos cobrados.
   const post: PosteriorDeCanal[] = medidos.map(({ c, q }) => {
@@ -147,7 +154,7 @@ export function comparaConjuntos(semanas: readonly SemanaDeAnuncio[], embudo: Em
     probDestino: fraccion(td, to), cobradoPorMil: { origen: qo[1], destino: qd[1], pisoDestino: qd[0] }, diferencia: qd[1] / qo[1] - 1,
     gastoDiario: { origen: co.gastoDiario, destino: cd.gastoDiario }, monto,
     efecto: cuantiles(pareja(td, to, (d, x) => ((d - x) * monto * 7) / 1000)),
-    datosMinimos: medidos.every(({ q }) => q!.contactos >= MINIMO_LEADS_CONVERSION),
+    sinDatos,
   };
 }
 
@@ -207,4 +214,24 @@ export function asistencia(e: Embudo, v: Ventana, o: Opciones): AsistenciaDeLaCl
     agendadas, llegaron, mediana: cuantiles(m)[1], meta, probBajoMeta: m.filter((x) => x < meta).length / m.length,
     efecto: cuantiles(m.map((x) => Math.max(0, meta - x) * porSemana * inicio)),
   };
+}
+
+export interface ComparacionDeComponentes {
+  /** El de mayor probabilidad de rendir más, y el de menor costo entre los demás. */
+  readonly primero: string;
+  readonly segundo: string;
+  readonly probPrimero: number;
+  readonly costo: { readonly primero: number; readonly segundo: number };
+  /** Costo por conversión del segundo ÷ el del primero − 1 (medianas). */
+  readonly diferencia: number;
+}
+
+/** El par de componentes que vale la pena probar con reparto al azar. Correlacional: el desglose sale de la entrega de Meta. */
+export function comparaComponentes(k: AnalisisDeComponentes): ComparacionDeComponentes | null {
+  const medidos = k.componentes.filter((x) => x.estado === 'medido' && x.probMejor != null && x.costoPorConversion);
+  if (medidos.length < 2) return null;
+  const top = medidos.reduce((a, x) => (x.probMejor! > a.probMejor! ? x : a));
+  const seg = medidos.filter((x) => x !== top).reduce((a, x) => (x.costoPorConversion![1] < a.costoPorConversion![1] ? x : a));
+  const costo = { primero: top.costoPorConversion![1], segundo: seg.costoPorConversion![1] };
+  return { primero: top.componente, segundo: seg.componente, probPrimero: top.probMejor!, costo, diferencia: costo.segundo / costo.primero - 1 };
 }

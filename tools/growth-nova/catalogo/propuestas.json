@@ -1,18 +1,19 @@
 {
-  "version": "0.1.0",
-  "_comentario": "El catálogo cerrado del cerebro de anuncios (PRP-025). Cambiarlo es CDC de radio herramienta con la capa A (pregunta 9): la propuesta de entrada va sin firmar en docs/goals/growth-nova-propuestas/. Los umbrales salen de la calibración contra la verdad plantada (fase 3) y los fija el laboratorio al ver la tabla: hasta entonces van en null y su tipo no se evalúa. «orden» es la prioridad entre los tipos que se pueden aprobar: primero lo que corrige la medición y lo que protege el dinero. No vive en reglas/, que el supervisor lee entera como reglas de departamento.",
+  "version": "0.2.0",
+  "_comentario": "El catálogo cerrado del cerebro de anuncios (PRP-025). Cambiarlo es CDC de radio herramienta con la capa A (pregunta 9): la propuesta de entrada va sin firmar en docs/goals/growth-nova-propuestas/. Los umbrales salen de la calibración contra la verdad plantada (evidencia/calibracion-cerebro.json, 1000 réplicas, semilla 25) con el criterio que eligió el laboratorio el 2026-12-07: de la rejilla, el que más acierta sin que la banda del 90 % de las propuestas dañinas pase de criterio.topeDeDaninas. mover_presupuesto queda en null: con el mínimo de 10 contactos y 10 pacientes por conjunto, su mejor punto (99 %) da 2.5 % de dañinas con la banda hasta 5.8 %, y no se evalúa. «orden» es la prioridad entre los tipos que se pueden aprobar: primero lo que corrige la medición y lo que protege el dinero. No vive en reglas/, que el supervisor lee entera como reglas de departamento.",
+  "criterio": { "topeDeDaninas": 0.05 },
   "k": 3,
   "metodo": { "ventanaSemanas": 4, "semanasPorLado": 2 },
   "tipos": {
     "corregir_medicion": { "orden": 1, "umbrales": {} },
     "bajar_gasto": { "orden": 2, "umbrales": {} },
     "cerrar_prueba_ab": { "orden": 3, "umbrales": {} },
-    "renovar_anuncio": { "orden": 4, "umbrales": { "frecuencia": null, "probCaida": null } },
-    "pausar_anuncio": { "orden": 5, "umbrales": { "probMejor": null } },
+    "renovar_anuncio": { "orden": 4, "umbrales": { "frecuencia": 2, "probCaida": 0.99 } },
+    "pausar_anuncio": { "orden": 5, "umbrales": { "probMejor": 0.9 } },
     "mover_presupuesto": { "orden": 6, "umbrales": { "probMejor": null, "diferencia": null } },
-    "mejorar_asistencia": { "orden": 7, "umbrales": { "probBajoMeta": null } },
+    "mejorar_asistencia": { "orden": 7, "umbrales": { "probBajoMeta": 0.85 } },
     "medir_incrementalidad": { "orden": 8, "umbrales": {} },
-    "lanzar_prueba_ab": { "orden": 9, "umbrales": { "probMejor": null, "diferencia": null } },
+    "lanzar_prueba_ab": { "orden": 9, "umbrales": { "probMejor": 0.5, "diferencia": 0.25 } },
     "seguir_midiendo": { "orden": 10, "umbrales": {} }
   }
 }

@@ -55,7 +55,8 @@ export const CAMPANAS_CLINICA: readonly CampanaPlantada[] = [
 /** El caso del prototipo: el anuncio más barato por cita es el que se cansa. */
 export const CASO_DEL_PROTOTIPO = { campana: '120230000000030001', barato: '120240000000030011', cansado: '120240000000030011', otro: '120240000000030012' } as const;
 /** Pacientes que no vienen de un anuncio, por día. */
-export const SIN_CAMPANA = { citasPorDia: 1.5, asistencia: 0.8, inicio: 0.4, ticket: 2_500 } as const;
+export interface SinCampana { readonly citasPorDia: number; readonly asistencia: number; readonly inicio: number; readonly ticket: number }
+export const SIN_CAMPANA: SinCampana = { citasPorDia: 1.5, asistencia: 0.8, inicio: 0.4, ticket: 2_500 };
 export const MARGEN_CLINICA = 0.45;
 const CPM = 110;
 
@@ -92,9 +93,10 @@ interface Fila { campana: string | null; semana: string; agendadas: number; lleg
  * La clínica de `semanas` semanas desde el lunes 7 de septiembre de 2026. Devuelve lo que entregaría el cliente (los dos
  * exports de Meta, el registro de RF-104 y el embudo) y la verdad plantada, que nunca entra al núcleo (L2).
  */
-export function clinicaPlantada(o: { semilla: number; semanas?: number; cambios?: readonly Cambio[] }) {
+export function clinicaPlantada(o: { semilla: number; semanas?: number; cambios?: readonly Cambio[]; campanas?: readonly CampanaPlantada[]; sinCampana?: SinCampana }) {
   const s = muestreador(o.semilla + 31_337);
   const inicio = '2026-09-07', semanas = o.semanas ?? 12, cambios = o.cambios ?? [];
+  const campanas = o.campanas ?? CAMPANAS_CLINICA, sinCampana = o.sinCampana ?? SIN_CAMPANA;
   const diario: Record<string, unknown>[] = [], semanal: Record<string, unknown>[] = [];
   const ventas = new Map<string, { total: number; pedidos: number }>();
   const embudo = new Map<string, Fila>();
@@ -112,7 +114,7 @@ export function clinicaPlantada(o: { semilla: number; semanas?: number; cambios?
   };
   for (let w = 0; w < semanas; w++) {
     const lunes = fecha(inicio, 7 * w);
-    for (const c of CAMPANAS_CLINICA) {
+    for (const c of campanas) {
       const acum = new Map(c.anuncios.map((a) => [a.id, { gasto: 0, impresiones: 0, clics: 0, unicos: 0, contactos: 0 }]));
       for (let d = 0; d < 7; d++) {
         const dia = fecha(lunes, d);
@@ -144,7 +146,7 @@ export function clinicaPlantada(o: { semilla: number; semanas?: number; cambios?
         semanal.push(f);
       }
     }
-    for (let d = 0; d < 7; d++) consultorio(fila(null, lunes), fecha(lunes, d), s.poisson(SIN_CAMPANA.citasPorDia), { ...SIN_CAMPANA, dijeronAnuncio: 0 });
+    for (let d = 0; d < 7; d++) consultorio(fila(null, lunes), fecha(lunes, d), s.poisson(sinCampana.citasPorDia), { ...sinCampana, dijeronAnuncio: 0 });
   }
   const hasta = fecha(inicio, 7 * semanas - 1);
   return {
@@ -152,6 +154,40 @@ export function clinicaPlantada(o: { semilla: number; semanas?: number; cambios?
     semanal: { data: semanal },
     registro: { desde: inicio, hasta, ventas: [...ventas.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([f, v]) => ({ fecha: f, total: v.total, pedidos: v.pedidos })) },
     embudo: { desde: inicio, hasta, filas: [...embudo.values()] },
-    verdad: { campanas: CAMPANAS_CLINICA, sinCampana: SIN_CAMPANA, margen: MARGEN_CLINICA, caso: CASO_DEL_PROTOTIPO, cambios },
+    verdad: { campanas, sinCampana, margen: MARGEN_CLINICA, caso: CASO_DEL_PROTOTIPO, cambios },
   };
+}
+
+/** Lo cobrado por cada mil gastados, en el centro, de las clínicas aleatorias: los conjuntos quedan cerca unos de otros. */
+export const COBRADO_POR_MIL_ALEATORIA = 8_000;
+
+/**
+ * Una clínica con otros parámetros plantados, para calibrar (PRP-025, fase 3): las mismas cuatro campañas y sus ids, y
+ * en cada una:
+ *  - el anuncio A con U(12, 30) contactos por cada mil, y el B, entre 35 % menos y 35 % más que el A: casos claros y casos
+ *    casi iguales;
+ *  - el A se cansa la mitad de las veces y el B, una de cada cuatro (cansancio U(0.1, 0.3)), con ritmos U(0.02, 0.3):
+ *    anuncios cansados, frescos y algunos que apenas empiezan a cansarse;
+ *  - la asistencia U(0.55, 0.9), alrededor de una meta del 75 %;
+ *  - el gasto diario entre el 5 % y el 120 % del de la clínica base: hay campañas chicas, sin los datos mínimos;
+ *  - lo cobrado por paciente, para que cada mil gastados dejen `COBRADO_POR_MIL_ALEATORIA` × U(0.7, 1.3) sin cansancio.
+ * La verdad son los parámetros: quien calibra la calcula de ellos, nunca del export.
+ */
+export function clinicaAleatoria(semilla: number): { readonly campanas: readonly CampanaPlantada[]; readonly sinCampana: SinCampana } {
+  const s = muestreador(semilla + 5_003);
+  const u = (a: number, b: number) => a + (b - a) * s.uniforme();
+  const campanas = CAMPANAS_CLINICA.map((c): CampanaPlantada => {
+    const a = u(12, 30), b = a * (1 + u(-0.35, 0.35));
+    const [pa, pb] = c.anuncios;
+    const cansaA = s.uniforme() < 0.5, cansaB = s.uniforme() < 0.25;
+    const anuncios: [AnuncioPlantado, AnuncioPlantado] = [
+      { ...pa, contactosPorMil: a, ctr: u(0.01, 0.02), ritmo: u(0.02, 0.3), cansancio: cansaA ? u(0.1, 0.3) : 0 },
+      { ...pb, contactosPorMil: b, ctr: u(0.01, 0.02), ritmo: u(0.02, 0.3), cansancio: cansaB ? u(0.1, 0.3) : 0 },
+    ];
+    const asistencia = u(0.55, 0.9);
+    const porContacto = c.cita * asistencia * c.inicio;
+    const ticket = Math.round((COBRADO_POR_MIL_ALEATORIA * u(0.7, 1.3)) / (((a + b) / 2) * porContacto));
+    return { ...c, gastoPorDia: Math.round(c.gastoPorDia * u(0.05, 1.2)), asistencia, ticket, anuncios };
+  });
+  return { campanas, sinCampana: { ...SIN_CAMPANA, asistencia: u(0.55, 0.9) } };
 }

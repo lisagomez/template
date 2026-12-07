@@ -53,8 +53,8 @@ function huellasDe(l: LecturasDelCerebro): Record<NombreDeLectura, string | null
 
 /** La regla de coherencia: por qué espera una candidata que choca con otra que protege, o null si no choca. */
 function choque(c: Candidata, todas: readonly Candidata[], conjuntoDe: ReadonlyMap<string, string>): string | null {
-  const cansados = new Set(todas.filter((x) => x.tipo === 'renovar_anuncio' && x.alcanza).flatMap((x) => x.objetos.cansado.flatMap((a) => [a, conjuntoDe.get(a) ?? a])));
-  const probados = new Set(todas.filter((x) => x.tipo === 'lanzar_prueba_ab' && x.alcanza).flatMap((x) => x.objetos.prueba));
+  const cansados = new Set(todas.filter((x) => x.tipo === 'renovar_anuncio').flatMap((x) => x.objetos.cansado.flatMap((a) => [a, conjuntoDe.get(a) ?? a])));
+  const probados = new Set(todas.filter((x) => x.tipo === 'lanzar_prueba_ab').flatMap((x) => x.objetos.prueba));
   const cansado = c.objetos.recibe.find((id) => cansados.has(id));
   if (cansado) return `Manda presupuesto a ${cansado}, que esta entrega marca como cansado (renovar_anuncio): primero se renueva.`;
   const probado = c.objetos.pausa.find((id) => probados.has(id));
@@ -66,7 +66,7 @@ function seguirMidiendo(l: LecturasDelCerebro, huellas: Record<NombreDeLectura, 
   const faltan = (['semanas', 'clinica', 'embudo'] as const).filter((n) => !huellas[n]).map((n) => FALTA[n]);
   const sin = [...new Set(noEvaluados.map((x) => x.tipo))];
   return {
-    tipo: 'seguir_midiendo', objeto: { nivel: 'cuenta', id: 'cuenta' }, alcanza: true,
+    tipo: 'seguir_midiendo', objeto: { nivel: 'cuenta', id: 'cuenta' },
     motivo: `Ninguna propuesta que se aprueba alcanza su regla esta semana.${sin.length ? ` No se evaluaron: ${sin.join(', ')}.` : ''}`,
     accion: `Seguir midiendo: con el export de la semana del ${revisa} se rehace todo.${faltan.length ? ` Hace falta ${faltan.join(', ')}.` : ''}`,
     cambios: [], objetos: { recibe: [], pausa: [], prueba: [], cansado: [] }, sostienen: LECTURAS.filter((n) => huellas[n] != null),
@@ -77,10 +77,9 @@ function seguirMidiendo(l: LecturasDelCerebro, huellas: Record<NombreDeLectura, 
 /** Lo que espera, lo que se vigila y lo que se puede aprobar, con la k del catálogo. */
 function ubica(candidatas: readonly Candidata[], cat: Catalogo, conjuntoDe: ReadonlyMap<string, string>, coherencia: boolean): Ubicada[] {
   const u: Ubicada[] = candidatas.map((c) => {
-    // También lo que solo se acerca: una propuesta que apunta presupuesto a un anuncio cansado espera, alcance o no.
     const espera = coherencia && !TIPOS_NO_APROBABLES.includes(c.tipo) ? choque(c, candidatas, conjuntoDe) : null;
     if (espera) return { c, semaforo: 'esperar', espera };
-    return { c, semaforo: c.alcanza && !TIPOS_NO_APROBABLES.includes(c.tipo) ? 'actuar' : 'vigilar', espera: null };
+    return { c, semaforo: TIPOS_NO_APROBABLES.includes(c.tipo) ? 'vigilar' : 'actuar', espera: null };
   });
   const valor = (x: Ubicada) => x.c.efecto?.rango[1] ?? 0;
   const orden = (a: Ubicada, b: Ubicada) => cat.tipos[a.c.tipo].orden - cat.tipos[b.c.tipo].orden || valor(b) - valor(a) || a.c.objeto.id.localeCompare(b.c.objeto.id);
@@ -125,7 +124,7 @@ export function proponeConCifras(l: LecturasDelCerebro, cat: Catalogo, previas: 
     ubicadas = [...ubicadas, { c: seguirMidiendo(l, huellas, noEvaluados, revisa), semaforo: 'esperar', espera: 'Nada que se aprueba alcanza su regla todavía: no se empuja a actuar cada semana.' }];
   }
   const cuerpos = ubicadas.map(({ c, semaforo, espera }) => ({
-    tipo: c.tipo, semana: l.hasta, semaforo, alcanza: c.alcanza, objeto: c.objeto, motivo: c.motivo, accion: c.accion, cambios: c.cambios, objetos: c.objetos,
+    tipo: c.tipo, semana: l.hasta, semaforo, objeto: c.objeto, motivo: c.motivo, accion: c.accion, cambios: c.cambios, objetos: c.objetos,
     sostienen: c.sostienen.filter((n) => huellas[n] != null).map((n) => ({ lectura: n, huella: huellas[n]! })),
     efecto: c.efecto, seguridad: c.seguridad, banderas: c.banderas, refutacion: c.refutacion, espera,
   }));

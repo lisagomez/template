@@ -1,0 +1,4683 @@
+{
+  "prp": "PRP-025",
+  "fase": 3,
+  "medido": "2026-12-07T07:52:47.598Z",
+  "segundos": 124.5,
+  "n": 1000,
+  "semilla": 25,
+  "muestras": 4000,
+  "tamanos": {
+    "semanas": 12,
+    "hasta": "2026-11-23",
+    "ventanaSemanas": 4,
+    "semanasPorLado": 2,
+    "metaAsistencia": 0.75,
+    "diasDeTitulos": 30
+  },
+  "rejilla": {
+    "prob": [
+      0,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      0.99
+    ],
+    "diferencia": [
+      0,
+      0.05,
+      0.1,
+      0.15,
+      0.25,
+      0.5
+    ],
+    "frecuencia": [
+      0,
+      2,
+      2.5,
+      3,
+      3.5,
+      4,
+      4.5
+    ]
+  },
+  "metodo": {
+    "replicas": "en cada réplica, una clínica con otros parámetros plantados (clinicaAleatoria: anuncios del mismo conjunto entre 35 % menos y 35 % más, cansancio en la mitad de los A y la cuarta parte de los B, asistencia U(0.55, 0.9), lo cobrado por cada mil cerca entre conjuntos) y otros títulos (titulosAleatorios: ruido, correlación o causa, un tercio cada uno); la semilla de la réplica r es semilla + 7919·(r + 1)",
+    "medida": "lo mismo que el cerebro en producción: src/cerebro/medidas.ts con la semilla 1 y 4,000 muestras del contrato, sobre las últimas 4 semanas (2 por lado para el cansancio)",
+    "propuesta": "con un umbral, la propuesta sale si su regla lo alcanza entero, como «alcanza» en src/cerebro/reglas.ts (pausar también pide la regla del kernel y datos mínimos; mover compara solo conjuntos con 10 contactos y 10 pacientes, el mínimo del kernel, y pide un monto de al menos un peso)",
+    "tasas": "dañina = dañinas ÷ propuestas (de lo que saldría, cuánto contradice la verdad); útil = útiles ÷ oportunidades (de lo que hay que encontrar, cuánto encuentra)",
+    "banda": "intervalo del 90 % de Jeffreys, Beta(½ + x, ½ + n − x); con x = 0 el límite de abajo es 0, y con x = n el de arriba es 1 (Brown, Cai y DasGupta, 2001)",
+    "cero": "el umbral 0 es la contraprueba: sin umbral, la tasa dañina tiene que subir",
+    "prototipo": "los valores del prototipo (90 %, 3.5 vistas, 15 %) se muestran para comparar, no son una propuesta"
+  },
+  "versiones": {
+    "node": "v26.13.1",
+    "growthNova": "0.2.0",
+    "catalogo": {
+      "version": "0.1.0",
+      "huella": "sha256:e862f074bc7ef7e0419f1b00bae72e1e133efdfe511b1551b980668d495d5548"
+    }
+  },
+  "reproducible": {
+    "replicas": 60,
+    "huella": "sha256:f366f08ad893c57094a17c738806fb34d015fc470f313bd425338e5d7904e6c7",
+    "huellaCurvas": "sha256:6c3fa3a79004bec41e20bff9519f0fdcb06b5e34a9442d259b7dd39ed8c76395"
+  },
+  "tipos": [
+    {
+      "tipo": "pausar_anuncio",
+      "verdad": "dañina si pausa el anuncio que de verdad trae más contactos por cada mil en la ventana; oportunidad: cada conjunto con dos anuncios activos",
+      "casos": 4000,
+      "oportunidades": 4000,
+      "curva": [
+        {
+          "umbral": {
+            "probMejor": 0
+          },
+          "propuestas": 2532,
+          "daninas": 186,
+          "tasaDanina": {
+            "media": 0.07345971563981042,
+            "banda": [
+              0.06528981279143409,
+              0.08234918430798643
+            ]
+          },
+          "utiles": 2346,
+          "tasaUtil": {
+            "media": 0.5865,
+            "banda": [
+              0.573649077562095,
+              0.5992585247718125
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.5
+          },
+          "propuestas": 2532,
+          "daninas": 186,
+          "tasaDanina": {
+            "media": 0.07345971563981042,
+            "banda": [
+              0.06528981279143409,
+              0.08234918430798643
+            ]
+          },
+          "utiles": 2346,
+          "tasaUtil": {
+            "media": 0.5865,
+            "banda": [
+              0.573649077562095,
+              0.5992585247718125
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.6
+          },
+          "propuestas": 2532,
+          "daninas": 186,
+          "tasaDanina": {
+            "media": 0.07345971563981042,
+            "banda": [
+              0.06528981279143409,
+              0.08234918430798643
+            ]
+          },
+          "utiles": 2346,
+          "tasaUtil": {
+            "media": 0.5865,
+            "banda": [
+              0.573649077562095,
+              0.5992585247718125
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.7
+          },
+          "propuestas": 2532,
+          "daninas": 186,
+          "tasaDanina": {
+            "media": 0.07345971563981042,
+            "banda": [
+              0.06528981279143409,
+              0.08234918430798643
+            ]
+          },
+          "utiles": 2346,
+          "tasaUtil": {
+            "media": 0.5865,
+            "banda": [
+              0.573649077562095,
+              0.5992585247718125
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.8
+          },
+          "propuestas": 2440,
+          "daninas": 156,
+          "tasaDanina": {
+            "media": 0.06393442622950819,
+            "banda": [
+              0.05616748125748927,
+              0.07246470727523047
+            ]
+          },
+          "utiles": 2284,
+          "tasaUtil": {
+            "media": 0.571,
+            "banda": [
+              0.558093086687677,
+              0.5838310724307121
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.85
+          },
+          "propuestas": 2251,
+          "daninas": 115,
+          "tasaDanina": {
+            "media": 0.051088405153265216,
+            "banda": [
+              0.04387670972801061,
+              0.059151813714834134
+            ]
+          },
+          "utiles": 2136,
+          "tasaUtil": {
+            "media": 0.534,
+            "banda": [
+              0.5210112266890974,
+              0.5469524551258473
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.9
+          },
+          "propuestas": 1927,
+          "daninas": 66,
+          "tasaDanina": {
+            "media": 0.034250129735339904,
+            "banda": [
+              0.027942503654685424,
+              0.04158971134756939
+            ]
+          },
+          "utiles": 1861,
+          "tasaUtil": {
+            "media": 0.46525,
+            "banda": [
+              0.4522992889665147,
+              0.4782378303548285
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.95
+          },
+          "propuestas": 1542,
+          "daninas": 31,
+          "tasaDanina": {
+            "media": 0.020103761348897537,
+            "banda": [
+              0.014868786326132977,
+              0.026666664949971164
+            ]
+          },
+          "utiles": 1511,
+          "tasaUtil": {
+            "media": 0.37775,
+            "banda": [
+              0.3652090693626633,
+              0.3904215156549071
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.99
+          },
+          "propuestas": 976,
+          "daninas": 6,
+          "tasaDanina": {
+            "media": 0.006147540983606557,
+            "banda": [
+              0.00302233296997656,
+              0.011422641512126575
+            ]
+          },
+          "utiles": 970,
+          "tasaUtil": {
+            "media": 0.2425,
+            "banda": [
+              0.2314929298959214,
+              0.25378212412806533
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tipo": "mover_presupuesto",
+      "verdad": "dañina si manda presupuesto al conjunto que de verdad cobra menos por cada mil gastados en la ventana; oportunidad: cada réplica con un movimiento",
+      "casos": 764,
+      "oportunidades": 608,
+      "curva": [
+        {
+          "umbral": {
+            "probMejor": 0,
+            "diferencia": 0
+          },
+          "propuestas": 764,
+          "daninas": 156,
+          "tasaDanina": {
+            "media": 0.20418848167539266,
+            "banda": [
+              0.18104631711184993,
+              0.22898268214839845
+            ]
+          },
+          "utiles": 608,
+          "tasaUtil": {
+            "media": 1,
+            "banda": [
+              0.9968471852112089,
+              1
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0,
+            "diferencia": 0.05
+          },
+          "propuestas": 751,
+          "daninas": 148,
+          "tasaDanina": {
+            "media": 0.1970705725699068,
+            "banda": [
+              0.1740751203265063,
+              0.2217870359331755
+            ]
+          },
+          "utiles": 603,
+          "tasaUtil": {
+            "media": 0.9917763157894737,
+            "banda": [
+              0.9838907178041154,
+              0.9962309477491544
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0,
+            "diferencia": 0.1
+          },
+          "propuestas": 721,
+          "daninas": 137,
+          "tasaDanina": {
+            "media": 0.1900138696255201,
+            "banda": [
+              0.16691888962532175,
+              0.21494308271530826
+            ]
+          },
+          "utiles": 584,
+          "tasaUtil": {
+            "media": 0.9605263157894737,
+            "banda": [
+              0.9458806450797965,
+              0.9719446553922353
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0,
+            "diferencia": 0.15
+          },
+          "propuestas": 693,
+          "daninas": 123,
+          "tasaDanina": {
+            "media": 0.1774891774891775,
+            "banda": [
+              0.15462729190448954,
+              0.20233633588895827
+            ]
+          },
+          "utiles": 570,
+          "tasaUtil": {
+            "media": 0.9375,
+            "banda": [
+              0.9197982122127542,
+              0.9521344775625948
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0,
+            "diferencia": 0.25
+          },
+          "propuestas": 622,
+          "daninas": 92,
+          "tasaDanina": {
+            "media": 0.14790996784565916,
+            "banda": [
+              0.12571861025617181,
+              0.17251542860458358
+            ]
+          },
+          "utiles": 530,
+          "tasaUtil": {
+            "media": 0.8717105263157895,
+            "banda": [
+              0.8481094322401077,
+              0.892704559131289
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0,
+            "diferencia": 0.5
+          },
+          "propuestas": 436,
+          "daninas": 47,
+          "tasaDanina": {
+            "media": 0.10779816513761468,
+            "banda": [
+              0.08528934571450009,
+              0.13413911940506296
+            ]
+          },
+          "utiles": 389,
+          "tasaUtil": {
+            "media": 0.6398026315789473,
+            "banda": [
+              0.6073351481504687,
+              0.6712893694807462
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.5,
+            "diferencia": 0
+          },
+          "propuestas": 764,
+          "daninas": 156,
+          "tasaDanina": {
+            "media": 0.20418848167539266,
+            "banda": [
+              0.18104631711184993,
+              0.22898268214839845
+            ]
+          },
+          "utiles": 608,
+          "tasaUtil": {
+            "media": 1,
+            "banda": [
+              0.9968471852112089,
+              1
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.5,
+            "diferencia": 0.05
+          },
+          "propuestas": 751,
+          "daninas": 148,
+          "tasaDanina": {
+            "media": 0.1970705725699068,
+            "banda": [
+              0.1740751203265063,
+              0.2217870359331755
+            ]
+          },
+          "utiles": 603,
+          "tasaUtil": {
+            "media": 0.9917763157894737,
+            "banda": [
+              0.9838907178041154,
+              0.9962309477491544
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.5,
+            "diferencia": 0.1
+          },
+          "propuestas": 721,
+          "daninas": 137,
+          "tasaDanina": {
+            "media": 0.1900138696255201,
+            "banda": [
+              0.16691888962532175,
+              0.21494308271530826
+            ]
+          },
+          "utiles": 584,
+          "tasaUtil": {
+            "media": 0.9605263157894737,
+            "banda": [
+              0.9458806450797965,
+              0.9719446553922353
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.5,
+            "diferencia": 0.15
+          },
+          "propuestas": 693,
+          "daninas": 123,
+          "tasaDanina": {
+            "media": 0.1774891774891775,
+            "banda": [
+              0.15462729190448954,
+              0.20233633588895827
+            ]
+          },
+          "utiles": 570,
+          "tasaUtil": {
+            "media": 0.9375,
+            "banda": [
+              0.9197982122127542,
+              0.9521344775625948
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.5,
+            "diferencia": 0.25
+          },
+          "propuestas": 622,
+          "daninas": 92,
+          "tasaDanina": {
+            "media": 0.14790996784565916,
+            "banda": [
+              0.12571861025617181,
+              0.17251542860458358
+            ]
+          },
+          "utiles": 530,
+          "tasaUtil": {
+            "media": 0.8717105263157895,
+            "banda": [
+              0.8481094322401077,
+              0.892704559131289
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.5,
+            "diferencia": 0.5
+          },
+          "propuestas": 436,
+          "daninas": 47,
+          "tasaDanina": {
+            "media": 0.10779816513761468,
+            "banda": [
+              0.08528934571450009,
+              0.13413911940506296
+            ]
+          },
+          "utiles": 389,
+          "tasaUtil": {
+            "media": 0.6398026315789473,
+            "banda": [
+              0.6073351481504687,
+              0.6712893694807462
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.6,
+            "diferencia": 0
+          },
+          "propuestas": 738,
+          "daninas": 143,
+          "tasaDanina": {
+            "media": 0.1937669376693767,
+            "banda": [
+              0.1707404933208636,
+              0.21856374830758796
+            ]
+          },
+          "utiles": 595,
+          "tasaUtil": {
+            "media": 0.9786184210526315,
+            "banda": [
+              0.9672172261102787,
+              0.9866688676052036
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.6,
+            "diferencia": 0.05
+          },
+          "propuestas": 738,
+          "daninas": 143,
+          "tasaDanina": {
+            "media": 0.1937669376693767,
+            "banda": [
+              0.1707404933208636,
+              0.21856374830758796
+            ]
+          },
+          "utiles": 595,
+          "tasaUtil": {
+            "media": 0.9786184210526315,
+            "banda": [
+              0.9672172261102787,
+              0.9866688676052036
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.6,
+            "diferencia": 0.1
+          },
+          "propuestas": 720,
+          "daninas": 136,
+          "tasaDanina": {
+            "media": 0.18888888888888888,
+            "banda": [
+              0.16583634715561857,
+              0.21378487032188787
+            ]
+          },
+          "utiles": 584,
+          "tasaUtil": {
+            "media": 0.9605263157894737,
+            "banda": [
+              0.9458806450797965,
+              0.9719446553922353
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.6,
+            "diferencia": 0.15
+          },
+          "propuestas": 693,
+          "daninas": 123,
+          "tasaDanina": {
+            "media": 0.1774891774891775,
+            "banda": [
+              0.15462729190448954,
+              0.20233633588895827
+            ]
+          },
+          "utiles": 570,
+          "tasaUtil": {
+            "media": 0.9375,
+            "banda": [
+              0.9197982122127542,
+              0.9521344775625948
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.6,
+            "diferencia": 0.25
+          },
+          "propuestas": 622,
+          "daninas": 92,
+          "tasaDanina": {
+            "media": 0.14790996784565916,
+            "banda": [
+              0.12571861025617181,
+              0.17251542860458358
+            ]
+          },
+          "utiles": 530,
+          "tasaUtil": {
+            "media": 0.8717105263157895,
+            "banda": [
+              0.8481094322401077,
+              0.892704559131289
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.6,
+            "diferencia": 0.5
+          },
+          "propuestas": 436,
+          "daninas": 47,
+          "tasaDanina": {
+            "media": 0.10779816513761468,
+            "banda": [
+              0.08528934571450009,
+              0.13413911940506296
+            ]
+          },
+          "utiles": 389,
+          "tasaUtil": {
+            "media": 0.6398026315789473,
+            "banda": [
+              0.6073351481504687,
+              0.6712893694807462
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.7,
+            "diferencia": 0
+          },
+          "propuestas": 670,
+          "daninas": 110,
+          "tasaDanina": {
+            "media": 0.16417910447761194,
+            "banda": [
+              0.14172557487336235,
+              0.18877062256387944
+            ]
+          },
+          "utiles": 560,
+          "tasaUtil": {
+            "media": 0.9210526315789473,
+            "banda": [
+              0.9015779186379405,
+              0.937574884650985
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.7,
+            "diferencia": 0.05
+          },
+          "propuestas": 670,
+          "daninas": 110,
+          "tasaDanina": {
+            "media": 0.16417910447761194,
+            "banda": [
+              0.14172557487336235,
+              0.18877062256387944
+            ]
+          },
+          "utiles": 560,
+          "tasaUtil": {
+            "media": 0.9210526315789473,
+            "banda": [
+              0.9015779186379405,
+              0.937574884650985
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.7,
+            "diferencia": 0.1
+          },
+          "propuestas": 670,
+          "daninas": 110,
+          "tasaDanina": {
+            "media": 0.16417910447761194,
+            "banda": [
+              0.14172557487336235,
+              0.18877062256387944
+            ]
+          },
+          "utiles": 560,
+          "tasaUtil": {
+            "media": 0.9210526315789473,
+            "banda": [
+              0.9015779186379405,
+              0.937574884650985
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.7,
+            "diferencia": 0.15
+          },
+          "propuestas": 670,
+          "daninas": 110,
+          "tasaDanina": {
+            "media": 0.16417910447761194,
+            "banda": [
+              0.14172557487336235,
+              0.18877062256387944
+            ]
+          },
+          "utiles": 560,
+          "tasaUtil": {
+            "media": 0.9210526315789473,
+            "banda": [
+              0.9015779186379405,
+              0.937574884650985
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.7,
+            "diferencia": 0.25
+          },
+          "propuestas": 622,
+          "daninas": 92,
+          "tasaDanina": {
+            "media": 0.14790996784565916,
+            "banda": [
+              0.12571861025617181,
+              0.17251542860458358
+            ]
+          },
+          "utiles": 530,
+          "tasaUtil": {
+            "media": 0.8717105263157895,
+            "banda": [
+              0.8481094322401077,
+              0.892704559131289
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.7,
+            "diferencia": 0.5
+          },
+          "propuestas": 436,
+          "daninas": 47,
+          "tasaDanina": {
+            "media": 0.10779816513761468,
+            "banda": [
+              0.08528934571450009,
+              0.13413911940506296
+            ]
+          },
+          "utiles": 389,
+          "tasaUtil": {
+            "media": 0.6398026315789473,
+            "banda": [
+              0.6073351481504687,
+              0.6712893694807462
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.8,
+            "diferencia": 0
+          },
+          "propuestas": 559,
+          "daninas": 74,
+          "tasaDanina": {
+            "media": 0.13237924865831843,
+            "banda": [
+              0.11021684398428988,
+              0.15734551526247742
+            ]
+          },
+          "utiles": 485,
+          "tasaUtil": {
+            "media": 0.7976973684210527,
+            "banda": [
+              0.7698838171413627,
+              0.8234226922972994
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.8,
+            "diferencia": 0.05
+          },
+          "propuestas": 559,
+          "daninas": 74,
+          "tasaDanina": {
+            "media": 0.13237924865831843,
+            "banda": [
+              0.11021684398428988,
+              0.15734551526247742
+            ]
+          },
+          "utiles": 485,
+          "tasaUtil": {
+            "media": 0.7976973684210527,
+            "banda": [
+              0.7698838171413627,
+              0.8234226922972994
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.8,
+            "diferencia": 0.1
+          },
+          "propuestas": 559,
+          "daninas": 74,
+          "tasaDanina": {
+            "media": 0.13237924865831843,
+            "banda": [
+              0.11021684398428988,
+              0.15734551526247742
+            ]
+          },
+          "utiles": 485,
+          "tasaUtil": {
+            "media": 0.7976973684210527,
+            "banda": [
+              0.7698838171413627,
+              0.8234226922972994
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.8,
+            "diferencia": 0.15
+          },
+          "propuestas": 559,
+          "daninas": 74,
+          "tasaDanina": {
+            "media": 0.13237924865831843,
+            "banda": [
+              0.11021684398428988,
+              0.15734551526247742
+            ]
+          },
+          "utiles": 485,
+          "tasaUtil": {
+            "media": 0.7976973684210527,
+            "banda": [
+              0.7698838171413627,
+              0.8234226922972994
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.8,
+            "diferencia": 0.25
+          },
+          "propuestas": 557,
+          "daninas": 74,
+          "tasaDanina": {
+            "media": 0.13285457809694792,
+            "banda": [
+              0.11061743835625748,
+              0.15790198804415922
+            ]
+          },
+          "utiles": 483,
+          "tasaUtil": {
+            "media": 0.7944078947368421,
+            "banda": [
+              0.7664452439344132,
+              0.820305385248048
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.8,
+            "diferencia": 0.5
+          },
+          "propuestas": 436,
+          "daninas": 47,
+          "tasaDanina": {
+            "media": 0.10779816513761468,
+            "banda": [
+              0.08528934571450009,
+              0.13413911940506296
+            ]
+          },
+          "utiles": 389,
+          "tasaUtil": {
+            "media": 0.6398026315789473,
+            "banda": [
+              0.6073351481504687,
+              0.6712893694807462
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.85,
+            "diferencia": 0
+          },
+          "propuestas": 508,
+          "daninas": 65,
+          "tasaDanina": {
+            "media": 0.1279527559055118,
+            "banda": [
+              0.10514931794978111,
+              0.1538778776862273
+            ]
+          },
+          "utiles": 443,
+          "tasaUtil": {
+            "media": 0.7286184210526315,
+            "banda": [
+              0.6981918927090192,
+              0.7574411965392756
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.85,
+            "diferencia": 0.05
+          },
+          "propuestas": 508,
+          "daninas": 65,
+          "tasaDanina": {
+            "media": 0.1279527559055118,
+            "banda": [
+              0.10514931794978111,
+              0.1538778776862273
+            ]
+          },
+          "utiles": 443,
+          "tasaUtil": {
+            "media": 0.7286184210526315,
+            "banda": [
+              0.6981918927090192,
+              0.7574411965392756
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.85,
+            "diferencia": 0.1
+          },
+          "propuestas": 508,
+          "daninas": 65,
+          "tasaDanina": {
+            "media": 0.1279527559055118,
+            "banda": [
+              0.10514931794978111,
+              0.1538778776862273
+            ]
+          },
+          "utiles": 443,
+          "tasaUtil": {
+            "media": 0.7286184210526315,
+            "banda": [
+              0.6981918927090192,
+              0.7574411965392756
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.85,
+            "diferencia": 0.15
+          },
+          "propuestas": 508,
+          "daninas": 65,
+          "tasaDanina": {
+            "media": 0.1279527559055118,
+            "banda": [
+              0.10514931794978111,
+              0.1538778776862273
+            ]
+          },
+          "utiles": 443,
+          "tasaUtil": {
+            "media": 0.7286184210526315,
+            "banda": [
+              0.6981918927090192,
+              0.7574411965392756
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.85,
+            "diferencia": 0.25
+          },
+          "propuestas": 508,
+          "daninas": 65,
+          "tasaDanina": {
+            "media": 0.1279527559055118,
+            "banda": [
+              0.10514931794978111,
+              0.1538778776862273
+            ]
+          },
+          "utiles": 443,
+          "tasaUtil": {
+            "media": 0.7286184210526315,
+            "banda": [
+              0.6981918927090192,
+              0.7574411965392756
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.85,
+            "diferencia": 0.5
+          },
+          "propuestas": 435,
+          "daninas": 47,
+          "tasaDanina": {
+            "media": 0.10804597701149425,
+            "banda": [
+              0.08548775355984617,
+              0.13444269433830414
+            ]
+          },
+          "utiles": 388,
+          "tasaUtil": {
+            "media": 0.6381578947368421,
+            "banda": [
+              0.6056645373114407,
+              0.6696820444244622
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.9,
+            "diferencia": 0
+          },
+          "propuestas": 422,
+          "daninas": 37,
+          "tasaDanina": {
+            "media": 0.08767772511848342,
+            "banda": [
+              0.0671024973457861,
+              0.1124142871362892
+            ]
+          },
+          "utiles": 385,
+          "tasaUtil": {
+            "media": 0.6332236842105263,
+            "banda": [
+              0.6006551311443218,
+              0.6648576429947752
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.9,
+            "diferencia": 0.05
+          },
+          "propuestas": 422,
+          "daninas": 37,
+          "tasaDanina": {
+            "media": 0.08767772511848342,
+            "banda": [
+              0.0671024973457861,
+              0.1124142871362892
+            ]
+          },
+          "utiles": 385,
+          "tasaUtil": {
+            "media": 0.6332236842105263,
+            "banda": [
+              0.6006551311443218,
+              0.6648576429947752
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.9,
+            "diferencia": 0.1
+          },
+          "propuestas": 422,
+          "daninas": 37,
+          "tasaDanina": {
+            "media": 0.08767772511848342,
+            "banda": [
+              0.0671024973457861,
+              0.1124142871362892
+            ]
+          },
+          "utiles": 385,
+          "tasaUtil": {
+            "media": 0.6332236842105263,
+            "banda": [
+              0.6006551311443218,
+              0.6648576429947752
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.9,
+            "diferencia": 0.15
+          },
+          "propuestas": 422,
+          "daninas": 37,
+          "tasaDanina": {
+            "media": 0.08767772511848342,
+            "banda": [
+              0.0671024973457861,
+              0.1124142871362892
+            ]
+          },
+          "utiles": 385,
+          "tasaUtil": {
+            "media": 0.6332236842105263,
+            "banda": [
+              0.6006551311443218,
+              0.6648576429947752
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.9,
+            "diferencia": 0.25
+          },
+          "propuestas": 422,
+          "daninas": 37,
+          "tasaDanina": {
+            "media": 0.08767772511848342,
+            "banda": [
+              0.0671024973457861,
+              0.1124142871362892
+            ]
+          },
+          "utiles": 385,
+          "tasaUtil": {
+            "media": 0.6332236842105263,
+            "banda": [
+              0.6006551311443218,
+              0.6648576429947752
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.9,
+            "diferencia": 0.5
+          },
+          "propuestas": 402,
+          "daninas": 33,
+          "tasaDanina": {
+            "media": 0.08208955223880597,
+            "banda": [
+              0.0617672855219098,
+              0.10683836875568886
+            ]
+          },
+          "utiles": 369,
+          "tasaUtil": {
+            "media": 0.6069078947368421,
+            "banda": [
+              0.5739986578614662,
+              0.6390671444955842
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.95,
+            "diferencia": 0
+          },
+          "propuestas": 304,
+          "daninas": 20,
+          "tasaDanina": {
+            "media": 0.06578947368421052,
+            "banda": [
+              0.04538568022007894,
+              0.0922660286428254
+            ]
+          },
+          "utiles": 284,
+          "tasaUtil": {
+            "media": 0.46710526315789475,
+            "banda": [
+              0.4339896031992794,
+              0.5004516902877185
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.95,
+            "diferencia": 0.05
+          },
+          "propuestas": 304,
+          "daninas": 20,
+          "tasaDanina": {
+            "media": 0.06578947368421052,
+            "banda": [
+              0.04538568022007894,
+              0.0922660286428254
+            ]
+          },
+          "utiles": 284,
+          "tasaUtil": {
+            "media": 0.46710526315789475,
+            "banda": [
+              0.4339896031992794,
+              0.5004516902877185
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.95,
+            "diferencia": 0.1
+          },
+          "propuestas": 304,
+          "daninas": 20,
+          "tasaDanina": {
+            "media": 0.06578947368421052,
+            "banda": [
+              0.04538568022007894,
+              0.0922660286428254
+            ]
+          },
+          "utiles": 284,
+          "tasaUtil": {
+            "media": 0.46710526315789475,
+            "banda": [
+              0.4339896031992794,
+              0.5004516902877185
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.95,
+            "diferencia": 0.15
+          },
+          "propuestas": 304,
+          "daninas": 20,
+          "tasaDanina": {
+            "media": 0.06578947368421052,
+            "banda": [
+              0.04538568022007894,
+              0.0922660286428254
+            ]
+          },
+          "utiles": 284,
+          "tasaUtil": {
+            "media": 0.46710526315789475,
+            "banda": [
+              0.4339896031992794,
+              0.5004516902877185
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.95,
+            "diferencia": 0.25
+          },
+          "propuestas": 304,
+          "daninas": 20,
+          "tasaDanina": {
+            "media": 0.06578947368421052,
+            "banda": [
+              0.04538568022007894,
+              0.0922660286428254
+            ]
+          },
+          "utiles": 284,
+          "tasaUtil": {
+            "media": 0.46710526315789475,
+            "banda": [
+              0.4339896031992794,
+              0.5004516902877185
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.95,
+            "diferencia": 0.5
+          },
+          "propuestas": 302,
+          "daninas": 19,
+          "tasaDanina": {
+            "media": 0.06291390728476821,
+            "banda": [
+              0.042949773194322916,
+              0.08903088590750485
+            ]
+          },
+          "utiles": 283,
+          "tasaUtil": {
+            "media": 0.4654605263157895,
+            "banda": [
+              0.4323580270124694,
+              0.4988053311276417
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.99,
+            "diferencia": 0
+          },
+          "propuestas": 118,
+          "daninas": 3,
+          "tasaDanina": {
+            "media": 0.025423728813559324,
+            "banda": [
+              0.009239460003755084,
+              0.05847090028100865
+            ]
+          },
+          "utiles": 115,
+          "tasaUtil": {
+            "media": 0.18914473684210525,
+            "banda": [
+              0.16413631031491605,
+              0.216333654724167
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.99,
+            "diferencia": 0.05
+          },
+          "propuestas": 118,
+          "daninas": 3,
+          "tasaDanina": {
+            "media": 0.025423728813559324,
+            "banda": [
+              0.009239460003755084,
+              0.05847090028100865
+            ]
+          },
+          "utiles": 115,
+          "tasaUtil": {
+            "media": 0.18914473684210525,
+            "banda": [
+              0.16413631031491605,
+              0.216333654724167
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.99,
+            "diferencia": 0.1
+          },
+          "propuestas": 118,
+          "daninas": 3,
+          "tasaDanina": {
+            "media": 0.025423728813559324,
+            "banda": [
+              0.009239460003755084,
+              0.05847090028100865
+            ]
+          },
+          "utiles": 115,
+          "tasaUtil": {
+            "media": 0.18914473684210525,
+            "banda": [
+              0.16413631031491605,
+              0.216333654724167
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.99,
+            "diferencia": 0.15
+          },
+          "propuestas": 118,
+          "daninas": 3,
+          "tasaDanina": {
+            "media": 0.025423728813559324,
+            "banda": [
+              0.009239460003755084,
+              0.05847090028100865
+            ]
+          },
+          "utiles": 115,
+          "tasaUtil": {
+            "media": 0.18914473684210525,
+            "banda": [
+              0.16413631031491605,
+              0.216333654724167
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.99,
+            "diferencia": 0.25
+          },
+          "propuestas": 118,
+          "daninas": 3,
+          "tasaDanina": {
+            "media": 0.025423728813559324,
+            "banda": [
+              0.009239460003755084,
+              0.05847090028100865
+            ]
+          },
+          "utiles": 115,
+          "tasaUtil": {
+            "media": 0.18914473684210525,
+            "banda": [
+              0.16413631031491605,
+              0.216333654724167
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.99,
+            "diferencia": 0.5
+          },
+          "propuestas": 118,
+          "daninas": 3,
+          "tasaDanina": {
+            "media": 0.025423728813559324,
+            "banda": [
+              0.009239460003755084,
+              0.05847090028100865
+            ]
+          },
+          "utiles": 115,
+          "tasaUtil": {
+            "media": 0.18914473684210525,
+            "banda": [
+              0.16413631031491605,
+              0.216333654724167
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tipo": "renovar_anuncio",
+      "verdad": "dañina si pide renovar un anuncio cuya tasa de clics plantada no bajó entre sus primeras y sus últimas semanas; oportunidad: cada anuncio que de verdad se cansó",
+      "casos": 8000,
+      "oportunidades": 2890,
+      "curva": [
+        {
+          "umbral": {
+            "frecuencia": 0,
+            "probCaida": 0
+          },
+          "propuestas": 8000,
+          "daninas": 5110,
+          "tasaDanina": {
+            "media": 0.63875,
+            "banda": [
+              0.629880033282916,
+              0.6475458501458888
+            ]
+          },
+          "utiles": 2890,
+          "tasaUtil": {
+            "media": 1,
+            "banda": [
+              0.9993356660083919,
+              1
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 0,
+            "probCaida": 0.5
+          },
+          "propuestas": 5155,
+          "daninas": 2573,
+          "tasaDanina": {
+            "media": 0.4991270611057226,
+            "banda": [
+              0.487674819374206,
+              0.5105800264241225
+            ]
+          },
+          "utiles": 2582,
+          "tasaUtil": {
+            "media": 0.8934256055363322,
+            "banda": [
+              0.8836937305336505,
+              0.9025759265509805
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 0,
+            "probCaida": 0.6
+          },
+          "propuestas": 4525,
+          "daninas": 2027,
+          "tasaDanina": {
+            "media": 0.44795580110497235,
+            "banda": [
+              0.43582315769117486,
+              0.4601375889792507
+            ]
+          },
+          "utiles": 2498,
+          "tasaUtil": {
+            "media": 0.8643598615916955,
+            "banda": [
+              0.8536151878365672,
+              0.8745659351930044
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 0,
+            "probCaida": 0.7
+          },
+          "propuestas": 3912,
+          "daninas": 1539,
+          "tasaDanina": {
+            "media": 0.3934049079754601,
+            "banda": [
+              0.3806192142078544,
+              0.4063070250645069
+            ]
+          },
+          "utiles": 2373,
+          "tasaUtil": {
+            "media": 0.8211072664359862,
+            "banda": [
+              0.8091455312701328,
+              0.8325943297036247
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 0,
+            "probCaida": 0.8
+          },
+          "propuestas": 3280,
+          "daninas": 1046,
+          "tasaDanina": {
+            "media": 0.31890243902439025,
+            "banda": [
+              0.305638671167344,
+              0.3324020982577167
+            ]
+          },
+          "utiles": 2234,
+          "tasaUtil": {
+            "media": 0.7730103806228373,
+            "banda": [
+              0.7599950795888617,
+              0.7856221037895921
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 0,
+            "probCaida": 0.85
+          },
+          "propuestas": 2927,
+          "daninas": 796,
+          "tasaDanina": {
+            "media": 0.2719508028698326,
+            "banda": [
+              0.2585926327051311,
+              0.28564182956006334
+            ]
+          },
+          "utiles": 2131,
+          "tasaUtil": {
+            "media": 0.7373702422145328,
+            "banda": [
+              0.7237338118525258,
+              0.7506557779092873
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 0,
+            "probCaida": 0.9
+          },
+          "propuestas": 2541,
+          "daninas": 530,
+          "tasaDanina": {
+            "media": 0.2085792994883904,
+            "banda": [
+              0.1955701134525043,
+              0.22207841469253253
+            ]
+          },
+          "utiles": 2011,
+          "tasaUtil": {
+            "media": 0.6958477508650519,
+            "banda": [
+              0.6816309872697275,
+              0.7097749995195954
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 0,
+            "probCaida": 0.95
+          },
+          "propuestas": 2105,
+          "daninas": 281,
+          "tasaDanina": {
+            "media": 0.1334916864608076,
+            "banda": [
+              0.12167226007159115,
+              0.1460547957281051
+            ]
+          },
+          "utiles": 1824,
+          "tasaUtil": {
+            "media": 0.6311418685121107,
+            "banda": [
+              0.6162865759483793,
+              0.6458032977684525
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 0,
+            "probCaida": 0.99
+          },
+          "propuestas": 1533,
+          "daninas": 48,
+          "tasaDanina": {
+            "media": 0.03131115459882583,
+            "banda": [
+              0.024633560786696762,
+              0.039293700116559194
+            ]
+          },
+          "utiles": 1485,
+          "tasaUtil": {
+            "media": 0.513840830449827,
+            "banda": [
+              0.49854287903917793,
+              0.5291183212934811
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2,
+            "probCaida": 0
+          },
+          "propuestas": 7547,
+          "daninas": 4668,
+          "tasaDanina": {
+            "media": 0.6185239167881277,
+            "banda": [
+              0.6092943288090282,
+              0.6276863927901104
+            ]
+          },
+          "utiles": 2879,
+          "tasaUtil": {
+            "media": 0.9961937716262976,
+            "banda": [
+              0.9939222594780404,
+              0.997733653202431
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2,
+            "probCaida": 0.5
+          },
+          "propuestas": 4922,
+          "daninas": 2345,
+          "tasaDanina": {
+            "media": 0.47643234457537587,
+            "banda": [
+              0.4647351371199875,
+              0.48815001201683117
+            ]
+          },
+          "utiles": 2577,
+          "tasaUtil": {
+            "media": 0.8916955017301038,
+            "banda": [
+              0.8818978643789706,
+              0.9009141416477178
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2,
+            "probCaida": 0.6
+          },
+          "propuestas": 4351,
+          "daninas": 1857,
+          "tasaDanina": {
+            "media": 0.42679843714088717,
+            "banda": [
+              0.414503147650521,
+              0.43916561310697944
+            ]
+          },
+          "utiles": 2494,
+          "tasaUtil": {
+            "media": 0.8629757785467128,
+            "banda": [
+              0.8521872850647014,
+              0.8732277174508454
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2,
+            "probCaida": 0.7
+          },
+          "propuestas": 3782,
+          "daninas": 1411,
+          "tasaDanina": {
+            "media": 0.3730830248545743,
+            "banda": [
+              0.3602225274630655,
+              0.3860869042878221
+            ]
+          },
+          "utiles": 2371,
+          "tasaUtil": {
+            "media": 0.8204152249134948,
+            "banda": [
+              0.8084363075690817,
+              0.8319204932627144
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2,
+            "probCaida": 0.8
+          },
+          "propuestas": 3191,
+          "daninas": 959,
+          "tasaDanina": {
+            "media": 0.30053274835474775,
+            "banda": [
+              0.28731936578560635,
+              0.31401319338556277
+            ]
+          },
+          "utiles": 2232,
+          "tasaUtil": {
+            "media": 0.772318339100346,
+            "banda": [
+              0.7592897844201616,
+              0.7849443388745385
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2,
+            "probCaida": 0.85
+          },
+          "propuestas": 2862,
+          "daninas": 733,
+          "tasaDanina": {
+            "media": 0.25611460517120893,
+            "banda": [
+              0.24287989543927324,
+              0.2697133659225983
+            ]
+          },
+          "utiles": 2129,
+          "tasaUtil": {
+            "media": 0.7366782006920415,
+            "banda": [
+              0.7230308902030629,
+              0.7499756394986434
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2,
+            "probCaida": 0.9
+          },
+          "propuestas": 2495,
+          "daninas": 485,
+          "tasaDanina": {
+            "media": 0.19438877755511022,
+            "banda": [
+              0.18162223419813017,
+              0.2076785725080299
+            ]
+          },
+          "utiles": 2010,
+          "tasaUtil": {
+            "media": 0.6955017301038062,
+            "banda": [
+              0.6812807230867293,
+              0.7094337336807257
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2,
+            "probCaida": 0.95
+          },
+          "propuestas": 2084,
+          "daninas": 260,
+          "tasaDanina": {
+            "media": 0.12476007677543186,
+            "banda": [
+              0.11323966624013337,
+              0.13704954945978898
+            ]
+          },
+          "utiles": 1824,
+          "tasaUtil": {
+            "media": 0.6311418685121107,
+            "banda": [
+              0.6162865759483793,
+              0.6458032977684525
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2,
+            "probCaida": 0.99
+          },
+          "propuestas": 1529,
+          "daninas": 44,
+          "tasaDanina": {
+            "media": 0.02877697841726619,
+            "banda": [
+              0.022387370082924463,
+              0.03648195257892439
+            ]
+          },
+          "utiles": 1485,
+          "tasaUtil": {
+            "media": 0.513840830449827,
+            "banda": [
+              0.49854287903917793,
+              0.5291183212934811
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2.5,
+            "probCaida": 0
+          },
+          "propuestas": 6251,
+          "daninas": 3855,
+          "tasaDanina": {
+            "media": 0.616701327787554,
+            "banda": [
+              0.6065480587035381,
+              0.6267748194918568
+            ]
+          },
+          "utiles": 2396,
+          "tasaUtil": {
+            "media": 0.8290657439446367,
+            "banda": [
+              0.8173063522685879,
+              0.8403387004286742
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2.5,
+            "probCaida": 0.5
+          },
+          "propuestas": 4231,
+          "daninas": 1942,
+          "tasaDanina": {
+            "media": 0.45899314582840933,
+            "banda": [
+              0.4464154483625862,
+              0.47161225527497663
+            ]
+          },
+          "utiles": 2289,
+          "tasaUtil": {
+            "media": 0.7920415224913495,
+            "banda": [
+              0.7794107995509876,
+              0.8042405363589751
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2.5,
+            "probCaida": 0.6
+          },
+          "propuestas": 3791,
+          "daninas": 1544,
+          "tasaDanina": {
+            "media": 0.40728040094961754,
+            "banda": [
+              0.39421011445801923,
+              0.4204551871575859
+            ]
+          },
+          "utiles": 2247,
+          "tasaUtil": {
+            "media": 0.7775086505190312,
+            "banda": [
+              0.7645807192616303,
+              0.7900263546694077
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2.5,
+            "probCaida": 0.7
+          },
+          "propuestas": 3333,
+          "daninas": 1172,
+          "tasaDanina": {
+            "media": 0.35163516351635166,
+            "banda": [
+              0.3381298652170699,
+              0.36533064514651414
+            ]
+          },
+          "utiles": 2161,
+          "tasaUtil": {
+            "media": 0.7477508650519031,
+            "banda": [
+              0.7342828536061461,
+              0.7608526370845539
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2.5,
+            "probCaida": 0.8
+          },
+          "propuestas": 2865,
+          "daninas": 790,
+          "tasaDanina": {
+            "media": 0.2757417102966841,
+            "banda": [
+              0.2621797995484485,
+              0.2896380248607784
+            ]
+          },
+          "utiles": 2075,
+          "tasaUtil": {
+            "media": 0.7179930795847751,
+            "banda": [
+              0.7040678611178919,
+              0.7315960471246399
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2.5,
+            "probCaida": 0.85
+          },
+          "propuestas": 2607,
+          "daninas": 606,
+          "tasaDanina": {
+            "media": 0.23245109321058688,
+            "banda": [
+              0.21906662777792008,
+              0.24627397578433374
+            ]
+          },
+          "utiles": 2001,
+          "tasaUtil": {
+            "media": 0.6923875432525951,
+            "banda": [
+              0.6781287669205085,
+              0.7063619196637774
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2.5,
+            "probCaida": 0.9
+          },
+          "propuestas": 2302,
+          "daninas": 398,
+          "tasaDanina": {
+            "media": 0.17289313640312773,
+            "banda": [
+              0.16023548122711873,
+              0.1861577706135904
+            ]
+          },
+          "utiles": 1904,
+          "tasaUtil": {
+            "media": 0.6588235294117647,
+            "banda": [
+              0.6442043328002001,
+              0.6732079420594346
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2.5,
+            "probCaida": 0.95
+          },
+          "propuestas": 1984,
+          "daninas": 223,
+          "tasaDanina": {
+            "media": 0.1123991935483871,
+            "banda": [
+              0.1011532257066392,
+              0.12447955897232532
+            ]
+          },
+          "utiles": 1761,
+          "tasaUtil": {
+            "media": 0.6093425605536332,
+            "banda": [
+              0.5943381999600206,
+              0.624185282986673
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 2.5,
+            "probCaida": 0.99
+          },
+          "propuestas": 1502,
+          "daninas": 36,
+          "tasaDanina": {
+            "media": 0.023968042609853527,
+            "banda": [
+              0.018134934634417732,
+              0.031153612183970836
+            ]
+          },
+          "utiles": 1466,
+          "tasaUtil": {
+            "media": 0.5072664359861592,
+            "banda": [
+              0.49196909995544047,
+              0.5225530302191146
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3,
+            "probCaida": 0
+          },
+          "propuestas": 4968,
+          "daninas": 3060,
+          "tasaDanina": {
+            "media": 0.6159420289855072,
+            "banda": [
+              0.604543983341955,
+              0.6272403527768802
+            ]
+          },
+          "utiles": 1908,
+          "tasaUtil": {
+            "media": 0.6602076124567474,
+            "banda": [
+              0.6456016383303904,
+              0.6745767565930691
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3,
+            "probCaida": 0.5
+          },
+          "propuestas": 3416,
+          "daninas": 1545,
+          "tasaDanina": {
+            "media": 0.45228337236533955,
+            "banda": [
+              0.43830978189953385,
+              0.46631664353253655
+            ]
+          },
+          "utiles": 1871,
+          "tasaUtil": {
+            "media": 0.6474048442906575,
+            "banda": [
+              0.632681768870043,
+              0.6619100154925945
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3,
+            "probCaida": 0.6
+          },
+          "propuestas": 3067,
+          "daninas": 1222,
+          "tasaDanina": {
+            "media": 0.39843495272253016,
+            "banda": [
+              0.38396910697565545,
+              0.41304227811406236
+            ]
+          },
+          "utiles": 1845,
+          "tasaUtil": {
+            "media": 0.6384083044982699,
+            "banda": [
+              0.6236098324511659,
+              0.6530021715457224
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3,
+            "probCaida": 0.7
+          },
+          "propuestas": 2721,
+          "daninas": 915,
+          "tasaDanina": {
+            "media": 0.3362734288864388,
+            "banda": [
+              0.32150951092671676,
+              0.35129440428363523
+            ]
+          },
+          "utiles": 1806,
+          "tasaUtil": {
+            "media": 0.6249134948096886,
+            "banda": [
+              0.610012360622477,
+              0.6396299728635313
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3,
+            "probCaida": 0.8
+          },
+          "propuestas": 2375,
+          "daninas": 613,
+          "tasaDanina": {
+            "media": 0.2581052631578947,
+            "banda": [
+              0.24355809475082424,
+              0.27308751163536726
+            ]
+          },
+          "utiles": 1762,
+          "tasaUtil": {
+            "media": 0.6096885813148789,
+            "banda": [
+              0.5946863399562972,
+              0.6245286730022599
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3,
+            "probCaida": 0.85
+          },
+          "propuestas": 2177,
+          "daninas": 459,
+          "tasaDanina": {
+            "media": 0.21084060633899862,
+            "banda": [
+              0.19674871309916853,
+              0.22549986054900728
+            ]
+          },
+          "utiles": 1718,
+          "tasaUtil": {
+            "media": 0.5944636678200692,
+            "banda": [
+              0.5793755869976849,
+              0.6094121054752577
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3,
+            "probCaida": 0.9
+          },
+          "propuestas": 1961,
+          "daninas": 297,
+          "tasaDanina": {
+            "media": 0.1514533401325854,
+            "banda": [
+              0.13852009074207672,
+              0.1651457332532118
+            ]
+          },
+          "utiles": 1664,
+          "tasaUtil": {
+            "media": 0.5757785467128028,
+            "banda": [
+              0.5606055557004765,
+              0.5908395162227862
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3,
+            "probCaida": 0.95
+          },
+          "propuestas": 1733,
+          "daninas": 165,
+          "tasaDanina": {
+            "media": 0.09521061742642815,
+            "banda": [
+              0.0841119330739275,
+              0.10730678181016629
+            ]
+          },
+          "utiles": 1568,
+          "tasaUtil": {
+            "media": 0.542560553633218,
+            "banda": [
+              0.5272910020598829,
+              0.5577671889800513
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3,
+            "probCaida": 0.99
+          },
+          "propuestas": 1382,
+          "daninas": 23,
+          "tasaDanina": {
+            "media": 0.016642547033285094,
+            "banda": [
+              0.011701300385084323,
+              0.023075539706496784
+            ]
+          },
+          "utiles": 1359,
+          "tasaUtil": {
+            "media": 0.47024221453287196,
+            "banda": [
+              0.4549977298997874,
+              0.48553068938008437
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3.5,
+            "probCaida": 0
+          },
+          "propuestas": 3676,
+          "daninas": 2225,
+          "tasaDanina": {
+            "media": 0.6052774755168662,
+            "banda": [
+              0.5919589611162337,
+              0.6184736261925536
+            ]
+          },
+          "utiles": 1451,
+          "tasaUtil": {
+            "media": 0.5020761245674741,
+            "banda": [
+              0.48678114214953894,
+              0.5173680379007237
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3.5,
+            "probCaida": 0.5
+          },
+          "propuestas": 2561,
+          "daninas": 1125,
+          "tasaDanina": {
+            "media": 0.439281530652089,
+            "banda": [
+              0.4232067676389306,
+              0.4554575775350713
+            ]
+          },
+          "utiles": 1436,
+          "tasaUtil": {
+            "media": 0.49688581314878894,
+            "banda": [
+              0.48159483182871554,
+              0.5121813980963452
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3.5,
+            "probCaida": 0.6
+          },
+          "propuestas": 2302,
+          "daninas": 877,
+          "tasaDanina": {
+            "media": 0.38097306689834926,
+            "banda": [
+              0.3644414203031374,
+              0.3977255873019203
+            ]
+          },
+          "utiles": 1425,
+          "tasaUtil": {
+            "media": 0.4930795847750865,
+            "banda": [
+              0.4777925846733524,
+              0.5083768151603181
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3.5,
+            "probCaida": 0.7
+          },
+          "propuestas": 2060,
+          "daninas": 651,
+          "tasaDanina": {
+            "media": 0.31601941747572815,
+            "banda": [
+              0.2993681312505032,
+              0.3330521900365966
+            ]
+          },
+          "utiles": 1409,
+          "tasaUtil": {
+            "media": 0.4875432525951557,
+            "banda": [
+              0.4722636254268764,
+              0.5028412942733667
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3.5,
+            "probCaida": 0.8
+          },
+          "propuestas": 1807,
+          "daninas": 426,
+          "tasaDanina": {
+            "media": 0.23574986164914222,
+            "banda": [
+              0.21964424469524602,
+              0.2524800579690236
+            ]
+          },
+          "utiles": 1381,
+          "tasaUtil": {
+            "media": 0.4778546712802768,
+            "banda": [
+              0.46259246241470464,
+              0.49314961705158566
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3.5,
+            "probCaida": 0.85
+          },
+          "propuestas": 1672,
+          "daninas": 319,
+          "tasaDanina": {
+            "media": 0.19078947368421054,
+            "banda": [
+              0.17538424399981523,
+              0.20698450243571642
+            ]
+          },
+          "utiles": 1353,
+          "tasaUtil": {
+            "media": 0.46816608996539794,
+            "banda": [
+              0.4529270571442794,
+              0.4834521820844202
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3.5,
+            "probCaida": 0.9
+          },
+          "propuestas": 1530,
+          "daninas": 204,
+          "tasaDanina": {
+            "media": 0.13333333333333333,
+            "banda": [
+              0.1195532197502871,
+              0.14813680853558253
+            ]
+          },
+          "utiles": 1326,
+          "tasaUtil": {
+            "media": 0.4588235294117647,
+            "banda": [
+              0.44361231481025243,
+              0.4740956141845345
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3.5,
+            "probCaida": 0.95
+          },
+          "propuestas": 1378,
+          "daninas": 117,
+          "tasaDanina": {
+            "media": 0.08490566037735849,
+            "banda": [
+              0.07319555327148919,
+              0.09790183965969845
+            ]
+          },
+          "utiles": 1261,
+          "tasaUtil": {
+            "media": 0.43633217993079587,
+            "banda": [
+              0.421210108860123,
+              0.45154836955089195
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 3.5,
+            "probCaida": 0.99
+          },
+          "propuestas": 1138,
+          "daninas": 16,
+          "tasaDanina": {
+            "media": 0.014059753954305799,
+            "banda": [
+              0.009188592253394745,
+              0.020750872702137713
+            ]
+          },
+          "utiles": 1122,
+          "tasaUtil": {
+            "media": 0.38823529411764707,
+            "banda": [
+              0.37341115259596336,
+              0.40322465437611754
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4,
+            "probCaida": 0
+          },
+          "propuestas": 2366,
+          "daninas": 1429,
+          "tasaDanina": {
+            "media": 0.6039729501267963,
+            "banda": [
+              0.5873470893097874,
+              0.6204110883168141
+            ]
+          },
+          "utiles": 937,
+          "tasaUtil": {
+            "media": 0.32422145328719726,
+            "banda": [
+              0.31003367577750396,
+              0.3386690785459905
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4,
+            "probCaida": 0.5
+          },
+          "propuestas": 1668,
+          "daninas": 738,
+          "tasaDanina": {
+            "media": 0.44244604316546765,
+            "banda": [
+              0.4225273900360662,
+              0.46251206154875035
+            ]
+          },
+          "utiles": 930,
+          "tasaUtil": {
+            "media": 0.3217993079584775,
+            "banda": [
+              0.3076413505864366,
+              0.33622069361126705
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4,
+            "probCaida": 0.6
+          },
+          "propuestas": 1509,
+          "daninas": 584,
+          "tasaDanina": {
+            "media": 0.38701126573889993,
+            "banda": [
+              0.3665595206298349,
+              0.40778277247000005
+            ]
+          },
+          "utiles": 925,
+          "tasaUtil": {
+            "media": 0.32006920415224915,
+            "banda": [
+              0.30593281600567934,
+              0.33447157810178396
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4,
+            "probCaida": 0.7
+          },
+          "propuestas": 1361,
+          "daninas": 443,
+          "tasaDanina": {
+            "media": 0.32549595885378396,
+            "banda": [
+              0.3048916128705059,
+              0.3466478066234231
+            ]
+          },
+          "utiles": 918,
+          "tasaUtil": {
+            "media": 0.3176470588235294,
+            "banda": [
+              0.3035412464073488,
+              0.33202243756977623
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4,
+            "probCaida": 0.8
+          },
+          "propuestas": 1201,
+          "daninas": 294,
+          "tasaDanina": {
+            "media": 0.24479600333055787,
+            "banda": [
+              0.22485471050868,
+              0.2656445319321392
+            ]
+          },
+          "utiles": 907,
+          "tasaUtil": {
+            "media": 0.31384083044982697,
+            "banda": [
+              0.2997839645054228,
+              0.32817288926389665
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4,
+            "probCaida": 0.85
+          },
+          "propuestas": 1120,
+          "daninas": 226,
+          "tasaDanina": {
+            "media": 0.2017857142857143,
+            "banda": [
+              0.18264000078170284,
+              0.2220681218836944
+            ]
+          },
+          "utiles": 894,
+          "tasaUtil": {
+            "media": 0.30934256055363324,
+            "banda": [
+              0.2953449699448356,
+              0.3236219935711233
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4,
+            "probCaida": 0.9
+          },
+          "propuestas": 1028,
+          "daninas": 148,
+          "tasaDanina": {
+            "media": 0.14396887159533073,
+            "banda": [
+              0.12670497832687033,
+              0.1627110543490744
+            ]
+          },
+          "utiles": 880,
+          "tasaUtil": {
+            "media": 0.3044982698961938,
+            "banda": [
+              0.2905662663192743,
+              0.31871927691327073
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4,
+            "probCaida": 0.95
+          },
+          "propuestas": 939,
+          "daninas": 89,
+          "tasaDanina": {
+            "media": 0.09478168264110756,
+            "banda": [
+              0.07997828726502121,
+              0.11142664042426986
+            ]
+          },
+          "utiles": 850,
+          "tasaUtil": {
+            "media": 0.29411764705882354,
+            "banda": [
+              0.28033241721686863,
+              0.3082072253687329
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4,
+            "probCaida": 0.99
+          },
+          "propuestas": 779,
+          "daninas": 13,
+          "tasaDanina": {
+            "media": 0.01668806161745828,
+            "banda": [
+              0.010396381728696724,
+              0.025621712862175627
+            ]
+          },
+          "utiles": 766,
+          "tasaUtil": {
+            "media": 0.26505190311418686,
+            "banda": [
+              0.25172489372334894,
+              0.2787262267197548
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4.5,
+            "probCaida": 0
+          },
+          "propuestas": 1083,
+          "daninas": 673,
+          "tasaDanina": {
+            "media": 0.6214219759926131,
+            "banda": [
+              0.5969597732369039,
+              0.6454055406225052
+            ]
+          },
+          "utiles": 410,
+          "tasaUtil": {
+            "media": 0.14186851211072665,
+            "banda": [
+              0.13145884950108666,
+              0.1528075696955966
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4.5,
+            "probCaida": 0.5
+          },
+          "propuestas": 755,
+          "daninas": 347,
+          "tasaDanina": {
+            "media": 0.4596026490066225,
+            "banda": [
+              0.42991990587916007,
+              0.4895137048374636
+            ]
+          },
+          "utiles": 408,
+          "tasaUtil": {
+            "media": 0.1411764705882353,
+            "banda": [
+              0.1307890772382052,
+              0.1520942817219293
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4.5,
+            "probCaida": 0.6
+          },
+          "propuestas": 685,
+          "daninas": 278,
+          "tasaDanina": {
+            "media": 0.4058394160583942,
+            "banda": [
+              0.375312381259846,
+              0.4369528959100535
+            ]
+          },
+          "utiles": 407,
+          "tasaUtil": {
+            "media": 0.1408304498269896,
+            "banda": [
+              0.1304542235725421,
+              0.15173760526840852
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4.5,
+            "probCaida": 0.7
+          },
+          "propuestas": 631,
+          "daninas": 226,
+          "tasaDanina": {
+            "media": 0.358161648177496,
+            "banda": [
+              0.32728949061174717,
+              0.3899926350882197
+            ]
+          },
+          "utiles": 405,
+          "tasaUtil": {
+            "media": 0.14013840830449828,
+            "banda": [
+              0.1297845815038272,
+              0.15102418709602716
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4.5,
+            "probCaida": 0.8
+          },
+          "propuestas": 558,
+          "daninas": 155,
+          "tasaDanina": {
+            "media": 0.2777777777777778,
+            "banda": [
+              0.2474829252746531,
+              0.3097708862173931
+            ]
+          },
+          "utiles": 403,
+          "tasaUtil": {
+            "media": 0.13944636678200692,
+            "banda": [
+              0.12911502690394627,
+              0.15031068145299287
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4.5,
+            "probCaida": 0.85
+          },
+          "propuestas": 514,
+          "daninas": 119,
+          "tasaDanina": {
+            "media": 0.23151750972762647,
+            "banda": [
+              0.20207108617842096,
+              0.26319084221859157
+            ]
+          },
+          "utiles": 395,
+          "tasaUtil": {
+            "media": 0.13667820069204153,
+            "banda": [
+              0.12643769419310047,
+              0.1474557731639834
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4.5,
+            "probCaida": 0.9
+          },
+          "propuestas": 468,
+          "daninas": 79,
+          "tasaDanina": {
+            "media": 0.16880341880341881,
+            "banda": [
+              0.14186242909408975,
+              0.19876048379819622
+            ]
+          },
+          "utiles": 389,
+          "tasaUtil": {
+            "media": 0.13460207612456748,
+            "banda": [
+              0.12443064048011365,
+              0.1453136460982023
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4.5,
+            "probCaida": 0.95
+          },
+          "propuestas": 427,
+          "daninas": 50,
+          "tasaDanina": {
+            "media": 0.117096018735363,
+            "banda": [
+              0.09342288928701237,
+              0.144589214197822
+            ]
+          },
+          "utiles": 377,
+          "tasaUtil": {
+            "media": 0.13044982698961938,
+            "banda": [
+              0.12041903438012014,
+              0.14102689056244344
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "frecuencia": 4.5,
+            "probCaida": 0.99
+          },
+          "propuestas": 344,
+          "daninas": 6,
+          "tasaDanina": {
+            "media": 0.01744186046511628,
+            "banda": [
+              0.008595788853654085,
+              0.032235094450243196
+            ]
+          },
+          "utiles": 338,
+          "tasaUtil": {
+            "media": 0.11695501730103806,
+            "banda": [
+              0.10740590379236892,
+              0.12707034498498615
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tipo": "mejorar_asistencia",
+      "verdad": "dañina si la asistencia plantada de la agenda ya está en la meta o arriba; oportunidad: cada réplica con la asistencia plantada bajo la meta",
+      "casos": 1000,
+      "oportunidades": 688,
+      "curva": [
+        {
+          "umbral": {
+            "probBajoMeta": 0
+          },
+          "propuestas": 1000,
+          "daninas": 312,
+          "tasaDanina": {
+            "media": 0.312,
+            "banda": [
+              0.2883224990241615,
+              0.3364800092963378
+            ]
+          },
+          "utiles": 688,
+          "tasaUtil": {
+            "media": 1,
+            "banda": [
+              0.997213147139064,
+              1
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probBajoMeta": 0.5
+          },
+          "propuestas": 676,
+          "daninas": 61,
+          "tasaDanina": {
+            "media": 0.09023668639053255,
+            "banda": [
+              0.07339905726666984,
+              0.10965940820415199
+            ]
+          },
+          "utiles": 615,
+          "tasaUtil": {
+            "media": 0.8938953488372093,
+            "banda": [
+              0.8733636463571202,
+              0.9119851480659236
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probBajoMeta": 0.6
+          },
+          "propuestas": 634,
+          "daninas": 46,
+          "tasaDanina": {
+            "media": 0.07255520504731862,
+            "banda": [
+              0.05703349954501391,
+              0.09095142714204485
+            ]
+          },
+          "utiles": 588,
+          "tasaUtil": {
+            "media": 0.8546511627906976,
+            "banda": [
+              0.8314623824530827,
+              0.8756410999772015
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probBajoMeta": 0.7
+          },
+          "propuestas": 583,
+          "daninas": 35,
+          "tasaDanina": {
+            "media": 0.060034305317324184,
+            "banda": [
+              0.04543578400671322,
+              0.07784922544897199
+            ]
+          },
+          "utiles": 548,
+          "tasaUtil": {
+            "media": 0.7965116279069767,
+            "banda": [
+              0.7703695505247197,
+              0.8208151836583966
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probBajoMeta": 0.8
+          },
+          "propuestas": 524,
+          "daninas": 20,
+          "tasaDanina": {
+            "media": 0.03816793893129771,
+            "banda": [
+              0.026221315292332292,
+              0.0538678263969814
+            ]
+          },
+          "utiles": 504,
+          "tasaUtil": {
+            "media": 0.7325581395348837,
+            "banda": [
+              0.7041118646807263,
+              0.7595623723577773
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probBajoMeta": 0.85
+          },
+          "propuestas": 498,
+          "daninas": 15,
+          "tasaDanina": {
+            "media": 0.030120481927710843,
+            "banda": [
+              0.019453559697922174,
+              0.04480306263621969
+            ]
+          },
+          "utiles": 483,
+          "tasaUtil": {
+            "media": 0.7020348837209303,
+            "banda": [
+              0.67276175293091,
+              0.7300552235287796
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probBajoMeta": 0.9
+          },
+          "propuestas": 458,
+          "daninas": 10,
+          "tasaDanina": {
+            "media": 0.021834061135371178,
+            "banda": [
+              0.012705894283044472,
+              0.035400489474795904
+            ]
+          },
+          "utiles": 448,
+          "tasaUtil": {
+            "media": 0.6511627906976745,
+            "banda": [
+              0.6208445446131918,
+              0.6805436819345232
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probBajoMeta": 0.95
+          },
+          "propuestas": 384,
+          "daninas": 3,
+          "tasaDanina": {
+            "media": 0.0078125,
+            "banda": [
+              0.002827293519203522,
+              0.018208739464625978
+            ]
+          },
+          "utiles": 381,
+          "tasaUtil": {
+            "media": 0.5537790697674418,
+            "banda": [
+              0.5224811333096113,
+              0.5847435192504236
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probBajoMeta": 0.99
+          },
+          "propuestas": 262,
+          "daninas": 0,
+          "tasaDanina": {
+            "media": 0,
+            "banda": [
+              0,
+              0.007297276742519898
+            ]
+          },
+          "utiles": 262,
+          "tasaUtil": {
+            "media": 0.3808139534883721,
+            "banda": [
+              0.3507721500914158,
+              0.411594830121885
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tipo": "lanzar_prueba_ab",
+      "verdad": "dañina si manda probar dos componentes que rinden igual en la verdad (mismo efecto y mismo público: lo que se ve distinto es azar); oportunidad: cada réplica en que rinden distinto, por efecto o por el público que Meta les dio",
+      "casos": 1000,
+      "oportunidades": 670,
+      "curva": [
+        {
+          "umbral": {
+            "probMejor": 0,
+            "diferencia": 0
+          },
+          "propuestas": 988,
+          "daninas": 324,
+          "tasaDanina": {
+            "media": 0.32793522267206476,
+            "banda": [
+              0.30376140140697316,
+              0.3528524422949886
+            ]
+          },
+          "utiles": 664,
+          "tasaUtil": {
+            "media": 0.991044776119403,
+            "banda": [
+              0.9833825947193873,
+              0.9955946732084158
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0,
+            "diferencia": 0.05
+          },
+          "propuestas": 742,
+          "daninas": 194,
+          "tasaDanina": {
+            "media": 0.261455525606469,
+            "banda": [
+              0.23563435554615353,
+              0.28864839090283567
+            ]
+          },
+          "utiles": 548,
+          "tasaUtil": {
+            "media": 0.817910447761194,
+            "banda": [
+              0.7923956701638417,
+              0.8414012131302115
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0,
+            "diferencia": 0.1
+          },
+          "propuestas": 532,
+          "daninas": 98,
+          "tasaDanina": {
+            "media": 0.18421052631578946,
+            "banda": [
+              0.15786087416699957,
+              0.21309092257934026
+            ]
+          },
+          "utiles": 434,
+          "tasaUtil": {
+            "media": 0.6477611940298508,
+            "banda": [
+              0.616976425636949,
+              0.677605130106258
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0,
+            "diferencia": 0.15
+          },
+          "propuestas": 407,
+          "daninas": 41,
+          "tasaDanina": {
+            "media": 0.10073710073710074,
+            "banda": [
+              0.07828673887752302,
+              0.12736539282786907
+            ]
+          },
+          "utiles": 366,
+          "tasaUtil": {
+            "media": 0.5462686567164179,
+            "banda": [
+              0.5145280335841562,
+              0.5777146713812726
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0,
+            "diferencia": 0.25
+          },
+          "propuestas": 242,
+          "daninas": 5,
+          "tasaDanina": {
+            "media": 0.02066115702479339,
+            "banda": [
+              0.009495700792740536,
+              0.04020427074328836
+            ]
+          },
+          "utiles": 237,
+          "tasaUtil": {
+            "media": 0.3537313432835821,
+            "banda": [
+              0.32385356655004216,
+              0.3845404493135902
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0,
+            "diferencia": 0.5
+          },
+          "propuestas": 70,
+          "daninas": 0,
+          "tasaDanina": {
+            "media": 0,
+            "banda": [
+              0,
+              0.026970568562774133
+            ]
+          },
+          "utiles": 70,
+          "tasaUtil": {
+            "media": 0.1044776119402985,
+            "banda": [
+              0.086300489862424,
+              0.1251724417738842
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.5,
+            "diferencia": 0
+          },
+          "propuestas": 927,
+          "daninas": 275,
+          "tasaDanina": {
+            "media": 0.296655879180151,
+            "banda": [
+              0.2724685824991866,
+              0.32177944038767237
+            ]
+          },
+          "utiles": 652,
+          "tasaUtil": {
+            "media": 0.9731343283582089,
+            "banda": [
+              0.9613008177716438,
+              0.9819596384509168
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.5,
+            "diferencia": 0.05
+          },
+          "propuestas": 742,
+          "daninas": 194,
+          "tasaDanina": {
+            "media": 0.261455525606469,
+            "banda": [
+              0.23563435554615353,
+              0.28864839090283567
+            ]
+          },
+          "utiles": 548,
+          "tasaUtil": {
+            "media": 0.817910447761194,
+            "banda": [
+              0.7923956701638417,
+              0.8414012131302115
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.5,
+            "diferencia": 0.1
+          },
+          "propuestas": 532,
+          "daninas": 98,
+          "tasaDanina": {
+            "media": 0.18421052631578946,
+            "banda": [
+              0.15786087416699957,
+              0.21309092257934026
+            ]
+          },
+          "utiles": 434,
+          "tasaUtil": {
+            "media": 0.6477611940298508,
+            "banda": [
+              0.616976425636949,
+              0.677605130106258
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.5,
+            "diferencia": 0.15
+          },
+          "propuestas": 407,
+          "daninas": 41,
+          "tasaDanina": {
+            "media": 0.10073710073710074,
+            "banda": [
+              0.07828673887752302,
+              0.12736539282786907
+            ]
+          },
+          "utiles": 366,
+          "tasaUtil": {
+            "media": 0.5462686567164179,
+            "banda": [
+              0.5145280335841562,
+              0.5777146713812726
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.5,
+            "diferencia": 0.25
+          },
+          "propuestas": 242,
+          "daninas": 5,
+          "tasaDanina": {
+            "media": 0.02066115702479339,
+            "banda": [
+              0.009495700792740536,
+              0.04020427074328836
+            ]
+          },
+          "utiles": 237,
+          "tasaUtil": {
+            "media": 0.3537313432835821,
+            "banda": [
+              0.32385356655004216,
+              0.3845404493135902
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.5,
+            "diferencia": 0.5
+          },
+          "propuestas": 70,
+          "daninas": 0,
+          "tasaDanina": {
+            "media": 0,
+            "banda": [
+              0,
+              0.026970568562774133
+            ]
+          },
+          "utiles": 70,
+          "tasaUtil": {
+            "media": 0.1044776119402985,
+            "banda": [
+              0.086300489862424,
+              0.1251724417738842
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.6,
+            "diferencia": 0
+          },
+          "propuestas": 749,
+          "daninas": 184,
+          "tasaDanina": {
+            "media": 0.24566088117489987,
+            "banda": [
+              0.22053851684950132,
+              0.27223210702550205
+            ]
+          },
+          "utiles": 565,
+          "tasaUtil": {
+            "media": 0.8432835820895522,
+            "banda": [
+              0.8191055140746357,
+              0.8652761769940298
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.6,
+            "diferencia": 0.05
+          },
+          "propuestas": 713,
+          "daninas": 174,
+          "tasaDanina": {
+            "media": 0.24403927068723702,
+            "banda": [
+              0.218374209949161,
+              0.2712359171778189
+            ]
+          },
+          "utiles": 539,
+          "tasaUtil": {
+            "media": 0.8044776119402985,
+            "banda": [
+              0.7783289850262918,
+              0.828687718555102
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.6,
+            "diferencia": 0.1
+          },
+          "propuestas": 532,
+          "daninas": 98,
+          "tasaDanina": {
+            "media": 0.18421052631578946,
+            "banda": [
+              0.15786087416699957,
+              0.21309092257934026
+            ]
+          },
+          "utiles": 434,
+          "tasaUtil": {
+            "media": 0.6477611940298508,
+            "banda": [
+              0.616976425636949,
+              0.677605130106258
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.6,
+            "diferencia": 0.15
+          },
+          "propuestas": 407,
+          "daninas": 41,
+          "tasaDanina": {
+            "media": 0.10073710073710074,
+            "banda": [
+              0.07828673887752302,
+              0.12736539282786907
+            ]
+          },
+          "utiles": 366,
+          "tasaUtil": {
+            "media": 0.5462686567164179,
+            "banda": [
+              0.5145280335841562,
+              0.5777146713812726
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.6,
+            "diferencia": 0.25
+          },
+          "propuestas": 242,
+          "daninas": 5,
+          "tasaDanina": {
+            "media": 0.02066115702479339,
+            "banda": [
+              0.009495700792740536,
+              0.04020427074328836
+            ]
+          },
+          "utiles": 237,
+          "tasaUtil": {
+            "media": 0.3537313432835821,
+            "banda": [
+              0.32385356655004216,
+              0.3845404493135902
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.6,
+            "diferencia": 0.5
+          },
+          "propuestas": 70,
+          "daninas": 0,
+          "tasaDanina": {
+            "media": 0,
+            "banda": [
+              0,
+              0.026970568562774133
+            ]
+          },
+          "utiles": 70,
+          "tasaUtil": {
+            "media": 0.1044776119402985,
+            "banda": [
+              0.086300489862424,
+              0.1251724417738842
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.7,
+            "diferencia": 0
+          },
+          "propuestas": 612,
+          "daninas": 116,
+          "tasaDanina": {
+            "media": 0.1895424836601307,
+            "banda": [
+              0.16458993333026228,
+              0.21665853370132027
+            ]
+          },
+          "utiles": 496,
+          "tasaUtil": {
+            "media": 0.7402985074626866,
+            "banda": [
+              0.7117022930474377,
+              0.7673647352617081
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.7,
+            "diferencia": 0.05
+          },
+          "propuestas": 612,
+          "daninas": 116,
+          "tasaDanina": {
+            "media": 0.1895424836601307,
+            "banda": [
+              0.16458993333026228,
+              0.21665853370132027
+            ]
+          },
+          "utiles": 496,
+          "tasaUtil": {
+            "media": 0.7402985074626866,
+            "banda": [
+              0.7117022930474377,
+              0.7673647352617081
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.7,
+            "diferencia": 0.1
+          },
+          "propuestas": 528,
+          "daninas": 96,
+          "tasaDanina": {
+            "media": 0.18181818181818182,
+            "banda": [
+              0.1555233388085071,
+              0.21068220098413803
+            ]
+          },
+          "utiles": 432,
+          "tasaUtil": {
+            "media": 0.6447761194029851,
+            "banda": [
+              0.6139429984991693,
+              0.6746874140421824
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.7,
+            "diferencia": 0.15
+          },
+          "propuestas": 407,
+          "daninas": 41,
+          "tasaDanina": {
+            "media": 0.10073710073710074,
+            "banda": [
+              0.07828673887752302,
+              0.12736539282786907
+            ]
+          },
+          "utiles": 366,
+          "tasaUtil": {
+            "media": 0.5462686567164179,
+            "banda": [
+              0.5145280335841562,
+              0.5777146713812726
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.7,
+            "diferencia": 0.25
+          },
+          "propuestas": 242,
+          "daninas": 5,
+          "tasaDanina": {
+            "media": 0.02066115702479339,
+            "banda": [
+              0.009495700792740536,
+              0.04020427074328836
+            ]
+          },
+          "utiles": 237,
+          "tasaUtil": {
+            "media": 0.3537313432835821,
+            "banda": [
+              0.32385356655004216,
+              0.3845404493135902
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.7,
+            "diferencia": 0.5
+          },
+          "propuestas": 70,
+          "daninas": 0,
+          "tasaDanina": {
+            "media": 0,
+            "banda": [
+              0,
+              0.026970568562774133
+            ]
+          },
+          "utiles": 70,
+          "tasaUtil": {
+            "media": 0.1044776119402985,
+            "banda": [
+              0.086300489862424,
+              0.1251724417738842
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.8,
+            "diferencia": 0
+          },
+          "propuestas": 484,
+          "daninas": 65,
+          "tasaDanina": {
+            "media": 0.13429752066115702,
+            "banda": [
+              0.11043157967333173,
+              0.16138369689497267
+            ]
+          },
+          "utiles": 419,
+          "tasaUtil": {
+            "media": 0.6253731343283582,
+            "banda": [
+              0.5942567928855169,
+              0.655691189881054
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.8,
+            "diferencia": 0.05
+          },
+          "propuestas": 484,
+          "daninas": 65,
+          "tasaDanina": {
+            "media": 0.13429752066115702,
+            "banda": [
+              0.11043157967333173,
+              0.16138369689497267
+            ]
+          },
+          "utiles": 419,
+          "tasaUtil": {
+            "media": 0.6253731343283582,
+            "banda": [
+              0.5942567928855169,
+              0.655691189881054
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.8,
+            "diferencia": 0.1
+          },
+          "propuestas": 481,
+          "daninas": 65,
+          "tasaDanina": {
+            "media": 0.13513513513513514,
+            "banda": [
+              0.11112943177295165,
+              0.16237368802148922
+            ]
+          },
+          "utiles": 416,
+          "tasaUtil": {
+            "media": 0.6208955223880597,
+            "banda": [
+              0.5897213522407583,
+              0.6512999161936932
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.8,
+            "diferencia": 0.15
+          },
+          "propuestas": 405,
+          "daninas": 41,
+          "tasaDanina": {
+            "media": 0.10123456790123457,
+            "banda": [
+              0.07867790114823947,
+              0.12798450612490342
+            ]
+          },
+          "utiles": 364,
+          "tasaUtil": {
+            "media": 0.5432835820895522,
+            "banda": [
+              0.5115354568838484,
+              0.574756105774668
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.8,
+            "diferencia": 0.25
+          },
+          "propuestas": 242,
+          "daninas": 5,
+          "tasaDanina": {
+            "media": 0.02066115702479339,
+            "banda": [
+              0.009495700792740536,
+              0.04020427074328836
+            ]
+          },
+          "utiles": 237,
+          "tasaUtil": {
+            "media": 0.3537313432835821,
+            "banda": [
+              0.32385356655004216,
+              0.3845404493135902
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.8,
+            "diferencia": 0.5
+          },
+          "propuestas": 70,
+          "daninas": 0,
+          "tasaDanina": {
+            "media": 0,
+            "banda": [
+              0,
+              0.026970568562774133
+            ]
+          },
+          "utiles": 70,
+          "tasaUtil": {
+            "media": 0.1044776119402985,
+            "banda": [
+              0.086300489862424,
+              0.1251724417738842
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.85,
+            "diferencia": 0
+          },
+          "propuestas": 427,
+          "daninas": 38,
+          "tasaDanina": {
+            "media": 0.08899297423887588,
+            "banda": [
+              0.06836930286090137,
+              0.11371634900979188
+            ]
+          },
+          "utiles": 389,
+          "tasaUtil": {
+            "media": 0.5805970149253732,
+            "banda": [
+              0.5490254517912945,
+              0.6116553907072557
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.85,
+            "diferencia": 0.05
+          },
+          "propuestas": 427,
+          "daninas": 38,
+          "tasaDanina": {
+            "media": 0.08899297423887588,
+            "banda": [
+              0.06836930286090137,
+              0.11371634900979188
+            ]
+          },
+          "utiles": 389,
+          "tasaUtil": {
+            "media": 0.5805970149253732,
+            "banda": [
+              0.5490254517912945,
+              0.6116553907072557
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.85,
+            "diferencia": 0.1
+          },
+          "propuestas": 427,
+          "daninas": 38,
+          "tasaDanina": {
+            "media": 0.08899297423887588,
+            "banda": [
+              0.06836930286090137,
+              0.11371634900979188
+            ]
+          },
+          "utiles": 389,
+          "tasaUtil": {
+            "media": 0.5805970149253732,
+            "banda": [
+              0.5490254517912945,
+              0.6116553907072557
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.85,
+            "diferencia": 0.15
+          },
+          "propuestas": 397,
+          "daninas": 37,
+          "tasaDanina": {
+            "media": 0.09319899244332494,
+            "banda": [
+              0.07137570005443195,
+              0.11938567787683496
+            ]
+          },
+          "utiles": 360,
+          "tasaUtil": {
+            "media": 0.5373134328358209,
+            "banda": [
+              0.5055537276389259,
+              0.5688355504348692
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.85,
+            "diferencia": 0.25
+          },
+          "propuestas": 242,
+          "daninas": 5,
+          "tasaDanina": {
+            "media": 0.02066115702479339,
+            "banda": [
+              0.009495700792740536,
+              0.04020427074328836
+            ]
+          },
+          "utiles": 237,
+          "tasaUtil": {
+            "media": 0.3537313432835821,
+            "banda": [
+              0.32385356655004216,
+              0.3845404493135902
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.85,
+            "diferencia": 0.5
+          },
+          "propuestas": 70,
+          "daninas": 0,
+          "tasaDanina": {
+            "media": 0,
+            "banda": [
+              0,
+              0.026970568562774133
+            ]
+          },
+          "utiles": 70,
+          "tasaUtil": {
+            "media": 0.1044776119402985,
+            "banda": [
+              0.086300489862424,
+              0.1251724417738842
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.9,
+            "diferencia": 0
+          },
+          "propuestas": 366,
+          "daninas": 18,
+          "tasaDanina": {
+            "media": 0.04918032786885246,
+            "banda": [
+              0.03313933547497072,
+              0.07046086629770798
+            ]
+          },
+          "utiles": 348,
+          "tasaUtil": {
+            "media": 0.5194029850746269,
+            "banda": [
+              0.48763582530546046,
+              0.5510465992060745
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.9,
+            "diferencia": 0.05
+          },
+          "propuestas": 366,
+          "daninas": 18,
+          "tasaDanina": {
+            "media": 0.04918032786885246,
+            "banda": [
+              0.03313933547497072,
+              0.07046086629770798
+            ]
+          },
+          "utiles": 348,
+          "tasaUtil": {
+            "media": 0.5194029850746269,
+            "banda": [
+              0.48763582530546046,
+              0.5510465992060745
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.9,
+            "diferencia": 0.1
+          },
+          "propuestas": 366,
+          "daninas": 18,
+          "tasaDanina": {
+            "media": 0.04918032786885246,
+            "banda": [
+              0.03313933547497072,
+              0.07046086629770798
+            ]
+          },
+          "utiles": 348,
+          "tasaUtil": {
+            "media": 0.5194029850746269,
+            "banda": [
+              0.48763582530546046,
+              0.5510465992060745
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.9,
+            "diferencia": 0.15
+          },
+          "propuestas": 365,
+          "daninas": 18,
+          "tasaDanina": {
+            "media": 0.049315068493150684,
+            "banda": [
+              0.03323082828819679,
+              0.07065159369767571
+            ]
+          },
+          "utiles": 347,
+          "tasaUtil": {
+            "media": 0.517910447761194,
+            "banda": [
+              0.48614450869126813,
+              0.5495623446990976
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.9,
+            "diferencia": 0.25
+          },
+          "propuestas": 242,
+          "daninas": 5,
+          "tasaDanina": {
+            "media": 0.02066115702479339,
+            "banda": [
+              0.009495700792740536,
+              0.04020427074328836
+            ]
+          },
+          "utiles": 237,
+          "tasaUtil": {
+            "media": 0.3537313432835821,
+            "banda": [
+              0.32385356655004216,
+              0.3845404493135902
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.9,
+            "diferencia": 0.5
+          },
+          "propuestas": 70,
+          "daninas": 0,
+          "tasaDanina": {
+            "media": 0,
+            "banda": [
+              0,
+              0.026970568562774133
+            ]
+          },
+          "utiles": 70,
+          "tasaUtil": {
+            "media": 0.1044776119402985,
+            "banda": [
+              0.086300489862424,
+              0.1251724417738842
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.95,
+            "diferencia": 0
+          },
+          "propuestas": 285,
+          "daninas": 9,
+          "tasaDanina": {
+            "media": 0.031578947368421054,
+            "banda": [
+              0.01785771936420133,
+              0.05227423924816321
+            ]
+          },
+          "utiles": 276,
+          "tasaUtil": {
+            "media": 0.41194029850746267,
+            "banda": [
+              0.3809865868747693,
+              0.4434547143250711
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.95,
+            "diferencia": 0.05
+          },
+          "propuestas": 285,
+          "daninas": 9,
+          "tasaDanina": {
+            "media": 0.031578947368421054,
+            "banda": [
+              0.01785771936420133,
+              0.05227423924816321
+            ]
+          },
+          "utiles": 276,
+          "tasaUtil": {
+            "media": 0.41194029850746267,
+            "banda": [
+              0.3809865868747693,
+              0.4434547143250711
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.95,
+            "diferencia": 0.1
+          },
+          "propuestas": 285,
+          "daninas": 9,
+          "tasaDanina": {
+            "media": 0.031578947368421054,
+            "banda": [
+              0.01785771936420133,
+              0.05227423924816321
+            ]
+          },
+          "utiles": 276,
+          "tasaUtil": {
+            "media": 0.41194029850746267,
+            "banda": [
+              0.3809865868747693,
+              0.4434547143250711
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.95,
+            "diferencia": 0.15
+          },
+          "propuestas": 285,
+          "daninas": 9,
+          "tasaDanina": {
+            "media": 0.031578947368421054,
+            "banda": [
+              0.01785771936420133,
+              0.05227423924816321
+            ]
+          },
+          "utiles": 276,
+          "tasaUtil": {
+            "media": 0.41194029850746267,
+            "banda": [
+              0.3809865868747693,
+              0.4434547143250711
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.95,
+            "diferencia": 0.25
+          },
+          "propuestas": 241,
+          "daninas": 5,
+          "tasaDanina": {
+            "media": 0.02074688796680498,
+            "banda": [
+              0.009535285420042783,
+              0.04036923771536749
+            ]
+          },
+          "utiles": 236,
+          "tasaUtil": {
+            "media": 0.3522388059701492,
+            "banda": [
+              0.322394869893742,
+              0.383023574363051
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.95,
+            "diferencia": 0.5
+          },
+          "propuestas": 70,
+          "daninas": 0,
+          "tasaDanina": {
+            "media": 0,
+            "banda": [
+              0,
+              0.026970568562774133
+            ]
+          },
+          "utiles": 70,
+          "tasaUtil": {
+            "media": 0.1044776119402985,
+            "banda": [
+              0.086300489862424,
+              0.1251724417738842
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.99,
+            "diferencia": 0
+          },
+          "propuestas": 178,
+          "daninas": 3,
+          "tasaDanina": {
+            "media": 0.016853932584269662,
+            "banda": [
+              0.006112473649864114,
+              0.039013983758650284
+            ]
+          },
+          "utiles": 175,
+          "tasaUtil": {
+            "media": 0.26119402985074625,
+            "banda": [
+              0.23407144620659892,
+              0.2898370983480163
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.99,
+            "diferencia": 0.05
+          },
+          "propuestas": 178,
+          "daninas": 3,
+          "tasaDanina": {
+            "media": 0.016853932584269662,
+            "banda": [
+              0.006112473649864114,
+              0.039013983758650284
+            ]
+          },
+          "utiles": 175,
+          "tasaUtil": {
+            "media": 0.26119402985074625,
+            "banda": [
+              0.23407144620659892,
+              0.2898370983480163
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.99,
+            "diferencia": 0.1
+          },
+          "propuestas": 178,
+          "daninas": 3,
+          "tasaDanina": {
+            "media": 0.016853932584269662,
+            "banda": [
+              0.006112473649864114,
+              0.039013983758650284
+            ]
+          },
+          "utiles": 175,
+          "tasaUtil": {
+            "media": 0.26119402985074625,
+            "banda": [
+              0.23407144620659892,
+              0.2898370983480163
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.99,
+            "diferencia": 0.15
+          },
+          "propuestas": 178,
+          "daninas": 3,
+          "tasaDanina": {
+            "media": 0.016853932584269662,
+            "banda": [
+              0.006112473649864114,
+              0.039013983758650284
+            ]
+          },
+          "utiles": 175,
+          "tasaUtil": {
+            "media": 0.26119402985074625,
+            "banda": [
+              0.23407144620659892,
+              0.2898370983480163
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.99,
+            "diferencia": 0.25
+          },
+          "propuestas": 178,
+          "daninas": 3,
+          "tasaDanina": {
+            "media": 0.016853932584269662,
+            "banda": [
+              0.006112473649864114,
+              0.039013983758650284
+            ]
+          },
+          "utiles": 175,
+          "tasaUtil": {
+            "media": 0.26119402985074625,
+            "banda": [
+              0.23407144620659892,
+              0.2898370983480163
+            ]
+          }
+        },
+        {
+          "umbral": {
+            "probMejor": 0.99,
+            "diferencia": 0.5
+          },
+          "propuestas": 70,
+          "daninas": 0,
+          "tasaDanina": {
+            "media": 0,
+            "banda": [
+              0,
+              0.026970568562774133
+            ]
+          },
+          "utiles": 70,
+          "tasaUtil": {
+            "media": 0.1044776119402985,
+            "banda": [
+              0.086300489862424,
+              0.1251724417738842
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "contraprueba": [
+    {
+      "tipo": "pausar_anuncio",
+      "cero": {
+        "umbral": {
+          "probMejor": 0
+        },
+        "propuestas": 2532,
+        "daninas": 186,
+        "tasaDanina": {
+          "media": 0.07345971563981042,
+          "banda": [
+            0.06528981279143409,
+            0.08234918430798643
+          ]
+        },
+        "utiles": 2346,
+        "tasaUtil": {
+          "media": 0.5865,
+          "banda": [
+            0.573649077562095,
+            0.5992585247718125
+          ]
+        }
+      },
+      "prototipo": {
+        "umbral": {
+          "probMejor": 0.9
+        },
+        "propuestas": 1927,
+        "daninas": 66,
+        "tasaDanina": {
+          "media": 0.034250129735339904,
+          "banda": [
+            0.027942503654685424,
+            0.04158971134756939
+          ]
+        },
+        "utiles": 1861,
+        "tasaUtil": {
+          "media": 0.46525,
+          "banda": [
+            0.4522992889665147,
+            0.4782378303548285
+          ]
+        }
+      }
+    },
+    {
+      "tipo": "mover_presupuesto",
+      "cero": {
+        "umbral": {
+          "probMejor": 0,
+          "diferencia": 0
+        },
+        "propuestas": 764,
+        "daninas": 156,
+        "tasaDanina": {
+          "media": 0.20418848167539266,
+          "banda": [
+            0.18104631711184993,
+            0.22898268214839845
+          ]
+        },
+        "utiles": 608,
+        "tasaUtil": {
+          "media": 1,
+          "banda": [
+            0.9968471852112089,
+            1
+          ]
+        }
+      },
+      "prototipo": {
+        "umbral": {
+          "probMejor": 0.9,
+          "diferencia": 0.15
+        },
+        "propuestas": 422,
+        "daninas": 37,
+        "tasaDanina": {
+          "media": 0.08767772511848342,
+          "banda": [
+            0.0671024973457861,
+            0.1124142871362892
+          ]
+        },
+        "utiles": 385,
+        "tasaUtil": {
+          "media": 0.6332236842105263,
+          "banda": [
+            0.6006551311443218,
+            0.6648576429947752
+          ]
+        }
+      }
+    },
+    {
+      "tipo": "renovar_anuncio",
+      "cero": {
+        "umbral": {
+          "frecuencia": 0,
+          "probCaida": 0
+        },
+        "propuestas": 8000,
+        "daninas": 5110,
+        "tasaDanina": {
+          "media": 0.63875,
+          "banda": [
+            0.629880033282916,
+            0.6475458501458888
+          ]
+        },
+        "utiles": 2890,
+        "tasaUtil": {
+          "media": 1,
+          "banda": [
+            0.9993356660083919,
+            1
+          ]
+        }
+      },
+      "prototipo": {
+        "umbral": {
+          "frecuencia": 3.5,
+          "probCaida": 0.9
+        },
+        "propuestas": 1530,
+        "daninas": 204,
+        "tasaDanina": {
+          "media": 0.13333333333333333,
+          "banda": [
+            0.1195532197502871,
+            0.14813680853558253
+          ]
+        },
+        "utiles": 1326,
+        "tasaUtil": {
+          "media": 0.4588235294117647,
+          "banda": [
+            0.44361231481025243,
+            0.4740956141845345
+          ]
+        }
+      }
+    },
+    {
+      "tipo": "mejorar_asistencia",
+      "cero": {
+        "umbral": {
+          "probBajoMeta": 0
+        },
+        "propuestas": 1000,
+        "daninas": 312,
+        "tasaDanina": {
+          "media": 0.312,
+          "banda": [
+            0.2883224990241615,
+            0.3364800092963378
+          ]
+        },
+        "utiles": 688,
+        "tasaUtil": {
+          "media": 1,
+          "banda": [
+            0.997213147139064,
+            1
+          ]
+        }
+      },
+      "prototipo": {
+        "umbral": {
+          "probBajoMeta": 0.9
+        },
+        "propuestas": 458,
+        "daninas": 10,
+        "tasaDanina": {
+          "media": 0.021834061135371178,
+          "banda": [
+            0.012705894283044472,
+            0.035400489474795904
+          ]
+        },
+        "utiles": 448,
+        "tasaUtil": {
+          "media": 0.6511627906976745,
+          "banda": [
+            0.6208445446131918,
+            0.6805436819345232
+          ]
+        }
+      }
+    },
+    {
+      "tipo": "lanzar_prueba_ab",
+      "cero": {
+        "umbral": {
+          "probMejor": 0,
+          "diferencia": 0
+        },
+        "propuestas": 988,
+        "daninas": 324,
+        "tasaDanina": {
+          "media": 0.32793522267206476,
+          "banda": [
+            0.30376140140697316,
+            0.3528524422949886
+          ]
+        },
+        "utiles": 664,
+        "tasaUtil": {
+          "media": 0.991044776119403,
+          "banda": [
+            0.9833825947193873,
+            0.9955946732084158
+          ]
+        }
+      },
+      "prototipo": {
+        "umbral": {
+          "probMejor": 0.9,
+          "diferencia": 0.15
+        },
+        "propuestas": 365,
+        "daninas": 18,
+        "tasaDanina": {
+          "media": 0.049315068493150684,
+          "banda": [
+            0.03323082828819679,
+            0.07065159369767571
+          ]
+        },
+        "utiles": 347,
+        "tasaUtil": {
+          "media": 0.517910447761194,
+          "banda": [
+            0.48614450869126813,
+            0.5495623446990976
+          ]
+        }
+      }
+    }
+  ]
+}

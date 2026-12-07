@@ -28,6 +28,11 @@ const tipo = <T extends z.ZodType>(umbrales: T) => z.strictObject({ orden: z.num
 export const esquemaCatalogo = z.strictObject({
   version: z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9a-z.-]+)?$/),
   _comentario: z.string().optional(),
+  /**
+   * El criterio con que el laboratorio fija los umbrales al ver la calibración (`evidencia/calibracion-cerebro.json`): de la
+   * rejilla, el que más acierta sin que la banda del 90 % de las propuestas dañinas pase de este tope.
+   */
+  criterio: z.strictObject({ topeDeDaninas: z.number().gt(0).lt(1) }),
   /** Cuántas propuestas se pueden aprobar por entrega (pregunta 5): las demás que alcanzan esperan a la siguiente. */
   k: z.number().int().min(1).max(10),
   metodo: z.strictObject({
