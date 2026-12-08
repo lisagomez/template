@@ -66,15 +66,16 @@ export class AlmacenDeAnuncios implements LectorDeLotes, LectorDePropuestas, Reg
   }
 
   /**
-   * Las órdenes abiertas del workspace a la hora dada: emitidas, vigentes y sin anular. El agente las lee para no volver a
-   * proponer lo que ya se sigue; la política le esconde las borradas, y no puede escribir ninguna. «Emitidas» no cambia
-   * nada con el reloj de la pared; con la vista del laboratorio (fase 7), que mira una semana anterior, una orden de
-   * después todavía no existe.
+   * Las órdenes abiertas del workspace a la hora dada: emitidas, vigentes y sin anular a esa hora. El agente las lee para
+   * no volver a proponer lo que ya se sigue; la política le esconde las borradas, y no puede escribir ninguna. «A esa
+   * hora» no cambia nada con el reloj de la pared; con la vista del laboratorio (fase 7), que mira una semana anterior,
+   * una orden de después todavía no existe, y una anulación de después todavía no ocurrió (hallazgo H1 del revisor).
    */
   async ordenesAbiertas(a: Ambito, ahora: Date): Promise<{ orden: string; contenido: string }[]> {
     const r = await enInquilino(this.db, ajustes(a), ROL_ANALISIS, (tx) => tx.query<{ orden: string; contenido: string }>(
       `select o.orden, o.contenido from gn_ordenes o where o.vence_en > $1 and o.emitida_en <= $1
-         and not exists (select 1 from gn_decisiones d where d.propuesta = o.propuesta and d.accion = 'anula') order by o.orden`, [ahora]));
+         and not exists (select 1 from gn_decisiones d where d.propuesta = o.propuesta and d.accion = 'anula' and d.cuando <= $1)
+       order by o.orden`, [ahora]));
     return r.rows;
   }
 
@@ -82,11 +83,11 @@ export class AlmacenDeAnuncios implements LectorDeLotes, LectorDePropuestas, Reg
   async anota(a: Ambito, e: Entrega): Promise<void> {
     await enInquilino(this.db, ajustes(a), ROL_ANALISIS, (tx) => tx.query(
       `insert into gn_entregas (agencia, espacio, entrega, skill, lote, huella_export, huella_registro, huella_margen, version,
-         huella_codigo, huella_glosario, node, semilla, muestras, huella_resultado, cuando, huella_catalogo, lotes, ordenes)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18::jsonb,$19::jsonb)`,
+         huella_codigo, huella_glosario, node, semilla, muestras, huella_resultado, cuando, huella_catalogo, lotes, ordenes, semana)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18::jsonb,$19::jsonb,$20)`,
       [a.agencia, a.espacio, e.entrega, e.skill, e.lote, e.huellaExport, e.huellaRegistro, e.huellaMargen, e.version,
         e.huellaCodigo, e.huellaGlosario, e.node, e.semilla, e.muestras, e.huellaResultado, e.cuando,
-        e.huellaCatalogo, e.lotes ? JSON.stringify(e.lotes) : null, e.ordenes ? JSON.stringify(e.ordenes) : null],
+        e.huellaCatalogo, e.lotes ? JSON.stringify(e.lotes) : null, e.ordenes ? JSON.stringify(e.ordenes) : null, e.semana],
     ));
   }
 
@@ -117,11 +118,13 @@ export class AlmacenDeAnuncios implements LectorDeLotes, LectorDePropuestas, Reg
   /**
    * La última entrega de propuestas del workspace, re-derivada desde sus lotes, las órdenes que leyó y el catálogo del
    * repo, con el vencimiento de su lote ancla. `null` si no hay ninguna o su lote ancla ya se borró. Decidir y listar
-   * parten de aquí: lo que no está en la última, está superado.
+   * parten de aquí: lo que no está en la última, está superado. «Última» es la de la semana más reciente, y entre las de
+   * una misma semana, la última anotada: pedir otra vez con los lotes de una semana vieja no revive lo que el export
+   * nuevo ya dejó atrás (hallazgo H2 del revisor).
    */
   async ultimaDePropuestas(a: Ambito, catalogo?: Catalogo, codigo?: string): Promise<{ entrega: Entrega; reproduccion: Reproduccion; venceEn: string } | null> {
     return enInquilino(this.db, ajustes(a), ROL_CARGA, async (tx) => {
-      const crudo = (await tx.query<CrudoDeEntrega>(`select ${COLUMNAS_ENTREGA} from gn_entregas where skill = $1 order by n desc limit 1`, [SKILL_PROPUESTAS])).rows[0];
+      const crudo = (await tx.query<CrudoDeEntrega>(`select ${COLUMNAS_ENTREGA} from gn_entregas where skill = $1 order by semana desc nulls last, n desc limit 1`, [SKILL_PROPUESTAS])).rows[0];
       if (!crudo) return null;
       const e = deEntrega(crudo);
       const r = await reproduceEn(tx, e, codigo, catalogo);
@@ -321,10 +324,11 @@ interface CrudoDeEntrega {
   entrega: string; skill: string; lote: string; huella_export: string; huella_registro: string | null; huella_margen: string | null;
   version: string; huella_codigo: string; huella_glosario: string; node: string; semilla: number; muestras: number;
   huella_resultado: string; cuando: Date; huella_catalogo: string | null; lotes: LoteDeEntrega[] | null; ordenes: string[] | null;
+  semana: string | null;
 }
 
 const COLUMNAS_ENTREGA = `entrega, skill, lote, huella_export, huella_registro, huella_margen, version, huella_codigo, huella_glosario, node,
-  semilla, muestras, huella_resultado, cuando, huella_catalogo, lotes, ordenes`;
+  semilla, muestras, huella_resultado, cuando, huella_catalogo, lotes, ordenes, semana`;
 /** Las entregas de un lote: las del análisis por su columna y las de propuestas que lo leyeron, por `lotes`. */
 const DEL_LOTE = `(lote = $1 or lotes @> jsonb_build_array(jsonb_build_object('lote', $1::text)))`;
 /**
@@ -354,5 +358,5 @@ const deEntrega = (x: CrudoDeEntrega): Entrega => ({
   entrega: x.entrega, skill: x.skill, lote: x.lote, huellaExport: x.huella_export, huellaRegistro: x.huella_registro, huellaMargen: x.huella_margen,
   version: x.version, huellaCodigo: x.huella_codigo, huellaGlosario: x.huella_glosario, node: x.node, semilla: x.semilla, muestras: x.muestras,
   huellaResultado: x.huella_resultado, cuando: new Date(x.cuando).toISOString(),
-  huellaCatalogo: x.huella_catalogo, lotes: x.lotes, ordenes: x.ordenes,
+  huellaCatalogo: x.huella_catalogo, lotes: x.lotes, ordenes: x.ordenes, semana: x.semana,
 });

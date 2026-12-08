@@ -98,12 +98,11 @@ export async function decide(carpeta: string, a: Ambito, real: boolean, args: re
   if (real) return { codigo: 1, salida: SOLO_FICTICIOS };
   const p = leePedido(args);
   if ('codigo' in p) return p;
-  let u: UltimaEntrega | null = null;
-  if (p.decision !== 'anula') {
-    const x = await ultima(a, base);
-    if ('codigo' in x) return x;
-    u = x;
-  }
+  // Anular no exige la última entrega, pero la lee si se reproduce: con ella se ve si el export ya muestra aplicada la
+  // orden, y entonces no se anula (hallazgo H4 del revisor de la fase 8).
+  const x = await ultima(a, base);
+  if ('codigo' in x && p.decision !== 'anula') return x;
+  const u: UltimaEntrega | null = 'codigo' in x ? null : x;
   const plan = planDeDecision({ propuesta: p.propuesta, accion: p.decision, motivo: p.motivo, escrito: p.escrito, persona: p.persona },
     { ultima: u, decisiones: await base.almacen.decisiones(a), ordenes: await base.almacen.ordenes(a), ahora });
   if (!plan.ok) return { codigo: 1, salida: `no se registra (${plan.codigo}): ${plan.texto}` };

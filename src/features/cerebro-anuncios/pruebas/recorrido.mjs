@@ -3,7 +3,8 @@
  * El recorrido de la vista del laboratorio del cerebro de anuncios (PRP-025, fase 7) con Playwright, contra la app
  * corriendo. Lo que el PRP pide ver en el navegador:
  *  - decidir una propuesta (el seco primero, la orden al confirmar), avanzar una semana y ver su seguimiento;
- *  - cada cifra de la página sale de la entrega: ningún dígito fuera de `data-cifra`, `data-origen`; y con otra semilla
+ *  - cada cifra de la página sale de la entrega: ningún dígito fuera de `data-cifra`, `data-origen`; lo marcado está tal
+ *    cual en los datos de la semana que publica la página (ni un texto escrito a mano ni una cifra calculada); y con otra semilla
  *    ninguna cifra se queda fija (contraprueba de una cifra escrita a mano);
  *  - «100 %» no aparece nunca, y el caso del anuncio cansado sale como en la fase 2;
  *  - el semáforo y el orden salen del catálogo, y una semana anterior se mira sin decidir;
@@ -73,10 +74,33 @@ const digitosSueltos = () => pagina.evaluate((v) => {
  * el tercer decimal, así que «1.6» se escribe igual con valores distintos. Una cifra escrita a mano tiene el mismo valor. */
 const cifras = () => pagina.evaluate((v) => Object.fromEntries([...document.querySelectorAll(`${v} [data-cifra]`)].map((e) => [e.getAttribute('data-cifra'), e.getAttribute('data-valor')])), VISTA);
 const textoDeLaVista = () => pagina.locator(VISTA).innerText();
+/**
+ * De dónde sale lo marcado: cada texto de `data-origen="entrega"` y cada par `data-valor` y texto de `data-cifra` tienen que
+ * estar tal cual en los datos de la semana que la página publica (`data-prueba="origen"`). Un texto escrito a mano dentro de
+ * `DeLaEntrega`, o una cifra que la página calcula dentro de `C`, no están (P1 y P2 del revisor de la fase 8).
+ */
+const sinProcedencia = () => pagina.evaluate((v) => {
+  const crudo = document.querySelector(`${v} [data-prueba="origen"]`)?.textContent;
+  if (!crudo) return ['la página no publica los datos de la semana'];
+  const textos = new Set(), pares = new Set();
+  const anda = (x) => {
+    if (typeof x === 'string') { textos.add(x.trim()); return; }
+    if (!x || typeof x !== 'object') return;
+    if (typeof x.valor === 'number' && typeof x.texto === 'string') pares.add(`${x.valor}|${x.texto}`);
+    for (const y of Object.values(x)) anda(y);
+  };
+  anda(JSON.parse(crudo));
+  const fuera = [];
+  for (const e of document.querySelectorAll(`${v} [data-origen="entrega"]`)) if (!textos.has(e.textContent.trim())) fuera.push(e.textContent.trim().slice(0, 80));
+  for (const e of document.querySelectorAll(`${v} [data-cifra][data-valor]`)) if (!pares.has(`${e.getAttribute('data-valor')}|${e.textContent}`)) fuera.push(`${e.getAttribute('data-cifra')}: ${e.textContent}`);
+  return fuera;
+}, VISTA);
 const limpia = async () => {
   const d = await digitosSueltos();
   if (d.length) return `dígitos fuera de la entrega: ${JSON.stringify(d.slice(0, 5))}`;
-  return /(^|[^0-9.,])100([.,]0+)? ?%/.test(await textoDeLaVista()) ? 'la página dice «100 %»' : true;
+  const f = await sinProcedencia();
+  if (f.length) return `marcado como de la entrega sin estar en ella: ${JSON.stringify(f.slice(0, 5))}`;
+  return /(^|[^0-9.,])100([.,]0+)?\s*%/.test(await textoDeLaVista()) ? 'la página dice «100 %»' : true;
 };
 
 // 1. La clínica del prototipo, de cero.
@@ -112,7 +136,8 @@ await pagina.click(sel(`aprueba-${id}`));
 await pagina.waitForSelector(sel(`seco-${id}`), { timeout: 120_000 });
 await paso(3, 'aprobar muestra el seco', async () => {
   const t = await pagina.locator(sel(`seco-${id}`)).innerText();
-  if (!t.startsWith('EN SECO:') || !t.includes(`(cita ${id})`)) return `seco: ${t.slice(0, 120)}`;
+  // El seco dice qué dice el escrito sobre esa propuesta: uno que la rechaza no sirve para aprobarla (H3 del revisor de la fase 8).
+  if (!t.startsWith('EN SECO:') || !t.includes(`(cita ${id} y dice: aprueba)`)) return `seco: ${t.slice(0, 160)}`;
   return (await pagina.locator(sel(`orden-${id}`)).count()) === 0 ? true : 'el seco escribió la orden';
 }, sel(`propuesta-${id}`));
 await pagina.click(sel(`confirmar-${id}`));

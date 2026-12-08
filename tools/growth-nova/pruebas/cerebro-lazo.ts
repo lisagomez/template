@@ -151,6 +151,17 @@ test('el supervisor juzga también el seguimiento: una cifra retocada o lenguaje
   const reglas = (e: unknown) => [...new Set(juicio(e).hallazgos.map((h) => h.regla))].sort();
   assert.ok(reglas(retoca((t) => t.replace(/de ([\d.]+)/, (_, n: string) => `de ${(Number(n) + 0.1).toFixed(1)}`))).includes('cifra_derivada'));
   assert.ok(reglas(retoca((t) => `${t} Subió porque se pausó el anuncio.`)).includes('causal_sin_azar'));
+  // En ninguna fila, aplicada o no: el supervisor no deja pasar causa en el seguimiento de nadie (S12 del revisor de la fase 8).
+  const aplicadas = new Set<string>();
+  for (const w of L.semanas) {
+    w.entrega.seguimiento.forEach((x, j) => {
+      const e = { ...w.entrega, seguimiento: w.entrega.seguimiento.map((y, jj) => (jj === j ? { ...y, texto: `${y.texto} Subió porque se pausó el anuncio.` } : y)) };
+      const r = supervisaPropuestas(e, w.lecturas, CAT, w.previas).hallazgos.map((h) => h.regla);
+      assert.ok(r.includes('causal_sin_azar'), `${x.orden} (aplicada: ${x.aplicada}) dejó pasar lenguaje causal`);
+      aplicadas.add(x.aplicada);
+    });
+  }
+  assert.ok(aplicadas.has('si') && aplicadas.has('no'), `el lazo no trae filas aplicadas y sin aplicar: ${[...aplicadas]}`);
   // Sin el rótulo, la entrega no pasa su esquema.
   const sinRotulo = { ...s.entrega, seguimiento: s.entrega.seguimiento.map((x, j) => (j === k ? { ...x, alcance: 'antes y después' } : x)) };
   assert.deepEqual(reglas(sinRotulo), ['esquema']);
@@ -189,12 +200,16 @@ test('por el CLI y la base: el mismo lazo da las mismas entregas; el seguimiento
   try {
     const cambios: Cambio[] = [];
     const huellas: string[] = [];
+    let anulaAplicada: string | null = null;
     const desde = OPCIONES.desde, hasta = desde + 5;
     for (let w = desde; w <= hasta; w++) {
       m.fija(new Date(Date.parse(diaMas(lunesDeLaSemana(w), 7)) + 12 * 3600e3));
       const l = await cargaClinica(m, A, m.clinica(OPCIONES.semilla, { semanas: w, cambios: [...cambios] }));
       const { paquete, actuar } = await pide(m, A, [l.semanas, l.clinica, l.embudo]);
       huellas.push(huella(paquete.propuestas));
+      // Una orden que el export ya muestra aplicada no se anula, tampoco por el CLI (H4 del revisor de la fase 8). En seco: no cambia el lazo.
+      const si = paquete.propuestas.seguimiento.find((x) => x.aplicada === 'si');
+      if (si && !anulaAplicada) anulaAplicada = (await decide(m, A, { huella: si.propuesta }, 'anula', m.escrito(`Anulo la orden de ${si.id}`), '--motivo', 'cambio_de_plan')).salida;
       if (paquete.propuestas.seguimiento.length) {
         assert.match(paquete.mensaje, /^Lo que ya aprobó:$/m);
         for (const x of paquete.propuestas.seguimiento) assert.ok(paquete.mensaje.includes(`• ${x.id} (orden ${x.orden}): ${x.comoSeSabe} ${x.texto}`), x.orden);
@@ -218,6 +233,8 @@ test('por el CLI y la base: el mismo lazo da las mismas entregas; el seguimiento
     // La vencida ya no se sigue: sale sin códigos.
     assert.match(lista.salida, /O-[0-9a-f]{12} +mejorar_asistencia +sha256:[0-9a-f]{64} +vencida$/m);
     assert.ok(limpia(lista.salida) && !/%|por cada mil|\$|rango del/.test(lista.salida), lista.salida);
+    assert.ok(anulaAplicada, 'el lazo no trajo una orden aplicada: la prueba no distingue');
+    assert.match(anulaAplicada, /\(orden-aplicada\)/, anulaAplicada);
   } finally { m.limpia(); }
 });
 

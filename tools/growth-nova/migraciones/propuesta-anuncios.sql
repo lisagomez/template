@@ -208,6 +208,9 @@ grant select, insert on gn_prorrogas to growth_nova_carga;
 alter table gn_entregas add column if not exists huella_catalogo text;
 alter table gn_entregas add column if not exists lotes jsonb;
 alter table gn_entregas add column if not exists ordenes jsonb;
+-- El lunes de la última semana del export semanal de una entrega de propuestas: «la última entrega» es la de la semana
+-- más reciente, no la última anotada (PRP-025, fase 8, hallazgo H2 del revisor). Null en las del análisis.
+alter table gn_entregas add column if not exists semana text;
 alter table gn_entregas drop constraint if exists gn_entregas_propuestas;
 alter table gn_entregas add constraint gn_entregas_propuestas check (
   (huella_catalogo is null and lotes is null and ordenes is null)

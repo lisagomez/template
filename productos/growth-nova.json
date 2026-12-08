@@ -20,7 +20,7 @@
    "los eslabones de la cadena (socios, revendedores, aliados), que no se quedan bajo su piso"
   ],
   "forma": "B2B de marca blanca, agent first",
-  "propuesta": "entrevista solo lo que falta, arma un expediente con fuente y huella, rehace los casos de uso con cada respuesta, decide adquisición con un kernel bayesiano y presenta los términos de la red probados en los escenarios del pre-mortem para que quien decide escoja; opera en dry-run y deja lo irreversible a una persona; con los datos de un cliente, analiza su export de Meta (componentes del anuncio, prueba A/B y ventas atribuidas frente a registradas) por A2A en loopback: solo agregados, con registro de entregas, borrado verificado y un plazo que solo se alarga con la petición escrita del cliente"
+  "propuesta": "entrevista solo lo que falta, arma un expediente con fuente y huella, rehace los casos de uso con cada respuesta, decide adquisición con un kernel bayesiano y presenta los términos de la red probados en los escenarios del pre-mortem para que quien decide escoja; opera en dry-run y deja lo irreversible a una persona; con los datos de un cliente, analiza su export de Meta (componentes del anuncio, prueba A/B y ventas atribuidas frente a registradas) por A2A en loopback: solo agregados, con registro de entregas, borrado verificado y un plazo que solo se alarga con la petición escrita del cliente; y, por ahora solo con clínicas dentales sintéticas, el cerebro de anuncios: propone qué hacer desde un catálogo cerrado con umbrales medidos, la clínica aprueba una por una por escrito, lo aprobado sale como orden manual y el export siguiente dice si se aplicó y qué dio, sin leerlo como causa"
  },
  "niveles": [
   {
@@ -128,12 +128,17 @@
   {
    "id": "a2a-local",
    "tipo": "interno",
-   "que": "el agente A2A en 127.0.0.1: entrevista, casos de uso, estrategia y siguiente decisión, y las tres skills del análisis de anuncios (growth-nova.anuncios_componentes, growth-nova.anuncios_prueba_ab y growth-nova.anuncios_conciliacion), las únicas que abre un inquilino real"
+   "que": "el agente A2A en 127.0.0.1: entrevista, casos de uso, estrategia y siguiente decisión; las tres skills del análisis de anuncios (growth-nova.anuncios_componentes, growth-nova.anuncios_prueba_ab y growth-nova.anuncios_conciliacion), las únicas que abre un inquilino real; y la del cerebro, growth-nova.anuncios_propuestas, de solo lectura y solo con workspaces ficticios hasta la revisión de la AISIA para el vertical dental"
   },
   {
    "id": "remote-control",
    "tipo": "interno",
-   "que": "el CLI (cola, aprueba y los comandos anuncios-*) desde Claude Code Remote Control; no es un bot de chat"
+   "que": "el CLI (cola, aprueba y los comandos anuncios-*, entre ellos anuncios-propuestas y anuncios-decide, que registra lo que decide la clínica una propuesta a la vez) desde Claude Code Remote Control; no es un bot de chat"
+  },
+  {
+   "id": "vista-del-laboratorio",
+   "tipo": "interno",
+   "que": "la página /laboratorio-cerebro-anuncios de la app del template: el cerebro de una clínica sintética, semana por semana, para decidir con su seco, simular lo que la clínica aplica y ver el seguimiento; solo con sintéticos, nunca con las cifras de una clínica real (pregunta 6 del PRP-025)"
   }
  ],
  "terceros": [
@@ -246,7 +251,8 @@
   "no conecta canales de chat externos (C3 + C4)",
   "no inventa cifras: lo ausente es «no medido», nunca cero",
   "no contesta la entrevista por nadie",
-  "no usa datos reales de terceros en el laboratorio"
+  "no usa datos reales de terceros en el laboratorio",
+  "no aplica nada en Meta al aprobar: lo aprobado es una orden manual que ejecuta la clínica o la agencia"
  ],
  "noCupo": []
 }

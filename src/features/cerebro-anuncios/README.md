@@ -19,7 +19,8 @@ el prototipo de la clínica dental sobre la entrega real del cerebro, con una cl
   misma de la capa y con su tarjeta del freno; a la derecha, solo los recordatorios del cerebro: qué decidir, qué falta
   que la clínica aplique, cuándo se revisa cada orden o qué dio, y cuándo vence con su lote.
 - **Es dinámica**: elegir otra semana rehace las propuestas con los lotes hasta esa semana. Una semana anterior se mira
-  con lo que existía entonces (sin las órdenes de después) y no se decide; se decide solo en el presente.
+  con lo que existía entonces (sin las órdenes ni las anulaciones de después) y no se decide; se decide solo en el
+  presente.
 
 ### Qué no hace
 
@@ -32,7 +33,11 @@ el prototipo de la clínica dental sobre la entrega real del cerebro, con una cl
   pantalla.
 - **No es una intención del enrutador**: el enchufe solo declara abrir la vista. Decidir se hace con un clic y su
   confirmación en la página.
-- No escribe ni calcula una cifra: las coloca. Ningún dígito de la página está fuera de `data-cifra`, `data-origen`.
+- No escribe ni calcula una cifra: las coloca. Ningún dígito de la página está fuera de `data-cifra`, `data-origen`, y
+  lo marcado está tal cual en los datos de la semana que la página publica (`data-prueba="origen"`): el recorrido lo
+  comprueba en cada paso, así que un texto escrito a mano o una cifra calculada en la página no pasan.
+- No anula una orden que el export ya muestra aplicada, ni registra una decisión con un escrito que dice lo contrario:
+  el seco dice qué dice el escrito sobre esa propuesta.
 
 ## Casos de uso
 

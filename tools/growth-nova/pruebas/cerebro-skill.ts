@@ -5,10 +5,13 @@
  *  - la entrada son solo referencias a lotes, uno por tipo, con el semanal siempre;
  *  - dos clínicas ficticias de la misma agencia no se ven, por A2A ni en la base; un inquilino real no abre las propuestas;
  *  - lo que ya tiene una orden abierta se sigue y no se vuelve a proponer; una vencida o anulada, no; el agente no
- *    escribe decisiones ni órdenes, y la base cuida las reglas de unas y otras;
+ *    escribe decisiones ni órdenes, nadie edita una decisión ni por columna, y la base cuida las reglas de unas y otras;
+ *  - el agente lee con su rol de análisis: sin los permisos de lectura de la carga responde igual, y sin los suyos, no;
  *  - `verifica` reproduce la entrega, y otro catálogo, una orden vaciada o un lote borrado dan «no coincide»;
  *  - el canario (nombres, una base escrita, un gasto, lo cobrado y un conteo de pacientes) no sale en el
- *    artefacto, el registro ni la traza, y el árbol de la traza está entero con la lista cerrada de claves.
+ *    artefacto, el registro ni la traza, y el árbol de la traza está entero con la lista cerrada de claves; tampoco van
+ *    en la traza ni en el registro los ids del export ni los tipos de las propuestas (la estrategia de la clínica), ni
+ *    sale el detalle de un error, en la respuesta o en la traza (S14 y S34 del revisor de la fase 8).
  */
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -68,7 +71,7 @@ function lecturasAMano(semilla: number) {
 
 const sinLectores = { casos: async () => null, estrategia: async () => null, decision: async () => null };
 
-async function laboratorio(o: { canario?: boolean; obs?: Parameters<typeof levantaA2A>[3]; f?: typeof fetch } = {}) {
+async function laboratorio(o: { canario?: boolean; obs?: Parameters<typeof levantaA2A>[3]; f?: typeof fetch; falla?: string } = {}) {
   const db = new PGlite();
   await aplicaMigracion(db);
   const almacen = new AlmacenDeAnuncios(db);
@@ -76,7 +79,9 @@ async function laboratorio(o: { canario?: boolean; obs?: Parameters<typeof levan
   for (const l of Object.values(la)) await almacen.carga(A, l);
   for (const l of Object.values(lb)) await almacen.carga(B, l);
   for (const l of Object.values(lr)) await almacen.carga(R, l);
-  const lab = await levantaA2A([], sinLectores, { lotes: almacen, inquilinos, propuestas: almacen, opcionesDePropuestas: { ahora: () => AHORA }, solo: true }, o.obs);
+  // Con `falla`, leer las órdenes abiertas revienta con ese mensaje: el camino de error de la skill.
+  const propuestas = o.falla ? Object.assign(Object.create(almacen) as AlmacenDeAnuncios, { ordenesAbiertas: async () => { throw new Error(o.falla); } }) : almacen;
+  const lab = await levantaA2A([], sinLectores, { lotes: almacen, inquilinos, propuestas, opcionesDePropuestas: { ahora: () => AHORA }, solo: true }, o.obs);
   const c = lab.cliente([...SKILLS_ANUNCIOS, SKILL_PROPUESTAS], o.f);
   const pide = (quien: string, datos: Record<string, unknown>) => c.envia(quien, SKILL_PROPUESTAS, datos);
   return { db, almacen, lab, la, lb, lr, pide };
@@ -241,6 +246,30 @@ test('el agente no escribe decisiones ni órdenes, y la base cuida sus reglas au
     for (const rol of [ROL_ANALISIS, ROL_CARGA]) {
       for (const tabla of ['gn_decisiones', 'gn_ordenes']) await assert.rejects(como(rol, `delete from ${tabla}`), /permission denied/, `${rol} borró en ${tabla}`);
     }
+    // Nadie edita una decisión, tampoco por columna; en las órdenes, la carga solo puede vaciar (contenido y borrado_en).
+    const columnas = async (tabla: string) => (await db.query<{ c: string }>('select column_name as c from information_schema.columns where table_name = $1', [tabla])).rows.map((x) => x.c);
+    const puede = async (rol: string, tabla: string, c: string) => (await db.query<{ x: boolean }>(`select has_column_privilege($1, $2, $3, 'UPDATE') as x`, [rol, tabla, c])).rows[0]!.x;
+    for (const rol of [ROL_ANALISIS, ROL_CARGA]) {
+      for (const c of await columnas('gn_decisiones')) assert.equal(await puede(rol, 'gn_decisiones', c), false, `${rol} puede editar gn_decisiones.${c}`);
+      for (const c of await columnas('gn_ordenes')) assert.equal(await puede(rol, 'gn_ordenes', c), rol === ROL_CARGA && ['contenido', 'borrado_en'].includes(c), `${rol} y gn_ordenes.${c}`);
+    }
+  } finally { await lab.cierra(); }
+});
+
+test('el agente lee con su rol de análisis: sin los permisos de lectura de la carga responde igual, y sin los suyos, no', async () => {
+  const { db, lab, la, pide } = await laboratorio();
+  try {
+    const p = propuestasDe(await pide(A.espacio, { lotes: ids(la) })).propuestas.find((x) => x.semaforo === 'actuar')!;
+    await apruebaConOrden(db, A, p, la.semanas.lote);
+    const conTodo = propuestasDe(await pide(A.espacio, { lotes: ids(la) }));
+    assert.deepEqual(conTodo.seguimiento.map((x) => x.propuesta), [p.huella], 'la orden no se siguió: la prueba no distingue');
+    const TABLAS = 'gn_lotes, gn_decisiones, gn_ordenes';
+    await db.exec(`revoke select on ${TABLAS} from ${ROL_CARGA}`);
+    const sinCarga = await pide(A.espacio, { lotes: ids(la) });
+    assert.equal(sinCarga.estado, 'completada', 'el agente lee con el rol de la carga');
+    assert.deepEqual(propuestasDe(sinCarga), conTodo);
+    await db.exec(`grant select on ${TABLAS} to ${ROL_CARGA}; revoke select on gn_decisiones, gn_ordenes from ${ROL_ANALISIS}`);
+    assert.equal((await pide(A.espacio, { lotes: ids(la) })).estado, 'fallida', 'contraprueba: sin sus permisos, el agente igual leyó');
   } finally { await lab.cierra(); }
 });
 
@@ -326,5 +355,28 @@ test('el canario no sale en el artefacto, el registro ni la traza; el árbol est
     const fuera = [...new Set(spans.flatMap((s) => s.attributes.map((a) => a.key)))].filter((k) => !(CLAVES_ANUNCIOS as readonly string[]).includes(k));
     assert.deepEqual(fuera, []);
     assert.equal(trazas.descartados(), 0);
+    // Ni los ids del export ni los tipos de las propuestas: con eso se lee la estrategia de la clínica (S34).
+    const entrega = propuestasDe(v!);
+    const objetos = [...new Set(entrega.propuestas.flatMap((x) => [x.objeto.id, ...Object.values(x.objetos).flat()]))].filter((x) => /^\d{6,}$/.test(x));
+    assert.ok(objetos.length > 0, 'la entrega no trae ids del export: la prueba sería ciega');
+    const tipos = [...new Set(entrega.propuestas.map((x) => x.tipo))];
+    for (const donde of ['registro', 'traza'] as const) {
+      for (const x of [...objetos, ...tipos]) assert.ok(!textos[donde].includes(x), `${donde}: salió ${x}`);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('el camino de error no lleva el detalle: ni la respuesta ni la traza dicen qué falló', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gn-cerebro-'));
+  const trazas = await levantaTrazas(dir);
+  const { lab, la, pide } = await laboratorio({ obs: trazas.agente, falla: `no se leyó la orden de ${CANARIO}` });
+  let v: Awaited<ReturnType<typeof pide>> | null = null;
+  try { v = await pide(A.espacio, { lotes: ids(la) }); } finally { await lab.cierra(); await trazas.cierra(); }
+  try {
+    assert.equal(v!.estado, 'fallida');
+    assert.ok(!JSON.stringify(v).includes(CANARIO), 'la respuesta lleva el detalle del error');
+    const spans = leeSpans(trazas.archivo);
+    assert.ok(spans.some((s) => valor(s, 't25.estado') === 'fallida'), 'la traza no registró la falla: la prueba sería ciega');
+    assert.ok(!readFileSync(trazas.archivo, 'utf8').includes(CANARIO), 'la traza lleva el detalle del error');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

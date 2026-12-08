@@ -1,6 +1,7 @@
 /**
  * PRP-025, fase 3: la calibración del cerebro contra la verdad plantada.
- *  - la evidencia trae n, semilla, tamaños, método y la curva de cada tipo con umbral, en toda la rejilla;
+ *  - la evidencia trae n, semilla, tamaños, método y la curva de cada tipo con umbral, en toda la rejilla, y se midió
+ *    con el método del catálogo: su ventana y sus semanas por lado (S27 y S28 del revisor de la fase 8);
  *  - se reproduce: las primeras réplicas, corridas otra vez, dan la misma huella;
  *  - contraprueba: con los umbrales en cero, la tasa dañina sube, en cada tipo;
  *  - más umbral, nunca más propuestas (la curva es monótona);
@@ -27,6 +28,9 @@ test('la evidencia trae n, semilla, tamaños, método y la curva de cada tipo co
   assert.equal(typeof EVIDENCIA.semilla, 'number');
   assert.equal(EVIDENCIA.muestras, 4000);
   assert.deepEqual(EVIDENCIA.tamanos, TAMANOS_CALIBRACION);
+  // Los umbrales valen con el método con que se midieron: otra ventana u otras semanas por lado en el catálogo es otra calibración.
+  assert.equal(TAMANOS_CALIBRACION.ventanaSemanas, CAT.metodo.ventanaSemanas, 'el catálogo y la calibración no usan la misma ventana');
+  assert.equal(TAMANOS_CALIBRACION.semanasPorLado, CAT.metodo.semanasPorLado, 'el catálogo y la calibración no usan las mismas semanas por lado');
   assert.deepEqual(EVIDENCIA.rejilla, REJILLA);
   for (const k of ['replicas', 'medida', 'propuesta', 'tasas', 'banda', 'cero']) assert.ok(EVIDENCIA.metodo[k]?.length, `sin método: ${k}`);
   assert.deepEqual(EVIDENCIA.tipos.map((c) => c.tipo).sort(), CON_UMBRAL);

@@ -7,7 +7,9 @@
  *  - cada cifra del tablero sale de las lecturas que cita la entrega: con otra huella no hay tablero, y con otra semilla
  *    ninguna cifra se queda fija (contraprueba: una cifra fija sembrada se caza);
  *  - un workspace que no es sintético se rechaza en la vista, antes que en la skill;
- *  - se decide solo en el presente, y una semana anterior se mira sin las órdenes de después (la base las esconde);
+ *  - se decide solo en el presente, y una semana anterior se mira sin las órdenes de después (la base las esconde), y sin
+ *    las anulaciones de después: la skill la ve igual que antes de anular (hallazgo H1 del revisor de la fase 8);
+ *  - una orden que el export ya muestra aplicada no se anula (H4), y un escrito que dice lo contrario no decide (H3);
  *  - nunca «100 %»; una corrida repetida da las mismas propuestas, y `verifica` reproduce la entrega de la vista.
  */
 import assert from 'node:assert/strict';
@@ -16,7 +18,7 @@ import { abreBaseEnMemoria } from '../dist/pglite/index.js';
 import {
   cambio, compruebaRastro, inquilinoSintetico, LecturaSinRastro, porcentaje, VistaDelCerebro, type Cifra, type SemanaDeLaVista, type Tablero,
 } from '../dist/laboratorio/index.js';
-import { CASO_DEL_PROTOTIPO } from '../dist/sinteticos/index.js';
+import { CASO_DEL_PROTOTIPO, clinicaPlantada } from '../dist/sinteticos/index.js';
 import type { Propuesta } from '../dist/cerebro/salida.js';
 
 const PERSONA = 'clinica-sintetica';
@@ -37,7 +39,8 @@ const actuar = (s: SemanaDeLaVista, tipo: string, objeto?: string): Propuesta =>
 };
 const pedido = (s: SemanaDeLaVista, p: Pick<Propuesta, 'huella' | 'id'>, accion: 'aprueba' | 'rechaza' | 'anula', motivo: string | null = null, escrito = `${accion === 'aprueba' ? 'Apruebo' : 'Rechazo'} ${p.id}`) =>
   ({ semilla: s.clinica.semilla, semana: s.semana.n, propuesta: p.huella, accion, motivo, escrito, persona: PERSONA });
-const SIN_100 = /(^|[^0-9.,])100([.,]0+)? ?%/;
+/** «100 %» con cualquier espacio, también el de no separación (`\s` lo incluye), como lo caza el supervisor. */
+const SIN_100 = /(^|[^0-9.,])100([.,]0+)?\s*%/;
 
 test('la clínica del prototipo sale como en la fase 2: el anuncio cansado vigila y nada le manda presupuesto', async () => {
   const { b, v } = await vista();
@@ -65,6 +68,8 @@ test('decidir, avanzar una semana y ver el seguimiento: aplicada si la clínica 
   assert.equal((await mira(v, 2, 8)).ordenes.length, 0, 'el seco escribió algo');
   // El escrito que no cita el id, un rechazo sin motivo y un pedido mal formado no se registran.
   assert.deepEqual(await v.aplica(pedido(s8, p1, 'aprueba', null, `Apruebo ${p2.id}`), 'laboratorio').then((r) => !r.ok && r.codigo), 'escrito-no-cita');
+  assert.deepEqual(await v.aplica(pedido(s8, p1, 'aprueba', null, `Rechazo ${p1.id}: ya lo probamos`), 'laboratorio').then((r) => !r.ok && r.codigo), 'escrito-contrario');
+  assert.match(seco.ok ? seco.texto : '', new RegExp(`cita ${p1.id} y dice: aprueba`));
   assert.deepEqual(await v.aplica(pedido(s8, asis, 'rechaza'), 'laboratorio').then((r) => !r.ok && r.codigo), 'motivo-invalido');
   assert.deepEqual(await v.aplica({ ...pedido(s8, p1, 'aprueba'), persona: 'Dra. Norte' }, 'laboratorio').then((r) => !r.ok && r.codigo), 'pedido-invalido');
   assert.deepEqual(await v.aplica(pedido(s8, p1, 'aprueba'), 'Dra. Norte').then((r) => !r.ok && r.codigo), 'persona-invalida');
@@ -84,6 +89,23 @@ test('decidir, avanzar una semana y ver el seguimiento: aplicada si la clínica 
   assert.equal(sigue(p2)?.aplicada, 'no');
   for (const x of s9.propuestas.seguimiento) assert.match(x.alcance, /^Antes y después, no causa/);
   assert.ok(s9.ordenes.every((o) => o.seguimiento != null), 'una orden vigente sin su seguimiento');
+  // La que el export ya muestra aplicada no se anula: su seguimiento sigue (H4). La que no, sí.
+  const anula = (p: Propuesta) => ({ ...pedido(s9, p, 'anula', 'cambio_de_plan'), escrito: `Anulo la orden de ${p.id}` });
+  assert.equal(await v.aplica(anula(p1), 'laboratorio').then((r) => !r.ok && r.codigo), 'orden-aplicada');
+  assert.ok((await v.aplica(anula(p2), 'laboratorio')).ok);
+  await b.cierra();
+});
+
+test('la frecuencia del cansancio es la que da Meta para cada semana, no impresiones ÷ alcance', async () => {
+  const { b, v } = await vista();
+  const s = await mira(v, 2, 12);
+  // El export de esa misma clínica, crudo: la frecuencia de Meta de cada semana del anuncio cansado (S32 del revisor de la fase 8).
+  const crudo = (clinicaPlantada({ semilla: 2, semanas: 12 }).semanal.data as { ad_id: string; date_start: string; frequency: string; impressions: string; reach: string }[])
+    .filter((f) => f.ad_id === CASO_DEL_PROTOTIPO.cansado);
+  const serie = s.tablero.cansancio.find((x) => x.anuncio === CASO_DEL_PROTOTIPO.cansado)!;
+  assert.equal(serie.puntos.length, crudo.length);
+  assert.ok(crudo.some((f) => Math.abs(Number(f.frequency) - Number(f.impressions) / Number(f.reach)) > 1e-6), 'los sintéticos no distinguen la frecuencia de Meta de impresiones ÷ alcance: la prueba sería ciega');
+  for (const p of serie.puntos) assert.equal(p.frecuencia?.valor, Number(crudo.find((f) => f.date_start === p.semana)!.frequency), p.semana);
   await b.cierra();
 });
 
@@ -113,11 +135,17 @@ test('se decide solo en el presente; una semana anterior se mira sin las órdene
   const q = actuar(s11, 'pausar_anuncio');
   assert.equal(await v.aplica(pedido(s11, q, 'aprueba'), 'laboratorio').then((r) => !r.ok && r.codigo), 'solo-el-presente');
   // De vuelta en el presente, la orden sigue ahí. Se anula en la semana 13, y en la 12 se ve como estaba: vigente.
-  assert.deepEqual((await mira(v, 2, 12)).ordenes.map((o) => o.id), [p.id]);
+  const antes = await mira(v, 2, 12);
+  assert.deepEqual(antes.ordenes.map((o) => o.id), [p.id]);
   const s13 = await mira(v, 2, 13);
   assert.ok((await v.aplica({ ...pedido(s13, p, 'anula', 'cambio_de_plan'), escrito: `Anulo ${p.id}` }, 'laboratorio')).ok);
   assert.deepEqual((await mira(v, 2, 13)).ordenes.map((o) => o.estado), ['anulada']);
-  assert.deepEqual((await mira(v, 2, 12)).ordenes.map((o) => o.estado), ['vigente'], 'una anulación de después se ve en la semana 12');
+  const despues = await mira(v, 2, 12);
+  assert.deepEqual(despues.ordenes.map((o) => o.estado), ['vigente'], 'una anulación de después se ve en la semana 12');
+  // Y la skill tampoco la ve anulada (H1): otra entrega de la semana 12, con el mismo resultado y los mismos recordatorios.
+  assert.notEqual(despues.entrega.id, antes.entrega.id, 'la semana 12 no se volvió a pedir: la prueba no distingue');
+  assert.equal(despues.entrega.huellaResultado, antes.entrega.huellaResultado, 'una anulación de después cambia lo que la skill ve en la semana 12');
+  assert.deepEqual(despues.recordatorios, antes.recordatorios);
   await b.cierra();
 });
 
@@ -207,4 +235,6 @@ test('las cifras se escriben sin «100 %»', () => {
   assert.equal(porcentaje(0.6604).texto, '66.0 %');
   assert.deepEqual([cambio(2, 1)?.texto, cambio(0, 5)?.texto, cambio(1.02, 1)?.texto, cambio(1, 0)], ['el doble', 'a cero', '+2.0 %', null]);
   for (const t of [porcentaje(0.99996).texto, cambio(2, 1)!.texto]) assert.ok(!SIN_100.test(t), t);
+  // Contraprueba del patrón: lo caza con espacio normal, sin espacio y con el de no separación.
+  for (const t of ['100 %', '100%', '100\u00a0%', '100\u202f%', '100.0 %']) assert.ok(SIN_100.test(t), JSON.stringify(t));
 });
