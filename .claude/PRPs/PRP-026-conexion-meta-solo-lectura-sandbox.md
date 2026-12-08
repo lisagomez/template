@@ -479,6 +479,13 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
 
+### 2026-12-08: la hora pegada a una fecha volvió a tumbar `verify:gobernanza`
+- **Error**: `Date.parse` con una hora ISO pegada al periodo, en `meta/consultas.ts`. El verificador la leyó como
+  identificador de caso y el `validate` quedó en rojo. Estaba en los Gotchas de este PRP y en la memoria.
+- **Fix**: `Date.parse(f)` con la fecha sola, que se lee en UTC.
+- **Aplicar en**: antes de cada commit, además del `tsc`, `git diff --cached | grep -nE '\bT[0-9]{1,2}\b'`: lo que ese
+  grep encuentra, el verificador también.
+
 ### 2026-12-08: el simulado borraba lo que la prueba tenía que ver
 - **Error**: de 11 sabotajes del cliente, uno quedó en verde: poner el token en la URL. La prueba buscaba el token en
   las llamadas que anota el simulado, y el simulado quitaba `access_token` antes de anotarlas (para no guardarlo).

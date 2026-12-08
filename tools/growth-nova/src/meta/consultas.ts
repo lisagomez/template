@@ -69,7 +69,8 @@ const ID = /^\d+$/;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 
 function fecha(f: string, que: string): number {
-  const t = FECHA.test(f) ? Date.parse(`${f}T00:00:00Z`) : NaN;
+  // Una fecha sola se lee en UTC. Sin hora pegada: `verify:gobernanza` la leería como identificador de caso.
+  const t = FECHA.test(f) ? Date.parse(f) : NaN;
   if (Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== f) throw new ConsultaInvalida(`${que} no es una fecha AAAA-MM-DD`);
   return t;
 }
