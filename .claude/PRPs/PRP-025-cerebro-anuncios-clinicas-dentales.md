@@ -1050,6 +1050,14 @@ Decisiones tomadas al construirla:
   texto estén ahí tal cual. El encabezado da los ids.
 - **Aplicar en**: todo chequeo de «sale de X»: comparar con X, no con la etiqueta que dice que sale de X.
 
+### 2026-12-08: volver a correr el recorrido reescribe las capturas registradas
+- **Error**: el `validate` cayó en `verifica:evidencia`: el recorrido de la fase 8 reescribió dos capturas (el encabezado
+  con ids y el seco que dice qué dice el escrito), y su sha256 ya no era el del manifiesto.
+- **Fix**: `npm run evidencia -- registra <ruta…>` con las que cambiaron (reemplaza su entrada); subirlas al release
+  sigue siendo del laboratorio.
+- **Aplicar en**: todo recorrido que escriba en una carpeta de evidencia ya registrada: registrar después de correrlo, o
+  correr las contrapruebas en el scratchpad, como P1 y P2.
+
 ### 2026-12-06: el typecheck de la raíz también lee `pruebas/` (dos veces)
 - **Error**: en las fases 1 y 2, la prueba nueva pasó con `node --test` y con el `tsc` de la herramienta, y el
   `validate` salió rojo en typecheck: el `tsconfig` de la raíz incluye `tools/*/pruebas/*.ts` y el de la herramienta no.
