@@ -37,12 +37,22 @@ export function VistaCerebro({ s }: { s: SemanaDeLaVista }) {
         </div>
         <Recordatorios s={s} />
       </div>
+      <Origen s={s} />
     </main>
   );
 }
 
+/**
+ * Los datos de la semana de donde sale todo lo que la página marca como de la entrega o como cifra. El recorrido comprueba
+ * que cada texto de `DeLaEntrega` y cada par valor y texto de `C` estén aquí tal cual: un texto escrito a mano, o una cifra
+ * que calcule la página, no está (P1 y P2 del revisor de la fase 8). Solo sintéticos, como toda la vista.
+ */
+function Origen({ s }: { s: SemanaDeLaVista }) {
+  return <script type="application/json" data-prueba="origen" dangerouslySetInnerHTML={{ __html: JSON.stringify(s).replace(/</g, '\\u003c') }} />;
+}
+
 function Encabezado({ s }: { s: SemanaDeLaVista }) {
-  const actuar = s.propuestas.propuestas.filter((p) => p.semaforo === 'actuar' && s.estados[p.huella]?.es === 'sin_decidir').length;
+  const actuar = s.propuestas.propuestas.filter((p) => p.semaforo === 'actuar' && s.estados[p.huella]?.es === 'sin_decidir').map((p) => p.id);
   return (
     <header className="mb-4">
       <p className="text-xs uppercase tracking-widest text-muted-foreground">Cerebro de anuncios · laboratorio · solo clínicas sintéticas</p>
@@ -53,7 +63,7 @@ function Encabezado({ s }: { s: SemanaDeLaVista }) {
         su huella. Nada se aplica en Meta desde aquí.
       </p>
       <p className="mt-2 text-sm" data-prueba="para-aprobar">
-        {actuar ? <>Para aprobar esta semana, una por una: <DeLaEntrega>{actuar}</DeLaEntrega>.</> : 'Esta semana no hay nada sin decidir para aprobar.'}
+        {actuar.length ? <>Para aprobar esta semana, una por una: {actuar.map((id, i) => <Fragment key={id}>{i ? ', ' : ''}<Id>{id}</Id></Fragment>)}.</> : 'Esta semana no hay nada sin decidir para aprobar.'}
       </p>
       {s.semana.soloLectura && (
         <p className="mt-2 rounded-md bg-aviso-suave p-2 text-sm text-aviso-texto" data-prueba="solo-lectura">

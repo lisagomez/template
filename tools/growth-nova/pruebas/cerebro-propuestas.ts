@@ -1,6 +1,9 @@
 /**
  * PRP-025, fase 2: el catálogo de propuestas y su supervisor.
- *  - el catálogo es cerrado, valida entero y trae los umbrales sin valor: con él solo sale lo que no pide umbral;
+ *  - el catálogo es cerrado, valida entero y trae los umbrales medidos en la fase 3, salvo el de mover, que ningún punto
+ *    de su rejilla cumple: lo que no tiene umbral no se evalúa;
+ *  - una propuesta que pausa lo que otra manda probar espera (con un título plantado con el id del anuncio: con los lotes
+ *    de hoy no comparten id, ver Gotchas del PRP), y sin la regla, el supervisor la ve;
  *  - una propuesta incompleta, o de un tipo fuera del catálogo, no pasa su esquema;
  *  - el caso del prototipo: el anuncio cansado sale para renovar y lo que le mandaría presupuesto espera; sin la regla
  *    de coherencia, sale (contraprueba);
@@ -17,8 +20,9 @@ import {
   leeLecturaClinica, leeSemanasDeAnuncio, ordenAbiertaDe, ordenDe, propone, queHacerCon, REGLAS, sinCalibrar, SIN_UMBRAL, supervisaPropuestas, TIPOS_DE_PROPUESTA,
 } from '../dist/cerebro/index.js';
 import { leeRegistro } from '../dist/creativos/conciliacion.js';
+import { analizaComponentes, leeComponentes } from '../dist/creativos/componentes.js';
 import { huella } from '../dist/comun/huella.js';
-import { ACCION_LEAD, ACCION_MENSAJE, CASO_DEL_PROTOTIPO, clinicaPlantada, MARGEN_CLINICA } from '../dist/sinteticos/index.js';
+import { ACCION_LEAD, ACCION_MENSAJE, ACCION_PLANTADA, CASO_DEL_PROTOTIPO, clinicaPlantada, MARGEN_CLINICA, respuestaDeTitulos, TITULOS_PLANTADOS } from '../dist/sinteticos/index.js';
 
 const ACCIONES = [ACCION_LEAD, ACCION_MENSAJE];
 const HASTA = '2026-11-23';
@@ -97,6 +101,28 @@ test('el caso del prototipo, con el catálogo calibrado: el anuncio cansado sale
   assert.ok(reglasDe(supervisaPropuestas(sin, L2, CAT)).includes('coherencia'));
   for (const semilla of [1, 3]) assert.deepEqual(haciaCansados(propone(lecturas({ semilla }), CAT)), [], `semilla ${semilla}`);
   assert.deepEqual(haciaCansados(E), [], 'con los del prototipo');
+});
+
+test('una propuesta que pausa lo que otra manda probar espera; sin la regla, sale, y el supervisor la ve', () => {
+  // Con los lotes de hoy, un anuncio (lo que se pausa) y un componente (lo que se prueba) no comparten id: se planta que
+  // sí, con el título que la prueba manda probar renombrado al anuncio que se pausa (S21 del revisor de la fase 8).
+  const pausa = E.propuestas.find((p) => p.tipo === 'pausar_anuncio' && p.semaforo === 'actuar');
+  assert.ok(pausa, 'la clínica no trae un anuncio para pausar: la prueba no distingue');
+  const conTitulos = (titulos: typeof TITULOS_PLANTADOS) => ({
+    ...L, componentes: analizaComponentes(leeComponentes(respuestaDeTitulos({ semilla: 1, entrega: 'de-meta', titulos }), 'title_asset', ACCION_PLANTADA, { ausenteEsCero: true }), { dimension: 'title_asset', accion: ACCION_PLANTADA, semilla: 1 }),
+  });
+  const lanzar = de(propone(conTitulos(TITULOS_PLANTADOS), CAT), 'lanzar_prueba_ab')[0];
+  assert.ok(lanzar, 'los títulos plantados no dan una prueba que lanzar: la prueba no distingue');
+  const probado = lanzar.objetos.prueba[0]!;
+  const L3 = conTitulos(TITULOS_PLANTADOS.map((t) => (t.id === probado ? { ...t, id: pausa.objeto.id } : t)));
+  const [choca] = de(propone(L3, CAT), 'pausar_anuncio', pausa.objeto.id);
+  assert.equal(choca?.semaforo, 'esperar');
+  assert.match(choca!.espera!, new RegExp(`Pausa ${pausa.objeto.id}, que otra propuesta de esta entrega manda probar`));
+  // Contraprueba: sin la regla, la pausa no espera, y el supervisor la ve.
+  const sinRegla = propone(L3, CAT, undefined, { coherencia: false });
+  assert.notEqual(de(sinRegla, 'pausar_anuncio', pausa.objeto.id)[0]?.semaforo, 'esperar');
+  const juicio = supervisaPropuestas(sinRegla, L3, CAT);
+  assert.ok(juicio.hallazgos.some((h) => h.regla === 'coherencia' && h.evidencia === `pausa ${pausa.objeto.id}, que otra propuesta manda probar`), JSON.stringify(juicio.hallazgos));
 });
 
 test('una propuesta incompleta no pasa su esquema, campo por campo; la completa sí', () => {

@@ -134,6 +134,11 @@ test('las sumas del embudo cuadran: las campañas suman lo de anuncios, y el gas
   }
   const diario = (c.diario.data as { date_start: string; spend: string }[]).filter((f) => f.date_start >= ULTIMAS.desde && f.date_start <= '2026-11-29');
   assert.ok(Math.abs(diario.reduce((s, f) => s + Number(f.spend), 0) - r.deAnuncios.gasto) < 0.05);
+  // Las personas que hicieron clic son las del campo único de Meta, no los clics (S11 del revisor de la fase 8).
+  const semanal = (c.semanal.data as { date_start: string; clicks: string; unique_inline_link_clicks: string }[]).filter((f) => f.date_start >= ULTIMAS.desde && f.date_start <= '2026-11-29');
+  const unicos = semanal.reduce((s, f) => s + Number(f.unique_inline_link_clicks), 0);
+  assert.notEqual(unicos, semanal.reduce((s, f) => s + Number(f.clicks), 0), 'los sintéticos no distinguen clics de personas: la prueba sería ciega');
+  assert.equal(r.deAnuncios.clicsUnicos, unicos);
   for (const x of [...r.campanas, r.deAnuncios, r.sinCampana]) assert.ok(x.agendadas >= x.llegaron && x.llegaron >= x.iniciaron);
   assert.equal(r.sinCampana.costoPorCita, null, 'lo que no viene de una campaña no tiene costo por cita');
   assert.ok(Math.abs(r.deAnuncios.costoPorCita! - r.deAnuncios.gasto / r.deAnuncios.agendadas) < 1e-9);

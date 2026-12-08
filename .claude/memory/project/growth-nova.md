@@ -1,6 +1,13 @@
 # Growth NOVA: en qué quedamos
 
-**Al día al:** 2026-12-07
+**Al día al:** 2026-12-08
+
+> 08/12 (fase 8, cierre del PRP-025; rama `growth-nova/cerebro-validacion`; la 7 entró con #426 y #427): el revisor fresco
+> halló H1 a H4 (anulación de después en una semana pasada, «la última entrega» por semana y no por anotación —
+> `gn_entregas.semana`—, el escrito que dice lo contrario —`loQueDice`— y anular lo ya aplicado) y 14 sabotajes en verde:
+> todos cerrados con prueba y contraprueba. La página publica sus datos (`data-prueba="origen"`) y el recorrido exige la
+> procedencia. Sin firmar: la revisión de la AISIA para clínicas dentales (DD-1 a DD-5) y el CDC del catálogo 0.3.0.
+> Abierto para el laboratorio: «no pausar lo que otra manda probar» no se dispara con los lotes de hoy (Gotchas del PRP).
 
 > 07/12 (noche, fase 7): la vista del laboratorio del PRP-025 (rama `growth-nova/cerebro-vista`; la 6 entró con el
 > #425): `/laboratorio-cerebro-anuncios` (`src/features/cerebro-anuncios`) sobre `VistaDelCerebro`
@@ -95,6 +102,6 @@ el CDC de las reglas del supervisor (bitácora, «capa A basta»). **Abierto (de
 pyme choca con su promesa y la estrategia todavía no cruza promesas con reglas.
 
 **Why:** retomar sin rehacer el rastreo de cinco piezas ni volver a tropezar con la tarifa o la vista del trío.
-**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (189 con la fase 7 del
-PRP-025, al 07/12), y antes de cada commit `npx tsc --noEmit` en la raíz: revisa `pruebas/`, que el `tsc` de la
+**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (193 con la fase 8 del
+PRP-025, al 08/12), y antes de cada commit `npx tsc --noEmit` en la raíz: revisa `pruebas/`, que el `tsc` de la
 herramienta no ve (rojo en el validate de las fases 1 y 2). El plan por fases y sus aprendizajes viven en el PRP-024.

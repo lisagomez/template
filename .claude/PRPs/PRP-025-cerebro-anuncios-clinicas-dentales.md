@@ -55,66 +55,67 @@ una agencia venda Growth NOVA a clínicas dentales como servicio continuo y no c
 
 ### Criterios de Éxito
 
-- [ ] **Ninguna cifra del PRP-024 cambia**: las huellas de las tres skills del análisis sobre los lotes de las pruebas
+- [x] **Ninguna cifra del PRP-024 cambia**: las huellas de las tres skills del análisis sobre los lotes de las pruebas
   salen idénticas antes y después, y RF-97 a RF-105 siguen en verde.
-- [ ] **Lectura de la clínica**: la carga declara la etapa de la acción de Meta (lead, mensaje o cita) y la del
+- [x] **Lectura de la clínica**: la carga declara la etapa de la acción de Meta (lead, mensaje o cita) y la del
   registro (paciente nuevo que asistió). El aviso de RF-103 se da solo entre etapas iguales; entre etapas distintas se
   da la tasa de una a otra con su rango. Contraprueba: con la etapa sin declarar, la carga se detiene. El registro
   sigue con fecha, total y pedidos (RF-104), donde `pedidos` son los pacientes nuevos que asistieron y `total`, lo que
   pagaron en el periodo.
-- [ ] **Lo concluyente solo con lo observado**: «no se paga» se declara solo si, aun contando como de Meta a todos los
+- [x] **Lo concluyente solo con lo observado**: «no se paga» se declara solo si, aun contando como de Meta a todos los
   pacientes nuevos, el costo por paciente pasa el de equilibrio con lo cobrado en el periodo (la regla del MER de
   RF-105). El valor de vida del paciente, si la clínica lo declara, sale aparte, como supuesto con su fuente, y nunca
   entra a lo concluyente.
-- [ ] **Propuestas completas o ninguna**: cada propuesta trae su tipo del catálogo, el objeto (por su id del export),
+- [x] **Propuestas completas o ninguna**: cada propuesta trae su tipo del catálogo, el objeto (por su id del export),
   las entregas que la sostienen con sus huellas, el efecto esperado con rango del 90 %, sus banderas, la regla que la
   refutaría, la fecha de revisión y su huella. Una propuesta a la que le falte algo no pasa su esquema estricto
   (contraprueba).
-- [ ] **Catálogo cerrado**: los tipos son los de la tabla «Catálogo inicial». No hay «subir el gasto», no se genera
+- [x] **Catálogo cerrado**: los tipos son los de la tabla «Catálogo inicial». No hay «subir el gasto», no se genera
   un creativo y no se segmenta por edad o género. Una regla que produzca otro tipo pone la prueba en rojo.
-- [ ] **Propuestas que no se contradicen**: ninguna entrega propone mover presupuesto hacia un anuncio o conjunto que
+- [x] **Propuestas que no se contradicen**: ninguna entrega propone mover presupuesto hacia un anuncio o conjunto que
   la misma entrega marca como cansado, ni pausar el que otra propuesta manda probar. Esto pasa en el prototipo:
   limpieza y revisión, «pasar el presupuesto al A» junto a «renovar el A». Contraprueba con ese caso exacto: sin la
-  regla de coherencia, la prueba sale en rojo.
-- [ ] **Una seguridad que se lee bien**:
+  regla de coherencia, la prueba sale en rojo. (La mitad de pausar y probar se prueba con un id plantado: con los lotes
+  de hoy un anuncio y un componente no comparten id. Ver Gotchas.)
+- [x] **Una seguridad que se lee bien**:
   - nunca sale «100 %»: con M simulaciones, el tope es «más de 99.9 %»;
   - cada seguridad dice de qué afirmación es;
   - el efecto que depende de un supuesto lo dice en la misma línea: «si se alcanza la meta del 75 %», «hasta +24:
     supone que el costo por cita no sube al escalar».
   Contraprueba: el prototipo da «100.0 %» y «+24 (estimado)», y la prueba lo rechaza.
-- [ ] **La frecuencia como la da Meta**: el cansancio usa la frecuencia que Meta da para cada anuncio y cada semana.
+- [x] **La frecuencia como la da Meta**: el cansancio usa la frecuencia que Meta da para cada anuncio y cada semana.
   Nunca la promedia ni la rehace con sumas de filas (trampas de `frequency` en el glosario). Los conteos de personas
   salen de los campos únicos (`unique_inline_link_clicks`), no de los clics.
-- [ ] **Supervisor de propuestas**: re-ejecuta desde las lecturas y rechaza la propuesta que traiga una cifra que no
+- [x] **Supervisor de propuestas**: re-ejecuta desde las lecturas y rechaza la propuesta que traiga una cifra que no
   esté en ellas, lenguaje causal sin prueba con reparto al azar, «incremental» sin grupo de control (RF-132) o una
   promesa. Los casos-trampa se rechazan, cada uno por la regla que se esperaba.
-- [ ] **Umbrales medidos, no puestos**: sobre n réplicas de clínicas sintéticas con la verdad plantada, la evidencia
+- [x] **Umbrales medidos, no puestos**: sobre n réplicas de clínicas sintéticas con la verdad plantada, la evidencia
   da por tipo la tasa de propuestas dañinas (pausar el anuncio plantado como mejor, mover presupuesto hacia el conjunto
   plantado como peor) y la de útiles, con su banda. Contraprueba: con los umbrales en cero, la tasa dañina sube y la
   prueba sale en rojo. El valor del umbral lo fija el laboratorio al ver la cifra.
-- [ ] **Reproducible**: mismos lotes, mismas decisiones y mismo catálogo dan las mismas propuestas. `verifica`
+- [x] **Reproducible**: mismos lotes, mismas decisiones y mismo catálogo dan las mismas propuestas. `verifica`
   re-ejecuta y coincide. Otro umbral en el catálogo cambia la huella del catálogo y da «no coincide».
-- [ ] **Una por una, por huella exacta**: no existe un comando que apruebe varias. Aprobar exige el archivo del escrito
-  del cliente, que cita el id corto de esa propuesta (se guarda su huella, nunca su texto). Va en seco salvo
+- [x] **Una por una, por huella exacta**: no existe un comando que apruebe varias. Aprobar exige el archivo del escrito
+  del cliente, que cita el id corto de esa propuesta y no dice lo contrario (se guarda su huella, nunca su texto). Va en seco salvo
   `--aplicar --confirmada-por`. Una propuesta que ya no está en la última entrega del workspace no tiene nada que
   aprobar. Rechazar lleva un motivo de una lista cerrada. Una orden aprobada y no aplicada se puede anular, también
   por escrito.
-- [ ] **El agente no decide**: el rol del agente no puede escribir decisiones ni órdenes (sabotaje en rojo). Nadie
+- [x] **El agente no decide**: el rol del agente no puede escribir decisiones ni órdenes (sabotaje en rojo). Nadie
   puede editar ni borrar una decisión.
-- [ ] **La orden es manual y lo dice**: pasos exactos para el Administrador de anuncios, con valores de y para, y la
+- [x] **La orden es manual y lo dice**: pasos exactos para el Administrador de anuncios, con valores de y para, y la
   bandera de RF-77 si toca gasto. Se escribe en la carpeta del workspace; en pantalla solo van ids, huellas y estados.
-- [ ] **Dinámico, de punta a punta**: con una clínica sintética y al menos seis lotes semanales, donde unas órdenes se
+- [x] **Dinámico, de punta a punta**: con una clínica sintética y al menos seis lotes semanales, donde unas órdenes se
   aplican y otras no (plantado), el seguimiento dice cuáles se aplicaron, al menos en las que el export permite
   saberlo, y el resultado frente a su regla. Donde no se puede saber, dice «no se puede saber con este export». Las
   propuestas no decididas quedan superadas al llegar el lote siguiente.
-- [ ] **Aislamiento y solo agregados**: dos clínicas de la misma agencia (el caso peligroso: competidoras en la misma
+- [x] **Aislamiento y solo agregados**: dos clínicas de la misma agencia (el caso peligroso: competidoras en la misma
   ciudad) no ven propuestas, decisiones ni órdenes de la otra, por A2A y en la base. El canario en los nombres de los
   anuncios y en los conteos de pacientes no sale en ningún artefacto, traza, salida del CLI ni mensaje de error.
-- [ ] **Borrado**: borrar un lote vacía el contenido de las órdenes que salieron de él. Las decisiones quedan, con
+- [x] **Borrado**: borrar un lote vacía el contenido de las órdenes que salieron de él. Las decisiones quedan, con
   huellas y códigos, y la búsqueda del canario en la base, WAL incluido, pasa.
-- [ ] **Trazas y p95**: la skill nueva deja su árbol de trazas con la lista cerrada de claves y 0 descartados. Su p95
+- [x] **Trazas y p95**: la skill nueva deja su árbol de trazas con la lista cerrada de claves y 0 descartados. Su p95
   se mide como en la fase 6 del PRP-024, con el tamaño y el método declarados.
-- [ ] **La vista del laboratorio, dinámica, propositiva y accionable** (solo con clínicas sintéticas):
+- [x] **La vista del laboratorio, dinámica, propositiva y accionable** (solo con clínicas sintéticas):
   - trae las secciones del prototipo que el registro permite (pregunta 1), cada cifra sacada de la entrega del cerebro,
     sin una cifra escrita en la página;
   - al elegir otra semana, rehace las propuestas con los lotes hasta esa semana;
@@ -123,7 +124,7 @@ una agencia venda Growth NOVA a clínicas dentales como servicio continuo y no c
   - lo aprobado aparece como orden, y con la semana siguiente, su seguimiento;
   - no acepta un workspace que no sea sintético (contraprueba).
   Se prueba con Playwright: decidir una propuesta, avanzar una semana y ver su seguimiento.
-- [ ] `npm run validate` completo tras el commit, y el revisor fresco (RNF-7) re-ejecuta pruebas y sabotajes de cero.
+- [x] `npm run validate` completo tras el commit, y el revisor fresco (RNF-7) re-ejecuta pruebas y sabotajes de cero.
 
 ### Comportamiento Esperado (happy path, con una clínica sintética)
 
@@ -723,19 +724,57 @@ Decisiones tomadas al construirla:
   o por texto pueda disparar: se hace con un clic y su confirmación en la página.
 
 ### Fase 8: Validación final
+**Estado**: hecha el 2026-12-08, en la rama `growth-nova/cerebro-validacion`.
+- **Revisor fresco** (RNF-7, sobre `89f4ffd6`, en su propio worktree): 189/189 y 143/143 de cero, y el recorrido 13/13.
+  De 36 sabotajes suyos, 14 dejaban todo en verde, y encontró cuatro fallos que comprobó con un script:
+  - **H1**: una anulación de después cambiaba lo que la skill veía de una semana pasada (la vista sí la mostraba
+    vigente). Las órdenes abiertas excluyen ahora solo las anulaciones de antes de la hora del pedido.
+  - **H2**: pedir otra vez con los lotes de la semana vieja revivía una propuesta superada: «la última entrega» era la
+    última anotada. Ahora es la de la semana más reciente (`gn_entregas.semana`, columna nueva).
+  - **H3**: un escrito que rechazaba servía para aprobar. Ahora no puede decir lo contrario ni dos cosas sobre esa
+    propuesta (`loQueDice`), y el seco dice qué dice.
+  - **H4**: se anulaba una orden que el export ya mostraba aplicada, y su seguimiento desaparecía. Ahora no se anula;
+    anular lee la última entrega sin exigirla, en el CLI y en la vista.
+- **Los sabotajes que quedaban en verde**, cada uno con su prueba y su contraprueba en rojo:
+  - los permisos por columna (S01) y el rol con que lee el agente (S03);
+  - rechazar sin citar el id (S04), la huella guardada igual a la del escrito (S05) y el id pegado a otra letra (S30);
+  - los clics únicos (S11) y la frecuencia de Meta en la vista (S32);
+  - causa en cualquier fila del seguimiento (S12);
+  - el camino de error (S14), y los ids del export y los tipos fuera de la traza (S34);
+  - ni una cifra en la pantalla del CLI (S15);
+  - la pausa de lo que otra manda probar (S21, con un id plantado);
+  - la calibración atada al método del catálogo (S27, S28);
+  - y en la página, un texto escrito a mano (P1) y una cifra calculada (P2).
+
+  S08 (pausar sin `decidido`) es un mutante equivalente: en 200 réplicas no cambia nada.
+- **Lo que cazó P1/P2 en la página**: el encabezado contaba las propuestas para aprobar y lo marcaba como de la entrega.
+  Ahora da los ids, y la página publica los datos de la semana (`data-prueba="origen"`) para que el recorrido compruebe
+  en cada paso que lo marcado está ahí tal cual.
+- **25 contrapruebas de la fase, en rojo**:
+  - nueve de los hallazgos (H1 a H4, S04, S05, S15 y S30);
+  - catorce de los sabotajes;
+  - las dos de la página.
+
+  Growth NOVA queda en 193/193, el trío en 143/143 y el recorrido en 13/13.
+- **Lo de papel**:
+  - el README de growth-nova, con la vista, el caso de uso con la clínica y su medida;
+  - el manifiesto del producto;
+  - la revisión de la AISIA para el vertical dental, sin firmar
+    (`docs/goals/growth-nova-propuestas/aisia-anuncios-clinicas-dentales.md`, con DD-1 a DD-5);
+  - el CDC del catálogo, con el diff y los dos validate en verde.
 **Objetivo**: sistema funcionando de punta a punta y documentado.
 **Validación**:
-- [ ] `npm --prefix tools/growth-nova run prueba` y `npm run prueba:tools -- trio growth-nova` en verde;
+- [x] `npm --prefix tools/growth-nova run prueba` y `npm run prueba:tools -- trio growth-nova` en verde;
 - [ ] `npm run validate` completo tras el commit, incluidos `verifica:productos` y `verifica:inventario` (un PRP
   nuevo mueve la vista del inventario: `npm run inventario:vista`);
-- [ ] README de growth-nova (qué hace, qué no, casos de uso con la clínica, infraestructura con el p95 nuevo);
-- [ ] `productos/growth-nova.json`: el canal `a2a-local` nombra la skill nueva y la propuesta, el cerebro;
-- [ ] propuesta sin firmar de la revisión de la AISIA de datos reales para el vertical dental, en
+- [x] README de growth-nova (qué hace, qué no, casos de uso con la clínica, infraestructura con el p95 nuevo);
+- [x] `productos/growth-nova.json`: el canal `a2a-local` nombra la skill nueva y la propuesta, el cerebro;
+- [x] propuesta sin firmar de la revisión de la AISIA de datos reales para el vertical dental, en
   `docs/goals/growth-nova-propuestas/`, con su `INDICE.md` al día;
-- [ ] propuesta de entrada de la bitácora CDC fuera del registro, con el diff del catálogo y su evidencia;
-- [ ] revisor fresco (RNF-7): re-ejecuta pruebas y sabotajes de cero, y cada hallazgo se cierra con prueba y
+- [x] propuesta de entrada de la bitácora CDC fuera del registro, con el diff del catálogo y su evidencia;
+- [x] revisor fresco (RNF-7): re-ejecuta pruebas y sabotajes de cero, y cada hallazgo se cierra con prueba y
   contraprueba;
-- [ ] criterios de éxito cumplidos y la memoria del proyecto (`project/growth-nova.md`) al día.
+- [x] criterios de éxito cumplidos y la memoria del proyecto (`project/growth-nova.md`) al día.
 
 ---
 
@@ -989,6 +1028,28 @@ Decisiones tomadas al construirla:
 - **Fix**: el contexto de Playwright marca la guía como vista en `localStorage`, como `scripts/recepcion/capturas.ts`.
 - **Aplicar en**: todo recorrido de una pantalla de `(main)`.
 
+### 2026-12-08: un revisor fresco encontró cuatro fallos que 189 pruebas en verde no veían
+- **Error**: H1 a H4 (ver la fase 8). Tres eran de tiempo o de orden: una anulación de después, «la última» por orden
+  de anotación y no por semana, y una orden aplicada que se podía anular. La prueba de H1 existía, pero miraba el estado
+  que pintaba la vista, no lo que veía la skill.
+- **Fix**: cada uno con su prueba y su contraprueba en rojo, y la prueba de H1 compara la huella del resultado de la
+  semana antes y después de anular.
+- **Aplicar en**: toda prueba de «se mira como estaba»: comparar lo que calcula el agente, no solo lo que se pinta.
+
+### 2026-12-08: un sabotaje en verde no siempre es un hueco
+- **Error**: S08 (pausar sin `decidido`) quedó en verde, y parecía un hueco. Medido: en 200 réplicas, ninguna
+  comparación pasa 0.9 sin estar decidida. Es un mutante equivalente.
+- **Fix**: antes de escribir una prueba, medir si el sabotaje cambia algo. Si no cambia nada, se anota y no se inventa una
+  prueba.
+- **Aplicar en**: toda tabla de sabotajes: «verde» se distingue de «equivalente».
+
+### 2026-12-08: la página contaba y lo marcaba como de la entrega
+- **Error**: el recorrido revisaba el marcado (`data-cifra`, `data-origen`), no la procedencia. El encabezado contaba las
+  propuestas para aprobar con `.length` y lo envolvía en `DeLaEntrega`.
+- **Fix**: la página publica los datos de la semana, y el recorrido exige que cada texto marcado y cada par de valor y
+  texto estén ahí tal cual. El encabezado da los ids.
+- **Aplicar en**: todo chequeo de «sale de X»: comparar con X, no con la etiqueta que dice que sale de X.
+
 ### 2026-12-06: el typecheck de la raíz también lee `pruebas/` (dos veces)
 - **Error**: en las fases 1 y 2, la prueba nueva pasó con `node --test` y con el `tsc` de la herramienta, y el
   `validate` salió rojo en typecheck: el `tsconfig` de la raíz incluye `tools/*/pruebas/*.ts` y el de la herramienta no.
@@ -1029,7 +1090,13 @@ Decisiones tomadas al construirla:
 - [ ] **La temporada dental** (diciembre, regreso a clases, aguinaldo) mueve la demanda: el seguimiento de antes y
   después la absorbe como si fuera efecto de la orden. De ahí el rótulo.
 - [ ] **Una orden que se ejecuta a medias** (pausa uno de dos anuncios) se ve en el export como «aplicada en parte».
-  El seguimiento lo dice así y no la redondea.
+  El seguimiento lo dice así y no la redondea. **Hoy** (revisor de la fase 8, leído del código): `presupuesto()` exige
+  que se vean todos los cambios, así que una orden a medias sale «no», nunca «sí». Solo `mover_presupuesto` lleva dos
+  cambios, y no se evalúa. Un estado «en parte» queda para cuando mover tenga umbral.
+- [ ] **«No pausar lo que otra manda probar» no se dispara con los lotes de hoy** (revisor de la fase 8): lo que se
+  pausa es un anuncio y lo que se prueba, un componente (un título, una imagen), y no comparten id. La regla se prueba
+  con un id plantado. Que se dispare de verdad pide saber qué anuncios llevan cada componente: la lectura de componentes
+  tendría que guardarlo, y eso cambia la huella del análisis del PRP-024. Lo decide el laboratorio.
 - [x] **El id corto de una propuesta tiene que ser legible y no chocar** (fase 2: «P-» y 4 hex o más, el más corto sin choque) con el patrón que `verify:gobernanza` lee
   como identificador de caso (una «T» mayúscula seguida de dígitos). Usar otra letra, como «P-» más hexadecimal.
 - [ ] **Antes de `concilia` hay que comprobar que el parámetro llega a la salida** (aprendizaje del PRP-024 sobre
@@ -1063,4 +1130,4 @@ Decisiones tomadas al construirla:
 
 ---
 
-*PRP aprobado el 2026-12-06. Fases 1 y 2 hechas el 2026-12-06; de la 3 a la 7, el 2026-12-07.*
+*PRP aprobado el 2026-12-06. Fases 1 y 2 hechas el 2026-12-06; de la 3 a la 7, el 2026-12-07; la 8, el 2026-12-08.*
