@@ -2,6 +2,12 @@
 
 **Al día al:** 2026-12-07
 
+> 07/12 (noche, fase 7): la vista del laboratorio del PRP-025 (rama `growth-nova/cerebro-vista`; la 6 entró con el
+> #425): `/laboratorio-cerebro-anuncios` (`src/features/cerebro-anuncios`) sobre `VistaDelCerebro`
+> (`src/laboratorio/vista-cerebro.ts`): la skill en proceso, almacén PGlite en memoria, solo sintéticos, se decide solo
+> en el presente. PGlite va en `serverExternalPackages`, y el `dist` que importa Next no usa `new URL(rel,
+> import.meta.url)` (`src/comun/ruta.ts`). Recorrido con Playwright: `src/features/cerebro-anuncios/pruebas/recorrido.mjs`.
+
 > 07/12 (noche): la fase 6 del PRP-025 (rama `growth-nova/cerebro-lazo`; la 5 entró con el #424): el seguimiento de
 > cada orden abierta (`src/cerebro/seguimiento.ts`): «aplicada» leída del export o «no se puede saber», y la regla de la
 > orden tal cual, con el rango al nivel del catálogo. El laboratorio eligió el 95 % al ver `evidencia/seguimiento-cerebro.json`
@@ -89,6 +95,6 @@ el CDC de las reglas del supervisor (bitácora, «capa A basta»). **Abierto (de
 pyme choca con su promesa y la estrategia todavía no cruza promesas con reglas.
 
 **Why:** retomar sin rehacer el rastreo de cinco piezas ni volver a tropezar con la tarifa o la vista del trío.
-**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (157 con la fase 4 del
+**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (188 con la fase 7 del
 PRP-025, al 07/12), y antes de cada commit `npx tsc --noEmit` en la raíz: revisa `pruebas/`, que el `tsc` de la
 herramienta no ve (rojo en el validate de las fases 1 y 2). El plan por fases y sus aprendizajes viven en el PRP-024.

@@ -1,0 +1,78 @@
+{
+  "base": "local",
+  "pasos": [
+    {
+      "paso": 1,
+      "que": "la clinica de cero, semana 4",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "paso": 2,
+      "que": "semana 8: el semaforo en su orden",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "paso": 3,
+      "que": "aprobar muestra el seco",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "paso": 4,
+      "que": "confirmar emite la orden",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "paso": 5,
+      "que": "rechazar con motivo",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "paso": 6,
+      "que": "semana 9: el seguimiento de la orden",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "paso": 7,
+      "que": "semana anterior: solo lectura",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "paso": 8,
+      "que": "otra semilla, otras cifras",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "paso": 9,
+      "que": "el anuncio cansado vigila",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "paso": 10,
+      "que": "el consultorio y el embudo",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "paso": 11,
+      "que": "el cansancio",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "paso": 12,
+      "que": "el mensaje y el rastro",
+      "ok": true,
+      "detalle": ""
+    }
+  ],
+  "erroresDeConsola": 0
+}

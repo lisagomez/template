@@ -30,7 +30,7 @@
  */
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { rutaDesde } from '../comun/ruta.js';
 import { errorVisible, type Obs, type SpanVivo } from '../../../plataforma/dist/obs/index.js';
 import { hogarDe, leeInquilinosReales, preparaHogar, type Hogar } from '../anuncios/hogar.js';
 import { huellaDeBytes, LoteRechazado, preparaLote } from '../anuncios/lotes.js';
@@ -50,8 +50,8 @@ import { decide, listaPropuestas, quitaOrdenes, todas } from './cerebro-cli.js';
 export interface Resultado { readonly codigo: number; readonly salida: string }
 export interface EntornoDeAnuncios { readonly home: string | undefined; readonly repo: string; readonly ahora?: () => Date }
 
-const PAQUETE = fileURLToPath(new URL('../../', import.meta.url));
-const REPO = fileURLToPath(new URL('../../../../', import.meta.url));
+const PAQUETE = rutaDesde(import.meta.url, '../../');
+const REPO = rutaDesde(import.meta.url, '../../../../');
 const TIPOS = ['componentes', 'prueba_ab', 'conciliacion'] as const;
 type Tipo = (typeof TIPOS)[number];
 /** Lo que se carga: los tres lotes del análisis y los tres que solo lee el cerebro, solo en un workspace ficticio. */

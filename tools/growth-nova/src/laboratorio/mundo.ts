@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { rutaDesde } from '../comun/ruta.js';
 import * as xml from '../../../extractor-documental/dist/xml/index.js';
 import { ESPEC_DISTRIBUIDORA } from '../../../crecimiento-demostrado/dist/sinteticos/index.js';
 import { cargaInquilinos } from '../../../landing-nicho/dist/index.js';
@@ -19,8 +19,8 @@ import type { PlantillaDeSupuestos } from '../terminos/caso.js';
 import type { ContextoDeReunion } from '../casos-uso/casos.js';
 import { NOMBRE_PROPIO, RFC_PROPIO, POLITICAS, catalogoCsv, cfdiDeLaPyme, costosCsv, reunionesDeLaPyme } from '../sinteticos/index.js';
 
-export const REPO = fileURLToPath(new URL('../../../../', import.meta.url));
-export const HERRAMIENTA = fileURLToPath(new URL('../../', import.meta.url));
+export const REPO = rutaDesde(import.meta.url, '../../../../');
+export const HERRAMIENTA = rutaDesde(import.meta.url, '../../');
 export const leeDelRepo = (ruta: string): string | null => (existsSync(join(REPO, ruta)) ? readFileSync(join(REPO, ruta), 'utf8') : null);
 
 /** La llave del seudónimo de clientes de la pyme sintética: de laboratorio, nunca un secreto real. */

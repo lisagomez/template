@@ -1635,6 +1635,66 @@
       "bytes": 118703
     },
     {
+      "ruta": "docs/goals/growth-nova-cerebro-vista/01-la-clinica-de-cero-semana-4.webp",
+      "sha256": "sha256:cfb971196def532b8b8dc9aa4ba170bd060fe01b916e5d436232eeb1e2ef4a8b",
+      "bytes": 40500
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-vista/02-semana-8-el-semaforo-en-su-orden.webp",
+      "sha256": "sha256:9cb60cca9f1f73be8aeb0bf02e46db365856c5a524887ef11b3973e96c11435a",
+      "bytes": 29192
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-vista/03-aprobar-muestra-el-seco.webp",
+      "sha256": "sha256:a5b1bb01ecd1d04139a94844a0c64b334979dcf57f563c6faf32fa47e995d797",
+      "bytes": 34160
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-vista/04-confirmar-emite-la-orden.webp",
+      "sha256": "sha256:88f3f16191903173aa8bc7973828a16e31321bfd2b17b3669eb653c1344c38dd",
+      "bytes": 20334
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-vista/05-rechazar-con-motivo.webp",
+      "sha256": "sha256:dd70b46b61e89c7899aeca8f20472fdee5315c5152a1b03cbd5515081f1a0ad6",
+      "bytes": 16840
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-vista/06-semana-9-el-seguimiento-de-la-orden.webp",
+      "sha256": "sha256:7e89b7f3439cabc1d176c2791d591a4a5493753786bb66e8bd10f4a21e59619c",
+      "bytes": 21822
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-vista/07-semana-anterior-solo-lectura.webp",
+      "sha256": "sha256:80c297e88604db17709e5935c2997bd16240e4bea76be572dc4d9301954b18ba",
+      "bytes": 6326
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-vista/08-otra-semilla-otras-cifras.webp",
+      "sha256": "sha256:85c701b41d93e641fa98905df5e91c66eb9202160ef8b8b317c54010621ac247",
+      "bytes": 28334
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-vista/09-el-anuncio-cansado-vigila.webp",
+      "sha256": "sha256:7e9295b3aaf1945981b500e6d560528ffca84c088d42f3f027f7522b7bf38321",
+      "bytes": 36332
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-vista/10-el-consultorio-y-el-embudo.webp",
+      "sha256": "sha256:998d591fbd74fbeaeb3837f74a243ab853bf9c022f85b7f940b68d1e687249a1",
+      "bytes": 27856
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-vista/11-el-cansancio.webp",
+      "sha256": "sha256:1e382fe9708f9c05a1b9290f0e63bd89c12f180c84e46e51d26e0d7e2f0c9b02",
+      "bytes": 30242
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-vista/12-el-mensaje-y-el-rastro.webp",
+      "sha256": "sha256:2151da2fd3243f890fb6d8d34750f3d5293b353a806eccf7e3454ab0a67286e6",
+      "bytes": 20362
+    },
+    {
       "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-01-la-mesa-abre-con-el-compositor-y-el-aviso.jpg",
       "sha256": "sha256:6c438a14ce98c3604f5f3ec90ccba562886683038bb13ae6baeade77b71d341d",
       "bytes": 81653,

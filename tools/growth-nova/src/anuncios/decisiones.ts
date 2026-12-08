@@ -164,17 +164,36 @@ export function estadoDeOrden(o: OrdenGuardada, ds: readonly DecisionDeLaClinica
   return Date.parse(o.venceEn) > ahora.getTime() ? 'vigente' : 'vencida';
 }
 
+/** Lo decidido de una propuesta, a la hora dada: lo comparten `anuncios-propuestas` y la vista del laboratorio (fase 7). */
+export type EstadoDePropuesta =
+  | { readonly es: 'sin_decidir' | 'no_se_aprueba' }
+  | { readonly es: 'rechazada'; readonly motivo: string | null }
+  | { readonly es: 'aprobada'; readonly orden: string | null; readonly estadoDeLaOrden: ReturnType<typeof estadoDeOrden> | null };
+
+export function estadoDePropuesta(p: Propuesta, ds: readonly DecisionDeLaClinica[], os: readonly OrdenGuardada[], ahora: Date): EstadoDePropuesta {
+  const d = decidida(ds, p.huella);
+  if (!d) return { es: p.semaforo === 'actuar' ? 'sin_decidir' : 'no_se_aprueba' };
+  if (d.accion === 'rechaza') return { es: 'rechazada', motivo: d.motivo };
+  const o = os.find((x) => x.propuesta === p.huella);
+  return { es: 'aprobada', orden: o?.orden ?? null, estadoDeLaOrden: o ? estadoDeOrden(o, ds, ahora) : null };
+}
+
+/** El estado en una línea, en códigos: «sin decidir», «rechazada (motivo)», «aprobada · orden O-… vigente». */
+export function textoDeEstado(e: EstadoDePropuesta): string {
+  switch (e.es) {
+    case 'sin_decidir': return 'sin decidir';
+    case 'no_se_aprueba': return 'no se aprueba';
+    case 'rechazada': return `rechazada (${e.motivo})`;
+    case 'aprobada': return `aprobada · orden ${e.orden ?? '?'} ${e.estadoDeLaOrden ?? ''}`.trim();
+  }
+}
+
 /**
  * `anuncios-propuestas`: cada propuesta con su id, semáforo, tipo, huella, banderas y lo decidido; y las órdenes, con su
  * seguimiento en la última entrega (si se ve aplicada y el resultado frente a su regla, en códigos). Sin cifras.
  */
 export function lineasDePropuestas(espacio: string, u: UltimaEntrega, ds: readonly DecisionDeLaClinica[], os: readonly OrdenGuardada[], ahora: Date): string[] {
-  const estado = (p: Propuesta): string => {
-    const d = decidida(ds, p.huella);
-    if (!d) return p.semaforo === 'actuar' ? 'sin decidir' : 'no se aprueba';
-    const o = os.find((x) => x.propuesta === p.huella);
-    return d.accion === 'rechaza' ? `rechazada (${d.motivo})` : `aprobada · orden ${o?.orden ?? '?'} ${o ? estadoDeOrden(o, ds, ahora) : ''}`.trim();
-  };
+  const estado = (p: Propuesta): string => textoDeEstado(estadoDePropuesta(p, ds, os, ahora));
   const tipoDe = (propuesta: string) => ds.find((d) => d.propuesta === propuesta)?.tipo ?? '?';
   const sigue = (orden: string) => {
     const x = u.propuestas.seguimiento.find((s) => s.orden === orden);

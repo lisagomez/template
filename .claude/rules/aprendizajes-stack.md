@@ -66,6 +66,11 @@ los `paths:`; en opencode, siempre. Un error crítico que aplique a TODO va a `A
   `src/` (el venv del banco revienta; un clon limpio no lo ve). Sondeos por `execFile` a un script (como `scripts/laboratorio-voz/maquina.mjs`), `fs` solo
   sobre temporales de `mkdtemp`, o `/*turbopackIgnore: true*/` en el primer argumento.
 
+### 2026-12-07: Turbopack reescribe `new URL(rel, import.meta.url)` en el `dist` de una herramienta
+- Lo toma por un recurso del bundle: con un archivo, `fs` rechaza su `URL` («Received an instance of URL»); con una carpeta,
+  «Module not found». `join(dirname(fileURLToPath(import.meta.url)), rel)` sí da la ruta real. PGlite (WASM) va en
+  `serverExternalPackages` (PRP-025, fase 7).
+
 ### 2026-09-20: `npm install` poda lo no declarado (Playwright desapareció): lo que un guion importa se declara pineado.
 
 ### 2026-09-20: Node avisa `MODULE_TYPELESS_PACKAGE_JSON` al correr un `.ts` sin `type`

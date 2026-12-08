@@ -7,6 +7,8 @@
  * nunca las escribe: este módulo no exporta nada que escriba.
  */
 import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
 
 export const ETAPAS = ['descubre', 'compara', 'decide', 'conversa', 'evalua', 'arranca', 'recompra', 'retoma'] as const;
@@ -41,7 +43,11 @@ const esquemaPerfil = z.strictObject({
 
 export type Perfil = z.output<typeof esquemaPerfil>;
 
-const DIR_PERFILES = new URL('../datos/perfiles/', import.meta.url);
+/**
+ * Sin `new URL(rel, import.meta.url)`: Turbopack toma esa forma por un módulo y no compila cuando una página de Next
+ * importa esto (la vista del cerebro de anuncios llega aquí por la marca de Growth NOVA, PRP-025 fase 7). La misma URL.
+ */
+const DIR_PERFILES = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), '../datos/perfiles/'));
 
 /** Cada etapa de un perfil cae en exactamente una canónica: repetir una etapa no se acepta. */
 export function validaPerfil(crudo: unknown): Perfil {

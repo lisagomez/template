@@ -16,12 +16,13 @@ import { cargaCatalogo, type Catalogo } from '../cerebro/catalogo.js';
 import { conteoDe, deContenido, hallaEnArchivos, testigosDe } from '../anuncios/borrado.js';
 import { prorrogado, type Prorroga, type Vencimiento } from '../anuncios/plazos.js';
 import type { RegistroDeVentas } from '../creativos/conciliacion.js';
+import { rutaDesde } from '../comun/ruta.js';
 
 export const ROL_ANALISIS = 'growth_nova_analisis';
 export const ROL_CARGA = 'growth_nova_carga';
 
 /** La migración que acompaña al paquete. Se aplica en el laboratorio sobre la base de `GROWTH_NOVA_HOME`. */
-export const MIGRACION_ANUNCIOS = new URL('../../migraciones/propuesta-anuncios.sql', import.meta.url);
+export const MIGRACION_ANUNCIOS = rutaDesde(import.meta.url, '../../migraciones/propuesta-anuncios.sql');
 export const aplicaMigracion = async (db: PGlite): Promise<void> => { await db.exec(readFileSync(MIGRACION_ANUNCIOS, 'utf8')); };
 
 const SLUG = /^[a-z0-9-]+$/;
@@ -65,12 +66,14 @@ export class AlmacenDeAnuncios implements LectorDeLotes, LectorDePropuestas, Reg
   }
 
   /**
-   * Las órdenes abiertas del workspace: vigentes y sin anular. El agente las lee para no volver a proponer lo que ya se
-   * sigue; la política le esconde las borradas, y no puede escribir ninguna.
+   * Las órdenes abiertas del workspace a la hora dada: emitidas, vigentes y sin anular. El agente las lee para no volver a
+   * proponer lo que ya se sigue; la política le esconde las borradas, y no puede escribir ninguna. «Emitidas» no cambia
+   * nada con el reloj de la pared; con la vista del laboratorio (fase 7), que mira una semana anterior, una orden de
+   * después todavía no existe.
    */
   async ordenesAbiertas(a: Ambito, ahora: Date): Promise<{ orden: string; contenido: string }[]> {
     const r = await enInquilino(this.db, ajustes(a), ROL_ANALISIS, (tx) => tx.query<{ orden: string; contenido: string }>(
-      `select o.orden, o.contenido from gn_ordenes o where o.vence_en > $1
+      `select o.orden, o.contenido from gn_ordenes o where o.vence_en > $1 and o.emitida_en <= $1
          and not exists (select 1 from gn_decisiones d where d.propuesta = o.propuesta and d.accion = 'anula') order by o.orden`, [ahora]));
     return r.rows;
   }

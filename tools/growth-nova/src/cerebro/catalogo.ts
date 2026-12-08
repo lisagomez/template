@@ -8,7 +8,7 @@
  * entrega y en cada propuesta: otro catálogo da otras propuestas, y `verifica` lo ve. Cambiarlo es CDC.
  */
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { rutaDesde } from '../comun/ruta.js';
 import { z } from 'zod';
 import { huella } from '../comun/huella.js';
 
@@ -70,7 +70,7 @@ export function leeCatalogo(x: unknown): Catalogo {
   return r.data;
 }
 
-export const RUTA_CATALOGO = fileURLToPath(new URL('../../catalogo/propuestas.json', import.meta.url));
+export const RUTA_CATALOGO = rutaDesde(import.meta.url, '../../catalogo/propuestas.json');
 
 /** El catálogo del repo, validado. */
 export function cargaCatalogo(ruta = RUTA_CATALOGO): Catalogo {

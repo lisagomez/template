@@ -23,7 +23,8 @@ interface Resultado { readonly codigo: number; readonly salida: string }
 
 export const SOLO_FICTICIOS = 'las propuestas son solo para un workspace ficticio: una clínica real espera la revisión de la AISIA para el vertical dental';
 const HUELLA = /^sha256:[0-9a-f]{64}$/;
-const ID_DE_PERSONA = /^[a-z0-9][a-z0-9._-]{0,63}$/i;
+/** Un id de persona (letras, números, punto o guion), no un nombre: lo exigen el CLI y la vista del laboratorio. */
+export const ID_DE_PERSONA = /^[a-z0-9][a-z0-9._-]{0,63}$/i;
 const ORDEN = /^O-[0-9a-f]{12}$/;
 
 /** Todos los valores de una opción repetida, en orden. */
