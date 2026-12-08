@@ -87,11 +87,14 @@
   - La definición de «dañina» de `lanzar_prueba_ab` (probar dos componentes que rinden igual en la verdad) es una
     elección declarada en la evidencia.
 - **Gate aplicado**:
-  - diff revisado ☐;
+  - diff revisado ☐: `git diff b7520a65 3c47e2c7 -- tools/growth-nova/catalogo/propuestas.json` (del 0.1.0 de la fase 2
+    al 0.3.0 de la fase 6, 8 líneas agregadas y 7 quitadas); el código que lo aplica, en los PR #422 y #425;
   - contrapruebas ☑: con los umbrales en cero, la tasa dañina sube en cada tipo; con un umbral que no cumple el
     criterio, la prueba sale en rojo; sin rango, el seguimiento dice al revés una de cada cuatro veces;
   - regresión ☑ (capa A: `npm run regresion` 209/209; capa B: no la corre el agente, y el catálogo no toca ningún skill,
     prompt ni modelo);
-  - `taskset -c 0-3 npm run validate` tras el commit ☐ (se marca con el resultado de los PR de las fases 3 y 6 del PRP-025);
+  - `taskset -c 0-3 npm run validate` tras el commit ☑: 43/43 en verde en el PR de la fase 3 (#422, árbol
+    `2a50994051fa`) y en el de la fase 6 (#425, árbol `b81b49329084`). La fase 7 (#426 y #427) no toca el catálogo, y su
+    huella sigue igual en `main`;
   - aprobación humana ☐.
 - **Aprobado por**: lo escribe el laboratorio al firmar.
