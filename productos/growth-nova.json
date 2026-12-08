@@ -76,7 +76,8 @@
  ],
  "activos": {
   "propios": [
-   "TPL-growth-nova"
+   "TPL-growth-nova",
+   "TPL-feature-cerebro-anuncios"
   ],
   "componentes": [
    {
