@@ -15,6 +15,7 @@
  *   anuncios-prorroga --inquilino <ws> --lote <id> --dias <n> --peticion <archivo> --persona <id> [--aplicar --confirmada-por <id>]
  *   anuncios-vencidos [--inquilino <ws>] [--dias <n>]
  *   anuncios-propuestas, anuncios-decide: ver `cerebro-cli.ts` (PRP-025, fase 5)
+ *   anuncios-conecta, anuncios-desconecta: ver `meta-cli.ts` (PRP-026, fase 2)
  *
  * En pantalla nunca va una cifra ni un nombre del cliente: ids, huellas, conteos y rutas. Lo que lo lee es el modelo
  * del laboratorio, y los mensajes de los lectores pueden traer fechas o nombres: el detalle de un error va a la carpeta
@@ -46,9 +47,16 @@ import { SKILL_PROPUESTAS } from '../anuncios/propuestas.js';
 import { esReal } from '../a2a/anuncios.js';
 import type { EntregaDePropuestas } from '../cerebro/salida.js';
 import { decide, listaPropuestas, quitaOrdenes, todas } from './cerebro-cli.js';
+import { conecta, desconecta } from './meta-cli.js';
 
 export interface Resultado { readonly codigo: number; readonly salida: string }
-export interface EntornoDeAnuncios { readonly home: string | undefined; readonly repo: string; readonly ahora?: () => Date }
+export interface EntornoDeAnuncios {
+  readonly home: string | undefined;
+  readonly repo: string;
+  readonly ahora?: () => Date;
+  /** El `fetch` de los comandos de Meta (PRP-026). Las pruebas pasan uno que no sale de 127.0.0.1. */
+  readonly fetch?: (url: URL, init: RequestInit) => Promise<Response>;
+}
 
 const PAQUETE = rutaDesde(import.meta.url, '../../');
 const REPO = rutaDesde(import.meta.url, '../../../../');
@@ -281,6 +289,8 @@ async function despacha(p: Pedido, trazas: TrazasLocales, cabeceras: Record<stri
       : comando === 'anuncios-decide' ? await decide(carpetaDe(h, a), a, real, resto, ahora, b)
       : comando === 'anuncios-verifica' ? await verifica(a, resto, b)
       : comando === 'anuncios-prorroga' ? await prorroga(a, resto, ahora, b)
+      : comando === 'anuncios-conecta' ? await conecta(h, a, real, resto, ahora, b, { fetch: p.entorno.fetch ?? ((u, i) => fetch(u, i)) })
+      : comando === 'anuncios-desconecta' ? await desconecta(h, a, resto, ahora, b)
       : await borra(h, a, resto, ahora, b);
     return await conAviso(r, a, b, ahora);
   } catch (e) {

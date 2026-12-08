@@ -14,6 +14,8 @@ export interface Hogar {
   readonly inquilinos: string;
   readonly trazas: string;
   readonly workspaces: string;
+  /** El token de Meta de cada workspace y el secreto de la app (PRP-026): archivos 600 en carpetas 700. */
+  readonly secretos: string;
 }
 
 /** La ruta real: resuelve los enlaces del tramo que ya existe y deja igual el resto. */
@@ -48,12 +50,12 @@ export function hogarDe(ruta: string | undefined, repo: string): Hogar {
   if (dentroDe(raiz, real(repo))) throw new Error('GROWTH_NOVA_HOME resuelve dentro del repo: los datos de un cliente no pueden vivir ahí');
   const otro = repoQueContiene(raiz);
   if (otro) throw new Error(`GROWTH_NOVA_HOME resuelve dentro de un repo git (${otro}): los datos de un cliente no pueden vivir ahí`);
-  return { raiz, base: join(raiz, 'base'), inquilinos: join(raiz, 'inquilinos'), trazas: join(raiz, 'trazas'), workspaces: join(raiz, 'workspaces') };
+  return { raiz, base: join(raiz, 'base'), inquilinos: join(raiz, 'inquilinos'), trazas: join(raiz, 'trazas'), workspaces: join(raiz, 'workspaces'), secretos: join(raiz, 'secretos') };
 }
 
 /** Crea las carpetas con permisos 700. Una carpeta que ya existía queda también en 700. */
 export function preparaHogar(h: Hogar): void {
-  for (const d of [h.raiz, h.base, h.inquilinos, h.trazas, h.workspaces]) {
+  for (const d of [h.raiz, h.base, h.inquilinos, h.trazas, h.workspaces, h.secretos]) {
     mkdirSync(d, { recursive: true, mode: 0o700 });
     chmodSync(d, 0o700);
   }

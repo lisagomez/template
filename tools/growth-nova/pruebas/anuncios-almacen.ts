@@ -42,12 +42,12 @@ function loteDeConciliacion(semilla: number, margen = '0.4') {
 const como = <T>(db: PGlite, a: Partial<Record<'app.agencia' | 'app.espacio', string>>, rol: string, sql: string, p: unknown[] = []) =>
   enInquilino(db, a as Record<string, string>, rol, async (tx) => (await tx.query<T>(sql, p)).rows);
 
-test('la migración se aplica dos veces y las seis tablas llevan RLS forzada (las del cerebro, desde el PRP-025)', async () => {
+test('la migración se aplica dos veces y las siete tablas llevan RLS forzada (las del cerebro, desde el PRP-025; las conexiones con Meta, desde el PRP-026)', async () => {
   const { db } = await base();
   const r = await db.query<{ relname: string; relrowsecurity: boolean; relforcerowsecurity: boolean }>(
     `select relname, relrowsecurity, relforcerowsecurity from pg_class where relname like 'gn\\_%' and relkind = 'r' order by relname`,
   );
-  assert.deepEqual(r.rows.map((t) => t.relname), ['gn_constancias', 'gn_decisiones', 'gn_entregas', 'gn_lotes', 'gn_ordenes', 'gn_prorrogas']);
+  assert.deepEqual(r.rows.map((t) => t.relname), ['gn_conexiones', 'gn_constancias', 'gn_decisiones', 'gn_entregas', 'gn_lotes', 'gn_ordenes', 'gn_prorrogas']);
   for (const t of r.rows) assert.ok(t.relrowsecurity && t.relforcerowsecurity, t.relname);
 });
 

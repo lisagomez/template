@@ -36,6 +36,7 @@ export const SKILLS_ANUNCIOS = ['growth-nova.anuncios_componentes', 'growth-nova
  */
 export const COMANDOS_ANUNCIOS = [
   'anuncios-carga', 'anuncios-pide', 'anuncios-verifica', 'anuncios-borra', 'anuncios-prorroga', 'anuncios-vencidos', 'anuncios-propuestas', 'anuncios-decide',
+  'anuncios-conecta', 'anuncios-desconecta',
 ] as const;
 
 /**
@@ -115,6 +116,16 @@ export const CONTRATO_GROWTH_NOVA: Contrato = {
         inquilino: INQUILINO, propuesta: HUELLA, decision: z.enum(['aprueba', 'rechaza', 'anula']), escrito: z.string(), persona: z.string(),
         motivo: z.enum([...MOTIVOS_DE_DECISION.rechaza, ...MOTIVOS_DE_DECISION.anula]).optional(), aplicar: z.boolean().optional(), confirmadaPor: z.string().optional(),
       }),
+    },
+    {
+      nombre: 'anuncios_conecta', titulo: 'Conectar un workspace ficticio a Meta', efecto: 'escribe', permiso: 'growth-nova:cargar', cli: { comando: 'anuncios-conecta' }, superficies: [],
+      descripcion: 'PRP-026. En seco salvo --aplicar --confirmada-por. Solo un workspace ficticio: con un cliente real sigue D-2. Comprueba contra Meta que el token tenga exactamente los permisos declarados y alcance una sola cuenta, la declarada, y anota la conexión con la huella del token. El token y el secreto de la app se leen de archivos 600 de GROWTH_NOVA_HOME/secretos/, nunca de un argumento ni del entorno. Solo lectura: no escribe en Meta.',
+      entrada: z.strictObject({ inquilino: INQUILINO, cuenta: z.string().regex(/^act_[0-9]+$/), persona: z.string(), permisos: z.array(z.enum(['ads_read', 'ads_management'])).optional(), aplicar: z.boolean().optional(), confirmadaPor: z.string().optional() }),
+    },
+    {
+      nombre: 'anuncios_desconecta', titulo: 'Desconectar un workspace de Meta', efecto: 'destructiva', permiso: 'growth-nova:cargar', cli: { comando: 'anuncios-desconecta' }, superficies: [],
+      descripcion: 'PRP-026. En seco salvo --aplicar --confirmada-por. Borra el archivo del token y deja la constancia en la conexión (cuándo, quién, por qué y si el archivo estaba). Revocar el token en Meta lo hace una persona.',
+      entrada: z.strictObject({ inquilino: INQUILINO, persona: z.string(), motivo: z.enum(['peticion', 'token-invalido', 'revocada']).optional(), aplicar: z.boolean().optional(), confirmadaPor: z.string().optional() }),
     },
     { nombre: 'cola_hil', titulo: 'Cola de aprobaciones', efecto: 'lee', permiso: 'growth-nova:aprobar', cli: { comando: 'cola' }, superficies: [], descripcion: 'Lo irreversible que espera aprobación, con su huella. Nada de esto se ejecutó.', entrada: z.strictObject({}) },
     {

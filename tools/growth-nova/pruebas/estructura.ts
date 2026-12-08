@@ -49,7 +49,7 @@ lazo('L01', 'nada se reimplementa', () => nadaSeReimplementa(TODOS),
  * El camino del inquilino real vive en `laboratorio/` pero corre con datos de un cliente: es núcleo para esta regla, y no
  * puede tocar `sinteticos/` (PRP-024, «L2 extendido»; el revisor fresco vio que `laboratorio/` entero quedaba fuera).
  */
-const CAMINO_REAL = ['laboratorio/anuncios-cli.ts', 'laboratorio/a2a-local.ts', 'laboratorio/trazas-locales.ts'];
+const CAMINO_REAL = ['laboratorio/anuncios-cli.ts', 'laboratorio/a2a-local.ts', 'laboratorio/trazas-locales.ts', 'laboratorio/meta-cli.ts'];
 const esNucleo = (f: Fuente) => !/^(sinteticos|laboratorio)\//.test(f.ruta);
 const sinSinteticos = (f: Fuente) => esNucleo(f) || CAMINO_REAL.includes(f.ruta);
 
@@ -66,7 +66,7 @@ lazo('L02', 'la verdad plantada no se filtra', () => laVerdadNoSeFiltra(TODOS),
 
 test('L02 extendido: el CLI del inquilino real no importa los sintéticos (contraprueba: si lo hace, se ve)', () => {
   assert.deepEqual(laVerdadNoSeFiltra(TODOS.filter((f) => CAMINO_REAL.includes(f.ruta))), []);
-  assert.equal(CAMINO_REAL.filter((r) => TODOS.some((f) => f.ruta === r)).length, CAMINO_REAL.length, 'los tres archivos existen: la regla no vigila nombres viejos');
+  assert.equal(CAMINO_REAL.filter((r) => TODOS.some((f) => f.ruta === r)).length, CAMINO_REAL.length, 'los archivos existen: la regla no vigila nombres viejos');
   const sembrado = TODOS.map((f) => (f.ruta === 'laboratorio/anuncios-cli.ts' ? { ...f, imports: [...f.imports, '../sinteticos/index.js'] } : f));
   assert.deepEqual(laVerdadNoSeFiltra(sembrado).filter((x) => x.startsWith('laboratorio/')), ['laboratorio/anuncios-cli.ts → ../sinteticos/index.js']);
 });
