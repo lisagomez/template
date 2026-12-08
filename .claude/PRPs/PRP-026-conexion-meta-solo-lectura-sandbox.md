@@ -459,6 +459,29 @@ la versión servida distinta detienen la carga. El lazo del cerebro corre seis s
 no llevan URL, token, cuenta ni nombres. Los límites no se convierten en bucle.
 
 ### Fase 4: Primer contacto con la sandbox, medido
+**Estado**: preparada el 2026-12-08, en la rama `growth-nova/prp-026-meta-sandbox`; espera los pasos del laboratorio.
+- `evidencia/sandbox-meta.ts` (`mideSandbox`): con el workspace conectado, mide permisos y cuenta, el rechazo sin
+  `appsecret_proof` (con su código), el token en la cabecera, si `paging.next` lleva el token y, por cada consulta
+  declarada, «aceptada» o el código con que Meta la rechaza, filas, páginas, nombres de campos, versión y uso. La
+  prueba A/B se mide solo con `--estudio`. La caducidad del token no se mide (`/debug_token` pide el token de la app,
+  fuera de la lista cerrada): se anota a mano con `--caducidad`, de lo que dice el panel.
+- `pruebas/meta-evidencia.ts` (2), contra el simulado: mide lo que debe y no lleva valores, ids, token ni URL; un rechazo
+  de Meta se anota con su código sin detener lo demás.
+- La propuesta de CDC de la regla `deny` (`docs/goals/growth-nova-propuestas/cdc-deny-secretos-meta.md`), sin firmar y
+  sin aplicar.
+- **Los pasos del laboratorio, en orden** (el agente prepara y revisa; no pulsa nada en Meta):
+  1. Decidir dónde vive `GROWTH_NOVA_HOME` (propuesta: `~/.growth-nova-lab`) y firmar el CDC de la regla `deny`; el
+     agente la aplica y corre su regresión.
+  2. En el panel de desarrolladores de Meta: una app de tipo Business, con «Require App Secret» activado en la
+     configuración avanzada de la app.
+  3. La cuenta publicitaria sandbox de esa app. La documentación vigente ya no describe dónde se crea (Gotchas): si el
+     panel no la ofrece, se dice y la fase 4 queda en el simulado (pregunta 4).
+  4. En la configuración del negocio: un usuario del sistema con acceso solo a la cuenta sandbox, y su token para la app
+     con `ads_read` (o lo que la sandbox exija, pregunta 2), anotando la caducidad que muestre el panel.
+  5. El token y el secreto de la app, cada uno con el comando `read -rsp` que imprime `anuncios-conecta` en seco, en una
+     terminal aparte. Nada pasa por el chat.
+  6. El agente corre `anuncios-conecta` en seco, y con `--aplicar --confirmada-por` lo que el laboratorio confirme;
+     después, `evidencia/sandbox-meta.ts`.
 **Objetivo**: con los pasos del laboratorio en el panel de Meta hechos (comportamiento esperado, paso 0),
 `evidencia/sandbox-meta.ts` corre cada consulta declarada contra la sandbox, con pocas llamadas, y registra lo que
 Meta hace de verdad. Lo que la sandbox muestre distinto del simulado se lleva al simulado con su cita, y lo que no se
