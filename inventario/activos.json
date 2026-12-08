@@ -299,6 +299,14 @@
    "cubre": ["tools/growth-nova"]
   },
   {
+   "id": "TPL-feature-cerebro-anuncios",
+   "nombre": "Laboratorio del cerebro de anuncios de Growth NOVA (/laboratorio-cerebro-anuncios): las propuestas para una clinica dental sintetica con su semaforo, el consultorio, el embudo, las campanas, la atribucion y el cansancio desde las lecturas que cita la entrega; decidir una por una con el seco de anuncios-decide, la orden en modo manual y su seguimiento la semana siguiente. Solo sinteticos, almacen PGlite en memoria (PRP-025, fase 7)",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",
+   "ubicacion": "src/features/cerebro-anuncios", "responsable": "dep-sw", "producto": "growth-nova",
+   "origen": [".claude/PRPs/PRP-025-cerebro-anuncios-clinicas-dentales.md"],
+   "cubre": ["src/features/cerebro-anuncios"]
+  },
+  {
    "id": "TPL-feature-soporte-sap",
    "nombre": "App de Soporte SAP (/soporte-sap: laboratorio, experto, sala y chat del HIL, workspace del consultor y tablero del cliente), su contrato de negocio, su vitrina en Vercel (/vitrina/soporte-sap: los tres niveles, journey, deck, manual y la sección en vivo firmada) y la mesa del experto alojada en Cloudflare (/mesa/soporte-sap: casos propios, línea de tiempo, retro durable)",
    "tipo": "software", "clase": "PRODUCTO", "estado": "blueprint",

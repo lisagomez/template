@@ -57,7 +57,8 @@ const FALTA: Readonly<Record<NombreDeLectura, string>> = {
 
 interface Ubicada { readonly c: Candidata; semaforo: Propuesta['semaforo']; espera: string | null }
 
-function huellasDe(l: LecturasDelCerebro): Record<NombreDeLectura, string | null> {
+/** La huella de cada lectura, como la cita la entrega: la vista del laboratorio (fase 7) comprueba con ella de dónde sale cada cifra. */
+export function huellasDe(l: LecturasDelCerebro): Record<NombreDeLectura, string | null> {
   const h = (x: unknown) => (x == null ? null : huella(x));
   return { clinica: h(l.clinica), semanas: h(l.semanas), embudo: l.embudo ? huella({ embudo: l.embudo, cuadra: l.embudoCuadra }) : null, componentes: h(l.componentes), prueba_ab: h(l.pruebaAB) };
 }

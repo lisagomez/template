@@ -6,7 +6,7 @@
 > Costo y clasificacion (D+I, defensibilidad) no viven aqui: se calculan con
 > `npm run inventario:exporta` y viajan al ERP (spec 014, repo publico).
 
-**92 activos** cubren **389 unidades** del repo.
+**93 activos** cubren **390 unidades** del repo.
 
 | ID | Activo | Clase | Tipo | Estado | Unidades | Ubicacion |
 | --- | --- | --- | --- | --- | ---: | --- |
@@ -70,6 +70,7 @@
 | TPL-feature-agora-tablero | Ágora: el tablero (tabla, kanban y Gantt con editores por tipo de campo; los agentes solo proponen) | PRODUCTO | software | blueprint | 1 | `src/features/agora-tablero` |
 | TPL-feature-auth | Autenticacion Supabase (login, registro, perfiles) | PRODUCTO | software | produccion | 1 | `src/features/auth` |
 | TPL-feature-centro-de-mando | Centro de mando por voz local (/centro-de-mando): HUD con orbe, onda, subtitulos karaoke, telemetria por etapa y conversacion; rutas /api/centro-de-mando (transcribir, cerebro, lee, estado) y la medicion de punta a punta con microfono falso | PRODUCTO | software | beta | 2 | `src/features/centro-de-mando` |
+| TPL-feature-cerebro-anuncios | Laboratorio del cerebro de anuncios de Growth NOVA (/laboratorio-cerebro-anuncios): las propuestas para una clinica dental sintetica con su semaforo, el consultorio, el embudo, las campanas, la atribucion y el cansancio desde las lecturas que cita la entrega; decidir una por una con el seco de anuncios-decide, la orden en modo manual y su seguimiento la semana siguiente. Solo sinteticos, almacen PGlite en memoria (PRP-025, fase 7) | PRODUCTO | software | blueprint | 1 | `src/features/cerebro-anuncios` |
 | TPL-feature-clinica-dental | Portal del paciente para clínicas dentales (/clinica/[clinica]): entrar, registro con cuestionario y guía de voz, agenda con selector de avisos, mis citas con el estado de cada aviso, chatbot por texto y voz; rutas /api/clinica-dental; laboratorio (buzón, Telegram, tablero, grafo) y los recorridos y mediciones de scripts/clinica-dental | PRODUCTO | software | beta | 2 | `src/features/clinica-dental` |
 | TPL-feature-crecimiento-demostrado | Pantalla del dueno (/crecimiento: respuesta con estado, cascada del puente, arbol de la prueba, certificado y replay), laboratorio de trampas (/laboratorio-crecimiento) y agente A2A local (/api/crecimiento/a2a) | PRODUCTO | software | blueprint | 1 | `src/features/crecimiento-demostrado` |
 | TPL-feature-dashboard | Dashboard de la app base | PRODUCTO | software | beta | 1 | `src/features/dashboard` |
@@ -111,6 +112,7 @@ El dueño de cada pieza (`producto`), con su estado y, si es un CLI, su grado. L
 | --- | --- | --- | --- | --- |
 | estratega-360 | TPL-estratega-360 | Estratega 360 de marca blanca: motor determinista en tres relojes (produccion, devengo, caja), estratega por caso sin LLM, cumplimiento con reglas citadas y capa semantica dbt + MetricFlow sobre DuckDB (0.1.0) | blueprint | — |
 | estratega-360 | TPL-feature-estratega-360 | Lienzo de laboratorio del Estratega 360 (/laboratorio-estratega-360): entrevista con la cobertura del plan de vida, tres relojes con el puente de un mes, propuestas de dos casos lado a lado, estructura con la intercompania eliminada, tablero con agente y cumplimiento, sobre tres casos ficticios | blueprint | — |
+| growth-nova | TPL-feature-cerebro-anuncios | Laboratorio del cerebro de anuncios de Growth NOVA (/laboratorio-cerebro-anuncios): las propuestas para una clinica dental sintetica con su semaforo, el consultorio, el embudo, las campanas, la atribucion y el cansancio desde las lecturas que cita la entrega; decidir una por una con el seco de anuncios-decide, la orden en modo manual y su seguimiento la semana siguiente. Solo sinteticos, almacen PGlite en memoria (PRP-025, fase 7) | blueprint | — |
 | growth-nova | TPL-growth-nova | Growth NOVA de marca blanca, agent first: entrevista A2A que solo pregunta lo que falta, expediente por inquilino con fuente y huella, casos de uso vivos, kernel bayesiano (Beta-Binomial, Gamma-Poisson, Thompson, perdida esperada) calibrado contra la verdad plantada, unit economics derivado al centavo, estrategia NOVA con numeros dentro de los hechos, eleccion en los escenarios del pre-mortem con el Estratega 360, supervisor independiente, operacion en dry-run con cola HIL y ratio de automatizacion (0.1.0) | blueprint | — |
 | recepcion | TPL-feature-recepcion | Recepcion: el mostrador de un negocio de servicios ficticio (/recepcion) compuesto en la capa con tools/calendario (agenda, reservas sin doble reserva y cancelar por el freno), sus datos sinteticos, sus intenciones (servicios, horario, horas libres) y la lectura de solo conteos (/api/recepcion/resumen) | blueprint | — |
 | soporte-sap | TPL-cli-ss-cadena | CLI ss-cadena de Soporte SAP: verifica la cadena sha256 de eventos de una incidencia (solo lectura) | blueprint | no medido |

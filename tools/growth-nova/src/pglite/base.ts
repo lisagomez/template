@@ -48,3 +48,13 @@ export async function abreBase(dir: string): Promise<BaseAbierta> {
     throw e;
   }
 }
+
+/**
+ * Una base en memoria, sin carpeta ni candado: la de la vista del laboratorio (PRP-025, fase 7), que nunca abre la del
+ * CLI y solo guarda clínicas sintéticas. Se pierde con el proceso, y está bien: no hay nada de un cliente en ella.
+ */
+export async function abreBaseEnMemoria(): Promise<BaseAbierta> {
+  const db = new PGlite();
+  await aplicaMigracion(db);
+  return { almacen: new AlmacenDeAnuncios(db), cierra: () => db.close() };
+}

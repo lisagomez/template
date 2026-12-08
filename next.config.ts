@@ -86,6 +86,11 @@ const nextConfig: NextConfig = {
   // completo (~400 MB extra). No afecta `npm run dev`.
   output: 'standalone',
 
+  // PGlite (Postgres en WASM) no se empaqueta: Turbopack reescribe las rutas con que carga su WASM y falla con «Received an
+  // instance of URL». Fuera del bundle lo carga Node tal cual. Lo usa la vista del laboratorio del cerebro de anuncios
+  // (PRP-025, fase 7), con un almacén en memoria y solo clínicas sintéticas.
+  serverExternalPackages: ['@electric-sql/pglite'],
+
   // La ruta /api/dictado/movil invoca el CLI de tools/dictado por RUTA (no lo importa):
   // el file-tracing NO debe seguir ese arbol (trae el symlink roto del venv de Python del
   // banco de medicion, que apunta fuera del root). El CLI se instala/corre aparte.

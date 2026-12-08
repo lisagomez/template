@@ -6,7 +6,7 @@
  */
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { rutaDesde } from '../comun/ruta.js';
 import { cargaReglas, creaSupervisor, type Chequeo, type ContextoChequeo, type SalidaChequeo, type Supervisor } from '../../../trio/dist/index.js';
 import type { ValorVerificado } from '../../../crecimiento-demostrado/dist/index.js';
 import { verificaTexto, type Estrategia } from '../estrategia/estrategia.js';
@@ -85,7 +85,7 @@ export const CHEQUEOS_GROWTH: Readonly<Record<string, Chequeo>> = {
   huecos_dichos: conReferencia('huecos_dichos', (e, r) => (e.huecos.length >= r.huecos ? ok(`${e.huecos.length} huecos dichos`) : mal('huecos_dichos', `el paquete dice ${e.huecos.length} huecos y el expediente tiene ${r.huecos}`))),
 };
 
-const DIR_REGLAS = fileURLToPath(new URL('../../reglas/', import.meta.url));
+const DIR_REGLAS = rutaDesde(import.meta.url, '../../reglas/');
 
 export function supervisorGrowth(volumen: string, referencia: (inquilino: string | null) => ReferenciaGrowth | null, chequeos: Readonly<Record<string, Chequeo>> = CHEQUEOS_GROWTH): Supervisor {
   const reglas = cargaReglas(DIR_REGLAS, { chequeos: new Set(Object.keys(chequeos)) });

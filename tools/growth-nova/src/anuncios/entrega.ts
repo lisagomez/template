@@ -9,7 +9,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { rutaDesde } from '../comun/ruta.js';
 import { analizaComponentes } from '../creativos/componentes.js';
 import { analizaPruebaAB, CITAS_PRUEBA_AB } from '../creativos/estudio-ab.js';
 import { CITAS_CONCILIACION, concilia } from '../creativos/conciliacion.js';
@@ -60,7 +60,7 @@ export function salidaValidada(l: LoteGuardado, x: Ejecucion = FIJA): Record<str
   return v.success ? (v.data as Record<string, unknown>) : null;
 }
 
-export const DIST = fileURLToPath(new URL('../', import.meta.url));
+export const DIST = rutaDesde(import.meta.url, '../');
 
 /**
  * Los directorios compilados que calculan: el kernel, los análisis, la salida, la huella, el glosario de Meta y el
@@ -70,8 +70,8 @@ export const DIST = fileURLToPath(new URL('../', import.meta.url));
  */
 export const CODIGO_DEL_ANALISIS: readonly string[] = [
   join(DIST, 'bayes'), join(DIST, 'creativos'), join(DIST, 'anuncios'), join(DIST, 'comun'),
-  fileURLToPath(new URL('../../../glosario-meta/dist/', import.meta.url)),
-  fileURLToPath(new URL('../../../crecimiento-demostrado/dist/', import.meta.url)),
+  rutaDesde(import.meta.url, '../../../glosario-meta/dist/'),
+  rutaDesde(import.meta.url, '../../../crecimiento-demostrado/dist/'),
 ];
 
 function archivosJs(raiz: string): string[] {

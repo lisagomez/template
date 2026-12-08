@@ -662,6 +662,41 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 - una corrida repetida da las mismas huellas.
 
 ### Fase 7: La vista del laboratorio
+**Estado**: hecha el 2026-12-07, en la rama `growth-nova/cerebro-vista`. Construido:
+- **El mundo de la vista**, sin React (`src/laboratorio/vista-cerebro.ts`, `VistaDelCerebro`): cada semana carga los tres
+  lotes por `preparaLote` y llama en proceso al mismo manejador que sirve el A2A (`manejadorPropuestas`), con su
+  supervisor y su registro de entregas; `verifica` reproduce la entrega de la vista. Decidir usa `planDeDecision`, el
+  seco de `anuncios-decide` (`secoDe`) y la misma escritura (`decide`) al confirmar.
+- **El tablero** (`src/laboratorio/tablero-cerebro.ts`): los cuatro números de la ventana del catálogo contra la
+  anterior, el equilibrio, el embudo, las campañas, lo que dicen en recepción y el cansancio, desde las lecturas que la
+  entrega cita por su huella (`compruebaRastro`; `huellasDe` ahora se exporta). Cada cifra sale escrita, sin «100 %».
+- **El almacén en memoria** (`abreBaseEnMemoria`), nunca el del CLI.
+- **La app**: `/laboratorio-cerebro-anuncios` (`force-dynamic`) y `src/features/cerebro-anuncios` (componentes,
+  acciones de servidor validadas con zod, `enchufe.json` con una sola intención de efecto «lee», README). El activo
+  `TPL-feature-cerebro-anuncios` entró al inventario.
+- **`pruebas/cerebro-vista.ts`**: 8 pruebas, y 13 sabotajes en rojo. Growth NOVA queda en 188/188.
+- **El recorrido** (`src/features/cerebro-anuncios/pruebas/recorrido.mjs`): 12 pasos en verde y 0 errores de consola,
+  con una captura por paso en `docs/goals/growth-nova-cerebro-vista/` (en el manifiesto de evidencia; subirlas al release
+  es del laboratorio), y 5 sabotajes de la página en rojo, cada uno en el paso que lo vigila (un dígito escrito a mano, una cifra fija, los botones en una semana anterior, el seguimiento sin su rótulo y un «100 %»).
+
+Decisiones tomadas al construirla:
+- **Se decide solo en el presente**, la última semana a la que llegó la clínica. Una semana anterior se mira con lo que
+  existía entonces: las decisiones y órdenes de después no salen, y la skill tampoco las sigue, porque las órdenes
+  abiertas que lee son ahora las emitidas a esa hora (`emitida_en <= ahora` en `ordenesAbiertas`). Con el reloj de la
+  pared eso no cambia nada.
+- **Lo que la clínica hace en Meta se simula a mano**, con un botón por orden vigente, desde el lunes de la semana en
+  curso (`plantaDe` del lazo). Lo que el export no muestra (un estudio, una prueba, la medición) no se simula.
+- **Lo aprobado sale de las propuestas** (su objeto tiene una orden abierta y no se vuelve a proponer) y aparece en «Lo
+  aprobado», con sus pasos, su regla, su seguimiento y «Anular», con el mismo seco.
+- **La clínica por omisión es la semilla 2**, la del caso del prototipo; otra semilla abre otra clínica con las mismas
+  campañas. «Empezar de nuevo» es otro workspace: la base no borra.
+- **«Cómo funciona por dentro» del prototipo es «De dónde sale cada cifra»**: la entrega, su huella, el catálogo y la
+  huella de cada lectura.
+- **Ningún dígito de la página se escribe a mano**: va en `data-cifra` (con su valor en `data-valor`), en
+  `data-origen="entrega"` o en `data-origen="id"`, y el recorrido lo comprueba.
+- **El paso a Next**: PGlite en `serverExternalPackages`, y diez rutas de growth-nova y una de `landing-nicho` sin
+  `new URL(rel, import.meta.url)` (ver Aprendizajes). Misma ruta, comprobado.
+
 **Objetivo**: el prototipo en la app del template, sobre la entrega del cerebro de una clínica sintética, en
 `/laboratorio-cerebro-anuncios`, con las secciones del prototipo que el registro permite (pregunta 1).
 - **Dinámica**: corre al abrir la página (`force-dynamic`), y elegir otra semana rehace las propuestas con los lotes
@@ -908,6 +943,37 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
   huellas en hexadecimal.
 - **Aplicar en**: todo canario: antes de buscarlo fuera, comprobar que está dentro.
 
+### 2026-12-07: Turbopack no deja pasar `new URL(rel, import.meta.url)` ni PGlite empaquetado
+- **Error**: la primera página de la vista dio 500. PGlite empaquetado falló con «Received an instance of URL», y con PGlite
+  fuera del bundle cayó growth-nova: diez constantes de ruta se escribían `fileURLToPath(new URL(rel, import.meta.url))`,
+  forma que Turbopack toma por un recurso del bundle. Después, `landing-nicho/dist/etapas.js` dio «Module not found» con
+  la misma forma sobre una carpeta. Llega por la marca de los inquilinos, que el manejador de la skill necesita.
+- **Fix**: `serverExternalPackages: ['@electric-sql/pglite']`, y `rutaDesde(import.meta.url, rel)`
+  (`src/comun/ruta.ts`), que conserva la barra final. En `landing-nicho`, la misma URL con `pathToFileURL`. Se comprobó
+  que dan la misma ruta.
+- **Aplicar en**: todo `dist` de una herramienta que importe una página de Next. Entró a `aprendizajes-stack`.
+
+### 2026-12-07: la contraprueba de la semilla comparaba el texto, y el texto redondea
+- **Error**: el recorrido dio 11 cifras «fijas» entre las semillas 3, 5 y 7, todas de la frecuencia. La clínica sintética
+  planta la misma frecuencia de arranque en toda semilla, y el muestreo solo la mueve en el tercer decimal: «1.6» se
+  escribe igual con valores distintos. La prueba de la herramienta comparaba el valor y no lo vio.
+- **Fix**: cada cifra lleva su valor en `data-valor`, y el recorrido compara eso. Una cifra escrita a mano tiene el mismo
+  valor en todas las semillas, y un dígito suelto lo caza la otra comprobación.
+- **Aplicar en**: toda contraprueba de «sale de los datos»: se compara el valor, no su escritura.
+
+### 2026-12-07: el filtro de las decisiones de después no tenía quien lo ejercitara
+- **Error**: de 13 sabotajes de la herramienta, uno salió en verde: quitar el filtro que esconde, en una semana anterior,
+  las decisiones de después. Una aprobación de después no se nota, porque su propuesta es de otra semana y tiene otra
+  huella. Lo que sí se nota es una anulación posterior: la orden saldría «anulada» en la semana en que estaba vigente.
+- **Fix**: la prueba de la semana anterior anula la orden en la semana 13 y exige verla vigente en la 12. Quedan 13, todos
+  en rojo.
+- **Aplicar en**: todo filtro por tiempo: la prueba lo ejercita con lo único que lo cambia.
+
+### 2026-12-07: el velo del primer arranque de la capa tapa los clics del recorrido
+- **Error**: el recorrido no pudo hacer clic: la guía de primer arranque de la capa del laboratorio intercepta el puntero.
+- **Fix**: el contexto de Playwright marca la guía como vista en `localStorage`, como `scripts/recepcion/capturas.ts`.
+- **Aplicar en**: todo recorrido de una pantalla de `(main)`.
+
 ### 2026-12-06: el typecheck de la raíz también lee `pruebas/` (dos veces)
 - **Error**: en las fases 1 y 2, la prueba nueva pasó con `node --test` y con el `tsc` de la herramienta, y el
   `validate` salió rojo en typecheck: el `tsconfig` de la raíz incluye `tools/*/pruebas/*.ts` y el de la herramienta no.
@@ -960,9 +1026,9 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 - [x] **Clics no son personas** (fase 1): «8,130 personas hicieron clic» en el prototipo son clics. Personas son los campos
   únicos, que además son estimados y no se suman entre filas.
 - [x] **«100 %» con 4,000 muestras** (fase 2: `Cifras.seguridad` trunca): la resolución es 1/4000. Si ninguna muestra contradice, se dice «más de 99.9 %».
-- [ ] **PGlite admite un proceso por carpeta** (`base.lock`, PRP-024): la vista no abre la base del CLI. Usa la suya,
+- [x] **PGlite admite un proceso por carpeta** (fase 7: almacén en memoria) (`base.lock`, PRP-024): la vista no abre la base del CLI. Usa la suya,
   de sintéticos, en memoria o en su propia carpeta.
-- [ ] **Turbopack rastrea el disco que toca un route handler** (aprendizajes del stack): la página de la vista importa
+- [x] **Turbopack rastrea el disco que toca un route handler** (fase 7: además reescribe `new URL(rel, import.meta.url)`; ver Aprendizajes) (aprendizajes del stack): la página de la vista importa
   el `dist` de growth-nova, y la base de sintéticos se crea con `mkdtemp` o en memoria, nunca en una ruta de `process.env`.
 - [x] **La calibración genera muchas filas** (fase 3: 1,000 réplicas en unos dos minutos; las pruebas rehacen 60): los generadores de `sinteticos/` sacan la binomial como suma de
   uniformes (PRP-024). Las pruebas usan tamaños chicos, y la evidencia, el tamaño completo.
@@ -982,4 +1048,4 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 
 ---
 
-*PRP aprobado el 2026-12-06. Fases 1 y 2 hechas el 2026-12-06; la 3, el 2026-12-07.*
+*PRP aprobado el 2026-12-06. Fases 1 y 2 hechas el 2026-12-06; de la 3 a la 7, el 2026-12-07.*

@@ -11,3 +11,5 @@ export * from './trampas.js';
 export * from './corrida.js';
 export * from './calibracion-cerebro.js';
 export * from './lazo-cerebro.js';
+export * from './tablero-cerebro.js';
+export * from './vista-cerebro.js';

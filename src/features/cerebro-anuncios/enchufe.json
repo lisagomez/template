@@ -1,0 +1,27 @@
+{
+  "enchufe": 1,
+  "modulo": "cerebro-anuncios",
+  "activo": "TPL-feature-cerebro-anuncios",
+  "nombre": "Cerebro de anuncios",
+  "pantallas": ["/laboratorio-cerebro-anuncios"],
+  "ranuras": ["lienzo", "intencion"],
+  "intenciones": [
+    {
+      "id": "cerebro-anuncios.abre-laboratorio",
+      "queHace": "Abrir el laboratorio del cerebro de anuncios, con una clínica dental sintética.",
+      "ejemplos": [
+        "abre el cerebro de anuncios",
+        "laboratorio del cerebro de anuncios",
+        "qué propone el cerebro para la clínica",
+        "las propuestas de anuncios de la clínica dental"
+      ],
+      "efecto": "lee",
+      "irreversible": false,
+      "pantalla": "/laboratorio-cerebro-anuncios"
+    }
+  ],
+  "freno": [],
+  "memoria": { "lee": [], "escribe": [] },
+  "sinCapa": "la pantalla /laboratorio-cerebro-anuncios corre el cerebro en el servidor sobre clínicas sintéticas, con su almacén en memoria, sin la capa; la capa solo le pone la ventana alrededor. Decidir no es una intención: se hace con un clic y su confirmación en la página",
+  "sale": []
+}
