@@ -6,9 +6,10 @@
  *  - una propuesta por vez, por su huella exacta, y solo de la última entrega del workspace que se reproduce: lo demás
  *    está superado y no tiene nada que decidir;
  *  - se aprueba o se rechaza solo lo que está para aprobar («actuar»), una vez;
- *  - la decisión va con el escrito del cliente, que cita el id corto de esa propuesta. Se guarda la huella del escrito,
- *    nunca su texto; el motivo de un rechazo o una anulación es un código de una lista cerrada;
- *  - anular es para una orden vigente y sin anular, también por escrito.
+ *  - la decisión va con el escrito del cliente, que cita el id corto de esa propuesta y no dice lo contrario: un escrito
+ *    que rechaza no sirve para aprobar (hallazgo H3 del revisor de la fase 8). Se guarda la huella del escrito, nunca su
+ *    texto; el motivo de un rechazo o una anulación es un código de una lista cerrada;
+ *  - anular es para una orden vigente, sin anular y que el export no muestra aplicada (H4), también por escrito.
  * En pantalla van ids, huellas, códigos y estados: ninguna cifra ni nombre del cliente.
  */
 import { MOTIVOS_DE_DECISION } from '../contrato.js';
@@ -69,7 +70,7 @@ export interface EstadoDelWorkspace {
 }
 
 export type PlanDeDecision =
-  | { readonly ok: true; readonly id: string; readonly decision: Omit<DecisionDeLaClinica, 'confirmadaPor' | 'cuando'>; readonly orden: Orden | null; readonly anula: string | null }
+  | { readonly ok: true; readonly id: string; readonly decision: Omit<DecisionDeLaClinica, 'confirmadaPor' | 'cuando'>; readonly orden: Orden | null; readonly anula: string | null; readonly dice: AccionDeDecision | null }
   | { readonly ok: false; readonly codigo: string; readonly texto: string };
 
 const GUIONES = /[‐-―−]/g;
@@ -79,6 +80,57 @@ export function citaElId(escrito: Uint8Array, id: string): boolean {
   const texto = new TextDecoder('utf-8').decode(escrito).replace(GUIONES, '-');
   const hex = /^P-([0-9a-f]+)$/.exec(id)?.[1];
   return hex != null && new RegExp(`(^|[^0-9a-z])p-${hex}(?![0-9a-f])`, 'i').test(texto);
+}
+
+/** Las palabras con que un escrito decide, sin acentos. Una negación de aprobar («no la aprobamos») cuenta como rechazo. */
+const DICE: readonly (readonly [AccionDeDecision, RegExp])[] = [
+  ['rechaza', /\bno\s+(?:[a-z]+\s+){0,2}?(?:aprob|aprueb|autoriz)[a-z]*|\brechaz[a-z]*/],
+  ['anula', /\b(?:anul|cancel)[a-z]*/],
+  ['aprueba', /\b(?:aprob|aprueb|autoriz)[a-z]*/],
+];
+const SIN_ACENTOS = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const ID_CORTO = /(^|[^0-9a-z])p-[0-9a-f]{4,16}(?![0-9a-f])/g;
+
+/**
+ * Qué dice el escrito sobre el id corto: el tramo que le toca es el de su oración, desde el id anterior (o el inicio)
+ * hasta el siguiente. Entre dos ids, lo que va antes de la primera coma o «y» es del anterior («P-3f2a apruebo, P-91c0
+ * rechazo») y el resto, del siguiente («Apruebo P-3f2a y rechazo P-91c0»). `null` si no dice ninguna de las tres, y
+ * `'varias'` si dice más de una: un escrito así no decide por nadie.
+ */
+export function loQueDice(escrito: Uint8Array, id: string): AccionDeDecision | 'varias' | null {
+  const texto = SIN_ACENTOS(new TextDecoder('utf-8').decode(escrito).replace(GUIONES, '-'));
+  const propio = id.toLowerCase();
+  const tramos: string[] = [];
+  for (const oracion of texto.split(/[.;!?\n]+/)) {
+    const ids = [...oracion.matchAll(ID_CORTO)].map((m) => ({ id: m[0].slice(m[1]!.length), desde: m.index! + m[1]!.length }));
+    ids.forEach((x, i) => {
+      if (x.id !== propio) return;
+      const antes = oracion.slice(i === 0 ? 0 : ids[i - 1]!.desde + ids[i - 1]!.id.length, x.desde);
+      const despues = oracion.slice(x.desde + x.id.length, i + 1 < ids.length ? ids[i + 1]!.desde : oracion.length);
+      // sin coma ni «y» entre dos ids, lo de en medio es del siguiente: «Apruebo P-3f2a rechazo P-91c0»
+      const corte = (t: string) => t.search(/,|\sy\s|\se\s/);
+      const suyoAntes = i === 0 || corte(antes) < 0 ? antes : antes.slice(corte(antes));
+      const suyoDespues = i + 1 === ids.length ? despues : corte(despues) < 0 ? '' : despues.slice(0, corte(despues));
+      tramos.push(`${suyoAntes} ${suyoDespues}`);
+    });
+  }
+  const dice = new Set<AccionDeDecision>();
+  for (let t of tramos) {
+    for (const [accion, re] of DICE) {
+      if (re.test(t)) dice.add(accion);
+      t = t.replace(new RegExp(re.source, 'g'), ' '); // «no la aprobamos» ya contó como rechazo: no cuenta otra vez como aprobación
+    }
+  }
+  return dice.size === 0 ? null : dice.size > 1 ? 'varias' : [...dice][0]!;
+}
+
+/** Un escrito que dice otra cosa (o varias) sobre esa propuesta no sirve para decidirla. */
+function escritoContrario(p: PedidoDeDecision, id: string): PlanDeDecision | null {
+  const dice = loQueDice(p.escrito, id);
+  if (dice == null || dice === p.accion) return null;
+  return dice === 'varias'
+    ? no('escrito-ambiguo', `el escrito dice más de una cosa sobre ${id}: la decisión va con un escrito que la diga sin ambigüedad`)
+    : no('escrito-contrario', `el escrito ${dice} ${id}, no lo ${p.accion}: la decisión va con lo que escribió el cliente`);
 }
 
 const no = (codigo: string, texto: string): PlanDeDecision => ({ ok: false, codigo, texto });
@@ -101,13 +153,18 @@ function planDeAprobacion(p: PedidoDeDecision, e: EstadoDelWorkspace): PlanDeDec
   const antes = decidida(e.decisiones, x.huella);
   if (antes) return no('ya-decidida', `${x.id} ya se decidió (${antes.accion}): una decisión no se cambia ni se repite`);
   if (!citaElId(p.escrito, x.id)) return no('escrito-no-cita', `el escrito no cita ${x.id}: la decisión va con el escrito del cliente que nombra esa propuesta`);
+  const contrario = escritoContrario(p, x.id);
+  if (contrario) return contrario;
   return {
-    ok: true, id: x.id, anula: null, orden: p.accion === 'aprueba' ? ordenDe(x) : null,
+    ok: true, id: x.id, anula: null, orden: p.accion === 'aprueba' ? ordenDe(x) : null, dice: loQueDice(p.escrito, x.id) as AccionDeDecision | null,
     decision: { propuesta: x.huella, entrega: e.ultima.entrega, tipo: x.tipo, accion: p.accion, motivo: p.motivo, huellaEscrito: huellaDeBytes(p.escrito), persona: p.persona },
   };
 }
 
-/** Anular: la orden vigente y sin anular de una propuesta aprobada, con el escrito que cita su id. */
+/**
+ * Anular: la orden vigente y sin anular de una propuesta aprobada, con el escrito que cita su id. Si la última entrega
+ * ya la ve aplicada en el export, no se anula: anularla escondería lo que dio, y deshacerla en Meta es otra orden (H4).
+ */
 function planDeAnulacion(p: PedidoDeDecision, e: EstadoDelWorkspace): PlanDeDecision {
   const o = e.ordenes.find((y) => y.propuesta === p.propuesta);
   const aprobada = e.decisiones.find((d) => d.propuesta === p.propuesta && d.accion === 'aprueba');
@@ -116,9 +173,14 @@ function planDeAnulacion(p: PedidoDeDecision, e: EstadoDelWorkspace): PlanDeDeci
   }
   if (e.decisiones.some((d) => d.propuesta === p.propuesta && d.accion === 'anula')) return no('ya-anulada', `la orden ${o.orden} ya se anuló`);
   const id = (JSON.parse(o.contenido) as { id: string }).id;
+  if (e.ultima?.propuestas.seguimiento.some((s) => s.orden === o.orden && s.aplicada === 'si')) {
+    return no('orden-aplicada', `la orden ${o.orden} ya se ve aplicada en el export: no se anula; su seguimiento sigue hasta que vence con su lote`);
+  }
   if (!citaElId(p.escrito, id)) return no('escrito-no-cita', `el escrito no cita ${id}: anular va con el escrito del cliente que nombra esa propuesta`);
+  const contrario = escritoContrario(p, id);
+  if (contrario) return contrario;
   return {
-    ok: true, id, anula: o.orden, orden: null,
+    ok: true, id, anula: o.orden, orden: null, dice: loQueDice(p.escrito, id) as AccionDeDecision | null,
     decision: { propuesta: p.propuesta, entrega: aprobada.entrega, tipo: aprobada.tipo, accion: 'anula', motivo: p.motivo, huellaEscrito: huellaDeBytes(p.escrito), persona: p.persona },
   };
 }
@@ -138,7 +200,7 @@ function lineas(plan: Extract<PlanDeDecision, { ok: true }>): string[] {
   return [
     `  propuesta ${d.propuesta}`,
     `  entrega   ${d.entrega}`,
-    `  escrito   ${d.huellaEscrito} (cita ${plan.id})`,
+    `  escrito   ${d.huellaEscrito} (cita ${plan.id}${plan.dice ? ` y dice: ${plan.dice}` : '; no dice si aprueba, rechaza o anula: léalo antes de confirmar'})`,
     ...(d.motivo ? [`  motivo    ${d.motivo}`] : []),
     ...(plan.anula ? [`  orden     ${plan.anula}: deja de estar abierta; el cerebro vuelve a poder proponer sobre su objeto`] : []),
     ...(plan.orden ? [`  orden     ${plan.orden.orden}, en modo manual, a la carpeta del workspace${plan.orden.rf77 ? ' · RF-77: sube un presupuesto' : ''}`] : []),

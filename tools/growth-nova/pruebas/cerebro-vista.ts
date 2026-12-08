@@ -7,7 +7,9 @@
  *  - cada cifra del tablero sale de las lecturas que cita la entrega: con otra huella no hay tablero, y con otra semilla
  *    ninguna cifra se queda fija (contraprueba: una cifra fija sembrada se caza);
  *  - un workspace que no es sintético se rechaza en la vista, antes que en la skill;
- *  - se decide solo en el presente, y una semana anterior se mira sin las órdenes de después (la base las esconde);
+ *  - se decide solo en el presente, y una semana anterior se mira sin las órdenes de después (la base las esconde), y sin
+ *    las anulaciones de después: la skill la ve igual que antes de anular (hallazgo H1 del revisor de la fase 8);
+ *  - una orden que el export ya muestra aplicada no se anula (H4), y un escrito que dice lo contrario no decide (H3);
  *  - nunca «100 %»; una corrida repetida da las mismas propuestas, y `verifica` reproduce la entrega de la vista.
  */
 import assert from 'node:assert/strict';
@@ -65,6 +67,8 @@ test('decidir, avanzar una semana y ver el seguimiento: aplicada si la clínica 
   assert.equal((await mira(v, 2, 8)).ordenes.length, 0, 'el seco escribió algo');
   // El escrito que no cita el id, un rechazo sin motivo y un pedido mal formado no se registran.
   assert.deepEqual(await v.aplica(pedido(s8, p1, 'aprueba', null, `Apruebo ${p2.id}`), 'laboratorio').then((r) => !r.ok && r.codigo), 'escrito-no-cita');
+  assert.deepEqual(await v.aplica(pedido(s8, p1, 'aprueba', null, `Rechazo ${p1.id}: ya lo probamos`), 'laboratorio').then((r) => !r.ok && r.codigo), 'escrito-contrario');
+  assert.match(seco.ok ? seco.texto : '', new RegExp(`cita ${p1.id} y dice: aprueba`));
   assert.deepEqual(await v.aplica(pedido(s8, asis, 'rechaza'), 'laboratorio').then((r) => !r.ok && r.codigo), 'motivo-invalido');
   assert.deepEqual(await v.aplica({ ...pedido(s8, p1, 'aprueba'), persona: 'Dra. Norte' }, 'laboratorio').then((r) => !r.ok && r.codigo), 'pedido-invalido');
   assert.deepEqual(await v.aplica(pedido(s8, p1, 'aprueba'), 'Dra. Norte').then((r) => !r.ok && r.codigo), 'persona-invalida');
@@ -84,6 +88,10 @@ test('decidir, avanzar una semana y ver el seguimiento: aplicada si la clínica 
   assert.equal(sigue(p2)?.aplicada, 'no');
   for (const x of s9.propuestas.seguimiento) assert.match(x.alcance, /^Antes y después, no causa/);
   assert.ok(s9.ordenes.every((o) => o.seguimiento != null), 'una orden vigente sin su seguimiento');
+  // La que el export ya muestra aplicada no se anula: su seguimiento sigue (H4). La que no, sí.
+  const anula = (p: Propuesta) => ({ ...pedido(s9, p, 'anula', 'cambio_de_plan'), escrito: `Anulo la orden de ${p.id}` });
+  assert.equal(await v.aplica(anula(p1), 'laboratorio').then((r) => !r.ok && r.codigo), 'orden-aplicada');
+  assert.ok((await v.aplica(anula(p2), 'laboratorio')).ok);
   await b.cierra();
 });
 
@@ -113,11 +121,17 @@ test('se decide solo en el presente; una semana anterior se mira sin las órdene
   const q = actuar(s11, 'pausar_anuncio');
   assert.equal(await v.aplica(pedido(s11, q, 'aprueba'), 'laboratorio').then((r) => !r.ok && r.codigo), 'solo-el-presente');
   // De vuelta en el presente, la orden sigue ahí. Se anula en la semana 13, y en la 12 se ve como estaba: vigente.
-  assert.deepEqual((await mira(v, 2, 12)).ordenes.map((o) => o.id), [p.id]);
+  const antes = await mira(v, 2, 12);
+  assert.deepEqual(antes.ordenes.map((o) => o.id), [p.id]);
   const s13 = await mira(v, 2, 13);
   assert.ok((await v.aplica({ ...pedido(s13, p, 'anula', 'cambio_de_plan'), escrito: `Anulo ${p.id}` }, 'laboratorio')).ok);
   assert.deepEqual((await mira(v, 2, 13)).ordenes.map((o) => o.estado), ['anulada']);
-  assert.deepEqual((await mira(v, 2, 12)).ordenes.map((o) => o.estado), ['vigente'], 'una anulación de después se ve en la semana 12');
+  const despues = await mira(v, 2, 12);
+  assert.deepEqual(despues.ordenes.map((o) => o.estado), ['vigente'], 'una anulación de después se ve en la semana 12');
+  // Y la skill tampoco la ve anulada (H1): otra entrega de la semana 12, con el mismo resultado y los mismos recordatorios.
+  assert.notEqual(despues.entrega.id, antes.entrega.id, 'la semana 12 no se volvió a pedir: la prueba no distingue');
+  assert.equal(despues.entrega.huellaResultado, antes.entrega.huellaResultado, 'una anulación de después cambia lo que la skill ve en la semana 12');
+  assert.deepEqual(despues.recordatorios, antes.recordatorios);
   await b.cierra();
 });
 

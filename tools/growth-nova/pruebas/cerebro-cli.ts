@@ -2,7 +2,8 @@
  * PRP-025, fase 5: decidir una por una y emitir la orden, desde el CLI del laboratorio.
  *  - de punta a punta: cargar los tres lotes del cerebro, pedir las propuestas, listarlas y decidir, en seco y aplicando;
  *    la orden en modo manual en la carpeta del workspace, y en pantalla ni el canario ni una cifra;
- *  - una propuesta superada no tiene nada que decidir, y un escrito que no cita el id corto se rechaza;
+ *  - una propuesta superada no tiene nada que decidir, tampoco tras pedir otra vez con los lotes viejos; un escrito que no
+ *    cita el id corto se rechaza, y uno que dice lo contrario o varias cosas, también (hallazgos H2 y H3 del revisor);
  *  - no se decide dos veces, ni varias a la vez, ni lo que no está para aprobar; el motivo es de la lista cerrada;
  *  - anular es solo para una orden vigente, por escrito, y lo anulado vuelve a poder proponerse;
  *  - borrar un lote vacía sus órdenes: su contenido no está en ningún archivo de la base, las decisiones quedan;
@@ -14,6 +15,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { MOTIVOS_DE_DECISION } from '../dist/index.js';
 import { abreBase } from '../dist/pglite/index.js';
+import { huellaDeBytes } from '../dist/anuncios/lotes.js';
 import type { Propuesta } from '../dist/cerebro/salida.js';
 import { CANARIO } from './_clinica.ts';
 import { ACCION_LEAD, ACCION_MENSAJE, MARGEN_CLINICA } from '../dist/sinteticos/index.js';
@@ -67,15 +69,18 @@ test('de punta a punta: cargar, pedir, listar y decidir; la orden en la carpeta;
     const verifica = await m.corre('anuncios-verifica', '--inquilino', A.espacio, '--entrega', entregaDe(pedido.salida));
     assert.equal(verifica.codigo, 0, verifica.salida);
 
+    // Ni una cifra: ninguno de los textos de las propuestas (que llevan las cifras), ni pesos ni porcentajes.
+    const textos = paquete.propuestas.propuestas.flatMap((x) => [x.motivo, x.efecto?.texto, x.refutacion?.texto, x.seguridad?.texto].filter((t): t is string => t != null));
     for (const s of [...l.salidas, pedido.salida, lista.salida, seco.salida, aprobada.salida, rechazada.salida, despues.salida, verifica.salida]) {
       assert.ok(limpia(s, ids), `salió contenido de la clínica en pantalla: ${s.slice(0, 120)}`);
+      assert.ok(!textos.some((t) => s.includes(t)) && !/[$%]/.test(s), `salió una cifra en pantalla: ${s.slice(0, 120)}`);
     }
     // El registro guarda huellas y códigos: ni el texto del escrito ni la orden fuera de su fila.
     const base = await abreBase(m.h.base);
     try {
       const ds = await base.almacen.decisiones(A);
       assert.deepEqual(ds.map((d) => [d.propuesta, d.accion, d.motivo, d.persona, d.confirmadaPor]), [[p.huella, 'aprueba', null, 'dra-norte', 'laboratorio'], [q.huella, 'rechaza', 'ya_se_probo', 'dra-norte', 'laboratorio']]);
-      assert.ok(ds.every((d) => /^sha256:[0-9a-f]{64}$/.test(d.huellaEscrito)));
+      assert.ok(ds.every((d) => d.huellaEscrito === huellaDeBytes(readFileSync(carta))), 'la huella guardada no es la del escrito');
       const os = await base.almacen.ordenes(A);
       assert.deepEqual(os.map((o) => [o.orden, o.propuesta, o.lote]), [[orden.orden, p.huella, l.semanas]]);
     } finally { await base.cierra(); }
@@ -94,14 +99,26 @@ test('una propuesta superada no tiene nada que decidir, y un escrito que no cita
     const superada = await decide(m, A, p, 'aprueba', m.escrito(`Apruebo ${p.id}`), ...aplicando);
     assert.equal(superada.codigo, 1);
     assert.match(superada.salida, /\(superada\)/);
+    // Pedir otra vez con los lotes de la semana vieja no la revive: la última es la de la semana más reciente (H2).
+    await pide(m, A, [vieja.semanas, vieja.clinica, vieja.embudo]);
+    const revivida = await decide(m, A, p, 'aprueba', m.escrito(`Apruebo ${p.id}`));
+    assert.match(revivida.salida, /\(superada\)/, 'pedir con los lotes viejos revivió una propuesta superada');
 
     const x = ahora.actuar[0]!;
     const otroId = `${x.id}0`;
-    for (const texto of [`Apruebo ${otroId}`, 'Apruebo la de pausar el anuncio', `Apruebo ${p.id === x.id ? 'P-0000' : p.id}`]) {
+    for (const texto of [`Apruebo ${otroId}`, 'Apruebo la de pausar el anuncio', `Apruebo ${p.id === x.id ? 'P-0000' : p.id}`, `Apruebo A${x.id}`]) {
       const r = await decide(m, A, x, 'aprueba', m.escrito(texto));
       assert.equal(r.codigo, 1, texto);
       assert.match(r.salida, /\(escrito-no-cita\)/, texto);
     }
+    // Rechazar también va con el escrito que la cita.
+    assert.match((await decide(m, A, x, 'rechaza', m.escrito(`Rechazo ${otroId}`), '--motivo', 'prefiere_esperar')).salida, /\(escrito-no-cita\)/);
+    // Un escrito que la rechaza no sirve para aprobarla, ni uno que dice dos cosas; el seco dice qué dice el escrito (H3).
+    assert.match((await decide(m, A, x, 'aprueba', m.escrito(`Rechazo ${x.id}: ya lo probamos, no lo apliquen`))).salida, /\(escrito-contrario\)/);
+    assert.match((await decide(m, A, x, 'rechaza', m.escrito(`Apruebo ${x.id}.`), '--motivo', 'prefiere_esperar')).salida, /\(escrito-contrario\)/);
+    assert.match((await decide(m, A, x, 'aprueba', m.escrito(`Apruebo ${x.id}, no, mejor la rechazo`))).salida, /\(escrito-ambiguo\)/);
+    assert.match((await decide(m, A, x, 'aprueba', m.escrito(`Apruebo ${x.id} y rechazo P-0000`))).salida, new RegExp(`cita ${x.id} y dice: aprueba\\)`));
+    assert.match((await decide(m, A, x, 'aprueba', m.escrito(`Sí a ${x.id}`))).salida, /no dice si aprueba, rechaza o anula: léalo antes de confirmar/);
     // Contraprueba: el id con otras mayúsculas y otro guion sí lo cita.
     const conGuion = await decide(m, A, x, 'aprueba', m.escrito(`apruebo ${x.id.replace('P-', 'p‑').toUpperCase()}.`));
     assert.equal(conGuion.codigo, 0, conGuion.salida);

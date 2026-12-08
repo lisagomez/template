@@ -118,6 +118,8 @@ export interface Entrega {
   readonly huellaCatalogo: string | null;
   readonly lotes: readonly LoteDeEntrega[] | null;
   readonly ordenes: readonly string[] | null;
+  /** Solo en las de propuestas: el lunes de la última semana de su export semanal. «La última entrega» es la de la semana más reciente. */
+  readonly semana: string | null;
 }
 
 let codigoAlArrancar: string | null = null;
@@ -140,7 +142,7 @@ export function anotacion(skill: string, l: LoteGuardado, salida: Record<string,
     huellaExport: l.huellaExport, huellaRegistro: l.huellaRegistro, huellaMargen: l.huellaMargen,
     version: CONTRATO_GROWTH_NOVA.version, huellaCodigo: codigoActual(), huellaGlosario: huellaDelGlosario(d.tipo, d.accion),
     node: process.version, semilla: SEMILLA_ANUNCIOS, muestras: MUESTRAS_ANUNCIOS, huellaResultado: huella(salida), cuando: ahora.toISOString(),
-    huellaCatalogo: null, lotes: null, ordenes: null,
+    huellaCatalogo: null, lotes: null, ordenes: null, semana: null,
   };
 }
 

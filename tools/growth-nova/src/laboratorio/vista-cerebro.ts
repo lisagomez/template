@@ -360,12 +360,10 @@ export class VistaDelCerebro {
     const s = await this.mira(p.semilla, c.presente);
     if (!s.ok) return s;
     const ahora = ahoraDe(c.presente);
-    let u: UltimaEntrega | null = null;
-    if (p.accion !== 'anula') {
-      const x = await this.almacen.ultimaDePropuestas(c.ambito, this.catalogo);
-      if (!x?.reproduccion.propuestas) return no('no-se-reproduce', 'la última entrega no se reproduce: lo que no se reproduce no se decide');
-      u = { entrega: x.entrega.entrega, lote: x.entrega.lote, venceEn: x.venceEn, propuestas: x.reproduccion.propuestas };
-    }
+    // Anular no exige la última entrega, pero la lee: si el export ya muestra aplicada la orden, no se anula (H4).
+    const x = await this.almacen.ultimaDePropuestas(c.ambito, this.catalogo);
+    const u: UltimaEntrega | null = x?.reproduccion.propuestas ? { entrega: x.entrega.entrega, lote: x.entrega.lote, venceEn: x.venceEn, propuestas: x.reproduccion.propuestas } : null;
+    if (!u && p.accion !== 'anula') return no('no-se-reproduce', 'la última entrega no se reproduce: lo que no se reproduce no se decide');
     const plan = planDeDecision(
       { propuesta: p.propuesta, accion: p.accion, motivo: p.motivo, escrito: new TextEncoder().encode(p.escrito), persona: p.persona },
       { ultima: u, decisiones: await this.almacen.decisiones(c.ambito), ordenes: await this.almacen.ordenes(c.ambito), ahora },

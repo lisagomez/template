@@ -112,12 +112,14 @@ const enOrden = (lotes: Partial<Record<LoteDePropuestas, LoteGuardado>>) => LOTE
 /** La fila del registro de una entrega de propuestas: el lote ancla es el semanal; los demás van en `lotes`. */
 export function anotacionDePropuestas(lotes: Partial<Record<LoteDePropuestas, LoteGuardado>>, ordenes: readonly string[], cat: Catalogo, salida: unknown, ahora = new Date()): Entrega {
   const semanas = lotes.semanas!;
+  const filas = semanas.datos.tipo === 'semanas' ? semanas.datos.filas : [];
   return {
     entrega: `entrega-${randomUUID()}`, skill: SKILL_PROPUESTAS, lote: semanas.lote,
     huellaExport: semanas.huellaExport, huellaRegistro: null, huellaMargen: null,
     version: CONTRATO_GROWTH_NOVA.version, huellaCodigo: codigoActual(), huellaGlosario: huellaDelGlosarioDelCerebro(),
     node: process.version, semilla: SEMILLA_ANUNCIOS, muestras: MUESTRAS_ANUNCIOS, huellaResultado: huella(salida), cuando: ahora.toISOString(),
     huellaCatalogo: huellaDelCatalogo(cat), lotes: enOrden(lotes).map(loteDeEntrega), ordenes: [...ordenes].sort(),
+    semana: filas.reduce<string | null>((m, f) => (m == null || f.semana > m ? f.semana : m), null),
   };
 }
 
