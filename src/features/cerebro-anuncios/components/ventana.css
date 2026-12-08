@@ -1,0 +1,18 @@
+/*
+ * La ventana de la capa en la vista del cerebro de anuncios, como la pidió el laboratorio el 2026-12-07:
+ *  - sin el explorador (el menú lateral izquierdo) ni su botón ☰;
+ *  - sin la columna de la conversación ni su botón 💬: la conversación va arriba de la vista (`conversacion.tsx`, con el
+ *    hilo de la capa y su tarjeta del freno), y a la derecha van solo los recordatorios del cerebro (`recordatorios.tsx`).
+ * Solo en esta pantalla: la ventana marca el módulo en `data-capa-modulo`, y las demás del laboratorio no cambian. No
+ * toca `tools/capa`, que es la versión firmada de Arbrain.
+ */
+.capa-ventana[data-capa-modulo='cerebro-anuncios'] {
+  --capa-col-explorador: 0px;
+  --capa-col-conversacion: 0px;
+}
+.capa-ventana[data-capa-modulo='cerebro-anuncios'] .capa-explorador,
+.capa-ventana[data-capa-modulo='cerebro-anuncios'] .capa-conversacion,
+.capa-ventana[data-capa-modulo='cerebro-anuncios'] .capa-cabecera > button[aria-label='Mostrar u ocultar el explorador'],
+.capa-ventana[data-capa-modulo='cerebro-anuncios'] .capa-cabecera > button[aria-label='Mostrar u ocultar la conversación'] {
+  display: none;
+}

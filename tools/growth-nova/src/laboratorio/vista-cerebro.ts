@@ -79,6 +79,8 @@ export interface OrdenDeLaVista {
   readonly pasos: readonly string[];
   readonly rf77: boolean;
   readonly regla: string | null;
+  /** La semana con cuyo export se revisa su regla. */
+  readonly revisaCon: string | null;
   /** Si la clínica sintética la aplicó en su Meta simulado, y desde qué día. */
   readonly simulada: string | null;
   /** Si el export puede mostrarla: lo que no se ve en él (un estudio, una prueba, la medición) no se simula. */
@@ -103,6 +105,36 @@ export interface SemanaDeLaVista {
   readonly nombres: Readonly<Record<string, string>>;
   readonly motivos: typeof MOTIVOS_DE_DECISION;
   readonly personas: typeof PERSONAS_DE_LA_VISTA;
+  /** Lo que hay que recordar de esta semana: la columna derecha de la vista. */
+  readonly recordatorios: readonly Recordatorio[];
+}
+
+/** Lo que la vista recuerda: qué decidir, qué falta aplicar, cuándo se revisa cada orden, qué dio y cuándo vence. */
+export type Recordatorio =
+  | { readonly que: 'decidir'; readonly id: string; readonly tipo: string }
+  | { readonly que: 'aplicar'; readonly orden: string; readonly id: string | null; readonly tipo: string }
+  | { readonly que: 'revisar'; readonly orden: string; readonly id: string | null; readonly semana: string }
+  | { readonly que: 'resultado'; readonly orden: string; readonly id: string; readonly resultado: Seguimiento['resultado']; readonly aplicada: Seguimiento['aplicada'] }
+  | { readonly que: 'vence'; readonly orden: string; readonly id: string | null; readonly dia: string };
+
+/**
+ * Los recordatorios de una semana, en el orden en que se atienden. Solo de lo que hay en ella: las propuestas para
+ * aprobar sin decidir, y de cada orden vigente, si la clínica todavía no la aplica (donde el export puede mostrarlo),
+ * cuándo se revisa o qué dio, y cuándo vence con su lote.
+ */
+export function recordatoriosDe(e: EntregaDePropuestas, estados: Readonly<Record<string, EstadoDePropuesta>>, ordenes: readonly OrdenDeLaVista[]): Recordatorio[] {
+  const vigentes = ordenes.filter((o) => o.estado === 'vigente');
+  const medido = (r: Seguimiento['resultado']) => r === 'se_sostiene' || r === 'refutada' || r === 'no_concluyente';
+  return [
+    ...e.propuestas.filter((p) => p.semaforo === 'actuar' && estados[p.huella]?.es === 'sin_decidir').map((p): Recordatorio => ({ que: 'decidir', id: p.id, tipo: p.tipo })),
+    ...vigentes.filter((o) => o.seSimula && !o.simulada).map((o): Recordatorio => ({ que: 'aplicar', orden: o.orden, id: o.id, tipo: o.tipo })),
+    ...vigentes.flatMap((o): Recordatorio[] => {
+      const x = o.seguimiento;
+      if (x && medido(x.resultado)) return [{ que: 'resultado', orden: o.orden, id: x.id, resultado: x.resultado, aplicada: x.aplicada }];
+      return o.revisaCon ? [{ que: 'revisar', orden: o.orden, id: o.id, semana: o.revisaCon }] : [];
+    }),
+    ...vigentes.map((o): Recordatorio => ({ que: 'vence', orden: o.orden, id: o.id, dia: o.venceEn.slice(0, 10) })),
+  ];
 }
 
 interface Clinica {
@@ -273,14 +305,15 @@ export class VistaDelCerebro {
     const os = (await this.almacen.ordenes(c.ambito)).filter((o) => Date.parse(o.emitidaEn) <= ahora.getTime());
     const semanas = Array.from({ length: Math.min(c.presente + 1, SEMANAS_DE_LA_VISTA.hasta) - SEMANAS_DE_LA_VISTA.desde + 1 }, (_, i) => SEMANAS_DE_LA_VISTA.desde + i)
       .map((k) => ({ n: k, lunes: lunesDeLaSemana(k) }));
+    const estados = Object.fromEntries(e.propuestas.map((p) => [p.huella, estadoDePropuesta(p, ds, os, ahora)]));
+    const ordenes = os.map((o) => this.ordenDeLaVista(c, o, ds, e, ahora));
     return {
       ok: true,
       clinica: { semilla: c.semilla, espacio: c.ambito.espacio, generacion: c.generacion },
       semana: { n, lunes: lunesDeLaSemana(n), presente: c.presente, soloLectura: n !== c.presente, ahora: ahora.toISOString(), semanas },
       entrega: { id: m.entrega, huellaResultado: m.huellaResultado },
       propuestas: e,
-      estados: Object.fromEntries(e.propuestas.map((p) => [p.huella, estadoDePropuesta(p, ds, os, ahora)])),
-      ordenes: os.map((o) => this.ordenDeLaVista(c, o, ds, e, ahora)),
+      estados, ordenes, recordatorios: recordatoriosDe(e, estados, ordenes),
       mensaje: mensajeDeLaEntrega(e), tablero, nombres, motivos: MOTIVOS_DE_DECISION, personas: PERSONAS_DE_LA_VISTA,
     };
   }
@@ -291,7 +324,7 @@ export class VistaDelCerebro {
     return {
       orden: o.orden, propuesta: o.propuesta, id: x?.id ?? null, tipo: x?.tipo ?? ds.find((d) => d.propuesta === o.propuesta)?.tipo ?? '?',
       objeto: x?.objeto.id ?? null, estado: estadoDeOrden(o, ds, ahora), emitidaEn: o.emitidaEn, venceEn: o.venceEn,
-      donde: x?.donde ?? null, pasos: x?.pasos ?? [], rf77: x?.rf77 ?? false, regla: x?.refutacion.texto ?? null,
+      donde: x?.donde ?? null, pasos: x?.pasos ?? [], rf77: x?.rf77 ?? false, regla: x?.refutacion.texto ?? null, revisaCon: x?.refutacion.revisaConSemana ?? null,
       simulada: simulada?.desde ?? null,
       seSimula: x != null && (plantaDe(x, { decision: 'aprueba', aplica: true }, '2000-01-03', this.campanas) ?? []).length > 0,
       seguimiento: e.seguimiento.find((s) => s.orden === o.orden) ?? null,

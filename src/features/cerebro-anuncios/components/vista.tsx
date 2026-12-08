@@ -3,30 +3,40 @@
  * sintética. Dinámica (se rehace al abrir y al elegir otra semana), propositiva (el semáforo y el orden salen del
  * catálogo) y accionable (se decide una por una, y lo aprobado vuelve como orden y, con la semana siguiente, como
  * seguimiento). Solo sintéticos: con datos reales manda D-1, y esta pantalla no existe para ellos (pregunta 6).
+ * Arriba, la conversación de la capa; a la derecha, solo los recordatorios del cerebro (lo pidió el laboratorio).
  */
 import Link from 'next/link';
+import './ventana.css';
 import { Fragment } from 'react';
 import type { SemanaDeLaVista } from '../../../../tools/growth-nova/dist/laboratorio/vista-cerebro.js';
 import { Cansancio } from './cansancio';
 import { DeLaEntrega, Id } from './cifra';
 import { Consultorio } from './consultorio';
 import { Clinica } from './controles';
+import { Conversacion } from './conversacion';
 import { Ordenes } from './ordenes';
 import { Propuestas } from './propuestas';
+import { Recordatorios } from './recordatorios';
 
 const RUTA = '/laboratorio-cerebro-anuncios';
 
 export function VistaCerebro({ s }: { s: SemanaDeLaVista }) {
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-24 pt-6" data-prueba="vista-cerebro" data-semana={s.semana.n} data-presente={s.semana.presente}>
-      <Encabezado s={s} />
-      <Semanas s={s} />
-      <Propuestas s={s} />
-      <Ordenes s={s} />
-      <Consultorio t={s.tablero} />
-      <Cansancio t={s.tablero} s={s} />
-      <Mensaje s={s} />
-      <Rastro s={s} />
+    <main className="mx-auto max-w-7xl px-4 pb-24 pt-6" data-prueba="vista-cerebro" data-semana={s.semana.n} data-presente={s.semana.presente}>
+      <Conversacion />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="min-w-0">
+          <Encabezado s={s} />
+          <Semanas s={s} />
+          <Propuestas s={s} />
+          <Ordenes s={s} />
+          <Consultorio t={s.tablero} />
+          <Cansancio t={s.tablero} s={s} />
+          <Mensaje s={s} />
+          <Rastro s={s} />
+        </div>
+        <Recordatorios s={s} />
+      </div>
     </main>
   );
 }
@@ -34,7 +44,7 @@ export function VistaCerebro({ s }: { s: SemanaDeLaVista }) {
 function Encabezado({ s }: { s: SemanaDeLaVista }) {
   const actuar = s.propuestas.propuestas.filter((p) => p.semaforo === 'actuar' && s.estados[p.huella]?.es === 'sin_decidir').length;
   return (
-    <header className="mb-4 pr-24">
+    <header className="mb-4">
       <p className="text-xs uppercase tracking-widest text-muted-foreground">Cerebro de anuncios · laboratorio · solo clínicas sintéticas</p>
       <h1 className="text-2xl font-bold sm:text-3xl">Lo que hay que hacer con los anuncios de la clínica</h1>
       <p className="mt-1 text-sm text-muted-foreground">

@@ -95,6 +95,6 @@ el CDC de las reglas del supervisor (bitácora, «capa A basta»). **Abierto (de
 pyme choca con su promesa y la estrategia todavía no cruza promesas con reglas.
 
 **Why:** retomar sin rehacer el rastreo de cinco piezas ni volver a tropezar con la tarifa o la vista del trío.
-**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (188 con la fase 7 del
+**How to apply:** al retomar, correr `npm --prefix tools/growth-nova run prueba` antes de tocar (189 con la fase 7 del
 PRP-025, al 07/12), y antes de cada commit `npx tsc --noEmit` en la raíz: revisa `pruebas/`, que el `tsc` de la
 herramienta no ve (rojo en el validate de las fases 1 y 2). El plan por fases y sus aprendizajes viven en el PRP-024.

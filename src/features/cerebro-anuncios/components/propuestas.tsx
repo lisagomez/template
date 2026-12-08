@@ -38,7 +38,7 @@ function Tarjeta({ p, s }: { p: Propuesta; s: SemanaDeLaVista }) {
   const decidible = p.semaforo === 'actuar' && estado?.es === 'sin_decidir' && !s.semana.soloLectura;
   const nombre = s.nombres[p.objeto.id];
   return (
-    <li className="rounded-lg border border-border bg-card p-4" data-prueba={`propuesta-${p.id}`} data-semaforo={p.semaforo} data-tipo={p.tipo} data-objeto={p.objeto.id}>
+    <li id={`propuesta-${p.id}`} className="scroll-mt-4 rounded-lg border border-border bg-card p-4" data-prueba={`propuesta-${p.id}`} data-semaforo={p.semaforo} data-tipo={p.tipo} data-objeto={p.objeto.id}>
       <div className="flex flex-wrap items-center gap-2">
         <Insignia clase={SEMAFORO[p.semaforo].clase}>{SEMAFORO[p.semaforo].nombre}</Insignia>
         <Id>{p.id}</Id>

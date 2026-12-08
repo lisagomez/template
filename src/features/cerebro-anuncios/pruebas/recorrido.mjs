@@ -6,7 +6,9 @@
  *  - cada cifra de la página sale de la entrega: ningún dígito fuera de `data-cifra`, `data-origen`; y con otra semilla
  *    ninguna cifra se queda fija (contraprueba de una cifra escrita a mano);
  *  - «100 %» no aparece nunca, y el caso del anuncio cansado sale como en la fase 2;
- *  - el semáforo y el orden salen del catálogo, y una semana anterior se mira sin decidir.
+ *  - el semáforo y el orden salen del catálogo, y una semana anterior se mira sin decidir;
+ *  - como la pidió el laboratorio: sin el explorador ni el panel de la capa, la conversación arriba (y contesta) y a la
+ *    derecha solo los recordatorios del cerebro, que siguen a la orden de una semana a otra.
  * Que un workspace que no es sintético se rechace lo prueba la herramienta (`pruebas/cerebro-vista.ts`): la página no
  * tiene manera de nombrar uno; cada clínica nace en la vista con un inquilino ficticio.
  *
@@ -82,7 +84,18 @@ await abre(2);
 await pagina.click(sel('reinicia'));
 await pagina.waitForURL(/semana=4/, { timeout: 120_000 });
 await semanaEs(4);
-await paso(1, 'la clinica de cero, semana 4', limpia);
+await paso(1, 'la clinica de cero, semana 4', async () => {
+  // Como la pidió el laboratorio (2026-12-07): sin el explorador ni el panel de la capa (ni sus botones), la conversación
+  // arriba de la vista y a la derecha solo los recordatorios del cerebro.
+  const v = await pagina.evaluate(() => {
+    const ocultos = ['.capa-explorador', '.capa-conversacion', '[aria-label="Mostrar u ocultar el explorador"]', '[aria-label="Mostrar u ocultar la conversación"]'];
+    const arriba = (a, b) => document.querySelector(a).getBoundingClientRect().top < document.querySelector(b).getBoundingClientRect().top;
+    return { ocultos: ocultos.every((s) => getComputedStyle(document.querySelector(s)).display === 'none'), arriba: arriba('[data-prueba="conversacion"]', '[data-prueba="vista-cerebro"] header'), recordatorios: document.querySelectorAll('[data-prueba="recordatorios"] [data-recordatorio="decidir"]').length };
+  });
+  if (!v.ocultos) return 'el explorador o el panel de la capa siguen a la vista';
+  if (!v.arriba) return 'la conversación no va arriba de la vista';
+  return v.recordatorios > 0 ? limpia() : 'los recordatorios no traen qué decidir';
+});
 
 // 2. Dinámica: avanzar hasta la semana 8, una a una, y el semáforo en su orden.
 for (const n of [5, 6, 7, 8]) { await pagina.click(sel('avanzar')); await semanaEs(n); }
@@ -104,7 +117,12 @@ await paso(3, 'aprobar muestra el seco', async () => {
 }, sel(`propuesta-${id}`));
 await pagina.click(sel(`confirmar-${id}`));
 await pagina.waitForSelector(sel(`orden-${id}`), { timeout: 120_000 });
-await paso(4, 'confirmar emite la orden', async () => ((await pagina.locator(sel(`orden-${id}`)).getAttribute('data-estado')) === 'vigente' ? true : 'la orden no está vigente'), sel(`orden-${id}`));
+const recuerda = () => pagina.locator('[data-prueba="recordatorios"] [data-recordatorio]').evaluateAll((xs) => xs.map((x) => `${x.getAttribute('data-recordatorio')}:${x.textContent}`));
+await paso(4, 'confirmar emite la orden', async () => {
+  if ((await pagina.locator(sel(`orden-${id}`)).getAttribute('data-estado')) !== 'vigente') return 'la orden no está vigente';
+  const r = (await recuerda()).filter((x) => x.includes(id)).map((x) => x.split(':')[0]).sort().join(',');
+  return r === 'aplicar,revisar,vence' ? true : `los recordatorios de ${id}: ${r}`;
+}, sel(`orden-${id}`));
 
 // 5. Rechazar otra, con su motivo de la lista cerrada.
 const asis = tarjeta('mejorar_asistencia', null, 'actuar');
@@ -125,6 +143,8 @@ await paso(6, 'semana 9: el seguimiento de la orden', async () => {
   const s = pagina.locator(sel(`seguimiento-${orden}`));
   const [aplicada, alcance] = [await s.getAttribute('data-aplicada'), await s.locator(sel('antes-y-despues')).innerText()];
   if (aplicada !== 'si') return `aplicada: ${aplicada}`;
+  const r = (await recuerda()).filter((x) => x.includes(id)).map((x) => x.split(':')[0]).sort().join(',');
+  if (r !== 'resultado,vence') return `los recordatorios de ${id}: ${r}`;
   return alcance.startsWith('Antes y después, no causa') ? limpia() : `sin el rótulo: ${alcance}`;
 }, sel(`orden-${id}`));
 
@@ -159,6 +179,19 @@ await paso(9, 'el anuncio cansado vigila', async () => {
 await paso(10, 'el consultorio y el embudo', limpia, sel('consultorio'));
 await paso(11, 'el cansancio', limpia, sel('cansancio'));
 await paso(12, 'el mensaje y el rastro', limpia, sel('mensaje'));
+
+// 13. La conversación de arriba es la de la capa: se le escribe y contesta ahí mismo.
+// Con el hilo vacío la capa pinta un saludo, que se va con el primer mensaje: se espera lo dicho y una respuesta después.
+const PIDE = 'abre el cerebro de anuncios';
+const contesto = (pide) => {
+  const ms = [...document.querySelectorAll('[data-prueba="conversacion"] .capa-mensaje')];
+  const i = ms.findLastIndex((m) => m.getAttribute('data-de') === 'persona' && m.textContent.includes(pide));
+  return i >= 0 && ms.slice(i + 1).some((m) => m.getAttribute('data-de') === 'asistente');
+};
+await pagina.fill(sel('entrada'), PIDE);
+await pagina.click(sel('enviar'));
+await pagina.waitForFunction(contesto, PIDE, { timeout: 60_000 }).catch(() => undefined);
+await paso(13, 'la conversacion arriba contesta', async () => ((await pagina.evaluate(contesto, PIDE)) ? true : 'la conversación de arriba no contestó'), sel('conversacion'));
 
 await navegador.close();
 const ok = pasos.every((p) => p.ok) && errores.length === 0;
