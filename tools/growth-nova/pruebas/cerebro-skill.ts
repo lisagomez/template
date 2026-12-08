@@ -198,7 +198,8 @@ test('lo que tiene una orden abierta se sigue y no se vuelve a proponer; vencida
     const p = antes.propuestas.find((x) => x.semaforo === 'actuar')!;
     const o = await apruebaConOrden(db, A, p, la.semanas.lote);
     const despues = propuestasDe(await pide(A.espacio, { lotes: ids(la) }));
-    assert.deepEqual(despues.enSeguimiento, [{ tipo: p.tipo, objeto: p.objeto.id, propuesta: p.huella }]);
+    assert.deepEqual(despues.seguimiento.map((x) => ({ tipo: x.tipo, objeto: x.objeto, propuesta: x.propuesta, orden: x.orden })), [{ tipo: p.tipo, objeto: p.objeto.id, propuesta: p.huella, orden: o.orden }]);
+    assert.equal(despues.seguimiento[0]!.resultado, 'pendiente', 'con los mismos lotes, su regla espera la semana siguiente');
     assert.ok(!despues.propuestas.some((x) => x.tipo === p.tipo && x.objeto.id === p.objeto.id), 'se volvió a proponer lo que ya se sigue');
     assert.deepEqual((await almacen.entregas(A)).at(-1)!.ordenes, [o.orden], 'la entrega anota la orden que leyó');
     // Vencida: con el reloj después de su vencimiento, ya no es abierta.
@@ -209,7 +210,7 @@ test('lo que tiene una orden abierta se sigue y no se vuelve a proponer; vencida
     await enInquilino(db, ajustes(A), ROL_CARGA, (tx) => tx.query(`insert into gn_decisiones (agencia, espacio, propuesta, entrega, tipo, accion, motivo, huella_escrito, persona, confirmada_por, cuando)
       values ($1,$2,$3,'entrega-x',$4,'anula','cambio_de_planes',$5,'dra-norte','laboratorio',$6)`, [A.agencia, A.espacio, p.huella, p.tipo, huella('anulo'), AHORA]));
     const anulada = propuestasDe(await pide(A.espacio, { lotes: ids(la) }));
-    assert.deepEqual(anulada.enSeguimiento, []);
+    assert.deepEqual(anulada.seguimiento, []);
     assert.ok(anulada.propuestas.some((x) => x.huella === p.huella));
   } finally { await lab.cierra(); }
 });

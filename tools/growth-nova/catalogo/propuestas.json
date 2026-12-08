@@ -1,9 +1,9 @@
 {
-  "version": "0.2.0",
-  "_comentario": "El catálogo cerrado del cerebro de anuncios (PRP-025). Cambiarlo es CDC de radio herramienta con la capa A (pregunta 9): la propuesta de entrada va sin firmar en docs/goals/growth-nova-propuestas/. Los umbrales salen de la calibración contra la verdad plantada (evidencia/calibracion-cerebro.json, 1000 réplicas, semilla 25) con el criterio que eligió el laboratorio el 2026-12-07: de la rejilla, el que más acierta sin que la banda del 90 % de las propuestas dañinas pase de criterio.topeDeDaninas. mover_presupuesto queda en null: con el mínimo de 10 contactos y 10 pacientes por conjunto, su mejor punto (99 %) da 2.5 % de dañinas con la banda hasta 5.8 %, y no se evalúa. «orden» es la prioridad entre los tipos que se pueden aprobar: primero lo que corrige la medición y lo que protege el dinero. No vive en reglas/, que el supervisor lee entera como reglas de departamento.",
+  "version": "0.3.0",
+  "_comentario": "El catálogo cerrado del cerebro de anuncios (PRP-025). Cambiarlo es CDC de radio herramienta con la capa A (pregunta 9): la propuesta de entrada va sin firmar en docs/goals/growth-nova-propuestas/. Los umbrales salen de la calibración contra la verdad plantada (evidencia/calibracion-cerebro.json, 1000 réplicas, semilla 25) con el criterio que eligió el laboratorio el 2026-12-07: de la rejilla, el que más acierta sin que la banda del 90 % de las propuestas dañinas pase de criterio.topeDeDaninas. mover_presupuesto queda en null: con el mínimo de 10 contactos y 10 pacientes por conjunto, su mejor punto (99 %) da 2.5 % de dañinas con la banda hasta 5.8 %, y no se evalúa. «orden» es la prioridad entre los tipos que se pueden aprobar: primero lo que corrige la medición y lo que protege el dinero. metodo.nivelDelSeguimiento (0.95, desde 0.3.0) es el nivel del rango con que el seguimiento juzga la regla de cada orden aprobada; lo eligió el laboratorio el 2026-12-07 al ver evidencia/seguimiento-cerebro.json (200 réplicas, semilla 61), con el mismo criterio aplicado a los veredictos concluyentes: con el 95 %, 2.2 % salen del lado contrario a la verdad plantada, con la banda hasta 5.0 %. No vive en reglas/, que el supervisor lee entera como reglas de departamento.",
   "criterio": { "topeDeDaninas": 0.05 },
   "k": 3,
-  "metodo": { "ventanaSemanas": 4, "semanasPorLado": 2 },
+  "metodo": { "ventanaSemanas": 4, "semanasPorLado": 2, "nivelDelSeguimiento": 0.95 },
   "tipos": {
     "corregir_medicion": { "orden": 1, "umbrales": {} },
     "bajar_gasto": { "orden": 2, "umbrales": {} },

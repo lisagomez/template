@@ -2,6 +2,12 @@
 
 **Al día al:** 2026-12-07
 
+> 07/12 (noche): la fase 6 del PRP-025 (rama `growth-nova/cerebro-lazo`; la 5 entró con el #424): el seguimiento de
+> cada orden abierta (`src/cerebro/seguimiento.ts`): «aplicada» leída del export o «no se puede saber», y la regla de la
+> orden tal cual, con el rango al nivel del catálogo. El laboratorio eligió el 95 % al ver `evidencia/seguimiento-cerebro.json`
+> (con el 90 %, 6.7 % de los concluyentes al revés) y lo puso en el catálogo (0.3.0, `metodo.nivelDelSeguimiento`): su CDC
+> sin firmar creció. `correLazo` corre el lazo semanal; por el CLI y la base da las mismas entregas.
+
 > 07/12 (tarde): la fase 5 del PRP-025 (rama `growth-nova/cerebro-cli`): `anuncios-propuestas` y `anuncios-decide`
 > (contrato 0.4.0). Decidir re-deriva la última entrega: lo que no está en ella está superado, y lo que no se reproduce
 > no se decide. Una por una, por huella exacta, con el escrito que cita el id corto, y motivos de una lista cerrada

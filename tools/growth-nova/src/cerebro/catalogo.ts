@@ -40,6 +40,11 @@ export const esquemaCatalogo = z.strictObject({
     ventanaSemanas: z.number().int().min(1).max(26),
     /** Las primeras y las últimas semanas de cada anuncio que se comparan para el cansancio. */
     semanasPorLado: z.number().int().min(1).max(8),
+    /**
+     * El nivel del rango con que el seguimiento juzga la regla de cada orden (fase 6): se sostiene o se refuta solo si el
+     * rango entero queda de un lado del umbral. Lo fijó el laboratorio al ver `evidencia/seguimiento-cerebro.json`.
+     */
+    nivelDelSeguimiento: z.number().gt(0.5).lt(1),
   }),
   tipos: z.strictObject({
     corregir_medicion: tipo(sin),
