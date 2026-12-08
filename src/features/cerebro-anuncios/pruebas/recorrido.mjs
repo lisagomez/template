@@ -6,7 +6,8 @@
  *  - cada cifra de la página sale de la entrega: ningún dígito fuera de `data-cifra`, `data-origen`; y con otra semilla
  *    ninguna cifra se queda fija (contraprueba de una cifra escrita a mano);
  *  - «100 %» no aparece nunca, y el caso del anuncio cansado sale como en la fase 2;
- *  - el semáforo y el orden salen del catálogo, y una semana anterior se mira sin decidir.
+ *  - el semáforo y el orden salen del catálogo, y una semana anterior se mira sin decidir;
+ *  - la vista va sin el explorador de la capa (lo pidió el laboratorio).
  * Que un workspace que no es sintético se rechace lo prueba la herramienta (`pruebas/cerebro-vista.ts`): la página no
  * tiene manera de nombrar uno; cada clínica nace en la vista con un inquilino ficticio.
  *
@@ -82,7 +83,11 @@ await abre(2);
 await pagina.click(sel('reinicia'));
 await pagina.waitForURL(/semana=4/, { timeout: 120_000 });
 await semanaEs(4);
-await paso(1, 'la clinica de cero, semana 4', limpia);
+await paso(1, 'la clinica de cero, semana 4', async () => {
+  // El laboratorio pidió la vista sin el menú lateral de la capa (2026-12-07): ni la columna ni el botón ☰.
+  const oculto = await pagina.evaluate(() => ['.capa-explorador', '[aria-label="Mostrar u ocultar el explorador"]'].every((s) => getComputedStyle(document.querySelector(s)).display === 'none'));
+  return oculto ? limpia() : 'el explorador de la capa sigue a la vista';
+});
 
 // 2. Dinámica: avanzar hasta la semana 8, una a una, y el semáforo en su orden.
 for (const n of [5, 6, 7, 8]) { await pagina.click(sel('avanzar')); await semanaEs(n); }

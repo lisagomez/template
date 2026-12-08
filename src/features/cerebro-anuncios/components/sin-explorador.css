@@ -1,0 +1,13 @@
+/*
+ * La vista del cerebro de anuncios va sin el explorador de la capa: ni su columna ni el botón ☰ que la abre (lo pidió el
+ * laboratorio el 2026-12-07, para darle el ancho a la vista). Solo en esta pantalla: la ventana marca el módulo en
+ * `data-capa-modulo`, y las demás pantallas del laboratorio no cambian. Se llega por la conversación o desde el
+ * explorador de otra pantalla. No toca `tools/capa`, que es la versión firmada de Arbrain.
+ */
+.capa-ventana[data-capa-modulo='cerebro-anuncios'] {
+  --capa-col-explorador: 0px;
+}
+.capa-ventana[data-capa-modulo='cerebro-anuncios'] .capa-explorador,
+.capa-ventana[data-capa-modulo='cerebro-anuncios'] .capa-cabecera > button[aria-label='Mostrar u ocultar el explorador'] {
+  display: none;
+}

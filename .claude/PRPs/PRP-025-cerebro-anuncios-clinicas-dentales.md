@@ -695,6 +695,11 @@ Decisiones tomadas al construirla:
   huella de cada lectura.
 - **Ningún dígito de la página se escribe a mano**: va en `data-cifra` (con su valor en `data-valor`), en
   `data-origen="entrega"` o en `data-origen="id"`, y el recorrido lo comprueba.
+- **Sin el explorador de la capa** (lo pidió el laboratorio al verla, el 2026-12-07): ni el menú lateral izquierdo ni su
+  botón ☰, solo en esta pantalla (`sin-explorador.css`, por `data-capa-modulo`), sin tocar `tools/capa`, que es la
+  versión firmada de Arbrain. Para eso el módulo entró a la composición del laboratorio
+  (`productos/composiciones/laboratorio.json`), que además deja a Brújula llevar a la vista por su intención. El recorrido
+  lo comprueba en el paso 1, y su contraprueba (sin la hoja, el menú vuelve) cae.
 - **El paso a Next**: PGlite en `serverExternalPackages`, y diez rutas de growth-nova y una de `landing-nicho` sin
   `new URL(rel, import.meta.url)` (ver Aprendizajes). Misma ruta, comprobado.
 

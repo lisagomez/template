@@ -5,6 +5,7 @@
  * seguimiento). Solo sintéticos: con datos reales manda D-1, y esta pantalla no existe para ellos (pregunta 6).
  */
 import Link from 'next/link';
+import './sin-explorador.css';
 import { Fragment } from 'react';
 import type { SemanaDeLaVista } from '../../../../tools/growth-nova/dist/laboratorio/vista-cerebro.js';
 import { Cansancio } from './cansancio';

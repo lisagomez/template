@@ -23,6 +23,8 @@ el prototipo de la clínica dental sobre la entrega real del cerebro, con una cl
 - **No abre una clínica real** ni la base del CLI: cada clínica nace aquí con un inquilino ficticio, y la vista rechaza
   uno real antes que la skill. Con datos reales manda D-1 (pregunta 6 del PRP-025).
 - **No aplica nada en Meta** ni manda nada a nadie: la orden es manual, y lo que la clínica hace en Meta se simula a mano.
+- **No lleva el explorador de la capa** (el menú lateral izquierdo, ni su botón ☰), a pedido del laboratorio: le da el
+  ancho a la vista. Se llega por la conversación («abre el cerebro de anuncios») o desde el explorador de otra pantalla.
 - **No es una intención del enrutador**: el enchufe solo declara abrir la vista. Decidir se hace con un clic y su
   confirmación en la página.
 - No escribe ni calcula una cifra: las coloca. Ningún dígito de la página está fuera de `data-cifra`, `data-origen`.
