@@ -15,7 +15,8 @@
  *   anuncios-prorroga --inquilino <ws> --lote <id> --dias <n> --peticion <archivo> --persona <id> [--aplicar --confirmada-por <id>]
  *   anuncios-vencidos [--inquilino <ws>] [--dias <n>]
  *   anuncios-propuestas, anuncios-decide: ver `cerebro-cli.ts` (PRP-025, fase 5)
- *   anuncios-conecta, anuncios-desconecta: ver `meta-cli.ts` (PRP-026, fase 2)
+ *   anuncios-conecta, anuncios-desconecta, anuncios-trae: ver `meta-cli.ts` (PRP-026, fases 2 y 3). Lo traído de Meta
+ *                     se carga aquí, con `carga`, igual que un export
  *
  * En pantalla nunca va una cifra ni un nombre del cliente: ids, huellas, conteos y rutas. Lo que lo lee es el modelo
  * del laboratorio, y los mensajes de los lectores pueden traer fechas o nombres: el detalle de un error va a la carpeta
@@ -47,7 +48,7 @@ import { SKILL_PROPUESTAS } from '../anuncios/propuestas.js';
 import { esReal } from '../a2a/anuncios.js';
 import type { EntregaDePropuestas } from '../cerebro/salida.js';
 import { decide, listaPropuestas, quitaOrdenes, todas } from './cerebro-cli.js';
-import { conecta, desconecta } from './meta-cli.js';
+import { conecta, desconecta, fetchConTraza, traeDeMeta, type TraidoDeMeta } from './meta-cli.js';
 
 export interface Resultado { readonly codigo: number; readonly salida: string }
 export interface EntornoDeAnuncios {
@@ -104,22 +105,47 @@ function lecturaDe(tipo: TipoDeCarga, args: readonly string[], acciones: readonl
   }
 }
 
-async function carga(h: Hogar, a: Ambito, real: boolean, args: readonly string[], ahora: Date, base: BaseAbierta): Promise<Resultado> {
+/** `anuncios-trae`: la parte de Meta en `meta-cli.ts`; la carga, la misma que la de un export. */
+async function traeYCarga(h: Hogar, a: Ambito, real: boolean, args: readonly string[], ahora: Date, base: BaseAbierta, red: { readonly fetch: NonNullable<EntornoDeAnuncios['fetch']> }): Promise<Resultado> {
+  const t = await traeDeMeta(h, a, real, args, base, red);
+  return 'codigo' in t ? t : carga(h, a, real, args, ahora, base, t);
+}
+
+/** El origen de los lotes de una entrega (PRP-026): export, o Meta con su conexión, consulta y versiones. */
+async function origenes(a: Ambito, entrega: string, base: BaseAbierta): Promise<string[]> {
+  const e = (await base.almacen.entregas(a)).find((x) => x.entrega === entrega);
+  const lotes = e ? (e.lotes ? e.lotes.map((x) => x.lote) : [e.lote]) : [];
+  const lineas: string[] = [];
+  for (const l of lotes) {
+    const o = await base.almacen.origenDe(a, l);
+    if (o) lineas.push(o.origen === 'export' ? `  lote ${l}: de un export` : `  lote ${l}: de Meta (${o.conexion}, consulta ${o.huellaConsulta}, ${o.versionApi}, Meta dijo ${o.versionServida ?? 'no se puede saber'}, ${o.desde} a ${o.hasta})`);
+  }
+  return lineas;
+}
+
+/** Carga un lote: el archivo de `--insights` (o `--embudo`) o, con `traido`, lo que `anuncios-trae` bajó de Meta (PRP-026). */
+async function carga(h: Hogar, a: Ambito, real: boolean, args: readonly string[], ahora: Date, base: BaseAbierta, traido: TraidoDeMeta | null = null): Promise<Resultado> {
   const tipo = opcion(args, 'tipo');
-  const archivo = tipo === 'embudo' ? opcion(args, 'embudo') : opcion(args, 'insights');
+  const archivo = traido ? '' : tipo === 'embudo' ? opcion(args, 'embudo') : opcion(args, 'insights');
   const acciones = todas(args, 'accion');
   const plazo = Number(opcion(args, 'plazo-dias'));
   const persona = opcion(args, 'persona');
-  if (!esTipoDeCarga(tipo) || !archivo || (tipo !== 'embudo' && !acciones.length) || !persona) return { codigo: 2, salida: 'faltan --tipo, --insights (--embudo en el embudo), --accion o --persona' };
+  if (!esTipoDeCarga(tipo) || archivo == null || (tipo !== 'embudo' && !acciones.length) || !persona) return { codigo: 2, salida: `faltan --tipo, ${traido ? '' : '--insights (--embudo en el embudo), '}--accion o --persona` };
   if (!DEL_CEREBRO.has(tipo) && acciones.length > 1) return { codigo: 2, salida: 'el análisis lee una sola --accion; varias, solo el export semanal y la clínica' };
   if (DEL_CEREBRO.has(tipo) && real) return { codigo: 1, salida: 'los lotes del cerebro (semanas, clinica, embudo) van solo a un workspace ficticio: una clínica real espera la revisión de la AISIA para el vertical dental' };
   const registro = opcion(args, 'registro');
   const l = preparaLote({
-    lectura: lecturaDe(tipo, args, acciones), export: readFileSync(archivo), ...(registro ? { registro: readFileSync(registro) } : {}),
+    lectura: lecturaDe(tipo, args, acciones), export: traido ? traido.bytes : readFileSync(archivo), ...(registro ? { registro: readFileSync(registro) } : {}),
     ...(opcion(args, 'margen') ? { margen: opcion(args, 'margen')! } : {}), ...(opcion(args, 'base') ? { baseMargen: opcion(args, 'base')! } : {}),
     plazoDias: plazo, cargadoPor: persona, ahora,
   });
-  await base.almacen.carga(a, l);
+  await base.almacen.carga(a, l, traido?.origen ?? null);
+  if (traido) {
+    const o = traido.origen;
+    return { codigo: 0, salida: [`Lote traído de Meta a ${a.espacio}: ${l.lote}`, `  export   ${l.huellaExport}`, ...(l.huellaRegistro ? [`  registro ${l.huellaRegistro}`] : []),
+      `  consulta ${o.huellaConsulta}`, `  periodo  ${o.desde} a ${o.hasta}`, `  versión  ${o.versionApi} (Meta dijo: ${o.versionServida ?? 'no se puede saber'})`,
+      `  ${traido.paginas} página(s) en ${traido.llamadas} llamada(s) · conexión ${o.conexion}`, `  vence    ${l.venceEn}`].join('\n') };
+  }
   return { codigo: 0, salida: [`Lote cargado en ${a.espacio}: ${l.lote}`, `  export   ${l.huellaExport}`, ...(l.huellaRegistro ? [`  registro ${l.huellaRegistro}`] : []), `  vence    ${l.venceEn}`, 'Las huellas son sha256 de los archivos tal como llegaron: el cliente puede compararlas con sha256sum.'].join('\n') };
 }
 
@@ -168,7 +194,7 @@ async function verifica(a: Ambito, args: readonly string[], base: BaseAbierta): 
   if (!entrega) return { codigo: 2, salida: 'falta --entrega <id>' };
   const v = await base.almacen.verifica(a, entrega);
   if (!v) return { codigo: 1, salida: `${entrega}: no existe en ${a.espacio}, o su lote ya se borró` };
-  const avisos = v.avisos.map((x) => `  aviso: ${x}`);
+  const avisos = [...v.avisos.map((x) => `  aviso: ${x}`), ...(await origenes(a, entrega, base))];
   return v.coincide
     ? { codigo: 0, salida: [`${entrega}: coincide. Re-ejecutado desde el lote, la huella del resultado se reproduce.`, ...avisos].join('\n') }
     : { codigo: 1, salida: [`${entrega}: NO coincide (${v.diferencias.join(', ')}).`, ...avisos].join('\n') };
@@ -282,6 +308,7 @@ async function despacha(p: Pedido, trazas: TrazasLocales, cabeceras: Record<stri
     a = ambitoDe(inquilino);
     const real = esReal(inquilino);
     s.atributos({ 't25.tenant': a.espacio });
+    const red = { fetch: fetchConTraza(p.entorno.fetch ?? ((u, i) => fetch(u, i)), trazas.cli) };
     if (comando === 'anuncios-vencidos') return await vencidos([a], resto, ahora, b);
     const r = comando === 'anuncios-carga' ? await carga(h, a, real, resto, ahora, b)
       : comando === 'anuncios-pide' ? await pide(h, a, inquilinos, resto, b, { agente: trazas.agente, cabeceras, id: s.traceId }, ahora)
@@ -289,7 +316,8 @@ async function despacha(p: Pedido, trazas: TrazasLocales, cabeceras: Record<stri
       : comando === 'anuncios-decide' ? await decide(carpetaDe(h, a), a, real, resto, ahora, b)
       : comando === 'anuncios-verifica' ? await verifica(a, resto, b)
       : comando === 'anuncios-prorroga' ? await prorroga(a, resto, ahora, b)
-      : comando === 'anuncios-conecta' ? await conecta(h, a, real, resto, ahora, b, { fetch: p.entorno.fetch ?? ((u, i) => fetch(u, i)) })
+      : comando === 'anuncios-conecta' ? await conecta(h, a, real, resto, ahora, b, red)
+      : comando === 'anuncios-trae' ? await traeYCarga(h, a, real, resto, ahora, b, red)
       : comando === 'anuncios-desconecta' ? await desconecta(h, a, resto, ahora, b)
       : await borra(h, a, resto, ahora, b);
     return await conAviso(r, a, b, ahora);

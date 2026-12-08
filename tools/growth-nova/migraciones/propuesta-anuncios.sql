@@ -380,3 +380,23 @@ create trigger gn_conexiones_solo_se_desconecta before update on gn_conexiones f
 -- El laboratorio anota y desconecta; nadie borra. El agente, nada.
 grant select, insert on gn_conexiones to growth_nova_carga;
 grant update (desconectada_en, desconectada_por, desconexion_confirmada_por, motivo_desconexion, token_borrado) on gn_conexiones to growth_nova_carga;
+
+-- ─── PRP-026, fase 3: de dónde vino un lote ─────────────────────────────────────────────────────────────────────────
+--
+-- Un lote traído de Meta entra por el mismo camino que un export; lo único distinto es esto: la conexión, la huella de la
+-- consulta canónica (con su periodo), la versión pedida y la que dijo Meta (null: no se puede saber) y el periodo.
+-- No cambian nunca: no hay permiso de UPDATE sobre estas columnas. La entrega llega a ellas por su lote.
+alter table gn_lotes add column if not exists origen text not null default 'export';
+alter table gn_lotes add column if not exists conexion text;
+alter table gn_lotes add column if not exists huella_consulta text;
+alter table gn_lotes add column if not exists version_api text;
+alter table gn_lotes add column if not exists version_servida text;
+alter table gn_lotes add column if not exists periodo_desde date;
+alter table gn_lotes add column if not exists periodo_hasta date;
+alter table gn_lotes drop constraint if exists gn_lotes_origen;
+alter table gn_lotes add constraint gn_lotes_origen check (
+  (origen = 'export' and conexion is null and huella_consulta is null and version_api is null and version_servida is null
+    and periodo_desde is null and periodo_hasta is null)
+  or (origen = 'meta' and conexion ~ '^C-[0-9a-f]{12}$' and huella_consulta ~ '^sha256:[0-9a-f]{64}$'
+    and version_api ~ '^v[0-9]+\.[0-9]+$' and version_servida is distinct from '' and periodo_desde is not null
+    and periodo_hasta is not null and periodo_desde <= periodo_hasta));

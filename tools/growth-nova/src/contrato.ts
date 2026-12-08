@@ -36,7 +36,7 @@ export const SKILLS_ANUNCIOS = ['growth-nova.anuncios_componentes', 'growth-nova
  */
 export const COMANDOS_ANUNCIOS = [
   'anuncios-carga', 'anuncios-pide', 'anuncios-verifica', 'anuncios-borra', 'anuncios-prorroga', 'anuncios-vencidos', 'anuncios-propuestas', 'anuncios-decide',
-  'anuncios-conecta', 'anuncios-desconecta',
+  'anuncios-conecta', 'anuncios-desconecta', 'anuncios-trae',
 ] as const;
 
 /**
@@ -126,6 +126,16 @@ export const CONTRATO_GROWTH_NOVA: Contrato = {
       nombre: 'anuncios_desconecta', titulo: 'Desconectar un workspace de Meta', efecto: 'destructiva', permiso: 'growth-nova:cargar', cli: { comando: 'anuncios-desconecta' }, superficies: [],
       descripcion: 'PRP-026. En seco salvo --aplicar --confirmada-por. Borra el archivo del token y deja la constancia en la conexión (cuándo, quién, por qué y si el archivo estaba). Revocar el token en Meta lo hace una persona.',
       entrada: z.strictObject({ inquilino: INQUILINO, persona: z.string(), motivo: z.enum(['peticion', 'token-invalido', 'revocada']).optional(), aplicar: z.boolean().optional(), confirmadaPor: z.string().optional() }),
+    },
+    {
+      nombre: 'anuncios_trae', titulo: 'Traer un lote de Meta', efecto: 'escribe', permiso: 'growth-nova:cargar', cli: { comando: 'anuncios-trae' }, superficies: [],
+      descripcion: 'PRP-026. Solo un workspace ficticio conectado. Pide a Meta las consultas que el análisis ya declara, con el periodo explícito, página por página y en solo lectura, y carga lo traído por el mismo camino que un export: mismos lectores, RF-123 y huella de los bytes. El lote guarda su origen (la conexión, la consulta, la versión pedida y la que dijo Meta, y el periodo); una versión servida distinta detiene la carga. En pantalla, huellas y conteos.',
+      entrada: z.strictObject({
+        inquilino: INQUILINO, tipo: z.enum(['semanas', 'clinica', 'conciliacion', 'componentes', 'prueba_ab']), desde: z.string(), hasta: z.string(),
+        accion: z.union([z.string(), z.array(z.string())]), dimension: z.string().optional(), estudio: z.string().optional(), control: z.string().optional(),
+        etapaMeta: z.string().optional(), etapaRegistro: z.string().optional(), registro: z.string().optional(), margen: z.string().optional(), base: z.string().optional(),
+        meta: z.string().optional(), plazoDias: z.number().int().positive(), persona: z.string(),
+      }),
     },
     { nombre: 'cola_hil', titulo: 'Cola de aprobaciones', efecto: 'lee', permiso: 'growth-nova:aprobar', cli: { comando: 'cola' }, superficies: [], descripcion: 'Lo irreversible que espera aprobación, con su huella. Nada de esto se ejecutó.', entrada: z.strictObject({}) },
     {

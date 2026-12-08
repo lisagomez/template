@@ -433,6 +433,25 @@ por ningún lado (pantalla, trazas, base con WAL, detalle de errores, `cmdline`,
 `gn_conexiones`. La conexión de A no sirve en B. Borrar el archivo detiene el siguiente `trae`.
 
 ### Fase 3: Traer un lote por el mismo camino que el export
+**Estado**: hecha el 2026-12-08, en la rama `growth-nova/prp-026-meta-trae`.
+- `anuncios-trae` (`traeDeMeta` en `meta-cli.ts`): la conexión vigente con su token, las consultas declaradas con el
+  periodo explícito y, en la prueba A/B, las celdas y después los Insights de cada conjunto. `bytesDe` es la única forma
+  de serializar lo traído: páginas sin `paging`, y `{celdas, insights}` en la prueba A/B. La carga es la misma
+  función que la de `anuncios-carga` (`carga` con `traido`): mismos lectores, RF-102, RF-123 y huella de los bytes.
+- **El origen va en el lote** (`gn_lotes`: origen, conexión, huella de la consulta, versión pedida y servida, y periodo;
+  sin permiso de UPDATE). La entrega llega a él por su lote: **cambio frente al PRP**, que pedía el origen en el registro
+  de entregas; duplicarlo ahí no agregaba nada. `anuncios-verifica` lo muestra por cada lote de la entrega, sin la cuenta.
+- Una versión servida distinta detiene la carga (`version-servida-distinta`, un código nuevo de `LoteRechazado`).
+- Una traza por llamada a Meta (`fetchConTraza`): `GET meta <clase de ruta>`, con método, estado, `t25.meta.version` y
+  `t25.meta.uso` (dos claves nuevas de la lista cerrada). Nunca la URL.
+- El simulado sirve todos los sintéticos (clínica, ventas, títulos y prueba A/B), cada uno en su periodo, y el caso de
+  atribución mezclada.
+- **Un arreglo en el lector**: `celdasDe` no aceptaba una lista de páginas (los Insights sí); ver Aprendizajes.
+- `pruebas/meta-trae.ts` (8): las cuatro skills con la misma huella del export y del resultado, traídas o cargadas, con
+  la contraprueba de un byte; el origen; RF-102, RF-123 y la versión; lo que no llega a Meta (sin conexión, sin el
+  archivo del token, un workspace real, un periodo que no es de lunes a domingo); los límites; las trazas; las celdas
+  paginadas, y el lazo de seis semanas traídas.
+- 7 sabotajes, en rojo.
 **Objetivo**: `anuncios-trae` para los tipos del análisis y del cerebro, con el periodo explícito y las semanas de lunes
 a domingo, el origen, la consulta y la versión en el lote y en el registro de entregas, y los spans en la lista cerrada.
 **Validación**: los mismos bytes cargados como export dan la misma huella del export y del resultado. RF-102, RF-123 y
@@ -498,6 +517,26 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
+
+### 2026-12-08: `tsc | head; echo $?` medía a `head`
+- **Error**: el `tsc --noEmit` de la raíz se corrió con su salida por `head`, y el código que se leyó fue el de `head`
+  (0). En la fase 3 había un error (una bandera `s` de expresión regular en una prueba) y se leyó «limpio». En las
+  fases 1 y 2 no hubo daño: el `validate` corre el mismo typecheck y salió en verde.
+- **Fix**: la salida a un archivo y el código del propio `tsc`. Esa misma prueba usa `[\s\S]` en lugar de la bandera.
+- **Aplicar en**: todo código de salida que se lea después de una tubería: el de la tubería es el del último comando.
+
+### 2026-12-08: el lector de celdas no aceptaba una respuesta paginada
+- **Error**: lo traído de la prueba A/B se rechazaba (`export-invalido`). `celdasDe` leía una página o una lista de
+  celdas, y lo que llega de Meta es una lista de páginas. Los Insights ya pasaban por `filasDe`, que sí las acepta.
+- **Fix**: `celdasDe` lee una lista de páginas como una sola. Lo cazó la prueba de «los mismos bytes, traídos o
+  cargados»; una celda en una sola página da lo mismo que antes (prueba propia y sabotaje).
+- **Aplicar en**: todo lector de una respuesta de Meta: aceptar la forma paginada, no solo la de un export bajado a mano.
+
+### 2026-12-08: el título de una prueba prometía un caso que no corría
+- **Error**: «sin conexión, sin el archivo del token o en un workspace real…» no probaba ningún workspace real. El
+  sabotaje de quitar la regla habría quedado en verde.
+- **Fix**: la prueba escribe un workspace real con su token y exige `SOLO_FICTICIOS_META`; el sabotaje sale en rojo.
+- **Aplicar en**: al cerrar una prueba, leer su título contra sus aserciones.
 
 ### 2026-12-08: la hora pegada a una fecha volvió a tumbar `verify:gobernanza`
 - **Error**: `Date.parse` con una hora ISO pegada al periodo, en `meta/consultas.ts`. El verificador la leyó como
