@@ -72,6 +72,12 @@
       "que": "el mensaje y el rastro",
       "ok": true,
       "detalle": ""
+    },
+    {
+      "paso": 13,
+      "que": "la conversacion arriba contesta",
+      "ok": true,
+      "detalle": ""
     }
   ],
   "erroresDeConsola": 0

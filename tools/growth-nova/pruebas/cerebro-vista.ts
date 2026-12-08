@@ -180,6 +180,26 @@ test('una corrida repetida da las mismas propuestas, `verifica` reproduce la ent
   await Promise.all([x.b.cierra(), y.b.cierra()]);
 });
 
+test('los recordatorios: qué decidir, qué falta aplicar, cuándo se revisa, qué dio y cuándo vence', async () => {
+  const { b, v } = await vista();
+  const s8 = await mira(v, 2, 8);
+  const de = (s: SemanaDeLaVista, id: string) => s.recordatorios.filter((r) => 'id' in r && r.id === id).map((r) => r.que).sort();
+  assert.deepEqual(s8.recordatorios.filter((r) => r.que === 'decidir').map((r) => r.id), s8.propuestas.propuestas.filter((p) => p.semaforo === 'actuar').map((p) => p.id));
+  const p = actuar(s8, 'pausar_anuncio', '120240000000030031');
+  assert.ok((await v.aplica(pedido(s8, p, 'aprueba'), 'laboratorio')).ok);
+  const otra = await mira(v, 2, 8);
+  assert.deepEqual(de(otra, p.id), ['aplicar', 'revisar', 'vence']);
+  const o = otra.ordenes.find((x) => x.id === p.id)!;
+  assert.deepEqual(otra.recordatorios.flatMap((r) => (r.que === 'revisar' ? [r.semana] : [])), [o.revisaCon]);
+  assert.deepEqual(otra.recordatorios.flatMap((r) => (r.que === 'vence' ? [r.dia] : [])), [o.venceEn.slice(0, 10)]);
+  // Aplicada, la semana de su revisión trae lo que dio, y ya no hay que recordarle a la clínica que la aplique.
+  assert.ok((await v.simulaAplicada(2, o.orden)).ok);
+  const s9 = await mira(v, 2, 9);
+  assert.equal(s9.semana.lunes, o.revisaCon);
+  assert.deepEqual(de(s9, p.id), ['resultado', 'vence']);
+  await b.cierra();
+});
+
 test('las cifras se escriben sin «100 %»', () => {
   assert.equal(porcentaje(0.99996).texto, 'más de 99.9 %');
   assert.equal(porcentaje(1).texto, 'todos');

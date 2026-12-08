@@ -15,6 +15,9 @@ el prototipo de la clínica dental sobre la entrega real del cerebro, con una cl
   clínica sintética, y solo «Confirmar» lo registra. Lo aprobado aparece como orden en modo manual, que también se anula.
 - **Sigue lo aprobado**: la clínica sintética aplica una orden en su Meta cuando el laboratorio lo simula, y con la
   semana siguiente la entrega dice si se ve aplicada y qué dio frente a su regla, con «antes y después, no causa».
+- **Conversa arriba y recuerda a la derecha** (como la pidió el laboratorio): arriba va la conversación con Brújula, la
+  misma de la capa y con su tarjeta del freno; a la derecha, solo los recordatorios del cerebro: qué decidir, qué falta
+  que la clínica aplique, cuándo se revisa cada orden o qué dio, y cuándo vence con su lote.
 - **Es dinámica**: elegir otra semana rehace las propuestas con los lotes hasta esa semana. Una semana anterior se mira
   con lo que existía entonces (sin las órdenes de después) y no se decide; se decide solo en el presente.
 
@@ -23,8 +26,10 @@ el prototipo de la clínica dental sobre la entrega real del cerebro, con una cl
 - **No abre una clínica real** ni la base del CLI: cada clínica nace aquí con un inquilino ficticio, y la vista rechaza
   uno real antes que la skill. Con datos reales manda D-1 (pregunta 6 del PRP-025).
 - **No aplica nada en Meta** ni manda nada a nadie: la orden es manual, y lo que la clínica hace en Meta se simula a mano.
-- **No lleva el explorador de la capa** (el menú lateral izquierdo, ni su botón ☰), a pedido del laboratorio: le da el
-  ancho a la vista. Se llega por la conversación («abre el cerebro de anuncios») o desde el explorador de otra pantalla.
+- **No lleva el explorador ni el panel de la capa** (el menú lateral izquierdo, la columna de la conversación, el plan
+  del calendario y sus botones ☰ y 💬), a pedido del laboratorio: solo en esta pantalla, con `components/ventana.css`,
+  sin tocar `tools/capa`. Se llega por la conversación («abre el cerebro de anuncios») o desde el explorador de otra
+  pantalla.
 - **No es una intención del enrutador**: el enchufe solo declara abrir la vista. Decidir se hace con un clic y su
   confirmación en la página.
 - No escribe ni calcula una cifra: las coloca. Ningún dígito de la página está fuera de `data-cifra`, `data-origen`.
@@ -59,4 +64,4 @@ el prototipo de la clínica dental sobre la entrega real del cerebro, con una cl
 
 - La herramienta: `tools/growth-nova/pruebas/cerebro-vista.ts`, en la suite de growth-nova.
 - El navegador: `node src/features/cerebro-anuncios/pruebas/recorrido.mjs <base> docs/goals/growth-nova-cerebro-vista`
-  con la app corriendo. Doce pasos, con una captura por paso y `resumen.json`.
+  con la app corriendo. Trece pasos, con una captura por paso y `resumen.json`.

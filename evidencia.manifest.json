@@ -1636,63 +1636,68 @@
     },
     {
       "ruta": "docs/goals/growth-nova-cerebro-vista/01-la-clinica-de-cero-semana-4.webp",
-      "sha256": "sha256:57e7edc34497cca7d58f0b2d138b00aac49109fdbc56ffb41b56cbc0c98a07d9",
-      "bytes": 46386
+      "sha256": "sha256:43b8c6af0fb22c125336ee722aef93a9873fb1c76f4becf9bcd30e19ab56d3f5",
+      "bytes": 49938
     },
     {
       "ruta": "docs/goals/growth-nova-cerebro-vista/02-semana-8-el-semaforo-en-su-orden.webp",
-      "sha256": "sha256:b7fedb1b100e48edd032f39cc301c1fd26ecf09086aee39215523bd32cf0cd9d",
-      "bytes": 36430
+      "sha256": "sha256:9c4ac9ecdc6ca9de9617a12ea87339ec2357806ef29a5759a05bedd219891025",
+      "bytes": 30896
     },
     {
       "ruta": "docs/goals/growth-nova-cerebro-vista/03-aprobar-muestra-el-seco.webp",
-      "sha256": "sha256:817a1fa73f1d4d1d501928616df207d51d96738fd00988479ca99919e5e5538a",
-      "bytes": 38526
+      "sha256": "sha256:615ea6668c489f3b76e9b2dafb09b0cef08a8978e756fa5e79e8492b5a482264",
+      "bytes": 36712
     },
     {
       "ruta": "docs/goals/growth-nova-cerebro-vista/04-confirmar-emite-la-orden.webp",
-      "sha256": "sha256:5bfce3773bfe3479252812cedd451304efdd8a6f7c6c17c7c7b061f0cf836548",
-      "bytes": 20390
+      "sha256": "sha256:d8cce18dc12d33405f893f65ec004bdd6f5907487f2c3b7a5041faf3533363c7",
+      "bytes": 20348
     },
     {
       "ruta": "docs/goals/growth-nova-cerebro-vista/05-rechazar-con-motivo.webp",
-      "sha256": "sha256:2a53810d16c5f61db47a6beeb5051f1e059fddd41143a7eb24f84e923aae1915",
-      "bytes": 16742
+      "sha256": "sha256:93f24180e644c2e2785f6f4f712dfad8c2664e2398044e01feee03a10025c3bb",
+      "bytes": 16714
     },
     {
       "ruta": "docs/goals/growth-nova-cerebro-vista/06-semana-9-el-seguimiento-de-la-orden.webp",
-      "sha256": "sha256:e1842d40d992cab9a5065515ee3589e4040829ecdacb8013b8e006cd4024190b",
-      "bytes": 21854
+      "sha256": "sha256:7a1997d255cd1fa7bf4bef585d7e7bec80caa4cb37c3729ced31a732614b8252",
+      "bytes": 21860
     },
     {
       "ruta": "docs/goals/growth-nova-cerebro-vista/07-semana-anterior-solo-lectura.webp",
-      "sha256": "sha256:0e9c0c293db3159d80a0442b0543877ea7d017e3a13a3eed69be8e0505e0d3a5",
-      "bytes": 6350
+      "sha256": "sha256:9fa61fa6b939f8a00b86ebf82edb5fb9b13b38a27d1b7ac8a19ecb5583e2548d",
+      "bytes": 6358
     },
     {
       "ruta": "docs/goals/growth-nova-cerebro-vista/08-otra-semilla-otras-cifras.webp",
-      "sha256": "sha256:09347eb8b9ce1524d5c316b3cc4c460b3a2081b91338abf9334358dbf0b44055",
-      "bytes": 27592
+      "sha256": "sha256:f1ecfeb80f6caa80f43c8a3c6da73325ff123f24c9c2b96588b993b645049856",
+      "bytes": 28198
     },
     {
       "ruta": "docs/goals/growth-nova-cerebro-vista/09-el-anuncio-cansado-vigila.webp",
-      "sha256": "sha256:eeb613e6640fcf6a1395ee485dfa5100b54d0598bd58b0e34acd7352a5e0eb61",
-      "bytes": 41352
+      "sha256": "sha256:e309dfea72767d6fe204ac23523057469aeb6ffc70ea3857663ba05af7f7b4d9",
+      "bytes": 38340
     },
     {
       "ruta": "docs/goals/growth-nova-cerebro-vista/10-el-consultorio-y-el-embudo.webp",
-      "sha256": "sha256:767a7cbbdb4df7b9b67e9f6163588d56f8218566ed6403408d7c061b81134aa4",
-      "bytes": 27478
+      "sha256": "sha256:06f59208c17b1856be634daa9a4553cfb850ffeca872460529bdf8527dc9e36c",
+      "bytes": 27044
     },
     {
       "ruta": "docs/goals/growth-nova-cerebro-vista/11-el-cansancio.webp",
-      "sha256": "sha256:519b254fddef83983904bfa8f1a5b50d0c8a0533adf6a602ffd7934a4d08946e",
-      "bytes": 29202
+      "sha256": "sha256:ef9d587f539cbeddeba13756bf92d4fb69a49d722f43e63f9233aebfa653d525",
+      "bytes": 30038
     },
     {
       "ruta": "docs/goals/growth-nova-cerebro-vista/12-el-mensaje-y-el-rastro.webp",
-      "sha256": "sha256:c1a511bab701a6551c4ef71f89b309320fe6a2deb6ba05b0e0ef90e98a279d0f",
-      "bytes": 22592
+      "sha256": "sha256:61f83b47ec3faca58190ebcdc2e3ee3aefb4264bc94037c7890f66e922932a26",
+      "bytes": 20122
+    },
+    {
+      "ruta": "docs/goals/growth-nova-cerebro-vista/13-la-conversacion-arriba-contesta.webp",
+      "sha256": "sha256:618dd42ed0793351f0a416b46e2c53032d20dccf28c10f5054afac14e1dda0f5",
+      "bytes": 8856
     },
     {
       "ruta": "docs/goals/soporte-sap-basis-web-capturas/mesa-01-la-mesa-abre-con-el-compositor-y-el-aviso.jpg",

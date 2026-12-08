@@ -675,8 +675,8 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 - **La app**: `/laboratorio-cerebro-anuncios` (`force-dynamic`) y `src/features/cerebro-anuncios` (componentes,
   acciones de servidor validadas con zod, `enchufe.json` con una sola intención de efecto «lee», README). El activo
   `TPL-feature-cerebro-anuncios` entró al inventario.
-- **`pruebas/cerebro-vista.ts`**: 8 pruebas, y 13 sabotajes en rojo. Growth NOVA queda en 188/188.
-- **El recorrido** (`src/features/cerebro-anuncios/pruebas/recorrido.mjs`): 12 pasos en verde y 0 errores de consola,
+- **`pruebas/cerebro-vista.ts`**: 9 pruebas, y 13 sabotajes en rojo. Growth NOVA queda en 189/189.
+- **El recorrido** (`src/features/cerebro-anuncios/pruebas/recorrido.mjs`): 13 pasos en verde y 0 errores de consola,
   con una captura por paso en `docs/goals/growth-nova-cerebro-vista/` (en el manifiesto de evidencia; subirlas al release
   es del laboratorio), y 5 sabotajes de la página en rojo, cada uno en el paso que lo vigila (un dígito escrito a mano, una cifra fija, los botones en una semana anterior, el seguimiento sin su rótulo y un «100 %»).
 
@@ -695,11 +695,14 @@ Decisiones tomadas al construirla:
   huella de cada lectura.
 - **Ningún dígito de la página se escribe a mano**: va en `data-cifra` (con su valor en `data-valor`), en
   `data-origen="entrega"` o en `data-origen="id"`, y el recorrido lo comprueba.
-- **Sin el explorador de la capa** (lo pidió el laboratorio al verla, el 2026-12-07): ni el menú lateral izquierdo ni su
-  botón ☰, solo en esta pantalla (`sin-explorador.css`, por `data-capa-modulo`), sin tocar `tools/capa`, que es la
-  versión firmada de Arbrain. Para eso el módulo entró a la composición del laboratorio
-  (`productos/composiciones/laboratorio.json`), que además deja a Brújula llevar a la vista por su intención. El recorrido
-  lo comprueba en el paso 1, y su contraprueba (sin la hoja, el menú vuelve) cae.
+- **Como la pidió el laboratorio al verla** (2026-12-07): sin el explorador (el menú lateral izquierdo) ni el panel de la
+  capa; arriba, la conversación con Brújula (la misma de la capa, con `Hilo` y su tarjeta del freno, y un compositor
+  propio); a la derecha, solo los recordatorios del cerebro (`recordatoriosDe`: qué decidir, qué falta aplicar, cuándo
+  se revisa cada orden o qué dio, y cuándo vence). Si algo irreversible espera un clic, el aviso va ahí: el freno no se
+  esconde. Solo en esta pantalla (`ventana.css`, por `data-capa-modulo`), sin tocar `tools/capa`, que es la versión
+  firmada de Arbrain. Para eso el módulo entró a la composición del laboratorio, que además deja a Brújula llevar a la
+  vista. El recorrido lo comprueba (pasos 1, 4, 6 y 13), y sus contrapruebas caen: sin la hoja vuelven el menú y el
+  panel, y sin recordatorios cae su prueba.
 - **El paso a Next**: PGlite en `serverExternalPackages`, y diez rutas de growth-nova y una de `landing-nicho` sin
   `new URL(rel, import.meta.url)` (ver Aprendizajes). Misma ruta, comprobado.
 
