@@ -71,6 +71,23 @@ test('L02 extendido: el CLI del inquilino real no importa los sintéticos (contr
   assert.deepEqual(laVerdadNoSeFiltra(sembrado).filter((x) => x.startsWith('laboratorio/')), ['laboratorio/anuncios-cli.ts → ../sinteticos/index.js']);
 });
 
+/**
+ * PRP-026: la conexión con Meta (`meta/`) solo la importan el CLI del laboratorio y el simulado. El agente A2A
+ * (`laboratorio/a2a-local.ts`), el núcleo del análisis y el cerebro no la ven, así que el token nunca entra a su proceso.
+ */
+const IMPORTAN_META = ['laboratorio/meta-cli.ts', 'laboratorio/meta-simulado.ts'];
+const metaFueraDeSuSitio = (fuentes: readonly Fuente[]): string[] =>
+  fuentes.filter((f) => !f.ruta.startsWith('meta/') && !IMPORTAN_META.includes(f.ruta)).flatMap((f) => f.imports.filter((i) => /(^|\/)meta\//.test(i)).map((i) => `${f.ruta} → ${i}`));
+
+test('la conexión con Meta solo entra por el CLI del laboratorio y el simulado (contraprueba: el agente o el núcleo que la importan se ven)', () => {
+  assert.deepEqual(metaFueraDeSuSitio(TODOS), []);
+  assert.ok(TODOS.some((f) => f.ruta === 'laboratorio/meta-simulado.ts' && f.imports.some((i) => i.includes('/meta/'))), 'la regla mira imports que existen');
+  for (const ruta of ['laboratorio/a2a-local.ts', 'a2a/anuncios.ts', 'anuncios/lotes.ts', 'cerebro/semanas.ts', 'creativos/componentes.ts', 'index.ts']) {
+    const sembrado = TODOS.map((f) => (f.ruta === ruta ? { ...f, imports: [...f.imports, '../meta/cliente.js'] } : f));
+    assert.deepEqual(metaFueraDeSuSitio(sembrado), [`${ruta} → ../meta/cliente.js`], ruta);
+  }
+});
+
 /** PGlite (y el almacén del trío) solo en ./pglite: el núcleo y el agente no cargan una base. */
 const pgliteFueraDeSuEntrada = (fuentes: readonly Fuente[]): string[] =>
   fuentes.filter((f) => !f.ruta.startsWith('pglite/')).flatMap((f) => f.imports.filter((i) => i.startsWith('@electric-sql/pglite') || i.includes('trio/dist/pglite')).map((i) => `${f.ruta} → ${i}`));
