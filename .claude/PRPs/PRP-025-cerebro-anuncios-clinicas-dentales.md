@@ -670,7 +670,8 @@ aplicadas o no → lote siguiente → seguimiento → propuestas nuevas.
 - **El tablero** (`src/laboratorio/tablero-cerebro.ts`): los cuatro números de la ventana del catálogo contra la
   anterior, el equilibrio, el embudo, las campañas, lo que dicen en recepción y el cansancio, desde las lecturas que la
   entrega cita por su huella (`compruebaRastro`; `huellasDe` ahora se exporta). Cada cifra sale escrita, sin «100 %».
-- **El almacén en memoria** (`abreBaseEnMemoria`), nunca el del CLI.
+- **El almacén en memoria** (`abreBaseEnMemoria`), nunca el del CLI. Medido con las trece semanas de una clínica: 173 ms
+  por semana en la mediana (282 en la peor) y unos 890 MB de memoria residente en el pico, casi todo de PGlite.
 - **La app**: `/laboratorio-cerebro-anuncios` (`force-dynamic`) y `src/features/cerebro-anuncios` (componentes,
   acciones de servidor validadas con zod, `enchufe.json` con una sola intención de efecto «lee», README). El activo
   `TPL-feature-cerebro-anuncios` entró al inventario.
@@ -968,6 +969,12 @@ Decisiones tomadas al construirla:
 - **Fix**: la prueba de la semana anterior anula la orden en la semana 13 y exige verla vigente en la 12. Quedan 13, todos
   en rojo.
 - **Aplicar en**: todo filtro por tiempo: la prueba lo ejercita con lo único que lo cambia.
+
+### 2026-12-07: el README de la feature se escribió sin el skill `readme`
+- **Error**: el `validate` cayó en `revisa:readmes`: «Qué no hace» iba como sección aparte, y la infraestructura no traía
+  sus viñetas (runtime, dependencias, CPU y memoria, servicios externos).
+- **Fix**: la estructura del gate, y la memoria medida en vez de supuesta.
+- **Aplicar en**: todo README de `tools/` o `src/features/`: se escribe con `/readme`, que conoce lo que el gate exige.
 
 ### 2026-12-07: el velo del primer arranque de la capa tapa los clics del recorrido
 - **Error**: el recorrido no pudo hacer clic: la guía de primer arranque de la capa del laboratorio intercepta el puntero.

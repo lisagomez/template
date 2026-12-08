@@ -18,7 +18,7 @@ el prototipo de la clínica dental sobre la entrega real del cerebro, con una cl
 - **Es dinámica**: elegir otra semana rehace las propuestas con los lotes hasta esa semana. Una semana anterior se mira
   con lo que existía entonces (sin las órdenes de después) y no se decide; se decide solo en el presente.
 
-## Qué no hace
+### Qué no hace
 
 - **No abre una clínica real** ni la base del CLI: cada clínica nace aquí con un inquilino ficticio, y la vista rechaza
   uno real antes que la skill. Con datos reales manda D-1 (pregunta 6 del PRP-025).
@@ -34,12 +34,24 @@ el prototipo de la clínica dental sobre la entrega real del cerebro, con una cl
   (simulado), avanzar una semana y leer el seguimiento.
 - Probar otra clínica sintética (otra semilla) y ver que todas las cifras cambian con ella.
 
-## Infraestructura
+## Requerimientos de infraestructura
 
-- Corre en el servidor de Next, con un almacén PGlite **en memoria** por proceso (`services/servidor.ts`). Se pierde al
-  reiniciar el servidor; no hay nada de un cliente en él.
-- `@electric-sql/pglite` va en `serverExternalPackages` (`next.config.ts`): empaquetado por Turbopack no encuentra su WASM.
-- Una semana tarda unos 170 a 270 ms en la herramienta, y la página entera unos 3 s en `npm run dev`.
+- **Runtime**: Node `>=22.18` y Next 16 (la app del repo). Corre en el servidor de Next; las acciones son de servidor.
+- **Dependencias del sistema**:
+  - `tools/growth-nova` y sus herramientas construidas (`npm run prepara:gate`);
+  - `@electric-sql/pglite` 0.5.8, en `serverExternalPackages` (`next.config.ts`): empaquetado por Turbopack no encuentra
+    su WASM.
+- **CPU, GPU y memoria**: sin GPU. Medido el 2026-12-07 en un Ryzen 7 5700G, con Node 26, las trece semanas de una
+  clínica:
+  - una semana, 173 ms en la mediana y 282 ms en la peor;
+  - la página entera, unos 3 s en `npm run dev`;
+  - unos 890 MB de memoria residente en el pico, casi todo de PGlite: el servidor de Next carga con eso mientras la vista
+    esté abierta.
+- **Servicios externos**: ninguno. No llama a Meta ni a un modelo.
+- **Variables de entorno**: ninguna.
+- **Almacenamiento**: ninguno en disco. El almacén PGlite vive en memoria, uno por proceso (`services/servidor.ts`), y se
+  pierde al reiniciar el servidor; no hay nada de un cliente en él.
+- **Salida del perímetro (C4)**: nada sale. Las clínicas son sintéticas.
 
 ## Cómo se prueba
 
