@@ -467,11 +467,11 @@ no llevan URL, token, cuenta ni nombres. Los límites no se convierten en bucle.
   fuera de la lista cerrada): se anota a mano con `--caducidad`, de lo que dice el panel.
 - `pruebas/meta-evidencia.ts` (2), contra el simulado: mide lo que debe y no lleva valores, ids, token ni URL; un rechazo
   de Meta se anota con su código sin detener lo demás.
-- La propuesta de CDC de la regla `deny` (`docs/goals/growth-nova-propuestas/cdc-deny-secretos-meta.md`): `GROWTH_NOVA_HOME`
-  en `~/.growth-nova-lab` (decidido el 2026-12-08), el diff aplicado en esta rama y medido; espera la firma.
+- El CDC de la regla `deny` (`GROWTH_NOVA_HOME` en `~/.growth-nova-lab`, decidido el 2026-12-08): el diff aplicado en
+  esta rama y medido, **firmado por el laboratorio el 2026-12-09** (capa A basta). Vive en `BITACORA-CDC.md`, entrada
+  del 2026-12-08 «`.claude/settings.json`: los agentes no leen ni editan…».
 - **Los pasos del laboratorio, en orden** (el agente prepara y revisa; no pulsa nada en Meta):
-  1. Firmar el CDC de la regla `deny` (`GROWTH_NOVA_HOME` en `~/.growth-nova-lab`, decidido el 2026-12-08) y llevarlo a
-     `main`; poner la carpeta principal al día y abrir una sesión nueva, que repite la prueba de `Read` negada sobre un
+  1. Firmar el CDC de la regla `deny` (hecho el 2026-12-09) y llevarlo a `main`; poner la carpeta principal al día y abrir una sesión nueva, que repite la prueba de `Read` negada sobre un
      archivo sin secreto. El token se guarda (paso 5) solo después.
   2. En el panel de desarrolladores de Meta: una app de tipo Business, con «Require App Secret» activado en la
      configuración avanzada de la app.
