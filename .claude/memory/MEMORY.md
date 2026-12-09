@@ -32,6 +32,7 @@
 - [Oráculo Empresarial](project/oraculo-empresarial.md) — 1.5.0: zip autocontenido (`empaqueta:oraculo`), respaldo N0, `conectar`; no abre `reportes/`; MCP = CDC.
 - [Growth NOVA](project/growth-nova.md) — análisis de anuncios de Meta (#404 a #409); con datos reales: PRP-024 por fases y AISIA sin firmar; la entrevista de Turno 25, pendiente.
 - [Glosario de Meta](project/glosario-meta.md) — en main (#402); 439 fórmulas citadas y ejecutables; 3 CDC sin firmar y la tarjeta de tarifas, del laboratorio.
+- [Descubrimiento](project/descubrimiento.md) — PRP-023 aprobado; fase 1 en la rama `descubrimiento/app` (worktree); falta validate, navegador y firmar el CDC.
 
 ## reference/ — Dónde están las cosas
 - [Entorno de esta máquina](reference/entorno-git-y-red.md) — `gh` como lisagomez, sin sudo, GPU AMD con ROCm solo en la distro `ubuntu-gpu`, el 3000 ocupado, `/tmp` en RAM.
