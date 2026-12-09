@@ -2,7 +2,7 @@
 
 **Al día al:** 2026-12-08
 
-> 08/12 (fase 8, cierre del PRP-025; rama `growth-nova/cerebro-validacion`; la 7 entró con #426 y #427): el revisor fresco
+> 08/12 (fase 8: el PRP-025, completo y en main con el #428; la 7 entró con #426 y #427): el revisor fresco
 > halló H1 a H4 (anulación de después en una semana pasada, «la última entrega» por semana y no por anotación —
 > `gn_entregas.semana`—, el escrito que dice lo contrario —`loQueDice`— y anular lo ya aplicado) y 14 sabotajes en verde:
 > todos cerrados con prueba y contraprueba. La página publica sus datos (`data-prueba="origen"`) y el recorrido exige la
