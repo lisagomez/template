@@ -26,7 +26,9 @@ const CON_REGISTRO: ReadonlySet<TipoDeLote> = new Set(['conciliacion', 'clinica'
 
 export type CodigoDeRechazo =
   | 'lectura-invalida' | 'json-invalido' | 'export-invalido' | 'atribucion-mezclada' | 'registro-invalido'
-  | 'margen-invalido' | 'plazo-invalido' | 'control-inexistente' | 'falta-archivo' | 'campo-no-declarado';
+  | 'margen-invalido' | 'plazo-invalido' | 'control-inexistente' | 'falta-archivo' | 'campo-no-declarado'
+  /** PRP-026: Meta respondió con otra versión que la pedida (la fijó al retirar la nuestra). Se revisa el glosario. */
+  | 'version-servida-distinta';
 
 export class LoteRechazado extends Error {
   readonly codigo: CodigoDeRechazo;

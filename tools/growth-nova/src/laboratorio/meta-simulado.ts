@@ -16,11 +16,14 @@ import { createHmac } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { clinicaPlantada } from '../sinteticos/clinica-dental.js';
+import { respuestaDeTitulos } from '../sinteticos/creativos.js';
+import { respuestaDePruebaAB } from '../sinteticos/estudio-ab.js';
+import { ventasPlantadas } from '../sinteticos/ventas.js';
 import { VERSION_API } from '../meta/consultas.js';
 
 export const CASOS_MALOS = [
   'campo-de-mas', 'permiso-de-mas', 'dos-cuentas', 'pagina-a-otro-host', 'pagina-a-otra-ruta', 'redireccion',
-  'limite', 'limite-corto', 'token-revocado', 'version-distinta', 'cuenta-vacia', 'temporal', 'sin-fin',
+  'limite', 'limite-corto', 'token-revocado', 'version-distinta', 'cuenta-vacia', 'temporal', 'sin-fin', 'atribucion-mezclada',
 ] as const;
 export type CasoMalo = (typeof CASOS_MALOS)[number];
 
@@ -60,14 +63,26 @@ export interface MetaSimulado {
 export const CUENTA_SIMULADA = 'act_100000000000001';
 export const OTRA_CUENTA = 'act_100000000000002';
 
-/** Los datos por omisión: la clínica sintética, por semana (`time_increment=7`) o por conjunto y día (`level=adset`). */
-export function datosDeLaClinica(semilla = 7, semanas = 6): DatosSimulados {
-  let c: ReturnType<typeof clinicaPlantada> | null = null;
+/**
+ * Los datos por omisión: los sintéticos con la forma de la Graph API, cada uno en su ruta y su periodo, sin cruzarse.
+ *  - la clínica (desde el 2026-09-07): por semana y anuncio (`time_increment=7`) y por conjunto y día (`level=adset`);
+ *  - las ventas de la tienda (noviembre de 2026): por conjunto y día, para la conciliación;
+ *  - los títulos (noviembre de 2026): por anuncio y día, desglosados por `title_asset`;
+ *  - la prueba A/B (noviembre de 2026): las celdas de cualquier estudio y los Insights de cada conjunto.
+ */
+export function datosPlantados(o: { readonly semilla?: number; readonly semanas?: number } = {}): DatosSimulados {
+  const semilla = o.semilla ?? 7;
+  let c: ReturnType<typeof clinicaPlantada> | null = null, v: ReturnType<typeof ventasPlantadas> | null = null;
+  let t: { data: Record<string, unknown>[] } | null = null, ab: ReturnType<typeof respuestaDePruebaAB> | null = null;
   return (ruta, p) => {
+    if (/\/\d+\/cells$/.test(ruta)) return (ab ??= respuestaDePruebaAB({ semilla })).celdas.data;
+    const conjunto = /\/(\d+)\/insights$/.exec(ruta)?.[1];
+    if (conjunto) return (ab ??= respuestaDePruebaAB({ semilla })).insights.data.filter((f) => f.adset_id === conjunto);
     if (!/\/act_\d+\/insights$/.test(ruta)) return [];
-    c ??= clinicaPlantada({ semilla, semanas });
+    if (p.get('breakdowns') === 'title_asset') return (t ??= respuestaDeTitulos({ semilla, entrega: 'al-azar' })).data;
+    c ??= clinicaPlantada({ semilla, semanas: o.semanas ?? 6 });
     if (p.get('time_increment') === '7' && p.get('level') === 'ad') return c.semanal.data;
-    if (p.get('time_increment') === '1' && p.get('level') === 'adset') return c.diario.data;
+    if (p.get('time_increment') === '1' && p.get('level') === 'adset') return [...c.diario.data, ...(v ??= ventasPlantadas({ semilla })).insights.data];
     return [];
   };
 }
@@ -80,23 +95,27 @@ function responde(res: ServerResponse, estado: number, cuerpo: unknown, cabecera
 }
 const errorGraph = (code: number, type: string, sub?: number) => ({ error: { message: 'mensaje del simulado', type, code, ...(sub ? { error_subcode: sub } : {}), fbtrace_id: 'simulado' } });
 
-/** Las filas del periodo pedido, solo con los campos pedidos (y el desglose). Con `campo-de-mas`, una columna sin pedir. */
-function filasDe(base: readonly Record<string, unknown>[], p: URLSearchParams, campoDeMas: boolean): Record<string, unknown>[] {
+/**
+ * Las filas del periodo pedido, solo con los campos pedidos (y el desglose; en las celdas, también su `id`, que Meta
+ * siempre agrega). Con `campo-de-mas`, una columna sin pedir; con `atribucion-mezclada`, dos configuraciones de atribución.
+ */
+function filasDe(base: readonly Record<string, unknown>[], p: URLSearchParams, campoDeMas: boolean, mezcla = false, conId = false): Record<string, unknown>[] {
   let desde = '', hasta = '￿';
   try {
     const r = JSON.parse(p.get('time_range') ?? '{}') as { since?: string; until?: string };
     desde = r.since ?? desde;
     hasta = r.until ?? hasta;
   } catch { /* sin periodo: todo */ }
-  const campos = new Set([...(p.get('fields') ?? '').split(','), ...(p.get('breakdowns') ?? '').split(',')].filter(Boolean));
+  const campos = new Set([...(p.get('fields') ?? '').split(','), ...(p.get('breakdowns') ?? '').split(','), ...(conId ? ['id'] : [])].filter(Boolean));
   return base
-    .filter((f) => String(f.date_start ?? '') >= desde && String(f.date_stop ?? '') <= hasta)
+    .filter((f) => conId || (String(f.date_start ?? '') >= desde && String(f.date_stop ?? '') <= hasta))
+    .map((f, i) => (mezcla && campos.has('attribution_setting') ? { ...f, attribution_setting: i % 2 ? '1d_view' : '7d_click' } : f))
     .map((f) => ({ ...Object.fromEntries(Object.entries(f).filter(([k]) => campos.has(k))), ...(campoDeMas ? { inline_link_clicks: '1' } : {}) }));
 }
 
 /** Levanta el simulado en 127.0.0.1, en un puerto libre. */
 export async function metaSimulado(o: OpcionesDelSimulado): Promise<MetaSimulado> {
-  const casos = new Set(o.casos ?? []), cuenta = o.cuenta ?? CUENTA_SIMULADA, datos = o.datos ?? datosDeLaClinica();
+  const casos = new Set(o.casos ?? []), cuenta = o.cuenta ?? CUENTA_SIMULADA, datos = o.datos ?? datosPlantados();
   const llamadas: LlamadaVista[] = [];
   let url = '', vecesTemporal = 0, vecesLimiteCorto = 0;
 
@@ -136,7 +155,7 @@ export async function metaSimulado(o: OpcionesDelSimulado): Promise<MetaSimulado
     } else if (esInsights && /\/act_\d+\/insights$/.test(ruta) && !ruta.includes(`/${cuenta}/`)) {
       return responde(res, 400, errorGraph(100, 'GraphMethodException', 33), version);
     } else if (esInsights || /\/\d+\/cells$/.test(ruta)) {
-      todas = casos.has('cuenta-vacia') ? [] : filasDe(datos(ruta, u.searchParams), u.searchParams, casos.has('campo-de-mas'));
+      todas = casos.has('cuenta-vacia') ? [] : filasDe(datos(ruta, u.searchParams), u.searchParams, casos.has('campo-de-mas'), casos.has('atribucion-mezclada'), /\/cells$/.test(ruta));
     } else {
       return responde(res, 400, errorGraph(100, 'GraphMethodException'), version);
     }

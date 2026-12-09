@@ -13,6 +13,8 @@ export const CLAVES_ANUNCIOS = [
   'http.request.method', 'http.response.status_code',
   'db.system.name', 'db.operation.name', 'error.type',
   't25.comando', 't25.tenant', 't25.estado', 't25.entrega', 't25.descartados',
+  // PRP-026: de cada llamada a Meta, la versión que dijo y el mayor porcentaje de uso de sus cabeceras. Nunca la URL.
+  't25.meta.version', 't25.meta.uso',
 ] as const;
 
 /**
@@ -31,6 +33,8 @@ export const SPANS_ANUNCIOS = {
   supervisa: 'supervisa',
   anota: 'INSERT gn_entregas',
   comando: (comando: string) => `growth-nova ${comando}`,
+  /** PRP-026: una llamada a Meta, por la clase de su ruta; nunca la ruta con sus ids. */
+  meta: (clase: 'insights' | 'cells' | 'permissions' | 'adaccounts') => `GET meta ${clase}`,
 } as const;
 
 const CERRADA: ReadonlySet<string> = new Set(CLAVES_ANUNCIOS);

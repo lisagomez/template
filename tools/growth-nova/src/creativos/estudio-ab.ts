@@ -67,7 +67,9 @@ const ids = (x: unknown): string[] => lista(x).map((v) => (objeto(v) ? v.id : v)
 
 /** Las celdas de la respuesta de `/<AD_STUDY_ID>/cells`: los conjuntos, campañas o anuncios que tiene cada una. */
 export function celdasDe(respuesta: unknown): CeldaDeEstudio[] {
-  const celdas = lista(respuesta).filter(objeto).map((c, i) => {
+  // Una respuesta paginada (la lista de páginas que trae `anuncios-trae`, PRP-026) se lee como una sola, igual que los Insights.
+  const paginas = Array.isArray(respuesta) && respuesta.length > 0 && respuesta.every((p) => objeto(p) && Array.isArray(p.data));
+  const celdas = (paginas ? respuesta.flatMap((p) => lista(p)) : lista(respuesta)).filter(objeto).map((c, i) => {
     const objetos = new Set([...ids(c.adsets), ...ids(c.campaigns), ...ids(c.ads)]);
     if (!objetos.size) throw new Error(`la celda ${String(c.name ?? i + 1)} no trae conjuntos, campañas ni anuncios: ¿se pidió con fields=…,adsets,campaigns?`);
     return { id: String(c.id ?? c.name ?? i + 1), nombre: String(c.name ?? c.id ?? `Celda ${i + 1}`), porcentaje: numero(c.treatment_percentage), objetos };

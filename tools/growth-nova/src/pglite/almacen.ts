@@ -19,6 +19,17 @@ import type { RegistroDeVentas } from '../creativos/conciliacion.js';
 import { rutaDesde } from '../comun/ruta.js';
 
 export const ROL_ANALISIS = 'growth_nova_analisis';
+
+/** De dónde vino un lote traído de Meta (PRP-026): la conexión, la consulta, las versiones y el periodo explícito. */
+export interface OrigenMeta {
+  readonly conexion: string;
+  readonly huellaConsulta: string;
+  readonly versionApi: string;
+  /** La que dijo Meta en `facebook-api-version`; `null` si no la dijo (no se puede saber). */
+  readonly versionServida: string | null;
+  readonly desde: string;
+  readonly hasta: string;
+}
 export const ROL_CARGA = 'growth_nova_carga';
 
 /** La migración que acompaña al paquete. Se aplica en el laboratorio sobre la base de `GROWTH_NOVA_HOME`. */
@@ -42,15 +53,30 @@ export class AlmacenDeAnuncios implements LectorDeLotes, LectorDePropuestas, Reg
   private readonly dir: string | null;
   constructor(db: PGlite, dir: string | null = null) { this.db = db; this.dir = dir; }
 
-  /** El CLI del laboratorio guarda un lote ya leído y validado (`preparaLote`). */
-  async carga(a: Ambito, l: LoteListo): Promise<void> {
+  /**
+   * El CLI del laboratorio guarda un lote ya leído y validado (`preparaLote`). Si vino de Meta (PRP-026), con su origen:
+   * la conexión, la consulta, las versiones y el periodo. Sin origen, es un export.
+   */
+  async carga(a: Ambito, l: LoteListo, o: OrigenMeta | null = null): Promise<void> {
     await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query(
       `insert into gn_lotes (agencia, espacio, lote, tipo, lectura, filas, registro, margen, base_margen, llave,
-         huella_export, huella_registro, huella_margen, cargado_en, cargado_por, vence_en)
-       values ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+         huella_export, huella_registro, huella_margen, cargado_en, cargado_por, vence_en,
+         origen, conexion, huella_consulta, version_api, version_servida, periodo_desde, periodo_hasta)
+       values ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)`,
       [a.agencia, a.espacio, l.lote, l.tipo, JSON.stringify(l.lectura), JSON.stringify(l.datos), l.registro ? JSON.stringify(l.registro) : null,
-        l.margen, l.baseMargen, l.llave, l.huellaExport, l.huellaRegistro, l.huellaMargen, l.cargadoEn, l.cargadoPor, l.venceEn],
+        l.margen, l.baseMargen, l.llave, l.huellaExport, l.huellaRegistro, l.huellaMargen, l.cargadoEn, l.cargadoPor, l.venceEn,
+        o ? 'meta' : 'export', o?.conexion ?? null, o?.huellaConsulta ?? null, o?.versionApi ?? null, o?.versionServida ?? null, o?.desde ?? null, o?.hasta ?? null],
     ));
+  }
+
+  /** De dónde vino un lote del workspace (el laboratorio lo lee; la entrega llega a él por su lote). `null` si no existe. */
+  async origenDe(a: Ambito, lote: string): Promise<{ readonly origen: 'export' } | ({ readonly origen: 'meta' } & OrigenMeta) | null> {
+    const r = await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query<{ origen: 'export' | 'meta'; conexion: string | null; huella_consulta: string | null; version_api: string | null; version_servida: string | null; desde: string | null; hasta: string | null }>(
+      `select origen, conexion, huella_consulta, version_api, version_servida, to_char(periodo_desde, 'YYYY-MM-DD') as desde, to_char(periodo_hasta, 'YYYY-MM-DD') as hasta from gn_lotes where lote = $1`, [lote]));
+    const x = r.rows[0];
+    if (!x) return null;
+    if (x.origen === 'export') return { origen: 'export' };
+    return { origen: 'meta', conexion: x.conexion!, huellaConsulta: x.huella_consulta!, versionApi: x.version_api!, versionServida: x.version_servida, desde: x.desde!, hasta: x.hasta! };
   }
 
   /** El agente lee un lote vivo de su workspace. Uno ajeno, borrado o que no existe es lo mismo: `null`. */
