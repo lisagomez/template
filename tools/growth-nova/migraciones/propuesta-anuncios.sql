@@ -328,3 +328,55 @@ grant update (contenido, borrado_en) on gn_ordenes to growth_nova_carga;
 -- Borrar un lote vacía también las órdenes que salieron de él (las de una propuesta aprobada en una entrega que lo leyó),
 -- y la constancia cuenta cuántas. Las decisiones quedan: huellas y códigos.
 alter table gn_constancias add column if not exists ordenes integer not null default 0;
+
+-- ─── PRP-026, fase 2: la conexión de solo lectura con Meta ──────────────────────────────────────────────────────────
+--
+-- Una conexión dice «este token, esta cuenta, estos permisos» sin guardar el token: solo su huella. El token vive en un
+-- archivo 600 de `GROWTH_NOVA_HOME/secretos/`, y borrarlo es el interruptor de apagado. La fila misma es la constancia
+-- de la desconexión: cuándo, quién, por qué y si el archivo del token se borró. Una desconectada no vuelve: se crea otra.
+-- El agente (growth_nova_analisis) no tiene NINGÚN permiso sobre esta tabla: el token nunca entra a su proceso, y
+-- tampoco sabe qué cuenta está conectada.
+create table if not exists gn_conexiones (
+  agencia text not null check (agencia ~ '^[a-z0-9-]+$'),
+  espacio text not null check (espacio ~ '^[a-z0-9-]+$'),
+  conexion text not null check (conexion ~ '^C-[0-9a-f]{12}$'),
+  cuenta text not null check (cuenta ~ '^act_[0-9]+$'),   -- identificador, no secreto; nunca en el repo ni en una traza
+  permisos text[] not null check (cardinality(permisos) > 0),
+  huella_token text not null check (huella_token ~ '^sha256:[0-9a-f]{64}$'),
+  version_api text not null check (version_api ~ '^v[0-9]+\.[0-9]+$'),
+  conectada_en timestamptz not null,
+  conectada_por text not null,
+  confirmada_por text not null,
+  desconectada_en timestamptz,
+  desconectada_por text,
+  desconexion_confirmada_por text,
+  motivo_desconexion text check (motivo_desconexion in ('peticion', 'token-invalido', 'revocada')),
+  token_borrado boolean,
+  constraint gn_conexiones_desconexion check (
+    (desconectada_en is null) = (desconectada_por is null) and (desconectada_en is null) = (desconexion_confirmada_por is null)
+    and (desconectada_en is null) = (motivo_desconexion is null) and (desconectada_en is null) = (token_borrado is null)),
+  primary key (agencia, espacio, conexion)
+);
+-- Una sola conexión vigente por workspace.
+create unique index if not exists gn_conexiones_una_vigente on gn_conexiones (agencia, espacio) where desconectada_en is null;
+
+alter table gn_conexiones enable row level security;
+alter table gn_conexiones force row level security;
+drop policy if exists gn_conexiones_carga on gn_conexiones;
+create policy gn_conexiones_carga on gn_conexiones for all to growth_nova_carga
+  using (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true))
+  with check (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true));
+
+create or replace function gn_conexion_solo_se_desconecta() returns trigger language plpgsql as $$
+begin
+  if old.desconectada_en is not null then
+    raise exception 'la conexión % ya se desconectó: no vuelve; se crea otra', old.conexion;
+  end if;
+  return new;
+end $$;
+drop trigger if exists gn_conexiones_solo_se_desconecta on gn_conexiones;
+create trigger gn_conexiones_solo_se_desconecta before update on gn_conexiones for each row execute function gn_conexion_solo_se_desconecta();
+
+-- El laboratorio anota y desconecta; nadie borra. El agente, nada.
+grant select, insert on gn_conexiones to growth_nova_carga;
+grant update (desconectada_en, desconectada_por, desconexion_confirmada_por, motivo_desconexion, token_borrado) on gn_conexiones to growth_nova_carga;

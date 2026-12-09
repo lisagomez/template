@@ -405,6 +405,26 @@ lista de consultas coincide con `consulta*()` y `CAMPOS_*`. Ninguna prueba sale 
 `laboratorio/` importa `meta/`, con su contraprueba.
 
 ### Fase 2: Conectar y desconectar un workspace ficticio
+**Estado**: hecha el 2026-12-08, en la rama `growth-nova/prp-026-meta-conexion`.
+- `gn_conexiones` en la migración: RLS forzada en dos niveles, una sola vigente por workspace, el rol del laboratorio
+  anota y desconecta (sin DELETE) y el agente no tiene ningún permiso. Un disparador impide tocar una desconectada.
+  **Cambio frente al modelo de datos**: la constancia de la desconexión vive en la misma fila (cuándo, quién, quién
+  confirmó, motivo y si el archivo del token estaba), no en `gn_constancias`, que es por lote.
+- `src/pglite/conexiones.ts` (`AlmacenDeConexiones`), y `BaseAbierta.conexiones`.
+- `src/meta/secretos.ts`: el secreto de la app en `secretos/meta-app.secreto` y el token en
+  `secretos/<agencia>/<espacio>/meta.token`. Un archivo que no es regular, un enlace, de otro usuario, con permisos más
+  abiertos que 600 (o una carpeta que 700) o sin forma de secreto no se lee. En pantalla, presencia y largo. El seco dice
+  el comando `read -rsp` para guardarlo.
+- `src/meta/permisos.ts`: `ads_read` y, solo para la sandbox, `ads_management` (pregunta 2). Lo concedido tiene que ser
+  exactamente lo declarado, y la cuenta alcanzada, una sola y la declarada; la pantalla da conteos, sin nombres.
+- `src/laboratorio/meta-cli.ts`: `anuncios-conecta` y `anuncios-desconecta`, en seco salvo `--aplicar
+  --confirmada-por`. El seco no llama a Meta. Un argumento que traiga un secreto se rechaza. `credencialesVigentes`
+  (para `trae`) exige la conexión vigente, el archivo del token y que su huella sea la de la conexión.
+- El workspace `sandbox-meta`, ficticio, en Agencia Lumbre (pregunta 5). Los dos comandos, en el contrato
+  (`superficies: []`).
+- `pruebas/meta-conexion.ts` (11). «El token no llega a argv ni a environ» se prueba por construcción: ni `meta/` ni
+  `meta-cli.ts` leen el entorno, lanzan procesos o leen `process.argv` (con su contraprueba).
+- 15 sabotajes, en rojo.
 **Objetivo**: `secretos/` con permisos verificados, `gn_conexiones` con su RLS y sus roles, el workspace
 `sandbox-meta`, y `anuncios-conecta` y `anuncios-desconecta` en seco salvo confirmación, con permisos exactos, una sola
 cuenta y constancia.

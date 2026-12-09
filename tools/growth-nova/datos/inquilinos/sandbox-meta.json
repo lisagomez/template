@@ -1,0 +1,64 @@
+{
+  "_comentario": "Workspace FICTICIO del laboratorio para la conexión de solo lectura con Meta (PRP-026, pregunta 5): la cuenta sandbox de Meta del laboratorio, que no entrega anuncios ni gasta y no lleva datos de nadie. Vive en Agencia Lumbre para que la prueba de aislamiento tenga un vecino, Tostadora Bruma, que no está conectado. El id de la cuenta sandbox no va al repo: vive en la conexión, dentro de la base.",
+  "id": "sandbox-meta",
+  "agencia": "agencia-lumbre",
+  "nombre": "Sandbox de Meta (ficticio)",
+  "ficticio": true,
+  "revende": true,
+  "cliente": {
+    "id": "sandbox-meta",
+    "nombre": "Cuenta sandbox de Meta del laboratorio (sin datos de nadie)",
+    "ficticio": true
+  },
+  "marca": {
+    "nombre": "Lumbre",
+    "lema": "Crecer con lo que ya sabes de tu negocio.",
+    "logo": null,
+    "colores": {
+      "fondo": "#F4F7F6",
+      "superficie": "#FFFFFF",
+      "sutil": "#E6EEEC",
+      "texto": "#10211E",
+      "textoSuave": "#4A5E5A",
+      "borde": "#D3DFDC",
+      "acento": "#1F7A6D",
+      "sobreAcento": "#FFFFFF",
+      "acentoSuave": "#E3F2EF",
+      "inverso": "#10211E",
+      "sobreInverso": "#F4F7F6"
+    },
+    "tipografia": {
+      "titulos": "Georgia, \"Times New Roman\", serif",
+      "cuerpo": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "etiquetas": "ui-monospace, \"SF Mono\", Menlo, monospace",
+      "archivos": []
+    },
+    "radio": "6px",
+    "origen": "descripcion",
+    "confirmada": true,
+    "reglasDuras": [
+      {
+        "tipo": "nombre-exacto",
+        "texto": "El nombre se escribe «Lumbre»",
+        "nombre": "Lumbre",
+        "prohibidos": [
+          "LUMBRE",
+          "lumbre"
+        ]
+      },
+      {
+        "tipo": "sin-emoji",
+        "texto": "Voz de usted, sin emoji"
+      }
+    ],
+    "conflictos": [],
+    "notas": [
+      "Marca ficticia del laboratorio: verde pino y blanco, serif en títulos."
+    ]
+  },
+  "textos": {
+    "presentacion": "Le saluda el asistente de crecimiento de {marca}. Solo le pregunto lo que todavía no sabemos de {cliente}.",
+    "cierreEntrevista": "Gracias. Lo que respondió «no sé» queda anotado como pendiente, nunca como cero.",
+    "firma": "Equipo {marca}"
+  }
+}

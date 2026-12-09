@@ -7,9 +7,12 @@ import { closeSync, existsSync, openSync, readFileSync, rmSync, writeSync } from
 import { dirname, join } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { AlmacenDeAnuncios, aplicaMigracion } from './almacen.js';
+import { AlmacenDeConexiones } from './conexiones.js';
 
 export interface BaseAbierta {
   readonly almacen: AlmacenDeAnuncios;
+  /** Las conexiones con Meta (PRP-026): solo el rol del laboratorio las ve. */
+  readonly conexiones: AlmacenDeConexiones;
   cierra(): Promise<void>;
 }
 
@@ -41,6 +44,7 @@ export async function abreBase(dir: string): Promise<BaseAbierta> {
     await aplicaMigracion(db);
     return {
       almacen: new AlmacenDeAnuncios(db, dir),
+      conexiones: new AlmacenDeConexiones(db),
       cierra: async () => { try { await db.close(); } finally { if (existsSync(candado)) rmSync(candado, { force: true }); } },
     };
   } catch (e) {
@@ -56,5 +60,5 @@ export async function abreBase(dir: string): Promise<BaseAbierta> {
 export async function abreBaseEnMemoria(): Promise<BaseAbierta> {
   const db = new PGlite();
   await aplicaMigracion(db);
-  return { almacen: new AlmacenDeAnuncios(db), cierra: () => db.close() };
+  return { almacen: new AlmacenDeAnuncios(db), conexiones: new AlmacenDeConexiones(db), cierra: () => db.close() };
 }

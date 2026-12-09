@@ -1,0 +1,45 @@
+/**
+ * PRP-026, fase 2: lo que el token puede, frente a lo declarado. Al conectar, lo concedido tiene que ser EXACTAMENTE lo
+ * declarado y la única cuenta que alcanza el token, la declarada. Si sobra algo, no conecta, y dice cuántos sobran sin
+ * nombrarlos: el nombre de otra cuenta es de alguien más.
+ *
+ * Los permisos que se pueden declarar: `ads_read` y, solo porque la sandbox puede exigirlo para generar su token,
+ * `ads_management` (pregunta 2 del PRP, decidida por el laboratorio). La lectura sigue cerrada por código (GET a rutas
+ * cerradas); una conexión de un cliente real, si un día se abre, exigiría `ads_read` exacto.
+ */
+export const PERMISOS_DECLARABLES = ['ads_read', 'ads_management'] as const;
+export type PermisoDeclarable = (typeof PERMISOS_DECLARABLES)[number];
+export const PERMISOS_POR_OMISION: readonly PermisoDeclarable[] = ['ads_read'];
+
+const esDeclarable = (x: string): x is PermisoDeclarable => (PERMISOS_DECLARABLES as readonly string[]).includes(x);
+
+/** Los permisos de `--permisos a,b`, ordenados y sin repetir; `null` si alguno no se puede declarar. */
+export function permisosDeclarados(texto: string | null): PermisoDeclarable[] | null {
+  if (texto == null) return [...PERMISOS_POR_OMISION];
+  const xs = [...new Set(texto.split(',').map((x) => x.trim()).filter(Boolean))].sort();
+  return xs.length && xs.every(esDeclarable) ? (xs as PermisoDeclarable[]) : null;
+}
+
+export interface Comparacion {
+  readonly exactos: boolean;
+  readonly sobranPermisos: number;
+  readonly faltanPermisos: number;
+  readonly cuentas: number;
+  readonly laDeclarada: boolean;
+  readonly ok: boolean;
+}
+
+export function compara(declarados: readonly string[], concedidos: readonly string[], cuenta: string, alcanzadas: readonly string[]): Comparacion {
+  const d = new Set(declarados), c = new Set(concedidos);
+  const sobranPermisos = [...c].filter((x) => !d.has(x)).length, faltanPermisos = [...d].filter((x) => !c.has(x)).length;
+  const exactos = sobranPermisos === 0 && faltanPermisos === 0;
+  const cuentas = new Set(alcanzadas).size, laDeclarada = alcanzadas.includes(cuenta);
+  return { exactos, sobranPermisos, faltanPermisos, cuentas, laDeclarada, ok: exactos && cuentas === 1 && laDeclarada };
+}
+
+/** La comparación en pantalla: conteos, nunca nombres de permisos de más ni ids de otras cuentas. */
+export function textoDeComparacion(x: Comparacion): string {
+  const permisos = x.exactos ? 'exactos' : [x.sobranPermisos ? `sobran ${x.sobranPermisos}` : '', x.faltanPermisos ? `faltan ${x.faltanPermisos}` : ''].filter(Boolean).join(', ');
+  const cuentas = `${x.cuentas}${x.laDeclarada ? '' : ', ninguna es la declarada'}`;
+  return `permisos: ${permisos} · cuentas: ${cuentas}`;
+}

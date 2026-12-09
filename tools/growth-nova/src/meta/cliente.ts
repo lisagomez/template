@@ -280,18 +280,18 @@ export async function trae(f: Fetch, base: string, c: CredencialesMeta, p: Petic
 const Permiso = z.object({ permission: z.string().min(1), status: z.string() });
 const Cuenta = z.object({ id: z.string().regex(/^act_\d+$/) });
 
-/** Los permisos que el token tiene concedidos (`status: granted`). */
-export async function permisosConcedidos(f: Fetch, base: string, c: CredencialesMeta, o: OpcionesDeTrae = {}): Promise<string[]> {
+/** Los permisos que el token tiene concedidos (`status: granted`), y la versión que respondió. */
+export async function permisosConcedidos(f: Fetch, base: string, c: CredencialesMeta, o: OpcionesDeTrae = {}): Promise<{ readonly permisos: string[]; readonly versionServida: string | null }> {
   const t = await trae(f, base, c, PERMISOS, o);
   const filas = z.array(Permiso).safeParse(t.paginas.flatMap((x) => x.data));
   if (!filas.success) throw new ErrorDeMeta('respuesta', 200, null, null);
-  return filas.data.filter((x) => x.status === 'granted').map((x) => x.permission).sort();
+  return { permisos: filas.data.filter((x) => x.status === 'granted').map((x) => x.permission).sort(), versionServida: t.versionServida };
 }
 
-/** Las cuentas que alcanza el token, como `act_<id>`. */
-export async function cuentasAlcanzadas(f: Fetch, base: string, c: CredencialesMeta, o: OpcionesDeTrae = {}): Promise<string[]> {
+/** Las cuentas que alcanza el token, como `act_<id>`, y la versión que respondió. */
+export async function cuentasAlcanzadas(f: Fetch, base: string, c: CredencialesMeta, o: OpcionesDeTrae = {}): Promise<{ readonly cuentas: string[]; readonly versionServida: string | null }> {
   const t = await trae(f, base, c, CUENTAS, o);
   const filas = z.array(Cuenta).safeParse(t.paginas.flatMap((x) => x.data));
   if (!filas.success) throw new ErrorDeMeta('respuesta', 200, null, null);
-  return [...new Set(filas.data.map((x) => x.id))].sort();
+  return { cuentas: [...new Set(filas.data.map((x) => x.id))].sort(), versionServida: t.versionServida };
 }

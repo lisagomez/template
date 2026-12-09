@@ -144,12 +144,12 @@ test('appsecret_proof en cada llamada (contraprueba: sin la prueba, o con la de 
 
 test('permisos concedidos y cuentas alcanzadas, como los dice Meta (un permiso o una cuenta de más se ven)', async () => {
   await conSimulado({}, async (m) => {
-    assert.deepEqual(await permisosConcedidos(fetchLocal, m.url, CREDENCIALES), ['ads_read'], 'los rechazados no cuentan');
-    assert.deepEqual(await cuentasAlcanzadas(fetchLocal, m.url, CREDENCIALES), [CUENTA_SIMULADA]);
+    assert.deepEqual(await permisosConcedidos(fetchLocal, m.url, CREDENCIALES), { permisos: ['ads_read'], versionServida: VERSION_API }, 'los rechazados no cuentan');
+    assert.deepEqual(await cuentasAlcanzadas(fetchLocal, m.url, CREDENCIALES), { cuentas: [CUENTA_SIMULADA], versionServida: VERSION_API });
   });
   await conSimulado({ casos: ['permiso-de-mas', 'dos-cuentas'] }, async (m) => {
-    assert.deepEqual(await permisosConcedidos(fetchLocal, m.url, CREDENCIALES), ['ads_management', 'ads_read']);
-    assert.deepEqual(await cuentasAlcanzadas(fetchLocal, m.url, CREDENCIALES), [CUENTA_SIMULADA, OTRA_CUENTA]);
+    assert.deepEqual((await permisosConcedidos(fetchLocal, m.url, CREDENCIALES)).permisos, ['ads_management', 'ads_read']);
+    assert.deepEqual((await cuentasAlcanzadas(fetchLocal, m.url, CREDENCIALES)).cuentas, [CUENTA_SIMULADA, OTRA_CUENTA]);
   });
 });
 
