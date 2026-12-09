@@ -459,6 +459,30 @@ la versión servida distinta detienen la carga. El lazo del cerebro corre seis s
 no llevan URL, token, cuenta ni nombres. Los límites no se convierten en bucle.
 
 ### Fase 4: Primer contacto con la sandbox, medido
+**Estado**: preparada el 2026-12-08, en la rama `growth-nova/prp-026-meta-sandbox`; espera los pasos del laboratorio.
+- `evidencia/sandbox-meta.ts` (`mideSandbox`): con el workspace conectado, mide permisos y cuenta, el rechazo sin
+  `appsecret_proof` (con su código), el token en la cabecera, si `paging.next` lleva el token y, por cada consulta
+  declarada, «aceptada» o el código con que Meta la rechaza, filas, páginas, nombres de campos, versión y uso. La
+  prueba A/B se mide solo con `--estudio`. La caducidad del token no se mide (`/debug_token` pide el token de la app,
+  fuera de la lista cerrada): se anota a mano con `--caducidad`, de lo que dice el panel.
+- `pruebas/meta-evidencia.ts` (2), contra el simulado: mide lo que debe y no lleva valores, ids, token ni URL; un rechazo
+  de Meta se anota con su código sin detener lo demás.
+- El CDC de la regla `deny` (`GROWTH_NOVA_HOME` en `~/.growth-nova-lab`, decidido el 2026-12-08): el diff aplicado en
+  esta rama y medido, **firmado por el laboratorio el 2026-12-09** (capa A basta). Vive en `BITACORA-CDC.md`, entrada
+  del 2026-12-08 «`.claude/settings.json`: los agentes no leen ni editan…».
+- **Los pasos del laboratorio, en orden** (el agente prepara y revisa; no pulsa nada en Meta):
+  1. Firmar el CDC de la regla `deny` (hecho el 2026-12-09) y llevarlo a `main`; poner la carpeta principal al día y abrir una sesión nueva, que repite la prueba de `Read` negada sobre un
+     archivo sin secreto. El token se guarda (paso 5) solo después.
+  2. En el panel de desarrolladores de Meta: una app de tipo Business, con «Require App Secret» activado en la
+     configuración avanzada de la app.
+  3. La cuenta publicitaria sandbox de esa app. La documentación vigente ya no describe dónde se crea (Gotchas): si el
+     panel no la ofrece, se dice y la fase 4 queda en el simulado (pregunta 4).
+  4. En la configuración del negocio: un usuario del sistema con acceso solo a la cuenta sandbox, y su token para la app
+     con `ads_read` (o lo que la sandbox exija, pregunta 2), anotando la caducidad que muestre el panel.
+  5. El token y el secreto de la app, cada uno con el comando `read -rsp` que imprime `anuncios-conecta` en seco, en una
+     terminal aparte. Nada pasa por el chat.
+  6. El agente corre `anuncios-conecta` en seco, y con `--aplicar --confirmada-por` lo que el laboratorio confirme;
+     después, `evidencia/sandbox-meta.ts`.
 **Objetivo**: con los pasos del laboratorio en el panel de Meta hechos (comportamiento esperado, paso 0),
 `evidencia/sandbox-meta.ts` corre cada consulta declarada contra la sandbox, con pocas llamadas, y registra lo que
 Meta hace de verdad. Lo que la sandbox muestre distinto del simulado se lleva al simulado con su cita, y lo que no se
@@ -517,6 +541,22 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
+
+### 2026-12-08: la regla `deny` no protegía a la sesión que la escribió
+- **Error**: con el diff aplicado en el `settings.json` del worktree, el `Read` de la sesión que lo aplicó siguió leyendo
+  el archivo de prueba de `secretos/`. Esa sesión se abrió antes y en la carpeta principal. Guardar el token ahí, con la
+  firma puesta, habría dejado la regla firmada y sin efecto donde más importaba.
+- **Fix**: medir la regla en sesiones `claude -p` nuevas en el worktree, con los ajustes del proyecto y sin ellos
+  (`--setting-sources`), y exigir en el CDC el orden: entrada en `main`, carpeta principal al día, sesión nueva con la
+  prueba repetida, y recién entonces el token.
+- **Aplicar en**: todo CDC de `settings.json`: medirlo en una sesión que de verdad cargue el archivo, y decir cuáles no.
+
+### 2026-12-08: el hueco declarado de Bash era más angosto de lo que decía la propuesta
+- **Error**: la propuesta decía que un `cat` o un `node -e` desde Bash seguían leyendo la carpeta, sin medirlo. Medido
+  con Claude Code 2.1.327, el `cat` con la ruta escrita sale negado; el `node -e` que arma la ruta, no.
+- **Fix**: la propuesta dice lo medido, con su contraprueba sin los ajustes del proyecto.
+- **Aplicar en**: también lo que una propuesta declara que NO cierra se mide: un hueco mal descrito orienta mal el
+  CDC que lo cerraría.
 
 ### 2026-12-08: `tsc | head; echo $?` medía a `head`
 - **Error**: el `tsc --noEmit` de la raíz se corrió con su salida por `head`, y el código que se leyó fue el de `head`
