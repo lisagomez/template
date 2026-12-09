@@ -1,6 +1,12 @@
 {
   "_comentario": "Configuracion del arnes versionada. Cambiarla es un CDC (C1): diff + regresion + firma en BITACORA-CDC.md. El hook SessionEnd convierte el transcript de cada sesion en una trayectoria de FORMA (spec 011): conteos, nombres de herramientas y modelos, tokens, gates; nunca texto. Corre al cerrar, no por herramienta, y siempre devuelve {} para no bloquear el cierre. El hook Stop (PRP-003, RF-42/43) lee en voz alta el primer parrafo de cada respuesta SOLO si hay un dictado escuchando con la conversacion encendida: sin dictado sale en milisegundos, nunca escribe en stdout y nunca bloquea; el texto no sale de la maquina. autoMemoryEnabled en false (CDC del 2026-11-10): la unica memoria es la del proyecto, `.claude/memory/`, que CLAUDE.md importa; la automatica (~/.claude/projects/) se consolido ahi y deja de leerse y escribirse.",
   "autoMemoryEnabled": false,
+  "permissions": {
+    "deny": [
+      "Read(~/.growth-nova-lab/secretos/**)",
+      "Edit(~/.growth-nova-lab/secretos/**)"
+    ]
+  },
   "hooks": {
     "SessionEnd": [
       {

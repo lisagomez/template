@@ -467,11 +467,12 @@ no llevan URL, token, cuenta ni nombres. Los límites no se convierten en bucle.
   fuera de la lista cerrada): se anota a mano con `--caducidad`, de lo que dice el panel.
 - `pruebas/meta-evidencia.ts` (2), contra el simulado: mide lo que debe y no lleva valores, ids, token ni URL; un rechazo
   de Meta se anota con su código sin detener lo demás.
-- La propuesta de CDC de la regla `deny` (`docs/goals/growth-nova-propuestas/cdc-deny-secretos-meta.md`), sin firmar y
-  sin aplicar.
+- La propuesta de CDC de la regla `deny` (`docs/goals/growth-nova-propuestas/cdc-deny-secretos-meta.md`): `GROWTH_NOVA_HOME`
+  en `~/.growth-nova-lab` (decidido el 2026-12-08), el diff aplicado en esta rama y medido; espera la firma.
 - **Los pasos del laboratorio, en orden** (el agente prepara y revisa; no pulsa nada en Meta):
-  1. Decidir dónde vive `GROWTH_NOVA_HOME` (propuesta: `~/.growth-nova-lab`) y firmar el CDC de la regla `deny`; el
-     agente la aplica y corre su regresión.
+  1. Firmar el CDC de la regla `deny` (`GROWTH_NOVA_HOME` en `~/.growth-nova-lab`, decidido el 2026-12-08) y llevarlo a
+     `main`; poner la carpeta principal al día y abrir una sesión nueva, que repite la prueba de `Read` negada sobre un
+     archivo sin secreto. El token se guarda (paso 5) solo después.
   2. En el panel de desarrolladores de Meta: una app de tipo Business, con «Require App Secret» activado en la
      configuración avanzada de la app.
   3. La cuenta publicitaria sandbox de esa app. La documentación vigente ya no describe dónde se crea (Gotchas): si el
@@ -540,6 +541,22 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
 ## 🧠 Aprendizajes (Self-Annealing / Neural Network)
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
+
+### 2026-12-08: la regla `deny` no protegía a la sesión que la escribió
+- **Error**: con el diff aplicado en el `settings.json` del worktree, el `Read` de la sesión que lo aplicó siguió leyendo
+  el archivo de prueba de `secretos/`. Esa sesión se abrió antes y en la carpeta principal. Guardar el token ahí, con la
+  firma puesta, habría dejado la regla firmada y sin efecto donde más importaba.
+- **Fix**: medir la regla en sesiones `claude -p` nuevas en el worktree, con los ajustes del proyecto y sin ellos
+  (`--setting-sources`), y exigir en el CDC el orden: entrada en `main`, carpeta principal al día, sesión nueva con la
+  prueba repetida, y recién entonces el token.
+- **Aplicar en**: todo CDC de `settings.json`: medirlo en una sesión que de verdad cargue el archivo, y decir cuáles no.
+
+### 2026-12-08: el hueco declarado de Bash era más angosto de lo que decía la propuesta
+- **Error**: la propuesta decía que un `cat` o un `node -e` desde Bash seguían leyendo la carpeta, sin medirlo. Medido
+  con Claude Code 2.1.327, el `cat` con la ruta escrita sale negado; el `node -e` que arma la ruta, no.
+- **Fix**: la propuesta dice lo medido, con su contraprueba sin los ajustes del proyecto.
+- **Aplicar en**: también lo que una propuesta declara que NO cierra se mide: un hueco mal descrito orienta mal el
+  CDC que lo cerraría.
 
 ### 2026-12-08: `tsc | head; echo $?` medía a `head`
 - **Error**: el `tsc --noEmit` de la raíz se corrió con su salida por `head`, y el código que se leyó fue el de `head`
