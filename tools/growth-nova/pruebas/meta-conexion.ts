@@ -14,7 +14,8 @@ import { abreBase, aplicaMigracion, AlmacenDeConexiones } from '../dist/pglite/i
 import { huellaTexto } from '../dist/comun/huella.js';
 import { credencialesVigentes, SOLO_FICTICIOS_META } from '../dist/laboratorio/meta-cli.js';
 import { CUENTA_SIMULADA, OTRA_CUENTA } from '../dist/laboratorio/meta-simulado.js';
-import { compara, IMPLICITOS_DE_META } from '../dist/meta/permisos.js';
+import { compara, IMPLICITOS_DE_META, PERMISOS_DECLARABLES, permisosDeclarados } from '../dist/meta/permisos.js';
+import { CONTRATO_GROWTH_NOVA } from '../dist/index.js';
 import { HOST_META } from '../dist/meta/consultas.js';
 import { conSimulado, mundoMeta, SANDBOX, SECRETO_CANARIO, TOKEN_CANARIO, VECINO } from './_meta.ts';
 
@@ -113,14 +114,14 @@ test('un permiso o una cuenta de más no conectan, y la pantalla cuenta sin nomb
   const m = mundoMeta();
   try {
     m.guardaAmbos();
-    for (const [casos, extra, esperado] of [
-      [['permiso-de-mas'], [], /permisos: sobran 1 · cuentas: 1/],
-      [['dos-cuentas'], [], /permisos: exactos · cuentas: 2/],
-      [[], ['--permisos', 'ads_read,ads_management'], /permisos: faltan 1/],
-      [['version-distinta'], [], /version-servida-distinta/],
+    for (const [opciones, esperado] of [
+      [{ casos: ['permiso-de-mas'] }, /permisos: sobran 1 · cuentas: 1/],
+      [{ casos: ['dos-cuentas'] }, /permisos: exactos · cuentas: 2/],
+      [{ permisos: [] }, /permisos: faltan 1/],
+      [{ casos: ['version-distinta'] }, /version-servida-distinta/],
     ] as const) {
-      await conSimulado({ casos: [...casos] }, async (s) => {
-        const r = await conecta(m, s.url, ...extra, ...aplica);
+      await conSimulado(opciones, async (s) => {
+        const r = await conecta(m, s.url, ...aplica);
         assert.equal(r.codigo, 1, r.salida);
         assert.match(r.salida, esperado);
         for (const nombre of ['ads_management', OTRA_CUENTA, OTRA_CUENTA.slice(4), ID_CUENTA]) assert.ok(!r.salida.includes(nombre), `no nombra ${nombre}`);
@@ -132,9 +133,41 @@ test('un permiso o una cuenta de más no conectan, y la pantalla cuenta sin nomb
     });
     const b = await abreBase(m.h.base);
     try { assert.equal(await b.conexiones.vigente(SANDBOX), null, 'nada quedó anotado'); } finally { await b.cierra(); }
+    await conSimulado({}, async (s) => {
+      const r = await conecta(m, s.url, ...aplica);
+      assert.equal(r.codigo, 0, `contraprueba: con lo exacto, conecta: ${r.salida}`);
+    });
+  } finally { m.limpia(); }
+});
+
+test('H10: ads_management ya no se declara, y concedido de más no conecta (contraprueba: ads_read exacto, sí)', async () => {
+  assert.deepEqual([...PERMISOS_DECLARABLES], ['ads_read'], 'solo lectura: la fase 4 midió que la sandbox no lo exige');
+  for (const texto of ['ads_management', 'ads_read,ads_management']) assert.equal(permisosDeclarados(texto), null, texto);
+  assert.deepEqual(permisosDeclarados('ads_read'), ['ads_read']);
+  const entrada = CONTRATO_GROWTH_NOVA.herramientas.find((h) => h.nombre === 'anuncios_conecta')?.entrada;
+  const pedido = (permisos: string[]) => ({ inquilino: SANDBOX.espacio, cuenta: CUENTA_SIMULADA, persona: 'laboratorio', permisos });
+  assert.equal(entrada?.safeParse(pedido(['ads_management'])).success, false, 'el contrato tampoco lo admite');
+  assert.equal(entrada?.safeParse(pedido(['ads_read'])).success, true, 'contraprueba del contrato');
+  const m = mundoMeta();
+  try {
+    m.guardaAmbos();
     await conSimulado({ permisos: ['ads_read', 'ads_management'] }, async (s) => {
-      const r = await conecta(m, s.url, '--permisos', 'ads_management,ads_read', ...aplica);
-      assert.equal(r.codigo, 0, `contraprueba: la sandbox con los dos permisos, declarados los dos: ${r.salida}`);
+      for (const declarados of ['ads_management,ads_read', 'ads_management']) {
+        const r = await conecta(m, s.url, '--permisos', declarados, ...aplica);
+        assert.equal(r.codigo, 2, r.salida);
+        assert.match(r.salida, /--permisos solo admite ads_read/);
+      }
+      assert.equal(s.llamadas.length, 0, 'declararlo no llega a Meta');
+      const r = await conecta(m, s.url, ...aplica);
+      assert.equal(r.codigo, 1, r.salida);
+      assert.match(r.salida, /permisos: sobran 1/);
+      assert.ok(!r.salida.includes('ads_management'), 'cuenta sin nombrar');
+    });
+    const b = await abreBase(m.h.base);
+    try { assert.equal(await b.conexiones.vigente(SANDBOX), null, 'nada quedó anotado'); } finally { await b.cierra(); }
+    await conSimulado({}, async (s) => {
+      const r = await conecta(m, s.url, '--permisos', 'ads_read', ...aplica);
+      assert.equal(r.codigo, 0, `contraprueba: ads_read exacto conecta: ${r.salida}`);
     });
   } finally { m.limpia(); }
 });

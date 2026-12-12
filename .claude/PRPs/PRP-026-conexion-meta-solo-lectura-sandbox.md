@@ -419,8 +419,9 @@ lista de consultas coincide con `consulta*()` y `CAMPOS_*`. Ninguna prueba sale 
   `secretos/<agencia>/<espacio>/meta.token`. Un archivo que no es regular, un enlace, de otro usuario, con permisos más
   abiertos que 600 (o una carpeta que 700) o sin forma de secreto no se lee. En pantalla, presencia y largo. El seco dice
   el comando `read -rsp` para guardarlo.
-- `src/meta/permisos.ts`: `ads_read` y, solo para la sandbox, `ads_management` (pregunta 2). Lo concedido tiene que ser
-  exactamente lo declarado, y la cuenta alcanzada, una sola y la declarada; la pantalla da conteos, sin nombres.
+- `src/meta/permisos.ts`: `ads_read` y, solo para la sandbox, `ads_management` (pregunta 2; se quitó en la fase 5,
+  H10). Lo concedido tiene que ser exactamente lo declarado, y la cuenta alcanzada, una sola y la declarada; la pantalla
+  da conteos, sin nombres.
 - `src/laboratorio/meta-cli.ts`: `anuncios-conecta` y `anuncios-desconecta`, en seco salvo `--aplicar
   --confirmada-por`. El seco no llama a Meta. Un argumento que traiga un secreto se rechaza. `credencialesVigentes`
   (para `trae`) exige la conexión vigente, el archivo del token y que su huella sea la de la conexión.
@@ -535,9 +536,11 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
   - **H9**: `conecta` y `trae` solo abren inquilinos del registro del repo. Uno de la carpeta del laboratorio que se diga
     ficticio no basta: esa bandera no la revisa nadie.
   - **H14**: la versión que dice Meta se valida; lo que no es una versión queda «no-reconocida» y detiene la carga.
+  - **H10, decidido por el laboratorio el 2026-12-12**: `ads_management` ya no se declara. La pregunta 2 lo aceptó solo
+    si la sandbox lo exigía, y la fase 4 midió que no. Declararlo da código 2 sin llamar a Meta, el contrato tampoco lo
+    admite, y un token que lo traiga concedido no conecta (sobra 1). La conexión de la sandbox se hizo con `ads_read`
+    solo y sigue vigente.
 - **Abiertos, con su porqué**:
-  - **H10, `ads_management` sigue declarable**: la pregunta 2 lo aceptó solo si la sandbox lo exigía, y la fase 4 midió
-    que no. Quitarlo lo decide el laboratorio.
   - **H11, la constancia de desconexión no lleva conteos** (cuántos lotes se trajeron con la conexión): vive en la
     misma fila desde la fase 2 (cambio declarado). Va con DM-6.
   - **H12, la cuenta solo se mira al conectar**, las rutas de un conjunto o de un estudio no se atan a la cuenta, y `urlDe`
@@ -572,6 +575,7 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
    aceptarlo solo para la sandbox, porque no entrega ni gasta. La conexión declara los permisos que la sandbox exige, la
    lectura sigue cerrada por código (GET y rutas cerradas), y una conexión de cliente real exigiría `ads_read` exacto. Si
    el laboratorio prefiere `ads_read` estricto y la sandbox no lo admite, la fase 4 queda en el simulado y lo dice.
+   **Cerrada el 2026-12-12**: la sandbox no lo exige (fase 4), y el laboratorio lo quitó de lo declarable (H10).
 3. **¿Dónde vive el token?** Propuesta: un archivo 600 en `GROWTH_NOVA_HOME/secretos/`, y en la base solo su huella.
    Alternativa: el sobre AES-256-GCM de la plataforma, extraído con versión menor. Protege si alguien copia la base, no
    del mismo usuario del sistema operativo.

@@ -17,7 +17,9 @@
 > - **Solo inquilinos del repo** conectan.
 > - 6 sabotajes en verde cerrados con prueba.
 >
-> Abiertos para el laboratorio: quitar `ads_management` (H10) y DM-1 a DM-6.
+> - **H10**: `ads_management` ya no se declara (decidido por el laboratorio el 12/12).
+>
+> Abiertos para el laboratorio: firmar la AISIA de la conexión y DM-1 a DM-6.
 
 > 08/12 (fase 8: el PRP-025, completo y en main con el #428; la 7 entró con #426 y #427): el revisor fresco
 > halló H1 a H4 (anulación de después en una semana pasada, «la última entrega» por semana y no por anotación —
