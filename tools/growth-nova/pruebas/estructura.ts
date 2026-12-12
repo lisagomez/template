@@ -9,7 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, normalize, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fallosDe, lazo } from './_comun.ts';
 import { cfdiDeLaPyme, observaCanales, VERDAD } from '../dist/sinteticos/index.js';
@@ -72,20 +72,48 @@ test('L02 extendido: el CLI del inquilino real no importa los sintéticos (contr
 });
 
 /**
- * PRP-026: la conexión con Meta (`meta/`) solo la importan el CLI del laboratorio y el simulado. El agente A2A
+ * PRP-026: la conexión con Meta (`meta/`) solo la alcanzan el CLI del laboratorio y el simulado. El agente A2A
  * (`laboratorio/a2a-local.ts`), el núcleo del análisis y el cerebro no la ven, así que el token nunca entra a su proceso.
+ * Se sigue el cierre transitivo de los imports relativos: importar `meta-cli.ts`, que importa `meta/`, también es
+ * alcanzarla (revisor fresco de la fase 5, S63: la regla solo veía los imports directos).
  */
 const IMPORTAN_META = ['laboratorio/meta-cli.ts', 'laboratorio/meta-simulado.ts'];
-const metaFueraDeSuSitio = (fuentes: readonly Fuente[]): string[] =>
-  fuentes.filter((f) => !f.ruta.startsWith('meta/') && !IMPORTAN_META.includes(f.ruta)).flatMap((f) => f.imports.filter((i) => /(^|\/)meta\//.test(i)).map((i) => `${f.ruta} → ${i}`));
+/** Los que despachan los comandos del laboratorio: alcanzan `meta/` a través de `meta-cli.ts`, y es lo que deben hacer. */
+const DESPACHAN_META = ['laboratorio/anuncios-cli.ts', 'cli.ts'];
+/** La ruta dentro de `src/` de un import relativo; `null` si no es relativo o sale de `src/` (ahí decide el patrón). */
+const resuelve = (desde: string, i: string): string | null => {
+  if (!i.startsWith('.')) return null;
+  const r = normalize(join(dirname(desde), i)).replace(/\.js$/, '.ts');
+  return r.startsWith('..') ? null : r;
+};
+const esDeMeta = (r: string) => r.startsWith('meta/') || IMPORTAN_META.includes(r);
+const metaFueraDeSuSitio = (fuentes: readonly Fuente[]): string[] => {
+  const por = new Map(fuentes.map((f) => [f.ruta, f]));
+  const memo = new Map<string, boolean>();
+  const alcanza = (ruta: string): boolean => {
+    if (esDeMeta(ruta)) return true;
+    if (memo.has(ruta)) return memo.get(ruta)!;
+    memo.set(ruta, false);
+    const si = (por.get(ruta)?.imports ?? []).some((i) => { const r = resuelve(ruta, i); return r !== null && alcanza(r); });
+    memo.set(ruta, si);
+    return si;
+  };
+  return fuentes.filter((f) => !esDeMeta(f.ruta) && !DESPACHAN_META.includes(f.ruta))
+    .flatMap((f) => f.imports.filter((i) => { const r = resuelve(f.ruta, i); return r === null ? /(^|\/)meta\//.test(i) : alcanza(r); }).map((i) => `${f.ruta} → ${i}`));
+};
 
-test('la conexión con Meta solo entra por el CLI del laboratorio y el simulado (contraprueba: el agente o el núcleo que la importan se ven)', () => {
+test('la conexión con Meta solo entra por el CLI del laboratorio y el simulado (contraprueba: el agente o el núcleo que la alcanzan, directo o por meta-cli, se ven)', () => {
   assert.deepEqual(metaFueraDeSuSitio(TODOS), []);
   assert.ok(TODOS.some((f) => f.ruta === 'laboratorio/meta-simulado.ts' && f.imports.some((i) => i.includes('/meta/'))), 'la regla mira imports que existen');
+  assert.ok(TODOS.some((f) => f.ruta === 'laboratorio/anuncios-cli.ts' && f.imports.includes('./meta-cli.js')), 'y el despacho de verdad pasa por meta-cli');
   for (const ruta of ['laboratorio/a2a-local.ts', 'a2a/anuncios.ts', 'anuncios/lotes.ts', 'cerebro/semanas.ts', 'creativos/componentes.ts', 'index.ts']) {
     const sembrado = TODOS.map((f) => (f.ruta === ruta ? { ...f, imports: [...f.imports, '../meta/cliente.js'] } : f));
-    assert.deepEqual(metaFueraDeSuSitio(sembrado), [`${ruta} → ../meta/cliente.js`], ruta);
+    assert.ok(metaFueraDeSuSitio(sembrado).includes(`${ruta} → ../meta/cliente.js`), ruta);
   }
+  const porElCli = TODOS.map((f) => (f.ruta === 'laboratorio/a2a-local.ts' ? { ...f, imports: [...f.imports, './meta-cli.js'] } : f));
+  assert.ok(metaFueraDeSuSitio(porElCli).includes('laboratorio/a2a-local.ts → ./meta-cli.js'), 'S63: el agente que importa meta-cli también se ve (y quien lo importa a él)');
+  const enDosSaltos = TODOS.map((f) => (f.ruta === 'anuncios/lotes.ts' ? { ...f, imports: [...f.imports, '../laboratorio/anuncios-cli.js'] } : f));
+  assert.ok(metaFueraDeSuSitio(enDosSaltos).includes('anuncios/lotes.ts → ../laboratorio/anuncios-cli.js'), 'y a dos saltos, por el despacho');
 });
 
 /** PGlite (y el almacén del trío) solo en ./pglite: el núcleo y el agente no cargan una base. */

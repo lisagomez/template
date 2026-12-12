@@ -381,6 +381,13 @@ create trigger gn_conexiones_solo_se_desconecta before update on gn_conexiones f
 grant select, insert on gn_conexiones to growth_nova_carga;
 grant update (desconectada_en, desconectada_por, desconexion_confirmada_por, motivo_desconexion, token_borrado) on gn_conexiones to growth_nova_carga;
 
+-- PRP-026, fase 5 (revisor fresco, hallazgo 1): el host contra el que se conectó. `anuncios-trae` solo manda el token a
+-- ese host: con `--meta` hacia otro puerto de 127.0.0.1, el token y su appsecret_proof llegaban a cualquier proceso que
+-- escuchara ahí. Nulo en una conexión anotada antes de la columna: se hizo contra Meta (la de la sandbox, 2026-12-12).
+-- Sin permiso de UPDATE: no cambia.
+alter table gn_conexiones add column if not exists host text
+  check (host is null or host = 'https://graph.facebook.com' or host ~ '^http://127\.0\.0\.1:[0-9]{1,5}$');
+
 -- ─── PRP-026, fase 3: de dónde vino un lote ─────────────────────────────────────────────────────────────────────────
 --
 -- Un lote traído de Meta entra por el mismo camino que un export; lo único distinto es esto: la conexión, la huella de la

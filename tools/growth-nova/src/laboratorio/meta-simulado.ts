@@ -26,6 +26,8 @@ import { VERSION_API } from '../meta/consultas.js';
 export const CASOS_MALOS = [
   'campo-de-mas', 'permiso-de-mas', 'dos-cuentas', 'pagina-a-otro-host', 'pagina-a-otra-ruta', 'redireccion',
   'limite', 'limite-corto', 'token-revocado', 'version-distinta', 'cuenta-vacia', 'temporal', 'sin-fin', 'atribucion-mezclada',
+  // Revisor fresco de la fase 5: Meta no dice la versión, dice algo que no es una versión, y un fallo que no se repone.
+  'sin-version', 'version-rara', 'temporal-siempre',
 ] as const;
 export type CasoMalo = (typeof CASOS_MALOS)[number];
 
@@ -59,6 +61,11 @@ export interface MetaSimulado {
   readonly url: string;
   readonly cuenta: string;
   readonly llamadas: readonly LlamadaVista[];
+  /**
+   * Cambia los casos malos en caliente: Meta cambia después de conectar (otra versión, un límite, un token revocado).
+   * Desde la fase 5 el token va solo al host de su conexión, así que la prueba no puede pasar a otro simulado.
+   */
+  cambia(casos: readonly CasoMalo[]): void;
   cierra(): Promise<void>;
 }
 
@@ -127,7 +134,8 @@ export async function metaSimulado(o: OpcionesDelSimulado): Promise<MetaSimulado
     const conPrueba = u.searchParams.get('appsecret_proof') === prueba(o.token, o.secretoApp);
     const parametros = Object.fromEntries([...u.searchParams].filter(([k]) => k !== 'appsecret_proof' && k !== 'access_token'));
     llamadas.push({ metodo: req.method ?? '', ruta: u.pathname, parametros, conToken, conPrueba, tokenEnUrl: u.searchParams.has('access_token') });
-    const version = { 'facebook-api-version': casos.has('version-distinta') ? 'v28.0' : VERSION_API };
+    const dicha = casos.has('version-distinta') ? 'v28.0' : casos.has('version-rara') ? `${VERSION_API} (texto de fuera)` : VERSION_API;
+    const version: Record<string, string> = casos.has('sin-version') ? {} : { 'facebook-api-version': dicha };
 
     if (req.method !== 'GET') return responde(res, 400, errorGraph(100, 'GraphMethodException'));
     if (casos.has('redireccion')) {
@@ -136,7 +144,7 @@ export async function metaSimulado(o: OpcionesDelSimulado): Promise<MetaSimulado
     }
     if (!conToken || casos.has('token-revocado')) return responde(res, 400, errorGraph(190, 'OAuthException', casos.has('token-revocado') ? 458 : undefined));
     if (!conPrueba) return responde(res, 400, errorGraph(100, 'GraphMethodException'));
-    if (casos.has('temporal') && vecesTemporal++ === 0) return responde(res, 500, errorGraph(2, 'OAuthException'));
+    if ((casos.has('temporal') && vecesTemporal++ === 0) || casos.has('temporal-siempre')) return responde(res, 500, errorGraph(2, 'OAuthException'));
 
     const ruta = u.pathname;
     if (!ruta.startsWith(`/${VERSION_API}/`)) return responde(res, 400, errorGraph(100, 'GraphMethodException'));
@@ -194,6 +202,7 @@ export async function metaSimulado(o: OpcionesDelSimulado): Promise<MetaSimulado
     url,
     cuenta,
     llamadas,
+    cambia: (nuevos) => { casos.clear(); for (const c of nuevos) casos.add(c); vecesTemporal = 0; vecesLimiteCorto = 0; },
     cierra: () => new Promise<void>((r, x) => { servidor.closeAllConnections(); servidor.close((e) => (e ? x(e) : r())); }),
   };
 }

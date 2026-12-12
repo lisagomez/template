@@ -2,15 +2,22 @@
 
 **Al día al:** 2026-12-12
 
-> 12/12: **PRP-026, conexión de solo lectura con Meta probada con una sandbox: fases 1 a 4 hechas**. Las 1 a 3
-> entraron con el #430 a #432, y la preparación de la 4 con la regla `deny` firmada, con el #433. El laboratorio hizo en
-> el panel la app «analisis» en un portafolio aparte, la sandbox, el usuario del sistema y su token `ads_read` (60 días:
-> caduca el 2027-02-10), guardado con `read -rsp`. Meta agrega `public_profile` a todo token: excepción con nombre
-> (#435). `sandbox-meta` quedó conectado (confirmó lisagomez) y `evidencia/sandbox-meta.json` midió: permisos exactos,
-> una cuenta, sin `appsecret_proof` 400/100, token en cabecera aceptado, `v27.0` servida, las cuatro consultas de
-> Insights aceptadas con 0 filas (A/B sin medir) y, en Insights, uso del negocio sin `x-app-usage` (el simulado se
-> corrigió). Sin medir: `paging.next` con token, subcódigo del token revocado, corte semanal. Sigue la fase 5 (README,
-> `terceros`, propuesta de AISIA sin firmar, revisor fresco). La ruta del panel, medida, está en los Gotchas del PRP-026.
+> 12/12: **PRP-026, conexión de solo lectura con Meta probada con una sandbox: fases 1 a 5**. Las 1 a 3 entraron con
+> el #430 a #432, la preparación de la 4 (regla `deny` firmada) con el #433, `public_profile` con el #435 y la medición
+> con el #436. La app «analisis» vive en un portafolio aparte, con el token `ads_read` de un usuario del sistema
+> (caduca el 2027-02-10). `sandbox-meta` quedó conectado (confirmó lisagomez). `evidencia/sandbox-meta.json` midió:
+> - permisos exactos y una cuenta; sin `appsecret_proof`, 400/100;
+> - token en cabecera aceptado y `v27.0` servida;
+> - Insights aceptados con 0 filas; uso del negocio sin `x-app-usage`.
+>
+> La fase 5 (rama `growth-nova/prp-026-fase5-cierre`) trae el README, `terceros`, la propuesta de AISIA sin firmar
+> (`aisia-anuncios-conexion-meta.md`: D-2 por omisión, DM-1 a DM-6) y lo que halló el revisor fresco:
+> - **H1, el más grave**: `--meta` hacia otro puerto recibía el token. Ahora `gn_conexiones.host`; una conexión sin
+>   host es de Meta.
+> - **Solo inquilinos del repo** conectan.
+> - 6 sabotajes en verde cerrados con prueba.
+>
+> Abiertos para el laboratorio: quitar `ads_management` (H10) y DM-1 a DM-6.
 
 > 08/12 (fase 8: el PRP-025, completo y en main con el #428; la 7 entró con #426 y #427): el revisor fresco
 > halló H1 a H4 (anulación de después en una semana pasada, «la última entrega» por semana y no por anotación —

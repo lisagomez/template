@@ -98,7 +98,7 @@ export async function mideSandbox(o: { readonly h: Hogar; readonly inquilino: st
   const b = await abreBase(o.h.base);
   try {
     const a = ambitoDe(inquilinosDe(o.h).de(o.inquilino));
-    const cv = await credencialesVigentes(o.h, a, b);
+    const cv = await credencialesVigentes(o.h, a, b, base);
     if ('codigo' in cv) throw new Error(cv.salida);
     const n = { n: 0 };
     const p = await permisosConcedidos(o.fetch, base, cv.credenciales);
