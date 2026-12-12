@@ -1,0 +1,124 @@
+{
+  "fecha": "2026-12-12T13:05:09.086Z",
+  "versionPedida": "v27.0",
+  "host": "graph.facebook.com",
+  "permisos": {
+    "declarados": [
+      "ads_read"
+    ],
+    "exactos": true,
+    "sobran": 0,
+    "faltan": 0,
+    "versionServida": "v27.0"
+  },
+  "cuentas": {
+    "alcanzadas": 1,
+    "laDeclarada": true
+  },
+  "sinPrueba": {
+    "rechazada": true,
+    "http": 400,
+    "codigo": 100,
+    "subcodigo": null
+  },
+  "tokenEnCabecera": "aceptado",
+  "pagingNextLlevaToken": "sin-pagina-siguiente",
+  "caducidadDelToken": "2027-02-10 (60 días, panel de Meta y depurador de tokens)",
+  "consultas": [
+    {
+      "tipo": "semanas",
+      "estado": "aceptada",
+      "motivo": null,
+      "http": 200,
+      "codigo": null,
+      "subcodigo": null,
+      "filas": 0,
+      "paginas": 1,
+      "campos": [],
+      "versionServida": "v27.0",
+      "uso": {
+        "insightsApp": 0.01,
+        "insightsCuenta": 0,
+        "app": null,
+        "cuenta": null,
+        "negocio": 0,
+        "recuperaEnSegundos": 0
+      }
+    },
+    {
+      "tipo": "clinica",
+      "estado": "aceptada",
+      "motivo": null,
+      "http": 200,
+      "codigo": null,
+      "subcodigo": null,
+      "filas": 0,
+      "paginas": 1,
+      "campos": [],
+      "versionServida": "v27.0",
+      "uso": {
+        "insightsApp": 0.01,
+        "insightsCuenta": 0,
+        "app": null,
+        "cuenta": null,
+        "negocio": 0,
+        "recuperaEnSegundos": 0
+      }
+    },
+    {
+      "tipo": "conciliacion",
+      "estado": "aceptada",
+      "motivo": null,
+      "http": 200,
+      "codigo": null,
+      "subcodigo": null,
+      "filas": 0,
+      "paginas": 1,
+      "campos": [],
+      "versionServida": "v27.0",
+      "uso": {
+        "insightsApp": 0.02,
+        "insightsCuenta": 0,
+        "app": null,
+        "cuenta": null,
+        "negocio": 1,
+        "recuperaEnSegundos": 0
+      }
+    },
+    {
+      "tipo": "componentes",
+      "estado": "aceptada",
+      "motivo": null,
+      "http": 200,
+      "codigo": null,
+      "subcodigo": null,
+      "filas": 0,
+      "paginas": 1,
+      "campos": [],
+      "versionServida": "v27.0",
+      "uso": {
+        "insightsApp": 0.02,
+        "insightsCuenta": 0,
+        "app": null,
+        "cuenta": null,
+        "negocio": 1,
+        "recuperaEnSegundos": 0
+      }
+    },
+    {
+      "tipo": "prueba_ab",
+      "estado": "no-medida",
+      "motivo": "sin --estudio: la sandbox no trae un estudio A/B que leer",
+      "http": null,
+      "codigo": null,
+      "subcodigo": null,
+      "filas": null,
+      "paginas": null,
+      "campos": [],
+      "versionServida": null,
+      "uso": null
+    }
+  ],
+  "llamadas": 8,
+  "queValida": "La sandbox no entrega anuncios ni gasta: valida la forma de las consultas, los permisos, la versión, los errores y los límites. No valida volumen ni cifras, ni que lo traído coincida con el export del Administrador de anuncios."
+}

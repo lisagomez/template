@@ -344,8 +344,9 @@ alter table gn_lotes add column if not exists version_servida text;     -- la qu
     cierra la regla `deny` de `settings.json`, un CDC aparte que se recomienda antes de guardar el token.
   - **El app secret vive en la misma máquina que el token**: `appsecret_proof` protege de un token que se fuga solo
     (un log, una captura), no de la máquina comprometida.
-  - **Si el token del usuario del sistema no caduca**, su revocación depende de una persona. La fase 4 mide la
-    caducidad, y la desconexión lo recuerda en pantalla.
+  - **Si el token del usuario del sistema no caduca**, su revocación depende de una persona. Medido en la fase 4: el
+    panel deja elegir la caducidad al generarlo, y el laboratorio eligió 60 días (vence el 2027-02-10, según el
+    depurador de tokens). La desconexión recuerda en pantalla que revocarlo antes lo hace una persona.
   - **Meta puede servir otra versión** al retirar la fijada. Se registra y se rechaza si la respuesta lo dice; si no lo
     dice, queda «no se puede saber».
 
@@ -462,10 +463,23 @@ la versión servida distinta detienen la carga. El lazo del cerebro corre seis s
 no llevan URL, token, cuenta ni nombres. Los límites no se convierten en bucle.
 
 ### Fase 4: Primer contacto con la sandbox, medido
-**Estado**: preparada el 2026-12-08 (#433). El 2026-12-12 el laboratorio hizo los pasos 2 a 5 en el panel (la ruta
-medida, en Gotchas) y el primer `--aplicar` no conectó: el token alcanzaba una sola cuenta, la sandbox, pero Meta le
-agrega `public_profile` a todo token (Aprendizajes). La excepción, aprobada por el laboratorio ese día, va en la rama
-`growth-nova/prp-026-fase4-medicion`; con ella en `main`, se conecta y se corre `evidencia/sandbox-meta.ts`.
+**Estado**: hecha el 2026-12-12. Preparada el 2026-12-08 (#433). El 2026-12-12 el laboratorio hizo los pasos 2 a 5 en
+el panel (la ruta medida, en Gotchas). El primer `--aplicar` no conectó porque Meta le agrega `public_profile` a todo
+token (Aprendizajes); con la excepción en `main` (#435), `anuncios-conecta --aplicar --confirmada-por` conectó:
+permisos exactos, una cuenta, `v27.0`. `evidencia/sandbox-meta.json` (8 llamadas, sin valores ni ids):
+- **Permisos y cuenta**: exactos (`ads_read`, con `public_profile` aparte), y el token alcanza solo la sandbox.
+- **Sin `appsecret_proof`**: rechazada, 400 con código 100, como suponía el simulado.
+- **Token en `Authorization: Bearer`**: aceptado. **Versión servida**: `v27.0`, en `facebook-api-version`.
+- **Consultas**: `semanas`, `clinica`, `conciliacion` y `componentes` aceptadas (200, una página, 0 filas). Meta no
+  rechazó ningún campo, desglose ni nivel, pero sin filas no se ven los nombres de los campos devueltos. `prueba_ab`
+  no se midió: la sandbox no tiene un estudio A/B que leer.
+- **Uso**: en Insights llegan `x-fb-ads-insights-throttle` (0,01 a 0,02 % de la app) y `x-business-use-case-usage`, y no
+  `x-app-usage`. El simulado mandaba lo contrario: se corrigió con su prueba y su contraprueba (Aprendizajes).
+- **Caducidad del token**: 2027-02-10, los 60 días que eligió el laboratorio en el panel, confirmados con el depurador
+  de tokens (anotada con `--caducidad`).
+- **Sin medir, y por qué**: si `paging.next` lleva el token (`/me/permissions` con `limit=1` no paginó y los Insights
+  vienen vacíos), el subcódigo de un token revocado (revocarlo mata el único) y el corte de `time_increment=7` (sin
+  filas no se ve).
 - `evidencia/sandbox-meta.ts` (`mideSandbox`): con el workspace conectado, mide permisos y cuenta, el rechazo sin
   `appsecret_proof` (con su código), el token en la cabecera, si `paging.next` lleva el token y, por cada consulta
   declarada, «aceptada» o el código con que Meta la rechaza, filas, páginas, nombres de campos, versión y uso. La
@@ -624,6 +638,16 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
 - **Aplicar en**: todo comando que una persona copia del chat: corto, sin variables que solo existen aquí, y lo
   interactivo al final de lo que se pega.
 
+### 2026-12-12: el simulado mandaba la cabecera de uso que Meta no manda
+- **Error**: el simulado respondía con `x-fb-ads-insights-throttle` y `x-app-usage` en todo 200. La sandbox, a un
+  usuario del sistema y en Insights, mandó `x-fb-ads-insights-throttle` y `x-business-use-case-usage`, y no
+  `x-app-usage`. El cliente lee las cuatro y solo espera ante un error, así que no hubo daño: las pruebas del uso
+  pasaban contra una mezcla de cabeceras que Meta no manda.
+- **Fix**: en Insights, el simulado manda las dos que mandó Meta. Fuera de Insights no se midieron, y no manda
+  ninguna. La prueba de `trae` exige el uso del negocio y `app: null`; con el simulado de antes sale en rojo (1 de 13).
+- **Aplicar en**: lo que un simulado no pudo leer en la documentación se mide en el primer contacto, y la prueba fija
+  lo medido.
+
 ---
 
 ## Gotchas
@@ -631,7 +655,8 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
 - [x] **La sandbox no está en la documentación vigente** (404 el 2026-12-08). Lo publicado es de 2016 y una nota de
   2023 («Marketing API sandbox capability now re-enabled»): no entrega, no gasta, una por app, solo por la API (no por
   el Administrador de anuncios) y **la API de Insights no está soportada**. Lo esperable son Insights vacíos o
-  rechazados; la fase 4 lo mide.
+  rechazados. **Medido el 2026-12-12**: vacíos, no rechazados. Las cuatro consultas de Insights responden 200 con 0
+  filas.
 - [x] **Dónde se hace, medido en el panel el 2026-12-12** (el agente guió con capturas; el laboratorio pulsó):
   - La app: tipo Business, caso de uso «Create & manage ads with Marketing API», vinculada a un portafolio aparte. «Require
     app secret» y «Allow API Access to app settings» (apagado) están en App settings → Advanced → Security.
@@ -651,15 +676,18 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
 - [ ] **Un token de usuario con `ads_read` lee todas las cuentas donde esa persona tiene un rol**, no solo la sandbox.
 - [ ] **`paging.next` es una URL completa y, en el ejemplo de paginación de la Graph API, lleva el token en la
   consulta.** Se quita `paging` antes de calcular huellas o guardar, nunca se registra una URL, y se sigue solo si el
-  host y la ruta son los de la petición. La fase 4 confirma la forma.
+  host y la ruta son los de la petición. La fase 4 no pudo confirmarlo: `/me/permissions` con `limit=1` no paginó y los
+  Insights de la sandbox vienen vacíos. Sigue abierto, aunque el cliente nunca pide esa URL: pide la página siguiente
+  con el cursor.
 - [ ] **El token en argv sale en `/proc/<pid>/cmdline` y en `ps`**, y en el entorno lo heredan los hijos y `env` lo
   imprime: solo archivo.
-- [ ] **Fijar la versión no basta**: al retirarla, Meta sube la llamada sola a la siguiente. Se registra la servida si
-  la respuesta la dice (encabezado por verificar en la fase 4).
+- [x] **Fijar la versión no basta**: al retirarla, Meta sube la llamada sola a la siguiente. Se registra la servida si
+  la respuesta la dice. Medido el 2026-12-12: la dice, en `facebook-api-version` (`v27.0`).
 - [ ] **Sin `time_range`, Meta usa un periodo por omisión.** `trae` exige `--desde` y `--hasta`, y con
-  `time_increment=7` el inicio tiene que ser lunes en la zona horaria de la cuenta (por verificar).
+  `time_increment=7` el inicio tiene que ser lunes en la zona horaria de la cuenta (por verificar: la sandbox, sin
+  filas, no lo deja ver).
 - [ ] **Límites del nivel de desarrollo**: puntuación máxima 60 con bloqueo de 300 s, e Insights 600 por hora. La
-  evidencia de la fase 4 usa pocas llamadas, y ninguna prueba toca la red.
+  evidencia de la fase 4 hizo 8 llamadas (Insights al 0,02 % de la app como máximo), y ninguna prueba toca la red.
 - [ ] **`verifica` no vuelve a llamar a Meta**: re-ejecuta sobre los bytes del lote. Meta rehace sus cifras después
   (refresco cada 15 minutos, conversiones tardías), y dos `trae` del mismo periodo pueden dar lotes distintos.
 - [ ] **El Ads CLI oficial pide `ads_management` y `business_management`**, y `pp-meta-ads` imprime a la salida
@@ -667,10 +695,12 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
 - [ ] **De la memoria del proyecto**: un módulo que se llame `prueba-*.ts` lo toma `verifica:gates` por prueba huérfana,
   y una hora ISO pegada a una fecha en el código la lee `verify:gobernanza` como id de caso. Las fechas `AAAA-MM-DD` se
   leen con `Date.parse`.
-- [ ] **Por medir en la fase 4** (el simulado sigue lo documentado o lo más común): el código de error de Meta cuando
-  falta `appsecret_proof` (se supone 100, y el cliente lo lee como «consulta»), si acepta el token en
-  `Authorization: Bearer` (el cliente nunca lo pone en la URL), el subcódigo de un token revocado y la cabecera
-  `facebook-api-version`.
+- [x] **Por medir en la fase 4** (el simulado sigue lo documentado o lo más común). Medido el 2026-12-12:
+  - sin `appsecret_proof`, 400 con código 100, como se suponía (el cliente lo lee como «consulta»);
+  - el token en `Authorization: Bearer`, aceptado (el cliente nunca lo pone en la URL);
+  - la cabecera `facebook-api-version`, presente.
+
+  Queda sin medir el subcódigo de un token revocado: revocarlo anularía el único token de la sandbox.
 - [ ] **Antes de cada commit**, `npx tsc --noEmit` en la raíz: revisa `pruebas/`, que el `tsc` de la herramienta no ve.
 
 ## Anti-Patrones

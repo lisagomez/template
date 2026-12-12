@@ -6,9 +6,11 @@
  * campo de más, un permiso de más, dos cuentas, una página hacia otro host o ruta, una redirección, un límite largo y uno
  * corto, un token revocado, otra versión, una cuenta vacía, un fallo temporal y una paginación sin fin.
  *
- * Exige lo que exigiría Meta con «Require App Secret»: el token en la cabecera y `appsecret_proof` correcto. Lo que no
- * se pudo leer en la documentación vigente (los códigos exactos de la prueba ausente y del token revocado, la cabecera de
- * la versión servida, si `paging.next` lleva el token) sigue el ejemplo documentado y se mide en la fase 4.
+ * Exige lo que exigiría Meta con «Require App Secret»: el token en la cabecera y `appsecret_proof` correcto. Medido contra
+ * la sandbox el 2026-12-12 (`evidencia/sandbox-meta.json`): sin la prueba, 400 con código 100; el token en la cabecera,
+ * aceptado; la versión servida, en `facebook-api-version`; y en Insights, `x-fb-ads-insights-throttle` y
+ * `x-business-use-case-usage`, sin `x-app-usage`. Lo que no se pudo medir (el subcódigo del token revocado, si
+ * `paging.next` lleva el token) sigue el ejemplo documentado.
  *
  * Registra cada llamada sin el token ni la prueba. Solo escucha en 127.0.0.1. Vive en `laboratorio/` (lazo L2).
  */
@@ -175,7 +177,13 @@ export async function metaSimulado(o: OpcionesDelSimulado): Promise<MetaSimulado
       next.searchParams.set('access_token', o.token);
       paging = { cursors: { before: Buffer.from(String(desde)).toString('base64url'), after }, next: next.toString() };
     }
-    responde(res, 200, { data: pagina, ...(paging ? { paging } : {}) }, { ...version, 'x-fb-ads-insights-throttle': JSON.stringify({ app_id_util_pct: 1, acc_id_util_pct: 2, ads_api_access_tier: 'development_access' }), 'x-app-usage': JSON.stringify({ call_count: 1, total_cputime: 1, total_time: 1 }) });
+    // Las cabeceras de uso de Insights, como las mandó la sandbox a un usuario del sistema (2026-12-12): sin `x-app-usage`.
+    // Fuera de Insights no se midieron, y el simulado no las inventa.
+    const uso: Record<string, string> = esInsights ? {
+      'x-fb-ads-insights-throttle': JSON.stringify({ app_id_util_pct: 1, acc_id_util_pct: 2, ads_api_access_tier: 'development_access' }),
+      'x-business-use-case-usage': JSON.stringify({ '1': [{ type: 'ads_insights', call_count: 1, total_cputime: 1, total_time: 1, estimated_time_to_regain_access: 0 }] }),
+    } : {};
+    responde(res, 200, { data: pagina, ...(paging ? { paging } : {}) }, { ...version, ...uso });
   };
 
   const servidor = createServer(atiende);

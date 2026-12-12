@@ -126,6 +126,10 @@ test('trae página por página: las páginas no llevan paging ni el token, y el 
     assert.equal(t.versionServida, VERSION_API);
     assert.equal(t.uso.insightsApp, 1);
     assert.equal(t.uso.insightsCuenta, 2);
+    // Como la sandbox a un usuario del sistema (evidencia/sandbox-meta.json): el uso del negocio llega, el de la app no.
+    assert.equal(t.uso.negocio, 1, 'Insights trae x-business-use-case-usage');
+    assert.equal(t.uso.app, null, 'Insights no trae x-app-usage');
+    assert.equal(t.uso.recuperaEnSegundos, 0);
     assert.ok(m.llamadas.every((l) => l.conToken && l.conPrueba && l.metodo === 'GET'), 'cada llamada lleva token y appsecret_proof');
     assert.ok(m.llamadas.every((l) => !l.tokenEnUrl), 'Meta tampoco lo vio en la URL');
     assert.ok(m.llamadas.slice(1).every((l) => l.parametros.after && !('access_token' in l.parametros)), 'la página siguiente se pide con el cursor, no con la URL de Meta');

@@ -2,13 +2,15 @@
 
 **Al día al:** 2026-12-12
 
-> 12/12: **PRP-026, conexión de solo lectura con Meta probada con una sandbox**. Las fases 1 a 3 entraron con el
-> #430 a #432, y la preparación de la 4 con la regla `deny` firmada, con el #433. El laboratorio hizo en el panel la app
-> «analisis» en un portafolio aparte, la sandbox, el usuario del sistema y su token `ads_read` (caduca el 2027-02-10),
-> guardado con `read -rsp`. El primer `--aplicar` no conectó: Meta agrega `public_profile` a todo token. La excepción,
-> aprobada ese día, va en la rama `growth-nova/prp-026-fase4-medicion` (worktree `glosario-meta`). Siguen: conectar,
-> `evidencia/sandbox-meta.ts` (Insights no soportados en la sandbox, nota de Meta de 2023) y la fase 5. La ruta del
-> panel, medida, está en los Gotchas del PRP-026.
+> 12/12: **PRP-026, conexión de solo lectura con Meta probada con una sandbox: fases 1 a 4 hechas**. Las 1 a 3
+> entraron con el #430 a #432, y la preparación de la 4 con la regla `deny` firmada, con el #433. El laboratorio hizo en
+> el panel la app «analisis» en un portafolio aparte, la sandbox, el usuario del sistema y su token `ads_read` (60 días:
+> caduca el 2027-02-10), guardado con `read -rsp`. Meta agrega `public_profile` a todo token: excepción con nombre
+> (#435). `sandbox-meta` quedó conectado (confirmó lisagomez) y `evidencia/sandbox-meta.json` midió: permisos exactos,
+> una cuenta, sin `appsecret_proof` 400/100, token en cabecera aceptado, `v27.0` servida, las cuatro consultas de
+> Insights aceptadas con 0 filas (A/B sin medir) y, en Insights, uso del negocio sin `x-app-usage` (el simulado se
+> corrigió). Sin medir: `paging.next` con token, subcódigo del token revocado, corte semanal. Sigue la fase 5 (README,
+> `terceros`, propuesta de AISIA sin firmar, revisor fresco). La ruta del panel, medida, está en los Gotchas del PRP-026.
 
 > 08/12 (fase 8: el PRP-025, completo y en main con el #428; la 7 entró con #426 y #427): el revisor fresco
 > halló H1 a H4 (anulación de después en una semana pasada, «la última entrega» por semana y no por anotación —
