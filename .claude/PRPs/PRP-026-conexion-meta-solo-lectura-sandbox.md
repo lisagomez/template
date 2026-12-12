@@ -513,6 +513,37 @@ si `paging.next` lleva el token. Para cada consulta, «aceptada» o el código c
 rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `meta/` aparte.
 
 ### Fase 5: Validación final
+**Estado**: en curso el 2026-12-12, en la rama `growth-nova/prp-026-fase5-cierre`.
+- README de growth-nova: qué hace la conexión y qué no, qué valida la sandbox y qué no, los tres comandos, las pruebas y
+  el cambio.
+- `productos/growth-nova.json`: Meta en `terceros` con lo que recibe de la sandbox y con D-2 para un cliente real, y
+  una línea más en `fuera`.
+- La propuesta de AISIA, sin firmar: `docs/goals/growth-nova-propuestas/aisia-anuncios-conexion-meta.md`. Se suma a la
+  de datos reales, mantiene D-2 por omisión y deja seis decisiones (DM-1 a DM-6). Una salió de leer el código: los
+  permisos y la cuenta se comprueban al conectar y no en cada `trae` (DM-4).
+- **Revisor fresco (RNF-7)**, en un worktree aparte, sin red fuera de 127.0.0.1. La suite: 231/231 al empezar y al
+  terminar. De 67 sabotajes, 61 en rojo y **6 en verde**. Cerrados, cada uno con su prueba y su contraprueba en rojo:
+  - **H1 (confirmado)**: el token iba a cualquier puerto de 127.0.0.1 que dijera `--meta` (Aprendizajes). Ahora
+    `gn_conexiones.host`, y el token va solo ahí.
+  - **S18**: sin la cabecera de versión, el lote dice «no se puede saber» (caso `sin-version` del simulado).
+  - **S50 y S51**: el tope de reintentos, con un 500 que no se repone y con la red caída: exactamente 3 llamadas.
+  - **S59**: toda tabla `gn_*` lleva RLS y FORCE RLS.
+  - **S63**: la regla de estructura sigue el cierre transitivo de los imports (el agente que importa `meta-cli.ts`
+    también se ve).
+  - **S65**: el patrón del entorno ve `process['env']` y un import de `node:process`.
+  - **H8**: el canario del token y del secreto, de punta a punta por `trae`, `pide` y `verifica`.
+  - **H9**: `conecta` y `trae` solo abren inquilinos del registro del repo. Uno de la carpeta del laboratorio que se diga
+    ficticio no basta: esa bandera no la revisa nadie.
+  - **H14**: la versión que dice Meta se valida; lo que no es una versión queda «no-reconocida» y detiene la carga.
+- **Abiertos, con su porqué**:
+  - **H10, `ads_management` sigue declarable**: la pregunta 2 lo aceptó solo si la sandbox lo exigía, y la fase 4 midió
+    que no. Quitarlo lo decide el laboratorio.
+  - **H11, la constancia de desconexión no lleva conteos** (cuántos lotes se trajeron con la conexión): vive en la
+    misma fila desde la fase 2 (cambio declarado). Va con DM-6.
+  - **H12, la cuenta solo se mira al conectar**, las rutas de un conjunto o de un estudio no se atan a la cuenta, y `urlDe`
+    valida los nombres de los parámetros, no sus valores: van con DM-4, antes de abrir a un cliente.
+  - **H13, una paginación de `/me/...` con el id del usuario ya resuelto** da `PaginaFuera` (falla cerrado). Con más de
+    25 permisos o cuentas, `conecta` no terminaría. No está medido (Gotchas).
 **Objetivo**: sistema funcionando de punta a punta y documentado.
 **Validación**:
 - [ ] `npm --prefix tools/growth-nova run prueba` y `npm run prueba:tools -- growth-nova` en verde, y `npx tsc --noEmit`
@@ -648,6 +679,18 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
 - **Aplicar en**: lo que un simulado no pudo leer en la documentación se mide en el primer contacto, y la prueba fija
   lo medido.
 
+### 2026-12-12: el token iba a cualquier puerto de 127.0.0.1 que dijera `--meta`
+- **Error**: el revisor fresco conectó contra un host y trajo con `--meta http://127.0.0.1:<otro>`: el proceso que
+  escuchaba ahí recibió el token en claro y su `appsecret_proof`, un par que sirve tal cual contra Meta. Era otra forma
+  de saltarse la regla `deny` sin leer el archivo, y no estaba declarada. El lote además entraba como «de Meta».
+  Ninguna prueba lo veía: todas conectaban contra un simulado y traían de otro, que era justo el agujero.
+- **Fix**: `gn_conexiones.host` guarda contra qué se conectó, y `credencialesVigentes` no lee el token si el host es
+  otro. Una conexión sin host (la de la sandbox, anotada antes de la columna) es de Meta. Las pruebas que cambiaban de
+  simulado ahora cambian el caso en el mismo (`cambia`). Prueba de punta a punta con dos simulados: el otro no recibe
+  ni una llamada; sin la comprobación, en rojo.
+- **Aplicar en**: toda credencial con un destino: el destino se guarda con ella y se exige al usarla, y una prueba que
+  cambia de destino a mitad de camino es una señal, no una comodidad.
+
 ---
 
 ## Gotchas
@@ -702,6 +745,9 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
 
   Queda sin medir el subcódigo de un token revocado: revocarlo anularía el único token de la sandbox.
 - [ ] **Antes de cada commit**, `npx tsc --noEmit` en la raíz: revisa `pruebas/`, que el `tsc` de la herramienta no ve.
+- [ ] **`/me/permissions` y `/me/adaccounts` paginan con el id del usuario ya resuelto** (leído por el revisor fresco,
+  sin medir): `paging.next` apunta a `/<id>/...`, no a `/me/...`, y `trae` lo rechaza como otra ruta. Falla cerrado:
+  con más de 25 permisos o cuentas, `conecta` no termina. Con la sandbox (dos permisos, una cuenta) no pasa.
 
 ## Anti-Patrones
 

@@ -144,13 +144,13 @@
  "terceros": [
   {
    "quien": "Meta (Marketing API, Insights)",
-   "recibe": "nada del laboratorio: el cliente baja su export con su propio acceso y lo entrega por el canal que él elige",
+   "recibe": "con un cliente real, nada del laboratorio: el cliente baja su export con su propio acceso y lo entrega por el canal que él elige. Con la sandbox del laboratorio (PRP-026), las consultas de Insights de solo lectura (GET) de un token de usuario del sistema del laboratorio sobre una cuenta que no entrega anuncios, no gasta y no tiene datos de nadie: la ruta, los campos, el periodo, el id de la cuenta sandbox y appsecret_proof",
    "datosPersonales": false,
-   "decision": "D-2 de la AISIA de datos reales, decidida por el laboratorio el 2026-12-05: el cliente baja el export",
+   "decision": "D-2 de la AISIA de datos reales, decidida por el laboratorio el 2026-12-05: el cliente baja el export. La conexión de solo lectura (PRP-026) está construida y cerrada por código a workspaces ficticios; abrirla a un cliente espera la revisión propuesta, sin firmar, en docs/goals/growth-nova-propuestas/aisia-anuncios-conexion-meta.md, el C3 del token del cliente y un cambio de código",
    "costo": {
     "naturaleza": "supuesto",
     "fuente": "docs/goals/growth-nova-propuestas/aisia-anuncios-datos-reales.md",
-    "nota": "al laboratorio no le cuesta nada: no llama a Meta ni maneja un token; el acceso y su costo, si lo hay, son del cliente"
+    "nota": "con un cliente, al laboratorio no le cuesta nada: no llama a Meta ni maneja su token. Con la sandbox, el supuesto es que la Marketing API no cobra por llamada y lo que limita es el tope de llamadas del nivel de desarrollo: la medición del 2026-12-12 hizo 8 (tools/growth-nova/evidencia/sandbox-meta.json)"
    }
   }
  ],
@@ -252,7 +252,8 @@
   "no inventa cifras: lo ausente es «no medido», nunca cero",
   "no contesta la entrevista por nadie",
   "no usa datos reales de terceros en el laboratorio",
-  "no aplica nada en Meta al aprobar: lo aprobado es una orden manual que ejecuta la clínica o la agencia"
+  "no aplica nada en Meta al aprobar: lo aprobado es una orden manual que ejecuta la clínica o la agencia",
+  "no conecta a Meta el workspace de un cliente real: con un cliente sigue D-2, y abrirlo es un cambio de código con su AISIA"
  ],
  "noCupo": []
 }

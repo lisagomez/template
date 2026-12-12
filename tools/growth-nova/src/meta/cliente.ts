@@ -175,6 +175,17 @@ export function usoDe(h: Headers): UsoDeMeta {
   };
 }
 
+/**
+ * La versión que dijo Meta en `facebook-api-version`, o `null` si no la dijo. Es texto de fuera: lo que no tiene la forma
+ * de una versión queda «no-reconocida», que es distinta de la pedida y detiene la carga, y nunca entra tal cual a una
+ * traza, a un lote ni a la evidencia (revisor fresco, hallazgo 14).
+ */
+export function versionDe(h: Headers): string | null {
+  const v = h.get('facebook-api-version');
+  if (v == null) return null;
+  return /^v\d{1,3}\.\d{1,2}$/.test(v.trim()) ? v.trim() : 'no-reconocida';
+}
+
 /** El error de una respuesta que no es 200, sin leer su mensaje. */
 async function errorDe(r: Response, esperaPorOmision: number): Promise<ErrorDeMeta> {
   if (r.status >= 300 && r.status < 400) return new ErrorDeMeta('redireccion', r.status, null, null);
@@ -258,7 +269,7 @@ export async function trae(f: Fetch, base: string, c: CredencialesMeta, p: Petic
     if (paginas.length >= max) throw new PaginaFuera(`pasa de ${max} páginas`);
     const parametros: Record<string, string> = { ...p.parametros, ...(o.porPagina ? { limit: String(o.porPagina) } : {}), ...(after ? { after } : {}) };
     const r = await llama(f, base, c, p, parametros, o, cuenta);
-    const v = r.headers.get('facebook-api-version');
+    const v = versionDe(r.headers);
     if (v) versiones.add(v);
     usos.push(usoDe(r.headers));
     const pagina = Pagina.safeParse(json(await r.text()));

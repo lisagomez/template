@@ -75,10 +75,20 @@ const esTipoDeCarga = (x: string | null): x is TipoDeCarga => (TIPOS_DE_CARGA as
 
 /** Los inquilinos del repo (solo ficticios) y los reales de la carpeta. Lo usa también la medición del p95 en caliente. */
 export function inquilinosDe(h: Hogar): RegistroDeInquilinos {
-  const dir = join(PAQUETE, 'datos', 'inquilinos');
-  const delRepo = readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(readFileSync(join(dir, n), 'utf8')) as unknown);
-  return registroConReales(delRepo, leeInquilinosReales(h));
+  return registroConReales(delRepo(), leeInquilinosReales(h));
 }
+
+const delRepo = (): unknown[] => {
+  const dir = join(PAQUETE, 'datos', 'inquilinos');
+  return readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(readFileSync(join(dir, n), 'utf8')) as unknown);
+};
+
+/**
+ * Los ids de los inquilinos del repo: los únicos que abren la conexión con Meta. En el repo no hay reales, y uno nuevo
+ * entra por un PR. Uno de la carpeta del laboratorio que se diga ficticio no basta: esa bandera no la revisa nadie, y
+ * abrir la conexión tiene que ser un cambio de código, no de un archivo (revisor fresco de la fase 5, hallazgo 9).
+ */
+const idsDelRepo = (): ReadonlySet<string> => new Set(delRepo().map((x) => (x as { id?: unknown }).id).filter((x): x is string => typeof x === 'string'));
 
 const carpetaDe = (h: Hogar, a: Ambito): string => { const d = join(h.workspaces, a.agencia, a.espacio); mkdirSync(d, { recursive: true, mode: 0o700 }); return d; };
 
@@ -316,8 +326,8 @@ async function despacha(p: Pedido, trazas: TrazasLocales, cabeceras: Record<stri
       : comando === 'anuncios-decide' ? await decide(carpetaDe(h, a), a, real, resto, ahora, b)
       : comando === 'anuncios-verifica' ? await verifica(a, resto, b)
       : comando === 'anuncios-prorroga' ? await prorroga(a, resto, ahora, b)
-      : comando === 'anuncios-conecta' ? await conecta(h, a, real, resto, ahora, b, red)
-      : comando === 'anuncios-trae' ? await traeYCarga(h, a, real, resto, ahora, b, red)
+      : comando === 'anuncios-conecta' ? await conecta(h, a, real || !idsDelRepo().has(inquilino.id), resto, ahora, b, red)
+      : comando === 'anuncios-trae' ? await traeYCarga(h, a, real || !idsDelRepo().has(inquilino.id), resto, ahora, b, red)
       : comando === 'anuncios-desconecta' ? await desconecta(h, a, resto, ahora, b)
       : await borra(h, a, resto, ahora, b);
     return await conAviso(r, a, b, ahora);

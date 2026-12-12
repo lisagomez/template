@@ -28,7 +28,7 @@ import { LoteRechazado } from '../anuncios/lotes.js';
 import { SPANS_ANUNCIOS, TIPO_SPAN, type ObsAcotado } from '../anuncios/trazas.js';
 import type { OrigenMeta } from '../pglite/almacen.js';
 import { ConsultaInvalida, HOST_META, huellaDeConsulta, insightsDeConjunto, peticionesDe, TIPOS_TRAIBLES, VERSION_API, type Periodo, type PeticionDeMeta, type TipoTraible } from '../meta/consultas.js';
-import { baseMeta, cuentasAlcanzadas, ErrorDeMeta, FueraDeMeta, PaginaFuera, permisosConcedidos, trae, usoDe, type CredencialesMeta, type Fetch, type Traido } from '../meta/cliente.js';
+import { baseMeta, cuentasAlcanzadas, ErrorDeMeta, FueraDeMeta, PaginaFuera, permisosConcedidos, trae, usoDe, versionDe, type CredencialesMeta, type Fetch, type Traido } from '../meta/cliente.js';
 import { compara, permisosDeclarados, PERMISOS_DECLARABLES, textoDeComparacion } from '../meta/permisos.js';
 import { borraToken, comoGuardar, leeSecreto, presencia, rutasDeSecretos, SecretoAusente, SecretoInseguro, textoDePresencia, type RutasDeSecretos } from '../meta/secretos.js';
 import { ID_DE_PERSONA, todas } from './cerebro-cli.js';
@@ -37,7 +37,7 @@ interface Resultado { readonly codigo: number; readonly salida: string }
 /** La red de los comandos de Meta: el `fetch` (inyectado en las pruebas, que nunca salen de 127.0.0.1). */
 export interface RedDeMeta { readonly fetch: Fetch }
 
-export const SOLO_FICTICIOS_META = 'la conexión con Meta es solo para un workspace ficticio (PRP-026): con un cliente real sigue D-2, el cliente baja su export, hasta que se revise la AISIA de datos reales';
+export const SOLO_FICTICIOS_META = 'la conexión con Meta es solo para un workspace ficticio del registro del repo (PRP-026): con un cliente real sigue D-2, el cliente baja su export, hasta que se revise la AISIA de datos reales';
 const CUENTA = /^act_\d+$/;
 /** Un argumento que intente traer un secreto: no hay ninguno que lo acepte. */
 const SECRETO_EN_ARGUMENTO = /^--(token|access[-_]?token|secreto|secret|app[-_]?secret|clave)\b/i;
@@ -133,7 +133,7 @@ export async function conecta(h: Hogar, a: Ambito, real: boolean, args: readonly
   const comprobado = await compruebaContraMeta(red, p, c);
   if ('codigo' in comprobado) return comprobado;
   const conexion = `C-${randomBytes(6).toString('hex')}`;
-  await base.conexiones.anota(a, { conexion, cuenta: p.cuenta, permisos: p.permisos, huellaToken: huellaTexto(c.token), versionApi: VERSION_API, conectadaEn: ahora, conectadaPor: p.persona, confirmadaPor: confirma });
+  await base.conexiones.anota(a, { conexion, cuenta: p.cuenta, permisos: p.permisos, huellaToken: huellaTexto(c.token), versionApi: VERSION_API, conectadaEn: ahora, conectadaPor: p.persona, confirmadaPor: confirma, host: p.base });
   return { codigo: 0, salida: [
     `Conectado ${a.espacio}: ${conexion} · ${comprobado.texto} · versión ${VERSION_API}.`,
     'La base guarda la huella del token, no el token. Borrar su archivo detiene el siguiente anuncios-trae.',
@@ -170,11 +170,15 @@ export async function desconecta(h: Hogar, a: Ambito, args: readonly string[], a
 
 /**
  * Lo que necesita un comando que lee de Meta (`anuncios-trae`, fase 3): la conexión vigente y sus credenciales. Sin el
- * archivo del token no hay lectura (el interruptor de apagado), y un token distinto del que se conectó tampoco.
+ * archivo del token no hay lectura (el interruptor de apagado), y un token distinto del que se conectó tampoco. El token
+ * va solo al host contra el que se conectó (`metaBase`, ya normalizado por `baseMeta`): otro puerto de 127.0.0.1 lo
+ * recibiría en claro con su appsecret_proof (revisor fresco, hallazgo 1). Se comprueba antes de leer el archivo.
  */
-export async function credencialesVigentes(h: Hogar, a: Ambito, base: BaseAbierta): Promise<{ readonly conexion: Conexion; readonly credenciales: CredencialesMeta } | Resultado> {
+export async function credencialesVigentes(h: Hogar, a: Ambito, base: BaseAbierta, metaBase: string): Promise<{ readonly conexion: Conexion; readonly credenciales: CredencialesMeta } | Resultado> {
   const v = await base.conexiones.vigente(a);
   if (!v) return { codigo: 1, salida: `${a.espacio}: no está conectado a Meta. Se conecta con anuncios-conecta.` };
+  const host = v.host ?? HOST_META;
+  if (host !== metaBase) return { codigo: 1, salida: `${a.espacio}: ${v.conexion} se conectó contra ${host}, y su token no va a ${metaBase}. Para otro host se conecta otro workspace.` };
   const r = rutasDeSecretos(h.secretos, a);
   const c = credenciales(r);
   if ('codigo' in c) return { codigo: 1, salida: `${a.espacio}: no se lee de Meta (${c.salida.split('. Se guarda')[0]}). Si el archivo se borró a propósito, la conexión se cierra con anuncios-desconecta.` };
@@ -230,7 +234,7 @@ export async function traeDeMeta(h: Hogar, a: Ambito, real: boolean, args: reado
   const metaBase = baseDe(args);
   if (typeof metaBase !== 'string') return metaBase;
   const t = tipo as TipoTraible, periodo: Periodo = { desde, hasta };
-  const cv = await credencialesVigentes(h, a, base);
+  const cv = await credencialesVigentes(h, a, base, metaBase);
   if ('codigo' in cv) return cv;
   let peticiones: PeticionDeMeta[];
   try {
@@ -278,7 +282,7 @@ export function fetchConTraza(f: Fetch, obs: ObsAcotado): Fetch {
       const r = await f(u, i);
       const uso = usoDe(r.headers);
       const mayor = Math.max(...[uso.insightsApp, uso.insightsCuenta, uso.app, uso.cuenta, uso.negocio].filter((x): x is number => x != null), -1);
-      s.atributos({ 'http.response.status_code': r.status, 't25.meta.version': r.headers.get('facebook-api-version') ?? 'no-se-sabe', ...(mayor >= 0 ? { 't25.meta.uso': mayor } : {}) });
+      s.atributos({ 'http.response.status_code': r.status, 't25.meta.version': versionDe(r.headers) ?? 'no-se-sabe', ...(mayor >= 0 ? { 't25.meta.uso': mayor } : {}) });
       return r;
     } catch (e) {
       s.error(e instanceof Error ? e.name : 'Error');

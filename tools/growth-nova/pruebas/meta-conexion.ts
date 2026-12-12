@@ -15,6 +15,7 @@ import { huellaTexto } from '../dist/comun/huella.js';
 import { credencialesVigentes, SOLO_FICTICIOS_META } from '../dist/laboratorio/meta-cli.js';
 import { CUENTA_SIMULADA, OTRA_CUENTA } from '../dist/laboratorio/meta-simulado.js';
 import { compara, IMPLICITOS_DE_META } from '../dist/meta/permisos.js';
+import { HOST_META } from '../dist/meta/consultas.js';
 import { conSimulado, mundoMeta, SANDBOX, SECRETO_CANARIO, TOKEN_CANARIO, VECINO } from './_meta.ts';
 
 const conecta = (m: ReturnType<typeof mundoMeta>, url: string, ...extra: string[]) =>
@@ -80,7 +81,7 @@ test('conectar comprueba contra Meta y anota la huella del token, nunca el token
   } finally { m.limpia(); }
 });
 
-test('un workspace real no conecta, aunque esté registrado (contraprueba: el mismo, ficticio, sí)', async () => {
+test('un workspace real no conecta, aunque esté registrado; uno de la carpeta que se diga ficticio tampoco (revisor fresco, hallazgo 9; contraprueba: el del repo, sí)', async () => {
   const m = mundoMeta();
   try {
     await m.corre('anuncios-vencidos'); // crea las carpetas
@@ -92,14 +93,18 @@ test('un workspace real no conecta, aunque esté registrado (contraprueba: el mi
     ws('ws-ficticio', true, true);
     for (const id of ['ws-real', 'ws-cliente-real', 'ws-ficticio']) m.guardaAmbos({ agencia: 'agencia-real', espacio: id });
     await conSimulado({}, async (s) => {
-      for (const id of ['ws-real', 'ws-cliente-real']) {
+      // `ws-ficticio` dice ficticio en los dos niveles, pero vive en la carpeta del laboratorio: esa bandera no la revisa nadie.
+      for (const id of ['ws-real', 'ws-cliente-real', 'ws-ficticio']) {
         const r = await m.corre('anuncios-conecta', '--inquilino', id, '--cuenta', CUENTA_SIMULADA, '--persona', 'laboratorio', '--meta', s.url, ...aplica);
         assert.equal(r.codigo, 1, id);
-        assert.equal(r.salida, SOLO_FICTICIOS_META);
+        assert.equal(r.salida, SOLO_FICTICIOS_META, id);
+        const t = await m.corre('anuncios-trae', '--inquilino', id, '--tipo', 'semanas', '--desde', '2026-09-07', '--hasta', '2026-09-13', '--meta', s.url, '--accion', 'lead', '--plazo-dias', '30', '--persona', 'laboratorio');
+        assert.equal(t.salida, SOLO_FICTICIOS_META, `${id}: tampoco trae`);
       }
-      assert.equal(s.llamadas.length, 0, 'un workspace real no llega a llamar a Meta');
-      const f = await m.corre('anuncios-conecta', '--inquilino', 'ws-ficticio', '--cuenta', CUENTA_SIMULADA, '--persona', 'laboratorio', '--meta', s.url, ...aplica);
-      assert.equal(f.codigo, 0, `contraprueba: ${f.salida}`);
+      assert.equal(s.llamadas.length, 0, 'ninguno llega a llamar a Meta');
+      m.guardaAmbos();
+      const f = await m.corre('anuncios-conecta', '--inquilino', SANDBOX.espacio, '--cuenta', CUENTA_SIMULADA, '--persona', 'laboratorio', '--meta', s.url, ...aplica);
+      assert.equal(f.codigo, 0, `contraprueba: el del repo conecta: ${f.salida}`);
     });
   } finally { m.limpia(); }
 });
@@ -217,9 +222,12 @@ test('el canario del token no sale: ni en pantalla, ni en las trazas, ni en la b
 test('ni meta/ ni el CLI de Meta tocan el entorno ni lanzan procesos: el token no llega a argv ni a environ', () => {
   const src = fileURLToPath(new URL('../src/', import.meta.url));
   const archivos = [...readdirSync(join(src, 'meta')).map((n) => join(src, 'meta', n)), join(src, 'laboratorio', 'meta-cli.ts')];
-  const prohibido = /process\.env|child_process|(?<![.\w])(spawn|exec|execFile|execSync|execFileSync)\(|process\.argv/;
+  // Con punto, con corchetes o importado de `node:process` (revisor fresco de la fase 5, S65: `process['env']` pasaba).
+  const prohibido = /process\s*(?:\.\s*|\[\s*['"`])(?:env|argv)\b|['"](?:node:)?process['"]|child_process|(?<![.\w])(spawn|exec|execFile|execSync|execFileSync)\(/;
   assert.deepEqual(archivos.filter((f) => prohibido.test(readFileSync(f, 'utf8'))).map((f) => f.slice(src.length)), []);
-  assert.ok(prohibido.test("const t = process.env.META_ACCESS_TOKEN"), 'contraprueba: el patrón ve una lectura del entorno');
+  for (const lectura of ["const t = process.env.META_ACCESS_TOKEN", "const t = process['env']['META_ACCESS_TOKEN']", 'const a = process["argv"]', "import { env } from 'node:process'", "import { argv } from 'process'", 'const t = globalThis.process.env.X']) {
+    assert.ok(prohibido.test(lectura), `contraprueba: el patrón ve ${lectura}`);
+  }
 });
 
 /** La base en memoria con la migración y una conexión de la sandbox. */
@@ -227,7 +235,7 @@ async function baseConConexion() {
   const db = new PGlite();
   await aplicaMigracion(db);
   const c = new AlmacenDeConexiones(db);
-  await c.anota(SANDBOX, { conexion: 'C-0123456789ab', cuenta: CUENTA_SIMULADA, permisos: ['ads_read'], huellaToken: huellaTexto(TOKEN_CANARIO), versionApi: 'v27.0', conectadaEn: new Date(), conectadaPor: 'laboratorio', confirmadaPor: 'duena' });
+  await c.anota(SANDBOX, { conexion: 'C-0123456789ab', cuenta: CUENTA_SIMULADA, permisos: ['ads_read'], huellaToken: huellaTexto(TOKEN_CANARIO), versionApi: 'v27.0', conectadaEn: new Date(), conectadaPor: 'laboratorio', confirmadaPor: 'duena', host: HOST_META });
   return { db, c, ajustes: (a: typeof SANDBOX) => ({ 'app.agencia': a.agencia, 'app.espacio': a.espacio }) };
 }
 
@@ -240,6 +248,19 @@ test('el agente no lee gn_conexiones: ni una columna (contraprueba: con el permi
     await db.exec('grant select on gn_conexiones to growth_nova_analisis; create policy sabotaje on gn_conexiones for select to growth_nova_analisis using (true);');
     const leida = await enInquilino(db, ajustes(SANDBOX), 'growth_nova_analisis', (tx) => tx.query<{ cuenta: string }>('select cuenta from gn_conexiones'));
     assert.equal(leida.rows[0]?.cuenta, CUENTA_SIMULADA, 'contraprueba: la prueba no es ciega');
+  } finally { await db.close(); }
+});
+
+test('toda tabla gn_* lleva RLS y FORCE RLS, para que su dueño no la salte donde no sea superusuario (revisor fresco, S59; contraprueba: sin FORCE, se ve)', async () => {
+  const { db } = await baseConConexion();
+  try {
+    const sinForzar = async () => (await db.query<{ relname: string }>(
+      `select relname from pg_class where relname like 'gn\\_%' and relkind = 'r' and not (relrowsecurity and relforcerowsecurity) order by relname`)).rows.map((x) => x.relname);
+    const n = (await db.query<{ n: number }>(`select count(*)::int as n from pg_class where relname like 'gn\\_%' and relkind = 'r'`)).rows[0]!.n;
+    assert.ok(n >= 7, `la consulta mira tablas que existen (${n})`);
+    assert.deepEqual(await sinForzar(), []);
+    await db.exec('alter table gn_conexiones no force row level security');
+    assert.deepEqual(await sinForzar(), ['gn_conexiones'], 'contraprueba: sin FORCE, la prueba lo ve');
   } finally { await db.close(); }
 });
 
@@ -298,19 +319,46 @@ test('el interruptor de apagado: sin el archivo del token no se lee de Meta, y c
   const m = mundoMeta();
   try {
     const { token } = m.guardaAmbos();
-    await conSimulado({}, async (s) => { assert.equal((await conecta(m, s.url, ...aplica)).codigo, 0); });
+    let url = '';
+    await conSimulado({}, async (s) => { url = s.url; assert.equal((await conecta(m, s.url, ...aplica)).codigo, 0); });
     const b = await abreBase(m.h.base);
     try {
-      const bien = await credencialesVigentes(m.h, SANDBOX, b);
+      const bien = await credencialesVigentes(m.h, SANDBOX, b, url);
       assert.ok('credenciales' in bien && bien.credenciales.token === TOKEN_CANARIO, 'contraprueba: con el archivo, sí');
       rmSync(token);
-      const sin = await credencialesVigentes(m.h, SANDBOX, b);
+      const sin = await credencialesVigentes(m.h, SANDBOX, b, url);
       assert.ok('codigo' in sin && /no se lee de Meta \(no hay el token/.test(sin.salida), JSON.stringify(sin));
       m.guarda(SANDBOX, 'token', `${TOKEN_CANARIO}-otro`);
-      const otro = await credencialesVigentes(m.h, SANDBOX, b);
+      const otro = await credencialesVigentes(m.h, SANDBOX, b, url);
       assert.ok('codigo' in otro && /el token cambió/.test(otro.salida));
-      assert.ok('codigo' in (await credencialesVigentes(m.h, VECINO, b)), 'el vecino no está conectado');
+      assert.ok('codigo' in (await credencialesVigentes(m.h, VECINO, b, url)), 'el vecino no está conectado');
     } finally { await b.cierra(); }
+  } finally { m.limpia(); }
+});
+
+test('el token va solo al host contra el que se conectó; una conexión sin host es de Meta (revisor fresco, hallazgo 1)', async () => {
+  const m = mundoMeta();
+  try {
+    m.guardaAmbos();
+    let url = '';
+    await conSimulado({}, async (s) => { url = s.url; assert.equal((await conecta(m, s.url, ...aplica)).codigo, 0); });
+    const b = await abreBase(m.h.base);
+    try {
+      assert.equal((await b.conexiones.vigente(SANDBOX))?.host, url, 'la conexión guarda su host');
+      const otroPuerto = `http://127.0.0.1:${Number(new URL(url).port) === 9 ? 10 : 9}`;
+      for (const otro of [otroPuerto, HOST_META]) {
+        const r = await credencialesVigentes(m.h, SANDBOX, b, otro);
+        assert.ok('codigo' in r && r.salida.includes(`se conectó contra ${url}`) && !r.salida.includes(TOKEN_CANARIO), `${otro}: ${JSON.stringify(r)}`);
+      }
+    } finally { await b.cierra(); }
+    // Una conexión anotada antes de la columna (la de la sandbox): su host es Meta, y el simulado no la usa.
+    const { db, c } = await baseConConexion();
+    try {
+      await db.exec(`update gn_conexiones set host = null`);
+      const base = { conexiones: c } as unknown as Parameters<typeof credencialesVigentes>[2];
+      assert.ok('codigo' in (await credencialesVigentes(m.h, SANDBOX, base, url)), 'sin host, no va al simulado');
+      assert.ok('credenciales' in (await credencialesVigentes(m.h, SANDBOX, base, HOST_META)), 'sin host, sí a Meta');
+    } finally { await db.close(); }
   } finally { m.limpia(); }
 });
 

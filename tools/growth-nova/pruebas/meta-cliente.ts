@@ -17,7 +17,7 @@ import {
   ConsultaInvalida, FIELDS_PERMITIDOS, HOST_META, huellaDeConsulta, insightsDeConjunto, peticionesDe, VERSION_API, type PeticionDeMeta,
 } from '../dist/meta/consultas.js';
 import {
-  baseMeta, cuentasAlcanzadas, ErrorDeMeta, FueraDeMeta, NoEsLectura, PaginaFuera, permisosConcedidos, pide, trae, urlDe, type Fetch,
+  baseMeta, cuentasAlcanzadas, ErrorDeMeta, FueraDeMeta, NoEsLectura, PaginaFuera, permisosConcedidos, pide, trae, urlDe, versionDe, type Fetch,
 } from '../dist/meta/cliente.js';
 import { CUENTA_SIMULADA, OTRA_CUENTA } from '../dist/laboratorio/meta-simulado.js';
 import { CAMPANAS_CLINICA, clinicaPlantada } from '../dist/sinteticos/index.js';
@@ -195,6 +195,40 @@ test('límites: un bloqueo de 300 s no se espera ni se vuelve bucle; uno corto s
     assert.deepEqual(temporal.pedidas, [1000], 'un fallo temporal se reintenta una vez');
     assert.ok(t.paginas.length >= 1);
     assert.equal(m.llamadas.length, 2);
+  });
+});
+
+test('el tope de reintentos: un fallo que no se repone, de Meta o de la red, da exactamente reintentos + 1 llamadas (revisor fresco, S50 y S51)', async () => {
+  const meta = esperaAnotada();
+  await conSimulado({ casos: ['temporal-siempre'] }, async (m) => {
+    await assert.rejects(trae(fetchLocal, m.url, CREDENCIALES, semanas(), { espera: meta.espera }), (e: unknown) => e instanceof ErrorDeMeta && e.clase === 'temporal' && e.estado === 500);
+    assert.equal(m.llamadas.length, 3, 'dos reintentos por omisión, no más');
+    assert.deepEqual(meta.pedidas, [1000, 2000]);
+  });
+  // La red caída: `fetch` lanza TypeError. Pasadas 10 llamadas lanza otra cosa, para que un bucle sin tope salga en rojo y no cuelgue.
+  const red = esperaAnotada();
+  let llamadas = 0;
+  const caida: Fetch = () => { llamadas++; return Promise.reject(llamadas > 10 ? new Error('sin tope: bucle') : new TypeError('fetch failed')); };
+  await assert.rejects(trae(caida, HOST_META, CREDENCIALES, semanas(), { espera: red.espera }), (e: unknown) => e instanceof ErrorDeMeta && e.clase === 'temporal' && e.estado === 0);
+  assert.equal(llamadas, 3);
+  assert.deepEqual(red.pedidas, [1000, 2000]);
+  llamadas = 0;
+  await assert.rejects(trae(caida, HOST_META, CREDENCIALES, semanas(), { espera: red.espera, reintentos: 0 }), ErrorDeMeta);
+  assert.equal(llamadas, 1, 'contraprueba: con cero reintentos, una sola llamada');
+});
+
+test('la versión que dice Meta se valida: sin la cabecera, «no se puede saber»; algo que no es una versión, «no-reconocida» (revisor fresco, S18 y hallazgo 14)', async () => {
+  const h = (v?: string) => new Headers(v === undefined ? {} : { 'facebook-api-version': v });
+  assert.equal(versionDe(h()), null);
+  assert.equal(versionDe(h('v27.0')), 'v27.0');
+  for (const rara of ['v27.0 (texto de fuera)', 'v27', '27.0', 'v27.0,v28.0', '<script>']) assert.equal(versionDe(h(rara)), 'no-reconocida', rara);
+  await conSimulado({ casos: ['sin-version'] }, async (m) => {
+    assert.equal((await trae(fetchLocal, m.url, CREDENCIALES, semanas(), { porPagina: 500 })).versionServida, null);
+  });
+  await conSimulado({ casos: ['version-rara'] }, async (m) => {
+    const t = await trae(fetchLocal, m.url, CREDENCIALES, semanas(), { porPagina: 500 });
+    assert.equal(t.versionServida, 'no-reconocida');
+    assert.ok(!JSON.stringify(t).includes('texto de fuera'), 'el texto de fuera no entra a lo traído');
   });
 });
 

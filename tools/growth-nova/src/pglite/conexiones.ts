@@ -20,9 +20,13 @@ export interface ConexionNueva {
   readonly conectadaEn: Date;
   readonly conectadaPor: string;
   readonly confirmadaPor: string;
+  /** El host contra el que se comprobó (`https://graph.facebook.com` o el simulado en 127.0.0.1). El token va solo ahí. */
+  readonly host: string;
 }
 
-export interface Conexion extends ConexionNueva {
+export interface Conexion extends Omit<ConexionNueva, 'host'> {
+  /** `null` en una conexión anotada antes de que existiera la columna: se hizo contra Meta. */
+  readonly host: string | null;
   readonly desconectadaEn: Date | null;
   readonly desconectadaPor: string | null;
   readonly desconexionConfirmadaPor: string | null;
@@ -33,12 +37,13 @@ export interface Conexion extends ConexionNueva {
 interface Crudo {
   conexion: string; cuenta: string; permisos: string[]; huella_token: string; version_api: string; conectada_en: Date; conectada_por: string; confirmada_por: string;
   desconectada_en: Date | null; desconectada_por: string | null; desconexion_confirmada_por: string | null; motivo_desconexion: MotivoDeDesconexion | null; token_borrado: boolean | null;
+  host: string | null;
 }
-const COLUMNAS = 'conexion, cuenta, permisos, huella_token, version_api, conectada_en, conectada_por, confirmada_por, desconectada_en, desconectada_por, desconexion_confirmada_por, motivo_desconexion, token_borrado';
+const COLUMNAS = 'conexion, cuenta, permisos, huella_token, version_api, conectada_en, conectada_por, confirmada_por, desconectada_en, desconectada_por, desconexion_confirmada_por, motivo_desconexion, token_borrado, host';
 const deCrudo = (x: Crudo): Conexion => ({
   conexion: x.conexion, cuenta: x.cuenta, permisos: x.permisos, huellaToken: x.huella_token, versionApi: x.version_api, conectadaEn: x.conectada_en,
   conectadaPor: x.conectada_por, confirmadaPor: x.confirmada_por, desconectadaEn: x.desconectada_en, desconectadaPor: x.desconectada_por, desconexionConfirmadaPor: x.desconexion_confirmada_por,
-  motivoDesconexion: x.motivo_desconexion, tokenBorrado: x.token_borrado,
+  motivoDesconexion: x.motivo_desconexion, tokenBorrado: x.token_borrado, host: x.host,
 });
 
 const SLUG = /^[a-z0-9-]+$/;
@@ -54,9 +59,9 @@ export class AlmacenDeConexiones {
   /** Anota una conexión comprobada contra Meta. Si el workspace ya tiene una vigente, la base la rechaza. */
   async anota(a: Ambito, c: ConexionNueva): Promise<void> {
     await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query(
-      `insert into gn_conexiones (agencia, espacio, conexion, cuenta, permisos, huella_token, version_api, conectada_en, conectada_por, confirmada_por)
-       values ($1,$2,$3,$4,$5::text[],$6,$7,$8,$9,$10)`,
-      [a.agencia, a.espacio, c.conexion, c.cuenta, [...c.permisos], c.huellaToken, c.versionApi, c.conectadaEn, c.conectadaPor, c.confirmadaPor],
+      `insert into gn_conexiones (agencia, espacio, conexion, cuenta, permisos, huella_token, version_api, conectada_en, conectada_por, confirmada_por, host)
+       values ($1,$2,$3,$4,$5::text[],$6,$7,$8,$9,$10,$11)`,
+      [a.agencia, a.espacio, c.conexion, c.cuenta, [...c.permisos], c.huellaToken, c.versionApi, c.conectadaEn, c.conectadaPor, c.confirmadaPor, c.host],
     ));
   }
 

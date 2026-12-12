@@ -11,7 +11,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { leeSpans, type Guardado } from '../../plataforma/dist/obs/index.js';
 import { huellaDeBytes } from '../dist/index.js';
@@ -22,7 +22,7 @@ import { insightsDeConjunto, peticionesDe, type TipoTraible } from '../dist/meta
 import { trae } from '../dist/meta/cliente.js';
 import { ACCION_LEAD, ACCION_MENSAJE, ACCION_PLANTADA, CAMPANAS_CLINICA, CELDAS_PLANTADAS, respuestaDePruebaAB, ventasPlantadas } from '../dist/sinteticos/index.js';
 import { celdasDe } from '../dist/creativos/estudio-ab.js';
-import { conSimulado, CREDENCIALES, fetchLocal, mundoMeta, SANDBOX, TOKEN_CANARIO, VECINO } from './_meta.ts';
+import { conSimulado, CREDENCIALES, fetchLocal, mundoMeta, SANDBOX, SECRETO_CANARIO, TOKEN_CANARIO, VECINO } from './_meta.ts';
 
 type Mundo = ReturnType<typeof mundoMeta>;
 const ESTUDIO = '6000000000000000001';
@@ -148,15 +148,14 @@ test('el lote dice de dónde vino, y verifica lo muestra sin la cuenta; uno carg
 
 test('RF-102, RF-123 y la versión servida distinta detienen la carga: no queda ningún lote', async () => {
   for (const [caso, tipo, codigo] of [['atribucion-mezclada', 'conciliacion', 'atribucion-mezclada'], ['campo-de-mas', 'semanas', 'campo-no-declarado'], ['version-distinta', 'semanas', 'version-servida-distinta']] as const) {
-    await conSimulado({}, async (bueno) => {
-      const m = await conectado(bueno.url);
+    await conSimulado({}, async (s) => {
+      const m = await conectado(s.url);
       try {
-        await conSimulado({ casos: [caso] }, async (s) => {
-          const c = casoDe(tipo, m);
-          const r = await m.corre('anuncios-trae', '--inquilino', SANDBOX.espacio, '--tipo', tipo, '--desde', c.periodo[0]!, '--hasta', c.periodo[1]!, '--meta', s.url, ...c.extra, ...comun);
-          assert.equal(r.codigo, 1, `${caso}: ${r.salida}`);
-          assert.match(r.salida, new RegExp(`falló \\(${codigo}\\)`), caso);
-        });
+        s.cambia([caso]);
+        const c = casoDe(tipo, m);
+        const r = await m.corre('anuncios-trae', '--inquilino', SANDBOX.espacio, '--tipo', tipo, '--desde', c.periodo[0]!, '--hasta', c.periodo[1]!, '--meta', s.url, ...c.extra, ...comun);
+        assert.equal(r.codigo, 1, `${caso}: ${r.salida}`);
+        assert.match(r.salida, new RegExp(`falló \\(${codigo}\\)`), caso);
         const b = await abreBase(m.h.base);
         try { assert.deepEqual(await b.almacen.vencimientos(SANDBOX), [], `${caso}: ningún lote`); } finally { await b.cierra(); }
       } finally { m.limpia(); }
@@ -190,18 +189,91 @@ test('sin conexión, sin el archivo del token o en un workspace real, no se llam
   });
 });
 
+test('anuncios-trae no manda el token a otro host que el de su conexión (revisor fresco, hallazgo 1; contraprueba: al suyo, sí)', async () => {
+  await conSimulado({}, async (suyo) => {
+    await conSimulado({}, async (otro) => {
+      const m = await conectado(suyo.url);
+      try {
+        const c = casoDe('semanas', m);
+        const trae = (url: string) => m.corre('anuncios-trae', '--inquilino', SANDBOX.espacio, '--tipo', 'semanas', '--desde', c.periodo[0]!, '--hasta', c.periodo[1]!, '--meta', url, ...c.extra, ...comun);
+        const r = await trae(otro.url);
+        assert.equal(r.codigo, 1, r.salida);
+        assert.ok(r.salida.includes(`se conectó contra ${suyo.url}`), r.salida);
+        assert.equal(otro.llamadas.length, 0, 'el otro host no recibió nada: ni el token ni su appsecret_proof');
+        assert.equal((await trae(suyo.url)).codigo, 0, 'contraprueba: contra su host, trae');
+      } finally { m.limpia(); }
+    });
+  });
+});
+
+test('la versión que Meta no dice queda «no se puede saber» en el lote y la traza; una que no es versión no conecta ni se escribe (revisor fresco, S18 y hallazgo 14)', async () => {
+  await conSimulado({ casos: ['sin-version'] }, async (s) => {
+    const m = await conectado(s.url);
+    try {
+      const c = casoDe('semanas', m);
+      const t = await m.corre('anuncios-trae', '--inquilino', SANDBOX.espacio, '--tipo', 'semanas', '--desde', c.periodo[0]!, '--hasta', c.periodo[1]!, '--meta', s.url, ...c.extra, ...comun);
+      assert.equal(t.codigo, 0, t.salida);
+      assert.match(t.salida, /versión {2}v27\.0 \(Meta dijo: no se puede saber\)/);
+      const b = await abreBase(m.h.base);
+      try {
+        const o = await b.almacen.origenDe(SANDBOX, loteDe(t.salida));
+        assert.ok(o?.origen === 'meta' && o.versionServida === null, JSON.stringify(o));
+      } finally { await b.cierra(); }
+      const deMeta = leeSpans(join(m.h.trazas, 'anuncios.jsonl')).filter((x) => x.name === 'GET meta insights');
+      assert.ok(deMeta.length > 0 && deMeta.every((x) => valor(x, 't25.meta.version') === 'no-se-sabe'));
+    } finally { m.limpia(); }
+  });
+  await conSimulado({ casos: ['version-rara'] }, async (s) => {
+    const m = mundoMeta();
+    try {
+      m.guardaAmbos();
+      const r = await m.corre('anuncios-conecta', '--inquilino', SANDBOX.espacio, '--cuenta', CUENTA_SIMULADA, '--persona', 'laboratorio', '--meta', s.url, ...aplica);
+      assert.equal(r.codigo, 1);
+      assert.match(r.salida, /version-servida-distinta/);
+      const trazas = existsSync(m.h.trazas) ? readdirSync(m.h.trazas).map((n) => readFileSync(join(m.h.trazas, n), 'utf8')).join('') : '';
+      for (const salida of [r.salida, trazas]) assert.ok(!salida.includes('texto de fuera'), 'el texto de fuera no llega a la pantalla ni a la traza');
+    } finally { m.limpia(); }
+  });
+});
+
+/** Los archivos de `dir` (recursivo) que contienen `texto`, fuera de la carpeta de secretos. */
+function dondeAparece(dir: string, texto: string, salvo: string): string[] {
+  const aguja = Buffer.from(texto, 'utf8');
+  return readdirSync(dir, { recursive: true, withFileTypes: true }).filter((d) => d.isFile())
+    .map((d) => join(d.parentPath, d.name)).filter((f) => !f.startsWith(salvo) && readFileSync(f).includes(aguja)).map((f) => f.slice(dir.length + 1));
+}
+
+test('el canario del token y del secreto no sale por trae, pide ni verifica: ni en lotes, paquetes, base, trazas ni pantalla (revisor fresco, hallazgo 8)', async () => {
+  await conSimulado({}, async (s) => {
+    const m = await conectado(s.url);
+    try {
+      const c = casoDe('semanas', m);
+      const t = await m.corre('anuncios-trae', '--inquilino', SANDBOX.espacio, '--tipo', 'semanas', '--desde', c.periodo[0]!, '--hasta', c.periodo[1]!, '--meta', s.url, ...c.extra, ...comun);
+      assert.equal(t.codigo, 0, t.salida);
+      const pide = await m.corre('anuncios-pide', '--inquilino', SANDBOX.espacio, '--skill', 'propuestas', '--lotes', loteDe(t.salida));
+      assert.equal(pide.codigo, 0, pide.salida);
+      const v = await m.corre('anuncios-verifica', '--inquilino', SANDBOX.espacio, '--entrega', /entrega-[0-9a-f-]{36}/.exec(pide.salida)![0]);
+      for (const canario of [TOKEN_CANARIO, SECRETO_CANARIO]) {
+        assert.deepEqual(dondeAparece(m.home, canario, m.h.secretos), [], `${canario.slice(0, 12)}… fuera de secretos/`);
+        for (const r of [t, pide, v]) assert.ok(!r.salida.includes(canario), 'ni en pantalla');
+        assert.ok(dondeAparece(m.h.secretos, canario, '\0').length > 0, 'contraprueba: la búsqueda no es ciega (está en su archivo)');
+      }
+    } finally { m.limpia(); }
+  });
+});
+
 test('un límite largo no se espera ni se vuelve bucle, y un token revocado pide reconectar', async () => {
-  await conSimulado({}, async (bueno) => {
-    const m = await conectado(bueno.url);
+  await conSimulado({}, async (s) => {
+    const m = await conectado(s.url);
     try {
       const c = casoDe('semanas', m);
       for (const [caso, esperado] of [['limite', /no se trajo nada: Meta respondió 400 \(código 80000\/2446079\).*vuelve a intentarlo en 5 min/], ['token-revocado', /reconectar[\s\S]*anuncios-desconecta --motivo token-invalido/]] as const) {
-        await conSimulado({ casos: [caso] }, async (s) => {
-          const r = await m.corre('anuncios-trae', '--inquilino', SANDBOX.espacio, '--tipo', 'semanas', '--desde', c.periodo[0]!, '--hasta', c.periodo[1]!, '--meta', s.url, ...c.extra, ...comun);
-          assert.equal(r.codigo, 1, r.salida);
-          assert.match(r.salida, esperado);
-          assert.equal(s.llamadas.length, 1, `${caso}: una sola llamada, sin reintento`);
-        });
+        s.cambia([caso]);
+        const antes = s.llamadas.length;
+        const r = await m.corre('anuncios-trae', '--inquilino', SANDBOX.espacio, '--tipo', 'semanas', '--desde', c.periodo[0]!, '--hasta', c.periodo[1]!, '--meta', s.url, ...c.extra, ...comun);
+        assert.equal(r.codigo, 1, r.salida);
+        assert.match(r.salida, esperado);
+        assert.equal(s.llamadas.length - antes, 1, `${caso}: una sola llamada, sin reintento`);
       }
     } finally { m.limpia(); }
   });

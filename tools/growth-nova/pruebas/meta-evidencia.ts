@@ -44,16 +44,20 @@ test('la evidencia de la sandbox, contra el simulado: mide lo que debe y no llev
 });
 
 test('la evidencia anota lo que Meta rechaza, con su código, sin detenerse (un límite en los Insights)', async () => {
-  await conSimulado({}, async (bueno) => {
+  await conSimulado({}, async (s) => {
     const m = mundoMeta();
     try {
       m.guardaAmbos();
-      await m.corre('anuncios-conecta', '--inquilino', SANDBOX.espacio, '--cuenta', CUENTA_SIMULADA, '--persona', 'laboratorio', '--meta', bueno.url, '--aplicar', '--confirmada-por', 'duena');
-      await conSimulado({ casos: ['limite'] }, async (s) => {
-        const e = await mideSandbox({ h: m.h, inquilino: SANDBOX.espacio, fetch: fetchLocal, meta: s.url, ahora: AHORA });
-        const semanas = e.consultas.find((c) => c.tipo === 'semanas')!;
-        assert.deepEqual([semanas.estado, semanas.motivo, semanas.codigo], ['rechazada', 'limite', 80000]);
-        assert.equal(e.permisos.exactos, true, 'lo demás se midió igual');
+      await m.corre('anuncios-conecta', '--inquilino', SANDBOX.espacio, '--cuenta', CUENTA_SIMULADA, '--persona', 'laboratorio', '--meta', s.url, '--aplicar', '--confirmada-por', 'duena');
+      s.cambia(['limite']);
+      const e = await mideSandbox({ h: m.h, inquilino: SANDBOX.espacio, fetch: fetchLocal, meta: s.url, ahora: AHORA });
+      const semanas = e.consultas.find((c) => c.tipo === 'semanas')!;
+      assert.deepEqual([semanas.estado, semanas.motivo, semanas.codigo], ['rechazada', 'limite', 80000]);
+      assert.equal(e.permisos.exactos, true, 'lo demás se midió igual');
+      // Y la evidencia tampoco manda el token a otro host que el de la conexión (revisor fresco, hallazgo 1).
+      await conSimulado({}, async (otro) => {
+        await assert.rejects(mideSandbox({ h: m.h, inquilino: SANDBOX.espacio, fetch: fetchLocal, meta: otro.url, ahora: AHORA }), /se conectó contra/);
+        assert.equal(otro.llamadas.length, 0);
       });
     } finally { m.limpia(); }
   });
