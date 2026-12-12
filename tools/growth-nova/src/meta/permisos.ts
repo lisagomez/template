@@ -4,11 +4,12 @@
  * token, la declarada. Si sobra algo, no conecta, y dice cuántos sobran sin
  * nombrarlos: el nombre de otra cuenta es de alguien más.
  *
- * Los permisos que se pueden declarar: `ads_read` y, solo porque la sandbox puede exigirlo para generar su token,
- * `ads_management` (pregunta 2 del PRP, decidida por el laboratorio). La lectura sigue cerrada por código (GET a rutas
- * cerradas); una conexión de un cliente real, si un día se abre, exigiría `ads_read` exacto.
+ * El único permiso que se puede declarar es `ads_read`. La pregunta 2 del PRP aceptaba `ads_management` solo si la
+ * sandbox lo exigía para generar su token; la fase 4 midió que no (2026-12-12: el token con solo `ads_read` conectó y
+ * trajo), y el laboratorio lo quitó (H10 del revisor fresco). Un token con `ads_management` concedido no conecta: sobra.
+ * La lectura sigue cerrada además por código (GET a rutas cerradas).
  */
-export const PERMISOS_DECLARABLES = ['ads_read', 'ads_management'] as const;
+export const PERMISOS_DECLARABLES = ['ads_read'] as const;
 
 /**
  * Lo que Meta concede a todo token sin que se marque ni se pueda quitar: `public_profile`. Medido en la fase 4 con el

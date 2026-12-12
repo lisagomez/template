@@ -120,7 +120,7 @@ export const CONTRATO_GROWTH_NOVA: Contrato = {
     {
       nombre: 'anuncios_conecta', titulo: 'Conectar un workspace ficticio a Meta', efecto: 'escribe', permiso: 'growth-nova:cargar', cli: { comando: 'anuncios-conecta' }, superficies: [],
       descripcion: 'PRP-026. En seco salvo --aplicar --confirmada-por. Solo un workspace ficticio: con un cliente real sigue D-2. Comprueba contra Meta que el token tenga exactamente los permisos declarados y alcance una sola cuenta, la declarada, y anota la conexión con la huella del token. El token y el secreto de la app se leen de archivos 600 de GROWTH_NOVA_HOME/secretos/, nunca de un argumento ni del entorno. Solo lectura: no escribe en Meta.',
-      entrada: z.strictObject({ inquilino: INQUILINO, cuenta: z.string().regex(/^act_[0-9]+$/), persona: z.string(), permisos: z.array(z.enum(['ads_read', 'ads_management'])).optional(), aplicar: z.boolean().optional(), confirmadaPor: z.string().optional() }),
+      entrada: z.strictObject({ inquilino: INQUILINO, cuenta: z.string().regex(/^act_[0-9]+$/), persona: z.string(), permisos: z.array(z.enum(['ads_read'])).optional(), aplicar: z.boolean().optional(), confirmadaPor: z.string().optional() }),
     },
     {
       nombre: 'anuncios_desconecta', titulo: 'Desconectar un workspace de Meta', efecto: 'destructiva', permiso: 'growth-nova:cargar', cli: { comando: 'anuncios-desconecta' }, superficies: [],

@@ -1,7 +1,7 @@
 /**
  * Los comandos de la conexión con Meta en el CLI del laboratorio (PRP-026). Los despacha `anuncios-cli.ts`.
  *
- *   anuncios-conecta    --inquilino <ws> --cuenta act_<id> --persona <id> [--permisos ads_read[,ads_management]]
+ *   anuncios-conecta    --inquilino <ws> --cuenta act_<id> --persona <id> [--permisos ads_read]
  *                       [--meta http://127.0.0.1:<puerto>] [--aplicar --confirmada-por <id>]
  *   anuncios-desconecta --inquilino <ws> --persona <id> [--motivo peticion|token-invalido|revocada]
  *                       [--aplicar --confirmada-por <id>]
@@ -76,7 +76,7 @@ function leeConexion(args: readonly string[]): PedidoDeConexion | Resultado {
   const cuenta = opcion(args, 'cuenta'), persona = opcion(args, 'persona'), permisos = permisosDeclarados(opcion(args, 'permisos'));
   if (!cuenta || !CUENTA.test(cuenta)) return { codigo: 2, salida: '--cuenta va como act_<número>: la cuenta sandbox de Meta' };
   if (!persona || !ID_DE_PERSONA.test(persona)) return { codigo: 2, salida: '--persona es un id (letras, números, punto o guion), no un nombre' };
-  if (!permisos) return { codigo: 2, salida: `--permisos solo admite ${PERMISOS_DECLARABLES.join(' y ')}, separados por coma` };
+  if (!permisos) return { codigo: 2, salida: `--permisos solo admite ${PERMISOS_DECLARABLES.join(', ')}: la conexión es de solo lectura` };
   const base = baseDe(args);
   if (typeof base !== 'string') return base;
   return { cuenta, persona, permisos, base };
