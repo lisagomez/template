@@ -3,13 +3,14 @@
  *
  * Viven en `GROWTH_NOVA_HOME/secretos/` (fuera del repo, lo vigila `hogarDe`): el secreto de la app en
  * `meta-app.secreto` y el token de cada workspace en `<agencia>/<espacio>/meta.token`. Los escribe una persona en una
- * terminal aparte, con `read -rsp` y `umask 077`: nunca pasan por el chat. Aquí no hay otra vía: ni argumento, ni
+ * terminal aparte, con `read -rsp` y `umask 077` (`comoGuardar` dice cómo, en líneas cortas): nunca pasan por el chat. Aquí no hay otra vía: ni argumento, ni
  * variable de entorno (los hereda cada hijo y `env` los imprime), ni la base (guarda solo la huella).
  *
  * Un archivo que no es regular, que es un enlace, que es de otro usuario o que tiene permisos más abiertos que 600 (o su
  * carpeta, que 700) no se lee. Al comprobarlo, lo único que se muestra es «presente» y el largo.
  */
 import { lstatSync, readFileSync, rmSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import type { Ambito } from '../marca/inquilinos.js';
 
@@ -27,10 +28,30 @@ export function rutasDeSecretos(secretos: string, a: Ambito): RutasDeSecretos {
   return { raiz: secretos, app: join(secretos, 'meta-app.secreto'), token: join(secretos, a.agencia, a.espacio, 'meta.token') };
 }
 
-/** Lo que dice el CLI para que una persona escriba el archivo, sin pasar el secreto por el chat. */
+/** Una ruta entre comillas dobles para la shell: bajo la casa, como `"$HOME/…"`, que no depende de una variable propia. */
+function enShell(ruta: string): string {
+  const casa = homedir();
+  const escapa = (x: string) => x.replace(/["$`\\]/g, '\\$&');
+  return ruta.startsWith(`${casa}/`) ? `"$HOME/${escapa(ruta.slice(casa.length + 1))}"` : `"${escapa(ruta)}"`;
+}
+
+/**
+ * Lo que dice el CLI para que una persona escriba el archivo, sin pasar el secreto por el chat. En líneas cortas y en
+ * dos pasos (medido en la fase 4): pegado desde el chat, un comando largo se partía en dos y no corría, y un `read`
+ * seguido de más líneas pegadas se come la siguiente como si fuera el secreto. Por eso `read` cierra el paso 1.
+ * `$GROWTH_NOVA_HOME` no se usa: en la otra terminal puede no estar definida y la ruta quedaría en `/secretos`.
+ */
 export const comoGuardar = (r: RutasDeSecretos, cual: 'token' | 'app'): string => {
-  const ruta = `"$GROWTH_NOVA_HOME/secretos/${relative(r.raiz, cual === 'token' ? r.token : r.app)}"`;
-  return `en una terminal aparte: read -rsp 'Pega el ${cual === 'token' ? 'token' : 'secreto de la app'} y pulsa Enter: ' T && umask 077 && mkdir -p "$(dirname ${ruta})" && printf '%s' "$T" > ${ruta} && echo " guardado (\${#T} car.)"; unset T`;
+  const token = cual === 'token';
+  const carpeta = token ? ['D="$S/' + relative(r.raiz, dirname(r.token)) + '"', 'mkdir -p "$D"'] : ['mkdir -p "$S"'];
+  const destino = token ? '"$D/meta.token"' : `"$S/${relative(r.raiz, r.app)}"`;
+  return [
+    'en una terminal aparte, en dos pasos (líneas cortas: pegado, un comando largo se parte y no corre):',
+    `  1) pega estas líneas; la última pide ${token ? 'el token' : 'el secreto de la app'} sin mostrarlo:`,
+    ...['umask 077', `S=${enShell(r.raiz)}`, ...carpeta, `read -rsp '${token ? 'Token' : 'Secreto'}: ' T`].map((x) => `       ${x}`),
+    `  2) pega ${token ? 'el token' : 'el secreto'}, pulsa Enter y luego (imprime solo el largo):`,
+    `       printf %s "$T" > ${destino}; echo " \${#T}"; unset T`,
+  ].join('\n');
 };
 
 export class SecretoAusente extends Error {

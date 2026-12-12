@@ -148,7 +148,8 @@ export async function metaSimulado(o: OpcionesDelSimulado): Promise<MetaSimulado
 
     let todas: readonly Record<string, unknown>[];
     if (ruta === `/${VERSION_API}/me/permissions`) {
-      const concedidos = [...(o.permisos ?? ['ads_read']), ...(casos.has('permiso-de-mas') ? ['ads_management'] : [])];
+      // `public_profile` lo agrega Meta a todo token (medido en la fase 4 del PRP-026): el simulado también.
+      const concedidos = [...(o.permisos ?? ['ads_read']), 'public_profile', ...(casos.has('permiso-de-mas') ? ['ads_management'] : [])];
       todas = [...concedidos.map((permission) => ({ permission, status: 'granted' })), { permission: 'business_management', status: 'declined' }];
     } else if (ruta === `/${VERSION_API}/me/adaccounts`) {
       todas = [{ id: cuenta, account_id: cuenta.slice(4) }, ...(casos.has('dos-cuentas') ? [{ id: OTRA_CUENTA, account_id: OTRA_CUENTA.slice(4) }] : [])];

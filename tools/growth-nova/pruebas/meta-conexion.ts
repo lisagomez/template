@@ -14,6 +14,7 @@ import { abreBase, aplicaMigracion, AlmacenDeConexiones } from '../dist/pglite/i
 import { huellaTexto } from '../dist/comun/huella.js';
 import { credencialesVigentes, SOLO_FICTICIOS_META } from '../dist/laboratorio/meta-cli.js';
 import { CUENTA_SIMULADA, OTRA_CUENTA } from '../dist/laboratorio/meta-simulado.js';
+import { compara, IMPLICITOS_DE_META } from '../dist/meta/permisos.js';
 import { conSimulado, mundoMeta, SANDBOX, SECRETO_CANARIO, TOKEN_CANARIO, VECINO } from './_meta.ts';
 
 const conecta = (m: ReturnType<typeof mundoMeta>, url: string, ...extra: string[]) =>
@@ -37,7 +38,13 @@ test('en seco dice qué comprobaría y cómo guardar el token, sin llamar a Meta
       assert.equal(sinNada.codigo, 0, sinNada.salida);
       assert.match(sinNada.salida, /EN SECO/);
       assert.match(sinNada.salida, /token\s+ausente/);
-      assert.match(sinNada.salida, /read -rsp .* umask 077 .*sandbox-meta\/meta\.token/, 'dice cómo guardarlo sin pasar por el chat');
+      assert.match(sinNada.salida, /umask 077\n.*\n.*sandbox-meta"\n.*mkdir -p "\$D"\n\s+read -rsp 'Token: ' T\n/, 'dice cómo guardarlo sin pasar por el chat, y read cierra el paso 1');
+      assert.match(sinNada.salida, /printf %s "\$T" > "\$D\/meta\.token"; echo " \$\{#T\}"; unset T/);
+      assert.match(sinNada.salida, /printf %s "\$T" > "\$S\/meta-app\.secreto"/, 'y el secreto de la app');
+      assert.ok(!sinNada.salida.includes('GROWTH_NOVA_HOME'), 'no depende de una variable que la otra terminal puede no tener');
+      const comandos = sinNada.salida.split('\n').filter((l) => /^ {7}\S/.test(l));
+      assert.ok(comandos.length >= 9, comandos.join('\n'));
+      for (const l of comandos) assert.ok(l.trim().length <= 72, `línea corta, que no se parta al pegarla: ${l.trim()}`);
       m.guardaAmbos();
       const conTodo = await conecta(m, s.url);
       assert.match(conTodo.salida, new RegExp(`token\\s+presente \\(${TOKEN_CANARIO.length} caracteres\\)`));
@@ -125,6 +132,21 @@ test('un permiso o una cuenta de más no conectan, y la pantalla cuenta sin nomb
       assert.equal(r.codigo, 0, `contraprueba: la sandbox con los dos permisos, declarados los dos: ${r.salida}`);
     });
   } finally { m.limpia(); }
+});
+
+test('public_profile, que Meta agrega a todo token, no cuenta de más; es la única excepción y no sustituye a ads_read', () => {
+  const c = CUENTA_SIMULADA;
+  assert.deepEqual([...IMPLICITOS_DE_META], ['public_profile'], 'una sola excepción, con nombre');
+  assert.equal(compara(['ads_read'], ['ads_read', 'public_profile'], c, [c]).ok, true, 'medido en la fase 4: ads_read + public_profile conecta');
+  assert.equal(compara(['ads_read'], ['ads_read'], c, [c]).ok, true, 'sin public_profile, también');
+  for (const otro of ['ads_management', 'business_management', 'pages_show_list', 'email']) {
+    const x = compara(['ads_read'], ['ads_read', 'public_profile', otro], c, [c]);
+    assert.equal(x.ok, false, `contraprueba: ${otro} sigue sin conectar`);
+    assert.equal(x.sobranPermisos, 1, otro);
+  }
+  const solo = compara(['ads_read'], ['public_profile'], c, [c]);
+  assert.equal(solo.ok, false, 'public_profile no reemplaza a ads_read');
+  assert.equal(solo.faltanPermisos, 1);
 });
 
 test('el secreto solo se lee de un archivo 600 propio: ni argumento, ni entorno, ni archivo abierto, ni enlace', async () => {

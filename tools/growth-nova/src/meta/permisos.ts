@@ -1,6 +1,7 @@
 /**
  * PRP-026, fase 2: lo que el token puede, frente a lo declarado. Al conectar, lo concedido tiene que ser EXACTAMENTE lo
- * declarado y la única cuenta que alcanza el token, la declarada. Si sobra algo, no conecta, y dice cuántos sobran sin
+ * declarado (más `public_profile`, que Meta agrega siempre: ver `IMPLICITOS_DE_META`) y la única cuenta que alcanza el
+ * token, la declarada. Si sobra algo, no conecta, y dice cuántos sobran sin
  * nombrarlos: el nombre de otra cuenta es de alguien más.
  *
  * Los permisos que se pueden declarar: `ads_read` y, solo porque la sandbox puede exigirlo para generar su token,
@@ -8,6 +9,16 @@
  * cerradas); una conexión de un cliente real, si un día se abre, exigiría `ads_read` exacto.
  */
 export const PERMISOS_DECLARABLES = ['ads_read', 'ads_management'] as const;
+
+/**
+ * Lo que Meta concede a todo token sin que se marque ni se pueda quitar: `public_profile`. Medido en la fase 4 con el
+ * depurador de tokens de Meta (2026-12-12): un token de usuario del sistema generado con solo `ads_read` trae
+ * `ads_read, public_profile`, y el panel no lo ofrece en la lista. Solo deja leer el id y el nombre del propio usuario
+ * del sistema: ni anuncios ni datos de nadie. Es la única excepción, con nombre, aprobada por el laboratorio: no se
+ * declara, no cuenta como permiso de más y no sustituye a uno declarado. Cualquier otro de más sigue sin conectar.
+ */
+export const IMPLICITOS_DE_META = ['public_profile'] as const;
+const esImplicito = (x: string): boolean => (IMPLICITOS_DE_META as readonly string[]).includes(x);
 export type PermisoDeclarable = (typeof PERMISOS_DECLARABLES)[number];
 export const PERMISOS_POR_OMISION: readonly PermisoDeclarable[] = ['ads_read'];
 
@@ -30,7 +41,7 @@ export interface Comparacion {
 }
 
 export function compara(declarados: readonly string[], concedidos: readonly string[], cuenta: string, alcanzadas: readonly string[]): Comparacion {
-  const d = new Set(declarados), c = new Set(concedidos);
+  const d = new Set(declarados), c = new Set(concedidos.filter((x) => !esImplicito(x)));
   const sobranPermisos = [...c].filter((x) => !d.has(x)).length, faltanPermisos = [...d].filter((x) => !c.has(x)).length;
   const exactos = sobranPermisos === 0 && faltanPermisos === 0;
   const cuentas = new Set(alcanzadas).size, laDeclarada = alcanzadas.includes(cuenta);

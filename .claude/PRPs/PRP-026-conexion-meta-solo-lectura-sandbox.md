@@ -197,7 +197,10 @@ corre seis semanas traídas del simulado de punta a punta.
     (<https://developers.facebook.com/docs/graph-api/securing-requests>);
   - la sandbox: `/docs/marketing-api/sandbox-mode/` da 404 y el índice de la documentación no la nombra. La única
     descripción encontrada es de 2016: la cuenta no entrega ni gasta, y los Insights simulados estaban «planeados»
-    (<https://developers.facebook.com/ads/blog/post/v2/2016/10/19/sandbox-ad-accounts/>).
+    (<https://developers.facebook.com/ads/blog/post/v2/2016/10/19/sandbox-ad-accounts/>). Leída el 2026-12-12, la
+    nota de 2023 que la reactivó: Insights no soportados, solo por la API, «Conectar con el negocio» para el token de
+    un usuario del sistema
+    (<https://developers.facebook.com/blog/post/2023/06/21/marketing-api-sandbox-capability-now-re-enabled/>).
 
 ### CLI primero (orden de resolución de `AGENTS.md`)
 
@@ -459,7 +462,10 @@ la versión servida distinta detienen la carga. El lazo del cerebro corre seis s
 no llevan URL, token, cuenta ni nombres. Los límites no se convierten en bucle.
 
 ### Fase 4: Primer contacto con la sandbox, medido
-**Estado**: preparada el 2026-12-08, en la rama `growth-nova/prp-026-meta-sandbox`; espera los pasos del laboratorio.
+**Estado**: preparada el 2026-12-08 (#433). El 2026-12-12 el laboratorio hizo los pasos 2 a 5 en el panel (la ruta
+medida, en Gotchas) y el primer `--aplicar` no conectó: el token alcanzaba una sola cuenta, la sandbox, pero Meta le
+agrega `public_profile` a todo token (Aprendizajes). La excepción, aprobada por el laboratorio ese día, va en la rama
+`growth-nova/prp-026-fase4-medicion`; con ella en `main`, se conecta y se corre `evidencia/sandbox-meta.ts`.
 - `evidencia/sandbox-meta.ts` (`mideSandbox`): con el workspace conectado, mide permisos y cuenta, el rechazo sin
   `appsecret_proof` (con su código), el token en la cabecera, si `paging.next` lleva el token y, por cada consulta
   declarada, «aceptada» o el código con que Meta la rechaza, filas, páginas, nombres de campos, versión y uso. La
@@ -551,6 +557,11 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
   prueba repetida, y recién entonces el token.
 - **Aplicar en**: todo CDC de `settings.json`: medirlo en una sesión que de verdad cargue el archivo, y decir cuáles no.
 
+- **Y se midió** (2026-12-09, con la regla ya en `main` y la carpeta principal al día): una sesión nueva no leyó dentro
+  de `secretos/` y sí fuera; la contraprueba sin los ajustes del proyecto leyó los dos; y la sesión que trajo `main`
+  también quedó protegida. La de antes no lo estaba porque la regla vivía en otra carpeta, no porque los ajustes no se
+  recarguen.
+
 ### 2026-12-08: el hueco declarado de Bash era más angosto de lo que decía la propuesta
 - **Error**: la propuesta decía que un `cat` o un `node -e` desde Bash seguían leyendo la carpeta, sin medirlo. Medido
   con Claude Code 2.1.327, el `cat` con la ruta escrita sale negado; el `node -e` que arma la ruta, no.
@@ -592,12 +603,49 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
   valor. Con eso, el sabotaje sale en rojo.
 - **Aplicar en**: toda prueba de «no sale»: mirar en el punto por donde saldría, no en un registro que ya filtró.
 
+### 2026-12-12: Meta agrega `public_profile` a todo token, y «exactamente lo declarado» nunca conectaba
+- **Error**: el primer `anuncios-conecta --aplicar` contra la sandbox dio «permisos: sobran 1 · cuentas: 1». El
+  depurador de tokens de Meta, con el token de usuario del sistema generado con solo `ads_read` marcado, dio
+  `ads_read, public_profile`, tipo «System User». El panel no ofrece `public_profile` en la lista ni deja quitarlo, y el
+  simulado no lo concedía: la regla de permisos exactos estaba probada contra un Meta que no existe.
+- **Fix**: `IMPLICITOS_DE_META = ['public_profile']` en `meta/permisos.ts`, aprobado por el laboratorio el 2026-12-12:
+  no cuenta de más ni sustituye a `ads_read`; cualquier otro de más sigue sin conectar (prueba con cuatro permisos). El
+  simulado lo concede siempre, como Meta. Sabotaje: sin la excepción, 8 de 26 pruebas de Meta en rojo.
+- **Aplicar en**: todo simulado de un tercero: lo que el tercero agrega sin pedirlo también se simula, o la regla más
+  estricta pasa en verde contra algo que no existe.
+
+### 2026-12-12: el comando para guardar un secreto no corría al pegarlo, y apuntaba a `/secretos`
+- **Error**: pegado desde el chat a otra terminal, el comando de una línea se partió después del `>` (el 2026-12-09 y
+  otra vez el 2026-12-12): error de sintaxis, nada guardado, nada filtrado. Y `comoGuardar` usaba `$GROWTH_NOVA_HOME`,
+  que en esa otra terminal no está definida: la ruta habría quedado en `/secretos`.
+- **Fix**: `comoGuardar` en dos pasos y líneas de 72 caracteres o menos, con `read` cerrando el paso 1 (un `read`
+  seguido de más líneas pegadas se come la siguiente como si fuera el secreto) y la ruta como `"$HOME/…"`. La prueba
+  del seco mide las tres cosas.
+- **Aplicar en**: todo comando que una persona copia del chat: corto, sin variables que solo existen aquí, y lo
+  interactivo al final de lo que se pega.
+
 ---
 
 ## Gotchas
 
-- [ ] **La sandbox no está en la documentación vigente** (404 el 2026-12-08). Lo único publicado es de 2016: no
-  entrega, no gasta y sus Insights simulados estaban «planeados». Lo esperable son Insights vacíos. La fase 4 lo mide.
+- [x] **La sandbox no está en la documentación vigente** (404 el 2026-12-08). Lo publicado es de 2016 y una nota de
+  2023 («Marketing API sandbox capability now re-enabled»): no entrega, no gasta, una por app, solo por la API (no por
+  el Administrador de anuncios) y **la API de Insights no está soportada**. Lo esperable son Insights vacíos o
+  rechazados; la fase 4 lo mide.
+- [x] **Dónde se hace, medido en el panel el 2026-12-12** (el agente guió con capturas; el laboratorio pulsó):
+  - La app: tipo Business, caso de uso «Create & manage ads with Marketing API», vinculada a un portafolio aparte. «Require
+    app secret» y «Allow API Access to app settings» (apagado) están en App settings → Advanced → Security.
+  - La sandbox: Use cases → Create & manage ads → Customize → **Tools** → «Sandbox Ad Account Management» → «New
+    Sandbox Ad Account». En el nivel de desarrollo, una sola.
+  - **Agregarla al portafolio por su id falla** («You don't have access to this ad account»). Se le da al usuario del
+    sistema con el icono del **maletín** de esa fila («Connecting sandbox ad account to your business»), que solo
+    ofrece usuarios del sistema ya creados. Después no aparece en sus activos asignados, pero el token la alcanza.
+  - El usuario del sistema: rol Employee. Sin un rol en la app, el asistente del token dice «No permissions available»:
+    se le asigna la app con acceso parcial, nunca «Manage app».
+  - **La trampa**: en esa misma pantalla de Tools, «Get Access Token» genera un token de la persona, no del usuario del
+    sistema, y avisa que revoca los permisos ya concedidos. El token se genera en la configuración del negocio →
+    System users → Generate token.
+  - «Revoke tokens» anula **todos** los tokens del usuario del sistema, no uno.
 - [ ] **«Calls on ANY access level are against production data»**: la API no separa la sandbox de lo demás. Lo que
   separa es que el token solo alcance esa cuenta, y eso se comprueba con `/me/adaccounts` al conectar.
 - [ ] **Un token de usuario con `ads_read` lee todas las cuentas donde esa persona tiene un rol**, no solo la sandbox.
