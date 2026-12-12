@@ -10,14 +10,16 @@
 > - token en cabecera aceptado y `v27.0` servida;
 > - Insights aceptados con 0 filas; uso del negocio sin `x-app-usage`.
 >
-> La fase 5 (rama `growth-nova/prp-026-fase5-cierre`) trae el README, `terceros`, la propuesta de AISIA sin firmar
+> La fase 5 (#437, más H10 en la rama `growth-nova/prp-026-h10`) trae el README, `terceros`, la propuesta de AISIA sin firmar
 > (`aisia-anuncios-conexion-meta.md`: D-2 por omisión, DM-1 a DM-6) y lo que halló el revisor fresco:
 > - **H1, el más grave**: `--meta` hacia otro puerto recibía el token. Ahora `gn_conexiones.host`; una conexión sin
 >   host es de Meta.
 > - **Solo inquilinos del repo** conectan.
 > - 6 sabotajes en verde cerrados con prueba.
 >
-> Abiertos para el laboratorio: quitar `ads_management` (H10) y DM-1 a DM-6.
+> - **H10**: `ads_management` ya no se declara (decidido por el laboratorio el 12/12).
+>
+> Abiertos para el laboratorio: firmar la AISIA de la conexión y DM-1 a DM-6.
 
 > 08/12 (fase 8: el PRP-025, completo y en main con el #428; la 7 entró con #426 y #427): el revisor fresco
 > halló H1 a H4 (anulación de después en una semana pasada, «la última entrega» por semana y no por anotación —

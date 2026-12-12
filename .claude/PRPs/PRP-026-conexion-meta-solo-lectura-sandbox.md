@@ -419,8 +419,9 @@ lista de consultas coincide con `consulta*()` y `CAMPOS_*`. Ninguna prueba sale 
   `secretos/<agencia>/<espacio>/meta.token`. Un archivo que no es regular, un enlace, de otro usuario, con permisos más
   abiertos que 600 (o una carpeta que 700) o sin forma de secreto no se lee. En pantalla, presencia y largo. El seco dice
   el comando `read -rsp` para guardarlo.
-- `src/meta/permisos.ts`: `ads_read` y, solo para la sandbox, `ads_management` (pregunta 2). Lo concedido tiene que ser
-  exactamente lo declarado, y la cuenta alcanzada, una sola y la declarada; la pantalla da conteos, sin nombres.
+- `src/meta/permisos.ts`: `ads_read` y, solo para la sandbox, `ads_management` (pregunta 2; se quitó en la fase 5,
+  H10). Lo concedido tiene que ser exactamente lo declarado, y la cuenta alcanzada, una sola y la declarada; la pantalla
+  da conteos, sin nombres.
 - `src/laboratorio/meta-cli.ts`: `anuncios-conecta` y `anuncios-desconecta`, en seco salvo `--aplicar
   --confirmada-por`. El seco no llama a Meta. Un argumento que traiga un secreto se rechaza. `credencialesVigentes`
   (para `trae`) exige la conexión vigente, el archivo del token y que su huella sea la de la conexión.
@@ -513,7 +514,7 @@ si `paging.next` lleva el token. Para cada consulta, «aceptada» o el código c
 rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `meta/` aparte.
 
 ### Fase 5: Validación final
-**Estado**: en curso el 2026-12-12, en la rama `growth-nova/prp-026-fase5-cierre`.
+**Estado**: hecha el 2026-12-12. Entró con el #437, y H10 en la rama `growth-nova/prp-026-h10`.
 - README de growth-nova: qué hace la conexión y qué no, qué valida la sandbox y qué no, los tres comandos, las pruebas y
   el cambio.
 - `productos/growth-nova.json`: Meta en `terceros` con lo que recibe de la sandbox y con D-2 para un cliente real, y
@@ -535,9 +536,11 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
   - **H9**: `conecta` y `trae` solo abren inquilinos del registro del repo. Uno de la carpeta del laboratorio que se diga
     ficticio no basta: esa bandera no la revisa nadie.
   - **H14**: la versión que dice Meta se valida; lo que no es una versión queda «no-reconocida» y detiene la carga.
+  - **H10, decidido por el laboratorio el 2026-12-12**: `ads_management` ya no se declara. La pregunta 2 lo aceptó solo
+    si la sandbox lo exigía, y la fase 4 midió que no. Declararlo da código 2 sin llamar a Meta, el contrato tampoco lo
+    admite, y un token que lo traiga concedido no conecta (sobra 1). La conexión de la sandbox se hizo con `ads_read`
+    solo y sigue vigente.
 - **Abiertos, con su porqué**:
-  - **H10, `ads_management` sigue declarable**: la pregunta 2 lo aceptó solo si la sandbox lo exigía, y la fase 4 midió
-    que no. Quitarlo lo decide el laboratorio.
   - **H11, la constancia de desconexión no lleva conteos** (cuántos lotes se trajeron con la conexión): vive en la
     misma fila desde la fase 2 (cambio declarado). Va con DM-6.
   - **H12, la cuenta solo se mira al conectar**, las rutas de un conjunto o de un estudio no se atan a la cuenta, y `urlDe`
@@ -546,15 +549,15 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
     25 permisos o cuentas, `conecta` no terminaría. No está medido (Gotchas).
 **Objetivo**: sistema funcionando de punta a punta y documentado.
 **Validación**:
-- [ ] `npm --prefix tools/growth-nova run prueba` y `npm run prueba:tools -- growth-nova` en verde, y `npx tsc --noEmit`
+- [x] `npm --prefix tools/growth-nova run prueba` y `npm run prueba:tools -- growth-nova` en verde, y `npx tsc --noEmit`
   en la raíz;
-- [ ] `npm run validate` completo tras el commit, incluidos `verifica:productos` y `verifica:inventario`;
-- [ ] README de growth-nova (qué hace y qué no, qué valida la sandbox y qué no, cómo se conecta y se desconecta) al día;
-- [ ] `productos/growth-nova.json`: Meta en `terceros` dice lo que recibe con la sandbox (las consultas de un token del
+- [x] `npm run validate` completo tras el commit, incluidos `verifica:productos` y `verifica:inventario`;
+- [x] README de growth-nova (qué hace y qué no, qué valida la sandbox y qué no, cómo se conecta y se desconecta) al día;
+- [x] `productos/growth-nova.json`: Meta en `terceros` dice lo que recibe con la sandbox (las consultas de un token del
   laboratorio sobre una cuenta sin datos de nadie) y que con un cliente real sigue D-2;
-- [ ] una propuesta, sin firmar y fuera del registro, para la AISIA de datos reales: D-2 con la conexión construida y
+- [x] una propuesta, sin firmar y fuera del registro, para la AISIA de datos reales: D-2 con la conexión construida y
   cerrada a ficticios, la evidencia de la fase 4 y las condiciones para abrirla;
-- [ ] revisor fresco (RNF-7): re-ejecuta pruebas y sabotajes de cero, y sus hallazgos se cierran con prueba y
+- [x] revisor fresco (RNF-7): re-ejecuta pruebas y sabotajes de cero, y sus hallazgos se cierran con prueba y
   contraprueba;
 - [ ] criterios de éxito cumplidos, y `project/growth-nova.md` al día.
 
@@ -572,6 +575,7 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
    aceptarlo solo para la sandbox, porque no entrega ni gasta. La conexión declara los permisos que la sandbox exige, la
    lectura sigue cerrada por código (GET y rutas cerradas), y una conexión de cliente real exigiría `ads_read` exacto. Si
    el laboratorio prefiere `ads_read` estricto y la sandbox no lo admite, la fase 4 queda en el simulado y lo dice.
+   **Cerrada el 2026-12-12**: la sandbox no lo exige (fase 4), y el laboratorio lo quitó de lo declarable (H10).
 3. **¿Dónde vive el token?** Propuesta: un archivo 600 en `GROWTH_NOVA_HOME/secretos/`, y en la base solo su huella.
    Alternativa: el sobre AES-256-GCM de la plataforma, extraído con versión menor. Protege si alguien copia la base, no
    del mismo usuario del sistema operativo.
