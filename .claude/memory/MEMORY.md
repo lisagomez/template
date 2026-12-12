@@ -30,7 +30,7 @@
 - [Editor de landings](project/editor-de-landings.md) — PRP-014 en main (#300), Plano (PRP-015) por el #305; los pendientes son del laboratorio.
 - [Rutas públicas al desplegar](project/rutas-publicas-al-desplegar.md) — faltan rutas locales y registro.
 - [Oráculo Empresarial](project/oraculo-empresarial.md) — 1.5.0: zip autocontenido (`empaqueta:oraculo`), respaldo N0, `conectar`; no abre `reportes/`; MCP = CDC.
-- [Growth NOVA](project/growth-nova.md) — análisis de anuncios de Meta (#404 a #409); con datos reales: PRP-024 por fases y AISIA sin firmar; la entrevista de Turno 25, pendiente.
+- [Growth NOVA](project/growth-nova.md) — anuncios de Meta; PRP-026: sandbox y token listos, falta conectar (`public_profile`); AISIA sin firmar; entrevista de Turno 25, pendiente.
 - [Glosario de Meta](project/glosario-meta.md) — en main (#402); 439 fórmulas citadas y ejecutables; 3 CDC sin firmar y la tarjeta de tarifas, del laboratorio.
 - [Descubrimiento](project/descubrimiento.md) — PRP-023 aprobado; fase 1 en la rama `descubrimiento/app` (worktree); falta validate, navegador y firmar el CDC.
 

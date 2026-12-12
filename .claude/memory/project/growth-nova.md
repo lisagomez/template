@@ -1,6 +1,14 @@
 # Growth NOVA: en qué quedamos
 
-**Al día al:** 2026-12-08
+**Al día al:** 2026-12-12
+
+> 12/12: **PRP-026, conexión de solo lectura con Meta probada con una sandbox**. Las fases 1 a 3 entraron con el
+> #430 a #432, y la preparación de la 4 con la regla `deny` firmada, con el #433. El laboratorio hizo en el panel la app
+> «analisis» en un portafolio aparte, la sandbox, el usuario del sistema y su token `ads_read` (caduca el 2027-02-10),
+> guardado con `read -rsp`. El primer `--aplicar` no conectó: Meta agrega `public_profile` a todo token. La excepción,
+> aprobada ese día, va en la rama `growth-nova/prp-026-fase4-medicion` (worktree `glosario-meta`). Siguen: conectar,
+> `evidencia/sandbox-meta.ts` (Insights no soportados en la sandbox, nota de Meta de 2023) y la fase 5. La ruta del
+> panel, medida, está en los Gotchas del PRP-026.
 
 > 08/12 (fase 8: el PRP-025, completo y en main con el #428; la 7 entró con #426 y #427): el revisor fresco
 > halló H1 a H4 (anulación de después en una semana pasada, «la última entrega» por semana y no por anotación —
