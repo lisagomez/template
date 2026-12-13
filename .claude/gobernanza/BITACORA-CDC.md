@@ -3577,3 +3577,129 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     la entrada anexada, el del PR que la trae;
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-13
+
+### 2026-12-13 — glosario-meta: la capa MetricFlow y `GLOSARIO.md` entran al registro `generados` del padrón con el banner estándar — radio: padrón de gates (`.claude/gates.json`: un artefacto nuevo en `generados`; ningún gate nuevo, quitado ni apagado) y la cabeza de los dos archivos que escribe `tools/glosario-meta/scripts/genera.mjs`, rama `glosario/cdc-firmas`; sin modelo, prompt, skill ni ruteo
+
+- **Cambio**:
+  1. `.claude/gates.json`, `generados.artefactos`: `glosario-meta`, con rutas `tools/glosario-meta/GLOSARIO.md` y
+     `tools/glosario-meta/capa/models/semantic/sem_meta.yml`, y fuentes `tools/glosario-meta/src/**` y
+     `tools/glosario-meta/scripts/genera.mjs`. Se genera con `node tools/glosario-meta/scripts/genera.mjs`, y se
+     comprueba con el mismo comando y `--comprueba`, que sale con 1 si un archivo difiere de lo que produce el glosario.
+  2. `genera.mjs`: la cabeza pasa de «GENERADO por …» a «ALTO: ARTEFACTO AUTOGENERADO por …», la marca que busca el
+     registro. Al regenerar, solo cambia la primera línea de cada archivo.
+- **Por qué**: es el borrador 1 de `docs/goals/glosario-meta-cdc-propuesta.md` (2026-12-04). Hasta hoy los dos archivos
+  solo los comparaba la prueba L11 de la herramienta, y como su cabeza decía «GENERADO por», el registro no los veía ni
+  como artefacto ni como huérfano. Una diferencia con el borrador: las fuentes son `src/**` y no solo
+  `src/entradas/*.ts`, porque el generador lee `dist/index.js`, que compila todo `src/` (las dimensiones, los descartes,
+  `sql` y `formulaTexto` viven fuera de `src/entradas`).
+- **Evidencia** (medida el 2026-12-13, sobre `main` en `5e76dd62`):
+  - `verifica:generados` pasa de 73 a 77 comprobaciones y de 17 a 18 artefactos, en verde. Las cuatro nuevas miran sus
+    rutas, sus fuentes, su banner y que coincida con su fuente.
+  - Contrapruebas, cada una deshecha después y comprobada por sha256:
+    - una línea de `GLOSARIO.md` editada a mano da rojo en «coincide con su fuente»;
+    - la cabeza vieja en `sem_meta.yml` da rojo en «lleva el banner» y en «coincide con su fuente»;
+    - el padrón de antes con los archivos ya marcados da rojo en «ningún archivo con banner queda fuera del registro»;
+    - sin `tools/glosario-meta/dist`, el generador no arranca y da rojo en «coincide con su fuente».
+  - Lo demás, en verde: las pruebas del glosario (42/42, con L11), `verifica:gates` (12/12; la proyección del CI no
+    cambia), `verify:gobernanza` 181/181 y la capa A, `npm run regresion`, 209/209.
+- **Lo que cuesta o queda abierto**:
+  - Unos 60 ms más en cada `validate` (el `--comprueba`, medido tres veces). No gasta tokens: nada de esto se carga
+    en una sesión.
+  - La comprobación necesita `tools/glosario-meta/dist`, que construye `pretypecheck`.
+  - Quedan dos guardas sobre los mismos archivos, a propósito: la del padrón, que se ve en el registro, y L11, que
+    viaja con la herramienta.
+- **Lo que esta entrada NO aprueba**: ningún gate nuevo; tocar las entradas del glosario ni sus fórmulas.
+- **Gate aplicado**:
+  - diff revisado ☑ (en el chat: el artefacto de `gates.json`, las dos líneas de `genera.mjs` y la primera línea de
+    cada archivo generado);
+  - regresión ☑ (capa A: `npm run regresion` 209/209; capa B: decisión del laboratorio. Este cambio no toca skills,
+    prompts ni nada que se cargue en una sesión);
+  - `npm run validate` tras el commit, con la entrada anexada: el del PR que la trae;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-13
+
+### 2026-12-13 — `AGENTS.md`: una rama del árbol de decisión manda las cifras de Meta a `tools/glosario-meta` — radio: `AGENTS.md` (el árbol de decisión, que entra en cada sesión) y `GEMINI.md`, que se regenera de él, rama `glosario/cdc-firmas`; sin modelo, skill, ruteo ni `gates.json`
+
+- **Cambio**: una rama nueva en el árbol de decisión, después de la del asistente por voz (7 líneas y su separador):
+  «¿Qué es el CPM?», cómo se calcula el ROAS, el CTR, la frecuencia o el alcance, el costo por resultado o una métrica
+  de anuncios de Meta → herramienta YA CONSTRUIDA `tools/glosario-meta/`. Lo que obliga: nadie calcula una cifra de
+  Meta en línea, sino que la importa; una razón se recalcula con las sumas y nunca se promedia; el alcance no se suma;
+  lo que falta se propone como entrada, con su cita. `GEMINI.md` se regenera con `sincroniza:gemini`.
+- **Por qué**: es el borrador 2 de `docs/goals/glosario-meta-cdc-propuesta.md`. Sin la rama, el próximo agente que
+  necesite un ROAS lo vuelve a escribir: L9 lo caza en el código que ya existe, no en la pieza que está por escribir.
+  Una regla que solo vive en un README no dispara (aprendizaje del 2026-08-23).
+- **Evidencia** (medida el 2026-12-13):
+  - `mide:contexto` dentro de presupuesto: `CLAUDE.md`, que importa `AGENTS.md`, pasa de 6245 a 6424 tokens (+179; del
+    78 al 80 % de 8000), y `GEMINI.md` de 5697 a 5877 (del 63 al 65 % de 9000);
+  - `verify:gobernanza` 181/181, con `GEMINI.md` igual a su fuente; `verifica:generados` en verde;
+  - capa A, `npm run regresion`, 209/209.
+- **Lo que cuesta o queda abierto**:
+  - Unos 179 tokens en cada sesión, para siempre, y la primera sesión tras el merge paga el prefijo entero una vez
+    (C8).
+  - **Capa B**: el agente no la corre ni ha leído el corpus. El caso que sugería el borrador no se escribió, y su
+    enunciado ya está en el repo (en la propuesta del 2026-12-04), así que no sirve en frío: si se quiere uno, se
+    redacta aparte, en otra sesión, y entra por su propia entrada. Si no, «capa A basta» lo decide el laboratorio al
+    firmar.
+  - La frase sobre L9 de la rama es cierta solo con la tercera entrada de hoy: van juntas.
+- **Lo que esta entrada NO aprueba**: un caso nuevo en el corpus; cambiar ninguna otra rama del árbol; empaquetar o
+  publicar el glosario.
+- **Gate aplicado**:
+  - diff revisado ☑ (en el chat: las 8 líneas de `AGENTS.md`; `GEMINI.md` es su reflejo);
+  - regresión ☑ (capa A: 209/209; capa B: no la corre el agente, decide el laboratorio);
+  - `npm run validate` tras el commit, con la entrada anexada: el del PR que la trae;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-13
+
+### 2026-12-13 — glosario-meta: L9 recorre cada `tools/<x>/src` y `src/features/<x>`, con una lista de excepciones con su motivo, y el CTR del tablero del cerebro de growth-nova sale del glosario — radio: herramienta (una prueba de `tools/glosario-meta` que corre `prueba:tools`, y con ella lo que rompe el `validate` de cualquier rama que toque esas carpetas) y el tablero del cerebro de `tools/growth-nova`, rama `glosario/cdc-firmas`; sin modelo, prompt, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. `tools/glosario-meta/pruebas/l9-una-fuente.ts`: dos pruebas nuevas. La primera pasa el detector por cada
+     `tools/<x>/src` (menos el propio glosario, que es la fuente) y cada `src/features/<x>`: 68 carpetas hoy. Cada
+     hallazgo tiene que estar en `fuentes/l9-excepciones.json` con su motivo, cada excepción tiene que seguir cazando
+     algo, y los dos consumidores no tienen excepciones. La segunda es su siembra. Las tres pruebas de antes no
+     cambian.
+  2. `tools/glosario-meta/fuentes/l9-excepciones.json`: cinco excepciones, casadas por archivo y código (no por
+     línea), cada una con su motivo:
+     - tres repartos por participación en los ingresos de la empresa, en el modelo financiero de estratega-360
+       (`intercompania.ts`, `resultados.ts` y `simula.ts`);
+     - dos de growth-nova, en el estudio de componentes y la conciliación: los cuantiles de una posterior bayesiana del
+       ROAS, y el valor medio de las compras que Meta se atribuye, que la escala. Ninguno es la cifra que reporta Meta.
+  3. `tools/growth-nova/src/laboratorio/tablero-cerebro.ts`: el CTR del cansancio sale de `valor('ctr', …)` del
+     glosario (clicks ÷ impressions × 100), pasado a proporción para `porcentaje`. Antes se calculaba en línea
+     (`f.clics / f.impresiones`). La cifra no cambia. Con él, una prueba nueva en `pruebas/cerebro-vista.ts` lo fija,
+     semana por semana, contra los clics y las impresiones del export.
+- **Por qué**: es el borrador 3 de `docs/goals/glosario-meta-cdc-propuesta.md`. El spec limitaba L9 a pymes-marketing
+  y ventas-whatsapp. Ampliarla cambia lo que rompe el `validate` de otras ramas, en herramientas ajenas al goal. El
+  borrador nombraba como excepciones el CAC de clinica-dental y el de growth-nova; el detector de hoy no los caza (su
+  división no es entre campos de anuncios), así que no entran a la lista. growth-nova, que el 2026-12-04 no leía datos
+  de Meta, hoy sí, y ahí salió el único hallazgo real.
+- **Evidencia** (medida el 2026-12-13):
+  - Antes del cambio, el detector daba 7 hallazgos en las 69 carpetas (con el glosario): 3 en estratega-360 y 4 en
+    growth-nova. Dos eran el CTR del tablero (la misma línea, por las dos formas del detector). Después, 5 en 68,
+    todos con su excepción.
+  - Contrapruebas, cada una deshecha y comprobada por sha256:
+    - el tablero con el CTR de antes da 2 rojos en la L9 nueva, y la L9 de `main` lo dejaba pasar (3/3);
+    - en la siembra, un CTR en línea sin excepción se caza; una excepción que no caza nada da rojo, y quitar una da un
+      hallazgo sin excepción;
+    - en el `dist` de growth-nova, el CTR sin pasar a proporción, y el CTR de los clics en el enlace en lugar de todos
+      los clics, dan rojo en la prueba nueva del tablero.
+  - Las pruebas del glosario, 42/42 (40 + 2); las de growth-nova, 242/242 (241 + 1); capa A 209/209;
+    `verify:gobernanza` 181/181.
+- **Lo que cuesta o queda abierto**:
+  - Unos 0.35 s más en `prueba:tools` (las dos pruebas nuevas recorren el repo).
+  - Una rama que escriba en cualquier `tools/<x>/src` o `src/features/<x>` una división entre campos de anuncios, o una
+    cifra con nombre de métrica que se calcule, sale en rojo hasta importarla del glosario o declararla con su motivo.
+    El detector es grueso a propósito: lo que caza se lee.
+  - Fuera de su alcance siguen `tools/<x>/scripts`, `laboratorio/`, `e2e/` y lo demás que no es `src`, y los YAML de
+    MetricFlow (el ROAS incremental de golfo_norte sigue como descarte en `fuentes/uso-actual.json`).
+  - El tablero del cerebro, que la app carga, ahora importa el `dist` del glosario: lo comprueba el `build` del
+    `validate`.
+- **Lo que esta entrada NO aprueba**: cambiar el detector ni lo que cuenta como cifra de Meta; las excepciones que se
+  sumen después, que van cada una en su PR con su motivo; tocar estratega-360.
+- **Gate aplicado** (radio herramienta):
+  - diff revisado ☑ (en el chat: las dos pruebas nuevas, la lista de excepciones y el cambio del tablero con su prueba);
+  - contrapruebas ☑ (arriba);
+  - regresión ☑ (capa A: 209/209; capa B: no aplica, no toca skills, prompts ni modelos);
+  - `npm run validate` tras el commit, con la entrada anexada: el del PR que la trae;
+  - aprobación humana ☑.
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-13

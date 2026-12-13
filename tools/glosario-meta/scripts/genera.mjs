@@ -8,15 +8,15 @@
  *   node tools/glosario-meta/scripts/genera.mjs               → reescribe los dos
  *   node tools/glosario-meta/scripts/genera.mjs --comprueba   → exit 1 si alguno no es lo que el glosario produce
  *
- * La cabeza de cada archivo dice que es generado; no lleva el banner del padrón (`verifica:generados`) porque
- * registrar artefactos ahí es un CDC: la propuesta va en el reporte del goal.
+ * La cabeza de cada archivo lleva el banner del padrón («ALTO: ARTEFACTO AUTOGENERADO»): los dos están registrados en
+ * `generados` de `.claude/gates.json` (CDC del 2026-12-13), y `verifica:generados` corre este `--comprueba`.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { GLOSARIO, DESCARTES, DIMENSIONES, CLASES, sql, formulaTexto } from '../dist/index.js'
 
 const RAIZ = join(import.meta.dirname, '..')
-const CABEZA = 'GENERADO por tools/glosario-meta/scripts/genera.mjs desde src/entradas: no se edita, se regenera (L11).'
+const CABEZA = 'ALTO: ARTEFACTO AUTOGENERADO por tools/glosario-meta/scripts/genera.mjs desde src/entradas: no se edita, se regenera (L11).'
 
 /** Columnas de `fct_insights_anuncio_dia` (los datos sintéticos con la forma de Insights). */
 export const COLUMNAS_CAPA = ['spend', 'impressions', 'clicks', 'inline_link_clicks', 'outbound_clicks', 'landing_page_views', 'purchases', 'purchase_value', 'leads', 'messaging_conversations_started', 'thruplays']

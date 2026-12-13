@@ -109,6 +109,22 @@ test('la frecuencia del cansancio es la que da Meta para cada semana, no impresi
   await b.cierra();
 });
 
+test('el CTR del cansancio es el `ctr` del glosario de cada semana: todos los clics entre impresiones, como proporción', async () => {
+  const { b, v } = await vista();
+  const s = await mira(v, 2, 12);
+  const crudo = (clinicaPlantada({ semilla: 2, semanas: 12 }).semanal.data as { ad_id: string; date_start: string; clicks: string; impressions: string }[])
+    .filter((f) => f.ad_id === CASO_DEL_PROTOTIPO.cansado);
+  const serie = s.tablero.cansancio.find((x) => x.anuncio === CASO_DEL_PROTOTIPO.cansado)!;
+  assert.equal(serie.puntos.length, crudo.length);
+  for (const p of serie.puntos) {
+    const f = crudo.find((x) => x.date_start === p.semana)!;
+    assert.ok(p.ctr, p.semana);
+    assert.ok(Math.abs(p.ctr.valor - Number(f.clicks) / Number(f.impressions)) < 1e-12, `${p.semana}: ${p.ctr.valor}`);
+    assert.match(p.ctr.texto, /^\d+\.\d{2} %$/, p.ctr.texto);
+  }
+  await b.cierra();
+});
+
 test('lo que el export no muestra no se simula, y su seguimiento dice que no se puede saber', async () => {
   const { b, v } = await vista();
   const s = await mira(v, 2, 12);

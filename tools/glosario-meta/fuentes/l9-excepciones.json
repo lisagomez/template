@@ -1,0 +1,31 @@
+{
+  "_que_es": "Lo que el detector de L9 encuentra en todo `tools/*/src` y `src/features/*` y no es una cifra de Meta calculada a mano, cada hallazgo con su motivo (CDC del 2026-12-13). L9 exige que cada hallazgo esté aquí y que cada excepción siga encontrándose: una que ya no caza nada se borra. Se casa por archivo y código, no por línea, para que mover el código no la rompa y cambiarlo obligue a releerlo. Sumar una es leer el hallazgo, no callar al detector: entra en el PR con su motivo, y si la cifra es de Meta se importa del glosario o se propone como entrada, con su cita.",
+  "consultado": "2026-12-13",
+  "excepciones": [
+    {
+      "archivo": "tools/estratega-360/src/motor/intercompania.ts",
+      "codigo": "const cobrado = esSeg && T.ingresos > 0 ? cobrosAplicados * ingresos / T.ingresos : cobrosAplicados",
+      "motivo": "Reparte los cobros entre segmentos según su parte de los ingresos (cargos intercompañía del modelo financiero). No es una cifra de anuncios: «ingresos» son los de la empresa."
+    },
+    {
+      "archivo": "tools/estratega-360/src/motor/resultados.ts",
+      "codigo": "const asign = x.T.ingresos > 0 ? x.gastoFijo * pv.ingresos / x.T.ingresos : 0",
+      "motivo": "Reparte el gasto fijo entre segmentos según su parte de los ingresos (estado de resultados por segmento). No es una cifra de anuncios."
+    },
+    {
+      "archivo": "tools/estratega-360/src/motor/simula.ts",
+      "codigo": "const peso = T.ingresos > 0 ? f.ingresos / T.ingresos : 0",
+      "motivo": "El peso de cada línea en los ingresos del mes, para escalar el cierre. No es una cifra de anuncios."
+    },
+    {
+      "archivo": "tools/growth-nova/src/creativos/componentes.ts",
+      "codigo": "roas: ticket != null ? cuantiles(theta.map((x) => (x * ticket) / 1000)) : null,",
+      "motivo": "Los cuantiles de una posterior bayesiana del ROAS de cada componente (conversiones por mil impresiones × el ticket), no el `purchase_roas` que reporta Meta. El glosario da la cifra de Meta en un punto, no una distribución."
+    },
+    {
+      "archivo": "tools/growth-nova/src/creativos/conciliacion.ts",
+      "codigo": "const s = muestreador(semilla), ticket = t.valorMeta / t.comprasMeta;",
+      "motivo": "El valor medio de las compras que Meta se atribuye, que escala la posterior del ROAS de la conciliación. Meta no publica esa cifra y el glosario no la tiene: lo que se reporta es la distribución, no este cociente."
+    }
+  ]
+}

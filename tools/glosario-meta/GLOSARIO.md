@@ -1,4 +1,4 @@
-<!-- GENERADO por tools/glosario-meta/scripts/genera.mjs desde src/entradas: no se edita, se regenera (L11). -->
+<!-- ALTO: ARTEFACTO AUTOGENERADO por tools/glosario-meta/scripts/genera.mjs desde src/entradas: no se edita, se regenera (L11). -->
 
 # Glosario de fórmulas de Meta
 

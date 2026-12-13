@@ -1,6 +1,12 @@
 # Glosario de Meta: en qué quedamos
 
-**Al día al:** 2026-12-05
+**Al día al:** 2026-12-13
+
+> 13/12: el laboratorio firmó los tres CDC del goal (tres entradas de la bitácora de ese día; la propuesta se borró):
+> los dos generados llevan el banner del padrón y están en `generados` de `gates.json`; `AGENTS.md` tiene una rama hacia
+> el glosario (+179 tokens por sesión); L9 recorre cada `tools/<x>/src` y `src/features/<x>`, con
+> `fuentes/l9-excepciones.json` (5, cada una con su motivo, casadas por archivo y código). Al extenderla salió un CTR en
+> línea en el tablero del cerebro de growth-nova, que ahora sale del glosario. Capa A basta en los tres.
 
 > 05/12: entraron 9 reglas de medición (448 entradas, 628 citas en 115 páginas, todas literales): las 8 de la prueba
 > A/B y `regla_atribucion_por_conjunto`, que vivían como copia en growth-nova. Lo pidió el laboratorio al aprobar el
@@ -25,8 +31,6 @@ El reporte, con el post-mortem, es `docs/goals/glosario-meta-reporte.md`.
 - El dev server del Estudio bloquea la DuckDB de la capa: la prueba L8 construye en una base temporal (`--base`).
 
 **Abierto (decide el laboratorio):**
-- Tres CDC sin firmar en `docs/goals/glosario-meta-cdc-propuesta.md`: los generados en `gates.json`, una rama en
-  `AGENTS.md` y la vigilancia de fórmulas en línea en todo el repo.
 - La tarjeta `tools/ventas-whatsapp/src/meta/tarifas.ts` quedó atrás: la ventana gratuita por anuncio ya es de hasta
   7 días, no de 72 h. Cambiarla cambia lo que cobra el simulador del piloto.
 - pymes-marketing, con una fila por periodo, dice «39 días sin resultados»: error previo, declarado y sin corregir.
@@ -34,6 +38,7 @@ El reporte, con el post-mortem, es `docs/goals/glosario-meta-reporte.md`.
   antes del `pull` o git se niega.
 
 **Why:** retomar sin volver a leer el enlace de Meta ni repetir el error del valor de Meta tomado de un insumo.
-**How to apply:** antes de tocar una fórmula, `npm --prefix tools/glosario-meta run prueba` (36 pruebas, 11 lazos; L8
-necesita el entorno de MetricFlow del Estudio) y las suites de pymes-marketing y ventas-whatsapp. Las citas se
+**How to apply:** antes de tocar una fórmula, `npm --prefix tools/glosario-meta run prueba` (42 pruebas, 11 lazos; L8
+necesita el entorno de MetricFlow del Estudio) y las suites de pymes-marketing, ventas-whatsapp y growth-nova. Si L9 caza
+una cifra nueva fuera de los consumidores: se importa del glosario; si no es de Meta, se lee y va a la lista de excepciones. Las citas se
 vuelven a comprobar a mano con `node tools/glosario-meta/scripts/verifica-citas.mjs` (lee la red; nunca en pruebas).

@@ -26,6 +26,8 @@ Cada cifra de Meta (anuncios, orgánico, mensajería, medición) y las de negoci
 - **pymes-marketing diagnostica una exportación del Administrador de anuncios**: gasto, impresiones, clics, resultados, frecuencia, costo por resultado, CTR y tasa clic→resultado salen de aquí.
 - **ventas-whatsapp arma el tablero del dueño**: ROAS de ventas atribuibles, costo por venta, costo de Meta por conversación y el ROAS que reportaría su simulador de Meta.
 - **El asesor de ventas traduce cifras de Meta a negocio**: ROAS de equilibrio según el margen, CAC, ticket promedio, payback, con su fuente y su clase.
+- **growth-nova analiza los anuncios de un cliente**: cita en cada análisis la definición de Meta de la cifra que usa, pregunta con `revisaConsulta` si un desglose por componente se puede pedir, toma de aquí las reglas de la prueba A/B y el CTR del tablero del cerebro.
+- **Un agente necesita un ROAS, un CPM o un costo por resultado**: la rama del árbol de decisión de `AGENTS.md` lo manda aquí, en vez de escribir la cuenta en línea (CDC del 2026-12-13).
 
 ## Requerimientos de infraestructura
 
@@ -53,17 +55,19 @@ Las filas traen las variables de la fórmula por su nombre (las que muestra la c
 ## Cómo se mantiene
 
 - `src/entradas/<área>.ts`: las entradas (una por línea), fusionadas el 2026-12-04 de las fichas de cinco extractores (`fichas/`) y corregidas por la revisión ciega (`fuentes/revision-ciega.json`). Las correcciones van en la entrada.
-- `node scripts/genera.mjs` regenera la capa y `GLOSARIO.md`; `--comprueba` dice si están al día.
+- `node scripts/genera.mjs` regenera la capa y `GLOSARIO.md`; `--comprueba` dice si están al día. Los dos llevan el banner «ALTO: ARTEFACTO AUTOGENERADO» y están registrados en `generados` de `.claude/gates.json`: `verifica:generados` corre ese `--comprueba` en cada `validate`.
+- `fuentes/l9-excepciones.json`: lo que el detector de L9 encuentra fuera de los consumidores y no es una cifra de Meta, cada hallazgo con su motivo. Una cifra de Meta nueva en línea se importa del glosario; si no es de Meta, se lee y se declara aquí. Una excepción que ya no caza nada se borra.
 - `node scripts/verifica-citas.mjs` vuelve a bajar cada página citada y reescribe `fuentes/citas.json`.
 - `node scripts/lee-indice.mjs` refresca la foto del enlace (`fuentes/indice.json`); el mapa de cobertura está en `fuentes/mapa.json`.
 - `node scripts/capa.mjs` construye la capa sintética y la cuadra contra el conteo directo; el CLI del Estudio la consulta con `capa/estudio.config.json`.
 
 ## Pruebas
 
-`npm --prefix tools/glosario-meta run prueba`: 40 pruebas (2026-12-04), una por lazo del grafo del goal con su siembra o contraprueba —L1 el enlace entero, L2 cita literal, L3 fusión sin pérdidas, L4 vigencia, L5 sin red, L6 revisión ciega, L7 casos dorados, L8 la capa cuadra, L9 una sola fuente, L11 generado = fuente— las fórmulas ejecutadas y las dimensiones (`pruebas/dimensiones.ts`: citas literales y `revisaConsulta`, con sus siembras). L10 (sin cambio silencioso) vive en `pruebas/glosario.ts` de pymes-marketing y ventas-whatsapp. L8 se omite sin el entorno de MetricFlow.
+`npm --prefix tools/glosario-meta run prueba`: 42 pruebas (2026-12-13), una por lazo del grafo del goal con su siembra o contraprueba —L1 el enlace entero, L2 cita literal, L3 fusión sin pérdidas, L4 vigencia, L5 sin red, L6 revisión ciega, L7 casos dorados, L8 la capa cuadra, L9 una sola fuente (en los dos consumidores y, desde el 2026-12-13, en cada `tools/<x>/src` y `src/features/<x>`, con las excepciones de `fuentes/l9-excepciones.json`), L11 generado = fuente— las fórmulas ejecutadas y las dimensiones (`pruebas/dimensiones.ts`: citas literales y `revisaConsulta`, con sus siembras). L10 (sin cambio silencioso) vive en `pruebas/glosario.ts` de pymes-marketing y ventas-whatsapp. L8 se omite sin el entorno de MetricFlow.
 
 ## Cambios
 
 - 0.1.0 (2026-12-04): primera versión, en laboratorio.
 - 2026-12-04, sin versión nueva: catálogo de 11 dimensiones por componente del anuncio (`DIMENSIONES`, `dimension`, `revisaConsulta`), con 14 citas literales más de la página de desgloses de Meta (619 en total).
+- 2026-12-13, sin versión nueva, con tres CDC firmados por el laboratorio (`.claude/gobernanza/BITACORA-CDC.md`): la capa y `GLOSARIO.md` llevan el banner del padrón y entran a `generados` de `gates.json`; `AGENTS.md` gana una rama hacia el glosario; L9 recorre todo `tools/<x>/src` y `src/features/<x>`. Al extenderla salió un CTR en línea en el tablero del cerebro de growth-nova, que ahora sale de aquí (`ctr`); los otros cinco hallazgos (tres repartos por ingresos en estratega-360 y dos posteriores del ROAS en growth-nova) quedan como excepciones con su motivo.
 - 2026-12-05, sin versión nueva: 9 reglas de medición que vivían como copia en `tools/growth-nova` (las 8 de la prueba A/B, del Centro de ayuda y de la guía de split testing, y `regla_atribucion_por_conjunto`), verificadas literal con `verifica-citas` (628 citas en 115 páginas). Con `--solo`, el verificador ya no se cae cuando el glosario cita una página que aún no está en el registro: la deja fuera hasta leerla.
