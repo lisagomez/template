@@ -5,7 +5,7 @@
  *
  *   anuncios-carga    --inquilino <ws> --tipo componentes|prueba_ab|conciliacion --insights <f> --accion <t>
  *                     [--dimension <d>] [--control <c>] [--ausente-es-cero] [--registro <f> --margen <m> --base <b>]
- *                     --plazo-dias <n> --persona <id>
+ *                     --plazo-dias <n, de 1 a 90 (D-3)> --persona <id>
  *                     El cerebro (PRP-025), solo en un workspace ficticio: --tipo semanas --insights <f> --accion <t>…;
  *                     --tipo clinica con --etapa-meta, --etapa-registro, el registro y el margen; --tipo embudo --embudo <f>
  *   anuncios-pide     --inquilino <ws> --skill componentes|prueba_ab|conciliacion --lote <id>
@@ -36,7 +36,7 @@ import { rutaDesde } from '../comun/ruta.js';
 import { errorVisible, type Obs, type SpanVivo } from '../../../plataforma/dist/obs/index.js';
 import { hogarDe, leeInquilinosReales, preparaHogar, type Hogar } from '../anuncios/hogar.js';
 import { huellaDeBytes, LoteRechazado, preparaLote } from '../anuncios/lotes.js';
-import { clasificaVencimientos, prorrogado } from '../anuncios/plazos.js';
+import { clasificaVencimientos, pasaDelMaximo, PLAZO_MAXIMO_DIAS, prorrogado } from '../anuncios/plazos.js';
 import { ambitoDe, InquilinoDesconocido, registroConReales, type Ambito, type RegistroDeInquilinos } from '../marca/inquilinos.js';
 import { COMANDOS_ANUNCIOS, SKILLS_ANUNCIOS } from '../contrato.js';
 import { abreBase, type BaseAbierta } from '../pglite/index.js';
@@ -262,11 +262,14 @@ async function prorroga(a: Ambito, args: readonly string[], ahora: Date, base: B
   const vencido = { codigo: 1, salida: `${lote}: venció el ${r.venceEn}. Un lote vencido se borra (anuncios-borra --motivo plazo); la prórroga se pide antes del vencimiento.` };
   const despues = prorrogado(r.venceEn, dias, ahora);
   if (!despues) return vencido;
+  const pasa = { codigo: 1, salida: `${lote}: con ${dias} días más vencería el ${despues}, y un lote vive como mucho ${PLAZO_MAXIMO_DIAS} días desde su carga (D-3). Pasar de ahí reabre la AISIA de datos reales.` };
+  if (pasaDelMaximo(r.cargadoEn, despues)) return pasa;
   const confirma = opcion(args, 'confirmada-por');
   if (!args.includes('--aplicar') || !confirma) return { codigo: 0, salida: `EN SECO: ${persona} prorrogaría ${lote} de ${a.espacio} ${dias} días: vence ${r.venceEn} → ${despues}. Petición: ${huellaPeticion}. Para aplicarla: --aplicar --confirmada-por <persona>.` };
   const p = await base.almacen.prorroga(a, lote, { dias, huellaPeticion, persona, confirmadaPor: confirma, ahora });
   if (!p) return { codigo: 1, salida: `${lote}: no existe en ${a.espacio}, o ya se borró` };
   if (p === 'vencido') return vencido;
+  if (p === 'pasa-del-maximo') return pasa;
   return { codigo: 0, salida: [`Prórroga con constancia: ${lote} vence ahora ${p.venceDespues} (antes ${p.venceAntes}).`, `  petición ${p.huellaPeticion}`, `  confirmada por ${confirma}`].join('\n') };
 }
 

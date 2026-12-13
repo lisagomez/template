@@ -9,6 +9,18 @@ import type { TipoDeLote } from './lotes.js';
 
 export const DIA_MS = 86_400_000;
 
+/**
+ * D-3 de la AISIA de datos reales (decidida por el laboratorio el 2026-12-12): un lote vive como mucho 90 días desde su
+ * carga, prórrogas incluidas. La carga y la prórroga lo exigen, y la base también (`gn_lotes_plazo_maximo`). Pasar de
+ * ahí no es una prórroga más: reabre la AISIA.
+ */
+export const PLAZO_MAXIMO_DIAS = 90;
+
+/** Si un vencimiento pasa del máximo de D-3, contado desde la carga. */
+export function pasaDelMaximo(cargadoEn: string, venceEn: string): boolean {
+  return Date.parse(venceEn) > Date.parse(cargadoEn) + PLAZO_MAXIMO_DIAS * DIA_MS;
+}
+
 export interface Vencimiento { readonly lote: string; readonly tipo: TipoDeLote; readonly venceEn: string }
 export interface Aviso extends Vencimiento {
   /** Los días que lleva vencido, o los que le faltan para vencer. */

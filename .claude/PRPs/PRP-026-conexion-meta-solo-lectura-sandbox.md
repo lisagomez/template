@@ -11,7 +11,7 @@
 > **Spec**: no hay una nueva. El análisis que recibe los datos tiene su QUÉ en la spec 019 (RF-97 a RF-105, RF-123 y
 > RF-129 a RF-132), y el CÓMO en los PRP-024 y PRP-025. **El QUÉ de la conexión se acuerda aquí**, como hizo el
 > PRP-025 con el cerebro. Si llega a la plataforma, va como enmienda de la spec 019.
-> **Relación con D-2** (AISIA de datos reales, sin firmar): **D-2 sigue en pie para un cliente real**: el cliente baja
+> **Relación con D-2** (AISIA de datos reales, firmada el 2026-12-12): **D-2 sigue en pie para un cliente real**: el cliente baja
 > su export. La conexión queda cerrada por código a workspaces ficticios. Abrirla a un cliente es un cambio de código que
 > espera a la revisión de esa AISIA («al dejar que la plataforma llame a Meta con un token»), al C3 del token del
 > cliente, al contrato con `/new-app` y a su aceptación escrita. Es el mismo corte que el D-8 de la spec 021 con Jira.
@@ -159,7 +159,7 @@ corre seis semanas traídas del simulado de punta a punta.
 ### Referencias
 
 - **La decisión del laboratorio del 2026-12-08** (cabecera) y D-2 y D-7 de
-  `docs/goals/growth-nova-propuestas/aisia-anuncios-datos-reales.md` (sin firmar). Sus disparadores de revisión «al
+  `.claude/gobernanza/AISIA-growth-nova-anuncios.md` (firmada el 2026-12-12). Sus disparadores de revisión «al
   dejar que la plataforma llame a Meta con un token» y «al darle al modelo el token» se respetan: ni el agente A2A ni un
   modelo reciben el token.
 - `.claude/gobernanza/AISIA-growth-nova.md` (firmada el 2026-11-29): laboratorio con sintéticos. La sandbox no trae
@@ -519,7 +519,7 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
   el cambio.
 - `productos/growth-nova.json`: Meta en `terceros` con lo que recibe de la sandbox y con D-2 para un cliente real, y
   una línea más en `fuera`.
-- La propuesta de AISIA, sin firmar: `docs/goals/growth-nova-propuestas/aisia-anuncios-conexion-meta.md`. Se suma a la
+- La propuesta de AISIA, firmada el 2026-12-13 como anexo A de `.claude/gobernanza/AISIA-growth-nova-anuncios.md`. Se suma a la
   de datos reales, mantiene D-2 por omisión y deja seis decisiones (DM-1 a DM-6). Una salió de leer el código: los
   permisos y la cuenta se comprueban al conectar y no en cada `trae` (DM-4).
 - **Revisor fresco (RNF-7)**, en un worktree aparte, sin red fuera de 127.0.0.1. La suite: 231/231 al empezar y al

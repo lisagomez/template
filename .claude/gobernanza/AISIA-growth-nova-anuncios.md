@@ -1,11 +1,12 @@
 # AISIA — el análisis de anuncios de Growth NOVA con los datos reales de un cliente
 
-> Fecha: 2026-12-04, con D-1, D-2, D-6 y D-7 decididas el 2026-12-05 · Estado: **propuesta, SIN FIRMAR**. La firma es del laboratorio;
-> ningún agente la pone.
+> Fecha: 2026-12-04, con D-1, D-2, D-6 y D-7 decididas el 2026-12-05 y D-3 a D-5 el 2026-12-12 · Estado: **firmada**
+> por lisagomez el 2026-12-12. La firma es del laboratorio, al final; ningún agente la pone. Lleva el anexo A, traer de
+> Meta con un token en lugar del export, firmado el 2026-12-13.
 >
 > Es la revisión que pide la AISIA firmada de Growth NOVA (`.claude/gobernanza/AISIA-growth-nova.md`, «antes de
 > cualquier cliente real»), **acotada al análisis de anuncios**: no abre la entrevista, el Estratega 360 ni el A2A a
-> datos reales. Al firmarse pasa a `.claude/gobernanza/AISIA-growth-nova-anuncios.md` y este borrador se borra.
+> datos reales. Viene del borrador `docs/goals/growth-nova-propuestas/aisia-anuncios-datos-reales.md`.
 >
 > Revisión:
 > - al sumar un segundo cliente;
@@ -48,8 +49,8 @@
   - los modos mixto y agente: nada se aplica en Meta desde aquí;
   - un segundo cliente.
 - **Firmar esto no basta para empezar.** Además hace falta el contrato del producto con `/new-app`, que el verificador
-  de gobernanza ya marca como pendiente («antes de cualquier cliente real»), que el cliente acepte por escrito el uso
-  de sus datos (D-5), y las skills A2A del análisis de anuncios construidas y probadas (D-7).
+  de gobernanza ya marca como pendiente («antes de cualquier cliente real»), y que el cliente acepte por escrito el uso
+  de sus datos (D-5). Las skills A2A del análisis de anuncios (D-7) ya están construidas y probadas (PRP-024).
 
 ## 1. Partes afectadas
 
@@ -79,8 +80,9 @@
 **Activos**: el export de Meta del cliente, su registro de ventas, su margen de contribución, los resultados derivados
 y, si se usara, el token de Meta.
 
-La columna «Demostrado» de las skills del análisis la propone la fase 7 del PRP-024 (2026-12-06), **sin firmar**: cada
-celda nombra la prueba que la demuestra, en `tools/growth-nova/pruebas/`, con su contraprueba o sabotaje en rojo.
+La columna «Demostrado» de las skills del análisis la propuso la fase 7 del PRP-024 (2026-12-06), y el 2026-12-12 se
+comprobó que cada prueba citada sigue existiendo: cada celda nombra la prueba que la demuestra, en
+`tools/growth-nova/pruebas/`, con su contraprueba o sabotaje en rojo.
 
 | Amenaza | Control | Demostrado |
 |---|---|---|
@@ -94,6 +96,7 @@ celda nombra la prueba que la demuestra, en `tools/growth-nova/pruebas/`, con su
 | Una traza o un mensaje de error lleva un dato del cliente | lista cerrada de claves de atributo, y el colector vuelve a filtrar al recibir; en pantalla solo el código del error y el id de su traza, y el detalle en la carpeta del workspace (o en `GROWTH_NOVA_HOME` si el error llega antes de saber el workspace) | `anuncios-trazas.ts` (sin el canario en el JSONL; la lista cerrada, con su contraprueba en rojo), `tools/plataforma/pruebas/superficies.ts` («el colector re-filtra al recibir») y `anuncios-cli.ts` («un error de carga», con la fecha de una venta en el detalle y no en pantalla; «un error antes de saber el workspace») |
 | El agente o el colector quedan abiertos a la red | escuchan solo en `127.0.0.1` | `anuncios-trazas.ts` («nada escucha fuera de 127.0.0.1», leído del socket en la tabla del kernel, no de la URL) |
 | Alguien alarga el plazo de un lote sin que el cliente lo pida | la prórroga va en seco salvo con confirmación, con la huella de la petición escrita, y deja constancia. Un disparador de la base rechaza un cambio de plazo sin su constancia, a una fecha distinta de la que ella dice o fechado después del vencimiento: un lote vencido se borra, no se prorroga. El dueño de la base podría quitar el disparador; eso ya no es un descuido sino una decisión | `anuncios-almacen.ts` («el plazo solo se alarga con su prórroga») y `anuncios-plazos.ts` |
+| Un lote se guarda más de lo que permite D-3, con prórrogas o sin ellas | como mucho 90 días desde la carga: lo exigen la carga, la prórroga (en seco y al aplicar), el almacén y una restricción de la base (`gn_lotes_plazo_maximo`). Un lote de antes del tope no se alarga, pero se borra igual | `anuncios-almacen.ts` («la carga se detiene con su código…»: 91 días no carga, 90 sí); `anuncios-plazos.ts` («la prórroga… no pasa de 90 días desde la carga (D-3)» y «D-3 en la base…»). Cinco sabotajes en rojo el 2026-12-12 |
 | Un lote borrado vuelve: alguien le quita la marca de borrado o le escribe contenido otra vez | un disparador: la marca de borrado no vuelve a nulo, y el contenido de un lote solo se vacía, nunca se reescribe | `anuncios-almacen.ts` («el plazo solo se alarga con su prórroga», sus casos de «no vuelve» y «solo se vacía») |
 | La marca o el nombre de un cliente aparecen ante otro | un id no registrado es error, sin marca por omisión; el registro real vive fuera del repo | `lazos-b.ts` (L14: un inquilino sin registrar lanza `InquilinoDesconocido`) y `anuncios-almacen.ts` («inquilinos reales: viven en la carpeta, nunca en el repo») |
 | El proveedor del modelo entrena con las cifras o las guarda más de lo aceptado | la cuenta es del cliente y él acepta sus términos; el acuerdo anota el proveedor y el tipo de cuenta, y el laboratorio le avisa por escrito que revise si entrena con lo que recibe (D-1, D-5) | no: depende de la cuenta del cliente y de los términos de su proveedor, que cambian |
@@ -173,20 +176,20 @@ celda nombra la prueba que la demuestra, en `tools/growth-nova/pruebas/`, con su
   por ejemplo) queda fuera y pide revisión.
 - **D-2 · Quién baja el export de Meta.** **Decidida por el laboratorio el 2026-12-05: el cliente**, con su propio
   acceso, y lo entrega por un canal que él elija. Así el laboratorio no maneja ningún token.
-- **D-3 · Cuánto se guardan los datos del cliente.** Recomendación: 30 días después de entregar el análisis, y luego
-  borrado con constancia.
+- **D-3 · Cuánto se guardan los datos del cliente.** **Decidida por el laboratorio el 2026-12-12: 30 días desde la
+  carga, y como mucho 90**, prórrogas incluidas; luego, borrado con constancia.
   - **Cómo está construido (PRP-024)**: el plazo se fija lote por lote al cargarlo (`--plazo-dias`, sin valor por
-    omisión) y **cuenta desde la carga, no desde la entrega**. Para «30 días después de entregar» hay que cargar con
-    el margen hasta la entrega, o prorrogar al entregar. Si se firma desde la entrega, el CLI tiene que cambiar.
+    omisión: se escribe 30 salvo que el cliente pida otro por escrito) y **cuenta desde la carga, no desde la entrega**.
   - **Prórroga**: solo antes de vencer, con la petición escrita del cliente (se guarda su huella, no su texto) y una
     constancia (`anuncios-prorroga`). Acortar es borrar antes, con su constancia.
-  - **Propuesta para firmar**: un plazo por omisión y un máximo. El cliente pide por escrito más tiempo hasta el
-    máximo, y eso no reabre la AISIA; pasar del máximo sí.
-- **D-4 · Margen de contribución.** Lo da el cliente por escrito, con la base en que lo calcula (con o sin IVA y
-  envío), porque decide el veredicto.
-- **D-5 · Acuerdo con el cliente.** Antes de recibir un archivo, el cliente acepta por escrito qué se hace con sus
-  datos, dónde viven, quién los ve, en qué modelo y con qué tipo de cuenta suya consulta las cifras agregadas, y cuándo
-  se borran. Si su registro de ventas tiene datos personales, la extracción a tres columnas la hace él.
+  - **El máximo**: 90 días desde la carga. El cliente puede pedir por escrito más tiempo hasta ahí, y eso no reabre la
+    AISIA; pasar de 90 sí. El código lo exige (§2 bis).
+- **D-4 · Margen de contribución.** **Decidida por el laboratorio el 2026-12-12, tal como se propuso**: lo da el
+  cliente por escrito, con la base en que lo calcula (con o sin IVA y envío), porque decide el veredicto.
+- **D-5 · Acuerdo con el cliente.** **Decidida por el laboratorio el 2026-12-12, tal como se propuso**: antes de
+  recibir un archivo, el cliente acepta por escrito qué se hace con sus datos, dónde viven, quién los ve, en qué modelo
+  y con qué tipo de cuenta suya consulta las cifras agregadas, y cuándo se borran (D-3). Si su registro de ventas tiene
+  datos personales, la extracción a tres columnas la hace él.
 - **D-6 · El cliente.** **Decidida por el laboratorio el 2026-12-05: entra como inquilino de marca blanca**
   (`tools/growth-nova/src/marca/inquilinos.ts`): la agencia le entrega con su marca, y aquí y en el repo se le nombra
   solo por su id de inquilino. Su registro de inquilino (nombre, marca, textos) vive fuera del repo, junto a sus datos y
@@ -206,7 +209,7 @@ celda nombra la prueba que la demuestra, en `tools/growth-nova/pruebas/`, con su
   contrato, de solo lectura, con su registro de entregas, el CLI del laboratorio, el borrado verificado, las trazas sin
   contenido y el p95 medido. Lo que demuestra cada control está en la columna «Demostrado» del §2 bis.
 
-## 6. Decisión propuesta
+## 6. Decisión
 
 **Mitigar**, solo en el alcance de arriba: un cliente como inquilino de marca blanca, sus datos en la máquina del
 laboratorio, el análisis corrido por el agente A2A en `127.0.0.1`, sin token de Meta, el
@@ -216,4 +219,184 @@ cuenta y sin herramientas, y modo manual. La respuesta de un modelo no reemplaza
 Lo que cae sobre quien no firmó (los compradores del cliente) **no se cubre con el registro de riesgo**: se rediseña,
 y aquí el rediseño es que sus datos no entran.
 
-Firmada por: ____________  Rol: ____________  Fecha: ____________
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-12-12
+
+
+---
+
+## Anexo A · Traer de Meta con un token, en lugar del export (revisión de D-2)
+
+> Fecha: 2026-12-12 (PRP-026, fase 5), con DM-1 a DM-6 decididas el 2026-12-13 · Estado: **firmada** por lisagomez
+> el 2026-12-13. La firma es del laboratorio, al final de este anexo; ningún agente la pone. Viene del borrador
+> `docs/goals/growth-nova-propuestas/aisia-anuncios-conexion-meta.md`.
+>
+> Es la revisión que pide esta AISIA «al dejar que la plataforma llame a Meta con un token». **No la reemplaza: se
+> suma**, y lo que el anexo no cambia sigue como arriba.
+>
+> **Firmarla no abre la conexión.** El código la cierra a workspaces ficticios, sin bandera que la abra. Abrirla a un
+> cliente es un cambio de código posterior, con las condiciones del §A.6.
+>
+> Revisión:
+> - al conectar un segundo cliente;
+> - al pedir un permiso distinto de `ads_read`, o al subir la app de nivel de acceso en Meta;
+> - al cambiar de versión de la API (y otra vez la evidencia contra la sandbox);
+> - al dejar que el agente A2A, el cerebro o un modelo usen la conexión;
+> - al programar `anuncios-trae` para que corra sin una persona;
+> - al guardar el token en otro lugar que un archivo 600 de `GROWTH_NOVA_HOME/secretos/`;
+> - tras un incidente, en particular un token filtrado.
+>
+> Evidencia de lo que ya hace el código (en `main`, PR #430 a #438):
+> - `tools/growth-nova/src/meta/`, `src/laboratorio/meta-cli.ts` y el simulado `src/laboratorio/meta-simulado.ts`;
+> - sus pruebas `tools/growth-nova/pruebas/meta-*.ts` y la regla de estructura de `pruebas/estructura.ts`;
+> - la medición contra la sandbox del laboratorio, `tools/growth-nova/evidencia/sandbox-meta.json` (2026-12-12);
+> - la regla `deny` sobre la carpeta de secretos, CDC firmado el 2026-12-09 (`BITACORA-CDC.md`);
+> - la documentación de Meta citada en el §A.2 y el §A.5, revisada el 2026-12-12: Marketing API *Authorization* y
+>   *Rate Limiting*, Graph API *Access Levels*, y de Business Management *System Users* (*Permissions* e *Install Apps
+>   and Generate Tokens*) y *Business to Business*.
+
+### Qué cambia frente a D-2
+
+Hoy (D-2, decidida el 2026-12-05) el cliente baja su export con su propio acceso, y el laboratorio no maneja ningún
+token. Con la conexión, el laboratorio trae las mismas consultas con un token que alcanza la cuenta del cliente.
+
+- **Lo que gana**: la consulta la arma el código desde los `CAMPOS_*`, con el periodo explícito. Lo que el lector no
+  declara no se puede pedir (RF-123 también del lado de la petición). Y desaparece el paso manual de cada semana.
+- **Lo que cuesta**: el laboratorio pasa a custodiar una credencial del cliente, y lo traído deja de ser lo que el
+  cliente vio y bajó.
+
+**D-2 sigue siendo lo normal.** La conexión es una opción para un cliente que la pida por escrito, solo con las
+condiciones del §A.6.
+
+### Alcance del anexo
+
+- **Cubre**, sumado al alcance de arriba:
+  - traer las consultas que el análisis ya declara para **un** cliente, inquilino de marca blanca (D-6), con un token
+    que alcanza solo su cuenta publicitaria y solo con `ads_read`;
+  - hacerlo por el CLI del laboratorio, en su máquina, cada vez a mano;
+  - cargar lo traído por el mismo camino que un export, con su plazo (D-3), su borrado verificado y su origen en el
+    lote.
+- **No cubre y no autoriza**:
+  - escribir en Meta: ni `ads_management` ni ningún otro permiso de escritura, que la conexión rechaza;
+  - que el agente A2A, el cerebro o un modelo usen la conexión (D-7: el agente sigue sin red hacia Meta);
+  - un token que alcance más de una cuenta;
+  - traer sin una persona que lo corra (un cron o un servicio);
+  - un cliente cuyo acuerdo escrito (D-5) no nombre la conexión.
+
+### A.1 Partes afectadas (además de las del §1)
+
+- **El cliente**, como dueño de la cuenta publicitaria y de la credencial o del acceso que entrega.
+- **Las personas que trabajan en el Business del cliente**: el usuario del sistema actúa a nombre de ese Business.
+- **Meta**, cuyas condiciones de plataforma rigen la app del laboratorio y el uso de lo leído.
+- **El laboratorio**, que pasa a custodiar una credencial ajena.
+
+Los compradores del cliente no entran por aquí: Insights entrega cifras agregadas por campaña, conjunto, anuncio y día,
+sin datos de una persona. Los nombres de campañas y anuncios son texto del cliente y se tratan como arriba.
+
+### A.2 Daños posibles SIN atacante
+
+- **«Traído» se lee como «lo mismo que el export».** Pueden diferir las columnas, la atribución, la zona horaria de
+  la cuenta y las cifras que Meta rehace después (refresco, conversiones tardías). La equivalencia con el export del
+  Administrador de anuncios **no está medida**: la sandbox respondió sin filas el 2026-12-12.
+- **El token dura más que el acuerdo.** Meta ofrece dos caducidades para el token de un usuario del sistema, «Never
+  expires» y «Valid for 60 days» (`set_token_expires_in_60_days`), y se elige al generarlo. El de la sandbox caduca a
+  los 60 días porque así se eligió. El código no mira la caducidad: lo hace una persona al generarlo (DM-2).
+- **El token alcanza después más de lo que alcanzaba al conectar.** La comprobación de permisos exactos y de una sola
+  cuenta corre al conectar (`anuncios-conecta`), no en cada `anuncios-trae`. Si el cliente le da al usuario del
+  sistema otra cuenta, el código sigue pidiendo solo la declarada, pero el token custodiado ya alcanza más.
+- **Leer a un anunciante real con una app que Meta no habilitó para eso.** Lo que dice su documentación, revisada el
+  2026-12-12:
+  - Leer las cuentas de otros pide **acceso avanzado** a `ads_read`: «If your app is managing other people's ad
+    accounts, you need advanced access» (Marketing API, *Authorization*). Y el avanzado exige la **verificación del
+    negocio**, a veces con revisión de la app: «Business Verification is required to get Advanced Access» (Graph API,
+    *Access Levels*). No se encontró si una cuenta compartida como socio cuenta como propia; la regla literal dice que
+    no.
+  - El nivel por omisión de la Marketing API, **Limited**, es «For development only. Not for production apps running
+    for live advertisers», con un usuario del sistema y 600 + 400 × anuncios activos llamadas de Insights por hora y
+    cuenta. **Full** se obtiene con App Review, al menos 500 llamadas en 15 días y menos del 15 % de errores (*Rate
+    Limiting*). La medición del 2026-12-12 contra la sandbox hizo 8.
+  - Hacerlo sin eso expone la app del laboratorio a un bloqueo, y al cliente a quedarse sin análisis a mitad del
+    acuerdo. Por eso va de condición en DM-1.
+
+### A.2 bis Con atacante: el C3 de esta revisión
+
+**Activos**: el token del cliente, el secreto de la app con que se firma cada llamada y lo traído.
+
+Cada celda de «Demostrado» nombra la prueba en `tools/growth-nova/pruebas/`, con su contraprueba o sabotaje en rojo.
+
+| Amenaza | Control | Demostrado |
+|---|---|---|
+| El token aparece en pantalla, en una traza, en la base, en un error, en un lote, en argv o en el entorno | solo se lee de un archivo 600 propio; la base guarda su huella; en pantalla, presencia y largo | `meta-conexion.ts`: «el canario del token no sale…», «el secreto solo se lee de un archivo 600 propio…», «ni meta/ ni el CLI de Meta tocan el entorno…»; `meta-trae.ts`: «una traza por llamada a Meta, sin URL, token, cuenta ni nombres» |
+| Un agente de Claude Code lee el archivo del token | regla `deny` de `Read` y `Edit` sobre la carpeta de secretos; un `cat` con la ruta escrita también sale negado | medido en sesiones nuevas (PRP-026, Aprendizajes del 2026-12-08 y del 2026-12-09). **Hueco declarado**: un `node -e` que arma la ruta pasa |
+| Otro proceso del mismo usuario del sistema operativo lee el archivo | hoy ninguno: los permisos 600 no separan procesos del mismo usuario. DM-5: un usuario aparte, antes de abrir | **no**: brecha declarada, se cierra con DM-5 |
+| Un token filtrado se usa desde otra máquina | «Require App Secret»: Meta rechaza la llamada sin `appsecret_proof` | `meta-cliente.ts`: «appsecret_proof en cada llamada…»; **medido contra Meta**: 400 con código 100 (`evidencia/sandbox-meta.json`). No protege si se lleva también el secreto de la app |
+| La conexión escribe en Meta | solo GET a una lista cerrada de rutas; los permisos concedidos tienen que ser exactamente los declarados | `meta-cliente.ts`: «solo lectura y lista cerrada…» (sabotajes POST, DELETE, ruta fuera y `fields` fuera); `meta-conexion.ts`: «un permiso o una cuenta de más no conectan…», «H10: ads_management ya no se declara…» y la excepción con nombre de `public_profile` |
+| El token alcanza otra cuenta | `/me/adaccounts` al conectar: exactamente una, la declarada | `meta-conexion.ts` (caso de dos cuentas); medido contra Meta: una. Solo al conectar (§A.2); en cada `trae`, con DM-4 |
+| El token se manda a otro host, por ejemplo con `--meta` hacia un proceso que escucha en otro puerto de 127.0.0.1 | la conexión guarda su host, y el token va solo ahí; una conexión sin host es de Meta | `meta-trae.ts`: «anuncios-trae no manda el token a otro host…» (el otro simulado no recibe ninguna llamada); `meta-conexion.ts`: «el token va solo al host contra el que se conectó…»; `meta-evidencia.ts`. Lo encontró el revisor fresco de la fase 5 |
+| El token sale por la URL de la página siguiente | el token va en la cabecera; la página siguiente se pide con el cursor, nunca con la URL de Meta; otro host, otra ruta o una redirección se rechazan | `meta-cliente.ts`: «trae página por página…» y «la página siguiente hacia otro host u otra ruta no se pide…» |
+| Lo traído para un cliente aparece en otro workspace | la conexión es por workspace, con RLS forzada en dos niveles | `meta-conexion.ts`: «la conexión de un workspace no sirve en otro de la misma agencia» (dos sabotajes de la política) |
+| El agente A2A o un modelo usan la conexión | solo el CLI del laboratorio y el simulado importan `meta/`; el rol del agente no lee `gn_conexiones` | `estructura.ts`: «la conexión con Meta solo entra por el CLI del laboratorio y el simulado…»; `meta-conexion.ts`: «el agente no lee gn_conexiones…» |
+| Un workspace real se conecta por descuido | solo conectan y traen los inquilinos ficticios del registro del repo, que entran por un PR. Uno de la carpeta del laboratorio que se diga ficticio no basta (revisor fresco, hallazgo 9) | `meta-conexion.ts`: «un workspace real no conecta, aunque esté registrado; uno de la carpeta que se diga ficticio tampoco…»; `meta-trae.ts`: «sin conexión, sin el archivo del token o en un workspace real, no se llama a Meta…» |
+| Un token revocado o vencido se reintenta hasta bloquear la app | un token inválido no se reintenta y pide reconectar; un límite largo no se espera | `meta-cliente.ts`: «límites…»; `meta-trae.ts`: «un límite largo no se espera…». El subcódigo real de un token revocado **no está medido** |
+| Apagar ya | borrar el archivo del token detiene el siguiente `anuncios-trae`; `anuncios-desconecta` deja constancia. En Meta, el cliente quita al socio y el laboratorio anula el token (`oauth/revoke`), las dos cosas a mano | `meta-conexion.ts`: «el interruptor de apagado…» y «desconectar borra el token y deja la constancia…». Anular en Meta: **no** lo hace el código |
+
+### A.3 Severidad × probabilidad × reversibilidad
+
+| Daño | Severidad | Probabilidad, con los controles | Reversibilidad |
+|---|---|---|---|
+| Se filtra el token de un cliente | alta: da lectura de su cuenta | baja: archivo 600, regla `deny`, `appsecret_proof`, canario | parcial: el cliente lo revoca, pero lo leído ya salió |
+| Lo traído se toma por el export y cambia una decisión | media | media mientras no se mida la equivalencia | sí: se vuelve a analizar con el export |
+| El token sigue vivo después del acuerdo | media | media: depende de que alguien desconecte y revoque | sí: revocarlo |
+| El token alcanza otra cuenta después de conectar | alta | baja: depende de un cambio en el Business del cliente | sí, si se ve: hoy no se vuelve a mirar; con DM-4, en cada `trae` |
+
+### A.4 Mitigaciones
+
+Las del §A.2 bis, ya construidas, más las que pide cada decisión del §A.5 antes de abrir.
+
+### A.5 Decisiones del laboratorio
+
+- **DM-1 · De quién es el token.** **Decidida por el laboratorio el 2026-12-13: (b), con condición.**
+  - **Cómo**: el cliente comparte su cuenta publicitaria con el Business del laboratorio como socio, solo con la tarea
+    `ANALYZE` («Run reports»). El laboratorio la asigna a un usuario del sistema propio, uno por cliente para mantener
+    «una sola cuenta», con un token que lleva solo `ads_read`. Es la vía que documenta Meta («proxied assets»).
+  - **La condición**: antes del primer cliente, el negocio del laboratorio está verificado ante Meta, la app tiene
+    acceso avanzado a `ads_read` y el nivel de la Marketing API que Meta pida para un anunciante real (hoy, según su
+    documentación, Full). Sin eso no se abre. Si una cuenta compartida cuenta como propia se pregunta a Meta; no se
+    supone.
+  - **Cómo corta el cliente**: quitando al laboratorio como socio («Remove partner») o solo esa cuenta
+    (`DELETE act_<id>/agencies`). No puede anular el token del laboratorio, porque no tiene el secreto de la app: lo
+    anula el laboratorio (`GET oauth/revoke`) al desconectar.
+  - **Por qué no (a)**: el laboratorio custodiaría el secreto de una app ajena, y con él y un token válido se renueva
+    sin fin. Además el código lee un solo secreto de app.
+- **DM-2 · Caducidad.** **Decidida el 2026-12-13: 60 días**, nunca «sin caducidad». Se genera con
+  `set_token_expires_in_60_days`, lo renueva una persona con el cliente y la fecha va al acuerdo. Al terminar el
+  trabajo, el laboratorio desconecta y anula el token.
+- **DM-3 · Equivalencia con el export.** **Decidida el 2026-12-13, tal como se propuso**: con el primer cliente, traer
+  y pedir también su export del mismo periodo, y comparar el resultado del análisis sobre los dos lotes. Una diferencia
+  se explica (cifras que Meta rehízo, atribución) antes de dejar de pedir el export.
+- **DM-4 · Volver a comprobar en cada `trae`.** **Decidida el 2026-12-13: sí.** Son dos llamadas más
+  (`/me/permissions` y `/me/adaccounts`), y un permiso o una cuenta de más detienen la carga como al conectar. Es un
+  cambio de código con su prueba, antes de abrir.
+- **DM-5 · El usuario del sistema operativo.** **Decidida el 2026-12-13: un usuario aparte.** `anuncios-conecta` y
+  `anuncios-trae` corren con un usuario de Linux dueño de `secretos/`, y la sesión del agente no puede leer el token ni
+  con `node -e`. Lo crea el laboratorio, porque la sesión del agente no tiene `sudo`. Es trabajo antes de abrir, con
+  su prueba: desde la sesión del agente, el archivo no se lee.
+- **DM-6 · Qué dice el acuerdo (D-5).** **Decidida el 2026-12-13, tal como se propuso**: que el laboratorio tiene
+  acceso de socio con `ANALYZE` y custodia un token de 60 días, dónde lo guarda, qué lee (las consultas declaradas,
+  solo lectura), cómo corta el acceso el cliente y que el laboratorio desconecta y anula el token al terminar.
+
+### A.6 Decisión
+
+**Mantener D-2 por omisión, y mitigar** la conexión para un cliente solo cuando se cumpla todo esto:
+
+- la AISIA de datos reales, firmada (con D-3 a D-5): hecho el 2026-12-12;
+- DM-1 a DM-6, decididas: hecho el 2026-12-13;
+- lo que piden antes de abrir: la verificación del negocio, el acceso avanzado y el nivel de Meta (DM-1), la
+  comprobación en cada `trae` (DM-4) y el usuario aparte (DM-5), cada cosa con su prueba o su constancia;
+- el C3 del §A.2 bis, con su columna «Demostrado» aceptada al firmar, y sus dos «no» cerrados por DM-4 y DM-5;
+- el acuerdo escrito del cliente que nombre la conexión (DM-6);
+- el cambio de código que abra solo ese inquilino, con una prueba de que los demás reales siguen cerrados;
+- con ese primer cliente, la comparación con su export (DM-3).
+
+Hasta entonces, la conexión sirve solo a workspaces ficticios y a la sandbox del laboratorio.
+
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-12-13

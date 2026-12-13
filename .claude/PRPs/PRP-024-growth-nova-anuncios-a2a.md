@@ -10,7 +10,7 @@
 > otro en `tools/plataforma`
 > **Spec**: no hay una nueva. El QUÉ del análisis está cerrado en la spec 019, enmienda del 2026-12-04 (RF-97 a
 > RF-105, `.claude/specs/019-plataforma-t25/spec.md`), y el QUÉ de cómo se expone está en las decisiones D-6 y D-7 de
-> la AISIA de datos reales (`docs/goals/growth-nova-propuestas/aisia-anuncios-datos-reales.md`, **sin firmar**). Este
+> la AISIA de datos reales (`.claude/gobernanza/AISIA-growth-nova-anuncios.md`, **firmada el 2026-12-12**). Este
 > PRP cierra el CÓMO y no re-litiga ninguno de los dos.
 > **CDC aplicable**: **no**. No cambia modelo, skill de `.claude/skills/`, prompt, plantilla, `settings.json`,
 > `.mcp.json` ni `.claude/gates.json`. Las tres skills nuevas son entradas del contrato, deterministas y sin modelo,
@@ -143,7 +143,7 @@ gasto queda reproducible y defendible.
 
 ### Referencias
 
-- `docs/goals/growth-nova-propuestas/aisia-anuncios-datos-reales.md`: alcance, §2 bis (las dos celdas «por
+- `.claude/gobernanza/AISIA-growth-nova-anuncios.md` (firmada el 2026-12-12): alcance, §2 bis (las dos celdas «por
   demostrar»), §4 (borrado, solo agregados, modo manual) y §5 (D-1 a D-7).
 - `.claude/gobernanza/AISIA-growth-nova.md` (firmada el 2026-11-29): construir con sintéticos en loopback cabe en
   ella. Las condiciones para salir de loopback están en su §2 bis.
@@ -818,4 +818,4 @@ títulos de más, un solo anuncio y conjuntos repetidos. En la plataforma, la pr
 
 ---
 
-*PRP aprobado el 2026-12-05 y construido del 2026-12-05 al 2026-12-06: fases 1 y 2 en el #414, 3 y 4 en el #416, la 5 en el #417, la 6 en el #418 y la 7 en el PR que trae esta línea. Queda la firma de la AISIA de datos reales (D-3 a D-5).*
+*PRP aprobado el 2026-12-05 y construido del 2026-12-05 al 2026-12-06: fases 1 y 2 en el #414, 3 y 4 en el #416, la 5 en el #417, la 6 en el #418 y la 7 en el PR que trae esta línea. La AISIA de datos reales, con D-3 a D-5, la firmó el laboratorio el 2026-12-12.*

@@ -7,6 +7,7 @@
  */
 import { z } from 'zod';
 import { aAyuda, aSkills, aToolsList, huellaContrato, type Contrato } from '../../plataforma/dist/index.js';
+import { PLAZO_MAXIMO_DIAS } from './anuncios/plazos.js';
 
 const respuesta = z.strictObject({ respuesta: z.strictObject({ texto: z.string().min(1).max(4000), valor: z.unknown().optional() }) });
 const eleccion = z.strictObject({ eleccion: z.strictObject({ opcion: z.string().min(1), cita: z.string().min(1).max(1000) }) });
@@ -76,7 +77,7 @@ export const CONTRATO_GROWTH_NOVA: Contrato = {
       entrada: z.strictObject({
         inquilino: INQUILINO, tipo: TIPO_DE_CARGA, insights: z.string().optional(), embudo: z.string().optional(), accion: z.union([z.string(), z.array(z.string())]).optional(),
         dimension: z.string().optional(), control: z.string().optional(), etapaMeta: z.string().optional(), etapaRegistro: z.string().optional(),
-        registro: z.string().optional(), margen: z.string().optional(), base: z.string().optional(), plazoDias: z.number().int().positive(), persona: z.string(),
+        registro: z.string().optional(), margen: z.string().optional(), base: z.string().optional(), plazoDias: z.number().int().positive().max(PLAZO_MAXIMO_DIAS), persona: z.string(),
       }),
     },
     {
@@ -134,7 +135,7 @@ export const CONTRATO_GROWTH_NOVA: Contrato = {
         inquilino: INQUILINO, tipo: z.enum(['semanas', 'clinica', 'conciliacion', 'componentes', 'prueba_ab']), desde: z.string(), hasta: z.string(),
         accion: z.union([z.string(), z.array(z.string())]), dimension: z.string().optional(), estudio: z.string().optional(), control: z.string().optional(),
         etapaMeta: z.string().optional(), etapaRegistro: z.string().optional(), registro: z.string().optional(), margen: z.string().optional(), base: z.string().optional(),
-        meta: z.string().optional(), plazoDias: z.number().int().positive(), persona: z.string(),
+        meta: z.string().optional(), plazoDias: z.number().int().positive().max(PLAZO_MAXIMO_DIAS), persona: z.string(),
       }),
     },
     { nombre: 'cola_hil', titulo: 'Cola de aprobaciones', efecto: 'lee', permiso: 'growth-nova:aprobar', cli: { comando: 'cola' }, superficies: [], descripcion: 'Lo irreversible que espera aprobación, con su huella. Nada de esto se ejecutó.', entrada: z.strictObject({}) },

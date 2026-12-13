@@ -18,7 +18,7 @@ import { esquemaLecturaClinica, leeContactosDeMeta } from '../cerebro/clinica.js
 import { leeEmbudo, type Embudo } from '../cerebro/embudo.js';
 import { CAMPOS_SEMANA_DE_ANUNCIO, leeSemanasDeAnuncio, type SemanaDeAnuncio } from '../cerebro/semanas.js';
 import type { Ambito } from '../marca/inquilinos.js';
-import { DIA_MS } from './plazos.js';
+import { DIA_MS, PLAZO_MAXIMO_DIAS } from './plazos.js';
 import { huellaDelMargen, type TipoDeLote } from './tipos.js';
 
 export { esDelAnalisis, huellaDelMargen, TIPOS_DEL_ANALISIS, TIPOS_DEL_CEREBRO, type TipoDeLote, type TipoDelAnalisis } from './tipos.js';
@@ -153,7 +153,7 @@ export function preparaLote(e: EntradaDeLote): LoteListo {
   const parsed = esquemaLectura.safeParse(e.lectura);
   if (!parsed.success) throw new LoteRechazado('lectura-invalida', parsed.error.issues.map((i) => `${i.path.join('.') || 'raíz'}: ${i.message}`).join('; '));
   const lectura = parsed.data;
-  if (!Number.isInteger(e.plazoDias) || e.plazoDias < 1) throw new LoteRechazado('plazo-invalido', 'el plazo de retención (D-3) es un número entero de días, sin valor por omisión');
+  if (!Number.isInteger(e.plazoDias) || e.plazoDias < 1 || e.plazoDias > PLAZO_MAXIMO_DIAS) throw new LoteRechazado('plazo-invalido', `el plazo de retención (D-3) es un número entero de días, de 1 a ${PLAZO_MAXIMO_DIAS}, sin valor por omisión`);
   const datos = datosDe(lectura, json(e.export, 'export'));
   const concilia = CON_REGISTRO.has(lectura.tipo);
   if (concilia !== (e.registro != null)) throw new LoteRechazado('falta-archivo', concilia ? 'la conciliación y la clínica piden el registro de ventas' : 'solo la conciliación y la clínica llevan registro de ventas');

@@ -4,7 +4,7 @@
 > la pone.
 >
 > Es la revisión que pide el PRP-025 para el vertical dental: la AISIA de datos reales
-> (`aisia-anuncios-datos-reales.md`, aquí al lado, también sin firmar) no nombra a los pacientes ni al sector salud en
+> (`.claude/gobernanza/AISIA-growth-nova-anuncios.md`, firmada el 2026-12-12) no nombra a los pacientes ni al sector salud en
 > su §1, y no cubre el cerebro (propuestas, decisiones, órdenes y seguimiento). **Esta revisión no la reemplaza: se
 > suma.** Sin la de datos reales firmada, esta no habilita nada. Al firmarse, entra como anexo de la AISIA de datos
 > reales firmada (`.claude/gobernanza/AISIA-growth-nova-anuncios.md`) y este borrador se borra.
@@ -49,7 +49,7 @@
   - aplicar algo en Meta, usar un token de Meta o decidir sin una persona;
   - un narrador con modelo, o instrucciones para el modelo de la clínica dentro del paquete (CDC aparte).
 - **Firmar esto no basta para empezar.** Además hacen falta:
-  - la AISIA de datos reales firmada, con D-3 a D-5;
+  - la AISIA de datos reales firmada, con D-3 a D-5 (hecho el 2026-12-12);
   - el CDC del catálogo 0.3.0 firmado (`cdc-catalogo-propuestas.md`, aquí al lado);
   - el contrato del producto con `/new-app`;
   - el acuerdo escrito con la clínica (D-5), con lo que esta revisión le suma (DD-3);

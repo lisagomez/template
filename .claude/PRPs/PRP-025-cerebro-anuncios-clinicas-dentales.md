@@ -207,7 +207,7 @@ La transcripción y la revisión completas están en `docs/goals/growth-nova-cer
 
 - `.claude/PRPs/PRP-024-growth-nova-anuncios-a2a.md`: almacén con RLS en dos niveles, skills, registro de entregas,
   CLI, borrado verificado, trazas y p95. Sus Gotchas y Aprendizajes aplican tal cual.
-- `docs/goals/growth-nova-propuestas/aisia-anuncios-datos-reales.md` (sin firmar): §1 partes, §2 daños, §4 «Modo
+- `.claude/gobernanza/AISIA-growth-nova-anuncios.md` (firmada el 2026-12-12): §1 partes, §2 daños, §4 «Modo
   manual» y «Atribución no es causa», §5 D-1 a D-7, y los disparadores de revisión de la cabecera.
 - `.claude/gobernanza/AISIA-growth-nova.md` (firmada el 2026-11-29): construir con sintéticos en loopback cabe en ella.
 - `.claude/specs/019-plataforma-t25/spec.md`: RF-72 a RF-77 (modos y RF-77: lo que sube el gasto espera a una persona

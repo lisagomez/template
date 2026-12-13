@@ -14,7 +14,7 @@ import { verificaEntrega, type Entrega, type LoteDeEntrega, type RegistroDeEntre
 import { reproducePropuestas, SKILL_PROPUESTAS, type LectorDePropuestas, type Reproduccion } from '../anuncios/propuestas.js';
 import { cargaCatalogo, type Catalogo } from '../cerebro/catalogo.js';
 import { conteoDe, deContenido, hallaEnArchivos, testigosDe } from '../anuncios/borrado.js';
-import { prorrogado, type Prorroga, type Vencimiento } from '../anuncios/plazos.js';
+import { pasaDelMaximo, prorrogado, type Prorroga, type Vencimiento } from '../anuncios/plazos.js';
 import type { RegistroDeVentas } from '../creativos/conciliacion.js';
 import { rutaDesde } from '../comun/ruta.js';
 
@@ -200,12 +200,12 @@ export class AlmacenDeAnuncios implements LectorDeLotes, LectorDePropuestas, Reg
   }
 
   /** Lo que el laboratorio ve de un lote vivo antes de borrarlo: su tipo y cuántas filas tiene. Sin una cifra. */
-  async resumen(a: Ambito, lote: string): Promise<{ tipo: TipoDeLote; filas: number; venceEn: string } | null> {
+  async resumen(a: Ambito, lote: string): Promise<{ tipo: TipoDeLote; filas: number; cargadoEn: string; venceEn: string } | null> {
     const r = await enInquilino(this.db, ajustes(a), ROL_CARGA, (tx) => tx.query<Crudo>(`select ${COLUMNAS} from gn_lotes where lote = $1 and borrado_en is null`, [lote]));
     const x = r.rows[0];
     if (!x) return null;
     const l = deCrudo(x);
-    return { tipo: l.tipo, filas: conteoDe(l.datos, l.registro?.ventas.length ?? 0), venceEn: l.venceEn };
+    return { tipo: l.tipo, filas: conteoDe(l.datos, l.registro?.ventas.length ?? 0), cargadoEn: l.cargadoEn, venceEn: l.venceEn };
   }
 
   /**
@@ -294,16 +294,18 @@ export class AlmacenDeAnuncios implements LectorDeLotes, LectorDePropuestas, Reg
 
   /**
    * Alarga el plazo de un lote vivo que no ha vencido. La prórroga y el cambio van en la misma transacción, y la base
-   * rechaza un cambio de plazo sin su prórroga. `null` si el lote no existe en este workspace o ya se borró.
+   * rechaza un cambio de plazo sin su prórroga. `null` si el lote no existe en este workspace o ya se borró;
+   * `pasa-del-maximo` si vencería más de 90 días después de su carga (D-3).
    */
-  async prorroga(a: Ambito, lote: string, o: { dias: number; huellaPeticion: string; persona: string; confirmadaPor: string; ahora?: Date }): Promise<Prorroga | 'vencido' | null> {
+  async prorroga(a: Ambito, lote: string, o: { dias: number; huellaPeticion: string; persona: string; confirmadaPor: string; ahora?: Date }): Promise<Prorroga | 'vencido' | 'pasa-del-maximo' | null> {
     const ahora = o.ahora ?? new Date();
     return enInquilino(this.db, ajustes(a), ROL_CARGA, async (tx) => {
-      const x = (await tx.query<{ vence_en: Date }>('select vence_en from gn_lotes where lote = $1 and borrado_en is null', [lote])).rows[0];
+      const x = (await tx.query<{ vence_en: Date; cargado_en: Date }>('select vence_en, cargado_en from gn_lotes where lote = $1 and borrado_en is null', [lote])).rows[0];
       if (!x) return null;
       const venceAntes = new Date(x.vence_en).toISOString();
       const venceDespues = prorrogado(venceAntes, o.dias, ahora);
       if (!venceDespues) return 'vencido';
+      if (pasaDelMaximo(new Date(x.cargado_en).toISOString(), venceDespues)) return 'pasa-del-maximo';
       const p: Prorroga = { lote, venceAntes, venceDespues, huellaPeticion: o.huellaPeticion, persona: o.persona, confirmadaPor: o.confirmadaPor, en: ahora.toISOString() };
       await tx.query(
         `insert into gn_prorrogas (agencia, espacio, lote, vence_antes, vence_despues, huella_peticion, persona, confirmada_por, en)
