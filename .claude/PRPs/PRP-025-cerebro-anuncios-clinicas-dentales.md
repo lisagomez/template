@@ -759,9 +759,9 @@ Decisiones tomadas al construirla:
 - **Lo de papel**:
   - el README de growth-nova, con la vista, el caso de uso con la clínica y su medida;
   - el manifiesto del producto;
-  - la revisión de la AISIA para el vertical dental, sin firmar
-    (`docs/goals/growth-nova-propuestas/aisia-anuncios-clinicas-dentales.md`, con DD-1 a DD-5);
-  - el CDC del catálogo, con el diff y los dos validate en verde.
+  - la revisión de la AISIA para el vertical dental, con DD-1 a DD-5: firmada el 2026-12-13 como anexo B de
+    `.claude/gobernanza/AISIA-growth-nova-anuncios.md`;
+  - el CDC del catálogo, con el diff y los dos validate en verde: firmado el 2026-12-13 (`BITACORA-CDC.md`).
 **Objetivo**: sistema funcionando de punta a punta y documentado.
 **Validación**:
 - [x] `npm --prefix tools/growth-nova run prueba` y `npm run prueba:tools -- trio growth-nova` en verde;

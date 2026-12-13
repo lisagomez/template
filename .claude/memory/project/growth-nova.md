@@ -2,6 +2,11 @@
 
 **Al día al:** 2026-12-13
 
+> 13/12 (tarde): **firmados el anexo B (clínica dental, DD-1 a DD-5) y el CDC del catálogo 0.3.0** (rama
+> `growth-nova/firmas-pendientes`). DD-1 solo «contacto»; DD-2 conteos chicos con condiciones; DD-3 y DD-4 como se
+> propusieron; DD-5 regla `deny` de la carpeta, su CDC antes de la primera clínica. Falta para una clínica: contrato,
+> acuerdo, el CDC de DD-5, la carga solo con «contacto» y el cambio que abra ese inquilino.
+
 > 13/12: **AISIA de datos reales firmada** (lisagomez, la línea dice 12/12; firmó a las 03:23 del 13) y su **anexo A,
 > la conexión con Meta, firmado el 13/12**. Viven juntas en `.claude/gobernanza/AISIA-growth-nova-anuncios.md`; los dos
 > borradores se borraron (rama `growth-nova/aisia-anuncios-firma`).
