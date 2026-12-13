@@ -10,14 +10,21 @@
  *  - ventana de atención (CSW): 24 h desde el último mensaje DEL CLIENTE; fuera de ella solo
  *    plantillas;
  *  - ventana de entrada gratuita (FEP): si el cliente llega por un anuncio Click-to-WhatsApp y se
- *    le responde dentro de 24 h, esa respuesta es gratis y se abre una ventana de 72 h en la que
- *    cualquier mensaje es gratis;
+ *    le responde dentro de 24 h, esa respuesta es gratis y se abre una ventana en la que cualquier
+ *    mensaje es gratis;
  *  - desde el 1/oct/2026 se cobran los mensajes de servicio (a la tarifa de utilidad del país) y
  *    la utilidad dentro de la ventana.
+ * La FEP NO dura 72 h: ese plazo era de la tarificación por conversación, deprecada desde el
+ * 1/jul/2025, y de ahí salió el error de esta tarjeta hasta el 2026-12-13. Meta hoy solo da el TOPE
+ * («may remain open for up to 7 days») y no dice qué la cierra antes; el fin real llega en
+ * `conversation.expiration_timestamp` del webhook «sent». Fuente: la entrada
+ * `ventana_entrada_gratuita` del glosario de Meta (consultada el 2026-12-04). La FEP corre desde la
+ * respuesta que la abre, no desde el clic.
  * NO verificado en la página de Meta: el cupo de 1,000 mensajes de servicio gratis por número al
- * mes (lo publican 360dialog, techweez, SendPulse y otros proveedores el 28-29/09/2026), el
- * `type` con el que llegan esos mensajes del cupo, y desde cuándo corren las 72 h (se toma desde
- * la respuesta que abre la ventana). Van marcados en la tarjeta.
+ * mes (lo publican 360dialog, techweez, SendPulse y otros proveedores el 28-29/09/2026) y el
+ * `type` con el que llegan esos mensajes del cupo. Van marcados en la tarjeta.
+ * SUPUESTO del simulador: la FEP dura el tope entero. Si Meta la cierra antes, el costo real sale
+ * MAYOR que el simulado; el canal real debe leer el fin del webhook (pendiente: hoy no se lee).
  */
 import { DIA, HORA } from '../comun/base.js';
 import type { CategoriaPlantilla } from './mensajes.js';
@@ -79,7 +86,8 @@ export interface Ventanas {
 }
 
 export const VENTANA_ATENCION = 24 * HORA;
-export const VENTANA_ENTRADA_GRATIS = 72 * HORA;
+/** El TOPE de la FEP según Meta («up to 7 days»); el simulador la usa entera (ver el encabezado). */
+export const VENTANA_ENTRADA_GRATIS = 7 * DIA;
 
 export const atencionAbierta = (v: Ventanas, ahora: number): boolean =>
   v.ultimoDelCliente !== undefined && ahora < v.ultimoDelCliente + VENTANA_ATENCION;
@@ -94,7 +102,7 @@ export function registraEntrante(v: Ventanas, instante: number, deAnuncio: boole
   return siguiente;
 }
 
-/** Salió un mensaje nuestro: si responde a un anuncio dentro de 24 h, abre la FEP de 72 h. */
+/** Salió un mensaje nuestro: si responde a un anuncio dentro de 24 h, abre la FEP (hasta 7 días). */
 export function registraSaliente(v: Ventanas, instante: number): Ventanas {
   if (v.anuncioSinResponder !== undefined && instante < v.anuncioSinResponder + VENTANA_ATENCION && !entradaGratisAbierta(v, instante)) {
     const resto: Ventanas = { ...v };

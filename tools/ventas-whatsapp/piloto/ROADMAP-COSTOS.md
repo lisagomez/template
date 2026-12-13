@@ -13,7 +13,7 @@
 | tipoDeCambio | 18.5 | ficticio | MXN por USD, fijo para el ejercicio |
 | pymesPorMes | [1,1,3,3,10,40,100,130,160,190,220,250] | ficticio | meses 1-4: piloto (fases 0-3); 5-7: multi-pyme (fase 4); 8-12: escala (fase 5) |
 | conversacionesPorPymeMes | 600 | ficticio | 20 al día: una pyme de comida o boutique local |
-| fraccionDesdeAnuncio | 0.4 | ficticio | conversaciones que nacen de un anuncio Click-to-WhatsApp (72 h gratis) |
+| fraccionDesdeAnuncio | 0.4 | ficticio | conversaciones que nacen de un anuncio Click-to-WhatsApp (hasta 7 días gratis) |
 | mensajesPorConversacion | 2.72 | medido | mensajes del negocio por conversación, laboratorio con cola larga |
 | llamadasModeloPorConversacion | 0.3 | medido | con el enrutador determinista (sin él: 2.12) |
 | tokensPorLlamada | 210 | medido | tokens ESTIMADOS del modelo simulado; el real: no medido |
