@@ -11,7 +11,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Ambito } from '../dist/index.js';
-import { abreBase } from '../dist/pglite/index.js';
+import { PGlite } from '@electric-sql/pglite';
+import { abreBase, aplicaMigracion } from '../dist/pglite/index.js';
 import { ejecutaAnuncios } from '../dist/laboratorio/anuncios-cli.js';
 import { ACCION_PLANTADA } from '../dist/sinteticos/index.js';
 import { A, AHORA, CANARIO, cargaDos, conInquilino, limpia, loteDe, MARGEN, mundo, REPO } from './_anuncios.ts';
@@ -30,7 +31,7 @@ function peticion() {
   return { ruta: join(dir, 'peticion.txt'), huella: `sha256:${createHash('sha256').update(texto).digest('hex')}`, limpia: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
-test('la prórroga: en seco no cambia nada; aplicada alarga el plazo con la huella de la petición y deja constancia', async () => {
+test('la prórroga: en seco no cambia nada; aplicada alarga el plazo con la huella de la petición y deja constancia; no pasa de 90 días desde la carga (D-3)', async () => {
   const m = mundo();
   const pet = peticion();
   try {
@@ -53,7 +54,11 @@ test('la prórroga: en seco no cambia nada; aplicada alarga el plazo con la huel
     const vencen = (await corre(hoy('anuncios-vencidos', '--inquilino', A.espacio, '--dias', '40'))).salida;
     assert.doesNotMatch(vencen, new RegExp(l.componentes), 'el prorrogado ya no vence en 40 días');
     assert.match(vencen, new RegExp(`${l.conciliacion} +conciliacion +vence en 30 días`), 'el otro lote sigue igual');
-    assert.equal((await corre(prorroga(10, '--aplicar', '--confirmada-por', 'duena'))).codigo, 0, 'una segunda prórroga');
+    for (const extra of [[], ['--aplicar', '--confirmada-por', 'duena']]) {
+      const pasa = await corre(prorroga(1, ...extra));
+      assert.equal(pasa.codigo, 1, `90 días justos desde la carga es el máximo (D-3): ${pasa.salida}`);
+      assert.match(pasa.salida, new RegExp(`vencería el ${fecha(91)}, y un lote vive como mucho 90 días desde su carga \\(D-3\\)`));
+    }
     assert.deepEqual([...new Set(salidas.map((s) => (s.includes(CANARIO) || !limpia(s) ? 'sucia' : 'limpia')))], ['limpia'], 'el texto de la petición no sale en pantalla');
 
     const b = await abreBase(m.h.base);
@@ -61,8 +66,8 @@ test('la prórroga: en seco no cambia nada; aplicada alarga el plazo con la huel
       const p = await b.almacen.prorrogas(A);
       assert.deepEqual(p.map((x) => [x.lote, x.venceAntes, x.venceDespues, x.huellaPeticion, x.confirmadaPor]), [
         [l.componentes, fecha(30), fecha(90), pet.huella, 'duena'],
-        [l.componentes, fecha(90), fecha(100), pet.huella, 'duena'],
-      ]);
+      ], 'la que pasaba del máximo no dejó fila');
+      assert.equal(await b.almacen.prorroga(A, l.componentes, { dias: 1, huellaPeticion: pet.huella, persona: 'p', confirmadaPor: 'duena', ahora: AHORA }), 'pasa-del-maximo', 'el almacén también lo exige');
     } finally { await b.cierra(); }
   } finally { pet.limpia(); m.limpia(); }
 });
@@ -105,4 +110,34 @@ test('el aviso: un lote vencido sale al final de cada comando de su workspace y 
     assert.match(borra.salida, new RegExp(`\\naviso: 1 lote\\(s\\) vencido\\(s\\) en ${A.espacio}: ${l.conciliacion}\\.`), 'el borrado sale del aviso');
     assert.ok(salidas.every(limpia), 'ninguna salida lleva un dato del cliente');
   } finally { pet.limpia(); m.limpia(); }
+});
+
+test('D-3 en la base: ninguna fila que se escriba vence más de 90 días después de su carga, y un lote de antes del tope se borra igual (contraprueba: 90 justos, sí)', async () => {
+  const db = new PGlite();
+  try {
+    await aplicaMigracion(db);
+    const HORA = 3_600_000;
+    const inserta = (lote: string, horas: number) => db.query(
+      `insert into gn_lotes (agencia, espacio, lote, tipo, lectura, huella_export, cargado_en, cargado_por, vence_en)
+       values ('agencia-x', 'ws-x', $1, 'componentes', '{}', 'sha256:x', $2, 'p', $3)`, [lote, AHORA, new Date(AHORA.getTime() + horas * HORA)]);
+    await inserta('lote-90', 90 * 24);
+    await assert.rejects(inserta('lote-91', 90 * 24 + 1), /gn_lotes_plazo_maximo/, 'una hora de más');
+    // La prórroga y el cambio de plazo, en su transacción (`tx`, no `db`: PGlite atiende una consulta a la vez).
+    const prorrogaA = (lote: string, antes: number, despues: number) => db.transaction(async (tx) => {
+      await tx.query(`insert into gn_prorrogas (agencia, espacio, lote, vence_antes, vence_despues, huella_peticion, persona, confirmada_por, en)
+        values ('agencia-x', 'ws-x', $1, $2, $3, 'sha256:p', 'p', 'duena', $4)`, [lote, new Date(AHORA.getTime() + antes * HORA), new Date(AHORA.getTime() + despues * HORA), AHORA]);
+      await tx.query('update gn_lotes set vence_en = $2 where lote = $1', [lote, new Date(AHORA.getTime() + despues * HORA)]);
+    });
+    await inserta('lote-30', 30 * 24);
+    await assert.rejects(prorrogaA('lote-30', 30 * 24, 91 * 24), /gn_lotes_plazo_maximo/, 'una prórroga que pasa del tope');
+    await prorrogaA('lote-30', 30 * 24, 90 * 24);
+    // Un lote de antes del tope, como en una base del laboratorio que ya existía: se quita la regla, se carga y se vuelve
+    // a correr la migración, que la pone sin revisar lo que ya había.
+    await db.query('alter table gn_lotes drop constraint gn_lotes_plazo_maximo');
+    await inserta('lote-viejo', 200 * 24);
+    await aplicaMigracion(db);
+    await assert.rejects(prorrogaA('lote-viejo', 200 * 24, 201 * 24), /gn_lotes_plazo_maximo/, 'el viejo no se alarga');
+    await db.query(`update gn_lotes set borrado_en = $2 where lote = $1`, ['lote-viejo', AHORA]);
+    assert.equal((await db.query<{ n: number }>('select count(*)::int as n from gn_lotes where borrado_en is not null')).rows[0]!.n, 1, 'pero se borra');
+  } finally { await db.close(); }
 });

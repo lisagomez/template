@@ -146,10 +146,10 @@
    "quien": "Meta (Marketing API, Insights)",
    "recibe": "con un cliente real, nada del laboratorio: el cliente baja su export con su propio acceso y lo entrega por el canal que él elige. Con la sandbox del laboratorio (PRP-026), las consultas de Insights de solo lectura (GET) de un token de usuario del sistema del laboratorio sobre una cuenta que no entrega anuncios, no gasta y no tiene datos de nadie: la ruta, los campos, el periodo, el id de la cuenta sandbox y appsecret_proof",
    "datosPersonales": false,
-   "decision": "D-2 de la AISIA de datos reales, decidida por el laboratorio el 2026-12-05: el cliente baja el export. La conexión de solo lectura (PRP-026) está construida y cerrada por código a workspaces ficticios; abrirla a un cliente espera la revisión propuesta, sin firmar, en docs/goals/growth-nova-propuestas/aisia-anuncios-conexion-meta.md, el C3 del token del cliente y un cambio de código",
+   "decision": "D-2 de la AISIA de datos reales, decidida por el laboratorio el 2026-12-05: el cliente baja el export. La conexión de solo lectura (PRP-026) está construida y cerrada por código a workspaces ficticios; su revisión está firmada (anexo A de .claude/gobernanza/AISIA-growth-nova-anuncios.md, 2026-12-13), y abrirla a un cliente espera lo que piden DM-1, DM-4 y DM-5 (la verificación del negocio y el nivel de acceso ante Meta, comprobar en cada trae y un usuario aparte para el token), el acuerdo del cliente y un cambio de código",
    "costo": {
     "naturaleza": "supuesto",
-    "fuente": "docs/goals/growth-nova-propuestas/aisia-anuncios-datos-reales.md",
+    "fuente": ".claude/gobernanza/AISIA-growth-nova-anuncios.md",
     "nota": "con un cliente, al laboratorio no le cuesta nada: no llama a Meta ni maneja su token. Con la sandbox, el supuesto es que la Marketing API no cobra por llamada y lo que limita es el tope de llamadas del nivel de desarrollo: la medición del 2026-12-12 hizo 8 (tools/growth-nova/evidencia/sandbox-meta.json)"
    }
   }
@@ -193,9 +193,9 @@
   "gate3": false
  },
  "retencion": {
-  "decision": "abierta: la decide el laboratorio con el contrato (D-3 de la AISIA de datos reales)",
+  "decision": "en el análisis de anuncios, decidida por el laboratorio el 2026-12-12 (D-3 de la AISIA de datos reales, firmada): 30 días desde la carga y como mucho 90, prórrogas incluidas (tools/growth-nova/src/anuncios/plazos.ts). En el resto del producto, abierta: la decide el laboratorio con el contrato",
   "plazos": null,
-  "falta": "sin contrato no hay plazos. En el análisis de anuncios cada lote lleva el suyo desde la carga; se alarga solo antes de vencer, con la petición escrita del cliente y una constancia, y cada comando avisa de los vencidos",
+  "falta": "sin contrato no hay plazos del producto entero, ni salida de un tenant, ni restauración. En el análisis de anuncios cada lote lleva el suyo desde la carga, como mucho 90 días; se alarga solo antes de vencer, con la petición escrita del cliente y una constancia, y cada comando avisa de los vencidos",
   "salida": null,
   "restauracion": null,
   "bloqueoMaximoDias": null,

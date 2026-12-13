@@ -147,6 +147,13 @@ create policy gn_prorrogas_carga on gn_prorrogas for all to growth_nova_carga
   using (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true))
   with check (agencia = current_setting('app.agencia', true) and espacio = current_setting('app.espacio', true));
 
+-- D-3 de la AISIA de datos reales (decidida el 2026-12-12): un lote vive como mucho 90 días desde su carga, prórrogas
+-- incluidas. En horas, no en días, para que un cambio de horario no mueva el tope. NOT VALID: vale para toda fila que se
+-- escriba desde ahora, sin revisar las de antes; y un lote se puede borrar siempre, aunque venga de antes del tope.
+alter table gn_lotes drop constraint if exists gn_lotes_plazo_maximo;
+alter table gn_lotes add constraint gn_lotes_plazo_maximo
+  check (borrado_en is not null or vence_en <= cargado_en + interval '2160 hours') not valid;
+
 -- El plazo solo cambia con su prórroga: en la misma transacción tiene que estar la fila que dice de qué fecha a qué
 -- fecha, y un lote borrado ya no se prorroga. Corre también para el dueño: nadie alarga un plazo sin constancia.
 create or replace function gn_plazo_con_prorroga() returns trigger language plpgsql as $$

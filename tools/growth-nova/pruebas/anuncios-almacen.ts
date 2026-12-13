@@ -184,7 +184,8 @@ test('la carga se detiene con su código: RF-102, RF-104, margen (D-4), plazo (D
   rechazo({ registro: bytes(conNombre) }, 'registro-invalido');
   for (const margen of ['0', '1.5', '40%', '.4', undefined]) rechazo({ margen }, 'margen-invalido');
   rechazo({ baseMargen: ' ' }, 'margen-invalido');
-  for (const plazoDias of [0, 2.5, undefined]) rechazo({ plazoDias }, 'plazo-invalido');
+  for (const plazoDias of [0, 2.5, undefined, 91]) rechazo({ plazoDias }, 'plazo-invalido');
+  assert.equal(Date.parse(preparaLote({ ...base, plazoDias: 90 }).venceEn) - AHORA.getTime(), 90 * 86_400_000, 'contraprueba: 90 días, el máximo de D-3, sí');
   rechazo({ registro: undefined }, 'falta-archivo');
   rechazo({ export: new TextEncoder().encode('{no es json') }, 'json-invalido');
   rechazo({ lectura: { tipo: 'conciliacion', accion: ACCION_PLANTADA, margen: '0.9' } }, 'lectura-invalida');
@@ -278,7 +279,7 @@ test('el plazo solo se alarga con su prórroga: la base rechaza cambiarlo sin co
 
   const peticion = `sha256:${'a'.repeat(64)}`;
   const p = await almacen.prorroga(A, l.lote, { dias: 10, huellaPeticion: peticion, persona: 'laboratorio', confirmadaPor: 'duena', ahora: AHORA });
-  assert.ok(p && p !== 'vencido');
+  assert.ok(p && p !== 'vencido' && p !== 'pasa-del-maximo');
   assert.equal(Date.parse(p.venceDespues) - Date.parse(l.venceEn), 10 * 86_400_000);
   assert.deepEqual((await almacen.vencimientos(A)).map((v) => v.venceEn), [p.venceDespues]);
   assert.deepEqual((await almacen.prorrogas(A)).map((x) => [x.venceAntes, x.venceDespues, x.huellaPeticion]), [[l.venceEn, p.venceDespues, peticion]]);

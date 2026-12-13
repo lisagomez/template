@@ -1,6 +1,19 @@
 # Growth NOVA: en qué quedamos
 
-**Al día al:** 2026-12-12
+**Al día al:** 2026-12-13
+
+> 13/12: **AISIA de datos reales firmada** (lisagomez, la línea dice 12/12; firmó a las 03:23 del 13) y su **anexo A,
+> la conexión con Meta, firmado el 13/12**. Viven juntas en `.claude/gobernanza/AISIA-growth-nova-anuncios.md`; los dos
+> borradores se borraron (rama `growth-nova/aisia-anuncios-firma`).
+> - **D-3**: 30 días desde la carga, como mucho 90 con prórrogas. Lo exigen la carga, el contrato, la prórroga, el
+>   almacén y la base (`gn_lotes_plazo_maximo`, `NOT VALID`). D-4 y D-5, como se propusieron.
+> - **DM-1**: (b), el cliente comparte su cuenta con el Business del laboratorio (`ANALYZE`, token `ads_read`), con la
+>   condición de verificar el negocio, acceso avanzado a `ads_read` y el nivel Full de Meta (pide 500 llamadas en 15
+>   días: cómo llegar sin cliente, preguntarlo a Meta). DM-2: 60 días. DM-5: usuario de Linux aparte, lo crea el
+>   laboratorio (sin `sudo` aquí). DM-3, DM-4 y DM-6, como se propusieron.
+> - **Abierto**: antes del primer cliente, el contrato con `/new-app` y la aceptación escrita (D-5). Para abrir la
+>   conexión, además, lo de DM-1, el código de DM-4, el usuario de DM-5, el acuerdo (DM-6) y el cambio que abra solo ese
+>   inquilino.
 
 > 12/12: **PRP-026, conexión de solo lectura con Meta probada con una sandbox: fases 1 a 5**. Las 1 a 3 entraron con
 > el #430 a #432, la preparación de la 4 (regla `deny` firmada) con el #433, `public_profile` con el #435 y la medición
@@ -10,8 +23,8 @@
 > - token en cabecera aceptado y `v27.0` servida;
 > - Insights aceptados con 0 filas; uso del negocio sin `x-app-usage`.
 >
-> La fase 5 (#437, más H10 en la rama `growth-nova/prp-026-h10`) trae el README, `terceros`, la propuesta de AISIA sin firmar
-> (`aisia-anuncios-conexion-meta.md`: D-2 por omisión, DM-1 a DM-6) y lo que halló el revisor fresco:
+> La fase 5 (#437, más H10 en el #438) trae el README, `terceros`, la propuesta de AISIA de la conexión (firmada el
+> 13/12 como anexo A: D-2 por omisión, DM-1 a DM-6) y lo que halló el revisor fresco:
 > - **H1, el más grave**: `--meta` hacia otro puerto recibía el token. Ahora `gn_conexiones.host`; una conexión sin
 >   host es de Meta.
 > - **Solo inquilinos del repo** conectan.
@@ -19,7 +32,6 @@
 >
 > - **H10**: `ads_management` ya no se declara (decidido por el laboratorio el 12/12).
 >
-> Abiertos para el laboratorio: firmar la AISIA de la conexión y DM-1 a DM-6.
 
 > 08/12 (fase 8: el PRP-025, completo y en main con el #428; la 7 entró con #426 y #427): el revisor fresco
 > halló H1 a H4 (anulación de después en una semana pasada, «la última entrega» por semana y no por anotación —
