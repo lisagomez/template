@@ -40,7 +40,8 @@
 4. ☐ P-03 resuelta y verificación del pago contra la API del procesador.
 5. ☐ CDC del routing aprobado y corrida real del arnés de 200 en verde (P-04).
 6. ☐ **Nuestra app de Meta como Tech Provider** (N-02): verificación de nuestro negocio, revisión de
-   la app con los permisos avanzados y Embedded Signup configurado. La pyme entra por Embedded
+   la app con los permisos avanzados y Embedded Signup configurado. Los pasos, verificados contra Meta el
+   2026-12-13, en `ALTA-EN-META.md`. La pyme entra por Embedded
    Signup con su portafolio y su WABA; **método de pago registrado en Meta** por la pyme (Tech
    Provider) o nuestra línea de crédito compartida (Solution Partner, P-10). Sin él, desde el
    1/oct/2026 no se entregan mensajes de servicio.

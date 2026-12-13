@@ -1,6 +1,15 @@
 # Ventas IA WhatsApp: goal construido
 
-**Al día al:** 2026-10-14
+**Al día al:** 2026-12-13
+
+> 13/12: la entrada gratis por anuncio pasó de 72 h al tope de 7 días (rama `ventas-whatsapp/fep-7-dias`; el
+> simulador usa el tope entero y leer `conversation.expiration_timestamp` en el canal real sigue pendiente). La
+> lista del alta en Meta, verificada contra la documentación oficial, está en `piloto/ALTA-EN-META.md`, con cinco
+> cambios de Meta que el código aún no recoge: el código de Embedded Signup vive 5 min (no 30 s), el flujo v5
+> empieza por el número y separa la cuenta de WhatsApp de la Messaging account, Access Verification se retiró, el
+> cupo de 1,000 ya está en la página oficial (P-06) y el crédito en MXN se contradice entre páginas. Ese día se
+> recomendó no abrir WhatsApp, CRM ni Muse (API de Muse Spark sin confirmar) sin pyme piloto: el nicho elegido el
+> 29/11 es la evidencia fiscal por despachos; la puerta sería un despacho que pida recibir documentos por WhatsApp.
 
 > Vendedor con IA en WhatsApp para pymes — goal fases 0-3 CONSTRUIDO el 2026-09-30 en la rama ventas_ia_waba (worktree), mergeado en #195 (01/10); líneas N-01 números y N-02 BSP propio; qué quedó pendiente para el piloto
 >
