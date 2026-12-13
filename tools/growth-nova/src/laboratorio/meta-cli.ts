@@ -10,8 +10,8 @@
  *                       y las opciones de `anuncios-carga` para ese tipo (sin --insights): --accion, --registro…
  *                       (fase 3: `traeDeMeta` arma los bytes y el origen; la carga es la de `anuncios-carga`)
  *
- * Solo un workspace ficticio: con un cliente real sigue D-2 (el cliente baja su export) hasta que se revise la AISIA de
- * datos reales, y abrirlo es un cambio de este código, no una bandera. Los dos van en seco salvo `--aplicar
+ * Solo un workspace ficticio: con un cliente real sigue D-2 (el cliente baja su export). La revisión de la AISIA está
+ * firmada (anexo A), y abrirlo es un cambio de este código, no una bandera, después de DM-1, DM-4 y DM-5. Los dos van en seco salvo `--aplicar
  * --confirmada-por`. El token y el secreto de la app se leen solo de sus archivos (`meta/secretos.ts`): un argumento
  * que los traiga se rechaza, y nada aquí lee una variable de entorno. En pantalla: presencia y largo, conteos, el id de
  * la conexión y la versión; nunca el token, el id de la cuenta ni un nombre.
@@ -28,7 +28,7 @@ import { LoteRechazado } from '../anuncios/lotes.js';
 import { SPANS_ANUNCIOS, TIPO_SPAN, type ObsAcotado } from '../anuncios/trazas.js';
 import type { OrigenMeta } from '../pglite/almacen.js';
 import { ConsultaInvalida, HOST_META, huellaDeConsulta, insightsDeConjunto, peticionesDe, TIPOS_TRAIBLES, VERSION_API, type Periodo, type PeticionDeMeta, type TipoTraible } from '../meta/consultas.js';
-import { baseMeta, cuentasAlcanzadas, ErrorDeMeta, FueraDeMeta, PaginaFuera, permisosConcedidos, trae, usoDe, versionDe, type CredencialesMeta, type Fetch, type Traido } from '../meta/cliente.js';
+import { baseMeta, cuentasAlcanzadas, ErrorDeMeta, FueraDeMeta, PaginaFuera, permisosConcedidos, trae, usoDe, versionDe, type ClaseDeError, type CredencialesMeta, type Fetch, type Traido } from '../meta/cliente.js';
 import { compara, permisosDeclarados, PERMISOS_DECLARABLES, textoDeComparacion } from '../meta/permisos.js';
 import { borraToken, comoGuardar, leeSecreto, presencia, rutasDeSecretos, SecretoAusente, SecretoInseguro, textoDePresencia, type RutasDeSecretos } from '../meta/secretos.js';
 import { ID_DE_PERSONA, todas } from './cerebro-cli.js';
@@ -37,8 +37,13 @@ interface Resultado { readonly codigo: number; readonly salida: string }
 /** La red de los comandos de Meta: el `fetch` (inyectado en las pruebas, que nunca salen de 127.0.0.1). */
 export interface RedDeMeta { readonly fetch: Fetch }
 
-export const SOLO_FICTICIOS_META = 'la conexión con Meta es solo para un workspace ficticio del registro del repo (PRP-026): con un cliente real sigue D-2, el cliente baja su export, hasta que se revise la AISIA de datos reales';
+export const SOLO_FICTICIOS_META = 'la conexión con Meta es solo para un workspace ficticio del registro del repo (PRP-026): con un cliente real sigue D-2, el cliente baja su export. Su revisión está firmada (anexo A de la AISIA de datos reales), y abrirla espera lo que piden DM-1, DM-4 y DM-5 y un cambio de código';
 const CUENTA = /^act_\d+$/;
+/** Lo que sigue tras un error de Meta, cuando el CLI sabe más que el cliente. */
+const QUE_SIGUE: Partial<Record<ClaseDeError, string>> = {
+  token: ' Se cierra con anuncios-desconecta --motivo token-invalido y se conecta con un token nuevo.',
+  demasiado: ' Pide un periodo más corto con --desde y --hasta: un lote cubre un solo periodo, y unir tramos en un lote todavía no se puede.',
+};
 /** Un argumento que intente traer un secreto: no hay ninguno que lo acepte. */
 const SECRETO_EN_ARGUMENTO = /^--(token|access[-_]?token|secreto|secret|app[-_]?secret|clave)\b/i;
 
@@ -254,7 +259,7 @@ export async function traeDeMeta(h: Hogar, a: Ambito, real: boolean, args: reado
       }
     }
   } catch (e) {
-    if (e instanceof ErrorDeMeta) return { codigo: 1, salida: `no se trajo nada: ${e.message}${e.clase === 'token' ? ` Se cierra con anuncios-desconecta --motivo token-invalido y se conecta con un token nuevo.` : ''}` };
+    if (e instanceof ErrorDeMeta) return { codigo: 1, salida: `no se trajo nada: ${e.message}${QUE_SIGUE[e.clase] ?? ''}` };
     if (e instanceof PaginaFuera || e instanceof ConsultaInvalida) return { codigo: 1, salida: `no se trajo nada: ${e.message}` };
     throw e;
   }

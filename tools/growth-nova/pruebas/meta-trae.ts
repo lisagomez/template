@@ -262,12 +262,12 @@ test('el canario del token y del secreto no sale por trae, pide ni verifica: ni 
   });
 });
 
-test('un límite largo no se espera ni se vuelve bucle, y un token revocado pide reconectar', async () => {
+test('un límite largo no se espera ni se vuelve bucle, un token revocado pide reconectar y una consulta demasiado grande, un periodo más corto', async () => {
   await conSimulado({}, async (s) => {
     const m = await conectado(s.url);
     try {
       const c = casoDe('semanas', m);
-      for (const [caso, esperado] of [['limite', /no se trajo nada: Meta respondió 400 \(código 80000\/2446079\).*vuelve a intentarlo en 5 min/], ['token-revocado', /reconectar[\s\S]*anuncios-desconecta --motivo token-invalido/]] as const) {
+      for (const [caso, esperado] of [['limite', /no se trajo nada: Meta respondió 400 \(código 80000\/2446079\).*vuelve a intentarlo en 5 min/], ['token-revocado', /reconectar[\s\S]*anuncios-desconecta --motivo token-invalido/], ['tiempo-agotado', /no se trajo nada: Meta respondió 400 \(código 100\/1504018\): la consulta pide demasiado[\s\S]*Pide un periodo más corto con --desde y --hasta/]] as const) {
         s.cambia([caso]);
         const antes = s.llamadas.length;
         const r = await m.corre('anuncios-trae', '--inquilino', SANDBOX.espacio, '--tipo', 'semanas', '--desde', c.periodo[0]!, '--hasta', c.periodo[1]!, '--meta', s.url, ...c.extra, ...comun);

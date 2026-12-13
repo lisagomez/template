@@ -28,6 +28,8 @@ export const CASOS_MALOS = [
   'limite', 'limite-corto', 'token-revocado', 'version-distinta', 'cuenta-vacia', 'temporal', 'sin-fin', 'atribucion-mezclada',
   // Revisor fresco de la fase 5: Meta no dice la versión, dice algo que no es una versión, y un fallo que no se repone.
   'sin-version', 'version-rara', 'temporal-siempre',
+  // Una consulta demasiado grande para el síncrono (100/1504018): no se reintenta, se pide un periodo más corto.
+  'tiempo-agotado',
 ] as const;
 export type CasoMalo = (typeof CASOS_MALOS)[number];
 
@@ -152,6 +154,7 @@ export async function metaSimulado(o: OpcionesDelSimulado): Promise<MetaSimulado
     if (esInsights && casos.has('limite')) {
       return responde(res, 400, errorGraph(80000, 'OAuthException', 2446079), { ...version, 'x-business-use-case-usage': JSON.stringify({ '1': [{ type: 'ads_insights', call_count: 100, total_cputime: 30, total_time: 30, estimated_time_to_regain_access: 5 }] }) });
     }
+    if (esInsights && casos.has('tiempo-agotado')) return responde(res, 400, errorGraph(100, 'OAuthException', 1504018), version);
     if (esInsights && casos.has('limite-corto') && vecesLimiteCorto++ === 0) {
       return responde(res, 400, errorGraph(17, 'OAuthException', 2446079), { ...version, 'x-ad-account-usage': JSON.stringify({ acc_id_util_pct: 100, reset_time_duration: 2 }) });
     }
