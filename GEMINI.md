@@ -114,6 +114,14 @@ Usuario dice algo
     |         Solo lectura: una escritura dicha queda en dry-run. Darle pluma es CDC + gate humano
     |         Dictar texto (no conversar) es otra cosa: skill DICTADO
     |
+    ├── "¿Que es el CPM?" / "como se calcula el ROAS / CTR / la frecuencia / el alcance"
+    |   "costo por resultado" / "una metrica de anuncios de Meta, Facebook o Instagram"
+    |       → Herramienta YA CONSTRUIDA: `tools/glosario-meta/` · Que hace: su README
+    |         La FUENTE UNICA de las cifras de Meta: definicion citada, formula y regla de agregacion.
+    |         Nadie calcula una cifra de Meta en linea: se importa (L9 lo vigila en cada `tools/*/src`
+    |         y `src/features/*`). Una razon se recalcula con las sumas, NUNCA se promedia; el alcance
+    |         no se suma. Lo que falta se propone como entrada, con su cita
+    |
     ├── "Quiero hacer una herramienta / libreria / paquete reutilizable"
     |   "quiero reusar esto en otros proyectos" / "publicar en npm"
     |       → Ejecutar skill CREAR-HERRAMIENTA

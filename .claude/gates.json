@@ -810,6 +810,14 @@
         "genera": "node tools/plataforma/dist/cli.js genera-contratos --aplicar",
         "comprueba": { "comando": "node tools/plataforma/dist/cli.js genera-contratos" },
         "_nota": "ALTA del 2026-11-22 (CDC del padron, goal plataforma-t25): el contrato que el Oraculo lee en lugar de escribir su MCP a mano. Hasta hoy solo lo comparaba la prueba de contrato de tools/plataforma, y su banner iba en `_generado`: el registro no lo veia, ni como artefacto ni como huerfano. La comparacion necesita tools/plataforma/dist, que construye pretypecheck."
+      },
+      {
+        "nombre": "glosario-meta",
+        "rutas": ["tools/glosario-meta/GLOSARIO.md", "tools/glosario-meta/capa/models/semantic/sem_meta.yml"],
+        "fuentes": ["tools/glosario-meta/src/**", "tools/glosario-meta/scripts/genera.mjs"],
+        "genera": "node tools/glosario-meta/scripts/genera.mjs",
+        "comprueba": { "comando": "node tools/glosario-meta/scripts/genera.mjs --comprueba" },
+        "_nota": "ALTA del 2026-12-13 (CDC del padron, goal glosario-meta): el glosario legible y la capa MetricFlow de anuncios de Meta, los dos generados desde las entradas del glosario. Hasta hoy solo los comparaba la prueba L11 de la herramienta, y su cabeza decia «GENERADO por»: el registro no los veia. La comparacion lee tools/glosario-meta/dist, que construye pretypecheck."
       }
     ],
     "fuera": [

@@ -6,6 +6,7 @@
  * Puro: sin base, sin React. Cada cifra sale ya escrita, en español de México, y ninguna dice «100 %» (con un tope de
  * «más de 99.9 %», como la seguridad de las propuestas). La página no escribe ni calcula una cifra: solo las coloca.
  */
+import { valor } from '../../../glosario-meta/dist/index.js';
 import type { Catalogo } from '../cerebro/catalogo.js';
 import { resumeEmbudo, type EmbudoDeCampana, type Embudo, type Proporcion } from '../cerebro/embudo.js';
 import { semanaMas, ventanaDe } from '../cerebro/medidas.js';
@@ -163,6 +164,12 @@ function atribucion(e: Embudo, hasta: string, r: ReturnType<typeof resumeEmbudo>
   return { semanas, parte: observada(r.deAnuncios.parteQueDijoAnuncio), intervalo: intervaloDe(r.deAnuncios.parteQueDijoAnuncio) };
 }
 
+/** El CTR de la semana, del glosario (`ctr`: clicks ÷ impressions × 100), como proporción; sin impresiones, nulo. */
+function ctrDe(f: SemanaDeAnuncio): Cifra | null {
+  const ctr = valor('ctr', { clicks: f.clics, impressions: f.impresiones });
+  return ctr === null ? null : porcentaje(ctr / 100, 2);
+}
+
 function cansancio(filas: readonly SemanaDeAnuncio[], nombres: Readonly<Record<string, string>>): SerieDeAnuncio[] {
   const porAnuncio = new Map<string, SemanaDeAnuncio[]>();
   for (const f of filas) porAnuncio.set(f.anuncio, [...(porAnuncio.get(f.anuncio) ?? []), f]);
@@ -172,7 +179,7 @@ function cansancio(filas: readonly SemanaDeAnuncio[], nombres: Readonly<Record<s
       semana: f.semana,
       // La que da Meta para esa semana y ese anuncio: ni se promedia ni se rehace (glosario, `frequency`).
       frecuencia: o(f.frecuencia, veces),
-      ctr: f.impresiones ? porcentaje(f.clics / f.impresiones, 2) : null,
+      ctr: ctrDe(f),
     })),
   }));
 }

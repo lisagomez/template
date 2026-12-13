@@ -1,4 +1,4 @@
-# GENERADO por tools/glosario-meta/scripts/genera.mjs desde src/entradas: no se edita, se regenera (L11).
+# ALTO: ARTEFACTO AUTOGENERADO por tools/glosario-meta/scripts/genera.mjs desde src/entradas: no se edita, se regenera (L11).
 #
 # Capa semántica de anuncios de Meta sobre datos sintéticos. Cada métrica es una entrada del glosario: su
 # descripción lleva la cita de Meta (o su clase) y su regla de agregación. Fuera de la capa, con su motivo:

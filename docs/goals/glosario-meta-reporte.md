@@ -68,7 +68,8 @@ fórmula, agregación y vigencia) se comprobaron LITERALES en sus 111 páginas v
    (`src/features/estudio-dashboards/services/servidor/runtime.ts`), no en el núcleo: el mismo puerto y otro proyecto
    dbt, sin señales de growth ni agente, con su propio almacén de versiones y su contexto en la cabecera.
 8. **Los generados no llevan el banner del padrón.** Registrarlos en `gates.json` es un CDC: los vigila la prueba L11 y
-   la propuesta está en `docs/goals/glosario-meta-cdc-propuesta.md`.
+   la propuesta está en `docs/goals/glosario-meta-cdc-propuesta.md`. *(2026-12-13: ya lo llevan y están registrados;
+   ver §11.)*
 9. **Las fichas de los extractores van al repo en forma ligera** (ids, clase, agregación, URL, descartes, huecos y
    páginas leídas), que es la evidencia de L3. El contenido completo vive en las entradas. La fusión se hizo una vez:
    desde entonces `src/entradas/*.ts` es la fuente y las correcciones van ahí.
@@ -518,7 +519,12 @@ Resuelto o declarado, uno por uno:
 
 ## 11. Propuestas de CDC sin firmar
 
-En `docs/goals/glosario-meta-cdc-propuesta.md`, fuera del registro:
+> **Al día al 2026-12-13:** el laboratorio firmó las tres, que entraron a `.claude/gobernanza/BITACORA-CDC.md` como tres
+> entradas de esa fecha, y la propuesta se borró. Al extender L9 salió un CTR en línea en el tablero del cerebro de
+> growth-nova, que ahora sale del glosario; los otros cinco hallazgos quedan en `fuentes/l9-excepciones.json` con su
+> motivo. Las dos decisiones que no son CDC siguen abiertas.
+
+Lo que decía el reporte el 2026-12-04, en `docs/goals/glosario-meta-cdc-propuesta.md`, fuera del registro:
 
 1. Registrar los dos generados en `gates.json` (`generados`) con el banner del padrón.
 2. Una rama del árbol de decisión de `AGENTS.md` hacia el glosario.
