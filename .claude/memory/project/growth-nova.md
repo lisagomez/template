@@ -14,6 +14,10 @@
 > - **Abierto**: antes del primer cliente, el contrato con `/new-app` y la aceptación escrita (D-5). Para abrir la
 >   conexión, además, lo de DM-1, el código de DM-4, el usuario de DM-5, el acuerdo (DM-6) y el cambio que abra solo ese
 >   inquilino.
+> - **Muse Spark de Meta** (decidido el 13/12): solo del lado del cliente, si lo elige con su cuenta (D-1). Es cerrado, no ve
+>   los anuncios, retiene «as needed», México sin confirmar. Redactar o atender con él desde el laboratorio reabre la AISIA.
+> - **Insights asíncronos** (decidido el 13/12): no entran (son POST). El cliente reconoce «demasiado para una llamada»
+>   (100/1504018, 2/1504038, 100/1487534) y pide un periodo más corto (rama `growth-nova/meta-consulta-demasiado`).
 
 > 12/12: **PRP-026, conexión de solo lectura con Meta probada con una sandbox: fases 1 a 5**. Las 1 a 3 entraron con
 > el #430 a #432, la preparación de la 4 (regla `deny` firmada) con el #433, `public_profile` con el #435 y la medición

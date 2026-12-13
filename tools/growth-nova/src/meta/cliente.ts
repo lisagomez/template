@@ -44,7 +44,7 @@ export class PaginaFuera extends Error {
   }
 }
 
-export type ClaseDeError = 'token' | 'limite' | 'temporal' | 'permiso' | 'consulta' | 'redireccion' | 'respuesta' | 'otro';
+export type ClaseDeError = 'token' | 'limite' | 'demasiado' | 'temporal' | 'permiso' | 'consulta' | 'redireccion' | 'respuesta' | 'otro';
 
 /** Un error de Meta: estado y códigos, sin el mensaje. `clase` dice qué hacer: reconectar, esperar, corregir la consulta… */
 export class ErrorDeMeta extends Error {
@@ -69,6 +69,7 @@ export class ErrorDeMeta extends Error {
 const QUE_HACER: Readonly<Record<ClaseDeError, string>> = {
   token: 'el token no vale (caducó, se revocó o no es de esta app); hay que reconectar',
   limite: 'se alcanzó un límite de llamadas de Meta',
+  demasiado: 'la consulta pide demasiado para una sola llamada (se agotó el tiempo o son demasiados datos); repetirla igual no sirve, hay que pedir un periodo más corto',
   temporal: 'fallo temporal de Meta',
   permiso: 'al token le falta un permiso para esa lectura',
   consulta: 'Meta rechazó la consulta (campo, desglose, nivel o periodo)',
@@ -129,9 +130,19 @@ const Pagina = z.object({
 const esLimite = (codigo: number | null, sub: number | null) =>
   codigo === 4 || codigo === 17 || codigo === 32 || codigo === 613 || (codigo != null && codigo >= 80000 && codigo <= 80014) || sub === 2446079;
 
+/**
+ * Demasiado para una sola llamada (Insights, «Error Codes» y «Best Practices», revisado el 2026-12-13): el tiempo agotado
+ * del síncrono (100/1504018 y 2/1504038) y el tope de datos por llamada (100/1487534). Meta sugiere un periodo más corto
+ * o el informe asíncrono; el asíncrono es un POST y la conexión es solo GET (anexo A de la AISIA), así que no se reintenta
+ * igual: se pide acortar el periodo. Sin el subcódigo, el 2 sigue siendo temporal y el 100, una consulta rechazada.
+ */
+const DEMASIADO: readonly (readonly [number, number])[] = [[100, 1504018], [2, 1504038], [100, 1487534]];
+const esDemasiado = (codigo: number | null, sub: number | null) => DEMASIADO.some(([c, s]) => c === codigo && s === sub);
+
 function claseDe(estado: number, codigo: number | null, sub: number | null): ClaseDeError {
   if (codigo === 190 || estado === 401) return 'token';
   if (esLimite(codigo, sub)) return 'limite';
+  if (esDemasiado(codigo, sub)) return 'demasiado';
   if (codigo === 10 || (codigo != null && codigo >= 200 && codigo <= 299) || estado === 403) return 'permiso';
   if (codigo === 100) return 'consulta';
   if (codigo === 1 || codigo === 2 || estado >= 500) return 'temporal';

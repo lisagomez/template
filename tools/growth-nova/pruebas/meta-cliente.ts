@@ -217,6 +217,27 @@ test('el tope de reintentos: un fallo que no se repone, de Meta o de la red, da 
   assert.equal(llamadas, 1, 'contraprueba: con cero reintentos, una sola llamada');
 });
 
+test('demasiado para una sola llamada (100/1504018, 2/1504038, 100/1487534): no se reintenta y pide un periodo más corto (contraprueba: sin subcódigo, el 2 se reintenta y el 100 es una consulta rechazada)', async () => {
+  const responde = (estado: number, code: number, sub?: number): Fetch => async () =>
+    new Response(JSON.stringify({ error: { message: 'mensaje de Meta', type: 'OAuthException', code, ...(sub ? { error_subcode: sub } : {}) } }), { status: estado });
+  for (const [estado, code, sub] of [[400, 100, 1504018], [500, 2, 1504038], [400, 100, 1487534]] as const) {
+    let llamadas = 0;
+    const f = responde(estado, code, sub);
+    const cuenta: Fetch = (...a) => { llamadas++; return f(...a); };
+    const e = esperaAnotada();
+    await assert.rejects(trae(cuenta, HOST_META, CREDENCIALES, semanas(), { espera: e.espera }),
+      (x: unknown) => x instanceof ErrorDeMeta && x.clase === 'demasiado' && x.subcodigo === sub && /periodo más corto/.test(x.message) && !x.message.includes('mensaje de Meta'), `${code}/${sub}`);
+    assert.equal(llamadas, 1, `${code}/${sub}: una sola llamada, sin reintento`);
+    assert.deepEqual(e.pedidas, []);
+  }
+  let llamadas = 0;
+  const sinSub = responde(500, 2);
+  const e = esperaAnotada();
+  await assert.rejects(trae((...a) => { llamadas++; return sinSub(...a); }, HOST_META, CREDENCIALES, semanas(), { espera: e.espera }), (x: unknown) => x instanceof ErrorDeMeta && x.clase === 'temporal');
+  assert.equal(llamadas, 3, 'contraprueba: el 2 sin subcódigo sigue siendo temporal y se reintenta');
+  await assert.rejects(trae(responde(400, 100), HOST_META, CREDENCIALES, semanas(), { espera: e.espera }), (x: unknown) => x instanceof ErrorDeMeta && x.clase === 'consulta');
+});
+
 test('la versión que dice Meta se valida: sin la cabecera, «no se puede saber»; algo que no es una versión, «no-reconocida» (revisor fresco, S18 y hallazgo 14)', async () => {
   const h = (v?: string) => new Headers(v === undefined ? {} : { 'facebook-api-version': v });
   assert.equal(versionDe(h()), null);

@@ -1,6 +1,6 @@
 # El CI de GitHub informa, no bloquea
 
-**Al día al:** 2026-12-04
+**Al día al:** 2026-12-13
 
 > El CI de GitHub Actions (gates / validate) informa pero no bloquea: plan Free, la regla de rama de main queda «Not enforced» (24/10)
 >
@@ -104,3 +104,8 @@ fusionó el #406 y 38 s después el #407, antes de que GitHub lo reapuntara, as�
 `main`. Se arregló con el #409: mismo commit, base `main`, CI completo. **How to apply:** al abrir un PR apilado, decir
 que se fusiona solo cuando su base ya diga `main`. Después de fusionar, comprobar con
 `git merge-base --is-ancestor <commit> origin/main`.
+
+**13/12 (#439), tercera vez:** el vigilante volvió a usar `gh pr checks --json` con el stderr a `/dev/null`, y no vio
+el verde. La causa estaba en el índice: decía «sin `jq` (usa `--jq`)» junto a `gh pr checks`, y eso se leyó como
+«`--json --jq` vale ahí». El índice ahora dice «SIN `--json`». Con un vistazo basta `gh pr checks <n>` en texto; para
+esperar, la receta del 19/11 con `gh run list`.

@@ -752,6 +752,13 @@ rechazada se corrige en su `consulta*()` y su lector, con su prueba, nunca en `m
 - [ ] **`/me/permissions` y `/me/adaccounts` paginan con el id del usuario ya resuelto** (leído por el revisor fresco,
   sin medir): `paging.next` apunta a `/<id>/...`, no a `/me/...`, y `trae` lo rechaza como otra ruta. Falla cerrado:
   con más de 25 permisos o cuentas, `conecta` no termina. Con la sandbox (dos permisos, una cuenta) no pasa.
+- [x] **Los informes asíncronos de Insights no entran** (decidido por el laboratorio el 2026-12-13). Son un POST a
+  `/<objeto>/insights` que crea un `AdReportRun`, y la conexión es solo GET (anexo A de la AISIA). Meta dice «Try sync
+  calls first and then use async calls in cases where sync calls timeout», sin umbral («There is no explicit limit»).
+  Si `ads_read` basta para el POST no está documentado. Un informe tarda hasta una hora, su id vence a los 30 días, y la
+  atribución por omisión que documenta el POST no es la del GET. En su lugar, el cliente reconoce «demasiado para una
+  llamada» (100/1504018 y 2/1504038, tiempo agotado; 100/1487534, demasiados datos), no lo reintenta y pide un periodo
+  más corto. Un lote cubre un solo periodo: unir tramos en un lote, todavía no. Se revisa si aparece con un cliente real.
 
 ## Anti-Patrones
 
