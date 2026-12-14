@@ -95,3 +95,13 @@ export async function encendidoDe(base: Base, tenant: string): Promise<readonly 
     [tenant],
   )
 }
+
+/**
+ * La instantánea del índice que viaja AL TENANT: el preflight corre en su red, donde no hay plano de control. Lleva su
+ * fecha para que el informe pueda decir de cuándo es: una instantánea vieja es un dato, no un detalle.
+ */
+export interface IndiceInstantanea {
+  readonly tenant: string
+  readonly tomada: string
+  readonly aplicaciones: readonly { aplicacion: string; alcance: string; encendidos: readonly string[] }[]
+}

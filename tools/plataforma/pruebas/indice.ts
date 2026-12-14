@@ -6,6 +6,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { comoRol } from '../dist/base/tipos.js'
+import { informeMd } from '../dist/sync/informe-md.js'
+import { APLICACIONES_LAB, INDICE_LAB, MODULOS_LAB } from '../dist/laboratorio/indice-lab.js'
 import { encendidoDe, indiceDelToken, modulosDelToken, ponEnIndice, ponModulo, siembraAplicaciones } from '../dist/control/indice.js'
 import { verificaJwt } from '../dist/control/tokens.js'
 import { AUD, controlSembrado, EMISOR } from './_control.ts'
@@ -102,4 +104,67 @@ test('RF-67: el cobro se calcula solo con lo encendido — lo apagado no aparece
 test('el defecto es APAGADO: un módulo del catálogo que nadie declaró no está encendido', async () => {
   const enc = await encendidoDe(base, 't-centro')
   assert.deepEqual(enc.map((e) => e.modulo), ['tableros'])
+})
+
+// ── RF-66: el informe de preflight nombra las aplicaciones y los módulos del índice que toca el release.
+
+/** Un informe mínimo: solo los campos que `informeMd` necesita para pintar la fila del índice. */
+const informeCon = (indice: unknown) => ({
+  tenant: 't-golfo', desde: '1.0.0', hacia: '1.1.0', firmante: 'release@t25-lab', notas: 'n',
+  migraciones: { aplicar: [], saltadas: [], rechazo: null }, capa: null, diff: null, doradas: [], contrato: {},
+  indice, regresion: null,
+  runtime: { metricflow: { procesos: 2 }, slo: { errorMax: 0.01, p95Ms: null, memoriaMb: 1536 } },
+  limites: ['x'], veredicto: 'aplicable', motivos: [], sha256: 'a'.repeat(64),
+}) as never
+
+test('RF-66: el informe nombra la aplicación que el release toca, con sus módulos encendidos', () => {
+  const md = informeMd(informeCon({
+    tomada: '2026-12-13T00:00:00.000Z',
+    aplicaciones: [
+      { aplicacion: 'oraculo', encendidos: ['preguntar', 'radiografia'], desde: '2.0.0', hasta: '2.1.0', tocada: true },
+      { aplicacion: 'estudio', encendidos: ['tableros'], desde: '0.1.0', hasta: '0.1.0', tocada: false },
+    ],
+  }))
+  assert.match(md, /Índice de aplicaciones/)
+  assert.match(md, /oraculo 2\.0\.0 → 2\.1\.0/)
+  assert.match(md, /preguntar, radiografia/)
+  // La que no se toca no se anuncia como tocada.
+  assert.doesNotMatch(md, /estudio 0\.1\.0 → 0\.1\.0/)
+})
+
+test('RF-66: una aplicación del índice que el release NO trae sale avisada, no en silencio', () => {
+  const md = informeMd(informeCon({
+    tomada: '2026-12-13T00:00:00.000Z',
+    aplicaciones: [{ aplicacion: 'growth-nova', encendidos: ['anuncios'], desde: null, hasta: null, tocada: false }],
+  }))
+  assert.match(md, /⚠ el release NO trae growth-nova/)
+})
+
+test('RF-66: sin índice declarado el informe LO DICE, no pinta un guion', () => {
+  const md = informeMd(informeCon(null))
+  assert.match(md, /sin índice declarado en el tenant/)
+  assert.doesNotMatch(md, /no toca ninguna aplicación/)
+})
+
+test('la instantánea del tenant y el plano de control salen de la MISMA fuente: no pueden divergir', async () => {
+  // Lo que el servidor siembra en el plano de control sale de INDICE_LAB; lo que `alta` escribe en el tenant, también.
+  // Esta prueba cae si alguien añade una aplicación en un sitio y no en el otro.
+  await siembraAplicaciones(base, APLICACIONES_LAB, MODULOS_LAB)
+  for (const a of INDICE_LAB['t-norte'] ?? []) {
+    await ponEnIndice(base, { tenant: 't-norte', aplicacion: a.aplicacion, version: '0.0.0', alcance: a.alcance })
+    for (const m of a.encendidos) await ponModulo(base, { tenant: 't-norte', aplicacion: a.aplicacion, modulo: m, encendido: true })
+  }
+  const enPlano = await encendidoDe(base, 't-norte')
+  const declarados = (INDICE_LAB['t-norte'] ?? []).flatMap((a) => a.encendidos.map((m) => `${a.aplicacion}/${m}`)).sort()
+  assert.deepEqual(enPlano.map((e) => `${e.aplicacion}/${e.modulo}`).sort(), declarados)
+})
+
+test('ningún módulo que exige aprobación viene ENCENDIDO en la declaración del laboratorio (RF-65)', () => {
+  const exigen = new Set(MODULOS_LAB.filter((m) => m.sinPersona || m.sacaDatos).map((m) => `${m.aplicacion}/${m.id}`))
+  assert.ok(exigen.size > 0, 'la declaración no tiene ningún módulo de los que exigen aprobación: la prueba no mide nada')
+  for (const [tenant, apps] of Object.entries(INDICE_LAB)) {
+    for (const a of apps) for (const m of a.encendidos) {
+      assert.ok(!exigen.has(`${a.aplicacion}/${m}`), `${tenant} trae ${a.aplicacion}/${m} encendido y ese exige aprobación`)
+    }
+  }
 })
