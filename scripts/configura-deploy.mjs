@@ -249,7 +249,7 @@ const bloque = [
   '# --- Tamaño del stack (generado por scripts/configura-deploy.mjs) ---',
   `# Medido en este servidor: ${vcpu} vCPU, ${ramMB} MB RAM, ${swapMB} MB swap.`,
   '# Se regenera al cambiar de maquina: no lo copies de otro servidor.',
-  `APP_NAME=${process.env.APP_NAME ?? 'saas-factory-app'}`,
+  `APP_NAME=${process.env.APP_NAME ?? 'turno-25'}`,
   `APP_CPUS=${appCpus}`,
   `APP_MEM=${appMemMB}M`,
   `CADDY_MEM=${CADDY_MEM_MB}M`,
