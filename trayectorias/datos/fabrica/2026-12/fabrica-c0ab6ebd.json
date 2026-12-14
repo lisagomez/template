@@ -1,0 +1,69 @@
+{
+ "version": 1,
+ "id": "fabrica-c0ab6ebd",
+ "linea": "fabrica",
+ "origen": {
+  "tipo": "sesion",
+  "referencia": "231047e8-961f-4a6e-8fe2-3bb737ba8031",
+  "subagente": false
+ },
+ "cuando": {
+  "inicio": "2026-12-14T03:20:57.030Z",
+  "fin": "2026-12-14T04:51:05.502Z"
+ },
+ "actor": {
+  "skills": [],
+  "tarea": "implementacion"
+ },
+ "modelos": {
+  "claude-opus-5": 420
+ },
+ "acciones": {
+  "herramientas": {
+   "Bash": 188,
+   "ToolSearch": 1
+  },
+  "llamadasAlModelo": 218,
+  "turnos": 29,
+  "subagentes": 0,
+  "comandos": 0,
+  "ediciones": 59
+ },
+ "uso": {
+  "entrada": 436,
+  "salida": 126684,
+  "cacheCreacion": 276438,
+  "cacheLectura": 41362106
+ },
+ "costoUsd": 25.5781,
+ "tiempos": {
+  "totalMs": 5408472
+ },
+ "gates": [
+  {
+   "nombre": "prueba",
+   "resultado": "verde",
+   "veces": 17
+  },
+  {
+   "nombre": "build",
+   "resultado": "desconocido",
+   "veces": 10
+  },
+  {
+   "nombre": "verify:gobernanza",
+   "resultado": "verde",
+   "veces": 1
+  }
+ ],
+ "resultado": {
+  "errores": 1,
+  "erroresPor": {
+   "Bash": 1
+  }
+ },
+ "cobertura": {
+  "completa": true,
+  "faltan": []
+ }
+}
