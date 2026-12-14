@@ -10,9 +10,9 @@ paths:
 ---
 # Aprendizajes del stack (Auto-Blindaje Activo)
 
-Trasladados de `AGENTS.md` el 2026-08-26 y resumidos el 2026-09-29 sin quitar ninguna lección (el texto
-largo sigue en git: `git show e823f09:.claude/rules/aprendizajes-stack.md`). En Claude Code cargan al tocar
-los `paths:`; en opencode, siempre. Un error crítico que aplique a TODO va a `AGENTS.md`, no aquí.
+Resumidos el 2026-09-29 sin quitar ninguna lección (el largo:
+`git show e823f09:.claude/rules/aprendizajes-stack.md`). Un error crítico que aplique a TODO va a
+`AGENTS.md`, no aquí.
 
 ### 2026-08-22: globals.css con sintaxis v4 sobre Tailwind v3 rompe el build
 - `@import 'tailwindcss'` (v4) con `tailwindcss@3.4` resuelve al paquete JS y arrastra `jiti -> v8/util` al
@@ -56,10 +56,6 @@ los `paths:`; en opencode, siempre. Un error crítico que aplique a TODO va a `A
 ### 2026-09-13: `pkill -f '<patrón>'` mata la shell que lo lanza (el error de Bash más repetido; reincidió el 20/09)
 - La línea de comando de la herramienta contiene el patrón (exit 144). Matar por puerto o PID:
   `ss -ltnp` → PID → `kill`, o `fuser -k 8081/tcp`; si `pkill`, anclado: `pkill -f '^node servidor.mjs'`.
-
-### 2026-09-13: `gh pr edit` falla por un aviso de GitHub ajeno al PR
-- `Projects (classic) is being deprecated` y no edita. `gh api -X PATCH repos/<dueña>/<repo>/pulls/N -F
-  body=@archivo`; `gh pr create` y `gh pr merge` sí funcionan.
 
 ### 2026-09-20: Turbopack rastrea como assets el disco que el bundle toca con `fs` (reincidió el 29/09 y el 29/10)
 - `existsSync`, `spawn` o `resolve(process.env.X ?? …)` en un route handler (o en el `dist` de una herramienta) hace que el build siga carpetas de fuera de
