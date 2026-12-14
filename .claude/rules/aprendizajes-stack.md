@@ -102,3 +102,14 @@ los `paths:`; en opencode, siempre. Un error crítico que aplique a TODO va a `A
   (runner cargado). `hijo.stdin.on('error')` tolerando solo `EPIPE`, y resolver cuando el stdin cierra.
 - Reproducirlo escribiendo tras `'exit'` no sirve (node ya destruyó el stdin): la ventana es el hijo zombi sin recoger, y
   la prueba la fuerza leyendo `/proc/<pid>/stat` con el bucle parado (`tools/dictado/pruebas/hook-habla.ts`).
+
+### 2026-12-13: el manejador de errores de un `spawnSync` escondió qué binario faltaba
+- Cuando el binario no existe, `spawnSync` vuelve con `status: null`, `stderr: undefined` y el ENOENT en `r.error`:
+  `r.stderr.slice(...)` en la rama de fallo revienta con un `TypeError` y se lleva el mensaje que explicaba la causa.
+  `cli-sync alta` de la plataforma murió así levantando el laboratorio de cero, sin nombrar el venv que faltaba.
+- El patrón correcto ya existía en el MISMO paquete (`capa.ts`: `r.error ? 'no arrancó …' : …` y `?? ''`). El punto
+  ciego llegó copiando el otro: el arreglo vive en un solo sitio (`tools/plataforma/src/base/proceso.ts`).
+- **Aplicar en**: todo `spawnSync`/`spawn` cuyo mensaje de error lea `stderr`, `stdout` o `status`. Probar la rama de
+  fallo con el binario inexistente, no solo con el que sale en rojo: son dos formas distintas de volver.
+- Y el gemelo documental: el README prometía que el entorno de Python «lo crea el preflight». No lo creaba nadie.
+  Una promesa de las instrucciones que nunca se ejecutó (misma clase que el CLI de Playwright del 2026-08-25).

@@ -4,6 +4,7 @@
  * Estudio: SQL propio, sin dbt ni marts), así que una coincidencia no puede venir de compartir un error de modelado.
  */
 import { spawnSync } from 'node:child_process'
+import { falloProceso } from '../base/proceso.js'
 import type { ConsultaSemantica, Puerto } from './capa.js'
 
 const P = (a: number) => ({ desde: `${a}-01`, hasta: `${a}-09` })
@@ -24,7 +25,7 @@ export interface DoradasTenant { readonly tenant: string; readonly datos: string
 /** Corre el conteo directo sobre los CSV del tenant con el Python pineado. */
 export function conteoDirecto(python: string, directoPy: string, datos: string): Record<string, number> {
   const r = spawnSync(python, ['-I', directoPy, datos], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
-  if (r.status !== 0) throw new Error(`directo.py falló: ${r.stderr.slice(-500)}`)
+  if (r.status !== 0) throw new Error(`directo.py falló: ${falloProceso(r, python)}`)
   return JSON.parse(r.stdout) as Record<string, number>
 }
 

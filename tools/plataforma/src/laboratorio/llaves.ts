@@ -5,6 +5,7 @@
  * lo decide el laboratorio (CDC).
  */
 import { spawnSync } from 'node:child_process'
+import { falloProceso } from '../base/proceso.js'
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -21,7 +22,7 @@ function genera(ruta: string, comentario: string): void {
   if (existsSync(ruta)) return
   mkdirSync(join(DIR_LLAVES, 'llaves'), { recursive: true, mode: 0o700 })
   const r = spawnSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-C', comentario, '-f', ruta], { encoding: 'utf8' })
-  if (r.status !== 0) throw new Error(`ssh-keygen falló: ${r.stderr}`)
+  if (r.status !== 0) throw new Error(`ssh-keygen falló: ${falloProceso(r, 'ssh-keygen')}`)
 }
 
 /** Crea las llaves si faltan y el ancla con la de releases. Devuelve el sha256 del ancla (lo que fija el tenant). */
@@ -38,7 +39,7 @@ export function aseguraLlaves(): { ancla: string } {
 /** Firma un archivo con `ssh-keygen -Y sign` y deja `<archivo>.sig`. */
 export function firma(archivo: string, namespace: string, llave = LLAVE_RELEASE): void {
   const r = spawnSync('ssh-keygen', ['-q', '-Y', 'sign', '-f', llave, '-n', namespace, archivo], { encoding: 'utf8' })
-  if (r.status !== 0) throw new Error(`firma falló: ${r.stderr}`)
+  if (r.status !== 0) throw new Error(`firma falló: ${falloProceso(r, 'ssh-keygen')}`)
 }
 
 /** La verificación de OpenSSH (la de referencia): para probar que la de Node dice lo mismo. */

@@ -16,6 +16,7 @@ import { aToolsList, divergencias } from '../dist/index.js'
 import { CONTRATO_ORACULO } from '../dist/contratos/index.js'
 import { comoRol } from '../dist/base/tipos.js'
 import { acceso, emiteCredencial, revoca, verificaCadena } from '../dist/control/plano.js'
+import { ponEnIndice, ponModulo, siembraAplicaciones } from '../dist/control/indice.js'
 import { verificaJwt } from '../dist/control/tokens.js'
 import { construyeRelease, publicaCanal, publicaCelda } from '../dist/laboratorio/construye-release.js'
 import { ANCLA, aseguraLlaves, firma, LLAVE_AJENA } from '../dist/laboratorio/llaves.js'
@@ -82,10 +83,26 @@ await s('L5 preflight', 'expand y contract del mismo objeto en un release', () =
 // ── L6 SLO
 await s('L6 SLO', 'runtime que pasa del presupuesto de memoria de la celda (12 MetricFlow)', () => { const v = juzga({ solicitudes: 24, errores: 0, tasaError: 0, p95Ms: 20, memoriaMb: 2246, procesos: 25 }, { errorMax: 0.01, p95Ms: null, memoriaMb: 1536 }, 1536); return { rojo: v.quemado, detalle: v.motivos.join('; ') } })
 
+// Siembra del índice para sus sabotajes: la aplicación con un módulo que saca datos y otro que actúa sin persona, y la
+// entrada del índice de la que cuelgan. Sin esto, el rechazo vendría de la clave foránea y no del control que se mide.
+await siembraAplicaciones(base, [{ id: 'sab', nombre: 'Aplicación de sabotaje' }], [
+  { aplicacion: 'sab', id: 'saca', nombre: 'Saca datos del perímetro', sacaDatos: true },
+  { aplicacion: 'sab', id: 'sola', nombre: 'Actúa sin una persona', sinPersona: true },
+])
+await ponEnIndice(base, { tenant: 't-golfo', aplicacion: 'sab', version: '0.0.0', alcance: 'sabotaje' })
+await ponEnIndice(base, { tenant: 't-centro', aplicacion: 'sab', version: '0.0.0', alcance: 'sabotaje' })
+await ponModulo(base, { tenant: 't-centro', aplicacion: 'sab', modulo: 'saca', encendido: false })
+
 // ── L8 fuga y acceso (plano de control)
 const cG = claims(token('t-golfo', ['analista', 'admin_org']))
 await s('L8 fuga', 'SQL de t-golfo pidiendo la fila de t-centro', async () => { const r = await comoRol(base, 't25_superficie', { ...cG }, (x) => x.consulta("select * from t25.tenants where id = 't-centro'")); return { rojo: r.length === 0, detalle: `${r.length} filas ajenas` } })
 await s('L8 fuga', 'escribir en la bitácora de otro tenant', async () => { try { await comoRol(base, 't25_superficie', { ...cG }, (x) => x.consulta("insert into t25.bitacora (tenant_id, actor, accion) values ('t-centro', 'x', 'y')")); return { rojo: false, detalle: 'PASÓ' } } catch (e) { return { rojo: true, detalle: String(e).slice(0, 80) } } })
+// ── RF-62 y RF-65 · el índice de aplicaciones por tenant (enmienda del 2026-12-04)
+await s('L8 fuga', 'leer el índice de aplicaciones de otro tenant', async () => { const r = await comoRol(base, 't25_superficie', { ...cG }, (x) => x.consulta("select * from t25.indice where tenant_id = 't-centro'")); return { rojo: r.length === 0, detalle: `${r.length} filas ajenas` } })
+await s('L8 fuga', 'leer los módulos encendidos de otro tenant', async () => { const r = await comoRol(base, 't25_superficie', { ...cG }, (x) => x.consulta("select * from t25.indice_modulos where tenant_id = 't-centro'")); return { rojo: r.length === 0, detalle: `${r.length} filas ajenas` } })
+await s('RF-65 índice', 'encender un módulo que saca datos SIN la aprobación del admin', async () => { try { await ponModulo(base, { tenant: 't-golfo', aplicacion: 'sab', modulo: 'saca', encendido: true }); return { rojo: false, detalle: 'PASÓ: quedó encendido sin aprobación' } } catch (e) { const m = String(e).replace(/\s+/g, ' '); return { rojo: m.includes('RF-65'), detalle: m.slice(0, 90) } } })
+await s('RF-65 índice', 'encender un módulo que actúa sin persona SIN la aprobación del admin', async () => { try { await ponModulo(base, { tenant: 't-golfo', aplicacion: 'sab', modulo: 'sola', encendido: true }); return { rojo: false, detalle: 'PASÓ: quedó encendido sin aprobación' } } catch (e) { const m = String(e).replace(/\s+/g, ' '); return { rojo: m.includes('RF-65'), detalle: m.slice(0, 90) } } })
+
 await s('L8 acceso', 'token emitido para otra audiencia', () => { const v = verificaJwt(token('t-golfo', ['analista'], { aud: 'http://otro' }), { llave: () => llaves.publica, emisor: EMISOR, audiencia: AUD }); return { rojo: !v.ok, detalle: v.ok ? 'PASÓ' : v.motivo } })
 await s('L8 acceso', 'roles inflados en el cuerpo del token (firma vieja)', () => { const t = token('t-golfo', ['direccion']); const [h, c, f] = t.split('.'); const x = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(c!, 'base64url').toString()), roles: ['admin_org'] })).toString('base64url'); const v = verificaJwt(`${h}.${x}.${f}`, { llave: () => llaves.publica, emisor: EMISOR, audiencia: AUD }); return { rojo: !v.ok, detalle: v.ok ? 'PASÓ' : v.motivo } })
 await s('L8 acceso', 'credencial de agente revocada', async () => { const c = await emiteCredencial(base, { tenant: 't-norte', tipo: 'agente', sujeto: 'a', alcance: ['datos:leer'], caduca: new Date(Date.now() + 6e5) }); await revoca(base, c.id, 'sabotaje'); const a = await acceso(base, claims(token('t-norte', ['agente'], { tipo: 'agente', jti: c.id }))); return { rojo: !a.ok, detalle: a.ok ? 'PASÓ' : a.motivo } })

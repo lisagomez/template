@@ -1,5 +1,23 @@
 # Cambios de la plataforma
 
+## 0.7.2 — 2026-12-13 (el laboratorio arranca en una máquina fría)
+- **El manejador de errores escondía el error.** `conteoDirecto` leía `r.stderr.slice(-500)` en la rama de fallo, pero
+  cuando el binario NO existe `spawnSync` vuelve con `status: null` y `stderr: undefined`: la línea que debía explicar
+  el fallo reventaba con un `TypeError`. Levantando el laboratorio de cero, `cli-sync alta` moría con «Cannot read
+  properties of undefined (reading 'slice')» en vez de decir que faltaba el Python del lock.
+- **Nuevo `src/base/proceso.ts`** con `falloProceso()`: distingue las tres ramas que deja `spawnSync` —no arrancó
+  (`r.error`, ENOENT), muerto por señal, y salida en rojo con su `stderr` tolerando `undefined`—. Aplicado en
+  `src/semantica/doradas.ts` (el que reventaba) y en los dos `ssh-keygen` de `src/laboratorio/llaves.ts`, que de la
+  misma clase imprimían «falló: undefined» y perdían la causa. El patrón bueno ya estaba en `src/semantica/capa.ts`:
+  el punto ciego venía de copiar el malo, así que ahora vive en UN sitio.
+- **El alta provisiona el entorno** (`aseguraPythonDelLock`): nadie lo creaba. El README decía que lo creaba el
+  preflight y no era cierto —`construyeCapa` también usaba solo `dirEntorno()`—, así que una máquina fría no arrancaba
+  sola. El preflight sigue sin crearlo, a propósito: en su red el tenant monta el venv read-only. Si falta, su informe
+  lo dice nombrando el binario que no arrancó.
+- `pruebas/sync.ts` suma dos casos (150 en total): con el Python del lock sin crear, el mensaje nombra el binario y el
+  ENOENT y no es un `TypeError`; y la contraprueba, que un proceso que sí arranca y sale en rojo sigue trayendo su
+  `stderr`. Sembrando la línea vieja en el `dist`, las dos caen.
+
 ## 0.7.1 — 2026-12-06 (`vacia()` espera lo que el reloj ya mandó, para el PRP-024)
 - **El trazador perdía spans al cerrar.** `vacia()` mandaba el lote pendiente y esperaba solo ese envío. Si el reloj
   (cada `loteMs`) ya se había llevado el lote y su envío seguía en vuelo, `vacia()` volvía enseguida, y quien cerraba el
