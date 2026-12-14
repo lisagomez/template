@@ -1,6 +1,45 @@
 # Plataforma t25: en qué quedamos
 
-**Al día al:** 2026-12-06
+**Al día al:** 2026-12-14
+
+> 14/12: construida la **fase de workspaces** de la enmienda B2B2C (RF-106 a RF-116) y el **alta de un cliente por su
+> contexto**. 205 pruebas y 42 sabotajes en rojo (eran 179 y 34).
+>
+> - **El alta ya no se escribe a ojo.** `tools/plataforma/src/alta/contexto.ts`: el contexto del cliente es un dato
+>   tipado y `derivaIndice` una función PURA que saca su set con una razón por módulo. Las reglas son datos, no ifs.
+>   La entrevista la hace el skill `alta-cliente`, que no elige el set: lo deriva. RF-65 lo decide el CATÁLOGO, no la
+>   regla, así que marcar un módulo lo apaga solo. La firma recibe UN contexto, nunca una lista: RF-118 y RF-119 no son
+>   una regla que se respeta, son algo que no se puede escribir.
+> - **Workspaces** (migración 009): `t25.workspaces`, `t25.workspace_personas`, `workspace_id` en el índice.
+>   `workspace_id` es `not null default ''` —el centinela es «el tenant mismo»— porque con NULL la clave primaria no
+>   podría incluir la columna; así la MISMA política sirve para agencias y tenants directos. La asignación la comprueba
+>   la base, no el token. Un disparador sustituye a la FK porque además valida que el workspace sea de ESE tenant.
+> - **El contexto en la base** (migración 010, `t25.workspace_contexto`): entra lo que DECIDE —roles, tres booleanos y
+>   CUÁNTAS decisiones recurrentes— y no el texto. Se auditó: de `decisionesRecurrentes` las reglas solo usan
+>   `length > 0`, el contenido nunca entra en una condición. El texto y el giro viven en el documento firmado, porque
+>   son de un tercero que no firmó (`GOBERNANZA.md` §5) y meterlos pide AISIA. Lo que lo hace cumplir es una prueba que
+>   fija la LISTA EXACTA de columnas, no el comentario de la migración. Eso habilita `reDeriva`: «estrenamos un módulo,
+>   ¿a qué clientes les toca?».
+> - **El paso del alta**: `cli-alta-cliente.js`, con ensayo y `--aplica`. Escribe el workspace y su contexto, con
+>   constancia. NO toca el índice ni asigna a nadie, y eso es el diseño: encender lleva firma, y sin fila en
+>   `workspace_personas` no entra NADIE, tampoco el admin.
+>
+> **Decidido por el lado restrictivo, y es de las tres dudas abiertas del 05/12:** el admin de la agencia **no** entra a
+> sus workspaces sin asignación. Abrirlo es una línea en `t25_priv.asignado`; descubrir una fuga, no. Cuando el
+> laboratorio decida, el cambio va con su sabotaje.
+>
+> **Entrada del decision tree SIN aplicar**, como manda la convención: borrador en
+> `docs/goals/plataforma-t25-propuestas/decision-tree-alta-cliente.md`. Hasta que se firme, el skill solo es alcanzable
+> escribiendo `/alta-cliente`.
+>
+> **Lo que la idempotencia destapó:** aplicar la 009 dos veces borraba la FK de `indice_modulos` a `indice` y no la
+> reponía —la reposición vivía dentro del bloque de la clave primaria, que en la segunda pasada ya se saltaba—, dejando
+> la tabla sin integridad referencial EN SILENCIO. Un `if not exists` no lo habría cazado: la tabla sí existía.
+> Arreglado y con prueba que aplica la migración dos veces.
+>
+> **Sin revisor fresco.** Los 8 sabotajes nuevos prueban los caminos que imaginó quien los escribió. Falta RF-117 a
+> RF-119 (análisis por workspace), RF-120 (cobro), RF-124 a RF-128 (cierre y borrado con constancia, ahora con una
+> tabla más que cubrir) y la AISIA del texto libre.
 
 > 06/12: **0.7.0** (`./obs`, #417) y **0.7.1**. En la 0.7.1, `vacia()` espera los envíos que el reloj del trazador ya
 > tenía en vuelo; antes, quien cerraba el colector justo después perdía esos spans sin error. Lo cazó el p95 del

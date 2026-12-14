@@ -28,7 +28,8 @@ export interface Modulo {
   /** Saca datos de la máquina de quien los produce: exige aprobación del admin para encenderse (RF-65, C4). */
   readonly sacaDatos?: boolean
 }
-export interface EntradaIndice { readonly tenant: string; readonly aplicacion: string; readonly version: string; readonly alcance: string }
+/** `workspace` ausente o `''` = el tenant mismo, sin workspace: los tenants directos siguen igual (RF-106). */
+export interface EntradaIndice { readonly tenant: string; readonly workspace?: string; readonly aplicacion: string; readonly version: string; readonly alcance: string }
 export interface ModuloDelTenant { readonly aplicacion: string; readonly modulo: string; readonly encendido: boolean; readonly aprobadoPor: string | null }
 
 /** El catálogo de aplicaciones y módulos. Común a toda la plataforma: no dice nada de ningún cliente. */
@@ -48,9 +49,9 @@ export async function siembraAplicaciones(base: Base, apps: readonly Aplicacion[
 /** RF-60: da de alta (o actualiza) lo que un tenant recibe de una aplicación. */
 export async function ponEnIndice(base: Base, e: EntradaIndice): Promise<void> {
   await base.consulta(
-    `insert into t25.indice (tenant_id, aplicacion_id, version, alcance) values ($1, $2, $3, $4)
-     on conflict (tenant_id, aplicacion_id) do update set version = excluded.version, alcance = excluded.alcance`,
-    [e.tenant, e.aplicacion, e.version, e.alcance],
+    `insert into t25.indice (tenant_id, workspace_id, aplicacion_id, version, alcance) values ($1, $2, $3, $4, $5)
+     on conflict (tenant_id, workspace_id, aplicacion_id) do update set version = excluded.version, alcance = excluded.alcance`,
+    [e.tenant, e.workspace ?? '', e.aplicacion, e.version, e.alcance],
   )
 }
 
@@ -60,25 +61,25 @@ export async function ponEnIndice(base: Base, e: EntradaIndice): Promise<void> {
  */
 export async function ponModulo(
   base: Base,
-  m: { tenant: string; aplicacion: string; modulo: string; encendido: boolean; aprobadoPor?: string },
+  m: { tenant: string; workspace?: string; aplicacion: string; modulo: string; encendido: boolean; aprobadoPor?: string },
 ): Promise<void> {
   const aprobado = m.encendido ? (m.aprobadoPor ?? null) : null
   await base.consulta(
-    `insert into t25.indice_modulos (tenant_id, aplicacion_id, modulo_id, encendido, aprobado_por, aprobado_en)
-     values ($1, $2, $3, $4, $5, case when $5::text is null then null else now() end)
-     on conflict (tenant_id, aplicacion_id, modulo_id)
+    `insert into t25.indice_modulos (tenant_id, workspace_id, aplicacion_id, modulo_id, encendido, aprobado_por, aprobado_en)
+     values ($1, $2, $3, $4, $5, $6, case when $6::text is null then null else now() end)
+     on conflict (tenant_id, workspace_id, aplicacion_id, modulo_id)
        do update set encendido = excluded.encendido, aprobado_por = excluded.aprobado_por, aprobado_en = excluded.aprobado_en`,
-    [m.tenant, m.aplicacion, m.modulo, m.encendido, aprobado],
+    [m.tenant, m.workspace ?? '', m.aplicacion, m.modulo, m.encendido, aprobado],
   )
 }
 
 /** RF-60 y RF-62: el índice que ve una superficie. El tenant sale del token; lo ajeno no llega. */
 export async function indiceDelToken(base: Base, claims: Record<string, unknown>): Promise<readonly EntradaIndice[]> {
   return comoRol(base, 't25_superficie', claims, async (s) => {
-    const filas = await s.consulta<{ tenant_id: string; aplicacion_id: string; version: string; alcance: string }>(
-      'select tenant_id, aplicacion_id, version, alcance from t25.indice order by aplicacion_id',
+    const filas = await s.consulta<{ tenant_id: string; workspace_id: string; aplicacion_id: string; version: string; alcance: string }>(
+      'select tenant_id, workspace_id, aplicacion_id, version, alcance from t25.indice order by aplicacion_id',
     )
-    return filas.map((f) => ({ tenant: f.tenant_id, aplicacion: f.aplicacion_id, version: f.version, alcance: f.alcance }))
+    return filas.map((f) => ({ tenant: f.tenant_id, workspace: f.workspace_id, aplicacion: f.aplicacion_id, version: f.version, alcance: f.alcance }))
   })
 }
 
