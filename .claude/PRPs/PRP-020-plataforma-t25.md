@@ -19,8 +19,9 @@
 > llave real y la guarda de runtime y modelos). Ninguno se aplica sin su firma.
 > **Fase 17 (2026-12-04)**: el índice de aplicaciones por tenant, los ajustes del tenant y el análisis de anuncios de
 > Growth NOVA, de la enmienda de la spec 019 (RF-60 a RF-105), **aprobada por el laboratorio el 2026-12-04**. La fase
-> sigue **bloqueada**: la aprobación de la enmienda cierra el QUÉ, no las cinco dudas, los PR de Growth NOVA, el CDC del
-> prompt de la conversación ni la AISIA de la voz. Como las fases 12 a 15, no es criterio de cierre de este PRP.
+> sigue **bloqueada**: la aprobación de la enmienda cierra el QUÉ, no los PR de Growth NOVA, el CDC del prompt de la
+> conversación ni la AISIA de la voz. Las cinco dudas las **decidió el laboratorio el 2026-12-14** (RF-33 enmendado y
+> RF-133 a RF-144). Como las fases 12 a 15, no es criterio de cierre de este PRP.
 
 ---
 
@@ -479,12 +480,15 @@ Todo con la enmienda de la spec 019 del 2026-12-04, aprobada por el laboratorio 
   - la conciliación de ventas y el ROAS de equilibrio, en la rama `growth-nova/ventas-y-utilidad`, con validate 43/43.
 
 **Desbloquea**, en este orden:
-1. ~~La aprobación de la enmienda~~: **aprobada el 2026-12-04**. Faltan sus cinco dudas abiertas:
-   - la elección al llegar al presupuesto frente a RF-33;
-   - quién ve el registro de infraestructura;
-   - la lista cerrada de cambios reversibles por aplicación;
-   - qué es un análisis para el cobro, y el proveedor de pagos;
-   - el presupuesto que cambia a mitad de mes.
+1. ~~La aprobación de la enmienda~~: **aprobada el 2026-12-04**. ~~Sus cinco dudas abiertas~~: **decididas el
+   2026-12-14** (RF-33 enmendado y RF-133 a RF-144):
+   - al llegar al presupuesto, el admin elige entre pausar y solo avisar, y el tope del plan corta siempre;
+   - el registro de infraestructura lo ven solo los admins y el auditor;
+   - la lista de cambios reversibles vive en el contrato de cada aplicación, y sin ella el modo agente es mixto;
+   - para el cobro cuenta el análisis entregado completo, y Turno 25 factura al tenant;
+   - un presupuesto que cambia a mitad de mes se mide contra el nuevo.
+
+   Quedan para el primer cliente el tope de cada plan y el proveedor de pagos.
 2. Los PR de las dos ramas de Growth NOVA.
 3. Para la conversación con un modelo en la plataforma: el prompt y su clase en `routing-modelos.json` son CDC (C1 y
    C8), con su caso de regresión.

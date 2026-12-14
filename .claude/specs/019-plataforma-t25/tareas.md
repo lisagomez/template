@@ -65,9 +65,10 @@
   (C4) confirmado (#408).
 - [x] **TAR-29 · Análisis de anuncios en Growth NOVA**: prueba A/B (#406) y conciliación de ventas con ROAS de
   equilibrio (#409), con prueba y contraprueba (RF-97 a RF-105).
-- [ ] **TAR-30 · Las cinco dudas de la enmienda**: «solo avisar» frente a RF-33, quién ve el registro de
+- [x] **TAR-30 · Las cinco dudas de la enmienda**: «solo avisar» frente a RF-33, quién ve el registro de
   infraestructura, la lista cerrada de cambios reversibles por aplicación, qué es un análisis y el proveedor de
-  pagos, y el presupuesto que cambia a mitad de mes.
+  pagos, y el presupuesto que cambia a mitad de mes. **Decididas por el laboratorio el 2026-12-14**: RF-33 enmendado
+  y RF-133 a RF-144. Quedan para el primer cliente el tope de cada plan y el proveedor de pagos.
 - [ ] **TAR-31 · Índice de aplicaciones por tenant** en el plano de control, con RLS forzada y el sabotaje de RF-8
   extendido a RF-62 (RF-60 a RF-68).
 - [ ] **TAR-32 · Ajustes del tenant**, guardados por tenant y aplicación (RF-69 a RF-87), con los sabotajes de guardar

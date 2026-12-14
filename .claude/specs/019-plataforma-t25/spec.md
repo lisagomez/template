@@ -37,6 +37,16 @@
 > se va se borra con constancia. No cambia ningún requisito aprobado: lleva RF-4, RF-5, RF-8 y RF-60 a RF-67 al nivel
 > del workspace. El PRP-024 (pendiente) ya guarda el análisis de anuncios con los dos niveles.
 
+> **Las cinco dudas de la enmienda del 2026-12-04, decididas por el laboratorio el 2026-12-14 (RF-133 a RF-144).**
+> RF-33 se **enmienda** en su sitio, como RF-48, en vez de añadir otro que lo contradiga; antes decía: *«SI el gasto
+> de LLM de un tenant llega al 100 % de su presupuesto, ENTONCES EL SISTEMA no hará la llamada al modelo
+> (fail-closed)»*. Ahora el admin elige entre pausar y solo avisar al 100 %, y el corte queda en el tope de su plan,
+> que corta siempre. En el laboratorio el tope es el 100 %, así que lo construido sigue cumpliendo. El registro de
+> infraestructura lo ven solo los admins y el auditor. El modo agente toma su lista de cambios del contrato de cada
+> aplicación, y sin lista se comporta como mixto. Para el cobro cuenta el análisis entregado completo, y Turno 25
+> factura al tenant. Un presupuesto que cambia a mitad de mes se mide contra el nuevo. Quedan dos dudas más chicas,
+> para el primer cliente: el tope de cada plan y el proveedor de pagos.
+
 ## Contexto y objetivo
 
 Turno 25 tiene productos que funcionan en el laboratorio (el Estudio de dashboards, el Oráculo empresarial), pero no
@@ -170,8 +180,8 @@ no decidido.
 - RF-30: SI un token trae una audiencia distinta de la del servidor, ENTONCES EL SISTEMA responderá 401.
 - RF-31: EL SISTEMA aplicará cuotas por tenant y por credencial.
 - RF-32: CUANDO el gasto de LLM de un tenant llega al 80 % de su presupuesto, EL SISTEMA avisará.
-- RF-33: SI el gasto de LLM de un tenant llega al 100 % de su presupuesto, ENTONCES EL SISTEMA no hará la llamada al
-  modelo (fail-closed).
+- RF-33: SI el gasto de LLM de un tenant llega al tope de su plan, ENTONCES EL SISTEMA no hará la llamada al modelo
+  (fail-closed), aunque su admin haya elegido solo avisar.
 - RF-34: DONDE el tenant es un silo, EL SISTEMA lo actualizará por su propio anillo.
 
 **A2A y aprobación humana (F3)**
@@ -372,6 +382,27 @@ no decidido.
 - RF-131: EL SISTEMA llamará «atribuidas» a las compras y al valor que Meta se atribuye.
 - RF-132: SI una cifra no sale de un estudio con grupo de control, ENTONCES EL SISTEMA no la llamará incremental.
 
+**Las cinco dudas de la enmienda del 2026-12-04 (decididas el 2026-12-14)**
+
+- RF-133: CUANDO el gasto de LLM de un tenant llega al 100 % de su presupuesto, EL SISTEMA pausará o solo avisará,
+  según lo que eligió su admin de organización.
+- RF-134: MIENTRAS el admin de organización no haya elegido, EL SISTEMA pausará al llegar al 100 % del presupuesto.
+- RF-135: EL SISTEMA mostrará el registro de infraestructura solo al admin de organización, al admin de datos y al
+  auditor del tenant.
+- RF-136: SI otro usuario del tenant pide el registro de infraestructura, ENTONCES EL SISTEMA no le devolverá ningún
+  registro.
+- RF-137: EL SISTEMA tomará del contrato de cada aplicación la lista cerrada de cambios que se pueden deshacer y no
+  suben el gasto (RF-75).
+- RF-138: MIENTRAS el contrato de una aplicación no declare esa lista, EL SISTEMA tratará su modo agente como mixto.
+- RF-139: EL SISTEMA contará como análisis, para el cobro, solo el que se entrega completo al tenant.
+- RF-140: SI un análisis falla o se reintenta, ENTONCES EL SISTEMA no contará para el cobro el intento fallido.
+- RF-141: EL SISTEMA emitirá la factura de Turno 25 a nombre del tenant.
+- RF-142: CUANDO el presupuesto mensual cambia a mitad de mes, EL SISTEMA medirá el porcentaje usado con el gasto
+  acumulado del mes contra el presupuesto nuevo.
+- RF-143: CUANDO el admin guarda un presupuesto, EL SISTEMA le dirá si con el gasto ya acumulado aplica el aviso, la
+  pausa o el corte.
+- RF-144: CUANDO el admin cambia el presupuesto, EL SISTEMA lo anotará en la bitácora con quién lo cambió y cuándo.
+
 ## Requisitos no funcionales
 
 - **RNF-1 · Núcleo sin plataforma**: el núcleo no importa React, Next, Supabase ni APIs de Cloudflare; lo que los
@@ -430,7 +461,8 @@ recorrido; **la confirma el laboratorio al aprobar**:
   AISIA firmada, no se hace.
 - **Los usuarios a los que el corte de presupuesto (RF-33) les niega el servicio**: el corte protege la factura del
   tenant y tiene víctima. En el laboratorio corta al 100 %; con clientes reales, el umbral y el corte los decide la app
-  por plan (regla de contabilidad del repo).
+  por plan (regla de contabilidad del repo). Desde el 2026-12-14 el corte es el tope del plan, y por debajo de él el
+  admin elige entre pausar y solo avisar (RF-133, RF-134).
 - **Los tenants de una celda congelada (RF-52)**, que se quedan sin mejoras: es el precio de no degradar a todos; los
   arreglos siguen entrando.
 - **Residencia**: el borde elástico no ofrece jurisdicción México; por eso va emulado o en una cuenta del laboratorio,
@@ -450,7 +482,7 @@ entrevista de ese día y al aprobar la enmienda:
 - **El cliente y sus compradores, si un agente aplica un cambio que mueve dinero**: lo mitigan RF-73 a RF-77. Lo que
   publica, sube el gasto o cobra espera a una persona en cualquier modo, y eso no es un ajuste.
 - **Los usuarios a quienes pausar al llegar al presupuesto les niega el servicio**: es el mismo daño que RF-33, y la
-  decisión la toma el admin del tenant, no el sistema (duda abierta sobre RF-33).
+  decisión la toma el admin del tenant, no el sistema (RF-133, RF-134), y el tope del plan corta siempre (RF-33).
 - **Las personas que hablan, si su voz sale de su máquina o se guarda**: **daño sobre quien no firmó**. Por omisión
   el audio se procesa en su máquina y no se guarda (RF-89 a RF-91). Cambiarlo exige la evaluación de impacto firmada
   y el aviso a quien habla.
@@ -539,17 +571,12 @@ sabotajes 43/43 en rojo, validate 39/39, sexta comprobación del revisor sin blo
 - [NECESITA ACLARACIÓN] Riesgos declarados del recorrido que siguen abiertos: tareas A2A en memoria, tres caminos que
   devuelven el texto de una excepción, versiones de la Agent Card y del MCP remoto escritas a mano, y la escritura de
   la bitácora de `mueveTenant` fuera de una transacción (riesgos 4, 14, 15 y 19 del reporte).
-- [NECESITA ACLARACIÓN] (Enmienda del 2026-12-04) Con clientes reales, ¿el admin puede elegir «solo avisar» al llegar al
-  presupuesto? RF-33 corta siempre, y el prototipo deja elegir entre avisar y pausar. Si se aprueba, RF-33 se enmienda
-  en su sitio, como RF-48.
-- [NECESITA ACLARACIÓN] (Enmienda del 2026-12-04) ¿Quién ve el registro de infraestructura: solo los admins y el auditor, o
-  todos los usuarios del tenant, como en el prototipo? Dice qué servicios y variables usa el cliente.
-- [NECESITA ACLARACIÓN] (Enmienda del 2026-12-04) ¿Qué cambios cuentan, por aplicación, como «se pueden deshacer y no suben
-  el gasto» en el modo agente? Hace falta una lista cerrada por aplicación.
-- [NECESITA ACLARACIÓN] (Enmienda del 2026-12-04) ¿Qué cuenta como un «análisis» para el cobro, qué proveedor de pagos cobra
-  y quién emite la factura?
-- [NECESITA ACLARACIÓN] (Enmienda del 2026-12-04) Si el presupuesto cambia a mitad de mes, ¿contra cuál se mide el
-  porcentaje usado?
+- Las cinco dudas de la enmienda del 2026-12-04: **decididas el 2026-12-14** por el laboratorio (RF-33 enmendado y
+  RF-133 a RF-144). De ellas quedan dos más chicas:
+- [NECESITA ACLARACIÓN] (Decisión del 2026-12-14) ¿Qué tope tiene cada plan con clientes reales (RF-33)? Se mide en la
+  primera etapa con clientes, como los umbrales del presupuesto de celda; en el laboratorio es el 100 %.
+- [NECESITA ACLARACIÓN] (Decisión del 2026-12-14) ¿Qué proveedor de pagos cobra? Se elige con el primer cliente: tiene que
+  cobrar en pesos y la factura sale como CFDI.
 - [NECESITA ACLARACIÓN] (Enmienda del 2026-12-05) ¿El admin de organización de la agencia entra a todos sus
   workspaces, o solo a los que también tiene asignados?
 - [NECESITA ACLARACIÓN] (Enmienda del 2026-12-05) ¿Cuánto tiempo puede estar suspendido un workspace, por ejemplo
