@@ -36,6 +36,9 @@ export interface Informe {
     readonly tomada: string
     readonly aplicaciones: readonly {
       aplicacion: string; encendidos: readonly string[]; desde: string | null; hasta: string | null; tocada: boolean
+      /** Por qué la toca: su versión cambia, o cambia el paquete semántico que esa aplicación consume. */
+      porque: 'version' | 'semantica' | null
+      semantica: { desde: string | null; hasta: string } | null
     }[]
   } | null
   readonly regresion: ResultadoRegresion | null
@@ -61,7 +64,17 @@ function indiceFrenteAlRelease(dirTenant: string, release: Release, instalado: R
     aplicaciones: snap.aplicaciones.map((a) => {
       const desde = instalado?.productos[a.aplicacion]?.version ?? null
       const hasta = release.productos[a.aplicacion]?.version ?? null
-      return { aplicacion: a.aplicacion, encendidos: [...a.encendidos], desde, hasta, tocada: hasta !== null && hasta !== desde }
+      const porVersion = hasta !== null && hasta !== desde
+      // La capa semántica va versionada APARTE: un release puede dejar la versión del Estudio igual y aun así cambiar
+      // lo que responde. Quien la consume lo declara su catálogo; aquí solo se lee.
+      const semDesde = instalado?.semantica.version ?? null
+      const porSemantica = a.usaSemantica && hasta !== null && release.semantica.version !== semDesde
+      return {
+        aplicacion: a.aplicacion, encendidos: [...a.encendidos], desde, hasta,
+        tocada: porVersion || porSemantica,
+        porque: porVersion ? ('version' as const) : porSemantica ? ('semantica' as const) : null,
+        semantica: porSemantica ? { desde: semDesde, hasta: release.semantica.version } : null,
+      }
     }),
   }
 }

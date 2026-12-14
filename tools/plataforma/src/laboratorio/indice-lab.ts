@@ -14,7 +14,9 @@ import type { Aplicacion, Modulo } from '../control/indice.js'
 
 export const APLICACIONES_LAB: readonly Aplicacion[] = [
   { id: 'oraculo', nombre: 'Oráculo Empresarial' },
-  { id: 'estudio', nombre: 'Estudio de dashboards' },
+  // El Estudio lee el paquete semántico (`abreRuntime` le pasa el puerto de `abrePuerto(estudio, semantica, …)`); el
+  // Oráculo va contra su propio almacén SQLite. Por eso un cambio de la capa TOCA al Estudio y al Oráculo no (RF-66).
+  { id: 'estudio', nombre: 'Estudio de dashboards', usaSemantica: true },
 ]
 
 export const MODULOS_LAB: readonly Modulo[] = [

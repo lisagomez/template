@@ -14,7 +14,7 @@ import type { ConfigTenant } from '../sync/ranuras.js'
 import { rutas } from '../sync/ranuras.js'
 import type { Informe } from '../sync/preflight.js'
 import { ANCLA } from './llaves.js'
-import { INDICE_LAB } from './indice-lab.js'
+import { APLICACIONES_LAB, INDICE_LAB } from './indice-lab.js'
 import type { IndiceInstantanea } from '../control/indice.js'
 import { EMISOR_IDP, jwkPublica, llavesIdp } from './idp-llaves.js'
 import { dirDe, DIR_GN, DIR_LAB, DIR_TOOLS, TENANTS, type DefTenant } from './tenants.js'
@@ -58,7 +58,7 @@ export function altaTenantLab(d: DefTenant, lab = DIR_LAB, presupuestoMb = 1536)
   writeFileSync(r.doradas, `${JSON.stringify(fijaDoradas(d.id, r.datos, huellaDatos, conteoDirecto(aseguraPythonDelLock(), join(DIR_TOOLS, 'plataforma', 'laboratorio', 'directo-doradas.py'), r.datos)), null, 1)}\n`)
   // La instantánea del índice que el preflight leerá en el tenant (RF-66). Sale de INDICE_LAB, la misma constante que
   // siembra el plano de control: una sola fuente, para que las dos copias no se separen en silencio.
-  const instantanea: IndiceInstantanea = { tenant: d.id, tomada: new Date().toISOString(), aplicaciones: (INDICE_LAB[d.id] ?? []).map((a) => ({ aplicacion: a.aplicacion, alcance: a.alcance, encendidos: [...a.encendidos] })) }
+  const instantanea: IndiceInstantanea = { tenant: d.id, tomada: new Date().toISOString(), aplicaciones: (INDICE_LAB[d.id] ?? []).map((a) => ({ aplicacion: a.aplicacion, alcance: a.alcance, encendidos: [...a.encendidos], usaSemantica: APLICACIONES_LAB.find((x) => x.id === a.aplicacion)?.usaSemantica ?? false })) }
   writeFileSync(r.indice, `${JSON.stringify(instantanea, null, 1)}\n`)
   const cfg: ConfigTenant = {
     tenant: d.id, celda: d.celda, modo: d.modo, canal: CANAL[d.celda] ?? 'estable', rfc: d.rfc,

@@ -39,7 +39,7 @@ export function informeMd(i: Informe): string {
     const toca = i.indice.aplicaciones.filter((a) => a.tocada)
     const sinEntregar = i.indice.aplicaciones.filter((a) => a.hasta === null)
     const trozos = [
-      toca.length ? `toca ${toca.map((a) => `${a.aplicacion} ${a.desde ?? '—'} → ${a.hasta} (módulos: ${a.encendidos.join(', ') || 'ninguno encendido'})`).join('; ')}` : 'no toca ninguna aplicación del índice',
+      toca.length ? `toca ${toca.map((a) => `${a.aplicacion} ${a.porque === 'semantica' ? `(capa semántica ${a.semantica?.desde ?? '—'} → ${a.semantica?.hasta})` : `${a.desde ?? '—'} → ${a.hasta}`} (módulos: ${a.encendidos.join(', ') || 'ninguno encendido'})`).join('; ')}` : 'no toca ninguna aplicación del índice',
       sinEntregar.length ? `⚠ el release NO trae ${sinEntregar.map((a) => a.aplicacion).join(', ')}, que el tenant tiene en su índice` : '',
       `índice tomado ${i.indice.tomada.slice(0, 10)}`,
     ].filter(Boolean)

@@ -13,7 +13,12 @@
  */
 import { comoRol, type Base } from '../base/tipos.js'
 
-export interface Aplicacion { readonly id: string; readonly nombre: string }
+export interface Aplicacion {
+  readonly id: string
+  readonly nombre: string
+  /** Consume el paquete semántico: un cambio de ese paquete la TOCA aunque su versión no se mueva (RF-66). */
+  readonly usaSemantica?: boolean
+}
 export interface Modulo {
   readonly aplicacion: string
   readonly id: string
@@ -29,7 +34,7 @@ export interface ModuloDelTenant { readonly aplicacion: string; readonly modulo:
 /** El catálogo de aplicaciones y módulos. Común a toda la plataforma: no dice nada de ningún cliente. */
 export async function siembraAplicaciones(base: Base, apps: readonly Aplicacion[], modulos: readonly Modulo[]): Promise<void> {
   for (const a of apps) {
-    await base.consulta('insert into t25.aplicaciones (id, nombre) values ($1, $2) on conflict (id) do update set nombre = excluded.nombre', [a.id, a.nombre])
+    await base.consulta('insert into t25.aplicaciones (id, nombre, usa_semantica) values ($1, $2, $3) on conflict (id) do update set nombre = excluded.nombre, usa_semantica = excluded.usa_semantica', [a.id, a.nombre, a.usaSemantica ?? false])
   }
   for (const m of modulos) {
     await base.consulta(
@@ -103,5 +108,5 @@ export async function encendidoDe(base: Base, tenant: string): Promise<readonly 
 export interface IndiceInstantanea {
   readonly tenant: string
   readonly tomada: string
-  readonly aplicaciones: readonly { aplicacion: string; alcance: string; encendidos: readonly string[] }[]
+  readonly aplicaciones: readonly { aplicacion: string; alcance: string; encendidos: readonly string[]; usaSemantica: boolean }[]
 }

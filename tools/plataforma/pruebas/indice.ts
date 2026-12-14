@@ -121,8 +121,8 @@ test('RF-66: el informe nombra la aplicación que el release toca, con sus módu
   const md = informeMd(informeCon({
     tomada: '2026-12-13T00:00:00.000Z',
     aplicaciones: [
-      { aplicacion: 'oraculo', encendidos: ['preguntar', 'radiografia'], desde: '2.0.0', hasta: '2.1.0', tocada: true },
-      { aplicacion: 'estudio', encendidos: ['tableros'], desde: '0.1.0', hasta: '0.1.0', tocada: false },
+      { aplicacion: 'oraculo', encendidos: ['preguntar', 'radiografia'], desde: '2.0.0', hasta: '2.1.0', tocada: true, porque: 'version', semantica: null },
+      { aplicacion: 'estudio', encendidos: ['tableros'], desde: '0.1.0', hasta: '0.1.0', tocada: false, porque: null, semantica: null },
     ],
   }))
   assert.match(md, /Índice de aplicaciones/)
@@ -135,7 +135,7 @@ test('RF-66: el informe nombra la aplicación que el release toca, con sus módu
 test('RF-66: una aplicación del índice que el release NO trae sale avisada, no en silencio', () => {
   const md = informeMd(informeCon({
     tomada: '2026-12-13T00:00:00.000Z',
-    aplicaciones: [{ aplicacion: 'growth-nova', encendidos: ['anuncios'], desde: null, hasta: null, tocada: false }],
+    aplicaciones: [{ aplicacion: 'growth-nova', encendidos: ['anuncios'], desde: null, hasta: null, tocada: false, porque: null, semantica: null }],
   }))
   assert.match(md, /⚠ el release NO trae growth-nova/)
 })
@@ -167,4 +167,26 @@ test('ningún módulo que exige aprobación viene ENCENDIDO en la declaración d
       assert.ok(!exigen.has(`${a.aplicacion}/${m}`), `${tenant} trae ${a.aplicacion}/${m} encendido y ese exige aprobación`)
     }
   }
+})
+
+// El caso que el informe real destapó: el release deja la versión del Estudio igual y cambia el PAQUETE SEMÁNTICO.
+// Con la definición de «tocada» por versión, la fila decía «no toca ninguna aplicación» de un release que estrenaba
+// una métrica del Estudio: cierto por versión, engañoso para quien aprueba.
+test('RF-66: un cambio de la capa semántica TOCA a la aplicación que la consume, aunque su versión no se mueva', () => {
+  const md = informeMd(informeCon({
+    tomada: '2026-12-13T00:00:00.000Z',
+    aplicaciones: [
+      { aplicacion: 'estudio', encendidos: ['tableros'], desde: '0.1.0', hasta: '0.1.0', tocada: true, porque: 'semantica', semantica: { desde: '1.0.0', hasta: '1.1.0' } },
+      { aplicacion: 'oraculo', encendidos: ['preguntar'], desde: '2.0.0', hasta: '2.0.0', tocada: false, porque: null, semantica: null },
+    ],
+  }))
+  assert.match(md, /toca estudio \(capa semántica 1\.0\.0 → 1\.1\.0\)/)
+  assert.doesNotMatch(md, /no toca ninguna aplicación/)
+  // Y el Oráculo, que NO consume la capa, no se cuenta como tocado: si todo se marcara, la fila no diría nada.
+  assert.doesNotMatch(md, /oraculo/)
+})
+
+test('solo las aplicaciones que declaran usar la capa semántica la consumen (lo demás sería adivinar)', () => {
+  const usan = APLICACIONES_LAB.filter((a) => a.usaSemantica).map((a) => a.id)
+  assert.deepEqual(usan, ['estudio'], 'cambió quién consume la capa: confírmalo contra abreRuntime antes de tocar esto')
 })
