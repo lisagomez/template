@@ -111,9 +111,13 @@ Todo se corre desde este repo.
    npm run prepara:gate      # construye tools/ en orden de dependencias: Estudio y sala-a2a antes que la plataforma
    ```
    Para reconstruir solo esta herramienta: `cd tools/plataforma && npm run build`.
-4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 148 pruebas (en verde el 2026-12-06, en 0.7.1).
-5. **El entorno de Python** se crea solo la primera vez que el preflight lo necesita (`uv venv` + `uv pip sync` con
-   hashes), en `~/.cache/estudio-dashboards-semantica/venv-<huella del lock>`.
+4. **Comprobar**: `cd tools/plataforma && npm run prueba`. Compila y corre 150 pruebas (en verde el 2026-12-13, en 0.7.1).
+5. **El entorno de Python** lo crea el **alta del tenant** la primera vez que lo necesita (`uv venv` + `uv pip sync`
+   con hashes), en `~/.cache/estudio-dashboards-semantica/venv-<huella del lock>` o donde diga `ESTUDIO_MF_VENV`.
+   El **preflight NO lo crea**: solo lo exige, y si falta lo dice nombrando el binario que no arrancó. Es a propósito —
+   en su red el tenant monta ese venv read-only y ahí no se puede crear nada: lo provisiona quien levanta el tenant.
+   Hasta el 2026-12-13 este punto decía que lo creaba el preflight, y no era cierto: en una máquina fría el alta moría
+   con un `TypeError` del propio manejador de errores (arreglado en `src/base/proceso.ts`).
 
 Las llaves del laboratorio (la de releases y el ancla `firmas-permitidas`) se crean solas la primera vez que se
 construye un release, en `~/.config/t25-plataforma/` con permisos 0600 y 0700. La privada nunca se imprime ni entra

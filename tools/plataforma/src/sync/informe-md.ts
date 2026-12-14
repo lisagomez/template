@@ -32,6 +32,19 @@ export function informeMd(i: Informe): string {
   }
   if (i.diff) l.push(`| Diff semántico | agregadas: ${i.diff.agregadas.join(', ') || '—'} · quitadas: ${i.diff.quitadas.join(', ') || '—'} · cambiadas: ${i.diff.cambiadas.join(', ') || '—'} · tableros tocados: ${Object.entries(i.diff.tablerosTocados).map(([t, m]) => `${t} (${m.join(', ')})`).join('; ') || '—'} |`)
   for (const [p, c] of Object.entries(i.contrato)) l.push(`| Contrato ${p} | ${c.cubre && c.huellaCoincide ? '✓' : '✗'} cambio ${c.cambio} · ${c.desde ?? '—'} → ${c.hasta}${c.motivos.length ? ` · ${c.motivos.join('; ')}` : ''}${c.huellaCoincide ? '' : ' · HUELLA DISTINTA'} |`)
+  // RF-66: qué aplicaciones y módulos del índice del tenant toca este release. Sin índice declarado se DICE, no se
+  // calla: un guion en blanco se lee como «no toca nada», que es lo contrario de «no lo sé».
+  if (i.indice === null) l.push('| Índice de aplicaciones | sin índice declarado en el tenant: este informe no dice qué aplicaciones toca |')
+  else {
+    const toca = i.indice.aplicaciones.filter((a) => a.tocada)
+    const sinEntregar = i.indice.aplicaciones.filter((a) => a.hasta === null)
+    const trozos = [
+      toca.length ? `toca ${toca.map((a) => `${a.aplicacion} ${a.porque === 'semantica' ? `(capa semántica ${a.semantica?.desde ?? '—'} → ${a.semantica?.hasta})` : `${a.desde ?? '—'} → ${a.hasta}`} (módulos: ${a.encendidos.join(', ') || 'ninguno encendido'})`).join('; ')}` : 'no toca ninguna aplicación del índice',
+      sinEntregar.length ? `⚠ el release NO trae ${sinEntregar.map((a) => a.aplicacion).join(', ')}, que el tenant tiene en su índice` : '',
+      `índice tomado ${i.indice.tomada.slice(0, 10)}`,
+    ].filter(Boolean)
+    l.push(`| Índice de aplicaciones | ${trozos.join(' · ')} |`)
+  }
   if (i.regresion) l.push(`| Regresión de conducta | ${i.regresion.ok ? '✓' : '✗'} ${i.regresion.casos.filter((c) => c.ok).length}/${i.regresion.casos.length} casos${i.regresion.fallas.length ? ` · ${i.regresion.fallas.join('; ')}` : ''} |`)
   l.push(`| Runtime declarado | MetricFlow ×${i.runtime.metricflow.procesos} · SLO error ≤ ${100 * i.runtime.slo.errorMax} % · memoria ≤ ${i.runtime.slo.memoriaMb} MB · p95 ${i.runtime.slo.p95Ms ?? 'por medir'} |`)
   if (i.doradas.length) {

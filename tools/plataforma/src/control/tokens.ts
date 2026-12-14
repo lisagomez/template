@@ -13,6 +13,8 @@ export interface ClaimsT25 {
   readonly sub: string
   readonly aud: string
   readonly tenant: string
+  /** La agencia da el tenant; el workspace dice QUÉ CLIENTE SUYO (RF-108). Ausente = el tenant mismo. */
+  readonly workspace?: string
   readonly celda: string
   readonly roles: readonly string[]
   readonly tipo: TipoSujeto

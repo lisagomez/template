@@ -83,7 +83,7 @@ services:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?falta en .env.production}
         # Lo calcula scripts/configura-deploy.mjs midiendo el servidor real.
         NODE_HEAP_MB: ${NODE_HEAP_MB:-2048}
-    image: ${APP_NAME:-saas-factory-app}:${APP_VERSION:-latest}
+    image: ${APP_NAME:-turno-25}:${APP_VERSION:-latest}
     restart: unless-stopped
     expose:
       - "3000"
@@ -153,7 +153,7 @@ services:
     build:
       context: ./tools/extractor-documental
       dockerfile: servicio/Dockerfile
-    image: ${APP_NAME:-saas-factory-app}-ocr:${APP_VERSION:-latest}
+    image: ${APP_NAME:-turno-25}-ocr:${APP_VERSION:-latest}
     restart: unless-stopped
     expose:
       - "8080"
@@ -252,7 +252,7 @@ services:
   # ---- Hermes como consumidor, por un puente MCP -> A2A -------------------------
   puente-hermes:
     profiles: ["hermes"]
-    image: ${APP_NAME:-saas-factory-app}-ocr:${APP_VERSION:-latest}
+    image: ${APP_NAME:-turno-25}-ocr:${APP_VERSION:-latest}
     restart: unless-stopped
     command: ["node", "servicio/mcp-para-hermes.mjs"]
     expose:
@@ -301,7 +301,7 @@ services:
     profiles: ["semantica"]
     build:
       context: ./tools/soporte-sap/semantica
-    image: ${APP_NAME:-saas-factory-app}-semantica:${APP_VERSION:-latest}
+    image: ${APP_NAME:-turno-25}-semantica:${APP_VERSION:-latest}
     restart: "no"
     environment:
       # Un usuario de login que SOLO es miembro de soporte_sap_metricas (SDD de Soporte SAP §15).
