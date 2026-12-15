@@ -218,6 +218,7 @@ está listo imprime `{"listo":true,"puertos":{…}}` (en 7 s con un tenant aplic
 | Salida de Cloudflare y baja de un tenant | `node dist/laboratorio/cli-baja-y-salida.js` | la pool **detenida** |
 | Borde emulado (D1, R2, Durable Object) | `cd borde && npm ci`, luego `node dist/laboratorio/cli-borde.js` | — |
 | Borde en una cuenta REAL de Cloudflare: crea, mide y borra todo (solo sintéticos) | `node dist/laboratorio/cli-borde-real.js`; `--borra` si se cortó | una cuenta nueva y vacía, y su token en `~/.config/t25-plataforma/cloudflare/token` (0600) |
+| La metadata de los workspaces para la D1 de cada agencia: un SQL por tenant y los comandos de wrangler (no llama a Cloudflare) | `node dist/laboratorio/cli-borde-workspaces.js [tenant] [--salida dir]` | workspaces dados de alta con `cli-alta-cliente` |
 | Cada control roto a propósito (43, todos en rojo) | `npm run sabotajes` | la pool en marcha |
 | Jira en el Estudio (spec 021): contrato, conectar, consultar por nivel, fecha de los datos y desconectar, contra el Jira simulado | `node dist/laboratorio/cli-jira-estudio.js <tenant>` | el tenant con el release 2.1.0 instalado |
 
@@ -231,7 +232,9 @@ import { aAyuda } from '@tu-scope/plataforma'                 // contrato: tipos
 import { CONTRATOS } from '@tu-scope/plataforma/contratos'    // oraculo, estudio, plataforma
 ```
 
-`./pglite` da el plano de control sobre PGlite y `./borde`, el adaptador D1. `./superficies` da los cuatro servidores
+`./pglite` da el plano de control sobre PGlite y `./borde`, el adaptador D1. Desde 0.8.0, la D1 de cada tenant
+lleva también la metadata de sus workspaces, proyectada desde Postgres (`dist/borde/workspaces.js`) y servida por el
+Worker en `GET /workspaces` y `GET /workspace`. `./superficies` da los cuatro servidores
 (`servidorIdp`, `servidorMcpRemoto`, `servidorA2A`, `servidorWeb`) con `metadatosIdp`, `metadatosRecurso` y `tarjeta`.
 `./obs` (desde 0.7.0) da las trazas sin contenido (`trazador`, `servidorColector`, `leeSpans`, `arbol`) y el error
 visible (`errorVisible`): lo usa Growth NOVA para las trazas de su análisis de anuncios.
@@ -244,7 +247,7 @@ Se borra quitando `<lab>` (por defecto `~/.t25-lab`) y `~/.config/t25-plataforma
 
 ## Estado
 
-Blueprint con laboratorio completo (0.7.1). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
+Blueprint con laboratorio completo (0.8.0). Recorridos y evidencia en `evidencia/` y en `docs/goals/plataforma-t25.md`.
 Propuestas sin firmar en `docs/goals/plataforma-t25-propuestas/`.
 
 El diseño y el porqué están en `docs/SDD-plataforma-t25.md`; el plan de lo que falta, en

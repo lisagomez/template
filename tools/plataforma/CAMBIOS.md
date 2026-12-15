@@ -1,5 +1,29 @@
 # Cambios de la plataforma
 
+## 0.8.0 — 2026-12-15 (la metadata de los workspaces en la D1 de cada tenant)
+- **El borde ya sabe de workspaces.** Hasta aquí, la metadata de los workspaces de una agencia (cuáles hay, quién
+  entra a cuál, su contexto estructurado y su índice) vivía solo en el plano de control. Ahora va también en la D1 del
+  tenant, la misma que el Worker ya lee por binding (RF-48): `borde/migraciones-d1/0001_workspaces.sql`, con el formato
+  de `wrangler d1 migrations apply`.
+- **Es una proyección de solo lectura, no la fuente.** D1 es SQLite, sin roles ni RLS: si fuera la fuente, RF-113,
+  RF-114 y la bitácora de RF-115 bajarían de la base al código del Worker. `src/borde/workspaces.ts` lee de Postgres
+  POR TENANT (`leeProyeccion`) y arma el SQL que la reconstruye entera (`sqlProyeccion`); la fila de `proyeccion` se
+  borra primero y se escribe al final, así que una carga cortada no responde con datos a medias. Sin KV: la consulta
+  es relacional y la AISIA del borde cubre D1, no KV.
+- **Dos rutas nuevas en el Worker** (`borde/workspaces.mjs`): `GET /workspaces`, los asignados a la persona del token
+  (RF-114), y `GET /workspace`, la metadata, el contexto y el índice del workspace del token (RF-108). Un `workspace`
+  en la URL no se lee (RF-109); uno sin asignar responde igual que uno inexistente (RF-116); una D1 de otro tenant o
+  sin la fila de `proyeccion` responde 503 y ningún dato. El intento de RF-116 no se anota desde el borde: la bitácora
+  vive en Postgres.
+- **`cli-borde-workspaces`** escribe un SQL por agencia desde el plano de control del laboratorio e imprime los
+  comandos de wrangler; no llama a Cloudflare. **`borde/cloudflare/wrangler.toml`** es un ejemplo con ids en ceros y
+  el prefijo `t25-medida-`, para que la guarda de la cuenta y el borrado por prefijo lo reconozcan.
+- Pruebas nuevas, sin cuenta de Cloudflare ni Miniflare: `pruebas/borde-workspaces.ts` (13: migración repetible,
+  volcado con comillas y saltos de línea, las restricciones de Postgres en SQLite, RF-121, las rutas y el Worker
+  entero con un token ES256) y `pruebas/borde-workspaces-control.ts` (3: de PGlite a la D1, sin nada de otra agencia
+  ni del tenant sin workspace). Tres sabotajes al Worker (sin la asignación, sin la guarda del tenant, el workspace
+  por la URL) ponen rojas 4, 1 y 1.
+
 ## 0.7.2 — 2026-12-13 (el laboratorio arranca en una máquina fría)
 - **El manejador de errores escondía el error.** `conteoDirecto` leía `r.stderr.slice(-500)` en la rama de fallo, pero
   cuando el binario NO existe `spawnSync` vuelve con `status: null` y `stderr: undefined`: la línea que debía explicar
