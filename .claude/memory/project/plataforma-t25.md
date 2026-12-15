@@ -1,6 +1,22 @@
 # Plataforma t25: en qué quedamos
 
-**Al día al:** 2026-12-14
+**Al día al:** 2026-12-15
+
+> 15/12: **compilado el /goal del entregable, sin lanzar.** El laboratorio quiere que la plataforma sea la herramienta
+> con la que una agencia le entrega a cada cliente su trabajo: workspaces con la interfaz del Oráculo y del Estudio y un
+> agente que conversa, analiza y propone, con una comunicación clara, limpia y pulcra. Decidió tres cosas:
+> - **Verla antes de codificar = un prototipo publicado** (alta fidelidad, sintéticos, conversación guionizada, enlace
+>   privado). El goal 1 se detiene ahí. El goal 2 lo construye y solo arranca con «aprobado» de su letra en
+>   `docs/goals/plataforma-entregable-aprobacion.md` (la plantilla la deja el goal 1 en el worktree).
+> - **Solo entra la agencia** (RF-113): el cliente recibe el entregable, no una cuenta. La spec 019 no se toca.
+> - **Inventariado como activo y como producto**: manifiesto en `productos/` en blueprint con su fila en el índice;
+>   el C4, en «falta».
+>
+> Spec `docs/goals/plataforma-entregable.md` (grafo de dos goals con gate humano en medio, plan compilado dentro),
+> grafo `-grafo.json` y los dos bloques medidos en `-goals.md` (2132 y 2133 caracteres). Van en la rama
+> `memoria/plataforma-entregable`, sin push. Worktree del goal: `.claude/worktrees/plataforma-entregable`, rama
+> `plataforma/entregable`.
+> Antes, el 15/12 entró la **0.8.0** (#445): la metadata de los workspaces en la D1 de cada tenant (`CAMBIOS.md`).
 
 > 14/12: construida la **fase de workspaces** de la enmienda B2B2C (RF-106 a RF-116) y el **alta de un cliente por su
 > contexto**. 205 pruebas y 42 sabotajes en rojo (eran 179 y 34).

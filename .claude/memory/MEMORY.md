@@ -25,7 +25,7 @@
 - [Extractor documental](project/extractor-documental.md) — spec 010; A2A sin publicar; falta corpus real; cola en GPU AMD medida (`ocr-gpu-rocm`).
 - [Trayectorias](project/trayectorias.md) — spec 011; una tanda ~20 USD; errores = total ÷ total.
 - [Turno 25](project/turno25-marca-y-banco.md) — marca única y banco de motores; abierto: marca v1.1.
-- [Plataforma t25](project/plataforma-t25.md) — `tools/plataforma` 0.7.2; workspaces B2B2C y alta por contexto (14/12); loopback; publicar espera C3, AISIA e IdP real.
+- [Plataforma t25](project/plataforma-t25.md) — 0.8.0, workspaces en D1; goal del entregable compilado (15/12), sin lanzar: prototipo, visto bueno, código; loopback.
 - [Primer cliente](project/laboratorio-primer-cliente.md) — spec 020 (#398), solo documentos; sigue la fase 0.
 - [Editor de landings](project/editor-de-landings.md) — PRP-014 en main (#300), Plano (PRP-015) por el #305; los pendientes son del laboratorio.
 - [Rutas públicas al desplegar](project/rutas-publicas-al-desplegar.md) — faltan rutas locales y registro.
