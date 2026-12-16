@@ -24,7 +24,7 @@ from a2a.types import SendMessageRequest, TaskState
 from app import build_app
 from executor import GrafoExecutor
 
-GRAFO_DIR = Path(__file__).resolve().parent.parent.parent / "grafo"
+GRAFO_DIR = Path(__file__).resolve().parent.parent.parent / "servicio"
 
 
 @pytest.fixture(scope="module")

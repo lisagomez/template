@@ -10,8 +10,8 @@ import subprocess
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
-GATE = RAIZ / "scripts" / "gate-pin-grafo.sh"
-CAMBIA_PIN = "businessos/grafo/seed/paquete/PIN.json\nbusinessos/grafo/seed/reglas.json"
+GATE = RAIZ / "grafo" / "scripts" / "gate-pin-grafo.sh"
+CAMBIA_PIN = "grafo/servicio/seed/paquete/PIN.json\ngrafo/servicio/seed/reglas.json"
 
 
 def _corre(tmp_path, cambios, diff):
@@ -31,7 +31,7 @@ def _entrada(firma, pin="@tu-scope/conocimiento@0.3.0"):
 
 
 def test_sin_cambio_de_pin_no_pide_nada(tmp_path):
-    assert _corre(tmp_path, "businessos/grafo/app.py", "").returncode == 0
+    assert _corre(tmp_path, "grafo/servicio/app.py", "").returncode == 0
 
 
 def test_pin_sin_entrada_en_la_bitacora_es_rojo(tmp_path):

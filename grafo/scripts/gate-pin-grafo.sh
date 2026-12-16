@@ -5,7 +5,7 @@
 # y lo firma el laboratorio, porque cambia lo que el grafo responde. Una regla que solo vive en
 # un documento no dispara: por eso corre dentro de `grafo-congelado`, que es check obligatorio.
 #
-# Si el PR cambia businessos/grafo/seed/paquete/PIN.json, su diff de BITACORA-CDC.md debe AÑADIR:
+# Si el PR cambia grafo/servicio/seed/paquete/PIN.json, su diff de BITACORA-CDC.md debe AÑADIR:
 #   - una entrada nueva (una línea `### `);
 #   - que nombre el pin nuevo (`<nombre>@<versión>` de PIN.json);
 #   - con `- **Aprobado por**: <firma>`. `_pendiente de firma_` NO vale: la bitácora lo acepta
@@ -19,11 +19,11 @@
 #   PIN             (opcional) ruta a PIN.json; por defecto la del repo
 set -euo pipefail
 
-PIN="${PIN:-businessos/grafo/seed/paquete/PIN.json}"
+PIN="${PIN:-grafo/servicio/seed/paquete/PIN.json}"
 CHANGED_FILES="${CHANGED_FILES:-}"
 BITACORA_DIFF="${BITACORA_DIFF:-}"
 
-if ! printf '%s\n' "$CHANGED_FILES" | grep -qxF "businessos/grafo/seed/paquete/PIN.json"; then
+if ! printf '%s\n' "$CHANGED_FILES" | grep -qxF "grafo/servicio/seed/paquete/PIN.json"; then
   echo "✅ Gate del pin: el PR no cambia el pin del paquete."
   exit 0
 fi

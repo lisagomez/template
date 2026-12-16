@@ -48,7 +48,7 @@ def reescribe_huellas() -> None:
     """Las lineas de huella de CONGELADO.sha256, conservando su cabecera de comentarios."""
     cabecera = [l for l in CONGELADO.read_text(encoding="utf-8").splitlines() if l.startswith("#")]
     huellas = [
-        f"sha256:{hashlib.sha256((SEED / f).read_bytes()).hexdigest()}  businessos/grafo/seed/{f}" for f in FIJADOS
+        f"sha256:{hashlib.sha256((SEED / f).read_bytes()).hexdigest()}  grafo/servicio/seed/{f}" for f in FIJADOS
     ]
     CONGELADO.write_text("\n".join(cabecera + huellas) + "\n", encoding="utf-8")
 

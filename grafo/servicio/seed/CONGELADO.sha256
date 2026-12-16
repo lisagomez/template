@@ -6,10 +6,10 @@
 #
 # Lo vigilan el job `grafo-congelado` de .github/workflows/ci.yml, que además rehace el seed desde
 # el pin y exige la firma del laboratorio en BITACORA-CDC.md cuando el pin cambia, y
-# businessos/grafo/tests/test_congelado.py. Si alguno se pone rojo, NO se actualiza esta huella a
+# grafo/servicio/tests/test_congelado.py. Si alguno se pone rojo, NO se actualiza esta huella a
 # mano para "arreglarlo": se sube el pin, con sus diferencias medidas y su firma.
 #
 # Comprobar a mano desde la raíz del repo:
-#   grep -v "^#" businessos/grafo/seed/CONGELADO.sha256 | sed "s/^sha256://" | sha256sum -c -
-sha256:85e64743d380a050341ced0cf0944391bdb256d0545641f76d314526b7cf321b  businessos/grafo/seed/reglas.json
-sha256:0ac4fa212895b19bad98bdd49df70a2e433c8799366a5a52bda3a75004196293  businessos/grafo/seed/02-seed.sql
+#   grep -v "^#" grafo/servicio/seed/CONGELADO.sha256 | sed "s/^sha256://" | sha256sum -c -
+sha256:85e64743d380a050341ced0cf0944391bdb256d0545641f76d314526b7cf321b  grafo/servicio/seed/reglas.json
+sha256:0ac4fa212895b19bad98bdd49df70a2e433c8799366a5a52bda3a75004196293  grafo/servicio/seed/02-seed.sql

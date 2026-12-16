@@ -14,7 +14,7 @@ import hashlib
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
-HUELLAS = RAIZ / "businessos" / "grafo" / "seed" / "CONGELADO.sha256"
+HUELLAS = RAIZ / "grafo" / "servicio" / "seed" / "CONGELADO.sha256"
 
 
 def _huellas() -> list[tuple[str, str]]:
@@ -32,8 +32,8 @@ def _huellas() -> list[tuple[str, str]]:
 def test_congela_reglas_y_seed_generado():
     rutas = {ruta for _, ruta in _huellas()}
     assert rutas == {
-        "businessos/grafo/seed/reglas.json",
-        "businessos/grafo/seed/02-seed.sql",
+        "grafo/servicio/seed/reglas.json",
+        "grafo/servicio/seed/02-seed.sql",
     }, f"CONGELADO.sha256 debe cubrir reglas.json y 02-seed.sql, cubre {sorted(rutas)}"
 
 
