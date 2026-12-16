@@ -26,6 +26,7 @@ SERVICIO = AQUI.parent / "servicio"
 sys.path.insert(0, str(SERVICIO))
 sys.path.insert(0, str(SERVICIO / "seed"))
 import diferencias  # noqa: E402
+
 import evaluador  # noqa: E402
 from contrato import Conocimiento, Pregunta  # noqa: E402
 
@@ -34,7 +35,9 @@ RUTA_HERMES = "grafo/businessos/grafo"
 
 
 def _git_show(ruta: str) -> str:
-    return subprocess.run(["git", "show", f"{IMPORTACION}:{ruta}"], cwd=RAIZ, capture_output=True, text=True, check=True).stdout
+    return subprocess.run(
+        ["git", "show", f"{IMPORTACION}:{ruta}"], cwd=RAIZ, capture_output=True, text=True, check=True
+    ).stdout
 
 
 def motor_de_hermes() -> ModuleType:
@@ -62,8 +65,15 @@ def a_salida_hermes(r: dict[str, Any], disclaimer: str) -> dict[str, Any]:
         "contexto": {k: ctx[k] for k in ("jurisdiccion", "dimension", "regimen", "fecha")},
         "estado": r["veredicto_global"] or "dudoso",
         "conceptos": [
-            {"descripcion": c["descripcion"], "categoria": c["categoria"], "estado": c["veredicto"] or "dudoso",
-             "razon": c["razon"], "fuente": c["fuente"], "banderas": c["banderas"], "checklist": c["checklist"]}
+            {
+                "descripcion": c["descripcion"],
+                "categoria": c["categoria"],
+                "estado": c["veredicto"] or "dudoso",
+                "razon": c["razon"],
+                "fuente": c["fuente"],
+                "banderas": c["banderas"],
+                "checklist": c["checklist"],
+            }
             for c in r["conceptos"]
         ],
         "banderas_rojas": _unicos([b for c in r["conceptos"] for b in c["banderas"]]),
@@ -75,8 +85,15 @@ def a_salida_hermes(r: dict[str, Any], disclaimer: str) -> dict[str, Any]:
 
 def _sin_orden(s: dict[str, Any]) -> dict[str, Any]:
     ordena = lambda xs: sorted(xs, key=lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False))  # noqa: E731
-    return {**s, "conceptos": [{**c, "banderas": ordena(c["banderas"]), "checklist": ordena(c["checklist"])} for c in s["conceptos"]],
-            "banderas_rojas": ordena(s["banderas_rojas"]), "checklist": ordena(s["checklist"]), "fuentes": ordena(s["fuentes"])}
+    return {
+        **s,
+        "conceptos": [
+            {**c, "banderas": ordena(c["banderas"]), "checklist": ordena(c["checklist"])} for c in s["conceptos"]
+        ],
+        "banderas_rojas": ordena(s["banderas_rojas"]),
+        "checklist": ordena(s["checklist"]),
+        "fuentes": ordena(s["fuentes"]),
+    }
 
 
 def mide() -> dict[str, Any]:
@@ -112,7 +129,11 @@ def mide() -> dict[str, Any]:
 def main() -> int:
     r = mide()
     print(json.dumps(r, ensure_ascii=False, indent=2))
-    rojo = r["contenido_sin_declarar"] or r["declaradas_que_ya_no_difieren"] or r["solo_orden"] != r["solo_orden_declarado"]
+    rojo = (
+        r["contenido_sin_declarar"]
+        or r["declaradas_que_ya_no_difieren"]
+        or r["solo_orden"] != r["solo_orden_declarado"]
+    )
     return 1 if rojo else 0
 
 

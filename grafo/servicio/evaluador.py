@@ -17,12 +17,15 @@ Lo que decide distinto del motor de Hermes en e122f54, a propósito y declarado 
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 import re
 import unicodedata
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from functools import cache
+
+from pydantic import ValidationError
 
 from contrato import (
     Categoria,
@@ -37,7 +40,6 @@ from contrato import (
     Regla,
     Resultado,
 )
-from pydantic import ValidationError
 from valida import valida_conocimiento
 
 DISCLAIMER = (
@@ -128,13 +130,7 @@ def _vigente(regla: Regla, fecha: str) -> bool:
 
 def _impactos_vivos(reglas: list[Regla], fecha: str, regimen: str) -> list[_Par]:
     """Impactos de reglas vigentes a la fecha del hecho (RF-13), del régimen pedido o `GENERAL`."""
-    return [
-        _Par(r, i)
-        for r in reglas
-        if _vigente(r, fecha)
-        for i in r.impactos
-        if i.regimen in (regimen, "GENERAL")
-    ]
+    return [_Par(r, i) for r in reglas if _vigente(r, fecha) for i in r.impactos if i.regimen in (regimen, "GENERAL")]
 
 
 def _fuente(regla: Regla) -> Fuente:
@@ -237,7 +233,7 @@ def evaluar_concepto(concepto: ConceptoPregunta, a: _Ambito) -> ConceptoEvaluado
 
 
 def _concepto(
-    base: dict[str, object],
+    base: Mapping[str, object],
     motivo: str,
     veredicto: str | None,
     razon: str,

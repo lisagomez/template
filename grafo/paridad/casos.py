@@ -34,8 +34,9 @@ HOY = "2026-12-01"
 Caso = dict[str, Any]
 
 
-def _pregunta(ambito: tuple[str, str], conceptos: list[dict[str, Any]], fecha: str | None = HOY,
-              regimen: str = "GENERAL") -> dict[str, Any]:
+def _pregunta(
+    ambito: tuple[str, str], conceptos: list[dict[str, Any]], fecha: str | None = HOY, regimen: str = "GENERAL"
+) -> dict[str, Any]:
     contexto: dict[str, Any] = {"jurisdiccion": ambito[0], "dimension": ambito[1], "regimen": regimen}
     if fecha is not None:
         contexto["fecha"] = fecha
@@ -83,7 +84,10 @@ def casos_del_contrato(seed: dict[str, Any]) -> list[Caso]:
             casos.append(("acentos", _pregunta(amb, [{"descripcion": _acentua(kw)}], fecha=viva, regimen=regimen)))
     casos += _topes(seed, ambitos)
     casos += _varios_conceptos(categorias, ambitos)
-    return [{"id": f"contrato-{familia}-{n + 1:04d}", "familia": familia, "entrada": e} for n, (familia, e) in enumerate(casos)]
+    return [
+        {"id": f"contrato-{familia}-{n + 1:04d}", "familia": familia, "entrada": e}
+        for n, (familia, e) in enumerate(casos)
+    ]
 
 
 def _topes(seed: dict[str, Any], ambitos: dict[str, list[tuple[str, str]]]) -> list[tuple[str, dict[str, Any]]]:
@@ -101,7 +105,9 @@ def _topes(seed: dict[str, Any], ambitos: dict[str, list[tuple[str, str]]]) -> l
     return casos
 
 
-def _varios_conceptos(categorias: list[dict[str, Any]], ambitos: dict[str, list[tuple[str, str]]]) -> list[tuple[str, dict[str, Any]]]:
+def _varios_conceptos(
+    categorias: list[dict[str, Any]], ambitos: dict[str, list[tuple[str, str]]]
+) -> list[tuple[str, dict[str, Any]]]:
     por_ambito: dict[tuple[str, str], list[str]] = {}
     for cat in categorias:
         for amb in ambitos.get(cat["clave"], []):
@@ -131,10 +137,25 @@ def casos_sinteticos() -> list[Caso]:
     for importe in (1000.0, 1000.004, 1000.005, 1234.565, 0.125, 2_500_000.5, 1e7 + 0.015):
         conceptos = [{"descripcion": "comida de trabajo", "importe": importe}]
         casos.append(("tope", _pregunta(amb, conceptos, fecha="2026-06-01", regimen="R1")))
-    casos.append(("varios", _pregunta(amb, [{"descripcion": "comida de trabajo", "importe": 10.0},
-                                            {"descripcion": "un regalo"}, {"descripcion": "pago de licencia"}],
-                                      fecha="2026-06-01", regimen="R1")))
-    return [{"id": f"sintetico-{familia}-{n + 1:04d}", "familia": familia, "entrada": e} for n, (familia, e) in enumerate(casos)]
+    casos.append(
+        (
+            "varios",
+            _pregunta(
+                amb,
+                [
+                    {"descripcion": "comida de trabajo", "importe": 10.0},
+                    {"descripcion": "un regalo"},
+                    {"descripcion": "pago de licencia"},
+                ],
+                fecha="2026-06-01",
+                regimen="R1",
+            ),
+        )
+    )
+    return [
+        {"id": f"sintetico-{familia}-{n + 1:04d}", "familia": familia, "entrada": e}
+        for n, (familia, e) in enumerate(casos)
+    ]
 
 
 def todos(seed: dict[str, Any]) -> list[Caso]:

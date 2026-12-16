@@ -10,6 +10,7 @@ Si esta prueba falla, NO se actualiza CONGELADO.sha256 a mano para ponerla verde
 se siembra en la fuente unica y aqui se sube el pin (seed/actualiza_paquete.py), con firma del
 laboratorio.
 """
+
 import hashlib
 from pathlib import Path
 

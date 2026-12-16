@@ -127,7 +127,9 @@ def _referencias(c: Conocimiento) -> list[Problema]:
             out.append(Problema("referencia_rota", d.clave, f"jurisdicción desconocida {d.jurisdiccion}"))
         if d.dimension not in dim:
             out.append(Problema("referencia_rota", d.clave, f"dimensión desconocida {d.dimension}"))
-        out.extend(Problema("referencia_rota", d.clave, f"categoría desconocida {k}") for k in d.categorias if k not in cat)
+        out.extend(
+            Problema("referencia_rota", d.clave, f"categoría desconocida {k}") for k in d.categorias if k not in cat
+        )
     return out
 
 
@@ -179,7 +181,9 @@ def _conflictos(c: Conocimiento) -> list[Problema]:
         for impacto in regla.impactos:
             if impacto.categoria is None or impacto.veredicto_base is None:
                 continue
-            grupos.setdefault(f"{regla.jurisdiccion}/{regla.dimension}/{impacto.categoria}", []).append((regla, impacto))
+            grupos.setdefault(f"{regla.jurisdiccion}/{regla.dimension}/{impacto.categoria}", []).append(
+                (regla, impacto)
+            )
     out: list[Problema] = []
     for llave, pares in grupos.items():
         for n, (ra, ia) in enumerate(pares):

@@ -30,9 +30,10 @@ SINTETICO = AQUI / "sintetico.json"
 sys.path.insert(0, str(SERVICIO))
 sys.path.insert(0, str(AQUI))
 import casos as generador  # noqa: E402
+from pydantic import ValidationError  # noqa: E402
+
 import evaluador  # noqa: E402
 from contrato import Conocimiento, Pregunta  # noqa: E402
-from pydantic import ValidationError  # noqa: E402
 
 
 def corre_python(conocimiento: dict[str, Any], lista: list[dict[str, Any]]) -> dict[str, Any]:
@@ -52,7 +53,9 @@ def corre_ts(ruta: Path, lista: list[dict[str, Any]], solo_esquema: bool) -> dic
         json.dump(lista, f, ensure_ascii=False)
         f.flush()
         orden = ["node", str(AQUI / "motor-ts.mjs"), str(ruta), f.name, generador.HOY]
-        hecho = subprocess.run(orden + (["--solo-esquema"] if solo_esquema else []), capture_output=True, text=True, check=False)
+        hecho = subprocess.run(
+            orden + (["--solo-esquema"] if solo_esquema else []), capture_output=True, text=True, check=False
+        )
     if hecho.returncode != 0:
         raise SystemExit(f"el motor TS no corrió (exit {hecho.returncode}): {hecho.stderr[-500:]}")
     salidas: dict[str, Any] = json.loads(hecho.stdout)
@@ -91,10 +94,17 @@ def _conjunto(nombre: str, ruta: Path, lista: list[dict[str, Any]], solo_esquema
         "conocimiento": datos["_meta"]["source_version"],
         "casos": len(lista),
         "por_familia": dict(sorted(collections.Counter(c["familia"] for c in lista).items())),
-        "por_dimension": dict(sorted(collections.Counter(c["entrada"]["contexto"]["dimension"] for c in lista).items())),
+        "por_dimension": dict(
+            sorted(collections.Counter(c["entrada"]["contexto"]["dimension"] for c in lista).items())
+        ),
         "motivos": dict(sorted(motivos.items())),
-        "veredictos": dict(sorted(collections.Counter(
-            str(x["veredicto"]) for s in py.values() if "conceptos" in s for x in s["conceptos"]).items())),
+        "veredictos": dict(
+            sorted(
+                collections.Counter(
+                    str(x["veredicto"]) for s in py.values() if "conceptos" in s for x in s["conceptos"]
+                ).items()
+            )
+        ),
         "preguntas_invalidas_en_los_dos": sum(1 for c in lista if "error" in py[c["id"]] and "error" in ts[c["id"]]),
         "distintos": distintos,
         "muestra": {i: {"python": py[i], "ts": ts[i]} for i in distintos[:1]},
@@ -125,8 +135,10 @@ def _imprime(r: dict[str, Any]) -> None:
         print(f"  veredictos: {c['veredictos']}")
         print(f"  por dimensión: {c['por_dimension']}")
         print(f"  por familia: {c['por_familia']}")
-    print(f"distintos declarados: {len(r['distintos_declarados'])} · SIN declarar: {len(r['distintos_sin_declarar'])}"
-          f" · declarados que ya no difieren: {len(r['declaradas_que_ya_no_difieren'])}")
+    print(
+        f"distintos declarados: {len(r['distintos_declarados'])} · SIN declarar: {len(r['distintos_sin_declarar'])}"
+        f" · declarados que ya no difieren: {len(r['declaradas_que_ya_no_difieren'])}"
+    )
     for i in r["distintos_sin_declarar"][:8]:
         print(f"  ✗ {i}")
 

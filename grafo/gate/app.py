@@ -9,6 +9,7 @@ hablando con `grafo:3000` directo y sin token; este gate existe solo para el
 camino público que entra por el edge (Caddy). La comparación del token es de
 tiempo constante (hmac.compare_digest).
 """
+
 from __future__ import annotations
 
 import hmac
@@ -32,8 +33,7 @@ def crear_app(
     upstream_final = (upstream or os.environ.get("GRAFO_UPSTREAM", "http://grafo:3000")).rstrip("/")
     if len(token_final) < TOKEN_MIN:
         raise RuntimeError(
-            f"GRAFO_GATE_TOKEN ausente o menor a {TOKEN_MIN} caracteres: "
-            "el gate NO arranca sin candado (fail-closed)."
+            f"GRAFO_GATE_TOKEN ausente o menor a {TOKEN_MIN} caracteres: el gate NO arranca sin candado (fail-closed)."
         )
 
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)

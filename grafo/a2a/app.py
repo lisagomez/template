@@ -5,17 +5,17 @@ Starlette PURO a proposito (no FastAPI): la superficie A2A no publica /docs ni
 /.well-known/agent-card.json, JSON-RPC A2A en '/', y /health para el
 healthcheck del contenedor (liveness propia, sin datos del grafo).
 """
-from __future__ import annotations
 
-from starlette.applications import Starlette
-from starlette.requests import Request
-from starlette.responses import JSONResponse
-from starlette.routing import Route
+from __future__ import annotations
 
 from a2a.server.request_handlers import DefaultRequestHandler
 from a2a.server.routes import create_agent_card_routes, create_jsonrpc_routes
 from a2a.server.tasks import InMemoryTaskStore
 from a2a.utils import DEFAULT_RPC_URL
+from starlette.applications import Starlette
+from starlette.requests import Request
+from starlette.responses import JSONResponse
+from starlette.routing import Route
 
 from card import build_card
 from executor import GrafoExecutor

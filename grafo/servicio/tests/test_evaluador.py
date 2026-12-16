@@ -19,6 +19,7 @@ def ev(conceptos, **ctx):
 
 # --- Clasificación determinista ------------------------------------------------------------------------------
 
+
 def test_clasifica_por_keyword():
     assert clasificar("Hospedaje en hotel CDMX", CATEGORIAS) == "VIATICOS"
     assert clasificar("Honorarios contables del mes", CATEGORIAS) == "SERVICIOS_PROFESIONALES"
@@ -45,6 +46,7 @@ def test_no_clasificable():
 
 # --- Fail-safe: sin regla aplicable no hay veredicto -------------------------------------------------------
 
+
 def test_sin_regla_aplicable_no_da_veredicto():
     c = ev([{"descripcion": "Ajuste contable interno XYZ"}])["conceptos"][0]
     assert (c["motivo"], c["veredicto"], c["fuente"]) == ("sin_regla", None, None)
@@ -54,6 +56,7 @@ def test_sin_regla_aplicable_no_da_veredicto():
 
 
 # --- Vigencia a fecha de operación ---------------------------------------------------------------------------
+
 
 def test_vigencia_28_xxxii_no_aplica_antes_de_2020():
     antes = ev([{"descripcion": "Intereses del credito"}], fecha="2019-06-01")
@@ -70,6 +73,7 @@ def test_vigencia_criterio_sat_desde_2026():
 
 
 # --- Veredictos con fuente citada ----------------------------------------------------------------------------
+
 
 def test_honorarios_deducible_con_fuente():
     c = ev([{"descripcion": "Honorarios de consultoria fiscal"}])["conceptos"][0]
@@ -95,6 +99,7 @@ def test_combustible_la_regla_dice_dudoso_con_bandera_efectivo():
 
 # --- Regla rectora, contradicción y topes (fixtures sintéticos) ---------------------------------------------
 
+
 def _regla(clave, desde, veredicto, categoria="VIATICOS", tope_monto=None, hasta=None):
     return {
         "clave": clave,
@@ -106,15 +111,17 @@ def _regla(clave, desde, veredicto, categoria="VIATICOS", tope_monto=None, hasta
         "fuente_url": "https://example.org/ley",
         "vigente_desde": desde,
         "vigente_hasta": hasta,
-        "impactos": [{
-            "categoria": categoria,
-            "regimen": "PM_TITULO_II",
-            "veredicto_base": veredicto,
-            "tope_monto": tope_monto,
-            "requisitos": [f"req-{clave}"],
-            "banderas": [],
-            "parametros": {"verificar": True} if tope_monto is not None else {},
-        }],
+        "impactos": [
+            {
+                "categoria": categoria,
+                "regimen": "PM_TITULO_II",
+                "veredicto_base": veredicto,
+                "tope_monto": tope_monto,
+                "requisitos": [f"req-{clave}"],
+                "banderas": [],
+                "parametros": {"verificar": True} if tope_monto is not None else {},
+            }
+        ],
     }
 
 
@@ -123,44 +130,60 @@ def _ev_con(reglas, conceptos):
 
 
 def test_rectora_es_la_mas_reciente():
-    c = _ev_con([_regla("R-VIEJA", "2014-01-01", "dudoso"), _regla("R-NUEVA", "2020-01-01", "dudoso")],
-                [{"descripcion": "hotel"}])
+    c = _ev_con(
+        [_regla("R-VIEJA", "2014-01-01", "dudoso"), _regla("R-NUEVA", "2020-01-01", "dudoso")],
+        [{"descripcion": "hotel"}],
+    )
     assert c["fuente"]["clave"] == "R-NUEVA"
 
 
 def test_contradiccion_no_da_veredicto_y_lleva_bandera():
-    c = _ev_con([_regla("R-SI", "2014-01-01", "deducible"), _regla("R-NO", "2020-01-01", "no_deducible")],
-                [{"descripcion": "hotel"}])
+    c = _ev_con(
+        [_regla("R-SI", "2014-01-01", "deducible"), _regla("R-NO", "2020-01-01", "no_deducible")],
+        [{"descripcion": "hotel"}],
+    )
     assert (c["motivo"], c["veredicto"]) == ("conflicto", None)
     assert c["fuente"]["clave"] == "R-NO"
     assert any("conflicto" in b for b in c["banderas"])
 
 
 def test_regla_derogada_no_rige():
-    c = _ev_con([_regla("R-DEROGADA", "2020-01-01", "no_deducible", hasta="2023-12-31"),
-                 _regla("R-VIVA", "2014-01-01", "deducible")], [{"descripcion": "hotel"}])
+    c = _ev_con(
+        [
+            _regla("R-DEROGADA", "2020-01-01", "no_deducible", hasta="2023-12-31"),
+            _regla("R-VIVA", "2014-01-01", "deducible"),
+        ],
+        [{"descripcion": "hotel"}],
+    )
     assert (c["motivo"], c["veredicto"]) == ("regla", "deducible")
     assert c["fuente"]["clave"] == "R-VIVA"
 
 
 def test_importe_sobre_tope_no_da_veredicto():
-    c = _ev_con([_regla("R-TOPE", "2014-01-01", "deducible", tope_monto=850)], [{"descripcion": "hotel", "importe": 2000}])
+    c = _ev_con(
+        [_regla("R-TOPE", "2014-01-01", "deducible", tope_monto=850)], [{"descripcion": "hotel", "importe": 2000}]
+    )
     assert (c["motivo"], c["veredicto"]) == ("tope_excedido", None)
     assert any("tope" in b.lower() for b in c["banderas"])
 
 
 def test_el_tope_acota_cualquier_veredicto_no_solo_deducible():
     """Cambio declarado frente a Hermes: allí el tope solo degradaba `deducible`."""
-    c = _ev_con([_regla("R-TOPE", "2014-01-01", "no_deducible", tope_monto=850)], [{"descripcion": "hotel", "importe": 2000}])
+    c = _ev_con(
+        [_regla("R-TOPE", "2014-01-01", "no_deducible", tope_monto=850)], [{"descripcion": "hotel", "importe": 2000}]
+    )
     assert (c["motivo"], c["veredicto"]) == ("tope_excedido", None)
 
 
 def test_importe_bajo_tope_sigue_deducible():
-    c = _ev_con([_regla("R-TOPE", "2014-01-01", "deducible", tope_monto=850)], [{"descripcion": "hotel", "importe": 500}])
+    c = _ev_con(
+        [_regla("R-TOPE", "2014-01-01", "deducible", tope_monto=850)], [{"descripcion": "hotel", "importe": 500}]
+    )
     assert (c["motivo"], c["veredicto"]) == ("regla", "deducible")
 
 
 # --- Agregación de factura -----------------------------------------------------------------------------------
+
 
 def test_agregacion_uniforme():
     r = ev([{"descripcion": "Honorarios de consultoria"}, {"descripcion": "Honorarios del notario"}])
@@ -174,6 +197,7 @@ def test_agregacion_mixta_no_da_veredicto_global():
 
 # --- Invariantes de la respuesta -----------------------------------------------------------------------------
 
+
 def test_disclaimer_siempre():
     assert ev([{"descripcion": "Honorarios"}])["disclaimer"] == DISCLAIMER
     assert ev([{"descripcion": "zzz sin categoria"}])["disclaimer"] == DISCLAIMER
@@ -181,12 +205,14 @@ def test_disclaimer_siempre():
 
 def test_invariante_fuente():
     """Cero afirmación sin fuente: todo veredicto lleva fuente citada; sin fuente no hay veredicto."""
-    r = ev([
-        {"descripcion": "Honorarios de consultoria"},
-        {"descripcion": "Carga de gasolina"},
-        {"descripcion": "Ajuste interno XYZ"},
-        {"descripcion": "Donativo a la Cruz Roja"},
-    ])
+    r = ev(
+        [
+            {"descripcion": "Honorarios de consultoria"},
+            {"descripcion": "Carga de gasolina"},
+            {"descripcion": "Ajuste interno XYZ"},
+            {"descripcion": "Donativo a la Cruz Roja"},
+        ]
+    )
     for c in r["conceptos"]:
         if c["veredicto"] is not None:
             assert c["fuente"] is not None, c

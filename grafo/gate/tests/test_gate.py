@@ -1,4 +1,5 @@
 """Tests del grafo-gate: fail-closed, auth, mínimo privilegio y proxy."""
+
 import sys
 from pathlib import Path
 
@@ -7,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from app import MAX_BODY, crear_app  # noqa: E402
+from app import MAX_BODY, crear_app
 
 TOKEN = "t" * 40
 UPSTREAM = "http://grafo:3000"
@@ -27,6 +28,7 @@ def cliente(transport: httpx.AsyncBaseTransport | None = None) -> TestClient:
 
 # --- fail-closed -------------------------------------------------------------
 
+
 def test_sin_token_no_arranca():
     with pytest.raises(RuntimeError, match="fail-closed"):
         crear_app(token="", upstream=UPSTREAM)
@@ -38,6 +40,7 @@ def test_token_corto_no_arranca():
 
 
 # --- auth --------------------------------------------------------------------
+
 
 def test_sin_header_401():
     r = cliente(transporte_ok()).post("/evaluaciones", json={"x": 1})
@@ -61,6 +64,7 @@ def test_token_correcto_proxy_200():
 
 # --- mínimo privilegio -------------------------------------------------------
 
+
 def test_solo_evaluaciones_existe():
     c = cliente(transporte_ok())
     auth = {"Authorization": f"Bearer {TOKEN}"}
@@ -76,6 +80,7 @@ def test_health_publico_sin_token():
 
 
 # --- límites y degradación declarada -----------------------------------------
+
 
 def test_cuerpo_grande_413():
     r = cliente(transporte_ok()).post(

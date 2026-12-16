@@ -177,7 +177,9 @@ class ConceptoEvaluado(Estricto):
     @model_validator(mode="after")
     def _fail_safe_sin_forma_de_respuesta(self) -> ConceptoEvaluado:
         if (self.motivo == "regla") != (self.veredicto is not None):
-            raise ValueError("solo una regla aplicable da veredicto: un fail-safe nunca lleva la forma de una respuesta real")
+            raise ValueError(
+                "solo una regla aplicable da veredicto: un fail-safe nunca lleva la forma de una respuesta real"
+            )
         if (self.motivo in ("sin_regla", "clasificacion_dudosa")) != (self.fuente is None):
             raise ValueError("fuente null ⇔ sin regla o clasificación dudosa")
         return self

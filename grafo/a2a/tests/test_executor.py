@@ -4,6 +4,7 @@ Sin red ni LLM: httpx.MockTransport simula al grafo; una cola espia captura
 los eventos A2A. Invariante de regla de oro: el artifact SIEMPRE lleva la
 EvaluacionResponse integra (disclaimer + fuentes) o la tarea falla.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -11,7 +12,6 @@ import json
 
 import httpx
 import pytest
-
 from a2a.helpers import get_data_parts, new_data_message, new_text_message
 from a2a.server.agent_execution import RequestContext
 from a2a.server.context import ServerCallContext
@@ -77,9 +77,7 @@ def grafo_mock(handler) -> httpx.AsyncClient:
 
 
 def estados(cola: ColaEspia) -> list[int]:
-    return [
-        e.status.state for e in cola.eventos if isinstance(e, TaskStatusUpdateEvent)
-    ]
+    return [e.status.state for e in cola.eventos if isinstance(e, TaskStatusUpdateEvent)]
 
 
 def artifacts(cola: ColaEspia) -> list:

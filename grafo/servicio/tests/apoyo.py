@@ -16,8 +16,12 @@ CATEGORIAS = CONOCIMIENTO.categorias
 REGLAS: list[dict[str, Any]] = SEED["reglas"]
 
 
-def evalua(conceptos: list[dict[str, Any]], contexto: dict[str, Any], conocimiento: Conocimiento = CONOCIMIENTO,
-           hoy: str | None = None) -> dict[str, Any]:
+def evalua(
+    conceptos: list[dict[str, Any]],
+    contexto: dict[str, Any],
+    conocimiento: Conocimiento = CONOCIMIENTO,
+    hoy: str | None = None,
+) -> dict[str, Any]:
     """La salida del motor como la vería un consumidor: JSON."""
     pregunta = Pregunta.model_validate({"contexto": contexto, "conceptos": conceptos})
     return evaluar(conocimiento, pregunta, hoy).model_dump(mode="json")

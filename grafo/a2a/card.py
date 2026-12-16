@@ -5,6 +5,7 @@ regulatorio con fuente citada) y NADA del interior del grafo (reglas, seed,
 endpoints operativos). La `url` sale de GRAFO_A2A_PUBLIC_URL para que la card
 no mienta el dia que el servicio se publique detras de auth (residual futuro).
 """
+
 from __future__ import annotations
 
 import os
@@ -38,9 +39,19 @@ def build_card() -> AgentCard:
             "NO es asesoria."
         ),
         tags=[
-            "fiscal", "contable", "contractual", "regulatorio", "datos-personales",
-            "comercio-exterior", "aduanas", "t-mec", "reglas-de-origen",
-            "LATAM", "MX", "CO", "compliance",
+            "fiscal",
+            "contable",
+            "contractual",
+            "regulatorio",
+            "datos-personales",
+            "comercio-exterior",
+            "aduanas",
+            "t-mec",
+            "reglas-de-origen",
+            "LATAM",
+            "MX",
+            "CO",
+            "compliance",
         ],
         examples=[
             EJEMPLO_ESTRUCTURADO,
@@ -60,9 +71,7 @@ def build_card() -> AgentCard:
             "incluye disclaimer y fuentes."
         ),
         version="1.0.0",
-        supported_interfaces=[
-            AgentInterface(url=url, protocol_binding=TransportProtocol.JSONRPC)
-        ],
+        supported_interfaces=[AgentInterface(url=url, protocol_binding=TransportProtocol.JSONRPC)],
         capabilities=AgentCapabilities(streaming=False, push_notifications=False),
         default_input_modes=[MODO_JSON, MODO_TEXTO],
         default_output_modes=[MODO_JSON],

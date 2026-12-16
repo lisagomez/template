@@ -4,9 +4,9 @@ Desde fuera SOLO existen: la Agent Card, el endpoint JSON-RPC y /health.
 El interior del grafo (evaluaciones persistidas, salud del conocimiento,
 reglas, seed) y toda introspeccion (openapi/docs) son inalcanzables.
 """
-from starlette.testclient import TestClient
 
 from a2a.utils import AGENT_CARD_WELL_KNOWN_PATH, DEFAULT_RPC_URL
+from starlette.testclient import TestClient
 
 from app import build_app
 

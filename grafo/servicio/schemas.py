@@ -1,197 +1,186 @@
-"""schemas.py — contratos Pydantic de la API del grafo (Fase C).
+"""schemas.py: lo que el servicio publica, tal cual lo describe su OpenAPI (y de él se imprime el CLI).
 
-El contrato ES el producto: de aqui sale el openapi.json que imprime el CLI.
-Descripciones en espanol porque el CLI generado las hereda.
+Los nombres de campo de la API de Hermes que no cambiaron de significado se quedan: `contexto`, `conceptos`,
+`descripcion`, `categoria`, `razon`, `fuente`, `banderas`, `checklist`, `banderas_rojas`, `fuentes`, `disclaimer`,
+`id`, `source_versions`… Lo que cambia, declarado: `estado` (un `dudoso` que también era el fallo) se sustituye por
+`veredicto` y `motivo` en cada concepto y por `veredicto_global`. Se añaden `identidad`, `cita` y `corte`.
 """
+
 from __future__ import annotations
 
-from datetime import date
+from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
-Estado = Literal["deducible", "no_deducible", "permitido", "no_permitido", "dudoso"]
-# "deducible"/"no_deducible": dimensiones fiscal/contable/contractual (V1-V3).
-# "permitido"/"no_permitido": dimension "regulatorio" (permisos y cumplimiento
-# operativo, ej. RPAS/drones) — anadida sin tocar el vocabulario existente
-# porque las categorias no cruzan de dimension (evaluador.py filtra por
-# ambito), asi que ambos vocabularios conviven sin ambiguedad. "dudoso" es el
-# fail-safe compartido por todas las dimensiones.
+from contrato import ContextoResultado, Fuente, Motivo
 
-
-class Contexto(BaseModel):
-    """El 'proyecto' de la evaluacion: ambito juridico y fecha de operacion."""
-
-    jurisdiccion: str = Field("MX", description="Codigo ISO-2 de la jurisdiccion")
-    dimension: str = Field("fiscal", description="Dimension regulatoria (V1: fiscal)")
-    regimen: str = Field("PM_TITULO_II", description="Regimen fiscal del contribuyente")
-    fecha: date | None = Field(
-        None, description="Fecha de la operacion (vigencia de reglas); default: hoy"
-    )
+TipoFallo = Literal[
+    "conocimiento_no_disponible",
+    "pregunta_invalida",
+    "bitacora_no_disponible",
+    "no_autorizado",
+    "no_encontrada",
+    "otro_conocimiento",
+]
 
 
-class Concepto(BaseModel):
-    descripcion: str = Field(..., min_length=1, description="Texto libre del gasto")
-    importe: float | None = Field(None, ge=0, description="Importe en MXN (para topes)")
+class Api(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
 
-class EvaluacionRequest(BaseModel):
-    contexto: Contexto = Field(default_factory=Contexto)
-    conceptos: list[Concepto] = Field(..., min_length=1)
+class FalloServicio(Api):
+    """Lo que sale cuando no hay veredicto. No tiene forma de respuesta: ni `veredicto`, ni `conceptos`, ni fuente."""
+
+    tipo: TipoFallo
+    detalle: str
 
 
-class Vigencia(BaseModel):
-    desde: date
-    hasta: date | None = None
-
-
-class Fuente(BaseModel):
-    clave: str = Field(..., description="Clave de la regla, ej. MX-LISR-28-V")
-    cita: str = Field(..., description="Cita legal, ej. 'LISR Art. 28, fraccion V'")
-    url: str
-    vigencia: Vigencia
-
-
-class ConceptoEvaluado(BaseModel):
+class ConceptoPublicado(Api):
     descripcion: str
-    categoria: str | None = Field(None, description="Categoria clasificada; null = no clasificable")
-    estado: Estado
-    razon: str = Field(..., description="Razon del veredicto; nombra la fuente o 'sin regla aplicable'")
-    fuente: Fuente | None = Field(None, description="Regla rectora; null solo si 'sin regla aplicable'")
+    categoria: str | None
+    clasificacion: Literal["keywords", "parser"] | None
+    dominio: str | None
+    motivo: Motivo = Field(description="`regla` es el único motivo con veredicto; los demás son el fallo tipado")
+    veredicto: str | None = Field(description="Del vocabulario de la dimensión; null si no hay regla que lo dicte")
+    razon: str
+    fuente: Fuente | None = Field(
+        description="Regla rectora; null sin regla, con clasificación dudosa o con cita interna"
+    )
+    fuentes: list[Fuente]
     banderas: list[str]
     checklist: list[str]
+    cita: Literal["publica", "interna"] = Field(description="`interna`: la fuente no se expone, por política (RF-5)")
 
 
-class ContextoResuelto(BaseModel):
-    jurisdiccion: str
-    dimension: str
-    regimen: str
-    fecha: date
+class Publicado(Api):
+    """Lo que sale de evaluar, con la cita de cada dominio ya aplicada. Es lo que guarda la bitácora."""
 
-
-class EvaluacionResponse(BaseModel):
-    id: str | None = Field(None, description="UUID de la evaluacion persistida; null si no se guardo")
-    contexto: ContextoResuelto
-    estado: Estado = Field(..., description="Agregado: uniforme -> ese estado; mixto -> dudoso")
-    conceptos: list[ConceptoEvaluado]
+    contexto: ContextoResultado
+    veredicto_global: str | None = Field(description="El de todos los conceptos si coinciden; si no, null")
+    conceptos: list[ConceptoPublicado]
     banderas_rojas: list[str]
     checklist: list[str]
-    fuentes: list[Fuente] = Field(..., description="Fuentes citadas, deduplicadas")
-    disclaimer: str = Field(..., description="SIEMPRE presente: esto no es asesoria fiscal")
+    fuentes: list[Fuente] = Field(description="Fuentes citadas, sin repetir y sin las de dominios de cita interna")
+    corte: str | None = Field(description="Fecha de corte más antigua de los dominios del ámbito")
+    disclaimer: str
 
 
-class EvaluacionListada(BaseModel):
-    """Item del listado de evaluaciones persistidas (solo lectura, Mission Control).
-
-    `salida` es la EvaluacionResponse completa tal como se persistio (jsonb):
-    veredictos + fuentes + banderas + checklist + disclaimer.
-    """
-
-    id: str = Field(..., description="UUID de la evaluacion")
-    created_at: str = Field(..., description="Timestamp ISO-8601 de la evaluacion")
-    contexto: dict = Field(..., description="Contexto resuelto {jurisdiccion, dimension, regimen, fecha}")
-    salida: dict = Field(..., description="Respuesta completa persistida (incluye disclaimer y fuentes)")
+class EvaluacionPublicada(Publicado):
+    id: str = Field(description="UUID de la evaluación en la bitácora de la vertical que preguntó")
+    identidad: str = Field(
+        description="El conocimiento con que se calculó: `<nombre>@<versión> sha256:<huella>` o `mixta`"
+    )
 
 
-class Salud(BaseModel):
+class Reproduccion(Api):
+    id: str
+    identidad: str
+    reproducida: bool = Field(description="La pregunta guardada, evaluada hoy con el mismo conocimiento, da lo mismo")
+
+
+class EvaluacionListada(Api):
+    id: str
+    creada: datetime
+    vertical: Literal["negocio", "clientes"]
+    identidad: str
+    hoy: str
+    pregunta: dict[str, JsonValue]
+    respuesta: dict[str, JsonValue] = Field(description="La respuesta publicada (sin fuentes internas)")
+
+
+class Salud(Api):
     status: Literal["ok"]
-    db: str = Field(..., description="'ok' o motivo de no-conexion (la API responde igual)")
-    reglas: int | None = Field(None, description="Reglas cargadas; null si DB no disponible")
+    db: str = Field(description="'ok' o por qué no (la API responde igual)")
+    reglas: int | None = Field(description="Reglas en la base; null si no responde")
+    identidad: str | None = Field(description="La del conocimiento cargado; null si no se pudo cargar")
 
 
-class CatalogoItem(BaseModel):
-    """Entrada de catalogo (jurisdicciones/dimensiones) para el explorador (App C)."""
-
-    codigo: str = Field(..., description="Codigo corto, ej. 'MX' o 'fiscal'")
-    nombre: str
-
-
-class CategoriaItem(BaseModel):
-    """Categoria de gasto del conocimiento (lectura pura, App C paso 2).
-
-    Solo los campos que necesita el constructor de flujos (clave/nombre/
-    descripcion); keywords y exclusiones son maquinaria interna del
-    clasificador y no viajan.
-    """
-
-    clave: str = Field(..., description="Clave de la categoria, ej. 'VIATICOS'")
-    nombre: str
-    descripcion: str
-
-
-class ImpactoRegla(BaseModel):
-    """Impacto de una regla tal como lo consume el evaluador (lectura pura).
-
-    `veredicto_base` null = la regla no determina veredicto, solo aporta
-    requisitos/banderas (asi existe en el seed real; el contrato lo tolera).
-    """
-
-    categoria: str | None = Field(None, description="null = aplica a todas las categorias")
-    regimen: str = Field("PM_TITULO_II", description="Regimen al que aplica; GENERAL = wildcard")
-    veredicto_base: str | None = Field(
-        None, description="Veredicto que dicta la regla; null = solo requisitos/banderas"
-    )
-    tope_monto: float | None = None
-    tope_pct: float | None = None
-    requisitos: list[str]
-    banderas: list[str]
-    parametros: dict
-
-
-class ReglaListada(BaseModel):
-    """Regla del conocimiento con sus impactos (lectura pura para el explorador).
-
-    `vigente` se calcula contra el parametro `fecha` del request (default: hoy);
-    por eso la respuesta viaja con Cache-Control: no-store.
-    """
-
+class Vencida(Api):
     clave: str
-    jurisdiccion: str
-    dimension: str
-    titulo: str
-    texto_resumen: str
-    fuente_cita: str = Field(..., description="Cita legal (regla de oro: nunca sin fuente)")
-    fuente_url: str
-    source_version: str | None = Field(None, description="Procedencia del seed")
-    vigente_desde: date
-    vigente_hasta: date | None = Field(None, description="null = sin fecha de derogacion conocida")
-    vigente: bool = Field(..., description="Evaluada a la `fecha` del request (badge del explorador)")
-    impactos: list[ImpactoRegla]
+    vigente_hasta: str
+    sin_reemplazo: list[str] = Field(description="Categorías sin regla viva hoy: el único hueco que alerta")
 
 
-class ReglaVencida(BaseModel):
-    clave: str
-    vigente_hasta: date
-    sin_reemplazo: list[str] = Field(
-        default_factory=list,
-        description="Categorias que ninguna regla viva del ambito cubre hoy (el hueco real); vacia = cerrada con reemplazo",
-    )
-
-
-class VerificarPendiente(BaseModel):
+class Pendiente(Api):
     regla: str
-    cita: str
-    categoria: str | None = None
-    parametros: dict
+    cita: str | None = Field(description="null si la regla es de un dominio de cita interna")
+    categoria: str | None
+    parametros: dict[str, JsonValue]
 
 
-class AmbitoConocimiento(BaseModel):
+class Ambito(Api):
     jurisdiccion: str
     dimension: str
     reglas: int
 
 
-class SaludConocimiento(BaseModel):
-    """Radiografia del seed: lo que consume el cron de vigencias (Fase 3)."""
+class Corte(Api):
+    dominio: str
+    corte: str
+    dias: int
 
-    generado: date
+
+class SaludConocimiento(Api):
+    generado: str
     source_versions: list[str]
     reglas_total: int
-    reglas_vencidas: list[ReglaVencida] = Field(
-        ..., description="Cerradas (vigente_hasta ya paso): no sirven hechos de hoy; el hueco es sin_reemplazo"
-    )
-    verificar_pendientes: list[VerificarPendiente] = Field(
-        ..., description="Montos/topes con verificar:true (cotejo contra fuente oficial pendiente)"
-    )
-    ambitos: list[AmbitoConocimiento]
-    advertencia: str | None = None
+    reglas_vencidas: list[Vencida]
+    verificar_pendientes: list[Pendiente]
+    ambitos: list[Ambito]
+    cortes: list[Corte]
+    alerta: bool = Field(description="true solo si una regla cerrada dejó categorías sin reemplazo")
+    advertencia: str | None
+
+
+class CatalogoItem(Api):
+    codigo: str
+    nombre: str
+
+
+class DimensionItem(Api):
+    codigo: str
+    nombre: str
+    vocabulario: list[str] = Field(description="Los únicos veredictos que una regla de esta dimensión puede dictar")
+
+
+class CategoriaItem(Api):
+    clave: str
+    nombre: str
+    descripcion: str | None
+
+
+class DominioItem(Api):
+    clave: str
+    nombre: str
+    jurisdiccion: str
+    dimension: str
+    cita: Literal["publica", "interna"]
+    corte: str
+
+
+class ImpactoRegla(Api):
+    categoria: str | None
+    regimen: str
+    veredicto_base: str | None
+    tope_monto: float | None = None
+    tope_pct: float | None = None
+    requisitos: list[str]
+    banderas: list[str]
+    parametros: dict[str, JsonValue]
+
+
+class ReglaPublicada(Api):
+    clave: str
+    jurisdiccion: str
+    dimension: str
+    titulo: str
+    texto_resumen: str
+    fuente_cita: str | None = Field(None, description="null si la regla es de un dominio de cita interna")
+    fuente_url: str | None = Field(None, description="null si la regla es de un dominio de cita interna")
+    vigente_desde: str
+    vigente_hasta: str | None
+    reemplaza: str | None = None
+    vigente: bool = Field(description="Evaluada a la `fecha` pedida")
+    cita: Literal["publica", "interna"]
+    impactos: list[ImpactoRegla]

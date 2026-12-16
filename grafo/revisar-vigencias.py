@@ -21,6 +21,7 @@ Uso (servidor, grafo arriba):
     python3 grafo/revisar-vigencias.py --dry-run  # solo reporte, sin escribir
 Cron sugerido (lunes 8:00): 0 8 * * 1 python3 /root/grafo/revisar-vigencias.py
 """
+
 import json
 import os
 import subprocess
@@ -41,8 +42,10 @@ except (urllib.error.URLError, OSError) as e:
     sys.exit(1)
 
 print(f"=== salud del conocimiento ({salud['generado']}) ===")
-print(f"reglas: {salud['reglas_total']}  | ambitos: "
-      + ", ".join(f"{a['jurisdiccion']}/{a['dimension']}={a['reglas']}" for a in salud["ambitos"]))
+print(
+    f"reglas: {salud['reglas_total']}  | ambitos: "
+    + ", ".join(f"{a['jurisdiccion']}/{a['dimension']}={a['reglas']}" for a in salud["ambitos"])
+)
 for sv in salud["source_versions"]:
     print(f"seed: {sv}")
 
@@ -70,7 +73,10 @@ if not DRY:
     # Snapshot al volumen de negocio (mismo mecanismo que presupuesto.json).
     res = subprocess.run(
         ["docker", "exec", "-i", "-u", "hermes", CONTAINER, "sh", "-c", f"cat > {SNAPSHOT}"],
-        input=json.dumps(salud, ensure_ascii=False), capture_output=True, text=True)
+        input=json.dumps(salud, ensure_ascii=False),
+        capture_output=True,
+        text=True,
+    )
     if res.returncode == 0:
         print(f"\nsnapshot -> {CONTAINER}:{SNAPSHOT}")
     else:

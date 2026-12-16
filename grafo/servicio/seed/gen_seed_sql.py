@@ -29,8 +29,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from contrato import Conocimiento  # noqa: E402
-from valida import valida_conocimiento  # noqa: E402
+from contrato import Conocimiento
+from valida import valida_conocimiento
 
 AQUI = Path(__file__).resolve().parent
 SEED_JSON = AQUI / "reglas.json"
@@ -103,8 +103,10 @@ def _upsert(tabla: str, columnas: list[str], valores: list[str], clave: str) -> 
 
 
 def _catalogos(c: Conocimiento) -> list[str]:
-    out = [_upsert("jurisdicciones", ["codigo", "nombre", "orden"], [lit(j.codigo), lit(j.nombre), str(n)], "codigo")
-           for n, j in enumerate(c.jurisdicciones)]
+    out = [
+        _upsert("jurisdicciones", ["codigo", "nombre", "orden"], [lit(j.codigo), lit(j.nombre), str(n)], "codigo")
+        for n, j in enumerate(c.jurisdicciones)
+    ]
     for n, d in enumerate(c.dimensiones):
         valores = [lit(d.codigo), lit(d.nombre), arr(d.vocabulario), opt(d.frases, jsonb), str(n)]
         out.append(_upsert("dimensiones", ["codigo", "nombre", "vocabulario", "frases", "orden"], valores, "codigo"))
@@ -113,21 +115,63 @@ def _catalogos(c: Conocimiento) -> list[str]:
         columnas = ["clave", "nombre", "descripcion", "keywords", "exclusiones", "orden"]
         out.append(_upsert("categorias", columnas, valores, "clave"))
     for n, d in enumerate(c.dominios):
-        valores = [lit(d.clave), lit(d.nombre), lit(d.jurisdiccion), lit(d.dimension), lit(d.cita),
-                   _fecha(d.corte), lit(d.procedencia), arr(d.categorias), str(n)]
-        columnas = ["clave", "nombre", "jurisdiccion", "dimension", "cita", "corte", "procedencia", "categorias", "orden"]
+        valores = [
+            lit(d.clave),
+            lit(d.nombre),
+            lit(d.jurisdiccion),
+            lit(d.dimension),
+            lit(d.cita),
+            _fecha(d.corte),
+            lit(d.procedencia),
+            arr(d.categorias),
+            str(n),
+        ]
+        columnas = [
+            "clave",
+            "nombre",
+            "jurisdiccion",
+            "dimension",
+            "cita",
+            "corte",
+            "procedencia",
+            "categorias",
+            "orden",
+        ]
         out.append(_upsert("dominios", columnas, valores, "clave"))
     return out
 
 
 def _reglas(c: Conocimiento, source_version: str) -> list[str]:
-    columnas = ["clave", "jurisdiccion", "dimension", "titulo", "texto_resumen", "fuente_cita", "fuente_url",
-                "source_version", "vigente_desde", "vigente_hasta", "reemplaza", "orden"]
+    columnas = [
+        "clave",
+        "jurisdiccion",
+        "dimension",
+        "titulo",
+        "texto_resumen",
+        "fuente_cita",
+        "fuente_url",
+        "source_version",
+        "vigente_desde",
+        "vigente_hasta",
+        "reemplaza",
+        "orden",
+    ]
     out = []
     for n, r in enumerate(c.reglas):
-        valores = [lit(r.clave), lit(r.jurisdiccion), lit(r.dimension), lit(r.titulo), lit(r.texto_resumen),
-                   lit(r.fuente_cita), lit(r.fuente_url), lit(source_version), _fecha(r.vigente_desde),
-                   opt(r.vigente_hasta, _fecha), opt(r.reemplaza, _texto), str(n)]
+        valores = [
+            lit(r.clave),
+            lit(r.jurisdiccion),
+            lit(r.dimension),
+            lit(r.titulo),
+            lit(r.texto_resumen),
+            lit(r.fuente_cita),
+            lit(r.fuente_url),
+            lit(source_version),
+            _fecha(r.vigente_desde),
+            opt(r.vigente_hasta, _fecha),
+            opt(r.reemplaza, _texto),
+            str(n),
+        ]
         out.append(_upsert("reglas", columnas, valores, "clave"))
     return out
 
@@ -190,7 +234,9 @@ def main() -> int:
         return 1
     reglas = seed.get("reglas", [])
     n_imp = sum(len(r.get("impactos", [])) for r in reglas)
-    print(f"GATE DE PROCEDENCIA: OK — {len(reglas)} reglas, {n_imp} impactos, {len(seed.get('categorias', []))} categorías")
+    print(
+        f"GATE DE PROCEDENCIA: OK — {len(reglas)} reglas, {n_imp} impactos, {len(seed.get('categorias', []))} categorías"
+    )
     if args.check:
         return 0
     args.out.write_text(generar_sql(seed), encoding="utf-8")

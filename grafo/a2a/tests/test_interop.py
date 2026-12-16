@@ -6,6 +6,7 @@ puentea a la app del grafo con sus reglas reales (seed/reglas.json, patron de
 los tests del propio grafo). Todo in-process via ASGITransport: sin red, sin
 LLM (no hay ninguno instalado; el flujo entero es determinista).
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -16,7 +17,6 @@ from pathlib import Path
 
 import httpx
 import pytest
-
 from a2a.client import A2ACardResolver, ClientConfig, ClientFactory
 from a2a.helpers import get_data_parts, new_data_message, new_text_message
 from a2a.types import SendMessageRequest, TaskState
@@ -42,9 +42,7 @@ def grafo_real():
         "reglas": seed["reglas"],
         "categorias": seed["categorias"],
     }
-    mod.app.dependency_overrides[mod.dep_guardar] = lambda: (
-        lambda contexto, entrada, salida: None
-    )
+    mod.app.dependency_overrides[mod.dep_guardar] = lambda: lambda contexto, entrada, salida: None
     return mod.app
 
 
@@ -57,9 +55,7 @@ def evaluar_como_tercero(grafo_real, mensaje):
         servicio = build_app(executor=GrafoExecutor(http_client=puente))
 
         # El tercero solo tiene la URL base: descubre TODO por la card.
-        http = httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=servicio), base_url="http://grafo-a2a:4000"
-        )
+        http = httpx.AsyncClient(transport=httpx.ASGITransport(app=servicio), base_url="http://grafo-a2a:4000")
         card = await A2ACardResolver(http, "http://grafo-a2a:4000").get_agent_card()
         cliente = ClientFactory(ClientConfig(httpx_client=http, streaming=False)).create(card)
 
@@ -101,9 +97,7 @@ def test_tercero_descubre_por_card_y_evalua_con_fuente_real(grafo_real):
 
 
 def test_tercero_manda_texto_libre_y_recibe_failsafe_dudoso(grafo_real):
-    _, respuestas = evaluar_como_tercero(
-        grafo_real, new_text_message("Ajuste interno misterioso XYZ")
-    )
+    _, respuestas = evaluar_como_tercero(grafo_real, new_text_message("Ajuste interno misterioso XYZ"))
     tarea = tarea_final(respuestas)
     assert tarea.status.state == TaskState.TASK_STATE_COMPLETED
 

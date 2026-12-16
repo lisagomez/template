@@ -8,24 +8,24 @@ casi rompe: DOS veredictos distintos vivos en la misma categoria se reportan com
 contradiccion y degradan el dictamen a `dudoso` (evaluador.evaluar_concepto), asi
 que cada categoria lleva UNA regla rectora y las complementarias van sin veredicto.
 """
-import json
-from pathlib import Path
 
-from apoyo import CATEGORIAS, REGLAS, banderas, estado, estado_global, evalua, fuentes
+from apoyo import CATEGORIAS, REGLAS, banderas, estado, evalua, fuentes
 
 from evaluador import clasificar
 
-
 CATS_TMEC = {
-    "TMEC_TRATO_PREFERENCIAL", "TMEC_CERTIFICACION_ORIGEN", "TMEC_REGLAS_ORIGEN",
-    "TMEC_VERIFICACION_ORIGEN", "TMEC_ENVIOS_ENTREGA_RAPIDA", "TMEC_RESOLUCIONES_ANTICIPADAS",
+    "TMEC_TRATO_PREFERENCIAL",
+    "TMEC_CERTIFICACION_ORIGEN",
+    "TMEC_REGLAS_ORIGEN",
+    "TMEC_VERIFICACION_ORIGEN",
+    "TMEC_ENVIOS_ENTREGA_RAPIDA",
+    "TMEC_RESOLUCIONES_ANTICIPADAS",
 }
 REGLAS_TMEC = [r for r in REGLAS if r["clave"].startswith("MX-TMEC-")]
 
 
 def ev(conceptos, **ctx):
-    base = {"jurisdiccion": "MX", "dimension": "regulatorio", "regimen": "GENERAL",
-            "fecha": "2026-09-03"}
+    base = {"jurisdiccion": "MX", "dimension": "regulatorio", "regimen": "GENERAL", "fecha": "2026-09-03"}
     return evalua(conceptos, {**base, **ctx})
 
 
@@ -34,6 +34,7 @@ def _conflictos(resultado):
 
 
 # --- clasificacion --------------------------------------------------------------
+
 
 def test_cada_categoria_tmec_clasifica():
     """Una regla que existe pero nunca dispara es indistinguible de una que no existe."""
@@ -75,6 +76,7 @@ def test_certificado_de_origen_del_tmec_gana_a_la_regla_domestica_por_keyword_ma
 
 # --- procedencia ----------------------------------------------------------------
 
+
 def test_toda_regla_tmec_cita_el_texto_oficial_del_tratado():
     assert len(REGLAS_TMEC) == 15, f"se esperaban 15 reglas del T-MEC, hay {len(REGLAS_TMEC)}"
     for r in REGLAS_TMEC:
@@ -94,14 +96,14 @@ def test_todo_parametro_numerico_declara_verificar():
     for r in REGLAS_TMEC:
         for imp in r["impactos"]:
             numericos = {
-                k: v for k, v in imp["parametros"].items()
-                if isinstance(v, (int, float)) and not isinstance(v, bool)
+                k: v for k, v in imp["parametros"].items() if isinstance(v, (int, float)) and not isinstance(v, bool)
             }
             if numericos:
                 assert imp["parametros"].get("verificar") is True, f"{r['clave']}: {numericos}"
 
 
 # --- el invariante del motor: un veredicto por categoria -------------------------
+
 
 def test_ninguna_categoria_tmec_mezcla_dos_veredictos():
     """Dos veredictos distintos vivos en una categoria = contradiccion en el motor.
@@ -121,9 +123,14 @@ def test_ninguna_categoria_tmec_mezcla_dos_veredictos():
 
 
 def test_ninguna_consulta_tmec_sale_con_bandera_de_contradiccion():
-    for texto in ["trato arancelario preferencial", "certificacion de origen",
-                  "mercancia originaria", "verificacion de origen",
-                  "envios de entrega rapida", "resolucion anticipada"]:
+    for texto in [
+        "trato arancelario preferencial",
+        "certificacion de origen",
+        "mercancia originaria",
+        "verificacion de origen",
+        "envios de entrega rapida",
+        "resolucion anticipada",
+    ]:
         r = ev([{"descripcion": texto}])
         assert not _conflictos(r), f"{texto!r} salio con contradiccion: {_conflictos(r)}"
 
@@ -143,17 +150,14 @@ def test_el_articulo_720_no_contradice_a_la_ley_aduanera_y_suma_su_fuente():
 
 # --- fail-safe declarado ---------------------------------------------------------
 
+
 def test_los_dos_dudoso_son_fail_safe_declarado():
     """`dudoso` por hueco DECLARADO (no accidental): la bandera tiene que decirlo."""
     esperados = {
         "TMEC_REGLAS_ORIGEN": "Anexo 4-B",
         "TMEC_ENVIOS_ENTREGA_RAPIDA": "fail-safe declarado",
     }
-    dudosos = {
-        imp["categoria"]
-        for r in REGLAS_TMEC for imp in r["impactos"]
-        if imp.get("veredicto_base") == "dudoso"
-    }
+    dudosos = {imp["categoria"] for r in REGLAS_TMEC for imp in r["impactos"] if imp.get("veredicto_base") == "dudoso"}
     assert dudosos == set(esperados), dudosos
     for r in REGLAS_TMEC:
         for imp in r["impactos"]:
@@ -182,6 +186,7 @@ def test_el_de_minimis_de_courier_no_promete_exencion():
 
 
 # --- el ambito no cruza ----------------------------------------------------------
+
 
 def test_el_tmec_no_contamina_una_consulta_fiscal():
     """La clasificacion no cruza dominios: en fiscal, el vocabulario T-MEC no existe."""

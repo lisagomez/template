@@ -17,6 +17,7 @@ nueva) llevan el prefijo `nuevo-`. Cada diferencia se clasifica:
 
 Uso:  python3 diferencias.py <seed-viejo.json> <seed-nuevo.json> [--fecha 2026-09-06]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -26,8 +27,8 @@ from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import evaluador  # noqa: E402
-from contrato import Conocimiento, Pregunta  # noqa: E402
+import evaluador
+from contrato import Conocimiento, Pregunta
 
 REGIMEN = "PM_TITULO_II"
 OTRO_REGIMEN = "PF_ACTIVIDAD_EMPRESARIAL"
@@ -63,7 +64,12 @@ def _ambitos_por_categoria(seed: dict) -> dict[str, list[tuple[str, str]]]:
 def _incidentes(fecha: str) -> list[dict]:
     return [
         # 2026-07-09, #dep-legal: sin exclusiones caia en DRONES_DELIVERY (commit 86ee4dc).
-        _caso("incidente", [{"descripcion": "quiero ser un agente de seguros para drones delivery"}], ("MX", "regulatorio"), fecha),
+        _caso(
+            "incidente",
+            [{"descripcion": "quiero ser un agente de seguros para drones delivery"}],
+            ("MX", "regulatorio"),
+            fecha,
+        ),
         _caso("incidente", [{"descripcion": "Uso de drones para delivery en Mexico"}], ("MX", "regulatorio"), fecha),
         # Conflicto vivo del seed congelado: 27-VII deducible frente a 28-XXVII dudoso.
         _caso("incidente", [{"descripcion": "Intereses del credito bancario"}], ("MX", "fiscal"), fecha),
@@ -126,7 +132,12 @@ def _sin_orden(salida: dict) -> dict:
     return {
         **salida,
         "conceptos": [
-            {**c, "banderas": ordena(c["banderas"]), "checklist": ordena(c["checklist"]), "fuentes": ordena(c["fuentes"])}
+            {
+                **c,
+                "banderas": ordena(c["banderas"]),
+                "checklist": ordena(c["checklist"]),
+                "fuentes": ordena(c["fuentes"]),
+            }
             for c in salida["conceptos"]
         ],
     }
@@ -162,13 +173,15 @@ def compara(viejo: dict, nuevo: dict, fecha: str = FECHA) -> dict:
         if _sin_orden(a) == _sin_orden(b):
             orden.append(c["id"])
             continue
-        contenido.append({
-            "id": c["id"],
-            "entrada": c["entrada"],
-            "cambia_estado": _estados(a) != _estados(b),
-            "antes": _resumen(a),
-            "despues": _resumen(b),
-        })
+        contenido.append(
+            {
+                "id": c["id"],
+                "entrada": c["entrada"],
+                "cambia_estado": _estados(a) != _estados(b),
+                "antes": _resumen(a),
+                "despues": _resumen(b),
+            }
+        )
     return {
         "fecha_casos": fecha,
         "casos": len(casos),

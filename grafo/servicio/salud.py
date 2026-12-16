@@ -16,10 +16,9 @@ Lo que añade el contrato:
 from __future__ import annotations
 
 from datetime import date
-from typing import Any
-
 from contrato import Conocimiento, Regla
 from publica import cita_de_regla
+from schemas import SaludConocimiento
 
 
 def _vigente(r: Regla, dia: str) -> bool:
@@ -36,9 +35,9 @@ def _cubiertas_hoy(c: Conocimiento, hoy: str) -> dict[tuple[str, str], set[str]]
     return cubiertas
 
 
-def _vencidas(c: Conocimiento, hoy: str) -> list[dict[str, Any]]:
+def _vencidas(c: Conocimiento, hoy: str) -> list[dict[str, object]]:
     cubiertas = _cubiertas_hoy(c, hoy)
-    vencidas = []
+    vencidas: list[dict[str, object]] = []
     for r in c.reglas:
         if r.vigente_hasta is not None and r.vigente_hasta < hoy:
             propias = {i.categoria for i in r.impactos if i.categoria is not None}
@@ -47,22 +46,24 @@ def _vencidas(c: Conocimiento, hoy: str) -> list[dict[str, Any]]:
     return vencidas
 
 
-def _pendientes(c: Conocimiento) -> list[dict[str, Any]]:
-    pendientes = []
+def _pendientes(c: Conocimiento) -> list[dict[str, object]]:
+    pendientes: list[dict[str, object]] = []
     for r in c.reglas:
         interna = cita_de_regla(c, r) == "interna"
         for i in r.impactos:
             if i.parametros.get("verificar") is True:
-                pendientes.append({
-                    "regla": r.clave,
-                    "cita": None if interna else r.fuente_cita,
-                    "categoria": i.categoria,
-                    "parametros": {k: v for k, v in i.parametros.items() if k != "verificar"},
-                })
+                pendientes.append(
+                    {
+                        "regla": r.clave,
+                        "cita": None if interna else r.fuente_cita,
+                        "categoria": i.categoria,
+                        "parametros": {k: v for k, v in i.parametros.items() if k != "verificar"},
+                    }
+                )
     return pendientes
 
 
-def salud_conocimiento(c: Conocimiento, source_versions: list[str], hoy: date) -> dict[str, Any]:
+def salud_conocimiento(c: Conocimiento, source_versions: list[str], hoy: date) -> SaludConocimiento:
     dia = hoy.isoformat()
     vencidas = _vencidas(c, dia)
     pendientes = _pendientes(c)
@@ -70,18 +71,20 @@ def salud_conocimiento(c: Conocimiento, source_versions: list[str], hoy: date) -
     for r in c.reglas:
         ambitos[(r.jurisdiccion, r.dimension)] = ambitos.get((r.jurisdiccion, r.dimension), 0) + 1
     huecos = [v for v in vencidas if v["sin_reemplazo"]]
-    cortes = sorted(
-        ({"dominio": d.clave, "corte": d.corte, "dias": (hoy - date.fromisoformat(d.corte)).days} for d in c.dominios),
-        key=lambda x: (x["corte"], x["dominio"]),
+    cortes = [
+        {"dominio": d.clave, "corte": d.corte, "dias": (hoy - date.fromisoformat(d.corte)).days}
+        for d in sorted(c.dominios, key=lambda d: (d.corte, d.clave))
+    ]
+    return SaludConocimiento.model_validate(
+        {
+            "generado": dia,
+            "source_versions": sorted(set(source_versions)),
+            "reglas_total": len(c.reglas),
+            "reglas_vencidas": vencidas,
+            "verificar_pendientes": pendientes,
+            "ambitos": [{"jurisdiccion": j, "dimension": d, "reglas": n} for (j, d), n in sorted(ambitos.items())],
+            "cortes": cortes,
+            "alerta": bool(huecos),
+            "advertencia": f"{len(pendientes)} montos/topes sin cotejo contra fuente oficial" if pendientes else None,
+        }
     )
-    return {
-        "generado": dia,
-        "source_versions": sorted(set(source_versions)),
-        "reglas_total": len(c.reglas),
-        "reglas_vencidas": vencidas,
-        "verificar_pendientes": pendientes,
-        "ambitos": [{"jurisdiccion": j, "dimension": d, "reglas": n} for (j, d), n in sorted(ambitos.items())],
-        "cortes": cortes,
-        "alerta": bool(huecos),
-        "advertencia": f"{len(pendientes)} montos/topes sin cotejo contra fuente oficial" if pendientes else None,
-    }

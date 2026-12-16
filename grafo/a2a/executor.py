@@ -8,13 +8,13 @@ tarea `failed` con razon clara; nunca un veredicto inventado.
 Opacidad por diseno: este modulo solo conoce POST /evaluaciones. Los demas
 endpoints del grafo no se rutean ni se mencionan.
 """
+
 from __future__ import annotations
 
 import os
 from typing import Any
 
 import httpx
-
 from a2a.helpers import get_data_parts, get_text_parts, new_data_part, new_task, new_text_part
 from a2a.server.agent_execution import AgentExecutor, RequestContext
 from a2a.server.events import EventQueue
@@ -42,21 +42,12 @@ def solicitud_desde_mensaje(message: Any) -> dict:
     if datas:
         solicitud = datas[0]
         if not isinstance(solicitud, dict) or not solicitud.get("conceptos"):
-            raise EntradaInvalida(
-                'el DataPart debe ser {"contexto"?: {...}, "conceptos": [{"descripcion": ...}]}'
-            )
+            raise EntradaInvalida('el DataPart debe ser {"contexto"?: {...}, "conceptos": [{"descripcion": ...}]}')
         return solicitud
 
-    lineas = [
-        linea.strip()
-        for texto in get_text_parts(message.parts)
-        for linea in texto.splitlines()
-        if linea.strip()
-    ]
+    lineas = [linea.strip() for texto in get_text_parts(message.parts) for linea in texto.splitlines() if linea.strip()]
     if not lineas:
-        raise EntradaInvalida(
-            "mensaje vacio: envia un DataPart JSON o texto con un concepto por linea"
-        )
+        raise EntradaInvalida("mensaje vacio: envia un DataPart JSON o texto con un concepto por linea")
     return {"conceptos": [{"descripcion": linea} for linea in lineas]}
 
 
@@ -100,9 +91,7 @@ class GrafoExecutor(AgentExecutor):
 
         if respuesta.status_code != 200:
             detalle = self._detalle_error(respuesta)
-            await self._fallar(
-                updater, f"el grafo rechazo la solicitud ({respuesta.status_code}): {detalle}"
-            )
+            await self._fallar(updater, f"el grafo rechazo la solicitud ({respuesta.status_code}): {detalle}")
             return
 
         evaluacion = respuesta.json()

@@ -4,6 +4,7 @@ Corre dentro del job obligatorio `grafo-congelado`. Aqui se mide que dice que no
 sin entrada, con la entrada "_pendiente de firma_" (la bitacora la acepta; el pin no), con una
 firma que no nombra el pin, o con un marcador en vez de firma.
 """
+
 import json
 import os
 import subprocess
@@ -22,12 +23,14 @@ def _corre(tmp_path, cambios, diff):
 
 
 def _entrada(firma, pin="@tu-scope/conocimiento@0.3.0"):
-    return "\n".join([
-        "+++ b/.claude/gobernanza/BITACORA-CDC.md",
-        f"+### 2026-10-01 — sube el pin del grafo a {pin} — radio: conocimiento",
-        "+- **Cambio**: pin nuevo",
-        f"+- **Aprobado por**: {firma}",
-    ])
+    return "\n".join(
+        [
+            "+++ b/.claude/gobernanza/BITACORA-CDC.md",
+            f"+### 2026-10-01 — sube el pin del grafo a {pin} — radio: conocimiento",
+            "+- **Cambio**: pin nuevo",
+            f"+- **Aprobado por**: {firma}",
+        ]
+    )
 
 
 def test_sin_cambio_de_pin_no_pide_nada(tmp_path):

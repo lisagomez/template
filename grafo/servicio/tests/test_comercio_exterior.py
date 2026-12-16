@@ -5,29 +5,32 @@ con la fuente correcta, que los dos veredictos `dudoso` sean fail-safe DECLARADO
 (no un hueco accidental), que el unico `no_permitido` vaya solo en su categoria,
 y que el ambito no cruce con fiscal en ninguna de las dos direcciones.
 """
-import json
-from pathlib import Path
 
-from apoyo import CATEGORIAS, REGLAS, banderas, estado, estado_global, evalua, fuentes
+from apoyo import CATEGORIAS, REGLAS, estado, evalua, fuentes
 
 from evaluador import clasificar
 
-
 CATS_COMEX = {
-    "PADRON_IMPORTADORES", "DESPACHO_ADUANERO", "REPRESENTACION_ADUANAL",
-    "CLASIFICACION_ARANCELARIA", "VALOR_ADUANA", "ORIGEN_MERCANCIAS",
-    "REGULACIONES_NO_ARANCELARIAS", "PRACTICAS_DESLEALES", "REGIMENES_ADUANEROS",
+    "PADRON_IMPORTADORES",
+    "DESPACHO_ADUANERO",
+    "REPRESENTACION_ADUANAL",
+    "CLASIFICACION_ARANCELARIA",
+    "VALOR_ADUANA",
+    "ORIGEN_MERCANCIAS",
+    "REGULACIONES_NO_ARANCELARIAS",
+    "PRACTICAS_DESLEALES",
+    "REGIMENES_ADUANEROS",
     "INFRACCIONES_ADUANERAS",
 }
 
 
 def ev(conceptos, **ctx):
-    base = {"jurisdiccion": "MX", "dimension": "regulatorio", "regimen": "GENERAL",
-            "fecha": "2026-09-02"}
+    base = {"jurisdiccion": "MX", "dimension": "regulatorio", "regimen": "GENERAL", "fecha": "2026-09-02"}
     return evalua(conceptos, {**base, **ctx})
 
 
 # --- clasificacion por categoria ------------------------------------------------
+
 
 def test_cada_categoria_comex_clasifica():
     """Una regla que existe pero nunca dispara es indistinguible de una que no existe."""
@@ -55,6 +58,7 @@ def test_valor_en_aduana_gana_a_aduana_por_keyword_mas_larga():
 
 # --- veredicto + fuente ---------------------------------------------------------
 
+
 def test_padron_permitido_con_fuente_ley_aduanera():
     c = ev([{"descripcion": "Inscripcion en el padron de importadores"}])["conceptos"][0]
     assert estado(c) == "permitido"
@@ -80,7 +84,8 @@ def test_infracciones_es_el_unico_no_permitido_y_va_solo_en_su_categoria():
     # sin conflicto de veredictos: nadie mas dictamina sobre esta categoria
     veredictos = {
         imp["veredicto_base"]
-        for r in REGLAS for imp in r["impactos"]
+        for r in REGLAS
+        for imp in r["impactos"]
         if imp.get("categoria") == "INFRACCIONES_ADUANERAS"
     }
     assert veredictos == {"no_permitido"}
@@ -88,6 +93,7 @@ def test_infracciones_es_el_unico_no_permitido_y_va_solo_en_su_categoria():
 
 
 # --- fail-safe DECLARADO (no un hueco accidental) --------------------------------
+
 
 def test_clasificacion_arancelaria_es_dudoso_y_declara_que_falta_la_tarifa():
     c = ev([{"descripcion": "Clasificacion arancelaria de la mercancia"}])["conceptos"][0]
@@ -112,8 +118,7 @@ def test_rrna_acumula_requisitos_de_sus_cuatro_reglas_sin_contradiccion():
     assert estado(c) == "permitido"
     assert not any("conflicto" in b.lower() for b in c["banderas"])
     claves = {
-        r["clave"] for r in REGLAS
-        for imp in r["impactos"] if imp.get("categoria") == "REGULACIONES_NO_ARANCELARIAS"
+        r["clave"] for r in REGLAS for imp in r["impactos"] if imp.get("categoria") == "REGULACIONES_NO_ARANCELARIAS"
     }
     assert len(claves) == 4, f"se esperaban 4 reglas de RRNA, hay {len(claves)}: {claves}"
     assert len(c["checklist"]) >= 10
@@ -121,10 +126,13 @@ def test_rrna_acumula_requisitos_de_sus_cuatro_reglas_sin_contradiccion():
 
 # --- no-cruce de dominio, en ambas direcciones -----------------------------------
 
+
 def test_concepto_aduanero_en_fiscal_no_se_cuela():
     # El régimen es obligatorio en el contrato (Hermes rellenaba PM_TITULO_II): cambio declarado al importar.
-    r = evalua([{"descripcion": "Pedimento de importacion"}],
-               {"jurisdiccion": "MX", "dimension": "fiscal", "regimen": "PM_TITULO_II", "fecha": "2026-09-02"})
+    r = evalua(
+        [{"descripcion": "Pedimento de importacion"}],
+        {"jurisdiccion": "MX", "dimension": "fiscal", "regimen": "PM_TITULO_II", "fecha": "2026-09-02"},
+    )
     c = r["conceptos"][0]
     assert c["categoria"] is None
     assert estado(c) == "dudoso"
@@ -145,11 +153,9 @@ def test_comex_solo_cita_fuentes_mx_de_las_dos_leyes():
 
 # --- procedencia -----------------------------------------------------------------
 
+
 def test_toda_regla_comex_cita_ley_primaria_y_trae_disclaimer():
-    comex = [
-        r for r in REGLAS
-        if any(imp.get("categoria") in CATS_COMEX for imp in r["impactos"])
-    ]
+    comex = [r for r in REGLAS if any(imp.get("categoria") in CATS_COMEX for imp in r["impactos"])]
     # El T-MEC tambien aterriza en una categoria de este ambito (Art. 7.20 en
     # REPRESENTACION_ADUANAL): es fuente primaria, pero NO vive en diputados.gob.mx.
     # Se separa por clave y se afirma cual es, para que la excepcion no se trague
@@ -173,8 +179,7 @@ def test_el_unico_parametro_numerico_declara_verificar():
             if imp.get("categoria") not in CATS_COMEX:
                 continue
             numericos = [
-                v for v in imp.get("parametros", {}).values()
-                if isinstance(v, (int, float)) and not isinstance(v, bool)
+                v for v in imp.get("parametros", {}).values() if isinstance(v, (int, float)) and not isinstance(v, bool)
             ]
             if numericos:
                 assert imp["parametros"].get("verificar") is True, r["clave"]

@@ -1,164 +1,143 @@
-"""db.py — acceso a postgres del grafo (Fase D). Lazy por diseno:
+"""db.py: el acceso a Postgres del grafo. Lazy por diseño: importar este módulo NO abre conexiones.
 
-importar este modulo NO abre conexiones (gotcha PRP-002: el openapi.json se
-genera sin DB). Cada funcion conecta al llamarse; el conocimiento (reglas +
-categorias) se cachea en memoria tras la primera carga — solo cambia con un
-reseed, y un reseed real implica recrear el volumen y reiniciar el servicio.
+Es lo que Hermes aprendió en el PRP-002: el OpenAPI se genera sin base. Dos lados, con roles distintos:
+- **el conocimiento**, como grafo_servicio: solo lectura. Lo cargado vuelve con la forma del contrato y en el orden
+  del recorte (`orden`), y además con la `source_version` de cada regla, para calcular la identidad sobre lo que de
+  verdad se cargó;
+- **la bitácora**, con el rol de la vertical que pregunta (grafo_negocio o grafo_clientes). La base pone la
+  vertical en cada fila y la RLS no deja ver la de la otra. Actualizar o borrar lo rechaza la base, no este código.
 """
+
 from __future__ import annotations
 
-import json
-import os
-from functools import lru_cache
-from typing import Any
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import date
+from uuid import UUID
 
 import psycopg
 from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+TIEMPO_DE_CONEXION_S = 5
+Fila = dict[str, object]
 
 
-def _dsn() -> str:
-    dsn = os.environ.get("GRAFO_DATABASE_URL")
-    if not dsn:
-        raise RuntimeError("GRAFO_DATABASE_URL no definida")
-    return dsn
+@dataclass(frozen=True)
+class Cargado:
+    """Lo que hay en la base: el conocimiento en la forma del contrato (sin validar) y la identidad de cada regla."""
+
+    conocimiento: dict[str, object]
+    source_versions: list[str]
 
 
-def _conectar() -> psycopg.Connection:
-    return psycopg.connect(_dsn(), row_factory=dict_row, connect_timeout=5)
+def _conecta(dsn: str) -> psycopg.Connection[Fila]:
+    return psycopg.connect(dsn, row_factory=dict_row, connect_timeout=TIEMPO_DE_CONEXION_S)
 
 
-def ensamblar_conocimiento(
-    categorias: list[dict], reglas: list[dict], impactos: list[dict]
-) -> dict[str, Any]:
-    """Arma la forma anidada que consume evaluador.py (pura, testeable sin DB).
+_CONSULTAS = {
+    "paquete": "select version, procedencia from conocimiento.paquete",
+    "jurisdicciones": "select codigo, nombre from conocimiento.jurisdicciones order by orden, codigo",
+    "dimensiones": "select codigo, nombre, vocabulario, frases from conocimiento.dimensiones order by orden, codigo",
+    "dominios": (
+        "select clave, nombre, jurisdiccion, dimension, cita, corte::text as corte, procedencia, categorias "
+        "from conocimiento.dominios order by orden, clave"
+    ),
+    "categorias": "select clave, nombre, descripcion, keywords, exclusiones from conocimiento.categorias order by orden, clave",
+    "reglas": (
+        "select clave, jurisdiccion, dimension, titulo, texto_resumen, fuente_cita, fuente_url, source_version, "
+        "vigente_desde::text as vigente_desde, vigente_hasta::text as vigente_hasta, reemplaza "
+        "from conocimiento.reglas order by orden, clave"
+    ),
+    "impactos": (
+        "select regla, categoria, regimen, veredicto_base, tope_monto, tope_pct, requisitos, banderas, parametros "
+        "from conocimiento.impactos order by regla, posicion"
+    ),
+}
 
-    Fechas llegan como date (psycopg) o str (tests); salen como ISO str.
-    """
-    def iso(v: Any) -> str | None:
-        return None if v is None else (v if isinstance(v, str) else v.isoformat())
 
-    por_regla: dict[int, list[dict]] = {}
-    for imp in impactos:
-        por_regla.setdefault(imp["regla_id"], []).append({
-            "categoria": imp["categoria"],
-            "regimen": imp["regimen"],
-            "veredicto_base": imp["veredicto_base"],
-            "tope_monto": None if imp["tope_monto"] is None else float(imp["tope_monto"]),
-            "tope_pct": None if imp["tope_pct"] is None else float(imp["tope_pct"]),
-            "requisitos": imp["requisitos"],
-            "banderas": imp["banderas"],
-            "parametros": imp["parametros"],
-        })
+def lee_conocimiento(dsn_servicio: str) -> Cargado:
+    with _conecta(dsn_servicio) as con:
+        filas = {nombre: con.execute(consulta).fetchall() for nombre, consulta in _CONSULTAS.items()}
+    return ensambla(filas)
 
-    return {
-        "categorias": [
-            {
-                "clave": c["clave"],
-                "nombre": c["nombre"],
-                "descripcion": c["descripcion"],
-                "keywords": list(c["keywords"]),
-                "exclusiones": list(c["exclusiones"]),
-            }
-            for c in categorias
-        ],
-        "reglas": [
-            {
-                "clave": r["clave"],
-                "jurisdiccion": r["jurisdiccion"],
-                "dimension": r["dimension"],
-                "titulo": r["titulo"],
-                "texto_resumen": r["texto_resumen"],
-                "fuente_cita": r["fuente_cita"],
-                "fuente_url": r["fuente_url"],
-                "source_version": r["source_version"],
-                "vigente_desde": iso(r["vigente_desde"]),
-                "vigente_hasta": iso(r["vigente_hasta"]),
-                "impactos": por_regla.get(r["id"], []),
-            }
-            for r in reglas
-        ],
+
+def _sin_nulos(fila: Fila, opcionales: tuple[str, ...]) -> Fila:
+    """Los opcionales del contrato que en la base son NULL no van: así lo cargado es igual al recorte."""
+    return {k: v for k, v in fila.items() if not (k in opcionales and v is None)}
+
+
+def ensambla(filas: dict[str, list[Fila]]) -> Cargado:
+    """De las filas de la base a la forma del contrato (pura, se prueba sin base)."""
+    impactos: dict[str, list[Fila]] = defaultdict(list)
+    for i in filas["impactos"]:
+        impacto = {k: v for k, v in i.items() if k != "regla"}
+        impactos[str(i["regla"])].append(_sin_nulos(impacto, ("tope_monto", "tope_pct")))
+    reglas = [
+        {
+            **_sin_nulos({k: v for k, v in r.items() if k != "source_version"}, ("reemplaza",)),
+            "impactos": impactos[str(r["clave"])],
+        }
+        for r in filas["reglas"]
+    ]
+    paquete = filas["paquete"][0] if filas["paquete"] else {"version": "0.0.0", "procedencia": ""}
+    conocimiento = {
+        "version": paquete["version"],
+        "procedencia": paquete["procedencia"],
+        "jurisdicciones": filas["jurisdicciones"],
+        "dimensiones": [_sin_nulos(d, ("frases",)) for d in filas["dimensiones"]],
+        "dominios": filas["dominios"],
+        "categorias": [_sin_nulos(c, ("descripcion",)) for c in filas["categorias"]],
+        "reglas": reglas,
     }
+    return Cargado(conocimiento, [str(r["source_version"]) for r in filas["reglas"]])
 
 
-@lru_cache(maxsize=1)
-def conocimiento() -> dict[str, Any]:
-    with _conectar() as conn:
-        categorias = conn.execute(
-            "select clave, nombre, descripcion, keywords, exclusiones"
-            "  from categorias_gasto order by clave"
-        ).fetchall()
-        reglas = conn.execute(
-            "select id, clave, jurisdiccion, dimension, titulo, texto_resumen, fuente_cita,"
-            "       fuente_url, source_version, vigente_desde, vigente_hasta"
-            "  from reglas order by clave"
-        ).fetchall()
-        impactos = conn.execute(
-            "select regla_id, categoria, regimen, veredicto_base, tope_monto, tope_pct,"
-            "       requisitos, banderas, parametros from impactos order by id"
-        ).fetchall()
-    return ensamblar_conocimiento(categorias, reglas, impactos)
-
-
-@lru_cache(maxsize=1)
-def catalogos() -> dict[str, list[dict]]:
-    """Catalogos {jurisdicciones, dimensiones} con (codigo, nombre), para el explorador.
-
-    Cacheado con la MISMA doctrina que conocimiento(): solo cambia con un reseed,
-    y un reseed real implica recrear el volumen y reiniciar el servicio. Un ALTER/
-    INSERT en vivo NO se refleja sin restart — igual que las reglas.
-    """
-    with _conectar() as conn:
-        jur = conn.execute(
-            "select codigo, nombre from jurisdicciones order by codigo"
-        ).fetchall()
-        dim = conn.execute(
-            "select codigo, nombre from dimensiones order by codigo"
-        ).fetchall()
-    return {
-        "jurisdicciones": [{"codigo": f["codigo"], "nombre": f["nombre"]} for f in jur],
-        "dimensiones": [{"codigo": f["codigo"], "nombre": f["nombre"]} for f in dim],
-    }
-
-
-def contar_reglas() -> int:
-    with _conectar() as conn:
-        fila = conn.execute("select count(*) as n from reglas").fetchone()
-        return int(fila["n"])
-
-
-def listar_evaluaciones(limit: int = 20) -> list[dict]:
-    """Ultimas evaluaciones persistidas (solo lectura; las consume Mission Control)."""
-    with _conectar() as conn:
-        filas = conn.execute(
-            "select id, contexto, salida, created_at from evaluaciones"
-            " order by created_at desc limit %s",
-            (limit,),
-        ).fetchall()
-        return [
-            {
-                "id": str(f["id"]),
-                "contexto": f["contexto"],
-                "salida": f["salida"],
-                "created_at": f["created_at"].isoformat(),
-            }
-            for f in filas
-        ]
-
-
-def guardar_evaluacion(contexto: dict, entrada: list[dict], salida: dict) -> str | None:
-    """Persiste la evaluacion; best-effort (una DB caida no tumba el dictamen)."""
-    try:
-        with _conectar() as conn:
-            fila = conn.execute(
-                "insert into evaluaciones (contexto, entrada, salida)"
-                " values (%s::jsonb, %s::jsonb, %s::jsonb) returning id",
-                (
-                    json.dumps(contexto, ensure_ascii=False),
-                    json.dumps(entrada, ensure_ascii=False),
-                    json.dumps(salida, ensure_ascii=False),
-                ),
-            ).fetchone()
-            conn.commit()
-            return str(fila["id"])
-    except Exception:
+def identidad(source_versions: list[str]) -> str | None:
+    """La identidad de lo cargado: la `source_version` de todas las reglas si es una; «mixta» si son varias."""
+    distintas = set(source_versions)
+    if not distintas:
         return None
+    return distintas.pop() if len(distintas) == 1 else "mixta"
+
+
+def cuenta_reglas(dsn_servicio: str) -> int:
+    with _conecta(dsn_servicio) as con:
+        fila = con.execute("select count(*) as n from conocimiento.reglas").fetchone()
+    n = fila["n"] if fila else 0
+    return n if isinstance(n, int) else 0
+
+
+# --- La bitácora ---------------------------------------------------------------------------------------------
+
+
+def guarda_evaluacion(dsn_vertical: str, *, identidad: str, pregunta: Fila, hoy: date, respuesta: Fila) -> str:
+    """Añade una evaluación. La vertical la pone la base (por el rol); este código no puede elegirla."""
+    with _conecta(dsn_vertical) as con:
+        fila = con.execute(
+            "insert into bitacora.evaluaciones (identidad, pregunta, hoy, respuesta) values (%s, %s, %s, %s) "
+            "returning id",
+            (identidad, Jsonb(pregunta), hoy, Jsonb(respuesta)),
+        ).fetchone()
+    assert fila is not None
+    return str(fila["id"])
+
+
+_COLUMNAS = "id::text as id, creada, vertical, identidad, pregunta, hoy::text as hoy, respuesta"
+
+
+def lista_evaluaciones(dsn_vertical: str, limite: int) -> list[Fila]:
+    with _conecta(dsn_vertical) as con:
+        return con.execute(
+            f"select {_COLUMNAS} from bitacora.evaluaciones order by creada desc limit %s",
+            (limite,),
+        ).fetchall()
+
+
+def lee_evaluacion(dsn_vertical: str, ident: str) -> Fila | None:
+    try:
+        UUID(ident)
+    except ValueError:
+        return None
+    with _conecta(dsn_vertical) as con:
+        return con.execute(f"select {_COLUMNAS} from bitacora.evaluaciones where id = %s", (ident,)).fetchone()  # noqa: S608

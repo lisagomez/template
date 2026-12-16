@@ -8,6 +8,7 @@ la fuente única la conserva para juzgar hechos anteriores. Lo que aquí se fija
 - un `_bajas` no pasa;
 - el SQL nunca borra reglas ni toca la bitácora, y entra en una sola transacción.
 """
+
 import copy
 import importlib.util
 import json
@@ -29,23 +30,49 @@ def _seed_minimo(dimension="fiscal", vocabulario=("deducible", "no_deducible", "
         "procedencia": "prueba",
         "jurisdicciones": [{"codigo": "MX", "nombre": "Mexico"}],
         "dimensiones": [{"codigo": dimension, "nombre": "Dim", "vocabulario": list(vocabulario)}],
-        "dominios": [{"clave": "mx-prueba", "nombre": "Prueba", "jurisdiccion": "MX", "dimension": dimension,
-                      "cita": "publica", "corte": "2026-01-01", "procedencia": "prueba", "categorias": ["C1"]}],
+        "dominios": [
+            {
+                "clave": "mx-prueba",
+                "nombre": "Prueba",
+                "jurisdiccion": "MX",
+                "dimension": dimension,
+                "cita": "publica",
+                "corte": "2026-01-01",
+                "procedencia": "prueba",
+                "categorias": ["C1"],
+            }
+        ],
         "categorias": [{"clave": "C1", "nombre": "Cat", "keywords": ["kw unica"]}],
-        "reglas": [{
-            "clave": "MX-TEST-1", "jurisdiccion": "MX", "dimension": dimension,
-            "titulo": "t", "texto_resumen": "x", "fuente_cita": "Cita",
-            "fuente_url": "https://example.org", "vigente_desde": "2020-01-01",
-            "vigente_hasta": None,
-            "impactos": [{"categoria": "C1", "regimen": "GENERAL", "veredicto_base": veredicto,
-                          "requisitos": ["r"], "banderas": [], "parametros": {}}],
-        }],
+        "reglas": [
+            {
+                "clave": "MX-TEST-1",
+                "jurisdiccion": "MX",
+                "dimension": dimension,
+                "titulo": "t",
+                "texto_resumen": "x",
+                "fuente_cita": "Cita",
+                "fuente_url": "https://example.org",
+                "vigente_desde": "2020-01-01",
+                "vigente_hasta": None,
+                "impactos": [
+                    {
+                        "categoria": "C1",
+                        "regimen": "GENERAL",
+                        "veredicto_base": veredicto,
+                        "requisitos": ["r"],
+                        "banderas": [],
+                        "parametros": {},
+                    }
+                ],
+            }
+        ],
     }
     base.update(extra)
     return base
 
 
 # --- el gate -------------------------------------------------------------------------------------------------
+
 
 def test_el_seed_generado_del_pin_pasa_el_gate():
     assert gen.validar(SEED) == []
@@ -102,6 +129,7 @@ def test_monto_sin_verificar_es_error():
 
 
 # --- el SQL --------------------------------------------------------------------------------------------------
+
 
 def test_el_sql_es_una_sola_transaccion():
     sql = gen.generar_sql(SEED)

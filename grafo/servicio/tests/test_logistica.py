@@ -5,22 +5,19 @@ esperaba `AUTOTRANSPORTE_CARGA` y `CARGA_AEREA_EAWB`, el seed no las tenia, y su
 las dictaminaba con fuente IATA sin anclaje en ley mexicana. Estos tests fijan que la
 base sea nacional y que el limite (la NOM del formato) quede DECLARADO, no escondido.
 """
-import json
-from pathlib import Path
 
-from apoyo import CATEGORIAS, REGLAS, banderas, estado, estado_global, evalua, fuentes
+from apoyo import CATEGORIAS, REGLAS, estado, evalua
 
 from evaluador import clasificar
 
 
-
 def ev(conceptos, **ctx):
-    base = {"jurisdiccion": "MX", "dimension": "regulatorio", "regimen": "GENERAL",
-            "fecha": "2026-09-02"}
+    base = {"jurisdiccion": "MX", "dimension": "regulatorio", "regimen": "GENERAL", "fecha": "2026-09-02"}
     return evalua(conceptos, {**base, **ctx})
 
 
 # --- las categorias que el escaneo del Pre-Discovery esperaba ---------------------
+
 
 def test_las_dos_categorias_del_escaneo_existen_en_el_seed():
     claves = {c.clave for c in CATEGORIAS}
@@ -55,6 +52,7 @@ def test_drones_no_colisiona_con_carga_aerea():
 
 # --- autotransporte: base LCPAF ---------------------------------------------------
 
+
 def test_autotransporte_permitido_con_permiso_de_la_secretaria():
     c = ev([{"descripcion": "Servicio de autotransporte federal de carga"}])["conceptos"][0]
     assert estado(c) == "permitido"
@@ -83,6 +81,7 @@ def test_autotransporte_declara_el_limite_de_responsabilidad_y_su_desfase_a_uma(
 
 # --- carga aerea: base mexicana, NO IATA -------------------------------------------
 
+
 def test_carga_aerea_se_ancla_en_ley_de_aviacion_civil_no_en_iata():
     c = ev([{"descripcion": "Guia de carga aerea del embarque"}])["conceptos"][0]
     assert estado(c) == "permitido"
@@ -108,6 +107,7 @@ def test_informacion_anticipada_de_carga_se_declara_obligacion_paralela():
 
 # --- procedencia y no-cruce ---------------------------------------------------------
 
+
 def test_ambas_reglas_citan_ley_primaria_fechada():
     claves = {"MX-LCPAF-8-50-66-68-AUTOTRANSPORTE", "MX-LAC-55-56-CARGA-AEREA"}
     reglas = [r for r in REGLAS if r["clave"] in claves]
@@ -126,7 +126,9 @@ def test_el_monto_del_limite_declara_verificar():
 
 def test_logistica_no_se_cuela_en_fiscal():
     # El régimen es obligatorio en el contrato (Hermes rellenaba PM_TITULO_II): cambio declarado al importar.
-    r = evalua([{"descripcion": "Guia de carga aerea"}],
-               {"jurisdiccion": "MX", "dimension": "fiscal", "regimen": "PM_TITULO_II", "fecha": "2026-09-02"})
+    r = evalua(
+        [{"descripcion": "Guia de carga aerea"}],
+        {"jurisdiccion": "MX", "dimension": "fiscal", "regimen": "PM_TITULO_II", "fecha": "2026-09-02"},
+    )
     c = r["conceptos"][0]
     assert c["categoria"] is None and c["razon"] == "sin regla aplicable"

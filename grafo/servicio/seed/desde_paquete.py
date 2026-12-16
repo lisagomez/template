@@ -15,6 +15,7 @@ Uso:
   python3 desde_paquete.py           # escribe reglas.json
   python3 desde_paquete.py --check   # exit 1 si reglas.json no es exactamente el generado (CI)
 """
+
 from __future__ import annotations
 
 import argparse
@@ -26,6 +27,7 @@ from pathlib import Path
 SEED = Path(__file__).resolve().parent
 PAQUETE = SEED / "paquete"
 SEED_JSON = SEED / "reglas.json"
+
 
 def huella(datos: bytes) -> str:
     return "sha256:" + hashlib.sha256(datos).hexdigest()

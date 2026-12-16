@@ -20,6 +20,7 @@ Este script:
 Lo que NO hace: firmar. El PR necesita una entrada nueva en .claude/gobernanza/BITACORA-CDC.md
 firmada por el laboratorio, y `grafo-congelado` la exige.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -83,7 +84,11 @@ def main() -> int:
             "Se declara y se firma en BITACORA-CDC.md; se regenera en cada subida."
         ),
         "hacia": {"version": pin["version"], "sha256_recorte": pin["sha256_recorte"]},
-        "desde": {"version": pin_viejo["version"], "sha256_recorte": desde_paquete.huella(viejo_crudo), "reglas": len(viejo["reglas"])},
+        "desde": {
+            "version": pin_viejo["version"],
+            "sha256_recorte": desde_paquete.huella(viejo_crudo),
+            "reglas": len(viejo["reglas"]),
+        },
         **medido,
     }
 
@@ -92,7 +97,9 @@ def main() -> int:
     if args.origen.resolve() != destino.resolve():
         for f in ("recorte.json", "PIN.json"):
             shutil.copyfile(args.origen / f, destino / f)
-    (destino / "DIFERENCIAS.json").write_text(json.dumps(reporte, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (destino / "DIFERENCIAS.json").write_text(
+        json.dumps(reporte, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     desde_paquete.SEED_JSON.write_text(desde_paquete.texto(nuevo), encoding="utf-8")
     (SEED / "02-seed.sql").write_text(gen.generar_sql(nuevo), encoding="utf-8")
     reescribe_huellas()

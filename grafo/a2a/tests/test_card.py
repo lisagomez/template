@@ -1,11 +1,11 @@
 """Tests del Agent Card (Fase 1 del PRP-005): la promesa publica, sin interior."""
-import json
 
-from google.protobuf import json_format
-from starlette.testclient import TestClient
+import json
 
 from a2a.types import AgentCard
 from a2a.utils import AGENT_CARD_WELL_KNOWN_PATH
+from google.protobuf import json_format
+from starlette.testclient import TestClient
 
 from app import build_app
 from card import DEFAULT_PUBLIC_URL, build_card
