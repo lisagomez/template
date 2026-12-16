@@ -27,7 +27,7 @@ Documento maestro: `grafo/GRAFO.md`. Decisiones y todos los cambios frente a Her
 
 | # | Qué | Dónde está la evidencia |
 |---|---|---|
-| 1 | `taskset -c 0-3 npm run validate` y `audita:secretos` tras el commit | al final de la conversación del goal |
+| 1 | `taskset -c 0-3 npm run validate` y `audita:secretos` tras el commit: 43/43, audita limpio (12062 blobs, 1970 commits) | `f11-validate.log` |
 | 2 | Pruebas de Hermes tal como llegan (149, 17, 10) y `git log` con su historia | `f2-llegada.log` |
 | 3 | Pin de 19 dominios (`cfce5b5c…`), rehecho igual, seed regenerado idéntico; contrapruebas en rojo | `f3-pin.log`, `f4-seed.log` |
 | 4 | Suite del servicio (213 con Postgres real) y cada guarda con su contraprueba | `f10-valida-grafo.log`, `test_hallazgos.py` |
@@ -135,7 +135,7 @@ Está en `docs/goals/grafo-servicio-propuestas/indice.md`:
 `docs/goals/grafo-servicio-grafo.json` queda con su estado y evidencia en cada nodo y lazo, y con el campo
 `postMortem`.
 - **Ámbar** quedan `cli` y `L-grado`, por el HOLD de la imprenta.
-- `L-validate` pasa a morado con el validate de este commit.
+- `L-validate` en morado: 43/43 sobre el commit `ca1c6bfe` (`f11-validate.log`).
 
 ## Post-mortem
 

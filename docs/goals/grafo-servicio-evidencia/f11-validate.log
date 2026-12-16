@@ -1,0 +1,122 @@
+# taskset -c 0-3 npm run validate en el worktree, después del commit ca1c6bfe — 2026-12-16
+árbol del commit: 8f0170c98bd6
+▸ typecheck $ npm run typecheck
+▸ lint $ npm run lint
+▸ build $ npm run build
+▸ verify:gobernanza $ npm run verify:gobernanza
+Gobernanza cableada: 181/181 comprobaciones en verde.
+▸ verifica:gates $ npm run verifica:gates
+ℹ tests 27
+ℹ pass 27
+ℹ fail 0
+▸ verifica:generados $ npm run verifica:generados
+▸ verifica:specs $ npm run verifica:specs
+▸ revisa:readmes $ npm run revisa:readmes
+README product first al día: 48 en alcance · 48 conformes · 0 no conformes · 13 excluidos · 22 sin README (pendientes).
+▸ revisa:memoria $ npm run revisa:memoria
+▸ revisa:interfaz $ npm run revisa:interfaz
+▸ revisa:voz $ npm run revisa:voz
+▸ regresion $ npm run regresion
+  ✓ crear-herramienta: toda herramienta nace con README product first: si el skill que las crea no manda al skill readme, la regla vive en un documento y no dispara
+▸ audita:secretos $ npm run audita:secretos
+Auditoria de credenciales — 12062 blobs de texto, 1970 commits, todas las ramas.
+✓ Limpio: ningun blob de la historia lleva una credencial con forma de viva.
+▸ mide:contexto $ npm run mide:contexto
+▸ verifica:routing $ npm run verifica:routing
+▸ prueba:contabilidad $ npm run prueba:contabilidad
+▸ prueba:laboratorio $ npm run prueba:laboratorio
+ℹ tests 26
+ℹ pass 26
+ℹ fail 0
+▸ prueba:laboratorio-pymes $ npm run prueba:laboratorio-pymes
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+▸ prueba:laboratorio-sgi $ npm run prueba:laboratorio-sgi
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+▸ verifica:cobertura $ npm run verifica:cobertura
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+▸ prueba:historial $ npm run prueba:historial
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+▸ prueba:ajustes $ npm run prueba:ajustes
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+▸ prueba:auth $ npm run prueba:auth
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+▸ prueba:etiquetas $ npm run prueba:etiquetas
+ℹ tests 144
+ℹ pass 144
+ℹ fail 0
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+▸ prueba:migraciones $ npm run prueba:migraciones
+▸ prueba:trayectorias $ npm run prueba:trayectorias
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+▸ verifica:trayectorias $ npm run verifica:trayectorias
+▸ verifica:inventario $ npm run verifica:inventario
+Inventario al dia: 402 unidades con asiento, 0 NUEVO, 0 HUERFANO, 0 AMBIGUO.
+▸ verifica:marca-blanca $ npm run verifica:marca-blanca
+▸ verifica:productos $ npm run verifica:productos
+▸ verifica:evidencia $ npm run verifica:evidencia
+▸ revisa:binarios $ npm run revisa:binarios
+▸ verifica:enchufes $ npm run verifica:enchufes
+▸ prueba:inventario $ npm run prueba:inventario
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+▸ prueba:limpia-tmp $ npm run prueba:limpia-tmp
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+▸ prueba:tools $ npm run prueba:tools
+▸ tools/agora $ npm run prueba
+▸ tools/asesor-ventas $ npm run prueba
+▸ tools/autocobertura $ npm run prueba
+▸ tools/banco-motores $ npm run prueba
+▸ tools/bucle-voz $ npm run prueba
+▸ tools/calendario $ npm run prueba
+▸ tools/capa $ npm run prueba
+▸ tools/clinica-dental $ npm run prueba
+▸ tools/conocimiento $ npm run prueba
+▸ tools/crecimiento-demostrado $ npm run prueba
+▸ tools/dictado $ npm run prueba
+▸ tools/documental $ npm run prueba
+▸ tools/estratega-360 $ npm run prueba
+▸ tools/estudio-dashboards $ npm run prueba
+▸ tools/etiquetas-gs1 $ npm run prueba
+▸ tools/extractor-documental $ npm run prueba
+▸ tools/glosario-meta $ npm run prueba
+▸ tools/grafo-conocimiento $ npm run prueba
+▸ tools/growth-nova $ npm run prueba
+▸ tools/landing-nicho $ npm run prueba
+▸ tools/oraculo-empresarial $ npm run prueba
+▸ tools/plano-mcp $ npm run prueba
+▸ tools/plano-video $ npm run prueba
+▸ tools/plataforma $ npm run prueba
+▸ tools/pymes-marketing $ npm run prueba
+▸ tools/reel $ npm run prueba
+▸ tools/sala-a2a $ npm run prueba
+▸ tools/sistema-integrado $ npm run prueba
+▸ tools/soporte-sap $ npm run prueba
+▸ tools/trio $ npm run prueba
+▸ tools/ventas-whatsapp $ npm run prueba
+▸ tools/voz $ npm run prueba
+▸ prueba:imprenta $ npm run prueba:imprenta
+▸ audita:imprenta $ npm run audita:imprenta
+▸ audita:fugas $ npm run audita:fugas
+▸ prueba:a2a $ npm run prueba:a2a
