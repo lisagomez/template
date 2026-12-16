@@ -23,6 +23,7 @@ from dataclasses import dataclass
 import psycopg
 import pytest
 from psycopg.conninfo import make_conninfo
+from secreto import Secreto
 
 import migra
 
@@ -112,6 +113,13 @@ def _levanta() -> PostgresDePrueba:
     migra.aplica_bitacora(pg.credenciales)
     migra.aplica(pg.credenciales, "02-seed.sql")
     return pg
+
+
+def pytest_assertrepr_compare(op: str, left: object, right: object) -> list[str] | None:
+    """Una comparación con un `Secreto` no se explica con un diff del texto: el diff lo mostraría en claro."""
+    if isinstance(left, Secreto) or isinstance(right, Secreto):
+        return [f"{left!r} {op} {right!r}", "un Secreto no se compara en claro: la explicación no lleva su valor"]
+    return None
 
 
 def pytest_configure(config: pytest.Config) -> None:

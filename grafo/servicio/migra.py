@@ -28,6 +28,7 @@ from pathlib import Path
 import psycopg
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
+from secreto import Secreto
 
 SEED = Path(__file__).resolve().parent / "seed"
 ROLES = ("grafo_migrador", "grafo_servicio", "grafo_negocio", "grafo_clientes")
@@ -41,8 +42,14 @@ _VARIABLE = {
 
 @dataclass(frozen=True)
 class Credenciales:
+    """Las credenciales de la migración. Cada valor se guarda como `Secreto`: ningún `repr` los muestra."""
+
     admin: str
     claves: dict[str, str]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "admin", Secreto(self.admin))
+        object.__setattr__(self, "claves", {rol: Secreto(clave) for rol, clave in self.claves.items()})
 
     @classmethod
     def del_entorno(cls) -> Credenciales:
@@ -52,7 +59,7 @@ class Credenciales:
         return cls(os.environ["GRAFO_PG_ADMIN"], {rol: os.environ[v] for rol, v in _VARIABLE.items()})
 
     def dsn_de(self, rol: str) -> str:
-        return make_conninfo(self.admin, user=rol, password=self.claves[rol])
+        return Secreto(make_conninfo(self.admin, user=rol, password=self.claves[rol]))
 
 
 def crea_roles(c: Credenciales) -> None:

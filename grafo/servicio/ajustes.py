@@ -16,6 +16,8 @@ import os
 from dataclasses import dataclass
 from typing import Literal
 
+from secreto import Secreto
+
 Vertical = Literal["negocio", "clientes"]
 VERTICALES: tuple[Vertical, ...] = ("negocio", "clientes")
 TOKEN_MINIMO = 32
@@ -26,6 +28,12 @@ class Ajustes:
     dsn_servicio: str
     dsn_vertical: dict[Vertical, str]
     tokens: dict[Vertical, str]
+
+    def __post_init__(self) -> None:
+        """Cada DSN y cada token se guardan como `Secreto`: ningún `repr` ni aserción que falle los muestra."""
+        object.__setattr__(self, "dsn_servicio", Secreto(self.dsn_servicio))
+        object.__setattr__(self, "dsn_vertical", {v: Secreto(d) for v, d in self.dsn_vertical.items()})
+        object.__setattr__(self, "tokens", {v: Secreto(t) for v, t in self.tokens.items()})
 
     @classmethod
     def del_entorno(cls) -> Ajustes:

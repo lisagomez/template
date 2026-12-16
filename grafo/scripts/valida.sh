@@ -41,7 +41,7 @@ paso "ruff: lint y formato"
 paso "mypy --strict (sin Any explícito en el servicio)"
 cfg="$GRAFO/pyproject.toml"
 (cd "$GRAFO/servicio" && "$S/mypy" --config-file "$cfg" ajustes.py app.py bitacora.py contrato.py db.py evaluador.py \
-  migra.py nucleo.py publica.py salud.py schemas.py valida.py)
+  migra.py nucleo.py publica.py salud.py schemas.py secreto.py valida.py)
 (cd "$GRAFO/servicio/seed" && MYPYPATH=.. "$S/mypy" --config-file "$cfg" desde_paquete.py gen_seed_sql.py \
   diferencias.py actualiza_paquete.py)
 (cd "$GRAFO/paridad" && MYPYPATH=../servicio:../servicio/seed "$S/mypy" --config-file "$cfg" casos.py corre.py \
