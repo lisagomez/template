@@ -44,7 +44,7 @@ def crear_app(
         return hmac.compare_digest(req.headers.get("authorization", ""), esperado)
 
     @app.get("/health")
-    async def health() -> dict:
+    async def health() -> dict[str, object]:
         # Salud del GATE, no del grafo: no se convierte en oráculo del upstream.
         return {"ok": True, "servicio": "grafo-gate"}
 

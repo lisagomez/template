@@ -3,3 +3,5 @@ pytest==9.2.0
 ruff==0.17.7
 mypy==2.5.0
 fastapi==0.168.1
+# la prueba de interoperabilidad levanta la app real del servicio, que importa psycopg
+psycopg[binary]==3.3.10

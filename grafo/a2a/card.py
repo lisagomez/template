@@ -19,7 +19,7 @@ MODO_JSON = "application/json"
 MODO_TEXTO = "text/plain"
 
 EJEMPLO_ESTRUCTURADO = (
-    '{"contexto": {"jurisdiccion": "MX", "dimension": "fiscal", "fecha": "2026-06-15"}, '
+    '{"contexto": {"jurisdiccion": "MX", "dimension": "fiscal", "regimen": "PM_TITULO_II", "fecha": "2026-06-15"}, '
     '"conceptos": [{"descripcion": "Honorarios de consultoria fiscal", "importe": 12000}]}'
 )
 
@@ -32,11 +32,11 @@ def build_card() -> AgentCard:
         id="evaluar-impacto-regulatorio",
         name="Evaluar impacto regulatorio",
         description=(
-            "Evalua conceptos de gasto/clausulas y devuelve veredicto por concepto "
-            "(deducible/no_deducible/dudoso), banderas rojas, checklist de requisitos "
-            "y fuentes citadas (ley, articulo, URL). Fail-safe: lo no clasificable "
-            "sale 'dudoso'. La respuesta SIEMPRE incluye disclaimer: senala riesgos, "
-            "NO es asesoria."
+            "Evalúa conceptos contra reglas de fuente citada y devuelve, por concepto, un veredicto del "
+            "vocabulario de su dimensión con su `motivo`, banderas, checklist y fuentes. Sin regla, en conflicto "
+            "o sobre el tope NO hay veredicto: hay un motivo. El contexto (jurisdicción, dimensión, régimen) es "
+            "obligatorio. Los dominios de cita interna no exponen su fuente (`cita: interna`). Toda respuesta "
+            "lleva la identidad del conocimiento y el disclaimer: señala riesgos, NO es asesoría."
         ),
         tags=[
             "fiscal",
@@ -52,10 +52,11 @@ def build_card() -> AgentCard:
             "MX",
             "CO",
             "compliance",
+            "soporte-sap",
+            "estilo-guion",
         ],
         examples=[
             EJEMPLO_ESTRUCTURADO,
-            "Honorarios de consultoria fiscal por 12000 MXN",
         ],
         input_modes=[MODO_JSON, MODO_TEXTO],
         output_modes=[MODO_JSON],
@@ -64,13 +65,12 @@ def build_card() -> AgentCard:
     return AgentCard(
         name="grafo-a2a",
         description=(
-            "Evaluo impacto fiscal, contable, contractual, regulatorio, de datos "
-            "personales y de comercio exterior —incluido el marco de origen del T-MEC— "
-            "en LATAM (hoy MX y CO) con veredicto "
-            "por concepto y fuente citada. Senalo riesgos; NO asesoro: toda respuesta "
-            "incluye disclaimer y fuentes."
+            "Evalúo con el conocimiento de la casa (19 dominios, 7 dimensiones: fiscal, contable, contractual, "
+            "regulatorio, datos personales, soporte SAP y estilo de guion; hoy MX y CO) con veredicto por "
+            "concepto y su fuente, o con el motivo de que no lo haya. Determinista, sin modelo. Señalo riesgos; "
+            "NO asesoro: toda respuesta incluye disclaimer e identidad del conocimiento."
         ),
-        version="1.0.0",
+        version="2.0.0",
         supported_interfaces=[AgentInterface(url=url, protocol_binding=TransportProtocol.JSONRPC)],
         capabilities=AgentCapabilities(streaming=False, push_notifications=False),
         default_input_modes=[MODO_JSON, MODO_TEXTO],

@@ -325,14 +325,142 @@ services:
       # `web` porque con Supabase gestionado la base está fuera; con un Postgres propio (D10), `interna`.
       - web
 
+  # ---- El grafo regulatorio (grafo/): servicio Python, Postgres propio, A2A y puentes por vertical --------------
+  # Perfil `grafo`. Nada publica puertos: Postgres vive en su red interna (`grafo-db`) y el resto en `interna`. Cada
+  # vertical tiene su camino (grafo-a2a y puente con SU token), y la base separa su bitácora con su rol y RLS.
+  # Secretos por entorno (GRAFO_PG_*, GRAFO_TOKEN_*, GRAFO_GATE_TOKEN): sin espacios ni comillas, porque van dentro
+  # de un DSN; se generan con `python3 -c "import secrets; print(secrets.token_urlsafe(32))"` y no se imprimen.
+  grafo-db:
+    profiles: ["grafo"]
+    image: postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: grafo
+      POSTGRES_PASSWORD: ${GRAFO_PG_ADMIN_CLAVE:-}
+    volumes:
+      # La bitácora vive aquí: resembrar NO recrea este volumen (migra.py siembra en una transacción).
+      - grafo_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "grafo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - grafo-db
+
+  grafo-migra:
+    profiles: ["grafo"]
+    build: ./grafo/servicio
+    image: grafo-servicio:3.0.0
+    command: ["python", "migra.py", "todo"]
+    restart: "no"
+    environment:
+      GRAFO_PG_ADMIN: host=grafo-db dbname=grafo user=postgres password=${GRAFO_PG_ADMIN_CLAVE:-}
+      GRAFO_PG_CLAVE_MIGRADOR: ${GRAFO_PG_CLAVE_MIGRADOR:-}
+      GRAFO_PG_CLAVE_SERVICIO: ${GRAFO_PG_CLAVE_SERVICIO:-}
+      GRAFO_PG_CLAVE_NEGOCIO: ${GRAFO_PG_CLAVE_NEGOCIO:-}
+      GRAFO_PG_CLAVE_CLIENTES: ${GRAFO_PG_CLAVE_CLIENTES:-}
+    depends_on:
+      grafo-db:
+        condition: service_healthy
+    networks:
+      - grafo-db
+
+  grafo:
+    profiles: ["grafo"]
+    image: grafo-servicio:3.0.0
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      GRAFO_DSN_SERVICIO: host=grafo-db dbname=grafo user=grafo_servicio password=${GRAFO_PG_CLAVE_SERVICIO:-}
+      GRAFO_DSN_NEGOCIO: host=grafo-db dbname=grafo user=grafo_negocio password=${GRAFO_PG_CLAVE_NEGOCIO:-}
+      GRAFO_DSN_CLIENTES: host=grafo-db dbname=grafo user=grafo_clientes password=${GRAFO_PG_CLAVE_CLIENTES:-}
+      GRAFO_TOKEN_NEGOCIO: ${GRAFO_TOKEN_NEGOCIO:-}
+      GRAFO_TOKEN_CLIENTES: ${GRAFO_TOKEN_CLIENTES:-}
+    depends_on:
+      grafo-migra:
+        condition: service_completed_successfully
+    networks:
+      - grafo-db
+      - interna
+
+  grafo-a2a-negocio:
+    profiles: ["grafo"]
+    build: ./grafo/a2a
+    image: grafo-a2a:2.0.0
+    restart: unless-stopped
+    expose:
+      - "4000"
+    environment:
+      GRAFO_URL: http://grafo:3000
+      GRAFO_TOKEN: ${GRAFO_TOKEN_NEGOCIO:-}
+      GRAFO_A2A_PUBLIC_URL: http://grafo-a2a-negocio:4000
+    networks:
+      - interna
+
+  grafo-a2a-clientes:
+    profiles: ["grafo"]
+    image: grafo-a2a:2.0.0
+    restart: unless-stopped
+    expose:
+      - "4000"
+    environment:
+      GRAFO_URL: http://grafo:3000
+      GRAFO_TOKEN: ${GRAFO_TOKEN_CLIENTES:-}
+      GRAFO_A2A_PUBLIC_URL: http://grafo-a2a-clientes:4000
+    networks:
+      - interna
+
+  puente-grafo-negocio:
+    profiles: ["grafo"]
+    build: ./grafo/puente
+    image: grafo-puente:1.0.0
+    restart: unless-stopped
+    expose:
+      - "8091"
+    environment:
+      A2A_URL: http://grafo-a2a-negocio:4000
+    networks:
+      - interna
+
+  puente-grafo-clientes:
+    profiles: ["grafo"]
+    image: grafo-puente:1.0.0
+    restart: unless-stopped
+    expose:
+      - "8091"
+    environment:
+      A2A_URL: http://grafo-a2a-clientes:4000
+    networks:
+      - interna
+
+  grafo-gate:
+    profiles: ["grafo"]
+    build: ./grafo/gate
+    image: grafo-gate:1.0.0
+    restart: unless-stopped
+    # Cerrado: sin puertos y sin Caddy delante. Publicarlo es gate humano con su C3 y su AISIA.
+    expose:
+      - "5200"
+    environment:
+      GRAFO_GATE_TOKEN: ${GRAFO_GATE_TOKEN:-}
+      GRAFO_UPSTREAM: http://grafo:3000
+    networks:
+      - interna
+
 volumes:
   caddy_data:
   caddy_config:
   ocr_modelos:
+  grafo_pg:
 
 networks:
   web:
     driver: bridge
   interna:
+    driver: bridge
+    internal: true
+  grafo-db:
     driver: bridge
     internal: true

@@ -1,0 +1,77 @@
+# Fase 6-8: el perfil grafo en vivo (docker compose -p grafo-prueba --profile grafo), 2026-12-16
+## Estado
+grafo Up 18 seconds (healthy)
+grafo-a2a-clientes Up About a minute (healthy)
+grafo-a2a-negocio Up About a minute (healthy)
+grafo-db Up 26 seconds (healthy)
+grafo-gate Up About a minute (healthy)
+puente-grafo-clientes Up About a minute (healthy)
+puente-grafo-negocio Up About a minute (healthy)
+## Servicio (desde dentro del contenedor grafo; sin puertos publicados)
+GET /health → (200, {'status': 'ok', 'db': 'ok', 'reglas': 104, 'identidad': '@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'})
+GET /openapi.json → 200, título grafo, rutas: ['/categorias', '/dimensiones', '/dominios', '/evaluaciones', '/evaluaciones/{ident}', '/evaluaciones/{ident}/reproduccion', '/health', '/jurisdicciones', '/reglas', '/salud-conocimiento']
+POST /evaluaciones [fiscal] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "Honorarios de consultoria fiscal", "motivo": "regla", "veredicto": "deducible", "cita": "publica", "dominio": "mx-deducibilidad", "fuente": "MX-LISR-27-V"}
+POST /evaluaciones [contable] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "laptop para el contador", "motivo": "regla", "veredicto": "dudoso", "cita": "publica", "dominio": "mx-registro-contable", "fuente": "MX-NIF-C6-ACTIVO-FIJO"}
+POST /evaluaciones [contractual] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "clausula de confidencialidad", "motivo": "regla", "veredicto": "dudoso", "cita": "publica", "dominio": "mx-clausulas-contractuales", "fuente": "MX-LFPDPPP2025-20-CONFIDENCIALIDAD"}
+POST /evaluaciones [datos-personales] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "correo personal de titular", "motivo": "regla", "veredicto": "dudoso", "cita": "publica", "dominio": "mx-datos-personales-prospeccion", "fuente": "MX-LFPDPPP2025-14-17-CONTACTO-PF"}
+POST /evaluaciones [regulatorio] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "Uso de drones para delivery en Mexico", "motivo": "regla", "veredicto": "permitido", "cita": "publica", "dominio": "mx-drones-de-reparto", "fuente": "MX-LAC-30-REGISTRO-RPAS"}
+POST /evaluaciones [soporte_sap] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "dump MESSAGE_TYPE_UNKNOWN", "motivo": "regla", "veredicto": "escalar_al_experto", "cita": "interna", "dominio": "sap-soporte", "fuente": null}
+POST /evaluaciones [estilo-guion] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "el mejor del mundo", "motivo": "regla", "veredicto": "bloquea", "cita": "interna", "dominio": "mx-guion-documental", "fuente": null}
+POST sin regla → 200 {"descripcion": "compra de flores para la oficina", "motivo": "sin_regla", "veredicto": null, "cita": "publica", "dominio": null, "fuente": null}
+POST sin token → 401 {'tipo': 'no_autorizado', 'detalle': 'falta el token de una vertical (Authorization: Bearer …)'}
+GET /salud-conocimiento → 200 reglas=104 vencidas=1 alerta=False cortes=19 (el más viejo: {'dominio': 'mx-agentes-de-seguros', 'corte': '2026-07-10', 'dias': 159}) source_versions=['@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9']
+POST reproduccion → (200, {'id': '59152841-a934-432c-9bef-0cf3cd2575f8', 'identidad': '@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9', 'reproducida': True})
+GET /evaluaciones como clientes → 200, 0 filas (todas las de arriba son de negocio)
+## A2A (grafo-a2a-negocio)
+Agent Card → 200 grafo-a2a v2.0.0, skill evaluar-impacto-regulatorio
+tarea pública (fiscal) → {"estado": "TASK_STATE_COMPLETED", "razon": null, "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "concepto": {"descripcion": "Honorarios de consultoria fiscal", "motivo": "regla", "veredicto": "deducible", "cita": "publica", "dominio": "mx-deducibilidad", "fuente": "MX-LISR-27-V"}}
+tarea interna (soporte_sap) → {"estado": "TASK_STATE_COMPLETED", "razon": null, "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "concepto": {"descripcion": "dump MESSAGE_TYPE_UNKNOWN", "motivo": "regla", "veredicto": "escalar_al_experto", "cita": "interna", "dominio": "sap-soporte", "fuente": null}}
+## MCP (puente-grafo-negocio → grafo-a2a-negocio → grafo)
+tools/list → ['descubrir_grafo', 'evaluar']
+tools/call evaluar [regulatorio] → isError=False: {
+ "estado": "TASK_STATE_COMPLETED",
+ "evaluacion": {
+  "disclaimer": "Veredicto informativo y automatizado, calculado con reglas de fuente citada: señala riesgos, no es asesoría. La decisión final es de quien la toma, con su asesor. Las cifras marcadas por verificar deben cotejarse con la fuente oficial.",
+  "contexto": {
+   "dimension": "regulatorio",
+   "jurisdiccion": "MX",
+   "regimen": "GENE
+tools/call evaluar [soporte_sap] → isError=False: {
+ "estado": "TASK_STATE_COMPLETED",
+ "evaluacion": {
+  "disclaimer": "Veredicto informativo y automatizado, calculado con reglas de fuente citada: señala riesgos, no es asesoría. La decisión final es de quien la toma, con su asesor. Las cifras marcadas por verificar deben cotejarse con la fuente oficial.",
+  "contexto": {
+   "dimension": "soporte_sap",
+   "jurisdiccion": "MX",
+   "regimen": "S4HA
+# Caídas, conflicto y resiembra
+## 1. Servicio grafo detenido: la tarea A2A queda en failed y el MCP devuelve isError, sin nada con forma de veredicto
+tarea pública (fiscal) → {"estado": "TASK_STATE_FAILED", "razon": ["grafo no disponible: ConnectError"]}
+tarea interna (soporte_sap) → {"estado": "TASK_STATE_FAILED", "razon": ["grafo no disponible: ConnectError"]}
+tools/call evaluar [regulatorio] → isError=True: {
+ "estado": "TASK_STATE_FAILED",
+ "razon": "grafo no disponible: ConnectError"
+}
+tools/call evaluar [soporte_sap] → isError=True: {
+ "estado": "TASK_STATE_FAILED",
+ "razon": "grafo no disponible: ConnectError"
+## 2. Postgres detenido con el conocimiento ya en memoria: no hay veredicto sin registro
+503 {"tipo":"bitacora_no_disponible","detalle":"la evaluación no se pudo registrar (OperationalError)"}
+## 3. Un conflicto sembrado a mano en la base: el servicio no usa ese conocimiento
+503 {"tipo":"conocimiento_no_disponible","detalle":"el conocimiento cargado no valida (conflicto_de_veredicto:MX/fiscal/SERVICIOS_PROFESIONALES)"}
+200 (con veredicto)
+## 4. Resembrar (el job de migración otra vez) no borra la bitácora
+evaluaciones antes: negocio|14 
+roles: grafo_migrador, grafo_servicio, grafo_negocio, grafo_clientes (sin BYPASSRLS ni SUPERUSER)
+esquema: conocimiento y bitacora aplicados como grafo_migrador
+siembra: 02-seed.sql aplicado en una transacción; la bitácora no se tocó
+evaluaciones después: negocio|14 
+roles: grafo_clientes super=false bypassrls=false;grafo_migrador super=false bypassrls=false;grafo_negocio super=false bypassrls=false;grafo_servicio super=false bypassrls=false;
+puertos publicados por el perfil: 0 (0 = ninguno)

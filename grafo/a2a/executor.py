@@ -1,126 +1,144 @@
-"""executor.py — puente determinista al grafo (PRP-005, Fase 2).
+"""executor.py: el puente A2A determinista al grafo. No es un modelo: valida, llama y entrega o falla.
 
-El executor NO es un LLM: valida la entrada, llama a POST {GRAFO_URL}/evaluaciones
-y devuelve la EvaluacionResponse INTEGRA como artifact (regla de oro: disclaimer
-y fuentes viajan intactos; prohibido resumir). Entrada invalida o grafo caido ->
-tarea `failed` con razon clara; nunca un veredicto inventado.
+Llama a `POST {GRAFO_URL}/evaluaciones` con el token de SU vertical (`GRAFO_TOKEN`) y entrega la evaluación ÍNTEGRA
+como artifact: disclaimer, fuentes e identidad viajan intactos, y nada se resume. Una entrada inválida, el grafo
+caído o un fallo tipado del grafo dejan la tarea en `failed` con su razón: nunca un veredicto inventado.
 
-Opacidad por diseno: este modulo solo conoce POST /evaluaciones. Los demas
-endpoints del grafo no se rutean ni se mencionan.
+Opacidad: este módulo solo conoce `POST /evaluaciones`. Las demás rutas del grafo no se mencionan.
+
+Elevado al contrato de la casa al importarlo, con cambios declarados:
+- **el contexto es obligatorio.** El texto libre ya no recibe el MX/fiscal/PM_TITULO_II por defecto de Hermes: el
+  régimen es obligatorio y un motor genérico no puede suponerlo. Va un DataPart con `contexto`, y el texto libre solo
+  se acepta junto con él;
+- **la regla de oro distingue la cita.** Un concepto con veredicto tiene fuente, salvo que su dominio sea de cita
+  `interna`: «sin fuente por política» se entrega, «sin fuente por error» no;
+- **los fallos del grafo** (`{"tipo", "detalle"}`) se propagan como `failed`.
 """
 
 from __future__ import annotations
 
 import os
-from typing import Any
 
 import httpx
 from a2a.helpers import get_data_parts, get_text_parts, new_data_part, new_task, new_text_part
 from a2a.server.agent_execution import AgentExecutor, RequestContext
 from a2a.server.events import EventQueue
 from a2a.server.tasks import TaskUpdater
-from a2a.types import TaskState
+from a2a.types import Message, TaskState
 
 DEFAULT_GRAFO_URL = "http://grafo:3000"
 TIMEOUT_S = 15.0
+Solicitud = dict[str, object]
 
 
 class EntradaInvalida(ValueError):
-    """La entrada del mensaje A2A no forma una solicitud de evaluacion."""
+    """La entrada del mensaje A2A no forma una solicitud de evaluación."""
 
 
-def solicitud_desde_mensaje(message: Any) -> dict:
-    """Parts del mensaje -> EvaluacionRequest (dict), sin interpretar con IA.
+def solicitud_desde_mensaje(message: Message | None) -> Solicitud:
+    """Parts del mensaje → la pregunta del contrato, sin interpretar con IA.
 
-    - DataPart (uno): la solicitud estructurada tal cual ({contexto?, conceptos}).
-    - TextPart(s): texto libre -> un concepto por linea, contexto default del
-      grafo (MX/fiscal); el fail-safe `dudoso` cubre lo no clasificable.
+    - Un DataPart `{"contexto": {...}, "conceptos"?: [...]}`.
+    - Si no trae `conceptos`, cada línea de los TextParts es un concepto.
     """
+    if message is None:
+        raise EntradaInvalida("mensaje vacío")
     datas = get_data_parts(message.parts)
-    if len(datas) > 1:
-        raise EntradaInvalida("envia UNA solicitud por mensaje (un solo DataPart)")
-    if datas:
-        solicitud = datas[0]
-        if not isinstance(solicitud, dict) or not solicitud.get("conceptos"):
-            raise EntradaInvalida('el DataPart debe ser {"contexto"?: {...}, "conceptos": [{"descripcion": ...}]}')
+    if len(datas) != 1 or not isinstance(datas[0], dict) or not isinstance(datas[0].get("contexto"), dict):
+        raise EntradaInvalida(
+            'envía UN DataPart con {"contexto": {"jurisdiccion", "dimension", "regimen", "fecha"?}, '
+            '"conceptos": [{"descripcion": ...}]}: el contexto es obligatorio, no se supone'
+        )
+    solicitud: Solicitud = dict(datas[0])
+    if solicitud.get("conceptos"):
         return solicitud
-
-    lineas = [linea.strip() for texto in get_text_parts(message.parts) for linea in texto.splitlines() if linea.strip()]
+    lineas = [x.strip() for texto in get_text_parts(message.parts) for x in texto.splitlines() if x.strip()]
     if not lineas:
-        raise EntradaInvalida("mensaje vacio: envia un DataPart JSON o texto con un concepto por linea")
-    return {"conceptos": [{"descripcion": linea} for linea in lineas]}
+        raise EntradaInvalida("sin conceptos: van en el DataPart o como texto, uno por línea")
+    return {**solicitud, "conceptos": [{"descripcion": x} for x in lineas]}
+
+
+def sin_fuente_por_error(evaluacion: Solicitud) -> list[str]:
+    """Los conceptos con veredicto y sin fuente que NO son de cita interna: lo que no se entrega."""
+    conceptos = evaluacion.get("conceptos")
+    if not isinstance(conceptos, list):
+        return ["(sin conceptos)"]
+    return [
+        str(c.get("descripcion"))
+        for c in conceptos
+        if isinstance(c, dict)
+        and c.get("veredicto") is not None
+        and c.get("fuente") is None
+        and c.get("cita") != "interna"
+    ]
 
 
 class GrafoExecutor(AgentExecutor):
-    """Puente A2A -> grafo. `http_client` inyectable para tests (MockTransport)."""
+    """Puente A2A → grafo. `http_client` inyectable para pruebas (MockTransport o ASGITransport)."""
 
     def __init__(
-        self,
-        grafo_url: str | None = None,
-        http_client: httpx.AsyncClient | None = None,
+        self, grafo_url: str | None = None, http_client: httpx.AsyncClient | None = None, token: str | None = None
     ) -> None:
         self._grafo_url = (grafo_url or os.environ.get("GRAFO_URL", DEFAULT_GRAFO_URL)).rstrip("/")
         self._http = http_client
+        self._token = token if token is not None else os.environ.get("GRAFO_TOKEN", "")
 
     async def execute(self, context: RequestContext, event_queue: EventQueue) -> None:
-        # El protocolo exige encolar el Task ANTES de cualquier status update
-        # (gotcha del SDK v1; los tutoriales v0.2 no lo muestran).
+        tarea, conversacion = context.task_id or "", context.context_id or ""
+        # El protocolo exige encolar el Task ANTES de cualquier status update (gotcha del SDK v1).
         if context.current_task is None:
+            historia = [context.message] if context.message else None
             await event_queue.enqueue_event(
-                new_task(
-                    context.task_id,
-                    context.context_id,
-                    TaskState.TASK_STATE_SUBMITTED,
-                    history=[context.message] if context.message else None,
-                )
+                new_task(tarea, conversacion, TaskState.TASK_STATE_SUBMITTED, history=historia)
             )
-        updater = TaskUpdater(event_queue, context.task_id, context.context_id)
+        updater = TaskUpdater(event_queue, tarea, conversacion)
         await updater.start_work()
-
-        try:
-            solicitud = solicitud_desde_mensaje(context.message)
-        except EntradaInvalida as exc:
-            await self._fallar(updater, f"entrada invalida: {exc}")
+        razon, evaluacion = await self._evalua(context.message)
+        if evaluacion is None:
+            await updater.failed(updater.new_agent_message(parts=[new_text_part(razon)]))
             return
-
-        try:
-            respuesta = await self._evaluar(solicitud)
-        except httpx.HTTPError as exc:
-            await self._fallar(updater, f"grafo no disponible: {type(exc).__name__}")
-            return
-
-        if respuesta.status_code != 200:
-            detalle = self._detalle_error(respuesta)
-            await self._fallar(updater, f"el grafo rechazo la solicitud ({respuesta.status_code}): {detalle}")
-            return
-
-        evaluacion = respuesta.json()
-        # Regla de oro: jamas entregar una evaluacion sin disclaimer y fuentes.
-        if not evaluacion.get("disclaimer") or "fuentes" not in evaluacion:
-            await self._fallar(updater, "respuesta del grafo sin disclaimer/fuentes: no se entrega")
-            return
-
         await updater.add_artifact([new_data_part(evaluacion)], name="evaluacion")
         await updater.complete()
 
-    async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:
-        updater = TaskUpdater(event_queue, context.task_id, context.context_id)
-        await updater.cancel()
+    async def _evalua(self, message: Message | None) -> tuple[str, Solicitud | None]:
+        """(razón, None) si no hay nada que entregar; ("", evaluación) si la hay."""
+        try:
+            solicitud = solicitud_desde_mensaje(message)
+        except EntradaInvalida as exc:
+            return f"entrada inválida: {exc}", None
+        try:
+            respuesta = await self._post(solicitud)
+        except httpx.HTTPError as exc:
+            return f"grafo no disponible: {type(exc).__name__}", None
+        if respuesta.status_code != 200:
+            return f"el grafo no dio veredicto ({respuesta.status_code}): {self._detalle_error(respuesta)}", None
+        evaluacion = respuesta.json()
+        if not isinstance(evaluacion, dict) or not evaluacion.get("disclaimer") or not evaluacion.get("identidad"):
+            return "respuesta del grafo sin disclaimer o sin identidad: no se entrega", None
+        if "fuentes" not in evaluacion:
+            return "respuesta del grafo sin fuentes: no se entrega", None
+        sin = sin_fuente_por_error(evaluacion)
+        if sin:
+            return f"respuesta del grafo con veredicto sin fuente y sin cita interna: no se entrega ({sin})", None
+        return "", evaluacion
 
-    async def _evaluar(self, solicitud: dict) -> httpx.Response:
+    async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:
+        await TaskUpdater(event_queue, context.task_id or "", context.context_id or "").cancel()
+
+    async def _post(self, solicitud: Solicitud) -> httpx.Response:
         url = f"{self._grafo_url}/evaluaciones"
+        cabeceras = {"Authorization": f"Bearer {self._token}"} if self._token else {}
         if self._http is not None:
-            return await self._http.post(url, json=solicitud, timeout=TIMEOUT_S)
+            return await self._http.post(url, json=solicitud, headers=cabeceras, timeout=TIMEOUT_S)
         async with httpx.AsyncClient() as client:
-            return await client.post(url, json=solicitud, timeout=TIMEOUT_S)
+            return await client.post(url, json=solicitud, headers=cabeceras, timeout=TIMEOUT_S)
 
     @staticmethod
     def _detalle_error(respuesta: httpx.Response) -> str:
         try:
-            return str(respuesta.json().get("detail", respuesta.text))[:300]
+            cuerpo = respuesta.json()
         except ValueError:
             return respuesta.text[:300]
-
-    @staticmethod
-    async def _fallar(updater: TaskUpdater, razon: str) -> None:
-        await updater.failed(updater.new_agent_message(parts=[new_text_part(razon)]))
+        if isinstance(cuerpo, dict) and "tipo" in cuerpo:
+            return f"{cuerpo['tipo']}: {cuerpo.get('detalle', '')}"[:300]
+        return str(cuerpo)[:300]
