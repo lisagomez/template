@@ -1,0 +1,121 @@
+# Fase 2: importación con historial — 2026-12-16
+## Tal como llegan: árbol INTACTO de hermes-os-a2a@e122f54 (clon desechable, sin remoto)
+### grafo
+149 passed, 1 warning in 5.14s
+### grafo-a2a
+17 passed, 47 warnings in 0.46s
+### grafo-gate
+10 passed, 1 warning in 0.26s
+## En el worktree, tras el commit de importación (con CONGELADO.sha256 prefijado), Python 3.12.14
+### grafo
+149 passed, 1 warning in 5.04s
+### grafo-a2a
+17 passed, 47 warnings in 0.45s
+### grafo-gate
+10 passed, 1 warning in 0.26s
+## Blobs: 53 idénticos a e122f54 (CONGELADO.sha256 aparte, reintroducido con prefijo sha256:)
+diff vacío
+## git log --follow de un archivo importado
+9a2166e7 2026-09-27 grafo: lee el paquete de conocimiento (@tu-scope/conocimiento@0.2.0), Fases 1 y 2
+2ce797c0 2026-07-09 fix(grafo): exclusiones en el clasificador + categoria AGENTES_SEGUROS (Fase 8b)
+4343d7a1 2026-07-09 feat(grafo): dimension "regulatorio" — permisos y cumplimiento operativo
+65df46ff 2026-07-02 feat(fase3): grafo multi-ámbito + cobro Polar + contratos validados
+4265dfe1 2026-07-02 feat(fase2): grafo — cerebro regulatorio fiscal con fuente citada (MX + fiscal)
+## Commits importados
+55
+## audita:secretos tras el commit
+Auditoria de credenciales — 11873 blobs de texto, 1962 commits, todas las ramas.
+✓ Limpio: ningun blob de la historia lleva una credencial con forma de viva.
+## Versiones resueltas (pip freeze, venvs de la llegada)
+### grafo
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+click==8.5.1
+fastapi==0.168.1
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.22
+iniconfig==2.3.1
+opentelemetry-api==1.46.1
+packaging==26.4
+pluggy==1.7.0
+psycopg==3.3.10
+psycopg-binary==3.3.10
+pydantic==2.14.4
+pydantic-core==2.50.5
+pygments==2.21.0
+pytest==9.2.0
+starlette==1.10.0
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+uvicorn==0.58.0
+### a2a
+a2a-sdk==1.1.0
+aiologic==0.17.1
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+click==8.5.1
+cryptography==51.0.1
+culsans==0.11.0
+fastapi==0.168.1
+google-api-core==2.46.2
+google-auth==2.63.7
+googleapis-common-protos==1.76.0
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+httpx-sse==0.4.3
+idna==3.22
+iniconfig==2.3.1
+json-rpc==1.15.3
+opentelemetry-api==1.46.1
+packaging==26.4
+pluggy==1.7.0
+proto-plus==1.29.0
+protobuf==6.33.6
+pyasn1==0.6.5
+pyasn1-modules==0.4.2
+pycparser==3.12
+pydantic==2.14.4
+pydantic-core==2.50.5
+pygments==2.21.0
+pytest==9.2.0
+requests==2.34.2
+sniffio==1.3.1
+sse-starlette==4.0.1
+starlette==1.10.0
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+urllib3==2.8.1
+uvicorn==0.49.0
+wrapt==2.5.2
+### gate
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+click==8.5.1
+fastapi==0.168.1
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.22
+iniconfig==2.3.1
+opentelemetry-api==1.46.1
+packaging==26.4
+pluggy==1.7.0
+pydantic==2.14.4
+pydantic-core==2.50.5
+pygments==2.21.0
+pytest==9.2.0
+starlette==1.10.0
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+uvicorn==0.58.0
