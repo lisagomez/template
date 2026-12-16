@@ -1,0 +1,19 @@
+/goal Construye lo descrito en el spec: /home/gsore/code/template/docs/goals/grafo-servicio.md (grafo: docs/goals/grafo-servicio-grafo.json). Léelo ENTERO, sigue su plan compilado y reafirma el objetivo antes de cada edición grande.
+Outcome: el grafo de Hermes (servicio Python, grafo-a2a, grafo-gate y su seed completo) importado con historial y limpio, sirviendo los 19 dominios de la fuente única en 0.4.0 con el contrato de aquí; conocimiento y bitácora en Postgres propio (no Supabase); salud, CLI impreso y las verticales de Hermes por el puente MCP→A2A.
+Libertad técnica dentro de RESTRICCIONES; lo decidido por el laboratorio está en el spec. Investiga 2-3 referencias antes de codear.
+VALIDA tras cada cambio grande: tu comando del servicio (pruebas, lint y tipos; decláralo en el primer checkpoint) + npm run prueba:a2a; pega la salida.
+HECHO cuando (el evaluador solo ve esta conversación: pega la evidencia):
+- taskset -c 0-3 npm run validate y audita:secretos en verde en el worktree, después del commit
+- pruebas de Hermes en verde tal como llegan; git log con su historia
+- pin de 19 dominios (recorte cfce5b5c…) y seed regenerado idéntico; contrapruebas en rojo
+- suite del servicio en verde y cada guarda con su contraprueba en rojo
+- paridad: 0 diferencias no declaradas con @tu-scope/grafo-conocimiento en los 19 dominios
+- servicio en vivo: las 7 dimensiones, internas sin fuente; sin regla y conflicto sin veredicto; salud; identidad; OpenAPI
+- Postgres: sembrado; bitácora reproducible, de solo añadir y por vertical, impuesto por la base; resembrar no la borra; servicio sin BYPASSRLS
+- A2A: Agent Card, tareas pública e interna, failed con el servicio caído; opacidad y prueba:a2a en verde
+- Hermes pineado ve las herramientas; negocio y clientes reciben veredicto; grafo caído: nada con forma de veredicto
+- CLI impreso: grado y dogfood pegados; llama a la API real
+- revisor fresco: hallazgos cerrados o listados; propuestas sin firmar
+- reporte: decisiones, limpieza, lo que podría estar mal, grafo actualizado, post-mortem
+RESTRICCIONES: worktree .claude/worktrees/grafo-servicio, rama grafo/servicio-python; carpeta principal intacta; sin push ni PR; Hermes solo se lee; no siembras reglas, no subes el pin ni tocas tools/conocimiento; el servicio no llama modelos; Postgres propio por digest, sin Supabase, solo datos sintéticos; solo loopback o red interna, sin canales de chat; no firmas nada ni añades gates sin CDC firmado; todo pineado, nada latest; ningún secreto en pantalla; gasto de modelo ≤ US$15.
+RED DE SEGURIDAD: escribir en tools/conocimiento, Hermes o una base que no sea la local; pruebas importadas en rojo al llegar; pin distinto de cfce5b5c…; riesgo de fuga; paridad que cambiaría un veredicto del motor TS; 3 rojos seguidos por la misma causa; 40 turnos sin lazo nuevo en verde; o una decisión del laboratorio: detente y reporta.
