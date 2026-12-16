@@ -1,3 +1,6 @@
+# CORRECCIÓN (2026-12-16, ver f7c-cli-shipcheck.log): la explicación de la sección 3 es FALSA. El binario que corre es
+# cli-printing-press 4.31.1, no la v4.28.0 citada abajo; en la 4.31.1 el scorecard sí lee el informe de verify (del manifiesto).
+# El HOLD venía de que el CLI no tenía .printing-press.json. Con él, shipcheck da PASS 7/7 y live_api_verification 10/10.
 # Fase 7, cierre del CLI impreso: aceptación en vivo (fase 5 de la imprenta) y verificación en vivo puntuada — 2026-12-16
 Contra el grafo real del perfil grafo, por un reenviador solo en 127.0.0.1:3901; el token no se imprime (0 apariciones en cada log).
 Cambio en el CLI: ejemplos en la ayuda de `feedback` (lo único que la matriz en vivo marcó en rojo: «missing Examples section»).

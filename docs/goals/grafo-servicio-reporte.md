@@ -36,7 +36,7 @@ Documento maestro: `grafo/GRAFO.md`. Decisiones y todos los cambios frente a Her
 | 7 | Postgres: sembrado, bitácora reproducible, solo añadir impuesto por la base, resembrar no borra, por vertical, sin BYPASSRLS | `test_postgres`, `f6`, `f9b` |
 | 8 | A2A: Agent Card, tarea pública e interna, `failed` con el servicio caído; opacidad; `prueba:a2a` 18/18 | `f6`, `f9b` |
 | 9 | Hermes fijado descubre las herramientas; negocio y clientes reciben veredicto; grafo caído: nada con forma de veredicto | `f9-hermes.log`, `f9b` |
-| 10 | CLI impreso: grado A (90/100) con `verify` en vivo al 100 % (39/39); la aceptación en vivo de la fase 5 da PASS (96/96); dogfood contra la API real | `f7-cli.log`, `f7b-cli-aceptacion.log` |
+| 10 | CLI impreso: `shipcheck` PASS 7/7, `live_api_verification` 10/10, grado A (90/100); la aceptación en vivo de la fase 5 da PASS (94/94); el CLI llama a la API real | `f7-cli.log`, `f7c-cli-shipcheck.log` |
 | 11 | Revisor fresco: 22 hallazgos; 20 cerrados con prueba, 2 listados | abajo |
 | 12 | Propuestas sin firmar: CDC, AISIA, C3, riesgo y notas | `grafo-servicio-propuestas/` (11) |
 
@@ -101,14 +101,14 @@ Quedan listados:
 - **El documento maestro se llama `grafo/GRAFO.md`, no `README.md`.** Un `README.md` fuera del alcance del contrato pone
   rojo `revisa:readmes`, y clasificarlo es cambiar la skill. Se siguió el precedente del ERP. Si el laboratorio lo
   prefiere como `README.md`, el CDC está propuesto (`cdc-documento-maestro.md`).
-- **El CLI salió de su HOLD.** Se cerró con tres pasos:
-  - un `research.json` con los hechos de la API;
-  - la matriz en vivo de la fase 5 de la imprenta, que dio PASS 96/96 tras añadir ejemplos a la ayuda de `feedback`;
-  - `emboss --audit-only`, que puntúa `live_api_verification` con un `verify` en vivo: 100 %, 39/39.
-
-  La pierna `scorecard` de `shipcheck` sigue mostrando HOLD, y es estructural en `cli-printing-press` v4.28.0:
-  llama a `RunScorecard(…, nil)`, así que esa dimensión no la puede verificar nunca. El código está citado en
-  `f7b-cli-aceptacion.log`.
+- **El CLI salió de su HOLD: `shipcheck` da PASS 7/7, con `live_api_verification` 10/10** (`f7c-cli-shipcheck.log`).
+  - **Causa:** el CLI no tenía manifiesto. `generate` cortaba en su puerta `govulncheck` antes de escribirlo, porque la
+    plantilla fija Go 1.26.11, con 3 vulnerabilidades de `net/http`. Sin manifiesto, `verify` no persiste su informe y el
+    scorecard no lo ve.
+  - **Arreglo:** regenerar con `--validate=false` y el `research.json`; fijar `toolchain go1.26.12`; correr las mismas
+    puertas a mano (`govulncheck@v1.3.0` limpio), y conservar los tres arreglos a mano.
+  - **Corrección de un error mío:** en `f7b` atribuí el HOLD a un fallo de la v4.28.0 de la imprenta. La que corre es la
+    v4.31.1, y su scorecard sí lee el informe de `verify`. `f7b` queda como registro, con la corrección arriba.
 - **La conversación con un modelo real no se midió**: no hubo llave. El camino MCP de Hermes sí se recorrió con su propio
   código.
 
@@ -160,9 +160,11 @@ Cada fricción, el elemento del grafo al que apunta y la regla que deja:
    los servicios de un perfil (escrito en `GRAFO.md`); candidato a guarda en `configura:deploy`.
 5. **Nodo `reporte` (documentación).** El auditor de README y un sistema de la casa: el precedente del ERP resuelve el
    nombre, y el contrato decide si se clasifica.
-6. **Nodo `cli`.** La imprenta exige `servers` en el OpenAPI y un `research.json`. Además, `shipcheck` no puede puntuar
-   `live_api_verification`: su scorecard llama con `nil`. **Regla**: el servicio publica `servers` desde el primer día,
-   y la dimensión en vivo se mide con `emboss --audit-only` y `dogfood --live`.
+6. **Nodo `cli`.** La imprenta exige `servers` en el OpenAPI y un `research.json`. Su plantilla fija Go 1.26.11, y su
+   puerta `govulncheck` corta `generate` sin escribir el manifiesto: sin él, `live_api_verification` nunca se puntúa.
+   **Regla**: el servicio publica `servers` desde el primer día; un CLI impreso se da por bueno solo si tiene
+   `.printing-press.json` y `shipcheck` da PASS sin HOLD. Y antes de citar código de una herramienta, `go version -m`
+   del binario que corre.
 
 **Intocable** (funcionó y no se toca):
 - la paridad con sabotajes que tienen que salir en rojo;
