@@ -30,7 +30,7 @@ Documento maestro: `grafo/GRAFO.md`. Decisiones y todos los cambios frente a Her
 | 1 | `taskset -c 0-3 npm run validate` y `audita:secretos` tras el commit: 43/43, audita limpio (12062 blobs, 1970 commits) | `f11-validate.log` |
 | 2 | Pruebas de Hermes tal como llegan (149, 17, 10) y `git log` con su historia | `f2-llegada.log` |
 | 3 | Pin de 19 dominios (`cfce5b5c…`), rehecho igual, seed regenerado idéntico; contrapruebas en rojo | `f3-pin.log`, `f4-seed.log` |
-| 4 | Suite del servicio (213 con Postgres real) y cada guarda con su contraprueba | `f10-valida-grafo.log`, `test_hallazgos.py` |
+| 4 | Suite del servicio (217 con Postgres real) y cada guarda con su contraprueba en rojo | `f10-valida-grafo.log`, `f12-guardas-y-paridad.log` |
 | 5 | Paridad: 0 diferencias no declaradas en los 19 dominios; 4 sabotajes en rojo; 784/784 frente a Hermes | `f4-paridad.log`, `f10` |
 | 6 | En vivo: 7 dimensiones (las internas sin fuente), sin regla, sin token, salud, identidad, OpenAPI | `f6-en-vivo.log`, `f9b` |
 | 7 | Postgres: sembrado, bitácora reproducible, solo añadir impuesto por la base, resembrar no borra, por vertical, sin BYPASSRLS | `test_postgres`, `f6`, `f9b` |
@@ -94,6 +94,16 @@ Quedan listados:
 
 ## Desviaciones, dichas
 
+- **Dos claves del Postgres de prueba, impresas en la transcripción (incidente, vector abierto).** Al pegar la salida
+  literal de las contrapruebas corrí pytest con `--tb=line`. Su introspección mostró el `repr` de un DSN y de
+  `Credenciales`, con las contraseñas de `grafo_clientes` y `grafo_negocio`.
+  - **Contención:** eran claves al azar de un contenedor efímero, solo en loopback, que ya no existía. No están ni en
+    el árbol ni en la historia, y el log se destruyó.
+  - **Causa:** el mismo `repr` lo tenían `Credenciales` y `Ajustes`, que son código de producción.
+  - **Arreglo:** `secreto.py` y el hook de pytest, con 4 pruebas y sus contrapruebas (commit `8f56c9d6`).
+  - **Pendiente de firma:** la entrada de `INCIDENTES.md` y su cierre (`incidente-claves-de-prueba.md`).
+- **Mi script de contrapruebas revirtió un cambio sin commit.** Restaura cada archivo con `git checkout`, y se llevó la
+  edición de `ajustes.py`. La reaplique, y ahora el script se niega a sabotear un archivo con cambios pendientes.
 - **Puertos publicados por error durante unos 2 minutos.** Un `docker compose --profile grafo up -d --build` sin nombrar
   servicios arrancó también `app` y `caddy` del perfil por defecto en el proyecto de prueba. `caddy` publicó
   `0.0.0.0:80/443` con la app del template y valores de relleno, sin datos reales ni secretos. Los paré y eliminé en
@@ -134,7 +144,8 @@ Está en `docs/goals/grafo-servicio-propuestas/indice.md`:
 - la AISIA de la bitácora con su asiento de respaldo;
 - el C3 de las superficies, que incluye quién puede preguntar por los dominios internos y qué token lleva la puerta;
 - la propuesta de riesgo del job de migración;
-- dos notas: la de la constitución y la de identidad para Hermes.
+- dos notas: la de la constitución y la de identidad para Hermes;
+- la entrada del incidente de las claves de prueba en `INCIDENTES.md`, con su caso C2, su aprendizaje y su gate.
 
 ## El grafo, actualizado
 
@@ -165,6 +176,11 @@ Cada fricción, el elemento del grafo al que apunta y la regla que deja:
    **Regla**: el servicio publica `servers` desde el primer día; un CLI impreso se da por bueno solo si tiene
    `.printing-press.json` y `shipcheck` da PASS sin HOLD. Y antes de citar código de una herramienta, `go version -m`
    del binario que corre.
+
+7. **Lazo de evidencia (pegar salidas literales).** La introspección de una aserción que cae imprime el `repr` de cada
+   subexpresión, y un DSN con contraseña salió en claro. **Regla**: un secreto vive en un tipo que no se imprime
+   (`Secreto`), y una salida se escanea antes de pegarla. Lo mismo para una herramienta que restaura con
+   `git checkout`: antes, comprobar que el archivo no tiene cambios sin commit.
 
 **Intocable** (funcionó y no se toca):
 - la paridad con sabotajes que tienen que salir en rojo;

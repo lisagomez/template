@@ -16,3 +16,4 @@ firma nada.
 | `nota-constitucion.md` | La reconciliación con los artículos 1 y 8 |
 | `nota-identidad-hermes.md` | La identidad distinta de la de Hermes y la subida futura del pin |
 | `riesgo-migracion-superusuario.md` | (C5) que el job de migración lleve la clave del superusuario, o el rediseño |
+| `incidente-claves-de-prueba.md` | La entrada en `INCIDENTES.md` de las dos claves de prueba impresas, y su cierre (caso C2, aprendizaje y gate) |

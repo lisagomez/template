@@ -2,101 +2,638 @@
   "slug": "grafo-servicio",
   "titulo": "El grafo de Hermes traído a la casa: su servicio Python y su seed completo, los 19 dominios de la fuente única, Postgres propio, A2A, CLI impreso y las verticales de Hermes",
   "nodos": [
-    { "id": "spec", "label": "Spec del goal (docs/goals/grafo-servicio.md)", "estado": "morado" },
-    { "id": "hermes-grafo", "label": "El grafo de Hermes en e122f54 (remoto, solo lectura): grafo, grafo-a2a, grafo-gate, seed completo con su pin y revisar-vigencias.py", "estado": "morado" },
-    { "id": "fuente-unica", "label": "@tu-scope/conocimiento 0.4.0: 19 dominios y 104 reglas, versión registrada; npm run recorta da recorte y PIN.json", "estado": "morado" },
-    { "id": "motor-ts", "label": "@tu-scope/grafo-conocimiento: motor determinista, contrato Zod y corpus de paridad de 782 casos", "estado": "morado" },
-    { "id": "verticales", "label": "Verticales de Hermes: imagen pineada por digest (.hermes-baseline.json), nunca arrancada aquí, y el patrón del puente MCP→A2A del extractor", "estado": "morado", "evidencia": "estrenada aquí: la imagen fijada de Hermes descubre mcp_grafo_* por su propio código y cada vertical recibe veredicto desde su red (f9-hermes.log, f9b)" },
-    { "id": "postgres", "label": "Postgres en la casa: db.py y 01-schema.sql de Hermes (conocimiento y evaluaciones en la misma base; resembrar es recrear el volumen) y el precedente del ERP (rol erp_lector sin BYPASSRLS, RLS por cliente, Postgres efímero en las pruebas)", "estado": "morado", "evidencia": "el esquema de Hermes y el precedente del ERP, llevados a 01-schema.sql: conocimiento y bitácora aparte, rol por vertical sin BYPASSRLS, Postgres efímero en las pruebas (test_postgres)" },
-    { "id": "imprenta", "label": "Imprenta de CLIs: Printing Press local y manifiesto con estado, vertical, gate y grado", "estado": "morado", "evidencia": "estrenada: generate, dogfood, verify live, scorecard y shipcheck corridos sobre el grafo (f7-cli.log)" },
-    { "id": "referencias", "label": "Estudio de 2-3 referencias de primer nivel (reglas como código servidas por API, bitácoras de decisión reproducibles) y qué se adopta de cada una", "estado": "morado", "evidencia": "grafo/docs/referencias.md (OpenFisca, OPA, Catala: qué se adopta y qué no)" },
-    { "id": "decision", "label": "Decisiones del laboratorio del 2026-12-16 escritas (servicio y seed de Hermes en este repo, 19 dominios, Postgres, A2A, CLIs, verticales) y su reconciliación con la opción D, la constitución y la decisión 1 del pin de Hermes", "estado": "morado", "evidencia": "grafo/docs/decisiones.md (las cuatro decisiones, D, artículos 1 y 8, decisión 1 del pin, ubicación, CONGELADO, cita, identidad)" },
-    { "id": "importado", "label": "El grafo de Hermes importado con su historial (grafo, grafo-a2a, grafo-gate, seed completo, revisar-vigencias) y sus pruebas en verde tal como llegan", "estado": "morado", "evidencia": "4deb463e: filter-repo de e122f54, 55 commits, 53 blobs idénticos; docs/goals/grafo-servicio-evidencia/f2-llegada.log" },
-    { "id": "pin", "label": "Pin del servicio: los 19 dominios en 0.4.0, nombrados uno por uno, con recorte y PIN.json de npm run recorta (recorte sha256:cfce5b5c…)", "estado": "morado", "evidencia": "grafo/servicio/seed/paquete: PIN.json de npm run recorta con los 19 dominios, recorte sha256:cfce5b5c…, 104 reglas; rehecho idéntico (f3-pin.log)" },
-    { "id": "contrato", "label": "Contrato del servicio: la API de Hermes elevada al contrato Zod (vocabulario por dimensión, fallo tipado con motivo, cita por dominio), con la identidad del conocimiento y el OpenAPI", "estado": "morado", "evidencia": "grafo/servicio/contrato.py (espejo de contrato.ts) + schemas.py (API, nombres de Hermes que no cambiaron) + identidad sobre lo cargado; OpenAPI generado sin base (test_api::test_openapi_sin_db)" },
-    { "id": "motor-py", "label": "Motor de Hermes elevado al contrato: sirve soporte_sap y estilo-guion, en paridad con el motor TS", "estado": "morado", "evidencia": "grafo/servicio/evaluador.py + contrato.py + valida.py; paridad 1318/1318 idénticos con el motor TS y 784/784 frente a Hermes e122f54 (f4-paridad.log)" },
-    { "id": "seed", "label": "Seed completo regenerado del pin: reglas.json, gate de procedencia con vocabulario por dimensión, SQL del seed y sus huellas fijadas", "estado": "morado", "evidencia": "reglas.json y 02-seed.sql regenerados del pin, idénticos; gate con vocabulario por dimensión; CONGELADO con prefijo (f4-seed.log)" },
-    { "id": "salud", "label": "Salud del conocimiento de e122f54 (sin_reemplazo) sobre los 19 dominios, y su aviso a negocio (revisar-vigencias)", "estado": "morado", "evidencia": "grafo/servicio/salud.py (sin_reemplazo de e122f54, cortes con días, cita interna retenida); test_salud_conocimiento: dos caminos cuentan lo mismo" },
-    { "id": "almacen", "label": "Postgres propio (contenedor por digest, no Supabase): el conocimiento sembrado por migración idempotente y la bitácora de solo añadir en un esquema aparte, separada por vertical con roles y RLS; resembrar no toca la bitácora", "estado": "morado", "evidencia": "01-schema.sql (conocimiento y bitacora, roles, RLS forzada, disparador de solo añadir) + migra.py; 14 pruebas contra PostgreSQL 17.11 efímero (test_postgres.py)" },
-    { "id": "servicio", "label": "Servicio HTTP de Hermes, limpio: carga el conocimiento de Postgres con un rol sin BYPASSRLS, calcula su identidad y sirve el contrato; grafo-gate cerrado en loopback; imagen por digest, lock con hashes y perfil del compose", "estado": "morado", "evidencia": "grafo/servicio (app, nucleo, ajustes, bitacora, publica, salud, db, migra), Dockerfile por digest con hashes y usuario 10001; perfil grafo del compose: 8 servicios sanos, 0 puertos publicados (f6-en-vivo.log)" },
-    { "id": "a2a", "label": "grafo-a2a importado y elevado: Agent Card y JSON-RPC, determinista, opaco y fail-closed, con cita por dominio", "estado": "morado", "evidencia": "grafo/a2a elevado (contexto obligatorio, token de la vertical, cita interna, fallos tipados); 26 pruebas; en vivo: Agent Card v2.0.0, tarea pública e interna completadas, failed con el servicio caído (f6-en-vivo.log)" },
-    { "id": "cli", "label": "CLI impreso desde el OpenAPI vivo, puntuado, con dogfood y su skill", "estado": "morado", "evidencia": "impreso desde el OpenAPI vivo con cli-printing-press 4.31.1 (~/printing-press/library/grafo, toolchain go1.26.12, manifiesto con run_id): shipcheck PASS 7/7, live_api_verification 10/10, grado A 90/100; aceptación en vivo de la fase 5 PASS 94/94; el CLI llama a la API real (f7c-cli-shipcheck.log)" },
-    { "id": "puente", "label": "Puente MCP→A2A y fragmento de config para las verticales negocio y clientes", "estado": "morado", "evidencia": "grafo/puente/mcp_grafo.py (stdlib) + fragmentos por vertical; 8 pruebas; en vivo MCP → A2A → grafo (f6-en-vivo.log)" },
-    { "id": "e2e", "label": "Corrida extremo a extremo con el contenedor de Hermes pineado: la vertical pregunta y recibe veredicto (con fuente si es pública); con el grafo caído, nada con forma de veredicto", "estado": "morado", "evidencia": "Hermes v2026.6.19 fijado descubre mcp_grafo_descubrir_grafo y mcp_grafo_evaluar; negocio y clientes reciben veredicto en su bitácora; con el grafo caído, error sin veredicto (f9-hermes.log). Conversación con modelo real: no medido" },
-    { "id": "revision", "label": "Veredicto del revisor fresco: código limpio y claro, limpieza sin cambios de conducta sin declarar, y frontera de seguridad", "estado": "morado", "evidencia": "revisor fresco (subagente, sin el razonamiento): 22 hallazgos, ninguno crítico; 20 cerrados con su prueba (test_hallazgos y suites), 3 listados (17, 20, 22) en el reporte" },
-    { "id": "propuestas", "label": "Propuestas sin firmar: CDC (gates de generados y huellas del seed, manifiesto, superficie de herramientas de Hermes, AGENTS.md), AISIA de la bitácora, asiento de respaldo de la bitácora, C3 de las superficies, nota de la constitución y nota de identidad para Hermes", "estado": "morado", "evidencia": "11 propuestas sin firmar en docs/goals/grafo-servicio-propuestas (4 CDC, 1 CDC opcional, AISIA y respaldo, C3, riesgo C5, 2 notas); nada en BITACORA-CDC ni en gates.json" },
-    { "id": "reporte", "label": "Reporte: decisiones, lo que podría estar mal, grafo actualizado y post-mortem", "estado": "morado", "evidencia": "docs/goals/grafo-servicio-reporte.md: decisiones, limpieza, revisor, desviaciones, lo que podría estar mal, lo que espera firma y post-mortem" }
+    {
+      "id": "spec",
+      "label": "Spec del goal (docs/goals/grafo-servicio.md)",
+      "estado": "morado"
+    },
+    {
+      "id": "hermes-grafo",
+      "label": "El grafo de Hermes en e122f54 (remoto, solo lectura): grafo, grafo-a2a, grafo-gate, seed completo con su pin y revisar-vigencias.py",
+      "estado": "morado"
+    },
+    {
+      "id": "fuente-unica",
+      "label": "@tu-scope/conocimiento 0.4.0: 19 dominios y 104 reglas, versión registrada; npm run recorta da recorte y PIN.json",
+      "estado": "morado"
+    },
+    {
+      "id": "motor-ts",
+      "label": "@tu-scope/grafo-conocimiento: motor determinista, contrato Zod y corpus de paridad de 782 casos",
+      "estado": "morado"
+    },
+    {
+      "id": "verticales",
+      "label": "Verticales de Hermes: imagen pineada por digest (.hermes-baseline.json), nunca arrancada aquí, y el patrón del puente MCP→A2A del extractor",
+      "estado": "morado",
+      "evidencia": "estrenada aquí: la imagen fijada de Hermes descubre mcp_grafo_* por su propio código y cada vertical recibe veredicto desde su red (f9-hermes.log, f9b)"
+    },
+    {
+      "id": "postgres",
+      "label": "Postgres en la casa: db.py y 01-schema.sql de Hermes (conocimiento y evaluaciones en la misma base; resembrar es recrear el volumen) y el precedente del ERP (rol erp_lector sin BYPASSRLS, RLS por cliente, Postgres efímero en las pruebas)",
+      "estado": "morado",
+      "evidencia": "el esquema de Hermes y el precedente del ERP, llevados a 01-schema.sql: conocimiento y bitácora aparte, rol por vertical sin BYPASSRLS, Postgres efímero en las pruebas (test_postgres)"
+    },
+    {
+      "id": "imprenta",
+      "label": "Imprenta de CLIs: Printing Press local y manifiesto con estado, vertical, gate y grado",
+      "estado": "morado",
+      "evidencia": "estrenada: generate, dogfood, verify live, scorecard y shipcheck corridos sobre el grafo (f7-cli.log)"
+    },
+    {
+      "id": "referencias",
+      "label": "Estudio de 2-3 referencias de primer nivel (reglas como código servidas por API, bitácoras de decisión reproducibles) y qué se adopta de cada una",
+      "estado": "morado",
+      "evidencia": "grafo/docs/referencias.md (OpenFisca, OPA, Catala: qué se adopta y qué no)"
+    },
+    {
+      "id": "decision",
+      "label": "Decisiones del laboratorio del 2026-12-16 escritas (servicio y seed de Hermes en este repo, 19 dominios, Postgres, A2A, CLIs, verticales) y su reconciliación con la opción D, la constitución y la decisión 1 del pin de Hermes",
+      "estado": "morado",
+      "evidencia": "grafo/docs/decisiones.md (las cuatro decisiones, D, artículos 1 y 8, decisión 1 del pin, ubicación, CONGELADO, cita, identidad)"
+    },
+    {
+      "id": "importado",
+      "label": "El grafo de Hermes importado con su historial (grafo, grafo-a2a, grafo-gate, seed completo, revisar-vigencias) y sus pruebas en verde tal como llegan",
+      "estado": "morado",
+      "evidencia": "4deb463e: filter-repo de e122f54, 55 commits, 53 blobs idénticos; docs/goals/grafo-servicio-evidencia/f2-llegada.log"
+    },
+    {
+      "id": "pin",
+      "label": "Pin del servicio: los 19 dominios en 0.4.0, nombrados uno por uno, con recorte y PIN.json de npm run recorta (recorte sha256:cfce5b5c…)",
+      "estado": "morado",
+      "evidencia": "grafo/servicio/seed/paquete: PIN.json de npm run recorta con los 19 dominios, recorte sha256:cfce5b5c…, 104 reglas; rehecho idéntico (f3-pin.log)"
+    },
+    {
+      "id": "contrato",
+      "label": "Contrato del servicio: la API de Hermes elevada al contrato Zod (vocabulario por dimensión, fallo tipado con motivo, cita por dominio), con la identidad del conocimiento y el OpenAPI",
+      "estado": "morado",
+      "evidencia": "grafo/servicio/contrato.py (espejo de contrato.ts) + schemas.py (API, nombres de Hermes que no cambiaron) + identidad sobre lo cargado; OpenAPI generado sin base (test_api::test_openapi_sin_db)"
+    },
+    {
+      "id": "motor-py",
+      "label": "Motor de Hermes elevado al contrato: sirve soporte_sap y estilo-guion, en paridad con el motor TS",
+      "estado": "morado",
+      "evidencia": "grafo/servicio/evaluador.py + contrato.py + valida.py; paridad 1318/1318 idénticos con el motor TS y 784/784 frente a Hermes e122f54 (f4-paridad.log)"
+    },
+    {
+      "id": "seed",
+      "label": "Seed completo regenerado del pin: reglas.json, gate de procedencia con vocabulario por dimensión, SQL del seed y sus huellas fijadas",
+      "estado": "morado",
+      "evidencia": "reglas.json y 02-seed.sql regenerados del pin, idénticos; gate con vocabulario por dimensión; CONGELADO con prefijo (f4-seed.log)"
+    },
+    {
+      "id": "salud",
+      "label": "Salud del conocimiento de e122f54 (sin_reemplazo) sobre los 19 dominios, y su aviso a negocio (revisar-vigencias)",
+      "estado": "morado",
+      "evidencia": "grafo/servicio/salud.py (sin_reemplazo de e122f54, cortes con días, cita interna retenida); test_salud_conocimiento: dos caminos cuentan lo mismo"
+    },
+    {
+      "id": "almacen",
+      "label": "Postgres propio (contenedor por digest, no Supabase): el conocimiento sembrado por migración idempotente y la bitácora de solo añadir en un esquema aparte, separada por vertical con roles y RLS; resembrar no toca la bitácora",
+      "estado": "morado",
+      "evidencia": "01-schema.sql (conocimiento y bitacora, roles, RLS forzada, disparador de solo añadir) + migra.py; 14 pruebas contra PostgreSQL 17.11 efímero (test_postgres.py)"
+    },
+    {
+      "id": "servicio",
+      "label": "Servicio HTTP de Hermes, limpio: carga el conocimiento de Postgres con un rol sin BYPASSRLS, calcula su identidad y sirve el contrato; grafo-gate cerrado en loopback; imagen por digest, lock con hashes y perfil del compose",
+      "estado": "morado",
+      "evidencia": "grafo/servicio (app, nucleo, ajustes, bitacora, publica, salud, db, migra), Dockerfile por digest con hashes y usuario 10001; perfil grafo del compose: 8 servicios sanos, 0 puertos publicados (f6-en-vivo.log)"
+    },
+    {
+      "id": "a2a",
+      "label": "grafo-a2a importado y elevado: Agent Card y JSON-RPC, determinista, opaco y fail-closed, con cita por dominio",
+      "estado": "morado",
+      "evidencia": "grafo/a2a elevado (contexto obligatorio, token de la vertical, cita interna, fallos tipados); 26 pruebas; en vivo: Agent Card v2.0.0, tarea pública e interna completadas, failed con el servicio caído (f6-en-vivo.log)"
+    },
+    {
+      "id": "cli",
+      "label": "CLI impreso desde el OpenAPI vivo, puntuado, con dogfood y su skill",
+      "estado": "morado",
+      "evidencia": "impreso desde el OpenAPI vivo con cli-printing-press 4.31.1 (~/printing-press/library/grafo, toolchain go1.26.12, manifiesto con run_id): shipcheck PASS 7/7, live_api_verification 10/10, grado A 90/100; aceptación en vivo de la fase 5 PASS 94/94; el CLI llama a la API real (f7c-cli-shipcheck.log)"
+    },
+    {
+      "id": "puente",
+      "label": "Puente MCP→A2A y fragmento de config para las verticales negocio y clientes",
+      "estado": "morado",
+      "evidencia": "grafo/puente/mcp_grafo.py (stdlib) + fragmentos por vertical; 8 pruebas; en vivo MCP → A2A → grafo (f6-en-vivo.log)"
+    },
+    {
+      "id": "e2e",
+      "label": "Corrida extremo a extremo con el contenedor de Hermes pineado: la vertical pregunta y recibe veredicto (con fuente si es pública); con el grafo caído, nada con forma de veredicto",
+      "estado": "morado",
+      "evidencia": "Hermes v2026.6.19 fijado descubre mcp_grafo_descubrir_grafo y mcp_grafo_evaluar; negocio y clientes reciben veredicto en su bitácora; con el grafo caído, error sin veredicto (f9-hermes.log). Conversación con modelo real: no medido"
+    },
+    {
+      "id": "revision",
+      "label": "Veredicto del revisor fresco: código limpio y claro, limpieza sin cambios de conducta sin declarar, y frontera de seguridad",
+      "estado": "morado",
+      "evidencia": "revisor fresco (subagente, sin el razonamiento): 22 hallazgos, ninguno crítico; 20 cerrados con su prueba (test_hallazgos y suites), 3 listados (17, 20, 22) en el reporte"
+    },
+    {
+      "id": "propuestas",
+      "label": "Propuestas sin firmar: CDC (gates de generados y huellas del seed, manifiesto, superficie de herramientas de Hermes, AGENTS.md), AISIA de la bitácora, asiento de respaldo de la bitácora, C3 de las superficies, nota de la constitución y nota de identidad para Hermes",
+      "estado": "morado",
+      "evidencia": "11 propuestas sin firmar en docs/goals/grafo-servicio-propuestas (4 CDC, 1 CDC opcional, AISIA y respaldo, C3, riesgo C5, 2 notas); nada en BITACORA-CDC ni en gates.json"
+    },
+    {
+      "id": "reporte",
+      "label": "Reporte: decisiones, lo que podría estar mal, grafo actualizado y post-mortem",
+      "estado": "morado",
+      "evidencia": "docs/goals/grafo-servicio-reporte.md: decisiones, limpieza, revisor, desviaciones, lo que podría estar mal, lo que espera firma y post-mortem"
+    }
   ],
   "aristas": [
-    { "id": "a-ref", "from": "spec", "to": "referencias", "tipo": "agente", "label": "investigar referencias y decidir qué se adopta" },
-    { "id": "a-dec", "from": "spec", "to": "decision", "tipo": "agente", "label": "escribir las decisiones y su reconciliación" },
-    { "id": "a-imp", "from": "hermes-grafo", "to": "importado", "tipo": "mixta", "label": "importar con historial, como el ERP, y correr sus pruebas tal como llegan" },
-    { "id": "a-imp-dec", "from": "decision", "to": "importado", "tipo": "agente", "label": "ubicarlo como sistema de la casa, fuera de tools/" },
-    { "id": "a-pin-fu", "from": "fuente-unica", "to": "pin", "tipo": "script", "label": "npm run recorta con los 19 dominios nombrados" },
-    { "id": "a-pin-imp", "from": "importado", "to": "pin", "tipo": "agente", "label": "apuntar seed/paquete a la fuente única de este repo" },
-    { "id": "a-con-imp", "from": "importado", "to": "contrato", "tipo": "agente", "label": "partir de la API de Hermes" },
-    { "id": "a-con-ts", "from": "motor-ts", "to": "contrato", "tipo": "agente", "label": "adoptar vocabulario por dimensión, motivo y cita por dominio" },
-    { "id": "a-con-dec", "from": "decision", "to": "contrato", "tipo": "agente", "label": "respetar la frontera decidida" },
-    { "id": "a-con-ref", "from": "referencias", "to": "contrato", "tipo": "agente", "label": "aplicar lo adoptado de las referencias" },
-    { "id": "a-mot-imp", "from": "importado", "to": "motor-py", "tipo": "agente", "label": "partir de evaluador.py" },
-    { "id": "a-mot-con", "from": "contrato", "to": "motor-py", "tipo": "agente", "label": "elevar el motor al contrato" },
-    { "id": "a-mot-par", "from": "motor-ts", "to": "motor-py", "tipo": "script", "label": "correr el corpus de paridad en los dos motores" },
-    { "id": "a-mot-pin", "from": "pin", "to": "motor-py", "tipo": "script", "label": "paridad sobre el recorte de 19 dominios" },
-    { "id": "a-seed-pin", "from": "pin", "to": "seed", "tipo": "script", "label": "desde_paquete y gen_seed_sql sobre el recorte" },
-    { "id": "a-seed-con", "from": "contrato", "to": "seed", "tipo": "agente", "label": "gate de procedencia con vocabulario por dimensión y el SQL del seed" },
-    { "id": "a-sal-pin", "from": "pin", "to": "salud", "tipo": "script", "label": "medir el recorte del pin" },
-    { "id": "a-sal-imp", "from": "importado", "to": "salud", "tipo": "agente", "label": "salud_conocimiento y revisar-vigencias de e122f54" },
-    { "id": "a-sal-con", "from": "contrato", "to": "salud", "tipo": "agente", "label": "dar forma a la salud en el contrato" },
-    { "id": "a-alm-seed", "from": "seed", "to": "almacen", "tipo": "script", "label": "sembrar Postgres por migración idempotente, en una transacción y sin recrear el volumen" },
-    { "id": "a-alm-pg", "from": "postgres", "to": "almacen", "tipo": "agente", "label": "partir del esquema de Hermes: separar conocimiento y bitácora, migraciones en vez de recrear el volumen, roles por vertical sin BYPASSRLS" },
-    { "id": "a-alm-con", "from": "contrato", "to": "almacen", "tipo": "agente", "label": "bitácora de solo añadir, separada por vertical" },
-    { "id": "a-srv-imp", "from": "importado", "to": "servicio", "tipo": "agente", "label": "limpiar app.py, db.py y grafo-gate" },
-    { "id": "a-srv-mot", "from": "motor-py", "to": "servicio", "tipo": "agente", "label": "servir el motor" },
-    { "id": "a-srv-alm", "from": "almacen", "to": "servicio", "tipo": "agente", "label": "cargar el conocimiento de Postgres y calcular su identidad; la caída de la bitácora no toca el veredicto" },
-    { "id": "a-srv-sal", "from": "salud", "to": "servicio", "tipo": "agente", "label": "servir la salud" },
-    { "id": "a-a2a", "from": "servicio", "to": "a2a", "tipo": "agente", "label": "poner el puente A2A sobre el servicio" },
-    { "id": "a-a2a-imp", "from": "importado", "to": "a2a", "tipo": "agente", "label": "partir de grafo-a2a" },
-    { "id": "a-cli-srv", "from": "servicio", "to": "cli", "tipo": "mixta", "label": "imprimir desde el OpenAPI vivo" },
-    { "id": "a-cli-imp", "from": "imprenta", "to": "cli", "tipo": "script", "label": "generar, puntuar y hacer dogfood" },
-    { "id": "a-pue-a2a", "from": "a2a", "to": "puente", "tipo": "agente", "label": "traducir herramientas MCP a JSON-RPC A2A" },
-    { "id": "a-pue-ver", "from": "verticales", "to": "puente", "tipo": "agente", "label": "seguir el patrón del puente del extractor" },
-    { "id": "a-e2e-pue", "from": "puente", "to": "e2e", "tipo": "mixta", "label": "preguntar desde la vertical" },
-    { "id": "a-e2e-ver", "from": "verticales", "to": "e2e", "tipo": "script", "label": "levantar el contenedor pineado con el fragmento de config" },
-    { "id": "a-rev-srv", "from": "servicio", "to": "revision", "tipo": "agente", "label": "revisar el servicio y su frontera" },
-    { "id": "a-rev-a2a", "from": "a2a", "to": "revision", "tipo": "agente", "label": "revisar la cara A2A" },
-    { "id": "a-rev-pue", "from": "puente", "to": "revision", "tipo": "agente", "label": "revisar el puente" },
-    { "id": "a-rev-cli", "from": "cli", "to": "revision", "tipo": "agente", "label": "revisar el CLI" },
-    { "id": "a-pro-alm", "from": "almacen", "to": "propuestas", "tipo": "agente", "label": "redactar la AISIA de la bitácora y su asiento de respaldo" },
-    { "id": "a-pro-seed", "from": "seed", "to": "propuestas", "tipo": "agente", "label": "redactar el CDC de los gates de generados y huellas" },
-    { "id": "a-pro-a2a", "from": "a2a", "to": "propuestas", "tipo": "agente", "label": "redactar el C3 de las superficies HTTP y A2A" },
-    { "id": "a-pro-cli", "from": "cli", "to": "propuestas", "tipo": "agente", "label": "redactar el asiento del manifiesto y el CDC del CLI" },
-    { "id": "a-pro-pue", "from": "puente", "to": "propuestas", "tipo": "agente", "label": "redactar el CDC de la superficie de herramientas de las verticales" },
-    { "id": "a-pro-dec", "from": "decision", "to": "propuestas", "tipo": "agente", "label": "redactar la nota de la constitución" },
-    { "id": "a-pro-pin", "from": "pin", "to": "propuestas", "tipo": "agente", "label": "redactar la nota de identidad para Hermes y la subida futura del pin" },
-    { "id": "a-rep-e2e", "from": "e2e", "to": "reporte", "tipo": "agente", "label": "llevar la evidencia de la corrida" },
-    { "id": "a-rep-rev", "from": "revision", "to": "reporte", "tipo": "agente", "label": "llevar los hallazgos cerrados o abiertos" },
-    { "id": "a-rep-pro", "from": "propuestas", "to": "reporte", "tipo": "agente", "label": "listar lo que espera firma" }
+    {
+      "id": "a-ref",
+      "from": "spec",
+      "to": "referencias",
+      "tipo": "agente",
+      "label": "investigar referencias y decidir qué se adopta"
+    },
+    {
+      "id": "a-dec",
+      "from": "spec",
+      "to": "decision",
+      "tipo": "agente",
+      "label": "escribir las decisiones y su reconciliación"
+    },
+    {
+      "id": "a-imp",
+      "from": "hermes-grafo",
+      "to": "importado",
+      "tipo": "mixta",
+      "label": "importar con historial, como el ERP, y correr sus pruebas tal como llegan"
+    },
+    {
+      "id": "a-imp-dec",
+      "from": "decision",
+      "to": "importado",
+      "tipo": "agente",
+      "label": "ubicarlo como sistema de la casa, fuera de tools/"
+    },
+    {
+      "id": "a-pin-fu",
+      "from": "fuente-unica",
+      "to": "pin",
+      "tipo": "script",
+      "label": "npm run recorta con los 19 dominios nombrados"
+    },
+    {
+      "id": "a-pin-imp",
+      "from": "importado",
+      "to": "pin",
+      "tipo": "agente",
+      "label": "apuntar seed/paquete a la fuente única de este repo"
+    },
+    {
+      "id": "a-con-imp",
+      "from": "importado",
+      "to": "contrato",
+      "tipo": "agente",
+      "label": "partir de la API de Hermes"
+    },
+    {
+      "id": "a-con-ts",
+      "from": "motor-ts",
+      "to": "contrato",
+      "tipo": "agente",
+      "label": "adoptar vocabulario por dimensión, motivo y cita por dominio"
+    },
+    {
+      "id": "a-con-dec",
+      "from": "decision",
+      "to": "contrato",
+      "tipo": "agente",
+      "label": "respetar la frontera decidida"
+    },
+    {
+      "id": "a-con-ref",
+      "from": "referencias",
+      "to": "contrato",
+      "tipo": "agente",
+      "label": "aplicar lo adoptado de las referencias"
+    },
+    {
+      "id": "a-mot-imp",
+      "from": "importado",
+      "to": "motor-py",
+      "tipo": "agente",
+      "label": "partir de evaluador.py"
+    },
+    {
+      "id": "a-mot-con",
+      "from": "contrato",
+      "to": "motor-py",
+      "tipo": "agente",
+      "label": "elevar el motor al contrato"
+    },
+    {
+      "id": "a-mot-par",
+      "from": "motor-ts",
+      "to": "motor-py",
+      "tipo": "script",
+      "label": "correr el corpus de paridad en los dos motores"
+    },
+    {
+      "id": "a-mot-pin",
+      "from": "pin",
+      "to": "motor-py",
+      "tipo": "script",
+      "label": "paridad sobre el recorte de 19 dominios"
+    },
+    {
+      "id": "a-seed-pin",
+      "from": "pin",
+      "to": "seed",
+      "tipo": "script",
+      "label": "desde_paquete y gen_seed_sql sobre el recorte"
+    },
+    {
+      "id": "a-seed-con",
+      "from": "contrato",
+      "to": "seed",
+      "tipo": "agente",
+      "label": "gate de procedencia con vocabulario por dimensión y el SQL del seed"
+    },
+    {
+      "id": "a-sal-pin",
+      "from": "pin",
+      "to": "salud",
+      "tipo": "script",
+      "label": "medir el recorte del pin"
+    },
+    {
+      "id": "a-sal-imp",
+      "from": "importado",
+      "to": "salud",
+      "tipo": "agente",
+      "label": "salud_conocimiento y revisar-vigencias de e122f54"
+    },
+    {
+      "id": "a-sal-con",
+      "from": "contrato",
+      "to": "salud",
+      "tipo": "agente",
+      "label": "dar forma a la salud en el contrato"
+    },
+    {
+      "id": "a-alm-seed",
+      "from": "seed",
+      "to": "almacen",
+      "tipo": "script",
+      "label": "sembrar Postgres por migración idempotente, en una transacción y sin recrear el volumen"
+    },
+    {
+      "id": "a-alm-pg",
+      "from": "postgres",
+      "to": "almacen",
+      "tipo": "agente",
+      "label": "partir del esquema de Hermes: separar conocimiento y bitácora, migraciones en vez de recrear el volumen, roles por vertical sin BYPASSRLS"
+    },
+    {
+      "id": "a-alm-con",
+      "from": "contrato",
+      "to": "almacen",
+      "tipo": "agente",
+      "label": "bitácora de solo añadir, separada por vertical"
+    },
+    {
+      "id": "a-srv-imp",
+      "from": "importado",
+      "to": "servicio",
+      "tipo": "agente",
+      "label": "limpiar app.py, db.py y grafo-gate"
+    },
+    {
+      "id": "a-srv-mot",
+      "from": "motor-py",
+      "to": "servicio",
+      "tipo": "agente",
+      "label": "servir el motor"
+    },
+    {
+      "id": "a-srv-alm",
+      "from": "almacen",
+      "to": "servicio",
+      "tipo": "agente",
+      "label": "cargar el conocimiento de Postgres y calcular su identidad; la caída de la bitácora no toca el veredicto"
+    },
+    {
+      "id": "a-srv-sal",
+      "from": "salud",
+      "to": "servicio",
+      "tipo": "agente",
+      "label": "servir la salud"
+    },
+    {
+      "id": "a-a2a",
+      "from": "servicio",
+      "to": "a2a",
+      "tipo": "agente",
+      "label": "poner el puente A2A sobre el servicio"
+    },
+    {
+      "id": "a-a2a-imp",
+      "from": "importado",
+      "to": "a2a",
+      "tipo": "agente",
+      "label": "partir de grafo-a2a"
+    },
+    {
+      "id": "a-cli-srv",
+      "from": "servicio",
+      "to": "cli",
+      "tipo": "mixta",
+      "label": "imprimir desde el OpenAPI vivo"
+    },
+    {
+      "id": "a-cli-imp",
+      "from": "imprenta",
+      "to": "cli",
+      "tipo": "script",
+      "label": "generar, puntuar y hacer dogfood"
+    },
+    {
+      "id": "a-pue-a2a",
+      "from": "a2a",
+      "to": "puente",
+      "tipo": "agente",
+      "label": "traducir herramientas MCP a JSON-RPC A2A"
+    },
+    {
+      "id": "a-pue-ver",
+      "from": "verticales",
+      "to": "puente",
+      "tipo": "agente",
+      "label": "seguir el patrón del puente del extractor"
+    },
+    {
+      "id": "a-e2e-pue",
+      "from": "puente",
+      "to": "e2e",
+      "tipo": "mixta",
+      "label": "preguntar desde la vertical"
+    },
+    {
+      "id": "a-e2e-ver",
+      "from": "verticales",
+      "to": "e2e",
+      "tipo": "script",
+      "label": "levantar el contenedor pineado con el fragmento de config"
+    },
+    {
+      "id": "a-rev-srv",
+      "from": "servicio",
+      "to": "revision",
+      "tipo": "agente",
+      "label": "revisar el servicio y su frontera"
+    },
+    {
+      "id": "a-rev-a2a",
+      "from": "a2a",
+      "to": "revision",
+      "tipo": "agente",
+      "label": "revisar la cara A2A"
+    },
+    {
+      "id": "a-rev-pue",
+      "from": "puente",
+      "to": "revision",
+      "tipo": "agente",
+      "label": "revisar el puente"
+    },
+    {
+      "id": "a-rev-cli",
+      "from": "cli",
+      "to": "revision",
+      "tipo": "agente",
+      "label": "revisar el CLI"
+    },
+    {
+      "id": "a-pro-alm",
+      "from": "almacen",
+      "to": "propuestas",
+      "tipo": "agente",
+      "label": "redactar la AISIA de la bitácora y su asiento de respaldo"
+    },
+    {
+      "id": "a-pro-seed",
+      "from": "seed",
+      "to": "propuestas",
+      "tipo": "agente",
+      "label": "redactar el CDC de los gates de generados y huellas"
+    },
+    {
+      "id": "a-pro-a2a",
+      "from": "a2a",
+      "to": "propuestas",
+      "tipo": "agente",
+      "label": "redactar el C3 de las superficies HTTP y A2A"
+    },
+    {
+      "id": "a-pro-cli",
+      "from": "cli",
+      "to": "propuestas",
+      "tipo": "agente",
+      "label": "redactar el asiento del manifiesto y el CDC del CLI"
+    },
+    {
+      "id": "a-pro-pue",
+      "from": "puente",
+      "to": "propuestas",
+      "tipo": "agente",
+      "label": "redactar el CDC de la superficie de herramientas de las verticales"
+    },
+    {
+      "id": "a-pro-dec",
+      "from": "decision",
+      "to": "propuestas",
+      "tipo": "agente",
+      "label": "redactar la nota de la constitución"
+    },
+    {
+      "id": "a-pro-pin",
+      "from": "pin",
+      "to": "propuestas",
+      "tipo": "agente",
+      "label": "redactar la nota de identidad para Hermes y la subida futura del pin"
+    },
+    {
+      "id": "a-rep-e2e",
+      "from": "e2e",
+      "to": "reporte",
+      "tipo": "agente",
+      "label": "llevar la evidencia de la corrida"
+    },
+    {
+      "id": "a-rep-rev",
+      "from": "revision",
+      "to": "reporte",
+      "tipo": "agente",
+      "label": "llevar los hallazgos cerrados o abiertos"
+    },
+    {
+      "id": "a-rep-pro",
+      "from": "propuestas",
+      "to": "reporte",
+      "tipo": "agente",
+      "label": "listar lo que espera firma"
+    }
   ],
   "lazos": [
-    { "id": "L-importado", "sobre": "nodo:importado", "estado": "morado", "label": "llega como estaba", "referencia": "antes de tocar nada, las pruebas de Hermes corren aquí en verde tal como llegan (en 9edc6c1: grafo 149, grafo-a2a 17, grafo-gate 10); git log de un archivo importado muestra sus commits de Hermes; audita:secretos limpio sobre la historia importada", "evidencia": "149/17/10 en verde en el árbol intacto y en el worktree; git log --follow de evaluador.py con 5 commits de Hermes; audita:secretos limpio (11873 blobs, 1962 commits) tras el commit; f2-llegada.log" },
-    { "id": "L-pin", "sobre": "nodo:pin", "estado": "morado", "label": "19 dominios, nombrados y pineados", "referencia": "PIN.json de la versión registrada 0.4.0 con los 19 dominios uno por uno y recorte sha256:cfce5b5c…; rehacerlo da las mismas huellas; un dominio nuevo solo entra con la subida firmada del pin", "evidencia": "PIN.json con los 19 dominios uno por uno y sha256:cfce5b5c…; npm run recorta dos veces da lo mismo; un recorte alterado no pasa (f3-pin.log, f4-seed.log §5)" },
-    { "id": "L-cita", "sobre": "nodo:contrato", "estado": "morado", "label": "cita por dominio", "referencia": "sap-soporte y mx-guion-documental (interna) no exponen su fuente por ninguna ruta (evaluar, reglas, bitácora, A2A, CLI); los 17 públicos siempre la citan; contraprueba en rojo", "evidencia": "ninguna ruta expone la fuente de sap-soporte ni mx-guion-documental (evaluar, bitácora, reglas, salud, dominios, A2A, MCP); contraprueba en rojo (test_api, test_interop, test_servicio_pg)" },
-    { "id": "L-vocabulario", "sobre": "nodo:seed", "estado": "morado", "label": "vocabulario por dimensión", "referencia": "el gate de procedencia acepta solo el vocabulario de cada dimensión (solucion_conocida y escalar_al_experto en soporte_sap, bloquea en estilo-guion, deducible… en fiscal); un veredicto ajeno lo pone en rojo", "evidencia": "el gate acepta escalar_al_experto y bloquea, y rechaza deducible en regulatorio y dudoso en soporte_sap (test_gate_procedencia, f4-seed.log §6); el de Hermes rechazaba 6 impactos (f3-pin.log)" },
-    { "id": "L-huellas", "sobre": "nodo:seed", "estado": "morado", "label": "lo generado no se edita", "referencia": "reglas.json y el SQL coinciden byte a byte con lo que regenera el pin y sus huellas quedan fijadas; editarlos a mano pone rojo la comprobación", "evidencia": "regenerar da git diff vacío; editar reglas.json a mano pone rojos desde_paquete --check y test_congelado (f4-seed.log §1-4)" },
-    { "id": "L-paridad", "sobre": "nodo:motor-py", "estado": "morado", "label": "dos motores, una respuesta", "referencia": "0 diferencias no declaradas con @tu-scope/grafo-conocimiento sobre los 19 dominios (corpus de 782, casos de soporte_sap y estilo-guion, casos propios del contrato); en los 17 de Hermes, frente a su motor en e122f54, solo las divergencias declaradas", "evidencia": "0 diferencias en 1305 casos del pin (las 7 dimensiones) + 13 sintéticos (conflicto, tope, empates); 4 sabotajes en rojo; 784/784 frente a Hermes e122f54 (f4-paridad.log)" },
-    { "id": "L-salud", "sobre": "nodo:salud", "estado": "morado", "label": "la salud cuenta lo mismo por dos caminos", "referencia": "cifras sin cotejar, cerradas con su sin_reemplazo y cortes viejos coinciden con un conteo independiente sobre el mismo recorte; solo un hueco real alerta", "evidencia": "test_dos_caminos_cuentan_lo_mismo_sobre_el_pin: salud.py y un conteo independiente sobre recorte.json; solo sin_reemplazo alerta" },
-    { "id": "L-pasado", "sobre": "nodo:almacen", "estado": "morado", "label": "el pasado se reproduce", "referencia": "re-ejecutar una evaluación guardada con la identidad que registra da la misma salida; actualizar o borrar una fila se rechaza; la base lo rechaza con el rol del servicio, no solo el código; probado contra un Postgres real y efímero, no contra un doble escrito a mano", "evidencia": "test_servicio_pg: lo registrado se reproduce igual (también sin fecha); UPDATE/DELETE/TRUNCATE rechazados por la base para la vertical, el dueño y hasta el superusuario (test_postgres)" },
-    { "id": "L-reseed", "sobre": "nodo:almacen", "estado": "morado", "label": "resembrar no borra la bitácora", "referencia": "resembrar el conocimiento (migración idempotente, sin recrear el volumen) deja intactas las evaluaciones (en Hermes, recrear el volumen las borraba); con su contraprueba", "evidencia": "test_resembrar_no_borra_la_bitacora: 01-schema y 02-seed otra vez, la bitácora de las dos verticales intacta y la identidad igual" },
-    { "id": "L-radio", "sobre": "nodo:almacen", "estado": "morado", "label": "radio de daño por vertical", "referencia": "lo que registra clientes no lo lee negocio y al revés, impuesto en la base (rol por vertical y RLS) y con su contraprueba; el servicio no se conecta como dueño de las tablas ni con BYPASSRLS (C7)", "evidencia": "rol por vertical + RLS forzada: cada vertical ve solo lo suyo y no puede escribir como la otra; el servicio no ve la bitácora; ningún rol es dueño ni tiene BYPASSRLS (test_postgres, test_servicio_pg)" },
-    { "id": "L-perimetro", "sobre": "nodo:almacen", "estado": "morado", "label": "nada sale del perímetro sin AISIA", "referencia": "solo el Postgres propio en loopback o en la red interna del compose, con datos sintéticos; nada en Supabase ni en una base gestionada; la AISIA queda redactada y sin firmar", "evidencia": "Postgres solo en su red interna, una red por vertical, 0 puertos publicados, datos sintéticos; AISIA de la bitácora redactada sin firmar. Desviación registrada: caddy del perfil por defecto publicó 80/443 unos 2 min con la app de relleno (reporte)" },
-    { "id": "L-identidad", "sobre": "nodo:servicio", "estado": "morado", "label": "la identidad sale de lo cargado", "referencia": "se calcula sobre lo cargado en Postgres: «@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c…»; un seed a medio aplicar da «mixta»; va en POST /evaluaciones y /health", "evidencia": "/health y POST /evaluaciones dicen @tu-scope/conocimiento@0.4.0 sha256:cfce5b5c… calculada sobre lo cargado en Postgres; una regla de otro pin la vuelve «mixta» (test_postgres, test_servicio_pg)" },
-    { "id": "L-sin-veredicto", "sobre": "nodo:servicio", "estado": "morado", "label": "sin veredicto no hay respuesta", "referencia": "sin regla, conflicto, tope, conocimiento inválido, Postgres caído o bitácora caída dan un fallo tipado sin veredicto; en soporte_sap y estilo-guion no existe «dudoso»; cada caso con su contraprueba", "evidencia": "sin regla, conflicto y tope sin veredicto (test_evaluador, paridad sintética); conocimiento inválido, Postgres caído y bitácora caída → FalloServicio sin forma de veredicto (test_api, test_servicio_pg con el contenedor detenido)" },
-    { "id": "L-pineado", "sobre": "nodo:servicio", "estado": "morado", "label": "todo pineado", "referencia": "imagen base por digest, lock de Python con hashes, SDK A2A en versión exacta; nada con latest ni rangos", "evidencia": "imagen base y Postgres por digest, locks con --require-hashes, a2a-sdk==1.1.0, Hermes por el digest de .hermes-baseline.json; imágenes locales con versión fija, ninguna latest" },
-    { "id": "L-opacidad", "sobre": "nodo:a2a", "estado": "morado", "label": "opaco y determinista", "referencia": "las pruebas de opacidad de grafo-a2a siguen en verde; el servicio caído deja la tarea en failed; una respuesta de dominio interno sin fuente no se confunde con un fallo; npm run prueba:a2a en verde con la superficie nueva declarada", "evidencia": "test_opacidad de grafo-a2a en verde; failed con el servicio caído; cita interna se entrega sin fuente y no se confunde con un fallo (test_executor); npm run prueba:a2a 18/18" },
-    { "id": "L-grado", "sobre": "nodo:cli", "estado": "morado", "label": "grado medido o no medido", "referencia": "grado de printing-press-score y dogfood pegados; el CLI llama a la API real; readOnly correcto en cada comando; sin grado A no es apto para producción", "evidencia": "grado A medido por shipcheck con live_api_verification 10/10 (verify en vivo persistido en el manifiesto); dogfood --live PASS 94/94; readOnly correcto; govulncheck@v1.3.0 limpio con go1.26.12 (f7c-cli-shipcheck.log)" },
-    { "id": "L-incidente", "sobre": "nodo:e2e", "estado": "morado", "label": "el incidente del 2026-07-09 no se repite", "referencia": "con el grafo caído, lo que recibe la vertical no tiene forma de veredicto; con el grafo arriba, el veredicto llega con su identidad y fecha de corte, y con fuente si el dominio es público", "evidencia": "con el grafo caído, el manejador MCP de Hermes recibe {error: TASK_STATE_FAILED} sin veredicto; con el grafo arriba, veredicto con identidad, corte y fuente pública (f9-hermes.log, f6-en-vivo.log)" },
-    { "id": "L-limpio", "sobre": "nodo:revision", "estado": "morado", "label": "código limpio y claro", "referencia": "lint, formato y tipado estricto en verde sobre lo importado; funciones ≤ 50 líneas y archivos ≤ 500; sin Any; ningún cambio de conducta de la limpieza sin declarar; hallazgos del revisor fresco cerrados o listados", "evidencia": "valida.sh: ruff y formato, mypy --strict sin Any explícito en el servicio, 56 archivos con 0 por encima de la vara de tamaño; todos los cambios frente a Hermes en grafo/docs/decisiones.md; hallazgos del revisor cerrados o listados (f10-valida-grafo.log)" },
-    { "id": "L-validate", "sobre": "nodo:reporte", "estado": "morado", "label": "validate completo", "referencia": "taskset -c 0-3 npm run validate en verde en el worktree, después del commit; audita:secretos después del commit", "evidencia": "taskset -c 0-3 npm run validate: 43/43 gates en verde, sellado sobre el árbol del commit ca1c6bfe; audita:secretos limpio (12062 blobs, 1970 commits) (f11-validate.log)" }
+    {
+      "id": "L-importado",
+      "sobre": "nodo:importado",
+      "estado": "morado",
+      "label": "llega como estaba",
+      "referencia": "antes de tocar nada, las pruebas de Hermes corren aquí en verde tal como llegan (en 9edc6c1: grafo 149, grafo-a2a 17, grafo-gate 10); git log de un archivo importado muestra sus commits de Hermes; audita:secretos limpio sobre la historia importada",
+      "evidencia": "149/17/10 en verde en el árbol intacto y en el worktree; git log --follow de evaluador.py con 5 commits de Hermes; audita:secretos limpio (11873 blobs, 1962 commits) tras el commit; f2-llegada.log"
+    },
+    {
+      "id": "L-pin",
+      "sobre": "nodo:pin",
+      "estado": "morado",
+      "label": "19 dominios, nombrados y pineados",
+      "referencia": "PIN.json de la versión registrada 0.4.0 con los 19 dominios uno por uno y recorte sha256:cfce5b5c…; rehacerlo da las mismas huellas; un dominio nuevo solo entra con la subida firmada del pin",
+      "evidencia": "PIN.json con los 19 dominios uno por uno y sha256:cfce5b5c…; npm run recorta dos veces da lo mismo; un recorte alterado no pasa (f3-pin.log, f4-seed.log §5)"
+    },
+    {
+      "id": "L-cita",
+      "sobre": "nodo:contrato",
+      "estado": "morado",
+      "label": "cita por dominio",
+      "referencia": "sap-soporte y mx-guion-documental (interna) no exponen su fuente por ninguna ruta (evaluar, reglas, bitácora, A2A, CLI); los 17 públicos siempre la citan; contraprueba en rojo",
+      "evidencia": "ninguna ruta expone la fuente de sap-soporte ni mx-guion-documental (evaluar, bitácora, reglas, salud, dominios, A2A, MCP); contraprueba en rojo (test_api, test_interop, test_servicio_pg)"
+    },
+    {
+      "id": "L-vocabulario",
+      "sobre": "nodo:seed",
+      "estado": "morado",
+      "label": "vocabulario por dimensión",
+      "referencia": "el gate de procedencia acepta solo el vocabulario de cada dimensión (solucion_conocida y escalar_al_experto en soporte_sap, bloquea en estilo-guion, deducible… en fiscal); un veredicto ajeno lo pone en rojo",
+      "evidencia": "el gate acepta escalar_al_experto y bloquea, y rechaza deducible en regulatorio y dudoso en soporte_sap (test_gate_procedencia, f4-seed.log §6); el de Hermes rechazaba 6 impactos (f3-pin.log)"
+    },
+    {
+      "id": "L-huellas",
+      "sobre": "nodo:seed",
+      "estado": "morado",
+      "label": "lo generado no se edita",
+      "referencia": "reglas.json y el SQL coinciden byte a byte con lo que regenera el pin y sus huellas quedan fijadas; editarlos a mano pone rojo la comprobación",
+      "evidencia": "regenerar da git diff vacío; editar reglas.json a mano pone rojos desde_paquete --check y test_congelado (f4-seed.log §1-4)"
+    },
+    {
+      "id": "L-paridad",
+      "sobre": "nodo:motor-py",
+      "estado": "morado",
+      "label": "dos motores, una respuesta",
+      "referencia": "0 diferencias no declaradas con @tu-scope/grafo-conocimiento sobre los 19 dominios (corpus de 782, casos de soporte_sap y estilo-guion, casos propios del contrato); en los 17 de Hermes, frente a su motor en e122f54, solo las divergencias declaradas",
+      "evidencia": "0 diferencias en 1305 casos del pin (las 7 dimensiones) + 13 sintéticos (conflicto, tope, empates); 4 sabotajes en rojo; 784/784 frente a Hermes e122f54 (f4-paridad.log)"
+    },
+    {
+      "id": "L-salud",
+      "sobre": "nodo:salud",
+      "estado": "morado",
+      "label": "la salud cuenta lo mismo por dos caminos",
+      "referencia": "cifras sin cotejar, cerradas con su sin_reemplazo y cortes viejos coinciden con un conteo independiente sobre el mismo recorte; solo un hueco real alerta",
+      "evidencia": "test_dos_caminos_cuentan_lo_mismo_sobre_el_pin: salud.py y un conteo independiente sobre recorte.json; solo sin_reemplazo alerta"
+    },
+    {
+      "id": "L-pasado",
+      "sobre": "nodo:almacen",
+      "estado": "morado",
+      "label": "el pasado se reproduce",
+      "referencia": "re-ejecutar una evaluación guardada con la identidad que registra da la misma salida; actualizar o borrar una fila se rechaza; la base lo rechaza con el rol del servicio, no solo el código; probado contra un Postgres real y efímero, no contra un doble escrito a mano",
+      "evidencia": "test_servicio_pg: lo registrado se reproduce igual (también sin fecha); UPDATE/DELETE/TRUNCATE rechazados por la base para la vertical, el dueño y hasta el superusuario (test_postgres)"
+    },
+    {
+      "id": "L-reseed",
+      "sobre": "nodo:almacen",
+      "estado": "morado",
+      "label": "resembrar no borra la bitácora",
+      "referencia": "resembrar el conocimiento (migración idempotente, sin recrear el volumen) deja intactas las evaluaciones (en Hermes, recrear el volumen las borraba); con su contraprueba",
+      "evidencia": "test_resembrar_no_borra_la_bitacora: 01-schema y 02-seed otra vez, la bitácora de las dos verticales intacta y la identidad igual"
+    },
+    {
+      "id": "L-radio",
+      "sobre": "nodo:almacen",
+      "estado": "morado",
+      "label": "radio de daño por vertical",
+      "referencia": "lo que registra clientes no lo lee negocio y al revés, impuesto en la base (rol por vertical y RLS) y con su contraprueba; el servicio no se conecta como dueño de las tablas ni con BYPASSRLS (C7)",
+      "evidencia": "rol por vertical + RLS forzada: cada vertical ve solo lo suyo y no puede escribir como la otra; el servicio no ve la bitácora; ningún rol es dueño ni tiene BYPASSRLS (test_postgres, test_servicio_pg)"
+    },
+    {
+      "id": "L-perimetro",
+      "sobre": "nodo:almacen",
+      "estado": "morado",
+      "label": "nada sale del perímetro sin AISIA",
+      "referencia": "solo el Postgres propio en loopback o en la red interna del compose, con datos sintéticos; nada en Supabase ni en una base gestionada; la AISIA queda redactada y sin firmar",
+      "evidencia": "Postgres solo en su red interna, una red por vertical, 0 puertos publicados, datos sintéticos; AISIA de la bitácora redactada sin firmar. Desviación registrada: caddy del perfil por defecto publicó 80/443 unos 2 min con la app de relleno (reporte)"
+    },
+    {
+      "id": "L-identidad",
+      "sobre": "nodo:servicio",
+      "estado": "morado",
+      "label": "la identidad sale de lo cargado",
+      "referencia": "se calcula sobre lo cargado en Postgres: «@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c…»; un seed a medio aplicar da «mixta»; va en POST /evaluaciones y /health",
+      "evidencia": "/health y POST /evaluaciones dicen @tu-scope/conocimiento@0.4.0 sha256:cfce5b5c… calculada sobre lo cargado en Postgres; una regla de otro pin la vuelve «mixta» (test_postgres, test_servicio_pg)"
+    },
+    {
+      "id": "L-sin-veredicto",
+      "sobre": "nodo:servicio",
+      "estado": "morado",
+      "label": "sin veredicto no hay respuesta",
+      "referencia": "sin regla, conflicto, tope, conocimiento inválido, Postgres caído o bitácora caída dan un fallo tipado sin veredicto; en soporte_sap y estilo-guion no existe «dudoso»; cada caso con su contraprueba",
+      "evidencia": "sin regla, conflicto y tope sin veredicto (test_evaluador, paridad sintética); conocimiento inválido, Postgres caído y bitácora caída → FalloServicio sin forma de veredicto (test_api, test_servicio_pg con el contenedor detenido)"
+    },
+    {
+      "id": "L-pineado",
+      "sobre": "nodo:servicio",
+      "estado": "morado",
+      "label": "todo pineado",
+      "referencia": "imagen base por digest, lock de Python con hashes, SDK A2A en versión exacta; nada con latest ni rangos",
+      "evidencia": "imagen base y Postgres por digest, locks con --require-hashes, a2a-sdk==1.1.0, Hermes por el digest de .hermes-baseline.json; imágenes locales con versión fija, ninguna latest"
+    },
+    {
+      "id": "L-opacidad",
+      "sobre": "nodo:a2a",
+      "estado": "morado",
+      "label": "opaco y determinista",
+      "referencia": "las pruebas de opacidad de grafo-a2a siguen en verde; el servicio caído deja la tarea en failed; una respuesta de dominio interno sin fuente no se confunde con un fallo; npm run prueba:a2a en verde con la superficie nueva declarada",
+      "evidencia": "test_opacidad de grafo-a2a en verde; failed con el servicio caído; cita interna se entrega sin fuente y no se confunde con un fallo (test_executor); npm run prueba:a2a 18/18"
+    },
+    {
+      "id": "L-grado",
+      "sobre": "nodo:cli",
+      "estado": "morado",
+      "label": "grado medido o no medido",
+      "referencia": "grado de printing-press-score y dogfood pegados; el CLI llama a la API real; readOnly correcto en cada comando; sin grado A no es apto para producción",
+      "evidencia": "grado A medido por shipcheck con live_api_verification 10/10 (verify en vivo persistido en el manifiesto); dogfood --live PASS 94/94; readOnly correcto; govulncheck@v1.3.0 limpio con go1.26.12 (f7c-cli-shipcheck.log)"
+    },
+    {
+      "id": "L-incidente",
+      "sobre": "nodo:e2e",
+      "estado": "morado",
+      "label": "el incidente del 2026-07-09 no se repite",
+      "referencia": "con el grafo caído, lo que recibe la vertical no tiene forma de veredicto; con el grafo arriba, el veredicto llega con su identidad y fecha de corte, y con fuente si el dominio es público",
+      "evidencia": "con el grafo caído, el manejador MCP de Hermes recibe {error: TASK_STATE_FAILED} sin veredicto; con el grafo arriba, veredicto con identidad, corte y fuente pública (f9-hermes.log, f6-en-vivo.log)"
+    },
+    {
+      "id": "L-limpio",
+      "sobre": "nodo:revision",
+      "estado": "morado",
+      "label": "código limpio y claro",
+      "referencia": "lint, formato y tipado estricto en verde sobre lo importado; funciones ≤ 50 líneas y archivos ≤ 500; sin Any; ningún cambio de conducta de la limpieza sin declarar; hallazgos del revisor fresco cerrados o listados",
+      "evidencia": "valida.sh: ruff y formato, mypy --strict sin Any explícito en el servicio, 56 archivos con 0 por encima de la vara de tamaño; todos los cambios frente a Hermes en grafo/docs/decisiones.md; hallazgos del revisor cerrados o listados (f10-valida-grafo.log)"
+    },
+    {
+      "id": "L-validate",
+      "sobre": "nodo:reporte",
+      "estado": "morado",
+      "label": "validate completo",
+      "referencia": "taskset -c 0-3 npm run validate en verde en el worktree, después del commit; audita:secretos después del commit",
+      "evidencia": "taskset -c 0-3 npm run validate: 43/43 gates en verde, sellado sobre el árbol del commit ca1c6bfe; audita:secretos limpio (12062 blobs, 1970 commits) (f11-validate.log)"
+    }
   ],
   "postMortem": {
     "fecha": "2026-12-16",
@@ -130,6 +667,11 @@
         "elemento": "nodo cli",
         "que": "la imprenta exige servers en el OpenAPI y un research.json para live_api_verification",
         "regla": "el servicio publica servers desde el primer día; un CLI impreso vale solo con .printing-press.json y shipcheck PASS sin HOLD (la plantilla de la imprenta fija Go 1.26.11 y su govulncheck corta generate sin manifiesto)"
+      },
+      {
+        "elemento": "lazo de evidencia (salidas literales pegadas)",
+        "que": "pytest --tb=line imprimió el repr de un DSN y de Credenciales: dos claves del Postgres de prueba en la transcripción; el script de contrapruebas revirtió con git checkout un cambio sin commit",
+        "regla": "los secretos viven en Secreto (repr sin valor) con pytest_assertrepr_compare; toda salida se escanea antes de pegarla; quien restaura con git checkout exige el archivo sin cambios pendientes"
       }
     ],
     "intocable": [
