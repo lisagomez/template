@@ -36,7 +36,7 @@ Documento maestro: `grafo/GRAFO.md`. Decisiones y todos los cambios frente a Her
 | 7 | Postgres: sembrado, bitácora reproducible, solo añadir impuesto por la base, resembrar no borra, por vertical, sin BYPASSRLS | `test_postgres`, `f6`, `f9b` |
 | 8 | A2A: Agent Card, tarea pública e interna, `failed` con el servicio caído; opacidad; `prueba:a2a` 18/18 | `f6`, `f9b` |
 | 9 | Hermes fijado descubre las herramientas; negocio y clientes reciben veredicto; grafo caído: nada con forma de veredicto | `f9-hermes.log`, `f9b` |
-| 10 | CLI impreso: grado A (90/100), `verify` live PASS, dogfood contra la API real | `f7-cli.log` |
+| 10 | CLI impreso: grado A (90/100) con `verify` en vivo al 100 % (39/39); la aceptación en vivo de la fase 5 da PASS (96/96); dogfood contra la API real | `f7-cli.log`, `f7b-cli-aceptacion.log` |
 | 11 | Revisor fresco: 22 hallazgos; 20 cerrados con prueba, 2 listados | abajo |
 | 12 | Propuestas sin firmar: CDC, AISIA, C3, riesgo y notas | `grafo-servicio-propuestas/` (11) |
 
@@ -101,8 +101,14 @@ Quedan listados:
 - **El documento maestro se llama `grafo/GRAFO.md`, no `README.md`.** Un `README.md` fuera del alcance del contrato pone
   rojo `revisa:readmes`, y clasificarlo es cambiar la skill. Se siguió el precedente del ERP. Si el laboratorio lo
   prefiere como `README.md`, el CDC está propuesto (`cdc-documento-maestro.md`).
-- **El CLI queda en HOLD**: la dimensión `live_api_verification` de la imprenta pide un `research.json`. `verify` en vivo
-  pasó, pero sin esa dimensión no es apto para producción.
+- **El CLI salió de su HOLD.** Se cerró con tres pasos:
+  - un `research.json` con los hechos de la API;
+  - la matriz en vivo de la fase 5 de la imprenta, que dio PASS 96/96 tras añadir ejemplos a la ayuda de `feedback`;
+  - `emboss --audit-only`, que puntúa `live_api_verification` con un `verify` en vivo: 100 %, 39/39.
+
+  La pierna `scorecard` de `shipcheck` sigue mostrando HOLD, y es estructural en `cli-printing-press` v4.28.0:
+  llama a `RunScorecard(…, nil)`, así que esa dimensión no la puede verificar nunca. El código está citado en
+  `f7b-cli-aceptacion.log`.
 - **La conversación con un modelo real no se midió**: no hubo llave. El camino MCP de Hermes sí se recorrió con su propio
   código.
 
@@ -134,7 +140,7 @@ Está en `docs/goals/grafo-servicio-propuestas/indice.md`:
 
 `docs/goals/grafo-servicio-grafo.json` queda con su estado y evidencia en cada nodo y lazo, y con el campo
 `postMortem`.
-- **Ámbar** quedan `cli` y `L-grado`, por el HOLD de la imprenta.
+- Ningún nodo ni lazo queda en ámbar: `cli` y `L-grado` cerraron con la aceptación en vivo.
 - `L-validate` en morado: 43/43 sobre el commit `ca1c6bfe` (`f11-validate.log`).
 
 ## Post-mortem
@@ -154,8 +160,9 @@ Cada fricción, el elemento del grafo al que apunta y la regla que deja:
    los servicios de un perfil (escrito en `GRAFO.md`); candidato a guarda en `configura:deploy`.
 5. **Nodo `reporte` (documentación).** El auditor de README y un sistema de la casa: el precedente del ERP resuelve el
    nombre, y el contrato decide si se clasifica.
-6. **Nodo `cli`.** La imprenta exige `servers` en el OpenAPI y un `research.json` para su dimensión en vivo. **Regla**:
-   el servicio publica `servers` desde el primer día.
+6. **Nodo `cli`.** La imprenta exige `servers` en el OpenAPI y un `research.json`. Además, `shipcheck` no puede puntuar
+   `live_api_verification`: su scorecard llama con `nil`. **Regla**: el servicio publica `servers` desde el primer día,
+   y la dimensión en vivo se mide con `emboss --audit-only` y `dogfood --live`.
 
 **Intocable** (funcionó y no se toca):
 - la paridad con sabotajes que tienen que salir en rojo;

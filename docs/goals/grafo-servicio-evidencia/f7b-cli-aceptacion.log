@@ -1,0 +1,37 @@
+# Fase 7, cierre del CLI impreso: aceptación en vivo (fase 5 de la imprenta) y verificación en vivo puntuada — 2026-12-16
+Contra el grafo real del perfil grafo, por un reenviador solo en 127.0.0.1:3901; el token no se imprime (0 apariciones en cada log).
+Cambio en el CLI: ejemplos en la ayuda de `feedback` (lo único que la matriz en vivo marcó en rojo: «missing Examples section»).
+research.json del CLI: escrito con los hechos de la API (OpenAPI, auth, quickstart de comandos de lectura): /home/gsore/printing-press/manuscripts/grafo/20261216-214351-grafo/research.json
+## 1. dogfood --live --level full (la matriz de la fase 5) → proofs/phase5-acceptance.json
+Verdict:    PASS (with skips)
+{"schema_version": 1, "api_name": null, "status": "pass", "level": "full", "matrix_size": 96, "tests_passed": 96, "tests_skipped": 87, "tests_unverified": 87, "auth_context": {"type": "none", "api_key_available": true}}
+## 2. emboss --audit-only: verify en modo live y el scorecard CON ese informe (la única ruta que puntúa live_api_verification)
+Mode: audit-only
+  Scorecard:  90/100 (Grade A)
+  Verify:     100% (39/39 passed)
+  Pipeline:   PASS
+  Commands:   39
+## 3. shipcheck: todas las piernas en verde; su scorecard queda en HOLD por construcción
+  Total: 90/100 - Grade A (1 of 25 dimensions unverified: live_api_verification)
+  Passed: 4/4  (100% pass rate, 1 skipped)
+  verify            PASS    0         2.742s
+  validate-narrative  PASS    0         144ms
+  dogfood           PASS    0         1.697s
+  workflow-verify   PASS    0         17ms
+  apify-audit       PASS    0         22ms
+  verify-skill      PASS    0         488ms
+  scorecard         HOLD    3         582ms
+Por qué el HOLD de shipcheck es estructural en cli-printing-press v4.28.0:
+  internal/cli/scorecard.go:50  → sc, err := pipeline.RunScorecard(dir, pipelineDir, specPath, nil)
+  internal/pipeline/scorecard.go:1245-1253 → live_api_verification solo se puntúa con un VerifyReport en modo live:
+    func scoreLiveAPIVerification(verifyReport *VerifyReport) (int, bool) {
+    	if verifyReport == nil {
+    		return 0, false
+    	}
+    	if verifyReport.Mode != "live" {
+    		return 0, false
+    	}
+    	if verifyReport.PassRate >= 95 {
+    		return 10, true
+    	}
+  internal/cli/emboss.go → RunScorecard(dir, "", specPath, verifyReport) tras RunVerify en vivo: 100% (39/39).
