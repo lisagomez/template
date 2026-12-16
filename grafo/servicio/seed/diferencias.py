@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Que cambia al subir el pin: el motor de aqui (evaluador.py) sobre el seed viejo y el nuevo.
+"""Que cambia al subir el pin: el motor de aqui (evaluador.py, el del contrato) sobre el seed viejo y el nuevo.
 
 Los casos se DERIVAN de los seeds, no se escriben a mano (salvo los incidentes): cada keyword en
 cada ambito de su categoria, cada exclusion, el otro regimen, el fail-safe, la vigencia a ambos
@@ -13,7 +13,7 @@ nueva) llevan el prefijo `nuevo-`. Cada diferencia se clasifica:
   - `orden`: identica al ordenar checklist, banderas y fuentes. El paquete ordena las reglas por
     clave y este motor arma esas listas en el orden del seed: no cambia ningun veredicto.
   - `contenido`: cualquier otra. Se declara y se firma antes de mezclar.
-  - `cambia_estado`: la parte de `contenido` en la que cambia un estado (global o de un concepto).
+  - `cambia_estado`: la parte de `contenido` en la que cambia un veredicto o un motivo (global o de un concepto).
 
 Uso:  python3 diferencias.py <seed-viejo.json> <seed-nuevo.json> [--fecha 2026-09-06]
 """
@@ -27,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import evaluador  # noqa: E402
+from contrato import Conocimiento, Pregunta  # noqa: E402
 
 REGIMEN = "PM_TITULO_II"
 OTRO_REGIMEN = "PF_ACTIVIDAD_EMPRESARIAL"
@@ -112,23 +113,36 @@ def construye_casos(seed: dict, fecha: str = FECHA) -> list[dict]:
     return [{"id": f"{c['familia']}-{n + 1:04d}", **c} for n, c in enumerate(casos)]
 
 
-def _corre(seed: dict, entrada: dict) -> dict:
-    return evaluador.evaluar(entrada["conceptos"], seed["reglas"], seed["categorias"], entrada["contexto"])
+def conocimiento_de(seed: dict) -> Conocimiento:
+    return Conocimiento.model_validate({k: v for k, v in seed.items() if k != "_meta"})
+
+
+def _corre(c: Conocimiento, entrada: dict) -> dict:
+    return evaluador.evaluar(c, Pregunta.model_validate(entrada)).model_dump(mode="json")
 
 
 def _sin_orden(salida: dict) -> dict:
     ordena = lambda xs: sorted(xs, key=lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False))  # noqa: E731
     return {
         **salida,
-        "conceptos": [{**c, "banderas": ordena(c["banderas"]), "checklist": ordena(c["checklist"])} for c in salida["conceptos"]],
-        "banderas_rojas": ordena(salida["banderas_rojas"]),
-        "checklist": ordena(salida["checklist"]),
-        "fuentes": ordena(salida["fuentes"]),
+        "conceptos": [
+            {**c, "banderas": ordena(c["banderas"]), "checklist": ordena(c["checklist"]), "fuentes": ordena(c["fuentes"])}
+            for c in salida["conceptos"]
+        ],
     }
 
 
-def _estados(salida: dict) -> list[str]:
-    return [salida["estado"], *(c["estado"] for c in salida["conceptos"])]
+def _estados(salida: dict) -> list[str | None]:
+    return [salida["veredicto_global"], *(f"{c['motivo']}:{c['veredicto']}" for c in salida["conceptos"])]
+
+
+def _resumen(salida: dict) -> dict:
+    return {
+        "veredicto_global": salida["veredicto_global"],
+        "motivos": [c["motivo"] for c in salida["conceptos"]],
+        "razon": [c["razon"] for c in salida["conceptos"]],
+        "banderas": [b for c in salida["conceptos"] for b in c["banderas"]],
+    }
 
 
 def compara(viejo: dict, nuevo: dict, fecha: str = FECHA) -> dict:
@@ -140,8 +154,9 @@ def compara(viejo: dict, nuevo: dict, fecha: str = FECHA) -> dict:
         if json.dumps(c["entrada"], sort_keys=True) not in ya
     ]
     orden, contenido = [], []
+    cv, cn = conocimiento_de(viejo), conocimiento_de(nuevo)
     for c in casos:
-        a, b = _corre(viejo, c["entrada"]), _corre(nuevo, c["entrada"])
+        a, b = _corre(cv, c["entrada"]), _corre(cn, c["entrada"])
         if a == b:
             continue
         if _sin_orden(a) == _sin_orden(b):
@@ -151,8 +166,8 @@ def compara(viejo: dict, nuevo: dict, fecha: str = FECHA) -> dict:
             "id": c["id"],
             "entrada": c["entrada"],
             "cambia_estado": _estados(a) != _estados(b),
-            "antes": {"estado": a["estado"], "razon": [x["razon"] for x in a["conceptos"]], "banderas": a["banderas_rojas"]},
-            "despues": {"estado": b["estado"], "razon": [x["razon"] for x in b["conceptos"]], "banderas": b["banderas_rojas"]},
+            "antes": _resumen(a),
+            "despues": _resumen(b),
         })
     return {
         "fecha_casos": fecha,

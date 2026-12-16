@@ -11,13 +11,10 @@ que cada categoria lleva UNA regla rectora y las complementarias van sin veredic
 import json
 from pathlib import Path
 
-from evaluador import clasificar, evaluar
+from apoyo import CATEGORIAS, REGLAS, banderas, estado, estado_global, evalua, fuentes
 
-SEED = json.loads(
-    (Path(__file__).resolve().parent.parent / "seed" / "reglas.json").read_text(encoding="utf-8")
-)
-REGLAS = SEED["reglas"]
-CATEGORIAS = SEED["categorias"]
+from evaluador import clasificar
+
 
 CATS_TMEC = {
     "TMEC_TRATO_PREFERENCIAL", "TMEC_CERTIFICACION_ORIGEN", "TMEC_REGLAS_ORIGEN",
@@ -29,11 +26,11 @@ REGLAS_TMEC = [r for r in REGLAS if r["clave"].startswith("MX-TMEC-")]
 def ev(conceptos, **ctx):
     base = {"jurisdiccion": "MX", "dimension": "regulatorio", "regimen": "GENERAL",
             "fecha": "2026-09-03"}
-    return evaluar(conceptos, REGLAS, CATEGORIAS, {**base, **ctx})
+    return evalua(conceptos, {**base, **ctx})
 
 
 def _conflictos(resultado):
-    return [b for b in resultado["banderas_rojas"] if "conflicto" in b.lower()]
+    return [b for b in banderas(resultado) if "conflicto" in b.lower()]
 
 
 # --- clasificacion --------------------------------------------------------------
@@ -136,11 +133,11 @@ def test_el_articulo_720_no_contradice_a_la_ley_aduanera_y_suma_su_fuente():
     r = ev([{"descripcion": "agente aduanal"}])
     concepto = r["conceptos"][0]
     assert concepto["categoria"] == "REPRESENTACION_ADUANAL"
-    assert concepto["estado"] == "permitido"
+    assert estado(concepto) == "permitido"
     assert not _conflictos(r)
     # la regla domestica sigue siendo la rectora (es la mas reciente y la que dictamina)
     assert "Ley Aduanera" in concepto["razon"]
-    citas = " | ".join(f["cita"] for f in r["fuentes"])
+    citas = " | ".join(f["cita"] for f in fuentes(r))
     assert "Ley Aduanera" in citas and "T-MEC" in citas, citas
 
 
@@ -169,7 +166,7 @@ def test_calificar_una_mercancia_concreta_no_se_afirma():
     """La pregunta que el grafo NO puede responder tiene que salir dudosa y citada."""
     r = ev([{"descripcion": "mi mercancia originaria de la fraccion 8471.30"}])
     concepto = r["conceptos"][0]
-    assert concepto["estado"] == "dudoso"
+    assert estado(concepto) == "dudoso"
     assert concepto["fuente"] is not None, "dudoso sin fuente = opinion sin respaldo"
     assert r["disclaimer"]
 
@@ -177,10 +174,10 @@ def test_calificar_una_mercancia_concreta_no_se_afirma():
 def test_el_de_minimis_de_courier_no_promete_exencion():
     r = ev([{"descripcion": "envios de entrega rapida"}])
     concepto = r["conceptos"][0]
-    assert concepto["estado"] == "dudoso"
-    banderas = " ".join(r["banderas_rojas"])
-    assert "PISO" in banderas or "piso" in banderas
-    checklist = " ".join(r["checklist"])
+    assert estado(concepto) == "dudoso"
+    texto = " ".join(banderas(r))
+    assert "PISO" in texto or "piso" in texto
+    checklist = " ".join(x for c in r["conceptos"] for x in c["checklist"])
     assert "Reglas Generales de Comercio Exterior" in checklist
 
 
@@ -188,13 +185,12 @@ def test_el_de_minimis_de_courier_no_promete_exencion():
 
 def test_el_tmec_no_contamina_una_consulta_fiscal():
     """La clasificacion no cruza dominios: en fiscal, el vocabulario T-MEC no existe."""
-    r = evaluar(
-        [{"descripcion": "trato arancelario preferencial"}], REGLAS, CATEGORIAS,
-        {"jurisdiccion": "MX", "dimension": "fiscal", "regimen": "PM_TITULO_II",
-         "fecha": "2026-09-03"},
+    r = evalua(
+        [{"descripcion": "trato arancelario preferencial"}],
+        {"jurisdiccion": "MX", "dimension": "fiscal", "regimen": "PM_TITULO_II", "fecha": "2026-09-03"},
     )
     assert r["conceptos"][0]["categoria"] is None
-    assert r["conceptos"][0]["estado"] == "dudoso"
+    assert estado(r["conceptos"][0]) == "dudoso"
 
 
 def test_la_regla_domestica_de_origen_ya_no_dice_que_los_tratados_no_estan_sembrados():

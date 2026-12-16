@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.4.0",
   "procedencia": "Fuente única del conocimiento del grafo (PRP-005). Importada una vez de lisagomez/hermes-os-a2a@97d9f9e (reglas.json sha256:c068719e20c01f59da342ce731381382a4eae85dc4efdcfb1b99f4b50c8aa7a8) con su historial, en tools/conocimiento/origen/. Seed del grafo v4 (Fase 8 + datos-personales): fiscal MX + fiscal CO + contable MX + contractual MX + regulatorio MX (RPAS/drones, intermediacion de seguros) + datos-personales MX (LFPDPPP 2025, prospeccion B2B) + corporativo-mercantil MX (Fase A: LGSM, CFF beneficiario controlador, LFCE concentraciones) + fiduciario/sucesorio/inmobiliario MX (Fase B: LGTOC, CCF, LIE zona restringida) + ambiental MX (Fase C: LGEEPA, LGPGIR, LFRA) + cabildeo/politico MX (Fase D: Reglamentos de las Camaras, LGPP, LGIPE) + frontera financiera MX (LMV 225: asesor en inversiones). FUENTE DE VERDAD del seed; 02-seed.sql se genera de aqui con gen_seed_sql.py. Las reglas retiradas van en _bajas (el upsert del seed NO borra solo). + propiedad industrial MX (LFPPI: marcas y patentes) + comercio exterior MX (Ley Aduanera y Ley de Comercio Exterior: padron, despacho, representacion, valor en aduana, origen, clasificacion, regulaciones no arancelarias, practicas desleales, regimenes e infracciones) + logistica MX (autotransporte federal de carga y carga aerea). + T-MEC (Capitulos 4, 5 y 7: reglas de origen, certificacion y procedimientos de origen, verificacion, envios de entrega rapida y resoluciones anticipadas). DATOS DE TRABAJO: los articulos citados son reales pero las cifras/topes DEBEN validarse contra la fuente oficial (DOF) antes de usarse en produccion. Cada parametro con 'verificar: true' esta pendiente de cotejo. El cron de revision de vigencias es Fase 3.",
   "jurisdicciones": [
     {
@@ -56,6 +56,28 @@
         "no_permitido",
         "dudoso"
       ]
+    },
+    {
+      "codigo": "soporte_sap",
+      "nombre": "Soporte SAP (incidencias de un sistema SAP)",
+      "vocabulario": [
+        "solucion_conocida",
+        "escalar_al_experto"
+      ],
+      "frases": {
+        "solucion_conocida": "hay una solución conocida con su fuente",
+        "escalar_al_experto": "el caso es conocido, pero la causa de fondo varía y la solución la decide el experto"
+      }
+    },
+    {
+      "codigo": "estilo-guion",
+      "nombre": "Lo que una frase de guion afirma de más",
+      "vocabulario": [
+        "bloquea"
+      ],
+      "frases": {
+        "bloquea": "la frase afirma más de lo que dicen sus hechos"
+      }
     }
   ],
   "dominios": [
@@ -231,6 +253,21 @@
       ]
     },
     {
+      "clave": "mx-guion-documental",
+      "nombre": "Frases de un guion documental",
+      "jurisdiccion": "MX",
+      "dimension": "estilo-guion",
+      "cita": "interna",
+      "corte": "2026-11-20",
+      "procedencia": "Medición documentada del estudio documental (goal documental-a2a): de 129 bloqueantes del crítico entre el 2026-11-18 y el 2026-11-20, 56 citan un fragmento con una de estas palabras. Se evalúa lo que la frase agrega a sus hechos: una palabra que también dice un hecho citado no cuenta. Cada regla se anota en CAMBIOS.md, que es donde la firma el laboratorio.",
+      "categorias": [
+        "SUPERLATIVO",
+        "DRAMATIZACION",
+        "GENERALIZACION",
+        "CAUSA_O_INTENCION"
+      ]
+    },
+    {
       "clave": "mx-logistica-carga",
       "nombre": "Logística de carga (autotransporte y aérea)",
       "jurisdiccion": "MX",
@@ -308,6 +345,18 @@
         "TMEC_RESOLUCIONES_ANTICIPADAS",
         "TMEC_TRATO_PREFERENCIAL",
         "TMEC_VERIFICACION_ORIGEN"
+      ]
+    },
+    {
+      "clave": "sap-soporte",
+      "nombre": "Soporte SAP",
+      "jurisdiccion": "MX",
+      "dimension": "soporte_sap",
+      "cita": "interna",
+      "corte": "2026-11-17",
+      "procedencia": "Experiencia documentada del laboratorio (D-SS-2 y D-SS-3, 2026-10-22): nace con la primera incidencia real que atendió el Oráculo, generalizada por el laboratorio, sin nombres Z, sociedades, usuarios ni otro dato del cliente. Cada regla se anota en CAMBIOS.md, que es donde la firma el laboratorio.",
+      "categorias": [
+        "SAP_DUMP_MESSAGE_TYPE_UNKNOWN"
       ]
     }
   ],
@@ -1077,6 +1126,14 @@
       ]
     },
     {
+      "clave": "SAP_DUMP_MESSAGE_TYPE_UNKNOWN",
+      "nombre": "Dump de ABAP MESSAGE_TYPE_UNKNOWN",
+      "descripcion": "Un dump MESSAGE_TYPE_UNKNOWN: una instrucción MESSAGE se ejecutó con un tipo de mensaje que no es A, E, I, S, W ni X (típicamente SY-MSGTY vacío). No se puede atrapar con TRY/CATCH ni revisando SY-SUBRC",
+      "keywords": [
+        "message_type_unknown"
+      ]
+    },
+    {
       "clave": "SAS_CONSTITUCION",
       "nombre": "Sociedad por acciones simplificada (SAS)",
       "descripcion": "Constitucion y limites de la SAS: via electronica gratuita ante la Secretaria de Economia, solo personas fisicas, tope de ingresos anuales",
@@ -1292,6 +1349,101 @@
         "transporte foraneo",
         "kilometraje"
       ]
+    },
+    {
+      "clave": "SUPERLATIVO",
+      "nombre": "Superlativo o récord",
+      "descripcion": "Afirma que algo es lo más, lo único o lo primero",
+      "keywords": [
+        "el peor",
+        "la peor",
+        "los peores",
+        "el mejor",
+        "la mejor",
+        "el mayor",
+        "la mayor",
+        "mas grande",
+        "mas importante",
+        "primera vez",
+        "de su historia",
+        "record",
+        "sin precedentes",
+        "jamas",
+        "el unico",
+        "la unica"
+      ],
+      "exclusiones": [
+        "la mayor parte",
+        "la mayoria"
+      ]
+    },
+    {
+      "clave": "DRAMATIZACION",
+      "nombre": "Dramatización",
+      "descripcion": "Le pone al hecho un drama que el hecho no dice",
+      "keywords": [
+        "colapso",
+        "colapsar",
+        "al borde",
+        "quiebra",
+        "quebrar",
+        "se salvo",
+        "la salvo",
+        "lo salvo",
+        "salvar",
+        "rescate",
+        "rescato",
+        "milagro",
+        "desaparecer",
+        "desaparecio",
+        "conquisto",
+        "conquistar",
+        "imperio",
+        "dinastia",
+        "lo perdio todo",
+        "sobrevivir",
+        "sobrevivio",
+        "ruina",
+        "casi muere",
+        "a punto de morir"
+      ],
+      "exclusiones": []
+    },
+    {
+      "clave": "GENERALIZACION",
+      "nombre": "Generalización",
+      "descripcion": "Habla de todos, nadie, siempre o nunca",
+      "keywords": [
+        "nadie",
+        "todos",
+        "todas",
+        "siempre",
+        "nunca",
+        "cualquier",
+        "ningun",
+        "ninguna"
+      ],
+      "exclusiones": [
+        "todos los anos",
+        "todas las semanas"
+      ]
+    },
+    {
+      "clave": "CAUSA_O_INTENCION",
+      "nombre": "Causa o intención atribuida",
+      "descripcion": "Dice por qué pasó algo o qué quería alguien",
+      "keywords": [
+        "gracias a",
+        "debido a",
+        "provoco",
+        "llevo a",
+        "decidio",
+        "quiso",
+        "su estrategia",
+        "la apuesta",
+        "intento de"
+      ],
+      "exclusiones": []
     }
   ],
   "reglas": [
@@ -1373,6 +1525,98 @@
           "veredicto_base": null,
           "requisitos": [
             "Factura electronica o documento equivalente con requisitos ET 617/618 (validada ante DIAN)"
+          ],
+          "banderas": [],
+          "parametros": {}
+        }
+      ]
+    },
+    {
+      "clave": "GUION-CAUSA_O_INTENCION",
+      "jurisdiccion": "MX",
+      "dimension": "estilo-guion",
+      "titulo": "Causa o intención atribuida sin un hecho que lo diga",
+      "texto_resumen": "Una frase del guion no puede añadir causa o intención atribuida que ninguno de sus hechos dice: se quita o se reescribe con lo que el hecho dice.",
+      "fuente_cita": "Medición documentada del estudio documental: 129 bloqueantes del crítico del 2026-11-18 al 2026-11-20 (CAMBIOS.md, versión 0.4.0)",
+      "fuente_url": "https://github.com/lisagomez/template/blob/main/tools/conocimiento/CAMBIOS.md",
+      "vigente_desde": "2026-11-20",
+      "vigente_hasta": null,
+      "impactos": [
+        {
+          "categoria": "CAUSA_O_INTENCION",
+          "regimen": "GENERAL",
+          "veredicto_base": "bloquea",
+          "requisitos": [
+            "Que un hecho citado lo diga, o quitarlo"
+          ],
+          "banderas": [],
+          "parametros": {}
+        }
+      ]
+    },
+    {
+      "clave": "GUION-DRAMATIZACION",
+      "jurisdiccion": "MX",
+      "dimension": "estilo-guion",
+      "titulo": "Dramatización sin un hecho que lo diga",
+      "texto_resumen": "Una frase del guion no puede añadir dramatización que ninguno de sus hechos dice: se quita o se reescribe con lo que el hecho dice.",
+      "fuente_cita": "Medición documentada del estudio documental: 129 bloqueantes del crítico del 2026-11-18 al 2026-11-20 (CAMBIOS.md, versión 0.4.0)",
+      "fuente_url": "https://github.com/lisagomez/template/blob/main/tools/conocimiento/CAMBIOS.md",
+      "vigente_desde": "2026-11-20",
+      "vigente_hasta": null,
+      "impactos": [
+        {
+          "categoria": "DRAMATIZACION",
+          "regimen": "GENERAL",
+          "veredicto_base": "bloquea",
+          "requisitos": [
+            "Que un hecho citado lo diga, o quitarlo"
+          ],
+          "banderas": [],
+          "parametros": {}
+        }
+      ]
+    },
+    {
+      "clave": "GUION-GENERALIZACION",
+      "jurisdiccion": "MX",
+      "dimension": "estilo-guion",
+      "titulo": "Generalización sin un hecho que lo diga",
+      "texto_resumen": "Una frase del guion no puede añadir generalización que ninguno de sus hechos dice: se quita o se reescribe con lo que el hecho dice.",
+      "fuente_cita": "Medición documentada del estudio documental: 129 bloqueantes del crítico del 2026-11-18 al 2026-11-20 (CAMBIOS.md, versión 0.4.0)",
+      "fuente_url": "https://github.com/lisagomez/template/blob/main/tools/conocimiento/CAMBIOS.md",
+      "vigente_desde": "2026-11-20",
+      "vigente_hasta": null,
+      "impactos": [
+        {
+          "categoria": "GENERALIZACION",
+          "regimen": "GENERAL",
+          "veredicto_base": "bloquea",
+          "requisitos": [
+            "Que un hecho citado lo diga, o quitarlo"
+          ],
+          "banderas": [],
+          "parametros": {}
+        }
+      ]
+    },
+    {
+      "clave": "GUION-SUPERLATIVO",
+      "jurisdiccion": "MX",
+      "dimension": "estilo-guion",
+      "titulo": "Superlativo o récord sin un hecho que lo diga",
+      "texto_resumen": "Una frase del guion no puede añadir superlativo o récord que ninguno de sus hechos dice: se quita o se reescribe con lo que el hecho dice.",
+      "fuente_cita": "Medición documentada del estudio documental: 129 bloqueantes del crítico del 2026-11-18 al 2026-11-20 (CAMBIOS.md, versión 0.4.0)",
+      "fuente_url": "https://github.com/lisagomez/template/blob/main/tools/conocimiento/CAMBIOS.md",
+      "vigente_desde": "2026-11-20",
+      "vigente_hasta": null,
+      "impactos": [
+        {
+          "categoria": "SUPERLATIVO",
+          "regimen": "GENERAL",
+          "veredicto_base": "bloquea",
+          "requisitos": [
+            "Que un hecho citado lo diga, o quitarlo"
           ],
           "banderas": [],
           "parametros": {}
@@ -4280,6 +4524,55 @@
             "umbral_formalidades_reducidas_usd": 2500,
             "verificar": true
           }
+        }
+      ]
+    },
+    {
+      "clave": "SAP-DUMP-MESSAGE-TYPE-UNKNOWN",
+      "jurisdiccion": "MX",
+      "dimension": "soporte_sap",
+      "titulo": "Dump MESSAGE_TYPE_UNKNOWN: un MESSAGE con SY-MSGTY vacío, a menudo tras una falla de RFC que no llenó SY-MSG*",
+      "texto_resumen": "MESSAGE_TYPE_UNKNOWN sale cuando una instrucción MESSAGE se ejecuta con un tipo que no es A, E, I, S, W ni X, y no se puede atrapar. Una causa vista por el laboratorio: un RFC síncrono (CALL FUNCTION ... DESTINATION) termina en COMMUNICATION_FAILURE o SYSTEM_FAILURE sin la adición MESSAGE, SY-MSG* queda vacío y una clase propia emite el mensaje con esos campos. De fondo, el gateway destino no contestaba (CPI-C 236, CONNECT_TO_REM_GW_PENDING y timeout en dev_rd). Son dos arreglos: la conexión (Basis y redes) y el manejo del error (desarrollo).",
+      "fuente_cita": "Experiencia documentada del experto: diagnóstico del laboratorio sobre un dump real, cruzado con el trace del gateway (CAMBIOS.md, versión 0.3.0)",
+      "fuente_url": "https://github.com/lisagomez/template/blob/main/tools/conocimiento/CAMBIOS.md#030--2026-11-17",
+      "vigente_desde": "2026-11-17",
+      "vigente_hasta": null,
+      "impactos": [
+        {
+          "categoria": "SAP_DUMP_MESSAGE_TYPE_UNKNOWN",
+          "regimen": "ECC",
+          "veredicto_base": "escalar_al_experto",
+          "requisitos": [
+            "Basis y redes: probar la conexión del destino RFC en SM59 desde cada instancia del sistema origen",
+            "Basis y redes: desde el sistema operativo del origen, como <sid>adm, niping -c -H <host_gw_destino> -S 33NN y nslookup <host_gw_destino> (diagnóstico de red con NIPING: SAP Note 500235, número por verificar con usuario S)",
+            "Basis y redes: en el destino, confirmar en SMGW que el gateway está activo y que su IP y su DNS coinciden con lo que resuelve el origen",
+            "Basis y redes: un timeout (y no un «connection refused») apunta a firewall o ACL, ruta, o IP o DNS desactualizados, más que a un gateway apagado; abrir TCP 33NN desde todos los servidores de aplicación del origen hacia el gateway destino",
+            "Desarrollo: en la llamada RFC, EXCEPTIONS communication_failure = 1 MESSAGE lv_msg, system_failure = 2 MESSAGE lv_msg, OTHERS = 3, y devolver lv_msg como mensaje tipo E (SAP Help, CALL FUNCTION DESTINATION)",
+            "Desarrollo: en la clase propia que emite los mensajes, si SY-MSGTY está vacío no ejecutar MESSAGE y registrar un error genérico tipo E",
+            "Desarrollo: si ocurre en una aplicación Web Dynpro (por ejemplo en WDDOINIT), atrapar la excepción y mostrar el mensaje con el message manager, para que el usuario vea «sistema remoto no disponible» en vez del dump",
+            "Desarrollo: antes de transportar, revisar el historial de versiones si el dump marca «Source code changed» en la clase que emite el mensaje",
+            "Verificar: repetir la prueba de SM59, abrir de nuevo la aplicación y revisar ST22 y el trace del gateway (dev_rd)"
+          ],
+          "banderas": [],
+          "parametros": {}
+        },
+        {
+          "categoria": "SAP_DUMP_MESSAGE_TYPE_UNKNOWN",
+          "regimen": "S4HANA",
+          "veredicto_base": "escalar_al_experto",
+          "requisitos": [
+            "Basis y redes: probar la conexión del destino RFC en SM59 desde cada instancia del sistema origen",
+            "Basis y redes: desde el sistema operativo del origen, como <sid>adm, niping -c -H <host_gw_destino> -S 33NN y nslookup <host_gw_destino> (diagnóstico de red con NIPING: SAP Note 500235, número por verificar con usuario S)",
+            "Basis y redes: en el destino, confirmar en SMGW que el gateway está activo y que su IP y su DNS coinciden con lo que resuelve el origen",
+            "Basis y redes: un timeout (y no un «connection refused») apunta a firewall o ACL, ruta, o IP o DNS desactualizados, más que a un gateway apagado; abrir TCP 33NN desde todos los servidores de aplicación del origen hacia el gateway destino",
+            "Desarrollo: en la llamada RFC, EXCEPTIONS communication_failure = 1 MESSAGE lv_msg, system_failure = 2 MESSAGE lv_msg, OTHERS = 3, y devolver lv_msg como mensaje tipo E (SAP Help, CALL FUNCTION DESTINATION)",
+            "Desarrollo: en la clase propia que emite los mensajes, si SY-MSGTY está vacío no ejecutar MESSAGE y registrar un error genérico tipo E",
+            "Desarrollo: si ocurre en una aplicación Web Dynpro (por ejemplo en WDDOINIT), atrapar la excepción y mostrar el mensaje con el message manager, para que el usuario vea «sistema remoto no disponible» en vez del dump",
+            "Desarrollo: antes de transportar, revisar el historial de versiones si el dump marca «Source code changed» en la clase que emite el mensaje",
+            "Verificar: repetir la prueba de SM59, abrir de nuevo la aplicación y revisar ST22 y el trace del gateway (dev_rd)"
+          ],
+          "banderas": [],
+          "parametros": {}
         }
       ]
     }

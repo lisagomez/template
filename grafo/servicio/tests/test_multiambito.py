@@ -3,18 +3,13 @@ y regimen GENERAL como wildcard."""
 import json
 from pathlib import Path
 
-from evaluador import evaluar
+from apoyo import CATEGORIAS, REGLAS, banderas, estado, estado_global, evalua, fuentes
 
-SEED = json.loads(
-    (Path(__file__).resolve().parent.parent / "seed" / "reglas.json").read_text(encoding="utf-8")
-)
-REGLAS = SEED["reglas"]
-CATEGORIAS = SEED["categorias"]
 
 
 def ev(conceptos, **ctx):
     base = {"jurisdiccion": "MX", "dimension": "fiscal", "regimen": "PM_TITULO_II", "fecha": "2026-06-15"}
-    return evaluar(conceptos, REGLAS, CATEGORIAS, {**base, **ctx})
+    return evalua(conceptos, {**base, **ctx})
 
 
 # --- Fiscal CO ----------------------------------------------------------------
@@ -22,24 +17,24 @@ def ev(conceptos, **ctx):
 def test_co_honorarios_deducible_con_fuente_co():
     r = ev([{"descripcion": "Honorarios de consultoria tributaria"}], jurisdiccion="CO")
     c = r["conceptos"][0]
-    assert c["estado"] == "deducible"
+    assert estado(c) == "deducible"
     assert c["fuente"]["clave"] == "CO-ET-107-EXPENSAS"
     assert "Estatuto Tributario" in c["fuente"]["cita"]
     assert any("factura electronica" in req.lower() for req in c["checklist"])
 
 def test_co_no_ve_reglas_mx():
     r = ev([{"descripcion": "Honorarios de consultoria"}], jurisdiccion="CO")
-    assert r["fuentes"], "CO debe citar fuentes propias"
-    assert all(f["clave"].startswith("CO-") for f in r["fuentes"])
+    assert fuentes(r), "CO debe citar fuentes propias"
+    assert all(f["clave"].startswith("CO-") for f in fuentes(r))
 
 def test_co_regimen_cualquiera_por_wildcard_general():
     # Los impactos CO son regimen GENERAL: aplican aunque el contexto traiga otro regimen
     r = ev([{"descripcion": "Honorarios de consultoria"}], jurisdiccion="CO", regimen="ORDINARIO")
-    assert r["conceptos"][0]["estado"] == "deducible"
+    assert estado(r["conceptos"][0]) == "deducible"
 
 def test_mx_fiscal_no_usa_impactos_co():
     r = ev([{"descripcion": "Honorarios de consultoria"}])
-    assert all(not f["clave"].startswith("CO-") for f in r["fuentes"])
+    assert all(not f["clave"].startswith("CO-") for f in fuentes(r))
 
 
 # --- Contable MX ----------------------------------------------------------------
@@ -47,7 +42,7 @@ def test_mx_fiscal_no_usa_impactos_co():
 def test_contable_equipo_computo_nif_c6():
     r = ev([{"descripcion": "MacBook Pro para desarrollo", "importe": 45000}], dimension="contable")
     c = r["conceptos"][0]
-    assert c["estado"] == "dudoso"
+    assert estado(c) == "dudoso"
     assert c["fuente"]["clave"] == "MX-NIF-C6-ACTIVO-FIJO"
     assert any("NIF C-6" in b or "LISR 34" in b for b in c["banderas"])
     # requisitos generales contables presentes (CFF 28/30)
@@ -55,7 +50,7 @@ def test_contable_equipo_computo_nif_c6():
 
 def test_contable_no_cita_reglas_fiscales():
     r = ev([{"descripcion": "MacBook Pro"}], dimension="contable")
-    assert all(f["clave"] != "MX-LISR-34-VII" for f in r["fuentes"])
+    assert all(f["clave"] != "MX-LISR-34-VII" for f in fuentes(r))
 
 def test_fiscal_sigue_igual_tras_v2():
     # regresion: la expansion no cambia el dictamen fiscal MX de Fase 2
@@ -69,7 +64,7 @@ def test_clausula_penal_dudoso_con_ccf_1843():
     r = ev([{"descripcion": "Clausula penal del 20% por incumplimiento"}], dimension="contractual")
     c = r["conceptos"][0]
     assert c["categoria"] == "CLAUSULA_PENAL"
-    assert c["estado"] == "dudoso"
+    assert estado(c) == "dudoso"
     assert c["fuente"]["clave"] == "MX-CCF-1843-PENA"
     assert any("1843" in b for b in c["banderas"])
 
@@ -90,7 +85,7 @@ def test_contractual_nunca_afirma_deducible():
     textos = ["Condiciones de pago mensuales", "Clausula penal", "Confidencialidad",
               "Terminacion anticipada con preaviso de 30 dias"]
     r = ev([{"descripcion": t} for t in textos], dimension="contractual")
-    assert all(c["estado"] == "dudoso" for c in r["conceptos"])
+    assert all(estado(c) == "dudoso" for c in r["conceptos"])
 
 
 # --- No-cruce de dominios --------------------------------------------------------
@@ -99,7 +94,7 @@ def test_texto_contractual_no_clasifica_en_fiscal():
     r = ev([{"descripcion": "Clausula de confidencialidad del contrato"}])  # dimension fiscal
     c = r["conceptos"][0]
     assert c["categoria"] is None
-    assert c["estado"] == "dudoso"
+    assert estado(c) == "dudoso"
     assert c["razon"] == "sin regla aplicable"
 
 def test_texto_de_gasto_no_clasifica_en_contractual():
@@ -116,8 +111,8 @@ def test_drones_delivery_permitido_con_requisitos_y_fuente_lac():
     )
     c = r["conceptos"][0]
     assert c["categoria"] == "DRONES_DELIVERY"
-    assert c["estado"] == "permitido"
-    assert any(f["clave"] == "MX-LAC-30-REGISTRO-RPAS" for f in r["fuentes"])
+    assert estado(c) == "permitido"
+    assert any(f["clave"] == "MX-LAC-30-REGISTRO-RPAS" for f in fuentes(r))
     assert any("AFAC" in req for req in c["checklist"])
 
 def test_drones_seguro_cita_articulo_74_no_72():
@@ -127,14 +122,14 @@ def test_drones_seguro_cita_articulo_74_no_72():
     )
     c = r["conceptos"][0]
     assert c["categoria"] == "DRONES_DELIVERY"
-    fuente_seguro = next(f for f in r["fuentes"] if f["clave"] == "MX-LAC-74-SEGURO-RPAS")
+    fuente_seguro = next(f for f in fuentes(r) if f["clave"] == "MX-LAC-74-SEGURO-RPAS")
     assert "Art. 74" in fuente_seguro["cita"]
     assert any("AFAC" in req and "seguro" in req.lower() for req in c["checklist"])
 
 def test_drones_no_cruza_a_fiscal_ni_viceversa():
     r = ev([{"descripcion": "Uso de drones para delivery en Mexico"}])  # dimension fiscal (default)
     assert r["conceptos"][0]["categoria"] is None
-    assert r["conceptos"][0]["estado"] == "dudoso"
+    assert estado(r["conceptos"][0]) == "dudoso"
 
 
 # --- Regulatorio MX: agentes de seguros (Fase 8b) -- regresion del incidente ------
@@ -158,8 +153,8 @@ def test_agente_de_seguros_permitido_con_autorizacion_cnsf():
     )
     c = r["conceptos"][0]
     assert c["categoria"] == "AGENTES_SEGUROS"
-    assert c["estado"] == "permitido"
-    fuente = next(f for f in r["fuentes"] if f["clave"] == "MX-LISF-93-AUTORIZACION-AGENTE")
+    assert estado(c) == "permitido"
+    fuente = next(f for f in fuentes(r) if f["clave"] == "MX-LISF-93-AUTORIZACION-AGENTE")
     assert "Art. 91" in fuente["cita"] and "93" in fuente["cita"]
     assert any("CNSF" in req for req in c["checklist"])
     assert any("informar" in req.lower() for req in c["checklist"]), (
@@ -178,7 +173,7 @@ def test_drones_delivery_puro_sigue_clasificando_bien_tras_el_fix():
 def test_agentes_seguros_no_cruza_a_fiscal():
     r = ev([{"descripcion": "quiero ser agente de seguros"}])  # dimension fiscal (default)
     assert r["conceptos"][0]["categoria"] is None
-    assert r["conceptos"][0]["estado"] == "dudoso"
+    assert estado(r["conceptos"][0]) == "dudoso"
 
 def test_agente_seguros_checklist_incluye_ramos_y_flag_de_garantia_sin_verificar():
     r = ev(
@@ -186,7 +181,7 @@ def test_agente_seguros_checklist_incluye_ramos_y_flag_de_garantia_sin_verificar
         dimension="regulatorio", regimen="GENERAL",
     )
     c = r["conceptos"][0]
-    assert any(f["clave"] == "MX-LISF-25-93-RAMOS-AGENTE" for f in r["fuentes"])
+    assert any(f["clave"] == "MX-LISF-25-93-RAMOS-AGENTE" for f in fuentes(r))
     assert any("ramo" in req.lower() for req in c["checklist"])
     assert any("garantia" in req.lower() and "no se encontro" in req.lower() for req in c["checklist"]), (
         "el checklist debe decir explicitamente que NO se encontro requisito de "
@@ -204,7 +199,7 @@ def test_dp_fuente_publica_permitido():
     r = ev([{"descripcion": "consulta a fuente publica oficial"}], dimension="datos-personales")
     c = r["conceptos"][0]
     assert c["categoria"] == "DATOS_FUENTE_PUBLICA"
-    assert c["estado"] == "permitido"
+    assert estado(c) == "permitido"
     assert c["fuente"]["clave"] == "MX-LFPDPPP2025-9-II-FUENTE-PUBLICA"
     assert any("NO eliminada" in b for b in c["banderas"])
 
@@ -213,14 +208,14 @@ def test_dp_contacto_corporativo_permitido():
            dimension="datos-personales")
     c = r["conceptos"][0]
     assert c["categoria"] == "DATOS_CONTACTO_CORPORATIVO"
-    assert c["estado"] == "permitido"
+    assert estado(c) == "permitido"
     assert any("aviso de privacidad" in req.lower() for req in c["checklist"])
 
 def test_dp_persona_fisica_dudoso():
     r = ev([{"descripcion": "dato de persona fisica para prospeccion"}], dimension="datos-personales")
     c = r["conceptos"][0]
     assert c["categoria"] == "DATOS_CONTACTO_PERSONA_FISICA"
-    assert c["estado"] == "dudoso"
+    assert estado(c) == "dudoso"
     assert c["fuente"]["clave"] == "MX-LFPDPPP2025-14-17-CONTACTO-PF"
 
 def test_dp_transferencia_dudoso():
@@ -228,11 +223,11 @@ def test_dp_transferencia_dudoso():
            dimension="datos-personales")
     c = r["conceptos"][0]
     assert c["categoria"] == "DATOS_TRANSFERENCIA_INTL"
-    assert c["estado"] == "dudoso"
+    assert estado(c) == "dudoso"
 
 def test_dp_sin_regla_aplicable_fail_safe_dudoso():
     r = ev([{"descripcion": "algo totalmente ajeno al dominio"}], dimension="datos-personales")
-    assert r["conceptos"][0]["estado"] == "dudoso"
+    assert estado(r["conceptos"][0]) == "dudoso"
 
 def test_dp_no_cruza_a_contractual():
     # "confidencialidad" es keyword de CLAUSULA_CONFIDENCIALIDAD (contractual):
@@ -250,7 +245,7 @@ def test_marca_registro_permitido_con_fuente_lfppi():
     r = ev([{"descripcion": "Registro de marcas y patentes"}], dimension="regulatorio", regimen="GENERAL")
     c = r["conceptos"][0]
     assert c["categoria"] == "MARCAS_REGISTRO"
-    assert c["estado"] == "permitido"
+    assert estado(c) == "permitido"
     assert "LFPPI" in c["fuente"]["cita"]
     # El derecho exclusivo NACE del registro: es el punto que distingue usar de registrar.
     assert any("EXCLUSIVO" in req for req in c["checklist"])
@@ -271,7 +266,7 @@ def test_patente_vigencia_corre_desde_la_solicitud():
     r = ev([{"descripcion": "solicitar una patente de invencion"}], dimension="regulatorio", regimen="GENERAL")
     c = r["conceptos"][0]
     assert c["categoria"] == "PATENTES_INVENCIONES"
-    assert c["estado"] == "permitido"
+    assert estado(c) == "permitido"
     assert "Arts. 53" in c["fuente"]["cita"]
     assert any("PRESENTACION" in b for b in c["banderas"])
 
@@ -325,7 +320,7 @@ def test_etiqueta_amplia_de_area_NO_se_fuerza_a_una_categoria():
     for etiqueta in ("Derecho corporativo", "Environmental Consulting", "Business Law"):
         r = ev([{"descripcion": etiqueta}], dimension="regulatorio", regimen="GENERAL")
         assert r["conceptos"][0]["categoria"] is None, etiqueta
-        assert r["conceptos"][0]["estado"] == "dudoso"
+        assert estado(r["conceptos"][0]) == "dudoso"
 
 
 def test_inmuebles_a_secas_clasifica():

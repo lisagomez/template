@@ -44,14 +44,19 @@ def test_source_version_es_la_identidad_del_conocimiento_servido():
     assert re.fullmatch(r"@[\w-]+/[\w-]+@\d+\.\d+\.\d+ sha256:[0-9a-f]{64}", sv)
 
 
-def test_lo_que_el_paquete_trae_para_otros_no_pasa_al_seed():
-    assert set(SEED) == {"_meta", "jurisdicciones", "dimensiones", "categorias", "reglas"}
-    assert not any(k in d for d in SEED["dimensiones"] for k in ("vocabulario", "frases"))
-    assert not any("reemplaza" in r for r in SEED["reglas"])
+def test_el_recorte_pasa_entero_al_seed():
+    """Cambio declarado al elevar el grafo al contrato: antes se quitaban vocabulario, frases, `reemplaza` y los
+    dominios; el motor del contrato los necesita (RF-1 y RF-5). El seed es el recorte más su identidad en `_meta`."""
+    assert {k: v for k, v in SEED.items() if k != "_meta"} == RECORTE
+    assert all(d["vocabulario"] for d in SEED["dimensiones"])
+    assert {d["cita"] for d in SEED["dominios"]} == {"publica", "interna"}
 
 
-def test_solo_los_dominios_que_hermes_registra():
+def test_los_19_dominios_del_pin_nombrados_uno_por_uno():
     assert sorted(d["clave"] for d in RECORTE["dominios"]) == PIN["dominios"]
+    assert len(PIN["dominios"]) == 19
+    assert PIN["version"] == "0.4.0"
+    assert PIN["sha256_recorte"].startswith("sha256:cfce5b5c")
 
 
 def test_las_diferencias_declaradas_son_las_de_este_pin():

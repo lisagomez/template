@@ -1,75 +1,157 @@
--- 01-schema.sql — grafo (cerebro regulatorio de Hermes OS · A2A, Fase 2). Idempotente.
+-- 01-schema.sql: el esquema del grafo en un Postgres propio. Lo aplica el rol grafo_migrador, dueño de todo.
 --
--- Modelo: proyecto -> jurisdiccion -> dimension -> regla -> impacto.
--- "Proyecto" = contexto de cada request (jurisdiccion/dimension/regimen/fecha);
--- se persiste integro en evaluaciones.contexto. Tabla proyectos: Fase 3+ (KISS).
+-- Dos esquemas que no se mezclan (en Hermes vivían en la misma base y resembrar era recrear el volumen):
+--   conocimiento  lo que se siembra del pin; se resiembra con 02-seed.sql en una transacción, sin borrar nada.
+--   bitacora      las evaluaciones: de solo añadir y separadas por vertical, y eso lo impone la base, no el código.
 --
--- Regla de oro: cero afirmacion fiscal sin fuente citada ->
--- fuente_cita, fuente_url, source_version y vigente_desde son NOT NULL.
---
--- Se monta en /docker-entrypoint-initdb.d/ del contenedor postgres (corre solo
--- con volumen virgen; reseed = recrear el volumen, ver README del servicio).
+-- Los roles (con sus contraseñas) los crea migra.py antes de esto; aquí solo se les da permiso:
+--   grafo_servicio   lee el conocimiento; no ve la bitácora.
+--   grafo_negocio    añade y lee SUS evaluaciones; no ve las de clientes.
+--   grafo_clientes   añade y lee SUS evaluaciones; no ve las de negocio.
+-- Ninguno es dueño de una tabla ni tiene BYPASSRLS (control C7).
+-- Idempotente: se puede aplicar dos veces.
 
-create table if not exists jurisdicciones (
-  codigo      text primary key,            -- ISO-2: 'MX'
-  nombre      text not null
+create schema if not exists conocimiento;
+create schema if not exists bitacora;
+
+-- --- conocimiento ------------------------------------------------------------------------------------------
+-- `orden` es la posición en el recorte: el motor arma fuentes, checklist y banderas en ese orden, y la paridad
+-- con el motor TS exige el mismo.
+
+create table if not exists conocimiento.paquete (
+  unico boolean primary key default true check (unico),
+  version text not null,
+  procedencia text not null,
+  source_version text not null
 );
 
-create table if not exists dimensiones (
-  codigo      text primary key,            -- 'fiscal'
-  nombre      text not null
+create table if not exists conocimiento.jurisdicciones (
+  codigo text primary key,
+  nombre text not null,
+  orden integer not null
 );
 
-create table if not exists categorias_gasto (
-  clave       text primary key,            -- 'VIATICOS' (catalogo V1)
-  nombre      text not null,
+create table if not exists conocimiento.dimensiones (
+  codigo text primary key,
+  nombre text not null,
+  vocabulario text[] not null check (cardinality(vocabulario) > 0),
+  frases jsonb,
+  orden integer not null
+);
+
+create table if not exists conocimiento.categorias (
+  clave text primary key,
+  nombre text not null,
   descripcion text,
-  keywords    text[] not null default '{}', -- clasificacion determinista, sin LLM
-  exclusiones text[] not null default '{}'  -- si casa, descarta esta categoria aunque casen keywords (Fase 8b)
+  keywords text[] not null check (cardinality(keywords) > 0),
+  exclusiones text[] not null default '{}',
+  orden integer not null
 );
 
-create table if not exists reglas (
-  id             bigint generated always as identity primary key,
-  clave          text not null unique,     -- 'MX-LISR-28-V'
-  jurisdiccion   text not null references jurisdicciones(codigo),
-  dimension      text not null references dimensiones(codigo),
-  titulo         text not null,
-  texto_resumen  text not null,
-  fuente_cita    text not null,            -- 'LISR Art. 28, fraccion V'
-  fuente_url     text not null,
-  source_version text not null,            -- procedencia (patron seedValidator del repo viejo)
-  vigente_desde  date not null,
-  vigente_hasta  date,                     -- null = vigente hoy
-  created_at     timestamptz not null default now(),
-  check (vigente_hasta is null or vigente_hasta >= vigente_desde)
+create table if not exists conocimiento.dominios (
+  clave text primary key,
+  nombre text not null,
+  jurisdiccion text not null references conocimiento.jurisdicciones (codigo),
+  dimension text not null references conocimiento.dimensiones (codigo),
+  cita text not null check (cita in ('publica', 'interna')),
+  corte date not null,
+  procedencia text not null,
+  categorias text[] not null check (cardinality(categorias) > 0),
+  orden integer not null
 );
 
-create table if not exists impactos (
-  id             bigint generated always as identity primary key,
-  regla_id       bigint not null references reglas(id) on delete cascade,
-  categoria      text references categorias_gasto(clave), -- NULL = todas (requisitos generales)
-  regimen        text not null default 'PM_TITULO_II',
-  -- NULL = la regla no determina veredicto, solo aporta requisitos/banderas
-  -- 'permitido'/'no_permitido': dimension 'regulatorio' (permisos/cumplimiento
-  -- operativo); conviven con 'deducible'/'no_deducible' porque las categorias
-  -- no cruzan de dimension (ver evaluador.py).
-  veredicto_base text check (veredicto_base in ('deducible','no_deducible','permitido','no_permitido','dudoso')),
-  tope_monto     numeric(14,2) check (tope_monto is null or tope_monto >= 0),
-  tope_pct       numeric(5,2)  check (tope_pct   is null or (tope_pct between 0 and 100)),
-  requisitos     jsonb not null default '[]'::jsonb, -- ["texto de checklist", ...]
-  banderas       jsonb not null default '[]'::jsonb, -- banderas rojas incondicionales
-  parametros     jsonb not null default '{}'::jsonb, -- topes especificos + {"verificar": true}
-  unique nulls not distinct (regla_id, categoria, regimen)  -- pg>=15; idempotencia del seed
+create table if not exists conocimiento.reglas (
+  clave text primary key,
+  jurisdiccion text not null references conocimiento.jurisdicciones (codigo),
+  dimension text not null references conocimiento.dimensiones (codigo),
+  titulo text not null,
+  texto_resumen text not null,
+  fuente_cita text not null check (fuente_cita <> ''),
+  fuente_url text not null check (fuente_url ~ '^https?://'),
+  source_version text not null,
+  vigente_desde date not null,
+  vigente_hasta date check (vigente_hasta is null or vigente_hasta >= vigente_desde),
+  reemplaza text,
+  orden integer not null
 );
 
-create index if not exists idx_impactos_cat_reg on impactos (categoria, regimen);
-create index if not exists idx_reglas_ambito    on reglas (jurisdiccion, dimension, vigente_desde, vigente_hasta);
-
-create table if not exists evaluaciones (
-  id         uuid primary key default gen_random_uuid(),
-  contexto   jsonb not null,   -- {jurisdiccion, dimension, regimen, fecha} = el "proyecto"
-  entrada    jsonb not null,   -- conceptos crudos
-  salida     jsonb not null,   -- respuesta completa (veredictos+fuentes+banderas+checklist)
-  created_at timestamptz not null default now()
+create table if not exists conocimiento.impactos (
+  regla text not null references conocimiento.reglas (clave) on delete cascade,
+  posicion integer not null,
+  categoria text references conocimiento.categorias (clave),
+  regimen text not null,
+  veredicto_base text,
+  tope_monto double precision check (tope_monto is null or tope_monto >= 0),
+  tope_pct double precision check (tope_pct is null or tope_pct between 0 and 100),
+  requisitos jsonb not null default '[]',
+  banderas jsonb not null default '[]',
+  parametros jsonb not null default '{}',
+  primary key (regla, posicion)
 );
-create index if not exists idx_evaluaciones_fecha on evaluaciones (created_at desc);
+
+create index if not exists impactos_categoria on conocimiento.impactos (categoria, regimen);
+create index if not exists reglas_ambito on conocimiento.reglas (jurisdiccion, dimension, vigente_desde, vigente_hasta);
+
+-- --- bitácora ----------------------------------------------------------------------------------------------
+
+create or replace function bitacora.vertical_actual() returns text
+language sql stable
+as $$
+  select case current_user
+    when 'grafo_negocio' then 'negocio'
+    when 'grafo_clientes' then 'clientes'
+  end
+$$;
+
+create table if not exists bitacora.evaluaciones (
+  id uuid primary key default gen_random_uuid(),
+  creada timestamptz not null default now(),
+  vertical text not null default bitacora.vertical_actual() check (vertical in ('negocio', 'clientes')),
+  -- La identidad del conocimiento con que se calculó (como la revisión del bundle en OPA): reproducir la exige.
+  identidad text not null,
+  -- La pregunta, ya pasada por el único punto de enmascarado (servicio/bitacora.py).
+  pregunta jsonb not null,
+  -- La fecha de la consulta: con ella se juzgó un hecho sin fecha, y con ella se reproduce.
+  hoy date not null,
+  -- La respuesta PUBLICADA: sin la fuente de los dominios de cita interna.
+  respuesta jsonb not null
+);
+
+create index if not exists evaluaciones_creada on bitacora.evaluaciones (creada desc);
+
+create or replace function bitacora.solo_anadir() returns trigger
+language plpgsql
+as $$
+begin
+  raise exception 'la bitácora es de solo añadir: % no se permite', tg_op
+    using errcode = 'insufficient_privilege';
+end
+$$;
+
+drop trigger if exists solo_anadir on bitacora.evaluaciones;
+create trigger solo_anadir before update or delete on bitacora.evaluaciones
+  for each row execute function bitacora.solo_anadir();
+drop trigger if exists sin_truncate on bitacora.evaluaciones;
+create trigger sin_truncate before truncate on bitacora.evaluaciones
+  for each statement execute function bitacora.solo_anadir();
+
+alter table bitacora.evaluaciones enable row level security;
+alter table bitacora.evaluaciones force row level security;
+
+drop policy if exists por_vertical on bitacora.evaluaciones;
+create policy por_vertical on bitacora.evaluaciones
+  using (vertical = bitacora.vertical_actual())
+  with check (vertical = bitacora.vertical_actual());
+
+-- --- permisos: lo justo y nada más -------------------------------------------------------------------------
+
+revoke all on schema conocimiento, bitacora from public;
+revoke all on all tables in schema conocimiento from public;
+revoke all on all tables in schema bitacora from public;
+
+grant usage on schema conocimiento to grafo_servicio;
+grant select on all tables in schema conocimiento to grafo_servicio;
+
+grant usage on schema bitacora to grafo_negocio, grafo_clientes;
+grant select, insert on bitacora.evaluaciones to grafo_negocio, grafo_clientes;
+grant execute on function bitacora.vertical_actual() to grafo_negocio, grafo_clientes;

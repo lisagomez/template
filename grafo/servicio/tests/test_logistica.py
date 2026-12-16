@@ -8,25 +8,22 @@ base sea nacional y que el limite (la NOM del formato) quede DECLARADO, no escon
 import json
 from pathlib import Path
 
-from evaluador import clasificar, evaluar
+from apoyo import CATEGORIAS, REGLAS, banderas, estado, estado_global, evalua, fuentes
 
-SEED = json.loads(
-    (Path(__file__).resolve().parent.parent / "seed" / "reglas.json").read_text(encoding="utf-8")
-)
-REGLAS = SEED["reglas"]
-CATEGORIAS = SEED["categorias"]
+from evaluador import clasificar
+
 
 
 def ev(conceptos, **ctx):
     base = {"jurisdiccion": "MX", "dimension": "regulatorio", "regimen": "GENERAL",
             "fecha": "2026-09-02"}
-    return evaluar(conceptos, REGLAS, CATEGORIAS, {**base, **ctx})
+    return evalua(conceptos, {**base, **ctx})
 
 
 # --- las categorias que el escaneo del Pre-Discovery esperaba ---------------------
 
 def test_las_dos_categorias_del_escaneo_existen_en_el_seed():
-    claves = {c["clave"] for c in CATEGORIAS}
+    claves = {c.clave for c in CATEGORIAS}
     assert {"AUTOTRANSPORTE_CARGA", "CARGA_AEREA_EAWB"} <= claves
 
 
@@ -60,7 +57,7 @@ def test_drones_no_colisiona_con_carga_aerea():
 
 def test_autotransporte_permitido_con_permiso_de_la_secretaria():
     c = ev([{"descripcion": "Servicio de autotransporte federal de carga"}])["conceptos"][0]
-    assert c["estado"] == "permitido"
+    assert estado(c) == "permitido"
     assert c["fuente"]["clave"] == "MX-LCPAF-8-50-66-68-AUTOTRANSPORTE"
     assert "Caminos, Puentes y Autotransporte Federal" in c["fuente"]["cita"]
     checklist = " ".join(c["checklist"])
@@ -88,7 +85,7 @@ def test_autotransporte_declara_el_limite_de_responsabilidad_y_su_desfase_a_uma(
 
 def test_carga_aerea_se_ancla_en_ley_de_aviacion_civil_no_en_iata():
     c = ev([{"descripcion": "Guia de carga aerea del embarque"}])["conceptos"][0]
-    assert c["estado"] == "permitido"
+    assert estado(c) == "permitido"
     assert c["fuente"]["clave"] == "MX-LAC-55-56-CARGA-AEREA"
     assert "Ley de Aviacion Civil" in c["fuente"]["cita"]
     assert c["fuente"]["url"].startswith("https://www.diputados.gob.mx/")
@@ -128,7 +125,8 @@ def test_el_monto_del_limite_declara_verificar():
 
 
 def test_logistica_no_se_cuela_en_fiscal():
-    r = evaluar([{"descripcion": "Guia de carga aerea"}], REGLAS, CATEGORIAS,
-                {"jurisdiccion": "MX", "dimension": "fiscal", "fecha": "2026-09-02"})
+    # El régimen es obligatorio en el contrato (Hermes rellenaba PM_TITULO_II): cambio declarado al importar.
+    r = evalua([{"descripcion": "Guia de carga aerea"}],
+               {"jurisdiccion": "MX", "dimension": "fiscal", "regimen": "PM_TITULO_II", "fecha": "2026-09-02"})
     c = r["conceptos"][0]
     assert c["categoria"] is None and c["razon"] == "sin regla aplicable"

@@ -1,0 +1,38 @@
+# Fase 3: el pin de 19 dominios contra el gate de Hermes tal como llegó (2026-12-16)
+## npm run recorta, dos veces: idéntico
+{
+ "nombre": "@tu-scope/conocimiento",
+ "version": "0.4.0",
+ "sha256_paquete": "sha256:b2876daacea1e3cf0c7fd23d438a77b7ba7d6dff48bdb31f86e466403dcf44e0",
+ "dominios": [
+  "co-deducibilidad",
+  "mx-agentes-de-seguros",
+  "mx-ambiental",
+  "mx-cabildeo-y-politica",
+  "mx-clausulas-contractuales",
+  "mx-comercio-exterior",
+  "mx-corporativo-mercantil",
+  "mx-datos-personales-prospeccion",
+  "mx-deducibilidad",
+  "mx-drones-de-reparto",
+  "mx-fiduciario-inmobiliario-sucesorio",
+  "mx-guion-documental",
+  "mx-logistica-carga",
+  "mx-propiedad-industrial",
+  "mx-registro-contable",
+  "mx-servicios-financieros",
+  "mx-servicios-legales",
+  "mx-t-mec",
+  "sap-soporte"
+ ],
+ "sha256_recorte": "sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9"
+}
+## actualiza_paquete.py de e122f54 sobre ese pin
+GATE DE PROCEDENCIA: FALLO (6); no se toco nada
+  - regla GUION-CAUSA_O_INTENCION: veredicto_base invalido 'bloquea'
+  - regla GUION-DRAMATIZACION: veredicto_base invalido 'bloquea'
+  - regla GUION-GENERALIZACION: veredicto_base invalido 'bloquea'
+  - regla GUION-SUPERLATIVO: veredicto_base invalido 'bloquea'
+  - regla SAP-DUMP-MESSAGE-TYPE-UNKNOWN: veredicto_base invalido 'escalar_al_experto'
+  - regla SAP-DUMP-MESSAGE-TYPE-UNKNOWN: veredicto_base invalido 'escalar_al_experto'
+exit=1

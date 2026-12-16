@@ -1,21 +1,15 @@
 #!/usr/bin/env python3
 """reglas.json se GENERA del recorte del paquete de conocimiento fijado en paquete/PIN.json.
 
-La fuente unica del conocimiento vive en el monorepo privado de la fabrica (PRP-005). Aqui llega
-solo el RECORTE de los dominios que Hermes registra (decision 1 de la Fase 0 del PRP
-`prp-grafo-lee-paquete.md`): el paquete entero publicaria en este repo publico lo que siembren
-otros proyectos. Nadie edita reglas.json a mano; para recibir reglas nuevas se sube el pin
-(actualiza_paquete.py).
+La fuente única del conocimiento es `tools/conocimiento` de este mismo monorepo (PRP-005). Aquí llega el RECORTE
+de los dominios que sirve el grafo (`npm run recorta -- --dominios … --salida …`), de una versión registrada.
+Nadie edita reglas.json a mano; para recibir reglas nuevas se sube el pin (actualiza_paquete.py), con firma.
 
-El paquete conserva a proposito los nombres de campo de este seed, asi que evaluador.py y
-gen_seed_sql.py no cambian. Lo unico que se traduce:
-  - `_meta.source_version` = `<nombre>@<version> sha256:<huella del recorte>`. Es la identidad del
-    conocimiento servido (contrato comun con prp-cola-huecos-regulatorios.md): no cambiarle el
-    formato sin avisar alla.
-  - Lo que el paquete trae para otros consumidores no pasa: el vocabulario y las frases de cada
-    dimension, `reemplaza` de cada regla, y los dominios y la procedencia (van resumidos en
-    `source_version`). Sin `_bajas`: el paquete no borra, cierra `vigente_hasta`.
-  - Sin `regimen_default`: todos los impactos del paquete traen su regimen explicito.
+El recorte pasa ENTERO: el vocabulario y las frases de cada dimensión, `reemplaza` de cada regla, los dominios con
+su cita y su corte, la versión y la procedencia. El motor del contrato los necesita: sin vocabulario no hay
+gate por dimensión (RF-1), y sin dominios no hay cita por dominio (RF-5). En Hermes se quitaban (cambio declarado).
+Lo único que se añade es `_meta.source_version` = `<nombre>@<versión> sha256:<huella del recorte>`, la identidad
+del conocimiento servido (contrato común con prp-cola-huecos-regulatorios.md de Hermes).
 
 Uso:
   python3 desde_paquete.py           # escribe reglas.json
@@ -32,10 +26,6 @@ from pathlib import Path
 SEED = Path(__file__).resolve().parent
 PAQUETE = SEED / "paquete"
 SEED_JSON = SEED / "reglas.json"
-
-SOLO_PAQUETE_DIMENSION = ("vocabulario", "frases")
-SOLO_PAQUETE_REGLA = ("reemplaza",)
-
 
 def huella(datos: bytes) -> str:
     return "sha256:" + hashlib.sha256(datos).hexdigest()
@@ -57,8 +47,7 @@ def lee_fijado(paquete: Path = PAQUETE) -> tuple[dict, dict]:
 
 
 def desde_paquete(recorte: dict, pin: dict) -> dict:
-    """Recorte del paquete -> seed en el formato de siempre."""
-    sin = lambda d, campos: {k: v for k, v in d.items() if k not in campos}  # noqa: E731
+    """Recorte del paquete -> seed: el recorte entero, con su identidad en `_meta`."""
     return {
         "_meta": {
             "descripcion": (
@@ -68,10 +57,7 @@ def desde_paquete(recorte: dict, pin: dict) -> dict:
             ),
             "source_version": f"{pin['nombre']}@{pin['version']} {pin['sha256_recorte']}",
         },
-        "jurisdicciones": recorte["jurisdicciones"],
-        "dimensiones": [sin(d, SOLO_PAQUETE_DIMENSION) for d in recorte["dimensiones"]],
-        "categorias": recorte["categorias"],
-        "reglas": [sin(r, SOLO_PAQUETE_REGLA) for r in recorte["reglas"]],
+        **recorte,
     }
 
 

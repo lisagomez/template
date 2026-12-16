@@ -8,13 +8,10 @@ y que el ambito no cruce con fiscal en ninguna de las dos direcciones.
 import json
 from pathlib import Path
 
-from evaluador import clasificar, evaluar
+from apoyo import CATEGORIAS, REGLAS, banderas, estado, estado_global, evalua, fuentes
 
-SEED = json.loads(
-    (Path(__file__).resolve().parent.parent / "seed" / "reglas.json").read_text(encoding="utf-8")
-)
-REGLAS = SEED["reglas"]
-CATEGORIAS = SEED["categorias"]
+from evaluador import clasificar
+
 
 CATS_COMEX = {
     "PADRON_IMPORTADORES", "DESPACHO_ADUANERO", "REPRESENTACION_ADUANAL",
@@ -27,7 +24,7 @@ CATS_COMEX = {
 def ev(conceptos, **ctx):
     base = {"jurisdiccion": "MX", "dimension": "regulatorio", "regimen": "GENERAL",
             "fecha": "2026-09-02"}
-    return evaluar(conceptos, REGLAS, CATEGORIAS, {**base, **ctx})
+    return evalua(conceptos, {**base, **ctx})
 
 
 # --- clasificacion por categoria ------------------------------------------------
@@ -60,7 +57,7 @@ def test_valor_en_aduana_gana_a_aduana_por_keyword_mas_larga():
 
 def test_padron_permitido_con_fuente_ley_aduanera():
     c = ev([{"descripcion": "Inscripcion en el padron de importadores"}])["conceptos"][0]
-    assert c["estado"] == "permitido"
+    assert estado(c) == "permitido"
     assert c["fuente"]["clave"] == "MX-LADUA-59-PADRON-IMPORTADORES"
     assert "Ley Aduanera" in c["fuente"]["cita"]
     assert "19-11-2025" in c["fuente"]["cita"]
@@ -69,7 +66,7 @@ def test_padron_permitido_con_fuente_ley_aduanera():
 
 def test_representacion_exige_los_cuatro_requisitos_del_representante():
     c = ev([{"descripcion": "Despacho por agencia aduanal"}])["conceptos"][0]
-    assert c["estado"] == "permitido"
+    assert estado(c) == "permitido"
     assert c["fuente"]["clave"] == "MX-LADUA-40-REPRESENTACION"
     checklist = " ".join(c["checklist"])
     for exigencia in ("nacionalidad mexicana", "relacion laboral", "experiencia o conocimientos"):
@@ -78,7 +75,7 @@ def test_representacion_exige_los_cuatro_requisitos_del_representante():
 
 def test_infracciones_es_el_unico_no_permitido_y_va_solo_en_su_categoria():
     c = ev([{"descripcion": "Mercancia de importacion prohibida"}])["conceptos"][0]
-    assert c["estado"] == "no_permitido"
+    assert estado(c) == "no_permitido"
     assert c["fuente"]["clave"] == "MX-LADUA-176-INFRACCIONES"
     # sin conflicto de veredictos: nadie mas dictamina sobre esta categoria
     veredictos = {
@@ -94,7 +91,7 @@ def test_infracciones_es_el_unico_no_permitido_y_va_solo_en_su_categoria():
 
 def test_clasificacion_arancelaria_es_dudoso_y_declara_que_falta_la_tarifa():
     c = ev([{"descripcion": "Clasificacion arancelaria de la mercancia"}])["conceptos"][0]
-    assert c["estado"] == "dudoso"
+    assert estado(c) == "dudoso"
     # dudoso CON fuente: es un limite declarado, no "sin regla aplicable"
     assert c["razon"] != "sin regla aplicable"
     assert c["fuente"] is not None
@@ -103,7 +100,7 @@ def test_clasificacion_arancelaria_es_dudoso_y_declara_que_falta_la_tarifa():
 
 def test_practicas_desleales_es_dudoso_porque_la_resolucion_vive_en_el_dof():
     c = ev([{"descripcion": "Cuota compensatoria por dumping"}])["conceptos"][0]
-    assert c["estado"] == "dudoso"
+    assert estado(c) == "dudoso"
     assert c["razon"] != "sin regla aplicable"
     assert c["fuente"]["clave"] == "MX-LCE-28-62-63-PRACTICAS-DESLEALES"
     assert any("no puede determinar" in b.lower() for b in c["banderas"])
@@ -112,7 +109,7 @@ def test_practicas_desleales_es_dudoso_porque_la_resolucion_vive_en_el_dof():
 def test_rrna_acumula_requisitos_de_sus_cuatro_reglas_sin_contradiccion():
     """Cuatro reglas vivas sobre la misma categoria, todas 'permitido': suman checklist."""
     c = ev([{"descripcion": "Permiso previo de importacion"}])["conceptos"][0]
-    assert c["estado"] == "permitido"
+    assert estado(c) == "permitido"
     assert not any("conflicto" in b.lower() for b in c["banderas"])
     claves = {
         r["clave"] for r in REGLAS
@@ -125,11 +122,12 @@ def test_rrna_acumula_requisitos_de_sus_cuatro_reglas_sin_contradiccion():
 # --- no-cruce de dominio, en ambas direcciones -----------------------------------
 
 def test_concepto_aduanero_en_fiscal_no_se_cuela():
-    r = evaluar([{"descripcion": "Pedimento de importacion"}], REGLAS, CATEGORIAS,
-                {"jurisdiccion": "MX", "dimension": "fiscal", "fecha": "2026-09-02"})
+    # El régimen es obligatorio en el contrato (Hermes rellenaba PM_TITULO_II): cambio declarado al importar.
+    r = evalua([{"descripcion": "Pedimento de importacion"}],
+               {"jurisdiccion": "MX", "dimension": "fiscal", "regimen": "PM_TITULO_II", "fecha": "2026-09-02"})
     c = r["conceptos"][0]
     assert c["categoria"] is None
-    assert c["estado"] == "dudoso"
+    assert estado(c) == "dudoso"
     assert c["razon"] == "sin regla aplicable"
 
 
@@ -140,7 +138,7 @@ def test_concepto_fiscal_en_regulatorio_no_toca_categorias_comex():
 
 def test_comex_solo_cita_fuentes_mx_de_las_dos_leyes():
     r = ev([{"descripcion": "Despacho aduanero de mercancias"}])
-    urls = {f["url"] for f in r["fuentes"]}
+    urls = {f["url"] for f in fuentes(r)}
     assert urls, "debe citar al menos una fuente"
     assert all("diputados.gob.mx" in u for u in urls)
 

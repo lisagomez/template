@@ -1,76 +1,93 @@
-"""Tests F3-B: salud del conocimiento (motor puro + endpoint)."""
+"""La salud del conocimiento (salud.py): la de Hermes en e122f54, sobre el contrato.
+
+Dos caminos que tienen que contar lo mismo sobre el mismo recorte: `salud_conocimiento` (los modelos del contrato) y
+un conteo independiente escrito aquí sobre el JSON crudo, sin importar nada del servicio. Solo un hueco real
+(`sin_reemplazo`) alerta; una regla cerrada con reemplazo no.
+"""
+import json
 from datetime import date
+from pathlib import Path
 
-from evaluador import salud_conocimiento
-from tests.test_api import client  # reusa el TestClient con overrides
+from apoyo import CONOCIMIENTO, conocimiento_con
+
+from salud import salud_conocimiento
+
+RECORTE = json.loads((Path(__file__).resolve().parent.parent / "seed" / "paquete" / "recorte.json").read_text(encoding="utf-8"))
+HOY = date(2026, 12, 16)
 
 
-def _regla(clave, hasta=None, verificar=False, jur="MX", dim="fiscal"):
+def _regla(clave, desde="2014-01-01", hasta=None, verificar=False, jur="MX", dim="fiscal", cat=None):
     return {
         "clave": clave, "jurisdiccion": jur, "dimension": dim,
         "titulo": "t", "texto_resumen": "x", "fuente_cita": f"Cita {clave}",
-        "fuente_url": "https://example.org", "source_version": "v-test",
-        "vigente_desde": "2014-01-01", "vigente_hasta": hasta,
+        "fuente_url": "https://example.org", "vigente_desde": desde, "vigente_hasta": hasta,
         "impactos": [{
-            "categoria": None, "regimen": "GENERAL", "veredicto_base": None,
+            "categoria": cat, "regimen": "GENERAL", "veredicto_base": None if cat is None else "deducible",
             "requisitos": ["r"], "banderas": [],
             "parametros": {"tope": 100, "verificar": True} if verificar else {},
         }],
     }
 
 
+def _conteo_independiente(recorte, hoy):
+    """El segundo camino: sobre el JSON crudo, con comparaciones de texto y sin el servicio."""
+    dia = hoy.isoformat()
+    viva = lambda r: r["vigente_desde"] <= dia and (r["vigente_hasta"] is None or dia <= r["vigente_hasta"])  # noqa: E731
+    cubiertas = {}
+    for r in recorte["reglas"]:
+        if viva(r):
+            cubiertas.setdefault((r["jurisdiccion"], r["dimension"]), set()).update(
+                i["categoria"] for i in r["impactos"] if i["categoria"])
+    cerradas, huecos = 0, 0
+    for r in recorte["reglas"]:
+        if r["vigente_hasta"] is not None and r["vigente_hasta"] < dia:
+            cerradas += 1
+            propias = {i["categoria"] for i in r["impactos"] if i["categoria"]}
+            huecos += bool(propias - cubiertas.get((r["jurisdiccion"], r["dimension"]), set()))
+    sin_cotejar = sum(1 for r in recorte["reglas"] for i in r["impactos"] if i["parametros"].get("verificar") is True)
+    return {"reglas": len(recorte["reglas"]), "cerradas": cerradas, "huecos": huecos, "sin_cotejar": sin_cotejar,
+            "dominios": len(recorte["dominios"]), "corte_mas_viejo": min(d["corte"] for d in recorte["dominios"])}
+
+
+def test_dos_caminos_cuentan_lo_mismo_sobre_el_pin():
+    s = salud_conocimiento(CONOCIMIENTO, ["v"], HOY)
+    otro = _conteo_independiente(RECORTE, HOY)
+    assert s["reglas_total"] == otro["reglas"] == 104
+    assert len(s["reglas_vencidas"]) == otro["cerradas"]
+    assert sum(bool(v["sin_reemplazo"]) for v in s["reglas_vencidas"]) == otro["huecos"]
+    assert len(s["verificar_pendientes"]) == otro["sin_cotejar"]
+    assert len(s["cortes"]) == otro["dominios"] == 19
+    assert s["cortes"][0]["corte"] == otro["corte_mas_viejo"]
+    assert s["alerta"] is (otro["huecos"] > 0)
+
+
 def test_detecta_vencidas_y_pendientes():
-    reglas = [
-        _regla("R-VIVA"),
-        _regla("R-VENCIDA", hasta="2020-12-31"),
-        _regla("R-PENDIENTE", verificar=True),
-        _regla("R-CO", jur="CO"),
-    ]
-    s = salud_conocimiento(reglas, hoy=date(2026, 7, 2))
+    c = conocimiento_con([_regla("R-VIVA"), _regla("R-VENCIDA", hasta="2020-12-31"),
+                          _regla("R-PENDIENTE", verificar=True), _regla("R-CO", jur="CO")])
+    s = salud_conocimiento(c, ["v-test"], date(2026, 7, 2))
     assert [v["clave"] for v in s["reglas_vencidas"]] == ["R-VENCIDA"]
     assert [p["regla"] for p in s["verificar_pendientes"]] == ["R-PENDIENTE"]
     assert "verificar" not in s["verificar_pendientes"][0]["parametros"]
     assert {"jurisdiccion": "CO", "dimension": "fiscal", "reglas": 1} in s["ambitos"]
-    assert s["advertencia"]  # hay pendientes
+    assert s["advertencia"]
 
 
-def test_vencida_con_reemplazo_no_es_hueco_y_sin_reemplazo_si():
-    """Solo-anadir: cerrar una regla no es error si otra viva cubre su categoria hoy."""
-    def con_cat(clave, desde, hasta=None, cat="C1"):
-        r = _regla(clave, hasta=hasta)
-        r["vigente_desde"] = desde
-        r["impactos"][0]["categoria"] = cat
-        return r
-
-    hoy = date(2026, 7, 2)
-    s = salud_conocimiento([con_cat("VIEJA", "2010-01-01", "2025-03-20"), con_cat("NUEVA", "2025-03-21")], hoy=hoy)
-    assert s["reglas_vencidas"] == [{"clave": "VIEJA", "vigente_hasta": "2025-03-20", "sin_reemplazo": []}]
-    s = salud_conocimiento([con_cat("VIEJA", "2010-01-01", "2025-03-20")], hoy=hoy)
-    assert s["reglas_vencidas"][0]["sin_reemplazo"] == ["C1"]
-    # Un reemplazo que todavia no entra en vigor no cubre hoy.
-    s = salud_conocimiento([con_cat("VIEJA", "2010-01-01", "2025-03-20"), con_cat("FUTURA", "2027-01-01")], hoy=hoy)
-    assert s["reglas_vencidas"][0]["sin_reemplazo"] == ["C1"]
+def test_vencida_con_reemplazo_no_alerta_y_sin_reemplazo_si():
+    """Solo añadir: cerrar una regla no es error si otra viva cubre su categoría hoy."""
+    con = conocimiento_con([_regla("R-2010", hasta="2025-03-20", cat="VIATICOS"),
+                            _regla("R-2025", desde="2025-03-21", cat="VIATICOS")])
+    sin = conocimiento_con([_regla("R-2010", hasta="2025-03-20", cat="VIATICOS")])
+    s_con, s_sin = salud_conocimiento(con, ["v"], HOY), salud_conocimiento(sin, ["v"], HOY)
+    assert s_con["reglas_vencidas"][0]["sin_reemplazo"] == [] and s_con["alerta"] is False
+    assert s_sin["reglas_vencidas"][0]["sin_reemplazo"] == ["VIATICOS"] and s_sin["alerta"] is True
 
 
-def test_sin_vencidas_ni_pendientes_sin_advertencia():
-    s = salud_conocimiento([_regla("R-VIVA")], hoy=date(2026, 7, 2))
-    assert s["reglas_vencidas"] == []
-    assert s["advertencia"] is None
+def test_un_ambito_interno_no_expone_su_cita_en_la_salud():
+    regla = _regla("SAP-X", dim="soporte_sap", verificar=True, cat="SAP_DUMP_MESSAGE_TYPE_UNKNOWN")
+    regla["impactos"][0]["veredicto_base"] = "escalar_al_experto"
+    s = salud_conocimiento(conocimiento_con([regla]), ["v"], HOY)
+    assert s["verificar_pendientes"][0]["cita"] is None
 
 
-def test_endpoint_salud_conocimiento():
-    r = client.get("/salud-conocimiento")
-    assert r.status_code == 200
-    body = r.json()
-    # 98 del corte congelado + la LFPDPPP de 2010, de vuelta y cerrada (paquete de conocimiento 0.2.0)
-    assert body["reglas_total"] == 99
-    # Cerrada CON reemplazo (la LFPDPPP 2025 cubre su categoria hoy): no es hueco ni alarma
-    assert body["reglas_vencidas"] == [
-        {"clave": "MX-LFPDPPP-21-CONFIDENCIALIDAD", "vigente_hasta": "2025-03-20", "sin_reemplazo": []}
-    ]
-    assert body["verificar_pendientes"], "el seed v2 tiene montos por cotejar"
-    ambitos = {(a["jurisdiccion"], a["dimension"]) for a in body["ambitos"]}
-    assert {
-        ("MX", "fiscal"), ("MX", "contable"), ("MX", "contractual"),
-        ("MX", "regulatorio"), ("CO", "fiscal"), ("MX", "datos-personales"),
-    } <= ambitos
+def test_la_identidad_mixta_se_ve_en_la_salud():
+    assert salud_conocimiento(CONOCIMIENTO, ["b", "a", "a"], HOY)["source_versions"] == ["a", "b"]

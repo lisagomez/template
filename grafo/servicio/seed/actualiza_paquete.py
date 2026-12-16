@@ -63,8 +63,11 @@ def main() -> int:
         print(f"PAQUETE: FALLO — {e}", file=sys.stderr)
         return 1
 
-    viejo_crudo = desde_paquete.SEED_JSON.read_bytes()
-    viejo = json.loads(viejo_crudo)
+    # Lo viejo es el recorte vendorizado hoy, elevado igual que el nuevo: así compara el mismo motor del contrato
+    # sobre los dos, sin depender del formato de reglas.json de antes.
+    recorte_viejo, pin_viejo = desde_paquete.lee_fijado()
+    viejo_crudo = (desde_paquete.PAQUETE / "recorte.json").read_bytes()
+    viejo = desde_paquete.desde_paquete(recorte_viejo, pin_viejo)
     nuevo = desde_paquete.desde_paquete(recorte, pin)
     errores = gen.validar(nuevo)
     if errores:
@@ -80,7 +83,7 @@ def main() -> int:
             "Se declara y se firma en BITACORA-CDC.md; se regenera en cada subida."
         ),
         "hacia": {"version": pin["version"], "sha256_recorte": pin["sha256_recorte"]},
-        "desde": {"sha256_reglas": desde_paquete.huella(viejo_crudo), "reglas": len(viejo["reglas"])},
+        "desde": {"version": pin_viejo["version"], "sha256_recorte": desde_paquete.huella(viejo_crudo), "reglas": len(viejo["reglas"])},
         **medido,
     }
 
