@@ -10,13 +10,15 @@ bitácora. Toda respuesta sin veredicto es un `FalloServicio` tipado, que no tie
 Sin `from __future__ import annotations`: FastAPI lee las anotaciones de las rutas en tiempo de ejecución.
 """
 
+import os
 from collections.abc import Callable
 from datetime import date
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Header, Query, Request, Response
+from fastapi import Depends, FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 import db
 from db import Fila
@@ -57,7 +59,9 @@ def nucleo_por_defecto(ajustes: Callable[[], Ajustes] = Ajustes.del_entorno) -> 
 
 
 def crea_app(nucleo: Nucleo | None = None, ajustes: Callable[[], Ajustes] = Ajustes.del_entorno) -> FastAPI:
-    app = FastAPI(title="grafo", version="3.0.0", description=DESCRIPCION)
+    # El host real: la red interna del compose por defecto; GRAFO_URL_SERVIDOR para quien lo alcance por otro sitio.
+    servidor = {"url": os.environ.get("GRAFO_URL_SERVIDOR", "http://grafo:3000"), "description": "el grafo en su red"}
+    app = FastAPI(title="grafo", version="3.0.0", description=DESCRIPCION, servers=[servidor])
     n = nucleo or nucleo_por_defecto(ajustes)
 
     @app.exception_handler(Fallo)
@@ -69,8 +73,10 @@ def crea_app(nucleo: Nucleo | None = None, ajustes: Callable[[], Ajustes] = Ajus
         detalle = "; ".join(f"{'.'.join(str(x) for x in err['loc'])}: {err['msg']}" for err in e.errors())
         return JSONResponse({"tipo": "pregunta_invalida", "detalle": detalle}, status_code=422)
 
-    def vertical(authorization: Annotated[str | None, Header()] = None) -> Vertical:
-        v = ajustes().vertical_de(authorization)
+    portador = HTTPBearer(auto_error=False, description="El token de una vertical (negocio o clientes)")
+
+    def vertical(credencial: Annotated[HTTPAuthorizationCredentials | None, Depends(portador)]) -> Vertical:
+        v = ajustes().vertical_de(f"Bearer {credencial.credentials}" if credencial else None)
         if v is None:
             raise Fallo("no_autorizado", "falta el token de una vertical (Authorization: Bearer …)", 401)
         return v
@@ -133,7 +139,9 @@ def _rutas_de_conocimiento(app: FastAPI, n: Nucleo) -> None:
         return [DominioItem.model_validate(d.model_dump(include=campos)) for d in n.servido().conocimiento.dominios]
 
 
-def _rutas_de_evaluacion(app: FastAPI, n: Nucleo, vertical: Callable[[str | None], Vertical]) -> None:
+def _rutas_de_evaluacion(
+    app: FastAPI, n: Nucleo, vertical: Callable[[HTTPAuthorizationCredentials | None], Vertical]
+) -> None:
     QuienPregunta = Annotated[Vertical, Depends(vertical)]
 
     @app.post("/evaluaciones", response_model=EvaluacionPublicada, tags=["evaluaciones"], responses=CON_FALLO)
