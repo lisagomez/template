@@ -50,7 +50,7 @@ def _acentua(texto: str) -> str:
 
 
 def _ambitos(seed: dict[str, Any]) -> dict[str, list[tuple[str, str]]]:
-    return {k: [tuple(a) for a in v] for k, v in diferencias._ambitos_por_categoria(seed).items()}
+    return diferencias._ambitos_por_categoria(seed)
 
 
 def _regimenes(seed: dict[str, Any], categoria: str) -> list[str]:
@@ -66,7 +66,7 @@ def _fecha_viva(seed: dict[str, Any], categoria: str) -> str:
 def casos_del_contrato(seed: dict[str, Any]) -> list[Caso]:
     ambitos = _ambitos(seed)
     categorias = sorted(seed["categorias"], key=lambda c: c["clave"])
-    casos: list[Caso] = []
+    casos: list[tuple[str, dict[str, Any]]] = []
     for n, cat in enumerate(categorias):
         otra = categorias[(n + 1) % len(categorias)]["clave"]
         kw, viva = cat["keywords"][0], _fecha_viva(seed, cat["clave"])
@@ -92,7 +92,7 @@ def casos_del_contrato(seed: dict[str, Any]) -> list[Caso]:
 
 def _topes(seed: dict[str, Any], ambitos: dict[str, list[tuple[str, str]]]) -> list[tuple[str, dict[str, Any]]]:
     kw_de = {c["clave"]: c["keywords"][0] for c in seed["categorias"]}
-    casos = []
+    casos: list[tuple[str, dict[str, Any]]] = []
     for r in seed["reglas"]:
         for i in r["impactos"]:
             tope, cat = i.get("tope_monto"), i.get("categoria")
@@ -112,7 +112,7 @@ def _varios_conceptos(
     for cat in categorias:
         for amb in ambitos.get(cat["clave"], []):
             por_ambito.setdefault(amb, []).append(cat["keywords"][0])
-    casos = []
+    casos: list[tuple[str, dict[str, Any]]] = []
     for amb, kws in sorted(por_ambito.items()):
         conceptos = [{"descripcion": k} for k in kws[:3]] + [{"descripcion": "compra de flores para la oficina"}]
         casos.append(("varios", _pregunta(amb, conceptos)))
@@ -134,7 +134,7 @@ def casos_sinteticos() -> list[Caso]:
         ("sin_regla", [{"descripcion": "nada que ver"}], "R1"),
     ]
     casos = [(f, _pregunta(amb, c, fecha="2026-06-01", regimen=r)) for f, c, r in textos]
-    for importe in (1000.0, 1000.004, 1000.005, 1234.565, 0.125, 2_500_000.5, 1e7 + 0.015):
+    for importe in (1000.0, 1000.004, 1000.005, 1234.565, 0.125, 2_500_000.5, 1e7 + 0.015, 1e27):
         conceptos = [{"descripcion": "comida de trabajo", "importe": importe}]
         casos.append(("tope", _pregunta(amb, conceptos, fecha="2026-06-01", regimen="R1")))
     casos.append(
@@ -152,6 +152,10 @@ def casos_sinteticos() -> list[Caso]:
             ),
         )
     )
+    # `null` explícito en un opcional: los dos motores se niegan (Zod `.optional()` no admite null).
+    nulo_fecha = {"jurisdiccion": "MX", "dimension": "prueba", "regimen": "R1", "fecha": None}
+    casos.append(("null", {"contexto": nulo_fecha, "conceptos": [{"descripcion": "pago de licencia"}]}))
+    casos.append(("null", _pregunta(amb, [{"descripcion": "comida de trabajo", "importe": None}], regimen="R1")))
     return [
         {"id": f"sintetico-{familia}-{n + 1:04d}", "familia": familia, "entrada": e}
         for n, (familia, e) in enumerate(casos)

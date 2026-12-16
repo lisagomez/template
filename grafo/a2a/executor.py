@@ -59,18 +59,21 @@ def solicitud_desde_mensaje(message: Message | None) -> Solicitud:
 
 
 def sin_fuente_por_error(evaluacion: Solicitud) -> list[str]:
-    """Los conceptos con veredicto y sin fuente que NO son de cita interna: lo que no se entrega."""
+    """Los conceptos que no se entregan, por tener una forma incoherente (ver `_incoherente`)."""
     conceptos = evaluacion.get("conceptos")
     if not isinstance(conceptos, list):
         return ["(sin conceptos)"]
-    return [
-        str(c.get("descripcion"))
-        for c in conceptos
-        if isinstance(c, dict)
-        and c.get("veredicto") is not None
-        and c.get("fuente") is None
-        and c.get("cita") != "interna"
-    ]
+    return [str(c.get("descripcion")) if isinstance(c, dict) else "?" for c in conceptos if _incoherente(c)]
+
+
+def _incoherente(c: object) -> bool:
+    """Incoherente: veredicto sin fuente ni cita interna, fuente en un concepto interno, o veredicto sin regla."""
+    if not isinstance(c, dict):
+        return True
+    sin_fuente = c.get("veredicto") is not None and c.get("fuente") is None and c.get("cita") != "interna"
+    interna_con_fuente = c.get("cita") == "interna" and c.get("fuente") is not None
+    veredicto_sin_regla = c.get("veredicto") is not None and c.get("motivo") != "regla"
+    return bool(sin_fuente or interna_con_fuente or veredicto_sin_regla)
 
 
 class GrafoExecutor(AgentExecutor):
@@ -112,14 +115,20 @@ class GrafoExecutor(AgentExecutor):
             return f"grafo no disponible: {type(exc).__name__}", None
         if respuesta.status_code != 200:
             return f"el grafo no dio veredicto ({respuesta.status_code}): {self._detalle_error(respuesta)}", None
-        evaluacion = respuesta.json()
+        try:
+            evaluacion = respuesta.json()
+        except ValueError:
+            return "respuesta del grafo ilegible (no es JSON): no se entrega", None
         if not isinstance(evaluacion, dict) or not evaluacion.get("disclaimer") or not evaluacion.get("identidad"):
             return "respuesta del grafo sin disclaimer o sin identidad: no se entrega", None
         if "fuentes" not in evaluacion:
             return "respuesta del grafo sin fuentes: no se entrega", None
         sin = sin_fuente_por_error(evaluacion)
         if sin:
-            return f"respuesta del grafo con veredicto sin fuente y sin cita interna: no se entrega ({sin})", None
+            return (
+                f"respuesta del grafo incoherente (veredicto sin fuente o fuente interna): no se entrega ({sin})",
+                None,
+            )
         return "", evaluacion
 
     async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:

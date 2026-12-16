@@ -23,6 +23,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 SEED = Path(__file__).resolve().parent
 PAQUETE = SEED / "paquete"
@@ -33,7 +34,7 @@ def huella(datos: bytes) -> str:
     return "sha256:" + hashlib.sha256(datos).hexdigest()
 
 
-def lee_fijado(paquete: Path = PAQUETE) -> tuple[dict, dict]:
+def lee_fijado(paquete: Path = PAQUETE) -> tuple[dict[str, Any], dict[str, Any]]:
     """(recorte, pin), comprobando que el recorte es exactamente el que el pin fija."""
     pin = json.loads((paquete / "PIN.json").read_text(encoding="utf-8"))
     crudo = (paquete / "recorte.json").read_bytes()
@@ -48,7 +49,7 @@ def lee_fijado(paquete: Path = PAQUETE) -> tuple[dict, dict]:
     return recorte, pin
 
 
-def desde_paquete(recorte: dict, pin: dict) -> dict:
+def desde_paquete(recorte: dict[str, Any], pin: dict[str, Any]) -> dict[str, Any]:
     """Recorte del paquete -> seed: el recorte entero, con su identidad en `_meta`."""
     return {
         "_meta": {
@@ -63,7 +64,7 @@ def desde_paquete(recorte: dict, pin: dict) -> dict:
     }
 
 
-def texto(seed: dict) -> str:
+def texto(seed: dict[str, Any]) -> str:
     return json.dumps(seed, ensure_ascii=False, indent=2) + "\n"
 
 

@@ -12,6 +12,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 SEED_DIR = Path(__file__).resolve().parent.parent / "seed"
 sys.path.insert(0, str(SEED_DIR))
 import desde_paquete  # noqa: E402
@@ -30,12 +32,8 @@ def test_el_recorte_editado_a_mano_no_casa_con_el_pin(tmp_path):
     (tmp_path / "PIN.json").write_text(json.dumps(PIN), encoding="utf-8")
     tocado = (desde_paquete.PAQUETE / "recorte.json").read_text(encoding="utf-8").replace("Deber", "Deber ", 1)
     (tmp_path / "recorte.json").write_text(tocado, encoding="utf-8")
-    try:
+    with pytest.raises(ValueError, match="huella"):
         desde_paquete.lee_fijado(tmp_path)
-    except ValueError as e:
-        assert "huella" in str(e)
-    else:
-        raise AssertionError("un recorte editado paso por el del pin")
 
 
 def test_source_version_es_la_identidad_del_conocimiento_servido():

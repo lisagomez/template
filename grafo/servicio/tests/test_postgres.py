@@ -70,16 +70,33 @@ def test_ningun_rol_del_grafo_es_superusuario_ni_salta_la_rls(pg):
             "select rolname, rolsuper, rolbypassrls, rolcreaterole, rolcreatedb from pg_roles "
             "where rolname like 'grafo\\_%' order by rolname"
         ).fetchall()
-    assert [f[0] for f in filas] == sorted(migra.ROLES)
+    assert [f[0] for f in filas] == sorted([*migra.ROLES, "grafo_bitacora"])
     assert all(f[1:] == (False, False, False, False) for f in filas), filas
 
 
 def test_el_servicio_y_las_verticales_no_son_duenos_de_nada(pg):
     with psycopg.connect(pg.admin) as con:
         duenos = con.execute(
-            "select distinct tableowner from pg_tables where schemaname in ('conocimiento', 'bitacora')"
+            "select schemaname, tableowner from pg_tables where schemaname in ('conocimiento', 'bitacora')"
         ).fetchall()
-    assert duenos == [("grafo_migrador",)]
+        login = con.execute("select rolcanlogin from pg_roles where rolname = 'grafo_bitacora'").fetchone()
+    assert {d[1] for d in duenos if d[0] == "conocimiento"} == {"grafo_migrador"}
+    assert {d[1] for d in duenos if d[0] == "bitacora"} == {"grafo_bitacora"}
+    assert login == (False,)
+
+
+@pytest.mark.parametrize(
+    "orden",
+    [
+        "alter table bitacora.evaluaciones disable trigger solo_anadir",
+        "alter table bitacora.evaluaciones no force row level security",
+        "drop table bitacora.evaluaciones",
+    ],
+)
+def test_ni_el_migrador_puede_desarmar_la_bitacora(pg, orden):
+    """Hallazgo del revisor: cuando el migrador era el dueño, podía desactivar el disparador o borrar la tabla."""
+    with psycopg.connect(pg.dsn("grafo_migrador")) as con, pytest.raises(psycopg.errors.InsufficientPrivilege):
+        con.execute(orden)
 
 
 def test_el_servicio_no_ve_la_bitacora_y_las_verticales_no_tocan_el_conocimiento(pg):
@@ -134,15 +151,16 @@ def test_la_bitacora_es_de_solo_anadir_incluso_para_el_superusuario(pg, orden):
         con.execute(orden)
 
 
-def test_al_dueno_la_rls_forzada_no_le_deja_tocar_ninguna_fila(pg):
+def test_el_migrador_no_toca_ninguna_fila_de_la_bitacora(pg):
     _guarda(pg, "grafo_negocio")
     with psycopg.connect(pg.admin) as con:
         antes = con.execute(
             "select count(*), count(*) filter (where identidad = 'otra') from bitacora.evaluaciones"
         ).fetchone()
     with psycopg.connect(pg.dsn("grafo_migrador"), autocommit=True) as con:
-        assert con.execute("update bitacora.evaluaciones set identidad = 'otra'").rowcount == 0
-        assert con.execute("delete from bitacora.evaluaciones").rowcount == 0
+        for orden in ("update bitacora.evaluaciones set identidad = 'otra'", "delete from bitacora.evaluaciones"):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                con.execute(orden)
     with psycopg.connect(pg.admin) as con:
         despues = con.execute(
             "select count(*), count(*) filter (where identidad = 'otra') from bitacora.evaluaciones"
@@ -158,6 +176,7 @@ def test_resembrar_no_borra_la_bitacora(pg):
         len(db.lista_evaluaciones(pg.dsn("grafo_clientes"), 100)),
     )
     migra.aplica(pg.credenciales, "01-schema.sql")
+    migra.aplica_bitacora(pg.credenciales)
     migra.aplica(pg.credenciales, "02-seed.sql")
     despues = (
         len(db.lista_evaluaciones(pg.dsn("grafo_negocio"), 100)),

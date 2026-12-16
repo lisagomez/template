@@ -8,7 +8,7 @@ RUN pip install --no-cache-dir --require-hashes -r requirements.lock \
  && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin grafo
 
 COPY ajustes.py app.py bitacora.py contrato.py db.py evaluador.py migra.py nucleo.py publica.py salud.py schemas.py valida.py ./
-COPY seed/01-schema.sql seed/02-seed.sql ./seed/
+COPY seed/01-schema.sql seed/01-bitacora.sql seed/02-seed.sql ./seed/
 
 USER 10001
 EXPOSE 3000

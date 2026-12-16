@@ -1,6 +1,7 @@
-"""La evidencia en vivo del perfil `grafo`, tomada desde DENTRO de la red del compose (no hay puertos publicados).
+"""La evidencia en vivo del perfil `grafo`, tomada desde DENTRO de la red del compose (sin puertos publicados).
 
-Solo librería estándar: corre en cualquier contenedor del perfil con `docker compose exec -T <servicio> python - <modo>`.
+Solo librería estándar. Corre en cualquier contenedor del perfil:
+`docker compose exec -T <servicio> python - <modo>`.
 Los tokens se leen del entorno del contenedor y no se imprimen.
 
 Modos:
@@ -62,9 +63,8 @@ def servicio() -> None:
     print("GET /health →", pide(f"{base}/health"))
     estado, spec = pide(f"{base}/openapi.json")
     rutas = sorted(spec["paths"]) if isinstance(spec, dict) else spec
-    print(
-        f"GET /openapi.json → {estado}, título {spec.get('info', {}).get('title') if isinstance(spec, dict) else '?'}, rutas: {rutas}"
-    )
+    titulo = spec.get("info", {}).get("title") if isinstance(spec, dict) else "?"
+    print(f"GET /openapi.json → {estado}, título {titulo}, rutas: {rutas}")
     ids = []
     for dim in PREGUNTAS:
         estado, r = pide(f"{base}/evaluaciones", pregunta(dim), token)
@@ -80,13 +80,13 @@ def servicio() -> None:
     if isinstance(s, dict):
         print(
             f"GET /salud-conocimiento → {estado} reglas={s['reglas_total']} vencidas={len(s['reglas_vencidas'])} "
-            f"alerta={s['alerta']} cortes={len(s['cortes'])} (el más viejo: {s['cortes'][0]}) source_versions={s['source_versions']}"
+            f"alerta={s['alerta']} cortes={len(s['cortes'])} (el más viejo: {s['cortes'][0]}) "
+            f"source_versions={s['source_versions']}"
         )
     print("POST reproduccion →", pide(f"{base}/evaluaciones/{ids[0]}/reproduccion", {}, token))
     estado, lista = pide(f"{base}/evaluaciones?limit=100", token=os.environ["GRAFO_TOKEN_CLIENTES"])
-    print(
-        f"GET /evaluaciones como clientes → {estado}, {len(lista) if isinstance(lista, list) else lista} filas (todas las de arriba son de negocio)"
-    )
+    filas = len(lista) if isinstance(lista, list) else lista
+    print(f"GET /evaluaciones como clientes → {estado}, {filas} filas (todas las de arriba son de negocio)")
 
 
 def tarea_a2a(base: str, datos: Json) -> Json:

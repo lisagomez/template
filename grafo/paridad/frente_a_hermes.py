@@ -44,7 +44,8 @@ def motor_de_hermes() -> ModuleType:
     with tempfile.NamedTemporaryFile("w", suffix=".py", encoding="utf-8", delete=False) as f:
         f.write(_git_show(f"{RUTA_HERMES}/evaluador.py"))
     spec = importlib.util.spec_from_file_location("evaluador_hermes_e122f54", f.name)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     modulo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modulo)
     Path(f.name).unlink()
@@ -84,7 +85,7 @@ def a_salida_hermes(r: dict[str, Any], disclaimer: str) -> dict[str, Any]:
 
 
 def _sin_orden(s: dict[str, Any]) -> dict[str, Any]:
-    ordena = lambda xs: sorted(xs, key=lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False))  # noqa: E731
+    ordena = diferencias.ordena
     return {
         **s,
         "conceptos": [
@@ -102,7 +103,8 @@ def mide() -> dict[str, Any]:
     seed_nuevo = json.loads((SERVICIO / "seed" / "reglas.json").read_text(encoding="utf-8"))
     c = Conocimiento.model_validate({k: v for k, v in seed_nuevo.items() if k != "_meta"})
     casos = diferencias.construye_casos(seed_hermes, diferencias.FECHA)
-    orden, contenido = [], []
+    orden: list[str] = []
+    contenido: list[str] = []
     for caso in casos:
         e = caso["entrada"]
         antes = hermes.evaluar(e["conceptos"], seed_hermes["reglas"], seed_hermes["categorias"], e["contexto"])

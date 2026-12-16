@@ -2,8 +2,11 @@
 
 Los nombres de campo de la API de Hermes que no cambiaron de significado se quedan: `contexto`, `conceptos`,
 `descripcion`, `categoria`, `razon`, `fuente`, `banderas`, `checklist`, `banderas_rojas`, `fuentes`, `disclaimer`,
-`id`, `source_versions`… Lo que cambia, declarado: `estado` (un `dudoso` que también era el fallo) se sustituye por
-`veredicto` y `motivo` en cada concepto y por `veredicto_global`. Se añaden `identidad`, `cita` y `corte`.
+`id`, `source_versions`… Lo que cambia está declarado (la lista entera, en grafo/docs/decisiones.md):
+- `estado`, un `dudoso` que también era el fallo, se sustituye por `veredicto` y `motivo` en cada concepto y por
+  `veredicto_global`; se añaden `identidad`, `cita` y `corte`;
+- en `GET /evaluaciones`, `created_at` pasa a `creada` y `salida` a `respuesta`;
+- `/reglas` pierde `source_version`, y `/dimensiones` gana su vocabulario.
 """
 
 from __future__ import annotations
@@ -175,7 +178,7 @@ class ReglaPublicada(Api):
     jurisdiccion: str
     dimension: str
     titulo: str
-    texto_resumen: str
+    texto_resumen: str | None = Field(description="null si la regla es de un dominio de cita interna")
     fuente_cita: str | None = Field(None, description="null si la regla es de un dominio de cita interna")
     fuente_url: str | None = Field(None, description="null si la regla es de un dominio de cita interna")
     vigente_desde: str
@@ -183,4 +186,4 @@ class ReglaPublicada(Api):
     reemplaza: str | None = None
     vigente: bool = Field(description="Evaluada a la `fecha` pedida")
     cita: Literal["publica", "interna"]
-    impactos: list[ImpactoRegla]
+    impactos: list[ImpactoRegla] = Field(description="Vacío si la regla es de un dominio de cita interna")

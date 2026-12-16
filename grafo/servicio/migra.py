@@ -6,7 +6,8 @@ Tres pasos, en orden:
    - grafo_migrador (dueño de los esquemas, solo para migrar y sembrar);
    - grafo_servicio (lee el conocimiento);
    - grafo_negocio y grafo_clientes (su bitácora).
-2. `esquema`: 01-schema.sql como grafo_migrador.
+2. `esquema`: 01-schema.sql (el conocimiento) como grafo_migrador, y 01-bitacora.sql como su dueño sin login,
+   grafo_bitacora: nadie que se conecte, tampoco el migrador, puede desactivar su disparador ni borrarla.
 3. `siembra`: 02-seed.sql como grafo_migrador. Es una transacción, no borra reglas y no toca la bitácora: resembrar
    no es recrear el volumen.
 
@@ -71,6 +72,17 @@ def crea_roles(c: Credenciales) -> None:
                 sql.SQL("grant connect on database {} to {}").format(sql.Identifier(str(base)), sql.Identifier(rol))
             )
         con.execute(sql.SQL("revoke create on schema public from public"))
+        # El dueño de la bitácora no inicia sesión: solo el superusuario puede actuar como él (`set role`).
+        if not con.execute("select 1 from pg_roles where rolname = 'grafo_bitacora'").fetchone():
+            con.execute("create role grafo_bitacora nologin nosuperuser nobypassrls nocreaterole nocreatedb")
+        con.execute(sql.SQL("grant create on database {} to grafo_bitacora").format(sql.Identifier(str(base))))
+
+
+def aplica_bitacora(c: Credenciales) -> None:
+    """01-bitacora.sql como grafo_bitacora: el superusuario se pone su rol para que sea el dueño de todo."""
+    with psycopg.connect(c.admin, autocommit=True) as con:
+        con.execute("set role grafo_bitacora")
+        con.execute((SEED / "01-bitacora.sql").read_text(encoding="utf-8"))
 
 
 def aplica(c: Credenciales, archivo: str) -> None:
@@ -86,7 +98,8 @@ def main(argv: list[str]) -> int:
         print("roles: grafo_migrador, grafo_servicio, grafo_negocio, grafo_clientes (sin BYPASSRLS ni SUPERUSER)")
     if paso in ("esquema", "todo"):
         aplica(c, "01-schema.sql")
-        print("esquema: conocimiento y bitacora aplicados como grafo_migrador")
+        aplica_bitacora(c)
+        print("esquema: conocimiento (dueño grafo_migrador) y bitacora (dueño grafo_bitacora, sin login)")
     if paso in ("siembra", "todo"):
         aplica(c, "02-seed.sql")
         print("siembra: 02-seed.sql aplicado en una transacción; la bitácora no se tocó")

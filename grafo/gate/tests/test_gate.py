@@ -11,19 +11,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app import MAX_BODY, crear_app
 
 TOKEN = "t" * 40
+TOKEN_GRAFO = "vertical-" + "v" * 40
 UPSTREAM = "http://grafo:3000"
 
 
 def transporte_ok(respuesta_json: dict | None = None, status: int = 200) -> httpx.MockTransport:
+    """Un upstream que, como el grafo real, NO evalúa sin el token de una vertical."""
+
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url == f"{UPSTREAM}/evaluaciones"
+        if request.headers.get("authorization") != f"Bearer {TOKEN_GRAFO}":
+            return httpx.Response(401, json={"tipo": "no_autorizado", "detalle": "falta el token"})
         return httpx.Response(status, json=respuesta_json or {"conceptos": [], "disclaimer": "x"})
 
     return httpx.MockTransport(handler)
 
 
 def cliente(transport: httpx.AsyncBaseTransport | None = None) -> TestClient:
-    return TestClient(crear_app(token=TOKEN, upstream=UPSTREAM, transport=transport))
+    return TestClient(crear_app(token=TOKEN, upstream=UPSTREAM, transport=transport, token_grafo=TOKEN_GRAFO))
 
 
 # --- fail-closed -------------------------------------------------------------
@@ -31,12 +36,25 @@ def cliente(transport: httpx.AsyncBaseTransport | None = None) -> TestClient:
 
 def test_sin_token_no_arranca():
     with pytest.raises(RuntimeError, match="fail-closed"):
-        crear_app(token="", upstream=UPSTREAM)
+        crear_app(token="", upstream=UPSTREAM, token_grafo=TOKEN_GRAFO)
 
 
 def test_token_corto_no_arranca():
     with pytest.raises(RuntimeError, match="fail-closed"):
-        crear_app(token="corto", upstream=UPSTREAM)
+        crear_app(token="corto", upstream=UPSTREAM, token_grafo=TOKEN_GRAFO)
+
+
+def test_sin_el_token_de_una_vertical_no_arranca():
+    """Sin él, el grafo devolvería 401 a todo lo que pase por la puerta (hallazgo del revisor)."""
+    with pytest.raises(RuntimeError, match="fail-closed"):
+        crear_app(token=TOKEN, upstream=UPSTREAM, token_grafo="")
+
+
+def test_un_caracter_no_ascii_en_la_cabecera_es_401_y_no_500():
+    r = cliente(transporte_ok()).post(
+        "/evaluaciones", json={"x": 1}, headers={"Authorization": ("Bearer é" + "x" * 40).encode()}
+    )
+    assert r.status_code == 401
 
 
 # --- auth --------------------------------------------------------------------

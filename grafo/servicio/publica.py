@@ -6,7 +6,10 @@ aquí. En un dominio de cita `interna` la fuente no se expone:
 - un concepto lleva `cita: "interna"`, `fuente: null` y `fuentes: []`, y su cita se tacha también dentro de la razón,
   las banderas y el checklist. `cita` es lo que hace que «sin fuente por política» nunca se lea como «sin fuente por
   error»;
-- una regla de un ámbito interno sale sin `fuente_cita` ni `fuente_url`.
+- una regla de un ámbito interno sale en `GET /reglas` sin `fuente_cita`, `fuente_url`, `texto_resumen` ni impactos:
+  ahí solo consta que existe, y su contenido sale evaluando, con el token de una vertical;
+- cada fuente se juzga por la cita de SU regla: una regla general de un ámbito interno no sale ni en un concepto
+  público.
 
 Ante la duda, interna: una regla general (sin categoría) de un ámbito con algún dominio interno no expone su fuente,
 y un concepto sin dominio (sin regla, clasificación dudosa) en un ámbito con dominios internos tampoco.
@@ -47,22 +50,30 @@ def _tacha(texto: str, secretos: list[str]) -> str:
     return texto
 
 
-def _publica_concepto(c: ConceptoEvaluado, cita: Cita) -> ConceptoPublicado:
-    if cita == "publica":
-        return ConceptoPublicado.model_validate({**c.model_dump(), "cita": cita})
+def _publica_concepto(c: ConceptoEvaluado, cita: Cita, internas: set[str]) -> ConceptoPublicado:
+    """Cada fuente se juzga por la cita de SU regla: una general interna no sale ni en un concepto público."""
+    if c.fuente is not None and c.fuente.clave in internas:
+        cita = "interna"  # si la regla rectora es interna, el concepto entero lo es
     fuentes = ([c.fuente] if c.fuente else []) + c.fuentes
-    secretos = sorted({x for f in fuentes for x in (f.cita, f.url)}, key=len, reverse=True)
+    retenidas = fuentes if cita == "interna" else [f for f in fuentes if f.clave in internas]
+    if not retenidas:
+        return ConceptoPublicado.model_validate({**c.model_dump(), "cita": cita})
+    secretos = sorted({x for f in retenidas for x in (f.cita, f.url)}, key=len, reverse=True)
     return ConceptoPublicado.model_validate(
         {
             **c.model_dump(),
-            "fuente": None,
-            "fuentes": [],
+            "fuente": None if cita == "interna" else c.fuente,
+            "fuentes": [] if cita == "interna" else [f for f in c.fuentes if f.clave not in internas],
             "razon": _tacha(c.razon, secretos),
             "banderas": [_tacha(b, secretos) for b in c.banderas],
             "checklist": [_tacha(x, secretos) for x in c.checklist],
             "cita": cita,
         }
     )
+
+
+def reglas_internas(conocimiento: Conocimiento) -> set[str]:
+    return {r.clave for r in conocimiento.reglas if cita_de_regla(conocimiento, r) == "interna"}
 
 
 def publica_resultado(resultado: Resultado, conocimiento: Conocimiento) -> Publicado:
@@ -72,7 +83,10 @@ def publica_resultado(resultado: Resultado, conocimiento: Conocimiento) -> Publi
     internas.
     """
     ambito = (resultado.contexto.jurisdiccion, resultado.contexto.dimension)
-    conceptos = [_publica_concepto(c, _cita_del_concepto(c, ambito, conocimiento)) for c in resultado.conceptos]
+    internas = reglas_internas(conocimiento)
+    conceptos = [
+        _publica_concepto(c, _cita_del_concepto(c, ambito, conocimiento), internas) for c in resultado.conceptos
+    ]
     fuentes: dict[str, Fuente] = {}
     for c in conceptos:
         for f in c.fuentes:
@@ -93,12 +107,13 @@ def publica_regla(regla: Regla, conocimiento: Conocimiento, dia: str) -> ReglaPu
     """La regla para `GET /reglas`, con `vigente` evaluada a `dia`, y sin fuente si su ámbito es interno."""
     cita = cita_de_regla(conocimiento, regla)
     publica = cita == "publica"
+    # De una regla interna solo se lista que existe: su contenido sale evaluando, con el token de una vertical.
     return ReglaPublicada(
         clave=regla.clave,
         jurisdiccion=regla.jurisdiccion,
         dimension=regla.dimension,
         titulo=regla.titulo,
-        texto_resumen=regla.texto_resumen,
+        texto_resumen=regla.texto_resumen if publica else None,
         fuente_cita=regla.fuente_cita if publica else None,
         fuente_url=regla.fuente_url if publica else None,
         vigente_desde=regla.vigente_desde,
@@ -106,5 +121,5 @@ def publica_regla(regla: Regla, conocimiento: Conocimiento, dia: str) -> ReglaPu
         reemplaza=regla.reemplaza,
         vigente=regla.vigente_desde <= dia and (regla.vigente_hasta is None or dia <= regla.vigente_hasta),
         cita=cita,
-        impactos=[ImpactoRegla.model_validate(i.model_dump()) for i in regla.impactos],
+        impactos=[ImpactoRegla.model_validate(i.model_dump()) for i in regla.impactos] if publica else [],
     )

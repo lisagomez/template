@@ -22,7 +22,10 @@ def test_reglas_completas_con_seed_real():
     reglas = c.get("/reglas").json()
     assert len(reglas) == len(SEED["reglas"]) == 104
     assert {r["cita"] for r in reglas} == {"publica", "interna"}
-    assert all(r["impactos"] for r in reglas)
+    assert all(r["impactos"] and r["texto_resumen"] for r in reglas if r["cita"] == "publica")
+    # De una regla interna solo consta que existe: su contenido sale evaluando, con token.
+    internas = [r for r in reglas if r["cita"] == "interna"]
+    assert len(internas) == 5 and all(not r["impactos"] and r["texto_resumen"] is None for r in internas)
 
 
 def test_reglas_filtro_por_jurisdiccion_y_dimension():

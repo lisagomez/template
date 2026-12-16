@@ -32,7 +32,11 @@ class Cargado:
 
 
 def _conecta(dsn: str) -> psycopg.Connection[Fila]:
-    return psycopg.connect(dsn, row_factory=dict_row, connect_timeout=TIEMPO_DE_CONEXION_S)
+    """Con DSN vacío libpq usaría PGHOST/PGUSER del entorno: eso no es una configuración, es un accidente."""
+    if not dsn:
+        raise RuntimeError("DSN vacío: falta configurar la conexión")
+    opciones = f"-c statement_timeout={TIEMPO_DE_CONEXION_S * 1000}"
+    return psycopg.connect(dsn, row_factory=dict_row, connect_timeout=TIEMPO_DE_CONEXION_S, options=opciones)
 
 
 _CONSULTAS = {
@@ -43,7 +47,9 @@ _CONSULTAS = {
         "select clave, nombre, jurisdiccion, dimension, cita, corte::text as corte, procedencia, categorias "
         "from conocimiento.dominios order by orden, clave"
     ),
-    "categorias": "select clave, nombre, descripcion, keywords, exclusiones from conocimiento.categorias order by orden, clave",
+    "categorias": (
+        "select clave, nombre, descripcion, keywords, exclusiones from conocimiento.categorias order by orden, clave"
+    ),
     "reglas": (
         "select clave, jurisdiccion, dimension, titulo, texto_resumen, fuente_cita, fuente_url, source_version, "
         "vigente_desde::text as vigente_desde, vigente_hasta::text as vigente_hasta, reemplaza "
@@ -104,8 +110,10 @@ def identidad(source_versions: list[str]) -> str | None:
 def cuenta_reglas(dsn_servicio: str) -> int:
     with _conecta(dsn_servicio) as con:
         fila = con.execute("select count(*) as n from conocimiento.reglas").fetchone()
-    n = fila["n"] if fila else 0
-    return n if isinstance(n, int) else 0
+    n = fila["n"] if fila else None
+    if not isinstance(n, int):
+        raise RuntimeError("la cuenta de reglas no volvió como un entero")
+    return n
 
 
 # --- La bitácora ---------------------------------------------------------------------------------------------
@@ -128,10 +136,8 @@ _COLUMNAS = "id::text as id, creada, vertical, identidad, pregunta, hoy::text as
 
 def lista_evaluaciones(dsn_vertical: str, limite: int) -> list[Fila]:
     with _conecta(dsn_vertical) as con:
-        return con.execute(
-            f"select {_COLUMNAS} from bitacora.evaluaciones order by creada desc limit %s",
-            (limite,),
-        ).fetchall()
+        consulta = f"select {_COLUMNAS} from bitacora.evaluaciones order by creada desc limit %s"  # noqa: S608
+        return con.execute(consulta, (limite,)).fetchall()
 
 
 def lee_evaluacion(dsn_vertical: str, ident: str) -> Fila | None:
@@ -140,4 +146,5 @@ def lee_evaluacion(dsn_vertical: str, ident: str) -> Fila | None:
     except ValueError:
         return None
     with _conecta(dsn_vertical) as con:
-        return con.execute(f"select {_COLUMNAS} from bitacora.evaluaciones where id = %s", (ident,)).fetchone()  # noqa: S608
+        consulta = f"select {_COLUMNAS} from bitacora.evaluaciones where id = %s"  # noqa: S608 (columnas fijas)
+        return con.execute(consulta, (ident,)).fetchone()

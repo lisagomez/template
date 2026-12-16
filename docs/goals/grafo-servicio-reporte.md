@@ -1,0 +1,175 @@
+# Reporte del goal grafo-servicio (2026-12-16)
+
+Spec: `docs/goals/grafo-servicio.md` · grafo: `docs/goals/grafo-servicio-grafo.json` · rama `grafo/servicio-python`
+(worktree `.claude/worktrees/grafo-servicio`) · evidencia: `docs/goals/grafo-servicio-evidencia/` · propuestas sin
+firmar: `docs/goals/grafo-servicio-propuestas/`.
+
+## Qué existe ahora
+
+El grafo de Hermes vive en `grafo/`, como sistema de la casa. Llegó con su historia: 55 commits de
+`hermes-os-a2a@e122f54` y 53 blobs idénticos. Sus pruebas pasaron tal como llegaban (149, 17 y 10). Hoy:
+
+- **Sirve los 19 dominios** de la fuente única en 0.4.0, con el pin `sha256:cfce5b5c…` y 104 reglas.
+- **Responde lo mismo que el motor TS**: 1321 casos idénticos, 1305 del pin (las 7 dimensiones) y 16 sintéticos.
+  En los 17 dominios de Hermes responde lo mismo que Hermes en `e122f54` (784/784).
+- **Postgres propio**: conocimiento y bitácora en esquemas aparte. La bitácora es de solo añadir y está separada por
+  vertical; eso lo impone la base, con rol, RLS forzada, un disparador y un dueño sin login.
+- **Cuatro caras**: HTTP con OpenAPI, A2A y MCP por vertical, y el CLI impreso. Cada vertical tiene su red interna y
+  ningún puerto se publica.
+- **Las verticales de Hermes**: la imagen fijada lo consulta por su propio camino MCP.
+
+Documento maestro: `grafo/GRAFO.md`. Decisiones y todos los cambios frente a Hermes: `grafo/docs/decisiones.md`.
+
+**Comando de validación**, declarado al empezar y corrido al final, en verde (`f10-valida-grafo.log`):
+`bash grafo/scripts/valida.sh`. Junto a él va `npm run prueba:a2a`.
+
+## La definición de hecho, punto por punto
+
+| # | Qué | Dónde está la evidencia |
+|---|---|---|
+| 1 | `taskset -c 0-3 npm run validate` y `audita:secretos` tras el commit | al final de la conversación del goal |
+| 2 | Pruebas de Hermes tal como llegan (149, 17, 10) y `git log` con su historia | `f2-llegada.log` |
+| 3 | Pin de 19 dominios (`cfce5b5c…`), rehecho igual, seed regenerado idéntico; contrapruebas en rojo | `f3-pin.log`, `f4-seed.log` |
+| 4 | Suite del servicio (213 con Postgres real) y cada guarda con su contraprueba | `f10-valida-grafo.log`, `test_hallazgos.py` |
+| 5 | Paridad: 0 diferencias no declaradas en los 19 dominios; 4 sabotajes en rojo; 784/784 frente a Hermes | `f4-paridad.log`, `f10` |
+| 6 | En vivo: 7 dimensiones (las internas sin fuente), sin regla, sin token, salud, identidad, OpenAPI | `f6-en-vivo.log`, `f9b` |
+| 7 | Postgres: sembrado, bitácora reproducible, solo añadir impuesto por la base, resembrar no borra, por vertical, sin BYPASSRLS | `test_postgres`, `f6`, `f9b` |
+| 8 | A2A: Agent Card, tarea pública e interna, `failed` con el servicio caído; opacidad; `prueba:a2a` 18/18 | `f6`, `f9b` |
+| 9 | Hermes fijado descubre las herramientas; negocio y clientes reciben veredicto; grafo caído: nada con forma de veredicto | `f9-hermes.log`, `f9b` |
+| 10 | CLI impreso: grado A (90/100), `verify` live PASS, dogfood contra la API real | `f7-cli.log` |
+| 11 | Revisor fresco: 22 hallazgos; 20 cerrados con prueba, 2 listados | abajo |
+| 12 | Propuestas sin firmar: CDC, AISIA, C3, riesgo y notas | `grafo-servicio-propuestas/` (11) |
+
+## Decisiones y su porqué (lo principal)
+
+- **Importar con historial y conservar la forma de Hermes al llegar**: dos pruebas leen la raíz con `parents[3]`.
+  Reestructurar fue el primer paso de la limpieza, aparte y declarado.
+- **`CONGELADO.sha256` fuera de la historia importada**: sus 64 hex sin prefijo tumbaban `audita:secretos`, que lee
+  toda la historia alcanzable. Entró con `sha256:`, y sus dos lectores lo aceptan.
+- **El seed pasa entero**: vocabulario, dominios y `reemplaza`. El gate de procedencia es el contrato (`valida.py`).
+- **Un motor espejo del TS**, con el orden `localeCompare` emulado (medido contra Node sobre 3008 claves) y el
+  redondeo de importes de `toLocaleString`.
+- **La cita por dominio en un solo sitio** (`publica.py`), juzgada por la regla de cada fuente y tachada también dentro
+  de razón, banderas y checklist.
+- **Ninguna evaluación sin registro**: sin bitácora, el veredicto calculado no se entrega.
+- **Un camino por vertical** (red, puente, `grafo-a2a` y token propios): la frontera de radio de daño llega hasta la
+  fila de la bitácora.
+- **Identificadores del dominio en español**, como el motor TS: renombrarlos rompería la historia importada.
+
+## Qué se limpió y qué se dejó
+
+- **Limpio, con vara medida** (`valida.sh`): ruff (lint y formato), `mypy --strict` sin `Any` explícito en el servicio,
+  funciones ≤ 50 líneas y archivos ≤ 500 (medido: 56 archivos, 0 por encima), locks con hashes e imágenes por digest.
+- **Se dejó con su porqué**:
+  - `Any` explícito en los scripts de siembra, paridad y evidencia, que manejan JSON crudo fuera de línea. Está
+    declarado en `pyproject.toml`;
+  - el job `revisar-vigencias.py` en forma de script plano, como era el de Hermes;
+  - los nombres del dominio en español.
+
+## Revisor fresco (un subagente que no vio mi razonamiento)
+
+Encontró 22 hallazgos, ninguno crítico. Cerrados con su prueba (`grafo/servicio/tests/test_hallazgos.py`, más las
+suites de la puerta, el ejecutor y el puente):
+
+1. La puerta reenviaba sin token: siempre daba 401. Ahora lleva el token de una vertical y sin él no arranca; su prueba
+   usa un upstream que exige el token.
+2. Las rutas de lectura exponían el contenido de los dominios internos. Ahora, de una regla interna solo consta que
+   existe.
+3. En un ámbito mixto, la fuente de una regla general interna salía en conceptos públicos.
+4. Un token no ASCII daba 500. Ahora da 401, con contraprueba contra la puerta anterior.
+5. Importes enormes o infinitos. 6. `null` explícito, ahora rechazado como en Zod.
+7 y 8. La carga ocurría bajo el cerrojo y no recargaba nunca.
+9. Tokens iguales o cortos. 10. El A2A solo separado por red, y sin topes.
+11. El migrador era dueño de la bitácora.
+12. El README heredado mandaba borrar el volumen.
+13. Cambios de campos sin declarar.
+14 a 16. Robustez del ejecutor y del puente.
+18. DSN vacío. 19. Código muerto. 21. Casos de paridad.
+
+Quedan listados:
+- **17**: la cita podría aparecer dentro del título de una regla interna. Se comprobó que el pin no la contiene, pero
+  nada lo vigila en la siembra.
+- **20**: `strip` y `lower` de Python difieren de los de JS en caracteres raros. Latente; sin casos que lo cubran.
+- **22**: la clave en el log de Postgres si se activara `log_statement`. Va en la propuesta de riesgo.
+
+## Desviaciones, dichas
+
+- **Puertos publicados por error durante unos 2 minutos.** Un `docker compose --profile grafo up -d --build` sin nombrar
+  servicios arrancó también `app` y `caddy` del perfil por defecto en el proyecto de prueba. `caddy` publicó
+  `0.0.0.0:80/443` con la app del template y valores de relleno, sin datos reales ni secretos. Los paré y eliminé en
+  cuanto lo vi; el grafo nunca se expuso. Corrección: `GRAFO.md` exige nombrar los servicios. Va al post-mortem.
+- **El documento maestro se llama `grafo/GRAFO.md`, no `README.md`.** Un `README.md` fuera del alcance del contrato pone
+  rojo `revisa:readmes`, y clasificarlo es cambiar la skill. Se siguió el precedente del ERP. Si el laboratorio lo
+  prefiere como `README.md`, el CDC está propuesto (`cdc-documento-maestro.md`).
+- **El CLI queda en HOLD**: la dimensión `live_api_verification` de la imprenta pide un `research.json`. `verify` en vivo
+  pasó, pero sin esa dimensión no es apto para producción.
+- **La conversación con un modelo real no se midió**: no hubo llave. El camino MCP de Hermes sí se recorrió con su propio
+  código.
+
+## Lo que podría estar mal
+
+- **El incidente del 2026-07-09 es de conducta del modelo.** Aquí está demostrado que la vertical recibe un error sin
+  forma de veredicto. Qué hace un modelo real con ese error sigue sin medir.
+- **Dos identidades vivas**: la de este servicio y la de Hermes. Lo que las compare tiene que saber cuál espera de cada
+  una (`nota-identidad-hermes.md`).
+- **La bitácora guarda la pregunta entera.** Con datos reales, la AISIA tiene que decidir qué se enmascara, sabiendo que
+  lo enmascarado ya no se reproduce.
+- **Sin respaldo de la bitácora**: RPO y RTO desconocidos hasta cerrar el GATE 3.
+- **El conocimiento recarga cada 300 s**: tras resembrar, hay hasta 5 minutos de identidad vieja.
+- **La paridad cubre lo que generan sus casos.** Una dimensión nueva sin reglas vivas a la fecha del corpus pasaría en
+  verde por vacío: ya pasó con SAP, y por eso el informe cuenta veredictos por dimensión.
+- **Los topes por pregunta** (100 conceptos y 2000 caracteres) son míos, no medidos contra el uso real.
+
+## Lo que espera firma
+
+Está en `docs/goals/grafo-servicio-propuestas/indice.md`:
+- 4 CDC: el pin y los gates del seed; el CLI y su skill; las herramientas de las verticales; la rama de `AGENTS.md`;
+- 1 CDC opcional: el documento maestro como `README.md`;
+- la AISIA de la bitácora con su asiento de respaldo;
+- el C3 de las superficies, que incluye quién puede preguntar por los dominios internos y qué token lleva la puerta;
+- la propuesta de riesgo del job de migración;
+- dos notas: la de la constitución y la de identidad para Hermes.
+
+## El grafo, actualizado
+
+`docs/goals/grafo-servicio-grafo.json` queda con su estado y evidencia en cada nodo y lazo, y con el campo
+`postMortem`.
+- **Ámbar** quedan `cli` y `L-grado`, por el HOLD de la imprenta.
+- `L-validate` pasa a morado con el validate de este commit.
+
+## Post-mortem
+
+Cada fricción, el elemento del grafo al que apunta y la regla que deja:
+
+1. **Arista `hermes-grafo → importado`.** «Tal como llegan» y `audita:secretos` chocaban por un archivo de huellas. La
+   predicción del spec acertó. **Regla**: antes de mezclar una historia importada, correr el patrón de hex sin prefijo
+   sobre los blobs filtrados (`git rev-list --objects`).
+2. **Lazo `L-paridad`.** El generador heredado nunca ejercía SAP (régimen ECC/S4HANA, reglas posteriores a la fecha del
+   corpus): verde por vacío. **Regla**: la paridad reporta motivos y veredictos por dimensión, y casos con fecha viva y
+   cada régimen.
+3. **Arista `servicio → gate`.** El upstream falso de la puerta no exigía token, así que la puerta «pasaba» sin poder
+   evaluar nada. Es la lección de la memoria («una prueba no importa lo que vigila»). **Regla**: un doble de un servicio
+   exige el mismo contrato de entrada que el real.
+4. **Nodo `e2e`.** Un `up` sin servicios arrancó el perfil por defecto con puertos públicos. **Regla**: nombrar siempre
+   los servicios de un perfil (escrito en `GRAFO.md`); candidato a guarda en `configura:deploy`.
+5. **Nodo `reporte` (documentación).** El auditor de README y un sistema de la casa: el precedente del ERP resuelve el
+   nombre, y el contrato decide si se clasifica.
+6. **Nodo `cli`.** La imprenta exige `servers` en el OpenAPI y un `research.json` para su dimensión en vivo. **Regla**:
+   el servicio publica `servers` desde el primer día.
+
+**Intocable** (funcionó y no se toca):
+- la paridad con sabotajes que tienen que salir en rojo;
+- el Postgres real y efímero en las pruebas, con contenedor detenido a mitad de sesión;
+- la evidencia tomada desde dentro de la red, sin publicar puertos;
+- recorrer el camino MCP del propio Hermes sin modelo;
+- el revisor fresco con el código y sin el razonamiento.
+
+## Cómo levantarlo
+
+```bash
+docker compose --profile grafo up -d grafo-db grafo-migra grafo grafo-a2a-negocio grafo-a2a-clientes \
+  puente-grafo-negocio puente-grafo-clientes
+```
+
+Antes, los secretos van en `.env`: `GRAFO_PG_*`, `GRAFO_TOKEN_NEGOCIO` y `GRAFO_TOKEN_CLIENTES`. El detalle está en
+`grafo/GRAFO.md`.

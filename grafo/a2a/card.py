@@ -24,11 +24,9 @@ EJEMPLO_ESTRUCTURADO = (
 )
 
 
-def build_card() -> AgentCard:
-    """Construye la Agent Card. Lee env en cada llamada (testeable con monkeypatch)."""
-    url = os.environ.get("GRAFO_A2A_PUBLIC_URL", DEFAULT_PUBLIC_URL)
-
-    skill = AgentSkill(
+def _skill() -> AgentSkill:
+    """La única capacidad: evaluar con fuente citada (o decir por qué no hay veredicto)."""
+    return AgentSkill(
         id="evaluar-impacto-regulatorio",
         name="Evaluar impacto regulatorio",
         description=(
@@ -62,6 +60,11 @@ def build_card() -> AgentCard:
         output_modes=[MODO_JSON],
     )
 
+
+def build_card() -> AgentCard:
+    """Construye la Agent Card. Lee env en cada llamada (testeable con monkeypatch)."""
+    url = os.environ.get("GRAFO_A2A_PUBLIC_URL", DEFAULT_PUBLIC_URL)
+
     return AgentCard(
         name="grafo-a2a",
         description=(
@@ -75,5 +78,5 @@ def build_card() -> AgentCard:
         capabilities=AgentCapabilities(streaming=False, push_notifications=False),
         default_input_modes=[MODO_JSON, MODO_TEXTO],
         default_output_modes=[MODO_JSON],
-        skills=[skill],
+        skills=[_skill()],
     )

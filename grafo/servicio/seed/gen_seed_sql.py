@@ -114,16 +114,16 @@ def _catalogos(c: Conocimiento) -> list[str]:
         valores = [lit(k.clave), lit(k.nombre), opt(k.descripcion, _texto), arr(k.keywords), arr(k.exclusiones), str(n)]
         columnas = ["clave", "nombre", "descripcion", "keywords", "exclusiones", "orden"]
         out.append(_upsert("categorias", columnas, valores, "clave"))
-    for n, d in enumerate(c.dominios):
+    for n, dom in enumerate(c.dominios):
         valores = [
-            lit(d.clave),
-            lit(d.nombre),
-            lit(d.jurisdiccion),
-            lit(d.dimension),
-            lit(d.cita),
-            _fecha(d.corte),
-            lit(d.procedencia),
-            arr(d.categorias),
+            lit(dom.clave),
+            lit(dom.nombre),
+            lit(dom.jurisdiccion),
+            lit(dom.dimension),
+            lit(dom.cita),
+            _fecha(dom.corte),
+            lit(dom.procedencia),
+            arr(dom.categorias),
             str(n),
         ]
         columnas = [
@@ -178,14 +178,15 @@ def _reglas(c: Conocimiento, source_version: str) -> list[str]:
 
 def _impactos(c: Conocimiento) -> list[str]:
     claves = [r.clave for r in c.reglas]
-    out = [f"delete from conocimiento.impactos where regla = any ({arr(claves)});"]
+    # Literales escapados por `lit`/`arr` desde el seed validado: no es entrada de usuario.
+    out = [f"delete from conocimiento.impactos where regla = any ({arr(claves)});"]  # noqa: S608
     filas = []
     for r in c.reglas:
         for n, i in enumerate(r.impactos):
-            filas.append(
-                f"  ({lit(r.clave)}, {n}, {opt(i.categoria, _texto)}, {lit(i.regimen)}, {opt(i.veredicto_base, _texto)}, "
-                f"{opt(i.tope_monto)}, {opt(i.tope_pct)}, {jsonb(i.requisitos)}, {jsonb(i.banderas)}, {jsonb(i.parametros)})"
-            )
+            clave = (lit(r.clave), str(n), opt(i.categoria, _texto), lit(i.regimen), opt(i.veredicto_base, _texto))
+            numeros = (opt(i.tope_monto), opt(i.tope_pct))
+            listas = (jsonb(i.requisitos), jsonb(i.banderas), jsonb(i.parametros))
+            filas.append(f"  ({', '.join((*clave, *numeros, *listas))})")
     out.append(
         "insert into conocimiento.impactos (regla, posicion, categoria, regimen, veredicto_base,\n"
         "  tope_monto, tope_pct, requisitos, banderas, parametros) values\n" + ",\n".join(filas) + ";"
@@ -234,9 +235,8 @@ def main() -> int:
         return 1
     reglas = seed.get("reglas", [])
     n_imp = sum(len(r.get("impactos", [])) for r in reglas)
-    print(
-        f"GATE DE PROCEDENCIA: OK — {len(reglas)} reglas, {n_imp} impactos, {len(seed.get('categorias', []))} categorías"
-    )
+    n_cat = len(seed.get("categorias", []))
+    print(f"GATE DE PROCEDENCIA: OK — {len(reglas)} reglas, {n_imp} impactos, {n_cat} categorías")
     if args.check:
         return 0
     args.out.write_text(generar_sql(seed), encoding="utf-8")

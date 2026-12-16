@@ -30,12 +30,13 @@ import urllib.error
 import urllib.request
 
 GRAFO = os.environ.get("GRAFO_URL", "http://127.0.0.1:3000").rstrip("/")
-CONTAINER = "hermes-negocio"
+CONTAINER = os.environ.get("VIGENCIAS_CONTENEDOR", "hermes-negocio")  # la vertical que recibe el aviso
 SNAPSHOT = "/opt/data/workspace/vigencias.json"
 DRY = "--dry-run" in sys.argv[1:]
 
 try:
-    with urllib.request.urlopen(f"{GRAFO}/salud-conocimiento", timeout=30) as r:
+    # GRAFO_URL lo pone quien opera el cron (http interno), no un usuario.
+    with urllib.request.urlopen(f"{GRAFO}/salud-conocimiento", timeout=30) as r:  # noqa: S310
         salud = json.loads(r.read().decode())
 except (urllib.error.URLError, OSError) as e:
     print(f"ABORT: grafo no responde en {GRAFO} ({e}). ¿docker compose up -d grafo?")
@@ -67,12 +68,15 @@ pend = salud["verificar_pendientes"]
 if pend:
     print(f"\n{len(pend)} montos/topes pendientes de cotejo contra fuente oficial:")
     for p in pend:
-        print(f"   - {p['regla']} ({p['cita']})" + (f" [{p['categoria']}]" if p["categoria"] else ""))
+        cita = p["cita"] or "cita interna"  # un dominio de cita interna no expone su fuente
+        print(f"   - {p['regla']} ({cita})" + (f" [{p['categoria']}]" if p["categoria"] else ""))
 
 if not DRY:
     # Snapshot al volumen de negocio (mismo mecanismo que presupuesto.json).
-    res = subprocess.run(
-        ["docker", "exec", "-i", "-u", "hermes", CONTAINER, "sh", "-c", f"cat > {SNAPSHOT}"],
+    # Comando fijo: `docker` del PATH del host, como el resto de los host-jobs; solo CONTAINER viene del entorno.
+    orden = ["docker", "exec", "-i", "-u", "hermes", CONTAINER, "sh", "-c", f"cat > {SNAPSHOT}"]
+    res = subprocess.run(  # noqa: S603
+        orden,
         input=json.dumps(salud, ensure_ascii=False),
         capture_output=True,
         text=True,

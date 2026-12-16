@@ -8,9 +8,8 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import pytest
-
 import mcp_grafo
+import pytest
 
 EVALUACION = {
     "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c…",
@@ -115,3 +114,23 @@ def test_descubrir_lee_la_card(a2a):
 def test_notificaciones_y_metodos_desconocidos():
     assert mcp_grafo.atiende({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
     assert mcp_grafo.atiende({"jsonrpc": "2.0", "id": 2, "method": "nada"})["error"]["code"] == -32601
+
+
+def test_una_respuesta_a2a_que_no_es_un_objeto_es_un_error_tipado(a2a):
+    a2a["respuesta"] = ["no", "es", "un", "objeto"]
+    error, texto = _llama("evaluar", PREGUNTA)
+    assert error is True and json.loads(texto)["estado"] == "sin_respuesta"
+
+
+@pytest.mark.parametrize("largo", ["-1", "999999999", "abc"])
+def test_un_cuerpo_sin_largo_valido_se_rechaza_sin_colgarse(largo):
+    import http.client
+
+    servidor = mcp_grafo.ThreadingHTTPServer(("127.0.0.1", 0), mcp_grafo.Manejador)
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    con = http.client.HTTPConnection("127.0.0.1", servidor.server_address[1], timeout=5)
+    con.putrequest("POST", "/mcp")
+    con.putheader("content-length", largo)
+    con.endheaders()
+    assert con.getresponse().status == 413
+    servidor.shutdown()

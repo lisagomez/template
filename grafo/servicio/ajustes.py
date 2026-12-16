@@ -35,12 +35,21 @@ class Ajustes:
             tokens={v: os.environ.get(f"GRAFO_TOKEN_{v.upper()}", "") for v in VERTICALES},
         )
 
+    def valida_tokens(self) -> None:
+        """Fail-closed al arrancar: un token corto o repetido mezclaría bitácoras sin que nadie lo note."""
+        presentes = [t for t in self.tokens.values() if t]
+        if any(len(t) < TOKEN_MINIMO for t in presentes):
+            raise RuntimeError(f"un GRAFO_TOKEN_* tiene menos de {TOKEN_MINIMO} caracteres: el servicio no arranca")
+        if len(set(presentes)) != len(presentes):
+            raise RuntimeError("GRAFO_TOKEN_NEGOCIO y GRAFO_TOKEN_CLIENTES son iguales: el servicio no arranca")
+
     def vertical_de(self, autorizacion: str | None) -> Vertical | None:
         """La vertical del token `Bearer`, comparado en tiempo constante; None si no es de ninguna."""
         if not autorizacion or not autorizacion.startswith("Bearer "):
             return None
-        presentado = autorizacion.removeprefix("Bearer ")
+        # En bytes: compare_digest sobre `str` lanza con un carácter no ASCII (sería un 500, no un 401).
+        presentado = autorizacion.removeprefix("Bearer ").encode("utf-8")
         for vertical, token in self.tokens.items():
-            if len(token) >= TOKEN_MINIMO and hmac.compare_digest(presentado, token):
+            if len(token) >= TOKEN_MINIMO and hmac.compare_digest(presentado, token.encode("utf-8")):
                 return vertical
         return None

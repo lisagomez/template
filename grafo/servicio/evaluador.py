@@ -17,15 +17,13 @@ Lo que decide distinto del motor de Hermes en e122f54, a propósito y declarado 
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
 import re
 import unicodedata
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Context, Decimal, localcontext
 from functools import cache
-
-from pydantic import ValidationError
 
 from contrato import (
     Categoria,
@@ -33,14 +31,12 @@ from contrato import (
     ConceptoPregunta,
     Conocimiento,
     Dominio,
-    FalloSinVeredicto,
     Fuente,
     Impacto,
     Pregunta,
     Regla,
     Resultado,
 )
-from valida import valida_conocimiento
 
 DISCLAIMER = (
     "Veredicto informativo y automatizado, calculado con reglas de fuente citada: señala riesgos, no es asesoría. "
@@ -157,7 +153,9 @@ def _unicos[T](xs: list[T]) -> list[T]:
 
 def _importe(n: float) -> str:
     """Como `toLocaleString('en-US', 2 decimales)` del motor TS: miles con coma y redondeo hacia arriba."""
-    return f"{Decimal(repr(n)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP):,}"
+    # Precisión holgada: con la de por defecto (28 dígitos), un importe de 1e27 ya no se puede cuantizar.
+    with localcontext(Context(prec=400)):
+        return f"{Decimal(repr(n)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP):,}"
 
 
 # --- Un concepto ---------------------------------------------------------------------------------------------
@@ -287,22 +285,3 @@ def evaluar(conocimiento: Conocimiento, pregunta: Pregunta, hoy: str | None = No
             "disclaimer": DISCLAIMER,
         }
     )
-
-
-def evaluar_seguro(conocimiento: object, pregunta: object, hoy: str | None = None) -> Resultado | FalloSinVeredicto:
-    """La puerta del servicio: si el conocimiento o la pregunta no tienen forma, un fallo sin forma de respuesta.
-
-    Un conocimiento con cualquier problema de validación NO se usa: mejor no responder que responder con reglas
-    rotas.
-    """
-    v = valida_conocimiento(conocimiento)
-    if not v.ok or v.conocimiento is None:
-        primeros = ", ".join(f"{p.tipo}:{p.clave}" for p in v.problemas[:3])
-        detalle = f"el conocimiento no valida ({len(v.problemas)}): {primeros}"
-        return FalloSinVeredicto(tipo="conocimiento_no_disponible", detalle=detalle)
-    try:
-        p = Pregunta.model_validate(pregunta)
-    except ValidationError as error:
-        detalle = "; ".join(f"{'.'.join(str(x) for x in e['loc'])}: {e['msg']}" for e in error.errors())
-        return FalloSinVeredicto(tipo="pregunta_invalida", detalle=detalle)
-    return evaluar(v.conocimiento, p, hoy)

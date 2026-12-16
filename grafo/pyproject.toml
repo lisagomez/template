@@ -14,8 +14,8 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["ANN", "S", "PT011", "PT018"]
-"paridad/**" = ["S603", "S607"]
-"servicio/seed/**" = ["S603"]
+"paridad/**" = ["S603", "S607", "ANN401"]
+"servicio/seed/**" = ["S603", "ANN401"]
 "scripts/**" = ["S603", "S607"]
 
 [tool.ruff.lint.isort]
@@ -34,3 +34,10 @@ warn_unreachable = true
 [tool.pytest.ini_options]
 markers = ["pg: corre contra un Postgres real y efímero (Docker)"]
 addopts = "-p no:cacheprovider"
+
+[[tool.mypy.overrides]]
+# Los scripts de siembra, de paridad y de evidencia manejan JSON crudo fuera de línea (el seed, los casos, las salidas
+# de dos motores): ahí `Any` es el tipo honesto de un JSON sin esquema. Siguen en `strict`; el servicio no tiene esta
+# excepción.
+module = ["desde_paquete", "gen_seed_sql", "diferencias", "actualiza_paquete", "casos", "corre", "frente_a_hermes", "en_vivo"]
+disallow_any_explicit = false

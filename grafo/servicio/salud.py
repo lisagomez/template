@@ -16,6 +16,7 @@ Lo que añade el contrato:
 from __future__ import annotations
 
 from datetime import date
+
 from contrato import Conocimiento, Regla
 from publica import cita_de_regla
 from schemas import SaludConocimiento
@@ -57,7 +58,7 @@ def _pendientes(c: Conocimiento) -> list[dict[str, object]]:
                         "regla": r.clave,
                         "cita": None if interna else r.fuente_cita,
                         "categoria": i.categoria,
-                        "parametros": {k: v for k, v in i.parametros.items() if k != "verificar"},
+                        "parametros": {} if interna else {k: v for k, v in i.parametros.items() if k != "verificar"},
                     }
                 )
     return pendientes

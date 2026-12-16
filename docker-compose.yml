@@ -326,8 +326,9 @@ services:
       - web
 
   # ---- El grafo regulatorio (grafo/): servicio Python, Postgres propio, A2A y puentes por vertical --------------
-  # Perfil `grafo`. Nada publica puertos: Postgres vive en su red interna (`grafo-db`) y el resto en `interna`. Cada
-  # vertical tiene su camino (grafo-a2a y puente con SU token), y la base separa su bitácora con su rol y RLS.
+  # Perfil `grafo`. Nada publica puertos. Postgres vive en su red interna (`grafo-db`). Cada vertical tiene su camino
+  # en SU red interna (`grafo-negocio`, `grafo-clientes`): su puente, su grafo-a2a con SU token y el grafo. Un
+  # contenedor de otra red no alcanza el A2A de una vertical, y la base separa su bitácora con su rol y RLS.
   # Secretos por entorno (GRAFO_PG_*, GRAFO_TOKEN_*, GRAFO_GATE_TOKEN): sin espacios ni comillas, porque van dentro
   # de un DSN; se generan con `python3 -c "import secrets; print(secrets.token_urlsafe(32))"` y no se imprimen.
   grafo-db:
@@ -384,6 +385,8 @@ services:
     networks:
       - grafo-db
       - interna
+      - grafo-negocio
+      - grafo-clientes
 
   grafo-a2a-negocio:
     profiles: ["grafo"]
@@ -397,7 +400,7 @@ services:
       GRAFO_TOKEN: ${GRAFO_TOKEN_NEGOCIO:-}
       GRAFO_A2A_PUBLIC_URL: http://grafo-a2a-negocio:4000
     networks:
-      - interna
+      - grafo-negocio
 
   grafo-a2a-clientes:
     profiles: ["grafo"]
@@ -410,7 +413,7 @@ services:
       GRAFO_TOKEN: ${GRAFO_TOKEN_CLIENTES:-}
       GRAFO_A2A_PUBLIC_URL: http://grafo-a2a-clientes:4000
     networks:
-      - interna
+      - grafo-clientes
 
   puente-grafo-negocio:
     profiles: ["grafo"]
@@ -422,7 +425,8 @@ services:
     environment:
       A2A_URL: http://grafo-a2a-negocio:4000
     networks:
-      - interna
+      # La vertical negocio de Hermes se une a esta red para ver su puente (ver grafo/puente/config.hermes.negocio.yaml).
+      - grafo-negocio
 
   puente-grafo-clientes:
     profiles: ["grafo"]
@@ -433,10 +437,11 @@ services:
     environment:
       A2A_URL: http://grafo-a2a-clientes:4000
     networks:
-      - interna
+      - grafo-clientes
 
   grafo-gate:
-    profiles: ["grafo"]
+    # Perfil propio: usar la puerta (y con el token de qué vertical) lo decide el C3. Sin GRAFO_TOKEN_GRAFO no arranca.
+    profiles: ["grafo-gate"]
     build: ./grafo/gate
     image: grafo-gate:1.0.0
     restart: unless-stopped
@@ -445,6 +450,7 @@ services:
       - "5200"
     environment:
       GRAFO_GATE_TOKEN: ${GRAFO_GATE_TOKEN:-}
+      GRAFO_TOKEN_GRAFO: ${GRAFO_GATE_TOKEN_VERTICAL:-}
       GRAFO_UPSTREAM: http://grafo:3000
     networks:
       - interna
@@ -462,5 +468,11 @@ networks:
     driver: bridge
     internal: true
   grafo-db:
+    driver: bridge
+    internal: true
+  grafo-negocio:
+    driver: bridge
+    internal: true
+  grafo-clientes:
     driver: bridge
     internal: true

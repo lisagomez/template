@@ -128,17 +128,30 @@ class Conocimiento(Estricto):
 # --- La pregunta y el resultado ------------------------------------------------------------------------------
 
 
+def _sin_null(cls: type[BaseModel], datos: object) -> object:
+    """Como `.optional()` de Zod: un opcional se OMITE; `null` explícito no es lo mismo que ausente."""
+    if isinstance(datos, dict):
+        nulos = [k for k, v in datos.items() if v is None]
+        if nulos:
+            raise ValueError(f"{', '.join(nulos)}: null no vale, se omite")
+    return datos
+
+
 class ContextoPregunta(Estricto):
     jurisdiccion: CodigoJurisdiccion
     dimension: Clave
     regimen: TextoNoVacio
     fecha: Fecha | None = None
 
+    _sin_null = model_validator(mode="before")(_sin_null)
+
 
 class ConceptoPregunta(Estricto):
     descripcion: TextoNoVacio
-    importe: Annotated[float, Field(ge=0)] | None = None
+    importe: Annotated[float, Field(ge=0, allow_inf_nan=False)] | None = None
     categoria: Clave | None = None
+
+    _sin_null = model_validator(mode="before")(_sin_null)
 
 
 class Pregunta(Estricto):
@@ -199,10 +212,3 @@ class Resultado(Estricto):
     veredicto_global: TextoVeredicto | None
     corte: Fecha | None
     disclaimer: TextoNoVacio
-
-
-class FalloSinVeredicto(Estricto):
-    """No es un Resultado: no trae nada con forma de respuesta, y por eso no se confunde con «no hay regla»."""
-
-    tipo: Literal["conocimiento_no_disponible", "pregunta_invalida", "parser_no_disponible"]
-    detalle: TextoNoVacio

@@ -7,13 +7,19 @@ Lo que aquí se decide:
 - **Ninguna evaluación sin registro.** Si la bitácora no responde, el veredicto calculado no se entrega: hay un fallo
   tipado `bitacora_no_disponible`. En Hermes el guardado era de mejor esfuerzo (`id: null`) y la respuesta salía
   igual; aquí sería una decisión sin rastro.
+- **El conocimiento caduca en memoria** cada `GRAFO_RECARGA_S` segundos (300 por defecto): tras resembrar, la
+  identidad nueva llega sin reiniciar. Un fallo de carga se recuerda 5 s, para no pagar el timeout en cada petición.
+- **Topes por pregunta**: 100 conceptos y 2000 caracteres por descripción. La bitácora es de solo añadir y nada la
+  vacía: sin topes, un llamante podría llenar el disco.
 - **Reproducir** es volver a evaluar la pregunta guardada, con la fecha de consulta guardada, sobre el mismo
   conocimiento. Con otra identidad no se reproduce: se dice.
 """
 
 from __future__ import annotations
 
+import os
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
@@ -29,6 +35,10 @@ from db import Fila
 from publica import publica_resultado
 from schemas import EvaluacionPublicada, Reproduccion, Salud
 from valida import valida_conocimiento
+
+MAX_CONCEPTOS = 100
+MAX_DESCRIPCION = 2000
+ESPERA_TRAS_FALLO_S = 5.0
 
 
 class Fallo(Exception):
@@ -53,21 +63,36 @@ class Nucleo:
         bitacora: Bitacora,
         sonda: Callable[[], int],
         hoy: Callable[[], str] = evaluador.hoy_utc,
+        reloj: Callable[[], float] = time.monotonic,
     ) -> None:
-        self._carga, self._bitacora, self._sonda, self._hoy = carga, bitacora, sonda, hoy
-        self._servido: Servido | None = None
+        self._carga, self._bitacora, self._sonda, self._hoy, self._reloj = carga, bitacora, sonda, hoy, reloj
+        self._recarga_s = float(os.environ.get("GRAFO_RECARGA_S", "300"))
+        self._servido: tuple[Servido, float] | None = None
+        self._fallo: tuple[Fallo, float] | None = None
         self._cerrojo = threading.Lock()
 
     def olvida(self) -> None:
-        """Tras resembrar: la siguiente consulta carga de nuevo y recalcula la identidad."""
+        """Que la siguiente consulta cargue de nuevo y recalcule la identidad."""
         with self._cerrojo:
-            self._servido = None
+            self._servido = self._fallo = None
 
     def servido(self) -> Servido:
+        """Lo cargado, si sigue vigente; si no, carga FUERA del cerrojo (una base lenta no bloquea /health)."""
+        ahora = self._reloj()
         with self._cerrojo:
-            if self._servido is None:
-                self._servido = self._carga_y_valida()
-            return self._servido
+            if self._servido and ahora - self._servido[1] < self._recarga_s:
+                return self._servido[0]
+            if self._fallo and ahora - self._fallo[1] < ESPERA_TRAS_FALLO_S:
+                raise self._fallo[0]
+        try:
+            nuevo = self._carga_y_valida()
+        except Fallo as fallo:
+            with self._cerrojo:
+                self._fallo = (fallo, ahora)
+            raise
+        with self._cerrojo:
+            self._servido, self._fallo = (nuevo, ahora), None
+        return nuevo
 
     def _carga_y_valida(self) -> Servido:
         try:
@@ -106,7 +131,7 @@ class Nucleo:
             ident = self._bitacora.guarda(
                 vertical,
                 identidad=servido.identidad,
-                pregunta=pregunta.model_dump(mode="json"),
+                pregunta=pregunta.model_dump(mode="json", exclude_none=True),
                 hoy=date.fromisoformat(hoy),
                 respuesta=publicado.model_dump(mode="json"),
             )
@@ -118,7 +143,7 @@ class Nucleo:
     def reproduce(self, vertical: Vertical, ident: str) -> Reproduccion:
         fila = self._lee(vertical, ident)
         servido = self.servido()
-        if "mixta" in (fila["identidad"], servido.identidad) or fila["identidad"] != servido.identidad:
+        if servido.identidad == "mixta" or fila["identidad"] != servido.identidad:
             detalle = f"se calculó con «{fila['identidad']}» y hoy está cargado «{servido.identidad}»"
             raise Fallo("otro_conocimiento", detalle, 409)
         resultado = evaluador.evaluar(servido.conocimiento, _pregunta(fila["pregunta"]), str(fila["hoy"]))
@@ -146,7 +171,12 @@ class Nucleo:
 
 def _pregunta(entrada: object) -> Pregunta:
     try:
-        return Pregunta.model_validate(entrada)
+        pregunta = Pregunta.model_validate(entrada)
     except ValidationError as error:
         detalle = "; ".join(f"{'.'.join(str(x) for x in e['loc'])}: {e['msg']}" for e in error.errors())
         raise Fallo("pregunta_invalida", detalle, 422) from error
+    if len(pregunta.conceptos) > MAX_CONCEPTOS:
+        raise Fallo("pregunta_invalida", f"más de {MAX_CONCEPTOS} conceptos en una pregunta", 422)
+    if any(len(c.descripcion) > MAX_DESCRIPCION for c in pregunta.conceptos):
+        raise Fallo("pregunta_invalida", f"una descripción de más de {MAX_DESCRIPCION} caracteres", 422)
+    return pregunta

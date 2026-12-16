@@ -33,6 +33,8 @@
   { "patron": "inventario/" },
   { "patron": "erp/*/" },
   { "patron": "erp/*.md" },
+  { "patron": "grafo/*/" },
+  { "patron": "grafo/*" },
   { "patron": "infra/*/" },
   { "patron": "AGENTS.md" },
   { "patron": "CLAUDE.md" },
@@ -574,6 +576,15 @@
    "origen": [".claude/PRPs/PRP-004-erp-al-monorepo-privado.md"],
    "descripcion": "Lo cataloga archivo por archivo su propio detector (erp/bin/detector-swm-act.py, ubicaciones template/erp/...). Aqui cuenta como cubierto y no se exporta: un escritor por origen.",
    "cubre": ["erp/*", "erp/*.md"]
+  },
+  {
+   "id": "TPL-grafo",
+   "nombre": "Grafo regulatorio de la casa: servicio Python, Postgres propio, A2A, puente MCP por vertical y puerta",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "beta",
+   "ubicacion": "grafo", "responsable": "dep-legal",
+   "origen": ["docs/goals/grafo-servicio.md", "grafo/docs/decisiones.md"],
+   "descripcion": "Importado de hermes-os-a2a@e122f54 con su historia y llevado al contrato de la casa: sirve los 19 dominios de tools/conocimiento en 0.4.0 con paridad con @tu-scope/grafo-conocimiento. Sistema de la casa en la raíz, como erp/ (documento maestro: grafo/GRAFO.md).",
+   "cubre": ["grafo/*"]
   },
   {
    "id": "TPL-productos",

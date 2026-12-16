@@ -15,17 +15,20 @@ dependencias: la librería estándar.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
-import uuid
 import urllib.error
 import urllib.request
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 A2A_URL = os.environ.get("A2A_URL", "http://grafo-a2a:4000").rstrip("/")
 A2A_VERSION = "1.0"
 CARD_PATH = "/.well-known/agent-card.json"
 TIEMPO_S = 20.0
+MAX_CUERPO = 64 * 1024  # una pregunta legítima no pesa más
+ERRORES_DE_RED = (urllib.error.URLError, http.client.HTTPException, OSError, TimeoutError, ValueError)
 Json = dict[str, object]
 
 HERRAMIENTAS: list[Json] = [
@@ -79,12 +82,14 @@ HERRAMIENTAS: list[Json] = [
 def _peticion(ruta: str, cuerpo: Json | None = None) -> Json:
     cabeceras = {"content-type": "application/json", "accept": "application/json", "A2A-Version": A2A_VERSION}
     datos = None if cuerpo is None else json.dumps(cuerpo).encode("utf-8")
-    req = urllib.request.Request(
-        f"{A2A_URL}{ruta}", data=datos, headers=cabeceras, method="GET" if datos is None else "POST"
-    )  # noqa: S310
+    # A2A_URL es la del compose (http interno), no entrada de quien pregunta.
+    metodo = "GET" if datos is None else "POST"
+    req = urllib.request.Request(f"{A2A_URL}{ruta}", data=datos, headers=cabeceras, method=metodo)  # noqa: S310
     with urllib.request.urlopen(req, timeout=TIEMPO_S) as r:  # noqa: S310
-        respuesta: Json = json.loads(r.read().decode("utf-8"))
-        return respuesta
+        respuesta = json.loads(r.read().decode("utf-8"))
+    if not isinstance(respuesta, dict):
+        raise ValueError("la respuesta A2A no es un objeto JSON")
+    return respuesta
 
 
 def descubrir() -> Json:
@@ -127,7 +132,7 @@ def evaluar(argumentos: Json) -> tuple[Json, bool]:
     }
     try:
         cuerpo = _peticion("/", peticion)
-    except (urllib.error.URLError, TimeoutError, ValueError) as error:
+    except ERRORES_DE_RED as error:
         return {"estado": "sin_respuesta", "razon": f"el grafo no está disponible ({type(error).__name__})"}, True
     if "error" in cuerpo:
         return {"estado": "error", "razon": f"A2A: {cuerpo['error']}"}, True
@@ -177,7 +182,7 @@ def _llama(params: Json) -> Json:
             contenido, error = evaluar(argumentos)
         else:
             contenido, error = {"razon": f"herramienta o argumentos desconocidos: {nombre}"}, True
-    except (urllib.error.URLError, TimeoutError, ValueError) as e:
+    except ERRORES_DE_RED as e:
         contenido, error = (
             {"estado": "sin_respuesta", "razon": f"el grafo no está disponible ({type(e).__name__})"},
             True,
@@ -199,14 +204,22 @@ class Manejador(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(datos)
 
-    def do_GET(self) -> None:  # noqa: N802 (nombre que exige http.server)
+    def do_GET(self) -> None:
         self._json(200, {"status": "ok"}) if self.path == "/health" else self._json(405, {"error": "usa POST /mcp"})
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         if self.path != "/mcp":
             return self._json(404, {"error": "ruta desconocida"})
         try:
-            peticion = json.loads(self.rfile.read(int(self.headers.get("content-length", "0"))))
+            largo = int(self.headers.get("content-length", "0"))
+        except ValueError:
+            largo = -1
+        if not 0 <= largo <= MAX_CUERPO:
+            return self._json(
+                413, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "cuerpo inválido"}}
+            )
+        try:
+            peticion = json.loads(self.rfile.read(largo))
         except ValueError:
             return self._json(
                 400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "JSON inválido"}}

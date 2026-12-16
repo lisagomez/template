@@ -16,8 +16,8 @@ from datetime import date
 from typing import Protocol
 
 import db
-from db import Fila
 from ajustes import Ajustes, Vertical
+from db import Fila
 
 
 def enmascara(pregunta: Fila) -> Fila:

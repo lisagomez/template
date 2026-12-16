@@ -109,6 +109,7 @@ def _levanta() -> PostgresDePrueba:
     _espera(admin)
     migra.crea_roles(pg.credenciales)
     migra.aplica(pg.credenciales, "01-schema.sql")
+    migra.aplica_bitacora(pg.credenciales)
     migra.aplica(pg.credenciales, "02-seed.sql")
     return pg
 

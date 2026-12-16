@@ -25,6 +25,7 @@ import json
 import sys
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import evaluador
@@ -41,7 +42,9 @@ def _dia_antes(iso: str) -> str:
     return (date.fromisoformat(iso) - timedelta(days=1)).isoformat()
 
 
-def _caso(familia, conceptos, ambito, fecha, regimen=REGIMEN) -> dict:
+def _caso(
+    familia: str, conceptos: list[dict[str, Any]], ambito: tuple[str, str], fecha: str, regimen: str = REGIMEN
+) -> dict[str, Any]:
     jurisdiccion, dimension = ambito
     return {
         "familia": familia,
@@ -52,16 +55,21 @@ def _caso(familia, conceptos, ambito, fecha, regimen=REGIMEN) -> dict:
     }
 
 
-def _ambitos_por_categoria(seed: dict) -> dict[str, list[tuple[str, str]]]:
+def _ambitos_por_categoria(seed: dict[str, Any]) -> dict[str, list[tuple[str, str]]]:
     m: dict[str, set[str]] = {}
     for r in seed["reglas"]:
         for imp in r["impactos"]:
             if imp.get("categoria"):
                 m.setdefault(imp["categoria"], set()).add(f"{r['jurisdiccion']}|{r['dimension']}")
-    return {k: [tuple(a.split("|")) for a in sorted(v)] for k, v in m.items()}
+    return {k: [_ambito(a) for a in sorted(v)] for k, v in m.items()}
 
 
-def _incidentes(fecha: str) -> list[dict]:
+def _ambito(texto: str) -> tuple[str, str]:
+    jurisdiccion, dimension = texto.split("|")
+    return jurisdiccion, dimension
+
+
+def _incidentes(fecha: str) -> list[dict[str, Any]]:
     return [
         # 2026-07-09, #dep-legal: sin exclusiones caia en DRONES_DELIVERY (commit 86ee4dc).
         _caso(
@@ -79,10 +87,10 @@ def _incidentes(fecha: str) -> list[dict]:
     ]
 
 
-def construye_casos(seed: dict, fecha: str = FECHA) -> list[dict]:
+def construye_casos(seed: dict[str, Any], fecha: str = FECHA) -> list[dict[str, Any]]:
     ambitos = _ambitos_por_categoria(seed)
     categorias = sorted(seed["categorias"], key=lambda c: c["clave"])
-    casos: list[dict] = []
+    casos: list[dict[str, Any]] = []
     for cat in categorias:
         for amb in ambitos.get(cat["clave"], []):
             for kw in cat["keywords"]:
@@ -91,9 +99,9 @@ def construye_casos(seed: dict, fecha: str = FECHA) -> list[dict]:
                 casos.append(_caso("exclusion", [{"descripcion": f"{x} {cat['keywords'][0]}"}], amb, fecha))
             casos.append(_caso("regimen", [{"descripcion": cat["keywords"][0]}], amb, fecha, OTRO_REGIMEN))
     todos = sorted({"|".join(a) for lista in ambitos.values() for a in lista})
-    for amb in todos:
+    for texto in todos:
         for t in SIN_REGLA:
-            casos.append(_caso("sin_regla", [{"descripcion": t}], tuple(amb.split("|")), fecha))
+            casos.append(_caso("sin_regla", [{"descripcion": t}], _ambito(texto), fecha))
 
     kw_de = {c["clave"]: c["keywords"][0] for c in categorias}
     vistos: set[str] = set()
@@ -119,16 +127,24 @@ def construye_casos(seed: dict, fecha: str = FECHA) -> list[dict]:
     return [{"id": f"{c['familia']}-{n + 1:04d}", **c} for n, c in enumerate(casos)]
 
 
-def conocimiento_de(seed: dict) -> Conocimiento:
+def conocimiento_de(seed: dict[str, Any]) -> Conocimiento:
     return Conocimiento.model_validate({k: v for k, v in seed.items() if k != "_meta"})
 
 
-def _corre(c: Conocimiento, entrada: dict) -> dict:
+def _corre(c: Conocimiento, entrada: dict[str, Any]) -> dict[str, Any]:
     return evaluador.evaluar(c, Pregunta.model_validate(entrada)).model_dump(mode="json")
 
 
-def _sin_orden(salida: dict) -> dict:
-    ordena = lambda xs: sorted(xs, key=lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False))  # noqa: E731
+def ordena(xs: list[Any]) -> list[Any]:
+    return sorted(xs, key=lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False))
+
+
+def _lee(ruta: Path) -> dict[str, Any]:
+    datos: dict[str, Any] = json.loads(ruta.read_text(encoding="utf-8"))
+    return datos
+
+
+def _sin_orden(salida: dict[str, Any]) -> dict[str, Any]:
     return {
         **salida,
         "conceptos": [
@@ -143,11 +159,11 @@ def _sin_orden(salida: dict) -> dict:
     }
 
 
-def _estados(salida: dict) -> list[str | None]:
+def _estados(salida: dict[str, Any]) -> list[str | None]:
     return [salida["veredicto_global"], *(f"{c['motivo']}:{c['veredicto']}" for c in salida["conceptos"])]
 
 
-def _resumen(salida: dict) -> dict:
+def _resumen(salida: dict[str, Any]) -> dict[str, Any]:
     return {
         "veredicto_global": salida["veredicto_global"],
         "motivos": [c["motivo"] for c in salida["conceptos"]],
@@ -156,7 +172,7 @@ def _resumen(salida: dict) -> dict:
     }
 
 
-def compara(viejo: dict, nuevo: dict, fecha: str = FECHA) -> dict:
+def compara(viejo: dict[str, Any], nuevo: dict[str, Any], fecha: str = FECHA) -> dict[str, Any]:
     casos = construye_casos(viejo, fecha)
     ya = {json.dumps(c["entrada"], sort_keys=True) for c in casos}
     casos += [
@@ -198,8 +214,7 @@ def main() -> int:
     ap.add_argument("nuevo", type=Path)
     ap.add_argument("--fecha", default=FECHA)
     args = ap.parse_args()
-    lee = lambda p: json.loads(p.read_text(encoding="utf-8"))  # noqa: E731
-    r = compara(lee(args.viejo), lee(args.nuevo), args.fecha)
+    r = compara(_lee(args.viejo), _lee(args.nuevo), args.fecha)
     print(json.dumps(r, ensure_ascii=False, indent=2))
     return 0
 

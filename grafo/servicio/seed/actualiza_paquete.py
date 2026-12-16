@@ -30,6 +30,7 @@ import json
 import shutil
 import sys
 from pathlib import Path
+from typing import Any
 
 SEED = Path(__file__).resolve().parent
 RAIZ = SEED.parents[2]
@@ -38,6 +39,8 @@ import desde_paquete  # noqa: E402
 import diferencias  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("gen_seed_sql", SEED / "gen_seed_sql.py")
+assert _spec is not None
+assert _spec.loader is not None
 gen = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gen)
 
@@ -47,11 +50,30 @@ FIJADOS = ("reglas.json", "02-seed.sql")
 
 def reescribe_huellas() -> None:
     """Las lineas de huella de CONGELADO.sha256, conservando su cabecera de comentarios."""
-    cabecera = [l for l in CONGELADO.read_text(encoding="utf-8").splitlines() if l.startswith("#")]
+    cabecera = [linea for linea in CONGELADO.read_text(encoding="utf-8").splitlines() if linea.startswith("#")]
     huellas = [
         f"sha256:{hashlib.sha256((SEED / f).read_bytes()).hexdigest()}  grafo/servicio/seed/{f}" for f in FIJADOS
     ]
     CONGELADO.write_text("\n".join(cabecera + huellas) + "\n", encoding="utf-8")
+
+
+def _reporte(
+    medido: dict[str, Any], pin: dict[str, Any], pin_viejo: dict[str, Any], viejo_crudo: bytes, reglas_viejas: int
+) -> dict[str, Any]:
+    """DIFERENCIAS.json: lo que cambia al subir el pin, que es lo que se declara y se firma."""
+    return {
+        "_que_es": (
+            "Lo que cambia al subir el pin: evaluador.py sobre el seed anterior y el nuevo (diferencias.py). "
+            "Se declara y se firma en BITACORA-CDC.md; se regenera en cada subida."
+        ),
+        "hacia": {"version": pin["version"], "sha256_recorte": pin["sha256_recorte"]},
+        "desde": {
+            "version": pin_viejo["version"],
+            "sha256_recorte": desde_paquete.huella(viejo_crudo),
+            "reglas": reglas_viejas,
+        },
+        **medido,
+    }
 
 
 def main() -> int:
@@ -78,19 +100,7 @@ def main() -> int:
         return 1
 
     medido = diferencias.compara(viejo, nuevo)
-    reporte = {
-        "_que_es": (
-            "Lo que cambia al subir el pin: evaluador.py sobre el seed anterior y el nuevo (diferencias.py). "
-            "Se declara y se firma en BITACORA-CDC.md; se regenera en cada subida."
-        ),
-        "hacia": {"version": pin["version"], "sha256_recorte": pin["sha256_recorte"]},
-        "desde": {
-            "version": pin_viejo["version"],
-            "sha256_recorte": desde_paquete.huella(viejo_crudo),
-            "reglas": len(viejo["reglas"]),
-        },
-        **medido,
-    }
+    reporte = _reporte(medido, pin, pin_viejo, viejo_crudo, len(viejo["reglas"]))
 
     destino = desde_paquete.PAQUETE
     destino.mkdir(exist_ok=True)

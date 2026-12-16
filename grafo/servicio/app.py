@@ -3,9 +3,10 @@
 Lo que Hermes aprendió y se queda (PRP-002): importar `app` no abre conexiones, así que el OpenAPI se genera sin
 base, y de él se imprime el CLI.
 
-Las rutas de lectura del conocimiento no piden token: solo publican lo que ya es público, con la cita interna
-retenida. Las de evaluación sí lo piden: el token dice la vertical (negocio o clientes) y la evaluación queda en SU
-bitácora. Toda respuesta sin veredicto es un `FalloServicio` tipado, que no tiene forma de respuesta.
+Las rutas de lectura del conocimiento no piden token. Publican las reglas públicas con su fuente, y de una regla
+de un dominio interno solo que existe (sin fuente, sin texto, sin impactos). Las de evaluación sí piden token: dice la
+vertical (negocio o clientes), la evaluación queda en SU bitácora, y solo por ahí sale el contenido de un dominio
+interno, sin su fuente. Toda respuesta sin veredicto es un `FalloServicio` tipado, que no tiene forma de respuesta.
 
 Sin `from __future__ import annotations`: FastAPI lee las anotaciones de las rutas en tiempo de ejecución.
 """
@@ -21,10 +22,10 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 import db
-from db import Fila
 from ajustes import Ajustes, Vertical
 from bitacora import BitacoraPostgres
 from contrato import Pregunta
+from db import Fila
 from nucleo import Fallo, Nucleo
 from publica import publica_regla
 from salud import salud_conocimiento
@@ -62,6 +63,7 @@ def crea_app(nucleo: Nucleo | None = None, ajustes: Callable[[], Ajustes] = Ajus
     # El host real: la red interna del compose por defecto; GRAFO_URL_SERVIDOR para quien lo alcance por otro sitio.
     servidor = {"url": os.environ.get("GRAFO_URL_SERVIDOR", "http://grafo:3000"), "description": "el grafo en su red"}
     app = FastAPI(title="grafo", version="3.0.0", description=DESCRIPCION, servers=[servidor])
+    ajustes().valida_tokens()  # fail-closed: tokens cortos o iguales no dejan arrancar
     n = nucleo or nucleo_por_defecto(ajustes)
 
     @app.exception_handler(Fallo)
@@ -81,12 +83,13 @@ def crea_app(nucleo: Nucleo | None = None, ajustes: Callable[[], Ajustes] = Ajus
             raise Fallo("no_autorizado", "falta el token de una vertical (Authorization: Bearer …)", 401)
         return v
 
+    _rutas_de_salud(app, n)
     _rutas_de_conocimiento(app, n)
     _rutas_de_evaluacion(app, n, vertical)
     return app
 
 
-def _rutas_de_conocimiento(app: FastAPI, n: Nucleo) -> None:
+def _rutas_de_salud(app: FastAPI, n: Nucleo) -> None:
     @app.get("/health", response_model=Salud, tags=["salud"])
     def health() -> Salud:
         """Salud del servicio: responde aunque la base no, y dice qué conocimiento tiene cargado."""
@@ -98,6 +101,8 @@ def _rutas_de_conocimiento(app: FastAPI, n: Nucleo) -> None:
         s = n.servido()
         return salud_conocimiento(s.conocimiento, s.source_versions, date.fromisoformat(n.hoy()))
 
+
+def _rutas_de_conocimiento(app: FastAPI, n: Nucleo) -> None:
     @app.get("/reglas", response_model=list[ReglaPublicada], tags=["conocimiento"], responses=CON_FALLO)
     def reglas(
         response: Response,
@@ -147,7 +152,7 @@ def _rutas_de_evaluacion(
     @app.post("/evaluaciones", response_model=EvaluacionPublicada, tags=["evaluaciones"], responses=CON_FALLO)
     def evalua(pregunta: Pregunta, quien: QuienPregunta) -> EvaluacionPublicada:
         """Evalúa los conceptos: veredicto con su fuente, o el motivo de que no lo haya. Queda en la bitácora."""
-        return n.evalua(quien, pregunta.model_dump(mode="json"))
+        return n.evalua(quien, pregunta.model_dump(mode="json", exclude_none=True))
 
     @app.get("/evaluaciones", response_model=list[EvaluacionListada], tags=["evaluaciones"], responses=CON_FALLO)
     def lista(
