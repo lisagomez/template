@@ -110,23 +110,80 @@ SABOTAJE «razon» aplicado al motor Python: esto TIENE que salir en rojo
   16 casos · 16 idénticos · 0 distintos
 distintos declarados: 0 · SIN declarar: 64 · declarados que ya no difieren: 0
 
-## contrapruebas: cada guarda se quita, su prueba sale en rojo, y se restaura con git checkout
+## paridad por dimensión (mismas funciones de corre.py: corre_python, corre_ts, iguales)
+[pin] @tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9
+  dimensión          casos  idénticos  distintos  veredictos · motivos (motor Python = motor TS)
+  contable              41         41          0  {'None': 9, 'dudoso': 34} · {'clasificacion_dudosa': 4, 'regla': 34, 'sin_regla': 5}
+  contractual           64         64          0  {'None': 15, 'dudoso': 52} · {'clasificacion_dudosa': 8, 'regla': 52, 'sin_regla': 7}
+  datos-personales      56         56          0  {'None': 15, 'dudoso': 20, 'permitido': 24} · {'clasificacion_dudosa': 8, 'regla': 44, 'sin_regla': 7}
+  estilo-guion         102        102          0  {'None': 82, 'bloquea': 23} · {'clasificacion_dudosa': 10, 'regla': 23, 'sin_regla': 72}
+  fiscal               159        159          0  {'None': 54, 'deducible': 32, 'dudoso': 79} · {'clasificacion_dudosa': 16, 'regla': 111, 'sin_regla': 38}
+  regulatorio          869        869          0  {'None': 168, 'dudoso': 55, 'no_permitido': 53, 'permitido': 596} · {'clasificacion_dudosa': 101, 'regla': 704, 'sin_regla': 67}
+  soporte_sap           14         14          0  {'None': 10, 'escalar_al_experto': 5} · {'clasificacion_dudosa': 2, 'regla': 5, 'sin_regla': 8}
+  TOTAL               1305       1305          0
+[sintetico] sintetico@0.0.0
+  dimensión          casos  idénticos  distintos  veredictos · motivos (motor Python = motor TS)
+  prueba                16         16          0  {'None': 9, 'no': 3, 'quiza': 2, 'si': 2} · {'conflicto': 2, 'regla': 7, 'sin_regla': 1, 'tope_excedido': 6}
+  TOTAL                 16         16          0
+
+## contrapruebas: cada guarda se quita, su prueba sale en rojo (se nombra cada una), y se restaura con git checkout
 ✓ la bitácora de solo añadir (disparador) [seed/01-bitacora.sql]
-    con la guarda:  6 passed in 3.57s
-    sin la guarda:  3 failed, 3 passed in 3.54s
+    con la guarda:  6 passed in 4.17s
+    sin la guarda:  3 failed, 3 passed in 4.42s
+      FAILED tests/test_postgres.py::test_la_bitacora_es_de_solo_anadir_incluso_para_el_superusuario[update bitacora.evaluaciones set identidad = 'otra']
+      FAILED tests/test_postgres.py::test_la_bitacora_es_de_solo_anadir_incluso_para_el_superusuario[delete from bitacora.evaluaciones]
+      FAILED tests/test_postgres.py::test_la_bitacora_es_de_solo_anadir_incluso_para_el_superusuario[truncate bitacora.evaluaciones]
 ✓ la bitácora por vertical (política RLS) [seed/01-bitacora.sql]
-    con la guarda:  3 passed, 1 warning in 3.59s
-    sin la guarda:  3 failed, 1 warning in 3.66s
+    con la guarda:  3 passed, 1 warning in 3.65s
+    sin la guarda:  3 failed, 1 warning in 3.63s
+      FAILED tests/test_postgres.py::test_cada_vertical_ve_solo_lo_suyo - Assertion...
+      FAILED tests/test_postgres.py::test_una_vertical_no_puede_firmar_con_la_vertical_de_otra
+      FAILED tests/test_servicio_pg.py::test_la_frontera_por_vertical_vale_por_la_api
 ✓ sin token no se evalúa (401) [ajustes.py]
-    con la guarda:  4 passed, 1 warning in 0.36s
-    sin la guarda:  2 failed, 2 passed, 1 warning in 0.42s
+    con la guarda:  4 passed, 1 warning in 0.37s
+    sin la guarda:  2 failed, 2 passed, 1 warning in 0.38s
+      FAILED tests/test_api.py::test_sin_el_token_de_una_vertical_no_se_evalua[cabeceras1]
+      FAILED tests/test_hallazgos.py::test_4_un_token_no_ascii_es_401 - assert 200 ...
 ✓ sin bitácora no hay veredicto (503) [nucleo.py]
-    con la guarda:  1 passed, 1 warning in 0.32s
-    sin la guarda:  1 failed, 1 warning in 0.35s
+    con la guarda:  1 passed, 1 warning in 0.33s
+    sin la guarda:  1 failed, 1 warning in 0.33s
+      FAILED tests/test_api.py::test_bitacora_caida_no_entrega_el_veredicto - asser...
 ✓ la fuente interna no sale [publica.py]
     con la guarda:  1 passed, 1 warning in 3.56s
-    sin la guarda:  1 failed, 1 warning in 3.50s
+    sin la guarda:  1 failed, 1 warning in 3.51s
+      FAILED tests/test_servicio_pg.py::test_lo_que_guarda_la_bitacora_de_un_dominio_interno_no_lleva_su_fuente
 árbol de grafo/ restaurado: sí
+Nota: sin el disparador caen las 3 variantes del superusuario; las de la vertical siguen en verde porque la vertical
+no tiene permiso de UPDATE ni DELETE (dos capas, la de permisos y la del disparador).
+
+## el script del desglose por dimensión
+```python
+"""Desglose por dimensión de la paridad, con las mismas funciones de corre.py (no reimplementa la comparación)."""
+import collections, json, sys
+sys.path[:0] = [".", "../servicio", "../servicio/seed"]
+import corre  # noqa: E402
+
+def informe(nombre, ruta, lista, solo_esquema=False):
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    py, ts = corre.corre_python(datos, lista), corre.corre_ts(ruta, lista, solo_esquema)
+    filas = collections.defaultdict(lambda: {"casos": 0, "idénticos": 0, "distintos": 0, "veredictos": collections.Counter(), "motivos": collections.Counter()})
+    for c in lista:
+        f = filas[c["entrada"]["contexto"]["dimension"]]
+        f["casos"] += 1
+        f["idénticos" if corre.iguales(py[c["id"]], ts[c["id"]]) else "distintos"] += 1
+        for x in py[c["id"]].get("conceptos", []):
+            f["veredictos"][str(x["veredicto"])] += 1; f["motivos"][x["motivo"]] += 1
+    print(f"[{nombre}] {datos['_meta']['source_version']}")
+    print(f"  {'dimensión':<18}{'casos':>6}{'idénticos':>11}{'distintos':>11}  veredictos · motivos (motor Python = motor TS)")
+    for dim, f in sorted(filas.items()):
+        print(f"  {dim:<18}{f['casos']:>6}{f['idénticos']:>11}{f['distintos']:>11}  {dict(sorted(f['veredictos'].items()))} · {dict(sorted(f['motivos'].items()))}")
+    t = [sum(f[k] for f in filas.values()) for k in ("casos", "idénticos", "distintos")]
+    print(f"  {'TOTAL':<18}{t[0]:>6}{t[1]:>11}{t[2]:>11}")
+
+seed = json.loads(corre.SEED.read_text(encoding="utf-8"))
+informe("pin", corre.SEED, corre.generador.todos(seed))
+informe("sintetico", corre.SINTETICO, corre.generador.casos_sinteticos(), solo_esquema=True)
+```
 
 ## el script de las contrapruebas
 ```python
@@ -162,9 +219,11 @@ CASOS = [
 ]
 def corre(pruebas):
     env = {**os.environ, "GRAFO_PG_OBLIGATORIO": "1", "PYTHONDONTWRITEBYTECODE": "1"}
-    r = subprocess.run([PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", *pruebas], cwd=SV, env=env,
+    r = subprocess.run([PY, "-m", "pytest", "-q", "-rf", "--tb=no", "-p", "no:cacheprovider", *pruebas], cwd=SV, env=env,
                        capture_output=True, text=True)
-    return r.returncode, (r.stdout.strip().splitlines() or [""])[-1]
+    lineas = r.stdout.strip().splitlines() or [""]
+    caidas = [l for l in lineas if l.startswith("FAILED")]
+    return r.returncode, lineas[-1] + "".join("\n      " + l[:230] for l in caidas)
 fallos = 0
 for nombre, archivo, antes, despues, pruebas in CASOS:
     ruta = os.path.join(SV, archivo); s = open(ruta, encoding="utf-8").read()
