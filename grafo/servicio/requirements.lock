@@ -106,6 +106,10 @@ psycopg-binary==3.3.10 \
     --hash=sha256:f897b144642e0e78bb09cf313ed77483a441bebb0a3b30fd446ecaef981b332d \
     --hash=sha256:fd7d091f697219d97577367fdaadbf914df4dcb5997bb9ff86b468be38dc639f
     # via psycopg
+psycopg-pool==3.3.3 \
+    --hash=sha256:9b9cd6a4fcec47a410f7e82d408540e7f77b478509e91b44c1a5457a13e5ff37 \
+    --hash=sha256:df87b5d9d0ad7db37f6cdad4fa8ce113d250f5997f6db38e9a99192fb67f9e1d
+    # via -r servicio/requirements.in
 pydantic==2.14.4 \
     --hash=sha256:653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc \
     --hash=sha256:7c19f1d46f8accf55a4617a6116e1ade64840870f397b846a2c53fb9019414ba
@@ -266,6 +270,7 @@ typing-extensions==4.16.0 \
     #   fastapi
     #   opentelemetry-api
     #   psycopg
+    #   psycopg-pool
     #   pydantic
     #   pydantic-core
     #   starlette

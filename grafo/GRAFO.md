@@ -47,11 +47,16 @@ o dice por qué no puede responder.
 - **Dependencias del sistema**: Docker y Compose para el perfil `grafo`; Postgres 17.11
   (`postgres:17-alpine@sha256:b0f9560a2de0…`). Para validar: `uv`, Node (el motor TS de la paridad) y Docker para las
   pruebas contra Postgres real.
-- **CPU, GPU y memoria**: no medido. Sin GPU.
+- **CPU, GPU y memoria**: medido el 2026-12-17 en una máquina de 16 núcleos (WSL2), con datos sintéticos y el pool de
+  conexiones (`docs/goals/grafo-servicio-evidencia/f17-rendimiento-con-pool.log`). En reposo, el servicio ocupa 43 MiB y
+  Postgres 33 MiB. Bajo carga, el servicio llega a 54 MiB y 155 % de CPU, y Postgres a 76 MiB y 15 %. Evaluar y guardar
+  cuesta 4.5 ms con un cliente (194 por segundo) y hasta 308 por segundo con 32 clientes; leer, 0.8 ms. La bitácora
+  crece ~1.8 KB por evaluación. En el servidor de producción: no medido. Sin GPU.
 - **Servicios externos**: ninguno. Todo corre en la red interna del compose.
 - **Variables de entorno**: `GRAFO_DSN_SERVICIO`, `GRAFO_DSN_NEGOCIO`, `GRAFO_DSN_CLIENTES`, `GRAFO_TOKEN_NEGOCIO`,
-  `GRAFO_TOKEN_CLIENTES`, `GRAFO_RECARGA_S`, `GRAFO_URL_SERVIDOR` (servicio); `GRAFO_PG_ADMIN`,
-  `GRAFO_PG_CLAVE_MIGRADOR`, `GRAFO_PG_CLAVE_SERVICIO`, `GRAFO_PG_CLAVE_NEGOCIO`, `GRAFO_PG_CLAVE_CLIENTES` (migración);
+  `GRAFO_TOKEN_CLIENTES`, `GRAFO_RECARGA_S`, `GRAFO_URL_SERVIDOR`, `GRAFO_PG_POOL` (servicio: conexiones por rol, 10
+  por defecto); `GRAFO_PG_ADMIN`, `GRAFO_PG_CLAVE_MIGRADOR`, `GRAFO_PG_CLAVE_SERVICIO`, `GRAFO_PG_CLAVE_NEGOCIO`,
+  `GRAFO_PG_CLAVE_CLIENTES` (instalación); `GRAFO_PG_MIGRADOR` (siembra);
   `GRAFO_URL`, `GRAFO_TOKEN`, `GRAFO_A2A_PUBLIC_URL` (A2A); `A2A_URL`, `PUENTE_PUERTO` (puente); `GRAFO_GATE_TOKEN`,
   `GRAFO_TOKEN_GRAFO`, `GRAFO_UPSTREAM` (puerta); `GRAFO_BASE_URL`, `GRAFO_HTTPBEARER` (CLI).
 - **Almacenamiento**: el volumen `grafo_pg`. El esquema `conocimiento` se regenera del pin (`migra.py siembra`). El

@@ -1,0 +1,33 @@
+# Rendimiento con el pool de conexiones, frente a f16 (sin pool): misma carga, misma máquina, 2026-12-17
+Máquina: 16 núcleos, 15 GB, WSL2, Docker 29.1.3. psycopg-pool 3.3.3, un pool por rol (10 por defecto), un proceso de uvicorn.
+
+## antes (f16-rendimiento.log, una conexión nueva por consulta)
+salud     c=1   n=200   ok=200   p50=   10.9 ms  p95=   11.8 ms  p99=   12.4 ms  máx=   12.6 ms     90.9 req/s
+salud     c=8   n=800   ok=800   p50=   19.5 ms  p95=   23.3 ms  p99=   25.7 ms  máx=   27.2 ms    404.8 req/s
+salud     c=32  n=1600  ok=1600  p50=   75.9 ms  p95=   98.8 ms  p99=  112.8 ms  máx=  122.8 ms    419.1 req/s
+leer      c=1   n=200   ok=200   p50=    0.9 ms  p95=    1.1 ms  p99=    1.2 ms  máx=    2.6 ms   1009.0 req/s
+leer      c=8   n=800   ok=800   p50=    6.7 ms  p95=    9.0 ms  p99=   10.2 ms  máx=   11.9 ms   1181.6 req/s
+leer      c=32  n=1600  ok=1600  p50=   24.3 ms  p95=   35.0 ms  p99=   48.6 ms  máx=   59.0 ms   1237.5 req/s
+escribir  c=1   n=200   ok=200   p50=   14.1 ms  p95=   16.9 ms  p99=   44.4 ms  máx=   76.1 ms     66.5 req/s
+escribir  c=8   n=800   ok=800   p50=   36.0 ms  p95=   49.1 ms  p99=   91.0 ms  máx=  109.1 ms    210.8 req/s
+escribir  c=32  n=1600  ok=1600  p50=  138.6 ms  p95=  172.2 ms  p99=  206.2 ms  máx=  240.4 ms    231.2 req/s
+
+## con pool
+salud     c=1   n=200   ok=200   p50=    1.3 ms  p95=    1.8 ms  p99=    1.9 ms  máx=    2.8 ms    705.8 req/s
+salud     c=8   n=800   ok=800   p50=   11.6 ms  p95=   16.3 ms  p99=   18.1 ms  máx=   21.5 ms    680.6 req/s
+salud     c=32  n=1600  ok=1600  p50=   46.8 ms  p95=   62.6 ms  p99=   72.6 ms  máx=   93.2 ms    665.1 req/s
+leer      c=1   n=200   ok=200   p50=    0.8 ms  p95=    1.0 ms  p99=    1.2 ms  máx=    2.3 ms   1135.5 req/s
+leer      c=8   n=800   ok=800   p50=    5.8 ms  p95=    7.7 ms  p99=   23.4 ms  máx=   27.6 ms   1315.9 req/s
+leer      c=32  n=1600  ok=1600  p50=   22.4 ms  p95=   28.1 ms  p99=   46.2 ms  máx=   50.4 ms   1372.9 req/s
+escribir  c=1   n=200   ok=200   p50=    4.5 ms  p95=    7.2 ms  p99=   26.7 ms  máx=   33.0 ms    193.7 req/s
+escribir  c=8   n=800   ok=800   p50=   26.6 ms  p95=   35.6 ms  p99=   38.7 ms  máx=   51.5 ms    303.2 req/s
+escribir  c=32  n=1600  ok=1600  p50=  100.6 ms  p95=  131.7 ms  p99=  153.4 ms  máx=  190.5 ms    308.4 req/s
+
+## picos de memoria y CPU con pool
+  grafo-1: memoria 54 MiB · CPU 155 % (100 % = un núcleo)
+  grafo-db-1: memoria 76 MiB · CPU 15 % (100 % = un núcleo)
+Conexiones abiertas por el servicio tras la carga: 20 (los pools de grafo_servicio y grafo_negocio, 10 cada uno).
+
+## pruebas del pool (tests/test_pool.py) y sus contrapruebas
+3 passed · ✓ sin pool, 20 consultas abren 20 conexiones: la prueba cae · ✓ sin la conexión directa de respaldo, la consulta falla: la prueba cae
+valida.sh: 224 passed (servicio con Postgres real), 26 (A2A), 12 (puerta), 12 (puente); paridad 1305/1305 y 16/16.

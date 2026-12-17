@@ -6,21 +6,46 @@ Es lo que Hermes aprendió en el PRP-002: el OpenAPI se genera sin base. Dos lad
   verdad se cargó;
 - **la bitácora**, con el rol de la vertical que pregunta (grafo_negocio o grafo_clientes). La base pone la
   vertical en cada fila y la RLS no deja ver la de la otra. Actualizar o borrar lo rechaza la base, no este código.
+
+**Un pool de conexiones por DSN**, es decir, por rol (medido el 2026-12-17: abrir una conexión por consulta costaba
+~11 de los ~14 ms de una evaluación, f16-rendimiento.log). La vertical la saca la base de `current_user`, así que
+una conexión de un pool solo puede ser de su rol: reutilizarla no mezcla verticales. Se crea al primer uso; se
+comprueba antes de prestarla (tras reiniciar Postgres, la muerta se descarta). Si el pool no la da en un segundo (está
+lleno, o reconectando tras una caída de la base con su espera creciente), esa consulta abre una conexión directa como
+antes: con la base caída el fallo sigue siendo rápido y tipado, sin veredicto, y al volver la base se recupera al
+instante, sin esperar al pool. `GRAFO_PG_POOL` fija el tamaño (10 por defecto: 3 roles × 10 = 30, por debajo de las 100
+conexiones de Postgres).
 """
 
 from __future__ import annotations
 
+import atexit
+import os
+import threading
 from collections import defaultdict
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date
 from uuid import UUID
 
 import psycopg
-from psycopg.rows import dict_row
+from psycopg.rows import DictRow, dict_row
 from psycopg.types.json import Jsonb
+from psycopg_pool import ConnectionPool, PoolTimeout
 
 TIEMPO_DE_CONEXION_S = 5
+ESPERA_DEL_POOL_S = 1.0
 Fila = dict[str, object]
+Conexion = psycopg.Connection[DictRow]
+_TOPE_DE_SENTENCIA = f"-c statement_timeout={TIEMPO_DE_CONEXION_S * 1000}"
+_OPCIONES: dict[str, object] = {
+    "row_factory": dict_row,
+    "connect_timeout": TIEMPO_DE_CONEXION_S,
+    "options": _TOPE_DE_SENTENCIA,
+}
+_pools: dict[str, ConnectionPool[Conexion]] = {}
+_cerrojo_pools = threading.Lock()
 
 
 @dataclass(frozen=True)
@@ -31,12 +56,60 @@ class Cargado:
     source_versions: list[str]
 
 
-def _conecta(dsn: str) -> psycopg.Connection[Fila]:
+def _pool(dsn: str) -> ConnectionPool[Conexion]:
     """Con DSN vacío libpq usaría PGHOST/PGUSER del entorno: eso no es una configuración, es un accidente."""
     if not dsn:
         raise RuntimeError("DSN vacío: falta configurar la conexión")
-    opciones = f"-c statement_timeout={TIEMPO_DE_CONEXION_S * 1000}"
-    return psycopg.connect(dsn, row_factory=dict_row, connect_timeout=TIEMPO_DE_CONEXION_S, options=opciones)
+    with _cerrojo_pools:
+        pool = _pools.get(dsn)
+        if pool is None:
+            pool = ConnectionPool(
+                dsn,
+                connection_class=Conexion,
+                kwargs=_OPCIONES,
+                min_size=1,
+                max_size=int(os.environ.get("GRAFO_PG_POOL", "10")),
+                timeout=TIEMPO_DE_CONEXION_S,
+                check=ConnectionPool.check_connection,
+                name=f"grafo-{len(_pools) + 1}",  # sin el DSN: el nombre sale en los logs
+                open=True,
+            )
+            _pools[dsn] = pool
+    return pool
+
+
+@contextmanager
+def _conecta(dsn: str) -> Iterator[Conexion]:
+    """La conexión del pool de su rol, o una directa si el pool no la da a tiempo. Confirma al salir bien."""
+    pool = _pool(dsn)
+    try:
+        con = pool.getconn(timeout=ESPERA_DEL_POOL_S)
+    except PoolTimeout:
+        directa = psycopg.connect(
+            dsn, row_factory=dict_row, connect_timeout=TIEMPO_DE_CONEXION_S, options=_TOPE_DE_SENTENCIA
+        )
+        with directa:
+            yield directa
+        return
+    try:
+        yield con
+        con.commit()
+    except BaseException:
+        if not con.closed:
+            con.rollback()
+        raise
+    finally:
+        pool.putconn(con)
+
+
+def cierra_pools() -> None:
+    with _cerrojo_pools:
+        for pool in _pools.values():
+            pool.close()
+        _pools.clear()
+
+
+atexit.register(cierra_pools)
 
 
 _CONSULTAS = {
