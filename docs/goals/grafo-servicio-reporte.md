@@ -140,7 +140,13 @@ Quedan listados:
 ## Lo que espera firma
 
 Está en `docs/goals/grafo-servicio-propuestas/indice.md`:
-- 4 CDC: el pin y los gates del seed; el CLI y su skill; las herramientas de las verticales; la rama de `AGENTS.md`;
+- 5 CDC:
+  - el pin: redactado, simulado y listo para firmar;
+  - el CLI: aplicado sin skill y con `evalua` en dry-run por defecto (decisiones del laboratorio del 2026-12-16), y
+    listo para firmar;
+  - los gates del grafo, separados del pin: falta decidir cuáles;
+  - las herramientas de las verticales;
+  - la rama de `AGENTS.md`;
 - 1 CDC opcional: el documento maestro como `README.md`;
 - la AISIA de la bitácora con su asiento de respaldo;
 - el C3 de las superficies, que incluye quién puede preguntar por los dominios internos y qué token lleva la puerta;

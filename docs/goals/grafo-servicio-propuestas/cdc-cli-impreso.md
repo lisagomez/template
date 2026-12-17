@@ -1,26 +1,31 @@
 # Propuesta de CDC: el CLI impreso del grafo
 
-### 2026-12-16 — imprenta: `grafo-pp-cli` impreso desde el OpenAPI vivo — radio: superficie de herramientas del agente
+Propuesta sin firmar. Es la entrada tal como va en `~/propuesta-cdc.md`; al firmarla se anexa a `BITACORA-CDC.md` y se borra este archivo.
 
-- **Cambio propuesto** (nada aplicado en `.claude/`):
-  - asiento en `.claude/imprenta/manifiesto.json`:
-    ```json
-    { "servicio": "grafo", "slug": "grafo", "skill": "grafo-cli", "estado": "cli-impreso",
-      "fuente_de_verdad": "http://grafo:3000/openapi.json (grafo 3.0.0, 10 rutas, HTTPBearer)",
-      "vertical": "negocio y clientes (cada una con su token: GRAFO_HTTPBEARER)",
-      "gate": "evalua escribe en la bitácora de la vertical; el resto es de solo lectura (mcp:read-only)",
-      "press_version": "cli-printing-press 4.31.1", "grado": "A (90/100)",
-      "nota": "shipcheck PASS 7/7, live_api_verification 10/10; aceptación en vivo de la fase 5 PASS (94/94); ver f7c-cli-shipcheck.log" }
-    ```
-  - una skill `grafo-cli` (la `SKILL.md` que generó la imprenta en `~/printing-press/library/grafo/SKILL.md`, revisada).
-- **Motivo**: el laboratorio pidió los CLI impresos (decisión 1). Imprimir un CLI cambia la superficie de herramientas del
-  agente: es un CDC (C1), no una decisión del agente.
-- **Medido** (`f7-cli.log`): scorecard **A, 90/100**; `verify` en modo **live** PASS contra el grafo; dogfood contra la API
-  real (una evaluación interna sin fuente, una fiscal con fuente, 401 tipado sin token); `mcp:read-only` en cada comando
-  de lectura y en `reproduccion`, que no escribe; `evalua` no, porque escribe en la bitácora.
-- **Medido en vivo** (`f7c-cli-shipcheck.log`): `shipcheck` PASS 7/7, con `live_api_verification` 10/10. La matriz de la
-  fase 5 (`dogfood --live --level full`) da PASS 94/94. El CLI se regeneró con su manifiesto (`run_id` del manuscrito),
-  y `govulncheck@v1.3.0` sale limpio con Go 1.26.12.
-- **Gate aplicado**: diff visible ☐ · regresión ☐ · aprobación humana ☐ · pineo ☑ (go 1.26.12 en el `go.mod`: corrige 3
-  vulnerabilidades de la librería estándar que la imprenta halló en 1.26.11).
-- **Aprobado por**:
+### 2026-12-16 — imprenta: `grafo-pp-cli` entra al manifiesto, sin skill y con `evalua` en dry-run por defecto — radio: superficie de herramientas del agente (`.claude/imprenta/manifiesto.json`, un asiento nuevo) y el CLI impreso en la librería local (`~/printing-press/library/grafo`), rama `grafo/servicio-python`; sin modelo, prompt, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. `.claude/imprenta/manifiesto.json`: el asiento `grafo` (`cli-impreso`, `press_version` 4.31.1, `skill` vacío y
+     `gate` `dry-run-por-defecto`). Con él, `audita:imprenta` deja de decir «SIN DECLARAR grafo».
+  2. El CLI, fuera del repo: `evalua` y su herramienta MCP `evaluaciones_evalua` no envían nada sin `--ejecuta` (en
+     MCP, `ejecuta=true`); sin él describen la petición. Más tres arreglos: `toolchain go1.26.12`, `mcp:read-only` en
+     `reproduccion` y ejemplos en la ayuda de `feedback`. Los cuatro quedan registrados en `.printing-press-patches/`,
+     para que una reimpresión los reaplique.
+  3. `scorecard.json` en la carpeta del CLI, generado por `cli-printing-press scorecard`: de ahí lee el grado el
+     auditor.
+- **Por qué**: decisiones del laboratorio del 2026-12-16. Los CLI impresos del grafo; sin skill, «como se generan los
+  CLI»; y, como gate de ejecución, dry-run por defecto, porque `evalua` deja un registro permanente en la bitácora de
+  la vertical.
+- **Evidencia** (2026-12-16, `f7c-cli-shipcheck.log` y `f7d-cli-dry-run.log`):
+  - contra el grafo real, contando la bitácora de negocio: el CLI sin `--ejecuta` la deja en 0 → 0, y con él, 0 → 1
+    (`deducible`, `MX-LISR-27-V`); por MCP, sin `ejecuta` 1 → 1, y con `ejecuta=true`, 1 → 2;
+  - `shipcheck` PASS 7/7, `live_api_verification` 10/10 y grado A (90/100); la aceptación en vivo de la fase 5, PASS
+    94/94; `gofmt`, `vet`, `build`, `test` y `govulncheck@v1.3.0` limpios con Go 1.26.12;
+  - `audita:imprenta` conforme, con `grafo` en grado A parcial: `mcp_tool_design` y `mcp_surface_strategy` sin puntuar.
+- **Lo que queda**: el CLI vive fuera del repo. Si se reimprime, `.printing-press-patches/` dice qué reaplicar.
+- **Gate aplicado**:
+  diff visible ☐
+  regresión ☐ (capa A en el `validate`; para el CLI, `shipcheck` y la prueba del dry-run)
+  aprobación humana ☐
+  pineo ☑ (`cli-printing-press` 4.31.1, Go 1.26.12, `govulncheck` v1.3.0)
+- **Aprobado por**: pendiente
