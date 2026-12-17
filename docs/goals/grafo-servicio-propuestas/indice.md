@@ -12,7 +12,7 @@ en `.claude/gobernanza/INCIDENTES.md`, **abierto**. Su cierre (caso C2, aprendiz
 | `cdc-pin-y-generados.md` | El pin del grafo (0.2.0/17 → 0.4.0/19): redactada, simulada y lista para firmar |
 | `cdc-gates-del-grafo.md` | Los gates del grafo (generados, `prueba:grafo`, job del pin): sin redactar, falta decidir cuáles |
 | `cdc-cli-impreso.md` | El asiento del CLI en el manifiesto, sin skill y con `evalua` en dry-run: aplicado, simulado y listo para firmar |
-| `cdc-superficie-verticales.md` | Las dos herramientas MCP del grafo en las verticales de Hermes |
+| `cdc-superficie-verticales.md` | Las dos herramientas MCP en las verticales (y la red de la vertical clientes del compose); Hermes en Cloudflare, previsto: aplicado, simulado y listo para firmar |
 | `cdc-agents-md.md` | La rama del decision tree de `AGENTS.md` que nombra el servicio |
 | `cdc-documento-maestro.md` | (opcional) `grafo/README.md` en el contrato de README, en vez de `grafo/GRAFO.md` |
 | `aisia-bitacora.md` | La AISIA de la bitácora y su asiento de respaldo |

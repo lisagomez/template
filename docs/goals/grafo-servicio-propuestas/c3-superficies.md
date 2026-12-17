@@ -40,4 +40,9 @@ en su propio perfil (`grafo-gate`), sin ruta en Caddy, y no arranca sin el token
 2. **Publicar la puerta** (Caddy → `grafo-gate`): gate humano con este C3 y la AISIA de la bitácora firmada. Y qué token
    de vertical lleva la puerta hacia el grafo (hoy no lleva ninguno: el grafo la rechazaría con 401).
 
+**Medido el 2026-12-16 desde una vertical** (`f9c-vertical-del-compose.log`): el contenedor de la vertical clientes
+resuelve su puente, su `grafo-a2a` y el grafo, y no el puente de negocio ni la base. Del grafo lee sin token
+`/health` y `/dominios` (los 19); `POST /evaluaciones` sin token da 401. Es la superficie de la pregunta abierta de
+arriba: si las lecturas de los dominios internos deben pedir token, se decide aquí.
+
 **Aprobado por**:

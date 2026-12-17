@@ -346,6 +346,19 @@ services:
 > `9120` en el host). Antes de provisionar, confírmalo con un arranque real: aquí se
 > verificó contra el registro y la documentación, **no contra un contenedor en marcha**.
 
+> **El grafo regulatorio en las verticales** (goal grafo-servicio, 2026-12-16; CDC en
+> `docs/goals/grafo-servicio-propuestas/cdc-superficie-verticales.md`). Cada vertical lo consulta por su
+> propio puente MCP, que habla A2A con el grafo usando el token de ESA vertical: lo que pregunte queda en su
+> bitácora y la otra no lo ve. Dos pasos, y solo si el grafo corre **en este mismo host Docker**:
+> 1. cada `config.yaml` funde su fragmento: `grafo/puente/config.hermes.negocio.yaml` en
+>    `/opt/hermes/negocio/.hermes/` y `config.hermes.clientes.yaml` en `/opt/hermes/clientes/.hermes/`;
+> 2. `hermes-negocio` se une a la red `grafo-negocio` y `hermes-clientes` a `grafo-clientes` (redes internas,
+>    sin puertos), declaradas como `external` con el nombre que les da el proyecto del grafo.
+>
+> Si el grafo corre en **otro** host (otro servidor, o un Hermes alojado en Cloudflare), no hay red que
+> compartir: habría que exponer el puente, y eso no se hace sin C3, AISIA y gate humano. Está previsto, no
+> hecho.
+
 Tres detalles que no son cosméticos:
 
 - **`restart: unless-stopped`** es lo que hace que los agentes vuelvan solos tras un
