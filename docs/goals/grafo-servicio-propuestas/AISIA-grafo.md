@@ -1,0 +1,130 @@
+# AISIA — el grafo regulatorio de la casa (servicio, bitácora y superficies), con datos sintéticos
+
+> Fecha: 2026-12-17 · Estado: **propuesta sin firmar**
+>
+> Revisión: antes de la primera pregunta real (de un cliente o del laboratorio) en cualquier vertical; al publicar la
+> puerta (`grafo-gate`) o exponer un puente fuera de su red (otro host, Hermes en Cloudflare); al cambiar qué guarda la
+> bitácora o su plazo; al subir el pin; o tras un incidente.
+>
+> Plantilla: `.claude/gobernanza/plantillas/aisia.md`. Al firmarse pasa a `.claude/gobernanza/AISIA-grafo.md` y este
+> borrador se borra. Lleva dentro el C3 de sus superficies (§2 bis), como la AISIA del borde de Cloudflare lleva el
+> suyo. Evidencia, en `docs/goals/grafo-servicio-evidencia/`.
+
+## Alcance
+
+- **Cubre**: el servicio del grafo (`grafo/`): su conocimiento, servido del pin `@tu-scope/conocimiento@0.4.0`; la
+  bitácora de cada vertical (negocio y clientes) en un Postgres propio; y sus caras HTTP, A2A, MCP (por los puentes de
+  Hermes), el CLI impreso y la puerta, que está preparada y sin publicar. **Solo con datos sintéticos.**
+- **No cubre, y no se autoriza**: ninguna pregunta real; publicar la puerta; exponer un puente o el A2A fuera de su red
+  interna (otro host o Hermes en Cloudflare: previsto, no hecho).
+
+## 1. Partes afectadas
+
+- **Clientes de la vertical `clientes`**: sus preguntas pueden describir operaciones propias (un gasto, una cláusula).
+- **Terceros dentro de una pregunta de `soporte_sap`**: un caso de SAP puede traer datos de un cliente de la consultora.
+- **Quien recibe el veredicto** (la vertical, el copiloto): actúa sobre él.
+
+## 2. Daños posibles SIN atacante
+
+1. **La bitácora guarda texto de terceros que no hacía falta guardar.** Hoy guarda la pregunta entera
+   (`bitacora.enmascara` es la identidad).
+2. **Recortar la pregunta rompe la reproducción.** Para reproducir hace falta la descripción del concepto: lo que se
+   enmascare ya no se puede volver a evaluar igual. Enmascarar y reproducir tiran en sentidos opuestos.
+3. **Retención sin plazo.** La bitácora es de solo añadir: nada caduca y nada se borra, tampoco a petición de un titular.
+4. **Un veredicto viejo leído como actual.** Cada evaluación lleva su identidad y su fecha de corte, pero un consumidor
+   puede ignorarlas.
+5. **Pérdida.** La bitácora no se regenera del pin: si el volumen se pierde y no hay respaldo, se pierde la historia.
+
+## 2 bis. Con atacante: el C3 de las superficies
+
+### Activos
+
+La regla citada (y la que NO se cita: la fuente de `sap-soporte` y `mx-guion-documental`); la bitácora de cada vertical;
+las credenciales (tres DSN de Postgres, dos tokens de vertical, el token de la puerta); el veredicto mismo, del que se
+fían las verticales.
+
+### Fronteras de confianza y flujos
+
+```
+Hermes negocio ─MCP→ puente-grafo-negocio ─A2A→ grafo-a2a-negocio ─HTTP+token negocio→ grafo ─rol grafo_negocio→ Postgres
+Hermes clientes ─MCP→ puente-grafo-clientes ─A2A→ grafo-a2a-clientes ─HTTP+token clientes→ grafo ─rol grafo_clientes→ Postgres
+(copiloto, si se publica) ─HTTPS→ Caddy ─→ grafo-gate (Bearer ≥32, solo POST /evaluaciones) ─HTTP+token negocio→ grafo
+```
+
+Cada vertical en SU red interna (`grafo-negocio`, `grafo-clientes`: su puente, su `grafo-a2a` y el grafo), Postgres
+en la suya (`grafo-db`) y el grafo también en `interna`, donde sin token no evalúa. **Ningún puerto publicado**
+(medido: 0). Medido también que un contenedor de `interna` no alcanza el `grafo-a2a` de negocio (`f9b`). La puerta va
+en su propio perfil (`grafo-gate`), sin ruta en Caddy, y no arranca sin el token de una vertical.
+
+### Objetivos del atacante y controles
+
+| Objetivo | Por dónde | Control | Probado |
+|---|---|---|---|
+| Leer la fuente de un dominio interno | cualquier ruta | `publica.py`, un solo sitio; se tacha también en razón y banderas | `test_ninguna_ruta_expone…` + contraprueba |
+| Leer la bitácora de la otra vertical | el servicio con el token propio | rol por vertical + RLS forzada; la vertical la pone la base | `test_postgres`, `test_servicio_pg` |
+| Escribir como la otra vertical | el servicio | `WITH CHECK` de la política | `test_una_vertical_no_puede_firmar…` |
+| Reescribir la bitácora | cualquier rol | sin UPDATE/DELETE + disparador (choca hasta el superusuario); su dueño es `grafo_bitacora`, sin login: ni el migrador puede desactivar el disparador | `test_postgres` |
+| Llamar al A2A de una vertical desde otro contenedor | la red | una red interna por vertical | `f9b-tras-revision.log` |
+| Llenar la bitácora (es de solo añadir) | cualquier vertical | topes: 100 conceptos y 2000 caracteres por descripción | `test_hallazgos` |
+| Evaluar sin dejar rastro | el servicio | sin token no hay evaluación; sin bitácora no hay veredicto | `test_api`, en vivo |
+| Inventar un veredicto | grafo caído, conflicto, base caída | fallo tipado sin forma de veredicto en HTTP, A2A y MCP | en vivo (`f6`, `f9`) |
+| Un contenedor de la red interna se hace pasar por una vertical | la red `interna` | el token: sin él, 401; los tokens viven solo en el `grafo` y en su `grafo-a2a` | `test_api` |
+
+### Lo que decidió el laboratorio (2026-12-17)
+
+1. **Los dominios de cita interna (`sap-soporte` y `mx-guion-documental`) los puede preguntar cualquier vertical**, cada
+   una con su token y en su bitácora. Lo que protege es que la fuente no sale por ninguna ruta, y eso no cambia.
+2. **Las lecturas siguen abiertas dentro de la red** (salud, dominios, dimensiones, reglas y salud del conocimiento):
+   solo se alcanzan desde redes internas sin puertos, y lo interno sale tachado. Evaluar sí exige token.
+3. **La puerta se prepara con el token de negocio**: `grafo-gate` se presenta al grafo como la vertical negocio, y lo
+   que pregunte un copiloto por ahí queda en la bitácora de negocio. **No se publica**: sigue en su perfil, sin ruta en
+   Caddy. Publicarla es otra decisión, con esta AISIA firmada y gate humano. Medido (`f13-c3-puerta.log`): con su token,
+   200 y `deducible`, y la bitácora de negocio pasa de 0 a 1 filas mientras la de clientes sigue en 0; sin token o con
+   uno ajeno, 401; un `GET` por la puerta, 405; 0 puertos publicados.
+
+**Medido el 2026-12-16 desde una vertical** (`f9c-vertical-del-compose.log`): el contenedor de la vertical clientes
+resuelve su puente, su `grafo-a2a` y el grafo, y no el puente de negocio ni la base. Del grafo lee sin token
+`/health` y `/dominios` (los 19); `POST /evaluaciones` sin token da 401. Es la superficie del punto 2: el laboratorio
+decidió dejarla abierta.
+
+## 3. Severidad × probabilidad × reversibilidad
+
+| Daño | Severidad | Probabilidad hoy | Reversible |
+|---|---|---|---|
+| 1. Texto de terceros guardado | alta (datos personales) | baja (solo sintéticos) → alta con datos reales | no: es de solo añadir |
+| 2. Enmascarar rompe reproducir | media | segura en cuanto se enmascare | sí (decisión de diseño) |
+| 3. Retención sin plazo | alta | segura con datos reales | no |
+| 4. Veredicto viejo como actual | media | media | sí |
+| 5. Pérdida sin respaldo | media | baja | no |
+
+## 4. Mitigaciones
+
+- **Hechas**: datos sintéticos solamente; la bitácora separada por vertical por rol y RLS (`test_postgres`); solo añadir
+  impuesto por la base; ninguna fuente interna en lo guardado; identidad y corte en cada evaluación; Postgres solo en su
+  red interna, sin puertos; el respaldo de la bitácora, declarado en el inventario (`pg_dump` diario; RPO y RTO
+  desconocidos hasta el GATE 3).
+- **Por decidir antes de datos reales**: qué guarda `enmascara` (propuesta: categoría, importe y una huella de la
+  descripción, y la descripción completa solo en `negocio`); un plazo de retención con su procedimiento, que tendrá que
+  convivir con el solo añadir (p. ej. particionar por mes y archivar la partición vencida, con firma); la restauración
+  probada del respaldo (GATE 3).
+
+## 5. Decisión
+
+**Mitigar, con datos sintéticos** (decisión del laboratorio del 2026-12-17). El grafo sirve, evalúa y guarda solo datos
+sintéticos, en redes internas sin puertos publicados, con las tres decisiones del C3 de arriba.
+
+**No se autoriza**: ninguna pregunta real; publicar la puerta; exponer un puente o el A2A fuera de su red.
+
+**Antes de la primera pregunta real** hace falta revisar esta AISIA y decidir: qué guarda la bitácora (enmascarar
+choca con reproducir), su plazo de retención, que conviva con el solo añadir, y el respaldo con la restauración
+probada (GATE 3). Un cliente real en `soporte_sap` o `clientes` toca además el límite de C5: el daño a terceros no se
+acepta firmando, se rediseña.
+
+## Asiento de respaldo (declarado el 2026-12-17 en `docs/FASE0-INFRAESTRUCTURA.md` §9.1 y `BUSINESS_LOGIC.md` §4)
+
+| Activo | Dónde | Qué se respalda | RPO / RTO |
+|---|---|---|---|
+| Bitácora del grafo | volumen `grafo_pg`, esquema `bitacora` | `pg_dump -n bitacora` diario | **desconocidos** hasta cerrar el GATE 3 (restauración probada) |
+| Conocimiento del grafo | esquema `conocimiento` | nada: se regenera del pin (`migra.py siembra`) | n/a |
+
+Firmada por: ____________  Rol: ____________  Fecha: ____________

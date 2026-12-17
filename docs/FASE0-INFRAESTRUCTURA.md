@@ -425,6 +425,8 @@ ahora, no después.
 | Certificados Caddy (`caddy_data`) | volumen docker | borg | Baja — se regeneran solos | Opcional |
 | Código y configuración | GitHub | ya versionado | Baja | Sí |
 | Esquema `erp` (DDL, roles, RLS) | `erp/migrations/` en el monorepo | git; se reconstruye con `erp/instalacion/instalar.sh` y se comprueba con `npm run erp:prueba` (≡ producción, medido) | Baja — el DDL; los **datos** del esquema `erp` van en la fila de Supabase (Crítica). Las contraseñas de los logins no se restauran: se recrean con el instalador | Si el proyecto lleva el ERP |
+| Bitácora del grafo (esquema `bitacora`) | volumen `grafo_pg` | `pg_dump -n bitacora` diario, a borg; RPO y RTO **desconocidos** hasta cerrar el GATE 3 | **Crítica** — es de solo añadir y no se regenera | Si el grafo está desplegado |
+| Conocimiento del grafo (esquema `conocimiento`) | volumen `grafo_pg` | ninguno: se regenera del pin (`migra.py`) | Baja — sale del pin firmado | Si el grafo está desplegado |
 | _[activo propio del proyecto]_ | | | | |
 
 **Regla de exclusión, sin excepciones:** ningún respaldo contiene secretos en claro.

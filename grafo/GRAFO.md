@@ -55,8 +55,9 @@ o dice por qué no puede responder.
   `GRAFO_URL`, `GRAFO_TOKEN`, `GRAFO_A2A_PUBLIC_URL` (A2A); `A2A_URL`, `PUENTE_PUERTO` (puente); `GRAFO_GATE_TOKEN`,
   `GRAFO_TOKEN_GRAFO`, `GRAFO_UPSTREAM` (puerta); `GRAFO_BASE_URL`, `GRAFO_HTTPBEARER` (CLI).
 - **Almacenamiento**: el volumen `grafo_pg`. El esquema `conocimiento` se regenera del pin (`migra.py siembra`). El
-  esquema `bitacora` es de solo añadir: nada lo borra, y no se regenera. Su respaldo está pendiente
-  (`docs/goals/grafo-servicio-propuestas/aisia-bitacora.md`), con RPO/RTO **desconocidos** hasta cerrar el GATE 3.
+  esquema `bitacora` es de solo añadir: nada lo borra, y no se regenera. Su respaldo está declarado
+  (`pg_dump -n bitacora` diario, `docs/FASE0-INFRAESTRUCTURA.md` §9.1), con RPO/RTO **desconocidos** hasta cerrar el
+  GATE 3; su AISIA, con el C3 dentro, en `docs/goals/grafo-servicio-propuestas/AISIA-grafo.md`.
 - **Salida del perímetro (C4)**: ninguna. Postgres vive en su red interna, ningún puerto se publica, y hoy solo entran
   datos sintéticos. Una pregunta real exige antes la AISIA de la bitácora firmada.
 

@@ -23,7 +23,8 @@ Propuesta sin firmar. Es la entrada tal como va en `~/propuesta-cdc.md`; al firm
     de negocio ni la base: la frontera entre verticales aguanta.
 - **Lo que queda abierto**:
   - desde la red de una vertical se alcanzan las lecturas sin token del grafo (salud, dominios), medido; evaluar sin
-    token da 401. Quién puede preguntar por los dominios internos lo decide el C3 (`c3-superficies.md`);
+    token da 401. El laboratorio decidió el 2026-12-17 dejarlas abiertas en la red (el C3, dentro de
+    `AISIA-grafo.md`);
   - la conversación con un modelo real: no medida, sin llave. Antes de producción, una corrida con modelo real y el
     grafo caído: el incidente del 2026-07-09 fue un modelo que leyó un error como respuesta;
   - Hermes en Cloudflare, o en otro host: previsto, no hecho. Sin red que compartir habría que exponer el puente, y
