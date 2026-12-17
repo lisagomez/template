@@ -13,7 +13,7 @@ en `.claude/gobernanza/INCIDENTES.md`, **abierto**. Su cierre (caso C2, aprendiz
 | `cdc-gates-del-grafo.md` | Los gates del grafo (generados, `prueba:grafo`, job del pin): sin redactar, falta decidir cuáles |
 | `cdc-cli-impreso.md` | El asiento del CLI en el manifiesto, sin skill y con `evalua` en dry-run: aplicado, simulado y listo para firmar |
 | `cdc-superficie-verticales.md` | Las dos herramientas MCP en las verticales (y la red de la vertical clientes del compose); Hermes en Cloudflare, previsto: aplicado, simulado y listo para firmar |
-| `cdc-agents-md.md` | La rama del decision tree de `AGENTS.md` que nombra el servicio |
+| `cdc-agents-md.md` | La rama del árbol de `AGENTS.md` que nombra el servicio (5 líneas, +118 tokens): aplicada, simulada y lista para firmar |
 | `cdc-documento-maestro.md` | (opcional) `grafo/README.md` en el contrato de README, en vez de `grafo/GRAFO.md` |
 | `aisia-bitacora.md` | La AISIA de la bitácora y su asiento de respaldo |
 | `c3-superficies.md` | El modelo de amenazas de HTTP, A2A, MCP y la puerta, y quién pregunta por los dominios internos |
