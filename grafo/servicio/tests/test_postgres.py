@@ -175,9 +175,8 @@ def test_resembrar_no_borra_la_bitacora(pg):
         len(db.lista_evaluaciones(pg.dsn("grafo_negocio"), 100)),
         len(db.lista_evaluaciones(pg.dsn("grafo_clientes"), 100)),
     )
-    migra.aplica(pg.credenciales, "01-schema.sql")
-    migra.aplica_bitacora(pg.credenciales)
-    migra.aplica(pg.credenciales, "02-seed.sql")
+    migra.siembra(pg.dsn("grafo_migrador"))  # la siembra de rutina, solo como el migrador
+    migra.instala(pg.credenciales)  # y reinstalar tampoco la toca
     despues = (
         len(db.lista_evaluaciones(pg.dsn("grafo_negocio"), 100)),
         len(db.lista_evaluaciones(pg.dsn("grafo_clientes"), 100)),

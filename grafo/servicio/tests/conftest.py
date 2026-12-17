@@ -108,10 +108,8 @@ def _levanta() -> PostgresDePrueba:
     claves = {rol: secrets.token_urlsafe(24) for rol in migra.ROLES}
     pg = PostgresDePrueba(nombre, migra.Credenciales(admin, claves))
     _espera(admin)
-    migra.crea_roles(pg.credenciales)
-    migra.aplica(pg.credenciales, "01-schema.sql")
-    migra.aplica_bitacora(pg.credenciales)
-    migra.aplica(pg.credenciales, "02-seed.sql")
+    migra.instala(pg.credenciales)  # una vez, con la llave maestra
+    migra.siembra(pg.dsn("grafo_migrador"))  # la de cada despliegue, solo como el migrador
     return pg
 
 

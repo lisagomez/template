@@ -90,7 +90,9 @@ Quedan listados:
 - **17**: la cita podría aparecer dentro del título de una regla interna. Se comprobó que el pin no la contiene, pero
   nada lo vigila en la siembra.
 - **20**: `strip` y `lower` de Python difieren de los de JS en caracteres raros. Latente; sin casos que lo cubran.
-- **22**: la clave en el log de Postgres si se activara `log_statement`. Va en la propuesta de riesgo.
+- ~~**22**~~: la clave en el log de Postgres si se activara `log_statement`. **Cerrado el 2026-12-17**: la instalación
+  manda el verificador SCRAM, y con `log_statement=all` el log lleva 0 claves (`f14-instalacion-sin-llave-maestra.log`).
+  Con el rediseño se cierra también el 11: la llave maestra ya no está en el job de rutina.
 
 ## Desviaciones, dichas
 
@@ -152,7 +154,9 @@ Está en `docs/goals/grafo-servicio-propuestas/indice.md`:
 - el C3 de las superficies: sus tres decisiones las tomó el laboratorio el 2026-12-17 (cualquier vertical pregunta por
   los dominios internos, las lecturas siguen abiertas en la red, y la puerta se prepara con el token de negocio, sin
   publicarse). Se firma dentro de la AISIA de la bitácora, como el del borde de Cloudflare;
-- la propuesta de riesgo del job de migración;
+- ~~la propuesta de riesgo del job de migración~~: rediseñada el 2026-12-17, por decisión del laboratorio. La llave
+  maestra solo está en la instalación, que se corre a mano, y las claves viajan como verificador SCRAM. Cierra los
+  hallazgos 11 y 22 del revisor;
 - dos notas: la de la constitución y la de identidad para Hermes;
 - el cierre del incidente de las claves de prueba (ya registrado en `INCIDENTES.md`, abierto): su caso C2, su
   aprendizaje y su gate.

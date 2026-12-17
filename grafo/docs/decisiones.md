@@ -117,6 +117,8 @@ veredicto sin `motivo: regla`) no se entrega.
 compose toma de `GRAFO_TOKEN_NEGOCIO`: decisión del laboratorio del 2026-12-17) y sin él no
 arranca. Va en su propio perfil del compose y no está publicada.
 
-**La base**: conocimiento y bitácora en esquemas aparte; la bitácora es de solo añadir, por vertical, y su dueño es
+**La base**: la llave maestra solo en la instalación (`migra.py instala`, a mano y una vez), y la siembra de cada
+despliegue solo como `grafo_migrador` (decisión del laboratorio del 2026-12-17); las claves de los roles viajan como
+verificador SCRAM; conocimiento y bitácora en esquemas aparte; la bitácora es de solo añadir, por vertical, y su dueño es
 un rol sin login; resembrar es una transacción que no borra reglas (en Hermes era recrear el volumen); `_bajas` ya
 no existe.

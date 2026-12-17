@@ -18,4 +18,4 @@ en `.claude/gobernanza/INCIDENTES.md`, **abierto**. Su cierre (caso C2, aprendiz
 | `AISIA-grafo.md` | La AISIA del grafo con su C3 dentro (§2 bis): alcance solo sintéticos y las tres decisiones del C3, del laboratorio (2026-12-17). Se firma con su línea «Firmada por» y pasa a `.claude/gobernanza/` |
 | `nota-constitucion.md` | La reconciliación con los artículos 1 y 8 |
 | `nota-identidad-hermes.md` | La identidad distinta de la de Hermes y la subida futura del pin |
-| `riesgo-migracion-superusuario.md` | (C5) que el job de migración lleve la clave del superusuario, o el rediseño |
+| ~~`riesgo-migracion-superusuario.md`~~ | Retirada el 2026-12-17: el laboratorio eligió rediseñar en vez de aceptar el riesgo. La llave maestra solo está en la instalación (`f14-instalacion-sin-llave-maestra.log`) |

@@ -353,11 +353,14 @@ services:
     networks:
       - grafo-db
 
-  grafo-migra:
-    profiles: ["grafo"]
+  grafo-instala:
+    # UNA vez, a mano: `docker compose --profile grafo-instala run --rm grafo-instala`. Es el único servicio que lleva la
+    # llave maestra (el superusuario): crea los roles (claves por verificador SCRAM, nunca en claro) y pone la bitácora
+    # a nombre de su dueño sin login. Decisión del laboratorio del 2026-12-17: el despliegue de rutina no la lleva.
+    profiles: ["grafo-instala"]
     build: ./grafo/servicio
     image: grafo-servicio:3.0.0
-    command: ["python", "migra.py", "todo"]
+    command: ["python", "migra.py", "instala"]
     restart: "no"
     environment:
       GRAFO_PG_ADMIN: host=grafo-db dbname=grafo user=postgres password=${GRAFO_PG_ADMIN_CLAVE:-}
@@ -365,6 +368,22 @@ services:
       GRAFO_PG_CLAVE_SERVICIO: ${GRAFO_PG_CLAVE_SERVICIO:-}
       GRAFO_PG_CLAVE_NEGOCIO: ${GRAFO_PG_CLAVE_NEGOCIO:-}
       GRAFO_PG_CLAVE_CLIENTES: ${GRAFO_PG_CLAVE_CLIENTES:-}
+    depends_on:
+      grafo-db:
+        condition: service_healthy
+    networks:
+      - grafo-db
+
+  grafo-migra:
+    # En cada despliegue: siembra el conocimiento SOLO como grafo_migrador, que no puede quitar el candado de la
+    # bitácora. Sin la instalación hecha, falla y dice cómo hacerla.
+    profiles: ["grafo"]
+    build: ./grafo/servicio
+    image: grafo-servicio:3.0.0
+    command: ["python", "migra.py", "siembra"]
+    restart: "no"
+    environment:
+      GRAFO_PG_MIGRADOR: host=grafo-db dbname=grafo user=grafo_migrador password=${GRAFO_PG_CLAVE_MIGRADOR:-}
     depends_on:
       grafo-db:
         condition: service_healthy

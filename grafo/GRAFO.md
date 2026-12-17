@@ -82,9 +82,18 @@ qué cambió: `docs/decisiones.md`.
 
 ```bash
 # secretos en un .env (sin espacios ni comillas): GRAFO_PG_*, GRAFO_TOKEN_NEGOCIO, GRAFO_TOKEN_CLIENTES
+# 1. Una vez, al instalar. Es lo único que lleva la llave maestra de Postgres:
+docker compose --profile grafo up -d grafo-db
+docker compose --profile grafo-instala run --rm grafo-instala
+# 2. El grafo. En cada despliegue, `grafo-migra` siembra solo como grafo_migrador:
 docker compose --profile grafo up -d grafo-db grafo-migra grafo grafo-a2a-negocio grafo-a2a-clientes \
   puente-grafo-negocio puente-grafo-clientes
 ```
+
+La llave maestra no está en el despliegue de rutina: el superusuario es el único que puede quitar el candado de la
+bitácora, y solo aparece en la instalación (decisión del laboratorio del 2026-12-17). Sin la instalación hecha,
+`grafo-migra` falla y dice cómo hacerla. Las claves de los roles no viajan en claro: la instalación manda su
+verificador SCRAM. Cambiar `01-bitacora.sql` exige volver a instalar.
 
 Nombra los servicios: `--profile grafo up` sin nombres arranca también los del perfil por defecto (`app` y `caddy`,
 que sí publican puertos).
