@@ -1,0 +1,66 @@
+# CDC de los gates del grafo — medido con cdc-gates-del-grafo.patch aplicado en el árbol de trabajo, 2026-12-17
+Decisiones del laboratorio: prueba:grafo (sin Postgres) activo en validate; prueba:grafo:pg inactivo declarado; el seed en generados.
+
+## npm run prueba:grafo
+All checks passed!
+65 files already formatted
+Success: no issues found in 13 source files
+Success: no issues found in 4 source files
+Success: no issues found in 3 source files
+Success: no issues found in 3 source files
+Success: no issues found in 2 source files
+Success: no issues found in 1 source file
+Success: no issues found in 2 source files
+▸ tamaño: funciones ≤ 50 líneas y archivos ≤ 500
+tamaño: 59 archivos de Python, 0 por encima de la vara
+  (--sin-docker: las pruebas contra Postgres real NO se corren: no medido)
+196 passed, 28 deselected, 1 warning in 6.54s
+26 passed, 101 warnings in 0.68s
+12 passed, 1 warning in 0.32s
+12 passed in 4.56s
+reglas.json = generado de @tu-scope/conocimiento@0.4.0 (104 reglas)
+GATE DE PROCEDENCIA: OK — 104 reglas, 108 impactos, 66 categorías
+GATE DE PROCEDENCIA: OK — 104 reglas, 108 impactos, 66 categorías
+02-seed.sql = regenerado de reglas.json
+  1305 casos · 1305 idénticos · 0 distintos
+  16 casos · 16 idénticos · 0 distintos
+distintos declarados: 0 · SIN declarar: 0 · declarados que ya no difieren: 0
+✓ grafo: todo en verde (sin Postgres real: no medido)
+
+## npm run prueba:grafo:pg
+All checks passed!
+65 files already formatted
+Success: no issues found in 13 source files
+Success: no issues found in 4 source files
+Success: no issues found in 3 source files
+Success: no issues found in 3 source files
+Success: no issues found in 2 source files
+Success: no issues found in 1 source file
+Success: no issues found in 2 source files
+▸ tamaño: funciones ≤ 50 líneas y archivos ≤ 500
+tamaño: 59 archivos de Python, 0 por encima de la vara
+224 passed, 1 warning in 13.68s
+26 passed, 101 warnings in 0.55s
+12 passed, 1 warning in 0.27s
+12 passed in 4.55s
+reglas.json = generado de @tu-scope/conocimiento@0.4.0 (104 reglas)
+GATE DE PROCEDENCIA: OK — 104 reglas, 108 impactos, 66 categorías
+GATE DE PROCEDENCIA: OK — 104 reglas, 108 impactos, 66 categorías
+02-seed.sql = regenerado de reglas.json
+  1305 casos · 1305 idénticos · 0 distintos
+  16 casos · 16 idénticos · 0 distintos
+distintos declarados: 0 · SIN declarar: 0 · declarados que ya no difieren: 0
+✓ grafo: todo en verde
+
+## contrapruebas de los generados (cada archivo editado a mano y restaurado)
+✓ 02-seed.sql editado a mano → gen_seed_sql.py --comprueba: exit 0 antes, 1 después · 02-seed.sql NO es el regenerado de reglas.json: no se edita, se regenera.
+✓ reglas.json editado a mano → desde_paquete.py --check: exit 0 antes, 1 después · reglas.json NO es el generado del paquete fijado.
+
+## el padrón con el parche aplicado
+verifica:gates: Manifiesto de gates coherente: 12 comprobaciones en verde.
+verifica:generados: Artefactos generados al dia: 81 comprobaciones y 8 siembras en verde.
+audita:secretos: ✓ Limpio: ningun blob de la historia lleva una credencial con forma de viva.
+verify:gobernanza: un solo rojo, el esperado: ✗ cada gate de .claude/gates.json sale nombrado en una entrada firmada de .claude/gobernanza/BITACORA-CDC.md
+simulado en memoria: gatesSinCdc(['prueba:grafo','prueba:grafo:pg']) = [] con la entrada firmada
+
+## el parche:  10 files changed, 55 insertions(+), 5 deletions(-)

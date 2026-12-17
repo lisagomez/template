@@ -10,7 +10,7 @@ en `.claude/gobernanza/INCIDENTES.md`, **abierto**. Su cierre (caso C2, aprendiz
 | Propuesta | Qué decide el laboratorio |
 |---|---|
 | `cdc-pin-y-generados.md` | El pin del grafo (0.2.0/17 → 0.4.0/19): redactada, simulada y lista para firmar |
-| `cdc-gates-del-grafo.md` | Los gates del grafo (generados, `prueba:grafo`, job del pin): sin redactar, falta decidir cuáles |
+| `cdc-gates-del-grafo.md` | `prueba:grafo` en validate, `prueba:grafo:pg` inactivo y el seed en generados (decisiones del 2026-12-17): medido con el parche aplicado, simulado y listo para firmar; el parche se aplica al anexar |
 | `cdc-cli-impreso.md` | El asiento del CLI en el manifiesto, sin skill y con `evalua` en dry-run: aplicado, simulado y listo para firmar |
 | `cdc-superficie-verticales.md` | Las dos herramientas MCP en las verticales (y la red de la vertical clientes del compose); Hermes en Cloudflare, previsto: aplicado, simulado y listo para firmar |
 | `cdc-agents-md.md` | La rama del árbol de `AGENTS.md` que nombra el servicio (5 líneas, +118 tokens): aplicada, simulada y lista para firmar |
