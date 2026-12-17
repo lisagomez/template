@@ -113,7 +113,8 @@ Limpiar no es reescribir: lo que cambia de conducta se escribe aquí. La lista l
 vertical; una respuesta incoherente (veredicto sin fuente fuera de la cita interna, fuente en un concepto interno o
 veredicto sin `motivo: regla`) no se entrega.
 
-**La puerta** (`grafo-gate`): se presenta al grafo con el token de una vertical (`GRAFO_TOKEN_GRAFO`) y sin él no
+**La puerta** (`grafo-gate`): se presenta al grafo con el token de la vertical negocio (`GRAFO_TOKEN_GRAFO`, que el
+compose toma de `GRAFO_TOKEN_NEGOCIO`: decisión del laboratorio del 2026-12-17) y sin él no
 arranca. Va en su propio perfil del compose y no está publicada.
 
 **La base**: conocimiento y bitácora en esquemas aparte; la bitácora es de solo añadir, por vertical, y su dueño es

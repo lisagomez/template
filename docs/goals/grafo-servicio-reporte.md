@@ -149,7 +149,9 @@ Está en `docs/goals/grafo-servicio-propuestas/indice.md`:
   - la rama de `AGENTS.md`;
 - 1 CDC opcional: el documento maestro como `README.md`;
 - la AISIA de la bitácora con su asiento de respaldo;
-- el C3 de las superficies, que incluye quién puede preguntar por los dominios internos y qué token lleva la puerta;
+- el C3 de las superficies: sus tres decisiones las tomó el laboratorio el 2026-12-17 (cualquier vertical pregunta por
+  los dominios internos, las lecturas siguen abiertas en la red, y la puerta se prepara con el token de negocio, sin
+  publicarse). Se firma dentro de la AISIA de la bitácora, como el del borde de Cloudflare;
 - la propuesta de riesgo del job de migración;
 - dos notas: la de la constitución y la de identidad para Hermes;
 - el cierre del incidente de las claves de prueba (ya registrado en `INCIDENTES.md`, abierto): su caso C2, su

@@ -444,7 +444,8 @@ services:
       - grafo-clientes
 
   grafo-gate:
-    # Perfil propio: usar la puerta (y con el token de qué vertical) lo decide el C3. Sin GRAFO_TOKEN_GRAFO no arranca.
+    # Perfil propio. Se presenta al grafo como la vertical NEGOCIO (decisión del laboratorio del 2026-12-17, C3 del
+    # grafo): lo que pregunte un copiloto por aquí queda en la bitácora de negocio. Sin ese token no arranca.
     profiles: ["grafo-gate"]
     build: ./grafo/gate
     image: grafo-gate:1.0.0
@@ -454,7 +455,7 @@ services:
       - "5200"
     environment:
       GRAFO_GATE_TOKEN: ${GRAFO_GATE_TOKEN:-}
-      GRAFO_TOKEN_GRAFO: ${GRAFO_GATE_TOKEN_VERTICAL:-}
+      GRAFO_TOKEN_GRAFO: ${GRAFO_TOKEN_NEGOCIO:-}
       GRAFO_UPSTREAM: http://grafo:3000
     networks:
       - interna

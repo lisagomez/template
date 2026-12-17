@@ -11,7 +11,7 @@ fían las verticales.
 ```
 Hermes negocio ─MCP→ puente-grafo-negocio ─A2A→ grafo-a2a-negocio ─HTTP+token negocio→ grafo ─rol grafo_negocio→ Postgres
 Hermes clientes ─MCP→ puente-grafo-clientes ─A2A→ grafo-a2a-clientes ─HTTP+token clientes→ grafo ─rol grafo_clientes→ Postgres
-(copiloto, si se publica) ─HTTPS→ Caddy ─→ grafo-gate (Bearer ≥32, solo POST /evaluaciones) ─→ grafo
+(copiloto, si se publica) ─HTTPS→ Caddy ─→ grafo-gate (Bearer ≥32, solo POST /evaluaciones) ─HTTP+token negocio→ grafo
 ```
 
 Cada vertical en SU red interna (`grafo-negocio`, `grafo-clientes`: su puente, su `grafo-a2a` y el grafo), Postgres
@@ -33,16 +33,21 @@ en su propio perfil (`grafo-gate`), sin ruta en Caddy, y no arranca sin el token
 | Inventar un veredicto | grafo caído, conflicto, base caída | fallo tipado sin forma de veredicto en HTTP, A2A y MCP | en vivo (`f6`, `f9`) |
 | Un contenedor de la red interna se hace pasar por una vertical | la red `interna` | el token: sin él, 401; los tokens viven solo en el `grafo` y en su `grafo-a2a` | `test_api` |
 
-## Lo que decide el laboratorio
+## Lo que decidió el laboratorio (2026-12-17)
 
-1. **Quién puede preguntar por `sap-soporte` y `mx-guion-documental`.** Hoy cualquier vertical con token. ¿Solo `negocio`?
-   Si la respuesta es «solo negocio», el control natural es un tercer rol o una lista de dimensiones por token.
-2. **Publicar la puerta** (Caddy → `grafo-gate`): gate humano con este C3 y la AISIA de la bitácora firmada. Y qué token
-   de vertical lleva la puerta hacia el grafo (hoy no lleva ninguno: el grafo la rechazaría con 401).
+1. **Los dominios de cita interna (`sap-soporte` y `mx-guion-documental`) los puede preguntar cualquier vertical**, cada
+   una con su token y en su bitácora. Lo que protege es que la fuente no sale por ninguna ruta, y eso no cambia.
+2. **Las lecturas siguen abiertas dentro de la red** (salud, dominios, dimensiones, reglas y salud del conocimiento):
+   solo se alcanzan desde redes internas sin puertos, y lo interno sale tachado. Evaluar sí exige token.
+3. **La puerta se prepara con el token de negocio**: `grafo-gate` se presenta al grafo como la vertical negocio, y lo
+   que pregunte un copiloto por ahí queda en la bitácora de negocio. **No se publica**: sigue en su perfil, sin ruta en
+   Caddy. Publicarla es otra decisión, con esta AISIA firmada y gate humano. Medido (`f13-c3-puerta.log`): con su token,
+   200 y `deducible`, y la bitácora de negocio pasa de 0 a 1 filas mientras la de clientes sigue en 0; sin token o con
+   uno ajeno, 401; un `GET` por la puerta, 405; 0 puertos publicados.
 
 **Medido el 2026-12-16 desde una vertical** (`f9c-vertical-del-compose.log`): el contenedor de la vertical clientes
 resuelve su puente, su `grafo-a2a` y el grafo, y no el puente de negocio ni la base. Del grafo lee sin token
-`/health` y `/dominios` (los 19); `POST /evaluaciones` sin token da 401. Es la superficie de la pregunta abierta de
-arriba: si las lecturas de los dominios internos deben pedir token, se decide aquí.
+`/health` y `/dominios` (los 19); `POST /evaluaciones` sin token da 401. Es la superficie del punto 2: el laboratorio
+decidió dejarla abierta.
 
 **Aprobado por**:
