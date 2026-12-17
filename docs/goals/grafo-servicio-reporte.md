@@ -122,7 +122,9 @@ Quedan listados:
     puertas a mano (`govulncheck@v1.3.0` limpio), y conservar los tres arreglos a mano.
   - **Corrección de un error mío:** en `f7b` atribuí el HOLD a un fallo de la v4.28.0 de la imprenta. La que corre es la
     v4.31.1, y su scorecard sí lee el informe de `verify`. `f7b` queda como registro, con la corrección arriba.
-- **La conversación con un modelo real no se midió**: no hubo llave. El camino MCP de Hermes sí se recorrió con su propio
+- **La conversación con un modelo real: «no medido», por decisión del laboratorio (2026-12-17).** No cuenta como
+  pasado. Antes de producción hace falta una corrida con modelo real y el grafo caído: el incidente del 2026-07-09 fue
+  un modelo que leyó un error como respuesta. El camino MCP de Hermes sí se recorrió con su propio
   código.
 
 ## Lo que podría estar mal
