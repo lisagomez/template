@@ -14,8 +14,8 @@ en `.claude/gobernanza/INCIDENTES.md`, **abierto**. Su cierre (caso C2, aprendiz
 | `cdc-cli-impreso.md` | El asiento del CLI en el manifiesto, sin skill y con `evalua` en dry-run: aplicado, simulado y listo para firmar |
 | `cdc-superficie-verticales.md` | Las dos herramientas MCP en las verticales (y la red de la vertical clientes del compose); Hermes en Cloudflare, previsto: aplicado, simulado y listo para firmar |
 | `cdc-agents-md.md` | La rama del árbol de `AGENTS.md` que nombra el servicio (5 líneas, +118 tokens): aplicada, simulada y lista para firmar |
-| `cdc-documento-maestro.md` | (opcional) `grafo/README.md` en el contrato de README, en vez de `grafo/GRAFO.md` |
+| ~~`cdc-documento-maestro.md`~~ | Retirada el 2026-12-17: el laboratorio decidió quedarse con `grafo/GRAFO.md`, como el ERP |
 | `AISIA-grafo.md` | La AISIA del grafo con su C3 dentro (§2 bis): alcance solo sintéticos y las tres decisiones del C3, del laboratorio (2026-12-17). Se firma con su línea «Firmada por» y pasa a `.claude/gobernanza/` |
-| `nota-constitucion.md` | La reconciliación con los artículos 1 y 8 |
-| `nota-identidad-hermes.md` | La identidad distinta de la de Hermes y la subida futura del pin |
+| `nota-constitucion.md` | La excepción del artículo 1, como la del ERP (decidido el 2026-12-17): lista para su línea «Firmada por»; al firmarse pasa a `grafo/docs/constitucion.md` |
+| ~~`nota-identidad-hermes.md`~~ | Pasó a `grafo/docs/identidad.md` como referencia (2026-12-17): las verticales usan este grafo desde este repo |
 | ~~`riesgo-migracion-superusuario.md`~~ | Retirada el 2026-12-17: el laboratorio eligió rediseñar en vez de aceptar el riesgo. La llave maestra solo está en la instalación (`f14-instalacion-sin-llave-maestra.log`) |

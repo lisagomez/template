@@ -300,6 +300,34 @@ services:
       # docs/goals/grafo-servicio-propuestas/cdc-superficie-verticales.md.
       - grafo-clientes
 
+  hermes-negocio:
+    profiles: ["hermes"]
+    # La vertical NEGOCIO de Hermes (datos propios), separada de la de clientes por contenedor, volumen y red: es la
+    # frontera de radio de daño (docs/FASE0-INFRAESTRUCTURA.md §2). Las dos corren desde este repo y consultan ESTE
+    # grafo (decisión del laboratorio del 2026-12-17). Ve SOLO su puente, `puente-grafo-negocio`: ni la red `interna`
+    # ni nada de clientes. Su config.yaml funde grafo/puente/config.hermes.negocio.yaml. PINEADO POR DIGEST (CDC).
+    image: nousresearch/hermes-agent:v2026.6.19@sha256:9f367c7756ef087661a361536a89f438d57a122b958dc23d82d456b1433e6e9e
+    restart: unless-stopped
+    command: gateway run
+    env_file:
+      - path: ${HERMES_ENV:-/opt/hermes/.env}
+        required: false
+    volumes:
+      - ${HERMES_NEGOCIO_HOME:-/opt/hermes/negocio/.hermes}:/opt/data
+    deploy:
+      resources:
+        limits:
+          memory: ${HERMES_MEM:-1536M}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      # `grafo-negocio` para su puente; `web` para su proveedor de modelo. Sin puertos.
+      - grafo-negocio
+      - web
+
   # ---- Soporte SAP: la capa semántica (job de un disparo) ---------------------------
   semantica:
     profiles: ["semantica"]

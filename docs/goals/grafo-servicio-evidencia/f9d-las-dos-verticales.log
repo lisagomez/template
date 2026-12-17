@@ -1,0 +1,24 @@
+# Las dos verticales de Hermes corren desde el compose de este repo y consultan este grafo (decisión del laboratorio del 2026-12-17)
+Imagen fijada nousresearch/hermes-agent:v2026.6.19@sha256:9f367c7756ef…; servicios hermes-negocio (redes grafo-negocio y web) y hermes (clientes: grafo-clientes, interna y web).
+Instalación con grafo-instala, siembra con grafo-migra; claves al azar, no impresas (0 apariciones). Puertos publicados: 0.
+
+## al empezar
+bitácoras: negocio 0 · clientes 0
+## hermes-negocio (vertical negocio, desde el compose): pregunta de comercio exterior
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"estado": "TASK_STATE_COMPLETED", "id": "db2c91a9-beb1-407c-802c-86c6d288cbc8", "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "veredicto": "permitido", "motivo": "regla", "fuente": "MX-LAC-30-REGISTRO-RPAS"}
+bitácoras: negocio 1 · clientes 0
+## hermes (vertical clientes, desde el compose): pregunta fiscal
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"estado": "TASK_STATE_COMPLETED", "id": "84dcd13f-82be-426b-a861-b3bcbef784ab", "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "veredicto": "deducible", "motivo": "regla", "fuente": "MX-LISR-27-V"}
+bitácoras: negocio 1 · clientes 1
+## la frontera, vista desde hermes-negocio
+  puente-grafo-negocio: se resuelve
+  puente-grafo-clientes: no se resuelve
+  grafo-a2a-clientes: no se resuelve
+  grafo-db: no se resuelve
+  puente-hermes: no se resuelve
+  app: no se resuelve
+## grafo caído (docker compose stop grafo): lo que recibe la vertical negocio
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"error": "{\n \"estado\": \"TASK_STATE_FAILED\",\n \"razon\": \"grafo no disponible: ConnectError\"\n}"}

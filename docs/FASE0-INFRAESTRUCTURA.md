@@ -349,7 +349,9 @@ services:
 > **El grafo regulatorio en las verticales** (goal grafo-servicio, 2026-12-16; CDC en
 > `docs/goals/grafo-servicio-propuestas/cdc-superficie-verticales.md`). Cada vertical lo consulta por su
 > propio puente MCP, que habla A2A con el grafo usando el token de ESA vertical: lo que pregunte queda en su
-> bitácora y la otra no lo ve. Dos pasos, y solo si el grafo corre **en este mismo host Docker**:
+> bitácora y la otra no lo ve. El compose del template ya trae las dos verticales (`hermes-negocio` y `hermes`, la de
+> clientes), cada una en la red de su puente (decisión del laboratorio del 2026-12-17). Con este compose de agentes, dos
+> pasos, y solo si el grafo corre **en este mismo host Docker**:
 > 1. cada `config.yaml` funde su fragmento: `grafo/puente/config.hermes.negocio.yaml` en
 >    `/opt/hermes/negocio/.hermes/` y `config.hermes.clientes.yaml` en `/opt/hermes/clientes/.hermes/`;
 > 2. `hermes-negocio` se une a la red `grafo-negocio` y `hermes-clientes` a `grafo-clientes` (redes internas,

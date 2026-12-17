@@ -1,4 +1,4 @@
-# Nota para Hermes: la identidad del conocimiento servido (propuesta sin firmar)
+# La identidad del conocimiento servido, frente a la de Hermes OS
 
 Este servicio dice `@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d…`. Hermes, en `e122f54`, dice
 `@tu-scope/conocimiento@0.2.0 sha256:73023d…`. **No coincidirán ni aunque Hermes suba a 0.4.0**: con sus 17 dominios la
@@ -13,4 +13,6 @@ laboratorio.
 la versión registrada, `python3 grafo/servicio/seed/actualiza_paquete.py <dir>` (mide en `DIFERENCIAS.json` y regenera),
 la paridad en verde, y una entrada firmada en `BITACORA-CDC.md` (`grafo/scripts/gate-pin-grafo.sh` la exige).
 
-**Aprobado por**:
+**Decidido el 2026-12-17** (el laboratorio): las verticales de Hermes se usan desde este repo y consultan este grafo
+(`hermes-negocio` y `hermes` en el compose). Hermes OS conserva el suyo; reapuntar su cola de huecos no está decidido.
+Esta nota es referencia, no una decisión que firmar.

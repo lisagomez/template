@@ -113,7 +113,7 @@ Quedan listados:
   cuanto lo vi; el grafo nunca se expuso. Corrección: `GRAFO.md` exige nombrar los servicios. Va al post-mortem.
 - **El documento maestro se llama `grafo/GRAFO.md`, no `README.md`.** Un `README.md` fuera del alcance del contrato pone
   rojo `revisa:readmes`, y clasificarlo es cambiar la skill. Se siguió el precedente del ERP. Si el laboratorio lo
-  prefiere como `README.md`, el CDC está propuesto (`cdc-documento-maestro.md`).
+  prefería como `README.md`, había un CDC propuesto; el 2026-12-17 decidió quedarse con `GRAFO.md`.
 - **El CLI salió de su HOLD: `shipcheck` da PASS 7/7, con `live_api_verification` 10/10** (`f7c-cli-shipcheck.log`).
   - **Causa:** el CLI no tenía manifiesto. `generate` cortaba en su puerta `govulncheck` antes de escribirlo, porque la
     plantilla fija Go 1.26.11, con 3 vulnerabilidades de `net/http`. Sin manifiesto, `verify` no persiste su informe y el
@@ -130,7 +130,7 @@ Quedan listados:
 - **El incidente del 2026-07-09 es de conducta del modelo.** Aquí está demostrado que la vertical recibe un error sin
   forma de veredicto. Qué hace un modelo real con ese error sigue sin medir.
 - **Dos identidades vivas**: la de este servicio y la de Hermes. Lo que las compare tiene que saber cuál espera de cada
-  una (`nota-identidad-hermes.md`).
+  una (`grafo/docs/identidad.md`).
 - **La bitácora guarda la pregunta entera.** Con datos reales, la AISIA tiene que decidir qué se enmascara, sabiendo que
   lo enmascarado ya no se reproduce.
 - **Sin respaldo de la bitácora**: RPO y RTO desconocidos hasta cerrar el GATE 3.
@@ -149,7 +149,7 @@ Está en `docs/goals/grafo-servicio-propuestas/indice.md`:
   - los gates del grafo, separados del pin: falta decidir cuáles;
   - las herramientas de las verticales;
   - la rama de `AGENTS.md`;
-- 1 CDC opcional: el documento maestro como `README.md`;
+- ~~el CDC opcional del documento maestro~~: el laboratorio se quedó con `GRAFO.md` (2026-12-17);
 - la AISIA de la bitácora con su asiento de respaldo;
 - el C3 de las superficies: sus tres decisiones las tomó el laboratorio el 2026-12-17 (cualquier vertical pregunta por
   los dominios internos, las lecturas siguen abiertas en la red, y la puerta se prepara con el token de negocio, sin
@@ -157,7 +157,9 @@ Está en `docs/goals/grafo-servicio-propuestas/indice.md`:
 - ~~la propuesta de riesgo del job de migración~~: rediseñada el 2026-12-17, por decisión del laboratorio. La llave
   maestra solo está en la instalación, que se corre a mano, y las claves viajan como verificador SCRAM. Cierra los
   hallazgos 11 y 22 del revisor;
-- dos notas: la de la constitución y la de identidad para Hermes;
+- la nota de la constitución, decidida el 2026-12-17 como la misma excepción del ERP, con su línea «Firmada por».
+  La de identidad para Hermes pasó a `grafo/docs/identidad.md` como referencia: las dos verticales de Hermes corren
+  desde este repo (`hermes-negocio` y `hermes`) y consultan este grafo;
 - el cierre del incidente de las claves de prueba (ya registrado en `INCIDENTES.md`, abierto): su caso C2, su
   aprendizaje y su gate.
 
