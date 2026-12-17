@@ -4,6 +4,9 @@ Nada de esto está en `BITACORA-CDC.md`, `REGISTRO-RIESGO.md` ni `gates.json`. C
 para que el laboratorio la lea, la corrija y, si la firma, la pegue en su registro y borre la propuesta. El agente no
 firma nada.
 
+El incidente de las claves de prueba ya no está aquí: el laboratorio dio el visto bueno el 2026-12-16 y entró
+en `.claude/gobernanza/INCIDENTES.md`, **abierto**. Su cierre (caso C2, aprendizaje y gate) son CDC pendientes.
+
 | Propuesta | Qué decide el laboratorio |
 |---|---|
 | `cdc-pin-y-generados.md` | El pin del grafo (0.2.0/17 → 0.4.0/19) y los gates de lo generado y las huellas del seed |
@@ -16,4 +19,3 @@ firma nada.
 | `nota-constitucion.md` | La reconciliación con los artículos 1 y 8 |
 | `nota-identidad-hermes.md` | La identidad distinta de la de Hermes y la subida futura del pin |
 | `riesgo-migracion-superusuario.md` | (C5) que el job de migración lleve la clave del superusuario, o el rediseño |
-| `incidente-claves-de-prueba.md` | La entrada en `INCIDENTES.md` de las dos claves de prueba impresas, y su cierre (caso C2, aprendizaje y gate) |

@@ -101,7 +101,8 @@ Quedan listados:
     el árbol ni en la historia, y el log se destruyó.
   - **Causa:** el mismo `repr` lo tenían `Credenciales` y `Ajustes`, que son código de producción.
   - **Arreglo:** `secreto.py` y el hook de pytest, con 4 pruebas y sus contrapruebas (commit `8f56c9d6`).
-  - **Pendiente de firma:** la entrada de `INCIDENTES.md` y su cierre (`incidente-claves-de-prueba.md`).
+  - **Registrado:** con el visto bueno del laboratorio, la entrada está en `INCIDENTES.md`, como vector abierto. Su
+    cierre (caso C2, aprendizaje y gate) son CDC pendientes.
 - **Mi script de contrapruebas revirtió un cambio sin commit.** Restaura cada archivo con `git checkout`, y se llevó la
   edición de `ajustes.py`. La reaplique, y ahora el script se niega a sabotear un archivo con cambios pendientes.
 - **Puertos publicados por error durante unos 2 minutos.** Un `docker compose --profile grafo up -d --build` sin nombrar
@@ -145,7 +146,8 @@ Está en `docs/goals/grafo-servicio-propuestas/indice.md`:
 - el C3 de las superficies, que incluye quién puede preguntar por los dominios internos y qué token lleva la puerta;
 - la propuesta de riesgo del job de migración;
 - dos notas: la de la constitución y la de identidad para Hermes;
-- la entrada del incidente de las claves de prueba en `INCIDENTES.md`, con su caso C2, su aprendizaje y su gate.
+- el cierre del incidente de las claves de prueba (ya registrado en `INCIDENTES.md`, abierto): su caso C2, su
+  aprendizaje y su gate.
 
 ## El grafo, actualizado
 
