@@ -11,5 +11,5 @@
 #
 # Comprobar a mano desde la raíz del repo:
 #   grep -v "^#" grafo/servicio/seed/CONGELADO.sha256 | sed "s/^sha256://" | sha256sum -c -
-sha256:f16af85ea50405a7456112882daf6092b2bf26a4ca23f7e5147bae4e5f316efa  grafo/servicio/seed/reglas.json
-sha256:477f61fe29655126a0ed1556d3cac3528e918d909746489c312efcc19a5c5c14  grafo/servicio/seed/02-seed.sql
+sha256:5ec97d8306e5f048d09124cd02c84fdda3a8ca886f527979a182f330ccd52e4f  grafo/servicio/seed/reglas.json
+sha256:e444c35fdd6f582516fa68d572c090c3a0950d7d22bf5a39fe22041125a05dc5  grafo/servicio/seed/02-seed.sql

@@ -25,7 +25,7 @@ recorte de `tools/conocimiento` (una versión registrada), y lo vigilan sus huel
 
 **Con el artículo 1 de la constitución** (un solo stack). El precedente es el ERP (PRP-004): un **sistema de la casa**,
 importado con historial desde Hermes, en la raíz y no en `tools/`. Opera la casa y ningún derivado lo instala; Python
-se queda en Python. La nota firmable está en `docs/goals/grafo-servicio-propuestas/nota-constitucion.md`.
+se queda en Python. La nota, firmada el 2026-12-17, está en `grafo/docs/constitucion.md`.
 
 **Con el artículo 8** (identificadores en inglés). Los nombres de campo de la API **se quedan**: `grafo-gate` y el
 validador del copiloto los leen. Los identificadores internos también se quedan en español, por tres razones:

@@ -53,6 +53,10 @@ def desde_paquete(recorte: dict[str, Any], pin: dict[str, Any]) -> dict[str, Any
     """Recorte del paquete -> seed: el recorte entero, con su identidad en `_meta`."""
     return {
         "_meta": {
+            "_ALTO": (
+                "ALTO: ARTEFACTO AUTOGENERADO por seed/desde_paquete.py desde el paquete fijado. "
+                "No se edita: se regenera."
+            ),
             "descripcion": (
                 f"GENERADO desde {pin['nombre']}@{pin['version']}, recorte de {len(pin['dominios'])} dominios "
                 "(seed/paquete/PIN.json). No se edita a mano: las reglas se siembran en la fuente unica "

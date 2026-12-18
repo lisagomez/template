@@ -62,7 +62,7 @@ o dice por qué no puede responder.
 - **Almacenamiento**: el volumen `grafo_pg`. El esquema `conocimiento` se regenera del pin (`migra.py siembra`). El
   esquema `bitacora` es de solo añadir: nada lo borra, y no se regenera. Su respaldo está declarado
   (`pg_dump -n bitacora` diario, `docs/FASE0-INFRAESTRUCTURA.md` §9.1), con RPO/RTO **desconocidos** hasta cerrar el
-  GATE 3; su AISIA, con el C3 dentro, en `docs/goals/grafo-servicio-propuestas/AISIA-grafo.md`.
+  GATE 3; su AISIA, con el C3 dentro, firmada en `.claude/gobernanza/AISIA-grafo.md`.
 - **Salida del perímetro (C4)**: ninguna. Postgres vive en su red interna, ningún puerto se publica, y hoy solo entran
   datos sintéticos. Una pregunta real exige antes la AISIA de la bitácora firmada.
 

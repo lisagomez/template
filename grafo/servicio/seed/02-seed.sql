@@ -1,4 +1,4 @@
--- 02-seed.sql: GENERADO por gen_seed_sql.py desde reglas.json. NO SE EDITA A MANO.
+-- ALTO: ARTEFACTO AUTOGENERADO por gen_seed_sql.py desde reglas.json. No se edita: se regenera.
 -- source_version: @tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9
 -- Una transacción: o entra el pin entero o no entra nada. No borra reglas ni toca la bitácora.
 begin;

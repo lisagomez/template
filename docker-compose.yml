@@ -297,7 +297,7 @@ services:
       - web
       # Esta es la vertical clientes (su HOME por defecto): ve SOLO su puente del grafo, `puente-grafo-clientes`, y no
       # el grafo ni la red de negocio. Su config.yaml funde grafo/puente/config.hermes.clientes.yaml. CDC: ver
-      # docs/goals/grafo-servicio-propuestas/cdc-superficie-verticales.md.
+      # la entrada del 2026-12-17 «Hermes: las dos verticales…» en .claude/gobernanza/BITACORA-CDC.md.
       - grafo-clientes
 
   hermes-negocio:

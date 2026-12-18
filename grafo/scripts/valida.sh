@@ -68,6 +68,7 @@ fi
 paso "seed: lo generado es lo que da el pin"
 "$S/python" "$GRAFO/servicio/seed/desde_paquete.py" --check
 "$S/python" "$GRAFO/servicio/seed/gen_seed_sql.py" --check
+"$S/python" "$GRAFO/servicio/seed/gen_seed_sql.py" --comprueba
 
 paso "paridad: con el motor TS y frente al motor de Hermes en e122f54"
 [[ -f "$RAIZ/tools/grafo-conocimiento/dist/index.js" ]] || npm --prefix "$RAIZ/tools/grafo-conocimiento" run -s build

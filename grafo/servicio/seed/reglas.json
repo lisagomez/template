@@ -1,5 +1,6 @@
 {
   "_meta": {
+    "_ALTO": "ALTO: ARTEFACTO AUTOGENERADO por seed/desde_paquete.py desde el paquete fijado. No se edita: se regenera.",
     "descripcion": "GENERADO desde @tu-scope/conocimiento@0.4.0, recorte de 19 dominios (seed/paquete/PIN.json). No se edita a mano: las reglas se siembran en la fuente unica y aqui se sube el pin con seed/actualiza_paquete.py.",
     "source_version": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9"
   },

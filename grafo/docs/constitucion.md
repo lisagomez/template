@@ -1,7 +1,7 @@
 # Nota de la constitución: el grafo como sistema de la casa
 
-> Estado: **propuesta sin firmar**. Decisión del laboratorio del 2026-12-17: es la misma excepción del ERP, no un
-> precedente abierto. Al firmarse pasa a `grafo/docs/constitucion.md` y este borrador se borra.
+> Estado: **firmada** por lisagomez el 2026-12-17. Decisión del laboratorio del mismo día: es la misma excepción del
+> ERP, no un precedente abierto. Al firmarse pasa a `grafo/docs/constitucion.md` y este borrador se borra.
 
 - **Artículo 1** (un solo stack, ningún stack paralelo). El grafo entra como **sistema de la casa**, por la misma puerta que
   el ERP (PRP-004): importado con historial desde Hermes, en la raíz (`grafo/`) y no en `tools/`, operando la casa y sin
@@ -14,4 +14,4 @@
 - **Lo que pide al laboratorio**: firmar que esta excepción es la del ERP y no un precedente abierto. La próxima pieza en
   Python necesitaría su propia nota.
 
-Firmada por: ____________  Rol: ____________  Fecha: ____________
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-12-17

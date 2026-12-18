@@ -206,7 +206,7 @@ def generar_sql(seed: dict[str, object]) -> str:
         "unico",
     )
     partes = [
-        "-- 02-seed.sql: GENERADO por gen_seed_sql.py desde reglas.json. NO SE EDITA A MANO.",
+        "-- ALTO: ARTEFACTO AUTOGENERADO por gen_seed_sql.py desde reglas.json. No se edita: se regenera.",
         f"-- source_version: {source_version}",
         "-- Una transacción: o entra el pin entero o no entra nada. No borra reglas ni toca la bitácora.",
         "begin;",
@@ -222,6 +222,7 @@ def generar_sql(seed: dict[str, object]) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="solo el gate, no escribe SQL")
+    ap.add_argument("--comprueba", action="store_true", help="no escribe: falla si 02-seed.sql no es el regenerado")
     ap.add_argument("--json", type=Path, default=SEED_JSON)
     ap.add_argument("--out", type=Path, default=SEED_SQL)
     args = ap.parse_args()
@@ -238,6 +239,12 @@ def main() -> int:
     n_cat = len(seed.get("categorias", []))
     print(f"GATE DE PROCEDENCIA: OK — {len(reglas)} reglas, {n_imp} impactos, {n_cat} categorías")
     if args.check:
+        return 0
+    if args.comprueba:
+        if not args.out.exists() or args.out.read_text(encoding="utf-8") != generar_sql(seed):
+            print(f"{args.out.name} NO es el regenerado de reglas.json: no se edita, se regenera.", file=sys.stderr)
+            return 1
+        print(f"{args.out.name} = regenerado de reglas.json")
         return 0
     args.out.write_text(generar_sql(seed), encoding="utf-8")
     print(f"Escrito {args.out}")

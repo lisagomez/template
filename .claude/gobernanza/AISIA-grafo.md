@@ -1,6 +1,6 @@
 # AISIA — el grafo regulatorio de la casa (servicio, bitácora y superficies), con datos sintéticos
 
-> Fecha: 2026-12-17 · Estado: **propuesta sin firmar**
+> Fecha: 2026-12-17 · Estado: **firmada** por lisagomez el 2026-12-17
 >
 > Revisión: antes de la primera pregunta real (de un cliente o del laboratorio) en cualquier vertical; al publicar la
 > puerta (`grafo-gate`) o exponer un puente fuera de su red (otro host, Hermes en Cloudflare); al cambiar qué guarda la
@@ -127,4 +127,4 @@ acepta firmando, se rediseña.
 | Bitácora del grafo | volumen `grafo_pg`, esquema `bitacora` | `pg_dump -n bitacora` diario | **desconocidos** hasta cerrar el GATE 3 (restauración probada) |
 | Conocimiento del grafo | esquema `conocimiento` | nada: se regenera del pin (`migra.py siembra`) | n/a |
 
-Firmada por: ____________  Rol: ____________  Fecha: ____________
+Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-12-17

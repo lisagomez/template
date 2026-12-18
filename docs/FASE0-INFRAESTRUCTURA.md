@@ -346,8 +346,8 @@ services:
 > `9120` en el host). Antes de provisionar, confírmalo con un arranque real: aquí se
 > verificó contra el registro y la documentación, **no contra un contenedor en marcha**.
 
-> **El grafo regulatorio en las verticales** (goal grafo-servicio, 2026-12-16; CDC en
-> `docs/goals/grafo-servicio-propuestas/cdc-superficie-verticales.md`). Cada vertical lo consulta por su
+> **El grafo regulatorio en las verticales** (goal grafo-servicio, 2026-12-16; CDC firmado el 2026-12-17
+> en `.claude/gobernanza/BITACORA-CDC.md`). Cada vertical lo consulta por su
 > propio puente MCP, que habla A2A con el grafo usando el token de ESA vertical: lo que pregunte queda en su
 > bitácora y la otra no lo ve. El compose del template ya trae las dos verticales (`hermes-negocio` y `hermes`, la de
 > clientes), cada una en la red de su puente (decisión del laboratorio del 2026-12-17). Con este compose de agentes, dos
