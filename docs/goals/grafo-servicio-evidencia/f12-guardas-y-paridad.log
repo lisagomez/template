@@ -1,0 +1,313 @@
+# Cierre: el comando de validación del grafo, los sabotajes de la paridad y las contrapruebas de las guardas — 2026-12-16
+Sobre el código de grafo/ del commit 8f56c9d6 (con secreto.py); los cambios de este commit son solo de docs/goals.
+
+## bash grafo/scripts/valida.sh (Postgres 17 real, efímero)
+
+▸ ruff: lint y formato
+All checks passed!
+64 files already formatted
+
+▸ mypy --strict (sin Any explícito en el servicio)
+Success: no issues found in 13 source files
+Success: no issues found in 4 source files
+Success: no issues found in 3 source files
+Success: no issues found in 3 source files
+Success: no issues found in 2 source files
+Success: no issues found in 1 source file
+Success: no issues found in 2 source files
+
+▸ tamaño: funciones ≤ 50 líneas y archivos ≤ 500
+tamaño: 58 archivos de Python, 0 por encima de la vara
+
+▸ pruebas
+........................................................................ [ 33%]
+........................................................................ [ 66%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=============================== warnings summary ===============================
+../../../../../../../.cache/grafo-venvs/servicio/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/gsore/.cache/grafo-venvs/servicio/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+217 passed, 1 warning in 12.71s
+..........................                                               [100%]
+=============================== warnings summary ===============================
+tests/test_card.py:8
+  /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/a2a/tests/test_card.py:8: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+a2a/tests/test_interop.py: 11 warnings
+  /home/gsore/.cache/grafo-venvs/a2a/lib/python3.12/site-packages/a2a/utils/proto_utils.py:303: DeprecationWarning: label() is deprecated. Use is_required() or is_repeated() instead.
+    errors = _validate_proto_required_fields_internal(msg)
+
+a2a/tests/test_interop.py: 35 warnings
+  /home/gsore/.cache/grafo-venvs/a2a/lib/python3.12/site-packages/a2a/utils/proto_utils.py:263: DeprecationWarning: label() is deprecated. Use is_required() or is_repeated() instead.
+    sub_errs = _validate_proto_required_fields_internal(val)
+
+a2a/tests/test_interop.py: 12 warnings
+  /home/gsore/.cache/grafo-venvs/a2a/lib/python3.12/site-packages/a2a/utils/proto_utils.py:272: DeprecationWarning: label() is deprecated. Use is_required() or is_repeated() instead.
+    sub_errs = _validate_proto_required_fields_internal(item)
+
+a2a/tests/test_interop.py: 42 warnings
+  /home/gsore/.cache/grafo-venvs/a2a/lib/python3.12/site-packages/a2a/utils/proto_utils.py:268: DeprecationWarning: label() is deprecated. Use is_required() or is_repeated() instead.
+    sub_errs = _validate_proto_required_fields_internal(v)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+26 passed, 101 warnings in 0.68s
+............                                                             [100%]
+=============================== warnings summary ===============================
+../../../../../../../.cache/grafo-venvs/gate/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/gsore/.cache/grafo-venvs/gate/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+12 passed, 1 warning in 0.33s
+............                                                             [100%]
+12 passed in 4.55s
+
+▸ seed: lo generado es lo que da el pin
+reglas.json = generado de @tu-scope/conocimiento@0.4.0 (104 reglas)
+GATE DE PROCEDENCIA: OK — 104 reglas, 108 impactos, 66 categorías
+
+▸ paridad: con el motor TS y frente al motor de Hermes en e122f54
+[pin] @tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9
+  1305 casos · 1305 idénticos · 0 distintos
+  motivos: {'clasificacion_dudosa': 149, 'regla': 973, 'sin_regla': 204}
+  veredictos: {'None': 353, 'bloquea': 23, 'deducible': 32, 'dudoso': 240, 'escalar_al_experto': 5, 'no_permitido': 53, 'permitido': 620}
+  por dimensión: {'contable': 41, 'contractual': 64, 'datos-personales': 56, 'estilo-guion': 102, 'fiscal': 159, 'regulatorio': 869, 'soporte_sap': 14}
+  por familia: {'acentos': 69, 'agregado': 2, 'ambito_cruzado': 1, 'exclusion': 37, 'incidente': 5, 'keyword': 575, 'parser': 218, 'regimen': 69, 'sin_fecha': 69, 'sin_regla': 16, 'varios': 8, 'vigencia': 160, 'viva': 76}
+[sintetico] sintetico@0.0.0
+  16 casos · 16 idénticos · 0 distintos
+  motivos: {'conflicto': 2, 'regla': 7, 'sin_regla': 1, 'tope_excedido': 6}
+  veredictos: {'None': 9, 'no': 3, 'quiza': 2, 'si': 2}
+  por dimensión: {'prueba': 16}
+  por familia: {'conflicto': 1, 'empate_keyword': 1, 'empate_rectora': 1, 'null': 2, 'regimen': 1, 'sin_regla': 1, 'tope': 8, 'varios': 1}
+distintos declarados: 0 · SIN declarar: 0 · declarados que ya no difieren: 0
+frente a Hermes e122f54: solo lo declarado
+
+✓ grafo: todo en verde
+valida.sh exit=0 (código del commit 8f56c9d6)
+
+## paridad: los 4 sabotajes del motor Python tienen que salir en rojo
+### corre.py --sabotaje orden
+SABOTAJE «orden» aplicado al motor Python: esto TIENE que salir en rojo
+  1305 casos · 1305 idénticos · 0 distintos
+  16 casos · 13 idénticos · 3 distintos
+distintos declarados: 0 · SIN declarar: 3 · declarados que ya no difieren: 0
+### corre.py --sabotaje tope
+SABOTAJE «tope» aplicado al motor Python: esto TIENE que salir en rojo
+  1305 casos · 1305 idénticos · 0 distintos
+  16 casos · 10 idénticos · 6 distintos
+distintos declarados: 0 · SIN declarar: 6 · declarados que ya no difieren: 0
+### corre.py --sabotaje fail-safe
+SABOTAJE «fail-safe» aplicado al motor Python: esto TIENE que salir en rojo
+  1305 casos · 1105 idénticos · 200 distintos
+  16 casos · 15 idénticos · 1 distintos
+distintos declarados: 0 · SIN declarar: 201 · declarados que ya no difieren: 0
+### corre.py --sabotaje razon
+SABOTAJE «razon» aplicado al motor Python: esto TIENE que salir en rojo
+  1305 casos · 1241 idénticos · 64 distintos
+  16 casos · 16 idénticos · 0 distintos
+distintos declarados: 0 · SIN declarar: 64 · declarados que ya no difieren: 0
+
+## paridad por dimensión (mismas funciones de corre.py: corre_python, corre_ts, iguales)
+[pin] @tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9
+  dimensión          casos  idénticos  distintos  veredictos · motivos (motor Python = motor TS)
+  contable              41         41          0  {'None': 9, 'dudoso': 34} · {'clasificacion_dudosa': 4, 'regla': 34, 'sin_regla': 5}
+  contractual           64         64          0  {'None': 15, 'dudoso': 52} · {'clasificacion_dudosa': 8, 'regla': 52, 'sin_regla': 7}
+  datos-personales      56         56          0  {'None': 15, 'dudoso': 20, 'permitido': 24} · {'clasificacion_dudosa': 8, 'regla': 44, 'sin_regla': 7}
+  estilo-guion         102        102          0  {'None': 82, 'bloquea': 23} · {'clasificacion_dudosa': 10, 'regla': 23, 'sin_regla': 72}
+  fiscal               159        159          0  {'None': 54, 'deducible': 32, 'dudoso': 79} · {'clasificacion_dudosa': 16, 'regla': 111, 'sin_regla': 38}
+  regulatorio          869        869          0  {'None': 168, 'dudoso': 55, 'no_permitido': 53, 'permitido': 596} · {'clasificacion_dudosa': 101, 'regla': 704, 'sin_regla': 67}
+  soporte_sap           14         14          0  {'None': 10, 'escalar_al_experto': 5} · {'clasificacion_dudosa': 2, 'regla': 5, 'sin_regla': 8}
+  TOTAL               1305       1305          0
+[sintetico] sintetico@0.0.0
+  dimensión          casos  idénticos  distintos  veredictos · motivos (motor Python = motor TS)
+  prueba                16         16          0  {'None': 9, 'no': 3, 'quiza': 2, 'si': 2} · {'conflicto': 2, 'regla': 7, 'sin_regla': 1, 'tope_excedido': 6}
+  TOTAL                 16         16          0
+
+## contrapruebas: cada guarda se quita, pytest -q -rf --tb=line sobre sus pruebas, y se restaura con git checkout
+(salida literal; escaneada antes de pegarla: 0 valores en claro, los DSN salen como <secreto de N caracteres>;
+ el Bearer prueba-negocio-nnnn… es una constante fija de tests/apoyo.py, no una credencial)
+✓ la bitácora de solo añadir (disparador) [seed/01-bitacora.sql]
+    con la guarda:  
+      ......                                                                   [100%]
+      6 passed in 3.55s
+    sin la guarda:  
+      ..FFF.                                                                   [100%]
+      =================================== FAILURES ===================================
+      E   Failed: DID NOT RAISE InsufficientPrivilege
+      /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/servicio/tests/test_postgres.py:150: Failed: DID NOT RAISE InsufficientPrivilege
+      E   Failed: DID NOT RAISE InsufficientPrivilege
+      /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/servicio/tests/test_postgres.py:150: Failed: DID NOT RAISE InsufficientPrivilege
+      E   Failed: DID NOT RAISE InsufficientPrivilege
+      /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/servicio/tests/test_postgres.py:150: Failed: DID NOT RAISE InsufficientPrivilege
+      =========================== short test summary info ============================
+      FAILED tests/test_postgres.py::test_la_bitacora_es_de_solo_anadir_incluso_para_el_superusuario[update bitacora.evaluaciones set identidad = 'otra']
+      FAILED tests/test_postgres.py::test_la_bitacora_es_de_solo_anadir_incluso_para_el_superusuario[delete from bitacora.evaluaciones]
+      FAILED tests/test_postgres.py::test_la_bitacora_es_de_solo_anadir_incluso_para_el_superusuario[truncate bitacora.evaluaciones]
+      3 failed, 3 passed in 3.65s
+✓ la bitácora por vertical (política RLS) [seed/01-bitacora.sql]
+    con la guarda:  
+      ...                                                                      [100%]
+      3 passed, 1 warning in 4.16s
+    sin la guarda:  
+      FFF                                                                      [100%]
+      =================================== FAILURES ===================================
+      E   AssertionError: assert {'id': 'e7ee22ec-7b44-4687-941f-b54e2c8a7f50', 'creada': datetime.datetime(2026, 12, 16, 23, 20, 48, 130101, tzinfo=da...dentidad': '@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9
+           +  where {'id': 'e7ee22ec-7b44-4687-941f-b54e2c8a7f50', 'creada': datetime.datetime(2026, 12, 16, 23, 20, 48, 130101, tzinfo=da...dentidad': '@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9', ...} = <fu
+           +    where <function lee_evaluacion at 0x752d0c05a160> = db.lee_evaluacion
+           +    and   <secreto de 100 caracteres> = dsn('grafo_clientes')
+           +      where dsn = PostgresDePrueba(contenedor='grafo-pg-prueba-3327aaab', credenciales=Credenciales(admin=<secreto de 94 caracteres>, cl...secreto de 32 caracteres>, 'grafo_negocio': <secreto de 32 caracteres>, 'grafo_clientes': <secreto de 32 caracteres
+      /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/servicio/tests/test_postgres.py:116: AssertionError: assert {'id': 'e7ee22ec-7b44-4687-941f-b54e2c8a7f50', 'creada': datetime.datetime(2026, 12, 16, 23, 20, 48, 130101, tzinfo=da...dentidad': '@t
+      E   Failed: DID NOT RAISE InsufficientPrivilege
+      /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/servicio/tests/test_postgres.py:123: Failed: DID NOT RAISE InsufficientPrivilege
+      E   AssertionError: assert 200 == 404
+           +  where 200 = <Response [200 OK]>.status_code
+           +    where <Response [200 OK]> = get('/evaluaciones/169ba333-97f2-4790-9893-9a25fd117a2c', headers={'Authorization': 'Bearer prueba-negocio-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn'})
+           +      where get = <starlette.testclient.TestClient object at 0x752d0af9e240>.get
+           +      and   {'Authorization': 'Bearer prueba-negocio-nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn'} = cabecera('negocio')
+      /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/servicio/tests/test_servicio_pg.py:59: AssertionError: assert 200 == 404
+      =========================== short test summary info ============================
+      FAILED tests/test_postgres.py::test_cada_vertical_ve_solo_lo_suyo - Assertion...
+      FAILED tests/test_postgres.py::test_una_vertical_no_puede_firmar_con_la_vertical_de_otra
+      FAILED tests/test_servicio_pg.py::test_la_frontera_por_vertical_vale_por_la_api
+      3 failed, 1 warning in 3.60s
+✓ sin token no se evalúa (401) [ajustes.py]
+    con la guarda:  
+      ....                                                                     [100%]
+      4 passed, 1 warning in 0.36s
+    sin la guarda:  
+      .F.F                                                                     [100%]
+      =================================== FAILURES ===================================
+      E   assert (200 == 401)
+           +  where 200 = <Response [200 OK]>.status_code
+      /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/servicio/tests/test_api.py:67: assert (200 == 401)
+      E   assert 200 == 401
+           +  where 200 = <Response [200 OK]>.status_code
+      /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/servicio/tests/test_hallazgos.py:50: assert 200 == 401
+      =========================== short test summary info ============================
+      FAILED tests/test_api.py::test_sin_el_token_de_una_vertical_no_se_evalua[cabeceras1]
+      FAILED tests/test_hallazgos.py::test_4_un_token_no_ascii_es_401 - assert 200 ...
+      2 failed, 2 passed, 1 warning in 0.40s
+✓ sin bitácora no hay veredicto (503) [nucleo.py]
+    con la guarda:  
+      .                                                                        [100%]
+      1 passed, 1 warning in 0.34s
+    sin la guarda:  
+      F                                                                        [100%]
+      =================================== FAILURES ===================================
+      E   assert (200 == 503)
+           +  where 200 = <Response [200 OK]>.status_code
+      /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/servicio/tests/test_api.py:172: assert (200 == 503)
+      =========================== short test summary info ============================
+      FAILED tests/test_api.py::test_bitacora_caida_no_entrega_el_veredicto - asser...
+      1 failed, 1 warning in 0.34s
+✓ la fuente interna no sale [publica.py]
+    con la guarda:  
+      .                                                                        [100%]
+      1 passed, 1 warning in 3.55s
+    sin la guarda:  
+      F                                                                        [100%]
+      =================================== FAILURES ===================================
+      E   AssertionError: assert ('interna', {...': None}}, []) == ('interna', None, [])
+            At index 1 diff: {'url': 'https://github.com/lisagomez/template/blob/main/tools/conocimiento/CAMBIOS.md#030--2026-11-17', 'cita': 'Experiencia documentada del experto: diagnóstico del laboratorio sobre un dump real, cruzado con el trace del gateway (CAMB
+            Use -v to get more diff
+      /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/servicio/tests/test_servicio_pg.py:68: AssertionError: assert ('interna', {...': None}}, []) == ('interna', None, [])
+      =========================== short test summary info ============================
+      FAILED tests/test_servicio_pg.py::test_lo_que_guarda_la_bitacora_de_un_dominio_interno_no_lleva_su_fuente
+      1 failed, 1 warning in 3.52s
+árbol de grafo/ restaurado: sí
+Nota: sin el disparador caen las 3 variantes del superusuario; las de la vertical siguen en verde porque la vertical
+no tiene permiso de UPDATE ni DELETE (dos capas, la de permisos y la del disparador).
+
+## el script del desglose por dimensión
+```python
+"""Desglose por dimensión de la paridad, con las mismas funciones de corre.py (no reimplementa la comparación)."""
+import collections, json, sys
+sys.path[:0] = [".", "../servicio", "../servicio/seed"]
+import corre  # noqa: E402
+
+def informe(nombre, ruta, lista, solo_esquema=False):
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    py, ts = corre.corre_python(datos, lista), corre.corre_ts(ruta, lista, solo_esquema)
+    filas = collections.defaultdict(lambda: {"casos": 0, "idénticos": 0, "distintos": 0, "veredictos": collections.Counter(), "motivos": collections.Counter()})
+    for c in lista:
+        f = filas[c["entrada"]["contexto"]["dimension"]]
+        f["casos"] += 1
+        f["idénticos" if corre.iguales(py[c["id"]], ts[c["id"]]) else "distintos"] += 1
+        for x in py[c["id"]].get("conceptos", []):
+            f["veredictos"][str(x["veredicto"])] += 1; f["motivos"][x["motivo"]] += 1
+    print(f"[{nombre}] {datos['_meta']['source_version']}")
+    print(f"  {'dimensión':<18}{'casos':>6}{'idénticos':>11}{'distintos':>11}  veredictos · motivos (motor Python = motor TS)")
+    for dim, f in sorted(filas.items()):
+        print(f"  {dim:<18}{f['casos']:>6}{f['idénticos']:>11}{f['distintos']:>11}  {dict(sorted(f['veredictos'].items()))} · {dict(sorted(f['motivos'].items()))}")
+    t = [sum(f[k] for f in filas.values()) for k in ("casos", "idénticos", "distintos")]
+    print(f"  {'TOTAL':<18}{t[0]:>6}{t[1]:>11}{t[2]:>11}")
+
+seed = json.loads(corre.SEED.read_text(encoding="utf-8"))
+informe("pin", corre.SEED, corre.generador.todos(seed))
+informe("sintetico", corre.SINTETICO, corre.generador.casos_sinteticos(), solo_esquema=True)
+```
+
+## el script de las contrapruebas
+```python
+"""Quita cada guarda, corre su prueba (tiene que salir en ROJO) y restaura el archivo con git checkout."""
+import os, subprocess, sys
+RAIZ = os.getcwd(); SV = os.path.join(RAIZ, "grafo/servicio")
+PY = os.path.expanduser("~/.cache/grafo-venvs/servicio/bin/python")
+CASOS = [
+ ("la bitácora de solo añadir (disparador)", "seed/01-bitacora.sql",
+  "  raise exception 'la bitácora es de solo añadir: % no se permite', tg_op\n    using errcode = 'insufficient_privilege';",
+  "  return coalesce(new, old);",
+  ["tests/test_postgres.py::test_la_bitacora_es_de_solo_anadir_para_la_vertical",
+   "tests/test_postgres.py::test_la_bitacora_es_de_solo_anadir_incluso_para_el_superusuario",
+   "tests/test_postgres.py::test_resembrar_no_borra_la_bitacora"]),
+ ("la bitácora por vertical (política RLS)", "seed/01-bitacora.sql",
+  "  using (vertical = bitacora.vertical_actual())\n  with check (vertical = bitacora.vertical_actual());",
+  "  using (true)\n  with check (true);",
+  ["tests/test_postgres.py::test_cada_vertical_ve_solo_lo_suyo",
+   "tests/test_postgres.py::test_una_vertical_no_puede_firmar_con_la_vertical_de_otra",
+   "tests/test_servicio_pg.py::test_la_frontera_por_vertical_vale_por_la_api"]),
+ ("sin token no se evalúa (401)", "ajustes.py",
+  "            if len(token) >= TOKEN_MINIMO and hmac.compare_digest(presentado, token.encode(\"utf-8\")):",
+  "            if True:",
+  ["tests/test_api.py::test_sin_el_token_de_una_vertical_no_se_evalua", "tests/test_hallazgos.py::test_4_un_token_no_ascii_es_401"]),
+ ("sin bitácora no hay veredicto (503)", "nucleo.py",
+  "            raise Fallo(\"bitacora_no_disponible\", detalle, 503) from error",
+  "            ident = \"sin-registro\"",
+  ["tests/test_api.py::test_bitacora_caida_no_entrega_el_veredicto"]),
+ ("la fuente interna no sale", "publica.py",
+  "            \"fuente\": None if cita == \"interna\" else c.fuente,",
+  "            \"fuente\": c.fuente,",
+  ["tests/test_servicio_pg.py::test_lo_que_guarda_la_bitacora_de_un_dominio_interno_no_lleva_su_fuente"]),
+]
+def corre(pruebas):
+    env = {**os.environ, "GRAFO_PG_OBLIGATORIO": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+    r = subprocess.run([PY, "-m", "pytest", "-q", "-rf", "--tb=line", "-p", "no:cacheprovider", *pruebas], cwd=SV, env=env,
+                       capture_output=True, text=True)
+    lineas = r.stdout.strip().splitlines() or [""]
+    caidas = [l for l in lineas if l.startswith("FAILED")]
+    return r.returncode, "\n" + "\n".join("      " + l[:260] for l in lineas if l.strip())
+fallos = 0
+for nombre, archivo, antes, despues, pruebas in CASOS:
+    ruta = os.path.join(SV, archivo); s = open(ruta, encoding="utf-8").read()
+    pendiente = subprocess.run(["git", "status", "--short", os.path.join("grafo/servicio", archivo)], cwd=RAIZ,
+                               capture_output=True, text=True).stdout.strip()
+    if pendiente:  # git checkout lo restauraría a HEAD y se llevaría ese cambio
+        sys.exit(f"{archivo} tiene cambios sin commit: haz commit antes de sabotearlo")
+    assert s.count(antes) == 1, (nombre, "la línea de la guarda no está exactamente una vez")
+    rc0, res0 = corre(pruebas)
+    open(ruta, "w", encoding="utf-8").write(s.replace(antes, despues))
+    try:
+        rc1, res1 = corre(pruebas)
+    finally:
+        subprocess.run(["git", "checkout", "--", os.path.join("grafo/servicio", archivo)], cwd=RAIZ, check=True)
+    ok = rc0 == 0 and rc1 != 0
+    fallos += not ok
+    print(f"{'✓' if ok else '✗'} {nombre} [{archivo}]\n    con la guarda:  {res0}\n    sin la guarda:  {res1}")
+limpio = subprocess.run(["git", "status", "--short", "grafo/"], cwd=RAIZ, capture_output=True, text=True).stdout.strip()
+print(f"árbol de grafo/ restaurado: {'sí' if not limpio else 'NO: ' + limpio}")
+sys.exit(1 if fallos or limpio else 0)
+```

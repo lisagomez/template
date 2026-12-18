@@ -1,0 +1,15 @@
+# =============================================================================
+# Fragmento de `config.yaml` de la vertical negocio de Hermes para consultar el grafo (goal grafo-servicio).
+# Se FUNDE en el config.yaml de su HOME (`HERMES_HOME`, /opt/data en el contenedor), no lo sustituye.
+#
+# Hermes no habla A2A: consume MCP. `puente-grafo-negocio` (perfil `grafo` del compose) le ofrece dos herramientas
+# y las traduce a A2A contra `grafo-a2a-negocio`, que lleva el token de ESTA vertical: lo que pregunte queda en su
+# bitácora. Hermes ve `mcp_grafo_descubrir_grafo` y `mcp_grafo_evaluar`; nunca ve el grafo ni tiene llave alguna.
+# El contenedor de la vertical se une a la red `grafo-negocio` (interna, sin puertos).
+#
+# Adoptarlo cambia la superficie de herramientas de la vertical: es un CDC
+# (docs/goals/grafo-servicio-propuestas/cdc-superficie-verticales.md).
+# =============================================================================
+mcp_servers:
+  grafo:
+    url: "http://puente-grafo-negocio:8091/mcp"

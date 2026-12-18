@@ -21,6 +21,12 @@
  * del archivo firmado de Ubuntu de la misma version que el runner, con la version que ese archivo tenga ese dia, como
  * la imagen: el log la imprime. El permiso de los espacios de nombres se abre solo en esta maquina desechable; sin el,
  * el render no corre (nunca corre con red), y sus pruebas caen.
+ *
+ * uv (CDC del 2026-12-18): `prueba:grafo` prepara sus entornos de Python con uv desde locks con hashes, y la imagen del
+ * runner no lo trae (sin el, exit 127 en el CI del #448). Va solo en `resto`, que es donde corre ese gate: los shards de
+ * `tools` no lo usan. Version exacta, la misma que en la maquina del laboratorio; `require-checksums` exige el checksum
+ * que la action trae incluido para esa version (cotejado con el que publica uv), y sin cache: los entornos se rehacen
+ * de los locks en cada corrida. Python 3.12 lo pone la imagen del runner; `valida.sh` lo pide explicito.
  */
 import { gatesDelPerfil, inactivos, MANIFIESTO } from './gates.mjs';
 
@@ -47,12 +53,15 @@ export const TECHO_RESTO_MIN = 45;
 export const SISTEMA = {
   apt: ['ffmpeg'],
   sysctl: 'kernel.apparmor_restrict_unprivileged_userns=0',
+  uv: '0.13.12',
 };
 
 /** Comprobadas con `git ls-remote` el 2026-10-22: las etiquetas son ligeras y apuntan a estos commits. */
 export const ACCIONES = {
   checkout: { uso: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', version: 'v7.0.1' },
   setupNode: { uso: 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1', version: 'v7.1.0' },
+  // Comprobada con `git ls-remote` el 2026-12-18: etiqueta ligera, publicada el 2026-12-03.
+  setupUv: { uso: 'astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951', version: 'v10.4.2' },
 };
 export const RUNNER = 'ubuntu-24.04';
 
@@ -153,6 +162,12 @@ export function proyectaGithub(manifiesto, paquete, perfil = 'validate') {
     '      SELECCION: ${{ needs.plan.outputs.seleccion }}',
     '    steps:',
     ...PASOS_DE_GATES(nodo),
+    '      # uv para `prueba:grafo`: version exacta, checksum incluido en la action y sin cache (scripts/lib/ci.mjs).',
+    `      - uses: ${ACCIONES.setupUv.uso} # ${ACCIONES.setupUv.version}`,
+    '        with:',
+    `          version: '${SISTEMA.uv}'`,
+    "          require-checksums: 'true'",
+    "          enable-cache: 'false'",
     `      - run: node scripts/corre-gates.mjs ${perfil} --sigue --excepto prueba:tools`,
     '  tools:',
     '    needs: plan',

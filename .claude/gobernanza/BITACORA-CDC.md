@@ -3703,3 +3703,165 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - `npm run validate` tras el commit, con la entrada anexada: el del PR que la trae;
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-13
+
+### 2026-12-16 — grafo: el pin pasa a `@tu-scope/conocimiento@0.4.0`, con 19 dominios — radio: el conocimiento que sirve el servicio del grafo (`grafo/servicio/seed`), rama `grafo/servicio-python`; sin modelo, prompt, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. `grafo/servicio/seed/paquete/PIN.json`: de `0.2.0` a `0.4.0`. Entran dos dominios, `mx-guion-documental` y
+     `sap-soporte`; los 17 de antes siguen. El recorte pasa de `sha256:73023d9638ea…` a `sha256:cfce5b5c0b0d…`, y las
+     reglas de 99 a 104. Lo hizo `actualiza_paquete.py`, que mide y regenera; no firma.
+  2. `grafo/servicio/seed/reglas.json` y `02-seed.sql`, regenerados del pin con `desde_paquete.py`: lo generado es lo
+     que da el pin, y editarlo a mano pone rojo `desde_paquete --check`.
+  3. `grafo/servicio/seed/paquete/DIFERENCIAS.json`: lo que cambia al subir, medido.
+- **Por qué**: decisión del laboratorio del 2026-12-16, «las dos cosas»: el código y el seed completo de Hermes, y
+  servir los 19 dominios de la fuente única en 0.4.0. La regla del pin que trae Hermes (`gate-pin-grafo.sh`) exige una
+  entrada firmada en esta bitácora para subirlo: es esta.
+- **Qué cambia en lo que responde el grafo** (`DIFERENCIAS.json`: `evaluador.py` sobre el seed anterior y el nuevo, 865
+  casos): 784 idénticos. Los 81 que cambian son todos de las dos dimensiones nuevas (75 de `estilo-guion` y 6 de
+  `soporte_sap`), que antes caían en «sin regla»; de ellos, 4 cambian de estado: de sin veredicto a `bloquea`
+  (`estilo-guion`). Ninguno de los 17 dominios de antes cambia.
+- **Evidencia** (2026-12-16, `docs/goals/grafo-servicio-evidencia/`):
+  - paridad con el motor TS sobre el pin: 1305 casos, 1305 idénticos y 0 diferencias sin declarar, en las 7
+    dimensiones; frente al motor de Hermes en `e122f54`, solo lo declarado; los 4 sabotajes del motor salen en rojo
+    (`f12-guardas-y-paridad.log`);
+  - el seed regenerado da idéntico, y sus contrapruebas (editarlo a mano, alterar el recorte, un veredicto ajeno a su
+    dimensión) salen en rojo (`f3-pin.log`);
+  - `validate` en verde, 43/43, sobre la rama.
+- **Lo que no entra**: los gates que proponía el borrador (registrar los generados en `verifica:generados`,
+  `prueba:grafo` en `validate`, el job del pin en el CI). Cambian el padrón y van en un CDC aparte.
+- **Gate aplicado**:
+  diff visible ☑
+  regresión ☑ (capa A en el `validate`; para el conocimiento, la paridad)
+  aprobación humana ☑
+  pineo ☑ (versión exacta registrada, nada `latest`)
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-17
+
+### 2026-12-16 — imprenta: `grafo-pp-cli` entra al manifiesto, sin skill y con `evalua` en dry-run por defecto — radio: superficie de herramientas del agente (`.claude/imprenta/manifiesto.json`, un asiento nuevo) y el CLI impreso en la librería local (`~/printing-press/library/grafo`), rama `grafo/servicio-python`; sin modelo, prompt, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. `.claude/imprenta/manifiesto.json`: el asiento `grafo` (`cli-impreso`, `press_version` 4.31.1, `skill` vacío y
+     `gate` `dry-run-por-defecto`). Con él, `audita:imprenta` deja de decir «SIN DECLARAR grafo».
+  2. El CLI, fuera del repo: `evalua` y su herramienta MCP `evaluaciones_evalua` no envían nada sin `--ejecuta` (en
+     MCP, `ejecuta=true`); sin él describen la petición. Más tres arreglos: `toolchain go1.26.12`, `mcp:read-only` en
+     `reproduccion` y ejemplos en la ayuda de `feedback`. Los cuatro quedan registrados en `.printing-press-patches/`,
+     para que una reimpresión los reaplique.
+  3. `scorecard.json` en la carpeta del CLI, generado por `cli-printing-press scorecard`: de ahí lee el grado el
+     auditor.
+- **Por qué**: decisiones del laboratorio del 2026-12-16. Los CLI impresos del grafo; sin skill, «como se generan los
+  CLI»; y, como gate de ejecución, dry-run por defecto, porque `evalua` deja un registro permanente en la bitácora de
+  la vertical.
+- **Evidencia** (2026-12-16, `f7c-cli-shipcheck.log` y `f7d-cli-dry-run.log`):
+  - contra el grafo real, contando la bitácora de negocio: el CLI sin `--ejecuta` la deja en 0 → 0, y con él, 0 → 1
+    (`deducible`, `MX-LISR-27-V`); por MCP, sin `ejecuta` 1 → 1, y con `ejecuta=true`, 1 → 2;
+  - `shipcheck` PASS 7/7, `live_api_verification` 10/10 y grado A (90/100); la aceptación en vivo de la fase 5, PASS
+    94/94; `gofmt`, `vet`, `build`, `test` y `govulncheck@v1.3.0` limpios con Go 1.26.12;
+  - `audita:imprenta` conforme, con `grafo` en grado A parcial: `mcp_tool_design` y `mcp_surface_strategy` sin puntuar.
+- **Lo que queda**: el CLI vive fuera del repo. Si se reimprime, `.printing-press-patches/` dice qué reaplicar.
+- **Gate aplicado**:
+  diff visible ☑
+  regresión ☑ (capa A en el `validate`; para el CLI, `shipcheck` y la prueba del dry-run)
+  aprobación humana ☑
+  pineo ☑ (`cli-printing-press` 4.31.1, Go 1.26.12, `govulncheck` v1.3.0)
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-17
+
+### 2026-12-17 — Hermes: las dos verticales corren desde este repo y consultan el grafo por su puente MCP (`mcp_grafo_descubrir_grafo` y `mcp_grafo_evaluar`) — radio: superficie de herramientas de las dos verticales de Hermes (el `config.yaml` de cada HOME, fuera del repo) y sus servicios en `docker-compose.yml` (`hermes-negocio`, nuevo, y la red de `hermes`, la de clientes), rama `grafo/servicio-python`; sin modelo, prompt, skill, ruteo ni `gates.json`; la imagen, la del ancla
+
+- **Cambio**:
+  1. `grafo/puente/config.hermes.negocio.yaml` y `config.hermes.clientes.yaml`: el fragmento que cada vertical funde
+     en el `config.yaml` de su HOME, en el servidor y fuera del repo. Cada uno apunta a su propio puente.
+  2. `docker-compose.yml`: las dos verticales corren desde este repo (decisión del laboratorio del 2026-12-17).
+     `hermes-negocio` es nuevo, con su HOME y solo en `grafo-negocio` y `web`; `hermes`, la vertical clientes, se une
+     a `grafo-clientes`. La misma imagen, fijada por el digest del ancla. Sin puertos.
+  3. `docs/FASE0-INFRAESTRUCTURA.md` §7: los dos pasos para las verticales de producción, con su condición: solo si el
+     grafo corre en el mismo host Docker.
+- **Por qué**: decisión 1 del laboratorio, «usa las verticales de Hermes». Hermes no habla A2A, consume MCP, y el
+  puente traduce. Cada puente habla con el `grafo-a2a` de su vertical, que lleva su token: lo que pregunta queda en
+  su bitácora y la otra vertical no lo ve.
+- **Evidencia** (2026-12-16, `docs/goals/grafo-servicio-evidencia/`):
+  - `f9-hermes.log` y `f9b-tras-revision.log`: las dos verticales, cada una desde su red. Hermes descubre las dos
+    herramientas; negocio recibe `permitido` (`MX-LAC-30-REGISTRO-RPAS`) y clientes, su veredicto; con el grafo
+    caído, `TASK_STATE_FAILED` y nada con forma de veredicto;
+  - `f9c-vertical-del-compose.log`: el `hermes` del compose (clientes) descubre las dos herramientas, recibe `deducible`
+    (`MX-LISR-27-V`) y, con el grafo caído, `TASK_STATE_FAILED`; no resuelve el puente de negocio ni la base;
+  - `f9d-las-dos-verticales.log`, con las dos desde el compose: negocio recibe `permitido` (`MX-LAC-30-REGISTRO-RPAS`)
+    y su bitácora pasa de 0 a 1 mientras la de clientes sigue en 0; clientes recibe `deducible` en la suya. Desde
+    negocio solo se resuelve su puente: ni el puente ni el A2A de clientes, ni la base, ni la red interna general.
+    Con el grafo caído, `TASK_STATE_FAILED`. Puertos publicados: 0.
+- **Lo que queda abierto**:
+  - desde la red de una vertical se alcanzan las lecturas sin token del grafo (salud, dominios), medido; evaluar sin
+    token da 401. El laboratorio decidió el 2026-12-17 dejarlas abiertas en la red (el C3, dentro de
+    `AISIA-grafo.md`);
+  - la conversación con un modelo real: no medida, sin llave. Antes de producción, una corrida con modelo real y el
+    grafo caído: el incidente del 2026-07-09 fue un modelo que leyó un error como respuesta;
+  - Hermes en Cloudflare, o en otro host: previsto, no hecho. Sin red que compartir habría que exponer el puente, y
+    eso exige C3, AISIA y gate humano (decisión del laboratorio del 2026-12-16).
+- **Gate aplicado**:
+  diff visible ☑
+  regresión ☑ (capa A en el `validate`; para la superficie, `f9c`)
+  aprobación humana ☑
+  pineo ☑ (la imagen de Hermes por el digest de `.hermes-baseline.json`, sin mover el ancla)
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-17
+
+### 2026-12-16 — `AGENTS.md`: la rama «¿Esto esta permitido?» nombra también el servicio `grafo/` — radio: `AGENTS.md` (el árbol de decisión, que entra en cada sesión) y `GEMINI.md`, que se regenera de él, rama `grafo/servicio-python`; sin modelo, skill, ruteo ni `gates.json`
+
+- **Cambio**: cinco líneas al final de la rama existente del motor de reglas. Para un agente u otro servicio que no sea
+  un proyecto TS, el servicio de la casa `grafo/` (Python y Postgres propio; A2A y MCP por vertical; CLI
+  `grafo-pp-cli`). Lo que obliga: responde lo mismo que el motor TS (paridad en `grafo/paridad`), subir su pin va
+  firmado, la cita interna no sale por ninguna ruta, y `evalua` del CLI no escribe sin `--ejecuta`. `GEMINI.md` se
+  regenera con `sincroniza:gemini`.
+- **Por qué**: sin la rama, un agente que necesite el grafo desde fuera de Node no lo encuentra, y el motor TS no le
+  sirve. Una regla que solo vive en un README no dispara (aprendizaje del 2026-08-23).
+- **Evidencia** (medida el 2026-12-16):
+  - `mide:contexto` dentro de presupuesto: `CLAUDE.md`, que importa `AGENTS.md`, pasa de 6424 a 6542 tokens (+118; del
+    80 al 82 % de 8000), y `GEMINI.md` de 5877 a 5995 (del 65 al 67 % de 9000);
+  - `verify:gobernanza` 181/181, con `GEMINI.md` igual a su fuente; `verifica:generados` en verde;
+  - capa A, `npm run regresion`, 212/212.
+- **Lo que cuesta o queda abierto**:
+  - unos 118 tokens en cada sesión, para siempre, y la primera sesión tras el merge paga el prefijo entero una vez
+    (C8);
+  - **capa B**: el agente no la corre ni ha leído el corpus. Si se quiere un caso, se redacta aparte, en otra sesión;
+    si no, «capa A basta» lo decide el laboratorio al firmar;
+  - la rama nombra `--ejecuta`: es cierta solo con la entrada del CLI impreso de hoy. Van juntas.
+- **Lo que esta entrada NO aprueba**: cambiar ninguna otra rama del árbol; un caso nuevo en el corpus.
+- **Gate aplicado**:
+  diff visible ☑ (las 5 líneas de `AGENTS.md`; `GEMINI.md` es su reflejo)
+  regresión ☑ (capa A: 212/212; capa B: no la corre el agente, decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-17
+
+### 2026-12-17 — padrón: `prueba:grafo` en `validate`, `prueba:grafo:pg` inactivo declarado, y el seed del grafo en el registro de generados — radio: padrón de gates (`.claude/gates.json`: dos gates nuevos y un artefacto en `generados`; el workflow del CI, que se genera de él), `package.json`, `README.md` y los generadores del seed del grafo, rama `grafo/servicio-python`; sin modelo, prompt, skill ni ruteo
+
+- **Cambio** (el parche `docs/goals/grafo-servicio-propuestas/cdc-gates-del-grafo.patch`, que se aplica al anexar esta
+  entrada):
+  1. `prueba:grafo` (`bash grafo/scripts/valida.sh --sin-docker`), activo en `validate`: ruff, mypy estricto, la vara
+     de tamaño, las suites del servicio que no necesitan Postgres (incluidas las de secretos), A2A, la puerta, el
+     puente, el seed regenerado idéntico al pin y la paridad con el motor TS;
+  2. `prueba:grafo:pg` (`valida.sh` completo, con Postgres real en Docker), declarado inactivo con su motivo y su
+     falta, como `erp:prueba`;
+  3. el artefacto `grafo-seed` en `generados`: `reglas.json` y `02-seed.sql` llevan el banner «ALTO: ARTEFACTO
+     AUTOGENERADO» (en `_meta._ALTO` y en un comentario) y los compara `prueba:grafo`. Para eso, `gen_seed_sql.py` gana
+     `--comprueba`, que regenera el SQL y lo compara byte a byte. Ni una regla, ni el pin, ni el recorte cambian: solo
+     el banner, y las huellas de `CONGELADO.sha256` reescritas por la herramienta del pin;
+  4. `README.md` nombra `prueba:grafo`; `.github/workflows/gates.yml` se regenera del padrón.
+- **Por qué**: decisiones del laboratorio del 2026-12-17: la parte sin Postgres en `validate` y la otra inactiva, como
+  `erp:prueba` y `agora:pg`, para que el validate funcione en cualquier máquina; y los generados del pin, registrados.
+  Es también el gate que pide el cierre del incidente de las claves de prueba (`INCIDENTES.md`, 2026-12-16):
+  `test_secretos.py` corre dentro de `prueba:grafo`.
+- **Evidencia** (2026-12-17, `docs/goals/grafo-servicio-evidencia/f15-gates-del-grafo.log`, con el parche aplicado):
+  - `prueba:grafo`: exit 0 en 22 s, con 196 pruebas sin Postgres, 26, 12 y 12 en las otras suites, el seed y la
+    paridad en verde, y la parte con Postgres declarada no medida; `prueba:grafo:pg`: exit 0 en 28 s, con 224 pruebas;
+  - contrapruebas: `02-seed.sql` editado a mano hace caer `gen_seed_sql --comprueba`; `reglas.json` editado a mano
+    hace caer `desde_paquete --check`;
+  - `verifica:gates` 12/12, `verifica:generados` 81 comprobaciones y 8 siembras en verde, y `audita:secretos` limpio;
+    `verify:gobernanza` con un solo rojo, el esperado: 6b-ter, hasta anexar esta entrada. Simulado en memoria:
+    `gatesSinCdc` da vacío con una entrada firmada que nombra los dos gates.
+- **Lo que cuesta o queda abierto**: unos 22 s más en cada `validate`. `prueba:grafo` necesita uv, Python 3.12 y Node,
+  y el CI de GitHub no tiene uv: allí saldría rojo hasta instalarlo (el CI informa, no bloquea). La parte con Postgres
+  solo se mide a mano.
+- **Al firmar**: se anexa esta entrada y, en el mismo commit, se aplica el parche (`git apply`). El `validate` de ese
+  commit es el verde que cuenta.
+- **Gate aplicado**:
+  diff visible ☑ (el parche: 10 archivos, 55 líneas más y 5 menos)
+  regresión ☑ (capa A en el `validate`; para el padrón, `verifica:gates` y `verifica:generados`)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-17

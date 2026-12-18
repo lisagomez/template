@@ -402,6 +402,8 @@ npm run marca:genera        # regenera la marca desde .claude/design-systems/tur
 npm run prueba:analista     # analista de producto: contrato A2A no servido, siembras del verificador y la ultima corrida en verde
 npm run prueba:actualiza-a2a # motor de /actualizar-a2a, sin red: procedencia, huella, API usada, protocolo, pines
 npm run prueba:buzon        # piloto del buzon de CFDI (spec 015), de punta a punta: perimetro, base, lectura, 69-B, medicion y cierre
+npm run prueba:grafo        # servicio del grafo sin Postgres: lint, tipos, suites, seed regenerado y paridad con el motor TS
+                             # (prueba:grafo:pg, con Postgres real en Docker, va aparte: inactivo declarado)
 npm run recorrido:buzon     # el mismo piloto en el navegador, en un stack desechable (necesita Docker; no es un gate)
 ```
 

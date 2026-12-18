@@ -1,0 +1,27 @@
+{
+  "nombre": "@tu-scope/conocimiento",
+  "version": "0.4.0",
+  "sha256_paquete": "sha256:b2876daacea1e3cf0c7fd23d438a77b7ba7d6dff48bdb31f86e466403dcf44e0",
+  "dominios": [
+    "co-deducibilidad",
+    "mx-agentes-de-seguros",
+    "mx-ambiental",
+    "mx-cabildeo-y-politica",
+    "mx-clausulas-contractuales",
+    "mx-comercio-exterior",
+    "mx-corporativo-mercantil",
+    "mx-datos-personales-prospeccion",
+    "mx-deducibilidad",
+    "mx-drones-de-reparto",
+    "mx-fiduciario-inmobiliario-sucesorio",
+    "mx-guion-documental",
+    "mx-logistica-carga",
+    "mx-propiedad-industrial",
+    "mx-registro-contable",
+    "mx-servicios-financieros",
+    "mx-servicios-legales",
+    "mx-t-mec",
+    "sap-soporte"
+  ],
+  "sha256_recorte": "sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9"
+}

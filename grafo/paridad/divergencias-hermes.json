@@ -1,0 +1,5 @@
+{
+  "_que_es": "Lo que el motor del servicio responde distinto del motor de Hermes en e122f54 sobre los 17 dominios de Hermes, caso por caso, con su porqué. `solo_orden`: cuántos casos difieren solo en el orden de checklist, banderas o fuentes. Lo que aparezca fuera de aquí pone rojo frente_a_hermes.py.",
+  "solo_orden": 0,
+  "contenido": []
+}

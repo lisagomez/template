@@ -295,6 +295,38 @@ services:
       # `interna` para hablar con el puente; `web` para su proveedor de modelo. Sin puertos.
       - interna
       - web
+      # Esta es la vertical clientes (su HOME por defecto): ve SOLO su puente del grafo, `puente-grafo-clientes`, y no
+      # el grafo ni la red de negocio. Su config.yaml funde grafo/puente/config.hermes.clientes.yaml. CDC: ver
+      # la entrada del 2026-12-17 «Hermes: las dos verticales…» en .claude/gobernanza/BITACORA-CDC.md.
+      - grafo-clientes
+
+  hermes-negocio:
+    profiles: ["hermes"]
+    # La vertical NEGOCIO de Hermes (datos propios), separada de la de clientes por contenedor, volumen y red: es la
+    # frontera de radio de daño (docs/FASE0-INFRAESTRUCTURA.md §2). Las dos corren desde este repo y consultan ESTE
+    # grafo (decisión del laboratorio del 2026-12-17). Ve SOLO su puente, `puente-grafo-negocio`: ni la red `interna`
+    # ni nada de clientes. Su config.yaml funde grafo/puente/config.hermes.negocio.yaml. PINEADO POR DIGEST (CDC).
+    image: nousresearch/hermes-agent:v2026.6.19@sha256:9f367c7756ef087661a361536a89f438d57a122b958dc23d82d456b1433e6e9e
+    restart: unless-stopped
+    command: gateway run
+    env_file:
+      - path: ${HERMES_ENV:-/opt/hermes/.env}
+        required: false
+    volumes:
+      - ${HERMES_NEGOCIO_HOME:-/opt/hermes/negocio/.hermes}:/opt/data
+    deploy:
+      resources:
+        limits:
+          memory: ${HERMES_MEM:-1536M}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      # `grafo-negocio` para su puente; `web` para su proveedor de modelo. Sin puertos.
+      - grafo-negocio
+      - web
 
   # ---- Soporte SAP: la capa semántica (job de un disparo) ---------------------------
   semantica:
@@ -325,14 +357,174 @@ services:
       # `web` porque con Supabase gestionado la base está fuera; con un Postgres propio (D10), `interna`.
       - web
 
+  # ---- El grafo regulatorio (grafo/): servicio Python, Postgres propio, A2A y puentes por vertical --------------
+  # Perfil `grafo`. Nada publica puertos. Postgres vive en su red interna (`grafo-db`). Cada vertical tiene su camino
+  # en SU red interna (`grafo-negocio`, `grafo-clientes`): su puente, su grafo-a2a con SU token y el grafo. Un
+  # contenedor de otra red no alcanza el A2A de una vertical, y la base separa su bitácora con su rol y RLS.
+  # Secretos por entorno (GRAFO_PG_*, GRAFO_TOKEN_*, GRAFO_GATE_TOKEN): sin espacios ni comillas, porque van dentro
+  # de un DSN; se generan con `python3 -c "import secrets; print(secrets.token_urlsafe(32))"` y no se imprimen.
+  grafo-db:
+    profiles: ["grafo"]
+    image: postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: grafo
+      POSTGRES_PASSWORD: ${GRAFO_PG_ADMIN_CLAVE:-}
+    volumes:
+      # La bitácora vive aquí: resembrar NO recrea este volumen (migra.py siembra en una transacción).
+      - grafo_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "grafo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - grafo-db
+
+  grafo-instala:
+    # UNA vez, a mano: `docker compose --profile grafo-instala run --rm grafo-instala`. Es el único servicio que lleva la
+    # llave maestra (el superusuario): crea los roles (claves por verificador SCRAM, nunca en claro) y pone la bitácora
+    # a nombre de su dueño sin login. Decisión del laboratorio del 2026-12-17: el despliegue de rutina no la lleva.
+    profiles: ["grafo-instala"]
+    build: ./grafo/servicio
+    image: grafo-servicio:3.0.0
+    command: ["python", "migra.py", "instala"]
+    restart: "no"
+    environment:
+      GRAFO_PG_ADMIN: host=grafo-db dbname=grafo user=postgres password=${GRAFO_PG_ADMIN_CLAVE:-}
+      GRAFO_PG_CLAVE_MIGRADOR: ${GRAFO_PG_CLAVE_MIGRADOR:-}
+      GRAFO_PG_CLAVE_SERVICIO: ${GRAFO_PG_CLAVE_SERVICIO:-}
+      GRAFO_PG_CLAVE_NEGOCIO: ${GRAFO_PG_CLAVE_NEGOCIO:-}
+      GRAFO_PG_CLAVE_CLIENTES: ${GRAFO_PG_CLAVE_CLIENTES:-}
+    depends_on:
+      grafo-db:
+        condition: service_healthy
+    networks:
+      - grafo-db
+
+  grafo-migra:
+    # En cada despliegue: siembra el conocimiento SOLO como grafo_migrador, que no puede quitar el candado de la
+    # bitácora. Sin la instalación hecha, falla y dice cómo hacerla.
+    profiles: ["grafo"]
+    build: ./grafo/servicio
+    image: grafo-servicio:3.0.0
+    command: ["python", "migra.py", "siembra"]
+    restart: "no"
+    environment:
+      GRAFO_PG_MIGRADOR: host=grafo-db dbname=grafo user=grafo_migrador password=${GRAFO_PG_CLAVE_MIGRADOR:-}
+    depends_on:
+      grafo-db:
+        condition: service_healthy
+    networks:
+      - grafo-db
+
+  grafo:
+    profiles: ["grafo"]
+    image: grafo-servicio:3.0.0
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      GRAFO_DSN_SERVICIO: host=grafo-db dbname=grafo user=grafo_servicio password=${GRAFO_PG_CLAVE_SERVICIO:-}
+      GRAFO_DSN_NEGOCIO: host=grafo-db dbname=grafo user=grafo_negocio password=${GRAFO_PG_CLAVE_NEGOCIO:-}
+      GRAFO_DSN_CLIENTES: host=grafo-db dbname=grafo user=grafo_clientes password=${GRAFO_PG_CLAVE_CLIENTES:-}
+      GRAFO_TOKEN_NEGOCIO: ${GRAFO_TOKEN_NEGOCIO:-}
+      GRAFO_TOKEN_CLIENTES: ${GRAFO_TOKEN_CLIENTES:-}
+    depends_on:
+      grafo-migra:
+        condition: service_completed_successfully
+    networks:
+      - grafo-db
+      - interna
+      - grafo-negocio
+      - grafo-clientes
+
+  grafo-a2a-negocio:
+    profiles: ["grafo"]
+    build: ./grafo/a2a
+    image: grafo-a2a:2.0.0
+    restart: unless-stopped
+    expose:
+      - "4000"
+    environment:
+      GRAFO_URL: http://grafo:3000
+      GRAFO_TOKEN: ${GRAFO_TOKEN_NEGOCIO:-}
+      GRAFO_A2A_PUBLIC_URL: http://grafo-a2a-negocio:4000
+    networks:
+      - grafo-negocio
+
+  grafo-a2a-clientes:
+    profiles: ["grafo"]
+    image: grafo-a2a:2.0.0
+    restart: unless-stopped
+    expose:
+      - "4000"
+    environment:
+      GRAFO_URL: http://grafo:3000
+      GRAFO_TOKEN: ${GRAFO_TOKEN_CLIENTES:-}
+      GRAFO_A2A_PUBLIC_URL: http://grafo-a2a-clientes:4000
+    networks:
+      - grafo-clientes
+
+  puente-grafo-negocio:
+    profiles: ["grafo"]
+    build: ./grafo/puente
+    image: grafo-puente:1.0.0
+    restart: unless-stopped
+    expose:
+      - "8091"
+    environment:
+      A2A_URL: http://grafo-a2a-negocio:4000
+    networks:
+      # La vertical negocio de Hermes se une a esta red para ver su puente (ver grafo/puente/config.hermes.negocio.yaml).
+      - grafo-negocio
+
+  puente-grafo-clientes:
+    profiles: ["grafo"]
+    image: grafo-puente:1.0.0
+    restart: unless-stopped
+    expose:
+      - "8091"
+    environment:
+      A2A_URL: http://grafo-a2a-clientes:4000
+    networks:
+      - grafo-clientes
+
+  grafo-gate:
+    # Perfil propio. Se presenta al grafo como la vertical NEGOCIO (decisión del laboratorio del 2026-12-17, C3 del
+    # grafo): lo que pregunte un copiloto por aquí queda en la bitácora de negocio. Sin ese token no arranca.
+    profiles: ["grafo-gate"]
+    build: ./grafo/gate
+    image: grafo-gate:1.0.0
+    restart: unless-stopped
+    # Cerrado: sin puertos y sin Caddy delante. Publicarlo es gate humano con su C3 y su AISIA.
+    expose:
+      - "5200"
+    environment:
+      GRAFO_GATE_TOKEN: ${GRAFO_GATE_TOKEN:-}
+      GRAFO_TOKEN_GRAFO: ${GRAFO_TOKEN_NEGOCIO:-}
+      GRAFO_UPSTREAM: http://grafo:3000
+    networks:
+      - interna
+
 volumes:
   caddy_data:
   caddy_config:
   ocr_modelos:
+  grafo_pg:
 
 networks:
   web:
     driver: bridge
   interna:
+    driver: bridge
+    internal: true
+  grafo-db:
+    driver: bridge
+    internal: true
+  grafo-negocio:
+    driver: bridge
+    internal: true
+  grafo-clientes:
     driver: bridge
     internal: true

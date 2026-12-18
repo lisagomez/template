@@ -1,0 +1,55 @@
+# CDC del CLI impreso: evalua en dry-run por defecto (decisión del laboratorio, 2026-12-16) y su medición
+cli-printing-press 4.31.1 · Go 1.26.12 · contra el grafo real del perfil grafo, por un reenviador solo en 127.0.0.1:3901.
+El token de la vertical no se imprime: 0 apariciones en cada log.
+
+## Puertas de Go (toolchain go1.26.12)
+PASS gofmt -l . · PASS go vet ./... · PASS go build ./... · PASS go test ./... · govulncheck@v1.3.0: 0 vulnerabilidades
+
+## El dry-run por defecto, contando la bitácora de negocio antes y después
+bitácora de negocio al empezar: 0 filas
+CLI sin --ejecuta → exit 0, dry_run=True, success=False · filas: 0 → 0
+CLI con --ejecuta  → exit 0, dry_run=None, status=200, veredicto=deducible, fuente=MX-LISR-27-V · filas: 0 → 1
+MCP sin ejecuta    → dry_run=True, path=/evaluaciones, 'ejecuta' en args: False · filas: 1 → 1
+MCP con ejecuta=true → id=sí, veredicto=deducible, fuente=MX-LISR-27-V · filas: 1 → 2
+RESULTADO: OK
+
+## dogfood --live --level full
+Verdict:    PASS (with skips)
+dogfood --live exit=0
+{"status": "pass", "level": "full", "matrix_size": 94, "tests_passed": 94, "tests_skipped": 89}
+
+## shipcheck --research-dir --api-key --no-fix
+Mode: live
+Verdict: PASS
+Verdict: PASS
+Verdict: pass
+  Live API Verification   10/10
+  Total: 90/100 - Grade A
+  verify            PASS    0         4.109s
+  validate-narrative  PASS    0         183ms
+  dogfood           PASS    0         1.979s
+  workflow-verify   PASS    0         19ms
+  apify-audit       PASS    0         25ms
+  verify-skill      PASS    0         688ms
+  scorecard         PASS    0         664ms
+Verdict: PASS (7/7 legs passed)
+shipcheck exit=0
+
+## scorecard.json en la carpeta del CLI (de donde lee el grado audita:imprenta)
+{"overall_grade": "A", "total": 90, "live_api_verification": 10, "unscored_dimensions": ["mcp_tool_design", "mcp_surface_strategy"]}
+
+## npm run audita:imprenta, con el asiento nuevo
+Auditoria de la imprenta — 16 servicios en el manifiesto
+Grado minimo: A · fuente_impresos: libreria
+  GRADO PARCIAL polar — A con 3 dimension(es) sin puntuar: mcp_description_quality, mcp_token_efficiency, live_api_verification
+  GRADO PARCIAL supabase-data-api — A con 4 dimension(es) sin puntuar: mcp_tool_design, mcp_surface_strategy, auth_protocol, live_api_verification
+  GRADO PARCIAL grafo — A con 2 dimension(es) sin puntuar: mcp_tool_design, mcp_surface_strategy
+  DOGFOOD FAIL polar — defecto CONOCIDO, declarado en el manifiesto
+✓ Imprenta conforme: 3 CLI(s) declarados, impresos y con grado suficiente.
+  (3 con grado PARCIAL: suficiente en lo medido, con dimensiones sin puntuar arriba.)
+
+## los parches registrados en .printing-press-patches/
+ - evalua-dry-run-por-defecto · internal/cli/evaluaciones_evalua.go, internal/mcp/tools.go, internal/mcp/grafo_dry_run.go
+ - feedback-con-ejemplos · internal/cli/feedback.go
+ - reproduccion-solo-lectura · internal/cli/evaluaciones_reproduccion_reproduce.go
+ - toolchain-go-1-26-12 · go.mod
