@@ -13,6 +13,7 @@ registro y su borrador se borró; el agente no firmó nada.
 | La AISIA del grafo, con su C3 dentro (§2 bis) | `.claude/gobernanza/AISIA-grafo.md` |
 | La excepción del artículo 1, como la del ERP | `grafo/docs/constitucion.md` |
 | uv en el CI por pip con el hash del wheel; reemplaza el paso de `astral-sh/setup-uv` del #448 | `BITACORA-CDC.md`, entrada del 2026-12-20 «CI: uv 0.13.12 por pip…» |
+| El aprendizaje del incidente del 2026-12-16, en la lección de los secretos en pantalla | `BITACORA-CDC.md`, entrada del 2026-12-20 «aprendizajes de gobernanza: el incidente…» |
 
 Aquí solo queda `cdc-gates-del-grafo.patch`, porque la entrada firmada del padrón lo cita. Es el mismo diff que entró
 con ella.
@@ -21,10 +22,9 @@ Lo retirado antes de firmar: `cdc-documento-maestro.md` (el laboratorio se qued�
 `riesgo-migracion-superusuario.md` (se rediseñó: la llave maestra solo está en la instalación). La nota de identidad de
 Hermes pasó a `grafo/docs/identidad.md` como referencia.
 
-Esperan al laboratorio desde el 2026-12-20, para cerrar el incidente de abajo:
-- `cdc-aprendizaje-secretos.md`: el aprendizaje, en la lección de los secretos en pantalla (CDC, espera firma);
-- `cierre-incidente-2026-12-16.md`: el borrador de la entrada que lo cierra en `INCIDENTES.md`, que se anexa cuando
-  estén las tres piezas.
+Para cerrar el incidente de abajo: el aprendizaje se firmó el 2026-12-20 (tabla de arriba), y queda
+`cierre-incidente-2026-12-16.md`, el borrador de la entrada que lo cierra en `INCIDENTES.md`. Se anexa tras la corrida
+en frío de su caso de regresión.
 
 Sigue abierto: el incidente de las claves de prueba (`.claude/gobernanza/INCIDENTES.md`, 2026-12-16). El gate que pide
 su cierre, `prueba:grafo`, ya está en el padrón; el caso C2 y el aprendizaje son CDC pendientes.
