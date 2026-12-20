@@ -934,10 +934,46 @@ footer .in {
 }
 @media (max-width: 540px) {
   .bar .btn { padding: 0 14px; font-size: 13px; min-height: 38px; }
-  .logo svg { height: 33px; width: 114px; }
+  .logo svg { height: 28px; width: 96px; }
+  .bar .in { gap: 8px; }
+  .pausa { width: 38px; height: 38px; }
+  .bar .btn { white-space: nowrap; }
   .f-row { grid-template-columns: 1fr; }
   .ba b { font-size: 40px; }
 }
+
+/* Turnito: asistente guiado de primer contacto */
+html { scroll-padding-bottom: 104px; }
+.turnito { position: fixed; right: 20px; bottom: 20px; z-index: 70; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; font-size: 15px; line-height: 1.45; }
+.tn-boton { width: 72px; height: 72px; padding: 7px 9px 5px; border-radius: 50%; border: 1px solid var(--line-strong); background: #FFFFFF; box-shadow: var(--shadow-lg); cursor: pointer; display: grid; place-items: center; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.tn-boton svg { width: 100%; height: 100%; overflow: visible; }
+@media (hover: hover) and (pointer: fine) { .tn-boton:hover { transform: translateY(-2px); } }
+.tn-boton:active { transform: scale(0.97); }
+.tn-globo { margin: 0; max-width: 230px; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: var(--ink); color: #FFFFFF; font-weight: 600; box-shadow: var(--shadow-md); cursor: pointer; }
+.tn-panel { width: min(360px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 128px)); display: flex; flex-direction: column; background: #FFFFFF; color: var(--ink); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-lg); overflow: hidden; transform-origin: bottom right; }
+.tn-panel[hidden], .tn-globo[hidden] { display: none; }
+.tn-cab { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 16px; border-bottom: 1px solid var(--line); }
+.tn-cab > svg { width: 30px; height: 30px; flex-shrink: 0; }
+.tn-cab div { display: flex; flex-direction: column; line-height: 1.25; margin-right: auto; }
+.tn-cab span { color: var(--muted); font-size: 13px; }
+.tn-cerrar { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.tn-cerrar:hover { background: var(--paper); }
+.tn-msgs { padding: 14px 16px 4px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.tn-msg { margin: 0; padding: 10px 13px; border-radius: 14px 14px 14px 4px; background: var(--paper); max-width: 92%; }
+.tn-msg.tu { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--or-soft); border: 1px solid var(--or-border); }
+.tn-msg a { color: var(--or-ink); font-weight: 700; text-underline-offset: 3px; }
+.tn-opciones { display: flex; flex-direction: column; gap: 8px; padding: 10px 16px 12px; }
+.tn-opciones button { min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: #FFFFFF; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.tn-opciones button:hover { border-color: var(--or); background: var(--or-soft); }
+.tn-nota { margin: 0; padding: 10px 16px 14px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); }
+.tn-nota a { color: inherit; text-underline-offset: 3px; }
+@keyframes tn-entra { from { opacity: 0; transform: translateY(6px) scale(0.97); } }
+@media (prefers-reduced-motion: no-preference) {
+  .tn-panel:not([hidden]), .tn-globo:not([hidden]) { animation: tn-entra 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+}
+@media (max-width: 540px) { .turnito { right: 14px; bottom: 14px; } .tn-boton { width: 62px; height: 62px; } }
+@media print { .turnito { display: none; } }
+@media (max-width: 359px) { .bar .cta-extra { display: none; } }
 </style>
 </head>
 <body>
@@ -993,7 +1029,7 @@ footer .in {
       <svg class="ic-pausa" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg>
       <svg class="ic-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z" fill="currentColor"/></svg>
     </button>
-    <a class="btn p" href="#contacto">Agendar diagnóstico</a>
+    <a class="btn p" href="#contacto" aria-label="Agendar diagnóstico"><span>Agendar<span class="cta-extra"> diagnóstico</span></span></a>
   </div>
 </header>
 
@@ -1401,6 +1437,34 @@ footer .in {
     <nav class="f-legal" aria-label="Documentos legales"><a href="/privacidad/">Aviso de privacidad</a> · <a href="/terminos/">Términos y condiciones</a> · <a href="mailto:atencion@turno25.com">atencion@turno25.com</a></nav>
   </div>
 </footer>
+
+<!-- Turnito: asistente guiado de primer contacto (sin IA; no guarda nada) -->
+<div class="turnito" id="turnito">
+  <div class="tn-panel" id="tnPanel" role="dialog" aria-labelledby="tnTitulo" hidden>
+    <div class="tn-cab">
+      <svg viewBox="0 0 176 176" aria-hidden="true" focusable="false"><use href="#isotipo-v55" width="176" height="176"/></svg>
+      <div><strong id="tnTitulo">Turnito</strong><span>Asistente de Turno 25</span></div>
+      <button type="button" class="tn-cerrar" id="tnCerrar" aria-label="Cerrar a Turnito">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="tn-msgs" id="tnMsgs" aria-live="polite">
+      <p class="tn-msg">Hola, soy Turnito. Te ayudo a dar el primer paso con Turno 25. ¿Qué necesitas?</p>
+    </div>
+    <div class="tn-opciones" role="group" aria-label="Opciones de Turnito">
+      <button type="button" data-tn="diagnostico">Agendar un diagnóstico sin costo</button>
+      <button type="button" data-tn="que">¿Qué hace Turno 25?</button>
+      <button type="button" data-tn="costo">¿Cuánto cuesta el diagnóstico?</button>
+      <button type="button" data-tn="video">Ver cómo funciona (47 s)</button>
+      <button type="button" data-tn="soporte">Soporte de mi proyecto</button>
+    </div>
+    <p class="tn-nota">Turnito es un asistente guiado: no usa inteligencia artificial ni guarda lo que eliges. <a href="/privacidad/">Aviso de privacidad</a></p>
+  </div>
+  <p class="tn-globo" id="tnGlobo" aria-hidden="true" hidden>¡Hola! Soy Turnito. ¿Te ayudo?</p>
+  <button type="button" class="tn-boton" id="tnBoton" aria-expanded="false" aria-controls="tnPanel" aria-label="Hablar con Turnito, asistente de primer contacto">
+    <svg class="tn-figura" viewBox="124 96 552 660" aria-hidden="true" focusable="false"><defs><clipPath id="tn-clip"><rect x="190" y="232" width="420" height="420" rx="96" ry="96"/></clipPath></defs><g class="tn-antena"><path d="M 512 242 Q 521 182 552 140" fill="none" stroke="#3A3D45" stroke-width="16" stroke-linecap="round"/><circle cx="556" cy="136" r="27" fill="#FF9900" stroke="#3A3D45" stroke-width="12"/></g><path d="M 307 635 V 702 A 19 19 0 0 0 307 740 H 371 A 19 19 0 0 0 371 702 V 635 Z" fill="#FFFFFF" stroke="#3A3D45" stroke-width="16" stroke-linejoin="round"/><path d="M 429 635 V 702 A 19 19 0 0 0 429 740 H 493 A 19 19 0 0 0 493 702 V 635 Z" fill="#FFFFFF" stroke="#3A3D45" stroke-width="16" stroke-linejoin="round"/><rect x="142" y="406" width="84" height="150" rx="28" ry="28" fill="#FFFFFF" stroke="#3A3D45" stroke-width="16"/><rect x="574" y="406" width="84" height="150" rx="28" ry="28" fill="#FFFFFF" stroke="#3A3D45" stroke-width="16"/><rect x="190" y="232" width="420" height="420" rx="96" ry="96" fill="#FFFFFF"/><path d="M 190 232 H 392 V 298 A 30 30 0 0 1 362 328 H 190 Z" fill="#FF9900" clip-path="url(#tn-clip)"/><rect x="190" y="232" width="420" height="420" rx="96" ry="96" fill="none" stroke="#3A3D45" stroke-width="16"/><circle cx="166" cy="556" r="24" fill="#FF9900" stroke="#3A3D45" stroke-width="12"/><circle cx="634" cy="556" r="24" fill="#FF9900" stroke="#3A3D45" stroke-width="12"/><rect x="254" y="348" width="292" height="196" rx="50" ry="50" fill="#F4F5F8" stroke="#52525B" stroke-width="10"/><circle cx="290" cy="496" r="18" fill="#FF9900" fill-opacity="0.42"/><circle cx="510" cy="496" r="18" fill="#FF9900" fill-opacity="0.42"/><circle cx="339" cy="435" r="33" fill="#27272A"/><circle cx="349" cy="424" r="10.5" fill="#FFFFFF"/><circle cx="461" cy="435" r="33" fill="#27272A"/><circle cx="471" cy="424" r="10.5" fill="#FFFFFF"/><path d="M 374 493 Q 400 516 426 493" fill="none" stroke="#27272A" stroke-width="11" stroke-linecap="round"/><g transform="translate(400, 598) scale(0.40) translate(-89, -127.5)"><path d="M 104.75 78.83 Q 103.50 79.17 102.17 79.92 Q 100.83 80.67 100.08 81.42 Q 99.33 82.17 98.67 83.42 Q 98.00 84.67 97.67 86.42 Q 97.33 88.17 97.33 110.67 Q 97.33 133.17 97.83 135.08 Q 98.33 137.00 99.17 138.08 Q 100.00 139.17 101.25 139.83 Q 102.50 140.50 104.08 140.83 Q 105.67 141.17 106.92 141.17 Q 108.17 141.17 109.75 140.92 Q 111.33 140.67 114.00 139.67 Q 116.67 138.67 118.33 137.58 Q 120.00 136.50 121.92 135.75 Q 123.83 135.00 125.50 134.67 Q 127.17 134.33 129.83 134.33 Q 132.50 134.33 133.75 134.58 Q 135.00 134.83 137.25 135.92 Q 139.50 137.00 140.67 138.25 Q 141.83 139.50 142.67 141.58 Q 143.50 143.67 143.58 145.17 Q 143.67 146.67 143.33 148.42 Q 143.00 150.17 142.00 151.83 Q 141.00 153.50 140.33 154.17 Q 139.67 154.83 138.83 155.33 Q 138.00 155.83 135.42 156.75 Q 132.83 157.67 128.42 157.67 Q 124.00 157.67 123.17 157.33 Q 122.33 157.00 121.17 156.92 Q 120.00 156.83 117.25 156.08 Q 114.50 155.33 110.75 153.75 Q 107.00 152.17 105.33 152.08 Q 103.67 152.00 102.17 152.42 Q 100.67 152.83 99.00 154.25 Q 97.33 155.67 96.67 156.75 Q 96.00 157.83 95.58 159.00 Q 95.17 160.17 95.00 161.92 Q 94.83 163.67 94.92 164.50 Q 95.00 165.33 95.42 166.50 Q 95.83 167.67 96.58 168.83 Q 97.33 170.00 98.00 170.67 Q 98.67 171.33 99.50 171.92 Q 100.33 172.50 102.58 173.58 Q 104.83 174.67 109.75 176.25 Q 114.67 177.83 117.58 178.33 Q 120.50 178.83 123.58 179.08 Q 126.67 179.33 129.75 179.33 Q 132.83 179.33 135.58 179.08 Q 138.33 178.83 140.83 178.33 Q 143.33 177.83 146.75 176.58 Q 150.17 175.33 152.50 174.00 Q 154.83 172.67 157.33 170.58 Q 159.83 168.50 161.67 166.25 Q 163.50 164.00 164.67 161.75 Q 165.83 159.50 166.67 157.17 Q 167.50 154.83 168.00 152.25 Q 168.50 149.67 168.50 145.33 Q 168.50 141.00 168.25 140.25 Q 168.00 139.50 167.92 138.25 Q 167.83 137.00 167.25 135.17 Q 166.67 133.33 165.25 130.33 Q 163.83 127.33 162.08 125.08 Q 160.33 122.83 158.25 121.00 Q 156.17 119.17 153.33 117.58 Q 150.50 116.00 147.75 115.08 Q 145.00 114.17 140.92 113.75 Q 136.83 113.33 132.67 113.75 Q 128.50 114.17 125.75 115.17 Q 123.00 116.17 122.58 116.08 Q 122.17 116.00 122.00 115.75 Q 121.83 115.50 121.83 107.92 Q 121.83 100.33 122.17 100.08 Q 122.50 99.83 123.17 99.75 Q 123.83 99.67 138.50 99.75 Q 153.17 99.83 155.50 99.33 Q 157.83 98.83 158.92 98.17 Q 160.00 97.50 160.75 96.75 Q 161.50 96.00 162.25 94.42 Q 163.00 92.83 163.25 92.00 Q 163.50 91.17 163.50 89.08 Q 163.50 87.00 163.08 85.50 Q 162.67 84.00 162.17 83.08 Q 161.67 82.17 160.83 81.33 Q 160.00 80.50 158.58 79.75 Q 157.17 79.00 156.08 78.75 Q 155.00 78.50 130.50 78.50 Q 106.00 78.50 104.75 78.83 Z M 17.58 82.58 Q 14.50 84.17 13.58 84.83 Q 12.67 85.50 11.83 86.58 Q 11.00 87.67 10.58 88.50 Q 10.17 89.33 9.92 90.50 Q 9.67 91.67 9.67 93.00 Q 9.67 94.33 10.00 95.83 Q 10.33 97.33 11.25 98.83 Q 12.17 100.33 13.25 101.25 Q 14.33 102.17 16.00 102.92 Q 17.67 103.67 19.08 103.67 Q 20.50 103.67 22.25 103.17 Q 24.00 102.67 25.33 101.92 Q 26.67 101.17 29.58 100.17 Q 32.50 99.17 35.08 98.83 Q 37.67 98.50 39.67 98.50 Q 41.67 98.50 43.42 98.75 Q 45.17 99.00 46.67 99.58 Q 48.17 100.17 49.58 101.33 Q 51.00 102.50 51.50 103.33 Q 52.00 104.17 52.42 105.42 Q 52.83 106.67 52.92 108.67 Q 53.00 110.67 51.92 113.92 Q 50.83 117.17 48.67 120.25 Q 46.50 123.33 32.33 138.25 Q 18.17 153.17 16.08 155.92 Q 14.00 158.67 13.17 160.50 Q 12.33 162.33 12.17 163.08 Q 12.00 163.83 12.00 166.42 Q 12.00 169.00 12.42 170.50 Q 12.83 172.00 13.50 173.17 Q 14.17 174.33 15.25 175.25 Q 16.33 176.17 18.75 177.00 Q 21.17 177.83 47.92 177.83 Q 74.67 177.83 76.33 177.33 Q 78.00 176.83 79.00 176.25 Q 80.00 175.67 80.67 175.08 Q 81.33 174.50 82.00 173.25 Q 82.67 172.00 83.08 170.25 Q 83.50 168.50 83.50 167.17 Q 83.50 165.83 83.17 164.25 Q 82.83 162.67 82.33 161.58 Q 81.83 160.50 80.58 159.33 Q 79.33 158.17 78.08 157.58 Q 76.83 157.00 75.42 156.75 Q 74.00 156.50 60.25 156.50 Q 46.50 156.50 46.33 156.33 Q 46.17 156.17 46.17 155.75 Q 46.17 155.33 54.83 146.75 Q 63.50 138.17 66.17 135.17 Q 68.83 132.17 70.92 129.17 Q 73.00 126.17 74.42 123.25 Q 75.83 120.33 76.92 116.67 Q 78.00 113.00 78.33 109.75 Q 78.67 106.50 78.58 104.25 Q 78.50 102.00 78.00 99.33 Q 77.50 96.67 76.67 94.58 Q 75.83 92.50 74.92 90.83 Q 74.00 89.17 71.75 86.75 Q 69.50 84.33 67.83 83.17 Q 66.17 82.00 64.33 81.08 Q 62.50 80.17 59.17 79.08 Q 55.83 78.00 52.67 77.50 Q 49.50 77.00 43.67 77.00 Q 37.83 77.00 34.25 77.50 Q 30.67 78.00 28.25 78.58 Q 25.83 79.17 23.25 80.08 Q 20.67 81.00 17.58 82.58 Z" fill="#FF9900" fill-rule="evenodd"/></g></svg>
+  </button>
+</div>
 
 <script src="assets/js/gsap.min.js"></script>
 <script src="assets/js/ScrollTrigger.min.js"></script>

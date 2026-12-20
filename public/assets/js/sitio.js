@@ -374,5 +374,69 @@
       .forEach(a => (pausar ? a.pause() : a.resume()));
   });
 
+  // Turnito: asistente guiado de primer contacto. Sin IA y sin guardar nada:
+  // responde con textos fijos y lleva al correo o al video.
+  const tn = { boton: $('#tnBoton'), panel: $('#tnPanel'), msgs: $('#tnMsgs'), globo: $('#tnGlobo') };
+  const correo = (a, asunto, cuerpo = '') =>
+    `mailto:${a}?subject=${encodeURIComponent(asunto)}${cuerpo ? '&body=' + encodeURIComponent(cuerpo) : ''}`;
+  const RESPUESTAS = {
+    diagnostico: ['Escríbenos y te proponemos un horario. El diagnóstico es sin costo y dura hasta 30 minutos.',
+      { texto: 'Escribir a atencion@turno25.com', href: correo('atencion@turno25.com', 'Quiero agendar mi diagnóstico',
+        'Hola, Turno 25. Quiero agendar mi diagnóstico de 30 minutos.\n\nNombre y cargo:\nEmpresa:\nProceso que quiero mejorar:\n') }],
+    que: ['Desarrollamos software a la medida y automatizamos procesos de empresas: cotizaciones, captura de documentos, inventario y la conexión con tu ERP y WhatsApp.'],
+    costo: ['El diagnóstico es sin costo, dura hasta 30 minutos y no te obliga a contratar. Si después construimos algo, la propuesta va por escrito con alcance, precio y plazos.'],
+    soporte: ['Si ya trabajas con nosotros, escríbele al equipo de soporte y cuéntanos qué pasa.',
+      { texto: 'Escribir a soporte@turno25.com', href: correo('soporte@turno25.com', 'Soporte de mi proyecto') }],
+  };
+  const dice = (texto, tuyo, enlace) => {
+    const p = document.createElement('p');
+    p.className = tuyo ? 'tn-msg tu' : 'tn-msg';
+    p.textContent = texto;
+    if (enlace) {
+      const a = document.createElement('a');
+      a.href = enlace.href;
+      a.textContent = enlace.texto;
+      p.append(document.createElement('br'), a);
+    }
+    tn.msgs.append(p);
+    tn.msgs.scrollTop = tn.msgs.scrollHeight;
+  };
+  const abreTn = () => {
+    tn.globo.hidden = true;
+    tn.panel.hidden = false;
+    tn.boton.setAttribute('aria-expanded', 'true');
+    tn.panel.querySelector('.tn-opciones button').focus();
+  };
+  const cierraTn = () => {
+    tn.panel.hidden = true;
+    tn.boton.setAttribute('aria-expanded', 'false');
+    tn.boton.focus();
+  };
+  tn.boton.addEventListener('click', () => (tn.panel.hidden ? abreTn() : cierraTn()));
+  tn.globo.addEventListener('click', abreTn);
+  $('#tnCerrar').addEventListener('click', cierraTn);
+  tn.panel.addEventListener('keydown', e => { if (e.key === 'Escape') cierraTn(); });
+  $$('[data-tn]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.tn === 'video') { cierraTn(); $('#openVidBtn').click(); return; }
+    const [texto, enlace] = RESPUESTAS[b.dataset.tn];
+    dice(b.textContent, true);
+    dice(texto, false, enlace);
+  }));
+  // Saludo: una vez por visita, a los 5 s, y se va solo a los 12 s (no se guarda nada en el navegador).
+  setTimeout(() => {
+    if (!tn.panel.hidden) return;
+    tn.globo.hidden = false;
+    setTimeout(() => { tn.globo.hidden = true; }, 12000);
+  }, 5000);
+  // La antenita saluda cada pocos segundos. Se apaga con «reducir movimiento» y con el botón de pausa (repeat: -1).
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.set('.tn-antena', { svgOrigin: '512 242' });
+    gsap.timeline({ repeat: -1, repeatDelay: 3.5, delay: 1.2 })
+      .to('.tn-antena', { rotation: 16, duration: 0.16, ease: 'sine.out' })
+      .to('.tn-antena', { rotation: -12, duration: 0.2, ease: 'sine.inOut' })
+      .to('.tn-antena', { rotation: 7, duration: 0.18, ease: 'sine.inOut' })
+      .to('.tn-antena', { rotation: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' });
+  });
+
   addEventListener('load', () => ScrollTrigger.refresh());
 }
