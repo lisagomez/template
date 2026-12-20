@@ -329,8 +329,6 @@
   const correo = (a, asunto, cuerpo = '') =>
     `mailto:${a}?subject=${encodeURIComponent(asunto)}${cuerpo ? '&body=' + encodeURIComponent(cuerpo) : ''}`;
   const RESPUESTAS = {
-    diagnostico: ['Elige el día y la hora que te acomoden en nuestra agenda. El diagnóstico es sin costo, por videollamada y dura hasta 30 minutos.',
-      { texto: 'Abrir la agenda de Turno 25', href: 'https://calendar.app.google/9C4zNRPYk23VrbPZ7', nueva: true }],
     que: ['Desarrollamos software a la medida y automatizamos procesos de empresas: cotizaciones, captura de documentos, inventario y la conexión con tu ERP y WhatsApp.'],
     costo: ['El diagnóstico es sin costo, dura hasta 30 minutos y no te obliga a contratar. Si después construimos algo, la propuesta va por escrito con alcance, precio y plazos.'],
     soporte: ['Si ya trabajas con nosotros, escríbele al equipo de soporte y cuéntanos qué pasa.',
@@ -361,7 +359,7 @@
     tn.globo.hidden = true;
     tn.panel.hidden = false;
     tn.boton.setAttribute('aria-expanded', 'true');
-    tn.panel.querySelector('.tn-opciones button').focus();
+    tn.panel.querySelector('.tn-opciones > *').focus();
   };
   const cierraTn = () => {
     tn.panel.hidden = true;
@@ -372,6 +370,13 @@
   tn.globo.addEventListener('click', abreTn);
   $('#tnCerrar').addEventListener('click', cierraTn);
   tn.panel.addEventListener('keydown', e => { if (e.key === 'Escape') cierraTn(); });
+  // «Agendar» es un enlace directo a la agenda; en el chat queda la confirmación con el enlace de respaldo.
+  const agenda = $('[data-tn-agenda]');
+  agenda.addEventListener('click', () => {
+    dice('Agendar un diagnóstico sin costo', true);
+    dice('Te abrí nuestra agenda en otra pestaña: elige el día y la hora que te acomoden. Son hasta 30 minutos por videollamada y sin costo.', false,
+      { texto: 'Si no se abrió, ábrela aquí', href: agenda.href, nueva: true });
+  });
   $$('[data-tn]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.tn === 'video') { cierraTn(); $('#openVidBtn').click(); return; }
     const [texto, enlace] = RESPUESTAS[b.dataset.tn];
