@@ -10,11 +10,9 @@ REAL_HOME="$HOME"
 WR_HOME="$REAL_HOME/.config/turno25-web"
 wr() { HOME="$WR_HOME" WRANGLER_SEND_METRICS=false npm_config_cache="$REAL_HOME/.npm" npx -y wrangler@4.143.1 "$@"; }
 
-if grep -q "WHATSAPP = 'POR_CONFIRMAR'" public/assets/js/sitio.js; then
-  echo "✘ Falta el número de WhatsApp (public/assets/js/sitio.js)." >&2; exit 1
-fi
-if ! grep -qE "WHATSAPP = '52[0-9]{10}'" public/assets/js/sitio.js; then
-  echo "✘ El número de WhatsApp no tiene la forma 52 + 10 dígitos." >&2; exit 1
+# El número de WhatsApp puede ir vacío (el formulario avisa «muy pronto»); si va, 52 + 10 dígitos.
+if ! grep -qE "^  const WHATSAPP = '(52[0-9]{10})?';" public/assets/js/sitio.js; then
+  echo "✘ WHATSAPP en public/assets/js/sitio.js debe ir vacío o con la forma 52 + 10 dígitos." >&2; exit 1
 fi
 if [ -n "$(git status --porcelain)" ]; then
   echo "✘ Hay cambios sin commit: se despliega un commit, no un árbol sucio." >&2; exit 1

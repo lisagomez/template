@@ -282,7 +282,9 @@
 
   // El formulario no envía nada a ningún servidor: arma el mensaje y abre WhatsApp,
   // y es el visitante quien decide enviarlo. La página no guarda nada.
-  const WHATSAPP = 'POR_CONFIRMAR'; // solo dígitos, formato internacional: 52 + 10 dígitos
+  // Sin número todavía: el formulario avisa que la agenda abre pronto y no hace nada más.
+  // Para activarlo, poner aquí el número: solo dígitos, formato internacional (52 + 10 dígitos).
+  const WHATSAPP = '';
   $('#diagForm').addEventListener('submit', e => {
     e.preventDefault();
     const name = $('#fName').value.trim();
@@ -291,6 +293,10 @@
     const goal = $('#fGoal').value.trim();
     const out = $('#diagOut');
     out.className = 'diag-out on';
+    if (!WHATSAPP) {
+      out.innerHTML = '<strong>Muy pronto</strong>La agenda de diagnósticos por WhatsApp abre muy pronto. Por ahora esta página no envía ni guarda tus datos.';
+      return;
+    }
     if (!name || !comp) {
       out.innerHTML = '<strong>Completa tus datos básicos</strong>Indícanos tu nombre y tu empresa para coordinar la sesión de 30 minutos.';
       return;
