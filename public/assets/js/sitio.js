@@ -280,57 +280,6 @@
     };
   });
 
-  // Interacción del formulario de diagnóstico técnico
-  let selectedTopic = 'Cotización y ventas B2B';
-  $$('.chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      $$('.chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
-      btn.setAttribute('aria-pressed', 'true');
-      selectedTopic = btn.dataset.topic;
-    });
-  });
-
-  // El formulario no envía nada a ningún servidor: arma el mensaje y abre WhatsApp,
-  // y es el visitante quien decide enviarlo. La página no guarda nada.
-  // Sin número todavía: el formulario avisa que la agenda abre pronto y no hace nada más.
-  // Para activarlo, poner aquí el número: solo dígitos, formato internacional (52 + 10 dígitos).
-  const WHATSAPP = '';
-  $('#diagForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const name = $('#fName').value.trim();
-    const comp = $('#fComp').value.trim();
-    const contact = $('#fContact').value.trim();
-    const goal = $('#fGoal').value.trim();
-    const out = $('#diagOut');
-    out.className = 'diag-out on';
-    if (!WHATSAPP) {
-      out.innerHTML = '<strong>Muy pronto</strong>La agenda de diagnósticos por WhatsApp abre muy pronto. Por ahora esta página no envía ni guarda tus datos.';
-      return;
-    }
-    if (!name || !comp) {
-      out.innerHTML = '<strong>Completa tus datos básicos</strong>Indícanos tu nombre y tu empresa para coordinar la sesión de 30 minutos.';
-      return;
-    }
-    const lines = [
-      'Hola, Turno 25. Quiero agendar mi diagnóstico de 30 minutos.',
-      `Nombre: ${name}`,
-      `Empresa: ${comp}`,
-      `Área: ${selectedTopic}`
-    ];
-    if (contact) lines.push(`Contacto: ${contact}`);
-    if (goal) lines.push(`Reto: ${goal}`);
-    const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
-    window.open(url, '_blank', 'noopener');
-    const title = document.createElement('strong');
-    title.textContent = 'Tu mensaje está listo en WhatsApp';
-    const link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.textContent = 'ábrelo aquí';
-    out.replaceChildren(title, 'Envíalo para agendar tu sesión. Si no se abrió, ', link, '.');
-  });
-
   // Modal interactivo del video comercial con la mascota Turno
   // El foco entra al abrir, no sale con Tab mientras está abierto y vuelve al botón al cerrar.
   const vModal = $('#vidModal'), pVid = $('#promoVid'), closeBtn = $('#closeVidBtn');
@@ -380,9 +329,8 @@
   const correo = (a, asunto, cuerpo = '') =>
     `mailto:${a}?subject=${encodeURIComponent(asunto)}${cuerpo ? '&body=' + encodeURIComponent(cuerpo) : ''}`;
   const RESPUESTAS = {
-    diagnostico: ['Escríbenos y te proponemos un horario. El diagnóstico es sin costo y dura hasta 30 minutos.',
-      { texto: 'Escribir a atencion@turno25.com', href: correo('atencion@turno25.com', 'Quiero agendar mi diagnóstico',
-        'Hola, Turno 25. Quiero agendar mi diagnóstico de 30 minutos.\n\nNombre y cargo:\nEmpresa:\nProceso que quiero mejorar:\n') }],
+    diagnostico: ['Elige el día y la hora que te acomoden en nuestra agenda. El diagnóstico es sin costo, por videollamada y dura hasta 30 minutos.',
+      { texto: 'Abrir la agenda de Turno 25', href: 'https://calendar.app.google/9C4zNRPYk23VrbPZ7', nueva: true }],
     que: ['Desarrollamos software a la medida y automatizamos procesos de empresas: cotizaciones, captura de documentos, inventario y la conexión con tu ERP y WhatsApp.'],
     costo: ['El diagnóstico es sin costo, dura hasta 30 minutos y no te obliga a contratar. Si después construimos algo, la propuesta va por escrito con alcance, precio y plazos.'],
     soporte: ['Si ya trabajas con nosotros, escríbele al equipo de soporte y cuéntanos qué pasa.',
@@ -396,6 +344,14 @@
       const a = document.createElement('a');
       a.href = enlace.href;
       a.textContent = enlace.texto;
+      if (enlace.nueva) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+        const sr = document.createElement('span');
+        sr.className = 'sr-only';
+        sr.textContent = ' (se abre en otra pestaña)';
+        a.append(sr);
+      }
       p.append(document.createElement('br'), a);
     }
     tn.msgs.append(p);

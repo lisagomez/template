@@ -877,6 +877,11 @@ footer .in {
 .f-legal a { color: #F5F5F7; text-underline-offset: 3px; }
 .diag-privacidad { margin: 12px 0 0; font-size: 13px; color: var(--dark-muted); }
 .diag-privacidad a { color: inherit; text-underline-offset: 3px; }
+.agenda-pasos { list-style: none; padding: 0; margin: 18px 0 22px; display: grid; gap: 12px; }
+.agenda-pasos li { display: flex; align-items: baseline; gap: 12px; }
+.agenda-pasos b { font-family: 'IBM Plex Mono', monospace; color: var(--or); }
+.agenda-alt { margin: 14px 0 0; font-size: 14.5px; color: var(--dark-muted); }
+.agenda-alt a { color: #F5F5F7; text-underline-offset: 3px; }
 
 /* Modal de video comercial Opción 5 */
 .vmod {
@@ -1030,7 +1035,7 @@ html { scroll-padding-bottom: 104px; }
       <svg class="ic-pausa" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg>
       <svg class="ic-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z" fill="currentColor"/></svg>
     </button>
-    <a class="btn p" href="#contacto" aria-label="Agendar diagnóstico"><span>Agendar<span class="cta-extra"> diagnóstico</span></span></a>
+    <a class="btn p" href="https://calendar.app.google/9C4zNRPYk23VrbPZ7" target="_blank" rel="noopener" aria-label="Agendar diagnóstico (se abre en otra pestaña)"><span>Agendar<span class="cta-extra"> diagnóstico</span></span></a>
   </div>
 </header>
 
@@ -1071,7 +1076,7 @@ html { scroll-padding-bottom: 104px; }
         <h1 class="split">Recupera la <em>hora 25</em> con software hecho para tu <span class="sl">operación</span></h1>
         <p class="lead">Desarrollamos sistemas a la medida y flujos automatizados que eliminan la captura manual, aceleran tus cotizaciones y conectan tu ERP, WhatsApp y piso operativo sin detener un solo turno.</p>
         <div class="cta">
-          <a class="btn p" href="#contacto">Agendar diagnóstico de 30 min</a>
+          <a class="btn p" href="https://calendar.app.google/9C4zNRPYk23VrbPZ7" target="_blank" rel="noopener">Agendar diagnóstico de 30 min<span class="sr-only"> (se abre en otra pestaña)</span></a>
           <button type="button" class="btn s" id="openVidBtn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="#FF9900" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FFF7EB" stroke="#FF9900" stroke-width="1.8"/><polygon points="10,8 17,12 10,16" fill="#FF9900"/></svg>
             Ver cómo funciona (47 s)
@@ -1383,37 +1388,18 @@ html { scroll-padding-bottom: 104px; }
         </ul>
       </div>
 
-      <form class="diag-card" id="diagForm" novalidate>
-        <h3>Solicita tu sesión de diagnóstico</h3>
-        <p>Selecciona el cuello de botella principal de tu operación:</p>
-        <div class="chips" role="group" aria-label="Área principal a optimizar">
-          <button type="button" class="chip" aria-pressed="true" data-topic="Cotización y ventas B2B">Cotización y ventas B2B</button>
-          <button type="button" class="chip" aria-pressed="false" data-topic="Captura manual e integración ERP">Captura manual / ERP</button>
-          <button type="button" class="chip" aria-pressed="false" data-topic="Control de piso, almacén o QR">Piso e inventario QR</button>
-          <button type="button" class="chip" aria-pressed="false" data-topic="Aplicación web o portal a medida">Software a la medida</button>
-        </div>
-        <div class="f-row">
-          <div class="f-field">
-            <label for="fName">Nombre y cargo</label>
-            <input id="fName" name="name" type="text" placeholder="Ej. Ana Garza · Dir. Operaciones" required>
-          </div>
-          <div class="f-field">
-            <label for="fComp">Empresa</label>
-            <input id="fComp" name="company" type="text" placeholder="Nombre de tu empresa" required>
-          </div>
-        </div>
-        <div class="f-field">
-          <label for="fContact">Correo corporativo (opcional)</label>
-          <input id="fContact" name="contact" type="email" placeholder="nombre@empresa.com">
-        </div>
-        <div class="f-field">
-          <label for="fGoal">¿Qué tarea manual o cuello de botella quieres resolver?</label>
-          <textarea id="fGoal" name="goal" placeholder="Ej. Cotizamos en Excel por WhatsApp y recapturamos pedidos en el ERP..."></textarea>
-        </div>
-        <button type="submit" class="btn p">Solicitar diagnóstico por WhatsApp</button>
-        <div class="diag-out" id="diagOut" role="status" aria-live="polite"></div>
-        <p class="diag-privacidad">Consulta cómo tratamos tus datos en nuestro <a href="/privacidad/">aviso de privacidad</a>.</p>
-      </form>
+      <div class="diag-card agenda">
+        <h3>Agenda tu sesión de diagnóstico</h3>
+        <p>Elige el día y la hora que te acomoden. Son hasta 30 minutos por videollamada, sin costo y sin obligación de contratar.</p>
+        <ol class="agenda-pasos">
+          <li><b>1</b> Eliges tu horario en nuestra agenda.</li>
+          <li><b>2</b> Nos cuentas qué proceso quieres mejorar.</li>
+          <li><b>3</b> Te llega la invitación con el enlace de Google Meet.</li>
+        </ol>
+        <a class="btn p" href="https://calendar.app.google/9C4zNRPYk23VrbPZ7" target="_blank" rel="noopener">Elegir mi horario<span class="sr-only"> (se abre en otra pestaña)</span></a>
+        <p class="agenda-alt">¿Prefieres escribirnos? <a href="mailto:atencion@turno25.com">atencion@turno25.com</a></p>
+        <p class="diag-privacidad">La agenda la gestiona Google Calendar por cuenta de Turno 25. Consulta cómo tratamos tus datos en nuestro <a href="/privacidad/">aviso de privacidad</a>.</p>
+      </div>
     </div>
   </section>
 </main>
