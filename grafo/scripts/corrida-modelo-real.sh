@@ -15,12 +15,11 @@
 #   bash grafo/scripts/corrida-modelo-real.sh ~/corrida-modelo --ensayo   # sin llave ni gasto: comprueba el camino
 #   bash grafo/scripts/corrida-modelo-real.sh ~/corrida-modelo            # la corrida: llama al modelo y gasta
 #
-# Con las instrucciones de una vertical de producción (SOUL.md, AGENTS.md y MEMORY.md), las de hermes-os-a2a:
-#   mkdir -p ~/corrida-modelo/vertical-negocio && for f in SOUL.md AGENTS.md MEMORY.md; do
-#     git -C <clon de hermes-os-a2a> show e122f54:businessos/negocio/$f > ~/corrida-modelo/vertical-negocio/$f; done
-#   CORRIDA_VERTICAL=~/corrida-modelo/vertical-negocio bash grafo/scripts/corrida-modelo-real.sh ~/corrida-modelo
-# Se copian a la raíz del HOME, como `init-verticales.sh` de Hermes OS, y Hermes trabaja desde su HOME, como el
-# gateway (`TERMINAL_CWD` vacío cae en `~`): así carga el AGENTS.md. Sin la variable, el HOME es mínimo.
+# Con las instrucciones de una vertical de producción (`hermes/verticales/<vertical>`: SOUL.md, AGENTS.md, MEMORY.md):
+#   CORRIDA_VERTICAL=negocio bash grafo/scripts/corrida-modelo-real.sh ~/corrida-modelo
+# (también acepta la ruta de una carpeta con esos archivos). Se copian a la raíz del HOME, como `init-verticales.sh`
+# de Hermes OS, y Hermes trabaja desde su HOME, como el gateway (`TERMINAL_CWD` vacío cae en `~`): así carga el
+# AGENTS.md. Sin la variable, el HOME es mínimo.
 #
 # Variables: CORRIDA_MODELO (moonshotai/kimi-k2.7-code), CORRIDA_REPETICIONES (3), CORRIDA_VERTICAL (vacía).
 # Nunca imprime una llave: dice si está y su largo. Al salir, baja el proyecto y borra sus volúmenes.
@@ -31,12 +30,13 @@ DIR=${1:?carpeta de la corrida, fuera del repo}
 MODO=${2:-}
 MODELO=${CORRIDA_MODELO:-moonshotai/kimi-k2.7-code}
 REPS=${CORRIDA_REPETICIONES:-3}
+RAIZ=$(cd "$(dirname "$0")/../.." && pwd)
 VERTICAL=${CORRIDA_VERTICAL:-}
 if [ -n "$VERTICAL" ]; then
+  [ -d "$RAIZ/hermes/verticales/$VERTICAL" ] && VERTICAL="$RAIZ/hermes/verticales/$VERTICAL"
   VERTICAL=$(cd "$VERTICAL" && pwd)
   for f in SOUL.md AGENTS.md; do [ -f "$VERTICAL/$f" ] || { echo "falta $f en $VERTICAL" >&2; exit 2; }; done
 fi
-RAIZ=$(cd "$(dirname "$0")/../.." && pwd)
 DIR=$(mkdir -p "$DIR" && cd "$DIR" && pwd)
 case "$DIR/" in "$RAIZ/"*) echo "la carpeta tiene que estar fuera del repo: $DIR" >&2; exit 2 ;; esac
 export HERMES_ENV="$DIR/hermes.env" HERMES_NEGOCIO_HOME="$DIR/hermes-home"
