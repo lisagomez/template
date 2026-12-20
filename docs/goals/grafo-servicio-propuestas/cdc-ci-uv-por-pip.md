@@ -30,7 +30,10 @@
     con 1;
   - `prueba:grafo` con ese uv primero en el `PATH`: exit 0 en 25 s (196, 26, 12 y 12 pruebas; la parte con Postgres
     real, no medida, como siempre en `--sin-docker`);
-  - `verifica:gates` 12/12 con el workflow regenerado.
+  - `verifica:gates` 12/12 con el workflow regenerado;
+  - `npm run validate` completo sobre `5e974798`: 44/44 gates activos en verde, 13 inactivos declarados;
+  - el CI del #451 (corrida `50634449297`) arrancó y salió en verde: el paso instaló uv 0.13.12 en 2,5 s,
+    `prueba:grafo` pasó con 196, 26, 12 y 12 pruebas, `resto` dio 43/43 y los cuatro shards de `tools` también.
 - **Lo que cuesta o queda abierto**:
   - el hash es del wheel manylinux x86_64. Si el runner pasa a ARM o pip elige otro wheel, el paso falla cerrado y
     hay que sumar ese hash. Subir uv es cambiar la versión y el hash juntos, en un CDC;
