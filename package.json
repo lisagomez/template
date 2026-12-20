@@ -17,6 +17,8 @@
     "prepara:gate": "node scripts/prepara-gate.mjs",
     "pretypecheck": "node scripts/prepara-gate.mjs",
     "typecheck": "tsc --noEmit",
+    "prueba:grafo": "bash grafo/scripts/valida.sh --sin-docker",
+    "prueba:grafo:pg": "bash grafo/scripts/valida.sh",
     "verify:gobernanza": "node scripts/verifica-gobernanza.mjs",
     "capturas:verifica-pixeles": "node scripts/capturas/verifica-pixeles.mjs",
     "verifica:specs": "node scripts/verifica-specs.mjs",

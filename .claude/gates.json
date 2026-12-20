@@ -665,6 +665,30 @@
       "motivo": "Necesita Docker y, la primera vez, baja ~350 MB (el programa de la etiqueta firmada) y la imagen pineada de cloudflared: no cabe en el gate de cada integracion. Las 9 pruebas del driver de merge y de la lista permitida (job/*.test.mjs) corren sin Docker, pero meterlas en `validate` cambia lo que corre el padron: va en el CDC de la capa como propuesta, no aqui.",
       "falta": "El perfil con Docker que esperan `inventario:valida-erp` y `sgi:rls`. Hasta entonces se corre a mano (`npm run prueba:instancias`) al tocar `infra/cerebro-personal/` y antes de encender las instancias reales.",
       "_nota": "Declarado inactivo con la propuesta de CDC de la capa (2026-10-25, goal capa-arbrain), para que la ausencia se vea en `npm run gates`"
+    },
+    {
+      "nombre": "prueba:grafo",
+      "runner": "comando",
+      "comando": "npm run prueba:grafo",
+      "guarda": "el servicio del grafo (`grafo/`) sin Postgres: ruff, mypy estricto, la vara de tamaño, las suites del servicio que no necesitan Postgres (incluidas las de secretos, el gate que pide el cierre del incidente del 2026-12-16), A2A, la puerta y el puente, el seed regenerado idéntico al pin (`desde_paquete --check` y `gen_seed_sql --comprueba`) y la paridad con el motor TS",
+      "evidencia": "salida de `valida.sh --sin-docker`: cada paso, pruebas pasadas, `= generado`/`= regenerado` y la paridad por conjunto; dice que la parte con Postgres queda no medida. 22 s medidos el 2026-12-17",
+      "cubre": ["grafo/**"],
+      "perfiles": ["validate"],
+      "activo": true,
+      "timeout_s": 900,
+      "_nota": "ALTA del 2026-12-17 (CDC de los gates del grafo, goal grafo-servicio). Necesita uv, Python 3.12 y Node: los entornos salen de los locks con hashes, en ~/.cache/grafo-venvs."
+    },
+    {
+      "nombre": "prueba:grafo:pg",
+      "runner": "comando",
+      "comando": "npm run prueba:grafo:pg",
+      "guarda": "lo mismo que `prueba:grafo` más las suites contra un Postgres 17 real y efímero: bitácora de solo añadir, separación por vertical, la llave maestra solo en la instalación y la reproducción",
+      "evidencia": "salida de `valida.sh`: 224 pruebas con Postgres real, 28 s medidos el 2026-12-17",
+      "perfiles": [],
+      "activo": false,
+      "timeout_s": 1200,
+      "motivo": "Necesita Docker y levanta un Postgres desechable, igual que `erp:prueba`: no cabe en el gate de cada integracion.",
+      "falta": "El mismo perfil con Docker que `erp:prueba`."
     }
   ],
   "generados": {
@@ -818,6 +842,14 @@
         "genera": "node tools/glosario-meta/scripts/genera.mjs",
         "comprueba": { "comando": "node tools/glosario-meta/scripts/genera.mjs --comprueba" },
         "_nota": "ALTA del 2026-12-13 (CDC del padron, goal glosario-meta): el glosario legible y la capa MetricFlow de anuncios de Meta, los dos generados desde las entradas del glosario. Hasta hoy solo los comparaba la prueba L11 de la herramienta, y su cabeza decia «GENERADO por»: el registro no los veia. La comparacion lee tools/glosario-meta/dist, que construye pretypecheck."
+      },
+      {
+        "nombre": "grafo-seed",
+        "rutas": ["grafo/servicio/seed/reglas.json", "grafo/servicio/seed/02-seed.sql"],
+        "fuentes": ["grafo/servicio/seed/paquete/PIN.json", "grafo/servicio/seed/paquete/recorte.json", "grafo/servicio/seed/desde_paquete.py", "grafo/servicio/seed/gen_seed_sql.py"],
+        "genera": "python3 grafo/servicio/seed/desde_paquete.py && python3 grafo/servicio/seed/gen_seed_sql.py",
+        "comprueba": { "gate": "prueba:grafo" },
+        "_nota": "ALTA del 2026-12-17 (CDC de los gates del grafo): el seed del grafo, generado del pin firmado. Lo compara `prueba:grafo` (`desde_paquete --check` y `gen_seed_sql --comprueba`)."
       }
     ],
     "fuera": [

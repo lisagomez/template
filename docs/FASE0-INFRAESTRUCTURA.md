@@ -346,6 +346,21 @@ services:
 > `9120` en el host). Antes de provisionar, confírmalo con un arranque real: aquí se
 > verificó contra el registro y la documentación, **no contra un contenedor en marcha**.
 
+> **El grafo regulatorio en las verticales** (goal grafo-servicio, 2026-12-16; CDC firmado el 2026-12-17
+> en `.claude/gobernanza/BITACORA-CDC.md`). Cada vertical lo consulta por su
+> propio puente MCP, que habla A2A con el grafo usando el token de ESA vertical: lo que pregunte queda en su
+> bitácora y la otra no lo ve. El compose del template ya trae las dos verticales (`hermes-negocio` y `hermes`, la de
+> clientes), cada una en la red de su puente (decisión del laboratorio del 2026-12-17). Con este compose de agentes, dos
+> pasos, y solo si el grafo corre **en este mismo host Docker**:
+> 1. cada `config.yaml` funde su fragmento: `grafo/puente/config.hermes.negocio.yaml` en
+>    `/opt/hermes/negocio/.hermes/` y `config.hermes.clientes.yaml` en `/opt/hermes/clientes/.hermes/`;
+> 2. `hermes-negocio` se une a la red `grafo-negocio` y `hermes-clientes` a `grafo-clientes` (redes internas,
+>    sin puertos), declaradas como `external` con el nombre que les da el proyecto del grafo.
+>
+> Si el grafo corre en **otro** host (otro servidor, o un Hermes alojado en Cloudflare), no hay red que
+> compartir: habría que exponer el puente, y eso no se hace sin C3, AISIA y gate humano. Está previsto, no
+> hecho.
+
 Tres detalles que no son cosméticos:
 
 - **`restart: unless-stopped`** es lo que hace que los agentes vuelvan solos tras un
@@ -412,6 +427,8 @@ ahora, no después.
 | Certificados Caddy (`caddy_data`) | volumen docker | borg | Baja — se regeneran solos | Opcional |
 | Código y configuración | GitHub | ya versionado | Baja | Sí |
 | Esquema `erp` (DDL, roles, RLS) | `erp/migrations/` en el monorepo | git; se reconstruye con `erp/instalacion/instalar.sh` y se comprueba con `npm run erp:prueba` (≡ producción, medido) | Baja — el DDL; los **datos** del esquema `erp` van en la fila de Supabase (Crítica). Las contraseñas de los logins no se restauran: se recrean con el instalador | Si el proyecto lleva el ERP |
+| Bitácora del grafo (esquema `bitacora`) | volumen `grafo_pg` | `pg_dump -n bitacora` diario, a borg; RPO y RTO **desconocidos** hasta cerrar el GATE 3 | **Crítica** — es de solo añadir y no se regenera | Si el grafo está desplegado |
+| Conocimiento del grafo (esquema `conocimiento`) | volumen `grafo_pg` | ninguno: se regenera del pin (`migra.py`) | Baja — sale del pin firmado | Si el grafo está desplegado |
 | _[activo propio del proyecto]_ | | | | |
 
 **Regla de exclusión, sin excepciones:** ningún respaldo contiene secretos en claro.

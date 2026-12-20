@@ -1,0 +1,43 @@
+# La vara de código limpio del grafo (servicio, a2a, gate): una sola configuración para los tres.
+# No es un paquete instalable: cada servicio es una carpeta de módulos planos con su propio lock de hashes.
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ANN", "S", "C4", "PIE", "RET", "PT"]
+ignore = [
+  "RUF001", "RUF002", "RUF003",  # el español lleva «», —, ‘ y acentos a propósito
+  "S101",                         # assert: en las pruebas y como invariante explícito
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["ANN", "S", "PT011", "PT018"]
+"paridad/**" = ["S603", "S607", "ANN401"]
+"servicio/seed/**" = ["S603", "ANN401"]
+"scripts/**" = ["S603", "S607"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+  "app", "ajustes", "bitacora", "contrato", "db", "evaluador", "migra", "nucleo", "publica", "salud", "schemas",
+  "valida", "card", "executor", "asgi",
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+disallow_any_explicit = true
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+
+[tool.pytest.ini_options]
+markers = ["pg: corre contra un Postgres real y efímero (Docker)"]
+addopts = "-p no:cacheprovider"
+
+[[tool.mypy.overrides]]
+# Los scripts de siembra, de paridad y de evidencia manejan JSON crudo fuera de línea (el seed, los casos, las salidas
+# de dos motores): ahí `Any` es el tipo honesto de un JSON sin esquema. Siguen en `strict`; el servicio no tiene esta
+# excepción.
+module = ["desde_paquete", "gen_seed_sql", "diferencias", "actualiza_paquete", "casos", "corre", "frente_a_hermes", "en_vivo"]
+disallow_any_explicit = false

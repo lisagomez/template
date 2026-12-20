@@ -1,0 +1,45 @@
+# Rediseño del riesgo de la migración (decisión del laboratorio del 2026-12-17): la llave maestra solo en la instalación
+Compose real (perfiles grafo y grafo-instala), base nueva, claves al azar no impresas (0 apariciones en este log).
+
+## 0. base nueva (imagen grafo-servicio:3.0.0 reconstruida con el migra.py nuevo)
+grafo-db Up 11 seconds (healthy)
+## 1. la siembra ANTES de instalar
+la siembra no pudo entrar como grafo_migrador: ¿falta la instalación? Córrela una vez con `docker compose --profile grafo-instala run --rm grafo-instala`
+exit=1
+## 2. la instalación (una vez, a mano)
+instala: roles sin SUPERUSER ni BYPASSRLS (claves por verificador SCRAM), conocimiento y bitácora
+exit=0
+## 3. el grafo arriba (grafo-migra siembra solo como grafo_migrador)
+grafo Up 10 seconds (healthy)
+grafo-db Up 47 seconds (healthy)
+grafo-migra Exited (0) 10 seconds ago
+variables GRAFO_* del contenedor de la siembra (solo nombres): GRAFO_PG_MIGRADOR 
+su salida: siembra: esquema del conocimiento y 02-seed.sql como grafo_migrador; la bitácora no se tocó
+salud: ok ok 104
+## 4. con log_statement=all, reinstalo y busco las claves en el log de Postgres
+instala: roles sin SUPERUSER ni BYPASSRLS (claves por verificador SCRAM), conocimiento y bitácora
+exit=0
+  sentencias 'role ... password' en el log: 4 · con verificador SCRAM: 4 · claves de los roles en el log: 0
+
+## pruebas del rediseño (tests/test_migra.py + test_postgres.py, Postgres real)
+24 passed
+
+## contrapruebas: cada guarda se quita, su prueba cae, y se restaura
+✓ la llave maestra fuera del despliegue de rutina [docker-compose.yml]
+    con la guarda: 1 passed in 0.02s
+    sin la guarda: /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/servicio/tests/test_migra.py:31: AssertionError: assert ('GRAFO_PG_ADMIN' not in '    # En ca...grafo-db\n\n'
+      =========================== short test summary info ============================
+      FAILED tests/test_migra.py::test_el_despliegue_de_rutina_no_lleva_la_llave_maestra
+      1 failed in 0.02s
+✓ la clave no viaja en claro [grafo/servicio/migra.py]
+    con la guarda: 1 passed in 13.38s
+    sin la guarda: /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/servicio/tests/test_migra.py:50: AssertionError: assert ('clave-de-pr...r-0123456789' not in 'alter role ...0123456789\''
+      =========================== short test summary info ============================
+      FAILED tests/test_migra.py::test_la_sentencia_que_crea_un_rol_no_lleva_la_clave
+      1 failed in 20.99s
+✓ la siembra sin instalación dice qué falta [grafo/servicio/migra.py]
+    con la guarda: 1 passed in 14.07s
+    sin la guarda: /home/gsore/.cache/grafo-venvs/servicio/lib/python3.12/site-packages/psycopg/connection.py:126: psycopg.OperationalError: connection failed: connection to server at "127.0.0.1", port 51603 failed: FATAL:  password authentication failed for user "grafo_no_instalado"
+      =========================== short test summary info ============================
+      FAILED tests/test_migra.py::test_la_siembra_sin_instalacion_dice_que_falta_sin_imprimir_la_clave
+      1 failed in 23.61s

@@ -73,3 +73,33 @@ escribió.
     Authentication.
 
 <!-- Añadir aquí los incidentes siguientes. NO editar los anteriores. -->
+
+### 2026-12-16 — Dos claves del Postgres de prueba del grafo, impresas en la transcripción — vector abierto
+- **Qué pasó**: al pegar como evidencia la salida literal de las contrapruebas del servicio del grafo (goal
+  grafo-servicio, rama `grafo/servicio-python`), el agente corrió pytest con `--tb=line`. La introspección de la
+  aserción que cae mostró el `repr` de `dsn("grafo_clientes")` y de `Credenciales(...)`, con las contraseñas de los
+  roles `grafo_clientes` y `grafo_negocio` en claro.
+- **Cómo se detectó**: el propio agente, al leer la salida que acababa de imprimir. Ningún gate lo vio. El evaluador
+  del bucle `/goal` volvió a copiar una de las dos en sus comentarios siguientes.
+- **Contención**: las claves eran aleatorias, de un contenedor efímero (`grafo-pg-prueba-418cac91`) publicado solo en
+  127.0.0.1 y con datos sintéticos. El contenedor y su volumen ya no existían al detectarlo, así que no hay nada que
+  rotar: murieron con él. No aparecen en el árbol ni en la historia de git (buscadas sin imprimirlas), y el log de esa
+  corrida se destruyó. La transcripción no se puede borrar.
+- **Clasificación**: salió un secreto de prueba a la transcripción; ningún dato personal, así que no aplica la §4.
+  ¿Lo detuvo un gate? No. ¿Ningún gate lo vio? Ninguno: **vector abierto**. El mismo `repr` lo tenían `Credenciales`
+  (`grafo/servicio/migra.py`) y `Ajustes` (`grafo/servicio/ajustes.py`), que son código de producción: un traceback o
+  un log con esos objetos habría impreso claves reales.
+- **Arreglo** (commit `8f56c9d6`): `grafo/servicio/secreto.py`, una `str` cuyo `repr` dice su largo y nunca el valor;
+  `Credenciales` y `Ajustes` envuelven en ella cada DSN y cada token; `pytest_assertrepr_compare` no explica con un
+  diff una comparación con un `Secreto`. `grafo/servicio/tests/test_secretos.py` lo prueba con 4 casos: sin el `repr`
+  enmascarado caen 3, y sin el hook, 2. Repetida la contraprueba que filtró, el DSN sale como `<secreto de 100 caracteres>`.
+- **Cierre** (las tres, o no está cerrado): **abierto**. Las tres piezas son CDC y las decide el laboratorio.
+  - Caso de regresión: pendiente. Es conducta del agente, así que va a `golden-sets`; su contenido no se escribe aquí.
+    La prueba de código es `test_secretos.py`, que corre en `bash grafo/scripts/valida.sh`, hoy fuera del padrón de
+    `validate`.
+  - Aprendizaje: pendiente, en `.claude/rules/aprendizajes-gobernanza.md`: la introspección de una aserción que cae
+    imprime el `repr` de cada subexpresión, así que un secreto vive en un tipo que no se imprime, y toda salida se
+    escanea antes de pegarla.
+  - Gate: pendiente. Que una suite que corra `test_secretos.py` entre al padrón (el grafo necesita Docker, como
+    `erp:prueba`: candidato a inactivo declarado), o un gate de prueba sin Docker para él.
+  - Riesgo residual: ninguno sobre las claves expuestas, que murieron con el contenedor.

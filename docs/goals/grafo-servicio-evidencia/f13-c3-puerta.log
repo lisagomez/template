@@ -1,0 +1,11 @@
+# C3 del grafo: la puerta preparada con el token de negocio (decisión del laboratorio del 2026-12-17)
+Perfiles grafo y grafo-gate del compose, sin publicar nada (puertos publicados: 0). Claves al azar, no impresas (0 apariciones).
+La sonda corre en un contenedor de la red interna; la puerta lleva GRAFO_TOKEN_GRAFO = el token de la vertical negocio.
+
+bitácoras al empezar: negocio 0 · clientes 0
+puerta con su token → 200, veredicto=deducible, fuente=MX-LISR-27-V · negocio 0→1 · clientes 0→0
+puerta sin token → 401
+puerta con un token ajeno → 401
+puerta con su token, GET /evaluaciones → 405 (solo deja pasar POST /evaluaciones)
+bitácoras al terminar: negocio 1 · clientes 0
+RESULTADO: OK

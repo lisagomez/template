@@ -1,0 +1,86 @@
+# taskset -c 0-3 npm run validate en el worktree, después del commit ca1c6bfe — 2026-12-16
+árbol sellado = árbol del commit ca1c6bfe: 8f0170c98bd6
+## los gates, en orden
+▸ typecheck
+▸ lint
+▸ build
+▸ verify:gobernanza
+▸ verifica:gates
+▸ verifica:generados
+▸ verifica:specs
+▸ revisa:readmes
+▸ revisa:memoria
+▸ revisa:interfaz
+▸ revisa:voz
+▸ regresion
+▸ audita:secretos
+▸ mide:contexto
+▸ verifica:routing
+▸ prueba:contabilidad
+▸ prueba:laboratorio
+▸ prueba:laboratorio-pymes
+▸ prueba:laboratorio-sgi
+▸ verifica:cobertura
+▸ prueba:historial
+▸ prueba:ajustes
+▸ prueba:auth
+▸ prueba:etiquetas
+▸ prueba:migraciones
+▸ prueba:trayectorias
+▸ verifica:trayectorias
+▸ verifica:inventario
+▸ verifica:marca-blanca
+▸ verifica:productos
+▸ verifica:evidencia
+▸ revisa:binarios
+▸ verifica:enchufes
+▸ prueba:inventario
+▸ prueba:limpia-tmp
+▸ prueba:tools
+▸ tools/agora
+▸ tools/asesor-ventas
+▸ tools/autocobertura
+▸ tools/banco-motores
+▸ tools/bucle-voz
+▸ tools/calendario
+▸ tools/capa
+▸ tools/clinica-dental
+▸ tools/conocimiento
+▸ tools/crecimiento-demostrado
+▸ tools/dictado
+▸ tools/documental
+▸ tools/estratega-360
+▸ tools/estudio-dashboards
+▸ tools/etiquetas-gs1
+▸ tools/extractor-documental
+▸ tools/glosario-meta
+▸ tools/grafo-conocimiento
+▸ tools/growth-nova
+▸ tools/landing-nicho
+▸ tools/oraculo-empresarial
+▸ tools/plano-mcp
+▸ tools/plano-video
+▸ tools/plataforma
+▸ tools/pymes-marketing
+▸ tools/reel
+▸ tools/sala-a2a
+▸ tools/sistema-integrado
+▸ tools/soporte-sap
+▸ tools/trio
+▸ tools/ventas-whatsapp
+▸ tools/voz
+▸ prueba:imprenta
+▸ audita:imprenta
+▸ audita:fugas
+▸ prueba:a2a
+▸ prueba:actualiza-a2a
+▸ prueba:analista
+▸ prueba:buzon
+## audita:secretos
+Auditoria de credenciales — 12062 blobs de texto, 1970 commits, todas las ramas.
+✓ Limpio: ningun blob de la historia lleva una credencial con forma de viva.
+## veredicto
+Gate validate — El gate completo. `npm run validate`: lo que tiene que estar en verde antes de integrar.
+✓ validate sellado: arbol 8f0170c98bd6 (2026-12-16T21:17:05.185Z)
+Gate validate en VERDE: 43/43 gates activos pasaron.
+EXIT=0

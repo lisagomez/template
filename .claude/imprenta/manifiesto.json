@@ -171,6 +171,17 @@
       "vertical": "canal de chat externo — NO conectado",
       "gate": "humano-irreversible",
       "nota": "DECLARAR NO ES CONECTAR. Que el CLI exista no autoriza el canal: sigue exigiendo modelo de amenazas de la superficie (C3), AISIA de lo que el agente decide sobre terceros (C4) y gate humano por cada accion irreversible. Es el vector que las Reglas de Codigo nombran literalmente ('solo conectalo rapido'). Medido: grade A, total 85, dogfood WARN (3 helpers muertos, sync solo con Upsert generico), anti-reimplementacion `skipped`."
+    },
+    {
+      "servicio": "grafo",
+      "slug": "grafo",
+      "skill": null,
+      "estado": "cli-impreso",
+      "press_version": "4.31.1",
+      "fuente_de_verdad": "grafo-pp-cli (impreso el 2026-12-16 desde el OpenAPI vivo del servicio del grafo, http://grafo:3000/openapi.json: 10 rutas, HTTPBearer)",
+      "vertical": "negocio y clientes, cada una con su token (GRAFO_HTTPBEARER); solo red interna o loopback",
+      "gate": "dry-run-por-defecto",
+      "nota": "Impreso porque el laboratorio pidió los CLI del grafo (2026-12-16). Medido: grade A, 90/100, con live_api_verification 10/10 (shipcheck PASS 7/7 contra el grafo real) y la aceptación en vivo de la fase 5 PASS 94/94. Las lecturas son mcp:read-only. `evalua`, la única escritura, deja un registro permanente en la bitácora de la vertical, y por eso no envía nada sin --ejecuta (en MCP, ejecuta=true): dry-run por defecto, decisión del laboratorio. Cuatro arreglos a mano, registrados en .printing-press-patches/: toolchain go1.26.12, el dry-run de evalua, reproduccion de solo lectura y los ejemplos de feedback. Sin skill: como los demás CLIs impresos, se invoca directo."
     }
   ]
 }
