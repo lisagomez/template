@@ -25,7 +25,7 @@
 :root {
   --or: #FF9900;
   --or-hover: #E68700;
-  --or-ink: #B85A00;
+  --or-ink: #A65100;
   --or-soft: #FFF7EB;
   --or-border: #FFD596;
   --slate: #666666;
@@ -146,7 +146,19 @@ a { color: inherit; }
   color: #F5F5F7;
   box-shadow: inset 0 0 0 1.5px var(--dark-line);
 }
-:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--or-ink); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: fixed; top: 10px; left: 10px; z-index: 200; padding: 10px 16px; border-radius: 10px; background: var(--ink); color: #FFFFFF; font-weight: 700; text-decoration: none; transform: translateY(-160%); }
+.skip:focus { transform: none; }
+main:focus { outline: none; }
+.pausa { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; flex-shrink: 0; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; }
+.pausa[hidden] { display: none; }
+.pausa:hover { background: var(--paper); }
+.pausa svg { width: 16px; height: 16px; }
+.pausa .ic-play, .pausa[aria-pressed="true"] .ic-pausa { display: none; }
+.pausa[aria-pressed="true"] .ic-play { display: block; }
+/* Si el foco entra en la barra (Shift+Tab), se muestra aunque el scroll la haya escondido */
+.bar:focus-within { transform: none !important; }
 
 /* Barra de navegación Frosted White Glass (Regla Opción 5) */
 .bar {
@@ -479,7 +491,7 @@ a { color: inherit; }
   margin: 22px 0 10px;
   color: #FFFFFF;
 }
-.cnt span { color: #52525B; }
+.cnt span { color: #76767F; }
 .prog {
   height: 5px;
   background: var(--dark-line);
@@ -929,6 +941,7 @@ footer .in {
 </style>
 </head>
 <body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
 
 <!-- Definiciones vectoriales reutilizables del Logotipo Oficial Diseño 5 · Variación V5.5 (100% libre SIL OFL + Bespoke T) -->
 <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
@@ -976,11 +989,15 @@ footer .in {
       <a href="#industrias">Industrias</a>
       <a href="#garantias">Garantías</a>
     </nav>
+    <button type="button" class="pausa" id="pausaBtn" aria-pressed="false" aria-label="Pausar animaciones" title="Pausar animaciones" hidden>
+      <svg class="ic-pausa" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg>
+      <svg class="ic-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z" fill="currentColor"/></svg>
+    </button>
     <a class="btn p" href="#contacto">Agendar diagnóstico</a>
   </div>
 </header>
 
-<main>
+<main id="contenido" tabindex="-1">
   <!-- HERO -->
   <section class="hero" id="inicio">
     <svg class="circuit" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -1023,7 +1040,7 @@ footer .in {
             Ver cómo funciona (47 s)
           </button>
         </div>
-        <div class="trust-pills" aria-label="Garantías clave">
+        <div class="trust-pills" role="group" aria-label="Garantías clave">
           <span><i>✓</i> Código y datos 100% tuyos</span>
           <span><i>✓</i> Integración con tu ERP actual</span>
           <span><i>✓</i> Entregas funcionales en semanas</span>
@@ -1033,7 +1050,7 @@ footer .in {
   </section>
 
   <!-- CINTA DE CAPACIDADES -->
-  <div class="marq" aria-label="Soluciones que construimos e integramos">
+  <div class="marq" role="group" aria-label="Soluciones que construimos e integramos">
     <div class="track">
       <span class="mi"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg><strong>Cotizadores Técnicos CPQ</strong></span>
       <span class="mi"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg>Integración ERP y APIs</span>
@@ -1044,14 +1061,14 @@ footer .in {
       <span class="mi"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg><strong>Conciliación CFDI y Compras</strong></span>
       <span class="mi"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg>Tableros de Margen en Vivo</span>
       <!-- Duplicado exacto para loop infinito fluido -->
-      <span class="mi"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg><strong>Cotizadores Técnicos CPQ</strong></span>
-      <span class="mi"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg>Integración ERP y APIs</span>
-      <span class="mi"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg><strong>Portales B2B de Clientes</strong></span>
-      <span class="mi"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg>Lectura Documental con IA</span>
-      <span class="mi"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg><strong>Trazabilidad QR en Piso</strong></span>
-      <span class="mi"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg>Flujos por WhatsApp</span>
-      <span class="mi"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg><strong>Conciliación CFDI y Compras</strong></span>
-      <span class="mi"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg>Tableros de Margen en Vivo</span>
+      <span class="mi" aria-hidden="true"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg><strong>Cotizadores Técnicos CPQ</strong></span>
+      <span class="mi" aria-hidden="true"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg>Integración ERP y APIs</span>
+      <span class="mi" aria-hidden="true"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg><strong>Portales B2B de Clientes</strong></span>
+      <span class="mi" aria-hidden="true"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg>Lectura Documental con IA</span>
+      <span class="mi" aria-hidden="true"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg><strong>Trazabilidad QR en Piso</strong></span>
+      <span class="mi" aria-hidden="true"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg>Flujos por WhatsApp</span>
+      <span class="mi" aria-hidden="true"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg><strong>Conciliación CFDI y Compras</strong></span>
+      <span class="mi" aria-hidden="true"><svg viewBox="0 0 176 176" aria-hidden="true"><use href="#isotipo-v55" width="176" height="176"/></svg>Tableros de Margen en Vivo</span>
     </div>
   </div>
 
@@ -1067,22 +1084,22 @@ footer .in {
       </div>
       <div class="stats">
         <div class="stat">
-          <div class="num"><span data-to="85">0</span><small>%</small></div>
+          <div class="num"><span data-to="85">85</span><small>%</small></div>
           <h3>Menos carga operativa</h3>
           <p>Reducción típica de tiempo en captura de documentos, conciliaciones y armado de reportes.</p>
         </div>
         <div class="stat">
-          <div class="num"><span data-to="3">0</span><small>× veloz</small></div>
+          <div class="num"><span data-to="3">3</span><small>× veloz</small></div>
           <h3>Respuesta comercial</h3>
           <p>De solicitudes por WhatsApp, PDF o Excel a propuestas formales validadas en minutos.</p>
         </div>
         <div class="stat">
-          <div class="num"><span data-to="6">0</span><small>sem</small></div>
+          <div class="num"><span data-to="6">6</span><small>sem</small></div>
           <h3>Primer módulo en vivo</h3>
           <p>Despliegue incremental para capturar retorno rápido sin proyectos eternos de consultoría.</p>
         </div>
         <div class="stat">
-          <div class="num"><span data-to="100">0</span><small>%</small></div>
+          <div class="num"><span data-to="100">100</span><small>%</small></div>
           <h3>Código y datos tuyos</h3>
           <p>Propiedad intelectual completa, sin licencias cautivas por asiento ni cajas negras.</p>
         </div>
@@ -1097,7 +1114,7 @@ footer .in {
       <h2>El software se adapta a tu proceso, no tu equipo al software</h2>
       <p class="lead">Cuando el software genérico queda rígido y el Excel ya no aguanta la operación, diseñamos la pieza exacta que une a tu equipo comercial, operativo y administrativo.</p>
 
-      <div class="wedge" aria-label="Comparativa de enfoque">
+      <div class="wedge" role="group" aria-label="Comparativa de enfoque">
         <div>
           <small>Hojas de cálculo y chats</small>
           <strong>Operación frágil en Excel y WhatsApp</strong>
@@ -1231,13 +1248,13 @@ footer .in {
       <p class="lead">Explora cómo cambia la carga mensual de un equipo cuando reemplazamos captura dispersa por software conectado.</p>
 
       <div class="tabs" role="tablist" aria-label="Casos por proceso">
-        <button class="tab" role="tab" aria-selected="true" data-i="0">Cotización B2B</button>
-        <button class="tab" role="tab" aria-selected="false" data-i="1">Facturas y Compras</button>
-        <button class="tab" role="tab" aria-selected="false" data-i="2">Piso e Inventario</button>
-        <button class="tab" role="tab" aria-selected="false" data-i="3">Prenómina y Cierres</button>
+        <button type="button" class="tab" role="tab" id="tab-caso-0" aria-controls="panel-casos" aria-selected="true" tabindex="0" data-i="0">Cotización B2B</button>
+        <button type="button" class="tab" role="tab" id="tab-caso-1" aria-controls="panel-casos" aria-selected="false" tabindex="-1" data-i="1">Facturas y Compras</button>
+        <button type="button" class="tab" role="tab" id="tab-caso-2" aria-controls="panel-casos" aria-selected="false" tabindex="-1" data-i="2">Piso e Inventario</button>
+        <button type="button" class="tab" role="tab" id="tab-caso-3" aria-controls="panel-casos" aria-selected="false" tabindex="-1" data-i="3">Prenómina y Cierres</button>
       </div>
 
-      <div class="case" role="tabpanel">
+      <div class="case" role="tabpanel" id="panel-casos" aria-labelledby="tab-caso-0" tabindex="0">
         <div>
           <div class="case-kicker ck">CPQ a la medida + WhatsApp + ERP</div>
           <h3 class="ct">Cotización técnica de pedidos y listas de materiales</h3>

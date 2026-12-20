@@ -125,8 +125,17 @@
       onUpdate: s => gsap.to('.bar', {yPercent: s.direction > 0 ? -100 : 0, duration:0.3, overwrite:true})
     });
 
-    // Contadores de impacto
+    // Contadores de impacto: el lector de pantalla lee el valor final; lo animado queda oculto para él
     $$('[data-to]').forEach(n => {
+      const num = n.parentElement;
+      if (!num.querySelector('.sr-only')) {
+        const sr = document.createElement('span');
+        sr.className = 'sr-only';
+        sr.textContent = [n.dataset.to, ...[...num.children].filter(c => c !== n).map(c => c.textContent)].join(' ');
+        [...num.children].forEach(c => c.setAttribute('aria-hidden', 'true'));
+        num.append(sr);
+      }
+      n.textContent = '0';
       const o = {v:0};
       gsap.to(o, {
         v: +n.dataset.to,
@@ -232,7 +241,8 @@
   const showCase = i => {
     if (i === cur) return;
     cur = i;
-    tabsEl.forEach((t, j) => t.setAttribute('aria-selected', j === i));
+    tabsEl.forEach((t, j) => { t.setAttribute('aria-selected', j === i); t.tabIndex = j === i ? 0 : -1; });
+    $('#panel-casos').setAttribute('aria-labelledby', tabsEl[i].id);
     const c = CASES[i], d = reduce ? 0 : 1;
     gsap.timeline()
       .to('.case > *', {opacity:0, y:-12, duration:0.18*d, stagger:0.04})
@@ -322,16 +332,47 @@
   });
 
   // Modal interactivo del video comercial con la mascota Turno
-  const vModal = $('#vidModal'), pVid = $('#promoVid');
-  const closeVid = () => { vModal.classList.remove('on'); pVid.pause(); };
+  // El foco entra al abrir, no sale con Tab mientras está abierto y vuelve al botón al cerrar.
+  const vModal = $('#vidModal'), pVid = $('#promoVid'), closeBtn = $('#closeVidBtn');
+  let abridor = null;
+  const closeVid = () => {
+    vModal.classList.remove('on');
+    pVid.pause();
+    if (abridor) abridor.focus();
+  };
   $('#openVidBtn').addEventListener('click', () => {
+    abridor = document.activeElement;
     vModal.classList.add('on');
     pVid.currentTime = 0;
     pVid.play().catch(() => {});
+    closeBtn.focus();
   });
-  $('#closeVidBtn').addEventListener('click', closeVid);
+  closeBtn.addEventListener('click', closeVid);
   vModal.addEventListener('click', e => { if (e.target === vModal) closeVid(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && vModal.classList.contains('on')) closeVid(); });
+  addEventListener('keydown', e => {
+    if (!vModal.classList.contains('on')) return;
+    if (e.key === 'Escape') { closeVid(); return; }
+    if (e.key === 'Tab') {
+      const orden = [closeBtn, pVid];
+      const i = orden.indexOf(document.activeElement);
+      e.preventDefault();
+      orden[(i + (e.shiftKey ? orden.length - 1 : 1)) % orden.length].focus();
+    }
+  });
+
+  // Pausar el movimiento continuo (WCAG 2.2.2): solo los bucles infinitos; las apariciones al hacer scroll siguen.
+  const pausaBtn = $('#pausaBtn');
+  const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+  const muestraPausa = () => { pausaBtn.hidden = sinMovimiento.matches; };
+  muestraPausa();
+  sinMovimiento.addEventListener('change', muestraPausa);
+  pausaBtn.addEventListener('click', () => {
+    const pausar = pausaBtn.getAttribute('aria-pressed') !== 'true';
+    pausaBtn.setAttribute('aria-pressed', String(pausar));
+    gsap.globalTimeline.getChildren(true, true, true)
+      .filter(a => a.repeat() === -1 || (a.vars && a.vars.stagger && a.vars.stagger.repeat === -1))
+      .forEach(a => (pausar ? a.pause() : a.resume()));
+  });
 
   addEventListener('load', () => ScrollTrigger.refresh());
 }

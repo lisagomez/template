@@ -1,7 +1,7 @@
 /* Páginas legales de Turno 25: misma paleta y tipografía que la landing. */
 :root {
   --or: #FF9900;
-  --or-ink: #B85A00;
+  --or-ink: #A65100;
   --or-soft: #FFF7EB;
   --ink: #1D1D1F;
   --muted: #5E5E66;
@@ -21,6 +21,7 @@ body {
 }
 a { color: var(--or-ink); text-underline-offset: 3px; }
 a:hover { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--or-ink); outline-offset: 3px; border-radius: 4px; }
 
 .top { border-bottom: 1px solid var(--line); }
 .top .in, main, .pie .in { max-width: 780px; margin: 0 auto; padding: 0 20px; }
