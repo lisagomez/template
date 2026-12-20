@@ -25,14 +25,14 @@
 - [Extractor documental](project/extractor-documental.md) — spec 010; A2A sin publicar; falta corpus real; cola en GPU AMD medida (`ocr-gpu-rocm`).
 - [Trayectorias](project/trayectorias.md) — spec 011; una tanda ~20 USD; errores = total ÷ total.
 - [Turno 25](project/turno25-marca-y-banco.md) — marca única y banco de motores; abierto: marca v1.1.
-- [Plataforma t25](project/plataforma-t25.md) — 0.8.0, workspaces en D1; goal del entregable compilado (15/12), sin lanzar: prototipo, visto bueno, código; loopback.
+- [Plataforma t25](project/plataforma-t25.md) — 0.8.0, workspaces en D1; goal 1 del entregable hecho (15/12), sin PR ni validate final; loopback.
 - [Primer cliente](project/laboratorio-primer-cliente.md) — spec 020 (#398), solo documentos; sigue la fase 0.
 - [Editor de landings](project/editor-de-landings.md) — PRP-014 en main (#300), Plano (PRP-015) por el #305; los pendientes son del laboratorio.
 - [Rutas públicas al desplegar](project/rutas-publicas-al-desplegar.md) — faltan rutas locales y registro.
 - [Oráculo Empresarial](project/oraculo-empresarial.md) — 1.5.0: zip autocontenido (`empaqueta:oraculo`), respaldo N0, `conectar`; no abre `reportes/`; MCP = CDC.
 - [Growth NOVA](project/growth-nova.md) — anuncios de Meta; AISIA de datos reales, anexos A (Meta) y B (clínica) y CDC del catálogo, firmados (13/12); faltan contrato y acuerdo; Turno 25, pendiente.
 - [Glosario de Meta](project/glosario-meta.md) — 449 fórmulas citadas; 3 CDC firmados (13/12): padrón, `AGENTS.md` y L9 en todo el repo; abierta: la tarjeta de tarifas.
-- [Servicio del grafo](project/servicio-del-grafo.md) — goal compilado (#446), sin lanzar; Postgres propio.
+- [Servicio del grafo](project/servicio-del-grafo.md) — en `main` (#448); abiertos: CDC del CI (uv) sin firmar e incidente del 16/12.
 - [Descubrimiento](project/descubrimiento.md) — PRP-023 aprobado; fase 1 en la rama `descubrimiento/app` (worktree); falta validate, navegador y firmar el CDC.
 
 ## reference/ — Dónde están las cosas

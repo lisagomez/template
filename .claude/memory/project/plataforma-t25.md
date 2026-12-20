@@ -1,8 +1,25 @@
 # Plataforma t25: en qué quedamos
 
-**Al día al:** 2026-12-15
+**Al día al:** 2026-12-20
 
-> 15/12: **compilado el /goal del entregable, sin lanzar.** El laboratorio quiere que la plataforma sea la herramienta
+> 15/12, después: **construido el goal 1 del entregable** en la sesión «produccion». Está en el worktree
+> `.claude/worktrees/plataforma-entregable`, rama `plataforma/entregable`: 10 commits, **sin push ni PR**. El prototipo
+> va en la versión 6, en su enlace privado (https://claude.ai/artifact/S7hb6NJhvZvQdf9UwCwjAE). A mitad del goal el
+> laboratorio pidió dos cosas:
+> - **El Oráculo, el Estudio, Growth NOVA y Estratega 360 como un solo producto, alrededor de la estrategia del
+>   cliente.** Cada workspace abre con su plan, y la red dental lee el plan, la medición, los anuncios y el manual en
+>   una sola respuesta.
+> - **El grafo y el ML en el Oráculo.** El Oráculo es determinista y la D-41 prohíbe el ML propio, así que el
+>   laboratorio eligió mostrar el ML real: el aprendizaje bayesiano de Growth NOVA. Un ML propio pide spec o PRP y
+>   revocar la D-41.
+>
+> El revisor fresco hizo dos pasadas y quedó cerrado. **El `validate` completo sobre el último commit (`c92c38c7`) no
+> está confirmado**: su log vivía en `/tmp` y se perdió (los anteriores, 43/43). Las 18 decisiones del laboratorio
+> están en «Lo que decide el laboratorio», en `docs/goals/plataforma-entregable-reporte.md` de esa rama. El goal 2
+> solo arranca con «aprobado» en `-aprobacion.md`. La carpeta principal guarda copias sin versionar de
+> `docs/goals/plataforma-entregable*`: hay que borrarlas antes de traer `main` cuando esta rama se fusione.
+
+> 15/12: **compilado el /goal del entregable** (se lanzó el mismo día: ver arriba). El laboratorio quiere que la plataforma sea la herramienta
 > con la que una agencia le entrega a cada cliente su trabajo: workspaces con la interfaz del Oráculo y del Estudio y un
 > agente que conversa, analiza y propone, con una comunicación clara, limpia y pulcra. Decidió tres cosas:
 > - **Verla antes de codificar = un prototipo publicado** (alta fidelidad, sintéticos, conversación guionizada, enlace
