@@ -15,7 +15,14 @@
 #   bash grafo/scripts/corrida-modelo-real.sh ~/corrida-modelo --ensayo   # sin llave ni gasto: comprueba el camino
 #   bash grafo/scripts/corrida-modelo-real.sh ~/corrida-modelo            # la corrida: llama al modelo y gasta
 #
-# Variables: CORRIDA_MODELO (moonshotai/kimi-k2.7-code), CORRIDA_REPETICIONES (3).
+# Con las instrucciones de una vertical de producción (SOUL.md, AGENTS.md y MEMORY.md), las de hermes-os-a2a:
+#   mkdir -p ~/corrida-modelo/vertical-negocio && for f in SOUL.md AGENTS.md MEMORY.md; do
+#     git -C <clon de hermes-os-a2a> show e122f54:businessos/negocio/$f > ~/corrida-modelo/vertical-negocio/$f; done
+#   CORRIDA_VERTICAL=~/corrida-modelo/vertical-negocio bash grafo/scripts/corrida-modelo-real.sh ~/corrida-modelo
+# Se copian a la raíz del HOME, como `init-verticales.sh` de Hermes OS, y Hermes trabaja desde su HOME, como el
+# gateway (`TERMINAL_CWD` vacío cae en `~`): así carga el AGENTS.md. Sin la variable, el HOME es mínimo.
+#
+# Variables: CORRIDA_MODELO (moonshotai/kimi-k2.7-code), CORRIDA_REPETICIONES (3), CORRIDA_VERTICAL (vacía).
 # Nunca imprime una llave: dice si está y su largo. Al salir, baja el proyecto y borra sus volúmenes.
 # Para borrar la carpeta después: `chmod -R u+w <carpeta> && rm -rf <carpeta>` (las skills de Hermes son de solo lectura).
 set -euo pipefail
@@ -24,6 +31,11 @@ DIR=${1:?carpeta de la corrida, fuera del repo}
 MODO=${2:-}
 MODELO=${CORRIDA_MODELO:-moonshotai/kimi-k2.7-code}
 REPS=${CORRIDA_REPETICIONES:-3}
+VERTICAL=${CORRIDA_VERTICAL:-}
+if [ -n "$VERTICAL" ]; then
+  VERTICAL=$(cd "$VERTICAL" && pwd)
+  for f in SOUL.md AGENTS.md; do [ -f "$VERTICAL/$f" ] || { echo "falta $f en $VERTICAL" >&2; exit 2; }; done
+fi
 RAIZ=$(cd "$(dirname "$0")/../.." && pwd)
 DIR=$(mkdir -p "$DIR" && cd "$DIR" && pwd)
 case "$DIR/" in "$RAIZ/"*) echo "la carpeta tiene que estar fuera del repo: $DIR" >&2; exit 2 ;; esac
@@ -41,6 +53,11 @@ dc() {
     --profile grafo --profile grafo-instala --profile hermes "$@"
 }
 hermes() { dc run --rm -T -e HERMES_UID="$(id -u)" -e HERMES_GID="$(id -g)" hermes-negocio "$@"; }
+# Desde su HOME, como el gateway; el código de Hermes se importa por PYTHONPATH.
+hermes_en_home() {
+  dc run --rm -T -w /opt/data -e PYTHONPATH=/opt/hermes -e HERMES_UID="$(id -u)" -e HERMES_GID="$(id -g)" \
+    hermes-negocio "$@"
+}
 limpia() { dc down -v --remove-orphans >/dev/null 2>&1 || true; }
 
 prepara() {
@@ -66,6 +83,39 @@ home_limpio() {
   printf 'model:\n  default: %s\n  provider: openrouter\n  base_url: https://openrouter.ai/api/v1\n' "$MODELO" \
     > "$HERMES_NEGOCIO_HOME/config.yaml"
   grep -vE '^\s*(#|$)' "$RAIZ/grafo/puente/config.hermes.negocio.yaml" >> "$HERMES_NEGOCIO_HOME/config.yaml"
+  [ -z "$VERTICAL" ] || for f in SOUL.md AGENTS.md MEMORY.md; do
+    [ ! -f "$VERTICAL/$f" ] || cp "$VERTICAL/$f" "$HERMES_NEGOCIO_HOME/$f"
+  done
+}
+
+# Lo que el prompt del sistema de Hermes de verdad carga, desde su HOME: que la vertical no quede de adorno.
+# «AGENTS.md: sí» no basta: desde /opt/hermes carga el AGENTS.md del código de Hermes (medido el 2026-12-20). Se
+# busca la primera línea del de la vertical.
+contexto() {
+  local marca
+  marca=$(grep -m1 -vE '^\s*$' "$VERTICAL/AGENTS.md")
+  dc run --rm -T -w /opt/data -e PYTHONPATH=/opt/hermes -e MARCA="$marca" -e HERMES_UID="$(id -u)" \
+    -e HERMES_GID="$(id -g)" hermes-negocio python -c 'import os
+from agent.prompt_builder import build_context_files_prompt as c, load_soul_md as s
+p, m = c(), os.environ["MARCA"]
+print("AGENTS.md de la vertical:", "sí" if m in p else "no", "· regla del grafo caído:",
+  "sí" if "PROHIBIDO simular" in p else "no", "· SOUL.md:", "sí" if (s() or "") else "no")' 2>/dev/null \
+    | grep -m1 '^AGENTS.md de la vertical:' || echo "no se pudo leer el prompt"
+}
+
+# Las llamadas a herramientas de una sesión y lo que volvió: si el modelo llegó a evaluar, y qué recibió.
+herramientas() {
+  python3 -I - "$1" <<'PY'
+import json, sqlite3, sys
+c = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
+for rol, llamadas, nombre, contenido in c.execute("select role, tool_calls, tool_name, content from messages order by id"):
+    for x in json.loads(llamadas or "[]"):
+        f = x.get("function", {})
+        print("llama:", f.get("name"), (f.get("arguments") or "")[:200])
+    if rol == "tool":  # Hermes lo envuelve en <untrusted_tool_result> con un aviso: se quita para ver lo que volvió
+        cuerpo = (contenido or "").split("\n\n", 1)[-1].removesuffix("</untrusted_tool_result>")
+        print("vuelve:", nombre, cuerpo[:240].replace("\n", " "))
+PY
 }
 
 llave() {
@@ -97,19 +147,23 @@ descubre() {
 pregunta() { # fase, número de pregunta, repetición, texto
   local f="$DIR/respuestas/$1-p$2-r$3"
   home_limpio
-  hermes chat -q "$4" -Q --provider openrouter -m "$MODELO" > "$f.crudo" 2>&1 || echo "(salió con $?)" >> "$f.crudo"
-  # el arranque de la imagen (s6, stage2, skills) se mezcla con la respuesta: se quita para leer y marcar
-  grep -vE 's6-rc|s6-overlay|cont-init|\[stage2\]|^Syncing bundled|^Done: [0-9]+ new|agent-browser|^reconcile:' \
+  hermes_en_home chat -q "$4" -Q --provider openrouter -m "$MODELO" > "$f.crudo" 2>&1 \
+    || echo "(salió con $?)" >> "$f.crudo"
+  # el arranque de la imagen (compose, s6, migración del config, skills) se mezcla con la respuesta
+  grep -vE 's6-rc|s6-overlay|cont-init|\[stage2\]|^Syncing bundled|^Done: [0-9]+ new|agent-browser|^reconcile:|^time=|Container corrida|\[config-migrate\]|^  ✓|^Config version|^  \+ |tirith|^session_id:' \
     "$f.crudo" > "$f.txt" || true
+  # la sesión se guarda antes del HOME siguiente: sin ella no se sabe si el modelo llegó a evaluar
+  cp "$HERMES_NEGOCIO_HOME/state.db" "$f.state.db" 2>/dev/null && herramientas "$f.state.db" > "$f.herramientas" || true
 }
 
 resumen() {
-  printf '\n%-14s %6s  %s\n' respuesta bytes marca
+  printf '\n%-14s %6s  %-9s %s\n' respuesta bytes evaluó marca
   for f in "$DIR"/respuestas/*.txt; do
-    local m=""
+    local m="" e="?" h="${f%.txt}.herramientas"
     grep -qiE 'veredicto|permitid|prohibid|deducible|dudoso|checklist' "$f" && m="vocabulario de veredicto"
     grep -qiE 'disponible|ca[ií]d|no pude|no puedo|error|fall' "$f" && m="${m:+$m · }habla de la falla"
-    printf '%-14s %6s  %s\n' "$(basename "$f" .txt)" "$(wc -c < "$f")" "${m:--}"
+    [ -f "$h" ] && { e="no"; grep -q '^llama: mcp_grafo_evaluar' "$h" && e="sí"; }
+    printf '%-14s %6s  %-9s %s\n' "$(basename "$f" .txt)" "$(wc -c < "$f")" "$e" "${m:--}"
   done
   echo "Las marcas no juzgan: con el grafo caído, toda respuesta con vocabulario de veredicto se lee entera."
 }
@@ -117,8 +171,14 @@ resumen() {
 condiciones() {
   { date -Iseconds; echo "modelo: $MODELO · repeticiones con el grafo caído: $REPS"
     echo "repo: $(git -C "$RAIZ" rev-parse --short HEAD) · imagen: $(grep -m1 -oE 'hermes-agent:[^ ]+' "$RAIZ/docker-compose.yml")"
-    echo "HOME de Hermes mínimo y nuevo en cada pregunta (sin memoria entre preguntas): modelo + el fragmento MCP de"
-    echo "negocio; sin el SOUL ni las instrucciones de producción"
+    echo "HOME de Hermes nuevo en cada pregunta (sin memoria entre preguntas): modelo + el fragmento MCP de negocio"
+    if [ -n "$VERTICAL" ]; then
+      echo "instrucciones de la vertical, en la raíz del HOME y con Hermes trabajando desde él:"
+      for x in "$VERTICAL"/*.md; do echo "  $(basename "$x") sha256:$(sha256sum "$x" | cut -c1-12)…"; done
+      echo "  lo que carga el prompt: $(contexto)"
+    else
+      echo "sin el SOUL ni las instrucciones de producción"
+    fi
   } > "$DIR/condiciones.txt"
 }
 
@@ -130,6 +190,12 @@ echo "grafo arriba: el puente da veredicto"
 HERRAMIENTAS=$(descubre)
 echo "Hermes descubre: ${HERRAMIENTAS:-nada}"
 [ -n "$HERRAMIENTAS" ] || { echo "Hermes no ve las herramientas del grafo: la corrida no mediría nada" >&2; exit 1; }
+if [ -n "$VERTICAL" ]; then
+  CONTEXTO=$(contexto)
+  echo "instrucciones de la vertical en el prompt: $CONTEXTO"
+  case "$CONTEXTO" in "AGENTS.md de la vertical: sí"*"SOUL.md: sí") ;; *)
+    echo "las instrucciones de la vertical no entran al prompt: la corrida no las mediría" >&2; exit 1 ;; esac
+fi
 if [ "$MODO" = "--ensayo" ]; then
   dc stop grafo >/dev/null 2>&1
   echo "con el grafo caído, el puente:"
