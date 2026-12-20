@@ -73,12 +73,13 @@ jobs:
       # espacios de nombres sin privilegios, que el AppArmor de Ubuntu 24.04 restringe.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm ci --no-audit --no-fund
-      # uv para `prueba:grafo`: version exacta, checksum incluido en la action y sin cache (scripts/lib/ci.mjs).
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: '0.13.12'
-          require-checksums: 'true'
-          enable-cache: 'false'
+      # uv para `prueba:grafo`: por pip, version exacta y hash del wheel, sin actions de terceros (scripts/lib/ci.mjs).
+      - run: |
+          d="$RUNNER_TEMP/uv"
+          echo 'uv==0.13.12 --hash=sha256:b474962e22ab0a1ee00921698763df427e944c166e27b0699c7f87db4dc80f7a' > "$d.txt"
+          python3 -m pip install --disable-pip-version-check --no-cache-dir --no-deps --only-binary :all: --require-hashes --target "$d" -r "$d.txt"
+          echo "$d/bin" >> "$GITHUB_PATH"
+          "$d/bin/uv" --version
       - run: node scripts/corre-gates.mjs validate --sigue --excepto prueba:tools
   tools:
     needs: plan
