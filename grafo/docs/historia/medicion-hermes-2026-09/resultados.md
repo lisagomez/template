@@ -1,5 +1,8 @@
 # Resultados — el grafo de Hermes frente al de template (2026-09-26)
 
+> **Histórico**: qué pasó después con la recomendación D, en la nota al inicio de `spec.md`. Todo lo del grafo, desde
+> `grafo/GRAFO.md`.
+
 Medido sobre `hermes-os-a2a@97d9f9e`. Clon de solo lectura en el scratchpad; nada se escribió en Hermes.
 
 | Qué | Resultado |
