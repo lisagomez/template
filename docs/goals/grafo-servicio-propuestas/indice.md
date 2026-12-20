@@ -20,5 +20,8 @@ Lo retirado antes de firmar: `cdc-documento-maestro.md` (el laboratorio se qued�
 `riesgo-migracion-superusuario.md` (se rediseñó: la llave maestra solo está en la instalación). La nota de identidad de
 Hermes pasó a `grafo/docs/identidad.md` como referencia.
 
+Espera firma desde el 2026-12-20: `cdc-ci-uv-por-pip.md`, uv en el CI por pip con el hash del wheel. Reemplaza el paso
+con `astral-sh/setup-uv` que entró a `main` con el #448 sin su entrada, y que dejó el workflow sin arrancar.
+
 Sigue abierto: el incidente de las claves de prueba (`.claude/gobernanza/INCIDENTES.md`, 2026-12-16). El gate que pide
 su cierre, `prueba:grafo`, ya está en el padrón; el caso C2 y el aprendizaje son CDC pendientes.

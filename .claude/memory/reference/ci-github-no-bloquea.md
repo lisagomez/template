@@ -1,6 +1,6 @@
 # El CI de GitHub informa, no bloquea
 
-**Al día al:** 2026-12-13
+**Al día al:** 2026-12-20
 
 > El CI de GitHub Actions (gates / validate) informa pero no bloquea: plan Free, la regla de rama de main queda «Not enforced» (24/10)
 >
@@ -40,6 +40,8 @@ el vigilante repitió el error del 19/11 (`gh pr checks --json` con el stderr a 
 receta de `gh run list`.
 El 25/11 el laboratorio puso al día el método de pago (Settings → Billing and licensing → Payment information). El
 `gh run rerun` de #361 arrancó a los pocos segundos, sin push nuevo.
+
+**20/12 (#448, #449 y #450), `startup_failure` en 0 s y no era la cuota:** el workflow ni arrancaba, y `gh run view` decía «This run likely failed because of a workflow file issue». La causa: el commit `0a21e064` metió `astral-sh/setup-uv`, y el repo solo deja correr `actions/checkout` y `actions/setup-node` (`gh api repos/<dueño>/<repo>/actions/permissions/selected-actions`). Ningún gate local lo ve: `verifica:gates` compara el workflow con su proyección, no con lo que GitHub permite. Antes de leer un rojo sin pasos como cuota, leer el mensaje de `gh run view`: el de pago nombra «payments» o «spending limit». Arreglado por pip con hash (rama `ci/uv-por-pip`).
 
 **25/11 (#361–#366), lo que pasa con una pila de PR:** `pull_request` solo mira los PR contra `main`, así que uno
 apilado (base `optimiza/…`) no lanza nada. Para probar el workflow de una rama: `gh workflow run gates.yml --ref <rama>`,
