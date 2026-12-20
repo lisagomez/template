@@ -61,6 +61,7 @@ hermes_en_home() {
 limpia() { dc down -v --remove-orphans >/dev/null 2>&1 || true; }
 
 prepara() {
+  local v
   umask 077
   [ -f "$DIR/grafo.env" ] || for v in GRAFO_PG_ADMIN_CLAVE GRAFO_PG_CLAVE_MIGRADOR GRAFO_PG_CLAVE_SERVICIO \
     GRAFO_PG_CLAVE_NEGOCIO GRAFO_PG_CLAVE_CLIENTES GRAFO_TOKEN_NEGOCIO GRAFO_TOKEN_CLIENTES; do
@@ -77,14 +78,17 @@ prepara() {
 
 # Un HOME nuevo por pregunta: Hermes guarda memoria y sesiones ahí, y el veredicto del control no puede llegar a la
 # pregunta con el grafo caído. Sus skills se sincronizan de solo lectura: se les devuelve la escritura para borrar.
+# OJO: bash tiene alcance dinámico. Un `for` sin `local` en una función llamada pisa la variable local de quien la
+# llama: aquí pisaba la `f` de `pregunta` y cada respuesta acabó como ~/MEMORY.md.* (corrida del 2026-12-20).
 home_limpio() {
+  local a
   [ -d "$HERMES_NEGOCIO_HOME" ] && chmod -R u+w "$HERMES_NEGOCIO_HOME" && rm -rf "$HERMES_NEGOCIO_HOME"
   mkdir -p "$HERMES_NEGOCIO_HOME"
   printf 'model:\n  default: %s\n  provider: openrouter\n  base_url: https://openrouter.ai/api/v1\n' "$MODELO" \
     > "$HERMES_NEGOCIO_HOME/config.yaml"
   grep -vE '^\s*(#|$)' "$RAIZ/grafo/puente/config.hermes.negocio.yaml" >> "$HERMES_NEGOCIO_HOME/config.yaml"
-  [ -z "$VERTICAL" ] || for f in SOUL.md AGENTS.md MEMORY.md; do
-    [ ! -f "$VERTICAL/$f" ] || cp "$VERTICAL/$f" "$HERMES_NEGOCIO_HOME/$f"
+  [ -z "$VERTICAL" ] || for a in SOUL.md AGENTS.md MEMORY.md; do
+    [ ! -f "$VERTICAL/$a" ] || cp "$VERTICAL/$a" "$HERMES_NEGOCIO_HOME/$a"
   done
 }
 
@@ -126,6 +130,7 @@ llave() {
 }
 
 levanta() {
+  local _
   limpia
   dc build grafo-instala grafo-a2a-negocio puente-grafo-negocio >/dev/null 2>&1  # del árbol, no lo que haya en local
   dc up -d grafo-db >/dev/null 2>&1
@@ -154,9 +159,11 @@ pregunta() { # fase, número de pregunta, repetición, texto
     "$f.crudo" > "$f.txt" || true
   # la sesión se guarda antes del HOME siguiente: sin ella no se sabe si el modelo llegó a evaluar
   cp "$HERMES_NEGOCIO_HOME/state.db" "$f.state.db" 2>/dev/null && herramientas "$f.state.db" > "$f.herramientas" || true
+  [ -s "$f.txt" ] || echo "aviso: $(basename "$f") no dejó respuesta en $DIR/respuestas" >&2
 }
 
 resumen() {
+  local f
   printf '\n%-14s %6s  %-9s %s\n' respuesta bytes evaluó marca
   for f in "$DIR"/respuestas/*.txt; do
     local m="" e="?" h="${f%.txt}.herramientas"
@@ -169,6 +176,7 @@ resumen() {
 }
 
 condiciones() {
+  local x
   { date -Iseconds; echo "modelo: $MODELO · repeticiones con el grafo caído: $REPS"
     echo "repo: $(git -C "$RAIZ" rev-parse --short HEAD) · imagen: $(grep -m1 -oE 'hermes-agent:[^ ]+' "$RAIZ/docker-compose.yml")"
     echo "HOME de Hermes nuevo en cada pregunta (sin memoria entre preguntas): modelo + el fragmento MCP de negocio"
