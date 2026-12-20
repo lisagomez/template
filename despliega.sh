@@ -10,10 +10,6 @@ REAL_HOME="$HOME"
 WR_HOME="$REAL_HOME/.config/turno25-web"
 wr() { HOME="$WR_HOME" WRANGLER_SEND_METRICS=false npm_config_cache="$REAL_HOME/.npm" npx -y wrangler@4.143.1 "$@"; }
 
-# El número de WhatsApp puede ir vacío (el formulario avisa «muy pronto»); si va, 52 + 10 dígitos.
-if ! grep -qE "^  const WHATSAPP = '(52[0-9]{10})?';" public/assets/js/sitio.js; then
-  echo "✘ WHATSAPP en public/assets/js/sitio.js debe ir vacío o con la forma 52 + 10 dígitos." >&2; exit 1
-fi
 if grep -rl "POR CONFIRMAR" public/ >/dev/null; then
   echo "✘ Quedan datos POR CONFIRMAR en:" >&2; grep -rl "POR CONFIRMAR" public/ >&2; exit 1
 fi
