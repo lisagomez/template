@@ -25,7 +25,8 @@
     `SOUL.md` entran al prompt del sistema de Hermes. Contraprueba: con la carpeta de trabajo en `/opt/hermes`, el
     prompt carga el `AGENTS.md` del código de Hermes y no la regla;
   - sin llaves ni datos personales (la única dirección es `pagos@acme.com`, de ejemplo); `audita:fugas` sin eco del
-    corpus; `audita:secretos` limpio; `verify:gobernanza` 181/181.
+    corpus; `audita:secretos` limpio; `verify:gobernanza` 181/181;
+  - `npm run validate` completo sobre `cb8e34f5`: 44/44 gates activos en verde, 13 inactivos declarados.
 - **Lo que queda abierto**:
   - las instrucciones mandan consultar el grafo por REST directo (`http://grafo:3000`), la arquitectura de Hermes OS.
     Desde el 2026-12-17 las verticales lo consultan por el puente MCP, y `/evaluaciones` exige token. Cambiarlo es su
