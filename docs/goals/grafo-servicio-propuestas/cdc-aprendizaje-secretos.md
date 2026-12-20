@@ -19,7 +19,8 @@
 - **Evidencia** (2026-12-20):
   - `mide:contexto`: la suma de las rules queda en 6500 de 6500 tokens. En `main` estaba en 6490; una entrada aparte
     la llevaba a 6772;
-  - `verify:gobernanza` 181/181.
+  - `verify:gobernanza` 181/181;
+  - `npm run validate` completo sobre `093eb61d`: 44/44 gates activos en verde, 13 inactivos declarados.
 - **Lo que cuesta o queda abierto**:
   - la suma de las rules queda en su tope exacto: el próximo aprendizaje obliga a condensar otro o a subir el tope, y
     subirlo es un CDC del presupuesto;
