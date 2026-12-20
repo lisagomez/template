@@ -14,6 +14,9 @@ wr() { HOME="$WR_HOME" WRANGLER_SEND_METRICS=false npm_config_cache="$REAL_HOME/
 if ! grep -qE "^  const WHATSAPP = '(52[0-9]{10})?';" public/assets/js/sitio.js; then
   echo "✘ WHATSAPP en public/assets/js/sitio.js debe ir vacío o con la forma 52 + 10 dígitos." >&2; exit 1
 fi
+if grep -rl "POR CONFIRMAR" public/ >/dev/null; then
+  echo "✘ Quedan datos POR CONFIRMAR en:" >&2; grep -rl "POR CONFIRMAR" public/ >&2; exit 1
+fi
 if [ -n "$(git status --porcelain)" ]; then
   echo "✘ Hay cambios sin commit: se despliega un commit, no un árbol sucio." >&2; exit 1
 fi

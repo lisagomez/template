@@ -860,6 +860,10 @@ footer .in {
   flex-wrap: wrap;
 }
 .f-brand svg { height: 34px; width: 118px; aspect-ratio: 596 / 172; display: block; }
+.f-legal { flex-basis: 100%; font-size: 13.5px; }
+.f-legal a { color: #F5F5F7; text-underline-offset: 3px; }
+.diag-privacidad { margin: 12px 0 0; font-size: 13px; color: var(--dark-muted); }
+.diag-privacidad a { color: inherit; text-underline-offset: 3px; }
 
 /* Modal de video comercial Opción 5 */
 .vmod {
@@ -1354,6 +1358,7 @@ footer .in {
         </div>
         <button type="submit" class="btn p">Solicitar diagnóstico por WhatsApp</button>
         <div class="diag-out" id="diagOut" role="status" aria-live="polite"></div>
+        <p class="diag-privacidad">Consulta cómo tratamos tus datos en nuestro <a href="/privacidad/">aviso de privacidad</a>.</p>
       </form>
     </div>
   </section>
@@ -1376,6 +1381,7 @@ footer .in {
       <span>Software a la medida y automatización de procesos B2B</span>
     </div>
     <span>© Turno 25 · Ingeniería que recupera la hora 25 de tu operación</span>
+    <nav class="f-legal" aria-label="Documentos legales"><a href="/privacidad/">Aviso de privacidad</a> · <a href="/terminos/">Términos y condiciones</a> · <a href="mailto:atencion@turno25.com">atencion@turno25.com</a></nav>
   </div>
 </footer>
 

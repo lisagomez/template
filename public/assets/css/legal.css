@@ -1,0 +1,78 @@
+/* Páginas legales de Turno 25: misma paleta y tipografía que la landing. */
+:root {
+  --or: #FF9900;
+  --or-ink: #B85A00;
+  --or-soft: #FFF7EB;
+  --ink: #1D1D1F;
+  --muted: #5E5E66;
+  --paper: #F5F5F7;
+  --line: #E4E4E9;
+  --dark: #161618;
+  --dark-muted: #A6A6B0;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 24px; }
+body {
+  margin: 0;
+  background: #FFFFFF;
+  color: var(--ink);
+  font: 400 17px/1.65 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--or-ink); text-underline-offset: 3px; }
+a:hover { color: var(--ink); }
+
+.top { border-bottom: 1px solid var(--line); }
+.top .in, main, .pie .in { max-width: 780px; margin: 0 auto; padding: 0 20px; }
+.top .in { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
+.top img { height: 34px; width: auto; display: block; }
+.top nav { display: flex; gap: 18px; font-size: 15px; font-weight: 600; }
+.top nav a { color: var(--muted); text-decoration: none; }
+.top nav a[aria-current="page"], .top nav a:hover { color: var(--ink); }
+
+main { padding-top: 48px; padding-bottom: 72px; }
+.etiqueta {
+  display: inline-block;
+  font: 600 12.5px/1 'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--or-ink);
+  background: var(--or-soft);
+  border: 1px solid #FFD596;
+  border-radius: 999px;
+  padding: 7px 12px;
+}
+h1 { font-size: clamp(32px, 6vw, 46px); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; margin: 18px 0 10px; }
+.fecha { color: var(--muted); font-size: 15px; margin: 0 0 28px; }
+.resumen {
+  background: var(--paper);
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin: 0 0 36px;
+}
+.resumen p { margin: 0 0 8px; }
+.resumen p:last-child { margin: 0; }
+h2 { font-size: 23px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; margin: 44px 0 12px; }
+h3 { font-size: 18px; font-weight: 700; margin: 26px 0 8px; }
+p, li { color: #33333A; }
+ul, ol { padding-left: 22px; }
+li { margin: 6px 0; }
+strong { color: var(--ink); }
+.indice { columns: 2 220px; font-size: 15px; margin: 0 0 8px; padding-left: 20px; }
+.indice li { margin: 3px 0; break-inside: avoid; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0; }
+.tabla th, .tabla td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.tabla th { font-weight: 700; color: var(--ink); background: var(--paper); }
+.tabla-envoltura { overflow-x: auto; }
+mark.pc { background: #FFE2B3; color: var(--ink); padding: 0 4px; border-radius: 4px; }
+
+.pie { background: var(--dark); color: var(--dark-muted); font-size: 14.5px; padding: 32px 0; }
+.pie .in { display: flex; flex-wrap: wrap; gap: 14px 24px; justify-content: space-between; }
+.pie a { color: #F5F5F7; }
+
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .top nav { gap: 12px; font-size: 14px; }
+  .top img { height: 30px; }
+  main { padding-top: 32px; }
+}
