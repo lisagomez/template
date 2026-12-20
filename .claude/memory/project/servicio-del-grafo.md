@@ -1,10 +1,24 @@
 # Servicio del grafo: en qué quedamos
 
-**Al día al:** 2026-12-16
+**Al día al:** 2026-12-20
 
-> Goal compilado el 2026-12-16 con `/goal-compiler`, en `main` por el #446 y **sin lanzar**. Pide traer el grafo de
-> Hermes con su historia (servicio Python, `grafo-a2a`, `grafo-gate` y seed completo) y servir los 19 dominios de la
-> fuente única. Spec, grafo y bloque `/goal`: `docs/goals/grafo-servicio*`.
+> **Construido y en `main` por el #448** (fusionado el 2026-12-20). `grafo/` es un sistema de la casa: sirve los 19
+> dominios en 0.4.0, responde lo mismo que el motor TS y guarda en su propio Postgres. Tiene A2A y MCP por vertical y
+> el CLI `grafo-pp-cli`. Documento maestro: `grafo/GRAFO.md`. Reporte: `docs/goals/grafo-servicio-reporte.md`.
+> El laboratorio firmó el 2026-12-17 los cinco CDC, la AISIA con su C3 dentro (`AISIA-grafo.md`) y la excepción de la
+> constitución. El índice de lo firmado está en `docs/goals/grafo-servicio-propuestas/indice.md`.
+>
+> **Abierto:**
+> - **El CDC del CI.** El commit `0a21e064` puso `uv 0.13.12` en el trabajo `resto` de `gates.yml` y dijo «el PR no
+>   se fusiona hasta firmar su entrada en la bitácora». Se fusionó con el #448 **sin esa entrada**: ni firmada ni
+>   redactada en `main`. Es el mismo hueco del 2026-11-28 (`aprendizajes-gobernanza.md`). Falta redactarla y que el
+>   laboratorio la firme.
+> - **El incidente del 2026-12-16**, por las claves de prueba que quedaron en la transcripción (`INCIDENTES.md`). Ya
+>   está su gate, `prueba:grafo`; faltan su caso C2 y su aprendizaje, y los dos son CDC.
+> - **La conversación con un modelo real** quedó «no medido» (decisión del 2026-12-17). Antes de producción hace falta
+>   una corrida con un modelo real y el grafo caído.
+>
+> El goal se compiló el 2026-12-16 (#446). Spec, grafo y bloque `/goal`: `docs/goals/grafo-servicio*`.
 
 **Lo que decidió el laboratorio el 2026-12-16** (literales en el spec):
 - Desarrollarlo en este repo, con:
@@ -29,8 +43,6 @@
 - `~/code/a2aboths` y `~/code/hermes-ref` son anteriores al pin (PR #325 de Hermes). Hermes se lee del remoto en
   `e122f54`.
 
-**Al lanzarlo:**
-- Se pega el bloque de `docs/goals/grafo-servicio-goal.txt` (2880 caracteres), nunca el spec.
-- Se trabaja en el worktree `.claude/worktrees/grafo-servicio`, rama `grafo/servicio-python`.
-- **La carpeta principal todavía guarda las tres copias sin versionar**, idénticas a las de `main`. Hay que borrarlas
-  antes de traer `main`: medido el 2026-12-16, git aborta aunque el contenido sea el mismo.
+**Las copias sin versionar de la carpeta principal**: git aborta el pull aunque el contenido sea idéntico (medido el
+2026-12-16 y otra vez el 2026-12-20). El 20/12 se borraron al traer `main`, con respaldo, y quedaron las de `main`. Dos
+eran idénticas; el grafo local era el compilado, anterior a los estados y al post-mortem.
