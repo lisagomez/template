@@ -1,7 +1,7 @@
 # Propuestas del goal grafo-servicio: firmadas
 
-El laboratorio firmó el 2026-12-17 todo lo que quedaba aquí. Cada propuesta pasó a su registro y su borrador se borró;
-el agente no firmó nada.
+El laboratorio firmó el 2026-12-17 todo lo que quedaba aquí, y el 2026-12-20 el CDC del CI. Cada propuesta pasó a su
+registro y su borrador se borró; el agente no firmó nada.
 
 | Lo que se firmó | Dónde está ahora |
 |---|---|
@@ -12,6 +12,7 @@ el agente no firmó nada.
 | `prueba:grafo` en validate, `prueba:grafo:pg` inactivo y el seed en generados | `BITACORA-CDC.md`, entrada del 2026-12-17 «padrón: `prueba:grafo`…»; el parche se aplicó en el mismo commit |
 | La AISIA del grafo, con su C3 dentro (§2 bis) | `.claude/gobernanza/AISIA-grafo.md` |
 | La excepción del artículo 1, como la del ERP | `grafo/docs/constitucion.md` |
+| uv en el CI por pip con el hash del wheel; reemplaza el paso de `astral-sh/setup-uv` del #448 | `BITACORA-CDC.md`, entrada del 2026-12-20 «CI: uv 0.13.12 por pip…» |
 
 Aquí solo queda `cdc-gates-del-grafo.patch`, porque la entrada firmada del padrón lo cita. Es el mismo diff que entró
 con ella.

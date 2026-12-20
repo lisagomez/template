@@ -22,11 +22,13 @@
  * la imagen: el log la imprime. El permiso de los espacios de nombres se abre solo en esta maquina desechable; sin el,
  * el render no corre (nunca corre con red), y sus pruebas caen.
  *
- * uv (CDC del 2026-12-18): `prueba:grafo` prepara sus entornos de Python con uv desde locks con hashes, y la imagen del
+ * uv (CDC del 2026-12-20): `prueba:grafo` prepara sus entornos de Python con uv desde locks con hashes, y la imagen del
  * runner no lo trae (sin el, exit 127 en el CI del #448). Va solo en `resto`, que es donde corre ese gate: los shards de
- * `tools` no lo usan. Version exacta, la misma que en la maquina del laboratorio; `require-checksums` exige el checksum
- * que la action trae incluido para esa version (cotejado con el que publica uv), y sin cache: los entornos se rehacen
- * de los locks en cada corrida. Python 3.12 lo pone la imagen del runner; `valida.sh` lo pide explicito.
+ * `tools` no lo usan. Se instala con el pip de la imagen, como los locks del grafo: version exacta, la misma que en la
+ * maquina del laboratorio, y el hash del wheel que publica PyPI (`--require-hashes`; otro archivo no se instala), sin
+ * cache y en una carpeta propia (`--target`), sin tocar el Python del sistema. No va por una action: GitHub solo deja
+ * correr `actions/checkout` y `actions/setup-node` en este repo (CDC del 2026-10-22), y la de uv que entro el
+ * 2026-12-18 dejo el workflow sin arrancar (`startup_failure`). Python 3.12 lo pone la imagen; `valida.sh` lo pide.
  */
 import { gatesDelPerfil, inactivos, MANIFIESTO } from './gates.mjs';
 
@@ -54,14 +56,14 @@ export const SISTEMA = {
   apt: ['ffmpeg'],
   sysctl: 'kernel.apparmor_restrict_unprivileged_userns=0',
   uv: '0.13.12',
+  // El wheel manylinux x86_64 de uv 0.13.12 en PyPI (subido el 2026-12-01), el que pip elige en el runner.
+  uvHash: 'sha256:b474962e22ab0a1ee00921698763df427e944c166e27b0699c7f87db4dc80f7a',
 };
 
 /** Comprobadas con `git ls-remote` el 2026-10-22: las etiquetas son ligeras y apuntan a estos commits. */
 export const ACCIONES = {
   checkout: { uso: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', version: 'v7.0.1' },
   setupNode: { uso: 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1', version: 'v7.1.0' },
-  // Comprobada con `git ls-remote` el 2026-12-18: etiqueta ligera, publicada el 2026-12-03.
-  setupUv: { uso: 'astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951', version: 'v10.4.2' },
 };
 export const RUNNER = 'ubuntu-24.04';
 
@@ -162,12 +164,13 @@ export function proyectaGithub(manifiesto, paquete, perfil = 'validate') {
     '      SELECCION: ${{ needs.plan.outputs.seleccion }}',
     '    steps:',
     ...PASOS_DE_GATES(nodo),
-    '      # uv para `prueba:grafo`: version exacta, checksum incluido en la action y sin cache (scripts/lib/ci.mjs).',
-    `      - uses: ${ACCIONES.setupUv.uso} # ${ACCIONES.setupUv.version}`,
-    '        with:',
-    `          version: '${SISTEMA.uv}'`,
-    "          require-checksums: 'true'",
-    "          enable-cache: 'false'",
+    '      # uv para `prueba:grafo`: por pip, version exacta y hash del wheel, sin actions de terceros (scripts/lib/ci.mjs).',
+    '      - run: |',
+    '          d="$RUNNER_TEMP/uv"',
+    `          echo 'uv==${SISTEMA.uv} --hash=${SISTEMA.uvHash}' > "$d.txt"`,
+    '          python3 -m pip install --disable-pip-version-check --no-cache-dir --no-deps --only-binary :all: --require-hashes --target "$d" -r "$d.txt"',
+    '          echo "$d/bin" >> "$GITHUB_PATH"',
+    '          "$d/bin/uv" --version',
     `      - run: node scripts/corre-gates.mjs ${perfil} --sigue --excepto prueba:tools`,
     '  tools:',
     '    needs: plan',
