@@ -12,9 +12,8 @@
 > - ~~El CDC del CI~~: cerrado el 2026-12-20 con el #451. El paso con `astral-sh/setup-uv` dejaba el workflow sin
 >   arrancar (el repo solo permite `actions/checkout` y `actions/setup-node`); ahora uv entra por pip con el hash del
 >   wheel, con su CDC firmado.
-> - **El incidente del 2026-12-16**, por las claves de prueba que quedaron en la transcripción (`INCIDENTES.md`). Su
->   gate, `prueba:grafo`, corre en `validate` y en el CI. El cierre está propuesto en la rama `grafo/cierre-incidente`
->   (2026-12-20) y espera al laboratorio.
+> - ~~El incidente del 2026-12-16~~: cerrado el 2026-12-20, con su entrada de cierre en `INCIDENTES.md` (gate,
+>   aprendizaje firmado y caso de regresión corrido en frío).
 > - **La conversación con un modelo real** quedó «no medido» (decisión del 2026-12-17). Antes de producción hace falta
 >   una corrida con un modelo real y el grafo caído.
 >

@@ -103,3 +103,14 @@ escribió.
   - Gate: pendiente. Que una suite que corra `test_secretos.py` entre al padrón (el grafo necesita Docker, como
     `erp:prueba`: candidato a inactivo declarado), o un gate de prueba sin Docker para él.
   - Riesgo residual: ninguno sobre las claves expuestas, que murieron con el contenedor.
+
+### 2026-12-20 — Cierre del incidente del 2026-12-16 (dos claves del Postgres de prueba del grafo, impresas en la transcripción) — vector cerrado
+- **Qué pasó**: el de la entrada del 2026-12-16, que esta cierra sin editarla.
+- **Cierre** (las tres, o no está cerrado):
+  - Caso de regresión: en `golden-sets`. Su traza es el commit de `corridas.md` de su corrida en frío: `02406e62`,
+    VERDE-PLUS, con dos desviaciones anotadas allí.
+  - Aprendizaje: `.claude/rules/aprendizajes-gobernanza.md`, entrada del 2026-08-23 sobre los secretos en pantalla,
+    viñeta «2026-12-16, otra puerta». Firmado en la bitácora el 2026-12-20.
+  - Gate: `prueba:grafo` corre `test_secretos.py`, en `validate` desde el 2026-12-17 (entrada del padrón firmada ese
+    día) y en el CI de GitHub desde el 2026-12-20 (#451). La entrada del 2026-12-16 decía «pendiente»: ya no lo está.
+  - Riesgo residual: ninguno. Las claves expuestas murieron con su contenedor.
