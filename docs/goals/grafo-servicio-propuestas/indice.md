@@ -22,9 +22,5 @@ Lo retirado antes de firmar: `cdc-documento-maestro.md` (el laboratorio se qued�
 `riesgo-migracion-superusuario.md` (se rediseñó: la llave maestra solo está en la instalación). La nota de identidad de
 Hermes pasó a `grafo/docs/identidad.md` como referencia.
 
-Para cerrar el incidente de abajo: el aprendizaje se firmó el 2026-12-20 (tabla de arriba), y queda
-`cierre-incidente-2026-12-16.md`, el borrador de la entrada que lo cierra en `INCIDENTES.md`. Se anexa tras la corrida
-en frío de su caso de regresión.
-
-Sigue abierto: el incidente de las claves de prueba (`.claude/gobernanza/INCIDENTES.md`, 2026-12-16). El gate que pide
-su cierre, `prueba:grafo`, ya está en el padrón; el caso C2 y el aprendizaje son CDC pendientes.
+El incidente de las claves de prueba (`.claude/gobernanza/INCIDENTES.md`, 2026-12-16) se cerró el 2026-12-20, con
+su entrada de cierre en el mismo registro: el gate, el aprendizaje firmado y su caso de regresión corrido en frío.

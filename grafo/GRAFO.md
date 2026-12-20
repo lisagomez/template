@@ -148,7 +148,7 @@ La historia y lo firmado, en orden:
 | 2026-09-26 | La medición del grafo de Hermes frente a la spec 004, con la recomendación D | `grafo/docs/historia/medicion-hermes-2026-09/` y `docs/SDD-grafo-hermes-a-template.md` |
 | 2026-09-27 | La spec 004, construida por el PRP-005: el motor TS y la fuente única | `.claude/specs/004-grafo-de-conocimiento/` y `.claude/PRPs/PRP-005-grafo-de-conocimiento-al-golden-path.md` |
 | 2026-12-16 | El goal que trajo este servicio a la casa: spec, reporte, evidencia y propuestas | `docs/goals/grafo-servicio.md` y `docs/goals/grafo-servicio-*` |
-| 2026-12-16 | El incidente de las claves de prueba, abierto | `.claude/gobernanza/INCIDENTES.md` |
+| 2026-12-16 | El incidente de las claves de prueba, cerrado el 2026-12-20 | `.claude/gobernanza/INCIDENTES.md` |
 | 2026-12-17 | Lo firmado: la AISIA con su C3, los cinco CDC y la excepción de la constitución | `.claude/gobernanza/AISIA-grafo.md`, `.claude/gobernanza/BITACORA-CDC.md` y `grafo/docs/constitucion.md` |
 
 Las decisiones y los cambios frente a Hermes están en `grafo/docs/decisiones.md`; la identidad para Hermes, en
