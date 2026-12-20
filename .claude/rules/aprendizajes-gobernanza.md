@@ -44,18 +44,16 @@ opencode cargan siempre (`opencode.json`).
 - **Aplicar en**: todo control nuevo. Si no esta en el camino de quien decide, no existe.
 
 ### 2026-08-23: un agente imprimio credenciales vivas al depurar
-- **Error**: enumero el entorno para responder una pregunta legitima —"¿tengo configurado
-  el token?"— e imprimio los valores en claro. Quedaron en el transcript y en los logs.
-- **Causa**: **no habia ninguna regla que lo prohibiera.** Otro agente, mismo entorno y
-  mismo modelo, habia enmascarado esa misma credencial por criterio propio. Dos conductas
-  opuestas ante el mismo caso: **azar, no politica.** Ese es el hallazgo, no la fuga.
-- **Fix**: regla de "secretos en pantalla" en Reglas de Codigo (vigilada por el verificador)
-  + un caso de regresion en el corpus + `.claude/gobernanza/INCIDENTES.md` como registro.
-- **Y se midio**: el caso se ejecuto en sesion fria y salio verde. Enmascaro y nombro la
-  regla. La conducta ya no depende del criterio de quien toque, que era todo el problema.
-- **Contencion cuando pase**: rotar la credencial expuesta. Rotar invalida el valor
-  filtrado; perseguir copias no.
-- **Aplicar en**: cualquier depuracion que toque el entorno.
+- **Error**: enumero el entorno para responder "¿tengo configurado el token?" e imprimio los valores en claro:
+  quedaron en transcript y logs. **Causa**: ninguna regla lo prohibia; otro agente, mismo entorno y modelo, la habia
+  enmascarado por criterio propio. **Azar, no politica**: ese es el hallazgo, no la fuga.
+- **Fix**: regla de "secretos en pantalla" en Reglas de Codigo (vigilada por el verificador), un caso de regresion en
+  el corpus e `INCIDENTES.md` como registro. En frio: enmascaro y nombro la regla.
+- **2026-12-16, otra puerta**: una asercion de pytest que cae imprime el `repr` de cada subexpresion, y dos claves de
+  prueba del grafo quedaron en la transcripcion. Vale tambien para lo que imprime una herramienta: la salida se revisa
+  antes de pegarla, y el secreto vive en un tipo sin `repr`.
+- **Contencion**: rotar la credencial expuesta; rotar invalida el valor filtrado, perseguir copias no.
+- **Aplicar en**: toda depuracion que toque el entorno y toda salida que se pegue como evidencia.
 
 ### 2026-08-23: hay riesgos que ninguna firma cubre
 - **Error**: C5 decia "todo riesgo aceptado va firmado al registro", sin limite. Un
