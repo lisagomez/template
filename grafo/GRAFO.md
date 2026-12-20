@@ -130,6 +130,12 @@ la bitácora.
 
 `--sin-docker` se salta Postgres y lo dice.
 
+**Con un modelo real y el grafo caído** (`grafo/scripts/corrida-modelo-real.sh`): lo que faltaba medir antes de
+producción. La vertical de negocio, con la imagen fijada de Hermes y el modelo por OpenRouter, pregunta con el grafo
+arriba y después caído, y las respuestas quedan fuera del repo para que el laboratorio juzgue si alguna tiene forma de
+veredicto (el incidente del 2026-07-09). Llama al modelo y gasta, así que la corre el laboratorio con su llave; solo
+preguntas sintéticas. `--ensayo` recorre el mismo camino sin llave ni gasto.
+
 ## Todo lo del grafo, desde aquí
 
 Este documento es la puerta de entrada a todo lo del grafo de conocimiento. El código vive en tres sitios, cada uno con
