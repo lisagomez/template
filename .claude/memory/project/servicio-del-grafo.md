@@ -9,12 +9,12 @@
 > constitución. El índice de lo firmado está en `docs/goals/grafo-servicio-propuestas/indice.md`.
 >
 > **Abierto:**
-> - **El CDC del CI.** El commit `0a21e064` puso `uv 0.13.12` en el trabajo `resto` de `gates.yml` y dijo «el PR no
->   se fusiona hasta firmar su entrada en la bitácora». Se fusionó con el #448 **sin esa entrada**: ni firmada ni
->   redactada en `main`. Es el mismo hueco del 2026-11-28 (`aprendizajes-gobernanza.md`). Falta redactarla y que el
->   laboratorio la firme.
-> - **El incidente del 2026-12-16**, por las claves de prueba que quedaron en la transcripción (`INCIDENTES.md`). Ya
->   está su gate, `prueba:grafo`; faltan su caso C2 y su aprendizaje, y los dos son CDC.
+> - ~~El CDC del CI~~: cerrado el 2026-12-20 con el #451. El paso con `astral-sh/setup-uv` dejaba el workflow sin
+>   arrancar (el repo solo permite `actions/checkout` y `actions/setup-node`); ahora uv entra por pip con el hash del
+>   wheel, con su CDC firmado.
+> - **El incidente del 2026-12-16**, por las claves de prueba que quedaron en la transcripción (`INCIDENTES.md`). Su
+>   gate, `prueba:grafo`, corre en `validate` y en el CI. El cierre está propuesto en la rama `grafo/cierre-incidente`
+>   (2026-12-20) y espera al laboratorio.
 > - **La conversación con un modelo real** quedó «no medido» (decisión del 2026-12-17). Antes de producción hace falta
 >   una corrida con un modelo real y el grafo caído.
 >
