@@ -24,8 +24,7 @@
 - [Imprenta de CLIs](project/imprenta-de-clis.md) — MCP 20363 tok/sesión; `actualiza:imprenta`; binario y skills van juntos.
 - [Extractor documental](project/extractor-documental.md) — spec 010; A2A sin publicar; falta corpus real; cola en GPU AMD medida (`ocr-gpu-rocm`).
 - [Trayectorias](project/trayectorias.md) — spec 011; una tanda ~20 USD; errores = total ÷ total.
-- [Turno 25](project/turno25-marca-y-banco.md) — marca única y banco de motores; abierto: marca v1.1.
-- [turno25.com](project/landing-turno25-com.md) — en vivo en la 3.ª cuenta de Cloudflare, código fuera del repo; aviso v1.2 revisado; PRP-027 (CRM) pendiente.
+- [Turno 25](project/turno25-marca-y-banco.md) — marca, banco y turno25.com; abierto: v1.1 y PRP-027.
 - [Plataforma t25](project/plataforma-t25.md) — 0.8.0, workspaces en D1; goal 1 del entregable hecho (15/12), sin PR ni validate final; loopback.
 - [Primer cliente](project/laboratorio-primer-cliente.md) — spec 020 (#398), solo documentos; sigue la fase 0.
 - [Editor de landings](project/editor-de-landings.md) — PRP-014 en main (#300), Plano (PRP-015) por el #305; los pendientes son del laboratorio.
