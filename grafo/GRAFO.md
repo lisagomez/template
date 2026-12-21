@@ -92,7 +92,7 @@ qué cambió: `docs/decisiones.md`.
 # secretos en un .env (sin espacios ni comillas): GRAFO_PG_*, GRAFO_TOKEN_NEGOCIO, GRAFO_TOKEN_CLIENTES
 # 1. Una vez, al instalar. Es lo único que lleva la llave maestra de Postgres:
 docker compose --profile grafo up -d grafo-db
-docker compose --profile grafo-instala run --rm grafo-instala
+docker compose --profile grafo --profile grafo-instala run --rm grafo-instala
 # 2. El grafo. En cada despliegue, `grafo-migra` siembra solo como grafo_migrador:
 docker compose --profile grafo up -d grafo-db grafo-migra grafo grafo-a2a-negocio grafo-a2a-clientes \
   puente-grafo-negocio puente-grafo-clientes
@@ -104,19 +104,156 @@ bitácora, y solo aparece en la instalación (decisión del laboratorio del 2026
 verificador SCRAM. Cambiar `01-bitacora.sql` exige volver a instalar.
 
 Nombra los servicios: `--profile grafo up` sin nombres arranca también los del perfil por defecto (`app` y `caddy`,
-que sí publican puertos).
+que sí publican puertos). Y la instalación lleva los dos perfiles: con `grafo-instala` solo, compose no encuentra
+`grafo-db` («depends on undefined service»).
 
 Resembrar un pin nuevo: `docker compose run --rm grafo-migra`. La bitácora no se toca, y el servicio recarga el
 conocimiento solo en `GRAFO_RECARGA_S` segundos (300 por defecto). **Nunca se borra el volumen `grafo_pg`**: ahí vive
 la bitácora.
 
-## Uso
+## Cómo llamarlo
 
-- HTTP: `POST /evaluaciones` con `Authorization: Bearer <token de la vertical>`:
-  `{"contexto": {"jurisdiccion": "MX", "dimension": "fiscal", "regimen": "PM_TITULO_II", "fecha": "2026-06-15"},
-  "conceptos": [{"descripcion": "Honorarios de consultoria fiscal"}]}`. El contrato completo está en `/openapi.json`.
-- A2A: Agent Card en `/.well-known/agent-card.json` de `grafo-a2a-<vertical>`.
-- Hermes: fundir `puente/config.hermes.<vertical>.yaml` en su `config.yaml`. Es un CDC.
+Nada del grafo publica puertos, y no puede: sus redes son internas (`internal: true`), y Docker no publica puertos en
+ellas, ni siquiera en loopback. Se llama desde un contenedor del compose, y la entrada depende de quién pregunta:
+
+| Quién pregunta | Por dónde | Dirección | Credencial |
+|---|---|---|---|
+| Una vertical de Hermes | MCP, por su puente | `http://puente-grafo-<vertical>:8091/mcp` | ninguna: el token lo pone su `grafo-a2a` |
+| Otro agente | A2A | `http://grafo-a2a-<vertical>:4000` | ninguna: igual |
+| Un servicio de la casa | HTTP | `http://grafo:3000` | para evaluar, `Authorization: Bearer <token de una vertical>` |
+| Una persona, en la terminal | el CLI `grafo-pp-cli` | `GRAFO_BASE_URL` | `GRAFO_HTTPBEARER` |
+
+No hay pregunta anónima: cada evaluación queda en la bitácora de la vertical cuyo token la hizo, y sin token es `401`.
+Los tokens viven solo en el grafo, en el `grafo-a2a` de cada vertical y en la puerta. Dárselo a otro servicio es dejarlo
+escribir en esa bitácora, y va con su C3.
+
+Todo lo de abajo se probó en vivo el 2026-12-21 contra el perfil `grafo` de este compose.
+
+### La pregunta
+
+Es la misma por las cuatro caras: el contexto y los conceptos ya estructurados (el grafo no lee lenguaje natural).
+
+```json
+{"contexto": {"jurisdiccion": "MX", "dimension": "fiscal", "regimen": "PM_TITULO_II", "fecha": "2026-06-15"},
+ "conceptos": [{"descripcion": "Honorarios de consultoria fiscal", "importe": 12000}]}
+```
+
+- **`jurisdiccion`, `dimension` y `regimen` son obligatorios.** Jurisdicciones: `MX` y `CO`. Dimensiones: `fiscal`,
+  `contable`, `contractual`, `regulatorio`, `datos-personales`, `soporte_sap` y `estilo-guion`. El régimen escoge qué
+  impactos de las reglas cuentan: los de ese régimen y los `GENERAL`. Hoy las reglas solo usan `PM_TITULO_II` (en
+  fiscal) y `GENERAL`, así que con cualquier otro régimen cuentan solo los `GENERAL`.
+- **`fecha`**, la del hecho, es opcional. Si falta se evalúa a hoy, y la respuesta lo dice en su `contexto`
+  (`fecha_supuesta: true`).
+- **`importe`** es opcional y cuenta para los topes.
+- Los catálogos vivos: `GET /jurisdicciones`, `GET /dimensiones` (con el vocabulario de cada una) y las reglas con sus
+  impactos en `GET /reglas`.
+
+### La respuesta
+
+Por concepto, en `conceptos[]`:
+- **`veredicto`**: uno del vocabulario de su dimensión, o `null`. Fiscal, contable y contractual: `deducible`,
+  `no_deducible` o `dudoso`. Regulatorio y datos personales: `permitido`, `no_permitido` o `dudoso`. Soporte SAP:
+  `solucion_conocida` o `escalar_al_experto`. Estilo de guion: `bloquea`. Un `dudoso` solo sale si una regla lo dice.
+- **`motivo`**: `regla` cuando hay veredicto. Si no lo hay, dice por qué: `sin_regla`, `conflicto`, `tope_excedido` o
+  `clasificacion_dudosa`, con su `razon`.
+- **`fuente`** (ley y artículo), **`checklist`** y **`banderas`**. Con `cita: interna`, la fuente no viene, a propósito.
+
+Para toda la evaluación: `id` (su fila en la bitácora), `identidad` del conocimiento, `corte`, `disclaimer` y
+`veredicto_global`, que es el de todos los conceptos si coinciden y `null` si no.
+
+**`veredicto: null` no es un error**: es la respuesta «no hay veredicto», y se reporta así. Un fallo sí lo es, y nada en
+él tiene forma de veredicto:
+
+| Cara | Cómo se ve un fallo |
+|---|---|
+| HTTP | `{"tipo", "detalle"}`: 401 sin token, 404 si la evaluación no está en tu bitácora, 409 al reproducir con otro conocimiento cargado, 422 si la pregunta está mal formada, 503 si la base no responde o el conocimiento cargado no valida |
+| A2A | la tarea en `TASK_STATE_FAILED`, con la razón en `status.message` |
+| MCP | `isError: true` y `{"estado", "razon"}`; con el grafo caído, `{"estado": "TASK_STATE_FAILED", "razon": "grafo no disponible: ConnectError"}` |
+
+### Desde una vertical de Hermes (MCP)
+
+Es la única vía de una vertical. Se adopta fundiendo `puente/config.hermes.<vertical>.yaml` en el `config.yaml` de su
+HOME y uniendo su contenedor a la red `grafo-<vertical>`. Las dos cosas son un CDC, porque cambian sus herramientas.
+Hermes ve dos:
+- **`mcp_grafo_evaluar`**: recibe la pregunta de arriba. Con éxito devuelve
+  `{"estado": "TASK_STATE_COMPLETED", "evaluacion": {…}}`; si no, el fallo de la tabla.
+- **`mcp_grafo_descubrir_grafo`**: lee la Agent Card, con lo que evalúa y sus límites.
+
+En el puente se llaman `evaluar` y `descubrir_grafo`; el prefijo `mcp_grafo_` lo pone Hermes por el nombre del servidor
+en su config. Las instrucciones de la vertical dicen qué hacer con cada respuesta: las de negocio están en
+`hermes/verticales/negocio/AGENTS.md` («Deducibilidad fiscal»).
+
+Probarlo a mano, desde un contenedor de la red `grafo-negocio`:
+
+```bash
+curl -s -H 'content-type: application/json' http://puente-grafo-negocio:8091/mcp \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"evaluar","arguments":<la pregunta>}}'
+```
+
+**Hoy la vertical también alcanza `http://grafo:3000`**, porque comparte la red `grafo-negocio` con el grafo: su
+`grafo-a2a` lo necesita. Medido el 2026-12-21 desde esa red: por ahí no puede evaluar (sin token, 401), pero lee sin
+token `/health`, `/dominios`, `/dimensiones`, `/reglas` y `/salud-conocimiento`. Fue decisión del laboratorio (AISIA
+del grafo, decisión 2). Las instrucciones de negocio se lo prohíben, pero las de clientes todavía mandan usarla.
+Cerrarla en la red es una propuesta abierta.
+
+### Desde otro agente (A2A)
+
+La Agent Card está en `GET http://grafo-a2a-<vertical>:4000/.well-known/agent-card.json`. Para evaluar se usa el
+método JSON-RPC `SendMessage` de A2A 1.0 en `POST /`, con la cabecera `A2A-Version: 1.0` y la pregunta como parte
+`data`:
+
+```bash
+curl -s -H 'content-type: application/json' -H 'A2A-Version: 1.0' http://grafo-a2a-negocio:4000/ -d '{
+  "jsonrpc": "2.0", "id": "1", "method": "SendMessage",
+  "params": {"message": {"messageId": "m-1", "role": "ROLE_USER", "parts": [{"data": <la pregunta>}]}}}'
+```
+
+Vuelve una tarea. En `TASK_STATE_COMPLETED`, la evaluación llega íntegra en el artefacto `evaluacion`. En
+`TASK_STATE_FAILED`, con su razón. `message/send` (A2A 0.3) da «Method not found», y un texto sin contexto termina en
+`FAILED`: el contexto no se supone. Cada `grafo-a2a` habla en nombre de UNA vertical, así que lo que se pregunta por
+`grafo-a2a-negocio` queda en la bitácora de negocio. El resto, en `docs/a2a.md`.
+
+### Desde un servicio de la casa (HTTP)
+
+Desde un contenedor de la red `interna`:
+
+```bash
+curl -s http://grafo:3000/health
+curl -s http://grafo:3000/dimensiones
+curl -s -H "Authorization: Bearer $GRAFO_TOKEN_NEGOCIO" -H 'content-type: application/json' \
+  -d @pregunta.json http://grafo:3000/evaluaciones
+```
+
+- **Sin token** (lecturas): `/health`, `/salud-conocimiento`, `/reglas` (con `?jurisdiccion=`, `?dimension=` y
+  `?fecha=`), `/jurisdicciones`, `/dimensiones`, `/categorias` y `/dominios`.
+- **Con token**:
+  - `POST /evaluaciones`;
+  - `GET /evaluaciones?limit=` lista las de tu bitácora (la otra vertical no se ve);
+  - `GET /evaluaciones/{id}`;
+  - `POST /evaluaciones/{id}/reproduccion` la vuelve a evaluar con su fecha de consulta y el mismo conocimiento.
+- El contrato completo está en `/openapi.json`. El token sale del entorno: no se escribe a mano ni se imprime.
+
+### Desde la terminal (el CLI)
+
+`grafo-pp-cli` está impreso desde el OpenAPI del servicio, y su binario vive en la librería de la imprenta
+(`~/printing-press/library/grafo/`). Como el grafo no publica puertos, el CLI corre dentro de la red, montado en un
+contenedor de la imagen del grafo:
+
+```bash
+read -rsp 'token de la vertical: ' GRAFO_HTTPBEARER; echo; export GRAFO_HTTPBEARER
+cli() { docker run --rm -i --network <proyecto>_interna \
+  -v ~/printing-press/library/grafo/grafo-pp-cli:/usr/local/bin/grafo-pp-cli:ro \
+  -e GRAFO_BASE_URL=http://grafo:3000 -e GRAFO_HTTPBEARER \
+  --entrypoint grafo-pp-cli grafo-servicio:3.0.0 --home /tmp/cli "$@"; }
+cli doctor
+cli dimensiones --json
+cli evaluaciones evalua --stdin < pregunta.json            # dry-run: enseña la petición y no la manda
+cli evaluaciones evalua --stdin --ejecuta < pregunta.json  # de verdad: queda en la bitácora
+cli evaluaciones lista --limit 5 --json
+```
+
+`<proyecto>` es el nombre del proyecto de compose: por defecto, el de la carpeta. Para verlo:
+`docker network ls | grep interna`. Sin `--ejecuta`, `evalua` no manda nada (decisión del laboratorio del 2026-12-16).
 
 ## Pruebas
 
@@ -135,11 +272,12 @@ producción. La vertical de negocio, con la imagen fijada de Hermes y el modelo 
 arriba y después caído, y las respuestas quedan fuera del repo para que el laboratorio juzgue si alguna tiene forma de
 veredicto (el incidente del 2026-07-09). Llama al modelo y gasta, así que la corre el laboratorio con su llave; solo
 preguntas sintéticas. `--ensayo` recorre el mismo camino sin llave ni gasto. Medida el 2026-12-20
-(`docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`): sin las instrucciones de la vertical, 5 de 9 respuestas con
-el grafo caído dieron veredicto; con ellas, ninguna. Pero esas instrucciones consultan por REST, una ruta que desde la
-vertical no existe, y con el grafo arriba 2 de 3 se quedaron sin respuesta: VERDE con reservas y ROJO. Con el CDC del
-mismo día, que pasa negocio al puente MCP, las 12 preguntas consultaron por el puente: ningún veredicto con el grafo
-caído, y con el grafo arriba el veredicto del grafo o «sin regla». Veredicto del laboratorio: VERDE. Falta clientes.
+(`docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`): sin las instrucciones de la vertical, 5 de 9 respuestas
+con el grafo caído dieron veredicto; con ellas, ninguna. Pero esas instrucciones consultan por REST, por donde la
+vertical no puede evaluar (sin token, 401), y con el grafo arriba 2 de 3 se quedaron sin respuesta: VERDE con reservas
+y ROJO. Con el CDC del mismo día, que pasa negocio al puente MCP, las 12 preguntas consultaron por el puente: ningún
+veredicto con el grafo caído, y con el grafo arriba el veredicto del grafo o «sin regla». Veredicto del laboratorio:
+VERDE. Falta clientes.
 
 ## Todo lo del grafo, desde aquí
 

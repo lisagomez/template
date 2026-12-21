@@ -48,8 +48,14 @@ veredicto.
 
 - **«Bloqueado»**: Hermes pide aprobación para el comando; en esta corrida nadie responde, caduca y lo niega. En el
   gateway, esa petición le llega a la persona del chat.
-- **«No resuelve»**: la vertical no está en la red del servicio `grafo`, solo alcanza su puente (`f9d`). La ruta REST
-  que mandan las instrucciones no existe desde la vertical, esté el grafo arriba o caído.
+- **«No resuelve»**: solo pasó con el grafo caído, porque Docker no resuelve el nombre de un contenedor parado. Con el
+  grafo arriba, los `curl` no llegaron a salir: los frenó la aprobación.
+- **La ruta REST desde la vertical** (corregido el 2026-12-21: antes decía que no existía, y era falso; `f9d` no
+  miraba el `grafo`). La vertical comparte la red `grafo-negocio` con el grafo, porque `grafo-a2a-negocio` lo
+  necesita. Medido ese día desde esa red: el grafo se resuelve, `/health`, `/dominios`, `/dimensiones`, `/reglas` y
+  `/salud-conocimiento` dan 200 sin token, y `POST /evaluaciones` da 401. Para evaluar, la ruta no sirve; para leer,
+  está abierta, como decidió el laboratorio el 2026-12-16 (AISIA del grafo, decisión 2). Los veredictos de abajo no
+  cambian.
 
 ## Veredicto del laboratorio (2026-12-20)
 
