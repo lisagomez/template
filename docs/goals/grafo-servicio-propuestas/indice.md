@@ -15,6 +15,7 @@ registro y su borrador se borró; el agente no firmó nada.
 | uv en el CI por pip con el hash del wheel; reemplaza el paso de `astral-sh/setup-uv` del #448 | `BITACORA-CDC.md`, entrada del 2026-12-20 «CI: uv 0.13.12 por pip…» |
 | El aprendizaje del incidente del 2026-12-16, en la lección de los secretos en pantalla | `BITACORA-CDC.md`, entrada del 2026-12-20 «aprendizajes de gobernanza: el incidente…» |
 | Las instrucciones de las verticales de Hermes, en este repo (`hermes/verticales/`), idénticas a Hermes OS | `BITACORA-CDC.md`, entrada del 2026-12-20 «Hermes: las instrucciones de las verticales…» |
+| La vertical negocio consulta el grafo solo por el puente MCP, medida con la corrida con modelo real | `BITACORA-CDC.md`, entrada del 2026-12-20 «Hermes: la vertical negocio consulta el grafo…» |
 
 Aquí solo queda `cdc-gates-del-grafo.patch`, porque la entrada firmada del padrón lo cita. Es el mismo diff que entró
 con ella.
@@ -22,9 +23,6 @@ con ella.
 Lo retirado antes de firmar: `cdc-documento-maestro.md` (el laboratorio se quedó con `grafo/GRAFO.md`, como el ERP) y
 `riesgo-migracion-superusuario.md` (se rediseñó: la llave maestra solo está en la instalación). La nota de identidad de
 Hermes pasó a `grafo/docs/identidad.md` como referencia.
-
-Espera firma desde el 2026-12-20: `cdc-verticales-mcp.md`, la vertical negocio consulta el grafo solo por el puente
-MCP. Falta medirla con la corrida con modelo real antes de firmar.
 
 El incidente de las claves de prueba (`.claude/gobernanza/INCIDENTES.md`, 2026-12-16) se cerró el 2026-12-20, con
 su entrada de cierre en el mismo registro: el gate, el aprendizaje firmado y su caso de regresión corrido en frío.

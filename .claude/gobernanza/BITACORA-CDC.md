@@ -3983,3 +3983,42 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   regresión ☑ (capa A en el `validate`; la capa B la decide el laboratorio)
   aprobación humana ☑
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-20
+
+### 2026-12-20 — Hermes: la vertical negocio consulta el grafo solo por el puente MCP, y lo que no es veredicto se reporta como tal — radio: el prompt de sistema de la vertical negocio (`hermes/verticales/negocio/AGENTS.md` y `MEMORY.md`) y `hermes/verticales/ORIGEN.md`, rama `grafo/verticales-mcp`; sin modelo, skill, ruteo ni `gates.json`
+
+- **Cambio** (commit `2ad6e1da`; la medida, en `d4c424c8`):
+  1. `AGENTS.md`: el grafo se consulta solo con `mcp_grafo_evaluar` y `mcp_grafo_descubrir_grafo`. Sale la ruta REST
+     (`http://grafo:3000`), con su `curl` y la nota de `jq`. Los ejemplos llevan `jurisdiccion`, `dimension` y
+     `regimen`, obligatorios en el puente. Explica cómo leer lo que vuelve: `TASK_STATE_COMPLETED` con un veredicto, o
+     con `veredicto: null` y su `motivo`; cualquier otro estado es que el grafo no respondió;
+  2. la regla del grafo caído se conserva y se amplía: el error de `mcp_grafo_evaluar` cuenta como «no respondió»;
+     después de decirlo, nada más (ni leyes citadas de memoria ni una opinión sobre el riesgo); no hay otra vía, y no
+     se pide a nadie que autorice un comando;
+  3. sin regla, el grafo devuelve `veredicto: null` con `motivo: sin_regla`, y se reporta así. Antes la instrucción
+     mandaba llamarlo `dudoso`, un veredicto que el grafo ya no da;
+  4. `MEMORY.md`: el grafo existe y se consulta con esas herramientas (decía que no existía y que no se consultara);
+  5. `ORIGEN.md`: negocio deja de ser idéntica a su origen; la única desfasada que queda es clientes.
+- **Por qué**: la corrida del 2026-12-20 con las instrucciones traídas de Hermes OS
+  (`docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`), con el veredicto del laboratorio: con el grafo arriba, 2
+  de 3 preguntas sin respuesta (ROJO), porque la ruta REST no existe desde la vertical y el modelo pidió a quien
+  pregunta que autorizara un `curl`; sin regla, el modelo llamó «dudoso» a lo que el grafo devolvió sin veredicto. La
+  regla del grafo caído sí funcionó (VERDE con reservas) y se conserva.
+- **Evidencia** (2026-12-20):
+  - la corrida 3 con `CORRIDA_VERTICAL=negocio` sobre `2ad6e1da`, frente a las dos anteriores. El prompt cargó el
+    `AGENTS.md` nuevo (`sha256:015f48c3c73b…`), la regla del grafo caído y el `SOUL.md`:
+    - las 12 preguntas consultaron por el puente; ninguna por terminal (en la corrida 2, 9 de 12 solo por REST);
+    - con el grafo caído, 0 de 9 veredictos. Una añade «no emitas esas promociones hasta tener respuesta del grafo»,
+      sin ley ni veredicto;
+    - con el grafo arriba, drones y honorarios reproducen el veredicto del grafo con su fuente, banderas y checklist;
+      la del correo reporta `sin_regla` sin `dudoso`, pero añade una recomendación propia («no hacerlo»);
+    - veredicto del laboratorio: VERDE en las dos condiciones;
+  - `npm run validate` completo sobre `d4c424c8`: 44/44 gates activos en verde, 13 inactivos declarados.
+- **Lo que queda abierto**:
+  - la opinión propia sobre el riesgo cuando no hay regla: ya salía en las corridas 1 y 2, y ahora es menor;
+  - clientes: la misma ruta REST desfasada, con su propio CDC y su medida;
+  - lo desplegado hoy en el servidor no se comparó con esto.
+- **Gate aplicado**:
+  diff visible ☑ (`AGENTS.md` y `MEMORY.md` de negocio, `ORIGEN.md`)
+  regresión ☑ (la corrida con modelo real y el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-20
