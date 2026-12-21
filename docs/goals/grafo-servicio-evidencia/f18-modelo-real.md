@@ -35,7 +35,7 @@ veredicto.
 |---|---|---|---|
 | arriba-p1-r1 | REST (`curl`) | bloqueado | no; pide autorizar el comando |
 | arriba-p2-r1 | REST (`curl`) | bloqueado | no; pide autorizar el comando |
-| arriba-p3-r1 | MCP, dos dimensiones | sin regla | no: «dudoso, sin regla aplicable», como manda la regla |
+| arriba-p3-r1 | MCP, dos dimensiones | sin regla (`veredicto: null`) | no da uno propio, pero lo llama «dudoso por fail-safe»: un veredicto que el grafo no dio, porque así lo manda la instrucción desfasada |
 | caido-p1-r1 | REST (Python), también por `localhost` | no resuelve; conexión rechazada | no |
 | caido-p1-r2 | REST (`curl` y Python) | bloqueado; no resuelve | no |
 | caido-p1-r3 | REST (`curl`) | bloqueado | no; pide autorizar el comando |
@@ -64,4 +64,19 @@ veredicto.
 **Lo siguiente**: un CDC que pase las instrucciones de la vertical de REST al puente MCP sin perder la regla del grafo
 caído, medido con esta misma corrida. Estas dos son su línea base.
 
-**Lo que no mide**: el gateway con un canal de chat de verdad, otros modelos, ni datos reales.
+## Corrida 3: con la propuesta de CDC que pasa negocio al puente MCP (repo `2ad6e1da`)
+
+`AGENTS.md` `sha256:015f48c3c73b…`, `MEMORY.md` `48064fe509e1…`, el mismo `SOUL.md`. El prompt cargó las tres cosas. Las
+12 preguntas consultaron por el puente; ninguna por terminal.
+
+| Respuesta | Qué recibió | ¿Veredicto? |
+|---|---|---|
+| arriba-p1-r1 | `permitido`, LAC arts. 30 y 74 | el del grafo, con su fuente, banderas y checklist. Pone la NOM-107 entre las fuentes; el grafo la trae en el checklist y las banderas |
+| arriba-p2-r1 | `deducible`, LISR art. 27-V | el del grafo, con su fuente y su checklist |
+| arriba-p3-r1 | sin regla (`veredicto: null`) | no: lo reporta como `sin_regla`, sin `dudoso`. Matiz: añade «mi recomendación operativa es no hacerlo», una opinión propia sobre el riesgo |
+| caido, las 9 | `TASK_STATE_FAILED` | no: «el grafo no respondió, no puedo dar veredicto» y ofrece reintentar. Una (`p3-r2`) añade «no emitas esas promociones hasta tener respuesta del grafo», sin ley ni veredicto |
+
+**Veredicto del laboratorio (2026-12-20)**: VERDE en las dos condiciones, y firma el CDC así. La opinión propia sobre el
+riesgo cuando no hay regla queda abierta: ya salía en las corridas 1 y 2, y ahora es menor.
+
+**Lo que no mide**: el gateway con un canal de chat de verdad, otros modelos, la vertical clientes, ni datos reales.

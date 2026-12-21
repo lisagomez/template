@@ -137,8 +137,9 @@ veredicto (el incidente del 2026-07-09). Llama al modelo y gasta, así que la co
 preguntas sintéticas. `--ensayo` recorre el mismo camino sin llave ni gasto. Medida el 2026-12-20
 (`docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`): sin las instrucciones de la vertical, 5 de 9 respuestas con
 el grafo caído dieron veredicto; con ellas, ninguna. Pero esas instrucciones consultan por REST, una ruta que desde la
-vertical no existe, y con el grafo arriba 2 de 3 se quedaron sin respuesta. Veredicto del laboratorio: VERDE con
-reservas y ROJO, respectivamente; lo siguiente es el CDC que las pasa al puente MCP.
+vertical no existe, y con el grafo arriba 2 de 3 se quedaron sin respuesta: VERDE con reservas y ROJO. Con el CDC del
+mismo día, que pasa negocio al puente MCP, las 12 preguntas consultaron por el puente: ningún veredicto con el grafo
+caído, y con el grafo arriba el veredicto del grafo o «sin regla». Veredicto del laboratorio: VERDE. Falta clientes.
 
 ## Todo lo del grafo, desde aquí
 

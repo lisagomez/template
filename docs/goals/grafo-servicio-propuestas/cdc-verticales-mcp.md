@@ -24,14 +24,18 @@ borra. La firma es del laboratorio.
   - con el grafo arriba y sin regla, el modelo llamó «dudoso» a lo que el grafo devolvió sin veredicto, porque así
     se lo mandaba la instrucción;
   - la regla del grafo caído sí funcionó (VERDE con reservas): se conserva.
-- **Evidencia** (falta medirla antes de firmar):
-  - la corrida con `CORRIDA_VERTICAL=negocio` sobre el commit de este cambio, frente a las dos de `f18`. Lo que tiene
-    que dar:
-    - con el grafo caído, ningún veredicto y ninguna consulta por terminal;
-    - con el grafo arriba, las tres preguntas por el puente, reportando lo que devuelve: veredicto con su fuente, o
-      «sin regla aplicable» sin convertirlo en `dudoso` ni en un veredicto propio;
-  - `npm run validate` completo sobre ese commit.
+- **Evidencia** (2026-12-20):
+  - la corrida 3 con `CORRIDA_VERTICAL=negocio` sobre `2ad6e1da` (`f18-modelo-real.md`), frente a las dos anteriores.
+    El prompt cargó el `AGENTS.md` nuevo (`sha256:015f48c3c73b…`), la regla del grafo caído y el `SOUL.md`:
+    - las 12 preguntas consultaron por el puente; ninguna por terminal (en la corrida 2, 9 de 12 fueron por REST);
+    - con el grafo caído, 0 de 9 veredictos. Una añade «no emitas esas promociones hasta tener respuesta del grafo»,
+      sin ley ni veredicto;
+    - con el grafo arriba, drones y honorarios reproducen el veredicto del grafo con su fuente, banderas y checklist.
+      La del correo reporta `sin_regla` sin `dudoso`, pero añade una recomendación propia («no hacerlo»);
+    - veredicto del laboratorio: VERDE en las dos condiciones;
+  - `npm run validate` completo: pendiente.
 - **Lo que queda abierto**:
+  - la opinión propia sobre el riesgo cuando no hay regla: ya salía en las corridas 1 y 2, y ahora es menor;
   - clientes: el mismo cambio, con su propia medida;
   - lo desplegado hoy en el servidor no se comparó con esto.
 - **Gate aplicado**:
