@@ -58,14 +58,17 @@ test('un «POR CONFIRMAR» o un {{marcador}} no se publica: en la genérica deti
     ...m, cierre: { titular: '{{CONDICIONES_PILOTO}}' } }))), /falta confirmar antes de publicar/);
 });
 
+const conPendiente = (m) => ({ ...m, oferta: { ...m.oferta, condiciones: '{{CONDICIONES_PILOTO}}' } });
+
 test('un borrador sí puede llevar pendientes: se arma y los lista', () => {
-  const cot = genera(sitioDePrueba()).find((p) => p.ruta === '/cotizador/');
+  const cot = genera(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', conPendiente)))
+    .find((p) => p.ruta === '/cotizador/');
   assert.equal(cot.publicar, false);
   assert.deepEqual(cot.pendientes, ['oferta.condiciones']);
 });
 
 test('el mismo borrador con «publicar»: true se detiene por el pendiente', () => {
-  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({ ...m, publicar: true }))),
+  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({ ...conPendiente(m), publicar: true }))),
     /oferta\.condiciones/);
 });
 
