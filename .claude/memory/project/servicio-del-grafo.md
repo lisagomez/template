@@ -1,6 +1,6 @@
 # Servicio del grafo: en qué quedamos
 
-**Al día al:** 2026-12-20
+**Al día al:** 2026-12-21
 
 > **Construido y en `main` por el #448** (fusionado el 2026-12-20). `grafo/` es un sistema de la casa: sirve los 19
 > dominios en 0.4.0, responde lo mismo que el motor TS y guarda en su propio Postgres. Tiene A2A y MCP por vertical y
@@ -23,6 +23,9 @@
 >   opinión propia sobre el riesgo cuando no hay regla.
 > - **Clientes**: la misma ruta REST desfasada, con su propio CDC y su medida. Las respuestas de las tres corridas, en
 >   `~/corrida-modelo/` del laboratorio.
+> - **La ruta REST desde las verticales** (2026-12-21): sí existe. La vertical comparte red con el grafo, lee sin token y
+>   para evaluar recibe 401. El #455 decía que no existía; corregido ahí, con la guía «Cómo llamarlo» de `GRAFO.md`
+>   probada en vivo. Cerrarla espera decisión: `grafo-servicio-propuestas/red-solo-por-el-puente.md`.
 >
 > El goal se compiló el 2026-12-16 (#446). Spec, grafo y bloque `/goal`: `docs/goals/grafo-servicio*`.
 

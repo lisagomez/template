@@ -17,8 +17,12 @@ registro y su borrador se borró; el agente no firmó nada.
 | Las instrucciones de las verticales de Hermes, en este repo (`hermes/verticales/`), idénticas a Hermes OS | `BITACORA-CDC.md`, entrada del 2026-12-20 «Hermes: las instrucciones de las verticales…» |
 | La vertical negocio consulta el grafo solo por el puente MCP, medida con la corrida con modelo real | `BITACORA-CDC.md`, entrada del 2026-12-20 «Hermes: la vertical negocio consulta el grafo…» |
 
-Aquí solo queda `cdc-gates-del-grafo.patch`, porque la entrada firmada del padrón lo cita. Es el mismo diff que entró
-con ella.
+Aquí quedan `cdc-gates-del-grafo.patch`, porque la entrada firmada del padrón lo cita (es el mismo diff que entró con
+ella), y una propuesta que espera la decisión del laboratorio:
+
+| Propuesta | Qué cambia |
+|---|---|
+| `red-solo-por-el-puente.md` (2026-12-21) | Cada vertical alcanza solo su puente y nadie lee el grafo por fuera de un camino con token. Cambia la decisión 2 de la AISIA |
 
 Lo retirado antes de firmar: `cdc-documento-maestro.md` (el laboratorio se quedó con `grafo/GRAFO.md`, como el ERP) y
 `riesgo-migracion-superusuario.md` (se rediseñó: la llave maestra solo está en la instalación). La nota de identidad de
