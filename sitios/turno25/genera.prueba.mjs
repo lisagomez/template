@@ -88,3 +88,13 @@ test('comprueba: un borrador en public/ o un public/ editado a mano se detectan'
   writeFileSync(join(pub, 'index.html'), 'editado a mano');
   assert.ok(comprueba(paginas, pub).some((f) => /index\.html no es lo que generan/.test(f)));
 });
+
+test('el titular sin parte *destacada* no pasa el esquema', () => {
+  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({
+    ...m, hero: { ...m.hero, titular: 'Cotiza en _minutos_' } }))), /destacada/);
+});
+
+test('las marcas del titular se vuelven <em> y .sl, y el resto del texto queda libre', () => {
+  const html = genera(sitioDePrueba()).find((p) => p.ruta === '/cotizador/').html;
+  assert.ok(html.includes('<h1 class="split">Recupera la <em>hora 25</em>: cotiza en <span class="sl">minutos</span>, no en días</h1>'));
+});

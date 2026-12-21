@@ -6,7 +6,11 @@ la marca. Inventario: `TPL-landing-turno25`. Cuenta, dominios, correo y segurida
 ## Una plantilla, un mensaje por página
 
 El diseño vive una sola vez en `plantilla/index.html`. Cada página es un archivo de `mensajes/` que solo trae texto:
-título y descripción para buscadores, el hero, el titular de «Impacto» y el cierre. `genera.mjs` arma `public/`.
+título y descripción para buscadores, el hero (etiqueta, titular, texto y los dos botones), el titular de «Impacto» y
+el cierre. `genera.mjs` arma `public/`.
+
+El titular se escribe con dos marcas: `*así*` va en naranja (una vez, obligatoria) y `_así_` en gris (opcional), por
+ejemplo `Recupera la *hora 25*: cotiza en _minutos_, no en días`.
 
 | Página | Mensaje | Ruta |
 |---|---|---|

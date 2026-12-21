@@ -18,16 +18,16 @@ const PUBLIC = join(RAIZ, 'public');
 const RESERVADAS = new Set(['assets', 'privacidad', 'terminos']);
 
 const texto = z.string().trim().min(1);
+const cuenta = (t, c) => t.split(c).length - 1;
+// El titular lleva UNA parte *destacada* (naranja, <em>) y a lo sumo una _de remate_ (gris, .sl); el resto es libre.
+const titular = texto.refine((t) => cuenta(t, '*') === 2 && [0, 2].includes(cuenta(t, '_')) && /\*[^*_]+\*/.test(t),
+  'el titular lleva una parte *destacada* y, si quieres, una _de remate_ (sin anidarlas)');
 export const Mensaje = z.object({
   ruta: z.string().regex(/^\/([a-z0-9]+(-[a-z0-9]+)*\/)?$/, 'la ruta es «/» o «/<nicho>/» en kebab-case'),
   publicar: z.boolean(),
   titulo: texto,
   descripcion: texto,
-  hero: z.object({
-    etiqueta: texto,
-    titular: z.object({ inicio: texto, destacado: texto, medio: texto, remate: texto }).strict(),
-    texto,
-  }).strict(),
+  hero: z.object({ etiqueta: texto, titular, texto, boton: texto, video: texto }).strict(),
   impacto: z.object({ titular: texto, texto }).strict(),
   cierre: z.object({ titular: texto }).strict(),
 }).strict();
@@ -51,6 +51,11 @@ export const aplana = (obj, prefijo = '') => Object.entries(obj).reduce((acc, [k
 ), {});
 
 const escapa = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** Las marcas del titular, DESPUÉS de escapar: el texto nunca trae HTML propio. */
+const marcas = (s) => s.replace(/\*([^*]+)\*/, '<em>$1</em>').replace(/_([^_]+)_/, '<span class="sl">$1</span>');
+const FORMATO = { 'hero.titular': marcas };
+/** Lo que lee una persona del mensaje: sin las marcas del titular. */
+const sinMarcas = (s) => String(s).replace(/[*_]/g, '');
 
 /** Llena cada {{clave}}. Un hueco sin valor o un valor sin hueco es un error: el esquema y la plantilla van juntos. */
 export function rellena(plantilla, mensaje) {
@@ -62,7 +67,7 @@ export function rellena(plantilla, mensaje) {
     ...Object.keys(valores).filter((k) => !huecos.has(k)).map((k) => `«${k}» no tiene hueco en la plantilla`),
   ];
   if (errores.length) throw new Error(errores.join('; '));
-  return plantilla.replace(/\{\{([a-z.]+)\}\}/g, (_, k) => escapa(valores[k]));
+  return plantilla.replace(/\{\{([a-z.]+)\}\}/g, (_, k) => (FORMATO[k] ?? ((s) => s))(escapa(valores[k])));
 }
 
 /** Lo que lee una persona: sin comentarios, scripts, estilos, SVG ni etiquetas. */
@@ -81,7 +86,7 @@ export const cifrasDe = (t) => [...t.matchAll(CIFRA)].map((m) => normaliza(`${m[
 /** El candado sobre la página ya armada y sobre el mensaje (la descripción no es texto visible). */
 export function revisa(html, mensaje, aprobado) {
   const permitidas = new Set(aprobado.cifras.map(normaliza));
-  const todo = `${textoVisible(html)} ${Object.values(aplana(mensaje)).join(' ')}`;
+  const todo = `${textoVisible(html)} ${Object.values(aplana(mensaje)).map(sinMarcas).join(' ')}`;
   const errores = [];
   if (/POR CONFIRMAR/i.test(todo)) errores.push('queda un «POR CONFIRMAR»');
   const fuera = [...new Set(cifrasDe(todo))].filter((c) => !permitidas.has(c));
