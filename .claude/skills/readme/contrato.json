@@ -34,8 +34,8 @@
     { "id": "almacenamiento", "etiqueta": "Almacenamiento" },
     { "id": "perimetro", "etiqueta": "Salida del perímetro (C4)" }
   ],
-  "alcance": ["tools/*/README.md", "src/features/*/README.md"],
-  "carpetasDeProducto": ["tools/*", "src/features/*"],
+  "alcance": ["tools/*/README.md", "src/features/*/README.md", "sitios/*/README.md"],
+  "carpetasDeProducto": ["tools/*", "src/features/*", "sitios/*"],
   "exclusiones": [
     { "patron": "README.md", "motivo": "README raíz: lo lee la gobernanza (cifras de comprobaciones, conteo de skills, sección de la capa); no es de un producto" },
     { "patron": ".claude/README.md", "motivo": "documentación de la fábrica; la gobernanza lee sus cifras" },
