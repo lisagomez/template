@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+// Genera las páginas de turno25.com desde UNA plantilla (el diseño) y un mensaje por página (el texto).
+//
+//   node genera.mjs                escribe public/index.html y public/<nicho>/index.html (solo los de «publicar»: true)
+//   node genera.mjs --comprueba    no escribe nada: falla si public/ no es lo generado (lo corre despliega.sh)
+//   node genera.mjs --vista <dir>  copia public/ a <dir> y escribe ahí TODAS las páginas, borradores incluidos
+//   node genera.mjs --rutas        lista las rutas publicadas (despliega.sh las comprueba en vivo)
+//
+// El candado: un mensaje fuera del esquema, un hueco sin llenar, un «POR CONFIRMAR» o una cifra que no está en
+// mensajes/aprobado.json detienen todo. Así no vuelve a publicarse una cifra que nadie midió (el 85 % del 2026-12-20).
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, cpSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
+
+const RAIZ = dirname(fileURLToPath(import.meta.url));
+const PUBLIC = join(RAIZ, 'public');
+const RESERVADAS = new Set(['assets', 'privacidad', 'terminos']);
+
+const texto = z.string().trim().min(1);
+export const Mensaje = z.object({
+  ruta: z.string().regex(/^\/([a-z0-9]+(-[a-z0-9]+)*\/)?$/, 'la ruta es «/» o «/<nicho>/» en kebab-case'),
+  publicar: z.boolean(),
+  titulo: texto,
+  descripcion: texto,
+  hero: z.object({
+    etiqueta: texto,
+    titular: z.object({ inicio: texto, destacado: texto, medio: texto, remate: texto }).strict(),
+    texto,
+  }).strict(),
+  impacto: z.object({ titular: texto, texto }).strict(),
+  cierre: z.object({ titular: texto }).strict(),
+}).strict();
+
+export const Aprobado = z.object({
+  _comentario: z.string().optional(),
+  aprobadoPor: texto,
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  cifras: z.array(texto).min(1),
+}).strict();
+
+const leeJson = (ruta, esquema) => {
+  const r = esquema.safeParse(JSON.parse(readFileSync(ruta, 'utf8')));
+  if (!r.success) throw new Error(`${ruta}: ${r.error.issues.map((i) => `${i.path.join('.') || '(raíz)'} ${i.message}`).join('; ')}`);
+  return r.data;
+};
+
+/** {hero: {etiqueta: 'x'}} → {'hero.etiqueta': 'x'} */
+export const aplana = (obj, prefijo = '') => Object.entries(obj).reduce((acc, [k, v]) => (
+  v !== null && typeof v === 'object' ? { ...acc, ...aplana(v, `${prefijo}${k}.`) } : { ...acc, [`${prefijo}${k}`]: v }
+), {});
+
+const escapa = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Llena cada {{clave}}. Un hueco sin valor o un valor sin hueco es un error: el esquema y la plantilla van juntos. */
+export function rellena(plantilla, mensaje) {
+  const valores = aplana(mensaje);
+  delete valores.publicar;
+  const huecos = new Set([...plantilla.matchAll(/\{\{([a-z.]+)\}\}/g)].map((m) => m[1]));
+  const errores = [
+    ...[...huecos].filter((h) => !(h in valores)).map((h) => `la plantilla pide {{${h}}} y el mensaje no lo trae`),
+    ...Object.keys(valores).filter((k) => !huecos.has(k)).map((k) => `«${k}» no tiene hueco en la plantilla`),
+  ];
+  if (errores.length) throw new Error(errores.join('; '));
+  return plantilla.replace(/\{\{([a-z.]+)\}\}/g, (_, k) => escapa(valores[k]));
+}
+
+/** Lo que lee una persona: sin comentarios, scripts, estilos, SVG ni etiquetas. */
+export const textoVisible = (html) => html
+  .replace(/<!--[\s\S]*?-->/g, ' ')
+  .replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, ' ')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+  .replace(/\s+/g, ' ');
+
+const CIFRA = /(?<![\p{L}\d.,])(\d+(?:[.,]\d+)?)\s*(%|×|(?:h\/mes|horas?|minutos|min|días|dias|semanas|sem|h|s)(?![\p{L}]))?/gu;
+/** «30 min», «30min» y «30 Min» son la misma cifra. */
+export const normaliza = (c) => c.toLowerCase().replace(/\s+/g, '');
+export const cifrasDe = (t) => [...t.matchAll(CIFRA)].map((m) => normaliza(`${m[1]}${m[2] ?? ''}`));
+
+/** El candado sobre la página ya armada y sobre el mensaje (la descripción no es texto visible). */
+export function revisa(html, mensaje, aprobado) {
+  const permitidas = new Set(aprobado.cifras.map(normaliza));
+  const todo = `${textoVisible(html)} ${Object.values(aplana(mensaje)).join(' ')}`;
+  const errores = [];
+  if (/POR CONFIRMAR/i.test(todo)) errores.push('queda un «POR CONFIRMAR»');
+  const fuera = [...new Set(cifrasDe(todo))].filter((c) => !permitidas.has(c));
+  if (fuera.length) errores.push(`cifras que no están en mensajes/aprobado.json: ${fuera.join(', ')}`);
+  return errores;
+}
+
+const archivoDe = (ruta) => (ruta === '/' ? 'index.html' : join(ruta.slice(1, -1), 'index.html'));
+
+/** Lee plantilla, aprobado y mensajes; devuelve las páginas armadas o lanza con TODOS los errores juntos. */
+export function genera(raiz = RAIZ) {
+  const plantilla = readFileSync(join(raiz, 'plantilla/index.html'), 'utf8');
+  const aprobado = leeJson(join(raiz, 'mensajes/aprobado.json'), Aprobado);
+  const nombres = readdirSync(join(raiz, 'mensajes')).filter((n) => n.endsWith('.json') && n !== 'aprobado.json').sort();
+  const paginas = [];
+  const errores = [];
+  for (const nombre of nombres) {
+    try {
+      const mensaje = leeJson(join(raiz, 'mensajes', nombre), Mensaje);
+      const slug = mensaje.ruta.slice(1, -1);
+      if (RESERVADAS.has(slug)) throw new Error(`la ruta ${mensaje.ruta} ya es de otra parte del sitio`);
+      if (paginas.some((p) => p.ruta === mensaje.ruta)) throw new Error(`la ruta ${mensaje.ruta} está repetida`);
+      const html = rellena(plantilla, mensaje);
+      const fallas = revisa(html, mensaje, aprobado);
+      if (fallas.length) throw new Error(fallas.join('; '));
+      paginas.push({ nombre, ruta: mensaje.ruta, publicar: mensaje.publicar, archivo: archivoDe(mensaje.ruta), html });
+    } catch (e) {
+      errores.push(`${nombre}: ${e.message}`);
+    }
+  }
+  if (!paginas.some((p) => p.ruta === '/' && p.publicar)) errores.push('falta la genérica publicada (ruta «/»)');
+  if (errores.length) throw new Error(errores.join('\n'));
+  return paginas;
+}
+
+const escribe = (dir, p) => {
+  mkdirSync(dirname(join(dir, p.archivo)), { recursive: true });
+  writeFileSync(join(dir, p.archivo), p.html);
+};
+
+/** Lo publicado coincide byte a byte, y ningún borrador está en public/. */
+export function comprueba(paginas, dir = PUBLIC) {
+  return paginas.flatMap((p) => {
+    const ruta = join(dir, p.archivo);
+    if (!p.publicar) return existsSync(ruta) ? [`${p.nombre} es borrador y está en public/${p.archivo}`] : [];
+    if (!existsSync(ruta)) return [`falta public/${p.archivo}`];
+    return readFileSync(ruta, 'utf8') === p.html ? [] : [`public/${p.archivo} no es lo que generan plantilla/ y ${p.nombre}`];
+  });
+}
+
+function main(args) {
+  const paginas = genera();
+  const publicadas = paginas.filter((p) => p.publicar);
+  if (args[0] === '--rutas') return publicadas.forEach((p) => console.log(p.ruta));
+  if (args[0] === '--comprueba') {
+    const fallas = comprueba(paginas);
+    if (fallas.length) throw new Error(`${fallas.join('\n')}\nCorre «node genera.mjs» y haz commit.`);
+    return console.log(`✔ public/ al día: ${publicadas.length} página(s) publicada(s), ${paginas.length - publicadas.length} borrador(es).`);
+  }
+  if (args[0] === '--vista') {
+    if (!args[1]) throw new Error('--vista necesita una carpeta');
+    cpSync(PUBLIC, args[1], { recursive: true });
+    paginas.forEach((p) => escribe(args[1], p));
+    return console.log(`✔ Vista en ${args[1]}: ${paginas.map((p) => p.ruta).join(' ')}`);
+  }
+  publicadas.forEach((p) => escribe(PUBLIC, p));
+  console.log(`✔ Escritas: ${publicadas.map((p) => `public/${p.archivo}`).join(', ')}`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  try { main(process.argv.slice(2)); } catch (e) { console.error(`✘ ${e.message}`); process.exit(1); }
+}

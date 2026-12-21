@@ -11,6 +11,9 @@ REAL_HOME="$HOME"
 WR_HOME="$REAL_HOME/.config/turno25-web"
 wr() { HOME="$WR_HOME" WRANGLER_SEND_METRICS=false npm_config_cache="$REAL_HOME/.npm" npx -y wrangler@4.143.1 "$@"; }
 
+# Las páginas salen de plantilla/ + mensajes/ (genera.mjs): public/ tiene que ser exactamente lo generado y pasar
+# el candado (esquema, huecos, «POR CONFIRMAR» y solo cifras de mensajes/aprobado.json). Los borradores no se suben.
+node genera.mjs --comprueba || { echo "✘ public/ no coincide con plantilla/ + mensajes/, o no pasa el candado." >&2; exit 1; }
 if grep -rl "POR CONFIRMAR" public/ >/dev/null; then
   echo "✘ Quedan datos POR CONFIRMAR en:" >&2; grep -rl "POR CONFIRMAR" public/ >&2; exit 1
 fi
@@ -46,4 +49,10 @@ for u in https://www.turno25.com/ http://turno25.com/ http://www.turno25.com/; d
   echo "· $u → $r"
 done
 echo "· https://turno25.com → 200 con CSP"
+for r in $(node genera.mjs --rutas); do
+  [ "$r" = "/" ] && continue
+  code=$(c -o /dev/null -w '%{http_code}' "https://turno25.com$r" || true)
+  [ "$code" = "200" ] || { echo "✘ https://turno25.com$r no respondió 200 (dio: ${code:-nada})." >&2; exit 1; }
+  echo "· https://turno25.com$r → 200"
+done
 echo "✔ Publicado el commit $SHA"

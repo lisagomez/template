@@ -1,0 +1,33 @@
+# turno25.com
+
+La landing pública de Turno 25: un sitio estático servido por un Worker de Cloudflare (`turno25-web`) en la cuenta de
+la marca. Inventario: `TPL-landing-turno25`. Cuenta, dominios, correo y seguridad: `docs/CLOUDFLARE.md` §5.
+
+## Una plantilla, un mensaje por página
+
+El diseño vive una sola vez en `plantilla/index.html`. Cada página es un archivo de `mensajes/` que solo trae texto:
+título y descripción para buscadores, el hero, el titular de «Impacto» y el cierre. `genera.mjs` arma `public/`.
+
+| Página | Mensaje | Ruta |
+|---|---|---|
+| Genérica | `mensajes/generica.json` | `/` |
+| CPQ Cotizador | `mensajes/cotizador.json` | `/cotizador/` |
+
+**Agregar un nicho**: copiar `mensajes/cotizador.json` a `mensajes/<nicho>.json`, cambiar `ruta` y los textos, y dejar
+`"publicar": false` mientras el laboratorio lo revisa. `node genera.mjs --vista <carpeta>` arma todo, borradores
+incluidos, para verlo en local. Cuando se apruebe: `"publicar": true`, `node genera.mjs` y commit. Un cambio de diseño
+va en la plantilla y llega a todas las páginas.
+
+## El candado
+
+`genera.mjs` se niega a generar si un mensaje no cumple el esquema, si un hueco queda sin llenar o un texto no tiene
+hueco, si hay un «POR CONFIRMAR» o si aparece una cifra que no está en `mensajes/aprobado.json`. Revisa la página ya
+armada, plantilla incluida, y también la descripción. Una cifra de resultado (horas ahorradas, porcentajes, antes y
+después) no entra hasta medirse con un cliente real, y cada cifra nueva la aprueba el laboratorio. Las pruebas de
+cada sabotaje: `node --test sitios/turno25/genera.prueba.mjs`.
+
+## Desplegar
+
+`bash sitios/turno25/despliega.sh` (`--dry-run` para revisar sin subir). Antes de subir comprueba que `public/` sea
+exactamente lo generado y que esta carpeta no tenga cambios sin commit. Después verifica en vivo la portada, las
+redirecciones y cada ruta publicada.

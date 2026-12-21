@@ -1,0 +1,23 @@
+{
+  "ruta": "/cotizador/",
+  "publicar": false,
+  "titulo": "Turno 25 — Cotizador CPQ a la medida, conectado a tu ERP",
+  "descripcion": "Convertimos las solicitudes que llegan por WhatsApp, PDF o Excel en cotizaciones con tus reglas de precio, margen y existencias, conectadas a tu ERP. Diagnóstico de 30 min y piloto de 30 días sin costo.",
+  "hero": {
+    "etiqueta": "Cotizador CPQ · Conectado a tu ERP",
+    "titular": {
+      "inicio": "Cada solicitud, una",
+      "destacado": "cotización",
+      "medio": "con tus reglas de",
+      "remate": "margen"
+    },
+    "texto": "Unificamos lo que te llega por WhatsApp, PDF o Excel en un cotizador hecho para tu operación: calcula con tus precios y costos, consulta existencias en tu ERP y arma la propuesta lista para enviar."
+  },
+  "impacto": {
+    "titular": "Menos tiempo armando cotizaciones, más tiempo vendiendo",
+    "texto": "No vendemos horas sueltas de programación: construimos el cotizador que necesita tu equipo comercial y medimos contigo el tiempo que libera."
+  },
+  "cierre": {
+    "titular": "Cuéntanos cómo cotizas hoy y en 30 minutos trazamos cómo automatizarlo a la medida."
+  }
+}
