@@ -132,6 +132,12 @@ a { color: inherit; }
 .proceso-paso h3 { font-size: 17px; letter-spacing: -0.01em; margin: 8px 0 0; color: var(--ink); }
 .proceso-paso p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
 
+/* Oferta de un nicho: sección opcional (plantilla/oferta.html), en lugar de «Impacto» */
+.condiciones { margin-top: 40px; }
+.condiciones h3 { font-size: 20px; color: var(--ink); }
+.condiciones p { margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: var(--muted); max-width: 70ch; }
+.oferta-cta { margin: 28px 0 0; }
+
 /* Botones cápsula estilo Opción 5 */
 .btn {
   display: inline-flex;
@@ -1141,42 +1147,7 @@ html { scroll-padding-bottom: 104px; }
     </div>
   </div>
 
-{{seccion.proceso}}  <!-- IMPACTO EN NÚMEROS -->
-  <section class="band paper">
-    <div class="in">
-      <div class="sec-head">
-        <div>
-          <p class="eb">Impacto operativo</p>
-          <h2>{{impacto.titular}}</h2>
-        </div>
-        <p class="lead" style="margin:0;max-width:44ch">{{impacto.texto}}</p>
-      </div>
-      <div class="stats">
-        <div class="stat">
-          <div class="num"><span data-to="30">30</span><small>min</small></div>
-          <h3>Diagnóstico sin costo</h3>
-          <p>Revisamos contigo un proceso y medimos cuántas horas al mes le dedica hoy tu equipo.</p>
-        </div>
-        <div class="stat">
-          <div class="num"><span data-to="30">30</span><small>días</small></div>
-          <h3>Piloto sin costo</h3>
-          <p>Probamos la solución en tu operación y medimos las horas antes y después.</p>
-        </div>
-        <div class="stat">
-          <div class="num"><span data-to="6">6</span><small>sem</small></div>
-          <h3>Primer módulo en vivo</h3>
-          <p>Despliegue incremental para capturar retorno rápido sin proyectos eternos de consultoría.</p>
-        </div>
-        <div class="stat">
-          <div class="num"><span data-to="100">100</span><small>%</small></div>
-          <h3>Código y datos tuyos</h3>
-          <p>Propiedad intelectual completa, sin licencias cautivas por asiento ni cajas negras.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SOLUCIONES A LA MEDIDA -->
+{{seccion.proceso}}{{seccion.impacto}}{{seccion.oferta}}  <!-- SOLUCIONES A LA MEDIDA -->
   <section class="band" id="soluciones">
     <div class="in">
       <p class="eb">Qué construimos</p>

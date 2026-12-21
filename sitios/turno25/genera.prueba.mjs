@@ -51,9 +51,34 @@ test('la descripción, que no es texto visible, también se revisa', () => {
     ...m, descripcion: `${m.descripcion} 95% menos captura.` }))), /95%/);
 });
 
-test('un «POR CONFIRMAR» lo detiene', () => {
+test('un «POR CONFIRMAR» o un {{marcador}} no se publica: en la genérica detiene todo', () => {
+  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/generica.json', (m) => ({
+    ...m, cierre: { titular: 'POR CONFIRMAR' } }))), /falta confirmar antes de publicar.*cierre\.titular/);
+  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/generica.json', (m) => ({
+    ...m, cierre: { titular: '{{CONDICIONES_PILOTO}}' } }))), /falta confirmar antes de publicar/);
+});
+
+test('un borrador sí puede llevar pendientes: se arma y los lista', () => {
+  const cot = genera(sitioDePrueba()).find((p) => p.ruta === '/cotizador/');
+  assert.equal(cot.publicar, false);
+  assert.deepEqual(cot.pendientes, ['oferta.condiciones']);
+});
+
+test('el mismo borrador con «publicar»: true se detiene por el pendiente', () => {
+  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({ ...m, publicar: true }))),
+    /oferta\.condiciones/);
+});
+
+test('cada página lleva «impacto» u «oferta», una de las dos', () => {
   fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({
-    ...m, cierre: { titular: 'POR CONFIRMAR' } }))), /POR CONFIRMAR/);
+    ...m, impacto: { titular: 'x', texto: 'y' } }))), /una de las dos/);
+  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => {
+    const { oferta, ...resto } = m; return resto; })), /una de las dos/);
+});
+
+test('una tarjeta de la oferta con una cifra sin aprobar lo detiene (6 sem no está en el cotizador, 45 % no existe)', () => {
+  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({
+    ...m, oferta: { ...m.oferta, cifras: [{ ...m.oferta.cifras[0], numero: '45', unidad: '%' }, ...m.oferta.cifras.slice(1)] } }))), /45%/);
 });
 
 test('un campo que la plantilla no conoce lo detiene', () => {
@@ -104,7 +129,9 @@ test('la sección de proceso solo aparece donde el mensaje la trae', () => {
   assert.ok(!paginas.find((p) => p.ruta === '/').html.includes('id="proceso"'), 'la genérica no la trae');
   const cot = paginas.find((p) => p.ruta === '/cotizador/').html;
   assert.equal((cot.match(/class="proceso-paso/g) ?? []).length, 3);
-  assert.ok(cot.indexOf('id="proceso"') < cot.indexOf('IMPACTO EN NÚMEROS'), 'va antes de «Impacto»');
+  assert.ok(cot.indexOf('id="proceso"') < cot.indexOf('id="oferta"'), 'va antes de la oferta');
+  assert.ok(cot.indexOf('id="oferta"') < cot.indexOf('SOLUCIONES A LA MEDIDA'), 'la oferta ocupa el lugar de «Impacto»');
+  assert.ok(!cot.includes('IMPACTO EN NÚMEROS'), 'con oferta no hay «Impacto»');
 });
 
 test('el proceso lleva exactamente tres pasos', () => {

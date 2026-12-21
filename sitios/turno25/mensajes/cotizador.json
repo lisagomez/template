@@ -10,13 +10,6 @@
     "boton": "Pedir diagnóstico sin costo",
     "video": "Ver video de Turno 25"
   },
-  "impacto": {
-    "titular": "Menos tiempo armando cotizaciones, más tiempo vendiendo",
-    "texto": "No vendemos horas sueltas de programación: construimos el cotizador que necesita tu equipo comercial y medimos contigo el tiempo que libera."
-  },
-  "cierre": {
-    "titular": "Cuéntanos cómo cotizas hoy y en 30 minutos trazamos cómo automatizarlo a la medida."
-  },
   "proceso": {
     "etiqueta": "Ejemplo ilustrativo de un proceso típico",
     "titular": "Te piden precio de una manguera. Falta el diámetro.",
@@ -38,5 +31,35 @@
         "texto": "Con la medida confirmada, revisas el precio, la disponibilidad y la fecha de entrega antes de enviar la propuesta."
       }
     ]
+  },
+  "oferta": {
+    "etiqueta": "Diagnóstico y piloto sin costo",
+    "titular": "¿Cuántas horas dedicas a cotizar?",
+    "texto": "Medimos contigo las horas de trabajo antes y después. También revisamos cuánto espera tu cliente desde que te pide precio hasta que recibe la cotización.",
+    "cifras": [
+      {
+        "numero": "30",
+        "unidad": "min",
+        "titulo": "Diagnóstico sin costo",
+        "texto": "Revisamos una solicitud típica y ubicamos en qué paso se te va el tiempo."
+      },
+      {
+        "numero": "30",
+        "unidad": "días",
+        "titulo": "Piloto sin costo",
+        "texto": "Probamos un cambio en tu forma de cotizar. Comparamos solicitudes parecidas y registramos cuántas atendiste en cada periodo."
+      },
+      {
+        "numero": "100",
+        "unidad": "%",
+        "titulo": "Código y datos tuyos",
+        "texto": "Tú conservas tus datos y el código que desarrollamos para ti."
+      }
+    ],
+    "condiciones": "{{CONDICIONES_PILOTO}}",
+    "boton": "Pedir diagnóstico sin costo"
+  },
+  "cierre": {
+    "titular": "Cuéntanos cómo cotizas hoy y en 30 minutos trazamos cómo automatizarlo a la medida."
   }
 }

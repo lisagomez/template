@@ -23,25 +23,36 @@ const cuenta = (t, c) => t.split(c).length - 1;
 const titular = texto.refine((t) => cuenta(t, '*') === 2 && [0, 2].includes(cuenta(t, '_')) && /\*[^*_]+\*/.test(t),
   'el titular lleva una parte *destacada* y, si quieres, una _de remate_ (sin anidarlas)');
 const paso = z.object({ etiqueta: texto, titulo: texto, texto }).strict();
+// Una tarjeta de cifra: el número va solo (lo anima data-to) y la unidad aparte. El candado revisa la cifra igual.
+const tarjeta = z.object({ numero: z.string().regex(/^\d+$/, 'el número va sin unidad'), unidad: texto, titulo: texto, texto }).strict();
 export const Mensaje = z.object({
   ruta: z.string().regex(/^\/([a-z0-9]+(-[a-z0-9]+)*\/)?$/, 'la ruta es «/» o «/<nicho>/» en kebab-case'),
   publicar: z.boolean(),
   titulo: texto,
   descripcion: texto,
   hero: z.object({ etiqueta: texto, titular, texto, boton: texto, video: texto }).strict(),
-  impacto: z.object({ titular: texto, texto }).strict(),
   cierre: z.object({ titular: texto }).strict(),
   // Opcional: el proceso típico del nicho en tres pasos (plantilla/proceso.html). Sin él, la sección no aparece.
-  proceso: z.object({
+  proceso: z.object({ etiqueta: texto, titular: texto, texto, pasos: z.tuple([paso, paso, paso]) }).strict().optional(),
+  // Una de las dos: «impacto» (las cuatro cifras de la genérica, plantilla/impacto.html) u «oferta» (tres tarjetas
+  // propias, las condiciones del piloto y un botón, plantilla/oferta.html).
+  impacto: z.object({ titular: texto, texto }).strict().optional(),
+  oferta: z.object({
     etiqueta: texto,
     titular: texto,
     texto,
-    pasos: z.tuple([paso, paso, paso]),
+    cifras: z.tuple([tarjeta, tarjeta, tarjeta]),
+    condiciones: texto,
+    boton: texto,
   }).strict().optional(),
-}).strict();
+}).strict().refine((m) => Boolean(m.impacto) !== Boolean(m.oferta), {
+  message: 'la página lleva «impacto» u «oferta», una de las dos', path: ['impacto'],
+});
 
 /** Secciones opcionales: cada una es un fragmento de plantilla/ que entra en el hueco {{seccion.<nombre>}}. */
-const SECCIONES = ['proceso'];
+const SECCIONES = ['proceso', 'impacto', 'oferta'];
+/** Lo que falta confirmar: un borrador puede llevarlo (se ve en la vista), una página publicada no. */
+const PENDIENTE = /POR CONFIRMAR|\{\{|\}\}/i;
 
 export const Aprobado = z.object({
   _comentario: z.string().optional(),
@@ -110,15 +121,20 @@ const CIFRA = /(?<![\p{L}\d.,])(\d+(?:[.,]\d+)?)\s*(%|×|(?:h\/mes|horas?|minuto
 export const normaliza = (c) => c.toLowerCase().replace(/\s+/g, '');
 export const cifrasDe = (t) => [...t.matchAll(CIFRA)].map((m) => normaliza(`${m[1]}${m[2] ?? ''}`));
 
-/** El candado sobre la página ya armada y sobre el mensaje (la descripción no es texto visible). */
+/**
+ * El candado sobre la página ya armada y sobre el mensaje (la descripción no es texto visible).
+ * `errores` detienen siempre (una cifra sin aprobar, también en un borrador); `pendientes` son lo que falta confirmar.
+ */
 export function revisa(html, mensaje, aprobado) {
   const permitidas = new Set(aprobado.cifras.map(normaliza));
   const todo = `${textoVisible(html)} ${Object.values(aplana(mensaje)).map(sinMarcas).join(' ')}`;
-  const errores = [];
-  if (/POR CONFIRMAR/i.test(todo)) errores.push('queda un «POR CONFIRMAR»');
   const fuera = [...new Set(cifrasDe(todo))].filter((c) => !permitidas.has(c));
-  if (fuera.length) errores.push(`cifras que no están en mensajes/aprobado.json: ${fuera.join(', ')}`);
-  return errores;
+  const pendientes = Object.entries(aplana(mensaje)).filter(([, v]) => PENDIENTE.test(String(v))).map(([k]) => k);
+  if (PENDIENTE.test(textoVisible(html)) && !pendientes.length) pendientes.push('la plantilla');
+  return {
+    errores: fuera.length ? [`cifras que no están en mensajes/aprobado.json: ${fuera.join(', ')}`] : [],
+    pendientes,
+  };
 }
 
 const archivoDe = (ruta) => (ruta === '/' ? 'index.html' : join(ruta.slice(1, -1), 'index.html'));
@@ -137,9 +153,10 @@ export function genera(raiz = RAIZ) {
       if (RESERVADAS.has(slug)) throw new Error(`la ruta ${mensaje.ruta} ya es de otra parte del sitio`);
       if (paginas.some((p) => p.ruta === mensaje.ruta)) throw new Error(`la ruta ${mensaje.ruta} está repetida`);
       const html = arma(plantillas, mensaje);
-      const fallas = revisa(html, mensaje, aprobado);
+      const { errores: fallas, pendientes } = revisa(html, mensaje, aprobado);
+      if (mensaje.publicar && pendientes.length) fallas.push(`falta confirmar antes de publicar (POR CONFIRMAR o {{…}}): ${pendientes.join(', ')}`);
       if (fallas.length) throw new Error(fallas.join('; '));
-      paginas.push({ nombre, ruta: mensaje.ruta, publicar: mensaje.publicar, archivo: archivoDe(mensaje.ruta), html });
+      paginas.push({ nombre, ruta: mensaje.ruta, publicar: mensaje.publicar, archivo: archivoDe(mensaje.ruta), html, pendientes });
     } catch (e) {
       errores.push(`${nombre}: ${e.message}`);
     }
@@ -167,6 +184,10 @@ export function comprueba(paginas, dir = PUBLIC) {
 function main(args) {
   const paginas = genera();
   const publicadas = paginas.filter((p) => p.publicar);
+  for (const p of paginas.filter((x) => x.pendientes.length)) {
+    // A stderr: `--rutas` alimenta un bucle de despliega.sh y su stdout solo lleva rutas.
+    console.error(`· ${p.nombre} (borrador) falta confirmar: ${p.pendientes.join(', ')}`);
+  }
   if (args[0] === '--rutas') return publicadas.forEach((p) => console.log(p.ruta));
   if (args[0] === '--comprueba') {
     const fallas = comprueba(paginas);
