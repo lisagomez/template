@@ -3,6 +3,7 @@
   "publicar": true,
   "titulo": "Turno 25 — Cotizador a la medida para talleres y pymes industriales",
   "descripcion": "¿Te piden precio por WhatsApp, PDF o Excel? Automatizamos la captura de partidas a la medida de tu taller. Diagnóstico de 30 min y piloto de 30 días sin costo.",
+  "fondo": "cpq",
   "hero": {
     "etiqueta": "Para talleres y pymes industriales",
     "titular": "Recupera la *hora 25*: cotiza en _minutos_, no en días",

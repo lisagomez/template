@@ -18,6 +18,10 @@ del hero solo en las páginas cuyo mensaje lo trae; la genérica no lo lleva. Ca
 piloto y un botón, `plantilla/oferta.html`). Una sección nueva es un fragmento en
 `plantilla/`, su hueco `{{seccion.<nombre>}}` en `plantilla/index.html` y su esquema en `genera.mjs`.
 
+**El fondo del hero** se elige con `"fondo"`: `circuito` (el de la genérica, predeterminado) o `cpq` (el del
+laboratorio con Turnito al centro, `plantilla/fondo-cpq.html` + `public/assets/js/fondo-cpq.js`). La CSP no admite
+scripts en línea: el del fondo va en archivo, y una prueba falla si alguna página trae uno en línea.
+
 | Página | Mensaje | Ruta |
 |---|---|---|
 | Genérica | `mensajes/generica.json` | `/` |

@@ -140,3 +140,27 @@ test('el proceso lleva exactamente tres pasos', () => {
   fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({
     ...m, proceso: { ...m.proceso, pasos: m.proceso.pasos.slice(0, 2) } }))), /proceso\.pasos/);
 });
+
+test('el fondo se elige por página: circuito en la genérica, CPQ en el cotizador', () => {
+  const paginas = genera(sitioDePrueba());
+  const gen = paginas.find((p) => p.ruta === '/').html;
+  const cot = paginas.find((p) => p.ruta === '/cotizador/').html;
+  assert.ok(gen.includes('<svg class="circuit"') && !gen.includes('class="circuit fondo-cpq"') && !gen.includes('fondo-cpq.js'));
+  assert.ok(cot.includes('class="circuit fondo-cpq"') && cot.includes('src="/assets/js/fondo-cpq.js"'));
+  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({ ...m, fondo: 'estrellas' }))), /fondo/);
+});
+
+test('ninguna página lleva un script en línea: la CSP solo deja pasar los de archivo', () => {
+  for (const p of genera(sitioDePrueba())) {
+    const enLinea = [...p.html.matchAll(/<script\b[^>]*>/g)].map((m) => m[0]).filter((s) => !/\ssrc=/.test(s));
+    assert.deepEqual(enLinea, [], `${p.ruta} trae ${enLinea.join(' ')}`);
+  }
+});
+
+test('ningún id se repite dentro de una página', () => {
+  for (const p of genera(sitioDePrueba())) {
+    const ids = [...p.html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    const repetidos = ids.filter((id, i) => ids.indexOf(id) !== i);
+    assert.deepEqual(repetidos, [], `${p.ruta}: ${repetidos.join(', ')}`);
+  }
+});

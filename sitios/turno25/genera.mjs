@@ -30,6 +30,8 @@ export const Mensaje = z.object({
   publicar: z.boolean(),
   titulo: texto,
   descripcion: texto,
+  // El fondo del hero: el circuito de la genérica o el de CPQ (plantilla/fondo-<nombre>.html).
+  fondo: z.enum(['circuito', 'cpq']).default('circuito'),
   hero: z.object({ etiqueta: texto, titular, texto, boton: texto, video: texto }).strict(),
   cierre: z.object({ titular: texto }).strict(),
   // Opcional: el proceso típico del nicho en tres pasos (plantilla/proceso.html). Sin él, la sección no aparece.
@@ -51,6 +53,7 @@ export const Mensaje = z.object({
 
 /** Secciones opcionales: cada una es un fragmento de plantilla/ que entra en el hueco {{seccion.<nombre>}}. */
 const SECCIONES = ['proceso', 'impacto', 'oferta'];
+const FONDOS = ['circuito', 'cpq'];
 /** Lo que falta confirmar: un borrador puede llevarlo (se ve en la vista), una página publicada no. */
 const PENDIENTE = /POR CONFIRMAR|\{\{|\}\}/i;
 
@@ -100,7 +103,9 @@ export function rellena(plantilla, mensaje, crudos = {}) {
 /** La página entera: cada sección opcional se arma con su fragmento si el mensaje la trae, o queda vacía. */
 export function arma(plantillas, mensaje) {
   const resto = { ...mensaje };
-  const crudos = {};
+  delete resto.fondo;
+  // El fondo no lleva huecos: rellenarlo sin valores comprueba justo eso.
+  const crudos = { 'seccion.fondo': rellena(plantillas[`fondo-${mensaje.fondo}`], {}) };
   for (const s of SECCIONES) {
     crudos[`seccion.${s}`] = mensaje[s] ? rellena(plantillas[s], { [s]: mensaje[s] }) : '';
     delete resto[s];
@@ -141,12 +146,13 @@ const archivoDe = (ruta) => (ruta === '/' ? 'index.html' : join(ruta.slice(1, -1
 
 /** Lee plantilla, aprobado y mensajes; devuelve las páginas armadas o lanza con TODOS los errores juntos. */
 export function genera(raiz = RAIZ) {
-  const plantillas = Object.fromEntries(['index', ...SECCIONES].map((n) => [n, readFileSync(join(raiz, `plantilla/${n}.html`), 'utf8')]));
+  const nombres = ['index', ...SECCIONES, ...FONDOS.map((f) => `fondo-${f}`)];
+  const plantillas = Object.fromEntries(nombres.map((n) => [n, readFileSync(join(raiz, `plantilla/${n}.html`), 'utf8')]));
   const aprobado = leeJson(join(raiz, 'mensajes/aprobado.json'), Aprobado);
-  const nombres = readdirSync(join(raiz, 'mensajes')).filter((n) => n.endsWith('.json') && n !== 'aprobado.json').sort();
+  const archivos = readdirSync(join(raiz, 'mensajes')).filter((n) => n.endsWith('.json') && n !== 'aprobado.json').sort();
   const paginas = [];
   const errores = [];
-  for (const nombre of nombres) {
+  for (const nombre of archivos) {
     try {
       const mensaje = leeJson(join(raiz, 'mensajes', nombre), Mensaje);
       const slug = mensaje.ruta.slice(1, -1);

@@ -256,6 +256,8 @@ main:focus { outline: none; }
   width: 100%;
   height: 100%;
 }
+/* Con el fondo CPQ (Turnito a la derecha), el texto del hero se queda en 520 px, como en el diseño del laboratorio */
+.hero:has(.fondo-cpq) .lead { max-width: 520px; }
 .hero::after {
   content: "";
   position: absolute;
