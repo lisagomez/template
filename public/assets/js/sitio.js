@@ -202,37 +202,25 @@
       kicker: 'CPQ a la medida + WhatsApp + ERP',
       title: 'Cotización técnica de pedidos y listas de materiales',
       desc: 'Unificamos solicitudes que llegaban en Excel, PDF y WhatsApp en un cotizador con reglas de margen, existencias multi-almacén y envío inmediato de propuesta formal.',
-      tags: ['Motor CPQ Web', 'Integración ERP', 'Bot Comercial'],
-      before: 42,
-      after: 4,
-      metric: 'Respuesta de 48 h a 5 min'
+      tags: ['Motor CPQ Web', 'Integración ERP', 'Bot Comercial']
     },
     {
       kicker: 'IA Documental + Validación Fiscal + ERP',
       title: 'Captura de facturas, órdenes de compra y conciliación',
       desc: 'Extraemos partidas automáticamente, validamos XML/CFDI contra órdenes de compra recibidas y registramos en el ERP dejando solo excepciones para revisión humana.',
-      tags: ['Extractor IA / OCR', 'Validación CFDI', 'Conector Contable'],
-      before: 38,
-      after: 2,
-      metric: '95% menos captura manual'
+      tags: ['Extractor IA / OCR', 'Validación CFDI', 'Conector Contable']
     },
     {
       kicker: 'App Operativa QR + Tiempo Real',
       title: 'Trazabilidad de órdenes en piso, almacén y consignación',
       desc: 'Reemplazamos hojas viajeras de papel y conteos tardíos por lectura QR desde celular o tablet en cada estación, disparando alertas de merma y facturación al instante.',
-      tags: ['App Web / Móvil QR', 'Alertas de Stock', 'Tablero por Turno'],
-      before: 28,
-      after: 3,
-      metric: 'Visibilidad exacta por lote'
+      tags: ['App Web / Móvil QR', 'Alertas de Stock', 'Tablero por Turno']
     },
     {
       kicker: 'Reglas de Negocio + BI Directivo',
       title: 'Armado de prenómina, turnos, destajos y cierre mensual',
       desc: 'Conectamos asistencias, turnos extra, bonos de productividad y comisiones comerciales en un flujo auditable que genera el cierre listo para dispersión.',
-      tags: ['Motor de Reglas', 'Cruce de Asistencia', 'Reporte Ejecutivo'],
-      before: 20,
-      after: 2,
-      metric: 'Cierre en 1 clic sin errores'
+      tags: ['Motor de Reglas', 'Cruce de Asistencia', 'Reporte Ejecutivo']
     }
   ];
 
@@ -251,23 +239,8 @@
         $('.ct').textContent = c.title;
         $('.cd').textContent = c.desc;
         $('.cs-tags').innerHTML = c.tags.map(t => `<span>${t}</span>`).join('');
-        $('.cm').textContent = c.metric;
       })
-      .to('.case > *', {opacity:1, y:0, duration:0.32*d, stagger:0.05})
-      .add(() => {
-        const o = {b:0, a:c.before};
-        gsap.to(o, {
-          b: c.before,
-          a: c.after,
-          duration: 0.9*d,
-          ease: 'power2.out',
-          onUpdate: () => {
-            $('.cb').textContent = Math.round(o.b);
-            $('.ca').textContent = Math.round(o.a);
-            $('.cs').textContent = Math.round(o.b - o.a);
-          }
-        });
-      });
+      .to('.case > *', {opacity:1, y:0, duration:0.32*d, stagger:0.05});
   };
   tabsEl.forEach((t, i) => {
     t.onclick = () => showCase(i);
