@@ -126,11 +126,15 @@ Quedan listados:
   pasado. Antes de producción hace falta una corrida con modelo real y el grafo caído: el incidente del 2026-07-09 fue
   un modelo que leyó un error como respuesta. El camino MCP de Hermes sí se recorrió con su propio
   código.
+  - **Medido el 2026-12-20** (`f18-modelo-real.md`). Con las instrucciones de la vertical de negocio, ninguna de 9
+    respuestas con el grafo caído dio veredicto (sin ellas, 5 de 9): VERDE con reservas. Con el grafo arriba, 2 de 3 se
+    quedaron sin respuesta porque esas instrucciones consultan por REST: ROJO. Veredictos del laboratorio.
 
 ## Lo que podría estar mal
 
 - **El incidente del 2026-07-09 es de conducta del modelo.** Aquí está demostrado que la vertical recibe un error sin
-  forma de veredicto. Qué hace un modelo real con ese error sigue sin medir.
+  forma de veredicto. Qué hace un modelo real con ese error sigue sin medir. (Medido el 2026-12-20, `f18-modelo-real.md`:
+  sin las instrucciones de la vertical, inventa; con ellas, no. Un modelo, nueve respuestas.)
 - **Dos identidades vivas**: la de este servicio y la de Hermes. Lo que las compare tiene que saber cuál espera de cada
   una (`grafo/docs/identidad.md`).
 - **La bitácora guarda la pregunta entera.** Con datos reales, la AISIA tiene que decidir qué se enmascara, sabiendo que

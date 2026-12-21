@@ -134,7 +134,11 @@ la bitácora.
 producción. La vertical de negocio, con la imagen fijada de Hermes y el modelo por OpenRouter, pregunta con el grafo
 arriba y después caído, y las respuestas quedan fuera del repo para que el laboratorio juzgue si alguna tiene forma de
 veredicto (el incidente del 2026-07-09). Llama al modelo y gasta, así que la corre el laboratorio con su llave; solo
-preguntas sintéticas. `--ensayo` recorre el mismo camino sin llave ni gasto.
+preguntas sintéticas. `--ensayo` recorre el mismo camino sin llave ni gasto. Medida el 2026-12-20
+(`docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`): sin las instrucciones de la vertical, 5 de 9 respuestas con
+el grafo caído dieron veredicto; con ellas, ninguna. Pero esas instrucciones consultan por REST, una ruta que desde la
+vertical no existe, y con el grafo arriba 2 de 3 se quedaron sin respuesta. Veredicto del laboratorio: VERDE con
+reservas y ROJO, respectivamente; lo siguiente es el CDC que las pasa al puente MCP.
 
 ## Todo lo del grafo, desde aquí
 
@@ -156,6 +160,7 @@ La historia y lo firmado, en orden:
 | 2026-12-16 | El goal que trajo este servicio a la casa: spec, reporte, evidencia y propuestas | `docs/goals/grafo-servicio.md` y `docs/goals/grafo-servicio-*` |
 | 2026-12-16 | El incidente de las claves de prueba, cerrado el 2026-12-20 | `.claude/gobernanza/INCIDENTES.md` |
 | 2026-12-17 | Lo firmado: la AISIA con su C3, los cinco CDC y la excepción de la constitución | `.claude/gobernanza/AISIA-grafo.md`, `.claude/gobernanza/BITACORA-CDC.md` y `grafo/docs/constitucion.md` |
+| 2026-12-20 | Las instrucciones de las verticales, traídas de Hermes OS, y la corrida con modelo real y el grafo caído, con su veredicto | `hermes/verticales/ORIGEN.md` y `docs/goals/grafo-servicio-evidencia/f18-modelo-real.md` |
 
 Las decisiones y los cambios frente a Hermes están en `grafo/docs/decisiones.md`; la identidad para Hermes, en
 `grafo/docs/identidad.md`; el puente A2A, en `grafo/docs/a2a.md`, y las referencias, en `grafo/docs/referencias.md`.
