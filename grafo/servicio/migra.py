@@ -140,7 +140,7 @@ def siembra(dsn_migrador: str) -> None:
     except psycopg.OperationalError as error:
         raise SystemExit(
             "la siembra no pudo entrar como grafo_migrador: ¿falta la instalación? Córrela una vez con "
-            "`docker compose --profile grafo-instala run --rm grafo-instala`"
+            "`docker compose --profile grafo --profile grafo-instala run --rm grafo-instala`"
         ) from error
     aplica(dsn_migrador, "02-seed.sql")
 

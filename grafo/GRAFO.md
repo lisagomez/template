@@ -114,14 +114,21 @@ la bitácora.
 ## Cómo llamarlo
 
 Nada del grafo publica puertos, y no puede: sus redes son internas (`internal: true`), y Docker no publica puertos en
-ellas, ni siquiera en loopback. Se llama desde un contenedor del compose, y la entrada depende de quién pregunta:
+ellas, ni siquiera en loopback. Se llama desde un contenedor del compose, y cada quien llega por su red:
 
-| Quién pregunta | Por dónde | Dirección | Credencial |
-|---|---|---|---|
-| Una vertical de Hermes | MCP, por su puente | `http://puente-grafo-<vertical>:8091/mcp` | ninguna: el token lo pone su `grafo-a2a` |
-| Otro agente | A2A | `http://grafo-a2a-<vertical>:4000` | ninguna: igual |
-| Un servicio de la casa | HTTP | `http://grafo:3000` | para evaluar, `Authorization: Bearer <token de una vertical>` |
-| Una persona, en la terminal | el CLI `grafo-pp-cli` | `GRAFO_BASE_URL` | `GRAFO_HTTPBEARER` |
+| Quién pregunta | Por dónde | Desde qué red | Dirección | Credencial |
+|---|---|---|---|---|
+| Una vertical de Hermes | MCP, por su puente | `grafo-<vertical>` | `http://puente-grafo-<vertical>:8091/mcp` | ninguna: el token lo pone su `grafo-a2a` |
+| Otro agente | A2A | `grafo-nucleo-<vertical>` | `http://grafo-a2a-<vertical>:4000` | ninguna: igual |
+| Un servicio de la casa | HTTP | `grafo-puerta` | `http://grafo:3000` | para evaluar, `Authorization: Bearer <token de una vertical>` |
+| Un copiloto | la puerta (`grafo-gate`) | `interna` | `http://grafo-gate:5200/evaluaciones` | `Authorization: Bearer <GRAFO_GATE_TOKEN>` |
+| Una persona, en la terminal | el CLI `grafo-pp-cli` | `grafo-puerta` | `GRAFO_BASE_URL` | `GRAFO_HTTPBEARER` |
+
+Una vertical ve solo su puente: ni el grafo ni su `grafo-a2a` se resuelven desde su red, y desde `interna` tampoco el
+grafo (medido el 2026-12-21, `docs/goals/grafo-servicio-evidencia/f19-ruta-solo-puente.log`). Hoy en los núcleos solo
+están el puente, el `grafo-a2a` y el grafo, y en `grafo-puerta` solo el grafo y la puerta. Unir otro contenedor a uno
+de ellos es dejarlo leer las reglas, y con un token, escribir en una bitácora: es una decisión con su C3. La puerta va
+en su propio perfil y no está publicada.
 
 No hay pregunta anónima: cada evaluación queda en la bitácora de la vertical cuyo token la hizo, y sin token es `401`.
 Los tokens viven solo en el grafo, en el `grafo-a2a` de cada vertical y en la puerta. Dárselo a otro servicio es dejarlo
@@ -183,24 +190,22 @@ En el puente se llaman `evaluar` y `descubrir_grafo`; el prefijo `mcp_grafo_` lo
 en su config. Las instrucciones de la vertical dicen qué hacer con cada respuesta: las de negocio están en
 `hermes/verticales/negocio/AGENTS.md` («Deducibilidad fiscal»).
 
-Probarlo a mano, desde un contenedor de la red `grafo-negocio`:
+Probarlo a mano, desde un contenedor de la red `grafo-negocio` (la de la vertical):
 
 ```bash
 curl -s -H 'content-type: application/json' http://puente-grafo-negocio:8091/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"evaluar","arguments":<la pregunta>}}'
 ```
 
-**Hoy la vertical también alcanza `http://grafo:3000`**, porque comparte la red `grafo-negocio` con el grafo: su
-`grafo-a2a` lo necesita. Medido el 2026-12-21 desde esa red: por ahí no puede evaluar (sin token, 401), pero lee sin
-token `/health`, `/dominios`, `/dimensiones`, `/reglas` y `/salud-conocimiento`. Fue decisión del laboratorio (AISIA
-del grafo, decisión 2). Las instrucciones de negocio se lo prohíben, pero las de clientes todavía mandan usarla.
-Cerrarla en la red es una propuesta abierta.
+**La vertical no alcanza nada más del grafo.** Desde su red, `http://grafo:3000` no se resuelve, y su `grafo-a2a`
+tampoco: lo que necesita leer se lo da `mcp_grafo_descubrir_grafo` (AISIA del grafo, revisión 1). Las instrucciones de
+clientes todavía mandan consultar por REST; desde el 2026-12-21 esa ruta no llega, y su CDC al puente sigue pendiente.
 
 ### Desde otro agente (A2A)
 
-La Agent Card está en `GET http://grafo-a2a-<vertical>:4000/.well-known/agent-card.json`. Para evaluar se usa el
-método JSON-RPC `SendMessage` de A2A 1.0 en `POST /`, con la cabecera `A2A-Version: 1.0` y la pregunta como parte
-`data`:
+Desde un contenedor del núcleo de la vertical en cuyo nombre se pregunta (`grafo-nucleo-<vertical>`). La Agent Card
+está en `GET http://grafo-a2a-<vertical>:4000/.well-known/agent-card.json`. Para evaluar se usa el método JSON-RPC
+`SendMessage` de A2A 1.0 en `POST /`, con la cabecera `A2A-Version: 1.0` y la pregunta como parte `data`:
 
 ```bash
 curl -s -H 'content-type: application/json' -H 'A2A-Version: 1.0' http://grafo-a2a-negocio:4000/ -d '{
@@ -215,7 +220,8 @@ Vuelve una tarea. En `TASK_STATE_COMPLETED`, la evaluación llega íntegra en el
 
 ### Desde un servicio de la casa (HTTP)
 
-Desde un contenedor de la red `interna`:
+Desde un contenedor de la red `grafo-puerta`. Hoy ningún servicio de la casa llama al grafo por HTTP: solo sus
+`grafo-a2a` y la puerta.
 
 ```bash
 curl -s http://grafo:3000/health
@@ -241,7 +247,7 @@ contenedor de la imagen del grafo:
 
 ```bash
 read -rsp 'token de la vertical: ' GRAFO_HTTPBEARER; echo; export GRAFO_HTTPBEARER
-cli() { docker run --rm -i --network <proyecto>_interna \
+cli() { docker run --rm -i --network <proyecto>_grafo-puerta \
   -v ~/printing-press/library/grafo/grafo-pp-cli:/usr/local/bin/grafo-pp-cli:ro \
   -e GRAFO_BASE_URL=http://grafo:3000 -e GRAFO_HTTPBEARER \
   --entrypoint grafo-pp-cli grafo-servicio:3.0.0 --home /tmp/cli "$@"; }
@@ -253,7 +259,8 @@ cli evaluaciones lista --limit 5 --json
 ```
 
 `<proyecto>` es el nombre del proyecto de compose: por defecto, el de la carpeta. Para verlo:
-`docker network ls | grep interna`. Sin `--ejecuta`, `evalua` no manda nada (decisión del laboratorio del 2026-12-16).
+`docker network ls | grep grafo-puerta`. Sin `--ejecuta`, `evalua` no manda nada (decisión del laboratorio del
+2026-12-16).
 
 ## Pruebas
 
@@ -300,6 +307,7 @@ La historia y lo firmado, en orden:
 | 2026-12-16 | El incidente de las claves de prueba, cerrado el 2026-12-20 | `.claude/gobernanza/INCIDENTES.md` |
 | 2026-12-17 | Lo firmado: la AISIA con su C3, los cinco CDC y la excepción de la constitución | `.claude/gobernanza/AISIA-grafo.md`, `.claude/gobernanza/BITACORA-CDC.md` y `grafo/docs/constitucion.md` |
 | 2026-12-20 | Las instrucciones de las verticales, traídas de Hermes OS, y la corrida con modelo real y el grafo caído, con su veredicto | `hermes/verticales/ORIGEN.md` y `docs/goals/grafo-servicio-evidencia/f18-modelo-real.md` |
+| 2026-12-21 | Cada vertical alcanza solo su puente: el grafo sale de las redes de las verticales y de `interna` (revisión 1 de la AISIA) | `.claude/gobernanza/AISIA-grafo.md` y `docs/goals/grafo-servicio-evidencia/f19-ruta-solo-puente.log` |
 
 Las decisiones y los cambios frente a Hermes están en `grafo/docs/decisiones.md`; la identidad para Hermes, en
 `grafo/docs/identidad.md`; el puente A2A, en `grafo/docs/a2a.md`, y las referencias, en `grafo/docs/referencias.md`.

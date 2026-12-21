@@ -18,11 +18,11 @@ registro y su borrador se borró; el agente no firmó nada.
 | La vertical negocio consulta el grafo solo por el puente MCP, medida con la corrida con modelo real | `BITACORA-CDC.md`, entrada del 2026-12-20 «Hermes: la vertical negocio consulta el grafo…» |
 
 Aquí quedan `cdc-gates-del-grafo.patch`, porque la entrada firmada del padrón lo cita (es el mismo diff que entró con
-ella), y una propuesta que espera la decisión del laboratorio:
+ella), y una propuesta que espera la firma del laboratorio:
 
 | Propuesta | Qué cambia |
 |---|---|
-| `red-solo-por-el-puente.md` (2026-12-21) | Cada vertical alcanza solo su puente y nadie lee el grafo por fuera de un camino con token. Cambia la decisión 2 de la AISIA |
+| `red-solo-por-el-puente.md` (2026-12-21) | Cada vertical alcanza solo su puente y nadie lee el grafo por fuera de un camino con token. El laboratorio eligió la opción A; aplicada y medida (`f19-ruta-solo-puente.log`), espera la firma de la revisión 1 de la AISIA |
 
 Lo retirado antes de firmar: `cdc-documento-maestro.md` (el laboratorio se quedó con `grafo/GRAFO.md`, como el ERP) y
 `riesgo-migracion-superusuario.md` (se rediseñó: la llave maestra solo está en la instalación). La nota de identidad de

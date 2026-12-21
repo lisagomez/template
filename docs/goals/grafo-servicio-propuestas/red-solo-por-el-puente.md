@@ -1,8 +1,9 @@
 # Propuesta: cada vertical alcanza solo su puente, y nadie lee el grafo por fuera de un camino con token
 
-> Estado: **propuesta, sin firma**. Cambia la decisión 2 del C3 de la AISIA del grafo (§2 bis, firmada por el
-> laboratorio el 2026-12-17): «las lecturas siguen abiertas dentro de la red». Firmarla es del laboratorio. El cambio no
-> se ha aplicado ni medido: abajo está cómo se mediría antes de pedir la firma.
+> Estado: **el laboratorio eligió A (2026-12-21); aplicada y medida, espera la firma**. Cambia la decisión 2 del C3 de
+> la AISIA del grafo (§2 bis, firmada por el laboratorio el 2026-12-17): «las lecturas siguen abiertas dentro de la
+> red». El cambio está en `docker-compose.yml` y en la revisión 1 de la AISIA, y la medida en
+> `docs/goals/grafo-servicio-evidencia/f19-ruta-solo-puente.log`. Al firmarse, este borrador se borra.
 
 ## Qué pasa hoy
 
