@@ -6,10 +6,11 @@
 > Costo y clasificacion (D+I, defensibilidad) no viven aqui: se calculan con
 > `npm run inventario:exporta` y viajan al ERP (spec 014, repo publico).
 
-**94 activos** cubren **405 unidades** del repo.
+**95 activos** cubren **406 unidades** del repo.
 
 | ID | Activo | Clase | Tipo | Estado | Unidades | Ubicacion |
 | --- | --- | --- | --- | --- | ---: | --- |
+| TPL-landing-turno25 | Landing publica de Turno 25 en turno25.com: sitio estatico con la oferta (diagnostico de 30 min y piloto de 30 dias sin costo), Turnito sin IA y la agenda de Google Calendar; Worker de archivos estaticos en la cuenta de Cloudflare de la marca y su guion de despliegue | COMERCIAL | software | produccion | 1 | `sitios/turno25` |
 | TPL-conocimiento | Conocimiento del grafo: fuente unica de reglas con fuente citada, por dominio y versionada (migrado de Hermes) | CONOCIMIENTO | datos | beta | 1 | `tools/conocimiento` |
 | TPL-doctrina | Doctrina de la fabrica: instrucciones del agente, reglas y memoria de proyecto | CONOCIMIENTO | config_agentica | produccion | 18 | `AGENTS.md` |
 | TPL-especificaciones | Especificaciones y disenos: specs, PRPs, goals, SDD e investigaciones | CONOCIMIENTO | documento | produccion | 97 | `.claude/specs` |
@@ -165,6 +166,7 @@ El dueño de cada pieza (`producto`), con su estado y, si es un CLI, su grado. L
 - `grafo/*/`
 - `grafo/*`
 - `infra/*/`
+- `sitios/*/`
 - `AGENTS.md`
 - `CLAUDE.md`
 - `GEMINI.md`

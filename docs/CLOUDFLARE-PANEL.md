@@ -243,7 +243,7 @@ saber de qué corrida son y decidir si se borran con `--borra`.
 ## Cuenta 3: la de `turno25.com` (la landing)
 
 Es una cuenta aparte, la única con zona DNS. No es la de la mesa ni la de la plataforma. El código del sitio vive
-**fuera del repo**, en `~/sitios/turno25` (git propio, sin remoto). Lo técnico está en `docs/CLOUDFLARE.md` §5.
+en `sitios/turno25/` desde el 2026-12-21. Lo técnico está en `docs/CLOUDFLARE.md` §5.
 
 ### En el panel
 
@@ -258,11 +258,11 @@ Es una cuenta aparte, la única con zona DNS. No es la de la mesa ni la de la pl
 
 ### En la terminal
 
-`./despliega.sh` desde `~/sitios/turno25`. Su función `wr` corre wrangler con `HOME` apuntando a
+`bash sitios/turno25/despliega.sh`. Su función `wr` corre wrangler con `HOME` apuntando a
 `~/.config/turno25-web`, y así la sesión de esta cuenta no se mezcla con la de `~/.wrangler`. Si la sesión caduca, se
 renueva con ese mismo `HOME`. El paso exacto no está escrito en ningún lado: se escribe la primera vez que se haga. El
-guion despliega el commit actual (se niega con el árbol sucio o con un «POR CONFIRMAR») y comprueba en vivo el 200, la
-CSP y las redirecciones 301.
+guion despliega el último commit de su carpeta (se niega si esa carpeta tiene cambios sin commit o un «POR CONFIRMAR»)
+y comprueba en vivo el 200, la CSP y las redirecciones 301.
 
 ### Qué no hay
 
@@ -273,7 +273,6 @@ CSP y las redirecciones 301.
 ### Pendiente
 
 - Verificar el plan de Workers de la cuenta y que tenga 2FA.
-- El código del sitio no tiene respaldo fuera de esta máquina.
 
 ---
 

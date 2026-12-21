@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Despliega turno25.com (Worker de archivos estáticos) y comprueba el sitio en vivo.
+# Vive en el monorepo (sitios/turno25): revisa y etiqueta solo lo de esta carpeta.
 #   ./despliega.sh --dry-run   compila y revisa sin subir nada
 #   ./despliega.sh             publica el commit actual
 set -euo pipefail
@@ -13,10 +14,12 @@ wr() { HOME="$WR_HOME" WRANGLER_SEND_METRICS=false npm_config_cache="$REAL_HOME/
 if grep -rl "POR CONFIRMAR" public/ >/dev/null; then
   echo "✘ Quedan datos POR CONFIRMAR en:" >&2; grep -rl "POR CONFIRMAR" public/ >&2; exit 1
 fi
-if [ -n "$(git status --porcelain)" ]; then
-  echo "✘ Hay cambios sin commit: se despliega un commit, no un árbol sucio." >&2; exit 1
+# Solo esta carpeta: el resto del monorepo puede tener trabajo de otras sesiones.
+if [ -n "$(git status --porcelain -- .)" ]; then
+  echo "✘ Hay cambios sin commit en sitios/turno25: se despliega un commit, no un árbol sucio." >&2; exit 1
 fi
-SHA=$(git rev-parse --short HEAD)
+# El último commit que tocó esta carpeta, no el HEAD del monorepo.
+SHA=$(git log -1 --format=%h -- .)
 
 if [ "${1:-}" = "--dry-run" ]; then
   wr deploy --dry-run
