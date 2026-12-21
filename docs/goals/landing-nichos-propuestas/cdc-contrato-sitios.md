@@ -23,7 +23,8 @@
   - `npm run revisa:readmes -- sitios/turno25/README.md`: conforme; el repo entero, 49 en alcance y 49 conformes (antes 48), 13 excluidos, 22 sin README (pendientes), 0 sin clasificar;
   - `npm run revisa:readmes -- --prueba`: 8 de 8 siembras cazadas;
   - `npm run regresion` (capa A): 212/212 en verde;
-  - `npm run validate` completo sobre `e3ca3a3f`: pendiente: se anota al correrlo.
+  - `npm run validate` completo sobre `88bd5ab4` (la rama con el cambio y esta propuesta): 44/44 gates activos en
+    verde, 13 inactivos declarados.
 - **Lo que queda abierto**:
   - la `description` del skill sigue nombrando solo `tools/*` y `src/features/*`. Cambiarla mueve el prefijo que se
     paga en cada sesión (`mide:contexto` está al 99 % del total), así que es otro CDC, si hace falta;

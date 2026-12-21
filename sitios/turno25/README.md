@@ -1,6 +1,7 @@
 # turno25.com
 
 La landing pública de Turno 25: una página genérica y una por nicho, con el mismo diseño y su propio mensaje.
+Inventario: `TPL-landing-turno25`.
 
 ## Qué hace
 
