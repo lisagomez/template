@@ -37,6 +37,10 @@ añada un canal externo, se añade con su sección de amenazas — no antes.
 > **Este documento no los re-verificó.** Confirma tag, subcomandos y variables
 > contra la doc oficial de Nous antes de provisionar.
 >
+> **Actualizado el 2026-12-21 a `v1.0.8`** (CDC en `docs/goals/hermes-v1-propuestas/cdc-hermes-v1.md`): tag,
+> digest, `HERMES_HOME`, `setup`, `gateway run` y las variables del dashboard, contra el registro y el código de esa
+> etiqueta, sin arrancar un contenedor. Lo que sigue es la nota del 2026-08-23.
+>
 > **Verificado el 2026-08-23** contra el registro público: el repositorio existe y el tag
 > pineado `v2026.6.19` sigue publicado — pero hay **11 releases más nuevas** (la última,
 > `v2026.8.19`). El pineo va dos meses por detrás **a propósito hasta que alguien decida
@@ -245,7 +249,7 @@ Crea credenciales y configuración **dentro** de cada volumen. Va **antes** del
 ```bash
 for v in negocio clientes; do
   docker run -it --rm -v /opt/hermes/$v/.hermes:/opt/data \
-    nousresearch/hermes-agent:v2026.6.19 setup
+    nousresearch/hermes-agent:v1.0.8 setup
 done
 ```
 
@@ -253,6 +257,11 @@ En cada wizard:
 - **Proveedor:** OpenRouter.
 - **Modelo:** uno barato para arrancar; el routing se afina después.
 - **Canal de chat:** **ninguno.** Sáltalo. (Ver "Qué NO cubre", arriba.)
+
+Después del wizard, funde en el `config.yaml` de cada vertical el fragmento
+[`hermes/config.gobernanza.yaml`](../hermes/config.gobernanza.yaml). Desde la serie 1.0 Hermes trae el
+autoaprendizaje encendido por omisión: escribe skills y memorias por su cuenta después de cada turno. El
+fragmento lo apaga y protege `AGENTS.md`, `SOUL.md` y `MEMORY.md`, porque aquí solo cambian por CDC (C1).
 
 > **El tag va PINEADO — `latest` es anti-patrón (C1).** Vale para la imagen del
 > agente exactamente igual que para el modelo: un alias auto-actualizable cambia el
@@ -297,7 +306,7 @@ done
 x-hermes-base: &hermes-base
   # PINEADO POR DIGEST — cambiarlo es un CDC (C1). El tag queda como etiqueta legible;
   # quien manda es el `@sha256:`. Un tag se puede re-publicar; un digest, no.
-  image: nousresearch/hermes-agent:v2026.6.19@sha256:9f367c7756ef087661a361536a89f438d57a122b958dc23d82d456b1433e6e9e
+  image: nousresearch/hermes-agent:v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0
   restart: unless-stopped                        # vuelve solo tras reboot
   env_file: /opt/hermes/.env
   deploy:

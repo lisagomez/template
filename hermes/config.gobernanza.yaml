@@ -1,0 +1,41 @@
+# =============================================================================
+# Fragmento de `config.yaml` de las DOS verticales de Hermes (negocio y clientes): lo que el agente puede cambiar
+# de si mismo. Se FUNDE en el config.yaml de cada HOME (`HERMES_HOME`, /opt/data en el contenedor), igual que
+# grafo/puente/config.hermes.<vertical>.yaml; no lo sustituye.
+#
+# Por que existe: desde la serie 1.0, Hermes trae el autoaprendizaje ENCENDIDO por omision. Despues de un turno
+# lanza una revision en segundo plano que escribe skills y memorias, y empuja al modelo a crear skills cada 15
+# iteraciones con herramientas. Aqui un skill, un prompt o `MEMORY.md` solo cambian por CDC (C1): un agente que
+# se reescribe solo es el cambio sin diff, sin regresion y sin aprobacion que C1 existe para cerrar. Lo que
+# Hermes aprenda se propone fuera (spec 022, capsulas candidatas), no se escribe en su HOME.
+#
+# Claves verificadas contra el codigo de hermes-agent v1.0.8 (2026-12-21):
+#   auxiliary.background_review.enabled -> agent/background_review.py
+#   skills.creation_nudge_interval      -> agent/agent_init.py (0 apaga el recordatorio)
+#   memory.nudge_interval               -> agent/review_signals.py (0 apaga el recordatorio)
+#   security.protected_instruction_*    -> tools/builtin/files/guards.py
+# Ojo: `background_review.enabled` falla ABIERTO (si no puede leer la config, revisa igual). Por eso se apagan
+# tambien los dos recordatorios: la revision solo se dispara cuando uno de ellos vence.
+#
+# Adoptarlo cambia la conducta de las verticales: es un CDC
+# (docs/goals/hermes-v1-propuestas/cdc-hermes-v1.md).
+# =============================================================================
+auxiliary:
+  background_review:
+    enabled: false
+
+skills:
+  creation_nudge_interval: 0
+
+memory:
+  nudge_interval: 0
+
+security:
+  # Escribir en AGENTS.md, SOUL.md y similares pide aprobacion humana aun con --yolo, y se rechaza si nadie
+  # puede contestar (el gateway sin canal de chat). Es el valor por omision: se fija para que un cambio de
+  # omision en una version futura no lo apague en silencio. MEMORY.md y USER.md se suman: en este repo son
+  # instrucciones versionadas (hermes/verticales/<vertical>/MEMORY.md), no notas libres del agente.
+  protected_instruction_files: true
+  protected_instruction_extra_patterns:
+    - "MEMORY.md"
+    - "USER.md"

@@ -271,7 +271,7 @@ services:
   hermes:
     profiles: ["hermes"]
     # PINEADO POR DIGEST — cambiarlo es un CDC (C1). Ver docs/FASE0-INFRAESTRUCTURA.md §7 y .hermes-baseline.json.
-    image: nousresearch/hermes-agent:v2026.6.19@sha256:9f367c7756ef087661a361536a89f438d57a122b958dc23d82d456b1433e6e9e
+    image: nousresearch/hermes-agent:v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0
     restart: unless-stopped
     command: gateway run
     env_file:
@@ -306,7 +306,7 @@ services:
     # frontera de radio de daño (docs/FASE0-INFRAESTRUCTURA.md §2). Las dos corren desde este repo y consultan ESTE
     # grafo (decisión del laboratorio del 2026-12-17). Ve SOLO su puente, `puente-grafo-negocio`: ni la red `interna`
     # ni nada de clientes. Su config.yaml funde grafo/puente/config.hermes.negocio.yaml. PINEADO POR DIGEST (CDC).
-    image: nousresearch/hermes-agent:v2026.6.19@sha256:9f367c7756ef087661a361536a89f438d57a122b958dc23d82d456b1433e6e9e
+    image: nousresearch/hermes-agent:v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0
     restart: unless-stopped
     command: gateway run
     env_file:

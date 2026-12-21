@@ -326,12 +326,18 @@ async function main() {
   if (listado.status === 404 || !Array.isArray(listado.cuerpo?.results)) {
     throw new NoVerificable('no pude listar los tags: la API cambio o el repositorio desaparecio');
   }
-  const MOVIL = /^(latest|main|edge|nightly)$/;
-  const versiones = listado.cuerpo.results.filter((x) => !MOVIL.test(x.name) && x.tag_last_pushed);
+  // Desde la serie 1.0 el registro mezcla releases (`v1.0.8`) con tags moviles (`stable`, `canary`), compilaciones
+  // de canario (`canary.<fecha>-v1.0.8-amd64`) y variantes de escritorio (`v1.0.8-desktop`). Solo un `vX.Y.Z` (o el
+  // calver de antes, `v2026.6.19`) es una release: lo demas contado como «release nueva» es ruido (2026-12-21).
+  const MOVIL = /^(latest|main|edge|nightly|stable|canary)(-desktop)?$/;
+  const RELEASE = /^v\d+(\.\d+)+$/;
+  const versiones = listado.cuerpo.results.filter((x) => RELEASE.test(x.name) && x.tag_last_pushed);
   const pineado = versiones.find((x) => x.name === tag);
-  const masNuevas = pineado
-    ? versiones.filter((x) => new Date(x.tag_last_pushed) > new Date(pineado.tag_last_pushed))
-    : [];
+  if (!pineado) {
+    // Sin el pineo en la pagina no se puede contar lo que hay por delante: callar seria decir «al dia» sin medirlo.
+    throw new NoVerificable(`el tag pineado \`${tag}\` no aparece entre los 100 tags mas recientes: no puedo contar las releases por delante`);
+  }
+  const masNuevas = versiones.filter((x) => new Date(x.tag_last_pushed) > new Date(pineado.tag_last_pushed));
   const nombresNuevos = masNuevas.map((x) => x.name);
 
   // --- A5. `latest`/`main` siguen siendo moviles (control positivo) ----------
