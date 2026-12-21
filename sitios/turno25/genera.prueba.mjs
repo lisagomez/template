@@ -24,7 +24,7 @@ const editaJson = (dir, archivo, fn) => {
 };
 const fallaCon = (dir, patron) => assert.throws(() => genera(dir), patron);
 
-test('la genérica y el borrador de hoy pasan el candado', () => {
+test('las páginas de hoy pasan el candado', () => {
   const paginas = genera(sitioDePrueba());
   assert.ok(paginas.some((p) => p.ruta === '/' && p.publicar));
 });
@@ -58,7 +58,7 @@ test('un «POR CONFIRMAR» o un {{marcador}} no se publica: en la genérica deti
     ...m, cierre: { titular: '{{CONDICIONES_PILOTO}}' } }))), /falta confirmar antes de publicar/);
 });
 
-const conPendiente = (m) => ({ ...m, oferta: { ...m.oferta, condiciones: '{{CONDICIONES_PILOTO}}' } });
+const conPendiente = (m) => ({ ...m, publicar: false, oferta: { ...m.oferta, condiciones: '{{CONDICIONES_PILOTO}}' } });
 
 test('un borrador sí puede llevar pendientes: se arma y los lista', () => {
   const cot = genera(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', conPendiente)))
@@ -104,7 +104,7 @@ test('el texto se escapa: un mensaje no puede meter HTML', () => {
 });
 
 test('comprueba: un borrador en public/ o un public/ editado a mano se detectan', () => {
-  const paginas = genera(sitioDePrueba());
+  const paginas = genera(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({ ...m, publicar: false }))));
   const pub = mkdtempSync(join(tmpdir(), 'turno25-public-'));
   for (const p of paginas) {
     mkdirSync(dirname(join(pub, p.archivo)), { recursive: true });
