@@ -23,5 +23,8 @@ Lo retirado antes de firmar: `cdc-documento-maestro.md` (el laboratorio se qued�
 `riesgo-migracion-superusuario.md` (se rediseñó: la llave maestra solo está en la instalación). La nota de identidad de
 Hermes pasó a `grafo/docs/identidad.md` como referencia.
 
+Espera firma desde el 2026-12-20: `cdc-verticales-mcp.md`, la vertical negocio consulta el grafo solo por el puente
+MCP. Falta medirla con la corrida con modelo real antes de firmar.
+
 El incidente de las claves de prueba (`.claude/gobernanza/INCIDENTES.md`, 2026-12-16) se cerró el 2026-12-20, con
 su entrada de cierre en el mismo registro: el gate, el aprendizaje firmado y su caso de regresión corrido en frío.
