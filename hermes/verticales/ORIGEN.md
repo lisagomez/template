@@ -9,9 +9,9 @@ laboratorio del 2026-12-17). Esta carpeta guarda lo que cada una lee de su HOME:
 | `AGENTS.md` | las reglas | como archivo de contexto de la carpeta de trabajo. El gateway trabaja desde su HOME (`TERMINAL_CWD` vacío cae en `~`), así que lo lee de ahí |
 | `MEMORY.md` | la memoria estable (en negocio, el presupuesto mensual de tokens) | copiado a la raíz del HOME, como hacía Hermes OS |
 
-**Origen**: `lisagomez/hermes-os-a2a@e122f54`, `businessos/<vertical>/`. Son idénticos byte a byte, y los trajo el
-laboratorio el 2026-12-20. Hermes OS está congelado: desde aquí, la fuente es este repo, y **cambiarlos es un CDC** (C1,
-prompt de sistema).
+**Origen**: `lisagomez/hermes-os-a2a@e122f54`, `businessos/<vertical>/`. Llegaron idénticos byte a byte, traídos por
+el laboratorio el 2026-12-20; lo que cambió después, cada cosa con su CDC, está en la bitácora. Hermes OS está
+congelado: desde aquí, la fuente es este repo, y **cambiarlos es un CDC** (C1, prompt de sistema).
 
 **Desplegarlos**: se copian a la raíz del HOME de cada vertical (`/opt/hermes/<vertical>/.hermes/`), como
 `businessos/init-verticales.sh`. Lo que hay hoy en el servidor no se comparó con esto: se copió a mano.
@@ -20,5 +20,9 @@ prompt de sistema).
 comprueba que entran al prompt antes de gastar.
 
 **Lo que se sabe desfasado** (no se cambia aquí: cambiarlo es su propio CDC, medido con esa corrida):
-- mandan consultar el grafo por REST directo (`http://grafo:3000`), la arquitectura de Hermes OS. Desde el 2026-12-17
-  las verticales lo consultan por el puente MCP (`mcp_grafo_evaluar`), y `/evaluaciones` exige token.
+- `clientes` manda consultar el grafo por REST directo (`http://grafo:3000`), la arquitectura de Hermes OS. Desde el
+  2026-12-17 las verticales lo consultan por el puente MCP (`mcp_grafo_evaluar`), y `/evaluaciones` exige token.
+  `negocio` ya pasó al puente (CDC del 2026-12-20). Lo que se midió en negocio antes de ese cambio, el
+  2026-12-20 (`docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`): la vertical no alcanza `grafo` por la red, así
+  que con el grafo arriba 2 de 3 preguntas se quedaron sin respuesta, y el modelo pidió a quien pregunta que autorizara
+  el `curl`. La regla del grafo caído sí funcionó: 0 de 9 respuestas con veredicto.

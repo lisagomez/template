@@ -104,9 +104,9 @@ Rellena con los KPIs reales del negocio. Plantilla:
 
 ## Pendiente / Fase futura
 
-- **Servicio `grafo` (deducibilidad fiscal):** aun NO existe en Fase 0. El cierre
-  mensual con deducciones se activa cuando `http://grafo:3000` este levantado
-  (ver seccion "Fase futura" de AGENTS.md). Hasta entonces, no lo consultes.
+- **Servicio `grafo`:** existe y responde desde el 2026-12-17. Se consulta con las
+  herramientas `mcp_grafo_evaluar` y `mcp_grafo_descubrir_grafo` (ver "Deducibilidad
+  fiscal" en AGENTS.md); por ninguna otra vía.
 
 ---
 

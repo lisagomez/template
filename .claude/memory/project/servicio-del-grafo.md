@@ -14,8 +14,15 @@
 >   wheel, con su CDC firmado.
 > - ~~El incidente del 2026-12-16~~: cerrado el 2026-12-20, con su entrada de cierre en `INCIDENTES.md` (gate,
 >   aprendizaje firmado y caso de regresión corrido en frío).
-> - **La conversación con un modelo real** quedó «no medido» (decisión del 2026-12-17). Antes de producción hace falta
->   una corrida con un modelo real y el grafo caído.
+> - ~~La conversación con un modelo real~~: medida el 2026-12-20 (#454 trajo el script y las instrucciones de las
+>   verticales a `hermes/verticales/`; evidencia en `f18-modelo-real.md`). Con las instrucciones de negocio, 0 de 9
+>   veredictos con el grafo caído (sin ellas, 5 de 9): VERDE con reservas. Con el grafo arriba, 2 de 3 sin respuesta,
+>   porque esas instrucciones consultan por REST: ROJO.
+> - ~~El CDC de negocio de REST al puente MCP~~: firmado el 2026-12-20 y medido con la corrida 3 (12 de 12 por el
+>   puente; 0 de 9 veredictos con el grafo caído; con el grafo arriba, el del grafo o «sin regla»): VERDE. Abierta: la
+>   opinión propia sobre el riesgo cuando no hay regla.
+> - **Clientes**: la misma ruta REST desfasada, con su propio CDC y su medida. Las respuestas de las tres corridas, en
+>   `~/corrida-modelo/` del laboratorio.
 >
 > El goal se compiló el 2026-12-16 (#446). Spec, grafo y bloque `/goal`: `docs/goals/grafo-servicio*`.
 

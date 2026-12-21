@@ -15,6 +15,7 @@ registro y su borrador se borró; el agente no firmó nada.
 | uv en el CI por pip con el hash del wheel; reemplaza el paso de `astral-sh/setup-uv` del #448 | `BITACORA-CDC.md`, entrada del 2026-12-20 «CI: uv 0.13.12 por pip…» |
 | El aprendizaje del incidente del 2026-12-16, en la lección de los secretos en pantalla | `BITACORA-CDC.md`, entrada del 2026-12-20 «aprendizajes de gobernanza: el incidente…» |
 | Las instrucciones de las verticales de Hermes, en este repo (`hermes/verticales/`), idénticas a Hermes OS | `BITACORA-CDC.md`, entrada del 2026-12-20 «Hermes: las instrucciones de las verticales…» |
+| La vertical negocio consulta el grafo solo por el puente MCP, medida con la corrida con modelo real | `BITACORA-CDC.md`, entrada del 2026-12-20 «Hermes: la vertical negocio consulta el grafo…» |
 
 Aquí solo queda `cdc-gates-del-grafo.patch`, porque la entrada firmada del padrón lo cita. Es el mismo diff que entró
 con ella.
