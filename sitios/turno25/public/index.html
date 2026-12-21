@@ -106,6 +106,32 @@ a { color: inherit; }
 }
 .dark .lead { color: var(--dark-muted); }
 
+/* Proceso típico de un nicho: sección opcional (plantilla/proceso.html) */
+#proceso h2 { max-width: 15em; }
+.proceso {
+  list-style: none;
+  margin: 34px 0 0;
+  padding: 28px clamp(20px, 3vw, 34px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 22px clamp(20px, 3vw, 40px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+.proceso-paso { border-left: 3px solid var(--line-strong); padding: 2px 0 2px 16px; }
+.proceso-paso.fin { border-left-color: var(--or); }
+.proceso-et {
+  display: block;
+  font: 600 12px/1.2 'IBM Plex Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--slate);
+}
+.proceso-paso.fin .proceso-et { color: var(--or-ink); }
+.proceso-paso h3 { font-size: 17px; letter-spacing: -0.01em; margin: 8px 0 0; color: var(--ink); }
+.proceso-paso p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
+
 /* Botones cápsula estilo Opción 5 */
 .btn {
   display: inline-flex;

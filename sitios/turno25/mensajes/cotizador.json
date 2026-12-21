@@ -16,5 +16,27 @@
   },
   "cierre": {
     "titular": "Cuéntanos cómo cotizas hoy y en 30 minutos trazamos cómo automatizarlo a la medida."
+  },
+  "proceso": {
+    "etiqueta": "Ejemplo ilustrativo de un proceso típico",
+    "titular": "Te piden precio de una manguera. Falta el diámetro.",
+    "texto": "Así podríamos adaptar la captura a tu taller para reducir errores, costos y tiempo al cotizar.",
+    "pasos": [
+      {
+        "etiqueta": "Solicitud",
+        "titulo": "Te llega un PDF por WhatsApp",
+        "texto": "El comprador indica el largo y la cantidad. Hoy pasas cada partida a tu Excel."
+      },
+      {
+        "etiqueta": "Revisión",
+        "titulo": "Detectas qué falta",
+        "texto": "La herramienta podría llenar esos campos y señalar el diámetro pendiente para que se lo preguntes al comprador."
+      },
+      {
+        "etiqueta": "Cotización",
+        "titulo": "Tú das el visto bueno",
+        "texto": "Con la medida confirmada, revisas el precio, la disponibilidad y la fecha de entrega antes de enviar la propuesta."
+      }
+    ]
   }
 }

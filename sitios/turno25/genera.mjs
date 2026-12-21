@@ -22,6 +22,7 @@ const cuenta = (t, c) => t.split(c).length - 1;
 // El titular lleva UNA parte *destacada* (naranja, <em>) y a lo sumo una _de remate_ (gris, .sl); el resto es libre.
 const titular = texto.refine((t) => cuenta(t, '*') === 2 && [0, 2].includes(cuenta(t, '_')) && /\*[^*_]+\*/.test(t),
   'el titular lleva una parte *destacada* y, si quieres, una _de remate_ (sin anidarlas)');
+const paso = z.object({ etiqueta: texto, titulo: texto, texto }).strict();
 export const Mensaje = z.object({
   ruta: z.string().regex(/^\/([a-z0-9]+(-[a-z0-9]+)*\/)?$/, 'la ruta es «/» o «/<nicho>/» en kebab-case'),
   publicar: z.boolean(),
@@ -30,7 +31,17 @@ export const Mensaje = z.object({
   hero: z.object({ etiqueta: texto, titular, texto, boton: texto, video: texto }).strict(),
   impacto: z.object({ titular: texto, texto }).strict(),
   cierre: z.object({ titular: texto }).strict(),
+  // Opcional: el proceso típico del nicho en tres pasos (plantilla/proceso.html). Sin él, la sección no aparece.
+  proceso: z.object({
+    etiqueta: texto,
+    titular: texto,
+    texto,
+    pasos: z.tuple([paso, paso, paso]),
+  }).strict().optional(),
 }).strict();
+
+/** Secciones opcionales: cada una es un fragmento de plantilla/ que entra en el hueco {{seccion.<nombre>}}. */
+const SECCIONES = ['proceso'];
 
 export const Aprobado = z.object({
   _comentario: z.string().optional(),
@@ -57,17 +68,33 @@ const FORMATO = { 'hero.titular': marcas };
 /** Lo que lee una persona del mensaje: sin las marcas del titular. */
 const sinMarcas = (s) => String(s).replace(/[*_]/g, '');
 
-/** Llena cada {{clave}}. Un hueco sin valor o un valor sin hueco es un error: el esquema y la plantilla van juntos. */
-export function rellena(plantilla, mensaje) {
+const HUECO = /\{\{([a-z0-9.]+)\}\}/g;
+/**
+ * Llena cada {{clave}}. Un hueco sin valor o un valor sin hueco es un error: el esquema y la plantilla van juntos.
+ * `crudos` son fragmentos ya armados (las secciones): entran tal cual, sin escapar.
+ */
+export function rellena(plantilla, mensaje, crudos = {}) {
   const valores = aplana(mensaje);
   delete valores.publicar;
-  const huecos = new Set([...plantilla.matchAll(/\{\{([a-z.]+)\}\}/g)].map((m) => m[1]));
+  const todas = { ...valores, ...crudos };
+  const huecos = new Set([...plantilla.matchAll(HUECO)].map((m) => m[1]));
   const errores = [
-    ...[...huecos].filter((h) => !(h in valores)).map((h) => `la plantilla pide {{${h}}} y el mensaje no lo trae`),
-    ...Object.keys(valores).filter((k) => !huecos.has(k)).map((k) => `«${k}» no tiene hueco en la plantilla`),
+    ...[...huecos].filter((h) => !(h in todas)).map((h) => `la plantilla pide {{${h}}} y el mensaje no lo trae`),
+    ...Object.keys(todas).filter((k) => !huecos.has(k)).map((k) => `«${k}» no tiene hueco en la plantilla`),
   ];
   if (errores.length) throw new Error(errores.join('; '));
-  return plantilla.replace(/\{\{([a-z.]+)\}\}/g, (_, k) => (FORMATO[k] ?? ((s) => s))(escapa(valores[k])));
+  return plantilla.replace(HUECO, (_, k) => (k in crudos ? crudos[k] : (FORMATO[k] ?? ((s) => s))(escapa(valores[k]))));
+}
+
+/** La página entera: cada sección opcional se arma con su fragmento si el mensaje la trae, o queda vacía. */
+export function arma(plantillas, mensaje) {
+  const resto = { ...mensaje };
+  const crudos = {};
+  for (const s of SECCIONES) {
+    crudos[`seccion.${s}`] = mensaje[s] ? rellena(plantillas[s], { [s]: mensaje[s] }) : '';
+    delete resto[s];
+  }
+  return rellena(plantillas.index, resto, crudos);
 }
 
 /** Lo que lee una persona: sin comentarios, scripts, estilos, SVG ni etiquetas. */
@@ -98,7 +125,7 @@ const archivoDe = (ruta) => (ruta === '/' ? 'index.html' : join(ruta.slice(1, -1
 
 /** Lee plantilla, aprobado y mensajes; devuelve las páginas armadas o lanza con TODOS los errores juntos. */
 export function genera(raiz = RAIZ) {
-  const plantilla = readFileSync(join(raiz, 'plantilla/index.html'), 'utf8');
+  const plantillas = Object.fromEntries(['index', ...SECCIONES].map((n) => [n, readFileSync(join(raiz, `plantilla/${n}.html`), 'utf8')]));
   const aprobado = leeJson(join(raiz, 'mensajes/aprobado.json'), Aprobado);
   const nombres = readdirSync(join(raiz, 'mensajes')).filter((n) => n.endsWith('.json') && n !== 'aprobado.json').sort();
   const paginas = [];
@@ -109,7 +136,7 @@ export function genera(raiz = RAIZ) {
       const slug = mensaje.ruta.slice(1, -1);
       if (RESERVADAS.has(slug)) throw new Error(`la ruta ${mensaje.ruta} ya es de otra parte del sitio`);
       if (paginas.some((p) => p.ruta === mensaje.ruta)) throw new Error(`la ruta ${mensaje.ruta} está repetida`);
-      const html = rellena(plantilla, mensaje);
+      const html = arma(plantillas, mensaje);
       const fallas = revisa(html, mensaje, aprobado);
       if (fallas.length) throw new Error(fallas.join('; '));
       paginas.push({ nombre, ruta: mensaje.ruta, publicar: mensaje.publicar, archivo: archivoDe(mensaje.ruta), html });

@@ -12,6 +12,10 @@ el cierre. `genera.mjs` arma `public/`.
 El titular se escribe con dos marcas: `*así*` va en naranja (una vez, obligatoria) y `_así_` en gris (opcional), por
 ejemplo `Recupera la *hora 25*: cotiza en _minutos_, no en días`.
 
+**Secciones opcionales**: `proceso` (un ejemplo ilustrativo en tres pasos, `plantilla/proceso.html`) aparece antes de
+«Impacto» solo en las páginas cuyo mensaje lo trae; la genérica no lo lleva. Una sección nueva es un fragmento en
+`plantilla/`, su hueco `{{seccion.<nombre>}}` en `plantilla/index.html` y su esquema en `genera.mjs`.
+
 | Página | Mensaje | Ruta |
 |---|---|---|
 | Genérica | `mensajes/generica.json` | `/` |

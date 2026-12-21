@@ -98,3 +98,16 @@ test('las marcas del titular se vuelven <em> y .sl, y el resto del texto queda l
   const html = genera(sitioDePrueba()).find((p) => p.ruta === '/cotizador/').html;
   assert.ok(html.includes('<h1 class="split">Recupera la <em>hora 25</em>: cotiza en <span class="sl">minutos</span>, no en días</h1>'));
 });
+
+test('la sección de proceso solo aparece donde el mensaje la trae', () => {
+  const paginas = genera(sitioDePrueba());
+  assert.ok(!paginas.find((p) => p.ruta === '/').html.includes('id="proceso"'), 'la genérica no la trae');
+  const cot = paginas.find((p) => p.ruta === '/cotizador/').html;
+  assert.equal((cot.match(/class="proceso-paso/g) ?? []).length, 3);
+  assert.ok(cot.indexOf('id="proceso"') < cot.indexOf('IMPACTO EN NÚMEROS'), 'va antes de «Impacto»');
+});
+
+test('el proceso lleva exactamente tres pasos', () => {
+  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({
+    ...m, proceso: { ...m.proceso, pasos: m.proceso.pasos.slice(0, 2) } }))), /proceso\.pasos/);
+});
