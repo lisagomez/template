@@ -72,8 +72,7 @@ test('el mismo borrador con «publicar»: true se detiene por el pendiente', () 
 test('cada página lleva «impacto» u «oferta», una de las dos', () => {
   fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({
     ...m, impacto: { titular: 'x', texto: 'y' } }))), /una de las dos/);
-  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => {
-    const { oferta, ...resto } = m; return resto; })), /una de las dos/);
+  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({ ...m, oferta: undefined }))), /una de las dos/);
 });
 
 test('una tarjeta de la oferta con una cifra sin aprobar lo detiene (6 sem no está en el cotizador, 45 % no existe)', () => {
