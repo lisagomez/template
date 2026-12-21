@@ -144,3 +144,5 @@ acepta firmando, se rediseña.
 | Conocimiento del grafo | esquema `conocimiento` | nada: se regenera del pin (`migra.py siembra`) | n/a |
 
 Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-12-17
+
+Revisión 1 (cada vertical alcanza solo su puente: el grafo sale de las redes de las verticales y de `interna`, con el C3), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-12-21

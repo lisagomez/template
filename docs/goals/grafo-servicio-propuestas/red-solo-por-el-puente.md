@@ -1,9 +1,10 @@
 # Propuesta: cada vertical alcanza solo su puente, y nadie lee el grafo por fuera de un camino con token
 
-> Estado: **el laboratorio eligió A (2026-12-21); aplicada y medida, espera la firma**. Cambia la decisión 2 del C3 de
-> la AISIA del grafo (§2 bis, firmada por el laboratorio el 2026-12-17): «las lecturas siguen abiertas dentro de la
-> red». El cambio está en `docker-compose.yml` y en la revisión 1 de la AISIA, y la medida en
-> `docs/goals/grafo-servicio-evidencia/f19-ruta-solo-puente.log`. Al firmarse, este borrador se borra.
+> Estado: **firmada por el laboratorio el 2026-12-21**: eligió A, y es la revisión 1 de la AISIA del grafo (al pie de
+> `.claude/gobernanza/AISIA-grafo.md`). Cambió la decisión 2 del C3 (§2 bis, firmada el 2026-12-17): «las lecturas
+> siguen abiertas dentro de la red». El cambio está en `docker-compose.yml`, y la medida en
+> `docs/goals/grafo-servicio-evidencia/f19-ruta-solo-puente.log`. Este archivo se queda porque la revisión lo cita,
+> como `cdc-gates-del-grafo.patch`. La alternativa B (token también para leer) quedó sin decidir.
 
 ## Qué pasa hoy
 

@@ -23,10 +23,12 @@
 >   opinión propia sobre el riesgo cuando no hay regla.
 > - **Clientes**: la misma ruta REST desfasada, con su propio CDC y su medida. Las respuestas de las tres corridas, en
 >   `~/corrida-modelo/` del laboratorio.
-> - **La ruta REST desde las verticales** (2026-12-21): sí existe. La vertical comparte red con el grafo, lee sin token y
->   para evaluar recibe 401. El #455 decía que no existía; corregido ahí, con la guía «Cómo llamarlo» de `GRAFO.md`
->   probada en vivo. Cerrada con la opción A en la rama `grafo/ruta-solo-puente`: cada vertical ve solo su puente y el
->   grafo sale de `interna` (medido en `f19`). Falta la firma de la revisión 1 de la AISIA y el PR, después del #455.
+> - **La ruta REST desde las verticales** (2026-12-21): sí existía. La vertical compartía red con el grafo, leía sin
+>   token y para evaluar recibía 401. El #455 decía que no existía; la corrección y la guía «Cómo llamarlo» de
+>   `GRAFO.md`, probada en vivo, van en la rama `grafo/ruta-solo-puente`. Cerrada ahí con la opción A: cada vertical ve
+>   solo su puente y el grafo sale de `interna` (medido en `f19`). La revisión 1 de la AISIA, firmada el 2026-12-21.
+>   Falta el PR (el último commit del #455 llegó tarde a su rama y va en este). La alternativa B (token para leer), sin
+>   decidir.
 >
 > El goal se compiló el 2026-12-16 (#446). Spec, grafo y bloque `/goal`: `docs/goals/grafo-servicio*`.
 
