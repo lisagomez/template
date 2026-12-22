@@ -36,6 +36,7 @@
   { "patron": "grafo/*/" },
   { "patron": "grafo/*" },
   { "patron": "infra/*/" },
+  { "patron": "sitios/*/" },
   { "patron": "AGENTS.md" },
   { "patron": "CLAUDE.md" },
   { "patron": "GEMINI.md" },
@@ -796,6 +797,14 @@
    "ubicacion": "scripts/marca", "responsable": "dep-sw",
    "origen": ["docs/goals/gradio-marca-turno25.md", ".claude/design-systems/turno-25/turno-25.md"],
    "cubre": ["scripts/marca", "src/shared/marca"]
+  },
+  {
+   "id": "TPL-landing-turno25",
+   "nombre": "Landing publica de Turno 25 en turno25.com: sitio estatico con la oferta (diagnostico de 30 min y piloto de 30 dias sin costo), Turnito sin IA y la agenda de Google Calendar; Worker de archivos estaticos en la cuenta de Cloudflare de la marca y su guion de despliegue",
+   "tipo": "software", "clase": "COMERCIAL", "estado": "produccion",
+   "ubicacion": "sitios/turno25", "responsable": "dep-sw",
+   "descripcion": "CPQ Cotizador",
+   "cubre": ["sitios/turno25"]
   }
  ]
 }

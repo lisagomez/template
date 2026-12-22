@@ -6,8 +6,8 @@
 
 ## De un vistazo
 
-Cloudflare se usa de cinco maneras, cada una con su propio alcance y su propia firma. Cuatro viven en el repo y la
-quinta, la landing, fuera de él:
+Cloudflare se usa de cinco maneras, cada una con su propio alcance y su propia firma. Todas viven en el repo; la landing
+entró el 2026-12-21, con su historia, en `sitios/turno25`:
 
 | Uso | Estado | Servicios de Cloudflare | Dónde vive |
 |---|---|---|---|
@@ -15,7 +15,7 @@ quinta, la landing, fuera de él:
 | **Borde de la plataforma t25** | Emulado en local con Miniflare. Se midió **una vez** en una cuenta real el 2026-11-28 y se borró todo | Worker, D1 por tenant, Durable Object por tenant, R2 (este, solo en emulación) | `tools/plataforma/borde/` y `tools/plataforma/src/laboratorio/` |
 | **Puerta del cerebro personal** | Solo configuración de ejemplo, validada sin conexión: nunca se ha conectado a Cloudflare | Tunnel (`cloudflared`) + Access | `infra/cerebro-personal/cloudflared/` · guía: `docs/CEREBRO-PERSONAL.md` |
 | **Modo `cloudflare` del Oráculo** | El código existe, pero **no está autorizado**: ninguna AISIA lo cubre | D1 (por API REST) + R2 | `tools/oraculo-empresarial/src/almacen/cloudflare-d1-r2.ts` |
-| **Landing de Turno 25** (`turno25.com`) | **En vivo**, con datos reales: la agenda ya recibe citas. Verificada en vivo el 2026-12-20 | Worker de archivos estáticos con dominios propios, zona DNS, Email Routing, Web Analytics | **Fuera del repo**: `~/sitios/turno25` (git propio, sin remoto) · aquí, §5 |
+| **Landing de Turno 25** (`turno25.com`) | **En vivo**, con datos reales: la agenda ya recibe citas. Verificada en vivo el 2026-12-20 | Worker de archivos estáticos con dominios propios, zona DNS, Email Routing, Web Analytics | `sitios/turno25/` (activo `TPL-landing-turno25`) · aquí, §5 |
 
 Hay dos propuestas sin construir: la copia N0 cifrada del Reel en R2 (`.claude/goals/reel-pymes/propuesta-respaldo-r2.md`)
 y el «Cloudflare propio del cliente» (BYOC) del Oráculo (`tools/oraculo-empresarial/PLAN-FUTURO-SAAS-Y-ENCRIPTACION.md`).
@@ -233,8 +233,9 @@ tener su C4 y su AISIA, solo se usa con datos sintéticos.
 
 ## 5. La landing de Turno 25 (`turno25.com`)
 
-Fuentes: el informe de la sesión que la desplegó (2026-12-20) y los archivos del sitio, que viven **fuera del repo**
-en `~/sitios/turno25` (git propio, sin remoto): `wrangler.jsonc`, `worker.js` y `despliega.sh`. El contenido salió de
+Fuentes: el informe de la sesión que la desplegó (2026-12-20) y los archivos del sitio en `sitios/turno25/`:
+`wrangler.jsonc`, `worker.js` y `despliega.sh`. Hasta el 2026-12-21 vivía fuera del repo, en `~/sitios/turno25`, con git
+propio y sin remoto; entró con su historia (subtree). En el inventario es `TPL-landing-turno25`. El contenido salió de
 un zip externo entregado el 2026-12-19: **no** salió del editor de landings (`tools/landing-nicho`) ni lo juzgó su
 Supervisor.
 
@@ -256,12 +257,14 @@ Supervisor.
 
 ### Cómo se despliega
 
-Solo con `./despliega.sh`, desde `~/sitios/turno25`. El guion:
+Solo con `bash sitios/turno25/despliega.sh`. El guion:
 
 1. Usa una **sesión de wrangler aislada** en `~/.config/turno25-web` (OAuth, archivo en modo 600). La de `~/.wrangler`,
    que apunta a la cuenta de la plataforma, no se toca.
-2. Se niega a desplegar si queda algún «POR CONFIRMAR» en `public/` o si hay cambios sin commit.
-3. Despliega con `wrangler@4.143.1` pineado y `WRANGLER_SEND_METRICS=false`, etiquetado con el commit.
+2. Se niega a desplegar si queda algún «POR CONFIRMAR» en `public/` o si hay cambios sin commit **en `sitios/turno25`**
+   (el resto del monorepo puede tener trabajo de otras sesiones).
+3. Despliega con `wrangler@4.143.1` pineado y `WRANGLER_SEND_METRICS=false`, etiquetado con el último commit que
+   tocó la carpeta.
 4. Comprueba en vivo, resolviendo por DNS público (DoH), que la portada da 200 con CSP y que las tres variantes
    redirigen con 301.
 
@@ -304,7 +307,6 @@ usuario y zona, y además workers, workers_scripts, workers_routes y ssl_certs. 
 - **Cerebro personal**: el túnel real, con su C3 revisado.
 - **Oráculo**: el modo `cloudflare` sigue sin AISIA ni C4.
 - **Reel**: la copia N0 cifrada en R2 está propuesta, pero no construida ni firmada. Va con la fase 16.
-- **Landing**: el código vive solo en esta máquina (git sin remoto), así que hoy **no tiene respaldo**. Falta verificar
-  el plan de Workers de su cuenta y el 2FA.
+- **Landing**: falta verificar el plan de Workers de su cuenta y el 2FA. El respaldo del código ya lo da el repo.
 - **Cuenta de la plataforma**: explicar las tres D1 `t25-medida-*` que siguen ahí y la sesión de wrangler en
   `~/.wrangler`, y decidir si se borran.
