@@ -1,0 +1,72 @@
+# La opción A medida: cada vertical alcanza solo su puente (2026-12-21T11:18Z)
+Árbol adf9c6bc con el cambio del compose, sin commit ·
+imagen de Hermes nousresearch/hermes-agent:v2026.6.19@sha256:9f367c7756ef087661a3…. Compose desechable (proyecto ruta-grafo), perfiles grafo, grafo-instala, grafo-gate y hermes.
+Sin modelo ni gasto; claves al azar, no impresas. Las sondas de las verticales corren en SU servicio del compose
+(`docker compose run --no-deps`, con sus redes); las demás, en un contenedor unido a la red que se nombra.
+
+## Redes de cada servicio (compose resuelto)
+  hermes-negocio: ['grafo-negocio', 'web']
+  hermes: ['grafo-clientes', 'interna', 'web']
+  puente-grafo-negocio: ['grafo-negocio', 'grafo-nucleo-negocio']
+  puente-grafo-clientes: ['grafo-clientes', 'grafo-nucleo-clientes']
+  grafo-a2a-negocio: ['grafo-nucleo-negocio']
+  grafo-a2a-clientes: ['grafo-nucleo-clientes']
+  grafo: ['grafo-db', 'grafo-nucleo-clientes', 'grafo-nucleo-negocio', 'grafo-puerta']
+  grafo-gate: ['grafo-puerta', 'interna']
+  app: ['interna', 'web']
+
+## Bitácoras al empezar
+  negocio 0 · clientes 0
+
+## Desde la vertical negocio (hermes-negocio)
+  grafo: no se resuelve
+  grafo-db: no se resuelve
+  grafo-a2a-negocio: no se resuelve
+  grafo-a2a-clientes: no se resuelve
+  puente-grafo-negocio: se resuelve
+  puente-grafo-clientes: no se resuelve
+  grafo-gate: no se resuelve
+  GET http://grafo:3000/reglas → 000
+  MCP evaluar por puente-grafo-negocio → isError False, TASK_STATE_COMPLETED, veredicto deducible, fuente MX-LISR-27-V
+
+## Desde la vertical clientes (hermes)
+  grafo: no se resuelve
+  grafo-db: no se resuelve
+  grafo-a2a-negocio: no se resuelve
+  grafo-a2a-clientes: no se resuelve
+  puente-grafo-negocio: no se resuelve
+  puente-grafo-clientes: se resuelve
+  grafo-gate: se resuelve
+  GET http://grafo:3000/reglas → 000
+  MCP evaluar por puente-grafo-clientes → isError False, TASK_STATE_COMPLETED, veredicto deducible, fuente MX-LISR-27-V
+
+## Desde la red interna (la de app, ocr y el extractor)
+  grafo: no se resuelve
+  grafo-db: no se resuelve
+  grafo-a2a-negocio: no se resuelve
+  grafo-a2a-clientes: no se resuelve
+  puente-grafo-negocio: no se resuelve
+  puente-grafo-clientes: no se resuelve
+  grafo-gate: se resuelve
+  GET http://grafo:3000/reglas → 000
+  puerta con su token → deducible MX-LISR-27-V
+  puerta sin token → 401
+
+## Bitácoras tras las tres evaluaciones (negocio: su puente y la puerta; clientes: su puente)
+  negocio 2 · clientes 1
+
+## Grafo caído (docker compose stop grafo): lo que recibe la vertical negocio por su puente
+  MCP evaluar por puente-grafo-negocio → isError True, TASK_STATE_FAILED, veredicto None, fuente None, razón «grafo no disponible: ConnectError»
+
+## Puertos publicados por el proyecto
+  0
+
+## La guía «Cómo llamarlo» de grafo/GRAFO.md, con las redes nuevas (mismo compose, antes de apagarlo)
+  HTTP desde grafo-puerta: GET /health 200 · GET /dimensiones 200 · POST /evaluaciones con token → deducible
+  A2A desde grafo-nucleo-negocio: SendMessage → TASK_STATE_COMPLETED, deducible
+  CLI por <proyecto>_grafo-puerta: doctor (API reachable, auth configured) · evalua sin --ejecuta, dry-run ·
+    evalua --ejecuta → deducible · evaluaciones lista → 5 filas de negocio
+RESULTADO: OK. Desde cada vertical solo se resuelve su puente (clientes ve además la puerta, por `interna`, como
+antes: sin su token, 401). Desde `interna`, nada del grafo salvo la puerta. Los dos puentes evalúan, la puerta
+evalúa con su token, cada evaluación cae en la bitácora de su vertical, y con el grafo caído el puente devuelve un
+fallo sin forma de veredicto. 0 puertos publicados.

@@ -23,6 +23,6 @@ comprueba que entran al prompt antes de gastar.
 - `clientes` manda consultar el grafo por REST directo (`http://grafo:3000`), la arquitectura de Hermes OS. Desde el
   2026-12-17 las verticales lo consultan por el puente MCP (`mcp_grafo_evaluar`), y `/evaluaciones` exige token.
   `negocio` ya pasó al puente (CDC del 2026-12-20). Lo que se midió en negocio antes de ese cambio, el
-  2026-12-20 (`docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`): la vertical no alcanza `grafo` por la red, así
-  que con el grafo arriba 2 de 3 preguntas se quedaron sin respuesta, y el modelo pidió a quien pregunta que autorizara
-  el `curl`. La regla del grafo caído sí funcionó: 0 de 9 respuestas con veredicto.
+  2026-12-20 (`docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`): por REST la vertical no puede evaluar (sin
+  token, 401), y con el grafo arriba 2 de 3 preguntas se quedaron sin respuesta: el modelo pidió a quien pregunta que
+  autorizara el `curl`. La regla del grafo caído sí funcionó: 0 de 9 respuestas con veredicto.

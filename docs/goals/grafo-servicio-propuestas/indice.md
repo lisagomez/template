@@ -1,7 +1,8 @@
 # Propuestas del goal grafo-servicio: firmadas
 
-El laboratorio firmó el 2026-12-17 todo lo que quedaba aquí, y el 2026-12-20 el CDC del CI. Cada propuesta pasó a su
-registro y su borrador se borró; el agente no firmó nada.
+El laboratorio firmó el 2026-12-17 todo lo que quedaba aquí, el 2026-12-20 el CDC del CI y el 2026-12-21 la revisión 1
+de la AISIA. Cada propuesta pasó a su registro y su borrador se borró, salvo los dos que un registro firmado cita; el
+agente no firmó nada.
 
 | Lo que se firmó | Dónde está ahora |
 |---|---|
@@ -16,9 +17,11 @@ registro y su borrador se borró; el agente no firmó nada.
 | El aprendizaje del incidente del 2026-12-16, en la lección de los secretos en pantalla | `BITACORA-CDC.md`, entrada del 2026-12-20 «aprendizajes de gobernanza: el incidente…» |
 | Las instrucciones de las verticales de Hermes, en este repo (`hermes/verticales/`), idénticas a Hermes OS | `BITACORA-CDC.md`, entrada del 2026-12-20 «Hermes: las instrucciones de las verticales…» |
 | La vertical negocio consulta el grafo solo por el puente MCP, medida con la corrida con modelo real | `BITACORA-CDC.md`, entrada del 2026-12-20 «Hermes: la vertical negocio consulta el grafo…» |
+| Cada vertical alcanza solo su puente: el grafo sale de las redes de las verticales y de `interna` (opción A, medida en `f19-ruta-solo-puente.log`) | `.claude/gobernanza/AISIA-grafo.md`, revisión 1 (2026-12-21) |
 
-Aquí solo queda `cdc-gates-del-grafo.patch`, porque la entrada firmada del padrón lo cita. Es el mismo diff que entró
-con ella.
+Aquí quedan dos archivos porque un registro firmado los cita. `cdc-gates-del-grafo.patch` lo cita la entrada firmada del
+padrón, y es el mismo diff que entró con ella. `red-solo-por-el-puente.md` lo cita la revisión 1 de la AISIA, y guarda
+la alternativa B (exigir token también para leer), que quedó sin decidir. No queda ninguna propuesta esperando firma.
 
 Lo retirado antes de firmar: `cdc-documento-maestro.md` (el laboratorio se quedó con `grafo/GRAFO.md`, como el ERP) y
 `riesgo-migracion-superusuario.md` (se rediseñó: la llave maestra solo está en la instalación). La nota de identidad de

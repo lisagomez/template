@@ -9,6 +9,14 @@
 > Plantilla: `.claude/gobernanza/plantillas/aisia.md`. Al firmarse pasa a `.claude/gobernanza/AISIA-grafo.md` y este
 > borrador se borra. Lleva dentro el C3 de sus superficies (§2 bis), como la AISIA del borde de Cloudflare lleva el
 > suyo. Evidencia, en `docs/goals/grafo-servicio-evidencia/`.
+>
+> **Revisión 1** (2026-12-21): el laboratorio decidió la opción A de
+> `docs/goals/grafo-servicio-propuestas/red-solo-por-el-puente.md`: cada vertical alcanza solo su puente, y nadie lee
+> el grafo por fuera de un camino con token. El motivo: desde la red de una vertical, un modelo con terminal leía las
+> reglas sin token y podía aplicarlas él mismo, con cita real y sin pasar por el motor ni por la bitácora. El grafo
+> sale de las redes de las verticales y de `interna`, cada vertical gana un núcleo y la puerta su propia red. Medido en
+> `f19-ruta-solo-puente.log`. Cambian, en §2 bis, las fronteras, la tabla de objetivos y la decisión 2. Va firmada al
+> pie.
 
 ## Alcance
 
@@ -51,10 +59,16 @@ Hermes clientes ─MCP→ puente-grafo-clientes ─A2A→ grafo-a2a-clientes ─
 (copiloto, si se publica) ─HTTPS→ Caddy ─→ grafo-gate (Bearer ≥32, solo POST /evaluaciones) ─HTTP+token negocio→ grafo
 ```
 
-Cada vertical en SU red interna (`grafo-negocio`, `grafo-clientes`: su puente, su `grafo-a2a` y el grafo), Postgres
-en la suya (`grafo-db`) y el grafo también en `interna`, donde sin token no evalúa. **Ningún puerto publicado**
-(medido: 0). Medido también que un contenedor de `interna` no alcanza el `grafo-a2a` de negocio (`f9b`). La puerta va
-en su propio perfil (`grafo-gate`), sin ruta en Caddy, y no arranca sin el token de una vertical.
+Cada vertical ve solo su puente, en SU red interna (`grafo-negocio`, `grafo-clientes`). Detrás está el núcleo de esa
+vertical (`grafo-nucleo-negocio`, `grafo-nucleo-clientes`), con su puente, su `grafo-a2a` y el grafo. El puente es lo
+único que está en las dos. Postgres va en su red (`grafo-db`), y la puerta llega al grafo por la suya (`grafo-puerta`).
+El grafo ya no está en `interna` ni en la red de ninguna vertical. **Ningún puerto publicado** (medido: 0). Medido el
+2026-12-21 (`f19-ruta-solo-puente.log`): desde cada vertical solo se resuelve su puente, y desde `interna`, del grafo,
+solo la puerta. La puerta va en su propio perfil (`grafo-gate`), sin ruta en Caddy, y no arranca sin el token de una
+vertical.
+
+Hasta la revisión 1, cada vertical compartía su red con el grafo, y el grafo estaba también en `interna`: desde ahí se
+leían las reglas sin token (`f9c`, y medido otra vez el 2026-12-21 desde negocio).
 
 ### Objetivos del atacante y controles
 
@@ -64,18 +78,20 @@ en su propio perfil (`grafo-gate`), sin ruta en Caddy, y no arranca sin el token
 | Leer la bitácora de la otra vertical | el servicio con el token propio | rol por vertical + RLS forzada; la vertical la pone la base | `test_postgres`, `test_servicio_pg` |
 | Escribir como la otra vertical | el servicio | `WITH CHECK` de la política | `test_una_vertical_no_puede_firmar…` |
 | Reescribir la bitácora | cualquier rol | sin UPDATE/DELETE + disparador (choca hasta el superusuario); su dueño es `grafo_bitacora`, sin login: ni el migrador puede desactivar el disparador | `test_postgres` |
-| Llamar al A2A de una vertical desde otro contenedor | la red | una red interna por vertical | `f9b-tras-revision.log` |
+| Llamar al A2A de una vertical desde otro contenedor | la red | el `grafo-a2a` solo vive en el núcleo de su vertical; ni la vertical lo resuelve | `f9b-tras-revision.log`, `f19-ruta-solo-puente.log` |
+| Dar un veredicto con cita real que el motor no dio | un modelo con terminal en una vertical, leyendo las reglas | la vertical solo resuelve su puente: ni el grafo ni su `grafo-a2a` (revisión 1) | `f19-ruta-solo-puente.log` |
 | Llenar la bitácora (es de solo añadir) | cualquier vertical | topes: 100 conceptos y 2000 caracteres por descripción | `test_hallazgos` |
 | Evaluar sin dejar rastro | el servicio | sin token no hay evaluación; sin bitácora no hay veredicto | `test_api`, en vivo |
 | Inventar un veredicto | grafo caído, conflicto, base caída | fallo tipado sin forma de veredicto en HTTP, A2A y MCP | en vivo (`f6`, `f9`) |
-| Un contenedor de la red interna se hace pasar por una vertical | la red `interna` | el token: sin él, 401; los tokens viven solo en el `grafo` y en su `grafo-a2a` | `test_api` |
+| Un contenedor de la red interna se hace pasar por una vertical | la red `interna` | el grafo ya no está en `interna`; por la puerta, su token (sin él, 401). Los tokens viven solo en el grafo, en cada `grafo-a2a` y en la puerta | `test_api`, `f13-c3-puerta.log`, `f19-ruta-solo-puente.log` |
 
 ### Lo que decidió el laboratorio (2026-12-17)
 
 1. **Los dominios de cita interna (`sap-soporte` y `mx-guion-documental`) los puede preguntar cualquier vertical**, cada
    una con su token y en su bitácora. Lo que protege es que la fuente no sale por ninguna ruta, y eso no cambia.
-2. **Las lecturas siguen abiertas dentro de la red** (salud, dominios, dimensiones, reglas y salud del conocimiento):
-   solo se alcanzan desde redes internas sin puertos, y lo interno sale tachado. Evaluar sí exige token.
+2. **Las lecturas, solo desde las redes del grafo** (cada núcleo y `grafo-puerta`): salud, dominios, dimensiones,
+   reglas y salud del conocimiento siguen sin token, pero ni las verticales ni `interna` las alcanzan. Evaluar exige
+   token. *Revisión 1 (2026-12-21); antes decía «las lecturas siguen abiertas dentro de la red».*
 3. **La puerta se prepara con el token de negocio**: `grafo-gate` se presenta al grafo como la vertical negocio, y lo
    que pregunte un copiloto por ahí queda en la bitácora de negocio. **No se publica**: sigue en su perfil, sin ruta en
    Caddy. Publicarla es otra decisión, con esta AISIA firmada y gate humano. Medido (`f13-c3-puerta.log`): con su token,
@@ -85,7 +101,7 @@ en su propio perfil (`grafo-gate`), sin ruta en Caddy, y no arranca sin el token
 **Medido el 2026-12-16 desde una vertical** (`f9c-vertical-del-compose.log`): el contenedor de la vertical clientes
 resuelve su puente, su `grafo-a2a` y el grafo, y no el puente de negocio ni la base. Del grafo lee sin token
 `/health` y `/dominios` (los 19); `POST /evaluaciones` sin token da 401. Es la superficie del punto 2: el laboratorio
-decidió dejarla abierta.
+decidió dejarla abierta. La revisión 1 la cerró (2026-12-21): desde las dos verticales, el grafo ya no se resuelve.
 
 ## 3. Severidad × probabilidad × reversibilidad
 
@@ -128,3 +144,5 @@ acepta firmando, se rediseña.
 | Conocimiento del grafo | esquema `conocimiento` | nada: se regenera del pin (`migra.py siembra`) | n/a |
 
 Firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-12-17
+
+Revisión 1 (cada vertical alcanza solo su puente: el grafo sale de las redes de las verticales y de `interna`, con el C3), firmada por: lisagomez  Rol: responsable del proyecto  Fecha: 2026-12-21
