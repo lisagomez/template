@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Turno 25 — Software a la medida y automatización de procesos</title>
 <meta name="description" content="Desarrollamos software a la medida y automatización inteligente de procesos para empresas B2B. Conectamos tu ERP, WhatsApp y operación de piso para recuperar horas-hombre y proteger tu margen.">
+<link rel="canonical" href="https://turno25.com/">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -104,6 +105,38 @@ a { color: inherit; }
   font-weight: 400;
 }
 .dark .lead { color: var(--dark-muted); }
+
+/* Proceso típico de un nicho: sección opcional (plantilla/proceso.html) */
+#proceso h2 { max-width: 15em; }
+.proceso {
+  list-style: none;
+  margin: 34px 0 0;
+  padding: 28px clamp(20px, 3vw, 34px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 22px clamp(20px, 3vw, 40px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+.proceso-paso { border-left: 3px solid var(--line-strong); padding: 2px 0 2px 16px; }
+.proceso-paso.fin { border-left-color: var(--or); }
+.proceso-et {
+  display: block;
+  font: 600 12px/1.2 'IBM Plex Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--slate);
+}
+.proceso-paso.fin .proceso-et { color: var(--or-ink); }
+.proceso-paso h3 { font-size: 17px; letter-spacing: -0.01em; margin: 8px 0 0; color: var(--ink); }
+.proceso-paso p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
+
+/* Oferta de un nicho: sección opcional (plantilla/oferta.html), en lugar de «Impacto» */
+.condiciones { margin-top: 40px; }
+.condiciones h3 { font-size: 20px; color: var(--ink); }
+.condiciones p { margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: var(--muted); max-width: 70ch; }
+.oferta-cta { margin: 28px 0 0; }
 
 /* Botones cápsula estilo Opción 5 */
 .btn {
@@ -223,6 +256,8 @@ main:focus { outline: none; }
   width: 100%;
   height: 100%;
 }
+/* Con el fondo CPQ (Turnito a la derecha), el texto del hero se queda en 520 px, como en el diseño del laboratorio */
+.hero:has(.fondo-cpq) .lead { max-width: 520px; }
 .hero::after {
   content: "";
   position: absolute;
@@ -1410,7 +1445,7 @@ html { scroll-padding-bottom: 104px; }
       <strong>Turno 25 — Cómo eliminamos la merma operativa con automatización</strong>
       <button type="button" class="vmod-close" id="closeVidBtn" aria-label="Cerrar video">✕</button>
     </div>
-    <video id="promoVid" controls preload="metadata" playsinline src="assets/video/turno-25-video-comercial.mp4"></video>
+    <video id="promoVid" controls preload="metadata" playsinline src="/assets/video/turno-25-video-comercial.mp4"></video>
   </div>
 </div>
 
@@ -1453,8 +1488,8 @@ html { scroll-padding-bottom: 104px; }
   </button>
 </div>
 
-<script src="assets/js/gsap.min.js"></script>
-<script src="assets/js/ScrollTrigger.min.js"></script>
-<script src="assets/js/sitio.js"></script>
+<script src="/assets/js/gsap.min.js"></script>
+<script src="/assets/js/ScrollTrigger.min.js"></script>
+<script src="/assets/js/sitio.js"></script>
 </body>
 </html>

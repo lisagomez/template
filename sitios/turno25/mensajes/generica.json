@@ -1,0 +1,20 @@
+{
+  "ruta": "/",
+  "publicar": true,
+  "titulo": "Turno 25 — Software a la medida y automatización de procesos",
+  "descripcion": "Desarrollamos software a la medida y automatización inteligente de procesos para empresas B2B. Conectamos tu ERP, WhatsApp y operación de piso para recuperar horas-hombre y proteger tu margen.",
+  "hero": {
+    "etiqueta": "Software a la medida · Automatización de procesos",
+    "titular": "Recupera la *hora 25* con software hecho para tu _operación_",
+    "texto": "Desarrollamos sistemas a la medida y flujos automatizados que eliminan la captura manual, aceleran tus cotizaciones y conectan tu ERP, WhatsApp y piso operativo sin detener un solo turno.",
+    "boton": "Agendar diagnóstico de 30 min",
+    "video": "Ver cómo funciona (47 s)"
+  },
+  "impacto": {
+    "titular": "Menos talacha manual, más capacidad de negocio",
+    "texto": "No vendemos horas sueltas de programación: construimos herramientas que liberan tiempo medible y protegen tu rentabilidad."
+  },
+  "cierre": {
+    "titular": "Cuéntanos qué proceso frena hoy a tu equipo y en 30 minutos trazamos cómo automatizarlo a la medida."
+  }
+}

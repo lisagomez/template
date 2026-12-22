@@ -1,0 +1,66 @@
+{
+  "ruta": "/cotizador/",
+  "publicar": true,
+  "titulo": "Turno 25 — Cotizador a la medida para talleres y pymes industriales",
+  "descripcion": "¿Te piden precio por WhatsApp, PDF o Excel? Automatizamos la captura de partidas a la medida de tu taller. Diagnóstico de 30 min y piloto de 30 días sin costo.",
+  "fondo": "cpq",
+  "hero": {
+    "etiqueta": "Para talleres y pymes industriales",
+    "titular": "Recupera la *hora 25*: cotiza en _minutos_, no en días",
+    "texto": "¿Te piden precio por WhatsApp, PDF o Excel? Automatizamos la captura de partidas a la medida de tu taller para que pases menos tiempo copiando datos. Tú revisas el precio y decides cuándo enviar la cotización.",
+    "boton": "Pedir diagnóstico sin costo",
+    "video": "Ver video de Turno 25"
+  },
+  "proceso": {
+    "etiqueta": "Ejemplo ilustrativo de un proceso típico",
+    "titular": "Te piden precio de una manguera. Falta el diámetro.",
+    "texto": "Así podríamos adaptar la captura a tu taller para reducir errores, costos y tiempo al cotizar.",
+    "pasos": [
+      {
+        "etiqueta": "Solicitud",
+        "titulo": "Te llega un PDF por WhatsApp",
+        "texto": "El comprador indica el largo y la cantidad. Hoy pasas cada partida a tu Excel."
+      },
+      {
+        "etiqueta": "Revisión",
+        "titulo": "Detectas qué falta",
+        "texto": "La herramienta podría llenar esos campos y señalar el diámetro pendiente para que se lo preguntes al comprador."
+      },
+      {
+        "etiqueta": "Cotización",
+        "titulo": "Tú das el visto bueno",
+        "texto": "Con la medida confirmada, revisas el precio, la disponibilidad y la fecha de entrega antes de enviar la propuesta."
+      }
+    ]
+  },
+  "oferta": {
+    "etiqueta": "Diagnóstico y piloto sin costo",
+    "titular": "¿Cuántas horas dedicas a cotizar?",
+    "texto": "Medimos contigo las horas de trabajo antes y después. También revisamos cuánto espera tu cliente desde que te pide precio hasta que recibe la cotización.",
+    "cifras": [
+      {
+        "numero": "30",
+        "unidad": "min",
+        "titulo": "Diagnóstico sin costo",
+        "texto": "Revisamos una solicitud típica y ubicamos en qué paso se te va el tiempo."
+      },
+      {
+        "numero": "30",
+        "unidad": "días",
+        "titulo": "Piloto sin costo",
+        "texto": "Probamos un cambio en tu forma de cotizar. Comparamos solicitudes parecidas y registramos cuántas atendiste en cada periodo."
+      },
+      {
+        "numero": "100",
+        "unidad": "%",
+        "titulo": "Código y datos tuyos",
+        "texto": "Tú conservas tus datos y el código que desarrollamos para ti."
+      }
+    ],
+    "condiciones": "Incluye 10 horas de acompañamiento y el diseño de la experiencia de usuario para una empresa, con demos operativas cada 2 semanas.",
+    "boton": "Pedir diagnóstico sin costo"
+  },
+  "cierre": {
+    "titular": "Cuéntanos cómo cotizas hoy y en 30 minutos trazamos cómo automatizarlo a la medida."
+  }
+}
