@@ -23,6 +23,8 @@ const cuenta = (t, c) => t.split(c).length - 1;
 const titular = texto.refine((t) => cuenta(t, '*') === 2 && [0, 2].includes(cuenta(t, '_')) && /\*[^*_]+\*/.test(t),
   'el titular lleva una parte *destacada* y, si quieres, una _de remate_ (sin anidarlas)');
 const paso = z.object({ etiqueta: texto, titulo: texto, texto }).strict();
+// Una tarjeta del recorrido: el número del paso y el ícono son de la plantilla; el texto, de cada página.
+const etapa = z.object({ titulo: texto, texto, entregable: texto }).strict();
 // Una tarjeta de cifra: el número va solo (lo anima data-to) y la unidad aparte. El candado revisa la cifra igual.
 const tarjeta = z.object({ numero: z.string().regex(/^\d+$/, 'el número va sin unidad'), unidad: texto, titulo: texto, texto }).strict();
 export const Mensaje = z.object({
@@ -34,6 +36,8 @@ export const Mensaje = z.object({
   fondo: z.enum(['circuito', 'cpq']).default('circuito'),
   hero: z.object({ etiqueta: texto, titular, texto, boton: texto, video: texto }).strict(),
   cierre: z.object({ titular: texto }).strict(),
+  // «Cómo trabajamos»: el recorrido de cinco pasos con scroll horizontal. Toda página lo trae, con su propio texto.
+  recorrido: z.object({ titular: texto, texto, pasos: z.tuple([etapa, etapa, etapa, etapa, etapa]) }).strict(),
   // Opcional: el proceso típico del nicho en tres pasos (plantilla/proceso.html). Sin él, la sección no aparece.
   proceso: z.object({ etiqueta: texto, titular: texto, texto, pasos: z.tuple([paso, paso, paso]) }).strict().optional(),
   // Una de las dos: «impacto» (las cuatro cifras de la genérica, plantilla/impacto.html) u «oferta» (tres tarjetas
