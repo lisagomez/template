@@ -141,6 +141,34 @@ test('el proceso lleva exactamente tres pasos', () => {
     ...m, proceso: { ...m.proceso, pasos: m.proceso.pasos.slice(0, 2) } }))), /proceso\.pasos/);
 });
 
+test('el recorrido es de cada página: la genérica conserva el suyo y el cotizador trae el propio', () => {
+  const paginas = genera(sitioDePrueba());
+  const tarjetas = (html) => [...html.matchAll(/<h3>([^<]+)<\/h3>\s*<p>[^<]*<\/p>\s*<div class="step-deliv">/g)].map((m) => m[1]);
+  const gen = paginas.find((p) => p.ruta === '/').html;
+  const cot = paginas.find((p) => p.ruta === '/cotizador/').html;
+  assert.equal(tarjetas(gen).length, 5);
+  assert.equal(tarjetas(gen)[0], 'Diagnóstico de retorno');
+  assert.equal(tarjetas(cot)[0], 'Diagnóstico de 30 minutos');
+  assert.ok(cot.includes('<h2>De la primera revisión al piloto</h2>'));
+  assert.ok(!cot.includes('Entregable: Mapa de ahorro'), 'el cotizador no arrastra el texto de la genérica');
+});
+
+test('el recorrido lleva exactamente cinco pasos, y sin recorrido no hay página', () => {
+  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({
+    ...m, recorrido: { ...m.recorrido, pasos: m.recorrido.pasos.slice(0, 4) } }))), /recorrido\.pasos/);
+  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => {
+    const sinRecorrido = { ...m };
+    delete sinRecorrido.recorrido;
+    return sinRecorrido;
+  })), /recorrido/);
+});
+
+test('una cifra sin aprobar en una tarjeta del recorrido lo detiene (40 %)', () => {
+  fallaCon(sitioDePrueba((d) => editaJson(d, 'mensajes/cotizador.json', (m) => ({
+    ...m, recorrido: { ...m.recorrido, pasos: m.recorrido.pasos.map((p, i) => (i === 4
+      ? { ...p, entregable: 'Ahorro del 40 % comprobado' } : p)) } }))), /40%/);
+});
+
 test('el fondo se elige por página: circuito en la genérica, CPQ en el cotizador', () => {
   const paginas = genera(sitioDePrueba());
   const gen = paginas.find((p) => p.ruta === '/').html;

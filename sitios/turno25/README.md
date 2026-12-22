@@ -55,6 +55,10 @@ El diseño vive una sola vez en `plantilla/index.html`. Cada página es un archi
 título y descripción para buscadores, el hero (etiqueta, titular, texto y los dos botones), las secciones y el
 cierre. `genera.mjs` arma `public/`.
 
+**El recorrido** («Cómo trabajamos», cinco tarjetas con scroll horizontal) lo trae toda página: `recorrido` lleva el
+titular, el texto y exactamente cinco pasos, cada uno con `titulo`, `texto` y `entregable`. El número del paso, el ícono y
+la palabra «Entregable:» son de la plantilla.
+
 | Página | Mensaje | Ruta |
 |---|---|---|
 | Genérica | `mensajes/generica.json` | `/` |

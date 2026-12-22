@@ -14,6 +14,37 @@
     "titular": "Menos talacha manual, más capacidad de negocio",
     "texto": "No vendemos horas sueltas de programación: construimos herramientas que liberan tiempo medible y protegen tu rentabilidad."
   },
+  "recorrido": {
+    "titular": "Ingeniería de principio a fin, sin cajas negras",
+    "texto": "Avanzamos con entregables verificables y métricas de negocio desde la primera sesión.",
+    "pasos": [
+      {
+        "titulo": "Diagnóstico de retorno",
+        "texto": "Observamos el proceso real con tu equipo, medimos cuántas horas y margen consume hoy y priorizamos el cuello de botella de mayor impacto.",
+        "entregable": "Mapa de ahorro y alcance fijo"
+      },
+      {
+        "titulo": "Arquitectura a medida",
+        "texto": "Diseñamos la experiencia de usuario, las reglas de negocio, qué pasos se automatizan y cómo se integra con tu ERP y canales actuales.",
+        "entregable": "Prototipo navegable y arquitectura"
+      },
+      {
+        "titulo": "Sprints funcionales",
+        "texto": "Desarrollamos en iteraciones quincenales donde pruebas software funcionando con tus propios datos reales, sin esperar meses a ciegas.",
+        "entregable": "Demos operativas cada 2 semanas"
+      },
+      {
+        "titulo": "Despliegue sin paro",
+        "texto": "Lanzamos en paralelo junto a tus operadores, capacitamos a cada puesto y aseguramos adopción limpia sin frenar un solo turno.",
+        "entregable": "Puesta en producción + capacitación"
+      },
+      {
+        "titulo": "Medición y evolución",
+        "texto": "Comparamos tiempos antes y después en producción, damos soporte con SLA claro y escalamos nuevos flujos cuando el retorno está probado.",
+        "entregable": "Tablero ROI + soporte evolutivo"
+      }
+    ]
+  },
   "cierre": {
     "titular": "Cuéntanos qué proceso frena hoy a tu equipo y en 30 minutos trazamos cómo automatizarlo a la medida."
   }

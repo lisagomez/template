@@ -241,9 +241,10 @@ Supervisor.
 
 ### Lo que hay
 
-- **Worker `turno25-web`**, solo de archivos estáticos (`./public`), con `run_worker_first`. Tres páginas: inicio,
-  `/privacidad/` (aviso integral v1.2) y `/terminos/` (v1.1). Sin servidor de aplicación, sin base de datos y sin
-  secretos.
+- **Worker `turno25-web`**, solo de archivos estáticos (`./public`), con `run_worker_first`. Cuatro páginas: inicio,
+  `/cotizador/` (el nicho CPQ Cotizador, en vivo desde el 2026-12-21), `/privacidad/` (aviso integral v1.2) y
+  `/terminos/` (v1.1). Inicio y `/cotizador/` salen de `plantilla/` + `mensajes/` con `genera.mjs`. Sin servidor de
+  aplicación, sin base de datos y sin secretos.
 - **Dominios propios** `turno25.com` y `www.turno25.com` (`custom_domain: true`). El propio Worker redirige con 301
   `http://` y `www` a `https://turno25.com`, solo en esos dos dominios, para que `wrangler dev` siga funcionando.
 - `workers_dev: false`, `preview_urls: false` y `observability` apagado.
@@ -260,13 +261,16 @@ Supervisor.
 Solo con `bash sitios/turno25/despliega.sh`. El guion:
 
 1. Usa una **sesión de wrangler aislada** en `~/.config/turno25-web` (OAuth, archivo en modo 600). La de `~/.wrangler`,
-   que apunta a la cuenta de la plataforma, no se toca.
+   que apunta a la cuenta de la plataforma, no se toca. **La caché de la cuenta también va aparte**
+   (`WRANGLER_CACHE_DIR`, en `~/.config/turno25-web/cache`): sin ella, wrangler busca la cuenta en el `node_modules` más
+   cercano, que dentro del monorepo es el de la raíz y guarda la de la plataforma. El 2026-12-21, el primer intento
+   apuntó a esa cuenta y lo frenó un error de autenticación, sin subir nada.
 2. Se niega a desplegar si queda algún «POR CONFIRMAR» en `public/` o si hay cambios sin commit **en `sitios/turno25`**
    (el resto del monorepo puede tener trabajo de otras sesiones).
 3. Despliega con `wrangler@4.143.1` pineado y `WRANGLER_SEND_METRICS=false`, etiquetado con el último commit que
    tocó la carpeta.
-4. Comprueba en vivo, resolviendo por DNS público (DoH), que la portada da 200 con CSP y que las tres variantes
-   redirigen con 301.
+4. Comprueba en vivo, resolviendo por DNS público (DoH), que la portada da 200 con CSP, que las tres variantes
+   redirigen con 301 y que cada ruta publicada por `genera.mjs` da 200.
 
 `./despliega.sh --dry-run` compila y revisa sin subir nada. La sesión OAuth tiene permisos de lectura de cuenta,
 usuario y zona, y además workers, workers_scripts, workers_routes y ssl_certs. **No tiene D1.**

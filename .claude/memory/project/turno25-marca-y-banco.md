@@ -66,13 +66,15 @@ Lecciones del día: [capa-b-no-la-corre-el-agente](../feedback/firmar-un-cdc.md)
 
 ## turno25.com: la landing en vivo y el CRM que viene (2026-12-20)
 
-**Lo que hay.** `turno25.com` (inicio, `/privacidad/` con el aviso integral v1.2 y `/terminos/` v1.1) es un Worker de
+**Lo que hay.** `turno25.com` (inicio, `/cotizador/`, `/privacidad/` con el aviso integral v1.2 y `/terminos/` v1.1) es un Worker de
 archivos estáticos (`turno25-web`) en la **tercera cuenta de Cloudflare**, la única con zona DNS. No es la de la mesa
 ni la de la plataforma. Tiene Email Routing (`soporte@` y `atencion@` van al Gmail del laboratorio) y Web Analytics sin
 cookies. «Agendar» abre la agenda de Google Calendar de la cuenta dedicada `atencion@turno25.com`, que **ya recibe citas
 reales**. El código vive en `sitios/turno25/` desde el 2026-12-21 (entró con su historia; inventario: `TPL-landing-turno25`,
 descripción «CPQ Cotizador») y se despliega solo con su `despliega.sh`, que usa una sesión de wrangler aislada.
-La carpeta vieja `~/sitios/turno25` ya no es la fuente. Salió de un zip externo del 19/12, no de `tools/landing-nicho`.
+En vivo con `/cotizador/` desde el 2026-12-21 (#458 y #459), comprobado byte a byte, y sin las cifras sin medir
+(85 %, 3×, 42→4 h): en su lugar, la oferta del diagnóstico de 30 min y el piloto de 30 días. Qué commit está en vivo
+lo dice la etiqueta de cada despliegue (`despliega.sh` la pone). Las tarjetas de «Cómo trabajamos» son de cada página. La carpeta vieja `~/sitios/turno25` ya no es la fuente. Salió de un zip externo del 19/12, no de `tools/landing-nicho`.
 El detalle técnico está en `docs/CLOUDFLARE.md` §5 y en `docs/CLOUDFLARE-PANEL.md`, cuenta 3.
 
 **El aviso.** El 2026-12-20 el laboratorio informó que **el aviso publicado ya lo revisó un abogado**, que era el gate
@@ -82,8 +84,6 @@ otro texto y sigue como borrador. El CRM pide **otra versión del aviso**, que n
 revisión legal (gate A del PRP-027).
 
 **Abierto (lo decide el laboratorio):**
-- las cifras de resultado sin medir (85 %, 38→2, 95 %) se publicaron tal cual, y `docs/goals/landing-nicho-casa.json`
-  las prohíbe: una de las dos cosas se corrige. Los términos las llaman «ilustrativas»;
 - el aviso promete que los proveedores de IA no entrenan con los datos: tiene que ser cierto en cada cuenta;
 - Google con cuentas personales, sin contrato de encargado;
 - no se ha comprobado que los subtítulos del video digan lo mismo que la voz;
@@ -94,7 +94,7 @@ revisión legal (gate A del PRP-027).
 2026-12-20 en la rama `crm/prp-027`. Sigue **PENDIENTE**: sus decisiones D-1 a D-12 llevan la recomendación del agente
 y ninguna está tomada. Trae dos CDC para más adelante: la cuenta `atencion@` en `gog` y la regla `deny` del token.
 
-**Why:** el sitio y su cuenta no están en el repo, y la revisión legal solo existe porque el laboratorio la dijo.
+**Why:** la cuenta y su sesión no están en el repo, y la revisión legal solo existe porque el laboratorio la dijo.
 **How to apply:** antes de tocar `turno25.com` o la cuenta, leer `docs/CLOUDFLARE.md` §5. Antes de cargar datos
 reales en el CRM, cerrar el gate A con el aviso nuevo revisado: la revisión de la v1.2 no lo cubre. Ver
 [editor-de-landings](../project/editor-de-landings.md) y la marca, arriba.

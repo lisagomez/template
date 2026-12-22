@@ -60,6 +60,37 @@
     "condiciones": "Incluye 10 horas de acompañamiento y el diseño de la experiencia de usuario para una empresa, con demos operativas cada 2 semanas.",
     "boton": "Pedir diagnóstico sin costo"
   },
+  "recorrido": {
+    "titular": "De la primera revisión al piloto",
+    "texto": "Partimos de una solicitud y terminamos con tus tiempos antes y después.",
+    "pasos": [
+      {
+        "titulo": "Diagnóstico de 30 minutos",
+        "texto": "Revisamos cómo recibes una solicitud y dónde vuelves a escribir los mismos datos.",
+        "entregable": "Paso que conviene probar"
+      },
+      {
+        "titulo": "Diseño a tu medida",
+        "texto": "Definimos qué datos tomar de tu Excel, qué hacer si falta una medida y quién aprueba el precio.",
+        "entregable": "Borrador de la cotización"
+      },
+      {
+        "titulo": "Pruebas contigo",
+        "texto": "Probamos con solicitudes de ejemplo. Tú revisas si las cantidades, los precios y las condiciones se muestran como esperas.",
+        "entregable": "Ejemplo para revisar"
+      },
+      {
+        "titulo": "Piloto de 30 días sin costo",
+        "texto": "Antes de comenzar, registramos tus horas de trabajo y el tiempo de respuesta. Acompañamos a tu equipo al usar el nuevo proceso.",
+        "entregable": "Registro de tiempos"
+      },
+      {
+        "titulo": "Comparación y decisión",
+        "texto": "Comparamos las horas por cotización antes y después para pedidos parecidos. Revisamos también cuánto esperó el comprador y decides si te conviene seguir.",
+        "entregable": "Comparación de tiempos"
+      }
+    ]
+  },
   "cierre": {
     "titular": "Cuéntanos cómo cotizas hoy y en 30 minutos trazamos cómo automatizarlo a la medida."
   }
