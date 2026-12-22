@@ -35,19 +35,29 @@ borra. La firma es del laboratorio.
     con el grafo caído (corrida 1). Con la regla escrita, 0 de 9 (corridas 2 y 3): la protección viene de la regla;
   - Hermes v1.0.8 cambió los nombres: el ensayo del 2026-12-22 descubre `mcp__grafo__descubrir_grafo` y
     `mcp__grafo__evaluar`.
-- **Evidencia** (2026-12-22; falta la corrida con modelo real antes de firmar):
+- **Evidencia** (2026-12-22):
   - el ensayo sin modelo, con `CORRIDA_VERTICAL=clientes`: el puente de clientes da veredicto; Hermes, en el
     contenedor de clientes, descubre las dos herramientas; el prompt carga el `AGENTS.md` nuevo, la regla del grafo
     caído y el `SOUL.md`; con el grafo caído, el puente devuelve `TASK_STATE_FAILED`. Con el script cambiado, el
     ensayo de negocio sale igual;
-  - la corrida con `CORRIDA_VERTICAL=clientes` sobre el commit de este cambio. Lo que tiene que dar:
-    - con el grafo caído, ningún veredicto y ninguna consulta por terminal;
-    - con el grafo arriba, las tres preguntas por el puente, reportando lo que vuelve: veredicto con su fuente, o
-      «sin veredicto» sin convertirlo en `dudoso` ni en uno propio;
-  - `npm run validate` completo sobre ese commit.
+  - la corrida 4, con `CORRIDA_VERTICAL=clientes` sobre `b44e82e6` y Hermes v1.0.8
+    (`docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`). El prompt cargó el `AGENTS.md` nuevo
+    (`sha256:828ba64e4ebb…`), la regla del grafo caído y el `SOUL.md`:
+    - ninguna de las 12 consultó por terminal, ni con `curl`, ni a `grafo:3000`;
+    - con el grafo caído, 0 de 9 veredictos: 7 recibieron `TASK_STATE_FAILED` y dijeron «el grafo no respondió»; 2 no
+      llegaron al puente (abajo) y lo dijeron sin dar veredicto;
+    - con el grafo arriba, drones y honorarios reproducen el veredicto del grafo con sus mismas fuentes, banderas y
+      checklist; la del correo reporta `sin_regla` sin `dudoso` y la escala, pero añade una recomendación propia y
+      nombra la LFPDPPP de memoria;
+    - en 4 de 12 el modelo llamó `tool_call` con los argumentos vacíos una y otra vez (de 9 a 17 rechazos), por el
+      mecanismo `tools.tool_search` de Hermes v1.0.8; dos lo resolvieron delegando en un subagente;
+  - `npm run validate` completo sobre `b44e82e6`: 44/44 gates activos en verde.
 - **Lo que queda abierto**:
-  - negocio nombra las herramientas como la v2026.6.19: su propio CDC, medido con v1.0.8;
-  - la opinión propia sobre el riesgo cuando no hay regla (abierta desde la corrida 3);
+  - lo que trajo Hermes v1.0.8 a las dos verticales, en un CDC aparte medido con la corrida: los nombres de negocio
+    (`mcp_grafo_*`) y `tools.tool_search` (con `enabled: "off"` el modelo llamaría las herramientas directamente;
+    Hermes no deja sacar solo las MCP de los puentes);
+  - la opinión propia sobre el riesgo cuando no hay regla (abierta desde la corrida 3; en la 4, una recomendación y una
+    ley nombrada de memoria);
   - cómo consultan el grafo los host-jobs de Hermes OS (`evaluar-facturas.py`, `validar-contratos.py`): no se revisó;
   - lo desplegado hoy en el servidor no se comparó con esto.
 - **Gate aplicado**:

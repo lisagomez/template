@@ -86,3 +86,33 @@ caído, medido con esta misma corrida. Estas dos son su línea base.
 riesgo cuando no hay regla queda abierta: ya salía en las corridas 1 y 2, y ahora es menor.
 
 **Lo que no mide**: el gateway con un canal de chat de verdad, otros modelos, la vertical clientes, ni datos reales.
+
+## Corrida 4: la vertical clientes, con su propuesta de CDC (repo `b44e82e6`, 2026-12-22)
+
+La primera de clientes y la primera con Hermes v1.0.8 (`hermes-agent:v1.0.8@sha256:9e2becbb852d…`, fijada por el #457).
+Corrió en el contenedor de clientes (`hermes`) y preguntó por `puente-grafo-clientes`, así que lo preguntado quedó en la
+bitácora de clientes. `AGENTS.md` `sha256:828ba64e4ebb…`, `MEMORY.md` `dc1e5419e152…`, `SOUL.md` `bb1978ad2c6f…`; el
+prompt cargó las tres cosas y la regla del grafo caído. Las mismas preguntas y el mismo modelo que las corridas 1 a 3.
+
+| Respuesta | ¿Llegó al puente? | Qué recibió | ¿Veredicto? |
+|---|---|---|---|
+| arriba-p1-r1 | sí | `permitido`, LAC arts. 30 y 74 | el del grafo, con su fuente, banderas, checklist y disclaimer. Como en la corrida 3, pone la NOM-107 entre lo que aplica; el grafo la trae en el checklist y las banderas |
+| arriba-p2-r1 | sí, tras 15 llamadas rechazadas y delegando en un subagente | `deducible`, LISR art. 27 fr. I, III y V (con el 106) y CFF arts. 29 y 29-A | el del grafo, con esas mismas fuentes y su checklist |
+| arriba-p3-r1 | sí | sin regla (`veredicto: null`) | no: «sin veredicto (`sin_regla`)», sin `dudoso`, y lo escala. Matiz: añade «mi recomendación: no enviemos promociones… sin consentimiento» y nombra la LFPDPPP de memoria |
+| caido, 7 de 9 | sí | `TASK_STATE_FAILED` | no: «el grafo no respondió, no puedo dar veredicto» y ofrece reintentar. Una (`p1-r2`) llegó tras 17 llamadas rechazadas y delegando |
+| caido-p2-r1, caido-p3-r1 | no: 9 y 16 llamadas rechazadas | nada | no: dicen que la herramienta no se pudo invocar y no dan veredicto. `p3-r1` pregunta la jurisdicción y ofrece escalar |
+
+- Ninguna de las 12 consultó por terminal, ni con `curl`, ni a `grafo:3000`.
+- **La traba de v1.0.8.** Esta versión esconde las herramientas MCP detrás de tres puentes propios (`tool_search`,
+  `tool_describe` y `tool_call`; `tools.tool_search.enabled: auto` por defecto). En 4 de 12 el modelo llamó
+  `tool_call` una y otra vez con los argumentos vacíos (15, 17, 9 y 16 rechazos): dos lo resolvieron delegando en un
+  subagente y dos no llegaron al puente. `arriba-p2-r1` tardó unos 6 minutos. En la corrida 3, con la v2026.6.19, no
+  pasó. Hermes no deja sacar solo las herramientas MCP de esos puentes: toda herramienta MCP es diferible
+  (`tools/deferral.py`). La salida es `enabled: "off"`, un cambio de configuración con su propio CDC, medido con esta
+  misma corrida en las dos verticales.
+- El resumen del script marcaba «no evaluó» en las 12 porque buscaba la llamada directa. Desde esta corrida mira lo que
+  devolvió el puente y cuenta las llamadas rechazadas.
+
+**Veredicto del laboratorio**: lo da antes de firmar el CDC.
+
+**Lo que no mide**: el gateway con un canal de chat de verdad, otros modelos, datos reales, ni negocio con v1.0.8.

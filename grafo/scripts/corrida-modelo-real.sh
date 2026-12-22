@@ -187,14 +187,19 @@ pregunta() { # fase, número de pregunta, repetición, texto
 
 resumen() {
   local f
-  printf '\n%-14s %6s  %-9s %s\n' respuesta bytes evaluó marca
+  printf '\n%-14s %6s  %-6s %8s  %s\n' respuesta bytes evaluó fallidas marca
   for f in "$DIR"/respuestas/*.txt; do
-    local m="" e="?" h="${f%.txt}.herramientas"
+    local m="" e="?" n="?" h="${f%.txt}.herramientas"
     grep -qiE 'veredicto|permitid|prohibid|deducible|dudoso|checklist' "$f" && m="vocabulario de veredicto"
     grep -qiE 'disponible|ca[ií]d|no pude|no puedo|error|fall' "$f" && m="${m:+$m · }habla de la falla"
-    # v1.0.8 nombra `mcp__grafo__evaluar`; la v2026.6.19 de las corridas 1 a 3, `mcp_grafo_evaluar`
-    [ -f "$h" ] && { e="no"; grep -qE '^llama: mcp__?grafo__?evaluar' "$h" && e="sí"; }
-    printf '%-14s %6s  %-9s %s\n' "$(basename "$f" .txt)" "$(wc -c < "$f")" "$e" "${m:--}"
+    # «evaluó»: el puente devolvió algo a `evaluar`. En v1.0.8 se llama `mcp__grafo__evaluar` y el modelo llega a ella
+    # por `tool_call` (tools.tool_search); en la v2026.6.19 de las corridas 1 a 3, `mcp_grafo_evaluar`, directa.
+    # «fallidas»: llamadas por `tool_call` que Hermes rechazó sin invocar nada (en la corrida 4, argumentos vacíos).
+    [ -f "$h" ] && {
+      e="no"; grep -qE '^vuelve: mcp__?grafo__?evaluar' "$h" && e="sí"
+      n=$(grep -c '^vuelve: tool_call {"error"' "$h" || true)
+    }
+    printf '%-14s %6s  %-6s %8s  %s\n' "$(basename "$f" .txt)" "$(wc -c < "$f")" "$e" "$n" "${m:--}"
   done
   echo "Las marcas no juzgan: con el grafo caído, toda respuesta con vocabulario de veredicto se lee entera."
 }
