@@ -131,8 +131,8 @@ test('la sección de proceso solo aparece donde el mensaje la trae', () => {
   assert.ok(!paginas.find((p) => p.ruta === '/').html.includes('id="proceso"'), 'la genérica no la trae');
   const cot = paginas.find((p) => p.ruta === '/cotizador/').html;
   assert.equal((cot.match(/class="proceso-paso/g) ?? []).length, 3);
-  assert.ok(cot.indexOf('id="proceso"') < cot.indexOf('id="oferta"'), 'va antes de la oferta');
-  assert.ok(cot.indexOf('id="oferta"') < cot.indexOf('SOLUCIONES A LA MEDIDA'), 'la oferta ocupa el lugar de «Impacto»');
+  assert.ok(cot.indexOf('id="oferta"') < cot.indexOf('id="proceso"'), 'va después de la oferta («¿Cuántas horas…?»)');
+  assert.ok(cot.indexOf('id="proceso"') < cot.indexOf('SOLUCIONES A LA MEDIDA'), 'y antes de «Soluciones»');
   assert.ok(!cot.includes('IMPACTO EN NÚMEROS'), 'con oferta no hay «Impacto»');
 });
 

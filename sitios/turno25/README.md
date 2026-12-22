@@ -73,7 +73,7 @@ El titular se escribe con dos marcas: `*así*` va en naranja (una vez, obligator
 ejemplo `Recupera la *hora 25*: cotiza en _minutos_, no en días`.
 
 **Secciones opcionales**: `proceso` (un ejemplo ilustrativo en tres pasos, `plantilla/proceso.html`) aparece después
-del hero solo en las páginas cuyo mensaje lo trae; la genérica no lo lleva. Cada página lleva **una de dos**:
+de la oferta solo en las páginas cuyo mensaje lo trae; la genérica no lo lleva. Cada página lleva **una de dos**:
 `impacto` (las cuatro cifras de la genérica, `plantilla/impacto.html`) u `oferta` (tres tarjetas propias, las
 condiciones del piloto y un botón, `plantilla/oferta.html`). Una sección nueva es un fragmento en `plantilla/`, su
 hueco `{{seccion.<nombre>}}` en `plantilla/index.html` y su esquema en `genera.mjs`.
