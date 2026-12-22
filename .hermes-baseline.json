@@ -1,26 +1,29 @@
 {
   "_comentario": "Ancla del vigilante de Hermes (capa A del SDD, docs/SDD-hermes-verificacion.md). Versionado a proposito: es contra esto que se compara. Lo escribe una persona en un CDC, NUNCA el script — un vigilante que actualiza su propia ancla no vigila nada.",
   "imagen": "nousresearch/hermes-agent",
-  "tag": "v2026.6.19",
-  "digest": "sha256:9f367c7756ef087661a361536a89f438d57a122b958dc23d82d456b1433e6e9e",
-  "verificado": "2026-08-23",
+  "tag": "v1.0.8",
+  "digest": "sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0",
+  "verificado": "2026-12-21",
   "capaB": {
-    "_comentario": "Verificado el 2026-08-23 con `npm run vigila:hermes -- --capa-b`: blob de configuracion de la imagen (registro, sin descargar capas) + documentacion oficial de la release. NO se arranco un contenedor: no habia Docker en el entorno. Lo que falta por confirmar con un arranque real esta marcado abajo.",
-    "verificado": "2026-08-23",
-    "metodo": "config blob del registro + doc oficial (sin ejecutar la imagen)",
+    "_comentario": "Re-verificado el 2026-12-21 para v1.0.8 SIN la capa B automatica: `vigila:hermes -- --capa-b` salio con exit 2 (la doc oficial no respondio desde el entorno). En su lugar: blob de configuracion del registro (indice multiarquitectura sha256:9e2becbb…, amd64 sha256:af161123…) y el codigo fuente de la etiqueta v1.0.8. NO se arranco un contenedor: no habia Docker.",
+    "verificado": "2026-12-21",
+    "metodo": "config blob del registro + codigo fuente de la etiqueta v1.0.8 (sin ejecutar la imagen; la doc oficial no respondio)",
     "subcomandos": {
-      "setup": "confirmado",
-      "gateway run": "confirmado",
-      "dashboard": "NO EXISTE — el dashboard es un servicio s6 dentro del gateway, se enciende con HERMES_DASHBOARD=1"
+      "setup": "confirmado en el codigo (hermes_cli/main.py)",
+      "gateway run": "confirmado en el codigo (hermes_cli/subcommands/gateway.py)",
+      "dashboard": "sigue siendo un servicio s6 del contenedor que se enciende con HERMES_DASHBOARD=1 (docker/s6-rc.d/dashboard/run); en puerto no loopback EXIGE un proveedor de acceso: usuario y contrasena o HERMES_DASHBOARD_OAUTH_CLIENT_ID. HERMES_DASHBOARD_INSECURE ya no apaga la puerta"
     },
     "hermesHome": "/opt/data",
     "variablesDashboard": [
       "HERMES_DASHBOARD",
       "HERMES_DASHBOARD_BASIC_AUTH_USERNAME",
       "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD",
-      "HERMES_DASHBOARD_BASIC_AUTH_SECRET"
+      "HERMES_DASHBOARD_BASIC_AUTH_SECRET",
+      "HERMES_DASHBOARD_OAUTH_CLIENT_ID",
+      "HERMES_DASHBOARD_HOST",
+      "HERMES_DASHBOARD_PORT"
     ],
     "puertoDashboard": 9119,
-    "pendienteDeArranqueReal": "que dos verticales necesiten un dashboard cada una (9119 y 9120 en el host) se deduce de la doc, no de un contenedor en marcha"
+    "pendienteDeArranqueReal": "arrancar v1.0.8 con el config.yaml fundido (incluido hermes/config.gobernanza.yaml) y comprobar que no lanza la revision en segundo plano ni crea skills; y lo de antes: un dashboard por vertical"
   }
 }
