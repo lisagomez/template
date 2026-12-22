@@ -69,6 +69,10 @@ a { color: inherit; }
 .band { padding: clamp(64px, 8.5vw, 118px) 0; }
 .band.paper { background: var(--paper); }
 .band.dark, section.dark, footer.dark { background: var(--dark); color: #F5F5F7; }
+/* Dos bandas seguidas con el mismo fondo no suman su espacio: sin cambio de color, el doble se lee como un hueco
+   (en el cotizador, el proceso va justo antes de «Qué construimos» y entre los dos quedaban ~220 px en blanco). */
+.band:not(.paper):not(.dark) + .band:not(.paper):not(.dark),
+.band.paper + .band.paper { padding-top: 0; }
 
 .eb {
   display: inline-flex;
