@@ -18,7 +18,7 @@
 # tambien los dos recordatorios: la revision solo se dispara cuando uno de ellos vence.
 #
 # Adoptarlo cambia la conducta de las verticales: es un CDC
-# (docs/goals/hermes-v1-propuestas/cdc-hermes-v1.md).
+# (entrada «Hermes v1.0.8» de .claude/gobernanza/BITACORA-CDC.md).
 # =============================================================================
 auxiliary:
   background_review:
