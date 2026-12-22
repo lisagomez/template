@@ -9,7 +9,11 @@ cd "$(dirname "$0")"
 REAL_HOME="$HOME"
 # Sesión de wrangler aparte, solo con la cuenta de turno25.com (la de «plataforma» no se toca).
 WR_HOME="$REAL_HOME/.config/turno25-web"
-wr() { HOME="$WR_HOME" WRANGLER_SEND_METRICS=false npm_config_cache="$REAL_HOME/.npm" npx -y wrangler@4.143.1 "$@"; }
+# La caché de la cuenta también va aparte: sin WRANGLER_CACHE_DIR, wrangler la busca en el node_modules más cercano,
+# que dentro del monorepo es el de la raíz y guarda la cuenta de «plataforma» (2026-12-21: el deploy fue a esa cuenta
+# y lo frenó un error de autenticación). Con la caché vacía, wrangler toma la única cuenta que ve la sesión aislada.
+mkdir -p -m 700 "$WR_HOME/cache"
+wr() { HOME="$WR_HOME" WRANGLER_CACHE_DIR="$WR_HOME/cache" WRANGLER_SEND_METRICS=false npm_config_cache="$REAL_HOME/.npm" npx -y wrangler@4.143.1 "$@"; }
 
 # Las páginas salen de plantilla/ + mensajes/ (genera.mjs): public/ tiene que ser exactamente lo generado y pasar
 # el candado (esquema, huecos, «POR CONFIRMAR» y solo cifras de mensajes/aprobado.json). Los borradores no se suben.
