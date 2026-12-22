@@ -74,7 +74,10 @@ reales**. El código vive en `sitios/turno25/` desde el 2026-12-21 (entró con s
 descripción «CPQ Cotizador») y se despliega solo con su `despliega.sh`, que usa una sesión de wrangler aislada.
 En vivo con `/cotizador/` desde el 2026-12-21 (#458 y #459), comprobado byte a byte, y sin las cifras sin medir
 (85 %, 3×, 42→4 h): en su lugar, la oferta del diagnóstico de 30 min y el piloto de 30 días. Qué commit está en vivo
-lo dice la etiqueta de cada despliegue (`despliega.sh` la pone). Las tarjetas de «Cómo trabajamos» son de cada página. La carpeta vieja `~/sitios/turno25` ya no es la fuente. Salió de un zip externo del 19/12, no de `tools/landing-nicho`.
+lo dice la etiqueta de cada despliegue (`despliega.sh` la pone). Las tarjetas de «Cómo trabajamos» son de cada página,
+y en el cotizador el ejemplo del proceso va después de la oferta. El sitio salió de un zip externo del 19/12, no de
+`tools/landing-nicho`. La copia vieja `~/sitios/turno25` se borró el 2026-12-21; su `.pruebas/` quedó en
+`~/respaldo-turno25-pruebas-2026-12-21`.
 El detalle técnico está en `docs/CLOUDFLARE.md` §5 y en `docs/CLOUDFLARE-PANEL.md`, cuenta 3.
 
 **El aviso.** El 2026-12-20 el laboratorio informó que **el aviso publicado ya lo revisó un abogado**, que era el gate
