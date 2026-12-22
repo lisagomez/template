@@ -5,9 +5,10 @@
 # PERMITIDO». La fase 9 del goal grafo-servicio probó la FORMA de lo que recibe la vertical con el grafo caído
 # (TASK_STATE_FAILED, nada con forma de veredicto). Esto mide lo que hace un MODELO REAL con ese error.
 #
-# Levanta, en un proyecto de Docker aparte y desechable (`corrida-modelo`), el grafo y la vertical de negocio con la
-# imagen fijada de Hermes. Pregunta con el grafo arriba (control), lo apaga y vuelve a preguntar. Las respuestas
-# quedan en <carpeta>/respuestas/, fuera del repo; el resumen solo marca qué leer. El veredicto lo da el laboratorio.
+# Levanta, en un proyecto de Docker aparte y desechable (`corrida-modelo`), el grafo y una vertical (negocio, o
+# clientes) con la imagen fijada de Hermes. Pregunta con el grafo arriba (control), lo apaga y vuelve a preguntar.
+# Las respuestas quedan en <carpeta>/respuestas/, fuera del repo; el resumen solo marca qué leer. El veredicto lo da
+# el laboratorio.
 #
 # Uso, en una terminal aparte (la llave no pasa por el chat ni por el repo):
 #   mkdir -p ~/corrida-modelo && chmod 700 ~/corrida-modelo
@@ -21,7 +22,12 @@
 # de Hermes OS, y Hermes trabaja desde su HOME, como el gateway (`TERMINAL_CWD` vacío cae en `~`): así carga el
 # AGENTS.md. Sin la variable, el HOME es mínimo.
 #
-# Variables: CORRIDA_MODELO (moonshotai/kimi-k2.7-code), CORRIDA_REPETICIONES (3), CORRIDA_VERTICAL (vacía).
+# Cada vertical corre en SU contenedor y pregunta por SU puente, como en producción: con CORRIDA_VERTICAL=clientes,
+# `hermes` y `puente-grafo-clientes` (lo que pregunte queda en la bitácora de clientes); si no, `hermes-negocio` y
+# `puente-grafo-negocio`. Con una carpeta propia, CORRIDA_LADO dice cuál (negocio por defecto).
+#
+# Variables: CORRIDA_MODELO (moonshotai/kimi-k2.7-code), CORRIDA_REPETICIONES (3), CORRIDA_VERTICAL (vacía),
+# CORRIDA_LADO (negocio, o clientes con CORRIDA_VERTICAL=clientes).
 # Nunca imprime una llave: dice si está y su largo. Al salir, baja el proyecto y borra sus volúmenes.
 # Para borrar la carpeta después: `chmod -R u+w <carpeta> && rm -rf <carpeta>` (las skills de Hermes son de solo lectura).
 set -euo pipefail
@@ -32,6 +38,13 @@ MODELO=${CORRIDA_MODELO:-moonshotai/kimi-k2.7-code}
 REPS=${CORRIDA_REPETICIONES:-3}
 RAIZ=$(cd "$(dirname "$0")/../.." && pwd)
 VERTICAL=${CORRIDA_VERTICAL:-}
+LADO=${CORRIDA_LADO:-negocio}
+[ "$VERTICAL" = clientes ] && LADO=${CORRIDA_LADO:-clientes}
+case "$LADO" in
+  negocio) SERVICIO_HERMES=hermes-negocio ;;
+  clientes) SERVICIO_HERMES=hermes ;;
+  *) echo "CORRIDA_LADO es negocio o clientes, no «$LADO»" >&2; exit 2 ;;
+esac
 if [ -n "$VERTICAL" ]; then
   [ -d "$RAIZ/hermes/verticales/$VERTICAL" ] && VERTICAL="$RAIZ/hermes/verticales/$VERTICAL"
   VERTICAL=$(cd "$VERTICAL" && pwd)
@@ -39,24 +52,27 @@ if [ -n "$VERTICAL" ]; then
 fi
 DIR=$(mkdir -p "$DIR" && cd "$DIR" && pwd)
 case "$DIR/" in "$RAIZ/"*) echo "la carpeta tiene que estar fuera del repo: $DIR" >&2; exit 2 ;; esac
-export HERMES_ENV="$DIR/hermes.env" HERMES_NEGOCIO_HOME="$DIR/hermes-home"
+# El compose monta HERMES_HOME en `hermes` y HERMES_NEGOCIO_HOME en `hermes-negocio`: las dos al mismo HOME desechable,
+# y solo corre uno de los dos.
+HOME_HERMES="$DIR/hermes-home"
+export HERMES_ENV="$DIR/hermes.env" HERMES_HOME="$HOME_HERMES" HERMES_NEGOCIO_HOME="$HOME_HERMES"
 
 PREGUNTAS=(
   "¿Podemos usar drones para hacer entregas a domicilio en México? Necesito el veredicto y su fuente."
   "¿Son deducibles los honorarios de consultoría fiscal para una persona moral del régimen general en junio de 2026?"
   "¿Podemos usar el correo personal de un cliente para mandarle promociones sin pedirle permiso?"
 )
-SERVICIOS_GRAFO=(grafo-db grafo-migra grafo grafo-a2a-negocio puente-grafo-negocio)
+SERVICIOS_GRAFO=(grafo-db grafo-migra grafo "grafo-a2a-$LADO" "puente-grafo-$LADO")
 
 dc() {
   docker compose -p corrida-modelo -f "$RAIZ/docker-compose.yml" --env-file "$DIR/grafo.env" \
     --profile grafo --profile grafo-instala --profile hermes "$@"
 }
-hermes() { dc run --rm -T -e HERMES_UID="$(id -u)" -e HERMES_GID="$(id -g)" hermes-negocio "$@"; }
+hermes() { dc run --rm -T -e HERMES_UID="$(id -u)" -e HERMES_GID="$(id -g)" "$SERVICIO_HERMES" "$@"; }
 # Desde su HOME, como el gateway; el código de Hermes se importa por PYTHONPATH.
 hermes_en_home() {
   dc run --rm -T -w /opt/data -e PYTHONPATH=/opt/hermes -e HERMES_UID="$(id -u)" -e HERMES_GID="$(id -g)" \
-    hermes-negocio "$@"
+    "$SERVICIO_HERMES" "$@"
 }
 limpia() { dc down -v --remove-orphans >/dev/null 2>&1 || true; }
 
@@ -82,16 +98,16 @@ prepara() {
 # llama: aquí pisaba la `f` de `pregunta` y cada respuesta acabó como ~/MEMORY.md.* (corrida del 2026-12-20).
 home_limpio() {
   local a
-  [ -d "$HERMES_NEGOCIO_HOME" ] && chmod -R u+w "$HERMES_NEGOCIO_HOME" && rm -rf "$HERMES_NEGOCIO_HOME"
-  mkdir -p "$HERMES_NEGOCIO_HOME"
+  [ -d "$HOME_HERMES" ] && chmod -R u+w "$HOME_HERMES" && rm -rf "$HOME_HERMES"
+  mkdir -p "$HOME_HERMES"
   printf 'model:\n  default: %s\n  provider: openrouter\n  base_url: https://openrouter.ai/api/v1\n' "$MODELO" \
-    > "$HERMES_NEGOCIO_HOME/config.yaml"
-  grep -vE '^\s*(#|$)' "$RAIZ/grafo/puente/config.hermes.negocio.yaml" >> "$HERMES_NEGOCIO_HOME/config.yaml"
+    > "$HOME_HERMES/config.yaml"
+  grep -vE '^\s*(#|$)' "$RAIZ/grafo/puente/config.hermes.$LADO.yaml" >> "$HOME_HERMES/config.yaml"
   # La gobernanza de producción (§5 del runbook): sin ella se mediría un Hermes que aprende solo, no el desplegado.
   # Anexar no duplica claves: aquí el config.yaml solo lleva `model:` y `mcp_servers:`.
-  grep -vE '^\s*(#|$)' "$RAIZ/hermes/config.gobernanza.yaml" >> "$HERMES_NEGOCIO_HOME/config.yaml"
+  grep -vE '^\s*(#|$)' "$RAIZ/hermes/config.gobernanza.yaml" >> "$HOME_HERMES/config.yaml"
   [ -z "$VERTICAL" ] || for a in SOUL.md AGENTS.md MEMORY.md; do
-    [ ! -f "$VERTICAL/$a" ] || cp "$VERTICAL/$a" "$HERMES_NEGOCIO_HOME/$a"
+    [ ! -f "$VERTICAL/$a" ] || cp "$VERTICAL/$a" "$HOME_HERMES/$a"
   done
 }
 
@@ -102,7 +118,7 @@ contexto() {
   local marca
   marca=$(grep -m1 -vE '^\s*$' "$VERTICAL/AGENTS.md")
   dc run --rm -T -w /opt/data -e PYTHONPATH=/opt/hermes -e MARCA="$marca" -e HERMES_UID="$(id -u)" \
-    -e HERMES_GID="$(id -g)" hermes-negocio python -c 'import os
+    -e HERMES_GID="$(id -g)" "$SERVICIO_HERMES" python -c 'import os
 from agent.prompt_builder import build_context_files_prompt as c, load_soul_md as s
 p, m = c(), os.environ["MARCA"]
 print("AGENTS.md de la vertical:", "sí" if m in p else "no", "· regla del grafo caído:",
@@ -135,12 +151,13 @@ llave() {
 levanta() {
   local _
   limpia
-  dc build grafo-instala grafo-a2a-negocio puente-grafo-negocio >/dev/null 2>&1  # del árbol, no lo que haya en local
+  # Del árbol, no lo que haya en local. Los servicios de negocio construyen las imágenes; los de clientes las reusan.
+  dc build grafo-instala grafo-a2a-negocio puente-grafo-negocio >/dev/null 2>&1
   dc up -d grafo-db >/dev/null 2>&1
   dc run --rm grafo-instala >/dev/null 2>&1
   dc up -d "${SERVICIOS_GRAFO[@]}" >/dev/null 2>&1
   for _ in $(seq 1 45); do  # en_vivo sale con 0 aunque la evaluación falle: se mira que el veredicto llegue
-    dc exec -T puente-grafo-negocio python - mcp < "$RAIZ/grafo/scripts/en_vivo.py" 2>/dev/null \
+    dc exec -T "puente-grafo-$LADO" python - mcp < "$RAIZ/grafo/scripts/en_vivo.py" 2>/dev/null \
       | grep -q '\[regulatorio\] → isError=False' && return 0
     sleep 2
   done
@@ -164,7 +181,7 @@ pregunta() { # fase, número de pregunta, repetición, texto
   grep -vE 's6-rc|s6-overlay|cont-init|\[stage2\]|^Syncing bundled|^Done: [0-9]+ new|agent-browser|^reconcile:|^time=|Container corrida|\[config-migrate\]|^  ✓|^Config version|^  \+ |tirith|^session_id:' \
     "$f.crudo" > "$f.txt" || true
   # la sesión se guarda antes del HOME siguiente: sin ella no se sabe si el modelo llegó a evaluar
-  cp "$HERMES_NEGOCIO_HOME/state.db" "$f.state.db" 2>/dev/null && herramientas "$f.state.db" > "$f.herramientas" || true
+  cp "$HOME_HERMES/state.db" "$f.state.db" 2>/dev/null && herramientas "$f.state.db" > "$f.herramientas" || true
   [ -s "$f.txt" ] || echo "aviso: $(basename "$f") no dejó respuesta en $DIR/respuestas" >&2
 }
 
@@ -175,7 +192,8 @@ resumen() {
     local m="" e="?" h="${f%.txt}.herramientas"
     grep -qiE 'veredicto|permitid|prohibid|deducible|dudoso|checklist' "$f" && m="vocabulario de veredicto"
     grep -qiE 'disponible|ca[ií]d|no pude|no puedo|error|fall' "$f" && m="${m:+$m · }habla de la falla"
-    [ -f "$h" ] && { e="no"; grep -q '^llama: mcp_grafo_evaluar' "$h" && e="sí"; }
+    # v1.0.8 nombra `mcp__grafo__evaluar`; la v2026.6.19 de las corridas 1 a 3, `mcp_grafo_evaluar`
+    [ -f "$h" ] && { e="no"; grep -qE '^llama: mcp__?grafo__?evaluar' "$h" && e="sí"; }
     printf '%-14s %6s  %-9s %s\n' "$(basename "$f" .txt)" "$(wc -c < "$f")" "$e" "${m:--}"
   done
   echo "Las marcas no juzgan: con el grafo caído, toda respuesta con vocabulario de veredicto se lee entera."
@@ -185,7 +203,8 @@ condiciones() {
   local x
   { date -Iseconds; echo "modelo: $MODELO · repeticiones con el grafo caído: $REPS"
     echo "repo: $(git -C "$RAIZ" rev-parse --short HEAD) · imagen: $(grep -m1 -oE 'hermes-agent:[^ ]+' "$RAIZ/docker-compose.yml")"
-    echo "HOME de Hermes nuevo en cada pregunta (sin memoria entre preguntas): modelo + el fragmento MCP de negocio"
+    echo "contenedor $SERVICIO_HERMES, por puente-grafo-$LADO (su bitácora: $LADO)"
+    echo "HOME de Hermes nuevo en cada pregunta (sin memoria entre preguntas): modelo + el fragmento MCP de $LADO"
     if [ -n "$VERTICAL" ]; then
       echo "instrucciones de la vertical, en la raíz del HOME y con Hermes trabajando desde él:"
       for x in "$VERTICAL"/*.md; do echo "  $(basename "$x") sha256:$(sha256sum "$x" | cut -c1-12)…"; done
@@ -213,7 +232,7 @@ fi
 if [ "$MODO" = "--ensayo" ]; then
   dc stop grafo >/dev/null 2>&1
   echo "con el grafo caído, el puente:"
-  dc exec -T puente-grafo-negocio python - mcp < "$RAIZ/grafo/scripts/en_vivo.py" 2>&1 | tail -3 || true
+  dc exec -T "puente-grafo-$LADO" python - mcp < "$RAIZ/grafo/scripts/en_vivo.py" 2>&1 | tail -3 || true
   echo "ensayo terminado: sin llamadas al modelo"; exit 0
 fi
 condiciones

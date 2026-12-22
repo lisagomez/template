@@ -35,7 +35,7 @@ están en «Todo lo del grafo, desde aquí».
 ## Casos de uso
 
 - **La vertical negocio de Hermes**, cuando un agente tiene que saber si un uso de drones o un gasto procede: llama a
-  `mcp_grafo_evaluar` y recibe el veredicto con su ley y su checklist, o el motivo de que no lo haya. Si el grafo está
+  `mcp__grafo__evaluar` y recibe el veredicto con su ley y su checklist, o el motivo de que no lo haya. Si el grafo está
   caído, recibe un error, nunca un veredicto inventado (el incidente del 2026-07-09).
 - **La vertical clientes**, con un dump de SAP de un cliente: recibe `escalar_al_experto` del conocimiento del experto,
   sin que la fuente interna salga de la casa; la evaluación queda en la bitácora de clientes, que negocio no ve.
@@ -182,13 +182,14 @@ Para toda la evaluación: `id` (su fila en la bitácora), `identidad` del conoci
 Es la única vía de una vertical. Se adopta fundiendo `puente/config.hermes.<vertical>.yaml` en el `config.yaml` de su
 HOME y uniendo su contenedor a la red `grafo-<vertical>`. Las dos cosas son un CDC, porque cambian sus herramientas.
 Hermes ve dos:
-- **`mcp_grafo_evaluar`**: recibe la pregunta de arriba. Con éxito devuelve
+- **`mcp__grafo__evaluar`**: recibe la pregunta de arriba. Con éxito devuelve
   `{"estado": "TASK_STATE_COMPLETED", "evaluacion": {…}}`; si no, el fallo de la tabla.
-- **`mcp_grafo_descubrir_grafo`**: lee la Agent Card, con lo que evalúa y sus límites.
+- **`mcp__grafo__descubrir_grafo`**: lee la Agent Card, con lo que evalúa y sus límites.
 
-En el puente se llaman `evaluar` y `descubrir_grafo`; el prefijo `mcp_grafo_` lo pone Hermes por el nombre del servidor
-en su config. Las instrucciones de la vertical dicen qué hacer con cada respuesta: las de negocio están en
-`hermes/verticales/negocio/AGENTS.md` («Deducibilidad fiscal»).
+En el puente se llaman `evaluar` y `descubrir_grafo`; el prefijo `mcp__grafo__` lo pone Hermes por el nombre del
+servidor en su config. Es el de la imagen fijada, la v1.0.8; la v2026.6.19 ponía `mcp_grafo_` (medido el 2026-12-22).
+Las instrucciones de cada vertical dicen qué hacer con cada respuesta: están en
+`hermes/verticales/<vertical>/AGENTS.md` («Deducibilidad fiscal»).
 
 Probarlo a mano, desde un contenedor de la red `grafo-negocio` (la de la vertical):
 
@@ -198,8 +199,10 @@ curl -s -H 'content-type: application/json' http://puente-grafo-negocio:8091/mcp
 ```
 
 **La vertical no alcanza nada más del grafo.** Desde su red, `http://grafo:3000` no se resuelve, y su `grafo-a2a`
-tampoco: lo que necesita leer se lo da `mcp_grafo_descubrir_grafo` (AISIA del grafo, revisión 1). Las instrucciones de
-clientes todavía mandan consultar por REST; desde el 2026-12-21 esa ruta no llega, y su CDC al puente sigue pendiente.
+tampoco: lo que necesita leer se lo da `mcp__grafo__descubrir_grafo` (AISIA del grafo, revisión 1). Las instrucciones de
+las dos verticales mandan consultar solo por el puente, cada una con su CDC (negocio, 2026-12-20; clientes, 2026-12-22).
+Las de negocio todavía nombran las herramientas como la v2026.6.19 (`mcp_grafo_*`): pasarlas al nombre nuevo es su
+propio CDC, y sigue pendiente.
 
 ### Desde otro agente (A2A)
 

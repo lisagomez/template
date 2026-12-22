@@ -16,13 +16,15 @@ congelado: desde aquí, la fuente es este repo, y **cambiarlos es un CDC** (C1, 
 **Desplegarlos**: se copian a la raíz del HOME de cada vertical (`/opt/hermes/<vertical>/.hermes/`), como
 `businessos/init-verticales.sh`. Lo que hay hoy en el servidor no se comparó con esto: se copió a mano.
 
-**Medirlos**: `grafo/scripts/corrida-modelo-real.sh` con `CORRIDA_VERTICAL=<vertical>` los carga como producción y
-comprueba que entran al prompt antes de gastar.
+**Medirlos**: `grafo/scripts/corrida-modelo-real.sh` con `CORRIDA_VERTICAL=<vertical>` los carga como producción, en
+el contenedor y por el puente de esa vertical, y comprueba que entran al prompt antes de gastar.
+
+**Cómo consultan el grafo**: las dos, solo por su puente MCP, cada una con su CDC (negocio el 2026-12-20, clientes el
+2026-12-22). Lo que llegó de Hermes OS mandaba consultar por REST directo (`http://grafo:3000`), la arquitectura de
+allá. Desde el 2026-12-21 esa ruta no llega a ninguna vertical (revisión 1 de la AISIA del grafo). Lo medido antes y
+después, con la corrida: `docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`.
 
 **Lo que se sabe desfasado** (no se cambia aquí: cambiarlo es su propio CDC, medido con esa corrida):
-- `clientes` manda consultar el grafo por REST directo (`http://grafo:3000`), la arquitectura de Hermes OS. Desde el
-  2026-12-17 las verticales lo consultan por el puente MCP (`mcp_grafo_evaluar`), y `/evaluaciones` exige token.
-  `negocio` ya pasó al puente (CDC del 2026-12-20). Lo que se midió en negocio antes de ese cambio, el
-  2026-12-20 (`docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`): por REST la vertical no puede evaluar (sin
-  token, 401), y con el grafo arriba 2 de 3 preguntas se quedaron sin respuesta: el modelo pidió a quien pregunta que
-  autorizara el `curl`. La regla del grafo caído sí funcionó: 0 de 9 respuestas con veredicto.
+- `negocio` nombra las herramientas como la v2026.6.19 de Hermes (`mcp_grafo_evaluar`). La imagen fijada desde el
+  2026-12-21, la v1.0.8, las llama `mcp__grafo__evaluar` y `mcp__grafo__descubrir_grafo` (medido el 2026-12-22).
+  `clientes` ya usa los nombres nuevos.

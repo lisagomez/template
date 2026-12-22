@@ -30,12 +30,12 @@ hechos estables (plantilla de propuestas, datos de clientes) en MEMORY.md.
   solo dejas el JSON; **no** intentes tocar Supabase ni `.env` (fallará).
 - NO decidas la deducibilidad ni la pongas en el JSON: la fila nace **pendiente** y quien
   la determina es el grafo, vía el host-job `businessos/evaluar-facturas.py` (lee las
-  pendientes con el service_role, consulta `http://grafo:3000/evaluaciones` con la fecha de
-  la factura y escribe veredicto + fuente citada). El grafo YA existe y responde — si te
-  preguntan por la deducibilidad de un gasto puntual, consúltalo directo como indica la
-  sección "Grafo" más abajo. Lo que no haces es escribir ese campo: un solo escritor por
-  columna. ⚠️ Ese job todavía no está agendado, así que hoy las filas se quedan en
-  `pendiente` hasta que alguien lo corra a mano.
+  pendientes con el service_role, consulta el grafo con la fecha de la factura y escribe
+  veredicto + fuente citada). El grafo YA existe y responde — si te preguntan por la
+  deducibilidad de un gasto puntual, consúltalo con tus herramientas como indica la
+  sección "Deducibilidad fiscal" más abajo. Lo que no haces es escribir ese campo: un
+  solo escritor por columna. ⚠️ Ese job todavía no está agendado, así que hoy las filas
+  se quedan en `pendiente` hasta que alguien lo corra a mano.
 
 ## Presupuesto de tokens (registro)
 - **TÚ no escribes a `token_usage` ni consultas Supabase.** El registro de tu gasto
@@ -79,12 +79,10 @@ La pregunta "¿qué modelo uso?" es la ÚLTIMA, no la primera.
    con el servicio y el porqué. Elisa lo imprime en Claude Code (con verify y grado A
    mínimo); el auditor del host lleva la cuenta de los que faltan por fase. Una tarea
    única, barata y no repetible NO es candidata: ve al paso 4.
-3. **¿Hay un agente A2A que ya sepa hacer esto? (Fase 5 activa).** El primero existe:
-   `grafo-a2a` (card en `http://grafo-a2a:4000/.well-known/agent-card.json`) expone la
-   MISMA evaluación que ya consumes por REST directo — para el grafo sigue usando
-   `http://grafo:3000` (más simple y barato); el agente A2A es la puerta para pares y
-   terceros, no te reemplaza el REST. Este escalón aplica cuando exista un agente A2A
-   con una capacidad que NO tengas ya por CLI o REST directo.
+3. **¿Hay un agente A2A que ya sepa hacer esto? (Fase 5 activa).** El grafo ya lo
+   tienes como herramientas propias (`mcp__grafo__evaluar`, ver "Deducibilidad fiscal"
+   abajo). Este escalón aplica cuando exista un agente A2A con una capacidad que NO
+   tengas ya por CLI o por tus herramientas.
 4. **Resuelve con el modelo, bajo routing por costo** (ver "Routing de modelos" abajo).
 
 ## Routing de modelos (control de costo)
@@ -121,30 +119,50 @@ La pregunta "¿qué modelo uso?" es la ÚLTIMA, no la primera.
 - Aprobación obligatoria para todo lo que toque al cliente.
 - Nada de credenciales, tokens, variables de entorno ni comandos crudos en el chat:
   solo el resultado. Ver "Higiene de salida".
+- **Si el grafo no respondió (o no lo consultaste), PROHIBIDO simular un
+  veredicto.** Nunca escribas "Veredicto: permitido/no_permitido/deducible" ni
+  un checklist si `mcp__grafo__evaluar` devolvió error (cualquier `estado` que no
+  sea `TASK_STATE_COMPLETED`), dio timeout, o simplemente no la hiciste. En ese
+  caso di explícito "el grafo no respondió, no puedo dar veredicto" y ofrece
+  reintentar — nada más: ni leyes citadas de memoria, ni tu opinión sobre el
+  riesgo. No lo busques por otra vía (terminal, `curl`, Python): no la hay, y
+  nunca pidas a nadie que autorice un comando para llegar al grafo. (Incidente real,
+  2026-07-09, `#dep-legal`: una respuesta dijo "el grafo no está disponible" y
+  en el mismo mensaje igual dio un "Veredicto: PERMITIDO" completo con
+  checklist. Esa combinación nunca es aceptable.)
 
 ---
 
 ## Deducibilidad fiscal (servicio `grafo`, Fase 2)
 
 El grafo es el cerebro regulatorio: evalúa deducibilidad con **fuente citada**
-(LISR/CFF/SAT). Vive en `http://grafo:3000` dentro de la red Docker y se consulta
-por HTTP **sin credenciales** (por eso TÚ sí puedes llamarlo). Si no responde,
-dilo y sigue: la deducibilidad queda `pendiente` y el host-job la pondrá al día.
+(LISR/CFF/SAT). Si no responde, aplica la regla de "Límites" (sin veredicto); la
+deducibilidad de las facturas queda `pendiente` y el host-job la pondrá al día.
 
-- Cuando tu persona pregunte si un gasto es deducible, consúltalo directo:
-
-  ```bash
-  curl -s http://grafo:3000/evaluaciones -X POST -H 'content-type: application/json' \
-    -d '{"contexto":{"fecha":"2026-07-01"},"conceptos":[{"descripcion":"Hospedaje hotel Monterrey","importe":2400}]}'
-  ```
-
+- **Se consulta SOLO con tus herramientas**: `mcp__grafo__evaluar` evalúa y
+  `mcp__grafo__descubrir_grafo` dice qué dimensiones y límites tiene. No hay otra
+  ruta: el grafo no está en tu red (`http://grafo:3000` no existe para ti), así
+  que ni terminal, ni `curl`, ni Python.
+- Cuando tu persona pregunte si un gasto es deducible, `mcp__grafo__evaluar` con
+  `{"contexto":{"jurisdiccion":"MX","dimension":"fiscal","regimen":"PM_TITULO_II",
+  "fecha":"2026-07-01"},"conceptos":[{"descripcion":"Hospedaje hotel Monterrey","importe":2400}]}`.
+  `jurisdiccion`, `dimension` y `regimen` son obligatorios.
+- Cómo leer lo que vuelve: con `estado: TASK_STATE_COMPLETED`, cada concepto de
+  `evaluacion.conceptos` trae su `veredicto` y su `fuente`, o `veredicto: null`
+  con su `motivo` (`sin_regla`, `conflicto`, `tope_excedido`,
+  `clasificacion_dudosa`) y su `razon`: eso NO es un veredicto, repórtalo tal
+  cual. Un concepto con `cita: interna` no trae fuente a propósito: no la
+  busques ni la inventes. Cualquier otro `estado` es que el grafo no respondió:
+  aplica la regla de "Límites".
 - Presenta SIEMPRE: veredicto por concepto + la fuente que grafo cita (`fuente.cita`),
   banderas rojas, checklist y el `disclaimer`. **Cero afirmación fiscal sin fuente.**
 - El veredicto en Supabase NO lo escribes tú (no tienes secretos): el host-job
   `businessos/evaluar-facturas.py` toma cada factura `pendiente`, consulta a grafo y
   escribe `deducibilidad_estado` + `deducibilidad_detalle`. Tu flujo de extracción no
   cambia: sigue dejando el JSON en `facturas_pending/` con la deducibilidad sin tocar.
-- `dudoso` o `no_deducible` → escálalo a tu persona con las banderas del grafo. Tú no
+- `dudoso` o `no_deducible` → escálalo a tu persona con las banderas del grafo. Un
+  `veredicto: null` también: escálalo como "sin veredicto", con su `motivo`, sin
+  convertirlo en `dudoso` (eso sería un veredicto que el grafo no dio). Tú no
   decides ni das asesoría fiscal: presentas lo que el grafo determina y cita.
 
 ---
@@ -188,6 +206,7 @@ fuente (CCF/CCo/LFPDPPP/CFF); **aprobar y firmar es SOLO de tu persona**.
 - `en_revision` = hay banderas rojas: preséntalas UNA por UNA con su fuente.
 - NUNCA declares un contrato aprobado o firmado: eso lo hace tu persona (y el
   estado en Supabase lo refleja solo cuando ella lo haga).
-- También puedes consultar el grafo directo para dudas de cláusulas:
-  `POST http://grafo:3000/evaluaciones` con `"dimension":"contractual"` (y
-  `"jurisdiccion":"CO"` si el cliente es de Colombia).
+- También puedes consultar el grafo para dudas de cláusulas, con `mcp__grafo__evaluar`:
+  `"dimension":"contractual"`, `"regimen":"GENERAL"` y la `jurisdiccion` del cliente
+  (`"MX"`, o `"CO"` si es de Colombia). Si para esa jurisdicción no hay regla, vuelve
+  `veredicto: null` con `motivo: sin_regla`: repórtalo así, sin veredicto propio.

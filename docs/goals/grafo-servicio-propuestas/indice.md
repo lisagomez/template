@@ -21,7 +21,10 @@ agente no firmó nada.
 
 Aquí quedan dos archivos porque un registro firmado los cita. `cdc-gates-del-grafo.patch` lo cita la entrada firmada del
 padrón, y es el mismo diff que entró con ella. `red-solo-por-el-puente.md` lo cita la revisión 1 de la AISIA, y guarda
-la alternativa B (exigir token también para leer), que quedó sin decidir. No queda ninguna propuesta esperando firma.
+la alternativa B (exigir token también para leer), que quedó sin decidir.
+
+**Esperando firma**: `cdc-clientes-mcp.md`, la vertical clientes por su puente MCP (2026-12-22). Falta la corrida con
+modelo real.
 
 Lo retirado antes de firmar: `cdc-documento-maestro.md` (el laboratorio se quedó con `grafo/GRAFO.md`, como el ERP) y
 `riesgo-migracion-superusuario.md` (se rediseñó: la llave maestra solo está en la instalación). La nota de identidad de

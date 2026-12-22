@@ -51,7 +51,8 @@ Quedo atento/a a sus comentarios.
 
 - **`facturas`** — fuente de verdad de facturas procesadas:
   `cliente, folio, fecha, conceptos, subtotal, impuestos, total` (+ deducibilidad,
-  pendiente hasta tener `grafo`). No inventes campos: si falta, márcalo y pregunta.
+  pendiente hasta que la evalúe el host-job del grafo). No inventes campos: si falta,
+  márcalo y pregunta.
   ⚠️ El write a esta tabla aún NO está conectado (mismo muro de secretos que `token_usage`):
   extrae y presenta; el registro queda pendiente hasta tener el job de host.
 - **`token_usage`** — NO la escribes tú; la llena el job de ingesta del host leyendo tus
@@ -82,9 +83,10 @@ Quedo atento/a a sus comentarios.
 
 ## Pendiente / Fase futura
 
-- **Servicio `grafo` (deducibilidad fiscal):** aún NO existe en Fase 0. Hasta que
-  `http://grafo:3000` responda, las facturas se extraen y guardan pero la
-  deducibilidad queda **pendiente** en cada fila (ver "Fase futura" de AGENTS.md).
+- **Servicio `grafo`:** existe y responde desde el 2026-12-17. Se consulta con las
+  herramientas `mcp__grafo__evaluar` y `mcp__grafo__descubrir_grafo` (ver "Deducibilidad
+  fiscal" en AGENTS.md); por ninguna otra vía. La deducibilidad de cada factura
+  sigue **pendiente** hasta que corra el host-job que la evalúa.
 
 ---
 
