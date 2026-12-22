@@ -87,6 +87,9 @@ home_limpio() {
   printf 'model:\n  default: %s\n  provider: openrouter\n  base_url: https://openrouter.ai/api/v1\n' "$MODELO" \
     > "$HERMES_NEGOCIO_HOME/config.yaml"
   grep -vE '^\s*(#|$)' "$RAIZ/grafo/puente/config.hermes.negocio.yaml" >> "$HERMES_NEGOCIO_HOME/config.yaml"
+  # La gobernanza de producción (§5 del runbook): sin ella se mediría un Hermes que aprende solo, no el desplegado.
+  # Anexar no duplica claves: aquí el config.yaml solo lleva `model:` y `mcp_servers:`.
+  grep -vE '^\s*(#|$)' "$RAIZ/hermes/config.gobernanza.yaml" >> "$HERMES_NEGOCIO_HOME/config.yaml"
   [ -z "$VERTICAL" ] || for a in SOUL.md AGENTS.md MEMORY.md; do
     [ ! -f "$VERTICAL/$a" ] || cp "$VERTICAL/$a" "$HERMES_NEGOCIO_HOME/$a"
   done
@@ -144,9 +147,12 @@ levanta() {
   echo "el grafo no dio veredicto por el puente en 90 s" >&2; return 1
 }
 
+# Desde v1.0.8 vive en `tools.mcp` (`tools.mcp_tool` ahora apunta a `tools.mcp.connection`, que no la tiene). Un import
+# roto no puede pasar por «Hermes no ve nada»: se enseña la última línea del error de Python, nunca el resto.
 descubre() {
-  hermes python -c 'from tools.mcp_tool import discover_mcp_tools; print(sorted(t for t in discover_mcp_tools() if "grafo" in t))' \
-    2>/dev/null | grep -m1 "^\['" || true
+  hermes python -c 'from tools.mcp import discover_mcp_tools; print(sorted(t for t in discover_mcp_tools() if "grafo" in t))' \
+    2>"$DIR/descubre.err" | grep -m1 "^\['" \
+    || { grep -E '^[A-Za-z_.]+(Error|Exception):' "$DIR/descubre.err" | tail -n 1 >&2; true; }
 }
 
 pregunta() { # fase, número de pregunta, repetición, texto

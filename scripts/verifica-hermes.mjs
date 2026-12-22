@@ -88,7 +88,38 @@ function imagenDelRunbook() {
   // tag se queda como etiqueta legible y quien manda es el digest.
   const m = texto.match(/^\s*image:\s*([a-z0-9._\-/]+):([A-Za-z0-9._-]+)(@sha256:[0-9a-f]{64})?/m);
   if (!m) throw new NoVerificable(`no encuentro la linea "image:" en ${RUNBOOK}`);
-  return { imagen: m[1], tag: m[2], digest: m[3] ? m[3].slice(1) : null };
+  const [, imagen, tag, conDigest] = m;
+  const digest = conDigest ? conDigest.slice(1) : null;
+  // Toda mencion de la imagen, no solo la del compose: el wizard de §5 la baja con `docker run`, fuera del compose y
+  // con escritura sobre el HOME. Solo por tag, un tag re-publicado correria ahi (revision del #457, 2026-12-21).
+  const escapada = imagen.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const sinDigest = [...texto.matchAll(new RegExp(`${escapada}:[A-Za-z0-9._-]+(@sha256:[0-9a-f]{64})?`, 'g'))]
+    .filter((x) => x[1]?.slice(1) !== digest)
+    .map((x) => x[0]);
+  return { imagen, tag, digest, sinDigest };
+}
+
+const PAGINAS_MAX = 30; // 3000 tags: unos 200 dias al ritmo de canarios de 2026-12 (~15 al dia)
+
+/**
+ * Los tags del registro, de mas nuevo a mas viejo por `last_updated`, hasta pasar `desde`. Sin `desde`, solo la
+ * primera pagina. `completo` dice si se llego a pasar `desde`: si no, no se puede afirmar cuantas releases hay por
+ * delante. La pagina siguiente se pide al mismo `API` con `page=`, no siguiendo el `next` que manda el registro.
+ */
+async function tagsDesde(imagen, desde) {
+  const tags = [];
+  for (let pagina = 1; pagina <= PAGINAS_MAX; pagina++) {
+    const r = await pide(`${API}/repositories/${imagen}/tags?page_size=100&ordering=last_updated&page=${pagina}`);
+    if (r.status === 404 || !Array.isArray(r.cuerpo?.results)) {
+      throw new NoVerificable('no pude listar los tags: la API cambio o el repositorio desaparecio');
+    }
+    tags.push(...r.cuerpo.results);
+    const ultimo = r.cuerpo.results.at(-1);
+    const fechaUltimo = ultimo?.last_updated ?? ultimo?.tag_last_pushed;
+    if (!desde) return { tags, completo: false };
+    if (!r.cuerpo.next || !fechaUltimo || new Date(fechaUltimo) < new Date(desde)) return { tags, completo: true };
+  }
+  return { tags, completo: false };
 }
 
 const leeJson = (p) => (existsSync(ruta(p)) ? JSON.parse(readFileSync(ruta(p), 'utf8')) : null);
@@ -291,6 +322,11 @@ async function main() {
       '  Mover el pineo es un CDC (C1): se actualizan los dos a la vez, o el vigilante ' +
       'compara contra una imagen que ya no es la que se despliega.');
   }
+  if (!esControlNegativo && compose.digest && compose.sinDigest.length > 0) {
+    rojos.push(`A0 · ${RUNBOOK} nombra la imagen sin el digest del compose: ` +
+      `${compose.sinDigest.map((x) => `\`${x}\``).join(', ')}.\n` +
+      '  Un tag se puede re-publicar: fuera del compose (el wizard de §5) tambien manda el `@sha256:`.');
+  }
 
   // --- A2/A3. El tag pineado sigue publicado, y con el mismo digest ----------
   const t = await pide(`${API}/repositories/${imagen}/tags/${tag}`);
@@ -322,26 +358,32 @@ async function main() {
   }
 
   // --- A4. Cuantas releases hay mas nuevas (informa, no falla) ---------------
-  const listado = await pide(`${API}/repositories/${imagen}/tags?page_size=100&ordering=last_updated`);
-  if (listado.status === 404 || !Array.isArray(listado.cuerpo?.results)) {
-    throw new NoVerificable('no pude listar los tags: la API cambio o el repositorio desaparecio');
-  }
+  // La fecha del pineo sale de la respuesta de A2, no del listado: con ~15 canarios al dia, la pagina de 100 tags
+  // cubre menos de una semana y el pineo sale de ella enseguida (medido el 2026-12-21: 799 tags, pagina 1 = 6 dias).
+  // Por eso se pagina hacia atras hasta pasar esa fecha. Sin fecha (tag borrado: A2 ya es rojo) no se cuenta.
+  const fechaPin = t.status === 404 ? null : t.cuerpo?.tag_last_pushed ?? null;
+  const { tags, completo } = await tagsDesde(imagen, fechaPin);
   // Desde la serie 1.0 el registro mezcla releases (`v1.0.8`) con tags moviles (`stable`, `canary`), compilaciones
   // de canario (`canary.<fecha>-v1.0.8-amd64`) y variantes de escritorio (`v1.0.8-desktop`). Solo un `vX.Y.Z` (o el
   // calver de antes, `v2026.6.19`) es una release: lo demas contado como «release nueva» es ruido (2026-12-21).
   const MOVIL = /^(latest|main|edge|nightly|stable|canary)(-desktop)?$/;
   const RELEASE = /^v\d+(\.\d+)+$/;
-  const versiones = listado.cuerpo.results.filter((x) => RELEASE.test(x.name) && x.tag_last_pushed);
-  const pineado = versiones.find((x) => x.name === tag);
-  if (!pineado) {
-    // Sin el pineo en la pagina no se puede contar lo que hay por delante: callar seria decir «al dia» sin medirlo.
-    throw new NoVerificable(`el tag pineado \`${tag}\` no aparece entre los 100 tags mas recientes: no puedo contar las releases por delante`);
+  const nombresNuevos = completo
+    ? tags.filter((x) => RELEASE.test(x.name) && x.tag_last_pushed && new Date(x.tag_last_pushed) > new Date(fechaPin))
+      .map((x) => x.name)
+    : [];
+  if (!completo) {
+    // Callar seria decir «al dia» sin medirlo. Pero un rojo ya medido (A0, A2, A3) no se degrada a «no pude
+    // verificar»: sale con su informe, y la cuenta que falta va como aviso.
+    const motivo = !fechaPin
+      ? (t.status === 404 ? 'el tag pineado no esta publicado (A2)' : 'la respuesta del tag no trae `tag_last_pushed`')
+      : `${PAGINAS_MAX} paginas de tags no llegan a la fecha del pineo (${fechaPin})`;
+    if (rojos.length === 0) throw new NoVerificable(`no puedo contar las releases por delante: ${motivo}`);
+    avisos.push(`A4 · no se contaron las releases por delante: ${motivo}.`);
   }
-  const masNuevas = versiones.filter((x) => new Date(x.tag_last_pushed) > new Date(pineado.tag_last_pushed));
-  const nombresNuevos = masNuevas.map((x) => x.name);
 
   // --- A5. `latest`/`main` siguen siendo moviles (control positivo) ----------
-  const moviles = listado.cuerpo.results.filter((x) => MOVIL.test(x.name));
+  const moviles = tags.filter((x) => MOVIL.test(x.name));
   const movilesQueSeMueven = moviles.filter((x) => x.digest && x.digest !== baseline.digest);
   const a5 = moviles.length === 0
     ? 'A5 · no hay tags moviles publicados ahora mismo.'
@@ -361,7 +403,7 @@ async function main() {
       'numero crece. Adoptar una release es un CDC (C1) y pide capa B antes de firmar.');
   }
 
-  const edad = pineado ? dias(pineado.tag_last_pushed) : null;
+  const edad = fechaPin ? dias(fechaPin) : null;
   const avisadaAntiguedad = estado.antiguedadAvisadaPara === tag;
   if (edad !== null && edad >= DIAS_ANTIGUEDAD && !avisadaAntiguedad) {
     avisos.push(`El pineo \`${tag}\` cumple ${edad} dias. Aviso de antiguedad (una sola vez por tag).`);
@@ -378,7 +420,7 @@ async function main() {
   const nuevoEstado = {
     ultimoExito: hoy,
     tagVigilado: tag,
-    releasesAvisadas: nombresNuevos,
+    releasesAvisadas: completo ? nombresNuevos : estado.releasesAvisadas ?? [], // sin cuenta no se olvida lo avisado
     antiguedadAvisadaPara: edad !== null && edad >= DIAS_ANTIGUEDAD ? tag : estado.antiguedadAvisadaPara ?? null,
     ultimoInforme: hayNovedad ? hoy : estado.ultimoInforme ?? null,
   };
