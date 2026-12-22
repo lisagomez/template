@@ -1,6 +1,6 @@
 # Servicio del grafo: en qué quedamos
 
-**Al día al:** 2026-12-21
+**Al día al:** 2026-12-22
 
 > **Construido y en `main` por el #448** (fusionado el 2026-12-20). `grafo/` es un sistema de la casa: sirve los 19
 > dominios en 0.4.0, responde lo mismo que el motor TS y guarda en su propio Postgres. Tiene A2A y MCP por vertical y
@@ -23,12 +23,13 @@
 >   opinión propia sobre el riesgo cuando no hay regla.
 > - **Clientes**: la misma ruta REST desfasada, con su propio CDC y su medida. Las respuestas de las tres corridas, en
 >   `~/corrida-modelo/` del laboratorio.
-> - **La ruta REST desde las verticales** (2026-12-21): sí existía. La vertical compartía red con el grafo, leía sin
->   token y para evaluar recibía 401. El #455 decía que no existía; la corrección y la guía «Cómo llamarlo» de
->   `GRAFO.md`, probada en vivo, van en la rama `grafo/ruta-solo-puente`. Cerrada ahí con la opción A: cada vertical ve
->   solo su puente y el grafo sale de `interna` (medido en `f19`). La revisión 1 de la AISIA, firmada el 2026-12-21.
->   Falta el PR (el último commit del #455 llegó tarde a su rama y va en este). La alternativa B (token para leer), sin
->   decidir.
+> - ~~La ruta REST desde las verticales~~: cerrada con el #460 (fusionado el 2026-12-21). Sí existía: la vertical
+>   compartía red con el grafo, leía sin token y para evaluar recibía 401; el #455 decía que no existía. Opción A: cada
+>   vertical ve solo su puente y el grafo sale de `interna` (medido en `f19`), con la revisión 1 de la AISIA firmada el
+>   2026-12-21 y la guía «Cómo llamarlo» de `GRAFO.md`, probada en vivo. Abierta: la alternativa B (token para leer),
+>   sin decidir.
+>
+> Las ramas y los worktrees del grafo se borraron el 2026-12-22: todo lo del grafo está en `main`.
 >
 > El goal se compiló el 2026-12-16 (#446). Spec, grafo y bloque `/goal`: `docs/goals/grafo-servicio*`.
 
