@@ -37,7 +37,7 @@ añada un canal externo, se añade con su sección de amenazas — no antes.
 > **Este documento no los re-verificó.** Confirma tag, subcomandos y variables
 > contra la doc oficial de Nous antes de provisionar.
 >
-> **Actualizado el 2026-12-21 a `v1.0.8`** (CDC en `docs/goals/hermes-v1-propuestas/cdc-hermes-v1.md`): tag,
+> **Actualizado el 2026-12-21 a `v1.0.8`** (entrada «Hermes v1.0.8» de `.claude/gobernanza/BITACORA-CDC.md`): tag,
 > digest, `HERMES_HOME`, `setup`, `gateway run` y las variables del dashboard, contra el registro y el código de esa
 > etiqueta, sin arrancar un contenedor. Lo que sigue es la nota del 2026-08-23.
 >
@@ -208,16 +208,19 @@ SUPABASE_SERVICE_ROLE_KEY=
 # Los anteriores (DASH_USER / DASH_PASS / DASH_SECRET) NO existen: la imagen los ignoraba
 # en silencio, así que el runbook creía configurar una autenticación que no configuraba.
 HERMES_DASHBOARD=1                      # sin esto el dashboard no arranca
-HERMES_DASHBOARD_BASIC_AUTH_USERNAME=
-HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=
+HERMES_DASHBOARD_BASIC_AUTH_USERNAME=   # OBLIGATORIA desde v1.0.8 (ver la nota de abajo)
+HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=   # OBLIGATORIA desde v1.0.8 — larga y solo para esto
 HERMES_DASHBOARD_BASIC_AUTH_SECRET=     # openssl rand -hex 32 — sesiones estables tras reinicio
 ```
 
-> **La autenticación del dashboard no se enciende sola.** Su gate engancha cuando el bind
-> es no-loopback **y** hay un proveedor de auth registrado. Con las tres variables de
-> arriba vacías **no hay proveedor**, y en Fase 0 lo único que te autentica es tu llave
-> SSH (§8) — que es un modelo válido, pero conviene saber cuál de los dos te protege.
-> `HERMES_DASHBOARD_INSECURE` es hoy un **no-op deprecado**: ya no desactiva nada.
+> **Sin usuario y contraseña, el dashboard no arranca.** Dentro del contenedor escucha en
+> `0.0.0.0` (`HERMES_DASHBOARD_HOST`), y en un bind que no es loopback su gate de
+> autenticación **exige** un proveedor registrado. Con `USERNAME` y `PASSWORD` vacías no
+> hay ninguno y el arranque **falla cerrado**: sale con un código de configuración que s6
+> no reintenta, y el único canal de Fase 0 (§8) queda muerto. La alternativa es OAuth
+> (`HERMES_DASHBOARD_OAUTH_CLIENT_ID`), fuera de Fase 0. `HERMES_DASHBOARD_INSECURE` ya
+> no desactiva nada: la imagen lo ignora y avisa. Verificado en el código de `v1.0.8`
+> (`docker/s6-rc.d/dashboard/run`, `hermes_cli/web_server_boundary.py`) el 2026-12-21.
 
 > **C7 — `service_role` tiene BYPASSRLS.** Ninguna política de RLS lo detiene. Esta
 > llave entra aquí **solo si los agentes son jobs de plataforma declarados**. Si un
@@ -244,12 +247,14 @@ EOF
 ## 5. Wizard de Hermes (una vez por vertical)
 
 Crea credenciales y configuración **dentro** de cada volumen. Va **antes** del
-`docker compose up`.
+`docker compose up`. La imagen va por **el mismo digest que el compose (§7)**: el wizard
+corre con escritura sobre el HOME, donde quedan las credenciales, y un tag se puede
+re-publicar. El vigilante (§9.10) da rojo si alguna mención de la imagen pierde el digest.
 
 ```bash
 for v in negocio clientes; do
   docker run -it --rm -v /opt/hermes/$v/.hermes:/opt/data \
-    nousresearch/hermes-agent:v1.0.8 setup
+    nousresearch/hermes-agent:v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0 setup
 done
 ```
 
@@ -396,8 +401,33 @@ docker compose logs -f hermes-negocio   # Ctrl-C para salir
 ssh -L 9119:localhost:9119 deploy@IP_DEL_SERVIDOR
 ```
 
-Y luego `http://localhost:9119` en tu navegador. No hay puerto abierto en internet:
-lo que te autentica es tu llave SSH, no una contraseña de aplicación.
+Y luego `http://localhost:9119` en tu navegador. No hay puerto abierto en internet: para
+llegar al dashboard hace falta tu llave SSH, y para entrar, el usuario y la contraseña de
+§4. Desde `v1.0.8` son las dos capas, no una.
+
+### 8.1 Mover el pineo en un servidor que ya corre
+
+Solo con el CDC firmado. Una versión nueva puede **migrar el HOME** en su primer arranque
+(`config.yaml` y `state.db`; en el log, líneas `[config-migrate]`), y nada garantiza que
+la versión anterior lea lo migrado. La vuelta atrás, entonces, no es solo devolver el pin:
+es devolver el pin **y** el HOME de antes. Por eso el respaldo va primero, y en frío:
+`state.db` es SQLite, y copiarlo en caliente es el respaldo que restaura y luego se
+corrompe (§9.5, gotcha 2).
+
+```bash
+cd /opt/hermes
+docker compose stop hermes-negocio hermes-clientes
+sudo /opt/hermes/respaldo/borg-diario.sh   # anota el «Archive name» que imprime: es tu vuelta atrás
+# cambia el `image:` de §7 (y el wizard de §5) al tag@sha256 del CDC firmado
+docker compose pull hermes-negocio hermes-clientes
+docker compose up -d
+docker compose logs hermes-negocio hermes-clientes | grep -E 'config-migrate|ERROR'
+```
+
+**Vuelta atrás:** `docker compose stop` de las dos verticales, el `image:` de vuelta al
+pin anterior, los dos HOME restaurados desde ese archivo con el procedimiento del GATE 3
+(§9.7), y `docker compose up -d`. Si no hay archivo anotado, no hay vuelta atrás: no
+arranques la versión nueva.
 
 ---
 
