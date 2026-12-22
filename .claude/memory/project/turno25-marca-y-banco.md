@@ -1,6 +1,6 @@
 # Turno 25: marca, banco de motores, fechas de Ágora y turno25.com — en qué quedamos
 
-**Al día al:** 2026-12-20
+**Al día al:** 2026-12-21
 
 **En `main` desde el 2026-11-03**: #293 (pruebas de Ágora), #294 (marca, banco, revisores y skills) y #295 (dos
 arreglos de gobernanza). Lo construido está en el código, en `docs/goals/gradio-marca-turno25-reporte.md` y en la
@@ -70,8 +70,9 @@ Lecciones del día: [capa-b-no-la-corre-el-agente](../feedback/firmar-un-cdc.md)
 archivos estáticos (`turno25-web`) en la **tercera cuenta de Cloudflare**, la única con zona DNS. No es la de la mesa
 ni la de la plataforma. Tiene Email Routing (`soporte@` y `atencion@` van al Gmail del laboratorio) y Web Analytics sin
 cookies. «Agendar» abre la agenda de Google Calendar de la cuenta dedicada `atencion@turno25.com`, que **ya recibe citas
-reales**. El código vive en `~/sitios/turno25` (git propio, **sin remoto ni respaldo**) y se despliega solo con su
-`despliega.sh`, que usa una sesión de wrangler aislada. Salió de un zip externo del 19/12, no de `tools/landing-nicho`.
+reales**. El código vive en `sitios/turno25/` desde el 2026-12-21 (entró con su historia; inventario: `TPL-landing-turno25`,
+descripción «CPQ Cotizador») y se despliega solo con su `despliega.sh`, que usa una sesión de wrangler aislada.
+La carpeta vieja `~/sitios/turno25` ya no es la fuente. Salió de un zip externo del 19/12, no de `tools/landing-nicho`.
 El detalle técnico está en `docs/CLOUDFLARE.md` §5 y en `docs/CLOUDFLARE-PANEL.md`, cuenta 3.
 
 **El aviso.** El 2026-12-20 el laboratorio informó que **el aviso publicado ya lo revisó un abogado**, que era el gate

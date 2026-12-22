@@ -14,6 +14,8 @@ export default defineConfig([
   // rojo por codigo que no es el que se esta cambiando. Ya estan en .gitignore; aqui se
   // declara lo mismo para la herramienta que no lo lee. `.vercel/**` es la salida de `vercel build`
   // (la vitrina se construye aqui): codigo minificado que tumbaba el lint con 93 errores ajenos.
+  // `sitios/**/*.min.js`: librerias de terceros copiadas tal cual en un sitio estatico (GSAP en
+  // turno25.com): 10 errores y 334 avisos ajenos. El codigo propio del sitio si se lintea.
   globalIgnores([
     '.next/**',
     '.vercel/**',
@@ -22,5 +24,6 @@ export default defineConfig([
     'next-env.d.ts',
     'tools/**/dist/**',
     '.claude/worktrees/**',
+    'sitios/**/*.min.js',
   ]),
 ])
