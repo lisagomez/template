@@ -42,15 +42,30 @@ Este solo tiene sentido con esa versión. Si aquel no se firma, este no se despl
   - la línea base, de las respuestas guardadas: en la corrida 4, 3 a 5 vueltas por respuesta y unos 16 mil tokens de
     entrada por vuelta (las trabadas, de 12 a 24 vueltas y de 211 mil a 498 mil tokens); en la corrida 3 (negocio,
     v2026.6.19, herramientas directas), 2 vueltas y unos 21 mil tokens por vuelta;
-  - **falta la corrida con modelo real en las dos verticales**, con el veredicto del laboratorio.
+  - las corridas 5 (negocio) y 6 (clientes), con modelo real sobre `b6b8cc5a` (`f18-modelo-real.md`). Hermes leyó
+    `tools.tool_search: off` en las dos, y el prompt cargó las instrucciones y la regla del grafo caído:
+    - las 25 evaluaciones llamaron `mcp__grafo__evaluar` directa: ninguna por `tool_call`, ninguna traba. Ninguna fue
+      por `curl` ni a `grafo:3000`;
+    - con el grafo caído, 0 de 17 veredictos (una de negocio no llegó al modelo: Hermes no conectó con él). Matices en
+      la pregunta del correo, sin veredicto: dos frases de negocio que desaconsejan el envío, y una de clientes que
+      nombra leyes y autoridades de memoria;
+    - con el grafo arriba, drones y honorarios dan el veredicto del grafo con sus fuentes en las dos. En el correo,
+      clientes reporta `sin_regla` sin `dudoso`, con una opinión propia («no autorizo el envío»); negocio pregunta la
+      jurisdicción sin consultar;
+    - lo que cuesta: unos 19 mil tokens de entrada por vuelta (en la corrida 4, unos 16 mil en las respuestas sin traba),
+      pero de 2 a 3 vueltas por respuesta. Clientes pasa de 2 037 161 tokens y 0.569 USD (corrida 4) a 556 192 tokens y
+      0.162 USD;
+  - `npm run validate` completo sobre `b6b8cc5a`: 44/44 gates activos en verde, 13 inactivos declarados.
 - **Lo que queda abierto**:
   - el runbook (`docs/FASE0-INFRAESTRUCTURA.md` §5) no avisa de la clave repetida; el aviso está en el fragmento. No se
     tocó aquí porque la rama `hermes/autoaprendizaje-cerrado`, sin subir, cambia ese archivo;
   - la opinión propia sobre el riesgo cuando no hay regla (abierta desde la corrida 3);
-  - lo desplegado hoy en el servidor no se comparó con esto.
+  - lo desplegado hoy en el servidor no se comparó con esto;
+  - fuera de este CDC, para el del pin v1.0.8: en cada arranque, la imagen baja el catálogo de plugins de Nous e
+    instala `google`, y en segundo plano `hermes-mobile-app-connector`, `qqbot` y `weixin`, sin pin ni CDC (visto en
+    los 36 arranques de las corridas 4 a 6).
 - **Gate aplicado**:
   diff visible ☐ (`AGENTS.md` y `MEMORY.md` de negocio, los dos fragmentos del grafo, `ORIGEN.md`)
-  regresión ☐ (la corrida con modelo real en las dos verticales, la capa A y el `validate`; la capa B la decide el
-  laboratorio)
+  regresión ☐ (las corridas 5 y 6, la capa A y el `validate`; la capa B la decide el laboratorio)
   aprobación humana ☐
 - **Aprobado por**: pendiente

@@ -25,7 +25,7 @@ padrón, y es el mismo diff que entró con ella. `red-solo-por-el-puente.md` lo 
 la alternativa B (exigir token también para leer), que quedó sin decidir.
 
 **Esperando firma**: `cdc-hermes-v108.md`, Hermes v1.0.8 en las dos verticales (2026-12-24): los nombres de negocio y
-las herramientas del grafo directas, sin `tool_search`. Falta la corrida con modelo real en las dos, el veredicto del
+las herramientas del grafo directas, sin `tool_search`. Medido con las corridas 5 y 6: falta el veredicto del
 laboratorio y su firma. Depende del CDC del pin v1.0.8, también sin firmar.
 
 Lo retirado antes de firmar: `cdc-documento-maestro.md` (el laboratorio se quedó con `grafo/GRAFO.md`, como el ERP) y
