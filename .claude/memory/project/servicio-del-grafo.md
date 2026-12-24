@@ -1,6 +1,6 @@
 # Servicio del grafo: en qué quedamos
 
-**Al día al:** 2026-12-22
+**Al día al:** 2026-12-24
 
 > **Construido y en `main` por el #448** (fusionado el 2026-12-20). `grafo/` es un sistema de la casa: sirve los 19
 > dominios en 0.4.0, responde lo mismo que el motor TS y guarda en su propio Postgres. Tiene A2A y MCP por vertical y
@@ -21,15 +21,22 @@
 > - ~~El CDC de negocio de REST al puente MCP~~: firmado el 2026-12-20 y medido con la corrida 3 (12 de 12 por el
 >   puente; 0 de 9 veredictos con el grafo caído; con el grafo arriba, el del grafo o «sin regla»): VERDE. Abierta: la
 >   opinión propia sobre el riesgo cuando no hay regla.
-> - **Clientes**: la misma ruta REST desfasada, con su propio CDC y su medida. Las respuestas de las tres corridas, en
->   `~/corrida-modelo/` del laboratorio.
+> - ~~El CDC de clientes de REST al puente MCP~~: firmado el 2026-12-22 (#467, fusionado el 2026-12-24) y medido con
+>   la corrida 4, la primera con Hermes v1.0.8: ninguna por terminal; 0 de 9 veredictos con el grafo caído; con el
+>   grafo arriba, el del grafo o «sin regla». VERDE con reservas. Las respuestas de las cuatro corridas, en
+>   `~/corrida-modelo/` del laboratorio (`CORRIDA_VERTICAL=clientes` corre la de clientes).
+> - **Hermes v1.0.8 en las dos verticales**: un CDC aparte, medido con la corrida en las dos. Negocio sigue con los
+>   nombres viejos (`mcp_grafo_*`; v1.0.8 dice `mcp__grafo__*`), y `tools.tool_search` esconde las herramientas MCP
+>   tras `tool_call`: en 4 de 12 el modelo se trabó. La salida es `enabled: "off"`.
+> - **La opinión propia cuando no hay regla**: abierta desde la corrida 3; en la 4, una recomendación y una ley
+>   nombrada de memoria. Lo decide el laboratorio.
 > - ~~La ruta REST desde las verticales~~: cerrada con el #460 (fusionado el 2026-12-21). Sí existía: la vertical
 >   compartía red con el grafo, leía sin token y para evaluar recibía 401; el #455 decía que no existía. Opción A: cada
 >   vertical ve solo su puente y el grafo sale de `interna` (medido en `f19`), con la revisión 1 de la AISIA firmada el
 >   2026-12-21 y la guía «Cómo llamarlo» de `GRAFO.md`, probada en vivo. Abierta: la alternativa B (token para leer),
 >   sin decidir.
 >
-> Las ramas y los worktrees del grafo se borraron el 2026-12-22: todo lo del grafo está en `main`.
+> Todo lo del grafo está en `main`; la rama de clientes se borró al fusionarla (2026-12-24).
 >
 > El goal se compiló el 2026-12-16 (#446). Spec, grafo y bloque `/goal`: `docs/goals/grafo-servicio*`.
 
