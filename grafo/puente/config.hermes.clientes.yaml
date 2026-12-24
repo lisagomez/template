@@ -4,7 +4,7 @@
 #
 # Hermes no habla A2A: consume MCP. `puente-grafo-clientes` (perfil `grafo` del compose) le ofrece dos herramientas
 # y las traduce a A2A contra `grafo-a2a-clientes`, que lleva el token de ESTA vertical: lo que pregunte queda en su
-# bitácora. Hermes ve `mcp_grafo_descubrir_grafo` y `mcp_grafo_evaluar`; nunca ve el grafo ni tiene llave alguna.
+# bitácora. Hermes ve `mcp__grafo__descubrir_grafo` y `mcp__grafo__evaluar`; nunca ve el grafo ni tiene llave alguna.
 # El contenedor de la vertical se une a la red `grafo-clientes` (interna, sin puertos).
 #
 # Adoptarlo cambia la superficie de herramientas de la vertical: es un CDC

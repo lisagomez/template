@@ -2,7 +2,7 @@
 
 POR QUÉ EXISTE. Hermes no habla A2A: consume servidores MCP (`mcp_servers` en su `config.yaml`). Este proceso le
 ofrece dos herramientas por MCP sobre HTTP y las traduce a JSON-RPC A2A contra el `grafo-a2a` de SU vertical. Hermes
-ve `mcp_grafo_descubrir_grafo` y `mcp_grafo_evaluar`; nunca ve el grafo ni tiene llave alguna.
+ve `mcp__grafo__descubrir_grafo` y `mcp__grafo__evaluar`; nunca ve el grafo ni tiene llave alguna.
 
 EL INCIDENTE DEL 2026-07-09. Un bot de Hermes dijo «el grafo no está disponible» y, en el mismo mensaje, dio un
 «Veredicto: PERMITIDO» con checklist. Aquí, si la tarea A2A no termina bien, la herramienta devuelve `isError: true`
