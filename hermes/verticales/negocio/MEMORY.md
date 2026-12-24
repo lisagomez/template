@@ -105,7 +105,7 @@ Rellena con los KPIs reales del negocio. Plantilla:
 ## Pendiente / Fase futura
 
 - **Servicio `grafo`:** existe y responde desde el 2026-12-17. Se consulta con las
-  herramientas `mcp_grafo_evaluar` y `mcp_grafo_descubrir_grafo` (ver "Deducibilidad
+  herramientas `mcp__grafo__evaluar` y `mcp__grafo__descubrir_grafo` (ver "Deducibilidad
   fiscal" en AGENTS.md); por ninguna otra vía.
 
 ---

@@ -4,7 +4,8 @@
 #
 # Hermes no habla A2A: consume MCP. `puente-grafo-clientes` (perfil `grafo` del compose) le ofrece dos herramientas
 # y las traduce a A2A contra `grafo-a2a-clientes`, que lleva el token de ESTA vertical: lo que pregunte queda en su
-# bitácora. Hermes ve `mcp__grafo__descubrir_grafo` y `mcp__grafo__evaluar`; nunca ve el grafo ni tiene llave alguna.
+# bitácora. Hermes ve `mcp__grafo__descubrir_grafo` y `mcp__grafo__evaluar` como herramientas directas (`tool_search`,
+# abajo); nunca ve el grafo ni tiene llave alguna.
 # El contenedor de la vertical se une a la red `grafo-clientes` (interna, sin puertos).
 #
 # Adoptarlo cambia la superficie de herramientas de la vertical: es un CDC
@@ -13,3 +14,13 @@
 mcp_servers:
   grafo:
     url: "http://puente-grafo-clientes:8091/mcp"
+
+# Desde v1.0.8, `tools.tool_search` vale `auto`: Hermes esconde TODA herramienta MCP tras sus puentes `tool_search`,
+# `tool_describe` y `tool_call`, y no deja sacar solo estas (`tools/deferral.py`). En la corrida 4 el modelo se trabó
+# en 4 de 12 preguntas llamando `tool_call` sin argumentos (docs/goals/grafo-servicio-evidencia/f18-modelo-real.md).
+# Con "off" las ve directas, como en la v2026.6.19. Si el config.yaml ya trae un bloque `tools:`, esto va DENTRO de él:
+# con la clave repetida, Hermes no aplica NADA del archivo y corre con sus valores por omisión, también sin la
+# gobernanza (medido en v1.0.8 el 2026-12-24).
+tools:
+  tool_search:
+    enabled: "off"

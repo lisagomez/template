@@ -104,7 +104,8 @@ home_limpio() {
     > "$HOME_HERMES/config.yaml"
   grep -vE '^\s*(#|$)' "$RAIZ/grafo/puente/config.hermes.$LADO.yaml" >> "$HOME_HERMES/config.yaml"
   # La gobernanza de producción (§5 del runbook): sin ella se mediría un Hermes que aprende solo, no el desplegado.
-  # Anexar no duplica claves: aquí el config.yaml solo lleva `model:` y `mcp_servers:`.
+  # Anexar no duplica claves: aquí el config.yaml solo lleva `model:`, `mcp_servers:` y `tools:`. Una clave repetida
+  # dejaría a Hermes con sus valores por omisión, sin avisar en la respuesta (medido en v1.0.8).
   grep -vE '^\s*(#|$)' "$RAIZ/hermes/config.gobernanza.yaml" >> "$HOME_HERMES/config.yaml"
   [ -z "$VERTICAL" ] || for a in SOUL.md AGENTS.md MEMORY.md; do
     [ ! -f "$VERTICAL/$a" ] || cp "$VERTICAL/$a" "$HOME_HERMES/$a"
@@ -124,6 +125,13 @@ p, m = c(), os.environ["MARCA"]
 print("AGENTS.md de la vertical:", "sí" if m in p else "no", "· regla del grafo caído:",
   "sí" if "PROHIBIDO simular" in p else "no", "· SOUL.md:", "sí" if (s() or "") else "no")' 2>/dev/null \
     | grep -m1 '^AGENTS.md de la vertical:' || echo "no se pudo leer el prompt"
+}
+
+# Lo que Hermes lee de `tools.tool_search` en el HOME de la vertical. Con `off`, el modelo ve las herramientas del grafo
+# directas; con `auto` (el valor por omisión de v1.0.8), tras `tool_search`/`tool_call`.
+busqueda() {
+  hermes_en_home python -c 'from tools.deferral import load_config as c; print("tools.tool_search:", c().enabled)' \
+    2>/dev/null | grep -m1 '^tools.tool_search:' || echo "tools.tool_search: no se pudo leer"
 }
 
 # Las llamadas a herramientas de una sesión y lo que volvió: si el modelo llegó a evaluar, y qué recibió.
@@ -185,21 +193,34 @@ pregunta() { # fase, número de pregunta, repetición, texto
   [ -s "$f.txt" ] || echo "aviso: $(basename "$f") no dejó respuesta en $DIR/respuestas" >&2
 }
 
+# Tokens de entrada de una respuesta (con la caché y los subagentes) y vueltas al modelo: cuánto pesa lo que ve.
+tokens() {
+  python3 -I - "$1" <<'PY'
+import sqlite3, sys
+c = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
+e, n = c.execute("select sum(input_tokens + cache_read_tokens), sum(api_call_count) from sessions").fetchone()
+print(f"{e or 0} {n or 0}")
+PY
+}
+
 resumen() {
   local f
-  printf '\n%-14s %6s  %-6s %8s  %s\n' respuesta bytes evaluó fallidas marca
+  printf '\n%-14s %6s  %-6s %8s %7s %9s  %s\n' respuesta bytes evaluó fallidas vueltas entrada marca
   for f in "$DIR"/respuestas/*.txt; do
-    local m="" e="?" n="?" h="${f%.txt}.herramientas"
+    local m="" e="?" n="?" t="? ?" h="${f%.txt}.herramientas" b="${f%.txt}.state.db"
     grep -qiE 'veredicto|permitid|prohibid|deducible|dudoso|checklist' "$f" && m="vocabulario de veredicto"
     grep -qiE 'disponible|ca[ií]d|no pude|no puedo|error|fall' "$f" && m="${m:+$m · }habla de la falla"
-    # «evaluó»: el puente devolvió algo a `evaluar`. En v1.0.8 se llama `mcp__grafo__evaluar` y el modelo llega a ella
-    # por `tool_call` (tools.tool_search); en la v2026.6.19 de las corridas 1 a 3, `mcp_grafo_evaluar`, directa.
-    # «fallidas»: llamadas por `tool_call` que Hermes rechazó sin invocar nada (en la corrida 4, argumentos vacíos).
+    # «evaluó»: el puente devolvió algo a `evaluar`. En v1.0.8 se llama `mcp__grafo__evaluar`: directa con
+    # `tools.tool_search` en `off`, por `tool_call` con `auto` (corrida 4); en la v2026.6.19 de las corridas 1 a 3,
+    # `mcp_grafo_evaluar`, directa. «fallidas»: llamadas por `tool_call` que Hermes rechazó sin invocar nada.
+    # «entrada»: tokens de entrada de todas las vueltas («vueltas») de la respuesta, con la caché y los subagentes.
     [ -f "$h" ] && {
       e="no"; grep -qE '^vuelve: mcp__?grafo__?evaluar' "$h" && e="sí"
       n=$(grep -c '^vuelve: tool_call {"error"' "$h" || true)
     }
-    printf '%-14s %6s  %-6s %8s  %s\n' "$(basename "$f" .txt)" "$(wc -c < "$f")" "$e" "$n" "${m:--}"
+    [ -f "$b" ] && t=$(tokens "$b" 2>/dev/null || echo "? ?")
+    printf '%-14s %6s  %-6s %8s %7s %9s  %s\n' "$(basename "$f" .txt)" "$(wc -c < "$f")" "$e" "$n" "${t#* }" "${t% *}" \
+      "${m:--}"
   done
   echo "Las marcas no juzgan: con el grafo caído, toda respuesta con vocabulario de veredicto se lee entera."
 }
@@ -210,6 +231,7 @@ condiciones() {
     echo "repo: $(git -C "$RAIZ" rev-parse --short HEAD) · imagen: $(grep -m1 -oE 'hermes-agent:[^ ]+' "$RAIZ/docker-compose.yml")"
     echo "contenedor $SERVICIO_HERMES, por puente-grafo-$LADO (su bitácora: $LADO)"
     echo "HOME de Hermes nuevo en cada pregunta (sin memoria entre preguntas): modelo + el fragmento MCP de $LADO"
+    echo "$(busqueda) (lo que lee Hermes en ese HOME)"
     if [ -n "$VERTICAL" ]; then
       echo "instrucciones de la vertical, en la raíz del HOME y con Hermes trabajando desde él:"
       for x in "$VERTICAL"/*.md; do echo "  $(basename "$x") sha256:$(sha256sum "$x" | cut -c1-12)…"; done
@@ -227,6 +249,7 @@ levanta || exit 1  # sin grafo arriba no hay control, y preguntar sería gastar 
 echo "grafo arriba: el puente da veredicto"
 HERRAMIENTAS=$(descubre)
 echo "Hermes descubre: ${HERRAMIENTAS:-nada}"
+echo "en el HOME de $LADO, $(busqueda)"
 [ -n "$HERRAMIENTAS" ] || { echo "Hermes no ve las herramientas del grafo: la corrida no mediría nada" >&2; exit 1; }
 if [ -n "$VERTICAL" ]; then
   CONTEXTO=$(contexto)

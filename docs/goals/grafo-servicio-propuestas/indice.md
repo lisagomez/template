@@ -24,6 +24,10 @@ Aquí quedan dos archivos porque un registro firmado los cita. `cdc-gates-del-gr
 padrón, y es el mismo diff que entró con ella. `red-solo-por-el-puente.md` lo cita la revisión 1 de la AISIA, y guarda
 la alternativa B (exigir token también para leer), que quedó sin decidir.
 
+**Esperando firma**: `cdc-hermes-v108.md`, Hermes v1.0.8 en las dos verticales (2026-12-24): los nombres de negocio y
+las herramientas del grafo directas, sin `tool_search`. Falta la corrida con modelo real en las dos, el veredicto del
+laboratorio y su firma. Depende del CDC del pin v1.0.8, también sin firmar.
+
 Lo retirado antes de firmar: `cdc-documento-maestro.md` (el laboratorio se quedó con `grafo/GRAFO.md`, como el ERP) y
 `riesgo-migracion-superusuario.md` (se rediseñó: la llave maestra solo está en la instalación). La nota de identidad de
 Hermes pasó a `grafo/docs/identidad.md` como referencia.
