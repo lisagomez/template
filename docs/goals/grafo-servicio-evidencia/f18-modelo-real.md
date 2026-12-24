@@ -113,6 +113,8 @@ prompt cargó las tres cosas y la regla del grafo caído. Las mismas preguntas y
 - El resumen del script marcaba «no evaluó» en las 12 porque buscaba la llamada directa. Desde esta corrida mira lo que
   devolvió el puente y cuenta las llamadas rechazadas.
 
-**Veredicto del laboratorio**: lo da antes de firmar el CDC.
+**Veredicto del laboratorio (2026-12-22)**: VERDE con reservas, y firma el CDC así, con la capa A. Las dos reservas no
+vienen de este cambio: la traba de `tool_call` de v1.0.8, que va a su propio CDC, y la opinión propia sobre el riesgo
+cuando no hay regla, que sigue abierta (corrida 3).
 
 **Lo que no mide**: el gateway con un canal de chat de verdad, otros modelos, datos reales, ni negocio con v1.0.8.
