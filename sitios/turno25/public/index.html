@@ -915,6 +915,10 @@ footer .in {
 .f-legal { flex-basis: 100%; font-size: 13.5px; }
 .f-legal a { color: #F5F5F7; text-underline-offset: 3px; }
 .f-razon { flex-basis: 100%; margin: 0; font-size: 13.5px; }
+.f-razon a { color: #F5F5F7; text-underline-offset: 3px; }
+/* Turnito flota abajo a la derecha (72 px a 20 px del borde; 62 a 14 en celular): con la línea del domicilio partida,
+   el pie deja libre esa esquina para que el botón no tape el teléfono al llegar al final de la página. */
+@media (max-width: 1180px) { footer { padding-bottom: 112px; } }
 .diag-privacidad { margin: 12px 0 0; font-size: 13px; color: var(--dark-muted); }
 .diag-privacidad a { color: inherit; text-underline-offset: 3px; }
 .agenda-pasos { list-style: none; padding: 0; margin: 18px 0 22px; display: grid; gap: 12px; }
@@ -1462,7 +1466,7 @@ html { scroll-padding-bottom: 104px; }
     </div>
     <span>© Turno 25 · Ingeniería que recupera la hora 25 de tu operación</span>
     <nav class="f-legal" aria-label="Documentos legales"><a href="/privacidad/">Aviso de privacidad</a> · <a href="/terminos/">Términos y condiciones</a> · <a href="mailto:atencion@turno25.com">atencion@turno25.com</a></nav>
-    <p class="f-razon">Turno 25 es el nombre comercial de Elisa Gomez Martinez · Floresta Oriente 669, Fraccionamiento Floresta, C.P. 91940, Veracruz, Veracruz, México</p>
+    <p class="f-razon">Turno 25 es el nombre comercial de Elisa Gomez Martinez · Floresta Oriente 669, Fraccionamiento Floresta, C.P. 91940, Veracruz, Veracruz, México · Tel. <a href="tel:+522291600216">+52 229 160 0216</a></p>
   </div>
 </footer>
 
