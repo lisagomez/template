@@ -32,7 +32,7 @@
 - [Oráculo Empresarial](project/oraculo-empresarial.md) — 1.5.0: zip autocontenido (`empaqueta:oraculo`), respaldo N0, `conectar`; no abre `reportes/`; MCP = CDC.
 - [Growth NOVA](project/growth-nova.md) — anuncios de Meta; AISIA de datos reales, anexos A (Meta) y B (clínica) y CDC del catálogo, firmados (13/12); faltan contrato y acuerdo; Turno 25, pendiente.
 - [Glosario de Meta](project/glosario-meta.md) — 449 fórmulas citadas; 3 CDC firmados (13/12): padrón, `AGENTS.md` y L9 en todo el repo; abierta: la tarjeta de tarifas.
-- [Servicio del grafo](project/servicio-del-grafo.md) — en `main`; las dos verticales por su puente MCP; falta el CDC de v1.0.8.
+- [Servicio del grafo](project/servicio-del-grafo.md) — en `main`; las dos verticales por MCP, con v1.0.8; sigue: herramientas mínimas.
 - [Descubrimiento](project/descubrimiento.md) — PRP-023 aprobado; fase 1 en la rama `descubrimiento/app` (worktree); falta validate, navegador y firmar el CDC.
 
 ## reference/ — Dónde están las cosas

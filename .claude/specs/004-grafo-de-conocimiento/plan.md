@@ -17,6 +17,11 @@
 > Recomienda portar el motor, que son 283 líneas puras en Hermes, traer el conocimiento de
 > Hermes como **dato pineado** y probar la paridad con un corpus generado desde el motor
 > Python. La medición y las alternativas descartadas están en `docs/SDD-grafo-hermes-a-template.md`.
+> Ese PRP se ejecutó entero el 2026-09-27.
+>
+> **El almacén, elegido para el servicio (2026-12-20).** El servicio `grafo/` (goal `grafo-servicio`, #448) guarda el
+> conocimiento y la bitácora en un Postgres propio, no en Supabase. Para un proyecto TS, la fila «Almacén de reglas»
+> de abajo sigue libre. El resto, en la cabecera de `spec.md`.
 
 ## Módulos propuestos (forma, no implementación)
 
