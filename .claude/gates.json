@@ -96,8 +96,8 @@
       "nombre": "verifica:specs",
       "runner": "comando",
       "comando": "npm run verifica:specs",
-      "guarda": "la integridad de `.claude/specs/`: secciones obligatorias, requisitos en EARS y numeracion — lo que ningun otro gate mira",
-      "evidencia": "spec por spec, que seccion o requisito falta; exit 1 si alguna esta incompleta",
+      "guarda": "la integridad de `.claude/specs/`: secciones obligatorias, requisitos en EARS y numeracion; y que cada spec de goal de `docs/goals/` declare la spec que la gobierna — lo que ningun otro gate mira",
+      "evidencia": "spec por spec y goal por goal, que seccion, requisito o spec falta; exit 1 si algo falta",
       "perfiles": ["validate", "predeploy"],
       "activo": true,
       "timeout_s": 300

@@ -51,7 +51,24 @@ Regla: lo obligatorio es el **mecanismo** (un comando, corrido siempre, output v
 
 Si la condicion no es demostrable desde el transcript, `/goal` nunca cierra el loop (o cierra en falso). Por eso el prompt **obliga al agente a surfear evidencia**.
 
-## El proceso (4 fases)
+## El proceso (fases 0 a 4)
+
+### Fase 0 — La spec de la metodologia primero (constitucion, art. 2: «la spec manda»)
+
+Un goal construye o cambia un sistema, y el QUE de ese sistema vive en `.claude/specs/`, no en el `spec.md` del
+goal. Antes de la Fase 1, busca la spec del sistema (`ls .claude/specs/` y `grep -ril <sistema> .claude/specs/*/spec.md`):
+
+- **Existe**: el goal la extiende. Lo que anade o cambia del QUE (requisitos EARS, impacto sobre terceros, fuera de
+  alcance) entra en esa spec como enmienda con `/spec-generator`, aprobada por el laboratorio, antes de entregar el bloque.
+- **No existe**: `/spec-generator` primero, con su entrevista y la pregunta del dano (C4); el goal despues.
+- **No hay QUE que fijar** (una optimizacion que no quita ni cambia ninguna funcion, un kit para firmar): se declara
+  «no aplica» con su motivo. Ante la duda, aplica.
+
+El `spec.md` del goal lo declara en su cabecera, en UNA linea antes de la primera seccion:
+`> **Spec**: `.claude/specs/NNN-<nombre>/`` o `> **Spec**: no aplica — <motivo>`. `npm run verifica:specs` rechaza
+una spec de goal sin esa linea o que nombre una spec que no existe. El `spec.md` del goal lleva la ambicion, la libertad
+tecnica y la DoF; el QUE lo cita de la spec y no lo re-litiga. Medido el 2026-12-25: de 28 specs de goal ninguna
+declaraba la suya, y el servicio del grafo se construyo sin que la spec 004 se enterara.
 
 ### Fase 1 — Detecta la intencion profunda (no preguntes todavia)
 Lee la idea y extrae, en silencio, lo que ya puedas inferir:
@@ -93,7 +110,7 @@ Regla de oro: ante la duda entre preguntar un detalle tecnico o dejarlo abierto,
 Reescribe el outcome a su version world-class. No "un visor de anatomia", sino "un atlas anatomico 3D interactivo nivel referencia mundial, con sistemas seleccionables, cortes, capas, y experimentacion simulada". Sube el techo a proposito. Es mas barato pedir el horizonte y aterrizar, que pedir poco y quedarse corto.
 
 ### Fase 4 — Compila (bloque `/goal` corto + `spec.md`)
-El campo de condicion de `/goal` **corta a 4000 caracteres**; si te pasas, lo rechaza. Por eso NO metas todo inline. Genera DOS cosas: un **`spec.md`** en disco con toda la ambicion y el detalle (sin limite), y un **bloque `/goal` corto** (apunta a <2000 chars) que referencia el spec y solo carga lo que el evaluador necesita ver. Devuelve el bloque `/goal` en un bloque de codigo para copiarlo limpio, y crea el `spec.md` en disco con ruta absoluta. **Antes de entregar el bloque, VERIFICA su largo con `wc -m` y confirma que es <4000 (idealmente <2000); si pasa, recorta moviendo detalle al spec.** Reporta el conteo al usuario. No ejecutes el build (a menos que Daniel lo pida): esta skill **produce el prompt y el spec**, no construye la app.
+El campo de condicion de `/goal` **corta a 4000 caracteres**; si te pasas, lo rechaza. Por eso NO metas todo inline. Genera DOS cosas: un **`spec.md`** en disco con toda la ambicion y el detalle (sin limite), con la linea `**Spec**:` de la Fase 0 en su cabecera, y un **bloque `/goal` corto** (apunta a <2000 chars) que referencia el spec y solo carga lo que el evaluador necesita ver. Devuelve el bloque `/goal` en un bloque de codigo para copiarlo limpio, y crea el `spec.md` en disco con ruta absoluta. **Antes de entregar el bloque, VERIFICA su largo con `wc -m` y confirma que es <4000 (idealmente <2000); si pasa, recorta moviendo detalle al spec.** Reporta el conteo al usuario. No ejecutes el build (a menos que Daniel lo pida): esta skill **produce el prompt y el spec**, no construye la app.
 
 ## Limite duro: 4000 caracteres en la condicion de `/goal`
 
@@ -105,6 +122,8 @@ Aqui va toda la ambicion. Es lo que en la version vieja iba inline. Guardalo con
 
 ````markdown
 # [Nombre] — Spec
+
+> **Spec**: `.claude/specs/NNN-<nombre>/` [la spec de la metodologia que gobierna el QUE (Fase 0); o «no aplica — <motivo>»]
 
 ## MISION
 [El outcome al horizonte maximo, como la REALIDAD que debe existir cuando termines.
@@ -194,7 +213,10 @@ Cuando un `/goal` compilado termina (converge o se detiene por la red de segurid
 cierra hasta el post-mortem: (1) pedir/extraer el retrospectivo del ejecutor (fricciones, gaps,
 fallas, qué funcionó); (2) mapear CADA hallazgo a un elemento del grafo del sistema (¿qué arista
 era frágil? ¿qué lazo faltaba?); (3) los hallazgos se vuelven gates/reglas/estados — se actualiza
-el conectoma Y la skill del dominio; (4) lo que funcionó se declara intocable. Precedente: el
+el conectoma Y la skill del dominio; (4) lo que funcionó se declara intocable; (5) la spec de `.claude/specs/` que
+nombra la cabecera se pone al día en el mismo PR: su línea de Estado (qué se construyó, cuándo y con qué evidencia) y
+una nota fechada donde el goal cambió el QUÉ. Lo que decía y ya no vale se marca «Antes decía»: una spec que se
+contradice sobre su propio estado es lo que esto evita (la 004 lo hizo tres meses). Precedente: el
 retrospectivo del run 1 de video parió 7 scripts y el cierre completo del grafo en un día. La
 dinámica esculpe la topología — sin este paso, el grafo se pudre y las mismas fallas se repiten.
 

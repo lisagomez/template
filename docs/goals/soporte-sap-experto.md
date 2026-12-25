@@ -1,5 +1,7 @@
 # Soporte SAP: la mesa de pruebas del experto — Spec
 
+> **Spec**: `.claude/specs/024-soporte-sap/` (retroactiva del 2026-12-25, con los otros tres goals del sistema).
+
 > Compilado el 2026-10-20 con `/goal-compiler`. Forma: **loop**, con paradas en los gates humanos. Decisiones del
 > laboratorio de ese día:
 > - El objetivo es que el experto ingrese **sus propios casos de uso** para validar su interacción con el agente.

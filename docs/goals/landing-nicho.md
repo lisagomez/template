@@ -1,5 +1,7 @@
 # Trío en el template y landings de nicho a conversión — Spec
 
+> **Spec**: `.claude/specs/031-trio-y-landings-de-nicho/` (retroactiva del 2026-12-25).
+
 > Compilado el 2026-11-05 con `/goal-compiler`. Forma: **grafo** (32 artefactos, 49 aristas, 21 lazos; el plan de
 > orquestación está compilado abajo, no se improvisa). Topología en `docs/goals/landing-nicho-grafo.json`.
 >

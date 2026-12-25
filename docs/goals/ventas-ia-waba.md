@@ -1,5 +1,7 @@
 # Vendedor con IA en WhatsApp para pymes (fases 0–3, en el laboratorio) — Spec
 
+> **Spec**: `.claude/specs/036-vendedor-ia-whatsapp/` (retroactiva del 2026-12-25; usa la 005 para A2A).
+
 > Compilado con `/goal-compiler` el 2026-09-30, rama `ventas_ia_waba`. Forma: **LOOP**. El
 > producto es multiagente (orquestador + agentes de dominio por A2A), pero construirlo es un solo
 > trabajo con una sola línea de meta: el circuito anuncio → chat → pedido → pago → conversión →

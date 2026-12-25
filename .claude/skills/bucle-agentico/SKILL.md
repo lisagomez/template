@@ -176,6 +176,9 @@ Repetir hasta completar todas las fases.
 - Testing end-to-end del sistema completo
 - Validacion visual con Playwright si aplica
 - Confirmar que el problema ORIGINAL esta resuelto
+- Si el PRP nombra una spec (`> **Spec**:`), ponerla al dia en el mismo PR: su linea de Estado y una nota
+  fechada donde cambio el QUE (`/spec-generator`, «Cuando un goal o un PRP construye lo que la spec describe»).
+  Lo que ya no vale se marca «Antes decia»: la spec no puede quedar diciendo que no esta construida
 - Reportar al usuario que se construyo
 
 ---

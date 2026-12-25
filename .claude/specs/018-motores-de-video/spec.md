@@ -6,6 +6,31 @@
 >
 > Esta spec cierra el **QUÉ** de la prueba. La GPU exacta, el modelo de referencia exacto, cómo se
 > ejecutan los motores y cómo se hacen los fotogramas clave van en el plan.
+>
+> **Estado: en construcción (2026-12-25). La corrida se detuvo incompleta el 2026-11-29 por RF-35 y falta el tramo
+> D.** La construye el goal `docs/goals/motores-de-video.md` (cuatro tramos) con el PRP-019
+> (`.claude/PRPs/PRP-019-prueba-de-motores-de-video.md`), que el laboratorio aprobó con el plan en el gate 1 el
+> 2026-11-26 (`tareas.md`, TAR-7). El código, `tools/banco-video` 0.1.0 y `tools/trio` 0.2.0, vive en la rama
+> `prod_video_a2a` (último commit `ecae8f28`, del 2026-11-30) y **no está en `main`**: `main` tiene el trío en 0.1.0 y
+> no tiene el banco. A `main` solo entraron los documentos, con el #375 (2026-11-28) y el #395 (2026-12-02). La
+> evidencia está en `tareas.md` (TAR-8 a TAR-15), en `mapa-corrida.md` y en los datos locales de la corrida
+> (`~/.banco-video/corrida/`).
+>
+> **Lo que se midió**, en la corrida del 2026-11-28 23:39Z al 2026-11-29 01:02Z, con una H100 PCIe en Secure a
+> 2.89 USD/h. Solo se completó la escena e01-h, con sus tres tomas válidas:
+> - Wan 2.2: 2338 s de generación, 46.0 min de pared, 66.9 GB y 1.9450 USD a tarifa;
+> - LTX-2.5: 23 s, 7.6 min con su primera carga, 45.0 GB y 0.1824 USD;
+> - Seedance, la referencia: 39 s y 0.10296 USD, del registro de AI Gateway.
+>
+> Al cerrar e01-h, el corte temprano proyectó 25.37 USD y 8.1 h de pod para las 10 horizontales. La prueba quedó
+> **incompleta y sin recomendación** (RF-35). El gasto para el tope fue de **4.9643 de 25 USD**: son 31 asientos de
+> `gasto.jsonl`, ninguno sin costo, sumados de nuevo el 2026-12-25.
+>
+> **Lo que falta**: la comprobación de limpieza a las 24 h (TAR-14), la calificación a ciegas (las tres filas de
+> `paquete-ciego/plantilla.csv` siguen vacías el 2026-12-25), todo el tramo D y llevar el código a `main`. El
+> 2026-11-29 el laboratorio escribió: «los videos están bien, pero no creo que sea la estrategia para hacer videos para
+> youtube, sería muy costoso». La cita está en la nota `project/banco-de-video.md` de la rama `prod_video_a2a`. Qué se
+> hace con la 018 sigue en «Dudas abiertas».
 
 ## Contexto y objetivo
 
@@ -65,6 +90,15 @@ decide con una **regla escrita antes de ver los resultados**.
   objetivo y la misma resolución de salida.
 - RF-9: DONDE el modelo de referencia no admita fotograma clave, EL SISTEMA generará su clip desde la
   descripción y lo marcará en el informe como «sin fotograma clave».
+
+  > **En la corrida (2026-11-28 y 2026-11-29)**, RF-8 no se cumple en la resolución. Se declara «no igual
+  > resolución», sin recortar ni escalar, según la D-1 del plan, que el laboratorio amplió el 2026-11-28 a la
+  > referencia. Wan dio 1280x720; LTX-2.5, 1280x704, porque su pipeline rechazó 720 («not divisible by 64»); y Seedance
+  > a «720p», 1248x704. RF-7 se cumplió con un solo pod: los dos abiertos corrieron en la misma H100 PCIe. Era la
+  > primera alternativa firmada, porque la H100 NVL del plan no tenía existencias en Secure (C-GPU, `mapa-corrida.md`).
+  > RF-9 no hizo falta: Seedance admitió el fotograma. Para RF-10, los 38 archivos de pesos dieron la huella que publica
+  > Hugging Face (TAR-11).
+
 - RF-10: EL SISTEMA registrará la versión exacta de cada motor, la del programa que lo ejecuta y la huella
   SHA-256 de cada archivo de pesos.
 - RF-11: EL SISTEMA registrará, por cada clip, la escena, el motor, la semilla y los parámetros con que se
@@ -94,6 +128,13 @@ decide con una **regla escrita antes de ver los resultados**.
 - RF-21: CUANDO el gasto acumulado llegue a 20 USD (80 % del tope), EL SISTEMA avisará al laboratorio.
 - RF-22: SI el siguiente clip haría pasar el gasto de 25 USD, según el costo medido del clip anterior del
   mismo motor, ENTONCES EL SISTEMA se detendrá antes de generarlo.
+
+  > **Un corte más, validado por el laboratorio el 2026-11-28** (C-Corte, `mapa-corrida.md`). Al cerrar la primera
+  > escena, la corrida proyecta con lo medido si las 10 horizontales caben en el tope y en la vida del pod (8 h,
+  > C-Vida, del C3 del PRP-019). Si no caben, cierra la toma siguiente como «tope» y entrega lo medido como incompleto
+  > (RF-35). El mapa lo llama «una regla nueva, que protege lo mismo que RF-22». Así se detuvo la corrida el
+  > 2026-11-29 (TAR-13). La regla sellada no se tocó.
+
 - RF-23: MIENTRAS una GPU rentada esté encendida sin un clip en curso, EL SISTEMA la apagará a los 10 minutos.
 - RF-24: CUANDO la prueba termine o se detenga, EL SISTEMA apagará la GPU y borrará de RunPod los pesos y los
   clips.
@@ -198,6 +239,14 @@ YouTube y sus reglas de originalidad.
   pasó de 25 USD, el informe dice por cuánto y por qué.
 - `npm run verifica:specs` está en verde.
 
+> **Al 2026-12-25**, de estos criterios:
+> - el primero se cumple en su segunda forma: la prueba se detuvo por el tope con lo medido de e01-h;
+> - la GPU está apagada, y el 2026-11-29 a las 01:02Z el inventario dio 0 pods y 0 volúmenes. Falta la comprobación
+>   de las 24 h (TAR-14);
+> - el gasto para el tope está registrado (4.9643 USD), pero no se ha conciliado con la facturación de RunPod, que
+>   llegaba atrasada (tramo D);
+> - la evaluación a ciegas no está hecha y el informe de RF-36, con su marca de incompleto, no existe.
+
 ## Dudas abiertas
 
 - [NECESITA ACLARACIÓN] ¿Qué modelo exacto del catálogo de Workers AI es la referencia y si admite fotograma
@@ -210,3 +259,23 @@ YouTube y sus reglas de originalidad.
   Las llaves se pasan por terminal, nunca por el chat.
 - [NECESITA ACLARACIÓN] ¿Alcanzan 25 USD para las 39 tomas? No está medido: la primera escena da el costo real
   por toma, y RF-22 detiene la prueba antes de pasarse.
+
+> **Las cinco de arriba se resolvieron en el plan y en la corrida** (2026-11-21 a 2026-11-29):
+> - la referencia es `bytedance/seedance-1-pro-fast` en Workers AI, que admite el fotograma (`plan.md`; sonda de
+>   TAR-13);
+> - la GPU fue la H100 PCIe en Secure (C-GPU). La región del pod no consta (abajo);
+> - los fotogramas los hizo `@cf/leonardo/lucid-origin` y contaron para el tope (TAR-8 y TAR-9);
+> - las tres llaves estaban el 2026-11-28 (TAR-7);
+> - los 25 USD no alcanzan con Wan en la H100 PCIe: lo midió la primera escena (arriba).
+
+- [NECESITA ACLARACIÓN: ¿la 018 se cierra como incompleta, se vuelve a firmar el tope (unos 32 USD) o se abarata
+  Wan? Son las tres salidas que lista la nota `project/banco-de-video.md` de la rama `prod_video_a2a` (2026-11-30). Al
+  2026-12-25 no consta ninguna decisión del laboratorio.]
+- [NECESITA ACLARACIÓN: ¿corrió la comprobación de limpieza a las 24 h, y se repitió `concilia --gasto` cuando la
+  facturación de RunPod se puso al día? `tareas.md` acaba el 2026-11-29 y ningún archivo de `~/.banco-video/corrida/`
+  cambió después.]
+- [NECESITA ACLARACIÓN: la región del pod de la corrida no consta en `tareas.md` ni en los datos locales
+  (`estado/pod.json` y el log de la corrida), y el plan pedía registrarla.]
+- [NECESITA ACLARACIÓN: ¿el código de `prod_video_a2a` entra a `main`, y cuándo? La nota de la rama pedía antes del
+  PR un merge de `main` y un `validate` completo.]
+- [NECESITA ACLARACIÓN: ¿se borró el token de Hugging Face, como recomienda TAR-7?]

@@ -431,8 +431,11 @@ una feature) → PRP (el COMO: contexto, datos, fases) → `/bucle-agentico` (ej
 plantilla `prp-base.md` apunta arriba a `BUSINESS_LOGIC.md` §7 (features + stack), §4 (datos)
 y §6 (AISIA de proyecto): el PRP lo aterriza en una pieza, no lo contradice.
 
-`npm run verifica:specs` (64 comprobaciones, dentro de `validate`) vigila lo que ningun otro
-gate miraba: **que una spec no pierda un requisito al reformatearse**. Existe porque pasó.
+`npm run verifica:specs` (dentro de `validate`) vigila lo que ningun otro gate miraba: **que una
+spec no pierda un requisito al reformatearse**. Existe porque pasó. Desde el 2026-12-25 vigila
+tambien **que la ruta `/goal` pase por la spec**: cada spec de goal de `docs/goals/` declara en
+su cabecera (`> **Spec**:`) la de `.claude/specs/` que la gobierna, o «no aplica» con su motivo.
+Tambien existe porque pasó: de 28 goals, ninguno la declaraba.
 Y no cobra dos veces: `validate` deja un **sello** con la huella del arbol
 (`.validate-sello.json`, de tu maquina, nunca del repo) y `predeploy` lo comprueba — arbol
 identico al que ya paso entero → pasa en milisegundos; cualquier archivo tocado, sello ausente

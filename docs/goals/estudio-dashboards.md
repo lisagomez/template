@@ -1,5 +1,7 @@
 # Estudio de dashboards con agente sobre una capa semántica — Spec
 
+> **Spec**: `.claude/specs/028-estudio-de-dashboards/` (retroactiva del 2026-12-25).
+
 > Compilado con `/goal-compiler` el 2026-10-20 desde `main` (`417bc57`), en el worktree
 > `.claude/worktrees/estudio-dashboards`, rama `estudio/dashboards`.
 >

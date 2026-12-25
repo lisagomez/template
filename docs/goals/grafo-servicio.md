@@ -1,5 +1,7 @@
 # El grafo de Hermes traído a la casa — Spec del goal
 
+> **Spec**: `.claude/specs/004-grafo-de-conocimiento/` (este goal la sirve a agentes y servicios; la cabecera de la 004 lo cuenta desde el 2026-12-25).
+
 > Compilado el 2026-12-16 con `/goal-compiler` a partir de «revisa el grafo `businessos/grafo/README.md` e
 > impleméntalo en este repo» y de cuatro decisiones del laboratorio de ese mismo día (abajo, literales).
 > Forma: **GRAFO** (4 de 4 en el diagnóstico: especialidades separadas, paralelismo real, flujo legible como

@@ -1,5 +1,7 @@
 # Glosario de fórmulas de Meta, fuente única del análisis de datos y la asesoría de ventas — Spec
 
+> **Spec**: `.claude/specs/033-glosario-meta/` (retroactiva del 2026-12-25).
+
 > Compilado el 2026-12-04 con `/goal-compiler` (sin lanzar). Forma: **grafo** (16 artefactos, 23 aristas,
 > 11 lazos). La topología está en `docs/goals/glosario-meta-grafo.json` y el plan de orquestación de abajo lo
 > compiló `grafo2plan.py`: no se improvisa.

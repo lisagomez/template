@@ -1,5 +1,7 @@
 # Plataforma de producción de Turno 25 — Spec
 
+> **Spec**: `.claude/specs/019-plataforma-t25/` (la spec retroactiva de lo que construyó este goal).
+
 > Compilado el 2026-11-21 con `/goal-compiler` a partir de la propuesta del laboratorio
 > (`docs/goals/plataforma-t25-propuesta.md`, copia de `t25_producto.md` del 2026-11-19/20). La propuesta es la
 > fuente del QUÉ; este spec la convierte en un objetivo con línea de meta. Donde la propuesta dice «abierto
