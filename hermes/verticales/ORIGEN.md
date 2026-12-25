@@ -24,7 +24,8 @@ el contenedor y por el puente de esa vertical, y comprueba que entran al prompt 
 allá. Desde el 2026-12-21 esa ruta no llega a ninguna vertical (revisión 1 de la AISIA del grafo). Lo medido antes y
 después, con la corrida: `docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`.
 
-**Lo que se sabe desfasado** (no se cambia aquí: cambiarlo es su propio CDC, medido con esa corrida):
-- `negocio` nombra las herramientas como la v2026.6.19 de Hermes (`mcp_grafo_evaluar`). La imagen fijada desde el
-  2026-12-21, la v1.0.8, las llama `mcp__grafo__evaluar` y `mcp__grafo__descubrir_grafo` (medido el 2026-12-22).
-  `clientes` ya usa los nombres nuevos.
+**Con Hermes v1.0.8** (CDC del 2026-12-24): las dos nombran las herramientas como esa versión
+(`mcp__grafo__evaluar` y `mcp__grafo__descubrir_grafo`; la v2026.6.19 decía `mcp_grafo_*`), y las ven directas: el
+fragmento del grafo de cada una apaga `tools.tool_search` (`grafo/puente/config.hermes.<vertical>.yaml`).
+
+Cambiar cualquiera de estos archivos es su propio CDC, medido con esa corrida.

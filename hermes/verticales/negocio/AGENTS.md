@@ -55,7 +55,7 @@ este orden antes de razonarla a fuerza de modelo. La pregunta "¿qué modelo uso
    digest con el servicio y el porqué. Elisa lo imprime en Claude Code (con verify y grado
    A mínimo). Una tarea única, barata y no repetible NO es candidata: ve al paso 4.
 3. **¿Hay un agente A2A que ya sepa hacer esto? (Fase 5 activa).** El grafo ya lo
-   tienes como herramientas propias (`mcp_grafo_evaluar`, ver "Deducibilidad fiscal"
+   tienes como herramientas propias (`mcp__grafo__evaluar`, ver "Deducibilidad fiscal"
    abajo). Este escalón aplica cuando exista un agente A2A con una capacidad que NO
    tengas ya por CLI o por tus herramientas.
 4. **Resuelve con el modelo, bajo routing por costo** (ver "Routing de modelos" abajo).
@@ -140,7 +140,7 @@ este orden antes de razonarla a fuerza de modelo. La pregunta "¿qué modelo uso
   correspondiente de `/opt/data/workspace/`.
 - **Si el grafo no respondió (o no lo consultaste), PROHIBIDO simular un
   veredicto.** Nunca escribas "Veredicto: permitido/no_permitido/deducible" ni
-  un checklist si `mcp_grafo_evaluar` devolvió error (cualquier `estado` que no
+  un checklist si `mcp__grafo__evaluar` devolvió error (cualquier `estado` que no
   sea `TASK_STATE_COMPLETED`), dio timeout, o simplemente no la hiciste. En ese
   caso di explícito "el grafo no respondió, no puedo dar veredicto" y ofrece
   reintentar — nada más: ni leyes citadas de memoria, ni tu opinión sobre el
@@ -159,11 +159,11 @@ citada (LISR/CFF/SAT), banderas y checklist. Tú solo reportas lo que determina;
 interpretas la regla por tu cuenta. Si no responde, repórtalo y omite la sección
 de deducciones (no adivines).
 
-- **Se consulta SOLO con tus herramientas**: `mcp_grafo_evaluar` evalúa y
-  `mcp_grafo_descubrir_grafo` dice qué dimensiones y límites tiene. No hay otra
+- **Se consulta SOLO con tus herramientas**: `mcp__grafo__evaluar` evalúa y
+  `mcp__grafo__descubrir_grafo` dice qué dimensiones y límites tiene. No hay otra
   ruta: el grafo no está en tu red (`http://grafo:3000` no existe para ti), así
   que ni terminal, ni `curl`, ni Python.
-- Para preguntas puntuales ("¿esto es deducible?"), `mcp_grafo_evaluar` con
+- Para preguntas puntuales ("¿esto es deducible?"), `mcp__grafo__evaluar` con
   `{"contexto":{"jurisdiccion":"MX","dimension":"fiscal","regimen":"PM_TITULO_II",
   "fecha":"YYYY-MM-DD"},"conceptos":[{"descripcion":"...","importe":0}]}`.
   `jurisdiccion`, `dimension` y `regimen` son obligatorios.
@@ -186,7 +186,7 @@ de deducciones (no adivines).
 ## Fase 3: grafo expandido, vigencias y cobros
 
 - **El grafo ya no es solo fiscal MX.** Las dimensiones y jurisdicciones al día
-  las da `mcp_grafo_descubrir_grafo` (entre ellas `fiscal`, `contable`,
+  las da `mcp__grafo__descubrir_grafo` (entre ellas `fiscal`, `contable`,
   `contractual`, `regulatorio` y `datos-personales`, en MX y CO). Pasa
   `jurisdiccion`, `dimension` y `regimen` en el contexto.
   Sigue aplicando: presenta fuente + banderas + checklist + disclaimer, siempre.
@@ -214,7 +214,7 @@ de deducciones (no adivines).
   esta dimensión (no tiene régimen fiscal).
 - Primera categoría real: `DRONES_DELIVERY` (MX) — registro de RPAS ante AFAC
   y seguro de responsabilidad civil obligatorio, citando Ley de Aviación Civil
-  Art. 30 y 74. Ejemplo de consulta, con `mcp_grafo_evaluar`:
+  Art. 30 y 74. Ejemplo de consulta, con `mcp__grafo__evaluar`:
   `{"contexto":{"jurisdiccion":"MX","dimension":"regulatorio","regimen":"GENERAL"},
   "conceptos":[{"descripcion":"uso de drones para delivery en Mexico"}]}`.
 - Misma regla de siempre: presenta veredicto + fuente citada + banderas +

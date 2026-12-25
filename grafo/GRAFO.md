@@ -181,6 +181,9 @@ Para toda la evaluación: `id` (su fila en la bitácora), `identidad` del conoci
 
 Es la única vía de una vertical. Se adopta fundiendo `puente/config.hermes.<vertical>.yaml` en el `config.yaml` de su
 HOME y uniendo su contenedor a la red `grafo-<vertical>`. Las dos cosas son un CDC, porque cambian sus herramientas.
+El fragmento también apaga `tools.tool_search`: desde v1.0.8, Hermes esconde toda herramienta MCP tras sus puentes
+`tool_search` y `tool_call`, y con ellos el modelo se trabó (corrida 4 de `f18-modelo-real.md`). Si el `config.yaml` ya
+trae un bloque `tools:`, se funde dentro de él: con la clave repetida, Hermes no aplica nada del archivo.
 Hermes ve dos:
 - **`mcp__grafo__evaluar`**: recibe la pregunta de arriba. Con éxito devuelve
   `{"estado": "TASK_STATE_COMPLETED", "evaluacion": {…}}`; si no, el fallo de la tabla.
@@ -201,8 +204,7 @@ curl -s -H 'content-type: application/json' http://puente-grafo-negocio:8091/mcp
 **La vertical no alcanza nada más del grafo.** Desde su red, `http://grafo:3000` no se resuelve, y su `grafo-a2a`
 tampoco: lo que necesita leer se lo da `mcp__grafo__descubrir_grafo` (AISIA del grafo, revisión 1). Las instrucciones de
 las dos verticales mandan consultar solo por el puente, cada una con su CDC (negocio, 2026-12-20; clientes, 2026-12-22).
-Las de negocio todavía nombran las herramientas como la v2026.6.19 (`mcp_grafo_*`): pasarlas al nombre nuevo es su
-propio CDC, y sigue pendiente.
+Las dos usan los nombres de v1.0.8 desde el CDC del 2026-12-24.
 
 ### Desde otro agente (A2A)
 

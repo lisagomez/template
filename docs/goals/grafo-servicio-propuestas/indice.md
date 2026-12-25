@@ -1,8 +1,8 @@
 # Propuestas del goal grafo-servicio: firmadas
 
 El laboratorio firmó el 2026-12-17 todo lo que quedaba aquí, el 2026-12-20 el CDC del CI, el 2026-12-21 la revisión 1
-de la AISIA y el 2026-12-22 el CDC de la vertical clientes. Cada propuesta pasó a su registro y su borrador se borró,
-salvo los dos que un registro firmado cita; el agente no firmó nada.
+de la AISIA, el 2026-12-22 el CDC de la vertical clientes y el 2026-12-24 el de Hermes v1.0.8. Cada propuesta pasó a su
+registro y su borrador se borró, salvo los dos que un registro firmado cita; el agente no firmó nada.
 
 | Lo que se firmó | Dónde está ahora |
 |---|---|
@@ -19,10 +19,14 @@ salvo los dos que un registro firmado cita; el agente no firmó nada.
 | La vertical negocio consulta el grafo solo por el puente MCP, medida con la corrida con modelo real | `BITACORA-CDC.md`, entrada del 2026-12-20 «Hermes: la vertical negocio consulta el grafo…» |
 | Cada vertical alcanza solo su puente: el grafo sale de las redes de las verticales y de `interna` (opción A, medida en `f19-ruta-solo-puente.log`) | `.claude/gobernanza/AISIA-grafo.md`, revisión 1 (2026-12-21) |
 | La vertical clientes consulta el grafo solo por su puente MCP, con los nombres de Hermes v1.0.8, medida con la corrida 4 | `BITACORA-CDC.md`, entrada del 2026-12-22 «Hermes: la vertical clientes consulta el grafo…» |
+| Hermes v1.0.8 en las dos verticales: negocio con los nombres de esa versión y las herramientas del grafo directas, sin `tool_search`, medido con las corridas 5 y 6 | `BITACORA-CDC.md`, entrada del 2026-12-24 «Hermes v1.0.8 en las dos verticales…» |
 
 Aquí quedan dos archivos porque un registro firmado los cita. `cdc-gates-del-grafo.patch` lo cita la entrada firmada del
 padrón, y es el mismo diff que entró con ella. `red-solo-por-el-puente.md` lo cita la revisión 1 de la AISIA, y guarda
 la alternativa B (exigir token también para leer), que quedó sin decidir.
+
+El CDC de Hermes v1.0.8 depende del CDC del pin de Hermes a esa versión
+(`docs/goals/hermes-v1-propuestas/cdc-hermes-v1.md`), que sigue sin firmar: sin aquel, este no se despliega.
 
 Lo retirado antes de firmar: `cdc-documento-maestro.md` (el laboratorio se quedó con `grafo/GRAFO.md`, como el ERP) y
 `riesgo-migracion-superusuario.md` (se rediseñó: la llave maestra solo está en la instalación). La nota de identidad de
