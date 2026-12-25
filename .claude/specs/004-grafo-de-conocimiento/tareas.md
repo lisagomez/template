@@ -1,11 +1,12 @@
 # Tareas 004 — Grafo de conocimiento
 
 > **Todas cerradas (TAR-1 a TAR-18).** TAR-1 y TAR-3 el 2026-09-26, lectura y decisión; el resto el 2026-09-27, en
-> las 9 fases de PRP-005. Lo que queda abierto está en la Autocrítica del PRP-005. Esta spec no
-> está construida y su alcance declarado es el blueprint, no la implementación. Las demás
-> tareas **no están autorizadas**. El PRP que las convertiría en trabajo existe como
-> **propuesta**, `.claude/PRPs/PRP-005-grafo-de-conocimiento-al-golden-path.md` (NO APROBADO),
-> y lo que se midió en el origen está en `docs/SDD-grafo-hermes-a-template.md`.
+> las 9 fases de PRP-005. Lo que queda abierto está en la Autocrítica del PRP-005. Antes decía que la spec no estaba
+> construida y que el PRP-005 (`.claude/PRPs/PRP-005-grafo-de-conocimiento-al-golden-path.md`) era una propuesta sin
+> aprobar; se ejecutó entero el 2026-09-27. Lo que se midió en el origen está en `docs/SDD-grafo-hermes-a-template.md`.
+>
+> El servicio `grafo/` (2026-12-20) no tiene tareas aquí: las suyas son las del goal `grafo-servicio`
+> (`docs/goals/grafo-servicio.md`).
 >
 > Orden por dependencia. Cada una con su "Hecho cuando:" verificable.
 
