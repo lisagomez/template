@@ -1,7 +1,7 @@
 {
-  "_comentario": "Las únicas cifras que puede llevar una página de turno25.com (texto visible, título y descripción). Son las que quedaron publicadas el 2026-12-21, después de que el laboratorio quitó el 85 %, el 3× y las horas de los casos: la oferta, los compromisos de entrega, la duración del video, la marca y los números de lista. «10 horas» (el acompañamiento del piloto) la dio el laboratorio el mismo día, con las condiciones del piloto del cotizador. Una cifra de resultado (horas ahorradas, porcentajes, antes y después) no entra hasta medirse con un cliente real, y cualquier cifra nueva la aprueba el laboratorio antes de agregarse aquí.",
+  "_comentario": "Las únicas cifras que puede llevar una página de turno25.com (texto visible, título y descripción). Son las que quedaron publicadas el 2026-12-21, después de que el laboratorio quitó el 85 %, el 3× y las horas de los casos: la oferta, los compromisos de entrega, la duración del video, la marca y los números de lista. «10 horas» (el acompañamiento del piloto) la dio el laboratorio el mismo día, con las condiciones del piloto del cotizador. Una cifra de resultado (horas ahorradas, porcentajes, antes y después) no entra hasta medirse con un cliente real, y cualquier cifra nueva la aprueba el laboratorio antes de agregarse aquí. El 2026-12-25 el laboratorio pidió el nombre legal y el domicilio en el pie, para la verificación del negocio en Meta: «669» y «91940» son el número exterior y el código postal del domicilio que ya publica el aviso de privacidad, no cifras de resultado.",
   "aprobadoPor": "el laboratorio",
-  "fecha": "2026-12-21",
+  "fecha": "2026-12-25",
   "cifras": [
     "25",
     "30 min",
@@ -13,6 +13,7 @@
     "100%",
     "47 s",
     "1", "2", "3",
-    "01", "02", "03", "04", "05"
+    "01", "02", "03", "04", "05",
+    "669", "91940"
   ]
 }
