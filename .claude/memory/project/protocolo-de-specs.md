@@ -18,7 +18,8 @@ cada spec y cada goal). **Principios:** `docs/constitution.md`.
 - **Lo que quedó**: fase 0 de `/goal-compiler` (spec primero; si ya existe, se enmienda), cierre en
   `/goal-compiler`, `/bucle-agentico` y `/spec-generator` (la spec se pone al día en el mismo PR), y
   el bloque 6 de `verifica:specs` (`scripts/lib/goals-con-spec.mjs`, con siembras): cada spec de goal
-  declara `> **Spec**:` con una spec que existe, o «no aplica» con su motivo.
+  declara `> **Spec**:` con una spec que existe, o «no aplica» con su motivo. CDC firmado por el laboratorio el
+  2026-12-25 (capa A basta), con `optimiza-repo` como «no aplica».
 - **Las 15 retroactivas** (023 a 037) se redactaron el 2026-12-25 desde los goals, el código y la
   evidencia, con las dudas en «Dudas abiertas»: siguen **pendientes de aprobación del laboratorio**.
   Se pusieron al día la 002, la 004, la 017, la 018 y la 019.
