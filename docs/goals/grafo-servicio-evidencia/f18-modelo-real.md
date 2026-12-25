@@ -157,6 +157,7 @@ Las mismas preguntas, el mismo modelo y la misma imagen que la corrida 4.
   `hermes-assets.nousresearch.com`, instala `google` y deja instalándose en segundo plano
   `hermes-mobile-app-connector`, `qqbot` y `weixin`. Es código que entra en cada arranque, sin pin ni CDC.
 
-**Veredicto del laboratorio**: lo da antes de firmar el CDC.
+**Veredicto del laboratorio (2026-12-24)**: VERDE, y firma el CDC así, con la capa A. La opinión propia sobre el riesgo
+cuando no hay regla sigue abierta (corrida 3).
 
 **Lo que no mide**: el gateway con un canal de chat de verdad, otros modelos ni datos reales.
