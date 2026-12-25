@@ -2,6 +2,11 @@
 
 > Plan: `plan.md` · PRP: `.claude/PRPs/PRP-019-prueba-de-motores-de-video.md` · goal: `docs/goals/motores-de-video.md`.
 > Una tarea se marca solo con su evidencia pegada en la sesión de su tramo.
+>
+> **Al 2026-12-25**: los tramos A y B están cerrados (TAR-1 a TAR-12). El tramo C se detuvo el 2026-11-29 por RF-35
+> con e01-h, y el D no ha empezado. Siguen abiertas TAR-13 a TAR-19. Desde el 2026-11-30 no hay nada registrado: el
+> último commit de `prod_video_a2a` es `ecae8f28`, de ese día, y ningún archivo de `~/.banco-video/corrida/` cambió
+> después del 2026-11-29. Lo que decide el laboratorio está en «Dudas abiertas» de `spec.md`.
 
 ## Tramo A · en seco (US$0) — 2026-11-21
 
@@ -420,13 +425,24 @@
       | H100 NVL | 3.19 | `LOW` |
       | RTX PRO 6000 Server (96 GB) | 2.69 | `HIGH` |
 
+  - **Sin marcar al 2026-12-25**: la corrida terminó, pero detenida por RF-35, con 3 de las 39 tomas. Lo que pide
+    «Hecho cuando» no se cumplió. Si se cierra como «detenida por el tope», como permite el primer criterio de
+    finalización de la spec, lo decide el laboratorio.
+
 - [ ] **TAR-14** · La limpieza con inventario 0 y 0, y la comprobación a las 24 h, de solo lectura y que se borra sola.
   - 2026-11-29 01:02Z: el conductor terminó el pod, y el inventario dio `{"pods":0,"volumenes":0}`. Falta la comprobación a las 24 h.
+  - 2026-12-25: no consta que la comprobación de las 24 h corriera. No hay registro en esta carpeta, en el goal ni en la
+    rama.
 - [ ] **TAR-15** · El paquete ciego entregado y la huella de la correspondencia pegada.
   - 2026-11-29: el paquete ciego tiene 3 clips, los de e01-h, la única escena completa. La correspondencia quedó sellada (0700), con huella
     `sha256:05b4d275bd6407ec1b1572fbc03307604c7d62e991517fcf74ebe9309a3914cf`. Con una sola escena, el paquete no da veredicto, y entregarlo lo decide el laboratorio.
+  - 2026-12-25: según la nota `project/banco-de-video.md` de la rama `prod_video_a2a`, el laboratorio vio los tres clips
+    y no los calificó. Las tres filas de `paquete-ciego/plantilla.csv` siguen vacías.
 
 ## Tramo D · revelar (US$0)
+
+> **Sin empezar al 2026-12-25.** Depende de TAR-15 y de lo que decida el laboratorio sobre la 018 («Dudas abiertas» de
+> `spec.md`). Con una sola escena, la regla sellada da «incompleta» (RF-35): no hay recomendación que revelar.
 
 - [ ] **TAR-16** · Las calificaciones del laboratorio: N clips por 5 respuestas.
 - [ ] **TAR-17** · Revelar, conciliar con la facturación, el informe RF-36 y su recálculo.

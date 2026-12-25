@@ -3,6 +3,10 @@
 > **Reconstruidas a posteriori.** Los cinco incrementos se construyeron entre el
 > 2026-08-23 y el 2026-08-26. Cada casilla marcada apunta a un artefacto que existe hoy
 > en el repo, verificado el 2026-08-30.
+>
+> **Al día el 2026-12-25.** El goal `optimiza-tokens` (#306, 2026-11-15) no tiene tareas aquí: su medición y sus
+> propuestas son del goal (`docs/goals/optimiza-tokens.md`). Si el laboratorio firma el CDC-3 o el CDC-4, el cambio en un
+> sensor de esta spec entra aquí como tarea nueva, con su evidencia.
 
 ## Cerradas
 
@@ -22,6 +26,8 @@
 - [x] **TAR-4 · Contabilidad de runtime con aviso al 80 %.**
       Hecho cuando: registra uso por llamada y guarda coste `null` si falta el dato.
       → `src/lib/ai/contabilidad.ts` · ⚠️ su prueba no corre sin `node_modules`
+      > **2026-12-25**: antes decía que su prueba no corría. Hoy `npm run prueba:contabilidad` da «Contabilidad
+      > correcta» y es gate de `validate` y `predeploy` (`.claude/gates.json`).
 
 - [x] **TAR-5 · Vigilante de frescura que avisa y no actualiza.**
       Hecho cuando: reporta desfase de lo pineado y devuelve exit `2` si no puede verificar.
@@ -44,6 +50,9 @@
 - [ ] **TAR-9 · Repetir la comprobación de portabilidad.**
       Hecho cuando: `opencode debug skill` y `npm run validate` se corren desde opencode
       en esta máquina. Bloqueado: opencode no está instalado aquí.
+      > **2026-12-25**: antes estaba bloqueada porque opencode no estaba instalado. Ya lo está: 1.18.18 en
+      > `~/.opencode/bin/opencode`, usado el 2026-11-29 en la entrada de `god-animation` de la bitácora. La tarea
+      > sigue abierta: no consta que se haya corrido.
 
 - [ ] **TAR-10 · Cerrar el punto 7 de la Definición de Hecho.**
       Hecho cuando: TAR-9 cierra y su salida queda pegada en la bitácora.

@@ -1,8 +1,19 @@
 # Spec 017 — Estratega 360: términos equilibrados entre socios, aliados y holding, en marca blanca y en tres relojes
 
-> **Estado: aprobada** por el laboratorio el 2026-11-19, con seis dudas abiertas; la de NOVA se resolvió al firmar (la A
-> es de Adquisición). El plan y las tareas se aprobaron el mismo día (TAR-2). El 2026-11-20 se resolvió la de los rangos
-> de las palancas, y quedan cinco.
+> **Estado: construida en el laboratorio, solo con casos ficticios (2026-11-25; revisada el 2026-12-25).** La
+> construyeron el goal `docs/goals/estratega-360.md` (#327 y #329, 2026-11-19), la fase 7 de la enmienda de escenarios
+> (#354 y #356, 2026-11-24), el catálogo de rangos firmado (la 0.1.1 en el #353, la 0.2.0 en el #359 y la 0.3.0 en el
+> #367) y la entrada de una parte por su libro (#360, 2026-11-25). Después del #367 no cambió en `main` nada de
+> `tools/estratega-360`, de su página ni de esta spec. La evidencia está en `docs/goals/estratega-360-reporte.md`, en las
+> tareas cerradas de `tareas.md` y en la suite de la herramienta: 72 de 72 en verde el 2026-12-25 (`npm run prueba`,
+> Node 26.13). Falta RF-3: el plan de vida sigue en el estado de la página (TAR-17). Siguen abiertas las reglas por
+> sembrar (TAR-12) y el cerebro de lenguaje, sin cablear (TAR-16). El esquema del caso solo admite casos ficticios
+> (`ficticio: z.literal(true)`, en `src/caso.ts`); que admita uno real es una enmienda que pide la spec 020 (su TAR-4) y
+> que no se ha hecho.
+>
+> **Aprobada** por el laboratorio el 2026-11-19 (entonces ese era su estado), con seis dudas abiertas; la de NOVA se
+> resolvió al firmar (la A es de Adquisición). El plan y las tareas se aprobaron el mismo día (TAR-2). El 2026-11-20
+> se resolvió la de los rangos de las palancas, y quedan cinco (con las dos añadidas el 2026-12-25, siete).
 >
 > El paquete del laboratorio la llamaba «016»; la 016 ya es `plano-landings-agent-first`, así que va como 017. El texto del paquete está en
 > `docs/goals/estratega-360-fuentes/paquete-spec-borrador.md`; esta versión lo conserva (RF-1 a RF-24) y añade la marca
@@ -53,6 +64,11 @@ Los términos de la enmienda:
   crece más de un 25 %, la misma tolerancia de RF-39.
 - **En la mesa**: las partes que negocian y firman. Los aliados, proveedores, especialistas y franquiciatarios que no
   participan, y los eslabones futuros, no están en la mesa.
+
+> **Al día el 2026-11-25** (#360): desde que una parte sin mes de entrada propio entra cuando abre su libro, la red
+> dental queda con 2, 7 y 2 de 9 partes en banda con su propuesta, no con 3, 6 y 2. Ceiba y el taller no cambian, y
+> ninguna recomendación cambia (`plan.md`, «La entrada de una parte», y TAR-23). La medición del 2026-11-23 de arriba se
+> deja como se hizo.
 
 ## Usuarios / actores
 
@@ -268,6 +284,11 @@ Los términos de la enmienda:
 - Un socio que baja a medio tiempo: su tiempo en riesgo baja y su participación se recalcula; el cambio retroactivo de acciones ya consolidadas no se hace (vesting).
 - Un mes registrado con anticipos: los contratos que simuló el embudo ese mes se quitan y el anticipo neto registrado se aplica en los meses siguientes.
 - Un libro que abre después del inicio (una unidad nueva): no opera ni dispone de la línea revolvente antes de su apertura.
+
+  > **2026-11-25** (#360): una parte sin mes de entrada propio entra cuando abre su libro (`entradaDe`, en
+  > `src/caso.ts`), también para contar su tiempo aportado y lo que ganaría en otra parte. Un mes propio anterior a la
+  > apertura vale: es quien trabaja en abrirlo.
+
 - Una regalía de la red que empeora a una unidad nueva: se compensa con una regalía de arranque propia de esa unidad.
 - Un caso sin intercompañía ni aliados: no hay palancas de esos tipos; el estratega usa las que existen.
 - Un caso con un solo escenario: no hay elección entre escenarios; la estrategia es la del base y lo dice.
@@ -340,7 +361,30 @@ Ninguno de estos daños se autoriza con la firma de las partes: se diseñan fuer
   giros lo que es política suya (multiplicadores de la cap table, participación virtual). Un caso los estrecha con su
   motivo y nunca los ensancha; sin rango en el catálogo vale el supuesto del motor, y la estrategia lo dice. Los números
   con su fuente siguen pendientes (TAR-11).
+
+  > **Ya no lo están los que tienen fuente** (2026-11-25): la 0.3.0 del catálogo, firmada por el laboratorio (#367), los
+  > fija con su fuente (`docs/goals/estratega-360-rangos-fuentes.md`). Lo que no tiene fuente sigue con el supuesto del
+  > motor, y la estrategia lo dice (TAR-11).
+
 - El cerebro de lenguaje que redacta razones y conduce la entrevista: su clase de routing y su prompt son CDC (C1); propuesta fuera del registro en `docs/goals/estratega-360-propuestas-cdc.md`.
+
+  > **Sin cambios al 2026-12-25**: ni `.claude/gobernanza/BITACORA-CDC.md` ni `.claude/routing-modelos.json` tienen la
+  > clase `agente-estratega`, y no hay nada cableado. La CDC-3 (el prompt de la entrevista) la absorbió, como plantilla
+  > sin modelo, la entrevista del goal `growth-nova` (campo `plan.objetivos` de `tools/growth-nova/src/expediente/campos.ts`).
+  > Cablearla con un modelo es un CDC de ese goal (`docs/goals/growth-nova-propuestas/INDICE.md`).
+
+- [NECESITA ACLARACIÓN: las huellas versionadas de las semillas de la capa semántica (`semantica/semillas/_huellas.json`,
+  del 2026-11-24, `b42ffa3b`) no coinciden con lo que genera hoy el motor. Recalculadas el 2026-12-25 con la lógica de
+  `semantica/genera.mjs` y sin escribir en el repo, 11 de las 29 tablas salen distintas: las ocho del motor, los términos,
+  los términos intercompañía y las razones de la propuesta. Las de configuración coinciden. Después vinieron #359, #360 y
+  #367, que cambiaron la propuesta, pero no comprobé que sean la causa. En `main` no consta una corrida de `dbt build` y
+  MetricFlow posterior, así que RNF-2, RNF-3 y el criterio de dbt se probaron antes de esos cambios. ¿Se regenera la capa
+  y se vuelve a correr?]
+- [NECESITA ACLARACIÓN: ¿qué debe mostrar RF-15 como mes de equilibrio cuando el negocio ya tiene EBITDA positivo al
+  empezar la serie? Hoy es el primer mes, a partir del cuarto de la serie, que cierra tres meses seguidos con EBITDA
+  positivo (`src/terminos/lectura.ts`), así que en ese caso sale el cuarto mes por construcción y no un equilibrio. Lo
+  señaló el reporte del goal 1 del entregable de la plataforma (rama `plataforma/entregable`, `c92c38c7`, sin PR) con la
+  red dental, que da enero.]
 - **Resuelta el 2026-11-24.** Sin tope de caja: se recomienda solo por equilibrio, con la pérdida de caja a la vista
   (RF-52). Esa caja es de quien decide, así que no fijar el tope es un riesgo suyo y no cae sobre terceros; la
   entrevista de Growth NOVA le pregunta el tope.
