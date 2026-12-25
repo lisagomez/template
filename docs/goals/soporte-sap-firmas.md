@@ -1,5 +1,7 @@
 # Soporte SAP — la AISIA y el C3, listos para firmar (solo laboratorio) — Spec
 
+> **Spec**: `.claude/specs/024-soporte-sap/` (retroactiva del 2026-12-25, con los otros tres goals del sistema).
+
 > Compilado el 2026-10-05 con `/goal-compiler`. Worktree `soporte-firmas`, rama `soporte/firmas`, sobre `main`
 > en `bd1d3d9`: Soporte SAP mergeado (#211, #212) y sus dos CDC firmados en la bitácora.
 > **Alcance decidido por el laboratorio: solo laboratorio.** La firma cubre operar con datos sintéticos, el

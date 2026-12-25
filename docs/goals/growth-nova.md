@@ -1,5 +1,7 @@
 # Growth NOVA de marca blanca, agent first — Spec
 
+> **Spec**: `.claude/specs/037-growth-nova/` (retroactiva del 2026-12-25; usa la 017 y la 033).
+
 > Compilado el 2026-11-18 con `/goal-compiler` y **enmendado el 2026-11-22 y el 2026-11-24** (sin lanzar
 > todavía). Forma: **grafo**
 > (36 artefactos, 68 aristas, 26 lazos; el plan de orquestación está compilado abajo con `grafo2plan.py`, no se

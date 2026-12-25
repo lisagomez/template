@@ -1,7 +1,25 @@
 # Spec 019 — Plataforma de producción de Turno 25: llevar un producto a clientes B2B y actualizarlo sin romperles sus cifras
 
-> **Estado: aprobada por el laboratorio el 2026-11-23** (redactada el 2026-11-22), con el número 018. El 2026-11-24
-> el laboratorio la renumeró a **019**: el 018 se lo queda `018-motores-de-video`, que `main` cita desde el 19/11. El
+> **Estado: en construcción (2026-12-25).** Lo que la spec registró al nacer (RF-1 a RF-56) está construido y en
+> `main`: lo construyó el goal `docs/goals/plataforma-t25.md` (#350 y #352), del que esta spec es retroactiva. El borde
+> en una cuenta real (RF-48 enmendado y RF-57 a RF-59) es la fase 14 del PRP-020 (#383); RF-49 no se validó en esa
+> cuenta. De las enmiendas, el #443 (2026-12-14) trajo dos cosas:
+> - el índice de aplicaciones: RF-60 y RF-62 a RF-66, con RF-67 solo como lectura de lo encendido y RF-68 con la
+>   columna sin cablear;
+> - los workspaces en el plano de control, con el alta por contexto: RF-106, RF-108 a RF-111 y RF-113 a RF-116, con
+>   RF-107 a medias y RF-121 en lo que se guarda.
+>
+> El #445 (0.8.0) proyecta esos workspaces a la D1 de cada tenant. El análisis de anuncios (RF-97 a RF-105) y su versión
+> por workspace (RF-117, RF-118 y RF-123 a RF-132) están construidos en Growth NOVA, fuera de `tools/plataforma` (TAR-29
+> y TAR-39 a TAR-41). En la plataforma faltan los ajustes (RF-61 y RF-69 a RF-96), RF-112, RF-117 a RF-120, RF-122,
+> RF-124 a RF-128 (cerrar hoy solo marca el estado) y RF-133 a RF-144. La suite de `tools/plataforma` da 221 de 221 en
+> verde el 2026-12-25 (`npm run prueba`, 0.8.0). El goal `docs/goals/plataforma-entregable.md` terminó su goal 1, un
+> prototipo que no toca el código del producto, el 2026-12-15 en la rama `plataforma/entregable` (`c92c38c7`). Esa rama
+> no tiene push ni PR, el `validate` de su último commit no está confirmado (memoria `plataforma-t25.md`) y el goal 2
+> no ha arrancado.
+>
+> **Aprobada por el laboratorio el 2026-11-23** (redactada el 2026-11-22; entonces ese era su estado), con el número
+> 018. El 2026-11-24 el laboratorio la renumeró a **019**: el 018 se lo queda `018-motores-de-video`, que `main` cita desde el 19/11. El
 > contenido no cambió. El CÓMO de lo que queda está en `.claude/PRPs/PRP-020-plataforma-t25.md`.
 > Es una spec **retroactiva**: registra el QUÉ de lo que ya construyó el goal `docs/goals/plataforma-t25.md`
 > (2026-11-21/22) y entró a `main` en el #350, con el arreglo de orden de construcción del #352. La fuente del QUÉ es
@@ -20,10 +38,12 @@
 >
 > **Enmienda del 2026-12-04, el índice de aplicaciones por tenant, sus ajustes y el análisis de anuncios (RF-60 a
 > RF-105): aprobada por el laboratorio el mismo día**, tal como se propuso y con sus cinco dudas abiertas. Construirla
-> en la plataforma es la fase 17 del PRP-020, que sigue bloqueada por lo que esas dudas y sus firmas deciden.
+> en la plataforma es la fase 17 del PRP-020, que entonces seguía bloqueada por lo que esas dudas y sus firmas deciden.
+> El índice se construyó como fase 17 el 2026-12-13 y entró a `main` por el #443; los ajustes siguen sin construir.
 > Registra el QUÉ de un prototipo: la pestaña Ajustes del tablero bayesiano de anuncios
 > (un artefacto privado del laboratorio, con datos sintéticos) y el análisis de anuncios de Growth NOVA (componentes
-> en `main` por el #405; la prueba A/B y la conciliación de ventas, en ramas sin merge). El índice sale de una
+> en `main` por el #405; la prueba A/B y la conciliación de ventas, entonces en ramas sin merge, entraron a `main` el
+> 2026-12-04 por el #406 y el #409). El índice sale de una
 > pregunta del laboratorio el mismo día: cada cliente recibe aplicaciones con su propia configuración y alcance, y no
 > debe mezclarse con lo que recibe otro. No cambia ningún requisito aprobado antes: lo que chocaría con RF-33 queda
 > como duda abierta.
@@ -35,7 +55,8 @@
 > entrevista de seis preguntas. La agencia es el tenant, y cada cliente suyo es un workspace dentro de él. Solo entra
 > la agencia, los clientes nunca se cruzan, paga la agencia, el consumidor final no usa nada y el workspace de quien
 > se va se borra con constancia. No cambia ningún requisito aprobado: lleva RF-4, RF-5, RF-8 y RF-60 a RF-67 al nivel
-> del workspace. El PRP-024 (pendiente) ya guarda el análisis de anuncios con los dos niveles.
+> del workspace. El PRP-024 (entonces pendiente) ya guarda el análisis de anuncios con los dos niveles. Sus siete fases
+> entraron a `main` del #414 al #419, el 2026-12-05 y el 2026-12-06 (TAR-39 y TAR-40).
 
 > **Las cinco dudas de la enmienda del 2026-12-04, decididas por el laboratorio el 2026-12-14 (RF-133 a RF-144).**
 > RF-33 se **enmienda** en su sitio, como RF-48, en vez de añadir otro que lo contradiga; antes decía: *«SI el gasto
@@ -60,6 +81,13 @@ si quema su SLO, observabilidad que no filtra contenido, y un grafo que aprende 
 El objetivo es que **ninguna actualización llegue a un cliente sin su prueba y sin su aprobación**, que ningún tenant
 vea nada de otro, y que todo lo que toca a terceros (publicar, exponer, datos reales, firmas) quede listo para decidir,
 no decidido.
+
+> **El entregable de cada cliente (2026-12-15).** El goal `docs/goals/plataforma-entregable.md` quiere que la
+> plataforma sea la herramienta con la que una agencia le entrega a cada cliente su trabajo: en cada workspace, un
+> agente que conversa, analiza con el Oráculo y el Estudio y propone, y un entregable con la marca de la agencia que
+> sale solo cuando una persona lo aprueba. Lo hace dentro de RF-106 a RF-144, sin requisitos nuevos, porque el
+> laboratorio decidió ese día que esta spec no se toca. Su goal 1 es un prototipo en una rama sin PR. Lo que el
+> prototipo propone fuera de estos requisitos está en «Dudas abiertas».
 
 ## Usuarios / actores
 
@@ -261,6 +289,12 @@ no decidido.
 - RF-67: EL SISTEMA calculará el cobro de un tenant solo con lo que su índice tiene encendido.
 - RF-68: CUANDO el grafo registra una solución, EL SISTEMA anotará a qué aplicación del índice pertenece.
 
+> **El alta por contexto (2026-12-14, #443).** Estos requisitos guardan, aíslan y cobran el índice, y ninguno dice cómo
+> se decide. El #443 lo deriva del contexto del cliente: `derivaIndice` (`tools/plataforma/src/alta/contexto.ts`) saca
+> el set de un workspace con una razón por módulo, la entrevista la hace el skill `alta-cliente`, y lo que exige
+> aprobación (RF-65) sale como propuesta, nunca encendido. Es comportamiento construido sin requisito propio: ver
+> «Dudas abiertas».
+
 **Ajustes del tenant (enmienda del 2026-12-04)**
 
 - RF-69: EL SISTEMA dejará cambiar las conexiones de datos solo al admin de datos del tenant.
@@ -446,6 +480,9 @@ no decidido.
   empieza vacío y nada pasa del anterior, que se borra en su plazo. Si quiere su historia, la trae él con sus paquetes.
 - (Enmienda del 2026-12-05) Un workspace sin personas asignadas: nadie lo ve hasta que se asigne a alguien.
 
+  > **Construido así el 2026-12-14** (#443): sin una fila en `t25.workspace_personas` no entra nadie, tampoco el admin
+  > de la agencia, mientras el laboratorio no decida esa duda (`tools/plataforma/migraciones/009_workspaces.sql`).
+
 ## Impacto sobre terceros (control C4)
 
 Respuesta a «¿a quién puede dañar esto funcionando bien, sin ningún atacante?», derivada de la propuesta y del
@@ -500,6 +537,11 @@ laboratorio al aprobar:
 - **El cliente que deja a la agencia y cuyas cifras se quedarían con ella**: lo mitigan el cierre y el borrado con
   constancia (RF-124 a RF-128).
 - **Los consumidores finales del cliente**: no usan el producto y sus datos no entran (RF-122, RF-123 y RF-104).
+
+  > **2026-12-14** (#443): el alta de un cliente guarda en la base solo lo que decide su índice (roles, tres booleanos y
+  > cuántas decisiones recurrentes tiene). Sus decisiones en sus palabras y su giro quedan en el documento firmado del
+  > alta, porque son de un tercero que no firmó y guardarlos pide una AISIA antes
+  > (`tools/plataforma/migraciones/010_workspace_contexto.sql`).
 - **El cliente que consulta su entrega en el modelo que elige y lee atribución como causa**: lo mitiga que la entrega
   lleve las definiciones de Meta y nombre «atribuido» lo atribuido, sin llamar incremental a nada que no venga de un
   grupo de control (RF-129 a RF-132).
@@ -555,6 +597,12 @@ Para la enmienda del 2026-12-05, los mismos cuatro sobre RF-106 a RF-132, al con
 está por hacerse; el PRP-024 adelanta los dos niveles en el almacén del análisis de anuncios y construye el glosario de
 la entrega (RF-129 a RF-132).
 
+> **Al día el 2026-12-25.** Antes decía que el plan de los workspaces estaba por hacerse. Los del plano de control se
+> construyeron el 2026-12-14 (#443) sin el PRP que pedía TAR-43, y la 0.8.0 (#445) los llevó a la D1. De los cuatro
+> criterios, esa fase tiene sus pruebas en verde (la suite da 221 de 221 el 2026-12-25) y ocho sabotajes nuevos en rojo,
+> según el mensaje del commit `11cbd058`. Le falta el revisor fresco, como dice ese mismo commit, y no encontré constancia
+> de su `validate` completo (TAR-46). El PRP-024 cerró sus siete fases (TAR-39 y TAR-40).
+
 Estado al registrar (2026-11-22): los cuatro se cumplieron en el goal (`docs/goals/plataforma-t25-reporte.md`:
 sabotajes 43/43 en rojo, validate 39/39, sexta comprobación del revisor sin bloqueantes ni menores) y en el CI del #352.
 
@@ -571,6 +619,10 @@ sabotajes 43/43 en rojo, validate 39/39, sexta comprobación del revisor sin blo
 - [NECESITA ACLARACIÓN] Riesgos declarados del recorrido que siguen abiertos: tareas A2A en memoria, tres caminos que
   devuelven el texto de una excepción, versiones de la Agent Card y del MCP remoto escritas a mano, y la escritura de
   la bitácora de `mueveTenant` fuera de una transacción (riesgos 4, 14, 15 y 19 del reporte).
+
+  > **Ya no siguen abiertos** (antes decía que sí). El 14, el 15 y el 19 se resolvieron en la 0.4.4 (2026-11-24, #355).
+  > El 4 lo aceptó el laboratorio con firma el 2026-11-25 en `.claude/gobernanza/REGISTRO-RIESGO.md`, hasta la fase 13
+  > o la 15 del PRP-020. Fuente: la tabla «Cómo podría estar mal» de `docs/goals/plataforma-t25-reporte.md`.
 - Las cinco dudas de la enmienda del 2026-12-04: **decididas el 2026-12-14** por el laboratorio (RF-33 enmendado y
   RF-133 a RF-144). De ellas quedan dos más chicas:
 - [NECESITA ACLARACIÓN] (Decisión del 2026-12-14) ¿Qué tope tiene cada plan con clientes reales (RF-33)? Se mide en la
@@ -579,7 +631,22 @@ sabotajes 43/43 en rojo, validate 39/39, sexta comprobación del revisor sin blo
   cobrar en pesos y la factura sale como CFDI.
 - [NECESITA ACLARACIÓN] (Enmienda del 2026-12-05) ¿El admin de organización de la agencia entra a todos sus
   workspaces, o solo a los que también tiene asignados?
+
+  > **Construido por el lado restrictivo el 2026-12-14** (#443): el admin tampoco entra sin asignación, y abrirlo es una
+  > línea en `t25_priv.asignado` con su sabotaje (`tools/plataforma/migraciones/009_workspaces.sql`). El prototipo del
+  > entregable lo muestra administrando todos y entrando solo a los suyos, y deja la pregunta entre las decisiones del
+  > laboratorio (reporte del goal 1, rama `plataforma/entregable`). Sigue sin decidir.
 - [NECESITA ACLARACIÓN] (Enmienda del 2026-12-05) ¿Cuánto tiempo puede estar suspendido un workspace, por ejemplo
   porque la agencia no pagó, antes de cerrarse?
 - [NECESITA ACLARACIÓN] (Enmienda del 2026-12-05) ¿Un workspace cerrado que espera su borrado cuenta como activo para
   el cobro?
+- [NECESITA ACLARACIÓN: el plan y las tareas de la enmienda del 2026-12-05 entraron a `main` (#415) «esperando la
+  aprobación del laboratorio», y no encontré dónde consta esa aprobación. Los workspaces del plano de control se
+  construyeron el 2026-12-14 (#443) sin el PRP que pedía TAR-43. ¿Se aprobaron, y dónde queda escrito?]
+- [NECESITA ACLARACIÓN: el alta por contexto (#443) decide qué aplicaciones y módulos recibe cada workspace, y ningún
+  RF lo pide (nota bajo RF-68). ¿Se registra su QUÉ como enmienda?]
+- [NECESITA ACLARACIÓN: el PRP-020 sigue diciendo que su fase 17 está bloqueada, y el #443 construyó el índice como
+  «fase 17 del PRP-020». ¿Quién la desbloqueó, y para qué parte?]
+- [NECESITA ACLARACIÓN: el prototipo del entregable abre cada workspace con una franja de la estrategia del cliente que
+  no tiene RF en esta spec. El prototipo la marca como propuesta, para una enmienda (reporte del goal 1, rama
+  `plataforma/entregable`, `c92c38c7`, sin PR). ¿Entra como enmienda antes del goal 2?]

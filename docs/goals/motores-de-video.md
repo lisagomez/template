@@ -1,5 +1,7 @@
 # Motores de video: la prueba comparativa de la spec 018, medida y a ciegas — Spec del goal
 
+> **Spec**: `.claude/specs/018-motores-de-video/` (la prueba comparativa que mide este goal).
+
 > Compilado con `/goal-compiler` el 2026-11-19 en el worktree `prod_video_a2a`, sobre `origin/main` (`68cd15f`), y traído
 > a `171a859` el mismo día: la línea 26 de Node (#321 y #322).
 > **Entrada**: la spec que escribió el laboratorio con `/spec-generator` el 2026-11-18, titulada «Spec 017», en

@@ -1,5 +1,7 @@
 # Turno 25 × la idea de Gradio: una sola marca y un banco propio de motores. Spec
 
+> **Spec**: `.claude/specs/034-marca-turno25-y-banco-de-motores/` (retroactiva del 2026-12-25).
+
 > Compilado el 2026-11-02 con `/goal-compiler` y recompilado el mismo día a petición del
 > laboratorio: **no se adopta Gradio; se estudia y se construye una herramienta propia con su
 > idea**, y se suman el **humanizer** como guardián de la voz y los **skills de Emil Kowalski**

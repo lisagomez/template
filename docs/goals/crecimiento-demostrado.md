@@ -1,5 +1,7 @@
 # Crecimiento demostrado: analítica de ingresos con prueba para pymes, por A2A — Spec
 
+> **Spec**: `.claude/specs/035-crecimiento-demostrado/` (retroactiva del 2026-12-25; usa la 005 para A2A).
+
 > Compilado con `/goal-compiler` el 2026-10-02, rama `crecimiento/demostrado` en el worktree
 > `.claude/worktrees/crecimiento-demostrado`. Se trabaja ahí porque en el árbol principal escribe otra sesión.
 >

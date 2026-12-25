@@ -1,5 +1,7 @@
 # Plataforma, el entregable de cada cliente — Spec
 
+> **Spec**: `.claude/specs/019-plataforma-t25/` (sus RF-106 a RF-144 mandan sobre este goal).
+
 > Compilado con `/goal-compiler` el 2026-12-15. **Sin lanzar.** Forma: **grafo de dos goals con un gate humano en
 > medio**. El goal 1 construye y publica el prototipo, y se detiene. El goal 2 lo construye de verdad, solo con el
 > visto bueno del laboratorio. Cada goal es un loop con un revisor fresco al final. Por dentro, el goal 2 es un grafo:

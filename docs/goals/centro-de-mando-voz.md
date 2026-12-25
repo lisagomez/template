@@ -1,5 +1,7 @@
 # Centro de mando por voz: el command-center de business-os, alineado con `voz` y `dictado` — Spec
 
+> **Spec**: `.claude/specs/026-centro-de-mando-por-voz/` (retroactiva del 2026-12-25).
+
 > Compilado con `/goal-compiler` el 2026-10-15 desde `main` (`26d944d`).
 >
 > **Forma: LOOP.** Es un solo trabajo con una sola línea de meta: un centro de mando por voz que existe
