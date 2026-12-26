@@ -1,5 +1,25 @@
-# Spec 036 — Vendedor con IA en WhatsApp para pymes (fases 0 a 3, en el laboratorio)
+# Spec 036 — Vendedor con IA en WhatsApp para pymes: el laboratorio (fases 0 a 3) y el modo agencia
 
+> **Enmienda del 2026-12-26, modo agencia: propuesta, pendiente de aprobación del laboratorio.** Añade RF-97 a
+> RF-143 y enmienda RF-15, RF-81 y RF-90, que Meta cambió. No toca lo construido: lleva el vendedor del laboratorio
+> a clientes reales de una agencia. Sale de la sesión del 2026-12-25 y 26 y de la entrevista de seis preguntas
+> (más una sobre la ficha por contacto). Lo que decidió el laboratorio:
+> 1. **Qué vende la agencia** (Turno 25): un bot con IA por cliente, que la agencia monitorea y mejora simulando en
+>    el laboratorio. La bandeja atendida por la agencia, las campañas y el reporte de anuncios quedan fuera.
+> 2. **Ruta con Meta**: Tech Provider. Cada cliente le paga a Meta con su tarjeta.
+> 3. **Para qué sirven las conversaciones**: revisar y corregir, casos del laboratorio, aprender entre clientes y
+>    afinar un modelo, con un rediseño que el laboratorio aceptó. El texto real no sale del cliente de donde vino.
+>    Entre clientes, y para afinar un modelo, solo valen casos sintéticos que reescribe una persona.
+> 4. **Traspasos**: los contesta el cliente desde su teléfono, en el mismo número (coexistencia). La agencia no
+>    atiende chats.
+> 5. **Daño sin atacante (C4)**: a quien escribe al negocio, a quien se queda esperando, al cliente y al cliente que
+>    se va.
+> 6. **Giros**: ninguno regulado. Salud, finanzas y alcohol quedan fuera.
+> 7. **Retención**: el texto de las conversaciones, 30 días. La ficha por contacto se borra a los 6 meses sin que la
+>    persona escriba, o cuando lo pide.
+>
+> Lo que la enmienda NO cambia es lo que sigue de este bloque: el resto de la spec es la retroactiva del 2026-12-25.
+>
 > **Estado: retroactiva, pendiente de aprobación del laboratorio** (redactada el 2026-12-25).
 > Registra el QUÉ del goal `docs/goals/ventas-ia-waba.md`, compilado y construido el 2026-09-30 en la rama
 > `ventas_ia_waba` sin spec del protocolo. Entró a `main` por el #195 (2026-10-01, commit `8769394b`: fases 0 a 3,
@@ -40,6 +60,14 @@ ERP**: el CRM conversacional está decidido como línea de producto (D-27) pero 
 interfaces, las decisiones que solo un piloto cierra. Es además un **canal de chat externo**: AGENTS.md exige C3, C4 y
 gate humano antes de conectarlo a un número real, y esta spec registra qué de eso hay y qué falta.
 
+(Enmienda del 2026-12-26) **El modo agencia.** Una agencia (Turno 25) quiere darle a cada cliente suyo ese mismo
+vendedor, con números y cuentas reales de cada cliente. El objetivo es que cada bot atienda mejor mes a mes sin que la
+agencia atienda chats ni guarde lo que escriben los clientes de sus clientes más de lo necesario. La agencia revisa lo
+que contesta cada bot y lo corrige. Antes de encender un cambio, lo prueba en el laboratorio contra los casos de ese
+cliente y los comunes. Lo que aprende con un cliente lo pasa a los demás como casos sintéticos, nunca como
+conversaciones. El dueño contesta desde su teléfono lo que el bot no resuelve, y le paga a Meta con su propia
+tarjeta.
+
 ## Usuarios / actores
 
 - **Cliente final de la pyme**: escribe al negocio y le contesta el agente. No es usuario del producto y no firmó
@@ -50,6 +78,15 @@ gate humano antes de conectarlo a un número real, y esta spec registra qué de 
 - **Contrapartes simuladas**: Meta (Cloud API, Conversions API, Embedded Signup, Administrador de anuncios) y el
   procesador de pagos. En el laboratorio ninguna es real.
 - **Agente de la fábrica**: construye, prueba y prepara el paquete del piloto; no firma nada.
+- (Enmienda del 2026-12-26) **La agencia que opera** (Turno 25), Tech Provider ante Meta: da de alta a sus clientes,
+  revisa y corrige sus bots, y aprueba cada cambio. No atiende chats ni le paga a Meta por sus clientes. No es la
+  «agencia o partner por A2A» de arriba, que solo lee un reporte.
+- (Enmienda del 2026-12-26) **Persona de la agencia**: ve solo los clientes que tiene asignados.
+- (Enmienda del 2026-12-26) **Cliente de la agencia** (la pyme): dueño de su número, su cuenta de WhatsApp y su
+  portafolio de Meta. Paga a Meta con su tarjeta y contesta los traspasos desde su app de WhatsApp Business. Es el
+  responsable de los datos de quien le escribe; la agencia es su encargada.
+- (Enmienda del 2026-12-26) **Quien escribe al negocio**: el cliente final de arriba, ahora de varias pymes a la
+  vez. Puede escribirle a dos clientes de la misma agencia.
 
 ## Historias de usuario
 
@@ -63,6 +100,20 @@ gate humano antes de conectarlo a un número real, y esta spec registra qué de 
 - H7: Como operador de la plataforma, quiero dar de alta a una pyme sin número y asignarle uno sin exponer a los
   clientes del dueño anterior de ese número.
 - H8: Como cliente final, quiero que mis datos de una pyme no los vea otra y que nadie me cobre dos veces.
+- H9 (enmienda del 2026-12-26): Como agencia, quiero dar de alta a un cliente con su propio número y su propia cuenta,
+  para que el bot conteste en su nombre sin que yo le pague a Meta.
+- H10 (enmienda del 2026-12-26): Como agencia, quiero revisar lo que contestó el bot de cada cliente y corregirlo,
+  para que atienda mejor cada mes.
+- H11 (enmienda del 2026-12-26): Como agencia, quiero probar en el laboratorio cada cambio de un bot antes de
+  encenderlo, para no romper lo que ya funcionaba.
+- H12 (enmienda del 2026-12-26): Como agencia, quiero que lo aprendido con un cliente mejore a los demás sin mover
+  los datos de nadie.
+- H13 (enmienda del 2026-12-26): Como cliente de la agencia, quiero contestar desde mi teléfono lo que el bot no
+  resuelve, y enterarme a tiempo de que me toca.
+- H14 (enmienda del 2026-12-26): Como cliente de la agencia, quiero llevarme mi número, mi cuenta y mis datos si dejo
+  la agencia.
+- H15 (enmienda del 2026-12-26): Como quien escribe a un negocio, quiero que me recuerde sin guardar todo lo que
+  escribí, y poder pedir que me olvide.
 
 ## Requisitos funcionales (criterios de aceptación en EARS)
 
@@ -95,8 +146,10 @@ gate humano antes de conectarlo a un número real, y esta spec registra qué de 
 - RF-13: EL SISTEMA abrirá la ventana de atención de 24 h solo con mensajes del cliente.
 - RF-14: SI la ventana de 24 h está cerrada, ENTONCES EL SISTEMA no dejará salir texto libre y solo permitirá una
   plantilla.
-- RF-15: CUANDO el negocio conteste un anuncio Click-to-WhatsApp antes de 24 h, EL SISTEMA abrirá la ventana de 72 h
-  en la que todos los mensajes son gratis.
+- RF-15: CUANDO el negocio conteste un anuncio Click-to-WhatsApp antes de 24 h, EL SISTEMA abrirá la ventana de hasta
+  7 días en la que todos los mensajes son gratis. (Enmendado el 2026-12-26; antes decía «la ventana de 72 h», que era
+  de la tarificación por conversación ya retirada. El código lo corrige el #474, abierto ese día. El fin real de cada
+  ventana lo da Meta en el webhook «sent».)
 - RF-16: SI el anuncio se contesta después de 24 h, ENTONCES EL SISTEMA no abrirá la ventana gratuita.
 - RF-17: EL SISTEMA costeará cada mensaje con las reglas de precios del 1/oct/2026, con el cupo mensual de respuestas
   de servicio gratis por número marcado como no verificado.
@@ -216,8 +269,9 @@ gate humano antes de conectarlo a un número real, y esta spec registra qué de 
   personales.
 - RF-79: SI se altera, se borra o se reescribe un eslabón de la cadena, ENTONCES EL SISTEMA lo delatará al verificarla.
 - RF-80: CUANDO se borre el texto de un mensaje por derechos ARCO, EL SISTEMA mantendrá la cadena verificable.
-- RF-81: EL SISTEMA dirá por conversación cuánto queda de las ventanas de 24 h y de 72 h y cuánto costaría el
-  siguiente mensaje.
+- RF-81: EL SISTEMA dirá por conversación cuánto queda de la ventana de 24 h y de la de entrada gratuita, y cuánto
+  costaría el siguiente mensaje. (Enmendado el 2026-12-26; antes decía «de las ventanas de 24 h y de 72 h»: ver
+  RF-15.)
 - RF-82: CUANDO una conversación que lleva el dueño vaya a cerrar su ventana en menos de 2 h, EL SISTEMA le avisará una
   sola vez por ventana.
 
@@ -237,7 +291,9 @@ gate humano antes de conectarlo a un número real, y esta spec registra qué de 
   portabilidad dicha antes de venderlo.
 - RF-88: EL SISTEMA no reasignará un número liberado antes de 90 días de cuarentena.
 - RF-89: EL SISTEMA no guardará el PIN de dos pasos de un número en el pool, en el alta ni en una traza.
-- RF-90: CUANDO una pyme complete el Embedded Signup, EL SISTEMA canjeará el código en sus 30 s de servidor a servidor.
+- RF-90: CUANDO una pyme complete el Embedded Signup, EL SISTEMA canjeará el código de servidor a servidor dentro de la
+  vigencia que fija Meta, que era de 5 minutos al 2026-12-13. (Enmendado el 2026-12-26; antes decía «en sus 30 s».
+  El código todavía asume 30 s: lo recoge la sección 8 de la lista del alta en Meta.)
 - RF-91: EL SISTEMA guardará el token de negocio solo en la bóveda y solo después de que Meta acepte la suscripción de
   esa WABA.
 - RF-92: SI la liga de alta está vencida, alterada o ya usada, o el mensaje no viene de facebook.com o un subdominio,
@@ -249,6 +305,103 @@ gate humano antes de conectarlo a un número real, y esta spec registra qué de 
 - RF-95: CUANDO una pyme se dé de baja, EL SISTEMA revocará su acceso y le dejará su WABA y su número.
 - RF-96: EL SISTEMA facturará el mes por pyme como Tech Provider y como Solution Partner y lo conciliará contra la
   factura de Meta.
+
+### Modo agencia: el alta del cliente (enmienda del 2026-12-26)
+
+- RF-97: DONDE el vendedor opere en modo agencia, EL SISTEMA dará de alta a cada cliente con su propio portafolio de
+  Meta, su propia cuenta de WhatsApp y su propio número.
+- RF-98: DONDE el vendedor opere en modo agencia, EL SISTEMA operará a cada cliente como Tech Provider, de modo que
+  Meta le cobre los mensajes en su propio método de pago y nunca a la agencia.
+- RF-99: SI el giro que el cliente declara al darse de alta es salud, finanzas o venta de alcohol, ENTONCES EL SISTEMA
+  rechazará el alta.
+- RF-100: SI el número del cliente no tiene la app de WhatsApp Business en coexistencia, ENTONCES EL SISTEMA no
+  encenderá su bot y dirá que los traspasos no tendrían dónde contestarse.
+- RF-101: SI la agencia no registró el contrato de encargado firmado con el cliente, ENTONCES EL SISTEMA no encenderá
+  su bot.
+- RF-102: SI la agencia no registró que el aviso de privacidad del cliente nombra al asistente con IA, la revisión de
+  conversaciones por la agencia y la ficha por contacto, ENTONCES EL SISTEMA no encenderá su bot.
+- RF-103: SI el proveedor de IA no tiene registrado el compromiso de no entrenar con los datos, ENTONCES EL SISTEMA no
+  encenderá ningún bot con el modelo real.
+- RF-104: SI se llegó al límite de altas nuevas que Meta permite en 7 días móviles, ENTONCES EL SISTEMA no intentará
+  otra y dirá cuándo se libera el siguiente lugar.
+- RF-105: CUANDO un cliente sin método de pago en Meta llegue al 80 % del cupo mensual de mensajes de servicio gratis,
+  EL SISTEMA avisará al cliente y a la agencia.
+- RF-106: SI Meta deja de entregar los mensajes de un cliente por falta de pago, ENTONCES EL SISTEMA pausará su bot
+  sin reintentar los envíos.
+- RF-107: CUANDO se pause el bot de un cliente, EL SISTEMA le avisará que conteste desde su teléfono.
+
+### Modo agencia: los traspasos los contesta el cliente
+
+- RF-108: EL SISTEMA pasará cada traspaso al cliente, en su app de WhatsApp Business, y nunca a la agencia.
+- RF-109: CUANDO el bot pase una conversación al cliente, EL SISTEMA le avisará por un canal que vea en su teléfono,
+  aparte de ese chat.
+- RF-110: SI llega un traspaso fuera del horario que declaró el cliente, ENTONCES EL SISTEMA le dirá a quien escribe a
+  qué hora le contestarán.
+- RF-111: SI el cliente no contesta un traspaso en 15 minutos dentro de su horario, ENTONCES EL SISTEMA le volverá a
+  avisar una sola vez.
+
+### Modo agencia: revisar y corregir, cliente por cliente
+
+- RF-112: EL SISTEMA dejará ver las conversaciones del bot de un cliente solo a las personas de la agencia que lo
+  tienen asignado.
+- RF-113: SI una persona de la agencia pide conversaciones de un cliente que no tiene asignado, ENTONCES EL SISTEMA
+  responderá lo mismo que si no existieran.
+- RF-114: EL SISTEMA registrará quién de la agencia abrió cada conversación y cuándo.
+- RF-115: CUANDO una persona de la agencia marque una respuesta del bot como mala, EL SISTEMA guardará la marca con su
+  motivo.
+- RF-116: EL SISTEMA aplicará cada corrección (respuesta, regla, catálogo o pregunta frecuente) solo al bot del cliente
+  donde se hizo.
+- RF-117: EL SISTEMA guardará qué versión del bot contestó cada conversación.
+- RF-118: EL SISTEMA dará por cliente y por versión del bot, sin texto, la tasa de resolución, los traspasos por
+  motivo y el tiempo que tarda el cliente en contestarlos.
+
+### Modo agencia: el laboratorio y la evolución del bot
+
+- RF-119: SI un cambio del bot de un cliente no pasa todos los casos de ese cliente y todos los casos comunes,
+  ENTONCES EL SISTEMA no lo encenderá y dirá qué caso falló.
+- RF-120: CUANDO un cambio pase todos sus casos, EL SISTEMA lo encenderá solo con la aprobación de una persona de la
+  agencia.
+- RF-121: CUANDO una persona de la agencia pida volver atrás, EL SISTEMA restaurará la versión anterior del bot de ese
+  cliente.
+- RF-122: CUANDO una persona de la agencia convierta una conversación en caso, EL SISTEMA quitará nombres, teléfonos,
+  correos, direcciones y números de pedido o de cita.
+- RF-123: SI una persona no confirma que el caso ya no identifica a nadie, ENTONCES EL SISTEMA no lo guardará.
+- RF-124: EL SISTEMA guardará cada caso que sale de una conversación solo dentro del cliente de donde salió.
+- RF-125: EL SISTEMA aceptará como caso común, para los bots de todos los clientes, solo un caso sintético escrito por
+  una persona.
+- RF-126: SI un caso común repite 8 palabras seguidas de alguna conversación guardada, ENTONCES EL SISTEMA lo
+  rechazará.
+- RF-127: DONDE se afine un modelo de IA, EL SISTEMA usará solo casos comunes, nunca texto de conversaciones ni casos
+  de un cliente.
+- RF-128: EL SISTEMA correrá los casos en el laboratorio sin enviar nada a Meta ni a quien escribe.
+
+### Modo agencia: lo que se guarda y lo que se borra
+
+- RF-129: EL SISTEMA borrará el texto de cada mensaje 30 días después de recibirlo o enviarlo.
+- RF-130: EL SISTEMA conservará pasado ese plazo solo cifras sin texto: conteos, costos, motivos de traspaso, tiempos
+  y versión del bot.
+- RF-131: EL SISTEMA guardará por contacto una ficha con su nombre, sus preferencias y su último pedido o cita, sin
+  texto de las conversaciones.
+- RF-132: SI un dato para la ficha es sensible según la ley de datos personales, o es un dato de pago, ENTONCES EL
+  SISTEMA no lo guardará.
+- RF-133: EL SISTEMA borrará la ficha de un contacto que lleve 6 meses sin escribir.
+- RF-134: CUANDO quien escribe pida que lo olviden, EL SISTEMA borrará su ficha y el texto de sus mensajes.
+- RF-135: CUANDO se cumpla un pedido de olvido, EL SISTEMA se lo confirmará al cliente.
+- RF-136: EL SISTEMA usará la ficha de un contacto solo en el bot del cliente donde se creó.
+- RF-137: SI la misma persona escribe a dos clientes de la agencia, ENTONCES EL SISTEMA llevará dos fichas y no las
+  juntará.
+- RF-138: EL SISTEMA no enviará al proveedor de IA el teléfono de quien escribe.
+- RF-139: EL SISTEMA dirá en el primer mensaje de cada conversación que contesta un asistente automático del negocio.
+
+### Modo agencia: lo que paga el cliente y su salida
+
+- RF-140: CUANDO cierre el mes, EL SISTEMA informará a cada cliente cuántos mensajes envió su bot y cuánto le cobrará
+  Meta, marcando lo que dependa de una tarifa no verificada.
+- RF-141: EL SISTEMA no enviará desde el bot mensajes que inicie el negocio, salvo plantillas de utilidad de un pedido o
+  una cita.
+- RF-142: CUANDO un cliente deje la agencia, EL SISTEMA le entregará en un archivo sus fichas y sus cifras.
+- RF-143: CUANDO se haya entregado ese archivo, EL SISTEMA borrará los datos, los casos y las conversaciones de ese
+  cliente y dejará constancia del borrado; los casos comunes se quedan, porque no son suyos.
 
 ## Requisitos no funcionales
 
@@ -263,6 +416,11 @@ gate humano antes de conectarlo a un número real, y esta spec registra qué de 
   hora por número, ajustables por pyme.
 - **Sin dependencias en el núcleo**; el SDK de A2A, pineado y opcional (spec 005). Todo pineado: `latest` se rechaza.
 - **Idioma**: mensajes al cliente y documentación en español de México.
+- (Enmienda del 2026-12-26) **Límites de Meta en el modo agencia** (lista del alta en Meta, verificada contra Meta el
+  2026-12-13): 10 cuentas de WhatsApp nuevas en 7 días móviles, y 200 con la verificación del negocio y la revisión de
+  la app aprobadas. Sin método de pago, Meta entrega 1,000 mensajes de servicio al mes por número y ninguno más.
+- (Enmienda del 2026-12-26) **Plazos de lo guardado**: el texto, 30 días (RF-129); la ficha, 6 meses sin escribir
+  (RF-133). Cambiarlos es decisión del laboratorio, no un ajuste.
 
 ## Casos límite
 
@@ -276,6 +434,21 @@ gate humano antes de conectarlo a un número real, y esta spec registra qué de 
 - Montos escritos con palabras («noventa y cinco»): la barrera de salida no los detecta (brecha del C3).
 - Hora local con desfase fijo de −6 h: correcto para Veracruz, no para la frontera norte ni para otro país.
 - Alta abandonada: la liga de un solo uso deja reintentar.
+- (Enmienda del 2026-12-26) **Una persona escribe a dos clientes de la agencia**: lleva dos fichas que nunca se
+  juntan (RF-137), aunque el teléfono sea el mismo.
+- (Enmienda del 2026-12-26) **Alguien pide que lo olviden después de que su conversación se volvió caso**: el caso ya
+  no lo identifica (RF-123), así que se queda; se borran su ficha y el texto que siga guardado.
+- (Enmienda del 2026-12-26) **Una conversación que dura más de 30 días**: el texto de los mensajes viejos se borra y
+  el bot sigue con la ficha.
+- (Enmienda del 2026-12-26) **Un cambio que pasa todos los casos pero empeora las cifras reales**: se vuelve atrás
+  (RF-121). Los casos no garantizan que el cambio mejore; garantizan que no rompe lo que ya cubrían.
+- (Enmienda del 2026-12-26) **Un caso común parecido a una conversación ya borrada**: RF-126 solo compara contra lo
+  guardado, que son los últimos 30 días. Antes, la confirmación es solo de la persona que lo escribe.
+- (Enmienda del 2026-12-26) **Un traspaso a las 3 de la mañana**: quien escribe sabe a qué hora le contestan (RF-110).
+- (Enmienda del 2026-12-26) **El cliente deja de usar la app o Meta corta la coexistencia**: el bot se pausa como en
+  una desconexión (RF-21). Cuándo corta Meta la coexistencia: no verificado.
+- (Enmienda del 2026-12-26) **Meta restringe el número de un cliente por calidad**: pierde el canal entero, no solo el
+  bot. Por eso el bot no envía nada que inicie el negocio salvo utilidad (RF-141).
 
 ## Impacto sobre terceros (control C4)
 
@@ -295,9 +468,32 @@ AISIA firmada de este sistema en `.claude/gobernanza/`. El daño sobre el client
 | Dueño de la pyme | Número restringido por calidad; ROAS engañoso con tarifas estimadas; quedarse sin canal al irse | Pocos mensajes ricos, solo servicio y utilidad; RF-69 marca lo estimado; RF-87 y RF-95: su número y su WABA se van con él |
 | Clientes de una pyme al tope de crédito | Se quedan sin respuesta por una regla automática | RF-94: se frena solo el marketing; cortar el servicio no es la política |
 
+**Modo agencia (enmienda del 2026-12-26).** Las cuatro partes las marcó el laboratorio en la entrevista. La AISIA en
+borrador se escribió para el modelo de una pyme: hay que rehacerla para el de la agencia, junto con el C3, antes del
+primer cliente real. La agencia es **encargada** de los datos de cada cliente. Puede usarlos solo para lo que ese
+cliente le encarga: atender a quien le escribe.
+
+| Parte afectada | Daño con el sistema funcionando bien | Qué lo mitiga |
+|---|---|---|
+| Quien escribe al negocio: lo que le contestan | Un precio, una cita o un horario equivocados, en nombre del negocio | RF-27 y RF-29 (precio solo del catálogo); RF-115 y RF-116 (revisión y corrección por cliente); RF-119 a RF-121 (ningún cambio sin pasar los casos ni sin aprobación, y vuelta atrás) |
+| Quien escribe al negocio: su texto | Sale a un proveedor de IA; queda guardado; termina sirviendo a otro negocio o dentro de un modelo | RF-103 (compromiso de no entrenar) y RF-138 (sin su teléfono); RF-129 (texto, 30 días); RF-124 (sus casos no salen de su cliente); RF-125 a RF-127 (entre clientes y para afinar, solo casos sintéticos) |
+| Quien escribe al negocio: su ficha | Que lo recuerden más de lo que espera o mezclando negocios | RF-131 y RF-132 (solo nombre, preferencias y último pedido o cita, sin datos sensibles ni de pago); RF-133 (6 meses sin escribir); RF-134 y RF-135 (olvido a pedido); RF-136 y RF-137 (una ficha por negocio); RF-102 (el aviso de privacidad la nombra) |
+| Quien escribe al negocio: transparencia | No sabe que le contesta un bot | RF-139 (lo dice el primer mensaje) |
+| Quien se queda esperando | El bot pasa la conversación y nadie la ve a tiempo | RF-109 (aviso fuera del chat); RF-111 (segundo aviso a los 15 min); RF-110 (fuera de horario, sabe cuándo le contestan); RF-82 (aviso antes de que cierre la ventana); RF-107 (con el bot en pausa, el cliente contesta desde su teléfono) |
+| El cliente de la agencia | El bot habla en su nombre: una mala respuesta o una restricción de Meta le cuesta ventas; lo que el bot envía se cobra en su tarjeta | RF-119 a RF-121; RF-141 (sin mensajes que inicie el negocio salvo utilidad); RF-43 a RF-45 (frontera del número); RF-105 y RF-106 (aviso al 80 % del cupo y pausa sin reintentos); RF-140 (lo que envió y lo que le cobrará Meta, cada mes) |
+| El cliente que deja la agencia | Quedarse sin su número, su cuenta o su historial | RF-97 y RF-95 (número, cuenta y portafolio son suyos y se quedan con él); RF-142 y RF-143 (le entrega sus fichas y cifras y borra lo demás con constancia) |
+
+**Lo que ninguna firma autoriza.** Usar el texto real de las conversaciones entre clientes, o para afinar un modelo,
+daña a personas que no firmaron nada: la gente que escribe a cada negocio. Tampoco lo cubre la firma del cliente,
+que no puede consentir por sus propios clientes. Un modelo no puede olvidar a una persona que pide que la borren, y
+puede repetir lo que aprendió a otra. Por eso no hay vía de registro de riesgo: el laboratorio aceptó el rediseño
+(casos sintéticos escritos por una persona, RF-125 a RF-127), y el uso del texto real baja a «Fuera de alcance».
+
 ## Fuera de alcance
 
 - Conectar un número real, una WABA real, un anuncio, un cobro o un evento real: exige C3 y C4 firmados y gate humano.
+  (Enmienda del 2026-12-26: en el modo agencia, los números y las cuentas reales de cada cliente **entran** al
+  alcance, y siguen exigiendo C3 y C4 rehechos para la agencia y firmados, y gate humano antes del primero.)
 - Medir el agente con un LLM real (decisión 2 del laboratorio): el adaptador queda listo y dice «no medido».
 - Las fases 4 y 5 (plataforma multi-pyme con panel autoservicio, multipaís, dominio fiscal, Marketing Messages, alta
   disponibilidad). N-01 y N-02 se construyeron contra el simulador, no contra Meta.
@@ -307,6 +503,17 @@ AISIA firmada de este sistema en `.claude/gobernanza/`. El daño sobre el client
   piloto, proveedor de números, paso a Solution Partner): quedan detrás de interfaces.
 - Giros regulados (salud, finanzas, alcohol por chat) y TypeSafe (D-01, descartado).
 - La puerta de salida de OpenWA: no está en `main`.
+- (Enmienda del 2026-12-26) **Usar el texto real de las conversaciones entre clientes o para afinar un modelo**, ni
+  siquiera con la firma del laboratorio o del cliente: ver «Lo que ninguna firma autoriza» en la sección C4.
+- (Enmienda del 2026-12-26) **Una bandeja atendida por la agencia**: ningún traspaso va a la agencia (RF-108).
+- (Enmienda del 2026-12-26) **Campañas y difusiones** en el modo agencia, por la misma razón que arriba y porque una
+  restricción de Meta le apagaría al cliente su canal entero.
+- (Enmienda del 2026-12-26) **El reporte de anuncios por cliente**: lo cubre Growth NOVA (spec 037), no esta enmienda.
+- (Enmienda del 2026-12-26) **Clientes de giros regulados** (salud, finanzas, alcohol): tampoco en el modo agencia
+  (RF-99).
+- (Enmienda del 2026-12-26) **Que la agencia le pague a Meta por sus clientes**: las rutas Reseller y BSP ajeno. Cada
+  cliente paga con su tarjeta (RF-98).
+- (Enmienda del 2026-12-26) **Datos sensibles o de pago en la ficha** (RF-132).
 
 ## Criterios de finalización
 
@@ -318,6 +525,21 @@ AISIA firmada de este sistema en `.claude/gobernanza/`. El daño sobre el client
 - El paquete del piloto en `tools/ventas-whatsapp/piloto/`: C3 y C4 en borrador, propuesta de CDC del routing, esquema
   validado en efímero, decisiones abiertas con recomendación y checklist de 13 pasos para el primer número.
 - La aprobación del laboratorio de esta spec retroactiva, que es lo único que falta para darla por cerrada.
+- (Enmienda del 2026-12-26) **El modo agencia, contra el simulador**:
+  - RF-97 a RF-143, cada uno con su prueba en verde.
+  - Dos clientes sintéticos de una agencia sintética, y un contacto que escribe a los dos.
+  - Un recorrido de punta a punta: alta, conversación, traspaso al teléfono del cliente, corrección, caso, un cambio
+    que pasa los casos y se enciende con aprobación, borrado a los 30 días con el reloj desplazado, olvido a pedido y
+    salida del cliente con su constancia.
+- (Enmienda del 2026-12-26) **Antes del primer cliente real**, fuera del código:
+  - La verificación del negocio aprobada por Meta (enviada el 2026-12-25, resultado pendiente).
+  - La revisión de la app con los dos permisos.
+  - C3 y C4 rehechos para la agencia y firmados.
+  - La custodia de los tokens resuelta (P-02).
+  - El modelo real medido, con su CDC del routing.
+  - Un contrato de encargado y un texto para el aviso de privacidad del cliente.
+  - El gate humano del primer número.
+- (Enmienda del 2026-12-26) La aprobación del laboratorio de esta enmienda.
 
 ## Dudas abiertas
 
@@ -343,3 +565,24 @@ AISIA firmada de este sistema en `.claude/gobernanza/`. El daño sobre el client
   el repo. ¿Se guardan en algún sitio o basta con el guion que las regenera?]
 - [NECESITA ACLARACIÓN: los límites de la frontera son ficticios; ¿con qué tráfico y en qué semana del piloto se
   calibran?]
+
+**Del modo agencia (enmienda del 2026-12-26):**
+
+- [NECESITA ACLARACIÓN: RF-109, ¿por qué canal se avisa al cliente de un traspaso: un mensaje a su número personal,
+  un correo u otro? El aviso dentro de la misma app no basta, porque el chat se confunde con los demás.]
+- [NECESITA ACLARACIÓN: RF-111, ¿15 minutos es el plazo correcto, y el horario lo declara cada cliente al darse de
+  alta?]
+- [NECESITA ACLARACIÓN: RF-120, ¿basta la aprobación de la agencia para encender un cambio del bot, o el cliente
+  también aprueba, o solo se le avisa?]
+- [NECESITA ACLARACIÓN: RF-126, ¿8 palabras seguidas es el umbral para rechazar un caso común parecido a una
+  conversación real?]
+- [NECESITA ACLARACIÓN: RF-134, ¿en qué plazo se cumple un pedido de olvido? La ley de datos personales da 20 días
+  para responder.]
+- [NECESITA ACLARACIÓN: RF-139 propone decirlo explícito en el primer mensaje. Si se aprueba, ¿cierra también la duda
+  del saludo «Soy el asistente de…» para el laboratorio?]
+- [NECESITA ACLARACIÓN: ¿el sistema factura al cliente el servicio de la agencia, como RF-96 hacía con el BSP, o ese
+  cobro va por fuera? Va con el precio, que el laboratorio no ha fijado.]
+- [NECESITA ACLARACIÓN: el primer cliente real y el indicador con que se mide el modo agencia (por ejemplo, la tasa de
+  resolución sin traspaso o las ventas cerradas en el chat).]
+- [NECESITA ACLARACIÓN: cómo clasifica Meta un bot acotado al negocio frente a su prohibición de asistentes de
+  propósito general en México: no verificado.]
