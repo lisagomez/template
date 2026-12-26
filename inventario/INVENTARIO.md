@@ -6,17 +6,18 @@
 > Costo y clasificacion (D+I, defensibilidad) no viven aqui: se calculan con
 > `npm run inventario:exporta` y viajan al ERP (spec 014, repo publico).
 
-**93 activos** cubren **391 unidades** del repo.
+**95 activos** cubren **423 unidades** del repo.
 
 | ID | Activo | Clase | Tipo | Estado | Unidades | Ubicacion |
 | --- | --- | --- | --- | --- | ---: | --- |
+| TPL-landing-turno25 | Landing publica de Turno 25 en turno25.com: sitio estatico con la oferta (diagnostico de 30 min y piloto de 30 dias sin costo), Turnito sin IA y la agenda de Google Calendar; Worker de archivos estaticos en la cuenta de Cloudflare de la marca y su guion de despliegue | COMERCIAL | software | produccion | 1 | `sitios/turno25` |
 | TPL-conocimiento | Conocimiento del grafo: fuente unica de reglas con fuente citada, por dominio y versionada (migrado de Hermes) | CONOCIMIENTO | datos | beta | 1 | `tools/conocimiento` |
 | TPL-doctrina | Doctrina de la fabrica: instrucciones del agente, reglas y memoria de proyecto | CONOCIMIENTO | config_agentica | produccion | 18 | `AGENTS.md` |
-| TPL-especificaciones | Especificaciones y disenos: specs, PRPs, goals, SDD e investigaciones | CONOCIMIENTO | documento | produccion | 97 | `.claude/specs` |
+| TPL-especificaciones | Especificaciones y disenos: specs, PRPs, goals, SDD e investigaciones | CONOCIMIENTO | documento | produccion | 113 | `.claude/specs` |
 | TPL-design-systems | Design systems de referencia (bento, glass, neobrutalismo...) | DISEÑO | documento | produccion | 6 | `.claude/design-systems` |
 | TPL-analista-producto | Analista de producto: dolores con evidencia citada, verificador, contrato A2A no servido y corridas | FABRICA | software | beta | 2 | `scripts/analista-producto` |
 | TPL-banco-motores | Banco de motores: la idea de Gradio sin Gradio. Una funcion con esquema Zod da su pantalla de bloques y su ruta API; ejecuta con validacion de entrada y salida; generador de datos de peor caso (0.1.0) | FABRICA | software | beta | 1 | `tools/banco-motores` |
-| TPL-clis-impresos | CLIs impresos del manifiesto (externo: lo cataloga su fuente) | FABRICA | software | produccion | 5 | `cli:*` |
+| TPL-clis-impresos | CLIs impresos del manifiesto (externo: lo cataloga su fuente) | FABRICA | software | produccion | 6 | `cli:*` |
 | TPL-ejemplo-herramienta | Andamio de herramienta empaquetable (el ejemplo a copiar) | FABRICA | software | produccion | 1 | `tools/ejemplo-herramienta` |
 | TPL-empaquetador | Empaquetador de herramientas y su contrato | FABRICA | software | produccion | 3 | `scripts/empaqueta-herramienta.mjs` |
 | TPL-feature-banco | Pantalla del banco de motores (/laboratorio-banco) y su API: OCR Tesseract, codigo GS1 y peor caso por los adaptadores del repo; tarjeta de caso compartida por los laboratorios; cerrada fuera del laboratorio | FABRICA | software | beta | 2 | `src/features/banco` |
@@ -32,10 +33,10 @@
 | TPL-marca-turno25 | Marca Turno 25: design system, tokens como fuente unica y su generador (CSS de shadcn y TS de Tailwind), fuentes autoalojadas, bloque etiquetado y capturas medidas | FABRICA | software | beta | 1 | `scripts/marca` |
 | TPL-motor-ia | Motor de IA: routing por nivel, contabilidad de tokens y trayectorias de la app | FABRICA | software | produccion | 4 | `src/lib/ai` |
 | TPL-productos | El concepto de producto, su plantilla y sus manifiestos (productos/), con el gate que los cruza con el indice del portafolio y el inventario (verifica:productos) | FABRICA | software | blueprint | 2 | `productos` |
-| TPL-skills | Catalogo de skills de la fabrica | FABRICA | config_agentica | produccion | 37 | `.claude/skills` |
+| TPL-skills | Catalogo de skills de la fabrica | FABRICA | config_agentica | produccion | 38 | `.claude/skills` |
 | TPL-trayectorias | Trayectorias: trazas de ejecucion, evaluador, informe y propuestas | FABRICA | software | produccion | 4 | `scripts/trayectorias` |
 | TPL-cerebro-personal | Arbrain personal en dos lugares (demostracion en contenedores): Arbrain v0.2.10 de la etiqueta firmada, job que sincroniza solo el cerebro con union por registro y alto ante choque, red privada simulada, puerta de Cloudflare con Access validada sin conexion | INFRA | infraestructura | blueprint | 2 | `infra/cerebro-personal` |
-| TPL-despliegue | Blueprint de despliegue self-hosted (Docker, Caddy, Hetzner, Hermes) | INFRA | infraestructura | produccion | 12 | `docker-compose.yml` |
+| TPL-despliegue | Blueprint de despliegue self-hosted (Docker, Caddy, Hetzner, Hermes) | INFRA | infraestructura | produccion | 15 | `docker-compose.yml` |
 | TPL-plataforma | Plataforma de produccion Turno 25: contrato unico (zod a MCP, CLI y Agent Card), plano de control multitenant con RLS, release firmado con SSH, agente de sync con preflight en sombra y rollback por SLO, MCP remoto OAuth 2.1, A2A con aprobacion humana, trazas OTLP sin contenido y grafo de soluciones (0.7.1, laboratorio con tenants sinteticos) | INFRA | software | blueprint | 1 | `tools/plataforma` |
 | TPL-agora | Ágora: núcleo del espacio de trabajo (equipo, agentes internos y socios) con buzón, tablero, libro de costos por compromisos, aprobación de Finanzas, póliza propuesta para Contabilidad (contrato ERP-5B) y Puerta A2A cerrada; Postgres con RLS forzada, suites y sabotajes en PGlite y en Postgres real (0.1.0) | PRODUCTO | software | blueprint | 2 | `tools/agora` |
 | TPL-app-base | App SaaS base (Next.js + Supabase, PWA) | PRODUCTO | software | produccion | 6 | `src/app` |
@@ -88,6 +89,7 @@
 | TPL-feature-soporte-sap | App de Soporte SAP (/soporte-sap: laboratorio, experto, sala y chat del HIL, workspace del consultor y tablero del cliente), su contrato de negocio, su vitrina en Vercel (/vitrina/soporte-sap: los tres niveles, journey, deck, manual y la sección en vivo firmada) y la mesa del experto alojada en Cloudflare (/mesa/soporte-sap: casos propios, línea de tiempo, retro durable) | PRODUCTO | software | blueprint | 5 | `src/features/soporte-sap` |
 | TPL-feature-ventas-whatsapp | Panel del dueno (/ventas-whatsapp: bandeja con traspaso y tablero de ROAS), laboratorio del agente (/laboratorio-ventas-whatsapp) y rutas /api/ventas-whatsapp (webhook, flows, pagos, panel, a2a) | PRODUCTO | software | blueprint | 1 | `src/features/ventas-whatsapp` |
 | TPL-glosario-meta | Glosario de formulas de Meta: definicion citada, formula ejecutable y regla de agregacion, fuente unica del analisis de datos de Meta | PRODUCTO | software | blueprint | 1 | `tools/glosario-meta` |
+| TPL-grafo | Grafo regulatorio de la casa: servicio Python, Postgres propio, A2A, puente MCP por vertical y puerta | PRODUCTO | software | beta | 10 | `grafo` |
 | TPL-grafo-conocimiento | Grafo de conocimiento: motor de reglas con veredicto acotado y fail-safe tipado, en paridad con el de Hermes | PRODUCTO | software | beta | 1 | `tools/grafo-conocimiento` |
 | TPL-growth-nova | Growth NOVA de marca blanca, agent first: entrevista A2A que solo pregunta lo que falta, expediente por inquilino con fuente y huella, casos de uso vivos, kernel bayesiano (Beta-Binomial, Gamma-Poisson, Thompson, perdida esperada) calibrado contra la verdad plantada, unit economics derivado al centavo, estrategia NOVA con numeros dentro de los hechos, eleccion en los escenarios del pre-mortem con el Estratega 360, supervisor independiente, operacion en dry-run con cola HIL y ratio de automatizacion (0.1.0) | PRODUCTO | software | blueprint | 1 | `tools/growth-nova` |
 | TPL-landing-nicho | Landings de nicho a conversion para marca blanca: etapas de funnel adaptadas, resolutor de marca con reglas duras, copy de un modelo atado a promesas aprobadas, render estatico, 27 chequeos del Supervisor sobre el paquete renderizado, nucleo del editor, contactos del formulario y publicacion por fotos detras de Caddy (0.1.0) | PRODUCTO | software | blueprint | 1 | `tools/landing-nicho` |
@@ -161,7 +163,10 @@ El dueño de cada pieza (`producto`), con su estado y, si es un CLI, su grado. L
 - `inventario/`
 - `erp/*/`
 - `erp/*.md`
+- `grafo/*/`
+- `grafo/*`
 - `infra/*/`
+- `sitios/*/`
 - `AGENTS.md`
 - `CLAUDE.md`
 - `GEMINI.md`

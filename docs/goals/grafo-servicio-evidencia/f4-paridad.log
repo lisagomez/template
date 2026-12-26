@@ -1,0 +1,34 @@
+# Fase 4: paridad — 2026-12-16
+## grafo/paridad/corre.py (motor Python frente a @tu-scope/grafo-conocimiento)
+[pin] @tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9
+  1305 casos · 1305 idénticos · 0 distintos
+  motivos: {'clasificacion_dudosa': 149, 'regla': 973, 'sin_regla': 204}
+  veredictos: {'None': 353, 'bloquea': 23, 'deducible': 32, 'dudoso': 240, 'escalar_al_experto': 5, 'no_permitido': 53, 'permitido': 620}
+  por dimensión: {'contable': 41, 'contractual': 64, 'datos-personales': 56, 'estilo-guion': 102, 'fiscal': 159, 'regulatorio': 869, 'soporte_sap': 14}
+  por familia: {'acentos': 69, 'agregado': 2, 'ambito_cruzado': 1, 'exclusion': 37, 'incidente': 5, 'keyword': 575, 'parser': 218, 'regimen': 69, 'sin_fecha': 69, 'sin_regla': 16, 'varios': 8, 'vigencia': 160, 'viva': 76}
+[sintetico] sintetico@0.0.0
+  13 casos · 13 idénticos · 0 distintos
+  motivos: {'conflicto': 2, 'regla': 7, 'sin_regla': 1, 'tope_excedido': 5}
+  veredictos: {'None': 8, 'no': 3, 'quiza': 2, 'si': 2}
+  por dimensión: {'prueba': 13}
+  por familia: {'conflicto': 1, 'empate_keyword': 1, 'empate_rectora': 1, 'regimen': 1, 'sin_regla': 1, 'tope': 7, 'varios': 1}
+distintos declarados: 0 · SIN declarar: 0 · declarados que ya no difieren: 0
+exit=0
+## Contrapruebas: cada sabotaje del motor Python tiene que salir en rojo
+sabotaje orden: exit=1 · distintos declarados: 0 · SIN declarar: 3 · declarados que ya no difieren: 0
+sabotaje tope: exit=1 · distintos declarados: 0 · SIN declarar: 5 · declarados que ya no difieren: 0
+sabotaje fail-safe: exit=1 · distintos declarados: 0 · SIN declarar: 201 · declarados que ya no difieren: 0
+sabotaje razon: exit=1 · distintos declarados: 0 · SIN declarar: 64 · declarados que ya no difieren: 0
+## grafo/paridad/frente_a_hermes.py (frente al motor de Hermes en e122f54, sus 17 dominios)
+{
+  "hermes": "hermes-os-a2a@e122f54 (@tu-scope/conocimiento@0.2.0 sha256:73023d9638ea300ea30f0273def9bdbc06512908ada0426fc04e8e12e42909bf)",
+  "servicio": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9",
+  "casos": 784,
+  "identicos": 784,
+  "solo_orden": 0,
+  "contenido": [],
+  "contenido_sin_declarar": [],
+  "declaradas_que_ya_no_difieren": [],
+  "solo_orden_declarado": 0
+}
+exit=0

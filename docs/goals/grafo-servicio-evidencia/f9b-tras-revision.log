@@ -1,0 +1,52 @@
+# Tras los hallazgos del revisor fresco: el perfil grafo otra vez en vivo — 2026-12-16
+Redes por vertical (grafo-negocio, grafo-clientes), bitácora con dueño sin login, puerta en su propio perfil.
+## Estado y frontera
+grafo Up 22 seconds (healthy)
+grafo-a2a-clientes Up 58 seconds (healthy)
+grafo-a2a-negocio Up 57 seconds (healthy)
+grafo-db Up 58 seconds (healthy)
+puente-grafo-clientes Up 58 seconds (healthy)
+puente-grafo-negocio Up 57 seconds (healthy)
+puertos publicados: 0
+dueños: bitacora=grafo_bitacora conocimiento=grafo_migrador 
+roles: grafo_bitacora login=false super=false bypassrls=false;grafo_clientes login=true super=false bypassrls=false;grafo_migrador login=true super=false bypassrls=false;grafo_negocio login=true super=false bypassrls=false;grafo_servicio login=true super=false bypassrls=false;
+desde la red interna hacia grafo-a2a-negocio: no alcanza (URLError)
+## Servicio
+GET /health → (200, {'status': 'ok', 'db': 'ok', 'reglas': 104, 'identidad': '@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'})
+GET /openapi.json → 200, título grafo, rutas: ['/categorias', '/dimensiones', '/dominios', '/evaluaciones', '/evaluaciones/{ident}', '/evaluaciones/{ident}/reproduccion', '/health', '/jurisdicciones', '/reglas', '/salud-conocimiento']
+POST /evaluaciones [fiscal] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "Honorarios de consultoria fiscal", "motivo": "regla", "veredicto": "deducible", "cita": "publica", "dominio": "mx-deducibilidad", "fuente": "MX-LISR-27-V"}
+POST /evaluaciones [contable] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "laptop para el contador", "motivo": "regla", "veredicto": "dudoso", "cita": "publica", "dominio": "mx-registro-contable", "fuente": "MX-NIF-C6-ACTIVO-FIJO"}
+POST /evaluaciones [contractual] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "clausula de confidencialidad", "motivo": "regla", "veredicto": "dudoso", "cita": "publica", "dominio": "mx-clausulas-contractuales", "fuente": "MX-LFPDPPP2025-20-CONFIDENCIALIDAD"}
+POST /evaluaciones [datos-personales] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "correo personal de titular", "motivo": "regla", "veredicto": "dudoso", "cita": "publica", "dominio": "mx-datos-personales-prospeccion", "fuente": "MX-LFPDPPP2025-14-17-CONTACTO-PF"}
+POST /evaluaciones [regulatorio] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "Uso de drones para delivery en Mexico", "motivo": "regla", "veredicto": "permitido", "cita": "publica", "dominio": "mx-drones-de-reparto", "fuente": "MX-LAC-30-REGISTRO-RPAS"}
+POST /evaluaciones [soporte_sap] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "dump MESSAGE_TYPE_UNKNOWN", "motivo": "regla", "veredicto": "escalar_al_experto", "cita": "interna", "dominio": "sap-soporte", "fuente": null}
+POST /evaluaciones [estilo-guion] → 200 identidad='@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9'
+    {"descripcion": "el mejor del mundo", "motivo": "regla", "veredicto": "bloquea", "cita": "interna", "dominio": "mx-guion-documental", "fuente": null}
+POST sin regla → 200 {"descripcion": "compra de flores para la oficina", "motivo": "sin_regla", "veredicto": null, "cita": "publica", "dominio": null, "fuente": null}
+POST sin token → 401 {'tipo': 'no_autorizado', 'detalle': 'falta el token de una vertical (Authorization: Bearer …)'}
+GET /salud-conocimiento → 200 reglas=104 vencidas=1 alerta=False cortes=19 (el más viejo: {'dominio': 'mx-agentes-de-seguros', 'corte': '2026-07-10', 'dias': 159}) source_versions=['@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9']
+POST reproduccion → (200, {'id': '729f3b4f-44c2-4fe9-a1e7-a536dd38db5e', 'identidad': '@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9', 'reproducida': True})
+GET /evaluaciones como clientes → 200, 0 filas (todas las de arriba son de negocio)
+## A2A negocio
+Agent Card → 200 grafo-a2a v2.0.0, skill evaluar-impacto-regulatorio
+tarea pública (fiscal) → {"estado": "TASK_STATE_COMPLETED", "razon": null, "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "concepto": {"descripcion": "Honorarios de consultoria fiscal", "motivo": "regla", "veredicto": "deducible", "cita": "publica", "dominio": "mx-deducibilidad", "fuente": "MX-LISR-27-V"}}
+tarea interna (soporte_sap) → {"estado": "TASK_STATE_COMPLETED", "razon": null, "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "concepto": {"descripcion": "dump MESSAGE_TYPE_UNKNOWN", "motivo": "regla", "veredicto": "escalar_al_experto", "cita": "interna", "dominio": "sap-soporte", "fuente": null}}
+## MCP negocio
+tools/list → ['descubrir_grafo', 'evaluar']
+tools/call evaluar [regulatorio] → isError=False: {
+tools/call evaluar [soporte_sap] → isError=False: {
+## Hermes fijado, cada vertical desde su red
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"estado": "TASK_STATE_COMPLETED", "id": "86b29dce-b288-4b36-89ab-0412558ff876", "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "veredicto": "permitido", "motivo": "regla", "fuente": "MX-LAC-30-REGISTRO-RPAS"}
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"estado": "TASK_STATE_COMPLETED", "id": "a68645f8-edad-4d58-a6c5-e959cc08d0ef", "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "veredicto": "escalar_al_experto", "motivo": "regla", "fuente": null}
+bitácora: clientes|1 negocio|13 
+## Grafo caído
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"error": "{\n \"estado\": \"TASK_STATE_FAILED\",\n \"razon\": \"grafo no disponible: ConnectError\"\n}"}

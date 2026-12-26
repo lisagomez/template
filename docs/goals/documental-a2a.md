@@ -1,5 +1,7 @@
 # Estudio documental por A2A — Spec
 
+> **Spec**: `.claude/specs/032-estudio-documental-a2a/` (retroactiva del 2026-12-25).
+
 > Compilado con `/goal-compiler` el 2026-11-18. Forma: **GRAFO** (4/4 en el diagnóstico).
 > Grafo: `docs/goals/documental-a2a-grafo.json` · Plan derivado: sección «Plan de orquestación», abajo.
 > Decisiones del laboratorio en la compilación: **local primero** (voz Piper, visuales por código,

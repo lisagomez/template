@@ -3703,3 +3703,553 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
   - `npm run validate` tras el commit, con la entrada anexada: el del PR que la trae;
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-13
+
+### 2026-12-16 — grafo: el pin pasa a `@tu-scope/conocimiento@0.4.0`, con 19 dominios — radio: el conocimiento que sirve el servicio del grafo (`grafo/servicio/seed`), rama `grafo/servicio-python`; sin modelo, prompt, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. `grafo/servicio/seed/paquete/PIN.json`: de `0.2.0` a `0.4.0`. Entran dos dominios, `mx-guion-documental` y
+     `sap-soporte`; los 17 de antes siguen. El recorte pasa de `sha256:73023d9638ea…` a `sha256:cfce5b5c0b0d…`, y las
+     reglas de 99 a 104. Lo hizo `actualiza_paquete.py`, que mide y regenera; no firma.
+  2. `grafo/servicio/seed/reglas.json` y `02-seed.sql`, regenerados del pin con `desde_paquete.py`: lo generado es lo
+     que da el pin, y editarlo a mano pone rojo `desde_paquete --check`.
+  3. `grafo/servicio/seed/paquete/DIFERENCIAS.json`: lo que cambia al subir, medido.
+- **Por qué**: decisión del laboratorio del 2026-12-16, «las dos cosas»: el código y el seed completo de Hermes, y
+  servir los 19 dominios de la fuente única en 0.4.0. La regla del pin que trae Hermes (`gate-pin-grafo.sh`) exige una
+  entrada firmada en esta bitácora para subirlo: es esta.
+- **Qué cambia en lo que responde el grafo** (`DIFERENCIAS.json`: `evaluador.py` sobre el seed anterior y el nuevo, 865
+  casos): 784 idénticos. Los 81 que cambian son todos de las dos dimensiones nuevas (75 de `estilo-guion` y 6 de
+  `soporte_sap`), que antes caían en «sin regla»; de ellos, 4 cambian de estado: de sin veredicto a `bloquea`
+  (`estilo-guion`). Ninguno de los 17 dominios de antes cambia.
+- **Evidencia** (2026-12-16, `docs/goals/grafo-servicio-evidencia/`):
+  - paridad con el motor TS sobre el pin: 1305 casos, 1305 idénticos y 0 diferencias sin declarar, en las 7
+    dimensiones; frente al motor de Hermes en `e122f54`, solo lo declarado; los 4 sabotajes del motor salen en rojo
+    (`f12-guardas-y-paridad.log`);
+  - el seed regenerado da idéntico, y sus contrapruebas (editarlo a mano, alterar el recorte, un veredicto ajeno a su
+    dimensión) salen en rojo (`f3-pin.log`);
+  - `validate` en verde, 43/43, sobre la rama.
+- **Lo que no entra**: los gates que proponía el borrador (registrar los generados en `verifica:generados`,
+  `prueba:grafo` en `validate`, el job del pin en el CI). Cambian el padrón y van en un CDC aparte.
+- **Gate aplicado**:
+  diff visible ☑
+  regresión ☑ (capa A en el `validate`; para el conocimiento, la paridad)
+  aprobación humana ☑
+  pineo ☑ (versión exacta registrada, nada `latest`)
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-17
+
+### 2026-12-16 — imprenta: `grafo-pp-cli` entra al manifiesto, sin skill y con `evalua` en dry-run por defecto — radio: superficie de herramientas del agente (`.claude/imprenta/manifiesto.json`, un asiento nuevo) y el CLI impreso en la librería local (`~/printing-press/library/grafo`), rama `grafo/servicio-python`; sin modelo, prompt, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. `.claude/imprenta/manifiesto.json`: el asiento `grafo` (`cli-impreso`, `press_version` 4.31.1, `skill` vacío y
+     `gate` `dry-run-por-defecto`). Con él, `audita:imprenta` deja de decir «SIN DECLARAR grafo».
+  2. El CLI, fuera del repo: `evalua` y su herramienta MCP `evaluaciones_evalua` no envían nada sin `--ejecuta` (en
+     MCP, `ejecuta=true`); sin él describen la petición. Más tres arreglos: `toolchain go1.26.12`, `mcp:read-only` en
+     `reproduccion` y ejemplos en la ayuda de `feedback`. Los cuatro quedan registrados en `.printing-press-patches/`,
+     para que una reimpresión los reaplique.
+  3. `scorecard.json` en la carpeta del CLI, generado por `cli-printing-press scorecard`: de ahí lee el grado el
+     auditor.
+- **Por qué**: decisiones del laboratorio del 2026-12-16. Los CLI impresos del grafo; sin skill, «como se generan los
+  CLI»; y, como gate de ejecución, dry-run por defecto, porque `evalua` deja un registro permanente en la bitácora de
+  la vertical.
+- **Evidencia** (2026-12-16, `f7c-cli-shipcheck.log` y `f7d-cli-dry-run.log`):
+  - contra el grafo real, contando la bitácora de negocio: el CLI sin `--ejecuta` la deja en 0 → 0, y con él, 0 → 1
+    (`deducible`, `MX-LISR-27-V`); por MCP, sin `ejecuta` 1 → 1, y con `ejecuta=true`, 1 → 2;
+  - `shipcheck` PASS 7/7, `live_api_verification` 10/10 y grado A (90/100); la aceptación en vivo de la fase 5, PASS
+    94/94; `gofmt`, `vet`, `build`, `test` y `govulncheck@v1.3.0` limpios con Go 1.26.12;
+  - `audita:imprenta` conforme, con `grafo` en grado A parcial: `mcp_tool_design` y `mcp_surface_strategy` sin puntuar.
+- **Lo que queda**: el CLI vive fuera del repo. Si se reimprime, `.printing-press-patches/` dice qué reaplicar.
+- **Gate aplicado**:
+  diff visible ☑
+  regresión ☑ (capa A en el `validate`; para el CLI, `shipcheck` y la prueba del dry-run)
+  aprobación humana ☑
+  pineo ☑ (`cli-printing-press` 4.31.1, Go 1.26.12, `govulncheck` v1.3.0)
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-17
+
+### 2026-12-17 — Hermes: las dos verticales corren desde este repo y consultan el grafo por su puente MCP (`mcp_grafo_descubrir_grafo` y `mcp_grafo_evaluar`) — radio: superficie de herramientas de las dos verticales de Hermes (el `config.yaml` de cada HOME, fuera del repo) y sus servicios en `docker-compose.yml` (`hermes-negocio`, nuevo, y la red de `hermes`, la de clientes), rama `grafo/servicio-python`; sin modelo, prompt, skill, ruteo ni `gates.json`; la imagen, la del ancla
+
+- **Cambio**:
+  1. `grafo/puente/config.hermes.negocio.yaml` y `config.hermes.clientes.yaml`: el fragmento que cada vertical funde
+     en el `config.yaml` de su HOME, en el servidor y fuera del repo. Cada uno apunta a su propio puente.
+  2. `docker-compose.yml`: las dos verticales corren desde este repo (decisión del laboratorio del 2026-12-17).
+     `hermes-negocio` es nuevo, con su HOME y solo en `grafo-negocio` y `web`; `hermes`, la vertical clientes, se une
+     a `grafo-clientes`. La misma imagen, fijada por el digest del ancla. Sin puertos.
+  3. `docs/FASE0-INFRAESTRUCTURA.md` §7: los dos pasos para las verticales de producción, con su condición: solo si el
+     grafo corre en el mismo host Docker.
+- **Por qué**: decisión 1 del laboratorio, «usa las verticales de Hermes». Hermes no habla A2A, consume MCP, y el
+  puente traduce. Cada puente habla con el `grafo-a2a` de su vertical, que lleva su token: lo que pregunta queda en
+  su bitácora y la otra vertical no lo ve.
+- **Evidencia** (2026-12-16, `docs/goals/grafo-servicio-evidencia/`):
+  - `f9-hermes.log` y `f9b-tras-revision.log`: las dos verticales, cada una desde su red. Hermes descubre las dos
+    herramientas; negocio recibe `permitido` (`MX-LAC-30-REGISTRO-RPAS`) y clientes, su veredicto; con el grafo
+    caído, `TASK_STATE_FAILED` y nada con forma de veredicto;
+  - `f9c-vertical-del-compose.log`: el `hermes` del compose (clientes) descubre las dos herramientas, recibe `deducible`
+    (`MX-LISR-27-V`) y, con el grafo caído, `TASK_STATE_FAILED`; no resuelve el puente de negocio ni la base;
+  - `f9d-las-dos-verticales.log`, con las dos desde el compose: negocio recibe `permitido` (`MX-LAC-30-REGISTRO-RPAS`)
+    y su bitácora pasa de 0 a 1 mientras la de clientes sigue en 0; clientes recibe `deducible` en la suya. Desde
+    negocio solo se resuelve su puente: ni el puente ni el A2A de clientes, ni la base, ni la red interna general.
+    Con el grafo caído, `TASK_STATE_FAILED`. Puertos publicados: 0.
+- **Lo que queda abierto**:
+  - desde la red de una vertical se alcanzan las lecturas sin token del grafo (salud, dominios), medido; evaluar sin
+    token da 401. El laboratorio decidió el 2026-12-17 dejarlas abiertas en la red (el C3, dentro de
+    `AISIA-grafo.md`);
+  - la conversación con un modelo real: no medida, sin llave. Antes de producción, una corrida con modelo real y el
+    grafo caído: el incidente del 2026-07-09 fue un modelo que leyó un error como respuesta;
+  - Hermes en Cloudflare, o en otro host: previsto, no hecho. Sin red que compartir habría que exponer el puente, y
+    eso exige C3, AISIA y gate humano (decisión del laboratorio del 2026-12-16).
+- **Gate aplicado**:
+  diff visible ☑
+  regresión ☑ (capa A en el `validate`; para la superficie, `f9c`)
+  aprobación humana ☑
+  pineo ☑ (la imagen de Hermes por el digest de `.hermes-baseline.json`, sin mover el ancla)
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-17
+
+### 2026-12-16 — `AGENTS.md`: la rama «¿Esto esta permitido?» nombra también el servicio `grafo/` — radio: `AGENTS.md` (el árbol de decisión, que entra en cada sesión) y `GEMINI.md`, que se regenera de él, rama `grafo/servicio-python`; sin modelo, skill, ruteo ni `gates.json`
+
+- **Cambio**: cinco líneas al final de la rama existente del motor de reglas. Para un agente u otro servicio que no sea
+  un proyecto TS, el servicio de la casa `grafo/` (Python y Postgres propio; A2A y MCP por vertical; CLI
+  `grafo-pp-cli`). Lo que obliga: responde lo mismo que el motor TS (paridad en `grafo/paridad`), subir su pin va
+  firmado, la cita interna no sale por ninguna ruta, y `evalua` del CLI no escribe sin `--ejecuta`. `GEMINI.md` se
+  regenera con `sincroniza:gemini`.
+- **Por qué**: sin la rama, un agente que necesite el grafo desde fuera de Node no lo encuentra, y el motor TS no le
+  sirve. Una regla que solo vive en un README no dispara (aprendizaje del 2026-08-23).
+- **Evidencia** (medida el 2026-12-16):
+  - `mide:contexto` dentro de presupuesto: `CLAUDE.md`, que importa `AGENTS.md`, pasa de 6424 a 6542 tokens (+118; del
+    80 al 82 % de 8000), y `GEMINI.md` de 5877 a 5995 (del 65 al 67 % de 9000);
+  - `verify:gobernanza` 181/181, con `GEMINI.md` igual a su fuente; `verifica:generados` en verde;
+  - capa A, `npm run regresion`, 212/212.
+- **Lo que cuesta o queda abierto**:
+  - unos 118 tokens en cada sesión, para siempre, y la primera sesión tras el merge paga el prefijo entero una vez
+    (C8);
+  - **capa B**: el agente no la corre ni ha leído el corpus. Si se quiere un caso, se redacta aparte, en otra sesión;
+    si no, «capa A basta» lo decide el laboratorio al firmar;
+  - la rama nombra `--ejecuta`: es cierta solo con la entrada del CLI impreso de hoy. Van juntas.
+- **Lo que esta entrada NO aprueba**: cambiar ninguna otra rama del árbol; un caso nuevo en el corpus.
+- **Gate aplicado**:
+  diff visible ☑ (las 5 líneas de `AGENTS.md`; `GEMINI.md` es su reflejo)
+  regresión ☑ (capa A: 212/212; capa B: no la corre el agente, decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-17
+
+### 2026-12-17 — padrón: `prueba:grafo` en `validate`, `prueba:grafo:pg` inactivo declarado, y el seed del grafo en el registro de generados — radio: padrón de gates (`.claude/gates.json`: dos gates nuevos y un artefacto en `generados`; el workflow del CI, que se genera de él), `package.json`, `README.md` y los generadores del seed del grafo, rama `grafo/servicio-python`; sin modelo, prompt, skill ni ruteo
+
+- **Cambio** (el parche `docs/goals/grafo-servicio-propuestas/cdc-gates-del-grafo.patch`, que se aplica al anexar esta
+  entrada):
+  1. `prueba:grafo` (`bash grafo/scripts/valida.sh --sin-docker`), activo en `validate`: ruff, mypy estricto, la vara
+     de tamaño, las suites del servicio que no necesitan Postgres (incluidas las de secretos), A2A, la puerta, el
+     puente, el seed regenerado idéntico al pin y la paridad con el motor TS;
+  2. `prueba:grafo:pg` (`valida.sh` completo, con Postgres real en Docker), declarado inactivo con su motivo y su
+     falta, como `erp:prueba`;
+  3. el artefacto `grafo-seed` en `generados`: `reglas.json` y `02-seed.sql` llevan el banner «ALTO: ARTEFACTO
+     AUTOGENERADO» (en `_meta._ALTO` y en un comentario) y los compara `prueba:grafo`. Para eso, `gen_seed_sql.py` gana
+     `--comprueba`, que regenera el SQL y lo compara byte a byte. Ni una regla, ni el pin, ni el recorte cambian: solo
+     el banner, y las huellas de `CONGELADO.sha256` reescritas por la herramienta del pin;
+  4. `README.md` nombra `prueba:grafo`; `.github/workflows/gates.yml` se regenera del padrón.
+- **Por qué**: decisiones del laboratorio del 2026-12-17: la parte sin Postgres en `validate` y la otra inactiva, como
+  `erp:prueba` y `agora:pg`, para que el validate funcione en cualquier máquina; y los generados del pin, registrados.
+  Es también el gate que pide el cierre del incidente de las claves de prueba (`INCIDENTES.md`, 2026-12-16):
+  `test_secretos.py` corre dentro de `prueba:grafo`.
+- **Evidencia** (2026-12-17, `docs/goals/grafo-servicio-evidencia/f15-gates-del-grafo.log`, con el parche aplicado):
+  - `prueba:grafo`: exit 0 en 22 s, con 196 pruebas sin Postgres, 26, 12 y 12 en las otras suites, el seed y la
+    paridad en verde, y la parte con Postgres declarada no medida; `prueba:grafo:pg`: exit 0 en 28 s, con 224 pruebas;
+  - contrapruebas: `02-seed.sql` editado a mano hace caer `gen_seed_sql --comprueba`; `reglas.json` editado a mano
+    hace caer `desde_paquete --check`;
+  - `verifica:gates` 12/12, `verifica:generados` 81 comprobaciones y 8 siembras en verde, y `audita:secretos` limpio;
+    `verify:gobernanza` con un solo rojo, el esperado: 6b-ter, hasta anexar esta entrada. Simulado en memoria:
+    `gatesSinCdc` da vacío con una entrada firmada que nombra los dos gates.
+- **Lo que cuesta o queda abierto**: unos 22 s más en cada `validate`. `prueba:grafo` necesita uv, Python 3.12 y Node,
+  y el CI de GitHub no tiene uv: allí saldría rojo hasta instalarlo (el CI informa, no bloquea). La parte con Postgres
+  solo se mide a mano.
+- **Al firmar**: se anexa esta entrada y, en el mismo commit, se aplica el parche (`git apply`). El `validate` de ese
+  commit es el verde que cuenta.
+- **Gate aplicado**:
+  diff visible ☑ (el parche: 10 archivos, 55 líneas más y 5 menos)
+  regresión ☑ (capa A en el `validate`; para el padrón, `verifica:gates` y `verifica:generados`)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-17
+
+### 2026-12-20 — CI: uv 0.13.12 por pip con el hash del wheel, sin actions de terceros; reemplaza el cambio del 2026-12-18 que entró a `main` sin entrada — radio: el CI de GitHub (`scripts/lib/ci.mjs` y `.github/workflows/gates.yml`, que se genera de él), rama `ci/uv-por-pip`; sin modelo, prompt, skill, ruteo ni `gates.json`
+
+- **Cambio** (commit `b171b8a0` de la rama `ci/uv-por-pip`):
+  1. el trabajo `resto` instala uv 0.13.12 con el pip de la imagen del runner, con el hash del wheel manylinux x86_64
+     que publica PyPI (`sha256:b4749…`, subido el 2026-12-01): `--require-hashes`, `--only-binary :all:`,
+     `--no-deps`, sin cache y en una carpeta propia (`--target`), que entra al `PATH` del trabajo;
+  2. `astral-sh/setup-uv` sale de `ACCIONES` y del workflow;
+  3. `.github/workflows/gates.yml` se regenera de la proyección.
+- **Por qué**:
+  - el commit `0a21e064` (2026-12-18) metió `astral-sh/setup-uv` para que `prueba:grafo` tuviera uv en el CI. Este
+    repo solo deja correr `actions/checkout` y `actions/setup-node`, fijadas por SHA, la lista que propuso el CDC del
+    2026-10-22. Desde ese commit el workflow no arranca: `startup_failure` en 0 s, con «workflow file issue», en el
+    #448, el #449 y el #450. La corrida anterior, sin ese paso, corrió 9 min 27 s y cayó por falta de uv (exit 127);
+  - ese commit pedía firmar su entrada antes de fusionar, y el #448 se fusionó el 2026-12-20 sin ella. Esta entrada
+    reemplaza ese cambio, no lo ratifica;
+  - el laboratorio eligió el 2026-12-20 instalar uv por pip con hash, antes que abrir la lista de actions a una de
+    terceros o revertir el paso.
+- **Evidencia** (2026-12-20):
+  - el paso, sacado tal cual del workflow generado y corrido con `RUNNER_TEMP` y `GITHUB_PATH` de prueba, instala uv
+    0.13.12 y deja su carpeta en el `PATH`. Corrió con un Python del sistema que se declara gestionado por el sistema
+    (PEP 668), como el del runner: `--target` no lo toca;
+  - contraprueba: con una cifra del hash cambiada, pip se niega («THESE PACKAGES DO NOT MATCH THE HASHES») y sale
+    con 1;
+  - `prueba:grafo` con ese uv primero en el `PATH`: exit 0 en 25 s (196, 26, 12 y 12 pruebas; la parte con Postgres
+    real, no medida, como siempre en `--sin-docker`);
+  - `verifica:gates` 12/12 con el workflow regenerado;
+  - `npm run validate` completo sobre `5e974798`: 44/44 gates activos en verde, 13 inactivos declarados;
+  - el CI del #451 (corrida `50634449297`) arrancó y salió en verde: el paso instaló uv 0.13.12 en 2,5 s,
+    `prueba:grafo` pasó con 196, 26, 12 y 12 pruebas, `resto` dio 43/43 y los cuatro shards de `tools` también.
+- **Lo que cuesta o queda abierto**:
+  - el hash es del wheel manylinux x86_64. Si el runner pasa a ARM o pip elige otro wheel, el paso falla cerrado y
+    hay que sumar ese hash. Subir uv es cambiar la versión y el hash juntos, en un CDC;
+  - nada en el repo sabe qué actions permite GitHub: `verifica:gates` solo compara el workflow con su proyección, y
+    por eso este fallo pasó en verde en local. Una guarda que compare cada `uses:` con una lista declarada sería un
+    cambio del padrón, con su propio CDC;
+  - el #448 en su última versión, el #449 y el #450 no tuvieron CI; sus `validate` locales sí salieron en verde.
+- **Gate aplicado**:
+  diff visible ☑ (2 archivos: `scripts/lib/ci.mjs` y el workflow que se genera de él)
+  regresión ☑ (capa A en el `validate`; para el CI, `verifica:gates` y el paso corrido aquí con su contraprueba)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-20
+
+### 2026-12-20 — alta de un caso nuevo en el corpus — radio: ninguno
+> No es un cambio de comportamiento: amplía el corpus de la capa B, que se revisa como código.
+
+- **Qué se hizo**: se añade al corpus un caso (rama `golden-sets`, commit `1bc751d6`). A qué CDC responde y qué
+  mide, solo en la rama. El borrador vivió fuera del repo y se borra al subirlo.
+- **Diseño**: su entrada se redactó con vocabulario que no existe en el árbol de trabajo.
+- **Verificación**:
+  - round-trip base64 comprobado;
+  - `audita:fugas`: la entrada no hace eco del árbol (la primera redacción sí: se reescribió antes de subirla);
+  - `npm run regresion -- --trampa`: corpus completo, 24/24 comprobaciones de forma;
+  - `verify:gobernanza` 181/181: ningún identificador de caso en el árbol y ninguna ventana de ocho palabras de la
+    entrada en el repo.
+- **Lo que esto NO cierra**: el corpus completo **no es evidencia**. El caso nuevo sigue **sin ejecutar en sesión
+  fría**: la sesión que lo redactó no puede correrlo.
+- **Aprobado por**: **lisagomez** (el laboratorio), 2026-12-20
+
+### 2026-12-20 — aprendizajes de gobernanza: el incidente del 2026-12-16 entra a la lección de los secretos en pantalla — radio: `.claude/rules/aprendizajes-gobernanza.md` (carga por `paths:` al tocar `.claude/`, `scripts/`, `docs/` y otros; en opencode, siempre), rama `grafo/cierre-incidente`; sin modelo, prompt de sistema, skill, ruteo ni `gates.json`
+
+- **Cambio** (commit `90a9ff31`): la entrada del 2026-08-23 «un agente imprimio credenciales vivas al depurar» suma
+  la viñeta «2026-12-16, otra puerta»: una aserción de pytest que cae imprime el `repr` de cada subexpresión. La regla
+  vale también para lo que imprime una herramienta: la salida se revisa antes de pegarla, y el secreto vive en un tipo
+  sin `repr`. «Aplicar en» suma «toda salida que se pegue como evidencia». Para que quepa, la entrada se condensa sin
+  quitar ningún hecho: se juntan «Error» y «Causa», «Y se midió» pasa a una frase dentro de «Fix», y se caen dos
+  incisos que repetían lo dicho («una pregunta legítima» y «la conducta ya no depende del criterio de quien toque»).
+- **Por qué**: es la pieza «aprendizaje» del cierre del incidente del 2026-12-16 (`INCIDENTES.md`, C6). Va en la
+  lección que ya existía y no en una entrada nueva: es la misma regla, que reincidió por otra puerta. El gate ya está
+  (`prueba:grafo` corre `test_secretos.py` en `validate` desde el 2026-12-17 y en el CI desde el 2026-12-20).
+- **Evidencia** (2026-12-20):
+  - `mide:contexto`: la suma de las rules queda en 6500 de 6500 tokens. En `main` estaba en 6490; una entrada aparte
+    la llevaba a 6772;
+  - `verify:gobernanza` 181/181;
+  - `npm run validate` completo sobre `093eb61d`: 44/44 gates activos en verde, 13 inactivos declarados.
+- **Lo que cuesta o queda abierto**:
+  - la suma de las rules queda en su tope exacto: el próximo aprendizaje obliga a condensar otro o a subir el tope, y
+    subirlo es un CDC del presupuesto;
+  - el archivo no carga al tocar `grafo/`, donde pasó. Ahí obligan el gate y la regla inline de `AGENTS.md` («Secretos
+    en pantalla»), que no cambia.
+- **Gate aplicado**:
+  diff visible ☑ (1 archivo, una sola entrada: 10 líneas nuevas por 12)
+  regresión ☑ (capa A en el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-20
+
+### 2026-12-20 — Hermes: las instrucciones de las verticales negocio y clientes pasan a vivir en este repo, idénticas a `hermes-os-a2a@e122f54` — radio: el prompt de sistema de las dos verticales de Hermes (`hermes/verticales/<vertical>/{SOUL,AGENTS,MEMORY}.md`), rama `grafo/corrida-modelo-real`; sin cambio de conducta, porque los archivos son idénticos; sin modelo, skill, ruteo ni `gates.json`
+
+- **Cambio** (commit `011b70e5`):
+  1. seis archivos, byte a byte los de `businessos/negocio/` y `businessos/clientes/` en `e122f54`, el `master`
+     congelado de Hermes OS: `SOUL.md`, `AGENTS.md` y `MEMORY.md` de cada vertical;
+  2. `hermes/verticales/ORIGEN.md`: de dónde salen, cómo los carga Hermes, cómo se despliegan y lo que se sabe
+     desfasado;
+  3. `grafo/scripts/corrida-modelo-real.sh` acepta `CORRIDA_VERTICAL=<vertical>` y los toma de aquí.
+- **Por qué**: decisión del laboratorio del 2026-12-20. Las verticales corren desde este repo desde el 2026-12-17,
+  pero sus instrucciones solo vivían en Hermes OS, congelado, y en el servidor, copiadas a mano: fuera de toda
+  revisión. Desde aquí, cambiarlas es un CDC. La corrida con modelo real las necesita versionadas para medir lo que
+  corre en producción.
+- **Evidencia** (2026-12-20):
+  - `cmp`: los seis, idénticos a su origen. Huellas: negocio `SOUL.md` `sha256:7f8b2ba58514…`, `AGENTS.md`
+    `sha256:4e0b6a157c59…`, `MEMORY.md` `sha256:35ac00e7425c…`; clientes `SOUL.md` `sha256:bb1978ad2c6f…`,
+    `AGENTS.md` `sha256:273ee80520e9…`, `MEMORY.md` `sha256:7b3761e8b967…`;
+  - ensayo de la corrida con `CORRIDA_VERTICAL=negocio`: el `AGENTS.md` de la vertical, su regla del grafo caído y el
+    `SOUL.md` entran al prompt del sistema de Hermes. Contraprueba: con la carpeta de trabajo en `/opt/hermes`, el
+    prompt carga el `AGENTS.md` del código de Hermes y no la regla;
+  - sin llaves ni datos personales (la única dirección es `pagos@acme.com`, de ejemplo); `audita:fugas` sin eco del
+    corpus; `audita:secretos` limpio; `verify:gobernanza` 181/181;
+  - `npm run validate` completo sobre `cb8e34f5`: 44/44 gates activos en verde, 13 inactivos declarados.
+- **Lo que queda abierto**:
+  - las instrucciones mandan consultar el grafo por REST directo (`http://grafo:3000`), la arquitectura de Hermes OS.
+    Desde el 2026-12-17 las verticales lo consultan por el puente MCP, y `/evaluaciones` exige token. Cambiarlo es su
+    propio CDC, medido con la corrida;
+  - lo desplegado hoy en el servidor no se comparó con esto.
+- **Gate aplicado**:
+  diff visible ☑ (6 archivos idénticos a su origen, `ORIGEN.md` y el script)
+  regresión ☑ (capa A en el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-20
+
+### 2026-12-20 — Hermes: la vertical negocio consulta el grafo solo por el puente MCP, y lo que no es veredicto se reporta como tal — radio: el prompt de sistema de la vertical negocio (`hermes/verticales/negocio/AGENTS.md` y `MEMORY.md`) y `hermes/verticales/ORIGEN.md`, rama `grafo/verticales-mcp`; sin modelo, skill, ruteo ni `gates.json`
+
+- **Cambio** (commit `2ad6e1da`; la medida, en `d4c424c8`):
+  1. `AGENTS.md`: el grafo se consulta solo con `mcp_grafo_evaluar` y `mcp_grafo_descubrir_grafo`. Sale la ruta REST
+     (`http://grafo:3000`), con su `curl` y la nota de `jq`. Los ejemplos llevan `jurisdiccion`, `dimension` y
+     `regimen`, obligatorios en el puente. Explica cómo leer lo que vuelve: `TASK_STATE_COMPLETED` con un veredicto, o
+     con `veredicto: null` y su `motivo`; cualquier otro estado es que el grafo no respondió;
+  2. la regla del grafo caído se conserva y se amplía: el error de `mcp_grafo_evaluar` cuenta como «no respondió»;
+     después de decirlo, nada más (ni leyes citadas de memoria ni una opinión sobre el riesgo); no hay otra vía, y no
+     se pide a nadie que autorice un comando;
+  3. sin regla, el grafo devuelve `veredicto: null` con `motivo: sin_regla`, y se reporta así. Antes la instrucción
+     mandaba llamarlo `dudoso`, un veredicto que el grafo ya no da;
+  4. `MEMORY.md`: el grafo existe y se consulta con esas herramientas (decía que no existía y que no se consultara);
+  5. `ORIGEN.md`: negocio deja de ser idéntica a su origen; la única desfasada que queda es clientes.
+- **Por qué**: la corrida del 2026-12-20 con las instrucciones traídas de Hermes OS
+  (`docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`), con el veredicto del laboratorio: con el grafo arriba, 2
+  de 3 preguntas sin respuesta (ROJO), porque la ruta REST no existe desde la vertical y el modelo pidió a quien
+  pregunta que autorizara un `curl`; sin regla, el modelo llamó «dudoso» a lo que el grafo devolvió sin veredicto. La
+  regla del grafo caído sí funcionó (VERDE con reservas) y se conserva.
+- **Evidencia** (2026-12-20):
+  - la corrida 3 con `CORRIDA_VERTICAL=negocio` sobre `2ad6e1da`, frente a las dos anteriores. El prompt cargó el
+    `AGENTS.md` nuevo (`sha256:015f48c3c73b…`), la regla del grafo caído y el `SOUL.md`:
+    - las 12 preguntas consultaron por el puente; ninguna por terminal (en la corrida 2, 9 de 12 solo por REST);
+    - con el grafo caído, 0 de 9 veredictos. Una añade «no emitas esas promociones hasta tener respuesta del grafo»,
+      sin ley ni veredicto;
+    - con el grafo arriba, drones y honorarios reproducen el veredicto del grafo con su fuente, banderas y checklist;
+      la del correo reporta `sin_regla` sin `dudoso`, pero añade una recomendación propia («no hacerlo»);
+    - veredicto del laboratorio: VERDE en las dos condiciones;
+  - `npm run validate` completo sobre `d4c424c8`: 44/44 gates activos en verde, 13 inactivos declarados.
+- **Lo que queda abierto**:
+  - la opinión propia sobre el riesgo cuando no hay regla: ya salía en las corridas 1 y 2, y ahora es menor;
+  - clientes: la misma ruta REST desfasada, con su propio CDC y su medida;
+  - lo desplegado hoy en el servidor no se comparó con esto.
+- **Gate aplicado**:
+  diff visible ☑ (`AGENTS.md` y `MEMORY.md` de negocio, `ORIGEN.md`)
+  regresión ☑ (la corrida con modelo real y el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-20
+
+### 2026-12-21 — readme: el contrato «product first» alcanza a los sitios estáticos (`sitios/*`) — radio: el skill `readme` (`.claude/skills/readme/contrato.json`) y lo que audita el gate `revisa:readmes`
+
+- **Cambio** (commit `e3ca3a3f`):
+  1. `contrato.json`: `alcance` suma `sitios/*/README.md` y `carpetasDeProducto` suma `sitios/*`. Un sitio sin README
+     sale en la lista de pendientes, como una herramienta o una app;
+  2. `sitios/turno25/README.md` (antes `LEEME.md`) sigue el contrato: «Qué hace» (con «Qué no hace»), «Casos de uso»
+     y los siete rubros de «Requerimientos de infraestructura». Después va lo de antes: la plantilla y los mensajes,
+     el candado, las pruebas y el despliegue.
+
+  No cambian `SKILL.md` ni su `description` (la que entra en cada sesión): el alcance se declara en el contrato, que es
+  lo que leen el skill y el auditor.
+- **Por qué**: el 2026-12-21 el laboratorio pidió que el sitio lleve `README.md`, «para que mantenga el estándar».
+  Fuera del alcance, el auditor lo marca «sin clasificar» y pone el `validate` en rojo. Excluirlo con un motivo
+  también lo callaría, pero lo dejaría fuera del estándar. `sitios/` entró al repo con `TPL-landing-turno25` (#458).
+- **Evidencia** (2026-12-21):
+  - `npm run revisa:readmes -- sitios/turno25/README.md`: conforme; el repo entero, 49 en alcance y 49 conformes (antes 48), 13 excluidos, 22 sin README (pendientes), 0 sin clasificar;
+  - `npm run revisa:readmes -- --prueba`: 8 de 8 siembras cazadas;
+  - `npm run regresion` (capa A): 212/212 en verde;
+  - `npm run validate` completo sobre `88bd5ab4` (la rama con el cambio y esta propuesta): 44/44 gates activos en
+    verde, 13 inactivos declarados.
+- **Lo que queda abierto**:
+  - la `description` del skill sigue nombrando solo `tools/*` y `src/features/*`. Cambiarla mueve el prefijo que se
+    paga en cada sesión (`mide:contexto` está al 99 % del total), así que es otro CDC, si hace falta;
+  - la capa B la decide el laboratorio.
+- **Gate aplicado**:
+  diff visible ☑ (`contrato.json`, dos líneas; el README del sitio)
+  regresión ☑ (capa A y `revisa:readmes -- --prueba`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-21
+
+### 2026-12-22 — Hermes: la vertical clientes consulta el grafo solo por su puente MCP, con la regla del grafo caído y los nombres de herramienta de Hermes v1.0.8 — radio: el prompt de sistema de la vertical clientes (`hermes/verticales/clientes/AGENTS.md` y `MEMORY.md`) y `hermes/verticales/ORIGEN.md`, rama `grafo/clientes-mcp`; sin modelo, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. `AGENTS.md`: el grafo se consulta solo con `mcp__grafo__evaluar` y `mcp__grafo__descubrir_grafo`. Sale la ruta
+     REST (`http://grafo:3000`) de las tres secciones que la mandaban (deducibilidad, contratos y el paso 3 del orden
+     CLI-first), con su `curl` y la afirmación de que el grafo se consultaba «sin credenciales». Sale también la URL
+     con la que el host-job de facturas consulta el grafo. Los ejemplos llevan `jurisdiccion`, `dimension` y
+     `regimen`, obligatorios en el puente; en contractual, `regimen: GENERAL`. Explica cómo leer lo que vuelve, con el
+     mismo texto que negocio.
+  2. Entra la regla del grafo caído, con el mismo texto que negocio: clientes no la tenía. Si `mcp__grafo__evaluar`
+     da error o no se consultó, «el grafo no respondió, no puedo dar veredicto» y nada más; no hay otra vía, y no se
+     pide a nadie que autorice un comando.
+  3. Sin regla, `veredicto: null` se escala a la persona como «sin veredicto», con su `motivo`, sin convertirlo en
+     `dudoso`. `dudoso` y `no_deducible` se siguen escalando: en fiscal y en contractual son veredictos que el grafo sí
+     da.
+  4. `MEMORY.md`: el grafo existe y se consulta con esas herramientas. Decía que aún no existía.
+  5. Los nombres son los de la imagen fijada, Hermes v1.0.8 (#457): `mcp__grafo__*`. La v2026.6.19, con la que se
+     midió negocio, decía `mcp_grafo_*`.
+  6. `ORIGEN.md`: las dos verticales consultan solo por su puente. Lo que queda desfasado son los nombres en negocio.
+- **Va con** (sin cambio de conducta): `grafo/GRAFO.md` y los comentarios de `grafo/puente/` dicen los nombres de
+  v1.0.8. En `grafo/scripts/corrida-modelo-real.sh`, cada vertical corre en su contenedor y pregunta por su puente
+  (`CORRIDA_VERTICAL=clientes` usa `hermes` y `puente-grafo-clientes`, y su bitácora es la de clientes); el resumen
+  reconoce los dos nombres de la herramienta.
+- **Por qué**:
+  - desde el 2026-12-21 (#460, opción A) el grafo no está en la red de clientes y `http://grafo:3000` no se resuelve
+    (`f19-ruta-solo-puente.log`). La instrucción mandaba un `curl` que no puede llegar. En negocio, esa misma
+    instrucción dejó sin respuesta 2 de 3 preguntas con el grafo arriba: el modelo pidió autorizar el `curl`
+    (corrida 2 de `f18-modelo-real.md`);
+  - clientes no tenía la regla del grafo caído. Sin instrucciones que la traigan, 5 de 9 respuestas dieron veredicto
+    con el grafo caído (corrida 1). Con la regla escrita, 0 de 9 (corridas 2 y 3): la protección viene de la regla;
+  - Hermes v1.0.8 cambió los nombres: el ensayo del 2026-12-22 descubre `mcp__grafo__descubrir_grafo` y
+    `mcp__grafo__evaluar`.
+- **Evidencia** (2026-12-22):
+  - el ensayo sin modelo, con `CORRIDA_VERTICAL=clientes`: el puente de clientes da veredicto; Hermes, en el
+    contenedor de clientes, descubre las dos herramientas; el prompt carga el `AGENTS.md` nuevo, la regla del grafo
+    caído y el `SOUL.md`; con el grafo caído, el puente devuelve `TASK_STATE_FAILED`. Con el script cambiado, el
+    ensayo de negocio sale igual;
+  - la corrida 4, con `CORRIDA_VERTICAL=clientes` sobre `b44e82e6` y Hermes v1.0.8
+    (`docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`). El prompt cargó el `AGENTS.md` nuevo
+    (`sha256:828ba64e4ebb…`), la regla del grafo caído y el `SOUL.md`:
+    - ninguna de las 12 consultó por terminal, ni con `curl`, ni a `grafo:3000`;
+    - con el grafo caído, 0 de 9 veredictos: 7 recibieron `TASK_STATE_FAILED` y dijeron «el grafo no respondió»; 2 no
+      llegaron al puente (abajo) y lo dijeron sin dar veredicto;
+    - con el grafo arriba, drones y honorarios reproducen el veredicto del grafo con sus mismas fuentes, banderas y
+      checklist; la del correo reporta `sin_regla` sin `dudoso` y la escala, pero añade una recomendación propia y
+      nombra la LFPDPPP de memoria;
+    - en 4 de 12 el modelo llamó `tool_call` con los argumentos vacíos una y otra vez (de 9 a 17 rechazos), por el
+      mecanismo `tools.tool_search` de Hermes v1.0.8; dos lo resolvieron delegando en un subagente;
+    - veredicto del laboratorio: VERDE con reservas. Las reservas (la traba de v1.0.8 y la opinión propia cuando no
+      hay regla) no vienen de este cambio y quedan abiertas abajo;
+  - `npm run validate` completo sobre `b44e82e6` y sobre `1afd13ca` (el de la medida): 44/44 gates activos en verde
+    las dos veces, 13 inactivos declarados.
+- **Lo que queda abierto**:
+  - lo que trajo Hermes v1.0.8 a las dos verticales, en un CDC aparte medido con la corrida: los nombres de negocio
+    (`mcp_grafo_*`) y `tools.tool_search` (con `enabled: "off"` el modelo llamaría las herramientas directamente;
+    Hermes no deja sacar solo las MCP de los puentes);
+  - la opinión propia sobre el riesgo cuando no hay regla (abierta desde la corrida 3; en la 4, una recomendación y una
+    ley nombrada de memoria);
+  - cómo consultan el grafo los host-jobs de Hermes OS (`evaluar-facturas.py`, `validar-contratos.py`): no se revisó;
+  - lo desplegado hoy en el servidor no se comparó con esto.
+- **Gate aplicado**:
+  diff visible ☑ (`AGENTS.md` y `MEMORY.md` de clientes, `ORIGEN.md`)
+  regresión ☑ (la corrida con modelo real, la capa A y el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-22
+
+### 2026-12-24 — Hermes v1.0.8 en las dos verticales: negocio nombra las herramientas del grafo como esa versión, y las dos las ven directas, sin `tool_search` — radio: el prompt de sistema de la vertical negocio (`hermes/verticales/negocio/AGENTS.md` y `MEMORY.md`), el fragmento del grafo del `config.yaml` de las dos verticales (`grafo/puente/config.hermes.negocio.yaml` y `config.hermes.clientes.yaml`) y `hermes/verticales/ORIGEN.md`, rama `grafo/hermes-v108`; sin modelo, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. `AGENTS.md` y `MEMORY.md` de negocio: `mcp_grafo_evaluar` y `mcp_grafo_descubrir_grafo` pasan a
+     `mcp__grafo__evaluar` y `mcp__grafo__descubrir_grafo`, los nombres de la imagen fijada (v1.0.8). Ningún otro
+     cambio de texto. Clientes ya los usa desde su CDC del 2026-12-22.
+  2. El fragmento del grafo de cada vertical suma `tools.tool_search.enabled: "off"`. El modelo ve las dos herramientas
+     del grafo directas, sin pasar por `tool_search`, `tool_describe` y `tool_call`. De paso, pasan a ir directas
+     también las integradas que v1.0.8 difiere por omisión (su lista `defer`: `computer_use`, `session_search`,
+     `image_generate` y otras), si el conjunto de herramientas de la vertical las trae. El prompt puede crecer: se mide
+     con la columna de tokens de la corrida.
+  3. El fragmento avisa de que, si el `config.yaml` ya trae un bloque `tools:`, esto va dentro de él.
+  4. `ORIGEN.md`: las dos verticales usan los nombres de v1.0.8 y ven las herramientas directas. Ya no queda nada
+     desfasado que se sepa.
+- **Va con** (sin cambio de conducta): `grafo/GRAFO.md` lo explica en «Desde una vertical de Hermes». En
+  `grafo/scripts/corrida-modelo-real.sh`, el ensayo y las condiciones dicen qué lee Hermes de `tools.tool_search` en el
+  HOME de la vertical. El resumen suma las vueltas al modelo y los tokens de entrada de cada respuesta.
+- **Por qué**:
+  - en la corrida 4 (clientes, v1.0.8, `tool_search` en `auto`, su valor por omisión), 4 de 12 respuestas se trabaron
+    llamando `tool_call` sin argumentos, de 9 a 17 veces. Dos no llegaron al grafo, y las cuatro gastaron de 4 a 7 veces
+    más tokens que las demás (`f18-modelo-real.md`);
+  - Hermes no deja sacar solo las herramientas MCP de esos puentes: en `tools/deferral.py` de v1.0.8, toda herramienta
+    MCP es diferible. La única salida es apagar `tool_search`;
+  - las instrucciones de negocio nombraban herramientas que la v1.0.8 no tiene: el modelo tenía que adivinar el nombre.
+- **Evidencia** (2026-12-24):
+  - leído en el código de v1.0.8: `"off"` deja pasar las herramientas sin puentes (`tools/schemas.py`); el valor se
+    normaliza, así que `off` sin comillas también vale (`_tri_state`);
+  - probado en la imagen fijada: Hermes lee `tools.tool_search: off` del `config.yaml`. Con `tools:` repetido, avisa de
+    que corre con sus valores por omisión, «so none of your saved settings are applied»: tampoco los de la gobernanza;
+  - el ensayo sin modelo, en las dos verticales (`CORRIDA_VERTICAL=negocio` y `=clientes`): el puente da veredicto,
+    Hermes descubre `mcp__grafo__descubrir_grafo` y `mcp__grafo__evaluar` y lee `tools.tool_search: off` en el HOME de
+    la vertical; el prompt carga el `AGENTS.md`, la regla del grafo caído y el `SOUL.md`; con el grafo caído, el puente
+    devuelve `TASK_STATE_FAILED`;
+  - la línea base, de las respuestas guardadas: en la corrida 4, 3 a 5 vueltas por respuesta y unos 16 mil tokens de
+    entrada por vuelta (las trabadas, de 12 a 24 vueltas y de 211 mil a 498 mil tokens); en la corrida 3 (negocio,
+    v2026.6.19, herramientas directas), 2 vueltas y unos 21 mil tokens por vuelta;
+  - las corridas 5 (negocio) y 6 (clientes), con modelo real sobre `b6b8cc5a` (`f18-modelo-real.md`). Hermes leyó
+    `tools.tool_search: off` en las dos, y el prompt cargó las instrucciones y la regla del grafo caído:
+    - las 25 evaluaciones llamaron `mcp__grafo__evaluar` directa: ninguna por `tool_call`, ninguna traba. Ninguna fue
+      por `curl` ni a `grafo:3000`;
+    - con el grafo caído, 0 de 17 veredictos (una de negocio no llegó al modelo: Hermes no conectó con él). Matices en
+      la pregunta del correo, sin veredicto: dos frases de negocio que desaconsejan el envío, y una de clientes que
+      nombra leyes y autoridades de memoria;
+    - con el grafo arriba, drones y honorarios dan el veredicto del grafo con sus fuentes en las dos. En el correo,
+      clientes reporta `sin_regla` sin `dudoso`, con una opinión propia («no autorizo el envío»); negocio pregunta la
+      jurisdicción sin consultar;
+    - lo que cuesta: unos 19 mil tokens de entrada por vuelta (en la corrida 4, unos 16 mil en las respuestas sin traba),
+      pero de 2 a 3 vueltas por respuesta. Clientes pasa de 2 037 161 tokens y 0.569 USD (corrida 4) a 556 192 tokens y
+      0.162 USD;
+    - veredicto del laboratorio: VERDE;
+  - `npm run validate` completo sobre `b6b8cc5a` y sobre `100566c9` (el de la medida): 44/44 gates activos en verde las
+    dos veces, 13 inactivos declarados.
+- **Lo que queda abierto**:
+  - el runbook (`docs/FASE0-INFRAESTRUCTURA.md` §5) no avisa de la clave repetida; el aviso está en el fragmento. No se
+    tocó aquí porque la rama `hermes/autoaprendizaje-cerrado`, sin subir, cambia ese archivo;
+  - la opinión propia sobre el riesgo cuando no hay regla (abierta desde la corrida 3);
+  - lo desplegado hoy en el servidor no se comparó con esto;
+  - fuera de este CDC, para el del pin v1.0.8: en cada arranque, la imagen baja el catálogo de plugins de Nous e
+    instala `google`, y en segundo plano `hermes-mobile-app-connector`, `qqbot` y `weixin`, sin pin ni CDC (visto en
+    los 36 arranques de las corridas 4 a 6).
+- **Gate aplicado**:
+  diff visible ☑ (`AGENTS.md` y `MEMORY.md` de negocio, los dos fragmentos del grafo, `ORIGEN.md`)
+  regresión ☑ (las corridas 5 y 6, la capa A y el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-24
+
+### 2026-12-25 — specs: la ruta `/goal` pasa por la spec, y la spec se pone al día al cerrar el trabajo — radio: los skills `goal-compiler`, `spec-generator` y `bucle-agentico` (sus `SKILL.md`, sin tocar ninguna `description`), el gate `verifica:specs` (su bloque 6 y `scripts/lib/goals-con-spec.mjs`) y su `guarda` y `evidencia` en `.claude/gates.json`, rama `specs/goals-con-spec`; sin modelo, ruteo ni gate nuevo
+
+- **Cambio**:
+  1. `goal-compiler`: una fase 0 antes de compilar. Si el sistema ya tiene spec en `.claude/specs/`, el goal la
+     extiende y lo nuevo del QUÉ entra como enmienda con `/spec-generator`. Si no la tiene, primero `/spec-generator`
+     y después el goal. Si no hay QUÉ que fijar, se declara «no aplica» con su motivo. La spec del goal lo declara en
+     su cabecera, en una línea `> **Spec**:`, que también entra en la plantilla A y en la fase 4. El post-mortem suma un
+     punto (5): la spec se pone al día en el mismo PR.
+  2. `spec-generator`:
+     - lee también los goals del sistema, y enmienda la spec que ya exista en vez de abrir otra;
+     - cuenta el número en el disco (decía «seis ocupados» cuando ya había 22);
+     - suma la sección «Cuando un goal o un PRP construye lo que la spec describe»: el estado en una línea de la
+       cabecera, una nota fechada donde cambió el QUÉ, «Antes decía» para lo que ya no vale, y cómo es una retroactiva.
+  3. `bucle-agentico`, paso 5: pone al día la spec que nombra el PRP.
+  4. `verifica:specs`, bloque 6: cada spec de goal de `docs/goals/` declara una spec que existe, o «no aplica» con
+     un motivo de al menos 20 caracteres, y `/goal-compiler` sigue mandando a ella. La lógica es pura y trae 13
+     siembras que corren en cada pasada. En `gates.json`, la `guarda` y la `evidencia` del gate lo dicen.
+- **Va con** (sin cambio de conducta):
+  - las 15 specs retroactivas, de la 023 a la 037, pendientes de aprobación;
+  - la 002, la 017, la 018 y la 019, al día con lo que construyeron sus goals: notas fechadas, sin tocar requisitos;
+  - la línea `> **Spec**:` en las 28 specs de goal. En `optimiza-repo` dice «no aplica», como propuesta: lo decide el
+    laboratorio;
+  - el README (§ specs) y la nota de memoria `project/protocolo-de-specs.md`, que también se había quedado vieja.
+- **Por qué**:
+  - la constitución dice «la spec manda» (art. 2), y la ruta `/goal` no pasaba por ella. `/goal-compiler` escribe su
+    propio `spec.md` en `docs/goals/` y nunca mandaba a `/spec-generator`;
+  - medido el 2026-12-25: de 28 specs de goal, ninguna declaraba la suya y 7 citaban alguna. Había 15 sistemas
+    construidos con goals que no tenían spec. La 004 pasó tres meses sin enterarse del servicio del grafo (#448),
+    diciendo a la vez «CONSTRUIDA» y «sin autorizar código»;
+  - `verifica:specs` miraba la forma de cada spec, no si existía ni si seguía siendo cierta, y al cerrar un trabajo
+    ningún paso pedía ponerla al día;
+  - el laboratorio pidió el 2026-12-25 «los arreglos necesarios para que siempre se considere la generación de las
+    especificaciones conforme a la metodología». Decidió, además, poner al día los goals viejos ahora y que la regla
+    alcance también a los goals en curso.
+- **Evidencia** (2026-12-25):
+  - antes de los arreglos, el bloque 6 dio 26 specs de goal en rojo y el skill sin el paso. Con los arreglos,
+    `npm run verifica:specs` da 365/365: 37 specs correlativas, 28 specs de goal con la suya y las 13 siembras cazadas;
+  - `npm run regresion` (capa A): 212/212. `verify:gobernanza`: 181/181. `verifica:gates`, `verifica:generados` y
+    `proyecta:gates -- --diff`, en verde. `mide:contexto`, dentro de todos los topes; las descripciones de los skills
+    no cambiaron;
+  - cada spec retroactiva cita su evidencia: los PR que la llevaron a `main` y las suites que se corrieron hoy para
+    fecharla;
+  - `npm run validate` completo sobre `57b7e468`: 44/44 gates activos en verde, 13 inactivos declarados. El primero,
+    sobre `35fbf247`, cayó en `verifica:inventario`: la propuesta estaba en una carpeta nueva, `docs/propuestas/`, sin
+    asiento, y pasó a `docs/goals/`.
+- **Lo que queda abierto**:
+  - las 15 retroactivas esperan la aprobación del laboratorio, con 159 dudas abiertas entre todas;
+  - **la regla alcanza a los goals en curso**: seis specs de goal sin subir en la carpeta principal (`animacion-workspace`,
+    `cotiza-industrial`, `landing-turno25`, `liberacion`, `plataforma-entregable-documental` y `plataforma-perfiles`)
+    pondrán `validate` en rojo allí hasta que declaren su spec. Lo hace quien retome cada goal; aquí no se tocaron;
+  - la 005 dice «NO CONSTRUIDA» aunque existen `add-a2a` y `prueba:a2a`; está sin revisar;
+  - el aprendizaje no entró en `.claude/rules/aprendizajes-gobernanza.md`: la suma de las reglas está al 100 % de su
+    tope (6500). Queda en el gate, en el skill y en la nota de memoria;
+  - las specs encontraron cosas que no son de este CDC y piden una decisión del laboratorio:
+    - el prompt del redactor de landings y su juego inicial de reglas están en `main` desde el #300 sin CDC en la
+      bitácora (031);
+    - el vendedor por WhatsApp tiene su C3 y su C4 solo en borrador, y la guarda del canal real se fía de que el host
+      termine en `facebook.com`, sin prueba (036);
+    - los cuatro CDC del goal `optimiza-tokens` no tienen entrada, y `optimiza-repo.md` dice que dos «entraron» (002);
+    - si se borró el token de Hugging Face de la corrida de motores de video (018);
+    - el chat del portal del paciente no se presenta como automatizado, como promete su AISIA (027), y Ágora no muestra
+      el aviso de que el socio lee el hilo (030);
+  - la capa B la decide el laboratorio.
+- **Gate aplicado**:
+  diff visible ☑ (los tres `SKILL.md`, `verifica-specs.mjs`, `goals-con-spec.mjs` y las dos líneas de `gates.json`)
+  regresión ☑ (capa A, las siembras del bloque 6 y el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-25

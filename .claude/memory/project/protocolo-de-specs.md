@@ -1,12 +1,30 @@
 # Protocolo de specs (SDD) — estado
 
-**Al día al:** 2026-09-27
+**Al día al:** 2026-12-25
 
 **Alta:** 2026-08-30, CDC firmado por lisagomez. **Skill:** `/spec-generator`
 (`.claude/skills/spec-generator/`, con `spec-template.md` propio y enlace vivo en
-`.opencode/skill/`). **Specs:** `.claude/specs/NNN-<nombre>/{spec,plan,tareas}.md`.
-**Gate:** `npm run verifica:specs` (64 comprobaciones, dentro de `validate`).
-**Principios:** `docs/constitution.md`.
+`.opencode/skill/`). **Specs:** `.claude/specs/NNN-<nombre>/{spec,plan,tareas}.md`, 37 al 2026-12-25.
+**Gate:** `npm run verifica:specs` (dentro de `validate`; 365 comprobaciones el 2026-12-25, crece con
+cada spec y cada goal). **Principios:** `docs/constitution.md`.
+
+## La ruta `/goal` pasa por la spec (2026-12-25)
+
+- **El hueco**: `/goal-compiler` escribe su propio `spec.md` en `docs/goals/` y nunca mandaba a
+  `/spec-generator`. De 28 specs de goal, ninguna declaraba la suya: 15 sistemas construidos con goals
+  no tenían spec, y la 004 pasó tres meses sin enterarse del servicio del grafo y diciendo a la vez
+  «CONSTRUIDA» y «sin autorizar código». `verifica:specs` miraba la forma, no si la spec existía ni si
+  seguía siendo cierta.
+- **Lo que quedó**: fase 0 de `/goal-compiler` (spec primero; si ya existe, se enmienda), cierre en
+  `/goal-compiler`, `/bucle-agentico` y `/spec-generator` (la spec se pone al día en el mismo PR), y
+  el bloque 6 de `verifica:specs` (`scripts/lib/goals-con-spec.mjs`, con siembras): cada spec de goal
+  declara `> **Spec**:` con una spec que existe, o «no aplica» con su motivo. CDC firmado por el laboratorio el
+  2026-12-25 (capa A basta), con `optimiza-repo` como «no aplica».
+- **Las 15 retroactivas** (023 a 037) se redactaron el 2026-12-25 desde los goals, el código y la
+  evidencia, con las dudas en «Dudas abiertas»: siguen **pendientes de aprobación del laboratorio**.
+  Se pusieron al día la 002, la 004, la 017, la 018 y la 019.
+- **Ojo con los goals en curso**: un goal nuevo sin su línea `**Spec**:` pone en rojo `validate`. Es
+  a propósito: lo decidió el laboratorio el 2026-12-25 («los alcanza»).
 
 ## Lo que hay que saber antes de tocarlo
 
@@ -21,12 +39,13 @@
   spec** —es pregunta de alcance y decide qué baja a "Fuera de alcance"—, y **C3** (modelo de
   amenazas) va **en el plan**, porque necesita fronteras y flujos, que son diseño. Meter los
   siete controles en la spec la convierte en papeleo, y así es como mueren estos controles.
-- **Las seis specs existentes son reexpresiones**, no specs nuevas: venían de
+- **Las seis primeras specs (001–006) son reexpresiones**, no specs nuevas: venían de
   `/goal-compiler` y se reformatearon a la plantilla el 2026-08-30 a petición del laboratorio.
   Conservan `Libertad técnica` a propósito. **El texto original está en git**
   (`git show 461803f:.claude/PRPs/specs/spec-<nombre>.md`) y cada spec lleva ese comando en
-  su encabezado. Cuatro están construidas; **004 y 005 no**, y sus planes son propuestas no
-  aprobadas que no cierran la libertad técnica.
+  su encabezado. Antes decía que la 004 y la 005 no estaban construidas: la 004 se construyó el
+  2026-09-27 (PRP-005). La 005 sigue diciendo «NO CONSTRUIDA» aunque existen `add-a2a` y
+  `prueba:a2a`: está sin revisar.
 
 ## `prp-base.md` enlaza la cadena (CDCs 2026-09-08, firmados por lisagomez)
 

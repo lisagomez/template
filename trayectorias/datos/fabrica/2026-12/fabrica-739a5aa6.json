@@ -1,0 +1,66 @@
+{
+ "version": 1,
+ "id": "fabrica-739a5aa6",
+ "linea": "fabrica",
+ "origen": {
+  "tipo": "sesion",
+  "referencia": "ed1e84cb-bd0e-4425-b519-1e7142b51343",
+  "subagente": false
+ },
+ "cuando": {
+  "inicio": "2026-12-14T02:41:16.834Z",
+  "fin": "2026-12-14T03:09:55.637Z"
+ },
+ "actor": {
+  "skills": [],
+  "tarea": "implementacion"
+ },
+ "modelos": {
+  "claude-opus-5": 63
+ },
+ "acciones": {
+  "herramientas": {
+   "Bash": 28
+  },
+  "llamadasAlModelo": 24,
+  "turnos": 2,
+  "subagentes": 0,
+  "comandos": 0,
+  "ediciones": 6
+ },
+ "uso": {
+  "entrada": 48,
+  "salida": 11450,
+  "cacheCreacion": 118468,
+  "cacheLectura": 1934383
+ },
+ "costoUsd": 1.9941,
+ "tiempos": {
+  "totalMs": 1718803
+ },
+ "gates": [
+  {
+   "nombre": "validate",
+   "resultado": "rojo",
+   "veces": 2
+  },
+  {
+   "nombre": "prueba",
+   "resultado": "desconocido",
+   "veces": 1
+  }
+ ],
+ "resultado": {
+  "errores": 1,
+  "erroresPor": {
+   "Bash": 1
+  }
+ },
+ "cobertura": {
+  "completa": true,
+  "faltan": []
+ },
+ "avisos": [
+  "1 error(es) de la API del modelo"
+ ]
+}

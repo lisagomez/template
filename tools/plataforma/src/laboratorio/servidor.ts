@@ -13,6 +13,8 @@ import { join } from 'node:path'
 import { basePglite, migra } from '../base/pglite.js'
 import { comoRol, type Base } from '../base/tipos.js'
 import { altaCelda, altaTenant, altaUsuario, emiteCredencial, fijaPresupuesto, secretoDeCredencial, siembraCatalogo } from '../control/plano.js'
+import { ponEnIndice, ponModulo, siembraAplicaciones } from '../control/indice.js'
+import { APLICACIONES_LAB, INDICE_LAB, MODULOS_LAB } from './indice-lab.js'
 import { servidorColector } from '../obs/colector.js'
 import { trazador } from '../obs/traza.js'
 import { servidorIdp } from '../superficies/idp.js'
@@ -45,14 +47,24 @@ const NOMBRES: Record<string, string> = { admin_org: 'Ada (admin de organizació
 const ANILLO: Record<string, 'canario' | 'anillo-1' | 'anillo-2' | 'lts'> = { 'pool-1': 'anillo-1', 'pool-2': 'anillo-2', 'silo-occidente': 'lts', 'red-sureste': 'anillo-2' }
 const TOPE_AGENTE: Record<string, number> = { 't-centro': 0.006 }
 
+/** Lo que el índice dice antes de que un release se aplique: la versión la fija el sync, no la siembra. */
+const VERSION_EN_INDICE = '0.0.0'
+
 export async function siembra(base: Base): Promise<{ credencial: { id: string; secreto: string } }> {
   await migra(base)
   await siembraCatalogo(base)
+  // El índice, de la MISMA constante con la que `alta` escribió la instantánea de cada tenant (RF-60 a RF-64). La
+  // versión de cada aplicación la pone el release al aplicarse; aquí entra la del índice declarado.
+  await siembraAplicaciones(base, APLICACIONES_LAB, MODULOS_LAB)
   for (const t of TENANTS) {
     await altaCelda(base, { id: t.celda, region: 'mx-lab', modo: t.modo, anillo: ANILLO[t.celda] ?? 'anillo-2' })
     await altaTenant(base, { id: t.id, nombre: t.nombre, modo: t.modo, celda: t.celda, rfc: t.rfc })
     for (const r of ROLES) await altaUsuario(base, { id: `${r}@${t.id}`, tenant: t.id, nombre: `${NOMBRES[r]} · ${t.id}`, roles: [r] })
     await fijaPresupuesto(base, t.id, 'agente-estudio-dashboards', TOPE_AGENTE[t.id] ?? 0.05)
+    for (const a of INDICE_LAB[t.id] ?? []) {
+      await ponEnIndice(base, { tenant: t.id, aplicacion: a.aplicacion, version: VERSION_EN_INDICE, alcance: a.alcance })
+      for (const m of a.encendidos) await ponModulo(base, { tenant: t.id, aplicacion: a.aplicacion, modulo: m, encendido: true })
+    }
   }
   // Un agente de soporte por tenant de pool: puede leer y PROPONER (cambio:proponer), nunca aprobar ni aplicar solo.
   for (const t of TENANTS.filter((x) => x.modo === 'pool')) {

@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { DatabaseSync } from 'node:sqlite'
 import { creaLlaves, firmaJwt, aJwk } from '../dist/control/tokens.js'
+import { conteoDirecto } from '../dist/semantica/doradas.js'
 import { diffSemantico } from '../dist/semantica/diff.js'
 import { motivoSaliente, reporteDe, verificaAprobacion } from '../dist/sync/agente.js'
 import { aplicaMigraciones, planMigraciones } from '../dist/sync/migraciones.js'
@@ -122,4 +123,32 @@ test('una dorada de 1000 o más conserva el separador de miles al subir la preci
   assert.deepEqual(cifrasDorada(999.99999, 999.99999, true), ['1,000', '1,000'])
   // Debajo de 1000 no hay separador que conservar: sigue igual que antes.
   assert.deepEqual(cifrasDorada(10.454083664368726, 10.454098125463508, false), ['10.454084', '10.454098'])
+})
+
+/** El error que lanzó `fn`: `assert.throws` NO lo devuelve, y leerlo de su `undefined` da otro TypeError. */
+function capturaError(fn: () => unknown): Error {
+  try { fn() } catch (e) { assert.ok(e instanceof Error, `lanzó algo que no es Error: ${String(e)}`); return e }
+  throw new assert.AssertionError({ message: 'no lanzó nada' })
+}
+
+// El binario que no existe: `spawnSync` vuelve sin `status` ni `stderr`, y la rama del error leía `r.stderr.slice`.
+// Antes del arreglo esto era un TypeError que escondía la causa; `alta` murió así en una máquina fría (2026-12-13).
+test('un conteo directo con el Python del lock sin crear dice QUÉ binario falta, no un TypeError', () => {
+  const falta = join(mkdtempSync(join(tmpdir(), 't25-sin-python-')), 'bin', 'python')
+  const e = capturaError(() => conteoDirecto(falta, '/no/importa.py', '/no/importa'))
+  assert.doesNotMatch(e.constructor.name, /TypeError/)
+  assert.match(e.message, /directo\.py falló/)
+  assert.match(e.message, /no arrancó/)
+  assert.match(e.message, new RegExp(falta.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+  assert.match(e.message, /ENOENT/)
+})
+
+// Contraprueba: cuando el proceso SÍ arranca y sale en rojo, el mensaje sigue trayendo su stderr (el arreglo no tapó
+// la rama normal con un «no arrancó» para todo).
+test('un conteo directo que arranca y sale en rojo trae el stderr del proceso', () => {
+  const e = capturaError(() => conteoDirecto(process.execPath, '/no/importa.py', '/no/importa'))
+  assert.match(e.message, /directo\.py falló/)
+  assert.doesNotMatch(e.message, /no arrancó/)
+  assert.match(e.message, /salió [1-9]/)
+  assert.match(e.message, /bad option|Error/i)
 })

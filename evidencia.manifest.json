@@ -2276,5 +2276,12 @@
       "blob": "b3307a6aab3bc7d1d5629935273ae58ebe2787de"
     }
   ],
-  "en_arbol": []
+  "en_arbol": [
+    {
+      "ruta": "sitios/turno25/public/assets/video/turno-25-video-comercial.mp4",
+      "sha256": "sha256:f920fbb418455319e545a8747f57156cbe59f034087169493caf8baba208e4a8",
+      "bytes": 8688532,
+      "motivo": "Video comercial de turno25.com, servido en producción: el despliegue sale completo de un commit y el sitio tiene su respaldo en el repo. El laboratorio eligió la exención el 2026-12-21."
+    }
+  ]
 }

@@ -1,5 +1,7 @@
 # Estratega 360 de marca blanca, agent first — Spec
 
+> **Spec**: `.claude/specs/017-estratega-360/` (la produjo este goal).
+
 > Compilado el 2026-11-19 con `/goal-compiler`. Forma: **grafo** (17 artefactos, 31 aristas, 13 lazos). El plan de
 > orquestación de abajo está compilado con `grafo2plan.py`, no improvisado. Topología en
 > `docs/goals/estratega-360-grafo.json` (mismo directorio).

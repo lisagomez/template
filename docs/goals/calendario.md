@@ -1,5 +1,7 @@
 # Calendario: el motor de agenda del monorepo, portado de business-os — Spec
 
+> **Spec**: `.claude/specs/025-calendario/` (retroactiva del 2026-12-25).
+
 > Compilado con `/goal-compiler` el 2026-10-15 desde `main` (`5ad7af9`).
 >
 > **Forma: LOOP.** Es un solo trabajo con una sola línea de meta: el módulo Calendar de business-os

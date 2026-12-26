@@ -31,6 +31,7 @@ export const rutas = (dir: string) => ({
   oraculoFuente: join(dir, 'fuente', 'oraculo'),
   overlay: join(dir, 'overlay'),
   doradas: join(dir, 'doradas.json'),
+  indice: join(dir, 'indice.json'),
   tableros: join(dir, 'tableros'),
   ranura: (v: string) => join(dir, 'ranuras', v),
   sombra: (v: string) => join(dir, 'sombra', v),

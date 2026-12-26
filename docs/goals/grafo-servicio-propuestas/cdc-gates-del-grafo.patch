@@ -1,0 +1,191 @@
+diff --git a/.claude/gates.json b/.claude/gates.json
+index 1501cbf9..737e8c02 100644
+--- a/.claude/gates.json
++++ b/.claude/gates.json
+@@ -665,6 +665,30 @@
+       "motivo": "Necesita Docker y, la primera vez, baja ~350 MB (el programa de la etiqueta firmada) y la imagen pineada de cloudflared: no cabe en el gate de cada integracion. Las 9 pruebas del driver de merge y de la lista permitida (job/*.test.mjs) corren sin Docker, pero meterlas en `validate` cambia lo que corre el padron: va en el CDC de la capa como propuesta, no aqui.",
+       "falta": "El perfil con Docker que esperan `inventario:valida-erp` y `sgi:rls`. Hasta entonces se corre a mano (`npm run prueba:instancias`) al tocar `infra/cerebro-personal/` y antes de encender las instancias reales.",
+       "_nota": "Declarado inactivo con la propuesta de CDC de la capa (2026-10-25, goal capa-arbrain), para que la ausencia se vea en `npm run gates`"
++    },
++    {
++      "nombre": "prueba:grafo",
++      "runner": "comando",
++      "comando": "npm run prueba:grafo",
++      "guarda": "el servicio del grafo (`grafo/`) sin Postgres: ruff, mypy estricto, la vara de tamaño, las suites del servicio que no necesitan Postgres (incluidas las de secretos, el gate que pide el cierre del incidente del 2026-12-16), A2A, la puerta y el puente, el seed regenerado idéntico al pin (`desde_paquete --check` y `gen_seed_sql --comprueba`) y la paridad con el motor TS",
++      "evidencia": "salida de `valida.sh --sin-docker`: cada paso, pruebas pasadas, `= generado`/`= regenerado` y la paridad por conjunto; dice que la parte con Postgres queda no medida. 22 s medidos el 2026-12-17",
++      "cubre": ["grafo/**"],
++      "perfiles": ["validate"],
++      "activo": true,
++      "timeout_s": 900,
++      "_nota": "ALTA del 2026-12-17 (CDC de los gates del grafo, goal grafo-servicio). Necesita uv, Python 3.12 y Node: los entornos salen de los locks con hashes, en ~/.cache/grafo-venvs."
++    },
++    {
++      "nombre": "prueba:grafo:pg",
++      "runner": "comando",
++      "comando": "npm run prueba:grafo:pg",
++      "guarda": "lo mismo que `prueba:grafo` más las suites contra un Postgres 17 real y efímero: bitácora de solo añadir, separación por vertical, la llave maestra solo en la instalación y la reproducción",
++      "evidencia": "salida de `valida.sh`: 224 pruebas con Postgres real, 28 s medidos el 2026-12-17",
++      "perfiles": [],
++      "activo": false,
++      "timeout_s": 1200,
++      "motivo": "Necesita Docker y levanta un Postgres desechable, igual que `erp:prueba`: no cabe en el gate de cada integracion.",
++      "falta": "El mismo perfil con Docker que `erp:prueba`."
+     }
+   ],
+   "generados": {
+@@ -818,6 +842,14 @@
+         "genera": "node tools/glosario-meta/scripts/genera.mjs",
+         "comprueba": { "comando": "node tools/glosario-meta/scripts/genera.mjs --comprueba" },
+         "_nota": "ALTA del 2026-12-13 (CDC del padron, goal glosario-meta): el glosario legible y la capa MetricFlow de anuncios de Meta, los dos generados desde las entradas del glosario. Hasta hoy solo los comparaba la prueba L11 de la herramienta, y su cabeza decia «GENERADO por»: el registro no los veia. La comparacion lee tools/glosario-meta/dist, que construye pretypecheck."
++      },
++      {
++        "nombre": "grafo-seed",
++        "rutas": ["grafo/servicio/seed/reglas.json", "grafo/servicio/seed/02-seed.sql"],
++        "fuentes": ["grafo/servicio/seed/paquete/PIN.json", "grafo/servicio/seed/paquete/recorte.json", "grafo/servicio/seed/desde_paquete.py", "grafo/servicio/seed/gen_seed_sql.py"],
++        "genera": "python3 grafo/servicio/seed/desde_paquete.py && python3 grafo/servicio/seed/gen_seed_sql.py",
++        "comprueba": { "gate": "prueba:grafo" },
++        "_nota": "ALTA del 2026-12-17 (CDC de los gates del grafo): el seed del grafo, generado del pin firmado. Lo compara `prueba:grafo` (`desde_paquete --check` y `gen_seed_sql --comprueba`)."
+       }
+     ],
+     "fuera": [
+diff --git a/.github/workflows/gates.yml b/.github/workflows/gates.yml
+index 5ebdc986..914393a1 100644
+--- a/.github/workflows/gates.yml
++++ b/.github/workflows/gates.yml
+@@ -3,7 +3,7 @@
+ # `verifica:gates` lo compara con la proyeccion y se pone rojo si divergen. Cambiar las actions,
+ # el runner o la proyeccion (scripts/lib/ci.mjs) es un CDC (C1).
+ #
+-# Corre el perfil `validate` (43 gates activos) con el mismo runner que `npm run validate`, repartido en
++# Corre el perfil `validate` (44 gates activos) con el mismo runner que `npm run validate`, repartido en
+ # 5 trabajos en paralelo. Modo de seleccion: sombra (scripts/lib/ci.mjs).
+ # Inactivos declarados en el padron: NO se corren y NO cuentan como pasados.
+ #   sgi:rls: Necesita Docker con la Supabase local y crea 7 cuentas sinteticas por corrida: no cabe en el gate de cada integracion.
+@@ -18,6 +18,7 @@
+ #   vigila:hermes: Necesita red.
+ #   mide:mcp: Es una medicion, no un criterio: no tiene umbral binario que pueda ponerse rojo.
+ #   prueba:instancias: Necesita Docker y, la primera vez, baja ~350 MB (el programa de la etiqueta firmada) y la imagen pineada de cloudflared: no cabe en el gate de cada integracion.
++#   prueba:grafo:pg: Necesita Docker y levanta un Postgres desechable, igual que `erp:prueba`: no cabe en el gate de cada integracion.
+ name: gates
+ on:
+   pull_request:
+diff --git a/README.md b/README.md
+index 9dd01134..d33974d4 100644
+--- a/README.md
++++ b/README.md
+@@ -402,6 +402,8 @@ npm run marca:genera        # regenera la marca desde .claude/design-systems/tur
+ npm run prueba:analista     # analista de producto: contrato A2A no servido, siembras del verificador y la ultima corrida en verde
+ npm run prueba:actualiza-a2a # motor de /actualizar-a2a, sin red: procedencia, huella, API usada, protocolo, pines
+ npm run prueba:buzon        # piloto del buzon de CFDI (spec 015), de punta a punta: perimetro, base, lectura, 69-B, medicion y cierre
++npm run prueba:grafo        # servicio del grafo sin Postgres: lint, tipos, suites, seed regenerado y paridad con el motor TS
++                             # (prueba:grafo:pg, con Postgres real en Docker, va aparte: inactivo declarado)
+ npm run recorrido:buzon     # el mismo piloto en el navegador, en un stack desechable (necesita Docker; no es un gate)
+ ```
+ 
+diff --git a/grafo/scripts/valida.sh b/grafo/scripts/valida.sh
+index 4cc46e1a..65aeab61 100755
+--- a/grafo/scripts/valida.sh
++++ b/grafo/scripts/valida.sh
+@@ -68,6 +68,7 @@ fi
+ paso "seed: lo generado es lo que da el pin"
+ "$S/python" "$GRAFO/servicio/seed/desde_paquete.py" --check
+ "$S/python" "$GRAFO/servicio/seed/gen_seed_sql.py" --check
++"$S/python" "$GRAFO/servicio/seed/gen_seed_sql.py" --comprueba
+ 
+ paso "paridad: con el motor TS y frente al motor de Hermes en e122f54"
+ [[ -f "$RAIZ/tools/grafo-conocimiento/dist/index.js" ]] || npm --prefix "$RAIZ/tools/grafo-conocimiento" run -s build
+diff --git a/grafo/servicio/seed/02-seed.sql b/grafo/servicio/seed/02-seed.sql
+index bf9b52b0..f5d136fd 100644
+--- a/grafo/servicio/seed/02-seed.sql
++++ b/grafo/servicio/seed/02-seed.sql
+@@ -1,4 +1,4 @@
+--- 02-seed.sql: GENERADO por gen_seed_sql.py desde reglas.json. NO SE EDITA A MANO.
++-- ALTO: ARTEFACTO AUTOGENERADO por gen_seed_sql.py desde reglas.json. No se edita: se regenera.
+ -- source_version: @tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9
+ -- Una transacción: o entra el pin entero o no entra nada. No borra reglas ni toca la bitácora.
+ begin;
+diff --git a/grafo/servicio/seed/CONGELADO.sha256 b/grafo/servicio/seed/CONGELADO.sha256
+index 199ed3e2..83b5d523 100644
+--- a/grafo/servicio/seed/CONGELADO.sha256
++++ b/grafo/servicio/seed/CONGELADO.sha256
+@@ -11,5 +11,5 @@
+ #
+ # Comprobar a mano desde la raíz del repo:
+ #   grep -v "^#" grafo/servicio/seed/CONGELADO.sha256 | sed "s/^sha256://" | sha256sum -c -
+-sha256:f16af85ea50405a7456112882daf6092b2bf26a4ca23f7e5147bae4e5f316efa  grafo/servicio/seed/reglas.json
+-sha256:477f61fe29655126a0ed1556d3cac3528e918d909746489c312efcc19a5c5c14  grafo/servicio/seed/02-seed.sql
++sha256:5ec97d8306e5f048d09124cd02c84fdda3a8ca886f527979a182f330ccd52e4f  grafo/servicio/seed/reglas.json
++sha256:e444c35fdd6f582516fa68d572c090c3a0950d7d22bf5a39fe22041125a05dc5  grafo/servicio/seed/02-seed.sql
+diff --git a/grafo/servicio/seed/desde_paquete.py b/grafo/servicio/seed/desde_paquete.py
+index 471fb27f..36e81087 100644
+--- a/grafo/servicio/seed/desde_paquete.py
++++ b/grafo/servicio/seed/desde_paquete.py
+@@ -53,6 +53,10 @@ def desde_paquete(recorte: dict[str, Any], pin: dict[str, Any]) -> dict[str, Any
+     """Recorte del paquete -> seed: el recorte entero, con su identidad en `_meta`."""
+     return {
+         "_meta": {
++            "_ALTO": (
++                "ALTO: ARTEFACTO AUTOGENERADO por seed/desde_paquete.py desde el paquete fijado. "
++                "No se edita: se regenera."
++            ),
+             "descripcion": (
+                 f"GENERADO desde {pin['nombre']}@{pin['version']}, recorte de {len(pin['dominios'])} dominios "
+                 "(seed/paquete/PIN.json). No se edita a mano: las reglas se siembran en la fuente unica "
+diff --git a/grafo/servicio/seed/gen_seed_sql.py b/grafo/servicio/seed/gen_seed_sql.py
+index a81c8c79..d8a14bcf 100644
+--- a/grafo/servicio/seed/gen_seed_sql.py
++++ b/grafo/servicio/seed/gen_seed_sql.py
+@@ -206,7 +206,7 @@ def generar_sql(seed: dict[str, object]) -> str:
+         "unico",
+     )
+     partes = [
+-        "-- 02-seed.sql: GENERADO por gen_seed_sql.py desde reglas.json. NO SE EDITA A MANO.",
++        "-- ALTO: ARTEFACTO AUTOGENERADO por gen_seed_sql.py desde reglas.json. No se edita: se regenera.",
+         f"-- source_version: {source_version}",
+         "-- Una transacción: o entra el pin entero o no entra nada. No borra reglas ni toca la bitácora.",
+         "begin;",
+@@ -222,6 +222,7 @@ def generar_sql(seed: dict[str, object]) -> str:
+ def main() -> int:
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+     ap.add_argument("--check", action="store_true", help="solo el gate, no escribe SQL")
++    ap.add_argument("--comprueba", action="store_true", help="no escribe: falla si 02-seed.sql no es el regenerado")
+     ap.add_argument("--json", type=Path, default=SEED_JSON)
+     ap.add_argument("--out", type=Path, default=SEED_SQL)
+     args = ap.parse_args()
+@@ -239,6 +240,12 @@ def main() -> int:
+     print(f"GATE DE PROCEDENCIA: OK — {len(reglas)} reglas, {n_imp} impactos, {n_cat} categorías")
+     if args.check:
+         return 0
++    if args.comprueba:
++        if not args.out.exists() or args.out.read_text(encoding="utf-8") != generar_sql(seed):
++            print(f"{args.out.name} NO es el regenerado de reglas.json: no se edita, se regenera.", file=sys.stderr)
++            return 1
++        print(f"{args.out.name} = regenerado de reglas.json")
++        return 0
+     args.out.write_text(generar_sql(seed), encoding="utf-8")
+     print(f"Escrito {args.out}")
+     return 0
+diff --git a/grafo/servicio/seed/reglas.json b/grafo/servicio/seed/reglas.json
+index 3e7f936e..139b0f74 100644
+--- a/grafo/servicio/seed/reglas.json
++++ b/grafo/servicio/seed/reglas.json
+@@ -1,5 +1,6 @@
+ {
+   "_meta": {
++    "_ALTO": "ALTO: ARTEFACTO AUTOGENERADO por seed/desde_paquete.py desde el paquete fijado. No se edita: se regenera.",
+     "descripcion": "GENERADO desde @tu-scope/conocimiento@0.4.0, recorte de 19 dominios (seed/paquete/PIN.json). No se edita a mano: las reglas se siembran en la fuente unica y aqui se sube el pin con seed/actualiza_paquete.py.",
+     "source_version": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9"
+   },
+diff --git a/package.json b/package.json
+index 446597a8..effc55eb 100644
+--- a/package.json
++++ b/package.json
+@@ -17,6 +17,8 @@
+     "prepara:gate": "node scripts/prepara-gate.mjs",
+     "pretypecheck": "node scripts/prepara-gate.mjs",
+     "typecheck": "tsc --noEmit",
++    "prueba:grafo": "bash grafo/scripts/valida.sh --sin-docker",
++    "prueba:grafo:pg": "bash grafo/scripts/valida.sh",
+     "verify:gobernanza": "node scripts/verifica-gobernanza.mjs",
+     "capturas:verifica-pixeles": "node scripts/capturas/verifica-pixeles.mjs",
+     "verifica:specs": "node scripts/verifica-specs.mjs",

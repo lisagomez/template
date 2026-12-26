@@ -1,0 +1,35 @@
+# CDC de las verticales: el hermes del compose (vertical clientes) cableado a su puente del grafo — 2026-12-17
+Imagen fijada nousresearch/hermes-agent:v2026.6.19@sha256:9f367c7756ef…, lanzada con `docker compose run hermes` (sus redes: interna, web y grafo-clientes).
+Sin modelo: el descubrimiento y la llamada son el código de Hermes (tools.mcp_tool). Tokens y claves al azar, no impresos (0 apariciones).
+
+## docker compose config (perfiles grafo y hermes): las redes
+  hermes                   ['grafo-clientes', 'interna', 'web']
+  puente-grafo-clientes    ['grafo-clientes']
+  grafo-a2a-clientes       ['grafo-clientes']
+  puente-grafo-negocio     ['grafo-negocio']
+  grafo-a2a-negocio        ['grafo-negocio']
+  grafo                    ['grafo-clientes', 'grafo-db', 'grafo-negocio', 'interna']
+  puertos publicados por hermes: None
+
+## el hermes del compose (vertical clientes), con config.yaml = grafo/puente/config.hermes.clientes.yaml
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"estado": "TASK_STATE_COMPLETED", "id": "9a67561a-db77-4f28-89e0-e0943baec79f", "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "veredicto": null, "motivo": "sin_regla", "fuente": null}
+## la frontera, vista desde ese contenedor
+  puente-grafo-clientes: se resuelve
+  puente-grafo-negocio: no se resuelve
+  grafo: se resuelve
+  grafo-a2a-clientes: se resuelve
+  grafo-db: no se resuelve
+## grafo caído (docker compose stop grafo): lo que recibe la vertical
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"error": "{\n \"estado\": \"TASK_STATE_FAILED\",\n \"razon\": \"grafo no disponible: ConnectError\"\n}"}
+## grafo arriba: una pregunta fiscal con regla
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"estado": "TASK_STATE_COMPLETED", "id": "db0a9413-8270-441c-86ba-6111079b5d13", "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "veredicto": "deducible", "motivo": "regla", "fuente": "MX-LISR-27-V"}
+## grafo arriba: una pregunta de soporte_sap (dominio de cita interna)
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"estado": "TASK_STATE_COMPLETED", "id": "537712b9-601c-41c6-b06f-1ac06f834385", "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "veredicto": null, "motivo": "sin_regla", "fuente": null}
+## lo que ve directamente del grafo, sin puente (lecturas sin token, y evaluar sin token)
+  GET /health → 200 ['db', 'identidad', 'reglas', 'status']
+  GET /dominios → 200 19
+  POST /evaluaciones sin token → 401 no_autorizado

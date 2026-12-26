@@ -6,6 +6,10 @@
 > casos ficticios.
 >
 > **Enmienda del 2026-11-24 (fase 7, TAR-21 a TAR-32): aprobada** por el laboratorio el mismo día (TAR-22).
+>
+> **Al día el 2026-12-25.** Lo `[x]` no lo construyó solo el #327: la fase 7 entró por el #354 y el #356, y el catálogo y
+> la entrada por libro, por el #353, el #359, el #360 y el #367. Quedan tres abiertas, TAR-12, TAR-16 y TAR-17, y ninguna
+> se movió después del 2026-11-25. La suite de la herramienta sigue en verde (72 de 72, `npm run prueba`, 2026-12-25).
 
 ## Fase 0 — Spec, plan y tareas
 
@@ -32,12 +36,15 @@
   catálogo `laboratorio/rangos.json`, con los giros dental, software y consultoría y cocinas; cada caso declara su giro
   y la estrategia dice qué rangos siguen con el supuesto del motor. La 0.1.1, firmada por el laboratorio el 2026-11-24
   (#353), fija la política de los multiplicadores de la cap table (efectivo de 1 a 4, tiempo fijo en 2), con su fuente.
-  La 0.2.0 trae las referencias de TAR-30. La 0.3.0, firmada por el laboratorio el 2026-11-25, fija los rangos de
-  mercado que tienen fuente: el fee por servicio (el contable por empresa, el de marketing), el honorario de los
+  La 0.2.0 trae las referencias de TAR-30 (#359). La 0.3.0 (#367), firmada por el laboratorio el 2026-11-25, fija los
+  rangos de mercado que tienen fuente: el fee por servicio (el contable por empresa, el de marketing), el honorario de los
   especialistas dentales, las regalías, el rev share, la comisión de origen y la participación virtual. Las fuentes y
   el antes y el después están en `docs/goals/estratega-360-rangos-fuentes.md`. Lo que no tiene fuente sigue con el
   supuesto del motor y la estrategia lo dice (decisión del 2026-11-22). El dato mexicano de los especialistas lo traen
   las primeras entrevistas.
+  > **2026-12-25**: la 0.3.0 sigue siendo la vigente (`laboratorio/rangos.json`). El goal `growth-nova` la lee tal cual
+  > y no la toca (`tools/growth-nova/src/laboratorio/mundo.ts`); un giro que no está en el catálogo sale como «supuesto
+  > del motor». Nada de eso reabre esta tarea.
 - [ ] **TAR-12 · Sembrar las reglas que faltan** (LISR 140, LISR 94, LFT 117 y 127, LIVA 15 fr. XIV, NIF D-1, NIF B-2, LMV 13, LFPIORPI 25 %, RESICO): las siembra el laboratorio, con su firma.
 
 ## Fase 4 — Capa semántica
@@ -49,7 +56,16 @@
 - [x] **TAR-14 · Pantallas del laboratorio** sobre los tres casos.
 - [x] **TAR-15 · Enchufe, composición y manifiesto** validados por la capa.
 - [ ] **TAR-16 · CDC del cerebro de lenguaje** (clase de routing y prompt), si el laboratorio decide cablearlo.
+  > **2026-12-25**: sin firmar y sin cablear. De las tres propuestas, la CDC-3 (la entrevista) ya no espera aquí: la
+  > absorbió como plantilla sin modelo el goal `growth-nova`, y cablearla con modelo es un CDC suyo. La CDC-1 y la CDC-2
+  > (la clase `agente-estratega` y el redactor de razones) siguen siendo de esta tarea.
 - [ ] **TAR-17 · Memoria del inquilino real** para el plan de vida (hoy, estado en la página del laboratorio).
+  > **2026-12-25, sigue abierta.** El goal `growth-nova` (2026-11-29) pregunta el plan de vida en su entrevista y lo
+  > guarda en el expediente del inquilino (campo `plan.objetivos`), del que deriva el caso
+  > (`tools/growth-nova/src/terminos/caso.ts`). Eso no cierra RF-3: el expediente es por inquilino, no una memoria por
+  > parte con la clave `plan-de-vida`. La página del laboratorio cumple RF-4 a su manera, porque de las demás partes solo
+  > muestra la cobertura (`src/features/estratega-360/components/vista-entrevista.tsx`), pero sin una autorización
+  > registrada que la abra.
 
 ## Fase 6 — Cierre
 
@@ -93,7 +109,8 @@
   laboratorio decidió el 2026-11-24 que van por hora de aporte, con el capital que todavía no se invierte a la tasa de
   CETES. El catálogo 0.2.0
   trae las del giro dental (IMCO y Banxico), y los aliados transversales y verticales quedan sin referencia. Las fuentes
-  están en `docs/goals/estratega-360-referencias-fuentes.md`. La 0.2.0 la firmó el laboratorio el 2026-11-24.
+  están en `docs/goals/estratega-360-referencias-fuentes.md`. La 0.2.0 la firmó el laboratorio el 2026-11-24 y entró a
+  `main` por el #359.
 - [x] **TAR-31 · Vista de escenarios** en la página del laboratorio (opciones, dos pérdidas, peor escenario y marcas),
   probada con Playwright. Hecho: se calcula en el navegador (un worker); `scripts/estratega-360/capturas.mjs --solo-escenarios`.
 - [x] **TAR-32 · Validate completo** en el worktree, después del commit, y PR: #354 (spec, plan y tareas) y #356 (la fase

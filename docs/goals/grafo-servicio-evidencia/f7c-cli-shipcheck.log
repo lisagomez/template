@@ -1,0 +1,52 @@
+# Fase 7, cierre del CLI impreso: shipcheck PASS 7/7 con live_api_verification 10/10 — 2026-12-16
+cli-printing-press 4.31.1 (go version -m: v4.31.1). Contra el grafo real del perfil grafo, por un reenviador solo en 127.0.0.1:3901.
+El token de la vertical no se imprime: 0 apariciones en cada log y en el manifiesto.
+
+## Causa del HOLD anterior (corrige f7b: allí se atribuyó a la v4.28.0, que no es la que corre)
+- El CLI no tenía manifiesto (.printing-press.json). Sin él, verify no persiste su informe (climanifest.go:693, mergeCLIManifestFields
+  devuelve false si el archivo no existe) y el scorecard carga nil (scorecard.go:56, LoadVerifyReportFromManifest) → dimensión sin verificar.
+- No había manifiesto porque generate cortaba en su puerta govulncheck: la plantilla escribe go 1.26.11 y la imprenta
+  corre govulncheck con GOTOOLCHAIN del go.mod (govulncheck.go:29, ToolchainEnv): 3 vulnerabilidades de net/http
+  (GO-2026-7049, -7051, -7052), corregidas en 1.26.12. Fijar toolchain go1.26.12 DESPUÉS de generar no rehacía el manifiesto.
+
+## Regeneración (manifiesto con run_id del manuscrito) y puertas con toolchain go1.26.12
+{"printing_press_version": "4.31.1", "api_name": "grafo", "cli_name": "grafo-pp-cli", "run_id": "20261216-214351-grafo", "spec_url": "http://grafo:3000/openapi.json"}
+Arreglos a mano conservados: toolchain go1.26.12; mcp:read-only en reproduccion (no escribe); Examples en feedback.
+PASS go mod tidy · PASS gofmt -l . · PASS go vet ./... · PASS go build ./... · PASS go test ./...
+govulncheck@v1.3.0 (la versión que fija la imprenta, govulncheck.go:13) con GOTOOLCHAIN=go1.26.12:
+  === Symbol Results ===
+  
+  No vulnerabilities found.
+  
+  Your code is affected by 0 vulnerabilities.
+
+## dogfood --live --level full → $RUN/proofs/phase5-acceptance.json
+Verdict:    PASS (with skips)
+dogfood --live exit=0
+{"api_name": "grafo", "run_id": "20261216-214351-grafo", "status": "pass", "level": "full", "matrix_size": 94, "tests_passed": 94, "tests_skipped": 89}
+
+## shipcheck --research-dir $RUN --api-key (token de negocio) --no-fix
+Mode: live
+Verdict: PASS
+Verdict: PASS
+Verdict: pass
+  Live API Verification   10/10
+  Total: 90/100 - Grade A
+  Passed: 4/4  (100% pass rate, 1 skipped)
+  verify            PASS    0         2.806s
+  validate-narrative  PASS    0         150ms
+  dogfood           PASS    0         1.69s
+  workflow-verify   PASS    0         18ms
+  apify-audit       PASS    0         23ms
+  verify-skill      PASS    0         619ms
+  scorecard         PASS    0         602ms
+Verdict: PASS (7/7 legs passed)
+shipcheck exit=0
+
+## El CLI llama a la API real
+grafo-pp-cli health --json → meta.source=live, results={status: ok, db: ok, reglas: 104, identidad: @tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d…}
+## grafo-pp-cli evaluaciones evalua --stdin   (GRAFO_HTTPBEARER = token de negocio)
+{"id": "b7b88f64…", "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0…", "veredicto_global": "deducible", "concepto": {"veredicto": "deducible", "motivo": "regla", "cita": "publica", "dominio": "mx-deducibilidad"}, "fuente": "MX-LISR-27-V"}
+grafo-pp-cli evaluaciones lista --json → meta.source=live; la última fila: vertical negocio, el mismo id
+## la misma evaluación sin token (GRAFO_HTTPBEARER ausente)
+exit=4 · 401 no_autorizado

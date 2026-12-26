@@ -63,7 +63,7 @@ export async function cargaD1(d1: D1, rutaSqlite: string): Promise<Record<string
   return cuentas
 }
 
-const literal = (v: unknown): string => (v === null || v === undefined ? 'NULL' : typeof v === 'number' || typeof v === 'bigint' ? String(v) : `'${String(v).replace(/'/g, "''")}'`)
+export const literal = (v: unknown): string => (v === null || v === undefined ? 'NULL' : typeof v === 'number' || typeof v === 'bigint' ? String(v) : `'${String(v).replace(/'/g, "''")}'`)
 
 /**
  * Lo mismo que `cargaD1`, como un archivo SQL para una D1 REMOTA (`wrangler d1 execute --remote --file`): en una

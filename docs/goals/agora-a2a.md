@@ -1,5 +1,7 @@
 # Ágora A2A con control financiero y de costos — Spec
 
+> **Spec**: `.claude/specs/030-agora/` (retroactiva del 2026-12-25).
+
 > Compilado el 2026-10-27 con `/goal-compiler` y ampliado el 2026-10-28. Forma: **grafo** (15 artefactos, 41 aristas,
 > 13 lazos; el plan de
 > orquestación está compilado abajo, no se improvisa). Parte de tres insumos del 2026-10-27: el análisis del

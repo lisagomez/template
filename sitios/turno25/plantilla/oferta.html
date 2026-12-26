@@ -1,0 +1,31 @@
+  <!-- OFERTA DEL NICHO (sección opcional: va en lugar de «Impacto» cuando el mensaje trae «oferta») -->
+  <section class="band paper" id="oferta">
+    <div class="in">
+      <p class="eb">{{oferta.etiqueta}}</p>
+      <h2>{{oferta.titular}}</h2>
+      <p class="lead">{{oferta.texto}}</p>
+      <div class="stats">
+        <div class="stat">
+          <div class="num"><span data-to="{{oferta.cifras.0.numero}}">{{oferta.cifras.0.numero}}</span><small>{{oferta.cifras.0.unidad}}</small></div>
+          <h3>{{oferta.cifras.0.titulo}}</h3>
+          <p>{{oferta.cifras.0.texto}}</p>
+        </div>
+        <div class="stat">
+          <div class="num"><span data-to="{{oferta.cifras.1.numero}}">{{oferta.cifras.1.numero}}</span><small>{{oferta.cifras.1.unidad}}</small></div>
+          <h3>{{oferta.cifras.1.titulo}}</h3>
+          <p>{{oferta.cifras.1.texto}}</p>
+        </div>
+        <div class="stat">
+          <div class="num"><span data-to="{{oferta.cifras.2.numero}}">{{oferta.cifras.2.numero}}</span><small>{{oferta.cifras.2.unidad}}</small></div>
+          <h3>{{oferta.cifras.2.titulo}}</h3>
+          <p>{{oferta.cifras.2.texto}}</p>
+        </div>
+      </div>
+      <div class="condiciones">
+        <h3>Condiciones del piloto</h3>
+        <p>{{oferta.condiciones}}</p>
+      </div>
+      <p class="oferta-cta"><a class="btn p" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1oUdICN1BOgYcWF_jLrv92mT4xMwlTqT__kTJHnE4RWOhuijuYBt8fcTRXXDZm7ZGXTrOGRZTv?hl=es" target="_blank" rel="noopener">{{oferta.boton}}<span class="sr-only"> (se abre en otra pestaña)</span></a></p>
+    </div>
+  </section>
+

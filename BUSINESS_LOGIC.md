@@ -50,6 +50,7 @@ verificador lo lista aparte, igual que un gate inactivo.
 |---|---|
 | `TPL-app-base` `TPL-feature-auth` `TPL-feature-dashboard` `TPL-feature-project-settings` | base común de la app: la usan todos los productos, y sus datos (las cuentas de usuario) entran en la evaluación de impacto de cada producto que la usa |
 | `TPL-grafo-conocimiento` | motor de reglas: da veredictos a quien lo consulta, y el contrato es el del producto que lo consulta |
+| `TPL-grafo` | el mismo motor de reglas servido (Python, Postgres propio, A2A y MCP) a las verticales de Hermes y a otros agentes: el contrato es el del producto o la vertical que lo consulta. Lo que el servicio guarda de cada pregunta (su bitácora) lleva su propia AISIA, con el C3 de sus superficies dentro, redactada sin firmar en `docs/goals/grafo-servicio-propuestas/AISIA-grafo.md`; hasta firmarla, solo datos sintéticos |
 | `TPL-calendario` | motor de agenda: lo usan los productos que agendan (vendedor por WhatsApp, asesor por voz); qué datos de quien reserva salen hacia Google lo decide el contrato y la AISIA del producto que lo consume |
 | `TPL-capa` | capa común: la componen todos los productos (la ventana, la intención, el freno, la memoria y la voz); qué guarda su memoria y qué sale por su voz lo decide la composición, el contrato y la AISIA de cada producto. Su memoria nunca es el cerebro personal |
 
@@ -105,6 +106,7 @@ Aquí va lo que es de todo el servidor o de todo el repo; lo de cada producto va
 | **Ficheros en Storage** (buckets) | **No — son la evidencia** | **Crítica** | **Sincronización propia del bucket. `pg_dump` NO los incluye** |
 | `.env.production` | No — contiene secretos | Crítica | Cifrado con `age`, fuera del servidor |
 | Trayectorias (`trayectorias/datos`) | Sí — están en git | Baja | git |
+| Bitácora del grafo (esquema `bitacora`, volumen `grafo_pg`) | **No** — es de solo añadir y no se regenera | **Crítica** | `pg_dump -n bitacora` diario (`docs/FASE0-INFRAESTRUCTURA.md` §9.1); RPO y RTO desconocidos hasta cerrar el GATE 3 |
 
 > **Los ficheros de Storage van en línea propia y no colgando de «la base de datos».** No es
 > pedantería de inventario: los bytes viven **fuera de Postgres**, así que un `pg_dump` en verde

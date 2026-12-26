@@ -1,0 +1,21 @@
+// turno25.com: la landing de Turno 25 como Worker de archivos estáticos.
+// Sin servidor de aplicación, sin base de datos, sin secretos: el Worker solo redirige
+// www → turno25.com y entrega lo que hay en ./public.
+// Se despliega con ./despliega.sh (wrangler pineado a 4.143.1, telemetría apagada).
+{
+  "name": "turno25-web",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "routes": [
+    { "pattern": "turno25.com", "custom_domain": true },
+    { "pattern": "www.turno25.com", "custom_domain": true }
+  ]
+}

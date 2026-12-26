@@ -2,21 +2,23 @@
 
 > **Estado: aprobada por el laboratorio el 2026-11-23** (redactada el 2026-11-22), junto con la spec. Describe lo que construyó el
 > goal `docs/goals/plataforma-t25.md` (2026-11-21/22, en `main` por el #350) y que esta spec registra; no planea trabajo
-> nuevo. Todo vive en `tools/plataforma` (0.4.3).
+> nuevo. Todo vive en `tools/plataforma` (entonces 0.4.3; 0.8.0 el 2026-12-25).
 >
 > **Enmienda del 2026-11-28** (RF-48 y RF-57 a RF-59): la fila «Enmienda» describe lo que ya construyó la fase 14 del
 > PRP-020 (#383); aprobada con la de la spec el mismo día.
 >
 > **Enmienda del 2026-12-04** (RF-60 a RF-105, #408): aprobada por el laboratorio con la de la spec. Sus tres filas dicen
 > qué ya existe y qué no: el análisis de anuncios está construido en Growth NOVA, fuera de `tools/plataforma`; el índice
-> y los ajustes están por construir en la fase 17 del PRP-020, bloqueada. Su C3 está en «Seguridad (C3)».
+> y los ajustes están por construir en la fase 17 del PRP-020, bloqueada. Su C3 está en «Seguridad (C3)». Eso era
+> entonces: el índice entró a `main` el 2026-12-14 (#443); los ajustes siguen sin construir (nota bajo la tabla).
 >
 > **Enmienda del 2026-12-05** (RF-106 a RF-132, #411): workspaces B2B2C y glosario de la entrega, aprobada por el
 > laboratorio con la de la spec. Esta parte del plan y de las tareas se redactó el mismo día, ya aprobada la enmienda,
 > y **espera la aprobación del laboratorio**. Sus cuatro filas dicen qué existe y qué no: el análisis de anuncios ya
 > guarda agencia y workspace (PRP-024, aprobado el mismo día, fases 1 y 2 en el #414); los workspaces del plano de
 > control, el índice, los ajustes y el cobro por workspace están por construir, y los del plano de control no tienen
-> PRP todavía.
+> PRP todavía. Al 2026-12-25 no encontré dónde consta esa aprobación (duda abierta de `spec.md`), y los workspaces del
+> plano de control ya están construidos, sin PRP (#443 y #445).
 >
 > Diagnóstico de forma: **GRAFO** (`docs/goals/plataforma-t25-grafo.json`: 21 nodos, 36 aristas, 14 lazos). El plan por
 > fases salió de `grafo2plan.py` y está completo en `docs/goals/plataforma-t25-plan.md`.
@@ -45,6 +47,26 @@
 | Enmienda del 2026-12-05 · workspaces en el plano de control: el workspace desde el token, quién entra a cuál, la bitácora de asignaciones y la marca de la agencia | **Por construir, sin PRP**. Va junto a tenants y RBAC (`src/control/`, `migraciones/001_control.sql`), con el sabotaje de RF-8 extendido a dos workspaces de la misma agencia | RF-106, RF-108, RF-109, RF-112 a RF-116 |
 | Enmienda del 2026-12-05 · índice, ajustes y cobro por workspace | **Por construir** con la fase 17 del PRP-020, bloqueada: el índice y los ajustes nacen por workspace, no por tenant | RF-111, RF-120, RF-121 |
 | Enmienda del 2026-12-05 · sin superficie para el consumidor final y sin cruces entre workspaces | No es un módulo sino una ausencia. Se prueba buscando que no exista: ninguna ruta ni skill para el consumidor final, ninguna consulta que reciba más de un workspace | RF-119, RF-122 |
+
+> **Al día el 2026-12-25: lo que cambió en las filas de las enmiendas.** Las filas de arriba se dejan como se
+> escribieron.
+> - **Índice de aplicaciones por tenant**: construido (#443, 2026-12-14) en `src/control/indice.ts`,
+>   `migraciones/007_indice_aplicaciones.sql` y `pruebas/indice.ts`, con RF-66 en el informe de preflight. RF-67 solo
+>   lee lo encendido y RF-68 tiene la columna sin cablear. RF-61 va con los ajustes.
+> - **Ajustes del tenant**: siguen por construir. Ningún archivo de `tools/plataforma` nombra RF-61, RF-70, RF-72,
+>   RF-73, RF-77, RF-80 ni RF-81.
+> - **Análisis de anuncios**: la prueba A/B y la conciliación están en `main` (#406 y #409). Growth NOVA sigue fuera
+>   del índice: el catálogo del laboratorio solo tiene el Oráculo y el Estudio (`src/laboratorio/indice-lab.ts`).
+> - **Análisis de anuncios por workspace**: las fases 3 a 7 del PRP-024 entraron con el #416, el #417, el #418 y el
+>   #419 (TAR-40).
+> - **Workspaces en el plano de control**: construidos sin PRP (#443): `src/control/workspaces.ts`,
+>   `migraciones/009_workspaces.sql`, el alta por contexto (`src/alta/contexto.ts`, `migraciones/010_workspace_contexto.sql`,
+>   `src/laboratorio/cli-alta-cliente.ts`) y `pruebas/workspaces.ts`, con RF-110 probado entre dos workspaces de la misma
+>   agencia. La 0.8.0 (#445) los proyecta a la D1 de cada tenant (`borde/migraciones-d1/0001_workspaces.sql`,
+>   `borde/workspaces.mjs`). Falta la marca de la agencia (RF-112).
+> - **Índice, ajustes y cobro por workspace**: el índice ya es por workspace (RF-111, `pruebas/workspaces.ts`). El cobro
+>   (RF-120) y los ajustes, no.
+> - **Las ausencias** (RF-119, RF-122): sin su prueba todavía (TAR-45).
 
 ## Requisitos no funcionales y qué los prueba
 
@@ -105,6 +127,18 @@ quién entra a cuál y la constancia de cada borrado. Atacantes:
 El análisis de anuncios con datos reales tiene su propia AISIA (#412), sin firmar: faltan D-3 (retención), D-4 (el
 margen por escrito con su base) y D-5 (el acuerdo escrito).
 
+> **Al día el 2026-12-25**, sin cambiar la lista de atacantes:
+> - **O8**: quién ve el registro de infraestructura ya no es una duda. Lo decidió el laboratorio el 2026-12-14 (RF-135 y
+>   RF-136), y sigue sin construir.
+> - **O11**: en el plano de control ya está construido (#443). RF-114, RF-115 y RF-116 tienen su prueba en
+>   `tools/plataforma/pruebas/workspaces.ts`.
+> - **O13**: esas pruebas plantan el caso peligroso, dos workspaces de la misma agencia (RF-110, en la misma
+>   `pruebas/workspaces.ts`).
+> - **O14**: la fase 4 del PRP-024 entró con el #416 (TAR-40), con el borrado verificado en los archivos de la base
+>   (`tools/growth-nova/README.md`).
+> - **La AISIA**: antes decía «sin firmar». Con D-3 a D-5 decididas ese día, la firmó el laboratorio el 2026-12-12
+>   (`.claude/gobernanza/AISIA-growth-nova-anuncios.md`, en `main` por el #439).
+
 ## Gobernanza
 
 Firmados por el laboratorio el 2026-11-22: el Oráculo 1.6.0 lee su contrato generado y ese contrato entra al registro
@@ -113,3 +147,8 @@ Firmados por el laboratorio el 2026-11-22: el Oráculo 1.6.0 lee su contrato gen
 (fase 17 del PRP-020).
 Enmienda del 2026-12-05: aprobada por el laboratorio (#411), junto con el PRP-024 (#412). La AISIA del análisis de
 anuncios con datos reales, sin firmar.
+
+> **Al día el 2026-12-25.** Del CDC 4 al 7, el 4 está decidido solo con sintéticos desde el 2026-11-28 (AISIA del borde,
+> TAR-20). El 5, el 6 y el 7 siguen sin firmar. La AISIA del análisis de anuncios con datos reales ya está firmada
+> (2026-12-12, arriba). El CDC del prompt de la conversación y la AISIA de la voz siguen sin firma: no hay entrada en
+> `BITACORA-CDC.md` ni una AISIA de la plataforma para la voz en `.claude/gobernanza/`.

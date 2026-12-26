@@ -12,6 +12,7 @@ import type { Verificado } from '../release/verifica.js'
 import { abrePuerto, componeProyecto, construyeCapa, manifiestoSemantico, type Construccion } from '../semantica/capa.js'
 import { diffSemantico, type DiffSemantico } from '../semantica/diff.js'
 import { evaluaDoradas, type DoradasTenant, type FilaDorada } from '../semantica/doradas.js'
+import type { IndiceInstantanea } from '../control/indice.js'
 import { abreRuntime, leeContratos } from '../runtime/tenant.js'
 import { aplicaMigraciones, planMigraciones, type Plan } from './migraciones.js'
 import { enRanura, leeActual, leeConfig, rutas } from './ranuras.js'
@@ -30,12 +31,52 @@ export interface Informe {
   readonly diff: DiffSemantico | null
   readonly doradas: readonly FilaDorada[]
   readonly contrato: Record<string, { cambio: string; motivos: string[]; desde: string | null; hasta: string; cubre: boolean; huellaCoincide: boolean }>
+  /** RF-66: las aplicaciones y módulos del índice del tenant frente a este release. `null`: el tenant no lo declaró. */
+  readonly indice: {
+    readonly tomada: string
+    readonly aplicaciones: readonly {
+      aplicacion: string; encendidos: readonly string[]; desde: string | null; hasta: string | null; tocada: boolean
+      /** Por qué la toca: su versión cambia, o cambia el paquete semántico que esa aplicación consume. */
+      porque: 'version' | 'semantica' | null
+      semantica: { desde: string | null; hasta: string } | null
+    }[]
+  } | null
   readonly regresion: ResultadoRegresion | null
   readonly runtime: Release['runtime']
   readonly limites: readonly string[]
   readonly veredicto: 'aplicable' | 'rechazado'
   readonly motivos: readonly string[]
   readonly sha256: string
+}
+
+/**
+ * RF-66: cruza el índice del tenant con los productos del release. «Tocada» es que el release trae esa aplicación con
+ * una versión distinta de la instalada. Una aplicación del índice que este release NO trae sale con `hasta: null`: el
+ * tenant tiene encendido algo que esta versión no entrega, y el admin tiene que verlo antes de aprobar.
+ * Si el tenant no declaró su índice, devuelve `null` — el informe dirá «sin índice declarado», nunca «ninguna».
+ */
+function indiceFrenteAlRelease(dirTenant: string, release: Release, instalado: Release | null): Informe['indice'] {
+  const ruta = rutas(dirTenant).indice
+  if (!existsSync(ruta)) return null
+  const snap = JSON.parse(readFileSync(ruta, 'utf8')) as IndiceInstantanea
+  return {
+    tomada: snap.tomada,
+    aplicaciones: snap.aplicaciones.map((a) => {
+      const desde = instalado?.productos[a.aplicacion]?.version ?? null
+      const hasta = release.productos[a.aplicacion]?.version ?? null
+      const porVersion = hasta !== null && hasta !== desde
+      // La capa semántica va versionada APARTE: un release puede dejar la versión del Estudio igual y aun así cambiar
+      // lo que responde. Quien la consume lo declara su catálogo; aquí solo se lee.
+      const semDesde = instalado?.semantica.version ?? null
+      const porSemantica = a.usaSemantica && hasta !== null && release.semantica.version !== semDesde
+      return {
+        aplicacion: a.aplicacion, encendidos: [...a.encendidos], desde, hasta,
+        tocada: porVersion || porSemantica,
+        porque: porVersion ? ('version' as const) : porSemantica ? ('semantica' as const) : null,
+        semantica: porSemantica ? { desde: semDesde, hasta: release.semantica.version } : null,
+      }
+    }),
+  }
 }
 
 const LIMITES = [
@@ -132,7 +173,7 @@ export async function preflight(dirTenant: string, v: Verificado, o: { corte: st
   const base = {
     tenant: cfg.tenant, desde: actual?.version ?? null, hacia: v.release.version, firmante: v.principal, notas: v.release.notas,
     migraciones: { aplicar: plan.aplicar.map((m) => m.id), saltadas: plan.saltadas, rechazo: plan.rechazo },
-    capa, diff, doradas, contrato: revisaContratos(v.release, sombra, ranuraActual, instalado), regresion: reg, runtime: v.release.runtime, limites: LIMITES,
+    capa, diff, doradas, contrato: revisaContratos(v.release, sombra, ranuraActual, instalado), indice: indiceFrenteAlRelease(dirTenant, v.release, instalado), regresion: reg, runtime: v.release.runtime, limites: LIMITES,
   }
   const motivos = veredicto(base)
   const sinHuella = { ...base, veredicto: motivos.length ? ('rechazado' as const) : ('aplicable' as const), motivos }

@@ -37,6 +37,10 @@ añada un canal externo, se añade con su sección de amenazas — no antes.
 > **Este documento no los re-verificó.** Confirma tag, subcomandos y variables
 > contra la doc oficial de Nous antes de provisionar.
 >
+> **Actualizado el 2026-12-21 a `v1.0.8`** (entrada «Hermes v1.0.8» de `.claude/gobernanza/BITACORA-CDC.md`): tag,
+> digest, `HERMES_HOME`, `setup`, `gateway run` y las variables del dashboard, contra el registro y el código de esa
+> etiqueta, sin arrancar un contenedor. Lo que sigue es la nota del 2026-08-23.
+>
 > **Verificado el 2026-08-23** contra el registro público: el repositorio existe y el tag
 > pineado `v2026.6.19` sigue publicado — pero hay **11 releases más nuevas** (la última,
 > `v2026.8.19`). El pineo va dos meses por detrás **a propósito hasta que alguien decida
@@ -204,16 +208,19 @@ SUPABASE_SERVICE_ROLE_KEY=
 # Los anteriores (DASH_USER / DASH_PASS / DASH_SECRET) NO existen: la imagen los ignoraba
 # en silencio, así que el runbook creía configurar una autenticación que no configuraba.
 HERMES_DASHBOARD=1                      # sin esto el dashboard no arranca
-HERMES_DASHBOARD_BASIC_AUTH_USERNAME=
-HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=
+HERMES_DASHBOARD_BASIC_AUTH_USERNAME=   # OBLIGATORIA desde v1.0.8 (ver la nota de abajo)
+HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=   # OBLIGATORIA desde v1.0.8 — larga y solo para esto
 HERMES_DASHBOARD_BASIC_AUTH_SECRET=     # openssl rand -hex 32 — sesiones estables tras reinicio
 ```
 
-> **La autenticación del dashboard no se enciende sola.** Su gate engancha cuando el bind
-> es no-loopback **y** hay un proveedor de auth registrado. Con las tres variables de
-> arriba vacías **no hay proveedor**, y en Fase 0 lo único que te autentica es tu llave
-> SSH (§8) — que es un modelo válido, pero conviene saber cuál de los dos te protege.
-> `HERMES_DASHBOARD_INSECURE` es hoy un **no-op deprecado**: ya no desactiva nada.
+> **Sin usuario y contraseña, el dashboard no arranca.** Dentro del contenedor escucha en
+> `0.0.0.0` (`HERMES_DASHBOARD_HOST`), y en un bind que no es loopback su gate de
+> autenticación **exige** un proveedor registrado. Con `USERNAME` y `PASSWORD` vacías no
+> hay ninguno y el arranque **falla cerrado**: sale con un código de configuración que s6
+> no reintenta, y el único canal de Fase 0 (§8) queda muerto. La alternativa es OAuth
+> (`HERMES_DASHBOARD_OAUTH_CLIENT_ID`), fuera de Fase 0. `HERMES_DASHBOARD_INSECURE` ya
+> no desactiva nada: la imagen lo ignora y avisa. Verificado en el código de `v1.0.8`
+> (`docker/s6-rc.d/dashboard/run`, `hermes_cli/web_server_boundary.py`) el 2026-12-21.
 
 > **C7 — `service_role` tiene BYPASSRLS.** Ninguna política de RLS lo detiene. Esta
 > llave entra aquí **solo si los agentes son jobs de plataforma declarados**. Si un
@@ -240,12 +247,14 @@ EOF
 ## 5. Wizard de Hermes (una vez por vertical)
 
 Crea credenciales y configuración **dentro** de cada volumen. Va **antes** del
-`docker compose up`.
+`docker compose up`. La imagen va por **el mismo digest que el compose (§7)**: el wizard
+corre con escritura sobre el HOME, donde quedan las credenciales, y un tag se puede
+re-publicar. El vigilante (§9.10) da rojo si alguna mención de la imagen pierde el digest.
 
 ```bash
 for v in negocio clientes; do
   docker run -it --rm -v /opt/hermes/$v/.hermes:/opt/data \
-    nousresearch/hermes-agent:v2026.6.19 setup
+    nousresearch/hermes-agent:v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0 setup
 done
 ```
 
@@ -253,6 +262,11 @@ En cada wizard:
 - **Proveedor:** OpenRouter.
 - **Modelo:** uno barato para arrancar; el routing se afina después.
 - **Canal de chat:** **ninguno.** Sáltalo. (Ver "Qué NO cubre", arriba.)
+
+Después del wizard, funde en el `config.yaml` de cada vertical el fragmento
+[`hermes/config.gobernanza.yaml`](../hermes/config.gobernanza.yaml). Desde la serie 1.0 Hermes trae el
+autoaprendizaje encendido por omisión: escribe skills y memorias por su cuenta después de cada turno. El
+fragmento lo apaga y protege `AGENTS.md`, `SOUL.md` y `MEMORY.md`, porque aquí solo cambian por CDC (C1).
 
 > **El tag va PINEADO — `latest` es anti-patrón (C1).** Vale para la imagen del
 > agente exactamente igual que para el modelo: un alias auto-actualizable cambia el
@@ -297,7 +311,7 @@ done
 x-hermes-base: &hermes-base
   # PINEADO POR DIGEST — cambiarlo es un CDC (C1). El tag queda como etiqueta legible;
   # quien manda es el `@sha256:`. Un tag se puede re-publicar; un digest, no.
-  image: nousresearch/hermes-agent:v2026.6.19@sha256:9f367c7756ef087661a361536a89f438d57a122b958dc23d82d456b1433e6e9e
+  image: nousresearch/hermes-agent:v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0
   restart: unless-stopped                        # vuelve solo tras reboot
   env_file: /opt/hermes/.env
   deploy:
@@ -346,6 +360,21 @@ services:
 > `9120` en el host). Antes de provisionar, confírmalo con un arranque real: aquí se
 > verificó contra el registro y la documentación, **no contra un contenedor en marcha**.
 
+> **El grafo regulatorio en las verticales** (goal grafo-servicio, 2026-12-16; CDC firmado el 2026-12-17
+> en `.claude/gobernanza/BITACORA-CDC.md`). Cada vertical lo consulta por su
+> propio puente MCP, que habla A2A con el grafo usando el token de ESA vertical: lo que pregunte queda en su
+> bitácora y la otra no lo ve. El compose del template ya trae las dos verticales (`hermes-negocio` y `hermes`, la de
+> clientes), cada una en la red de su puente (decisión del laboratorio del 2026-12-17). Con este compose de agentes, dos
+> pasos, y solo si el grafo corre **en este mismo host Docker**:
+> 1. cada `config.yaml` funde su fragmento: `grafo/puente/config.hermes.negocio.yaml` en
+>    `/opt/hermes/negocio/.hermes/` y `config.hermes.clientes.yaml` en `/opt/hermes/clientes/.hermes/`;
+> 2. `hermes-negocio` se une a la red `grafo-negocio` y `hermes-clientes` a `grafo-clientes` (redes internas,
+>    sin puertos), declaradas como `external` con el nombre que les da el proyecto del grafo.
+>
+> Si el grafo corre en **otro** host (otro servidor, o un Hermes alojado en Cloudflare), no hay red que
+> compartir: habría que exponer el puente, y eso no se hace sin C3, AISIA y gate humano. Está previsto, no
+> hecho.
+
 Tres detalles que no son cosméticos:
 
 - **`restart: unless-stopped`** es lo que hace que los agentes vuelvan solos tras un
@@ -372,8 +401,33 @@ docker compose logs -f hermes-negocio   # Ctrl-C para salir
 ssh -L 9119:localhost:9119 deploy@IP_DEL_SERVIDOR
 ```
 
-Y luego `http://localhost:9119` en tu navegador. No hay puerto abierto en internet:
-lo que te autentica es tu llave SSH, no una contraseña de aplicación.
+Y luego `http://localhost:9119` en tu navegador. No hay puerto abierto en internet: para
+llegar al dashboard hace falta tu llave SSH, y para entrar, el usuario y la contraseña de
+§4. Desde `v1.0.8` son las dos capas, no una.
+
+### 8.1 Mover el pineo en un servidor que ya corre
+
+Solo con el CDC firmado. Una versión nueva puede **migrar el HOME** en su primer arranque
+(`config.yaml` y `state.db`; en el log, líneas `[config-migrate]`), y nada garantiza que
+la versión anterior lea lo migrado. La vuelta atrás, entonces, no es solo devolver el pin:
+es devolver el pin **y** el HOME de antes. Por eso el respaldo va primero, y en frío:
+`state.db` es SQLite, y copiarlo en caliente es el respaldo que restaura y luego se
+corrompe (§9.5, gotcha 2).
+
+```bash
+cd /opt/hermes
+docker compose stop hermes-negocio hermes-clientes
+sudo /opt/hermes/respaldo/borg-diario.sh   # anota el «Archive name» que imprime: es tu vuelta atrás
+# cambia el `image:` de §7 (y el wizard de §5) al tag@sha256 del CDC firmado
+docker compose pull hermes-negocio hermes-clientes
+docker compose up -d
+docker compose logs hermes-negocio hermes-clientes | grep -E 'config-migrate|ERROR'
+```
+
+**Vuelta atrás:** `docker compose stop` de las dos verticales, el `image:` de vuelta al
+pin anterior, los dos HOME restaurados desde ese archivo con el procedimiento del GATE 3
+(§9.7), y `docker compose up -d`. Si no hay archivo anotado, no hay vuelta atrás: no
+arranques la versión nueva.
 
 ---
 
@@ -412,6 +466,8 @@ ahora, no después.
 | Certificados Caddy (`caddy_data`) | volumen docker | borg | Baja — se regeneran solos | Opcional |
 | Código y configuración | GitHub | ya versionado | Baja | Sí |
 | Esquema `erp` (DDL, roles, RLS) | `erp/migrations/` en el monorepo | git; se reconstruye con `erp/instalacion/instalar.sh` y se comprueba con `npm run erp:prueba` (≡ producción, medido) | Baja — el DDL; los **datos** del esquema `erp` van en la fila de Supabase (Crítica). Las contraseñas de los logins no se restauran: se recrean con el instalador | Si el proyecto lleva el ERP |
+| Bitácora del grafo (esquema `bitacora`) | volumen `grafo_pg` | `pg_dump -n bitacora` diario, a borg; RPO y RTO **desconocidos** hasta cerrar el GATE 3 | **Crítica** — es de solo añadir y no se regenera | Si el grafo está desplegado |
+| Conocimiento del grafo (esquema `conocimiento`) | volumen `grafo_pg` | ninguno: se regenera del pin (`migra.py`) | Baja — sale del pin firmado | Si el grafo está desplegado |
 | _[activo propio del proyecto]_ | | | | |
 
 **Regla de exclusión, sin excepciones:** ningún respaldo contiene secretos en claro.

@@ -1,0 +1,21 @@
+# Fase 9: las verticales de Hermes (imagen fijada nousresearch/hermes-agent:v2026.6.19@sha256:9f367c7756ef087661a361536a89f438d57a122b958dc23d82d456b1433e6e9e), por su propio camino MCP — 2026-12-16
+Sin modelo: se invoca el código de Hermes que usa el agente (tools.mcp_tool.discover_mcp_tools y _make_tool_handler).
+La conversación con un modelo real NO se midió: sin llave del laboratorio, queda «no medido».
+## Fragmento de config de cada vertical
+cat: /tmp/claude-1000/-home-gsore-code-template/a3d6623e-c78d-4a5c-a0f5-42f8b5c87d2a/scratchpad/hermes-negocio/config.yaml: Permission denied
+mcp_servers:
+  grafo:
+    url: "http://puente-grafo-clientes:8091/mcp"
+bitácora antes: clientes|1 negocio|27 
+## Vertical negocio (puente-grafo-negocio → grafo-a2a-negocio → grafo)
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"estado": "TASK_STATE_COMPLETED", "id": "6aedcf04-bcbc-446f-92eb-df1a6f0dadb9", "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "veredicto": "permitido", "motivo": "regla", "fuente": "MX-LAC-30-REGISTRO-RPAS"}
+## Vertical clientes (puente-grafo-clientes → grafo-a2a-clientes → grafo)
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"estado": "TASK_STATE_COMPLETED", "id": "bb690959-cafb-48e1-9e62-144eec353d58", "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "veredicto": "deducible", "motivo": "regla", "fuente": "MX-LISR-27-V"}
+bitácora después: clientes|2 negocio|28 
+## Grafo caído (docker compose stop grafo): lo que recibe la vertical
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"error": "{\n \"estado\": \"TASK_STATE_FAILED\",\n \"razon\": \"grafo no disponible: ConnectError\"\n}"}
+Hermes descubre: ['mcp_grafo_descubrir_grafo', 'mcp_grafo_evaluar']
+mcp_grafo_evaluar → {"error": "{\n \"estado\": \"TASK_STATE_FAILED\",\n \"razon\": \"grafo no disponible: ConnectError\"\n}"}

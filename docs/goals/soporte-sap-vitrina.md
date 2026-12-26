@@ -1,5 +1,7 @@
 # Soporte SAP en Vercel: vitrina, en vivo, journey, deck y manual — Spec
 
+> **Spec**: `.claude/specs/024-soporte-sap/` (retroactiva del 2026-12-25, con los otros tres goals del sistema).
+
 > Compilado el 2026-10-11 con `/goal-compiler`. Decisiones del laboratorio: Vercel hace de puerta, protegido, y la
 > sección en vivo pasa al laboratorio local por un túnel; el deck es para las consultoras que lo comprarían.
 

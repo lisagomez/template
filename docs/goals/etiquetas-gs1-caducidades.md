@@ -1,5 +1,7 @@
 # Control de caducidades con etiquetas GS1-128 — Spec
 
+> **Spec**: `.claude/specs/023-etiquetas-gs1-y-caducidades/` (retroactiva del 2026-12-25, con los otros tres goals del sistema).
+
 > Compilado con `/goal-compiler` el 2026-09-25. Forma: **LOOP**. Núcleo, UI, agente de impresión
 > e importación son un mismo trabajo con una sola línea de meta: si se juntan en un solo agente,
 > no se pierde nada (test de colapso).

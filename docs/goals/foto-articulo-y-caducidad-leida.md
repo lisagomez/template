@@ -1,5 +1,7 @@
 # Foto del artículo y caducidad leída de una foto — Spec
 
+> **Spec**: `.claude/specs/023-etiquetas-gs1-y-caducidades/` (retroactiva del 2026-12-25, con los otros tres goals del sistema).
+
 > Compilado con `/goal-compiler` el 2026-09-27. Forma: **LOOP** (catálogo, lector, lectura de la
 > foto, revisión y expediente comparten una sola línea de meta; test de colapso: juntos en un
 > agente no se pierde nada).

@@ -1,5 +1,7 @@
 # Soporte SAP, y de él el concepto «producto» con su plantilla — Spec
 
+> **Spec**: `.claude/specs/024-soporte-sap/` (retroactiva del 2026-12-25, con los otros tres goals del sistema).
+
 > Compilado con `/goal-compiler` el 2026-10-04, rama `soporte/sap` (worktree `soporteSAP`).
 > Forma: **GRAFO**. Grafo de construcción en [`docs/grafos/soporte-sap.json`](../grafos/soporte-sap.json);
 > el plan de abajo se derivó de él con `grafo2plan.py` y no es juicio, es topología.

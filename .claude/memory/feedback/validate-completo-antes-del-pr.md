@@ -1,6 +1,6 @@
 # Validate completo antes del PR
 
-**Al día al:** 2026-12-02
+**Al día al:** 2026-12-24
 
 > En esta nota los ejemplos de la regla van partidos (`T`+`0`): escritos enteros, la propia regla la marcaría.
 
@@ -53,4 +53,8 @@ justo después de `}` o de una comilla. En código se calcula con `Date.UTC(...)
 `grep -rnP "(?<![0-9A-Za-z_])T\d"` sobre lo nuevo. La intermitencia de `tools/dictado` reapareció
 («1 falladas de 148» con la suite sola en verde 2/2): el validate repetido salió 32/32.
 **Reincidí en las dos el 2026-11-05 (goal landing-nicho), con esto ya escrito aquí:** la constante `T`+`25` y huellas de 64 hex sin `sha256:` en un documento de evidencia. Costó dos validates y rehacer un commit. Antes del primer commit de un goal: correr el grep de arriba y `grep -cE '(^|[^0-9a-f:])[0-9a-f]{64}([^0-9a-f]|$)'` sobre lo nuevo.
+**Y el script del PR se escribe con el validate ya en verde (2026-12-24, #468):** lo dejé en `~/` mientras el validate
+corría; el laboratorio lo corrió y fusionó, y la descripción decía «verde» cuando salió rojo: `mide:contexto`, el índice
+de la memoria en 1305 de 1300 tokens por una línea alargada (lo arregló el #469). `revisa:memoria` no mide ese
+presupuesto: al tocar `MEMORY.md`, `npm run mide:contexto` antes del commit. El índice va al límite (1297).
 Relacionado: [supabase-mcp-solo-lectura](../reference/supabase-mcp.md), [crecimiento-demostrado-goal](../project/crecimiento-demostrado.md), [calendario-goal](../project/calendario.md), [landing-nicho-goal](../project/editor-de-landings.md).

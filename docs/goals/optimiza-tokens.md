@@ -1,5 +1,7 @@
 # La economía de tokens de la fábrica, medida entera — Spec
 
+> **Spec**: `.claude/specs/002-eficiencia-tokens/` (este goal la mide desde fuera; su cabecera lo cuenta desde el 2026-12-25).
+
 > Compilado con `/goal-compiler` el 2026-11-13 sobre `main` en `d7a710e`.
 >
 > **Forma: LOOP.** De las cuatro preguntas solo pasa una a medias: el flujo se lee como diagrama

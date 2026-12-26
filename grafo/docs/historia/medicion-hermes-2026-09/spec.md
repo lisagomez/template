@@ -1,5 +1,16 @@
 # El grafo de Hermes frente al de template — Spec
 
+> **Histórico.** Se movió aquí el 2026-12-20 desde `.claude/goals/grafo-hermes/`. El texto de abajo es el del goal tal
+> como se lanzó, sin cambios. El goal ya se cumplió:
+> - midió el grafo de Hermes frente a la spec 004 y recomendó la **D**: el motor portado a `tools/`, el conocimiento
+>   como dato pineado y un corpus de paridad (`resultados.md`);
+> - el laboratorio aprobó la D el 2026-09-26 y el PRP-005 la ejecutó el 2026-09-27. Hoy son `tools/grafo-conocimiento`
+>   (el motor TS) y `tools/conocimiento` (la fuente única de las reglas);
+> - el 2026-12-20 llegó además el servicio Python de Hermes, `grafo/` (#448), que responde lo mismo que el motor TS.
+>
+> Las rutas `/home/kyara/code/…` eran el worktree del goal en otra máquina y ya no existen. La puerta de entrada a todo
+> lo del grafo es `grafo/GRAFO.md`, en su sección «Todo lo del grafo, desde aquí».
+
 > Compilado por `/goal-compiler` el 2026-09-26. Forma: **LOOP** (diagnóstico de la Fase 1.5:
 > 0 síes — un solo trabajo de análisis; leer los dos repos no exige contextos separados, y
 > colapsar en un agente no pierde nada).

@@ -60,7 +60,7 @@ export async function construyeCapa(dirEstudio: string, proyecto: string, e: Ent
     return { r, ms: Math.round(performance.now() - t), salida: `${r.stdout ?? ''}${r.stderr ?? ''}` }
   }
   const dbt = corre('dbt', ['build', '--no-use-colors', '--profiles-dir', proyecto])
-  const lineaDbt = dbt.r.error ? `no arrancó ${join(bin, 'dbt')}: ${dbt.r.error.message}` : dbt.salida.split('\n').find((l) => /Done\. PASS=/.test(l))?.replace(/^\S+\s+/, '').trim() ?? dbt.salida.slice(-400)
+  const lineaDbt = dbt.r.error ? `no arrancó ${join(bin, 'dbt')}: ${dbt.r.error.message} — falta el entorno Python del lock; lo provisiona el alta del tenant (el preflight no lo crea: en su red el venv va montado read-only)` : dbt.salida.split('\n').find((l) => /Done\. PASS=/.test(l))?.replace(/^\S+\s+/, '').trim() ?? dbt.salida.slice(-400)
   const v = dbt.r.status === 0 ? corre('mf', ['validate-configs']) : null
   const lineaMf = v ? (v.salida.match(/(Successfully validated[^\n]*|ERROR[^\n]*)/)?.[0] ?? v.salida.slice(-300)).trim() : 'no se corrió: dbt falló'
   return { dbt: { ok: dbt.r.status === 0, resumen: lineaDbt, ms: dbt.ms }, mf: { ok: v?.r.status === 0, resumen: lineaMf, ms: v?.ms ?? 0 } }

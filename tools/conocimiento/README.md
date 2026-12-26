@@ -168,3 +168,6 @@ npm run paridad:migracion -- --hermes ~/code/hermes-os-a2a  # el motor de Hermes
 La paridad corre el motor **real** de Hermes, del corte pineado, sobre este paquete, y lo compara
 con lo que ese motor respondía sobre su propio seed. Una diferencia de contenido que no esté en
 `pruebas/diferencias-esperadas.json` pone roja la prueba.
+
+Todo lo del grafo (este paquete, el servicio `grafo/`, la historia y lo firmado) se encuentra desde `grafo/GRAFO.md`,
+en «Todo lo del grafo, desde aquí».

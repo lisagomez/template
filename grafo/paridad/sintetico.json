@@ -1,0 +1,74 @@
+{
+  "_meta": {
+    "descripcion": "Conocimiento SINTÉTICO de la paridad: válido de esquema e inválido a propósito para valida (conflicto). Ejercita lo que el pin real no tiene: conflicto, tope con redondeo, empates de keyword y de rectora con claves que solo ordena bien el orden ICU.",
+    "source_version": "sintetico@0.0.0"
+  },
+  "version": "0.0.0",
+  "procedencia": "sintético, escrito para la paridad del grafo-servicio (2026-12-16)",
+  "jurisdicciones": [{ "codigo": "MX", "nombre": "México" }],
+  "dimensiones": [{ "codigo": "prueba", "nombre": "Prueba", "vocabulario": ["si", "no", "quiza"] }],
+  "dominios": [
+    {
+      "clave": "prueba-publica", "nombre": "Prueba pública", "jurisdiccion": "MX", "dimension": "prueba",
+      "cita": "publica", "corte": "2026-05-01", "procedencia": "sintético",
+      "categorias": ["A_B", "A-B", "TOPE", "CONF"]
+    },
+    {
+      "clave": "prueba-interna", "nombre": "Prueba interna", "jurisdiccion": "MX", "dimension": "prueba",
+      "cita": "interna", "corte": "2026-04-01", "procedencia": "sintético", "categorias": ["EMPATE"]
+    }
+  ],
+  "categorias": [
+    { "clave": "A-B", "nombre": "Guion", "keywords": ["viaje de gasto"] },
+    { "clave": "A_B", "nombre": "Bajo", "keywords": ["gasto de viaje"] },
+    { "clave": "TOPE", "nombre": "Con tope", "keywords": ["comida de trabajo"] },
+    { "clave": "CONF", "nombre": "En conflicto", "keywords": ["regalo"] },
+    { "clave": "EMPATE", "nombre": "Rectora empatada", "keywords": ["licencia"] }
+  ],
+  "reglas": [
+    {
+      "clave": "GENERAL-1", "jurisdiccion": "MX", "dimension": "prueba", "titulo": "Requisito general",
+      "texto_resumen": "Aplica a todo.", "fuente_cita": "Norma general art. 1", "fuente_url": "https://ejemplo.org/general",
+      "vigente_desde": "2020-01-01", "vigente_hasta": null,
+      "impactos": [{ "categoria": null, "regimen": "GENERAL", "veredicto_base": null, "requisitos": ["conservar el comprobante"], "banderas": [], "parametros": {} }]
+    },
+    {
+      "clave": "R-A-B", "jurisdiccion": "MX", "dimension": "prueba", "titulo": "Guion", "texto_resumen": "Guion.",
+      "fuente_cita": "art. guion", "fuente_url": "https://ejemplo.org/guion", "vigente_desde": "2020-01-01", "vigente_hasta": null,
+      "impactos": [{ "categoria": "A-B", "regimen": "GENERAL", "veredicto_base": "no", "requisitos": [], "banderas": [], "parametros": {} }]
+    },
+    {
+      "clave": "R_A_B", "jurisdiccion": "MX", "dimension": "prueba", "titulo": "Bajo", "texto_resumen": "Bajo.",
+      "fuente_cita": "art. bajo", "fuente_url": "https://ejemplo.org/bajo", "vigente_desde": "2020-01-01", "vigente_hasta": null,
+      "impactos": [{ "categoria": "A_B", "regimen": "GENERAL", "veredicto_base": "si", "requisitos": [], "banderas": ["bandera de bajo"], "parametros": {} }]
+    },
+    {
+      "clave": "TOPE-1", "jurisdiccion": "MX", "dimension": "prueba", "titulo": "Con tope", "texto_resumen": "Hasta mil.",
+      "fuente_cita": "art. tope", "fuente_url": "https://ejemplo.org/tope", "vigente_desde": "2020-01-01", "vigente_hasta": null,
+      "impactos": [{ "categoria": "TOPE", "regimen": "R1", "veredicto_base": "no", "tope_monto": 1000, "requisitos": ["factura"], "banderas": [], "parametros": { "verificar": true } }]
+    },
+    {
+      "clave": "CONF-1", "jurisdiccion": "MX", "dimension": "prueba", "titulo": "Sí", "texto_resumen": "Sí.",
+      "fuente_cita": "art. si", "fuente_url": "https://ejemplo.org/si", "vigente_desde": "2020-01-01", "vigente_hasta": null,
+      "impactos": [{ "categoria": "CONF", "regimen": "GENERAL", "veredicto_base": "si", "requisitos": [], "banderas": [], "parametros": {} }]
+    },
+    {
+      "clave": "CONF-2", "jurisdiccion": "MX", "dimension": "prueba", "titulo": "No", "texto_resumen": "No.",
+      "fuente_cita": "art. no", "fuente_url": "https://ejemplo.org/no", "vigente_desde": "2021-01-01", "vigente_hasta": null,
+      "impactos": [{ "categoria": "CONF", "regimen": "R1", "veredicto_base": "no", "requisitos": [], "banderas": ["revisar"], "parametros": {} }]
+    },
+    {
+      "clave": "Z-1", "jurisdiccion": "MX", "dimension": "prueba", "titulo": "Guion uno", "texto_resumen": "Z guion.",
+      "fuente_cita": "art. z guion", "fuente_url": "https://ejemplo.org/z-guion", "vigente_desde": "2022-01-01", "vigente_hasta": null,
+      "impactos": [{ "categoria": "EMPATE", "regimen": "R1", "veredicto_base": "quiza", "requisitos": ["uno"], "banderas": [], "parametros": {} }]
+    },
+    {
+      "clave": "Z_1", "jurisdiccion": "MX", "dimension": "prueba", "titulo": "Bajo uno", "texto_resumen": "Z bajo.",
+      "fuente_cita": "art. z bajo", "fuente_url": "https://ejemplo.org/z-bajo", "vigente_desde": "2022-01-01", "vigente_hasta": null,
+      "impactos": [
+        { "categoria": "EMPATE", "regimen": "R1", "veredicto_base": "quiza", "requisitos": ["dos"], "banderas": [], "parametros": {} },
+        { "categoria": "EMPATE", "regimen": "R2", "veredicto_base": "si", "requisitos": [], "banderas": [], "parametros": {} }
+      ]
+    }
+  ]
+}

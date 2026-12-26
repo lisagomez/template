@@ -1,5 +1,7 @@
 # Capa Arbrain: cada herramienta, app y producto se siente como Arbrain — Spec
 
+> **Spec**: `.claude/specs/029-capa-arbrain/` (retroactiva del 2026-12-25).
+
 > Compilado con `/goal-compiler` el 2026-10-25 contra `origin/main` (`4b446fb`; la copia local de
 > `main` va atrás, en `417bc57`), con Arbrain en **v0.2.10** (`829a9e9`, firma verificada aquí ese
 > mismo día).

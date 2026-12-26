@@ -1,5 +1,7 @@
 # Portal del paciente para clínicas dentales (en el laboratorio, con pacientes sintéticos) — Spec
 
+> **Spec**: `.claude/specs/027-portal-del-paciente/` (retroactiva del 2026-12-25).
+
 > Compilado con `/goal-compiler` el 2026-10-16. Rama `clinica/portal-paciente`, en el worktree
 > `.claude/worktrees/clinica-dental`, desde `main` con el PR #268 ya mergeado (bucle-voz y el nivel `voz`).
 >

@@ -24,6 +24,11 @@
  *      requisitos, no: ahi significa un requisito que no se puede verificar.
  *      (La primera version de este script prohibia el hueco en specs construidas y marco
  *      en rojo cuatro dudas legitimas. El gate estaba mal, no las specs.)
+ *   6. La ruta `/goal` pasa por la spec: cada spec de goal de `docs/goals/` declara en su
+ *      cabecera la spec de `.claude/specs/` que la gobierna, o «no aplica» con su motivo, y
+ *      `/goal-compiler` sigue mandando a ella antes de compilar. El 2026-12-25 se midio que
+ *      de 28 specs de goal ninguna la declaraba, y que la 004 llevaba tres meses sin enterarse
+ *      del servicio que se construyo sobre ella. La logica y sus siembras: `lib/goals-con-spec.mjs`.
  *
  * Corre sin red, sin credenciales y sin dependencias instaladas, como el resto de gates
  * de este repo. Exit 0 conforme · 1 divergente.
@@ -31,9 +36,12 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { esSpecDeGoal, motivoNoAplica, pruebaGoalsConSpec, revisaGoal } from './lib/goals-con-spec.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(raiz, '.claude/specs');
+const DIR_GOALS = join(raiz, 'docs/goals');
+const SKILL_GOAL = join(raiz, '.claude/skills/goal-compiler/SKILL.md');
 
 const rojo = (s) => `\x1b[31m${s}\x1b[0m`;
 const verde = (s) => `\x1b[32m${s}\x1b[0m`;
@@ -162,6 +170,41 @@ for (const nombre of carpetas) {
     huecosEnRf === 0,
     huecosEnRf ? `${huecosEnRf} en requisitos; su sitio es "Dudas abiertas"` : '',
   );
+}
+
+// --- 6. La ruta /goal pasa por la spec ---------------------------------------------------
+// Sin esto, un goal construye un sistema entero y su spec no se entera: medido con la 004.
+console.log(gris('\nLa ruta /goal pasa por la spec\n'));
+
+const siembrasFallidas = pruebaGoalsConSpec();
+comprueba(
+  'las siembras de la ruta /goal se cazan como deben',
+  siembrasFallidas.length === 0,
+  siembrasFallidas.length ? `no se ven: ${siembrasFallidas.join(' · ')}` : '',
+);
+
+const skillGoal = existsSync(SKILL_GOAL) ? readFileSync(SKILL_GOAL, 'utf8') : '';
+comprueba(
+  '`/goal-compiler` manda a la spec de `.claude/specs/` antes de compilar',
+  ['**Spec**:', '/spec-generator', '.claude/specs/'].every((t) => skillGoal.includes(t)),
+  'si el paso se borra del skill, el siguiente goal vuelve a construir sin spec',
+);
+
+const specsExistentes = new Set(carpetas);
+const specsDeGoal = existsSync(DIR_GOALS)
+  ? readdirSync(DIR_GOALS)
+      .filter((f) => f.endsWith('.md'))
+      .sort()
+      .map((f) => ({ nombre: f, texto: readFileSync(join(DIR_GOALS, f), 'utf8') }))
+      .filter(({ texto }) => esSpecDeGoal(texto))
+  : [];
+comprueba('hay specs de goal que revisar', specsDeGoal.length > 0, 'docs/goals/ no tiene ninguna: ¿cambió el título?');
+
+for (const { nombre, texto } of specsDeGoal) {
+  const problema = revisaGoal(texto, specsExistentes);
+  comprueba(`docs/goals/${nombre}: declara su spec`, problema === null, problema ?? '');
+  const motivo = motivoNoAplica(texto);
+  if (motivo) console.log(gris(`      no aplica: ${motivo}`));
 }
 
 console.log('');

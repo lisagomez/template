@@ -10,6 +10,10 @@
 >
 > **Enmienda del 2026-11-24, escenarios y elección (RF-44 a RF-69, RNF-8 a RNF-10): aprobada** por el laboratorio el mismo día (TAR-22).
 > Las filas y secciones marcadas «enmienda» se suman al plan aprobado; lo aprobado no cambia.
+>
+> **Al día el 2026-12-25.** Todos los módulos de la tabla existen en `main`; lo último entró el 2026-11-25 (#359, #360
+> y #367), y el estado está en la cabecera de `spec.md`. Lo que este plan no cubrió: la memoria del inquilino (TAR-17)
+> y el cerebro de lenguaje (TAR-16).
 
 ## Módulos y requisitos que cubren
 
@@ -51,6 +55,11 @@ laboratorio las quiere en el tablero, entran con RNF-2 en otra enmienda.
 
 Con los tramos por mes, RNF-1 (corrida < 50 ms) y RNF-5 (paridad con el 0.1.0) se vuelven a correr: un escenario sin
 choques tiene que dar exactamente lo mismo que hoy.
+
+> **Corrido otra vez el 2026-12-25**: la suite (`npm run prueba`, 72 de 72) tiene en verde las pruebas de RNF-1, RNF-4,
+> RNF-5 y RNF-7 a RNF-10, y la parte de RNF-6 que mira el motor. RNF-2, RNF-3 y la parte en SQL de RNF-6 no se
+> volvieron a correr: las huellas versionadas de las semillas son del 2026-11-24 y ya no coinciden con lo que genera
+> el motor (Dudas abiertas de `spec.md`). Su «Probado» es de antes de #359, #360 y #367.
 
 ## Decisiones técnicas (aprobadas con el plan el 2026-11-19)
 
@@ -180,10 +189,12 @@ choques tiene que dar exactamente lo mismo que hoy.
 
 1. Esta spec (o sus cambios). **Firmada el 2026-11-19.**
 2. El plan y las tareas, ya con la spec firmada. **Aprobados el 2026-11-19.**
-3. El CDC del cerebro de lenguaje (clase de routing `agente-estratega` y su prompt), si se cablea.
+3. El CDC del cerebro de lenguaje (clase de routing `agente-estratega` y su prompt), si se cablea. **Sin firmar ni
+   cablear al 2026-12-25** (TAR-16).
 4. Los rangos de las palancas por giro y su política, con fuente y fecha por rango, en `laboratorio/rangos.json`.
    **La 0.3.0 la firmó el laboratorio el 2026-11-25** (TAR-11).
 5. La enmienda de escenarios de la spec. **Aprobada el 2026-11-24.**
 6. El plan y las tareas de la enmienda. **Aprobados el 2026-11-24 (TAR-22).**
 7. Las referencias de mercado de lo que gana un eslabón en otra parte, por giro y tipo de eslabón, con fuente y fecha,
-   en una versión nueva del catálogo (TAR-30).
+   en una versión nueva del catálogo (TAR-30). **La 0.2.0 la firmó el laboratorio el 2026-11-24** (#359), con las del
+   giro dental; los aliados transversales y verticales siguen sin referencia.

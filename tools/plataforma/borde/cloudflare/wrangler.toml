@@ -1,0 +1,59 @@
+# EJEMPLO del borde en una cuenta de Cloudflare: el Worker de `../worker.mjs`, una D1 por tenant con la metadata de
+# sus workspaces (`../migraciones-d1`) y el Durable Object por tenant. NO es la configuración de la medición:
+# `cli-borde-real` arma la suya en un temporal, con los ids que le da Cloudflare, y borra todo al terminar.
+#
+# Los `database_id` son de EJEMPLO (ceros): se reemplazan por los que devuelve `wrangler d1 create` en la cuenta del
+# laboratorio, y no se suben al repo (RF-59). Los nombres llevan el prefijo `t25-medida-` para que la guarda de la
+# cuenta y el borrado por prefijo de `cloudflare-cuenta.ts` los reconozcan como del laboratorio (RF-57, RF-58).
+#
+# Solo datos sintéticos y jurisdicción `us` (AISIA del borde, firmada el 2026-11-28): la jurisdicción se fija al
+# crear cada base (`wrangler d1 create <nombre> --jurisdiction us`), no aquí.
+#
+# Uso, desde `tools/plataforma/borde` y con el token de la cuenta por entorno:
+#   npx wrangler d1 migrations apply t25-medida-t-golfo --remote -c cloudflare/wrangler.toml
+#   npx wrangler deploy -c cloudflare/wrangler.toml
+
+name = "t25-medida-borde"
+main = "../worker.mjs"
+compatibility_date = "2026-09-01"
+workers_dev = true
+preview_urls = false
+# La AISIA pide la telemetría del proveedor apagada.
+logpush = false
+
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB_T_GOLFO"
+database_name = "t25-medida-t-golfo"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "../migraciones-d1"
+
+[[d1_databases]]
+binding = "DB_T_CENTRO"
+database_name = "t25-medida-t-centro"
+database_id = "00000000-0000-0000-0000-000000000002"
+migrations_dir = "../migraciones-d1"
+
+[[d1_databases]]
+binding = "DB_T_NORTE"
+database_name = "t25-medida-t-norte"
+database_id = "00000000-0000-0000-0000-000000000003"
+migrations_dir = "../migraciones-d1"
+
+[[durable_objects.bindings]]
+name = "COORD"
+class_name = "Coordinador"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Coordinador"]
+
+[vars]
+# El IdP sintético del laboratorio. Con `JWKS` vacío, el Worker responde 401 a todo: se llena con la llave PÚBLICA
+# del IdP (`aJwk(llavesIdp())`) antes de desplegar, igual que hace `cli-borde-real`.
+JWKS = '{"keys":[]}'
+EMISOR = "http://127.0.0.1:7401"
+AUD = "urn:t25:borde"
+COORD_JURISDICCION = "us"

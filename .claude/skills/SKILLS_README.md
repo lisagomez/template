@@ -16,6 +16,7 @@ segun el `description` de su frontmatter.
 | Skill | Comando | Descripcion |
 |-------|---------|-------------|
 | `new-app` | `/new-app` | Entrevista de negocio → BUSINESS_LOGIC.md |
+| `alta-cliente` | `/alta-cliente` | Contexto de un cliente de una agencia → que aplicaciones y modulos recibe su workspace (indice, RF-111) |
 | `add-login` | `/add-login` | Auth completo Supabase: login, signup, password reset, profiles, RLS |
 | `add-payments` | `/add-payments` | Pagos con Polar (MoR): checkout, webhooks, suscripciones, acceso |
 | `add-emails` | `/add-emails` | Emails transaccionales: Resend + React Email + batch + unsubscribe |

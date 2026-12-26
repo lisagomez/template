@@ -1,5 +1,7 @@
 # Expediente de lote con cadena de hashes y agente de riesgo — Spec
 
+> **Spec**: `.claude/specs/023-etiquetas-gs1-y-caducidades/` (retroactiva del 2026-12-25, con los otros tres goals del sistema).
+
 > Compilado con `/goal-compiler` el 2026-09-26. Forma: **LOOP** (núcleo, agente, pantallas e
 > integración comparten una línea de meta; test de colapso: juntos en un agente no se pierde nada).
 > Se construye ENCIMA del sistema de etiquetas GS1-128 de la rama `etiquetas-gs1`

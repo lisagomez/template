@@ -1,0 +1,25 @@
+# Fase 4: seed regenerado del pin y sus huellas — 2026-12-16
+## 1. Regenerar desde el pin vendorizado: reglas.json y 02-seed.sql idénticos (git diff vacío)
+Escrito reglas.json desde @tu-scope/conocimiento@0.4.0 (104 reglas)
+GATE DE PROCEDENCIA: OK — 104 reglas, 108 impactos, 66 categorías
+Escrito /home/gsore/code/template/.claude/worktrees/grafo-servicio/grafo/servicio/seed/02-seed.sql
+git diff: 0 líneas
+## 2. desde_paquete --check y el gate de procedencia
+reglas.json = generado de @tu-scope/conocimiento@0.4.0 (104 reglas)
+exit=0
+GATE DE PROCEDENCIA: OK — 104 reglas, 108 impactos, 66 categorías
+exit=0
+## 3. Huellas fijadas en CONGELADO.sha256 (prefijo sha256:) y comprobación a mano
+grafo/servicio/seed/reglas.json: OK
+grafo/servicio/seed/02-seed.sql: OK
+## 4. Contraprueba: editar reglas.json a mano
+reglas.json NO es el generado del paquete fijado. No se edita a mano: la regla se siembra en la fuente unica y aqui se sube el pin (seed/actualiza_paquete.py).
+desde_paquete --check exit=1
+1 failed, 1 passed in 0.02s
+## 5. Contraprueba: alterar el recorte vendorizado (la huella del PIN ya no casa)
+PAQUETE FIJADO: FALLO — recorte.json no tiene la huella de PIN.json: se vendoriza tal cual, no se edita
+exit=1
+## 6. Contraprueba del vocabulario: un veredicto ajeno en el seed real
+veredicto_fuera_de_vocabulario MX-CCF-1295-1511-TESTAMENTO: «deducible» no está en el vocabulario de regulatorio
+## tras restaurar: git diff del seed
+(0 líneas)

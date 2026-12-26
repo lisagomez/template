@@ -96,6 +96,11 @@ Usuario dice algo
     |         firmable (limite de C5). Sembrar SOLO en `tools/conocimiento`; Hermes esta CONGELADO:
     |         alla no se siembra. Borrar o editar una regla en su sitio, o cambiar un veredicto, va
     |         firmado por el laboratorio
+    |       → Para un AGENTE u otro servicio (no un proyecto TS): el servicio de la casa `grafo/`
+    |         (Python + Postgres propio; A2A y MCP por vertical; CLI `grafo-pp-cli`) · Que hace:
+    |         `grafo/GRAFO.md`. Responde lo mismo que el motor TS (paridad en `grafo/paridad`).
+    |         Subir su pin va firmado; la cita interna no sale por ninguna ruta; `evalua` del CLI
+    |         no escribe sin `--ejecuta`
     |
     ├── "Quiero un asistente por voz" / "que me conteste hablando" / "centro de mando"
     |   "hablarle a la app" / "interrumpirlo mientras habla"
@@ -170,7 +175,7 @@ Usuario dice algo
 
 ---
 
-## Skills: 33 Herramientas Especializadas
+## Skills: 34 Herramientas Especializadas
 
 Viven en `.claude/skills/<nombre>/SKILL.md`. Su `description` ya entra en contexto en cada
 sesion (el arnes la carga sola), asi que la tabla que antes vivia aqui pagaba dos veces lo

@@ -1,5 +1,7 @@
 # Escaneo por zona, rondas diarias y conteo cíclico — Spec
 
+> **Spec**: `.claude/specs/023-etiquetas-gs1-y-caducidades/` (retroactiva del 2026-12-25, con los otros tres goals del sistema).
+
 > Compilado con `/goal-compiler` el 2026-09-27. Forma: **LOOP**. Zonas, roles, rondas y conteo son
 > una misma app con una sola línea de meta; si se juntan en un solo agente no se pierde nada.
 > Se construye ENCIMA de lo que ya existe: `tools/etiquetas-gs1/`, `/etiquetas/*`,

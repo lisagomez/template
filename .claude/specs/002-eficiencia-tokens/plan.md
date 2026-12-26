@@ -3,6 +3,11 @@
 > **Plan RETROSPECTIVO.** Los cinco incrementos están construidos y con CDC firmado.
 > Reconstruye la arquitectura resultante, verificada contra el repo el 2026-08-30.
 > Queda abierto el punto 7 de su Definición de Hecho (ver al final).
+>
+> **Al día el 2026-12-25.** La arquitectura de abajo no cambió. El goal `optimiza-tokens` (#306, 2026-11-15) la midió
+> desde fuera (cabecera de `spec.md`) y dejó un medidor propio en `docs/goals/optimiza-tokens-{lee,atribuye,escenarios,tablas,mide}.mjs`
+> que **no es un módulo de esta spec**. El CDC-3 propone moverlo a `scripts/tokens/` y darlo de alta como medición
+> inactiva `mide:tokens`. Sigue sin firmar, y ni `scripts/tokens/` ni `mide:tokens` existen hoy.
 
 ## Módulos
 
@@ -57,6 +62,12 @@
 | 7. Portabilidad demostrada | `docs/PORTABILIDAD-ARNESES.md` (medido) | ✅ documento con medición |
 | 8. Entrada firmada | `BITACORA-CDC.md` | ✅ |
 
+> **2026-12-25.** Las filas 1 y 5 son del 2026-08-30, cuando esta máquina no tenía `node_modules`. Hoy lo tiene
+> (418 entradas en este worktree). `npm run prueba:contabilidad` da «Contabilidad correcta» y es gate de `validate` y
+> `predeploy` (`.claude/gates.json`). `validate` no lo corrí aquí. La fila 7 y «Abierto» no se contradicen: el documento
+> se midió el 2026-08-24 con opencode 1.18.21, y lo que falta es repetirlo en esta máquina (TAR-9), donde ya hay
+> opencode 1.18.18.
+
 ## Estrategia de gates
 
 Cuatro sensores dentro de `validate`: contexto, routing, contabilidad y credenciales. El
@@ -67,3 +78,18 @@ cifras** — sin medición, "desconocido".
 
 Punto 7 de su Definición de Hecho: la portabilidad está medida en documento, pero opencode
 **no está instalado en esta máquina**, así que la comprobación no se puede repetir aquí.
+
+> **Antes decía** que no se podía repetir aquí. Desde el 2026-11-29 como tarde se puede, porque opencode 1.18.18 está
+> instalado (ver la nota de la DoF). Sigue sin repetirse.
+
+**Lo que abrió el goal `optimiza-tokens` (2026-11-15)**, que decide el laboratorio:
+- las cuatro propuestas de CDC (cabecera de `spec.md`), ninguna firmada al 2026-12-25. Las que tocan un sensor de esta
+  spec son el CDC-3 (contexto y calibración) y el CDC-4 (la viñeta de caché de `AGENTS.md`). El CDC-2 toca el bloque
+  `arnes` de `routing-modelos.json`, que es de la spec 011;
+- la propuesta de máquina (`docs/goals/optimiza-tokens-maquina.md`: `rea` y `small-business` fuera del proyecto y
+  `claudeMdExcludes` para `~/code/CLAUDE.md`), de unos US$20/mes. No es CDC del repo. El 2026-12-25 `~/code/CLAUDE.md`
+  sigue existiendo y no encontré `claudeMdExcludes` en `~/.claude/settings.json` ni en `.claude/settings.local.json`;
+- el techo de 12 500. El 2026-11-13 iba en 12 025 (96 %), y el 2026-12-25 `mide:contexto` da 12 335 (99 %), medido en
+  la rama `specs/goals-con-spec` con cambios sin commit en tres skills. El goal calcula que 1 000 tokens o200k de suelo
+  cuestan unos US$2,1/mes: el techo se defiende por atención, no por la factura;
+- el MCP que imprime `mide:contexto`, 20 363 tokens del 2026-08-25, sin carga diferida. El goal midió 10 859.

@@ -1,0 +1,61 @@
+# Fase 7: el CLI impreso desde el OpenAPI vivo — 2026-12-16
+Generado con cli-printing-press desde /openapi.json del servicio en vivo (grafo 3.0.0, 10 rutas, HTTPBearer).
+Vive en ~/printing-press/library/grafo (fuera del repo, como los demás CLI impresos). Toolchain fijada: go 1.26.12
+(la validación de la imprenta halló 3 vulnerabilidades de la librería estándar en 1.26.11, corregidas en 1.26.12).
+Verificación en vivo contra el grafo por un reenviador solo en 127.0.0.1:3901; el token no se imprime.
+## shipcheck (verify en modo live)
+Mode: live
+Verdict: PASS
+Verdict: PASS
+Overall Verdict: workflow-pass
+Verdict: pass
+  Total: 90/100 - Grade A (1 of 25 dimensions unverified: live_api_verification)
+  Hold: unverified dimensions: live_api_verification
+  - insight scored 4/10 - needs improvement
+  verify            PASS    0         2.807s
+  validate-narrative  PASS    0         18ms
+  dogfood           PASS    0         1.751s
+  workflow-verify   PASS    0         17ms
+  apify-audit       PASS    0         23ms
+  verify-skill      PASS    0         499ms
+  scorecard         HOLD    3         467ms
+Verdict: HOLD (unverified: 1/7 legs)
+shipcheck exit=3
+## Lectura/escritura de cada comando de la API (mcp:read-only)
+evaluaciones_evalua.go                     escribe
+evaluaciones_lee.go                        solo-lectura
+evaluaciones_lista.go                      solo-lectura
+evaluaciones_reproduccion.go               solo-lectura
+evaluaciones_reproduccion_reproduce.go     solo-lectura
+promoted_categorias.go                     solo-lectura
+promoted_dimensiones.go                    solo-lectura
+promoted_dominios.go                       solo-lectura
+promoted_health.go                         solo-lectura
+promoted_jurisdicciones.go                 solo-lectura
+promoted_reglas.go                         solo-lectura
+promoted_salud-conocimiento.go             solo-lectura
+## dogfood: el binario contra la API real
+$ grafo health --json
+warning: 1/1 health items returned but not cached locally (no extractable ID field; offline lookup against these rows will be incomplete; live queries unaffected)
+{
+  "meta": {
+    "source": "live"
+  },
+  "results": {
+    "status": "ok",
+    "db": "ok",
+    "reglas": 104,
+    "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9"
+  }
+}
+                                                                                                                                                       ~^^^^^^^^
+$ echo {pregunta soporte_sap} | grafo evaluaciones evalua --stdin --json
+{"id": "7625edd1-8eda-4bc4-84e8-c106de9b0b72", "identidad": "@tu-scope/conocimiento@0.4.0 sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9", "veredicto": "escalar_al_experto", "motivo": "regla", "cita": "interna", "fuente": null}
+$ grafo evaluaciones evalua --contexto-... --conceptos (fiscal)
+{"veredicto": "deducible", "motivo": "regla", "fuente": "MX-LISR-27-V"}
+$ grafo evaluaciones evalua sin token (GRAFO_HTTPBEARER vacío)
+{"code":4,"error":"POST /evaluaciones returned HTTP 401: {\"tipo\":\"no_autorizado\",\"detalle\":\"falta el token de una vertical (Authorization: Bearer …)\"}\nhint: check your token.\n      Set it with: grafo-pp-cli auth set-token \u003ctoken\u003e or export GRAFO_HTTPBEARER=\"your-token-here\"\n      Run 'grafo-pp-cli doctor' to check auth status."}
+Error: POST /evaluaciones returned HTTP 401: {"tipo":"no_autorizado","detalle":"falta el token de una vertical (Authorization: Bearer …)"}
+hint: check your token.
+fugas del token: 0
+0

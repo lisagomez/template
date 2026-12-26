@@ -1,0 +1,4 @@
+{
+  "_que_es": "Diferencias ACEPTADAS entre el motor del servicio (Python) y @tu-scope/grafo-conocimiento (TS) sobre el mismo conocimiento: cada una con su id de caso y su porqué. Vacío = los dos motores dicen exactamente lo mismo en todos los casos. Una diferencia que aparece sin estar aquí pone rojo corre.py; una declarada que deja de diferir, también.",
+  "declaradas": []
+}

@@ -1,5 +1,7 @@
 # El template más ligero y más rápido sin perder una sola función — Spec
 
+> **Spec**: no aplica — optimiza el repo sin quitar ni cambiar ninguna función (su propio título); propuesto el 2026-12-25, lo decide el laboratorio.
+
 > Compilado con `/goal-compiler` el 2026-11-20 sobre `origin/main` en `cf43531` (#333).
 > Forma: **GRAFO** (4/4 en el diagnóstico). Topología en `docs/goals/optimiza-repo-grafo.json`; el plan de
 > orquestación de abajo lo deriva `grafo2plan.py` y no se improvisa.

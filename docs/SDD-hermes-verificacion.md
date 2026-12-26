@@ -71,7 +71,7 @@ corre cuando toca decidir.
 | **A1** | El repositorio del registro responde | No existe o no responde → puede ser retirada del upstream |
 | **A2** | El tag pineado sigue publicado | Desapareció → el `docker compose up` de un servidor nuevo fallaría |
 | **A3** | **El digest del tag pineado no ha cambiado** | Cambió → **el tag fue re-publicado**: no es deriva, es incidente (§6) |
-| **A4** | Cuántas releases hay más nuevas, y cuál es la última | Nunca falla: **informa**. La escalada la decide §5 |
+| **A4** | Cuántas releases hay más nuevas, y cuál es la última | Nunca falla: **informa**. La escalada la decide §5. Si no puede contarlas, es «no pude verificar» solo cuando no hay otro rojo |
 | **A5** | `latest` / `main` siguen siendo móviles | Control positivo: confirma que el anti-patrón sigue siendo real |
 
 **A3 es la comprobación que más gente olvida.** Un tag **no es inmutable**: se puede volver
@@ -88,6 +88,10 @@ comprometido. Por eso el digest se guarda y se compara.
 > Aparece una comprobación nueva, **A0**: el digest del compose y el del ancla tienen que
 > coincidir. Si divergen, alguien movió el pineo sin pasar por el CDC y el vigilante estaría
 > comparando contra una imagen que ya no se despliega.
+>
+> **Ampliado el 2026-12-21** (revisión del #457): A0 también exige que toda mención de la
+> imagen en el runbook lleve ese digest. El wizard de §5 la baja con `docker run`, fuera del
+> compose y con escritura sobre el HOME: ahí un tag re-publicado sí correría.
 
 ### Capa B — aserciones sobre la imagen, en cada CDC de actualización
 

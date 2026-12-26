@@ -24,20 +24,21 @@
 - [Imprenta de CLIs](project/imprenta-de-clis.md) — MCP 20363 tok/sesión; `actualiza:imprenta`; binario y skills van juntos.
 - [Extractor documental](project/extractor-documental.md) — spec 010; A2A sin publicar; falta corpus real; cola en GPU AMD medida (`ocr-gpu-rocm`).
 - [Trayectorias](project/trayectorias.md) — spec 011; una tanda ~20 USD; errores = total ÷ total.
-- [Turno 25](project/turno25-marca-y-banco.md) — marca única y banco de motores; abierto: marca v1.1.
-- [Plataforma t25](project/plataforma-t25.md) — `tools/plataforma` 0.5.2; PRP-020 (fases 8–11); loopback; borde en Cloudflare solo con sintéticos (28/11); publicar espera C3, AISIA e IdP real.
+- [Turno 25](project/turno25-marca-y-banco.md) — marca, banco y turno25.com; abierto: v1.1 y PRP-027.
+- [Plataforma t25](project/plataforma-t25.md) — 0.8.0, workspaces en D1; goal 1 del entregable hecho (15/12), sin PR ni validate final; loopback.
 - [Primer cliente](project/laboratorio-primer-cliente.md) — spec 020 (#398), solo documentos; sigue la fase 0.
 - [Editor de landings](project/editor-de-landings.md) — PRP-014 en main (#300), Plano (PRP-015) por el #305; los pendientes son del laboratorio.
 - [Rutas públicas al desplegar](project/rutas-publicas-al-desplegar.md) — faltan rutas locales y registro.
 - [Oráculo Empresarial](project/oraculo-empresarial.md) — 1.5.0: zip autocontenido (`empaqueta:oraculo`), respaldo N0, `conectar`; no abre `reportes/`; MCP = CDC.
 - [Growth NOVA](project/growth-nova.md) — anuncios de Meta; AISIA de datos reales, anexos A (Meta) y B (clínica) y CDC del catálogo, firmados (13/12); faltan contrato y acuerdo; Turno 25, pendiente.
 - [Glosario de Meta](project/glosario-meta.md) — 449 fórmulas citadas; 3 CDC firmados (13/12): padrón, `AGENTS.md` y L9 en todo el repo; tarjeta de tarifas al tope de 7 días (13/12).
+- [Servicio del grafo](project/servicio-del-grafo.md) — en `main`; las dos verticales por MCP, con v1.0.8; sigue: herramientas mínimas.
 - [Descubrimiento](project/descubrimiento.md) — PRP-023 aprobado; fase 1 en la rama `descubrimiento/app` (worktree); falta validate, navegador y firmar el CDC.
 
 ## reference/ — Dónde están las cosas
 - [Entorno de esta máquina](reference/entorno-git-y-red.md) — `gh` como lisagomez, sin sudo, GPU AMD con ROCm solo en la distro `ubuntu-gpu`, el 3000 ocupado, `/tmp` en RAM.
 - [Supabase MCP](reference/supabase-mcp.md) — solo lectura; qué proyecto es cuál; token por verificar.
-- [CI de GitHub](reference/ci-github-no-bloquea.md) — informa, no bloquea: mira `gh pr checks`, SIN `--json` (gh 2.46: espera con `gh run list`); rojo sin pasos = cuota; PR apilado: base `main`.
+- [CI de GitHub](reference/ci-github-no-bloquea.md) — informa, no bloquea: mira `gh pr checks`, SIN `--json` (gh 2.46: espera con `gh run list`); sin pasos: `gh run view`; PR apilado: base `main`.
 - [Reloj de pruebas en PGlite](reference/reloj-de-pruebas-en-pglite.md) — desplazar `Date.now` mueve la base y el código.
 - [Hablar por voz](reference/hablar-y-escuchar-por-voz.md) — `/dictado` y `npm run en-vivo`.
 - [/update-sf](reference/update-sf-upstream-congelado.md) — upstream congelado; lo local es superconjunto.

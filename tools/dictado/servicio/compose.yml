@@ -17,7 +17,7 @@ services:
     build:
       context: ..
       dockerfile: servicio/Dockerfile
-    image: ${APP_NAME:-saas-factory-app}-dictado:${DICTADO_VERSION:-0.1.0}
+    image: ${APP_NAME:-turno-25}-dictado:${DICTADO_VERSION:-0.1.0}
     restart: unless-stopped
     expose:
       - "8090"
@@ -46,7 +46,7 @@ services:
     build:
       context: ..
       dockerfile: servicio/Dockerfile.gpu
-    image: ${APP_NAME:-saas-factory-app}-dictado-gpu:${DICTADO_VERSION:-0.1.0}
+    image: ${APP_NAME:-turno-25}-dictado-gpu:${DICTADO_VERSION:-0.1.0}
     restart: unless-stopped
     expose:
       - "8090"

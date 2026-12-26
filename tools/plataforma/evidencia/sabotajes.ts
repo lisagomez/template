@@ -15,7 +15,10 @@ import { guardiaPresupuesto } from '../../sala-a2a/dist/index.js'
 import { aToolsList, divergencias } from '../dist/index.js'
 import { CONTRATO_ORACULO } from '../dist/contratos/index.js'
 import { comoRol } from '../dist/base/tipos.js'
-import { acceso, emiteCredencial, revoca, verificaCadena } from '../dist/control/plano.js'
+import { acceso, altaUsuario, emiteCredencial, revoca, verificaCadena } from '../dist/control/plano.js'
+import { altaWorkspace, asignaPersona } from '../dist/control/workspaces.js'
+import { guardaContexto } from '../dist/alta/guardado.js'
+import { ponEnIndice, ponModulo, siembraAplicaciones } from '../dist/control/indice.js'
 import { verificaJwt } from '../dist/control/tokens.js'
 import { construyeRelease, publicaCanal, publicaCelda } from '../dist/laboratorio/construye-release.js'
 import { ANCLA, aseguraLlaves, firma, LLAVE_AJENA } from '../dist/laboratorio/llaves.js'
@@ -82,10 +85,50 @@ await s('L5 preflight', 'expand y contract del mismo objeto en un release', () =
 // ── L6 SLO
 await s('L6 SLO', 'runtime que pasa del presupuesto de memoria de la celda (12 MetricFlow)', () => { const v = juzga({ solicitudes: 24, errores: 0, tasaError: 0, p95Ms: 20, memoriaMb: 2246, procesos: 25 }, { errorMax: 0.01, p95Ms: null, memoriaMb: 1536 }, 1536); return { rojo: v.quemado, detalle: v.motivos.join('; ') } })
 
+// Siembra del índice para sus sabotajes: la aplicación con un módulo que saca datos y otro que actúa sin persona, y la
+// entrada del índice de la que cuelgan. Sin esto, el rechazo vendría de la clave foránea y no del control que se mide.
+await siembraAplicaciones(base, [{ id: 'sab', nombre: 'Aplicación de sabotaje' }], [
+  { aplicacion: 'sab', id: 'saca', nombre: 'Saca datos del perímetro', sacaDatos: true },
+  { aplicacion: 'sab', id: 'sola', nombre: 'Actúa sin una persona', sinPersona: true },
+])
+await ponEnIndice(base, { tenant: 't-golfo', aplicacion: 'sab', version: '0.0.0', alcance: 'sabotaje' })
+await ponEnIndice(base, { tenant: 't-centro', aplicacion: 'sab', version: '0.0.0', alcance: 'sabotaje' })
+await ponModulo(base, { tenant: 't-centro', aplicacion: 'sab', modulo: 'saca', encendido: false })
+
 // ── L8 fuga y acceso (plano de control)
 const cG = claims(token('t-golfo', ['analista', 'admin_org']))
 await s('L8 fuga', 'SQL de t-golfo pidiendo la fila de t-centro', async () => { const r = await comoRol(base, 't25_superficie', { ...cG }, (x) => x.consulta("select * from t25.tenants where id = 't-centro'")); return { rojo: r.length === 0, detalle: `${r.length} filas ajenas` } })
 await s('L8 fuga', 'escribir en la bitácora de otro tenant', async () => { try { await comoRol(base, 't25_superficie', { ...cG }, (x) => x.consulta("insert into t25.bitacora (tenant_id, actor, accion) values ('t-centro', 'x', 'y')")); return { rojo: false, detalle: 'PASÓ' } } catch (e) { return { rojo: true, detalle: String(e).slice(0, 80) } } })
+// ── RF-62 y RF-65 · el índice de aplicaciones por tenant (enmienda del 2026-12-04)
+await s('L8 fuga', 'leer el índice de aplicaciones de otro tenant', async () => { const r = await comoRol(base, 't25_superficie', { ...cG }, (x) => x.consulta("select * from t25.indice where tenant_id = 't-centro'")); return { rojo: r.length === 0, detalle: `${r.length} filas ajenas` } })
+await s('L8 fuga', 'leer los módulos encendidos de otro tenant', async () => { const r = await comoRol(base, 't25_superficie', { ...cG }, (x) => x.consulta("select * from t25.indice_modulos where tenant_id = 't-centro'")); return { rojo: r.length === 0, detalle: `${r.length} filas ajenas` } })
+await s('RF-65 índice', 'encender un módulo que saca datos SIN la aprobación del admin', async () => { try { await ponModulo(base, { tenant: 't-golfo', aplicacion: 'sab', modulo: 'saca', encendido: true }); return { rojo: false, detalle: 'PASÓ: quedó encendido sin aprobación' } } catch (e) { const m = String(e).replace(/\s+/g, ' '); return { rojo: m.includes('RF-65'), detalle: m.slice(0, 90) } } })
+await s('RF-65 índice', 'encender un módulo que actúa sin persona SIN la aprobación del admin', async () => { try { await ponModulo(base, { tenant: 't-golfo', aplicacion: 'sab', modulo: 'sola', encendido: true }); return { rojo: false, detalle: 'PASÓ: quedó encendido sin aprobación' } } catch (e) { const m = String(e).replace(/\s+/g, ' '); return { rojo: m.includes('RF-65'), detalle: m.slice(0, 90) } } })
+
+// ── RF-110 a RF-116 · los WORKSPACES de una agencia (enmienda B2B2C del 2026-12-05)
+// El aislamiento entre tenants ya estaba sabotado arriba y NO cubre esto: w-sab-a y w-sab-b son de la MISMA agencia,
+// así que comparten `tenant_id` y la fila ajena pasa el filtro viejo. Lo que la para es el workspace del token más la
+// asignación en la base.
+await altaWorkspace(base, { id: 'w-sab-a', tenant: 't-golfo', nombre: 'Cliente A (sabotaje)', retencionDias: 30 })
+await altaWorkspace(base, { id: 'w-sab-b', tenant: 't-golfo', nombre: 'Cliente B (sabotaje)', retencionDias: 30 })
+await altaUsuario(base, { id: 'u@t-golfo', tenant: 't-golfo', nombre: 'Persona de la agencia', roles: ['analista'] })
+await altaUsuario(base, { id: 'u@t-centro', tenant: 't-centro', nombre: 'Persona de otra agencia', roles: ['analista'] })
+await asignaPersona(base, { workspace: 'w-sab-a', usuario: 'u@t-golfo', por: 'admin@t-golfo' })
+await ponEnIndice(base, { tenant: 't-golfo', workspace: 'w-sab-a', aplicacion: 'sab', version: '0.0.0', alcance: 'sabotaje' })
+await ponEnIndice(base, { tenant: 't-golfo', workspace: 'w-sab-b', aplicacion: 'sab', version: '0.0.0', alcance: 'sabotaje' })
+await ponModulo(base, { tenant: 't-golfo', workspace: 'w-sab-b', aplicacion: 'sab', modulo: 'saca', encendido: false })
+const cwA = claims(token('t-golfo', ['analista', 'admin_org'], { workspace: 'w-sab-a' }))
+const cwB = claims(token('t-golfo', ['analista', 'admin_org'], { workspace: 'w-sab-b' }))
+await s('RF-110 fuga', 'leer el índice de OTRO CLIENTE DE LA MISMA agencia', async () => { const r = await comoRol(base, 't25_superficie', { ...cwA }, (x) => x.consulta("select * from t25.indice where workspace_id = 'w-sab-b'")); return { rojo: r.length === 0, detalle: `${r.length} filas del otro cliente` } })
+await s('RF-110 fuga', 'leer los módulos de otro cliente de la misma agencia', async () => { const r = await comoRol(base, 't25_superficie', { ...cwA }, (x) => x.consulta("select * from t25.indice_modulos where workspace_id = 'w-sab-b'")); return { rojo: r.length === 0, detalle: `${r.length} filas del otro cliente` } })
+await s('RF-114 asignación', 'entrar con un token de SU agencia a un workspace que no le asignaron', async () => { const r = await comoRol(base, 't25_superficie', { ...cwB }, (x) => x.consulta('select * from t25.indice')); return { rojo: r.length === 0, detalle: r.length === 0 ? 'el token dice w-sab-b pero no hay asignación' : `${r.length} filas sin asignación` } })
+await s('RF-116 sigilo', 'preguntar si existe un workspace que no le asignaron', async () => { const r = await comoRol(base, 't25_superficie', { ...cwB }, (x) => x.consulta("select id from t25.workspaces where id = 'w-sab-b'")); return { rojo: r.length === 0, detalle: r.length === 0 ? 'responde como si no existiera' : 'confirmó que existe' } })
+await s('RF-110 estructura', 'colgar una fila del índice de un workspace de OTRA agencia', async () => { try { await ponEnIndice(base, { tenant: 't-centro', workspace: 'w-sab-a', aplicacion: 'sab', version: '0.0.0', alcance: 'x' }); return { rojo: false, detalle: 'PASÓ: quedó colgada de otra agencia' } } catch (e) { const m = String(e).replace(/\s+/g, ' '); return { rojo: m.includes('RF-110'), detalle: m.slice(0, 90) } } })
+await guardaContexto(base, { workspace: 'w-sab-b', nombre: 'Cliente B (sabotaje)', agencia: 't-golfo', giro: 'x', pregunta: ['direccion'], leenTableros: [], decisionesRecurrentes: [], quiereDiagnostico: false, datosSalenDelPerimetro: false, pideAgenteSinPersona: false }, null)
+await s('RF-110 fuga', 'leer el CONTEXTO de otro cliente de la misma agencia', async () => { const r = await comoRol(base, 't25_superficie', { ...cwA }, (x) => x.consulta("select * from t25.workspace_contexto where workspace_id = 'w-sab-b'")); return { rojo: r.length === 0, detalle: `${r.length} contextos del otro cliente` } })
+await s('RF-110 estructura', 'guardar el contexto colgado de un workspace de OTRA agencia', async () => { try { await guardaContexto(base, { workspace: 'w-sab-a', nombre: 'x', agencia: 't-centro', giro: 'x', pregunta: [], leenTableros: [], decisionesRecurrentes: [], quiereDiagnostico: false, datosSalenDelPerimetro: false, pideAgenteSinPersona: false }); return { rojo: false, detalle: 'PASÓ: contexto colgado de otra agencia' } } catch (e) { const m = String(e).replace(/\s+/g, ' '); return { rojo: m.includes('RF-110'), detalle: m.slice(0, 90) } } })
+await s('RF-113 agencia', 'asignar a una persona de OTRA agencia al workspace', async () => { try { await asignaPersona(base, { workspace: 'w-sab-a', usuario: 'u@t-centro', por: 'admin@t-golfo' }); return { rojo: false, detalle: 'PASÓ: entró alguien de otra agencia' } } catch (e) { const m = String(e).replace(/\s+/g, ' '); return { rojo: m.includes('RF-113'), detalle: m.slice(0, 90) } } })
+
 await s('L8 acceso', 'token emitido para otra audiencia', () => { const v = verificaJwt(token('t-golfo', ['analista'], { aud: 'http://otro' }), { llave: () => llaves.publica, emisor: EMISOR, audiencia: AUD }); return { rojo: !v.ok, detalle: v.ok ? 'PASÓ' : v.motivo } })
 await s('L8 acceso', 'roles inflados en el cuerpo del token (firma vieja)', () => { const t = token('t-golfo', ['direccion']); const [h, c, f] = t.split('.'); const x = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(c!, 'base64url').toString()), roles: ['admin_org'] })).toString('base64url'); const v = verificaJwt(`${h}.${x}.${f}`, { llave: () => llaves.publica, emisor: EMISOR, audiencia: AUD }); return { rojo: !v.ok, detalle: v.ok ? 'PASÓ' : v.motivo } })
 await s('L8 acceso', 'credencial de agente revocada', async () => { const c = await emiteCredencial(base, { tenant: 't-norte', tipo: 'agente', sujeto: 'a', alcance: ['datos:leer'], caduca: new Date(Date.now() + 6e5) }); await revoca(base, c.id, 'sabotaje'); const a = await acceso(base, claims(token('t-norte', ['agente'], { tipo: 'agente', jti: c.id }))); return { rojo: !a.ok, detalle: a.ok ? 'PASÓ' : a.motivo } })

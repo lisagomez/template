@@ -1,0 +1,3021 @@
+{
+  "_que_es": "Lo que cambia al subir el pin: evaluador.py sobre el seed anterior y el nuevo (diferencias.py). Se declara y se firma en BITACORA-CDC.md; se regenera en cada subida.",
+  "hacia": {
+    "version": "0.4.0",
+    "sha256_recorte": "sha256:cfce5b5c0b0d92b7b2807f35ad6b2becf99fae9849006faafcc630a6e5c3bdd9"
+  },
+  "desde": {
+    "version": "0.2.0",
+    "sha256_recorte": "sha256:73023d9638ea300ea30f0273def9bdbc06512908ada0426fc04e8e12e42909bf",
+    "reglas": 99
+  },
+  "fecha_casos": "2026-09-06",
+  "casos": 865,
+  "identicos": 784,
+  "solo_orden": 0,
+  "contenido": [
+    {
+      "id": "nuevo-keyword-0103",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "gracias a"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0104",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "debido a"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0105",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "provoco"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0106",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "llevo a"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0107",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "decidio"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0108",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "quiso"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0109",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "su estrategia"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0110",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "la apuesta"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0111",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "intento de"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-regimen-0112",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "gracias a"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PF_ACTIVIDAD_EMPRESARIAL",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0235",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "colapso"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0236",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "colapsar"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0237",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "al borde"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0238",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "quiebra"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0239",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "quebrar"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0240",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "se salvo"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0241",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "la salvo"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0242",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "lo salvo"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0243",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "salvar"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0244",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "rescate"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0245",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "rescato"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0246",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "milagro"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0247",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "desaparecer"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0248",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "desaparecio"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0249",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "conquisto"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0250",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "conquistar"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0251",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "imperio"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0252",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "dinastia"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0253",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "lo perdio todo"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0254",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "sobrevivir"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0255",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "sobrevivio"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0256",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "ruina"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0257",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "casi muere"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0258",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "a punto de morir"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-regimen-0259",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "colapso"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PF_ACTIVIDAD_EMPRESARIAL",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0335",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "nadie"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0336",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "todos"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0337",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "todas"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0338",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "siempre"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0339",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "nunca"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0340",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "cualquier"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0341",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "ningun"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0342",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "ninguna"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-exclusion-0343",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "todos los anos nadie"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-exclusion-0344",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "todas las semanas nadie"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-regimen-0345",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "nadie"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PF_ACTIVIDAD_EMPRESARIAL",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0515",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "message_type_unknown"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "soporte_sap",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-regimen-0516",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "message_type_unknown"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "soporte_sap",
+          "regimen": "PF_ACTIVIDAD_EMPRESARIAL",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0575",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "el peor"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0576",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "la peor"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0577",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "los peores"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0578",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "el mejor"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0579",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "la mejor"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0580",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "el mayor"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0581",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "la mayor"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0582",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "mas grande"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0583",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "mas importante"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0584",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "primera vez"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0585",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "de su historia"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0586",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "record"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0587",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "sin precedentes"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0588",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "jamas"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0589",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "el unico"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-keyword-0590",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "la unica"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-exclusion-0591",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "la mayor parte el peor"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-exclusion-0592",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "la mayoria el peor"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-regimen-0593",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "el peor"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PF_ACTIVIDAD_EMPRESARIAL",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-sin_regla-0690",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "compra de flores para la oficina"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-sin_regla-0691",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "¿puedo hacer envios internacionales sin permiso especial?"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-sin_regla-0696",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "compra de flores para la oficina"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "soporte_sap",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-sin_regla-0697",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "¿puedo hacer envios internacionales sin permiso especial?"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "soporte_sap",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-09-06"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-vigencia-0700",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "gracias a"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-11-19"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-vigencia-0701",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "gracias a"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-11-20"
+        }
+      },
+      "cambia_estado": true,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": "bloquea",
+        "motivos": [
+          "regla"
+        ],
+        "razon": [
+          "Causa o intención atribuida sin un hecho que lo diga (Medición documentada del estudio documental: 129 bloqueantes del crítico del 2026-11-18 al 2026-11-20 (CAMBIOS.md, versión 0.4.0))"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-vigencia-0702",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "colapso"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-11-19"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-vigencia-0703",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "colapso"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-11-20"
+        }
+      },
+      "cambia_estado": true,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": "bloquea",
+        "motivos": [
+          "regla"
+        ],
+        "razon": [
+          "Dramatización sin un hecho que lo diga (Medición documentada del estudio documental: 129 bloqueantes del crítico del 2026-11-18 al 2026-11-20 (CAMBIOS.md, versión 0.4.0))"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-vigencia-0704",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "nadie"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-11-19"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-vigencia-0705",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "nadie"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-11-20"
+        }
+      },
+      "cambia_estado": true,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": "bloquea",
+        "motivos": [
+          "regla"
+        ],
+        "razon": [
+          "Generalización sin un hecho que lo diga (Medición documentada del estudio documental: 129 bloqueantes del crítico del 2026-11-18 al 2026-11-20 (CAMBIOS.md, versión 0.4.0))"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-vigencia-0706",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "el peor"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-11-19"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-vigencia-0707",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "el peor"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "estilo-guion",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-11-20"
+        }
+      },
+      "cambia_estado": true,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": "bloquea",
+        "motivos": [
+          "regla"
+        ],
+        "razon": [
+          "Superlativo o récord sin un hecho que lo diga (Medición documentada del estudio documental: 129 bloqueantes del crítico del 2026-11-18 al 2026-11-20 (CAMBIOS.md, versión 0.4.0))"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-vigencia-0856",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "message_type_unknown"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "soporte_sap",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-11-16"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    },
+    {
+      "id": "nuevo-vigencia-0857",
+      "entrada": {
+        "conceptos": [
+          {
+            "descripcion": "message_type_unknown"
+          }
+        ],
+        "contexto": {
+          "jurisdiccion": "MX",
+          "dimension": "soporte_sap",
+          "regimen": "PM_TITULO_II",
+          "fecha": "2026-11-17"
+        }
+      },
+      "cambia_estado": false,
+      "antes": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      },
+      "despues": {
+        "veredicto_global": null,
+        "motivos": [
+          "sin_regla"
+        ],
+        "razon": [
+          "sin regla aplicable"
+        ],
+        "banderas": []
+      }
+    }
+  ],
+  "cambian_estado": [
+    "nuevo-vigencia-0701",
+    "nuevo-vigencia-0703",
+    "nuevo-vigencia-0705",
+    "nuevo-vigencia-0707"
+  ]
+}

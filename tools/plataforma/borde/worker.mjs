@@ -2,6 +2,9 @@
 // base por tenant, un Durable Object por tenant para coordinar (cuota) y R2 para artefactos con prefijo del tenant.
 // El tenant sale del token (JWT ES256 del IdP, audiencia = este borde, verificado con WebCrypto); un `tenant` en el
 // cuerpo o la URL se ignora. Este archivo es ADAPTADOR: el núcleo de la plataforma no importa nada de Cloudflare.
+// La metadata de los workspaces (`GET /workspaces`, `GET /workspace`) va en la misma D1 del tenant: `workspaces.mjs`.
+
+import { atiendeWorkspaces } from './workspaces.mjs'
 
 const b64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')), (c) => c.charCodeAt(0))
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json' } })
@@ -43,6 +46,8 @@ const borde = {
     const ns = env.COORD_JURISDICCION ? env.COORD.jurisdiction(env.COORD_JURISDICCION) : env.COORD
     const coord = await ns.get(ns.idFromName(claims.tenant)).fetch('https://coord/')
     const { peticiones } = await coord.json()
+    const deWorkspaces = await atiendeWorkspaces(req, claims, db)
+    if (deWorkspaces) return deWorkspaces
     if (url.pathname === '/preguntar' && req.method === 'POST') {
       const { pregunta } = await req.json()
       const q = consultaFts(String(pregunta ?? ''))

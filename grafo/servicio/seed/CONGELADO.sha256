@@ -1,0 +1,15 @@
+# FIJADO al paquete de conocimiento de paquete/PIN.json (antes: CONGELADO desde el corte 97d9f9e).
+#
+# reglas.json y 02-seed.sql se GENERAN del recorte vendorizado en paquete/ (prp-grafo-lee-paquete.md).
+# Nadie los edita a mano: una regla nueva se siembra en la fuente única (PRP-005, monorepo privado
+# de la fábrica) y aquí se sube el pin con seed/actualiza_paquete.py, que reescribe estas huellas.
+#
+# Lo vigilan el job `grafo-congelado` de .github/workflows/ci.yml, que además rehace el seed desde
+# el pin y exige la firma del laboratorio en BITACORA-CDC.md cuando el pin cambia, y
+# grafo/servicio/tests/test_congelado.py. Si alguno se pone rojo, NO se actualiza esta huella a
+# mano para "arreglarlo": se sube el pin, con sus diferencias medidas y su firma.
+#
+# Comprobar a mano desde la raíz del repo:
+#   grep -v "^#" grafo/servicio/seed/CONGELADO.sha256 | sed "s/^sha256://" | sha256sum -c -
+sha256:5ec97d8306e5f048d09124cd02c84fdda3a8ca886f527979a182f330ccd52e4f  grafo/servicio/seed/reglas.json
+sha256:e444c35fdd6f582516fa68d572c090c3a0950d7d22bf5a39fe22041125a05dc5  grafo/servicio/seed/02-seed.sql

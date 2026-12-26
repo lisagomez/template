@@ -7,6 +7,11 @@
 > (D-1). El C3, el costo y el paquete del gate están en `.claude/PRPs/PRP-019-prueba-de-motores-de-video.md`.
 >
 > Fuentes consultadas el 2026-11-21. Los precios y el catálogo cambian: el tramo C los vuelve a leer antes de gastar.
+>
+> **Al día el 2026-12-25.** El tramo C corrió del 2026-11-28 al 2026-11-29 y se detuvo por el corte temprano (RF-35)
+> al cerrar e01-h, con 4.9643 de 25 USD gastados (cabecera de `spec.md` y TAR-13). Lo que el plan dejó para la primera
+> escena ya está medido (D-4, abajo). Los módulos de la tabla «Módulos y requisitos» existen solo en la rama
+> `prod_video_a2a`, que no está en `main`.
 
 ## Las dudas de la spec que se deciden en el plan
 
@@ -18,6 +23,13 @@
 | **Fotogramas clave** | `@cf/leonardo/lucid-origin`, que acepta `width` y `height` hasta 2500, así que da 1280×720 y 720×1280 exactos. Cuesta 0.006996 USD por tesela de 512² más 0.000132 por paso: cota alta de unos 0.05 USD por fotograma. Se generan después del gate 1, dentro del tope (decisión del laboratorio, 2026-11-19). | developers.cloudflare.com/workers-ai/models/ (Lucid Origin) |
 | **Cuentas y llaves** | Sin verificar: van en el gate 1 (PRP-019, «Paquete del gate 1»). | — |
 | **¿Alcanzan 25 USD para 39 tomas?** | Depende de cuánto tarde un clip de Wan, que nadie publica en cifras legibles. Con 22 min o menos por clip, sí. Con más de unos 30 min, ni siquiera alcanzan las 10 horizontales, y RF-35 deja la prueba sin recomendación. El cálculo está en el PRP-019. La primera escena da la cifra real. | PRP-019, «Costo estimado» |
+
+> **Lo que pasó con estas propuestas (2026-11-26 a 2026-11-29)**:
+> - **GPU**: la H100 NVL no tuvo existencias en Secure. El laboratorio eligió la A100 SXM el 2026-11-28 (simulacros
+>   de TAR-12) y, al validar el mapa ese mismo día, la H100 PCIe (C-GPU), que es donde corrió;
+> - **Lucid Origin**: el catálogo lo da con `partner: true`, y su página dice «Cloudflare-hosted». Ninguna fuente
+>   oficial dice si la descripción llega a Leonardo (TAR-8);
+> - **25 USD**: no alcanzaron ni para las 10 horizontales (D-4).
 
 Lo descartado y por qué:
 
@@ -151,6 +163,15 @@ del laboratorio; el informe lo dice.
   en Python, se escribe en el tramo C (TAR-11).
 - **La comprobación de limpieza a las 24 horas** (tramo C) y la conciliación final (tramo D).
 
+> **2026-12-25.** Las dos primeras eran ciertas el 2026-11-21 y ya no lo son:
+> - `cloudflare.ts` llamó a Workers AI y a AI Gateway desde el 2026-11-26 (TAR-8 y TAR-9, y las sondas de la
+>   referencia de TAR-13);
+> - `runpod.ts` creó pods reales el 2026-11-28 (TAR-12);
+> - el servidor en Python corrió los dos motores en un pod el 2026-11-29 (TAR-11).
+>
+> La tercera sigue sin hacerse: no consta la comprobación de las 24 h (TAR-14), y la conciliación final es del tramo
+> D, sin empezar.
+
 ## Dudas para el gate 1
 
 Las decide el laboratorio. Cada una lleva una propuesta.
@@ -169,6 +190,8 @@ Las decide el laboratorio. Cada una lleva una propuesta.
   Anexo A y enmendada el 2026-11-11, y pasa un token de **solo lectura**. Ese token viaja al pod (C3).
 - **D-4 · El presupuesto**: si un clip de Wan tarda más de unos 22 min en la H100 NVL, no alcanza para las 39 tomas; con
   más de unos 30, ni para las 10 horizontales. No hay cifra hasta la primera escena.
+  **Medida el 2026-11-29** en la H100 PCIe: Wan tardó 2338 s en generar (46.0 min de pared), 2.2 veces los 1055.9 s
+  que publica para H100. Ni las 10 horizontales caben: la prueba quedó incompleta (RF-35, TAR-13).
 - **D-5 · La lectura de la regla, ya sellada**:
   - RF-33 al pie de la letra: se mira solo el mejor abierto;
   - con empate gana el que cumple;

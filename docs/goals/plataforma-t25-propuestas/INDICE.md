@@ -10,5 +10,6 @@ ese momento se borra el borrador (aprendizaje del 2026-09-20: una entrada con «
 | `c3-modelo-amenazas.md` | El modelo de amenazas de cada superficie nueva (MCP remoto, A2A, web, IdP, sync y registro, puerta). El del borde va firmado con su AISIA |
 | `aisia-plataforma-agentes.md` | La AISIA de lo que deciden los agentes de la plataforma sobre terceros (`agente_tablero`, `aplicar_solucion`) |
 | `decision-tree.md` | La entrada propuesta para el decision tree de `AGENTS.md` (este goal no lo toca) |
+| `decision-tree-alta-cliente.md` | La entrada propuesta para el alta de un cliente por su contexto (skill `alta-cliente` + `derivaIndice`); este goal tampoco toca `AGENTS.md` |
 | `regla-candidata-reconstruye-indice-1.md` | La primera regla candidata que sacó el grafo de soluciones (3 tenants verificados) |
 | `push-y-pr.md` | El texto del PR, para que el laboratorio lo abra (el push y el PR no los hace el agente) |

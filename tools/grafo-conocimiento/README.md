@@ -176,3 +176,6 @@ describe, que se lee al usar la herramienta y ya no se paga en el prefijo de tod
     |         no se siembra. Lo que cambia un veredicto va firmado por el laboratorio
     |         Que hace: `.claude/specs/004-grafo-de-conocimiento/` · PRP-005 · `docs/SDD-grafo-hermes-a-template.md`
 ```
+
+Todo lo del grafo (este paquete, el servicio `grafo/`, la historia y lo firmado) se encuentra desde `grafo/GRAFO.md`,
+en «Todo lo del grafo, desde aquí».

@@ -33,7 +33,10 @@
   { "patron": "inventario/" },
   { "patron": "erp/*/" },
   { "patron": "erp/*.md" },
+  { "patron": "grafo/*/" },
+  { "patron": "grafo/*" },
   { "patron": "infra/*/" },
+  { "patron": "sitios/*/" },
   { "patron": "AGENTS.md" },
   { "patron": "CLAUDE.md" },
   { "patron": "GEMINI.md" },
@@ -556,7 +559,7 @@
    "nombre": "Blueprint de despliegue self-hosted (Docker, Caddy, Hetzner, Hermes)",
    "tipo": "infraestructura", "clase": "INFRA", "estado": "produccion",
    "ubicacion": "docker-compose.yml", "responsable": "dep-sw",
-   "cubre": ["Dockerfile", "docker-compose.yml", "Caddyfile", ".hermes-baseline.json", "hermes/.env.ejemplo", "scripts/configura-deploy.mjs", "scripts/despliegue", "scripts/verifica-hermes.mjs", "docs/DEPLOY-HETZNER.md", "docs/FASE0-INFRAESTRUCTURA.md", "docs/DICTADO-CELULAR-RED.md", "docs/REVISION-rutas-publicas.md"]
+   "cubre": ["Dockerfile", "docker-compose.yml", "Caddyfile", ".hermes-baseline.json", "hermes/.env.ejemplo", "hermes/config.gobernanza.yaml", "scripts/configura-deploy.mjs", "scripts/despliegue", "scripts/verifica-hermes.mjs", "docs/DEPLOY-HETZNER.md", "docs/FASE0-INFRAESTRUCTURA.md", "docs/DICTADO-CELULAR-RED.md", "docs/REVISION-rutas-publicas.md", "docs/CLOUDFLARE.md", "docs/CLOUDFLARE-PANEL.md"]
   },
   {
    "id": "TPL-cerebro-personal",
@@ -574,6 +577,15 @@
    "origen": [".claude/PRPs/PRP-004-erp-al-monorepo-privado.md"],
    "descripcion": "Lo cataloga archivo por archivo su propio detector (erp/bin/detector-swm-act.py, ubicaciones template/erp/...). Aqui cuenta como cubierto y no se exporta: un escritor por origen.",
    "cubre": ["erp/*", "erp/*.md"]
+  },
+  {
+   "id": "TPL-grafo",
+   "nombre": "Grafo regulatorio de la casa: servicio Python, Postgres propio, A2A, puente MCP por vertical y puerta",
+   "tipo": "software", "clase": "PRODUCTO", "estado": "beta",
+   "ubicacion": "grafo", "responsable": "dep-legal",
+   "origen": ["docs/goals/grafo-servicio.md", "grafo/docs/decisiones.md"],
+   "descripcion": "Importado de hermes-os-a2a@e122f54 con su historia y llevado al contrato de la casa: sirve los 19 dominios de tools/conocimiento en 0.4.0 con paridad con @tu-scope/grafo-conocimiento. Sistema de la casa en la raíz, como erp/ (documento maestro: grafo/GRAFO.md).",
+   "cubre": ["grafo/*"]
   },
   {
    "id": "TPL-productos",
@@ -785,6 +797,14 @@
    "ubicacion": "scripts/marca", "responsable": "dep-sw",
    "origen": ["docs/goals/gradio-marca-turno25.md", ".claude/design-systems/turno-25/turno-25.md"],
    "cubre": ["scripts/marca", "src/shared/marca"]
+  },
+  {
+   "id": "TPL-landing-turno25",
+   "nombre": "Landing publica de Turno 25 en turno25.com: sitio estatico con la oferta (diagnostico de 30 min y piloto de 30 dias sin costo), Turnito sin IA y la agenda de Google Calendar; Worker de archivos estaticos en la cuenta de Cloudflare de la marca y su guion de despliegue",
+   "tipo": "software", "clase": "COMERCIAL", "estado": "produccion",
+   "ubicacion": "sitios/turno25", "responsable": "dep-sw",
+   "descripcion": "CPQ Cotizador",
+   "cubre": ["sitios/turno25"]
   }
  ]
 }

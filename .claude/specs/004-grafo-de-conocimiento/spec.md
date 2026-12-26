@@ -10,11 +10,23 @@
 > la opción D: el motor en `tools/grafo-conocimiento` y la fuente única en `tools/conocimiento`. Lo que queda abierto
 > está en la Autocrítica del PRP-005 (el parser con un modelo real no está medido). Ver `plan.md` y `tareas.md`.
 >
+> **También servida a agentes y otros servicios desde el 2026-12-20** (#448, goal `grafo-servicio`, con su spec en
+> `docs/goals/grafo-servicio.md`). El servicio `grafo/`, traído de Hermes con su historia (Python y Postgres propio),
+> cumple esta spec para quien no es un proyecto TS:
+> - sirve los 19 dominios de la fuente única en 0.4.0 (104 reglas) y responde lo mismo que el motor TS: 1321 casos
+>   idénticos (`grafo/paridad`);
+> - vigila su propio conocimiento (`/salud-conocimiento`), el riesgo 2 de la Autocrítica del PRP-005;
+> - se consulta por HTTP, por A2A y MCP por vertical y por el CLI `grafo-pp-cli`. Documento maestro: `grafo/GRAFO.md`;
+> - las dos verticales de Hermes lo consultan solo por su puente MCP (CDC firmados el 2026-12-20, el 2026-12-22 y el
+>   2026-12-24, este último para Hermes v1.0.8).
+>
+> El motor de los proyectos TS sigue siendo `tools/grafo-conocimiento`, y la fuente, `tools/conocimiento`.
+>
 > **Contrastada con el origen el 2026-09-26** (`hermes-os-a2a@97d9f9e`, medido, no de memoria):
 > `docs/SDD-grafo-hermes-a-template.md`. De los 12 RF, Hermes cumple 6, cumple a medias 4,
 > contradice 1 a propósito (RF-5) y 1 no le aplica (RF-11). Los dos incidentes constan en la
 > fuente. La forma de construirla está en `.claude/PRPs/PRP-005-grafo-de-conocimiento-al-golden-path.md`,
-> **PROPUESTO — NO APROBADO**: esta spec sigue sin autorizar código.
+> entonces **PROPUESTO — NO APROBADO**; se ejecutó entero el 2026-09-27 (arriba).
 >
 > **Fase 0 de PRP-005 cerrada el 2026-09-26** con las decisiones del laboratorio:
 > - opción D;
@@ -103,6 +115,11 @@ políticas internas, clasificación de soporte) usa la misma estructura.
   usarla.
 - RF-11: SI las reglas viven en Supabase, ENTONCES EL SISTEMA mantendrá RLS habilitado y
   `service_role` fuera de la superficie de consulta.
+
+  > **En el servicio `grafo/` (2026-12-20)** las reglas no viven en Supabase sino en un Postgres propio, así que RF-11
+  > no le aplica tal cual. Lo que pide lo impone igual la base: la bitácora de evaluaciones es de solo añadir y va
+  > separada por vertical, con un rol por vertical, RLS forzada y un servicio sin BYPASSRLS (C7).
+
 - RF-12: EL SISTEMA detectará colisiones y conflictos **antes de sembrar**, sin depender de
   que alguien revise cada regla nueva contra todas las existentes.
 - RF-13: CUANDO se evalúe una pregunta, EL SISTEMA aplicará las reglas vigentes **en la fecha
@@ -165,7 +182,10 @@ la fuente, no de memoria — son la evidencia de que el mecanismo hace falta.
   operación de drones en vez de intermediación de seguros, porque ambas comparten "drones".
 - **Conflicto de veredictos** en la misma categoría.
 - **Motor caído**: un agente dio un veredicto completo con el motor abajo, porque nadie le
-  prohibió improvisar el mismo formato de certeza.
+  prohibió improvisar el mismo formato de certeza. Medido con un modelo real en las verticales de Hermes
+  (`docs/goals/grafo-servicio-evidencia/f18-modelo-real.md`): sin las instrucciones de una vertical, 5 de 9 respuestas
+  dieron veredicto con el grafo caído; tres de ellas, después de avisar de la falla, como en el incidente. Con las instrucciones,
+  ninguna en las corridas 3 a 6 (del 2026-12-20 al 2026-12-24).
 - **Pregunta ambigua** que el parser entiende mal.
 - **Parser caído**: ¿el motor deja de responder, o falla distinto que cuando no hay regla?
 
@@ -197,6 +217,12 @@ un tercero. Si un proyecto derivado quisiera saltarse el fail-safe "porque moles
   (decidido el 2026-09-26). Hasta entonces su `reglas.json` queda
   **ya congelado** desde `97d9f9e` (hermes-os-a2a PR #317, 2026-09-27; `grafo-congelado` es check obligatorio de su `master`),
   el mismo corte que traerá la migración, para que no nazcan dos fuentes.
+
+  > **Ya no está pendiente.** Hermes lee del paquete central desde su PR #325 (2026-09-28): su `reglas.json` se genera
+  > de un recorte fijado de la fuente única (`@tu-scope/conocimiento@0.2.0`, 17 dominios), aunque el 2026-12-16 su
+  > runtime seguía sin ese seed aplicado (`docs/goals/grafo-servicio.md`). Desde el 2026-12-20 la casa sirve además
+  > los 19 dominios con su propio servicio (arriba). En Hermes sigue sin sembrarse: se siembra solo en
+  > `tools/conocimiento`.
 
 ## Criterios de finalización
 

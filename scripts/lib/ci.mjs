@@ -21,6 +21,14 @@
  * del archivo firmado de Ubuntu de la misma version que el runner, con la version que ese archivo tenga ese dia, como
  * la imagen: el log la imprime. El permiso de los espacios de nombres se abre solo en esta maquina desechable; sin el,
  * el render no corre (nunca corre con red), y sus pruebas caen.
+ *
+ * uv (CDC del 2026-12-20): `prueba:grafo` prepara sus entornos de Python con uv desde locks con hashes, y la imagen del
+ * runner no lo trae (sin el, exit 127 en el CI del #448). Va solo en `resto`, que es donde corre ese gate: los shards de
+ * `tools` no lo usan. Se instala con el pip de la imagen, como los locks del grafo: version exacta, la misma que en la
+ * maquina del laboratorio, y el hash del wheel que publica PyPI (`--require-hashes`; otro archivo no se instala), sin
+ * cache y en una carpeta propia (`--target`), sin tocar el Python del sistema. No va por una action: GitHub solo deja
+ * correr `actions/checkout` y `actions/setup-node` en este repo (CDC del 2026-10-22), y la de uv que entro el
+ * 2026-12-18 dejo el workflow sin arrancar (`startup_failure`). Python 3.12 lo pone la imagen; `valida.sh` lo pide.
  */
 import { gatesDelPerfil, inactivos, MANIFIESTO } from './gates.mjs';
 
@@ -47,6 +55,9 @@ export const TECHO_RESTO_MIN = 45;
 export const SISTEMA = {
   apt: ['ffmpeg'],
   sysctl: 'kernel.apparmor_restrict_unprivileged_userns=0',
+  uv: '0.13.12',
+  // El wheel manylinux x86_64 de uv 0.13.12 en PyPI (subido el 2026-12-01), el que pip elige en el runner.
+  uvHash: 'sha256:b474962e22ab0a1ee00921698763df427e944c166e27b0699c7f87db4dc80f7a',
 };
 
 /** Comprobadas con `git ls-remote` el 2026-10-22: las etiquetas son ligeras y apuntan a estos commits. */
@@ -153,6 +164,13 @@ export function proyectaGithub(manifiesto, paquete, perfil = 'validate') {
     '      SELECCION: ${{ needs.plan.outputs.seleccion }}',
     '    steps:',
     ...PASOS_DE_GATES(nodo),
+    '      # uv para `prueba:grafo`: por pip, version exacta y hash del wheel, sin actions de terceros (scripts/lib/ci.mjs).',
+    '      - run: |',
+    '          d="$RUNNER_TEMP/uv"',
+    `          echo 'uv==${SISTEMA.uv} --hash=${SISTEMA.uvHash}' > "$d.txt"`,
+    '          python3 -m pip install --disable-pip-version-check --no-cache-dir --no-deps --only-binary :all: --require-hashes --target "$d" -r "$d.txt"',
+    '          echo "$d/bin" >> "$GITHUB_PATH"',
+    '          "$d/bin/uv" --version',
     `      - run: node scripts/corre-gates.mjs ${perfil} --sigue --excepto prueba:tools`,
     '  tools:',
     '    needs: plan',

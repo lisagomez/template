@@ -18,7 +18,7 @@ segun cual sea:
 | Comando | `npm run configura:deploy` + `npm run deploy` | `npm run empaqueta <nombre>` |
 
 Lo que **no** cambia entre las dos: la capa de gobernanza, el gate `npm run validate`, las
-specs y los 33 skills. Se hereda entero, construyas lo que construyas.
+specs y los 34 skills. Se hereda entero, construyas lo que construyas.
 
 Un mismo repo puede llevar las dos: la app en `src/`, y en `tools/` lo que ya reusaste
 lo bastante como para sacarlo de ahi.
@@ -43,7 +43,7 @@ laboratorio lo prueba aqui y de aqui sale lo que se licencia a clientes. Vive en
 - Supabase (Database + Auth + RLS)
 - Tailwind CSS 3.4 + shadcn/ui **cableado**: tokens en variables CSS, tema claro/oscuro, `cn()` y `Button`
 - Zustand para el estado que comparten los componentes de una feature
-- 33 Skills de Claude Code (V4 Skills 2.0)
+- 34 Skills de Claude Code (V4 Skills 2.0)
 - Specs con requisitos en notacion EARS + `docs/constitution.md`
 - `tools/` + `npm run empaqueta`: el camino de paquete reutilizable, con su integracion probada
 - **Extractor documental** listo para instalar (`tools/extractor-documental/`): OCR, codigos de
@@ -164,7 +164,7 @@ src/
     └── types/
 ```
 
-## Skills (33 total)
+## Skills (34 total)
 
 Invocables con `/nombre`; Claude tambien los activa solo segun la tarea.
 
@@ -390,7 +390,7 @@ consultarse y un verificador falla si el papel y el codigo divergen.
 
 ```bash
 npm run verify:gobernanza   # falla si la capa quedo suelta (181 comprobaciones; el propio verificador vigila esta cifra)
-npm run regresion           # C2 capa A: contratos de los 33 skills
+npm run regresion           # C2 capa A: contratos de los 34 skills
 npm run regresion -- --trampa   # C2 capa B: casos-trampa, para cada CDC
 npm run revisa:readmes      # README product first de tools/ y src/features/ (skill readme); -- --prueba lo prueba
 npm run revisa:memoria      # la memoria del proyecto: toda nota indexada, con «Al día al» y enlaces sanos (8 siembras)
@@ -402,6 +402,8 @@ npm run marca:genera        # regenera la marca desde .claude/design-systems/tur
 npm run prueba:analista     # analista de producto: contrato A2A no servido, siembras del verificador y la ultima corrida en verde
 npm run prueba:actualiza-a2a # motor de /actualizar-a2a, sin red: procedencia, huella, API usada, protocolo, pines
 npm run prueba:buzon        # piloto del buzon de CFDI (spec 015), de punta a punta: perimetro, base, lectura, 69-B, medicion y cierre
+npm run prueba:grafo        # servicio del grafo sin Postgres: lint, tipos, suites, seed regenerado y paridad con el motor TS
+                             # (prueba:grafo:pg, con Postgres real en Docker, va aparte: inactivo declarado)
 npm run recorrido:buzon     # el mismo piloto en el navegador, en un stack desechable (necesita Docker; no es un gate)
 ```
 
@@ -429,8 +431,11 @@ una feature) → PRP (el COMO: contexto, datos, fases) → `/bucle-agentico` (ej
 plantilla `prp-base.md` apunta arriba a `BUSINESS_LOGIC.md` §7 (features + stack), §4 (datos)
 y §6 (AISIA de proyecto): el PRP lo aterriza en una pieza, no lo contradice.
 
-`npm run verifica:specs` (64 comprobaciones, dentro de `validate`) vigila lo que ningun otro
-gate miraba: **que una spec no pierda un requisito al reformatearse**. Existe porque pasó.
+`npm run verifica:specs` (dentro de `validate`) vigila lo que ningun otro gate miraba: **que una
+spec no pierda un requisito al reformatearse**. Existe porque pasó. Desde el 2026-12-25 vigila
+tambien **que la ruta `/goal` pase por la spec**: cada spec de goal de `docs/goals/` declara en
+su cabecera (`> **Spec**:`) la de `.claude/specs/` que la gobierna, o «no aplica» con su motivo.
+Tambien existe porque pasó: de 28 goals, ninguno la declaraba.
 Y no cobra dos veces: `validate` deja un **sello** con la huella del arbol
 (`.validate-sello.json`, de tu maquina, nunca del repo) y `predeploy` lo comprueba — arbol
 identico al que ya paso entero → pasa en milisegundos; cualquier archivo tocado, sello ausente
@@ -643,7 +648,7 @@ o lo declara no medido y fuera de produccion.
 
 ```
 .claude/
-├── skills/                    # 33 Skills (V4 Skills 2.0)
+├── skills/                    # 34 Skills (V4 Skills 2.0)
 │   └── ai/references/         # AI Templates (11 bloques)
 ├── gobernanza/                # 7 controles, plantillas, registros y golden-sets
 ├── specs/                     # spec.md (EARS) + plan.md + tareas.md, por feature
