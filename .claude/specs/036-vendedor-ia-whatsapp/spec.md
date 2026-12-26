@@ -1,9 +1,9 @@
 # Spec 036 — Vendedor con IA en WhatsApp para pymes: el laboratorio (fases 0 a 3) y el modo agencia
 
-> **Enmienda del 2026-12-26, modo agencia: propuesta, pendiente de aprobación del laboratorio.** Añade RF-97 a
-> RF-143 y enmienda RF-15, RF-81 y RF-90, que Meta cambió. No toca lo construido: lleva el vendedor del laboratorio
-> a clientes reales de una agencia. Sale de la sesión del 2026-12-25 y 26 y de la entrevista de seis preguntas
-> (más una sobre la ficha por contacto). Lo que decidió el laboratorio:
+> **Enmienda del 2026-12-26, modo agencia: aprobada por el laboratorio el mismo día**, con sus dudas abiertas.
+> Añade RF-97 a RF-143 y enmienda RF-15, RF-81 y RF-90, que Meta cambió. No toca lo construido: lleva el vendedor
+> del laboratorio a clientes reales de una agencia. Sale de la sesión del 2026-12-25 y 26 y de la entrevista de seis
+> preguntas (más una sobre la ficha por contacto). Lo que decidió el laboratorio:
 > 1. **Qué vende la agencia** (Turno 25): un bot con IA por cliente, que la agencia monitorea y mejora simulando en
 >    el laboratorio. La bandeja atendida por la agencia, las campañas y el reporte de anuncios quedan fuera.
 > 2. **Ruta con Meta**: Tech Provider. Cada cliente le paga a Meta con su tarjeta.
@@ -539,7 +539,7 @@ puede repetir lo que aprendió a otra. Por eso no hay vía de registro de riesgo
   - El modelo real medido, con su CDC del routing.
   - Un contrato de encargado y un texto para el aviso de privacidad del cliente.
   - El gate humano del primer número.
-- (Enmienda del 2026-12-26) La aprobación del laboratorio de esta enmienda.
+- (Enmienda del 2026-12-26) La aprobación del laboratorio de esta enmienda: hecha el 2026-12-26.
 
 ## Dudas abiertas
 

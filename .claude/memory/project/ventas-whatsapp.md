@@ -42,3 +42,14 @@ cuenta «0 pruebas» porque busca `ℹ pass` y `node --test` sin TTY emite TAP; 
 **Contrato de WhatsApp: PENDIENTE por decisión del laboratorio (14/10).** Para cuando se retome con `/new-app`: el material está en `docs/goals/ventas-ia-waba.md`, la investigación y `tools/ventas-whatsapp/piloto/`; solo faltan 5 decisiones del laboratorio: costo actual (ventas perdidas por no contestar), KPI (conversión chat→pago o primera respuesta sin humano, meta tras medir), pyme piloto (P-08), cobro (vendedor, N-01 números, N-02 margen BSP; tarifa oficial MXN P-05; crédito de Meta sin MXN) y retención (P-07, define el respaldo). Conectar un número real exige además firmar C3 y C4 (paso 1 de 13 del checklist).
 
 **2026-10-14:** el conteo TAP de `prueba-tools.mjs` quedó arreglado en el PR #265 (lee `ℹ pass` y `# pass`, suma, y sin resumen dice «sin conteo»). Ojo: `npm run prueba:tools` suelto con `dist/` desfasados da rojo de entorno; `npm run prepara:gate` antes.
+
+**2026-12-26, la spec del modo agencia:** la 036 se enmendó con el modo agencia (RF-97 a RF-143; RF-15, RF-81 y
+RF-90 corregidos por los cambios de Meta), y el laboratorio la aprobó el mismo día. Lo decidido:
+- Un bot con IA por cliente, como Tech Provider: cada cliente le paga a Meta con su tarjeta.
+- Los traspasos los contesta el cliente en su teléfono; la agencia no atiende chats.
+- Sin giros regulados.
+- El texto se guarda 30 días; la ficha por contacto se borra a los 6 meses sin escribir.
+- Entre clientes, y para afinar un modelo, solo casos sintéticos: el texto real no sale de su cliente (límite de
+  C5, no se firma).
+Sus dudas abiertas, entre ellas el canal del aviso de traspaso, quién aprueba un cambio del bot, el cobro de la
+agencia, el primer cliente y el KPI, están al final de la spec. Lo siguiente es el plan (C3 va ahí).
