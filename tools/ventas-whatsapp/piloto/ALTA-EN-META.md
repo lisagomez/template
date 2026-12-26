@@ -2,7 +2,8 @@
 
 > Verificada el 2026-12-13 contra la documentación oficial de Meta. Cada paso lleva su fuente (tabla al final, con la
 > fecha que muestra cada página). Lo que Meta no confirma va marcado **NO VERIFICADO**, y lo que es razonamiento
-> nuestro, **[inferencia]**. Las páginas de Meta cambian: antes de cada paso, abrir su fuente.
+> nuestro, **[inferencia]**. Las páginas de Meta cambian: antes de cada paso, abrir su fuente. La sección 1 bis es
+> otra cosa: lo que pasó al verificar Turno 25 el 2026-12-25.
 
 ## Para qué es y qué NO abre
 
@@ -45,6 +46,46 @@
    - factura de servicios (solo domicilio y teléfono, a nombre de la razón social) → **CFE o Telmex**.
 6. **No editar los datos del negocio después**: obliga a verificar otra vez [HC-BV].
 7. Sin verificación no hay acceso avanzado a ningún permiso ni App Review de Tech Provider [TP, HC-ABV, ACL].
+
+## 1 bis. Lo que pasó al verificar Turno 25 (2026-12-25)
+
+Experiencia propia, no documentación de Meta. Cada punto dice si se **[observó]** o es **[inferencia]**.
+
+**Estado:** verificación enviada el 2026-12-25; Meta estimó unos 2 días. **Resultado: pendiente.** Cuando llegue, se
+anota aquí, y si es un rechazo, con la razón exacta que dé Meta.
+
+Antes de enviar:
+
+1. **Persona física: no hay acta constitutiva.** El documento principal es la **constancia de situación fiscal** del
+   SAT, reciente y con el régimen de actividad empresarial. El nombre legal del portafolio es el de la persona, letra
+   por letra como en la constancia, y la marca va en **«Alternative business name»** (aquí, «Turno 25»). Que Meta lo
+   acepte así lo dirá el resultado [inferencia, de HC-DOCS].
+2. **Revisar de quién es el portafolio antes de renombrarlo.** El que se iba a convertir en Turno25 resultó ser otro,
+   con otro nombre y otra página. El portafolio cuelga de la cuenta de quien firma, con control total [observó].
+3. **El sitio dice lo mismo que Meta.** El nombre legal, el domicilio (con la colonia, en la segunda línea de la
+   dirección) y el teléfono quedaron en el pie de turno25.com (#473), para que Meta los compare [observó].
+4. **El teléfono del negocio no es el número de WhatsApp.** Es un dato de contacto que Meta compara con el sitio y los
+   documentos, y por el que puede mandar un código; en el pie queda público. Conviene uno que aparezca en un recibo a
+   nombre de la persona con el mismo domicilio (la línea fija del paquete de internet suele traerlo). Un número
+   virtual es la opción más débil: no tiene recibo [inferencia].
+
+En el portafolio:
+
+5. **La autenticación en dos pasos va primero en la cuenta propia y después en el portafolio.** Al poner la del
+   portafolio en «Everyone» sin tenerla activa en la cuenta de la administradora, el portafolio quedó en solo lectura:
+   todos los botones grises y «Error performing query» al editar. Se destrabó activándola en Centro de cuentas →
+   Contraseña y seguridad, y cerrando y abriendo sesión. La recomendación de exigirla fue del agente, sin revisar antes
+   la cuenta [observó].
+6. **El navegador aislado de WSL pidió un passkey que no se podía usar.** La sesión de Meta la abre el laboratorio en
+   su propio navegador; el agente no recibe credenciales y trabaja con capturas [observó].
+7. **Muchos cambios el mismo día o una VPN encendida** pueden frenar la edición; no insistir, esperar [inferencia].
+8. **Dominio por etiqueta meta.** La etiqueta se publicó en turno25.com, se comprobó en vivo (también con el agente
+   de usuario del rastreador de Meta, `facebookexternalhit`) y después el laboratorio pulsó Verify. Vive en la
+   plantilla del sitio con un aviso de no borrarla: si un despliegue la quita, Meta puede dar el dominio por no
+   verificado [observó]. Un registro TXT en el DNS no depende de los despliegues [inferencia; HC-BV admite los dos].
+9. **Con el dominio verificado, el vínculo se confirma por dominio**, sin esperar código [observó].
+10. **Los interruptores de «Data sharing» se dejaron apagados.** Encenderlos manda a Meta eventos de los mensajes de
+    los clientes de las pymes: es una decisión sobre datos de terceros, de C4 [decisión del laboratorio].
 
 ## 2. App de WhatsApp como Tech Provider (App Review: ~24 h en promedio)
 
