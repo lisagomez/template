@@ -12,7 +12,7 @@ vendió cada anuncio. Para el laboratorio: la prueba de todo el circuito contra 
   - **Tablero**: por campaña y por canal orgánico muestra ingresos, pedidos, gasto, costo por venta y
     ROAS, más el costo por conversación en Meta y en IA, con avisos honestos («tarjeta no
     verificada», «IA simulada»).
-  - **Cronómetro** en cada caso: cuánto queda de la ventana de 24 h o de las 72 h gratis, o «solo
+  - **Cronómetro** en cada caso: cuánto queda de la ventana de 24 h o de la entrada gratis (hasta 7 días), o «solo
     plantilla». Al abrir el panel se revisan las ventanas por cerrar y se avisa.
   - **Integridad**: la cadena de hashes del negocio, verificada contra sus anclas firmadas.
   - **Bloquear** a un contacto desde la bandeja: sus mensajes se guardan y el agente ya no le responde.

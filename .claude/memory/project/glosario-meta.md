@@ -31,8 +31,9 @@ El reporte, con el post-mortem, es `docs/goals/glosario-meta-reporte.md`.
 - El dev server del Estudio bloquea la DuckDB de la capa: la prueba L8 construye en una base temporal (`--base`).
 
 **Abierto (decide el laboratorio):**
-- La tarjeta `tools/ventas-whatsapp/src/meta/tarifas.ts` quedó atrás: la ventana gratuita por anuncio ya es de hasta
-  7 días, no de 72 h. Cambiarla cambia lo que cobra el simulador del piloto.
+- La tarjeta `tools/ventas-whatsapp/src/meta/tarifas.ts` ya usa el tope de 7 días de la FEP (13/12, rama
+  `ventas-whatsapp/fep-7-dias`): el simulador la toma entera, así que si Meta la cierra antes el costo real sale mayor.
+  Leer el fin real (`conversation.expiration_timestamp` del webhook «sent») en el canal real sigue pendiente.
 - pymes-marketing, con una fila por periodo, dice «39 días sin resultados»: error previo, declarado y sin corregir.
 - En la carpeta principal quedaron sin versionar copias de `docs/goals/glosario-meta*` (el grafo, viejo): se borran
   antes del `pull` o git se niega.

@@ -38,7 +38,7 @@ export const SUPUESTOS_LABORATORIO: Supuestos = {
   tipoDeCambio: { valor: 18.5, naturaleza: 'ficticio', nota: 'MXN por USD, fijo para el ejercicio' },
   pymesPorMes: { valor: [1, 1, 3, 3, 10, 40, 100, 130, 160, 190, 220, 250], naturaleza: 'ficticio', nota: 'meses 1-4: piloto (fases 0-3); 5-7: multi-pyme (fase 4); 8-12: escala (fase 5)' },
   conversacionesPorPymeMes: { valor: 600, naturaleza: 'ficticio', nota: '20 al día: una pyme de comida o boutique local' },
-  fraccionDesdeAnuncio: { valor: 0.4, naturaleza: 'ficticio', nota: 'conversaciones que nacen de un anuncio Click-to-WhatsApp (72 h gratis)' },
+  fraccionDesdeAnuncio: { valor: 0.4, naturaleza: 'ficticio', nota: 'conversaciones que nacen de un anuncio Click-to-WhatsApp (hasta 7 días gratis)' },
   mensajesPorConversacion: { valor: 2.72, naturaleza: 'medido', nota: 'mensajes del negocio por conversación, laboratorio con cola larga' },
   llamadasModeloPorConversacion: { valor: 0.3, naturaleza: 'medido', nota: 'con el enrutador determinista (sin él: 2.12)' },
   tokensPorLlamada: { valor: 210, naturaleza: 'medido', nota: 'tokens ESTIMADOS del modelo simulado; el real: no medido' },
@@ -90,7 +90,7 @@ export function metaPorPymeMes(s: Supuestos, t: TarjetaDeTarifas, conCupo: boole
   const mx = t.paises.MX!;
   const conversaciones = s.conversacionesPorPymeMes.valor;
   const organicas = conversaciones * (1 - s.fraccionDesdeAnuncio.valor);
-  // Lo de anuncio cae en la entrada gratis (72 h); lo orgánico es servicio: gratis hasta el cupo.
+  // Lo de anuncio cae en la entrada gratis (hasta 7 días); lo orgánico es servicio: gratis hasta el cupo.
   const servicio = organicas * s.mensajesPorConversacion.valor;
   const cupo = conCupo ? t.cupoServicioMensual.cantidad : 0;
   const servicioCobrado = Math.max(0, servicio - cupo);
