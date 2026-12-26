@@ -90,6 +90,9 @@
 - [ ] **TAR-26 · Endurecer la guarda del canal real y probarla.**
       Hecho cuando: una prueba demuestra que ningún transporte real (Meta o un BSP con otro dominio) arranca sin C3 y C4
       firmados, y que la declaración en el entorno sola no basta.
+      (2026-12-26) El plan del modo agencia encontró otra forma de saltarla: un host con punto final
+      (`graph.facebook.com.`). El host normalizado y el BSP de otro dominio entran en la fase 1 (TAR-36); que la
+      declaración sola no baste sigue abierto aquí.
 - [ ] **TAR-27 · Firmar C3 y C4** (paso 1 del checklist del primer número).
       Hecho cuando: los dos documentos llevan firma humana con rol y fecha y viven donde la gobernanza los lee.
 - [ ] **TAR-28 · CDC del routing y corrida real del arnés de 200** (P-04).
@@ -106,3 +109,51 @@
 - [ ] **TAR-33 · Documentación al día.**
       Hecho cuando: el README de la herramienta dice el conteo real de pruebas y los comentarios de `src/a2a/` nombran
       el SDK 1.3.0.
+
+## Modo agencia (enmienda del 2026-12-26)
+
+> Del plan del modo agencia (`plan.md`, «Modo agencia»), **propuesto y pendiente de aprobación**. Una tarea por fase,
+> más lo que pide el primer cliente real fuera del código. Nada de esto está construido.
+
+- [ ] **TAR-34 · Aprobación del laboratorio del plan del modo agencia.**
+      Hecho cuando: la cabecera de «Modo agencia» en `plan.md` dice «aprobado», con la fecha y quién decide.
+- [ ] **TAR-35 · Fase 0, Meta al día.** (RF-90, RF-100)
+      Hecho cuando: el alta usa la forma de Embedded Signup v5 (empieza por el número, `messaging_account_ids`,
+      `is_on_biz_app`), el código vence a los 5 min, la cuenta de WhatsApp y la Messaging account van separadas y
+      `ficticio` deja de ser un literal. Las pruebas de `bsp` y `alta-segura`, en verde con esa forma.
+- [ ] **TAR-36 · Fase 1, cerrar lo que fuga.** (RF-137, RF-138, RF-141 y TAR-26)
+      Hecho cuando: un modelo espía no ve el teléfono de quien escribe en ninguna petición; la misma persona tiene un
+      id distinto en cada cliente; una plantilla desconocida se rechaza; `graph.facebook.com.` y un BSP de otro dominio
+      no arrancan sin la declaración; el almacén puede borrar.
+- [ ] **TAR-37 · Fase 2, alta y encendido.** (RF-97 a RF-107)
+      Hecho cuando: cada RF tiene su prueba, un cliente con un requisito pendiente no enciende y dice cuál, y la falta de
+      pago pausa sin reintentar.
+- [ ] **TAR-38 · Fase 3, traspasos al teléfono.** (RF-108 a RF-111)
+      Hecho cuando: el traspaso avisa fuera del chat sin texto de la conversación, fuera de horario dice a qué hora
+      contestan y el recordatorio sale una sola vez, y ninguna si el dueño ya contestó.
+- [ ] **TAR-39 · Fase 4, lo que se guarda.** (RF-129 a RF-136 y RF-139)
+      Hecho cuando: con el reloj 31 días adelante no queda texto en ninguna colección y las cifras siguen; la ficha
+      rechaza lo que no está en su lista; el olvido borra y se confirma al cliente.
+- [ ] **TAR-40 · Fase 5, revisar y corregir.** (RF-112 a RF-118)
+      Hecho cuando: una persona sin asignación recibe lo mismo que ante un cliente inexistente, cada acceso queda en la
+      cadena y cada respuesta lleva su versión.
+- [ ] **TAR-41 · Fase 6, laboratorio y aprobación.** (RF-119 a RF-128 y RF-144 a RF-156)
+      Hecho cuando: un cambio que rompe un caso no enciende y nombra el caso; un precio que el cliente no confirmó no
+      enciende nunca; un cambio de comportamiento no lo aprueba quien lo escribió; la vuelta atrás y el freno de un
+      tema actúan al instante; un caso común con 8 palabras de una conversación guardada se rechaza sin decir de cuál.
+- [ ] **TAR-42 · Fase 7, costos y salida.** (RF-140, RF-142 y RF-143)
+      Hecho cuando: el reporte del mes marca lo no verificado, y tras la salida no queda nada del cliente salvo una
+      constancia firmada sin datos personales.
+- [ ] **TAR-43 · Fase 8, panel y recorrido de punta a punta.** (criterios de finalización del modo agencia)
+      Hecho cuando: el recorrido de la spec corre entero con dos clientes sintéticos y un contacto que escribe a los
+      dos, el esquema extendido se valida en PGlite sin aplicarse y `validate` sale en verde.
+- [ ] **TAR-44 · Firmar el C3 del modo agencia.**
+      Hecho cuando: la sección C3 de «Modo agencia» en `plan.md` lleva firma humana con rol y fecha.
+- [ ] **TAR-45 · Rehacer y firmar la AISIA del modo agencia.**
+      Hecho cuando: hay una AISIA del modo agencia, firmada, donde la gobernanza la lee. La de
+      `piloto/C4-AISIA-BORRADOR.md` es del modelo de una pyme.
+- [ ] **TAR-46 · Retención de los respaldos.**
+      Hecho cuando: el inventario de respaldo (`BUSINESS_LOGIC.md` §4) fija 30 días o menos para el almacén del modo
+      agencia, o deja el texto fuera.
+- [ ] **TAR-47 · Revisión del registro de accesos.**
+      Hecho cuando: el laboratorio decide quién revisa los accesos de la cadena y cada cuánto, y queda escrito.

@@ -17,6 +17,11 @@
 > 6. **Giros**: ninguno regulado. Salud, finanzas y alcohol quedan fuera.
 > 7. **Retención**: el texto de las conversaciones, 30 días. La ficha por contacto se borra a los 6 meses sin que la
 >    persona escriba, o cuando lo pide.
+> 8. **Quién aprueba un cambio del bot** (segunda enmienda del 2026-12-26, aprobada por el laboratorio ese día, al
+>    revisar el plan): según lo que toca el cambio, sin que la persona elija. Los ajustes los aprueba la agencia; los
+>    datos del negocio, el cliente (si él lo pidió, su pedido cuenta); el comportamiento del bot, otra persona de la
+>    agencia. Lo que hace que el bot diga menos (volver atrás, frenar un tema) es inmediato. Enmienda RF-120 y RF-121
+>    y añade RF-144 a RF-156; cierra la duda de RF-120 y la del catálogo que sube el cliente.
 >
 > Lo que la enmienda NO cambia es lo que sigue de este bloque: el resto de la spec es la retroactiva del 2026-12-25.
 >
@@ -359,10 +364,12 @@ tarjeta.
 
 - RF-119: SI un cambio del bot de un cliente no pasa todos los casos de ese cliente y todos los casos comunes,
   ENTONCES EL SISTEMA no lo encenderá y dirá qué caso falló.
-- RF-120: CUANDO un cambio pase todos sus casos, EL SISTEMA lo encenderá solo con la aprobación de una persona de la
-  agencia.
-- RF-121: CUANDO una persona de la agencia pida volver atrás, EL SISTEMA restaurará la versión anterior del bot de ese
-  cliente.
+- RF-120: CUANDO un cambio pase todos sus casos, EL SISTEMA lo encenderá solo con la aprobación que pida el tipo de
+  cambio (RF-144 a RF-154). (Enmendado el 2026-12-26; antes decía «solo con la aprobación de una persona de la
+  agencia».)
+- RF-121: CUANDO una persona de la agencia pida volver atrás, EL SISTEMA restaurará al instante y sin aprobación la
+  versión anterior del bot de ese cliente. (Enmendado el 2026-12-26: «al instante y sin aprobación», porque esa
+  versión ya se había aprobado.)
 - RF-122: CUANDO una persona de la agencia convierta una conversación en caso, EL SISTEMA quitará nombres, teléfonos,
   correos, direcciones y números de pedido o de cita.
 - RF-123: SI una persona no confirma que el caso ya no identifica a nadie, ENTONCES EL SISTEMA no lo guardará.
@@ -402,6 +409,36 @@ tarjeta.
 - RF-142: CUANDO un cliente deje la agencia, EL SISTEMA le entregará en un archivo sus fichas y sus cifras.
 - RF-143: CUANDO se haya entregado ese archivo, EL SISTEMA borrará los datos, los casos y las conversaciones de ese
   cliente y dejará constancia del borrado; los casos comunes se quedan, porque no son suyos.
+
+### Modo agencia: quién aprueba un cambio del bot (segunda enmienda del 2026-12-26)
+
+Tres tipos de cambio. **Ajuste**: tono, redacción o preguntas frecuentes sin cifras ni promesas. **Dato del
+negocio**: precios, promociones, horarios, zonas o costos de envío, devoluciones o ligas de pago. **Comportamiento**:
+cuándo traspasa el bot, qué puede prometer o qué temas atiende.
+
+- RF-144: EL SISTEMA clasificará cada cambio del bot en ajuste, dato del negocio o comportamiento según lo que cambió
+  entre la versión activa y la nueva, sin que la persona elija el tipo.
+- RF-145: SI un cambio toca más de un tipo, ENTONCES EL SISTEMA pedirá la aprobación de cada tipo que toca.
+- RF-146: CUANDO un ajuste pase sus casos, EL SISTEMA lo encenderá con la aprobación de una persona de la agencia
+  asignada a ese cliente, aunque sea quien lo escribió.
+- RF-147: CUANDO cierre el mes, EL SISTEMA incluirá en el informe al cliente (RF-140) los ajustes encendidos ese mes.
+- RF-148: SI un cambio toca un dato del negocio, ENTONCES EL SISTEMA no lo encenderá sin la confirmación del cliente.
+- RF-149: CUANDO la agencia registre que el cliente pidió un cambio de un dato del negocio, EL SISTEMA tomará ese
+  pedido como su confirmación.
+- RF-150: SI el cliente no confirma un cambio de un dato del negocio, ENTONCES EL SISTEMA mantendrá la versión activa
+  y no dará el cambio por aprobado al pasar un plazo.
+- RF-151: CUANDO el cliente suba su catálogo o cambie un precio, EL SISTEMA lo tratará como un dato del negocio
+  confirmado por él.
+- RF-152: SI el catálogo que sube el cliente no pasa sus casos, ENTONCES EL SISTEMA no lo encenderá y avisará a la
+  agencia qué caso falló.
+- RF-153: SI un cambio toca el comportamiento del bot, ENTONCES EL SISTEMA no lo encenderá sin la aprobación de una
+  persona de la agencia asignada a ese cliente y distinta de quien lo escribió.
+- RF-154: SI ninguna otra persona de la agencia tiene asignado a ese cliente, ENTONCES EL SISTEMA pedirá la
+  confirmación del cliente para un cambio de comportamiento.
+- RF-155: EL SISTEMA mostrará para aprobar solo lo que cambió, con los precios, los horarios y las ligas antes que lo
+  demás.
+- RF-156: CUANDO una persona de la agencia frene un tema del bot de un cliente, EL SISTEMA pasará al cliente, al
+  instante y sin aprobación, cada conversación de ese tema.
 
 ## Requisitos no funcionales
 
@@ -445,6 +482,15 @@ tarjeta.
 - (Enmienda del 2026-12-26) **Un caso común parecido a una conversación ya borrada**: RF-126 solo compara contra lo
   guardado, que son los últimos 30 días. Antes, la confirmación es solo de la persona que lo escribe.
 - (Enmienda del 2026-12-26) **Un traspaso a las 3 de la mañana**: quien escribe sabe a qué hora le contestan (RF-110).
+- (Segunda enmienda del 2026-12-26) **El bot dice un precio equivocado ahora mismo**: se vuelve atrás o se frena ese
+  tema al instante (RF-121 y RF-156), y la corrección se aprueba después con su tipo.
+- (Segunda enmienda del 2026-12-26) **El cliente no contesta la confirmación de un precio**: se queda la versión
+  activa, sin plazo que lo apruebe solo (RF-150).
+- (Segunda enmienda del 2026-12-26) **Una agencia de una sola persona**: un cambio de comportamiento lo confirma el
+  cliente (RF-154).
+- (Segunda enmienda del 2026-12-26) **Un ajuste que esconde una promesa** («el envío es gratis» en una pregunta
+  frecuente): RF-144 lo clasifica por lo que dice, no por dónde está; una promesa de precio o de envío es dato del
+  negocio.
 - (Enmienda del 2026-12-26) **El cliente deja de usar la app o Meta corta la coexistencia**: el bot se pausa como en
   una desconexión (RF-21). Cuándo corta Meta la coexistencia: no verificado.
 - (Enmienda del 2026-12-26) **Meta restringe el número de un cliente por calidad**: pierde el canal entero, no solo el
@@ -475,7 +521,7 @@ cliente le encarga: atender a quien le escribe.
 
 | Parte afectada | Daño con el sistema funcionando bien | Qué lo mitiga |
 |---|---|---|
-| Quien escribe al negocio: lo que le contestan | Un precio, una cita o un horario equivocados, en nombre del negocio | RF-27 y RF-29 (precio solo del catálogo); RF-115 y RF-116 (revisión y corrección por cliente); RF-119 a RF-121 (ningún cambio sin pasar los casos ni sin aprobación, y vuelta atrás) |
+| Quien escribe al negocio: lo que le contestan | Un precio, una cita o un horario equivocados, en nombre del negocio | RF-27 y RF-29 (precio solo del catálogo); RF-115 y RF-116 (revisión y corrección por cliente); RF-119 a RF-121 (ningún cambio sin pasar los casos ni sin aprobación, y vuelta atrás); RF-148 (los datos del negocio los confirma el cliente); RF-156 (un tema se frena al instante) |
 | Quien escribe al negocio: su texto | Sale a un proveedor de IA; queda guardado; termina sirviendo a otro negocio o dentro de un modelo | RF-103 (compromiso de no entrenar) y RF-138 (sin su teléfono); RF-129 (texto, 30 días); RF-124 (sus casos no salen de su cliente); RF-125 a RF-127 (entre clientes y para afinar, solo casos sintéticos) |
 | Quien escribe al negocio: su ficha | Que lo recuerden más de lo que espera o mezclando negocios | RF-131 y RF-132 (solo nombre, preferencias y último pedido o cita, sin datos sensibles ni de pago); RF-133 (6 meses sin escribir); RF-134 y RF-135 (olvido a pedido); RF-136 y RF-137 (una ficha por negocio); RF-102 (el aviso de privacidad la nombra) |
 | Quien escribe al negocio: transparencia | No sabe que le contesta un bot | RF-139 (lo dice el primer mensaje) |
@@ -526,7 +572,7 @@ puede repetir lo que aprendió a otra. Por eso no hay vía de registro de riesgo
   validado en efímero, decisiones abiertas con recomendación y checklist de 13 pasos para el primer número.
 - La aprobación del laboratorio de esta spec retroactiva, que es lo único que falta para darla por cerrada.
 - (Enmienda del 2026-12-26) **El modo agencia, contra el simulador**:
-  - RF-97 a RF-143, cada uno con su prueba en verde.
+  - RF-97 a RF-156, cada uno con su prueba en verde.
   - Dos clientes sintéticos de una agencia sintética, y un contacto que escribe a los dos.
   - Un recorrido de punta a punta: alta, conversación, traspaso al teléfono del cliente, corrección, caso, un cambio
     que pasa los casos y se enciende con aprobación, borrado a los 30 días con el reloj desplazado, olvido a pedido y
@@ -572,8 +618,9 @@ puede repetir lo que aprendió a otra. Por eso no hay vía de registro de riesgo
   un correo u otro? El aviso dentro de la misma app no basta, porque el chat se confunde con los demás.]
 - [NECESITA ACLARACIÓN: RF-111, ¿15 minutos es el plazo correcto, y el horario lo declara cada cliente al darse de
   alta?]
-- [NECESITA ACLARACIÓN: RF-120, ¿basta la aprobación de la agencia para encender un cambio del bot, o el cliente
-  también aprueba, o solo se le avisa?]
+- Resuelta el 2026-12-26 (segunda enmienda): quién aprueba un cambio del bot depende de su tipo, RF-144 a RF-156.
+  Antes decía: «RF-120, ¿basta la aprobación de la agencia para encender un cambio del bot, o el cliente también
+  aprueba, o solo se le avisa?».
 - [NECESITA ACLARACIÓN: RF-126, ¿8 palabras seguidas es el umbral para rechazar un caso común parecido a una
   conversación real?]
 - [NECESITA ACLARACIÓN: RF-134, ¿en qué plazo se cumple un pedido de olvido? La ley de datos personales da 20 días
@@ -586,3 +633,6 @@ puede repetir lo que aprendió a otra. Por eso no hay vía de registro de riesgo
   resolución sin traspaso o las ventas cerradas en el chat).]
 - [NECESITA ACLARACIÓN: cómo clasifica Meta un bot acotado al negocio frente a su prohibición de asistentes de
   propósito general en México: no verificado.]
+- Resuelta el 2026-12-26 (segunda enmienda), el mismo día en que la levantó el plan: el catálogo o el precio que sube
+  el cliente es un dato del negocio confirmado por él. Pasa por sus casos y, si los pasa, entra sin esperar a nadie
+  (RF-151 y RF-152).
