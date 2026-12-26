@@ -148,7 +148,7 @@ tarjeta.
   plantilla.
 - RF-15: CUANDO el negocio conteste un anuncio Click-to-WhatsApp antes de 24 h, EL SISTEMA abrirá la ventana de hasta
   7 días en la que todos los mensajes son gratis. (Enmendado el 2026-12-26; antes decía «la ventana de 72 h», que era
-  de la tarificación por conversación ya retirada. El código lo corrige el #474, abierto ese día. El fin real de cada
+  de la tarificación por conversación ya retirada. El código lo corrigió el #474, fusionado ese día. El fin real de cada
   ventana lo da Meta en el webhook «sent».)
 - RF-16: SI el anuncio se contesta después de 24 h, ENTONCES EL SISTEMA no abrirá la ventana gratuita.
 - RF-17: EL SISTEMA costeará cada mensaje con las reglas de precios del 1/oct/2026, con el cupo mensual de respuestas

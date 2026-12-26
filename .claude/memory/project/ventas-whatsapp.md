@@ -22,7 +22,8 @@
 > - El pie y la etiqueta del sitio entraron con el #473, fusionado el 26/12.
 >
 > **26/12:** la rama `ventas-whatsapp/fep-7-dias` esperó del 13/12 sin PR (nadie corrió `~/pr-fep.sh`). Ese día se
-> le mezcló `main` y se le sumó lo del 25/12. Lo siguiente es la spec del modo agencia (`/spec-generator`).
+> le mezcló `main`, se le sumó lo del 25/12 y entró a `main` por el #474. La spec del modo agencia se aprobó ese
+> mismo día: ver el final de esta nota.
 
 > 13/12: la entrada gratis por anuncio pasó de 72 h al tope de 7 días (rama `ventas-whatsapp/fep-7-dias`; el
 > simulador usa el tope entero y leer `conversation.expiration_timestamp` en el canal real sigue pendiente). La
