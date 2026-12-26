@@ -1,6 +1,6 @@
 # Turno 25: marca, banco de motores, fechas de Ágora y turno25.com — en qué quedamos
 
-**Al día al:** 2026-12-21
+**Al día al:** 2026-12-26
 
 **En `main` desde el 2026-11-03**: #293 (pruebas de Ágora), #294 (marca, banco, revisores y skills) y #295 (dos
 arreglos de gobernanza). Lo construido está en el código, en `docs/goals/gradio-marca-turno25-reporte.md` y en la
@@ -79,6 +79,14 @@ y en el cotizador el ejemplo del proceso va después de la oferta. El sitio sali
 `tools/landing-nicho`. La copia vieja `~/sitios/turno25` se borró el 2026-12-21; su `.pruebas/` quedó en
 `~/respaldo-turno25-pruebas-2026-12-21`.
 El detalle técnico está en `docs/CLOUDFLARE.md` §5 y en `docs/CLOUDFLARE-PANEL.md`, cuenta 3.
+**El pie y Meta (2026-12-25; #473, fusionado el 26/12):**
+- Las cuatro páginas llevan en el pie el nombre legal, el domicilio y el teléfono. Sus cifras están en
+  `mensajes/aprobado.json`, porque el candado las exige.
+- La plantilla lleva la etiqueta `facebook-domain-verification` del portafolio Turno25, con un aviso de NO BORRAR. Si
+  un despliegue la quita, Meta puede dar el dominio por no verificado. Ver
+  [ventas-whatsapp](../project/ventas-whatsapp.md).
+- El botón flotante de Turnito tapaba el teléfono en móvil; por eso el pie lleva 112 px de margen abajo hasta los
+  1180 px de ancho.
 
 **El aviso.** El 2026-12-20 el laboratorio informó que **el aviso publicado ya lo revisó un abogado**, que era el gate
 de la AISIA del 2026-11-10 antes del primer contacto real. El repo no guarda la fecha ni la versión exacta que se

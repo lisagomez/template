@@ -1,6 +1,37 @@
-# Ventas IA WhatsApp: goal construido
+# WhatsApp: vendedor IA y modo agencia
 
-**Al día al:** 2026-10-14
+**Al día al:** 2026-12-26
+
+> **25/12, el modo agencia:** el laboratorio quiere operar WhatsApp Business por API **como agencia** que maneja los
+> WhatsApp de sus clientes. El diagnóstico de ese día:
+> - Las piezas existen, pero para el modelo vendedor/BSP.
+> - Falta elegir la ruta con Meta: Tech Provider, Reseller o un BSP de terceros.
+> - La plataforma t25 (workspaces por cliente) y esta herramienta no se conocen.
+> - No hay bandeja multicliente ni plantillas o campañas.
+> - Persistencia en JSON, la bóveda en memoria (P-02) y el LLM real sin medir.
+> - C3 y C4 hay que rehacerlos para el modelo agencia, y falta un contrato de encargado con cada cliente: el daño a
+>   sus contactos no lo firma nadie (límite de C5).
+> - El negocio lo decide el laboratorio: qué vende la agencia, el precio, el primer cliente y el KPI.
+>
+> **Lo hecho el 25/12:**
+> - turno25.com, verificado como dominio del portafolio Turno25.
+> - La verificación del negocio, enviada como persona física; Meta estimó unos 2 días y el resultado está pendiente.
+> - Lo aprendido (constancia del SAT, dos pasos primero en la cuenta propia, la etiqueta que no se borra), en
+>   `piloto/ALTA-EN-META.md` §1 bis.
+> - Los interruptores de «Data sharing», apagados (C4).
+> - El pie y la etiqueta del sitio entraron con el #473, fusionado el 26/12.
+>
+> **26/12:** la rama `ventas-whatsapp/fep-7-dias` esperó del 13/12 sin PR (nadie corrió `~/pr-fep.sh`). Ese día se
+> le mezcló `main` y se le sumó lo del 25/12. Lo siguiente es la spec del modo agencia (`/spec-generator`).
+
+> 13/12: la entrada gratis por anuncio pasó de 72 h al tope de 7 días (rama `ventas-whatsapp/fep-7-dias`; el
+> simulador usa el tope entero y leer `conversation.expiration_timestamp` en el canal real sigue pendiente). La
+> lista del alta en Meta, verificada contra la documentación oficial, está en `piloto/ALTA-EN-META.md`, con cinco
+> cambios de Meta que el código aún no recoge: el código de Embedded Signup vive 5 min (no 30 s), el flujo v5
+> empieza por el número y separa la cuenta de WhatsApp de la Messaging account, Access Verification se retiró, el
+> cupo de 1,000 ya está en la página oficial (P-06) y el crédito en MXN se contradice entre páginas. Ese día se
+> recomendó no abrir WhatsApp, CRM ni Muse (API de Muse Spark sin confirmar) sin pyme piloto: el nicho elegido el
+> 29/11 es la evidencia fiscal por despachos; la puerta sería un despacho que pida recibir documentos por WhatsApp.
 
 > Vendedor con IA en WhatsApp para pymes — goal fases 0-3 CONSTRUIDO el 2026-09-30 en la rama ventas_ia_waba (worktree), mergeado en #195 (01/10); líneas N-01 números y N-02 BSP propio; qué quedó pendiente para el piloto
 >

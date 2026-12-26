@@ -1,16 +1,16 @@
 /**
- * El cronómetro de ventanas: cuánto queda de las 24 h y de las 72 h, el plazo para contestar un
+ * El cronómetro de ventanas: cuánto queda de las 24 h y de la entrada gratis (hasta 7 días), el plazo para contestar un
  * anuncio, qué costaría el siguiente mensaje, y el aviso al dueño (una vez por ventana) cuando una
  * conversación que lleva él está por cerrar.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cronometro, formatoRestante, registraEntrante, registraSaliente, HORA } from '../dist/index.js';
+import { cronometro, formatoRestante, registraEntrante, registraSaliente, HORA, DIA } from '../dist/index.js';
 import { circuito } from './_ayuda.ts';
 
 const INICIO = Date.parse('2026-10-05T18:00:00Z');
 
-test('cronómetro: 24 h, anuncio por responder, 72 h gratis y el costo del siguiente mensaje', () => {
+test('cronómetro: 24 h, anuncio por responder, entrada gratis de hasta 7 días y el costo del siguiente mensaje', () => {
   let v = registraEntrante({}, INICIO, false);
   let c = cronometro(v, INICIO + 23 * HORA);
   assert.equal(c.atencion.abierta, true);
@@ -21,11 +21,12 @@ test('cronómetro: 24 h, anuncio por responder, 72 h gratis y el costo del sigui
   v = registraEntrante({}, INICIO, true);
   c = cronometro(v, INICIO + 23 * HORA);
   assert.equal(c.siguiente, 'gratis_anuncio');
-  assert.match(c.aviso ?? '', /abre 72 h gratis/);
+  assert.match(c.aviso ?? '', /abre hasta 7 días gratis/);
   v = registraSaliente(v, INICIO + HORA);
-  c = cronometro(v, INICIO + 72 * HORA);
+  c = cronometro(v, INICIO + 7 * DIA);
   assert.equal(c.entradaGratis.abierta, true);
   assert.equal(formatoRestante(c.entradaGratis.restanteMs), '1 h 0 min');
+  assert.match(c.aviso ?? '', /entrada gratis cierra en 1 h 0 min/);
   assert.equal(c.siguiente, 'gratis_anuncio', 'dentro de la FEP todo es gratis aunque la CSW cerró');
 });
 

@@ -1,5 +1,5 @@
 /**
- * Ventanas de 24 h y 72 h y el precio por mensaje: la regla de Meta (lo que decide el simulador)
+ * Ventanas de 24 h y de entrada gratis (hasta 7 días) y el precio por mensaje: la regla de Meta (lo que decide el simulador)
  * y lo que la app estima y registra desde el `pricing` de cada estado.
  */
 import { test } from 'node:test';
@@ -21,17 +21,20 @@ test('ventana de atención: 24 h desde el último mensaje del cliente; fuera, 13
   assert.equal(precio('utility', v, DESPUES + 30 * HORA).permitido, true, 'una plantilla sí sale fuera de la ventana');
 });
 
-test('entrada gratis (CTWA): responder antes de 24 h abre 72 h en las que TODO es gratis', () => {
+test('entrada gratis (CTWA): responder antes de 24 h abre hasta 7 días en los que TODO es gratis', () => {
   let v = registraEntrante({}, DESPUES, true);
   const primera = precio('service', v, DESPUES + HORA);
   assert.equal(primera.tipo, 'free_entry_point');
   v = registraSaliente(v, DESPUES + HORA);
-  assert.ok(v.fep && v.fep.venceEn === DESPUES + HORA + 72 * HORA);
+  assert.ok(v.fep && v.fep.venceEn === DESPUES + HORA + 7 * DIA, 'el tope de Meta: «up to 7 days» desde la respuesta');
   const marketing = precio('marketing', v, DESPUES + 60 * HORA);
   assert.deepEqual([marketing.billable, marketing.tipo], [false, 'free_entry_point'], 'hasta marketing es gratis en la FEP');
   const libreEnFep = precio('service', v, DESPUES + 60 * HORA);
   assert.equal(libreEnFep.permitido, true, 'dentro de la FEP el texto libre sale aunque la CSW haya cerrado');
-  assert.equal(precio('marketing', v, DESPUES + HORA + 73 * HORA).billable, true, 'vencida la FEP, se cobra');
+  // Contraprueba del error de las 72 h (la tarificación por conversación, deprecada): al día 5 sigue gratis.
+  assert.equal(precio('marketing', v, DESPUES + HORA + 5 * DIA).billable, false, 'pasadas 72 h la FEP sigue abierta');
+  assert.equal(precio('marketing', v, DESPUES + HORA + 7 * DIA - 1).billable, false, 'un milisegundo antes del tope, gratis');
+  assert.equal(precio('marketing', v, DESPUES + HORA + 7 * DIA).billable, true, 'vencida la FEP, se cobra');
 });
 
 test('anuncio respondido después de 24 h: no abre FEP', () => {

@@ -9,8 +9,8 @@ simulador fiel de Meta, sin un número real.
 
 - **Canal (fase 0)**: el webhook de la Cloud API con la firma `X-Hub-Signature-256` sobre el cuerpo
   crudo, el 200 inmediato con una **cola durable** detrás (lo que se acusó no se pierde si el proceso
-  se cae) y la idempotencia por `wamid`. También calcula las ventanas de 24 h y de 72 h de los
-  anuncios Click-to-WhatsApp y el precio de cada mensaje según las reglas del 1/oct/2026.
+  se cae) y la idempotencia por `wamid`. También calcula la ventana de 24 h, la entrada gratis de los
+  anuncios Click-to-WhatsApp (hasta 7 días) y el precio de cada mensaje según las reglas del 1/oct/2026.
 - **Coexistencia**: el eco del dueño que contesta desde su celular calla al agente en ese chat.
   Además ingiere el historial y pausa al negocio si se desconecta (`PARTNER_REMOVED`).
 - **Agente (fase 1)**: acotado al negocio.
@@ -51,7 +51,7 @@ simulador fiel de Meta, sin un número real.
 
   Medido en A/B sobre el mismo día con cola larga: −86 % de tokens, con la misma resolución y
   conversión.
-- **Cronómetro de ventanas**: por conversación dice cuánto queda de las 24 h y de las 72 h gratis,
+- **Cronómetro de ventanas**: por conversación dice cuánto queda de las 24 h y de la entrada gratis,
   y qué costaría el siguiente mensaje. Avisa al dueño, una vez por ventana, cuando una conversación
   que lleva él cierra en menos de 2 h.
 - **Trazabilidad con cadena de hashes** por inquilino:

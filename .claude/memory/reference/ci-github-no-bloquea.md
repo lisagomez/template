@@ -1,6 +1,6 @@
 # El CI de GitHub informa, no bloquea
 
-**Al día al:** 2026-12-20
+**Al día al:** 2026-12-26
 
 > El CI de GitHub Actions (gates / validate) informa pero no bloquea: plan Free, la regla de rama de main queda «Not enforced» (24/10)
 >
@@ -111,3 +111,8 @@ que se fusiona solo cuando su base ya diga `main`. Después de fusionar, comprob
 el verde. La causa estaba en el índice: decía «sin `jq` (usa `--jq`)» junto a `gh pr checks`, y eso se leyó como
 «`--json --jq` vale ahí». El índice ahora dice «SIN `--json`». Con un vistazo basta `gh pr checks <n>` en texto; para
 esperar, la receta del 19/11 con `gh run list`.
+
+**26/12 (#472 y #473), la cuenta bloqueada por pago, otra vez:** `plan` y `veredicto` caen en 2–3 s sin pasos, y
+`gh run view` dice «The job was not started because your account is locked due to a billing issue». El mensaje es
+distinto al del 24/11, pero es el mismo cobro. El laboratorio fusionó los dos; el #473, con el validate local en verde
+(44/44 sobre el commit subido). Mientras no se arregle el pago (Billing), el CI no dice nada de ningún PR.

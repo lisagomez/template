@@ -35,8 +35,8 @@ function restante(cierraEn: number | null, ahoraServidor: number, desdeCarga: nu
 
 function Ventana({ v, ahora, desdeCarga }: { v: Cronometro; ahora: number; desdeCarga: number }) {
   const gratis = v.entradaGratis.abierta || v.anuncioPorResponder;
-  const texto = v.anuncioPorResponder ? `Contesta en ${restante(v.anuncioPorResponder.vence, ahora, desdeCarga)}: abre 72 h gratis`
-    : v.entradaGratis.abierta ? `72 h gratis: quedan ${restante(v.entradaGratis.cierraEn, ahora, desdeCarga)}`
+  const texto = v.anuncioPorResponder ? `Contesta en ${restante(v.anuncioPorResponder.vence, ahora, desdeCarga)}: abre hasta 7 días gratis`
+    : v.entradaGratis.abierta ? `Entrada gratis: quedan ${restante(v.entradaGratis.cierraEn, ahora, desdeCarga)}`
       : v.atencion.abierta ? `Ventana 24 h: quedan ${restante(v.atencion.cierraEn, ahora, desdeCarga)}`
         : 'Ventana cerrada: solo plantilla (cobrada)';
   const urgente = Boolean(v.aviso);
