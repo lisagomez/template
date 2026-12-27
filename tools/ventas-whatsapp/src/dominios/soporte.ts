@@ -5,6 +5,7 @@
 import { pliega } from '../comun/base.js';
 import { tarea, type AgenteDominio } from '../agente/a2a-modelo.js';
 import type { Caso, Faq, MotivoTraspaso } from '../modelo.js';
+import { avisoDeTraspaso } from '../agencia/traspasos.js';
 
 /** La FAQ con más claves presentes en la pregunta; ninguna si no hay coincidencia. */
 export function buscaFaq(faqs: Faq[], pregunta: string): Faq | undefined {
@@ -42,10 +43,15 @@ export const agenteSoporte: AgenteDominio = {
         const conversacionId = String(s.datos.conversacionId ?? '');
         const abierto = (await ctx.datos.lista('casos')).find((c) => c.conversacionId === conversacionId && c.estado !== 'liberado');
         if (abierto) return tarea(s, 'soporte', 'TASK_STATE_COMPLETED', ahora, ctx.ids, [{ nombre: 'caso', datos: { ...abierto } }]);
-        const caso: Caso = {
+        let caso: Caso = {
           id: ctx.ids('caso'), conversacionId, waId: String(s.datos.waId ?? ''), motivo: String(s.datos.motivo ?? 'solicitud') as MotivoTraspaso,
           detalle: String(s.datos.detalle ?? ''), abiertoEn: ahora, estado: 'abierto',
         };
+        // RF-109: en el modo agencia, el cliente se entera por fuera del chat. El aviso no lleva `detalle`.
+        if (ctx.inquilino.agencia && ctx.servicios.avisos) {
+          await ctx.servicios.avisos.alCliente(ctx.inquilino.id, avisoDeTraspaso(caso, typeof s.datos.nombre === 'string' ? s.datos.nombre : undefined));
+          caso = { ...caso, avisadoEn: ahora };
+        }
         await ctx.datos.guarda('casos', caso.id, caso);
         return tarea(s, 'soporte', 'TASK_STATE_COMPLETED', ahora, ctx.ids, [{ nombre: 'caso', datos: { ...caso } }]);
       }
@@ -53,7 +59,10 @@ export const agenteSoporte: AgenteDominio = {
       case 'liberar_caso': {
         const caso = await ctx.datos.lee('casos', String(s.datos.casoId ?? ''));
         if (!caso) return tarea(s, 'soporte', 'TASK_STATE_REJECTED', ahora, ctx.ids, [], 'caso no existe');
-        const nuevo: Caso = s.skill === 'tomar_caso' ? { ...caso, estado: 'tomado', tomadoEn: ahora } : { ...caso, estado: 'liberado', liberadoEn: ahora };
+        const eco = s.datos.origen === 'eco';
+        // RF-108: en el modo agencia el traspaso lo contesta el cliente desde su app; nadie lo toma desde un panel.
+        if (s.skill === 'tomar_caso' && ctx.inquilino.agencia && !eco) return tarea(s, 'soporte', 'TASK_STATE_REJECTED', ahora, ctx.ids, [], 'en el modo agencia el cliente contesta desde su app de WhatsApp Business (RF-108)');
+        const nuevo: Caso = s.skill === 'tomar_caso' ? { ...caso, estado: 'tomado', tomadoEn: ahora, tomadoPor: eco ? 'eco' : 'panel' } : { ...caso, estado: 'liberado', liberadoEn: ahora };
         await ctx.datos.guarda('casos', caso.id, nuevo);
         return tarea(s, 'soporte', 'TASK_STATE_COMPLETED', ahora, ctx.ids, [{ nombre: 'caso', datos: { ...nuevo } }]);
       }

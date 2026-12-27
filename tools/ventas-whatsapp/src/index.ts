@@ -44,3 +44,5 @@ export * from './bsp/facturacion.js';
 export * from './vendedor.js';
 export * from './agencia/vigilancia.js';
 export * from './agencia/encendido.js';
+export * from './agencia/horario.js';
+export * from './agencia/traspasos.js';

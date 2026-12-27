@@ -139,9 +139,11 @@
       pago pausa sin reintentar.
       Evidencia: `tools/ventas-whatsapp/pruebas/agencia-alta.ts`, una prueba por RF más la del aviso de un pago tras la
       pausa, y doce contrapruebas que la ponen en rojo; el paquete da 120 en verde el 2026-12-27.
-- [ ] **TAR-38 · Fase 3, traspasos al teléfono.** (RF-108 a RF-111)
+- [x] **TAR-38 · Fase 3, traspasos al teléfono.** (RF-108 a RF-111)
       Hecho cuando: el traspaso avisa fuera del chat sin texto de la conversación, fuera de horario dice a qué hora
       contestan y el recordatorio sale una sola vez, y ninguna si el dueño ya contestó.
+      Evidencia: `tools/ventas-whatsapp/pruebas/agencia-traspasos.ts`, una prueba por RF más la del horario con zona, y
+      ocho contrapruebas que la ponen en rojo; el paquete da 125 en verde el 2026-12-27.
 - [ ] **TAR-39 · Fase 4, lo que se guarda.** (RF-129 a RF-136 y RF-139)
       Hecho cuando: con el reloj 31 días adelante no queda texto en ninguna colección y las cifras siguen; la ficha
       rechaza lo que no está en su lista; el olvido borra y se confirma al cliente.

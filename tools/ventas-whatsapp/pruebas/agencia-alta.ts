@@ -9,11 +9,11 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {
   almacenEnMemoria, avisosEnMemoria, bovedaEnMemoria, creaAgencia, creaBsp, creaVigilancia, relojManual,
-  DIA, LIMITE_ALTAS_META, TARJETA_LABORATORIO, type Constancia, type Inquilino,
+  DIA, LIMITE_ALTAS_META, TARJETA_LABORATORIO, type Constancia,
 } from '../dist/index.js';
 import { creaMetaBspSimulada } from '../dist/simulador/index.js';
 import { restaurante } from '../dist/laboratorio/index.js';
-import { circuito, compra } from './_ayuda.ts';
+import { circuito, compra, deLaAgencia } from './_ayuda.ts';
 
 const INICIO = Date.parse('2026-10-05T18:00:00Z');
 const META = 'https://www.facebook.com';
@@ -161,12 +161,6 @@ test('RF-104: con 10 altas en 7 días móviles no se intenta otra (ni se canjea 
   assert.ok((await x.ag.solicitaAlta('cli_10', 'tienda')).ok);
 });
 
-/** Un cliente del circuito como cliente de la agencia, encendido y con todo registrado. */
-async function deLaAgencia(c: Awaited<ReturnType<typeof circuito>>['c'], i: Inquilino, metodoPago: boolean) {
-  const constancia = { por: ANA, en: c.reloj(), huella: huella(i.id) };
-  await c.almacen.guardaInquilino({ ...i, canal: { ...i.canal, coexistencia: true }, agencia: { metodoPago, contrato: constancia, avisoPrivacidad: constancia, encendido: { por: ANA, en: c.reloj() } } });
-}
-
 /** Mensajes de servicio que el bot ya mandó este mes (para no escribir 800 en la prueba). */
 async function yaEnvio(c: Awaited<ReturnType<typeof circuito>>['c'], inquilinoId: string, cuantos: number) {
   const datos = c.almacen.de(inquilinoId);
@@ -178,8 +172,8 @@ async function yaEnvio(c: Awaited<ReturnType<typeof circuito>>['c'], inquilinoId
 test('RF-105: sin método de pago, al 80 % del cupo se avisa al cliente y a la agencia, una vez al mes; con método de pago, no', async () => {
   const avisos = avisosEnMemoria();
   const { c, restaurante: r, tienda: t } = await circuito({ avisos });
-  await deLaAgencia(c, r, false);
-  await deLaAgencia(c, t, true);
+  await deLaAgencia(c, r, { metodoPago: false });
+  await deLaAgencia(c, t, { metodoPago: true });
   for (const i of [r, t]) await yaEnvio(c, i.id, 795);
   for (const i of [r, t]) {
     const cl = c.meta.cliente(i.canal.phoneNumberId, '5222900011111', 'Rosa');
@@ -195,7 +189,7 @@ test('RF-106: si Meta deja de entregar por falta de pago, el bot se pausa y no s
   const avisos = avisosEnMemoria();
   const { c, restaurante: r, tienda: t } = await circuito({ avisos });
   for (const [i, via] of [[r, 'respuesta'], [t, 'webhook']] as const) {
-    await deLaAgencia(c, i, false);
+    await deLaAgencia(c, i, { metodoPago: false });
     c.meta.metodoPago(i.canal.phoneNumberId, via);
     c.meta.gastaCupo(i.canal.phoneNumberId, 1_000);
     const cl = c.meta.cliente(i.canal.phoneNumberId, '5222900022222', 'Luis');
@@ -219,7 +213,7 @@ test('RF-106: si Meta deja de entregar por falta de pago, el bot se pausa y no s
 test('RF-106: con la pausa por falta de pago tampoco sale lo que no es respuesta, como el aviso de un pago que llega después', async () => {
   const x = await circuito();
   const { c, tienda: t } = x;
-  await deLaAgencia(c, t, false);
+  await deLaAgencia(c, t, { metodoPago: false });
   const { cl, cta } = await compra(x, 'tienda', '5222800030001', [{ retailerId: 'aretes-filigrana', cantidad: 1 }]);
   c.meta.metodoPago(t.canal.phoneNumberId, 'respuesta');
   c.meta.gastaCupo(t.canal.phoneNumberId, 1_000);
