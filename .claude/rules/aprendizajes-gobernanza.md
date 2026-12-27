@@ -105,8 +105,8 @@ opencode cargan siempre (`opencode.json`).
 ### 2026-09-20: una entrada de bitácora sin firma tumba el gate — y está bien que lo haga
 - **Error**: el agente escribió en `BITACORA-CDC.md` una entrada medida con «Aprobado por:
   pendiente»; `verify:gobernanza` la rechazó y el `validate` quedó en rojo.
-- **Fix**: el agente redacta la entrada como **propuesta fuera del registro** (junto al goal o
-  al PRP) y pide la firma; al firmar se pega y se borra la propuesta. Nunca «pendiente» dentro.
+- **Fix**: nunca «pendiente» dentro. Hasta el 2026-12-27, propuesta fuera y firma a mano;
+  desde entonces la entrada va dentro, «al fusionar el PR» (GOBERNANZA §2).
 - **Aplicar en**: toda entrada de bitácora, registro de riesgo o AISIA que prepare un agente.
 
 ### 2026-09-29: el chequeo de C7 en `configura:deploy` miraba el valor, no el nombre
