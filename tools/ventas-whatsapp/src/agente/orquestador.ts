@@ -20,6 +20,7 @@ import { HERRAMIENTAS, formatoPrecio, intencion, textoDeProductos, type LlamadaH
 import { buscaFaq } from '../dominios/soporte.js';
 import { compacta } from './optimizacion.js';
 import { vistaParaModelo } from './vista-modelo.js';
+import { cuandoAbre, dentroDeHorario } from '../agencia/horario.js';
 import { firmaTokenFlow, leeTokenFlow, type TipoFlow } from '../flows/token.js';
 import { pliega, DIA } from '../comun/base.js';
 
@@ -164,9 +165,12 @@ class Sesion {
   }
 
   private async traspasa(motivo: MotivoTraspaso, detalle: string): Promise<void> {
-    await this.pide('soporte', 'abrir_caso', { conversacionId: this.conv.id, waId: this.conv.waId, motivo, detalle });
+    await this.pide('soporte', 'abrir_caso', { conversacionId: this.conv.id, waId: this.conv.waId, motivo, detalle, ...(this.contacto.nombre ? { nombre: this.contacto.nombre } : {}) });
     this.conv.estado = 'humano';
-    this.salientes.push({ tipo: 'texto', texto: MENSAJE_TRASPASO[motivo](this.i.dueno.nombre) });
+    // RF-110: fuera del horario que declaró el cliente, quien escribe sabe a qué hora le contestan.
+    const h = this.i.agencia?.horario;
+    const abre = h && !dentroDeHorario(this.i.zonaHoraria, h, this.ahora) ? cuandoAbre(this.i.zonaHoraria, h, this.ahora) : null;
+    this.salientes.push({ tipo: 'texto', texto: `${MENSAJE_TRASPASO[motivo](this.i.dueno.nombre)}${abre ? ` Ahora estamos fuera de horario: te contestan ${abre}.` : ''}` });
     this.bitacora.push({ tipo: 'traspaso', detalle: `${motivo}: ${detalle}` });
   }
 

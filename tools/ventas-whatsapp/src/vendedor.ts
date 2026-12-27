@@ -33,6 +33,7 @@ import { idConversacionDe, nuevaConversacion } from './agente/conversacion.js';
 import { revisaPlantilla, type RespaldoPlantilla } from './agente/plantillas.js';
 import { creaPanel } from './panel.js';
 import { creaVigilancia, type Avisos } from './agencia/vigilancia.js';
+import { creaTraspasos } from './agencia/traspasos.js';
 
 const ETIQUETA = /\[([A-Z0-9-]{2,20})\]/;
 
@@ -56,7 +57,7 @@ export interface OpcionesVendedor {
   optimizacion?: Partial<Optimizacion>;
   /** Cadena de hashes por inquilino. Sin llave, no hay cadena (y el panel lo dice). */
   trazabilidad?: { llaveHuella: string };
-  /** Modo agencia: los avisos fuera del chat al cliente y a la agencia (RF-105 y RF-107). */
+  /** Modo agencia: los avisos fuera del chat al cliente y a la agencia (RF-105, RF-107, RF-109 y RF-111). */
   avisos?: Avisos;
 }
 
@@ -87,6 +88,7 @@ export function creaVendedor(o: OpcionesVendedor) {
   const ids = o.ids ?? idsAleatorios();
   const tarjeta = o.tarjeta ?? TARJETA_LABORATORIO;
   const vigila = creaVigilancia({ almacen: o.almacen, reloj, tarjeta, ...(o.avisos ? { avisos: o.avisos } : {}) });
+  const traspasos = creaTraspasos({ almacen: o.almacen, reloj, ...(o.avisos ? { avisos: o.avisos } : {}) });
   const cola: Array<{ evento: EventoCanal; lote: string }> = [];
   const durable = o.colaDurable ?? colaEnMemoria();
   const faltanDelLote = new Map<string, number>();
@@ -113,7 +115,7 @@ export function creaVendedor(o: OpcionesVendedor) {
   const contexto = async (tenant: string) => {
     const inquilino = await o.almacen.inquilino(tenant);
     if (!inquilino) throw new Error('inquilino desconocido');
-    return { inquilino, datos: o.almacen.de(tenant), reloj, ids, servicios: { graph: o.graph, pagos: o.pagos } };
+    return { inquilino, datos: o.almacen.de(tenant), reloj, ids, servicios: { graph: o.graph, pagos: o.pagos, ...(o.avisos ? { avisos: o.avisos } : {}) } };
   };
   const bus: BusA2A = creaBus({
     destinos: {
@@ -252,6 +254,9 @@ export function creaVendedor(o: OpcionesVendedor) {
     const pausada: Conversacion = conv.estado === 'humano' ? conv : { ...conv, estado: 'pausada_eco', pausadaHasta: e.instante + inquilino.politicas.pausaPorEcoMs };
     await datos.guarda('conversaciones', conv.id, pausada);
     await bitacora(datos, conv.id, 'pausa_por_eco', 'el dueño contestó desde la app: el agente se calla en este chat');
+    // Contestar desde la app es tomar el caso: ya no hay recordatorio (RF-111).
+    const abierto = (await datos.lista('casos')).find((c) => c.conversacionId === conv.id && c.estado === 'abierto');
+    if (abierto) await bus.envia('soporte', { tenant, contextId: conv.contextId, skill: 'tomar_caso', datos: { casoId: abierto.id, origen: 'eco' }, messageId: `${e.wamid}:toma` });
   }
 
   async function procesa(e: EventoCanal) {
@@ -392,6 +397,8 @@ export function creaVendedor(o: OpcionesVendedor) {
     trazabilidad: traza,
     /** La del modo agencia: `creaAgencia` usa esta misma, para que una pausa se avise igual venga de donde venga. */
     vigilancia: vigila,
+    /** Los plazos (RF-111): sin temporizadores en el núcleo, esto lo llama un cron, o `relojManual` en las pruebas. */
+    tic: () => traspasos.tic(),
   };
 }
 
