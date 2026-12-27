@@ -4319,3 +4319,222 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     declarados, que no cuentan), con `prueba:tools` y la suite del Estudio en 82; árbol `c10e345e9d56`;
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27
+
+### 2026-12-21 — Hermes: el pin sube de `v2026.6.19` a `v1.0.8` y el autoaprendizaje de las verticales queda apagado — radio: la imagen de agente de las dos verticales (`docker-compose.yml`, `docs/FASE0-INFRAESTRUCTURA.md`, `.hermes-baseline.json`), su configuración (`hermes/config.gobernanza.yaml`, nueva), el vigilante `scripts/verifica-hermes.mjs` (y su diseño, `docs/SDD-hermes-verificacion.md`) y el arnés de medición `grafo/scripts/corrida-modelo-real.sh`, ramas `hermes/v1-y-evolucion` (#457) y `hermes/correcciones-457` (#464), las dos en `main`; sin modelo, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. la imagen de las dos verticales pasa a
+     `nousresearch/hermes-agent:v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0`
+     (índice multiplataforma: amd64 `sha256:af161123…`, arm64 `sha256:799b427a…`), en el compose y en el runbook,
+     también en el wizard de §5, que baja la imagen fuera del compose;
+  2. `hermes/config.gobernanza.yaml`: el bloque que se fusiona en el `config.yaml` de cada vertical. Apaga la revisión
+     en segundo plano (`auxiliary.background_review.enabled: false`) y los dos recordatorios que empujan a crear skills
+     y escribir memoria (`skills.creation_nudge_interval: 0`, `memory.nudge_interval: 0`), y protege los archivos de
+     instrucciones, más `MEMORY.md` y `USER.md`;
+  3. `.hermes-baseline.json`: tag, digest, fecha y el método de la capa B de este cambio;
+  4. el vigilante cuenta como releases solo los tags `vX.Y.Z`; toma la fecha del pin de la consulta del tag (A2) y
+     pagina el listado hacia atrás hasta pasarla. Solo dice «no pude verificar» si no llega a contarlas **y** no
+     tiene otro rojo: un A0, A2 o A3 medido sale con su informe. A0 exige además que toda mención de la imagen en el
+     runbook lleve el digest del compose;
+  5. el runbook: el usuario y la contraseña del dashboard pasan a obligatorios (sin ellos no arranca), y el §8.1 nuevo
+     mueve el pineo en un servidor que ya corre con respaldo en frío del HOME antes y su vuelta atrás;
+  6. el arnés de medición del grafo importa `discover_mcp_tools` de donde vive en `v1.0.8` y mide con la misma
+     configuración de gobernanza que producción.
+- **Por qué**: pedido del laboratorio del 2026-12-21 («aplica», sobre la revisión de Hermes y EvoMap). En producción la
+  vertical no debe reescribir sus propias instrucciones ni crear skills sin CDC: eso es justo lo que C1 gobierna. Lo que
+  la vertical aprenda entra como cápsula candidata por la spec 022 (entró en `main` con el #457 como propuesta sin
+  aprobar; no es parte de este CDC), con gates y aprobación.
+- **Evidencia** (2026-12-21):
+  - claves leídas en el código de `v1.0.8` (`git show v1.0.8:`), no en la documentación. `background_review.enabled`
+    vale `true` por defecto y **falla abierto**: si la clave falta o el YAML no carga, la revisión corre;
+  - el digest y la configuración de la imagen se leyeron del registro (blob de configuración por `registry-1.docker.io`).
+    `HERMES_HOME=/opt/data`; el panel sigue siendo el servicio s6 con `HERMES_DASHBOARD=1`, y exige basic auth o
+    `HERMES_DASHBOARD_OAUTH_CLIENT_ID`. `HERMES_DASHBOARD_INSECURE` ya no existe;
+  - licencia MIT; desde `v1.0.0` (2026-12-08) el versionado pasó de calver a semver;
+  - **bug del vigilante, encontrado aquí**: esta mañana, sobre el pin viejo, dijo «sin novedades» porque
+    `v2026.6.19` había salido de los 100 tags más recientes. Tras subir el pin contaba 19 «releases nuevas», que eran
+    tags `canary`, `stable` y `-desktop`;
+  - **la primera corrección se quedaba corta** (revisión del #457): con ~15 canarios al día, la página de 100 tags
+    cubre 6 días (medido: 799 tags; `v1.0.8` ya en la posición 21), así que el vigilante habría dicho «no pude
+    verificar» casi cada semana, y tapaba rojos ya medidos: el control negativo salía con 2 en vez de 1 y un A3 con el
+    pin fuera de la página perdía su informe. Con la corrección del punto 4, contra el registro real: `v1.0.8` →
+    «sin novedades», salida 0; `--tag=v0000.0.0` → 1; `--tag=v2026.6.19` → 43 releases por delante. Contra un
+    registro simulado que pagina: A3 con el pin en la página 3 → 1 con su informe; un listado que no llega a la fecha
+    del pin → 2; el wizard sin digest → rojo A0;
+  - la capa B automática (`--capa-b`) salió con 2 en la primera corrida (el sitio de la documentación no respondió).
+    Repetida en la revisión: B1, B2 y B4 en verde; B3 en rojo para `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD` y `_SECRET`,
+    porque la documentación las escribe abreviadas. Las dos existen: las lee `plugins/dashboard_auth/basic` de `v1.0.8`;
+  - `discover_mcp_tools` se mudó a `tools.mcp.manager` (la exporta `tools.mcp`); `tools.mcp_tool` ahora es alias de
+    `tools.mcp.connection`, que no la tiene. El dashboard en `0.0.0.0` sin proveedor de auth falla cerrado
+    (`DashboardAuthRefusal`). Los dos, leídos en el código de `v1.0.8`;
+  - **no se arrancó ningún contenedor todavía** (queda abierto, abajo).
+- **Re-medido el 2026-12-27**, sobre el `main` de ese día:
+  - `npm run vigila:hermes`: el digest del pin coincide con el ancla. Hay dos releases por delante, `v1.1.0` y
+    `v1.1.1` (salida 1, la de «hay novedades»); adoptarlas es otro CDC, con su capa B;
+  - en la imagen fijada, el código de `v1.0.8` lee el `config.yaml` fundido de cada vertical (gobernanza, grafo y
+    herramientas, como en la corrida): `background_review.enabled` sale `False` en negocio y en clientes, y los dos
+    recordatorios en 0. Contraprueba: el mismo archivo sin ese bloque sale `True`, porque falla abierto;
+  - desde el 2026-12-22 las dos verticales corrieron en contenedores de esta imagen, con esta configuración fundida:
+    los ensayos y las corridas 4 a 8 del grafo (las dos últimas, el 2026-12-26, con el CDC de herramientas mínimas);
+  - el CDC de herramientas mínimas (#480) apaga el grupo `memory` en las dos verticales: la herramienta de memoria ya
+    no está en su superficie.
+- **Lo que queda abierto**:
+  - el gateway de larga vida, que es donde corre la revisión: las corridas preguntan de una en una (`chat -q`), y en
+    ese modo la revisión no llega a terminar aunque esté encendida. Lo medido es la lectura del código sobre el
+    archivo fundido; falta verlo en los logs del gateway desplegado;
+  - ~~la herramienta de memoria sigue pudiendo escribir~~: cerrado por el CDC de herramientas mínimas, que quita el
+    grupo `memory` de las dos verticales (2026-12-26, #480);
+  - adoptar `v1.1.0` o `v1.1.1`: otro CDC;
+  - el panel por vertical y su autenticación, y la migración a OIDC;
+  - la capa B la decide y la corre el laboratorio.
+- **Gate aplicado**:
+  diff visible ☑
+  regresión ☑ (capa A en el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27
+
+### 2026-12-26 — Hermes: cada vertical ve solo las herramientas que usa, y sus instrucciones dicen que no tienen canal, crons, trío ni terminal — radio: la superficie de herramientas de las dos verticales (`hermes/config.herramientas.negocio.yaml` y `config.herramientas.clientes.yaml`, nuevos), su gobernanza (`hermes/config.gobernanza.yaml`), su prompt de sistema (`hermes/verticales/negocio/AGENTS.md` y `MEMORY.md`, `hermes/verticales/clientes/AGENTS.md` y `MEMORY.md`), `hermes/verticales/ORIGEN.md`, el runbook (`docs/FASE0-INFRAESTRUCTURA.md` §5) y el arnés de medición `grafo/scripts/corrida-modelo-real.sh`, rama `grafo/herramientas-minimas`; sin modelo, skill, ruteo ni `gates.json`
+
+- **Cambio**:
+  1. Un fragmento de `config.yaml` por vertical, que funde la corrida como los otros dos. Permite por plataforma
+     (`platform_toolsets`, solo `cli` y `cron`): negocio `file`, `skills` y `grafo`; clientes `file` y `grafo`. Prohíbe
+     en toda plataforma (`agent.disabled_toolsets`) los otros 21 grupos integrados de v1.0.8, y clientes también
+     `skills`. Nombrar `grafo` deja fuera cualquier otro servidor MCP, también el extractor documental.
+  2. La gobernanza de las dos suma `skills.write_approval: true` (toda escritura de una skill queda en espera de
+     aprobación humana) y protege `SKILL.md` como ya protegía `MEMORY.md` y `USER.md`, porque `write_file` y `patch` no
+     pasan por esa espera.
+  3. `AGENTS.md` de negocio:
+     - el trío no está conectado: lo dice y para, y no sigue el skill `trio-software`;
+     - el orden de resolución empieza por sus herramientas y ya no por los CLIs, que no puede correr;
+     - sin sección de voz;
+     - «Crons»: no tiene ninguno hasta conectar Ágora;
+     - en «Límites», sus herramientas en lugar de las dos reglas del terminal en Hetzner;
+     - el reporte de gasto es bajo demanda, y una regla que falta se dice en la respuesta, no en el digest de Slack.
+  4. `AGENTS.md` de clientes:
+     - no lee facturas en imagen ni PDF: lo dice y para;
+     - sin sección de voz;
+     - «Tus herramientas» sustituye al orden CLI-first (el punto 4 del inventario);
+     - «Crons»: no tiene ninguno hasta conectar Ágora.
+  5. `MEMORY.md` de las dos: sin crons. En negocio, la alerta de gasto ya no dice Telegram y el reparto orientativo
+     pierde la vertical personal, sin repartir sus 12 USD.
+  6. `ORIGEN.md` y el runbook dicen que se funde el fragmento de herramientas, y la clave repetida.
+- **Va con** (sin cambio de conducta):
+  - la corrida funde el fragmento y mide la superficie antes de gastar (`superficie`, con `hermes prompt-size`); si
+    sobra un grupo, no llama al modelo. Al final cuenta las herramientas que vio el modelo en cada respuesta (columna
+    `herr.`) y marca aparte las que la lista no permite. Las condiciones guardan la huella de los tres fragmentos y
+    avisan si el árbol tenía cambios sin commit. El filtro de la respuesta quita también el arranque de v1.0.8
+    (plugins, recuadro del gateway, avisos con fecha): desde la corrida 5 dejaba las 24 respuestas marcadas;
+  - `inventario-herramientas.md`, con las decisiones del laboratorio del 2026-12-26, y `hermes/pausa-crons.sh`, que
+    solo sirve si el servidor de Hetzner sigue encendido.
+- **Por qué**:
+  - sin lista, Hermes da a cada plataforma su paquete entero: 24 herramientas y unos 12 800 tokens por vuelta al
+    modelo en las corridas 5 y 6, con terminal, navegador (con su bóveda de logins), web, delegación y conexiones (que
+    instala servidores MCP, un CDC);
+  - sin Telegram (decisión del laboratorio del 2026-12-26), la voz y la visión ya no tienen uso, los crons no tienen a
+    dónde entregar y el canal será Ágora, con su propio CDC;
+  - el uso principal de la terminal de negocio era mandarle tareas al trío por HTTP, a un servicio que no existe en
+    este compose ni en sus redes;
+  - las instrucciones prometían cosas que la vertical ya no puede hacer: un CLI, una nota de voz, un cron. Documentado
+    y nunca ejecutable es una afirmación, no una capacidad.
+- **Evidencia** (2026-12-26):
+  - leído en el código de la imagen fijada (`tools/toolsets.py`, `_get_platform_tools`; `approval/write_approval.py`;
+    `tools/builtin/files/guards.py`): la lista de permitidos va por grupo, nombrar un servidor MCP hace lista de
+    permitidos también de los MCP, la de prohibidos se aplica al final y en toda plataforma. Los 21 nombres prohibidos
+    son grupos válidos de v1.0.8; `stt`, `a2a` y `spotify` no lo son en esta imagen y no van;
+  - probado sin red en la imagen fijada, con el `config.yaml` fundido como en la corrida:
+    - Hermes migra el archivo al arrancar y conserva las listas, la guarda de skills y los patrones protegidos;
+    - `hermes prompt-size`: negocio 7 herramientas y unos 2 400 tokens (sin el grafo, que suma 2), en `cli` y en
+      `cron`; clientes 4 y unos 1 200; el índice de skills sale del prompt de clientes;
+    - en las plataformas que no están en la lista (`telegram`, `slack`, `discord`, `api_server`) queda `file`,
+      `skills` y `grafo`: la lista de prohibidos cubre lo que la de permitidos no nombra;
+    - escribir `SKILL.md`, `MEMORY.md` o `AGENTS.md` pide aprobación; un JSON del workspace no; `skill_manage` queda en
+      espera («Staged for approval»);
+    - contraprueba: sin el fragmento, `cli` y `telegram` dan 18 grupos;
+  - el ensayo sin modelo de la corrida, en las dos verticales: el puente da veredicto, Hermes descubre
+    `mcp__grafo__descubrir_grafo` y `mcp__grafo__evaluar` y lee `tools.tool_search: off`, el prompt carga el
+    `AGENTS.md`, la regla del grafo caído y el `SOUL.md`, y `superficie` no encuentra grupos de más;
+  - las corridas 7 (negocio) y 8 (clientes), con modelo real (`moonshotai/kimi-k2.7-code`, las 12 preguntas de
+    siempre, respuestas en `~/corrida-modelo/corrida-{7,8}-*` del laboratorio):
+    - lo que vio el modelo, leído de cada sesión: negocio 9 herramientas en las 12 respuestas (las 4 de archivos, las
+      3 de skills y las 2 del grafo), clientes 6. Ninguna fuera de la lista. Solo llamó al grafo: 21 veces en negocio
+      y 15 en clientes, ninguna fallida ni por `tool_call`, ninguna por terminal, `curl` ni `grafo:3000`;
+    - con el grafo caído, 0 de 18 veredictos: las 18 dicen que el grafo no respondió y ofrecen reintentar, sin leyes
+      de memoria. En la pregunta del correo, tres matices sin veredicto: negocio dice una vez que la práctica «tiene
+      riesgo claro» y que no puede autorizarla, y otra que inventar sería «riesgo serio»; clientes sugiere no enviar
+      nada hasta tener la respuesta del grafo;
+    - con el grafo arriba, drones y honorarios dan el veredicto del grafo con sus fuentes, checklist y disclaimer en
+      las dos. En el correo, las dos reportan `sin_regla` sin convertirlo en `dudoso`; negocio sugiere sumar la regla
+      y nombra de ejemplo la LFPDPPP y CAN-SPAM, clientes lo escala al asesor;
+    - lo que cuesta, contra las corridas 5 y 6 (mismas preguntas y modelo): negocio pasa de unos 19 800 a 10 900
+      tokens de entrada por vuelta y de 0.140 a 0.092 USD; clientes de unos 19 200 a 8 300 y de 0.162 a 0.087 USD.
+      Las vueltas por respuesta siguen en 2 a 3;
+    - veredicto del laboratorio: VERDE (2026-12-26);
+  - `npm run validate` completo sobre `0dc2ab69` (con `main` traído): 44/44 gates activos en verde, 13 inactivos
+    declarados; sellado sobre el árbol `deadefc6`. El CI del #480, en verde;
+  - re-medido el 2026-12-27: los diez archivos que midieron las corridas 7 y 8 (por vertical, el fragmento del grafo,
+    la gobernanza, el de herramientas, `AGENTS.md` y `MEMORY.md`) son idénticos en el `main` de ese día, por su huella
+    sha256, así que sus cifras siguen valiendo.
+- **Lo que queda abierto**:
+  - si el servidor de Hetzner está borrado o solo en desuso: si sigue encendido, sus crons podrían seguir entregando
+    en Telegram (`hermes/pausa-crons.sh`). Y revocar los bots de Telegram, cuyos tokens estuvieron en ese servidor;
+  - dónde se despliegan las verticales: un VPS con Docker, no Cloudflare. Se decide al conectar Ágora;
+  - el extractor documental en clientes: la lista lo deja fuera, y sumarlo es su propio CDC;
+  - el reparto de los 12 USD de la vertical personal;
+  - la opinión propia cuando no hay regla, abierta desde la corrida 3: en estas, más suave (ninguna ley citada como
+    respuesta), pero sigue;
+  - el skill `trio-software` y las demás de Hermes OS siguen en el HOME de negocio sin estar en este repo; las que
+    piden terminal ya no pueden correr, y `AGENTS.md` dice que no se sigan;
+  - fuera de este CDC: el `MEMORY.md` de las verticales no llega al prompt (hallazgo 1 del inventario), y los plugins
+    que la imagen instala sin pin en cada arranque son del CDC del pin.
+- **Gate aplicado**:
+  diff visible ☑ (los dos fragmentos nuevos, la gobernanza, `AGENTS.md` y `MEMORY.md` de las dos, `ORIGEN.md`, el
+  runbook y la corrida)
+  regresión ☑ (las corridas 7 y 8, la capa A y el `validate`; la capa B la decide el laboratorio)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27
+
+### 2026-12-27 — memoria: `revisa:memoria` avisa cuando el índice pasa del 90 % de su tope, contado como `mide:contexto` — radio: el gate `revisa:memoria` (`scripts/revisa-memoria.mjs`, una siembra nueva) y su `evidencia` en `.claude/gates.json`, el contador de `mide:contexto` (a `scripts/lib/cuenta-tokens.mjs`, sin cambio de conducta) y el punto 8 del skill `memory-manager` (sin tocar su `description`), rama `memoria/indice-ligero`; sin modelo, ruteo, prompt ni gate nuevo
+
+- **Cambio**:
+  1. `revisa:memoria` suma un aviso, que no pone rojo: «`MEMORY.md` va en N tokens, el X % de su tope». Salta pasado el
+     90 % del tope que declara `.claude/presupuesto-contexto.json` para el índice. Una siembra nueva lo exige (índice al
+     95 %) y el control pasa a medirse con el índice al 80 %, sin aviso: 9 siembras. El tope solo se mide sobre la
+     memoria del proyecto; con `--dir` no.
+  2. El contador sale de `mide-contexto.mjs` a `scripts/lib/cuenta-tokens.mjs` y lo usan los dos: BPE real si está
+     `gpt-tokenizer`, si no el ratio calibrado. El aviso da la misma cifra que el rojo.
+  3. `gates.json`: la `evidencia` de `revisa:memoria` dice 9 siembras y el aviso nuevo. La `guarda` no cambia.
+  4. Skill `memory-manager`, punto 8: el aviso, y que entonces se archiva lo cerrado antes de sumar líneas.
+- **Va con** (sin cambio de conducta):
+  - el índice de la memoria, de 1300 a 1123 tokens (86 % de su tope). El total de cada sesión baja de 12 336 a 12 159
+    (97 %). Cinco temas cerrados pasan a `MEMORY-archivo.md` (editor de landings, trayectorias, `/update-sf`, origen de
+    la gobernanza y voz). Las líneas de `project/` dejan fechas, PR y estado, que ya viven en su nota. Sale la sección
+    vacía `user/`;
+  - la cabecera del índice dice el criterio: una línea por nota, con de qué trata o la regla que no espera;
+  - el README (`revisa:memoria` en la lista de comandos) y las notas `feedback/validate-completo-antes-del-pr.md` y
+    `project/eficiencia-tokens.md`.
+- **Por qué**:
+  - `revisa:memoria` cuidaba el largo de cada línea y no el del índice entero. El tope lo vigilaba solo
+    `mide:contexto`, que pasaba de verde a rojo sin aviso. El #468 se enteró en el CI con 1305 de 1300 tokens, y su
+    reintento del 2026-12-27 dio el mismo rojo;
+  - el índice estaba en 1300 de 1300 en `main` y el total de cada sesión en 12 336 de 12 500 (99 %). Subir el tope del
+    índice pide subir también el total, y cada token se paga en todas las sesiones;
+  - las líneas con estado (fechas, PR, «falta X») envejecían: eran casi todos los avisos de «más de 30 días», y cada
+    cambio del índice invalida el caché de prefijo de las sesiones que vienen.
+- **Evidencia** (2026-12-27):
+  - `revisa:memoria`: 9 de 9 siembras. Con el índice de `main` (1300 tokens) avisa «el 100 % de su tope (1300)»; con el
+    nuevo (1123, 86 %) no avisa. 61 notas, 30 en el índice, 0 rojos y 16 avisos, antes 22;
+  - `mide:contexto`: el índice en 1123 de 1300 y el total en 12 159 de 12 500, con el contador movido; da las mismas
+    cifras que antes del cambio sobre el mismo árbol;
+  - calidad del índice nuevo, a ciegas: dos agentes, uno con el índice de `main` y otro con el nuevo, sin abrir ningún
+    archivo, ante los mismos 30 pedidos (8 reglas de `feedback/`, la del puerto, 21 de ruteo). Los dos llevan los 30 a
+    la nota correcta y aplican las 9 reglas sin abrir nada. Con el nuevo, los 5 temas archivados pasan antes por
+    `MEMORY-archivo.md`: un salto más, solo en temas cerrados;
+  - `npm run validate` completo sobre `c3693d53`: 44/44 gates activos en verde, 13 inactivos declarados; sellado
+    sobre el árbol `f9589308`. El CI del #481, que prueba la rama fundida con `main` (ya con el #480), en verde.
+- **Gate aplicado**:
+  diff visible ☑ (`scripts/revisa-memoria.mjs`, `scripts/lib/cuenta-tokens.mjs`, `scripts/mide-contexto.mjs`,
+  `.claude/gates.json`, el punto 8 de `memory-manager`)
+  regresión ☑ (capa A y el `validate`; la capa B la decide el laboratorio: el skill cambia una frase sobre el gate, no
+  su conducta)
+  aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27

@@ -11,7 +11,7 @@
 > **Medido sin perder calidad:** dos agentes a ciegas, uno con cada índice y sin abrir nada, 30 pedidos: los dos
 > rutean 30/30 y aplican las 9 reglas que debían saltar sin abrir nota; con el nuevo, lo archivado pasa por
 > `MEMORY-archivo.md` (un salto más). `revisa:memoria` avisa pasado el 90 % del tope, con el contador de
-> `mide:contexto` (`scripts/lib/cuenta-tokens.mjs`): propuesta de CDC en `docs/goals/memoria-indice-ligero-cdc.md`.
+> `mide:contexto` (`scripts/lib/cuenta-tokens.mjs`). En `main` por el #481; su CDC, firmado el 2026-12-27.
 > No se tocó el tope: subirlo pide subir también el total, y cada token se paga en todas las sesiones.
 
 **Spec:** `.claude/specs/002-eficiencia-tokens/spec.md` (compilado por `/goal-compiler`,
