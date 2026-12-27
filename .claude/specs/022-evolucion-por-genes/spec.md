@@ -28,7 +28,7 @@
 > está al final de `plan.md`. Esta spec no cambia de texto.
 >
 > **2026-12-27, fase 3 en `main` (#488)**. Después, el laboratorio pidió que el Supervisor también vea la segunda forma
-> de contradecirse (rama `evolucion/sin-conflicto`, CDC de las reglas v2). Esta spec no cambia de texto.
+> de contradecirse (rama `evolucion/sin-conflicto`, CDC de las reglas v2, firmado el mismo día). Esta spec no cambia de texto.
 
 ## Contexto y objetivo
 

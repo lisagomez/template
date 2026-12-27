@@ -327,8 +327,8 @@ vea»), así que lo de arriba sobre `sin_conflicto` queda superado:
   persona en las dos formas: en sentido contrario (a→b y b→a) y desde la misma métrica hacia otra (a→b y a→c). La
   evidencia dice cuál de las dos.
 - **`reglas/evolucion.json` pasa a la versión 2.** Solo cambian la versión y la descripción de `sin_conflicto`. Así la
-  huella de las reglas cambia, y cada veredicto dice con qué reglas se juzgó. Va por CDC, con la propuesta en
-  `docs/goals/evolucion-sin-conflicto-cdc.md`.
+  huella de las reglas cambia, y cada veredicto dice con qué reglas se juzgó. Va por CDC: el laboratorio lo firmó el
+  2026-12-27, con capa A, y el borrador queda en `docs/goals/evolucion-sin-conflicto-cdc.md`.
 - **Lo medido:**
   - con una cápsula activa, las dos formas escalan a una persona, y en sentido contrario `sin_conflicto` es lo único
     que falla;
