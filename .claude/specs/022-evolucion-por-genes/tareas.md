@@ -74,15 +74,31 @@
 
 ## Fase 3 — Activar y que se note (lo que la vuelve funcional)
 
-- [ ] **TAR-12 · Activador** (RF-15, RF-17). Hecho cuando: con la aprobación vigente la cápsula entra como versión n+1;
-      con un byte cambiado después de aprobar no entra y lo dice.
-- [ ] **TAR-13 · `ajustaPlan` en el Estudio** y su uso desde la app. Hecho cuando: con el modelo simulado, la misma
+- [x] **TAR-12 · Activador** (RF-15, RF-17). Hecho cuando: con la aprobación vigente la cápsula entra como versión n+1;
+      con un byte cambiado después de aprobar no entra y lo dice. → `pruebas/evolucion-activa.ts` en verde el 2026-12-27.
+      Sin aprobación no entra. Con ella entra como la versión 1, con `aprobacion` y `activacion` en el libro y quien
+      aprobó leído de la traza del trío. Un espacio agregado a `capsula.json` después de aprobar la deja «revocada»: no
+      entra y dice «RF-17: la cápsula cambió después de aprobarla». La activación vuelve a mirar: un nombre en lugar de
+      seudónimo, otra cápsula que la que vio la persona, otro libro u otro cliente, `harden` con un gene de mejora y una
+      cápsula que contradice otra activa no entran.
+- [x] **TAR-13 · `ajustaPlan` en el Estudio** y su uso desde la app. Hecho cuando: con el modelo simulado, la misma
       instrucción en golfo_norte sale con `ventas_netas` a la primera; sin el gancho, el Estudio da lo mismo que hoy
-      (sus pruebas siguen en verde).
-- [ ] **TAR-14 · Revertir** (RF-16). Hecho cuando: revertir escribe la versión n+2, la instrucción vuelve a salir como
-      antes y ningún evento anterior se borró.
-- [ ] **TAR-15 · Gene contra cápsula** (caso límite). Hecho cuando: con un gene del paquete que contradice una cápsula
-      vigente, gana la del cliente y el conflicto queda en el libro.
+      (sus pruebas siguen en verde). → La misma suite, el 2026-12-27, con un modelo doble que siempre entiende «ventas»
+      como brutas. Con la cápsula activa sale `ventas_netas` con una sola llamada al modelo, y el título y el texto dicen
+      «Ventas netas». Sin gancho, y con la capa vacía, sale lo mismo que antes. Si el plan ajustado no valida, queda el
+      del modelo y la vuelta lo dice, sin otra llamada. Las 13 pruebas del agente siguen en verde. La app pasa la capa
+      vigente en cada instrucción de golfo_norte.
+- [x] **TAR-14 · Revertir** (RF-16). Hecho cuando: revertir escribe la versión n+2, la instrucción vuelve a salir como
+      antes y ningún evento anterior se borró. → La misma suite, el 2026-12-27. La activación es la versión 1 y revertir
+      escribe la 2. Los tres eventos de antes siguen idénticos y la cadena verifica. La instrucción sale igual que antes
+      de activar, en plan y en texto, y la versión 1 se sigue leyendo del libro. Una cápsula revertida no vuelve con la
+      misma aprobación: se propone otra vez.
+- [x] **TAR-15 · Gene contra cápsula** (caso límite). Hecho cuando: con un gene del paquete que contradice una cápsula
+      vigente, gana la del cliente y el conflicto queda en el libro. → La misma suite, el 2026-12-27, con un gene del
+      paquete `ventas_netas→ventas_brutas` contra la cápsula `ventas_brutas→ventas_netas`. Sin la cápsula, el gene se
+      aplica (control). Con ella, el gene no se le aplica a golfo_norte y la cápsula sí, y el libro asienta un evento
+      `conflicto` con «gana» la cápsula. Leer la capa otra vez no lo duplica.
+      Contrapruebas de la fase sobre el `dist`: 18 cerrojos quitados, uno por uno, y cada uno pone la suite en rojo.
 
 ## Fase 4 — Estrategia y recurrencia
 

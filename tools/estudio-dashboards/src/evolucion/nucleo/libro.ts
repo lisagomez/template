@@ -176,7 +176,10 @@ export function capsulaDe(e: Evento): Capsula | null {
   return e.tipo === 'propuesta' && r.success ? r.data : null
 }
 
-/** Las cápsulas activas: su último evento de activación o reversión es una activación (RF-15, RF-16). */
+/** La versión de la capa: cada activación y cada reversión hacen una nueva, y la anterior queda en el libro (RF-15, RF-16). */
+export const versionCapa = (eventos: readonly Evento[]): number => eventos.filter((e) => e.tipo === 'activacion' || e.tipo === 'reversion').length
+
+/** Las cápsulas activas, en el orden en que se activaron: su último evento de activación o reversión es una activación (RF-15, RF-16). */
 export function activas(eventos: readonly Evento[]): Capsula[] {
   const propuestas = new Map(eventos.flatMap((e) => { const c = capsulaDe(e); return c ? [[c.id, c] as const] : [] }))
   const ultimo = new Map<string, Evento['tipo']>()

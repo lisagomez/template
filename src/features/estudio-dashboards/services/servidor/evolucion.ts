@@ -1,20 +1,25 @@
 /**
- * La evolución del lienzo (spec 022, fase 2; solo laboratorio y solo golfo_norte). La persona corrige una vuelta con
- * su código de razón; sale la cápsula candidata, el trío la juzga en este mismo proceso y el lienzo enseña el veredicto
- * con el radio. Aprobar y activar son de la fase 3: aquí nada cambia la conducta del agente.
+ * La evolución del lienzo (spec 022, fases 2 y 3; solo laboratorio y solo golfo_norte). La persona corrige una vuelta
+ * con su código de razón; sale la cápsula candidata, el trío la juzga en este mismo proceso y el lienzo enseña el
+ * veredicto con el radio. Si pasó, una persona la aprueba sobre su huella y se activa: desde ahí, cada vuelta del
+ * agente pasa por la capa vigente (`ajustaPlan`), y revertirla devuelve la conducta de antes.
  *
  *   - Cada vuelta que responde el agente queda pendiente en memoria, con su huella: la persona la aplica (entra a la
  *     historia como aplicada) o la corrige (entra como no aplicada y cita la cápsula). Un reinicio las olvida.
  *   - La capa del cliente vive FUERA del repo, junto al almacén de versiones. La primera vez se siembra con la historia
  *     del laboratorio (las 30 vueltas de desarrollo de la corrida del 2026-12-27), para que la sombra tenga con qué.
- *   - El gene del repo va sin firma hasta que el laboratorio lo firme: hasta entonces, el Supervisor rechaza.
+ *   - Solo cambia la conducta lo que tiene su gene firmado (el laboratorio firmó `sustituye-metrica@1` el 2026-12-27).
+ *   - Quien aprueba y revierte en el laboratorio es un seudónimo fijo: el lienzo no autentica a nadie, y la credencial
+ *     de quien aprueba es una duda abierta de la spec. El trío vive en memoria: un reinicio olvida sus tareas, y una
+ *     cápsula que pasó y no se aprobó hay que corregirla otra vez. El libro de la capa sí queda.
  *   - Los datos personales se buscan con `anonimiza` de Soporte SAP y los validadores del extractor documental.
  */
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
-  cargaGenes, corrige, DOMINIO_ESTUDIO, huellaVuelta, libroEnArchivos, type Capsula, type Gene, type LibroCapa, type VueltaNueva,
+  capaVigente, cargaGenes, corrige, DOMINIO_ESTUDIO, huellaVuelta, libroEnArchivos, type CapaEstudio, type Capsula, type Gene, type LibroCapa, type VueltaNueva,
 } from '../../../../../tools/estudio-dashboards/dist/evolucion/index.js';
+import { apruebaYActiva, revierte } from '../../../../../tools/estudio-dashboards/dist/evolucion/trio/activa.js';
 import { detectorDePersonales } from '../../../../../tools/estudio-dashboards/dist/evolucion/trio/chequeos.js';
 import { inquilinoDe } from '../../../../../tools/estudio-dashboards/dist/evolucion/trio/departamento.js';
 import { armaTrioEvolucion, type TrioEvolucion } from '../../../../../tools/estudio-dashboards/dist/evolucion/trio/laboratorio.js';
@@ -27,6 +32,7 @@ const HERRAMIENTA = resolve(/*turbopackIgnore: true*/ process.cwd(), 'tools', 'e
 const CLIENTE = 'golfo_norte';
 const REGION = 'local';
 const AUTOR = 'persona-laboratorio';
+const APRUEBA = 'admin-laboratorio';
 const PENDIENTES_MAX = 50;
 
 type Pendiente = Omit<VueltaNueva, 'aplicada'>;
@@ -100,6 +106,36 @@ export async function corrigeVuelta(k: Correccion): Promise<{ status: number; cu
     cuerpo: {
       capsula: resumen(capsula), fase: s.fase, rechazo: s.rechazo, estado: fila?.estado ?? null, motivo: fila?.motivo ?? null,
       veredicto: fila?.veredicto?.veredicto ?? null, gates: fila?.veredicto?.gates ?? [],
+      tarea: fila?.estado === 'aprobada' ? fila.task_id : null, huella: fila?.estado === 'aprobada' ? fila.huella : null,
     },
   };
+}
+
+/** La capa vigente de golfo_norte, la que pasa por cada vuelta del agente. Fuera de golfo_norte no hay capa. */
+export async function capaDeLaVuelta(): Promise<CapaEstudio | null> {
+  if (CAPA_META) return null;
+  const [ev, rt] = [await evolucion(), await runtime()];
+  return capaVigente(ev.libro, { genes: ev.genes, cat: rt.ctx.consultor.catalogo });
+}
+
+export interface EstadoCapa { readonly version: number; readonly activas: readonly { readonly id: string; readonly gene: string | null; readonly entidad: string | null; readonly termino: string | null }[] }
+
+export async function estadoCapa(): Promise<EstadoCapa | null> {
+  const capa = await capaDeLaVuelta();
+  return capa && { version: capa.version, activas: capa.cliente.map((c) => ({ id: c.id, gene: c.gene, entidad: c.entidad, termino: c.parametros['termino'] ?? null })) };
+}
+
+/** Una persona aprueba la cápsula que vio, sobre la huella que juzgó el Supervisor, y se activa (RF-15, RF-17). */
+export async function apruebaCapsula(k: { readonly capsula: string; readonly tarea: string; readonly huella: string }): Promise<{ status: number; cuerpo: unknown }> {
+  if (CAPA_META) return { status: 409, cuerpo: { error: 'la evolución del laboratorio es de golfo_norte' } };
+  const ev = await evolucion();
+  const r = await apruebaYActiva({ trio: ev.trio, libro: ev.libro, genes: ev.genes, dominio: DOMINIO_ESTUDIO }, k.tarea, k.huella, APRUEBA, k.capsula);
+  return { status: 200, cuerpo: { ok: r.ok, ...(r.ok ? { version: r.version } : { motivo: r.motivo }), capsula: k.capsula, capa: await estadoCapa() } };
+}
+
+/** Revierte una cápsula activa: otra versión de la capa, sin borrar nada (RF-16). */
+export async function revierteCapsula(capsula: string): Promise<{ status: number; cuerpo: unknown }> {
+  if (CAPA_META) return { status: 409, cuerpo: { error: 'la evolución del laboratorio es de golfo_norte' } };
+  const r = await revierte({ libro: (await evolucion()).libro }, capsula, APRUEBA);
+  return { status: 200, cuerpo: { ...r, capsula, capa: await estadoCapa() } };
 }

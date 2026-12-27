@@ -264,3 +264,48 @@ Lo de arriba queda como se aprobó. Esto es lo que la construcción corrigió o 
   segundo cada una (la del trío, 11 pruebas, en 0,37 s; la de la sombra, 8, en 0,23 s). Sobre una historia real queda
   sin medir.
 
+
+## Lo que cambió al construir la fase 3 (2026-12-27)
+
+Lo de arriba queda como se aprobó. Esto es lo que la construcción corrigió o precisó, y por qué.
+
+- **El activador (`trio/activa.ts`) sigue a `copiaAprobada` y además vuelve a mirar.** Con la aprobación vigente, relee
+  `capsula.json` del workspace, la revisa con su gene firmado y la compara con la propuesta del libro. Después
+  comprueba que no esté activa ni revertida, que la estrategia del cliente admita su categoría y que no contradiga otra
+  cápsula activa. Entre que el Supervisor juzga y la persona aprueba pueden pasar cosas: el cliente pasa a `harden`, o
+  se activa otra cápsula.
+- **Quien aprobó se lee de la traza del trío**, no de quien llama, y tiene que ser un seudónimo. La persona aprueba la
+  cápsula que vio: si la tarea es de otra, no se aprueba. El libro asienta la aprobación como el evento `aprobacion`.
+- **Una cápsula revertida no vuelve con la misma aprobación.** Su sombra se midió contra una historia que ya cambió:
+  se propone otra vez.
+- **La versión de la capa** es el número de activaciones y reversiones de su libro (`versionCapa`). Cualquier versión
+  anterior se reconstruye con los eventos hasta ella; no hay otra copia.
+- **Contradecirse tiene dos formas**: en sentido contrario (a→b y b→a) o desde la misma métrica hacia otra distinta
+  (a→b y a→c). El chequeo `sin_conflicto`, firmado en la fase 2, solo mira la primera, y no se tocó. El activador y la
+  capa miran las dos, así que una cápsula del segundo caso pasa al Supervisor y no se activa. Que el Supervisor vea
+  también la segunda sería un CDC aparte.
+- **El gancho `ajustaPlan`** recibe el plan del modelo ya leído con su esquema y devuelve el plan con una nota por
+  ajuste. Si el plan ajustado no valida y el del modelo sí, queda el del modelo y la vuelta lo dice. **No se le devuelven
+  al modelo errores que no son suyos**, así que no hay otra llamada. `Vuelta` gana `ajustes`.
+- **`sustituye_metrica` cambia la etiqueta también en el resumen** del plan, y en todas sus apariciones del título. Así
+  el texto que lee la persona dice lo mismo que el plan. El benchmark y la sombra comparan métricas, no textos, así que
+  ningún veredicto del Supervisor cambia: las 11 pruebas del trío de la fase 2 siguen iguales.
+- **Solo cambia la conducta lo firmado.** Una cápsula activa cuyo gene ya no está firmado en el paquete no se aplica, y
+  la nota de la vuelta lo dice.
+- **El gene del paquete** se representa como el gene con sus parámetros fijos (`GenePaquete`). Hoy no hay ninguno:
+  dónde se declaran lo decide la regla de tres (fase 5). La capa los aplica primero y deja las cápsulas del cliente al
+  final. Un gene que contradice una cápsula vigente no se le aplica a ese cliente. El conflicto se asienta en su libro
+  al leer la capa, una vez por cápsula y gene.
+- **La historia guarda el plan como lo vio la persona**, ya con la capa, y en el contexto de la vuelta van la versión de
+  la capa y los ajustes. Riesgo anotado: después de revertir, las vueltas que se guardaron con la cápsula activa ya
+  traen su efecto, y la sombra de una cápsula futura las lee así.
+- **En el lienzo**:
+  - la instrucción de golfo_norte pasa por la capa vigente y enseña lo que la capa ajustó;
+  - si el Supervisor deja pasar la corrección, aparece «Aprobar y activar» con la huella;
+  - la capa se ve con su versión, y cada cápsula activa con su «Revertir».
+- **Quien aprueba y revierte en el lienzo es el seudónimo fijo `admin-laboratorio`.** El lienzo no autentica, y la
+  credencial de quien aprueba sigue como duda abierta. El trío vive en memoria: tras un reinicio, una cápsula que pasó y
+  no se aprobó hay que corregirla otra vez.
+- **Lo medido:** las 10 pruebas de la fase corren en 0,2 s, todo en proceso y sin modelo. Contrapruebas sobre el `dist`:
+  18 cerrojos quitados, uno por uno, y cada uno pone la suite en rojo. El de «no activable» no tiene contraprueba: es
+  defensivo, porque el departamento rechaza esas cápsulas antes de crear una tarea.

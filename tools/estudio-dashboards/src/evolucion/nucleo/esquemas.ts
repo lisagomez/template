@@ -35,7 +35,7 @@ export const RE_PARAMETRO = /^\$([a-z][a-z0-9_]{0,40})$/
 const RE_LITERAL = /^[\p{L}\p{N} _.,:%-]*$/u
 const RE_SQL = /\b(select\b[\s\S]*\bfrom|insert\s+into|update\b[\s\S]*\bset|delete\s+from|drop\s+(table|schema|view)|alter\s+table|union\s+select)\b/i
 export const RE_HUELLA = /^sha256:[0-9a-f]{64}$/
-const RE_SEUDONIMO = /^[a-z0-9][a-z0-9_-]{2,40}$/
+export const RE_SEUDONIMO = /^[a-z0-9][a-z0-9_-]{2,40}$/
 const MAX_TERMINO_PALABRAS = 3
 
 const slug = z.string().regex(/^[a-z][a-z0-9_]{0,40}$/, 'nombre inválido: minúsculas, dígitos y _')

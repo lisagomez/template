@@ -5,7 +5,7 @@
  * versiona; el lienzo solo renderiza lo que el servidor resolvió por la capa semántica.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Comparacion, Dashboard, Definicion, Estado, FiltroDashboard, RespuestaCorreccion, RespuestaInstruccion, Senal } from '../types';
+import type { Comparacion, Dashboard, Definicion, Estado, FiltroDashboard, RespuestaCapsula, RespuestaCorreccion, RespuestaInstruccion, Senal } from '../types';
 import { dimension } from '../services/formato';
 import { Barra } from './barra';
 import { Tarjeta, type Acciones } from './componente';
@@ -107,7 +107,9 @@ export function Estudio({ inicial = 'growth' }: { inicial?: Tablero }) {
               <button type="button" className={e.botonFantasma} onClick={() => void corre('Reiniciando…', () => pide<Estado>({ accion: 'reinicia', tablero })).then((r) => { if (r) { setEstado(r); setRespuesta(null); } })}>Reiniciar laboratorio</button>
             </div>
           </header>
-          <Barra ocupado={ocupado} agente={estado.agente} respuesta={respuesta} error={error} catalogo={estado.catalogo} correccion={correccion}
+          <Barra ocupado={ocupado} agente={estado.agente} respuesta={respuesta} error={error} catalogo={estado.catalogo} correccion={correccion} capa={estado.capa ?? null}
+            onAprobar={(c) => { if (c.tarea && c.huella) void corre('Aprobando y activando en la capa del cliente…', () => pide<RespuestaCapsula>({ accion: 'aprobar_capsula', capsula: c.capsula.id, tarea: c.tarea!, huella: c.huella! })).then((r) => { if (r) { setCorreccion({ ...c, activacion: r }); setEstado({ ...estado, capa: r.capa }); } }); }}
+            onRevertir={(id) => void corre('Revirtiendo la cápsula…', () => pide<RespuestaCapsula>({ accion: 'revertir_capsula', capsula: id })).then((r) => { if (r) { setEstado({ ...estado, capa: r.capa }); if (!r.ok) setError(r.motivo ?? 'no se revirtió'); } })}
             onCorregir={(k) => { const v = respuesta?.vuelta.huella; if (v) void corre('Registrando la corrección; el Supervisor la revisa…', () => pide<RespuestaCorreccion>({ accion: 'corregir', vuelta: v, ...k })).then((r) => r && setCorreccion(r)); }}
             onInstruccion={(t) => { setInstruccion(t); setCorreccion(null); void corre('El agente está leyendo la instrucción…', () => pide<RespuestaInstruccion>({ accion: 'instruccion', tablero, instruccion: t, seleccion: d.seleccion ?? null })).then((r) => r && setRespuesta(r)); }}
             onAplicar={() => respuesta?.propuesta && void aplica(respuesta.propuesta.parche, 'agente', { instruccion, resumen: respuesta.vuelta.texto.slice(0, 300), ...(respuesta.vuelta.huella && !correccion ? { vuelta: respuesta.vuelta.huella } : {}) }, [...respuesta.propuesta.tocados])}

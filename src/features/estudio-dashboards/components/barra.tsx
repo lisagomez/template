@@ -4,10 +4,11 @@
  * dimensión, filtros, periodo, lo que toca). La persona aplica, descarta o corrige con otra frase. Una alerta pide
  * confirmación con nombre y no se envía a ningún canal; una pregunta sin métrica lo dice y ofrece proponerla.
  * Si lo entendido está mal, la persona lo corrige con un código de razón de una lista (spec 022): sale una cápsula
- * candidata que el Supervisor juzga en el momento, con su radio de impacto. Nada cambia la conducta del agente todavía.
+ * candidata que el Supervisor juzga en el momento, con su radio de impacto. Si pasa, la persona la aprueba sobre su
+ * huella y se activa en la capa del cliente; cada vuelta dice qué le cambió la capa, y la capa se revierte desde aquí.
  */
 import { useState } from 'react';
-import type { MetricaListada, PedidoCorreccion, RazonEstudio, RespuestaCorreccion, RespuestaInstruccion } from '../types';
+import type { EstadoCapa, MetricaListada, PedidoCorreccion, RazonEstudio, RespuestaCorreccion, RespuestaInstruccion } from '../types';
 import { etiqueta } from '../services/formato';
 import e from './estudio.module.css';
 
@@ -32,6 +33,9 @@ interface Props {
   readonly catalogo: readonly MetricaListada[];
   readonly correccion: RespuestaCorreccion | null;
   readonly onCorregir: (k: PedidoCorreccion) => void;
+  readonly capa: EstadoCapa | null;
+  readonly onAprobar: (c: RespuestaCorreccion) => void;
+  readonly onRevertir: (capsula: string) => void;
 }
 
 const RAZONES: Record<RazonEstudio, string> = {
@@ -75,23 +79,42 @@ function Corregir({ metricas, catalogo, onCorregir, ocupado }: { metricas: reado
   );
 }
 
-function Correccion({ c }: { c: RespuestaCorreccion }) {
+function Correccion({ c, onAprobar, ocupado }: { c: RespuestaCorreccion } & Pick<Props, 'onAprobar' | 'ocupado'>) {
   const radio = c.gates.find((g) => g.regla === 'radio_impacto');
   const fallos = c.gates.filter((g) => g.estado !== 'paso');
+  const a = c.activacion;
   const desenlace = c.rechazo ? `No sigue: ${c.rechazo}`
-    : c.veredicto === 'aprobado' ? 'El Supervisor la deja pasar: espera a una persona. Aprobar y activar llegan en la fase 3.'
-      : `El Supervisor no la deja pasar${c.estado === 'escalada' ? ' y la escala' : ''}.`;
+    : a ? (a.ok ? `Activa en la capa del cliente: versión ${a.version}. Desde la próxima instrucción, el agente la respeta.` : `No se activó: ${a.motivo}`)
+      : c.veredicto === 'aprobado' ? 'El Supervisor la deja pasar: espera a que una persona la apruebe sobre su huella.'
+        : `El Supervisor no la deja pasar${c.estado === 'escalada' ? ' y la escala' : ''}.`;
   return (
     <section className={e.aviso} aria-label="Corrección registrada">
       <p>Cápsula <code>{c.capsula.id}</code> · {c.capsula.gene ?? 'sin gene que la cubra'}{c.capsula.entidad ? ` · ${c.capsula.entidad}` : ''}{c.capsula.activable ? '' : ' · no activable'}</p>
       <p>{desenlace}</p>
       {radio && <p>Radio de impacto: {radio.evidencia}</p>}
       {fallos.length > 0 && <ul className={e.pie}>{fallos.map((g) => <li key={g.regla}>{g.regla}: {g.evidencia}</li>)}</ul>}
+      {c.tarea && c.huella && !a?.ok && <div className={e.acciones}>
+        <button type="button" className={e.botonPrimario} onClick={() => onAprobar(c)} disabled={!!ocupado}>Aprobar y activar</button>
+        <span className={e.pie}>huella {c.huella.slice(0, 19)}…</span>
+      </div>}
     </section>
   );
 }
 
-function Entendi({ r, onAplicar, onDescartar, onConfirmaAlerta, ocupado, catalogo, correccion, onCorregir }: { r: RespuestaInstruccion } & Pick<Props, 'onAplicar' | 'onDescartar' | 'onConfirmaAlerta' | 'ocupado' | 'catalogo' | 'correccion' | 'onCorregir'>) {
+/** La capa del cliente: su versión y lo que está activo, cada cosa con su «revertir». */
+function Capa({ capa, onRevertir, ocupado }: { capa: EstadoCapa } & Pick<Props, 'onRevertir' | 'ocupado'>) {
+  if (!capa.activas.length) return null;
+  return (
+    <section className={e.aviso} aria-label="Capa del cliente">
+      <p>Capa del cliente · versión {capa.version}: el agente respeta {capa.activas.length === 1 ? 'esta cápsula' : `estas ${capa.activas.length} cápsulas`}.</p>
+      <ul className={e.pie}>{capa.activas.map((x) => (
+        <li key={x.id}>{x.termino ? `«${x.termino}» ` : ''}{x.entidad ?? x.id} <button type="button" className={e.boton} onClick={() => onRevertir(x.id)} disabled={!!ocupado}>Revertir</button></li>
+      ))}</ul>
+    </section>
+  );
+}
+
+function Entendi({ r, onAplicar, onDescartar, onConfirmaAlerta, ocupado, catalogo, correccion, onCorregir, onAprobar }: { r: RespuestaInstruccion } & Pick<Props, 'onAplicar' | 'onDescartar' | 'onConfirmaAlerta' | 'ocupado' | 'catalogo' | 'correccion' | 'onCorregir' | 'onAprobar'>) {
   const [por, setPor] = useState('');
   const fichas = r.vuelta.entendi.split(' · ').filter(Boolean);
   return (
@@ -99,6 +122,7 @@ function Entendi({ r, onAplicar, onDescartar, onConfirmaAlerta, ocupado, catalog
       <h2>Lo que entendí</h2>
       <div className={e.fichas}>{fichas.map((f) => <span key={f} className={e.ficha}>{f}</span>)}</div>
       <p className={e.respuesta}>{r.vuelta.texto}</p>
+      {!!r.vuelta.ajustes?.length && <p className={e.aviso}>La capa del cliente ajustó lo que entendió el modelo: {r.vuelta.ajustes.join(' · ')}</p>}
       {r.vuelta.error && <p className={e.error}>{r.vuelta.error}</p>}
       {r.propuesta && <p className={e.aviso}>Vista previa sin aplicar: {r.propuesta.tocados.length ? `cambia ${r.propuesta.tocados.join(', ')}` : 'cambia lo global'}{r.propuesta.globales.length ? ` (${r.propuesta.globales.join(', ')})` : ''}. Lo demás queda igual.</p>}
       {r.alerta && (
@@ -115,7 +139,7 @@ function Entendi({ r, onAplicar, onDescartar, onConfirmaAlerta, ocupado, catalog
         {r.vuelta.huella && !correccion && <Corregir metricas={r.vuelta.plan?.entendi.metricas ?? []} catalogo={catalogo} onCorregir={onCorregir} ocupado={ocupado} />}
         <span className={e.pie}>{r.vuelta.modelo} · {r.vuelta.versionPrompt} · {(r.vuelta.ms.total / 1000).toFixed(1)} s · {r.vuelta.costoUsd === null ? 'costo sin reportar' : `US$${r.vuelta.costoUsd.toFixed(5)}`}{r.vuelta.intentos > 1 ? ` · ${r.vuelta.intentos} intentos` : ''}</span>
       </div>
-      {correccion && <Correccion c={correccion} />}
+      {correccion && <Correccion c={correccion} onAprobar={onAprobar} ocupado={ocupado} />}
     </section>
   );
 }
@@ -134,7 +158,8 @@ export function Barra(p: Props) {
       <div className={e.chips} aria-label="Ejemplos">{EJEMPLOS.map((x) => <button key={x} type="button" className={e.chip} onClick={() => { setTexto(x); envia(x); }} disabled={!!p.ocupado || !p.agente}>{x}</button>)}</div>
       <div className={e.estado} aria-live="polite">{p.ocupado ?? (p.agente ? `Agente: ${p.agente}` : 'Agente apagado: falta la llave del modelo en el servidor (el tablero, los clics y las versiones siguen)')}</div>
       {p.error && <p className={e.error} role="alert">{p.error}</p>}
-      {p.respuesta && <Entendi r={p.respuesta} onAplicar={p.onAplicar} onDescartar={p.onDescartar} onConfirmaAlerta={p.onConfirmaAlerta} ocupado={p.ocupado} catalogo={p.catalogo} correccion={p.correccion} onCorregir={p.onCorregir} />}
+      {p.capa && <Capa capa={p.capa} onRevertir={p.onRevertir} ocupado={p.ocupado} />}
+      {p.respuesta && <Entendi r={p.respuesta} onAplicar={p.onAplicar} onDescartar={p.onDescartar} onConfirmaAlerta={p.onConfirmaAlerta} ocupado={p.ocupado} catalogo={p.catalogo} correccion={p.correccion} onCorregir={p.onCorregir} onAprobar={p.onAprobar} />}
     </div>
   );
 }
