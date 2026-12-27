@@ -86,7 +86,7 @@ RF-90 corregidos por los cambios de Meta), y el laboratorio la aprobó el mismo 
 Sus dudas abiertas, entre ellas el canal del aviso de traspaso, quién aprueba un cambio del bot, el cobro de la
 agencia, el primer cliente y el KPI, están al final de la spec. Lo siguiente es el plan (C3 va ahí).
 
-**2026-12-26, el plan del modo agencia (propuesto, sin aprobar):** va al final de `plan.md` de la 036, en nueve
+**2026-12-26, el plan del modo agencia (aprobado ese día, TAR-34):** va al final de `plan.md` de la 036, en nueve
 fases, con el C3 del modo agencia en borrador y las tareas TAR-34 a TAR-47. Al mapear el código salieron cuatro
 cosas que ya pasan, y la fase 1 las cierra antes que nada nuevo:
 - el teléfono de quien escribe llega al proveedor de IA dentro del pedido;
@@ -97,4 +97,6 @@ Atacante nuevo en el C3: O10, la persona de la agencia, que puede usar el filtro
 Al revisar el plan, el laboratorio decidió quién aprueba un cambio del bot (segunda enmienda de la spec, RF-144 a
 RF-156): lo decide el tipo de cambio, que calcula el código. Los ajustes los aprueba la agencia; los datos del negocio,
 el cliente (si él lo pidió, su pedido cuenta); el comportamiento, otra persona de la agencia. Volver atrás y frenar
-un tema son inmediatos. El plan entero sigue pendiente de aprobación (TAR-34).
+un tema son inmediatos. El plan entró a `main` por el #476 y el laboratorio lo aprobó entero (TAR-34); el C3 sigue
+sin firmar (TAR-44). Ese día aprobó también la parte retroactiva de la spec, RF-1 a RF-96, con sus dudas abiertas
+(TAR-24). Lo siguiente es construirlo por fases con `/bucle-agentico`, empezando por la 0 y la 1.

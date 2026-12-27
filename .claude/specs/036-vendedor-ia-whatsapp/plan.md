@@ -1,7 +1,7 @@
 # Plan 036 — Vendedor con IA en WhatsApp para pymes: el laboratorio (fases 0 a 3) y el modo agencia
 
-> **Enmienda del 2026-12-26, modo agencia: propuesta, pendiente de aprobación del laboratorio.** Cierra el CÓMO de
-> RF-97 a RF-143 y lleva el C3 del modo agencia, en borrador y sin firmar. Va al final, en «Modo agencia»; lo que
+> **Enmienda del 2026-12-26, modo agencia: aprobada por el laboratorio el 2026-12-26.** Cierra el CÓMO de
+> RF-97 a RF-156 y lleva el C3 del modo agencia, en borrador y sin firmar. Va al final, en «Modo agencia»; lo que
 > sigue de este bloque es el plan retroactivo del 2026-12-25 y no cambia.
 >
 > Cierra el **CÓMO** de [`spec.md`](./spec.md). Es un plan **retroactivo**: describe lo que entró a `main` por el
@@ -106,9 +106,10 @@ de procesar) y el agente único en el orquestador (un dominio fiscal entraría c
 
 ## Modo agencia (enmienda del 2026-12-26)
 
-> **Estado: propuesta, pendiente de aprobación del laboratorio.** Cierra el CÓMO de RF-97 a RF-156. RF-144 a RF-156
-> (quién aprueba un cambio del bot) salieron al revisar este plan, y el laboratorio los aprobó en la spec el mismo día;
-> el plan entero sigue pendiente de su aprobación (TAR-34). Se escribió contra
+> **Estado: aprobado por el laboratorio el 2026-12-26 (TAR-34).** Cierra el CÓMO de RF-97 a RF-156. RF-144 a RF-156
+> (quién aprueba un cambio del bot) salieron al revisar este plan, y el laboratorio los aprobó en la spec el mismo día.
+> Aprobar el plan no firma el C3 de esta sección: esa firma va aparte (TAR-44), y sin ella no se conecta el número de
+> ningún cliente. Se escribió contra
 > el código de `main` en `fb9979da`, leído el 2026-12-26: cada «hoy» de esta sección cita el archivo y la línea de ese
 > commit, con rutas relativas a `tools/ventas-whatsapp/src/`. El C3 del modo agencia va aquí (protocolo de specs: C4 en
 > la spec, C3 en el plan), en borrador: la firma es del laboratorio.

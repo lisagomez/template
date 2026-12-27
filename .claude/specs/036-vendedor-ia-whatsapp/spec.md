@@ -25,7 +25,7 @@
 >
 > Lo que la enmienda NO cambia es lo que sigue de este bloque: el resto de la spec es la retroactiva del 2026-12-25.
 >
-> **Estado: retroactiva, pendiente de aprobación del laboratorio** (redactada el 2026-12-25).
+> **Estado: retroactiva, aprobada por el laboratorio el 2026-12-26**, con sus dudas abiertas (redactada el 2026-12-25).
 > Registra el QUÉ del goal `docs/goals/ventas-ia-waba.md`, compilado y construido el 2026-09-30 en la rama
 > `ventas_ia_waba` sin spec del protocolo. Entró a `main` por el #195 (2026-10-01, commit `8769394b`: fases 0 a 3,
 > números N-01 y BSP propio N-02) y el #198 (2026-10-01, commit `00ea0935`: frontera del número, alta segura y la
