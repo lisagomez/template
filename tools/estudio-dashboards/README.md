@@ -55,7 +55,7 @@ const ctx = { consultor: consultor(puerto, await cargaCatalogo(puerto)), version
 await ejecutaHerramienta(ctx, 'consultar_metricas', { metricas: ['ventas_netas'], agrupar: ['tienda__region'], periodo: { desde: '2026-01', hasta: '2026-09' } })
 ```
 
-Subpaths: `.` (núcleo: esquema, validación, parches, versiones, consultor, resolver, análisis, señales, alertas, propuestas, herramientas, agente), `./metricflow` (adaptador de proceso), `./openrouter` (modelo pineado, razonamiento y proveedor explícitos; `conReserva` repite con razonamiento propio si la respuesta trunca), `./almacenes/archivo`.
+Subpaths: `.` (núcleo: esquema, validación, parches, versiones, consultor, resolver, análisis, señales, alertas, propuestas, herramientas, agente), `./metricflow` (adaptador de proceso), `./openrouter` (modelo pineado, razonamiento y proveedor explícitos; `conReserva` repite con razonamiento propio si la respuesta trunca), `./almacenes/archivo`, `./evolucion` (genes y cápsulas de la spec 022: formatos, revisión contra el dominio del Estudio, clave de equivalencia y carga de los genes de `genes/` con la firma del laboratorio; el núcleo del Estudio no lo importa). La huella que firma el laboratorio: `npm --prefix tools/estudio-dashboards run huella:gene -- genes/<archivo>.json`.
 
 ### CLI
 
@@ -73,7 +73,7 @@ Subpaths: `.` (núcleo: esquema, validación, parches, versiones, consultor, res
 
 ## Pruebas
 
-`npm --prefix tools/estudio-dashboards run prueba`: 51 pruebas (2026-10-22). Cubren los casos malos (métrica inventada, dimensión inválida, SQL libre, filtro fuera de dominio, parche que toca de más), versiones, consultor, resolver (también con respuestas desordenadas y con dos procesos reales), narración con cifras respaldadas, alertas, propuestas, agente con modelo doble (incluido el canario de contaminación del set), CLI (paridad y códigos) y, si están el entorno y los datos, la capa real (tablero, las 3 señales sembradas y el análisis de julio).
+`npm --prefix tools/estudio-dashboards run prueba`: 61 pruebas (2026-12-26; eran 51 el 2026-10-22). Cubren los casos malos (métrica inventada, dimensión inválida, SQL libre, filtro fuera de dominio, parche que toca de más), versiones, consultor, resolver (también con respuestas desordenadas y con dos procesos reales), narración con cifras respaldadas, alertas, propuestas, agente con modelo doble (incluido el canario de contaminación del set), CLI (paridad y códigos) los formatos de la evolución (siembras del gene y de la cápsula, firma y clave de equivalencia) y, si están el entorno y los datos, la capa real (tablero, las 3 señales sembradas y el análisis de julio).
 
 ## Mediciones
 
@@ -82,3 +82,4 @@ Del 2026-10-20, en `docs/goals/estudio-dashboards-medicion/`: tabla de cifras (`
 ## Cambios
 
 - 0.1.0 (2026-10-20): primera versión, en laboratorio.
+- Sin versión nueva (2026-12-26): `./evolucion` y `genes/`, fase 1 de la spec 022 (`.claude/specs/022-evolucion-por-genes/`). Todavía no cambia ninguna conducta del Estudio.

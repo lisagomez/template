@@ -1,5 +1,224 @@
 # Plan 022 — Evolución por genes y cápsulas
 
-> **Pendiente.** El plan se escribe después de que el laboratorio apruebe la spec y cierre sus dudas abiertas. Se
-> apoyará en lo que ya existe: la cadena de eventos de Soporte SAP, el grafo de soluciones y los canales de la
-> plataforma, las trayectorias y el motor de reglas.
+> **Aprobado el 2026-12-26** por el laboratorio («si»). Cierra el cómo de [`spec.md`](./spec.md) (enmendada y aprobada
+> el mismo día). Sale del análisis de cómo construir la 022 sobre el trío, que el laboratorio aceptó
+> («de acuerdo con lo que propones»). Con esta aprobación, la cadena de eventos se copia y la deuda queda anotada
+> («Riesgos»), y el laboratorio usa el mínimo de historia y el tope propuestos abajo.
+>
+> Se apoya en lo que ya existe y lo dice así: el **trío** (`tools/trio`, 143 de 143 el 2026-12-26), sin tocar su
+> núcleo; el **Estudio** (`tools/estudio-dashboards` y `src/features/estudio-dashboards`) como primer dominio; el **grafo
+> de soluciones** de la plataforma (`tools/plataforma/src/grafo/soluciones.ts`, migración 003) solo para contar entre
+> clientes; el patrón de **cadena** de Soporte SAP (`tools/soporte-sap/src/cadena.ts`); y el **`copiaAprobada`** de
+> autocobertura, que solo actúa con una aprobación vigente.
+
+## La forma
+
+```
+ Estudio (golfo_norte): la persona corrige «lo que entendí» y elige el código de razón
+            │  cápsula candidata: plan antes, plan después, código, autor seudónimo
+            ▼                                                          Hermes (A2A, tarjeta firmada) ─┐
+ ┌─ trío · departamento «evolucion» (un inquilino por cliente) ────────────────────────────────────────┤
+ │ avanza (sin modelo): estrategia · recurrencia → persona · sin gene → no activable                  │
+ │ Ejecutor: motor determinista → capsula.json                                                         │
+ │ Supervisor (sin modelo, re-ejecuta): esquema · sin código · sin datos personales · precondiciones   │
+ │   · radio (sobre el tope → laboratorio) · sin conflicto · benchmark del paquete · sombra del cliente │
+ │ veredicto con el radio en su evidencia → el admin del cliente aprueba la huella                     │
+ └──────────────────────────────────────────────┬──────────────────────────────────────────────────────┘
+                                                ▼ solo con la aprobación vigente
+ Activador ── libro de la capa del cliente: versión n+1, eventos encadenados, dos fechas
+     │                     └─► el Estudio aplica las cápsulas activas al plan, después del modelo
+     ▼ solo (cliente, clave, verificada)
+ Grafo de soluciones de la plataforma: cuenta clientes por clave ── 3 o más ─► trío del laboratorio,
+ departamento «evolucion-paquete»: evidencias anonimizadas → gene propuesto → firma del laboratorio
+```
+
+**Corrección al análisis del 2026-12-26.** Ahí se propuso llevar el registro de evolución al grafo de soluciones. No
+cabe entero: el grafo es central y RF-13 deja las cápsulas y sus eventos en la capa del cliente. El libro detallado vive
+en la capa; al grafo solo llegan la clave y el «verificada», que es lo que RF-18 permite compartir.
+
+## Dónde vive el código
+
+**Dentro del Estudio, no en una herramienta nueva.** Hoy hay un solo consumidor, y `docs/CREAR-UNA-HERRAMIENTA.md` dice
+«todavía no». Lo genérico (`src/evolucion/nucleo/`) no importa nada del Estudio: cuando llegue el segundo dominio,
+extraerlo es mover la carpeta, no reescribirla. Entra como punto de entrada aparte, `./evolucion`, con `@tu-scope/trio`
+de peer opcional; el núcleo del Estudio no lo importa.
+
+| Pieza | Dónde | Qué hace | Cubre |
+|---|---|---|---|
+| Esquemas | `tools/estudio-dashboards/src/evolucion/nucleo/esquemas.ts` | Zod del gene, la cápsula y el evento; operaciones de una lista cerrada; ningún campo admite código | RF-1, RF-14, RF-20 |
+| Clave | `…/nucleo/clave.ts` | SHA-256 de `gene@versión \| código \| entidad del paquete` | RF-19 |
+| Libro de la capa | `…/nucleo/libro.ts` | Puerto `LibroCapa` y su versión en archivos para el laboratorio: eventos de solo agregar, encadenados, con `vigente_desde` y `registrado`; versión n de la capa | RF-2, RF-3, RF-13, RF-15, RF-16 |
+| Estrategia y topes | `…/nucleo/estrategia.ts` | `balanced` por defecto y `harden`; tope del paquete y tope del admin, que solo puede bajarlo | RF-9, RF-10, RF-20 a RF-22 |
+| Aplicar | `…/estudio/aplica.ts` | Aplica las cápsulas activas a un `Plan`, en orden fijo; la del cliente gana sobre el gene y el conflicto queda anotado; el resultado se vuelve a validar con `validaEntendi` | RF-15, caso límite |
+| Radio | `…/estudio/radio.ts` | Métricas que cambia, tableros del cliente que las usan (su historial de versiones), alertas (procesos) y vueltas de su historia donde la señal dispara (filas) | RF-4 |
+| Sombra | `…/estudio/sombra.ts` | Benchmark del paquete (set de referencia v3, 100 preguntas) y sombra sobre la historia del cliente | RF-6, RF-7 |
+| Departamento | `…/trio/departamento.ts`, `motor.ts`, `chequeos.ts`, `laboratorio.ts` | El departamento `evolucion` del trío, su motor determinista, los chequeos del Supervisor y el trío en un proceso | RF-4 a RF-7, RF-9, RF-11, RF-23 |
+| Activador | `…/trio/activa.ts` | Activa y revierte solo con la aprobación vigente | RF-15 a RF-17 |
+| Reglas | `tools/estudio-dashboards/reglas/evolucion.json` | El juego de reglas del Supervisor (tabla abajo) | RF-5 a RF-7 |
+| Genes | `tools/estudio-dashboards/genes/` | `sustituye-metrica.v1.json`, el primero; un verificador de pruebas los carga todos | RF-1 |
+| Gancho del núcleo | `tools/estudio-dashboards/src/agente/agente.ts` | `ajustaPlan?` opcional en `ContextoAgente`, aplicado después de leer el plan del modelo y antes de validarlo. Sin él, el Estudio hace lo mismo que hoy | RF-15 |
+| Historia | `…/nucleo/libro.ts` (otra serie del mismo almacén) | Cada vuelta del cliente: instrucción, plan, versión del prompt, fecha y si la persona la aplicó sin corregir | RF-6 |
+| App | `src/features/estudio-dashboards` | Acción `corregir` con el selector de código de razón; `aprobar_capsula` y `revertir_capsula` del admin; el radio a la vista | RF-2, RF-4, RF-14 |
+| Conteo entre clientes | `tools/plataforma/migraciones/011_capsulas_verificadas.sql`, `src/grafo/soluciones.ts` | Nodo `capsula_verificada` (cliente, clave, ok) y una función de solo conteos; la baja de un cliente lo saca de la cuenta | RF-8, RF-18 |
+
+## Formatos
+
+Gene (archivo del paquete, firmado por el laboratorio):
+
+```json
+{
+  "id": "sustituye-metrica", "version": 1, "paquete": "estudio-laboratorio", "categoria": "reparacion",
+  "senales": { "razon": ["metrica_equivocada"] },
+  "parametros": { "termino": "texto ≤ 3 palabras que aparece en la instrucción", "de": "métrica del paquete", "a": "métrica del paquete" },
+  "precondiciones": ["metricas_existen", "misma_unidad"],
+  "pasos": [{ "op": "sustituye_metrica", "de": "$de", "a": "$a", "cuando_termino": "$termino" }],
+  "limites": { "metricas": 1, "tableros": 5, "procesos": 3, "vueltas": 30 },
+  "validaciones": ["valida_entendi", "benchmark_paquete", "sombra_cliente"]
+}
+```
+
+- `op`, las precondiciones y las validaciones son **nombres** de algo que existe en el código, como los chequeos del
+  trío: un nombre desconocido tumba la carga. `$x` solo toma un parámetro; no hay expresiones.
+- La **entidad del paquete** de este gene es el par `de→a`. El término no entra en la clave: es vocabulario del cliente.
+
+Cápsula (en la capa del cliente):
+
+```json
+{
+  "id": "cap-…", "cliente": "golfo_norte", "gene": "sustituye-metrica@1", "razon": "metrica_equivocada",
+  "entidad": "ventas_brutas→ventas_netas",
+  "parametros": { "termino": "ventas", "de": "ventas_brutas", "a": "ventas_netas" },
+  "evidencia": { "vuelta": "<huella de la vuelta>", "antes": ["ventas_brutas"], "despues": ["ventas_netas"] },
+  "autor": "<seudónimo>", "vigente_desde": "…", "registrado": "…", "activable": true
+}
+```
+
+Los **códigos de razón del Estudio** (RF-14): `metrica_equivocada`, `dimension_equivocada`, `filtro_equivocado`,
+`periodo_equivocado`, `comparacion_equivocada` y `tipo_equivocado`. En esta iteración solo el primero tiene gene; los
+demás quedan como cápsulas no activables (RF-23).
+
+## El departamento `evolucion`
+
+- **`avanza`, sin modelo.** Valida la candidata y lee la estrategia del cliente: en `harden` rechaza todo lo que no sea
+  reparación (RF-9). Consulta el libro: si el mismo código vuelve sobre la misma entidad después de activar una
+  cápsula que lo atendía, devuelve `pregunta` a una persona y no crea tarea (RF-11). Si ningún gene la cubre, la anota
+  como no activable y devuelve `rechazo` con ese motivo (RF-23). Si no, crea una tarea. Un tope de candidatas por
+  cliente y día frena una avalancha.
+- **El motor es determinista**: llena el gene con los parámetros y escribe `capsula.json`, y nada más. Otro intento daría
+  los mismos bytes, así que `intentos_max` es 1: un rechazo escala de una vez. Un motor con modelo pide prompt, CDC y
+  clase de ruteo (C8), y queda fuera de esta iteración.
+- **El Supervisor** recalcula todo desde el paquete en disco y la referencia que lee de su lado (el catálogo, el libro y
+  la historia del cliente), nunca de lo que diga el Ejecutor:
+
+| Regla | No se apaga | Qué comprueba | Si falla |
+|---|---|---|---|
+| `esquema` | sí | `capsula.json` valida; su gene existe y está firmado | rechazo |
+| `solo_lo_suyo` | — | el workspace trae `capsula.json` y nada más | rechazo |
+| `sin_codigo` | sí | ninguna cadena parece SQL ni código (`buscaSql` del Estudio); solo operaciones de la lista | rechazo |
+| `sin_datos_personales` | sí | el término y la evidencia no tienen datos personales (detectores de `anonimiza`, que exporta Soporte SAP) | rechazo |
+| `precondiciones` | — | las del gene, contra el catálogo del cliente | rechazo |
+| `radio_impacto` | — | el radio, en la evidencia del veredicto (RF-4); sobre el tope del cliente | escala al laboratorio (RF-5) |
+| `sin_conflicto` | — | ninguna cápsula activa corrige la misma entidad en sentido contrario | escala a una persona |
+| `benchmark_paquete` | — | aplicada a las respuestas esperadas del set del paquete, no cambia ninguna | rechazo |
+| `sombra_cliente` | — | en la historia del cliente, ninguna vuelta que la persona aplicó sin corregir cambia de resultado, y la vuelta corregida sale bien | rechazo; sin historia suficiente, escala con «espera historia» |
+
+«Sin historia suficiente» escala en vez de rechazar porque la spec dice que la activación **espera**: una persona la
+relanza cuando haya historia. El mínimo que se propone para el laboratorio: **20 vueltas** del cliente y al menos **una**
+donde dispare la señal (duda abierta de la spec). El tope de radio que se propone para el paquete del laboratorio es
+el del propio gene: 1 métrica, 5 tableros, 3 alertas y 30 vueltas (otra duda abierta).
+
+## La activación
+
+Va fuera del trío, porque en el trío aprobar no es activar. `activa` sigue el patrón de `copiaAprobada`:
+
+1. Comprueba `vigencia(…) === 'vigente'`; si no, no hace nada y lo dice (RF-17).
+2. Vuelve a leer `capsula.json` del volumen y la escribe en el libro de la capa como versión n+1, con el evento
+   `activacion`, la huella y quien aprobó (RF-15).
+3. Avisa al conteo entre clientes: `(cliente, clave, verificada)`, sin contenido (RF-18).
+
+La acción `aprobar_capsula` del admin hace las dos cosas: el `aprueba` del trío con su huella y luego `activa`. Revertir
+escribe la versión n+2 sin la cápsula y el evento `reversion` (RF-16). El Estudio lee las cápsulas activas de la versión
+vigente en cada vuelta, por `ajustaPlan`.
+
+## La regla de tres
+
+- La función del grafo cuenta **clientes distintos** con su última `capsula_verificada` en `ok` para una clave, y no
+  cuenta a los dados de baja ni las evidencias caducadas (casos límite). Igual que `ranking_soluciones`, devuelve
+  conteos y no lista clientes.
+- Con 3 o más, se abre una solicitud en el trío del **inquilino del laboratorio**, departamento `evolucion-paquete`. Su
+  `avanza` pide a cada capa su evidencia **ya anonimizada en la capa** (puerto `EvidenciaAnonimizada`): el dato crudo
+  no sale de ella. Si una capa no puede anonimizar, ese cliente no cuenta (C4 de la spec).
+- El motor arma el gene propuesto. El Supervisor comprueba esquema, `sin_datos_personales` (que no se apaga), tres
+  evidencias de clientes distintos y el benchmark del paquete. El laboratorio aprueba la huella, y el gene entra a
+  `genes/` por PR solo con esa aprobación vigente.
+
+## Hermes (RF-12)
+
+Entra por el A2A del trío con la tarjeta firmada (RF-31 de la 031), como solicitud de `evolucion` con origen
+`hermes:<vertical>`, y pasa las mismas reglas. Nada en este diseño escribe hacia Hermes: la prueba lo comprueba buscando
+cualquier ruta hacia su HOME. Su autoaprendizaje está apagado, así que la prueba usa una vertical simulada.
+
+## Dónde se comprueba
+
+| RF | Cómo | Fase |
+|---|---|---|
+| RF-1, RF-14, RF-20 | Prueba de carga de todos los genes y siembras: código dentro, operación desconocida, código de razón libre, tercera estrategia | F1 |
+| RF-2, RF-3, RF-13 | Corrección en golfo_norte → cápsula en su libro con dos fechas; cadena que se rompe al editar una fila; nada fuera de su directorio | F2 |
+| RF-4, RF-5, RF-21, RF-22 | El radio en el veredicto; sobre el tope escala sin otro intento; el tope del admin que sube se rechaza | F2 |
+| RF-6, RF-7, RF-17 | Cápsula buena pasa y se activa; cápsula que rompe el set se rechaza y la capa sigue igual; un byte cambiado tras aprobar no se activa | F2, F3 |
+| RF-15, RF-16, H1 | Tras activar, la misma instrucción sale bien con el modelo simulado; revertir la devuelve a lo de antes | F3 |
+| RF-9, RF-10, RF-11, RF-23 | `harden` no activa otra categoría; sin estrategia es `balanced`; el código repetido va a una persona; sin gene queda no activable | F4 |
+| RF-8, RF-18, RF-19 | Tres clientes dummy → propuesta de gene con evidencias anonimizadas; la función solo da conteos; un cliente de baja no cuenta | F5 |
+| RF-12 | Vertical simulada por A2A: mismas reglas, ninguna escritura hacia ella | F6 |
+
+## Decisiones de diseño
+
+| Decisión | Por qué |
+|---|---|
+| El núcleo del trío no se toca | «Un departamento es configuración»: la pregunta, el escalado con `escalar`, la huella y la referencia del Supervisor ya existen |
+| Validar antes de aprobar | La persona aprueba algo medido; la activación comprueba la huella (nota de RF-6) |
+| Activar fuera del trío | En el trío aprobar no es publicar; `copiaAprobada` ya resolvió este mismo hueco |
+| Libro en la capa, conteo en el grafo | RF-13 y RF-18; corrige lo que el análisis decía |
+| Motor sin modelo e `intentos_max` 1 | Determinismo (RNF) y sin CDC de prompt; reintentar lo determinista es gastar |
+| Cápsulas después del modelo, nunca en el prompt | Meterlas al prompt sería cambiar un prompt (CDC) y perder el determinismo |
+| Dentro del Estudio | La puerta de herramientas: un solo consumidor |
+| Pruebas en `prueba:tools`, sin gate nuevo | `tools/*/pruebas/*.ts` ya corre en `validate`: el criterio «verificador dentro de `validate`» se cumple sin tocar `gates.json` |
+
+## Modelo de amenazas (C3)
+
+Todo corre en `127.0.0.1` con clientes sintéticos; exponer cualquier pieza es gate humano con su propio C3.
+
+| Superficie | Amenaza | Mitigación |
+|---|---|---|
+| Acción `corregir` | Usar la cápsula para meter SQL o texto que llegue al modelo | Esquema estricto, operaciones cerradas, `sin_codigo` que no se apaga, término ≤ 3 palabras que debe aparecer en la instrucción, y la cápsula se aplica después del modelo |
+| A2A desde Hermes | Un agente que propone en nombre de otro cliente o fuerza una activación | Tarjeta firmada; el inquilino sale de la credencial (RF-29 de la 031); mismas reglas; nadie que no sea persona aprueba |
+| Conteo entre clientes | Saber qué corrigió otro cliente | Solo clave y conteo; la clave no lleva texto del cliente; la función no lista clientes |
+| Cambio entre aprobar y activar | Activar otra cosa | Huella del trío y RF-17 |
+| Quien aprueba | En el laboratorio es un nombre, no una identidad | No sale de loopback hasta cerrar la duda de la credencial (compartida con la 031) |
+| Avalancha de correcciones | Llenar el libro o la cola del trío | Tope de candidatas por cliente y día en `avanza` |
+| Ejecución en el Supervisor | Un runner `comando` | El juego de reglas usa solo `chequeo`: el Supervisor no lanza procesos |
+
+Para un cliente real, el trío de evolución tiene que correr en la capa de ese cliente (su red o su región): el volumen
+del Ejecutor guarda la cápsula mientras se juzga, y RF-13 no admite que viva en otro lado.
+
+## Gobernanza
+
+- **CDC, radio herramienta**: `reglas/evolucion.json` en F2 y `reglas/evolucion-paquete.json` en F5. Cambian lo que un
+  Supervisor del trío aprueba, como el precedente de Growth NOVA del 2026-11-29. La propuesta va fuera de la bitácora y
+  la firma la escribe el laboratorio.
+- **Firma del laboratorio** sobre el primer gene, `sustituye-metrica@1`: es el primero del paquete y no subió por la regla
+  de tres.
+- **Sin cambios** en modelo, prompt, skill, ruteo ni `gates.json`.
+- **La migración 011** de la plataforma se prueba en el PGlite del laboratorio; aplicarla en una base real va aparte.
+- **Antes del primer cliente real**: AISIA de la historia del cliente, que guarda las instrucciones de quien dirige.
+
+## Riesgos y lo que no está medido
+
+- **La cadena se copia por tercera vez** (etiquetas, Soporte SAP y esta): es justo el umbral de la puerta de
+  herramientas. Extraerla es otro PR; aquí se copia el patrón y se anota la deuda.
+- **La historia de golfo_norte no existe todavía**: las mediciones guardan el plan solo de las respuestas incorrectas de
+  desarrollo. F2 la crea con una corrida del set que guarda las 100 vueltas; con el modelo de voz costó US$0.044 la
+  última vez (`medicion-voz-arreglos2-v3.json`) y con el capaz, US$0.614.
+- **Los detectores de `anonimiza`** están afinados para tickets de SAP. Para términos de un tablero no están medidos:
+  F2 suma un banco pequeño escrito antes de verlos.
+- **No medido**: cuánto tarda la sombra sobre 100 vueltas ni cuánto suma el radio por vuelta.
