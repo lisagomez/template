@@ -83,4 +83,4 @@ Del 2026-10-20, en `docs/goals/estudio-dashboards-medicion/`: tabla de cifras (`
 
 - 0.1.0 (2026-10-20): primera versión, en laboratorio.
 - Sin versión nueva (2026-12-26): `./evolucion` y `genes/`, fase 1 de la spec 022 (`.claude/specs/022-evolucion-por-genes/`). Todavía no cambia ninguna conducta del Estudio.
-- Sin versión nueva (2026-12-27): fase 2 de la spec 022. Trae el libro de la capa y la historia de golfo_norte, el departamento `evolucion` del trío con `reglas/evolucion.json` (su CDC espera la firma) y la acción `corregir` del lienzo. El `build` construye primero el trío. Todavía no cambia la conducta del agente: aprobar y activar son de la fase 3.
+- Sin versión nueva (2026-12-27): fase 2 de la spec 022. Trae el libro de la capa y la historia de golfo_norte, el departamento `evolucion` del trío con `reglas/evolucion.json` (su CDC espera la firma) y la acción `corregir` del lienzo. El `build` construye primero el trío. El laboratorio firmó el gene `sustituye-metrica@1` y el CDC de las reglas el mismo día. Todavía no cambia la conducta del agente: aprobar y activar son de la fase 3.

@@ -2,8 +2,9 @@
  * La evolución en el trío (spec 022, fase 2; TAR-8, TAR-9 y TAR-10): una corrección en golfo_norte deja la cápsula
  * candidata, abre la solicitud y el Supervisor la juzga con `reglas/evolucion.json`. Todo en un proceso y sin modelo.
  *
- * El gene del repo va SIN firma hasta que el laboratorio lo firme (TAR-5); aquí se firma una COPIA en un temporal con
- * un firmante de prueba, y una prueba aparte comprueba que con el gene del repo tal cual el Supervisor rechaza.
+ * Casi todas firman una COPIA del gene en un temporal, con un firmante de prueba, para no depender de la firma del repo.
+ * Una prueba aparte usa el gene del repo tal cual, que el laboratorio firmó el 2026-12-27 (TAR-5), y otra le quita la
+ * firma a una copia para comprobar que entonces el Supervisor rechaza.
  */
 import assert from 'node:assert/strict'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -175,15 +176,33 @@ test('sin gene que la cubra, la corrección queda registrada como no activable y
   } finally { rmSync(l.raiz, { recursive: true, force: true }) }
 })
 
-test('con el gene del repo sin firmar, el Supervisor rechaza: falta la firma del laboratorio (TAR-5)', async () => {
+test('con el gene del repo tal cual: firmado por el laboratorio, la buena pasa; sin firma, se rechaza (TAR-5)', async () => {
   const l = laboratorio({ genesDelRepo: true })
   try {
     const gene = l.genes.get('sustituye-metrica@1')!
-    if (gene.firma) return assert.ok(true, 'el laboratorio ya firmó: esta prueba solo cuida el caso sin firma')
+    assert.ok(gene.firma, 'el laboratorio firmó el gene el 2026-12-27')
     const { fila } = await juzga(l, (await corrigeVentas(l)).capsula)
+    assert.equal(fila?.estado, 'aprobada', JSON.stringify(fila?.veredicto?.hallazgos))
+    assert.match(gate(fila, 'esquema')?.evidencia ?? '', /sustituye-metrica@1 está firmado/)
+  } finally { rmSync(l.raiz, { recursive: true, force: true }) }
+  const sinFirma = laboratorio()
+  try {
+    const dir = join(sinFirma.raiz, 'genes-sin-firma')
+    cpSync(join(RAIZ, 'genes'), dir, { recursive: true })
+    const crudo = JSON.parse(readFileSync(join(dir, 'sustituye-metrica.v1.json'), 'utf8')) as Record<string, unknown>
+    writeFileSync(join(dir, 'sustituye-metrica.v1.json'), JSON.stringify({ ...crudo, firma: null }))
+    const genes = cargaGenes(dir, DOMINIO_ESTUDIO)
+    const { capsula } = await corrige(sinFirma.libro, genes, DOMINIO_ESTUDIO, cat, { cliente: CLIENTE, vuelta, razon: 'metrica_equivocada', a: 'ventas_netas', autor: 'experta-01' })
+    const sinFirmaTrio = armaTrioEvolucion({
+      raiz: join(sinFirma.raiz, 'trio-sin-firma'), genes, dominio: DOMINIO_ESTUDIO, clientes: [CLIENTE], libroDe: () => sinFirma.libro,
+      referenciaDe: () => ({ cat, preguntas, tableros, alertas: [], topeAdmin: null, detectaPersonales: detecta }),
+    })
+    const s = await sinFirmaTrio.propone(capsula)
+    await sinFirmaTrio.orq.quietas()
+    const fila = await sinFirmaTrio.orq.lee(INQUILINO, s.tareas[0]!.task_id)
     assert.equal(fila?.veredicto?.veredicto, 'rechazado')
     assert.match(gate(fila, 'esquema')?.evidencia ?? '', /no tiene la firma vigente del laboratorio/)
-  } finally { rmSync(l.raiz, { recursive: true, force: true }) }
+  } finally { rmSync(sinFirma.raiz, { recursive: true, force: true }) }
 })
 
 test('datos personales en el término: rechazo, y la evidencia nombra el tipo, no el dato (TAR-10)', async () => {

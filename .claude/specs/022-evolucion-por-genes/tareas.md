@@ -23,10 +23,12 @@
 - [x] **TAR-4 · Clave de equivalencia** (RF-19). Hecho cuando: misma clave para dos clientes con el mismo gene, código y
       entidad; distinta si cambia cualquiera de los tres; el término del cliente no la mueve. → La misma suite, en verde
       el 2026-12-26.
-- [ ] **TAR-5 · El gene `sustituye-metrica@1`** y la prueba que carga todos los genes de `genes/`. Hecho cuando: la
-      prueba corre en `npm run prueba:tools -- estudio-dashboards` y el laboratorio firmó el gene. → El gene y su
-      prueba existen; **falta la firma**: `npm --prefix tools/estudio-dashboards run huella:gene --
-      genes/sustituye-metrica.v1.json` da la huella que va en su campo `firma`.
+- [x] **TAR-5 · El gene `sustituye-metrica@1`** y la prueba que carga todos los genes de `genes/`. Hecho cuando: la
+      prueba corre en `npm run prueba:tools -- estudio-dashboards` y el laboratorio firmó el gene. → El laboratorio lo
+      firmó el 2026-12-27 con su propio comando, sobre la huella
+      `sha256:52ffba46a866d106eab5ce253e2bc52cec38a2689739acab4f2da4dd129cf023`, la misma desde la fase 1. `huella:gene` dice
+      «vigente». Con el gene del repo tal cual, el Supervisor aprueba la cápsula buena; a
+      una copia sin firma la rechaza en `esquema`.
 
 ## Fase 2 — La cápsula pasa o no pasa (criterio 2 de la spec)
 
@@ -65,9 +67,10 @@
       cápsula se rechaza, que es el lado seguro. Una entrada agregada después de la primera corrida pasa sin detectarse,
       también declarada: un nombre poco común, en minúsculas y sin contexto. La evidencia nombra el tipo, nunca el dato;
       sin detector, el gate no se ejecuta y es rechazo.
-- [ ] **TAR-11 · CDC de `reglas/evolucion.json`**, propuesta fuera de la bitácora. Hecho cuando: el laboratorio la firmó
-      y la entrada está en `BITACORA-CDC.md`. → Propuesta escrita en `docs/goals/evolucion-reglas-cdc.md`; **falta la
-      firma**.
+- [x] **TAR-11 · CDC de `reglas/evolucion.json`**, propuesta fuera de la bitácora. Hecho cuando: el laboratorio la firmó
+      y la entrada está en `BITACORA-CDC.md`. → El laboratorio la firmó el 2026-12-27, con capa A. Marcó la casilla y
+      escribió la firma en la propuesta con sus propios comandos, y la anexó a la bitácora; la entrada anexada es idéntica
+      a la firmada (`cmp`). El borrador queda en `docs/goals/evolucion-reglas-cdc.md`.
 
 ## Fase 3 — Activar y que se note (lo que la vuelve funcional)
 

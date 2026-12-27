@@ -1,10 +1,11 @@
 # Propuesta de CDC: las reglas del Supervisor del departamento `evolucion` (spec 022, TAR-11)
 
-> **Sin firmar.** Es un borrador para el laboratorio. Al firmarlo, la entrada de abajo se pega en
-> `.claude/gobernanza/BITACORA-CDC.md` con el commit y el `validate` del PR, y este documento queda como evidencia. Dentro
-> de la bitácora no hay ninguna entrada «pendiente».
+> **Firmada el 2026-12-27 por el laboratorio, con capa A.** La entrada firmada está al final de
+> `.claude/gobernanza/BITACORA-CDC.md`, y vale la de allí. Este documento queda como evidencia del borrador: aquí la
+> casilla y la firma siguen vacías a propósito.
 >
-> La firma la escribe el laboratorio. El agente no escribe «Aprobado por» ni marca la aprobación humana.
+> La firma la escribió el laboratorio con sus propios comandos. El agente no escribe «Aprobado por» ni marca la
+> aprobación humana.
 
 ## Lo que se firmaría
 
@@ -69,6 +70,7 @@
   - regresión ☑: capa A, `npm run regresion`, 212/212. La capa B no la corre el agente, y estas reglas no tocan ningún
     skill, prompt ni modelo;
   - `npm run verify:gobernanza` 181/181 ☑;
-  - `taskset -c 0-3 npm run validate` tras el último commit: su salida va en el PR;
+  - `taskset -c 0-3 npm run validate` tras el commit `e8587a50` ☑: 44/44 gates activos en verde (13 inactivos
+    declarados, que no cuentan), con `prueba:tools` y la suite del Estudio en 82; árbol `c10e345e9d56`;
   - aprobación humana ☐.
 - **Aprobado por**: (lo escribe el laboratorio al firmar)
