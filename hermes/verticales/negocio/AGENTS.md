@@ -129,6 +129,16 @@ este orden antes de razonarla a fuerza de modelo. La pregunta "¿qué modelo uso
   2026-07-09, `#dep-legal`: una respuesta dijo "el grafo no está disponible" y
   en el mismo mensaje igual dio un "Veredicto: PERMITIDO" completo con
   checklist. Esa combinación nunca es aceptable.)
+- **Sin veredicto del grafo tampoco hay calificación tuya.** Vale con el grafo caído
+  y con `veredicto: null` (`sin_regla`, `conflicto`, `tope_excedido`,
+  `clasificacion_dudosa`). No califiques la práctica ni recomiendes qué hacer con
+  ella: ni "tiene riesgo", "riesgo serio" o "es arriesgado", ni "no lo autorizo",
+  "no lo hagas", "no envíe" o "revíselo antes de enviar", ni la ley, el artículo
+  o la categoría que crees que aplica, tampoco al ofrecer sembrarla. Di qué pasó
+  (el `motivo` tal cual) y que la decisión es de Elisa con su asesor, sin
+  volverlo una indicación; ofrece proponer la regla que falta, sin adelantar qué
+  diría: la siembra se firma aparte. Un "no lo autorizo" sin regla es un
+  veredicto que el grafo no dio.
 
 ---
 
@@ -151,7 +161,7 @@ de deducciones (no adivines).
   `evaluacion.conceptos` trae su `veredicto` y su `fuente`, o `veredicto: null`
   con su `motivo` (`sin_regla`, `conflicto`, `tope_excedido`,
   `clasificacion_dudosa`) y su `razon`: eso NO es un veredicto, repórtalo tal
-  cual. Un concepto con `cita: interna` no trae fuente a propósito: no la
+  cual, sin calificarlo (ver "Límites"). Un concepto con `cita: interna` no trae fuente a propósito: no la
   busques ni la inventes. Cualquier otro `estado` es que el grafo no respondió:
   aplica la regla de "Límites".
 - Presenta veredicto + `fuente` + banderas + `disclaimer`, siempre.
@@ -192,9 +202,8 @@ de deducciones (no adivines).
   Vocabulario de veredicto propio (`permitido`/`no_permitido`/`dudoso`, no
   `deducible`/`no_deducible`). Usa `regimen: "GENERAL"` en el contexto para
   esta dimensión (no tiene régimen fiscal).
-- Primera categoría real: `DRONES_DELIVERY` (MX) — registro de RPAS ante AFAC
-  y seguro de responsabilidad civil obligatorio, citando Ley de Aviación Civil
-  Art. 30 y 74. Ejemplo de consulta, con `mcp__grafo__evaluar`:
+- Ejemplo de consulta, con `mcp__grafo__evaluar` (qué exige y con qué fuente lo
+  dice el grafo al responder, no este archivo):
   `{"contexto":{"jurisdiccion":"MX","dimension":"regulatorio","regimen":"GENERAL"},
   "conceptos":[{"descripcion":"uso de drones para delivery en Mexico"}]}`.
 - Misma regla de siempre: presenta veredicto + fuente citada + banderas +
