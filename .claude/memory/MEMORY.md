@@ -30,8 +30,9 @@
 - [Editor de landings](project/editor-de-landings.md) — PRP-014 en main (#300), Plano (PRP-015) por el #305; los pendientes son del laboratorio.
 - [Rutas públicas al desplegar](project/rutas-publicas-al-desplegar.md) — faltan rutas locales y registro.
 - [Oráculo Empresarial](project/oraculo-empresarial.md) — 1.5.0: zip autocontenido (`empaqueta:oraculo`), respaldo N0, `conectar`; no abre `reportes/`; MCP = CDC.
-- [Growth NOVA](project/growth-nova.md) — anuncios de Meta; AISIA de datos reales, anexos A (Meta) y B (clínica) y CDC del catálogo, firmados (13/12); faltan contrato y acuerdo; Turno 25, pendiente.
-- [Glosario de Meta](project/glosario-meta.md) — 449 fórmulas citadas; 3 CDC firmados (13/12): padrón, `AGENTS.md` y L9 en todo el repo; abierta: la tarjeta de tarifas.
+- [Growth NOVA](project/growth-nova.md) — anuncios de Meta; AISIA, sus anexos A y B y CDC del catálogo firmados (13/12); faltan contrato y acuerdo; Turno 25, pendiente.
+- [Glosario de Meta](project/glosario-meta.md) — 449 fórmulas citadas; 3 CDC firmados (13/12): padrón, `AGENTS.md` y L9.
+- [WhatsApp](project/ventas-whatsapp.md) — agencia; Turno 25 ante Meta (25/12).
 - [Servicio del grafo](project/servicio-del-grafo.md) — en `main`; herramientas mínimas: 7 y 8 medidas, falta validate y firma; Hermes no va a Cloudflare; falta el trío.
 - [Descubrimiento](project/descubrimiento.md) — PRP-023 aprobado; fase 1 en la rama `descubrimiento/app` (worktree); falta validate, navegador y firmar el CDC.
 
@@ -45,4 +46,4 @@
 - [Origen de la gobernanza](reference/material-origen-gobernanza.md) — los 9 docs de Hermes OS: qué se conservó.
 
 ## Archivo
-- [Goals cerrados](MEMORY-archivo.md) — 27 notas (Soporte SAP, dictado, Hermes, Ágora, clínica…): ábrelo al retomar uno.
+- [Goals cerrados](MEMORY-archivo.md) — 26 notas (Soporte SAP, dictado, Hermes, Ágora, clínica…): ábrelo al retomar uno.

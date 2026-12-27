@@ -1,7 +1,8 @@
 /**
  * El cronómetro de ventanas de una conversación: cuánto queda de la de atención (24 h desde el
- * último mensaje del cliente), de la entrada gratis (72 h de un anuncio Click-to-WhatsApp) y del
- * plazo para contestar un anuncio y abrirla, y qué costaría el SIGUIENTE mensaje libre. Sirve para
+ * último mensaje del cliente), de la entrada gratis (hasta 7 días tras contestar un anuncio
+ * Click-to-WhatsApp) y del plazo para contestar un anuncio y abrirla, y qué costaría el SIGUIENTE
+ * mensaje libre. Sirve para
  * dos cosas: que el dueño conteste a tiempo (después, solo plantilla y cobrada) y que el sistema
  * no pague de más por contestar tarde.
  */
@@ -13,7 +14,7 @@ export type CostoSiguiente = 'gratis_anuncio' | 'cupo_o_utilidad' | 'solo_planti
 export interface Cronometro {
   atencion: { abierta: boolean; restanteMs: number; cierraEn: number | null };
   entradaGratis: { abierta: boolean; restanteMs: number; cierraEn: number | null };
-  /** Un anuncio aún sin responder: contestar antes de `vence` abre 72 h gratis. */
+  /** Un anuncio aún sin responder: contestar antes de `vence` abre la entrada gratis (hasta 7 días). */
   anuncioPorResponder: { restanteMs: number; vence: number } | null;
   siguiente: CostoSiguiente;
   /** Aviso para el dueño cuando algo cierra en menos de `UMBRAL_AVISO`. */
@@ -38,9 +39,9 @@ export function cronometro(v: Ventanas, ahora: number): Cronometro {
   const anuncioPorResponder = venceAnuncio !== null && ahora < venceAnuncio ? { restanteMs: venceAnuncio - ahora, vence: venceAnuncio } : null;
   const siguiente: CostoSiguiente = fep || anuncioPorResponder ? 'gratis_anuncio' : csw ? 'cupo_o_utilidad' : 'solo_plantilla';
   let aviso: string | null = null;
-  if (anuncioPorResponder && anuncioPorResponder.restanteMs < UMBRAL_AVISO) aviso = `Contesta antes de ${formatoRestante(anuncioPorResponder.restanteMs)}: vino de un anuncio y responder a tiempo abre 72 h gratis.`;
+  if (anuncioPorResponder && anuncioPorResponder.restanteMs < UMBRAL_AVISO) aviso = `Contesta antes de ${formatoRestante(anuncioPorResponder.restanteMs)}: vino de un anuncio y responder a tiempo abre hasta 7 días gratis.`;
   else if (csw && cierraCsw !== null && cierraCsw - ahora < UMBRAL_AVISO && !fep) aviso = `La ventana de 24 h cierra en ${formatoRestante(cierraCsw - ahora)}: después solo se le puede escribir con plantilla (cobrada).`;
-  else if (fep && cierraFep !== null && cierraFep - ahora < UMBRAL_AVISO) aviso = `La entrada gratis de 72 h cierra en ${formatoRestante(cierraFep - ahora)}.`;
+  else if (fep && cierraFep !== null && cierraFep - ahora < UMBRAL_AVISO) aviso = `La entrada gratis cierra en ${formatoRestante(cierraFep - ahora)}.`;
   return {
     atencion: { abierta: csw, restanteMs: csw && cierraCsw !== null ? cierraCsw - ahora : 0, cierraEn: cierraCsw },
     entradaGratis: { abierta: fep, restanteMs: fep && cierraFep !== null ? cierraFep - ahora : 0, cierraEn: cierraFep },

@@ -1,7 +1,7 @@
 /**
  * La plataforma de Meta, simulada: lo que la app VE de Meta (webhooks firmados) y lo que la app
  * LLAMA (Graph API: mensajes, QR, Conversions API), con las reglas de Meta que importan al negocio:
- * ventanas de 24 h y 72 h, precio por mensaje, límites de los mensajes interactivos, plantillas
+ * ventanas de 24 h y de entrada gratis (hasta 7 días), precio por mensaje, límites de los mensajes interactivos, plantillas
  * registradas, catálogo, Flows publicados y el Administrador de anuncios.
  *
  * Cada forma sale de la documentación consultada el 2026-09-30 (ver `meta/*.ts`). Lo que el

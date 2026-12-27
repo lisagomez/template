@@ -1,6 +1,38 @@
-# Ventas IA WhatsApp: goal construido
+# WhatsApp: vendedor IA y modo agencia
 
-**Al día al:** 2026-10-14
+**Al día al:** 2026-12-26
+
+> **25/12, el modo agencia:** el laboratorio quiere operar WhatsApp Business por API **como agencia** que maneja los
+> WhatsApp de sus clientes. El diagnóstico de ese día:
+> - Las piezas existen, pero para el modelo vendedor/BSP.
+> - Falta elegir la ruta con Meta: Tech Provider, Reseller o un BSP de terceros.
+> - La plataforma t25 (workspaces por cliente) y esta herramienta no se conocen.
+> - No hay bandeja multicliente ni plantillas o campañas.
+> - Persistencia en JSON, la bóveda en memoria (P-02) y el LLM real sin medir.
+> - C3 y C4 hay que rehacerlos para el modelo agencia, y falta un contrato de encargado con cada cliente: el daño a
+>   sus contactos no lo firma nadie (límite de C5).
+> - El negocio lo decide el laboratorio: qué vende la agencia, el precio, el primer cliente y el KPI.
+>
+> **Lo hecho el 25/12:**
+> - turno25.com, verificado como dominio del portafolio Turno25.
+> - La verificación del negocio, enviada como persona física; Meta estimó unos 2 días y el resultado está pendiente.
+> - Lo aprendido (constancia del SAT, dos pasos primero en la cuenta propia, la etiqueta que no se borra), en
+>   `piloto/ALTA-EN-META.md` §1 bis.
+> - Los interruptores de «Data sharing», apagados (C4).
+> - El pie y la etiqueta del sitio entraron con el #473, fusionado el 26/12.
+>
+> **26/12:** la rama `ventas-whatsapp/fep-7-dias` esperó del 13/12 sin PR (nadie corrió `~/pr-fep.sh`). Ese día se
+> le mezcló `main`, se le sumó lo del 25/12 y entró a `main` por el #474. La spec del modo agencia se aprobó ese
+> mismo día: ver el final de esta nota.
+
+> 13/12: la entrada gratis por anuncio pasó de 72 h al tope de 7 días (rama `ventas-whatsapp/fep-7-dias`; el
+> simulador usa el tope entero y leer `conversation.expiration_timestamp` en el canal real sigue pendiente). La
+> lista del alta en Meta, verificada contra la documentación oficial, está en `piloto/ALTA-EN-META.md`, con cinco
+> cambios de Meta que el código aún no recoge: el código de Embedded Signup vive 5 min (no 30 s), el flujo v5
+> empieza por el número y separa la cuenta de WhatsApp de la Messaging account, Access Verification se retiró, el
+> cupo de 1,000 ya está en la página oficial (P-06) y el crédito en MXN se contradice entre páginas. Ese día se
+> recomendó no abrir WhatsApp, CRM ni Muse (API de Muse Spark sin confirmar) sin pyme piloto: el nicho elegido el
+> 29/11 es la evidencia fiscal por despachos; la puerta sería un despacho que pida recibir documentos por WhatsApp.
 
 > Vendedor con IA en WhatsApp para pymes — goal fases 0-3 CONSTRUIDO el 2026-09-30 en la rama ventas_ia_waba (worktree), mergeado en #195 (01/10); líneas N-01 números y N-02 BSP propio; qué quedó pendiente para el piloto
 >
@@ -42,3 +74,27 @@ cuenta «0 pruebas» porque busca `ℹ pass` y `node --test` sin TTY emite TAP; 
 **Contrato de WhatsApp: PENDIENTE por decisión del laboratorio (14/10).** Para cuando se retome con `/new-app`: el material está en `docs/goals/ventas-ia-waba.md`, la investigación y `tools/ventas-whatsapp/piloto/`; solo faltan 5 decisiones del laboratorio: costo actual (ventas perdidas por no contestar), KPI (conversión chat→pago o primera respuesta sin humano, meta tras medir), pyme piloto (P-08), cobro (vendedor, N-01 números, N-02 margen BSP; tarifa oficial MXN P-05; crédito de Meta sin MXN) y retención (P-07, define el respaldo). Conectar un número real exige además firmar C3 y C4 (paso 1 de 13 del checklist).
 
 **2026-10-14:** el conteo TAP de `prueba-tools.mjs` quedó arreglado en el PR #265 (lee `ℹ pass` y `# pass`, suma, y sin resumen dice «sin conteo»). Ojo: `npm run prueba:tools` suelto con `dist/` desfasados da rojo de entorno; `npm run prepara:gate` antes.
+
+**2026-12-26, la spec del modo agencia:** la 036 se enmendó con el modo agencia (RF-97 a RF-143; RF-15, RF-81 y
+RF-90 corregidos por los cambios de Meta), y el laboratorio la aprobó el mismo día. Lo decidido:
+- Un bot con IA por cliente, como Tech Provider: cada cliente le paga a Meta con su tarjeta.
+- Los traspasos los contesta el cliente en su teléfono; la agencia no atiende chats.
+- Sin giros regulados.
+- El texto se guarda 30 días; la ficha por contacto se borra a los 6 meses sin escribir.
+- Entre clientes, y para afinar un modelo, solo casos sintéticos: el texto real no sale de su cliente (límite de
+  C5, no se firma).
+Sus dudas abiertas, entre ellas el canal del aviso de traspaso, quién aprueba un cambio del bot, el cobro de la
+agencia, el primer cliente y el KPI, están al final de la spec. Lo siguiente es el plan (C3 va ahí).
+
+**2026-12-26, el plan del modo agencia (propuesto, sin aprobar):** va al final de `plan.md` de la 036, en nueve
+fases, con el C3 del modo agencia en borrador y las tareas TAR-34 a TAR-47. Al mapear el código salieron cuatro
+cosas que ya pasan, y la fase 1 las cierra antes que nada nuevo:
+- el teléfono de quien escribe llega al proveedor de IA dentro del pedido;
+- el seudónimo de una persona es el mismo en todos los clientes;
+- una plantilla desconocida se cobra como utilidad, así que nada frena el marketing;
+- la guarda del canal real se salta con `graph.facebook.com.`.
+Atacante nuevo en el C3: O10, la persona de la agencia, que puede usar el filtro de 8 palabras como oráculo.
+Al revisar el plan, el laboratorio decidió quién aprueba un cambio del bot (segunda enmienda de la spec, RF-144 a
+RF-156): lo decide el tipo de cambio, que calcula el código. Los ajustes los aprueba la agencia; los datos del negocio,
+el cliente (si él lo pidió, su pedido cuenta); el comportamiento, otra persona de la agencia. Volver atrás y frenar
+un tema son inmediatos. El plan entero sigue pendiente de aprobación (TAR-34).
