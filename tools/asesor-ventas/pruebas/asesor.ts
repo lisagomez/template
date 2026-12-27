@@ -1,8 +1,3 @@
-/**
- * Pruebas del cerebro de asesoria. Sin red, sin modelos: una reunion de discovery de fixture
- * pasa por el motor y se verifica lo que importa — la REGLA DE ORO (todo insight cita
- * evidencia), el score con desglose, las acciones/riesgos, y el determinismo.
- */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -28,7 +23,6 @@ const reunion: Reunion = {
   ],
 };
 
-// Turnos diarizados (lo que entregan voz + dictado). Cliente = Luis, interno = Ana.
 const transcripcion: Transcripcion = {
   id: 't1',
   reunionId: 'r1',
@@ -65,11 +59,9 @@ test('extrae los insights esperados de un discovery real', () => {
   assert.ok(cats.has('pain'), 'debe detectar el pain');
   assert.ok(cats.has('objecion'), 'debe detectar la objeción de precio');
   assert.ok(cats.has('proximo_paso'), 'debe detectar el próximo paso');
-  // El "te mando ... el jueves" es una acción con fecha textual.
   const acc = acciones.find((a) => /jueves/.test(a.fechaTexto ?? ''));
   assert.ok(acc, 'debe extraer la acción con fecha "el jueves"');
   assert.equal(acc?.responsable, 'Luis');
-  // Una objeción registrada ⇒ riesgo de objeción sin respuesta.
   assert.ok(riesgos.some((r) => r.tipo === 'objecion_sin_respuesta'), 'la objeción debe generar riesgo');
 });
 
@@ -79,7 +71,6 @@ test('score: total 0..100 con desglose, y el turno inaudible se cuenta pero no s
   assert.ok(score.total >= 0 && score.total <= 100, 'total en rango');
   assert.equal(score.dimensiones.length, pb.dimensiones.length, 'una fila por dimensión del playbook');
   assert.equal(score.conducta.segmentosInaudibles, 1, 'el segmento de confianza 0.2 cuenta como inaudible');
-  // El problema tiene causa ("porque cada quien...") ⇒ dimensión problema cubierta.
   assert.equal(score.dimensiones.find((d) => d.dimension === 'problema')?.estado, 'cubierta');
 });
 
