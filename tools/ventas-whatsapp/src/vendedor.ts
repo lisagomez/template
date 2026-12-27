@@ -25,14 +25,14 @@ import { agenteCitas } from './dominios/citas.js';
 import { agenteSoporte } from './dominios/soporte.js';
 import { agenteVentas } from './dominios/ventas.js';
 import { agenteAtribucion } from './atribucion/dominio.js';
-import { tableroDelDueno } from './atribucion/tablero.js';
-import { cronometro } from './meta/cronometro.js';
-import { creaTrazabilidad, verificaAnclas, type AlmacenAnclas, type Ancla, type Eslabon, type Trazabilidad } from './trazabilidad/cadena.js';
+import { creaTrazabilidad, type Eslabon, type Trazabilidad } from './trazabilidad/cadena.js';
 import { partesDeReferencia, type ConectorPagos } from './dominios/pagos.js';
 import { atiendeEndpointFlows } from './flows/endpoint.js';
-import { aplicaFrontera, bloqueaContacto, evaluaFrontera } from './agente/frontera.js';
+import { aplicaFrontera, evaluaFrontera } from './agente/frontera.js';
 import { idConversacionDe, nuevaConversacion } from './agente/conversacion.js';
 import { revisaPlantilla, type RespaldoPlantilla } from './agente/plantillas.js';
+import { creaPanel } from './panel.js';
+import { creaVigilancia, type Avisos } from './agencia/vigilancia.js';
 
 const ETIQUETA = /\[([A-Z0-9-]{2,20})\]/;
 
@@ -56,6 +56,8 @@ export interface OpcionesVendedor {
   optimizacion?: Partial<Optimizacion>;
   /** Cadena de hashes por inquilino. Sin llave, no hay cadena (y el panel lo dice). */
   trazabilidad?: { llaveHuella: string };
+  /** Modo agencia: los avisos fuera del chat al cliente y a la agencia (RF-105 y RF-107). */
+  avisos?: Avisos;
 }
 
 /** Las tareas que cambian algo (las de solo lectura no se encadenan: la cadena no es un log de consultas). */
@@ -84,6 +86,7 @@ export function creaVendedor(o: OpcionesVendedor) {
   const reloj = o.reloj ?? relojDelSistema;
   const ids = o.ids ?? idsAleatorios();
   const tarjeta = o.tarjeta ?? TARJETA_LABORATORIO;
+  const vigila = creaVigilancia({ almacen: o.almacen, reloj, tarjeta, ...(o.avisos ? { avisos: o.avisos } : {}) });
   const cola: Array<{ evento: EventoCanal; lote: string }> = [];
   const durable = o.colaDurable ?? colaEnMemoria();
   const faltanDelLote = new Map<string, number>();
@@ -141,16 +144,19 @@ export function creaVendedor(o: OpcionesVendedor) {
     // RF-141: del negocio solo salen plantillas de utilidad con su pedido o cita; las demás no llegan a Meta.
     const rechazo = m.tipo === 'plantilla' ? await revisaPlantilla(m.nombre, respaldo, conv, datos) : null;
     if (rechazo) { await bitacora(datos, conv.id, 'plantilla_rechazada', rechazo); return conv; }
+    if (i.agencia && await vigila.bloqueado(i.id)) { await bitacora(datos, conv.id, 'sin_envio', 'en pausa por falta de pago: no se reintenta (RF-106)'); return conv; }
     const ahora = reloj();
     const categoria: CategoriaPrecio = m.tipo === 'plantilla' ? 'utility' : 'service';
-    const d = decidePrecio({ categoria, ventanas: conv.ventanas, ahora, pais: paisDeWaId(conv.waId), servicioEnElMes: await servicioEnElMes(datos, ahora), tarjeta });
+    const servicio = await servicioEnElMes(datos, ahora);
+    const d = decidePrecio({ categoria, ventanas: conv.ventanas, ahora, pais: paisDeWaId(conv.waId), servicioEnElMes: servicio, tarjeta });
     if (!d.permitido) { metricas.rechazadosPorVentana++; await bitacora(datos, conv.id, 'fuera_de_ventana', d.errorMeta?.titulo ?? ''); return conv; }
     const r = await o.graph.enviaMensaje(i.canal.phoneNumberId, aCuerpoGraph(conv.waId, m));
-    if (!r.ok) { await bitacora(datos, conv.id, 'envio_fallido', `${r.codigo}: ${r.error}`); return conv; }
+    if (!r.ok) { await bitacora(datos, conv.id, 'envio_fallido', `${r.codigo}: ${r.error}`); await vigila.trasFallar(i.id, r.codigo, r.error); return conv; }
     await datos.guarda('mensajes', r.wamid, {
       wamid: r.wamid, conversacionId: conv.id, waId: conv.waId, direccion: 'saliente', autor, tipo: m.tipo, resumen: resumeMensaje(m),
       instante: ahora, costoEstimadoMicros: d.costoMicros, categoria,
     });
+    if (categoria === 'service' && i.agencia) await vigila.trasEnviar(i.id, servicio + 1);
     if (traza) void traza.registra(i.id, 'MENSAJE_SALIENTE', r.wamid, resumeMensaje(m), { tipo: m.tipo, categoria, costoEstimadoMicros: d.costoMicros, conversacion: conv.id }, autor);
     for (const e of huerfanos.get(r.wamid) ?? []) await aplicaEstado(datos, e);
     huerfanos.delete(r.wamid);
@@ -229,7 +235,9 @@ export function creaVendedor(o: OpcionesVendedor) {
       ...m, ...(avanza ? { estado: e.estado } : {}),
       ...(e.precio ? { precio: e.precio, costoMicros: e.precio.billable ? tarifa : 0 } : {}),
     });
-    if (e.estado === 'failed') await bitacora(datos, m.conversacionId, 'entrega_fallida', (e.errores ?? []).map((x) => `${x.codigo}: ${x.titulo}`).join('; '));
+    if (e.estado !== 'failed') return;
+    await bitacora(datos, m.conversacionId, 'entrega_fallida', (e.errores ?? []).map((x) => `${x.codigo}: ${x.titulo}`).join('; '));
+    for (const x of e.errores ?? []) await vigila.trasFallar(datos.inquilinoId, x.codigo ?? 0, x.titulo ?? '');
   }
 
   async function procesaEco(e: EcoDelDueno) {
@@ -257,7 +265,9 @@ export function creaVendedor(o: OpcionesVendedor) {
         const datos = o.almacen.de(tenant);
         if (traza) void traza.registra(tenant, 'CANAL', e.evento, e, { evento: e.evento }, 'sistema');
         if (e.evento === 'PARTNER_REMOVED') {
-          await o.almacen.guardaInquilino({ ...i, estado: 'pausado', motivoPausa: `la pyme desconectó la plataforma desde la app (${e.iniciadoPor ?? '¿?'})` });
+          const motivoPausa = `la pyme desconectó la plataforma desde la app (${e.iniciadoPor ?? '¿?'})`;
+          if (i.agencia) await vigila.pausa(i, { motivo: 'canal', detalle: motivoPausa, en: reloj() });
+          else await o.almacen.guardaInquilino({ ...i, estado: 'pausado', motivoPausa });
           await alerta(datos, 'grave', 'Canal desconectado (PARTNER_REMOVED): los envíos del negocio quedan pausados. Reconecta desde la app de WhatsApp Business.');
         } else if (e.evento === 'ACCOUNT_RECONNECTED') {
           const activo: Inquilino = { ...i, estado: 'activo' };
@@ -380,117 +390,9 @@ export function creaVendedor(o: OpcionesVendedor) {
     },
     panel: creaPanel({ almacen: o.almacen, bus, reloj, enviaSaliente, tarjeta, traza }),
     trazabilidad: traza,
+    /** La del modo agencia: `creaAgencia` usa esta misma, para que una pausa se avise igual venga de donde venga. */
+    vigilancia: vigila,
   };
 }
 
 export type Vendedor = ReturnType<typeof creaVendedor>;
-
-interface DepsPanel {
-  traza: Trazabilidad | null;
-  almacen: Almacen;
-  bus: BusA2A;
-  reloj: Reloj;
-  tarjeta: TarjetaDeTarifas;
-  enviaSaliente: (i: Inquilino, d: AlmacenInquilino, c: Conversacion, m: MensajeSaliente, a: 'agente' | 'dueno' | 'sistema') => Promise<Conversacion>;
-}
-
-/** Lo que el dueño hace desde su panel. Cada acción va acotada a SU inquilino. */
-function creaPanel(d: DepsPanel) {
-  const pide = (tenant: string, dominio: string, skill: string, datos: Record<string, unknown>) =>
-    d.bus.envia(dominio, { tenant, contextId: 'ctx_panel', skill, datos, messageId: `panel:${skill}:${d.reloj()}:${Math.random().toString(36).slice(2)}` });
-  return {
-    async bandeja(tenant: string) {
-      const datos = d.almacen.de(tenant);
-      const [casos, conversaciones, mensajes, alertas] = await Promise.all([datos.lista('casos'), datos.lista('conversaciones'), datos.lista('mensajes'), datos.lista('alertas')]);
-      return {
-        casos: casos.filter((c) => c.estado !== 'liberado').sort((a, b) => b.abiertoEn - a.abiertoEn).map((c) => {
-          const conversacion = conversaciones.find((x) => x.id === c.conversacionId);
-          return {
-            ...c,
-            conversacion,
-            ventana: conversacion ? cronometro(conversacion.ventanas, d.reloj()) : null,
-            mensajes: mensajes.filter((m) => m.conversacionId === c.conversacionId).sort((a, b) => a.instante - b.instante),
-          };
-        }),
-        pausadasPorEco: conversaciones.filter((c) => c.estado === 'pausada_eco'),
-        alertas: alertas.sort((a, b) => b.instante - a.instante).slice(0, 20),
-      };
-    },
-    /**
-     * El cronómetro, del lado del dueño: por cada conversación que lleva él (o que tiene un pedido
-     * sin pagar), si una ventana cierra en menos de 2 h, una alerta — una sola vez por ventana.
-     */
-    async revisaVentanas(tenant: string) {
-      const datos = d.almacen.de(tenant);
-      const ahora = d.reloj();
-      const [conversaciones, pedidos] = await Promise.all([datos.lista('conversaciones'), datos.lista('pedidos')]);
-      const conPendiente = new Set(pedidos.filter((p) => p.estado === 'carrito' || p.estado === 'por_pagar').map((p) => p.conversacionId));
-      const avisos: string[] = [];
-      for (const c of conversaciones) {
-        if (c.estado === 'agente' && !conPendiente.has(c.id)) continue;
-        const cr = cronometro(c.ventanas, ahora);
-        const cierre = cr.anuncioPorResponder?.vence ?? (cr.entradaGratis.abierta ? cr.entradaGratis.cierraEn : cr.atencion.cierraEn);
-        if (!cr.aviso || cierre === null || c.avisoVentanaHasta === cierre) continue;
-        const texto = `+${c.waId}: ${cr.aviso}`;
-        const id = `alerta_ventana_${c.id}_${cierre}`;
-        await datos.guarda('alertas', id, { id, instante: ahora, nivel: 'aviso', texto });
-        await datos.guarda('conversaciones', c.id, { ...c, avisoVentanaHasta: cierre });
-        avisos.push(texto);
-      }
-      return avisos;
-    },
-    tomaCaso: (tenant: string, casoId: string) => pide(tenant, 'soporte', 'tomar_caso', { casoId }),
-    async responde(tenant: string, conversacionId: string, texto: string) {
-      const i = await d.almacen.inquilino(tenant);
-      const datos = d.almacen.de(tenant);
-      const conv = await datos.lee('conversaciones', conversacionId);
-      if (!i || !conv) return { ok: false as const, error: 'no existe' };
-      if (conv.estado !== 'humano') return { ok: false as const, error: 'toma el caso antes de responder' };
-      await datos.guarda('conversaciones', conv.id, await d.enviaSaliente(i, datos, conv, { tipo: 'texto', texto }, 'dueno'));
-      return { ok: true as const };
-    },
-    async liberaCaso(tenant: string, casoId: string) {
-      const t = await pide(tenant, 'soporte', 'liberar_caso', { casoId });
-      const caso = artefacto(t, 'caso') as { conversacionId: string } | undefined;
-      if (caso) {
-        const datos = d.almacen.de(tenant);
-        const conv = await datos.lee('conversaciones', caso.conversacionId);
-        if (conv) await datos.guarda('conversaciones', conv.id, { ...conv, estado: 'agente', fallosComprension: 0, turnos: 0, tokens: 0 });
-      }
-      return t;
-    },
-    async liberaPausa(tenant: string, conversacionId: string) {
-      const datos = d.almacen.de(tenant);
-      const conv = await datos.lee('conversaciones', conversacionId);
-      if (conv && d.traza) void d.traza.registra(tenant, 'ACCION_DUENO', conversacionId, { accion: 'liberar_pausa' }, { accion: 'liberar_pausa' }, 'dueno');
-      if (conv?.estado === 'pausada_eco') { const libre: Conversacion = { ...conv, estado: 'agente' }; delete libre.pausadaHasta; await datos.guarda('conversaciones', conv.id, libre); }
-    },
-    /** Lista de bloqueo del dueño (`motivo` nulo desbloquea); queda en la cadena como acción del dueño. */
-    async bloquea(tenant: string, conversacionId: string, motivo: string | null) {
-      const c = await bloqueaContacto(d.almacen.de(tenant), conversacionId, d.reloj(), motivo);
-      if (c && d.traza) void d.traza.registra(tenant, 'ACCION_DUENO', conversacionId, { accion: motivo ? 'bloquear' : 'desbloquear' }, { accion: motivo ? 'bloquear' : 'desbloquear' }, 'dueno');
-      return c;
-    },
-    sincronizaCatalogo: (tenant: string, csv: string) => pide(tenant, 'catalogo', 'sincronizar_csv', { csv }),
-    creaQr: (tenant: string, etiqueta: string, mensaje: string) => pide(tenant, 'atribucion', 'crear_qr', { etiqueta, mensaje }),
-    registraGasto: (tenant: string, campanaId: string, nombre: string, gastoCentavos: number, anuncios: string[]) => pide(tenant, 'atribucion', 'registrar_gasto', { campanaId, nombre, gastoCentavos, anuncios }),
-    reintentaConversiones: (tenant: string) => pide(tenant, 'atribucion', 'reintentar', {}),
-    concilia: (tenant: string) => pide(tenant, 'pedidos', 'conciliar', {}),
-    tablero: (tenant: string) => tableroDelDueno(d.almacen.de(tenant), d.tarjeta),
-    /**
-     * Integridad de la cadena del inquilino: se recorre entera y se compara contra sus anclas.
-     * `anclas` y `verificaFirma` vienen de fuera: el inquilino no escribe donde viven.
-     */
-    async integridad(tenant: string, anclas?: AlmacenAnclas, verificaFirma?: (a: Omit<Ancla, 'firma'>, firma: string) => boolean) {
-      if (!d.traza) return { activa: false as const };
-      await d.traza.drena();
-      const eslabones = await d.almacen.de(tenant).lista('cadena');
-      const cadena = await d.traza.verifica(tenant);
-      const conAnclas = anclas && verificaFirma ? verificaAnclas(eslabones, await anclas.anclas(tenant), verificaFirma) : null;
-      return { activa: true as const, cadena, anclas: conAnclas };
-    },
-    /** Alta de un inquilino (la app solo lo permite en el laboratorio; la fase 4 es Embedded Signup). */
-    alta: (i: Inquilino) => d.almacen.guardaInquilino(i),
-    inquilino: (tenant: string) => d.almacen.inquilino(tenant),
-  };
-}

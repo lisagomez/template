@@ -42,3 +42,5 @@ export * from './bsp/alta.js';
 export * from './bsp/liga.js';
 export * from './bsp/facturacion.js';
 export * from './vendedor.js';
+export * from './agencia/vigilancia.js';
+export * from './agencia/encendido.js';

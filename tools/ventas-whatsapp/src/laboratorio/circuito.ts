@@ -33,6 +33,8 @@ export interface OpcionesCircuito {
   optimizacion?: OpcionesVendedor['optimizacion'];
   /** Cadena de hashes encendida por omisión en el laboratorio. */
   sinTrazabilidad?: boolean;
+  /** Modo agencia: los avisos fuera del chat (RF-105 y RF-107). */
+  avisos?: OpcionesVendedor['avisos'];
 }
 
 export interface DepsRemotos {
@@ -70,7 +72,7 @@ export function creaCircuito(o: OpcionesCircuito = {}) {
   vendedorRef = creaVendedor({
     almacen, graph: meta.graph, pagos: procesador.conector, modelo: o.modelo ?? modeloSimulado(), secretos, llavePrivadaFlows: privateKey,
     dominiosLiga: [DOMINIO_PAGOS_SIMULADO], reloj, ids: idsSecuenciales(), ...(remotos ? { remotos } : {}), ...(o.optimizacion ? { optimizacion: o.optimizacion } : {}),
-    ...(o.sinTrazabilidad ? {} : { trazabilidad: { llaveHuella: 'llave-huellas-laboratorio' } }),
+    ...(o.sinTrazabilidad ? {} : { trazabilidad: { llaveHuella: 'llave-huellas-laboratorio' } }), ...(o.avisos ? { avisos: o.avisos } : {}),
   });
 
   const alta = async (fabrica: (c: Inquilino['canal']) => Inquilino, n: number, csv: string) => {

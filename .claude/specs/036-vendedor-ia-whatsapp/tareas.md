@@ -134,9 +134,11 @@
       no arrancan sin la declaración; el almacén puede borrar.
       Evidencia: `tools/ventas-whatsapp/pruebas/agencia-fugas.ts`, 8 pruebas, y seis contrapruebas que la ponen en rojo,
       una por arreglo; el paquete da 108 en verde el 2026-12-27.
-- [ ] **TAR-37 · Fase 2, alta y encendido.** (RF-97 a RF-107)
+- [x] **TAR-37 · Fase 2, alta y encendido.** (RF-97 a RF-107)
       Hecho cuando: cada RF tiene su prueba, un cliente con un requisito pendiente no enciende y dice cuál, y la falta de
       pago pausa sin reintentar.
+      Evidencia: `tools/ventas-whatsapp/pruebas/agencia-alta.ts`, una prueba por RF más la del aviso de un pago tras la
+      pausa, y doce contrapruebas que la ponen en rojo; el paquete da 120 en verde el 2026-12-27.
 - [ ] **TAR-38 · Fase 3, traspasos al teléfono.** (RF-108 a RF-111)
       Hecho cuando: el traspaso avisa fuera del chat sin texto de la conversación, fuera de horario dice a qué hora
       contestan y el recordatorio sale una sola vez, y ninguna si el dueño ya contestó.

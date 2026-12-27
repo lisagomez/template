@@ -232,6 +232,38 @@ implementación y la de precios.
   (sin la vista, el id sin inquilino, el seudónimo sin inquilino, sin revisar la plantilla, la guarda de antes y un
   borrado que no borra), y cada una pone en rojo su prueba.
 
+**Fase 2, alta y encendido (2026-12-27, TAR-37).** RF-97 a RF-107, en `agencia/encendido.ts`, `agencia/vigilancia.ts`
+y el BSP.
+- El panel del dueño salió de `vendedor.ts` a `panel.ts`, sin cambiar nada: el archivo estaba en 496 líneas y esta
+  fase le suma la vigilancia.
+- Que un alta es de la agencia lo dice la liga, firmada (`LigaAlta.agencia`), no el navegador. Con ella, el alta es
+  Tech Provider aunque el BSP opere a otras pymes como Solution Partner (RF-98), y antes de canjear el código se
+  revisa RF-97: ni un número del pool, ni el portafolio de la agencia, ni el portafolio o el número de otro cliente.
+  La cuenta ya la cuidaba `completa`.
+- El cliente queda en pausa «sin encender» al darse de alta, no por falta de tarjeta: sin ella Meta le entrega el
+  cupo de servicio. Eso cierra, para la agencia, el tercer hueco de forma de arriba (`bsp/alta.ts:191`); la pyme de
+  N-02 sigue como estaba. Poner la tarjeta (`confirmaMetodoPago`) no enciende el bot de la agencia.
+- RF-99 usa una lista cerrada de giros que se pueden declarar: un texto libre como «clínica» esquivaría el rechazo.
+- RF-102 pide las tres casillas (asistente con IA, revisión de la agencia, ficha por contacto) y dice cuál falta.
+- RF-103 se revisa al encender. Brecha: cambiar el modelo por el real con bots ya encendidos no los apaga; ese
+  cambio es un CDC del routing y un reinicio, y el encendido siguiente sí lo exige.
+- RF-104 cuenta toda alta que canjeó el código: qué cuenta Meta exactamente no se verificó, y contar de más solo hace
+  esperar. El límite es una opción del BSP (`limiteAltas`); los 200 tras la verificación del negocio son otro valor.
+- RF-105 cuenta con el contador que ya tenía el vendedor (salientes de servicio del mes), que incluye los gratis por
+  anuncio: puede avisar antes, nunca después. Un aviso por mes de facturación.
+- RF-106: el 131042 está en la página de códigos de error de Meta (leída el 2026-12-27: «There was an error related to
+  your payment method»), que no dice si llega en la respuesta o en el webhook. Se atienden los dos y el simulador
+  simula los dos. Por webhook, lo que el turno ya mandó no se recupera. Tras la pausa no sale nada, ni el aviso de un
+  pago que llega después. Se enciende otra vez a mano.
+- El `AvisoAlCliente` del plan quedó como `Avisos`, con dos destinos, porque RF-105 avisa al cliente y a la agencia.
+  Se inyecta: el canal sigue abierto en la duda de RF-109. Toda pausa de un cliente de la agencia avisa (RF-107),
+  también la de `PARTNER_REMOVED`; la de «sin encender» no, porque nunca estuvo encendido.
+- Fuera de esta fase: que cada registro y cada encendido vayan a la cadena (fase 5), la pantalla (fase 8) y dónde
+  vive el compromiso de no entrenar en la app (configuración, fase 8).
+- Pruebas: 120 en verde, las 108 de antes más 12 en `pruebas/agencia-alta.ts`. Doce contrapruebas, una por requisito
+  y otra por el bloqueo tras la pausa. La del bloqueo no caía al principio: la prueba no pasaba por un envío que no
+  fuera respuesta, y se añadió el del pago que llega después.
+
 ### Modelo de amenazas del modo agencia (C3) — BORRADOR, sin firmar
 
 > Extiende el C3 del laboratorio (`tools/ventas-whatsapp/piloto/C3-modelo-de-amenazas-BORRADOR.md`), que sigue valiendo

@@ -59,6 +59,26 @@ export interface Inquilino {
   motivoPausa?: string;
   /** `true`: datos sintéticos y declarados, este negocio no existe. `false`: un cliente real de la agencia. */
   ficticio: boolean;
+  /** Solo los clientes del modo agencia (RF-97 a RF-107): lo que falta para encender y lo que vigila su cupo. */
+  agencia?: DatosAgencia;
+}
+
+/** Un requisito cumplido: quién lo registró, cuándo y la huella SHA-256 del documento. Nunca el documento. */
+export interface Constancia { por: string; en: number; huella: string }
+
+export interface DatosAgencia {
+  /** RF-101: el contrato de encargado, firmado. */
+  contrato?: Constancia;
+  /** RF-102: el aviso de privacidad del cliente nombra al asistente con IA, la revisión de la agencia y la ficha. */
+  avisoPrivacidad?: Constancia;
+  /** Puso su método de pago en WhatsApp Manager. Sin él, Meta le entrega el cupo de servicio y nada más (RF-105). */
+  metodoPago: boolean;
+  /** Quién encendió el bot y cuándo. El bot atiende solo con todos los requisitos cumplidos. */
+  encendido?: { por: string; en: number };
+  /** Por qué está en pausa; `falta_de_pago` la pone Meta (RF-106) y no se reintenta nada hasta encender otra vez. */
+  pausa?: { motivo: 'falta_de_pago' | 'agencia' | 'canal'; detalle: string; en: number };
+  /** El mes de facturación en que ya se avisó el 80 % del cupo: un aviso por mes (RF-105). */
+  avisoCupo?: string;
 }
 
 export interface Contacto {
