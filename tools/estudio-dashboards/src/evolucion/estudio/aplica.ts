@@ -7,14 +7,15 @@
  *   - la instrucción dice el término del cliente, como palabra entera y sin importar mayúsculas ni tildes, y
  *   - la persona NO nombró `de` (ni su nombre ni su etiqueta del catálogo): «¿qué diferencia hay entre ventas brutas y
  *     ventas netas?» habla de las dos, y la cápsula de «ventas» no la toca.
- * Cambia la métrica en `entendi.metricas`, en cada `metrica`/`metricas` de las operaciones y la etiqueta en el título.
+ * Cambia la métrica en `entendi.metricas`, en cada `metrica`/`metricas` de las operaciones y la etiqueta en el título y
+ * en el resumen (si el plan lo trae), para que lo que lee la persona diga lo mismo que el plan.
  */
 import type { Plan } from '../../agente/plan.js'
 import { metrica, unidadDe, type Catalogo } from '../../catalogo.js'
 import { RE_PARAMETRO, type Capsula, type Gene } from '../nucleo/esquemas.js'
 
 /** Lo que una cápsula del Estudio lee y toca de un plan. */
-export type PlanConMetricas = Pick<Plan, 'entendi' | 'operaciones' | 'titulo'>
+export type PlanConMetricas = Pick<Plan, 'entendi' | 'operaciones' | 'titulo'> & { readonly resumen?: string }
 
 export type Aplicacion<P extends PlanConMetricas> =
   | { readonly dispara: false; readonly motivo: string }
@@ -48,9 +49,10 @@ const sustituyeMetrica: Operacion = (plan, args, instruccion, cat) => {
   const etiquetaDe = metrica(cat, de)?.etiqueta ?? de
   if (dice(t, normaliza(de)) || dice(t, normaliza(etiquetaDe))) return { dispara: false, motivo: `la persona nombró ${de}` }
   const etiquetaA = metrica(cat, a)?.etiqueta ?? a
-  const titulo = plan.titulo ? plan.titulo.replace(new RegExp(escapa(etiquetaDe), 'iu'), etiquetaA) : plan.titulo
+  const cambiaEtiqueta = (t: string) => t.replace(new RegExp(escapa(etiquetaDe), 'giu'), etiquetaA)
+  const titulo = plan.titulo ? cambiaEtiqueta(plan.titulo) : plan.titulo
   const despues = unicos(plan.entendi.metricas.map((m) => (m === de ? a : m)))
-  const nuevo = { ...plan, entendi: { ...plan.entendi, metricas: despues }, operaciones: reemplazaEnOperaciones(plan.operaciones ?? [], de, a) as unknown[], titulo }
+  const nuevo = { ...plan, entendi: { ...plan.entendi, metricas: despues }, operaciones: reemplazaEnOperaciones(plan.operaciones ?? [], de, a) as unknown[], titulo, ...(plan.resumen ? { resumen: cambiaEtiqueta(plan.resumen) } : {}) }
   return { dispara: true, plan: nuevo, antes: plan.entendi.metricas, despues }
 }
 
@@ -58,7 +60,7 @@ const sustituyeMetrica: Operacion = (plan, args, instruccion, cat) => {
 export const OPERACIONES_ESTUDIO: Readonly<Record<string, Operacion>> = { sustituye_metrica: sustituyeMetrica }
 
 /** Los argumentos de un paso con cada `$parametro` puesto. */
-export function argumentosDe(paso: Gene['pasos'][number], c: Capsula): Args {
+export function argumentosDe(paso: Gene['pasos'][number], c: Pick<Capsula, 'parametros'>): Args {
   const args: Record<string, string> = {}
   for (const [k, v] of Object.entries(paso)) {
     if (k === 'op' || typeof v !== 'string') continue
@@ -68,8 +70,9 @@ export function argumentosDe(paso: Gene['pasos'][number], c: Capsula): Args {
   return args
 }
 
-/** Aplica los pasos del gene en orden. Si alguno no dispara, la cápsula no cambia el plan. */
-export function aplicaCapsula<P extends PlanConMetricas>(plan: P, instruccion: string, c: Capsula, gene: Gene, cat: Catalogo): Aplicacion<P> {
+/** Aplica los pasos del gene en orden. Si alguno no dispara, la cápsula no cambia el plan. Basta con los parámetros:
+ * así se aplica igual una cápsula del cliente que un gene del paquete con los suyos fijos. */
+export function aplicaCapsula<P extends PlanConMetricas>(plan: P, instruccion: string, c: Pick<Capsula, 'parametros'>, gene: Gene, cat: Catalogo): Aplicacion<P> {
   let actual: P = plan
   for (const paso of gene.pasos) {
     const op = OPERACIONES_ESTUDIO[paso.op]

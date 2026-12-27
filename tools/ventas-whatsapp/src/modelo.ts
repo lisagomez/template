@@ -79,7 +79,12 @@ export interface DatosAgencia {
   pausa?: { motivo: 'falta_de_pago' | 'agencia' | 'canal'; detalle: string; en: number };
   /** El mes de facturación en que ya se avisó el 80 % del cupo: un aviso por mes (RF-105). */
   avisoCupo?: string;
+  /** El horario que declaró el cliente, en su `zonaHoraria` (RF-110 y RF-111). Sin él, siempre cuenta como dentro. */
+  horario?: FranjaAtencion[];
 }
+
+/** Una franja de atención: días (0 = domingo) y horas locales «HH:MM». No cruza la medianoche. */
+export interface FranjaAtencion { dias: number[]; abre: string; cierra: string }
 
 export interface Contacto {
   waId: string;
@@ -215,7 +220,12 @@ export interface Caso {
   abiertoEn: number;
   estado: 'abierto' | 'tomado' | 'liberado';
   tomadoEn?: number;
+  /** `eco`: el dueño contestó desde la app de WhatsApp Business; `panel`: lo tomó en el panel. */
+  tomadoPor?: 'eco' | 'panel';
   liberadoEn?: number;
+  /** Modo agencia: cuándo se avisó al cliente fuera del chat (RF-109) y cuándo se le recordó (RF-111, una sola vez). */
+  avisadoEn?: number;
+  recordadoEn?: number;
 }
 
 export interface EventoConversion {

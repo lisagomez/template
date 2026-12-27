@@ -264,6 +264,27 @@ y el BSP.
   y otra por el bloqueo tras la pausa. La del bloqueo no caía al principio: la prueba no pasaba por un envío que no
   fuera respuesta, y se añadió el del pago que llega después.
 
+**Fase 3, traspasos al teléfono (2026-12-27, TAR-38).** RF-108 a RF-111, en `agencia/traspasos.ts` y
+`agencia/horario.ts`.
+- El aviso del traspaso sale del dominio `soporte` al abrir el caso, no del orquestador: así lo recibe también el caso
+  que abre un pago que no cuadra (`vendedor.ts`). Para eso `Servicios` lleva `avisos`. Lleva el motivo y el nombre con
+  los 4 últimos dígitos; el `detalle` del caso, que puede traer lo que escribió la persona, no sale.
+- RF-108: en el modo agencia, `tomar_caso` desde el panel y `panel.responde` se rechazan. El caso lo toma el eco del
+  dueño, que antes solo callaba al bot: ahora marca el caso como tomado (`tomadoPor: 'eco'`) para todos los inquilinos.
+  Las 120 pruebas de antes siguieron en verde con ese cambio.
+- El horario es una lista de franjas con días y horas locales, en la zona IANA del cliente, y una franja no cruza la
+  medianoche. Lo registra la agencia (`registraHorario`) y pasa a ser la `zonaHoraria` del inquilino. La cuenta la
+  hace `Intl.DateTimeFormat`, y una prueba cruza el cambio de horario de Tijuana del 1 de noviembre. `dominios/citas.ts`
+  sigue con el desfase fijo: no es de esta fase.
+- Sin horario declarado, RF-110 no aplica (no hay «fuera del horario que declaró») y los 15 minutos de RF-111 corren
+  siempre. La duda de RF-111 sigue abierta: si el horario se exige al dar de alta, pasa a ser un requisito de
+  encendido (una línea en `faltanParaEncender`).
+- RF-111 cuenta minutos de horario: un traspaso a las 20:55 con cierre a las 21:00 se recuerda a las 9:10 del día
+  siguiente. Lo revisa `vendedor.tic()`, que en producción llama un cron.
+- Pruebas: 125 en verde, las 120 de antes más 5 en `pruebas/agencia-traspasos.ts`. Ocho contrapruebas (el panel que
+  toma, el panel que contesta, el eco que no toma, sin aviso, sin la hora de apertura, los 15 minutos sin horario, el
+  recordatorio repetido y la zona fija), y cada una pone en rojo su prueba.
+
 ### Modelo de amenazas del modo agencia (C3) — BORRADOR, sin firmar
 
 > Extiende el C3 del laboratorio (`tools/ventas-whatsapp/piloto/C3-modelo-de-amenazas-BORRADOR.md`), que sigue valiendo

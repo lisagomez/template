@@ -10,12 +10,15 @@ import type { Reloj, GeneradorIds } from '../comun/base.js';
 import type { AlmacenInquilino } from '../almacen/almacen.js';
 import type { Inquilino } from '../modelo.js';
 import type { ClienteGraph } from '../meta/graph.js';
+import type { Avisos } from '../agencia/vigilancia.js';
 import type { ConectorPagos } from '../dominios/pagos.js';
 
 /** Lo que el dominio usa hacia fuera, inyectado: nunca conoce credenciales. */
 export interface Servicios {
   graph?: ClienteGraph;
   pagos?: ConectorPagos;
+  /** Modo agencia: los avisos fuera del chat (RF-109). */
+  avisos?: Avisos;
 }
 
 export type EstadoTarea =

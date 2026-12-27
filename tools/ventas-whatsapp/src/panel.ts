@@ -73,6 +73,7 @@ export function creaPanel(d: DepsPanel) {
       const datos = d.almacen.de(tenant);
       const conv = await datos.lee('conversaciones', conversacionId);
       if (!i || !conv) return { ok: false as const, error: 'no existe' };
+      if (i.agencia) return { ok: false as const, error: 'en el modo agencia el cliente contesta desde su app de WhatsApp Business (RF-108)' };
       if (conv.estado !== 'humano') return { ok: false as const, error: 'toma el caso antes de responder' };
       await datos.guarda('conversaciones', conv.id, await d.enviaSaliente(i, datos, conv, { tipo: 'texto', texto }, 'dueno'));
       return { ok: true as const };

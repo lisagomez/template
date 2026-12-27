@@ -6,6 +6,10 @@
  *
  * El texto que ve la persona lo redacta el núcleo: el análisis con cifras de sus consultas, la explicación con la
  * definición de la capa, y el resumen del modelo solo si no trae números que no salgan de la instrucción.
+ *
+ * `ajustaPlan` (spec 022) es el único gancho de la evolución: toca el plan DESPUÉS del modelo y ANTES de validarlo,
+ * nunca el prompt. Sin él, el Estudio hace exactamente lo de siempre. Si el plan ajustado no valida y el del modelo
+ * sí, se queda el del modelo y la vuelta lo dice.
  */
 import { formatea } from '../texto.js'
 import { define, metrica, type Catalogo } from '../catalogo.js'
@@ -27,7 +31,11 @@ export interface ContextoAgente {
   readonly maxIntentos?: number
   readonly maxTokens?: number
   readonly reloj?: () => string
+  /** Spec 022: las cápsulas activas del cliente sobre el plan del modelo. Devuelve el plan y una nota por ajuste. */
+  readonly ajustaPlan?: (plan: Plan, instruccion: string) => AjustePlan
 }
+
+export interface AjustePlan { readonly plan: Plan; readonly notas: readonly string[] }
 
 export interface Vuelta {
   readonly instruccion: string
@@ -41,6 +49,8 @@ export interface Vuelta {
   readonly costoUsd: number | null
   /** «Lo que entendí», en una línea. */
   readonly entendi: string
+  /** Lo que la capa del cliente le cambió al plan del modelo (spec 022). Vacío sin gancho o si nada disparó. */
+  readonly ajustes: readonly string[]
   readonly texto: string
   readonly error: string | null
 }
@@ -98,6 +108,17 @@ function verificaTexto(cat: Catalogo, instruccion: string, r: Resultado, texto: 
   return `${r.plan.tipo === 'filtrar' ? 'Apliqué los filtros pedidos.' : 'Preparé el cambio pedido.'}${r.aplicado?.tocados.length ? ` Toca: ${r.aplicado.tocados.join(', ')}.` : ''}`
 }
 
+/** El plan del modelo con el ajuste de la capa. Si el ajustado no valida y el del modelo sí, se queda el del modelo. */
+async function ejecutaAjustado(c: ContextoAgente, crudo: Plan, d: Dashboard, version: number, instruccion: string): Promise<{ resultado: Resultado; ajustes: string[] }> {
+  const a = c.ajustaPlan?.(crudo, instruccion)
+  if (!a?.notas.length) return { resultado: await ejecutaPlan(c.consultor, crudo, d, version), ajustes: [] }
+  const ajustado = await ejecutaPlan(c.consultor, a.plan, d, version)
+  if (!ajustado.errores.length) return { resultado: ajustado, ajustes: [...a.notas] }
+  const delModelo = await ejecutaPlan(c.consultor, crudo, d, version)
+  if (delModelo.errores.length) return { resultado: delModelo, ajustes: [] }
+  return { resultado: delModelo, ajustes: [`sin ajuste: con la capa, el plan no validó (${ajustado.errores[0]?.mensaje ?? 'sin detalle'})`] }
+}
+
 const sumaCostos = (ls: readonly LlamadaModelo[]) => (ls.some((l) => l.costoUsd === null) ? null : ls.reduce((s, l) => s + (l.costoUsd ?? 0), 0))
 
 /** Interpreta una instrucción sobre un tablero, EN SECO. No guarda nada: eso es `aplicaVuelta`. */
@@ -109,6 +130,7 @@ export async function interpreta(c: ContextoAgente, d: Dashboard, version: numbe
   let plan: Plan | null = null
   let resultado: Resultado | null = null
   let error: string | null = null
+  let ajustes: string[] = []
   const max = c.maxIntentos ?? 2
   for (let intento = 1; intento <= max; intento++) {
     const r = await c.modelo.completa({ sistema: sistema(cat, c), mensajes, maxTokens: c.maxTokens ?? 1200 })
@@ -120,7 +142,9 @@ export async function interpreta(c: ContextoAgente, d: Dashboard, version: numbe
       const p = planEsquema.safeParse(extraeJson(r.texto))
       if (!p.success) problemas = p.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)
       else {
-        resultado = await ejecutaPlan(c.consultor, p.data, d, version)
+        const conCapa = await ejecutaAjustado(c, p.data, d, version, instruccion)
+        resultado = conCapa.resultado
+        ajustes = conCapa.ajustes
         // El plan que queda es el del resultado: el núcleo puede completar «lo que entendí» (el eje de tiempo).
         plan = resultado.plan
         problemas = resultado.errores.map((e) => `${e.codigo} · ${e.ruta}: ${e.mensaje}`)
@@ -135,7 +159,7 @@ export async function interpreta(c: ContextoAgente, d: Dashboard, version: numbe
   const modeloMs = llamadas.reduce((s, l) => s + l.ms, 0)
   const listo = resultado && !error ? resultado : null
   const texto = listo ? verificaTexto(cat, instruccion, listo, redacta(cat, instruccion, listo)) : `No pude convertir la instrucción en un cambio válido: ${error ?? 'sin respuesta'}`
-  return { instruccion, versionPrompt: VERSION_PROMPT, modelo: c.modelo.id, plan, resultado: listo ?? resultado, intentos: llamadas.length, llamadas, ms: { modelo: modeloMs, total: performance.now() - t0 }, costoUsd: sumaCostos(llamadas), entendi: plan ? textoEntendi(plan) : '—', texto, error: listo ? null : error }
+  return { instruccion, versionPrompt: VERSION_PROMPT, modelo: c.modelo.id, plan, resultado: listo ?? resultado, intentos: llamadas.length, llamadas, ms: { modelo: modeloMs, total: performance.now() - t0 }, costoUsd: sumaCostos(llamadas), entendi: plan ? textoEntendi(plan) : '—', ajustes: listo ? ajustes : [], texto, error: listo ? null : error }
 }
 
 export { formatea, nombraPeriodo }
