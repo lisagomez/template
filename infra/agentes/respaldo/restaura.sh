@@ -37,7 +37,7 @@ PROYECTO=${ENSAYO_PROYECTO:-grafo-ensayo}
   || config "ENSAYO_PROYECTO=$PROYECTO no parece un ensayo: este script baja el proyecto con sus volúmenes"
 for b in docker tar gzip sha256sum age git; do command -v "$b" >/dev/null || config "falta el programa $b"; done
 
-T0=$(date +%s)
+INICIO=$(date +%s)
 VERTICALES=(negocio clientes)
 DIR=$(mktemp -d "${TMPDIR:-/tmp}/ensayo-agentes.XXXXXX")
 dc() {
@@ -118,6 +118,6 @@ for v in "${VERTICALES[@]}"; do
 done
 echo "✓ aserción 3: los dos HOME traen sus cuatro archivos, y SOUL, AGENTS y MEMORY son los del commit"
 
-T1=$(date +%s)
+FIN=$(date +%s)
 edad=$(( ( $(date +%s) - $(date -d "$FECHA" +%s) ) / 3600 ))
-echo "✓ GATE 3 en verde. Restaurar tomó $(( T1 - T0 )) s en esta máquina (no incluye levantar un VPS). La copia tiene ~${edad} h."
+echo "✓ GATE 3 en verde. Restaurar tomó $(( FIN - INICIO )) s en esta máquina (no incluye levantar un VPS). La copia tiene ~${edad} h."
