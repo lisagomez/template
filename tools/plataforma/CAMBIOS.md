@@ -8,6 +8,10 @@
   el `sha256:` de gene|razón|entidad. Revertir o caducar se avisa con otra marca, sin editar la anterior.
 - **`registraCapsulaVerificada` y `clientesConCapsula`** en `src/grafo/soluciones.ts`. Una clave con texto, un tenant
   que no existe o uno de baja se rechazan.
+- **`pruebas/evolucion-regla-de-tres.ts`**: la regla de tres de la spec 022 de punta a punta. Tres clientes dummy
+  activan su cápsula por el trío del Estudio, cada activación avisa a este conteo, y el departamento
+  `evolucion-paquete` arma la propuesta. Vive aquí porque la plataforma ya depende del `dist` del Estudio: del otro
+  lado, las dos herramientas quedaban en ciclo.
 
 ## 0.8.0 — 2026-12-15 (la metadata de los workspaces en la D1 de cada tenant)
 - **El borde ya sabe de workspaces.** Hasta aquí, la metadata de los workspaces de una agencia (cuáles hay, quién

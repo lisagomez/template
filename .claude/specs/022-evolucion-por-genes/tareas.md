@@ -150,7 +150,8 @@
       última ponen la suite en rojo.
 - [x] **TAR-20 · Departamento `evolucion-paquete`** y su juego de reglas (RF-8). Hecho cuando: tres clientes dummy con la
       misma clave producen un gene propuesto con tres evidencias anonimizadas en la capa; con una capa que no anonimiza,
-      no hay propuesta. → `pruebas/evolucion-paquete.ts` en verde el 2026-12-27, de punta a punta. Tres clientes dummy
+      no hay propuesta. → `tools/plataforma/pruebas/evolucion-regla-de-tres.ts` en verde el 2026-12-27, de punta a punta
+      (vive en la plataforma, que ya depende del Estudio: del otro lado quedaban en ciclo). Tres clientes dummy
       activan la cápsula por el trío de la evolución, y cada activación avisa al conteo real de la plataforma en PGlite.
       El Supervisor de `evolucion-paquete` aprueba la propuesta en sus 6 gates. La propuesta trae:
       - tres seudónimos distintos;

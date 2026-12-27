@@ -3,7 +3,11 @@
  * el trío de la evolución, y cada activación avisa al conteo central de la plataforma: la migración 011, en el PGlite
  * del laboratorio. El trío del laboratorio arma la propuesta de gene del paquete con la evidencia anonimizada en cada
  * capa. Sin modelo.
+ *
+ * Vive aquí y no en el Estudio porque la plataforma ya depende del `dist` del Estudio (sus contratos y el alta del
+ * laboratorio): del otro lado, las dos herramientas quedaban en ciclo, y `prepara-gate` lo rechaza.
  */
+import './_entorno.ts'
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -11,17 +15,17 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { validaCurp, validaNss, validaRfc } from '../../extractor-documental/dist/index.js'
-import { clientesConCapsula, registraCapsulaVerificada } from '../../plataforma/dist/grafo/soluciones.js'
 import { anonimiza } from '../../soporte-sap/dist/index.js'
-import { claveEquivalencia, corrige, DOMINIO_ESTUDIO, evidenciaDeCapa, libroEnArchivos, revisaPropuesta, seudonimoDe, type Evidencia, type Gene } from '../dist/evolucion/index.js'
-import { apruebaYActiva, revierte, type AvisoConteo } from '../dist/evolucion/trio/activa.js'
-import { inquilinoDe } from '../dist/evolucion/trio/departamento.js'
-import { armaTrioEvolucion } from '../dist/evolucion/trio/laboratorio.js'
-import { DEPARTAMENTO_PAQUETE, INQUILINO_LABORATORIO, reuneEvidencias, type FuentesPaquete } from '../dist/evolucion/trio/paquete.js'
-import { creaChequeosPaquete } from '../dist/evolucion/trio/paquete-chequeos.js'
-import { armaTrioPaquete, guardaAprobada } from '../dist/evolucion/trio/paquete-laboratorio.js'
-import { controlSembrado } from '../../plataforma/pruebas/_control.ts'
-import { cat, detecta, genesFirmados, preguntas, RAIZ, tableros, vuelta } from './_lab-evolucion.ts'
+import { clientesConCapsula, registraCapsulaVerificada } from '../dist/grafo/soluciones.js'
+import { claveEquivalencia, corrige, DOMINIO_ESTUDIO, evidenciaDeCapa, libroEnArchivos, revisaPropuesta, seudonimoDe, type Evidencia, type Gene } from '../../estudio-dashboards/dist/evolucion/index.js'
+import { apruebaYActiva, revierte, type AvisoConteo } from '../../estudio-dashboards/dist/evolucion/trio/activa.js'
+import { inquilinoDe } from '../../estudio-dashboards/dist/evolucion/trio/departamento.js'
+import { armaTrioEvolucion } from '../../estudio-dashboards/dist/evolucion/trio/laboratorio.js'
+import { DEPARTAMENTO_PAQUETE, INQUILINO_LABORATORIO, reuneEvidencias, type FuentesPaquete } from '../../estudio-dashboards/dist/evolucion/trio/paquete.js'
+import { creaChequeosPaquete } from '../../estudio-dashboards/dist/evolucion/trio/paquete-chequeos.js'
+import { armaTrioPaquete, guardaAprobada } from '../../estudio-dashboards/dist/evolucion/trio/paquete-laboratorio.js'
+import { controlSembrado } from './_control.ts'
+import { cat, detecta, genesFirmados, preguntas, RAIZ, tableros, vuelta } from '../../estudio-dashboards/pruebas/_lab-evolucion.ts'
 
 /** Los tres clientes dummy y su tenant en el plano de control sintético. */
 const TENANT = { golfo_norte: 't-golfo', centro_sur: 't-centro', norte_alto: 't-norte' } as const

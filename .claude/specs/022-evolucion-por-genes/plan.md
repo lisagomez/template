@@ -407,9 +407,11 @@ Lo de arriba queda como se aprobó. Esto es lo que la construcción corrigió o 
   - `cargaGenes` no lee esa carpeta;
   - el lienzo todavía no aplica declaraciones del paquete;
   - la firma de cada declaración, y quién la escribe, quedan para cuando haya una.
-- **Las pruebas del Estudio construyen también `sala-a2a` y `plataforma`.** La de la regla de tres usa el conteo real
-  en PGlite, no un doble.
+- **La prueba de punta a punta vive en la plataforma** (`tools/plataforma/pruebas/evolucion-regla-de-tres.ts`). Usa el
+  conteo real en PGlite, no un doble. La primera versión vivía en el Estudio e importaba el `dist` de la plataforma, pero
+  la plataforma ya depende del `dist` del Estudio (sus contratos y el alta del laboratorio). `prepara-gate` rechazó el
+  ciclo en el `validate`.
 - **Lo medido:**
-  - las 6 pruebas de la regla de tres y las 2 del conteo, en verde;
+  - las 6 pruebas de la regla de tres y las 2 del conteo, en verde, las dos suites en la plataforma;
   - contrapruebas: 24 cerrojos del `dist` del Estudio y 3 de la migración, cada uno en rojo;
   - sin gasto de modelo.
