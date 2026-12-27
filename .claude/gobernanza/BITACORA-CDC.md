@@ -4633,3 +4633,29 @@ Esta sección se genera desde ese índice (`node scripts/gobernanza/rota-bitacor
     declarados, que no cuentan), con `prueba:tools` y la suite del Estudio en 94; árbol `a5d7852da7cb`;
   - aprobación humana ☑.
 - **Aprobado por**: **lisagomez** (el laboratorio), capa A basta, 2026-12-27
+
+### 2026-12-27 — `verifica:privado` pasa a inactivo porque el repo sigue público por decisión firmada — radio: manifiesto de gates (`.claude/gates.json`, perfil `predeploy`); sin modelo, skill, prompt ni `validate`
+
+- **Cambio**:
+  1. `verifica:privado` pasa a `activo: false` y `perfiles: []`, con `motivo` y `falta`:
+     - el `motivo` es la decisión del 2026-12-27 en REGISTRO-RIESGO;
+     - lo que `falta` es volver a privado o sacar `erp/`, y entonces vuelve a `predeploy`;
+     - su `_nota` describe cómo corre cuando está activo;
+  2. el perfil `predeploy` deja de nombrarlo en `siempre`; ahí queda solo `configura:deploy`;
+  3. `.github/workflows/gates.yml` se regeneró con `proyecta:gates --ci github`: tiene una línea más en la lista de inactivos;
+  4. en `README.md`, la línea de `verifica:privado` dice que está inactivo en predeploy y que sigue en el hook.
+  - El script y el hook pre-push no cambian: un push que toque `erp/` se sigue frenando.
+- **Por qué**:
+  - el laboratorio decidió el 2026-12-27 que el repo siga público (entrada C5 del mismo día);
+  - con el repo público, el gate da rojo siempre. Activo, frenaría todo deploy por una decisión ya firmada, y la salida tentadora sería saltárselo a mano, que es justo lo que el padrón existe para impedir.
+- **Evidencia** (2026-12-27):
+  - `gh repo view` dice que es público, y `node scripts/verifica-privado.mjs` sale con 1 («lisagomez/template es PUBLICO»);
+  - la primera versión del cambio solo tocaba el gate, y `verifica:gates` la rechazó porque el perfil `predeploy` lo seguía nombrando en `siempre`. Corregido eso, `verifica:gates` da 12/12;
+  - `verify:gobernanza` da 181/181, incluida la 6b-ter: el gate sigue nombrado en una entrada firmada;
+  - `npm run regresion` (capa A) da 212/212 sobre `0b1d14ab` más este cambio.
+- **Lo que queda abierto** (esta entrada NO lo aprueba):
+  - el hook pre-push solo está instalado en esta máquina: desde otro clon se puede empujar `erp/` sin freno;
+  - la regla de rama en `main` va aparte;
+  - la capa B la decide el laboratorio.
+- **Gate aplicado**: diff visible ☑ · regresión ☑ (capa A basta) · aprobación humana ☑
+- **Aprobado por**: **lisagomez** (el laboratorio), 2026-12-27
