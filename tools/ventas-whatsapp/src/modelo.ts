@@ -42,14 +42,23 @@ export interface Inquilino {
   pais: string;
   moneda: string;
   zonaHoraria: string;
-  canal: { wabaId: string; phoneNumberId: string; telefonoVisible: string; datasetId: string; catalogoId: string; flows: Partial<Record<'entrega' | 'reserva' | 'lead' | 'checkout', string>> };
+  canal: {
+    /** La Messaging account (plantillas, cobro y webhooks): Meta convirtió cada WABA en una, con el mismo id. */
+    wabaId: string;
+    /** La cuenta de WhatsApp (el número), aparte de la Messaging account; Meta todavía no la expone (v5). */
+    cuentaWhatsappId?: string;
+    phoneNumberId: string; telefonoVisible: string; datasetId: string; catalogoId: string;
+    flows: Partial<Record<'entrega' | 'reserva' | 'lead' | 'checkout', string>>;
+    /** El número sigue en la app de WhatsApp Business (`is_on_biz_app`): ahí se contestan los traspasos (RF-100). */
+    coexistencia?: boolean;
+  };
   dueno: { nombre: string };
   politicas: Politicas;
   faqs: Faq[];
   estado: 'activo' | 'pausado';
   motivoPausa?: string;
-  /** Datos sintéticos y declarados: este negocio no existe. */
-  ficticio: true;
+  /** `true`: datos sintéticos y declarados, este negocio no existe. `false`: un cliente real de la agencia. */
+  ficticio: boolean;
 }
 
 export interface Contacto {

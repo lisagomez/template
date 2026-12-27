@@ -71,10 +71,13 @@ simulador fiel de Meta, sin un número real.
 - **BSP propio (N-02)**: da de alta a la pyme en nuestra app de Meta por Embedded Signup.
   - Ata cada alta a una **liga firmada** que vence y sirve una vez, y solo acepta el mensaje si viene de
     facebook.com (más estricto que la muestra de Meta).
-  - Canjea el código (vive 30 s) y guarda el token de negocio en una bóveda, nunca en el inquilino, y
+  - Lee el mensaje de la ventana en la forma de Embedded Signup v5: la Messaging account (el antiguo id de
+    la WABA), la cuenta de WhatsApp aparte y si el número sigue en la app de WhatsApp Business.
+  - Canjea el código (vive 5 min) y guarda el token de negocio en una bóveda, nunca en el inquilino, y
     solo después de que Meta acepte que la WABA es suya.
-  - Suscribe la WABA, comparte la línea de crédito (Solution Partner) y registra el número, o toma
-    uno del pool si la pyme no trajo.
+  - Suscribe la WABA, comparte la línea de crédito (Solution Partner) y registra el número. La ventana de
+    Meta ya no termina sin número: si la pyme no trae uno, el del pool se le reserva antes, con su liga,
+    y al volver se comprueba con Meta que escribió ese y no otro.
   - Factura el mes por pyme en las dos modalidades (Tech Provider: Meta le cobra a la pyme; Solution
     Partner: nosotros, con margen y tipo de cambio) y concilia contra la factura de Meta.
   - Al tope de crédito frena solo el marketing y deja la decisión a una persona. La baja revoca el

@@ -19,7 +19,7 @@ export function roadmapCostosMarkdown(s: Supuestos = SUPUESTOS_LABORATORIO): str
   l.push('');
   l.push('> Generado por `roadmapCostosMarkdown()` (`src/laboratorio/documentos.ts`); no se edita a mano. **Todo es ficticio');
   l.push('> salvo lo marcado «medido»**: sirve para ver la forma de los costos por fase, no para fijar precios. El costo de Meta');
-  l.push('> usa las reglas del simulador (entrada gratis por anuncio, cupo de 1,000 NO verificado, utilidad y marketing) y la');
+  l.push('> usa las reglas del simulador (entrada gratis por anuncio, cupo de 1,000 verificado con Meta, utilidad y marketing) y la');
   l.push('> tarjeta de tarifas NO verificada.');
   l.push('');
   l.push('## Supuestos');

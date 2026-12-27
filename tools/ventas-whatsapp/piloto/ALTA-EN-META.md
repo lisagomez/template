@@ -174,15 +174,18 @@ negocio (barreras y la compuerta de 0/200 fuera de dominio). Cómo lo clasificar
    «Create Sandbox Ad Account»; no pide método de pago, no publica anuncios y sus reportes traen datos simulados. La
    página es del 2025-09-09 [MK-UC], y otra de buenas prácticas remite a un blog de 2016 que la limita más [MK-BP].
 
-## 8. Lo que el código asume y Meta cambió (pendiente, no se tocó aquí)
+## 8. Lo que el código asumía y Meta cambió
 
-| Dónde | Qué asume | Qué dice Meta hoy |
+La fase 0 del modo agencia (spec 036, TAR-35) puso al día el código el 2026-12-27: lo marcado «al día» ya no
+asume lo viejo. Lo demás sigue pendiente.
+
+| Dónde | Qué asumía | Qué dice Meta hoy |
 |---|---|---|
-| `src/bsp/alta.ts`, `VIDA_CODIGO_SIGNUP_MS` | el código vive 30 s | 5 minutos [ES-IMP] |
+| `src/bsp/alta.ts`, `VIDA_CODIGO_SIGNUP_MS` | el código vive 30 s | 5 minutos [ES-IMP]. **Al día** |
 | `src/bsp/alta.ts`, `MONEDAS_CREDITO` | sin MXN | contradictorio (sección 4) |
-| `src/bsp/alta.ts` y `liga.ts`, `FINISH_ONLY_WABA` y `waba_id` | alta sin número; la respuesta trae `waba_id` | el flujo empieza por el número; v5 responde `messaging_account_ids`, `primary_waac_ids` e `is_on_biz_app` [ES-V5, AME-ONB] |
-| modelo de cuentas | una WABA | WhatsApp account (el número) + Messaging account (plantillas, cobro, webhooks); obligatorio en el primer semestre de 2028 [AME] |
-| `src/meta/tarifas.ts`, cupo de 1,000 | `verificado: false` (solo lo publicaban proveedores) | está en la página oficial de precios: P-06 se puede cerrar del lado de la documentación [PRC] |
+| `src/bsp/alta.ts` y `liga.ts`, `FINISH_ONLY_WABA` y `waba_id` | alta sin número; la respuesta trae `waba_id` | el flujo empieza por el número; v5 responde `messaging_account_ids`, `primary_waac_ids` e `is_on_biz_app` [ES-V5, AME-ONB]. **Al día**: el número del pool se reserva antes de la ventana |
+| modelo de cuentas | una WABA | WhatsApp account (el número) + Messaging account (plantillas, cobro, webhooks); obligatorio en el primer semestre de 2028 [AME]. **Al día**: `canal.wabaId` es la Messaging account y `canal.cuentaWhatsappId`, la otra |
+| `src/meta/tarifas.ts`, cupo de 1,000 | `verificado: false` (solo lo publicaban proveedores) | está en la página oficial de precios: P-06 se puede cerrar del lado de la documentación [PRC]. **Al día** |
 | `DECISIONES-ABIERTAS.md`, P-10 | «Solution Partner» | «Technology Partner with the Reseller add-on» [RES] |
 
 La ventana gratis por anuncio (72 h → hasta 7 días) se corrigió en el mismo commit que esta lista.

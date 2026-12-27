@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decidePrecio, registraEntrante, registraSaliente, TARJETA_LABORATORIO, HORA, DIA } from '../dist/index.js';
 import { circuito } from './_ayuda.ts';
+import { entrada } from '../../glosario-meta/dist/index.js';
 
 const T = TARJETA_LABORATORIO;
 const ANTES = Date.parse('2026-09-20T18:00:00Z');
@@ -43,14 +44,16 @@ test('anuncio respondido después de 24 h: no abre FEP', () => {
   assert.equal(v.fep, undefined);
 });
 
-test('desde el 1/oct/2026: servicio gratis hasta el cupo mensual (1,000, NO verificado) y luego a tarifa de utilidad', () => {
+test('desde el 1/oct/2026: servicio gratis hasta el cupo mensual (1,000, verificado con Meta) y luego a tarifa de utilidad', () => {
   const v = registraEntrante({}, DESPUES, false);
   assert.equal(precio('service', v, ANTES).billable, false, 'antes del 1/oct el servicio era gratis');
   const enCupo = precio('service', v, DESPUES, 999);
   assert.deepEqual([enCupo.billable, enCupo.usaCupo], [false, true]);
   const fueraDeCupo = precio('service', v, DESPUES, 1000);
   assert.deepEqual([fueraDeCupo.billable, fueraDeCupo.costoMicros], [true, T.paises.MX!.utility]);
-  assert.equal(T.cupoServicioMensual.verificado, false, 'el cupo está marcado como no verificado contra Meta');
+  assert.equal(T.cupoServicioMensual.verificado, true, 'el cupo está en la página de precios de Meta (P-06)');
+  // Si Meta cambia el cupo y el glosario lo recoge, la tarjeta no puede quedarse con la cifra vieja.
+  assert.match(entrada('cupo_servicio_gratuito_mensual').definicion.texto, new RegExp(`free tier of ${T.cupoServicioMensual.cantidad.toLocaleString('en-US')} `));
 });
 
 test('utilidad dentro de la ventana: gratis antes del 1/oct/2026, cobrada después', () => {

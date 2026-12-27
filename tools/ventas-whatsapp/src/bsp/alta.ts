@@ -1,11 +1,13 @@
 /**
  * El BSP propio (N-02): dar de alta una pyme en NUESTRA plataforma por Embedded Signup, sin pasar por
- * un BSP ajeno. Sigue la documentación consultada el 2026-09-30:
- *  - el evento de sesión `WA_EMBEDDED_SIGNUP` (FINISH, FINISH_ONLY_WABA,
- *    FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING, CANCEL con `current_step`, ERROR) trae `waba_id`,
- *    `phone_number_id`, `business_id` y, si la pyme los eligió, `dataset_ids` y `catalog_ids`;
- *  - el código canjeable vive **30 segundos**: `GET /oauth/access_token` (client_id, client_secret, code)
- *    devuelve el token de negocio (developers.facebook.com/…/embedded-signup/implementation);
+ * un BSP ajeno. Sigue la documentación consultada el 2026-09-30 y puesta al día el 2026-12-27 (v5):
+ *  - el evento de sesión `WA_EMBEDDED_SIGNUP` (FINISH, FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING, CANCEL con
+ *    `current_step`, ERROR) trae `messaging_account_ids`, `primary_waac_ids`, `is_on_biz_app`,
+ *    `phone_number_id`, `business_id` y, si la pyme los eligió, `dataset_ids` y `catalog_ids` (`liga.ts`);
+ *  - el flujo empieza por el número: ya no hay alta sin número (FINISH_ONLY_WABA). Un número del pool
+ *    (N-01) se reserva ANTES, con la liga, y la pyme lo escribe en la ventana de Meta;
+ *  - el código canjeable vive **5 minutos** (eran 30 s en septiembre): `GET /oauth/access_token`
+ *    (client_id, client_secret, code) devuelve el token de negocio (…/embedded-signup/implementation);
  *  - después: `POST /{waba_id}/subscribed_apps` y `POST /{phone_number_id}/register` con PIN de 6 dígitos;
  *  - **Tech Provider**: la pyme pone su método de pago en WhatsApp Manager y Meta le cobra a ella;
  *  - **Solution Partner**: se comparte nuestra línea de crédito
@@ -15,14 +17,15 @@
  * El token de negocio vale por toda la WABA: vive en la bóveda (P-02) y NUNCA en el inquilino, el
  * almacén ni una traza.
  */
-import type { Reloj } from '../comun/base.js';
+import type { Reloj, Resultado } from '../comun/base.js';
 import type { Almacen } from '../almacen/almacen.js';
 import type { Inquilino } from '../modelo.js';
 import { emiteLigaAlta, filtraMensajeSignup, leeLigaAlta, type EventoSignup } from './liga.js';
 import type { GestorNumeros, Modalidad } from '../dominios/numeros.js';
 
 export type ModalidadBsp = 'tech_provider' | 'solution_partner';
-export const VIDA_CODIGO_SIGNUP_MS = 30_000;
+/** Vida del código de Embedded Signup: 5 minutos (…/embedded-signup/implementation, leída el 2026-12-27). */
+export const VIDA_CODIGO_SIGNUP_MS = 5 * 60_000;
 export const MONEDAS_CREDITO = ['AUD', 'EUR', 'GBP', 'IDR', 'INR', 'USD'] as const;
 
 export interface GraphBsp {
@@ -31,7 +34,12 @@ export interface GraphBsp {
   desuscribe(wabaId: string, token: string): Promise<{ ok: boolean }>;
   comparteCredito(lineaId: string, wabaId: string, moneda: string): Promise<{ ok: true; allocationConfigId: string } | { ok: false; error: string }>;
   registra(phoneNumberId: string, pin: string, token: string): Promise<{ ok: true } | { ok: false; codigo: number; error: string }>;
+  /** `GET /{phone_number_id}?fields=display_phone_number`: qué número escribió la pyme en la ventana. */
+  telefonoDe(phoneNumberId: string, token: string): Promise<string | undefined>;
 }
+
+/** Solo los dígitos: Meta muestra el número con espacios y guiones, el pool lo guarda en E.164. */
+const digitos = (t: string) => t.replace(/\D/g, '');
 
 /** Dónde viven los tokens de negocio (P-02: vault). La implementación en memoria es del laboratorio. */
 export interface BovedaTokens {
@@ -113,8 +121,8 @@ export interface SolicitudAlta {
   evento: EventoSignup;
   perfil: (canal: Inquilino['canal']) => Inquilino;
   telefonoVisible: string;
-  /** Sin número propio (FINISH_ONLY_WABA): cuál modalidad del pool y con qué nombre visible. */
-  delPool?: { modalidad: Modalidad; nombreVisible: string };
+  /** Sin número propio: el número del pool que se le reservó antes de abrir la ventana (`reservaNumero`). */
+  delPool?: { e164: string };
 }
 
 export function creaBsp(o: OpcionesBsp) {
@@ -140,22 +148,32 @@ export function creaBsp(o: OpcionesBsp) {
     return { ...a, allocationConfigId: c.allocationConfigId, monedaCredito: moneda, riesgoCambiario: moneda !== preferida, pasos: [...a.pasos, { paso: 'compartir_credito', ok: true, detalle: moneda === preferida ? moneda : `${preferida} no se admite: ${moneda}` }] };
   }
 
-  /** El número: el que trajo la pyme (se registra con PIN) o uno del pool (N-01, con su propio alta). */
+  /**
+   * El número que la pyme escribió en la ventana (v5 empieza por él). Si es del pool (N-01), tiene que ser
+   * el que se le reservó: se pregunta a Meta cuál es antes de registrarlo, porque al darlo de baja se
+   * desregistra, y desregistrar el número propio de una pyme la deja sin WhatsApp.
+   */
   async function numero(a: AltaBsp, s: SolicitudAlta, token: string): Promise<{ alta: AltaBsp; phoneNumberId: string; telefono: string } | string> {
     if (s.evento.tipo !== 'fin') return 'evento sin fin';
-    if (s.evento.phoneNumberId) {
-      // SUPUESTO: con coexistencia el número ya vive en la app y no se registra (verificar en el primer alta real).
-      if (s.evento.coexistencia) return { alta: { ...a, pasos: [...a.pasos, { paso: 'registrar', ok: true, detalle: 'coexistencia: sin registro' }] }, phoneNumberId: s.evento.phoneNumberId, telefono: s.telefonoVisible };
-      const r = await o.graph.registra(s.evento.phoneNumberId, o.pin(s.evento.phoneNumberId), token);
-      if (!r.ok) return `${r.codigo}: ${r.error}`;
-      return { alta: { ...a, pasos: [...a.pasos, { paso: 'registrar', ok: true }] }, phoneNumberId: s.evento.phoneNumberId, telefono: s.telefonoVisible };
+    const { phoneNumberId, coexistencia } = s.evento;
+    if (s.delPool) {
+      if (!o.numeros) return 'número del pool sin gestor de números (N-01)';
+      if (coexistencia) return 'un número del pool no viene de la app de WhatsApp Business';
+      const visto = await o.graph.telefonoDe(phoneNumberId, token);
+      if (!visto || digitos(visto) !== digitos(s.delPool.e164)) return 'el número de la ventana no es el que se reservó del pool';
     }
-    if (!s.delPool || !o.numeros) return 'la pyme no trajo número y no hay pool (N-01)';
-    const reservado = await o.numeros.reserva(s.inquilinoId, s.delPool.modalidad);
-    if (!reservado.ok) return reservado.error;
-    const activo = await o.numeros.activa(reservado.valor.e164, a.wabaId, s.delPool.nombreVisible);
-    if (!activo.ok || !activo.valor.phoneNumberId) return activo.ok ? 'el número no quedó registrado' : activo.error;
-    return { alta: { ...a, numeroDelPool: activo.valor.e164, pasos: [...a.pasos, { paso: 'numero_del_pool', ok: true, detalle: `${s.delPool.modalidad}, ${activo.valor.estado}` }] }, phoneNumberId: activo.valor.phoneNumberId, telefono: activo.valor.e164 };
+    let alta = a;
+    // SUPUESTO: con coexistencia el número ya vive en la app y no se registra (verificar en el primer alta real).
+    if (coexistencia) alta = { ...a, pasos: [...a.pasos, { paso: 'registrar', ok: true, detalle: 'coexistencia: sin registro' }] };
+    else {
+      const r = await o.graph.registra(phoneNumberId, o.pin(phoneNumberId), token);
+      if (!r.ok) return `${r.codigo}: ${r.error}`;
+      alta = { ...a, pasos: [...a.pasos, { paso: 'registrar', ok: true }] };
+    }
+    if (!s.delPool || !o.numeros) return { alta, phoneNumberId, telefono: s.telefonoVisible };
+    const vinculado = await o.numeros.vinculaDeAlta(s.delPool.e164, s.inquilinoId, phoneNumberId);
+    if (!vinculado.ok) return vinculado.error;
+    return { alta: { ...alta, numeroDelPool: vinculado.valor.e164, pasos: [...alta.pasos, { paso: 'numero_del_pool', ok: true, detalle: `${vinculado.valor.modalidad}, ${vinculado.valor.estado}` }] }, phoneNumberId, telefono: vinculado.valor.e164 };
   }
 
   async function completa(s: SolicitudAlta): Promise<AltaBsp | { rechazo: string }> {
@@ -165,7 +183,7 @@ export function creaBsp(o: OpcionesBsp) {
     const previa = await registro.lee(s.evento.wabaId);
     if (previa && vigente(previa)) return previa.inquilinoId === s.inquilinoId ? previa : { rechazo: 'esa WABA ya está dada de alta con otra pyme' };
     if ((await registro.lista()).some((x) => x.inquilinoId === s.inquilinoId && vigente(x))) return { rechazo: 'esta pyme ya tiene una WABA dada de alta: primero la baja' };
-    if (o.reloj() - s.recibidoEn > VIDA_CODIGO_SIGNUP_MS) return { rechazo: 'el código de Embedded Signup vive 30 s: se canjea al recibirlo, servidor a servidor' };
+    if (o.reloj() - s.recibidoEn > VIDA_CODIGO_SIGNUP_MS) return { rechazo: 'el código de Embedded Signup vive 5 min: se canjea al recibirlo, servidor a servidor' };
     let a: AltaBsp = { wabaId: s.evento.wabaId, modalidad: o.modalidad, estado: 'fallida', pasos: [], creadaEn: o.reloj() };
     const canje = await o.graph.canjeaCodigo(s.code);
     if (!canje.ok) return falla(a, 'canjear_codigo', canje.error);
@@ -185,7 +203,9 @@ export function creaBsp(o: OpcionesBsp) {
 
   async function cierra(a: AltaBsp, s: SolicitudAlta, phoneNumberId: string, telefono: string): Promise<AltaBsp> {
     if (s.evento.tipo !== 'fin') return a;
-    const base = { ...s.perfil({ wabaId: a.wabaId, phoneNumberId, telefonoVisible: telefono, datasetId: s.evento.datasetIds[0] ?? '', catalogoId: s.evento.catalogIds[0] ?? '', flows: {} }), id: s.inquilinoId };
+    const { cuentaWhatsappId, coexistencia, datasetIds, catalogIds } = s.evento;
+    const canal: Inquilino['canal'] = { wabaId: a.wabaId, phoneNumberId, telefonoVisible: telefono, datasetId: datasetIds[0] ?? '', catalogoId: catalogIds[0] ?? '', flows: {}, coexistencia, ...(cuentaWhatsappId ? { cuentaWhatsappId } : {}) };
+    const base = { ...s.perfil(canal), id: s.inquilinoId };
     // Tech Provider: hasta que la pyme ponga su método de pago en WhatsApp Manager, el canal no envía.
     const tp = o.modalidad === 'tech_provider';
     await o.almacen.guardaInquilino(tp ? { ...base, estado: 'pausado', motivoPausa: 'falta el método de pago en WhatsApp Manager (Tech Provider: Meta le cobra a la pyme)' } : base);
@@ -237,6 +257,23 @@ export function creaBsp(o: OpcionesBsp) {
     ligaDeAlta(inquilinoId: string): string {
       if (!o.secretoLigas) throw new Error('sin secreto de ligas');
       return emiteLigaAlta(o.secretoLigas, inquilinoId, o.reloj());
+    },
+    /**
+     * Sin número propio (N-01): reserva uno del pool para la pyme de ESA liga ANTES de abrir la ventana de
+     * Meta, que desde v5 no termina sin número. La pyme lo escribe en la ventana y el código de verificación
+     * llega a la SIM o al buzón del proveedor. Con la misma liga devuelve el mismo número, no otro.
+     */
+    async reservaNumero(liga: string, modalidad: Modalidad): Promise<Resultado<{ e164: string }>> {
+      if (!o.secretoLigas) return { ok: false, error: 'sin secreto de ligas' };
+      if (!o.numeros) return { ok: false, error: 'sin gestor de números (N-01)' };
+      const l = leeLigaAlta(o.secretoLigas, liga, o.reloj());
+      if (!l) return { ok: false, error: 'liga inválida o vencida' };
+      const altas = await registro.lista();
+      if (altas.some((x) => x.inquilinoId === l.inquilinoId && (x.estado === 'activa' || x.estado === 'falta_metodo_pago'))) return { ok: false, error: 'esta pyme ya tiene una WABA dada de alta' };
+      const ya = (await o.numeros.lista()).find((n) => n.estado === 'reservado' && n.inquilinoId === l.inquilinoId && n.modalidad === modalidad);
+      if (ya) return { ok: true, valor: { e164: ya.e164 } };
+      const r = await o.numeros.reserva(l.inquilinoId, modalidad);
+      return r.ok ? { ok: true, valor: { e164: r.valor.e164 } } : { ok: false, error: r.error };
     },
     /**
      * Lo que manda nuestra página: la liga con la que entró la pyme, el `code` y el mensaje de la

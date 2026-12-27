@@ -125,6 +125,18 @@ export function creaGestorNumeros(o: OpcionesGestor) {
       return { ok: true, valor: r };
     },
 
+    /**
+     * El número del pool quedó dado de alta por Embedded Signup v5: Meta lo verificó en su ventana (el código
+     * llegó a la SIM o al buzón) y el BSP lo registró con PIN. Aquí solo se ata a la pyme que lo reservó.
+     */
+    async vinculaDeAlta(e164: string, inquilinoId: string, phoneNumberId: string): Promise<Resultado<NumeroGestionado>> {
+      const n = await o.pool.lee(e164);
+      if (!n || n.estado !== 'reservado' || n.inquilinoId !== inquilinoId) return { ok: false, error: 'el número no está reservado para esta pyme' };
+      const v = { ...mueve(n, 'registrado', 'verificado en Embedded Signup y registrado con PIN'), phoneNumberId, intentosRegistro: [...n.intentosRegistro, o.reloj()] };
+      await o.pool.guarda(v);
+      return { ok: true, valor: v };
+    },
+
     /** El alta completa en la WABA de la pyme: código → verificación → registro con PIN → nombre visible. */
     async activa(e164: string, wabaId: string, nombreVisible: string, metodo: 'SMS' | 'VOICE' = 'SMS'): Promise<Resultado<NumeroGestionado>> {
       let n = await o.pool.lee(e164);

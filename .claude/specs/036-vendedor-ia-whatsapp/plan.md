@@ -188,6 +188,27 @@ Para `/bucle-agentico`. Cada fase cierra con sus pruebas en verde y las 98 de an
 | 7. Costos y salida | RF-140, RF-142 y RF-143 | Reporte del mes por cliente con lo no verificado marcado; archivo de salida con fichas y cifras; borrado con constancia firmada con Ed25519, como las anclas, y sin datos personales | Tras la salida no queda nada del cliente salvo la constancia, y los casos comunes siguen |
 | 8. Panel y recorrido | Criterios de finalización | La página de la agencia contra el simulador; el esquema propuesto extendido y validado en PGlite; el recorrido de punta a punta con dos clientes sintéticos y un contacto que escribe a los dos, con capturas a 1440 y 390 px | El recorrido de la spec corre entero y `validate` sale en verde |
 
+### Lo que salió al construir
+
+**Fase 0, Meta al día (2026-12-27, TAR-35).** Contra las páginas de Meta leídas ese día: Embedded Signup v5, su
+implementación y la de precios.
+- `canal.wabaId` conserva el nombre y es el id de la Messaging account: Meta convirtió cada WABA en una con el mismo id,
+  y el webhook y la Graph API lo siguen usando. La cuenta de WhatsApp va aparte, en `canal.cuentaWhatsappId`, vacía
+  hasta que Meta llene `primary_waac_ids`. Renombrar `wabaId` en todo el paquete (más de cien usos) no cambiaba nada
+  que una prueba pudiera ver.
+- La ventana de v5 no termina sin número, y el alta con un número del pool (N-01) dependía de eso (`FINISH_ONLY_WABA`).
+  Ahora el número se reserva antes, con la liga (`bsp.reservaNumero`); la pyme lo escribe en la ventana y al volver se
+  le pregunta a Meta cuál escribió (`GraphBsp.telefonoDe`). Si no es el reservado, el alta falla sin registrarlo: sin
+  esa comprobación, la baja desregistraría el número propio de la pyme.
+- Con más de una Messaging account en un mismo mensaje, el alta se rechaza en vez de tomar la primera. Un mensaje con
+  `waba_id` (versión anterior) se lee como Messaging account.
+- `is_on_biz_app` manda para la coexistencia y queda en `canal.coexistencia`, que es lo que la fase 2 lee para RF-100.
+- El cupo de 1,000 pasa a verificado (P-06) y RF-17 se enmendó con él. Una prueba compara la cifra de la tarjeta con la
+  entrada del glosario, para que no se quede con la vieja si Meta la cambia.
+- Pruebas: 100 en verde, las 98 de antes más 2. De las 98 cambiaron las que fijaban lo que Meta cambió: el código de
+  30 s, el alta sin número y el cupo sin verificar. Contraprueba: quitar la comprobación del número del pool, o volver
+  a 30 s, pone `pruebas/bsp.ts` en rojo.
+
 ### Modelo de amenazas del modo agencia (C3) — BORRADOR, sin firmar
 
 > Extiende el C3 del laboratorio (`tools/ventas-whatsapp/piloto/C3-modelo-de-amenazas-BORRADOR.md`), que sigue valiendo
