@@ -146,9 +146,11 @@
       ocho contrapruebas que la ponen en rojo; el paquete da 125 en verde el 2026-12-27.
       (2026-12-27) Al revisar el PR, el laboratorio decidió que el horario no es opcional: RF-157, requisito de
       encendido, con su prueba en `agencia-alta.ts` y su contraprueba. El paquete da 126 en verde.
-- [ ] **TAR-39 · Fase 4, lo que se guarda.** (RF-129 a RF-136 y RF-139)
+- [x] **TAR-39 · Fase 4, lo que se guarda.** (RF-129 a RF-136 y RF-139)
       Hecho cuando: con el reloj 31 días adelante no queda texto en ninguna colección y las cifras siguen; la ficha
       rechaza lo que no está en su lista; el olvido borra y se confirma al cliente.
+      Evidencia: `tools/ventas-whatsapp/pruebas/agencia-guardado.ts`, una prueba por RF (RF-129 con RF-130, RF-131 con
+      RF-132, RF-134 con RF-135), y once contrapruebas que la ponen en rojo; el paquete da 132 en verde el 2026-12-27.
 - [ ] **TAR-40 · Fase 5, revisar y corregir.** (RF-112 a RF-118)
       Hecho cuando: una persona sin asignación recibe lo mismo que ante un cliente inexistente, cada acceso queda en la
       cadena y cada respuesta lleva su versión.
