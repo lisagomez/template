@@ -21,6 +21,11 @@
 > golfo_norte, el libro de la capa, la acción `corregir` y el departamento `evolucion` del trío. El laboratorio autorizó el
 > gasto de la historia («autorizo el gasto de la fase 2»). Lo que la fase cambió del plan está al final de `plan.md`. Esta
 > spec no cambia de texto.
+>
+> **2026-12-27, fase 2 en `main` (#482) y fase 3 en construcción** (rama `evolucion/f3-activa`): aprobar y activar, el
+> gancho `ajustaPlan` del agente, revertir y el gene del paquete contra la cápsula del cliente. Las pruebas usan un
+> modelo doble; el recorrido en el lienzo gastó US$0.00389, y el laboratorio autorizó ese gasto. Lo que cambió del plan
+> está al final de `plan.md`. Esta spec no cambia de texto.
 
 ## Contexto y objetivo
 

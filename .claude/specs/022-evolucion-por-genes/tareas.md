@@ -74,15 +74,43 @@
 
 ## Fase 3 — Activar y que se note (lo que la vuelve funcional)
 
-- [ ] **TAR-12 · Activador** (RF-15, RF-17). Hecho cuando: con la aprobación vigente la cápsula entra como versión n+1;
-      con un byte cambiado después de aprobar no entra y lo dice.
-- [ ] **TAR-13 · `ajustaPlan` en el Estudio** y su uso desde la app. Hecho cuando: con el modelo simulado, la misma
+- [x] **TAR-12 · Activador** (RF-15, RF-17). Hecho cuando: con la aprobación vigente la cápsula entra como versión n+1;
+      con un byte cambiado después de aprobar no entra y lo dice. → `pruebas/evolucion-activa.ts` en verde el 2026-12-27.
+      Sin aprobación no entra. Con ella entra como la versión 1, con `aprobacion` y `activacion` en el libro y quien
+      aprobó leído de la traza del trío. Un espacio agregado a `capsula.json` después de aprobar la deja «revocada»: no
+      entra y dice «RF-17: la cápsula cambió después de aprobarla». La activación vuelve a mirar: un nombre en lugar de
+      seudónimo, otra cápsula que la que vio la persona, otro libro u otro cliente, `harden` con un gene de mejora y una
+      cápsula que contradice otra activa no entran.
+- [x] **TAR-13 · `ajustaPlan` en el Estudio** y su uso desde la app. Hecho cuando: con el modelo simulado, la misma
       instrucción en golfo_norte sale con `ventas_netas` a la primera; sin el gancho, el Estudio da lo mismo que hoy
-      (sus pruebas siguen en verde).
-- [ ] **TAR-14 · Revertir** (RF-16). Hecho cuando: revertir escribe la versión n+2, la instrucción vuelve a salir como
-      antes y ningún evento anterior se borró.
-- [ ] **TAR-15 · Gene contra cápsula** (caso límite). Hecho cuando: con un gene del paquete que contradice una cápsula
-      vigente, gana la del cliente y el conflicto queda en el libro.
+      (sus pruebas siguen en verde). → La misma suite, el 2026-12-27, con un modelo doble que siempre entiende «ventas»
+      como brutas. Con la cápsula activa sale `ventas_netas` con una sola llamada al modelo, y el título y el texto dicen
+      «Ventas netas». Sin gancho, y con la capa vacía, sale lo mismo que antes. Si el plan ajustado no valida, queda el
+      del modelo y la vuelta lo dice, sin otra llamada. Las 13 pruebas del agente siguen en verde. La app pasa la capa
+      vigente en cada instrucción de golfo_norte.
+- [x] **TAR-14 · Revertir** (RF-16). Hecho cuando: revertir escribe la versión n+2, la instrucción vuelve a salir como
+      antes y ningún evento anterior se borró. → La misma suite, el 2026-12-27. La activación es la versión 1 y revertir
+      escribe la 2. Los tres eventos de antes siguen idénticos y la cadena verifica. La instrucción sale igual que antes
+      de activar, en plan y en texto, y la versión 1 se sigue leyendo del libro. Una cápsula revertida no vuelve con la
+      misma aprobación: se propone otra vez.
+- [x] **TAR-15 · Gene contra cápsula** (caso límite). Hecho cuando: con un gene del paquete que contradice una cápsula
+      vigente, gana la del cliente y el conflicto queda en el libro. → La misma suite, el 2026-12-27, con un gene del
+      paquete `ventas_netas→ventas_brutas` contra la cápsula `ventas_brutas→ventas_netas`. Sin la cápsula, el gene se
+      aplica (control). Con ella, el gene no se le aplica a golfo_norte y la cápsula sí, y el libro asienta un evento
+      `conflicto` con «gana» la cápsula. Leer la capa otra vez no lo duplica.
+      Contrapruebas de la fase sobre el `dist`: 19 cerrojos quitados, uno por uno, y cada uno pone la suite en rojo.
+      **En el lienzo** (navegador, almacén aislado, 5 llamadas al modelo de voz, US$0.00389, gasto autorizado por el
+      laboratorio), el ciclo entero:
+      - el modelo ya entiende «ventas» como ventas netas, y con «facturación» responde sin métrica: el recorrido usó «lo
+        vendido», que en golfo_norte quiere decir ventas brutas;
+      - la corrección pasó los 9 gates (radio 1/2/0/1) y «Aprobar y activar» la dejó en la versión 1;
+      - la misma instrucción salió con ventas brutas a la primera, con la nota de la capa;
+      - «Revertir» dejó la versión 2 y la instrucción volvió a ventas netas, sin nota;
+      - el libro quedó con propuesta, aprobación, activación y reversión, y la cadena verifica.
+
+      El navegador cazó un error que las pruebas no veían: la app exigía el prefijo `sha256:` en la huella del trío, y
+      el trío no lo pone. Ahora la app valida con `RE_HUELLA_TRIO` y `RE_TAREA_TRIO`, que la suite compara con lo que
+      devuelve el trío.
 
 ## Fase 4 — Estrategia y recurrencia
 

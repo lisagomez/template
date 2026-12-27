@@ -21,9 +21,14 @@ export interface Estado {
   readonly agente: string | null;
   /** De quién son los datos (golfo_norte ficticia o la capa sintética de Meta). */
   readonly contexto?: string;
+  /** La capa del cliente (spec 022): su versión y las cápsulas activas. `null` fuera de golfo_norte. */
+  readonly capa?: EstadoCapa | null;
 }
-/** `huella`: la de la vuelta pendiente en el servidor; con ella se aplica (entra a la historia) o se corrige (spec 022). */
-export interface Vuelta { readonly entendi: string; readonly texto: string; readonly plan: Plan | null; readonly error: string | null; readonly costoUsd: number | null; readonly ms: { readonly modelo: number; readonly total: number }; readonly intentos: number; readonly modelo: string; readonly versionPrompt: string; readonly huella?: string | null }
+/**
+ * `huella`: la de la vuelta pendiente en el servidor; con ella se aplica (entra a la historia) o se corrige (spec 022).
+ * `ajustes`: lo que la capa del cliente le cambió al plan del modelo.
+ */
+export interface Vuelta { readonly entendi: string; readonly texto: string; readonly plan: Plan | null; readonly error: string | null; readonly costoUsd: number | null; readonly ms: { readonly modelo: number; readonly total: number }; readonly intentos: number; readonly modelo: string; readonly versionPrompt: string; readonly huella?: string | null; readonly ajustes?: readonly string[] }
 export interface RespuestaInstruccion {
   readonly version: number;
   readonly vuelta: Vuelta;
@@ -47,4 +52,14 @@ export interface RespuestaCorreccion {
   readonly motivo: string | null;
   readonly veredicto: 'aprobado' | 'rechazado' | null;
   readonly gates: readonly { readonly regla: string; readonly estado: string; readonly evidencia: string }[];
+  /** Si el Supervisor la dejó pasar: la tarea y la huella que la persona aprueba (fase 3). */
+  readonly tarea: string | null;
+  readonly huella: string | null;
+  /** Lo que pasó al aprobarla, cuando la persona lo hizo. */
+  readonly activacion?: RespuestaCapsula;
 }
+
+/** La capa de un cliente: cada activación y cada reversión es una versión nueva. */
+export interface EstadoCapa { readonly version: number; readonly activas: readonly { readonly id: string; readonly gene: string | null; readonly entidad: string | null; readonly termino: string | null }[] }
+/** Lo que vuelve de aprobar o revertir una cápsula. */
+export interface RespuestaCapsula { readonly ok: boolean; readonly version?: number; readonly motivo?: string; readonly capsula: string; readonly capa: EstadoCapa | null }
