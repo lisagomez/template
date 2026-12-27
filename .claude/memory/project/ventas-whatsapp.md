@@ -119,4 +119,10 @@ agencia; entonces es Tech Provider y antes del canje se revisa RF-97 (portafolio
 `agencia/encendido.ts`: giros en lista cerrada (RF-99), requisitos con constancia de quién, cuándo y huella, y el bot
 enciende solo sin faltantes. `agencia/vigilancia.ts`: aviso al 80 % del cupo, pausa sin reintento con el 131042
 (verificado en la página de errores de Meta; llega por respuesta o webhook) y aviso de cada pausa, por `Avisos`
-inyectado. El panel del dueño salió a `panel.ts`. Paquete: 120 de 120. Sigue la fase 3, traspasos (TAR-38).
+inyectado. El panel del dueño salió a `panel.ts`. Paquete: 120 de 120. PR #486.
+
+**2026-12-27, fase 3 (TAR-38), rama `ventas-whatsapp/agencia-fase3` apilada sobre la 2:** el traspaso lo contesta el
+cliente en su app (el panel ni lo toma ni contesta); `soporte` avisa por `Avisos` al abrir el caso, con motivo,
+nombre y 4 dígitos; el eco del dueño marca el caso como tomado. `agencia/horario.ts`: franjas en la zona IANA del
+cliente con `Intl`; fuera de horario se dice a qué hora contestan; `vendedor.tic()` recuerda una vez a los 15 min de
+horario. Paquete: 125 de 125. Sigue la fase 4, lo que se guarda (TAR-39).

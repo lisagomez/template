@@ -8,7 +8,8 @@ import type { Reloj, Resultado } from '../comun/base.js';
 import type { Almacen } from '../almacen/almacen.js';
 import type { ModeloLenguaje } from '../agente/modelos.js';
 import type { Bsp } from '../bsp/alta.js';
-import type { Constancia, Inquilino } from '../modelo.js';
+import type { Constancia, FranjaAtencion, Inquilino } from '../modelo.js';
+import { validaHorario } from './horario.js';
 import type { Vigilancia } from './vigilancia.js';
 
 /** El giro que el cliente declara al pedir su alta. Lista cerrada: un texto libre («clínica») esquivaría RF-99. */
@@ -80,6 +81,15 @@ export function creaAgencia(o: OpcionesAgencia) {
       const faltan = (Object.entries(nombra) as Array<[keyof NombraElAviso, boolean]>).filter(([, si]) => !si).map(([k]) => k);
       if (faltan.length) return { ok: false, error: `el aviso de privacidad no nombra: ${faltan.join(', ')}` };
       return guarda(clienteId, 'avisoPrivacidad', r);
+    },
+    /** RF-110 y RF-111: el horario que declara el cliente, con su zona IANA, que pasa a ser la del inquilino. */
+    async registraHorario(clienteId: string, zona: string, franjas: FranjaAtencion[]): Promise<Resultado<null>> {
+      const i = await cliente(clienteId);
+      if (!i?.agencia) return { ok: false, error: 'no existe' };
+      const mal = validaHorario(zona, franjas);
+      if (mal) return { ok: false, error: mal };
+      await o.almacen.guardaInquilino({ ...i, zonaHoraria: zona, agencia: { ...i.agencia, horario: franjas } });
+      return { ok: true, valor: null };
     },
     async faltan(clienteId: string): Promise<Falta[] | null> {
       const i = await cliente(clienteId);
