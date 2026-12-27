@@ -1,6 +1,84 @@
 # Tareas 022 — Evolución por genes y cápsulas
 
+> Aprobadas el 2026-12-26 junto con el plan. Cada tarea dice cuándo está hecha. Una casilla se marca solo con la
+> evidencia a la vista: la prueba en verde, el commit o la entrada firmada. Las rutas sin prefijo son de
+> `tools/estudio-dashboards/`.
+
 ## Fase 0 — Spec, plan y dudas (sin código)
 
-- [ ] **TAR-1 · Spec aprobada** por el laboratorio, con sus dudas abiertas cerradas o declaradas.
-- [ ] **TAR-2 · Plan y tareas** escritos y aprobados.
+- [x] **TAR-1 · Spec aprobada** por el laboratorio, con sus dudas abiertas cerradas o declaradas. Las cuatro primeras
+      se cerraron el 2026-12-26; quedan tres declaradas (mínimo de historia, tope del paquete, credencial de quien
+      aprueba). Hecho cuando: la cabecera dice «aprobada» con fecha. → Aprobada el 2026-12-26 («si»).
+- [x] **TAR-2 · Plan y tareas** aprobados. Hecho cuando: la cabecera de `plan.md` dice «aprobado» con fecha. → Aprobados
+      el 2026-12-26 («si»).
+
+## Fase 1 — Formatos y su verificador
+
+- [ ] **TAR-3 · Esquemas del gene, la cápsula y el evento** (RF-1, RF-14, RF-20), en `src/evolucion/nucleo/`, sin
+      importar nada del Estudio. Hecho cuando: las siembras se rechazan (código dentro, operación desconocida, código de
+      razón libre, estrategia `innovate`, parámetro sin declarar) y sus controles pasan.
+- [ ] **TAR-4 · Clave de equivalencia** (RF-19). Hecho cuando: misma clave para dos clientes con el mismo gene, código y
+      entidad; distinta si cambia cualquiera de los tres; el término del cliente no la mueve.
+- [ ] **TAR-5 · El gene `sustituye-metrica@1`** y la prueba que carga todos los genes de `genes/`. Hecho cuando: la
+      prueba corre en `npm run prueba:tools -- estudio-dashboards` y el laboratorio firmó el gene.
+
+## Fase 2 — La cápsula pasa o no pasa (criterio 2 de la spec)
+
+- [ ] **TAR-6 · Historia de golfo_norte**: una corrida del set de referencia v3 que guarde las 100 vueltas (instrucción,
+      plan y si salió bien). Hecho cuando: existe y su costo está anotado (la última corrida comparable costó US$0.044).
+- [ ] **TAR-7 · Libro de la capa** (RF-2, RF-3, RF-13): eventos encadenados con dos fechas, uno por cliente. Hecho cuando:
+      editar o borrar un evento rompe la verificación, y nada se escribe fuera del directorio del cliente.
+- [ ] **TAR-8 · Acción `corregir` en la app**, con el selector de código de razón (RF-2, RF-14). Hecho cuando: una
+      corrección de `ventas_brutas` a `ventas_netas` en golfo_norte deja la cápsula candidata y abre la solicitud en el
+      trío.
+- [ ] **TAR-9 · Departamento, motor y chequeos** con `reglas/evolucion.json` (RF-4 a RF-7, RF-21, RF-22). Hecho cuando:
+      la cápsula buena sale aprobada por el Supervisor con el radio en su evidencia; una que cambia una respuesta
+      esperada del set sale rechazada; una sobre el tope escala sin otro intento; un tope del admin mayor que el del
+      paquete se rechaza.
+- [ ] **TAR-10 · Banco de `sin_datos_personales`** para términos de tablero, escrito antes de correr los detectores.
+      Hecho cuando: el banco y su resultado están en las pruebas, con lo que pasa sin detectarse declarado.
+- [ ] **TAR-11 · CDC de `reglas/evolucion.json`**, propuesta fuera de la bitácora. Hecho cuando: el laboratorio la firmó
+      y la entrada está en `BITACORA-CDC.md`.
+
+## Fase 3 — Activar y que se note (lo que la vuelve funcional)
+
+- [ ] **TAR-12 · Activador** (RF-15, RF-17). Hecho cuando: con la aprobación vigente la cápsula entra como versión n+1;
+      con un byte cambiado después de aprobar no entra y lo dice.
+- [ ] **TAR-13 · `ajustaPlan` en el Estudio** y su uso desde la app. Hecho cuando: con el modelo simulado, la misma
+      instrucción en golfo_norte sale con `ventas_netas` a la primera; sin el gancho, el Estudio da lo mismo que hoy
+      (sus pruebas siguen en verde).
+- [ ] **TAR-14 · Revertir** (RF-16). Hecho cuando: revertir escribe la versión n+2, la instrucción vuelve a salir como
+      antes y ningún evento anterior se borró.
+- [ ] **TAR-15 · Gene contra cápsula** (caso límite). Hecho cuando: con un gene del paquete que contradice una cápsula
+      vigente, gana la del cliente y el conflicto queda en el libro.
+
+## Fase 4 — Estrategia y recurrencia
+
+- [ ] **TAR-16 · `harden` y `balanced`** (RF-9, RF-10, RF-20). Hecho cuando: en `harden` una cápsula que no es de
+      reparación no crea tarea; un cliente sin estrategia se trata como `balanced`.
+- [ ] **TAR-17 · Recurrencia a una persona** (RF-11, criterio 4 de la spec). Hecho cuando: el mismo código sobre la misma
+      entidad, después de activar la cápsula que lo atendía, deja la solicitud en pregunta a una persona y no crea otra
+      cápsula.
+- [ ] **TAR-18 · Sin gene, no activable** (RF-23). Hecho cuando: una corrección `filtro_equivocado` queda registrada como
+      no activable y la capa no cambia.
+
+## Fase 5 — La regla de tres (criterio 3 de la spec)
+
+- [ ] **TAR-19 · Migración 011 de la plataforma**: `capsula_verificada` y la función de solo conteos (RF-18). Hecho
+      cuando: en el PGlite del laboratorio la función da el número de clientes y nada más, un cliente de baja no cuenta y
+      una evidencia caducada tampoco.
+- [ ] **TAR-20 · Departamento `evolucion-paquete`** y su juego de reglas (RF-8). Hecho cuando: tres clientes dummy con la
+      misma clave producen un gene propuesto con tres evidencias anonimizadas en la capa; con una capa que no anonimiza,
+      no hay propuesta.
+- [ ] **TAR-21 · CDC de `reglas/evolucion-paquete.json`**. Hecho cuando: firmado y en la bitácora.
+
+## Fase 6 — Hermes
+
+- [ ] **TAR-22 · Propuesta por A2A** de una vertical simulada (RF-12). Hecho cuando: pasa por las mismas reglas que una
+      corrección, y la prueba no encuentra ninguna escritura hacia la vertical.
+
+## Cierre
+
+- [ ] **TAR-23 · `validate` completo** en la rama, después del último commit. Hecho cuando: su salida está en el PR.
+- [ ] **TAR-24 · La spec al día** en el mismo PR: estado en la cabecera, notas fechadas y lo que cambió. Hecho cuando: el
+      PR la incluye.
