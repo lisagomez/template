@@ -34,4 +34,8 @@ skills y el grafo; clientes: archivos y el grafo). Sin Telegram (salió el 2026-
 conectar Ágora, y sus instrucciones lo dicen. El servidor de Hetzner donde corrían ya no se usa: dónde se despliegan
 se decide al conectar Ágora, en un VPS con Docker y no en Cloudflare.
 
+**Sin veredicto, sin calificación** (CDC del 2026-12-27): con el grafo caído o con `veredicto: null`, ninguna de las dos
+califica la práctica («riesgo serio», «no lo autorizo»): dice el motivo, quién decide y ofrece proponer la regla. La
+gobernanza de las dos, además, no descarga plugins al arrancar (`security.allow_lazy_installs: false`).
+
 Cambiar cualquiera de estos archivos es su propio CDC, medido con esa corrida.
