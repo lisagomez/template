@@ -1,5 +1,14 @@
 # Cambios de la plataforma
 
+## Sin versión nueva — 2026-12-27 (el conteo de la regla de tres, spec 022)
+- **Migración 011 (`011_capsulas_verificadas.sql`).** La función `t25_priv.clientes_con_capsula(clave)` cuenta los
+  clientes cuya última marca `capsula_verificada` para esa clave está en ok. No cuenta un tenant de baja (desde su
+  fecha) ni una evidencia caducada, y devuelve un número y nada más (RF-18).
+- **Las marcas son nodos del grafo de soluciones**: de solo agregar y en la misma cadena, sin contenido. La clave es
+  el `sha256:` de gene|razón|entidad. Revertir o caducar se avisa con otra marca, sin editar la anterior.
+- **`registraCapsulaVerificada` y `clientesConCapsula`** en `src/grafo/soluciones.ts`. Una clave con texto, un tenant
+  que no existe o uno de baja se rechazan.
+
 ## 0.8.0 — 2026-12-15 (la metadata de los workspaces en la D1 de cada tenant)
 - **El borde ya sabe de workspaces.** Hasta aquí, la metadata de los workspaces de una agencia (cuáles hay, quién
   entra a cuál, su contexto estructurado y su índice) vivía solo en el plano de control. Ahora va también en la D1 del

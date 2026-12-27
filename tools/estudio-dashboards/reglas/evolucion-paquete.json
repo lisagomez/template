@@ -1,0 +1,13 @@
+{
+  "departamento": "evolucion-paquete",
+  "version": "1",
+  "_comentario": "Reglas del Supervisor del departamento evolucion-paquete (spec 022, RF-8): deciden qué propuesta de gene del paquete llega al laboratorio por la regla de tres. Cambiar este archivo es CDC (C1), y su huella viaja en cada veredicto. Las infirmables no se apagan con firma: una propuesta con código, con datos personales de los usuarios de un cliente o que no es la que dan las capas daña a quien no firmó nada. Aprobar no es aplicar: la propuesta entra a genes/paquete/ solo con la aprobación vigente, y se aplica cuando el laboratorio la firma.",
+  "gates": [
+    { "regla": "esquema", "runner": "chequeo", "chequeo": "esquema", "infirmable": true, "timeout_ms": 30000, "descripcion": "propuesta.json valida, su gene lleva la firma vigente del laboratorio, su clave es la de su gene, razón y entidad, y es la que arman las evidencias que dan las capas al revisarla" },
+    { "regla": "solo_lo_suyo", "runner": "chequeo", "chequeo": "solo_lo_suyo", "timeout_ms": 30000, "descripcion": "El workspace trae propuesta.json y nada más" },
+    { "regla": "sin_codigo", "runner": "chequeo", "chequeo": "sin_codigo", "infirmable": true, "timeout_ms": 30000, "descripcion": "Ninguna cadena de la propuesta parece SQL ni código" },
+    { "regla": "sin_datos_personales", "runner": "chequeo", "chequeo": "sin_datos_personales", "infirmable": true, "timeout_ms": 30000, "descripcion": "Ni la evidencia anonimizada ni las aplicaciones traen datos personales (detectores de anonimiza); sin detector, no se ejecuta y es rechazo" },
+    { "regla": "tres_clientes", "runner": "chequeo", "chequeo": "tres_clientes", "timeout_ms": 30000, "descripcion": "Tres clientes distintos en la evidencia y tres o más en el conteo central de la plataforma (RF-8)" },
+    { "regla": "benchmark_paquete", "runner": "chequeo", "chequeo": "benchmark_paquete", "timeout_ms": 60000, "descripcion": "Cada aplicación, sobre las respuestas esperadas del set del paquete, no cambia ninguna" }
+  ]
+}

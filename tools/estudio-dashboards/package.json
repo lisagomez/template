@@ -20,7 +20,7 @@
   "engines": { "node": ">=22.18" },
   "scripts": {
     "build": "npm --prefix ../trio run --silent build && tsc -p tsconfig.json",
-    "preprueba": "npm --prefix ../extractor-documental run --silent build && npm --prefix ../soporte-sap run --silent build && npm run build",
+    "preprueba": "npm --prefix ../extractor-documental run --silent build && npm --prefix ../soporte-sap run --silent build && npm --prefix ../sala-a2a run --silent build && npm --prefix ../plataforma run --silent build && npm run build",
     "prueba": "node --test pruebas/*.ts",
     "huella:gene": "node dist/evolucion/cli-huella.js"
   },

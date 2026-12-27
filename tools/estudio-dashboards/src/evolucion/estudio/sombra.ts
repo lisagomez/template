@@ -32,7 +32,8 @@ const conjunto = (xs: readonly string[]) => JSON.stringify([...new Set(xs)].sort
 /** Un plan mínimo con lo que el set espera: lo único que la cápsula mira son sus métricas. */
 const planEsperado = (metricas: readonly string[]): Plan => planEsquema.parse({ tipo: 'crear', responde: true, entendi: { metricas } })
 
-export function benchmarkPaquete(c: Capsula, gene: Gene, preguntas: readonly Pregunta[], cat: Catalogo): Benchmark {
+/** Basta con los parámetros: así se mide igual una cápsula que una aplicación de un gene del paquete. */
+export function benchmarkPaquete(c: Pick<Capsula, 'parametros'>, gene: Gene, preguntas: readonly Pregunta[], cat: Catalogo): Benchmark {
   const cambia: Cambio[] = []
   let revisadas = 0
   for (const q of preguntas) {

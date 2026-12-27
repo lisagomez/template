@@ -84,18 +84,22 @@ export function entidadDe(g: Gene, parametros: Readonly<Record<string, string>>)
   return g.entidad.map((p) => parametros[p.slice(1)] ?? '').join('→')
 }
 
-function revisaParametros(c: Capsula, g: Gene, errores: ErrorFormato[]): void {
+/** Los parámetros que llenan un gene: los que pide, con su tipo, y la entidad que arman (RF-19). Vacío = bien. */
+export function erroresDeParametros(parametros: Readonly<Record<string, string>>, entidad: string | null, g: Gene, ruta = 'parametros'): ErrorFormato[] {
   const esperados = Object.keys(g.parametros).sort()
-  const dados = Object.keys(c.parametros).sort()
-  if (canonico(esperados) !== canonico(dados)) {
-    errores.push({ ruta: 'parametros', mensaje: `el gene ${idGene(g)} pide ${esperados.join(', ')}; llegaron ${dados.join(', ') || 'ninguno'}` })
-    return
-  }
-  for (const [k, v] of Object.entries(c.parametros)) {
+  const dados = Object.keys(parametros).sort()
+  if (canonico(esperados) !== canonico(dados)) return [{ ruta, mensaje: `el gene ${idGene(g)} pide ${esperados.join(', ')}; llegaron ${dados.join(', ') || 'ninguno'}` }]
+  const errores: ErrorFormato[] = []
+  for (const [k, v] of Object.entries(parametros)) {
     const ok = g.parametros[k] === 'metrica' ? RE_METRICA.test(v) : esTerminoValido(v)
-    if (!ok || !esLiteralSeguro(v)) errores.push({ ruta: `parametros.${k}`, mensaje: `valor inválido para un parámetro de tipo ${g.parametros[k]}` })
+    if (!ok || !esLiteralSeguro(v)) errores.push({ ruta: `${ruta}.${k}`, mensaje: `valor inválido para un parámetro de tipo ${g.parametros[k]}` })
   }
-  if (c.entidad !== entidadDe(g, c.parametros)) errores.push({ ruta: 'entidad', mensaje: `no es la que arma el gene: ${entidadDe(g, c.parametros)}` })
+  if (entidad !== entidadDe(g, parametros)) errores.push({ ruta: 'entidad', mensaje: `no es la que arma el gene: ${entidadDe(g, parametros)}` })
+  return errores
+}
+
+function revisaParametros(c: Capsula, g: Gene, errores: ErrorFormato[]): void {
+  errores.push(...erroresDeParametros(c.parametros, c.entidad, g))
 }
 
 function revisaEvidencia(c: Capsula, errores: ErrorFormato[]): void {
