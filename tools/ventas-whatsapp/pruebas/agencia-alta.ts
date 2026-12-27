@@ -20,6 +20,8 @@ const META = 'https://www.facebook.com';
 const huella = (documento: string) => createHash('sha256').update(documento).digest('hex');
 const ANA = 'Ana, de la agencia';
 const NOMBRA = { asistenteIA: true, revisionAgencia: true, fichaPorContacto: true };
+const CDMX = 'America/Mexico_City';
+const HORARIO = [{ dias: [1, 2, 3, 4, 5, 6], abre: '09:00', cierra: '20:00' }];
 
 /** Una agencia sobre un BSP que opera a otros como Solution Partner: así se ve que la modalidad es por cliente. */
 function agencia(o: { modelo?: { simulado: boolean }; compromiso?: Constancia } = {}) {
@@ -45,6 +47,7 @@ function agencia(o: { modelo?: { simulado: boolean }; compromiso?: Constancia } 
   const listo = async (id: string) => {
     assert.ok((await ag.registraContrato(id, { por: ANA, huella: huella(`contrato ${id}`) })).ok);
     assert.ok((await ag.registraAvisoPrivacidad(id, { por: ANA, huella: huella(`aviso ${id}`) }, NOMBRA)).ok);
+    assert.ok((await ag.registraHorario(id, CDMX, HORARIO)).ok);
   };
   return { reloj, meta, bsp, almacen, avisos, ag, alta, listo, canjes: () => canjes };
 }
@@ -107,6 +110,7 @@ test('RF-101: un cliente sin contrato no enciende y dice qué le falta; con el c
   const x = agencia();
   await x.alta('cli_a');
   assert.ok((await x.ag.registraAvisoPrivacidad('cli_a', { por: ANA, huella: huella('aviso') }, NOMBRA)).ok);
+  assert.ok((await x.ag.registraHorario('cli_a', CDMX, HORARIO)).ok);
   const r = await x.ag.enciende('cli_a', ANA);
   assert.ok(!r.ok && 'faltan' in r);
   assert.deepEqual(r.faltan.map((f) => f.requisito), ['contrato']);
@@ -129,8 +133,25 @@ test('RF-102: el aviso de privacidad se registra solo si nombra al asistente con
   const r = await x.ag.registraAvisoPrivacidad('cli_a', { por: ANA, huella: huella('aviso') }, { ...NOMBRA, fichaPorContacto: false });
   assert.ok(!r.ok && /fichaPorContacto/.test(r.error));
   assert.ok((await x.ag.registraContrato('cli_a', { por: ANA, huella: huella('contrato') })).ok);
+  assert.ok((await x.ag.registraHorario('cli_a', CDMX, HORARIO)).ok);
   const e = await x.ag.enciende('cli_a', ANA);
   assert.ok(!e.ok && 'faltan' in e && e.faltan.map((f) => f.requisito).join() === 'aviso_privacidad');
+});
+
+test('RF-157: sin el horario de atención declarado, con su zona, el bot no enciende', async () => {
+  const x = agencia();
+  await x.alta('cli_a');
+  assert.ok((await x.ag.registraContrato('cli_a', { por: ANA, huella: huella('contrato') })).ok);
+  assert.ok((await x.ag.registraAvisoPrivacidad('cli_a', { por: ANA, huella: huella('aviso') }, NOMBRA)).ok);
+  const r = await x.ag.enciende('cli_a', ANA);
+  assert.ok(!r.ok && 'faltan' in r);
+  assert.deepEqual(r.faltan.map((f) => f.requisito), ['horario']);
+  assert.match((await x.almacen.inquilino('cli_a'))?.motivoPausa ?? '', /horario de atención/, 'dice qué le falta');
+  const mala = await x.ag.registraHorario('cli_a', 'Mexico/Veracruz', HORARIO);
+  assert.ok(!mala.ok && /zona horaria desconocida/.test(mala.error));
+  assert.ok((await x.ag.registraHorario('cli_a', 'America/Tijuana', HORARIO)).ok);
+  assert.equal((await x.almacen.inquilino('cli_a'))?.zonaHoraria, 'America/Tijuana', 'la zona del horario pasa a ser la del cliente');
+  assert.deepEqual(await x.ag.enciende('cli_a', ANA), { ok: true });
 });
 
 test('RF-103: con el modelo real, ningún bot enciende sin el compromiso de no entrenar del proveedor', async () => {

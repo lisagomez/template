@@ -18,16 +18,17 @@ export type GiroDeclarado = (typeof GIROS_DECLARABLES)[number];
 /** RF-99: lo que el modo agencia no da de alta. */
 export const GIROS_RECHAZADOS: readonly GiroDeclarado[] = ['salud', 'finanzas', 'alcohol'];
 
-export type Requisito = 'alta' | 'coexistencia' | 'contrato' | 'aviso_privacidad' | 'compromiso_no_entrenar';
+export type Requisito = 'alta' | 'coexistencia' | 'contrato' | 'aviso_privacidad' | 'horario' | 'compromiso_no_entrenar';
 export interface Falta { requisito: Requisito; motivo: string }
 
-/** Lo que le falta a un cliente para encender su bot (RF-100 a RF-103). Vacía: puede encender. */
+/** Lo que le falta a un cliente para encender su bot (RF-100 a RF-103 y RF-157). Vacía: puede encender. */
 export function faltanParaEncender(i: Inquilino, modelo: Pick<ModeloLenguaje, 'simulado'>, compromisoNoEntrenar?: Constancia): Falta[] {
   const f: Falta[] = [];
   if (!i.agencia) f.push({ requisito: 'alta', motivo: 'no se dio de alta como cliente del modo agencia' });
   if (i.canal.coexistencia !== true) f.push({ requisito: 'coexistencia', motivo: 'el número no tiene la app de WhatsApp Business en coexistencia: los traspasos no tendrían dónde contestarse' });
   if (!i.agencia?.contrato) f.push({ requisito: 'contrato', motivo: 'falta registrar el contrato de encargado firmado con el cliente' });
   if (!i.agencia?.avisoPrivacidad) f.push({ requisito: 'aviso_privacidad', motivo: 'falta registrar que el aviso de privacidad del cliente nombra al asistente con IA, la revisión de la agencia y la ficha por contacto' });
+  if (!i.agencia?.horario?.length) f.push({ requisito: 'horario', motivo: 'falta registrar el horario de atención del cliente, con su zona: sin él no se le puede decir a quien escribe a qué hora le contestan' });
   if (!modelo.simulado && !compromisoNoEntrenar) f.push({ requisito: 'compromiso_no_entrenar', motivo: 'el proveedor de IA no tiene registrado el compromiso de no entrenar con los datos: ningún bot enciende con el modelo real' });
   return f;
 }
