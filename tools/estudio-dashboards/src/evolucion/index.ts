@@ -13,4 +13,4 @@ export { aplicaCapsula, argumentosDe, metricasTocadas, normaliza, OPERACIONES_ES
 export { conteosDe, metricasDe, radioDe, vueltasQueDispara, type EntradaRadio, type Radio } from './estudio/radio.js'
 export { benchmarkPaquete, MINIMO_LABORATORIO, sombraCliente, type Benchmark, type Cambio, type Minimo, type Sombra } from './estudio/sombra.js'
 export { corrige, CorreccionInvalida, geneDeRazon, terminoSugerido, type Correccion } from './estudio/corrige.js'
-export { ACTOR_CAPA, capaEstudio, capaVigente, contradice, type CapaEstudio, type Conflicto, type GenePaquete, type OpcionesCapa } from './estudio/capa.js'
+export { ACTOR_CAPA, capaEstudio, capaVigente, contradice, contradiccion, type CapaEstudio, type Conflicto, type FormaContradiccion, type GenePaquete, type OpcionesCapa } from './estudio/capa.js'
