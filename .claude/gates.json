@@ -118,7 +118,7 @@
       "runner": "comando",
       "comando": "npm run revisa:memoria",
       "guarda": "la memoria del proyecto (`.claude/memory/`), cuyo índice se importa en cada sesión: que toda nota esté en `MEMORY.md` o en `MEMORY-archivo.md`, que ningún enlace de los índices esté roto, que cada nota diga `**Al día al:**` y que ninguna línea del índice pase de 200 caracteres",
-      "evidencia": "8 siembras cazadas antes de revisar; luego, nota por nota, los rojos y los avisos (notas del índice con más de 30 días sin ponerse al día y fechas de caducidad pasadas); exit 1 si hay algún rojo",
+      "evidencia": "9 siembras cazadas antes de revisar; luego, nota por nota, los rojos y los avisos (notas del índice con más de 30 días sin ponerse al día, fechas de caducidad pasadas y el índice por encima del 90 % de su tope en `presupuesto-contexto.json`, contado como `mide:contexto`); exit 1 si hay algún rojo",
       "perfiles": ["validate"],
       "activo": true,
       "timeout_s": 60,

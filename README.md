@@ -393,7 +393,7 @@ npm run verify:gobernanza   # falla si la capa quedo suelta (181 comprobaciones;
 npm run regresion           # C2 capa A: contratos de los 34 skills
 npm run regresion -- --trampa   # C2 capa B: casos-trampa, para cada CDC
 npm run revisa:readmes      # README product first de tools/ y src/features/ (skill readme); -- --prueba lo prueba
-npm run revisa:memoria      # la memoria del proyecto: toda nota indexada, con «Al día al» y enlaces sanos (8 siembras)
+npm run revisa:memoria      # la memoria del proyecto: toda nota indexada, con «Al día al» y enlaces sanos; avisa al 90 % del tope del índice (9 siembras)
 npm run limpia:tmp          # las carpetas que las pruebas dejan en /tmp (en RAM aquí): simulacro; -- --borra las borra
 npm run prueba:limpia-tmp   # que limpia:tmp borre solo lo suelto (ni lo vivo ni lo reciente), sobre una base de juguete
 npm run revisa:interfaz     # movimiento, móvil y color de la marca Turno 25 (skills de Emil Kowalski); -- --prueba lo prueba
