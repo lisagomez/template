@@ -318,3 +318,20 @@ Lo de arriba queda como se aprobó. Esto es lo que la construcción corrigió o 
     activable» no tiene contraprueba: es defensivo, porque el departamento rechaza esas cápsulas antes de crear una
     tarea;
   - en el lienzo, el ciclo entero costó 5 llamadas y US$0.00389.
+
+## Después de la fase 3: `sin_conflicto` ve las dos formas (2026-12-27, CDC)
+
+El laboratorio pidió que el Supervisor también vea la segunda forma de contradecirse («que el supervisor tambien las
+vea»), así que lo de arriba sobre `sin_conflicto` queda superado:
+- **`sin_conflicto` usa `contradiccion` de `estudio/capa.ts`**, la misma función del activador y de la capa. Escala a una
+  persona en las dos formas: en sentido contrario (a→b y b→a) y desde la misma métrica hacia otra (a→b y a→c). La
+  evidencia dice cuál de las dos.
+- **`reglas/evolucion.json` pasa a la versión 2.** Solo cambian la versión y la descripción de `sin_conflicto`. Así la
+  huella de las reglas cambia, y cada veredicto dice con qué reglas se juzgó. Va por CDC: el laboratorio lo firmó el
+  2026-12-27, con capa A, y el borrador queda en `docs/goals/evolucion-sin-conflicto-cdc.md`.
+- **Lo medido:**
+  - con una cápsula activa, las dos formas escalan a una persona, y en sentido contrario `sin_conflicto` es lo único
+    que falla;
+  - el sentido contrario no tenía prueba hasta ahora;
+  - contrapruebas: volver a la regla de la versión 1, quitar el chequeo o quitar la segunda forma ponen la suite en
+    rojo.

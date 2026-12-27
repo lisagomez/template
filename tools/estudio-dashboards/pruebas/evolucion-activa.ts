@@ -4,6 +4,7 @@
  * siempre entiende «ventas» como ventas brutas, que es justo el error que la persona corrigió.
  */
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -11,7 +12,8 @@ import { consultor, interpreta, planEsquema, type ContextoAgente, type ModeloEst
 import { activas, capaEstudio, capaVigente, cargaGenes, corrige, DOMINIO_ESTUDIO, libroEnArchivos, type GenePaquete } from '../dist/evolucion/index.js'
 import { activa, apruebaYActiva, RE_HUELLA_TRIO, RE_TAREA_TRIO, revierte, type OpcionesActivacion } from '../dist/evolucion/trio/activa.js'
 import { doble, tablero } from './_doble.ts'
-import { cat, CLIENTE, corrigeVentas, INQUILINO, juzga, laboratorio, vuelta, type Lab } from './_lab-evolucion.ts'
+import { RUTA_REGLAS } from '../dist/evolucion/trio/laboratorio.js'
+import { cat, CLIENTE, corrigeVentas, gate, INQUILINO, juzga, laboratorio, vuelta, type Lab } from './_lab-evolucion.ts'
 
 const ADMIN = 'admin-golfo'
 const SIN_SEUDONIMO = 'quien aprueba o revierte firma con un seudónimo, nunca con su nombre'
@@ -230,5 +232,27 @@ test('corregir otra vez lo mismo después de activar no da otra cápsula: va a u
     assert.equal(s.fase, 'recurrencia')
     assert.match(s.pregunta ?? '', /^RF-11: el código metrica_equivocada vuelve sobre ventas_brutas→ventas_netas/)
     assert.deepEqual(s.tareas, [])
+  } finally { limpia(l) }
+})
+
+test('el Supervisor ve las dos formas de contradecirse y escala a una persona (sin_conflicto, reglas v2)', async () => {
+  const l = laboratorio()
+  try {
+    const netas = await aprobadaPorElSupervisor(l)
+    await apruebaYActiva(opciones(l), netas.taskId, netas.huella, ADMIN)
+    const huellaReglas = createHash('sha256').update(readFileSync(RUTA_REGLAS, 'utf8'), 'utf8').digest('hex')
+    // Desde la misma métrica hacia otra: sin cápsula activa, el Supervisor la aprueba (la prueba de harden y conflicto).
+    const { capsula: clientes } = await corrigeVentas(l, { vuelta: { ...vuelta, fecha: '2026-12-27T11:00:00-06:00' }, a: 'ventas_clientes' })
+    const mismo = (await juzga(l, clientes)).fila
+    assert.equal(mismo?.estado, 'escalada')
+    assert.equal(gate(mismo, 'sin_conflicto')?.evidencia, `contradice la cápsula activa ${netas.capsula.id} (ventas_brutas→ventas_netas) desde la misma métrica hacia otra: decide una persona`)
+    assert.equal(mismo?.veredicto?.reglas_huella, huellaReglas, 'la huella de las reglas que juzgaron viaja en el veredicto')
+    // En sentido contrario, con un término que el set no tiene: solo sin_conflicto la detiene.
+    const vendido = { ...vuelta, instruccion: 'Quiero ver lo vendido en Golfo este año, mes a mes.', fecha: '2026-12-27T12:00:00-06:00', salida: { ...vuelta.salida, entendi: { ...vuelta.salida.entendi, metricas: ['ventas_netas'] }, titulo: 'Ventas netas de Golfo' } }
+    const { capsula: contraria } = await corrige(l.libro, l.genes, DOMINIO_ESTUDIO, cat, { cliente: CLIENTE, vuelta: vendido, razon: 'metrica_equivocada', a: 'ventas_brutas', termino: 'lo vendido', autor: 'experta-01' })
+    const opuesta = (await juzga(l, contraria)).fila
+    assert.equal(opuesta?.estado, 'escalada')
+    assert.equal(gate(opuesta, 'sin_conflicto')?.evidencia, `contradice la cápsula activa ${netas.capsula.id} (ventas_brutas→ventas_netas) en sentido contrario: decide una persona`)
+    assert.deepEqual(opuesta?.veredicto?.gates.filter((g) => g.estado !== 'paso').map((g) => g.regla), ['sin_conflicto'])
   } finally { limpia(l) }
 })
