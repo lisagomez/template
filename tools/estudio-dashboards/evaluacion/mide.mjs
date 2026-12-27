@@ -11,7 +11,7 @@
  *   - Detalle de los fallos SOLO de la partición `desarrollo`; de la `retenida`, ids y campos (para no iterar el
  *     prompt contra ella).
  *
- * Uso: node tools/estudio-dashboards/evaluacion/mide.mjs --nivel voz [--env ../../.env.local] [--solo desarrollo|retenida] [--ids q1,q2] [--nombre x] [--set <archivo>] [--nucleo <dir>] [--tope <usd>]
+ * Uso: node tools/estudio-dashboards/evaluacion/mide.mjs --nivel voz [--env ../../.env.local] [--solo desarrollo|retenida] [--ids q1,q2] [--nombre x] [--set <archivo>] [--nucleo <dir>] [--tope <usd>] [--vueltas]
  */
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -51,6 +51,11 @@ const razonamiento = razonamientoArg === null || razonamientoArg === 'reserva' ?
 const conReservaSiTrunca = razonamientoArg === 'reserva'
 /** `--proveedor latencia|throughput`: preferencia de ruteo de OpenRouter entre proveedores del mismo modelo. */
 const proveedor = arg('--proveedor', null) ?? undefined
+/**
+ * `--vueltas`: guarda instrucción, `entendi` y plan de TODAS las respuestas de `desarrollo`, no solo de las incorrectas.
+ * Es la historia de golfo_norte para la sombra de la spec 022. La `retenida` sigue sin detalle: está a ciegas.
+ */
+const vueltas = process.argv.includes('--vueltas')
 
 function llave() {
   if (process.env.OPENROUTER_API_KEY) return process.env.OPENROUTER_API_KEY
@@ -115,7 +120,7 @@ async function principal() {
       if (d) await resuelveTablero(x, d, MAPA_GN)
       const regeneracion = performance.now() - t0
       const s = puntua(q, v, base.componentes.map((c) => c.id))
-      resultados.push({ id: q.id, tipo: q.tipo, particion: q.particion, correcta: s.correcta, campos: s.campos, intentos: v.intentos, modeloMs: Math.round(v.ms.modelo), datosMs: d ? Math.round(performance.now() - tDatos) : null, regeneracionMs: Math.round(regeneracion), costoUsd: v.costoUsd, error: v.error, ...(q.particion === 'desarrollo' && !s.correcta ? { instruccion: q.instruccion, entendi: v.entendi, plan: v.plan } : {}) })
+      resultados.push({ id: q.id, tipo: q.tipo, particion: q.particion, correcta: s.correcta, campos: s.campos, intentos: v.intentos, modeloMs: Math.round(v.ms.modelo), datosMs: d ? Math.round(performance.now() - tDatos) : null, regeneracionMs: Math.round(regeneracion), costoUsd: v.costoUsd, error: v.error, ...(q.particion === 'desarrollo' && (!s.correcta || vueltas) ? { instruccion: q.instruccion, entendi: v.entendi, plan: v.plan } : {}) })
       process.stdout.write(s.correcta ? '·' : q.particion === 'desarrollo' ? 'x' : 'r')
     }
     console.log('')

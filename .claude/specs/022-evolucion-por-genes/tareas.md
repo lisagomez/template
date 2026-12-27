@@ -30,21 +30,44 @@
 
 ## Fase 2 — La cápsula pasa o no pasa (criterio 2 de la spec)
 
-- [ ] **TAR-6 · Historia de golfo_norte**: una corrida del set de referencia v3 que guarde las 100 vueltas (instrucción,
-      plan y si salió bien). Hecho cuando: existe y su costo está anotado (la última corrida comparable costó US$0.044).
-- [ ] **TAR-7 · Libro de la capa** (RF-2, RF-3, RF-13): eventos encadenados con dos fechas, uno por cliente. Hecho cuando:
-      editar o borrar un evento rompe la verificación, y nada se escribe fuera del directorio del cliente.
-- [ ] **TAR-8 · Acción `corregir` en la app**, con el selector de código de razón (RF-2, RF-14). Hecho cuando: una
+- [x] **TAR-6 · Historia de golfo_norte**: una corrida del set de referencia v3 que guarde las vueltas (instrucción, plan
+      y si salió bien). Hecho cuando: existe y su costo está anotado (la última corrida comparable costó US$0.044).
+      → 2026-12-27: **30 vueltas, no 100**. Solo la partición de desarrollo: la retenida (70) se mide a ciegas y guardar
+      sus planes la quemaba. El benchmark del paquete sí cubre las 100, porque lee lo esperado del set y no llama al
+      modelo. `mide.mjs --solo desarrollo --vueltas`, nivel voz (`anthropic/claude-haiku-5.5-20261007`): 30/30 bien,
+      **US$0.0130**, libro de gasto en US$1.6668 de 2. `laboratorio/historia.mjs` la pasa al libro de la capa del
+      laboratorio (`laboratorio/capa/local/golfo_norte/evolucion/historia.jsonl`), encadenada.
+- [x] **TAR-7 · Libro de la capa** (RF-2, RF-3, RF-13): eventos encadenados con dos fechas, uno por cliente. Hecho cuando:
+      editar o borrar un evento rompe la verificación, y nada se escribe fuera del directorio del cliente. →
+      `pruebas/evolucion-sombra.ts` en verde el 2026-12-27. Editar el actor, borrar la de en medio o reordenar rompen la
+      cadena, y con la cadena rota no se agrega nada. Borrar la ÚLTIMA solo se nota contra un ancla guardada fuera
+      (tamper-evident, como la cadena de Soporte SAP). Nada sale de `<raiz>/<región>/<cliente>/evolucion/`, y una cápsula
+      de otro cliente no entra.
+- [x] **TAR-8 · Acción `corregir` en la app**, con el selector de código de razón (RF-2, RF-14). Hecho cuando: una
       corrección de `ventas_brutas` a `ventas_netas` en golfo_norte deja la cápsula candidata y abre la solicitud en el
-      trío.
-- [ ] **TAR-9 · Departamento, motor y chequeos** con `reglas/evolucion.json` (RF-4 a RF-7, RF-21, RF-22). Hecho cuando:
+      trío. → `pruebas/evolucion-trio.ts` en verde el 2026-12-27: sale la cápsula `sustituye-metrica@1` con el término
+      «ventas» tomado de la instrucción, y la solicitud queda en revisión con una tarea. Una corrección que no cambiaría
+      su propia vuelta, porque la persona nombró la métrica, no sale. En el lienzo (navegador, almacén aislado, 2
+      instrucciones, US$0.0013) la corrección enseña la cápsula, el veredicto y el radio.
+- [x] **TAR-9 · Departamento, motor y chequeos** con `reglas/evolucion.json` (RF-4 a RF-7, RF-21, RF-22). Hecho cuando:
       la cápsula buena sale aprobada por el Supervisor con el radio en su evidencia; una que cambia una respuesta
       esperada del set sale rechazada; una sobre el tope escala sin otro intento; un tope del admin mayor que el del
-      paquete se rechaza.
-- [ ] **TAR-10 · Banco de `sin_datos_personales`** para términos de tablero, escrito antes de correr los detectores.
-      Hecho cuando: el banco y su resultado están en las pruebas, con lo que pasa sin detectarse declarado.
+      paquete se rechaza. → La misma suite, en verde el 2026-12-27, con el gene firmado en una COPIA por un firmante de
+      prueba. La buena pasa los 9 gates («métricas 1, tableros 0, procesos 0, vueltas 1; tope 1/5/3/30»). La del revés cae
+      en el benchmark (12 respuestas). La que cambia una vuelta que el cliente aplicó cae en la sombra aunque el set no
+      la vea. Con el tope del admin en 0 vueltas escala al laboratorio en 1 intento, y un tope del admin de 50 tableros se
+      rechaza y queda el del paquete. Con el gene del repo tal cual (sin firma), el Supervisor rechaza. Contrapruebas sobre
+      el `dist`: 13 cerrojos quitados, uno por uno, y cada uno pone la suite en rojo.
+- [x] **TAR-10 · Banco de `sin_datos_personales`** para términos de tablero, escrito antes de correr los detectores.
+      Hecho cuando: el banco y su resultado están en las pruebas, con lo que pasa sin detectarse declarado. →
+      `pruebas/_banco-personales.ts` (30 textos) contra `anonimiza` de Soporte SAP, el 2026-12-27. Detecta los 16
+      personales. Da dos falsos positivos declarados: «Monterrey Centro» y «Lácteos y Frescos» salen como NOMBRE, y la
+      cápsula se rechaza, que es el lado seguro. Una entrada agregada después de la primera corrida pasa sin detectarse,
+      también declarada: un nombre poco común, en minúsculas y sin contexto. La evidencia nombra el tipo, nunca el dato;
+      sin detector, el gate no se ejecuta y es rechazo.
 - [ ] **TAR-11 · CDC de `reglas/evolucion.json`**, propuesta fuera de la bitácora. Hecho cuando: el laboratorio la firmó
-      y la entrada está en `BITACORA-CDC.md`.
+      y la entrada está en `BITACORA-CDC.md`. → Propuesta escrita en `docs/goals/evolucion-reglas-cdc.md`; **falta la
+      firma**.
 
 ## Fase 3 — Activar y que se note (lo que la vuelve funcional)
 

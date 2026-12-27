@@ -36,7 +36,7 @@ export async function POST(p: NextRequest): Promise<NextResponse> {
   } catch (e) {
     const nombre = e instanceof Error ? e.name : '';
     const errores = (e as { errores?: unknown }).errores;
-    const status = nombre === 'RechazoEsquema' || nombre === 'ConsultaInvalida' ? 422 : nombre === 'FallaDeCapa' ? 502 : 500;
+    const status = nombre === 'RechazoEsquema' || nombre === 'ConsultaInvalida' || nombre === 'CorreccionInvalida' ? 422 : nombre === 'FallaDeCapa' ? 502 : 500;
     return NextResponse.json({ error: e instanceof Error ? e.message : String(e), ...(errores ? { errores } : {}) }, { status });
   }
 }

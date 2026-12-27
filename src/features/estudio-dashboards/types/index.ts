@@ -3,6 +3,7 @@ export type {
   Componente, Dashboard, DatosComponente, DatosTablero, DiferenciaDashboard, CambioCifra, FiltroDashboard, Fila, Serie, Senal, Alerta, Definicion, Plan,
 } from '../../../../tools/estudio-dashboards/dist/index.js';
 import type { Alerta, CambioCifra, DatosTablero, Dashboard, Definicion, DiferenciaDashboard, Plan, Propuesta } from '../../../../tools/estudio-dashboards/dist/index.js';
+import type { RAZONES_ESTUDIO } from '../../../../tools/estudio-dashboards/dist/evolucion/index.js';
 
 export interface MetricaListada { readonly nombre: string; readonly etiqueta: string; readonly tipo: string; readonly unidad: string; readonly dueno: string | null; readonly descripcion: string }
 export interface VersionListada { readonly n: number; readonly padre: number | null; readonly autor: string; readonly resumen: string; readonly instruccion: string | null; readonly cuando: string }
@@ -21,7 +22,8 @@ export interface Estado {
   /** De quién son los datos (golfo_norte ficticia o la capa sintética de Meta). */
   readonly contexto?: string;
 }
-export interface Vuelta { readonly entendi: string; readonly texto: string; readonly plan: Plan | null; readonly error: string | null; readonly costoUsd: number | null; readonly ms: { readonly modelo: number; readonly total: number }; readonly intentos: number; readonly modelo: string; readonly versionPrompt: string }
+/** `huella`: la de la vuelta pendiente en el servidor; con ella se aplica (entra a la historia) o se corrige (spec 022). */
+export interface Vuelta { readonly entendi: string; readonly texto: string; readonly plan: Plan | null; readonly error: string | null; readonly costoUsd: number | null; readonly ms: { readonly modelo: number; readonly total: number }; readonly intentos: number; readonly modelo: string; readonly versionPrompt: string; readonly huella?: string | null }
 export interface RespuestaInstruccion {
   readonly version: number;
   readonly vuelta: Vuelta;
@@ -32,3 +34,17 @@ export interface RespuestaInstruccion {
   readonly propuestaMetrica: Propuesta | null;
 }
 export interface Comparacion { readonly diferencia: DiferenciaDashboard; readonly cifras: readonly CambioCifra[] | null }
+
+/** Los códigos de razón del Estudio (spec 022, RF-14): la lista cerrada vive en el núcleo; aquí solo su tipo. */
+export type RazonEstudio = (typeof RAZONES_ESTUDIO)[number];
+export interface PedidoCorreccion { readonly razon: RazonEstudio; readonly de?: string; readonly a?: string; readonly termino?: string }
+/** Lo que vuelve de `corregir`: la cápsula candidata y lo que decidió el Supervisor, con el radio en su evidencia. */
+export interface RespuestaCorreccion {
+  readonly capsula: { readonly id: string; readonly gene: string | null; readonly razon: string; readonly entidad: string | null; readonly activable: boolean; readonly parametros: Readonly<Record<string, string>> };
+  readonly fase: string;
+  readonly rechazo: string | null;
+  readonly estado: string | null;
+  readonly motivo: string | null;
+  readonly veredicto: 'aprobado' | 'rechazado' | null;
+  readonly gates: readonly { readonly regla: string; readonly estado: string; readonly evidencia: string }[];
+}

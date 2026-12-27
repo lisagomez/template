@@ -16,6 +16,11 @@
 >
 > **2026-12-26, fase 1 en construcción** (rama `evolucion/f1-formatos`): formatos, clave y primer gene. El laboratorio
 > decidió que los identificadores van en español (requisitos no funcionales).
+>
+> **2026-12-27, fase 1 en `main` (#477 y #479) y fase 2 en construcción** (rama `evolucion/f2-sombra`): la historia de
+> golfo_norte, el libro de la capa, la acción `corregir` y el departamento `evolucion` del trío. El laboratorio autorizó el
+> gasto de la historia («autorizo el gasto de la fase 2»). Lo que la fase cambió del plan está al final de `plan.md`. Esta
+> spec no cambia de texto.
 
 ## Contexto y objetivo
 
