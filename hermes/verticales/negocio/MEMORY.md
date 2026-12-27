@@ -10,13 +10,14 @@ corto y actualizado; si un dato cambia, edita la linea, no acumules historia.
 ## Presupuesto de tokens (lo lee AGENTS.md)
 
 - **Presupuesto mensual total:** 30 USD.
-- **Umbral de alerta:** 80%  →  avisar por Telegram al cruzar **24 USD** en el
+- **Umbral de alerta:** 80%  →  avisar al cruzar **24 USD** en el
   mes en curso, con el numero exacto y la vertical que mas gasta.
 - **Corte del mes:** dia 1, hora de Mexico (zona del servidor: America/Mexico_City).
 - Reparto orientativo por vertical (no es tope duro, solo referencia del digest):
-  - personal: ~12 USD
   - negocio: ~12 USD
   - clientes: ~6 USD
+  - (la vertical personal salio el 2026-12-26; sus ~12 USD quedan sin repartir hasta
+    que Elisa decida)
 
 > El gasto real es la suma de `costo_usd` en `token_usage` del mes en curso, que
 > queda calculado en el snapshot `/opt/data/workspace/presupuesto.json` (lo prepara
@@ -24,7 +25,7 @@ corto y actualizado; si un dato cambia, edita la linea, no acumules historia.
 
 ### Riesgo aparte: dogfood real del trío/enjambre (`vertical='trio'`)
 
-El reparto orientativo de arriba es solo para las 3 verticales (loop normal). El
+El reparto orientativo de arriba es solo para las verticales (loop normal). El
 trío (Ejecutor→Supervisor→Coordinador, Fase 6/7) es **otro consumidor de
 `token_usage`** (mismo `vertical='trio'`) que hoy está en Mock (cero tokens) y
 solo se enciende con `EJECUTOR_ENGINE=claude` / `COORDINADOR_PLANNER=claude` —
@@ -91,12 +92,12 @@ Rellena con los KPIs reales del negocio. Plantilla:
 
 ---
 
-## Crons activos (referencia; se crean via lenguaje natural)
+## Crons (referencia)
 
-- **Digest negocio 8:00** — KPIs, gasto del dia y del mes vs presupuesto, alertas.
-- **Cierre semanal lunes 8:00** — resumen de KPIs y proyeccion de gasto del mes.
+- **Ninguno hoy.** El digest de las 8:00 y el cierre semanal de los lunes entregaban en
+  Telegram, que salio el 2026-12-26; vuelven al conectar Ágora, con su CDC.
 - **Respaldo nocturno 04:17 — lo hace el HOST, no yo.** `backup-verticales.sh`
-  (cron del usuario `hermes`) tarballea los volumenes de las 3 verticales y los
+  (cron del usuario `hermes`) tarballea los volumenes de las verticales y los
   espeja al repo privado `hermes-os-a2a-backups`. Yo no tengo acceso a mi volumen
   (0700/uid-10000) ni hago push de nada. Ver FASE0 §9.
 

@@ -70,12 +70,12 @@ Quedo atento/a a sus comentarios.
 
 ---
 
-## Crons activos (referencia)
+## Crons (referencia)
 
-- **Repaso matutino 8:00** — clientes que esperan respuesta, propuestas
-  pendientes, facturas sin procesar. Máx. 200 palabras, a Telegram.
+- **Ninguno hoy.** El repaso matutino de las 8:00 entregaba en Telegram, que salió el
+  2026-12-26; vuelve al conectar Ágora, con su CDC.
 - **Respaldo nocturno 04:17 — lo hace el HOST, no yo.** `backup-verticales.sh`
-  (cron del usuario `hermes`) tarballea los volúmenes de las 3 verticales y los
+  (cron del usuario `hermes`) tarballea los volúmenes de las verticales y los
   espeja al repo privado `hermes-os-a2a-backups`. Yo no tengo acceso a mi volumen
   (0700/uid-10000) ni hago push de nada. Ver FASE0 §9.
 

@@ -26,6 +26,10 @@ auxiliary:
 
 skills:
   creation_nudge_interval: 0
+  # Toda escritura de una skill con `skill_manage` queda en espera de aprobacion humana y no se aplica
+  # (approval/write_approval.py). Solo negocio tiene el grupo `skills` (hermes/config.herramientas.<vertical>.yaml);
+  # en clientes no cambia nada, y si un dia lo tiene, llega con la guarda puesta.
+  write_approval: true
 
 memory:
   nudge_interval: 0
@@ -35,7 +39,10 @@ security:
   # puede contestar (el gateway sin canal de chat). Es el valor por omision: se fija para que un cambio de
   # omision en una version futura no lo apague en silencio. MEMORY.md y USER.md se suman: en este repo son
   # instrucciones versionadas (hermes/verticales/<vertical>/MEMORY.md), no notas libres del agente.
+  # SKILL.md se suma porque `write_file` y `patch` no pasan por `skills.write_approval` (el propio
+  # approval/write_approval.py lo dice, #60440): sin el patron, una skill se reescribiria por la puerta de al lado.
   protected_instruction_files: true
   protected_instruction_extra_patterns:
     - "MEMORY.md"
     - "USER.md"
+    - "SKILL.md"

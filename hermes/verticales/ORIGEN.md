@@ -28,4 +28,10 @@ después, con la corrida: `docs/goals/grafo-servicio-evidencia/f18-modelo-real.m
 (`mcp__grafo__evaluar` y `mcp__grafo__descubrir_grafo`; la v2026.6.19 decía `mcp_grafo_*`), y las ven directas: el
 fragmento del grafo de cada una apaga `tools.tool_search` (`grafo/puente/config.hermes.<vertical>.yaml`).
 
+**Herramientas mínimas** (CDC del inventario, `docs/goals/hermes-v1-propuestas/inventario-herramientas.md`): cada
+vertical funde además `hermes/config.herramientas.<vertical>.yaml`, que le deja solo lo que usa (negocio: archivos,
+skills y el grafo; clientes: archivos y el grafo). Sin Telegram (salió el 2026-12-26) no tienen canal ni crons hasta
+conectar Ágora, y sus instrucciones lo dicen. El servidor de Hetzner donde corrían ya no se usa: dónde se despliegan
+se decide al conectar Ágora, en un VPS con Docker y no en Cloudflare.
+
 Cambiar cualquiera de estos archivos es su propio CDC, medido con esa corrida.

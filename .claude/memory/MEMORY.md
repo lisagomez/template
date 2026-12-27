@@ -33,7 +33,7 @@
 - [Growth NOVA](project/growth-nova.md) — anuncios de Meta; AISIA, sus anexos A y B y CDC del catálogo firmados (13/12); faltan contrato y acuerdo; Turno 25, pendiente.
 - [Glosario de Meta](project/glosario-meta.md) — 449 fórmulas citadas; 3 CDC firmados (13/12): padrón, `AGENTS.md` y L9.
 - [WhatsApp](project/ventas-whatsapp.md) — agencia; Turno 25 ante Meta (25/12).
-- [Servicio del grafo](project/servicio-del-grafo.md) — en `main`; las dos verticales por MCP, con v1.0.8; sigue: herramientas mínimas.
+- [Servicio del grafo](project/servicio-del-grafo.md) — en `main`; herramientas mínimas en VERDE, sin firmar.
 - [Descubrimiento](project/descubrimiento.md) — PRP-023 aprobado; fase 1 en la rama `descubrimiento/app` (worktree); falta validate, navegador y firmar el CDC.
 
 ## reference/ — Dónde están las cosas

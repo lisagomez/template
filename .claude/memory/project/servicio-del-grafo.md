@@ -1,6 +1,6 @@
 # Servicio del grafo: en qué quedamos
 
-**Al día al:** 2026-12-25
+**Al día al:** 2026-12-26
 
 > **Construido y en `main` por el #448** (fusionado el 2026-12-20). `grafo/` es un sistema de la casa: sirve los 19
 > dominios en 0.4.0, responde lo mismo que el motor TS y guarda en su propio Postgres. Tiene A2A y MCP por vertical y
@@ -31,9 +31,25 @@
 >   veredictos con el grafo caído; clientes, de 0.569 a 0.162 USD. VERDE. Depende del CDC del pin v1.0.8
 >   (`docs/goals/hermes-v1-propuestas/cdc-hermes-v1.md`), sin firmar: sin aquel no se despliega. Para ese CDC: la
 >   imagen instala plugins de Nous sin pin en cada arranque.
-> - **Herramientas mínimas por vertical**: el CDC siguiente, acordado el 2026-12-24. Sin `tool_search`, las 24
->   herramientas pesan unos 12,9 mil tokens por vuelta y las del grafo unos 400. Empieza por el inventario de lo que
->   usa cada vertical, y se mide con la corrida.
+> - **Herramientas mínimas por vertical**: el CDC siguiente, acordado el 2026-12-24. Inventario hecho el 2026-12-26
+>   (`docs/goals/hermes-v1-propuestas/inventario-herramientas.md`, rama `grafo/herramientas-minimas`): las dos ven 24
+>   herramientas (~12,8 mil tokens) y se recortan con `platform_toolsets` + `agent.disabled_toolsets`, por grupo y no
+>   por herramienta. Ese día el laboratorio decidió: Telegram sale de las verticales y el canal será Ágora (spec 030,
+>   su propio CDC con C3 y C4); quedan solo negocio y clientes; negocio pierde la terminal. Propuesta: plataformas
+>   `cli` y `cron`; negocio con `file`, `skills` y `grafo` (9 herramientas, ~2,8 mil); clientes con `file` y `grafo`
+>   (6, ~1,6 mil). Los crons no corren hasta conectar Ágora: vivían en el servidor de Hetzner, que el laboratorio ya no
+>   usa (el 26/12 no respondía a nada; falta que confirme si está borrado; si sigue encendido, `hermes/pausa-crons.sh`).
+>   Hermes y el grafo NO van a Cloudflare (sin disco, se duerme, sin redes entre contenedores): VPS con Docker, se
+>   decide al conectar Ágora. Hecho el 26/12: `hermes/config.herramientas.<vertical>.yaml`, `SKILL.md` protegido y
+>   `skills.write_approval` en la gobernanza, `AGENTS.md`/`MEMORY.md` de las dos (punto 4 aplicado: sin CLI-first en
+>   clientes), la corrida mide la superficie antes de gastar y cuenta lo que vio el modelo, ensayos en verde y la
+>   propuesta `cdc-herramientas-minimas.md`. Corridas 7 y 8 el 26/12: 9 y 6 herramientas vistas, 0 de 18 veredictos
+>   con el grafo caído, ~10,9 mil y ~8,3 mil tokens por vuelta (antes ~19 mil), 0.092 y 0.087 USD. Falta: el veredicto
+>   del laboratorio, el commit, el `validate` y la firma.
+> - **Terminar de construir el trío**: pendiente desde el 2026-12-26, a pedido del laboratorio. `tools/trio` está en
+>   laboratorio con el departamento de landings; faltan el de software (motor con shell = CDC aparte), desplegarlo (C3
+>   y C4), decidir qué pasa con el de Hermes OS y aprobar la spec 031. Negocio le hablará por un puente MCP con token
+>   de solo `pide`/`responde`/`traza`, no por terminal.
 > - **La opinión propia cuando no hay regla**: abierta desde la corrida 3; en la 4, una recomendación y una ley
 >   nombrada de memoria; en la 6, «no autorizo el envío». Lo decide el laboratorio.
 > - ~~La ruta REST desde las verticales~~: cerrada con el #460 (fusionado el 2026-12-21). Sí existía: la vertical
