@@ -1,11 +1,3 @@
-/**
- * Golden set del asesor: cinco reuniones de guion con el puntaje que una persona ESPERA por
- * diseño de cada guion (rango ±10) y los huecos o riesgos que deben salir. Regresion estilo C2:
- * si un playbook cambia y una fila se sale del rango, se revisa el cambio, no la prueba.
- *
- * Los rangos los propuso el agente a partir de lo que cada guion cubre y deja fuera; quedan
- * PENDIENTES de veredicto humano (quien decide ajusta el rango y firma en la bitacora).
- */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analizarReunion, participantesDesdeHablantes, playbookPorTipo, transcripcionDesdeTurnos, type Reunion, type TipoReunion } from '../dist/index.js';
@@ -15,7 +7,6 @@ const seg = (lineas: Array<[string, string]>) => lineas.map(([hablante, texto], 
 interface Golden {
   nombre: string;
   tipo: TipoReunion;
-  /** Rango esperado del puntaje total (veredicto humano pendiente). */
   esperado: [number, number];
   huecosEsperados?: string[];
   riesgosEsperados?: string[];
