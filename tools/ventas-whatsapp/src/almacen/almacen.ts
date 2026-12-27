@@ -14,6 +14,8 @@ export interface AlmacenInquilino {
   lee<K extends NombreColeccion>(coleccion: K, id: string): Promise<Colecciones[K] | undefined>;
   guarda<K extends NombreColeccion>(coleccion: K, id: string, valor: Colecciones[K]): Promise<void>;
   lista<K extends NombreColeccion>(coleccion: K): Promise<Array<Colecciones[K]>>;
+  /** Borra un documento; `false` si no estaba. Sin esto ningún plazo de borrado se puede cumplir (RF-129). */
+  borra(coleccion: NombreColeccion, id: string): Promise<boolean>;
 }
 
 export interface Almacen {
@@ -80,6 +82,7 @@ export function almacenEnMemoria(inicial?: Volcado, alGuardar?: (v: Volcado) => 
         async lee(col, id) { const v = coleccion(inquilinoId, col).get(id); return v === undefined ? undefined : copia(v) as never; },
         async guarda(col, id, valor) { coleccion(inquilinoId, col).set(id, copia(valor)); persiste(); },
         async lista(col) { return [...coleccion(inquilinoId, col).values()].map((v) => copia(v)) as never; },
+        async borra(col, id) { const habia = coleccion(inquilinoId, col).delete(id); if (habia) persiste(); return habia; },
       };
     },
     async primeraVez(llave) {

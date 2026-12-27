@@ -95,6 +95,8 @@
       (2026-12-26) El plan del modo agencia encontró otra forma de saltarla: un host con punto final
       (`graph.facebook.com.`). El host normalizado y el BSP de otro dominio entran en la fase 1 (TAR-36); que la
       declaración sola no baste sigue abierto aquí.
+      (2026-12-27) Hecho en la fase 1: solo el simulador local arranca sin la declaración, con prueba que entra por la
+      configuración de la app. Sigue abierto que la declaración sola no baste.
 - [ ] **TAR-27 · Firmar C3 y C4** (paso 1 del checklist del primer número).
       Hecho cuando: los dos documentos llevan firma humana con rol y fecha y viven donde la gobernanza los lee.
 - [ ] **TAR-28 · CDC del routing y corrida real del arnés de 200** (P-04).
@@ -126,10 +128,12 @@
       `ficticio` deja de ser un literal. Las pruebas de `bsp` y `alta-segura`, en verde con esa forma.
       Evidencia: 2026-12-27, `pruebas/bsp.ts` (v5, coexistencia, 5 min, pool reservado antes de la ventana) y
       `pruebas/alta-segura.ts` en verde; el paquete, 100 de 100. Lo que salió: `plan.md`, «Lo que salió al construir».
-- [ ] **TAR-36 · Fase 1, cerrar lo que fuga.** (RF-137, RF-138, RF-141 y TAR-26)
+- [x] **TAR-36 · Fase 1, cerrar lo que fuga.** (RF-137, RF-138, RF-141 y TAR-26)
       Hecho cuando: un modelo espía no ve el teléfono de quien escribe en ninguna petición; la misma persona tiene un
       id distinto en cada cliente; una plantilla desconocida se rechaza; `graph.facebook.com.` y un BSP de otro dominio
       no arrancan sin la declaración; el almacén puede borrar.
+      Evidencia: `tools/ventas-whatsapp/pruebas/agencia-fugas.ts`, 8 pruebas, y seis contrapruebas que la ponen en rojo,
+      una por arreglo; el paquete da 108 en verde el 2026-12-27.
 - [ ] **TAR-37 · Fase 2, alta y encendido.** (RF-97 a RF-107)
       Hecho cuando: cada RF tiene su prueba, un cliente con un requisito pendiente no enciende y dice cuál, y la falta de
       pago pausa sin reintentar.

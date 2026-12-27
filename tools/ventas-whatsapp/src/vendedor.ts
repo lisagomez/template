@@ -11,7 +11,7 @@ import { idsAleatorios, paisDeWaId, relojDelSistema, type GeneradorIds, type Rel
 import { colaEnMemoria, type Almacen, type AlmacenInquilino, type ColaDurable } from './almacen/almacen.js';
 import { respondeVerificacion, verificaFirmaMeta, type RespuestaHttp } from './meta/firma.js';
 import { leeWebhook, type EcoDelDueno, type EstadoEntrante, type EventoCanal, type MensajeEntrante } from './meta/webhook.js';
-import { aCuerpoGraph, resumeMensaje, validaMensaje, type CategoriaPlantilla, type MensajeSaliente } from './meta/mensajes.js';
+import { aCuerpoGraph, resumeMensaje, validaMensaje, type MensajeSaliente } from './meta/mensajes.js';
 import { decidePrecio, mesDeFacturacion, registraEntrante, registraSaliente, TARJETA_LABORATORIO, type CategoriaPrecio, type TarjetaDeTarifas } from './meta/tarifas.js';
 import type { ClienteGraph } from './meta/graph.js';
 import type { Contacto, Conversacion, Inquilino, Origen } from './modelo.js';
@@ -32,9 +32,7 @@ import { partesDeReferencia, type ConectorPagos } from './dominios/pagos.js';
 import { atiendeEndpointFlows } from './flows/endpoint.js';
 import { aplicaFrontera, bloqueaContacto, evaluaFrontera } from './agente/frontera.js';
 import { idConversacionDe, nuevaConversacion } from './agente/conversacion.js';
-
-/** Plantillas aprobadas (en el laboratorio, las que el simulador tiene registradas con su categoría). */
-export const PLANTILLAS: Record<string, CategoriaPlantilla> = { estado_pedido: 'utility', recordatorio_reserva: 'utility' };
+import { revisaPlantilla, type RespaldoPlantilla } from './agente/plantillas.js';
 
 const ETIQUETA = /\[([A-Z0-9-]{2,20})\]/;
 
@@ -137,11 +135,14 @@ export function creaVendedor(o: OpcionesVendedor) {
   };
 
   /** Envía UN mensaje: valida límites, decide precio y ventana como Meta, y lo registra. */
-  async function enviaSaliente(i: Inquilino, datos: AlmacenInquilino, conv: Conversacion, m: MensajeSaliente, autor: 'agente' | 'dueno' | 'sistema'): Promise<Conversacion> {
+  async function enviaSaliente(i: Inquilino, datos: AlmacenInquilino, conv: Conversacion, m: MensajeSaliente, autor: 'agente' | 'dueno' | 'sistema', respaldo?: RespaldoPlantilla): Promise<Conversacion> {
     const fallas = validaMensaje(m);
     if (fallas.length) { metricas.mensajesInvalidosNoEnviados++; await bitacora(datos, conv.id, 'mensaje_invalido', fallas.join('; ')); return conv; }
+    // RF-141: del negocio solo salen plantillas de utilidad con su pedido o cita; las demás no llegan a Meta.
+    const rechazo = m.tipo === 'plantilla' ? await revisaPlantilla(m.nombre, respaldo, conv, datos) : null;
+    if (rechazo) { await bitacora(datos, conv.id, 'plantilla_rechazada', rechazo); return conv; }
     const ahora = reloj();
-    const categoria: CategoriaPrecio = m.tipo === 'plantilla' ? PLANTILLAS[m.nombre] ?? 'utility' : 'service';
+    const categoria: CategoriaPrecio = m.tipo === 'plantilla' ? 'utility' : 'service';
     const d = decidePrecio({ categoria, ventanas: conv.ventanas, ahora, pais: paisDeWaId(conv.waId), servicioEnElMes: await servicioEnElMes(datos, ahora), tarjeta });
     if (!d.permitido) { metricas.rechazadosPorVentana++; await bitacora(datos, conv.id, 'fuera_de_ventana', d.errorMeta?.titulo ?? ''); return conv; }
     const r = await o.graph.enviaMensaje(i.canal.phoneNumberId, aCuerpoGraph(conv.waId, m));
@@ -156,7 +157,7 @@ export function creaVendedor(o: OpcionesVendedor) {
     return { ...conv, ventanas: registraSaliente(conv.ventanas, ahora) };
   }
 
-  const idConversacion = (waId: string) => idConversacionDe(o.secretos.app, waId);
+  const idConversacion = (tenant: string, waId: string) => idConversacionDe(o.secretos.app, tenant, waId);
 
   async function procesaMensaje(e: MensajeEntrante) {
     const tenant = await o.almacen.inquilinoPorTelefono(e.phoneNumberId);
@@ -166,7 +167,7 @@ export function creaVendedor(o: OpcionesVendedor) {
     const datos = o.almacen.de(tenant);
     let contacto: Contacto = (await datos.lee('contactos', e.waId)) ?? { waId: e.waId, creadoEn: e.instante };
     if (e.nombre) contacto.nombre = e.nombre;
-    let conv = (await datos.lee('conversaciones', idConversacion(e.waId))) ?? nuevaConversacion(idConversacion(e.waId), e.waId, e.instante);
+    let conv = (await datos.lee('conversaciones', idConversacion(tenant, e.waId))) ?? nuevaConversacion(idConversacion(tenant, e.waId), e.waId, e.instante);
     const etiqueta = e.texto?.match(ETIQUETA)?.[1];
     const textoLimpio = (e.texto ?? '').replace(ETIQUETA, '').replace(/\s+/g, ' ').trim();
     const deAnuncio = !!e.referencia && (e.referencia.sourceType === 'ad' || !!e.referencia.ctwaClid);
@@ -184,7 +185,7 @@ export function creaVendedor(o: OpcionesVendedor) {
     const resumen = e.pedido ? `[pedido: ${e.pedido.items.map((x) => `${x.cantidad}×${x.retailerId}`).join(', ')}]`
       : e.interactivo ? (e.interactivo.tipo === 'flow' ? '[formulario enviado]' : `[${e.interactivo.titulo}]`) : seguro;
     await datos.guarda('mensajes', e.wamid, { wamid: e.wamid, conversacionId: conv.id, waId: e.waId, direccion: 'entrante', autor: 'cliente', tipo: e.tipo, resumen, instante: e.instante });
-    if (traza) void traza.registra(tenant, 'MENSAJE_ENTRANTE', e.wamid, resumen, { tipo: e.tipo, conversacion: conv.id, origen: conv.origen.tipo }, traza.seudonimo(e.waId));
+    if (traza) void traza.registra(tenant, 'MENSAJE_ENTRANTE', e.wamid, resumen, { tipo: e.tipo, conversacion: conv.id, origen: conv.origen.tipo }, traza.seudonimo(tenant, e.waId));
     if (ocultado) await bitacora(datos, conv.id, 'dato_oculto', 'el cliente mandó un dato de tarjeta o clave: no se guardó');
     if (inquilino.estado === 'pausado') {
       await datos.guarda('conversaciones', conv.id, conv); await datos.guarda('contactos', e.waId, contacto);
@@ -237,7 +238,7 @@ export function creaVendedor(o: OpcionesVendedor) {
     if (!await o.almacen.primeraVez(`${tenant}:eco:${e.wamid}`)) { metricas.duplicadosIgnorados++; return; }
     const inquilino = (await o.almacen.inquilino(tenant))!;
     const datos = o.almacen.de(tenant);
-    const conv = (await datos.lee('conversaciones', idConversacion(e.waId))) ?? nuevaConversacion(idConversacion(e.waId), e.waId, e.instante);
+    const conv = (await datos.lee('conversaciones', idConversacion(tenant, e.waId))) ?? nuevaConversacion(idConversacion(tenant, e.waId), e.waId, e.instante);
     await datos.guarda('mensajes', e.wamid, { wamid: e.wamid, conversacionId: conv.id, waId: e.waId, direccion: 'eco', autor: 'dueno', tipo: e.tipo, resumen: e.texto ?? `[${e.tipo}]`, instante: e.instante });
     // El eco NO abre ni extiende la ventana de 24 h: solo pausa al agente en ese chat.
     const pausada: Conversacion = conv.estado === 'humano' ? conv : { ...conv, estado: 'pausada_eco', pausadaHasta: e.instante + inquilino.politicas.pausaPorEcoMs };
@@ -323,7 +324,7 @@ export function creaVendedor(o: OpcionesVendedor) {
     const ahora = reloj();
     const abierta = decidePrecio({ categoria: 'service', ventanas: conv.ventanas, ahora, pais: paisDeWaId(conv.waId), servicioEnElMes: 0, tarjeta }).permitido;
     const m: MensajeSaliente = abierta ? { tipo: 'texto', texto } : { tipo: 'plantilla', nombre: 'estado_pedido', idioma: 'es_MX', parametros: [p.id, formatoPrecio(p.totalCentavos)] };
-    const nueva = await enviaSaliente(i, datos, conv, m, 'sistema');
+    const nueva = await enviaSaliente(i, datos, conv, m, 'sistema', { pedidoId: p.id });
     await datos.guarda('conversaciones', conv.id, nueva);
   }
 

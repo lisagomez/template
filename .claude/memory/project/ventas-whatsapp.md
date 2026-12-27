@@ -106,4 +106,10 @@ de Embedded Signup v5 y el código vive 5 min. `canal.wabaId` sigue con ese nomb
 de WhatsApp va en `canal.cuentaWhatsappId` y la coexistencia en `canal.coexistencia` (RF-100 la leerá en la fase 2).
 Como Meta ya no termina el alta sin número, el número del pool se reserva antes con la liga (`bsp.reservaNumero`) y
 al volver se comprueba con Meta (`telefonoDe`). El cupo de 1,000 quedó verificado (P-06) y RF-17 enmendado.
-`ficticio` es booleano. Paquete: 100 de 100. Sigue la fase 1, cerrar las cuatro fugas.
+`ficticio` es booleano. Paquete: 100 de 100. PR #483.
+
+**2026-12-27, fase 1 (TAR-36), rama `ventas-whatsapp/agencia-fase1` apilada sobre la 0:** al modelo va una vista
+(`agente/vista-modelo.ts`: campos por herramienta y el número de quien escribe como «[su número]»); el id de
+conversación y el seudónimo de la cadena llevan el inquilino; solo salen plantillas de utilidad con su pedido o cita
+(`agente/plantillas.ts`); la guarda del canal deja arrancar sin C3/C4 solo al simulador local (`meta/guarda.ts`); el
+almacén borra. Paquete: 108 de 108, con seis contrapruebas. Sigue la fase 2, alta y encendido (TAR-37).

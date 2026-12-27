@@ -5,25 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { leeCsvCatalogo, DIA } from '../dist/index.js';
-import { circuito } from './_ayuda.ts';
-
-type Circ = Awaited<ReturnType<typeof circuito>>;
-
-async function compra(x: Circ, pyme: 'restaurante' | 'tienda', waId: string, items: Array<{ retailerId: string; cantidad: number }>) {
-  const { c } = x;
-  const i = x[pyme];
-  const cl = c.meta.cliente(i.canal.phoneNumberId, waId, 'Compradora');
-  cl.pide(items);
-  await c.asienta();
-  const pantallaEnvio = pyme === 'tienda' ? 'ENVIO' : 'ENTREGA';
-  const flujo = await cl.llenaFlow({
-    [pantallaEnvio]: { zona: pyme === 'tienda' ? 'Xalapa' : 'Centro', direccion: 'Calle Ficticia 123', horario: 'lo-antes-posible', recoger: false, ...(pyme === 'tienda' ? { rfc: 'XAXX010101000', razon_social: 'Público en general' } : {}) },
-    RESUMEN: { confirmar: true },
-  });
-  await c.asienta();
-  const cta = cl.ultimo()!;
-  return { cl, flujo, cta };
-}
+import { circuito, compra } from './_ayuda.ts';
 
 test('order → carrito → Flow de entrega cifrado → liga → pago → estado del pedido', async () => {
   const x = await circuito();

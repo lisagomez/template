@@ -19,6 +19,7 @@ import { esQueja, pideHumano, revisaEntrada, revisaSalida, VOCABULARIO_COMERCIO,
 import { HERRAMIENTAS, formatoPrecio, intencion, textoDeProductos, type LlamadaHerramienta, type MensajeModelo, type ModeloLenguaje, type ResultadoModelo } from './modelos.js';
 import { buscaFaq } from '../dominios/soporte.js';
 import { compacta } from './optimizacion.js';
+import { vistaParaModelo } from './vista-modelo.js';
 import { firmaTokenFlow, leeTokenFlow, type TipoFlow } from '../flows/token.js';
 import { pliega, DIA } from '../comun/base.js';
 
@@ -342,7 +343,8 @@ class Sesion {
 
   private async conModelo(texto: string): Promise<void> {
     const peticion = { sistema: instrucciones(this.i), mensajes: [...await this.historial(), { rol: 'cliente' as const, texto }], herramientas: HERRAMIENTAS, negocio: { nombre: this.i.nombre, giro: this.i.giro, dueno: this.i.dueno.nombre } };
-    const r1 = await this.o.modelo.decide(peticion);
+    // RF-138: al proveedor sale la vista, nunca la petición cruda (resultados recortados, sin el número de quien escribe).
+    const r1 = await this.o.modelo.decide(vistaParaModelo(peticion, this.conv.waId));
     await this.registraUso(r1);
     if (!r1.ok) {
       this.bitacora.push({ tipo: 'modelo', detalle: 'noMedido' in r1 ? `no medido: ${r1.noMedido}` : r1.error });
@@ -365,7 +367,7 @@ class Sesion {
       this.bitacora.push({ tipo: 'sin_segunda_llamada', detalle: resultados[0]!.llamada.herramienta });
     } else if (resultados.some((x) => x.tarea)) {
       const conResultados = [...peticion.mensajes, ...resultados.filter((x) => x.tarea).map((x) => ({ rol: 'herramienta' as const, herramienta: x.llamada.herramienta, texto: '', datos: x.tarea!.artefactos[0]?.datos ?? { motivo: x.tarea!.motivo } }))];
-      const r2 = await this.o.modelo.decide({ ...peticion, mensajes: conResultados });
+      const r2 = await this.o.modelo.decide(vistaParaModelo({ ...peticion, mensajes: conResultados }, this.conv.waId));
       await this.registraUso(r2);
       if (r2.ok) final = r2.respuesta;
     }

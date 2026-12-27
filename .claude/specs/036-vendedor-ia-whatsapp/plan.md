@@ -65,9 +65,10 @@ siguen diciendo 1.1.0.
 - **AISIA (C4)**: `tools/ventas-whatsapp/piloto/C4-AISIA-BORRADOR.md`, **sin firmar**. No hay AISIA firmada de este
   sistema en `.claude/gobernanza/`; el precedente del terreno es `AISIA-asesor-ventas-fase0.md`, que es de otro sistema.
 - **Gate humano en el código**: `src/features/ventas-whatsapp/services/servidor/configuracion.ts` no arranca el canal
-  si `VENTAS_WA_GRAPH_URL` apunta a un host que termina en `facebook.com` y `VENTAS_WA_C3_C4_FIRMADOS` no vale `1`.
-  Es una declaración en el entorno, no la verificación de las firmas, y no cubre un BSP con otro dominio. No tiene
-  prueba automática.
+  si `VENTAS_WA_GRAPH_URL` no es el simulador local y `VENTAS_WA_C3_C4_FIRMADOS` no vale `1` (`meta/guarda.ts` del
+  núcleo, con prueba en `pruebas/agencia-fugas.ts`). Es una declaración en el entorno, no la verificación de las
+  firmas. Hasta el 2026-12-27 solo miraba si el host terminaba en `facebook.com`: un BSP con otro dominio y
+  `graph.facebook.com.` pasaban, y no tenía prueba automática.
 - **Lo que falta para el primer número**: el checklist de 13 pasos de `piloto/DECISIONES-ABIERTAS.md`, que empieza por
   firmar C3 y C4.
 - (2026-12-26) **El C3 del modo agencia** está en «Modo agencia», al final de este plan. Extiende el borrador de
@@ -209,6 +210,28 @@ implementación y la de precios.
   30 s, el alta sin número y el cupo sin verificar. Contraprueba: quitar la comprobación del número del pool, o volver
   a 30 s, pone `pruebas/bsp.ts` en rojo.
 
+**Fase 1, cerrar lo que fuga (2026-12-27, TAR-36).** Las cuatro filas de «Lo que el código ya hace mal» y el borrado.
+- La vista al modelo vive donde sale la petición (`agente/vista-modelo.ts`, llamada en las dos `decide` del
+  orquestador), no en la `vista` de `dominios/pedidos.ts`: esa la usan A2A y la respuesta al cliente, que sí necesitan
+  la liga y la entrega. Lo que no declara su herramienta no sale; un campo nuevo del pedido no llega al modelo hasta
+  que alguien lo agregue a la lista.
+- El número tecleado se busca por sus últimos 7 dígitos dentro de cada tramo de cifras: sale con lada, con código de
+  país o con paréntesis. Si el tramo trae una cifra vecina, se va con él (se pierde de más, nunca de menos). Un
+  número ajeno no se toca: RF-138 habla del de quien escribe.
+- El id de conversación cambió de fórmula: las conversaciones del laboratorio guardadas antes quedan con el id viejo y
+  el contacto que vuelve abre una nueva. Son datos ficticios: no se migran.
+- `PLANTILLAS` pasa a `agente/plantillas.ts`, con `revisaPlantilla`. El aviso de pago es el único que manda una
+  plantilla hoy, y pasa su pedido como respaldo. `recordatorio_reserva` no tiene quien la mande: cuando se construya,
+  pasa su cita o no sale.
+- La guarda es una lista de lo permitido (`meta/guarda.ts`): solo `localhost`, `127.0.0.0/8` y `::1` arrancan sin la
+  declaración. Un simulador en otro contenedor también la pediría, y así se quiere. La prueba importa el archivo de la
+  app desde la suite del paquete, como ya hacen `agora` y `soporte-sap`: una suite propia de la app en el padrón sería
+  un CDC.
+- `AlmacenInquilino.borra` tiene una sola implementación (la de memoria; la de archivo la envuelve).
+- Pruebas: 108 en verde, las 100 de antes más 8 en `pruebas/agencia-fugas.ts`. Seis contrapruebas, una por arreglo
+  (sin la vista, el id sin inquilino, el seudónimo sin inquilino, sin revisar la plantilla, la guarda de antes y un
+  borrado que no borra), y cada una pone en rojo su prueba.
+
 ### Modelo de amenazas del modo agencia (C3) — BORRADOR, sin firmar
 
 > Extiende el C3 del laboratorio (`tools/ventas-whatsapp/piloto/C3-modelo-de-amenazas-BORRADOR.md`), que sigue valiendo
@@ -266,8 +289,8 @@ crédito.
 
 | Amenaza | Control | Brecha abierta |
 |---|---|---|
-| Teléfono al proveedor de IA | Vista por herramienta y número de quien escribe reemplazado; modelo espía en el recorrido (fase 1) | Lo que la persona escribe de sí misma (su nombre, su dirección) sí va al modelo: lo cubre el compromiso de no entrenar (RF-103), no el código |
-| Enlazar a la misma persona entre clientes (O1, O10) | Seudónimo por cliente (fase 1); fichas que nunca se juntan (RF-137) | Quien tenga la llave de los seudónimos y el teléfono puede recalcularlos: la llave va en la bóveda, con los tokens (P-02) |
+| Teléfono al proveedor de IA | Vista por herramienta y número de quien escribe reemplazado; modelo espía en el recorrido (fase 1, hecho) | Lo que la persona escribe de sí misma (su nombre, su dirección) sí va al modelo: lo cubre el compromiso de no entrenar (RF-103), no el código |
+| Enlazar a la misma persona entre clientes (O1, O10) | Seudónimo por cliente (fase 1, hecho); fichas que nunca se juntan (RF-137) | Quien tenga la llave de los seudónimos y el teléfono puede recalcularlos: la llave va en la bóveda, con los tokens (P-02) |
 | Persona sin asignación (O10) | `Personal` con una sola fuente; «no existe» idéntico; cada acceso en la cadena | Una persona asignada sí lee todo su cliente: el registro detecta, no impide. Nadie revisa todavía el registro: falta una revisión periódica con dueño |
 | Corrección maliciosa o equivocada (O10, O3) | La versión solo aporta datos y las barreras están en código; casos del cliente y comunes en verde. La aprobación depende de lo que toca el cambio (RF-144 a RF-154): los datos del negocio los confirma el cliente, y el comportamiento, otra persona. La pantalla pone arriba lo que cambió en precios, horarios y ligas. Vuelta atrás y freno de tema al instante | Un ajuste lo aprueba quien lo escribió (RF-146): es el precio de la agilidad, acotado porque un ajuste con cifras o promesas sube de tipo. Los casos garantizan que no se rompa lo cubierto, no que el cambio sea bueno |
 | Esquivar la clasificación (O10) | El tipo lo calcula el código: por campo de la versión y, en el texto libre, por cifras, montos y palabras de promesa | La clasificación del texto es léxica: una promesa redactada sin esas palabras pasa como ajuste. Detrás sigue la barrera de salida, que no deja pasar un monto sin respaldo del catálogo |
@@ -281,8 +304,8 @@ crédito.
 | Archivo de salida (O11, O10) | Solo con una baja registrada por una persona de la agencia; se entrega a quien firmó el contrato de encargado; la constancia dice quién lo pidió y a quién se entregó | Saber que quien pide es el cliente es un procedimiento, no código: va en el contrato de encargado |
 | Pausa falsa (O2) | Webhooks con `X-Hub-Signature-256`; la pausa avisa al cliente y es reversible | Con el secreto de la app robado se puede para todos: es el activo 1 |
 | La cuenta de la agencia en Meta (activo 1) | Doble factor primero en la cuenta y luego en el portafolio (`piloto/ALTA-EN-META.md` §1 bis); webhooks verificados; dominio verificado por etiqueta | Rotación del secreto de la app: sin procedimiento escrito, igual que en el C3 del laboratorio |
-| Gasto en la tarjeta del cliente | Del negocio, solo utilidad atada a un pedido o cita; frontera del número por cliente; reporte mensual | Los límites de la frontera siguen siendo ficticios (TAR-32) |
-| La guarda del canal real | Host normalizado y BSP de otro dominio, con prueba (fase 1) | Sigue siendo una declaración en el entorno, no la verificación de una firma (TAR-26) |
+| Gasto en la tarjeta del cliente | Del negocio, solo utilidad atada a un pedido o cita (fase 1, hecho); frontera del número por cliente; reporte mensual | Los límites de la frontera siguen siendo ficticios (TAR-32) |
+| La guarda del canal real | Solo el simulador local arranca sin la declaración: cubre el host con punto final y el BSP de otro dominio, con prueba (fase 1, hecho) | Sigue siendo una declaración en el entorno, no la verificación de una firma (TAR-26) |
 
 **Prioridad antes del primer cliente real**: (1) la fase 1 entera, porque son fugas que ya existen; (2) P-02, la
 bóveda, con la llave de los seudónimos dentro; (3) la corrida con el modelo real (TAR-28); (4) la retención de los

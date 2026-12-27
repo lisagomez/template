@@ -13,3 +13,22 @@ export async function circuito(o: OpcionesCircuito = {}) {
   const pymes = await c.prepara();
   return { c, ...pymes };
 }
+
+type Circ = Awaited<ReturnType<typeof circuito>>;
+
+/** Una compra completa: pide, llena el Flow de entrega y devuelve la liga de pago (`cta`). */
+export async function compra(x: Circ, pyme: 'restaurante' | 'tienda', waId: string, items: Array<{ retailerId: string; cantidad: number }>) {
+  const { c } = x;
+  const i = x[pyme];
+  const cl = c.meta.cliente(i.canal.phoneNumberId, waId, 'Compradora');
+  cl.pide(items);
+  await c.asienta();
+  const pantallaEnvio = pyme === 'tienda' ? 'ENVIO' : 'ENTREGA';
+  const flujo = await cl.llenaFlow({
+    [pantallaEnvio]: { zona: pyme === 'tienda' ? 'Xalapa' : 'Centro', direccion: 'Calle Ficticia 123', horario: 'lo-antes-posible', recoger: false, ...(pyme === 'tienda' ? { rfc: 'XAXX010101000', razon_social: 'Público en general' } : {}) },
+    RESUMEN: { confirmar: true },
+  });
+  await c.asienta();
+  const cta = cl.ultimo()!;
+  return { cl, flujo, cta };
+}

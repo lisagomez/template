@@ -3,8 +3,10 @@
 > Fecha: 2026-09-30 · Estado: **BORRADOR, sin firmar** · Lo redactó el agente del goal
 > `docs/goals/ventas-ia-waba.md`. **La firma es humana y ningún agente la fabrica.** Sin este
 > documento firmado, más la AISIA (C4) y el gate humano, el canal NO se conecta a un número
-> real (AGENTS.md, «Canales de chat externos»). La app lo hace cumplir: con la Graph API real y
-> sin `VENTAS_WA_C3_C4_FIRMADOS=1`, el canal no arranca.
+> real (AGENTS.md, «Canales de chat externos»). La app lo hace cumplir: contra cualquier transporte
+> que no sea el simulador local (la Graph API o un BSP con su dominio) y sin
+> `VENTAS_WA_C3_C4_FIRMADOS=1`, el canal no arranca (desde el 2026-12-27; antes solo miraba si el host
+> terminaba en `facebook.com`).
 >
 > Revisión: al conectar el primer número real, al activar el modelo real, al abrir la pasarela
 > A2A a un partner, al cambiar de BSP o de procesador de pagos, al dar de alta la primera pyme
