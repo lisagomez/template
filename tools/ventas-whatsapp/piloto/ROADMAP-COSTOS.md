@@ -3,7 +3,7 @@
 
 > Generado por `roadmapCostosMarkdown()` (`src/laboratorio/documentos.ts`); no se edita a mano. **Todo es ficticio
 > salvo lo marcado «medido»**: sirve para ver la forma de los costos por fase, no para fijar precios. El costo de Meta
-> usa las reglas del simulador (entrada gratis por anuncio, cupo de 1,000 NO verificado, utilidad y marketing) y la
+> usa las reglas del simulador (entrada gratis por anuncio, cupo de 1,000 verificado con Meta, utilidad y marketing) y la
 > tarjeta de tarifas NO verificada.
 
 ## Supuestos

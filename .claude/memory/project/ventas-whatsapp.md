@@ -100,3 +100,10 @@ el cliente (si él lo pidió, su pedido cuenta); el comportamiento, otra persona
 un tema son inmediatos. El plan entró a `main` por el #476 y el laboratorio lo aprobó entero (TAR-34); el C3 sigue
 sin firmar (TAR-44). Ese día aprobó también la parte retroactiva de la spec, RF-1 a RF-96, con sus dudas abiertas
 (TAR-24). Lo siguiente es construirlo por fases con `/bucle-agentico`, empezando por la 0 y la 1.
+
+**2026-12-27, fase 0 del modo agencia (TAR-35), en la rama `ventas-whatsapp/agencia-fase0`:** el alta lee la forma
+de Embedded Signup v5 y el código vive 5 min. `canal.wabaId` sigue con ese nombre y es la Messaging account; la cuenta
+de WhatsApp va en `canal.cuentaWhatsappId` y la coexistencia en `canal.coexistencia` (RF-100 la leerá en la fase 2).
+Como Meta ya no termina el alta sin número, el número del pool se reserva antes con la liga (`bsp.reservaNumero`) y
+al volver se comprueba con Meta (`telefonoDe`). El cupo de 1,000 quedó verificado (P-06) y RF-17 enmendado.
+`ficticio` es booleano. Paquete: 100 de 100. Sigue la fase 1, cerrar las cuatro fugas.

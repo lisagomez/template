@@ -65,7 +65,7 @@ test('recibe: el inquilino sale de la liga; sirve una vez; un abandono deja rein
 test('WABA ajena: un código propio con la WABA de otro no deja token; una WABA dada de alta no se cuelga de otra pyme', async () => {
   const { meta, bsp, boveda } = banco();
   const atacante = meta.signup({ wabaId: 'waba_atacante', businessId: 'bm_a', phoneNumberId: 'pn_a' });
-  const forjado = { ...atacante.mensaje, data: { ...(atacante.mensaje.data as Record<string, unknown>), waba_id: 'waba_victima' } };
+  const forjado = { ...atacante.mensaje, data: { ...(atacante.mensaje.data as Record<string, unknown>), messaging_account_ids: ['waba_victima'] } };
   const r = await bsp.recibe({ liga: bsp.ligaDeAlta('pyme_x'), code: atacante.code, origen: META, mensaje: forjado, perfil: tienda, telefonoVisible: '' });
   assert.ok(!('rechazo' in r) && r.estado === 'fallida' && r.pasos.at(-1)?.paso === 'suscribir_webhooks');
   assert.equal(boveda.cuantos(), 0, 'ningún token guardado a nombre de la WABA ajena');

@@ -52,10 +52,15 @@ export async function POST(peticion: Request): Promise<Response> {
       case 'liga': return NextResponse.json({ liga: pl.bsp.ligaDeAlta(a.inquilinoId) });
       case 'simulaAlta': {
         const id = randomBytes(4).toString('hex');
-        const s = pl.metaBsp.signup({ wabaId: `waba_${id}`, businessId: `bm_${id}`, ...(a.numero === 'propio' ? { phoneNumberId: `pn_${id}` } : {}), ...(a.numero === 'abandona' ? { abandonaEn: 'PHONE_NUMBER_SETUP' } : {}) });
+        // Desde Embedded Signup v5 la ventana de Meta empieza por el número: el del pool se reserva antes, con la liga.
+        const delPool = a.numero === 'venta' || a.numero === 'renta' ? await pl.bsp.reservaNumero(a.liga, a.numero) : undefined;
+        if (delPool && !delPool.ok) return NextResponse.json({ rechazo: delPool.error }, { status: 409 });
+        const telefono = delPool?.ok ? delPool.valor.e164 : `52229${randomInt(1_000_000, 9_999_999)}`;
+        const cuenta = { wabaId: `waba_${id}`, businessId: `bm_${id}` };
+        const s = pl.metaBsp.signup(a.numero === 'abandona' ? { ...cuenta, abandonaEn: 'PHONE_NUMBER_SETUP' } : { ...cuenta, phoneNumberId: `pn_${id}`, telefono });
         const r = await pl.bsp.recibe({
-          liga: a.liga, code: s.code, origen: ORIGEN_SIMULADO, mensaje: s.mensaje, perfil: perfilDe(a.perfil, id), telefonoVisible: a.numero === 'propio' ? `52229${randomInt(1_000_000, 9_999_999)}` : '',
-          ...(a.numero === 'venta' || a.numero === 'renta' ? { delPool: { modalidad: a.numero, nombreVisible: `${a.perfil === 'restaurante' ? 'Cocina' : 'Tienda'} de laboratorio` } } : {}),
+          liga: a.liga, code: s.code, origen: ORIGEN_SIMULADO, mensaje: s.mensaje, perfil: perfilDe(a.perfil, id), telefonoVisible: a.numero === 'propio' ? telefono : '',
+          ...(delPool?.ok ? { delPool: { e164: delPool.valor.e164 } } : {}),
         });
         if (!('rechazo' in r) && r.inquilinoId && r.estado !== 'fallida') await v.vendedor.panel.sincronizaCatalogo(r.inquilinoId, a.perfil === 'restaurante' ? CSV_RESTAURANTE : CSV_TIENDA);
         return NextResponse.json(r, { status: 'rechazo' in r ? 409 : 200 });

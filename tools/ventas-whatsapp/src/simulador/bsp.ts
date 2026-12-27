@@ -1,7 +1,9 @@
 /**
- * Embedded Signup y las llamadas del BSP, simulados. Reglas que se imitan (documentación del 30/09/2026):
- * el código canjeable vive 30 s y sirve una sola vez; el token de negocio vale para SU WABA; la línea de
- * crédito solo acepta AUD, EUR, GBP, IDR, INR o USD; el registro pide PIN de 6 dígitos.
+ * Embedded Signup y las llamadas del BSP, simulados. Reglas que se imitan (documentación del 30/09/2026, puesta
+ * al día el 2026-12-27): el mensaje de la ventana va en la forma de v5 (`messaging_account_ids`,
+ * `primary_waac_ids` vacío, `is_on_biz_app`); el flujo empieza por el número y no termina sin él; el código
+ * canjeable vive 5 minutos y sirve una sola vez; el token de negocio vale para SU cuenta; la línea de crédito
+ * solo acepta AUD, EUR, GBP, IDR, INR o USD; el registro pide PIN de 6 dígitos.
  * SUPUESTO: que el código sea de un solo uso (lo natural en OAuth; la página no lo dice).
  */
 import { randomBytes } from 'node:crypto';
@@ -11,9 +13,13 @@ import { MONEDAS_CREDITO, VIDA_CODIGO_SIGNUP_MS, type GraphBsp } from '../bsp/al
 interface SesionSignup { code: string; emitido: number; usado: boolean; wabaId: string }
 
 export interface OpcionesSignup {
+  /** La Messaging account que se comparte (el antiguo id de la WABA). */
   wabaId: string;
   businessId: string;
+  /** Obligatorio salvo en un abandono: desde v5 la ventana no termina sin número. */
   phoneNumberId?: string;
+  /** Lo que la pyme escribió en la ventana; Meta lo devuelve como `display_phone_number`. */
+  telefono?: string;
   coexistencia?: boolean;
   abandonaEn?: string;
   datasetIds?: string[];
@@ -26,6 +32,7 @@ export function creaMetaBspSimulada(o: { reloj: Reloj }) {
   const suscritas = new Set<string>();
   const creditos = new Map<string, { moneda: string; allocationConfigId: string }>();
   const registrados = new Map<string, string>();
+  const numeros = new Map<string, { telefono: string; wabaId: string }>();
   const llamadas: string[] = [];
   const valido = (wabaId: string, token: string) => tokens.get(token) === wabaId;
 
@@ -35,7 +42,7 @@ export function creaMetaBspSimulada(o: { reloj: Reloj }) {
       const s = sesiones.get(code);
       if (!s) return { ok: false, error: 'código desconocido' };
       if (s.usado) return { ok: false, error: 'el código ya se canjeó' };
-      if (o.reloj() - s.emitido > VIDA_CODIGO_SIGNUP_MS) return { ok: false, error: 'el código venció (30 s)' };
+      if (o.reloj() - s.emitido > VIDA_CODIGO_SIGNUP_MS) return { ok: false, error: 'el código venció (5 min)' };
       s.usado = true;
       const token = `EAAB${randomBytes(24).toString('hex')}`;
       tokens.set(token, s.wabaId);
@@ -68,6 +75,11 @@ export function creaMetaBspSimulada(o: { reloj: Reloj }) {
       registrados.set(phoneNumberId, waba);
       return { ok: true };
     },
+    async telefonoDe(phoneNumberId, token) {
+      llamadas.push(`GET /${phoneNumberId}?fields=display_phone_number`);
+      const n = numeros.get(phoneNumberId);
+      return n && valido(n.wabaId, token) ? n.telefono : undefined;
+    },
   };
 
   return {
@@ -75,12 +87,16 @@ export function creaMetaBspSimulada(o: { reloj: Reloj }) {
     /** La pyme recorre la ventana de Embedded Signup: devuelve el `code` y el `message` que recibe la página. */
     signup(s: OpcionesSignup) {
       if (s.abandonaEn) return { code: '', recibidoEn: o.reloj(), mensaje: { type: 'WA_EMBEDDED_SIGNUP', event: 'CANCEL', data: { current_step: s.abandonaEn } } };
+      if (!s.phoneNumberId) throw new Error('Embedded Signup v5 empieza por el número: sin él, la ventana no termina');
       const code = `AQ${randomBytes(16).toString('hex')}`;
       sesiones.set(code, { code, emitido: o.reloj(), usado: false, wabaId: s.wabaId });
-      const event = s.coexistencia ? 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING' : s.phoneNumberId ? 'FINISH' : 'FINISH_ONLY_WABA';
-      const data: Record<string, unknown> = { waba_id: s.wabaId, business_id: s.businessId, dataset_ids: s.datasetIds ?? [], catalog_ids: s.catalogIds ?? [] };
-      if (s.phoneNumberId) data.phone_number_id = s.phoneNumberId;
-      return { code, recibidoEn: o.reloj(), mensaje: { type: 'WA_EMBEDDED_SIGNUP', event, data } };
+      if (s.telefono) numeros.set(s.phoneNumberId, { telefono: s.telefono, wabaId: s.wabaId });
+      const coexistencia = s.coexistencia === true;
+      const data = {
+        phone_number_id: s.phoneNumberId, is_on_biz_app: coexistencia, messaging_account_ids: [s.wabaId], primary_waac_ids: [],
+        page_ids: [], catalog_ids: s.catalogIds ?? [], dataset_ids: s.datasetIds ?? [], business_id: s.businessId, instagram_account_ids: [],
+      };
+      return { code, recibidoEn: o.reloj(), mensaje: { type: 'WA_EMBEDDED_SIGNUP', event: coexistencia ? 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING' : 'FINISH', data } };
     },
     suscritas: () => [...suscritas],
     credito: (wabaId: string) => creditos.get(wabaId),

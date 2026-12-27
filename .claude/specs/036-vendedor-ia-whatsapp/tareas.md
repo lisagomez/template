@@ -120,10 +120,12 @@
 - [x] **TAR-34 · Aprobación del laboratorio del plan del modo agencia.**
       Hecho cuando: la cabecera de «Modo agencia» en `plan.md` dice «aprobado», con la fecha y quién decide.
       Evidencia: el laboratorio lo aprobó el 2026-12-26, después de fusionar el #476. No firma el C3 (TAR-44).
-- [ ] **TAR-35 · Fase 0, Meta al día.** (RF-90, RF-100)
+- [x] **TAR-35 · Fase 0, Meta al día.** (RF-90, RF-100)
       Hecho cuando: el alta usa la forma de Embedded Signup v5 (empieza por el número, `messaging_account_ids`,
       `is_on_biz_app`), el código vence a los 5 min, la cuenta de WhatsApp y la Messaging account van separadas y
       `ficticio` deja de ser un literal. Las pruebas de `bsp` y `alta-segura`, en verde con esa forma.
+      Evidencia: 2026-12-27, `pruebas/bsp.ts` (v5, coexistencia, 5 min, pool reservado antes de la ventana) y
+      `pruebas/alta-segura.ts` en verde; el paquete, 100 de 100. Lo que salió: `plan.md`, «Lo que salió al construir».
 - [ ] **TAR-36 · Fase 1, cerrar lo que fuga.** (RF-137, RF-138, RF-141 y TAR-26)
       Hecho cuando: un modelo espía no ve el teléfono de quien escribe en ninguna petición; la misma persona tiene un
       id distinto en cada cliente; una plantilla desconocida se rechaza; `graph.facebook.com.` y un BSP de otro dominio

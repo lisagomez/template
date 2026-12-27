@@ -156,8 +156,9 @@ tarjeta.
   de la tarificación por conversación ya retirada. El código lo corrigió el #474, fusionado ese día. El fin real de cada
   ventana lo da Meta en el webhook «sent».)
 - RF-16: SI el anuncio se contesta después de 24 h, ENTONCES EL SISTEMA no abrirá la ventana gratuita.
-- RF-17: EL SISTEMA costeará cada mensaje con las reglas de precios del 1/oct/2026, con el cupo mensual de respuestas
-  de servicio gratis por número marcado como no verificado.
+- RF-17: EL SISTEMA costeará cada mensaje con las reglas de precios del 1/oct/2026, con el cupo mensual de 1,000
+  respuestas de servicio gratis por número que publica la página de precios de Meta. (Enmendado el 2026-12-27, en la
+  fase 0 del modo agencia; antes decía «con el cupo … marcado como no verificado»: solo lo publicaban proveedores.)
 - RF-18: CUANDO el dueño conteste desde su celular en coexistencia, EL SISTEMA callará al agente en ese chat durante
   2 h sin abrir ventana.
 - RF-19: CUANDO llegue el historial de coexistencia en fases y fragmentos, EL SISTEMA lo guardará sin duplicar.
@@ -298,7 +299,7 @@ tarjeta.
 - RF-89: EL SISTEMA no guardará el PIN de dos pasos de un número en el pool, en el alta ni en una traza.
 - RF-90: CUANDO una pyme complete el Embedded Signup, EL SISTEMA canjeará el código de servidor a servidor dentro de la
   vigencia que fija Meta, que era de 5 minutos al 2026-12-13. (Enmendado el 2026-12-26; antes decía «en sus 30 s».
-  El código todavía asume 30 s: lo recoge la sección 8 de la lista del alta en Meta.)
+  El código asumió 30 s hasta la fase 0 del modo agencia, el 2026-12-27.)
 - RF-91: EL SISTEMA guardará el token de negocio solo en la bóveda y solo después de que Meta acepte la suscripción de
   esa WABA.
 - RF-92: SI la liga de alta está vencida, alterada o ya usada, o el mensaje no viene de facebook.com o un subdominio,
@@ -448,7 +449,7 @@ cuándo traspasa el bot, qué puede prometer o qué temas atiende.
 - **Optimización** (A/B del mismo día con cola larga, 2026-09-30): −86,4 % de tokens y −85,8 % de llamadas al modelo,
   con la misma resolución (93,3 %) y conversión (64,7 %), ambas simuladas.
 - **Ninguna cifra finge ser real**: cada métrica lleva su naturaleza (medida, simulada, no medido) y la tarifa de México
-  y el cupo de servicio gratis van como no verificados.
+  va como no verificada. (Enmendado el 2026-12-27; antes decía que el cupo de servicio gratis también: ver RF-17.)
 - **Límites ficticios** hasta el piloto: 20 mensajes en 10 min por contacto, 40 contactos nuevos y 400 mensajes por
   hora por número, ajustables por pyme.
 - **Sin dependencias en el núcleo**; el SDK de A2A, pineado y opcional (spec 005). Todo pineado: `latest` se rechaza.
@@ -597,8 +598,8 @@ puede repetir lo que aprendió a otra. Por eso no hay vía de registro de riesgo
   pero sin cifrar (bóveda en memoria; la app los lee del entorno). ¿El cifrado entra con P-02 o es requisito de aquí?]
 - [NECESITA ACLARACIÓN: el goal pide el presupuesto «con la contabilidad de la casa»; el núcleo lleva su propia cuenta
   con la misma regla (costo nulo, nunca cero) y no usa el módulo de la casa. ¿Basta para el piloto?]
-- [NECESITA ACLARACIÓN: el goal da por hecho el cupo de 1,000 respuestas de servicio gratis; el código lo marca no
-  verificado (P-06). ¿Se confirma en la primera factura, como propone el reporte?]
+- Resuelta el 2026-12-27 (fase 0 del plan aprobado): el cupo de 1,000 respuestas de servicio gratis está en la página
+  de precios de Meta, y el código lo marca verificado (P-06, RF-17). La primera factura lo confirma en los hechos.
 - [NECESITA ACLARACIÓN: el goal pone el alta autoservicio con Embedded Signup en el horizonte, y N-01 y N-02 se
   construyeron el mismo día por decisión del laboratorio. ¿Se quedan en esta spec o van a una propia?]
 - [NECESITA ACLARACIÓN: el goal nombra cuatro disparadores de traspaso; el código añade un quinto, «pide una

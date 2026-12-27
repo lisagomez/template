@@ -20,9 +20,11 @@
  * `conversation.expiration_timestamp` del webhook «sent». Fuente: la entrada
  * `ventana_entrada_gratuita` del glosario de Meta (consultada el 2026-12-04). La FEP corre desde la
  * respuesta que la abre, no desde el clic.
- * NO verificado en la página de Meta: el cupo de 1,000 mensajes de servicio gratis por número al
- * mes (lo publican 360dialog, techweez, SendPulse y otros proveedores el 28-29/09/2026) y el
- * `type` con el que llegan esos mensajes del cupo. Van marcados en la tarjeta.
+ * El cupo de 1,000 mensajes de servicio gratis por número al mes está en la página de precios de Meta
+ * («Each business phone number has one free tier of 1,000 delivered service messages per month», leída
+ * el 2026-12-27, y la entrada `cupo_servicio_gratuito_mensual` del glosario); hasta entonces solo lo
+ * publicaban proveedores. Sin método de pago, Meta entrega el cupo y ninguno más. NO verificado: el
+ * `type` con el que llegan esos mensajes del cupo.
  * SUPUESTO del simulador: la FEP dura el tope entero. Si Meta la cierra antes, el costo real sale
  * MAYOR que el simulado; el canal real debe leer el fin del webhook (pendiente: hoy no se lee).
  */
@@ -68,12 +70,12 @@ export const TARJETA_LABORATORIO: TarjetaDeTarifas = {
   fuentes: [
     'https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/ (reglas, 2026-09-30)',
     'https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/non-template-messages (1/oct/2026)',
-    'https://360dialog.com/blog/whatsapp-service-message-charging-october-2026/ (cupo 1,000; secundaria)',
+    'https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing (cupo 1,000 por número; 2026-12-27)',
     'https://setsmart.io/blog/whatsapp-business-api-pricing (tarifas MX; secundaria)',
   ],
   nota: 'Tarifas MX de fuentes secundarias (marketing 0.0305→0.0397 USD al 1/oct/2026; utilidad 0.0080–0.0085). OTRO = respaldo sin verificar.',
   cobroServicioDesde: '2026-10-01T00:00:00Z',
-  cupoServicioMensual: { cantidad: 1000, verificado: false, fuente: 'proveedores (360dialog, techweez 28/09/2026); no aparece en la página de Meta consultada' },
+  cupoServicioMensual: { cantidad: 1000, verificado: true, fuente: 'página de precios de Meta, leída el 2026-12-27 (glosario: cupo_servicio_gratuito_mensual); antes, solo proveedores' },
   desfaseMesHoras: -6,
 };
 
