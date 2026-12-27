@@ -28,7 +28,7 @@
 - [Growth NOVA](project/growth-nova.md) — anuncios de Meta; AISIA y anexos firmados; qué falta antes de una clínica.
 - [Glosario de Meta](project/glosario-meta.md) — fórmulas de Meta con su cita; L9 en todo el repo.
 - [WhatsApp](project/ventas-whatsapp.md) — agencia; Turno 25 ante Meta (25/12).
-- [Servicio del grafo](project/servicio-del-grafo.md) — en `main`; herramientas mínimas en VERDE, sin firmar.
+- [Servicio del grafo](project/servicio-del-grafo.md) — `grafo/` y las verticales de Hermes por MCP, con v1.0.8 y herramientas mínimas.
 - [Descubrimiento](project/descubrimiento.md) — PRP-023 aprobado; fase 1 en la rama `descubrimiento/app` (worktree); falta validate, navegador y firmar el CDC.
 
 ## reference/ — Dónde están las cosas

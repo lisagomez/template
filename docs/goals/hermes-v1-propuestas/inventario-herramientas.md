@@ -154,7 +154,7 @@ clientes en 6 (unos 1 600). Es la cuenta de restar sus pesos; se vuelve a medir 
 **Medido con el modelo el 2026-12-26** (corridas 7 y 8, con la lista final): el modelo vio 9 herramientas en negocio y
 6 en clientes, en las 12 respuestas de cada una. La entrada por vuelta bajó de unos 19 800 a 10 900 tokens en negocio y
 de unos 19 200 a 8 300 en clientes, y el costo de la corrida de 0.140 a 0.092 USD y de 0.162 a 0.087. El detalle, en
-la propuesta del CDC (`cdc-herramientas-minimas.md`).
+su entrada de `.claude/gobernanza/BITACORA-CDC.md` (la del 2026-12-26, firmada el 2026-12-27).
 
 ## Lo que decide el laboratorio
 

@@ -1,6 +1,6 @@
 # Servicio del grafo: en qué quedamos
 
-**Al día al:** 2026-12-26
+**Al día al:** 2026-12-27
 
 > **Construido y en `main` por el #448** (fusionado el 2026-12-20). `grafo/` es un sistema de la casa: sirve los 19
 > dominios en 0.4.0, responde lo mismo que el motor TS y guarda en su propio Postgres. Tiene A2A y MCP por vertical y
@@ -28,24 +28,19 @@
 > - ~~Hermes v1.0.8 en las dos verticales~~: firmado el 2026-12-24 (#470, fusionado el 2026-12-25) y medido con las
 >   corridas 5 (negocio) y 6 (clientes). Negocio nombra `mcp__grafo__*` y las dos llevan
 >   `tools.tool_search.enabled: "off"`: 25 de 25 evaluaciones directas, ninguna traba (en la 4, 4 de 12); 0 de 17
->   veredictos con el grafo caído; clientes, de 0.569 a 0.162 USD. VERDE. Depende del CDC del pin v1.0.8
->   (`docs/goals/hermes-v1-propuestas/cdc-hermes-v1.md`), sin firmar: sin aquel no se despliega. Para ese CDC: la
->   imagen instala plugins de Nous sin pin en cada arranque.
-> - **Herramientas mínimas por vertical**: el CDC siguiente, acordado el 2026-12-24. Inventario hecho el 2026-12-26
->   (`docs/goals/hermes-v1-propuestas/inventario-herramientas.md`, rama `grafo/herramientas-minimas`): las dos ven 24
->   herramientas (~12,8 mil tokens) y se recortan con `platform_toolsets` + `agent.disabled_toolsets`, por grupo y no
->   por herramienta. Ese día el laboratorio decidió: Telegram sale de las verticales y el canal será Ágora (spec 030,
->   su propio CDC con C3 y C4); quedan solo negocio y clientes; negocio pierde la terminal. Propuesta: plataformas
->   `cli` y `cron`; negocio con `file`, `skills` y `grafo` (9 herramientas, ~2,8 mil); clientes con `file` y `grafo`
->   (6, ~1,6 mil). Los crons no corren hasta conectar Ágora: vivían en el servidor de Hetzner, que el laboratorio ya no
->   usa (el 26/12 no respondía a nada; falta que confirme si está borrado; si sigue encendido, `hermes/pausa-crons.sh`).
->   Hermes y el grafo NO van a Cloudflare (sin disco, se duerme, sin redes entre contenedores): VPS con Docker, se
->   decide al conectar Ágora. Hecho el 26/12: `hermes/config.herramientas.<vertical>.yaml`, `SKILL.md` protegido y
->   `skills.write_approval` en la gobernanza, `AGENTS.md`/`MEMORY.md` de las dos (punto 4 aplicado: sin CLI-first en
->   clientes), la corrida mide la superficie antes de gastar y cuenta lo que vio el modelo, ensayos en verde y la
->   propuesta `cdc-herramientas-minimas.md`. Corridas 7 y 8 el 26/12: 9 y 6 herramientas vistas, 0 de 18 veredictos
->   con el grafo caído, ~10,9 mil y ~8,3 mil tokens por vuelta (antes ~19 mil), 0.092 y 0.087 USD. Falta: el veredicto
->   del laboratorio, el commit, el `validate` y la firma.
+>   veredictos con el grafo caído; clientes, de 0.569 a 0.162 USD. VERDE. El CDC del pin v1.0.8, del que depende, se
+>   firmó el 2026-12-27. Los plugins de Nous que la imagen instala sin pin en cada arranque siguen abiertos: los nombra
+>   la entrada de herramientas mínimas, no la del pin.
+> - ~~Herramientas mínimas por vertical~~: CDC firmado el 2026-12-27 (#480, fusionado ese día; inventario en
+>   `docs/goals/hermes-v1-propuestas/inventario-herramientas.md`). Plataformas `cli` y `cron`; negocio con `file`,
+>   `skills` y el grafo (9 herramientas), clientes con `file` y el grafo (6); antes, 24. Corridas 7 y 8 (26/12): 0 de
+>   18 veredictos con el grafo caído; de ~19 mil a ~10,9 y ~8,3 mil tokens por vuelta. Lo que decidió el laboratorio
+>   el 26/12: Telegram sale (el canal será Ágora, spec 030, con su CDC, C3 y C4); solo negocio y clientes; negocio sin
+>   terminal. Los crons no corren hasta conectar Ágora: vivían en el servidor de Hetzner, que ya no se usa (falta que
+>   el laboratorio confirme si está borrado; si sigue encendido, `hermes/pausa-crons.sh`). Hermes y el grafo NO van a
+>   Cloudflare (sin disco, se duerme, sin redes entre contenedores): VPS con Docker, se decide al conectar Ágora.
+>   Abierto: el extractor en clientes (su CDC), los plugins sin pin, la revisión en segundo plano vista en los logs
+>   del gateway desplegado, y `v1.1.0`/`v1.1.1` (salieron después del pin; adoptarlas es otro CDC).
 > - **Terminar de construir el trío**: pendiente desde el 2026-12-26, a pedido del laboratorio. `tools/trio` está en
 >   laboratorio con el departamento de landings; faltan el de software (motor con shell = CDC aparte), desplegarlo (C3
 >   y C4), decidir qué pasa con el de Hermes OS y aprobar la spec 031. Negocio le hablará por un puente MCP con token
