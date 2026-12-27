@@ -12,15 +12,17 @@
     ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
     "./metricflow": { "types": "./dist/metricflow/index.d.ts", "import": "./dist/metricflow/index.js" },
     "./openrouter": { "types": "./dist/openrouter.d.ts", "import": "./dist/openrouter.js" },
-    "./almacenes/archivo": { "types": "./dist/almacenes/archivo.d.ts", "import": "./dist/almacenes/archivo.js" }
+    "./almacenes/archivo": { "types": "./dist/almacenes/archivo.d.ts", "import": "./dist/almacenes/archivo.js" },
+    "./evolucion": { "types": "./dist/evolucion/index.d.ts", "import": "./dist/evolucion/index.js" }
   },
-  "files": ["dist", "semantica/servidor_mf.py", "semantica/requirements.in", "semantica/requirements.lock", "README.md"],
+  "files": ["dist", "semantica/servidor_mf.py", "semantica/requirements.in", "semantica/requirements.lock", "README.md", "genes"],
   "sideEffects": false,
   "engines": { "node": ">=22.18" },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "preprueba": "npm run build",
-    "prueba": "node --test pruebas/*.ts"
+    "prueba": "node --test pruebas/*.ts",
+    "huella:gene": "node dist/evolucion/cli-huella.js"
   },
   "dependencies": {
     "zod": "4.6.1"

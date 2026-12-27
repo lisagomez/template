@@ -14,13 +14,19 @@
 
 ## Fase 1 — Formatos y su verificador
 
-- [ ] **TAR-3 · Esquemas del gene, la cápsula y el evento** (RF-1, RF-14, RF-20), en `src/evolucion/nucleo/`, sin
+- [x] **TAR-3 · Esquemas del gene, la cápsula y el evento** (RF-1, RF-14, RF-20), en `src/evolucion/nucleo/`, sin
       importar nada del Estudio. Hecho cuando: las siembras se rechazan (código dentro, operación desconocida, código de
-      razón libre, estrategia `innovate`, parámetro sin declarar) y sus controles pasan.
-- [ ] **TAR-4 · Clave de equivalencia** (RF-19). Hecho cuando: misma clave para dos clientes con el mismo gene, código y
-      entidad; distinta si cambia cualquiera de los tres; el término del cliente no la mueve.
+      razón libre, estrategia `innovate`, parámetro sin declarar) y sus controles pasan. → `pruebas/evolucion-formatos.ts`
+      en verde el 2026-12-26: 9 siembras del gene y 10 de la cápsula, cada una por su motivo. Contrapruebas sobre el
+      `dist`: quitar el filtro de SQL, el cerrojo de RF-23, la comprobación de la firma o romper el export `./evolucion`
+      pone la suite en rojo.
+- [x] **TAR-4 · Clave de equivalencia** (RF-19). Hecho cuando: misma clave para dos clientes con el mismo gene, código y
+      entidad; distinta si cambia cualquiera de los tres; el término del cliente no la mueve. → La misma suite, en verde
+      el 2026-12-26.
 - [ ] **TAR-5 · El gene `sustituye-metrica@1`** y la prueba que carga todos los genes de `genes/`. Hecho cuando: la
-      prueba corre en `npm run prueba:tools -- estudio-dashboards` y el laboratorio firmó el gene.
+      prueba corre en `npm run prueba:tools -- estudio-dashboards` y el laboratorio firmó el gene. → El gene y su
+      prueba existen; **falta la firma**: `npm --prefix tools/estudio-dashboards run huella:gene --
+      genes/sustituye-metrica.v1.json` da la huella que va en su campo `firma`.
 
 ## Fase 2 — La cápsula pasa o no pasa (criterio 2 de la spec)
 

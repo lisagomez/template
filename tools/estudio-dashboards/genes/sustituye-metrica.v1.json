@@ -1,0 +1,15 @@
+{
+  "id": "sustituye-metrica",
+  "version": 1,
+  "paquete": "estudio-laboratorio",
+  "categoria": "reparacion",
+  "descripcion": "Cuando en un cliente un término de sus instrucciones quiere decir otra métrica del paquete, lo que entendí usa esa métrica. Sale de una corrección por métrica equivocada que la persona aprobó.",
+  "senales": { "razon": ["metrica_equivocada"] },
+  "parametros": { "termino": "termino", "de": "metrica", "a": "metrica" },
+  "entidad": ["$de", "$a"],
+  "precondiciones": ["metricas_existen", "misma_unidad"],
+  "pasos": [{ "op": "sustituye_metrica", "de": "$de", "a": "$a", "cuando_termino": "$termino" }],
+  "limites": { "metricas": 1, "tableros": 5, "procesos": 3, "vueltas": 30 },
+  "validaciones": ["valida_entendi", "benchmark_paquete", "sombra_cliente"],
+  "firma": null
+}

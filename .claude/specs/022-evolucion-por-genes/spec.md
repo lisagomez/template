@@ -13,6 +13,9 @@
 > **Aprobada el 2026-12-26** por el laboratorio («si»), junto con el plan y las tareas. Las tres dudas abiertas desde
 > esa fecha quedan declaradas: el plan usa en el laboratorio los valores que propone para las dos primeras, y la
 > tercera no bloquea nada mientras todo corra en `127.0.0.1`.
+>
+> **2026-12-26, fase 1 en construcción** (rama `evolucion/f1-formatos`): formatos, clave y primer gene. El laboratorio
+> decidió que los identificadores van en español (requisitos no funcionales).
 
 ## Contexto y objetivo
 
@@ -92,7 +95,10 @@ Agregados el 2026-12-26 (decisiones del laboratorio y lo que salió del análisi
 - Formatos declarativos (YAML o JSON con esquema): ningún gene ni cápsula lleva código del cliente.
 - Determinismo: aplicar el mismo gene a los mismos datos da el mismo resultado.
 - Sin dependencia de EvoMap/evolver ni de su hub, en ninguna versión.
-- Idioma: identificadores en inglés; mensajes y documentación en español.
+- Idioma: identificadores, mensajes y documentación en español, como el Estudio y el trío (decidido por el laboratorio
+  el 2026-12-26, al empezar la fase 1). Antes decía: «identificadores en inglés; mensajes y documentación en
+  español». Es una desviación declarada del principio 8 de `docs/constitution.md`, la misma que ya tiene el resto del
+  repo; los nombres `balanced` y `harden` se quedan porque los fija RF-20.
 
 ## Casos límite
 
