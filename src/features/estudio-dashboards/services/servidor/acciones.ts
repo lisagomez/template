@@ -9,15 +9,20 @@ import { join } from 'node:path';
 import {
   ejecutaHerramienta, interpreta, resuelve, versionActual, nuevoHistorial, type Dashboard, type Senal,
 } from '../../../../../tools/estudio-dashboards/dist/index.js';
+import { RAZONES_ESTUDIO } from '../../../../../tools/estudio-dashboards/dist/evolucion/index.js';
+import { aplicada, corrigeVuelta, pendiente } from './evolucion';
 import { anota, estadoGasto } from './gasto';
 import { ALMACEN, CONTEXTO, CORTE, TABLEROS, runtime, type NombreTablero } from './runtime';
 
 const tablero = z.enum(TABLEROS);
+const huella = z.string().regex(/^sha256:[0-9a-f]{64}$/);
 const seleccion = z.object({ dimension: z.string().max(80), valores: z.array(z.string().max(80)).min(1).max(25) }).strict();
 export const accionEsquema = z.discriminatedUnion('accion', [
   z.object({ accion: z.literal('estado'), tablero }),
   z.object({ accion: z.literal('instruccion'), tablero, instruccion: z.string().trim().min(2).max(500), seleccion: seleccion.nullable().optional() }),
-  z.object({ accion: z.literal('aplicar'), tablero, parche: z.unknown(), instruccion: z.string().max(500).optional(), resumen: z.string().max(300).optional(), autor: z.enum(['agente', 'persona']) }),
+  z.object({ accion: z.literal('aplicar'), tablero, parche: z.unknown(), instruccion: z.string().max(500).optional(), resumen: z.string().max(300).optional(), autor: z.enum(['agente', 'persona']), vuelta: huella.optional() }),
+  // Spec 022: la persona corrige una vuelta con un código de razón de la lista, nunca con texto libre (RF-14).
+  z.object({ accion: z.literal('corregir'), vuelta: huella, razon: z.enum(RAZONES_ESTUDIO), de: z.string().max(80).optional(), a: z.string().max(80).optional(), termino: z.string().trim().min(1).max(60).optional() }),
   z.object({ accion: z.literal('version'), tablero, operacion: z.enum(['volver', 'oficial']), n: z.number().int().min(0).max(500) }),
   z.object({ accion: z.literal('comparar'), tablero, a: z.number().int().min(0), b: z.number().int().min(0) }),
   z.object({ accion: z.literal('describir'), metrica: z.string().max(80) }),
@@ -54,7 +59,9 @@ async function instruccion(t: NombreTablero, texto: string, sel: Dashboard['sele
   const r = v.resultado;
   const propuesta = r?.aplicado && !v.error ? { dashboard: r.aplicado.dashboard, parche: r.parche, tocados: r.aplicado.tocados, globales: r.aplicado.globales } : null;
   const datos = propuesta ? await resuelve(rt.ctx.consultor, propuesta.dashboard, rt.ctx.resolver) : null;
-  return { status: 200, cuerpo: { version: h.actual, vuelta: { entendi: v.entendi, texto: v.texto, plan: v.plan, error: v.error, costoUsd: v.costoUsd, ms: v.ms, intentos: v.intentos, modelo: v.modelo, versionPrompt: v.versionPrompt }, propuesta, datos, explicacion: r?.explicacion ?? null, alerta: r?.alerta ?? null, propuestaMetrica: r?.propuesta ?? null } };
+  // La vuelta queda pendiente con su huella: si la persona la aplica entra a la historia; si la corrige, sale una cápsula.
+  const huellaVuelta = v.plan ? pendiente({ instruccion: texto, contexto: { tablero: t, seleccion: sel ?? null }, salida: v.plan, prompt: v.versionPrompt, fecha: new Date().toISOString() }) : null;
+  return { status: 200, cuerpo: { version: h.actual, vuelta: { entendi: v.entendi, texto: v.texto, plan: v.plan, error: v.error, costoUsd: v.costoUsd, ms: v.ms, intentos: v.intentos, modelo: v.modelo, versionPrompt: v.versionPrompt, huella: huellaVuelta }, propuesta, datos, explicacion: r?.explicacion ?? null, alerta: r?.alerta ?? null, propuestaMetrica: r?.propuesta ?? null } };
 }
 
 /** Ejecuta una acción ya validada. Devuelve el estado HTTP y el cuerpo. */
@@ -65,12 +72,14 @@ export async function ejecuta(a: Accion): Promise<{ status: number; cuerpo: unkn
     case 'instruccion': return instruccion(a.tablero, a.instruccion, a.seleccion);
     case 'aplicar': {
       const r = await ejecutaHerramienta(rt.ctx, 'editar_dashboard', { tablero: a.tablero, parche: a.parche, instruccion: a.instruccion, resumen: a.resumen, autor: a.autor, aplicar: true });
+      if (a.vuelta) await aplicada(a.vuelta);
       return { status: 200, cuerpo: { aplicado: r, ...(await estado(a.tablero)) } };
     }
     case 'version': {
       await ejecutaHerramienta(rt.ctx, a.operacion === 'volver' ? 'volver_version' : 'fijar_oficial', { tablero: a.tablero, n: a.n, aplicar: true });
       return { status: 200, cuerpo: await estado(a.tablero) };
     }
+    case 'corregir': return corrigeVuelta(a);
     case 'comparar': return { status: 200, cuerpo: await ejecutaHerramienta(rt.ctx, 'comparar_versiones', { tablero: a.tablero, a: a.a, b: a.b }) };
     case 'describir': return { status: 200, cuerpo: await ejecutaHerramienta(rt.ctx, 'describir_metrica', { metrica: a.metrica }) };
     case 'senales': return { status: 200, cuerpo: { senales: (await rt.senales()) as readonly Senal[] } };

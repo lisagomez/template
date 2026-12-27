@@ -5,7 +5,7 @@
  * versiona; el lienzo solo renderiza lo que el servidor resolvió por la capa semántica.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Comparacion, Dashboard, Definicion, Estado, FiltroDashboard, RespuestaInstruccion, Senal } from '../types';
+import type { Comparacion, Dashboard, Definicion, Estado, FiltroDashboard, RespuestaCorreccion, RespuestaInstruccion, Senal } from '../types';
 import { dimension } from '../services/formato';
 import { Barra } from './barra';
 import { Tarjeta, type Acciones } from './componente';
@@ -45,6 +45,7 @@ export function Estudio({ inicial = 'growth' }: { inicial?: Tablero }) {
   const [tablero, setTablero] = useState<Tablero>(inicial);
   const [estado, setEstado] = useState<Estado | null>(null);
   const [respuesta, setRespuesta] = useState<RespuestaInstruccion | null>(null);
+  const [correccion, setCorreccion] = useState<RespuestaCorreccion | null>(null);
   const [ocupado, setOcupado] = useState<string | null>('Cargando el tablero desde la capa semántica…');
   const [error, setError] = useState<string | null>(null);
   const [senales, setSenales] = useState<readonly Senal[] | null>(null);
@@ -71,7 +72,7 @@ export function Estudio({ inicial = 'growth' }: { inicial?: Tablero }) {
   if (!estado) return <div className={e.raiz}><main className={e.centro}><h1>Estudio de dashboards</h1><p className={error ? e.error : e.aviso} role={error ? 'alert' : undefined}>{error ?? ocupado}</p></main></div>;
   const d = estado.tablero.dashboard;
   const parche = (tipo: string, componentes: string[], operaciones: unknown[]) => ({ esquema: 'estudio.parche/1', base: estado.tablero.version, alcance: { tipo, componentes }, operaciones });
-  const aplica = async (p: unknown, autor: 'agente' | 'persona', extra: { instruccion?: string; resumen?: string } = {}, tocados: string[] = []) => {
+  const aplica = async (p: unknown, autor: 'agente' | 'persona', extra: { instruccion?: string; resumen?: string; vuelta?: string } = {}, tocados: string[] = []) => {
     const r = await corre('Aplicando y volviendo a consultar la capa…', () => pide<Estado & { aplicado: unknown }>({ accion: 'aplicar', tablero, parche: p, autor, ...extra }));
     if (r) { setEstado(r); setNuevos(new Set(tocados)); setRespuesta(null); }
   };
@@ -106,10 +107,11 @@ export function Estudio({ inicial = 'growth' }: { inicial?: Tablero }) {
               <button type="button" className={e.botonFantasma} onClick={() => void corre('Reiniciando…', () => pide<Estado>({ accion: 'reinicia', tablero })).then((r) => { if (r) { setEstado(r); setRespuesta(null); } })}>Reiniciar laboratorio</button>
             </div>
           </header>
-          <Barra ocupado={ocupado} agente={estado.agente} respuesta={respuesta} error={error}
-            onInstruccion={(t) => { setInstruccion(t); void corre('El agente está leyendo la instrucción…', () => pide<RespuestaInstruccion>({ accion: 'instruccion', tablero, instruccion: t, seleccion: d.seleccion ?? null })).then((r) => r && setRespuesta(r)); }}
-            onAplicar={() => respuesta?.propuesta && void aplica(respuesta.propuesta.parche, 'agente', { instruccion, resumen: respuesta.vuelta.texto.slice(0, 300) }, [...respuesta.propuesta.tocados])}
-            onDescartar={() => setRespuesta(null)}
+          <Barra ocupado={ocupado} agente={estado.agente} respuesta={respuesta} error={error} catalogo={estado.catalogo} correccion={correccion}
+            onCorregir={(k) => { const v = respuesta?.vuelta.huella; if (v) void corre('Registrando la corrección; el Supervisor la revisa…', () => pide<RespuestaCorreccion>({ accion: 'corregir', vuelta: v, ...k })).then((r) => r && setCorreccion(r)); }}
+            onInstruccion={(t) => { setInstruccion(t); setCorreccion(null); void corre('El agente está leyendo la instrucción…', () => pide<RespuestaInstruccion>({ accion: 'instruccion', tablero, instruccion: t, seleccion: d.seleccion ?? null })).then((r) => r && setRespuesta(r)); }}
+            onAplicar={() => respuesta?.propuesta && void aplica(respuesta.propuesta.parche, 'agente', { instruccion, resumen: respuesta.vuelta.texto.slice(0, 300), ...(respuesta.vuelta.huella && !correccion ? { vuelta: respuesta.vuelta.huella } : {}) }, [...respuesta.propuesta.tocados])}
+            onDescartar={() => { setRespuesta(null); setCorreccion(null); }}
             onConfirmaAlerta={(por) => respuesta?.alerta && void corre('Registrando la alerta (sin canal)…', () => pide({ accion: 'alerta', regla: { metrica: respuesta.alerta!.metrica, filtros: respuesta.alerta!.filtros, condicion: respuesta.alerta!.condicion, valor: respuesta.alerta!.valor, unidad: respuesta.alerta!.unidad, ventana: respuesta.alerta!.ventana }, confirmadaPor: por })).then((r) => r && setRespuesta({ ...respuesta, vuelta: { ...respuesta.vuelta, texto: `Alerta registrada por ${por}. Se evalúa en el laboratorio; no se envía a ningún canal.` }, alerta: null }))} />
           <Filtros d={vista.d}
             onQuita={(dim) => void aplica(parche('filtrar', [], [{ op: 'filtrar', quitar: [dim] }]), 'persona', { resumen: `quitar el filtro de ${dim}` })}

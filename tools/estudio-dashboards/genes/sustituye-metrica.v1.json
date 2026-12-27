@@ -11,5 +11,5 @@
   "pasos": [{ "op": "sustituye_metrica", "de": "$de", "a": "$a", "cuando_termino": "$termino" }],
   "limites": { "metricas": 1, "tableros": 5, "procesos": 3, "vueltas": 30 },
   "validaciones": ["valida_entendi", "benchmark_paquete", "sombra_cliente"],
-  "firma": null
+  "firma": {"por": "lisagomez", "fecha": "2026-12-27", "huella": "sha256:52ffba46a866d106eab5ce253e2bc52cec38a2689739acab4f2da4dd129cf023"}
 }

@@ -222,3 +222,45 @@ del Ejecutor guarda la cápsula mientras se juzga, y RF-13 no admite que viva en
 - **Los detectores de `anonimiza`** están afinados para tickets de SAP. Para términos de un tablero no están medidos:
   F2 suma un banco pequeño escrito antes de verlos.
 - **No medido**: cuánto tarda la sombra sobre 100 vueltas ni cuánto suma el radio por vuelta.
+
+## Lo que cambió al construir la fase 2 (2026-12-27)
+
+Lo de arriba queda como se aprobó. Esto es lo que la construcción corrigió o precisó, y por qué.
+
+- **La historia tiene 30 vueltas, no 100.** Solo entra la partición de desarrollo. La retenida (70) se mide a ciegas, y
+  guardar sus planes la quemaba para medir el prompt. La corrida costó US$0.0130 (30/30 bien). El benchmark del paquete
+  sí cubre las 100, porque lee las respuestas esperadas y no llama al modelo.
+- **Lo que hace `sustituye_metrica`:**
+  - No dispara si la persona nombró la métrica de origen, por su nombre o por su etiqueta. Sin esto, la cápsula de
+    «ventas» rompía n071 («¿qué diferencia hay entre ventas brutas y ventas netas?»).
+  - Cambia la métrica en lo entendido, en cada componente de las operaciones y en el título.
+  - `corrige` rechaza antes, con un mensaje claro, la corrección que no cambiaría su propia vuelta.
+- **El mínimo de historia**: 20 vueltas aplicadas sin corregir, más la vuelta corregida presente en la historia.
+- **El trío va por ruta relativa** (`../../../../trio/dist`), como autocobertura. No va como peer opcional, porque en el
+  monorepo nadie lo resuelve por nombre:
+  - el departamento, el motor y los chequeos importan solo TIPOS;
+  - lo único que lo carga en tiempo de ejecución es `src/evolucion/trio/laboratorio.ts`, que el índice no exporta;
+  - el `build` del Estudio construye primero el trío.
+- **El detector de datos personales se inyecta** (`detectorDePersonales` sobre `anonimiza`):
+  - el Estudio no depende de Soporte SAP en tiempo de ejecución: lo cablean la app y las pruebas;
+  - no se escanea el texto que es exactamente el nombre de una métrica del catálogo, porque nadie lo escribió;
+  - sin detector, el gate no se ejecuta y el veredicto es rechazo.
+- **Piezas que el plan no nombraba:**
+  - `estudio/corrige.ts`: de la corrección a la cápsula, con el término sugerido de la instrucción.
+  - `asienta`: lleva al libro el rechazo o la escalada del Supervisor, para que el libro no dependa de la memoria del
+    trío.
+  - `activas`: las cápsulas cuya última activación o reversión es una activación.
+- **El libro**:
+  - guarda en `<raiz>/<región>/<cliente>/evolucion/` dos series, eventos e historia;
+  - borrar la última fila solo se nota contra un ancla de fuera; el ancla en producción queda para después.
+- **El departamento** es el único que escribe la propuesta en el libro. Más allá de lo de arriba, una cápsula ya propuesta
+  o pasada del tope diario (20 por cliente) se rechaza sin anotarse.
+- **El lienzo**:
+  - las vueltas pendientes viven en memoria, y un reinicio las olvida;
+  - la capa vive fuera del repo, junto al almacén de versiones, y la primera vez se siembra con la historia del
+    laboratorio;
+  - el trío corre en el mismo proceso con su almacén en memoria.
+- **Lo medido de la sombra**: sobre las 30 vueltas y las 100 preguntas, las dos suites nuevas corren en menos de medio
+  segundo cada una (la del trío, 11 pruebas, en 0,37 s; la de la sombra, 8, en 0,23 s). Sobre una historia real queda
+  sin medir.
+

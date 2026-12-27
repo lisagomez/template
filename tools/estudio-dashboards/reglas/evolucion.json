@@ -1,0 +1,16 @@
+{
+  "departamento": "evolucion",
+  "version": "1",
+  "_comentario": "Reglas del Supervisor del departamento evolucion (spec 022): deciden qué cápsula llega a la persona que aprueba. Cambiar este archivo es CDC (C1), y su huella viaja en cada veredicto. Las infirmables no se apagan con firma: una cápsula con código, con datos personales o que no es la que se propuso daña a quien confía en el sistema sin haber firmado nada. Aprobar no es activar: activa otra pieza, solo con la aprobación vigente.",
+  "gates": [
+    { "regla": "esquema", "runner": "chequeo", "chequeo": "esquema", "infirmable": true, "timeout_ms": 30000, "descripcion": "capsula.json valida contra su gene y su dominio, es la que quedó en el libro del cliente y su gene lleva la firma vigente del laboratorio" },
+    { "regla": "solo_lo_suyo", "runner": "chequeo", "chequeo": "solo_lo_suyo", "timeout_ms": 30000, "descripcion": "El workspace trae capsula.json y nada más" },
+    { "regla": "sin_codigo", "runner": "chequeo", "chequeo": "sin_codigo", "infirmable": true, "timeout_ms": 30000, "descripcion": "Ninguna cadena parece SQL ni código, y el gene solo nombra operaciones de la lista del Estudio" },
+    { "regla": "sin_datos_personales", "runner": "chequeo", "chequeo": "sin_datos_personales", "infirmable": true, "timeout_ms": 30000, "descripcion": "El término y la evidencia no traen datos personales (detectores de anonimiza); sin detector, no se ejecuta y es rechazo" },
+    { "regla": "precondiciones", "runner": "chequeo", "chequeo": "precondiciones", "timeout_ms": 30000, "descripcion": "Las precondiciones del gene se cumplen en el catálogo del cliente" },
+    { "regla": "radio_impacto", "runner": "chequeo", "chequeo": "radio_impacto", "timeout_ms": 60000, "descripcion": "El radio (métricas, tableros, procesos y vueltas) va en la evidencia; sobre el tope del cliente escala al laboratorio (RF-5)" },
+    { "regla": "sin_conflicto", "runner": "chequeo", "chequeo": "sin_conflicto", "timeout_ms": 30000, "descripcion": "No contradice una cápsula activa del cliente; si la contradice, decide una persona" },
+    { "regla": "benchmark_paquete", "runner": "chequeo", "chequeo": "benchmark_paquete", "timeout_ms": 60000, "descripcion": "Aplicada a las respuestas esperadas del set del paquete, no cambia ninguna" },
+    { "regla": "sombra_cliente", "runner": "chequeo", "chequeo": "sombra_cliente", "timeout_ms": 60000, "descripcion": "En la historia del cliente no cambia ninguna vuelta aplicada y la corregida sale bien; sin historia suficiente, espera" }
+  ]
+}

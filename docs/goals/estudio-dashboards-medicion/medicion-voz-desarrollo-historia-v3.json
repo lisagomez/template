@@ -1,0 +1,1591 @@
+{
+ "nivel": "voz",
+ "modelo": "anthropic/claude-haiku-5.5-20261007",
+ "razonamiento": "del proveedor, con reserva de 512 si trunca",
+ "proveedor": "latencia",
+ "set": "sha256:ed0ad158f7463164b40eb976f0be48e56cf374343fc884b5de89f54538bf507b",
+ "nucleo": "19d265458f57155b",
+ "fecha": "2026-12-27T13:27:00.694Z",
+ "n": 30,
+ "precision": 1,
+ "porTipo": {
+  "alertar": {
+   "n": 5,
+   "correctas": 5,
+   "precision": 1
+  },
+  "analizar": {
+   "n": 5,
+   "correctas": 5,
+   "precision": 1
+  },
+  "crear": {
+   "n": 5,
+   "correctas": 5,
+   "precision": 1
+  },
+  "explicar": {
+   "n": 5,
+   "correctas": 5,
+   "precision": 1
+  },
+  "filtrar": {
+   "n": 5,
+   "correctas": 5,
+   "precision": 1
+  },
+  "modificar": {
+   "n": 5,
+   "correctas": 5,
+   "precision": 1
+  }
+ },
+ "porParticion": {
+  "desarrollo": {
+   "n": 30,
+   "correctas": 30,
+   "precision": 1
+  }
+ },
+ "costo": {
+  "totalUsd": 0.01304833,
+  "sinCosto": 0,
+  "porInstruccionUsd": 0.00043494433333333336,
+  "libroAcumuladoUsd": 1.6667713349999962
+ },
+ "latencia": {
+  "modeloP50": 2599,
+  "modeloP95": 3703,
+  "regeneracionP50": 2715,
+  "regeneracionP95": 3865,
+  "consultaFrioP50": 26.5004100000001,
+  "consultaFrioP95": 32.32800900000029,
+  "consultas": 35
+ },
+ "saldo": {
+  "antes": {
+   "cuenta": {
+    "creditos": 55,
+    "uso": 34.458693285,
+    "saldo": 20.541306714999997
+   },
+   "llave": {
+    "uso": 24.731275235,
+    "limite": 27,
+    "restante": 2.2687247650000018
+   }
+  },
+  "despues": {
+   "cuenta": {
+    "creditos": 55,
+    "uso": 34.467031425,
+    "saldo": 20.532968574999998
+   },
+   "llave": {
+    "uso": 24.739613375,
+    "limite": 27,
+    "restante": 2.260386624999999
+   }
+  }
+ },
+ "resultados": [
+  {
+   "id": "n001",
+   "tipo": "crear",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "dimensiones": true,
+    "filtros": true,
+    "periodo": true,
+    "comparar": true
+   },
+   "intentos": 1,
+   "modeloMs": 2815,
+   "datosMs": 41,
+   "regeneracionMs": 2867,
+   "costoUsd": 0.00103785,
+   "error": null,
+   "instruccion": "Ármame un tablero de ventas: el total de ventas netas de este año contra el año pasado, cómo vamos mes a mes y cuánto vende cada región.",
+   "entendi": "tipo: crear · métrica: ventas_netas · dimensión: metric_time__month, tienda__region · periodo: 2026-01..2026-09 · comparar: año anterior",
+   "plan": {
+    "tipo": "crear",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ventas_netas"
+     ],
+     "dimensiones": [
+      "metric_time__month",
+      "tienda__region"
+     ],
+     "filtros": [],
+     "periodo": {
+      "desde": "2026-01",
+      "hasta": "2026-09"
+     },
+     "comparar": "anio_anterior"
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": "Ventas netas",
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Armaré un tablero de ventas netas de este año contra el año anterior, con tendencia mensual y desglose por región."
+   }
+  },
+  {
+   "id": "n002",
+   "tipo": "crear",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "dimensiones": true,
+    "filtros": true
+   },
+   "intentos": 1,
+   "modeloMs": 2652,
+   "datosMs": 61,
+   "regeneracionMs": 2715,
+   "costoUsd": 0.00031814,
+   "error": null,
+   "instruccion": "quiero un tablero de clientes nuevos y reactivados por mes, separado por segmento",
+   "entendi": "tipo: crear · métrica: clientes_nuevos, clientes_reactivados · dimensión: metric_time__month, cliente__segmento",
+   "plan": {
+    "tipo": "crear",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "clientes_nuevos",
+      "clientes_reactivados"
+     ],
+     "dimensiones": [
+      "metric_time__month",
+      "cliente__segmento"
+     ],
+     "filtros": [],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": "Clientes nuevos y reactivados por mes y segmento",
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Armaré un tablero de clientes nuevos y reactivados por mes, desglosado por segmento."
+   }
+  },
+  {
+   "id": "n003",
+   "tipo": "crear",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true
+   },
+   "intentos": 1,
+   "modeloMs": 2285,
+   "datosMs": null,
+   "regeneracionMs": 2286,
+   "costoUsd": 0.00026154,
+   "error": null,
+   "instruccion": "Hazme un tablero de satisfacción del cliente con el NPS por tienda y cómo ha evolucionado mes a mes.",
+   "entendi": "sin métrica para «NPS (satisfacción del cliente) por tienda y su evolución mensual»",
+   "plan": {
+    "tipo": "crear",
+    "responde": false,
+    "entendi": {
+     "metricas": [
+      "nps"
+     ],
+     "dimensiones": [
+      "tienda__tienda_nombre",
+      "metric_time__month"
+     ],
+     "filtros": [],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": {
+     "pedido": "NPS (satisfacción del cliente) por tienda y su evolución mensual",
+     "propuesta": null
+    },
+    "resumen": "Revisaré si el catálogo tiene una métrica de satisfacción del cliente como el NPS para armar el tablero por tienda y su evolución mensual."
+   }
+  },
+  {
+   "id": "n004",
+   "tipo": "crear",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "dimensiones": true,
+    "filtros": true,
+    "periodo": true
+   },
+   "intentos": 1,
+   "modeloMs": 2421,
+   "datosMs": 58,
+   "regeneracionMs": 2480,
+   "costoUsd": 0.00030934,
+   "error": null,
+   "instruccion": "Necesito un tablero de marketing con la inversión y el ROAS incremental de cada campaña, solo de Meta Ads y TikTok Ads, del año pasado.",
+   "entendi": "tipo: crear · métrica: inversion_marketing, roas_incremental · dimensión: campana__campana_nombre · filtros: campana__plataforma en Meta Ads, TikTok Ads · periodo: 2025-01..2025-12",
+   "plan": {
+    "tipo": "crear",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "inversion_marketing",
+      "roas_incremental"
+     ],
+     "dimensiones": [
+      "campana__campana_nombre"
+     ],
+     "filtros": [
+      {
+       "dimension": "campana__plataforma",
+       "operador": "en",
+       "valores": [
+        "Meta Ads",
+        "TikTok Ads"
+       ]
+      }
+     ],
+     "periodo": {
+      "desde": "2025-01",
+      "hasta": "2025-12"
+     },
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": "Marketing: inversión y ROAS incremental por campaña",
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Crearé un tablero con la inversión y el ROAS incremental por campaña, solo Meta Ads y TikTok Ads, del año 2025."
+   }
+  },
+  {
+   "id": "n005",
+   "tipo": "crear",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "dimensiones": true,
+    "filtros": true,
+    "periodo": true
+   },
+   "intentos": 1,
+   "modeloMs": 3343,
+   "datosMs": 67,
+   "regeneracionMs": 3411,
+   "costoUsd": 0.00050614,
+   "error": null,
+   "instruccion": "Con las tiendas que tengo seleccionadas en el mapa, ármame un tablero aparte con ventas netas, pedidos y ticket promedio por mes de los últimos 6 meses.",
+   "entendi": "tipo: crear · métrica: ventas_netas, pedidos, ticket_promedio · dimensión: metric_time__month · filtros: tienda__tienda_nombre en Veracruz Centro, Boca del Río, Xalapa · periodo: 2026-04..2026-09",
+   "plan": {
+    "tipo": "crear",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ventas_netas",
+      "pedidos",
+      "ticket_promedio"
+     ],
+     "dimensiones": [
+      "metric_time__month"
+     ],
+     "filtros": [
+      {
+       "dimension": "tienda__tienda_nombre",
+       "operador": "en",
+       "valores": [
+        "Veracruz Centro",
+        "Boca del Río",
+        "Xalapa"
+       ]
+      }
+     ],
+     "periodo": {
+      "desde": "2026-04",
+      "hasta": "2026-09"
+     },
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": "Ventas, pedidos y ticket por mes · Veracruz Centro, Boca del Río y Xalapa",
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Armaré un tablero nuevo con ventas netas, pedidos y ticket promedio por mes de los últimos 6 meses, solo para las tiendas seleccionadas en el mapa."
+   }
+  },
+  {
+   "id": "n017",
+   "tipo": "modificar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "dimensiones": true,
+    "filtros": true,
+    "tocados": true
+   },
+   "intentos": 1,
+   "modeloMs": 2221,
+   "datosMs": 31,
+   "regeneracionMs": 2254,
+   "costoUsd": 0.00029894,
+   "error": null,
+   "instruccion": "Agrega una gráfica de barras de descuentos por categoría.",
+   "entendi": "tipo: modificar · métrica: descuentos · dimensión: linea__categoria · toca: descuentos_categoria",
+   "plan": {
+    "tipo": "modificar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "descuentos"
+     ],
+     "dimensiones": [
+      "linea__categoria"
+     ],
+     "filtros": [],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [
+     "descuentos_categoria"
+    ],
+    "operaciones": [
+     {
+      "op": "agregar",
+      "componente": {
+       "id": "descuentos_categoria",
+       "tipo": "barras",
+       "metrica": "descuentos",
+       "dimension": "linea__categoria"
+      },
+      "despues_de": "por_categoria"
+     }
+    ],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Agrego una gráfica de barras de descuentos por categoría debajo de la de margen por categoría."
+   }
+  },
+  {
+   "id": "n018",
+   "tipo": "modificar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "dimensiones": true,
+    "filtros": true,
+    "tocados": true
+   },
+   "intentos": 1,
+   "modeloMs": 1399,
+   "datosMs": 1,
+   "regeneracionMs": 1404,
+   "costoUsd": 0.00022484,
+   "error": null,
+   "instruccion": "quita el medidor de retención, no lo usamos",
+   "entendi": "tipo: modificar · métrica: retencion_m3_pct · toca: retencion_meta",
+   "plan": {
+    "tipo": "modificar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "retencion_m3_pct"
+     ],
+     "dimensiones": [],
+     "filtros": [],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [
+     "retencion_meta"
+    ],
+    "operaciones": [
+     {
+      "op": "quitar",
+      "id": "retencion_meta"
+     }
+    ],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Quitaré el medidor de retención del tablero y dejaré el resto como está."
+   }
+  },
+  {
+   "id": "n019",
+   "tipo": "modificar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "dimensiones": true,
+    "filtros": true,
+    "tocados": true
+   },
+   "intentos": 1,
+   "modeloMs": 3607,
+   "datosMs": 35,
+   "regeneracionMs": 3643,
+   "costoUsd": 0.00053284,
+   "error": null,
+   "instruccion": "En el top de actividad deja solo las tiendas que seleccioné en el mapa.",
+   "entendi": "tipo: modificar · métrica: ventas_netas · dimensión: tienda__tienda_nombre · filtros: tienda__tienda_nombre en Monterrey Centro, San Pedro, Saltillo · toca: actividad",
+   "plan": {
+    "tipo": "modificar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ventas_netas"
+     ],
+     "dimensiones": [
+      "tienda__tienda_nombre"
+     ],
+     "filtros": [
+      {
+       "dimension": "tienda__tienda_nombre",
+       "operador": "en",
+       "valores": [
+        "Monterrey Centro",
+        "San Pedro",
+        "Saltillo"
+       ]
+      }
+     ],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [
+     "actividad"
+    ],
+    "operaciones": [
+     {
+      "op": "cambiar",
+      "id": "actividad",
+      "cambios": {
+       "filtros": [
+        {
+         "dimension": "tienda__tienda_nombre",
+         "operador": "en",
+         "valores": [
+          "Monterrey Centro",
+          "San Pedro",
+          "Saltillo"
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Limitaré el top de actividad a las tiendas seleccionadas en el mapa."
+   }
+  },
+  {
+   "id": "n020",
+   "tipo": "modificar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true
+   },
+   "intentos": 1,
+   "modeloMs": 1834,
+   "datosMs": null,
+   "regeneracionMs": 1834,
+   "costoUsd": 0.00026024,
+   "error": null,
+   "instruccion": "Agrégale a los KPIs de arriba el NPS.",
+   "entendi": "sin métrica para «NPS»",
+   "plan": {
+    "tipo": "modificar",
+    "responde": false,
+    "entendi": {
+     "metricas": [
+      "nps"
+     ],
+     "dimensiones": [],
+     "filtros": [],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": {
+     "pedido": "NPS",
+     "propuesta": null
+    },
+    "resumen": "NPS no existe en el catálogo de métricas, así que no agrego nada a los KPIs."
+   }
+  },
+  {
+   "id": "n021",
+   "tipo": "modificar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "dimensiones": true,
+    "filtros": true,
+    "tocados": true
+   },
+   "intentos": 1,
+   "modeloMs": 2599,
+   "datosMs": 23,
+   "regeneracionMs": 2622,
+   "costoUsd": 0.00034464,
+   "error": null,
+   "instruccion": "Agrégale una gráfica de barras con las ventas netas por categoría.",
+   "entendi": "tipo: modificar · métrica: ventas_netas · dimensión: linea__categoria · toca: barras_categoria",
+   "plan": {
+    "tipo": "modificar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ventas_netas"
+     ],
+     "dimensiones": [
+      "linea__categoria"
+     ],
+     "filtros": [],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [
+     "barras_categoria"
+    ],
+    "operaciones": [
+     {
+      "op": "agregar",
+      "componente": {
+       "id": "barras_categoria",
+       "tipo": "barras",
+       "titulo": "Ventas netas por categoría",
+       "metrica": "ventas_netas",
+       "dimension": "linea__categoria",
+       "orden": "desc"
+      },
+      "despues_de": null
+     }
+    ],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Agregaré una gráfica de barras con las ventas netas por categoría al final del tablero."
+   }
+  },
+  {
+   "id": "n037",
+   "tipo": "filtrar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "filtros": true,
+    "periodo": true
+   },
+   "intentos": 1,
+   "modeloMs": 2896,
+   "datosMs": 191,
+   "regeneracionMs": 3089,
+   "costoUsd": 0.00042554,
+   "error": null,
+   "instruccion": "Filtra todo el tablero a la región Golfo y al último trimestre; quiero ver cómo andan las ventas ahí.",
+   "entendi": "tipo: filtrar · métrica: ventas_netas · filtros: tienda__region en Golfo · periodo: 2026-07..2026-09",
+   "plan": {
+    "tipo": "filtrar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ventas_netas"
+     ],
+     "dimensiones": [],
+     "filtros": [
+      {
+       "dimension": "tienda__region",
+       "operador": "en",
+       "valores": [
+        "Golfo"
+       ]
+      }
+     ],
+     "periodo": {
+      "desde": "2026-07",
+      "hasta": "2026-09"
+     },
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Filtraré todo el tablero a la región Golfo y al último trimestre para ver cómo van las ventas en esa zona."
+   }
+  },
+  {
+   "id": "n038",
+   "tipo": "filtrar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "filtros": true
+   },
+   "intentos": 1,
+   "modeloMs": 4635,
+   "datosMs": 206,
+   "regeneracionMs": 4842,
+   "costoUsd": 0.00058264,
+   "error": null,
+   "instruccion": "Quita mayoreo de todo el tablero, me interesa ver ventas y ticket promedio sin ese canal.",
+   "entendi": "tipo: filtrar · métrica: ventas_netas, ticket_promedio · filtros: linea__canal sin Mayoreo",
+   "plan": {
+    "tipo": "filtrar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ventas_netas",
+      "ticket_promedio"
+     ],
+     "dimensiones": [],
+     "filtros": [
+      {
+       "dimension": "linea__canal",
+       "operador": "no_en",
+       "valores": [
+        "Mayoreo"
+       ]
+      }
+     ],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Excluiré el canal Mayoreo de todo el tablero como filtro global y mostraré ventas netas y ticket promedio sin ese canal."
+   }
+  },
+  {
+   "id": "n039",
+   "tipo": "filtrar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "filtros": true,
+    "periodo": true
+   },
+   "intentos": 1,
+   "modeloMs": 3698,
+   "datosMs": 167,
+   "regeneracionMs": 3865,
+   "costoUsd": 0.00054674,
+   "error": null,
+   "instruccion": "Filtra el tablero a las tiendas que seleccioné; quiero ver ventas y clientes nuevos de este año.",
+   "entendi": "tipo: filtrar · métrica: ventas_netas, clientes_nuevos · filtros: tienda__tienda_nombre en Polanco, Coyoacán · periodo: 2026-01..2026-09",
+   "plan": {
+    "tipo": "filtrar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ventas_netas",
+      "clientes_nuevos"
+     ],
+     "dimensiones": [],
+     "filtros": [
+      {
+       "dimension": "tienda__tienda_nombre",
+       "operador": "en",
+       "valores": [
+        "Polanco",
+        "Coyoacán"
+       ]
+      }
+     ],
+     "periodo": {
+      "desde": "2026-01",
+      "hasta": "2026-09"
+     },
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Filtraré el tablero a las tiendas Polanco y Coyoacán, con periodo de este año, para ver ventas netas y clientes nuevos."
+   }
+  },
+  {
+   "id": "n040",
+   "tipo": "filtrar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "filtros": true,
+    "periodo": true,
+    "comparar": true
+   },
+   "intentos": 1,
+   "modeloMs": 3105,
+   "datosMs": 155,
+   "regeneracionMs": 3261,
+   "costoUsd": 0.00043954,
+   "error": null,
+   "instruccion": "Pon todo el tablero en julio, contra julio del año pasado, para revisar los pedidos.",
+   "entendi": "tipo: filtrar · métrica: ventas_netas, margen_bruto_pct, pedidos, ticket_promedio · periodo: 2026-07..2026-07 · comparar: año anterior",
+   "plan": {
+    "tipo": "filtrar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ventas_netas",
+      "margen_bruto_pct",
+      "pedidos",
+      "ticket_promedio"
+     ],
+     "dimensiones": [],
+     "filtros": [],
+     "periodo": {
+      "desde": "2026-07",
+      "hasta": "2026-07"
+     },
+     "comparar": "anio_anterior"
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Pongo todo el tablero en julio del año más reciente con datos, comparado contra julio del año anterior."
+   }
+  },
+  {
+   "id": "n041",
+   "tipo": "filtrar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "filtros": true
+   },
+   "intentos": 1,
+   "modeloMs": 3225,
+   "datosMs": 192,
+   "regeneracionMs": 3417,
+   "costoUsd": 0.00046494,
+   "error": null,
+   "instruccion": "Solo tiendas comparables, por favor. Quiero ver la frecuencia de compra sin el ruido de las tiendas nuevas.",
+   "entendi": "tipo: filtrar · métrica: ventas_netas, frecuencia_compra, clientes_nuevos · filtros: tienda__es_comparable en True",
+   "plan": {
+    "tipo": "filtrar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ventas_netas",
+      "frecuencia_compra",
+      "clientes_nuevos"
+     ],
+     "dimensiones": [],
+     "filtros": [
+      {
+       "dimension": "tienda__es_comparable",
+       "operador": "en",
+       "valores": [
+        "True"
+       ]
+      }
+     ],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Filtraré el tablero para incluir solo tiendas comparables, sin tocar los componentes."
+   }
+  },
+  {
+   "id": "n053",
+   "tipo": "analizar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "filtros": true,
+    "periodo": true
+   },
+   "intentos": 1,
+   "modeloMs": 2539,
+   "datosMs": 0,
+   "regeneracionMs": 2739,
+   "costoUsd": 0.00099975,
+   "error": null,
+   "instruccion": "¿Por qué bajaron las ventas netas en el último trimestre contra el año pasado?",
+   "entendi": "tipo: analizar · métrica: ventas_netas · periodo: 2026-07..2026-09 · comparar: año anterior",
+   "plan": {
+    "tipo": "analizar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ventas_netas"
+     ],
+     "dimensiones": [],
+     "filtros": [],
+     "periodo": {
+      "desde": "2026-07",
+      "hasta": "2026-09"
+     },
+     "comparar": "anio_anterior"
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Analizaré qué explica la variación de las ventas netas en el último trimestre frente al mismo periodo del año anterior."
+   }
+  },
+  {
+   "id": "n054",
+   "tipo": "analizar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "filtros": true,
+    "periodo": true
+   },
+   "intentos": 1,
+   "modeloMs": 2097,
+   "datosMs": 1,
+   "regeneracionMs": 2334,
+   "costoUsd": 0.00035644,
+   "error": null,
+   "instruccion": "Qué pasó con estas tiendas el mes pasado? sus ventas se ven muy abajo",
+   "entendi": "tipo: analizar · métrica: ventas_netas · filtros: tienda__tienda_nombre en Tampico, Poza Rica, Coatzacoalcos · periodo: 2026-09..2026-09",
+   "plan": {
+    "tipo": "analizar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ventas_netas"
+     ],
+     "dimensiones": [],
+     "filtros": [
+      {
+       "dimension": "tienda__tienda_nombre",
+       "operador": "en",
+       "valores": [
+        "Tampico",
+        "Poza Rica",
+        "Coatzacoalcos"
+       ]
+      }
+     ],
+     "periodo": {
+      "desde": "2026-09",
+      "hasta": "2026-09"
+     },
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Analizaré qué explica la caída de ventas netas en Tampico, Poza Rica y Coatzacoalcos durante el último mes con datos."
+   }
+  },
+  {
+   "id": "n055",
+   "tipo": "analizar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "filtros": true,
+    "periodo": true
+   },
+   "intentos": 1,
+   "modeloMs": 3200,
+   "datosMs": 0,
+   "regeneracionMs": 3486,
+   "costoUsd": 0.00042804,
+   "error": null,
+   "instruccion": "¿Qué movió el margen % en mayo? Ábrelo por categoría.",
+   "entendi": "tipo: analizar · métrica: margen_bruto_pct · dimensión: linea__categoria · periodo: 2026-05..2026-05",
+   "plan": {
+    "tipo": "analizar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "margen_bruto_pct"
+     ],
+     "dimensiones": [
+      "linea__categoria"
+     ],
+     "filtros": [],
+     "periodo": {
+      "desde": "2026-05",
+      "hasta": "2026-05"
+     },
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Analizaré qué movió el margen bruto % en mayo, desglosado por categoría de línea."
+   }
+  },
+  {
+   "id": "n056",
+   "tipo": "analizar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "filtros": true,
+    "periodo": true
+   },
+   "intentos": 1,
+   "modeloMs": 1333,
+   "datosMs": 0,
+   "regeneracionMs": 1543,
+   "costoUsd": 0.00022714,
+   "error": null,
+   "instruccion": "¿Por qué cayeron los clientes nuevos este año vs el año pasado?",
+   "entendi": "tipo: analizar · métrica: clientes_nuevos · periodo: 2026-01..2026-09 · comparar: año anterior",
+   "plan": {
+    "tipo": "analizar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "clientes_nuevos"
+     ],
+     "dimensiones": [],
+     "filtros": [],
+     "periodo": {
+      "desde": "2026-01",
+      "hasta": "2026-09"
+     },
+     "comparar": "anio_anterior"
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Analizaré qué explica la caída de clientes nuevos este año frente al año anterior."
+   }
+  },
+  {
+   "id": "n057",
+   "tipo": "analizar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true
+   },
+   "intentos": 1,
+   "modeloMs": 2511,
+   "datosMs": null,
+   "regeneracionMs": 2511,
+   "costoUsd": 0.00032764,
+   "error": null,
+   "instruccion": "¿Por qué bajó el tráfico de la página web en agosto?",
+   "entendi": "sin métrica para «tráfico de la página web»",
+   "plan": {
+    "tipo": "analizar",
+    "responde": false,
+    "entendi": {
+     "metricas": [
+      "tráfico"
+     ],
+     "dimensiones": [],
+     "filtros": [],
+     "periodo": {
+      "desde": "2026-08",
+      "hasta": "2026-08"
+     },
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": {
+     "pedido": "tráfico de la página web",
+     "propuesta": null
+    },
+    "resumen": "Revisaré si existe una métrica de tráfico web para explicar la caída de agosto."
+   }
+  },
+  {
+   "id": "n069",
+   "tipo": "explicar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true
+   },
+   "intentos": 1,
+   "modeloMs": 1207,
+   "datosMs": null,
+   "regeneracionMs": 1207,
+   "costoUsd": 0.00021034,
+   "error": null,
+   "instruccion": "¿Qué es exactamente la retención a 3 meses?",
+   "entendi": "tipo: explicar · métrica: retencion_m3_pct",
+   "plan": {
+    "tipo": "explicar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "retencion_m3_pct"
+     ],
+     "dimensiones": [],
+     "filtros": [],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Explicaré qué es la retención a 3 meses y cómo se calcula."
+   }
+  },
+  {
+   "id": "n070",
+   "tipo": "explicar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true
+   },
+   "intentos": 1,
+   "modeloMs": 1193,
+   "datosMs": null,
+   "regeneracionMs": 1193,
+   "costoUsd": 0.00017434,
+   "error": null,
+   "instruccion": "Cómo se calcula el ticket promedio?",
+   "entendi": "tipo: explicar · métrica: ticket_promedio",
+   "plan": {
+    "tipo": "explicar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ticket_promedio"
+     ],
+     "dimensiones": [],
+     "filtros": [],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Explicaré cómo se calcula el ticket promedio."
+   }
+  },
+  {
+   "id": "n071",
+   "tipo": "explicar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true
+   },
+   "intentos": 1,
+   "modeloMs": 2065,
+   "datosMs": null,
+   "regeneracionMs": 2066,
+   "costoUsd": 0.00026834,
+   "error": null,
+   "instruccion": "¿Qué diferencia hay entre ventas brutas y ventas netas?",
+   "entendi": "tipo: explicar · métrica: ventas_brutas, ventas_netas",
+   "plan": {
+    "tipo": "explicar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ventas_brutas",
+      "ventas_netas"
+     ],
+     "dimensiones": [],
+     "filtros": [],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Explicaré la diferencia entre ventas brutas y ventas netas según su definición y cálculo."
+   }
+  },
+  {
+   "id": "n072",
+   "tipo": "explicar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true
+   },
+   "intentos": 1,
+   "modeloMs": 2282,
+   "datosMs": null,
+   "regeneracionMs": 2282,
+   "costoUsd": 0.00097545,
+   "error": null,
+   "instruccion": "¿Qué cuenta como cliente reactivado?",
+   "entendi": "tipo: explicar · métrica: clientes_reactivados",
+   "plan": {
+    "tipo": "explicar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "clientes_reactivados"
+     ],
+     "dimensiones": [],
+     "filtros": [],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": null,
+    "resumen": "Explicaré qué cuenta como cliente reactivado y cómo se calcula."
+   }
+  },
+  {
+   "id": "n073",
+   "tipo": "explicar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true
+   },
+   "intentos": 1,
+   "modeloMs": 2926,
+   "datosMs": null,
+   "regeneracionMs": 2926,
+   "costoUsd": 0.00039324,
+   "error": null,
+   "instruccion": "¿Cómo calculamos la rotación de inventario?",
+   "entendi": "sin métrica para «rotación de inventario»",
+   "plan": {
+    "tipo": "explicar",
+    "responde": false,
+    "entendi": {
+     "metricas": [
+      "rotación"
+     ],
+     "dimensiones": [],
+     "filtros": [],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": null,
+    "sin_metrica": {
+     "pedido": "rotación de inventario",
+     "propuesta": null
+    },
+    "resumen": "Revisaré si existe una métrica de rotación de inventario en el catálogo para explicar su cálculo."
+   }
+  },
+  {
+   "id": "n085",
+   "tipo": "alertar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "filtros": true,
+    "alerta": true
+   },
+   "intentos": 1,
+   "modeloMs": 3360,
+   "datosMs": null,
+   "regeneracionMs": 3362,
+   "costoUsd": 0.00047724,
+   "error": null,
+   "instruccion": "Avísame si las ventas netas de Golfo caen más de 10% semana contra semana.",
+   "entendi": "tipo: alertar · métrica: ventas_netas · filtros: tienda__region en Golfo",
+   "plan": {
+    "tipo": "alertar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "ventas_netas"
+     ],
+     "dimensiones": [],
+     "filtros": [
+      {
+       "dimension": "tienda__region",
+       "operador": "en",
+       "valores": [
+        "Golfo"
+       ]
+      }
+     ],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": {
+     "condicion": "cae_mas_de",
+     "valor": 10,
+     "unidad": "%",
+     "ventana": "semanal"
+    },
+    "sin_metrica": null,
+    "resumen": "Crearé una alerta semanal que avise si las ventas netas de la región Golfo caen más del umbral indicado frente a la semana anterior."
+   }
+  },
+  {
+   "id": "n086",
+   "tipo": "alertar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "filtros": true,
+    "alerta": true
+   },
+   "intentos": 1,
+   "modeloMs": 1808,
+   "datosMs": null,
+   "regeneracionMs": 1809,
+   "costoUsd": 0.00026254,
+   "error": null,
+   "instruccion": "Ponme una alerta si el margen % baja más de 2 puntos en el mes.",
+   "entendi": "tipo: alertar · métrica: margen_bruto_pct",
+   "plan": {
+    "tipo": "alertar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "margen_bruto_pct"
+     ],
+     "dimensiones": [],
+     "filtros": [],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": {
+     "condicion": "cae_mas_de",
+     "valor": 2,
+     "unidad": "pp",
+     "ventana": "mensual"
+    },
+    "sin_metrica": null,
+    "resumen": "Voy a crear una alerta que te avise si el margen bruto % cae más de 2 puntos en el mes."
+   }
+  },
+  {
+   "id": "n087",
+   "tipo": "alertar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "filtros": true,
+    "alerta": true
+   },
+   "intentos": 1,
+   "modeloMs": 3592,
+   "datosMs": null,
+   "regeneracionMs": 3592,
+   "costoUsd": 0.00043534,
+   "error": null,
+   "instruccion": "Quiero que me avises cuando haya más de 50 combinaciones tienda-producto bajo punto de reorden en un día.",
+   "entendi": "tipo: alertar · métrica: combinaciones_bajo_reorden",
+   "plan": {
+    "tipo": "alertar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "combinaciones_bajo_reorden"
+     ],
+     "dimensiones": [],
+     "filtros": [],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": {
+     "condicion": "encima_de",
+     "valor": 50,
+     "unidad": "valor",
+     "ventana": "diaria"
+    },
+    "sin_metrica": null,
+    "resumen": "Crearé una alerta diaria que avise cuando las combinaciones tienda-producto bajo punto de reorden superen el umbral indicado."
+   }
+  },
+  {
+   "id": "n088",
+   "tipo": "alertar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "filtros": true,
+    "alerta": true
+   },
+   "intentos": 1,
+   "modeloMs": 3063,
+   "datosMs": null,
+   "regeneracionMs": 3063,
+   "costoUsd": 0.00046524,
+   "error": null,
+   "instruccion": "Alerta si los clientes nuevos de estas tiendas bajan de 200 al mes.",
+   "entendi": "tipo: alertar · métrica: clientes_nuevos · filtros: tienda__tienda_nombre en Veracruz Centro, Boca del Río, Xalapa",
+   "plan": {
+    "tipo": "alertar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "clientes_nuevos"
+     ],
+     "dimensiones": [],
+     "filtros": [
+      {
+       "dimension": "tienda__tienda_nombre",
+       "operador": "en",
+       "valores": [
+        "Veracruz Centro",
+        "Boca del Río",
+        "Xalapa"
+       ]
+      }
+     ],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": {
+     "condicion": "debajo_de",
+     "valor": 200,
+     "unidad": "valor",
+     "ventana": "mensual"
+    },
+    "sin_metrica": null,
+    "resumen": "Crearé una alerta mensual que avisa cuando los clientes nuevos de las tiendas seleccionadas bajen de ese umbral."
+   }
+  },
+  {
+   "id": "n089",
+   "tipo": "alertar",
+   "particion": "desarrollo",
+   "correcta": true,
+   "campos": {
+    "tipo": true,
+    "responde": true,
+    "valido": true,
+    "metricas": true,
+    "filtros": true,
+    "alerta": true
+   },
+   "intentos": 1,
+   "modeloMs": 3703,
+   "datosMs": null,
+   "regeneracionMs": 3704,
+   "costoUsd": 0.00049334,
+   "error": null,
+   "instruccion": "avisame si los pedidos de e-commerce bajan de 300 en un dia",
+   "entendi": "tipo: alertar · métrica: pedidos · filtros: linea__canal en E-commerce",
+   "plan": {
+    "tipo": "alertar",
+    "responde": true,
+    "entendi": {
+     "metricas": [
+      "pedidos"
+     ],
+     "dimensiones": [],
+     "filtros": [
+      {
+       "dimension": "linea__canal",
+       "operador": "en",
+       "valores": [
+        "E-commerce"
+       ]
+      }
+     ],
+     "periodo": null,
+     "comparar": null
+    },
+    "componentes": [],
+    "operaciones": [],
+    "quitar_filtros": [],
+    "titulo": null,
+    "alerta": {
+     "condicion": "debajo_de",
+     "valor": 300,
+     "unidad": "valor",
+     "ventana": "diaria"
+    },
+    "sin_metrica": null,
+    "resumen": "Te avisaré cuando los pedidos completados de e-commerce bajen del umbral indicado en un día."
+   }
+  }
+ ]
+}

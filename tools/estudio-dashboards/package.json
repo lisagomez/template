@@ -15,12 +15,12 @@
     "./almacenes/archivo": { "types": "./dist/almacenes/archivo.d.ts", "import": "./dist/almacenes/archivo.js" },
     "./evolucion": { "types": "./dist/evolucion/index.d.ts", "import": "./dist/evolucion/index.js" }
   },
-  "files": ["dist", "semantica/servidor_mf.py", "semantica/requirements.in", "semantica/requirements.lock", "README.md", "genes"],
+  "files": ["dist", "semantica/servidor_mf.py", "semantica/requirements.in", "semantica/requirements.lock", "README.md", "genes", "reglas"],
   "sideEffects": false,
   "engines": { "node": ">=22.18" },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "preprueba": "npm run build",
+    "build": "npm --prefix ../trio run --silent build && tsc -p tsconfig.json",
+    "preprueba": "npm --prefix ../extractor-documental run --silent build && npm --prefix ../soporte-sap run --silent build && npm run build",
     "prueba": "node --test pruebas/*.ts",
     "huella:gene": "node dist/evolucion/cli-huella.js"
   },
