@@ -197,4 +197,5 @@ Si el usuario revierte el cambio, respetar sin discutir.
    corpus de la capa B: esta memoria se carga tambien en sus sesiones frias.
 8. **La revisa `npm run revisa:memoria`.** Rojo si una nota no esta en ningun indice, si un enlace esta roto, si
    falta la fecha o si una linea del indice pasa de 200 caracteres. Aviso (no rojo) si una nota del indice lleva
-   mas de 30 dias sin ponerse al dia o cita una fecha de caducidad ya pasada.
+   mas de 30 dias sin ponerse al dia, si cita una fecha de caducidad ya pasada o si el indice pasa del 90 % de su
+   tope (el rojo de `mide:contexto`): entonces se archiva lo cerrado antes de sumar lineas.

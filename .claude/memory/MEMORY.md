@@ -1,9 +1,6 @@
 # Memoria del Proyecto — Indice
 
-> Se importa en cada sesión: **una línea por memoria**; el detalle, en su archivo. Lo cerrado, en `MEMORY-archivo.md`.
-
-## user/ — Sobre el usuario/equipo
-(vacio)
+> Se importa en cada sesión: una línea por nota, con de qué trata o la regla que no espera; fechas, PR y estado van en la nota. Lo cerrado, en `MEMORY-archivo.md`.
 
 ## feedback/ — Cómo trabajar aquí
 - [Firmar un CDC](feedback/firmar-un-cdc.md) — la firma es del laboratorio; diff antes del sí; la capa B no la corro yo y su sujeto va fuera de `~/code`.
@@ -16,22 +13,20 @@
 - [Una prueba no importa lo que vigila](feedback/prueba-que-importa-lo-que-vigila.md) — el camino de los consumidores, y contraprueba.
 
 ## project/ — Iniciativas y decisiones
-- [Gobernanza agéntica](project/gobernanza-agentica.md) — 7 controles firmados el 2026-08-23; capa B en frío.
+- [Gobernanza agéntica](project/gobernanza-agentica.md) — los 7 controles (C1-C7) y la capa B en frío.
 - [Eficiencia de tokens](project/eficiencia-tokens.md) — 4 sensores en el gate; `AGENTS.md` solo obliga.
 - [Protocolo de specs](project/protocolo-de-specs.md) — `/spec-generator`; C4 en la spec, C3 en el plan.
 - [El template, monorepo privado](project/herramientas-empaquetadas.md) — apps y herramientas; `docs/CREAR-UNA-HERRAMIENTA.md`.
 - [El ERP vive en erp/](project/erp-en-el-monorepo.md) — excepción a `tools/`; marca blanca y `erp_lector`.
-- [Imprenta de CLIs](project/imprenta-de-clis.md) — MCP 20363 tok/sesión; `actualiza:imprenta`; binario y skills van juntos.
-- [Extractor documental](project/extractor-documental.md) — spec 010; A2A sin publicar; falta corpus real; cola en GPU AMD medida (`ocr-gpu-rocm`).
-- [Trayectorias](project/trayectorias.md) — spec 011; una tanda ~20 USD; errores = total ÷ total.
-- [Turno 25](project/turno25-marca-y-banco.md) — marca, banco y turno25.com; abierto: v1.1 y PRP-027.
-- [Plataforma t25](project/plataforma-t25.md) — 0.8.0, workspaces en D1; goal 1 del entregable hecho (15/12), sin PR ni validate final; loopback.
-- [Primer cliente](project/laboratorio-primer-cliente.md) — spec 020 (#398), solo documentos; sigue la fase 0.
-- [Editor de landings](project/editor-de-landings.md) — PRP-014 en main (#300), Plano (PRP-015) por el #305; los pendientes son del laboratorio.
+- [Imprenta de CLIs](project/imprenta-de-clis.md) — MCP frente a CLI; `actualiza:imprenta`; binario y skills van juntos.
+- [Extractor documental](project/extractor-documental.md) — spec 010: corpus real, A2A y la cola de OCR en GPU AMD (`ocr-gpu-rocm`).
+- [Turno 25](project/turno25-marca-y-banco.md) — marca, banco de motores y turno25.com.
+- [Plataforma t25](project/plataforma-t25.md) — workspaces en D1 y el entregable con su prototipo; nada sale de loopback.
+- [Primer cliente](project/laboratorio-primer-cliente.md) — spec 020: el laboratorio, su propio primer cliente; ningún dato real antes de la fase 14.
 - [Rutas públicas al desplegar](project/rutas-publicas-al-desplegar.md) — faltan rutas locales y registro.
-- [Oráculo Empresarial](project/oraculo-empresarial.md) — 1.5.0: zip autocontenido (`empaqueta:oraculo`), respaldo N0, `conectar`; no abre `reportes/`; MCP = CDC.
-- [Growth NOVA](project/growth-nova.md) — anuncios de Meta; AISIA, sus anexos A y B y CDC del catálogo firmados (13/12); faltan contrato y acuerdo; Turno 25, pendiente.
-- [Glosario de Meta](project/glosario-meta.md) — 449 fórmulas citadas; 3 CDC firmados (13/12): padrón, `AGENTS.md` y L9.
+- [Oráculo Empresarial](project/oraculo-empresarial.md) — zip para la empresa (`empaqueta:oraculo`), respaldo y `conectar`; no abre `reportes/`; MCP = CDC.
+- [Growth NOVA](project/growth-nova.md) — anuncios de Meta; AISIA y anexos firmados; qué falta antes de una clínica.
+- [Glosario de Meta](project/glosario-meta.md) — fórmulas de Meta con su cita; L9 en todo el repo.
 - [WhatsApp](project/ventas-whatsapp.md) — agencia; Turno 25 ante Meta (25/12).
 - [Servicio del grafo](project/servicio-del-grafo.md) — en `main`; herramientas mínimas en VERDE, sin firmar.
 - [Descubrimiento](project/descubrimiento.md) — PRP-023 aprobado; fase 1 en la rama `descubrimiento/app` (worktree); falta validate, navegador y firmar el CDC.
@@ -41,9 +36,6 @@
 - [Supabase MCP](reference/supabase-mcp.md) — solo lectura; qué proyecto es cuál; token por verificar.
 - [CI de GitHub](reference/ci-github-no-bloquea.md) — informa, no bloquea: mira `gh pr checks`, SIN `--json` (gh 2.46: espera con `gh run list`); sin pasos: `gh run view`; PR apilado: base `main`.
 - [Reloj de pruebas en PGlite](reference/reloj-de-pruebas-en-pglite.md) — desplazar `Date.now` mueve la base y el código.
-- [Hablar por voz](reference/hablar-y-escuchar-por-voz.md) — `/dictado` y `npm run en-vivo`.
-- [/update-sf](reference/update-sf-upstream-congelado.md) — upstream congelado; lo local es superconjunto.
-- [Origen de la gobernanza](reference/material-origen-gobernanza.md) — los 9 docs de Hermes OS: qué se conservó.
 
 ## Archivo
-- [Goals cerrados](MEMORY-archivo.md) — 26 notas (Soporte SAP, dictado, Hermes, Ágora, clínica…): ábrelo al retomar uno.
+- [Lo cerrado](MEMORY-archivo.md) — Soporte SAP, dictado y voz, Hermes, Ágora, landings, trayectorias…: ábrelo si el tema no está arriba.

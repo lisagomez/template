@@ -1,6 +1,18 @@
 # Eficiencia de tokens y frescura de versiones — estado
 
-**Al día al:** 2026-12-02
+**Al día al:** 2026-12-27
+
+> **27/12, el índice de la memoria (rama `memoria/indice-ligero`):** iba en 1300 de 1300 tokens y el total de cada
+> sesión en 12 336 de 12 500 (99 %); el #468 se puso rojo en el CI por 5 tokens. Queda en 1123 (86 %) y el total en
+> 12 159 (97 %). Cinco temas cerrados pasaron a `MEMORY-archivo.md` (editor de landings, trayectorias, `/update-sf`,
+> origen de la gobernanza, voz) y las líneas de `project/` dejaron fechas, PR y estado. **El criterio:** la línea dice
+> de qué trata o la regla que no espera; lo que cambia va en la nota. Así además cambia menos, y cada cambio del
+> índice invalida el caché de prefijo. Las de `feedback/` y las trampas de `reference/` (CI, entorno) no se tocaron.
+> **Medido sin perder calidad:** dos agentes a ciegas, uno con cada índice y sin abrir nada, 30 pedidos: los dos
+> rutean 30/30 y aplican las 9 reglas que debían saltar sin abrir nota; con el nuevo, lo archivado pasa por
+> `MEMORY-archivo.md` (un salto más). `revisa:memoria` avisa pasado el 90 % del tope, con el contador de
+> `mide:contexto` (`scripts/lib/cuenta-tokens.mjs`): propuesta de CDC en `docs/goals/memoria-indice-ligero-cdc.md`.
+> No se tocó el tope: subirlo pide subir también el total, y cada token se paga en todas las sesiones.
 
 **Spec:** `.claude/specs/002-eficiencia-tokens/spec.md` (compilado por `/goal-compiler`,
 2026-08-23) · **Estado:** los cinco incrementos construidos y con CDC firmado; queda el

@@ -24,6 +24,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { leeConImports } from './lee-instrucciones.mjs';
+import { contador } from './lib/cuenta-tokens.mjs';
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ruta = (p) => join(raiz, p);
@@ -53,18 +54,8 @@ if (!ratio || ratio <= 0) {
 }
 
 // --- El contador -----------------------------------------------------------
-let cuenta;
-let metodo;
-try {
-  // Sin extension: el `exports` del paquete mapea `./esm/*` a `./esm/*.js`, asi que
-  // pedirlo con `.js` resuelve a `.js.js` y falla en silencio hacia el modo estimado.
-  const { encode } = await import('gpt-tokenizer/esm/encoding/o200k_base');
-  cuenta = (texto) => encode(texto).length;
-  metodo = 'BPE real (o200k_base, `gpt-tokenizer` presente)';
-} catch {
-  cuenta = (texto) => Math.round(texto.length / ratio);
-  metodo = `estimado: chars / ${ratio} — ${cfg.calibracion.margen ?? 'margen no declarado'}`;
-}
+// Vive en `lib/cuenta-tokens.mjs`, compartido con `revisa-memoria`: su aviso da la misma cifra que este gate.
+const { cuenta, metodo } = await contador(cfg.calibracion);
 
 // Los archivos de instrucciones se miden EXPANDIDOS: `CLAUDE.md` importa `AGENTS.md` y ese
 // import se carga en contexto igual que si estuviera pegado. Medir el archivo sin expandir
