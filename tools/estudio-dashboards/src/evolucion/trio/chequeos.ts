@@ -14,6 +14,7 @@ import type { Catalogo } from '../../catalogo.js'
 import type { Pregunta } from '../../evaluacion.js'
 import { buscaSql } from '../../valida.js'
 import { OPERACIONES_ESTUDIO, precondicionesFallidas } from '../estudio/aplica.js'
+import { contradiccion } from '../estudio/capa.js'
 import { conteosDe, radioDe } from '../estudio/radio.js'
 import { benchmarkPaquete, sombraCliente, type Minimo } from '../estudio/sombra.js'
 import { excede, topeEfectivo, type Topes } from '../nucleo/estrategia.js'
@@ -128,11 +129,19 @@ const radioImpacto: Chequeo = async (ctx) => {
   return ex.length ? falla('radio_impacto', `RF-5, va al laboratorio: ${ex.join(', ')}. ${texto}`, true) : pasa(texto)
 }
 
+const COMO: Readonly<Record<NonNullable<ReturnType<typeof contradiccion>>, string>> = {
+  sentido_contrario: 'en sentido contrario',
+  mismo_origen: 'desde la misma métrica hacia otra',
+}
+
+/** Las dos formas de contradecirse (`estudio/capa.ts`), las mismas que mira el activador. */
 const sinConflicto: Chequeo = async (ctx) => {
   const { c, ref } = capsulaYGene(ctx)
-  const [de, a] = [c.parametros['de'], c.parametros['a']]
-  const choca = activas(await ref.libro.eventos()).find((x) => x.id !== c.id && x.parametros['de'] === a && x.parametros['a'] === de)
-  return choca ? falla('sin_conflicto', `contradice la cápsula activa ${choca.id} (${choca.entidad}): decide una persona`, true) : pasa('no contradice ninguna cápsula activa')
+  for (const x of activas(await ref.libro.eventos())) {
+    const forma = x.id === c.id ? null : contradiccion(x, c)
+    if (forma) return falla('sin_conflicto', `contradice la cápsula activa ${x.id} (${x.entidad}) ${COMO[forma]}: decide una persona`, true)
+  }
+  return pasa('no contradice ninguna cápsula activa')
 }
 
 const benchmark: Chequeo = (ctx) => {
