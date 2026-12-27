@@ -79,7 +79,7 @@ export interface DatosAgencia {
   pausa?: { motivo: 'falta_de_pago' | 'agencia' | 'canal'; detalle: string; en: number };
   /** El mes de facturación en que ya se avisó el 80 % del cupo: un aviso por mes (RF-105). */
   avisoCupo?: string;
-  /** El horario que declaró el cliente, en su `zonaHoraria` (RF-110 y RF-111). Sin él, siempre cuenta como dentro. */
+  /** El horario que declaró el cliente, en su `zonaHoraria` (RF-110 y RF-111). Sin él, el bot no enciende (RF-157). */
   horario?: FranjaAtencion[];
 }
 

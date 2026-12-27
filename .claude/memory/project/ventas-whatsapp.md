@@ -125,4 +125,5 @@ inyectado. El panel del dueño salió a `panel.ts`. Paquete: 120 de 120. PR #486
 cliente en su app (el panel ni lo toma ni contesta); `soporte` avisa por `Avisos` al abrir el caso, con motivo,
 nombre y 4 dígitos; el eco del dueño marca el caso como tomado. `agencia/horario.ts`: franjas en la zona IANA del
 cliente con `Intl`; fuera de horario se dice a qué hora contestan; `vendedor.tic()` recuerda una vez a los 15 min de
-horario. Paquete: 125 de 125. Sigue la fase 4, lo que se guarda (TAR-39).
+horario. El laboratorio decidió que el horario no es opcional: RF-157, sin él no enciende. Paquete: 126 de 126.
+PR #489. Sigue la fase 4, lo que se guarda (TAR-39).

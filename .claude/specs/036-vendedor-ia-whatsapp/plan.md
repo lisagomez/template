@@ -276,14 +276,15 @@ y el BSP.
   medianoche. Lo registra la agencia (`registraHorario`) y pasa a ser la `zonaHoraria` del inquilino. La cuenta la
   hace `Intl.DateTimeFormat`, y una prueba cruza el cambio de horario de Tijuana del 1 de noviembre. `dominios/citas.ts`
   sigue con el desfase fijo: no es de esta fase.
-- Sin horario declarado, RF-110 no aplica (no hay «fuera del horario que declaró») y los 15 minutos de RF-111 corren
-  siempre. La duda de RF-111 sigue abierta: si el horario se exige al dar de alta, pasa a ser un requisito de
-  encendido (una línea en `faltanParaEncender`).
+- El horario no es opcional: lo decidió el laboratorio el 2026-12-27, al revisar el PR de esta fase. Sin él el bot no
+  enciende (RF-157, un requisito más en `faltanParaEncender`, con su prueba en `agencia-alta.ts`). La primera versión
+  lo dejaba opcional: sin horario, RF-110 no aplicaba y los 15 minutos de RF-111 corrían a cualquier hora. Ese camino
+  queda en `traspasos.ts` solo como defensa. Sigue abierta la otra mitad de la duda: si 15 minutos es el plazo.
 - RF-111 cuenta minutos de horario: un traspaso a las 20:55 con cierre a las 21:00 se recuerda a las 9:10 del día
   siguiente. Lo revisa `vendedor.tic()`, que en producción llama un cron.
-- Pruebas: 125 en verde, las 120 de antes más 5 en `pruebas/agencia-traspasos.ts`. Ocho contrapruebas (el panel que
-  toma, el panel que contesta, el eco que no toma, sin aviso, sin la hora de apertura, los 15 minutos sin horario, el
-  recordatorio repetido y la zona fija), y cada una pone en rojo su prueba.
+- Pruebas: 126 en verde, las 120 de antes más 5 en `pruebas/agencia-traspasos.ts` y la de RF-157. Nueve contrapruebas
+  (el panel que toma, el panel que contesta, el eco que no toma, sin aviso, sin la hora de apertura, los 15 minutos sin
+  horario, el recordatorio repetido, la zona fija y encender sin horario), y cada una pone en rojo su prueba.
 
 ### Modelo de amenazas del modo agencia (C3) — BORRADOR, sin firmar
 

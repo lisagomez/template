@@ -89,8 +89,9 @@ simulador fiel de Meta, sin un número real.
   - No da de alta giros de salud, finanzas ni alcohol, y respeta el límite de Meta de 10 altas nuevas
     en 7 días móviles: dice cuándo se libera el siguiente lugar.
   - El bot enciende solo con todo registrado: coexistencia con la app de WhatsApp Business, contrato
-    de encargado, aviso de privacidad que nombra al asistente con IA y, con el modelo real, el
-    compromiso del proveedor de no entrenar. De cada documento guarda quién, cuándo y su huella.
+    de encargado, aviso de privacidad que nombra al asistente con IA, horario de atención con su zona
+    y, con el modelo real, el compromiso del proveedor de no entrenar. De cada documento guarda quién,
+    cuándo y su huella.
   - Sin método de pago avisa al 80 % del cupo de servicio gratis. Si Meta deja de entregar por falta
     de pago (131042), pausa el bot sin reintentar, y toda pausa le dice al cliente que conteste desde
     su teléfono.
@@ -209,7 +210,7 @@ await bsp.completa({ inquilinoId, code, recibidoEn, evento: leeEventoSignup(mens
 
 ## Pruebas
 
-`npm run prueba` corre 125 pruebas en unos 20 s. También entran en el `validate` de la raíz por
+`npm run prueba` corre 126 pruebas en unos 20 s. También entran en el `validate` de la raíz por
 `prueba:tools`. Cubren:
 
 - canal, ventanas y costo;
@@ -232,9 +233,9 @@ await bsp.completa({ inquilinoId, code, recibidoEn, evento: leeEventoSignup(mens
 - BSP (Embedded Signup, crédito, baja, factura y conciliación);
 - alta segura (liga, origen, WABA ajena, persistencia);
 - frontera del número (granja, ráfaga, bloqueo);
-- modo agencia: lo que fugaba (modelo espía, seudónimo por cliente, plantillas, guarda del canal) y el
-  alta y encendido (una prueba por requisito, de RF-97 a RF-107) y los traspasos al teléfono del cliente
-  (RF-108 a RF-111, con el horario en su zona).
+- modo agencia: lo que fugaba (modelo espía, seudónimo por cliente, plantillas, guarda del canal), el
+  alta y encendido (una prueba por requisito, de RF-97 a RF-107, y RF-157: sin horario no enciende) y
+  los traspasos al teléfono del cliente (RF-108 a RF-111, con el horario en su zona).
 
 La evidencia por HTTP con la app construida y las capturas salen de
 `npm run build && node tools/ventas-whatsapp/e2e/capturas.mjs`.
