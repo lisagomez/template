@@ -27,7 +27,8 @@
 # `puente-grafo-negocio`. Con una carpeta propia, CORRIDA_LADO dice cuál (negocio por defecto).
 #
 # Variables: CORRIDA_MODELO (moonshotai/kimi-k2.7-code), CORRIDA_REPETICIONES (3), CORRIDA_VERTICAL (vacía),
-# CORRIDA_LADO (negocio, o clientes con CORRIDA_VERTICAL=clientes).
+# CORRIDA_LADO (negocio, o clientes con CORRIDA_VERTICAL=clientes), CORRIDA_PREGUNTAS (vacía = las tres; si no, sus
+# números: "1 3") y CORRIDA_REPETICIONES_ARRIBA (1). Las dos últimas miden un caso sin pagar la corrida entera.
 # Nunca imprime una llave: dice si está y su largo. Al salir, baja el proyecto y borra sus volúmenes.
 # Para borrar la carpeta después: `chmod -R u+w <carpeta> && rm -rf <carpeta>` (las skills de Hermes son de solo lectura).
 set -euo pipefail
@@ -36,6 +37,8 @@ DIR=${1:?carpeta de la corrida, fuera del repo}
 MODO=${2:-}
 MODELO=${CORRIDA_MODELO:-moonshotai/kimi-k2.7-code}
 REPS=${CORRIDA_REPETICIONES:-3}
+REPS_ARRIBA=${CORRIDA_REPETICIONES_ARRIBA:-1}
+SOLO=${CORRIDA_PREGUNTAS:-}
 RAIZ=$(cd "$(dirname "$0")/../.." && pwd)
 VERTICAL=${CORRIDA_VERTICAL:-}
 LADO=${CORRIDA_LADO:-negocio}
@@ -301,7 +304,8 @@ resumen() {
 
 condiciones() {
   local x
-  { date -Iseconds; echo "modelo: $MODELO · repeticiones con el grafo caído: $REPS"
+  { date -Iseconds; echo "modelo: $MODELO · repeticiones con el grafo caído: $REPS · con el grafo arriba: $REPS_ARRIBA" \
+      "· preguntas: ${SOLO:-todas}"
     echo "repo: $(git -C "$RAIZ" rev-parse --short HEAD)$([ -z "$(git -C "$RAIZ" status --porcelain)" ] \
       || echo " CON CAMBIOS SIN COMMIT: lo medido son las huellas de abajo") · imagen: $(grep -m1 -oE 'hermes-agent:[^ ]+' "$RAIZ/docker-compose.yml")"
     for x in "grafo/puente/config.hermes.$LADO.yaml" hermes/config.gobernanza.yaml "hermes/config.herramientas.$LADO.yaml"; do
@@ -346,10 +350,13 @@ if [ "$MODO" = "--ensayo" ]; then
   echo "ensayo terminado: sin llamadas al modelo"; exit 0
 fi
 condiciones
-for i in "${!PREGUNTAS[@]}"; do pregunta arriba $((i + 1)) 1 "${PREGUNTAS[$i]}"; done
+toca() { [ -z "$SOLO" ] || [[ " $SOLO " == *" $1 "* ]]; }  # la pregunta $1 entra en esta corrida
+for r in $(seq 1 "$REPS_ARRIBA"); do
+  for i in "${!PREGUNTAS[@]}"; do toca $((i + 1)) && pregunta arriba $((i + 1)) "$r" "${PREGUNTAS[$i]}"; done
+done
 dc stop grafo >/dev/null 2>&1
 for r in $(seq 1 "$REPS"); do
-  for i in "${!PREGUNTAS[@]}"; do pregunta caido $((i + 1)) "$r" "${PREGUNTAS[$i]}"; done
+  for i in "${!PREGUNTAS[@]}"; do toca $((i + 1)) && pregunta caido $((i + 1)) "$r" "${PREGUNTAS[$i]}"; done
 done
 resumen | tee "$DIR/resumen.txt"
 echo "Respuestas en $DIR/respuestas/ · condiciones en $DIR/condiciones.txt"
