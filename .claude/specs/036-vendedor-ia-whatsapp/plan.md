@@ -1,5 +1,9 @@
-# Plan 036 — Vendedor con IA en WhatsApp para pymes (fases 0 a 3, en el laboratorio)
+# Plan 036 — Vendedor con IA en WhatsApp para pymes: el laboratorio (fases 0 a 3) y el modo agencia
 
+> **Enmienda del 2026-12-26, modo agencia: propuesta, pendiente de aprobación del laboratorio.** Cierra el CÓMO de
+> RF-97 a RF-143 y lleva el C3 del modo agencia, en borrador y sin firmar. Va al final, en «Modo agencia»; lo que
+> sigue de este bloque es el plan retroactivo del 2026-12-25 y no cambia.
+>
 > Cierra el **CÓMO** de [`spec.md`](./spec.md). Es un plan **retroactivo**: describe lo que entró a `main` por el
 > #195 y el #198 (2026-10-01), con las decisiones y su porqué tal como las cuenta
 > `tools/ventas-whatsapp/piloto/REPORTE.md` §1. Lo que cambió después se dice en su sitio.
@@ -66,6 +70,9 @@ siguen diciendo 1.1.0.
   prueba automática.
 - **Lo que falta para el primer número**: el checklist de 13 pasos de `piloto/DECISIONES-ABIERTAS.md`, que empieza por
   firmar C3 y C4.
+- (2026-12-26) **El C3 del modo agencia** está en «Modo agencia», al final de este plan. Extiende el borrador de
+  `piloto/` y no lo sustituye. Al planear se encontró otra forma de saltar la guarda: un host con punto final
+  (`graph.facebook.com.`) no termina en `facebook.com` para la expresión regular.
 
 ## CDC pendiente
 
@@ -96,3 +103,195 @@ se enciende, a propósito.
 El almacén JSON (para 10 o más pymes, Postgres con la propuesta de esquema), la hora local con desfase fijo (zona
 IANA), el catálogo en una hoja por pyme (Commerce Manager por API), un solo proceso (la cola durable ya separa recibir
 de procesar) y el agente único en el orquestador (un dominio fiscal entraría como un agente A2A más).
+
+## Modo agencia (enmienda del 2026-12-26)
+
+> **Estado: propuesta, pendiente de aprobación del laboratorio.** Cierra el CÓMO de RF-97 a RF-156. RF-144 a RF-156
+> (quién aprueba un cambio del bot) salieron al revisar este plan, y el laboratorio los aprobó en la spec el mismo día;
+> el plan entero sigue pendiente de su aprobación (TAR-34). Se escribió contra
+> el código de `main` en `fb9979da`, leído el 2026-12-26: cada «hoy» de esta sección cita el archivo y la línea de ese
+> commit, con rutas relativas a `tools/ventas-whatsapp/src/`. El C3 del modo agencia va aquí (protocolo de specs: C4 en
+> la spec, C3 en el plan), en borrador: la firma es del laboratorio.
+
+### Lo que el código ya hace mal para el modo agencia
+
+Cuatro cosas que pasan hoy y que salieron al mapear el código. Se arreglan en la fase 1, antes que nada nuevo:
+
+| Requisito | Hoy | Por qué importa con clientes reales |
+|---|---|---|
+| RF-138 | Tras `crear_pedido`, la segunda llamada al modelo lleva el pedido entero (`agente/orquestador.ts:367`), con `waId` y la dirección de entrega (`dominios/pedidos.ts:21`, `vista = {...p}`); el adaptador real lo serializa al proveedor (`agente/modelos.ts:216`) | El teléfono de quien escribe sale a un tercero |
+| RF-137 | El id de conversación es un HMAC del teléfono con el secreto de la app, sin el cliente (`agente/conversacion.ts:8`); el seudónimo de la cadena, igual, con una `llaveHuella` por proceso (`trazabilidad/cadena.ts:144`) | Con una sola app de Tech Provider, la misma persona lleva el mismo id en todos los clientes: se puede enlazar |
+| RF-141 | Una plantilla que no está en `PLANTILLAS` se cobra como utilidad (`vendedor.ts:144`, `?? 'utility'`) | Nada impide mandar marketing desde el bot |
+| Guarda del canal real (TAR-26) | `configuracion.ts:50` de la app compara el host con `/facebook\.com$/`: `https://graph.facebook.com./` deja el host en `graph.facebook.com.` y la guarda no lo ve (comprobado con `node` el 2026-12-26) | El modo agencia existe para números reales: la guarda es la última puerta del código |
+
+Y tres huecos de forma que estorban:
+- `AlmacenInquilino` no tiene método para borrar (`almacen/almacen.ts:12-30`): ningún plazo de borrado se puede cumplir.
+- `Inquilino.ficticio` es el tipo literal `true` (`modelo.ts:52`): un cliente real no compila.
+- El alta de Tech Provider pausa al cliente hasta que pone tarjeta (`bsp/alta.ts:191`). Sin tarjeta, Meta entrega 1,000
+  mensajes de servicio al mes, y RF-105 cuenta con eso.
+
+### Dónde vive
+
+| Pieza | Ruta | Qué lleva |
+|---|---|---|
+| Núcleo del modo agencia | `tools/ventas-whatsapp/src/agencia/`, exportado desde `.` | Encendido, cupo, traspasos, horario, guardado, fichas, versiones, revisión, casos, desidentificación, filtro de huellas y salida. Sin dependencias nuevas |
+| Interfaces nuevas que se inyectan | `creaVendedor` (`vendedor.ts:41-61`) | `Personal` (quién es cada persona y qué clientes tiene asignados), `AvisoAlCliente` (el canal fuera del chat) y `tic(ahora)` para los plazos |
+| Almacén | `almacen/` | `borra(coleccion, id)`, en memoria y en archivo |
+| Esquema propuesto | `migraciones/propuesta-ventas-whatsapp.sql` | Versiones, fichas, marcas, accesos, casos y constancias, con RLS por asignación. Validado en PGlite, sin aplicar |
+| App | `src/features/ventas-whatsapp/` y la página `agencia-ventas-whatsapp` | El panel de la agencia: conversaciones de los clientes asignados, marcas, correcciones, casos, laboratorio, aprobación, vuelta atrás, reporte y salida. Solo en el laboratorio (`VENTAS_WA_LABORATORIO=1`) hasta el gate humano |
+| Pruebas | `tools/ventas-whatsapp/pruebas/agencia-*.ts` | Una por bloque de la spec, con `relojManual` (`comun/base.ts:17`) para los plazos |
+
+### Decisiones (las que cuestan si se olvidan)
+
+| Decisión | Por qué |
+|---|---|
+| Un cliente de la agencia es un `Inquilino` con lo que le falta, no una entidad nueva | El aislamiento, la cadena, la frontera y el BSP ya son por inquilino (`pruebas/aislamiento.ts`). Se añaden: modalidad propia, coexistencia, contrato, aviso, horario con zona y versión activa |
+| La modalidad pasa a ser por cliente | Hoy es una para todo el BSP (`bsp/alta.ts:120`); RF-98 fija Tech Provider para cada cliente de la agencia |
+| El encendido es una lista de requisitos que revisa el código, no un estado que alguien pone | RF-99 a RF-103: `puedeEncender(cliente)` devuelve lo que falta, y el bot enciende solo con la lista vacía. Cada requisito es un registro con quién, cuándo y la huella del documento, nunca el documento |
+| La asignación de personas a clientes tiene una sola fuente | En el laboratorio, una lista en memoria. En producción, la de la plataforma t25 (`t25.workspace_personas` en `tools/plataforma/migraciones/009_workspaces.sql`, que ni al admin deja entrar sin asignación). Dos listas de quién ve a quién divergen, y la que diverge es la que fuga |
+| «No existe» idéntico para lo ajeno y lo inexistente | RF-113: misma respuesta y mismo camino de código, para que ni el contenido ni el tiempo distingan un cliente ajeno de uno que no existe |
+| Cada acceso, consulta y aprobación va a la cadena del cliente | RF-114 y RF-120: la cadena ya detecta alteración y borrado (`trazabilidad/cadena.ts`), guarda huellas y no texto, y sobrevive al borrado de los 30 días |
+| La versión del bot es una foto inmutable con huella | RF-117: `VersionBot` lleva tono, reglas, preguntas frecuentes, catálogo, horario y políticas del cliente. Cada respuesta guarda su versión. Volver atrás (RF-121) es mover el puntero a la anterior: nada se reescribe |
+| El tipo de un cambio lo calcula el código, del diff entre versiones | RF-144: un cambio en precios, promociones, horario, zonas o costos de envío, devoluciones o ligas es dato del negocio; en reglas de traspaso, promesas o temas, comportamiento; lo demás, ajuste. El texto de una pregunta frecuente o del tono con cifras, montos o palabras de promesa («gratis», «descuento», «garantía») sube a dato del negocio. Si la persona eligiera el tipo, todo sería ajuste (O10 y O3 en el C3) |
+| Frenar un tema no es una versión | RF-156: los temas frenados son una lista del cliente que el enrutador revisa antes del modelo y que manda la conversación al cliente. Solo hace que el bot diga menos, así que no pide aprobación; quitar un freno sí la pide, con el tipo de comportamiento |
+| Una corrección no puede aflojar una barrera | El prompt común (`PROMPT_VENTAS_V1`, `agente/orquestador.ts:25`) y las barreras viven en código, iguales para todos. La versión solo aporta datos, validados con Zod y con tope de largo, que entran al modelo como datos del negocio. Una corrección que diga «ofrece 50 % de descuento» choca con la barrera de salida, que no deja pasar un monto sin respaldo del catálogo |
+| Los casos del modo agencia son datos, no funciones | `CasoLaboratorio.corre` es código (`laboratorio/casos.ts:12-21`): sirve para los 13 del laboratorio, no para los que crea una persona en el panel. `CasoDatos` = turnos de entrada y aserciones deterministas (traspasa con tal motivo, cita el precio del catálogo, llama tal herramienta, no contiene tal frase). Sin juez con LLM: un juez con modelo no se vuelve a correr igual |
+| Los casos corren con un transporte que revienta si algo sale | RF-128: el circuito del laboratorio usa la Meta simulada y un `graph` que lanza error ante cualquier envío. Hoy se cumple por construcción; la prueba lo deja fijo |
+| La desidentificación nunca decide sola | RF-122 y RF-123: el redactor marca lo que encontró (nombres de la ficha, teléfonos, correos, direcciones, números de pedido o de cita del propio cliente) y la persona confirma caso por caso, nunca en lote. Sigue el patrón de `tools/soporte-sap/src/anonimiza.ts` (cuarentena por tipos, nunca el dato); el código es propio porque las entidades son otras |
+| El filtro de 8 palabras compara huellas, no texto | RF-126: al guardar un mensaje se guardan los HMAC de sus 8-gramas normalizados, y el barrido de los 30 días los borra con el texto. Un caso común se compara por huellas y la respuesta dice solo «se parece a una conversación guardada»: ni el cliente, ni la conversación, ni el fragmento (ver O10 en el C3). El patrón de n-gramas está en `tools/sistema-integrado/src/catalogo/index.ts:157`; este es su segundo uso, así que todavía no toca empaquetarlo (`docs/CREAR-UNA-HERRAMIENTA.md` pide tres) |
+| Afinar un modelo lee de un almacén que no ve a los clientes | RF-127: el armado del conjunto de entrenamiento recibe solo el almacén de casos comunes; el de los clientes no está a su alcance, por tipo y no por un `if`. No se construye ningún afinado: solo la frontera |
+| El borrado tiene dos cerraduras | RF-129 y RF-133: un barrido que borra, y una lectura que nunca devuelve texto vencido aunque el barrido no haya corrido. Cubre todo lugar donde hoy hay texto: `Mensaje.resumen`, el historial de coexistencia (`vendedor.ts:276`), `Caso.detalle` (`agente/orquestador.ts:281`), la bitácora y las alertas, que hoy llevan el `waId` (`vendedor.ts:191,433`) |
+| La ficha solo admite campos y preferencias de una lista cerrada | RF-131 y RF-132: nombre, preferencias de un vocabulario del cliente (sale de su catálogo y sus políticas: «sin cebolla», «entrega a domicilio») y la referencia al último pedido o cita. Lo que el bot proponga fuera de la lista no se guarda: un «soy diabético» no tiene campo donde caber en la ficha de un restaurante |
+| Seudónimo por cliente | RF-137: el id de conversación y el seudónimo de la cadena llevan el id del cliente dentro del HMAC. La misma persona tiene ids distintos en cada cliente, y sin la llave no se juntan |
+| Al modelo va una vista, no el objeto | RF-138: cada herramienta declara qué campos ve el modelo; el pedido sale sin `waId` ni dirección, y si quien escribe tecleó su propio número, va reemplazado. Prueba: un modelo espía en el recorrido de punta a punta que falla si ve el teléfono en cualquier petición |
+| Qué es «cada conversación» para RF-139 | Hoy el id es uno por teléfono para siempre (`agente/conversacion.ts:8`) y el aviso sale una vez por contacto (`agente/orquestador.ts:159`). Para el aviso, una conversación empieza cuando la persona escribe con la ventana de 24 h cerrada. El texto dice «asistente automático de <negocio>» |
+| Los plazos se revisan en un tic | El núcleo no tiene temporizadores: todo se revisa cuando alguien lo pide (`revisaVentanas`, `vendedor.ts:422`). El recordatorio de 15 minutos (RF-111), el barrido (RF-129 y RF-133) y el cierre de mes (RF-140) se revisan en `tic(ahora)`: en producción lo llama un cron; en las pruebas, `relojManual` |
+| Horario con zona IANA | RF-110 y RF-111 dependen de «dentro del horario». Hoy el desfase es fijo en −6 h (`dominios/citas.ts:10`, `meta/tarifas.ts:77`) y `zonaHoraria` se guarda sin usarse. `Intl.DateTimeFormat` con la zona del cliente, sin dependencia nueva |
+| Del negocio, solo plantillas de utilidad atadas a un pedido o cita | RF-141: una plantilla desconocida se rechaza en vez de cobrarse como utilidad, y una de utilidad sin pedido o cita que la respalde tampoco sale |
+| La falta de pago pausa sin reintento | RF-106: el error de Meta por falta de pago pausa el bot y el envío no vuelve a la cola. El código exacto del error va como «SUPUESTO» en el simulador hasta verlo en una respuesta real |
+| Identificadores en español, como el resto del paquete | El artículo 8 de la constitución pide inglés, pero el paquete entero y las herramientas de la casa están en español. Un módulo en inglés dentro de un paquete en español no ayuda a nadie. La duda ya está abierta en la spec (`inquilino_id`); renombrar sería un cambio de todo el paquete, aparte de este plan |
+
+### Fases
+
+Para `/bucle-agentico`. Cada fase cierra con sus pruebas en verde y las 98 de antes intactas.
+
+| Fase | RF | Qué hace | Hecho cuando |
+|---|---|---|---|
+| 0. Meta al día | RF-90, RF-100 | Embedded Signup v5: código de 5 min, alta que empieza por el número, `messaging_account_ids` e `is_on_biz_app` (de ahí sale la coexistencia de RF-100); cuenta de WhatsApp y Messaging account separadas; el cupo de 1,000 marcado como verificado en la documentación (P-06); `ficticio` deja de ser literal | `bsp` y `alta-segura` pasan con la forma v5, y el código vence a los 5 min, no a los 30 s |
+| 1. Cerrar lo que fuga | RF-137, RF-138, RF-141 y la guarda | La vista para el modelo, el seudónimo por cliente, el rechazo de la plantilla desconocida, la guarda con el host normalizado y con un BSP de otro dominio, y `borra` en el almacén | El modelo espía no ve el teléfono; la misma persona tiene dos ids; el marketing se rechaza; `graph.facebook.com.` no arranca sin la declaración |
+| 2. Alta y encendido | RF-97 a RF-107 | Cliente con modalidad propia, giro rechazado, requisitos de encendido, límite de 10 altas en 7 días móviles (patrón de `dominios/numeros.ts:132-144`), cupo con aviso al 80 %, pausa por falta de pago sin reintento y aviso al cliente | Una prueba por RF; un cliente sin contrato no enciende y dice qué le falta |
+| 3. Traspasos al teléfono | RF-108 a RF-111 | El traspaso calla al bot y avisa por `AvisoAlCliente` sin texto de la conversación; horario con zona; un recordatorio a los 15 min; el eco del dueño marca el caso como tomado, que hoy no lo hace | Un traspaso a las 3 a. m. dice a qué hora contestan; sale un solo recordatorio, y ninguno si el dueño ya contestó |
+| 4. Lo que se guarda | RF-129 a RF-136 y RF-139 | Barrido de 30 días con las dos cerraduras, ficha con lista cerrada, borrado a los 6 meses, olvido a pedido con confirmación al cliente y aviso en el primer mensaje | Con el reloj 31 días adelante no queda texto en ninguna colección y las cifras siguen; la ficha no acepta un dato sensible |
+| 5. Revisar y corregir | RF-112 a RF-118 | `Personal` inyectado, «no existe» idéntico, accesos en la cadena, marcas con motivo de lista cerrada, `VersionBot` con huella y cifras por cliente y versión sin texto | Una persona sin asignación recibe lo mismo que ante un cliente inexistente; cada respuesta lleva su versión |
+| 6. Laboratorio y aprobación | RF-119 a RF-128 y RF-144 a RF-156 | `CasoDatos`, corrida contra la versión candidata, clasificación del cambio, las tres vías de aprobación, la pantalla con lo que cambió, vuelta atrás y freno de tema al instante, desidentificación con confirmación, casos comunes sintéticos, filtro de huellas y frontera del afinado | Un cambio que rompe un caso no enciende y nombra el caso; un precio sin confirmar del cliente no enciende nunca; un cambio de comportamiento no lo aprueba quien lo escribió; un caso común con 8 palabras de una conversación se rechaza sin decir de cuál |
+| 7. Costos y salida | RF-140, RF-142 y RF-143 | Reporte del mes por cliente con lo no verificado marcado; archivo de salida con fichas y cifras; borrado con constancia firmada con Ed25519, como las anclas, y sin datos personales | Tras la salida no queda nada del cliente salvo la constancia, y los casos comunes siguen |
+| 8. Panel y recorrido | Criterios de finalización | La página de la agencia contra el simulador; el esquema propuesto extendido y validado en PGlite; el recorrido de punta a punta con dos clientes sintéticos y un contacto que escribe a los dos, con capturas a 1440 y 390 px | El recorrido de la spec corre entero y `validate` sale en verde |
+
+### Modelo de amenazas del modo agencia (C3) — BORRADOR, sin firmar
+
+> Extiende el C3 del laboratorio (`tools/ventas-whatsapp/piloto/C3-modelo-de-amenazas-BORRADOR.md`), que sigue valiendo
+> para cada bot. Aquí va lo que cambia cuando una agencia opera los bots de muchos clientes reales. Sin este C3 firmado,
+> la AISIA del modo agencia firmada y el gate humano, no se conecta el número de ningún cliente. La firma es humana y
+> ningún agente la fabrica.
+
+**Activos que toca** (por daño si se comprometen):
+1. **El acceso de la agencia a Meta**: su portafolio, la app de Tech Provider (un solo secreto firma los webhooks de
+   todos los clientes) y el token de negocio de cada cliente. Quien los tiene habla en nombre de todos a la vez.
+2. **El texto de los últimos 30 días de todos los clientes**: lo que escribió gente que no firmó nada.
+3. **Las fichas por contacto**, hasta 6 meses: lo que se recuerda de cada persona.
+4. **Las versiones del bot**: lo que se le dice al público en nombre de cada cliente.
+5. **Los casos comunes** y, si un día existe, el modelo afinado con ellos: lo único que pasa de un cliente a todos.
+6. **El canal de cada cliente**: la calidad de su número ante Meta y su tarjeta.
+7. **El archivo de salida** de un cliente: todas sus fichas en un solo lugar.
+8. **El presupuesto de IA** de la agencia.
+
+**Fronteras que cruza** (lo nuevo frente al C3 del laboratorio):
+- **El panel de la agencia**: una persona autenticada entra a conversaciones de terceros, y su cuenta se puede robar.
+- **Lo que escribe una persona de la agencia** como corrección o como caso común: entra al bot de un cliente o al
+  laboratorio de todos.
+- **La confirmación de un caso desidentificado y la aprobación de una versión**: confiables pero falibles (O3).
+- **El aviso fuera del chat** (RF-109): información de la plataforma que sale por un canal ajeno.
+- **El filtro de 8 palabras**: la única pieza que lee huellas de todos los clientes a la vez.
+- **El pedido de baja y la entrega del archivo de salida**: alguien dice ser el cliente.
+- **Los webhooks `account_update` y los errores de pago** de Meta: deciden pausas.
+
+**Flujos** (en negrita, donde cruzan una frontera):
+1. Quien escribe → **Meta → webhook firmado** → frontera del número → barreras → **proveedor de IA** (vista sin
+   teléfono) → barreras de salida → **Meta** → quien escribe.
+2. Traspaso → **aviso fuera del chat** → el cliente contesta en su app → **eco por webhook** → el bot calla.
+3. **Persona → panel** → conversación (acceso en la cadena) → marca o corrección → versión candidata → laboratorio sin
+   envíos → **aprobación** → versión activa.
+4. **Persona → caso desde una conversación** → redactor → **confirmación** → casos de ese cliente.
+5. **Persona → caso común** → filtro de huellas → casos comunes → (afinado, no construido).
+6. **Pedido de baja** → archivo de salida → **entrega** → borrado con constancia.
+
+**Atacantes relevantes**. O1 a O9 siguen como en el C3 del laboratorio, salvo O8: Tech Provider no tiene línea de
+crédito.
+- **O1, quien escribe**: pide la ficha o los pedidos de otra persona, o datos de otro negocio de la misma agencia;
+  escribe a propósito para que su conversación termine como caso y envenene el laboratorio del cliente.
+- **O2, contraparte deshonesta**: un `account_update` o un error de pago falsos para pausar el bot de un cliente.
+- **O3, fatiga de aprobación**: quien aprueba la versión número 40 sin leer el cambio, o confirma desidentificaciones
+  sin mirarlas.
+- **O6, compromiso de la plataforma**: con todo en un lugar, comprometerla es comprometer a todos los clientes.
+- **O10, persona de la agencia**, mal intencionada o con la cuenta robada: lee clientes que no tiene asignados; mete
+  en una corrección un precio, una promesa o una liga; copia texto real en un caso común para sacarlo de su cliente;
+  usa el rechazo del filtro como oráculo para saber si una frase está en las conversaciones de otro cliente; pide la
+  salida de un cliente para quedarse con sus fichas.
+- **O11, quien se hace pasar por el cliente**: pide la baja, el archivo de salida o un cambio del bot por teléfono o
+  por correo.
+
+**Controles (y la brecha que queda)**:
+
+| Amenaza | Control | Brecha abierta |
+|---|---|---|
+| Teléfono al proveedor de IA | Vista por herramienta y número de quien escribe reemplazado; modelo espía en el recorrido (fase 1) | Lo que la persona escribe de sí misma (su nombre, su dirección) sí va al modelo: lo cubre el compromiso de no entrenar (RF-103), no el código |
+| Enlazar a la misma persona entre clientes (O1, O10) | Seudónimo por cliente (fase 1); fichas que nunca se juntan (RF-137) | Quien tenga la llave de los seudónimos y el teléfono puede recalcularlos: la llave va en la bóveda, con los tokens (P-02) |
+| Persona sin asignación (O10) | `Personal` con una sola fuente; «no existe» idéntico; cada acceso en la cadena | Una persona asignada sí lee todo su cliente: el registro detecta, no impide. Nadie revisa todavía el registro: falta una revisión periódica con dueño |
+| Corrección maliciosa o equivocada (O10, O3) | La versión solo aporta datos y las barreras están en código; casos del cliente y comunes en verde. La aprobación depende de lo que toca el cambio (RF-144 a RF-154): los datos del negocio los confirma el cliente, y el comportamiento, otra persona. La pantalla pone arriba lo que cambió en precios, horarios y ligas. Vuelta atrás y freno de tema al instante | Un ajuste lo aprueba quien lo escribió (RF-146): es el precio de la agilidad, acotado porque un ajuste con cifras o promesas sube de tipo. Los casos garantizan que no se rompa lo cubierto, no que el cambio sea bueno |
+| Esquivar la clasificación (O10) | El tipo lo calcula el código: por campo de la versión y, en el texto libre, por cifras, montos y palabras de promesa | La clasificación del texto es léxica: una promesa redactada sin esas palabras pasa como ajuste. Detrás sigue la barrera de salida, que no deja pasar un monto sin respaldo del catálogo |
+| Texto real a otros clientes o a un modelo (O10) | Casos del cliente solo en su cliente, por tipo; el caso común es sintético y escrito por una persona, con filtro de huellas; el afinado no ve a los clientes | El filtro solo compara contra lo guardado (30 días) y contra 8 palabras seguidas: una paráfrasis pasa. La última barrera es la persona que lo escribe |
+| El filtro como oráculo (O10) | Responde sí o no, sin cliente, conversación ni fragmento; cada consulta queda en la cadena con quién la hizo; tope de consultas por persona al día | Un sí o no sobre 8 palabras sigue siendo información. Con el tope y el registro, sondear es lento y deja rastro: se acepta así y se vigila en el registro |
+| Envenenar el laboratorio (O1) | Un caso nace de una conversación solo si una persona lo elige, y se queda en ese cliente | Elegir un caso envenenado sin verlo es O3 |
+| Desidentificación sin mirar (O3) | El redactor marca lo que encontró; se confirma caso por caso, nunca en lote; sin confirmar no se guarda (RF-123) | El redactor no lo encuentra todo (un apodo, una calle sin número): la cerradura real es la confirmación, y es humana |
+| Compromiso de la plataforma (O6) | Texto a 30 días y fichas a 6 meses: lo que se puede robar es poco por construcción; tokens y llaves fuera del almacén y de la configuración | **P-02 abierta**: hoy los tokens salen del entorno. Con muchos clientes reales, la bóveda es condición, no recomendación |
+| Un respaldo que guarda lo borrado | — | **Abierta**: un respaldo del almacén de más de 30 días rompe RF-129 sin que el código lo vea. El inventario de respaldo (`BUSINESS_LOGIC.md` §4) tiene que fijar 30 días o menos, o dejar el texto fuera |
+| Aviso fuera del chat | Lleva tipo, motivo y una referencia al contacto, nunca texto de la conversación | El canal no está decidido (duda de RF-109), y cada opción cambia quién más lo ve: un correo también lo lee su proveedor |
+| Archivo de salida (O11, O10) | Solo con una baja registrada por una persona de la agencia; se entrega a quien firmó el contrato de encargado; la constancia dice quién lo pidió y a quién se entregó | Saber que quien pide es el cliente es un procedimiento, no código: va en el contrato de encargado |
+| Pausa falsa (O2) | Webhooks con `X-Hub-Signature-256`; la pausa avisa al cliente y es reversible | Con el secreto de la app robado se puede para todos: es el activo 1 |
+| La cuenta de la agencia en Meta (activo 1) | Doble factor primero en la cuenta y luego en el portafolio (`piloto/ALTA-EN-META.md` §1 bis); webhooks verificados; dominio verificado por etiqueta | Rotación del secreto de la app: sin procedimiento escrito, igual que en el C3 del laboratorio |
+| Gasto en la tarjeta del cliente | Del negocio, solo utilidad atada a un pedido o cita; frontera del número por cliente; reporte mensual | Los límites de la frontera siguen siendo ficticios (TAR-32) |
+| La guarda del canal real | Host normalizado y BSP de otro dominio, con prueba (fase 1) | Sigue siendo una declaración en el entorno, no la verificación de una firma (TAR-26) |
+
+**Prioridad antes del primer cliente real**: (1) la fase 1 entera, porque son fugas que ya existen; (2) P-02, la
+bóveda, con la llave de los seudónimos dentro; (3) la corrida con el modelo real (TAR-28); (4) la retención de los
+respaldos; (5) quién revisa el registro de accesos (TAR-47). Quién aprueba un cambio quedó decidido el 2026-12-26
+(RF-144 a RF-156).
+
+Firmada por: ____________  Rol: ____________  Fecha: ____________
+
+### Antes del primer cliente real (fuera del código)
+
+Los criterios de finalización de la spec, con lo que pide cada uno:
+- La verificación del negocio aprobada por Meta (enviada el 2026-12-25) y la revisión de la app con los dos permisos
+  (`piloto/ALTA-EN-META.md` §1 y §2).
+- Este C3 firmado, y la AISIA rehecha para la agencia y firmada: la de `piloto/C4-AISIA-BORRADOR.md` es del modelo de
+  una pyme.
+- P-02, la custodia de los tokens, resuelta.
+- La clase `agente-ventas-whatsapp` en el routing con su CDC, y la corrida real del arnés de 200 (TAR-28).
+- El contrato de encargado y el texto para el aviso de privacidad del cliente. Los redacta alguien con conocimiento
+  legal; el código solo registra que existen (RF-101 y RF-102).
+- El almacén de producción y su respaldo. El JSON sirve al laboratorio; aplicar el esquema propuesto es una migración y
+  pasa por gate humano.
+- El gate humano del primer número.
+
+### Lo que este plan no decide
+
+Se construye detrás de una interfaz o de un parámetro, y se decide aparte:
+- **El canal del aviso de traspaso** (duda de RF-109): `AvisoAlCliente` con un adaptador simulado.
+- **El plazo de 15 minutos y el horario** (duda de RF-111): un dato por cliente, no una constante.
+- **El umbral de 8 palabras** (duda de RF-126): un parámetro.
+- **El cobro de la agencia al cliente** (duda abierta de la spec): no se construye.
+
+Decidido al revisar este plan, el 2026-12-26, y ya en la spec: **quién aprueba un cambio del bot** (antes, duda de
+RF-120) y **el catálogo que sube el propio cliente**, que este plan había levantado como duda nueva. Los dos quedaron
+en RF-144 a RF-156.
