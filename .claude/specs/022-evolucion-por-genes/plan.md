@@ -306,6 +306,15 @@ Lo de arriba queda como se aprobó. Esto es lo que la construcción corrigió o 
 - **Quien aprueba y revierte en el lienzo es el seudónimo fijo `admin-laboratorio`.** El lienzo no autentica, y la
   credencial de quien aprueba sigue como duda abierta. El trío vive en memoria: tras un reinicio, una cápsula que pasó y
   no se aprobó hay que corregirla otra vez.
-- **Lo medido:** las 10 pruebas de la fase corren en 0,2 s, todo en proceso y sin modelo. Contrapruebas sobre el `dist`:
-  18 cerrojos quitados, uno por uno, y cada uno pone la suite en rojo. El de «no activable» no tiene contraprueba: es
-  defensivo, porque el departamento rechaza esas cápsulas antes de crear una tarea.
+- **La huella del trío va sin prefijo**: son 64 hex a secas, no `sha256:…` como las de la evolución. La app exigía el
+  prefijo y el navegador lo cazó. Ahora los formatos de la tarea y de la huella del trío viven en
+  `RE_TAREA_TRIO` y `RE_HUELLA_TRIO`, la app los importa y una prueba los compara con lo que devuelve el trío.
+- **El modelo de voz ya entiende «ventas» como ventas netas** (en el lienzo, el 2026-12-27). El ejemplo de las pruebas
+  (brutas → netas) sigue valiendo con el modelo doble; en el navegador el ciclo se mostró con «lo vendido», que en
+  golfo_norte quiere decir ventas brutas.
+- **Lo medido:**
+  - las 10 pruebas de la fase corren en 0,2 s, todo en proceso y sin modelo;
+  - contrapruebas sobre el `dist`: 19 cerrojos quitados, uno por uno, y cada uno pone la suite en rojo. El de «no
+    activable» no tiene contraprueba: es defensivo, porque el departamento rechaza esas cápsulas antes de crear una
+    tarea;
+  - en el lienzo, el ciclo entero costó 5 llamadas y US$0.00389.

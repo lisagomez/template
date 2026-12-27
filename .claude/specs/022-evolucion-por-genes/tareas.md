@@ -98,7 +98,19 @@
       paquete `ventas_netas→ventas_brutas` contra la cápsula `ventas_brutas→ventas_netas`. Sin la cápsula, el gene se
       aplica (control). Con ella, el gene no se le aplica a golfo_norte y la cápsula sí, y el libro asienta un evento
       `conflicto` con «gana» la cápsula. Leer la capa otra vez no lo duplica.
-      Contrapruebas de la fase sobre el `dist`: 18 cerrojos quitados, uno por uno, y cada uno pone la suite en rojo.
+      Contrapruebas de la fase sobre el `dist`: 19 cerrojos quitados, uno por uno, y cada uno pone la suite en rojo.
+      **En el lienzo** (navegador, almacén aislado, 5 llamadas al modelo de voz, US$0.00389, gasto autorizado por el
+      laboratorio), el ciclo entero:
+      - el modelo ya entiende «ventas» como ventas netas, y con «facturación» responde sin métrica: el recorrido usó «lo
+        vendido», que en golfo_norte quiere decir ventas brutas;
+      - la corrección pasó los 9 gates (radio 1/2/0/1) y «Aprobar y activar» la dejó en la versión 1;
+      - la misma instrucción salió con ventas brutas a la primera, con la nota de la capa;
+      - «Revertir» dejó la versión 2 y la instrucción volvió a ventas netas, sin nota;
+      - el libro quedó con propuesta, aprobación, activación y reversión, y la cadena verifica.
+
+      El navegador cazó un error que las pruebas no veían: la app exigía el prefijo `sha256:` en la huella del trío, y
+      el trío no lo pone. Ahora la app valida con `RE_HUELLA_TRIO` y `RE_TAREA_TRIO`, que la suite compara con lo que
+      devuelve el trío.
 
 ## Fase 4 — Estrategia y recurrencia
 

@@ -10,6 +10,7 @@ import {
   ejecutaHerramienta, interpreta, resuelve, versionActual, nuevoHistorial, type Dashboard, type Senal,
 } from '../../../../../tools/estudio-dashboards/dist/index.js';
 import { RAZONES_ESTUDIO } from '../../../../../tools/estudio-dashboards/dist/evolucion/index.js';
+import { RE_HUELLA_TRIO, RE_TAREA_TRIO } from '../../../../../tools/estudio-dashboards/dist/evolucion/trio/activa.js';
 import { aplicada, apruebaCapsula, capaDeLaVuelta, corrigeVuelta, estadoCapa, pendiente, revierteCapsula } from './evolucion';
 import { anota, estadoGasto } from './gasto';
 import { ALMACEN, CONTEXTO, CORTE, TABLEROS, runtime, type NombreTablero } from './runtime';
@@ -17,6 +18,8 @@ import { ALMACEN, CONTEXTO, CORTE, TABLEROS, runtime, type NombreTablero } from 
 const tablero = z.enum(TABLEROS);
 const huella = z.string().regex(/^sha256:[0-9a-f]{64}$/);
 const capsula = z.string().regex(/^cap-[a-z0-9-]{4,60}$/);
+/** La huella con que el Supervisor del trío juzgó un workspace: hex a secas, sin el prefijo de las huellas de la evolución. */
+const huellaTrio = z.string().regex(RE_HUELLA_TRIO);
 const seleccion = z.object({ dimension: z.string().max(80), valores: z.array(z.string().max(80)).min(1).max(25) }).strict();
 export const accionEsquema = z.discriminatedUnion('accion', [
   z.object({ accion: z.literal('estado'), tablero }),
@@ -25,7 +28,7 @@ export const accionEsquema = z.discriminatedUnion('accion', [
   // Spec 022: la persona corrige una vuelta con un código de razón de la lista, nunca con texto libre (RF-14).
   z.object({ accion: z.literal('corregir'), vuelta: huella, razon: z.enum(RAZONES_ESTUDIO), de: z.string().max(80).optional(), a: z.string().max(80).optional(), termino: z.string().trim().min(1).max(60).optional() }),
   // Spec 022, fase 3: aprobar la cápsula que se vio (su tarea y la huella del Supervisor) la activa; revertir la quita.
-  z.object({ accion: z.literal('aprobar_capsula'), capsula, tarea: z.string().regex(/^t-[0-9a-f-]{4,40}$/), huella }),
+  z.object({ accion: z.literal('aprobar_capsula'), capsula, tarea: z.string().regex(RE_TAREA_TRIO), huella: huellaTrio }),
   z.object({ accion: z.literal('revertir_capsula'), capsula }),
   z.object({ accion: z.literal('version'), tablero, operacion: z.enum(['volver', 'oficial']), n: z.number().int().min(0).max(500) }),
   z.object({ accion: z.literal('comparar'), tablero, a: z.number().int().min(0), b: z.number().int().min(0) }),

@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { consultor, interpreta, planEsquema, type ContextoAgente, type ModeloEstudio } from '../dist/index.js'
 import { activas, capaEstudio, capaVigente, cargaGenes, corrige, DOMINIO_ESTUDIO, libroEnArchivos, type GenePaquete } from '../dist/evolucion/index.js'
-import { activa, apruebaYActiva, revierte, type OpcionesActivacion } from '../dist/evolucion/trio/activa.js'
+import { activa, apruebaYActiva, RE_HUELLA_TRIO, RE_TAREA_TRIO, revierte, type OpcionesActivacion } from '../dist/evolucion/trio/activa.js'
 import { doble, tablero } from './_doble.ts'
 import { cat, CLIENTE, corrigeVentas, INQUILINO, juzga, laboratorio, vuelta, type Lab } from './_lab-evolucion.ts'
 
@@ -42,6 +42,10 @@ test('TAR-12: con la aprobación vigente la cápsula entra como la versión 1 de
   const l = laboratorio()
   try {
     const { capsula, taskId, huella } = await aprobadaPorElSupervisor(l)
+    // Lo que la app valida al aprobar es lo que el trío da de verdad (en el lienzo, el 2026-12-27, la app exigía el
+    // prefijo `sha256:` y el trío no lo pone: el navegador lo cazó; ahora la app usa estas dos).
+    assert.match(taskId, RE_TAREA_TRIO)
+    assert.match(huella, RE_HUELLA_TRIO)
     assert.deepEqual(await activa(opciones(l), taskId), { ok: false, motivo: 'sin aprobación: una persona la aprueba antes, sobre su huella' })
     assert.deepEqual((await l.libro.eventos()).map((e) => e.tipo), ['propuesta'])
     const r = await apruebaYActiva(opciones(l), taskId, huella, ADMIN)

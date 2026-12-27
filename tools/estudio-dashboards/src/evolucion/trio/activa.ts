@@ -36,6 +36,14 @@ export interface OpcionesActivacion {
 export type Activacion = { readonly ok: true; readonly capsula: Capsula; readonly version: number } | { readonly ok: false; readonly motivo: string }
 export type Reversion = { readonly ok: true; readonly version: number } | { readonly ok: false; readonly motivo: string }
 
+/**
+ * Los formatos que el trío da a una tarea y a la huella con que su Supervisor juzgó el workspace (hex a secas, sin el
+ * prefijo `sha256:` de las huellas de la evolución). Quien valida una aprobación desde fuera, como la app, usa estos:
+ * una prueba los compara con lo que devuelve el trío de verdad.
+ */
+export const RE_TAREA_TRIO = /^t-[0-9a-f-]{4,40}$/
+export const RE_HUELLA_TRIO = /^[0-9a-f]{64}$/
+
 const no = (motivo: string) => ({ ok: false as const, motivo })
 const ahora = (reloj?: () => number) => new Date((reloj ?? Date.now)()).toISOString()
 const SIN_SEUDONIMO = 'quien aprueba o revierte firma con un seudónimo, nunca con su nombre'
