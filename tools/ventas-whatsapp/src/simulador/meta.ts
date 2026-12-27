@@ -32,6 +32,11 @@ export interface NumeroSimulado {
   plantillas: Record<string, CategoriaPlantilla>;
   flows: Record<string, { id: string; definicion: Record<string, unknown> }>;
   conectado: boolean;
+  /**
+   * Sin método de pago en WhatsApp Manager: Meta entrega lo gratis (el cupo de servicio, la entrada por anuncio) y
+   * rechaza lo que se cobra con 131042. Por dónde llega el rechazo no lo dice Meta: `respuesta` o `webhook`.
+   */
+  sinMetodoPago?: 'respuesta' | 'webhook';
 }
 
 export interface RecibidoPorCliente {
@@ -133,6 +138,14 @@ export function creaMetaSimulada(o: OpcionesMetaSimulada) {
       const mes = `${n.phoneNumberId}|${mesDeFacturacion(reloj(), tarjeta)}`;
       const d = decidePrecio({ categoria, ventanas: ventanas.get(llave) ?? {}, ahora: reloj(), pais: paisDeWaId(para), servicioEnElMes: servicioMes.get(mes) ?? 0, tarjeta });
       if (!d.permitido) return error(d.errorMeta?.codigo ?? 131047, d.errorMeta?.titulo ?? 'fuera de ventana');
+      const sinPago = d.billable ? n.sinMetodoPago : undefined;
+      if (sinPago === 'respuesta') return error(131042, 'There was an error related to your payment method.');
+      if (sinPago === 'webhook') {
+        const fallido = wamid();
+        registro.push({ instante: reloj(), tipo: 'rechazo', detalle: `131042 por webhook: ${n.phoneNumberId} → ${para}` });
+        emite(n.wabaId, 'messages', { metadata: metadata(n), statuses: [{ id: fallido, status: 'failed', timestamp: seg(), recipient_id: para, errors: [{ code: 131042, title: 'There was an error related to your payment method.' }] }] });
+        return { ok: true, wamid: fallido };
+      }
       if (d.usaCupo) servicioMes.set(mes, (servicioMes.get(mes) ?? 0) + 1);
       ventanas.set(llave, registraSaliente(ventanas.get(llave) ?? {}, reloj()));
       const id = wamid();
@@ -182,6 +195,17 @@ export function creaMetaSimulada(o: OpcionesMetaSimulada) {
       }
       numeros.set(n.phoneNumberId, { ...n, flows, conectado: true });
       return Object.fromEntries(Object.entries(flows).map(([k, v]) => [k, v.id]));
+    },
+    /** El número pone o quita su método de pago (ver `NumeroSimulado.sinMetodoPago`). */
+    metodoPago(phoneNumberId: string, sinMetodo: NumeroSimulado['sinMetodoPago'] | null) {
+      const n = numeros.get(phoneNumberId);
+      if (!n) throw new Error('número desconocido');
+      if (sinMetodo) n.sinMetodoPago = sinMetodo; else delete n.sinMetodoPago;
+    },
+    /** Pruebas: el número ya gastó `cantidad` mensajes del cupo de servicio de este mes. */
+    gastaCupo(phoneNumberId: string, cantidad: number) {
+      const mes = `${phoneNumberId}|${mesDeFacturacion(reloj(), tarjeta)}`;
+      servicioMes.set(mes, (servicioMes.get(mes) ?? 0) + cantidad);
     },
     cargaCatalogo(catalogoId: string, productos: Array<{ retailerId: string; nombre: string; precioCentavos: number }>) {
       catalogos.set(catalogoId, new Map(productos.map((p) => [p.retailerId, { nombre: p.nombre, precioCentavos: p.precioCentavos }])));

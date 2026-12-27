@@ -17,7 +17,7 @@
  * El token de negocio vale por toda la WABA: vive en la bóveda (P-02) y NUNCA en el inquilino, el
  * almacén ni una traza.
  */
-import type { Reloj, Resultado } from '../comun/base.js';
+import { DIA, type Reloj, type Resultado } from '../comun/base.js';
 import type { Almacen } from '../almacen/almacen.js';
 import type { Inquilino } from '../modelo.js';
 import { emiteLigaAlta, filtraMensajeSignup, leeLigaAlta, type EventoSignup } from './liga.js';
@@ -27,6 +27,11 @@ export type ModalidadBsp = 'tech_provider' | 'solution_partner';
 /** Vida del código de Embedded Signup: 5 minutos (…/embedded-signup/implementation, leída el 2026-12-27). */
 export const VIDA_CODIGO_SIGNUP_MS = 5 * 60_000;
 export const MONEDAS_CREDITO = ['AUD', 'EUR', 'GBP', 'IDR', 'INR', 'USD'] as const;
+/**
+ * RF-104: Meta deja dar de alta 10 cuentas de WhatsApp nuevas en 7 días móviles, y 200 con la verificación del
+ * negocio y la revisión de la app aprobadas (lista del alta en Meta, verificada el 2026-12-13).
+ */
+export const LIMITE_ALTAS_META = { cantidad: 10, ventanaMs: 7 * DIA } as const;
 
 export interface GraphBsp {
   canjeaCodigo(code: string): Promise<{ ok: true; token: string } | { ok: false; error: string }>;
@@ -65,6 +70,10 @@ export interface AltaBsp {
   /** La línea de crédito no admite MXN: cobramos en pesos lo que Meta nos cobra en dólares. */
   riesgoCambiario?: boolean;
   numeroDelPool?: string;
+  /** El portafolio de Meta del que viene la cuenta (RF-97: en el modo agencia, uno por cliente). */
+  businessId?: string;
+  /** Alta de un cliente del modo agencia (la liga lo dice, firmada). */
+  agencia?: boolean;
   creadaEn: number;
 }
 
@@ -83,6 +92,10 @@ export interface OpcionesBsp {
   registro?: RegistroAltas;
   /** Firma las ligas de alta (`ligaDeAlta`, `recibe`). */
   secretoLigas?: string;
+  /** RF-104: cuántas altas nuevas deja Meta en su ventana (`LIMITE_ALTAS_META`). Sin esto no se cuenta. */
+  limiteAltas?: { cantidad: number; ventanaMs: number };
+  /** RF-97: el portafolio de la propia agencia, donde ningún cliente se da de alta. */
+  portafolioAgencia?: string;
 }
 
 export interface RegistroAltas {
@@ -123,6 +136,8 @@ export interface SolicitudAlta {
   telefonoVisible: string;
   /** Sin número propio: el número del pool que se le reservó antes de abrir la ventana (`reservaNumero`). */
   delPool?: { e164: string };
+  /** Cliente del modo agencia: Tech Provider siempre (RF-98) y las comprobaciones de RF-97. */
+  agencia?: boolean;
 }
 
 export function creaBsp(o: OpcionesBsp) {
@@ -139,7 +154,7 @@ export function creaBsp(o: OpcionesBsp) {
 
   /** Solution Partner: comparte la línea de crédito. MXN no se admite: se usa USD y se marca el riesgo. */
   async function credito(a: AltaBsp): Promise<AltaBsp | string> {
-    if (o.modalidad !== 'solution_partner') return a;
+    if (a.modalidad !== 'solution_partner') return a;
     if (!o.lineaCredito) return 'Solution Partner sin línea de crédito configurada';
     const preferida = o.lineaCredito.monedaPreferida;
     const moneda = (MONEDAS_CREDITO as readonly string[]).includes(preferida) ? preferida : 'USD';
@@ -176,6 +191,34 @@ export function creaBsp(o: OpcionesBsp) {
     return { alta: { ...alta, numeroDelPool: vinculado.valor.e164, pasos: [...alta.pasos, { paso: 'numero_del_pool', ok: true, detalle: `${vinculado.valor.modalidad}, ${vinculado.valor.estado}` }] }, phoneNumberId, telefono: vinculado.valor.e164 };
   }
 
+  /**
+   * RF-104: las altas nuevas que quedan en la ventana de Meta y, si no queda ninguna, cuándo se libera la siguiente.
+   * Cuenta toda alta que canjeó el código: qué cuenta Meta exactamente no se verificó, y contar de más solo hace esperar.
+   */
+  async function lugaresDeAlta(): Promise<{ libres: number | null; siguienteEn?: number }> {
+    const l = o.limiteAltas;
+    if (!l) return { libres: null };
+    const desde = o.reloj() - l.ventanaMs;
+    const usadas = (await registro.lista()).filter((x) => x.creadaEn > desde && x.pasos[0]?.paso === 'canjear_codigo' && x.pasos[0].ok)
+      .map((x) => x.creadaEn).sort((x, y) => x - y);
+    const libres = Math.max(0, l.cantidad - usadas.length);
+    return libres > 0 ? { libres } : { libres, siguienteEn: usadas[usadas.length - l.cantidad]! + l.ventanaMs };
+  }
+  const sinLugar = (en?: number) => `Meta deja ${o.limiteAltas?.cantidad ?? 0} altas nuevas en ${Math.round((o.limiteAltas?.ventanaMs ?? 0) / DIA)} días móviles y ya se usaron: el siguiente lugar se libera el ${en ? new Date(en).toISOString() : '¿?'} (RF-104)`;
+
+  /** RF-97: en el modo agencia, cada cliente con su portafolio, su cuenta y su número. La cuenta ya la cuida `completa`. */
+  async function revisaAgencia(s: SolicitudAlta): Promise<string | null> {
+    if (s.evento.tipo !== 'fin') return null;
+    if (s.delPool) return 'en el modo agencia el número es del cliente: no sale del pool (RF-97)';
+    const { businessId, phoneNumberId } = s.evento;
+    if (o.portafolioAgencia && businessId === o.portafolioAgencia) return 'el alta quedó en el portafolio de la agencia: cada cliente usa el suyo (RF-97)';
+    const otras = (await registro.lista()).filter((x) => x.inquilinoId !== s.inquilinoId && (x.estado === 'activa' || x.estado === 'falta_metodo_pago'));
+    if (otras.some((x) => x.businessId === businessId)) return 'ese portafolio ya es de otro cliente: cada cliente usa el suyo (RF-97)';
+    const deOtro = await o.almacen.inquilinoPorTelefono(phoneNumberId);
+    if (deOtro && deOtro !== s.inquilinoId) return 'ese número ya es de otro cliente (RF-97)';
+    return null;
+  }
+
   async function completa(s: SolicitudAlta): Promise<AltaBsp | { rechazo: string }> {
     if (s.evento.tipo === 'abandono') { await anota(`abandono en ${s.evento.paso}`); return { rechazo: `la pyme abandonó en ${s.evento.paso}` }; }
     if (s.evento.tipo === 'error') { await anota('error en la ventana'); return { rechazo: s.evento.mensaje }; }
@@ -184,7 +227,14 @@ export function creaBsp(o: OpcionesBsp) {
     if (previa && vigente(previa)) return previa.inquilinoId === s.inquilinoId ? previa : { rechazo: 'esa WABA ya está dada de alta con otra pyme' };
     if ((await registro.lista()).some((x) => x.inquilinoId === s.inquilinoId && vigente(x))) return { rechazo: 'esta pyme ya tiene una WABA dada de alta: primero la baja' };
     if (o.reloj() - s.recibidoEn > VIDA_CODIGO_SIGNUP_MS) return { rechazo: 'el código de Embedded Signup vive 5 min: se canjea al recibirlo, servidor a servidor' };
-    let a: AltaBsp = { wabaId: s.evento.wabaId, modalidad: o.modalidad, estado: 'fallida', pasos: [], creadaEn: o.reloj() };
+    // RF-104: con el cupo de altas de Meta lleno no se intenta otra; ni siquiera se canjea el código.
+    const lugar = await lugaresDeAlta();
+    if (lugar.libres === 0) return { rechazo: sinLugar(lugar.siguienteEn) };
+    const ajena = s.agencia ? await revisaAgencia(s) : null;
+    if (ajena) { await anota('rechazada en el modo agencia'); return { rechazo: ajena }; }
+    // RF-98: un cliente de la agencia es Tech Provider aunque el BSP opere otros como Solution Partner.
+    const modalidad: ModalidadBsp = s.agencia ? 'tech_provider' : o.modalidad;
+    let a: AltaBsp = { wabaId: s.evento.wabaId, modalidad, estado: 'fallida', pasos: [], creadaEn: o.reloj(), businessId: s.evento.businessId, ...(s.agencia ? { agencia: true } : {}) };
     const canje = await o.graph.canjeaCodigo(s.code);
     if (!canje.ok) return falla(a, 'canjear_codigo', canje.error);
     a = { ...a, pasos: [{ paso: 'canjear_codigo', ok: true }] };
@@ -206,9 +256,12 @@ export function creaBsp(o: OpcionesBsp) {
     const { cuentaWhatsappId, coexistencia, datasetIds, catalogIds } = s.evento;
     const canal: Inquilino['canal'] = { wabaId: a.wabaId, phoneNumberId, telefonoVisible: telefono, datasetId: datasetIds[0] ?? '', catalogoId: catalogIds[0] ?? '', flows: {}, coexistencia, ...(cuentaWhatsappId ? { cuentaWhatsappId } : {}) };
     const base = { ...s.perfil(canal), id: s.inquilinoId };
+    const tp = a.modalidad === 'tech_provider';
+    // Modo agencia: sin tarjeta, Meta le entrega el cupo de servicio (RF-105), así que no se pausa por eso. El bot
+    // queda apagado hasta que la agencia lo encienda con todos sus requisitos (`agencia/encendido.ts`).
+    if (a.agencia) await o.almacen.guardaInquilino({ ...base, estado: 'pausado', motivoPausa: 'sin encender: faltan los requisitos del modo agencia', agencia: { metodoPago: false } });
     // Tech Provider: hasta que la pyme ponga su método de pago en WhatsApp Manager, el canal no envía.
-    const tp = o.modalidad === 'tech_provider';
-    await o.almacen.guardaInquilino(tp ? { ...base, estado: 'pausado', motivoPausa: 'falta el método de pago en WhatsApp Manager (Tech Provider: Meta le cobra a la pyme)' } : base);
+    else await o.almacen.guardaInquilino(tp ? { ...base, estado: 'pausado', motivoPausa: 'falta el método de pago en WhatsApp Manager (Tech Provider: Meta le cobra a la pyme)' } : base);
     const final: AltaBsp = { ...a, inquilinoId: base.id, estado: tp ? 'falta_metodo_pago' : 'activa', pasos: [...a.pasos, { paso: 'inquilino', ok: true, detalle: base.id }] };
     await registro.guarda(final);
     await anota(final.estado);
@@ -222,7 +275,9 @@ export function creaBsp(o: OpcionesBsp) {
       const a = await registro.lee(wabaId);
       if (!a?.inquilinoId || a.estado !== 'falta_metodo_pago') return a;
       const i = await o.almacen.inquilino(a.inquilinoId);
-      if (i) { const activo: Inquilino = { ...i, estado: 'activo' }; delete activo.motivoPausa; await o.almacen.guardaInquilino(activo); }
+      // En el modo agencia, la tarjeta no enciende el bot: eso lo decide la lista de requisitos.
+      if (i?.agencia) await o.almacen.guardaInquilino({ ...i, agencia: { ...i.agencia, metodoPago: true } });
+      else if (i) { const activo: Inquilino = { ...i, estado: 'activo' }; delete activo.motivoPausa; await o.almacen.guardaInquilino(activo); }
       const r: AltaBsp = { ...a, estado: 'activa', pasos: [...a.pasos, { paso: 'metodo_de_pago', ok: true }] };
       await registro.guarda(r);
       return r;
@@ -254,10 +309,11 @@ export function creaBsp(o: OpcionesBsp) {
     /** Cuántas pymes empiezan el alta y dónde se caen. */
     embudo: () => registro.embudo(),
     /** La liga privada que se le da a UNA pyme para su alta (firmada, vence, sirve una vez). */
-    ligaDeAlta(inquilinoId: string): string {
+    ligaDeAlta(inquilinoId: string, opciones: { agencia?: boolean } = {}): string {
       if (!o.secretoLigas) throw new Error('sin secreto de ligas');
-      return emiteLigaAlta(o.secretoLigas, inquilinoId, o.reloj());
+      return emiteLigaAlta(o.secretoLigas, inquilinoId, o.reloj(), undefined, opciones.agencia === true);
     },
+    lugaresDeAlta,
     /**
      * Sin número propio (N-01): reserva uno del pool para la pyme de ESA liga ANTES de abrir la ventana de
      * Meta, que desde v5 no termina sin número. La pyme lo escribe en la ventana y el código de verificación
@@ -265,9 +321,10 @@ export function creaBsp(o: OpcionesBsp) {
      */
     async reservaNumero(liga: string, modalidad: Modalidad): Promise<Resultado<{ e164: string }>> {
       if (!o.secretoLigas) return { ok: false, error: 'sin secreto de ligas' };
-      if (!o.numeros) return { ok: false, error: 'sin gestor de números (N-01)' };
       const l = leeLigaAlta(o.secretoLigas, liga, o.reloj());
       if (!l) return { ok: false, error: 'liga inválida o vencida' };
+      if (l.agencia) return { ok: false, error: 'en el modo agencia el número es del cliente: no sale del pool (RF-97)' };
+      if (!o.numeros) return { ok: false, error: 'sin gestor de números (N-01)' };
       const altas = await registro.lista();
       if (altas.some((x) => x.inquilinoId === l.inquilinoId && (x.estado === 'activa' || x.estado === 'falta_metodo_pago'))) return { ok: false, error: 'esta pyme ya tiene una WABA dada de alta' };
       const ya = (await o.numeros.lista()).find((n) => n.estado === 'reservado' && n.inquilinoId === l.inquilinoId && n.modalidad === modalidad);
@@ -286,7 +343,10 @@ export function creaBsp(o: OpcionesBsp) {
       const liga = leeLigaAlta(o.secretoLigas, r.liga, o.reloj());
       if (!liga) return { rechazo: 'liga inválida o vencida' };
       if (!await registro.apartaNonce(liga.nonce)) return { rechazo: 'esta liga ya se usó' };
-      const a = await completa({ inquilinoId: liga.inquilinoId, code: r.code, recibidoEn: o.reloj(), evento, perfil: r.perfil, telefonoVisible: r.telefonoVisible, ...(r.delPool ? { delPool: r.delPool } : {}) });
+      const a = await completa({
+        inquilinoId: liga.inquilinoId, code: r.code, recibidoEn: o.reloj(), evento, perfil: r.perfil, telefonoVisible: r.telefonoVisible,
+        ...(r.delPool ? { delPool: r.delPool } : {}), ...(liga.agencia ? { agencia: true } : {}),
+      });
       // Un abandono o un fallo dejan reintentar con la misma liga; un alta lograda la gasta.
       if ('rechazo' in a || a.estado === 'fallida') await registro.liberaNonce(liga.nonce);
       return a;

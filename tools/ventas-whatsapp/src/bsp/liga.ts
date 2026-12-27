@@ -54,12 +54,13 @@ export function leeEventoSignup(v: unknown): EventoSignup | null {
 }
 
 export const VIDA_LIGA_ALTA_MS = 7 * DIA;
-export interface LigaAlta { inquilinoId: string; nonce: string; expira: number }
+/** `agencia`: la liga es de un cliente del modo agencia (Tech Provider y sus comprobaciones, RF-97 y RF-98). Va firmada. */
+export interface LigaAlta { inquilinoId: string; nonce: string; expira: number; agencia: boolean }
 
 const firma = (secreto: string, datos: string) => createHmac('sha256', secreto).update(`liga-alta|${datos}`).digest('base64url');
 
-export function emiteLigaAlta(secreto: string, inquilinoId: string, ahora: number, vidaMs = VIDA_LIGA_ALTA_MS): string {
-  const datos = Buffer.from(JSON.stringify({ i: inquilinoId, n: randomBytes(12).toString('base64url'), e: ahora + vidaMs })).toString('base64url');
+export function emiteLigaAlta(secreto: string, inquilinoId: string, ahora: number, vidaMs = VIDA_LIGA_ALTA_MS, agencia = false): string {
+  const datos = Buffer.from(JSON.stringify({ i: inquilinoId, n: randomBytes(12).toString('base64url'), e: ahora + vidaMs, ...(agencia ? { a: 1 } : {}) })).toString('base64url');
   return `${datos}.${firma(secreto, datos)}`;
 }
 
@@ -72,7 +73,7 @@ export function leeLigaAlta(secreto: string, liga: string, ahora: number): LigaA
   try {
     const v: unknown = JSON.parse(Buffer.from(datos, 'base64url').toString('utf8'));
     if (!esObjeto(v) || typeof v.i !== 'string' || typeof v.n !== 'string' || typeof v.e !== 'number' || v.e < ahora) return null;
-    return { inquilinoId: v.i, nonce: v.n, expira: v.e };
+    return { inquilinoId: v.i, nonce: v.n, expira: v.e, agencia: v.a === 1 };
   } catch {
     return null;
   }

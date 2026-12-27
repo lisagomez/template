@@ -112,4 +112,11 @@ al volver se comprueba con Meta (`telefonoDe`). El cupo de 1,000 quedó verifica
 (`agente/vista-modelo.ts`: campos por herramienta y el número de quien escribe como «[su número]»); el id de
 conversación y el seudónimo de la cadena llevan el inquilino; solo salen plantillas de utilidad con su pedido o cita
 (`agente/plantillas.ts`); la guarda del canal deja arrancar sin C3/C4 solo al simulador local (`meta/guarda.ts`); el
-almacén borra. Paquete: 108 de 108, con seis contrapruebas. Sigue la fase 2, alta y encendido (TAR-37).
+almacén borra. Paquete: 108 de 108, con seis contrapruebas. PR #485.
+
+**2026-12-27, fase 2 (TAR-37), rama `ventas-whatsapp/agencia-fase2`:** la liga firmada dice si el alta es de la
+agencia; entonces es Tech Provider y antes del canje se revisa RF-97 (portafolio y número propios, nada del pool).
+`agencia/encendido.ts`: giros en lista cerrada (RF-99), requisitos con constancia de quién, cuándo y huella, y el bot
+enciende solo sin faltantes. `agencia/vigilancia.ts`: aviso al 80 % del cupo, pausa sin reintento con el 131042
+(verificado en la página de errores de Meta; llega por respuesta o webhook) y aviso de cada pausa, por `Avisos`
+inyectado. El panel del dueño salió a `panel.ts`. Paquete: 120 de 120. Sigue la fase 3, traspasos (TAR-38).
