@@ -472,7 +472,27 @@ D-8 queda instalado. El ensayo de D-7 se corre con la llave del laboratorio.
 
 > Esta sección CRECE con cada error encontrado durante la implementación.
 
-(vacía)
+### 2026-12-27: el manifiesto se anotaba su propia huella (fase 1)
+- **Error**: `respalda.sh` escribía el manifiesto con `> $STAGING/manifiesto.json` y, dentro, recorría `$STAGING/*` para
+  sacar las huellas. La redirección crea el archivo vacío antes de que corra el bucle: el manifiesto llevaba la huella de
+  sí mismo vacío, y el ensayo daba «una huella no coincide» en todo archivo bueno.
+- **Fix**: se escribe fuera de la carpeta y se mueve al final. Lo cazó la prueba en su primera corrida.
+- **Aplicar en**: todo índice de huellas que vive en la carpeta que resume.
+
+### 2026-12-27: dos sabotajes que no saboteaban (fase 2)
+- **Error**: «Access no obligatorio» cambiaba el primer `required: true` del archivo, que está en un comentario: la
+  regla seguía intacta y el sabotaje «pasaba». Y `docker compose config` no enseña `env_file`: funde su contenido en
+  `environment` y omite el que no existe, así que comparar rutas daba siempre vacío.
+- **Fix**: el reemplazo apunta a la línea de YAML con su sangría, y el `.env` por vertical se prueba con una marca
+  distinta en cada archivo.
+- **Aplicar en**: todo sabotaje por reemplazo de texto: comprobar que cambió lo que se quería, no solo que cambió algo.
+
+### 2026-12-27: COPY FROM no entra en una tabla con RLS (D-6)
+- **Error que se evitó**: Postgres no admite `COPY FROM` en una tabla con RLS para un rol sujeto a ella. Un volcado
+  normal no se habría podido restaurar con el rol de la vertical.
+- **Fix**: `pg_dump --data-only --column-inserts --enable-row-security` con el rol de cada vertical, y la restauración
+  con ese mismo rol: la RLS y el disparador de solo añadir quedan como en producción. Medido: 3 + 2 = 5, la bitácora
+  entera.
 
 ---
 
@@ -541,4 +561,4 @@ D-8 queda instalado. El ensayo de D-7 se corre con la llave del laboratorio.
 
 ---
 
-*PRP pendiente de aprobación. No se ha modificado código.*
+*PRP aprobado el 2026-12-27. Fases 1 y 2 construidas y probadas en local; la 3, propuestas para la firma.*

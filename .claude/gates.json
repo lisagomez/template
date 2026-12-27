@@ -125,6 +125,31 @@
       "_nota": "ALTA del 2026-11-10, con el CDC «una sola memoria» (a firmar). Los avisos no ponen rojo a propósito: el tiempo solo no rompe nada, y un gate que se pone rojo por el calendario se termina apagando. Fuera de `predeploy`: la memoria no cambia lo que se despliega."
     },
     {
+      "nombre": "revisa:puerta-agentes",
+      "runner": "comando",
+      "comando": "npm run revisa:puerta-agentes",
+      "guarda": "la puerta del servidor de agentes (PRP-028), sin conexión a Cloudflare: el túnel de ejemplo con Access en cada regla, solo 127.0.0.1 y 404 al final; ningún servicio del despliegue publica un puerto; la puerta en la red del host y fuera de las redes del grafo, de solo lectura, fijada por digest y sin autoactualización; las redes del grafo con los miembros de la revisión 1 de la AISIA; un .env por vertical",
+      "evidencia": "22 comprobaciones, con 7 sabotajes del túnel en rojo; `cloudflared` fijado valida las reglas sin red; exit 1 si alguna cae",
+      "cubre": ["infra/agentes/cloudflared/*", "infra/agentes/revisa-puerta.mjs", "infra/cerebro-personal/cloudflared/valida-access.mjs", "docker-compose.yml"],
+      "perfiles": ["validate"],
+      "activo": true,
+      "timeout_s": 180,
+      "_nota": "ALTA del 2026-12-27 con el CDC de la puerta y el respaldo de agentes (PRP-028, a firmar). Necesita el CLI de Docker para `compose config` y el demonio para validar con `cloudflared`."
+    },
+    {
+      "nombre": "prueba:respaldo-agentes",
+      "runner": "comando",
+      "comando": "npm run prueba:respaldo-agentes",
+      "guarda": "el respaldo del servidor de agentes (PRP-028) en local con datos sintéticos: la bitácora en un volcado por vertical con su rol (D-6) que suma la bitácora entera, los HOME en frío sin cachés, cifrado con age y subido por rclone, y el ensayo del GATE 3 en un grafo limpio con sus tres aserciones; cada sabotaje en rojo (archivo corrupto, llave equivocada, fila de menos, HOME sin SOUL.md, bitácora que encoge)",
+      "evidencia": "12 comprobaciones; la del 2026-12-27: 12/12 y el ensayo en 15 s en la máquina del laboratorio; exit 1 si alguna cae",
+      "cubre": ["infra/agentes/prueba.mjs", "infra/agentes/prueba/*", "infra/agentes/respaldo/*"],
+      "perfiles": [],
+      "activo": false,
+      "timeout_s": 1200,
+      "motivo": "Necesita Docker: construye el grafo, levanta tres Postgres desechables y una imagen con age y rclone de apt, y tarda minutos. No cabe en el gate de cada integración, igual que `prueba:grafo:pg`.",
+      "falta": "El mismo perfil con Docker que `prueba:grafo:pg` y `erp:prueba`."
+    },
+    {
       "nombre": "revisa:interfaz",
       "runner": "comando",
       "comando": "npm run revisa:interfaz",

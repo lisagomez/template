@@ -56,6 +56,8 @@
     "verifica:enchufes": "node scripts/capa/verifica-enchufes.mjs",
     "revisa:readmes": "node scripts/revisa-readmes.mjs",
     "revisa:memoria": "node scripts/revisa-memoria.mjs",
+    "prueba:respaldo-agentes": "node infra/agentes/prueba.mjs",
+    "revisa:puerta-agentes": "node infra/agentes/revisa-puerta.mjs",
     "limpia:tmp": "node scripts/limpia-tmp.mjs",
     "prueba:limpia-tmp": "node --test scripts/prueba-limpia-tmp.mjs",
     "verifica:cobertura": "node --test scripts/prueba-cobertura.mjs && node scripts/verifica-cobertura.mjs",
