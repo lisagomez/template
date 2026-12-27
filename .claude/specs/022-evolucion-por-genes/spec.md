@@ -29,6 +29,10 @@
 >
 > **2026-12-27, fase 3 en `main` (#488)**. Después, el laboratorio pidió que el Supervisor también vea la segunda forma
 > de contradecirse (rama `evolucion/sin-conflicto`, CDC de las reglas v2, firmado el mismo día). Esta spec no cambia de texto.
+>
+> **2026-12-27, `sin_conflicto` v2 en `main` (#493) y fase 4 en construcción** (rama `evolucion/f4-estrategia`): `harden` y
+> `balanced`, la recurrencia que va a una persona sin crear otra cápsula y la corrección sin gene que no cambia nada.
+> Sin gasto de modelo. Lo que cambió del plan está al final de `plan.md`. Esta spec no cambia de texto.
 
 ## Contexto y objetivo
 

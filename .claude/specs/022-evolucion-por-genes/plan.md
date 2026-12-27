@@ -335,3 +335,33 @@ vea»), así que lo de arriba sobre `sin_conflicto` queda superado:
   - el sentido contrario no tenía prueba hasta ahora;
   - contrapruebas: volver a la regla de la versión 1, quitar el chequeo o quitar la segunda forma ponen la suite en
     rojo.
+
+## Lo que cambió al construir la fase 4 (2026-12-27)
+
+Lo de arriba queda como se aprobó. Esto es lo que la construcción corrigió o precisó, y por qué.
+
+- **La recurrencia ya no anota a la candidata.** En la fase 2, `avanza` anotaba la propuesta y después la escalada, así
+  que la cápsula nueva quedaba en el libro aunque nunca llegara al trío. TAR-17 pide que no se cree otra. Ahora la
+  recurrencia se mira antes de anotar nada:
+  - la escalada va sobre la cápsula activa que no bastó;
+  - la candidata queda citada en `datos.candidata`, sin entrar como cápsula;
+  - la misma corrección no escala dos veces;
+  - las recurrencias cuentan para el tope del día, como las propuestas.
+- **Una estrategia que no es `balanced` ni `harden` se rechaza sin anotar (RF-20).** `estrategiaDe` lanzaba dentro de
+  `avanza`, y el orquestador del trío no lo atrapa: la corrección se caía con un error. Ahora es un rechazo con su
+  motivo.
+- **De dónde sale la estrategia**: la declara el cliente en su capa, en `<capa>/estrategia.json` (`estrategiaDeclarada`).
+  Sin archivo es `balanced` (RF-10), y un archivo ilegible devuelve su texto, que `estrategiaDe` rechaza: no se adivina.
+  En el lienzo la leen el trío al proponer y el activador al activar. La capa enseña la estrategia cuando no es
+  `balanced`. Cambiarla no tiene acción en el lienzo: el plan no la pide, y hoy el único gene es de reparación, así que
+  `harden` no cambia nada con él.
+- **La pregunta de la recurrencia llega al lienzo**: la corrección dice «Va a una persona, y no sale otra cápsula» con
+  la pregunta. Responderla en el trío queda para después: hoy la persona actúa con «Revertir» sobre la cápsula que no
+  bastó.
+- **Lo medido:**
+  - las 6 pruebas de la fase corren en proceso y sin modelo;
+  - contrapruebas sobre el `dist`: 9 cerrojos quitados, uno por uno, y cada uno pone la suite en rojo;
+  - en el lienzo, sin llave del modelo, la capa enseña `harden`, «inválida» y nada en `balanced` sin cápsulas;
+  - la recurrencia y la corrección sin gene en el lienzo no se recorrieron: piden llamadas al modelo, y la fase no
+    tuvo gasto autorizado.
+

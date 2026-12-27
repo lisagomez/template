@@ -222,19 +222,6 @@ test('la activación vuelve a mirar: en harden no entra una de mejora (RF-9), ni
   } finally { limpia(l) }
 })
 
-test('corregir otra vez lo mismo después de activar no da otra cápsula: va a una persona (RF-11)', async () => {
-  const l = laboratorio()
-  try {
-    const { taskId, huella } = await aprobadaPorElSupervisor(l)
-    await apruebaYActiva(opciones(l), taskId, huella, ADMIN)
-    const { capsula } = await corrige(l.libro, l.genes, DOMINIO_ESTUDIO, cat, { cliente: CLIENTE, vuelta: { ...vuelta, fecha: '2026-12-27T12:00:00-06:00' }, razon: 'metrica_equivocada', a: 'ventas_netas', autor: 'experta-01' })
-    const s = await l.trio.propone(capsula)
-    assert.equal(s.fase, 'recurrencia')
-    assert.match(s.pregunta ?? '', /^RF-11: el código metrica_equivocada vuelve sobre ventas_brutas→ventas_netas/)
-    assert.deepEqual(s.tareas, [])
-  } finally { limpia(l) }
-})
-
 test('el Supervisor ve las dos formas de contradecirse y escala a una persona (sin_conflicto, reglas v2)', async () => {
   const l = laboratorio()
   try {

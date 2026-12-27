@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { validaCurp, validaNss, validaRfc } from '../../extractor-documental/dist/index.js'
 import { anonimiza } from '../../soporte-sap/dist/index.js'
 import { construyeCatalogo, type Pregunta } from '../dist/index.js'
-import { cargaGenes, corrige, DOMINIO_ESTUDIO, huellaGene, libroEnArchivos, type Capsula, type Gene, type Topes } from '../dist/evolucion/index.js'
+import { cargaGenes, corrige, DOMINIO_ESTUDIO, estrategiaDeclarada, huellaGene, libroEnArchivos, type Capsula, type Gene, type Topes } from '../dist/evolucion/index.js'
 import { detectorDePersonales } from '../dist/evolucion/trio/chequeos.js'
 import { inquilinoDe } from '../dist/evolucion/trio/departamento.js'
 import { armaTrioEvolucion } from '../dist/evolucion/trio/laboratorio.js'
@@ -39,15 +39,18 @@ export function genesFirmados(dir: string, cambia: (g: Gene) => Gene = (g) => g)
 
 export interface Lab { raiz: string; trio: ReturnType<typeof armaTrioEvolucion>; libro: ReturnType<typeof libroEnArchivos>; genes: Map<string, Gene> }
 
-export interface OpcionesLab { topeAdmin?: Partial<Topes>; sinDetector?: boolean; genesDelRepo?: boolean; cambiaGene?: (g: Gene) => Gene }
+/** `estrategia`: la que declara el cliente, fija; `estrategiaDeCapa`: la lee de `estrategia.json` en su capa, como la app. */
+export interface OpcionesLab { topeAdmin?: Partial<Topes>; sinDetector?: boolean; genesDelRepo?: boolean; cambiaGene?: (g: Gene) => Gene; estrategia?: unknown; estrategiaDeCapa?: boolean }
 
 export function laboratorio(o: OpcionesLab = {}): Lab {
   const raiz = mkdtempSync(join(tmpdir(), 'evolucion-trio-'))
   cpSync(join(RAIZ, 'laboratorio', 'capa'), join(raiz, 'capa'), { recursive: true })
   const genes = o.genesDelRepo ? cargaGenes(join(RAIZ, 'genes'), DOMINIO_ESTUDIO) : genesFirmados(join(raiz, 'genes'), o.cambiaGene)
   const libroDe = (cliente: string) => libroEnArchivos({ raiz: join(raiz, 'capa'), region: 'local', cliente })
+  const estrategiaDe = o.estrategiaDeCapa ? (cliente: string) => estrategiaDeclarada({ raiz: join(raiz, 'capa'), region: 'local', cliente })
+    : 'estrategia' in o ? () => o.estrategia : undefined
   const trio = armaTrioEvolucion({
-    raiz: join(raiz, 'trio'), genes, dominio: DOMINIO_ESTUDIO, clientes: [CLIENTE], libroDe,
+    raiz: join(raiz, 'trio'), genes, dominio: DOMINIO_ESTUDIO, clientes: [CLIENTE], libroDe, ...(estrategiaDe ? { estrategiaDe } : {}),
     referenciaDe: () => ({ cat, preguntas, tableros, alertas: [], topeAdmin: o.topeAdmin ?? null, ...(o.sinDetector ? {} : { detectaPersonales: detecta }) }),
   })
   return { raiz, trio, libro: libroDe(CLIENTE), genes }
