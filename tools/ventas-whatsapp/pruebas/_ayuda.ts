@@ -42,10 +42,10 @@ export const HORARIO_DIARIO: FranjaAtencion[] = [{ dias: [0, 1, 2, 3, 4, 5, 6], 
  * Un cliente del circuito como cliente de la agencia, encendido y con todo registrado: contrato, aviso, coexistencia y
  * horario, que sin él no enciende (RF-157). El alta y el encendido de verdad los prueba `agencia-alta.ts`.
  */
-export async function deLaAgencia(c: Circ['c'], i: Inquilino, o: { metodoPago?: boolean; zona?: string; horario?: FranjaAtencion[] } = {}) {
+export async function deLaAgencia(c: Circ['c'], i: Inquilino, o: { metodoPago?: boolean; zona?: string; horario?: FranjaAtencion[]; vocabulario?: string[] } = {}) {
   const constancia = { por: 'Ana, de la agencia', en: c.reloj(), huella: createHash('sha256').update(i.id).digest('hex') };
   await c.almacen.guardaInquilino({
     ...i, zonaHoraria: o.zona ?? 'America/Mexico_City', canal: { ...i.canal, coexistencia: true },
-    agencia: { metodoPago: o.metodoPago ?? false, contrato: constancia, avisoPrivacidad: constancia, horario: o.horario ?? HORARIO_DIARIO, encendido: { por: 'Ana, de la agencia', en: c.reloj() } },
+    agencia: { metodoPago: o.metodoPago ?? false, contrato: constancia, avisoPrivacidad: constancia, horario: o.horario ?? HORARIO_DIARIO, encendido: { por: 'Ana, de la agencia', en: c.reloj() }, ...(o.vocabulario ? { vocabulario: o.vocabulario } : {}) },
   });
 }

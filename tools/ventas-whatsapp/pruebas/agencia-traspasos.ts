@@ -84,7 +84,7 @@ test('RF-110: fuera del horario, quien escribe sabe a qué hora le contestan; de
 test('RF-111: a los 15 minutos de horario sin respuesta sale un recordatorio, uno solo, y ninguno si el dueño contestó', async () => {
   const x = await agenciaConTraspasos(DIARIO);
   const recordatorios = () => x.avisos.enviados.filter((a) => a.tipo === 'recordatorio_traspaso').length;
-  const en = async (t: number) => { x.c.reloj.fija(t); return x.c.vendedor.tic(); };
+  const en = async (t: number) => { x.c.reloj.fija(t); return (await x.c.vendedor.tic()).recordatorios; };
 
   x.c.reloj.fija(martes('10:00'));
   await x.traspaso('5222900040007', 'Fer');

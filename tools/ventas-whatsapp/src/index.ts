@@ -46,3 +46,5 @@ export * from './agencia/vigilancia.js';
 export * from './agencia/encendido.js';
 export * from './agencia/horario.js';
 export * from './agencia/traspasos.js';
+export * from './agencia/guardado.js';
+export * from './agencia/ficha.js';

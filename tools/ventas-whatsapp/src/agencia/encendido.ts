@@ -10,6 +10,7 @@ import type { ModeloLenguaje } from '../agente/modelos.js';
 import type { Bsp } from '../bsp/alta.js';
 import type { Constancia, FranjaAtencion, Inquilino } from '../modelo.js';
 import { validaHorario } from './horario.js';
+import { validaVocabulario } from './ficha.js';
 import type { Vigilancia } from './vigilancia.js';
 
 /** El giro que el cliente declara al pedir su alta. Lista cerrada: un texto libre («clínica») esquivaría RF-99. */
@@ -90,6 +91,15 @@ export function creaAgencia(o: OpcionesAgencia) {
       const mal = validaHorario(zona, franjas);
       if (mal) return { ok: false, error: mal };
       await o.almacen.guardaInquilino({ ...i, zonaHoraria: zona, agencia: { ...i.agencia, horario: franjas } });
+      return { ok: true, valor: null };
+    },
+    /** RF-131 y RF-132: las preferencias que la ficha de los contactos de este cliente puede guardar. */
+    async registraVocabulario(clienteId: string, palabras: string[]): Promise<Resultado<null>> {
+      const i = await cliente(clienteId);
+      if (!i?.agencia) return { ok: false, error: 'no existe' };
+      const mal = validaVocabulario(palabras);
+      if (mal) return { ok: false, error: mal };
+      await o.almacen.guardaInquilino({ ...i, agencia: { ...i.agencia, vocabulario: [...new Set(palabras.map((p) => p.trim()))] } });
       return { ok: true, valor: null };
     },
     async faltan(clienteId: string): Promise<Falta[] | null> {
