@@ -97,6 +97,9 @@ vive lo que el código no dice.
 
 ## Trío y landings de nicho: corrida 1 en la parada
 
+> **2026-12-26:** el laboratorio dejó pendiente terminar de construir el trío (software, despliegue, el de Hermes OS);
+> el detalle vive en [servicio-del-grafo](servicio-del-grafo.md), porque la vertical negocio depende de él.
+
 > Venía de la memoria automática (al día al 2026-11-07). Su línea del índice decía: 05/11: tools/trio y tools/landing-nicho construidos, 31/31 páginas, US$0.63; rama landing/trio-nicho sin empujar; espera el sigue, ajusta o para en docs/goals/landing-nicho-parada.md; datos en .datos del worktree; el filtro caza léxico, no promesas; validate reproducido 36/36 el 06/11; vista /landing-pages en el panel el 06/11 (commit bc100ed, sin push; no es el «sigue»); 07/11 cuatro diseños con espacio de video POR CONFIRMAR, sin commit; abierta: cómo entra el video
 
 El 2026-11-05 el laboratorio pidió plantillas de landing autogeneradas por «el A2A de marca blanca» y, al preguntarle cuál, respondió:

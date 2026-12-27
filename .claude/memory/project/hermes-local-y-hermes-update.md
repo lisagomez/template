@@ -1,6 +1,13 @@
 # Hermes local y el skill global `/hermes-update` — en qué quedamos (2026-09-14)
 
-**Al día al:** 2026-09-14
+**Al día al:** 2026-12-26
+
+> **Parado el 2026-12-26.** El laboratorio decidió «quitamos hermes personal y dejamos solo negocio y clientes». Se paró
+> y se desactivó `hermes-gateway.service` (`systemctl --user stop` + `disable`); los datos siguen en `~/.hermes`
+> (7,8 GB) y no se borró nada. En su `.env` quedan credenciales vivas: el bot de Telegram, el de Discord y la sesión de
+> WhatsApp. Parar no es revocar: se revocan en BotFather, en el portal de Discord y en Dispositivos vinculados de
+> WhatsApp. Abierto: respaldar y borrar `~/.hermes`, las imágenes `hermes-agent:v2026.6.19` y `hermes-sandbox:desktop`,
+> y la skill global `hermes-update`, que queda sin uso.
 
 ## Dos Hermes que no son el mismo
 

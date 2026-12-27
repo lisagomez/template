@@ -1,0 +1,48 @@
+# =============================================================================
+# Fragmento de `config.yaml` de la vertical NEGOCIO de Hermes: qué herramientas ve. Se FUNDE en el config.yaml de su
+# HOME (`HERMES_HOME`, /opt/data en el contenedor), igual que grafo/puente/config.hermes.negocio.yaml y
+# hermes/config.gobernanza.yaml; no lo sustituye. Si el config.yaml ya trae `platform_toolsets:` o `agent:`, esto va
+# DENTRO de esos bloques: con una clave repetida, Hermes descarta el archivo entero (medido en v1.0.8 el 2026-12-24).
+#
+# Sin él, Hermes le da a cada plataforma su paquete entero: 24 herramientas, unos 12 800 tokens por vuelta al modelo
+# (corridas 5 y 6). Con él, negocio lee y escribe en su workspace, carga sus skills y consulta el grafo. Nada más.
+# El inventario y las decisiones del laboratorio: docs/goals/hermes-v1-propuestas/inventario-herramientas.md.
+#
+# Verificado contra el código de hermes-agent v1.0.8 (tools/toolsets.py, `_get_platform_tools`):
+#   platform_toolsets.<plataforma>  lista de PERMITIDOS, por grupo. Nombrar `grafo` (un servidor MCP) vuelve los
+#                                   servidores MCP otra lista de permitidos: uno que no se nombra no entra.
+#   agent.disabled_toolsets         lista de PROHIBIDOS. Se aplica al final y en toda plataforma: también en una que
+#                                   no esté listada y en la lista propia de un cron.
+# Solo dos plataformas: `cli` (la corrida y el operador) y `cron`. Telegram salió el 2026-12-26: el canal será Ágora,
+# con su propio CDC, y los crons no se crean hasta entonces.
+#
+# Cambiarlo cambia la superficie de herramientas de la vertical: es un CDC (C1).
+# =============================================================================
+platform_toolsets:
+  cli: [file, skills, grafo]
+  cron: [file, skills, grafo]
+
+agent:
+  disabled_toolsets:
+    # Sin terminal: su uso era mandarle tareas al trío, que no está desplegado (laboratorio, 2026-12-26).
+    - terminal
+    - code_execution
+    - browser
+    - web
+    - connections
+    - delegation
+    - memory
+    - session_search
+    - todo
+    - kanban
+    - cronjob
+    - clarify
+    - tts
+    - vision
+    - video
+    - image_gen
+    - video_gen
+    - x_search
+    - discord
+    - discord_admin
+    - computer_use

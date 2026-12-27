@@ -268,6 +268,13 @@ Después del wizard, funde en el `config.yaml` de cada vertical el fragmento
 autoaprendizaje encendido por omisión: escribe skills y memorias por su cuenta después de cada turno. El
 fragmento lo apaga y protege `AGENTS.md`, `SOUL.md` y `MEMORY.md`, porque aquí solo cambian por CDC (C1).
 
+Funde también el de herramientas de esa vertical,
+[`hermes/config.herramientas.negocio.yaml`](../hermes/config.herramientas.negocio.yaml) o
+[`hermes/config.herramientas.clientes.yaml`](../hermes/config.herramientas.clientes.yaml). Sin él, Hermes le da a
+cada plataforma su paquete entero (24 herramientas, con terminal, navegador y web); con él, cada vertical ve solo lo
+que usa. Si el `config.yaml` del wizard ya trae `platform_toolsets:` o `agent:`, el fragmento va dentro de esos
+bloques: con una clave repetida, Hermes descarta el archivo entero.
+
 > **El tag va PINEADO — `latest` es anti-patrón (C1).** Vale para la imagen del
 > agente exactamente igual que para el modelo: un alias auto-actualizable cambia el
 > comportamiento del sistema sin diff, sin regresión y sin aprobación. Cambiar este
