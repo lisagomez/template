@@ -7,7 +7,7 @@ export { canonico, entidadDe, firmado, huellaGene, idGene, revisaCapsula, revisa
 export { claveEquivalencia } from './nucleo/clave.js'
 export { cargaGenes, GenesInvalidos } from './nucleo/genes.js'
 export { DOMINIO_ESTUDIO, RAZONES_ESTUDIO } from './estudio/dominio.js'
-export { activas, capsulaDe, dirCapa, versionCapa, encadena, esquemaVuelta, GENESIS, huellaVuelta, libroEnArchivos, LibroInvalido, SERIES, verificaSerie, type Ancla, type EventoNuevo, type LibroCapa, type OpcionesLibroArchivos, type Serie, type Verificacion, type Vuelta, type VueltaNueva } from './nucleo/libro.js'
+export { activas, ARCHIVO_ESTRATEGIA, capsulaDe, dirCapa, estrategiaDeclarada, versionCapa, encadena, esquemaVuelta, GENESIS, huellaVuelta, libroEnArchivos, LibroInvalido, SERIES, verificaSerie, type Ancla, type EventoNuevo, type LibroCapa, type OpcionesLibroArchivos, type Serie, type Verificacion, type Vuelta, type VueltaNueva } from './nucleo/libro.js'
 export { admiteCategoria, CAMPOS_TOPE, estrategiaDe, EstrategiaInvalida, excede, topeEfectivo, type Conteos, type TopeEfectivo, type Topes } from './nucleo/estrategia.js'
 export { aplicaCapsula, argumentosDe, metricasTocadas, normaliza, OPERACIONES_ESTUDIO, precondicionesFallidas, type Aplicacion, type PlanConMetricas } from './estudio/aplica.js'
 export { conteosDe, metricasDe, radioDe, vueltasQueDispara, type EntradaRadio, type Radio } from './estudio/radio.js'

@@ -9,6 +9,8 @@
  *   - La capa del cliente vive FUERA del repo, junto al almacén de versiones. La primera vez se siembra con la historia
  *     del laboratorio (las 30 vueltas de desarrollo de la corrida del 2026-12-27), para que la sombra tenga con qué.
  *   - Solo cambia la conducta lo que tiene su gene firmado (el laboratorio firmó `sustituye-metrica@1` el 2026-12-27).
+ *   - La estrategia la declara el cliente en su capa (`estrategia.json`); sin archivo es `balanced`. La leen el trío al
+ *     proponer y el activador al activar (fase 4).
  *   - Quien aprueba y revierte en el laboratorio es un seudónimo fijo: el lienzo no autentica a nadie, y la credencial
  *     de quien aprueba es una duda abierta de la spec. El trío vive en memoria: un reinicio olvida sus tareas, y una
  *     cápsula que pasó y no se aprobó hay que corregirla otra vez. El libro de la capa sí queda.
@@ -17,7 +19,7 @@
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
-  capaVigente, cargaGenes, corrige, DOMINIO_ESTUDIO, huellaVuelta, libroEnArchivos, type CapaEstudio, type Capsula, type Gene, type LibroCapa, type VueltaNueva,
+  capaVigente, cargaGenes, corrige, DOMINIO_ESTUDIO, estrategiaDe, estrategiaDeclarada, huellaVuelta, libroEnArchivos, type CapaEstudio, type Capsula, type Gene, type LibroCapa, type VueltaNueva,
 } from '../../../../../tools/estudio-dashboards/dist/evolucion/index.js';
 import { apruebaYActiva, revierte } from '../../../../../tools/estudio-dashboards/dist/evolucion/trio/activa.js';
 import { detectorDePersonales } from '../../../../../tools/estudio-dashboards/dist/evolucion/trio/chequeos.js';
@@ -36,6 +38,10 @@ const APRUEBA = 'admin-laboratorio';
 const PENDIENTES_MAX = 50;
 
 type Pendiente = Omit<VueltaNueva, 'aplicada'>;
+
+const capaDe = (cliente: string) => ({ raiz: resolve(/*turbopackIgnore: true*/ ALMACEN, 'capa'), region: REGION, cliente });
+/** Lo que declaró el cliente en su capa; lo valida quien lo use (RF-10, RF-20). */
+const estrategiaDelCliente = (cliente: string = CLIENTE): unknown => estrategiaDeclarada(capaDe(cliente));
 const pendientes = new Map<string, Pendiente>();
 
 /** Guarda la vuelta que acaba de responder el agente y devuelve su huella. */
@@ -59,7 +65,7 @@ async function arma(): Promise<Evolucion> {
   const preguntas = (JSON.parse(readFileSync(/*turbopackIgnore: true*/ resolve(/*turbopackIgnore: true*/ HERRAMIENTA, 'evaluacion', 'set-referencia-v3.json'), 'utf8')) as { preguntas: Pregunta[] }).preguntas;
   const detecta = detectorDePersonales((t) => anonimiza(t, { rfc: (x) => validaRfc(x), curp: validaCurp, nss: validaNss }));
   const trio = armaTrioEvolucion({
-    raiz: resolve(/*turbopackIgnore: true*/ ALMACEN, 'trio-evolucion'), genes, dominio: DOMINIO_ESTUDIO, clientes: [CLIENTE], libroDe,
+    raiz: resolve(/*turbopackIgnore: true*/ ALMACEN, 'trio-evolucion'), genes, dominio: DOMINIO_ESTUDIO, clientes: [CLIENTE], libroDe, estrategiaDe: estrategiaDelCliente,
     referenciaDe: () => ({
       cat: rt.ctx.consultor.catalogo, preguntas, detectaPersonales: detecta, topeAdmin: null, alertas: [],
       tableros: TABLEROS.map((t) => ({ id: t, tablero: rt.ctx.tablerosBase![t] as unknown })),
@@ -104,7 +110,7 @@ export async function corrigeVuelta(k: Correccion): Promise<{ status: number; cu
   return {
     status: 200,
     cuerpo: {
-      capsula: resumen(capsula), fase: s.fase, rechazo: s.rechazo, estado: fila?.estado ?? null, motivo: fila?.motivo ?? null,
+      capsula: resumen(capsula), fase: s.fase, rechazo: s.rechazo, pregunta: s.pregunta, estado: fila?.estado ?? null, motivo: fila?.motivo ?? null,
       veredicto: fila?.veredicto?.veredicto ?? null, gates: fila?.veredicto?.gates ?? [],
       tarea: fila?.estado === 'aprobada' ? fila.task_id : null, huella: fila?.estado === 'aprobada' ? fila.huella : null,
     },
@@ -118,18 +124,22 @@ export async function capaDeLaVuelta(): Promise<CapaEstudio | null> {
   return capaVigente(ev.libro, { genes: ev.genes, cat: rt.ctx.consultor.catalogo });
 }
 
-export interface EstadoCapa { readonly version: number; readonly activas: readonly { readonly id: string; readonly gene: string | null; readonly entidad: string | null; readonly termino: string | null }[] }
+export interface EstadoCapa { readonly version: number; readonly estrategia: 'balanced' | 'harden' | 'inválida'; readonly activas: readonly { readonly id: string; readonly gene: string | null; readonly entidad: string | null; readonly termino: string | null }[] }
+
+function estrategiaVigente(): EstadoCapa['estrategia'] {
+  try { return estrategiaDe(estrategiaDelCliente()); } catch { return 'inválida'; }
+}
 
 export async function estadoCapa(): Promise<EstadoCapa | null> {
   const capa = await capaDeLaVuelta();
-  return capa && { version: capa.version, activas: capa.cliente.map((c) => ({ id: c.id, gene: c.gene, entidad: c.entidad, termino: c.parametros['termino'] ?? null })) };
+  return capa && { version: capa.version, estrategia: estrategiaVigente(), activas: capa.cliente.map((c) => ({ id: c.id, gene: c.gene, entidad: c.entidad, termino: c.parametros['termino'] ?? null })) };
 }
 
 /** Una persona aprueba la cápsula que vio, sobre la huella que juzgó el Supervisor, y se activa (RF-15, RF-17). */
 export async function apruebaCapsula(k: { readonly capsula: string; readonly tarea: string; readonly huella: string }): Promise<{ status: number; cuerpo: unknown }> {
   if (CAPA_META) return { status: 409, cuerpo: { error: 'la evolución del laboratorio es de golfo_norte' } };
   const ev = await evolucion();
-  const r = await apruebaYActiva({ trio: ev.trio, libro: ev.libro, genes: ev.genes, dominio: DOMINIO_ESTUDIO }, k.tarea, k.huella, APRUEBA, k.capsula);
+  const r = await apruebaYActiva({ trio: ev.trio, libro: ev.libro, genes: ev.genes, dominio: DOMINIO_ESTUDIO, estrategia: estrategiaDelCliente() }, k.tarea, k.huella, APRUEBA, k.capsula);
   return { status: 200, cuerpo: { ok: r.ok, ...(r.ok ? { version: r.version } : { motivo: r.motivo }), capsula: k.capsula, capa: await estadoCapa() } };
 }
 

@@ -114,13 +114,25 @@
 
 ## Fase 4 — Estrategia y recurrencia
 
-- [ ] **TAR-16 · `harden` y `balanced`** (RF-9, RF-10, RF-20). Hecho cuando: en `harden` una cápsula que no es de
-      reparación no crea tarea; un cliente sin estrategia se trata como `balanced`.
-- [ ] **TAR-17 · Recurrencia a una persona** (RF-11, criterio 4 de la spec). Hecho cuando: el mismo código sobre la misma
+- [x] **TAR-16 · `harden` y `balanced`** (RF-9, RF-10, RF-20). Hecho cuando: en `harden` una cápsula que no es de
+      reparación no crea tarea; un cliente sin estrategia se trata como `balanced`. → `pruebas/evolucion-estrategia.ts`
+      en verde el 2026-12-27, con una copia del gene de categoría mejora. En `harden` no crea tarea y queda registrada
+      con «RF-9»; la de reparación sí la crea (control). Sin estrategia declarada es `balanced` y la de mejora crea su
+      tarea. Una estrategia que no es de las dos, como `innovate`, se rechaza con «RF-20» y no anota nada: antes
+      tumbaba la solicitud con un error. La estrategia la declara el cliente en su capa (`estrategia.json`); sin
+      archivo es `balanced`, y un archivo ilegible no se adivina. El trío la lee al proponer y el activador al activar.
+- [x] **TAR-17 · Recurrencia a una persona** (RF-11, criterio 4 de la spec). Hecho cuando: el mismo código sobre la misma
       entidad, después de activar la cápsula que lo atendía, deja la solicitud en pregunta a una persona y no crea otra
-      cápsula.
-- [ ] **TAR-18 · Sin gene, no activable** (RF-23). Hecho cuando: una corrección `filtro_equivocado` queda registrada como
-      no activable y la capa no cambia.
+      cápsula. → La misma suite, el 2026-12-27. La solicitud queda en `recurrencia` con la pregunta y sin tareas. El libro
+      solo gana una escalada sobre la cápsula activa, que cita a la candidata. La candidata no entra como cápsula, la
+      capa sigue en su versión y la misma corrección no escala dos veces. Las recurrencias cuentan para el tope del día.
+- [x] **TAR-18 · Sin gene, no activable** (RF-23). Hecho cuando: una corrección `filtro_equivocado` queda registrada como
+      no activable y la capa no cambia. → La misma suite, el 2026-12-27, con una cápsula activa. La corrección queda
+      como propuesta y rechazo con «RF-23», sin tarea. La capa conserva su versión y sus cápsulas activas, y el plan
+      sale igual que antes.
+      Contrapruebas de la fase sobre el `dist`: 9 cerrojos quitados, uno por uno, y cada uno pone la suite en rojo.
+      En el lienzo, sin llave del modelo y sin gasto, la capa enseña la estrategia declarada: `harden`, «inválida», y
+      sin panel en `balanced` sin cápsulas.
 
 ## Fase 5 — La regla de tres (criterio 3 de la spec)
 

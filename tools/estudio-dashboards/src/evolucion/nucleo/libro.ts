@@ -170,6 +170,25 @@ export function libroEnArchivos(o: OpcionesLibroArchivos): LibroCapa {
   }
 }
 
+export const ARCHIVO_ESTRATEGIA = 'estrategia.json'
+
+/**
+ * La estrategia que declaró el cliente en su capa (`<capa>/estrategia.json`, `{ "estrategia": "harden" }`), o `null` si
+ * no declaró ninguna: entonces es `balanced` (RF-10). Lo que traiga lo valida `estrategiaDe`. Un archivo ilegible
+ * devuelve su texto, que no es ni balanced ni harden, y queda rechazado (RF-20): no se adivina.
+ */
+export function estrategiaDeclarada(o: OpcionesLibroArchivos): unknown {
+  const ruta = join(dirCapa(o), ARCHIVO_ESTRATEGIA)
+  if (!existsSync(ruta)) return null
+  const texto = readFileSync(ruta, 'utf8')
+  try {
+    const j = JSON.parse(texto) as unknown
+    return j && typeof j === 'object' && 'estrategia' in j ? (j as { estrategia: unknown }).estrategia : texto
+  } catch {
+    return texto
+  }
+}
+
 /** La cápsula de un evento `propuesta`, o `null` si el evento no la trae bien formada. */
 export function capsulaDe(e: Evento): Capsula | null {
   const r = esquemaCapsula.safeParse(e.datos['capsula'])
