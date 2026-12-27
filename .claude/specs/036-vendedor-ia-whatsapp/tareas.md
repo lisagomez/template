@@ -82,11 +82,13 @@
 
 ## Abiertas
 
-- [ ] **TAR-24 · Aprobación del laboratorio de esta spec retroactiva**, con sus dudas abiertas.
+- [x] **TAR-24 · Aprobación del laboratorio de esta spec retroactiva**, con sus dudas abiertas.
       Hecho cuando: la cabecera de `spec.md` dice «aprobada» con fecha y quién decide.
-- [ ] **TAR-25 · La línea `> **Spec**:` en el goal.**
+      Evidencia: el laboratorio la aprobó el 2026-12-26, junto con el plan del modo agencia. Las dudas siguen abiertas.
+- [x] **TAR-25 · La línea `> **Spec**:` en el goal.**
       Hecho cuando: `docs/goals/ventas-ia-waba.md` nombra `.claude/specs/036-vendedor-ia-whatsapp/` en su cabecera y
       `node scripts/verifica-specs.mjs` lo da en verde. Fuera de este encargo: no se tocó el goal.
+      Evidencia: la línea entró con el #472; `verifica-specs` en verde el 2026-12-26.
 - [ ] **TAR-26 · Endurecer la guarda del canal real y probarla.**
       Hecho cuando: una prueba demuestra que ningún transporte real (Meta o un BSP con otro dominio) arranca sin C3 y C4
       firmados, y que la declaración en el entorno sola no basta.
@@ -112,11 +114,12 @@
 
 ## Modo agencia (enmienda del 2026-12-26)
 
-> Del plan del modo agencia (`plan.md`, «Modo agencia»), **propuesto y pendiente de aprobación**. Una tarea por fase,
+> Del plan del modo agencia (`plan.md`, «Modo agencia»), **aprobado el 2026-12-26**. Una tarea por fase,
 > más lo que pide el primer cliente real fuera del código. Nada de esto está construido.
 
-- [ ] **TAR-34 · Aprobación del laboratorio del plan del modo agencia.**
+- [x] **TAR-34 · Aprobación del laboratorio del plan del modo agencia.**
       Hecho cuando: la cabecera de «Modo agencia» en `plan.md` dice «aprobado», con la fecha y quién decide.
+      Evidencia: el laboratorio lo aprobó el 2026-12-26, después de fusionar el #476. No firma el C3 (TAR-44).
 - [ ] **TAR-35 · Fase 0, Meta al día.** (RF-90, RF-100)
       Hecho cuando: el alta usa la forma de Embedded Signup v5 (empieza por el número, `messaging_account_ids`,
       `is_on_biz_app`), el código vence a los 5 min, la cuenta de WhatsApp y la Messaging account van separadas y
