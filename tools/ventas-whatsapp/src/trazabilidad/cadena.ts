@@ -141,7 +141,8 @@ export function creaTrazabilidad(d: DepsTrazabilidad) {
   /** La cabeza de cada cadena, en memoria: no se relee la cadena entera en cada eslabón. */
   const cabezas = new Map<string, { seq: number; hash: string }>();
   const huella = (contenido: unknown) => createHmac('sha256', d.llaveHuella).update(canonico(contenido)).digest('hex');
-  const seudonimo = (waId: string) => `cliente:${createHmac('sha256', d.llaveHuella).update(`contacto|${waId}`).digest('hex').slice(0, 8)}`;
+  /** Uno por inquilino (RF-137): la misma persona no se enlaza de un cliente a otro por su seudónimo. */
+  const seudonimo = (inquilino: string, waId: string) => `cliente:${createHmac('sha256', d.llaveHuella).update(`contacto|${inquilino}|${waId}`).digest('hex').slice(0, 8)}`;
   function registra(inquilino: string, tipo: TipoEslabon, ref: string, contenido: unknown, datos: Eslabon['datos'], actor: string): Promise<Eslabon> {
     const previa = colas.get(inquilino) ?? Promise.resolve();
     const siguiente = previa.catch(() => undefined).then(async () => {

@@ -37,8 +37,9 @@ vendió cada anuncio. Para el laboratorio: la prueba de todo el circuito contra 
 
 ### Qué no hace
 
-- **No habla con la Graph API real** mientras `VENTAS_WA_C3_C4_FIRMADOS` no esté declarado: sin C3
-  y C4 firmados, el canal queda contra el simulador.
+- **No habla con un transporte real** mientras `VENTAS_WA_C3_C4_FIRMADOS` no esté declarado: sin C3
+  y C4 firmados, el canal solo arranca contra el simulador local (`localhost`, `127.0.0.1` o `::1`).
+  Ni la Graph API, ni un BSP con otro dominio, ni un host con punto final.
 - No usa un LLM real: el agente es el modelo simulado de la herramienta.
 - No usa Supabase ni `service_role`: guarda en un archivo local. El esquema con RLS es una propuesta
   aparte (`tools/ventas-whatsapp/migraciones/`).

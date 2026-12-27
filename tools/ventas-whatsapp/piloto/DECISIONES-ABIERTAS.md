@@ -54,8 +54,8 @@
 9. ☐ Catálogo en Commerce Manager con los mismos `retailer_id` que la hoja; Flows publicados
    (los JSON de `flows/`), llave pública del endpoint subida al número.
 10. ☐ Dataset de la Conversions API creado para la WABA.
-11. ☐ `VENTAS_WA_GRAPH_URL` a la Graph API y `VENTAS_WA_C3_C4_FIRMADOS=1` — la app no arranca el
-    canal real sin esta última.
+11. ☐ `VENTAS_WA_GRAPH_URL` a la Graph API (o al BSP) y `VENTAS_WA_C3_C4_FIRMADOS=1` — la app no
+    arranca contra nada que no sea el simulador local sin esta última.
 12. ☐ Prueba con un número de baja actividad antes de anunciar.
 13. ☐ Esquema en la base: la propuesta validada en efímero se aplica **con gate humano**
     (migración) y el trabajador del webhook declara su uso de `service_role` (C7).

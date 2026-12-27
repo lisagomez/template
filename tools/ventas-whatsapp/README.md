@@ -56,7 +56,8 @@ simulador fiel de Meta, sin un número real.
   que lleva él cierra en menos de 2 h.
 - **Trazabilidad con cadena de hashes** por inquilino:
   - mensajes, tareas A2A (con `tenant`, `contextId` y `taskId`) y acciones del dueño;
-  - huellas HMAC y seudónimos, sin datos personales;
+  - huellas HMAC y seudónimos, sin datos personales; el seudónimo y el id de conversación llevan el
+    inquilino dentro, así que la misma persona no se enlaza de un negocio a otro;
   - anclaje con raíz de Merkle firmada (Ed25519) guardada aparte;
   - detecta alteraciones, borrados y reescrituras.
 - **A2A por propósito**: los tokens acotan dominios y skills (una agencia solo lee el reporte de ROAS).
@@ -87,12 +88,17 @@ simulador fiel de Meta, sin un número real.
 
 ### Qué no hace (a propósito)
 
-- **No conecta un número real.** La app se niega a hablar con la Graph API real sin C3 y C4
-  firmados (`piloto/`).
+- **No conecta un número real.** Sin C3 y C4 firmados (`piloto/`), la app solo habla con el
+  simulador local: ni la Graph API ni un BSP con otro dominio.
+- **No le pasa al proveedor de IA el teléfono de quien escribe.** Al modelo va una vista: cada
+  herramienta declara qué campos ve (el pedido sale sin teléfono, dirección ni RFC), y el número que
+  la persona teclee sale como «[su número]».
 - **No gasta en un LLM.** El agente corre con un modelo simulado. El real (`modeloCompatibleOpenAI`)
   responde «no medido» hasta que haya llave, el CDC del routing y la firma.
 - No cobra por su cuenta: un pedido sobre el umbral o un pago que no cuadra pasan al dueño.
-- No hace marketing masivo ni plantillas de marketing: solo mensajes de servicio y utilidad.
+- No hace marketing masivo ni plantillas de marketing: solo mensajes de servicio y utilidad. Una
+  plantilla que no está registrada, o que no es de utilidad, o que no tiene un pedido o una cita de la
+  conversación detrás, no sale.
 - No es la plataforma multi-pyme de la fase 4 ni el multipaís de la fase 5. La arquitectura no las
   impide, pero no están construidas (`piloto/REPORTE.md`).
 - **No da de alta pymes reales ni comparte crédito real**: el BSP y la línea de números corren

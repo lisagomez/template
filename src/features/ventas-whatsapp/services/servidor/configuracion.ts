@@ -2,10 +2,13 @@
  * La configuración del canal, leída del entorno UNA vez y validada con Zod. Sin ella completa, el
  * canal no arranca (503): no hay valores por defecto para secretos.
  *
- * Guarda de gobierno (AGENTS.md, canales de chat externos): apuntar el transporte a la Graph API
- * REAL exige declarar que C3 y C4 están firmados. Sin eso, solo se habla con el simulador.
+ * Guarda de gobierno (AGENTS.md, canales de chat externos): apuntar el transporte a algo que no sea
+ * el simulador local (la Graph API o un BSP con su dominio) exige declarar que C3 y C4 están firmados.
+ * La decisión vive en el núcleo (`guardaCanalReal`) y su prueba importa este archivo.
  */
 import { z } from 'zod';
+// Ruta relativa y no `@/`: la prueba de la guarda (tools/ventas-whatsapp/pruebas/agencia-fugas.ts) importa este archivo con node.
+import { guardaCanalReal } from '../../../../../tools/ventas-whatsapp/dist/meta/guarda.js';
 
 /** Un secreto del entorno: largo mínimo y sin valor por omisión. */
 const secreto = z.string().min(16);
@@ -46,10 +49,8 @@ export function configuracion(): { ok: true; valor: Configuracion } | { ok: fals
   if (cache) return cache;
   const r = esquema.safeParse(process.env);
   if (!r.success) return (cache = { ok: false, error: `canal sin configurar: ${r.error.issues.map((i) => i.path.join('.')).join(', ')}` });
-  const graph = new URL(r.data.VENTAS_WA_GRAPH_URL);
-  if (/facebook\.com$/.test(graph.hostname) && r.data.VENTAS_WA_C3_C4_FIRMADOS !== '1') {
-    return (cache = { ok: false, error: 'la Graph API real exige C3 y C4 firmados y gate humano: el canal queda contra el simulador' });
-  }
+  const guarda = guardaCanalReal(r.data.VENTAS_WA_GRAPH_URL, r.data.VENTAS_WA_C3_C4_FIRMADOS === '1');
+  if (guarda) return (cache = { ok: false, error: guarda });
   let tokens: Record<string, string>;
   try { tokens = z.record(z.string(), z.string().min(8)).parse(JSON.parse(r.data.VENTAS_WA_TOKENS)); } catch { return (cache = { ok: false, error: 'VENTAS_WA_TOKENS no es un JSON válido' }); }
   const panel = new Map<string, string>();
