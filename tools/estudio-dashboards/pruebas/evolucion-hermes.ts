@@ -150,7 +150,7 @@ async function resultado(l: Lab, rechazo: string | null, taskId: string | undefi
 }
 
 interface Caso { readonly nombre: string; readonly cambios?: Partial<Capsula>; readonly fueraDeLaHistoria?: boolean; readonly cae?: string; readonly entrada?: RegExp }
-const FUERA = huellaVuelta({ ...vuelta, instruccion: 'Una vuelta que el cliente no tiene.', aplicada: false })
+const FUERA = huellaVuelta({ ...vuelta, instruccion: 'Una vuelta que el cliente no tiene.' })
 
 /** La app: propone, espera al Supervisor y asienta en el libro (`servicios/servidor/evolucion.ts`). */
 async function porLaPersona(k: Caso) {
