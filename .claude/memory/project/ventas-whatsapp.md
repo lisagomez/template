@@ -146,4 +146,5 @@ vías, vuelta atrás, freno, catálogo del cliente), `laboratorio.ts` y `desiden
 confirmados uno por uno), `huellas.ts` (filtro de 8 palabras por HMAC y frontera del afinado). Encender escribe la
 versión en el cliente y sus productos. El freno reconoce el tema con otras palabras (`agente/temas.ts`: formas y
 raíces a la entrada; a la salida, lo que el bot iba a mandar). Que el modelo sepa de los temas frenados toca su prompt:
-CDC aparte, sin firmar. Paquete: 168 de 168, 44 contrapruebas. PR #505. Sigue la fase 7 (TAR-42).
+CDC aparte, sin firmar. Paquete: 168 de 168, 44 contrapruebas. La fase entró por el #505; el freno con otras
+palabras, en el PR siguiente. Sigue la fase 7 (TAR-42).
