@@ -156,10 +156,12 @@
       cadena y cada respuesta lleva su versión.
       Evidencia: `tools/ventas-whatsapp/pruebas/agencia-revision.ts`, una prueba por RF, y once contrapruebas que la
       ponen en rojo; el paquete da 139 en verde el 2026-12-27.
-- [ ] **TAR-41 · Fase 6, laboratorio y aprobación.** (RF-119 a RF-128 y RF-144 a RF-156)
+- [x] **TAR-41 · Fase 6, laboratorio y aprobación.** (RF-119 a RF-128 y RF-144 a RF-156)
       Hecho cuando: un cambio que rompe un caso no enciende y nombra el caso; un precio que el cliente no confirmó no
       enciende nunca; un cambio de comportamiento no lo aprueba quien lo escribió; la vuelta atrás y el freno de un
       tema actúan al instante; un caso común con 8 palabras de una conversación guardada se rechaza sin decir de cuál.
+      Evidencia: `tools/ventas-whatsapp/pruebas/agencia-laboratorio.ts` y `agencia-aprobacion.ts`, una prueba por RF,
+      y veintinueve contrapruebas que las ponen en rojo; el paquete da 162 en verde el 2026-12-27.
 - [ ] **TAR-42 · Fase 7, costos y salida.** (RF-140, RF-142 y RF-143)
       Hecho cuando: el reporte del mes marca lo no verificado, y tras la salida no queda nada del cliente salvo una
       constancia firmada sin datos personales.

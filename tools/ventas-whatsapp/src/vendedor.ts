@@ -35,6 +35,7 @@ import { creaPanel } from './panel.js';
 import { creaVigilancia, type Avisos } from './agencia/vigilancia.js';
 import { creaTraspasos } from './agencia/traspasos.js';
 import { barre, conPlazos, cumpleOlvido, pideOlvido } from './agencia/guardado.js';
+import { conHuellas, llaveDeHuellas } from './agencia/huellas.js';
 import { anotaFicha } from './agencia/ficha.js';
 
 const ETIQUETA = /\[([A-Z0-9-]{2,20})\]/;
@@ -88,7 +89,8 @@ export interface Metricas {
 export function creaVendedor(o: OpcionesVendedor) {
   const reloj = o.reloj ?? relojDelSistema;
   // Todo lo que el vendedor lee pasa por los plazos (RF-129 y RF-133): sin barrido, el texto vencido tampoco se ve.
-  const almacen = conPlazos(o.almacen, reloj);
+  // Y cada mensaje que guarda de un cliente de la agencia deja sus huellas de 8 palabras (RF-126), no su texto.
+  const almacen = conHuellas(conPlazos(o.almacen, reloj), llaveDeHuellas(o.secretos.app));
   const ids = o.ids ?? idsAleatorios();
   const tarjeta = o.tarjeta ?? TARJETA_LABORATORIO;
   const vigila = creaVigilancia({ almacen: almacen, reloj, tarjeta, ...(o.avisos ? { avisos: o.avisos } : {}) });

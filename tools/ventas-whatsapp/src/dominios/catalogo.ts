@@ -1,5 +1,6 @@
 /**
- * Dominio `catalogo`: el ÚNICO que escribe productos y existencias. Los demás le preguntan por A2A.
+ * Dominio `catalogo`: el ÚNICO que escribe productos y existencias. Los demás le preguntan por A2A. En el modo agencia,
+ * el laboratorio enciende una versión con `aplicaHoja` y `aplicaPrecios`, que viven aquí por eso.
  * El precio y las existencias que el agente dice salen de aquí, nunca del texto del modelo.
  *
  * Sincronización: desde la hoja o el CSV de la pyme (`retailer_id,nombre,descripcion,precio,
@@ -8,6 +9,7 @@
  */
 import { pliega } from '../comun/base.js';
 import { tarea, type AgenteDominio } from '../agente/a2a-modelo.js';
+import type { AlmacenInquilino } from '../almacen/almacen.js';
 
 export interface Producto {
   retailerId: string;
@@ -87,6 +89,40 @@ export function puntua(p: Producto, consulta: string): number {
   return s;
 }
 
+/** Los productos de una hoja ya leída y sin errores: altas, cambios y bajas (lo que ya no viene queda inactivo). */
+export async function aplicaHoja(datos: AlmacenInquilino, productos: Producto[]): Promise<ResultadoSync> {
+  const actuales = await datos.lista('productos');
+  const r: ResultadoSync = { altas: [], cambios: [], bajas: [], errores: [] };
+  for (const p of productos) {
+    const previo = actuales.find((a) => a.retailerId === p.retailerId);
+    if (!previo) r.altas.push(p.retailerId);
+    else for (const campo of ['nombre', 'precioCentavos', 'existencias', 'descripcion', 'categoria'] as const) {
+      if (previo[campo] !== p[campo]) r.cambios.push({ retailerId: p.retailerId, campo, antes: previo[campo], despues: p[campo] });
+    }
+    await datos.guarda('productos', p.retailerId, p);
+  }
+  for (const a of actuales) if (a.activo && !productos.some((p) => p.retailerId === a.retailerId)) {
+    r.bajas.push(a.retailerId);
+    await datos.guarda('productos', a.retailerId, { ...a, activo: false });
+  }
+  return r;
+}
+
+/** Los productos con los precios de una versión del bot: lo que no tiene precio en ella queda inactivo (RF-121). */
+export function conPrecios(productos: Producto[], precios: Record<string, number>): Producto[] {
+  return productos.map((p) => (precios[p.retailerId] === undefined ? { ...p, activo: false } : { ...p, precioCentavos: precios[p.retailerId]!, activo: true }));
+}
+
+/** Escribe los precios de una versión en los productos del cliente. Las existencias no se tocan. */
+export async function aplicaPrecios(datos: AlmacenInquilino, precios: Record<string, number>): Promise<void> {
+  const actuales = await datos.lista('productos');
+  const nuevos = conPrecios(actuales, precios);
+  for (const [n, p] of nuevos.entries()) {
+    const antes = actuales[n]!;
+    if (antes.activo !== p.activo || antes.precioCentavos !== p.precioCentavos) await datos.guarda('productos', p.retailerId, p);
+  }
+}
+
 const vista = (p: Producto) => ({ retailerId: p.retailerId, nombre: p.nombre, precioCentavos: p.precioCentavos, existencias: p.existencias, categoria: p.categoria, descripcion: p.descripcion });
 
 export const agenteCatalogo: AgenteDominio = {
@@ -121,23 +157,12 @@ export const agenteCatalogo: AgenteDominio = {
         return tarea(s, 'catalogo', 'TASK_STATE_COMPLETED', ahora, ctx.ids, [{ nombre: 'productos', datos: { productos } }]);
       }
       case 'sincronizar_csv': {
+        // RF-151 y RF-152: con el bot de la agencia encendido, la hoja sube por el laboratorio, que corre sus casos antes.
+        if (ctx.inquilino.agencia?.version) return tarea(s, 'catalogo', 'TASK_STATE_REJECTED', ahora, ctx.ids, [], 'en el modo agencia el catálogo sube por el laboratorio: sus casos corren antes de encenderlo');
         const { productos, errores } = leeCsvCatalogo(String(s.datos.csv ?? ''));
-        const actuales = await ctx.datos.lista('productos');
-        const r: ResultadoSync = { altas: [], cambios: [], bajas: [], errores };
         // Atómico: una hoja con errores no se aplica a medias. Se corrige y se vuelve a subir.
-        if (errores.length) return tarea(s, 'catalogo', 'TASK_STATE_FAILED', ahora, ctx.ids, [{ nombre: 'sincronizacion', datos: { ...r } }], `${errores.length} filas con error: no se aplicó nada`);
-        for (const p of productos) {
-          const previo = actuales.find((a) => a.retailerId === p.retailerId);
-          if (!previo) r.altas.push(p.retailerId);
-          else for (const campo of ['nombre', 'precioCentavos', 'existencias', 'descripcion', 'categoria'] as const) {
-            if (previo[campo] !== p[campo]) r.cambios.push({ retailerId: p.retailerId, campo, antes: previo[campo], despues: p[campo] });
-          }
-          await ctx.datos.guarda('productos', p.retailerId, p);
-        }
-        for (const a of actuales) if (a.activo && !productos.some((p) => p.retailerId === a.retailerId)) {
-          r.bajas.push(a.retailerId);
-          await ctx.datos.guarda('productos', a.retailerId, { ...a, activo: false });
-        }
+        if (errores.length) return tarea(s, 'catalogo', 'TASK_STATE_FAILED', ahora, ctx.ids, [{ nombre: 'sincronizacion', datos: { altas: [], cambios: [], bajas: [], errores } }], `${errores.length} filas con error: no se aplicó nada`);
+        const r = await aplicaHoja(ctx.datos, productos);
         return tarea(s, 'catalogo', 'TASK_STATE_COMPLETED', ahora, ctx.ids, [{ nombre: 'sincronizacion', datos: { ...r } }]);
       }
       case 'descontar': {
